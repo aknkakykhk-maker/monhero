@@ -167,6 +167,16 @@ ${RF_P} .mh-ph-plate.mh-ph-plate{border:2px solid transparent;border-radius:9px;
 ${RF_P} .mh-ph-rune.mh-ph-rune{width:178%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;-webkit-mask:none;mask:none;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
 ${RF_P} .mh-ph-rune.mh-ph-rune::before,${RF_P} .mh-ph-rune.mh-ph-rune::after{display:none}
 ${RF_P} .mh-ph-floor.mh-ph-floor{display:none}
+/* 助手が加わる(59-assistant-partner-fx.jsx)。流れ・台詞は今のまま、地とボタンと札だけ石に */
+${RF_X} [data-assistant-partner-fx]{background:var(--rf-st,none) 0 0/300px,#0a1512!important}
+${RF_X} [data-assistant-partner-fx] :is([data-assistant-partner-choose],[data-assistant-partner-later]){min-height:52px;border:3px solid transparent!important;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12!important}
+${RF_X} [data-assistant-partner-fx] [data-assistant-partner-choose]{color:#2f1b02!important;background:${rfStone('#e2b048', 20, 70)}!important;text-shadow:0 1px 0 #fff6}
+/* 起動時のログインボーナスの窓(外側と今日もらった物だけ。7日の一覧の中身には当てない) */
+${RF_X} [data-login-bonus-popup].bg-slate-950{border:3px solid transparent;background:${rfStone('#3a5a4e', 40, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 16px 26px #000b;animation:rwfDrop .26s cubic-bezier(.3,.7,.3,1) both}
+${RF_X} [data-login-bonus-popup]>div:first-child{border-color:#e0ad45;background:${rfStone('#2f5247', 60, 0, '#0000')}}
+${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{border:0;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e;animation:rwfSet .16s .2s ease-out both}
+${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div{animation-delay:.26s}${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div+div{animation-delay:.32s}
+@media(prefers-reduced-motion:reduce){${RF_X} [data-login-bonus-popup],${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{animation:none!important}}
 /* 上がる値の札・カード(44-growth-fx.jsx)も石に */
 ${RF_X} .mh-gfx-chip.mh-gfx-chip{border:2px solid transparent;background:${rfStone('#2f4d43', 30, 0)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 6px #0009}
 ${RF_X} .mh-gfx-card.mh-gfx-card{border:3px solid transparent;background:${rfStone('#3a5a4e', 40, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 16px 26px #000b}
@@ -307,6 +317,14 @@ const RewardFxFirstClear = ({ info, hero }) => {
   if (closed || !info || !rewardFxOn()) return null;
   return <RewardFxSpecial data-reward-first-clear small={info.mode} big={`${info.title} 初クリア`} opens={info.opens} onClose={() => setClosed(true)}
     art={hero && hero.imgUrl ? <DyedMonsterImage baseId={hero.id} src={hero.imgUrl} alt={hero.masuName || hero.name || ''} masuColors={hero.colors}/> : <span className="flex items-center justify-center text-7xl">{hero && hero.emoji}</span>}/>;
+};
+// 自己ベスト。スコアの数字が駆け上がり終わるころ(約2秒後)に、石の札を1枚
+const RewardFxRecord = ({ score }) => {
+  useEffect(() => {
+    const t = setTimeout(() => { if (rewardFxCard({ title: '自己ベスト更新', rows: [{ name: 'スコア', amount: Number(score).toLocaleString(), mark: 'cup' }] })) rewardFxSe('trainingGoal'); }, 2000);
+    return () => clearTimeout(t);
+  }, []);
+  return null;
 };
 // チャレンジの難易度をはじめてクリアしたときに、新しく開いた遊び方(いまの解放条件をそのまま、クリアの前と後で比べる)
 const rewardFxChallengeOpens = (clearCounts, difficulty) => {

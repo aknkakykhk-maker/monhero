@@ -11897,6 +11897,7 @@ function MonsterHeroGame() {
     if (!masuBaselineRepresentationsMatch(masu)) return null;
     setMasuMons(prev => { const next = [...prev, masu]; storeSet('mh_masu_mons', next, false); return next; });
     setMasuRegisteredThisRun(true);
+    if (typeof rewardFxCard === 'function' && rewardFxCard({ title:'マスモンに登録しました', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} alt=""/>:null, mark:'paw' }] })) rewardFxSe('trainingGoal');
     return masu;
   };
 
@@ -27980,7 +27981,14 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       )}
 
       {/* CHAMPION */}
-      {gameState==='CHAMPION'&&runHighlights.rewardFirst&&!autoRepeat&&typeof RewardFxFirstClear==='function'&&<RewardFxFirstClear info={runHighlights.rewardFirst} hero={mainHero}/>}
+      {/* はじめてのクリア(特別)・自己ベスト(石の札)。見た目だけで、下の結果画面・自動の進みには触らない。∞周回のあいだは出さない */}
+      {gameState==='CHAMPION'&&!autoRepeat&&typeof RewardFxFirstClear==='function'&&(()=>{
+        const r=speciesChallengeBattleRun&&speciesChallengeClearResult?.saved&&speciesChallengeClearResult.rewardGranted?speciesChallengeClearResult:null;
+        const labelOf=(id)=>DIFFICULTY_SETTINGS[id]?.label||ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===id)?.label||id;
+        const info=r?{ mode:`種族チャレンジ ${speciesChallengeSpeciesName(r.speciesId)}`, title:labelOf(r.difficultyId), opens:[{ label:'初回報酬', name:`超越の実 ×${r.rewardAmount}`, mark:'gift' }, ...(r.nextDifficultyId?[{ label:'新しい難易度が開いた', name:labelOf(r.nextDifficultyId), color:'#ff9f90', mark:'fire' }]:[])] }:runHighlights.rewardFirst;
+        if(info) return <RewardFxFirstClear info={info} hero={mainHero}/>;
+        return runHighlights.newRecord&&!isQuickMode(runMode)?<RewardFxRecord score={score}/>:null;
+      })()}
       {gameState==='CHAMPION'&&(
         <ChampionScreen
           autoRepeat={autoRepeat} finalRewardSummary={finalRewardSummary}
