@@ -3509,7 +3509,7 @@ const paintCanvasNote=(note,part=0)=>{
   // これが無いと取った瞬間に走査から外れ、絵が隠れずに判定ラインへ残った(2026-09-07・実機「canvas 版でマスモンが残る」)
   // 取り損ねた HOLD / SLIDE の残り(帯と終わりの棒)は、消さずに薄い灰色で帯の終わりまで流す(地上・空中・全難易度・ひとりもマルチも同じ)。
   // 2026-10-13 社長「消すなんてルール決めたことない」(10/13 午前の「約0.3秒で消す」は受け取り違いだったので戻した)。終わりを過ぎたら片付ける
-  if(note.done&&!failedTrail&&!clearFlash){if(!part)note._rhythmCanvasSettled=true;return;}
+  if(note.done&&!failedTrail&&!clearFlash){note._rhythmCanvasSettled=true;return;}
   const scrollNow=rhythmScrollPos(visualTime,note.scrollGroup);
   const progress=1-(rhythmScrollPos(note.timeMs,note.scrollGroup)-scrollNow)/travelMs,visible=failedTrail||note.activePointerId!==null||(progress>=-.1&&progress<=1.18);
   if(!visible||!travel||!canvasReady)return;
