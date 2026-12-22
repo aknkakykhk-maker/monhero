@@ -10811,7 +10811,7 @@ function MonsterHeroGame() {
     pushAutoEnhanceLog([{ masuId:masu.id, name:masu.name, used:applied.used, lines:applied.lines }]);
     saveMissionProgress('enhance');
     addAssistantBond('enhance');
-    homeSe('su-levelup');
+    homeSe('su-levelup-s');
   };
 
   // マスモンの強化ポイントを1消費し、対象のステータスを1上げる(バランス調整前の暫定仕様: 1pt=+1)
@@ -11085,7 +11085,7 @@ function MonsterHeroGame() {
       return next;
     });
     setOwnedItems(prev => { const next = { ...prev, [itemId]: have - n }; storeSet('mh_owned_items', next, false); return next; });
-    homeSe('su-levelup');
+    homeSe('su-levelup-s');
     // 助手ライフ: M/B管理にいる助手のマスモンも少し育つ(プレイヤーの経験値は増やさない)
     const ranchNote = typeof assistantLifeRanchPerk === 'function' ? assistantLifeRanchPerk() : '';
     // 使った瞬間の演出(見た目だけ)
@@ -12283,7 +12283,7 @@ function MonsterHeroGame() {
       setSkipConfirmOpen(false);
       setSkipAnimPhase(0);
       setGameState('SKIP_RESULT');
-      homeSe('su-levelup');
+      homeSe('su-levelup-s');
       setTimeout(() => setSkipAnimPhase(1), 700);
     } finally {
       skipProcessingRef.current = false;
