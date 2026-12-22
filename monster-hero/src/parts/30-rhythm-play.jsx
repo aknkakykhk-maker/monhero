@@ -1777,7 +1777,7 @@ const rhythmCountEaseSoft=k=>1-(1-k)*(1-k);
 const rhythmResultCrossMs=(previous,score)=>{const prev=Number(previous)||0,to=Number(score)||0;if(!(prev>0)||!(to>prev))return null;
   return Math.round(RHYTHM_RESULT_COUNT.scoreAt+(1-Math.cbrt(1-prev/to))*RHYTHM_RESULT_COUNT.scoreMs);};
 // 自己ベストとの差の文(止まった形と数えている途中で同じ言い方)
-const rhythmBestDiffText=(value,prev)=>{const diff=value-prev;return diff>0?`前の自己ベストから +${diff.toLocaleString()}`:diff===0?'自己ベストと同じスコア':`自己ベストまで あと ${(-diff).toLocaleString()}`;};
+const rhythmBestDiffText=(value,prev,short=false)=>{const diff=value-prev;if(short&&diff!==0)return diff>0?`+${diff.toLocaleString()}`:`あと ${(-diff).toLocaleString()}`;return diff>0?`前の自己ベストから +${diff.toLocaleString()}`:diff===0?'自己ベストと同じスコア':`自己ベストまで あと ${(-diff).toLocaleString()}`;};
 const RhythmCelebrateFx=({tier,maxCombo,sparksOn,onSkip})=>{
   const rootRef=useRef(null);
   const [lineRatio,setLineRatio]=useState(.88);
@@ -3215,12 +3215,14 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     const prev=card?Number(card.dataset.countPrev)||0:0,score=card?Number(card.dataset.countScore)||0:0,gaugeMax=vs?Math.max(1,Number(vs.dataset.max)||1):1;
     const wait=root.querySelector('[data-record-wait]');
     let raf=0,start=0,over=false;
+    // 数字は、字の部品を作り直さずに中身だけを書き換える(textContent に入れると、毎コマ部品の出し入れになり、画面全体の見た目を計算し直していた・2026-12-22)
+    const setText=(el,text)=>{const n=el.firstChild;if(n&&n.nodeType===3&&!n.nextSibling){if(n.data!==text)n.data=text;}else if(el.textContent!==text)el.textContent=text;};
     const valueAt=(item,t)=>Math.round(item.to*item.ease(Math.max(0,Math.min(1,(t-item.at)/item.ms))));
     const draw=t=>{
-      for(const item of items){const v=valueAt(item,t);const text=item.plain?String(v):v.toLocaleString();if(item.el.textContent!==text)item.el.textContent=text;}
+      for(const item of items){const v=valueAt(item,t);setText(item.el,item.plain?String(v):v.toLocaleString());}
       {const v=Math.round(score*rhythmCountEase(Math.max(0,Math.min(1,(t-T.scoreAt)/T.scoreMs))));
         if(fill)fill.style.transform=`scaleX(${Math.min(1,v/gaugeMax).toFixed(4)})`;
-        if(diff&&prev>0){const text=rhythmBestDiffText(v,prev);if(diff.textContent!==text)diff.textContent=text;diff.dataset.reached=v>=prev?'1':'0';}
+        if(diff&&prev>0){setText(diff,rhythmBestDiffText(v,prev,diff.dataset.short==='1'));const hit=v>=prev?'1':'0';if(diff.dataset.reached!==hit)diff.dataset.reached=hit;}
         // 越えた瞬間(初めての記録は数字が決まる瞬間)に札を金色へ
         if(!over&&wait&&((prev>0&&v>prev)||(!(prev>0)&&t>=T.janAt))){over=true;wait.removeAttribute('data-record-wait');}}
     };
@@ -3805,7 +3807,8 @@ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;
    案内が要らない番は null が返り、待たない(80-screen-rhythm-quest.jsx の beatQuestPlayGate) */
 {const gq=dungeonRef.current&&dungeonRef.current.quest;const gate=gq&&gq.turn&&typeof beatQuestPlayGate==='function'?beatQuestPlayGate(gq):null;if(gate&&typeof gate.then==='function'){await gate.catch(()=>true);if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
 /* ビートクエストのターン制は 3・2・1 を出さない(r1213-001 追記6「毎回321ってなるのテンポ悪い」)。譜面の頭に2拍の助走がある */
-if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn)&&!await runCountdown(generation)){audio.stop();return;}
+/* オプションの中の見本(lineAdjust.quick)も、くり返すたびに数えない */
+if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn)&&!(lineAdjustRef.current&&lineAdjustRef.current.quick)&&!await runCountdown(generation)){audio.stop();return;}
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 if(questAudioCurrent){
@@ -4272,10 +4275,12 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     const crossMs=countOn&&result.isNewRecord?(rhythmResultCrossMs(prevBest,view.score)??RHYTHM_RESULT_COUNT.janAt):null;
     const titleTier=rhythmCelebrateTierOf(result);
     const RC=RHYTHM_RESULT_COUNT;
-    return <main ref={resultRootRef} data-rhythm-result data-mb-ticket={regularSolo?'solo':undefined} data-rank={rank} data-rank-tier={String(rankTier)} data-rhythm-count-anim={countOn?'1':undefined} data-rhythm-result-tier={titleTier||undefined}
+    // 全画面の一新(42-refresh-f.jsx)。公開の印が切の端末では何も変わらない。いまはひとりの演奏の結果だけ(マルチ・レイドはこのあと。ダンジョンは別の担当)
+    const rfb=homeRefreshOn()&&(regularSolo||multi||raidPlay);if(rfb)ensureRefreshBeatCss(); // 新しい見た目: ひとり・マルチ・レイドの結果(ダンジョンと練習は今のまま)
+    return <main ref={resultRootRef} data-rhythm-result data-rbt={rfb?(multi?'multi':raidPlay?'raid':'1'):undefined} data-mb-ticket={regularSolo&&!rfb?'solo':undefined} data-rank={rank} data-rank-tier={String(rankTier)} data-rhythm-count-anim={countOn?'1':undefined} data-rhythm-result-tier={titleTier||undefined}
       data-rhythm-effect={settings.effectAmount} data-rhythm-lightweight={settings.lightweightMode?'true':'false'}
       className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white [container-type:inline-size] landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)]" style={{paddingTop:'var(--mh-sa-top)',...(crossMs!==null?{'--mh-record-badge-delay':`${crossMs}ms`}:{}),'--mh-count-score-at':`${RC.scoreAt}ms`,'--mh-count-jan':`${RC.janAt}ms`,'--mh-count-stamp':`${RC.stampAt}ms`,'--mh-count-ribbon':`${RC.ribbonAt}ms`,'--mh-count-rest':`${RC.restAt}ms`,'--mh-count-combo-pop':`${RC.comboAt+RC.comboMs}ms`,'--mh-row-ms':`${RC.rowMs}ms`}}>
-{regularSolo&&<style data-rhythm-solo-result-skin>{RHYTHM_SOLO_RESULT_CSS}</style>}
+{regularSolo&&!rfb&&<style data-rhythm-solo-result-skin>{RHYTHM_SOLO_RESULT_CSS}</style>}
 {/* ===== リザルトの並び(2026-09-26・ユーザー依頼「リザルト画面や曲選択画面をこれを参考にしたい」＝バンドリ！のリザルト) =====
     上から「曲の札(ジャケット・曲名・難易度・ランクのゲージ・ランク)」→「SCORE と自己ベスト」→「判定の表と MAX COMBO」。
     そのあとに周回・ビートP・解放・ライブログを並べ、ボタンは下の帯へ固定する(スクロールしても隠れない・中身も隠さない)。
@@ -4283,7 +4288,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     (2026-09-26・ユーザー指摘「マスモンで左全部取るせいで横スペースがうまく使えてない」。31%あって、スコアと判定が縦に積まれ画面の外へはみ出していた)。
     ★向き(landscape:)ではなく器の幅で分ける。タブレットの横向きは枠が600px幅のままなので、2列にすると詰まる
     ★背景のジャケットのぼかしは止まった絵を1回描くだけ。軽量モードでは出さない(index.html) */}
-{hudArtSrc&&<div data-rhythm-result-backdrop aria-hidden="true" style={{backgroundImage:`url("${hudArtSrc}")`}}/>}
+{hudArtSrc&&!rfb&&<div data-rhythm-result-backdrop aria-hidden="true" style={{backgroundImage:`url("${hudArtSrc}")`}}/>}
 <div data-rhythm-result-frame className="relative flex min-h-0 flex-1 flex-col [@container(min-width:680px)]:flex-row">
 {/* 横に広いときだけ、左に演奏に連れていったマスモンを大きく出す。どの子かは rhythmResultHeroIndex が決める(モンスターノーツを取れた子からランダム。2026-09-26 ユーザーが選んだ決め方)。絵は両サイドのマスモン用に焼いた1枚(sideArtUrls)を使い回す。
     マスモンがいないときは曲のジャケットを出す */}
@@ -4295,7 +4300,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   const beat=result.eventPointAward&&result.eventPointAward.amount>0?result.eventPointAward:null;
   const luck=result.luck&&(result.luck.draws>0||result.luck.points>0)?result.luck:null;
   const gains=runOk||runFailed||!!beat||!!luck;
-  if(!art&&!hudArtSrc&&!gains)return null;
+  if(rfb||(!art&&!hudArtSrc&&!gains))return null;
   return <aside data-rhythm-result-hero className="relative hidden w-[22%] max-w-[220px] shrink-0 flex-col items-center justify-center gap-2 p-2 [@container(min-width:680px)]:flex">
   {(art||hudArtSrc)&&<div aria-hidden="true" className="relative flex min-h-0 w-full flex-1 items-center justify-center">{art?<img data-rhythm-result-hero-art src={art} alt="" draggable={false} decoding="async" className="relative max-h-full w-full object-contain"/>:<img data-rhythm-result-hero-jacket src={hudArtSrc} alt="" draggable={false} decoding="async" className="relative aspect-square w-[82%] rounded-2xl border border-white/20 object-cover"/>}</div>}
   {gains&&<div data-rhythm-result-hero-gains className="relative w-full shrink-0 space-y-1.5 text-left">
@@ -4330,6 +4335,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 <div data-rhythm-result-summary-main className="[@container(min-width:680px)]:contents">
 <section data-rhythm-result-song className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-slate-900/85 p-2.5 [@container(min-width:680px)]:col-span-2">
   {hudArtSrc&&<img data-rhythm-result-jacket src={hudArtSrc} alt="" draggable={false} decoding="async" className="h-16 w-16 shrink-0 rounded-xl border border-white/20 object-cover"/>}
+  {/* 円盤石: 点を数えている間は CD のように回り、ランクの時刻(--mh-count-stamp)に止まって刻まれる */}{rfb&&<RefreshBeatDisc rank={tutorialProp?'':rank} letter={false} tier={titleTier||''} down={result.cleared===false}/>}{rfb&&heroArt&&<div className="rbt-mon" aria-hidden="true"><img src={heroArt} alt="" draggable={false} decoding="async"/></div>}
   <div className="min-w-0 flex-1">
     <b data-rhythm-result-song-name className="line-clamp-2 block text-base font-black leading-tight [word-break:auto-phrase]"><RhythmSongName song={song}/></b>
     <div data-rhythm-result-level-row className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-[11px]"><b data-rhythm-difficulty-name className={`font-black ${rhythmDifficultyTextColor(difficulty.id)}`}>{difficulty.id}</b>{Number.isFinite(Number(chart.level))&&<span data-rhythm-result-level className="font-black tabular-nums text-slate-300">Lv.{chart.level}</span>}{/* その難易度での出来(2026-10-20 改善部 M6)。ランクは点数そのもので決まり、EASY は満点でも B まで(上限ランクの決まりは変えない)。
@@ -4341,7 +4347,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       <div className="relative mt-0.5 h-3 text-[9px] font-black leading-none">{marks.map(item=>{const reached=view.score>=item.min;return <span key={item.id} data-rhythm-result-gauge-mark={item.id} data-reached={reached?'1':'0'} className={`absolute -translate-x-1/2 ${reached?RHYTHM_RANK_COLORS[item.id]||'text-white':'text-slate-600'}`} style={{left:`${at(item.min).toFixed(1)}%`}}>{item.id}</span>;})}</div>
     </div>;})()}
   </div>
-  {!tutorialProp&&<div data-rhythm-result-rank data-rank-tier={String(rankTier)} className={`relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full border-4 border-current text-[38px] font-black italic ${RHYTHM_RANK_COLORS[rank]}`}>{rank}{countOn&&<i data-rhythm-result-rank-ring aria-hidden="true"/>}{titleTier&&<b data-rhythm-result-title-ribbon data-tier={titleTier}>{titleTier==='am'?'ALL MARVELOUS':titleTier==='ae'?'ALL EXCELLENT':'FULL COMBO'}</b>}</div>}
+  {!tutorialProp&&<div data-rhythm-result-rank data-r={rfb&&countOn?rank:undefined} data-rank-tier={String(rankTier)} className={`relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full border-4 border-current text-[38px] font-black italic ${RHYTHM_RANK_COLORS[rank]}`}>{rank}{countOn&&<i data-rhythm-result-rank-ring aria-hidden="true"/>}{titleTier&&<b data-rhythm-result-title-ribbon data-tier={titleTier}>{titleTier==='am'?'ALL MARVELOUS':titleTier==='ae'?'ALL EXCELLENT':'FULL COMBO'}</b>}</div>}
 </section>
 {/* アシストモード・ミラー譜面で遊んだことを、結果の上で言う。アシストは記録に残らないことも添える */}
 {(result.assist||result.mirror)&&<div data-rhythm-result-play-mode className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-black [@container(min-width:680px)]:col-start-1 [@container(min-width:680px)]:mt-0">{result.assist&&<span className="rounded-full border border-emerald-300/60 bg-emerald-500/15 px-2 py-0.5 text-emerald-100">🛟 アシストモード（スコア8割・記録には残りません{Number(result.assistGuarded)>0?`・ガード${Number(result.assistGuarded)}回`:''}）</span>}{result.mirror&&<span className="rounded-full border border-sky-300/60 bg-sky-500/15 px-2 py-0.5 text-sky-100">↔ ミラー譜面</span>}</div>}
@@ -4349,7 +4355,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   {/* 2026-09-26 に見本の大きさへ(ユーザー指示「見本のほうがサイズ感が見やすい」)。SCOREの数字を大きく、
       縦持ちでも左にマスモンを出す(横に広いときは左の欄に出ているので、ここでは出さない) */}
   <div className="flex items-center gap-2">
-    {heroArt&&<div data-rhythm-result-hero-portrait aria-hidden="true" className="-my-1 w-[34%] max-w-[150px] shrink-0 [@container(min-width:680px)]:hidden"><img data-rhythm-result-hero-art src={heroArt} alt="" draggable={false} decoding="async" className="max-h-[140px] w-full object-contain"/></div>}
+    {heroArt&&!rfb&&<div data-rhythm-result-hero-portrait aria-hidden="true" className="-my-1 w-[34%] max-w-[150px] shrink-0 [@container(min-width:680px)]:hidden"><img data-rhythm-result-hero-art src={heroArt} alt="" draggable={false} decoding="async" className="max-h-[140px] w-full object-contain"/></div>}
     <div className="min-w-0 flex-1">
       {/* ハイスコア更新(2026-10-06): 札を大きくし、前より何点伸びたかと前回のBESTを添える。演出が重なるときは、それが引いてから札を弾ませる */}
       <div className="flex flex-wrap items-center gap-1.5"><small className="text-[11px] font-black italic tracking-[.25em] text-slate-300">SCORE</small>{result.isNewRecord&&<b data-rhythm-new-record style={{'--mh-record-badge-delay':crossMs!==null?`${crossMs}ms`:'.15s'}} className="whitespace-nowrap rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black leading-none text-slate-950">✨ NEW RECORD</b>}{result.isNewRecord&&Number(result.previousBestScore)>0&&view.score>result.previousBestScore&&<b data-rhythm-record-gain className="whitespace-nowrap rounded-full border border-lime-300/70 bg-lime-400/15 px-2 py-0.5 text-[10px] font-black leading-none tabular-nums text-lime-200">+{(view.score-result.previousBestScore).toLocaleString()}</b>}</div>
@@ -4368,9 +4374,10 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 {!tutorialProp&&(()=>{const failed=result.cleared===false;return <div data-rhythm-result-clear data-cleared={failed?'false':'true'} className="mt-1.5 flex items-center gap-2 rounded-xl border-2 px-2 py-1"><b className="shrink-0 text-lg font-black leading-none">{failed?'FAILED':'CLEAR'}</b><small className="min-w-0 break-keep text-[9px] font-black leading-snug">{/* 折ってよい所だけ <wbr>(横向きで「演奏しま／した」と折れていた・2026-10-27) */failed?<>ライフが0に<wbr/>なったまま<wbr/>曲が<wbr/>終わりました<wbr/>（DOWN）</>:<>ライフを<wbr/>残して<wbr/>最後まで<wbr/>演奏しました</>}</small></div>;})()}
     </div>
   </div>
+  {rfb&&!tutorialProp&&(()=>{const kind=result.cleared===false?'ng':RFB_TIER[titleTier]||'ok';return <i className="rbt-stamp" data-k={kind}>{kind==='ng'?'FAILED':kind==='ok'?'CLEAR':<>{RFB_TIER_TEXT[kind].split(' ')[0]}<br/>{RFB_TIER_TEXT[kind].split(' ')[1]}</>}</i>;})()}
   {/* 新記録のときは BEST SCORE が上の大きなスコアと同じ数字になるので出さない(前回のベストは NEW RECORD の下に出ている・2026-11-23 API総点検② V19) */}
   {/* ダンジョン・無限回廊は自己ベストに入らないので「BEST SCORE 0」だった。代わりにこの階の点数(倍率の内わけ)と、階を越えたときのライフの戻りを出す(2026-12-17 社長の写真・39-rhythm-dungeon-effects.jsx) */}{!tutorialProp&&dungeon&&!dungeon.quest&&typeof dungeon.resultInfo==='function'&&typeof RhythmDungeonResultScore==='function'&&<RhythmDungeonResultScore info={(()=>{try{return dungeon.resultInfo(result);}catch{return null;}})()} healedInPlay={runRef.current&&runRef.current.dgHealed||0} bare={result.dungeonBare||null} bareNew={result.dungeonBareNew===true} bareOff={result.dungeonBareOff||''}/>}
-  {!tutorialProp&&!(dungeon&&!dungeon.quest)&&!(result.isNewRecord&&Number(result.bestScore)===Number(result.score))&&<div className="mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"><span className="tracking-wider text-slate-400">BEST SCORE</span><b data-rhythm-result-best className="tabular-nums text-slate-100">{result.bestScore.toLocaleString()}</b></div>}
+  {!tutorialProp&&!(dungeon&&!dungeon.quest)&&!(result.isNewRecord&&Number(result.bestScore)===Number(result.score))&&<div className={`mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black${rfb?' rbt-best':''}`}><span className="tracking-wider text-slate-400">BEST SCORE</span><b data-rhythm-result-best className="tabular-nums text-slate-100">{result.bestScore.toLocaleString()}</b></div>}
   {/* 次のランクまでのあと少し。その難易度の満点では届かないランクは出さない(rhythmNextRankId が止める) */}
 {!tutorialProp&&(()=>{const nextId=rhythmNextRankId(view.score,difficulty.maxScore);const next=nextId?RHYTHM_RANKS.find(item=>item.id===nextId):null;if(!next)return null;const need=next.min-view.score;if(!(need>0))return null;return <p data-rhythm-next-rank={nextId} className="mt-0.5 text-[11px] font-black tabular-nums text-slate-300">次のランク <b className={RHYTHM_RANK_COLORS[nextId]||'text-white'}>{nextId}</b> まで あと {need.toLocaleString()}</p>;})()}
 {/* 前の自己ベストとの差。更新したら「+いくつ」、届かなかったら「あといくつ」。
@@ -4379,7 +4386,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 {/* アシストの点は自己ベストに入らないので、差の行と棒は出さない(上に「記録には残りません」と出ている・2026-12-10 点検 #5) */}{(()=>{const prev=prevBest;if(!(prev>0)||result.assist)return null;const diff=view.score-prev;const max=Math.max(view.score,prev)*1.004;
   return <div data-rhythm-result-vs-best data-prev={prev} data-score={view.score} data-max={max} className="mt-1">
     <div data-rhythm-result-vs-best-gauge aria-hidden="true" className="relative mt-2.5 h-1.5 rounded-full bg-slate-800"><i data-rhythm-result-vs-best-fill className="absolute inset-0 block rounded-full" style={{transform:`scaleX(${Math.min(1,view.score/max).toFixed(4)})`}}/><i data-rhythm-result-vs-best-mark className="absolute -top-1 -bottom-1 block w-0.5" style={{left:`${(prev/max*100).toFixed(2)}%`}}><small className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] font-black not-italic leading-none">BEST</small></i></div>
-    <p data-rhythm-best-diff data-reached={diff>=0?'1':'0'} className={`mt-1 text-[11px] font-black tabular-nums ${diff>0?'text-emerald-300':diff===0?'text-slate-400':'text-rose-300'}`}>{rhythmBestDiffText(view.score,prev)}</p>
+    <p data-rhythm-best-diff data-short={rfb&&result.isNewRecord?'1':undefined} data-reached={diff>=0?'1':'0'} className={`mt-1 text-[11px] font-black tabular-nums ${diff>0?'text-emerald-300':diff===0?'text-slate-400':'text-rose-300'}`}>{rhythmBestDiffText(view.score,prev,rfb&&result.isNewRecord)}</p>
   </div>;})()}
 </section>
 </div>
@@ -4427,11 +4434,11 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 <PlayerRankGain kind="beat" award={beatRankAward} hold={resultCountRunning} onFull={onRankBarFull} onDone={onRankBarDone} onStart={onRankBarStart} next={beatRankAward?`ランク${playerRankInfo(beatRankAward.xp).rank+1}で ${beatRankRewardText(playerRankInfo(beatRankAward.xp).rank+1)}`:''}/>
 {/* 達成をひと目で分かるように、いちばん上の称号だけを大きく出す(2026-09-03)。
     ALL MARVELOUS > ALL EXCELLENT > FULL COMBO の順に上位。残りは下に小さく並べる。 */}
-{(result.fullCombo||result.allExcellent||result.allMarvelous)&&<div data-rhythm-result-celebrate className="my-3 text-center">
+{!rfb&&<>{(result.fullCombo||result.allExcellent||result.allMarvelous)&&<div data-rhythm-result-celebrate className="my-3 text-center">
   <b className="block text-3xl font-black leading-tight">{result.allMarvelous?'ALL MARVELOUS!!':result.allExcellent?'ALL EXCELLENT!!':'FULL COMBO!'}</b>
   <small className="mt-1 block text-[10px] font-black text-amber-200">{result.allMarvelous?'全てMARVELOUS。文句なしの完璧です':result.allExcellent?'全てEXCELLENT以上。ほぼ完璧です':'1度もコンボを切らずに完走しました'}</small>
-</div>}
-<div className="my-3 flex flex-wrap justify-center gap-2 text-xs font-black text-slate-300">{result.fullCombo&&<span>FULL COMBO</span>}{result.allExcellent&&<span>ALL EXCELLENT</span>}{result.allMarvelous&&<span>ALL MARVELOUS</span>}</div>{/* クイック∞周回を裏で回していたときだけ。曲の長さぶんが周回クリア扱いで入る */}
+</div>}</>}
+{!rfb&&<div className="my-3 flex flex-wrap justify-center gap-2 text-xs font-black text-slate-300">{result.fullCombo&&<span>FULL COMBO</span>}{result.allExcellent&&<span>ALL EXCELLENT</span>}{result.allMarvelous&&<span>ALL MARVELOUS</span>}</div>}{/* クイック∞周回を裏で回していたときだけ。曲の長さぶんが周回クリア扱いで入る */}
 {/* ビートランクの経験値の棒は、上のまとめ(スコア・判定)のすぐ下にある(2026-11-22) */}
 {/* 裏で∞周回していたのに失敗したとき。1周も入らないので、その理由をここで言う
     (2026-09-12・ユーザー指示「失敗しても入るようにすると放置で稼げるようになるから失敗は0にして」)。

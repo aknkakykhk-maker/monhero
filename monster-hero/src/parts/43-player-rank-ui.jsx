@@ -461,7 +461,7 @@ function PlayerRankRow({ kind = 'beat', place = null, icon = null, name = '', ra
       className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 ${mine ? `border-2 ${k.border} bg-cyan-950/50` : 'border-white/10 bg-slate-900/80'}`}>
       <b className={`w-9 shrink-0 text-center text-sm font-black tabular-nums ${place === 1 ? 'text-amber-300' : 'text-slate-200'}`}>{place ? place.toLocaleString() : '—'}</b>
       {icon}
-      <span className="min-w-0 flex-1 truncate text-xs font-black text-white">{name}{mine ? '(あなた)' : ''}</span>
+      <span className="min-w-0 flex-1 truncate text-xs font-black text-white">{kind === 'beat' && homeRefreshOn() ? <RbtFit>{`${name}${mine ? '(あなた)' : ''}`}</RbtFit> : <>{name}{mine ? '(あなた)' : ''}</>}</span>
       <span className="flex shrink-0 flex-col items-end gap-0.5">
         <PlayerRankBadge kind={kind} rank={rank} size="sm" showName={false}/>
         <small className="block text-[9px] font-bold text-slate-400 tabular-nums">{`経験値 ${playerRankSafeXp(xp).toLocaleString()}`}</small>
