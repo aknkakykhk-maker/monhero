@@ -78,12 +78,14 @@ const MEASURE = () => {
   const url = process.env.MH_BASE_URL ? `${process.env.MH_BASE_URL.replace(/\/+$/, '')}/monster-hero/index.html` : `http://localhost:${server.address().port}/monster-hero/index.html`;
   const browser = await playwright.chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const errors = [];
+  // CI では4つの見方を別々の台で回す。手で打つときは全部
+  const parts = require('../ci/parts').pick(['land844', 'land568', 'turn390', 'turn320']);
   const jobs = [
     { W: 844, H: 390, rotate: false, label: '端末が横 844×390' },
     { W: 568, H: 320, rotate: false, label: '端末が横 568×320' },
     { W: 390, H: 844, rotate: true, label: '縦のままボタンで横 390×844' },
     { W: 320, H: 568, rotate: true, label: '縦のままボタンで横 320×568' },
-  ];
+  ].filter((j) => parts.includes((j.rotate ? 'turn' : 'land') + j.W));
   const notes = [];
   for (const j of jobs) {
     const ctx = await browser.newContext({ viewport: { width: j.W, height: j.H }, isMobile: true, hasTouch: true });
