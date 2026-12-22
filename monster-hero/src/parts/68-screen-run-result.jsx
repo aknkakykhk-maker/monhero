@@ -354,6 +354,7 @@ function RewardPickScreen({
           })}
         </div>
       </div>}
+      {homeRefreshOn()&&<RefreshRunParty slots={slots}/>}
       {/* 4項目。1画面に収めるため2列2行。空きがあればカードが伸びて画面を埋める。
           同じ項目をもう1度タップすると2回目として積める */}
       <div className={`mh-phase-cards w-full max-w-sm mt-2 grid grid-cols-2 grid-rows-2 gap-2 flex-1 min-h-0 overflow-y-auto mh-scroll${battleTutorialSpotClass('rewards')}`}>

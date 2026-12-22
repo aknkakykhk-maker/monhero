@@ -41,6 +41,13 @@ const RfbArt = ({ src, maxHeight = 120, className = '' }) => { const url = useRf
 // 助手の顔(AssistantFace と同じ形。小さい写しで出す)・プロフィールの丸い絵(ProfileAvatar へ小さい写しを渡す)
 const RfbFace = ({ who, size, expression = 'happy' }) => <span className="rfb-aface" style={{ width: size, height: size, borderColor: who.accent }} aria-hidden="true"><RfbArt src={assistantFaceSrc(who, expression)} maxHeight={size}/></span>;
 const RfbAvatar = ({ src, px, ...rest }) => { const url = useRfbSmall(src, px); return src && !url ? <span className={rest.className}/> : <ProfileAvatar src={url || src} {...rest}/>; };
+// 受け取りの石の札(44-reward-fx.jsx)が出ている間は true。消えかけの札と、後ろの字が重ならないようにする
+const useRewardCardShowing = () => {
+  const read = () => typeof REWARD_FX_STORE !== 'undefined' && !!REWARD_FX_STORE.card;
+  const [on, setOn] = useState(read);
+  useEffect(() => { if (typeof REWARD_FX_STORE === 'undefined') return undefined; const fn = () => setOn(read()); fn(); REWARD_FX_STORE.listeners.add(fn); return () => { REWARD_FX_STORE.listeners.delete(fn); }; }, []);
+  return on;
+};
 const RFB_MARK_CARD = '<path d="M8.500 3.500 20 2v17L8.500 20.500Z"/><path class="k" d="m10.800 6 7-.9v11.800l-7 .9Z"/><path class="s" d="M5.500 5.500v14.200"/>';
 const RfbMark = ({ id, size = 16 }) => (id === 'card' ? <svg className="mh-mark" width={size} height={size} viewBox="0 0 24 24" style={{ color: '#ffd96a' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: RFB_MARK_CARD }}/> : <GameMark id={id} size={size}/>);
 // 遊びの印の絵文字(⚔️🎵🃏🏡🤝)を、同じ意味の印に替える。「または」などの字は残す

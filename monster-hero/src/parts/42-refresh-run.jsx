@@ -1,0 +1,120 @@
+// 全画面の一新: 対戦の合間の選ぶ画面の並べ方(2026-12-23 総点検の4位・6位)。AUTO設定の距離のボタン(21位)と、入・切の見分け(23位)もここ。色と石は 42-refresh-e.jsx、ここは場所と大きさだけ。
+// ・選んだ数の印(×1)は、札の右上の角の金の札。数字の列に割り込ませない
+// ・小さい縦(320×568 など)は、札を横1列の細長い4枚でなく 2×2 に
+// ・横向き(端末を横・縦横ボタンで回した横)は、画面いっぱいに使う。左 = 題・立っているモンスター・決めるボタン / 右 = 選ぶ札
+const RefreshRunParty = ({ slots }) => {
+  const mons = (Array.isArray(slots) ? slots : []).filter(Boolean);
+  if (!mons.length) return null;
+  return <div className="mhrun-party" data-n={mons.length} aria-hidden="true">{mons.map((mon, i) => <span key={`${mon.id}-${i}`}>{!mon.imgUrl ? <b>{mon.emoji}</b>
+    : Array.isArray(mon.colors) && mon.colors.some(Boolean) ? <DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt="" draggable={false} masuColors={mon.colors}/> : <RfbArt src={mon.imgUrl} maxHeight={120}/>}</span>)}</div>;
+};
+const refreshRunCss = () => {
+  const LAMP = `${RF_H} .mhg-tag.lamp.lamp:not(:is(.msx,.mhdg,.mhgx,.alu) *)`;
+  const wide = 'data-mh-portrait-layout="true"]:has(.mh-phase)', P = '.mh-phase.mh-ph-bg', T = `${P}[data-screen="training"]`, C = `${P}[data-screen="teaching"]`, W = `${P}[data-wave-result]`, TT = `${T}:has([data-tactics-training-target])`;
+  return `
+.mhrun-party{display:none}
+/* 選んだ数: 右上の角 */
+${RF_H} ${T} .mh-phase-count.mh-phase-count{position:absolute!important;left:auto!important;bottom:auto!important;top:-1px!important;right:-1px!important;display:flex;width:44px!important;height:30px!important;align-items:center;justify-content:center;padding:0!important;border-radius:0 11px 0 13px;clip-path:none;color:#2f1b02;font-size:16px!important;text-shadow:0 1px 0 #fff6;background:linear-gradient(#ffe48a 0 42%,#e2b048 42%);box-shadow:-1px 1px 0 1.5px #0a0d0c}
+${RF_H} ${T} .mh-phase-count::after{display:none}
+${RF_H} ${T} button[data-ph-on] .mh-phase-card-name{padding-right:30px}
+/* 小さい縦: 2×2 */
+@container (max-height:560px) and (max-width:480px){
+${RF_H} ${T} .mh-phase-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card{padding:8px!important}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card-icon{display:flex!important;width:28px;height:28px}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card>span:has(>.mh-phase-card-icon){gap:5px}
+${RF_H} ${T} .mh-phase-count.mh-phase-count{width:32px!important;height:24px!important;font-size:13px!important}
+${RF_H} ${T} button[data-ph-on] .mh-phase-card-name{padding-right:0}
+${RF_H} ${T} .mh-phase-cards :is(.mh-phase-stat-label){display:inline!important;font-size:10px}
+${RF_H} ${T} .mh-phase-cards .mh-phase-bar{display:flex!important}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card-name{font-size:13px!important}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card-nums{font-size:11px!important;letter-spacing:-.04em}
+${RF_H} ${T} .mh-phase-cards .mh-phase-gain{font-size:28px}}
+/* 小さい縦のタクティクス(1体ずつ選ぶ): 上に誰の番かが入るぶん、札の印と棒を外して数字を残す */
+@container (max-height:560px) and (max-width:480px){
+${RF_H} ${TT} .mh-phase-cards :is(.mh-phase-card-icon,.mh-phase-bar){display:none!important}
+${RF_H} ${TT} .mh-phase-cards .mh-phase-card{gap:1px!important;padding:6px 8px!important}
+${RF_H} ${TT} .mh-phase-cards .mh-phase-gain{font-size:22px}
+${RF_H} ${TT} .mh-phase-cards .mh-ph-cell{padding-block:1px}}
+${RF_H} ${T} .mh-phase-stat-label{white-space:nowrap}
+/* 横向き: 縦長の枠をやめて、画面いっぱい */
+@media(orientation:landscape) and (max-height:520px){${RF_H} #root>div[${wide}{max-width:none!important}}
+${RF_H} #root>div[data-mh-view-rotation="true"][${wide}{max-width:none!important}
+/* ---- AUTO設定の配置距離: 色の石。選んだ1つだけ明るい石 + 太い金の縁 ---- */
+${[['', '#4a5f57', '#33433d'], ['0', '#c0463a', '#54231d'], ['1', '#c9952a', '#523c12'], ['2', '#2f9a6c', '#17402f'], ['3', '#3f7fd0', '#1c3557']].map(([k, on, off], i) => [':nth-child(' + (i + 1) + '):nth-last-child(' + (5 - i) + ')', i ? ':nth-child(' + i + '):nth-last-child(' + (5 - i) + ')' : ''].filter(Boolean).map((n) => `${RF_H} [data-mb-auto-ally] .grid>button[aria-pressed]${n}{border:2px solid transparent!important;opacity:1;color:#f3ead2;font-size:14px;background:${rfStone(off, i * 60, i * 30, RF_IRON)}!important;box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #14201b;text-shadow:0 1px 2px #000,0 0 2px #000}
+${RF_H} [data-mb-auto-ally] .grid>button[aria-pressed="true"]${n}{border:3px solid transparent!important;color:#fff;background:${rfStone(on, i * 60, i * 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12}`).join('\n')).join('\n')}
+/* ---- 入・切(LampToggle): 入 = 明るい石に金の縁と、彫った ✓ が光る / 切 = 沈んだ暗い石に、からの受け皿。玉の色だけで分けない ---- */
+${LAMP}{border:2px solid transparent;padding-left:9px;color:#a9b5ad;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f}
+${LAMP}[aria-pressed="true"]{border:3px solid transparent;padding-left:8px;color:#fff6dc;transform:none;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12;${RF_CARVE}}
+${LAMP}:enabled:active{transform:translateY(2px)}
+${LAMP} .mhg-lamp-dot{position:relative;width:26px;height:26px;background:#0b1512;box-shadow:inset 0 2px 4px #000,0 0 0 1.5px #5d7168}
+${LAMP}[aria-pressed="true"] .mhg-lamp-dot{background:radial-gradient(circle at 38% 30%,#fff6c8,#ffd257 45%,#c98a1c);box-shadow:0 0 0 1.5px #3a2208,0 0 8px 1px #ffb52e}
+${LAMP}[aria-pressed="true"] .mhg-lamp-dot::after{content:"";position:absolute;left:8.5px;top:4px;width:6px;height:12px;border:solid #3a2208;border-width:0 3.5px 3.5px 0;transform:rotate(42deg)}
+${rgRoot()} .mhg-tag.lamp.lamp.lamp{color:#a9b8c8;background:linear-gradient(#0006,#0000 45%),#152234}${rgRoot()} .mhg-tag.lamp.lamp.lamp[aria-pressed="true"]{color:#fff;background:${rfStone('#48719c', 90, 30)}}
+/* カードのオプションの「立ち絵・コメント」も同じ見分け */
+${RF_H} [data-card-options] [data-rhythm-mode-assistant-toggles]>button{min-height:44px;padding:0 14px;border:2px solid transparent;border-radius:11px;color:#a9b8c8;font-size:12px;background:linear-gradient(#0006,#0000 45%),#152234;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #4d6784}
+${RF_H} [data-card-options] [data-rhythm-mode-assistant-toggles]>button[aria-pressed="true"]{border:3px solid transparent;color:#fff;background:${rfStone('#48719c', 40, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12;${RF_CARVE}}
+${LAMP}:disabled{color:#99a39e;background:#2b302e;box-shadow:inset 0 0 0 1.5px #4a524e;text-shadow:none}
+${rfLand(`R ${P}{padding-left:max(12px,var(--mh-sa-left,0px));padding-right:max(12px,var(--mh-sa-right,0px))}
+R :is(${T},${C}){display:grid!important;grid-template-columns:minmax(0,38fr) minmax(0,62fr);column-gap:16px;justify-items:center}
+R ${T}{grid-template-rows:auto auto minmax(0,1fr) auto}
+R ${T}>:first-child{grid-area:1/1;padding-top:0!important}
+R ${T}>[data-training-status]{display:block!important;grid-area:2/1;margin-top:6px}
+R ${T}>.mhrun-party{grid-area:3/1}
+R ${T}>[data-tactics-training-revive]{grid-area:3/1;align-self:end;z-index:1}
+R ${T}>.mh-phase-cards{grid-area:1/2/-1/3;width:100%;max-width:none;height:100%;margin-top:0;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+R ${T}>:last-child{grid-area:4/1;margin-top:4px}
+R ${T} .mh-phase-cards .mh-phase-card{padding:9px 11px!important}
+R ${T} .mh-phase-cards .mh-phase-card-icon{display:flex!important}
+R ${T} .mh-phase-cards .mh-phase-stat-label{display:inline!important;font-size:10px}
+R ${T} .mh-phase-cards .mh-phase-bar{display:flex!important}
+R ${T} .mh-phase-cards .mh-phase-card-name{font-size:15px!important}
+R ${T} .mh-phase-cards .mh-phase-card-nums{font-size:13px!important}
+R ${T} .mh-phase-cards .mh-phase-gain{font-size:32px}
+R ${C}{grid-template-rows:auto auto minmax(0,1fr)}
+R ${C}>:first-child{grid-area:1/1;margin-bottom:6px}
+R ${C}>[data-teaching-owned]{grid-area:2/1;margin:0}
+R ${C}>.mhrun-party{grid-area:3/1}
+R ${C}>.mh-scroll{grid-area:1/2/-1/3;width:100%;max-width:none!important;height:100%}
+R ${C}>.mh-scroll>.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 9px;padding-top:12px}
+R ${C}>.mh-scroll .mh-ph-frame{display:grid;min-height:158px!important;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-items:center;gap:1px 6px!important;padding:12px 7px 7px!important}
+R ${C}>.mh-scroll .mh-ph-medal{grid-area:1/1/3/2;padding:0!important}
+R ${C}>.mh-scroll .mh-ph-medal>*{width:44px!important;height:44px!important}
+R ${C}>.mh-scroll .mh-ph-medal+div{grid-area:1/2;font-size:12px}
+R ${C}>.mh-scroll .mh-ph-medal+div+span{grid-area:2/2}
+R ${C}>.mh-scroll .mh-ph-cell{display:block!important;grid-area:3/1/4/3;align-self:stretch;overflow:visible!important;margin-top:5px;font-size:10px;line-height:1.4;text-align:left}
+R ${W}{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:16px;align-items:center;justify-items:center;padding-block:8px}
+R ${W}>:first-child{display:contents}
+R ${W}>:first-child>:first-child{grid-area:1/1;align-self:end;margin-bottom:12px}
+R ${W}>button{grid-area:2/1;margin-bottom:6px}
+R ${W} [data-wave-result-rows]{grid-area:1/2/3/3;max-width:none;max-height:100%;margin:0;padding:6px 10px;overflow-y:auto}
+R ${W} [data-wave-result-rows]>*{margin-top:3px!important;padding-top:0!important;padding-bottom:1px!important}
+R ${W} [data-wave-result-rows] :is(.text-base,.text-lg,.text-xl){font-size:14px;line-height:1.35}
+R ${W} [data-wave-result-rows] .grid-cols-4>div{padding:2px!important;gap:1px!important}
+R ${TT}>:is([data-training-status],.mhrun-party){display:none!important}
+R ${TT} [data-tactics-training-target]{margin-top:5px}R ${TT} [data-tactics-training-progress]{margin-top:4px}
+R .mhrun-party{display:flex;width:100%;min-height:0;height:100%;align-items:flex-end;justify-content:center;padding:4px 0 2px;overflow:hidden}
+R .mhrun-party>span{display:flex;flex:0 1 38%;height:100%;min-width:0;max-height:130px;align-items:flex-end;justify-content:center;margin:0 -3%}
+R .mhrun-party[data-n="1"]>span{flex-basis:60%}
+R .mhrun-party>span>:is(img,canvas){width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 3px #000a)}R .mhrun-party b{font-size:44px}`, 520)}
+/* 小さい横(568×320): 左の列を詰め、題は1行に */
+@container (max-width:640px) and (max-height:380px) and (min-aspect-ratio:1/1){
+${RF_H} :is(${T},${C}){column-gap:10px}
+${RF_H} ${T} .mh-ph-plate{display:none}
+${RF_H} :is(${T},${C}) .mh-ph-title{font-size:16px;letter-spacing:0;white-space:nowrap}
+${RF_H} :is(${T},${C}) .mh-ph-heading::before,${RF_H} :is(${T},${C}) .mh-ph-heading::after{display:none}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card{gap:2px!important;padding:6px 8px!important}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card-name{font-size:12px!important;white-space:nowrap}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card-icon{width:26px;height:26px}
+${RF_H} ${T} .mh-phase-cards .mh-phase-gain{font-size:24px}
+${RF_H} ${T} .mh-phase-cards .mh-phase-card-nums{font-size:11px!important;letter-spacing:-.04em}
+${RF_H} ${T} .mh-phase-count.mh-phase-count{width:32px!important;height:24px!important;font-size:13px!important}
+${RF_H} ${T} .mh-ph-frame.rounded-full svg{display:none}
+${RF_H} ${T}>:last-child>button{min-height:44px;padding-inline:8px;font-size:12px}
+${RF_H} ${TT} [data-tactics-training-target] .h-14{width:36px;height:36px}
+${RF_H} ${TT} [data-tactics-training-target] .rounded-full.bg-amber-400{display:none}
+${RF_H} ${TT} [data-tactics-training-target] .mh-ph-panel{padding:4px 6px;gap:6px}${RF_H} ${TT} [data-tactics-training-target] .line-clamp-2{font-size:13px}
+${RF_H} ${TT} [data-tactics-training-progress] .h-9{width:26px;height:26px}
+${RF_H} ${C}>.mh-scroll>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+`;
+};
