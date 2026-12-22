@@ -233,7 +233,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     };
     const frame = (now) => {
       S.raf = 0; if (!S.alive) return;
-      if (!r.dead && S.drawn && now - S.drawn < BATTLE_FX_BOOST_FRAME_MS && now - S.drawn > 0) { if (S.last) Q.frame(now - S.last); S.last = now; S.raf = requestAnimationFrame(frame); return; }
+      if (!r.dead && S.drawn && now - S.drawn < (S.frameMs || BATTLE_FX_BOOST_FRAME_MS) && now - S.drawn > 0) { if (S.last) Q.frame(now - S.last); S.last = now; S.raf = requestAnimationFrame(frame); return; }
       S.drawn = now;
       if (r.dead) { stop(); return; } // 途中で失われた: 隠していた敵と使う子を戻す。この戦いの残りは今までの演出
       const before = Q.level; if (S.last) Q.frame(now - S.last); S.last = now;

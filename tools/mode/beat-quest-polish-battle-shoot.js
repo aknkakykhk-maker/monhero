@@ -104,6 +104,7 @@ const INIT = (o) => {
       }
       fs.writeFileSync(path.join(OUT, `gallery-${sz}.txt`), bad.join('\n')); console.log(sz, all.length, '種'); await ctx.close(); return;
     }
+    const TR = opt('--trace', ''); if (TR) await br.startTracing(page, { path: path.resolve(TR), categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'cc'] });
     let prof = null; if (opt('--prof', '')) { prof = await ctx.newCDPSession(page); await prof.send('Profiler.enable'); await prof.send('Profiler.setSamplingInterval', { interval: 200 }); await prof.send('Profiler.start'); }
     if (opt('--hook', '')) await page.addScriptTag({ path: path.resolve(opt('--hook', '')) }); // 測る道具だけが足す中身
     // --perf … CPU 4倍の重さで、結果の場面のあいだのコマの間隔を測る(止め絵は撮らない)
@@ -133,6 +134,7 @@ const INIT = (o) => {
     if (A.includes('--after')) { await page.waitForTimeout(VIDEO ? 3600 : 1500); if (!VIDEO) for (let k = 0; k < 4; k++) { await page.screenshot({ path: path.join(OUT, `7-after${k}-${sz}-${TAG}.png`) }); await page.waitForTimeout(500); } }
     if (FX) console.log('用意(ms)', JSON.stringify(await page.evaluate(() => window.__bqPrep)));
     if (VIDEO && !A.includes('--perf')) { await page.waitForTimeout(900); await stopRec(); }
+    if (TR) await br.stopTracing();
     if (prof) fs.writeFileSync(path.resolve(opt('--prof', '')), JSON.stringify((await prof.send('Profiler.stop')).profile));
     if (opt('--hook', '')) console.log(JSON.stringify(await page.evaluate(() => window.__t)));
     if (A.includes('--perf')) console.log(sz, TAG, ...(await page.evaluate(() => ['__d', '__w'].map((k) => { const d = window[k].slice().sort((a, b) => a - b), n = d.length; return `${k === '__d' ? '結果の場面' : '選ぶ画面'} コマ${n} 平均${(d.reduce((a, b) => a + b, 0) / n).toFixed(1)}ms 95%点${d[Math.floor(n * 0.95)].toFixed(1)} 34ms超${d.filter((x) => x > 34).length} 最大${d[n - 1].toFixed(0)}`; }))));

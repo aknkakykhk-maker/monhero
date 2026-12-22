@@ -66,7 +66,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const key = 'bq'; me.setAttribute('data-boost-ally', key); to.setAttribute('data-boost-foe', ''); if (ally) foeImg.parentElement.setAttribute('data-enemy-art-box', '');
   const own = [], move = (e, f, o) => { if (!e) return; const a = e.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); };
   host.appendChild(G.box); G.box.style.visibility = ''; S.wh = [W, H];
-  const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => e.remove()); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
+  const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => { const c = e.querySelector('canvas'); if (c) c.width = c.height = 1; e.remove(); }); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
   const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: tech, time, slotIndex: key, me: battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors }), T, hit: time.hit, rate: 1, mute: true, at };
   let se = null; try { se = S.start(plan); } catch (e) { se = null; } if (!se) { undo(); park(); root.classList.remove('bqx'); return null; }
   const hit = time.hit, end = ko ? 2850 : Math.max(1500, Math.min(2050, hit + (unique ? 1050 : 900)));
@@ -77,8 +77,8 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
     const L = battleFxBoostScene(el, fx, fy), field = root.querySelector('.field-bg'); L.back.classList.add('bqx-ko'); shade.after(L.back);
     const last = ko ? Math.min(end - 260, boom + 700) : Math.min(end - 200, hit + 620);
     move(L.back, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: last / end }, { opacity: 0 }], { duration: end });
-    move(L.rays, [{ transform: 'rotate(0) scale(.55)' }, { transform: 'rotate(5deg) scale(.7)', offset: hit / end }, { transform: 'rotate(9deg) scale(1.15)', offset: Math.min(0.97, (hit + 140) / end) }, { transform: 'rotate(15deg) scale(1.25)' }], { duration: end });
-    if (field) move(field, [{ visibility: 'visible' }, { visibility: 'hidden', offset: 0.13 }, { visibility: 'hidden', offset: last / end - 0.01 }, { visibility: 'visible' }], { duration: end, easing: 'steps(1,end)' }); // 隠れている間は塗らない
+    const ray = (r, z2) => `rotate(${r}deg) scale(${(L.z * z2).toFixed(2)})`; move(L.rays, [{ transform: ray(0, 0.6) }, { transform: ray(5, 0.72), offset: hit / end }, { transform: ray(9, 1.02), offset: Math.min(0.97, (hit + 140) / end) }, { transform: ray(15, 1.12) }], { duration: end });
+    if (field) { const hide = setTimeout(() => { field.style.visibility = 'hidden'; }, end * 0.13), show = setTimeout(() => { field.style.visibility = ''; }, last - 20); own.push({ cancel() { clearTimeout(hide); clearTimeout(show); field.style.visibility = ''; } }); } // 隠れている間は塗らない
     cam.style.transformOrigin = `${fx}% ${fy}%`; const z = ko ? 1.42 : 1.3, F = [[0, 1], [hit - 150, 1.07], [hit, z], [hit + 90, z]], J = jolt(amp); J.forEach((p, i) => F.push([hit + 90 + i * 34, z - 0.02 * i, p]));
     if (ko) { F.push([boom, 1.5]); J.forEach((p, i) => F.push([boom + 20 + i * 38, 1.3 - 0.03 * i, p])); } F.push([Math.min(end - 40, (ko ? boom + 640 : hit + 640)), 1]); F.push([end, 1]);
     move(cam, F.map(([t, v, p]) => ({ offset: Math.max(0, Math.min(1, t / end)), transform: `translate(${p || '0px, 0px'}) scale(${v.toFixed(3)})`, easing: t === hit - 150 ? 'cubic-bezier(.6,0,.9,.6)' : 'ease-out' })), { duration: end });

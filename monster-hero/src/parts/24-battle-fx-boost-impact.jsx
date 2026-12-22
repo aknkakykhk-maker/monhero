@@ -65,6 +65,10 @@ const battleFxBoostShatter = (r, q, sp, { x, y, w, h }, elem, len = 900) => {
 const battleFxBoostScene = (elem, fx, fy) => {
   const C = (BATTLE_FX_BOOST_ELEM_LOOK[elem] || BATTLE_FX_BOOST_ELEM_LOOK.light).col, mk = (css) => { const e = document.createElement('i'); e.className = 'bfi-scene'; e.style.cssText = `position:absolute;pointer-events:none;${css}`; return e; };
   const back = mk(`inset:-30px;opacity:0;background:radial-gradient(90% 60% at ${fx}% ${fy}%,${C[3]},${C[4]} 88%);will-change:opacity`);
-  const rays = mk(`left:${fx}%;top:${fy}%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(from 2deg,${C[2]}5c 0 3deg,transparent 3deg 11deg,${C[1]}47 11deg 12.5deg,transparent 12.5deg 24deg);-webkit-mask-image:radial-gradient(closest-side,transparent 7%,#000 26%,#000 70%,transparent);mask-image:radial-gradient(closest-side,transparent 7%,#000 26%,#000 70%,transparent);will-change:transform`);
-  back.appendChild(rays); return { back, rays };
+  // 光の筋は、小さい絵(400px)に1回だけ描いて引き伸ばす(大きな面の型抜きは、毎コマの塗りが重い)
+  const rays = document.createElement('canvas'), n = 400, R = n / 2; rays.className = 'bfi-scene'; rays.width = rays.height = n; const g = rays.getContext('2d'), wedge = (a, w, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(R, R); g.arc(R, R, R, a, a + w); g.fill(); };
+  for (let i = 0; i < 15; i++) { const a = i * Math.PI / 7.5; wedge(a + BFI.rnd(i) * 0.12, 0.045 + 0.05 * BFI.rnd(i + 5), `${C[2]}7a`); wedge(a + 0.2 + BFI.rnd(i + 9) * 0.1, 0.018, `${C[1]}66`); }
+  const fade = g.createRadialGradient(R, R, R * 0.08, R, R, R); fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(0.28, '#000'); fade.addColorStop(0.7, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = fade; g.fillRect(0, 0, n, n);
+  rays.style.cssText = `position:absolute;pointer-events:none;left:${fx}%;top:${fy}%;width:${n}px;height:${n}px;margin:${-R}px 0 0 ${-R}px;will-change:transform`;
+  back.appendChild(rays); return { back, rays, z: Math.hypot(window.innerWidth, window.innerHeight) / R };
 };
