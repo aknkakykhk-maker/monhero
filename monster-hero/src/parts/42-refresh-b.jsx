@@ -65,7 +65,7 @@ const RfbStoryPhoto = ({ event, max = 3 }) => {
   return <span className={`rfb-photo${event ? '' : ' none'}`} aria-hidden="true">{event ? <>{view.bg && <img className="bg" src={view.bg} alt="" loading="lazy" decoding="async" draggable={false}/>}<span>{view.cast.map((w) => <RfbFace key={w.id} who={w} size={30}/>)}</span></> : <GameMark id="lock" size={24}/>}</span>;
 };
 const refreshBCss = () => `
-/* ---- 品物の絵と台 ---- */
+/* ---- 品物の絵と台(紋の無い丸い台。円盤石ではない) ---- */
 .rfb-aface{display:flex;flex:none;overflow:hidden;border:2px solid;border-radius:14px;background:#0a0f0dcc}.rfb-aface>img{width:100%;height:100%;object-fit:cover}
 .rfb-item{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:1}.rfb-item>.art{position:absolute;left:-9%;top:-15%;width:118%;height:118%;max-width:none;object-fit:contain}
 .rfb-reward{display:flex;min-width:0;flex-direction:column;align-items:center;text-align:center}
@@ -194,7 +194,7 @@ ${RF_H} .rfb-good>.mhg-plate.mhg-plate{align-self:stretch;margin:7px 2px 6px}
 .rfb-mode.wide{grid-column:1/-1}.rfb-mode>.best{grid-column:1/-1;color:#fff6dc;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}.rfb-mode>.rfb-gauge{grid-column:1/-1}
 ${RF_H} [data-rfb="profile"] [data-profile-rhythm-history]{border:3px solid transparent;border-radius:13px;background:linear-gradient(90deg,#0a1512f2,#0a1512b3 60%,#0a151240) padding-box,url("images/home-refresh/home/beat-scene.webp") 50% 30%/100% padding-box,${RF_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621}
 ${RF_H} [data-rfb="profile"] [data-profile-playtime]{border:0;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #47574f}
-/* 見た目: 大きな円盤石の台 */
+/* 見た目: アイコンを載せる、紋の無い丸い台(円盤石ではない) */
 ${RF_H} [data-profile-looks-stage]{border-radius:10px;background:linear-gradient(#0a151200,#0a1512a6),url("images/home-refresh/home/profile-stage.webp") 50% 50%/cover;box-shadow:0 0 0 1.5px #e0ad45}
 ${RF_H} [data-profile-looks-hero]{border:7px solid transparent;background:radial-gradient(circle at 50% 40%,#4d7265,#14251f 75%) padding-box,${RF_GOLD};box-shadow:0 0 0 2px #0a0d0c,0 6px 0 2px #5a3d12,0 12px 12px 2px #000a}
 ${RF_H} [data-profile-looks] .mhg-tap{border:3px solid transparent;border-radius:13px;background:${rfStone('#38544a', 10, 0, RF_IRON)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621}
