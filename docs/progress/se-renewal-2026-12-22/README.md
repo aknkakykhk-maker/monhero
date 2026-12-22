@@ -32,19 +32,19 @@
 
 今のゲームの `special` は -12.6 なので、新しい音のほうが少し小さい(急に大きくはならない)。1本 64〜71KB・広げて約0.9MB。使う子のぶんだけ読む。
 
-### 使った外の素材(69本・全部 CC0。元のファイルは配信しない `tools/art-sources/se-library/opengameart/`)
+### 使った外の素材(75本・全部 CC0。元のファイルは配信しない `tools/art-sources/se-library/opengameart/`)
 
 配布元のページを 2026-12-22 に全部開き直し、License の欄が CC0 だけなのを確かめた。どの技に使ったかは `tools/audio/ex-se-build.py` の関数ごとに分かる。
 
 | 配布元 | 作者 | 利用条件 | 取った日 | 使った音 |
 | --- | --- | --- | --- | --- |
-| https://opengameart.org/content/10-impactshield-blocks | StarNinjas | CC0 | 2026-11-29〜12-05 | `impact.3.ogg`・`impact.4.ogg`・`impact.5.ogg` |
-| https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `metal_close_01.ogg`・`metal_open_01.ogg`・`metal_sheet_02.ogg`・`metal_slam_01.ogg`・`wood_hit_01.ogg` |
-| https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `bell_02.ogg` |
+| https://opengameart.org/content/10-impactshield-blocks | StarNinjas | CC0 | 2026-11-29〜12-05 | `impact.3.ogg`・`impact.4.ogg`・`impact.5.ogg`・`impact.7.ogg` |
+| https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `metal_close_01.ogg`・`metal_open_01.ogg`・`metal_sheet_02.ogg`・`metal_sheet_03.ogg`・`metal_slam_01.ogg`・`wood_hit_01.ogg` |
+| https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `bell_02.ogg`・`glass_04.ogg` |
 | https://opengameart.org/content/100-cc0-sfx-2 | rubberduck | CC0 | 2026-11-29〜12-05 | `sfx100v2_glass_05.ogg` |
 | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | StarNinjas | CC0 | 2026-11-29〜12-05 | `sword.5.ogg`・`sword.9.ogg`・`sword_clash.2.ogg`・`sword_clash.4.ogg`・`sword_clash.6.ogg`・`sword_clash.7.ogg` |
 | https://opengameart.org/content/4-metal-dingsrings | StarNinjas | CC0 | 2026-11-29〜12-05 | `ding.1.ogg`・`ding.2.ogg`・`ding.3.ogg` |
-| https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | CC0 | 2026-12-05 | `bubble_01.ogg`・`bubble_02.ogg`・`loop_bubbles_02.ogg`・`splash_02.ogg`・`splash_04.ogg` |
+| https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | CC0 | 2026-12-05 | `bubble_01.ogg`・`bubble_02.ogg`・`loop_bubbles_02.ogg`・`slime_04.ogg`・`slime_05.ogg`・`splash_01.ogg`・`splash_02.ogg`・`splash_04.ogg` |
 | https://opengameart.org/content/50-cc0-sci-fi-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `beep_01.ogg`・`beep_02.ogg`・`teleport_02.ogg` |
 | https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `spell_fire_03.ogg`・`spell_fire_04.ogg`・`spell_fire_05.ogg`・`spell_fire_06.ogg`・`spell_fire_07.ogg` |
 | https://opengameart.org/content/break-pumpkin | TinyWorlds | CC0 | 2026-11-29〜12-05 | `pumpkin_break_01.ogg`・`pumpkin_break_02.ogg` |
@@ -76,6 +76,28 @@
 - 大きさはどれも -15.7 LUFS・最大 -3.2 dBTP 以下。見本4つも、いちばん大きい山の頭だけを約1dB丸めて余裕を広げた
 - ゲームの標準の音量(効果音30・曲30)では、曲やほかの音と重なっても割れない。両方を100にして曲の最大と重なると、計算の上では超えることがある(今ある効果音も同じ)
 - 広げた音は1本 約0.9MB。使う子のぶんだけ読む(5体で約4.5MB・効果音の持てる上限 16MB の中)
+
+## ほかのボスの必殺技13体(作った・社長が聞く前)
+
+- `se-boss-<名前>.mp3`(×1用・3.0秒・約71KB)と `se-boss-<名前>-s.mp3`(×2以上用・山場の一撃だけ・1.46秒・約35KB)。同じ所
+- とばした時は、×1用の音を **1450ms から**鳴らす(ゆれの低音 → 1520 で画面が破れる)。味方に当たる音は入っていない
+- 短い音は「山場の時刻 ÷ 速さ」で鳴らす
+
+| ボス | 音 | 山場(ms) |
+| --- | --- | --- |
+| Kawazumo | `se-boss-kawazu` | 1010 |
+| Metalner | `se-boss-metal` | 950 |
+| Inari | `se-boss-inari` | 1010 |
+| Koinobori | `se-boss-koi` | 1030 |
+| Delpiero | `se-boss-cross` | 1010 |
+| Dokudoku | `se-boss-doku` | 1010 |
+| Lamia | `se-boss-lamia` | 950 |
+| Nyarlathotep | `se-boss-nyar` | 1010 |
+| Splatter | `se-boss-axe` | 910 |
+| Jack | `se-boss-jack` | 950 |
+| Pumpkin | `se-boss-pump` | 1030 |
+| Santa | `se-boss-santa` | 1050 |
+| Moo | `se-boss-moo` | 1010 |
 
 ## 今ある効果音の一覧
 

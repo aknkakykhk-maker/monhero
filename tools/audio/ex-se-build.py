@@ -398,12 +398,80 @@ def clouds():     # ミルフィーシールド: 雲が1枚ずつ重なり、最
 for f in (power, dragon, sakura, dance, wreath, halo, brand, magic, stage, present, spring, wings, thunder, leaves, moon, lock, punch, tree, sweets, phase, foxfire, river, longing, trick, cookies, nightmare, wedge, clouds): ALL[f.__name__] = f
 # モンスター → 音(tools/battle/fx-boost/excut-shows.js の MAP と同じ組)
 MON = dict(Monol='shield', Mocchi='power', Mitarashi='dragon', Eiki='sakura', Zan='dance', Floriel='wreath', Ark='halo', Iblis='brand', Pixie='magic', Mia='stage', Snegurochka='present', Undine='spring', Yaobikuni='ring', Pandora='wings', Tiger='thunder', Plant='leaves', Oboro='moon', Suezo='lock', Ham='punch', Golem='allin', KenshiMocchi='blade', Yggdrasil='tree', MelWhip='sweets', Ghost='phase', Kyubi='foxfire', Orihime='river', OrihimeSupport='longing', Spooky='trick', Melody='cookies', Kuromy='nightmare', Illumine='wedge', Dreamy='clouds')
+
+# ---- ほかのボスの必殺技13体(2026-12-22 社長「13体とも入れる」) ----
+# 前半(目もとの寄り 0・全身へ 420)→ 見せ場 → 山場 → 画面が破れる 1520。味方に当たる音(1670)は戦いの側が鳴らすので入れない。
+# 途中でとばした時は 1450ms から後だけを鳴らす(ゆれの低音がそこから寄ってきて、破れる)。
+# 山場は (時刻, 関数) で持ち、×2以上の速さでは山場だけの短い音(se-boss-◯-s)を鳴らす
+def bbegin(tune=0):
+    t = Track(3.0)
+    t.add(0, s('raid-boom', ('tape', tune - 3), ('hp', 45)), -11, .3); t.add(0, s('raid-dark', ('tape', tune - 5), ('fade', [.02, .3])), -13, .4)      # 目もとの寄り: 重い気配
+    t.swell(405, 'raid-charge', -13, ('tape', tune), sec=.26)
+    t.cut(420, .3); t.hit(420, -3, tune - 1, .2); t.add(415, s('raid-whoosh', ('tape', tune - 2)), -11, .3)                                        # 全身へ
+    return t
+def tear(t, tune=0):
+    t.add(1445, s('raid-boom-big', ('tape', tune - 2), ('fade', [.05, .02]), dur=.075 * 2 ** (-tune / 12)), -13, .1); t.swell(1508, 'raid-charge', -11, ('tape', tune + 3), sec=.07)
+    t.cut(1520, .3); t.hit(1520, 1, tune, .35); t.add(1516, s('raid-slash', ('tape', -6)), -9, .4); t.add(1520, o(C1 + 'glass_04.ogg', ('tape', -7)), -12, .4); t.add(1520, s('flower-story-lab-blast', ('tape', tune + 1), ('hp', 160)), -10, .3)
+
+def c_kawazu(t, m): big(t, m, 6, -5, .35, .08); t.add(m, s('ms-strike-l', ('tape', -5)), -5, .3); t.add(m, s('ms-big-boom', ('tape', -4)), -6, .2); t.add(m + 30, o('cave-in/cave_in_-_starninjas.ogg', ('tape', -4), ('fade', [0, .5]), at=.4, dur=.9), -9, .3)
+def b_kawazu(t):
+    for i, ms in enumerate((470, 600, 720, 830, 925)): wind(t, ms - 40, -10 + i * .8, -5 + i * 1.5, .7 * (-1) ** i, .2, 'qubodup-megaswosh2.wav')
+def c_metal(t, m): big(t, m, 6, -2, .3, .08); t.add(m, o(MW + 'metal_slam_01.ogg', ('tape', -5)), -5, .4); t.add(m, o(IM + '4.ogg', ('tape', -5)), -6, .4); t.add(m + 4, o(DING + '1.ogg', ('tape', -9)), -9, .5); t.add(m, s('ms-big-boom', ('tape', -1)), -8, .2)
+def b_metal(t):
+    for ms, tn, pan in ((480, 3, -.4), (690, 1, .4)): wind(t, ms - 70, -12, 3, pan); big(t, ms, 0, tn, .15, .3); t.add(ms, o(IM + '7.ogg', ('tape', tn - 4)), -6, .3, pan); t.add(ms, s('bt-punch', ('tape', tn - 2)), -7, .2, pan); t.add(ms, o(MW + 'metal_sheet_03.ogg', ('tape', tn - 5)), -11, .3, pan)
+def c_inari(t, m): big(t, m, 4, 0, .35, .15); wind(t, m - 30, -5, -3, -.5, .4, 'qubodup-megaswosh2.wav'); wind(t, m + 20, -6, 0, .5, .4); t.add(m, s('xmas-gust', ('tape', 1)), -6, .4); t.add(m, s('bt-plant-hit', ('tape', -4)), -7, .3)
+def b_inari(t):
+    t.add(440, s('xmas-gust', ('tape', 3), ('fade', [.05, .2]), dur=.7), -10, .3)
+    for i, ms in enumerate((480, 610, 730, 830, 910)): wind(t, ms - 40, -11 + i * .7, 1 + i, .8 * (-1) ** i, .3)
+    puff(t, 750, -10, 2)
+def c_koi(t, m): big(t, m, 5, -5, .4, .15); t.add(m, o(WA + 'splash_04.ogg', ('tape', -7)), -5, .4); t.add(m, s('ms-water', ('tape', -7)), -5, .4); t.add(m + 6, s('bt-water-hit', ('tape', -6)), -8, .4); t.add(m + 60, o(WA + 'splash_01.ogg', ('tape', -5)), -10, .4)
+def b_koi(t): t.add(480, s('ms-water', ('tape', -5), ('fade', [.12, .3])), -8, .3, -.4); puff(t, 480, -10, -4); big(t, 750, 0, -3, .3, .5); t.add(750, s('bt-water-hit', ('tape', -3)), -8, .3, .4); t.add(750, o(WA + 'splash_02.ogg', ('tape', -6)), -9, .3)
+def c_cross(t, m): finish(t, m, -1, 5); t.add(m + 4, s('raid-dark', ('tape', -5)), -10, .5); t.add(m + 10, o(DING + '1.ogg', ('tape', -5)), -12, .5)
+def b_cross(t):
+    for ms, pan, tn in ((480, -.6, -1), (690, .6, 1)): wind(t, ms - 80, -12, 3, pan); t.cut(ms, .3); slash(t, ms, tn, -6, pan); t.hit(ms, -1, tn + 1, .15)
+def beat(t, ms, db, tune=0): t.add(ms, s('xmas-heartbeat-slow', ('tape', tune), dur=.45), db, .2); t.hit(ms, db + 6, tune - 2, .15)
+def c_doku(t, m): big(t, m, 4, -4, .4, .1); beat(t, m, -3, -2); t.add(m, s('raid-dark', ('tape', -5)), -6, .5); t.add(m, o(WA + 'slime_04.ogg', ('tape', -6)), -8, .3); t.add(m, s('raid-gas', ('tape', -5), ('fade', [0, .5]), dur=1.0), -14, .4)
+def b_doku(t): beat(t, 480, -8); t.add(480, o(WA + 'bubble_01.ogg', ('tape', -7)), -9, .4, -.4); bells(t, 500, [6, 0], 90, -17); t.cut(750, .4); beat(t, 750, -5, 1); t.add(760, o(WA + 'slime_05.ogg', ('tape', -6)), -10, .3, .4)
+def c_lamia(t, m): big(t, m, 4, -5, .45, .08); t.add(m - 8, o(EL + 'groundhit.wav', ('tape', -5)), -3, .4); t.add(m, s('ms-thunder', ('tape', -4)), -4, .4); t.add(m, s('bt-thunder', ('tape', -7)), -5, .3); t.add(m + 4, o(EL + 'death.ogg', ('tape', -5), ('fade', [0, .4]), dur=1.0), -8, .4); t.add(m + 8, s('raid-gong', ('tape', -7)), -11, .6)
+def b_lamia(t):
+    for ms, tn, pan in ((390, 0, -.5), (670, -2, .5)): big(t, ms, 0, tn - 2, .25, .3); t.add(ms - 8, o(EL + 'groundhit.wav', ('tape', tn - 2)), -6, .3, pan); t.add(ms, s('bt-thunder', ('tape', tn - 1)), -6, .3, pan); t.add(ms + 10, o(DING + '2.ogg', ('tape', tn - 9)), -13, .6)
+def c_nyar(t, m): big(t, m, 7, -6, .5, .05); t.add(m, s('raid-dark', ('tape', -8)), -5, .6); t.add(m, s('xmas-bell-toll-omen', ('tape', -3), dur=1.6), -7, .6); t.add(m, s('ms-magic-l', ('tape', -9)), -9, .6); t.add(m + 5, o(MG + '4.ogg', ('tape', -8)), -11, .6)
+def b_nyar(t): puff(t, 480, -8, -5, .6); t.add(480, s('xmas-bell-toll-omen', ('tape', 1), ('fade', [0, .3]), dur=.9), -10, .6, -.4); t.cut(750, .5); puff(t, 750, -7, -8, .6); t.add(750, s('xmas-bell-toll-omen', ('tape', 2), ('fade', [0, .3]), dur=.8), -9, .6, .4); t.add(750, s('ms-dark', ('tape', -6)), -9, .5)
+def c_axe(t, m): finish(t, m, -6, 6); t.add(m, o(MW + 'metal_slam_01.ogg', ('tape', -7)), -7, .3); t.add(m, s('ms-big-boom', ('tape', -4)), -7, .2); t.add(m + 40, o(WA + 'slime_04.ogg', ('tape', -3)), -8, .3); t.add(m + 45, s('raid-dark', ('tape', -9)), -10, .4)
+def b_axe(t): t.add(480, o(MW + 'metal_open_01.ogg', ('tape', -8), ('fade', [.02, .3]), dur=.45), -9, .4); t.add(480, o(SW + 'sword.9.ogg', ('tape', -9), ('lp', 6000), head=False), -12, .4); t.swell(890, 'raid-charge', -8, ('tape', -3), sec=.38); t.swell(890, 'raid-boom-big', -10, sec=.36)
+def c_jack(t, m): big(t, m, 7, -2, .35, .04); t.add(m, s('bt-magic-hit', ('tape', -6)), -6, .4); t.add(m, o('break-pumpkin/pumpkin_break_01.ogg', ('tape', -6)), -6, .3); t.add(m + 6, s('raid-dark', ('tape', -4)), -9, .4); bells(t, m + 40, [6, 1, -5], 90, -14)
+def b_jack(t):
+    for i in range(5): wind(t, 440 + i * 95, -12 + i * .5, 2 - i * 1.8, .8 * (-1) ** i, .3)
+    puff(t, 470, -8, -3); t.add(470, o(MG + '6.ogg', ('tape', -6)), -9, .4); bells(t, 480, [0, 6, -1, 5, -2], 85, -14); puff(t, 710, -7, -5); t.add(710, o(MG + '5.ogg', ('tape', -8)), -9, .4)
+def c_pump(t, m): big(t, m, 5, -4, .3, .08); t.add(m, s('ms-strike-l', ('tape', -4)), -6, .2); t.add(m, o('break-pumpkin/pumpkin_break_02.ogg', ('tape', -8)), -6, .2); t.add(m + 20, s('bt-fire-big', ('tape', -4)), -5, .3); t.add(m + 20, o('fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg', ('tape', -2), ('hp', 90)), -6, .3)
+def b_pump(t):
+    wind(t, 440, -11, 2); big(t, 730, 0, 0, .15, .3); t.add(730, s('bt-jab', ('tape', -3)), -6, .2); t.add(730, o('break-pumpkin/pumpkin_break_02.ogg', ('tape', -5)), -9, .2); wind(t, 760, -9, -2, 0, .2, 'qubodup-megaswosh2.wav'); t.add(600, o(RP + 'spell_fire_07.ogg', ('tape', -5)), -13, .3)
+def c_santa(t, m): finish(t, m, -4, 6); t.add(m + 6, s('raid-dark', ('tape', -7)), -7, .5); t.add(m + 10, s('xmas-bell-toll-omen', dur=1.6), -11, .6)
+def b_santa(t):
+    for i, ms in enumerate((480, 580, 690, 800)): t.cut(ms, .5); slash(t, ms, i - 4, -8 + i * .6, .7 * (-1) ** i, .2, i % 2 == 0); t.hit(ms, -4 + i * .8, i, .08)
+    slash(t, 380, -5, -10, .5, .2)
+    for i in range(6): t.add(500 + i * 90, o(C1 + 'bell_02.ogg', ('tape', -14), ('fade', [0, .1])), -19, .5, .4 * (-1) ** i)
+def c_moo(t, m): finish(t, m, -7, 7); t.add(m, s('ms-big-boom', ('tape', -5)), -5, .3); t.add(m, s('raid-dark', ('tape', -10)), -6, .5); t.add(m + 4, s('raid-gong', ('tape', -10)), -8, .6); t.add(m + 10, s('ms-thunder', ('tape', -8)), -9, .4)
+def b_moo(t):
+    for ms, pan, tn in ((480, -.6, -5), (690, .6, -4)): wind(t, ms - 100, -9, -5, pan, .3, 'qubodup-megaswosh2.wav'); t.cut(ms, .25); slash(t, ms, tn, -7, pan); t.hit(ms, 2, tn, .25); t.add(ms, s('raid-dark', ('tape', tn - 2)), -9, .4, pan)
+# 名前: (前半の高さ, 途中, 山場, 山場の時刻, 残響の秒, 残響の明るさ)
+BOSS = {'kawazu': (-1, b_kawazu, c_kawazu, 1010, 1.8, 4500), 'metal': (2, b_metal, c_metal, 950, 2.0, 6500), 'inari': (3, b_inari, c_inari, 1010, 1.9, 6500), 'koi': (-2, b_koi, c_koi, 1030, 2.2, 5500),
+        'cross': (0, b_cross, c_cross, 1010, 1.9, 6500), 'doku': (-3, b_doku, c_doku, 1010, 2.0, 4500), 'lamia': (-1, b_lamia, c_lamia, 950, 2.4, 6000), 'nyar': (-6, b_nyar, c_nyar, 1010, 2.8, 4500),
+        'axe': (-4, b_axe, c_axe, 910, 1.9, 5000), 'jack': (1, b_jack, c_jack, 950, 2.0, 5500), 'pump': (-1, b_pump, c_pump, 1030, 1.7, 5000), 'santa': (-3, b_santa, c_santa, 1050, 2.0, 5500), 'moo': (-7, b_moo, c_moo, 1010, 2.6, 4800)}
+def boss_full(k):
+    tn, mid, cl, m, sec, tone = BOSS[k]; t = bbegin(tn); mid(t); t.swell(m - 22, 'raid-charge', -13, ('tape', tn + 2), sec=.16); cl(t, m); tear(t, tn / 2); return t.out(sec, .55, tone)
+def boss_short(k):
+    tn, mid, cl, m, sec, tone = BOSS[k]; t = Track(1.5); cl(t, 60); return L.fade(t.out(min(sec, 1.6), .45, tone)[int(.045 * SR):], .002, .5)
+BMON = dict(Kawazumo='kawazu', Metalner='metal', Inari='inari', Koinobori='koi', Delpiero='cross', Dokudoku='doku', Lamia='lamia', Nyarlathotep='nyar', Splatter='axe', Jack='jack', Pumpkin='pump', Santa='santa', Moo='moo')
+for k in BOSS: ALL['boss:' + k] = (lambda k=k: boss_full(k)); ALL['boss:' + k + '-s'] = (lambda k=k: boss_short(k))
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
+    if only == ['boss']: only = [k for k in ALL if k.startswith('boss:')]
     os.makedirs(out, exist_ok=True)
     for k in only:
         x = ALL[k](); I, TP = L.measure(x); x = soft(x * 10 ** ((-15.7 - I) / 20)); I2, TP2 = L.measure(x)
-        p = os.path.join(out, 'se-ex-%s.mp3' % k)
+        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
     print('使った CC0 の録音:'); [print(' ', u) for u in sorted(USED)]
