@@ -52,13 +52,19 @@ const battleFxBoostPlanOf = ({ mon, slotIndex, attackerSkill, unique, crit = fal
   if (!info || !battleFxBoostSetsOf(info).length || !battleFxBoostSetsOf(info).every((s) => r.hasSet(s.name))) return null;
   const me = battleFxBoostActorKey(mon);
   if ((info.kind !== 'act' && !r.actorOf(me)) || (info.kind === 'floriel' && !r.actorOf(`${me}|after`))) return null; // 使う子の絵がまだなら今までの演出
-  if (!BATTLE_FX_BOOST_TRIAL.next()) return null; // デバッグの新旧の比べ。ふつうはいつも真
-  const T = (unique ? 650 : 0) + motionMs + 550, delay = info.kind === 'act' && unique && !BATTLE_FX_BOOST_ACT_LEN[info.act] ? 600 : 0, hit = delay + battleFxBoostHitMs(info, unique);
-  if (info.kind === 'act' && (BATTLE_FX_BOOST_ACT_LEN[info.act] || 1040) + delay > T + 60) return null; // 技の長さに収まらない型は使わない
+  const T = (unique ? 650 : 0) + motionMs + 550, time = info.kind === 'act' ? battleFxBoostActTime({ act: info.act, skill: attackerSkill, unique: !!unique, crit: !!crit }, T) : null;
+  if (info.kind === 'act' && !time) return null; // 技の長さに収まらない型は使わない
+  const hit = time ? time.hit : battleFxBoostHitMs(info, unique);
   if (hit > T - 250) return null;
-  return { id: ++battleFxBoostSeq, ...info, unique: !!unique, crit: !!crit, delay, slotIndex, me, after: mon.id === 'Floriel', T, hit, rest: T - hit, rate };
+  if (!BATTLE_FX_BOOST_TRIAL.next()) return null; // デバッグの新旧の比べ。ふつうはいつも真
+  return { id: ++battleFxBoostSeq, born: performance.now(), ...info, unique: !!unique, crit: !!crit, skill: attackerSkill, time, slotIndex, me, after: mon.id === 'Floriel', T, hit, rest: T - hit, rate };
 };
-const battleFxBoostHitMs = (info, unique) => (info.kind === 'act' ? BATTLE_FX_BOOST_ACT_HIT[info.act] : info.kind === 'floriel' ? (unique ? 1190 : info.key === 'n1' ? 690 : 710) : unique ? 760 : 390);
+const battleFxBoostHitMs = (info, unique) => (info.kind === 'floriel' ? (unique ? 1190 : info.key === 'n1' ? 690 : 710) : unique ? 760 : 390);
+
+// 手札に入った技の、今までの動きの長さ(先に組み立てておくための見積もり。打つ時は 60-app が決めた長さを使う)
+const battleFxBoostMotionMs = (mon, name, unique) => { const themed = skillAttackThemeOf(mon.id, name, !!unique), motion = themed ? 'default' : mon.atkMotion; return themedAttackMotionMs(mon.id, motion, name, !!unique) ?? battleFxBoostOldMotionMs(motion, unique); };
+// その子だけの動き(歌・水・2人など)で打つ技の、今までの待ち時間(60-app の、動きごとの待ち時間と同じ数)
+const battleFxBoostOldMotionMs = (motion, unique) => ({ kenshiTwinBlade: 560, pandoraDualThunder: 900, arkHolyRain: ARK_HOLY_RAIN_MOTION_MS, miaSongNotes: MIA_SONG_NOTES_MOTION_MS, waterBurst: WATER_BURST_MOTION_MS, floatStab: unique ? 700 : 650 })[motion] || (unique ? 500 : 450);
 
 // 音: 今までの録音の音を、新しい当たる時刻に合わせて鳴らす
 const battleFxBoostPlaySe = (plan, msOf) => {
@@ -123,7 +129,7 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
     // 動きの型の用意。空回しは同じ技・同じ場所なら使い回す
     const readyActs = () => { if (!r.hasSet('acts')) return false; if (!S.kit) { S.kit = battleFxBoostActKit(); S.recipes = battleFxBoostActs(S.kit); } if (S.kit.r !== r) S.kit.bind(r); return true; };
     const sims = new Map();
-    const simOf = (p, geo) => { const key = [p.act, !!p.unique, !!p.crit, p.delay || 0, geo.k.toFixed(3), geo.mirror, Math.round(geo.A.x), Math.round(geo.A.y), Math.round(geo.E.x), Math.round(geo.E.y)].join(); let v = sims.get(key); if (!v) { if (sims.size > 40) sims.clear(); v = battleFxBoostActSim(S.kit, S.recipes, p, geo); sims.set(key, v); } return v; };
+    const simOf = (p, geo) => { const key = [p.act, p.skill, !!p.unique, !!p.crit, p.time.key, geo.k.toFixed(3), geo.mirror, Math.round(geo.A.x), Math.round(geo.A.y), Math.round(geo.E.x), Math.round(geo.E.y)].join(); let v = sims.get(key); if (!v) { if (sims.size > 40) sims.clear(); v = battleFxBoostActSim(S.kit, S.recipes, p, geo); sims.set(key, v); } return v; };
     // 手札に入った型を、手の空いた時に1つずつ空回ししておく
     S.queue = []; const simNext = () => { S.simTimer = 0; if (!S.alive || !S.queue.length) return; if (S.raf || S.act || !readyActs()) { S.simTimer = setTimeout(simNext, 250); return; } const [slot, p] = S.queue.shift(), g = geoOf(slot); if (g) simOf(p, { k: g.k, w: g.w, mirror: g.mirror, A: { x: g.mx(g.art.x), y: g.art.y / g.k, s: g.art.h / g.k * 1.07 }, E: { x: g.mx(g.ring.x), y: g.ring.y / g.k } }); S.simTimer = setTimeout(simNext, 24); };
     S.start = (plan) => {
@@ -137,7 +143,7 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
         endAct(); hold(); S.kit.ghost = r.actorOf(plan.me) || null; S.kit.lite = Q.level === 'lite';
         if (shadeRef.current) shadeRef.current.style.display = plan.unique ? '' : 'none';
         S.act = battleFxBoostActPlay(simOf(plan, { k, w, mirror, A, E }), plan, { ally, enemy, under: underRef.current, shade: shadeRef.current });
-        S.act.t0 = performance.now(); S.act.rate = plan.rate; S.act.geo = { k, w, mirror, E, box: eb };
+        S.act.t0 = S.act.lead(performance.now() - plan.born); S.act.rate = plan.rate; S.act.geo = { k, w, mirror, E, box: eb };
         S.drawn = 0; if (!S.raf) { S.last = 0; S.raf = requestAnimationFrame(frame); }
         return;
       }
@@ -213,7 +219,7 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
     // 最初の1発でつまずかないよう、面・絵・シェーダーを先に1回使っておく(画面には出さない)
     const warm = () => { if (!S.alive || r.dead || S.plays.length) return; size(H() * 0.72); const img = enemyImg(); if (img) r.actor('enemy', img, 384); ['fire', 'bolt', 'floriel', 'acts'].forEach((n) => { const s = r.sprite(n, 'g#000000'); if (!s) return; for (const turn of n === 'floriel' ? [null, [0, 0, 0, 3]] : [null]) { r.begin(); r.alpha = 0.02; r.draw(s, 0, 0, 40, 40); r.tint = battleFxBoostTint('#000000', 0.5); r.draw(s, 0, 0, 40, 40); r.tint = 0; r.add = 1; r.draw(s, 0, 0, 40, 40); r.reveal = turn; r.draw(s, 0, 0, 40, 40); r.flush(0.2); } }); r.clear(); };
     S.prepare = (mons, names) => {
-      S.queue = []; mons.forEach((m, slot) => { if (m) names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); if (info && info.kind === 'act') for (const crit of [false, true]) S.queue.push([slot, { act: info.act, unique, crit, delay: unique && !BATTLE_FX_BOOST_ACT_LEN[info.act] ? 600 : 0 }]); }); }); if (!S.simTimer) S.simTimer = setTimeout(simNext, 200);
+      S.queue = []; mons.forEach((m, slot) => { if (m) names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); if (info && info.kind === 'act') for (const crit of [false, true]) { const p = { act: info.act, skill: name, unique, crit }; p.time = battleFxBoostActTime(p, (unique ? 650 : 0) + battleFxBoostMotionMs(m, name, unique) + 550); if (p.time) S.queue.push([slot, p]); } }); }); if (!S.simTimer) S.simTimer = setTimeout(simNext, 200);
       mons.forEach((m) => { if (!m) return; const me = battleFxBoostActorKey(m); let any = false;
         names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); battleFxBoostSetsOf(info).forEach((s) => { any = true; if (!r.hasSet(s.name)) BATTLE_FX_BOOST.load(s.name, s.src, s.sprites, s.mesh).then((ok) => { if (ok) warm(); }); }); });
         if (!any) return;

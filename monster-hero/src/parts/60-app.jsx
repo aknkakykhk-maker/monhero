@@ -17277,7 +17277,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const group=[hit]; let j=hitIdx+1;
             while (attackHits[j] && attackHits[j].skillName==='連撃') { group.push(attackHits[j]); j++; }
             const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
-            if(animSlot >= 0 && slots[animSlot]) {
+            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
+            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
+            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
+            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
+            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
+            // 強化した技の演出(公開の印が入のときだけ)。数字を出し終えるまでの合計が、今までと同じになる長さを渡す。収まらない技は null(今までの演出)
+            const groupMotionMs = hitSkillKind ? (themedAttackMotionMs(hitSkillOwner, 'default', hit.skillName, !!hit.isUnique) ?? 500) : hitMotion==='kenshiTwinBlade' ? 560 : hitMotion==='eikiSakuraCombo' ? 500 : 320;
+            const groupBoost = animSlot >= 0 && slots[animSlot] && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: hit.skillName, unique: !!hit.isUnique, crit: group.some(h=>h.isCrit), motionMs: groupMotionMs + 100 + comboStepMs*group.length - 550, msOf: battleMs }) : null;
+            if(groupBoost){
+              setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: hit.skillName, ...(hit.isUnique?{charge:false}:{}), boost: groupBoost});
+              battleFxBoostPlaySe(groupBoost, battleMs);
+              await battleWait(groupBoost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(animSlot >= 0 && slots[animSlot]) {
               setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
               if (hit.isUnique) {
                 // 固有技は他のモンスターと同じタメ(charge)を先に見せてから、連撃らしい残像ダッシュへ移る
@@ -17316,11 +17331,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               setSlotSkill(null);
               await battleWait(100);
             }
-            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
-            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
-            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
-            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
-            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
             for (const h of group) {
               const hitColor=h.isCrit?'text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] scale-110':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
               if(h.isCrit) triggerShake();
@@ -17332,6 +17342,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               tacticsProLogDamage(tacticsProLogRef.current, { by: slots[h.slotIdx]?.id, amount: h.dmg });
               await battleWait(comboStepMs);
             }
+            if(groupBoost){ await battleWait(Math.max(0, groupBoost.rest - comboStepMs*group.length)); setAttackAnim(null); setSlotSkill(null); }
             if (hit.rangeMoveTarget!=null) {
               setEnemyDist(hit.rangeMoveTarget);
               syncAtkTierForDist(hit.rangeMoveTarget);
@@ -17352,7 +17363,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const motion = hitSkillKind ? 'default' : ((themeHit.isUnique && themeHit.monId && ALL_PLAYER_MONSTERS[themeHit.monId]?.atkMotion) || slots[animSlot]?.atkMotion);
             // 強化した技の演出(24-battle-fx-boost-stage.jsx・公開の印が入のときだけ)。溜めと動きを1つにつなぎ、当たる時刻で数字を出す。
             //   待ち時間の合計(溜め650 + 動き + 550)は今までと同じ。出せないとき(null)は今までの演出
-            const boostMotionMs = themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique);
+            const boostMotionMs = themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (typeof battleFxBoostOldMotionMs === 'function' ? battleFxBoostOldMotionMs(motion, !!hit.isUnique) : null);
             boost = typeof battleFxBoostPlanOf !== 'function' ? null : battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: themeHit.skillName, unique: !!hit.isUnique, crit: !!hit.isCrit, motionMs: boostMotionMs, msOf: battleMs });
             if(boost){
               setAttackAnim({slotIndex: animSlot, motion:'default', skillName: themeHit.skillName, ...(hit.isUnique?{charge:false}:{}), boost});

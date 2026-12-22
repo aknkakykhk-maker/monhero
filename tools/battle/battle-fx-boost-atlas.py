@@ -122,15 +122,16 @@ def gust_band(i, p0, p1):  # 斜めの風の刃を、横向きの帯にする
     return Image.fromarray(np.clip(o + .5, 0, 255).astype('uint8')), (ox, oy), S
 def acts():  # 動きの型の小物(battle-fx-boost-acts-sync.js が描いた物)と、打撃・魔法・雷の部品
     D = os.path.join(SRC, 'acts-parts'); P = {}
-    PV = {'kb1': None, 'kb2': None, 'ks0': None, 'ks1': None, 'ks3': None, 'bb1': (125, 348), 'mb2': None, 'ms2': None, 'ms3': None, 'mh0': None}
     pv = json.load(open(os.path.join(D, 'pivots.json')))
-    for k in PV:
+    for k in sorted(pv):
         im = Image.open(os.path.join(D, k + '.webp')).convert('RGBA'); lo, ga = (.07, 1.75) if k[0] == 'b' else (.05, 1.4); v = pv[k]; z = min(1, 260 / max(im.size))
         im = curve(im, lo, ga); im = im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS); P[k] = (im, (v[0] * z, v[1] * z), *v[2:])
     for f in sorted(os.listdir(D)):
-        if f.startswith('x-'): P[f[:-4]] = (Image.open(os.path.join(D, f)).convert('RGBA'), None)
+        if not f.startswith('x-'): continue
+        im = Image.open(os.path.join(D, f)).convert('RGBA'); z = .78 if min(im.size) > 100 else 1  # 画面では元の8割ほどの大きさでしか出ない。面を 1024x2048 に収める
+        P[os.path.splitext(f)[0]] = (im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS), None)
     P['band'] = gust_band(1, -.02, .062); smoke(P); P['line'] = (bolt_profile(('#5b21b6', '#8b7bff', '#ffe066')), None)
-    for h in ('#fbcfe8', '#ff8a5a', '#ffb45a', '#ffe4fb', '#fff3b0', '#ffffff'): P['d' + h] = (dot(h), None)
+    for h in ('#d8f4ff', '#fbcfe8', '#ff8a5a', '#ffb45a', '#ffe4fb', '#fff3b0', '#ffffff'): P['d' + h] = (dot(h), None)
     for h in ('#000000', '#05030c'): P['g' + h] = (halo(h), None)
     return P
 def mesh(im):  # 透明な所を貼らないための、横長の四角の並び [x, y, 幅, 高さ, …]。小さい絵・ほとんど埋まっている絵は None
