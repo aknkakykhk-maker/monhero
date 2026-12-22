@@ -162,6 +162,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(28|29|30|33|39|58|73|77|80)-.+\.jsx$|^monster-hero\/data\/rhythm-mode\.js$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-edge-band-check\.js$/, checks: ['ui/rhythm-edge-band-check.js'], why: '縦・横・🔄横で、モンヒロビートの全画面の四辺に絵の無い黒い帯が無いか' },
   // マルチの曲えらび(2026-11-14 社長の止め絵): 席の上の吹き出しの字が箱からはみ出さない・「この曲で決定」が難易度の札に重ならない(縦・横・🔄横・小さい横)
   { re: /^monster-hero\/src\/parts\/(56-monsuc-actfx|56-monhero-success-r3-quest)\.jsx$|^tools\/success\/act-no-peak-check\.js$/, checks: ['success/act-no-peak-check.js'], why: 'トレーニング・修行の演出の場面でピーク中の炎を出さない(r1114-011)' },
+  { re: /^monster-hero\/src\/parts\/56-(monsuc-(actfx|actcrew|trainfx|aid2|aidinfo)|monhero-success-(fx|main))\.jsx$|^tools\/success\/monsuc-act-fit-check\.js$/, checks: ['success/monsuc-act-fit-check.js'], why: 'トレーニングの演出と結果で、全種族のモンスター・仲間・題字が切れない・隠れない(社長 2026-12-22)' },
   { re: /^monster-hero\/src\/parts\/56-.*\.jsx$|^monster-hero\/data\/monhero-success-assist\.js$|^tools\/success\/assist-saved-display-check\.js$/, checks: ['success/assist-saved-display-check.js'], why: '保存したアシストの値を画面に出すとき、目盛りを fromSaved で読んでいるか(r1115-097)' },
   { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-(fit-check|play-run)\.js$/, checks: ['success/monsuc-fit-check.js'], why: 'モンサクのアシモンの効き方「相性+使い回しの薄れ」(r1126-109 追記7): 切のとき前の芯と1点も違わない・入はデバッグだけ・ランキングへ送らない' },
   { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-(ax3-check|play-run)\.js$/, checks: ['success/monsuc-ax3-check.js'], why: 'モンサク β3 の助手の独自の仕組み(みゅあ「キラキラ声援」・きき「一撃入魂」・r1204-008): 切のとき前の芯と1点も違わない・エールのたまり方・声援と一撃の倍率・読み直し・ランキングへ送らない' },
@@ -175,6 +176,9 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },
   { re: /^monster-hero\/src\/parts\/(36-raid-|39-raid-rhythm|60-app)[^/]*$|^tools\/boot\/after-network-save-check\.js$/, checks: ['boot/after-network-save-check.js'], why: '通信のあとの保存で、待っている間に変わった記録を消さない・送れなくても自己ベストを残す' },
   { re: /^monster-hero\/src\/parts\/(17-release-changelog-login-missions|34-friends-api|60-app)\.jsx$|^tools\/boot\/login-day-and-link-check\.js$/, checks: ['boot/login-day-and-link-check.js'], why: '開いたまま日が変わったときのログインボーナス・招待リンクで来たはじめての人' },
+  { re: /^monster-hero\/src\/parts\/(25-storage|26-cloud-auth|41-cloud-backup-ui|60-app)\.jsx$|^tools\/boot\/other-tab-cloud-lost-check\.js$/, checks: ['boot/other-tab-cloud-lost-check.js'], why: '同じ端末で2つ開いたときに育てた分を消さない・連携が外れたら知らせる' },
+  { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(26-cloud-(auth|save)|41-cloud-backup-ui)\.jsx$|^tools\/boot\/cloud-kept-restore-check\.js$/, checks: ['boot/cloud-kept-restore-check.js'], why: 'アカウント連携の「控えから復元」: 消える控えを先に出す・失敗しても今のデータが残る' },
+  { re: /^monster-hero\/src\/parts\/(11-masu-progression|20-market-notices-help|54-screen-item-inventory|56-monsuc-shop|60-app|62-screen-masu-(offering|temple)|66-screen-masu-fusion|99-card-cup-prize)\.jsx$|^tools\/masu\/item-temple-guard-check\.js$/, checks: ['masu/item-temple-guard-check.js'], why: 'チケット・お布施・転生・合体・交換所・個人杯で、押したとおりになる・消える物が先に出る' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/button-tap-sound-check\.js$/, checks: ['audio/button-tap-sound-check.js'], why: 'ボタンのタップ音が、モンヒロビートの画面と助手ライフでも別の口(uiTap)で鳴るか(r1119-164)' },
   { re: /^monster-hero\/src\/parts\/(14-se-kit|39-beat-quest-(battle|gear-ui))\.jsx$|^tools\/mode\/beat-quest-se-check\.js$/, checks: ['mode/beat-quest-se-check.js'], why: 'ビートクエストの戦いの終わり・強化・合成の音が、決めた時に1回だけ鳴るか(2026-12-22)' },
   { re: /^monster-hero\/src\/parts\/14-(se-kit|audio)\.jsx$|^tools\/audio\/se-kit-check\.js$/, checks: ['audio/se-kit-check.js'], why: '効果音のファイルを鳴らす共通の口 SeKit が、重ねすぎず・止められ・止めたあとに鳴り出さないか(2026-12-22 効果音の見直し)' },
@@ -552,6 +556,8 @@ const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
 // 全曲の音量検査はそれ自体が複数の音源を同時に処理する。ほかの検査で測定を圧迫しない。
 function needsSolo(c, browser) {
+  // 画素の照合だけで時間を測らない。名前に gpu が付くので1本ずつの組に入り、4組を6分あまり止めていた(2026-12-22)
+  if (c.startsWith('mode/rhythm-gpu-band-check.js')) return false;
   return c === 'audio/rhythm-loudness-check.js' || !!(browser && TIMING_SENSITIVE_RE.test(c));
 }
 function checkCost(c, times) {

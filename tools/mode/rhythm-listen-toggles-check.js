@@ -8,7 +8,8 @@
 //   ・「操作を隠す」で操作・✕・鑑賞の札が消え、上の表示がふつうに遊ぶ時と同じ形(スコア・ライフ・ポーズ)になる。画面を叩くと操作が戻る
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
-const SONG = 'zenbu_hissatsuwaza', DIFF = 'HELL', GPU = false, SHOT = null;
+// 月蝕の傾きは、空中ノーツのある譜面だけで動く(#10564)。画面の並びは空中のある曲で見て、空中の無い曲では傾かないことも確かめる
+const SONG = 'almagest', GROUND_SONG = 'zenbu_hissatsuwaza', DIFF = 'HELL', GPU = false, SHOT = null;
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail && !ok ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const { chromium } = (() => { try { return require(path.join(ROOT, 'tools/node_modules/playwright')); } catch { return require('playwright'); } })();
@@ -27,6 +28,8 @@ const seed = (songId) => `(() => {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', ...(GPU ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])] });
+  // 曲を選んで鑑賞を始めるところまで(演出を自動で軽くした状態を引き継いで始める)
+  const openListen = async (SONG) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   const sb = createFakeSupabase();
   await context.route('**/*', async (route) => {
@@ -72,8 +75,19 @@ const seed = (songId) => `(() => {
     document.querySelector('[data-rhythm-listen-start]')?.click();
   });
   await page.waitForFunction(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 0, null, { timeout: 40000, polling: 100 });
-  check('演出の自動調整を引き継いでも月蝕の傾きは有効', await page.evaluate(() =>
-    rhythmAutoEffectMemory.level > 0 && !!document.querySelector('[data-rhythm-play-area][data-eclipse-move="1"]')));
+  return { context, page, errors };
+  };
+  // sky … 空中のある譜面だけに出る、空中の判定の字の置き場所があるか
+  const tiltState = (page) => page.evaluate(() => ({ level: rhythmAutoEffectMemory.level, area: !!document.querySelector('[data-rhythm-play-area]'), move: !!document.querySelector('[data-rhythm-play-area][data-eclipse-move="1"]'), sky: !!document.querySelector('[data-rhythm-sky-judgment-display]') }));
+  // 空中ノーツの無い譜面では、傾かない
+  {
+    const g = await openListen(GROUND_SONG), t = await tiltState(g.page);
+    check('空中ノーツの無い譜面では、月蝕でも傾かない', t.area && !t.move && !t.sky && g.errors.length === 0, JSON.stringify([t, g.errors.slice(0, 2)]));
+    await g.context.close();
+  }
+  const { context, page, errors } = await openListen(SONG);
+  const tilt = await tiltState(page);
+  check('演出の自動調整を引き継いでも月蝕の傾きは有効', tilt.level > 0 && tilt.move && tilt.sky, JSON.stringify(tilt));
   const SIZES = [[390, 844, 0, '縦390'], [320, 568, 0, '縦320'], [844, 390, 0, '横844'], [568, 320, 0, '小さい横568'], [390, 844, 90, '🔄横390']];
   const vis = () => page.evaluate(() => {
     const box = s => { const e = [...document.querySelectorAll(s)].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).display !== 'none'; }); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
