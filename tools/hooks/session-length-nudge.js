@@ -98,13 +98,13 @@ function todoNote() {
   try { const t = require('../team/requests').summary(); return t ? `【${t}。要約の前に node tools/ctx.js todo で確かめ、/compact の「残すもの」に「追跡表を見る」と入れる】\n` : ''; } catch (e) { return ''; }
 }
 
-// 窓口の自動の要約の設定を見張る(2026-11-12・決めごとの錠)。台帳 2026-11-11「窓口の autoCompactWindow は 700000」(2026-11-29 に 875000 へ。クラウドは8割で走るので約70万)は
+// 窓口の自動の要約の設定を見張る(2026-11-12・決めごとの錠)。台帳 2026-11-11「窓口の autoCompactWindow は 700000」(2026-11-29 に 875000、2026-12-22 に 1000000 へ。クラウドは8割で走るので約78万)は
 // 窓口の端末のユーザー設定(~/.claude/settings.json)にあり、リポジトリの検査から見えない。入れ物が作り直されると設定が消えても
 // だれも気づかないので、窓口の会話でだけ、値が決めごとと違えば知らせる(最初の頼みと、そのあと「くり返し」回ごと)。
 //   value … いまの設定の値(無ければ undefined)
 function autoCompactNotice(value, n, limit, opts) {
   if (!(opts && opts.hq)) return '';
-  const want = Number(limit['窓口の自動の要約']) || 875000;
+  const want = Number(limit['窓口の自動の要約']) || 1000000;
   if (Number(value) === want) return '';
   const k = Number(n.prompts) || 0;
   if (k !== 1 && k % limit['くり返し'] !== 0) return '';
