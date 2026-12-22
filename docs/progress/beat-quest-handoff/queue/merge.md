@@ -177,6 +177,7 @@
 | multi-result-long-title-20261222 | ナオシ係3 | claude/multi-result-long-title-1222 | 050bbe6ac560754378ce094ff2d7ff5bd1d99c2c | 2026-12-22 19:39 | 2026-12-22 19:39 | 準備済み | [#10557](https://github.com/aknkakykhk-maker/monhero/pull/10557) | マルチの結果で友情Lvの行とあいさつのボタンが切れない。社長OK 12/22(r1222-139の予定)。#10483 が待っている。CI 待ち |
 | card-shop-tabs-1222 | カルイくん | claude/card-shop-tabs-1222 | 976499649d8e2ad20a74d239e2e8f8decbd22e62 | 2026-12-22 20:09 | 2026-12-22 20:09 | 準備済み | [#10559](https://github.com/aknkakykhk-maker/monhero/pull/10559) | カードの売り場の持ち物の数の直し・CI全部成功・ミハリ2 OK(976499649)・文は窓口OK |
 | beat-dungeon-early-notes-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/dungeon-early-notes-1222 | 0e403ff66f47f79e7cb9afb43640d322e19a82dd | 2026-12-22 20:37 | 2026-12-22 20:37 | 準備済み | [#10561](https://github.com/aknkakykhk-maker/monhero/pull/10561) | ダンジョンの速さの仕掛けでノーツが先に判定ラインを過ぎて見えるのを直す。社長「公開する」済み・手元456本OK・ミハリ要らない・CIは回っている途中(緑を確かめてから) |
+| bundle-9-1222 | マージ係8 | claude/bundle-9-1222 | e2225ec9b9c1d18d710d3ca79046ecd76ce93386 | 2026-12-22 21:10 | 2026-12-22 21:10 | 処理中 | [#10563](https://github.com/aknkakykhk-maker/monhero/pull/10563) | 9組: #10556+8組の分。#10545 は抜いた。CI 待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
