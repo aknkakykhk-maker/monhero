@@ -155,6 +155,7 @@
 | beat-raid-multi-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/raid-multi-fixes-1222 | e6e4f0d0cd61a67c3088ceadb8e535dbcf55a79a | 2026-12-22 15:27 | 2026-12-22 15:43 | 保留 | [#10536](https://github.com/aknkakykhk-maker/monhero/pull/10536) | 総点検82番のレイドの所・123・147番。社長「公開する」済み・ミハリ2 OK・CI緑(e6e4f0d0)・手元474本OK。12/31までのレイドに効くので早めに。#10530と同じ所を触る【15:43 マージ係7: まとめ5組 #10540 で CI 中(マージ係7)】 |
 | extreme-band-visible-1222 | セイトンくん(バトル部)・受け手はマージ係7 | claude/battle-extreme-band-visible-20261222 | d7e6591411acd66aa7965c46815aa69fffae373f | 2026-12-22 15:40 | 2026-12-22 15:44 | 保留 | 未作成 | 極限の条件の帯が背景に隠れる直し。社長が写真で公開するOK(窓口経由)・手元449本OK・ミハリ不要・CIはPR作成後。次の組で(マージ係7が記入)【15:44 マージ係7: まとめ5組 #10540 で CI 中(マージ係7)】 |
 | sumizumi-battle-words | スミズミくん | claude/sumizumi-battle-words | 97bc76624d348b5c9d95204051fcde9c05a82484 | 2026-12-22 15:41 | 2026-12-22 15:41 | 準備済み | 未作成 | 総点検の直し(モンヒロバトルの説明の文)。手元の検査479本 OK・社長の写真 OK。sumizumi-screen-fixes のあと |
+| text-fixes-20261222 | キソクくん(クロード・本社)・受け手はマージ係7 | claude/tone-1222 | 96bf1f2c4a13229a770b4bfe9ad07ac4bbeaa1c5 | 2026-12-22 15:46 | 2026-12-22 15:46 | 準備済み | [#10522](https://github.com/aknkakykhk-maker/monhero/pull/10522) | CI 50989582346 全部成功(先端 96bf1f2c)・社長OK済み。main に入ったら窓口の配り直し3つ(assistant-chat・card-assistant-talk・mission-daily-line) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
