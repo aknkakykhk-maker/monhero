@@ -131,8 +131,58 @@ def t_rock():
     v, f = ball(.92, 9, 7, (1.05, .9, .85)); n_ = np.random.default_rng(3); v = v*(1+n_.normal(0, .07, (len(v), 1))); v[np.linalg.norm(v[:, :2], axis=1) < 1e-3] = v[np.linalg.norm(v[:, :2], axis=1) < 1e-3].mean(0)*0+[0, 0, .75]*np.sign(v[np.linalg.norm(v[:, :2], axis=1) < 1e-3][:, 2:3])
     MT['rock'][0].add(v, f, '#a7a4b5', cur[0]@T(0, -.05, 0)); put('gloss', P([(-.1, .7), (.12, .7), (.02, .28), (.24, .0), (.0, -.3), (-.12, .02), (-.16, .32)][::-1], .06, .01), '#3a3446', .05, 0, .74)
 mk('rock', rough=.8, noise=.25, nscale=4, bump=.5)
-if ONLY == ['set=train']:
-    ONLY = None; SET = [(n, (lambda c=c, fn=fn, r=r: medal(c, fn, r)), (0, 0, 0)) for n, c, fn, r in (('life', '#f3b62b', t_hill, (-.3, -.2, 0)), ('pow', '#e2503c', t_log, (-.3, -.45, 0)), ('wise', '#2fae6a', t_puzzle, (-.25, -.2, 0)), ('hit', '#e85a9c', hit, (-.25, -.3, 0)), ('eva', '#3f87e8', t_nut, (-.2, -.2, 0)), ('tough', '#7a6fe0', t_rock, (-.2, -.2, 0)))]; OUTN = 'train'
+# ---- 2枚目の印(チケット・お金・大会の紋章など)。 python icons.py -- 150 30 set=icons2 ----
+def el(a, b, n=24): return [(a*math.cos(u), b*math.sin(u)) for u in np.linspace(0, 2*math.pi, n, endpoint=False)]
+def i_ticket():
+    q = rrect(1.8, 1.05, .12); put('cloth', P(q, .16, .05), '#ffb03a', 0, 0, 0, rz=.25); put('gloss', P(star(.34, .5), .08, .03), '#c2371a', -.02, .0, .14, rz=.25)
+    for y in (-.3, -.1, .1, .3): put('gloss', cyl(.05, .04, .01, 10), '#8a3a10', .52*math.cos(.25)-y*math.sin(.25), .52*math.sin(.25)+y*math.cos(.25), .14)
+def i_coin():
+    for x, y, z in ((-.35, -.35, -.2), (.38, -.2, 0), (-.05, .3, .2)): put('gold', cyl(.56, .2, .06, 40), GO, x, y, z); put('gold', P(star(.3, .52), .08, .03), '#fff0a8', x, y, z+.18)
+def i_spark():
+    def s4(r): return [((r if i % 2 == 0 else r*.26)*math.cos(math.pi/4*i+math.pi/2), (r if i % 2 == 0 else r*.26)*math.sin(math.pi/4*i+math.pi/2)) for i in range(8)]
+    put('gold', dome(s4(1.0), .34), '#ffd84a', -.12, -.05, 0); put('gold', dome(s4(.44), .2), '#fff0a8', .62, .58, 0)
+def i_fist():
+    put('gloss', dome(rrect(1.35, 1.25, .5, 8), .6), '#ff4d3d', 0, .15, -.1); put('gloss', dome(rrect(.62, .85, .28, 8), .4), '#ff7a5c', -.55, .0, .3, rz=-.35); put('gold', P(rrect(1.1, .4, .1), .6, .12), GO, 0, -.72, -.15)
+def i_bow():
+    put('wood', tube(bend3([(-.35, .98, 0), (.9, .7, 0), (.9, -.7, 0), (-.35, -.98, 0)]), .1, 12), '#b0652c'); put('cloth', tube([(-.35, .98, 0), (-.35, -.98, 0)], .025, 6), '#ffffff'); put('wood', cyl(.05, 1.7, .01, 12), '#e0b070', -.75, 0, .12, ry=RX); put('steel', P([(0, .2), (.42, 0), (0, -.2)][::-1], .12, .04), ST, .85, 0, .06); put('gloss', P([(0, 0), (-.34, .2), (-.2, 0), (-.34, -.2)][::-1], .06, .02), '#ff4d4d', -.55, 0, .1)
+def i_scope():
+    for x, r_, l, c in ((-.95, .3, .75, '#3f7de0'), (-.25, .37, .65, '#5a96f0'), (.36, .45, .55, '#3f7de0')): put('gloss', cyl(r_, l, .05), c, x, 0, 0, ry=RX); put('gold', cyl(r_+.05, .1, .03), GO, x+l-.08, 0, 0, ry=RX)
+def i_crown():
+    q = [(-.85, -.55), (.85, -.55), (.98, .45), (.48, .02), (0, .8), (-.48, .02), (-.98, .45)]; put('gold', P(q, .35, .1), GO, 0, 0, -.15)
+    for x, y in ((-.98, .5), (0, .86), (.98, .5)): put('gold', ball(.15, 16, 10), '#fff0a8', x, y, 0)
+    for x, c in ((-.45, '#35c8ff'), (0, '#ff4560'), (.45, '#35c8ff')): put('gloss', dome(el(.14, .17), .12), c, x, -.28, .2)
+def i_leaf():
+    for a, l, x in ((.75, 1.25, .1), (-.5, 1.0, -.1)): put('gloss', dome(bendc([(0, 0), (l*.35, .3), (l, 0), (l*.35, -.3)]), .16), '#5ccf52', x, -.5, .05, rz=math.pi/2+(a if a < 0 else a-1.3 if 0 else -a)); 
+    put('cloth', tube([(0, -1.0, 0), (.02, -.5, 0), (0, .1, 0)], .06, 8), '#3f8f34')
+def i_moon():
+    u = np.linspace(.75, 5.5, 40); put('gloss', tube([(.62*math.cos(a)-.02, .68*math.sin(a), 0) for a in u], [.04+.3*math.sin(math.pi*k/39) for k in range(40)], 18), '#b98cff', .1, 0, 0); put('gold', dome(star(.3, .5), .12), GO, .45, .1, .1)
+def i_sunflower():
+    for i in range(12): u = 2*math.pi*i/12; put('gloss', dome(el(.36, .19, 16), .1), '#ffc52e', .62*math.cos(u), .62*math.sin(u), 0, rz=u)
+    put('cloth', dome(el(.42, .42), .24), '#7a4522', 0, 0, .04)
+def i_maple():
+    q = [(0, 1.0), (.22, .58), (.5, .72), (.46, .3), (.98, .34), (.72, .0), (.84, -.2), (.34, -.34), (.3, -.52), (0, -.42), (-.3, -.52), (-.34, -.34), (-.84, -.2), (-.72, .0), (-.98, .34), (-.46, .3), (-.5, .72), (-.22, .58)][::-1]; put('gloss', P(q, .2, .07), '#f0642a', 0, .05, 0); put('wood', tube([(0, -.4, .05), (.06, -1.0, .05)], .05, 8), '#8a4a22')
+def i_snow():
+    for i in range(3): put('gloss', P(rrect(1.9, .17, .06), .16, .05), '#bfe8ff', 0, 0, .01*i, rz=i*math.pi/3)
+    for i in range(6):
+        u = i*math.pi/3
+        for s in (-1, 1): put('gloss', P(rrect(.36, .13, .05), .14, .04), '#e6f7ff', .66*math.cos(u)+.11*math.cos(u+s*1.4), .66*math.sin(u)+.11*math.sin(u+s*1.4), 0, rz=u+s*.8)
+def i_mount():
+    put('gloss', P([(-1.0, -.7), (1.0, -.7), (.15, .9), (-.1, .9)], .4, .1), '#6f86c8', 0, 0, -.2); put('gloss', P([(-.4, .32), (-.18, .14), (.02, .34), (.24, .12), (.46, .32), (.15, .92), (-.1, .92)], .46, .08), '#ffffff', 0, .0, -.2)
+def i_horn():
+    M = cur[0]; cur[0] = M@T(.05, 0, 0, rz=.5); put('gold', lathe([(.1, -.95), (.13, -.6), (.16, 0), (.28, .4), (.62, .85), (.66, .9), (.6, .9), (.2, .3)], 32), GO, 0, 0, 0, rx=-RX); put('gold', tubering(.32, .07), GO, .28, -.35, 0); cur[0] = M
+def i_wall():
+    for j, y in enumerate((-.6, -.1, .4)):
+        for x in ((-.5, .5) if j % 2 == 0 else (-.75, 0, .75)): put('cloth', box(.92 if j % 2 == 0 else (.42 if x else .92), .42, .5, .07), '#d9704a' if (j+int(x*2)) % 2 else '#c25a38', x, y, 0)
+def i_ribbon():
+    for s in (-1, 1): put('cloth', dome(bendc([(0, 0), (s*.5, .42), (s*.98, .36), (s*.98, -.3), (s*.5, -.26)][::s]), .3), '#ff6fa3', 0, .25, 0); put('cloth', P([(0, 0), (.3, 0), (.42, -.95), (.2, -.75), (-.02, -.9)][::-1], .12, .04), '#ff8fb8', s*.1-(.14 if s > 0 else .1), .15, -.1, rz=s*.3)
+    put('cloth', ball(.24, 18, 12), '#ff5a94', 0, .26, .22)
+def i_gem():
+    q = [(-.55, .72), (-.95, .22), (0, -.9), (.95, .22), (.55, .72)]; Q = [(x*.55, y*.4+.28) for x, y in q]; v = np.array([(x, y, 0) for x, y in q]+[(x, y, .42) for x, y in Q]); n = 5; MT['gloss'][0].add(v, [(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)]+[tuple(range(n, 2*n))], '#4fc8ff', cur[0])
+def i_flag(): put('wood', cyl(.07, 2.0, .01, 14), '#a5632f', -.6, -1.0, 0, rx=-RX); put('gloss', P([(0, 0), (1.35, -.4), (0, -.85)][::-1], .12, .04), '#ff4d3d', -.55, .95, 0)
+if ONLY == ['set=icons2']:
+    ONLY = None; OUTN = 'icons2'; SET = [(f.__name__[2:], f, (-.15, -.2, 0)) for f in (i_ticket, i_coin, i_spark, i_fist, i_bow, i_scope, i_crown, i_leaf, i_moon, i_sunflower, i_maple, i_snow, i_mount, i_horn, i_wall, i_ribbon, i_gem, i_flag)]
+elif ONLY == ['set=train']:
+    ONLY = None; SET = [(n, (lambda c=c, fn=fn, r=r: medal(c, fn, r)), (0, 0, 0)) for n, c, fn, r in (('life', '#f3b62b', t_hill, (-.3, -.2, 0)), ('pow', '#e2503c', t_log, (-.3, -.45, 0)), ('wise', '#2fae6a', t_puzzle, (-.25, -.2, 0)), ('hit', '#e85a9c', hit, (-.25, -.3, 0)), ('eva', '#3f87e8', t_nut, (-.2, -.2, 0)), ('tough', '#7a6fe0', t_rock, (-.2, -.2, 0)), ('rest', '#5a78e8', rest, (-1.0, 0, .42)), ('play', '#ff9a3c', play, (0, 0, 0)), ('clinic', '#2fb5a6', clinic, (-.2, -.28, 0)))]; OUTN = 'train'
 else: OUTN = 'icons'
 if ONLY: SET = [x for x in SET if x[0] in ONLY]
 ROWS = -(-len(SET)//COLS); C = 2.6

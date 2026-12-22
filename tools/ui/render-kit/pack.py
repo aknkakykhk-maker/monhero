@@ -32,6 +32,7 @@ def ui(out):
         if os.path.exists(D+n+'.png'): c, a = rd(n); c, a = ink(np.clip(c, 0, 1), a, px); save(sharpen(c.astype(np.float32), 1, .35), a, f'{out}/{n}.webp', q)
     if os.path.exists(D+'desk.png'): c, a = rd('desk'); save(c, None, f'{out}/desk.webp', 62, 780)
     if os.path.exists(D+'train.png'): c, a = rd('train'); c, a = ink(np.clip(c*1.04, 0, 1), a, 3); save(sharpen(c.astype(np.float32), 1.2, .4), a, f'{out}/train.webp', 82, 960)
+    if os.path.exists(D+'icons2.png'): c, a = rd('icons2'); c, a = ink(np.clip(c*1.04, 0, 1), a, 3); save(sharpen(c.astype(np.float32), 1.2, .4), a, f'{out}/icons2.webp', 78, 576)
     if os.path.exists(D+'icons.png'): c, a = rd('icons'); c = np.clip(c*1.04, 0, 1); c, a = ink(c, a, 3); save(sharpen(c.astype(np.float32), 1.2, .4), a, f'{out}/icons.webp', 78, 576)
 if sys.argv[1] == 'garden': garden(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 62)
 else: ui(sys.argv[2])

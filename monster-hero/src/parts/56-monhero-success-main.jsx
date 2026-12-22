@@ -564,7 +564,7 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
       {/* 持ちこみの段から開くビートP交換所(Tailwind で組まれているので、ランキングと同じく .msx の外に重ねる) */}
       {carryShop && typeof MonsucCarryShop === 'function' ? <MonsucCarryShop onClose={(bought) => { setCarryShop(false); if (bought) refreshMeta(); }}/> : null}
       <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}${typeof msxPolOn === 'function' && msxPolOn() ? ' pol' : ''}${typeof msxKit === 'function' && msxKit() ? ` kit kit-${msxKit()}${msxKit() === 'a' ? '' : ' kit-w'}` : ''}`} data-msx-view={view} data-msx-aidlook={lookAid || undefined}>
-        {typeof msxPolOn === 'function' && msxPolOn() ? <style>{MSX_POL_CSS}</style> : null}{typeof msxKit === 'function' && msxKit() ? <style>{MSX_KIT_CSS}</style> : null}
+        {typeof msxPolOn === 'function' && msxPolOn() ? <style>{MSX_POL_CSS}</style> : null}{typeof msxKit === 'function' && msxKit() ? <style>{MSX_KIT_CSS + msxKitAidVars()}</style> : null}
         {content}
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}
@@ -1110,7 +1110,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     body = (<>
       <MsxBand s={s} v={v} ev={ev} {...bandProps}/>
       {typeof MsxAidStrip === 'function' ? <MsxAidStrip s={s} v={v}/> : null}
-      <div className={`v-scene${swipe.n ? (swipe.dir > 0 ? ' msx-swl' : ' msx-swr') : ''}${lookAid ? ' lk-sc' : ''}`} key={`trsw${swipe.n}`} data-msx-train-swipe {...swipeOn} style={{ ...swipeOn.style, flex: '1 1 0' }}>
+      <div className={`v-scene${swipe.n ? (swipe.dir > 0 ? ' msx-swl' : ' msx-swr') : ''}${lookAid ? ' lk-sc' : ''}`} key={`trsw${swipe.n}`} data-msx-kw="train" data-msx-train-swipe {...swipeOn} style={{ ...swipeOn.style, flex: '1 1 0' }}>
         {typeof MsxAidName === 'function' ? <MsxAidName s={s}/> : null}
         <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
         <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)', width: '22%' }}/><MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '30%' }} live/>
@@ -1164,14 +1164,14 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
     const yosuName = { sabori: 'サボりグセ', utsu: 'どんより' };
     body = (<>
       <MsxBand s={s} v={v} ev={ev}/>
-      <div className="v-scene" style={{ flex: '1 1 0' }}>
+      <div className="v-scene" data-msx-kw="care" style={{ flex: '1 1 0' }}>
         <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
         <div className="gr" style={{ bottom: 'calc(8% - 5px)' }}/><MsxMonArt run={run} className="mon" style={{ bottom: '8%', height: '34%', opacity: .9 }} live/>
       </div>
       <div className="v-trs" data-msx-care-row style={{ display: 'flex', gap: 6 }}>
         {careKinds.map((c) => (
           <button type="button" key={c.kind} className={`v-tr${c.kind === selCare.kind ? ' sel' : ''}`} style={{ flex: 1 }} disabled={!c.ok} onClick={() => setCareSel(c.kind)} data-msx-care={c.kind}>
-            <div className="o">{c.e}</div><b className="nm">{c.nm}</b><small className="tn one">{c.tn}</small>{c.kind === selCare.kind ? <span className="ke" data-msx-care-ok>選択中</span> : null}</button>))}
+            <div className="o" data-tm={c.kind}>{typeof msxKit === 'function' && msxKit() ? null : c.e}</div><b className="nm">{c.nm}</b><small className="tn one">{c.tn}</small>{c.kind === selCare.kind ? <span className="ke" data-msx-care-ok>選択中</span> : null}</button>))}
       </div>
       <div className="v-trsum" data-msx-care-sum style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}>
         {selCare.kind === 'rest' && cp ? <>
@@ -1187,7 +1187,7 @@ function MsxPlay({ run, setRun, onPause, onQuit, callNameOf, bondLvOf, debug, on
         </> : <span>{selCare.nm}の見込みは出せません</span>}
       </div>
     </>);
-    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」 */}<button type="button" className="go" disabled={!selCare.ok || (selCare.kind === 'clinic' && !cp)} onClick={() => doAct({ kind: selCare.kind })} data-msx-care-go>{selCare.e} {selCare.nm}{selCare.kind === 'clinic' ? 'する' : ''}</button></div>;
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」 */}<button type="button" className="go" disabled={!selCare.ok || (selCare.kind === 'clinic' && !cp)} onClick={() => doAct({ kind: selCare.kind })} data-msx-care-go>{typeof msxKit === 'function' && msxKit() ? null : `${selCare.e} `}{selCare.nm}{selCare.kind === 'clinic' ? 'する' : ''}</button></div>;
   }
   // ---- メイン ----
   else {
@@ -1487,7 +1487,7 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
     <MsxBand s={s} v={v} ev={ev}/>
     <div className="msx-scroll" data-msx-ability>
       <div className="v-card pk" data-msx-pts>
-        <div className="msx-row" style={{ justifyContent: 'space-between' }}><b className="h2">📊 能力ポイント</b></div>
+        <div className="msx-row" style={{ justifyContent: 'space-between' }}><b className="h2" data-ki="stats">{msxIk('stats', '📊')} 能力ポイント</b></div>
         <div className="msx-row" style={{ justifyContent: 'space-around', margin: '6px 0' }}>
           <div className="v-num"><small>使う点</small><b style={{ color: used ? '#fde047' : undefined }}>{used}</b></div>
           <div className="v-num"><small>残りの点</small><b>{ws.pts}</b></div>
@@ -1500,7 +1500,7 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
         {/* 説明は短く1か所に。行ごとの「1点で +1」は2点のときだけ出す(2026-11-20 r1119-033 育-114・育-116: 同じ説明が7回・2行に詰め込まれていた) */}
         <div className="msx-note msx-kp">1点で能力 +1{lineOf ? `(${lineOf}を超えた能力は 2点で +1)` : ''}。＋で仮に振って、「決定」で確定する</div>
         {MSX_STATS.map((k) => { const n = addOf(k); const cost = SUC.ptsCost(ws, k); const over = lineOf != null && ws.stats[k] >= lineOf; return (
-          <div key={k} className="msx-ab-row" data-msx-pts-row={k}><span className="n">{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}{over ? <small className="sub" style={{ display: 'block', fontSize: 10, color: '#fbbf24' }}>2点で +1</small> : null}</span>
+          <div key={k} className="msx-ab-row" data-msx-pts-row={k}><span className="n" data-ki={k}>{msxIk(k, MSX_STAT_ICON[k], 'stat')} {MSX_STAT_NAME[k]}{over ? <small className="sub" style={{ display: 'block', fontSize: 10, color: '#fbbf24' }}>2点で +1</small> : null}</span>
             {/* 上限はメインの能力の札と同じ「/999」の形で出す(育-246) */}
             <span style={{ fontSize: 12, fontWeight: 900, whiteSpace: 'nowrap' }}>{n ? <>{s.stats[k]} → <b style={{ width: 'auto', color: '#fde047' }}>{ws.stats[k]}</b> <small style={{ color: '#fde047', fontSize: 11 }}>(+{n})</small></> : <b style={{ width: 'auto' }}>{s.stats[k]}</b>}<small data-msx-cap={k} style={{ fontSize: 10, color: capK(k) > 999 ? '#f0abfc' : '#94a3b8', marginLeft: 1 }}>/{capK(k).toLocaleString()}</small></span>
             <MsxPtBtn className="chip sym minus pt44" disabled={!n} onPress={() => minus(k)} aria-label={`${MSX_STAT_NAME[k]}を戻す`}/>
@@ -1512,7 +1512,7 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
           <button type="button" className="chip on" style={{ flex: 2, minHeight: 44 }} disabled={!draft.length} onClick={commit}>決定</button>
         </div>
       </div>
-      <div className="v-card" data-msx-ability-techs><div className="h2">⚔ 覚えている技 {techs.length}</div>
+      <div className="v-card" data-msx-ability-techs><div className="h2" data-ki="shugyo">{msxIk('shugyo', '⚔')} 覚えている技 {techs.length}</div>
         {techs.length ? <div>{techs.map((t) => onOpenTech
           ? <button type="button" key={t.id} className="msx-ab-tech" style={{ font: 'inherit', color: 'inherit', cursor: 'pointer' }} onClick={() => onOpenTech(t.id)} data-msx-ab-tech={t.id}>{t.kind === 'wise' ? '📖' : '🏋️'}{t.name}</button>
           : <span key={t.id} className="msx-ab-tech">{t.kind === 'wise' ? '📖' : '🏋️'}{t.name}</span>)}</div> : <div className="sub">まだない</div>}

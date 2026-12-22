@@ -11,7 +11,7 @@ LEAF = {'spring': ('#e8699f', '#ffb3d2', '#ffe9f2'), 'summer': ('#1f7a2a', '#4fb
 BUSH = ('#1f6b2c', '#4aa53a', '#a3dc5c') if SEA != 'winter' else ('#5f8f7a', '#dfeaf6', '#ffffff')
 if SEA == 'autumn': BUSH = ('#5b6b1c', '#a08a2a', '#e8b04a')
 m_wood = material('wood', .55, grain=.38, bump=.5, wear=.5, haze=hz, snow=0.95); m_wall = material('wall', .9, noise=.10, nscale=2.2, bump=.35, haze=hz)
-m_stone = material('stone', .85, noise=.28, nscale=5, bump=.6, haze=hz, wear=.35, snow=0.9); m_tile = material('tile', .42, noise=.22, nscale=4, bump=.3, haze=hz, wear=.5, spec=.5, snow=0.78)
+m_stone = material('stone', .85, noise=.28, nscale=5, bump=.6, haze=hz, wear=.35, snow=0.9); m_tile = material('tile', .42, noise=.22, nscale=4, bump=.3, haze=hz, wear=.5, spec=.5)
 m_leaf = material('leaf', .55, trans=.35, haze=hz); m_grass = material('grass', .5, trans=.5, haze=hz); m_ground = material('ground', .95, noise=.18, nscale=1.6, bump=.5, haze=hz)
 m_metal = material('metal', .4, metal=.85, noise=.2, haze=hz, snow=1.0); m_plain = material('plain', .45, haze=hz); m_glow = material('glow', emit={'day': .55, 'evening': 3.2, 'night': 5}[TIME]); m_petal = material('petal', .45, trans=.3, haze=hz)
 m_water = material('water', .05, spec=.8); m_far = material('far', .95, noise=.2, nscale=1, bump=0, haze=(HAZE, 8, 60, .82))
@@ -31,7 +31,9 @@ gm = Mesh(); v = np.c_[X.ravel(), Y.ravel(), Z.ravel()]; nx, ny = len(gx), len(g
 f = [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)]
 soil = mix('#a8703c', '#dcab6c', (np.sin(X*2.1)*np.cos(Y*1.7)*.5+.5).ravel()[:, None]); 
 if SEA == 'winter': soil = mix('#c9b79f', '#eae6e2', .5)*np.ones((len(v), 1))
-gc = mix(G[0], G[1], (.35+.3*np.sin(X*.8+Y*.5)).ravel()[:, None]*1.0); gm.add(v, f, gc*(1-pm.ravel()[:, None])+soil*pm.ravel()[:, None]); gm.build('ground', m_ground, True)
+GG = G if SEA != 'winter' else ('#d3e0f2', '#ffffff')
+if SEA == 'winter': G = ('#a8916a', '#d9c9a2', '#fbf6ea') # 雪から出る枯れ草
+gc = mix(GG[0], GG[1], (.35+.3*np.sin(X*.8+Y*.5)).ravel()[:, None]*1.0); gm.add(v, f, gc*(1-pm.ravel()[:, None])+soil*pm.ravel()[:, None]); gm.build('ground', m_ground, True)
 # 草: 1枚ずつの葉。法線を上に向けて、ふさふさに見せる
 def grass(n, x0, x1, y0, y1, h0, h1, w):
     x = R.uniform(x0, x1, n); y = y0+(y1-y0)*R.random(n)**1.25; e = pathmask(x, y); cl = np.sin(x*2.3+1)*np.sin(y*2.9)+np.sin(x*5.1-y*3.3)*.5; k = (R.random(n) > e*1.6) & (R.random(n) > .25-.2*cl)
@@ -41,7 +43,7 @@ def grass(n, x0, x1, y0, y1, h0, h1, w):
     t = np.clip(R.normal(.5, .22, n)+cl*.18, 0, 1)[:, None]; c0 = mix(G[0], G[1], t); c1 = mix(G[1], G[2], t); C = np.stack([c0*1.05, c0*1.05, c0*1.3, c0*1.3, c1*1.25], 1).reshape(-1, 3)
     N = np.repeat(np.c_[lean*1.2+np.c_[-np.sin(a), np.cos(a)]*.25, np.ones(n)], 5, 0); N /= np.linalg.norm(N, axis=1)[:, None]; return V, F, C, N
 g = Mesh()
-GK = .16 if SEA == 'winter' else 1 # 冬は雪から少しだけ草の先が出る
+GK = .1 if SEA == 'winter' else 1 # 冬は雪から少しだけ草の先が出る
 for a in ((70000, -4.2, 4.2, -5.2, 3, .06, .15, .012), (90000, -6, 6, 1.5, 9.5, .07, .16, .015), (60000, -14, 14, 8, 26, .12, .3, .03)):
     V, F, C, N = grass(int(a[0]*GK), *a[1:]); g.add(V, F, C, nr=N)
 g.build('grass', m_grass, usen=True)
@@ -51,6 +53,17 @@ for _ in range(120):
     a = R.uniform(0, 6.28); r = R.random()**.4; x, y = (PAD[0]+PAD[2]*r*math.cos(a), PAD[1]+PAD[3]*r*math.sin(a)) if R.random() < .6 else (.15+R.uniform(-.7, .7), R.uniform(-5, -1))
     q = R.uniform(.015, .055); v, f = ball(q, 8, 5, (1.2, 1, .55)); s.add(v, f, mix('#a98a66', '#d9c3a0', R.random()), T(x, y, float(hgt(x, y))-.045, rz=a))
 s.build('peb', m_stone, True)
+if SEA == 'winter': # 吹きだまりと足あと
+    s = Mesh()
+    for _ in range(46):
+        x, y = R.uniform(-4.5, 4.5), R.uniform(-3.5, 9); q = R.uniform(.3, .95)
+        if pathmask(np.array(x), np.array(y)) > .02: continue
+        v, f = ball(q, 22, 12, (1.5, 1, .26)); s.add(v, f, mix('#dfe9f8', '#ffffff', R.random()), T(x, y, float(hgt(x, y))-.04, rz=R.uniform(-.5, .5)))
+    for x, y, q in ((2.75, 4.6, 1.0), (-1.2, 5.55, .7), (-3.2, 5.3, .8), (.9, 7.3, .8), (1.75, 3.95, .45)): v, f = ball(q, 26, 14, (1.5, .8, .34)); s.add(v, f, '#f4f8ff', T(x, y, float(hgt(x, y))-.03))
+    s.build('drift', material('snow', .8, noise=.05, nscale=3, bump=.25, haze=hz), True); s = Mesh()
+    for i in range(17): # 家から広場を通って手前へ、2列の足あと
+        t_ = i/16; y = 4.9-8.6*t_; x = -1.0+1.3*t_+.35*math.sin(t_*5)+(.1 if i % 2 else -.1); v, f = ball(.085, 14, 6, (.8, 1.35, .16)); s.add(v, f, '#c0cde4', T(x, y, float(hgt(x, y))-.044, rz=.2*math.sin(t_*5)))
+    s.build('print', material('print', .9, haze=hz), True)
 # 踏み石(家の前から広場へ)
 s = Mesh()
 for i in range(7):
@@ -154,6 +167,12 @@ for s_ in (-1, 1):
             po = [(tw*.49*math.cos(t), -.10+.11*math.sin(t)) for t in np.linspace(math.pi, 2*math.pi, 9)]+[(tw*.49, th*.6), (-tw*.49, th*.6)]
             v, f = prism(po, .05, .018, 2); z_ = v[:, 2]; v[:, 2] += .05*(1-(v[:, 0]/(tw*.5))**2); til.add(v, f, mix(RC, '#ff9468', R.random()*.45)*R.uniform(.82, 1.08), base@T(xx, yy+.1, .055, rx=math.radians(-7), rz=R.normal(0, .02)))
     for ex in (-1, 1): v, f = box(Ls+.06, .1, .2, .03); wd.add(v, f, BR2, base@T(ex*(w/2+.29), -Ls/2, .06, rz=math.pi/2), jit=.1)
+def snowcap(M, wx, ly, th, sd): # 屋根に積もった厚い雪。軒はなめらかに波打たせる
+    q = np.random.default_rng(sd); nx, ny = 64, 26; a, b = q.uniform(0, 6, 2); u = np.linspace(-1, 1, nx); v_ = np.linspace(0, 1, ny); U, V_ = np.meshgrid(u, v_)
+    end = ly*(.93+.055*np.sin(U*wx*3.1+a)+.035*np.sin(U*wx*6.7+b)); X_ = U*wx/2; Y_ = -end*V_; e = np.clip(1-np.abs(U)**14, 0, 1)**.5*np.clip(1-V_**9, 0, 1)**.5; Z_ = .02+(th+.035*np.sin(X_*2.3+a)*np.cos(Y_*3+b))*e
+    ms = Mesh(); ms.add(np.c_[X_.ravel(), Y_.ravel(), Z_.ravel()], [(j*nx+i, (j+1)*nx+i, (j+1)*nx+i+1, j*nx+i+1) for j in range(ny-1) for i in range(nx-1)], '#f6faff', M); ms.build('cap', material('cap%d' % sd, .75, noise=.04, nscale=2, bump=.2, haze=hz), True)
+if SEA == 'winter':
+    for s_ in (-1, 1): snowcap(HM@T(0, 0, wh+(d/2)*math.tan(pit)+.08)@Matrix.Rotation(0 if s_ < 0 else math.pi, 4, 'Z')@Matrix.Rotation(pit, 4, 'X')@T(0, .06, .06), w+.72, Ls+.1, .2, 3+s_)
 for i in range(13): v, f = lathe([(.13, -.15), (.135, 0), (.12, .15)], 14); til.add(v, f, mix(RC, '#ff9468', R.random()*.4), HM@T(-(w+.55)/2+.02+i*.302, 0, wh+(d/2)*math.tan(pit)+.13, ry=math.pi/2))
 # 煙突
 for i in range(6):
@@ -186,6 +205,7 @@ for M, ww, hh in ((WM, .58, .6), (WM2, .5, .55)):
 # 肉球の丸窓(屋根の小窓)
 DM = hm(-.35, -d/2-.0, wh+.62); v, f = prism([(-.42, -.45), (.42, -.45), (.42, .1), (0, .5), (-.42, .1)], .9, .02); wall.add(v, f, '#fff0d2', DM@T(0, .45, 0, rx=FR))
 for s_ in (-1, 1):
+    if SEA == 'winter': v, f = box(.78, 1.16, .16, .075); til.add(v, f, '#f6faff', DM@T(s_*.26, .03, .43, ry=s_*math.radians(43)))
     v, f = box(.72, 1.1, .07, .02); til.add(v, f, RC, DM@T(s_*.25, .05, .33, ry=s_*math.radians(43))); v, f = box(.74, .08, .12, .02); wd.add(v, f, BR2, DM@T(s_*.25, -.52, .33, ry=s_*math.radians(43)))
 v, f = lathe([(.235, 0), (.27, .02), (.27, .07), (.21, .09), (.205, .03)], 28); wd.add(v, f, BR2, DM@T(0, -.44, -.03, rx=FR)); v, f = lathe([(.22, 0), (.22, .04)], 24); gl.add(v, f, GLC, DM@T(0, -.44, -.03, rx=FR))
 for x, z, r in ((0, -.05, .085), (-.1, .045, .036), (-.037, .09, .038), (.037, .09, .038), (.1, .045, .036)): v, f = ball(r, 12, 6, (1, .85, .4)); pl.add(v, f, '#ff7da0', DM@T(x, -.49, -.03+z, rx=FR))
