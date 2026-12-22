@@ -374,6 +374,8 @@ ${M} [data-hl-rankup]{position:absolute;left:calc(var(--hl-l) + clamp(0px,57cqw 
 /* ── 右の刀: 柄(♥と数)+ 刃(ライフ)。刃先は左 ── */
 ${M} [data-rhythm-hud-right]{width:auto${X};max-width:none${X}}
 ${M} [data-rhythm-life]{display:grid;grid-template-columns:auto auto;justify-content:end;align-items:end;justify-items:end;column-gap:5px;row-gap:5px;transform-origin:right top;--hl-ls:calc(var(--mh-life-scale,1.5)/1.5)}
+/* 縦の一時停止はライフのすぐ下。大きさの設定(100〜200%)でライフの丈が変わっても、一時停止は動かさない */
+${tall} [data-rhythm-life]{height:38px;align-content:start}
 ${M} [data-rhythm-life-heart]{grid-area:1/1;font-size:14px${X};line-height:1;color:#ff6f8e;padding-bottom:3px;text-shadow:0 2px 0 ${ink}${X}}
 ${M} [data-rhythm-life-value]{grid-area:1/2;font-size:calc(22px*(.7 + .3*var(--hl-ls)))${X};font-style:italic;letter-spacing:-.04em;line-height:.98${X};color:#fff;text-shadow:0 2px 0 ${ink}${X}}
 ${M} [data-rhythm-life-track]{grid-area:2/1/3/3;width:calc(var(--hl-wr)*(.6 + .4*min(1.1,var(--hl-ls))))${X};max-width:none${X};height:calc(11px*var(--hl-ls))${X};border:0;border-radius:0;box-shadow:none${X};background:rgba(5,4,23,.86);clip-path:polygon(15px 0,100% 0,100% 100%,0 100%)}
@@ -493,6 +495,8 @@ ${M} [data-hl-secs]::before{content:"";position:absolute;inset:0;z-index:-1;back
 ${M} :is(${mon(2)},${mon(4)}) [data-hl-secs]{left:auto;right:-2%}${wide} [data-hl-secs]{font-size:clamp(13px,2.1cqw,18px)}${wide} :is(${mon(3)},${mon(4)}) [data-hl-secs]{top:-20%}
 ${M} [data-hl-name]{position:absolute;z-index:9;left:50%;top:97%;opacity:0;will-change:transform,opacity;white-space:nowrap;font-weight:900;font-style:italic;font-size:clamp(14px,4.4cqw,17px);line-height:1;color:${ink};padding:5px 13px 5px 11px;transform:translateX(-50%)}
 ${M} [data-hl-name]::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mc);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+/* 設定の「能力のカットイン」を切っている人には、能力の名前の札を出さない(残り秒は出る) */
+${M}[data-hl-tag-off] [data-hl-name]{display:none}
 ${M} [data-rhythm-side-active="1"] [data-hl-name],${M} [data-rhythm-side-hit="1"] [data-hl-name]{opacity:1}
 ${M} [data-rhythm-side-hit="1"] [data-hl-name]{animation:mhHlTag 260ms cubic-bezier(.2,.9,.2,1) 1}
 @keyframes mhHlTag{from{scale:.1 1}60%{scale:1.1}}
