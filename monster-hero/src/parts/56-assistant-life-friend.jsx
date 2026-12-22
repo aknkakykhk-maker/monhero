@@ -1560,7 +1560,7 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     const sum = [can === 'done' ? '今日は訪ねた' : `家に${homeN(f)}人`, b ? `おなじみLv${b.lv}` : ''].filter(Boolean).join('・');
     return (
       <div key={f.id} className="alu-fv-row" data-alf-house={f.id}>
-        {homeRefreshOn() ? <span className="rfl-fc">{alfHomeIds(f.house).slice(0, 3).map(x => <RfLifeFace key={x} id={x} size={36}/>)}</span> : faces(alfHomeIds(f.house).slice(0, 3), 28)}
+        {homeRefreshOn() ? <span className="rfl-fc">{alfHomeIds(f.house).slice(0, 3).map(x => <RfLifeFace key={x} id={x} size={32}/>)}</span> : faces(alfHomeIds(f.house).slice(0, 3), 28)}
         <div style={{ minWidth: 0 }}>
           <div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さん</div>
           <div className="alu-n alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b ? <span data-alb-chip={f.id}>{sum}</span> : sum}{f.house.ac1 && can !== 'done' ? `・${f.house.ac1.x}` : ''}</div>

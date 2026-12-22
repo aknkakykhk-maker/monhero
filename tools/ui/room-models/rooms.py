@@ -287,5 +287,6 @@ def room(who, mode, night):
     else: world('#dfe9ff', .55); sun((-.46, -1, -.70), 6.2, '#ffe6b8', 1.2); area((-2.6, -6.0, 4.4), (0, 0, 1.2), 3.2, 210, '#fff0dc'); area((3.4, -5.4, 2.6), (.4, 0, 1.0), 3.5, 70, '#cfe0ff')
     render(f'{who}-{mode}-{NM[night]}', *((1000, 562) if yo else (640, 944)), camera(6.6, 2.26, -1.45, 2.0) if yo else camera(4.0, 3.6, -2.3, 3.0))
 if __name__ == '__main__':
+    sys.modules['rooms'] = sys.modules['__main__']; import rooms2 # きき〜えるびんの6人(ROOMS などへ足す)
     who, what = sys.argv[1:3]; night = {'day': 0, 'night': 1, 'sleep': 2}[sys.argv[3] if len(sys.argv) > 3 else 'day']; t = time.time(); random.seed(3)
     (sprite if what in SPRITE else room)(who, what, night); print('DONE', who, what, NM[night], round(time.time()-t, 1), 's', flush=True)
