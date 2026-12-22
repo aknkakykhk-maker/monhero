@@ -1375,6 +1375,8 @@ function AssistantMasmonWaitCard({ t, land = false, small = false }) {
 // 編成タブ(引き直しのあと・2026-11-08 社長 Q4A): モンヒロバトルと同じ考え方。8体の編成から勇者モンを1体連れて行き、道中で3体を仲間にして4体で戦う
 //   勇者モン(1体目)と、その理由のひとこと/編成の8枠(まだの枠は影と🔒・迎える仲良し度)/道中で仲間にしやすい3体(勇者モン以外で Lv の高い順)
 const assistantMasmonAllies = (team) => [...team].filter(t => !t.lead).sort((a, b) => (b.lv - a.lv) || (a.slot - b.slot)).slice(0, 3);
+// 名前を切らない並べ方: ふつうは n 列。1列が min px(全角8文字の名前が入る幅)を下回る画面だけ列を減らす(2026-12-23)
+const assistantMasmonCols = (n, min, gap) => `repeat(auto-fill, minmax(max(${min}px, calc((100% - ${(n - 1) * gap}px) / ${n})), 1fr))`;
 function AssistantMasmonFormation({ who, team, waiting, land = false, onOpen, onAsk = null }) {
   const st0 = useAssistantMasmonSave();
   const heroMine = assistantMasmonMineOf(st0, who.id).hero;
@@ -1397,7 +1399,7 @@ function AssistantMasmonFormation({ who, team, waiting, land = false, onOpen, on
       <p className="text-[10px] font-black text-slate-400">道中で仲間にしやすい3体</p>
       {/* まだ1体もいないときは、点線の空き枠3つを並べず1行に(2026-11-20 総点検 §10: いる子より空き枠が目立っていた) */}
       {!allies.length ? <p className="mt-1 text-[11px] font-bold text-slate-400" data-assistant-masmon-allies-empty>まだいません(編成のマスモンが増えると、ここに並びます)</p> :
-      <div className="mt-1 grid grid-cols-3 gap-1.5">
+      <div className="mt-1 grid gap-1.5" style={{ gridTemplateColumns: assistantMasmonCols(3, 84, 6) }}>
         {[0, 1, 2].map(i => { const t = allies[i]; return t
           ? <button key={t.monster} type="button" className="text-center" data-assistant-masmon-ally={t.monster} onClick={() => onOpen(t)}><div className="mhm-stage"><AssistantMasmonPic t={t} size={land ? cell : 84}/></div><p className="mt-0.5 truncate text-[10.5px] font-black text-white">{t.nick}</p><p className="truncate text-[9px] font-bold text-amber-200">Lv.{t.lv}</p></button>
           : <div key={`e${i}`} className="flex flex-col items-center justify-center rounded-lg border border-dashed border-white/20 text-[9.5px] font-bold text-slate-500" style={{ minHeight: cell + 30 }}>まだ</div>; })}
@@ -1406,10 +1408,10 @@ function AssistantMasmonFormation({ who, team, waiting, land = false, onOpen, on
   const formCard = (
     <div className="mhm-card" data-assistant-masmon-formation>
       <p className="flex items-baseline justify-between text-[10px] font-black text-slate-400"><span>編成</span><span className="text-amber-200">{team.length}/{ASSISTANT_MASMON_DRAW_MAX}</span></p>
-      <div className="mt-1 grid grid-cols-4 gap-1.5">
+      <div className="mt-1 grid gap-y-1.5" style={{ columnGap: 3, gridTemplateColumns: assistantMasmonCols(4, 80, 3) }}>
         {slots.filter(x => x.ok).map(({ t, ok }) => ok
           ? <button key={t.monster} type="button" className="relative text-center" data-assistant-masmon-team={t.monster} onClick={() => onOpen(t)}>
-              {t.lead && <em className="mhm-lead absolute left-0 top-0 z-[1]" style={{ fontSize: 8.5 }}>勇者</em>}
+              {t.lead && <em className="mhm-lead absolute top-0 z-[1]" style={{ fontSize: 8.5, left: `max(0px, calc(50% - ${cell / 2 + 6}px))` }}>勇者</em>}
               <div className="mhm-stage"><AssistantMasmonPic t={t} size={cell}/></div>
               <p className="mt-0.5 truncate text-[10px] font-black text-white">{t.nick}</p>
             </button>
@@ -1552,7 +1554,7 @@ function AssistantMasmonRow({ t, land = false, onOpen = null, aid = '', amg = nu
         <p className="flex flex-wrap items-center gap-x-1.5 text-[15px] font-black leading-tight text-white"><span className="break-all">{t.nick}</span>{t.lead && <em className="mhm-lead">勇者モン</em>}{t.bench && <em className="mhm-lead mhm-bench">控え</em>}</p>
         {land
           ? <><p className="flex flex-wrap gap-x-1 text-[10.5px] font-bold leading-tight text-slate-300"><span className="break-all">{m.name}</span><span className="whitespace-nowrap">・ Lv.{t.lv}</span></p><p className="text-[10px]"><AssistantMasmonDots t={t}/></p></>
-          : <p className="truncate text-[10.5px] font-bold text-slate-300">{m.name} ・ Lv.{t.lv} <AssistantMasmonDots t={t}/></p>}
+          : <p className="flex flex-wrap items-center gap-x-1 text-[10.5px] font-bold text-slate-300"><span className="whitespace-nowrap">{m.name} ・ Lv.{t.lv}</span><AssistantMasmonDots t={t}/></p>}
         <p className="text-[11px] font-black leading-tight text-amber-200">📈 {t.grow}</p>
         {ge ? <div className="mt-0.5"><AmgStatBars e={ge} small cols={land ? 1 : 2}/></div> : (
         <div className={`mt-0.5 grid gap-x-3 gap-y-0.5 ${land ? 'grid-cols-1' : 'grid-cols-2'}`}>
@@ -1618,7 +1620,7 @@ function AssistantMasmonSheet({ id, land = false, onClose, bondLv = null }) {
     body = (<>
       {renamed && <p className="mhm-card mb-2 text-[11.5px] font-bold leading-snug text-slate-100" data-assistant-masmon-renamed>{who.name}「{assistantMasmonRenamedLine(id)}」</p>}
       {waitNext && <p className="mhm-card mb-2 text-[12px] font-black text-pink-100" data-assistant-masmon-next-lv>💗 {Number.isFinite(bondLv) && waitNext.welcome > bondLv ? `あと仲良し度 ${waitNext.welcome - bondLv} Lv で、次のマスモンを迎えます` : `仲良し度 Lv${waitNext.welcome} で、次のマスモンを迎えます`}</p>}
-      <div className={land ? 'grid grid-cols-3 gap-2' : 'flex flex-col gap-2'}>{all.map(t => <AssistantMasmonRow key={t.monster} t={t} land={land} onOpen={setDetail} aid={id} amg={amgSt}/>)}{waitNext && <AssistantMasmonWaitCard key={waitNext.monster} t={waitNext} land={land}/>}</div>
+      <div className={land ? 'grid gap-2' : 'flex flex-col gap-2'} style={land ? { gridTemplateColumns: assistantMasmonCols(3, 190, 8) } : undefined}>{all.map(t => <AssistantMasmonRow key={t.monster} t={t} land={land} onOpen={setDetail} aid={id} amg={amgSt}/>)}{waitNext && <AssistantMasmonWaitCard key={waitNext.monster} t={waitNext} land={land}/>}</div>
       {waitRest.length > 0 && <p className="mt-2 rounded-xl border border-dashed border-slate-600 px-3 py-2 text-[11px] font-bold text-slate-400" data-assistant-masmon-wait-rest={waitRest.length}>🔒 ほかに {waitRest.length} 体(仲良し度 {waitRest.map(t => `Lv${t.welcome}`).join('・')} で迎えます)</p>}
       {p.v2 && <AssistantMasmonStyleRow who={who}/>}
       {p.v2 && waiting.length > 0 && <AssistantMasmonWishRow who={who} onAsk={(from) => setAsk({ from })}/>}
@@ -1712,7 +1714,7 @@ function AssistantMasmonSheet({ id, land = false, onClose, bondLv = null }) {
       <div className="mhm-card"><p className="text-[12px] font-black text-pink-300">💗 好き</p>{likes.map(x => line(x, 'like'))}</div>
       <div className="mhm-card"><p className="text-[12px] font-black text-sky-300">💦 苦手</p>{dislikes.length ? dislikes.map(x => line(x, 'dislike')) : <p className="py-1 text-[11.5px] font-bold text-slate-300">苦手なモンスターはいない</p>}</div>
       <div className={`mhm-card ${land ? 'col-span-3' : ''}`} data-assistant-masmon-taste-mons><p className="text-[12px] font-black text-violet-200">🐾 持っているマスモンと好み</p>
-        <div className={`mt-1 grid gap-1.5 ${land ? 'grid-cols-6' : 'grid-cols-3'}`}>
+        <div className="mt-1 grid gap-1.5" style={{ gridTemplateColumns: assistantMasmonCols(land ? 6 : 3, 84, 6) }}>
           {all.map(t => { const rel = assistantMasmonLikeText(who, p, t); return (
             <button key={t.monster} type="button" className="text-center" onClick={() => setDetail(t)} data-assistant-masmon-taste-mon={t.monster}>
               <div className="mhm-stage"><AssistantMasmonPic t={t} size={land ? 46 : 54}/></div>
