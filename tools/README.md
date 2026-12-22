@@ -363,11 +363,15 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 
 `node mode/rhythm-achievement-check.js` は、モンヒロビートの実績の仕組み(フルコンボ・オールエクセレント・オールマーベラスの台帳と、後から足す報酬の受け口。2026-10-05)の実装を取り出して、偽の保存で動かして確かめる。称号の数え方・壊れた保存値・BESTとの同期・報酬ルールの検証と一度だけ渡すこと・順番待ち・画面側の配線を見る。`node mode/rhythm-achievement-browser-check.js` は、本物のゲームを開いて、開いたときの取り込みと、BESTの保存値が書き換わらないことを見る。
 
+`node tools/mode/beat-options-back-browser-check.js` は、オプションの「最初の設定に戻す」「見てみる」「実際の画面で合わせる」と、曲選びでスマホの「戻る」を押したときを本物の画面で確かめる(2026-12-22 総点検 25・73・104番)。`--ref 版` で前の版でも動く。
+
 `node tools/mode/rhythm-monster-hit-layers.js [--song almagest --diff HARD] [--effect MINIMAL --cutin 0] [--steady off]` は、モンスターノーツを叩いた瞬間に合成の層がいくつ新しくでき・何が塗り直されるかを数える(2026-12-22 のかくつき調べ)。Chromium の数で、前後の比べに使う。合格・不合格の検査ではない。
 
 `node tools/mode/rhythm-ability-badge-replay-browser-check.js` は、能力の残り時間(右上)と能力名の札が、リザルトから「もう1度プレイ」したあとも出ることを本物の画面で確かめる(2026-12-22)。`--ref 版` で前の版でも動く。
 `node tools/battle/raid-result-offline-browser-check.js` は、電波が悪くてもクリスマスのレイドの戦いが終わったらすぐ結果が出て、記録が残り、送れたら中身が変わることを本物の画面で確かめる(2026-12-22 総点検123番)。`node tools/mode/rhythm-multi-lobby-reconnect-check.js` は、マルチの待っている人・部屋の一覧が、切れたあとつなぎ直すことを確かめる(147番)。
 `node tools/mode/rhythm-dungeon-retreat-browser-check.js` は、ビートダンジョンの帰還を1回確かめる窓(端末の戻る・演奏中・回した横)、鍛えられない装備、週をまたいだ回の文、ビートランクの読み直しを本物の画面で確かめる(2026-12-22 総点検)。
+
+`node tools/mode/rhythm-dungeon-endless-restart-browser-check.js` は、無限回廊の一時停止に「リスタート」が出ず、ふつうのダンジョンには出ることを本物の画面で確かめる(2026-12-22 総点検666番)。
 
 `node mode/rhythm-monster-slots-check.js` は、モンスターノーツ用のマスモン設定(最大4体)を実際にNode上で動かして確かめる。最大4体・1〜3体でも成立すること・1〜4枠の並び順がそのまま登場順になること・同じベースモンスターは別個体でも重ねられないこと(ミーア＋ミーアは不可／ミーア＋パンドラは可／ハム＋ザンは可)を固定する。とくに重視するのは**保存を壊さないこと**で、保存値の正規化は形だけを整え所持確認をしない(マスモン一覧を読む前でも設定が消えない)こと、手放した個体や重複は使うときにだけ落として保存値を書き換えないことを検証する。あわせて新しい保存キー `mh_rhythm_monsters_v1` へ分けていること、マスモン本体(`mh_masu_mons`)へ書き込まないこと、判定窓・スコア式・ライフを変えていないことも確認する。
 

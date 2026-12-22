@@ -335,10 +335,11 @@ const CardCupPrizePanel = ({ c, v, now, selfId, prize, reload, getAdapters }) =>
         {prize.code && !v.me && <p data-card-cup-cohost-code className="text-[13px] font-black text-amber-200">合言葉 <span className="text-[18px] tracking-[0.3em] text-amber-100">{prize.code}</span></p>}
         <div data-card-cup-give className="space-y-1.5 rounded-xl bg-white/5 p-2">
           <b className="block text-[12px] font-black text-slate-200">出す物を足す(あなたの持ち物から預ける)</b>
-          <div className="flex flex-wrap gap-1">{giveOptions.map((x) => <button key={x.item} type="button" data-card-cup-give-item={x.item} onClick={() => setPick({ item: x.item, amount: haveOf(x.item) })} className={chip(pick && pick.item === x.item)}>{cardCupItemOf(x.item).emoji} {x.label}</button>)}</div>
+          <div className="flex flex-wrap gap-1">{giveOptions.map((x) => <button key={x.item} type="button" data-card-cup-give-item={x.item} onClick={() => setPick({ item: x.item, amount: Math.min(1, haveOf(x.item)) })} className={chip(pick && pick.item === x.item)}>{cardCupItemOf(x.item).emoji} {x.label}</button>)}</div>
           {pick && (
             <div className="flex items-center gap-1.5">
               <input data-card-cup-give-amount inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" value={pick.amount} onChange={(e) => setPick({ ...pick, amount: cardCupReadCount(e.target.value) })} className="w-24 rounded-lg border border-slate-600 bg-slate-900 px-2 py-1.5 text-[14px] font-black text-white"/>
+              <button type="button" data-card-cup-give-all disabled={busy || haveOf(pick.item) <= 0} onClick={() => setPick({ ...pick, amount: haveOf(pick.item) })} className="shrink-0 rounded-lg border border-white/20 bg-slate-800 px-2 py-1.5 text-[12px] font-black text-slate-200 disabled:opacity-50">全部</button>
               <small className="min-w-0 flex-1 text-[11px] font-bold text-slate-400">{`持っている ${haveOf(pick.item).toLocaleString()}`}</small>
               <button type="button" data-card-cup-give-go disabled={busy || !(pick.amount > 0)} onClick={() => run(async () => { const a = await getAdapters(); if (!a.owner || !a.key) return 'locked'; return cardCupGive(a, c.id, pick.item, pick.amount, haveOf(pick.item)); })} className="shrink-0 rounded-lg bg-amber-400 px-3 py-1.5 text-[13px] font-black text-slate-950 disabled:opacity-50">預ける</button>
             </div>

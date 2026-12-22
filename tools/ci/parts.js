@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const DECL = /require\(['"](?:\.\.?\/)+ci\/parts['"]\)\.pick\(\[([^\]]*)\]\)/;
+const DECL = /require\(['"](?:\.\.?\/)+ci\/parts['"]\)\.pick\(\[([^\]]*)\]/;
 
 function pick(names, argv = process.argv.slice(2)) {
   const i = argv.indexOf('--part');

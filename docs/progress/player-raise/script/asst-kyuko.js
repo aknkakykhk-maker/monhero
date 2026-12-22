@@ -220,7 +220,7 @@ const MONSUC_SCRIPT_KYUKO = Object.freeze([
   { id:'ev.season.dec2.kyuko1', who:'kyuko', e:'happy', t:'いい1年だったね。来年もよろしくぅ' },
   { id:'ev.season.dec3.kyuko1', who:'kyuko', e:'excited', t:'来年で最後だね。計画、ちゃんと組んどくよw' },
   // 12月 クリスマス・3度目は助手共通(r1207-046)
-  { id:'ev.season.xmas1.kyuko1', who:'kyuko', e:'wink', t:'サンタ服も、俺が着ると似合っちゃうよねw' },
+  { id:'ev.season.xmas1.kyuko1', who:'kyuko', e:'wink', t:'飾りの色、俺が決めていい？ センスには自信あるよぉw' },
   { id:'ev.season.xmas2.kyuko1', who:'kyuko', e:'normal', t:'配る順番を組めば、効率いいよぉ笑' },
   { id:'ev.season.xmas3.kyuko1', who:'kyuko', e:'happy', t:'メリークリスマス。……たまには、こういうのもいいねw' },
   // 決まった月に遊ぶと起きる出来事(r1207-046)
