@@ -903,7 +903,8 @@ function failureText(r) {
 //   node tools/run-checks.js --refresh-known-fail --area mode,boot    … 加えてその領域も回し、main で落ちる物を足す(--script a,b でも)
 //   node tools/run-checks.js --refresh-known-fail --from <結果.json>  … main で回した結果(--json)から作る(回さない)。長い一覧は --area all --parallel 4 --json で取っておく
 // main と同じ中身(検査の道具と資料・ワークフローの差は見ない)でないと書かない。新しい落ち方を NG にする作り(lines の控え)はそのまま
-const KNOWN_FAIL_IGNORE_RE = /^(tools\/run-checks[^/]*|docs\/.*|\.github\/.*|CLAUDE\.md|AGENTS\.md|tools\/out\/.*)$/;
+// site-N.site と wide-checks-shard-N.json は、CI の台が検査の前後に作る物。数えると、main の夜の検査に「main ではない版」と付く(2026-12-23)
+const KNOWN_FAIL_IGNORE_RE = /^(tools\/run-checks[^/]*|docs\/.*|\.github\/.*|CLAUDE\.md|AGENTS\.md|tools\/out\/.*|site-\d+\.site|(?:wide|nightly)-checks(?:-shard-\d+)?\.json)$/;
 function differsFromMain() {
   const r = spawnSync('git', ['diff', '--name-only', 'origin/main'], { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   if (r.status !== 0) return ['(origin/main と比べられない。git fetch origin main を)'];
