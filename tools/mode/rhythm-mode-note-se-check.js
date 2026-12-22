@@ -136,6 +136,7 @@ check('200までの蓋はこれまでと同じ(.8)で、それより上だけ開
 // タップ音の種類(2026-09-26・ユーザー指示「ノーツを押したときの音のバリエーションがほしい / 設定で変えられるように」)
 {
   const ids=[...source.matchAll(/Object\.freeze\(\{ id:'([A-Z]+)', +label:'[^']+'/g)].map(m=>m[1]);
+  check('2026-12-22 に足した2つ(スパーク・ポップ)がある。既定はスタンダードのまま',ids.includes('SPARK')&&ids.includes('POP')&&ids[0]==='STANDARD',ids.join(','));
   check('タップ音の種類は スタンダード・クラップ・ドラム・ウッド・ベル・クラシック の6つ',JSON.stringify(ids.filter(id=>['STANDARD','CLAP','DRUM','WOOD','BELL','CLASSIC'].includes(id)))==='["STANDARD","CLAP","DRUM","WOOD","BELL","CLASSIC"]',ids.join(','));
   check('保存値に無い・知らない種類は「標準」で鳴らす',source.includes("const rhythmNoteSeTypeOf = value => RHYTHM_NOTE_SE_TYPE_IDS.includes(value) ? value : 'STANDARD';")
     &&source.includes('type:rhythmNoteSeTypeOf(value?.noteSeType)'));
@@ -143,9 +144,9 @@ check('200までの蓋はこれまでと同じ(.8)で、それより上だけ開
   // 同じ日の夜に音そのものを作り直し、設計図(RHYTHM_NOTE_SE_DESIGNS)から作り置きする形にした。これまでの音は「クラシック」
   const setsText=source.slice(source.indexOf('const RHYTHM_NOTE_SE_DESIGNS = Object.freeze({'),source.indexOf('const RHYTHM_NOTE_SE_RENDER_SECONDS'));
   const setIds=[...setsText.matchAll(/^  ([A-Z]+):Object\.freeze\(\{/gm)].map(m=>m[1]);
-  check('種類ごとに鳴らし分けている(5つのセットの設計図がそろっている)',JSON.stringify(setIds)==='["STANDARD","CLAP","DRUM","WOOD","BELL"]',setIds.join(','));
+  check('種類ごとに鳴らし分けている(クラシックのほか7つのセットの設計図がそろっている)',JSON.stringify(setIds)==='["STANDARD","CLAP","DRUM","WOOD","BELL","SPARK","POP"]',setIds.join(','));
   const blocks=setsText.split(/^  [A-Z]+:Object\.freeze\(\{/m).slice(1);
-  check('どのセットも タップ・フリック・ロングの終わり の3つの音を持つ',blocks.length===5&&blocks.every(b=>/\btap:/.test(b)&&/\bflick:/.test(b)&&/\bend:/.test(b)));
+  check('どのセットも タップ・フリック・ロングの終わり の3つの音を持つ',blocks.length===7&&blocks.every(b=>/\btap:/.test(b)&&/\bflick:/.test(b)&&/\bend:/.test(b)));
   check('これまでの標準の音は「クラシック」として残す',source.includes("Object.freeze({ id:'CLASSIC',")
     &&/const RHYTHM_NOTE_SE_CLASSIC=Object\.freeze\(\{\s*tap:\(T\)=>\{T\('triangle',1120,820,\.035,\.045\);\}/.test(source));
 }
@@ -309,7 +310,7 @@ check('touchcancel/pointercancelには終端SEを追加しない',!releaseSource
   delete context.window.OfflineAudioContext;
   // 試聴: 作り置きの無い端末でも、全セットの3つの音が(クラシックで)鳴る
   let silent=[];
-  for(const type of ['STANDARD','CLAP','DRUM','WOOD','BELL','CLASSIC'])for(const kind of ['tap','flick','end']){
+  for(const type of ['STANDARD','CLAP','DRUM','WOOD','BELL','SPARK','POP','CLASSIC'])for(const kind of ['tap','flick','end']){
     before=startCount;
     RHYTHM_NOTE_SE_RUNTIME.preview({noteSeEnabled:true,noteSeVolume:100,noteSeType:type},kind,'MARVELOUS');
     await tick();await tick();
@@ -323,7 +324,7 @@ check('touchcancel/pointercancelには終端SEを追加しない',!releaseSource
   // 2026-09-28: ほかの4セットも同じ作り(持ち味の音＋叩いた瞬間の「チッ」＋ゆっくり減る高いきらめき＋空気感)にした
   {
     const designs=source.slice(source.indexOf('const RHYTHM_NOTE_SE_DESIGNS = Object.freeze({'),source.indexOf('const RHYTHM_NOTE_SE_RENDER_SECONDS'));
-    const lacking=['STANDARD','CLAP','DRUM','WOOD','BELL'].filter(id=>{
+    const lacking=['STANDARD','CLAP','DRUM','WOOD','BELL','SPARK','POP'].filter(id=>{
       const start=designs.indexOf(`  ${id}:Object.freeze({`),block=designs.slice(start,designs.indexOf('\n  }),',start));
       const tap=block.slice(block.indexOf('tap:'),block.indexOf('flick:'));
       return !(/K\.noise\('bandpass',8500,8500,\.8,/.test(tap)&&/K\.noise\('bandpass',[^;]*tau:/.test(tap)&&/K\.noise\('highpass',1\d000,/.test(tap));
