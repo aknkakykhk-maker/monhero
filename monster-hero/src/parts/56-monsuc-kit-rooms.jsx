@@ -62,6 +62,7 @@ H .v-ft>.mhg-plate:not(.thin):not(.msx-go-plate):enabled{border:13px solid!impor
 .msx.kit.land[data-msx-wood] .v-body .v-ft{position:sticky;bottom:0}
 H .msx-ft3>.go{font-size:16.5px!important;letter-spacing:-.05em;padding:0 2px;white-space:nowrap}H .mcd .mcd-nmt{transform-origin:0 50%}
 H .ap-tile .ic[data-ki]::before{width:32px;height:32px;margin:-2px 0}H .ap-big .ic[data-ki]::before{width:46px;height:46px;margin:0}H .v-aidfeat .ic[data-ki]::before{width:38px;height:38px;margin:0}
+H .mm-card.mm-card{--pt-pic:#e3cb9a}H .mm-card.mm-card :has(>.mm-pics){background:#e3cb9a!important}
 /* イベント図鑑(共通の窓の中) */
 D .mh-msheet-box{background:linear-gradient(#0000,#0005),#2a1a0e var(--k-desk) 50% 0/cover;border:13px solid;border-image:var(--k-frame) 62 fill/21px stretch;border-radius:0;box-shadow:none;color:#fff3d0}D .mh-msheet-hd,D .mh-msheet-ft{background:#1a0f08d9;border-color:#c9963f}
 D .mh-msheet-btn,D .mdx-hbk{background:none;border:11px solid;border-image:var(--k-foot) 40 fill/12px stretch;border-radius:0;box-shadow:none;color:var(--kc-foot);padding:0 6px}
