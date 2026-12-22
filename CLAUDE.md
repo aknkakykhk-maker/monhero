@@ -117,7 +117,7 @@ node tools/run-checks.js --changed       # 変更に合う検査を選んで回�
 - **開かない**: 生成物(`game-system.jsx`・`game-system.compiled.js`)/ `src/parts/60-app.jsx` / `data/rhythm-mode.js` / `data/changelog.js` /
   `docs/spec/RHYTHM_MODE.md` / 台帳 / `tools/mode/authoring/*.json`
 - **打たない**: 素の `git diff`・`git show` / 除外なしの `grep -r` / 大きさを確かめない `cat` / `git ls-tree -l`・引き継ぎ枝(`chappy/`)の `--depth=1` なしの `git fetch`(中身を取り寄せて2分止まる)
-- **代わりに** `node tools/ctx.js` の `find <語>`・`text <語>`・`read <名前>`・`refs <名前>`・`toc <ファイル>`・`doc <語>`・`checks <語>`・`diff`
+- **代わりに** `node tools/ctx.js` の `find <語>`・`text <語>`・`read <名前>`・`refs <名前>`・`toc <ファイル>`・`doc <語>`・`checks <語>`・`diff`。形で探すなら `ast-grep run -l jsx -p '<形>' monster-hero/src/parts`
 
 ### ⑩ 質問には答えるだけ
 
