@@ -3547,6 +3547,8 @@ const paintCanvasNote=(note,part=0)=>{
     }
   }
 };
+// 高さの変わるスライドの坂(見やすい視点)。空中の面を重ねたあとに描き、手前のふちだけを坂の幅にもう一度重ねる
+const paintSkySlopes=()=>{let any=false;for(let i=0;i<skyDefer.length;i++)if(RHYTHM_CANVAS_RENDERER.splitsSlide(skyDefer[i])){any=true;paintCanvasNote(skyDefer[i],3);}if(any)RHYTHM_CANVAS_RENDERER.drawSkyEdge();};
 // 練習の説明。曲の時刻で切り替わる。変わったときだけDOMへ書く(毎フレームReactを動かさない)
 if(tutorial){const step=rhythmTutorialStepAt(songTimeMs,song.tutorialSteps||RHYTHM_TUTORIAL_STEPS);if(step!==tutorialStepRef.current){tutorialStepRef.current=step;const banner=tutorialBannerRef.current;if(banner){const title=banner.querySelector('[data-rhythm-tutorial-title]'),body=banner.querySelector('[data-rhythm-tutorial-text]');if(title)title.textContent=step.title;if(body)body.textContent=step.text;}}}
 // タイミング合わせの案内。数えた回数が変わったときだけ書き換える。
@@ -3674,7 +3676,7 @@ for(let i=0;i<heldNotes.length;i++){const note=heldNotes[i],ticks=Number(note._r
 }
 run.notesReady=true;
 // 地上のノーツ → 空中の面と線(地上のノーツの上にだけ・地上を少し暗く) → 空中のノーツ(r1119-165)
-if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);{let slopes=false;for(let i=0;i<skyDefer.length;i++)if(RHYTHM_CANVAS_RENDERER.splitsSlide(skyDefer[i])){slopes=true;paintCanvasNote(skyDefer[i],3);}if(slopes)RHYTHM_CANVAS_RENDERER.drawSkyEdge();}RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
+if(skyCover){RHYTHM_CANVAS_RENDERER.drawSkyCover(skyCover);paintSkySlopes();RHYTHM_CANVAS_RENDERER.drawSkyHits(travel.hitY);for(let i=0;i<skyDefer.length;i++)paintCanvasNote(skyDefer[i]);skyDefer.length=0;}
 if(canvasReady&&RHYTHM_STAGE_HUD.active)RHYTHM_STAGE_HUD.draw(frameNowMs,'over',travel.rect,haloBack);
 if(canvasNotes)RHYTHM_CANVAS_RENDERER.end();
 RHYTHM_PERF.notes(perfScanned,perfDrawn,scanFrom,run.notesAscending);
