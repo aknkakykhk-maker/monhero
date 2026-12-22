@@ -3779,11 +3779,12 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   const settings = React.useMemo(() => rhythmWatchSettings(), []);
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
-  const moving = eclipse && rhythmEclipseCanMove(settings);
-  const viewing = eclipse && rhythmEclipseViewOn(settings);
+  const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
+  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす
+  const moving = skyChart && rhythmEclipseCanMove(settings);
+  const viewing = skyChart && rhythmEclipseViewOn(settings);
   const camera = React.useMemo(() => moving || viewing
     ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing]);
-  const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
   const [skyPlane, setSkyPlane] = React.useState(null);
   // 道・判定ライン・判定の帯・背景・コンボ・判定の文字・ライフは、プレイ画面と同じ部品・同じ CSS。見る側の値(hud)だけ観戦の知らせから入れる
   const hud = React.useMemo(() => rhythmCreateHud(), []);
