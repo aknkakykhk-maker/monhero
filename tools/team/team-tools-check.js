@@ -30,30 +30,30 @@ const model = (text, o) => pick(text, o).kind.model;
 
 // ①
 const CASES = [
-  ['更新履歴の固定の札の題を変える', 'claude-sonnet-5-5'],
-  ['技名をもっと太く・札が左寄せに見える', 'claude-sonnet-5-5'],
-  ['iPhone で助手が縦に伸びるのを直して', 'claude-sonnet-5-5'],
-  ['助手ライフ新UI STEP5 を段取りどおりに実装して', 'claude-opus-5-5'], // 2026-11-19 社長「軽微なもの以外は opus」
+  ['更新履歴の固定の札の題を変える', 'claude-sonnet-5-6'],
+  ['技名をもっと太く・札が左寄せに見える', 'claude-sonnet-5-6'],
+  ['iPhone で助手が縦に伸びるのを直して', 'claude-sonnet-5-6'],
+  ['助手ライフ新UI STEP5 を段取りどおりに実装して', 'claude-opus-5-6'], // 2026-11-19 社長「軽微なもの以外は opus」
   ['毎晩の判定の異変の報告を読んで一覧にする', 'claude-haiku-5-5'],
-  ['オート∞で1時間に95MB増える件の原因を突き止める', 'claude-opus-5-5'],
-  ['新しい遊び方の設計の案を出す', 'claude-opus-5-5'],
-  ['新機能の公開前の最終確認', 'claude-opus-5-5'],
+  ['オート∞で1時間に95MB増える件の原因を突き止める', 'claude-opus-5-6'],
+  ['新しい遊び方の設計の案を出す', 'claude-opus-5-6'],
+  ['新機能の公開前の最終確認', 'claude-opus-5-6'],
   // 迷ったら上(当たる語が無い=分からない仕事は、安いモデルに回さない)
-  ['なんでもない頼み', 'claude-opus-5-5'],
-  ['文言を直しつつ原因を調べる', 'claude-opus-5-5'],
+  ['なんでもない頼み', 'claude-opus-5-6'],
+  ['文言を直しつつ原因を調べる', 'claude-opus-5-6'],
   // 道具を作る・強化するのは最新モデル(1回)、できた道具を回してまとめるのは安いモデル(2026-11-11 社長)
-  ['譜面の全曲点検の道具を作る', 'claude-opus-5-5'],
-  ['rhythm-chart-review.js を回して全曲点検の結果をまとめる', 'claude-sonnet-5-5'],
-  ['全譜面の MISS になる所を洗い出してまとめる', 'claude-sonnet-5-5'],
+  ['譜面の全曲点検の道具を作る', 'claude-opus-5-6'],
+  ['rhythm-chart-review.js を回して全曲点検の結果をまとめる', 'claude-sonnet-5-6'],
+  ['全譜面の MISS になる所を洗い出してまとめる', 'claude-sonnet-5-6'],
 ];
 for (const [text, want] of CASES) { const got = model(text); ok(got === want, `① 「${text}」は ${want} のはずが ${got}`); }
-ok(model('モンスターノーツのかくつきを直す', { failed: 2 }) === 'claude-opus-5-5', '① 2回直して直らない不具合も claude-opus-5-5(Fable は社長の許可なしに使わない・2026-11-24)');
+ok(model('モンスターノーツのかくつきを直す', { failed: 2 }) === 'claude-opus-5-6', '① 2回直して直らない不具合も claude-opus-5-6(Fable は社長の許可なしに使わない・2026-11-24)');
 ok(loadRouting()['種類'].every(k => !/fable/.test(k.model)), '① 表に claude-fable-5-2 が無い(社長の許可なしに使わない・2026-11-24)');
 ok(model('モンスターノーツのかくつきを直す', { failed: 1 }) !== 'claude-fable-5-2', '① 1回目の直しでは claude-fable-5-2 を使わない');
 // ②
 for (const text of ['ランキングの文言を直して', '保存データの題を変える', 'SQL を足す小さな直し', 'mh_foo の色を変える', '移行の誤字']) {
   const got = model(text);
-  ok(['claude-opus-5-5', 'claude-fable-5-2'].includes(got), `② 「${text}」は壊すと戻せない所なので opus 以上のはずが ${got}`);
+  ok(['claude-opus-5-6', 'claude-fable-5-2'].includes(got), `② 「${text}」は壊すと戻せない所なので opus 以上のはずが ${got}`);
 }
 const R = loadRouting();
 ok(R['種類'].every(k => /^claude-(haiku|sonnet|opus|fable)-\d/.test(k.model)), '① 表のモデルの名前の形');
@@ -433,7 +433,7 @@ for (const d of loadDepts()) {
 
   // gate の「要る」は2つ(r1205-049): 印を切って先にマージ可 / マージの前に必須
   const G = require('./review-gate');
-  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-5', final: true };
+  const g0 = { files: 3, need: true, save: [], rank: [], feature: [], edge: [], model: 'claude-opus-5-6', final: true };
   const post = G.format({ ...g0, mergeNeed: false, postNeed: true, flagOff: ['新しい部品を足している: x.jsx'] });
   const pre = G.format({ ...g0, mergeNeed: true, postNeed: false, save: ['新しい保存キー mh_x'], feature: ['新しい部品を足している: x.jsx'], flagOff: [] });
   ok(/印を切って先にマージ可/.test(post) && !/マージの前に必須/.test(post.split('\n')[0]), '⑨ gate: 新しい部品だけなら「印を切って先にマージ可」と出すこと');

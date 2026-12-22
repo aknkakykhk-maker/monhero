@@ -14425,6 +14425,19 @@ const rhythmLayoutNoteVisual=(el,note,yPx,visualLane,area,releaseYpx=null,slideT
 // 公開フラグ RELEASE_FLAGS.rhythmCanvasNotes と、デバッグ画面の上書き(mh_rhythm_canvas_v1)で DOM 版と切り替える。
 const RHYTHM_CANVAS_KEY='mh_rhythm_canvas_v1';
 const rhythmCanvasNotesPreference=()=>{try{if(typeof localStorage==='undefined')return '';const value=localStorage.getItem(RHYTHM_CANVAS_KEY);return value==='canvas'||value==='dom'||value==='webgl'?value:'';}catch{return '';}};
+// 使い終わった WebGL を手放す(2026-12-22 社長「プレイ中落ちる原因究明とその直しも進めたい」)。
+// ★canvas を 1×1 にしてから loseContext を呼ぶ。順番を逆にしない。
+//   iPhone の WebKit では loseContext だけだと渡した絵しか消えず、描き込み先の面(ふちをならす4倍の面・表示用の面)は
+//   canvas がごみ集めされるまで残る(WebGLRenderingContextBase::forceLostContext)。失ったあとは大きさを変えても面は作り直されない。
+//   残ったまま次の曲が新しい面を作るので、曲を続けるほど、演奏画面に入る瞬間のメモリの山が高くなる。
+let rhythmReleasedGL=0;
+const rhythmReleasedGLCount=()=>rhythmReleasedGL;
+const rhythmReleaseGL=gl=>{
+  if(!gl)return;
+  rhythmReleasedGL++;
+  try{const canvas=gl.canvas;if(canvas&&!gl.isContextLost()){canvas.width=1;canvas.height=1;}}catch(e){}
+  try{const lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();}catch(e){}
+};
 // 端末にちゃんとした GPU があるか(描画方式「自動」の見極め。2026-09-26)。
 // GPU が弱い・使えない端末では、ブラウザが CPU で WebGL を肩代わりする(SwiftShader など)。それだと Canvas より重いので使わない。
 // ★本番の canvas では調べない。一度 WebGL を作った canvas からは 2D を取り出せないため、見えない試し用の canvas で1回だけ調べ、結果を覚えておく。
@@ -16212,7 +16225,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false)=>{
       }
       return sky3dApi;
     },
-    dispose(){discardPending();bloomList.length=0;foreignEnd=null;gpuTimer.dispose();if(sky3dApi){try{sky3dApi.dispose();}catch(e){}sky3dApi=null;}if(bandApi){try{bandApi.dispose();}catch(e){}bandApi=null;}if(plateApi){try{plateApi.dispose();}catch(e){}plateApi=null;}try{const lose=gl.getExtension('WEBGL_lose_context');if(lose)lose.loseContext();}catch(e){}},
+    dispose(){discardPending();bloomList.length=0;foreignEnd=null;gpuTimer.dispose();if(sky3dApi){try{sky3dApi.dispose();}catch(e){}sky3dApi=null;}if(bandApi){try{bandApi.dispose();}catch(e){}bandApi=null;}if(plateApi){try{plateApi.dispose();}catch(e){}plateApi=null;}rhythmReleaseGL(gl);},
   };
   return ctx;
 };

@@ -35,6 +35,31 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
+    title:'ボス曲「DEINOS PHAINEIN」を追加しました',
+    image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
+    items:[
+      'モンヒロビートに「DEINOS PHAINEIN」（Blacklolita vs Juggernaut.）を追加しました。',
+      '鳴り止まない連打の中に、CHAIN SLIDE と空中のスライドが次々と流れてきます。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.19 ／ EXPERT Lv.29 ／ MASTER Lv.39 ／ HELL Lv.81 です。',
+      'ノーツ数は 358 ／ 433 ／ 569 ／ 713 ／ 782 ／ 1213 です。',
+      '曲選びの「ボス曲」かビートP交換所の「曲」から、ビートP500で購入できます。',
+    ],
+    assistantNotice:{ id:'update_notice_deinos_phainein_v1', type:'content' },
+  },
+  {
+    date: "2026-12-22 06:51", seenAliases:['update-5v9jol'], type:'update', group:'rhythm', title:'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', status:'new', helpId:'rhythm-options',
+    items:[
+      '■曲を続けて遊ぶとき',
+      '1曲終わるごとに、ノーツや背景を描くために使ったメモリをすぐ手放すようにしました。次の曲を始めるときの負担を減らします。',
+      '曲の始まりで最初の画面に戻ってしまうことがある問題は、引き続き調べています。',
+      '■「月蝕」のレーンの光と同時押し',
+      '「月蝕」と「月蝕（固定）」で、背景や押したレーンの光を描く範囲を絞りました。光の強さや指を離したときの消え方はそのままです。',
+      '同時押しが続くときは同じ見た目のノーツの絵を使い回します。次の曲には、よく使った絵を優先して残します。',
+      '観戦を閉じたときに、その画面で使ったノーツや光の絵を手放すようにしました。',
+    ],
+  },
+  {
     date: "2026-12-22 06:30", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
@@ -46,14 +71,6 @@ const CHANGELOG = [
       '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。',
     ],
     assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
-  },
-  {
-    date: "2026-12-22 04:10", type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」でレーンの光や同時押しの描画を軽くしました', status:'new', helpId:'rhythm-options',
-    items:[
-      '「月蝕」と「月蝕（固定）」で、背景や押したレーンの光を描く範囲を絞りました。光の強さや指を離したときの消え方はそのままです。',
-      '同時押しが続くときは同じ見た目のノーツの絵を使い回します。次の曲には、よく使った絵を優先して残します。',
-      '観戦を閉じたときに、その画面で使ったノーツや光の絵を手放すようにしました。',
-    ],
   },
   {
     date: "2026-12-22 03:17", seenAliases:['update-1ebsvc6'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で連打やスライドが重なる場面の描き方を軽くしました', status:'new', helpId:'rhythm-options',
@@ -141,6 +158,16 @@ const CHANGELOG = [
       '3人を超えるときは「ほか◯人」が出て、押すと全員の一覧が開きます。',
       '■マルチライブの選曲',
       '部屋主は、残り時間を数えているあいだも「制限」のボタンで選曲の制限時間を切り替えられます。',
+    ],
+  },
+  {
+    // 2026-12-19 社長 案A(装備・強化を除いた点を、いつものベストに・称号と解放も数える・r1218-019)。docs/progress/beat-dungeon-hiscore-2026-12-18/
+    date: "2026-12-20 21:17", type:'update', group:'rhythm', title:'ダンジョンで出した点が、曲のベストに残るようになりました', status:'new', helpId:'rhythm-dungeon',
+    items:[
+      'ダンジョンと無限回廊で遊んだ曲は、装備と強化を除いた点で、その曲・難易度のベストに残るようになりました。',
+      '強化や装備で拾ってもらった BAD・MISS、最大ライフや回復の強化、点数の倍率は除いて、ふつうに遊んだときと同じ数え方で数えます。',
+      'ふつうに遊んだベストより高いときは、曲選びのベストに「ダンジョン」の印が付きます。クリアや FULL COMBO も、次の難易度が開く条件に数えます。',
+      '全国ランキングには入りません。「片手だけ」の階・助手と一緒に叩いた階・アシストモードの回は、ベストに残りません。',
     ],
   },
   {

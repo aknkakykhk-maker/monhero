@@ -133,6 +133,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
+  { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
   { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
@@ -479,7 +481,8 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   for (const c of required) { if (!reasons.has(c)) reasons.set(c, 'ゲーム本体を触った（CLAUDE.md ⑥ の必須検査）'); kind.set(c, 'required'); }
   // いつも回す短い検査(上限の数には入れない)。生成物だけの変更では足さない
   const measured = readTimes();
-  if (files.some(f => !GENERATED_RE.test(f))) for (const c of areas.get('always') || []) {
+  // 道具の版の表(package-lock.json)は生成物の扱いだが、変わると検査の動きが変わるので、いつもの検査は回す
+  if (files.some(f => !GENERATED_RE.test(f) || f === 'tools/package-lock.json')) for (const c of areas.get('always') || []) {
     if (required.includes(c)) continue;
     required.push(c);
     // 変更した検査自身・画面を絞った決まりを「いつも」で上書きしない。
@@ -1065,6 +1068,7 @@ function buildShardTimes(commands, times = readTimes(), build = process.env.GITH
     'image/monster-image-quality-check.js': 0,
   };
 }
+const smallParts = (commands) => require('./ci/parts').expand(commands, new Set(Object.keys(readKnownFail())));
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
 function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {
@@ -1169,7 +1173,7 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 
@@ -1230,9 +1234,12 @@ async function main() {
     if (!opts.full && !opts.shard) opts.localTimes = readLocalTimes();
     const split = opts.full ? null : splitLocal(plan, opts);
     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
-    const planned = opts.where.local;
+    // 台に分けるときだけ、長い検査を幅・話ごとの小分けにする(tools/ci/parts.js)。見る中身は同じ
+    const planned = opts.shard ? smallParts(opts.where.local) : opts.where.local;
     // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
-    if (opts.shard && opts.full) opts.prTimes = executionTimes(rawFiles, { ...readTimes(), ...PR_COST_SEC });
+    // 直近の CI の実績があればそれを優先する(手で書いた表は、検査が増えると古くなる)。選び方には使わない
+    if (opts.shard && opts.full) opts.prTimes = executionTimes(rawFiles, { ...readTimes(), ...PR_COST_SEC, ...require('./ci/check-times').recentTimes() });
+    if (opts.prTimes) opts.prTimes = require('./ci/parts').fillTimes(planned, opts.prTimes);
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
     const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
     if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
@@ -1294,8 +1301,8 @@ async function main() {
   }
   // --area でも --shard i/n で台に分ける(夜の検査 nightly-checks が --area all を4台で回す。2026-12-07 r1207-012)
   if (opts.shard && !opts.changed) {
-    const planned = commands.slice();
-    const mine = shardPlan(planned, opts.shard.total)[opts.shard.index - 1].commands;
+    const planned = smallParts(commands);
+    const mine = shardPlan(planned, opts.shard.total, require('./ci/parts').fillTimes(planned, buildShardTimes(planned)))[opts.shard.index - 1].commands;
     commands.splice(0, commands.length, ...mine);
     opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: mine };
     console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → ${planned.length} 本のうち ${mine.length} 本`);
@@ -1366,7 +1373,7 @@ async function main() {
   }
   // 確認の段数(2026-11-11): ミハリ(検査部)の確認が要る変更かを、変えたファイルと差分から出す。
   // 出すだけで、検査の結果・終了コードは変えない(tools/team/review-gate.js)
-  if (opts.changed) { printGate(opts); printWhere(opts); }
+  if (opts.changed && !opts.shard) { printGate(opts); printWhere(opts); } // CI の台では要否を見ないので出さない(1台20秒かかっていた)
   process.exit(bad.length ? 1 : 0);
 }
 

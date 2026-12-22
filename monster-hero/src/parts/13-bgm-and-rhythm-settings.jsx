@@ -95,6 +95,7 @@ const BGM_TRACKS = [
   { id:'melo_reason_short', name:'Reason short ver.', creator:'オリジナル', src:'audio/bgm-reason-short.mp3', gain:1, loop:true },
   { id:'melo_three_y_three_s', name:'3y3s', creator:'オリジナル', src:'audio/bgm-three-y-three-s.mp3', gain:1, loop:true },
   { id:'melo_paranoia_revolution', name:'PARANOiA Revolution', creator:'CLIMAX of MAXX 360', src:'audio/bgm-paranoia-revolution.mp3', gain:1, loop:true },
+  { id:'melo_deinos_phainein', name:'DEINOS PHAINEIN', creator:'Blacklolita vs Juggernaut.', src:'audio/bgm-deinos-phainein.mp3', gain:1, loop:true },
   // Beyond the Falling Sky(2026-12-20 社長)。作曲者は分からないので出さない(窓口)。元の音源(mp3・48kHz)とジャケットは tools/art-sources/song-audio/beyond_the_falling_sky/
   { id:'melo_beyond_the_falling_sky', name:'Beyond the Falling Sky', creator:'', src:'audio/bgm-beyond-the-falling-sky.mp3', gain:1, loop:true },
   // NNRT(2026-12-04 社長・台帳 r1204-036・ボス曲)。頭に2秒の無音を足した版。元の音源(mp3)は tools/art-sources/song-audio/nnrt/
@@ -312,6 +313,7 @@ const RHYTHM_SONG_GENRE_TAGS = Object.freeze({
   humanoid:        Object.freeze(['boss']),
   freedom_dive:    Object.freeze(['boss']),
   paranoia_revolution: Object.freeze(['boss']),
+  deinos_phainein: Object.freeze(['boss']),
   nnrt:            Object.freeze(['boss']),
   anima:           Object.freeze(['boss']),
   thunderbolt:     Object.freeze(['boss']),
@@ -401,6 +403,61 @@ const rhythmBestRecordsWithLegacyMarks = (current,legacy) => {
 };
 // 曲えらびで、その曲・難易度の自己ベストが旧の数え方の記録かどうか
 const rhythmBestShowsLegacy = (songId,difficultyId) => RHYTHM_BEST_LEGACY_SHOWN.has(`${songId}|${difficultyId}`);
+// ===== ビートダンジョン・無限回廊の「装備・強化を除いた点」(2026-12-19 社長 案A・称号と解放も数える・docs/progress/beat-dungeon-hiscore-2026-12-18/) =====
+//   演奏の中で、強化(判定の幅＋・盾)で持ち上げる前の判定と、ふつうのライフで並べて数えた点(30-rhythm-play.jsx の run.bare)を、新しいキーにだけ残す。
+//   ★mh_rhythm_best_v1 / _v2 には書かない(CLAUDE.md ⑦)。見せるとき(loadRhythmBestRecordsNow)だけ、いつもの記録と「高い方」を重ね、
+//     クリア・FULL COMBO などの印は「どちらかで取れていれば」立てる(次の難易度・HELL が開く・実績にも数える)。全国ランキングには送らない。
+//   形: { v1: { 曲: { 難易度: 1件の記録 } }, v2: {…} }。v1/v2 は点の物差しの版(いつもの記録と同じ分け方)。
+//   1件の記録は normalizeRhythmBestRecord の形 + chart(作り直した譜面の版の印。今の版と違えば重ねない)。壊れた値は捨てて空から
+const RHYTHM_DUNGEON_BARE_BEST_KEY = 'mh_rhythm_dungeon_bare_best_v1';
+const RHYTHM_DUNGEON_BARE_SHOWN = new Set();
+const rhythmDungeonBareChartTag = (songId,difficultyId) => {const tag=typeof rhythmChartResetTag==='function'?rhythmChartResetTag(songId,difficultyId):'';return typeof tag==='string'?tag:'';};
+const normalizeRhythmDungeonBareBest = value => {
+  const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  const out={v1:{},v2:{}};
+  for(const ver of ['v1','v2']){
+    const songs=source[ver]&&typeof source[ver]==='object'&&!Array.isArray(source[ver])?source[ver]:{};
+    for(const [songId,byDiff] of Object.entries(songs)){
+      if(!songId||songId.length>80||!byDiff||typeof byDiff!=='object'||Array.isArray(byDiff))continue;
+      for(const [diff,rec] of Object.entries(byDiff)){
+        if(!/^[A-Z][A-Z0-9_]{0,23}$/.test(diff)||!rec||typeof rec!=='object'||Array.isArray(rec))continue;
+        const n=normalizeRhythmBestRecord(rec);if(!n.played)continue;
+        (out[ver][songId]||(out[ver][songId]={}))[diff]={...n,chart:typeof rec.chart==='string'?rec.chart.slice(0,40):''};
+      }
+    }
+  }
+  return out;
+};
+// 1階ぶんの素の点を足す(高ければ上書き・印はどちらかで取れていれば)。同じ結果を2回通しても値は増えない。元の値は書き換えず新しい物を返す
+const rhythmDungeonBareBestMerge = (store,version,songId,difficultyId,bare) => {
+  const next=normalizeRhythmDungeonBareBest(store);
+  if(!bare||typeof bare!=='object'||typeof songId!=='string'||typeof difficultyId!=='string')return next;
+  const ver=version===2?'v2':'v1',tag=rhythmDungeonBareChartTag(songId,difficultyId);
+  const prev=next[ver]?.[songId]?.[difficultyId];
+  const base=prev&&prev.chart===tag?prev:null;/* 譜面を作り直したあとは、前の版の点と比べない */
+  (next[ver][songId]||(next[ver][songId]={}))[difficultyId]={...mergeRhythmBestRecord(base,bare),chart:tag};
+  return next;
+};
+// 見せる記録へ重ねる(loadRhythmBestRecordsNow の最後)。records は書き換えず新しい物を返す。素の点が高い曲・難易度は RHYTHM_DUNGEON_BARE_SHOWN に覚える(曲えらびの「ダンジョン」の印)
+const rhythmBestRecordsWithDungeonBare = (records,store,version) => {
+  const now=normalizeRhythmBestRecords(records),bare=normalizeRhythmDungeonBareBest(store)[version===2?'v2':'v1'];
+  RHYTHM_DUNGEON_BARE_SHOWN.clear();
+  for(const songId of Object.keys(now)){
+    for(const diff of Object.keys(now[songId]||{})){
+      const a=now[songId][diff],b=bare?.[songId]?.[diff];
+      if(!a||!b||b.chart!==rhythmDungeonBareChartTag(songId,diff))continue;
+      const marks={played:true,clear:a.clear||b.clear===true,fullCombo:a.fullCombo||b.fullCombo===true,allExcellent:a.allExcellent||b.allExcellent===true,allMarvelous:a.allMarvelous||b.allMarvelous===true};
+      if(Number(b.bestScore)>Number(a.bestScore)){
+        const {chart,...rec}=b;
+        now[songId][diff]={...rec,...marks,maxCombo:Math.max(Number(a.maxCombo)||0,Number(b.maxCombo)||0)};
+        RHYTHM_DUNGEON_BARE_SHOWN.add(`${songId}|${diff}`);RHYTHM_BEST_LEGACY_SHOWN.delete(`${songId}|${diff}`);
+      }else now[songId][diff]={...a,...marks};
+    }
+  }
+  return now;
+};
+// 曲えらびで、その曲・難易度のベストがダンジョン(装備・強化を除いた点)の記録かどうか
+const rhythmBestShowsDungeon = (songId,difficultyId) => RHYTHM_DUNGEON_BARE_SHOWN.has(`${songId}|${difficultyId}`);
 // 全国ランキングへの送信に失敗したときだけ退避する専用キー(2026-09-04)。
 // 既存のBEST記録(RHYTHM_BEST_RECORDS_KEY)とは別で、自動の再送はしない
 // (端末内に「送れなかった記録が残っている」という手がかりを残すだけ)。

@@ -506,11 +506,6 @@
   "paranoia_revolution/hard": "9db46d461b44f1d1",
   "paranoia_revolution/expert": "4ba7de0c282e7c91",
   "paranoia_revolution/master": "8addc5b72042262b",
-  "beyond_the_falling_sky/easy": "4633f75647d8d8e9",
-  "beyond_the_falling_sky/normal": "62c4819663516626",
-  "beyond_the_falling_sky/hard": "39fafe05b4fd381a",
-  "beyond_the_falling_sky/expert": "1b7afcc39c442bf0",
-  "beyond_the_falling_sky/master": "8b081d11131875f6",
   "thunderbolt/easy": "397d90f9e6b5e712",
   "thunderbolt/normal": "f594e03b226fa09c",
   "thunderbolt/hard": "358962210da2ba42",
@@ -581,6 +576,11 @@
   "megalovania_smash/hard": "a7b72f36e66443cb",
   "megalovania_smash/expert": "423e75942436b147",
   "megalovania_smash/master": "7cb41e3ead42f6b6",
+  "deinos_phainein/easy": "7c3f661292638377",
+  "deinos_phainein/normal": "517bc926b0ed4ca9",
+  "deinos_phainein/hard": "27432234fe674e24",
+  "deinos_phainein/expert": "58cb4881f1741882",
+  "deinos_phainein/master": "461c7177c7a4fa87",
   "mf_ichika_mix/hell": "fb44abd7b8b62f15",
   "monster_hero/hell": "5e9db00bf41b8e59",
   "monster_hero_another/hell": "5dc329f75601a73e",
@@ -682,7 +682,6 @@
   "three_y_three_s/hell": "86de881618dc56b8",
   "nnrt/hell": "5446bdca1c24e527",
   "paranoia_revolution/hell": "f0cf6790195efcd3",
-  "beyond_the_falling_sky/hell": "70eb4078ad66105e",
   "thunderbolt/hell": "54a701515fc12099",
   "almagest/hell": "0132e625ec91f87f",
   "coconatsu/hell": "ef4af8f23c93b73b",
@@ -696,7 +695,14 @@
   "the_kiosk_beat/hell": "6b4486f264c2de92",
   "zenbu_hissatsuwaza/hell": "52af5d2cacf4545f",
   "megalovania_sans/hell": "b54acba215aae1da",
-  "megalovania_smash/hell": "2ba3b2a5cd05b394"
+  "megalovania_smash/hell": "2ba3b2a5cd05b394",
+  "deinos_phainein/hell": "a3626a63054b1de5",
+  "beyond_the_falling_sky/easy": "4633f75647d8d8e9",
+  "beyond_the_falling_sky/normal": "62c4819663516626",
+  "beyond_the_falling_sky/hard": "39fafe05b4fd381a",
+  "beyond_the_falling_sky/expert": "1b7afcc39c442bf0",
+  "beyond_the_falling_sky/master": "8b081d11131875f6",
+  "beyond_the_falling_sky/hell": "70eb4078ad66105e"
  },
  "history": [
   {
@@ -1817,6 +1823,18 @@
     "paranoia_revolution/expert",
     "paranoia_revolution/master",
     "paranoia_revolution/hell"
+   ]
+  },
+  {
+   "at": "2026-12-22 06:28",
+   "reason": "新曲 DEINOS PHAINEIN を公開",
+   "changed": [
+    "deinos_phainein/easy",
+    "deinos_phainein/normal",
+    "deinos_phainein/hard",
+    "deinos_phainein/expert",
+    "deinos_phainein/master",
+    "deinos_phainein/hell"
    ]
   },
   {

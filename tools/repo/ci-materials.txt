@@ -1,0 +1,44 @@
+# CI の台が取り寄せるファイルの一覧(git の sparse-checkout の書き方・上から順に当てはめる)。
+# 検査が読まない制作資料(報告の止め絵・元の音源や動画)だけを外す。ゲーム・道具・文書・SQL は全部取り寄せる。
+# 夜の全部の検査は、これを使わず全ファイルを取り寄せて回す。
+# 外したフォルダを検査が読み始めたら repo/ci-materials-check.js が落ちる → ここから外す行を消す。
+/*
+!/docs/progress/**/*.png
+!/docs/progress/**/*.jpg
+!/docs/progress/**/*.webp
+!/docs/progress/**/*.gif
+!/docs/progress/**/*.mp4
+!/docs/progress/**/*.mp3
+!/docs/reference/**/*.png
+!/docs/reference/**/*.jpg
+!/docs/reference/**/*.mp4
+!/docs/promo/**/*.mp4
+!/tools/art-sources/beat-quest/**/*.*
+!/tools/art-sources/beat-quest-armor/**/*.*
+!/tools/art-sources/beat-quest-look/**/*.*
+!/tools/art-sources/beat-quest-ch2/**/*.*
+!/tools/art-sources/beat-quest-ch3/**/*.*
+!/tools/art-sources/beat-quest-weapons/**/*.*
+!/tools/art-sources/fx-library/**/*.*
+!/tools/art-sources/kyubi-orihime-2026-10-27/**/*.*
+!/tools/art-sources/music-library/**/*.*
+!/tools/art-sources/new-monsters-2026-10-22/**/*.*
+!/tools/art-sources/new-monsters-2026-10-24/**/*.*
+!/tools/art-sources/promo/**/*.*
+!/tools/art-sources/song-audio/**/*.*
+!/tools/art-sources/se-library/**/*.wav
+!/tools/art-sources/se-library/**/*.ogg
+!/tools/art-sources/se-library/**/*.flac
+# 外したフォルダの中でも、説明・一覧・コードは残す
+/tools/art-sources/**/*.md
+/tools/art-sources/**/*.json
+/tools/art-sources/**/*.txt
+/tools/art-sources/**/*.js
+/tools/art-sources/**/*.py
+/tools/art-sources/**/*.svg
+/tools/art-sources/**/*.html
+# 歌詞カードの検査(mode/rhythm-lyric-cards-check.js)は、名前に lyric・歌詞 の付く元絵を資料の全部のフォルダから探す
+/docs/progress/**/*[Ll][Yy][Rr][Ii][Cc]*
+/docs/progress/**/*歌詞*
+/tools/art-sources/**/*[Ll][Yy][Rr][Ii][Cc]*
+/tools/art-sources/**/*歌詞*

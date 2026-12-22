@@ -291,6 +291,7 @@ const RELEASED_MARKERS=Object.freeze({
   zenbu_hissatsuwaza:'zenbu-hissatsuwaza-v3',
   megalovania_sans:'megalovania-sans-v3',
   megalovania_smash:'megalovania-smash-v3',
+  deinos_phainein:'deinos-phainein-v3',
   beyond_the_falling_sky:'beyond-the-falling-sky-v3',
 });
 
@@ -413,6 +414,7 @@ const RELEASED_TRACKS=Object.freeze({
   zenbu_hissatsuwaza:'zenbu_hissatsuwaza',
   megalovania_sans:'megalovania_sans',
   megalovania_smash:'megalovania_smash',
+  deinos_phainein:'deinos_phainein',
   beyond_the_falling_sky:'beyond_the_falling_sky',
 });
 
