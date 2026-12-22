@@ -429,7 +429,7 @@ function BreederMarketScreen({
       {marketSection==='exchange'&&<>
         {renderSectionTabs('exchange')}
         <div className={SCREEN_LIST_CLASS}>
-        <div className={MARKET_GRID_CLASS}>
+        <div data-market-exchange-list className={MARKET_GRID_CLASS}>
           {exchangeTab==='psyche'&&itemExchangeItems.map(item=>renderMarketItem(item))}
           {exchangeTab==='proof'&&soulRankRespecItem&&renderMarketItem(soulRankRespecItem,{showBase:false,showHeroProofExchange:true})}
           {exchangeTab==='proof'&&(()=>{const shardExchange={...HERO_PROOF_ITEM, type:'item', currency:'heroProofShard', cost:HERO_PROOF_SHARD_PER_PROOF};return <MarketProductCard
@@ -442,6 +442,12 @@ function BreederMarketScreen({
             middle={ownedMiddle(proofHave, HERO_PROOF_ITEM)}
           />;})()}
         </div>
+        {homeRefreshOn()&&(exchangeTab==='psyche'?itemExchangeItems:[soulRankRespecItem,HERO_PROOF_ITEM]).filter(x=>x&&x.desc).slice(0,2).map(x=><p key={x.id} className="mhrc-use mt-2.5"><b>{x.name}</b><span>{helpWrap(x.desc)}</span></p>)}
+        {/* 品が1〜2個で下が空くので、もう片方の交換で手に入る物を案内する(新しい見た目だけ) */}
+        {homeRefreshOn()&&<button type="button" data-market-exchange-more onClick={()=>selectSectionTab('exchange',exchangeTab==='psyche'?'proof':'psyche')}>
+          <ItemSeal id={exchangeTab==='psyche'?HERO_PROOF_ITEM.id:(itemExchangeItems[0]?.id||HERO_PROOF_ITEM.id)} className="is-row"/>
+          <span><b>{exchangeTab==='psyche'?'勇者の証でも交換できます':'プシュケーでも交換できます'}</b><small>{exchangeTab==='psyche'?[soulRankRespecItem?.name,HERO_PROOF_ITEM.name].filter(Boolean).join('・'):itemExchangeItems.map(x=>x.name).slice(0,3).join('・')}</small></span>
+        </button>}
         </div>
       </>}
 

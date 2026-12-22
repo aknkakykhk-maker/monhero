@@ -24397,7 +24397,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     <label className="min-w-0 text-[10px] font-black text-slate-400">セット名<input key={`${editingPartySetIndex}:${monsterPartySets.names[editingPartySetIndex]}`} defaultValue={monsterPartySets.names[editingPartySetIndex]} maxLength={20} onBlur={e=>renameMonsterPartySet(editingPartySetIndex,e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}} className="mt-0.5 block w-full min-w-0 rounded-xl border border-white/10 bg-slate-950 px-2 py-2 text-[12px] text-white"/></label>
                     <button onClick={()=>setPartySetCopyTarget(partySetCopyTarget==null?((editingPartySetIndex+1)%MONSTER_PARTY_SET_COUNT):null)} className="min-h-[44px] rounded-xl border border-amber-500/60 px-3 text-[10px] font-black text-amber-200 active:scale-95">編成をコピー</button>
                   </div>}
-                  {screenNoteOpen.partySetEdit===true&&partySetCopyTarget!=null&&<div className="mt-2 rounded-xl border border-white/10 bg-amber-950/40 p-2"><div className="text-[10px] font-bold text-amber-100 mb-1">「{monsterPartySets.names[editingPartySetIndex]}」の編成内容をコピーする先（名前は変わりません）</div><div className="flex flex-wrap gap-1">{monsterPartySets.names.map((name,index)=>index===editingPartySetIndex?null:<button key={index} onClick={()=>setPartySetCopyTarget(index)} className={`min-h-[44px] max-w-[120px] truncate rounded-xl border px-2 text-[10px] font-black active:scale-95 ${partySetCopyTarget===index?'border-amber-300 bg-amber-600 text-white':'border-white/10 text-slate-300'}`}>{index+1}. {name}</button>)}</div><div className="mt-2 flex gap-2"><button onClick={()=>setPartySetCopyTarget(null)} className="flex-1 min-h-[44px] rounded-xl bg-slate-700 text-[11px] font-black active:scale-95">キャンセル</button><button onClick={()=>copyMonsterPartySet(partySetCopyTarget)} className="flex-1 min-h-[44px] rounded-xl bg-amber-500 text-slate-950 text-[11px] font-black active:scale-95">このセットへ上書き</button></div></div>}
+                  {screenNoteOpen.partySetEdit===true&&partySetCopyTarget!=null&&<div data-mb-copy className="mt-2 rounded-xl border border-white/10 bg-amber-950/40 p-2"><div className="text-[10px] font-bold text-amber-100 mb-1">「{monsterPartySets.names[editingPartySetIndex]}」の編成内容をコピーする先（名前は変わりません）</div><div className="flex flex-wrap gap-1">{monsterPartySets.names.map((name,index)=>index===editingPartySetIndex?null:<button key={index} onClick={()=>setPartySetCopyTarget(index)} className={`min-h-[44px] max-w-[120px] truncate rounded-xl border px-2 text-[10px] font-black active:scale-95 ${partySetCopyTarget===index?'border-amber-300 bg-amber-600 text-white':'border-white/10 text-slate-300'}`}>{index+1}. {name}</button>)}</div><div className="mt-2 flex gap-2"><button onClick={()=>setPartySetCopyTarget(null)} className="flex-1 min-h-[44px] rounded-xl bg-slate-700 text-[11px] font-black active:scale-95">キャンセル</button><button onClick={()=>copyMonsterPartySet(partySetCopyTarget)} className="flex-1 min-h-[44px] rounded-xl bg-amber-500 text-slate-950 text-[11px] font-black active:scale-95">このセットへ上書き</button></div></div>}
                 {/* 編成中のモンスターを小さいアイコンで並べ、タップで編成から外せる。
                     ★別の箱として下に置いていたが、枠と余白のぶんだけ一覧が押し下げられていたので
                       セットの箱の中へ入れた(2026-09-07・ユーザー指摘「1枚目 まだ窮屈」) */}
@@ -24806,8 +24806,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if (!masu) return null;
           return (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:31500,paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} role="dialog" aria-modal="true" aria-label={`${masu.name}のトレーニング`}>
-              <div className="bg-slate-900 border border-teal-500/50 rounded-3xl p-4 w-full max-w-sm shadow-2xl">
-                <div className="flex items-center justify-between gap-2 mb-1"><h3 className="text-sm font-black text-white">🎓 {masu.name}をトレーニング</h3><button type="button" onClick={()=>setDetailTrainingMasuId(null)} className="px-3 py-2 bg-white/5 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button></div>
+              <div data-rfc-mini={refreshCWindow()} className="bg-slate-900 border border-teal-500/50 rounded-3xl p-4 w-full max-w-sm shadow-2xl">
+                <div className="flex items-center justify-between gap-2 mb-1"><h3 className="text-sm font-black text-white">{refreshCWindow()!==undefined?'':'🎓 '}{masu.name}をトレーニング</h3><button type="button" onClick={()=>setDetailTrainingMasuId(null)} className="px-3 py-2 bg-white/5 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button></div>
                 <p className="text-[9px] text-slate-400 font-bold mb-3">使うチケットを選んでください。対象はこのマスモンのままです。</p>
                 <div className="space-y-2">{tickets.map(item=>{const count=ownedItems[item.id]||0;return <button key={item.id} disabled={count<=0} onClick={()=>{setXpTicketUse({itemId:item.id,masuId:masu.id,count:1});setDetailTrainingMasuId(null);}} className="w-full min-h-[52px] flex items-center gap-3 rounded-2xl border border-teal-500/30 bg-teal-950/40 px-3 text-left active:scale-[.98] disabled:opacity-40">{homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id} className="is-row"/>:<span className="text-xl">{item.emoji}</span>}<span className="flex-1 min-w-0"><b className="block text-[11px] text-white truncate">{item.name}</b><small className="block text-[8px] text-teal-300">絆経験値 +{item.bondXp}</small></span><strong className="text-[10px] text-white">{count}枚</strong></button>;})}</div>
                 {tickets.every(item=>(ownedItems[item.id]||0)<=0)&&<p className="text-[9px] text-amber-300 font-bold text-center mt-3">チケットはマーケットで購入できます</p>}
@@ -25030,7 +25030,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const isDefault = order.every((key,index)=>key===defaultUniqueSettingKeys(masu)[index]) && initialKey===OWN_UNIQUE_KEY;
           return (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:31500}} role="dialog" aria-modal="true" aria-label={`${masu.name}の固有技設定`}>
-              <div data-unique-setting-sheet className="bg-slate-900 border-2 border-violet-500 rounded-3xl p-4 w-full max-w-sm flex flex-col gap-2 shadow-2xl overflow-hidden"
+              <div data-unique-setting-sheet data-rfc-mini={refreshCWindow()} className="bg-slate-900 border-2 border-violet-500 rounded-3xl p-4 w-full max-w-sm flex flex-col gap-2 shadow-2xl overflow-hidden"
                    style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)'}}>
                 <div className="flex items-center justify-between gap-2 shrink-0">
                   <div className="min-w-0">
@@ -27372,7 +27372,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           title={<span style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(`${mode.label}とは？`)}</span>}>
           {mode.tagline&&<p className="text-[11px] font-bold leading-relaxed text-slate-400 text-center" style={JA_LABEL_STYLE}>{jaWrap(mode.tagline)}</p>}
           <ol className="mt-2">
-            {mode.points.map(([,title,text])=>(
+            {homeRefreshOn()?mode.points.map(([mark,title,text])=><RefreshRulePoint key={title} mark={mark} title={title} text={text}/>):mode.points.map(([,title,text])=>(
               <li key={title} data-battle-rule-point className="border-t border-white/10 py-3 first:border-t-0">
                 <div className="flex items-center gap-2 text-[13px] font-black leading-snug" style={{color:mode.color,...JA_LABEL_STYLE}}>
                   <span aria-hidden="true" className="h-4 w-1 shrink-0 rounded-full" style={{backgroundColor:mode.color}}/>{jaWrap(title)}</div>
@@ -27461,6 +27461,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const hasNew=(c)=>(c.topics||[]).some(t=>helpTopicIsNew(t,helpSeen));
         const open=(c)=>{setHelpCatId(c.id);setHelpTopicId(null);};
         const helpNewBadge = <span data-help-new aria-label="新しい項目" className="shrink-0 inline-block rounded-lg bg-red-600 px-1.5 py-0.5 text-[10px] font-black leading-none text-white">NEW</span>;
+        const helpTutorialLaunch = topic&&topic.launch==='battleTutorial' ? (
+                  <div className="space-y-2" data-battle-tutorial-launch>
+                    {/* 主は「初めの1戦」の板1つ。ほかは薄い板。何をするかはボタンの下の注 11px(ボタンは1行・🎓 は付けない。束2・ui-rules §3) */}
+                    <div><button data-battle-tutorial-launch-first onClick={()=>startBattleTutorial('HOME','first')} className="mhg-plate wide">初めの1戦 ▶</button><p className="text-center text-[11px] font-bold text-slate-400">カードを出して勝つまで</p></div>
+                    <div><button data-battle-tutorial-launch-more onClick={()=>startBattleTutorial('HOME','more')} className="mhg-plate thin wide">つづきのれんしゅう</button><p className="text-center text-[11px] font-bold text-slate-400">バトルのいろいろな仕組み</p></div>
+                    <button data-battle-tutorial-launch-all onClick={()=>startBattleTutorial('HOME')} className="mhg-plate thin wide">最初から全部通す</button>
+                  </div>) : null;
         return (
         <div data-mh-help className="fixed inset-0 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#000000',zIndex:99999}}>
           <header className="shrink-0 px-3 py-3 [@media(orientation:landscape)_and_(max-height:520px)]:py-1 border-b border-white/10 flex items-center gap-2 bg-slate-900 shadow-xl" style={{backgroundColor:'#0f172a',paddingTop:'calc(0.75rem + env(safe-area-inset-top))'}}>
@@ -27548,6 +27555,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <div className="space-y-3.5 pb-2">
                 {/* 頁の題(束2・r1206-004)。見出しは「ヘルプ / カテゴリ名」なので、ここで項目の題を 16px で1回だけ出す。頭の絵文字は付けない */}
                 <h3 data-help-topic-head className="border-l-4 pl-2.5 text-[16px] font-black leading-snug text-white" style={{borderLeftColor:cat.color,...JA_LABEL_STYLE}}>{jaWrap(topic.title)}</h3>
+                {/* 新しい見た目では、始めるボタンを文より先に出す */}
+                {homeRefreshOn()&&helpTutorialLaunch}
                 {/* 本文の描き方は助手の詳細と共通(renderHelpBlocks) */}
                 {renderHelpBlocks(topic.blocks, cat.color)}
                 {/* 読むだけでなくその場で始められる項目(いまはバトルのれんしゅう) */}
@@ -27560,14 +27569,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     ))}
                   </div>
                 )}
-                {topic.launch==='battleTutorial'&&(
-                  <div className="space-y-2" data-battle-tutorial-launch>
-                    {/* 主は「初めの1戦」の板1つ。ほかは薄い板。何をするかはボタンの下の注 11px(ボタンは1行・🎓 は付けない。束2・ui-rules §3) */}
-                    <div><button data-battle-tutorial-launch-first onClick={()=>startBattleTutorial('HOME','first')} className="mhg-plate wide">初めの1戦 ▶</button><p className="text-center text-[11px] font-bold text-slate-400">カードを出して勝つまで</p></div>
-                    <div><button data-battle-tutorial-launch-more onClick={()=>startBattleTutorial('HOME','more')} className="mhg-plate thin wide">つづきのれんしゅう</button><p className="text-center text-[11px] font-bold text-slate-400">バトルのいろいろな仕組み</p></div>
-                    <button data-battle-tutorial-launch-all onClick={()=>startBattleTutorial('HOME')} className="mhg-plate thin wide">最初から全部通す</button>
-                  </div>
-                )}
+                {!homeRefreshOn()&&helpTutorialLaunch}
                 {/* 戻るのは上の「← 戻る」1つ。下は次の項目だけ(r1119-033 窓-04・05) */}
                 {nextTopic&&<div className="pt-1 flex">
 
@@ -28231,7 +28233,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         <div style={{fontSize:`${effectVisual(effect.type).icon}px`}} className="mt-8 animate-bounce relative">{cardIconNode(effect.icon,effectVisual(effect.type).icon,effect.id)}</div>
         </>)}
       </div>)}
-        {rosterSkillDetail&&(()=>{const mon=rosterSkillDetail.mon; const isUnique=rosterSkillDetail.kind==='unique'; const levels=isUnique?getUniqueSkillLevels(mon):getAtkSkillLevels(mon); const currentLevel=isUnique?Math.max(0,Number(mon.unique?.evoLevel)||0):0; const title=isUnique?`固有技 Lv.${currentLevel}: ${mon.unique.names?.[currentLevel]||mon.unique.name}`:`通常技: ${(HERO_ATK_NAMES[mon.id]||HERO_ATK_NAMES['Mocchi'])[0]}`; return(
+        {rosterSkillDetail&&(()=>{const mon=rosterSkillDetail.mon; const isUnique=rosterSkillDetail.kind==='unique'; const levels=isUnique?getUniqueSkillLevels(mon):getAtkSkillLevels(mon); const currentLevel=isUnique?Math.max(0,Number(mon.unique?.evoLevel)||0):0; const title=isUnique?`固有技 Lv.${currentLevel}: ${mon.unique.names?.[currentLevel]||mon.unique.name}`:`通常技: ${(HERO_ATK_NAMES[mon.id]||HERO_ATK_NAMES['Mocchi'])[0]}`; if(refreshCWindow()!==undefined) return <RefreshSkillWindow mon={mon} isUnique={isUnique} title={isUnique?`${mon.name}の固有技`:`${mon.name}の通常技`} levels={levels} currentLevel={currentLevel} desc={mon.unique?.effectDesc||''} masu={mon.masuId?getMasuMon(mon.masuId):null} onClose={()=>setRosterSkillDetail(null)}/>; return(
           <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:32000}}>
             <div className="bg-slate-900 border-2 border-amber-500 rounded-3xl p-5 w-full max-w-sm flex flex-col gap-2 shadow-2xl h-auto max-h-full overflow-hidden">
               <div className="flex items-center justify-between border-b border-white/10 pb-3 shrink-0"><h3 className="text-sm font-black text-white uppercase">{title}</h3></div>
