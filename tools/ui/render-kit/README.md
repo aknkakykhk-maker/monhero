@@ -3,7 +3,8 @@
 木の看板・金の縁・印・庭を、Blender の Python 部品(bpy)で立体から描き出して、ゲームの絵にする道具。ぽっけの絵・モンスターの絵は使わない(描き直さない)。
 最初に使ったのはモンサクのメイン画面の見本(2026-12-22・`56-monsuc-kit.jsx`)。ホームや入口でも同じ物を使えるように、ここに元をまとめる。
 
-## 用意(リポジトリの外の空の場所で1回だけ・約1.1GB)
+## 用意(1回だけ・約1.1GB)
+いちばん簡単なのは `bash tools/programs/install.sh blender`(入る場所は `tools/programs/README.md`)。自分で用意する時は、リポジトリの外の空の場所で:
 ```
 python3.11 -m venv v && v/bin/pip install bpy opencv-python-headless pillow
 export KIT_OUT=$PWD
