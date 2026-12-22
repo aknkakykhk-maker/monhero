@@ -147,6 +147,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/30-rhythm-play\.jsx$|^tools\/mode\/rhythm-fullcombo-se-check\.js$/, checks: ['mode/rhythm-fullcombo-se-check.js'], why: 'フルコンボ等の音が設定ごとに1回だけ鳴る' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi|43-player-rank-ui|14-audio)\.jsx$|^tools\/mode\/rhythm-scene-se-check\.js$/, checks: ['mode/rhythm-scene-se-check.js'], why: 'モンヒロビートの場面の音(3・2・1・新記録・入室・MVP・数え上げ)が何回・いつ鳴るか' },
   // 撮り比べの控えと、更新履歴の測り方(2026-12-22)。控えを直したら、緩くなっていないかと撮り比べの両方を回す
+  { re: /^(tools\/browser\/stable-shot\.js|monster-hero\/data\/assistants\.js)$/, checks: ['browser/visual-intended-check.js'], why: '撮り比べで助手のひとことを固定できるか' },
   { re: /^tools\/browser\/(visual-intended(\.js|\.json|-check\.js)|changelog-fit\.js)$/, checks: ['browser/visual-intended-check.js', 'browser/visual-compare-check.js'], why: '撮り比べの控えが緩くないか・更新履歴の項目の測り方' },
   // 選び方そのもの(2026-11-11)。選び方を直したら、名指しで読む検査が漏れていないか・どの領域にも入らない検査が無いかを確かめる
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
@@ -313,9 +314,9 @@ const FORCE_CHECKS = [
     why: '公開中の譜面の中身(押せない配置・取れないノーツ・指紋・モンスターノーツ4個・スライドの始まり・EXPERT と MASTER の順・手の決まり・幅の偏り)' },
   // データ以外の所で公開中の曲の遊んだ感じが変わらないかの見張り(2026-11-07 社長「既存曲ちょこちょこ勝手に変わる」)。
   // 組み立て後のノーツ列(rhythm-mode.js・ミラーとアシスト・makeRuntimeNotes)、判定の決まり、音源の頭の無音・オフセット・長さ
-  { re: /^(monster-hero\/(data\/rhythm-mode\.js|src\/parts\/(13-bgm-and-rhythm-settings|30-rhythm-play)\.jsx)|tools\/mode\/rhythm-(play-lock-lib|released-play-notes-lock-check|judgment-rules-lock-check)\.js|tools\/mode\/rhythm-(released-play-notes|judgment-rules)-lock\.json)$/,
-    checks: ['mode/rhythm-released-play-notes-lock-check.js', 'mode/rhythm-judgment-rules-lock-check.js'],
-    why: '公開中の譜面の組み立て後のノーツ列・判定の決まり(控えと同じか)' },
+  { re: /^(monster-hero\/(data\/rhythm-mode\.js|src\/parts\/(13-bgm-and-rhythm-settings|30-rhythm-play)\.jsx)|tools\/mode\/rhythm-(play-lock-lib|released-play-notes-lock-check|judgment-rules-lock-check|judge-level-lock-check)\.js|tools\/mode\/rhythm-(released-play-notes|judgment-rules|judge-level)-lock\.json)$/,
+    checks: ['mode/rhythm-released-play-notes-lock-check.js', 'mode/rhythm-judgment-rules-lock-check.js', 'mode/rhythm-judge-level-lock-check.js'],
+    why: '公開中の譜面の組み立て後のノーツ列・判定の決まり・判定用の Lv.(控えと同じか)' },
   { re: /^(monster-hero\/(audio\/.*\.mp3|src\/parts\/13-bgm-and-rhythm-settings\.jsx|data\/rhythm-mode\.js)|tools\/mode\/rhythm-released-audio-lock(-check\.js|\.json))$/,
     checks: ['mode/rhythm-released-audio-lock-check.js'],
     why: '公開中の曲の音源(頭の無音・オフセット・長さ)が控えと同じか' },
