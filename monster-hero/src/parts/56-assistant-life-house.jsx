@@ -619,7 +619,7 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
         <div className="mhl-liv" data-assistant-life-living style={{ left: wall, top: ly, width: width - 2 * wall, height: lh, filter: night ? 'brightness(.62)' : undefined }}>
           <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? .5 : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
             {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
-            <b className="flex items-center gap-1">{rf ? '' : '📌 '}今日あったこと{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
+            <b className="flex items-center gap-1">{rf ? <>今日あったこと</> : <>📌 今日あったこと</>}{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
             {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${x.t} ${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
           </button>
           <div className="mhl-door" style={{ left: width * (land ? .62 : .66), height: lh - 14 }}/>

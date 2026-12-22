@@ -23,7 +23,7 @@
 
 ## 続き(2026-12-22 16:20 の時点)
 
-1. `node tools/run-checks.js --changed` の結果を見る
+1. 検査: `run-checks.js --changed` の手元500本で、新しく落ちた物は無し(main でも落ちる2本 assistant-life-home-layout-check・assistant-life-taste-check は残る)。CI の広い検査は PR を作るまで未実施
 2. 320 幅の家の札は2行に収まることを写真で確かめた(済)
 3. 部屋と家の前後の写真は撮った。社長の返事を待つ。返事のあとで残りの画面へ広げる
 4. 贈り物・家具の絵文字は、イッシンの `ItemSeal`(96b0baae)に替える(56-assistant-life-gifts.jsx の51行目・791行目あたり)
