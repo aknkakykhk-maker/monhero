@@ -1268,19 +1268,19 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
             <article key={`${e.breederId || e.userName}-${e.individualId}`} data-rhythm-buddy-ranking-row={i + 1} data-mine={mine ? '1' : undefined}
               role="button" tabIndex={0} aria-label={`${e.monName}の詳しい画面を開く`} onClick={() => setDetail(e)}
               onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setDetail(e); } }}
-              className={`grid cursor-pointer grid-cols-[28px_32px_44px_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-2 active:scale-[.99] ${mine ? 'border-lime-300/70 bg-lime-500/10' : i === 0 ? 'border-amber-500/50 bg-amber-500/10' : 'border-white/5 bg-slate-900'}${rfb ? ' rbt-line rbt-buddy' : ''}`} data-rbt-mine={rfb && mine ? '1' : undefined}>
+              className={`grid cursor-pointer grid-cols-[28px_32px_44px_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-2 active:scale-[.99] ${mine ? 'border-lime-300/70 bg-lime-500/10' : i === 0 ? 'border-amber-500/50 bg-amber-500/10' : 'border-white/5 bg-slate-900'}${rfb ? ' rbt-line rbt-buddy' : ''}`} data-rbt-mine={rfb && mine ? '1' : undefined} data-rbt-kind={rfb ? kind : undefined}>
               <b className={`text-center text-sm font-black text-slate-200${rfb ? ' rbt-no' : ''}`}>{medal(i)}</b>
               {renderBreederIcon ? renderBreederIcon({ userName: e.userName, icon: e.icon, profileFrame: e.profileFrame, breederId: e.breederId }) : <span aria-hidden="true" className="text-lg">👤</span>}
               <span className="relative block h-11 w-11 overflow-hidden rounded-lg bg-slate-800">
                 <DyedMonsterImage baseId={e.monsterId} src={masuDisplayImageUrl(base)} alt="" masuColors={e.colors} draggable={false} className="h-full w-full object-contain" />
               </span>
               <span className="min-w-0 leading-tight">
-                <b className="block truncate text-[13px] font-black text-white">{e.monName}</b>
-                <small className="block truncate text-[10px] font-bold text-slate-400">{e.userName}{mine ? '(あなた)' : ''}</small>
+                <b className="block truncate text-[13px] font-black text-white">{rfb ? <RbtFit>{e.monName}</RbtFit> : e.monName}</b>
+                <small className="block truncate text-[10px] font-bold text-slate-400">{rfb ? <RbtFit>{`${e.userName}${mine ? '(あなた)' : ''}`}</RbtFit> : <>{e.userName}{mine ? '(あなた)' : ''}</>}</small>
                 {sub && <small className="block truncate text-[10px] font-bold text-slate-500">{sub}</small>}
               </span>
               <b className="text-right text-base font-black leading-tight text-lime-200">
-                {kind === 'score' ? <>{score.toLocaleString()}<small className="block text-[9px] font-bold text-slate-400">点</small></> : <>Lv.{e.beatLevel}<small className="block text-[9px] font-bold text-slate-400">{e.beatExp.toLocaleString()}EXP</small></>}
+                {kind === 'score' ? <>{rfb ? <span>{score.toLocaleString()}</span> : score.toLocaleString()}<small className="block text-[9px] font-bold text-slate-400">点</small></> : <>{rfb ? <span>Lv.{e.beatLevel}</span> : <>Lv.{e.beatLevel}</>}<small className="block text-[9px] font-bold text-slate-400">{e.beatExp.toLocaleString()}EXP</small></>}
               </b>
             </article>
           );

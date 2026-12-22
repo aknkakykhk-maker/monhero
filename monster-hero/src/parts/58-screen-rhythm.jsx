@@ -1524,7 +1524,7 @@ function RhythmRankingScreen({
           <b className={`w-8 shrink-0 text-center text-xs font-black text-amber-200${rk('no')}`}>{rank?`${rank}`:'—'}</b>
           {rankingBreederIcon(entry,...(rfb&&rank===1?['w-11 h-11']:[]))}
           <div className={`min-w-0 flex-1${rk('who')}`}>
-            <p className="truncate text-xs font-black text-white">{entry.userName}</p>
+            <p className="truncate text-xs font-black text-white">{rfb?<RbtFit>{entry.userName}</RbtFit>:entry.userName}</p>
             <p className="text-[9px] text-slate-400">{entry.songCount} / {totalSongCount}曲 ・ Lv.{entry.level}</p>
           </div>
           <div className={`shrink-0 text-right${rk('pt')}`}>
@@ -1535,11 +1535,11 @@ function RhythmRankingScreen({
       );
       // イベントの「対象曲」部門の1行。難易度は問わないので、遊んだ難易度も出す
       const eventSongRow=(entry,rank,mine)=>(
-        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('line')}`}>
+        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('line rbt-es')}`}>
           <b className={`w-8 shrink-0 text-center text-xs font-black text-fuchsia-200${rk('no')}`}>{rank?`${rank}`:'—'}</b>
           {rankingBreederIcon(entry,...(rfb&&rank===1?['w-11 h-11']:[]))}
           <div className={`min-w-0 flex-1${rk('who')}`}>
-            <p className="truncate text-xs font-black text-white">{entry.userName}</p>
+            <p className="truncate text-xs font-black text-white">{rfb?<RbtFit>{entry.userName}</RbtFit>:entry.userName}</p>
             {/* 難易度は曲えらびと同じ色(EASY=緑 / NORMAL=青 / HARD=橙 / EXPERT=赤 / MASTER=紫)。
                 2026-09-13・ユーザー指示「色が決められてるやつは色つけたい」 */}
             <p className="text-[9px] text-slate-400"><b data-rhythm-difficulty-name className={`font-black ${rhythmDifficultyTextColor(entry.difficultyId)}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[entry.difficultyId]?.name||entry.difficultyId||'-'}</b> ・ Lv.{entry.level}</p>
@@ -1561,11 +1561,11 @@ function RhythmRankingScreen({
       );
       // イベントの「総合」部門の1行。分母は対象曲の数から作る(曲数を書き写さない)
       const eventTotalRow=(entry,rank,mine)=>(
-        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('line')}`}>
+        <div data-rhythm-event-row data-rbt-mine={rfb&&mine?'1':undefined} className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-fuchsia-300/60 bg-fuchsia-500/10':'border-white/10 bg-slate-900/80'}${rk('line rbt-et')}`}>
           <b className={`w-8 shrink-0 text-center text-xs font-black text-fuchsia-200${rk('no')}`}>{rank?`${rank}`:'—'}</b>
           {rankingBreederIcon(entry,...(rfb&&rank===1?['w-11 h-11']:[]))}
           <div className={`min-w-0 flex-1${rk('who')}`}>
-            <p className="truncate text-xs font-black text-white">{entry.userName}</p>
+            <p className="truncate text-xs font-black text-white">{rfb?<RbtFit>{entry.userName}</RbtFit>:entry.userName}</p>
             <p className="text-[9px] text-slate-400">{eventWeekly?`${entry.playCount}回 ・ ${entry.songCount}曲`:`${entry.songCount} / ${eventSongCount}曲`} ・ Lv.{entry.level}</p>
             {/* ★週間は「いつの記録か」を出す(2026-09-14・ユーザー指摘
                 「普通に朝起きたらスコア残ってたからそこが気になる」)。
@@ -1781,7 +1781,7 @@ function RhythmRankingScreen({
                 <b className={`w-7 shrink-0 text-center font-black tabular-nums ${index<3?'text-[16px] text-amber-200':'text-[13px] text-slate-300'}${rk('no')}`}>{index+1}</b>
                 {rankingBreederIcon(entry,...(rfb&&index===0?['w-11 h-11']:[]))}
                 <div className={`min-w-0 flex-1${rk('who')}`}>
-                  <p className="truncate text-[13px] font-black text-white">{entry.userName}</p>
+                  <p className="truncate text-[13px] font-black text-white">{rfb?<RbtFit>{entry.userName}</RbtFit>:entry.userName}</p>
                   <p className={`text-[11px] font-black ${rhythmDifficultyTextColor(entry.difficultyId)}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[entry.difficultyId]?.name||entry.difficultyId||'-'}</p>
                 </div>
                 <div className={`shrink-0 text-right${rk('pt')}`}>
