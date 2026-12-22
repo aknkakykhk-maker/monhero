@@ -149,7 +149,7 @@ const LEVEL_V1_SONGS=Object.freeze(new Set([
 // ★これから足す曲に使う(既定)。公開中の曲は v1(上の一覧)のまま測り、HELL 9譜面の表示は v2 の値(LEVEL_OVERRIDES)のまま
 const SKY_CONFUSE_WORK=10,SKY_NATURAL_RELIEF=.6;
 const WORK_V3=Object.freeze({...WORK_V2,skyConfuse:SKY_CONFUSE_WORK,skyNatural:SKY_NATURAL_RELIEF});
-const levelFormulaFor=songId=>LEVEL_V1_SONGS.has(songId)?'v1':'v3';
+const levelFormulaFor=(songId,difficultyId)=>LEVEL_V1_SONGS.has(songId)?'v1':difficultyId==='HELL'?'v5':'v3';
 const formulaWork=formula=>formula&&typeof formula==='object'?formula:formula==='v1'?WORK:formula==='v2'?WORK_V2:WORK_V3;  // 重みの表をそのまま渡すと、比べるための試し測り
 const SKY_FAST_MS=250;
 
@@ -472,7 +472,17 @@ const chartHasSky=chart=>(chart&&Array.isArray(chart.notes)?chart.notes:[]).some
 const groundedChart=chart=>({...chart,notes:chart.notes.map(note=>({...note,skyHeight:0,
   ...(Array.isArray(note.slidePoints)?{slidePoints:note.slidePoints.map(point=>({...point,sky:0}))}:{})}))});
 // formula … 'v3'(いちばん新しい測り方・既定)・'v2'・'v1'(前の測り方)。曲ごとの決め方は levelFormulaFor
-const chartLevel=(chart,{formula='v3',ticks,tickWork=TICK_WORK,slide,songId='',difficulty=null,grid=null,combined=true}={})=>{
+//   'v5' … HELL の既定(2026-12-22・rhythm-hell-level-v5.js)。v3 の値と、遊んだ記録に合わせた値の真ん中
+const chartLevel=(chart,options={})=>{
+  const hell=String(options.difficulty||chart&&chart.difficulty||'').toUpperCase()==='HELL'&&options.combined!==false&&chartHasSky(chart);
+  const formula=options.formula||(hell?'v5':'v3');
+  if(formula!=='v5')return measuredLevel(chart,{...options,formula});
+  const base=measuredLevel(chart,{...options,formula:'v3'});
+  if(!base.strain||!chartHasSky(chart))return base;
+  const v5=require('./rhythm-hell-level-v5.js').hellLevelV5(chart,{strain:chartStrain(chart,{formula:'v1'}),base:base.level});
+  return {...base,level:v5.level,v3Level:base.level,v5};
+};
+const measuredLevel=(chart,{formula='v3',ticks,tickWork=TICK_WORK,slide,songId='',difficulty=null,grid=null,combined=true}={})=>{
   // 刻みは元の譜面で1回だけ数え、空中を地上と見なした譜面にも同じものを使う
   if(combined!==false&&ticks==null&&chart&&Array.isArray(chart.notes))ticks=autoTicks(chart,songId,difficulty,grid);
   const strain=chartStrain(chart,{formula,ticks,tickWork,slide,combined});
@@ -558,7 +568,10 @@ const LEVEL_OVERRIDES=Object.freeze({
   seasons_of_a_little_plaza:Object.freeze({HELL:44}),seasons_of_a_little_plaza_hell_debug:Object.freeze({HELL:44}),
 });
 // 表示に出す Lv.: 上書き(社長の値)があればそれ、無ければ式の値
-const shownLevel=(songId,difficultyId,chart)=>{const o=LEVEL_OVERRIDES[songId];return o&&Number.isFinite(o[difficultyId])?o[difficultyId]:chartLevel(chart,{formula:levelFormulaFor(songId),songId,difficulty:difficultyId}).level;};
+// 2026-12-22 社長が一覧を見て決めた表示の Lv.(tools/mode/rhythm-level-approved.json)。LEVEL_OVERRIDES より先に見る。デバッグの試作の枠(〜_hell_debug・〜_hell)も同じ値
+const LEVEL_APPROVED=Object.freeze(JSON.parse(fs.readFileSync(path.join(__dirname,'rhythm-level-approved.json'),'utf8')).levels);
+const approvedLevel=(songId,difficultyId)=>{const raw=String(songId||''),id=raw.replace(/_hell(_debug)?$/,''),row=LEVEL_APPROVED[id],v=row&&row[id!==raw&&/_hell$/.test(raw)?'HELL':difficultyId];return Number.isFinite(v)?v:null;};
+const shownLevel=(songId,difficultyId,chart)=>{const approved=approvedLevel(songId,difficultyId);if(approved!=null)return approved;const o=LEVEL_OVERRIDES[songId];return o&&Number.isFinite(o[difficultyId])?o[difficultyId]:chartLevel(chart,{formula:levelFormulaFor(songId,difficultyId),songId,difficulty:difficultyId}).level;};
 const songLevels=(song,difficulties)=>{
   const out={};
   let previous=null;
@@ -570,6 +583,7 @@ const songLevels=(song,difficulties)=>{
     if(previous&&strain.raw>previous.raw&&shown<=previous.level)shown=Math.min(LEVEL_MAX,previous.level+1);
     // 上書きがあればそれを使う(下の難易度より下がらないようにだけは守る)
     if(overrides&&Number.isFinite(overrides[difficulty.id]))shown=Math.max(overrides[difficulty.id],previous?previous.level+1:LEVEL_MIN);
+    {const approved=approvedLevel(song&&song.songId,difficulty.id);if(approved!=null)shown=Math.max(approved,previous?previous.level+1:LEVEL_MIN);}
     out[difficulty.id]={level:shown,strain};
     previous={level:shown,raw:strain.raw};
   }
@@ -646,7 +660,7 @@ const writeRuntimeLevels=()=>{
   return lines.length;
 };
 
-module.exports={DIFFICULTY_LEVEL_FACTOR,difficultyFactor,TICK_WORK,SLIDE_MOTION_DEFAULT,autoTicks,SLIDE_MOTION_BASE,SLIDE_MOTION_PRESETS,slideMotionWorks,slideSegments,levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
+module.exports={LEVEL_APPROVED,approvedLevel,DIFFICULTY_LEVEL_FACTOR,difficultyFactor,TICK_WORK,SLIDE_MOTION_DEFAULT,autoTicks,SLIDE_MOTION_BASE,SLIDE_MOTION_PRESETS,slideMotionWorks,slideSegments,levelFormulaFor,LEVEL_V1_SONGS,WORK_V2,WORK_V3,SKY_CONFUSE_WORK,SKY_NATURAL_RELIEF,SKY_MIX_FACTOR,SAME_SIDE_HELD,chartLevel,chartStrain,songLevels,levelFromRaw,loadRuntimeSongs,writeRuntimeLevels,LEVEL_MIN_NOTES,LEVEL_OVERRIDES,
   LEVEL_ANCHOR,LEVEL_SCALE,LEVEL_GAMMA,LEVEL_MIN,LEVEL_MAX,WORK,SKY_LEVEL_FACTOR,chartHasSky,LEVEL_OVERRIDES,shownLevel};
 
 if(require.main===module){

@@ -6861,7 +6861,7 @@ const sheriruthProtoMasterNotes=mhLazyNotes(mhSongPart('sheriruth','sheriruthPro
 // 6段目 HELL(2026-10-21 社長「ジャーニーとアニマもヘル作って」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song anima --write で目印の内側と Lv. を書く(手で書き換えない)
 const animaHellNotes=mhLazyNotes(mhSongPart('anima','animaHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const animaHellChart=mhChart(57,animaHellNotes,ANIMA_DURATION_MS,6);
+const animaHellChart=mhChart(54,animaHellNotes,ANIMA_DURATION_MS,6);
 // 6段目 HELL(2026-10-21 社長「ジャーニーとアニマもヘル作って」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song journey --write で目印の内側と Lv. を書く(手で書き換えない)
 const journeyHellNotes=mhLazyNotes(mhSongPart('journey','journeyHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
@@ -6935,7 +6935,7 @@ const sheriruthCharts=Object.freeze({
 // 公開の Sheriruth には入れず、デバッグ画面の試作の枠(RHYTHM_PROTO_SONGS の sheriruth_hell_debug)からだけ遊べる。
 // Lv.47 は tools/mode/rhythm-chart-level.js の式(空中⇄地上の切り替えも数える)で出した値(rhythm-chart-level-check.js が式と一致するか見る)。
 // 公開するときは、sheriruth の difficulties を RHYTHM_PLAY_DIFFICULTIES で回して HELL:sheriruthHellChart を足し、レベル表は --write で出す
-const sheriruthHellChart=mhChart(51,sheriruthHellNotes,SHERIRUTH_DURATION_MS,6,{scrollChanges:SHERIRUTH_SCROLL_CHANGES});
+const sheriruthHellChart=mhChart(66,sheriruthHellNotes,SHERIRUTH_DURATION_MS,6,{scrollChanges:SHERIRUTH_SCROLL_CHANGES});
 const GRIEVOUS_LADY_DURATION_MS=141912;
 const grievousLadyEasyNotes=(mhSongPart('grievous_lady','grievousLadyEasyNotes'))(mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const grievousLadyNormalNotes=(mhSongPart('grievous_lady','grievousLadyNormalNotes'))(mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -6999,7 +6999,7 @@ const againstMyOwnShadowCharts=Object.freeze({
 // tools/mode/rhythm-hell-mix.js --song against_my_own_shadow --write で目印の内側と Lv. を書く(手で書き換えない)。
 // デバッグ画面の試作の枠(RHYTHM_PROTO_SONGS の against_my_own_shadow_hell_debug)と、公開の印の後ろの RHYTHM_HELL_CHARTS が同じ譜面を指す
 const againstMyOwnShadowHellNotes=mhLazyNotes(mhSongPart('against_my_own_shadow','againstMyOwnShadowHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const againstMyOwnShadowHellChart=mhChart(49,againstMyOwnShadowHellNotes,AGAINST_MY_OWN_SHADOW_DURATION_MS,6);
+const againstMyOwnShadowHellChart=mhChart(46,againstMyOwnShadowHellNotes,AGAINST_MY_OWN_SHADOW_DURATION_MS,6);
 
 // ===== ROSE(HANA・2026-10-18 追加。全編) =====
 const ROSE_DURATION_MS=165204;
@@ -7023,7 +7023,7 @@ const roseCharts=Object.freeze({
 // 6段目 HELL(2026-10-18 社長「今後の新曲は基本ヘルあり」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rose --write で目印の内側と Lv. を書く(手で書き換えない)
 const roseHellNotes=mhLazyNotes(mhSongPart('rose','roseHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const roseHellChart=mhChart(51,roseHellNotes,ROSE_DURATION_MS,6);
+const roseHellChart=mhChart(53,roseHellNotes,ROSE_DURATION_MS,6);
 
 // ===== ROSE short ver.(2026-10-18 追加。全編の頭から2つ目のサビの終わりまで) =====
 const ROSE_SHORT_DURATION_MS=115452;
@@ -7047,7 +7047,7 @@ const roseShortCharts=Object.freeze({
 // 6段目 HELL(2026-10-18 社長「今後の新曲は基本ヘルあり」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rose_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const roseShortHellNotes=mhLazyNotes(mhSongPart('rose_short','roseShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const roseShortHellChart=mhChart(49,roseShortHellNotes,ROSE_SHORT_DURATION_MS,6);
+const roseShortHellChart=mhChart(48,roseShortHellNotes,ROSE_SHORT_DURATION_MS,6);
 
 // ===== SAD SONG(2026-10-18 追加。全編) =====
 const SAD_SONG_DURATION_MS=218556;
@@ -7070,7 +7070,7 @@ const sadSongCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song sad_song --write で目印の内側と Lv. を書く(手で書き換えない)
 const sadSongHellNotes=mhLazyNotes(mhSongPart('sad_song','sadSongHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sadSongHellChart=mhChart(45,sadSongHellNotes,SAD_SONG_DURATION_MS,6);
+const sadSongHellChart=mhChart(53,sadSongHellNotes,SAD_SONG_DURATION_MS,6);
 
 // ===== SAD SONG short ver.(2026-10-18 追加。全編の頭から1つ目のサビの終わりまで) =====
 const SAD_SONG_SHORT_DURATION_MS=82440;
@@ -7093,7 +7093,7 @@ const sadSongShortCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song sad_song_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const sadSongShortHellNotes=mhLazyNotes(mhSongPart('sad_song_short','sadSongShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sadSongShortHellChart=mhChart(45,sadSongShortHellNotes,SAD_SONG_SHORT_DURATION_MS,6);
+const sadSongShortHellChart=mhChart(55,sadSongShortHellNotes,SAD_SONG_SHORT_DURATION_MS,6);
 // ===== Toward the Stars, Paradise or Truth short ver.(2026-10-19 追加・hitoyakyuko) =====
 const TOWARD_THE_STARS_SHORT_DURATION_MS=136800;
 const towardTheStarsShortEasyNotes=mhLazyNotes(mhSongPart('toward_the_stars_short','towardTheStarsShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7116,7 +7116,7 @@ const towardTheStarsShortCharts=Object.freeze({
 // 6段目 HELL(新曲は基本 HELL あり・2026-10-18 社長)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song toward_the_stars_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const towardTheStarsShortHellNotes=mhLazyNotes(mhSongPart('toward_the_stars_short','towardTheStarsShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const towardTheStarsShortHellChart=mhChart(50,towardTheStarsShortHellNotes,TOWARD_THE_STARS_SHORT_DURATION_MS,6);
+const towardTheStarsShortHellChart=mhChart(54,towardTheStarsShortHellNotes,TOWARD_THE_STARS_SHORT_DURATION_MS,6);
 
 // ===== BLACK SHOUT(Roselia・2026-10-21 追加。手の流れを狙う配置 flowPlacement で作った最初の曲) =====
 const BLACK_SHOUT_DURATION_MS=109188;
@@ -7140,7 +7140,7 @@ const blackShoutCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song black_shout --write で目印の内側と Lv. を書く(手で書き換えない)
 const blackShoutHellNotes=mhLazyNotes(mhSongPart('black_shout','blackShoutHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const blackShoutHellChart=mhChart(60,blackShoutHellNotes,BLACK_SHOUT_DURATION_MS,6);
+const blackShoutHellChart=mhChart(57,blackShoutHellNotes,BLACK_SHOUT_DURATION_MS,6);
 
 // ===== light player(school food punishment・2026-10-23 追加。全編) =====
 const LIGHT_PLAYER_DURATION_MS=268776;
@@ -7164,7 +7164,7 @@ const lightPlayerCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song light_player --write で目印の内側と Lv. を書く(手で書き換えない)
 const lightPlayerHellNotes=mhLazyNotes(mhSongPart('light_player','lightPlayerHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const lightPlayerHellChart=mhChart(53,lightPlayerHellNotes,LIGHT_PLAYER_DURATION_MS,6);
+const lightPlayerHellChart=mhChart(48,lightPlayerHellNotes,LIGHT_PLAYER_DURATION_MS,6);
 
 // ===== light player short ver.(school food punishment・2026-10-23 追加。全編の頭から2つ目のサビの終わりまで) =====
 const LIGHT_PLAYER_SHORT_DURATION_MS=150552;
@@ -7188,7 +7188,7 @@ const lightPlayerShortCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song light_player_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const lightPlayerShortHellNotes=mhLazyNotes(mhSongPart('light_player_short','lightPlayerShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const lightPlayerShortHellChart=mhChart(51,lightPlayerShortHellNotes,LIGHT_PLAYER_SHORT_DURATION_MS,6);
+const lightPlayerShortHellChart=mhChart(48,lightPlayerShortHellNotes,LIGHT_PLAYER_SHORT_DURATION_MS,6);
 
 // ===== 月が満ちる前に(Fuki Commune・2026-10-23 追加。全編) =====
 const TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS=276660;
@@ -7212,7 +7212,7 @@ const tsukiGaMichiruMaeNiCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song tsuki_ga_michiru_mae_ni --write で目印の内側と Lv. を書く(手で書き換えない)
 const tsukiGaMichiruMaeNiHellNotes=mhLazyNotes(mhSongPart('tsuki_ga_michiru_mae_ni','tsukiGaMichiruMaeNiHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const tsukiGaMichiruMaeNiHellChart=mhChart(64,tsukiGaMichiruMaeNiHellNotes,TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS,6);
+const tsukiGaMichiruMaeNiHellChart=mhChart(57,tsukiGaMichiruMaeNiHellNotes,TSUKI_GA_MICHIRU_MAE_NI_DURATION_MS,6);
 
 // ===== 月が満ちる前に short ver.(Fuki Commune・2026-10-23 追加。全編の頭から2つ目のサビの終わりまで) =====
 const TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS=111960;
@@ -7236,7 +7236,7 @@ const tsukiGaMichiruMaeNiShortCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song tsuki_ga_michiru_mae_ni_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const tsukiGaMichiruMaeNiShortHellNotes=mhLazyNotes(mhSongPart('tsuki_ga_michiru_mae_ni_short','tsukiGaMichiruMaeNiShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const tsukiGaMichiruMaeNiShortHellChart=mhChart(65,tsukiGaMichiruMaeNiShortHellNotes,TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS,6);
+const tsukiGaMichiruMaeNiShortHellChart=mhChart(53,tsukiGaMichiruMaeNiShortHellNotes,TSUKI_GA_MICHIRU_MAE_NI_SHORT_DURATION_MS,6);
 
 // ===== Rebellion ～Beyond the Lock～(オリジナル・2026-11-01 追加。Stay With Me ～Locked Fate～ の続きのお話) =====
 const REBELLION_DURATION_MS=254052;
@@ -7260,7 +7260,7 @@ const rebellionCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rebellion --write で目印の内側と Lv. を書く(手で書き換えない)
 const rebellionHellNotes=mhLazyNotes(mhSongPart('rebellion','rebellionHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const rebellionHellChart=mhChart(49,rebellionHellNotes,REBELLION_DURATION_MS,6);
+const rebellionHellChart=mhChart(53,rebellionHellNotes,REBELLION_DURATION_MS,6);
 
 // ===== Rebellion ～Beyond the Lock～ short ver.(オリジナル・2026-11-01 追加。社長から届いた短い版の音源。全編の頭からの版で、全編と同じ拍の格子) =====
 const REBELLION_SHORT_DURATION_MS=152352;
@@ -7284,7 +7284,7 @@ const rebellionShortCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rebellion_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const rebellionShortHellNotes=mhLazyNotes(mhSongPart('rebellion_short','rebellionShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const rebellionShortHellChart=mhChart(51,rebellionShortHellNotes,REBELLION_SHORT_DURATION_MS,6);
+const rebellionShortHellChart=mhChart(55,rebellionShortHellNotes,REBELLION_SHORT_DURATION_MS,6);
 
 // ===== Altar of the World Tree, Beneath the White Night(2026-11-01 追加。音源の頭に2秒の無音を足した) =====
 const ALTAR_WORLD_TREE_DURATION_MS=385164;
@@ -7308,7 +7308,7 @@ const altarWorldTreeCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song altar_world_tree --write で目印の内側と Lv. を書く(手で書き換えない)
 const altarWorldTreeHellNotes=mhLazyNotes(mhSongPart('altar_world_tree','altarWorldTreeHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const altarWorldTreeHellChart=mhChart(47,altarWorldTreeHellNotes,ALTAR_WORLD_TREE_DURATION_MS,6);
+const altarWorldTreeHellChart=mhChart(46,altarWorldTreeHellNotes,ALTAR_WORLD_TREE_DURATION_MS,6);
 
 // ===== Altar of the World Tree, Beneath the White Night short ver.(2026-11-01 追加。社長から届いた短い版は全編の頭から約136秒の版なので、同じ所を全編の音源から切り出した。全編と同じ拍の格子) =====
 const ALTAR_WORLD_TREE_SHORT_DURATION_MS=138024;
@@ -7332,7 +7332,7 @@ const altarWorldTreeShortCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song altar_world_tree_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const altarWorldTreeShortHellNotes=mhLazyNotes(mhSongPart('altar_world_tree_short','altarWorldTreeShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const altarWorldTreeShortHellChart=mhChart(53,altarWorldTreeShortHellNotes,ALTAR_WORLD_TREE_SHORT_DURATION_MS,6);
+const altarWorldTreeShortHellChart=mhChart(55,altarWorldTreeShortHellNotes,ALTAR_WORLD_TREE_SHORT_DURATION_MS,6);
 // ===== Evans(2026-11-05 追加。DJ YOSHITAKA。音源の頭に2秒の無音を足した) =====
 const EVANS_DURATION_MS=107598;
 const evansEasyNotes=mhLazyNotes(mhSongPart('evans','evansEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7350,7 +7350,7 @@ const evansCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song evans --write で目印の内側と Lv. を書く(手で書き換えない)
 const evansHellNotes=mhLazyNotes(mhSongPart('evans','evansHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const evansHellChart=mhChart(51,evansHellNotes,EVANS_DURATION_MS,6);
+const evansHellChart=mhChart(69,evansHellNotes,EVANS_DURATION_MS,6);
 // 流れる速さの表(2026-11-05 社長「ノーツが止まったり戻る演出もいれたい」・候補1〜7をすべて)。仕組みは Sheriruth・Grievous Lady と同じ。
 //   判定の時刻は音楽どおりのまま、ノーツの見た目の位置だけを変える。[時刻ms,倍率] / [時刻,'LERP',倍率](だんだん変える) / [時刻,'GLIDE',割合,山の位置](道の長さ×割合だけ動く。マイナスは奥へ戻る)
 //   1 24.2秒〜 だんだん遅くなって 26.17〜26.62秒で止まり、26.8秒の頭へ流れ込む(低音だけになる溜め)
@@ -7405,7 +7405,7 @@ const humanoidCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song humanoid --write で目印の内側と Lv. を書く(手で書き換えない)
 const humanoidHellNotes=mhLazyNotes(mhSongPart('humanoid','humanoidHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const humanoidHellChart=mhChart(75,humanoidHellNotes,HUMANOID_DURATION_MS,6);
+const humanoidHellChart=mhChart(58,humanoidHellNotes,HUMANOID_DURATION_MS,6);
 // LAMIA(2026-11-11 社長「新曲追加。高難易度曲。曲にあわせて止まったり戻ったりとか変動型」)
 const LAMIA_DURATION_MS=143491;
 const lamiaEasyNotes=mhLazyNotes(mhSongPart('lamia','lamiaEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7434,7 +7434,7 @@ const lamiaCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song lamia --write で目印の内側と Lv. を書く(手で書き換えない)
 const lamiaHellNotes=mhLazyNotes(mhSongPart('lamia','lamiaHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const lamiaHellChart=rhythmScrollFxChart(mhChart(77,lamiaHellNotes,LAMIA_DURATION_MS,6),LAMIA_SCROLL_FX);
+const lamiaHellChart=rhythmScrollFxChart(mhChart(82,lamiaHellNotes,LAMIA_DURATION_MS,6),LAMIA_SCROLL_FX);
 
 // ===== サウダージ(2026-11-11 新曲。通常版。ジャケットはイラスト)=====
 const SAUDADE_DURATION_MS=263236;
@@ -7453,7 +7453,7 @@ const saudadeCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song saudade --write で目印の内側と Lv. を書く(手で書き換えない)
 const saudadeHellNotes=mhLazyNotes(mhSongPart('saudade','saudadeHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const saudadeHellChart=mhChart(37,saudadeHellNotes,SAUDADE_DURATION_MS,6);
+const saudadeHellChart=mhChart(39,saudadeHellNotes,SAUDADE_DURATION_MS,6);
 
 // ===== サウダージ short ver.(2026-11-11 新曲。1分36秒の短い版。ジャケットは写真)=====
 const SAUDADE_SHORT_DURATION_MS=95556;
@@ -7491,7 +7491,7 @@ const megalovaniaSansCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song megalovania_sans --write で目印の内側と Lv. を書く(手で書き換えない)
 const megalovaniaSansHellNotes=mhLazyNotes(mhSongPart('megalovania_sans','megalovaniaSansHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const megalovaniaSansHellChart=mhChart(74,megalovaniaSansHellNotes,MEGALOVANIA_SANS_DURATION_MS,6);
+const megalovaniaSansHellChart=mhChart(55,megalovaniaSansHellNotes,MEGALOVANIA_SANS_DURATION_MS,6);
 
 // ===== MEGALOVANIA(大乱闘スマッシュブラザーズver)=====
 const MEGALOVANIA_SMASH_DURATION_MS=147331;
@@ -7510,7 +7510,7 @@ const megalovaniaSmashCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song megalovania_smash --write で目印の内側と Lv. を書く(手で書き換えない)
 const megalovaniaSmashHellNotes=mhLazyNotes(mhSongPart('megalovania_smash','megalovaniaSmashHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const megalovaniaSmashHellChart=mhChart(40,megalovaniaSmashHellNotes,MEGALOVANIA_SMASH_DURATION_MS,6);
+const megalovaniaSmashHellChart=mhChart(35,megalovaniaSmashHellNotes,MEGALOVANIA_SMASH_DURATION_MS,6);
 
 // ===== departure! (2026-11-14 新曲)=====
 const DEPARTURE_DURATION_MS=297352;
@@ -7529,7 +7529,7 @@ const departureCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song departure --write で目印の内側と Lv. を書く(手で書き換えない)
 const departureHellNotes=mhLazyNotes(mhSongPart('departure','departureHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const departureHellChart=mhChart(32,departureHellNotes,DEPARTURE_DURATION_MS,6);
+const departureHellChart=mhChart(36,departureHellNotes,DEPARTURE_DURATION_MS,6);
 
 // ===== departure! short ver.(2026-11-14 新曲)=====
 const DEPARTURE_SHORT_DURATION_MS=105378;
@@ -7548,7 +7548,7 @@ const departureShortCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song departure_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const departureShortHellNotes=mhLazyNotes(mhSongPart('departure_short','departureShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const departureShortHellChart=mhChart(29,departureShortHellNotes,DEPARTURE_SHORT_DURATION_MS,6);
+const departureShortHellChart=mhChart(36,departureShortHellNotes,DEPARTURE_SHORT_DURATION_MS,6);
 
 // ===== RPG (2026-11-14 新曲)=====
 const RPG_DURATION_MS=245211;
@@ -7567,7 +7567,7 @@ const rpgCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song rpg --write で目印の内側と Lv. を書く(手で書き換えない)
 const rpgHellNotes=mhLazyNotes(mhSongPart('rpg','rpgHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const rpgHellChart=mhChart(46,rpgHellNotes,RPG_DURATION_MS,6);
+const rpgHellChart=mhChart(45,rpgHellNotes,RPG_DURATION_MS,6);
 
 // ===== RPG short ver.(2026-11-14 新曲)=====
 const RPG_SHORT_DURATION_MS=87615;
@@ -7605,7 +7605,7 @@ const midnightStudioCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song midnight_studio --write で目印の内側と Lv. を書く(手で書き換えない)
 const midnightStudioHellNotes=mhLazyNotes(mhSongPart('midnight_studio','midnightStudioHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const midnightStudioHellChart=mhChart(46,midnightStudioHellNotes,MIDNIGHT_STUDIO_DURATION_MS,6);
+const midnightStudioHellChart=mhChart(50,midnightStudioHellNotes,MIDNIGHT_STUDIO_DURATION_MS,6);
 
 // ===== Midnight Studio short ver.(2026-11-14 新曲)=====
 const MIDNIGHT_STUDIO_SHORT_DURATION_MS=74475;
@@ -7624,7 +7624,7 @@ const midnightStudioShortCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song midnight_studio_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const midnightStudioShortHellNotes=mhLazyNotes(mhSongPart('midnight_studio_short','midnightStudioShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const midnightStudioShortHellChart=mhChart(37,midnightStudioShortHellNotes,MIDNIGHT_STUDIO_SHORT_DURATION_MS,6);
+const midnightStudioShortHellChart=mhChart(46,midnightStudioShortHellNotes,MIDNIGHT_STUDIO_SHORT_DURATION_MS,6);
 
 // ===== Hopes and Dreams (2026-11-15 新曲)=====
 const HOPES_AND_DREAMS_DURATION_MS=183380;
@@ -7643,7 +7643,7 @@ const hopesAndDreamsCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song hopes_and_dreams --write で目印の内側と Lv. を書く(手で書き換えない)
 const hopesAndDreamsHellNotes=mhLazyNotes(mhSongPart('hopes_and_dreams','hopesAndDreamsHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const hopesAndDreamsHellChart=mhChart(41,hopesAndDreamsHellNotes,HOPES_AND_DREAMS_DURATION_MS,6);
+const hopesAndDreamsHellChart=mhChart(35,hopesAndDreamsHellNotes,HOPES_AND_DREAMS_DURATION_MS,6);
 
 // ===== Hopes and Dreams short ver.(2026-11-15 新曲)=====
 const HOPES_AND_DREAMS_SHORT_DURATION_MS=139598;
@@ -7698,7 +7698,7 @@ const seasonsOfALittlePlazaCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song seasons_of_a_little_plaza --write で目印の内側と Lv. を書く(手で書き換えない)
 const seasonsOfALittlePlazaHellNotes=mhLazyNotes(mhSongPart('seasons_of_a_little_plaza','seasonsOfALittlePlazaHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const seasonsOfALittlePlazaHellChart=mhChart(44,seasonsOfALittlePlazaHellNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6);
+const seasonsOfALittlePlazaHellChart=mhChart(39,seasonsOfALittlePlazaHellNotes,SEASONS_OF_A_LITTLE_PLAZA_DURATION_MS,6);
 const EIYUU_NO_AKASHI_DURATION_MS=122854;
 const eiyuuNoAkashiEasyNotes=mhLazyNotes(mhSongPart('eiyuu_no_akashi','eiyuuNoAkashiEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const eiyuuNoAkashiNormalNotes=mhLazyNotes(mhSongPart('eiyuu_no_akashi','eiyuuNoAkashiNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7715,7 +7715,7 @@ const eiyuuNoAkashiCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song eiyuu_no_akashi --write で目印の内側と Lv. を書く(手で書き換えない)
 const eiyuuNoAkashiHellNotes=mhLazyNotes(mhSongPart('eiyuu_no_akashi','eiyuuNoAkashiHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const eiyuuNoAkashiHellChart=mhChart(30,eiyuuNoAkashiHellNotes,EIYUU_NO_AKASHI_DURATION_MS,6);
+const eiyuuNoAkashiHellChart=mhChart(37,eiyuuNoAkashiHellNotes,EIYUU_NO_AKASHI_DURATION_MS,6);
 const EIYUU_NO_AKASHI_MILKTEA_DURATION_MS=146416;
 const eiyuuNoAkashiMilkteaEasyNotes=mhLazyNotes(mhSongPart('eiyuu_no_akashi_milktea','eiyuuNoAkashiMilkteaEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const eiyuuNoAkashiMilkteaNormalNotes=mhLazyNotes(mhSongPart('eiyuu_no_akashi_milktea','eiyuuNoAkashiMilkteaNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7732,7 +7732,7 @@ const eiyuuNoAkashiMilkteaCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song eiyuu_no_akashi_milktea --write で目印の内側と Lv. を書く(手で書き換えない)
 const eiyuuNoAkashiMilkteaHellNotes=mhLazyNotes(mhSongPart('eiyuu_no_akashi_milktea','eiyuuNoAkashiMilkteaHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const eiyuuNoAkashiMilkteaHellChart=mhChart(52,eiyuuNoAkashiMilkteaHellNotes,EIYUU_NO_AKASHI_MILKTEA_DURATION_MS,6);
+const eiyuuNoAkashiMilkteaHellChart=mhChart(48,eiyuuNoAkashiMilkteaHellNotes,EIYUU_NO_AKASHI_MILKTEA_DURATION_MS,6);
 const GOURMET_RACE_64_DURATION_MS=143472;
 const gourmetRace64EasyNotes=mhLazyNotes(mhSongPart('gourmet_race_64','gourmetRace64EasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const gourmetRace64NormalNotes=mhLazyNotes(mhSongPart('gourmet_race_64','gourmetRace64NormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7749,7 +7749,7 @@ const gourmetRace64Charts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song gourmet_race_64 --write で目印の内側と Lv. を書く(手で書き換えない)
 const gourmetRace64HellNotes=mhLazyNotes(mhSongPart('gourmet_race_64','gourmetRace64HellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const gourmetRace64HellChart=mhChart(67,gourmetRace64HellNotes,GOURMET_RACE_64_DURATION_MS,6);
+const gourmetRace64HellChart=mhChart(57,gourmetRace64HellNotes,GOURMET_RACE_64_DURATION_MS,6);
 const GOURMET_RACE_DX_DURATION_MS=116184;
 const gourmetRaceDxEasyNotes=mhLazyNotes(mhSongPart('gourmet_race_dx','gourmetRaceDxEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const gourmetRaceDxNormalNotes=mhLazyNotes(mhSongPart('gourmet_race_dx','gourmetRaceDxNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7766,7 +7766,7 @@ const gourmetRaceDxCharts=Object.freeze({
 // 6段目 HELL。曲の解析から HELL 用に一から作る(MASTER の写しではない)
 // tools/mode/rhythm-hell-mix.js --song gourmet_race_dx --write で目印の内側と Lv. を書く(手で書き換えない)
 const gourmetRaceDxHellNotes=mhLazyNotes(mhSongPart('gourmet_race_dx','gourmetRaceDxHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const gourmetRaceDxHellChart=mhChart(38,gourmetRaceDxHellNotes,GOURMET_RACE_DX_DURATION_MS,6);
+const gourmetRaceDxHellChart=mhChart(44,gourmetRaceDxHellNotes,GOURMET_RACE_DX_DURATION_MS,6);
 
 const DR_WILY_STAGE_1_DURATION_MS=165725;
 const drWilyStage1EasyNotes=mhLazyNotes(mhSongPart('dr_wily_stage_1','drWilyStage1EasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7783,7 +7783,7 @@ const drWilyStage1Charts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song dr_wily_stage_1 --write で目印の内側と Lv. を書く(手で書き換えない)
 const drWilyStage1HellNotes=mhLazyNotes(mhSongPart('dr_wily_stage_1','drWilyStage1HellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const drWilyStage1HellChart=mhChart(76,drWilyStage1HellNotes,DR_WILY_STAGE_1_DURATION_MS,6);
+const drWilyStage1HellChart=mhChart(64,drWilyStage1HellNotes,DR_WILY_STAGE_1_DURATION_MS,6);
 const DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS=177082;
 const drWilyStage1OkkussenmanEasyNotes=mhLazyNotes(mhSongPart('dr_wily_stage_1_okkussenman','drWilyStage1OkkussenmanEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const drWilyStage1OkkussenmanNormalNotes=mhLazyNotes(mhSongPart('dr_wily_stage_1_okkussenman','drWilyStage1OkkussenmanNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7799,7 +7799,7 @@ const drWilyStage1OkkussenmanCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song dr_wily_stage_1_okkussenman --write で目印の内側と Lv. を書く(手で書き換えない)
 const drWilyStage1OkkussenmanHellNotes=mhLazyNotes(mhSongPart('dr_wily_stage_1_okkussenman','drWilyStage1OkkussenmanHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const drWilyStage1OkkussenmanHellChart=mhChart(66,drWilyStage1OkkussenmanHellNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6);
+const drWilyStage1OkkussenmanHellChart=mhChart(61,drWilyStage1OkkussenmanHellNotes,DR_WILY_STAGE_1_OKKUSSENMAN_DURATION_MS,6);
 const ERFOLG_DURATION_MS=201770;
 const erfolgEasyNotes=mhLazyNotes(mhSongPart('erfolg','erfolgEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const erfolgNormalNotes=mhLazyNotes(mhSongPart('erfolg','erfolgNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7814,7 +7814,7 @@ const erfolgCharts=Object.freeze({
   MASTER:mhChart(1,erfolgMasterNotes,ERFOLG_DURATION_MS,6)
 });
 const erfolgHellNotes=mhLazyNotes(mhSongPart('erfolg','erfolgHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const erfolgHellChart=mhChart(58,erfolgHellNotes,ERFOLG_DURATION_MS,6);
+const erfolgHellChart=mhChart(63,erfolgHellNotes,ERFOLG_DURATION_MS,6);
 const ERFOLG_PIANO_DURATION_MS=154802;
 const erfolgPianoEasyNotes=mhLazyNotes(mhSongPart('erfolg_piano','erfolgPianoEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const erfolgPianoNormalNotes=mhLazyNotes(mhSongPart('erfolg_piano','erfolgPianoNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7829,7 +7829,7 @@ const erfolgPianoCharts=Object.freeze({
   MASTER:mhChart(1,erfolgPianoMasterNotes,ERFOLG_PIANO_DURATION_MS,6)
 });
 const erfolgPianoHellNotes=mhLazyNotes(mhSongPart('erfolg_piano','erfolgPianoHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const erfolgPianoHellChart=mhChart(38,erfolgPianoHellNotes,ERFOLG_PIANO_DURATION_MS,6);
+const erfolgPianoHellChart=mhChart(50,erfolgPianoHellNotes,ERFOLG_PIANO_DURATION_MS,6);
 const AMAKAKERU_TSUBASA_DURATION_MS=109296;
 const amakakeruTsubasaEasyNotes=mhLazyNotes(mhSongPart('amakakeru_tsubasa','amakakeruTsubasaEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const amakakeruTsubasaNormalNotes=mhLazyNotes(mhSongPart('amakakeru_tsubasa','amakakeruTsubasaNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7844,7 +7844,7 @@ const amakakeruTsubasaCharts=Object.freeze({
   MASTER:mhChart(1,amakakeruTsubasaMasterNotes,AMAKAKERU_TSUBASA_DURATION_MS,6)
 });
 const amakakeruTsubasaHellNotes=mhLazyNotes(mhSongPart('amakakeru_tsubasa','amakakeruTsubasaHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const amakakeruTsubasaHellChart=mhChart(66,amakakeruTsubasaHellNotes,AMAKAKERU_TSUBASA_DURATION_MS,6);
+const amakakeruTsubasaHellChart=mhChart(63,amakakeruTsubasaHellNotes,AMAKAKERU_TSUBASA_DURATION_MS,6);
 const BEYOND_THE_SAME_SKY_DURATION_MS=260160;
 const beyondTheSameSkyEasyNotes=mhLazyNotes(mhSongPart('beyond_the_same_sky','beyondTheSameSkyEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const beyondTheSameSkyNormalNotes=mhLazyNotes(mhSongPart('beyond_the_same_sky','beyondTheSameSkyNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7859,7 +7859,7 @@ const beyondTheSameSkyCharts=Object.freeze({
   MASTER:mhChart(1,beyondTheSameSkyMasterNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6)
 });
 const beyondTheSameSkyHellNotes=mhLazyNotes(mhSongPart('beyond_the_same_sky','beyondTheSameSkyHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const beyondTheSameSkyHellChart=mhChart(54,beyondTheSameSkyHellNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6);
+const beyondTheSameSkyHellChart=mhChart(49,beyondTheSameSkyHellNotes,BEYOND_THE_SAME_SKY_DURATION_MS,6);
 const BEYOND_THE_SAME_SKY_SHORT_DURATION_MS=153432;
 const beyondTheSameSkyShortEasyNotes=mhLazyNotes(mhSongPart('beyond_the_same_sky_short','beyondTheSameSkyShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const beyondTheSameSkyShortNormalNotes=mhLazyNotes(mhSongPart('beyond_the_same_sky_short','beyondTheSameSkyShortNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7874,7 +7874,7 @@ const beyondTheSameSkyShortCharts=Object.freeze({
   MASTER:mhChart(1,beyondTheSameSkyShortMasterNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6)
 });
 const beyondTheSameSkyShortHellNotes=mhLazyNotes(mhSongPart('beyond_the_same_sky_short','beyondTheSameSkyShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const beyondTheSameSkyShortHellChart=mhChart(62,beyondTheSameSkyShortHellNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6);
+const beyondTheSameSkyShortHellChart=mhChart(45,beyondTheSameSkyShortHellNotes,BEYOND_THE_SAME_SKY_SHORT_DURATION_MS,6);
 const ZENBU_HISSATSUWAZA_DURATION_MS=118032;
 const zenbuHissatsuwazaEasyNotes=mhLazyNotes(mhSongPart('zenbu_hissatsuwaza','zenbuHissatsuwazaEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const zenbuHissatsuwazaNormalNotes=mhLazyNotes(mhSongPart('zenbu_hissatsuwaza','zenbuHissatsuwazaNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7894,7 +7894,7 @@ const zenbuHissatsuwazaHellChart=mhChart(46,zenbuHissatsuwazaHellNotes,ZENBU_HIS
 // 空(スカイ)なしのまま、ノーツを増やして密度を上げた。上の zenbuHissatsuwazaHellChart(11/23 公開の HELL)は消さずに残し、使わない。
 // 曲えらび・演奏はこちら(RHYTHM_HELL_CHARTS)。スコアは新しい譜面から数え直し(RHYTHM_CHART_RESETS・ランキングの鍵の末尾 -r2)
 const zenbuHissatsuwazaV4HellNotes=mhLazyNotes(mhSongPart('zenbu_hissatsuwaza','zenbuHissatsuwazaV4HellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const zenbuHissatsuwazaV4HellChart=mhChart(75,zenbuHissatsuwazaV4HellNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6);
+const zenbuHissatsuwazaV4HellChart=mhChart(55,zenbuHissatsuwazaV4HellNotes,ZENBU_HISSATSUWAZA_DURATION_MS,6);
 const DESERT_CROWN_DURATION_MS=153624;
 const desertCrownEasyNotes=mhLazyNotes(mhSongPart('desert_crown','desertCrownEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const desertCrownNormalNotes=mhLazyNotes(mhSongPart('desert_crown','desertCrownNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7909,7 +7909,7 @@ const desertCrownCharts=Object.freeze({
   MASTER:mhChart(1,desertCrownMasterNotes,DESERT_CROWN_DURATION_MS,6)
 });
 const desertCrownHellNotes=mhLazyNotes(mhSongPart('desert_crown','desertCrownHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const desertCrownHellChart=mhChart(36,desertCrownHellNotes,DESERT_CROWN_DURATION_MS,6);
+const desertCrownHellChart=mhChart(35,desertCrownHellNotes,DESERT_CROWN_DURATION_MS,6);
 const BRAND_NEW_SKY_DURATION_MS=150024;
 const brandNewSkyEasyNotes=mhLazyNotes(mhSongPart('brand_new_sky','brandNewSkyEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const brandNewSkyNormalNotes=mhLazyNotes(mhSongPart('brand_new_sky','brandNewSkyNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7924,7 +7924,7 @@ const brandNewSkyCharts=Object.freeze({
   MASTER:mhChart(1,brandNewSkyMasterNotes,BRAND_NEW_SKY_DURATION_MS,6)
 });
 const brandNewSkyHellNotes=mhLazyNotes(mhSongPart('brand_new_sky','brandNewSkyHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const brandNewSkyHellChart=mhChart(45,brandNewSkyHellNotes,BRAND_NEW_SKY_DURATION_MS,6);
+const brandNewSkyHellChart=mhChart(43,brandNewSkyHellNotes,BRAND_NEW_SKY_DURATION_MS,6);
 const WALKURE_DURATION_MS=691931;
 const walkureEasyNotes=mhLazyNotes(mhSongPart('walkure','walkureEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const walkureNormalNotes=mhLazyNotes(mhSongPart('walkure','walkureNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7939,7 +7939,7 @@ const walkureCharts=Object.freeze({
   MASTER:mhChart(1,walkureMasterNotes,WALKURE_DURATION_MS,6)
 });
 const walkureHellNotes=mhLazyNotes(mhSongPart('walkure','walkureHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const walkureHellChart=mhChart(60,walkureHellNotes,WALKURE_DURATION_MS,6);
+const walkureHellChart=mhChart(51,walkureHellNotes,WALKURE_DURATION_MS,6);
 const WALKURE_SHORT_DURATION_MS=180428;
 const walkureShortEasyNotes=mhLazyNotes(mhSongPart('walkure_short','walkureShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const walkureShortNormalNotes=mhLazyNotes(mhSongPart('walkure_short','walkureShortNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7969,7 +7969,7 @@ const battle5Charts=Object.freeze({
   MASTER:mhChart(1,battle5MasterNotes,BATTLE_5_DURATION_MS,6)
 });
 const battle5HellNotes=mhLazyNotes(mhSongPart('battle_5','battle5HellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const battle5HellChart=mhChart(51,battle5HellNotes,BATTLE_5_DURATION_MS,6);
+const battle5HellChart=mhChart(55,battle5HellNotes,BATTLE_5_DURATION_MS,6);
 const BATTLE_5_SHORT_DURATION_MS=147360;
 const battle5ShortEasyNotes=mhLazyNotes(mhSongPart('battle_5_short','battle5ShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const battle5ShortNormalNotes=mhLazyNotes(mhSongPart('battle_5_short','battle5ShortNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7984,7 +7984,7 @@ const battle5ShortCharts=Object.freeze({
   MASTER:mhChart(1,battle5ShortMasterNotes,BATTLE_5_SHORT_DURATION_MS,6)
 });
 const battle5ShortHellNotes=mhLazyNotes(mhSongPart('battle_5_short','battle5ShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const battle5ShortHellChart=mhChart(50,battle5ShortHellNotes,BATTLE_5_SHORT_DURATION_MS,6);
+const battle5ShortHellChart=mhChart(55,battle5ShortHellNotes,BATTLE_5_SHORT_DURATION_MS,6);
 const KIMIMACHI_LOOP_DURATION_MS=161952;
 const kimimachiLoopEasyNotes=mhLazyNotes(mhSongPart('kimimachi_loop','kimimachiLoopEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const kimimachiLoopNormalNotes=mhLazyNotes(mhSongPart('kimimachi_loop','kimimachiLoopNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -7999,7 +7999,7 @@ const kimimachiLoopCharts=Object.freeze({
   MASTER:mhChart(1,kimimachiLoopMasterNotes,KIMIMACHI_LOOP_DURATION_MS,6)
 });
 const kimimachiLoopHellNotes=mhLazyNotes(mhSongPart('kimimachi_loop','kimimachiLoopHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kimimachiLoopHellChart=mhChart(39,kimimachiLoopHellNotes,KIMIMACHI_LOOP_DURATION_MS,6);
+const kimimachiLoopHellChart=mhChart(41,kimimachiLoopHellNotes,KIMIMACHI_LOOP_DURATION_MS,6);
 const KISS_MYSTERY_DURATION_MS=305816;
 const kissMysteryEasyNotes=mhLazyNotes(mhSongPart('kiss_mystery','kissMysteryEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const kissMysteryNormalNotes=mhLazyNotes(mhSongPart('kiss_mystery','kissMysteryNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8029,7 +8029,7 @@ const kissMysteryShortCharts=Object.freeze({
   MASTER:mhChart(1,kissMysteryShortMasterNotes,KISS_MYSTERY_SHORT_DURATION_MS,6)
 });
 const kissMysteryShortHellNotes=mhLazyNotes(mhSongPart('kiss_mystery_short','kissMysteryShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kissMysteryShortHellChart=mhChart(43,kissMysteryShortHellNotes,KISS_MYSTERY_SHORT_DURATION_MS,6);
+const kissMysteryShortHellChart=mhChart(44,kissMysteryShortHellNotes,KISS_MYSTERY_SHORT_DURATION_MS,6);
 const DEAR_SANTA_DURATION_MS=218906;
 const dearSantaEasyNotes=mhLazyNotes(mhSongPart('dear_santa','dearSantaEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const dearSantaNormalNotes=mhLazyNotes(mhSongPart('dear_santa','dearSantaNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8044,7 +8044,7 @@ const dearSantaCharts=Object.freeze({
   MASTER:mhChart(1,dearSantaMasterNotes,DEAR_SANTA_DURATION_MS,6)
 });
 const dearSantaHellNotes=mhLazyNotes(mhSongPart('dear_santa','dearSantaHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const dearSantaHellChart=mhChart(61,dearSantaHellNotes,DEAR_SANTA_DURATION_MS,6);
+const dearSantaHellChart=mhChart(58,dearSantaHellNotes,DEAR_SANTA_DURATION_MS,6);
 const DEAR_SANTA_SHORT_DURATION_MS=88973;
 const dearSantaShortEasyNotes=mhLazyNotes(mhSongPart('dear_santa_short','dearSantaShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const dearSantaShortNormalNotes=mhLazyNotes(mhSongPart('dear_santa_short','dearSantaShortNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8059,7 +8059,7 @@ const dearSantaShortCharts=Object.freeze({
   MASTER:mhChart(1,dearSantaShortMasterNotes,DEAR_SANTA_SHORT_DURATION_MS,6)
 });
 const dearSantaShortHellNotes=mhLazyNotes(mhSongPart('dear_santa_short','dearSantaShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const dearSantaShortHellChart=mhChart(56,dearSantaShortHellNotes,DEAR_SANTA_SHORT_DURATION_MS,6);
+const dearSantaShortHellChart=mhChart(54,dearSantaShortHellNotes,DEAR_SANTA_SHORT_DURATION_MS,6);
 const WINTER_FALL_DURATION_MS=291866;
 const winterFallEasyNotes=mhLazyNotes(mhSongPart('winter_fall','winterFallEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const winterFallNormalNotes=mhLazyNotes(mhSongPart('winter_fall','winterFallNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8074,7 +8074,7 @@ const winterFallCharts=Object.freeze({
   MASTER:mhChart(1,winterFallMasterNotes,WINTER_FALL_DURATION_MS,6)
 });
 const winterFallHellNotes=mhLazyNotes(mhSongPart('winter_fall','winterFallHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const winterFallHellChart=mhChart(45,winterFallHellNotes,WINTER_FALL_DURATION_MS,6);
+const winterFallHellChart=mhChart(47,winterFallHellNotes,WINTER_FALL_DURATION_MS,6);
 const WINTER_FALL_SHORT_DURATION_MS=106449;
 const winterFallShortEasyNotes=mhLazyNotes(mhSongPart('winter_fall_short','winterFallShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const winterFallShortNormalNotes=mhLazyNotes(mhSongPart('winter_fall_short','winterFallShortNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8089,7 +8089,7 @@ const winterFallShortCharts=Object.freeze({
   MASTER:mhChart(1,winterFallShortMasterNotes,WINTER_FALL_SHORT_DURATION_MS,6)
 });
 const winterFallShortHellNotes=mhLazyNotes(mhSongPart('winter_fall_short','winterFallShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const winterFallShortHellChart=mhChart(41,winterFallShortHellNotes,WINTER_FALL_SHORT_DURATION_MS,6);
+const winterFallShortHellChart=mhChart(43,winterFallShortHellNotes,WINTER_FALL_SHORT_DURATION_MS,6);
 const GLASS_CROWN_DURATION_MS=213240;
 const glassCrownEasyNotes=mhLazyNotes(mhSongPart('glass_crown','glassCrownEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const glassCrownNormalNotes=mhLazyNotes(mhSongPart('glass_crown','glassCrownNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8104,7 +8104,7 @@ const glassCrownCharts=Object.freeze({
   MASTER:mhChart(1,glassCrownMasterNotes,GLASS_CROWN_DURATION_MS,6)
 });
 const glassCrownHellNotes=mhLazyNotes(mhSongPart('glass_crown','glassCrownHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const glassCrownHellChart=mhChart(69,glassCrownHellNotes,GLASS_CROWN_DURATION_MS,6);
+const glassCrownHellChart=mhChart(66,glassCrownHellNotes,GLASS_CROWN_DURATION_MS,6);
 const GLASS_CROWN_SHORT_DURATION_MS=92040;
 const glassCrownShortEasyNotes=mhLazyNotes(mhSongPart('glass_crown_short','glassCrownShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const glassCrownShortNormalNotes=mhLazyNotes(mhSongPart('glass_crown_short','glassCrownShortNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8119,7 +8119,7 @@ const glassCrownShortCharts=Object.freeze({
   MASTER:mhChart(1,glassCrownShortMasterNotes,GLASS_CROWN_SHORT_DURATION_MS,6)
 });
 const glassCrownShortHellNotes=mhLazyNotes(mhSongPart('glass_crown_short','glassCrownShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const glassCrownShortHellChart=mhChart(58,glassCrownShortHellNotes,GLASS_CROWN_SHORT_DURATION_MS,6);
+const glassCrownShortHellChart=mhChart(57,glassCrownShortHellNotes,GLASS_CROWN_SHORT_DURATION_MS,6);
 
 // ===== 3y3s(2026-11-28 新曲・ボス曲。社長から届いた WAV。ジャケットは三つ目の女性と「3Y3S」の文字)=====
 const THREE_Y_THREE_S_DURATION_MS=125016;
@@ -8155,7 +8155,7 @@ const threeYThreeSCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song three_y_three_s --write で目印の内側と Lv. を書く(手で書き換えない)
 const threeYThreeSHellNotes=mhLazyNotes(mhSongPart('three_y_three_s','threeYThreeSHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const threeYThreeSHellChart=rhythmScrollFxChart(mhChart(75,threeYThreeSHellNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX);
+const threeYThreeSHellChart=rhythmScrollFxChart(mhChart(64,threeYThreeSHellNotes,THREE_Y_THREE_S_DURATION_MS,6),THREE_Y_THREE_S_SCROLL_FX);
 const REASON_DURATION_MS=329535;
 const reasonEasyNotes=mhLazyNotes(mhSongPart('reason','reasonEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const reasonNormalNotes=mhLazyNotes(mhSongPart('reason','reasonNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8170,7 +8170,7 @@ const reasonCharts=Object.freeze({
   MASTER:mhChart(1,reasonMasterNotes,REASON_DURATION_MS,6)
 });
 const reasonHellNotes=mhLazyNotes(mhSongPart('reason','reasonHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const reasonHellChart=mhChart(75,reasonHellNotes,REASON_DURATION_MS,6);
+const reasonHellChart=mhChart(66,reasonHellNotes,REASON_DURATION_MS,6);
 const REASON_SHORT_DURATION_MS=140173;
 const reasonShortEasyNotes=mhLazyNotes(mhSongPart('reason_short','reasonShortEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 const reasonShortNormalNotes=mhLazyNotes(mhSongPart('reason_short','reasonShortNormalNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8185,7 +8185,7 @@ const reasonShortCharts=Object.freeze({
   MASTER:mhChart(1,reasonShortMasterNotes,REASON_SHORT_DURATION_MS,6)
 });
 const reasonShortHellNotes=mhLazyNotes(mhSongPart('reason_short','reasonShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const reasonShortHellChart=mhChart(73,reasonShortHellNotes,REASON_SHORT_DURATION_MS,6);
+const reasonShortHellChart=mhChart(58,reasonShortHellNotes,REASON_SHORT_DURATION_MS,6);
 
 // ===== NNRT(2026-12-04 新曲・ボス曲。社長から届いた mp3。ジャケットは紫の竜と満月・鎖・ゴシックの塔と「NNRT」の飾り文字)=====
 const NNRT_DURATION_MS=129384;
@@ -8224,7 +8224,7 @@ const nnrtCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song nnrt --write で目印の内側と Lv. を書く(手で書き換えない)
 const nnrtHellNotes=mhLazyNotes(mhSongPart('nnrt','nnrtHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const nnrtHellChart=rhythmScrollFxChart(mhChart(77,nnrtHellNotes,NNRT_DURATION_MS,6),NNRT_SCROLL_FX);
+const nnrtHellChart=rhythmScrollFxChart(mhChart(85,nnrtHellNotes,NNRT_DURATION_MS,6),NNRT_SCROLL_FX);
 
 // ===== Thunderbolt(2026-12-05 新曲・ボス曲。社長から届いた mp3。ジャケットは雷雲の中の金の龍と「Thunderbolt」の文字)=====
 const THUNDERBOLT_DURATION_MS=123951;
@@ -8253,7 +8253,7 @@ const thunderboltCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song thunderbolt --write で目印の内側と Lv. を書く(手で書き換えない)
 const thunderboltHellNotes=mhLazyNotes(mhSongPart('thunderbolt','thunderboltHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const thunderboltHellChart=rhythmScrollFxChart(mhChart(61,thunderboltHellNotes,THUNDERBOLT_DURATION_MS,6),THUNDERBOLT_SCROLL_FX);
+const thunderboltHellChart=rhythmScrollFxChart(mhChart(55,thunderboltHellNotes,THUNDERBOLT_DURATION_MS,6),THUNDERBOLT_SCROLL_FX);
 
 // ===== Almagest(2026-12-05 新曲・ボス曲で Thunderbolt より上位。社長から届いた mp3。ジャケットは地球を抱く白いロボと「Almagest」の文字)=====
 const ALMAGEST_DURATION_MS=99840;
@@ -8284,7 +8284,7 @@ const almagestCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song almagest --write で目印の内側と Lv. を書く(手で書き換えない)
 const almagestHellNotes=mhLazyNotes(mhSongPart('almagest','almagestHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const almagestHellChart=rhythmScrollFxChart(mhChart(71,almagestHellNotes,ALMAGEST_DURATION_MS,6),ALMAGEST_SCROLL_FX);
+const almagestHellChart=rhythmScrollFxChart(mhChart(69,almagestHellNotes,ALMAGEST_DURATION_MS,6),ALMAGEST_SCROLL_FX);
 
 // ===== ココ☆ナツ(2026-12-06 新曲・無料の曲。社長から届いた mp4・頭に2秒の無音を足した版。ジャケットは海と空の4人と「ココ☆ナツ」の文字)=====
 const COCONATSU_DURATION_MS=99318;
@@ -8325,7 +8325,7 @@ const coconatsuCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song coconatsu --write で目印の内側と Lv. を書く(手で書き換えない)
 const coconatsuHellNotes=mhLazyNotes(mhSongPart('coconatsu','coconatsuHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const coconatsuHellChart=rhythmScrollFxChart(rhythmDecorChart(mhChart(38,coconatsuHellNotes,COCONATSU_DURATION_MS,6),COCONATSU_DECOR.HELL),COCONATSU_SCROLL_FX);
+const coconatsuHellChart=rhythmScrollFxChart(rhythmDecorChart(mhChart(33,coconatsuHellNotes,COCONATSU_DURATION_MS,6),COCONATSU_DECOR.HELL),COCONATSU_SCROLL_FX);
 
 // 2026-12-06 新曲 Sweet trap or spicy bullet(きゅうこ作・完全オリジナル)
 const SWEET_TRAP_DURATION_MS=257646;
@@ -8343,7 +8343,7 @@ const sweetTrapCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song sweet_trap --write で目印の内側と Lv. を書く(手で書き換えない)
 const sweetTrapHellNotes=mhLazyNotes(mhSongPart('sweet_trap','sweetTrapHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sweetTrapHellChart=mhChart(40,sweetTrapHellNotes,SWEET_TRAP_DURATION_MS,6);
+const sweetTrapHellChart=mhChart(39,sweetTrapHellNotes,SWEET_TRAP_DURATION_MS,6);
 
 // 2026-12-06 新曲 Sweet trap or spicy bullet(きゅうこ作・完全オリジナル) のショート版(原曲の頭から)
 const SWEET_TRAP_SHORT_DURATION_MS=111438;
@@ -8361,7 +8361,7 @@ const sweetTrapShortCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song sweet_trap_short --write で目印の内側と Lv. を書く(手で書き換えない)
 const sweetTrapShortHellNotes=mhLazyNotes(mhSongPart('sweet_trap_short','sweetTrapShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sweetTrapShortHellChart=mhChart(40,sweetTrapShortHellNotes,SWEET_TRAP_SHORT_DURATION_MS,6);
+const sweetTrapShortHellChart=mhChart(38,sweetTrapShortHellNotes,SWEET_TRAP_SHORT_DURATION_MS,6);
 
 // ネジは1本(2026-12-07 社長・イッサ博士の新曲・ストーリー付き)。頭に2秒の無音を足した音源で解析した
 const NEJI_WA_IPPON_DURATION_MS=142752;
@@ -8379,7 +8379,7 @@ const nejiWaIpponCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song neji_wa_ippon --write で目印の内側と Lv. を書く(手で書き換えない)
 const nejiWaIpponHellNotes=mhLazyNotes(mhSongPart('neji_wa_ippon','nejiWaIpponHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const nejiWaIpponHellChart=mhChart(43,nejiWaIpponHellNotes,NEJI_WA_IPPON_DURATION_MS,6);
+const nejiWaIpponHellChart=mhChart(47,nejiWaIpponHellNotes,NEJI_WA_IPPON_DURATION_MS,6);
 
 // だって、すきだもん…(2026-12-09 社長・もものセカンドシングル)。頭に2秒の無音を足した音源で解析した
 const DATTE_SUKIDAMON_DURATION_MS=122040;
@@ -8402,7 +8402,7 @@ const datteSukidamonCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song datte_sukidamon --write で目印の内側と Lv. を書く(手で書き換えない)
 const datteSukidamonHellNotes=mhLazyNotes(mhSongPart('datte_sukidamon','datteSukidamonHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const datteSukidamonHellChart=mhChart(42,datteSukidamonHellNotes,DATTE_SUKIDAMON_DURATION_MS,6);
+const datteSukidamonHellChart=mhChart(46,datteSukidamonHellNotes,DATTE_SUKIDAMON_DURATION_MS,6);
 
 // 「またね」のあとで(2026-12-09 社長・みゅあのセカンドシングル)。頭に2秒の無音を足した音源で解析した。拍のずれの曲線(warpPoints)あり
 const MATANE_NO_ATODE_DURATION_MS=147720;
@@ -8425,7 +8425,7 @@ const mataneNoAtodeCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song matane_no_atode --write で目印の内側と Lv. を書く(手で書き換えない)
 const mataneNoAtodeHellNotes=mhLazyNotes(mhSongPart('matane_no_atode','mataneNoAtodeHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const mataneNoAtodeHellChart=mhChart(35,mataneNoAtodeHellNotes,MATANE_NO_ATODE_DURATION_MS,6);
+const mataneNoAtodeHellChart=mhChart(33,mataneNoAtodeHellNotes,MATANE_NO_ATODE_DURATION_MS,6);
 
 const MAKE_ROOM_DURATION_MS=122424;
 const makeRoomEasyNotes=mhLazyNotes(mhSongPart('make_room','makeRoomEasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
@@ -8681,7 +8681,7 @@ const theKioskBeatCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song the_kiosk_beat --write で目印の内側と Lv. を書く(手で書き換えない)
 const theKioskBeatHellNotes=mhLazyNotes(mhSongPart('the_kiosk_beat','theKioskBeatHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const theKioskBeatHellChart=rhythmScrollFxChart(rhythmDecorChart(mhChart(47,theKioskBeatHellNotes,THE_KIOSK_BEAT_DURATION_MS,6),THE_KIOSK_BEAT_DECOR.HELL),THE_KIOSK_BEAT_SCROLL_FX);
+const theKioskBeatHellChart=rhythmScrollFxChart(rhythmDecorChart(mhChart(49,theKioskBeatHellNotes,THE_KIOSK_BEAT_DURATION_MS,6),THE_KIOSK_BEAT_DECOR.HELL),THE_KIOSK_BEAT_SCROLL_FX);
 
 // HELL(デバッグ専用・2026-10-11)。参考譜面の空中(空中のタップ・高さのあるスライド)を土台に、親指2本で押せる形へ直した譜面
 // (tools/mode/rhythm-ref-thumbfix.js。同じ親指が地上と空中を行き来する間は1.5拍以上・押せない0・指の交差0)。速さの演出と組は MASTER と同じ
@@ -8691,7 +8691,7 @@ const grievousLadyHellBaseNotes=(mhSongPart('grievous_lady','grievousLadyHellBas
 const grievousLadyHellNotes=grievousLadyQuiet(grievousLadyHellBaseNotes);
 // Grievous Lady の HELL の譜面(2026-10-12)。試作の枠(grievous_lady_hell)と公開曲の HELL(RHYTHM_HELL_CHARTS)が同じものを指す。
 // Lv.60 は仮(社長の決定待ち)。流れの速さの演出と組は MASTER と同じ表
-const grievousLadyHellChart=mhChart(64,grievousLadyHellNotes,GRIEVOUS_LADY_DURATION_MS,6,{scrollChanges:GRIEVOUS_LADY_SCROLL_CHANGES,scrollGroups:GRIEVOUS_LADY_SCROLL_GROUPS});
+const grievousLadyHellChart=mhChart(76,grievousLadyHellNotes,GRIEVOUS_LADY_DURATION_MS,6,{scrollChanges:GRIEVOUS_LADY_SCROLL_CHANGES,scrollGroups:GRIEVOUS_LADY_SCROLL_GROUPS});
 const theCityBeneathTheCometsCharts=Object.freeze({
   EASY:mhChart(1,theCityBeneathTheCometsEasyNotes,THE_CITY_BENEATH_THE_COMETS_DURATION_MS,6),
   NORMAL:mhChart(3,theCityBeneathTheCometsNormalNotes,THE_CITY_BENEATH_THE_COMETS_DURATION_MS,6),
@@ -8778,7 +8778,7 @@ const kazeGaSoyoguV4Charts=Object.freeze({
 // tools/mode/rhythm-hell-mix.js --song kaze_ga_soyogu --write で目印の内側と Lv. を書く(手で書き換えない)。
 // デバッグ画面の試作の枠(RHYTHM_PROTO_SONGS の kaze_ga_soyogu_hell_debug)と、公開の印の後ろの RHYTHM_HELL_CHARTS が同じ譜面を指す
 const kazeGaSoyoguHellNotes=mhLazyNotes(mhSongPart('kaze_ga_soyogu','kazeGaSoyoguHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kazeGaSoyoguHellChart=mhChart(20,kazeGaSoyoguHellNotes,KAZE_GA_SOYOGU_DURATION_MS,6);
+const kazeGaSoyoguHellChart=mhChart(19,kazeGaSoyoguHellNotes,KAZE_GA_SOYOGU_DURATION_MS,6);
 
 const closeToYourHeartV4EasyNotes=mhLazyNotes(mhSongPart('close_to_your_heart','closeToYourHeartV4EasyNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2);
 
@@ -8886,7 +8886,7 @@ const paranoiaRevolutionCharts=Object.freeze({
 });
 // tools/mode/rhythm-hell-mix.js --song paranoia_revolution --write で目印の内側と Lv. を書く(手で書き換えない)
 const paranoiaRevolutionHellNotes=mhLazyNotes(mhSongPart('paranoia_revolution','paranoiaRevolutionHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const paranoiaRevolutionHellChart=rhythmScrollFxChart(mhChart(83,paranoiaRevolutionHellNotes,PARANOIA_REVOLUTION_DURATION_MS,6),PARANOIA_REVOLUTION_SCROLL_FX);
+const paranoiaRevolutionHellChart=rhythmScrollFxChart(mhChart(76,paranoiaRevolutionHellNotes,PARANOIA_REVOLUTION_DURATION_MS,6),PARANOIA_REVOLUTION_SCROLL_FX);
 
 // 譜面のレベル（Lv.）。**手で決めない**。tools/mode/rhythm-chart-level.js が
 // 譜面そのもの（詰まり具合・横の移動・細さ・種類・SLIDEの経路）から計算した値を、
@@ -8943,9 +8943,9 @@ const RHYTHM_CHART_LEVELS = Object.freeze({
   monster_short:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:16,MASTER:22}),
   anima:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:26,MASTER:39}),
   journey:Object.freeze({EASY:7,NORMAL:10,HARD:15,EXPERT:31,MASTER:37}),
-  sheriruth:Object.freeze({EASY:8,NORMAL:14,HARD:24,EXPERT:34,MASTER:40}),
-  grievous_lady:Object.freeze({EASY:12,NORMAL:16,HARD:23,EXPERT:36,MASTER:43}),
-  against_my_own_shadow:Object.freeze({EASY:7,NORMAL:9,HARD:12,EXPERT:22,MASTER:30}),
+  sheriruth:Object.freeze({EASY:8,NORMAL:14,HARD:31,EXPERT:34,MASTER:40}),
+  grievous_lady:Object.freeze({EASY:12,NORMAL:16,HARD:33,EXPERT:36,MASTER:51}),
+  against_my_own_shadow:Object.freeze({EASY:7,NORMAL:9,HARD:16,EXPERT:22,MASTER:30}),
   rose:Object.freeze({EASY:5,NORMAL:7,HARD:10,EXPERT:20,MASTER:32}),
   rose_short:Object.freeze({EASY:5,NORMAL:6,HARD:10,EXPERT:17,MASTER:28}),
   sad_song:Object.freeze({EASY:8,NORMAL:9,HARD:15,EXPERT:23,MASTER:28}),
@@ -8973,13 +8973,13 @@ const RHYTHM_CHART_LEVELS = Object.freeze({
   rpg_short:Object.freeze({EASY:7,NORMAL:10,HARD:14,EXPERT:22,MASTER:32}),
   midnight_studio:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:22,MASTER:28}),
   midnight_studio_short:Object.freeze({EASY:6,NORMAL:8,HARD:11,EXPERT:22,MASTER:26}),
-  hopes_and_dreams:Object.freeze({EASY:8,NORMAL:9,HARD:14,EXPERT:22,MASTER:25}),
+  hopes_and_dreams:Object.freeze({EASY:8,NORMAL:9,HARD:10,EXPERT:22,MASTER:25}),
   hopes_and_dreams_short:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:22,MASTER:27}),
   sparkling_pink_overture:Object.freeze({EASY:13,NORMAL:16,HARD:24,EXPERT:30,MASTER:39}),
   seasons_of_a_little_plaza:Object.freeze({EASY:9,NORMAL:11,HARD:13,EXPERT:24,MASTER:29}),
   eiyuu_no_akashi:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:17,MASTER:21}),
   eiyuu_no_akashi_milktea:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:29,MASTER:33}),
-  gourmet_race_64:Object.freeze({EASY:10,NORMAL:14,HARD:18,EXPERT:26,MASTER:32}),
+  gourmet_race_64:Object.freeze({EASY:10,NORMAL:14,HARD:15,EXPERT:26,MASTER:32}),
   gourmet_race_dx:Object.freeze({EASY:7,NORMAL:9,HARD:13,EXPERT:22,MASTER:29}),
   dr_wily_stage_1:Object.freeze({EASY:11,NORMAL:14,HARD:22,EXPERT:32,MASTER:43}),
   dr_wily_stage_1_okkussenman:Object.freeze({EASY:10,NORMAL:14,HARD:21,EXPERT:32,MASTER:47}),
@@ -9171,6 +9171,113 @@ const rhythmChartJudgeLevel=(songId,difficultyId,chart)=>{
   const row=RHYTHM_CHART_JUDGE_LEVELS[songId],v=row?row[String(difficultyId||'').toUpperCase()]:undefined;
   return Number.isFinite(v)?v:(Number(chart&&chart.level)||0);
 };
+// 表示の Lv. を付け直す前の値(2026-12-22・変えた所だけ)。ダンジョンの曲の並びを、週の区切り(12/28 月曜4時)までは前の Lv. のままにするのに使う(39-rhythm-dungeon.jsx)
+const RHYTHM_CHART_LEVELS_BEFORE_20261228=Object.freeze({
+  '4u_hitasura':Object.freeze({HELL:32}),
+  against_my_own_shadow:Object.freeze({HELL:49,HARD:12}),
+  almagest:Object.freeze({HELL:71}),
+  altar_world_tree:Object.freeze({HELL:47}),
+  altar_world_tree_short:Object.freeze({HELL:53}),
+  amakakeru_tsubasa:Object.freeze({HELL:66}),
+  anima:Object.freeze({HELL:57}),
+  battle_5:Object.freeze({HELL:51}),
+  battle_5_short:Object.freeze({HELL:50}),
+  beyond_the_same_sky:Object.freeze({HELL:54}),
+  beyond_the_same_sky_short:Object.freeze({HELL:62}),
+  big_bridge_no_shitou:Object.freeze({HELL:63}),
+  black_shout:Object.freeze({HELL:60}),
+  brand_new_sky:Object.freeze({HELL:45}),
+  close_to_your_heart:Object.freeze({HELL:37}),
+  coconatsu:Object.freeze({HELL:38}),
+  crazy_party_night:Object.freeze({HELL:42}),
+  crazy_party_night_full:Object.freeze({HELL:41}),
+  crossing_field:Object.freeze({HELL:55}),
+  datte_sukidamon:Object.freeze({HELL:42}),
+  dear_santa:Object.freeze({HELL:61}),
+  dear_santa_short:Object.freeze({HELL:56}),
+  deinos_phainein:Object.freeze({HELL:81}),
+  departure:Object.freeze({HELL:32}),
+  departure_short:Object.freeze({HELL:29}),
+  desert_crown:Object.freeze({HELL:36}),
+  dr_wily_stage_1:Object.freeze({HELL:76}),
+  dr_wily_stage_1_okkussenman:Object.freeze({HELL:66}),
+  dullahan:Object.freeze({HELL:58}),
+  eiki_boss_remix:Object.freeze({HELL:49}),
+  eiyuu_no_akashi:Object.freeze({HELL:30}),
+  eiyuu_no_akashi_milktea:Object.freeze({HELL:52}),
+  emerald_rush:Object.freeze({HELL:43}),
+  erfolg:Object.freeze({HELL:58}),
+  erfolg_piano:Object.freeze({HELL:38}),
+  evans:Object.freeze({HELL:51}),
+  freedom_dive:Object.freeze({HELL:71}),
+  glass_crown:Object.freeze({HELL:69}),
+  glass_crown_short:Object.freeze({HELL:58}),
+  gourmet_race_64:Object.freeze({HELL:67,HARD:18}),
+  gourmet_race_dx:Object.freeze({HELL:38}),
+  grievous_lady:Object.freeze({HELL:64,HARD:23,MASTER:43}),
+  haruka:Object.freeze({HELL:61}),
+  hopes_and_dreams:Object.freeze({HELL:41,HARD:14}),
+  humanoid:Object.freeze({HELL:75}),
+  kaze_ga_soyogu:Object.freeze({HELL:20}),
+  kiki_issen:Object.freeze({HELL:48}),
+  kiki_issen_short:Object.freeze({HELL:45}),
+  kimimachi_loop:Object.freeze({HELL:39}),
+  kindan_no_resistance:Object.freeze({HELL:55}),
+  kiss_mystery_short:Object.freeze({HELL:43}),
+  lamia:Object.freeze({HELL:77}),
+  light_player:Object.freeze({HELL:53}),
+  light_player_short:Object.freeze({HELL:51}),
+  makutsu_no_senritsu:Object.freeze({HELL:38}),
+  matane_no_atode:Object.freeze({HELL:35}),
+  megalovania_sans:Object.freeze({HELL:74}),
+  megalovania_smash:Object.freeze({HELL:40}),
+  mf_ichika_mix:Object.freeze({HELL:38}),
+  midnight_studio:Object.freeze({HELL:46}),
+  midnight_studio_short:Object.freeze({HELL:37}),
+  monster:Object.freeze({HELL:34}),
+  monster_hero:Object.freeze({HELL:51}),
+  monster_hero_another:Object.freeze({HELL:43}),
+  monster_short:Object.freeze({HELL:34}),
+  mou_hitotsu_no_sekai_e:Object.freeze({HELL:43}),
+  neji_wa_ippon:Object.freeze({HELL:43}),
+  nnrt:Object.freeze({HELL:77}),
+  nothing_without_you:Object.freeze({HELL:45}),
+  pandora_boss_remix:Object.freeze({HELL:38}),
+  paranoia_revolution:Object.freeze({HELL:83}),
+  reason:Object.freeze({HELL:75}),
+  reason_short:Object.freeze({HELL:73}),
+  rebellion:Object.freeze({HELL:49}),
+  rebellion_short:Object.freeze({HELL:51}),
+  rising_hope:Object.freeze({HELL:57}),
+  rose:Object.freeze({HELL:51}),
+  rose_short:Object.freeze({HELL:49}),
+  rpg:Object.freeze({HELL:46}),
+  sad_song:Object.freeze({HELL:45}),
+  sad_song_short:Object.freeze({HELL:45}),
+  saudade:Object.freeze({HELL:37}),
+  seasons_of_a_little_plaza:Object.freeze({HELL:44}),
+  senjou_no_shippuu:Object.freeze({HELL:47}),
+  sheriruth:Object.freeze({HELL:51,HARD:24}),
+  six_eternel_beat:Object.freeze({HELL:62}),
+  six_eternel_remix:Object.freeze({HELL:46}),
+  stay_with_me:Object.freeze({HELL:50}),
+  stay_with_me_short:Object.freeze({HELL:47}),
+  sweet_trap:Object.freeze({HELL:40}),
+  sweet_trap_short:Object.freeze({HELL:40}),
+  the_city_beneath_the_comets:Object.freeze({HELL:59}),
+  the_kiosk_beat:Object.freeze({HELL:47}),
+  three_y_three_s:Object.freeze({HELL:75}),
+  thunderbolt:Object.freeze({HELL:61}),
+  toriko:Object.freeze({HELL:32}),
+  toward_the_stars_short:Object.freeze({HELL:50}),
+  tsuki_ga_michiru_mae_ni:Object.freeze({HELL:64}),
+  tsuki_ga_michiru_mae_ni_short:Object.freeze({HELL:65}),
+  walkure:Object.freeze({HELL:60}),
+  winter_fall:Object.freeze({HELL:45}),
+  winter_fall_short:Object.freeze({HELL:41}),
+  wrath_of_the_thorn_king:Object.freeze({HELL:34}),
+  zenbu_hissatsuwaza:Object.freeze({HELL:75}),
+});
 // ===== リザルトの左に大きく出すマスモン(2026-09-26) =====
 // 最初は「その曲で能力がいちばん多く出た子」にしたが、モンスターノーツは1体につき1曲1回しか出ないので
 // 取れた子はみな同点になり、ほぼいつも編成の1体目が出ていた(ユーザー指摘「基本的にモンスターノーツって1回ずつしか出ないよ」)。
@@ -11043,73 +11150,73 @@ const rhythmSongClimaxAt=(songId,ms)=>{const spans=RHYTHM_SONG_CLIMAX[songId];if
 // 6段目 HELL(2026-10-21 社長「全曲ヘルを実装して」)。曲の解析から HELL 用に一から作る(MASTER の写しではない)。
 // tools/mode/rhythm-hell-mix.js --song <曲> --write で目印の内側と Lv. を書く(手で書き換えない)
 const mfIchikaMixHellNotes=mhLazyNotes(mhSongPart('mf_ichika_mix','mfIchikaMixHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const mfIchikaMixHellChart=mhChart(38,mfIchikaMixHellNotes,ATSU_CUP_THEME_V3_DURATION_MS,6);
+const mfIchikaMixHellChart=mhChart(51,mfIchikaMixHellNotes,ATSU_CUP_THEME_V3_DURATION_MS,6);
 const monsterHeroHellNotes=mhLazyNotes(mhSongPart('monster_hero','monsterHeroHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterHeroHellChart=mhChart(51,monsterHeroHellNotes,MONSTER_HERO_EASY_DURATION_MS,6);
+const monsterHeroHellChart=mhChart(43,monsterHeroHellNotes,MONSTER_HERO_EASY_DURATION_MS,6);
 const monsterHeroAnotherHellNotes=mhLazyNotes(mhSongPart('monster_hero_another','monsterHeroAnotherHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterHeroAnotherHellChart=mhChart(43,monsterHeroAnotherHellNotes,MONSTER_HERO_ANOTHER_DURATION_MS,6);
+const monsterHeroAnotherHellChart=mhChart(46,monsterHeroAnotherHellNotes,MONSTER_HERO_ANOTHER_DURATION_MS,6);
 const sixEternelBeatHellNotes=mhLazyNotes(mhSongPart('six_eternel_beat','sixEternelBeatHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sixEternelBeatHellChart=mhChart(62,sixEternelBeatHellNotes,SIX_ETERNEL_BEAT_DURATION_MS,6);
+const sixEternelBeatHellChart=mhChart(63,sixEternelBeatHellNotes,SIX_ETERNEL_BEAT_DURATION_MS,6);
 const sixEternelRemixHellNotes=mhLazyNotes(mhSongPart('six_eternel_remix','sixEternelRemixHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const sixEternelRemixHellChart=mhChart(46,sixEternelRemixHellNotes,SIX_ETERNEL_REMIX_BEAT_DURATION_MS,6);
+const sixEternelRemixHellChart=mhChart(57,sixEternelRemixHellNotes,SIX_ETERNEL_REMIX_BEAT_DURATION_MS,6);
 const stayWithMeHellNotes=mhLazyNotes(mhSongPart('stay_with_me','stayWithMeHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const stayWithMeHellChart=mhChart(50,stayWithMeHellNotes,PANDORA_BOSS_DURATION_MS,6);
+const stayWithMeHellChart=mhChart(58,stayWithMeHellNotes,PANDORA_BOSS_DURATION_MS,6);
 const kikiIssenHellNotes=mhLazyNotes(mhSongPart('kiki_issen','kikiIssenHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kikiIssenHellChart=mhChart(48,kikiIssenHellNotes,EIKI_BOSS_DURATION_MS,6);
+const kikiIssenHellChart=mhChart(51,kikiIssenHellNotes,EIKI_BOSS_DURATION_MS,6);
 const closeToYourHeartHellNotes=mhLazyNotes(mhSongPart('close_to_your_heart','closeToYourHeartHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const closeToYourHeartHellChart=mhChart(37,closeToYourHeartHellNotes,CLOSE_TO_YOUR_HEART_DURATION_MS,6);
+const closeToYourHeartHellChart=mhChart(34,closeToYourHeartHellNotes,CLOSE_TO_YOUR_HEART_DURATION_MS,6);
 const eikiBossRemixHellNotes=mhLazyNotes(mhSongPart('eiki_boss_remix','eikiBossRemixHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const eikiBossRemixHellChart=mhChart(49,eikiBossRemixHellNotes,EIKI_BOSS_REMIX_DURATION_MS,6);
+const eikiBossRemixHellChart=mhChart(47,eikiBossRemixHellNotes,EIKI_BOSS_REMIX_DURATION_MS,6);
 const pandoraBossRemixHellNotes=mhLazyNotes(mhSongPart('pandora_boss_remix','pandoraBossRemixHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const pandoraBossRemixHellChart=mhChart(38,pandoraBossRemixHellNotes,PANDORA_BOSS_REMIX_DURATION_MS,6);
+const pandoraBossRemixHellChart=mhChart(41,pandoraBossRemixHellNotes,PANDORA_BOSS_REMIX_DURATION_MS,6);
 const dullahanHellNotes=mhLazyNotes(mhSongPart('dullahan','dullahanHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const dullahanHellChart=mhChart(58,dullahanHellNotes,DULLAHAN_DURATION_MS,6);
+const dullahanHellChart=mhChart(52,dullahanHellNotes,DULLAHAN_DURATION_MS,6);
 const dullahanClockworkHellNotes=mhLazyNotes(mhSongPart('dullahan_clockwork','dullahanClockworkHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const dullahanClockworkHellChart=mhChart(40,dullahanClockworkHellNotes,DULLAHAN_CLOCKWORK_DURATION_MS,6);
 const torikoHellNotes=mhLazyNotes(mhSongPart('toriko','torikoHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const torikoHellChart=mhChart(32,torikoHellNotes,TORIKO_DURATION_MS,6);
+const torikoHellChart=mhChart(41,torikoHellNotes,TORIKO_DURATION_MS,6);
 const song4uHitasuraHellNotes=mhLazyNotes(mhSongPart('4u_hitasura','song4uHitasuraHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const song4uHitasuraHellChart=mhChart(32,song4uHitasuraHellNotes,FOUR_U_DURATION_MS,6);
+const song4uHitasuraHellChart=mhChart(29,song4uHitasuraHellNotes,FOUR_U_DURATION_MS,6);
 const kindanNoResistanceHellNotes=mhLazyNotes(mhSongPart('kindan_no_resistance','kindanNoResistanceHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kindanNoResistanceHellChart=mhChart(55,kindanNoResistanceHellNotes,KINDAN_NO_RESISTANCE_DURATION_MS,6);
+const kindanNoResistanceHellChart=mhChart(49,kindanNoResistanceHellNotes,KINDAN_NO_RESISTANCE_DURATION_MS,6);
 const crossingFieldHellNotes=mhLazyNotes(mhSongPart('crossing_field','crossingFieldHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const crossingFieldHellChart=mhChart(55,crossingFieldHellNotes,CROSSING_FIELD_DURATION_MS,6);
+const crossingFieldHellChart=mhChart(53,crossingFieldHellNotes,CROSSING_FIELD_DURATION_MS,6);
 const nothingWithoutYouHellNotes=mhLazyNotes(mhSongPart('nothing_without_you','nothingWithoutYouHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const nothingWithoutYouHellChart=mhChart(45,nothingWithoutYouHellNotes,NOTHING_WITHOUT_YOU_DURATION_MS,6);
+const nothingWithoutYouHellChart=mhChart(47,nothingWithoutYouHellNotes,NOTHING_WITHOUT_YOU_DURATION_MS,6);
 const mouHitotsuNoSekaiEHellNotes=mhLazyNotes(mhSongPart('mou_hitotsu_no_sekai_e','mouHitotsuNoSekaiEHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const mouHitotsuNoSekaiEHellChart=mhChart(43,mouHitotsuNoSekaiEHellNotes,MOU_HITOTSU_NO_SEKAI_E_DURATION_MS,6);
+const mouHitotsuNoSekaiEHellChart=mhChart(46,mouHitotsuNoSekaiEHellNotes,MOU_HITOTSU_NO_SEKAI_E_DURATION_MS,6);
 const senjouNoShippuuHellNotes=mhLazyNotes(mhSongPart('senjou_no_shippuu','senjouNoShippuuHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const senjouNoShippuuHellChart=mhChart(47,senjouNoShippuuHellNotes,SENJOU_NO_SHIPPUU_DURATION_MS,6);
+const senjouNoShippuuHellChart=mhChart(46,senjouNoShippuuHellNotes,SENJOU_NO_SHIPPUU_DURATION_MS,6);
 const makutsuNoSenritsuHellNotes=mhLazyNotes(mhSongPart('makutsu_no_senritsu','makutsuNoSenritsuHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const makutsuNoSenritsuHellChart=mhChart(38,makutsuNoSenritsuHellNotes,MAKUTSU_NO_SENRITSU_DURATION_MS,6);
+const makutsuNoSenritsuHellChart=mhChart(36,makutsuNoSenritsuHellNotes,MAKUTSU_NO_SENRITSU_DURATION_MS,6);
 const theCityBeneathTheCometsHellNotes=mhLazyNotes(mhSongPart('the_city_beneath_the_comets','theCityBeneathTheCometsHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const theCityBeneathTheCometsHellChart=mhChart(59,theCityBeneathTheCometsHellNotes,THE_CITY_BENEATH_THE_COMETS_DURATION_MS,6);
+const theCityBeneathTheCometsHellChart=mhChart(66,theCityBeneathTheCometsHellNotes,THE_CITY_BENEATH_THE_COMETS_DURATION_MS,6);
 const freedomDiveHellNotes=mhLazyNotes(mhSongPart('freedom_dive','freedomDiveHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const freedomDiveHellChart=mhChart(71,freedomDiveHellNotes,FREEDOM_DIVE_DURATION_MS,6);
+const freedomDiveHellChart=mhChart(74,freedomDiveHellNotes,FREEDOM_DIVE_DURATION_MS,6);
 const onlyMyRailgunHellNotes=mhLazyNotes(mhSongPart('only_my_railgun','onlyMyRailgunHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
 const onlyMyRailgunHellChart=mhChart(38,onlyMyRailgunHellNotes,ONLY_MY_RAILGUN_DURATION_MS,6);
 const bigBridgeNoShitouHellNotes=mhLazyNotes(mhSongPart('big_bridge_no_shitou','bigBridgeNoShitouHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const bigBridgeNoShitouHellChart=mhChart(63,bigBridgeNoShitouHellNotes,BIG_BRIDGE_NO_SHITOU_DURATION_MS,6);
+const bigBridgeNoShitouHellChart=mhChart(61,bigBridgeNoShitouHellNotes,BIG_BRIDGE_NO_SHITOU_DURATION_MS,6);
 const risingHopeHellNotes=mhLazyNotes(mhSongPart('rising_hope','risingHopeHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const risingHopeHellChart=mhChart(57,risingHopeHellNotes,RISING_HOPE_DURATION_MS,6);
+const risingHopeHellChart=mhChart(60,risingHopeHellNotes,RISING_HOPE_DURATION_MS,6);
 const harukaHellNotes=mhLazyNotes(mhSongPart('haruka','harukaHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const harukaHellChart=mhChart(61,harukaHellNotes,HARUKA_DURATION_MS,6);
+const harukaHellChart=mhChart(52,harukaHellNotes,HARUKA_DURATION_MS,6);
 const stayWithMeShortHellNotes=mhLazyNotes(mhSongPart('stay_with_me_short','stayWithMeShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const stayWithMeShortHellChart=mhChart(47,stayWithMeShortHellNotes,STAY_WITH_ME_SHORT_DURATION_MS,6);
+const stayWithMeShortHellChart=mhChart(55,stayWithMeShortHellNotes,STAY_WITH_ME_SHORT_DURATION_MS,6);
 const kikiIssenShortHellNotes=mhLazyNotes(mhSongPart('kiki_issen_short','kikiIssenShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const kikiIssenShortHellChart=mhChart(45,kikiIssenShortHellNotes,KIKI_ISSEN_SHORT_DURATION_MS,6);
+const kikiIssenShortHellChart=mhChart(55,kikiIssenShortHellNotes,KIKI_ISSEN_SHORT_DURATION_MS,6);
 const crazyPartyNightHellNotes=mhLazyNotes(mhSongPart('crazy_party_night','crazyPartyNightHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const crazyPartyNightHellChart=mhChart(42,crazyPartyNightHellNotes,CRAZY_PARTY_NIGHT_DURATION_MS,6);
+const crazyPartyNightHellChart=mhChart(36,crazyPartyNightHellNotes,CRAZY_PARTY_NIGHT_DURATION_MS,6);
 const crazyPartyNightFullHellNotes=mhLazyNotes(mhSongPart('crazy_party_night_full','crazyPartyNightFullHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const crazyPartyNightFullHellChart=mhChart(41,crazyPartyNightFullHellNotes,CRAZY_PARTY_NIGHT_FULL_DURATION_MS,6);
+const crazyPartyNightFullHellChart=mhChart(40,crazyPartyNightFullHellNotes,CRAZY_PARTY_NIGHT_FULL_DURATION_MS,6);
 const emeraldRushHellNotes=mhLazyNotes(mhSongPart('emerald_rush','emeraldRushHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const emeraldRushHellChart=mhChart(43,emeraldRushHellNotes,EMERALD_RUSH_DURATION_MS,6);
+const emeraldRushHellChart=mhChart(51,emeraldRushHellNotes,EMERALD_RUSH_DURATION_MS,6);
 const wrathOfTheThornKingHellNotes=mhLazyNotes(mhSongPart('wrath_of_the_thorn_king','wrathOfTheThornKingHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const wrathOfTheThornKingHellChart=mhChart(34,wrathOfTheThornKingHellNotes,WRATH_OF_THE_THORN_KING_DURATION_MS,6);
+const wrathOfTheThornKingHellChart=mhChart(43,wrathOfTheThornKingHellNotes,WRATH_OF_THE_THORN_KING_DURATION_MS,6);
 const monsterHellNotes=mhLazyNotes(mhSongPart('monster','monsterHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterHellChart=mhChart(34,monsterHellNotes,MONSTER_DURATION_MS,6);
+const monsterHellChart=mhChart(35,monsterHellNotes,MONSTER_DURATION_MS,6);
 const monsterShortHellNotes=mhLazyNotes(mhSongPart('monster_short','monsterShortHellNotes'),mhTap,mhHoldV2,mhFlick,mhSlideV2,mhSkyTap,mhSkyFlick,mhSkySlide);
-const monsterShortHellChart=mhChart(34,monsterShortHellNotes,MONSTER_SHORT_DURATION_MS,6);
+const monsterShortHellChart=mhChart(35,monsterShortHellNotes,MONSTER_SHORT_DURATION_MS,6);
 const RHYTHM_HELL_CHARTS=Object.freeze({mf_ichika_mix:mfIchikaMixHellChart,monster_hero:monsterHeroHellChart,monster_hero_another:monsterHeroAnotherHellChart,six_eternel_beat:sixEternelBeatHellChart,six_eternel_remix:sixEternelRemixHellChart,stay_with_me:stayWithMeHellChart,kiki_issen:kikiIssenHellChart,close_to_your_heart:closeToYourHeartHellChart,eiki_boss_remix:eikiBossRemixHellChart,pandora_boss_remix:pandoraBossRemixHellChart,dullahan:dullahanHellChart,dullahan_clockwork:dullahanClockworkHellChart,toriko:torikoHellChart,'4u_hitasura':song4uHitasuraHellChart,kindan_no_resistance:kindanNoResistanceHellChart,crossing_field:crossingFieldHellChart,nothing_without_you:nothingWithoutYouHellChart,mou_hitotsu_no_sekai_e:mouHitotsuNoSekaiEHellChart,senjou_no_shippuu:senjouNoShippuuHellChart,makutsu_no_senritsu:makutsuNoSenritsuHellChart,the_city_beneath_the_comets:theCityBeneathTheCometsHellChart,the_city_beneath_the_comets_full:theCityBeneathTheCometsFullHellChart,freedom_dive:freedomDiveHellChart,only_my_railgun:onlyMyRailgunHellChart,big_bridge_no_shitou:bigBridgeNoShitouHellChart,rising_hope:risingHopeHellChart,haruka:harukaHellChart,stay_with_me_short:stayWithMeShortHellChart,kiki_issen_short:kikiIssenShortHellChart,crazy_party_night:crazyPartyNightHellChart,crazy_party_night_full:crazyPartyNightFullHellChart,emerald_rush:emeraldRushHellChart,wrath_of_the_thorn_king:wrathOfTheThornKingHellChart,monster:monsterHellChart,monster_short:monsterShortHellChart,anima:animaHellChart,journey:journeyHellChart,sheriruth:sheriruthHellChart,grievous_lady:grievousLadyHellChart,kaze_ga_soyogu:kazeGaSoyoguHellChart,against_my_own_shadow:againstMyOwnShadowHellChart,rose:roseHellChart,rose_short:roseShortHellChart,toward_the_stars_short:towardTheStarsShortHellChart,sad_song:sadSongHellChart,sad_song_short:sadSongShortHellChart,black_shout:blackShoutHellChart,light_player:lightPlayerHellChart,light_player_short:lightPlayerShortHellChart,tsuki_ga_michiru_mae_ni:tsukiGaMichiruMaeNiHellChart,tsuki_ga_michiru_mae_ni_short:tsukiGaMichiruMaeNiShortHellChart,rebellion:rebellionHellChart,rebellion_short:rebellionShortHellChart,altar_world_tree:altarWorldTreeHellChart,altar_world_tree_short:altarWorldTreeShortHellChart,evans:evansHellScrolledChart,humanoid:humanoidHellChart,lamia:lamiaHellChart,saudade:saudadeHellChart,saudade_short:saudadeShortHellChart,megalovania_sans:megalovaniaSansHellChart,megalovania_smash:megalovaniaSmashHellChart,departure:departureHellChart,departure_short:departureShortHellChart,rpg:rpgHellChart,rpg_short:rpgShortHellChart,midnight_studio:midnightStudioHellChart,midnight_studio_short:midnightStudioShortHellChart,hopes_and_dreams:hopesAndDreamsHellChart,hopes_and_dreams_short:hopesAndDreamsShortHellChart,sparkling_pink_overture:sparklingPinkOvertureHellChart,seasons_of_a_little_plaza:seasonsOfALittlePlazaHellChart,eiyuu_no_akashi:eiyuuNoAkashiHellChart,eiyuu_no_akashi_milktea:eiyuuNoAkashiMilkteaHellChart,gourmet_race_64:gourmetRace64HellChart,gourmet_race_dx:gourmetRaceDxHellChart,dr_wily_stage_1:drWilyStage1HellChart,dr_wily_stage_1_okkussenman:drWilyStage1OkkussenmanHellChart,erfolg:erfolgHellChart,erfolg_piano:erfolgPianoHellChart,amakakeru_tsubasa:amakakeruTsubasaHellChart,beyond_the_same_sky:beyondTheSameSkyHellChart,beyond_the_same_sky_short:beyondTheSameSkyShortHellChart,desert_crown:desertCrownHellChart,zenbu_hissatsuwaza:zenbuHissatsuwazaV4HellChart,brand_new_sky:brandNewSkyHellChart,walkure:walkureHellChart,walkure_short:walkureShortHellChart,battle_5:battle5HellChart,battle_5_short:battle5ShortHellChart,kimimachi_loop:kimimachiLoopHellChart,kiss_mystery:kissMysteryHellChart,kiss_mystery_short:kissMysteryShortHellChart,dear_santa:dearSantaHellChart,dear_santa_short:dearSantaShortHellChart,winter_fall:winterFallHellChart,glass_crown:glassCrownHellChart,glass_crown_short:glassCrownShortHellChart,reason:reasonHellChart,reason_short:reasonShortHellChart,nnrt:nnrtHellChart,paranoia_revolution:paranoiaRevolutionHellChart,thunderbolt:thunderboltHellChart,almagest:almagestHellChart,winter_fall_short:winterFallShortHellChart,three_y_three_s:threeYThreeSHellChart,coconatsu:coconatsuHellChart,sweet_trap:sweetTrapHellChart,sweet_trap_short:sweetTrapShortHellChart,neji_wa_ippon:nejiWaIpponHellChart,datte_sukidamon:datteSukidamonHellChart,matane_no_atode:mataneNoAtodeHellChart,make_room:makeRoomHellChart,mu_itsuwari_no_gaika:muItsuwariNoGaikaHellChart,the_kiosk_beat:theKioskBeatHellChart});
 // はじめての HELL の目安(2026-10-21 改善部 N6・社長の決定)。HELL は MASTER を1回クリアで開くが、MASTER と HELL の Lv. の差が大きい曲がある
 //   (デュラハンテーマ MASTER 25 → HELL 59 など)。HELL の譜面のうち Lv. がいちばん低い公開曲を、実データから選ぶ(曲名・Lv. を手で書かない)

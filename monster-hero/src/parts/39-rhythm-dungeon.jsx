@@ -781,12 +781,14 @@ const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
   return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
 };
 
-// 曲を並べる Lv.(2026-12-10 社長の決定 r1210-090): 表示の Lv. を刻みとスライドの動きも数える測り方に付け直した。
-//   週の途中で並びが変わらないよう、次の週の区切り(2026-12-14 月曜4時・日本時間 = rhythmDungeonWeekKey の切り替わり)までは付け直す前の Lv.(控え)で並べる
-const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-13T19:00:00Z');
-const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => (
-  Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof rhythmChartJudgeLevel === 'function'
-    ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart && chart.level));
+// 曲を並べる Lv.: 表示の Lv. を付け直したとき(2026-12-10 r1210-090・2026-12-22)、週の途中で並びが変わらないよう、
+//   次の週の区切り(2026-12-28 月曜4時・日本時間 = rhythmDungeonWeekKey の切り替わり)までは付け直す前の Lv. で並べる
+const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-27T19:00:00Z');
+const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => {
+  const before = Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof RHYTHM_CHART_LEVELS_BEFORE_20261228 !== 'undefined'
+    ? RHYTHM_CHART_LEVELS_BEFORE_20261228[songId] : null;
+  return before && Number.isFinite(before[diffId]) ? before[diffId] : Number(chart && chart.level);
+};
 // 選べる曲の札: [{ songId, owner, diffId, level, durationMs }]。songs は RHYTHM_SONGS の形、pickable は持っている・無料の曲の id
 const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
   const allow = new Set(Array.isArray(pickableIds) ? pickableIds : []);

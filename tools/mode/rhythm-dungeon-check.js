@@ -17,8 +17,8 @@ const store = { mh_rhythm_hell_preview_proto: '1' }; // HELL の譜面を曲に�
 const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
 const songsSrc = read('monster-hero/data/rhythm-mode.js');
-vm.runInContext(`${songsSrc}\nthis.__songs=RHYTHM_SONGS;this.__ids=RHYTHM_DEMO_SONG_IDS;`, ctx);
-vm.runInContext(`${src}\nthis.D={rhythmDungeonCourseShown,RHYTHM_DUNGEON_PUBLIC_RELEASE,RHYTHM_DUNGEON_BEST_KEY,RHYTHM_DUNGEON_RUN_KEY,RHYTHM_DUNGEON_TITLES_KEY,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_REWARD,rhythmDungeonIsBoss,rhythmDungeonFloorDiffs,rhythmDungeonPickSong,rhythmDungeonBoonChoices,rhythmDungeonNewRun,rhythmDungeonTakeBoon,rhythmDungeonPlayConfig,rhythmDungeonLiftJudgment,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonUseRedraw,rhythmDungeonRetreat,rhythmDungeonWeekKey,rhythmDungeonNormalizeBest,rhythmDungeonMergeBest,rhythmDungeonNormalizeRun,rhythmDungeonNormalizeTitles,rhythmDungeonNewTitles,rhythmDungeonCourseReady,RHYTHM_DUNGEON_COURSES,RHYTHM_DUNGEON_TIER_IDS,RHYTHM_DUNGEON_DAILY_KEY,rhythmDungeonNormalizeDaily,rhythmDungeonLeft,rhythmDungeonUseOne,rhythmDungeonPool};`, ctx);
+vm.runInContext(`${songsSrc}\nthis.__songs=RHYTHM_SONGS;this.__hell=RHYTHM_HELL_CHARTS;this.__before=RHYTHM_CHART_LEVELS_BEFORE_20261228;this.__ids=RHYTHM_DEMO_SONG_IDS;`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonOrderLevel,RHYTHM_DUNGEON_NEW_LEVEL_AT,rhythmDungeonCourseShown,RHYTHM_DUNGEON_PUBLIC_RELEASE,RHYTHM_DUNGEON_BEST_KEY,RHYTHM_DUNGEON_RUN_KEY,RHYTHM_DUNGEON_TITLES_KEY,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_REWARD,rhythmDungeonIsBoss,rhythmDungeonFloorDiffs,rhythmDungeonPickSong,rhythmDungeonBoonChoices,rhythmDungeonNewRun,rhythmDungeonTakeBoon,rhythmDungeonPlayConfig,rhythmDungeonLiftJudgment,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonUseRedraw,rhythmDungeonRetreat,rhythmDungeonWeekKey,rhythmDungeonNormalizeBest,rhythmDungeonMergeBest,rhythmDungeonNormalizeRun,rhythmDungeonNormalizeTitles,rhythmDungeonNewTitles,rhythmDungeonCourseReady,RHYTHM_DUNGEON_COURSES,RHYTHM_DUNGEON_TIER_IDS,RHYTHM_DUNGEON_DAILY_KEY,rhythmDungeonNormalizeDaily,rhythmDungeonLeft,rhythmDungeonUseOne,rhythmDungeonPool};`, ctx);
 const D = ctx.D;
 
 // 公開の印
@@ -99,6 +99,11 @@ const t0 = Date.parse('2026-12-14T05:00:00+09:00');
 let best = D.rhythmDungeonMergeBest(nb, { course: 'endless', cleared: 7, score: 100 }, t0);
 best = D.rhythmDungeonMergeBest(best, { course: 'endless', cleared: 7, score: 50 }, t0);
 ok('記録: 深さ → 合計点の順で良い方を残す', best.endless.depth === 7 && best.endless.score === 100 && best.endless.runs === 2);
+// 2026-12-22 の Lv. の付け直し: 曲の並びは週の区切り(12/28 月曜4時・日本時間)まで前の Lv. のまま。切り替わりは週間ランキングの週の頭と同じ
+{const at=D.RHYTHM_DUNGEON_NEW_LEVEL_AT,rows=Object.entries(ctx.__before).flatMap(([id,r])=>Object.entries(r).map(([d,v])=>[id,d,v,d==='HELL'?ctx.__hell[id]:ctx.__songs.find(x=>x.songId===id).difficulties[d]]));
+  ok('Lv. の付け直しは 2026-12-28 04:00 日本時間・週の頭から',at===Date.parse('2026-12-28T04:00:00+09:00')&&D.rhythmDungeonWeekKey(at-1)!==D.rhythmDungeonWeekKey(at));
+  ok('それまでは前の Lv.、そこからは表示の Lv. で並べる',rows.length===110&&rows.every(([id,d,v,c])=>v!==c.level&&D.rhythmDungeonOrderLevel(id,d,c,at-1)===v&&D.rhythmDungeonOrderLevel(id,d,c,at)===c.level),`${rows.length}譜面`);
+  ok('付け直していない譜面は、いつでも表示の Lv.',D.rhythmDungeonOrderLevel('evans','MASTER',{level:43},at-1)===43);}
 ok('週は月曜4時で切り替わる', D.rhythmDungeonWeekKey(Date.parse('2026-12-14T03:59:00+09:00')) !== D.rhythmDungeonWeekKey(Date.parse('2026-12-14T04:00:00+09:00')));
 const best2 = D.rhythmDungeonMergeBest(best, { course: 'endless', cleared: 2, score: 9 }, t0 + 7 * 864e5);
 ok('次の週は今週の記録だけ入れ替わる', best2.endless.depth === 7 && best2.endless.weekDepth === 2);

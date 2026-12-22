@@ -19,7 +19,9 @@ const ROOT=path.resolve(__dirname,'..','..'),DATA=path.join(ROOT,'monster-hero/d
 const sha=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'),before=sha(DATA);
 const short=id=>id.replace(/_hell_debug$/,'');
 
-const rows=H.hellCharts().map(c=>({id:c.songId,d:c.difficulty,chart:c.chart,shown:L.shownLevel(c.songId,c.difficulty,c.chart),
+// v4 は 2026-10〜12 の社長の値に合わせた参考値。表示は 2026-12-22 に一覧の値へ付け直した(測り方は v5)ので、v4 の合わせ先は付け直す前の値で見る
+const BEFORE=JSON.parse(fs.readFileSync(path.join(__dirname,'rhythm-level-approved.json'),'utf8')).before;
+const rows=H.hellCharts().map(c=>({id:c.songId,d:c.difficulty,chart:c.chart,shown:(BEFORE[c.songId.replace(/_hell(_debug)?$/,'')]||{}).HELL??L.shownLevel(c.songId,c.difficulty,c.chart),
   v3:L.chartLevel(c.chart,{formula:'v3',songId:c.songId,difficulty:'HELL'}).level,v4:H.hellLevel(c.chart,{explain:true,songId:c.songId})}));
 if(process.argv.includes('--update')){
   fs.writeFileSync(SNAP,JSON.stringify({note:'HELL の v4 の値の控え(rhythm-hell-level-check.js --update が書く)。参考値で、表示の Lv. ではない',
@@ -66,7 +68,7 @@ if(fs.existsSync(SNAP)){
   ok('押さえていないときは、側のとおりに割り振る',after.slice(0,4).every(r=>r.hand==='R'&&r.f.oneHand===0)&&after.slice(4).every(r=>r.hand==='L'),after.map(r=>r.hand).join(''));
   ok('同じ親指の地上⇔空中を数える(右手: 空中3つのあと地上)',ex.rows.find(r=>r.timeMs===3000).f.switchAny+ex.rows.find(r=>r.timeMs===3000).f.switchNatural===1);}
 // ⑥
-ok('既定の測り方は v3 のまま(新しい曲)',L.levelFormulaFor('some_new_song')==='v3');
+ok('既定の測り方(新しい曲)は、EASY〜MASTER が v3・HELL が v5(2026-12-22)',L.levelFormulaFor('some_new_song','MASTER')==='v3'&&L.levelFormulaFor('some_new_song','HELL')==='v5');
 ok('道具はゲームのデータを書き換えない',sha(DATA)===before);
 
 console.log(failed?`\n${failed} 件の NG`:'\nすべて OK');

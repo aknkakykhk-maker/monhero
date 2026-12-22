@@ -138,10 +138,10 @@ const runtime=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js')
       check('Sheriruth HELL の式の Lv. は、空中込みの生の値から測った値(空中を地上と見なした Lv. 以上)',lv.level===levelFromRaw(lv.strain.raw)&&lv.level>=groundLv,`式 Lv.${lv.level} / 地上と見なして Lv.${groundLv}`);}
     // 公開中の HELL 4曲の表示(2026-10-20 夕方からは新しい測り方 v2 の値。下の 5-2 で9譜面まとめて見る)
     {const {shownLevel,loadRuntimeSongs:loadSongs}=require('./rhythm-chart-level.js');const all=[...(loadSongs().RHYTHM_PROTO_SONGS||[])];
-      // 2026-12-10 r1210-090・092 で刻みとスライドの動きも数え、難易度ごとに合わせる測り方に付け直した(前は 50・64・21・49)
-      for(const [id,d,want] of [['sheriruth_hell_debug','HELL',51],['grievous_lady_hell','MASTER',64],['kaze_ga_soyogu_hell_debug','HELL',20],['against_my_own_shadow_hell_debug','HELL',49]]){
+      // 2026-12-22 社長が一覧を見て決めた値(rhythm-level-approved.json。前は 51・64・20・49)
+      for(const [id,d,want] of [['sheriruth_hell_debug','HELL',66],['grievous_lady_hell','MASTER',76],['kaze_ga_soyogu_hell_debug','HELL',19],['against_my_own_shadow_hell_debug','HELL',46]]){
         const s=all.find(x=>x.songId===id),c=s&&s.difficulties[d];
-        check(`公開中の HELL ${id} の表示は Lv.${want}(新しい測り方の値)`,!!c&&shownLevel(id,d,c)===want&&c.level===want,`譜面 Lv.${c&&c.level} / 表示 ${c&&shownLevel(id,d,c)} / 新しい式 ${c&&chartLevel(c).level}`);}}
+        check(`公開中の HELL ${id} の表示は Lv.${want}(社長が決めた一覧の値)`,!!c&&shownLevel(id,d,c)===want&&c.level===want,`譜面 Lv.${c&&c.level} / 表示 ${c&&shownLevel(id,d,c)}`);}}
     check('Sheriruth HELL は空中のぶん MASTER より重い',hellStrain.raw>masterStrain.raw&&hell.level>master.level,
       `HELL 生${hellStrain.raw} Lv.${hell.level} / MASTER 生${masterStrain.raw} Lv.${master.level}`);
   }
@@ -269,14 +269,16 @@ const runtime=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js')
   for(const [id,want] of Object.entries(SET)){
     const d=id==='grievous_lady_hell'?'MASTER':'HELL',song=all.find(x=>x.songId===id),c=song&&song.difficulties[d],f=REWORKED_V3.includes(id)?'v3':'v2';
     const lvOf=formula=>L.chartLevel(c,{formula,songId:id,difficulty:d}).level;
-    check(`${id} の HELL は Lv.${want}(新しい測り方(${f})の値・譜面の数字と表示が同じ)`,!!c&&c.level===want&&L.shownLevel(id,d,c)===want&&lvOf(f)===want,
+    // 2026-12-22 から表示は社長が決めた一覧の値。測り方(${f})の値そのものが動いていないことは、ここで今までどおり見る
+    check(`${id} の HELL は ${f} で測ると Lv.${want}・譜面の数字と表示は決めた一覧の値`,!!c&&c.level===L.approvedLevel(id,d)&&L.shownLevel(id,d,c)===c.level&&lvOf(f)===want,
       c?`譜面 ${c.level} / 表示 ${L.shownLevel(id,d,c)} / ${f} ${lvOf(f)} / v1 ${lvOf('v1')}`:'譜面が無い');
   }
   // 2026-10-27 社長の値(表示の Lv. だけ上げた HELL 7譜面・譜面は1音も変えない): 譜面の数字と表示が社長の値で、式の値より上
   //   2026-12-10 r1210-090・092: 合算の測り方に付け直したとき「前の社長の値 × 合算で増えた割合 × 難易度ごとの合わせ」に置き直した(前は 48・44・43・44・44・35・32)
   {const BOSS={stay_with_me:50,stay_with_me_short:47,sad_song:45,six_eternel_remix:46,kiki_issen_short:45,mf_ichika_mix:38,toriko:32};
     for(const [base,want] of Object.entries(BOSS)){const id=`${base}_hell_debug`,song=all.find(x=>x.songId===id),c=song&&song.difficulties.HELL;
-      check(`${base} の HELL は社長の値 Lv.${want}(譜面の数字と表示が同じ・式の値より上)`,!!c&&c.level===want&&L.shownLevel(id,'HELL',c)===want&&L.shownLevel(base,'HELL',c)===want&&L.chartLevel(c,{formula:'v3',songId:id,difficulty:'HELL'}).level<want,
+      // 2026-12-22 社長「変えていい」→ 一覧の値に付け直した。前の社長の値(want)より下げてはいないことも見る
+      check(`${base} の HELL は決めた一覧の値(譜面の数字と表示が同じ・前の社長の値 Lv.${want} 以上)`,!!c&&c.level===L.approvedLevel(base,'HELL')&&L.shownLevel(id,'HELL',c)===c.level&&L.shownLevel(base,'HELL',c)===c.level&&c.level>=want,
         c?`譜面 ${c.level} / 表示 ${L.shownLevel(id,'HELL',c)} / v3 ${L.chartLevel(c,{formula:'v3',songId:id,difficulty:'HELL'}).level}`:'譜面が無い');}}
   // ② 押さえている手の側に来るノーツ: 右で押さえている間に右へ来るタップは数え、左へ来るタップは数えない
   const hold={type:'HOLD',lane:4,subLane:8,subLaneWidth:2,timeMs:1000,endTimeMs:3000};
@@ -286,6 +288,25 @@ const runtime=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js')
   const sameV1=chartStrain({notes:[hold,...taps(5)]},{formula:'v1'}),otherV1=chartStrain({notes:[hold,...taps(0)]},{formula:'v1'});
   check('② は新しい測り方だけで重くなる(前の測り方では足さない)',same.raw>sameV1.raw&&Math.abs(other.raw-otherV1.raw)<1e-9,
     `同じ側 v2 ${same.raw} / v1 ${sameV1.raw}・反対側 v2 ${other.raw} / v1 ${otherV1.raw}`);
+}
+
+// --- 5-2b. 2026-12-22 の付け直し(社長が一覧を見て決めた値・HELL の測り方 v5) ---
+{
+  const L=require('./rhythm-chart-level.js'),V=require('./rhythm-hell-level-v5.js'),A=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'rhythm-level-approved.json'),'utf8'));
+  const rt=L.loadRuntimeSongs(),off=[],down=[];let seen=0;
+  for(const [id,row] of Object.entries(A.levels)){const song=rt.RHYTHM_SONGS.find(x=>x.songId===id);
+    for(const [d,want] of Object.entries(row)){const c=d==='HELL'?rt.RHYTHM_HELL_CHARTS[id]:song&&song.difficulties[d];seen++;if(!c||c.level!==want)off.push(`${id}/${d} 決めた値 ${want}・譜面 ${c&&c.level}`);}
+    const hell=rt.RHYTHM_HELL_CHARTS[id];if(hell&&song&&hell.level<=song.difficulties.MASTER.level)down.push(id);}
+  check(`決めた一覧の ${seen}譜面は、譜面の数字がそのとおり`,seen>=120&&!off.length,off.slice(0,6).join(' / '));
+  check('HELL は同じ曲の MASTER より上',!down.length,down.join(' '));
+  const deinos=rt.RHYTHM_HELL_CHARTS.deinos_phainein,measured=L.chartLevel(deinos,{songId:'deinos_phainein',difficulty:'HELL'});
+  check('新しい HELL は v5 で測る(DEINOS PHAINEIN は計算どおり 93・動かす幅は12まで)',L.levelFormulaFor('some_new_song','HELL')==='v5'&&measured.level===93&&measured.level-measured.v3Level<=V.V5.CAP,`v3 ${measured.v3Level} → v5 ${measured.level}`);
+  const master=rt.RHYTHM_SONGS.find(x=>x.songId==='evans').difficulties.MASTER;
+  check('EASY〜MASTER の測り方は v3 のまま',L.levelFormulaFor('some_new_song','MASTER')==='v3'&&L.chartLevel(master,{difficulty:'MASTER'}).level===L.chartLevel(master,{difficulty:'MASTER',formula:'v3'}).level);
+  // 同じノーツの数でも、同じ手で空中と地上を行き来するほど上がる
+  const tap=(t,sub,sky)=>({type:'TAP',timeMs:t,lane:Math.floor(sub/2),subLane:sub,subLaneWidth:2,...(sky?{skyHeight:1}:{})});
+  const make=f=>({laneCount:6,notes:Array.from({length:240},(_,i)=>tap(1000+i*200,i%2?8:2,f(i)))}),still=make(i=>i%2===1),moving=make(i=>Math.floor(i/2)%2===1);
+  check('v5: 同じ手の空中⇔地上の行き来が多いほど上がる',V.hellFeatures(moving).handSwitch>V.hellFeatures(still).handSwitch&&L.chartLevel(moving,{difficulty:'HELL'}).v5.measured>L.chartLevel(still,{difficulty:'HELL'}).v5.measured);
 }
 
 // --- 5-3. 地上と空中の見分けにくさ(v3・2026-10-21 社長「見分けづらいってのが相当難易度高い」)。見分けにくい所は重く、指を離した位置への持ち上げ・下ろしは軽く ---
