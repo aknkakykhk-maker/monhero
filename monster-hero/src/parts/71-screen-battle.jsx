@@ -1652,6 +1652,17 @@ function AiCopyLifeBar({ hp, maxHp, narrow = false }) {
 // 攻撃の予測ダメージの札「攻N」(味方の枠と AIコピーで同じ見た目。2026-11-06 社長「ソラシドのコピーにも予測ダメージとか出して」で、味方の札をここへまとめた)。
 //   pending … 置く前の見込み(黄)・halved … 2枚目の半減(½)・tight … 古い盤面の細い枠(左右の余白を詰める)・soulPct … 魂格の上乗せ(%)
 //   印(data-*)は呼ぶ側が渡す(味方は data-tactics-damage-preview、コピーは data-ai-copy-damage-preview)
+// 天河の契りで、相方が引き受ける予定の印。🎯と同じ的を半分に割った絵(右半分が引き受けるぶん・左半分は薄い輪だけ)
+function AimShareMark() {
+  return (
+    <svg data-aim-share-mark viewBox="0 0 24 24" aria-hidden="true" className="inline-block h-[1.15em] w-[1.15em] shrink-0 align-[-0.2em]">
+      <path d="M10 2a10 10 0 0 0 0 20" fill="none" stroke="#fecaca" strokeWidth="2" strokeOpacity=".7"/>
+      <path d="M13 1.5a10.5 10.5 0 0 1 0 21Z" fill="#ef4444"/>
+      <path d="M13 5a7 7 0 0 1 0 14Z" fill="#fff"/>
+      <path d="M13 8.5a3.5 3.5 0 0 1 0 7Z" fill="#ef4444"/>
+    </svg>
+  );
+}
 function DamagePreviewChip({ dmg, pending = false, halved = false, tight = false, soulPct = 0, as = 'span', ...marks }) {
   const Tag = as;
   return (
@@ -4071,7 +4082,7 @@ function BattleScreen({
                 {tacticsNewLayout&&(previewDmg>0||previewGuard>0||copySlotDmg>0||slotAimHit||hateFlame)&&(<div data-tactics-slot-top-row className="absolute left-1 right-1.5 top-[20px] z-[63] flex h-[13px] items-center gap-1 pointer-events-none">
                   {hateFlame}
                   {(previewDmg>0||previewGuard>0||copySlotDmg>0)&&<div data-tactics-image-previews className="flex shrink-0 items-center gap-0.5">{previewDmg>0&&<DamagePreviewChip dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} data-tactics-damage-preview={previewDmg}/>}{copySlotDmg>0&&<DamagePreviewChip dmg={copySlotDmg} data-ai-copy-damage-preview={copySlotDmg}/>}{previewGuard>0&&<span data-tactics-guard-preview={previewGuard} className="rounded bg-emerald-600 px-1 py-0.5 text-[8px] font-black leading-none text-white shadow ring-1 ring-emerald-200">{isPendingGuardHalved?'½':''}守{previewGuard}</span>}</div>}
-                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">{slotAimHit.shared?'🎐':'🎯'}{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
+                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
                 </div>)}
                 {copyChip}
                 {/* 効果の光。吹き出しが出るたびに key が変わるので、同じ効果が続いても毎回光り直す。
@@ -4235,7 +4246,7 @@ function BattleScreen({
                             className="rounded bg-emerald-500 px-0.5 py-0.5 text-[8px] font-black leading-none text-black shadow ring-1 ring-emerald-100">{isPendingGuardHalved?'½':''}守{previewGuard}</div>)}
                           {previewDmg>0&&<DamagePreviewChip as="div" tight dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} soulPct={previewSoulPct} data-tactics-damage-preview={previewDmg}/>}
                           {slotAimHit&&(<div data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('・'):undefined}
-                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>{slotAimHit.shared?'🎐':'🎯'}{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
+                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
                         </div>
                       )}
                     </div>

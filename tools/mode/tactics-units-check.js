@@ -657,14 +657,14 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
       && hasScreen('const hit = plannedHitFor(slotIdx);')
       && hasScreen('const plannedDamageFor = (slotIdx) => plannedHitWithCover(slotIdx).taken;')
       && hasScreen('const plannedHit=plannedHitWithCover(aimedSlot);')
-      && hasScreen('const slotAimHit=slotAimed?plannedHitWithCover(i):null;'));
+      && hasScreen('const slotAimHit=slotAimed?plannedHitWithCover(i):(s&&aimedSlots.length>0?plannedSharedHit(i):null);'));
   check('予定ダメージは本番と同じ受け方を通る',
     hasScreen('const hit = resolveTacticsGuardedHit(raw, hits, guard, guardHits);')
       && hasScreen('guardHits = tacticsGuardHits(own.cards, hits);'));
   // ★連撃の予定は「1発ずつ」出す(2026-09-22 ユーザー指示)。合計だけだと、1発いくつ来るのか、
   //   ガードで何発止まるのかが読めない。受けたあとの表示と同じ関数で割る
   check('連撃の予定は発ごとの量をそのまま出す',
-    hasScreen('parts: hits > 1 ? scaleTacticsHitAmounts((hit.amounts || []).filter(value => value > 0), taken) : [taken] };'));
+    hasScreen('parts: hits > 1 ? scaleTacticsHitAmounts((hit.amounts || []).filter(value => value > 0), taken) : [taken], share };'));
   // ★止まった発(0)は数字を出さない。数字の数＝これから食らう回数
   check('止まった発は数に入れない', hasScreen('.filter(value => value > 0), taken)'));
   // ★間合いをずらされた技は威力が落ちる。枠ごとの計算がどこか1つでも元の intent を
@@ -703,7 +703,7 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
   //   いちばん知りたいのは「結局いくつ食らうか」なので、合計を先に読ませる
   check('狙われている枠にその子の予定ダメージを出す',
     hasScreen('data-tactics-aimed-damage={slotAimHit.taken}')
-      && hasScreen("<span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>")
+      && hasScreen("<span>{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>")
       && hasScreen("{slotAimHit.parts.length>1&&<span className=\"text-[7px] font-bold text-red-200/90\">{slotAimHit.parts.join('・')}</span>}"));
   // ★枠の中に出すものは**1本の縦積み**に入れる(2026-09-23 ユーザー指摘「表示が被ってて見えない」)。
   //   それまでは札ごとに top-0 / top-[18px] / top-[21px] と上からの距離で避けていて、

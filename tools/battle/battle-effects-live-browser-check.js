@@ -53,7 +53,7 @@ const PARTY_A = ['Orihime', 'Suezo', 'Kyubi', 'Golem'], PARTY_B = ['Suezo', 'Ori
     const share = await enemyTurn(0, `g('writeOrihime')('partner','0',3);`);
     check('分け合い: 相方との間合いの差が3なら、2体で半分ずつ受ける(合計は同じ)', lost(alone, 0) > 0 && lost(alone, 3) === 0 && lost(share, 3) > 0 && Math.abs(lost(share, 0) - lost(share, 3)) <= 1 && Math.abs(lost(share, 0) + lost(share, 3) - lost(alone, 0)) <= 1, `前 ${lost(alone, 0)} / 分けて ${lost(share, 0)}+${lost(share, 3)}`);
     await start(PARTY_A);
-    const plan = await op(`${AIM}g('writeOrihime')('partner','0',3);await aim(0);await wait(400);return [...document.querySelectorAll('[data-tactics-aimed-damage]')].map(e=>[e.closest('[data-slot-index]')?.dataset.slotIndex||e.parentElement.closest('[data-slot-index]')?.dataset.slotIndex,Number(e.dataset.tacticsAimedDamage),/🎐/.test(e.textContent)]);`);
+    const plan = await op(`${AIM}g('writeOrihime')('partner','0',3);await aim(0);await wait(400);return [...document.querySelectorAll('[data-tactics-aimed-damage]')].map(e=>[e.closest('[data-slot-index]')?.dataset.slotIndex||e.parentElement.closest('[data-slot-index]')?.dataset.slotIndex,Number(e.dataset.tacticsAimedDamage),!!e.querySelector('[data-aim-share-mark]')]);`);
     const at = (i) => (plan.find((p) => Number(p[0]) === i) || [])[1];
     check('分け合い: 予定の量が、狙われた子と相方の両方の枠に出る', at(0) === lost(share, 0) && at(3) === lost(share, 3) && plan.some((p) => Number(p[0]) === 3 && p[2]), JSON.stringify(plan));
     const guts = await enemyTurn(0, `g('writeOrihime')('partner','0',3);g('commitTacticsUnits')(g('tacticsUnitsRef').current.map((u,i)=>i===3?{...u,hp:10}:u));const now=g('tacticsExLiveRef').current.now;
