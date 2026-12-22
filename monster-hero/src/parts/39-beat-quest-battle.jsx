@@ -615,13 +615,13 @@ const BeatQuestScene = ({ b, onDone }) => {
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
   // 技の演出の共通の部品(バトル部)への継ぎ目。部品があるときだけ、当たる時刻・敵の絵・光をそちらに任せる。無い・使えないときは今までの場面のまま
-  const fxKit = polish && !floriel && last.k !== 'heal' ? beatQuestFxKit() : null;
+  const fxKit = polish && last.k !== 'heal' ? beatQuestFxKit() : null;
   const fxRef = React.useRef(null);
   const sceneMs = polish ? (ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS) / spd + BEAT_QUEST_POLISH_HOLD : ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
   React.useLayoutEffect(() => {
     if (!fxKit) return undefined;
     const el = rootRef.current; let run = null;
-    try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko, shown }); } catch (e) { run = null; }
+    try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko, shown, flo: floriel ? { unique: floriel.unique || big } : null }); } catch (e) { run = null; }
     if (!run) return undefined;
     fxRef.current = run; el.classList.add('bqx');
     const r0 = 1350 / run.hit; const anims = el.getAnimations({ subtree: true }); anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = r0; });
@@ -688,10 +688,13 @@ const BeatQuestScene = ({ b, onDone }) => {
         </div>
         {floriel?.unique ? <i className="bq-floriel-charge" aria-hidden="true" /> : null}
         {last.k === 'heal' ? bloom : null}
+        {polish && last.k === 'heal' ? <div className="bqp-hurt all heal">
+          {b.members.map((m, i) => (m.hp > 0 ? <div key={i} className="hw" style={{ '--k': i }}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className="h" /><i className="painted-hit" /></div> : null))}
+        </div> : null}
         {polish && last.k === 'foe' ? <div className={`bqp-hurt${last.target === 'all' ? ' all' : ''}`}>
           {b.members.map((m, i) => ((last.target === 'all' || last.aim === i) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${last.v > 0 ? ' ouch' : ''}`} /> : null))}
         </div> : null}
-        {ally && who ? <BeatQuestSceneArt m={who} size={polish ? BEAT_QUEST_POLISH_ART : 280} attacking formFlash className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
+        {ally && who ? <BeatQuestSceneArt m={who} size={polish ? BEAT_QUEST_POLISH_ART : 280} attacking={!(fxKit && floriel)} formFlash={!(fxKit && floriel)} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
         {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
         {!floriel && !finishMark && (shown > 0 || last.k === 'heal') ? <i className="painted-hit" aria-hidden="true" /> : null}
         {last.k === 'ally' && last.crit && shown > 0 ? <i className="impact-flare" aria-hidden="true" /> : null}
@@ -705,6 +708,7 @@ const BeatQuestScene = ({ b, onDone }) => {
             {last.crit && shown > 0 ? (sup
               ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
               : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
+            {polish && big && !last.crit && shown > 0 ? <span className="critlbl n"><b>パーフェクト!</b></span> : null}
             <b className="num" ref={numRef}>0</b>
             {polish && split.notes > 0 ? <span className="bqp-brk">ノーツ <b>{split.notes.toLocaleString()}</b> ＋ フィニッシュ <b>{split.fin.toLocaleString()}</b></span> : null}
           </div> : null}
@@ -728,7 +732,7 @@ const BeatQuestScene = ({ b, onDone }) => {
           </div>
         ) : null}
       </div>
-      {big && who && !last.crit ? (
+      {big && who && !last.crit && !polish ? (
         <div className="cutin"><BeatQuestSceneArt m={who} attacking className="face" centered={false} /><b>パーフェクト!</b></div>
       ) : null}
       {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
@@ -2568,18 +2572,18 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main{display:flex;flex-direction:column;overflow:hidden;background:#3e2c1d}
 .bqp-field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:bqpf / size;background:#708364 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
 .bqp-field::after{content:'';position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#1b120ab0);pointer-events:none}
-.bqp-foe-art{position:absolute;right:-3cqw;top:max(74px,17cqh);width:70cqw;height:56cqh;filter:drop-shadow(0 10px 5px #1a120a66);transition:transform .35s ease-out;transform-origin:60% 80%}
+.bqp-foe-art{position:absolute;right:0;top:max(74px,17cqh);width:70cqw;height:56cqh;filter:drop-shadow(0 10px 5px #1a120a66);transition:transform .35s ease-out;transform-origin:60% 80%}
 .bqp-foe-art img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqp-foe-art img.down{opacity:.4;filter:grayscale(.8)}
-.bqp-field.foeturn .bqp-foe-art{transform:scale(1.13) translate(-5%,3%)}
+.bqp-field.foeturn .bqp-foe-art{transform:scale(1.08) translate(-4%,3%)}
 .bqp-allies{position:absolute;inset:0;z-index:1;pointer-events:none}
 .bqp-allies .f{position:absolute;bottom:0;transition:left .3s ease-out,height .3s ease-out,width .3s ease-out;filter:drop-shadow(0 6px 3px #1a120a80)}
 .bqp-allies .f img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqp-allies .f img.down{opacity:.45;filter:grayscale(.8)}
-.bqp-allies .p0{left:-4cqw;bottom:-7cqh;width:56cqw;height:57cqh;z-index:3}
+.bqp-allies .p0{left:0;bottom:1.5cqh;width:52cqw;height:51cqh;z-index:3} /* どの子も足もとまで見える(全31種を --gallery で確かめる) */
 .bqp-allies .p1{left:46cqw;bottom:15cqh;width:27cqw;height:25cqh;z-index:2}
 .bqp-allies .p2{left:71cqw;bottom:15cqh;width:27cqw;height:25cqh;z-index:2}
-.bqp-field.foeturn .p0{bottom:-3cqh;height:44cqh;width:50cqw}
+.bqp-field.foeturn .p0{height:46cqh;width:50cqw}
 .bqp-plate{position:absolute;z-index:4;left:0;right:0;top:0;padding:5px 10px 9px;background:linear-gradient(#20160dee,#20160dc4 70%,transparent);color:#fff3d6}
 .bqp-plate .nm{display:flex;align-items:center;gap:5px;margin:0;min-width:0}
 .bqp-plate .nm>b{font:900 20px/1.3 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -2654,13 +2658,14 @@ const BEAT_QUEST_POLISH_CSS = `
 @container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}}
 @container bqcamp (max-height:655px){
  .bqp-foe-art{top:56px;height:62cqh;width:62cqw}
- .bqp-allies .p0{height:58cqh;width:46cqw}
+ .bqp-allies .p0{height:55cqh;width:46cqw}
  .bqp-field .p1,.bqp-field .p2{display:none}
  .bqp-pred b{font-size:24px}
  .bqp-mem{padding-inline:6px}.bqp-mem .lf b{font-size:16px}
  .bqv-camp .bqp-main .bqb{min-height:46px}
  .bqp-plate .nm>b,.bqp-plate .hpn b{font-size:16px}
  .bqp-sub,.bqp-order{top:50px}
+ .bqp-order{right:auto;left:88px} /* 背の高い敵の顔に、番の順の顔が重ならない所へ */
  .bqp-next{top:78px;padding:3px 8px}.bqp-next:not(.now) :is(b,.bqv-dan){display:none}.bqp-next img{width:24px;height:24px}
  .bqp-next.now{padding:5px 12px}.bqp-next.now strong{font-size:24px}.bqp-next.now img{width:36px;height:36px}
  .bqv-camp .bqp-order .now img,.bqv-camp .bqp-order img.now{width:30px;height:30px}
@@ -2675,11 +2680,12 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
 .bqv-camp .bqp-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
 .bqv-camp .bqp-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
+.bqp-wide .bqp-order{left:auto;right:8px}
 .bqp-wide .bqp-foe-art{right:0;top:44px;width:52cqw;height:80cqh}
-.bqp-wide .bqp-allies .p0{left:-1cqw;bottom:-12cqh;width:36cqw;height:88cqh}
+.bqp-wide .bqp-allies .p0{left:0;bottom:2cqh;width:35cqw;height:74cqh}
 .bqp-wide .bqp-allies .p1{left:29cqw;width:15cqw;height:42cqh}
 .bqp-wide .bqp-allies .p2{left:41cqw;width:15cqw;height:42cqh}
-.bqp-wide .foeturn .p0{bottom:-6cqh;height:72cqh}
+.bqp-wide .foeturn .p0{height:68cqh}
 .bqp-wide .bqp-next:not(.now){left:auto;right:0;top:auto;bottom:5cqh}
 .bqp-wide .bqp-field .p1,.bqp-wide .bqp-field .p2{display:block;bottom:2cqh}
 .bqp-wide .bqp-pred{right:auto;left:29cqw;bottom:auto;top:52px;text-align:left}
@@ -2701,6 +2707,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqx-host canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 .mhqs.bqx :is(.painted-hit,.tech-mark,.impact-flare){display:none!important}
 .mhqs.bqx .hero{animation:none!important;opacity:1}
+.mhqs.bqx :is(.bq-floriel-bloom,.bq-floriel-charge,.bq-floriel-armed){display:none!important}
 .mhqs.bqx .field-bg{animation:none}
 .mhqs.bqx .shake{animation:none!important;will-change:transform}
 .mhqs.bqx .bqx-hide{visibility:hidden}
@@ -2784,7 +2791,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqp .field-bg{transform-origin:62% 38%;animation:bqpCam 2.4s ease-out both}
 @keyframes bqpCam{0%{transform:scale(1.02)}50%{transform:scale(1.1) translateX(1%)}56%{transform:scale(1.26) translateX(2%)}100%{transform:scale(1.2) translateX(2%)}}
 .mhqs.bqp .shake .foe{left:24cqw;right:-8cqw;top:15cqh;height:42cqh}
-.mhqs.bqp .hero{left:-16cqw;bottom:-7cqh;width:92cqw;height:62cqh;filter:drop-shadow(0 14px 6px #0008)}
+.mhqs.bqp .hero{left:-4cqw;bottom:1.5cqh;width:72cqw;height:54cqh;filter:drop-shadow(0 14px 6px #0008)}
 .mhqs.bqp .hero.m-dash{animation-name:mhqsEnter,bqpDash}
 .mhqs.bqp .hero.m-jump{animation-name:mhqsEnter,bqpJump}
 @keyframes bqpDash{0%{transform:none}22%{transform:translate(-5%,3%) rotate(-4deg)}48%{transform:translate(34%,-34%) scale(.72) rotate(7deg)}70%{transform:translate(28%,-28%) scale(.76)}100%{transform:none}}
@@ -2810,6 +2817,15 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqp .cutin{top:20%;height:18%}
 .mhqs.bqp .ko-stamp{left:50%;top:25%;font-size:min(22cqw,30cqh,100px)}
 .mhqs.bqp .impact-flare{display:none}
+/* 回復・支援: 効き目が届く全員を前に並べ、順に光って弾む。敵は出さない */
+.mhqs.bqp.mhqs-heal .shake>:is(.foe,.hero,.painted-hit){display:none}
+.mhqs.bqp.mhqs-heal .ui .foe,.mhqs.bqp.mhqs-heal .bqp-foe-nm{display:none}
+.mhqs.bqp .bqp-hurt.heal{bottom:12cqh;height:46cqh}
+.mhqs.bqp .bqp-hurt.heal .hw{position:relative;width:44cqw;margin:0 -6.5cqw;height:80%;align-self:flex-end;animation:bqpHeal .6s calc(1.25s + var(--k) * .1s) ease-out both}
+.mhqs.bqp .bqp-hurt.heal .hw:nth-child(2){height:92%;z-index:1}
+.mhqs.bqp .bqp-hurt.heal .h{width:100%;height:100%;margin:0}
+.mhqs.bqp .bqp-hurt.heal .hw .painted-hit{--fy:80%;--fy2:100%;left:50%;top:auto;bottom:-6%;width:130%;height:46%;transform:translateX(-50%);animation-delay:calc(1.2s + var(--k) * .1s)}
+@keyframes bqpHeal{0%{transform:none;filter:none}28%{transform:translateY(-7%) scale(.98,1.04);filter:brightness(1.5) saturate(1.1) drop-shadow(0 0 9px #9dffb0)}60%{transform:scale(1.03,.97)}100%{transform:none;filter:drop-shadow(0 0 0 #9dffb000)}}
 /* 敵の攻撃: 狙われた子を手前に大きく */
 .mhqs.bqp.mhqs-foe .shake .foe{left:12cqw;right:-4cqw;top:12cqh;height:46cqh}
 .mhqs.bqp .foe img.art.m-lunge{animation:bqpLunge 1.1s .5s ease-in-out both}
@@ -2824,12 +2840,12 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqp .pm{flex-direction:row}
 .mhqs.bqp .pm img{width:30px;height:30px;flex:none}
 .mhqs.bqp .pm .hp{flex:1;width:auto;height:12px;border-radius:0;border:2px solid #c9a56a;background:#2b1d12}
-.mhqs.bqp.mhqs-foe .party .num,.mhqs.bqp.mhqs-heal .party .num{top:-37cqh;font:900 min(26cqw,calc(110cqw / var(--bqp-n)),32cqh)/.9 BqImpactDigits,'Arial Black',sans-serif;-webkit-text-stroke:.09em #3a0f0c;color:#ff8f74;animation:bqpNumC 1.05s 1.35s both}
-.mhqs.bqp.mhqs-heal .party .num{color:#b9ffb0;-webkit-text-stroke-color:#0f3a1c}
+.mhqs.bqp.mhqs-foe .party .num,.mhqs.bqp.mhqs-heal .party .num{top:-38cqh;font:900 min(26cqw,calc(110cqw / var(--bqp-n)),32cqh)/.9 BqImpactDigits,'Arial Black',sans-serif;-webkit-text-stroke:.09em #3a0f0c;color:#ff8f74;animation:bqpNumC 1.05s 1.35s both}
+.mhqs.bqp.mhqs-heal .party .num{top:-55cqh;color:#b9ffb0;-webkit-text-stroke-color:#0f3a1c}
 @keyframes bqpNumC{0%{transform:translate(-50%,-50%) scale(2.1);opacity:0}12%{transform:translate(-50%,-50%) scale(.86);opacity:1}24%{transform:translate(-50%,-50%) scale(1.1)}36%,100%{transform:translate(-50%,-50%);opacity:1}}
 @container bqps (min-aspect-ratio:1/1){
  .mhqs.bqp .shake .foe,.mhqs.bqp.mhqs-foe .shake .foe{left:44cqw;right:2cqw;top:20cqh;height:74cqh}
- .mhqs.bqp .hero{left:-2cqw;bottom:-16cqh;width:50cqw;height:96cqh}
+ .mhqs.bqp .hero{left:0;bottom:1cqh;width:42cqw;height:84cqh}
  .mhqs.bqp .hit-readout{top:74%!important;right:34cqw}
  .mhqs.bqp .bqp-foe-nm{left:auto;right:14px;top:calc(8px + var(--mh-sa-top,0px))}
  .mhqs.bqp .ui .foe .hp{left:52cqw;top:calc(25px + var(--mh-sa-top,0px))}
@@ -2837,8 +2853,11 @@ const BEAT_QUEST_POLISH_CSS = `
  .mhqs.bqp .bqp-hurt{right:46cqw;height:70cqh;bottom:12cqh}
  .mhqs.bqp .bqp-hurt .h{width:44cqw}
  .mhqs.bqp .bqp-hurt.all .h{width:22cqw;margin:0 -2.4cqw}
+ .mhqs.bqp .bqp-hurt.heal{right:0}.mhqs.bqp .bqp-hurt.heal .hw{width:26cqw;margin:0}.mhqs.bqp .bqp-hurt.heal .h{width:100%;margin:0}
  .mhqs.bqp .cutin{top:26%;height:30%}
- .mhqs.bqp.mhqs-foe .party .num,.mhqs.bqp.mhqs-heal .party .num{top:-54cqh;font-size:min(20cqw,30cqh)}
+ .mhqs.bqp.mhqs-foe .party .num{top:-54cqh;font-size:min(20cqw,30cqh)}
+ .mhqs.bqp.mhqs-heal .party .num{top:-74cqh;font-size:min(16cqw,24cqh)}
+ .mhqs.bqp .bqp-hurt.heal{height:62cqh}
 }
 @media(prefers-reduced-motion:reduce){.mhqs.bqp .field-bg,.mhqs.bqp .bqp-hurt .ouch,.bqp-pred{animation:none!important}.mhqs.bqp .hit-readout .num,.mhqs.bqp .party .num{animation:bqShowNumber .01s 1.35s both!important}}
 `;

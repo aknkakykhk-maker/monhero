@@ -642,6 +642,13 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short{flex-basis:64px}
 @media (max-width:340px){.mhqg-equip-hint{display:none}}
 
+/* 背の低い縦画面では、選んでいる間は枠を小さくして、見比べる中身(今・候補)を最初から見せる */
+@media(orientation:portrait) and (max-height:699px){
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short[data-beat-quest-gear-hero]{display:none}
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{padding-block:4px 6px;row-gap:2px}
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots .mhqg-tile{width:44px;height:44px;min-height:0;aspect-ratio:auto}
+ .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots :is(p,.pv){display:none}
+}
 /* 背の高い画面では、装備を選んでいる間もマスモンを大きいまま見せる(前は 64px まで縮んだ) */
 @media(orientation:portrait) and (min-height:700px){
  .mhqg[data-beat-quest-gear=loadout][data-quest-equip-mode]>.mhqg-hero.short[data-beat-quest-gear-hero]{flex:0 0 clamp(120px,20dvh,190px)}

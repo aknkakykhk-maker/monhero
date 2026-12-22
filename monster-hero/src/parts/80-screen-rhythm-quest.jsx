@@ -1737,6 +1737,138 @@ const BeatQuestStorySaveWarning = ({ last }) => last?.storySaveFailed ? (
     第{last.story}話の進行を保存できませんでした
   </div>
 ) : null;
+// ── 色と音が戻る地図(社長 12/22・いまの場所の絵だけで作る)。第1章だけ。ほかの章は番号の地図のまま ──
+// 場所の絵を1本の道につなぐ。まだの場所は色あせ、クリアした場所は色が戻る。相棒は今の立ち絵のまま弾んで進む(歩く動きは使わない)
+// 重さ: 色あせ・つなぎ目・道は、場所ごとに1回だけ1枚の絵へ焼く(毎コマ計算しない)。焼くのは見えている場所のとなりまで
+const BEAT_QUEST_ROADS = Object.freeze({ 1: Object.freeze([
+  Object.freeze({ ep: 1, pic: 'images/story-bg/bq_castle_cellar.jpg', y: 0.72 }),
+  Object.freeze({ ep: 2, pic: 'images/ui/beat-quest-battle/battle-bg.png', y: 0.86, train: 'c1_gate' }),
+  Object.freeze({ ep: 3, pic: 'images/story-bg/bq_village_day.jpg', y: 0.8 }),
+  Object.freeze({ ep: 4, pic: 'images/story-bg/bq_windmill_hill.jpg', y: 0.7, train: 'c1_windmill' }),
+  Object.freeze({ ep: 5, pic: 'images/story-bg/bq_wheat_maze.jpg', y: 0.7, train: 'c1_wheat' }),
+  Object.freeze({ ep: 6, pic: 'images/story-bg/bq_inn_room.jpg', y: 0.7 }),
+  Object.freeze({ ep: 7, pic: 'images/story-bg/bq_whisper_cave.jpg', y: 0.7, train: 'c1_cave' }),
+  Object.freeze({ ep: 8, pic: 'images/story-bg/bq_watchtower.jpg', y: 0.75 }),
+  Object.freeze({ ep: 9, pic: 'images/story-bg/bq_village_night.jpg', y: 0.8 }),
+  Object.freeze({ ep: 10, pic: 'images/story-bg/bq_great_rock.jpg', y: 0.75 }),
+]) });
+const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8 }) }); // 道の終わりに見える、次の章の入り口
+const BEAT_QUEST_ROAD_DIRT = 'images/story-bg/bq_wheat_maze.jpg'; // 足もとの道は、麦畑の絵の土の道から取る
+const BEAT_QUEST_ROAD_SEEN = { cleared: null }; // 前に地図で見た時のクリア(保存しない)。戦いから戻って増えていたら、色が戻る場面を出す
+const beatQuestRoadArt = new Map(); // key → Promise<url|null>
+const beatQuestRoadLoad = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+// 1つの場所を焼く。w・h は出す大きさ(px)、over は左右のとなりと重なる幅
+const beatQuestRoadBake = (pic, y, w, h, over, gray) => {
+  const key = [pic, w, h, over, gray ? 'g' : 'c'].join('|');
+  if (beatQuestRoadArt.has(key)) return beatQuestRoadArt.get(key);
+  const job = (async () => {
+    const [im, dirt] = await Promise.all([beatQuestRoadLoad(pic), beatQuestRoadLoad(BEAT_QUEST_ROAD_DIRT)]);
+    if (!im) return null;
+    const z = Math.min(1.6, 900 / h), W = Math.round(w * z), H = Math.round(h * z), O = over * z, c = document.createElement('canvas');
+    c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k;
+    x.drawImage(im, (W - iw) / 2, (H - ih) * y, iw, ih);
+    // 足もとの道: どの場所でも同じ高さで続く。上のふちは草むらのようにぎざぎざにする
+    if (dirt) {
+      const d = document.createElement('canvas'); d.width = W; d.height = Math.round(H * 0.25); const g = d.getContext('2d'), sw = dirt.naturalWidth * 0.3, sh = dirt.naturalHeight * 0.26, tw = d.height * sw / sh;
+      for (let i = 0; i * tw < W; i++) { g.save(); g.translate(i * tw + (i % 2 ? tw : 0), 0); g.scale(i % 2 ? -1 : 1, 1); g.drawImage(dirt, dirt.naturalWidth * 0.35, dirt.naturalHeight * 0.72, sw, sh, 0, 0, tw + 1, d.height); g.restore(); }
+      g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.moveTo(0, d.height); g.lineTo(0, d.height * 0.22);
+      // 左右のはしで同じ高さになる波(となりの道とつながる)
+      for (let i = 0; i <= 60; i++) { const u = i / 60; g.lineTo(W * u, d.height * (0.22 + 0.05 * Math.sin(u * Math.PI * 6) + 0.025 * Math.sin(u * Math.PI * 22))); }
+      g.lineTo(W, d.height); g.closePath(); g.shadowBlur = 0; g.fill();
+      x.save(); x.shadowColor = 'rgba(40,24,10,.55)'; x.shadowBlur = 10 * z; x.shadowOffsetY = -2 * z; x.drawImage(d, 0, H - d.height); x.restore(); d.width = 1; d.height = 1;
+    }
+    if (gray) { try { x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.globalAlpha = 0.93; x.fillRect(0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.fillStyle = '#aeb2bd'; x.fillRect(0, 0, W, H); } finally { x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; } }
+    // つなぎ目: 道はそのまま続け、左のはしだけをぼかして、前の場所の上に重ねる(両方をぼかすと、重なりが暗く透ける)
+    const m = document.createElement('canvas'); m.width = W; m.height = H; const q = m.getContext('2d'), e = q.createLinearGradient(0, 0, W, 0), a = O / W;
+    e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(a, '#000'); e.addColorStop(1, '#000'); q.fillStyle = e; q.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-over'; m.width = 1; m.height = 1;
+    return new Promise((ok) => { try { c.toBlob((b) => { const u = b ? URL.createObjectURL(b) : null; c.width = 1; c.height = 1; ok(u); }, 'image/webp', 0.9); } catch (_) { c.width = 1; c.height = 1; ok(null); } });
+  })();
+  beatQuestRoadArt.set(key, job);
+  if (beatQuestRoadArt.size > 48) { const old = beatQuestRoadArt.keys().next().value; const op = beatQuestRoadArt.get(old); beatQuestRoadArt.delete(old); void op.then((u) => { if (u) URL.revokeObjectURL(u); }); }
+  return job;
+};
+const BeatQuestRoadTile = ({ n, i, size, clear, reveal, near }) => {
+  const { step, w, h, over } = size, [art, setArt] = React.useState({});
+  React.useEffect(() => {
+    if (!near || !h) return undefined; let alive = true;
+    void Promise.all([clear && !reveal ? null : beatQuestRoadBake(n.pic, n.y, w, h, over, true), clear || reveal ? beatQuestRoadBake(n.pic, n.y, w, h, over, false) : null]).then(([g, c]) => { if (alive) setArt({ g, c }); });
+    return () => { alive = false; };
+  }, [near, clear, reveal, w, h]);
+  return <div className="rt" data-clear={clear ? '1' : undefined} style={{ left: i * step - over / 2, width: w, height: h }}>
+    {near && !art.g && !art.c ? <img src={n.pic} alt="" draggable={false} className={`raw${clear ? '' : ' g'}`} /> : null}{/* 焼けるまでの間だけ、元の絵 */}
+    {near && art.g && (!clear || reveal) ? <img src={art.g} alt="" draggable={false} /> : null}
+    {near && art.c ? <img src={art.c} alt="" draggable={false} className={reveal ? 'back' : ''} /> : null}
+  </div>;
+};
+const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNextChapter }) => {
+  const box = React.useRef(null), world = React.useRef(null), pal = React.useRef(null), busy = React.useRef(null), at = React.useRef(null), first = React.useRef(true);
+  const [size, setSize] = React.useState({ step: 0, w: 0, h: 0, over: 0, vw: 0 });
+  const [view, setView] = React.useState(0); // まん中に見えている場所
+  const [play, setPlay] = React.useState(null); // { no, phase: 'back' | 'go' }
+  React.useLayoutEffect(() => {
+    const el = box.current; if (!el) return undefined;
+    const fit = () => { const h = el.clientHeight, vw = el.clientWidth; if (!h || !vw) return; const step = Math.round(Math.max(vw * 0.86, Math.min(h * 1.02, vw * 1.25))), over = Math.round(step * 0.16); // 下の札の高さで地図の高さが変わっても焼き直さない。いちばん高い時の大きさで焼き、下をそろえて上を切る
+      setSize((s) => (s.vw === vw && s.h >= h ? s : { step: s.vw === vw && s.step ? s.step : step, w: (s.vw === vw && s.step ? s.step : step) + (s.vw === vw && s.step ? s.over : over), h, over: s.vw === vw && s.step ? s.over : over, vw })); };
+    fit(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null; if (ro) ro.observe(el); return () => { if (ro) ro.disconnect(); };
+  }, []);
+  const no = cur && cur.ep ? cur.ep : cur && cur.train ? base + (road.find((r) => r.train === cur.train) || road[0]).ep : base + 1;
+  const idx = Math.max(0, road.findIndex((r) => base + r.ep === no));
+  const spotX = (i) => i * size.step + size.step * 0.36, camX = (i) => Math.max(0, Math.min(road.length * size.step + size.step * 0.8 - size.vw, i * size.step + size.step / 2 - size.vw / 2));
+  const cleared = p ? p.cleared : [];
+  const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+  const stop = () => { const b = busy.current; if (b) { busy.current = null; b(); } };
+  // 相棒と画面を i の場所へ。弾む数は進む長さで決める。押せば着いた形へ飛ぶ
+  const move = (i, ms, done) => {
+    const el = box.current, w = pal.current; if (!el || !w || !size.step) return;
+    stop(); const from = at.current == null ? i : at.current, x0 = spotX(from), x1 = spotX(i), s0 = el.scrollLeft, s1 = camX(i), hops = Math.max(2, Math.min(5, Math.round(Math.abs(x1 - x0) / 90))), dir = x1 >= x0 ? 1 : -1;
+    let raf = 0; const put = (u) => { const v = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) ** 2, k = v * hops, hop = u >= 1 ? 0 : Math.abs(Math.sin(k * Math.PI)); w.style.transform = `translate3d(${x0 + (x1 - x0) * v}px,${-hop * 26}px,0) rotate(${u >= 1 ? 0 : Math.sin(k * Math.PI * 2) * 5 * dir}deg) scale(${1 + 0.05 * (1 - hop) * (u < 1 ? 1 : 0)},${1 - 0.07 * (1 - hop) * (u < 1 ? 1 : 0)})`; el.scrollLeft = s0 + (s1 - s0) * v; };
+    const end = () => { cancelAnimationFrame(raf); busy.current = null; at.current = i; put(1); if (done) done(); };
+    if (!ms || reduced() || from === i && Math.abs(s1 - s0) < 2) { end(); return; }
+    const t0 = performance.now(), step = (t) => { const u = Math.min(1, (t - t0) / ms); if (u >= 1) { end(); return; } put(u); raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); busy.current = end;
+  };
+  // 戦いから戻って、クリアが1つ増えていたら: 色が戻る → 次の場所へ進む
+  const hold = React.useRef(false); // 色が戻る場面のあいだは、選んでいる話が替わっても動かさない
+  React.useLayoutEffect(() => {
+    if (!p || !size.step) return;
+    const seen = BEAT_QUEST_ROAD_SEEN.cleared, now = cleared.filter((x) => road.some((r) => base + r.ep === x)); BEAT_QUEST_ROAD_SEEN.cleared = cleared.slice();
+    const fresh = seen ? now.filter((x) => !seen.includes(x)) : [];
+    if (fresh.length === 1 && !play) { const i = road.findIndex((r) => base + r.ep === fresh[0]); at.current = i; hold.current = true; first.current = false; setSel({ ep: fresh[0] }); setPlay({ no: fresh[0], phase: 'wait' }); setView(i); requestAnimationFrame(() => { hold.current = false; move(i, 0); });
+      // 色つきの絵を焼き終えてから、輪を広げる
+      const r = road[i]; void Promise.all([true, false].map((g) => beatQuestRoadBake(r.pic, r.y, size.w, size.h, size.over, g))).then(() => setPlay((v) => (v && v.phase === 'wait' ? { ...v, phase: 'back' } : v))); }
+  }, [p, size.step]);
+  React.useEffect(() => {
+    if (!play) return undefined;
+    const i = road.findIndex((r) => base + r.ep === play.no), nx = road[i + 1];
+    if (play.phase === 'wait') { const t = setTimeout(() => setPlay({ ...play, phase: 'back' }), 1200); return () => clearTimeout(t); } // 焼けない端末でも止まらない
+    if (play.phase === 'back') { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile('audio/se-ms-fanfare.mp3'); const t = setTimeout(() => setPlay({ ...play, phase: 'go' }), 1500); return () => clearTimeout(t); }
+    const next = nx && beatQuestStoryOpenNo(p, base + nx.ep) ? base + nx.ep : 0; setPlay(null); if (next) setSel({ ep: next }); return undefined;
+  }, [play]);
+  React.useEffect(() => { if (!size.step || !p || play || hold.current) return; move(idx, first.current ? 0 : 1300); first.current = false; }, [idx, size.step, size.vw, play, !!p]);
+  React.useEffect(() => () => stop(), []);
+  const onScroll = () => { const el = box.current; if (!el || !size.step) return; const v = Math.round((el.scrollLeft + size.vw / 2 - size.step / 2) / size.step); if (v !== view) setView(v); };
+  const skip = () => { if (play) setPlay({ ...play, phase: 'go' }); else stop(); };
+  const m = beatQuestFieldParty(party, starter).members[0], allDone = road.every((r) => cleared.includes(base + r.ep));
+  return <div className="mhbq-map-area road-map" data-beat-quest-map-area data-beat-quest-road>
+    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{r.ep}</b></button>; })}</div>
+    <div className="road-view" ref={box} onScroll={onScroll} onPointerDown={skip}>
+      <div className="road-world" ref={world} style={{ opacity: p ? undefined : 0, width: road.length * size.step + size.step * 0.8 }}>
+        {road.map((r, i) => <BeatQuestRoadTile key={r.ep} n={r} i={i} size={size} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
+        {size.step && BEAT_QUEST_ROAD_NEXT[ch.chapter] ? <BeatQuestRoadTile n={BEAT_QUEST_ROAD_NEXT[ch.chapter]} i={road.length} size={size} near={view >= road.length - 2} clear={allDone} reveal={false} /> : null}
+        {size.step ? road.map((r, i) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e), on = !!(cur && cur.ep === e), info = ch.episodes.find((x) => x.no === r.ep), sp = r.train ? beatQuestTrainSpot(r.train) : null, spOpen = sp ? beatQuestTrainOpen(p, sp) : false;
+          return <React.Fragment key={r.ep}>
+            <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{r.ep}話{clear ? ' クリア' : open ? '' : ' まだ'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
+            {sp ? <button type="button" data-beat-quest-train={r.train} data-open={spOpen ? '1' : undefined} aria-pressed={!!(cur && cur.train === r.train)} className={`road-train${spOpen ? ' open' : ' lock'}`} style={{ left: i * size.step + Math.min(size.step * 0.76, size.step / 2 + size.vw / 2 - 86) }} onClick={() => setSel({ train: r.train })}><small>{spOpen ? '修行の場' : '修行(まだ)'}</small><b>{sp.name}</b></button> : null}
+          </React.Fragment>; }) : null}
+        {size.step ? <button type="button" className={`road-end${allDone ? ' open' : ''}`} style={{ left: road.length * size.step + size.step * 0.4 }} disabled={!allDone || !onNextChapter} onClick={onNextChapter || undefined}><small>{allDone ? '道はつづく' : 'この先'}</small><b>第{ch.chapter + 1}章へ{allDone && onNextChapter ? ' ▶' : ''}</b></button> : null}
+        {m ? <div className="road-pal" ref={pal} aria-hidden="true"><BeatQuestBody m={m} size={150} className="art" /></div> : null}
+      </div>
+    </div>
+    {play && play.phase === 'back' ? <p className="road-back" role="status">色と音が戻った！</p> : null}
+  </div>;
+};
 const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack }) => {
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
   const [trainFailed, setTrainFailed] = React.useState(false);
@@ -1792,7 +1924,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const spotOpen = spot ? beatQuestTrainOpen(p, spot) : false;
   const foe = ep ? BEAT_QUEST_STORY_FOES[epNo] : null;
   const lord = spotOpen ? beatQuestTrainLord(spot, trainLv) : null;
-  const compactTrain = spotOpen && ch.chapter >= 3;
+  const compactTrain = spotOpen && (ch.chapter >= 3 || !!BEAT_QUEST_ROADS[ch.chapter]); // 道の地図では、選んでいる間も場所の絵を見せる
   // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
   return (
@@ -1813,7 +1945,8 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
         ) : null}
       </div>
       {adventureTechOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={beatQuestFieldParty(party, starter)} equip={adventureEquip} onClose={() => setAdventureTechOpen(false)} /> : null}
-      <div className="mhbq-map-area" data-beat-quest-map-area>
+      {BEAT_QUEST_ROADS[ch.chapter] ? <BeatQuestRoadMap key={ch.chapter} road={BEAT_QUEST_ROADS[ch.chapter]} base={base} ch={ch} p={p} cur={cur} setSel={setSel} starter={starter} party={party}
+        onNextChapter={chList.some((c) => c.chapter === ch.chapter + 1) ? () => { setChPick(ch.chapter + 1); setSel(null); } : null} /> : <div className="mhbq-map-area" data-beat-quest-map-area>
         <img className="bg" src={map.terrain || (typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic)} alt="" draggable={false} />
         <BeatQuestMapRoad map={map} wide={false} harbor={ch.chapter === 2} />
         <BeatQuestMapRoad map={map} wide harbor={ch.chapter === 2} />
@@ -1838,7 +1971,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             </button>
           );
         })}
-      </div>
+      </div>}
       <div className={compactTrain ? 'mhbq-map-card mhbq-train-compact' : 'mhbq-map-card'} data-beat-quest-map-card>
         {/* 体験版の終わり: この章を全部クリアして、次の章が閉じているとき(地図の場所を隠さないよう、下の札の頭の帯) */}
         {nextClosed && done >= ch.episodes.length ? <div className="mhbq-map-cont" data-beat-quest-map-continue><small>第{ch.chapter}章 クリア</small><b>第{nextClosed}章につづく</b></div> : null}
@@ -2182,6 +2315,38 @@ const BEAT_QUEST_TRAVEL_CSS = `
   .mhbq-map-toolbar:has([data-beat-quest-map-ch="9"]) .chs button{min-height:28px}
 }
 .mhbq-map-toolbar .chs button[aria-pressed="true"]{color:#fff5d9;border-bottom-color:#d8bd82}
+.mhbq-map .road-map{display:flex;flex-direction:column;background:#2b2116;overflow:hidden}
+.road-dots{position:relative;flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));height:44px;padding:0 6px;background:#20160d}
+.road-dots::before{content:'';position:absolute;left:7%;right:7%;top:21px;height:3px;background:#8a7452}
+.road-dots button{position:relative;min-width:0;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.road-dots b{display:grid;place-items:center;width:25px;height:25px;border-radius:4px;border:2px solid #d8bd8b;background:#3a2b1e;color:#fff3d6;font-size:12px;font-weight:900;line-height:1}
+.road-dots .done b{background:#e9b949;color:#33200c;border-color:#fff0bf}.road-dots .open b{background:#c23a24;border-color:#ffe1a0}.road-dots .lock b{opacity:.75}
+.road-dots [aria-pressed="true"] b{outline:2px solid #fde047;outline-offset:2px}
+.road-view{position:relative;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+.road-view::-webkit-scrollbar{display:none}
+.road-world{position:relative;height:100%;background:#4c4338}
+.road-world .rt{position:absolute;bottom:0;pointer-events:none}
+.road-world .rt img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.road-world .rt img.raw{object-fit:cover}.road-world .rt img.raw.g{filter:grayscale(.93) brightness(.72)}
+.road-world .rt img.back{animation:roadBack 1.35s cubic-bezier(.4,0,.3,1) both}
+@keyframes roadBack{from{clip-path:circle(0 at 42% 82%)}to{clip-path:circle(125% at 42% 82%)}}
+.road-pal{position:absolute;z-index:4;left:0;bottom:7%;width:112px;height:clamp(84px,27%,128px);margin-left:-56px;will-change:transform;transform-origin:50% 100%;pointer-events:none}
+.road-pal::before{content:'';position:absolute;left:14%;right:14%;bottom:-5px;height:14px;background:radial-gradient(50% 50%,#120a04b0,#120a0455 60%,transparent)}
+.road-pal .art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(-1px -1px 0 #fff8dcb8)}
+.road-world :is(.road-sign,.road-train,.road-end){position:absolute;z-index:3;min-height:52px;min-width:120px;max-width:190px;padding:7px 14px 9px;border:0 solid transparent;background:none;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch;color:#fff3d6;font-family:inherit;text-align:center;filter:drop-shadow(0 4px 3px #1a100899);transform:translateX(-50%)}
+.road-world :is(.road-sign,.road-train,.road-end) small{display:block;font-size:11px;font-weight:800;line-height:1.3;color:#ffd98f}
+.road-world :is(.road-sign,.road-train,.road-end) b{display:block;font:900 16px/1.25 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;white-space:nowrap}
+.road-sign{top:7%}.road-train{bottom:34%}.road-end{top:30%}
+.road-train b{font-size:13px!important}
+.road-world .road-sign.done{border-image-source:url('images/ui/beat-quest-battle/battle-btn-act.png');border-image-slice:32 fill}
+.road-world .road-sign.open{border-image-source:url('images/ui/beat-quest-battle/battle-threat.png');animation:roadCall 1.8s ease-in-out infinite}
+.road-world :is(.road-sign.lock,.road-train.lock,.road-end:disabled){border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png')}
+.road-world :is(.road-sign,.road-train)[aria-pressed="true"]{outline:2px solid #fde047;outline-offset:1px}
+.road-world :is(.road-sign,.road-train,.road-end):active{transform:translate(-50%,3px)}
+@keyframes roadCall{50%{transform:translate(-50%,-5px)}}
+.road-back{position:absolute;z-index:6;left:50%;top:30%;margin:0;padding:8px 20px;transform:translateX(-50%);white-space:nowrap;color:#fff3d6;font:900 20px/1.3 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-prediction.png') 24 fill / 12px / 0 stretch;pointer-events:none;animation:roadSay 1.5s ease-out both}
+@keyframes roadSay{0%{opacity:0;transform:translate(-50%,10px)}18%,80%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.road-world .rt img.back,.road-world .road-sign.open,.road-back{animation:none}}
 .mhbq-map .mhbq-map-area .node{min-width:44px;min-height:44px}
 .mhbq-map .mhbq-map-area .node::before{inset:0}
 .mhbq-map .mhbq-map-area .node.ep b{border-color:#baa278;background:#594735;color:var(--旅白);box-shadow:0 2px 1px #312c22aa}

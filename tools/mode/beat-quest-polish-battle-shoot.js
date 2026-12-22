@@ -11,7 +11,7 @@ const OLD = A.includes('--old'), EP = Number(opt('--ep', 12)), VIDEO = A.include
 const MODE = opt('--mode', 'keep'), TAG = OLD ? 'before' : MODE, PORT = 9500 + Math.floor(Math.random() * 400);
 fs.mkdirSync(OUT, { recursive: true });
 // --fx … バトル部の技の演出(枝 claude/battle-fx-boost-proto)で撮る。部品は git から作業用の場所へ取り出すだけで、この枝には入れない
-const FX = A.includes('--fx'), FXREF = opt('--fx-ref', 'origin/claude/battle-fx-boost-proto'), FXDIR = FX ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'bqfx-')) : '';
+const FX = A.includes('--fx'), FXREF = opt('--fx-ref', '26d48c19') /* 橋渡しの patch が合う版。部品が本体に入ったら捨てる */, FXDIR = FX ? fs.mkdtempSync(path.join(require('os').tmpdir(), 'bqfx-')) : '';
 if (FX) execFileSync('sh', ['-c', `git -C "${ROOT}" archive ${FXREF} tools/battle/fx-boost | tar -x -C "${FXDIR}"`]);
 const { chromium } = require('playwright');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
@@ -53,7 +53,7 @@ const INIT = (o) => {
       const D = path.join(FXDIR, 'tools/battle/fx-boost'), K = require(path.join(ROOT, 'tools/mode/beat-quest-fx-sample-kit.js'));
       await page.evaluate(([w, h]) => { window.__bqStage = { w, h }; }, [W, H]);
       await page.addScriptTag({ path: path.join(D, 'fx.js') }); await page.addScriptTag({ path: path.join(D, 'gl.js') });
-      await page.addScriptTag({ content: K.patch(fs.readFileSync(path.join(D, 'fx2.js'), 'utf8')) }); await page.evaluate(() => window.FX2.load()); await page.addScriptTag({ content: `(${K.kit})()` });
+      await page.addScriptTag({ content: K.patch(fs.readFileSync(path.join(D, 'fx2.js'), 'utf8')) }); await page.evaluate(() => window.FX2.load()); await page.addScriptTag({ content: `(${K.kit})()` }); await page.evaluate(() => window.__mhBeatQuestFx.prepare());
     }
     await page.evaluate(() => { window.__bqSe = []; if (typeof Audio_ === 'object') Audio_.fgPlaySeFile = (src) => { window.__bqSe.push([performance.now(), src, (window.__bqGain || {})[src] ?? 1]); return Promise.resolve(null); }; });
     let stopRec = null;
@@ -75,17 +75,33 @@ const INIT = (o) => {
       const b = beatQuestTurnStart({ party: { members }, boss: foe, tier: 2, equip: null, progression: true });
       b.run = { step: step === 0 ? plan.length - 1 : 0, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 2 };
       if (o.techs.length) b.members.forEach((m, i) => { if (o.techs[i]) m.techs = [o.techs[i], ...m.techs.filter((x) => x !== o.techs[i])].slice(0, 4); });
+      if (o.healer) b.members.forEach((m) => { m.fx = { ...(m.fx || {}), healer: true }; });
       // --show … 見せる動画の並び: 敵の攻撃 → ふつうの技 → 必殺(クリティカル) → とどめ。乱数の種で決める(計算は変えない)
       if (o.show) for (let sd = 1; sd < 9000; sd++) { const roll = (i) => beatQuestHash(`crit|${sd}|${ep}||${b.run.step}|1|${i}|${i + 1}`) % 10000; if (roll(0) > 9000 && roll(1) < 200 && roll(2) > 9000) { b.run.seed = sd; break; } }
       if (o.crit) for (let sd = 1; sd < 9000; sd++) if (beatQuestHash(`crit|${sd}|${ep}||${b.run.step}|1|0|${b.queue && b.queue[0].who === 'foe' ? 1 : 0}`) % 10000 < 300) { b.run.seed = sd; break; }
       if (o.ko) b.foe = { ...b.foe, hp: 300 };
       if (o.dump) { const out = []; for (const sp of Object.keys(ALL_PLAYER_MONSTERS)) { const T = beatQuestTechsOf(sp) || []; if (T.length) out.push(sp + ':' + beatQuestElOf(sp) + ' ' + T.map((t) => t.id + t.name + '=' + beatQuestFxOf({ members: [{ sp }], foe: b.foe }, { k: 'ally', i: 0, tech: t.name }).elem).join(' ')); } window.__dump = out; }
       return BEAT_QUEST_STORE.update(() => ({ battle: b }));
-    }, [EP, SOLO, STEP, { crit: A.includes('--crit'), ko: A.includes('--ko'), show: SHOW, techs: opt('--techs', '').split(',').filter(Boolean), party: PARTY, dump: A.includes('--dump') }]);
+    }, [EP, SOLO, STEP, { crit: A.includes('--crit'), ko: A.includes('--ko'), show: SHOW, techs: opt('--techs', '').split(',').filter(Boolean), party: PARTY, healer: A.includes('--healer'), dump: A.includes('--dump') }]);
     await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }).catch(async () => { errs.push('戦いが出ない ' + (await page.evaluate(() => document.body.innerText.slice(0, 200)))); });
     await page.waitForTimeout(1700);
     const shot = (n) => page.screenshot({ path: path.join(OUT, `${n}-${sz}-${TAG}.png`) });
     if (A.includes('--dump')) { console.log((await page.evaluate(() => window.__dump)).join('\n')); await ctx.close(); return; }
+    // --gallery … 全部の種族を、番の子・控え・敵の3つの場所に立たせて、絵が切れる・札に隠れる子がいないかを1枚に並べる
+    if (A.includes('--gallery')) {
+      const all = await page.evaluate(() => Object.keys(ALL_PLAYER_MONSTERS).filter((sp) => (beatQuestTechsOf(sp) || []).length)); let i = 0; const bad = [];
+      const box = await page.evaluate(() => { const r = document.querySelector('.bqp-field').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; });
+      await page.addStyleTag({ content: '*{animation-duration:.001s!important;transition:none!important}.bqv-turn-cue{display:none!important}' });
+      for (const sp of all) {
+        const other = all[(i + 9) % all.length]; await page.evaluate(([a, b]) => BEAT_QUEST_STORE.update((s) => { const t = s.battle, q = t.queue.filter((x) => x.who === 'ally'); const ms = t.members.map((m, k) => ({ ...m, sp: k === q[0].i ? a : b, name: beatQuestMonName(k === q[0].i ? a : b) })); return { battle: { ...t, queue: q.length ? q : t.queue, members: ms, foe: { ...t.foe, sp: a, look: undefined, name: beatQuestMonName(a) } } }; }), [sp, other]);
+        await page.waitForTimeout(260); await page.waitForFunction(() => [...document.querySelectorAll('.bqp-field img')].every((x) => x.complete), null, { timeout: 4000 }).catch(() => {});
+        await page.screenshot({ path: path.join(OUT, `g${String(i).padStart(2, '0')}-${sp}-${sz}.png`), clip: box });
+        // 絵の、透明でない所の範囲を測り、戦場からはみ出した割合を出す
+        const r = await page.evaluate(() => { const f = document.querySelector('.bqp-field').getBoundingClientRect(), out = {}; for (const [k, q] of [['番の子', '.bqp-allies .p0 img'], ['敵', '.bqp-foe-art img']]) { const im = document.querySelector(q); if (!im || !im.naturalWidth) continue; const c = document.createElement('canvas'), n = 128; c.width = c.height = n; const x = c.getContext('2d'); x.drawImage(im, 0, 0, n, n); let d; try { d = x.getImageData(0, 0, n, n).data; } catch (_) { continue; } let a = n, b = n, e = 0, g = 0; for (let j = 0; j < n; j++) for (let i2 = 0; i2 < n; i2++) if (d[(j * n + i2) * 4 + 3] > 40) { a = Math.min(a, i2); e = Math.max(e, i2 + 1); b = Math.min(b, j); g = Math.max(g, j + 1); } const R = im.getBoundingClientRect(), z = Math.min(R.width / im.naturalWidth, R.height / im.naturalHeight), w = im.naturalWidth * z, h = im.naturalHeight * z, L = R.left + (R.width - w) / 2, T = R.bottom - h, X0 = L + a / n * w, X1 = L + e / n * w, Y0 = T + b / n * h, Y1 = T + g / n * h; out[k] = { 左: Math.round(Math.max(0, f.left - X0) / (X1 - X0) * 100), 右: Math.round(Math.max(0, X1 - f.right) / (X1 - X0) * 100), 下: Math.round(Math.max(0, Y1 - f.bottom) / (Y1 - Y0) * 100), 高さ: Math.round(Y1 - Y0) }; } return out; });
+        bad.push(`${sp} ${JSON.stringify(r)}`); i += 1;
+      }
+      fs.writeFileSync(path.join(OUT, `gallery-${sz}.txt`), bad.join('\n')); console.log(sz, all.length, '種'); await ctx.close(); return;
+    }
     // --perf … CPU 4倍の重さで、結果の場面のあいだのコマの間隔を測る(止め絵は撮らない)
     if (A.includes('--perf')) { const c = await ctx.newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await page.evaluate(() => { window.__d = []; window.__w = []; let p = null; const f = (t) => { const sc = !!document.querySelector('[data-beat-quest-scene]'); if (p && p.sc === sc) (sc ? window.__d : window.__w).push(t - p.t); p = { t, sc }; requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
     const turn = (rate, crit) => page.evaluate(async ([rt, c]) => {
