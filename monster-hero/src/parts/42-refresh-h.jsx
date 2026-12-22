@@ -52,16 +52,19 @@ function RfLifePic({ src, px, ...rest }) {
 }
 const rflDpr = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
 // 立ち絵1人: 見えている範囲だけを、出す大きさの2倍までの写しで出す(置き場所と見え方は AssistantLifeRoomFigure のまま)
-function RfLifeFigure({ who, src, p, look, onPress = null }) {
+// hop … 押した時の反応(表情 e・番号 n)。新しい表情は、切り出しが済むまで前の絵のまま待つ(消えて見えない)
+function RfLifeFigure({ who, src: src0, p, look, onPress = null, hop = null }) {
+  const src = hop ? assistantFullImage(who, hop.e) : src0;
   const c0 = Math.max(0, p.clip[0]), c1 = Math.max(0, p.clip[1]), h = Math.max(1, p.height), h2 = Math.max(1, h - c0 - c1);
   const t = Math.min(0.98, Math.max(0, Math.round(c0 / h * 200) / 200)), b = Math.max(t + 0.01, Math.min(1, Math.round((1 - c1 / h) * 200) / 200));
   const px = Math.max(64, Math.ceil(h2 * rflDpr() / 64) * 64); // 大きさは64刻み(少し変わるたびに作り直さない)
   const [url, setUrl] = React.useState(null);
   React.useEffect(() => { let live = true; rflPic(src, px, [t, b]).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px, t, b]);
+  const n = hop ? hop.n : 0;
   if (!url) return null;
-  if (url === src) return <AssistantLifeRoomFigure who={who} src={src} p={p} look={look} onPress={onPress}/>;
+  if (!url.startsWith('blob:')) return <AssistantLifeRoomFigure who={who} src={url} p={p} look={look} onPress={onPress} hop={n}/>;
   const top = h * t, hh = h * (b - t), at = (f) => Math.max(0, Math.min(1, (f * h - top) / hh));
-  return <AssistantLifeRoomFigure who={who} src={url} look={look} onPress={onPress} p={{ ...p, top: p.top + top, height: hh, clip: [0, 0], fade: p.fade ? [at(p.fade[0]), at(p.fade[1])] : p.fade }}/>;
+  return <AssistantLifeRoomFigure who={who} src={url} look={look} onPress={onPress} hop={n} p={{ ...p, top: p.top + top, height: hh, clip: [0, 0], fade: p.fade ? [at(p.fade[0]), at(p.fade[1])] : p.fade }}/>;
 }
 const RfLifeFace = ({ id, size = 44, className = '' }) => { const who = assistantById(id); return who ? <span className={`rfl-med${className ? ` ${className}` : ''}`} style={{ '--ac': who.accent || '#f472b6', width: size, height: size }}><RfLifePic src={assistantFaceSrc(who, null)} px={size > 48 ? 128 : 92}/></span> : null; };
 const rfMark = (t) => (homeRefreshOn() ? '' : t); // 題の頭の絵文字は、新しい見た目では付けない
@@ -406,6 +409,12 @@ ${RF_H} [data-rfl-graph]{background:radial-gradient(closest-side,#0000 99%,#0000
 [data-rfl-graph]>div::before{content:"";position:absolute;left:50%;top:50%;height:74%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:${RF_DISC} 50% 50%/102% no-repeat,#8a6a72;box-shadow:0 0 0 4px #e0ad45,0 0 0 6px #3a222c,0 10px 14px #0007}
 [data-rfl-graph] svg line:nth-child(2){stroke-width:6px;opacity:1}
 .rfl-line{display:block;white-space:normal;line-height:1.35}.rfl-line>span{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.rfl-poke{position:absolute;z-index:8;width:max-content;margin:0;padding:8px 13px;border:2px solid var(--ac);border-radius:14px;background:#fffaf5;color:#2a1720;font-size:13px;font-weight:900;line-height:1.4;word-break:auto-phrase;text-wrap:balance;pointer-events:none;translate:-50% 0;animation:rflPoke .22s ease-out both}
+.rfl-poke::after{content:"";position:absolute;left:calc(50% + var(--tx) - 7px);bottom:-8px;width:12px;height:12px;border:solid var(--ac);border-width:0 2px 2px 0;background:#fffaf5;transform:rotate(45deg)}.rfl-poke.low::after{bottom:auto;top:-8px;border-width:2px 0 0 2px}
+[data-assistant-life-roomview]:has(.rfl-poke) .rfl-zz{visibility:hidden}
+@keyframes rflPoke{0%{opacity:0;transform:translateY(5px) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes rflHop0{0%,100%{transform:none}35%{transform:translateY(-9px)}70%{transform:translateY(1px)}}@keyframes rflHop1{0%,100%{transform:none}35%{transform:translateY(-9px)}70%{transform:translateY(1px)}}
+.rfl-hop0{animation:rflHop0 .34s ease-out}.rfl-hop1{animation:rflHop1 .34s ease-out}@media(prefers-reduced-motion:reduce){.rfl-poke,.rfl-hop0,.rfl-hop1{animation:none}}
 .rfl-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rfl-pair{display:grid;justify-items:center;align-content:start;gap:5px;padding:10px 8px;border:3px solid transparent;border-radius:14px;color:#fff;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#a37686,#6b4756) border-box;box-shadow:0 0 0 1.5px #0a0d0c}
 .rfl-pair .fc{display:flex}.rfl-pair .fc>*+*{margin-left:-8px}.rfl-pair .nm{display:flex;flex-wrap:wrap;justify-content:center;font-size:13px;line-height:1.3}.rfl-pair>i{width:100%;height:9px;border-radius:5px;background:#0d070a;box-shadow:inset 0 1px 2px #000,0 0 0 1px #7d5867;overflow:hidden}.rfl-pair>i::before{content:"";display:block;width:calc(var(--v)*100%);height:100%;background:linear-gradient(#ffa9cb 45%,#e0568f 45%)}.rfl-pair small{display:flex;flex-wrap:wrap;justify-content:center;font-size:11px;line-height:1.35;color:#f0dde4}.rfl-pair .mhg-plate{margin-top:auto;min-height:44px}
