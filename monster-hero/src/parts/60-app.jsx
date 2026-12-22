@@ -5261,6 +5261,8 @@ function MonsterHeroGame() {
   useEffect(()=>{ if (!homeRefreshOn()||!riteWarmHere) return undefined; const id=setTimeout(riteWarm,350); return ()=>{ clearTimeout(id); riteCool(); }; },[riteWarmHere]);
   const riteSoulNext = gameState==='MASU_SOUL_RANK'&&soulRankSelectedId ? Math.min(5,(normalizeMasuProgression(masuMonsRef.current.find(m=>String(m.id)===String(soulRankSelectedId))||{}).soulRankStage||0)+1) : 0;
   useEffect(()=>{ if (homeRefreshOn()&&riteWarmHere) riteWarmSounds(gameState,riteSoulNext); },[gameState,riteWarmHere,riteSoulNext]); // 儀式の音の先読み
+  const enhanceSoundScreen = !homeRefreshOn() ? '' : gameState==='MASU_SOUL_TRAITS' ? gameState : masuMonDetail ? 'MASU_DETAIL' : '';
+  useEffect(()=>{ if (enhanceSoundScreen) riteWarmSounds(enhanceSoundScreen); },[enhanceSoundScreen]); // 固有技・魂格特性の強化の音も先に読む
   const TEMPLE_MON_CARD_STATES = ['MASU_FUSION','MASU_DONATION','MASU_OFFERING','MASU_REBIRTH','MASU_REINCARNATE','MASU_TRANSCENDENCE','MASU_SOUL_RANK'];
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
   // 1回のプレイの中で流れる画面。「まだ1度も戦っていない準備中」か「WAVEを終えたあと」かで曲を分ける。
@@ -10786,7 +10788,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    if (!homeRefreshOn()) Audio_.se.levelUp(); // 新しい画面は、光に合わせた音を 65-refresh-enhance.jsx が鳴らす
     return updatedMasu;
   };
 
@@ -10860,7 +10862,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    riteEnhanceSound('line');
     return updatedMasu;
   };
   // 固有技のオリジナル強化を確定。plan は { 種類id: 確定後の目盛り数 }。中身の検証は applyUniqueBoostPlan(だめなら保存しない)
@@ -10873,7 +10875,7 @@ function MonsterHeroGame() {
       storeSet('mh_masu_mons', next, false);
       return next;
     });
-    Audio_.se.levelUp();
+    riteEnhanceSound('line');
     return result.nextMasu;
   };
   // 魂格特性の強化を確定。未使用魂格Pは保存せず、最高初到達Lvと振り分けから毎回導出する。
@@ -10896,7 +10898,7 @@ function MonsterHeroGame() {
       setMasuMonDetail(prev=>prev&&String(prev.id)===String(masuId)?result.nextMasu:prev);
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
-      Audio_.se.levelUp();
+      riteEnhanceSound('line');
       return result;
     } catch {
       setSoulTraitError('魂格特性を保存できませんでした。魂格Pは消費していません。');
@@ -10932,7 +10934,7 @@ function MonsterHeroGame() {
       setSoulTraitRespecOpen(false);
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
-      Audio_.se.levelUp();
+      riteEnhanceSound('reset');
       return reset;
     } catch {
       setSoulTraitError('魂格再編を保存できませんでした。本・結晶・魂格Pは変更していません。');

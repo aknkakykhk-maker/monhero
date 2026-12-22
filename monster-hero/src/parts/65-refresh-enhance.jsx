@@ -46,11 +46,11 @@ const RefreshEnhanceRow = ({ row, pulse }) => <div className={`mh-enh-row${row.a
 // 画面の中身(見出しの下から足のボタンまで)。通常強化と超越強化で同じ形を使う。
 //   tone = 光の色(0 青 / 1 金)。tools = 下に並べるボタン。onApply は、保存できたら true(待つものでもよい)
 const RefreshEnhanceBody = ({ masu, base, points, planLeft, planUsed, apt, stats, unit, onUnit, power, nextPower, pointLabel = '強化P', tone = 1, lead, tools = [], notes = [], intro = null, scene = 'masuEnhance', commitText, commitProps = {}, onApply, onClear, emptyNote, pointProps = {}, unitProps = () => ({}) }) => {
-  const progress = normalizeMasuProgression(masu), lvl = masuBondLevelInfo(masu), [burst, setBurst] = useState({ n: 0, keys: [] }), quiet = useRef(() => {}), busy = useRef(false), alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; quiet.current(); }; }, []);
+  const progress = normalizeMasuProgression(masu), lvl = masuBondLevelInfo(masu), [burst, setBurst] = useState({ n: 0, keys: [] }), busy = useRef(false), alive = useRef(true);
+  useEffect(() => { alive.current = true; riteWarmSounds('MASU_ENHANCE'); return () => { alive.current = false; riteEnhanceQuiet(); }; }, []);
   const apply = async () => {
     if (busy.current) return; busy.current = true; // 保存を待つ間の二重押しを止める
-    try { const keys = [...apt, ...stats].filter((r) => r.added > 0).map((r) => r.id); if (!(await onApply()) || !alive.current) return; quiet.current(); quiet.current = riteSounds([[0, 'audio/se-bt-holy-hit.mp3'], [40, 'audio/se-ms-magic-s.mp3']]); setBurst((b) => ({ n: b.n + 1, keys })); } finally { busy.current = false; }
+    try { const keys = [...apt, ...stats].filter((r) => r.added > 0).map((r) => r.id); if (!(await onApply()) || !alive.current) return; riteEnhanceSound('enhance'); setBurst((b) => ({ n: b.n + 1, keys })); } finally { busy.current = false; }
   };
   const rows = (list) => list.map((r) => { const hit = burst.keys.includes(r.id); return <RefreshEnhanceRow key={`${r.id}:${hit ? burst.n : 0}`} row={r} pulse={hit}/>; });
   return <>
