@@ -121,12 +121,12 @@
     // 遊んでいるときの描き方: 演出は毎秒30回だけ描く(見せた動画と同じ。描かないコマは前の絵のまま)
     let last = -1e9; const live = (t) => { if (/nohp/.test(window.__fxOff || '')) el.hpB.style.transitionDuration = '0ms'; if (/halfrate/.test(window.__fxOff || '') && t >= last && t - last < 60 && t < R.len) return; if (t >= last && t - last < 30 && t < R.len) return; last = t; draw(t); };
     if (R.act) { // 使い回し: 必殺技の組み立てをふつうの技で使う → 1秒に縮める(当たりの前後は残す) / ふつうの技の組み立てを必殺技で使う → 溜めを0.3秒のばす
-      const nx = R.next || R.len - 100, M = !sc.unique && nx > 1010 ? (t) => FX2.speedMap(t, nx / 1000, I + Math.max(0, ...(R.hits || [])), stop, nx) : sc.unique && !R.unique ? (t) => (t < 0 ? t : t < I + 300 ? t * I / (I + 300) : t - 300) : null;
-      if (M) { const inv = (x) => { let a = 0, b = 4000; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (M(m) < x) a = m; else b = m; } return b; }, n2 = !sc.unique ? 1000 : nx + 300, d0 = draw, I2 = inv(I), l2 = (t) => { if (t >= last && t - last < 30 && t < n2 + 100) return; last = t; d0(M(t)); }; return { live: l2, atlas: c.atlas, ev: ev.map(([t, f]) => [LEAD + inv(t - LEAD), f]), se: R.se.map(([t, s, g]) => [LEAD + inv(t), s, g]), len: LEAD + n2 + 200, end: 0, next: n2, nextAt: 0, draw: (t) => d0(M(t)), hit: I2, number: I2 + 10, map: (ms, sp) => FX2.speedMap(ms, sp, I2, stop, n2) }; } }
+      const nx = R.next || R.len - 100, TG = !sc.unique && nx > 1010 ? 1000 : sc.unique && !R.unique ? nx + 300 : 0, FT = TG ? RECIPE.$fit(R, TG) : null, M = FT && FT.map;
+      if (M) { const inv = FT.inv, n2 = !sc.unique ? 1000 : nx + 300, d0 = draw, I2 = inv(I), l2 = (t) => { if (t >= last && t - last < 30 && t < n2 + 100) return; last = t; d0(M(t)); }; return { live: l2, atlas: c.atlas, ev: ev.map(([t, f]) => [LEAD + inv(t - LEAD), f]), se: R.se.map(([t, s, g]) => [LEAD + inv(t), s, g]), len: LEAD + n2 + 200, end: 0, next: n2, nextAt: 0, draw: (t) => d0(M(t)), hit: I2, number: I2 + 10, map: (ms, sp) => FX2.speedMap(ms, sp, I2, stop, n2) }; } }
     return { live, atlas: c.atlas, ev, se: R.se.map(([t, s, g]) => [LEAD + t, s, g]), len, end: R.end ? LEAD + R.end : 0, next: Math.min(R.next || R.len - 100, sc.unique ? 2395 : 1170), nextAt: R.next ? LEAD + R.next : 0, draw, hit: I, number: I + 10, map: (ms, sp) => FX2.speedMap(ms, sp, I + (R.stop > 0 && sc.unique ? stop : 0) * (Math.max(...(R.hits && R.hits.length ? R.hits : [0])) > 0 ? 1 : 0) + Math.max(0, ...(R.hits || [])), stop, Math.min(R.next || R.len - 100, sc.unique ? 2395 : 1170)) };
   }
   // 倍速: 当たりの前後(止め + 140ms)は1.6倍までしか速めず、そのぶん溜めと戻りを縮める。全体の長さは 本来の長さ ÷ 倍速 のまま
-  FX2.speedMap = (ms, sp, I, stop, next) => { if (sp <= 1.6 || ms < 0) return ms * Math.max(sp, 1); const B = next / sp, a = I - 20, b = I + stop + 140, L = b - a, im = Math.min(L / 1.6, B * .5), k = (next - L) / (B - im), t1 = a / k, t2 = t1 + im; return ms < t1 ? ms * k : ms < t2 ? a + (ms - t1) * L / im : b + (ms - t2) * k; };
+  FX2.speedMap = (...a) => RECIPE.$speed(...a); // 本体は acts.js
 
   // ================= 技ごとの組み立て =================
   // ---- フロリエルの変身(その場で流れる形・2026-12-22 社長「変身は画面変えずにその場でうまく流れるように」)----
