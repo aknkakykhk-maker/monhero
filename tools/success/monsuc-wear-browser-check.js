@@ -19,7 +19,7 @@ const WORN = { mua: 'mua_santa_2026', atsu: 'atsu_santa_2026', kiki: 'kiki_hallo
 // 出来事の途中の育成。芯の events.open が作るのと同じ形(pend)から、画面が出す view を作る
 const runOf = (aid, evId) => {
   const s = SUC.newRun({ id: `wear-${aid}`, species: 'Mocchi', aid, team: [], aidBondLv: 5, rankBeta3: true, assistFit: true, hpAssist3: true, uketsugu3: true });
-  const y = Number(evId.slice(-1)); s.turn = [0, 17, 29, 41][y] - (/oct/.test(evId) ? 2 : 0); // 10月か12月 s.debutWon = true; if (s.astory) s.astory.ep = 1; s.ev = { v: EV.VERSION, rolled: {}, seen: [], seasons: {}, pend: { id: evId, slot: 'start', turn: s.turn } };
+  const y = Number(evId.slice(-1)); s.turn = [0, 17, 29, 41][y] - (/oct/.test(evId) ? 2 : 0); /* 10月か12月 */ s.debutWon = true; if (s.astory) s.astory.ep = 1; s.ev = { v: EV.VERSION, rolled: {}, seen: [], seasons: {}, pend: { id: evId, slot: 'start', turn: s.turn } };
   const r = EV.open(s, 'start'); if (!r.out.ev || r.out.ev.id !== evId) throw new Error(`出来事を開けない ${evId}`);
   return { v: 1, id: s.id, s: r.state, wear: { aid, c: WORN[aid] || '' }, scn: 'hero', nick: 'もちまる', colors: [], from: { base: 'Mocchi' }, items: [], used: 0, phase: 'event', out: { ev: r.out.ev }, log: [], startAt: Date.now() };
 };
