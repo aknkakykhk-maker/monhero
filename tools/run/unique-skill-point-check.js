@@ -54,7 +54,7 @@ check('ダイヤと所持数は既存キーへまとめて保存し、失敗し�
   has("{ key:'mh_gold', before:beforeGold, next:nextGold },")
   && has("{ key:'mh_owned_items', before:beforeItems, next:nextItems },")
   && has('saveStoredValuesOrRollback(')
-  && has('const saved = await saveMarketBalances(gold, ownedItemsRef.current, purchase.gold, purchase.ownedItems, storeGet, storeSet);'));
+  && has('const saved = await saveMarketBalances(goldRef.current, ownedItemsRef.current, purchase.gold, purchase.ownedItems, storeGet, storeSet);'));
 
 // Lv30(上限)まで育ち、固有技が最大まで行っているマスモン
 const maxedMasu = {
