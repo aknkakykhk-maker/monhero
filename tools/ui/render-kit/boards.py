@@ -24,7 +24,7 @@ def planks(ww, hh, r, n, col, z=0, th=.5, gap=.05, jit=.07): # 横に張った�
         ys = np.linspace(lo, hi, 7); q = [(xw(y), y) for y in ys]+[(-xw(y), y) for y in ys[::-1]]
         v, f = prism(q, th, .09, 3); wood.add(v, f, col, T(0, 0, z), p=v*np.array([.25, .8, 1])+np.array([0, i*3, 0]), jit=jit)
 def nail(x, y, z, r=.24): v, f = lathe([(r, 0), (r*.95, .06), (r*.6, .14), (.001, .17)], 20); add(gold, (v, f), '#ffd873', x, y, z)
-WD = {'board': ('#f0c98a', '#96531f'), 'boardoff': ('#8d8a80', '#55534c'), 'foot': ('#7b4a26', '#4e2c15')}
+WD = {'board': ('#f0c98a', '#96531f'), 'boardoff': ('#8d8a80', '#55534c'), 'boardtag': ('#ffd257', '#c23a14'), 'foot': ('#7b4a26', '#4e2c15')}
 if NAME in WD: # 副の看板: 明るい板+濃い木の縁+真ちゅうの釘
     c0, c1 = WD[NAME]; b = .62; O = np.asarray(rrect(w-.1, h-.1, 1.0, 8)); I = np.asarray(rrect(w-.1-2*b, h-.1-2*b, .55, 8)); n = len(O)
     planks(w-.9, h-.9, .12, 1, c0, 0, .34, .06, .045)
@@ -74,12 +74,15 @@ elif NAME == 'band': # 上の帯: 濃い緑の布に金の縁取り、下に房�
     while x <= w/2+.01: add(gold, lathe([(.2, -.12), (.3, -.05), (.3, .05), (.2, .12)], 16), '#ffe08a', x, -h/2+.32, .2, ry=RX if 0 else math.pi/2); x += 3
 elif NAME == 'gauge': # 体力などの管: 金の縁+暗い溝
     O = rrect(w-.12, h-.12, h*.5-.07, 10); v, f = prism(O, .1, .03); add(dark, (v, f), '#0d1512'); ring(offset(O, .1), .14, .16, '#e9b64c')
+elif NAME in ('go', 'strip'): # 橙のうるしの横長の板(決める主ボタン / 友情タッグの帯)
+    O = np.asarray(rrect(w-.2, h-.2, 1.2 if NAME == 'go' else .9, 10)); v, f = prism(O, .5, .16, 3); wood.add(v, f, '#7a3f1a', T(0, 0, -.1), p=v*np.array([.3, 1, 1])); ring(offset(O, .2), .19, .48, '#ffcf5c'); v, f = prism(offset(O, .38), .42, .12, 4)
+    t = np.clip(v[:, 1:2]/h+.5, 0, 1); lac.add(v, f, mix('#e8480f', '#ff9a2e', t) if NAME == 'go' else mix('#7d1408', '#bf2a0c', t), T(0, 0, .12)); ring(offset(O, .68), .045, .55, '#ffe08a')
 elif NAME == 'desk': # 画面の下じき: 濃いくるみの板。字の下になるので静かに
     n = 9; ph = (h+.4)/n
     for i in range(n): v, f = box(w+3, ph-.07, .5, .1); wood.add(v, f, '#3b2517', T(R_(i), -h/2+ph*(i+.5)-.2, 0), p=v*np.array([.16, .7, 1])+np.array([0, i*4, 0]), jit=.1)
 elif NAME == 'talk': # 助手の吹き出し: 生成りの紙+細い金
     O = rrect(w-.1, h-.1, 1.0, 8); v, f = prism(O, .3, .1, 3); lac.add(v, f, '#fff6df', T()); ring(offset(O, .28), .055, .3, '#d9a24a')
-wood_m = material('wood', .5, grain={'board': .13, 'boardoff': .16, 'desk': .3}.get(NAME, .34), gscale=(.5, 1.5, 1.5), bump=.35 if NAME not in ('board', 'boardoff') else .2, wear=.35, coat=.12); gold_m = material('gold', .32, metal=.9, noise=.06, nscale=1.5); lac_m = material('lac', .5 if NAME != 'hero' else .42, grain=.16 if NAME == 'hero' else 0, gscale=(.12, .5, .5), coat=.25 if NAME == 'hero' else 0, noise=.06 if NAME != 'talk' else .02, nscale=1.2, bump=.12)
+wood_m = material('wood', .5, grain={'board': .13, 'boardoff': .16, 'boardtag': .08, 'desk': .3}.get(NAME, .34), gscale=(.5, 1.5, 1.5), bump=.35 if NAME not in ('board', 'boardoff') else .2, wear=.35, coat=.12); gold_m = material('gold', .32, metal=.9, noise=.06, nscale=1.5); lac_m = material('lac', .5 if NAME != 'hero' else .42, grain=.16 if NAME in ('hero', 'go') else 0, gscale=(.12, .5, .5), coat=.25 if NAME in ('hero', 'go', 'strip') else 0, noise=.06 if NAME != 'talk' else .02, nscale=1.2, bump=.12)
 for ms, m, s in ((wood, wood_m, True), (gold, gold_m, True), (lac, lac_m, True), (gloss, material('gloss', .15, coat=.8, spec=.8), False), (dark, material('dark', .5), False)):
     if ms.n: ms.build('m', m, s, split=.7)
 cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.sensor_fit = 'HORIZONTAL'; cam.ortho_scale = w; o = bpy.data.objects.new('c', cam); o.location = (0, .55 if NAME == 'hero' else 0, 20); sc.collection.objects.link(o); sc.camera = o

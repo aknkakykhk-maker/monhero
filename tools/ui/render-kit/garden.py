@@ -3,17 +3,17 @@
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from kit import *
 A = sys.argv[sys.argv.index('--')+1:]; SEA, TIME = A[0], A[1]; W, H, SPP = int(A[2]), int(A[3]), int(A[4])
-sc = reset(); R = rng
+sc = reset(); R = rng; SNOW[0] = SEA == 'winter'
 HAZE = {'day': '#bfe0f7', 'evening': '#f3b48c', 'night': '#3f56a0'}[TIME]
 hz = (HAZE, 17, 70, .8)
 G = {'spring': ('#5fb52c', '#a6e04a', '#dcf582'), 'summer': ('#3fa026', '#7ed038', '#bdee5c'), 'autumn': ('#7a7a22', '#b9a035', '#e6c855'), 'winter': ('#c9d8ea', '#eef5ff', '#ffffff')}[SEA]
 LEAF = {'spring': ('#e8699f', '#ffb3d2', '#ffe9f2'), 'summer': ('#1f7a2a', '#4fb63a', '#a4e35a'), 'autumn': ('#c2410c', '#f28a1e', '#ffd05a'), 'winter': ('#d6e4f5', '#f2f8ff', '#ffffff')}[SEA]
 BUSH = ('#1f6b2c', '#4aa53a', '#a3dc5c') if SEA != 'winter' else ('#5f8f7a', '#dfeaf6', '#ffffff')
 if SEA == 'autumn': BUSH = ('#5b6b1c', '#a08a2a', '#e8b04a')
-m_wood = material('wood', .55, grain=.38, bump=.5, wear=.5, haze=hz); m_wall = material('wall', .9, noise=.10, nscale=2.2, bump=.35, haze=hz)
-m_stone = material('stone', .85, noise=.28, nscale=5, bump=.6, haze=hz, wear=.35); m_tile = material('tile', .42, noise=.22, nscale=4, bump=.3, haze=hz, wear=.5, spec=.5)
+m_wood = material('wood', .55, grain=.38, bump=.5, wear=.5, haze=hz, snow=0.95); m_wall = material('wall', .9, noise=.10, nscale=2.2, bump=.35, haze=hz)
+m_stone = material('stone', .85, noise=.28, nscale=5, bump=.6, haze=hz, wear=.35, snow=0.9); m_tile = material('tile', .42, noise=.22, nscale=4, bump=.3, haze=hz, wear=.5, spec=.5, snow=0.78)
 m_leaf = material('leaf', .55, trans=.35, haze=hz); m_grass = material('grass', .5, trans=.5, haze=hz); m_ground = material('ground', .95, noise=.18, nscale=1.6, bump=.5, haze=hz)
-m_metal = material('metal', .4, metal=.85, noise=.2, haze=hz); m_plain = material('plain', .45, haze=hz); m_glow = material('glow', emit={'day': .55, 'evening': 3.2, 'night': 5}[TIME]); m_petal = material('petal', .45, trans=.3, haze=hz)
+m_metal = material('metal', .4, metal=.85, noise=.2, haze=hz, snow=1.0); m_plain = material('plain', .45, haze=hz); m_glow = material('glow', emit={'day': .55, 'evening': 3.2, 'night': 5}[TIME]); m_petal = material('petal', .45, trans=.3, haze=hz)
 m_water = material('water', .05, spec=.8); m_far = material('far', .95, noise=.2, nscale=1, bump=0, haze=(HAZE, 8, 60, .82))
 
 # ---- 地面 ----
@@ -41,8 +41,9 @@ def grass(n, x0, x1, y0, y1, h0, h1, w):
     t = np.clip(R.normal(.5, .22, n)+cl*.18, 0, 1)[:, None]; c0 = mix(G[0], G[1], t); c1 = mix(G[1], G[2], t); C = np.stack([c0*1.05, c0*1.05, c0*1.3, c0*1.3, c1*1.25], 1).reshape(-1, 3)
     N = np.repeat(np.c_[lean*1.2+np.c_[-np.sin(a), np.cos(a)]*.25, np.ones(n)], 5, 0); N /= np.linalg.norm(N, axis=1)[:, None]; return V, F, C, N
 g = Mesh()
+GK = .16 if SEA == 'winter' else 1 # 冬は雪から少しだけ草の先が出る
 for a in ((70000, -4.2, 4.2, -5.2, 3, .06, .15, .012), (90000, -6, 6, 1.5, 9.5, .07, .16, .015), (60000, -14, 14, 8, 26, .12, .3, .03)):
-    V, F, C, N = grass(*a); g.add(V, F, C, nr=N)
+    V, F, C, N = grass(int(a[0]*GK), *a[1:]); g.add(V, F, C, nr=N)
 g.build('grass', m_grass, usen=True)
 # 小石
 s = Mesh()
@@ -109,10 +110,15 @@ if SEA != 'winter':
     for _ in range(46): x = R.choice([-1, 1])*R.uniform(1.25, 2.6); y = R.uniform(-3.4, -.9); stem(x, y, R.uniform(.12, .3), FC[R.integers(5)], R.uniform(.045, .075))
     for _ in range(60): x = R.uniform(-4, 4); y = R.uniform(-1, 6); (stem(x, y, R.uniform(.1, .22), FC[R.integers(5)], R.uniform(.04, .06)) if pathmask(np.array(x), np.array(y)) < .05 else 0)
     # 花壇のチューリップ(家の前)
-    for i in range(15):
+    if SEA == 'summer':
+        for i in range(8): stem(-2.95+i*.23+R.normal(0, .02), 3.3+R.normal(0, .1), R.uniform(.42, .62), '#ffc21e', R.uniform(.075, .09), k=12)
+    for i in range(15 if SEA != 'summer' else 0):
         x = -3.05+i*.13+R.normal(0, .03); y = 3.25+R.normal(0, .16); z = float(hgt(x, y)); h = R.uniform(.26, .36); col = ['#ff4f8b', '#ffc02e', '#ff7a3c', '#ff9cc4'][i % 4] if SEA == 'spring' else FC[i % 5]
         v, f = tube([(x, y, z), (x, y, z+h)], .012, 6); ST.add(v, f, '#4f9a2e'); v, f = lathe([(.012, 0), (.06, .03), (.078, .09), (.066, .15), (.05, .175)], 10); PT.add(v, f, np.c_[v[:, 2:3]*0+1]*L3(col)*(.75+v[:, 2:3]*2.2), T(x, y, z+h))
         for s_ in (-1, 1): v = np.array([(0, 0, 0), (.05, .02, .12), (.085, 0, .26), (.02, -.02, .14)])*np.array([s_, 1, 1]); ST.add(v, [(0, 1, 2, 3)], '#5cad38', T(x, y, z))
+if SEA in ('spring', 'autumn'): # 散った花びら・落ち葉
+    for _ in range(150 if SEA == 'autumn' else 110):
+        x, y = R.normal(.9, 1.5), R.uniform(-3.5, 5); z = float(hgt(x, y))+.012+(.05 if pathmask(np.array(x), np.array(y)) < .3 else -.05); q = R.uniform(.035, .06)*(1.35 if SEA == 'autumn' else .8); v = np.array([(-1, 0, 0), (-.2, -.5, .12), (1, 0, .05), (-.2, .5, .12)])*q; ST.add(v, [(0, 1, 2, 3)], LEAF[R.integers(3)], T(x, y, z, rz=R.uniform(0, 6.3), rx=R.normal(0, .25)))
 ST.build('stem', m_leaf); PT.build('petal', m_petal, True)
 
 # ---- 家(軒を手前に向け、瓦の面と妻側の両方が見える向き) ----
@@ -233,7 +239,7 @@ cloud(-10.5, 60, 13.2, 2.5, 3); cloud(1.2, 64, 11.2, 2.0, 5); cloud(-2.5, 66, 15
 # ---- 光(左上の手前から。部品の光と同じ向き) ----
 KEY = (.52, .62, -.62)
 if TIME == 'day': sun(KEY, 4.3, '#fff0d0', 2.5); sun((-.6, -.2, -.5), .5, '#bcd8ff', 40); world('#6fb4ff', '#e6f4ff', .85)
-elif TIME == 'evening': sun((.72, .5, -.42), 4.2, '#ffb26a', 3); sun((-.5, .2, -.6), .7, '#b48cff', 40); world('#7a6bd0', '#ffc39a', .75)
+elif TIME == 'evening': sun((.72, .5, -.42), 4.2, '#ffc592', 3); sun((-.5, .2, -.6), .7, '#b48cff', 40); world('#7a6bd0', '#ffc39a', .75)
 else: sun(KEY, 2.3, '#a9c4ff', 4); sun((-.5, .4, -.6), .5, '#8a7bff', 40); world('#2b3f96', '#6f86d8', .62)
 if TIME != 'day':
     k = 1 if TIME == 'night' else .55

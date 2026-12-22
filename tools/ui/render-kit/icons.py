@@ -111,6 +111,29 @@ SET = [('rest', rest, (-1.0, .0, .42)), ('train', train, (.35, .35, .32)), ('sta
        ('cup', cup, (.28, 0, 0)), ('bag', bag, (-.05, -.25, 0)), ('look', look, (-.2, -.25, 0)), ('log', book, (-.3, .45, .12)), ('menu', menu, (-.2, -.2, 0)), ('pause', pause, (-.2, -.25, 0)),
        ('life', life, (-.1, -.25, 0)), ('stress', stress, (0, -.1, 0)), ('chu', chu, (-.1, -.2, 0)), ('nin', nin, (-.1, -.2, 0)), ('pow', pow_, (.35, .35, .32)), ('int', int_, (-.45, 0, .08)),
        ('hit', hit, (-.25, -.3, 0)), ('eva', eva, (-.15, -.3, .1)), ('def', def_, (-.1, -.3, 0)), ('swap', swap, (-.2, -.2, 0)), ('tag', tag, (-.1, -.2, 0)), ('peak', peak, (-.1, -.2, 0)), ('spring', spring, (-.3, -.25, .2))]
+# ---- トレーニングの丸(金の輪+能力の色のほうろう+道具)。 python icons.py -- 170 40 set=train ----
+def medal(c, fn, r):
+    M = cur[0]; put('gold', tubering(1.05, .13), GO, 0, 0, 0); put('gloss', cyl(1.05, .2, .04, 64), c, 0, 0, -.2); cur[0] = M@T(0, .04, .5, rx=r[0], ry=r[1], rz=r[2], s=.74); fn(); cur[0] = M
+def t_hill():
+    put('cloth', dome(np.array(bendc([(-1.1, -.75), (1.1, -.75), (.95, -.2), (.35, .5), (0, .62), (-.45, .1)])), .5), '#5cbf3f'); put('cloth', dome(np.array(bendc([(-.5, -.72), (.25, -.72), (.3, -.1), (.12, .5), (-.02, .5), (-.12, 0)])), .16), '#f0d29a', 0, 0, .4)
+    put('wood', cyl(.05, .95, .01, 12), '#8a5226', .05, .35, .3, rx=-RX); put('gloss', P([(0, 0), (.62, -.22), (0, -.45)][::-1], .08, .02), '#ff4a4a', .08, 1.28, .3)
+def t_log():
+    put('wood', cyl(.42, 1.7, .05, 36), '#a5632f', -.95, -.45, 0, ry=RX); put('wood', cyl(.36, .06, .02, 36), '#f0c98a', .74, -.45, 0, ry=RX); put('wood', cyl(.2, .08, .02, 30), '#d79a55', .74, -.45, 0, ry=RX)
+    M = cur[0]; cur[0] = M@T(-.12, .1, .42, rz=-.6, s=1.18); put('wood', cyl(.08, 1.5, .02, 16), '#c98a45', 0, -.25, 0, rx=-RX); put('steel', P([(-.78, .34), (-.62, .8), (-.5, 1.1), (.14, .94), (.14, .6)][::-1], .22, .08), '#e9f0ff', -.02, .1, -.1); put('gloss', P(rrect(.36, .46, .06), .3, .06), '#ff4a4a', .1, .9, -.14); cur[0] = M
+def t_puzzle():
+    for x, y, z, c, a in ((-.46, -.5, 0, '#3f9dff', .2), (.48, -.5, .05, '#ffc02e', -.15)): put('gloss', box(.82, .82, .82, .1), c, x, y, z, ry=a)
+    put('gloss', P([(-.5, -.42), (.5, -.42), (0, .5)], .7, .1), '#ff5a4a', 0, .42, -.3); put('gloss', P(star(.24, .5), .06, .02), '#ffffff', -.38, -.5, .44, ry=.2); put('gloss', cyl(.2, .06, .02), '#ffffff', .42, -.5, .46, ry=-.15)
+def t_nut():
+    for x, y, s, a in ((-.34, -.1, 1, .35), (.48, .12, .78, -.4)):
+        M = cur[0]; cur[0] = M@T(x, y, 0 if s == 1 else -.2, rz=a, s=s); put('gloss', ball(.55, 24, 16, (1, 1.2, 1)), '#c9702a', 0, -.15, 0); put('leather', ball(.62, 24, 14, (1, .62, 1)), '#7a4522', 0, .28, 0); put('wood', cyl(.08, .3, .02, 12), '#5e3417', 0, .6, 0, rx=-RX); cur[0] = M
+    put('gloss', dome([(.55*math.cos(u), .2*math.sin(u)) for u in np.linspace(0, 6.283, 20, endpoint=False)], .1), '#6fcf3f', .1, .78, .1, rz=.5)
+def t_rock():
+    v, f = ball(.92, 9, 7, (1.05, .9, .85)); n_ = np.random.default_rng(3); v = v*(1+n_.normal(0, .07, (len(v), 1))); v[np.linalg.norm(v[:, :2], axis=1) < 1e-3] = v[np.linalg.norm(v[:, :2], axis=1) < 1e-3].mean(0)*0+[0, 0, .75]*np.sign(v[np.linalg.norm(v[:, :2], axis=1) < 1e-3][:, 2:3])
+    MT['rock'][0].add(v, f, '#a7a4b5', cur[0]@T(0, -.05, 0)); put('gloss', P([(-.1, .7), (.12, .7), (.02, .28), (.24, .0), (.0, -.3), (-.12, .02), (-.16, .32)][::-1], .06, .01), '#3a3446', .05, 0, .74)
+mk('rock', rough=.8, noise=.25, nscale=4, bump=.5)
+if ONLY == ['set=train']:
+    ONLY = None; SET = [(n, (lambda c=c, fn=fn, r=r: medal(c, fn, r)), (0, 0, 0)) for n, c, fn, r in (('life', '#f3b62b', t_hill, (-.3, -.2, 0)), ('pow', '#e2503c', t_log, (-.3, -.45, 0)), ('wise', '#2fae6a', t_puzzle, (-.25, -.2, 0)), ('hit', '#e85a9c', hit, (-.25, -.3, 0)), ('eva', '#3f87e8', t_nut, (-.2, -.2, 0)), ('tough', '#7a6fe0', t_rock, (-.2, -.2, 0)))]; OUTN = 'train'
+else: OUTN = 'icons'
 if ONLY: SET = [x for x in SET if x[0] in ONLY]
 ROWS = -(-len(SET)//COLS); C = 2.6
 for i, (nm, fn, r) in enumerate(SET): cur[0] = T((i % COLS)*C, -(i//COLS)*C, 0, rx=r[0], ry=r[1], rz=r[2]); fn()
@@ -119,4 +142,4 @@ for k, (ms, a) in MT.items():
 W, H = min(COLS, len(SET)) if ROWS == 1 else COLS, ROWS
 cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = C*max(W, H); o = bpy.data.objects.new('c', cam); o.location = ((W-1)*C/2, -(H-1)*C/2, 30); sc.collection.objects.link(o); sc.camera = o
 sun((.5, -.62, -.75), 3.4, '#fff2dc', 6); sun((-.7, .3, -.5), .8, '#9fc0ff', 30); world('#dfe6f2', '#b48a5e', .8)
-render(OUT+'/icons.png', PX*W, PX*H, SPP, 'Standard'); open(OUT+'/icons.txt', 'w').write(' '.join(x[0] for x in SET))
+render(OUT+f'/{OUTN}.png', PX*W, PX*H, SPP, 'Standard'); open(OUT+f'/{OUTN}.txt', 'w').write(' '.join(x[0] for x in SET))
