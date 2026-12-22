@@ -13,7 +13,7 @@ const make = ({ delay = 0, silent = false, quiet = false } = {}) => {
     fgPlaySeFile: async (s, o) => {
       if (delay) await wait(delay);
       if (silent || (o.wanted && !o.wanted())) return null;
-      log.push(['play', s, o.db]);
+      log.push(['play', s, o.db, o.back]);
       return { stop: (sec) => log.push(['stop', s, sec]) };
     },
   };
@@ -45,6 +45,8 @@ const make = ({ delay = 0, silent = false, quiet = false } = {}) => {
   ok('長い音は、1秒より後でも止められる', t.log.some((x) => x[0] === 'stop' && x[1] === 'audio/se-win.mp3' && x[2] === 0.2));
   t = make(); t.K.home('su-step'); await wait(5);
   ok('HOME まわりの音が鳴る', t.n('play', 'su-step') === 1);
+  ok('homeSe は裏の周回でも呼ばれるので、裏の印(back)を付けて鳴らす。play は付けない', t.log.some((x) => x[0] === 'play' && x[3] === true));
+  t = make(); t.K.play('su-step'); await wait(5); ok('play に裏の印は付かない', t.log.some((x) => x[0] === 'play' && x[3] === false));
   t = make({ quiet: true }); t.K.home('su-step'); await wait(5);
   ok('裏の周回のあいだは、HOME まわりの音を鳴らさない', t.n('play') === 0);
   t = make({ silent: true });

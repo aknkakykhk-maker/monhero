@@ -99,7 +99,14 @@ check('③ お知らせ・ヘルプの動画は BGM の目盛り(videoGain)', /c
 const rhythm = between(au, 'const startRhythmTrack = async', '\n  };');
 check('③ モンヒロビートの曲は独立の口(rhythmGain・本編の BGM を掛けない・上限 RHYTHM_VOLUME_MAX)', /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/.test(rhythm) && /RHYTHM_VOLUME_MAX\/100,Number\(rhythmVolumePct\)\/100/.test(rhythm) && !/bgmVolumePct|_bgmGain|bgmGain\b/.test(codeOnly(rhythm)));
 const seFile = between(au, 'const playSeFileOn = async (src, fg, opts) => {', '\n  };');
-check('③ 音のファイルの効果音(playSeFile)は効果音の口(seBus)', /\.connect\(seBus\)/.test(seFile) && !/toDestination|masterOut|uiBus|bgmGain/.test(codeOnly(seFile)));
+// 2026-12-22 社長「お知らせの音だけ鳴らす」: 名前を1つずつ書いた表(UI_BUS_SE)の音だけは、ボタンの口 uiBus から鳴らしてよい。ほかは今までどおり seBus だけ
+const seOuts = codeOnly(seFile).match(/\.connect\([^)]*\)/g) || [];
+check('③ 音のファイルの効果音(playSeFile)は効果音の口(seBus)。表にある音だけボタンの口(uiBus)', seOuts.length === 1 && seOuts[0] === '.connect(front ? uiBus : seBus)' && (codeOnly(seFile).match(/uiBus\b/g) || []).length === 1
+  && /const front = uiBusSe\(src, fg, opts\);/.test(seFile) && !/toDestination|masterOut|bgmGain/.test(codeOnly(seFile)));
+check('③ ボタンの口を使えるのは、前の画面から鳴らした・表にある・裏の印(back)の無い音だけ', /const uiBusSe = \(src, fg, opts\) => !!\(fg && uiBus && UI_BUS_SE\.has\(String\(src\)\) && !\(opts && opts\.back\)\);/.test(au));
+const busTable = (/const UI_BUS_SE = new Set\(\[([^\]]*)\]\.map\(\(name\) => `audio\/se-\$\{name\}\.mp3`\)\);/.exec(au) || ['', ''])[1];
+const busNames = [...busTable.matchAll(/'([^']*)'/g)].map((m) => m[1]);
+check('③ 表は名前を1つずつ書いてある(まとめて許す書き方・戦いの音は無い)', busNames.length >= 1 && busTable.replace(/'[^']*'|[\s,]/g, '') === '' && busNames.every((n) => /^(lf|rw|su)-[a-z0-9-]+$/.test(n)) && new Set(busNames).size === busNames.length, busNames.join(' '));
 // 種類ごとの音(2026-12-22)で何行にもなったので、関数の終わりまでを見る。つなぐ先は全部 uiBus だけ
 const uiTapLine = (/^  const uiTap = async[\s\S]*?^  };/m.exec(au) || [''])[0];
 const uiTapOuts = uiTapLine.match(/\.connect\([^)]*\)/g) || [];
@@ -109,6 +116,7 @@ add('BGM', '曲の口 bgmGain', 'playJingle', '勝利のジングル(曲の代�
 add('BGM', '動画の音量の節(useVideoVolume)', 'videoGain', 'お知らせ・ヘルプ・モンヒロビートの紹介の動画の音(曲線は効果音と同じ 3乗・上限 1)');
 add('効果音', 'ボタンの口 uiBus', 'uiTap', 'ボタンと画面の音 11種類(モンヒロビート中も効果音の目盛りに従う)');
 add('効果音', '効果音の口 seBus', 'playSeFile', '音のファイルの効果音');
+add('効果音', 'ボタンの口 uiBus', 'playSeFile(表 UI_BUS_SE の音だけ)', `お知らせの音 ${busNames.length}本。裏のバトルの音を消す画面でも鳴る・演奏中は鳴らない`);
 add('モンヒロビートの曲(独立)', '曲の口 rhythmGain', 'startRhythmTrack', 'モンヒロビートの演奏の曲(本編の BGM の目盛りを掛けない・0〜200)');
 add('モンヒロビートのタップ音(独立)', 'data/rhythm-mode.js の専用の出口', 'タップ音', 'モンヒロビートの判定のタップ音(本編の効果音の目盛りを掛けない)');
 add('(つまみに属さない・診断)', 'masterOut', 'playTestTone', '設定の「音が出ないとき」の確かめ音(出口が生きているかを見るため、わざとつまみを通さない)');

@@ -23,6 +23,7 @@
 | --- | --- | --- | --- |
 | 効果音 | ボタンの口 uiBus | uiTap | ボタンと画面の音 11種類(モンヒロビート中も効果音の目盛りに従う) |
 | 効果音 | 効果音の口 seBus | playSeFile | 音のファイルの効果音 |
+| 効果音 | ボタンの口 uiBus | playSeFile(表 UI_BUS_SE の音だけ) | お知らせの音 27本。裏のバトルの音を消す画面でも鳴る・演奏中は鳴らない |
 | 効果音 | 効果音の口 seBus | se.trainingDice |  |
 | 効果音 | 効果音の口 seBus | se.trainingDecide |  |
 | 効果音 | 効果音の口 seBus(響き reverb 経由を含む) | se.trainingGood |  |

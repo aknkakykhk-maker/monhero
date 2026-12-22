@@ -34,7 +34,7 @@ const SeKit = (() => {
     const max = Number.isFinite(opts.max) ? Math.max(1, opts.max) : MAX;
     const same = live.filter((y) => y.scope === x.scope && y.on && now - y.on < COUNT_MS);
     for (let i = 0; i < same.length - max; i++) kill(same[i], FADE_SEC);
-    Promise.resolve(Audio_.fgPlaySeFile(srcOf(x.name), { db: opts.db, wanted: () => !x.dead })).then((p) => {
+    Promise.resolve(Audio_.fgPlaySeFile(srcOf(x.name), { db: opts.db, back: !!opts.back, wanted: () => !x.dead })).then((p) => {
       if (!p) { x.dead = true; drop(x); return; }
       if (x.dead) { p.stop(0); return; }
       x.player = p;
@@ -52,7 +52,7 @@ const SeKit = (() => {
   // 裏でクイックの周回をしているあいだは鳴らさない(今までの Audio_.se と同じ決まり)
   const home = (name) => {
     if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.isBackgroundSeQuiet && Audio_.isBackgroundSeQuiet()) return null;
-    return play(name, { scope: 'home' });
+    return play(name, { scope: 'home', back: true });   // back = 裏の周回でも呼ばれるので、裏のバトルと同じ口のまま(消す画面では消える)
   };
   const stop = (scope = 'main', sec = FADE_SEC) => { live.filter((x) => x.scope === scope).forEach((x) => kill(x, sec)); };
   const load = (names) => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.preloadSE) names.forEach((n) => Audio_.preloadSE(srcOf(n))); };

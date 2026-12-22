@@ -1533,8 +1533,10 @@ const Audio_ = (() => {
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
+    const front = uiBusSe(src, fg, opts);
+    if (front && rhythmPlayingNow()) return null;
     try {
-      const player = new Tone.Player(buffer).connect(seBus);
+      const player = new Tone.Player(buffer).connect(front ? uiBus : seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
       if (trimDb) { try { player.volume.value = trimDb; } catch (e) {} }
       let done = false;
@@ -2057,6 +2059,18 @@ const Audio_ = (() => {
   const UI_HOLD = new Set(['buy', 'decide']), UI_HOLD_MS = 120, UI_QUIET_MS = 250;
   let uiQuietUntil = 0, uiHoldTimer = null;
   const uiNotice = () => { uiQuietUntil = uiNow() + UI_QUIET_MS; if (uiHoldTimer) { clearTimeout(uiHoldTimer); uiHoldTimer = null; } if (uiSeLast) uiSeLast.stop(); };
+  // ボタンと同じ口(uiBus)から鳴らしてよい、音のファイルの一覧(2026-12-22 社長「お知らせの音だけ鳴らす」)。
+  //   モンヒロビートの画面と、裏で周回したままの助手ライフでは、裏のバトルの音を消すために効果音の口(seBus)を 0 にしている。
+  //   そこで鳴らしたい音だけを、名前を1つずつ書いて許す。ここに無い音は、今までどおり seBus だけ。戦いの音は入れない(裏のバトルの音が漏れる)
+  //   どちらの口も効果音の音量と消音に従う。演奏の最中は鳴らさない。HOME まわりの homeSe(裏の周回でも呼ばれる)は back の印で seBus のまま
+  const UI_BUS_SE = new Set([
+    'lf-bond', 'lf-door', 'lf-door-s', 'lf-dress', 'lf-gift', 'lf-grab', 'lf-hush', 'lf-like', 'lf-love', 'lf-makeup', 'lf-poke', 'lf-put', 'lf-soso',
+    'rw-buy', 'rw-gift', 'rw-happy', 'rw-regist', 'rw-small', 'rw-special',
+    'su-step', 'su-appear', 'su-drum', 'su-great', 'su-success',
+    'su-use', 'su-win', 'su-lose',
+  ].map((name) => `audio/se-${name}.mp3`));
+  const uiBusSe = (src, fg, opts) => !!(fg && uiBus && UI_BUS_SE.has(String(src)) && !(opts && opts.back));
+  const rhythmPlayingNow = () => typeof document !== 'undefined' && !!document.querySelector('[data-rhythm-play-area]');
   const uiSeBuffers = new Map();
   let uiSeLast = null, uiSeLastAt = 0;
   const prepareUiSe = () => Promise.all(Object.entries(UI_SE).map(([kind, src]) => (uiSeBuffers.has(kind) ? null
@@ -2165,7 +2179,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

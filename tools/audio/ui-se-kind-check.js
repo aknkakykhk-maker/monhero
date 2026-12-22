@@ -60,6 +60,28 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
   check('「買う」を押してすぐ買えた音が鳴る時は、買えた音の1つだけ(続く「窓が開く」も鳴らさない)', (await notice('buy', 20, true)) === 1);
   check('買えなかった時は、ボタンの音が鳴る', (await notice('buy', 20, false)) === 1);
   check('ふつうのボタンは待たずに鳴る', (await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 300)); const a = __ui.starts.length; await Audio_.uiTap('tap'); return __ui.starts.length - a; })) === 1);
+  // 裏のバトルの音を消す画面(効果音の口が 0: モンヒロビート・裏の周回中の助手ライフ)。ゲームにある音のファイルを全部鳴らし、表にある音だけがボタンの口から出るのを見る
+  const seFiles = require('fs').readdirSync(require('path').join(__dirname, '../../monster-hero/audio')).filter((f) => /^se-.*\.mp3$/.test(f)).map((f) => `audio/${f}`);
+  const bus = await page.evaluate(async (files) => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), P = Tone.Player.prototype, con = P.connect; let to = null;
+    P.connect = function (n, ...a) { to = n; return con.call(this, n, ...a); };
+    const route = async (src, opts, play = Audio_.fgPlaySeFile) => { to = null; const h = await play(src, opts); if (h) h.stop(0); return to; };
+    const list = Audio_.uiBusSeList(), here = files.filter((f) => list.includes(f));
+    Audio_.setSeVolume(0); Audio_.setUiSeVolume(50); await wait(600);
+    const front = await route(here[0]), back = await route(here[0], { back: true }), plain = await route(here[0], undefined, Audio_.playSeFile);
+    const vol = { ui: front.gain.value, se: back.gain.value, plain: plain === back };
+    const wrong = [];
+    for (const f of files) { const n = await route(f); if (n !== (list.includes(f) ? front : back)) wrong.push(f); }
+    Audio_.setUiSeVolume(0); await wait(600); const zero = front.gain.value;
+    Audio_.setUiSeVolume(50); await Audio_.setEnabled(false); const muted = await route(here[0]); await Audio_.setEnabled(true);
+    const area = document.createElement('div'); area.setAttribute('data-rhythm-play-area', ''); document.body.appendChild(area);
+    const playing = await route(here[0]); area.remove(); const after = await route(here[0]);
+    P.connect = con; return { n: files.length, here: here.length, vol, wrong, zero, muted: muted === null, playing: playing === null, after: after === front };
+  }, seFiles);
+  check('効果音の口が 0 の画面でも、表にある音は聞こえる', bus.here > 0 && bus.vol.ui > 0.01, JSON.stringify(bus.vol));
+  check('裏のバトルの音の口は 0 のまま(back の印・playSeFile も同じ口)', bus.vol.se < 1e-4 && bus.vol.plain);
+  check(`音のファイル${bus.n}本のうち、ボタンの口から鳴るのは表の音だけ`, bus.n > 0 && bus.wrong.length === 0, bus.wrong.slice(0, 6).join(' '));
+  check('効果音の音量 0・消音・演奏の最中は、表の音も鳴らさない(演奏が終われば鳴る)', bus.zero < 1e-4 && bus.muted && bus.playing && bus.after, JSON.stringify([bus.zero, bus.muted, bus.playing, bus.after]));
   const click = (html, sel = 'button') => page.evaluate(async ([h, s]) => { await new Promise((r) => setTimeout(r, 120)); __ui.kinds = []; const d = document.createElement('div'); d.innerHTML = h; document.body.appendChild(d); const btn = d.querySelector(s);
     btn.addEventListener('click', () => { if (btn.dataset.opens) { const w = document.createElement('div'); w.setAttribute('role', 'dialog'); d.appendChild(w); } }); btn.click(); await new Promise((r) => setTimeout(r, 200)); d.remove(); return __ui.kinds; }, [html, sel]);
   check('ふつうのボタンは tap だけ', String(await click('<button>図鑑</button>')) === 'tap');
