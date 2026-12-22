@@ -18974,17 +18974,17 @@ const BEAT_QUEST_STORY_BG_CH11 = Object.freeze({
   '<tower_summit・仮>': 'bq11_summit',
 });
 const BEAT_QUEST_STORY_BG_CH12 = Object.freeze({
-  '<sky_stair・仮>': 'bq2_breakwater_dawn',
-  '<sky_shelf・仮>': 'bq2_library',
-  '<sky_window・仮>': 'bq2_inn_room_night',
-  '<sky_bridge・仮>': 'bq2_fog_bridge',
-  '<sky_wall・仮>': 'bq_great_rock',
-  '<sky_return・仮>': 'bq_town_shop',
-  '<sky_seats・仮>': 'bq_castle_hall',
-  '<sky_lights・仮>': 'bq2_undersea_passage',
-  '<sky_wings・仮>': 'bq_castle_cellar',
-  '<sky_stage・仮>': 'bq2_undersea_hall',
-  '<sky_release・仮>': 'bq2_harbor_clear',
+  '<sky_stair・仮>': 'bq12_stair',
+  '<sky_shelf・仮>': 'bq12_shelf',
+  '<sky_window・仮>': 'bq12_window',
+  '<sky_bridge・仮>': 'bq12_bridge',
+  '<sky_wall・仮>': 'bq12_wall',
+  '<sky_return・仮>': 'bq12_return',
+  '<sky_seats・仮>': 'bq12_seats',
+  '<sky_lights・仮>': 'bq12_lights',
+  '<sky_wings・仮>': 'bq12_wings',
+  '<sky_stage・仮>': 'bq12_stage',
+  '<sky_release・仮>': 'bq12_release',
   '<sky_bell・仮>': 'bq0_bell_tower',
   '<sky_door・仮>': 'bq0_birthday_door',
 });
@@ -19013,7 +19013,7 @@ const BEAT_QUEST_STORY_BG = Object.freeze({
   '<chest_storehouse・仮>': 'bq3_storehouse',
 });
 // 章の台本の背景名で照合する。複数の場面で同じ仮絵を使うため、絵の名前では区別しない。
-const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STORY_BG_CH12)]);
+const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([]);
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),

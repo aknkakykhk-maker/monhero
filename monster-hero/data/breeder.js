@@ -205,6 +205,17 @@ const STORY_BG_BQ11_DESK = "images/story-bg/bq11_bg_desk.webp?v=4403f790a5de";
 const STORY_BG_BQ11_CORE = "images/story-bg/bq11_bg_core.webp?v=7cb2e4125df5";
 const STORY_BG_BQ11_SQUARE = "images/story-bg/bq11_bg_square.webp?v=3d54e58b1dcd";
 const STORY_BG_BQ11_SUMMIT = "images/story-bg/bq11_bg_summit.webp?v=538c6dd3e7f5";
+const STORY_BG_BQ12_STAIR = "images/story-bg/bq12_bg_stair.webp?v=e64ab0bbae28";
+const STORY_BG_BQ12_SHELF = "images/story-bg/bq12_bg_shelf.webp?v=e32c4d552b27";
+const STORY_BG_BQ12_WINDOW = "images/story-bg/bq12_bg_window.webp?v=5ee7dfe4051a";
+const STORY_BG_BQ12_BRIDGE = "images/story-bg/bq12_bg_bridge.webp?v=2df2cdcd4e9e";
+const STORY_BG_BQ12_WALL = "images/story-bg/bq12_bg_wall.webp?v=9d91d452683e";
+const STORY_BG_BQ12_RETURN = "images/story-bg/bq12_bg_return.webp?v=710dcc08894b";
+const STORY_BG_BQ12_SEATS = "images/story-bg/bq12_bg_seats.webp?v=5a0144989201";
+const STORY_BG_BQ12_LIGHTS = "images/story-bg/bq12_bg_lights.webp?v=5c89cce57678";
+const STORY_BG_BQ12_WINGS = "images/story-bg/bq12_bg_wings.webp?v=bd5832767b70";
+const STORY_BG_BQ12_STAGE = "images/story-bg/bq12_bg_stage.webp?v=c505608d13f4";
+const STORY_BG_BQ12_RELEASE = "images/story-bg/bq12_bg_release.webp?v=8efd6f65c061";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
@@ -368,6 +379,17 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq11_core: STORY_BG_BQ11_CORE,
   bq11_square: STORY_BG_BQ11_SQUARE,
   bq11_summit: STORY_BG_BQ11_SUMMIT,
+  bq12_stair: STORY_BG_BQ12_STAIR,
+  bq12_shelf: STORY_BG_BQ12_SHELF,
+  bq12_window: STORY_BG_BQ12_WINDOW,
+  bq12_bridge: STORY_BG_BQ12_BRIDGE,
+  bq12_wall: STORY_BG_BQ12_WALL,
+  bq12_return: STORY_BG_BQ12_RETURN,
+  bq12_seats: STORY_BG_BQ12_SEATS,
+  bq12_lights: STORY_BG_BQ12_LIGHTS,
+  bq12_wings: STORY_BG_BQ12_WINGS,
+  bq12_stage: STORY_BG_BQ12_STAGE,
+  bq12_release: STORY_BG_BQ12_RELEASE,
   bq3_beach: STORY_BG_BQ3_BEACH,
   bq3_grove: STORY_BG_BQ3_GROVE,
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,
