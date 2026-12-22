@@ -11679,7 +11679,7 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'npc_forest_echo', name: '手招きする影', role: 'ゲスト', accent: '#c4b5fd', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   // 第7章。姿を見せるムーは第4章の声だけの npc_mu と分ける。
   { id: 'npc_thunder_inn', name: '宿の人', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_liger', name: 'ライガー', role: 'ゲスト', speakBottom: true, accent: '#93c5fd', image: 'images/monster-icons/face/tiger.png', storyFigure: 'images/monsters/tiger.PNG', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_liger', name: 'ライガー', role: 'ゲスト', speakBottom: true, accent: '#93c5fd', image: 'images/monsters/bq-story/face/70.webp', storyFigure: 'images/monsters/bq-story/70.webp', expressions: [], defaultExpression: 'normal' },
   { id: 'npc_mu_revealed', name: 'ムー', role: 'ゲスト', speakBottom: true, accent: '#c4b5fd', image: 'images/enemies/moo.png', imageFit: 'contain', storyFigure: 'images/enemies/moo.png', expressions: [], defaultExpression: 'normal' },
   // 第8章。宿の客と、大時計を守る時計番は名札で登場する。
   { id: 'npc_clock_guest', name: '宿の客', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
@@ -11690,13 +11690,13 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'npc_sand_vendor', name: '商人', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   // 第9章。灯りを抱えた幽霊と、子守歌を守るゴーストは別の話し手。
   { id: 'npc_mist_spirit', name: '幽霊', role: 'ゲスト', accent: '#b9e3f0', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_mist_ghost', name: 'ゴースト', role: 'ゲスト', speakBottom: true, accent: '#c4b5fd', image: 'images/monster-icons/face/ghost.png', storyFigure: 'images/monsters/ghost.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_mist_ghost', name: 'ゴースト', role: 'ゲスト', speakBottom: true, accent: '#c4b5fd', image: 'images/monsters/bq-story/face/90.webp', storyFigure: 'images/monsters/bq-story/90.webp', expressions: [], defaultExpression: 'normal' },
   // 第10章。石庭の人は名前だけで話す。デュラハンは第100話で初めて姿を見せる。
   { id: 'npc_night_keeper', name: '石庭の人', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_durahan', name: 'デュラハン', role: 'ゲスト', speakBottom: true, accent: '#a5b4fc', image: 'images/monster-icons/face/durahan.png', storyFigure: 'images/monsters/durahan.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_durahan', name: 'デュラハン', role: 'ゲスト', speakBottom: true, accent: '#a5b4fc', image: 'images/monsters/bq-story/face/100.webp', storyFigure: 'images/monsters/bq-story/100.webp', expressions: [], defaultExpression: 'normal' },
   // 第11章。塔の下の宿の人は役名だけ。ギガロンは山場と同じ姿を使う。
   { id: 'npc_tower_inn', name: '宿の人', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_gigalon', name: 'ギガロン', role: 'ゲスト', speakBottom: true, accent: '#67e8f9', image: 'images/monster-icons/face/c065.png', storyFigure: 'images/monsters/c065.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_gigalon', name: 'ギガロン', role: 'ゲスト', speakBottom: true, accent: '#67e8f9', image: 'images/monsters/bq-story/face/110.webp', storyFigure: 'images/monsters/bq-story/110.webp', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
   { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },
