@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-23 03:15", type:'update', group:'success', title:'フロリエルの対戦での強さが変わりました', status:'new',
+    items:[
+      'フロリエルだけ、ガッツ回復力と移動速度の等級が決まっていませんでした。同じ血統のアークに合わせて、どちらもAにしました。',
+      'ガッツが早くたまり、先に動きやすくなります。そのかわり、与えるダメージが下がり、受けるダメージが少し増えるので、前より勝ちにくくなることがあります。',
+      'マスモンの対戦とモンヒロサクセスの試合の両方で変わります。これまでの記録とポイントは変わりません。',
+    ],
+  },
+  {
     date: "2026-12-23 00:48", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
