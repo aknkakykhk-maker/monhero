@@ -4,7 +4,7 @@ const M = path.resolve(__dirname, '../../../../monster-hero/images/monsters') + 
 const only = process.argv.slice(2).map(Number);
 (async () => { const br = await chromium.launch(); const todo = Object.keys(S).map(Number).filter((n) => !only.length || only.includes(n)); const one = async (n) => { const s = S[n], p = await br.newPage();
   const src = s.src ? 'data:image/png;base64,' + fs.readFileSync(M + s.src).toString('base64') : null;
-  const out = await p.evaluate(async ({ defs, src, dye, w, h, size, flip, under, over }) => {
+  const out = await p.evaluate(async ({ max, defs, src, dye, w, h, size, flip, under, over }) => {
     const N = 1000, img = (u) => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(new Error('img')); i.src = u; });
     const svg = (g) => img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="-100 -100 600 600">${defs}${g}</svg>`));
     const big = document.createElement('canvas'); big.width = big.height = 1200; const g = big.getContext('2d', { willReadFrequently: true });
@@ -17,6 +17,6 @@ const only = process.argv.slice(2).map(Number);
     // 本体の外枠で切り抜き、まん中・下寄せ
     const d = g.getImageData(0, 0, 1200, 1200).data; let x0 = 1200, x1 = 0, y0 = 1200, y1 = 0; for (let y = 0; y < 1200; y++) for (let x = 0; x < 1200; x++) if (d[(y * 1200 + x) * 4 + 3] > 150) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     const bw = (x1 - x0 + 1) * w, bh = (y1 - y0 + 1) * h, z = Math.min(N * .94 / bw, N * .91 / bh) * size, o = document.createElement('canvas'); o.width = o.height = N; const t = o.getContext('2d'); if (flip) { t.translate(N, 0); t.scale(-1, 1); } t.imageSmoothingQuality = 'high';
-    t.drawImage(big, (N - bw * z) / 2 - x0 * w * z, N * .96 - bh * z - y0 * h * z, 1200 * w * z, 1200 * h * z); return o.toDataURL('image/webp', .9);
-  }, { defs: require('./props.js').DEFS, src, dye: s.dye ? `(()=>{const near=(h,a,b)=>(a<=b?h>=a&&h<=b:h>=a||h<=b);const hs=(a,...r)=>{const [h,s,l]=a;for(const [lo,hi,dh,sm=1,lm=1,sn=.14] of r)if(near(h,lo,hi)&&s>=sn)return [h+dh,s*sm,l*lm];return a};const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};return ${s.dye}})()` : '', w: s.w || 1, h: s.h || 1, size: s.size, flip: !!s.flip, under: s.under || '', over: s.over || '' });
+    t.drawImage(big, (N - bw * z) / 2 - x0 * w * z, N * .96 - bh * z - y0 * h * z, 1200 * w * z, 1200 * h * z); let u = '', q = .9; do { u = o.toDataURL('image/webp', q); q -= .04; } while (u.length * .75 > max && q > .6); return u;
+  }, { max: require('./size-check.js')(n), defs: require('./props.js').DEFS, src, dye: s.dye ? `(()=>{const near=(h,a,b)=>(a<=b?h>=a&&h<=b:h>=a||h<=b);const hs=(a,...r)=>{const [h,s,l]=a;for(const [lo,hi,dh,sm=1,lm=1,sn=.14] of r)if(near(h,lo,hi)&&s>=sn)return [h+dh,s*sm,l*lm];return a};const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};return ${s.dye}})()` : '', w: s.w || 1, h: s.h || 1, size: s.size, flip: !!s.flip, under: s.under || '', over: s.over || '' });
   const b = Buffer.from(out.split(',')[1], 'base64'); fs.writeFileSync(path.join(__dirname, 'art', n + '.webp'), b); console.log(n, Math.round(b.length / 1024) + 'KB', s.src ? '元 ' + Math.round(fs.statSync(M + s.src).size / 1024) + 'KB' : '新規'); await p.close(); }; await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length) await one(todo.shift()); })); await br.close(); })();
