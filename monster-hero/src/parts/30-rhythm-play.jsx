@@ -2004,8 +2004,10 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const eclipseStage=eclipse&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands);
   const eclipseMove=eclipseStage&&rhythmEclipseCanMove(settingsBase);
   const eclipseView=eclipseStage&&rhythmEclipseViewOn(settingsBase);
-  // 演奏中の表示「刃」(30-rhythm-hud-look.jsx)。鑑賞・練習・タイミング合わせは今の形のまま
-  const hudLook=useState(()=>listenMode||tutorial||calibrating?null:rhythmHudLookNow())[0];
+  // 演奏中の表示「刃」(30-rhythm-hud-look.jsx)。鑑賞・練習・タイミング合わせと、画面の上に戦いが出るビートクエストは今の形のまま
+  const hudLook=useState(()=>listenMode||tutorial||calibrating||(dungeon&&dungeon.quest)?null:rhythmHudLookNow())[0];
+  // 「能力中に光らせる」か「能力のカットイン」を切っている人には、名前の札が出ない。根性を持っている印を、残り秒と同じ札に出す
+  const hudKonjoPlate=!!hudLook&&(!settings.sideMonsterAbilityHighlight||settings.monsterCutIn===false);
   const eclipseCam=useMemo(()=>eclipseMove||eclipseView?
     rhythmEclipseCamera(chart?.notes,{tilt:eclipseMove,view:eclipseView}):null,[eclipseMove,eclipseView,chart]);
   const eclipseCamRef=useRef(null);eclipseCamRef.current=eclipseCam;
@@ -2954,7 +2956,8 @@ if(judgment!=='MISS'){
         el.dataset.rhythmSidePhase='done';
         // 歓声(700ms)が終わったら印を外す。外さないと !important の指定が残り続けて
         // そのマスモンが曲の終わりまで止まったままになる(2026-09-05に出した不具合)
-        setTimeout(()=>{if(String(el.dataset.rhythmSideHit||'').startsWith('1'))el.dataset.rhythmSideHit='0';},RHYTHM_SIDE_CHEER_MS);/* 印は「1」と「1--b」を交互に使う(rhythmRestartAnimations)。「1」だけを見ていて、取った子が曲の終わりまで止まっていた(2026-12-22) */
+        // 続けて取ったときは、前のタイマーを消して張り直す(前のタイマーが、2回目の動きを途中で止めていた)
+        clearTimeout(el._mhCheerTimer);el._mhCheerTimer=setTimeout(()=>{if(String(el.dataset.rhythmSideHit||'').startsWith('1'))el.dataset.rhythmSideHit='0';},RHYTHM_SIDE_CHEER_MS);/* 印は「1」と「1--b」を交互に使う(rhythmRestartAnimations)。「1」だけを見ていて、取った子が曲の終わりまで止まっていた(2026-12-22) */
       }
     }
     // 判定文字を一度だけ弾ませる
@@ -3597,7 +3600,7 @@ if(badge&&!hasAbilityBadge){
 }
 if(hasAbilityBadge){
   const mutekiMs=rhythmMonsterAbilityRemainingMs(run.abilities,'MUTEKI',songTimeMs),gamanMs=rhythmMonsterAbilityRemainingMs(run.abilities,'GAMAN',songTimeMs),hisshiMs=rhythmMonsterAbilityRemainingMs(run.abilities,'HISSHI',songTimeMs),itazuraMs=rhythmMonsterAbilityRemainingMs(run.abilities,'ITAZURA',songTimeMs);
-  if(hudLook){run.hudSecsOn=true;rhythmHudLookSecs(sideMonsterRefs.current,run.abilityOwners,{MUTEKI:mutekiMs,GAMAN:gamanMs,HISSHI:hisshiMs,ITAZURA:itazuraMs});}
+  if(hudLook){run.hudSecsOn=true;rhythmHudLookSecs(sideMonsterRefs.current,run.abilityOwners,{MUTEKI:mutekiMs,GAMAN:gamanMs,HISSHI:hisshiMs,ITAZURA:itazuraMs},hudKonjoPlate&&Number(run.abilities?.konjoStock)>0);}
   const text=[mutekiMs>0?`無敵 ${(mutekiMs/1000).toFixed(1)}s`:'',gamanMs>0?`我慢 ${(gamanMs/1000).toFixed(1)}s`:'',hisshiMs>0?`必死 ${(hisshiMs/1000).toFixed(1)}s`:'',itazuraMs>0?`いたずら ${(itazuraMs/1000).toFixed(1)}s`:'',Number(run.abilities?.konjoStock)>0?'根性 ストック':''].filter(Boolean).join(' / ');
   if(badge._rhythmBadgeText!==text){rhythmSetText(badge,text);badge._rhythmBadgeText=text;}
   if(!monSteadyOn&&badge.hidden!==(text===''))badge.hidden=text==='';
@@ -4527,7 +4530,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   /* ★ここへ属性を足すときは className の「後ろ」へ置く。
      rhythm-screen-layout-check.js が <main data-rhythm-tap-test className="…overflow-hidden という
      文字列の並びをそのまま見ているので、あいだに挟むと「1画面になっていない」と落ちる。 */
-  return <main data-rhythm-tap-test className="relative flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)] [container-type:inline-size]" data-rhythm-hud-look={hudLook?hudLook.id:undefined} data-hl-multi={hudLook&&multi?'1':undefined} data-hl-tag-off={hudLook&&settings.monsterCutIn===false?'1':undefined} data-hl-mons={hudLook&&sideMonsterElements?'1':undefined} data-hl-hang={hudLook&&comboPosition==='LEFT'?'right':undefined} data-hl-marks={hudLook&&(assistOn||mirrorOn)?'1':undefined} data-hl-wide={hudLook&&isLandscape?'1':undefined} data-hl-status={hudLook?view.status:undefined} data-hl-step={hudLook&&settings.monsterCutIn!==false?'big':undefined} data-rhythm-solo-play={regularSolo?'1':undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-effect={settings.effectAmount} {...rhythmFxAttrs(settings)} data-rhythm-listen-mv-on={listenMv?'1':undefined} data-rhythm-quest-back={questBack?'1':undefined} style={listenMv||questBack?{touchAction:'none',isolation:'isolate'}:{touchAction:'none'}}>{/* MV鑑賞の背景(r1126-106 追記4)。いちばん奥(isolation の中の z-index:-1) */}{listenMv&&<RhythmListenMvBack runRef={runRef} mv={listenMv} bright={rhythmFxPick(settings,'stageBright')}/>}{/* ビートクエストのターン制(r1213-001 追記8): 演奏の画面へ移らず、戦いの画面を薄くした上にノーツを流す。いちばん奥に戦いの画面を敷く */}{questBack&&<BeatQuestPlayBack quest={dungeon.quest}/>}{view.status==='error'&&dungeon?.quest?.turn&&<div data-bq-audio-error role="alert" className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center">
+  return <main data-rhythm-tap-test className="relative flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white landscape:pl-[var(--mh-sa-left)] landscape:pr-[var(--mh-sa-right)] [container-type:inline-size]" data-rhythm-hud-look={hudLook?hudLook.id:undefined} data-hl-multi={hudLook&&multi?'1':undefined} data-hl-tag-off={hudLook&&settings.monsterCutIn===false?'1':undefined} data-hl-mons={hudLook&&sideMonsterElements?'1':undefined} data-hl-hang={hudLook&&comboPosition==='LEFT'?'right':undefined} data-hl-marks={hudLook&&(assistOn||mirrorOn)?'1':undefined} data-hl-wide={hudLook&&isLandscape?'1':undefined} data-hl-status={hudLook?(resumeCountdown?'count':view.status):undefined} data-hl-step={hudLook&&settings.monsterCutIn!==false?'big':undefined} data-rhythm-solo-play={regularSolo?'1':undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-effect={settings.effectAmount} {...rhythmFxAttrs(settings)} data-rhythm-listen-mv-on={listenMv?'1':undefined} data-rhythm-quest-back={questBack?'1':undefined} style={listenMv||questBack?{touchAction:'none',isolation:'isolate'}:{touchAction:'none'}}>{/* MV鑑賞の背景(r1126-106 追記4)。いちばん奥(isolation の中の z-index:-1) */}{listenMv&&<RhythmListenMvBack runRef={runRef} mv={listenMv} bright={rhythmFxPick(settings,'stageBright')}/>}{/* ビートクエストのターン制(r1213-001 追記8): 演奏の画面へ移らず、戦いの画面を薄くした上にノーツを流す。いちばん奥に戦いの画面を敷く */}{questBack&&<BeatQuestPlayBack quest={dungeon.quest}/>}{view.status==='error'&&dungeon?.quest?.turn&&<div data-bq-audio-error role="alert" className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-slate-950/95 p-5 text-center">
   <style>{'main[data-rhythm-tap-test]:has(> [data-bq-audio-error]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'}</style>
   <p className="font-black">曲を再生できませんでした</p>
   <button data-bq-audio-retry className="min-h-[44px] w-full max-w-sm rounded-lg bg-fuchsia-700 font-black" onClick={()=>beginRun(bestRecord)}>この番をやり直す</button>
