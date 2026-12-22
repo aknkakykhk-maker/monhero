@@ -18523,6 +18523,8 @@ const rhythmBuildCanvasRenderer=()=>{
   let hitArea=null,hitNext=0,skyHitArea=null;
   // 叩いた時の光の描き分け(見本・30-rhythm-hit-light.jsx)。印が入で WebGL のときだけ { pen, look }。null なら、いまの光
   let strike=null;const strikeTrace=new Float32Array(64*3);
+  // サビの盛り上がり(見本・30-rhythm-scene-light.jsx)。同じ筆で描く。印が入のときだけ
+  let sceneLight=null;const sceneSize={W:0,H:0,line:0,k:1,edges:new Float32Array(8)};
   const strikeTone=kind=>kind==='SKY_A'||kind==='SKY_R'?'UP':kind==='SKY_G'||kind==='SKY_L'?'NODE':kind;
   const strikeFrame=hitY=>{
     const line=RHYTHM_JUDGMENT_LINE_Y.ratio,lane=(rhythmProjectBoundary(RHYTHM_LANE_COUNT,line)-rhythmProjectBoundary(0,line))*cssW/RHYTHM_LANE_COUNT;
@@ -19229,13 +19231,23 @@ const rhythmBuildCanvasRenderer=()=>{
       eclipseTapStyle=eclipse?readSkyTapStyle():null;
       eclipseTheme=eclipse?rhythmSkyTheme():null;
       trails.length=0;lastVisual=null;skyTint=underRim=null;
-      {const f=rhythmFloor3dPreference();floor3d=f==='on'||f==='on2'||f==='on3';floor3d2=f==='on2';floor3d3=f==='on3';sky3dWanted=f&&f!=='a3d'?false:RHYTHM_SKY_NOTE_LOOK.id==='3d';case3=f==='c3'||f==='c3b';skySeen=false;}sparkSprites=rhythmHitSparkActive();{spriteHold();const sig=[eclipse,floor3d,floor3d2,floor3d3,case3,sky3dWanted,sparkSprites].join(',');if(sig!==spriteSig){spriteSig=sig;sprites.clear();}}canvas=next||null;backend='2d';ctx=null;gpuBandWanted=!!options.gpuBand&&!floor3d2&&!floor3d3&&!sky3dWanted;hitArea=null;skyHitArea=null;hitSlots.fill(null);pendingClear=false;blank=true;if(canvas&&options.webgl){ctx=rhythmCreateGL2D(canvas,eclipse);if(ctx)backend='webgl';}strike=null;if(options.strike&&backend==='webgl'&&typeof rhythmCreateHitLight==='function'){const pen=ctx.createHitLight(rhythmCreateHitLightGl);if(pen)strike={pen,look:rhythmCreateHitLight(options.strike,pen),still:options.still===true};}if(canvas&&!ctx){try{ctx=canvas.getContext('2d');}catch(e){ctx=null;}}
+      {const f=rhythmFloor3dPreference();floor3d=f==='on'||f==='on2'||f==='on3';floor3d2=f==='on2';floor3d3=f==='on3';sky3dWanted=f&&f!=='a3d'?false:RHYTHM_SKY_NOTE_LOOK.id==='3d';case3=f==='c3'||f==='c3b';skySeen=false;}sparkSprites=rhythmHitSparkActive();{spriteHold();const sig=[eclipse,floor3d,floor3d2,floor3d3,case3,sky3dWanted,sparkSprites].join(',');if(sig!==spriteSig){spriteSig=sig;sprites.clear();}}canvas=next||null;backend='2d';ctx=null;gpuBandWanted=!!options.gpuBand&&!floor3d2&&!floor3d3&&!sky3dWanted;hitArea=null;skyHitArea=null;hitSlots.fill(null);pendingClear=false;blank=true;if(canvas&&options.webgl){ctx=rhythmCreateGL2D(canvas,eclipse);if(ctx)backend='webgl';}strike=sceneLight=null;if((options.strike||options.sceneLight)&&backend==='webgl'&&typeof rhythmCreateHitLight==='function'){const pen=ctx.createHitLight(rhythmCreateHitLightGl),still=options.still===true;if(pen&&options.strike)strike={pen,look:rhythmCreateHitLight(options.strike,pen),still};if(pen&&options.sceneLight)sceneLight={pen,look:rhythmCreateSceneLight(options.sceneLight,pen),still};}if(canvas&&!ctx){try{ctx=canvas.getContext('2d');}catch(e){ctx=null;}}
       rhythmAttachedSpriteStores.add(spriteStore);
       // 段階A: 3Dの部品(シェーダー)は演奏前のここで作っておく(曲の最初のコマで組み立てない)
       if(sky3dWanted&&backend==='webgl'&&ctx)void ctx.sky3d;},
     get backend(){return backend;},
     // 叩いた時の光の描き分け(見本)が効いているか。効いていれば、落とした時の光も渡してもらう
     get strike(){return strike?strike.look.id:'';},get strikePen(){return strike?strike.pen:null;},get strikeLook(){return strike?strike.look:null;},set strikeLook(v){if(strike&&v)strike.look=v;},
+    get sceneLight(){return sceneLight?sceneLight.look.id:'';},set sceneLightLook(v){if(sceneLight&&v)sceneLight.look=v;},
+    // サビの盛り上がり(見本)。begin() のあと・叩いた時の光より先に呼ぶ。state は rhythmSceneLightState が返す場面
+    drawScene(state,hitY){
+      if(!sceneLight||!ctx||!state||!(state.phase||state.level>0)||!cssW||!cssH)return;
+      touch();ctx.setTransform(dpr,0,0,dpr,0,0);const z=sceneSize,e=z.edges,line=RHYTHM_JUDGMENT_LINE_Y.ratio;z.W=cssW;z.H=cssH;z.line=hitY;
+      z.k=Math.max(.62,Math.min(1.7,Math.min((rhythmProjectBoundary(RHYTHM_LANE_COUNT,line)-rhythmProjectBoundary(0,line))*cssW/RHYTHM_LANE_COUNT/52.8,cssH/430)));
+      // 道の左右の縁の、奥の端と手前の端(視点が動く月蝕では、道と同じだけ動かす)
+      for(let i=0;i<4;i++){const y=i%2?1:0;let px=rhythmProjectBoundary(i<2?0:RHYTHM_LANE_COUNT,y)*cssW,py=y*cssH;if(eclipseProjection){const q=eclipseProjection.distance(py),m=1/(1+eclipseProjection.depth*q);px=(px+eclipseProjection.shiftX*q)*m;py=(py+eclipseProjection.shiftY*q)*m;}e[i*2]=px;e[i*2+1]=py;}
+      sceneLight.pen.scale=dpr;sceneLight.look.draw(state,frameNow,z,sceneLight.still);sceneLight.pen.flush();
+    },
     // いまスライドの帯を GPU で描けるか。演奏画面はこれが true のとき、帯を CPU で刻まないよう rhythmNoteCanvasGeometry へ gpu を渡す
     get gpuBand(){return gpuBandWanted&&backend==='webgl'&&!!ctx&&!!ctx.band;},
     // 床と空中の見た目の試作が入っているか(検査・性能計測で見る)
@@ -19304,7 +19316,7 @@ const rhythmBuildCanvasRenderer=()=>{
       }
       // 叩いたときの光(canvas で描くときだけ)
       // 設定「押したときの光」が「いつも出す」なら、最小・軽量でもこの光だけは描くので焼いておく(options.tapLight・2026-10-15)
-      if(strike)strike.pen.warm();else if((effect!=='MINIMAL'&&!options.lightweight)||options.tapLight)warmHitSprites();
+      if(sceneLight)sceneLight.pen.warm();if(strike)strike.pen.warm();else if((effect!=='MINIMAL'&&!options.lightweight)||options.tapLight)warmHitSprites();
       // WebGL のときは、焼いた絵を演奏の前に GPU へ渡しておく
       if(ctx&&backend==='webgl'&&typeof ctx.preloadImage==='function')for(const sprite of sprites.values())if(sprite&&sprite.canvas)ctx.preloadImage(sprite.canvas);
       return sprites.size-before;
@@ -19330,7 +19342,7 @@ const rhythmBuildCanvasRenderer=()=>{
       eclipseProjection=null;groundTop=Infinity;underRim=skyTint=null;trails.length=0;lastVisual=null;
       // 前の曲の画面・ノーツ・顔を保持しない。道の光のグラデーションは ctx を参照する。
       roadEdgeCache=null;pendingClear=false;frameGround.length=0;faces.length=0;
-      hitArea=skyHitArea=null;skyPressed=[];hitSlots.fill(null);tickSlots.fill(null);strike=null;
+      hitArea=skyHitArea=null;skyPressed=[];hitSlots.fill(null);tickSlots.fill(null);strike=sceneLight=null;
       hitNext=tickNext=0;edgeRuns.length=0;hitFilters.clear();clearHeadGlows();
       nightArt.reset();sprites.delete('eclipse:fold');
       if(ctx&&backend==='webgl'&&typeof ctx.dispose==='function')ctx.dispose();
