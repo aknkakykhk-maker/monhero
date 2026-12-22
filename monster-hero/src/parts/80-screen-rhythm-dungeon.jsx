@@ -553,7 +553,7 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#f1f5f9;background:radial-gradient(120% 60% at 50% 0%,rgba(168,85,247,.32),transparent 60%),#0b0620}
 .mhdg-hd{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px 0;flex-shrink:0}
 .mhdg-back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:13px;font-weight:900;white-space:nowrap}
-.mhdg-ey{font-size:10px;font-weight:900;letter-spacing:.18em;color:#f0abfc;margin-left:auto;white-space:nowrap}
+.mhdg-ey{line-height:1.4;text-align:right;font-size:10px;font-weight:900;letter-spacing:.18em;color:#f0abfc;margin-left:auto;white-space:nowrap}
 .mhdg-h1{font-size:20px;font-weight:900;font-style:italic;color:#fde68a;line-height:1.2;white-space:nowrap}
 .mhdg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px;overflow-y:auto}
 .mhdg-col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
@@ -822,6 +822,8 @@ const RHYTHM_DUNGEON_CSS = `
 // 先頭の .mhdg で、札の印の CSS(RHYTHM_DUNGEON_MARK_CSS)より強くしてある。vw・vh は回したとき端末の大きさを指すので使わない
 const RHYTHM_DUNGEON_WIDE_CSS = `
 .mhdg .mhdg-hd{min-height:48px;padding-top:2px}
+/* 横は升が細いので、装備の名前は2行まで(「ききのリ…」と切れていた) */
+.mhdg .mhdg-inv .mhdg-it .nm{white-space:normal;word-break:keep-all;height:26px;line-height:13px;text-align:center;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}
 .mhdg .mhdg-body{flex-direction:row;gap:12px;overflow-x:hidden;overflow-y:auto}
 .mhdg .mhdg-body>.mhdg-col{flex:1 1 0;min-height:0}
 .mhdg .mhdg-body>.mhdg-col:first-child{flex:0 0 40%}
@@ -996,7 +998,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
   const choose = (uid) => { setPick(uid); setSalvageArm(''); const it = gear.items.find((x) => x.uid === uid); if (it && it.isNew) RHYTHM_DUNGEON_STORE.update((s0) => ({ gear: rhythmDungeonSeeItem(s0.gear, uid) })); };
   return (
     <div data-mh-screen data-rhythm-dungeon="gear" className={`mhdg${endless ? ' inf' : ''}`}>{css}
-      <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← 入口へ戻る</button><span className="mhdg-h1">装備</span><span className="mhdg-ey" style={{ letterSpacing: 0 }}>音のかけら {rhythmDungeonNum(gear.shards)} ・ {gear.items.length}/{RHYTHM_DUNGEON_BAG_MAX}</span>{rhythmDungeonTurn()}</div>
+      <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← 入口へ戻る</button><span className="mhdg-h1">装備</span><span className="mhdg-ey" style={{ letterSpacing: 0 }}>音のかけら {rhythmDungeonNum(gear.shards)}<br />持ち物 {gear.items.length}/{RHYTHM_DUNGEON_BAG_MAX}</span>{rhythmDungeonTurn()}</div>
       <div className="mhdg-body">
         <div className="mhdg-col" style={{ flex: 1 }}>
           <div className="mhdg-slots">
@@ -1009,16 +1011,18 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
             {items.map((it) => (
               <button key={it.uid} type="button" data-rhythm-dungeon-item={it.uid} className={`mhdg-it${pick === it.uid ? ' on' : ''}${rhythmDungeonNamesOn() ? ` rf-${it.rarity}` : ''}`} onClick={() => choose(it.uid)}>
                 {Object.values(lo).includes(it.uid) ? <span className="eq">付</span> : null}{it.isNew ? <span className="nw">NEW</span> : null}
-                <RhythmDungeonGearArt item={it} size={44} /><span className="nm">{RHYTHM_DUNGEON_GEAR_BY_ID[it.base].name}</span></button>))}
+                <RhythmDungeonGearArt item={it} size={44} /><span className="nm">{jaWrap(RHYTHM_DUNGEON_GEAR_BY_ID[it.base].name)}</span></button>))}
           </div> : <p className="mhdg-note" style={{ padding: '16px 0' }}>{gear.items.length ? 'この枠の物はまだ無い' : 'ダンジョンで拾った物がここに並ぶ'}</p>}
         </div>
         {tab === 'codex' ? <div className="mhdg-col"><RhythmDungeonCodexDetail codex={codex} baseId={codexPick} /></div> : <div className="mhdg-col">
           <div className="mhdg-dt">
             {sel ? <>
               <h3><span className="t" data-rhythm-dungeon-item-name>{rhythmDungeonShownName(sel)}{sel.plus > 0 ? ` +${sel.plus}` : ''}</span><em className={`r-${sel.rarity}`}>{RHYTHM_DUNGEON_RARITY_BY_ID[sel.rarity].name}</em>{sel.lock ? <em className="lk">鍵</em> : null}</h3>
-              {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind}>{l.kind === 'sub' ? '刻印: ' : ''}{l.text}</p>)}
+              {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind} style={JA_WRAP_STYLE}>{l.kind === 'sub' ? '刻印: ' : ''}{jaWrap(l.text)}</p>)}
               {rhythmDungeonCompareOn() && !worn ? <RhythmDungeonCompareRows next={sel} now={nowIt} slotName={RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name} />
                 : nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
+              {rhythmDungeonForgedText(sel) ? <p className="cmp" data-rhythm-dungeon-forged>{rhythmDungeonForgedText(sel)}</p> : null}
+              {rhythmDungeonCanForge(sel) ? null : <p className="cmp" data-rhythm-dungeon-noforge>この装備は、鍛えても強くならない</p>}
               {endless ? <p className="cmp">素潜りで潜ると持ち込まない</p> : null}
             </> : <p className="mhdg-note">持ち物を選ぶと中身が出る</p>}
           </div>
@@ -1193,6 +1197,10 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   };
   const take = act(async () => { if (chosen) await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: rhythmDungeonTakeBoon(s.run, chosen) } : null)); });
   const retreat = act(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? rhythmDungeonCloseRun(s, rhythmDungeonRetreat({ ...s.run, next: null })) : null)); });
+  // 「← 帰還する」と端末の戻るは、1回確かめてから(押しただけで今日の1回が終わっていた・2026-12-22 総点検156番)
+  const [retreatAsk, setRetreatAsk] = React.useState(false);
+  const askRetreat = () => { if (!busy) setRetreatAsk(true); };
+  React.useEffect(() => { if (!run) setRetreatAsk(false); }, [run]);
   const closeLast = act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); });
 
   // 無限回廊の入口と結果で、今週の順位を読む(表がまだ無い・送れないときは「—」のまま)
@@ -1215,9 +1223,12 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   };
 
   const c = run ? rhythmDungeonCourse(run.course) : rhythmDungeonCourse(course);
+  ensureGearPlateCss();
   const css = <style>{wide ? RHYTHM_DUNGEON_CSS + RHYTHM_DUNGEON_WIDE_CSS : RHYTHM_DUNGEON_CSS}</style>;
 
   // ── 装備(違う遊び 段3) ──
+  const retreatSheet = retreatAsk && run ? <ConfirmSheet title="帰還しますか？" message={`この潜りはここで終わります。\n今日の回数は戻りません。\nごほうび${Array.isArray(run.loot) && run.loot.length ? 'と拾った物' : ''}は残ります。`}
+    confirmLabel="帰還する" onConfirm={() => { setRetreatAsk(false); retreat(); }} onCancel={() => setRetreatAsk(false)} /> : null;
   if (gearOpen && !run && v2) return <RhythmDungeonGearScreen st={st} css={css} endless={kind === 'endless'} onBack={() => setGearOpen(false)} />;
 
   // ── 週間ランキング(無限回廊) ──
@@ -1251,7 +1262,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
       : <div><small>今日の残り</small><b>{rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), last.course)}回</b></div>;
     const note = last.newMarks && last.newMarks.length
       ? (last.newMarks.includes('clear') ? `${lc.label}を初めて踏破しました` : `B${last.newMarks[last.newMarks.length - 1]} を初めて越えました`)
-      : last.stale ? `4時を過ぎたので、帰還したことにしました${last.v2 && last.brought > 0 ? `(拾った物 ${last.brought}個は持ち帰り)` : ''}`
+      : last.stale ? `4時を過ぎたので、帰還したことにしました${last.crossed ? '。週の区切り(月曜4時)をまたいだので、記録とランキングには入りません。' : ''}${last.v2 && last.brought > 0 ? `(拾った物 ${last.brought}個は持ち帰り)` : ''}`
       : last.assisted ? 'アシストを使った回は記録とランキングに入りません'
       : last.preview ? '公開前の見る印の回は記録とランキングに入りません'
       : last.crossed ? '週の区切り(月曜4時)をまたいだ回は記録とランキングに入りません'
@@ -1269,7 +1280,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
               <div><small>ビートP</small><b>+{rhythmDungeonNum(last.points)}</b></div>
               {third}
             </div>
-            <p className="mhdg-note">{note}</p>
+            <p className="mhdg-note" style={JA_WRAP_STYLE}>{jaWrap(note)}</p>
             {endless && typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? <BeatQuestKeeperNote last={last} /> : null}
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
               <PlateButton thin onClick={act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); onBack(); })}>モード選び</PlateButton>
@@ -1485,8 +1496,8 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const selCurses = sel && sel.curses && (sel.kind === 'curse' || (seeing && sel.kind === 'mystery')) ? sel.curses : [];
     const say = sel ? (sel.kind === 'curse' ? '呪いの部屋、ほうびが多いぢゃん。行っちゃう？' : sel.kind === 'rest' ? 'ちょっと休んでいこ！' : sel.kind === 'ante' ? '番人の前で、強化を入れかえられるよ' : sel.kind === 'mystery' ? '何が出るかお楽しみぢゃん！' : sel.kind === 'treasure' ? '宝箱！ 短い曲で、かならず何か落ちるよ' : sel.kind === 'altar' ? 'ライフをささげると、いい物が出るって……' : sel.kind === 'shop' ? 'お店！ ビートPで買い物できるよ' : sel.kind === 'helper' ? '次の階、いっしょに叩こっか！' : 'いつもの部屋だね') : 'どの扉に入る？';
     return (
-      <div data-mh-screen data-rhythm-dungeon="doors" className="mhdg">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor} 分かれ道</span><span className="mhdg-ey">{c.label}</span></div>
+      <div data-mh-screen data-rhythm-dungeon="doors" className="mhdg">{css}{retreatSheet}
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={askRetreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor} 分かれ道</span><span className="mhdg-ey">{c.label}</span></div>
         <div className="mhdg-body">
           <div className="mhdg-col" style={{ flex: 1 }}>
             <div className="mhdg-life"><small className="mhdg-note">ライフ</small><div className="mhdg-bar"><i style={{ width: `${Math.round(run.life / run.maxLife * 100)}%` }} /></div><b style={{ fontSize: 13 }}>{run.life}<small style={{ fontSize: 11, color: '#94a3b8' }}> / {run.maxLife}</small></b></div>
@@ -1517,8 +1528,8 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const canRedraw = rhythmDungeonBoonCount(run.boons, 'redraw') > 0;
     const bossNow = rhythmDungeonRunBoss(run);
     return (
-      <div data-mh-screen data-rhythm-dungeon="choose" className="mhdg">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor}{bossNow ? ' ボスの階' : ''} 曲を選ぶ</span><span className="mhdg-ey">{c.label}</span>{rhythmDungeonTurn()}</div>
+      <div data-mh-screen data-rhythm-dungeon="choose" className="mhdg">{css}{retreatSheet}
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={askRetreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor}{bossNow ? ' ボスの階' : ''} 曲を選ぶ</span><span className="mhdg-ey">{c.label}</span>{rhythmDungeonTurn()}</div>
         <div className="mhdg-body" style={{ flexDirection: 'column' }}>
           {run.room && run.room.curses && run.room.curses.length > 0 && <div className="mhdg-curse" data-rhythm-dungeon-curse={run.room.curses.join(' ')}><span className="k">呪い</span><p>{run.room.curses.map((id) => RHYTHM_DUNGEON_CURSE_BY_ID[id].name).join(' ＋ ')}<small>どの曲にも掛かる</small></p></div>}
           <div className="mhdg-cards" data-rhythm-dungeon-choices={run.choices.length}>
@@ -1577,8 +1588,8 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   const boss = rhythmDungeonRunBoss(run);
   const storyKey = `${run.course}:${run.floor}`;
   return (
-    <div data-mh-screen data-rhythm-dungeon="map" className="mhdg">{css}
-      <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={retreat}>← 帰還する</button><span className="mhdg-ey">{c.label}</span>{rhythmDungeonTurn()}</div>
+    <div data-mh-screen data-rhythm-dungeon="map" className="mhdg">{css}{retreatSheet}
+      <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={askRetreat}>← 帰還する</button><span className="mhdg-ey">{c.label}</span>{rhythmDungeonTurn()}</div>
       <div className="mhdg-body">
         <div className="mhdg-col">
           <div className="mhdg-top">

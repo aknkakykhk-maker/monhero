@@ -16325,7 +16325,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
 
   const useEmergency = async () => {
-    if (isBusy||hp<=0) return;
+    if (isBusy||hp<=0||raidJackRunRef.current?.finished) return;   // 終わったレイドの戦いでは受け付けない
     setIsBusy(true);
     Audio_.se.heal();
     // ★新しい盤面のタクティクスでは、画面全体を覆う演出を出さない(2026-09-24 ユーザー指摘
@@ -19066,15 +19066,20 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // クリスマス: 送る・端末に残す・倒した印・バトルの記録は raidXmasAddDamage がまとめてやる(ジャックの表・キーには書かない)
     if(run.ev==='xmas'){
       const isDebugX=run.eventId!==RAID_XMAS_EVENT.id;
-      let res=null;
-      try { res=await raidXmasAddDamage({ source:'battle', kind:run.kind, tierIndex:run.tierIndex, damage, hitId:run.hitId, eventId:run.eventId, defeated,
-        log:{ party: slots.map(sl=>sl&&{ role: sl===mainHero?'hero':'ally', monsterId: sl.id }), turns: run.turns } }); } catch (error) { res=null; }
-      let quickAwardX=null;
-      if(!isDebugX){ try { quickAwardX=await awardRaidJackQuickLoops(reason==='giveup'?Math.max(0,(run.turns||1)-1):(run.turns||0)); } catch (error) { quickAwardX=null; } }
-      const xt=raidXmasTierAt(run.kind,run.tierIndex);
-      setRaidJackResult({ev:'xmas',quickAward:quickAwardX,kind:run.kind,tierIndex:run.tierIndex,tierName:run.pumpkin?RAID_XMAS_AFTER_BOSS.name:xt.name,reason,damage,defeated:!!(res&&res.defeated),turns:run.turns||1,levelUps:run.levelUps||0,growths:run.growths||0,
-        outcome:res?(res.outcome==='sent'?'sent':res.outcome==='invalid'?'invalid':'error'):'error',opened:!!(res&&res.opened),eventId:run.eventId,
+      // 結果は通信を待たずに出し、送れたら中身を差しかえる(2026-12-22 総点検123番。返事が来ない電波で、約70秒なにも出なかった)。
+      // 数え終わったターンなどは、ここで控える(行動の演出が終わったあとに進んでも、結果の数字は変わらない)
+      const turnsX=run.turns||1, turnsDoneX=run.turns||0, xt=raidXmasTierAt(run.kind,run.tierIndex);
+      const sending=raidXmasAddDamage({ source:'battle', kind:run.kind, tierIndex:run.tierIndex, damage, hitId:run.hitId, eventId:run.eventId, defeated,
+        log:{ party: slots.map(sl=>sl&&{ role: sl===mainHero?'hero':'ally', monsterId: sl.id }), turns: run.turns } }).catch(()=>null);
+      setRaidJackResult({ev:'xmas',hitId:run.hitId,quickAward:null,kind:run.kind,tierIndex:run.tierIndex,tierName:run.pumpkin?RAID_XMAS_AFTER_BOSS.name:xt.name,reason,damage,defeated,turns:turnsX,levelUps:run.levelUps||0,growths:run.growths||0,
+        outcome:damage>0?'sending':'sent',opened:false,eventId:run.eventId,
         lifeLeft:Math.max(0,(Number.isFinite(run.startLife)&&run.startLife>0?run.startLife:(run.pumpkin?RAID_XMAS_AFTER_BOSS.hp:xt.hp))-damage)});
+      // 結果を閉じたあと・次の戦いの結果が出ているときは、書きかえない
+      const patchResult=(more)=>setRaidJackResult(prev=>prev&&prev.hitId===run.hitId?{...prev,...more}:prev);
+      if(!isDebugX){ try { const quickAwardX=await awardRaidJackQuickLoops(reason==='giveup'?Math.max(0,turnsX-1):turnsDoneX); if(quickAwardX) patchResult({quickAward:quickAwardX}); } catch (error) { /* 報酬が出せなくても結果は出す */ } }
+      const res=await sending;
+      patchResult({defeated:!!(res&&res.defeated),opened:!!(res&&res.opened),outcome:res?(res.outcome==='sent'?'sent':res.outcome==='invalid'?'invalid':'error'):'error'});
+      raidXmasLastClaimRef.current=0;   // 送り終わってから、HOMEで倒した報酬を確かめ直す
       return;
     }
     const tier=raidJackTierAt(run.kind,run.tierIndex);
@@ -19413,10 +19418,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const result = grantGiftOnce(nextGifts, gift);
         if (result.granted) { nextGifts = result.gifts; granted += 1; }
       });
-      const nextState = raidJackNormalizeState({ ...state, claimed:[...state.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+      // 確かめている間に使った回数・買い足し・送れなかった記録を巻き戻さないよう、いまの保存を読み直して、受け取りの印だけを足す(2026-12-22 総点検82番)
+      const latest = await raidXmasLoadState();
+      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
       const saved = await saveStoredValuesOrRollback([
         { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_XMAS_STORAGE_KEY, before:state, next:nextState },
+        { key:RAID_XMAS_STORAGE_KEY, before:latest, next:nextState },
       ], storeGet, storeSet);
       if (!saved) { console.error('[raid-xmas-reward] save failed'); return 0; }
       if (granted > 0) setGifts(nextGifts);
@@ -27957,7 +27964,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         const RD=raidEventDef(r.ev);   // ジャック / クリスマス(36-raid-xmas-api.jsx)
         const lifeOk=Number.isFinite(r.lifeLeft);
         const reasonLabel=(r.way==='rhythm'?{defeated:`${RD.bossWord}を倒した！`,rhythm:'モンヒロビートで挑戦した',giveup:'途中でやめた'}:r.way==='card'?{defeated:`${RD.bossWord}を倒した！`,card:'バトルカードで挑戦した',giveup:'途中でやめた'}:{defeated:`${RD.bossWord}を倒した！`,turns:`${RD.turns}ターンを使い切った`,wipe:'全滅した',giveup:'リタイアした'})[r.reason]||'';
-        const sendLabel={sent:'与ダメージを送りました',notready:'サーバーの準備中です(HOMEかレイド画面を開くと、自動で送り直します)',invalid:'この記録は送れませんでした',error:'通信できませんでした。通信のよい場所でHOMEかレイド画面を開くと、自動で送り直します'}[r.outcome]||'';
+        const sendLabel={sending:'与ダメージを送っています…',sent:'与ダメージを送りました',notready:'サーバーの準備中です(HOMEかレイド画面を開くと、自動で送り直します)',invalid:'この記録は送れませんでした',error:'通信できませんでした。通信のよい場所でHOMEかレイド画面を開くと、自動で送り直します'}[r.outcome]||'';
         return (<div data-raid-jack-result className="fixed inset-0 flex flex-col items-center justify-center overflow-y-auto p-6 text-center landscape:py-3" style={{position:'fixed',inset:0,zIndex:81000,backgroundColor:'rgba(20,8,2,.97)',justifyContent:'safe center'}}>
           <RaidJackResultStinger reason={r.reason}/>
           <div className="mh-rjresult-in text-[10px] font-black text-orange-300 tracking-[.35em] mb-2" style={{'--d':'900ms'}}>{r.kind==='b'?'マスモン':'ベースモン'}</div>
