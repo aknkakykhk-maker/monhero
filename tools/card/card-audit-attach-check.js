@@ -92,7 +92,10 @@ const lost = (st0, st, p, m) => life(st0, p, m) - life(st, p, m);
   const o = optOf(holy, 0, [0, 1]);
   if (o) { const n = guardNames(play(holy, o)); check('集中: ホリィの声援(ガッツ−1)の場では、0ガッツになったバック転も出せない', !n.includes('緊急回避') && !n.includes('バック転'), n.join('・') || '(なし)'); }
   else check('集中: ホリィの声援の場で、突き刺しに付けられる', false);
-  const master = field(scene({ hands: [['005', '274'], ['109', '011']], guts: [5, 2] }), 'F256');
+  const master = field(scene({ hands: [['005', '274'], ['109', '011']], guts: [6, 2] }), 'F256');
+  // 足し引きは1枚ごと(2026-12-22 社長・総点検657番): 突き刺し(3)+集中(1)が、それぞれ+1されて6ガッツ。5ガッツでは出せない
+  const poor = field(scene({ hands: [['005', '274'], ['109', '011']], guts: [5, 2] }), 'F256');
+  check('集中: 師匠のまなざしの場では、5ガッツだと突き刺しに付けられない(1枚ごとに+1で6ガッツ)', !optOf(poor, 0, [0, 1]));
   const o2 = optOf(master, 0, [0, 1]);
   if (o2) { const n = guardNames(play(master, o2)); check('集中: 師匠のまなざし(ガッツ+1)の場では、1ガッツになった緊急回避は出せる', n.includes('緊急回避'), n.join('・') || '(なし)'); }
   else check('集中: 師匠のまなざしの場で、突き刺しに付けられる', false);

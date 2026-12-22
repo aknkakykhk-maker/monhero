@@ -4,6 +4,7 @@
 //   node tools/ctx.js handoff <部>            … 下書きを画面に出す
 //   node tools/ctx.js handoff <部> --write    … docs/progress/handoff/<部>-<日付>.md に書く(「手で書く所」を埋めてコミット)
 //   node tools/ctx.js handoff <部> --latest   … いちばん新しい引き継ぎメモの場所を出す(新しい会話が読む)
+//   node tools/ctx.js handoff <部> --check <メモ> … 次の会話へ渡す事の6つがそろっているか(欠けたら NG)
 //   node tools/ctx.js handoff <部> --compact  … 使わない(部署は要約しない。要約は窓口だけ)。打つと NG で止まる
 //
 // 【なぜあるか】
@@ -17,6 +18,7 @@ const path = require('path');
 const { ROOT, findDept, git, pathspecs, today, cut, deptList } = require('./lib');
 const { collect } = require('./decisions');
 const B = require('./branch-scan');
+const memos = require('./memo-pick');
 
 const OUT_DIR = path.join(ROOT, 'docs', 'progress', 'handoff');
 const LEDGER = path.join(ROOT, 'docs', 'playbot', 'dashboard', 'ledger.json');
@@ -28,11 +30,7 @@ function openJobs(d) {
   return rows.filter(x => !['公開済み', '取りやめ'].includes(x['いま']) && (String(x['部'] || '').includes(key) || String(x['担当'] || '').includes(d['部長'].replace(/くん$/, ''))));
 }
 
-function latest(d) {
-  if (!fs.existsSync(OUT_DIR)) return '';
-  const f = fs.readdirSync(OUT_DIR).filter(n => n.startsWith(d.id + '-') && n.endsWith('.md')).sort().pop();
-  return f ? `docs/progress/handoff/${f}` : '';
-}
+const latest = d => memos.latest(d.id);
 
 
 // この会話が作った枝のうち、main に入っていない物と開いている PR(会話を替えるとき枝が抜けないように機械で載せる)
@@ -78,9 +76,10 @@ function draft(d) {
   if (own.lines.length) { for (const l of own.lines.slice(0, 12)) L.push(l); L.push('', '★ PR なしの枝は、いまの main に合わせて入れ直して公開するか、捨てる理由を「手で書く所」に書く(枝のまま引き継がない)。'); } else L.push('- (なし)');
   L.push('');
   L.push('## 手で書く所(ここだけ人が書く。無ければ「なし」)', '');
-  L.push('- やりかけ(どのファイルのどこまで・次の1手): ');
+  L.push('6つは次の会話の依頼文にそのまま入る。欠けていると newsession が知らせる。', '');
+  L.push(...memos.template());
+  L.push('### そのほか', '');
   L.push('- 社長・窓口の返事待ち(何を聞いているか): ');
-  L.push('- はまった所・次の会話がやってはいけないこと: ');
   L.push('- 配り直し・SQL で窓口に頼んだまま済んでいないもの: ', '');
   const r = collect(d, { days: 5, cap: 12, width: 200 });
   L.push(`## 社長の決めごと(${r.since} から・この部に関わる分)`, '');
@@ -98,6 +97,14 @@ function main() {
     console.error('NG: 部署の会話は要約(/compact)しません(要約は窓口だけ)。区切りで node tools/ctx.js handoff ' + d.id + ' --write → 窓口へ「会話を替えてほしい」と知らせてください。');
     process.exit(1);
   }
+  if (argv.includes('--check')) {
+    const file = argv[argv.indexOf('--check') + 1];
+    if (!file) { console.error('NG: --check のあとにメモの道を書いてください'); process.exit(1); }
+    let miss;
+    try { miss = memos.gaps(memos.read(file).text); } catch (e) { console.error('NG: ' + e.message); process.exit(1); }
+    console.log(miss.length ? `NG: 次の会話へ渡す事が ${miss.length} つ欠けている\n${miss.map(m => '  ・' + m).join('\n')}` : 'OK: 次の会話へ渡す事の6つがそろっている');
+    process.exit(miss.length ? 1 : 0);
+  }
   if (argv.includes('--latest')) { console.log(latest(d) || `(${d['部']}の引き継ぎメモはまだありません)`); return; }
   const text = draft(d);
   if (!argv.includes('--write')) { process.stdout.write(text); return; }
@@ -107,7 +114,7 @@ function main() {
   if (fs.existsSync(full)) { console.error(`NG: ${rel} はもうあります(上書きしません。直すならそのファイルを)。`); process.exit(1); }
   fs.writeFileSync(full, text);
   console.log(`OK: ${rel} に下書きを書いた。`);
-  console.log('次: ①「手で書く所」を埋める ②コミットして公開(PR → マージ) ③会話の最後の発言に「会話を替えてほしい」とメモの場所を書いて止まる(send_message は使わない・r1119-015)');
+  console.log(`次: ①「手で書く所」を埋め、node tools/ctx.js handoff ${d.id} --check ${rel} で6つがそろったか見る ②コミットして公開(PR → マージ) ③最後の発言の1行目を【報告】引き継ぎ にしてメモの場所を書き、同じ中身を窓口へ送る`);
   console.log(`窓口は: node tools/ctx.js newsession ${d.id} "<続きの仕事>" の出力で新しい会話を作る`);
 }
 

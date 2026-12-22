@@ -39,6 +39,15 @@ check('共通のイベント回想一覧がデータで持たれている', Arra
 check('各イベントがid・タイトル・台本・解放判定の呼び名を持つ',
   Array.isArray(list) && list.every(ev => ev.id && ev.title && Array.isArray(ev.script) && ev.script.length > 0 && ev.unlockedKey));
 
+// 専用の読む画面で開くお話(10-core.jsx の EVENT_REPLAY_READERS・2026-12-22 クリスマス特別編)。会話の台本は持たないが、一覧・まとまりには同じ決まりで並ぶ
+const readers = (() => {
+  const core = fs.readFileSync(path.join(root, 'monster-hero/src/parts/10-core.jsx'), 'utf8'), a = core.indexOf('const EVENT_REPLAY_READERS = '), b = core.indexOf(']);', a);
+  const c = vm.createContext({}); vm.runInContext(`${core.slice(a, b + 3)}\nglobalThis.__r=EVENT_REPLAY_READERS;`, c); return [...c.__r];
+})();
+const all = [...list, ...readers];
+check('専用の画面で開くお話も、id・題・日付・まとまり・解放の呼び名・開く画面の名前を持ち、押すとその画面が開く',
+  readers.every(ev => ev.id && ev.title && ev.group && ev.unlockedKey && ev.reader && !list.some(x => x.id === ev.id) && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(ev.date) && has(`event.reader === '${ev.reader}'`) && has(`${ev.unlockedKey}:`)));
+
 // 日付で管理する(2026-09-24・ユーザー指示「日付でも管理されるようにして」)
 check('各イベントが日付(YYYY-MM-DD HH:MM)を持つ(足すときの書き忘れよけ)',
   Array.isArray(list) && list.every(ev => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(ev.date || '')),
@@ -52,8 +61,8 @@ check('各イベントが日付(YYYY-MM-DD HH:MM)を持つ(足すときの書き
   vm.createContext(c2);
   vm.runInContext(`const eventReplayReleased=()=>true;\n${core.slice(from, to + endMark.length)}\nglobalThis.__o={order:eventReplayList().map(e=>e.id),text:eventReplayDateText(EVENT_REPLAYS[0]),bad:eventReplayDateText({date:'x'})};`, c2);
   const order = c2.__o.order;
-  const ms = order.map(id => Date.parse(list.find(ev => ev.id === id).date.replace(' ', 'T') + ':00+09:00'));
-  check('一覧は日付の新しい順に並ぶ', order.length === list.length && ms.every((v, i) => i === 0 || ms[i - 1] >= v), order.join(' > '));
+  const ms = order.map(id => Date.parse(all.find(ev => ev.id === id).date.replace(' ', 'T') + ':00+09:00'));
+  check('一覧は日付の新しい順に並ぶ', order.length === all.length && ms.every((v, i) => i === 0 || ms[i - 1] >= v), order.join(' > '));
   check('一覧に出す日付は YYYY/MM/DD・壊れた日付は出さない', /^\d{4}\/\d{2}\/\d{2}$/.test(c2.__o.text) && c2.__o.bad === '', c2.__o.text);
 }
 check('一覧の各行に日付を出す', (source.match(/data-event-replay-date/g) || []).length >= 2);
@@ -67,11 +76,11 @@ check('一覧の各行に日付を出す', (source.match(/data-event-replay-date
   vm.runInContext(`const eventReplayReleased=()=>true;\n${core.slice(from, to + endMark.length)}\nglobalThis.__g={groups:eventReplayGroups(),ids:EVENT_REPLAY_GROUPS.map(g=>g.id),fb:EVENT_REPLAY_GROUP_FALLBACK};`, c3);
   const { groups, ids, fb } = c3.__g;
   check('各イベントが、既知のまとまり(group)を持つ(足すときの書き忘れよけ)',
-    list.every(ev => ids.includes(ev.group)), list.filter(ev => !ids.includes(ev.group)).map(ev => ev.id).join(', '));
+    all.every(ev => ids.includes(ev.group)), all.filter(ev => !ids.includes(ev.group)).map(ev => ev.id).join(', '));
   // 2026-11-22 いま開いているイベントは「咲かせて！ハナウタ・ノート」(前は鍵の向こう側へ・その前はハロウィン・ナイト)
   check('まとまりの並びは、いま開いているイベント(咲かせて！ハナウタ・ノート)が先頭', groups[0] && groups[0].id === 'flower3', groups.map(g => g.id).join(' > '));
   check('すべてのイベントが、どれか1つのまとまりにちょうど1回ずつ入る(一覧から消えない・重ならない)',
-    groups.flatMap(g => g.events.map(ev => ev.id)).sort().join() === list.map(ev => ev.id).sort().join());
+    groups.flatMap(g => g.events.map(ev => ev.id)).sort().join() === all.map(ev => ev.id).sort().join());
   const msOf = (ev) => Date.parse(ev.date.replace(' ', 'T') + ':00+09:00');
   check('まとまりの中は、日付の古い順(お話の順)に並ぶ', groups.every(g => g.events.every((ev, i) => i === 0 || msOf(g.events[i - 1]) <= msOf(ev))));
   const hw = (groups.find(g => g.id === 'halloween') || { events: [] }).events.map(ev => ev.id);
@@ -91,7 +100,7 @@ check('一覧の各行に日付を出す', (source.match(/data-event-replay-date
   const c4 = { EVENT_REPLAYS: [{ id: 'x', date: '2026-01-01 00:00', group: 'nazo' }, { id: 'y', date: '2026-01-02 00:00' }] };
   vm.createContext(c4);
   vm.runInContext(`const eventReplayReleased=()=>true;\n${core.slice(from, to + endMark.length)}\nglobalThis.__f=eventReplayGroups().map(g=>g.id+':'+g.events.map(e=>e.id).join('+'));`, c4);
-  check('まとまりの名前が不明・無い項目は、既定のまとまりへ入る', c4.__f.join() === `${fb}:x+y`, c4.__f.join());
+  check('まとまりの名前が不明・無い項目は、既定のまとまりへ入る', c4.__f.filter(row => readers.every(ev => !row.endsWith(`:${ev.id}`))).join() === `${fb}:x+y`, c4.__f.join());
 }
 check('一覧は2ページ: 1ページ目はイベント単位のパネル(押すとそのまとまりのお話へ)、2ページ目はお話の一覧',
   has('eventReplayGroups()') && has('data-event-replay-group={group.id}') && has('setEventReplayGroupId(group.id)') && has('data-event-replay-episodes') && has('data-event-replay-back'));
@@ -107,7 +116,7 @@ check('まとまりには、どれもジャンル(genre)が書いてある(書�
   return rows.length > 0 && rows.every(line => /genre:'(event|assistant|song|play)'/.test(line));
 })());
 check('一覧から始めた再生は、終わる・スキップすると同じまとまりのお話の一覧へ戻る',
-  has('setEventReplay({id:event.id,step:0,fromList:true})') && (source.match(/if\(eventReplay\.fromList\) setShowEventReplayList\(true\);/g) || []).length === 2);
+  has('setEventReplay({ id: event.id, step: 0, fromList: true })') && (source.match(/onClick=\{\(\)=>openReplayFromList\(event\)\}/g) || []).length === 2 && has("if(xmasSpecialReader==='debug')setShowDebugStoryList(true);else setShowEventReplayList(true);setXmasSpecialReader(false);") && (source.match(/if\(eventReplay\.fromList\) setShowEventReplayList\(true\);/g) || []).length === 2);
 check('お話の一覧の窓は、見出しと下のボタンを固定して中身だけスクロールする',
   has('data-event-replay-groups className="min-h-0 flex-1 overflow-y-auto mh-scroll') && has('data-event-replay-episodes className="min-h-0 flex-1 overflow-y-auto mh-scroll'));
 // ハロウィン・ナイトとジャックの会話は、全部に曲が付く(2026-10-04・「レイドの遊び方のときにBGMがない」。設定表への1行の書き忘れだった)
@@ -199,7 +208,9 @@ if (from >= 0 && to > from) {
   // 「本編で流したぶんを見たことにする」処理を使うようになった(2026-09-11)。
   // 名前を渡していないと ReferenceError で描画そのものが落ち、下の確認が1件も走らない
   const transformed = babel.transformSync(
-    'const Screen = ({ eventReplay, setEventReplay, EVENT_REPLAYS, eventReplayList, ASSISTANT_LIST, assistantById, storyCastOf, AssistantFace,\n'
+    // 題の行(StoryTitleLine・21-assistant.jsx)は本物の部品をそのまま使う(2026-12-22)
+    `const jaWrap = (t) => t, JA_LABEL_STYLE = undefined;\n${(source.match(/const StoryTitleLine = [\s\S]*?\n\);\n/) || [''])[0]}`
+    + 'const Screen = ({ eventReplay, setEventReplay, EVENT_REPLAYS, eventReplayList, ASSISTANT_LIST, assistantById, storyCastOf, AssistantFace,\n'
     + '  normalizeAssistantBond, assistantBonds, assistantCallStyles, assistantSpeakText, assistantBondLevelOf,\n'
     + '  breederName, markRhythmEventStorySeen, MONBEAT_CUP_STORY_ID, eventScriptForPlayer, rhythmEventStorySeen }) => (<>\n'
     + replayBlock + '\n</>);\nmodule.exports = { Screen };',

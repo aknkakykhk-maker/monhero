@@ -482,9 +482,42 @@ jobs:
           retention-days: 14
 
   # ---- 夜の検査(schedule のときだけ) ------------------------------------------------------------
+  # GitHub の定時は遅れる(2026-12-08〜22 の15回は、2:17 の設定なのに早くて 5:15、7回は昼から夜に始まった)。
+  # 毎晩は窓口の予定が手動の入口で起こし、定時は予備にする。定時が朝の6時を過ぎて来たとき・もう1回済んだか動いているときは、
+  # ここで終えて5台を使わない(朝の公開を待たせないため)。手で起こした回は止めない(二重は ctx.js nightly --start が見る)。
+  nightly-gate:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      go: ${{ steps.gate.outputs.go }}
+    steps:
+      - name: 夜の検査を回す時刻かを確かめる
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          go=true; note="手で起こした回"
+          if [ "$EVENT" = schedule ]; then
+            hour="$(TZ=Asia/Tokyo date +%H)"; note="定時の回(日本時間 ${hour} 時台)"
+            since="$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+            # 読めなかったときは、時刻だけで決める(回さない側へは倒さない)
+            hand="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/compiled-check.yml/runs?event=workflow_dispatch&branch=main&per_page=20" \
+              --jq "[.workflow_runs[]|select(.created_at > \"$since\" and .conclusion != \"cancelled\")]|length" 2>/dev/null || echo 0)"
+            if [ "$((10#$hour))" -ge 6 ]; then go=false; note="$note: 朝の6時を過ぎたので回さない"
+            elif [ "$hand" -gt 0 ]; then go=false; note="$note: この12時間に手で起こした回があるので回さない"; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"; echo "### 夜の検査 $([ $go = true ] && echo 回す || echo 回さない): $note" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$go" = true ]; then echo "$note"; else echo "::warning title=夜の検査は回していません::$note"; fi
+
   # 全部の検査を4台に分けて回す(選び方は --area all。元から落ちる検査は控えと同じ落ち方なら数えない)。
   nightly-checks-shard:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: nightly-gate
+    if: needs.nightly-gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
@@ -577,8 +610,8 @@ jobs:
 
   # 台ごとの結果を1つにまとめる(NG があればこの仕事が落ちる → 朝の brief に出る)
   nightly-checks:
-    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    needs: nightly-checks-shard
+    if: always() && needs.nightly-gate.outputs.go == 'true'
+    needs: [nightly-gate, nightly-checks-shard]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -610,7 +643,8 @@ jobs:
   # 演奏の重さの比べ(tools/mode/rhythm-perf-gate.js・docs/rules/RHYTHM_PERF_GATE.md)。前は ship が公開の前に1時間かけて回していた。
   # 「24時間前の main」と「今の main」で、演奏画面のプログラムが変わっていたときだけ比べる。ほかの重い仕事と同じ台で回さない(数がぶれる)。
   nightly-perf:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: nightly-gate
+    if: needs.nightly-gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -725,8 +759,9 @@ jobs:
 
   # main 専用。PR のコード・成果物では実行しない。検査や公開はこの結果に依存しない。
   main-repairs:
-    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-    needs: [build, nightly-checks, nightly-perf]
+    # 夜の検査を回さなかった回では、結果が無いのを「集計の失敗」と取り違えないよう動かさない
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || needs.nightly-gate.outputs.go == 'true')
+    needs: [build, nightly-gate, nightly-checks, nightly-perf]
     permissions:
       contents: read
       issues: write
