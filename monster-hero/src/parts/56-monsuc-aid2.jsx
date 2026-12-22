@@ -49,7 +49,7 @@ const MSX_A2_CSS = `
 .msx .msx-a2{display:flex;flex-direction:column;gap:8px;overflow:hidden}.msx .msx-a2>*{flex:none}
 .msx .msx-a2 .in-b{position:relative;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}.msx .msx-a2 .in-b>*{flex:none}
 .msx .msx-a2 .in-b.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0003);mask-image:linear-gradient(#000 calc(100% - 28px),#0003)}
-.msx .msx-a2 .in-b.more+.ft::before{content:'▼';position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:13px;line-height:1;color:#fde047;text-shadow:0 1px 3px #000;pointer-events:none}
+.msx .msx-a2 .in-b.more+.a2-ft::before{content:'▼';position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:13px;line-height:1;color:#fde047;text-shadow:0 1px 3px #000;pointer-events:none}
 .msx .msx-a2 h3{margin:0;font-size:16px}
 .msx .msx-a2 h4{margin:4px 0 0;font-size:13px;font-weight:900;color:#fff}
 .msx .msx-a2 .g{display:grid;gap:4px}
@@ -70,8 +70,8 @@ const MSX_A2_CSS = `
 .msx .msx-a2 .fcs{display:flex;flex-wrap:wrap;gap:4px;min-height:32px;align-items:center;font-size:13px;font-weight:800}.msx .msx-a2 .fcs img{width:32px;height:32px;object-fit:contain}
 .msx .msx-a2 .who{align-self:center;width:152px;height:min(152px,24vh);overflow:hidden;border-radius:14px;border:1px solid var(--a2);background:var(--a2d)}.msx .msx-a2 .who img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .msx .msx-a2 .nar{margin:0;font-size:13px;font-weight:700;line-height:1.5;color:#e2e8f0}
-.msx .msx-a2 .ft{display:flex;gap:8px;position:relative}.msx .msx-a2 .ft>*{flex:1 1 0;min-width:0}
-.msx .msx-a2 .ft button.mhg-plate{font-size:13px}
+.msx .msx-a2 .a2-ft{display:flex;gap:8px;position:relative}.msx .msx-a2 .a2-ft>*{flex:1 1 0;min-width:0}
+.msx .msx-a2 .a2-ft button.mhg-plate{font-size:13px}
 .msx .msx-a2-cut{position:absolute;inset:0;z-index:45;display:flex;align-items:center;background:#0b0920b3}
 .msx .msx-a2-cut .in{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:var(--a2d);border-top:2px solid var(--a2);border-bottom:2px solid var(--a2);color:#fff;animation:msxA2In .18s ease-out}
 .msx .msx-a2-cut img.a{width:88px;height:88px;object-fit:contain;flex:none}
@@ -85,14 +85,14 @@ const MSX_A2_CSS = `
 const MSX_A2_KIT_CSS = `
 .msx.kit.lk[data-msx-view="play"] .lk-strip.msx-a2-bar{min-height:44px}
 .msx.kit .msx-a2-ki .e{display:none}
-.msx.kit .msx-a2 .ft .mhg-gain{-webkit-text-stroke:0;font-size:11px}
+.msx.kit .msx-a2 .a2-ft .mhg-gain{-webkit-text-stroke:0;font-size:11px}
 .msx.kit .msx-a2 .c.c{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;color:var(--kc-board);text-shadow:none}
 .msx.kit .msx-a2 .c.c.sel{border-image-source:var(--k-boardtag);color:#6b1504;padding:4px 2px}
 .msx.kit .msx-a2 .c.c.in{padding:4px 2px}
 .msx.kit .msx-a2 button.c.c:disabled{border-image-source:var(--k-boardoff);color:#f1efe8}
 .msx.kit .msx-a2 .c b.top{color:#b91c1c}.msx.kit .msx-a2 .c b.zero{color:#7a6a55}
-.msx.kit .msx-a2 .ft button.mhg-plate.thin{border-image:var(--k-foot) 40 fill/12px stretch!important;color:var(--kc-foot);-webkit-text-stroke:0;text-shadow:0 2px 0 #2b1405}
-.msx.kit .msx-a2 .ft button.mhg-plate::before{display:none}
+.msx.kit .msx-a2 .a2-ft button.mhg-plate.thin{border-image:var(--k-foot) 40 fill/12px stretch!important;color:var(--kc-foot);-webkit-text-stroke:0;text-shadow:0 2px 0 #2b1405}
+.msx.kit .msx-a2 .a2-ft button.mhg-plate::before{display:none}
 .msx.kit .msx-a2 .who{border:9px solid;border-image:var(--k-frame) 62/14px stretch;border-radius:0}
 .msx.kit .msx-a2-cut .in{background:none;border:13px solid;border-image:var(--k-foot) 40 fill/14px stretch;padding:6px 10px}
 .msx.kit .msx-a2-res{background:none;border:1px solid;border-image:var(--k-boardtag) 40 fill/10px stretch;border-radius:0;color:#6b1504;padding:6px 14px}
@@ -120,7 +120,7 @@ function MsxA2Sheet({ s, onClose, foot, children }) {
       <div className="msx-sheet msx-a2" role="dialog" aria-modal="true" aria-label={MSX_A2_NAME[s.aid]} style={msxA2Vars(s.aid)} onClick={(e) => e.stopPropagation()}>
         <h3>{MSX_A2_NAME[s.aid]}</h3>
         <div className={`in-b${more ? ' more' : ''}`} ref={ref} onScroll={see}>{children}</div>
-        <div className="ft"><PlateButton thin data-msx-a2-close onClick={onClose}>閉じる</PlateButton>{foot || null}</div>
+        <div className="a2-ft"><PlateButton thin data-msx-a2-close onClick={onClose}>閉じる</PlateButton>{foot || null}</div>
       </div>
     </div>
   );
@@ -176,7 +176,8 @@ function MsxA2See({ s, ctx, apply, onClose }) {
     return (
       <MsxA2Sheet s={s} onClose={onClose} foot={v.ok ? <PlateButton tone="orange" data-msx-a2-look onClick={() => apply(C.a2Look(s))}>先を読む</PlateButton> : null}>
         {v.used && say ? <MsxSay aid={s.aid} ex={say.e} text={say.t}/> : null}
-        <p className="nar">{v.used ? '使えるのは、期ごとに1回' : v.ok ? `今日から${C.AID2.kyuko.ahead}ターンの集まりが見える。使えるのは期ごとに1回` : 'いまは読めない'}</p>
+        {v.ok ? <p className="nar">今日から{C.AID2.kyuko.ahead}ターンの集まりが見える</p> : v.used ? null : <p className="nar">いまは読めない</p>}
+        <p className="nar">使えるのは、期ごとに1回</p>
       </MsxA2Sheet>);
   }
   const done = !!(s.a2.l && s.a2.l.done === 1);

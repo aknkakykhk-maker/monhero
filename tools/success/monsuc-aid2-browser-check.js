@@ -63,7 +63,7 @@ const one = async (browser, port, aid, due) => {
         const out = []; const W = window.innerWidth; const H = window.innerHeight;
         if (document.documentElement.scrollWidth > W + 1) out.push('横にはみ出す');
         const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-        document.querySelectorAll('.msx-a2 .ft button,.msx .v-ft button,.msx-a2-bar').forEach((e) => { if (!vis(e)) return; const r = e.getBoundingClientRect(); if (e.closest('.v-ft') && document.querySelector('.msx-a2')) return;
+        document.querySelectorAll('.msx-a2 .a2-ft button,.msx .v-ft button,.msx-a2-bar').forEach((e) => { if (!vis(e)) return; const r = e.getBoundingClientRect(); if (e.closest('.v-ft') && document.querySelector('.msx-a2')) return;
           if (r.left < -1 || r.right > W + 1 || r.bottom > H + 1 || r.top < -1) out.push(`枠の外 ${e.innerText.slice(0, 12)}`); if (Math.min(r.width, r.height) < 43.5) out.push(`低い ${e.innerText.slice(0, 12)} ${Math.round(r.height)}`); });
         document.querySelectorAll('.msx-a2 button,.msx-a2 .hd,.msx-a2-bar .t').forEach((e) => { const g = document.createRange(); g.selectNodeContents(e); if (vis(e) && !e.querySelector('.n') && (g.getBoundingClientRect().width > e.getBoundingClientRect().width + 1 || g.getBoundingClientRect().height > e.getBoundingClientRect().height + 1)) out.push(`字が切れる ${e.innerText.slice(0, 14)}`); });
         return out;
