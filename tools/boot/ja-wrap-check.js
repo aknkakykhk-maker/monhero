@@ -115,16 +115,17 @@ if(name==='HOME'){const titles=['ジャック男爵','ジャック子爵','ジ�
   if(has){for(const [who,rest] of titles){const rr=await page.evaluate(([who,rest,scanSrc])=>{const el=document.querySelector('[data-home-raid-jack-title]');el.innerHTML='';el.append(who+'が',document.createElement('wbr'),rest);return (new Function('return ('+scanSrc+')'))()();},[who,rest,SCAN.toString()]);
     ok(`幅${W} HOME のレイドの札「${who}が${rest}」が言葉の途中で折れていない`,rr.length===0,rr.map(x=>`「${x.at}」`).join(' / '));}}}
 // 時期や日によって出る文が変わる物は、出うる文を全部、本物の部品で描いて見る(2026-12-22)
-//   お話の窓の上の題(「～落ちたひと／つ～」)/ M/B管理の帯の助手のひとこと(「育てたい／でつ」。助手8人 × 文3通り × 能力 × 名前の長さ)
+//   お話の窓の上の題(「～落ちたひと／つ～」)/ M/B管理の帯の助手のひとこと(「育てたい／でつ」。助手8人 × 文3通り × 能力 × 名前の長さ)/ 帯の「○○が来ています」(来ている顔ぶれ全部)
 if(name==='ミッション'){const all=(kind)=>page.evaluate(async([scanSrc,W,kind])=>{const scan=(new Function('return ('+scanSrc+')'))();
   const items=kind==='title'?[...new Set(EVENT_REPLAYS.flatMap(e=>[e.title,e.titleSecret]).filter(Boolean))].flatMap(title=>['','回想・'].map(prefix=>[StoryTitleLine,{prefix,title}]))
+    :kind==='guests'?Array.from({length:(1<<ASSISTANT_LIFE_HOUSE_ORDER.length)-1},(_,m)=>[AmgrBandGuests,{names:ASSISTANT_LIFE_HOUSE_ORDER.filter((_,b)=>(m+1)>>b&1).map(assistantLifeName)}])
     :Object.keys(AMGR_ASK_VOICE).flatMap(id=>[0,1,2].flatMap(abs=>AMG_STATS.flatMap(st=>['モチ','イブちゃん','ほいっぷちゃん'].map(nick=>[AmgrBandAsk,{name:assistantLifeName(id),text:assistantMasmonRanchAskText(id,{nick,stat:st[1]},abs)}]))));
   const wide=kind==='title'?[Math.min(W,448),16,'0 2px']:[W-32,10,'1px'];
   const box=document.createElement('div');box.style.cssText=`position:fixed;left:0;top:0;width:${wide[0]}px;box-sizing:border-box;padding:${wide[1]}px;border:0 solid;border-width:${wide[2]};z-index:2147483647;background:#020617;color:#fff`;document.body.appendChild(box);const root=ReactDOM.createRoot(box);const bad=[];
   for(let i=0;i<items.length;i+=10){ReactDOM.flushSync(()=>root.render(items.slice(i,i+10).map(([C,props],k)=>React.createElement(C,{key:k,...props}))));await new Promise(r=>requestAnimationFrame(r));
     const inBox=box.innerText.replace(/\s/g,'');for(const x of scan()){const w=String(x.at).replace(/[\/\s]/g,'');if(inBox.includes(w))bad.push(x);}}
   root.unmount();box.remove();return {n:items.length,bad};},[SCAN.toString(),W,kind]);
-  for(const [kind,label] of [['title','お話の題'],['ask','M/B管理の帯の助手のひとこと']]){const res=await all(kind);
+  for(const [kind,label] of [['title','お話の題'],['ask','M/B管理の帯の助手のひとこと'],['guests','M/B管理の帯の「○○が来ています」']]){const res=await all(kind);
     ok(`幅${W} ${label} ${res.n}通りが、言葉の途中や最後の1〜2字だけで折れていない`,res.n>=20&&res.bad.length===0,res.bad.slice(0,6).map(x=>`「${x.at}」`).join(' / '));}}
 ok(`幅${W} ${name}: 札が言葉の途中で折れず、文の最後の1〜2字だけが次の行へ落ちていない`,r.length===0,r.slice(0,4).map(x=>`[${x.kind||'言葉の途中'}]「${x.at}」(${x.fs})`).join(' / '));}
 await page.close();});
