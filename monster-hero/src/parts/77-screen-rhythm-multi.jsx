@@ -6365,11 +6365,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           {drawnSong && (
             // 縦は札の下が約250px空いていたので、これから遊ぶ曲を大きく出す(ジャケット120px・2026-11-22 r1119-094・点検 N34)。横・🔄横は今までの大きさ。高さの低い縦(SE)は少し小さく
             // 低い横画面(320 の高さ)では札が欄より高くなり、演出と「みんなのスコア」が画面の外で押せなかった。札の中で送る(2026-12-22)
-            <div data-rhythm-multi-drawn-box className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-900/90 p-2 [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:p-1.5 landscape:gap-2 landscape:p-1.5 landscape:w-[32%] landscape:max-h-full landscape:items-start landscape:overflow-y-auto">
+            <div data-rhythm-multi-drawn-box className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-900/90 p-2 [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:p-1.5 landscape:gap-2 landscape:p-1.5 landscape:w-[32%] landscape:max-h-full landscape:grid landscape:grid-cols-[48px_minmax(0,1fr)] landscape:grid-rows-[auto_1fr] landscape:items-start landscape:overflow-y-auto">
               <span className="h-[120px] w-[120px] shrink-0 [@media(max-height:760px)]:h-20 [@media(max-height:760px)]:w-20 [@media(max-height:620px)]:!h-12 [@media(max-height:620px)]:!w-12 landscape:!h-12 landscape:!w-12"><RhythmSongArt song={drawnSong} large marked={false} /></span>
-              <div className="min-w-0 flex-1">
+              {/* 横は「順位」をジャケットの下へ回し、曲名に幅を渡す(幅320の端末を回すと「風が…」で切れて何の曲か分からなかった・2026-12-23) */}
+              <div className="min-w-0 flex-1 landscape:col-start-2 landscape:row-start-1 landscape:row-span-2">
                 <small className="block text-[10px] font-black text-slate-400 landscape:text-[9px]">ライブする曲</small>
-                <b data-rhythm-multi-drawn className="line-clamp-2 text-lg font-black leading-tight [@media(max-height:760px)]:text-base [@media(max-height:620px)]:line-clamp-1 [@media(max-height:620px)]:text-sm landscape:block landscape:truncate landscape:text-sm">{rhythmSongFullName(drawnSong)}</b>
+                <b data-rhythm-multi-drawn className="line-clamp-2 text-lg font-black leading-tight [@media(max-height:760px)]:text-base [@media(max-height:620px)]:line-clamp-1 [@media(max-height:620px)]:text-sm landscape:!line-clamp-2 landscape:text-sm">{rhythmSongFullName(drawnSong)}</b>
                 {/* おまかせで、助手・マスモンの希望から決まったとき(2026-11-10) */}
                 {(() => { const w = room.wishBy ? members.find((m) => m.id === room.wishBy) : null; return w ? <small data-rhythm-multi-wish={w.as ? 'assistant' : 'masmon'} className="mt-0.5 block truncate text-[10px] font-black text-lime-200">🎵 {w.name}の希望の曲にしたよ</small> : null; })()}
                 {/* 演出の段階(2026-10-03・ユーザー指示「完全に軽くじゃないやつも切り替えられるように」)。
@@ -6389,7 +6390,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 </button>}
               </div>
               {/* 🏆 は上の帯から曲の側へ移した(2026-11-14)。ライブする曲のランキング */}
-              <div className="shrink-0">{rankingButton('landscape:min-h-[40px]')}</div>
+              <div className="shrink-0 landscape:col-start-1 landscape:row-start-2 landscape:justify-self-center">{rankingButton('landscape:min-h-[40px]')}</div>
             </div>
           )}
           {/* 難易度のボタン。HELL のある曲は6つ並ぶ(2026-10-13 社長「マルチも通常と同じ仕様にして」)。鍵つきは、ひとりのときと同じく「◯◯で解放」を出す */}
@@ -6401,10 +6402,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               const active = shownDiffId === d.id;
               return (
                 <button key={d.id} type="button" data-rhythm-multi-difficulty={d.id} data-rhythm-multi-difficulty-locked={open ? '0' : '1'} disabled={!open || iAmReady} onClick={() => RHYTHM_MULTI.setDiff(d.id)} title={need ? `${need}をクリアすると挑めます` : undefined}
-                  className={`flex min-h-[52px] flex-col items-center justify-center rounded-full border-2 text-[9px] font-black disabled:opacity-40 ${active ? 'border-fuchsia-300 bg-fuchsia-600 text-white' : 'border-white/20 bg-slate-800 text-slate-200'}`}>
+                  className={`flex min-h-[52px] min-w-0 flex-col items-center justify-center rounded-full border-2 px-0 text-[9px] [container-type:inline-size] font-black disabled:opacity-40 ${active ? 'border-fuchsia-300 bg-fuchsia-600 text-white' : 'border-white/20 bg-slate-800 text-slate-200'}`}>
                   <span className="text-base leading-none">{level || '-'}</span>
-                  <span className="leading-tight">{open ? d.id : `🔒${d.id}`}</span>
-                  {need && <small data-rhythm-multi-difficulty-need={d.id} className="block max-w-full whitespace-normal text-center text-[7px] leading-[1.05] opacity-80 [word-break:keep-all]">{need}で<wbr />解放</small>}
+                  {/* 札の中が細いとき(スマホで6つ並ぶ形)は、名前が隣の札に重なるので字の幅を詰め、鍵は次の行に印だけ出す(ひとりの曲えらびと同じ・2026-12-23) */}
+                  <span className="whitespace-nowrap leading-tight [@container(max-width:42px)]:scale-x-[.84] [@container(max-width:34px)]:scale-x-[.7]">{!open && <span className="[@container(max-width:58px)]:hidden">🔒</span>}{d.id}</span>
+                  {!open && <span aria-hidden="true" className="hidden text-[10px] leading-none [@container(max-width:58px)]:block">🔒</span>}
+                  {need && <small data-rhythm-multi-difficulty-need={d.id} className="block max-w-full whitespace-normal text-center text-[7px] leading-[1.05] opacity-80 [word-break:keep-all] [@container(max-width:58px)]:sr-only">{need}で<wbr />解放</small>}
                 </button>
               );
             })}

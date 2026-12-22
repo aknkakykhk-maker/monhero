@@ -1218,7 +1218,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-detail-grid] { row-gap: 2px !important; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"]) [data-rhythm-song-act] button { min-height: 46px !important; }
   /* 4・5: 曲名を1行ぶんいっぱいに取り、版の札と♡を次の1行に並べる(細い欄で♡だけが3行目に落ちていた) */
-  [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-title] { flex-basis: 100% !important; }
+  [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) :has(> [data-rhythm-song-versions-inline]) > [data-rhythm-song-title] { flex-basis: 100% !important; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-versions-inline] { flex: 1 1 0; min-width: 0; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-versions-inline] > button { flex: 1 1 0; max-width: none; padding-left: 2px; padding-right: 2px; }
   /* 5: 曲名の字を縮めて行を減らす(RhythmFitTitle・「…」にはしない)。難易度と決定をもう少し低く */
@@ -1230,6 +1230,22 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   /* 5段目でも字の広い端末(Android・iPhone の太字)は、長い曲名の2行ぶんだけあふれた(568×320 で5px・2026-12-08)。曲名の行間と版の札を少し詰める */
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-title] { line-height: 1.12 !important; }
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-versions-inline] > button { min-height: 30px !important; }
+  /* 右の欄の中身が300px以下(幅320・375の端末を横にした時・🔄横)のソロ: ジャケットの右に「アシスト・ミラー・順位」の3つを並べると字が枠からはみ出して切れた。
+     順位は縦と同じく「決定」の右へ回し、ここは2つにする(2026-12-23)。tools/mode/rhythm-rotated-screens-check.js が見張る */
+  @container (max-width: 300px) {
+    [data-rhythm-song-detail] [data-rhythm-play-modes]:has([data-rhythm-demo-ranking]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px; }
+    [data-rhythm-song-detail] [data-rhythm-play-modes] [data-rhythm-demo-ranking] { display: none !important; }
+    [data-rhythm-song-detail] [data-rhythm-play-modes] [data-rhythm-play-mode-toggle] { padding-left: 1px !important; padding-right: 1px !important; gap: 3px; }
+    [data-rhythm-song-detail] [data-rhythm-song-act]:not([data-rhythm-detail-slim] *) { gap: 4px; }
+    [data-rhythm-song-detail] [data-rhythm-song-action-extra]:not([data-rhythm-detail-slim] *) { display: flex !important; }
+  }
+  /* 幅320の端末だけ: 字をもう1段小さくし、NORMAL・EXPERT を札の枠に収める */
+  @container (max-width: 250px) {
+    [data-rhythm-song-detail] [data-rhythm-play-modes] [data-rhythm-play-mode-toggle] { font-size: 10px; }
+    [data-rhythm-song-detail] [data-rhythm-song-action-extra] button { width: 40px !important; }
+    [data-rhythm-song-detail] :is([data-rhythm-song-random],[data-rhythm-song-action-extra] button) { font-size: 11px !important; }
+    [data-rhythm-song-detail] [data-rhythm-difficulty-row]:not([data-rhythm-detail-slim] *) [data-rhythm-difficulty-name] { transform: scaleX(.66); }
+  }
   /* 高さ340px以下の横持ち(640×320 など)は、曲名の下の「曲の長さ・Lv.・ノーツ数」の行を畳み、「決定」を画面に収める(2026-10-26 ビート部・部長テンポくんが A を選んだ)。
      案内が無くても「決定」の下端が 339px で、画面の下へ19pxはみ出していた。Lv. は難易度のボタン、長さとノーツ数は縦持ちで見える。
      絵を90度回しているときは高さが足りるので触らない */

@@ -4,6 +4,7 @@
 // 測ること(どれも回した状態のまま・指は模擬タッチ):
 //   ① 送り … 中身が入りきらない箱を、見た目の上へ指でなぞって、下の中身へ送れるか
 //   ② 押せる … 押せる物が(送れば)全部画面の中に来て、見た目の真ん中を押すとその物に当たるか
+//   ⑥ 字 … 曲選び・難易度の札やボタンの字が枠の横へ出ない・説明が「決定」に隠れない
 //   ④ 出口 … 戻る・閉じるが、画面に1つ以上あって押せるか
 'use strict';
 const fs = require('fs');
@@ -144,6 +145,28 @@ const measure = async (s, { exit = true } = {}) => {
   a.bad.forEach((b) => out.push(`押せない(${b.why}): ${b.what} [${b.box}]`));
   if (exit && !a.exits) out.push('戻る・閉じるで押せる物が1つも無い');
   await p.evaluate(() => window.__rv.boxes.forEach((_, i) => window.__rv.put(i, 0, 0)));
+  // ⑥ 札・ボタンの字が枠の横へ出ない / 難易度の下の説明が「決定」に隠れない(90度なので、見た目の横 = 端末の縦)。
+  //    字の広い端末の誤差として2pxまでは見逃す。2026-12-23: 幅320の端末で「アシスト」「ミラー」が重なり、説明の2行目が読めなかった
+  (await p.evaluate(() => {
+    const bad = [], seen = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    for (const el of document.querySelectorAll('[data-rhythm-play-mode-toggle],[data-rhythm-difficulty],[data-rhythm-multi-difficulty],[data-rhythm-song-random],[data-rhythm-demo-ranking]')) {
+      if (!seen(el)) continue;
+      const box = el.getBoundingClientRect(), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+        if (!t.data.trim() || !seen(t.parentElement) || t.parentElement.closest('.sr-only') || getComputedStyle(t.parentElement).position === 'absolute') continue;
+        const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect();
+        const over = Math.round(Math.max(box.top - b.top, b.bottom - box.bottom));
+        if (b.width && over > 2) bad.push(`字が枠から ${over}px 出ている: 「${t.data.trim()}」`);
+      }
+    }
+    const hint = document.querySelector('[data-rhythm-difficulty-lock-hint]'), act = document.querySelector('[data-rhythm-song-act]');
+    if (seen(hint) && seen(act)) {
+      const h = hint.getBoundingClientRect(), k = act.getBoundingClientRect();
+      const hide = Math.round(Math.min(h.right, k.right) - Math.max(h.left, k.left));
+      if (hide > 1 && Math.min(h.bottom, k.bottom) > Math.max(h.top, k.top)) bad.push(`難易度の下の説明が「決定」に ${hide}px 隠れている`);
+    }
+    return bad;
+  })).forEach((w) => out.push(w));
   // ⑤ 縦に戻すと、器がまっすぐ画面ぴったりに戻る(戻してから、続きのためにもう一度回す)
   const back = await p.evaluate(async () => {
     const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
