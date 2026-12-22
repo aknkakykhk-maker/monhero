@@ -39,6 +39,8 @@ const RHYTHM_SCENE_LIGHT_CSS=`[data-eclipse-move][data-rhythm-scene-light="low"]
 const rhythmCreateSceneLight=(id,pen)=>{
   const C=RHYTHM_HIT_LIGHT_ATLAS.cells,S=RHYTHM_HIT_LIGHT_ATLAS.strips,TAU=Math.PI*2,out=u=>1-(1-u)*(1-u)*(1-u),clamp=v=>v<0?0:v>1?1:v;
   const rnd=(s,i)=>{let t=(s+Math.imul(i+1,0x6D2B79F5))|0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+  // 粒ごとに変わらない乱数は、先に計算しておく
+  const RV=[3,7,11].map(k=>Float32Array.from({length:24},(_,i)=>rnd(k,i)));
   // 道の縁の色(左 = 水色・右 = 桃)と、サビの金・最後のサビの白金
   const L=rhythmHitLightInk('#6fe3ff','#1b7bff'),R=rhythmHitLightInk('#ff9be0','#c33bd8'),GOLD=rhythmHitLightInk('#ffe08a','#ff9a2e'),MOON=rhythmHitLightInk('#d7e6ff','#6f8dff');
   let W=0,H=0,line=0,k=1,E=null;
@@ -65,13 +67,13 @@ const rhythmCreateSceneLight=(id,pen)=>{
       return;}
     if(!(g>.01))return;
     const b=pulse(s);
-    for(const side of [-1,1]){glowOut(side,.3,1,4,24+16*b,.2*g,(.55+.45*b)*g);along(S[0],side,.16,1,3.4,8+5*b,.16*g,(.7+.3*b)*g);
+    for(const side of [-1,1]){glowOut(side,.34,1,4,18+12*b,.25*g,(.65+.35*b)*g);along(S[0],side,.18,1,3,6.5+4.5*b,.2*g,(.78+.22*b)*g);
       for(let i=0;i<2;i++){const p=((s.beat%2+s.at)/2+i/2)%1;along(S[0],side,Math.max(0,p-.15),p,3,13,0,Math.sin(Math.PI*Math.min(1,p*1.08))*g);}}
     // 小節に1回、奥から手前へ、うすい光の波が道を通る(ノーツより下・ごくうすく)
     const u0=barMs(s)/(s.beatMs*s.bar);if(s.since>900){const y=depth(u0),th=(3+18*u0*u0)*k;pen.ink(MOON);pen.beam(S[3],xl(y),y,th,xr(y),y,th,.2*g*Math.sin(Math.PI*u0),.2*g*Math.sin(Math.PI*u0));}
     // 小節の頭: 判定線の両はしに波紋
     const u=barMs(s)/620;if(u<1)for(const side of [-1,1]){const x=side<0?xl(line):xr(line),rx=(20+78*out(u))*k;pen.ink(side<0?L:R);pen.ring(S[1],x,line,rx,rx*.3,6*k*(1-.5*u),2.6*k,(1-u)*g,.5);}
-    for(let i=0;i<20;i++){const side=i%2?1:-1,c=t/(2100+900*rnd(3,i))+rnd(7,i),v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(5.5+8.5*rnd(11,i))*k*(.8+.45*b),x=outside(i,side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;pen.ink(i%3===0?GOLD:side<0?L:R);if(i%4<2)pen.sprite(C.dot,x,y,z*1.5,z*1.5,0,a*.85);else pen.sprite(C.star,x,y,z*2.6,z*2.6,0,a);}
+    for(let i=0;i<20;i++){const side=i%2?1:-1,c=t/(2100+900*RV[0][i])+RV[1][i],v=c-Math.floor(c),q=rnd(Math.floor(c)*31+i,i),y=line*(1.02-.86*v),z=(5.5+8.5*RV[2][i])*k*(.8+.45*b),x=outside(i,side,q,y)+Math.sin(t/700+i)*6*k,a=Math.sin(Math.PI*v)*g;pen.ink(i%3===0?GOLD:side<0?L:R);if(i%4<2)pen.sprite(C.dot,x,y,z*1.5,z*1.5,0,a*.85);else pen.sprite(C.star,x,y,z*2.6,z*2.6,0,a);}
     // サビの頭: 光の波が奥から手前へ走り、判定線で横いっぱいに広がる
     if(s.since>=0&&s.since<900){const e=s.since/380;
       if(e<1){const y=H*(.1+(line/H-.1)*Math.pow(e,1.9)),a=xl(y),c=xr(y),th=(3+11*e)*k;pen.ink(GOLD);pen.beam(S[0],a,y,th,c,y,th,.55+.45*e,.55+.45*e);pen.beam(S[3],a,y-th*1.1,th*2.8,c,y-th*1.1,th*2.8,.36*e,.36*e);}
