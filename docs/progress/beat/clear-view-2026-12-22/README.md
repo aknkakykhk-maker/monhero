@@ -15,7 +15,9 @@
 | `10-types-tate-ground-1.jpg`・`11-types-tate-ground-2.jpg` | 同じく縦・地上 |
 | `12-types-tate-sky.jpg` | 同じく縦・空中 |
 | `13-under-word.jpg` | 判定の字(MARVELOUS)の下を通る地上のノーツ(横の0:43)。今回は、字の光だけをノーツの奥に置いた |
+| `14-tate-new.mp4` | 月蝕の質感にした A+C・縦(左=今の月蝕・中=前の A+C・右=今回) |
+| `15-yoko-new.mp4` | 同じく横(上=今の月蝕・中=前の A+C・下=今回) |
 
-どれも DEINOS PHAINEIN HELL の 0:35〜0:55・同じ瞬間・同じ叩き方。20秒を普通の速さ(曲の音つき)で見せ、最後に2秒ぶんを半分の速さでもう一度見せる。
+動画はどれも DEINOS PHAINEIN HELL の 0:35〜0:55・同じ瞬間・同じ叩き方。20秒を普通の速さ(曲の音つき)で見せ、最後に2秒ぶんを半分の速さでもう一度見せる。
 種類ごとの拡大は、同じ瞬間の本物の画面を iPhone と同じ細かさで撮り、点数・判定の字・叩いた光を消して切り出した物(`tools/mode/rhythm-view-types.js`)。左の列は、板の位置がそろうように月蝕（固定）で撮った(ノーツの絵は月蝕と同じ)。
 動画の撮り方: `tools/mode/rhythm-view-shots.js` → `tools/mode/rhythm-view-compare-video.js`
