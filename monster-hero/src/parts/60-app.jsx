@@ -2765,6 +2765,7 @@ function MonsterHeroGame() {
   const marketPurchaseProcessingRef = useRef(false);
   const transcendProcessingRef = useRef(false);
   const [levelCapCompensation, setLevelCapCompensation] = useState(null);
+  const [soulRankRescueNotice, setSoulRankRescueNotice] = useState(null); // 魂格の救済のお知らせ(1回だけ)。[{id,name,levelCap,level}]
   const [inheritedUniqueCompensation, setInheritedUniqueCompensation] = useState(false);
   const masuMonsRef = useRef(masuMons);
   masuMonsRef.current = masuMons;
@@ -7845,6 +7846,24 @@ function MonsterHeroGame() {
         await storeSet('mh_masu_mons', savedMasuMons, false);
         await storeSet('mh_unique_lineage_dedupe_migrated_v1', true, false);
       }
+      // 魂格を持つのに超越していない個体の救済(1回だけ。11-masu-progression.jsx の buildSoulRankRescue)。
+      //   直す前の写し・直した個体・印を1つの取引で書く。書けなければ何も変えず、次に開いたときにもう1度試す
+      if (!await storeGet(SOUL_RANK_RESCUE_KEY, null, false)) {
+        const rescue = buildSoulRankRescue(savedMasuMons);
+        if (rescue.changed) {
+          const rescueRecord = { at:Date.now(), masus:rescue.masus };
+          const rescued = await saveStoredValuesOrRollback([
+            { key:SOUL_RANK_RESCUE_BACKUP_KEY, before:null, next:rescue.before },
+            { key:'mh_masu_mons', before:savedMasuMons, next:rescue.nextMasuMons },
+            { key:SOUL_RANK_RESCUE_KEY, before:null, next:rescueRecord },
+          ], storeGet, storeSet);
+          if (rescued) savedMasuMons = rescue.nextMasuMons;
+        }
+      }
+      {
+        const rescueRecord = await storeGet(SOUL_RANK_RESCUE_KEY, null, false);
+        if (Array.isArray(rescueRecord?.masus) && rescueRecord.masus.length && await storeGet(SOUL_RANK_RESCUE_SEEN_KEY, false, false) !== true) setSoulRankRescueNotice(rescueRecord.masus);
+      }
       const compensationNotice = await storeGet('mh_masu_level_cap_compensation_notice_v1', null, false);
       // HELL の満点を 105万にした(2026-10-12)。デバッグで 110万満点のころに付いた HELL の自己ベストを一度だけ 105/110 に縮める。
       // 二重に縮めないよう、先に完了の印を立ててから記録を書き直す(計算は rescaleRhythmHellBestScores。5難易度には触らない)
@@ -12836,7 +12855,7 @@ function MonsterHeroGame() {
   // 割り込まない場面。お話・おしゃべり・ほかの案内・小窓・演奏中・れんしゅう中・はじめの設定がすむ前
   const quickGuideBusy = bootPhase !== 'GAME' || !dataLoaded || !onboarded || !assistantChosen || tutorialStep != null || battleTutorialStep != null
     || !!eventReplay || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
-    || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!inheritedUniqueCompensation || !!dailyMasuAdvice
+    || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!dailyMasuAdvice
     || !!cardTeaserOpen || !!peerReplay;
   const quickGuideQuickUnlocked = typeof QUICK_DIFFICULTY_SETTINGS === 'object'
     && Object.keys(QUICK_DIFFICULTY_SETTINGS).some((d) => isQuickDifficultyUnlocked(d, clearCounts, proClearCounts, extremeDifficultyClearCounts));
@@ -13300,7 +13319,7 @@ function MonsterHeroGame() {
   // 表示を決めた時点で日付を保存するため、閉じる・再読込でも同日に繰り返さない。
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
-        tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || inheritedUniqueCompensation ||
+        tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || soulRankRescueNotice || inheritedUniqueCompensation ||
         dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
@@ -13326,7 +13345,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -21795,6 +21814,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             prize={rhythmEventRewardPrize}
           />
         )}
+        {/* ほかの窓(ログインボーナス・更新のお知らせ・補償)が閉じてから出す */}
+        {soulRankRescueNotice&&gameState==='HOME'&&!loginBonusPopup&&!updateNoticeVisible&&updateGuideQueue.length===0&&!levelCapCompensation&&!inheritedUniqueCompensation&&<MasuSoulRankRescueNotice masus={soulRankRescueNotice} onClose={()=>{setSoulRankRescueNotice(null);storeSet(SOUL_RANK_RESCUE_SEEN_KEY,true,false);}}/>}
         {levelCapCompensation&&(
           <MasuLevelCapCompensation
             levelCapCompensation={levelCapCompensation}
