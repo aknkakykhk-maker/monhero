@@ -240,7 +240,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
   const use = () => {
     if (!row) return;
     const r = assistantMasmonRanchUse(aid, amgMonKey(row.slot, row.monster), kind, k);
-    if (r.ok) { setRes(r); setErr(''); try { if (typeof Audio_ !== 'undefined' && Audio_.se && Audio_.se.levelUp) Audio_.se.levelUp(); } catch (_) {} }
+    if (r.ok) { setRes(r); setErr(''); try { if (!rfLifeSe('su-levelup') && typeof Audio_ !== 'undefined' && Audio_.se && Audio_.se.levelUp) Audio_.se.levelUp(); } catch (_) {} }
     else setErr(r.why === 'off' ? '' : r.why);
   };
   const btn = 'min-h-[44px] rounded-xl px-3 py-1 text-[12.5px] font-black text-white active:scale-95';
@@ -284,7 +284,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
           {!err && !block && lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>{amgrLifeOverText(row)}</p>}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} bg-slate-700`}>キャンセル</button>
-            <button type="button" disabled={!!block} onClick={use} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>
+            <button type="button" disabled={!!block} onClick={use} data-ui-se={rfLifeSeOwn()} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>
           </div>
         </>)}
       </div>

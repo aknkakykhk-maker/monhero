@@ -56,7 +56,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
       <div data-rite="result" className="mh-rite-result">
         <div className="mh-rite-name"><b>{masu.name}</b><span>誕生！</span></div>
         <div className="mh-rite-plate">
-          {born ? <p className="is-note">{jaWrap(born.note || '')}</p> : <p>基礎値との差</p>}
+          {born ? <p className="is-note" style={JA_WRAP_STYLE}>{jaWrap(born.note || '')}</p> : <p>基礎値との差</p>}
           {!born && <div className="mh-rite-stats">{RITE_DISC_ROWS.map(([label, key, baseKey]) => { const value = masu.individualStats[key], gap = value - base[baseKey]; return <div key={key} data-rite-row className={gap > 0 ? 'is-up' : gap < 0 ? 'is-down' : ''}><i>{label}</i><b>{value}</b><u>{gap > 0 ? '+' : gap < 0 ? '−' : '±'}{Math.abs(gap)}</u></div>; })}</div>}
         </div>
         <PlateButton wide disabled={!done} onClick={onClose} className="w-full">{born ? born.label || '閉じる' : '一覧へ戻る'}</PlateButton>
@@ -84,10 +84,14 @@ const RITE_SOUNDS = {
   donation: () => [[0, 'audio/se-rt-donation.mp3']],
   reincarnate: () => [[0, 'audio/se-rt-reincarnate.mp3']],
 };
+// 強化した瞬間の音(2026-12-22 社長OK)。新しい画面だけ。今までの画面は今までの levelUp のまま。続けて押したら、前の音を止めてから鳴らす
+const RITE_ENHANCE_SOUND = { enhance: 'audio/se-rt-enh.mp3', line: 'audio/se-rt-enh-line.mp3', reset: 'audio/se-ho-reset.mp3' }; // enhance = ふつう・超越 / line = 固有技・オリジナル・魂格特性 / reset = 魂格特性の振り直し
+let riteEnhanceQuiet = () => {};
+const riteEnhanceSound = (kind) => { if (!homeRefreshOn()) { Audio_.se.levelUp(); return; } riteEnhanceQuiet(); riteEnhanceQuiet = riteSounds([[0, RITE_ENHANCE_SOUND[kind]]]); };
 // 1本の音に山の時刻が入っているので、遅れて鳴ると絵とずれる。その儀式の画面にいる間に、使う音だけを先に読んでおく(soul = 次の段階)
 const riteWarmSounds = (screen, soul = 0) => {
   const kind = { MASU_FUSION: 'fusion', MASU_DONATION: 'donation', MASU_OFFERING: 'offering', MASU_REBIRTH: 'rebirth', MASU_REINCARNATE: 'reincarnate', MASU_TRANSCENDENCE: 'transcend', MASU_SOUL_RANK: soul ? 'soul' : '' }[screen];
-  const list = /^MASU_REGENERATION/.test(screen) ? ['audio/se-rt-disc.mp3', 'audio/se-rt-disc-rare.mp3'] : kind ? RITE_SOUNDS[kind](2000, soul).map((x) => x[1]) : [];
+  const list = screen === 'MASU_ENHANCE' ? [RITE_ENHANCE_SOUND.enhance] : screen === 'MASU_SOUL_TRAITS' ? [RITE_ENHANCE_SOUND.line, RITE_ENHANCE_SOUND.reset] : screen === 'MASU_DETAIL' ? [RITE_ENHANCE_SOUND.line] : /^MASU_REGENERATION/.test(screen) ? ['audio/se-rt-disc.mp3', 'audio/se-rt-disc-rare.mp3'] : kind ? RITE_SOUNDS[kind](2000, soul).map((x) => x[1]) : [];
   if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) list.forEach((src) => Audio_.preloadSE(src));
 };
 const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1 }) => {

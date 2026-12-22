@@ -376,6 +376,10 @@
       "role": "全画面の一新 E組: 勇者モン選びと、対戦の途中の画面(供モン・位置・強化・教え・WAVE の結果)を石に"
     },
     {
+      "file": "42-refresh-h.jsx",
+      "role": "全画面の一新 H組の見た目(助手ライフ)。桃色の石の家: 部屋の作り・留守の石の窓・下の窓台・家の8部屋。印が入の端末だけ"
+    },
+    {
       "file": "42-refresh-s.jsx",
       "role": "全画面の一新 S組の見た目(設定のいちばん上・BGMアレンジ・タイトル画像/ホーム画面アレンジ)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
     },
@@ -1080,6 +1084,10 @@
     {
       "file": "87-card-deck-edit.jsx",
       "role": "画面: MFバトルカードのデッキ編成(デッキの一覧・組む画面)・カード図鑑・ルールの画面。決まりは 82 の cardDeckProblems・cardDeckAddReason。保存は 84 の CardBattleScreen が入れる"
+    },
+    {
+      "file": "87-card-pack-stone.jsx",
+      "role": "画面: MFバトルカードのパックの売り場と、パックを開ける画面の新しい見た目(袋を切る・円盤石の紋・結果の一覧)。全画面の一新の印 homeRefreshOn() が入の端末だけ。抽選と保存は 60-app と 89-card-pack のまま"
     },
     {
       "file": "87-card-assistant-deck-view.jsx",
