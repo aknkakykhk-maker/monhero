@@ -62,7 +62,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
       try {
         if (typeof availableUpdateNotices !== 'function') return false;
         localStorage.setItem('mh_seen_update_notices_v1',
-          JSON.stringify(availableUpdateNotices().map(n => n.id)));
+          // 上の eventStorySeed が入れた既読(HOME に遅れて出る案内)を消さないように、今ある物へ足す
+          JSON.stringify([...new Set([...JSON.parse(localStorage.getItem('mh_seen_update_notices_v1') || '[]'), ...availableUpdateNotices().map(n => n.id)])]));
         return true;
       } catch { return false; }
     };
