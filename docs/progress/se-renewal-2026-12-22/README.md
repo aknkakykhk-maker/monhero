@@ -1,0 +1,209 @@
+# 効果音の見直し(2026-12-22〜)
+
+社長 12/22「exの音が少ししょぼいね 効果音も全体的に見直そう」「効果音はどこから持ってきたり今ある音の合成でやって」。
+順番: バトル → ボタンや画面 → もらう演出 → カード → モンサク → 演奏中のタップ音。**変える前に必ず社長に聞いてもらう。**
+
+## 見つけた事
+
+- 今のゲームの EX は、**32個とも同じ音**(カードの音 `card` と、必殺技の溜めと同じ `special`)。どれもその場で鳴らすプログラムの音
+- 動画 45番の EX の音は、今ある録音の重ね。4つのうち3つは**低音(150Hz より下)が 1〜7%**しか無い。元の斬撃3本は低音 0%、聖なる音も 0%
+- プログラムの音 `special` `enemySpecial` `friendTag` は、効果音の音量を100にすると割れる(最大 +3.1 / +5.9 / +3.3 dBTP。標準の30では割れない)
+- 合成のガードの音は、呼び出しの引数の順がずれている(`14-audio.jsx` の `guard`)。測りでは無音。本物のゲームでの鳴り方は未確認
+
+## EX の見本4つ
+
+作る道具 `python3 -I tools/audio/ex-se-build.py <出す先>`。4層(低い一撃・技の音・余韻・決まりの音)を1本に焼く。鳴らすのは1本だけなので、同時に鳴る数は今より減る。
+
+| EX | 組み立て |
+| --- | --- |
+| 捨て身 | 踏みしめる → 炎と地鳴りが寄ってくる → 一瞬切れて 0.60秒で大爆発 → 0.90秒でもう一度 → 燃え残り |
+| ソード・コンバージョン | 抜く → 左(0.30)右(0.43)の刃 → 刃が鳴る → 一瞬静まり、1.20秒で帯ごと断つ |
+| 悠久の刻 | 重い秒針3つ → 0.68秒で止まる(音もほぼ消える)→ 1.03秒で鐘と一緒に流れ出す |
+| みんなをかばう | 石がせり上がる → 左(0.42)右(0.64)と受ける → 0.86秒の大きな一撃 → 盾が響く |
+
+数字(大きさ LUFS / 低音の割合 / 350Hz より下を切った時の大きさ = 小さいスピーカーの目安)
+
+| | 前の動画 | 新しい |
+| --- | --- | --- |
+| 捨て身 | -19.0 / 2% / -19.9 | -16.0 / 29% / -18.7 |
+| ソード・コンバージョン | -18.4 / 1% / -18.4 | -15.9 / 24% / -17.9 |
+| 悠久の刻 | -15.7 / 60% / -20.8 | -16.0 / 34% / -19.1 |
+| みんなをかばう | -18.0 / 7% / -19.0 | -15.9 / 27% / -18.7 |
+
+今のゲームの `special` は -12.6 なので、新しい音のほうが少し小さい(急に大きくはならない)。1本 64〜71KB・広げて約0.9MB。使う子のぶんだけ読む。
+
+### 使った外の素材(全部 CC0・配布元の11ページを 2026-12-22 に開き直して、License の欄が CC0 だけなのを確かめた・元のファイルは配信しない `tools/art-sources/se-library/opengameart/`)
+
+| 素材 | 作者 | 配布元 | 利用条件 | 取った日 | 使った所 |
+| --- | --- | --- | --- | --- | --- |
+| `10-impactshield-blocks/impact.3.ogg` | StarNinjas | https://opengameart.org/content/10-impactshield-blocks | CC0 | 2026-11-29〜12-05 | かばう・ソード |
+| `10-impactshield-blocks/impact.4.ogg` | StarNinjas | https://opengameart.org/content/10-impactshield-blocks | CC0 | 2026-11-29〜12-05 | かばう・ソード |
+| `10-impactshield-blocks/impact.5.ogg` | StarNinjas | https://opengameart.org/content/10-impactshield-blocks | CC0 | 2026-11-29〜12-05 | かばう・ソード |
+| `20-sword-sound-effects-attacks-and-clashes/sword.9.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
+| `20-sword-sound-effects-attacks-and-clashes/sword_clash.4.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
+| `20-sword-sound-effects-attacks-and-clashes/sword_clash.6.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
+| `20-sword-sound-effects-attacks-and-clashes/sword_clash.7.ogg` | StarNinjas | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | CC0 | 2026-11-29〜12-05 | ソード |
+| `4-metal-dingsrings/ding.1.ogg` | StarNinjas | https://opengameart.org/content/4-metal-dingsrings | CC0 | 2026-11-29〜12-05 | かばう・ソード・悠久 |
+| `4-metal-dingsrings/ding.2.ogg` | StarNinjas | https://opengameart.org/content/4-metal-dingsrings | CC0 | 2026-11-29〜12-05 | かばう・ソード・悠久 |
+| `cave-in/cave_in_-_starninjas.ogg` | StarNinjas | https://opengameart.org/content/cave-in | CC0 | 2026-11-29〜12-05 | かばう |
+| `earth-element-magic-spell/Earth_Element_Magic_Spell.ogg` | qubodup | https://opengameart.org/content/earth-element-magic-spell | CC0 | 2026-11-29〜12-05 | 捨て身 |
+| `fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg` | diligentcircle | https://opengameart.org/content/fireball-1 | CC0 | 2026-12-05 | 捨て身 |
+| `freeze-spell-0/freeze.ogg` | artisticdude | https://opengameart.org/content/freeze-spell-0 | CC0 | 2026-11-29〜12-05 | 悠久 |
+| `mechanical-explosion/mechanical_explosion.ogg` | Spring Spring | https://opengameart.org/content/mechanical-explosion | CC0 | 2026-11-29〜12-05 | 捨て身 |
+| `sci-fi-sounds/explosionCrunch_002.ogg` | Kenney | https://opengameart.org/content/sci-fi-sounds | CC0 | 2026-11-29〜12-05 | 4つ全部(低い一撃) |
+| `sci-fi-sounds/lowFrequency_explosion_001.ogg` | Kenney | https://opengameart.org/content/sci-fi-sounds | CC0 | 2026-11-29〜12-05 | 4つ全部(低い一撃) |
+| `teleport-spell/teleport.wav` | Ogrebane | https://opengameart.org/content/teleport-spell | CC0 | 2026-11-29〜12-05 | 悠久 |
+| `ticking-clock/ticking_clock.wav` | bart | https://opengameart.org/content/ticking-clock | CC0 | 2026-11-29 | 悠久 |
+
+## 今ある効果音の一覧
+
+低音 = 150Hz より下・高音 = 4kHz より上の割合。0.4秒より短い音の LUFS は目安。
+
+### その場で鳴らすプログラムの音(29本・事件簿の音を除く)
+
+| 名前 | 鳴る所 | 秒 | LUFS | 最大 | 低音% | 高音% |
+| --- | --- | --- | --- | --- | --- | --- |
+| `attack` | ふつうの攻撃(録音が無い技) | 0.17 | -19.3 | -4.0 | 41.8 | 0.0 |
+| `card` | カードを持つ・置く・EX を押した | 0.09 | -27.4 | -12.4 | 0.0 | 0.9 |
+| `crit` | 会心・合わせ技 | 0.95 | -14.9 | -1.5 | 16.0 | 3.2 |
+| `enemyAttack` | 敵の攻撃 | 0.27 | -16.6 | -2.7 | 50.4 | 0.1 |
+| `enemyCharge` | 敵の溜め | 1.21 | -23.2 | -14.0 | 60.1 | 0.9 |
+| `enemyMove` | 敵が動く | 0.14 | -29.3 | -14.2 | 0.2 | 0.0 |
+| `enemySpecial` | 敵の必殺技 | 1.92 | -9.9 | 5.9 | 63.2 | 3.5 |
+| `friendTag` | モンサクの友情タッグ | 1.55 | -13.7 | 3.3 | 8.8 | 1.1 |
+| `fusion` | 合体 | 1.56 | -15.1 | -5.1 | 0.0 | 0.5 |
+| `guard` | ガード(録音が使えない時) | 測れず | - | - | - | - |
+| `heal` | 回復 | 0.94 | -20.8 | -12.0 | 0.0 | 0.0 |
+| `join` | 仲間が加わる | 1.99 | -15.8 | -1.2 | 0.0 | 0.1 |
+| `levelUp` | レベルアップ | 1.38 | -27.8 | -10.9 | 0.0 | 0.1 |
+| `rankFanfare` | ランクアップ | 1.4 | -20.3 | -6.1 | 0.0 | 5.3 |
+| `rankFanfareGrand` | 大きいランクアップ | 2.51 | -18.1 | -5.2 | 0.0 | 4.1 |
+| `special` | 必殺技の溜め・**EX(32個共通)**・見せ場 | 1.27 | -12.7 | 3.1 | 46.1 | 4.0 |
+| `tap` | ボタン全部 | 0.03 | -35.9 | -16.2 | 0.0 | 0.0 |
+| `trainingBad` | 育成のマス | 0.13 | -32.5 | -15.4 | 53.8 | 1.6 |
+| `trainingDecide` | 育成のマス | 0.51 | -28.8 | -14.2 | 0.0 | 0.2 |
+| `trainingDice` | 育成のマス | 0.13 | -41.0 | -21.0 | 73.3 | 1.5 |
+| `trainingFail` | 育成のマス | 0.81 | -25.0 | -13.4 | 0.0 | 0.0 |
+| `trainingGoal` | 育成のマス | 1.6 | -22.5 | -6.2 | 0.0 | 0.1 |
+| `trainingGood` | 育成のマス | 0.61 | -28.8 | -14.9 | 0.0 | 0.3 |
+| `trainingMove` | 育成のマス | 0.04 | -35.5 | -16.2 | 0.0 | 0.0 |
+| `trainingReward` | 育成のマス | 0.57 | -27.7 | -12.6 | 0.0 | 0.2 |
+| `trainingTool` | 育成のマス | 0.68 | -23.6 | -13.6 | 0.0 | 0.0 |
+| `victory` | 勝利 | 2.8 | -19.7 | -7.9 | 21.1 | 5.1 |
+| `xpTick` | 経験値の数え上げ | 0.02 | -40.9 | -20.4 | 0.0 | 1.5 |
+| `zanSlash` | 連撃 | 0.6 | -25.6 | -9.5 | 0.1 | 6.5 |
+
+### 録音の音(110本)
+
+| 名前 | 使う部品 | 秒 | LUFS | 最大 | 低音% | 高音% |
+| --- | --- | --- | --- | --- | --- | --- |
+| `se-awakened-moo-apocalypse` | 71-screen-battle | 6.75 | -14.4 | -3.8 | 71.8 | 0.2 |
+| `se-bt-blade-1` | 24-battle-fx-renew | 0.29 | -18.0 | -1.2 | 0.0 | 84.6 |
+| `se-bt-blade-2` | 24-battle-fx-renew・39-beat-quest-battle | 0.31 | -17.2 | -1.2 | 0.0 | 95.7 |
+| `se-bt-blade-3` | 24-battle-fx-renew | 0.4 | -18.8 | -1.3 | 0.0 | 88.6 |
+| `se-bt-card-pick` | 24-battle-fx-renew・39-beat-quest-battle | 0.19 | -30.5 | -9.2 | 0.0 | 4.2 |
+| `se-bt-card-play` | 24-battle-fx-renew | 0.19 | -31.3 | -7.3 | 5.8 | 24.0 |
+| `se-bt-dark-hit` | 24-battle-fx-renew・39-beat-quest-battle | 0.75 | -18.3 | -3.6 | 0.3 | 27.8 |
+| `se-bt-elec-charge` | 24-battle-fx-renew | 0.75 | -18.2 | -10.0 | 15.7 | 68.3 |
+| `se-bt-fire-big` | 24-battle-fx-renew | 1.0 | -18.3 | -1.8 | 1.1 | 71.5 |
+| `se-bt-fire-cast` | 24-battle-fx-renew | 0.65 | -18.3 | -8.0 | 3.8 | 4.5 |
+| `se-bt-fire-hit` | 24-battle-fx-renew | 0.9 | -18.2 | -2.1 | 0.4 | 63.2 |
+| `se-bt-floriel-skill-n0` | 24-battle-fx-renew | 1.47 | -18.2 | -6.7 | 0.0 | 2.2 |
+| `se-bt-floriel-skill-n1` | 24-battle-fx-renew | 1.72 | -18.2 | -3.3 | 14.6 | 39.8 |
+| `se-bt-floriel-skill-n2` | 24-battle-fx-renew | 1.48 | -18.3 | -7.9 | 12.9 | 1.3 |
+| `se-bt-floriel-skill-n3` | 24-battle-fx-renew | 1.92 | -18.3 | -4.9 | 0.0 | 30.8 |
+| `se-bt-floriel-skill-n4` | 24-battle-fx-renew | 1.87 | -18.3 | -6.9 | 24.3 | 0.6 |
+| `se-bt-floriel-skill-n5` | 24-battle-fx-renew | 1.87 | -18.3 | -8.1 | 13.7 | 9.1 |
+| `se-bt-floriel-skill-n6` | 24-battle-fx-renew | 1.92 | -18.3 | -5.8 | 75.5 | 0.3 |
+| `se-bt-floriel-skill-n7` | 24-battle-fx-renew | 1.96 | -18.3 | -6.5 | 29.8 | 6.2 |
+| `se-bt-floriel-skill-n8` | 24-battle-fx-renew | 1.29 | -18.2 | -4.7 | 21.2 | 6.7 |
+| `se-bt-floriel-skill-u0` | 24-battle-fx-renew | 1.53 | -18.2 | -6.9 | 40.9 | 3.4 |
+| `se-bt-floriel-skill-u1` | 24-battle-fx-renew | 1.82 | -18.2 | -5.3 | 71.0 | 1.8 |
+| `se-bt-floriel-skill-u2` | 24-battle-fx-renew | 1.82 | -18.3 | -8.8 | 17.2 | 11.2 |
+| `se-bt-floriel-skill-u3` | 24-battle-fx-renew | 1.82 | -18.3 | -2.0 | 52.0 | 6.2 |
+| `se-bt-floriel-skill-u4` | 24-battle-fx-renew | 1.82 | -18.3 | -5.5 | 85.0 | 1.5 |
+| `se-bt-floriel-skill-u6` | 24-battle-fx-renew | 1.82 | -18.2 | -5.0 | 77.2 | 2.5 |
+| `se-bt-floriel-skill-u7` | 24-battle-fx-renew | 1.82 | -18.3 | -5.2 | 66.7 | 6.8 |
+| `se-bt-floriel-skill-u8` | 24-battle-fx-renew | 1.96 | -18.2 | -4.5 | 65.2 | 2.9 |
+| `se-bt-floriel-u6` | 24-battle-fx-renew | 1.88 | -18.0 | -2.8 | 85.1 | 4.1 |
+| `se-bt-guard` | 24-battle-fx-renew・39-beat-quest-battle・56-monsuc-btfx | 0.45 | -18.7 | -1.0 | 8.1 | 18.5 |
+| `se-bt-holy-hit` | 24-battle-fx-renew・39-beat-quest-battle | 1.0 | -18.3 | -10.4 | 0.0 | 1.8 |
+| `se-bt-ice-hit` | 24-battle-fx-renew | 0.7 | -18.3 | -1.3 | 0.0 | 74.2 |
+| `se-bt-jab` | 24-battle-fx-renew・39-beat-quest-battle | 0.16 | -18.5 | -1.3 | 90.4 | 0.2 |
+| `se-bt-ko` | 24-battle-fx-renew・39-beat-quest-battle | 1.0 | -22.4 | -1.4 | 0.3 | 61.2 |
+| `se-bt-lose` | 24-battle-fx-renew | 0.87 | -20.3 | -14.6 | 0.0 | 0.3 |
+| `se-bt-magic-cast` | 24-battle-fx-renew・39-beat-quest-battle | 0.75 | -18.2 | -10.6 | 2.2 | 13.9 |
+| `se-bt-magic-hit` | 24-battle-fx-renew | 0.63 | -18.2 | -3.2 | 10.8 | 23.0 |
+| `se-bt-plant-hit` | 24-battle-fx-renew・39-beat-quest-battle | 0.57 | -19.4 | -1.3 | 5.0 | 34.8 |
+| `se-bt-punch` | 24-battle-fx-renew・39-beat-quest-battle・79-xmas-special | 0.36 | -19.4 | -1.2 | 30.9 | 2.7 |
+| `se-bt-swing` | 24-battle-fx-renew・39-beat-quest-battle | 0.15 | -14.6 | -1.3 | 0.6 | 0.0 |
+| `se-bt-thunder` | 24-battle-fx-renew | 0.95 | -24.7 | -1.5 | 73.2 | 8.2 |
+| `se-bt-water-hit` | 24-battle-fx-renew | 1.38 | -27.2 | -1.3 | 0.7 | 77.3 |
+| `se-flower-story-applause` | 79-xmas-special | 2.12 | -18.2 | -2.8 | 0.0 | 3.1 |
+| `se-flower-story-cheer-claps` | 79-xmas-special | 2.87 | -18.2 | -6.3 | 0.0 | 1.2 |
+| `se-flower-story-lab-blast` | 79-xmas-special | 2.36 | -21.0 | -1.3 | 19.0 | 3.0 |
+| `se-flower-story-laugh-claps` | 79-xmas-special | 2.54 | -18.2 | -5.4 | 29.7 | 2.4 |
+| `se-flower-story-mic-check` | 79-xmas-special | 0.88 | -19.0 | -1.3 | 56.2 | 0.3 |
+| `se-flower-story-shutter` | 79-xmas-special | 0.58 | -19.8 | -1.5 | 0.6 | 45.0 |
+| `se-flower-story-toy-santa` | 79-xmas-special | 3.18 | -18.2 | -6.3 | 1.9 | 0.5 |
+| `se-ms-big-boom` | 39-beat-quest-battle・56-monsuc-btfx | 2.25 | -16.7 | -2.9 | 52.5 | 2.4 |
+| `se-ms-big-rise` | 39-beat-quest-battle・56-monsuc-btfx | 1.32 | -19.3 | -4.7 | 48.0 | 1.1 |
+| `se-ms-cheer` | 39-beat-quest-battle・56-monsuc-btfx | 1.65 | -17.8 | -3.2 | 3.0 | 0.2 |
+| `se-ms-cut-rise` | 39-beat-quest-battle・56-monsuc-btfx | 1.28 | -18.3 | -2.5 | 2.5 | 7.5 |
+| `se-ms-dark` | 56-monsuc-btfx | 0.95 | -18.2 | -1.3 | 33.4 | 30.7 |
+| `se-ms-fanfare` | 56-monsuc-btfx | 2.67 | -17.8 | -8.4 | 16.7 | 0.7 |
+| `se-ms-fire` | 56-monsuc-btfx | 0.9 | -18.3 | -8.2 | 7.1 | 5.0 |
+| `se-ms-kiki-charge` | 39-beat-quest-battle・56-monsuc-btfx | 0.7 | -19.2 | -7.6 | 32.1 | 3.3 |
+| `se-ms-kiki-hit` | 56-monsuc-btfx | 1.25 | -16.8 | -4.6 | 44.7 | 2.7 |
+| `se-ms-ko` | 56-monsuc-btfx | 1.65 | -16.8 | -1.2 | 72.0 | 2.0 |
+| `se-ms-magic-l` | 56-monsuc-btfx | 1.2 | -17.3 | -2.1 | 11.0 | 19.5 |
+| `se-ms-magic-s` | 56-monsuc-btfx | 0.63 | -19.3 | -4.7 | 10.9 | 20.7 |
+| `se-ms-miss` | 56-monsuc-btfx | 0.57 | -20.3 | -5.6 | 0.8 | 0.1 |
+| `se-ms-slash-l` | 39-beat-quest-battle・56-monsuc-btfx | 0.85 | -17.3 | -1.3 | 43.1 | 36.2 |
+| `se-ms-slash-s` | 56-monsuc-btfx | 0.53 | -19.3 | -2.3 | 0.9 | 55.0 |
+| `se-ms-strike-l` | 39-beat-quest-battle・56-monsuc-btfx | 1.04 | -17.2 | -3.4 | 54.4 | 2.1 |
+| `se-ms-strike-s` | 39-beat-quest-battle・56-monsuc-btfx | 0.64 | -19.2 | -3.1 | 61.8 | 1.4 |
+| `se-ms-thunder` | 56-monsuc-btfx | 1.26 | -17.7 | -7.9 | 36.2 | 5.3 |
+| `se-ms-water` | 56-monsuc-btfx | 1.38 | -18.2 | -4.9 | 32.8 | 14.3 |
+| `se-raid-bell` | 71-screen-battle | 0.53 | -18.4 | -1.3 | 0.0 | 89.9 |
+| `se-raid-boom-big` | 39-beat-quest-battle・71-screen-battle・79-xmas-special | 2.2 | -18.3 | -5.4 | 49.6 | 0.1 |
+| `se-raid-boom` | 71-screen-battle・79-xmas-special | 1.18 | -18.2 | -3.8 | 87.8 | 0.1 |
+| `se-raid-charge` | 71-screen-battle | 1.3 | -18.4 | -1.7 | 31.3 | 2.7 |
+| `se-raid-dark` | 71-screen-battle | 1.4 | -18.3 | -6.1 | 44.7 | 0.1 |
+| `se-raid-gas` | 71-screen-battle | 1.43 | -18.3 | -10.0 | 0.0 | 84.9 |
+| `se-raid-gong` | 71-screen-battle | 2.07 | -19.2 | -1.2 | 7.7 | 4.0 |
+| `se-raid-ice` | 71-screen-battle | 1.2 | -18.2 | -4.5 | 2.8 | 20.9 |
+| `se-raid-punch` | 71-screen-battle | 0.7 | -19.3 | -1.3 | 90.1 | 5.0 |
+| `se-raid-slash` | 71-screen-battle | 0.97 | -18.3 | -8.5 | 0.0 | 90.2 |
+| `se-raid-whoosh` | 39-beat-quest-battle・71-screen-battle | 0.53 | -18.3 | -4.7 | 2.5 | 0.3 |
+| `se-xmas-bell-toll-omen-x3` | (名前では見つからず) | 11.61 | -18.3 | -3.1 | 3.8 | 0.0 |
+| `se-xmas-bell-toll-omen` | 60-app | 6.47 | -18.2 | -3.5 | 2.7 | 0.0 |
+| `se-xmas-clock-strike` | (名前では見つからず) | 6.96 | -18.2 | -4.4 | 89.5 | 0.0 |
+| `se-xmas-clock-tick` | (名前では見つからず) | 1.5 | -23.4 | -1.8 | 4.8 | 3.0 |
+| `se-xmas-clock-tock` | (名前では見つからず) | 1.5 | -22.7 | -2.9 | 3.3 | 4.8 |
+| `se-xmas-door-close-2` | (名前では見つからず) | 1.86 | -18.2 | -2.4 | 28.8 | 0.4 |
+| `se-xmas-door-close` | 79-xmas-special | 1.94 | -18.2 | -5.2 | 37.3 | 1.3 |
+| `se-xmas-door-creak` | 60-app・79-xmas-special | 3.3 | -20.2 | -4.1 | 7.3 | 3.8 |
+| `se-xmas-door-slam-far` | (名前では見つからず) | 2.72 | -18.3 | -4.5 | 97.1 | 0.0 |
+| `se-xmas-fall-heavy` | 56-monsuc-aidx・79-xmas-special | 1.79 | -18.3 | -2.6 | 97.7 | 0.0 |
+| `se-xmas-glass-break` | 79-xmas-special | 1.9 | -18.2 | -2.0 | 2.2 | 11.9 |
+| `se-xmas-glass-shatter` | (名前では見つからず) | 1.25 | -18.2 | -7.3 | 0.0 | 94.8 |
+| `se-xmas-gust` | 79-xmas-special | 1.71 | -22.5 | -12.1 | 0.1 | 0.0 |
+| `se-xmas-heartbeat-slow` | 79-xmas-special | 3.3 | -20.4 | -4.6 | 99.8 | 0.0 |
+| `se-xmas-knock-heavy-1` | (名前では見つからず) | 2.29 | -19.3 | -3.2 | 74.2 | 0.0 |
+| `se-xmas-knock-heavy-2` | (名前では見つからず) | 2.28 | -19.3 | -4.8 | 54.4 | 0.3 |
+| `se-xmas-knock-wood-1` | (名前では見つからず) | 1.43 | -20.3 | -2.1 | 59.5 | 0.2 |
+| `se-xmas-knock-wood-2` | 60-app・79-xmas-special | 1.35 | -20.3 | -1.6 | 19.3 | 0.0 |
+| `se-xmas-knock-wood-3` | (名前では見つからず) | 1.37 | -20.3 | -3.8 | 6.1 | 0.1 |
+| `se-xmas-love-afterglow` | (名前では見つからず) | 8.67 | -20.2 | -8.3 | 2.9 | 0.0 |
+| `se-xmas-love-shimmer` | 56-monsuc-aidx | 4.4 | -18.3 | -4.9 | 0.0 | 0.0 |
+| `se-xmas-memory-in` | (名前では見つからず) | 7.48 | -18.2 | -4.5 | 1.3 | 0.0 |
+| `se-xmas-novel-laugh` | 79-screen-xmas-novel | 3.4 | -18.5 | -4.5 | 18.0 | 0.6 |
+| `se-xmas-scream-distant` | (名前では見つからず) | 5.96 | -18.3 | -6.5 | 0.0 | 0.0 |
+| `se-xmas-steps-snow` | 79-xmas-special | 2.71 | -25.5 | -1.2 | 0.6 | 4.3 |
+| `se-xmas-steps-wood-stairs` | (名前では見つからず) | 3.04 | -27.0 | -1.5 | 33.6 | 0.2 |
+| `se-xmas-steps-wood` | 60-app・79-xmas-special | 2.24 | -25.4 | -1.4 | 38.2 | 0.3 |
+| `se-xmas-swell-reverse` | (名前では見つからず) | 3.35 | -18.2 | -6.6 | 0.0 | 92.8 |
+| `se-xmas-wail-ghost` | (名前では見つからず) | 9.67 | -18.3 | -7.1 | 0.0 | 0.0 |
+| `se-xmas-wind-gust-long` | (名前では見つからず) | 6.64 | -23.5 | -11.7 | 0.2 | 0.0 |
+| `se-xmas-wind-whistle` | 60-app | 4.24 | -25.4 | -13.5 | 0.0 | 0.0 |
