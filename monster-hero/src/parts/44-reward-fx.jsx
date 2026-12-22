@@ -8,11 +8,14 @@
 const rewardFxOn = () => typeof homeRefreshOn === 'function' && homeRefreshOn();
 const REWARD_FX_MARKS = [[/ダイヤ/, 'gem'], [/プシュケー/, 'shine'], [/セッション/, 'mic'], [/チケット|券/, 'ticket'], [/ビート/, 'note'], [/染色/, 'water'], [/たね/, 'grow'], [/絆/, 'bond'], [/ブリーダー/, 'crown'], [/フレーム/, 'star']];
 const rewardFxMarkOf = (name) => (REWARD_FX_MARKS.find(([re]) => re.test(name)) || [0, 'gift'])[1];
+// 昔からある報酬は品物の id でなく種類で入っているので、画面に出す名前から品物の刻印を引く
+const REWARD_FX_ITEM_NAMES = Object.freeze({ 'ダイヤ': 'diamond_300', '虹のプシュケー': 'rainbow_psyche', '染色もどき': 'dye_mock', '勇者の証': 'hero_proof', '勇者の証片': 'hero_proof_shard' });
+const rewardFxItemIdOf = (name) => REWARD_FX_ITEM_NAMES[name] || (BREEDER_MARKET_ITEMS.find((x) => x && x.name === name) || {}).id || '';
 // ギフトの報酬1つ → 札の1行(名前と数は、窓に出していた文 giftRewardText と同じ物から取る)
 const rewardFxGiftRow = (reward) => {
   const text = giftRewardText(reward), cut = text.lastIndexOf(' ×');
   const name = (cut > 0 ? text.slice(0, cut) : text).replace(/^[^\p{L}\p{N}「]+/u, '');
-  return { name, amount: cut > 0 ? text.slice(cut + 1) : '', mark: rewardFxMarkOf(name), type: reward.type, itemId: reward.itemId || (reward.type === 'diamond' ? 'diamond_300' : '') };
+  return { name, amount: cut > 0 ? text.slice(cut + 1) : '', mark: rewardFxMarkOf(name), type: reward.type, itemId: reward.itemId || rewardFxItemIdOf(name) };
 };
 
 // ---------- 出す札の置き場所(1枚だけ。続けて来たら新しいほうに替える) ----------
@@ -149,7 +152,7 @@ const REWARD_FX_CSS = `
 .rwf.special .bit{inset:auto;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*1.3);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%);background:linear-gradient(#fff3c0,#c98a22);animation:rwfBit var(--t) var(--d) cubic-bezier(.1,.7,.4,1) both}
 .rwf.special .bit.st{clip-path:var(--p);background:url("images/disc-icons/stone-base.png") var(--bx) var(--by)/220px;height:calc(var(--z)*.86);animation-name:rwfRock}
 .rwf.special .mote{inset:auto;left:var(--x);bottom:var(--y);width:5px;height:5px;border-radius:50%;background:#ffe49a;animation:rwfMote var(--t) var(--d) ease-out infinite both}
-.rwf.special .head{z-index:2;min-width:270px;max-width:100%;margin-top:14px;animation:rwfSet .18s 1.86s ease-out both}
+.rwf.special .head{z-index:2;min-width:270px;max-width:100%;margin-top:26px;animation:rwfSet .18s 1.86s ease-out both}
 .rwf.special .head::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(90deg,#fff0,#ffffffc0,#fff0);animation:rwfGleam .6s 2.08s ease-out both}
 .rwf.special .head small{display:block;font-size:16px;line-height:1.3}
 .rwf.special .head b{display:block;font-size:28px;line-height:1.25}
@@ -165,8 +168,8 @@ const REWARD_FX_CSS = `
 .rwf.calm .beam i{animation:none!important}
 ${rfLand(`R .rwf-slab{max-width:660px}R .rwf-rows{grid-template-columns:repeat(4,minmax(0,1fr))}R .rwf-rows.few{grid-template-columns:repeat(2,minmax(0,1fr))}R .rwf-rows.few[data-n="1"]{grid-template-columns:minmax(0,1fr)}R .rwf-row{min-height:54px}
 R .rwf.happy{--s:min(290px,calc(var(--mh-vh,100vh)*.62));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:44px;justify-content:center;align-content:center}R .rwf.happy .rwf-disc{grid-row:1/3}R .rwf.happy .ttl{margin:0 0 14px;align-self:end}R .rwf.happy .gots{margin:0;align-self:start}
-R .rwf.special{--s:min(290px,calc(var(--mh-vh,100vh)*.56));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:max(24px,calc(var(--s)*.3));grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;align-content:center}R .rwf.special .stage{grid-row:1/8;width:var(--s);align-self:center}R .rwf.special .head{grid-row:2;grid-column:2;margin-top:0;min-width:0}`, 520)}
-@media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:24px}.rwf.special .head{margin-top:10px}.rwf.special .open{margin-top:12px}}
+R .rwf.special{--s:min(290px,calc(var(--mh-vh,100vh)*.56));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:max(24px,calc(var(--s)*.3));grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;align-content:center}R .rwf.special .stage{grid-row:1/8;width:var(--s);align-self:center}R .rwf.special .head{grid-row:2;grid-column:2;margin-top:0;min-width:0}R .rwf.special .head b{font-size:24px}R .rwf.special .open{grid-row:calc(3 + var(--i));grid-column:2}R .rwf.special .mhg-plate.mhg-plate{grid-row:6;grid-column:2}`, 520)}
+@media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:24px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
 /* バトルの合間の結果(41-screen-ui.jsx の トレーニング・供モンの加入・アシストカード・固有技)。選ぶ画面の枠には当てない */
 ${RF_P}.mh-ph-bg.mh-ph-bg{background:radial-gradient(90% 50% at 50% 34%,#2c5145b8,#0a1512cc 88%),var(--rf-st,none) 0 0/300px,#14271f!important}
 ${RF_P} .relative:has(>.mh-ph-rune){margin:34px 0 30px}
@@ -174,7 +177,7 @@ ${RF_P}.mh-ph-bg.mh-ph-bg::before,${RF_P}.mh-ph-bg.mh-ph-bg::after{display:none}
 ${RF_P} .mh-ph-panel.mh-ph-panel{border:3px solid transparent!important;background:${rfStone('#35554a', 60, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 10px 14px #0009!important}
 ${RF_P} .mh-ph-cell.mh-ph-cell{border:0;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e!important}
 ${RF_P} .mh-ph-plate.mh-ph-plate{border:2px solid transparent;border-radius:9px;color:#fff3cf;font-size:13px;letter-spacing:.04em;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c}
-${RF_P} .mh-ph-rune.mh-ph-rune{width:168%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
+${RF_P} .mh-ph-rune.mh-ph-rune{width:214px;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
 ${RF_P} .mh-ph-rune.mh-ph-rune::before,${RF_P} .mh-ph-rune.mh-ph-rune::after{display:none}
 ${RF_P} .mh-ph-floor.mh-ph-floor{display:none}
 ${RF_P} .mh-ph-cell :is(.text-\\[8px\\],.text-\\[9px\\]){font-size:11px;line-height:1.35;color:#cfe0d6}
@@ -219,6 +222,12 @@ const rewardFxStill = () => growthFxLevelOf(REWARD_FX_STORE.load) === 'minimal';
 // 長い名前は、言葉の切れ目(「スキップ」と「チケット」)でだけ折る
 const rewardFxName = (name) => { const m = /^(スキップ)(チケット.*)$/.exec(name); return m ? <><span>{m[1]}</span><wbr/><span>{m[2]}</span></> : jaWrap(name); };
 
+// 品物は、どれも石の刻印で出す。品物の刻印(41-item-marks.jsx)が無い物は、同じ石に印(GAME_MARKS)を彫る
+const RewardFxSeal = ({ row }) => {
+  if (itemMarkOf(row.itemId)) return <ItemSeal id={row.itemId} className="is-row"/>;
+  const m = GAME_MARKS[row.mark || rewardFxMarkOf(row.name)] || GAME_MARKS.gift;
+  return <span className="mhr-item is-row" style={{ '--g': m[1] }} aria-hidden="true"><svg className="mh-mark" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: m[2] }}/></span>;
+};
 const RewardFxCardView = ({ card }) => {
   const [bye, setBye] = useState(false);
   const rows = card.rows.length > REWARD_FX_CARD_MAX ? [...card.rows.slice(0, REWARD_FX_CARD_MAX - 1), { name: `ほか${card.rows.length - REWARD_FX_CARD_MAX + 1}種`, amount: '', mark: 'gift' }] : card.rows;
@@ -234,7 +243,7 @@ const RewardFxCardView = ({ card }) => {
         <h3>{card.title}</h3>
         <div className={`rwf-rows${rows.length <= 4 ? ' few' : ''}`} data-n={rows.length}>{rows.map((r, i) => (
           <div key={i} className="rwf-row" data-reward-fx-row style={{ '--i': i }}>
-            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || (itemMarkOf(r.itemId) ? <ItemSeal id={r.itemId} className="is-row"/> : null) || <GameMark id={r.mark || rewardFxMarkOf(r.name)} size={rows.length <= 4 ? 40 : 32}/>}</span>
+            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || <RewardFxSeal row={r}/>}</span>
             <span className="txt"><small style={JA_WRAP_STYLE}>{rewardFxName(r.name)}</small>{r.amount && <b className={String(r.amount).length > 9 ? 'long' : ''}>{r.amount}</b>}</span>
           </div>))}</div>
       </div>
