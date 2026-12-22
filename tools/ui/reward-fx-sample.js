@@ -3,7 +3,7 @@
 //   node tools/ui/reward-fx-sample.js shoot <now|new> <場面> <出すフォルダ> [幅x高さ]   1場面をコマに撮る(3本までは同時に走らせてよい)
 //   node tools/ui/reward-fx-sample.js still <場面> <幅x高さ> <出す png>                 新しい側を1枚(STILL_MS ミリ秒後)
 //   node tools/ui/reward-fx-sample.js cost <now|new> <場面> <捨てるフォルダ>            押してから5秒の CPU(4分の1に絞る)と JS のメモリ
-// 場面: gift 一括受け取り / buy 買った / disc 円盤石を買った / level ブリーダーLv / bond 仲良し度 / first はじめてのクリア(対戦を最後まで進めるので数分) / train WAVE のあとの強化 / ally 供モンの加入 / first-view その形だけ
+// 場面: gift 一括受け取り / buy 買った / disc 円盤石を買った / level ブリーダーLv / bond 仲良し度 / first はじめてのクリア(対戦を最後まで進めるので数分) / phase-train・phase-ally・phase-skill バトルの合間の結果(部品だけ・例の値) / first-view その形だけ
 // いま = origin/main / 新しい = いまの作業ツリー + 公開前の印(mh_home_refresh_preview_proto)
 // 時計を SLOW 倍ゆっくりにして1コマずつ撮るので、撮る重さで動きが飛ばない(値はコマの名前 = 本当の時間のミリ秒)
 'use strict';
@@ -18,7 +18,7 @@ const still = mode === 'still', cost = mode === 'cost';
 const side = still ? 'new' : a, scene = still ? a : b;
 const [W, H] = ((still ? b : d) || '390x844').split('x').map(Number);
 const outPath = path.resolve(c);
-const SLOW = 14, LONG = { gift: 5200, buy: 3200, level: 3500, bond: 3200, disc: 5000, first: 5200, train: 3300, ally: 3000 };
+const SLOW = 14, LONG = { gift: 5200, buy: 3200, level: 3500, bond: 3200, disc: 5000, first: 5200, 'phase-train': 3300, 'phase-ally': 3100, 'phase-skill': 2700 };
 const REV = side === 'new' ? (process.env.REV_NEW || '') : (process.env.REV_NOW || 'origin/main');
 process.env.SHOT_DSF = process.env.SHOT_DSF || (still ? '1' : '1.5');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
@@ -70,11 +70,19 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     else if (scene === 'level' || scene === 'bond') {
       await s.wait(800); await costStart();
       await s.page.evaluate(([k, bond]) => { window.__slow(k); setTimeout(() => (bond ? growthFxAssistantBond('mua', 1, 400) : growthFxBreederLevel(17, 18, 'モンヒロくん')), 250); }, [slow, scene === 'bond']);
+    } else if (/^phase-/.test(scene)) { // バトルの合間の結果の部品だけを、例の値で出す(本物の対戦だと AUTO の3倍速で一瞬のため)。長さは本物と同じ計算
+      await s.page.evaluate(([k, id]) => { const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:95000'; document.body.appendChild(el); const root = ReactDOM.createRoot(el);
+        const ms = (n) => (typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(n) : n), m = ALL_PLAYER_MONSTERS.Mocchi, a = ALL_PLAYER_MONSTERS.Suezo;
+        const rows = [['hp', 'ライフ', 720, 864], ['atk', 'ちから', 140, 168], ['def', '丈夫さ', 90, 90], ['guts', 'ガッツ', 140, 140]].map(([key, label, before, after]) => ({ key, label, before, after }));
+        const [C, effect] = { 'phase-train': [TrainingResultFx, { wave: 3, ms: ms(2800), entries: [{ key: 'a', name: m.name, imgUrl: m.imgUrl, baseId: 'Mocchi', rows }] }],
+          'phase-ally': [AllyJoinFx, { wave: 3, ms: ms(2600), name: a.name, imgUrl: a.imgUrl, baseId: 'Suezo', rows, apt: '零A 近B 中C 遠A' }],
+          'phase-skill': [SkillResultFx, { ms: ms(2200), changes: [{ key: 'a', monName: m.name, skillName: 'モッチ砲', iconUrl: m.iconUrl, from: 2, to: 4, powerBefore: 120, powerAfter: 156, gutsBefore: 44, gutsAfter: 44 }] }] }[id];
+        window.__slow(k); setTimeout(() => { root.render(React.createElement(C, { effect })); setTimeout(() => root.unmount(), effect.ms); }, 250); }, [slow, scene]);
     } else if (scene === 'first-view') { // 部品だけをその場に出す(形を見るため。動画には使わない)
       await s.page.evaluate((k) => { window.__slow(k); const el = document.createElement('div'); document.body.appendChild(el);
         ReactDOM.createRoot(el).render(React.createElement(RewardFxFirstClear, { hero: ALL_PLAYER_MONSTERS[new URLSearchParams(location.search).get('m') || 'Mocchi'], info: { mode: 'チャレンジモード', title: 'Grand Master', opens: rewardFxChallengeOpens({}, 'GrandMaster') } })); }, slow);
     } else { // first: 対戦を AUTO で最後まで進めて、はじめてのクリアの画面が出た所から
-      const mark = { train: '[data-training-result-fx]', ally: '[data-ally-join-fx]' }[scene] || '[data-champion-screen]';
+      const mark = '[data-champion-screen]';
       await s.page.evaluate(([k, q]) => { const m = new MutationObserver(() => { if (document.querySelector(q)) { m.disconnect(); window.__slow(k); window.__go = 1; } }); m.observe(document.body, { childList: true, subtree: true }); }, [slow, mark]);
       go('battle-champion').then((ok) => { if (!ok) console.log('対戦を最後まで進められなかった'); }, (e) => console.log('対戦のエラー', String(e).slice(0, 200)));
       if (process.env.PEEK) for (const ms of [15, 15, 15]) { await s.wait(ms * 1000); await s.page.screenshot({ path: path.join(tmp, `peek-${Date.now()}.png`) }); }

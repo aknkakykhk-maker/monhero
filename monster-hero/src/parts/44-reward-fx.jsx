@@ -33,6 +33,12 @@ const RF_X = 'html[data-mh-refresh]';
 const RF_P = `${RF_X} :is([data-training-result-fx],[data-ally-join-fx],[data-teaching-result-fx],[data-skill-result-fx])`;
 // 毎日何度も見る結果なので、新しい見た目では見せる時間を4分の3にする(「長さ: 短い・なし」の設定はそのまま効く)
 const rewardFxPhaseMs = (ms) => (ms > 0 && rewardFxOn() ? Math.round(ms * 0.75) : ms);
+// 主役の後ろの光の筋。★マスクは使わない(メモリが足りない端末で外れて、模様が丸ごと見える・70-bootstrap.jsx の .mh-ph-rune と同じ理由)。先が消えるぼかしは SVG の中で塗る
+const rewardFxRays = (count, deg, color, alpha) => {
+  const at = (d) => `${(Math.cos(d * Math.PI / 180) * 50).toFixed(2)} ${(Math.sin(d * Math.PI / 180) * 50).toFixed(2)}`;
+  const rays = Array.from({ length: count }, (_, i) => `M0 0L${at(i * 360 / count)}L${at(i * 360 / count + deg)}Z`).join('');
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100"><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="50"><stop offset=".26" stop-color="${color}" stop-opacity="${alpha}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient><path d="${rays}" fill="url(#g)"/></svg>`)}")`;
+};
 const REWARD_FX_CSS = `
 @keyframes rwfDrop{0%{opacity:0;transform:translateY(-34px)}70%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}
 @keyframes rwfSet{0%{opacity:0;transform:scale(1.2)}100%{opacity:1;transform:none}}
@@ -133,8 +139,8 @@ const REWARD_FX_CSS = `
 .rwf.special .core::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--rf-st,none) 0 0/300px;opacity:.55}
 .rwf.special .glow{animation:rwfOn .4s 1.36s both}
 .rwf.special .beam{inset:auto;left:50%;top:50%;width:calc(var(--s)*2.9);height:calc(var(--s)*2.9);margin:calc(var(--s)*-1.45);border-radius:50%;animation:rwfOn .4s 1.36s both}
-.rwf.special .beam i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#ffe2a366 0 8deg,#0000 8deg 22.5deg);-webkit-mask:radial-gradient(closest-side,#000 26%,#0000);mask:radial-gradient(closest-side,#000 26%,#0000);animation:rwfSpin 26s linear infinite}
-.rwf.special .beam i+i{background:repeating-conic-gradient(from 11deg,#fff3c03d 0 4deg,#0000 4deg 30deg);animation-duration:38s;animation-direction:reverse}
+.rwf.special .beam i{position:absolute;inset:0;border-radius:50%;background:${rewardFxRays(16, 8, '#ffe2a3', 0.42)} 50% 50%/100% no-repeat;animation:rwfSpin 26s linear infinite}
+.rwf.special .beam i+i{background-image:${rewardFxRays(12, 4, '#fff3c0', 0.24)};animation-duration:38s;animation-direction:reverse}
 .rwf.special .mon{inset:auto;left:50%;bottom:-9%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);filter:drop-shadow(0 0 12px #ffe49ab0) drop-shadow(0 10px 6px #0009);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
 .rwf.special .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 .rwf.special .bit{inset:auto;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*1.3);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%);background:linear-gradient(#fff3c0,#c98a22);animation:rwfBit var(--t) var(--d) cubic-bezier(.1,.7,.4,1) both}
@@ -159,12 +165,13 @@ R .rwf.happy{--s:min(290px,calc(var(--mh-vh,100vh)*.62));display:grid;grid-templ
 R .rwf.special{--s:min(290px,calc(var(--mh-vh,100vh)*.56));display:grid;grid-template-columns:auto minmax(0,340px);column-gap:max(24px,calc(var(--s)*.3));grid-template-rows:1fr repeat(5,auto) 1fr;justify-content:center;align-content:center}R .rwf.special .stage{grid-row:1/8;width:var(--s);align-self:center}R .rwf.special .head{grid-row:2;grid-column:2;margin-top:0;min-width:0}`, 520)}
 @media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:24px}.rwf.special .head{margin-top:10px}.rwf.special .open{margin-top:12px}}
 /* バトルの合間の結果(41-screen-ui.jsx の トレーニング・供モンの加入・アシストカード・固有技)。選ぶ画面の枠には当てない */
-${RF_P}.mh-ph-bg.mh-ph-bg{background:radial-gradient(90% 50% at 50% 34%,#2c5145,#0a1512 88%),#0a1512}
+${RF_P}.mh-ph-bg.mh-ph-bg{background:radial-gradient(90% 50% at 50% 34%,#2c5145b8,#0a1512cc 88%),var(--rf-st,none) 0 0/300px,#14271f!important}
+${RF_P} .relative:has(>.mh-ph-rune){margin:34px 0 30px}
 ${RF_P}.mh-ph-bg.mh-ph-bg::before,${RF_P}.mh-ph-bg.mh-ph-bg::after{display:none}
 ${RF_P} .mh-ph-panel.mh-ph-panel{border:3px solid transparent!important;background:${rfStone('#35554a', 60, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 10px 14px #0009!important}
 ${RF_P} .mh-ph-cell.mh-ph-cell{border:0;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e!important}
 ${RF_P} .mh-ph-plate.mh-ph-plate{border:2px solid transparent;border-radius:9px;color:#fff3cf;font-size:13px;letter-spacing:.04em;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c}
-${RF_P} .mh-ph-rune.mh-ph-rune{width:178%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;-webkit-mask:none;mask:none;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
+${RF_P} .mh-ph-rune.mh-ph-rune{width:168%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
 ${RF_P} .mh-ph-rune.mh-ph-rune::before,${RF_P} .mh-ph-rune.mh-ph-rune::after{display:none}
 ${RF_P} .mh-ph-floor.mh-ph-floor{display:none}
 /* 助手が加わる(59-assistant-partner-fx.jsx)。流れ・台詞は今のまま、地とボタンと札だけ石に */
