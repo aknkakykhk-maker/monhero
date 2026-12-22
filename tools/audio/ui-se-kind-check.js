@@ -47,13 +47,19 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
     Audio_.uiTap = (k) => { __ui.kinds.push(k); return tap(k); };
   });
   await page.evaluate(() => Audio_.setEnabled(true));
-  const burst = await page.evaluate(async () => { for (let i = 0; i < 20; i++) { Audio_.uiTap(i % 2 ? 'decide' : 'go'); await new Promise((r) => setTimeout(r, 50)); } const max = __ui.max; await new Promise((r) => setTimeout(r, 1200)); return { max, live: __ui.live, late: Math.max(...__ui.starts), n: __ui.starts.length }; });
+  const burst = await page.evaluate(async () => { for (let i = 0; i < 20; i++) { Audio_.uiTap(i % 2 ? 'tab' : 'go'); await new Promise((r) => setTimeout(r, 50)); } const max = __ui.max; await new Promise((r) => setTimeout(r, 1200)); return { max, live: __ui.live, late: Math.max(...__ui.starts), n: __ui.starts.length }; });
   check('1秒に20回押しても、重なるのは前の音の消え際(0.04秒)だけ', burst.n >= 15 && burst.max <= 2, JSON.stringify(burst));
   check('鳴り終わったら全部手放す', burst.n > 0 && burst.live === 0, `残り ${burst.live}`);
   check('押したその場で鳴り始める(先に予約しない)', burst.n > 0 && burst.late < 0.02, `${(burst.late * 1000).toFixed(1)}ms`);
   const quiet = await page.evaluate(async () => { const n = () => __ui.starts.length; const a = n(); await Audio_.setEnabled(false); await Audio_.uiTap('tap'); const muted = n() - a; await Audio_.setEnabled(true); await new Promise((r) => setTimeout(r, 60)); await Audio_.uiTap('tap'); const back = n() - a; const v = Audio_.uiSeVolume(); return { muted, back, v }; });
   check('音を切っている時は鳴らさない・戻すと鳴る', quiet.muted === 0 && quiet.back === 1, JSON.stringify(quiet));
 
+  // お知らせの音は1つだけ: 買えた・もらった・上がった音が鳴る時は、押したボタンの音を出さない(どのファイルでもよいので、今ある se-su-levelup を使う)
+  const notice = (kind, wait, then) => page.evaluate(async ([k, w, t]) => { await new Promise((r) => setTimeout(r, 700)); const a = __ui.starts.length; void Audio_.uiTap(k); await new Promise((r) => setTimeout(r, w)); if (t) { await Audio_.fgPlaySeFile('audio/se-su-levelup.mp3'); void Audio_.uiTap('open'); } await new Promise((r) => setTimeout(r, 200)); return __ui.starts.length - a; }, [kind, wait, then]);
+  await page.evaluate(() => Audio_.fgPlaySeFile('audio/se-su-levelup.mp3').then((h) => h && h.stop(0)));
+  check('「買う」を押してすぐ買えた音が鳴る時は、買えた音の1つだけ(続く「窓が開く」も鳴らさない)', (await notice('buy', 20, true)) === 1);
+  check('買えなかった時は、ボタンの音が鳴る', (await notice('buy', 20, false)) === 1);
+  check('ふつうのボタンは待たずに鳴る', (await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 300)); const a = __ui.starts.length; await Audio_.uiTap('tap'); return __ui.starts.length - a; })) === 1);
   const click = (html, sel = 'button') => page.evaluate(async ([h, s]) => { await new Promise((r) => setTimeout(r, 120)); __ui.kinds = []; const d = document.createElement('div'); d.innerHTML = h; document.body.appendChild(d); const btn = d.querySelector(s);
     btn.addEventListener('click', () => { if (btn.dataset.opens) { const w = document.createElement('div'); w.setAttribute('role', 'dialog'); d.appendChild(w); } }); btn.click(); await new Promise((r) => setTimeout(r, 200)); d.remove(); return __ui.kinds; }, [html, sel]);
   check('ふつうのボタンは tap だけ', String(await click('<button>図鑑</button>')) === 'tap');

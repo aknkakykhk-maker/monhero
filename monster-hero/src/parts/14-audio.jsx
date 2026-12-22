@@ -1522,6 +1522,7 @@ const Audio_ = (() => {
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
   const playSeFileOn = async (src, fg, opts) => {
+    if (fg && enabled && UI_NOTICE_RE.test(String(src))) uiNotice();
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
     await ensure(); if (!Tone || !seBus) return null;
@@ -1536,6 +1537,7 @@ const Audio_ = (() => {
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
+      if (fg && UI_NOTICE_RE.test(String(src))) uiNotice();   // 読み込みに時間がかかった時のために、鳴る瞬間にももう1度
       player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
@@ -2045,18 +2047,30 @@ const Audio_ = (() => {
     tap: 'audio/se-ui-tap.mp3', tab: 'audio/se-ui-tab.mp3', back: 'audio/se-ui-back.mp3', on: 'audio/se-ui-on.mp3', off: 'audio/se-ui-off.mp3',
     open: 'audio/se-ui-open.mp3', close: 'audio/se-ui-close.mp3', decide: 'audio/se-ui-decide.mp3', go: 'audio/se-ui-go.mp3', buy: 'audio/se-ui-buy.mp3', error: 'audio/se-ui-error.mp3',
   });
+  // 1つの操作で鳴る「お知らせの音」は1つだけ(2026-12-22 窓口の決め)。買えた・もらった・上がった・強化した音が鳴る時は、押したボタンの音を出さない。
+  //   効かせる所はここだけ(ファイルの音は、どの画面からも playSeFileOn を通る)
+  //   ①鳴っているボタンの音をすぐ止める ②直後の「窓が開く」などの音も出さない ③「買う」「決定」は UI_HOLD_MS だけ待ち、その間にお知らせの音が来たら鳴らさない(買えなかった時は、ボタンの音が鳴る)
+  const UI_NOTICE_RE = /\/se-(rw-|rt-|ho-reset|lf-(gift|love|like|soso|bond|makeup)|su-(levelup|gather))/;
+  const UI_HOLD = new Set(['buy', 'decide']), UI_HOLD_MS = 120, UI_QUIET_MS = 250;
+  let uiQuietUntil = 0, uiHoldTimer = null;
+  const uiNotice = () => { uiQuietUntil = uiNow() + UI_QUIET_MS; if (uiHoldTimer) { clearTimeout(uiHoldTimer); uiHoldTimer = null; } if (uiSeLast) uiSeLast.stop(); };
   const uiSeBuffers = new Map();
   let uiSeLast = null, uiSeLastAt = 0;
   const prepareUiSe = () => Promise.all(Object.entries(UI_SE).map(([kind, src]) => (uiSeBuffers.has(kind) ? null
     : loadBuffer(src).then((b) => { uiSeBuffers.set(kind, b); buffers.delete(src); }).catch(() => {}))));
   const uiNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
-  const uiTap = async (kind = 'tap') => {
+  const uiTap = async (kind = 'tap', held = false) => {
     if (!enabled || toolHold) return;
     await ensure();
     if (!Tone || !uiBus) return;
     const now = uiNow();
-    if (now - uiSeLastAt < 30) return;   // 1回押したのに2つ届いた時
-    uiSeLastAt = now;
+    if (now < uiQuietUntil && !held) return;   // お知らせの音が鳴り始めたところ
+    if (!held) {
+      if (now - uiSeLastAt < 30) return;   // 1回押したのに2つ届いた時
+      uiSeLastAt = now;
+      if (uiHoldTimer) { clearTimeout(uiHoldTimer); uiHoldTimer = null; }
+      if (UI_HOLD.has(kind)) { uiHoldTimer = setTimeout(() => { uiHoldTimer = null; void uiTap(kind, true); }, UI_HOLD_MS); return; }
+    }
     const buffer = uiSeBuffers.get(UI_SE[kind] ? kind : 'tap');
     if (buffer) {
       try {
