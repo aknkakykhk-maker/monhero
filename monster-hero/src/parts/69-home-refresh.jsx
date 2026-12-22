@@ -60,7 +60,7 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])) .mh-hr-rewards{grid-column:2}
 /* 額縁の素材: 円盤石(彫った石 + 金の縁。2026-12-22 社長「A 円盤石」)。石の肌は1枚(tools/image/home-refresh-stone.js)を半透明で敷き、色は下の地で決める。
    --st-c 石の色 / --st-t 下の厚み。縁は面の外側 2px に収め、中の絵と題字の位置・大きさは変えない */
-.mh-home-refresh{--st-skin:url(images/home-refresh/ui/stone.webp);--st-gold:linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8);--st-edge:#0a0d0c;--st-thick:#3b2a12}
+.mh-home-refresh{--st-skin:url('images/home-refresh/ui/stone.webp');--st-gold:linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8);--st-edge:#0a0d0c;--st-thick:#3b2a12}
 .mh-home-refresh .mh-hr-sign,.mh-home-refresh .mh-hr-signs>.mh-home-success{isolation:isolate;position:relative;box-sizing:border-box;display:block;min-width:0;width:100%;max-width:none;min-height:44px;margin:0;padding:0;border:2px solid transparent;border-radius:10px 10px 8px 8px;background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#7d8a84,#66736d) padding-box,var(--st-gold) border-box;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px var(--st-thick),0 5px 5px 1px #0009;overflow:visible;text-align:center;color:#fff3cd}
 .mh-home-refresh .mh-hr-sign:active,.mh-home-refresh .mh-hr-signs>.mh-home-success:active{transform:translateY(3px);box-shadow:0 0 0 1px var(--st-edge)}
 .mh-home-refresh .mh-hr-sign--large{height:var(--sg-large);--sg-name:38px}
