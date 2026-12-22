@@ -16,7 +16,7 @@ const rfSeal = (id, glow) => {
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0004"/><g fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2.4" transform="translate(1.3 1.5)">${ring}</g><g fill="none" stroke="#05080a" stroke-opacity=".78" stroke-width="2.4">${ring}</g><g fill="#05080a" fill-opacity=".8" transform="translate(-1 -1.4)">${g}</g><g fill="${glow}">${g}</g></svg>`)}")`;
 };
 const RF_H = 'html[data-mh-refresh]';
-const RF_NM = ':not(.msx *)'; // モンサクの中は除く
+const RF_NM = ':not(:is(.msx,.mhdg,.mhgx) *)'; // 除く所: モンサク(木のまま)・ビートダンジョンと一時停止(別の担当のボタン)
 
 const refreshStoneCss = () => `
 ${RF_H}{--mh-bg:#0c1815;--rf-line:#5d7168;--rf-st:url('images/home-refresh/ui/stone.webp');--st-skin:var(--rf-st);--st-gold:${RF_GOLD.replace(' border-box','')};--st-edge:#0a0d0c;--st-thick:#3b2a12}
