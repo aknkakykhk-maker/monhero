@@ -195,6 +195,7 @@
 | handoff-battle-fx-1223 | ジンくん2 | claude/handoff-battle-fx-1223 | 1501d40d3124338f8019cb96a5b7dcc6213c680e | 2026-12-23 03:29 | 2026-12-23 03:29 | 準備済み | [#10588](https://github.com/aknkakykhk-maker/monhero/pull/10588) | 引き継ぎメモ1枚だけ(資料)。画面・動きの変化なし。検査は成功 |
 | r1222-rotated-view | ナオシ係3 | claude/rotated-view-redo | 50f5dfaad2372295c5745fe673dd5b926a5cb9b7 | 2026-12-23 03:39 | 2026-12-23 03:39 | 準備済み | [#10586](https://github.com/aknkakykhk-maker/monhero/pull/10586) | 横画面とPCの折れの直し。編成の「決定」が押せない不具合を含む(急ぎ)。CI全部緑。社長OK r1222-055/119/140。ミハリ不要 |
 | kensa7-run-progress-wait-20261223 | 検査係7(クロード) | claude/run-progress-wait-1222 | fa89424387878fc386e4ef4bc4bfa6ab73647ec7 | 2026-12-23 03:47 | 2026-12-23 04:01 | 準備済み | [#10591](https://github.com/aknkakykhk-maker/monhero/pull/10591) | fa894243: CI 必須6件が成功・ミハリ2の OK あり。マージ待ち |
+| night-47-1223 | シクミくん2 | claude/night-57-1222 | 09048ca83c5f033aee1877078cf716b0e6d39072 | 2026-12-23 04:09 | 2026-12-23 04:09 | 準備済み | [#10592](https://github.com/aknkakykhk-maker/monhero/pull/10592) | 長くて落ちていない検査47本を夜へ・夜の検査の不具合2つ。道具だけ・CI 全部成功 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
