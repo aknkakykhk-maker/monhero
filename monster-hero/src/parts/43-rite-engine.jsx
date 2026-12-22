@@ -244,7 +244,7 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
   for (const m of [...mons, ...host.querySelectorAll('[data-rite="sub"]')]) put(m, X - mh * .5, feet - mh, mh, mh); for (const m of host.querySelectorAll('[data-rite="aura-from"],[data-rite="aura-to"]')) put(m, X - mh * .6, feet - mh, mh * 1.2, mh);
   const whites = [...host.querySelectorAll('canvas[data-white]')]; await Promise.all(whites.map((c) => { const body = c.parentElement.previousElementSibling, own = body && body.matches('img'), art2 = own ? body : body && body.firstElementChild; if (art2) for (const key of ['translate', 'scale', 'objectPosition', ...(own ? [] : ['transform'])]) if (art2.style[key]) c.style[key] = art2.style[key]; return riteWhite( // 絵ごとの大きさ・真ん中の調整(DyedMonsterImage・monsterArtStyle)を、白い影にも写す
     c, c.getAttribute('data-white'), mh, mh).catch(() => {}); })); put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13);
-  const [c0, cA] = tone, sub = el('sub'), subs = [...host.querySelectorAll('[data-rite="sub"]')], auraFrom = el('aura-from'), auraTo = el('aura-to'), star = el('star'), word = el('word'), col = (i) => tier === 2 ? RITE_RAINBOW[i % 5] : i % 3 ? cA : c0, xb = back.getContext('2d'), xf = front.getContext('2d');
+  const [c0, cA] = tone, sub = el('sub'), subs = [...host.querySelectorAll('[data-rite="sub"]')], auraFrom = el('aura-from'), auraTo = el('aura-to'), word = el('word'), col = (i) => tier === 2 ? RITE_RAINBOW[i % 5] : i % 3 ? cA : c0, xb = back.getContext('2d'), xf = front.getContext('2d');
   // 回る量: 加速(x^2.4)→ 最高速のまま → 急に止まる。速さが途切れないようにつなぎ、最後はちょうど元の向きで止まる
   const turns = (kind === 'reincarnate' ? -4 : RITE_SPIN.turns + (kind === 'disc' && tier === 2 ? 5 : 0)), Ta = T.up * RITE_SPIN.grow, Tc = T.up - Ta, Ts = RITE_SPIN.stop, Vm = 1 / (Ta / 3.4 + Tc + Ts * .45);
   const speed = (t) => (t >= T.stop ? 0 : t < Ta ? Math.pow(t / Ta, 2.4) : t < T.up ? 1 : 1 - (t - T.up) / Ts);
@@ -327,7 +327,6 @@ const riteDiscMount = async (host, { W, H, tier: rank = 0, bottom = 236, top = 0
     // 次のオーラ: 画面の外まで爆発して開き、引いた絵の中へ全部おさまる
     if (auraTo) { const q = riteSeg(tb, 20, 300), back2 = riteSeg(tb, 240, 760), s3 = .86 + .24 * riteOut(q) * (1 - riteOut(back2)); auraTo.style.opacity = on ? riteSeg(tb, 10, 90) : 0; auraTo.style.transform = `scale(${s3})`; }
     if (show) { show.rise = on ? 1.35 * riteOut(riteSeg(tb, 20, 420)) - .35 * riteSeg(tb, 420, 900) + (stage === 5 ? .4 * (riteOut(riteSeg(tb, 1050, 1450)) - riteSeg(tb, 1450, 1950)) : 0) : 0; } // 炎は burst+20 から立ち、+420 がいちばん高い。Ⅴは +1050 からもう一度噴き上がる(+1450 が頂点)
-    if (star) { const q = riteSeg(t, 330, T.burst), hit = on ? 1 + .7 * Math.pow(1 - riteSeg(tb, 0, 260), 2) : 2.1 - .5 * q; star.style.left = `${X}px`; star.style.top = `${on ? starTo : starY(q)}px`; star.style.opacity = riteSeg(q, .02, .2); star.style.transform = `translate(-50%,-50%) scale(${hit}) rotate(${on ? 0 : (1 - q) * -300}deg)`; }
   };
   // 打たれるたびの揺れ(だんだん重く)と、魂格進化の「寄る → 開く瞬間に引く」
   const quake = (t) => (kind === 'transcend' ? HITS.reduce((n, at, i) => n + (t < at ? 0 : HEAVY[i] * Math.pow(1 - riteSeg(t, at, at + 300), 2)), 0) : 0);

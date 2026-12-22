@@ -198,8 +198,6 @@ ${RF_H} .mh-rite :is([data-rite="mon"],[data-rite="sub"]){transform-origin:50% 4
 ${RF_H} .mh-rite div:is([data-rite="mon"],[data-rite="sub"]) :is(img,canvas){object-position:50% 100%}
 ${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"]){transform-origin:50% 80%;opacity:0}
 ${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"])>canvas{position:absolute;left:-4%;top:-96%;width:108%;height:210%}${RF_H} .mh-rite [data-rite="aura-to"]>canvas{-webkit-mask-image:linear-gradient(#0000,#000 16%);mask-image:linear-gradient(#0000,#000 16%)}
-${RF_H} .mh-rite [data-rite="star"]{font-size:64px;line-height:1;opacity:0;filter:drop-shadow(0 0 9px #ffb52e) drop-shadow(0 3px 0 #6b430f)}
-${RF_H} .mh-rite [data-rite="star"]>*{width:60px!important;height:60px!important;font-size:64px!important;line-height:1!important}
 ${RF_H} .mh-rite [data-rite="word"]>span{display:inline-block}
 ${RF_H} .mh-rite [data-rite="word"]{opacity:0;font-size:104px;font-weight:900;line-height:1;letter-spacing:.06em;white-space:nowrap;color:#fff3c0;-webkit-text-stroke:10px #5a3208;paint-order:stroke fill;text-shadow:0 6px 0 #2a1604}
 ${RF_H} .mh-rite-badge{display:flex;justify-content:center;align-items:center;gap:4px;height:26px;margin-bottom:5px;font-size:22px;line-height:1}
