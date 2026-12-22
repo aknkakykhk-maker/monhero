@@ -37,10 +37,17 @@ const merge=(audio,layers,stems)=>{
   const grids=[...new Set([...had.keys(),...vocal.keys(),...lead.keys(),...drum.keys()])].sort((a,b)=>a-b);
   const samples={};for(const o of audio.onsets)(samples[o.character]=samples[o.character]||[]).push(o);
   const sals=grids.map(g=>evidence(g).sal).sort((a,b)=>a-b),big=sals[Math.floor(sals.length*.86)];
+  // 静かな小節へ打点を足しすぎない: 量は小節の打点の数で配られるので、静かな所に細かい音を足すと、盛り上がりとノーツの量が逆になる。
+  //   小節ごとに、もとの打点の数 × 上限(静かな小節1.0〜いちばん盛り上がる小節1.25)まで。目立つ音から順に足す
+  const BAR=audio.timing.subdivisionsPerBeat*audio.timing.beatsPerBar,barOf=g=>Math.floor(g/BAR),energy=new Map(((audio.structure||{}).bars||[]).map(b=>[b.bar,b.intensity])),top=Math.max(.01,...energy.values());
+  const baseCount=new Map(),allowed=new Set();for(const g of had.keys())baseCount.set(barOf(g),(baseCount.get(barOf(g))||0)+1);
+  {const byBar=new Map();for(const g of grids)if(!had.has(g)){const b=barOf(g);if(!byBar.has(b))byBar.set(b,[]);byBar.get(b).push(g);}
+    for(const [b,list] of byBar){const n=baseCount.get(b)||0,e=(energy.get(b)||0)/top,room=Math.max(n<3?2:0,Math.round(n*.25*e));
+      list.sort((x,y)=>evidence(y).sal-evidence(x).sal||x-y).slice(0,room).forEach(g=>allowed.add(g));}}
   const onsets=[],layerOnsets=[];let added=0,weakened=0,raised=0;
   const maxMs=stems.durationMs;
   for(const g of grids){const o=had.get(g),x=evidence(g);
-    if(!o&&(x.sal<.5||g*gridMs+beatZeroMs<0||g*gridMs+beatZeroMs>maxMs))continue;
+    if(!o&&(!allowed.has(g)||x.sal<.5||g*gridMs+beatZeroMs<0||g*gridMs+beatZeroMs>maxMs))continue;
     const melodic=x.mel>x.dr,percussive=x.dr>0&&(x.kinds.includes('kick')||x.kinds.includes('snare'));
     let character=x.sal>=big&&percussive&&x.mel>0?'FULL':melodic?'BODY':percussive?'PUNCH':x.dr>0?'LIGHT':o?o.character:'BODY';
     if(o&&o.character==='FULL'&&percussive)character='FULL';
@@ -71,7 +78,9 @@ const merge=(audio,layers,stems)=>{
   const sustains=[...spans,...(audio.sustains||[]).filter(s=>!spans.some(v=>v.startGrid<=s.endGrid&&v.endGrid>=s.startGrid))].sort((a,b)=>a.startGrid-b.startGrid);
   const at=(part,g)=>loudAt(stems,part,beatZeroMs+g*gridMs),first=layers.grid.firstGrid,count=layers.series.lead.length;
   const series=f=>{const raw=Array.from({length:count},(_,i)=>f(first+i)),rank=ranker(raw);return raw.map(v=>v<=.01?0:r2(rank(v)));};
-  return {audio:{...audio,onsets,pitchCurve,sustains,stems:{type:stems.analysisType,added,raised,weakened,vocalSpans:spans.length}},
+  // 押さえている音(歌か旋律)の大きさ。長押しの太さを変えてよいかを見る(phrase-lanes)
+  const loudness={firstGrid:first,values:Array.from({length:count},(_,i)=>r3(Math.max(at('vocals',first+i),at('other',first+i))))};
+  return {audio:{...audio,onsets,pitchCurve,sustains,loudness,stems:{type:stems.analysisType,added,raised,weakened,vocalSpans:spans.length}},
     layers:{...layers,onsets:layerOnsets,series:{...layers.series,percussive:series(g=>at('drums',g)),lead:series(g=>Math.max(at('vocals',g)*1.3,at('other',g)))}}};
 };
 module.exports={merge};

@@ -25,6 +25,21 @@ const xAt=(n,grid)=>{ // 押さえている帯の、その時刻の真ん中と�
   return {x:(n.subLane+n.subLaneWidth/2)/2,h:n.subLaneWidth/4};};
 const centerOf=n=>n.type==='SLIDE'?n.slidePoints[0].lane+.5:(n.subLane+n.subLaneWidth/2)/2;
 
+// 太さの変わる長押しは、押さえている音(歌・旋律)の大きさが本当に同じ形で変わる所だけ残す。飾りになっている物はまっすぐに戻す
+//   (2026-12-22 窓口「見た目の飾りだけなら控えめに」。生成器は、押さえている間の打点の強さで形を決めていた)
+const HOLD_CHANGE=1.2;
+const straightenHolds=(notes,audio)=>{
+  if(!audio.loudness)return 0;const {firstGrid,values}=audio.loudness;let count=0;
+  for(const n of notes){if(n.type!=='HOLD'||!n.holdPoints)continue;
+    const d=n.durationGrids,part=k=>{const a=n.grid+Math.round(d*k/3),b=Math.max(a+1,n.grid+Math.round(d*(k+1)/3));let s=0;for(let g=a;g<b;g++)s+=values[g-firstGrid]||0;return s/(b-a)+.02;};
+    const [a,b,c]=[part(0),part(1),part(2)],ok={open:c/a,close:a/c,swell:b/Math.max(a,c),pinch:Math.min(a,c)/b}[n.holdTaper]>=HOLD_CHANGE;if(ok)continue;
+    const mid=n.holdPoints.map(p=>p.subLaneWidth).sort((x,y)=>x-y)[n.holdPoints.length>>1],center=n.subLane+n.subLaneWidth/2;
+    n.subLaneWidth=mid;n.subLane=Math.max(0,Math.min(12-mid,Math.round(center-mid/2)));n.lane=Math.floor(n.subLane/2);delete n.holdPoints;delete n.holdTaper;count++;}
+  return count;};
+
+// 押さえ・スライドを、道のりのあいだ反対側まで伸ばす手で取らせない(直前のノーツをどちらに置くかで、取る手が決まってしまう)
+const bandReach=(n,hand)=>{if(!isBand(n))return 0;const xs=n.type==='SLIDE'?n.slidePoints.map(p=>p.lane+.5):[centerOf(n)],over=Math.max(0,...xs.map(x=>hand==='L'?x-3.7:2.3-x));return over*2.2;};
+
 const relane=(chart,audio,layers=null)=>{
   const t=audio.timing,gridMs=t.gridMs||t.beatMs/t.subdivisionsPerBeat,beat=t.beatMs,BAR=t.subdivisionsPerBeat*t.beatsPerBar;
   const level=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].indexOf(chart.difficulty),half=level>=2;
@@ -32,6 +47,7 @@ const relane=(chart,audio,layers=null)=>{
   const notes=chart.notes.slice().sort((a,b)=>a.grid-b.grid||(a.subLane||0)-(b.subLane||0));
   const onset=new Map(audio.onsets.map(o=>[o.grid,o])),pitch=new Map(audio.pitchCurve.map(p=>[p.grid,p]));
   const perc=new Map((layers?layers.onsets:[]).map((l,i)=>[audio.onsets[i].grid,l]));
+  const straightened=straightenHolds(notes,audio);
   const groups=[];for(const n of notes){const g=groups[groups.length-1];if(g&&g.grid===n.grid)g.notes.push(n);else groups.push({grid:n.grid,notes:[n]});}
   for(const g of groups){const n=g.notes[0];
     g.free=g.notes.length===1&&(n.type==='TAP'||n.type==='FLICK'||(n.type==='HOLD'&&!n.holdPoints&&!n.glideSlide))&&!FIXED_FLAGS.some(f=>n[f]);
@@ -65,6 +81,7 @@ const relane=(chart,audio,layers=null)=>{
         const n=Object.assign({},s,{prev:s,i:gi,x,subLane});
         if(prev&&s.x!=null){const dx=x-s.x,ax=Math.abs(dx);
           if(dt<beat*1.1&&ax>maxStep)c+=2*(ax-maxStep);
+          if(fast&&ax>3.3)c+=1.6*(ax-3.3)+.5;                                                // 速い続きで端から端へは振らない
           if(g.free||prev.free){
             if(g.midi!=null&&prev.midi!=null&&dt<beat*1.1){const dp=g.midi-prev.midi;
               if(Math.abs(dp)<.6)c+=ax>.3?.2:0;else if(ax<.3)c+=W.contourFlat;else if(Math.sign(dp)!==Math.sign(dx))c+=W.contour;
@@ -86,7 +103,7 @@ const relane=(chart,audio,layers=null)=>{
         const xs=g.notes.map(centerOf),order=g.notes.map((n,i)=>[n,xs[i]]).sort((a,b)=>a[1]-b[1]);
         const done=(n)=>isBand(n)?[n.type==='SLIDE'?n.slidePoints[n.slidePoints.length-1].lane+.5:centerOf(n),(n.grid+n.durationGrids)*gridMs]:[centerOf(n),T];
         if(order.length>=2){push(xs,[['L',...done(order[0][0])],['R',...done(order[order.length-1][0])]],0,null);}
-        else for(const h of ['L','R']){const ob=heldBy.find(b=>b.h!==h);push(xs,[[h,...done(order[0][0])]],handCost(s,h,xs[0],g,ob)+(s.hand===h&&fast?W.alternate:0),null);}
+        else for(const h of ['L','R']){const ob=heldBy.find(b=>b.h!==h);push(xs,[[h,...done(order[0][0])]],handCost(s,h,xs[0],g,ob)+(s.hand===h&&fast?W.alternate:0)+bandReach(order[0][0],h),null);}
         continue;}
       const n=g.notes[0];
       for(const sub of cand(n)){const x=(sub+n.subLaneWidth/2)/2;let base=W.keep*Math.abs(x-centerOf(n));
@@ -108,7 +125,7 @@ const relane=(chart,audio,layers=null)=>{
     beam=keep;});
   let s=beam[0],moved=0;const cost=s.cost;
   for(;s&&s.i>=0;s=s.prev){const g=groups[s.i];if(!g.free||s.subLane==null)continue;const n=g.notes[0];if(n.subLane!==s.subLane){moved++;n.subLane=s.subLane;n.lane=Math.floor(s.subLane/2);if(n.flickDir&&n.flickDir!=='up')delete n.flickDir;}}
-  chart.phraseLanes={version:1,moved,free:groups.filter(g=>g.free).length,models:model.size,cost:Math.round(cost*10)/10};
+  chart.phraseLanes={version:2,straightened,moved,free:groups.filter(g=>g.free).length,models:model.size,cost:Math.round(cost*10)/10};
   return chart;
 };
 module.exports={relane,W};
