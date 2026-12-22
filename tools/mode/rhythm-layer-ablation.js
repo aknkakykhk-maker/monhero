@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 演奏画面の「どの層が何 ms 重いか」を、層を1つずつ消した・固めた版で測る(rhythm-perf-gate.js の測り方をそのまま使う作業用の道具)。
-//   node tools/mode/rhythm-layer-ablation.js --variants pre,now,nomask --runs 3 --to 50000 --json out.json [--shots dir] [--raster 1] [--view 縦|横|回]
+//   node tools/mode/rhythm-layer-ablation.js --variants pre,now,nomask --runs 3 --to 50000 --json out.json [--shots dir] [--raster 1] [--view 縦|横|回] [--mons 1] [--luck 1]
 //   版の順番は1巡ごとに逆さにして、時間とともに数が上がるずれを打ち消す。ゲームの中身は変えない(測るブラウザの中だけ CSS を足す)。
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -51,6 +51,8 @@ const VARIANTS = {
 // ラッキーラッシュ(全画面の金の光)を出さない: 出たり出なかったりすると、その版だけ画面1枚ぶん重くなり、版の差が埋もれる(2026-12-22)。
 // 乱数の種をそろえるだけでは足りない(版によって乱数を引く回数が違い、当たりがずれる)ので、いつも外れになる大きい値だけを返す。--luck 1 で元のまま
 const LUCK = arg('luck', '0') === '1' ? '' : ';(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return .97+s/2147483647*.0299;};})();';
+// --mons 1 … マスモンを4体付けて測る(両サイドの絵・能力・モンスターノーツの分も入る)。既定は、ほかの重さの道具と同じ「付けない」
+const MONS = arg('mons', '0') === '1' ? `;(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));put('mh_masu_mons',[['abl-mocchi','Mocchi','モッチー'],['abl-golem','Golem','ゴーレム'],['abl-suezo','Suezo','スエゾー'],['abl-tiger','Tiger','タイガー']].map(([id,baseId,name])=>({id,baseId,name,createdAt:1767225600000})));put('mh_rhythm_monsters_v1',['abl-mocchi','abl-suezo','abl-golem','abl-tiger']);})();` : '';
 (async () => {
   const names = arg('variants', 'pre,now').split(','), runs = +arg('runs', 2), [song, diff] = arg('song', 'almagest:HELL').split(':');
   const res = Object.fromEntries(names.map(n => [n, []])), overlays = {};
@@ -59,7 +61,7 @@ const LUCK = arg('luck', '0') === '1' ? '' : ';(()=>{let s=7;Math.random=()=>{s=
   try {
     for (let i = 0; i < runs; i++) for (const n of (i % 2 ? names.slice().reverse() : names)) {
       const v = VARIANTS[n];
-      const r = await gate.measure({ song, diff, cpu: 1, burn: 0, overlay: v.ref ? overlays[v.ref] : null, css: v.css, init: (v.init || '') + LUCK, view: arg('view', '縦'), shot: shots && !i ? path.join(shots, n + '.png') : null });
+      const r = await gate.measure({ song, diff, cpu: 1, burn: 0, overlay: v.ref ? overlays[v.ref] : null, css: v.css, init: (v.init || '') + LUCK + MONS, view: arg('view', '縦'), shot: shots && !i ? path.join(shots, n + '.png') : null });
       res[n].push(r);
       console.log(`${i + 1} ${n}: メイン ${r.mainMsPerFrame.toFixed(2)} 描く側 ${r.gpuMsPerFrame.toFixed(2)} 重いコマ ${r.heavy} コマ数 ${r.frames} ミス ${r.miss} ${r.errors.join('|')}`);
       if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(res));

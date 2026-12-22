@@ -47,14 +47,15 @@ const RHYTHM_HUD_INK=(()=>{
   // コンボの段の色(10・50・100・200・300・500・1000 で上がる。段の決め方は rhythmComboTier のまま)
   const TIERS=[['#ffffff','#dfe8ff'],['#ffffff','#bfe6ff'],['#e9fdff','#7de3ff'],['#fffbe8','#ffe08a'],['#fff6d2','#ffd152'],['#fff0b8','#ffbd2e'],['#ffffff','#ffc07a'],null];
   // ★板は、画面の点(デバイスの画素)と1対1になる大きさ・場所に置く。縮めて見せる・小数の位置に置くと、毎コマ引き伸ばしの計算が要って重い(12/22 に測って約0.8ms/コマ)
-  // 板は字がちょうど入る大きさ(毎コマ重ねる面積になる)。J_UP=字の真ん中が、置き場所の箱の下から何 px か。FAST/SLOW は、地上は字の下・空中は字の上
-  const J_H=66,J_UP=44,J_POS={ground:{cy:24,small_y:57},sky:{cy:37,small_y:9}},C_W=210,C_H=84;let jw=264;
-  let active=false,opts=null,family='system-ui,sans-serif',words=new Map(),digits=null,beside=false,jk=.8,areaW=0;
-  const lane=sky=>({cv:null,key:null,small:null,kind:'',shown:false,...J_POS[sky?'sky':'ground']}),st={ground:lane(false),sky:lane(true),combo:{cv:null,value:-1,tier:-1,fs:0,align:'right',room:0}};
+  // 板は字がちょうど入る大きさ(毎コマ重ねる面積になる)。J_CY=字の真ん中が板の上から何 px か・J_UP=置き場所の箱の下から何 px か。
+  // FAST/SLOW は字の下(SMALL_Y)。空中の字と、背の低い画面の地上の字は、字の横(beside。上や下に置くと判定線に触れる)
+  const J_UP=44,J_CY=24,SMALL_Y=57,C_W=210,C_H=84;
+  let active=false,opts=null,family='system-ui,sans-serif',words=new Map(),digits=null,jk=.8,areaW=0,textW=250;
+  const lane=beside=>({cv:null,key:null,small:null,kind:'',shown:false,beside}),widthOf=beside=>Math.min(W_W,Math.ceil((textW+18+(beside?96:0))/2)*2),st={ground:lane(false),sky:lane(true),combo:{cv:null,value:-1,tier:-1,fs:0,align:'right',room:0}};
   const density=k=>Math.max(1,Math.min(3,Number(typeof window!=='undefined'&&window.devicePixelRatio)||1))*k;
   const make=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
-  const face=(g,y,h,colors)=>{const lin=g.createLinearGradient(0,y,h*.07,y+h);const mid=colors.length>2?colors[1]:colors[1];
-    lin.addColorStop(0,colors[0]);lin.addColorStop(.46,colors[0]);lin.addColorStop(.47,mid);lin.addColorStop(1,colors[colors.length-1]);return lin;};
+  const face=(g,y,h,colors)=>{const lin=g.createLinearGradient(0,y,h*.07,y+h);
+    lin.addColorStop(0,colors[0]);lin.addColorStop(.46,colors[0]);lin.addColorStop(.47,colors[1]);lin.addColorStop(1,colors[colors.length-1]);return lin;};
   const rainbow=(g,x,w)=>{const lin=g.createLinearGradient(x,0,x+w,0);RAINBOW.forEach((c,i)=>lin.addColorStop(i/(RAINBOW.length-1),c));return lin;};
   // 1つの字の並びを、ふち → 下の厚み → 面 の順に描く
   const stamp=(g,text,x,base,fs,fill,ink,rim,drop)=>{
@@ -70,14 +71,14 @@ const RHYTHM_HUD_INK=(()=>{
     const made={c,w,cy:base-fs*.36,h:fs*1.5+12};words.set(key,made);return made;
   };
   const paintJudge=L=>{
-    const cv=L.cv;if(!cv||!opts)return;const d=density(jk),J_W=jw,one=density(1);
+    const cv=L.cv;if(!cv||!opts)return;const d=density(jk),J_W=widthOf(L.beside),J_H=L.beside?48:66,one=density(1);
     // 見える大きさ(CSS px)は整数。左右の真ん中に置いたとき小数にならないよう、幅は置き場所の幅と偶数・奇数をそろえる
     let cw=Math.ceil(J_W*jk);if((cw&1)!==(areaW&1))cw++;const ch=Math.ceil(J_H*jk),W=Math.round(cw*one),H=Math.round(ch*one);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
-    const box=`${cw}|${ch}`;if(L.box!==box){L.box=box;cv.style.width=`${cw}px`;cv.style.height=`${ch}px`;cv.style.left=`${(areaW-cw)/2}px`;cv.style.bottom=`${Math.round(J_UP*jk-(ch-L.cy*jk))}px`;cv.style.transformOrigin=`50% ${(L.cy*jk).toFixed(1)}px`;}
+    const box=`${cw}|${ch}`;if(L.box!==box){L.box=box;cv.style.width=`${cw}px`;cv.style.height=`${ch}px`;cv.style.left=`${(areaW-cw)/2}px`;cv.style.bottom=`${Math.round(J_UP*jk-(ch-J_CY*jk))}px`;cv.style.transformOrigin=`50% ${(J_CY*jk).toFixed(1)}px`;}
     const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const s=L.key?word(L.key):null;if(!s)return;
-    const mid=W/2;g.drawImage(s.c,Math.round(mid-W_W/2*d),Math.round((L.cy-s.cy)*d));
+    const mid=W/2;g.drawImage(s.c,Math.round(mid-W_W/2*d),Math.round((J_CY-s.cy)*d));
     if(L.small){g.setTransform(d,0,0,d,mid-J_W/2*d,0);g.font=`italic 900 14px ${family}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#050417';g.fillStyle=L.kind==='FAST'?'#7ff0ff':'#ff9bea';
-      let x=J_W/2,y=L.small_y;if(beside){let half=g.measureText(L.small).width/2;const room=(J_W-s.w)/2-14;if(half*2>room){const k=Math.max(.7,room/half/2);g.font=`italic 900 ${(14*k).toFixed(1)}px ${family}`;half*=k;}x=Math.min(J_W/2+s.w/2+10+half,J_W-4-half);y=L.cy+3;}g.strokeText(L.small,x,y);g.fillText(L.small,x,y);}
+      let x=J_W/2,y=SMALL_Y;if(L.beside){let half=g.measureText(L.small).width/2;const room=(J_W-s.w)/2-14;if(half*2>room){const k=Math.max(.7,room/half/2);g.font=`italic 900 ${(14*k).toFixed(1)}px ${family}`;half*=k;}x=Math.min(J_W/2+s.w/2+10+half,J_W-4-half);y=J_CY+3;}g.strokeText(L.small,x,y);g.fillText(L.small,x,y);}
   };
   const show=(L,on)=>{if(L.shown===on||!L.cv)return;L.shown=on;L.cv.style.opacity=on?'1':'0';};
   const digitSet=(tier,fs,d)=>{
@@ -98,20 +99,19 @@ const RHYTHM_HUD_INK=(()=>{
     let x=(C.align==='right'?w-6-s.adv*n:C.align==='left'?6:w/2-s.adv*n/2)-(s.cw-s.adv)/2;
     for(let i=0;i<n;i++){const k=text.charCodeAt(i)-48,row=s.rows>1?i%s.rows:0;g.drawImage(s.c,Math.round(s.cw*k*d),Math.round(s.ch*row*d),Math.round(s.cw*d),Math.round(s.ch*d),Math.round(x*d),Math.round((h/2-s.cy)*d),Math.round(s.cw*d),Math.round(s.ch*d));x+=s.adv;}
   };
-  const fit=()=>{jw=Math.min(W_W,Math.ceil(((fit.text||250)+18+(beside?96:0))/2)*2);};
-  const bakeAll=()=>{let most=0;for(const id of ['MARVELOUS|1','MARVELOUS','EXCELLENT','GREAT','GOOD','BAD','MISS'])most=Math.max(most,word(id).w);fit.text=most;fit();};
+  const bakeAll=()=>{let most=0;for(const id of ['MARVELOUS|1','MARVELOUS','EXCELLENT','GREAT','GOOD','BAD','MISS'])most=Math.max(most,word(id).w);textW=most;};
   const pop=(cv,frames,ms)=>{if(!cv||!opts||typeof cv.animate!=='function')return;try{if(cv._mhPop)cv._mhPop.cancel();cv._mhPop=cv.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.3,1)'});}catch(e){}};
   const CUT_IN=[{transform:'scale(1.3,.8)'},{transform:'scale(.97,1.06)',offset:.42},{transform:'scale(1)'}],COUNT_UP=[{transform:'scale(1.3)'},{transform:'scale(.98)',offset:.55},{transform:'scale(1)'}];
   return {
     get active(){return active;},
-    judgeWidth(){return jw;},
+    // 横に FAST/SLOW を付けたときの板の幅(大きさの設定を掛ける前)
+    judgeWidth(){return widthOf(true);},
     start(o){opts=o;words=new Map();digits=null;try{family=getComputedStyle(o.root).fontFamily||family;}catch(e){}
       active=true;if(!areaW)jk=Number(o.judgeScale)||.8;bakeAll();
       for(const L of [st.ground,st.sky]){L.key=null;L.small=null;}},
     stop(){active=false;opts=null;words=new Map();digits=null;},
-    // FAST/SLOW を字の横に置く(背の低い画面。rhythmHudLookJudgeRoom)
-    // scale=字の大きさ(設定)。width=置き場所の幅
-    place(on,scale,width){const w=Math.round(width)||0;if(beside===!!on&&jk===scale&&areaW===w)return;const bake=jk!==scale;beside=!!on;jk=scale;areaW=w;if(opts&&bake){words=new Map();bakeAll();}fit();for(const L of [st.ground,st.sky]){L.box='';if(L.key)paintJudge(L);}},
+    // ground・sky=FAST/SLOW を字の横に置くか。scale=字の大きさ(設定)。width=置き場所の幅
+    place(ground,sky,scale,width){const w=Math.round(width)||0;if(st.ground.beside===ground&&st.sky.beside===sky&&jk===scale&&areaW===w)return;const bake=jk!==scale;st.ground.beside=ground;st.sky.beside=sky;jk=scale;areaW=w;if(opts&&bake){words=new Map();bakeAll();}for(const L of [st.ground,st.sky]){L.box='';if(L.key)paintJudge(L);}},
     // 板が画面に出た・外れた(部品から呼ぶ)
     judgeCanvas(sky,cv){const L=sky?st.sky:st.ground;L.cv=cv;L.key=null;L.small=null;L.shown=true;L.box='';if(cv)show(L,false);},
     comboCanvas(cv){const C=st.combo;C.cv=cv;C.value=-1;C.tier=-1;C.dh=0;if(cv){const b=cv.parentElement&&cv.parentElement.querySelector('[data-rhythm-combo]'),box=cv.closest('[data-rhythm-combo-box]'),pos=box?box.dataset.comboPos:'AUTO',main=cv.closest('main');C.fs=b?parseFloat(getComputedStyle(b).fontSize)||40:40;
@@ -128,15 +128,15 @@ const RHYTHM_HUD_INK=(()=>{
   };
 })();
 
-// 背の低い画面(iPhone SE など)では、空中の線と地上の線のあいだが狭く、2つの判定の字が重なる。そのときだけ、あいだを4つに分けて字を置き、FAST/SLOW を字の横へ回す。
+// 背の低い画面(iPhone SE など)では、空中の線と地上の線のあいだが狭く、2つの判定の字が重なる。そのときだけ、あいだを4つに分けて字を置き、地上の FAST/SLOW も字の横へ回す。
 // 字の真ん中は、置き場所の箱の下から 44px(大きさの設定を掛ける前)
 // 置き場所は、30-rhythm-play.jsx の決まり(空中のある譜面は線の38px 上・空中は線の64px 下 など)と同じ所を、整数の px で書き直す
 const rhythmHudLookJudgeRoom=(root,scale)=>{const area=root.querySelector('[data-rhythm-play-area]'),ground=root.querySelector('[data-rhythm-judgment-display]'),sky=root.querySelector('[data-rhythm-sky-judgment-display]'),H=area?area.clientHeight:0,W=area?area.clientWidth:0;if(!(H>0&&W>0))return;
   // 判定線の高さは設定の値(--mh-judgment-line-bottom)から読む。RHYTHM_JUDGMENT_LINE_Y は、演奏の側が線を測ってから決まるので、ここではまだ前の曲の値のことがある
   const line=H*(parseFloat(getComputedStyle(area).getPropertyValue('--mh-judgment-line-bottom'))||12)/100,above=RHYTHM_HELL_SKY_TEXT.id==='above',lift=sky?RHYTHM_SKY_LIFT.ratio*H:0,room=above?0:lift,tight=room>0&&room<160*scale;   // 設定で空中の字を線の上に出しているときは、重ならない
   let k=scale,g=line+(sky?38:H*(/raise|both/.test(ground&&ground.dataset.rhythmJudgeTextPos||'')?.26:.18)),up=line+lift+(above?38:-64);
-  RHYTHM_HUD_INK.place(tight,k,W);
-  if(tight){k=Math.min(scale,(W-8)/RHYTHM_HUD_INK.judgeWidth());const c=room*.27;g=line+c-44*k;up=line+room-c-44*k;RHYTHM_HUD_INK.place(true,k,W);root.setAttribute('data-hl-tight','1');}else root.removeAttribute('data-hl-tight');
+  if(tight){k=Math.min(scale,(W-8)/RHYTHM_HUD_INK.judgeWidth());const c=room*.27;g=line+c-44*k;up=line+room-c-44*k;root.setAttribute('data-hl-tight','1');}else root.removeAttribute('data-hl-tight');
+  RHYTHM_HUD_INK.place(tight,!above,k,W);
   root.style.setProperty('--hl-gb',`${Math.round(g)}px`);root.style.setProperty('--hl-sb',`${Math.round(up)}px`);root.style.setProperty('--hl-jk',k.toFixed(3));};
 
 // 能力の残り時間(秒)を、出している本人の肩に出す。30-rhythm-play.jsx の毎コマの処理から呼ぶ。書くのは数字が変わったときだけ(0.1秒ごと)
@@ -148,7 +148,7 @@ const rhythmHudLookSecs=(els,owners,left)=>{const by={};if(left)for(const id in 
 const rhythmHudLookMonFit=root=>{root.style.removeProperty('--hl-m1');root.style.removeProperty('--hl-m3');if(root.getAttribute('data-hl-wide'))return;
   const area=root.querySelector('[data-rhythm-play-area]'),sky=!!root.querySelector('[data-rhythm-sky-judgment-display]'),W=area?area.clientWidth:0,H=area?area.clientHeight:0;if(!(W>0&&H>0))return;
   for(const [name,slots] of [['--hl-m1',[1,2]],['--hl-m3',[3,4]]]){const el=slots.map(n=>root.querySelector(`[data-rhythm-side-monster="${n}"]`)).find(Boolean);if(!el)continue;
-    const cs=getComputedStyle(el),top=parseFloat(cs.top),full=parseFloat(cs.width),gap=slots.includes(Number(el.dataset.rhythmSideMonster))&&Number(el.dataset.rhythmSideMonster)%2?parseFloat(cs.left):parseFloat(cs.right);let size=full;
+    const cs=getComputedStyle(el),top=parseFloat(cs.top),full=parseFloat(cs.width),gap=parseFloat(Number(el.dataset.rhythmSideMonster)%2?cs.left:cs.right);let size=full;   // 1・3 は左、2・4 は右
     const over=v=>gap+v*1.08-(rhythmHudLookEdgeIn(top/H,(top+v*1.07)/H,sky)*W+area.offsetLeft);while(size>full*.6&&over(size)>5)size-=1;if(size<full)root.style.setProperty(name,`${size.toFixed(1)}px`);}};
 
 // ===== 左の刃: 点が伸びて、次のランクの切れ目へ届く =====
@@ -167,7 +167,7 @@ const RhythmHudEdge=({hud,maxScore,bestScore,totalNotes,fx=true})=>{
   return <div data-hl-edge aria-hidden="true"><i ref={fillRef} data-hl-edge-fill/>{RHYTHM_RANKS.filter(k=>k.min>=max-200000&&k.min<max).map(k=><i key={k.id} data-hl-mark style={{left:`${(k.min/max*100).toFixed(2)}%`}}/>)}{best>0&&<i ref={bestRef} data-hl-best style={{opacity:0}}/>}</div>;
 };
 
-// ジャケットを小さくぼかした絵(幕の地)。32px に縮めてから引き伸ばすので、画面のぼかしを使わない
+// ジャケットを小さくぼかした絵(幕の地)。24px に縮めてから引き伸ばすので、画面のぼかし(filter)を使わない
 const rhythmHudLookBackdrop=(src,done)=>{const im=new Image();im.decoding='async';im.onload=()=>{try{const a=document.createElement('canvas');a.width=a.height=24;a.getContext('2d').drawImage(im,0,0,24,24);
   const b=document.createElement('canvas');b.width=b.height=160;const g=b.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(a,-8,-8,176,176);done(b.toDataURL('image/jpeg',.8));}catch(e){}};im.src=src;return()=>{im.onload=null;};};
 let rhythmHudLookBackdropLast={src:'',url:''};
@@ -226,7 +226,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
   const spans=typeof RHYTHM_SONG_CLIMAX!=='undefined'&&Array.isArray(RHYTHM_SONG_CLIMAX[song.songId])?RHYTHM_SONG_CLIMAX[song.songId]:[];
   // 残り時間・終わりの15秒・サビ。見るのは 0.2 秒ごと、書くのは変わったときだけ
   useEffect(()=>{
-    const root=ref.current&&ref.current.closest('main');if(!root)return undefined;let on=false,high=false,text='',lineAt=RHYTHM_JUDGMENT_LINE_Y.ratio;const end=Number(endMs)||0;
+    const root=ref.current&&ref.current.closest('main');if(!root)return undefined;let on=false,high=false,text='',seen='';const end=Number(endMs)||0;
     // 曲の拍に合わせて、絵だけが板の上で小さく弾む(体は動かさない・位置だけ)。2拍で1周し、となりの子と1拍ずらす。
     // 曲の時刻とのずれは時々直す。設定「両サイドのマスモン｜動き」の NONE と軽量モードでは止める
     const grid=typeof rhythmSongBeatGrid==='function'?rhythmSongBeatGrid(song.songId):null,hops=[];let last0=-1;
@@ -239,7 +239,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
       for(const [a,shift] of hops){if(!moving){if(a.playState==='running')a.pause();continue;}if(a.playState!=='running')a.play();
         const want=(phase+shift)%span,have=(Number(a.currentTime)||0)%span,gap=Math.abs(want-have);if(Math.min(gap,span-gap)>70)a.currentTime=want;}
     };
-    const step=()=>{if(lineAt!==RHYTHM_JUDGMENT_LINE_Y.ratio){lineAt=RHYTHM_JUDGMENT_LINE_Y.ratio;if(fitRef.current)fitRef.current();}   // 演奏の側が判定線を測り終えたら、道のふちから決める大きさを合わせ直す
+    const step=()=>{const key=`${RHYTHM_JUDGMENT_LINE_Y.ratio}|${RHYTHM_HUD_INK.judgeWidth()}`;if(seen!==key){seen=key;if(fitRef.current)fitRef.current();}   // 演奏の側が判定線を測り終えたら・字の幅が決まったら、道のふちから決める大きさと字の置き場所を合わせ直す
       if(statusRef.current==='celebrate')return;   // 曲が止まると時刻が0へ戻る。お祝いの間は、最後の表示のまま
       const now=RHYTHM_PLAY_WATCH.timeMs,left=end-now,sec=Math.max(0,Math.floor(end/1000)-Math.floor(Math.max(0,now)/1000)),label=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
       if(label!==text&&end>0&&leftRef.current){text=label;rhythmSetText(leftRef.current,label);}
@@ -301,7 +301,7 @@ const RHYTHM_HUD_LOOK_CSS=(()=>{
 ${M}{container-type:size;--hl-gold:#ffd978;--hl-top:calc(var(--mh-sa-top,0px) + 9px);--hl-l:calc(10px + var(--mh-sa-left,0px));--hl-r:calc(10px + var(--mh-sa-right,0px))}
 /* 幅は道のふち(上へ行くほど真ん中へ寄る斜めの線)から決める: rk=ランクの札 / w・wr=左右の刃 / ct=コンボの上 / mt=マスモンの上 / m1・m3=マスモンの大きさ / jt・js=吊り画面の上と大きさ */
 ${tall}{--hl-rk:clamp(36px,11.3cqw,44px);--hl-w:min(calc(41.5cqw - 17px - var(--hl-rk)),122px);--hl-wr:min(29cqw,122px);--hl-ct:round(max(13.6cqh,calc(var(--hl-top) + 95px)),1px);--hl-mt:max(25.2cqh,calc(var(--hl-ct) + min(46px,11.8cqw)*var(--hl-cs,1) + 24px));--hl-m1:min(21.5cqw,11.2cqh);--hl-m3:min(16cqw,8cqh);--hl-jt:max(12.6cqh,calc(var(--hl-top) + 97px));--hl-js:min(22cqw,calc(var(--hl-mt) - var(--hl-jt) - 6px))}
-${wide}{--hl-rk:44px;--hl-w:min(calc(32cqw - 66px),128px);--hl-wr:min(15cqw,128px);--hl-ct:calc(var(--hl-top) + 44px);--hl-jt:max(26cqh,calc(var(--hl-top) + 95px));--hl-js:min(9.4cqw,21cqh)}
+${wide}{--hl-rk:44px;--hl-w:min(calc(32cqw - 66px),128px);--hl-wr:min(15cqw,128px);--hl-ct:round(calc(var(--hl-top) + clamp(44px,5.7cqw,48px)),1px);--hl-jt:max(26cqh,calc(var(--hl-top) + 95px));--hl-js:min(9.4cqw,21cqh)}
 /* ── 左の刀: 柄(ランク)+ 点 + 刃(次のランクまで) ── */
 ${M} header[data-rhythm-hud]{padding:var(--hl-top) var(--hl-r) 0 var(--hl-l)${X};text-shadow:none${X}}
 ${M} [data-rhythm-hud-left]{max-width:none${X}}
@@ -379,7 +379,7 @@ ${M}[data-rhythm-hud-last] [data-hl-left] b{color:var(--hl-gold);animation:mhHlL
 @keyframes mhHlLast{0%{transform:scale(1.28)}45%,100%{transform:scale(1)}}
 ${M} [data-rhythm-pace]{position:absolute;left:auto;right:var(--hl-r);top:calc(var(--hl-top) + 76px);contain:strict;width:136px;height:15px;max-width:none;text-align:right;font-size:12px;font-style:italic;letter-spacing:-.02em;text-shadow:0 2px 0 ${ink}${X}}
 ${wide} [data-rhythm-pace]{right:var(--hl-side);top:calc(var(--hl-top) + 28px)}${wide} [data-hl-record]{right:calc(var(--hl-side) - 8px);top:calc(var(--hl-top) + 27px);padding:3px 8px 3px 10px;font-size:11px}
-@container (max-width:700px) and (min-aspect-ratio:1/1){${wide} :is([data-rhythm-pace],[data-hl-record]){display:none}${wide}{--hl-side:calc(var(--hl-r) + var(--hl-wr) + 50px)}${wide} [data-hl-left] b{font-size:16px}${wide} [data-hl-left] small{padding-bottom:1px}${wide} [data-rhythm-life-value]{font-size:18px${X}}${wide} [data-rhythm-life-damage]{font-size:13px${X}}${wide} [data-hl-rankup]{font-size:13px}}
+@container (max-width:700px) and (min-aspect-ratio:1/1){${wide} :is([data-rhythm-pace],[data-hl-record]){display:none}${wide} [data-hl-left] b{font-size:16px}${wide} [data-hl-left] small{padding-bottom:1px}${wide} [data-rhythm-life-value]{font-size:18px${X}}${wide} [data-rhythm-life-damage]{font-size:13px${X}}${wide} [data-hl-rankup]{font-size:13px}}
 /* ── コンボと判定(字は RHYTHM_HUD_INK の板) ── */
 ${M} [data-rhythm-combo-box]{visibility:visible${X}}
 ${M} [data-rhythm-combo]{font-style:italic;letter-spacing:-.035em;color:transparent${X};-webkit-text-stroke:0${X};text-shadow:none${X};filter:none${X};background:none${X};animation:none${X};transition:none${X}}
@@ -456,8 +456,9 @@ ${M} :is(${mon(1)},${mon(3)})[data-rhythm-side-monster] [data-rhythm-side-monste
 ${M} [data-rhythm-side-monster][data-rhythm-side-hit="1"]{z-index:3;animation:none${X}}
 ${M} [data-rhythm-side-monster][data-rhythm-side-hit="1"] [data-rhythm-side-monster-art]{animation:mhHlStep 700ms cubic-bezier(.2,.8,.2,1) 1}
 @keyframes mhHlStep{0%{translate:0 0;scale:1}14%,66%{translate:0 var(--hl-up);scale:var(--hl-big)}100%{translate:0 0;scale:1.13}}
-${M} [data-hl-secs]{position:absolute;z-index:8;top:-4%;left:-2%;contain:strict;width:42px;height:21px;padding:0 3px;font-size:18px;font-weight:900;font-style:italic;letter-spacing:-.03em;line-height:21px;font-variant-numeric:tabular-nums;color:var(--hl-gold);text-shadow:0 2px 0 ${ink},1px 0 0 ${ink},-1px 0 0 ${ink},0 -1px 0 ${ink};opacity:0;will-change:opacity}
-${M} :is(${mon(2)},${mon(4)}) [data-hl-secs]{left:auto;right:-2%;text-align:right}${wide} :is(${mon(3)},${mon(4)}) [data-hl-secs]{top:-20%}
+${M} [data-hl-secs]{position:absolute;z-index:8;top:-4%;left:-2%;contain:strict;width:42px;height:21px;padding:0 3px;font-size:18px;font-weight:900;font-style:italic;letter-spacing:-.03em;line-height:21px;text-align:center;font-variant-numeric:tabular-nums;color:var(--hl-gold);opacity:0;will-change:opacity}
+${M} [data-hl-secs]::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(5,4,23,.88);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+${M} :is(${mon(2)},${mon(4)}) [data-hl-secs]{left:auto;right:-2%}${wide} :is(${mon(3)},${mon(4)}) [data-hl-secs]{top:-20%}
 ${M} [data-hl-name]{position:absolute;z-index:9;left:50%;top:97%;opacity:0;will-change:transform,opacity;white-space:nowrap;font-weight:900;font-style:italic;font-size:clamp(14px,4.4cqw,17px);line-height:1;color:${ink};padding:5px 13px 5px 11px;transform:translateX(-50%)}
 ${M} [data-hl-name]::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mc);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 ${M} [data-rhythm-side-active="1"] [data-hl-name],${M} [data-rhythm-side-hit="1"] [data-hl-name]{opacity:1}
