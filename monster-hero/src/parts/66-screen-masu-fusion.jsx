@@ -244,7 +244,7 @@ function MasuFusionScreen({
               {/* 合体後にどう変わるかの内訳。実行前に結果が分かるようにしている */}
               {soulInheritancePreview.needsTranscend&&<div data-soul-rank-inherit-locked className={`${TEMPLE_CARD_CLASS} mb-2 rounded-xl border p-3`}>
                 <div className="text-[12px] font-black text-slate-300">魂格は引き継げません</div>
-                <div className="text-[11px] font-bold leading-relaxed text-slate-400 mt-0.5">「{main.name}」を神殿で超越すると、引き継げるようになります。</div>
+                <div className="text-[11px] font-bold leading-relaxed text-slate-400 mt-0.5">主が超越済みのときだけ引き継げます。先に神殿で「超越」してください。</div>
               </div>}
               {soulInheritancePreview.eligible&&<button
                 type="button"
