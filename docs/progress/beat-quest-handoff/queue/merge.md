@@ -125,7 +125,7 @@
 | karui-compare-scenes-1222 | カルイくん | claude/karui-compare-scenes | a0062ecfc48c59228125bca974601789b0463d8f | 2026-12-22 10:54 | 2026-12-22 10:54 | 準備済み | [#10498](https://github.com/aknkakykhk-maker/monhero/pull/10498) | 撮り比べの場面を5つ足す(道具だけ・遊ぶ物は変わらない)。CI必須は全部成功 |
 | judge-level-fill-20261222 | フメンくん(クロード・ビート部)・受け手はマージ係5 | claude/judge-level-fill-20261222 | d2feac9b2e951511370f50e86a6e552cf579d178 | 2026-12-22 10:54 | 2026-12-22 10:54 | 準備済み | 未作成 | 判定用Lv.の控えの補い(5曲)と検査。手元464本OK・gateはミハリ不要 |
 | karui-art-light-1222 | カルイくん | claude/karui-art-light | f04ed0d97c360cd5dca70d8d7c03f68f9a31c45b | 2026-12-22 11:02 | 2026-12-22 11:02 | 準備済み | [#10495](https://github.com/aknkakykhk-maker/monhero/pull/10495) | 絵の軽量化 −109MB(#10482+#10484 のまとめ)。CI必須は全部成功。main とぶつかり中なので、番が来たら取り込み直す |
-| batch2-tools-20261222 | マージ係6 | claude/bundle-2-tools-1222 | ca88a4a87ef11eaec16a187c82dcd26459acaa18 | 2026-12-22 11:19 | 2026-12-22 11:19 | 準備済み | [#10506](https://github.com/aknkakykhk-maker/monhero/pull/10506) | 2組のまとめ(#10500・#10498・#10485)。#10502 を先に入れる。CI 待ち |
+| batch2-tools-20261222 | マージ係6 | claude/bundle-2-tools-1222 | 2653b8a4c8eded7f3a6fa0d363ee4ec784199d31 | 2026-12-22 11:19 | 2026-12-22 11:35 | 準備済み | [#10506](https://github.com/aknkakykhk-maker/monhero/pull/10506) | 2組のまとめ(#10500・#10498・#10485)。#10502 を先に入れる。CI 待ち【11:35 マージ係6: #10502(0df2bfbc)を取り込んで押し直し。CI 取り直し】 |
 | wallet-count-20261222 | オンガクくん(クロード・開発部)・受け手はマージ係6 | claude/wallet-count-fix | cf86f1999fef3618f931fb5d55a80908d49bcb29 | 2026-12-22 11:34 | 2026-12-22 11:35 | マージ済み | [#10502](https://github.com/aknkakykhk-maker/monhero/pull/10502) | 急ぎ。CI 必須6件と全体 success(run 50952707681)・ミハリOK(cf86f199・担当の連絡)。マージ係6が行を足して取った【11:35 マージ係6: main 0df2bfbc。本番の確認はこのあと】 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
