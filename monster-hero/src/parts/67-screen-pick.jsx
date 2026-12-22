@@ -137,7 +137,7 @@ function SkipResultScreen({
           <div className="text-[9px] text-slate-500 font-bold text-center px-2 leading-relaxed">スコア・ランキング・クリア回数には記録されません</div>
         </div>
       </div>
-      <button onClick={onClose} className="w-full max-w-sm mx-auto shrink-0 mt-2 min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98]">バトルメニューへ戻る</button>
+      <button onClick={onClose} data-mh-back className="w-full max-w-sm mx-auto shrink-0 mt-2 min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98]">バトルメニューへ戻る</button>
     </div>
   
   );
