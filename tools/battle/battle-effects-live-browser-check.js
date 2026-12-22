@@ -75,6 +75,15 @@ const PARTY_A = ['Orihime', 'Suezo', 'Kyubi', 'Golem'], PARTY_B = ['Suezo', 'Ori
     const note = await play(`{...g('TEACHING_CARDS').find(c=>c.id==='atsu'),name:'あつの挑発'}`, 2, 0.9);
     check('あつの挑発: クロミーに置いて当てると、黒音符がたまる', note.dealt > 0 && note.note >= 1, `ダメージ ${note.dealt}・黒音符 ${note.note}`);
     check('実行時エラーが出ない', errors.length === 0, errors.slice(0, 2).join(' / '));
+    // クラシック: AIコピーも、味方のカードと同じ消費ガッツを自分のガッツから払う
+    const pay = await op(`g('setDebugBattle')(true);g('setRunMode')('challenge');g('setBattleMode')('challenge');g('setDebugBattleModeId')('challenge');g('setDebugPartyIds')(${JSON.stringify(PARTY_A)});await wait(300);
+      g('setDebugEnemyKey')(g('getDebugEnemyOptions')('challenge')[0].key);await wait(300);g('startDebugBattle')(false);await wait(1500);const slots=g('slots');
+      const deck=g('buildDeck')(slots,7,0,g('ownedUniques').map(u=>({...u,evoLevel:7})),[],0),atk=deck.find(c=>c.type==='atk'),uniq=deck.find(c=>c.type==='unique'&&c.ownerSlotIdx===0);
+      const need=[atk,uniq].map(c=>g('getCardGuts')(c,0)),payable=(guts)=>g('classicAiCopyPayable')({srcSlot:0,guts,picks:[atk,uniq]}).map(x=>x.cost);
+      const plan=(guts)=>{const c=g('planClassicAiCopy')({srcSlot:0,level:2,atk:100,def:50,guts,maxGuts:500,deck:[atk,uniq],discard:[],hand:[],picks:[]});return c.picks.map(x=>x.type);};
+      return {need,all:payable(need[0]+need[1]),one:payable(need[0]+need[1]-1),none:payable(0),plan0:plan(0),planAll:plan(500)};`);
+    check('AIコピー(クラシック): 攻撃カードも強化した固有技も、味方と同じガッツを払う', pay.need[0] > 0 && pay.need[1] > pay.need[0] && String(pay.all) === String(pay.need) && String(pay.one) === String([pay.need[0]]) && pay.none.length === 0, JSON.stringify(pay));
+    check('AIコピー(クラシック): ガッツが足りないカードは選ばず、足りれば選ぶ', pay.plan0.length === 0 && pay.planAll.length === 2);
   } catch (e) { check('最後まで確かめられた', false, String(e).slice(0, 300)); } finally { await browser.close(); }
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

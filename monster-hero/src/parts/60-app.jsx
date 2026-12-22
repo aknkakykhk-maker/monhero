@@ -1989,7 +1989,19 @@ function MonsterHeroGame() {
     const dmgOf = (c) => classicAiCopyDamage(getDmg(c, copy.srcSlot, mon, 0, 0, false, enemyDist), copy.atk, atk);
     const isGuardC = (c) => !!c && (c.type === 'guard' || c.type === 'weak_guard');
     const score = (c) => aiCopyAutoScore(c, { strategy: autoSettings.strategy, isAttack: isAttackCard, isGuard: isGuardC, dmgOf });
-    return planAiCopyTurn(copy, { count: handSize, score });
+    return planAiCopyTurn(copy, { count: handSize, score, costOf: (c) => getCardGuts(c, copy.srcSlot) });
+  };
+  // 5つの遊び: 決めてある札のうち、コピーのガッツで払えるものを順に [{ card, cost }] で返す。予測・実際の1手・支払いの3つが、ここを通る。
+  //   消費ガッツは味方のカードと同じ数え方(getCardGuts。Lv・固有技の強化・難易度のルールなどが入る)
+  const classicAiCopyPayable = (copy) => {
+    let left = Math.max(0, Number(copy?.guts) || 0);
+    const paid = [];
+    (Array.isArray(copy?.picks) ? copy.picks : []).forEach((card) => {
+      const cost = Math.max(0, Number(getCardGuts(card, copy.srcSlot)) || 0);
+      if (!card || cost > left) return;
+      left -= cost; paid.push({ card, cost });
+    });
+    return paid;
   };
   // コピーの札の見方。dist は敵の間合い(コピーの立つマス pos との差で距離補正を数える)。元の子がいなければ null
   // ★選び方は AUTO と同じ見方(作戦 autoSettings.strategy の優先 → 同じ優先なら与ダメの大きい順)。
@@ -2037,12 +2049,9 @@ function MonsterHeroGame() {
     const srcMon = slots[copy.srcSlot];
     if (!srcMon) return 0;
     const dmgScale = atk > 0 ? Math.max(1e-6, Math.max(0, Number(copy.atk) || 0) / atk) : 1e-6;
-    let left = Math.max(0, Number(copy.guts) || 0), total = 0;
+    let total = 0;
     let run = { ...previewLocalBoosts(null).final };
-    picks.forEach((card) => {
-      const cost = Math.max(0, Number(card?.guts ?? card?.cost) || 0);
-      if (!card || cost > left) return;
-      left -= cost;
+    classicAiCopyPayable(copy).forEach(({ card }) => {
       if (card.type === 'guard' || card.type === 'weak_guard') return;
       const b = boostsForCardDamage(run, card, false);
       if (isAttackCard(card)) total += getAttackPredictedDmg(card, srcMon, getDmg(card, copy.srcSlot, srcMon, b.oryo, b.dmgMod, false, run.dist, dmgScale), b.combo, copy.srcSlot, false);
@@ -16830,16 +16839,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const pdTag=()=>{ if(pdTagForm) for(let k=pdTagFrom;k<attackHits.length;k++) if(attackHits[k]&&attackHits[k].pandoraForm==null) attackHits[k].pandoraForm=pdTagForm; pdTagFrom=attackHits.length; };
     // ★AIコピー(ソラシドのアシカ)の札のうち、攻撃とガード以外(回復・強化・アシカ)は、味方のカードと同じ流れの最後に通す(段2・2026-10-27 部長)。
     //   使う子は元の子の枠(srcSlot)。ガッツの支払い・2枚目の半減・🔥はここでは数えない(下の「AIコピーの1手」でコピー自身のぶんとして数える)
+    let classicCopyPaid=[]; // 5つの遊び: このターンにコピーが使う札と消費ガッツ(下の「AIコピーの1手」が同じ物で払う)
     const aiCopyEntries=(()=>{
       const c=aiCopyRef.current;
       // 5つの遊び: ガード以外(攻撃・固有技・回復・強化・アシカ)は味方のカードと同じ流れで効かせる。固有技の特別な効き目もそのまま乗る。
       //   ダメージは dmgScale(コピーのちから ÷ パーティのちから)で縮める。ガードは下の「AIコピー(5つの遊び)」でコピーの丈夫さで構える
       if(EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido&&!isTacticsMode(runMode)&&isAiCopyOut(c,turnCount)){
-        let left=Math.max(0,Number(c.guts)||0);
         // 0 は getDmg が「倍率なし(1倍)」と読むので、ごく小さい値にしておく
         const dmgScale=atk>0?Math.max(1e-6,Math.max(0,Number(c.atk)||0)/atk):1e-6;
-        return (c.picks||[]).filter(card=>{ const cost=Math.max(0,Number(card?.guts??card?.cost)||0); if(!card||cost>left) return false; left-=cost; return card.type!=='guard'&&card.type!=='weak_guard'; })
-          .map(card=>({card,slotIdx:c.srcSlot,aiCopy:true,dmgScale}));
+        classicCopyPaid=classicAiCopyPayable(c);
+        return classicCopyPaid.filter(({card})=>card.type!=='guard'&&card.type!=='weak_guard')
+          .map(({card})=>({card,slotIdx:c.srcSlot,aiCopy:true,dmgScale}));
       }
       if(!EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido||!isTacticsMode(runMode)||!isAiCopyOut(c,turnCount)||!isTacticsAiCopyStanding(c)) return [];
       const cp=c.plannedTurn===turnCount?c:(planTacticsAiCopy(turnCount)||c);
@@ -17320,9 +17330,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     //   (コピーはライフを持たないので、ガードはコピーの丈夫さでパーティを守る)
     if(!isTacticsMode(runMode)&&aiCopyRef.current&&isAiCopyOut(aiCopyRef.current,turnCount)){
       let copy=aiCopyRef.current;
-      for(const pick of (Array.isArray(copy.picks)?copy.picks:[])){
-        const cost=Math.max(0,Number(pick?.guts??pick?.cost)||0);
-        if(!pick||cost>copy.guts) break;
+      for(const {card:pick,cost} of classicCopyPaid){
         copy=classicAiCopySpendGuts(copy,cost);
         if(pick.type!=='guard'&&pick.type!=='weak_guard') continue; // ログは上の流れで出している
         const g=GUARD_EVOLUTION[guardLevel]||GUARD_EVOLUTION[0];
