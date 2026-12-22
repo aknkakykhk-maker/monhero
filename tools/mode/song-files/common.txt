@@ -19645,9 +19645,9 @@ const rhythmBuildCanvasRenderer=()=>{
       // 段階A: 3Dの部品(シェーダー)は演奏前のここで作っておく(曲の最初のコマで組み立てない)
       if(sky3dWanted&&backend==='webgl'&&ctx)void ctx.sky3d;},
     get backend(){return backend;},
-    // いまスライドの帯を GPU で描けるか。演奏画面はこれが true のとき、帯を CPU で刻まないよう rhythmNoteCanvasGeometry へ gpu を渡す
     // ふちをブラウザの機能(antialias)でならしているか(実機の記録 stats.frame.aa・2026-12-22)
     get edgeMsaa(){return backend==='webgl'&&!!ctx&&ctx.smoothEdges===false;},
+    // いまスライドの帯を GPU で描けるか。演奏画面はこれが true のとき、帯を CPU で刻まないよう rhythmNoteCanvasGeometry へ gpu を渡す
     get gpuBand(){return gpuBandWanted&&backend==='webgl'&&!!ctx&&!!ctx.band;},
     // 床と空中の見た目の試作が入っているか(検査・性能計測で見る)
     get floor3d(){return floor3d;},
