@@ -146,7 +146,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     BATTLE_FX_BOOST.shown = true;
     const fine = () => (typeof window.__mhBattleFxBoostDensity === 'number' ? window.__mhBattleFxBoostDensity : BATTLE_FX_BOOST_DENSITY[Q.level]); // 測る道具だけが上書きする
     // canvas の高さは、技の絵が届く所まで(手札の所は塗らない)。幅は画面いっぱい
-    const host = cv.parentElement, W = () => host.offsetWidth, H = () => host.offsetHeight;
+    const host = cv.parentElement, W = () => (S.wh ? S.wh[0] : host.offsetWidth), H = () => (S.wh ? S.wh[1] : host.offsetHeight); // S.wh・plan.at = 呼ぶ側が先にまとめて測った大きさと場所(画面の並べ直しを何度も起こさない)
     const size = (need) => { const h = Math.min(H(), Math.ceil(need / 8) * 8); if (S.h !== h) { S.h = h; cv.style.height = `${h}px`; } r.resize(W(), h, fine()); };
     // 画面の上の四角を、canvas の中の場所へ直す(画面を自前で 90 度回しているときも)
     const local = (el) => {
@@ -164,8 +164,8 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     const enemyImg = () => { const box = document.querySelector('[data-enemy-art-box]'), L = box ? box.querySelectorAll('img') : []; return L.length === 1 && L[0].complete && L[0].naturalWidth ? L[0] : null; };
 
     // 使う子の枠と敵の輪から、組み立ての大きさと向きを決める
-    const geoOf = (slot) => {
-      const ring = local(document.querySelector('[data-attack-target]')), art = local(document.querySelector(battleFxBoostAllySel(slot))); if (!ring || !art) return null;
+    const geoOf = (slot, given) => {
+      const ring = given ? given.ring : local(document.querySelector('[data-attack-target]')), art = given ? given.art : local(document.querySelector(battleFxBoostAllySel(slot))); if (!ring || !art) return null;
       const boss = !!document.querySelector('[data-boost-foe="boss"]'), k = BFB.cl(Math.min(ring.w, ring.h) / 168, boss ? 0.85 : 0.55, 1.3), w = W() / k, h = H() / k, mirror = art.x > W() / 2 + 4, mx = (x) => (mirror ? w - x / k : x / k);
       return { ring, art, k, w, h, mirror, mx, kb: boss ? 1 / 3 : 1 }; // kb: 大きく出る敵(ムーなど)は、押され方を3分の1に
     };
@@ -179,13 +179,13 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     S.place = () => { const ring = local(document.querySelector('[data-attack-target]')); return ring && { ring, bub: local(document.querySelector('[data-assistant-bubble]')), W: W(), H: H() }; };
     S.start = (plan) => {
       if (r.dead) return;
-      const from = plan.copy ? 'copy' : plan.slotIndex, g0 = geoOf(from); if (!g0) return; const { ring, art, k, w, h, mirror, mx, kb } = g0;
+      const from = plan.copy ? 'copy' : plan.slotIndex, g0 = geoOf(from, plan.at); if (!g0) return; const { ring, art, k, w, h, mirror, mx, kb } = g0;
       size(Math.max(S.plays.length ? S.h : 0, art.y + (plan.kind === 'floriel' ? 190 : 84) * k, ring.y + 210 * k));
       const A = { x: mx(art.x), y: art.y / k, s: art.h / k * 1.07 }, E = { x: mx(ring.x), y: ring.y / k };
       if (plan.kind === 'act') {
-        const ally = document.querySelector(battleFxBoostAllySel(from)), enemy = document.querySelector('[data-boost-foe]'), eb = local(enemy); if (!ally || !enemy || !eb) return;
+        const ally = document.querySelector(battleFxBoostAllySel(from)), enemy = document.querySelector('[data-boost-foe]'), eb = plan.at ? plan.at.foe : local(enemy); if (!ally || !enemy || !eb) return;
         if (!readyActs(plan.act)) return;
-        endAct(); hold(); S.kit.ghost = r.actorOf(plan.me) || null; S.kit.lite = Q.level === 'lite';
+        endAct(); if (!plan.at) hold(); S.kit.ghost = r.actorOf(plan.me) || null; S.kit.lite = Q.level === 'lite';
         if (shadeRef.current) shadeRef.current.style.display = plan.unique ? '' : 'none';
         S.act = battleFxBoostActPlay(simOf(plan, { k, w, kb, mirror, A, E }), plan, { ally, enemy, under: underRef.current, shade: shadeRef.current });
         S.act.t0 = S.act.lead(performance.now() - plan.born); S.act.rate = plan.rate; S.act.geo = { k, w, mirror, E, box: eb }; S.act.boss = kb < 1; // 大きい絵は canvas に写さない(ぼやけて重い)

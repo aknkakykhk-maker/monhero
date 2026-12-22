@@ -132,10 +132,10 @@ const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo
 // 空回しの結果を、画面の絵に付けて動かす
 const battleFxBoostActPlay = (sim, plan, els) => {
   const { fx, at, real, H, STEP, spans } = sim, end = Math.min(sim.end, plan.T - 30), F = sim.F.filter((f) => f.t <= end);
-  const made = [], added = [], run = (el, f) => { if (!el || !el.animate) return; try { made.push(el.animate(F.map((x) => ({ offset: Math.min(1, x.t / end), ...f(x) })), { duration: end / plan.rate, easing: 'linear', fill: 'none' })); } catch (e) {} };
+  const made = [], added = [], run = (el, f) => { if (!el || !el.animate) return; try { const an = el.animate(F.map((x) => ({ offset: Math.min(1, x.t / end), ...f(x) })), { duration: end / plan.rate, easing: 'linear', fill: 'none' }); an.bqOwn = true; made.push(an); } catch (e) {} };
   const a0 = els.ally, e0 = els.enemy, old = [a0.style.transformOrigin, e0.style.transformOrigin], z0 = a0.style.zIndex;
   a0.style.zIndex = 9999; // 隣の枠の裏へ回らないように
-  a0.style.transformOrigin = `50% ${Math.round(a0.offsetHeight / 2 + H * 0.46)}px`; e0.style.transformOrigin = '50% 96%';
+  a0.style.transformOrigin = `50% ${Math.round((plan.at ? plan.at.tall : a0.offsetHeight) / 2 + H * 0.46)}px`; e0.style.transformOrigin = '50% 96%';
   run(a0, F.some((x) => x.gone) ? (x) => ({ transform: x.me, opacity: x.gone ? 0 : 1 }) : (x) => ({ transform: x.me })); run(e0, (x) => ({ transform: x.foe }));
   if (els.under) { const s = document.createElement('i'); s.style.cssText = 'position:absolute;left:0;top:0;width:100px;height:28px;margin:-14px 0 0 -50px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.34) 30%,rgba(0,0,0,.09) 65%,transparent)'; els.under.appendChild(s); added.push(s); run(s, (x) => ({ opacity: x.so, transform: x.st })); }
   if (plan.unique) run(els.shade, (x) => ({ opacity: x.shade }));
