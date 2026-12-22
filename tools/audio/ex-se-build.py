@@ -33,7 +33,7 @@ def _licenses(v, out):
         for q in v: _licenses(q, out)
     return out
 LICENSE = _licenses(json.load(open(os.path.join(L.ROOT, 'tools/art-sources/se-library/opengameart/index.json'), encoding='utf-8')), {})
-CC0_README = {'ticking-clock/ticking_clock.wav'}  # index.json より前に取った物(同じ所の README.md の表で CC0)
+CC0_README = {'ticking-clock/ticking_clock.wav', 'glass-break/glass_breaking.wav'}  # index.json より前に取った物(同じ所の README.md の表で CC0)
 SW = '20-sword-sound-effects-attacks-and-clashes/'; IM = '10-impactshield-blocks/impact.'; SF = 'sci-fi-sounds/'
 
 def drive(x, g):
@@ -465,12 +465,44 @@ def boss_short(k):
 BMON = dict(Kawazumo='kawazu', Metalner='metal', Inari='inari', Koinobori='koi', Delpiero='cross', Dokudoku='doku', Lamia='lamia', Nyarlathotep='nyar', Splatter='axe', Jack='jack', Pumpkin='pump', Santa='santa', Moo='moo')
 for k in BOSS: ALL['boss:' + k] = (lambda k=k: boss_full(k)); ALL['boss:' + k + '-s'] = (lambda k=k: boss_short(k))
 
+# ---- 覚醒ムー「アポカリプス」(docs/progress/battle-fx-boost-20261222/APOCALYPSE.md の時刻)。咆哮は今のゲームの音をそのまま使う ----
+def apoc():
+    t = Track(8.6)
+    moo = s('awakened-moo-apocalypse', dur=3.18); t.swell(372, 'raid-boom-big', -10, ('tape', -2), sec=.36); t.swell(372, 'raid-whoosh', -9, ('tape', -6), sec=.36)   # 黒い炎が閉じる
+    t.cut(380, .25); t.hit(380, 1, -7, .4); t.add(380, moo, -5, .15); t.add(384, s('raid-gong', ('tape', -11), ('lp', 1400)), -12, .5)                         # 青い目
+    t.hit(800, 3, -8, .4); t.add(800, s('raid-dark', ('tape', -9)), -8, .5); t.add(806, s('ms-big-boom', ('tape', -5)), -9, .3)                                  # 咆哮・題字
+    wind(t, 1640, -8, -6, .5, .3, 'qubodup-megaswosh2.wav'); t.hit(1730, 1, -5, .3); t.add(1726, s('raid-slash', ('tape', -7)), -9, .4, -.4); t.add(1735, s('ms-slash-l', ('tape', -6)), -9, .3)   # 爪から顔へ
+    # 溜め 2.16〜3.54: 脈がだんだん速く高くなり、まわりの音が吸いこまれる
+    for i, ms in enumerate((2160, 2540, 2850, 3090, 3270, 3400, 3490)):
+        t.hit(ms, -7 + i * 1.1, -6 + i * 1.6, .2); t.add(ms, s('raid-dark', ('tape', -8 + i * 1.6), ('fade', [0, .15]), dur=.5), -13 + i * .8, .3, .3 * (-1) ** i)
+    t.add(2300, o(EL + 'charge.ogg', ('tape', 3), ('fade', [.7, .05]), at=.4, dur=1.46, head=False), -9, .15)
+    t.swell(3540, 'raid-charge', -8, ('tape', -2), sec=1.2); t.swell(3540, 'raid-boom-big', -8, ('tape', -1), sec=1.3); t.swell(3540, 'ms-big-rise', -11, ('tape', 2), sec=.9)
+    t.add(2900, o('cave-in/cave_in_-_starninjas.ogg', ('tape', -5), ('fade', [.3, .1]), dur=.8, head=False), -13, .2)                                          # 岩が吸いこまれる
+    t.cut(3575, .002, 3770)                                                                                                                                  # 無音
+    # 発射 3.78
+    beam = o('doomsday-laser-cannon-sound-effect/doomsday_laser_cannon_short.ogg', ('hp', 45), ('fade', [0, .3]), dur=1.6)
+    t.hit(3780, 8, -7, .3); t.add(3780, beam, -5, .3); t.add(3780, s('ms-big-boom', ('tape', -4)), -5, .3); t.add(3776, o(EL + 'groundhit.wav', ('tape', -6)), -5, .4); t.add(3784, s('ms-thunder', ('tape', -5)), -7, .4)
+    roar = o('50-cc0-sci-fi-sfx/rocket_01.ogg', ('tape', -2), ('hp', 60), ('fade', [.1, .3]), head=False); t.add(3860, roar, -8, .2); t.add(3860, o(EL + 'death.ogg', ('tape', -3), ('fade', [.05, .4]), dur=1.2), -13, .3, .4)
+    # 光線が太くなる 4.48
+    t.cut(4480, .4); t.hit(4480, 6, -4, .3); t.add(4480, s('bt-thunder', ('tape', -4)), -6, .3); t.add(4480, s('raid-dark', ('tape', -5)), -7, .4); t.add(4484, L.run_steps(beam[:int(.7 * SR)].copy(), [{'tape': 4}, {'fade': [0, .15]}], 3), -7, .3)
+    # 爆発 4.90 → ひび 5.01 → 割れる 5.12
+    t.cut(4900, .3); t.hit(4900, 6, -5, .3); t.add(4900, o('mechanical-explosion/mechanical_explosion.ogg', ('tape', -5)), -6, .3); t.add(4904, o(C2 + 'glass_04.ogg', ('tape', -5)), -10, .3, -.3)
+    t.add(5010, o(C2 + 'glass_06.ogg', ('tape', -6)), -8, .3, .3); t.add(5010, o(C1 + 'glass_01.ogg', ('tape', -7)), -9, .3, -.4); t.hit(5010, -2, 1, .2)
+    t.cut(5120, .3); t.hit(5120, 5, -3, .35); t.add(5116, o('glass-break/glass_breaking.wav', ('tape', -6)), -6, .5); t.add(5120, o(C1 + 'glass_05.ogg', ('tape', -9)), -8, .5); t.add(5120, s('flower-story-lab-blast', ('tape', -2)), -8, .3)
+    # 当たり 5.27: 光線が左から右へ飲みこむ → 大爆発 5.90
+    t.add(5270, o('50-cc0-sci-fi-sfx/rocket_01.ogg', ('tape', 1), ('hp', 60), ('fade', [.02, .2]), dur=.75, head=False), -8, .2)
+    for i in range(4): t.hit(5270 + i * 120, -3 + i * .8, -3 + i, .2); t.add(5270 + i * 120, o(EL + 'groundhit.wav', ('tape', -5 + i)), -11, .3, -.7 + i * .47)
+    t.cut(5900, .12); t.hit(5900, 8, -8, .45); t.add(5900, s('ms-big-boom', ('tape', -6)), -4, .3); t.add(5900, o('chunky-explosion/Chunky_Explosion.mp3', ('tape', -2), ('fade', [0, 1.0]), dur=2.6), -5, .3); t.add(5904, s('raid-boom-big', ('tape', -4)), -6, .3)
+    t.add(5910, s('bt-fire-big', ('tape', -6)), -9, .4); t.add(5910, s('raid-dark', ('tape', -11)), -9, .5); t.add(6500, o(RP + 'spell_fire_03.ogg', ('tape', -8), ('lp', 2500)), -16, .4)
+    return t.out(2.8, .5, 4800)
+ALL['boss:apocalypse'] = apoc
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
     if only == ['boss']: only = [k for k in ALL if k.startswith('boss:')]
     os.makedirs(out, exist_ok=True)
     for k in only:
-        x = ALL[k](); I, TP = L.measure(x); x = soft(x * 10 ** ((-15.7 - I) / 20)); I2, TP2 = L.measure(x)
+        x = ALL[k](); I, TP = L.measure(x); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((-15.7 - I) / 20)); I2, TP2 = L.measure(x)
         p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
