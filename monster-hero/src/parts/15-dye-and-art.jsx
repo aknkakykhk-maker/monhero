@@ -1593,6 +1593,94 @@ const monsterArtScaleTransform = (def, base) => {
   const own = `${def.tx || def.ty ? `translate(${(def.tx * 100).toFixed(1)}%, ${(def.ty * 100).toFixed(1)}%) ` : ''}scale(${def.scale})`;
   return base ? `${base} ${own}` : own;
 };
+// ── 立ち絵の体の真ん中を、枠の真ん中へ合わせる(2026-12-22 社長「ライガーが尻尾をみてセンターライン決めてるからひだりにずれてみえる。場面場面では直したんだけど治ってないのがたまにある」) ──
+// ★立ち絵(全身の絵)を真ん中に置く所は、必ずここを通す。DyedMonsterImage・MonsterArtFrame は中で通る。
+//   素の <img> は style={monsterArtStyle(src, 今のstyle, className)}。画面ごとの継ぎ足しで直さない(tools/image/art-body-axis-check.js が見張る)。
+// ・位置は表(data/images/images-ally.js の ART_BODY_AXIS)から引く。描くたびに測らない
+// ・object-position の横を「体の割合」、translate の横を「(0.5−体の割合)×倍率」にすると、枠の縦横比や contain / cover に関係なく
+//   絵の余白のぶんが打ち消し合って、体の真ん中がちょうど枠の真ん中に来る
+// ・transform は使わない(攻撃や弾む動き・左右の反転は transform で付くので、消し合わない)
+// ・左右を反転する CSS を絵そのものに掛ける所は、同じ所に --mh-art-flip:-1 を書く(親を反転する所は要らない)
+// ・CSS のほうで下合わせ(object-position の縦)にしている所は、同じ所に --mh-art-py:100% を書く
+// ・寄せて尻尾や羽が正方形の枠から出る子は、出ない大きさまで倍率を下げる(足もとの高さは変えない)。大きさをそろえる倍率を掛けない所では何もしない
+let _artAxisAliases = null;
+// 小さい版・戦い用に縮めた版の道 → 元の立ち絵の道(中の絵の置き方は同じ)
+const _artAxisAliasOf = (path) => {
+  if (!_artAxisAliases) {
+    const all = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS : null;
+    if (!all) return path;
+    const map = new Map();
+    for (const [id, mon] of Object.entries(all)) {
+      const own = _artPathOf(mon && mon.imgUrl);
+      if (!own) continue;
+      const thumb = typeof MONSTER_THUMBS === 'object' && MONSTER_THUMBS ? _artPathOf(MONSTER_THUMBS[id]) : '';
+      const battle = typeof MONSTER_BATTLE_ART === 'object' && MONSTER_BATTLE_ART ? _artPathOf(MONSTER_BATTLE_ART[id]) : '';
+      if (thumb && _artPathOf(mon.iconUrl) === own) map.set(thumb, own);
+      if (battle) map.set(battle, own);
+    }
+    _artAxisAliases = map;
+  }
+  return _artAxisAliases.get(path) || path;
+};
+const _artKeyOf = (src) => _artAxisAliasOf(_artPathOf(src).replace(/^\.\//, '')).replace(/^images\//, '');
+// 体の真ん中の横の割合。表に無い絵(ずれていない絵)は null
+const monsterArtAxisOf = (src) => {
+  if (!src || typeof ART_BODY_AXIS !== 'object' || !ART_BODY_AXIS) return null;
+  const key = _artKeyOf(src);
+  return Object.prototype.hasOwnProperty.call(ART_BODY_AXIS, key) ? ART_BODY_AXIS[key] : null;
+};
+const _artPlacementCache = new Map();
+// 置き方 { axis, scale, x, y, tx, ty }。x・y … 描いた絵の幅・高さに対する動かす量 / tx・ty … 正方形の枠に対する量(canvas・待機アニメの軸用)。
+// fitted … 全体を収める(contain)と分かっている所か(このときだけ倍率を触る)/ def … 同じ血統の大きさをそろえる倍率(monsterArtScaleOf)
+// room … 切れない幅が絵の箱の何倍あるか(戦いの札のように、箱のまわりに余白がある所だけ 1 より大きい。そのぶん小さくしない)
+const monsterArtPlacementOf = (src, fitted = true, def = null, room = 1) => {
+  const axis = monsterArtAxisOf(src);
+  if (axis === null) return null;
+  const file = _artKeyOf(src);
+  const key = `${file}|${fitted ? 1 : 0}|${def ? def.scale : 1}|${room}`;
+  if (_artPlacementCache.has(key)) return _artPlacementCache.get(key);
+  const box = (typeof ART_CONTENT_BOXES === 'object' && ART_CONTENT_BOXES && ART_CONTENT_BOXES[file]) || [0, 0, 1, 1, 1];
+  const [x0, , x1, y1, a] = box;
+  const iw = Math.min(1, a), ih = Math.min(1, 1 / a);
+  const base = fitted && def ? def.scale : 1;
+  // 切り捨てる(丸めで枠から出ないように)
+  const scale = fitted ? Math.floor(Math.min(base, (0.5 * room) / (Math.max(axis - x0, x1 - axis) * iw)) * 1000) / 1000 : 1;
+  const foot = base * (y1 - 0.5) + (fitted && def ? def.ty / ih : 0);
+  const x = (0.5 - axis) * scale, y = scale === 1 && base === 1 ? 0 : foot - scale * (y1 - 0.5);
+  const out = Object.freeze({ axis, scale, x, y, tx: x * iw, ty: y * ih });
+  _artPlacementCache.set(key, out);
+  return out;
+};
+// 戦いの札(幅は画面の約 1/4)の中の絵 58〜64px に対する、札の内側の幅。幅の狭い縦の画面だけ余白がほとんど無い
+const monsterBattleSlotRoom = () => (typeof window !== 'undefined' && window.innerWidth < 360 ? 1.04 : 1.28);
+const _artPct = (v) => `${Math.round(v * 10000) / 100}%`;
+// 縦の置き場所(下合わせなど)を、今の style・className から読む。どちらにも無ければ CSS の --mh-art-py(既定 50%)
+const _artPosY = (style, className) => {
+  const given = style && typeof style.objectPosition === 'string' ? style.objectPosition.trim() : '';
+  const word = given || (/(^|\s)object-bottom(\s|$)/.test(className || '') ? 'bottom' : /(^|\s)object-top(\s|$)/.test(className || '') ? 'top' : '');
+  if (!word) return 'var(--mh-art-py, 50%)';
+  const last = word.split(/\s+/).pop();
+  return /bottom/.test(word) ? '100%' : /top/.test(word) ? '0%' : word.includes(' ') && last !== 'center' ? last : '50%';
+};
+// inner … 枠のうち絵を描く所の割合(padding で狭めている所だけ 1 より小さい)
+const monsterArtPlacementStyle = (place, style, className, inner = 1) => {
+  if (!place) return style;
+  const py = _artPosY(style, className);
+  const x = _artPct(place.x * inner), y = _artPct(place.y * inner);
+  const posY = place.y === 0 && place.scale === 1 ? py : `calc(50% + (${py} - 50% - ${_artPct(place.y)}) / ${place.scale})`;
+  return { ...(style || {}),
+    // 弾む動きが translate を使う所(msx-hop など)は、この2つを足して動かす
+    '--mh-art-tx': `calc(var(--mh-art-flip, 1) * ${x})`, '--mh-art-ty': y,
+    translate: `calc(var(--mh-art-flip, 1) * ${x}) ${y}`,
+    objectPosition: `${_artPct(place.axis)} ${posY}`,
+    ...(place.scale !== 1 ? { scale: String(place.scale) } : {}) };
+};
+// 素の <img> 用。直さなくてよい絵なら、渡した style をそのまま返す
+const monsterArtStyle = (src, style, className = '') => {
+  if (monsterArtAxisOf(src) === null) return style;
+  const fit = (style && style.objectFit) || (/(^|\s)object-contain(\s|$)/.test(className) ? 'contain' : '');
+  return monsterArtPlacementStyle(monsterArtPlacementOf(src, fit === 'contain'), style, className);
+};
 // 技カードのアイコンのように、絵は出すのに baseId を持ち回れない場所がある。
 // そこだけ収め方が抜けていて、ウンディーネ・ヤオビクニの固有技カードで頭が切れていた。
 // 表を二重に持つと片方だけ直して食い違うので、上の MONSTER_ART_CONTAIN_IDS から
