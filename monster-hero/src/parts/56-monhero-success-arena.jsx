@@ -89,7 +89,7 @@ const MSA_CSS = `
 .msa-f{position:absolute;bottom:30px;width:96px;margin-left:-48px;height:120px;display:flex;align-items:flex-end;justify-content:center;z-index:3;transition:left .64s cubic-bezier(.45,.05,.35,1)}
 .msa-f.act{z-index:6}
 .msa-f img.msa-img{max-width:96px;max-height:112px;object-fit:contain;filter:drop-shadow(0 6px 5px rgba(0,0,0,.55))}
-.msa-f .msa-flip{transform:scaleX(-1)}
+.msa-f .msa-flip{transform:scaleX(-1);--mh-art-flip:-1}
 .msa-f .msa-shadow{position:absolute;bottom:-5px;left:50%;width:62px;height:11px;margin-left:-31px;border-radius:50%;background:#0008;z-index:-1}
 .msa-f.down img.msa-img{filter:grayscale(1) brightness(.6)}
 .msa-dmgwrap{position:absolute;bottom:30px;width:96px;margin-left:-48px;height:120px;z-index:9;pointer-events:none}
@@ -263,7 +263,7 @@ const MSA_CSS = `
 .msa-intro .pa,.msa-intro .pb{position:absolute;bottom:8%;width:40%;display:flex;flex-direction:column;align-items:center}
 .msa-intro .pa{left:3%;animation:msaInL .45s .2s ease-out both}.msa-intro .pb{right:3%;animation:msaInR .45s .2s ease-out both}
 .msa-intro .pa img,.msa-intro .pb img{height:min(110px,34vh);max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px #000a)}
-.msa-intro .pa img{transform:scaleX(-1)}
+.msa-intro .pa img{transform:scaleX(-1);--mh-art-flip:-1}
 .msa-intro .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900;color:#fff;background:#0f172acc;border-radius:99px;padding:1px 10px;margin-top:3px}
 .msa-intro .pa .nm{border:1.5px solid #93c5fd}.msa-intro .pb .nm{border:1.5px solid #fca5a5}
 .msa-intro .vs{--msa-tx:-50%;position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font-size:42px;font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #b91c1c;text-shadow:0 3px 0 #7f1d1d,0 0 16px #ef4444aa;animation:msaStamp .4s .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -462,7 +462,7 @@ const MSA_CSS = `
 .msa-cut .ca{position:relative;flex:0 0 40%;height:118%;align-self:flex-end;display:flex;align-items:flex-end;justify-content:center;transform:skewY(8deg);animation:msaCutArt var(--cut,1000ms) cubic-bezier(.2,.9,.3,1) both}
 .msa-cut.band .ca{flex-basis:30%;height:100%;align-self:center}
 .msa-cut .ca img,.msa-cut .ca canvas{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 4px 0 #0006)}
-.msa-cut .ca .msa-flip{transform:scaleX(-1)}
+.msa-cut .ca .msa-flip{transform:scaleX(-1);--mh-art-flip:-1}
 .msa-cut .ct{position:relative;flex:1 1 auto;min-width:0;transform:skewY(8deg);color:#fff;line-height:1.05}
 .msa-cut .ct small{display:block;font-size:11px;font-weight:900;color:var(--k3);letter-spacing:.06em;white-space:nowrap}
 .msa-cut .ct .st{margin-left:6px;color:#fde047;letter-spacing:0;text-shadow:0 0 4px #f59e0b}
@@ -1299,7 +1299,7 @@ const msaFxImg = (member, cls) => {
   const src = typeof monsterAfterArtUrl === 'function' ? monsterAfterArtUrl(member.species, mscMonImg(member.species)) : mscMonImg(member.species);
   return Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
     ? <DyedMonsterImage baseId={member.species} src={src} masuColors={member.colors} alt="" draggable={false} className={cls}/>
-    : <img className={cls} src={src} alt="" draggable={false}/>;
+    : <img className={cls} src={src} style={monsterArtStyle(src)} alt="" draggable={false}/>;
 };
 // 撃つ前のカットイン。band(ランク4)= 横の帯に顔と技名/full(ランク5)= 暗転・集中線・斜めの大きな帯に立ち絵と技名
 function MsaCutin({ e, rank, member, ms }) {
@@ -1457,7 +1457,7 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
   const dyedNow = member && typeof DyedMonsterImage === 'function' && (typeof _dyeColorsForArt === 'function' ? _dyeColorsForArt(sp, src, member.colors) : member.colors);
   const img = Array.isArray(dyedNow) && dyedNow.some(Boolean)
     ? <DyedMonsterImage key={src} baseId={sp} src={src} masuColors={member.colors} alt={member.name || ''} draggable={false} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`}/>
-    : <img key={src} data-form={hasForms ? (formAttack ? 'after' : 'before') : undefined} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} alt={member ? member.name : ''} draggable={false}/>;
+    : <img key={src} data-form={hasForms ? (formAttack ? 'after' : 'before') : undefined} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} style={monsterArtStyle(src)} alt={member ? member.name : ''} draggable={false}/>;
   const down = hpNow <= 0;
   const me = e && e.side === side;
   const foe = e && e.side && e.side !== side;
@@ -1982,8 +1982,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
         <div className="msa-intro" data-msa-intro aria-hidden="true">
           <div className="ph1">
             <div className="ttl">{introTitle || '試合開始'}</div>
-            <div className="pa">{mA ? (Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={msaStandSrc(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mA.species)} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
-            <div className="pb">{mB ? (Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={msaStandSrc(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mB.species)} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
+            <div className="pa">{mA ? (Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={msaStandSrc(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mA.species)} style={monsterArtStyle(msaStandSrc(mA.species))} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
+            <div className="pb">{mB ? (Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={msaStandSrc(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mB.species)} style={monsterArtStyle(msaStandSrc(mB.species))} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
             <div className="vs">VS</div>
           </div>
           <div className="msa-word">READY</div>
@@ -2398,7 +2398,7 @@ function MsaFinish({ win, hero, rounds, reason, coach, venueImg, onGo }) {
       {k === 'w' && <i className="msa-final-rays" aria-hidden="true"/>}
       <div className="msa-final-big">{k === 'w' ? 'WIN!' : k === 'd' ? 'DRAW' : 'LOSE…'}</div>
       <div className="msa-final-sub">{k === 'w' ? '勝利!' : k === 'd' ? '引き分け' : '敗北'}・{rounds} ラウンド・{reason === 'judge' ? '判定' : '全滅で決着'}</div>
-      {hero && <div className="msa-final-hero"><img src={mscMonImg(hero.species)} alt=""/><em>{k === 'w' ? 'MVP' : '勝者'} {hero.name}</em></div>}
+      {hero && <div className="msa-final-hero"><img src={mscMonImg(hero.species)} style={monsterArtStyle(mscMonImg(hero.species))} alt=""/><em>{k === 'w' ? 'MVP' : '勝者'} {hero.name}</em></div>}
       {coach && coach.line ? <div className="msa-final-talk">{coach.face ? <img src={coach.face} alt=""/> : null}<p>{coach.name ? <b>{coach.name}</b> : null}{coach.line}</p></div> : null}
       <div className="msa-tap">タップで結果へ ▶</div>
     </div>

@@ -662,7 +662,7 @@ jobs:
             echo "演奏の重さの比べ: 対象外(24時間で演奏画面のプログラムの変更なし・$BASE から)"; exit 0
           fi
           echo "比べる元: $(git log -1 --format='%h %cd %s' --date=iso "$BASE")"
-          git log --oneline "$BASE"..HEAD -- monster-hero/src/parts monster-hero/data/rhythm-mode.js monster-hero/index.html | head -30
+          git log -30 --oneline "$BASE"..HEAD -- monster-hero/src/parts monster-hero/data/rhythm-mode.js monster-hero/index.html # head でつなぐと30件を超えた夜に141で落ち、下の比べが回らない(2026-12-23)
           node tools/mode/rhythm-perf-gate.js --base "$BASE" --json nightly-perf.json
       # ビートクエストの戦いの道順(tools/mode/beat-quest-perf-nightly.js・2026-12-13)。上の比べが NG でも回す(どちらが重くなったか分けて見る)
       - name: Compare beat quest battle route with main 24 hours ago
