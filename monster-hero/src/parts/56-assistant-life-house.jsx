@@ -1979,6 +1979,9 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         if (!el || !el.offsetParent) continue;
         const r = rectOf(el);
         o[k] = { x: r.left, y: r.top, w: r.width, h: r.height, right: r.left + r.width / 2 > vw / 2 };
+        // HOME の看板・横長の入口・下の共通タブは、印の置き場(data-home-face-spot)を自分で持つ。絵や字にかけないため(2026-12-22 ホーム刷新)
+        const mark = el.querySelector('[data-home-face-spot]');
+        if (mark) { const mr = rectOf(mark); if (mr.width) o[k].a = { x: mr.left, y: mr.top, w: mr.width, h: mr.height }; }
         // 下の段の丸いボタン(絵が丸く、札の左右があいている)は、顔を絵の横の空きへ出すので、絵の位置も測る(2026-11-29 社長「下のボタンは小さいから右とか左があいてる」)
         const pic = el.closest('.mh-home-dock-bottom') ? el.querySelector('.mh-home-dock-pic') : null;
         if (pic) { const pr = rectOf(pic); o[k].p = { left: pr.left, right: pr.left + pr.width, top: pr.top, h: pr.height }; }
@@ -2040,6 +2043,20 @@ function AssistantLifeHomeFacesV2({ metIds }) {
         //   丸はいつも 20px(顔の絵 12px)にし、空きが足りないぶんだけ絵のふちにかける(かけるのは最大 10px・外へ出るのは前の 16px の丸と同じ 10px まで)
         return { ...r.p, gap: Math.min(gap, Math.max(-10, room - 18)), side, size: 20 };
       })();
+      // 置き場がある入口: 3人までは小さい顔を重ねて全員、4人以上は人数だけ(「+5」)。絵の外(入口の上のふち)に出す
+      if (r.a) {
+        const few = list.length <= 3, w = few ? 22 + (list.length - 1) * 14 : 26, h = few ? 22 : 18;
+        const aNames = list.map(id => { const who = assistantById(id); return who ? who.name : id; }).join('・');
+        return (
+          <div key={f} data-assistant-life-home-faces={f} data-assistant-life-home-faces-ids={list.join(',')} className="pointer-events-none fixed" style={{ zIndex: 40, left: r.a.x + r.a.w - w, top: r.a.y, width: w, height: h }}>
+            <span role="img" data-assistant-life-home-badge={f} aria-label={`${aNames}がいます`} className="pointer-events-none block">
+              <span data-assistant-life-home-dot data-assistant-life-home-dot-who={list[0]} data-assistant-life-home-dot-count={list.length} aria-hidden="true" className="block">
+                {few ? <span className="flex">{list.map((id, i) => { const who = assistantById(id); if (!who) return null; return <span key={id} data-assistant-life-home-dot-face={id} className="block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900" style={{ width: 22, height: 22, marginLeft: i ? -8 : 0 }}><AssistantFace who={who} size={18} accent={who.accent}/></span>; })}</span>
+                  : <span data-assistant-life-home-dot-extra={list.length} className="block rounded-full bg-slate-100 text-center font-black text-slate-900" style={{ width: w, height: h, fontSize: 11, lineHeight: '18px' }}>+{list.length}</span>}
+              </span>
+            </span>
+          </div>);
+      }
       if (sp) {
         const gap = sp.gap, sfs = sp.size, sstep = Math.round(sfs * 0.65);
         const toRight = sp.side === 'right';
@@ -2083,7 +2100,7 @@ function AssistantLifeHomeFacesV2({ metIds }) {
             {extra > 0 && <span data-assistant-life-home-faces-extra={extra} className="shrink-0 rounded-full bg-slate-100 px-1 font-black text-slate-900 shadow" style={{ marginLeft: 2, fontSize: 9, lineHeight: '14px' }}>+{extra}</span>}</span>
           </span>
         </div>); })}
-    {rects.card && cardUp && <span data-assistant-life-home-card-up className="pointer-events-none fixed rounded-full bg-amber-300 font-black text-slate-950 shadow" style={{ zIndex: 40, left: rects.card.x + 4, top: rects.card.y + 4, fontSize: 11, lineHeight: 1.35, padding: '2px 7px', border: '1px solid #fff3c4' }}>UP</span>}
+    {rects.card && cardUp && <span data-assistant-life-home-card-up className="pointer-events-none fixed rounded-full bg-amber-300 font-black text-slate-950 shadow" style={{ zIndex: 40, left: rects.card.a ? rects.card.a.x + rects.card.a.w - 36 - ((by.card || []).length <= 3 ? 22 + ((by.card || []).length - 1) * 14 : 26) : rects.card.x + 4, top: rects.card.a ? rects.card.a.y - 1 : rects.card.y + 4, fontSize: 11, lineHeight: 1.35, padding: '2px 7px', border: '1px solid #fff3c4' }}>UP</span>}
     {rects.life && typeof AssistantLifeFriendHomeBadge === 'function' && <AssistantLifeFriendHomeBadge rect={rects.life} dockTop={rects.__dockTop}/>}
   </>);
 }

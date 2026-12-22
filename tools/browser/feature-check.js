@@ -116,7 +116,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
 
   // --- 更新履歴 ---
   // ★2026-12-22 ホーム刷新: メニュー☰は無くなり、「お知らせ」(更新履歴)と「設定」は HOME の右上にいつも出ている。未読の数はボタンの上の赤い数字
-  const changelogBtn = page.locator('.mh-hr-header-actions .mh-home-update').first();
+  const changelogBtn = page.locator('.mh-hr-header .mh-home-update').first();
   const hasBtn = await changelogBtn.isVisible().catch(() => false);
   check('HOMEの右上にお知らせ(更新履歴)のボタンが見えている', hasBtn);
   check('お知らせのボタンに未読の数が出ている', /^(\d+|99\+)$/.test(String(await changelogBtn.locator('[data-changelog-entry-count]').first().innerText({ timeout: 5000 }).catch(() => '')).trim()));
@@ -160,7 +160,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
   // --- 音量: 初期状態がオン(SE/BGMとも1)で、オフ→オンでも1に戻る ---
   // ★音量設定は設定画面の中にある。HOMEの「設定」を開いてからでないと見つからない
   //   「設定」は HOME の右上にいつも出ている(2026-12-22 ホーム刷新)
-  const settingsBtn = page.locator('.mh-hr-header-actions .mh-home-settings').first();
+  const settingsBtn = page.locator('.mh-hr-header .mh-home-settings').first();
   if (await settingsBtn.count()) { await settingsBtn.click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(700); }
   const audioBtn = page.locator('button').filter({ hasText: '音量設定' }).first();
   if (await audioBtn.count()) {

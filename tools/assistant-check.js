@@ -334,7 +334,7 @@ check('施設以外(ミッション・ギフト・みゅあ・設定)も光る',
     && has('mh-home-settings${spotClass(\'settings\')}`}') && !has('setHomeMenuOpen')
     && has('mh-hr-reward${spotClass(\'reward\')}`}') && has('spot={spotClass(\'battle\')}') && has('homeSpotClass={spotClass}')
     && has('.mh-home-refresh :is(.mh-hr-header,.mh-hr-news,.mh-hr-board,.mh-hr-nav):has(.is-tutorial-spot){z-index:90001;')
-    && has('.mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{'));
+    && has('.mh-home-refresh :is(.mh-hr-poster,.mh-hr-strip,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{'));
 check('場所を指すページでは暗幕を薄くする',
   has("backgroundColor:page.spot?'rgba(2,6,23,0.74)':'rgba(2,6,23,0.92)'"));
 check('光らせる場所もデータで持つ', (() => {

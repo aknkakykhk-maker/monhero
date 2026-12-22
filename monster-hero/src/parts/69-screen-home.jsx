@@ -794,202 +794,227 @@ function HomeScreenV1({
 
 
 const HOME_REFRESH_CSS = `
-/* ホームにだけ適用。背景・モンスターの層は従来の CSS のまま。 */
-.mh-home-refresh{--hr-gold:#d2b780;--hr-light:#fff0ce;--hr-panel:#223e3d;--hr-border:1px solid var(--hr-gold);--hr-shadow:inset 0 0 0 1px #d6bf853b,0 2px #554532;--hr-gap:8px;display:flex;flex-direction:column}
+/* ホームにだけ適用。背景・モンスターの層は従来の CSS のまま。2026-12-22 作り直し:
+   上は1枚の帯、遊びは斜めに切った看板3枚から人物が飛び出す形、その下に横長の2枚(事件簿・カード)。 */
+.mh-home-refresh{--hr-ink:#fff3d6;--hr-sub:#cfe0d2;--hr-gold:#e3c27a;--hr-bar:#10251fee;--hr-side:10px;--hr-cut:16px;--hr-poster:clamp(150px,25.5cqh,236px);--hr-pop:28px;--p-slab:66px;display:flex;flex-direction:column}
 .mh-home-refresh .mh-hr-page{display:flex;flex-direction:column;position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .mh-home-refresh .mh-hr-page::-webkit-scrollbar{display:none}
-.mh-home-refresh .mh-hr-ribbon{position:relative;flex:none;display:flex;justify-content:space-between;align-items:center;height:44px;margin:3px 10px 3px;color:var(--hr-light)}
-.mh-home-refresh .mh-hr-ribbon [data-quick-anywhere-slot]{width:calc(100% - 78px);height:100%;pointer-events:none;display:block}
-.mh-home-refresh .mh-hr-ribbon .mh-tod-clock{position:static;display:flex;min-height:44px;min-width:67px;justify-content:center;align-items:center;gap:4px;padding:0 6px;border:var(--hr-border);border-radius:6px;background:var(--hr-panel);box-shadow:var(--hr-shadow);color:#fff3d5;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"]{display:flex;flex-direction:row;gap:6px;max-width:168px;min-height:44px!important;justify-content:center;border-radius:6px;white-space:nowrap;line-height:1}
-body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > span{line-height:16px;overflow:visible}
-/* 見出しの枠は升の余りまで広がるので、枠そのものは押せなくする(横画面でミッションの札を覆って押せなくしていた) */
-.mh-home-refresh .mh-hr-header,.mh-home-refresh .mh-hr-values,.mh-home-refresh .mh-hr-header-actions{pointer-events:none}
-.mh-home-refresh .mh-hr-header button{pointer-events:auto}
-.mh-home-refresh .mh-hr-header{position:relative;z-index:5;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.88fr) minmax(0,1.11fr);gap:6px;align-items:start;margin:2px 10px 0;flex:none}
-.mh-home-refresh .mh-hr-header .mh-home-player{padding:4px 4px;gap:6px;width:100%;height:54px;background:var(--hr-panel);border:var(--hr-border);border-radius:10px;box-shadow:var(--hr-shadow);backdrop-filter:none}
-.mh-home-refresh .mh-hr-header .mh-home-avatar{flex:0 0 30px;width:30px;height:30px;margin:0}
-/* 名前は既存設定の10文字。旧HOMEの1行クリップとクランプを使わず、和字も2行の行間ごと描く。 */
+/* ---- 上の帯(1枚)。名前と Lv・ダイヤが主役。ブリーダーPは小さく1行、設定とお知らせは枠なしの絵 ---- */
+.mh-home-refresh .mh-hr-header{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto 44px 48px;align-items:center;column-gap:4px;min-height:62px;padding:3px 6px 3px 8px;background:var(--hr-bar);border-bottom:2px solid var(--hr-gold);color:var(--hr-ink);box-shadow:0 3px 0 #0007}
+.mh-home-refresh .mh-hr-header .mh-home-player{display:flex;align-items:center;gap:8px;min-width:0;width:100%;height:56px;padding:0;background:none;border:0;border-radius:10px;box-shadow:none;backdrop-filter:none;text-align:left}
+.mh-home-refresh .mh-hr-header .mh-home-avatar{flex:0 0 42px;width:42px;height:42px;margin:0}
 .mh-home-refresh .mh-hr-header .mh-home-player-copy{flex:1 1 0;min-width:0;overflow:visible}
-.mh-home-refresh .mh-hr-header .mh-home-player-copy strong{display:block;max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;word-break:break-all;padding-block:2px;font-size:12px;line-height:1.5;color:#fff5d4}
-.mh-home-refresh .mh-hr-level{min-width:0;height:65px;display:grid;justify-items:center;align-content:center;gap:2px;border:var(--hr-border);border-radius:8px 8px 16px 16px;box-shadow:var(--hr-shadow);background:var(--hr-panel);color:var(--hr-light);padding:3px 0;text-align:center;font-variant-numeric:tabular-nums}
-.mh-home-refresh .mh-hr-level span{font-size:clamp(9px,2.85vw,11px);font-weight:900;white-space:nowrap}
-.mh-home-refresh .mh-hr-level strong{font-size:clamp(28px,9vw,36px);line-height:1;font-weight:950;letter-spacing:-.04em;text-shadow:0 2px #102826;white-space:nowrap}
-.mh-home-refresh .mh-hr-level[data-long] strong{font-size:clamp(20px,6.6vw,29px);letter-spacing:-.025em}
-.mh-home-refresh .mh-hr-values{display:grid;gap:3px;min-width:0}
-.mh-home-refresh .mh-hr-money{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;box-sizing:border-box;container-type:inline-size;min-width:0;min-height:44px;width:100%;padding:4px 6px;background:var(--hr-panel);border:var(--hr-border);border-radius:6px;box-shadow:var(--hr-shadow);font-variant-numeric:tabular-nums;color:var(--hr-light);text-align:center;white-space:nowrap}
-.mh-home-refresh .mh-hr-money--bp{min-height:32px;padding:3px 4px;gap:0}
-.mh-home-refresh .mh-hr-money [data-hr-label]{display:flex;align-items:center;justify-content:center;gap:3px;color:#f3d9ab;font-size:9px;font-weight:850;white-space:nowrap;line-height:1.05}
-.mh-home-refresh .mh-hr-money [data-hr-value]{display:block;font-size:min(14px,calc((100cqi - 2px)/(var(--hr-number-len) * .605)));font-weight:950;line-height:1.12;letter-spacing:0;white-space:nowrap}
-.mh-home-refresh .mh-hr-money--bp [data-hr-label]{font-size:8px}
-.mh-home-refresh .mh-hr-money--bp [data-hr-value]{font-size:min(12px,calc((100cqi - 2px)/(var(--hr-number-len) * .605)))}
-.mh-home-refresh .mh-hr-money:focus-visible,.mh-home-refresh .mh-hr-header-actions button:focus-visible{outline:2px solid #ffe8ac;outline-offset:1px}
-.mh-home-refresh .mh-hr-header-actions{display:flex;gap:4px;justify-content:flex-end}
-.mh-home-refresh .mh-hr-header-actions>button{display:flex;position:relative;flex:1;min-width:44px;min-height:44px;flex-direction:column;justify-content:center;align-items:center;gap:2px;box-sizing:border-box;background:var(--hr-panel);border:var(--hr-border);border-radius:6px;box-shadow:var(--hr-shadow);color:var(--hr-light);font-size:8.5px;white-space:nowrap;text-align:center}
-.mh-home-refresh .mh-hr-header-actions>button em{position:absolute;top:1px;right:1px;min-width:12px;min-height:12px;border:1px solid #fff5d4;border-radius:12px;background:#b34c36;color:#fff4e0;padding:0 2px;font:850 8px/10px sans-serif}
-.mh-home-refresh .mh-hr-news{position:relative;z-index:5;display:grid;gap:2px;flex:none;margin:-44px 10px 5px;width:calc(100% - 136px)}
-.mh-home-refresh .mh-hr-news>.mh-home-assistant,.mh-home-refresh .mh-hr-news>.mh-home-assistant-fold{position:relative;inset:auto;margin:0;min-width:0;max-width:100%;z-index:auto}
-.mh-home-refresh .mh-hr-news>.mh-home-band{position:relative;inset:auto;margin:3px 0 1px;width:100%;min-width:0}
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong{display:block;max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-size:13px;line-height:1.25;font-weight:800;color:var(--hr-ink)}
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-long]{font-size:11px;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-level{display:flex;align-items:baseline;gap:3px;line-height:1;margin-top:2px;color:#ffd96a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mh-home-refresh .mh-hr-level span{font-size:11px;font-weight:900}
+.mh-home-refresh .mh-hr-level strong,.mh-home-refresh .mh-hr-header .mh-home-player-copy .mh-hr-level strong{display:inline;font-size:24px;font-weight:950;line-height:1;letter-spacing:-.02em;color:inherit;white-space:nowrap;text-shadow:0 2px 0 #4a2f05}
+.mh-home-refresh .mh-hr-level[data-long] strong{font-size:18px!important}
+.mh-home-refresh .mh-hr-money{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:3px;box-sizing:border-box;width:clamp(86px,27cqw,124px);min-height:52px;padding:0 7px 0 9px;background:none;border:0;border-left:1px solid #e3c27a55;border-right:1px solid #e3c27a55;color:var(--hr-ink);font-variant-numeric:tabular-nums;white-space:nowrap;container-type:inline-size}
+.mh-home-refresh .mh-hr-money-row{display:flex;align-items:center;justify-content:flex-end;gap:3px;width:100%;line-height:1.1}
+.mh-home-refresh .mh-hr-money-row svg{flex:none}
+.mh-home-refresh .mh-hr-money-row [data-hr-value]{font-size:min(17px,calc((100cqi - 18px)/(var(--hr-number-len) * .62)));font-weight:950}
+.mh-home-refresh .mh-hr-money-row--bp{color:var(--hr-sub);font-size:11px;font-weight:800}
+.mh-home-refresh .mh-hr-money-row--bp [data-hr-value]{font-size:min(12px,calc((100cqi - 18px)/(var(--hr-number-len) * .62)));font-weight:800}
+.mh-home-refresh .mh-hr-tool{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-width:44px;min-height:52px;padding:0;background:none;border:0;color:var(--hr-ink);font-size:10px;font-weight:800;line-height:1;white-space:nowrap}
+.mh-home-refresh .mh-hr-tool:active,.mh-home-refresh .mh-hr-header .mh-home-player:active,.mh-home-refresh button.mh-hr-money:active{transform:translateY(2px);filter:brightness(.85)}
+.mh-home-refresh .mh-hr-tool em{position:absolute;top:0;left:27px;min-width:18px;border:1.5px solid #fff5d4;border-radius:10px;background:#c8372a;color:#fff;padding:0 3px;font:900 11px/15px sans-serif;text-align:center}
+.mh-home-refresh .mh-hr-header button:focus-visible{outline:2px solid #ffe8ac;outline-offset:-2px}
+/* ---- 帯の下: 左にイベント、右に時計(帯からぶら下がる板)と周回の置き場 ---- */
+.mh-home-refresh .mh-hr-upper{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) 98px;column-gap:8px;align-items:start;padding:0 var(--hr-side) 0;pointer-events:none}
+.mh-home-refresh .mh-hr-upper button{pointer-events:auto}
+.mh-home-refresh .mh-hr-ribbon{grid-column:2;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:2px;margin-right:-4px}
+.mh-home-refresh .mh-hr-ribbon [data-home-top-clock]{display:block;height:44px}
+.mh-home-refresh .mh-hr-ribbon .mh-tod-clock{position:relative;inset:auto;display:flex;align-items:flex-start;justify-content:center;min-width:84px;min-height:44px;margin:0;padding:0;background:none;border:0;box-shadow:none;color:var(--hr-ink);font-size:12px;font-weight:900;line-height:26px;font-variant-numeric:tabular-nums;white-space:nowrap;isolation:isolate}
+.mh-home-refresh .mh-hr-ribbon .mh-tod-clock::before{content:'';position:absolute;z-index:-1;inset:-2px 4px 16px;background:#10251f;border:2px solid var(--hr-gold);border-top:0;border-radius:0 0 10px 10px}
+.mh-home-refresh .mh-hr-ribbon [data-quick-anywhere-slot]{display:block;width:98px;height:44px;pointer-events:none}
+/* 周回の札は2段(◯周目 / W◯/10)。1段だと「10周目 W10/10」で置き場(幅98)を越え、画面の隅へ逃げて札にかかる */
+body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"]{display:flex;flex-direction:column;align-items:center;gap:1px;box-sizing:border-box;width:92px;max-width:92px;height:44px;min-height:44px!important;padding:0 4px!important;overflow:hidden;justify-content:center;border-radius:10px;white-space:nowrap;line-height:1}
+body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > span{line-height:16px;overflow:visible}
+.mh-home-refresh .mh-hr-news{grid-column:1;grid-row:1;display:grid;gap:4px;min-width:0;padding-top:8px}
+.mh-home-refresh .mh-hr-news>.mh-home-band{position:relative;inset:auto;margin:0;width:100%;min-width:0}
 /* 帯の中の札は高さ100%で描くので、枠の高さは必ず決めておく(auto だと札が4pxに潰れて、開催中のイベントへ入れなくなる) */
-.mh-home-refresh .mh-hr-news .mh-home-band-view{width:100%;height:58px}
-.mh-home-refresh .mh-hr-board.mh-home-dock{position:relative;inset:auto;z-index:3;min-width:0;display:grid;flex:none;grid-template-columns:minmax(0,1.13fr) minmax(0,1.13fr) minmax(0,1.58fr);grid-template-rows:auto auto;gap:10px var(--hr-gap);margin:auto 8px 6px;padding:27px 0 0;background:none;box-shadow:none}
-.mh-home-refresh .mh-hr-board.mh-home-dock::before{display:none}
-.mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])){grid-template-columns:repeat(2,minmax(0,1fr))}
-.mh-home-refresh .mh-hr-stories,.mh-home-refresh .mh-hr-rewards{display:grid;align-self:end;justify-items:center;gap:12px;min-width:0}
-.mh-home-refresh .mh-hr-stories{grid-column:1/3;grid-row:1}
-.mh-home-refresh .mh-hr-stories:empty{display:none}
-.mh-home-refresh .mh-hr-rewards{grid-column:3;grid-row:1}
-.mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])) .mh-hr-stories{grid-column:1}
-.mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])) .mh-hr-rewards{grid-column:2}
-.mh-home-refresh .mh-hr-board .mh-home-nextstep{grid-column:1/-1;grid-row:1;align-self:end;position:relative;z-index:4;min-height:44px;margin-top:0;margin-bottom:2px;width:100%;max-width:none}
-.mh-home-refresh .mh-hr-board:has(.mh-home-nextstep){grid-template-rows:auto auto auto;padding-top:10px}
-.mh-home-refresh .mh-hr-board:has(.mh-home-nextstep) .mh-hr-stories,.mh-home-refresh .mh-hr-board:has(.mh-home-nextstep) .mh-hr-rewards{grid-row:2}
-.mh-home-refresh .mh-hr-board .mh-home-dock-top{grid-column:1/-1;grid-row:2;position:relative;inset:auto;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1.13fr) minmax(0,1.58fr);grid-template-rows:auto;gap:var(--hr-gap);align-items:end;max-width:none;margin:0;width:100%}
-.mh-home-refresh .mh-hr-board:has(.mh-home-nextstep) .mh-home-dock-top{grid-row:3}
-.mh-home-refresh .mh-hr-board:not(:has([data-home-monhero-success])) .mh-home-dock-top{grid-template-columns:repeat(2,minmax(0,1fr))}
-.mh-home-refresh .mh-hr-sign,.mh-home-refresh .mh-hr-board .mh-home-success{isolation:isolate;position:relative;box-sizing:border-box;display:block;min-width:0;width:100%;max-width:none;min-height:44px;border:1px solid #d3af78;border-radius:10px 10px 7px 7px;background:#6d553c;box-shadow:inset 0 2px #ead0a255,0 3px #463926,0 4px 5px #14231fb7;overflow:visible;padding:0;text-align:center;color:#fff3cd}
-.mh-home-refresh .mh-hr-sign:active,.mh-home-refresh .mh-hr-board .mh-home-success:active{transform:translateY(2px);box-shadow:inset 0 1px #ead0a255,0 1px #463926}
-.mh-home-refresh .mh-hr-sign--large{height:clamp(84px,13.8cqh,118px)}
-.mh-home-refresh .mh-hr-sign--small{width:min(105px,100%);height:clamp(49px,8.2cqh,61px)}
-.mh-home-refresh .mh-hr-sign--small:not(:last-child){margin-bottom:0}
-.mh-home-refresh .mh-hr-board .mh-home-success{height:clamp(98px,15.2cqh,130px)}
-.mh-home-refresh .mh-hr-sign-land,.mh-home-refresh .mh-hr-board .mh-home-success .pic{position:absolute;inset:4px 4px 31px;width:auto;height:auto;max-width:none;min-height:0;aspect-ratio:auto;overflow:hidden;border:0;border-radius:7px 7px 2px 2px;background-color:#343e33;pointer-events:none}
-.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-land{bottom:22px}
-.mh-home-refresh .mh-hr-sign-land img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.mh-home-refresh .mh-hr-board .mh-home-success .pic{background:#536646 url('images/home-refresh/cards/success.webp') center/cover no-repeat;inset:4px 4px 46px}
-.mh-home-refresh .mh-hr-board .mh-home-success .pic>img{visibility:hidden}
-/* 上は左にみゅあ・右にβ札、右下にイヴリース。βの文字/従来の公開条件には触れない。 */
-.mh-home-refresh .mh-hr-board .mh-home-success::before{content:'';position:absolute;z-index:1;pointer-events:none;inset:-7px 5px 51px;background:url('${ASSISTANT_ENTRY_ART.mua}') 16% 100% / auto 100% no-repeat,url('images/monsters/iblis.png') 95% calc(100% + 8px) / auto min(78%,calc(100% - 21px)) no-repeat}
-.mh-home-refresh .mh-hr-board .mh-home-success > .rb{display:flex!important;align-items:center;left:auto!important;right:5px;top:5px!important;padding:1px 5px!important;font-size:9px!important;line-height:12px!important;animation:none}
-.mh-home-refresh .mh-hr-board .mh-home-success > .rb::before,.mh-home-refresh .mh-hr-board .mh-home-success > .rb::after,.mh-home-refresh .mh-hr-board .mh-home-success > .rb .mh-home-event-badge-shine::after{display:none}
-.mh-home-refresh .mh-hr-sign-pair{display:flex;position:absolute;z-index:2;pointer-events:none;inset:-7px 5px 33px;align-items:end;justify-content:center;gap:0;overflow:visible}
-.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-pair{inset:1px 5px 24px}
-.mh-home-refresh .mh-hr-sign-pair img{display:block;min-width:0;width:50%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1px 1px #231c2760)}
-.mh-home-refresh .mh-hr-sign-pair img:only-child{width:86%}
-.mh-home-refresh .mh-hr-sign-pair img.mh-hr-cardback{object-position:60% 100%;height:94%}
-.mh-home-refresh .mh-hr-sign-pair img.mh-hr-sorashido{object-position:36% 100%;height:100%}
-.mh-home-refresh .mh-hr-sign-title,.mh-home-refresh .mh-hr-board .mh-home-success .txt{position:absolute;z-index:3;inset:auto 4px 4px;height:29px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;border-radius:0 0 3px 3px;border-top:1px solid #ead4a2aa;background:#353831;color:#fff3cd;padding:2px 0;text-align:center;line-height:1;white-space:nowrap}
-.mh-home-refresh .mh-hr-sign-title b{font-size:clamp(12px,3.85vw,18px);letter-spacing:0;font-weight:950}
-.mh-home-refresh .mh-hr-sign-title small,.mh-home-refresh .mh-hr-board .mh-home-success .txt .sb{font-size:8px;font-weight:800;color:#e9d3a5;letter-spacing:0}
-/* 旧入口の詰めた1行帯と分離する。文字を隠して高さを合わせず、字面・補足を別々の行へ。 */
-.mh-home-refresh .mh-hr-board .mh-home-success .txt{display:grid;align-content:center;justify-items:center;grid-template-columns:minmax(0,1fr);width:auto;height:44px;box-sizing:border-box;overflow:visible;gap:1px;padding:2px 0;background:#354633}
-.mh-home-refresh .mh-hr-board .mh-home-success .txt .nm{position:relative;width:auto;font-size:0;line-height:0;color:transparent;text-shadow:none;letter-spacing:0;overflow:visible;transform:none}
-.mh-home-refresh .mh-hr-board .mh-home-success .txt .nm::after{content:'モンサク';display:block;font-size:clamp(15px,4.7vw,19px);font-weight:950;color:#fff3cd;line-height:1.38;white-space:nowrap}
-.mh-home-refresh .mh-hr-board .mh-home-success .txt .sb{line-height:11px}
-.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-title{height:18px;flex-direction:row;gap:3px}
-.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-title b{font-size:clamp(9px,2.8vw,12px)}
-.mh-home-refresh .mh-hr-sign--small .mh-hr-sign-title small{font-size:7px}
-.mh-home-refresh .mh-hr-sign[data-home-fac="rhythm"] .mh-hr-sign-title{background:#34344d}
-.mh-home-refresh .mh-hr-sign[data-home-fac="battle"] .mh-hr-sign-title{background:#50342e}
-.mh-home-refresh .mh-hr-sign[data-hr-case] .mh-hr-sign-title{background:#4a352a}
-.mh-home-refresh .mh-hr-sign[data-home-fac="card"] .mh-hr-sign-title{background:#2a473e}
-.mh-home-refresh .mh-hr-rewards .mh-hr-reward{position:relative;min-width:54px;min-height:44px;height:clamp(49px,8.2cqh,61px);display:grid;justify-items:center;align-content:end;gap:1px;padding:0 1px;color:var(--hr-light);font-size:10px;font-weight:850;white-space:nowrap;line-height:1;touch-action:manipulation}
-.mh-home-refresh .mh-hr-reward img{height:35px;width:37px;object-fit:contain}
-.mh-home-refresh .mh-hr-reward span{border-radius:4px;border:1px solid #bb9f63;background:#254338;padding:2px 4px;margin-bottom:1px}
-.mh-home-refresh .mh-hr-reward em{position:absolute;top:1px;right:1px;min-width:15px;border:1px solid #fff2d3;border-radius:10px;padding:1px 3px;background:#a94d38;color:#fff3df;font:850 9px/11px sans-serif}
-.mh-home-refresh .mh-hr-nav{position:relative;z-index:4;flex:none;min-width:0}
-@media(max-width:350px){.mh-home-refresh{--hr-gap:5px}.mh-home-refresh .mh-hr-ribbon,.mh-home-refresh .mh-hr-header{margin-inline:7px}.mh-home-refresh .mh-hr-header{gap:4px}.mh-home-refresh .mh-hr-header .mh-home-player{gap:6px}.mh-home-refresh .mh-hr-header .mh-home-avatar{flex-basis:27px;width:27px;height:27px}.mh-home-refresh .mh-hr-header .mh-home-player-copy strong{font-size:11px}.mh-home-refresh .mh-hr-header-actions{gap:2px}.mh-home-refresh .mh-hr-news{margin-inline:7px;width:calc(100% - 115px)}.mh-home-refresh .mh-hr-stories,.mh-home-refresh .mh-hr-rewards{gap:11px}}
-@container(min-aspect-ratio:1.2) and (max-height:600px){.mh-home-refresh .mh-hr-board.mh-home-dock{width:min(96%,530px);align-self:flex-end;margin-right:10px}.mh-home-refresh .mh-hr-news{width:min(40%,340px);margin-bottom:4px}.mh-home-refresh .mh-hr-sign--large{height:78px}.mh-home-refresh .mh-hr-board .mh-home-success{height:88px}}
-/* 右左の列は中央揃えでなく、下の看板と同じ外側線に置く。 */
-.mh-home-refresh .mh-hr-stories{justify-items:start}
-.mh-home-refresh .mh-hr-rewards{justify-items:end}
-.mh-home-refresh .mh-hr-reward{width:58px}
-.mh-home-refresh button.mh-hr-money--bp{min-height:44px}
-/* 長い助手コメントや開催中の帯が、狭い縦画面の遊び口を下へ押し出さない。文は省略せず、この領域内で送れる。 */
-.mh-home-refresh .mh-hr-news{flex:0 1 auto;min-height:0;max-height:clamp(136px,18cqh,152px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;overscroll-behavior:contain}
-/* 吹き出しは「設定」に届かせない。下には「隠す」の小ボタンのぶんを空ける(イベントの帯に隠れて押せなくなっていた) */
-.mh-home-refresh .mh-hr-news>.mh-home-assistant{width:calc(100% - 18px)!important;padding-bottom:26px}
-.mh-home-refresh .mh-hr-news>.mh-home-assistant:has(.mh-home-peer-mark){padding-bottom:42px}
-.mh-home-refresh .mh-hr-news .mh-home-assistant-hide{top:calc(100% - 26px)}
-.mh-home-refresh .mh-hr-news .mh-home-assistant:has(.mh-home-peer-mark) .mh-home-assistant-hide{top:calc(100% - 42px)}
-.mh-home-refresh .mh-hr-news .mh-home-peer-mark{top:calc(100% - 40px)}
-/* 助手の吹き出しを出しているあいだは、イベントの帯を上に置く(長い台詞で帯が下へ押し出されて見えなくなるため) */
-.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant){max-height:clamp(170px,22cqh,196px)}
-.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant)>.mh-home-band{order:-1;margin:0 0 3px;width:calc(100% - 18px)}
-/* 広い画面では右の「設定・お知らせ」の列まで届かせない(タブレットで「設定」にかぶって押せなかった) */
-@container(min-width:500px){.mh-home-refresh .mh-hr-news{width:61%}.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant)>:is(.mh-home-assistant,.mh-home-band){width:100%!important}}
-@container(min-aspect-ratio:1.2) and (max-height:600px){
- /* 切り欠きは入力面だけで避ける。絵の picture とモンスターの地面は広場全幅のまま。 */
- .mh-home-refresh .mh-hr-page{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
- .mh-home-refresh .mh-hr-board.mh-home-dock{position:absolute;right:calc(8px + var(--mh-sa-right,0px));bottom:0;width:min(520px,calc((100% - var(--mh-sa-left,0px) - var(--mh-sa-right,0px)) * .61));margin:0 0 6px;padding-top:7px}
- /* 幅の狭い横画面でも、左のイベント帯と右の入口に余白を残す。 */
- .mh-home-refresh .mh-hr-news,.mh-home-refresh .mh-hr-news:has(>.mh-home-assistant){width:min(35%,320px);max-height:calc(100cqh - 129px);margin-bottom:4px}
- .mh-home-refresh .mh-hr-header-actions{justify-content:flex-start;max-width:125px}
- .mh-home-refresh .mh-hr-rewards .mh-hr-reward{height:44px}
-}
-/* レイドの絵と帯は、押す札(事件簿・バトルカード・設定など)より後ろ。横と小さい縦では、札の無い所へ寄せて縮める */
-.mh-home-refresh [data-home-raid-jack-wrap]{z-index:2!important}
-.mh-home-refresh .mh-hr-board,.mh-home-refresh .mh-hr-board>div{pointer-events:none}
+.mh-home-refresh .mh-hr-news .mh-home-band-view{width:100%;height:66px;pointer-events:auto}
+.mh-home-refresh .mh-hr-news>.mh-home-assistant,.mh-home-refresh .mh-hr-news>.mh-home-assistant-fold{position:relative;inset:auto;margin:0;min-width:0;max-width:100%;z-index:auto;justify-self:start}
+.mh-home-refresh .mh-hr-news>.mh-home-assistant{width:100%!important}
+/* ---- 遊ぶ3枚 ---- */
+.mh-home-refresh .mh-hr-board.mh-home-dock{position:relative;inset:auto;z-index:3;flex:none;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;margin:auto 0 0;padding:8px var(--hr-side) 7px;background:none;box-shadow:none;pointer-events:none}
+.mh-home-refresh .mh-hr-board.mh-home-dock::before{content:'';display:block;position:absolute;z-index:-1;inset:auto 0 0;height:calc(var(--hr-poster)*.62 + 66px);background:#0d1f1ae0;border:0;border-radius:0;opacity:1;clip-path:polygon(0 26px,100% 0,100% 100%,0 100%)}
 .mh-home-refresh .mh-hr-board button{pointer-events:auto}
+.mh-home-refresh .mh-hr-board .mh-home-nextstep{position:relative;order:0;min-height:48px;width:100%;max-width:none;margin:0 0 calc(var(--hr-pop) + 4px)}
+.mh-home-refresh .mh-hr-rewards{position:absolute;right:6px;bottom:calc(100% + var(--hr-pop) - 4px);display:grid;gap:8px}
+.mh-home-refresh .mh-hr-board:has(.mh-home-nextstep) .mh-hr-rewards{bottom:calc(100% + 2px)}
+.mh-home-refresh .mh-hr-reward{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:64px;height:56px;padding:0;background:#10251fd9;border:1px solid #e3c27a66;border-radius:12px;color:var(--hr-ink);font-size:11px;font-weight:850;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-reward img{width:34px;height:34px;object-fit:contain}
+.mh-home-refresh .mh-hr-reward:active{transform:translateY(2px)}
+.mh-home-refresh .mh-hr-reward[data-ready]{background:#7a2f16;border:2px solid #ffd96a;box-shadow:0 3px 0 #3b1408}
+.mh-home-refresh .mh-hr-reward[data-ready] img{width:38px;height:38px;margin-top:-6px}
+.mh-home-refresh .mh-hr-reward em{position:absolute;top:-7px;right:-4px;min-width:20px;border:2px solid #fff5d4;border-radius:12px;padding:0 4px;background:#c8372a;color:#fff;font:900 12px/16px sans-serif;text-align:center}
+.mh-home-refresh .mh-hr-posters.mh-home-dock-top{order:1;position:relative;inset:auto;flex:none;display:flex;justify-content:stretch;align-items:stretch;gap:0;width:100%;max-width:none;height:var(--hr-poster);margin:0}
+.mh-home-refresh .mh-hr-poster,.mh-home-refresh .mh-hr-posters>.mh-home-success{position:relative;isolation:isolate;box-sizing:border-box;flex:1 1 0;display:block;width:auto;min-width:0;max-width:none;height:100%;min-height:44px;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;color:#fff;text-align:center;-webkit-tap-highlight-color:transparent}
+.mh-home-refresh .mh-hr-posters>*+*{margin-left:0!important}
+/* 押す範囲は四角のまま重ねず、板だけを左右へ少し伸ばして斜めの切れ目をかみ合わせる */
+.mh-home-refresh .mh-hr-posters>:nth-child(n){--cut-l:var(--hr-cut);--cut-r:var(--hr-cut);--ext-l:calc((5px - var(--hr-cut))/2);--ext-r:calc((5px - var(--hr-cut))/2)}
+.mh-home-refresh .mh-hr-posters>:first-of-type{--cut-l:0px;--ext-l:0px}
+.mh-home-refresh .mh-hr-posters>:last-of-type{--cut-r:0px;--ext-r:0px}
+.mh-home-refresh .mh-hr-plate{position:absolute;z-index:-3;inset:0 var(--ext-r) 0 var(--ext-l);background:var(--p-edge);clip-path:polygon(var(--cut-l) 0,100% 0,calc(100% - var(--cut-r)) 100%,0 100%)}
+.mh-home-refresh .mh-hr-plate>span{position:absolute;inset:2px 3px;background:var(--p-base);clip-path:polygon(var(--cut-l) 0,100% 0,calc(100% - var(--cut-r)) 100%,0 100%);overflow:hidden}
+.mh-home-refresh .mh-hr-plate img{position:absolute;inset:0 0 30%;width:100%;height:70%;object-fit:cover;object-position:50% 30%}
+.mh-home-refresh .mh-hr-plate>span::after{content:'';position:absolute;inset:-10% auto -10% -60%;width:34%;background:#fff;opacity:0;transform:skewX(-14deg)}
+.mh-home-refresh .mh-hr-cast{position:absolute;z-index:-2;pointer-events:none;inset:calc(var(--hr-pop)*-1) 0 calc(var(--p-slab) - 14px)}
+.mh-home-refresh .mh-hr-cast img{position:absolute;bottom:0;width:auto;max-width:none;object-fit:contain;filter:drop-shadow(0 2px 0 #0008)}
+.mh-home-refresh .mh-hr-name{position:absolute;z-index:1;inset:auto 0 0;height:var(--p-slab);display:grid;align-content:center;justify-items:center;gap:0;line-height:1}
+.mh-home-refresh .mh-hr-poster .mh-hr-name::before,.mh-home-refresh .mh-hr-posters>.mh-home-success .mh-hr-name::before{content:'';position:absolute;z-index:-1;inset:0 calc(var(--ext-r) + 3px) 2px calc(var(--ext-l) + 3px);background:var(--p-base);clip-path:polygon(calc(var(--cut-l)*.36) 10px,calc(100% - var(--cut-r)*.64) 0,calc(100% - var(--cut-r)) 100%,0 100%)}
+.mh-home-refresh .mh-hr-name small{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--p-small);line-height:1.1;text-shadow:0 1px 0 #0009}
+.mh-home-refresh .mh-hr-logo{display:flex;justify-content:center;font-weight:950;font-size:var(--p-size);line-height:1.06;letter-spacing:-.02em;color:var(--p-fill);text-shadow:2px 0 0 var(--p-line),-2px 0 0 var(--p-line),0 2px 0 var(--p-line),0 -2px 0 var(--p-line),1.5px 1.5px 0 var(--p-line),-1.5px 1.5px 0 var(--p-line),1.5px -1.5px 0 var(--p-line),-1.5px -1.5px 0 var(--p-line),0 5px 0 var(--p-drop)}
+.mh-home-refresh .mh-hr-logo i{display:block;font-style:normal}
+.mh-home-refresh .mh-hr-name span[data-hr-sub]{margin-top:4px;font-size:11px;font-weight:800;color:#ffffffd9;line-height:1.1;white-space:nowrap}
+/* 題字: ビート=傾いて走る・水色のずれ / バトル=角ばって叩きつける / サクセス=芽が伸びるように弾む */
+.mh-home-refresh .mh-hr-poster--rhythm{--p-edge:#c78bff;--p-base:#2a1550;--p-fill:#fff;--p-line:#7a1fd0;--p-drop:#19d3e6;--p-small:#e2c8ff;--p-size:clamp(23px,7.5cqw,34px)}
+.mh-home-refresh .mh-hr-poster--rhythm .mh-hr-logo{transform:skewX(-12deg)}
+.mh-home-refresh .mh-hr-poster--rhythm .mh-hr-logo i:nth-child(2){transform:scaleX(1.12);margin:0 1px}
+.mh-home-refresh .mh-hr-poster--battle{--p-edge:#ff8a4c;--p-base:#5a1512;--p-fill:#ffe27a;--p-line:#8c1a10;--p-drop:#2b0605;--p-small:#ffcfa8;--p-size:clamp(22px,7.1cqw,34px)}
+.mh-home-refresh .mh-hr-poster--battle .mh-hr-logo{transform:rotate(-4deg)}
+.mh-home-refresh .mh-hr-poster--battle .mh-hr-logo i:first-child{font-size:1.16em;margin-top:-.1em}
+.mh-home-refresh .mh-hr-posters>.mh-home-success{--p-edge:#b9e36a;--p-base:#1d5636;--p-fill:#fff;--p-line:#1f7a3e;--p-drop:#f2b632;--p-small:#e6f7b0;--p-size:clamp(20px,6.5cqw,30px)}
+.mh-home-refresh .mh-home-success .mh-hr-logo i:nth-child(odd){transform:translateY(2px) rotate(-5deg)}
+.mh-home-refresh .mh-home-success .mh-hr-logo i:nth-child(even){transform:translateY(-3px) rotate(4deg)}
+.mh-home-refresh .mh-hr-poster--rhythm .mh-hr-cast img:nth-child(1){height:62%;right:-7%;bottom:3%}
+.mh-home-refresh .mh-hr-poster--rhythm .mh-hr-cast img:nth-child(2){height:103%;left:-10%;bottom:-6%}
+.mh-home-refresh .mh-hr-poster--battle .mh-hr-cast img:nth-child(1){height:58%;right:-14%;top:12%;bottom:auto}
+.mh-home-refresh .mh-hr-poster--battle .mh-hr-cast img:nth-child(2){height:94%;left:-6%;bottom:-6%}
+.mh-home-refresh .mh-home-success .mh-hr-cast img:nth-child(1){height:56%;right:-14%;bottom:0}
+.mh-home-refresh .mh-home-success .mh-hr-cast img:nth-child(2){height:106%;left:-2%;bottom:-7%}
+/* 押すと沈んで、光が1回走る */
+.mh-home-refresh .mh-hr-poster:active,.mh-home-refresh .mh-hr-posters>.mh-home-success:active,.mh-home-refresh .mh-hr-strip:active{transform:translateY(4px)}
+.mh-home-refresh .mh-hr-poster:active .mh-hr-plate>span::after,.mh-home-refresh .mh-home-success:active .mh-hr-plate>span::after{animation:mhHrSweep .38s ease-out}
+@keyframes mhHrSweep{0%{opacity:.55;transform:translateX(0) skewX(-14deg)}100%{opacity:0;transform:translateX(560%) skewX(-14deg)}}
+@media(prefers-reduced-motion:reduce){.mh-home-refresh .mh-hr-plate>span::after{animation:none!important}}
+.mh-home-refresh .mh-hr-posters .mh-home-event-badge,.mh-home-refresh .mh-hr-posters>.mh-home-success>.rb{position:absolute!important;z-index:2;display:flex!important;align-items:center;inset:auto!important;left:50%!important;bottom:calc(var(--p-slab) - 1px)!important;transform:translateX(-50%)!important;width:max-content;padding:1px 7px!important;font-size:11px!important;line-height:15px!important;animation:none!important;white-space:nowrap}
+.mh-home-refresh .mh-hr-posters>.mh-home-success>.rb::before,.mh-home-refresh .mh-hr-posters>.mh-home-success>.rb::after,.mh-home-refresh .mh-hr-posters .mh-home-event-badge-shine{display:none!important}
+/* ---- 下の横長2枚 ---- */
+.mh-home-refresh .mh-hr-stories{order:2;display:flex;gap:6px;margin-top:9px}
+.mh-home-refresh .mh-hr-stories:empty{display:none}
+.mh-home-refresh .mh-hr-strip{position:relative;isolation:isolate;flex:1 1 0;display:block;min-width:0;height:clamp(48px,7cqh,60px);padding:0;background:var(--s-base);border:2px solid var(--s-edge);border-radius:10px;color:var(--hr-ink);text-align:left}
+.mh-home-refresh .mh-hr-strip-land{position:absolute;z-index:-1;inset:0;overflow:hidden;border-radius:8px}
+.mh-home-refresh .mh-hr-strip-land img{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;clip-path:polygon(18px 0,100% 0,100% 100%,0 100%)}
+.mh-home-refresh .mh-hr-strip-cast{position:absolute;pointer-events:none;right:2px;bottom:0;width:46%;height:calc(100% + 14px);overflow:hidden;border-radius:0 0 8px 0}
+.mh-home-refresh .mh-hr-strip-cast img{position:absolute;filter:drop-shadow(0 2px 0 #0008)}
+.mh-home-refresh .mh-hr-strip-name{position:absolute;left:9px;top:50%;transform:translateY(-50%);display:grid;gap:2px;line-height:1.05;white-space:nowrap}
+.mh-home-refresh .mh-hr-strip-name small{font-size:11px;font-weight:800;color:var(--s-small)}
+.mh-home-refresh .mh-hr-strip-name b{font-size:clamp(13px,4.3cqw,20px);font-weight:950;letter-spacing:-.03em;text-shadow:0 2px 0 #000a}
+.mh-home-refresh .mh-hr-strip--case{--s-base:#3b2415;--s-edge:#c79a5b;--s-small:#f0cf98}
+.mh-home-refresh .mh-hr-strip--case .mh-hr-strip-name b{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.06em}
+.mh-home-refresh .mh-hr-strip--case .mh-hr-strip-cast img{right:0;top:0;height:150%;width:auto;max-width:none}
+.mh-home-refresh .mh-hr-strip--card{--s-base:#0f3a46;--s-edge:#6fc3cf;--s-small:#b9ebf0}
+.mh-home-refresh .mh-hr-strip--card .mh-hr-strip-cast{width:36%;overflow:visible}
+.mh-home-refresh .mh-hr-strip--card .mh-hr-strip-cast img{height:86%;width:auto;border-radius:3px;top:6px}
+.mh-home-refresh .mh-hr-strip--card .mh-hr-strip-cast img:nth-child(1){right:3px;transform:rotate(13deg)}
+.mh-home-refresh .mh-hr-strip--card .mh-hr-strip-cast img:nth-child(2){right:20px;transform:rotate(-7deg)}
+.mh-home-refresh .mh-hr-strip em[data-home-soon-badge]{position:absolute!important;inset:-8px auto auto 6px!important;font-size:11px!important}
+/* 助手がいる印の置き場(56-assistant-life-house.jsx が測って置く)。絵にも字にもかけない */
+.mh-home-refresh [data-home-face-spot]{position:absolute;pointer-events:none;width:28px;height:24px;right:6px;top:4px}
+.mh-home-refresh .mh-hr-posters [data-home-face-spot]{top:-11px;right:3px}
+.mh-home-refresh .mh-hr-strip [data-home-face-spot]{top:-12px;right:-2px}
+.mh-home-refresh .mh-hr-nav{position:relative;z-index:4;flex:none;min-width:0}
 /* 案内(チュートリアル)が指す所は、入っている段ごと暗幕より前に出して光らせる */
 .mh-home-refresh :is(.mh-hr-header,.mh-hr-news,.mh-hr-board,.mh-hr-nav):has(.is-tutorial-spot){z-index:90001;overflow:visible}
-.mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{position:relative;border-color:#fce7f3;border-radius:10px;filter:brightness(1.5) saturate(1.15);box-shadow:0 0 0 4px #f472b6,0 0 0 10px #f472b655,0 0 46px 12px #f472b6cc;animation:mhTutorialSpot 1.35s ease-in-out infinite}
-.mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot::before{content:'▼';position:absolute;left:50%;bottom:100%;margin-bottom:5px;transform:translateX(-50%);color:#fbcfe8;font-size:22px;line-height:1;text-shadow:0 0 10px #f472b6;pointer-events:none}
+.mh-home-refresh :is(.mh-hr-poster,.mh-hr-strip,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{position:relative;border-color:#fce7f3;border-radius:10px;filter:brightness(1.35) saturate(1.1);box-shadow:0 0 0 4px #f472b6,0 0 0 10px #f472b655,0 0 46px 12px #f472b6cc;animation:mhTutorialSpot 1.35s ease-in-out infinite}
+.mh-home-refresh :is(.mh-hr-poster,.mh-hr-strip,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot::before{content:'▼';position:absolute;left:50%;bottom:100%;margin-bottom:5px;transform:translateX(-50%);color:#fbcfe8;font-size:22px;line-height:1;text-shadow:0 0 10px #f472b6;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.mh-home-refresh .is-tutorial-spot{animation:none!important}}
-@container(max-aspect-ratio:1) and (max-width:400px) and (max-height:720px){
- .mh-home-refresh [data-home-raid-jack-wrap]{left:56%!important;top:48%!important}
-}
-@container(max-width:350px) and (max-height:620px){
- .mh-home-refresh [data-home-raid-jack-wrap]{left:80%!important;top:42%!important;width:172px!important;transform:translate(-50%,-50%) scale(.68)!important}
-}
+/* レイドの絵は押す物より後ろ */
+.mh-home-refresh [data-home-raid-jack-wrap]{z-index:2!important}
+/* 入れ物(container)自身には @container の決まりが効かないので、大きさごとの値は1つ中の要素に書く */
+@container(max-width:350px){.mh-home-refresh .mh-hr-tool em{left:17px}.mh-home-refresh>*{--hr-side:7px;--hr-cut:12px;--hr-pop:20px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 44px 44px;column-gap:0;padding-inline:5px 3px}.mh-home-refresh .mh-hr-header .mh-home-avatar{flex-basis:38px;width:38px;height:38px}.mh-home-refresh .mh-hr-header .mh-home-player{gap:6px}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,1fr) 90px;column-gap:4px}.mh-home-refresh .mh-hr-reward{width:56px;height:50px}.mh-home-refresh .mh-hr-reward img{width:28px;height:28px}.mh-home-refresh .mh-hr-reward[data-ready] img{width:32px;height:32px}}
+@container(max-aspect-ratio:1) and (max-height:720px){.mh-home-refresh>*{--hr-poster:clamp(134px,24cqh,170px);--hr-pop:20px}.mh-home-refresh .mh-hr-news .mh-home-band-view{height:58px}.mh-home-refresh .mh-hr-board.mh-home-dock{padding-top:2px}.mh-home-refresh [data-home-raid-jack-wrap]{top:42%!important;transform:translate(-50%,-50%) scale(.82)!important}}
+@container(max-aspect-ratio:1) and (min-height:621px) and (max-height:720px){.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{top:49%!important;transform:translate(-50%,-50%) scale(.6)!important}}
+@container(max-aspect-ratio:1) and (max-height:620px){.mh-home-refresh>*{--hr-poster:138px;--p-slab:58px}.mh-home-refresh .mh-hr-name span[data-hr-sub]{margin-top:3px}.mh-home-refresh .mh-hr-header{min-height:54px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{height:48px;min-height:48px}.mh-home-refresh [data-home-raid-jack-wrap]{top:41%!important;transform:translate(-50%,-50%) scale(.68)!important}}
+/* 広い縦(タブレット): 看板は中央に寄せて伸ばしすぎない */
+@container(min-width:600px) and (max-aspect-ratio:1.2){.mh-home-refresh>*{--p-slab:78px}.mh-home-refresh .mh-hr-posters.mh-home-dock-top,.mh-home-refresh .mh-hr-stories{width:min(100%,680px)!important;align-self:center}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 64px 72px}.mh-home-refresh .mh-hr-news{max-width:440px}}
+/* 横: 左の広場をあけ、遊ぶ物は右へ寄せる(横専用の組み直しは次の段) */
 @container(min-aspect-ratio:1.2) and (max-height:600px){
- .mh-home-refresh .mh-hr-board .mh-hr-stories,.mh-home-refresh .mh-hr-board .mh-hr-rewards{gap:5px}
- .mh-home-refresh .mh-hr-sign--small{height:46px}
- .mh-home-refresh [data-home-raid-jack-wrap]{left:calc(100% - min(520px,61%) + 183px)!important;top:46%!important;width:190px!important;transform:translate(-50%,-50%) scale(.8)!important}
+ .mh-home-refresh>*{--hr-poster:clamp(112px,33cqh,180px);--hr-pop:16px;--p-slab:64px}
+ .mh-home-refresh .mh-hr-posters>:nth-child(n){--p-size:26px}
+ .mh-home-refresh .mh-hr-page{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
+ .mh-home-refresh .mh-hr-header{min-height:52px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{height:48px;min-height:48px}.mh-home-refresh .mh-hr-header .mh-home-avatar{width:40px;height:40px;flex-basis:40px}
+ .mh-home-refresh .mh-hr-upper{width:min(39%,340px);grid-template-columns:minmax(0,1fr)}
+ .mh-home-refresh .mh-hr-news{grid-column:1}
+ .mh-home-refresh .mh-hr-ribbon{position:absolute;left:100%;top:0;margin:0 0 0 8px;flex-direction:row}
+ .mh-home-refresh .mh-hr-news .mh-home-band-view{height:58px}
+ .mh-home-refresh .mh-hr-board.mh-home-dock{position:absolute;right:var(--mh-sa-right,0px);bottom:0;width:min(560px,60%);margin:0;padding:0 8px 6px}
+ .mh-home-refresh .mh-hr-rewards{display:flex;bottom:calc(100% + var(--hr-pop) + 2px)}
+ .mh-home-refresh .mh-hr-reward{height:46px;width:58px}.mh-home-refresh .mh-hr-reward img,.mh-home-refresh .mh-hr-reward[data-ready] img{width:26px;height:26px;margin:0}
+ .mh-home-refresh .mh-hr-strip{height:44px}.mh-home-refresh .mh-hr-stories{margin-top:6px}
+ .mh-home-refresh .mh-hr-strip-name{display:flex;align-items:baseline;gap:4px}.mh-home-refresh .mh-hr-strip-name b{font-size:clamp(13px,2.4cqw,20px)}
+ .mh-home-refresh [data-home-raid-jack-wrap]{left:min(27%,240px)!important;top:62%!important;width:190px!important;transform:translate(-50%,-50%) scale(.74)!important}
 }
-@container(min-aspect-ratio:1.2) and (max-height:600px) and (max-width:740px){
- .mh-home-refresh [data-home-raid-jack-wrap]{left:calc(100% - min(520px,61%) + 174px)!important;transform:translate(-50%,-50%) scale(.7)!important}
-}
-/* 最も低い横(568×320 など): 縦2段の札が見出しの下に隠れるので横に並べる。レイドは置く所が無いので、イベントの帯から入ってもらう */
-@container(min-aspect-ratio:1.2) and (max-height:350px){
- .mh-home-refresh .mh-hr-board .mh-hr-stories{display:flex;gap:4px;justify-self:start}
- .mh-home-refresh .mh-hr-board .mh-hr-rewards{display:flex;gap:0;justify-self:end}
- .mh-home-refresh .mh-hr-stories .mh-hr-sign--small{width:70px}
- .mh-home-refresh .mh-hr-stories .mh-hr-sign-title b{font-size:10px}
- .mh-home-refresh .mh-hr-stories .mh-hr-sign-title small{display:none}
- .mh-home-refresh .mh-hr-rewards .mh-hr-reward{width:50px;min-width:50px}
- .mh-home-refresh .mh-hr-header-actions{max-width:92px}
- .mh-home-refresh [data-home-raid-jack-wrap]{display:none}
-}
+@container(min-aspect-ratio:1.2) and (min-height:351px) and (max-height:600px){.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{top:73%!important;transform:translate(-50%,-50%) scale(.56)!important}}
+@container(min-aspect-ratio:1.2) and (max-height:350px){.mh-home-refresh>*{--hr-poster:124px;--hr-pop:6px;--p-slab:48px}.mh-home-refresh .mh-hr-posters>:nth-child(n){--p-size:21px}.mh-home-refresh .mh-hr-strip-name b{font-size:13px}.mh-home-refresh .mh-hr-strip-name{display:grid;gap:1px}.mh-home-refresh .mh-hr-rewards{right:calc(100% + 4px);bottom:6px}.mh-home-refresh [data-home-raid-jack-wrap]{display:none}.mh-home-refresh .mh-hr-name span[data-hr-sub]{display:none}}
+@container(min-aspect-ratio:1.2) and (min-height:601px){.mh-home-refresh>*{--p-slab:78px}.mh-home-refresh .mh-hr-board.mh-home-dock{padding-inline:max(14px,calc(50% - 390px))}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,440px) 1fr}.mh-home-refresh .mh-hr-ribbon{justify-self:end}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 72px 80px}}
 `;
 
-/* HOMEだけ、正確な数は同じ桁欄へ。公開時の短縮式・端数処理は既存の compactCount。 */
-function HomeRefreshAmount({ value, label, isBP = false }) {
+/* HOMEだけ、正確な数は同じ欄へ。短縮式・端数処理は既存の compactCount。押すとダイヤとブリーダーポイントの両方が正確な数になる */
+function HomeRefreshWallet({ gold, breederPoints }) {
   const [open, setOpen] = React.useState(false);
   React.useEffect(() => {
     if (!open) return undefined;
     const timer = setTimeout(() => setOpen(false), 2500);
     return () => clearTimeout(timer);
   }, [open]);
-  const short = compactCount(value);
-  const number = Math.floor(Number(value));
-  const exact = (Number.isFinite(number) ? number : 0).toLocaleString();
-  const canShow = exact !== short;
-  const expanded = open && canShow;
-  const visible = expanded ? exact : short;
-  const cls = `mh-hr-money${isBP ? ' mh-hr-money--bp' : ''}`;
-  const children = <><span data-hr-label>{!isBP && <Gem size={11}/>} {label}</span><strong data-hr-value data-compact-count-exact={expanded ? '' : undefined} style={{ '--hr-number-len': visible.length }}>{visible}</strong></>;
-  if (!canShow) return <div className={cls} aria-label={`${label} ${visible}`}>{children}</div>;
-  return <button type="button" className={cls} data-compact-count={exact} aria-expanded={expanded}
-    aria-label={`${label} ${visible}。${expanded ? '短縮表示へ戻す' : '正確な値を見る'}`} onClick={() => setOpen(o => !o)}
+  const read = (value) => {
+    const short = compactCount(value), number = Math.floor(Number(value));
+    const exact = (Number.isFinite(number) ? number : 0).toLocaleString();
+    return { short, exact, more: exact !== short };
+  };
+  const g = read(gold), b = read(breederPoints);
+  const canShow = g.more || b.more, expanded = open && canShow;
+  const row = (x, isBP) => { const visible = expanded ? x.exact : x.short; return <span className={`mh-hr-money-row${isBP ? ' mh-hr-money-row--bp' : ''}`}>{isBP ? <Coins size={12}/> : <Gem size={15}/>}<b data-hr-value data-compact-count-exact={expanded ? '' : undefined} style={{ '--hr-number-len': visible.length }}>{visible}</b></span>; };
+  const children = <>{row(g, false)}{row(b, true)}</>;
+  const label = `ダイヤ ${expanded ? g.exact : g.short}・ブリーダーポイント ${expanded ? b.exact : b.short}`;
+  if (!canShow) return <div className="mh-hr-money" aria-label={label}>{children}</div>;
+  return <button type="button" className="mh-hr-money" data-compact-count={g.exact} aria-expanded={expanded}
+    aria-label={`${label}。${expanded ? '短縮表示へ戻す' : '正確な値を見る'}`} onClick={() => setOpen(o => !o)}
     onKeyDown={e => { if (e.key === 'Escape' && expanded) { e.stopPropagation(); setOpen(false); } }}>{children}</button>;
 }
 
-const HOME_REFRESH_ART = Object.freeze({
-  rhythm: { scene: 'images/home-refresh/cards/beat.webp', heroes: ['images/home-refresh/characters/kyuko-beat.webp', 'images/monsters/illumine.png'] },
-  battle: { scene: 'images/home-refresh/cards/battle.webp', heroes: ['images/home-refresh/characters/kiki-battle.webp', 'images/home-refresh/characters/battle-foe.webp'] },
-  case: { scene: 'images/home-refresh/cards/case.webp', heroes: ['images/home-refresh/characters/sorashido-case.webp'] },
-  card: { scene: 'images/home-refresh/cards/card.webp', heroes: ['images/card-battle/l/back.jpg', ASSISTANT_ENTRY_ART.sorashido] },
+// お知らせの絵(掲示板の紙)。前の「まわる矢印」は、読み直しのボタンに見えた
+const HomeNewsMark = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10v4h3l8 5V5L6 10zM18 9a4 4 0 0 1 0 6"/></svg>;
+// 人物・モンスターは、画面に出る大きさの約2.5〜3倍の写し(images/home-refresh/home/)を使う。作り直し: tools/image/home-refresh-small-art.js
+// 遊ぶ看板の絵と題字。題字は「モンヒロ」を小さく上に、遊びの名前を大きく。1文字ずつ包んで、遊びごとに並べ方を変える
+const HOME_REFRESH_POSTERS = Object.freeze({
+  rhythm: { scene: 'images/home-refresh/cards/beat.webp', cast: ['images/home-refresh/home/illumine.webp', 'images/home-refresh/home/kyuko.webp'], logo: 'ビート' },
+  battle: { scene: 'images/home-refresh/cards/battle.webp', cast: ['images/home-refresh/home/foe.webp', 'images/home-refresh/home/kiki.webp'], logo: 'バトル' },
+  success: { scene: 'images/home-refresh/cards/success.webp', cast: ['images/home-refresh/home/iblis.webp', 'images/home-refresh/home/mua.webp'], logo: 'サクセス' },
 });
-function HomeRefreshSign({ kind, name, label, sub, short = false, spot = '', children, ...button }) {
-  const art = HOME_REFRESH_ART[kind];
-  return <button type="button" className={`mh-hr-sign mh-hr-sign--${short ? 'small' : 'large'}${spot}`} aria-label={name} {...button}>
-    <span className="mh-hr-sign-land" aria-hidden="true"><img src={art.scene} alt="" draggable={false}/></span>
-    <span className="mh-hr-sign-pair" aria-hidden="true">{art.heroes.map((src, i) => <img key={src} className={kind === 'card' ? (i === 0 ? 'mh-hr-cardback' : 'mh-hr-sorashido') : undefined} src={src} alt="" draggable={false}/>)}</span>
-    <span className="mh-hr-sign-title"><b>{label}</b>{sub && <small>{sub}</small>}</span>
+const HomeRefreshPosterFace = ({ kind, sub }) => {
+  const art = HOME_REFRESH_POSTERS[kind];
+  return <>
+    <span className="mh-hr-plate" aria-hidden="true"><span><img src={art.scene} alt="" draggable={false}/></span></span>
+    <span className="mh-hr-cast" aria-hidden="true">{art.cast.map(src => <img key={src} src={src} alt="" draggable={false}/>)}</span>
+    <span className="mh-hr-name" aria-hidden="true"><small>モンヒロ</small><b className="mh-hr-logo" data-hr-logo>{[...art.logo].map((c, i) => <i key={i}>{c}</i>)}</b><span data-hr-sub>{sub}</span></span>
+    <span data-home-face-spot aria-hidden="true"/>
+  </>;
+};
+const HomeRefreshPoster = ({ kind, name, sub, spot = '', children, ...button }) => (
+  <button type="button" className={`mh-hr-poster mh-hr-poster--${kind}${spot}`} aria-label={name} {...button}>
+    <HomeRefreshPosterFace kind={kind} sub={sub}/>{children}
+  </button>
+);
+// 下の横長の2枚(事件簿・MFバトルカード)
+const HOME_REFRESH_STRIPS = Object.freeze({
+  case: { scene: 'images/home-refresh/cards/case.webp', cast: ['images/home-refresh/home/sorashido-case.webp'] },
+  card: { scene: 'images/home-refresh/cards/card.webp', cast: ['images/home-refresh/home/card-back.webp', 'images/home-refresh/home/card-back.webp'] },
+});
+const HomeRefreshStrip = ({ kind, name, small, label, children, ...button }) => {
+  const art = HOME_REFRESH_STRIPS[kind];
+  return <button type="button" className={`mh-hr-strip mh-hr-strip--${kind}`} aria-label={name} {...button}>
+    <span className="mh-hr-strip-land" aria-hidden="true"><img src={art.scene} alt="" draggable={false}/></span>
+    <span className="mh-hr-strip-cast" aria-hidden="true">{art.cast.map((src, i) => <img key={i} src={src} alt="" draggable={false}/>)}</span>
+    <span className="mh-hr-strip-name" aria-hidden="true"><small>{small}</small><b>{label}</b></span>
+    <span data-home-face-spot aria-hidden="true"/>
     {children}
   </button>;
-}
+};
 
 function HomeScreenV2({
   assistantBondUp, friendRequestCount = 0, breederIcon, breederLevel, breederName, breederPoints, gifts, gold,
@@ -1140,37 +1165,26 @@ function HomeScreenV2({
         {raidXmasVisible&&typeof onOpenRaidXmas==='function'?<HomeRaidJack key="raid-xmas" ev={RAID_EVENT_XMAS} eventId={raidXmasEventId} onOpen={onOpenRaidXmas}/>
           :raidJackVisible&&<HomeRaidJack eventId={raidJackEventId} onOpen={onOpenRaidJack}/>}
         <div className="mh-hr-page">
-          <div className="mh-hr-ribbon">
-            {/* 裏クイックは App の既存の浮き札をこの空きへ寄せる。停止中はここには何も描画しない。 */}
-            <span data-quick-anywhere-slot aria-hidden="true"/>
-            {typeof TimeOfDayClock==='function'&&<span data-home-top-clock data-quick-avoid><TimeOfDayClock home/></span>}
-          </div>
           <header className="mh-hr-header">
             <button type="button" className="mh-home-player relative" onClick={onOpenProfile} aria-label="プロフィールを開く">
               <HomeProfileIcon src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId}/>
-              <div className="mh-home-player-copy"><strong>{breederName}</strong></div>
-              {Number(friendRequestCount)>0&&<span data-home-friend-badge aria-label={`フレンド申請が${Number(friendRequestCount)}件届いています`} className="absolute -right-1 -top-2 flex h-6 min-w-[24px] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[12px] font-black text-white shadow-lg">{Math.min(99,Number(friendRequestCount))}</span>}
+              <div className="mh-home-player-copy"><strong data-long={[...String(breederName||'')].length>7?'':undefined}>{breederName}</strong>
+                <span className="mh-hr-level" data-long={String(breederLevel.level).length>=5?'':undefined}><span>Lv</span><strong>{breederLevel.level}</strong></span></div>
+              {Number(friendRequestCount)>0&&<span data-home-friend-badge aria-label={`フレンド申請が${Number(friendRequestCount)}件届いています`} className="absolute left-7 top-0 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-black text-white">{Math.min(99,Number(friendRequestCount))}</span>}
             </button>
-            <div className="mh-hr-level" data-long={String(breederLevel.level).length>=5?'':undefined}><span>ブリーダーLv</span><strong>{breederLevel.level}</strong></div>
-            <div className="mh-hr-values"><HomeRefreshAmount value={gold} label="ダイヤ"/><HomeRefreshAmount value={breederPoints} label="ブリーダーポイント" isBP/>
-              <div className="mh-hr-header-actions">
-                <button type="button" onClick={onOpenSettings} className={`mh-home-settings${spotClass('settings')}`} aria-label="設定"><Settings size={16}/>設定</button>
-                <button type="button" onClick={openChangelog} className="mh-home-update" aria-label="お知らせ"><RefreshCcw size={16}/>お知らせ
-                  {hasUnreadChangelog&&(homeChangelogCount>0?<em data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>:<em aria-label="未読あり">!</em>)}
-                </button>
-              </div>
-            </div>
+            <HomeRefreshWallet gold={gold} breederPoints={breederPoints}/>
+            <button type="button" onClick={onOpenSettings} className={`mh-hr-tool mh-home-settings${spotClass('settings')}`} aria-label="設定"><Settings size={22}/>設定</button>
+            <button type="button" onClick={openChangelog} className="mh-hr-tool mh-home-update" aria-label="お知らせ"><HomeNewsMark/>お知らせ
+              {hasUnreadChangelog&&(homeChangelogCount>0?<em data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>:<em aria-label="未読あり">!</em>)}
+            </button>
           </header>
+        <div className="mh-hr-upper">
+        <div className="mh-hr-ribbon">
+          {typeof TimeOfDayClock==='function'&&<span data-home-top-clock data-quick-avoid><TimeOfDayClock home/></span>}
+          {/* 裏クイックは App の既存の浮き札をこの空きへ寄せる。停止中はここには何も描画しない。 */}
+          <span data-quick-anywhere-slot aria-hidden="true"/>
+        </div>
         <section className="mh-hr-news" aria-label="助手と開催中のお知らせ">
-        {/* 仲良し度が上がった直後だけ、みゅあがそのことに触れる(HOMEを離れると元に戻る)。
-            設定「ホームの助手コメント」が「切」のときは、この枠ごと出さない(2026-11-17 あっくん) */}
-        {homeComment.on&&<div className={`mh-home-assistant${spotClass('assistant')}`}><AssistantBubble scene="home" condition={assistantBondUp?'bondUp':(masuMons.length===0?'firstRun':null)} compact menu={typeof onOpenAssistantChat==='function'?[{ key:'chat', label:'💬 おしゃべりする', onClick:onOpenAssistantChat, attr:{ 'data-home-assistant-chat':'' } }]:null}/>
-          {/* 「💬 おしゃべり」は吹き出しの中に重ねず、吹き出しを押したときのメニューに入れた(押し所が2つで違いが分からなかった。r1119-050 窓-36) */}
-          <HomeAssistantCommentToggle on/>
-          <HomePeerTalkMark/>
-        </div>}
-        {/* 「切」のときも、HOME から1押しで吹き出しを戻せる小さな顔のボタンを残す(r1119-081 社長「ホームの助手のオンオフはホーム上で出し入れできるようにして」) */}
-        {!homeComment.on&&<div className={`mh-home-assistant-fold${spotClass('assistant')}`}><HomeAssistantCommentToggle on={false} news={!!assistantBondUp||masuMons.length===0}/></div>}
         {/* イベントの札(r1126-088・追記3): 札1枚分の場所を左右に送る。並びと送り方は上の homeBandSlides */}
         {homeBandCount>0&&<div className="mh-home-band" data-home-band={homeBandSlides[homeBandShow]}>
           <div className="mh-home-band-view"
@@ -1199,34 +1213,44 @@ function HomeScreenV2({
             {homeBandCount>1&&<span className="mh-home-band-dots" data-home-band-dots>{homeBandSlides.map((k,i)=><button key={k} type="button" className={i===homeBandShow?'on':''} aria-label={`${i+1}枚目を見る`} onClick={e=>{e.stopPropagation();homeBandGo(i-homeBandShow);}}><i/></button>)}</span>}
           </div>
         </div>}
+        {/* 仲良し度が上がった直後だけ、みゅあがそのことに触れる(HOMEを離れると元に戻る)。
+            設定「ホームの助手コメント」が「切」のときは、この枠ごと出さない(2026-11-17 あっくん) */}
+        {homeComment.on&&<div className={`mh-home-assistant${spotClass('assistant')}`}><AssistantBubble scene="home" condition={assistantBondUp?'bondUp':(masuMons.length===0?'firstRun':null)} compact menu={typeof onOpenAssistantChat==='function'?[{ key:'chat', label:'💬 おしゃべりする', onClick:onOpenAssistantChat, attr:{ 'data-home-assistant-chat':'' } }]:null}/>
+          {/* 「💬 おしゃべり」は吹き出しの中に重ねず、吹き出しを押したときのメニューに入れた(押し所が2つで違いが分からなかった。r1119-050 窓-36) */}
+          <HomeAssistantCommentToggle on/>
+          <HomePeerTalkMark/>
+        </div>}
+        {/* 「切」のときも、HOME から1押しで吹き出しを戻せる小さな顔のボタンを残す(r1119-081 社長「ホームの助手のオンオフはホーム上で出し入れできるようにして」) */}
+        {!homeComment.on&&<div className={`mh-home-assistant-fold${spotClass('assistant')}`}><HomeAssistantCommentToggle on={false} news={!!assistantBondUp||masuMons.length===0}/></div>}
         </section>
+        </div>
         <div className="mh-home-dock mh-hr-board">
           {nextStep&&<button type="button" className="mh-home-nextstep" data-home-next-step={nextStep.n} onClick={nextStep.onTap} aria-label={`次にやること ${nextStep.n}/3 ${nextStep.title}`}>
             <span className="mh-home-nextstep-lab">次に<br/>やること<b>{nextStep.n}/3</b></span>
             <span className="mh-home-nextstep-body"><b>{['①','②','③'][nextStep.n-1]} {nextStep.title}</b><small>{nextStep.sub}</small></span>
             <i aria-hidden="true">›</i>
           </button>}
-          <div className="mh-hr-stories" aria-label="事件簿とMFバトルカード">
-            {caseOpen&&<HomeRefreshSign kind="case" name="モンヒロ事件簿" label="事件簿" sub="モンヒロ" short data-hr-case onClick={caseOpen}/>}
-            {cardBattleVisible&&typeof onOpenCardBattle==='function'&&<HomeRefreshSign kind="card" name="MFバトルカード" label="バトルカード" sub="MF" short data-home-fac="card" data-home-card-battle onClick={onOpenCardBattle}/>}
-            {!cardBattleVisible&&cardBattleTeaser&&typeof onOpenCardTeaser==='function'&&<HomeRefreshSign kind="card" name="MFバトルカード 近日公開" label="バトルカード" sub="MF" short data-home-fac="card" data-home-card-battle-teaser onClick={onOpenCardTeaser}>
-              <em data-home-soon-badge style={HOME_EVENT_BADGE_STYLE}>近日公開</em>
-            </HomeRefreshSign>}
-          </div>
           <div className="mh-hr-rewards" data-home-side-pair aria-label="ミッションとギフト">
-            <button type="button" onClick={openMissions} className={`mh-hr-reward${spotClass('reward')}`} data-home-side-mission aria-label={homeMissionCount>0?`ミッション(受け取れる物${homeMissionCount}件)`:'ミッション'}>
-              <img src="images/home-refresh/ui/mission.webp" alt="" draggable={false}/><span>ミッション</span>{homeMissionCount>0&&<em>{Math.min(99,homeMissionCount)}</em>}
+            <button type="button" onClick={openMissions} data-ready={homeMissionCount>0?'':undefined} className={`mh-hr-reward${spotClass('reward')}`} data-home-side-mission aria-label={homeMissionCount>0?`ミッション(受け取れる物${homeMissionCount}件)`:'ミッション'}>
+              <img src="images/home-refresh/home/mission.webp" alt="" draggable={false}/><span>ミッション</span>{homeMissionCount>0&&<em>{Math.min(99,homeMissionCount)}</em>}
             </button>
-            <button type="button" onClick={openGiftBox} className={`mh-hr-reward${spotClass('reward')}`} data-home-side-gift aria-label={homeGiftCount>0?`ギフト(受け取れる物${homeGiftCount}件)`:'ギフト'}>
-              <img src="images/home-refresh/ui/gift.webp" alt="" draggable={false}/><span>ギフト</span>{homeGiftCount>0&&<em>{Math.min(99,homeGiftCount)}</em>}
+            <button type="button" onClick={openGiftBox} data-ready={homeGiftCount>0?'':undefined} className={`mh-hr-reward${spotClass('reward')}`} data-home-side-gift aria-label={homeGiftCount>0?`ギフト(受け取れる物${homeGiftCount}件)`:'ギフト'}>
+              <img src="images/home-refresh/home/gift.webp" alt="" draggable={false}/><span>ギフト</span>{homeGiftCount>0&&<em>{Math.min(99,homeGiftCount)}</em>}
             </button>
           </div>
-          <div className="mh-home-dock-row mh-home-dock-top" aria-label="遊ぶ">
-            <HomeRefreshSign kind="rhythm" name={RHYTHM_MODE_PUBLIC_RELEASE?'モンヒロビート':'モンヒロビート（準備中）'} label="モンビー" sub={RHYTHM_MODE_PUBLIC_RELEASE?'リズムで遊ぶ':'準備中'} data-home-fac="rhythm" onClick={onOpenRhythm}>
-              {homeRhythmEventOpen&&<em data-home-event-badge className="mh-home-event-badge" style={HOME_EVENT_BADGE_STYLE}><i className="mh-home-event-badge-shine" aria-hidden="true"/>開催中</em>}
-            </HomeRefreshSign>
-            <HomeRefreshSign kind="battle" name="モンヒロバトル" label="モンバト" sub="バトルに挑む" spot={spotClass('battle')} data-home-fac="battle" onClick={onOpenBattle}/>
-            {successEntry}
+          <div className="mh-hr-posters mh-home-dock-row mh-home-dock-top" aria-label="遊ぶ">
+            <HomeRefreshPoster kind="rhythm" name={RHYTHM_MODE_PUBLIC_RELEASE?'モンヒロビート':'モンヒロビート（準備中）'} sub={RHYTHM_MODE_PUBLIC_RELEASE?'音ゲー':'準備中'} data-home-fac="rhythm" onClick={onOpenRhythm}>
+              {homeRhythmEventOpen&&<em data-home-event-badge className="mh-home-event-badge" style={HOME_EVENT_BADGE_STYLE}>開催中</em>}
+            </HomeRefreshPoster>
+            <HomeRefreshPoster kind="battle" name="モンヒロバトル" sub="カードで挑戦" spot={spotClass('battle')} data-home-fac="battle" onClick={onOpenBattle}/>
+            {successEntry&&React.isValidElement(successEntry)?React.cloneElement(successEntry,{face:<HomeRefreshPosterFace kind="success" sub="モンスター育成"/>}):successEntry}
+          </div>
+          <div className="mh-hr-stories" aria-label="事件簿とMFバトルカード">
+            {caseOpen&&<HomeRefreshStrip kind="case" name="モンヒロ事件簿" small="モンヒロ" label="事件簿" data-hr-case onClick={caseOpen}/>}
+            {cardBattleVisible&&typeof onOpenCardBattle==='function'&&<HomeRefreshStrip kind="card" name="MFバトルカード" small="MF" label="バトルカード" data-home-fac="card" data-home-card-battle onClick={onOpenCardBattle}/>}
+            {!cardBattleVisible&&cardBattleTeaser&&typeof onOpenCardTeaser==='function'&&<HomeRefreshStrip kind="card" name="MFバトルカード 近日公開" small="MF" label="バトルカード" data-home-fac="card" data-home-card-battle-teaser onClick={onOpenCardTeaser}>
+              <em data-home-soon-badge style={HOME_EVENT_BADGE_STYLE}>近日公開</em>
+            </HomeRefreshStrip>}
           </div>
         </div>
         </div>

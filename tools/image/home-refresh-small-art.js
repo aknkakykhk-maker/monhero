@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+// HOME の看板で使う人物・モンスターの絵を、画面に出る大きさの約2.5〜3倍まで縮めた写しを作る(HOME の絵の展開メモリを増やさないため・2026-12-22 ホーム刷新)。
+//   node tools/image/home-refresh-small-art.js          写しを作り直す(元の絵は変えない)
+//   node tools/image/home-refresh-small-art.js --check  元の絵から作った写しがそろっているか(縦横比が同じ・大きすぎない)
+'use strict';
+const fs = require('fs'), path = require('path');
+const sharp = require(path.join(__dirname, '..', 'node_modules', 'sharp'));
+const IMG = path.join(__dirname, '..', '..', 'monster-hero', 'images');
+const OUT = 'home-refresh/home';
+// [写しの名前, 元の絵(@ は配信しない置き場 tools/art-sources/), 写しの高さ]
+const LIST = [
+  ['kyuko', 'home-refresh/characters/kyuko-beat.webp', 500], ['illumine', 'monsters/illumine.png', 310],
+  ['kiki', 'home-refresh/characters/kiki-battle.webp', 470], ['foe', '@home-refresh/battle-foe.webp', 280],
+  ['mua', 'assistant/fullbody-view/mua.webp', 530], ['iblis', 'monsters/iblis.png', 290],
+  ['sorashido-case', 'home-refresh/characters/sorashido-case.webp', 270], ['card-back', 'card-battle/l/back.jpg', 200],
+  ['nav-mb', '@home-refresh/nav/mb.webp', 128], ['nav-market', '@home-refresh/nav/market.webp', 128], ['nav-home', '@home-refresh/nav/home.webp', 128], ['nav-temple', '@home-refresh/nav/temple.webp', 128], ['nav-assistant', '@home-refresh/nav/assistant.webp', 128],
+  ['mission', '@home-refresh/mission.webp', 128], ['gift', '@home-refresh/gift.webp', 128],
+];
+(async () => {
+  let ng = 0;
+  fs.mkdirSync(path.join(IMG, OUT), { recursive: true });
+  for (const [name, src, height] of LIST) {
+    const from = src[0] === '@' ? path.join(__dirname, '..', 'art-sources', src.slice(1)) : path.join(IMG, src), to = path.join(IMG, OUT, `${name}.webp`);
+    if (!process.argv.includes('--check')) await sharp(from).resize({ height, kernel: 'lanczos3' }).webp({ quality: 92, alphaQuality: 100, effort: 6 }).toFile(to);
+    if (!fs.existsSync(to)) { console.log(`NG: 写しが無い — ${name}`); ng++; continue; }
+    const a = await sharp(from).metadata(), b = await sharp(to).metadata();
+    const ok = b.height === height && Math.abs(a.width / a.height - b.width / b.height) < 0.01;
+    if (!ok) ng++;
+    console.log(`${ok ? 'OK' : 'NG'}: ${name} ${a.width}×${a.height} → ${b.width}×${b.height}(${Math.round(fs.statSync(to).size / 1024)}KB)`);
+  }
+  process.exit(ng ? 1 : 0);
+})();
