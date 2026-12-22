@@ -17,6 +17,8 @@ const battleFxBoostKindOf = (attackerId, skillName, unique) => {
   if (!skillAttackThemeOf(attackerId, skillName, !!unique)) { const m = ALL_PLAYER_MONSTERS[(slot && slot.monId) || attackerId]; if (m && m.atkMotion && m.atkMotion !== 'default') return null; }
   const theme = themedAttackKindOf(anim, attackerId), elem = theme === 'fire' ? 'fire' : theme ? battleFxRenewElemOf(theme) : null;
   if (elem !== 'fire' && elem !== 'bolt') return null;
+  // ★炎・雷を属性でひとまとめに当てる作りは止めている(社長 2026-12-22「全部属性チックになってるのが気になった」)。技ごとの「動きの型 + 味付け」へ作り直すまでは、測る道具だけが使う
+  if (!(typeof window !== 'undefined' && window.__mhBattleFxBoostElement === true)) return null;
   // 当たりの形は技の順番で3通りに分ける(どの技も同じ形にしない)
   const i = slot ? slot.index : 0;
   return { kind: elem, key: theme, v: i % 3, seed: i };
@@ -47,6 +49,7 @@ const battleFxBoostPlanOf = ({ mon, slotIndex, attackerSkill, unique, motionMs, 
   if (!info || !battleFxBoostSetsOf(info).length || !battleFxBoostSetsOf(info).every((s) => r.hasSet(s.name))) return null;
   const me = battleFxBoostActorKey(mon);
   if (!r.actorOf(me) || (info.kind === 'floriel' && !r.actorOf(`${me}|after`))) return null; // 使う子の絵がまだなら今までの演出
+  if (!BATTLE_FX_BOOST_TRIAL.next()) return null; // デバッグの新旧の比べ。ふつうはいつも真
   const T = (unique ? 650 : 0) + motionMs + 550, hit = battleFxBoostHitMs(info, unique);
   if (hit > T - 250) return null;
   return { id: ++battleFxBoostSeq, ...info, unique: !!unique, slotIndex, me, after: mon.id === 'Floriel', T, hit, rest: T - hit, rate };
@@ -79,6 +82,7 @@ const battleFxBoostBake = async (mon, src, size) => {
 const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', eco = false }) => {
   const cvRef = React.useRef(null), shadeRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
   const usable = BATTLE_FX_BOOST.usable({ load, eco });
+
 
   // 開く・手放す。軽さの設定を途中で変えたときも、ここで手放す
   React.useLayoutEffect(() => {
@@ -204,7 +208,7 @@ const BattleFxBoostStage = ({ anim, slots, hand, enemyArt = '', load = 'RICH', e
 // 会心の「CRITICAL!」。数字のすぐ上に置く(71 の数字の札の中)
 const BattleFxBoostCritical = () => (
   <div data-boost-critical aria-hidden="true">
-    <style>{`[data-boost-critical]{font:italic 900 min(32px,24cqh,9.6cqw)/1 "Arial Black",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;margin-bottom:-.12em;color:#fcd34d;-webkit-text-stroke:.24em #160702;paint-order:stroke fill;animation:mhBoostCrit 170ms ease-out both}
+    <style>{`[data-boost-critical]{font:italic 900 min(32px,24cqh,9.6cqw)/1 "Arial Black",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;margin-bottom:.06em;color:#fcd34d;-webkit-text-stroke:.24em #160702;paint-order:stroke fill;animation:mhBoostCrit 170ms ease-out both}
 [data-boost-critical]>b{display:block;font:inherit;background:linear-gradient(180deg,#fffbe0 12%,#fde047 48%,#f59e0b 53%,#fbbf24 90%);-webkit-background-clip:text;background-clip:text}
 @keyframes mhBoostCrit{0%{opacity:0;transform:rotate(-3deg) scale(1.25)}55%{opacity:1;transform:rotate(-3deg) scale(.95)}100%{transform:rotate(-3deg) scale(1)}}
 [data-boost-critical]{transform:rotate(-3deg)}@media (prefers-reduced-motion: reduce){[data-boost-critical]{animation:none}}`}</style>

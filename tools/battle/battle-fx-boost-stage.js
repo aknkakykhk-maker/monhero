@@ -39,7 +39,7 @@ async function openBoostBattle({ port, boost = true, viewport = { width: 390, he
   const ctx = await browser.newContext({ viewport, hasTouch: true, isMobile: true, deviceScaleFactor: dpr }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-  await ctx.addInitScript(([pairs, b, s]) => { if (b) { window.__mhBattleFxBoostPreview = true; window.__mhBattleFxBoostSoft = s; } for (const [k, v] of Object.entries(pairs)) localStorage.setItem(k, v); }, [{
+  await ctx.addInitScript(([pairs, b, s]) => { window.__mhBattleFxBoostSoft = s; window.__mhBattleFxBoostElement = true; if (b) window.__mhBattleFxBoostPreview = true; for (const [k, v] of Object.entries(pairs)) localStorage.setItem(k, v); }, [{
     mh_breeder_name: '"検査ブリーダー"', mh_breeder_icon: '"🐣"', mh_onboarded: 'true', mh_tutorial_seen_v1: 'true', mh_battle_tutorial_seen_v1: 'true', mh_battle_tutorial_guide_shown_v1: 'true', mh_masu_migrated: 'true',
     mh_inherited_unique_level_compensation_v1: 'true', mh_inherited_unique_level_compensation_pending_v1: 'false', ...storage }, boost, soft]);
   if (clock) await page.clock.install();

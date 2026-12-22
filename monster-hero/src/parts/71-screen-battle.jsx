@@ -3372,7 +3372,7 @@ function BattleScreen({
     //   直し方: 1発ずつの数字は4発以上なら2列、「合計」はその下の段に1つで横いっぱい。2段目からは上に .28em あけ(弾んでも届かない)、
     //   大きさは「敵の段の高さ ÷ 段の数」まで縮める(cqh)。1段目は敵の円の上の札(通常攻撃!など)の下から始める
     // 会心の「CRITICAL!」(技の演出の強化・公開の印が入のときだけ)。数字が1列のとき、いちばん新しい会心の数字のすぐ上へ出す
-    const boostCritical=typeof battleFxBoostOn==='function'&&battleFxBoostOn()&&!liteBattleView&&enemyPopups.length>0&&enemyPopups.length<=3&&battleFeelTierOf(enemyPopups[enemyPopups.length-1].text)==='crit';
+    const boostCritical=typeof battleFxBoostOn==='function'&&battleFxBoostOn()&&!liteBattleView&&!enemyNoticeShown&&enemyPopups.length>0&&enemyPopups.length<=3&&battleFeelTierOf(enemyPopups[enemyPopups.length-1].text)==='crit';
     const isSumPopup=(p)=>/^合計/.test(String(p.text||''));
     const hitPopups=enemyPopups.filter(p=>!isSumPopup(p));
     const popupCols=!liteBattleView&&hitPopups.length>=4?2:1;
@@ -3412,6 +3412,7 @@ function BattleScreen({
           {/* 技詳細パネルはmain外(画面直下)に移動して、ムー画像と同階層でz-index勝負させる */}
         </main>
         {/* 強化した技の演出(24-battle-fx-boost-stage.jsx)。公開の印が切のあいだは何も置かない */}
+        <BattleFxBoostTrialPanel anim={attackAnim}/>
         <BattleFxBoostStage anim={attackAnim} slots={slots} enemyArt={enemy?.imgUrl||''} hand={hand} load={fxLoad} eco={!!(ecoBattleView||liteBattleView)}/>
         {/* 間合いバー(2026-09-22 ユーザー依頼「タクティクスバトルのUIレイアウトを良くしたい」)。
             ★このモードの核は「敵と自分がどの間合いにいるか」なのに、敵の間合いは名前の横のバッジ、

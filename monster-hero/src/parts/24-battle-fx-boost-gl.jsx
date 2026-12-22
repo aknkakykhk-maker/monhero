@@ -9,6 +9,7 @@ const BATTLE_FX_BOOST_QUADS = 8000;               // 1コマに置ける四角�
 const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・色の濃さと下を隠す濃さ2・角度で見せる4・色1(4バイト)
 
 const battleFxBoostOn = () => (typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true)
+  || (typeof BATTLE_FX_BOOST_TRIAL !== 'undefined' && BATTLE_FX_BOOST_TRIAL.mode !== '') // デバッグ画面で選んだ端末だけ
   || (typeof window !== 'undefined' && window.__mhBattleFxBoostPreview === true);
 
 // 使い終わった WebGL を手放す。★先に canvas を 1×1 にする(iPhone は loseContext だけだと描き込み先の面が残る)
