@@ -54,6 +54,13 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_deinos_phainein_v1', type:'content' },
   },
   {
+    date: "2026-12-22 07:35", type:'fix', group:'ui', title:'一部の画面で、文が言葉の途中で折れないようになりました', status:'new',
+    items:[
+      'モンヒロビートのモード選びで、マスモンを呼べるお知らせや、待っている人の案内が、細い画面でも読みやすく並ぶようになりました。',
+      'MFバトルカードの結果で、ドラの台詞の「。」だけが次の行に落ちることがなくなりました。',
+    ],
+  },
+  {
     date: "2026-12-22 06:51", seenAliases:['update-5v9jol'], type:'update', group:'rhythm', title:'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', status:'new', helpId:'rhythm-options',
     items:[
       '■曲を続けて遊ぶとき',
