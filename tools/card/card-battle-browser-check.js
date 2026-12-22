@@ -86,6 +86,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const page = await browser.newPage({ viewport: { width: VW, height: VH } });
     lastPage = page;
     page.on('pageerror', (e) => errors.push(String(e)));
+    // サーバーの返事は空にする。本物のランキングを読むと、返事が遅い回だけ控え(mh_ranking_cache)が対戦中に書かれて ⑧ が落ちていた(2026-12-23)
+    await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__cardSeeded')) return;
       sessionStorage.setItem('__cardSeeded', '1');
@@ -289,6 +291,46 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await shot(page, '03-foe');
     await page.locator('[data-card-start]').click(); await page.locator('[data-card-deck-pick-go]').click(); // 対戦の前のデッキ選び(前に使ったデッキが選ばれている)
     await page.locator('[data-card-battle]').waitFor({ timeout: 20000 });
+    // ⑲ まんなかの吹き出しと記録が切れない(2026-10-25 社長の実機「コメントが切れてる」)。
+    //   iPhone の字(ヒラギノ)は行が高いので、まんなかの字の行の高さを 1.6 にして、実機より厳しめの条件で測る
+    const tallStage = () => page.addStyleTag({ content: '[data-card-stage], [data-card-stage] * { line-height: 1.6 !important; }' });
+    const stageClip = new Set(); const fitSeen = new Set(); let stageSamples = 0, stageBubbleSamples = 0, logSheetOpened = false;
+    const measureStage = async () => {
+      const r = await page.evaluate(() => {
+        const st = document.querySelector('[data-card-stage]'); if (!st) return null;
+        const sb = st.getBoundingClientRect(); const out = [];
+        const inside = (el, name) => { if (!el) return; const b = el.getBoundingClientRect(); if (b.top < sb.top - 1) out.push(`${name}の上が切れる(${Math.round(sb.top - b.top)}px)`); if (b.bottom > sb.bottom + 1) out.push(`${name}の下が切れる(${Math.round(b.bottom - sb.bottom)}px)`); };
+        const bubble = st.querySelector('[data-card-bubble]'), log = st.querySelector('[data-card-log]');
+        inside(bubble, '吹き出し'); inside(log, '記録');
+        if (log && log.lastElementChild) inside(log.lastElementChild, '記録の最後の行');
+        // 相手のターンの見せ方(2026-10-25 案A・B・C): 帯・札・大きいカードの文・まとめ・記録の字が、画面の外へ出ず・箱からはみ出さない
+        const W = window.innerWidth, H = window.innerHeight; const seen = [];
+        document.querySelectorAll('[data-card-fit]').forEach((el) => {
+          const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
+          const name = el.closest('[data-card-turn-banner]') ? '番の帯' : el.closest('[data-card-big]') ? '大きいカードの文' : el.closest('[data-card-turn-summary]') ? 'まとめ' : el.closest('[data-card-log-sheet]') ? '記録の一覧' : el.closest('[data-card-action]') ? '技の帯の札' : 'ほか';
+          seen.push(name);
+          const scroller = el.closest('.overflow-y-auto');
+          // 番の帯(2026-10-26 案A)は横いっぱいの帯が左から流れて右へ抜ける動きなので、写りの箱はずっと横へずれている。
+          //   動かない外の枠(inset-0)が画面の中か、名前の字が帯の幅に入るかを、動きを除いた並びの箱で測る
+          const sweep = el.closest('[data-card-turn-banner]');
+          if (sweep) {
+            const o = sweep.getBoundingClientRect(); const nm = el.querySelector('[data-card-turn-name]');
+            if (o.left < -1 || o.right > W + 1 || o.top < -1 || o.bottom > H + 1) out.push(`${name}が画面の外`);
+            if (nm && (nm.scrollWidth > nm.clientWidth + 1 || nm.offsetWidth > el.clientWidth + 1)) out.push(`${name}の字が横に切れる(「${nm.textContent.slice(0, 12)}」)`);
+            return;
+          }
+          if (!scroller && (b.left < -1 || b.right > W + 1 || b.top < -1 || b.bottom > H + 1)) out.push(`${name}が画面の外`);
+          if (el.scrollWidth > el.clientWidth + 1) out.push(`${name}の字が横に切れる(「${el.textContent.slice(0, 12)}」)`);
+        });
+        return { out, bubble: !!bubble, seen };
+      }).catch(() => null);
+      if (!r) return; stageSamples += 1; if (r.bubble) stageBubbleSamples += 1; r.out.forEach((x) => stageClip.add(x)); (r.seen || []).forEach((x) => fitSeen.add(x));
+    };
+    // 必ず出る台詞は、この始まりのひとことだけ(あとは山場でしか出ないので、山場の無い試合だと1度も測れずに落ちていた・2026-12-23)。
+    //   ㉒ が消えるまで見ているあいだに、並べて ⑲ も測る。行の高い字は、測り終えたら外す(あとの重なりの確かめに混ぜない)
+    const tallAtStart = await tallStage();
+    let startWatching = true;
+    const startMeasure = (async () => { while (startWatching) { await measureStage(); await page.waitForTimeout(200); } })();
     // ㉒ 始まりの台詞は、相手が先に動いても、字の数で決めた時間(最低 3 秒)は出ている(2026-10-27 社長「すぐ流れる。とくに開始のとき」)
     const startTalk = await page.evaluate(async () => {
       const t0 = performance.now();
@@ -302,6 +344,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       }
       return first ? { ...first, shown: Math.round(performance.now() - first.at), still: true } : null;
     });
+    startWatching = false; await startMeasure; await tallAtStart.evaluate((el) => el.remove());
     check('㉒ 始まりの台詞が、読む前に消えない(字の数で決めた時間は出ている)', !!startTalk && (startTalk.ms >= 3000 && (startTalk.still || startTalk.shown >= startTalk.ms - 300)), JSON.stringify(startTalk));
     const hand = await page.locator('[data-card-hand-card]').count();
     const mons = await page.locator('[data-card-mon]').count();
@@ -336,41 +379,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       await page.mouse.up();
       return glow;
     };
-    // ⑲ まんなかの吹き出しと記録が切れない(2026-10-25 社長の実機「コメントが切れてる」)。
-    //   iPhone の字(ヒラギノ)は行が高いので、まんなかの字の行の高さを 1.6 にして、実機より厳しめの条件で測る
-    await page.addStyleTag({ content: '[data-card-stage], [data-card-stage] * { line-height: 1.6 !important; }' });
-    const stageClip = new Set(); const fitSeen = new Set(); let stageSamples = 0, stageBubbleSamples = 0, logSheetOpened = false;
-    const measureStage = async () => {
-      const r = await page.evaluate(() => {
-        const st = document.querySelector('[data-card-stage]'); if (!st) return null;
-        const sb = st.getBoundingClientRect(); const out = [];
-        const inside = (el, name) => { if (!el) return; const b = el.getBoundingClientRect(); if (b.top < sb.top - 1) out.push(`${name}の上が切れる(${Math.round(sb.top - b.top)}px)`); if (b.bottom > sb.bottom + 1) out.push(`${name}の下が切れる(${Math.round(b.bottom - sb.bottom)}px)`); };
-        const bubble = st.querySelector('[data-card-bubble]'), log = st.querySelector('[data-card-log]');
-        inside(bubble, '吹き出し'); inside(log, '記録');
-        if (log && log.lastElementChild) inside(log.lastElementChild, '記録の最後の行');
-        // 相手のターンの見せ方(2026-10-25 案A・B・C): 帯・札・大きいカードの文・まとめ・記録の字が、画面の外へ出ず・箱からはみ出さない
-        const W = window.innerWidth, H = window.innerHeight; const seen = [];
-        document.querySelectorAll('[data-card-fit]').forEach((el) => {
-          const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
-          const name = el.closest('[data-card-turn-banner]') ? '番の帯' : el.closest('[data-card-big]') ? '大きいカードの文' : el.closest('[data-card-turn-summary]') ? 'まとめ' : el.closest('[data-card-log-sheet]') ? '記録の一覧' : el.closest('[data-card-action]') ? '技の帯の札' : 'ほか';
-          seen.push(name);
-          const scroller = el.closest('.overflow-y-auto');
-          // 番の帯(2026-10-26 案A)は横いっぱいの帯が左から流れて右へ抜ける動きなので、写りの箱はずっと横へずれている。
-          //   動かない外の枠(inset-0)が画面の中か、名前の字が帯の幅に入るかを、動きを除いた並びの箱で測る
-          const sweep = el.closest('[data-card-turn-banner]');
-          if (sweep) {
-            const o = sweep.getBoundingClientRect(); const nm = el.querySelector('[data-card-turn-name]');
-            if (o.left < -1 || o.right > W + 1 || o.top < -1 || o.bottom > H + 1) out.push(`${name}が画面の外`);
-            if (nm && (nm.scrollWidth > nm.clientWidth + 1 || nm.offsetWidth > el.clientWidth + 1)) out.push(`${name}の字が横に切れる(「${nm.textContent.slice(0, 12)}」)`);
-            return;
-          }
-          if (!scroller && (b.left < -1 || b.right > W + 1 || b.top < -1 || b.bottom > H + 1)) out.push(`${name}が画面の外`);
-          if (el.scrollWidth > el.clientWidth + 1) out.push(`${name}の字が横に切れる(「${el.textContent.slice(0, 12)}」)`);
-        });
-        return { out, bubble: !!bubble, seen };
-      }).catch(() => null);
-      if (!r) return; stageSamples += 1; if (r.bubble) stageBubbleSamples += 1; r.out.forEach((x) => stageClip.add(x)); (r.seen || []).forEach((x) => fitSeen.add(x));
-    };
+    // ⑲ ここからは、まんなかの字を行の高い字にしたまま進める
+    await tallStage();
     const fitShots = new Set();
     let sumChip = null;   // 相手の番のまとめの1行(出たときだけ見る)
     const deadline = Date.now() + 150000;
@@ -396,9 +406,11 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           return { h: Math.round(c.height), over };
         });
         if (SHOT) await shot(page, '44a-turn-summary-chip');
-        await page.locator('[data-card-turn-summary-chip]').click().catch(() => {});
-        await page.waitForTimeout(300);
-        sumChip.opened = await page.locator('[data-card-turn-summary]').count();
+        await page.locator('[data-card-turn-summary-chip]').click({ timeout: 5000 }).catch(() => {});
+        // 開いた窓は、カードの大写しが出るあいだは隠れる(消えればまた出る)。0.3秒後の1回だけ見ると、隠れた時に「開かない」と数えていた(2026-12-23)。
+        //   見えて測れるまで待つ。押しても開かなければ、8秒待っても出ないので落ちる
+        for (let i = 0; i < 80 && !fitSeen.has('まとめ'); i++) { await measureStage(); if (!fitSeen.has('まとめ')) await page.waitForTimeout(100); }
+        sumChip.opened = fitSeen.has('まとめ') ? 1 : 0;
         if (SHOT) await shot(page, '44-turn-summary');
       }
       (await page.locator('[data-card-pose]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card-pose')))).forEach((x) => poseSeen.add(x));
@@ -609,7 +621,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     //   mh_assistant_life_diary_v1 … カード部屋の対戦のあと「今日あったこと」へ1行足す(その日の末尾に追記・同じ日の行は消さない) /
     //   mh_assistant_life_rhythm_v1 … 生活のリズム(誘って遊んだ) / mh_assistant_peer_talk_log_v1・mh_assistant_peer_seen14_v1・mh_assistant_peer_talk_day_v1 … カード中の助手の掛け合いの記録
     // 助手ライフ・助手どうしの掛け合いは、時間帯が変わる時刻などに自分で mh_assistant_* を書く(日記・生活のリズム・掛け合いの記録)。カードの保存とは関係ないので数えない(2026-11-11 部長ソランド)
-    const OWN_WRITERS = /^mh_assistant_/;
+    //   mh_alf_masmon_share_sent_v1 … 助手ライフのフレンドへ見せるマスモンを送った印(56-assistant-life-friend-masmon-share。同じく時間で自分で書く・2026-12-23)
+    const OWN_WRITERS = /^mh_(assistant_|alf_masmon_share_sent_v1$)/;
     const OTHER_OK = new Set(['mh_screen_trail_v1']);
     const changed = Object.keys(before).filter((k) => !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k) && before[k] !== after.all[k]);
     check('⑧ カードバトル以外の保存キーを書き換えていない(ビートPの残高を除く)', changed.length === 0, changed.join(', '));
