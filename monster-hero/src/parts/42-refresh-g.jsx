@@ -208,6 +208,8 @@ ${RG} [data-card-head-turn]{border-radius:8px}
 ${RG} [data-card-head-turn].bg-amber-300{background:linear-gradient(#fff6,#fff0 40%,#0003),var(--rf-st,none) 0 0/240px,#e2b048;color:#2f1b02;box-shadow:inset 0 0 0 1.5px #6b430f,0 0 0 1px #0a0d0c}
 ${RG} [data-card-head-turn].bg-slate-500\\/25{background:linear-gradient(#fff3,#fff0 40%,#0004),var(--rf-st,none) 0 0/240px,#9c372c;color:#fff1e6;box-shadow:inset 0 0 0 1.5px #ff9d8c,0 0 0 1px #0a0d0c}
 ${RG} [data-rg-phase="guard"] [data-card-head-turn]:not([data-card-pvp-signal]):not(.bg-rose-500){background:linear-gradient(#fff6,#fff0 40%,#0003),var(--rf-st,none) 0 0/240px,#69bdf0;color:#052338;box-shadow:inset 0 0 0 1.5px #0b4a70,0 0 0 1px #0a0d0c}
+/* いちばん小さい横(568×320): 高さが足りないので帯は元の高さ。真ん中を詰めて、自分の帯まで画面に入れる(今の見た目では半分切れている) */
+${rgTiny('R [data-card-battle] [data-card-head]{height:36px}R [data-card-battle] [data-card-foe-head]{min-height:36px}R [data-card-battle] [data-card-me-head]{min-height:28px}R [data-card-battle] [data-card-stage]{min-height:36px}R [data-card-log]>div>div{white-space:normal!important;font-size:11px!important}')}
 /* 1体 = 1枚の札。名前・ライフ・地上/空中は、景色に負けない濃い帯へ */
 ${RG} [data-card-floor]{background:none!important;box-shadow:none!important}
 ${RG} [data-card-mon]{--rim:var(--foe);border-radius:11px;background:linear-gradient(#3a0f0bd9,#1f0a08d1);box-shadow:inset 0 0 0 2px var(--rim),inset 0 0 0 4px #0a0605a6,0 3px 7px #0009}
@@ -238,6 +240,12 @@ ${RG} [data-rg-phase="foe"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ff8d7a,0 0
 ${RG} [data-rg-phase="me"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ffd96a,0 0 0 4px #0a0d0c,0 0 18px 6px #ffb52e80}
 ${RG} [data-rg-phase="guard"] [data-card-vs-mark]{box-shadow:0 0 0 2px #a8e2ff,0 0 0 4px #0a0d0c,0 0 18px 6px #45b8ff99}
 ${RG} [data-card-stage]:is(:has([data-card-log]:not([data-card-log-empty])),:has([data-card-action]),:has([data-card-turn-summary-chip]),:has([data-card-env])) [data-card-vs-mark],${RG} [data-card-stage][data-card-stage-fit]:not([data-card-stage-fit="0"]) [data-card-vs-mark]{opacity:0}
+/* 「◯◯のターンにしたこと」の札: 実況の上に重ねず、いちばん下の1段として並べる(前は説明の3行目に重なった) */
+${RG} [data-card-turn-summary-chip]{position:relative;left:auto;bottom:auto;order:9;flex:none;margin:0 auto;transform:none}
+${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-turn-summary-chip]{padding-top:0;padding-bottom:0}
+${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]){gap:2px;padding-bottom:1px}
+${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log]{padding-top:1px;padding-bottom:1px}
+${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log] .line-clamp-2{-webkit-line-clamp:1}
 ${RG} [data-card-log]{background:#0d0f12f2;box-shadow:0 0 0 1px #8a5a2c}
 /* 手札: 使える札 = 番の色の縁で一段前へ / 使えない札 = 灰色。理由は絵(札の上半分)を避けて下半分へ */
 ${RG} [data-rg-phase="me"] [data-card-hand-card][data-rg-on="1"]>img:not(.outline){box-shadow:0 0 0 2px #ffd257,0 0 0 3.5px #0a0d0c,0 0 12px 3px #ffb52ea6}

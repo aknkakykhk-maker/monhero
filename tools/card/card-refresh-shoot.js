@@ -188,8 +188,23 @@ const openTop = async (page) => {
       while (Date.now() < end) { const p = (await phase()).split('|')[0]; if (await page.$('[data-card-flip="ko"]') && (p === 'me' || p === 'guard')) { await page.waitForTimeout(700); return; } await page.evaluate(() => { const hit = [...document.querySelectorAll('[data-card-footer] button')].filter((x) => !x.disabled).find((x) => /ガッツにしない|攻撃終わり|守らない/.test(x.innerText)); if (hit) hit.click(); }); await page.waitForTimeout(150); } throw new Error('だれも倒れなかった'); };
     go.replay = async () => { await go.result(); await click('[data-card-result-replay]', '[data-card-battle]'); await page.waitForTimeout(1500); };
     go.tutor = async () => { await go.rules(); await click('[data-card-tutorial-again]', '[data-card-battle]'); await page.waitForTimeout(2500); };
+    // 台詞・実況(相手の技の説明)・「したこと」の札が同時に出た場面を探して撮り、重なり(縦px)と、まんなかからのはみ出しを測る
+    go.three = async () => { const seen = { n: 0, over: 0, cut: 0 }; let best = null; const end = Date.now() + 80000;
+      while (Date.now() < end && !(best && seen.n >= 12)) {
+        if (!(await page.$('[data-card-battle]'))) { await page.waitForTimeout(3000); await go.board(); }
+        const m = await page.evaluate(() => { const v = (q) => { const e = document.querySelector(q); if (!e || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.height ? r : null; };
+          const st = v('[data-card-stage]'), a = v('[data-card-bubble]'), b = v('[data-card-log]:not([data-card-log-empty])'), c = v('[data-card-turn-summary-chip]'); const all = [a, b, c].filter(Boolean);
+          const over = Math.max(0, ...all.flatMap((x, i) => all.slice(i + 1).map((y) => Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top)))); const cut = st ? Math.max(0, ...all.map((x) => Math.max(st.top - x.top, x.bottom - st.bottom))) : 0;
+          const hit = [...document.querySelectorAll('[data-card-footer] button')].filter((x) => !x.disabled).find((x) => /ガッツにしない|攻撃終わり|守らない/.test(x.innerText));
+          return { two: !!c && all.length >= 2, three: all.length === 3, text: !!v('[data-card-live-foe-text]'), over: Math.round(over), cut: Math.round(cut), stage: st ? Math.round(st.height) : 0, fit: document.querySelector('[data-card-stage]')?.dataset.cardStageFit, go: !!hit }; });
+        if (m.two) { seen.n += 1; seen.over = Math.max(seen.over, m.over); seen.cut = Math.max(seen.cut, m.cut); const score = (m.three ? 10 : 0) + (m.text ? 5 : 0) + m.over / 100; if (!best || score > best.score) { best = { score, m, buf: await page.screenshot() }; } }
+        else await page.evaluate(() => { const hit = [...document.querySelectorAll('[data-card-footer] button')].filter((x) => !x.disabled).find((x) => /ガッツにしない|攻撃終わり|守らない/.test(x.innerText)); if (hit) hit.click(); });
+        if (m.two && seen.n % 4 === 0) await page.evaluate(() => { const hit = [...document.querySelectorAll('[data-card-footer] button')].filter((x) => !x.disabled).find((x) => /攻撃終わり/.test(x.innerText)); if (hit) hit.click(); });
+        await page.waitForTimeout(140);
+      }
+      if (!best) throw new Error('札の出る場面が無かった'); fs.writeFileSync(path.join(OUT, `three-${size}.png`), best.buf); console.log(`three-${size}: ${seen.n}場面 いちばん大きい重なり ${seen.over}px・はみ出し ${seen.cut}px / 撮った場面 ${JSON.stringify(best.m)}`); };
     go.won = async () => { await go.win(); for (let i = 0; i < 4 && await page.$('[data-player-rank-up-fx]'); i++) { await page.evaluate(() => document.querySelector('[data-player-rank-up-fx]')?.click()); await page.waitForTimeout(500); } };
-    for (const n of ONLY) if (go[n]) { try { await go[n](); if (n !== 'touch' && n !== 'foe2') await shot(n); } catch (e) { console.log(`NG: ${n}-${size} まで進めない ${String(e.message).slice(0, 160)}`); process.exitCode = 1; break; } }
+    for (const n of ONLY) if (go[n]) { try { await go[n](); if (n !== 'touch' && n !== 'foe2' && n !== 'three') await shot(n); } catch (e) { console.log(`NG: ${n}-${size} まで進めない ${String(e.message).slice(0, 160)}`); process.exitCode = 1; break; } }
     if (errs.length) console.log(`${size} エラー: ${[...new Set(errs)].slice(0, 3).join(' / ')}`);
   };
   if (argv.includes('--weight')) { await weight(browser, server, ONLY); await browser.close(); server.close(); return; }
