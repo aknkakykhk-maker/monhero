@@ -1560,7 +1560,7 @@
     const a2Look = (s0) => {
       const v = a2See(s0); if (!v || !v.ok) return { state: s0, out: { ok: false, why: 'no-look' } };
       const s = clone(s0); s.a2.p = periodOf(s.turn).key; s.a2.l = { t: s.turn, b: null, k: null }; if (a2Pick(s, 2) === 'a') addStress(s, AID2.kyuko.stress2a);
-      return { state: s, out: { ok: true, ...a2See(s) } };
+      return { state: s, out: { ...a2See(s), ok: true } };
     };
     // 勝負の日とトレーニングを決める(その日が来るまでは決め直せる)
     const a2Bet = (s0, t, k) => {

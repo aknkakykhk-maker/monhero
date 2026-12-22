@@ -7,7 +7,7 @@
 // ■ 独自の仕組みの枠(ほかの会話が中身を入れる)
 //   この部品は「置き場所」だけを作る。中身は助手の仕組みを作る会話が MSX_AIDX_UI[助手id] に登録する:
 //     MSX_AIDX_UI.mua = {
-//       gauge(s, v) → null か { kind: 'pips' | 'tickets' | 'bar', n: 今の数, max: 最大, label?: '名前(6字まで)', line?: 0〜1(bar の白い線), ready?: 切り札が使える(true=しるしが灯る・false=しるしが灰色), note?: '右の短い字(12字まで)', mini?: '低い画面で数が0のとき★の代わりに出す字(6字まで)' },
+//       gauge(s, v) → null か { kind: 'pips' | 'tickets' | 'bar', n: 今の数, max: 最大, label?: '名前(6字まで)', line?: 0〜1(bar の白い線), ready?: 切り札が使える(true=しるしが灯る・false=しるしが灰色), note?: '右の短い字(12字まで)', mini?: '低い画面で数が0のとき★の代わりに出す字(6字まで)', miniOnly?: true なら上の帯の下の帯は出さず、低い画面の印だけ(自分の帯を持つ助手) },
 //       button(s, v, ctx) → null か { label: '✨ 声援', on?: 入っているか, disabled?: 押せないか, onPress(), name?: '札の名前', sub?: '札の2行目', mark?: '判子の字(2字)' },
 //         name があると判子の札(StampToggle)で出す(r1205-044)。無いと今までの丸いボタン
 //     };
@@ -33,6 +33,16 @@ const MSX_AIDLOOK = Object.freeze({
   kiki: Object.freeze({ name: 'きき', icon: '🔥', main: '#e0332b', sub: '#7a0f12', deep: '#141018', glow: 'rgba(224,51,43,.6)',
     bg: 'repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 12px)', size: 'auto',
     tint: 'radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.45) 100%)' }),
+  // β4 の新しい助手。場所の模様: ソラシド = 予定表のます目 / きゅうこ = 先を読む線 / えるびん = やわらかい灯り
+  sorashido: Object.freeze({ name: 'ソラシド', icon: '📅', main: '#0f8f84', sub: '#1d6fa5', deep: '#0a2a2e', glow: 'rgba(15,143,132,.55)',
+    bg: 'linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px)', size: '56px 40px,56px 40px',
+    tint: 'linear-gradient(180deg,rgba(45,212,191,.16),transparent 45%)' }),
+  kyuko: Object.freeze({ name: 'きゅうこ', icon: '👁️', main: '#d63384', sub: '#7c3aed', deep: '#2a1030', glow: 'rgba(214,51,132,.55)',
+    bg: 'repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 1px,transparent 1px 28px)', size: 'auto',
+    tint: 'radial-gradient(ellipse at 50% 0%,rgba(214,51,132,.20),transparent 60%)' }),
+  erubin: Object.freeze({ name: 'えるびん', icon: '🤲', main: '#a16b1f', sub: '#7a4a1a', deep: '#2b1e10', glow: 'rgba(214,180,122,.5)',
+    bg: 'radial-gradient(circle at 50% 50%,rgba(255,226,170,.14) 0 6px,transparent 14px)', size: '110px 110px',
+    tint: 'radial-gradient(ellipse at 50% 100%,rgba(255,214,140,.22),transparent 65%)' }),
 });
 
 // いまの画面で見た目を替える助手(無ければ null)。debug … デバッグの入口から開いたときだけ true
@@ -92,7 +102,7 @@ const msxAidGaugeOf = (aid, s, v) => {
   const n = Math.max(0, Math.min(max, Number(g.n) || 0));
   const line = Number.isFinite(Number(g.line)) ? Math.max(0, Math.min(1, Number(g.line))) : null;
   const ready = g.ready === true ? true : g.ready === false ? false : null;
-  return { kind, n, max, line, ready, label: typeof g.label === 'string' ? g.label.slice(0, 6) : '', note: typeof g.note === 'string' ? g.note.slice(0, 12) : '', mini: typeof g.mini === 'string' ? g.mini.slice(0, 6) : '' };
+  return { kind, n, max, line, ready, label: typeof g.label === 'string' ? g.label.slice(0, 6) : '', note: typeof g.note === 'string' ? g.note.slice(0, 12) : '', mini: typeof g.mini === 'string' ? g.mini.slice(0, 6) : '', miniOnly: g.miniOnly === true };
 };
 const MsxAidGaugeBody = ({ g }) => {
   if (g.kind === 'bar') {
@@ -110,7 +120,7 @@ function MsxAidStrip({ s, v }) {
   return (
     <>
       <style>{msxAidLookCss(aid)}</style>
-      {g ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic">{cardIconNode(t.icon, 16)}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
+      {g && !g.miniOnly ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic">{cardIconNode(t.icon, 16)}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
     </>
   );
 }

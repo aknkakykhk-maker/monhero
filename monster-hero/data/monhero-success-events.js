@@ -292,16 +292,21 @@
     };
     // その年の12月が「クリスマス」か(育成と年ごとに決まる)
     const xmasYear = (s, pkey) => rngOf(s.id, 'xmas', pkey)() < XMAS_RATE;
+    const LATE_AIDS = Object.freeze(['sorashido', 'kyuko', 'erubin']);
+    const seasonId = (s, pkey, m, y) => `ev.season.${m === 12 && xmasYear(s, pkey) ? 'xmas' : SEASON_KEY[m]}${y}`;
     // 決まって起きるもの(ターンのはじめ)。前のターンにほかが出て見送ったものは、次の月まで待つ
     const fixedDue = (s) => {
       const ev = evOf(s); const p = periodOf(s.turn); const mo = monthOf(s.turn);
       const seen = (id) => ev.seen.includes(id);
       for (const id of ['ev.self.anniv', 'ev.body.home', 'ev.body.healed', 'ev.goal.pick', 'ev.self.peakin', 'ev.self.peakout']) { const e = BYX[id]; if (e.when(s, X, {}) && (e.repeat || !seen(id))) return e; }
-      const uq = uniqDue(s); if (uq) return uq;
+      const uq = uniqDue(s);
+      // β4 の育成と新しい助手: 季節の行事が今月で出なくなるなら、助手の出来事より先に出す(助手の出来事は次のターンに回る。もう待てないときは助手の出来事)。前の版の育成の順番は変えない
+      if (uq && (s.rankBeta === 4 || LATE_AIDS.includes(s.aid)) && s.turn < uq.to + 2) { const y = yearOf(s); for (const m of y ? seasonsOf(s, p.key) : []) { const id = seasonId(s, p.key, m, y); if (mo === Math.min(m + 2, 12) && !seen(id) && BYX[id]) return BYX[id]; } }
+      if (uq) return uq;
       if (p.key === 'final') { for (const [m, id] of [[1, 'ev.season.finaljan'], [4, 'ev.season.finalapr']]) if (mo >= m && mo <= m + 2 && !seen(id)) return BYX[id]; return null; }
       // 季節の行事は、その月と次の月に出す。お話やほかの決まった出来事に押し出されたときだけ、もう1か月待つ(ミハリ #6869 の残り: oct3 が消えた)
       const y = yearOf(s); if (!y) return null;
-      for (const m of seasonsOf(s, p.key)) { const id = `ev.season.${m === 12 && xmasYear(s, p.key) ? 'xmas' : SEASON_KEY[m]}${y}`; if (mo >= m && mo <= m + 2 && !seen(id) && BYX[id]) return BYX[id]; }
+      for (const m of seasonsOf(s, p.key)) { const id = seasonId(s, p.key, m, y); if (mo >= m && mo <= m + 2 && !seen(id) && BYX[id]) return BYX[id]; }
       return null;
     };
 

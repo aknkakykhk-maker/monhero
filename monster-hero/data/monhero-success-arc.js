@@ -78,7 +78,7 @@
     erubin: Object.freeze({
       uniq: Object.freeze([
         { id: 'scn.erubin.uq.kasa', title: '1本の傘', from: 7, to: 12, rate: 0.35, ch: { a: { fx: [['bond', 'aid', 10], ['str', -10]] }, b: { fx: [['hp', 10], ['loy', 3]] } } },
-        { id: 'scn.erubin.uq.kenka', title: 'けんかのあと', from: 14, to: 21, rate: 0.35, ch: { a: { fx: [['hp', 10], ['str', -20]] }, b: { fx: [['st', 'tough', M]] } } },
+        { id: 'scn.erubin.uq.kenka', title: '喧嘩のあと', from: 14, to: 21, rate: 0.35, ch: { a: { fx: [['hp', 10], ['str', -20]] }, b: { fx: [['st', 'tough', M]] } } },
         { id: 'scn.erubin.uq.netsu', title: '休めない人', from: 22, to: 28, rate: 0.35, ch: { a: { fx: [['bond', 'aid', 10], ['str', -10]] }, b: { fx: [['st', 'life', M]] } } },
         { id: 'scn.erubin.uq.akari', title: '帰り道の灯り', from: 32, to: 40, rate: 0.35, ep: 3, ch: { a: { fx: [['pop', 6], ['bond', 'aid', 5]] }, b: { fx: [['st', 'main', M]] } } },
       ]),

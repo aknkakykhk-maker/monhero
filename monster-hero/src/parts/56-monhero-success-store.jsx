@@ -27,7 +27,14 @@ const MSX_SCENARIOS = Object.freeze([
   { aid: 'kiki', no: 4, title: '静かな特訓と、火力の見せどころ', lead: 'おとなしい口調で火力を信じる助手と、静かな特訓を重ねて一撃で押し切る物語', tag: 'ふつう',
     perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、1番得意な能力が+12', eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
     hello: 'あの岩に、一撃だけ。全部のちからを、一本にのせてみましょ' },
+  { aid: 'sorashido', no: 5, title: 'みんなの予定表', lead: '計算と検証が大好きな助手と、仲間の予定を合わせてヒーローズファイナルを目指す物語', tag: 'ふつう',
+    perk: 'けが・病気になりにくい', eps: ['攻略まとめ', '寝る間も惜しんで', '計算外'], hello: 'ほほー！ 育てがいがありますねー。まずは予定を立てましょうか笑' },
+  { aid: 'kyuko', no: 6, title: '読み切った先の一手', lead: 'ゆるく見えて誰よりくわしい助手と、先を読んで勝負の日に賭ける物語', tag: 'むずかしい',
+    perk: '伸びどき(ピーク)に、専用の大会が開かれる', eps: ['曲線を読む', '数字ばっか見てた', '最後は勘'], hello: 'ほい！ まあ、なんとかなるっしょ笑' },
+  { aid: 'erubin', no: 7, title: 'ふたつの世界の食卓', lead: 'やさしい助手と、困っている仲間を助けながら歩いていく物語', tag: 'やさしい',
+    perk: 'けが・病気が1ターン早く治る。通院で治りやすい', eps: ['いただきます', '叱るのは苦手', '光の向こう'], hello: '無理しないで、ゆっくりいこうね。ごはんもちゃんと食べよっか☺️' },
 ]);
+// β4(印 monsucBeta4)で選べるようになる3人は MSX_SCENARIOS の後ろに足してある。準備中の札の並びは下の順のまま
 const MSX_SOON_AIDS = Object.freeze(['momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
 const MSX_STAT_ICON = Object.freeze({ life: '❤️', pow: '🏋️', wise: '📖', hit: '🎯', eva: '👣', tough: '🛡️' });
 const MSX_STAT_NAME = Object.freeze({ life: 'ライフ', pow: 'ちから', wise: 'かしこさ', hit: '命中', eva: '回避', tough: '丈夫さ' });
