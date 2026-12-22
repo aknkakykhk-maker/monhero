@@ -16399,7 +16399,7 @@ const rhythmBuildCanvasRenderer=()=>{
   // begin() では消さずに「消す予定」だけ立て、最初に何かを描く瞬間に消す(touch)。最後まで何も描かなかったフレームは、
   // 前のフレームがもう空(blank)なら何もしない。前奏・間奏・曲の終わりで、canvas の消去・GPU への命令・画面の合成し直しがなくなる
   // 立体の舞台(試作)。late … 板の上に載せる矢印など(板を描き切ったあとに描く)
-  let scene=null;const late=[];
+  let scene=null;const late=[],scenePairs=new Map();
   const sceneColors=style=>{
     if(style._scene)return style._scene;
     const g=style.gradient.map(c=>Array.isArray(c)?c[0]:c),side=g[g.length-1],top=g.length>2?g[g.length-2]:side;
@@ -16986,6 +16986,12 @@ const rhythmBuildCanvasRenderer=()=>{
     let {top,side}=sceneColors(style);
     if(sky&&!o.failed){const L=RHYTHM_SKY_LOOK.box;top=L.fill;side=L.frontFill;}
     else if(o.eclipseKind&&!o.failed)top=side=HOLD_SPARK_TINT[o.eclipseKind];
+    // 同時押しをつなぐ線(いまの板と同じ決まり: 地上・押していない・同じ時刻で隣どうし)
+    if(!sky&&note.timeMs!=null&&o.pop===null&&!o.pressed){
+      const prev=scenePairs.get(note.timeMs);
+      if(prev&&Math.abs(prev.y-raw.y)<1.1){const a=prev.x<raw.x?prev:{x:raw.x,w},b=prev.x<raw.x?{x:raw.x,w}:prev;scene.link(a.x+a.w/2,b.x-b.w/2,raw.y,alpha,Math.max(2.2,h*.36));}
+      scenePairs.set(note.timeMs,{x:raw.x,y:raw.y,w});
+    }
     scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift},{top,side,failed:o.failed,alpha,h:sky&&geo.head&&!o.failed?(d=>(d.faceH+d.thick)*1.02*grow)(skyBoxDims(geo.head,o)):h*1.62,thick:sky?.44:.40,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
     if(o.pop===null&&!o.failed&&rhythmNoteVisualType(note)==='FLICK')late.push(()=>{
       ctx.globalAlpha=alpha;
@@ -19450,7 +19456,7 @@ const rhythmBuildCanvasRenderer=()=>{
       if(typeof ctx.gpuFrameBegin==='function')ctx.gpuFrameBegin();
       if(typeof ctx.setBloom==='function')ctx.setBloom(!!options.bloom&&additiveGlow&&effect!=='MINIMAL'&&!lightweight);
       if(scene&&scene.ready){
-        ctx.setTilt(options.slope);touch();late.length=0;
+        ctx.setTilt(options.slope);touch();late.length=0;scenePairs.clear();
         scene.begin({w:cssW,h:cssH,dpr,now:frameNow,projection:eclipseProjection,slope:options.slope,band:options.band,hits:hitSlots,quiet:effect==='MINIMAL'||lightweight,
           songMs:options.visualTime,power:options.power,beat:options.beat,finale:options.finale,quality:options.tier});
         ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -19701,12 +19707,16 @@ const rhythmBuildCanvasRenderer=()=>{
       // 押さえた指の位置の「受け」(細い赤い輪と点)。外れているときは印との間に細い点線を引く
       if(trackOn&&note._trackFinger&&Number.isFinite(note._trackFinger.x)&&Number.isFinite(note._trackFinger.y)){
         const fx=note._trackFinger.x,fy=note._trackFinger.y,off=note._trackOff===true;
+        const mark=()=>{
         ctx.save();ctx.globalAlpha=o.alpha;
         if(off&&geo.head){ctx.strokeStyle='rgba(239,68,68,.55)';ctx.lineWidth=1.2;const ddx=geo.head.cx-fx,ddy=geo.head.cy-fy,dl=Math.hypot(ddx,ddy),dn=Math.min(24,Math.floor(dl/6));
           ctx.beginPath();for(let i=0;i<dn;i++){const u0=i/dn,u1=(i+.45)/dn;ctx.moveTo(fx+ddx*u0,fy+ddy*u0);ctx.lineTo(fx+ddx*u1,fy+ddy*u1);}ctx.stroke();}
         ctx.strokeStyle=off?'rgba(254,202,202,.95)':'rgba(239,68,68,.9)';ctx.lineWidth=off?1.8:1.4;ctx.beginPath();ctx.arc(fx,fy,off?10:8,0,Math.PI*2);ctx.stroke();
         ctx.fillStyle=off?'rgba(254,202,202,.95)':'rgba(255,228,230,.95)';ctx.beginPath();ctx.arc(fx,fy,2,0,Math.PI*2);ctx.fill();
         ctx.restore();
+        };
+        // 立体の舞台では、板を描き切ったあとに載せる(先に描くと板の下に隠れる)
+        if(sceneNote)late.push(mark);else mark();
       }
     },
     // マスモンの顔を1つ積む。bitmap は焼いた canvas、(cx,cy) は中心、size は一辺(どれも CSS px)。
