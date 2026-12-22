@@ -535,15 +535,16 @@ const rhythmCreateStage3d=(gl,host)=>{
     for(let i=0;i<2;i++)inst.vertexAttribDivisorANGLE(2+i,0);
     // 結晶のまわりの光と、手前へ流れる粒
     const top=view[3];
-    for(const v of items){const unit=W*v[1]*roadU[0]/LANES,y=H*(v[1]-top)/(1-top);addFx(W/2+v[0]*unit,y,v[2]*unit,0,unit*v[3]*2.6,unit*v[3]*2.9,0,0,v[6]>.5?AIR_LIGHT:GROUND_LIGHT,(.10+.16*power+.07*mood[2])*v[7]);}
-    const m=quality===2?46:22;
+    // 「中」では、結晶のまわりの大きな光は出さず、光の筋も減らす(広く塗る物がいちばん重い)
+    if(quality===2)for(const v of items){const unit=W*v[1]*roadU[0]/LANES,y=H*(v[1]-top)/(1-top);addFx(W/2+v[0]*unit,y,v[2]*unit,0,unit*v[3]*2.6,unit*v[3]*2.9,0,0,v[6]>.5?AIR_LIGHT:GROUND_LIGHT,(.10+.16*power+.07*mood[2])*v[7]);}
+    const m=quality===2?46:16;
     for(let i=0;i<m;i++){
       const r=j=>seeds[(i*5+j+90)%260],z=(r(0)+songMs*(.000035+.00003*r(1))*(1+.0*power))%1,s=.075*Math.pow(16,z),unit=W*s*roadU[0]/LANES,y=H*(s-top)/(1-top);
       const lane=(r(2)-.5)*17,side=Math.abs(lane)<3.4?Math.sign(lane)*3.4+lane*.3:lane;
       const size=Math.max(1.1,unit*.045*(1+r(3))),tw=.6+.4*Math.sin(songMs*.004*(1+r(4))+i);
       addFx(W/2+side*unit,y,(r(3)*7+.4)*tall*unit,0,size*1.5,size*1.5,0,0,i%3?[.74,.72,1]:[1,.84,.60],Math.min(1,z*6)*Math.min(1,(1-z)*5)*tw*(.42+.5*power));
     }
-    if(power>.03||mood[0]>.03)for(let i=0;i<7;i++){const a=(i/6-.5)*2.1+Math.sin(songMs*.00021+i*2.1)*.09,l=H*(.95+.3*Math.sin(i*5.1)),k=Math.min(1,mood[0]);addFx(W/2+Math.sin(a)*l*.5,H*.02,-Math.cos(a)*l*.5*(H>W?1:.72),0,l*.055,l*.52,-a,0,i%2?AIR_LIGHT:[.72,.70,1],k*(.10+.035*mood[2]));}
+    if(power>.03||mood[0]>.03)for(let i=quality===2?0:1;i<7;i+=quality===2?1:2){const a=(i/6-.5)*2.1+Math.sin(songMs*.00021+i*2.1)*.09,l=H*(.95+.3*Math.sin(i*5.1)),k=Math.min(1,mood[0]);addFx(W/2+Math.sin(a)*l*.5,H*.02,-Math.cos(a)*l*.5*(H>W?1:.72),0,l*.055,l*.52,-a,0,i%2?AIR_LIGHT:[.72,.70,1],k*(.10+.035*mood[2]));}
     flushFx(true);
   };
   // 曲の終わり(最後のノーツのあと約2秒)。判定線から奥へ広がる金の輪・レーンの境目に立つ光・昇る火花。白く光らせず、金と青と桃で見せる
