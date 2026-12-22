@@ -1697,9 +1697,9 @@ const _bakeDyedLayers = (key, src, layers) => {
     try {
       if (typeof document === 'undefined') return null;
       // 読んだ絵は ImageBitmap にして描き、描き終えたらその場で手放す(部位の多い子で、ほどいた絵が部位の数だけ同時に残らないように。
-      // 2026-12-22。bakeDyedMonsterCanvas と同じやり方で、描く画素は変わらない)
+      // 2026-12-22。bakeDyedMonsterCanvas と同じやり方。縮め方がごくわずかに変わるので、印が切のあいだは使わない)
       const bitmap = async (img) => {
-        if (!img || typeof window.createImageBitmap !== 'function') return img;
+        if (!DYE_V2_ON || !img || typeof window.createImageBitmap !== 'function') return img;
         try { return await window.createImageBitmap(img); } catch (_) { return img; }
       };
       const letGo = (img) => { try { if (img && img.close) img.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } };
