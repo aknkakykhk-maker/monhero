@@ -23,6 +23,7 @@
 //   ④ 戻したら元どおりになること
 // を確かめる。③が本番で効くかどうかの本体で、ここが合っていれば遊べる。
 const http=require('http'),path=require('path'),fs=require('fs');
+const {setSafeArea}=require('../browser/stable-shot');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=8993;
 let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
@@ -138,17 +139,12 @@ const VIEW={width:390,height:844};
     // 「戻る」が、ちょうどステータスバー(時計・電池)の下へ入り込んでいた。
     // iPhoneはそこのタップをOSが取るので、押しても反応しない。
     //
-    // env() はテストから作れないので、器のCSSが env() を包んでいる var(--mh-safe-*) を
-    // 差し替えて、実寸を測る。
+    // 切り欠きは、本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
     {
       const INSET={top:59,bottom:34,left:0,right:0};   // ダイナミックアイランド世代のiPhone相当
       for(const angle of [90,270]){
-        await page.evaluate(([a,inset])=>{
-          const root=document.documentElement.style;
-          Object.entries(inset).forEach(([side,px])=>root.setProperty(`--mh-safe-${side}`,`${px}px`));
-          RHYTHM_VIEW_ROTATION.set(0);
-          RHYTHM_VIEW_ROTATION.set(a);
-        },[angle,INSET]);
+        if(!(await setSafeArea(page.context(),page,INSET)))throw new Error('このブラウザは切り欠きをまねられません');
+        await page.evaluate((a)=>{RHYTHM_VIEW_ROTATION.set(0);RHYTHM_VIEW_ROTATION.set(a);},angle);
         await page.waitForTimeout(300);
         const measured=await page.evaluate(()=>{
           const back=document.querySelector('[data-rhythm-song-select-back]');
@@ -183,17 +179,15 @@ const VIEW={width:390,height:844};
         ok(`  ${angle}度: 曲えらびのヘッダーの上に端末の上端の余白を二重に足さない`,headPad!==null&&headPad<=8,`padding-top=${headPad}px`);
       }
       {
-        // 回していないときは、これまでどおりヘッダーが端末の上端の余白を取る
+        // 回していないときは、曲えらびの見出しが端末の上端の余白(59px)より下にある。余白は body が取るので、見出しがもう1度足さない(2026-12-23。前は2回入り、見出しの上が59px余分に空いていた)
         await page.evaluate(()=>RHYTHM_VIEW_ROTATION.set(0));
         await page.waitForTimeout(300);
-        const headPad=await page.evaluate(()=>{const h=document.querySelector('[data-rhythm-song-select-back]')?.closest('header');return h?parseFloat(getComputedStyle(h).paddingTop):null;});
-        ok('  回していないときは曲えらびのヘッダーが端末の上端の余白を取る',headPad!==null&&headPad>=INSET.top,`padding-top=${headPad}px`);
+        const head=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-song-select-back]'),h=b?.closest('header');return h?{top:h.getBoundingClientRect().top,back:b.getBoundingClientRect().top,pad:parseFloat(getComputedStyle(h).paddingTop)}:null;});
+        ok('  回していないときは曲えらびの見出しと「戻る」が端末の上端の余白より下にある',!!head&&head.top>=INSET.top-0.5&&head.back>=INSET.top,JSON.stringify(head));
+        ok('  回していないときも、見出しの上に端末の上端の余白を二重に足さない',!!head&&head.top+head.pad<=INSET.top+8,JSON.stringify(head));
       }
-      await page.evaluate(()=>{
-        const root=document.documentElement.style;
-        ['top','bottom','left','right'].forEach(side=>root.removeProperty(`--mh-safe-${side}`));
-        RHYTHM_VIEW_ROTATION.set(0);
-      });
+      await setSafeArea(page.context(),page,{top:0,bottom:0,left:0,right:0});
+      await page.evaluate(()=>RHYTHM_VIEW_ROTATION.set(0));
       await page.waitForTimeout(300);
     }
     await page.evaluate(()=>document.querySelector('[data-rhythm-demo-start]').click());

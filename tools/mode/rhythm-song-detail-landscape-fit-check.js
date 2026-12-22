@@ -9,6 +9,7 @@
 const path=require('path');
 const ROOT=path.resolve(__dirname,'..','..');
 const http=require('http'),fs=require('fs');
+const {setSafeArea}=require(path.join(ROOT,'tools/browser/stable-shot'));
 let playwright;
 try{playwright=require(path.join(ROOT,'tools','node_modules','playwright'));}catch(_){try{playwright=require('playwright');}catch(e){console.log('SKIP: playwright が無いので測れません');process.exit(0);}}
 let failed=0;
@@ -35,7 +36,8 @@ await page.waitForFunction(()=>document.querySelector('button[data-home-fac="rhy
 await page.locator('button[data-home-fac="rhythm"]').click();
 await page.locator('[data-rhythm-mode-solo]').click();
 await page.waitForSelector('[data-rhythm-song-detail]',{timeout:20000});await page.waitForTimeout(1500);
-const setSafe=(v)=>page.evaluate((v)=>{const r=document.documentElement.style;Object.entries(v).forEach(([k,x])=>r.setProperty(`--mh-safe-${k}`,x));},v);
+// 切り欠きは、本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
+const setSafe=async(v)=>{if(!(await setSafeArea(page.context(),page,Object.fromEntries(Object.entries(v).map(([k,x])=>[k,parseFloat(x)])))))throw new Error('このブラウザは切り欠きをまねられません');};
 const setNotice=(open)=>page.evaluate((open)=>{try{const v=JSON.parse(localStorage.getItem('mh_rhythm_select_view_v1')||'{}');v.noticeOpen=open;v.noticeTouched=true;localStorage.setItem('mh_rhythm_select_view_v1',JSON.stringify(v));}catch(e){}},open);
 // 一覧の行は版の組ごとに1つ(行の名前は組のどれかの版)。名前の頭が同じ行を順に押し、版の札があれば押して、その曲が選ばれたかを確かめる
 const pick=async(id)=>page.evaluate(async(id)=>{const vis=s=>[...document.querySelectorAll(s)].filter(e=>e.getBoundingClientRect().width>0)[0];

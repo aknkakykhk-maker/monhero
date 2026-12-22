@@ -8,6 +8,7 @@
 const path=require('path');
 const ROOT=path.resolve(__dirname,'..','..');
 const http=require('http'),fs=require('fs');
+const {setSafeArea}=require(path.join(ROOT,'tools/browser/stable-shot'));
 let playwright;
 try{playwright=require(path.join(ROOT,'tools','node_modules','playwright'));}catch(_){try{playwright=require('playwright');}catch(e){console.log('SKIP: playwright が無いので測れません');process.exit(0);}}
 let failed=0;
@@ -50,7 +51,8 @@ for(const [w,h,rot,lab] of [[844,390,false,'横画面'],[667,375,false,'小さ�
 // 一言が「決定」の段・難易度の列と重ならない(2026-11-23 r1119-140 社長の写真 docs/progress/beat/bubble-overlap-2026-11-23/)。
 // iPhone では HIGH SCORE の札などが検査の端末より高く、欄があふれて、下に貼り付けた決定の段が一言にかぶさっていた。
 // イベントで絞り込み、きみ待ち♡ループを選んだ形で、iPhone の大きさ(切り欠きあり)と🔄横を測る。札を高くして iPhone をまねた形(+14px)も測る
-const setSafe=(v)=>page.evaluate((v)=>{const r=document.documentElement.style;Object.entries(v).forEach(([k,x])=>r.setProperty(`--mh-safe-${k}`,x));},v);
+// 切り欠きは、本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
+const setSafe=async(v)=>{if(!(await setSafeArea(page.context(),page,Object.fromEntries(Object.entries(v).map(([k,x])=>[k,parseFloat(x)])))))throw new Error('このブラウザは切り欠きをまねられません');};
 const NO={top:'0px',bottom:'0px',left:'0px',right:'0px'},LAND={top:'0px',bottom:'21px',left:'47px',right:'47px'},PORTR={top:'47px',bottom:'34px',left:'0px',right:'0px'};
 for(const [w,h,rot,safe,tall,lab] of [[844,390,false,LAND,0,'iPhone横・切り欠き'],[844,390,false,NO,14,'iPhone横・札が高い'],[667,375,false,NO,0,'小さい横'],[932,430,false,LAND,14,'大きい横・札が高い'],
   [390,844,true,PORTR,0,'🔄横 390'],[390,844,true,PORTR,14,'🔄横 390・札が高い'],[375,667,true,NO,0,'🔄横 375'],[430,932,true,PORTR,14,'🔄横 430・札が高い']]){

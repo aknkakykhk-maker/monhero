@@ -23,6 +23,7 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const quiet = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+const { setSafeArea } = require(path.resolve(__dirname, '..', 'browser/stable-shot'));
 const root = path.resolve(__dirname, '..', '..');
 const PORT = Number(process.env.PORT || 8993);
 const SHOT_DIR = process.env.SHOT_DIR || '';
@@ -51,7 +52,7 @@ const seed = () => {
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger']);
   put('mh_clears_Beginner', 3); put('mh_quick_clears_Beginner', 3);
 };
-// 機種: 安全域は検査用の差し替え(--mh-safe-*)で入れる(env() はブラウザの外から作れない)
+// 機種: 安全域は、本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
 const DEVICES = [
   { name: 'SE', w: 375, h: 667, safe: { top: 0, bottom: 0 } },
   { name: '14', w: 390, h: 844, safe: { top: 47, bottom: 34 } },
@@ -81,7 +82,7 @@ const VIEWS = [
       page.on('pageerror', (e) => fatal.push(e.message));
       await page.addInitScript(seed); await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed());
       await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
-      await page.addInitScript((s) => { document.addEventListener('DOMContentLoaded', () => { const st = document.documentElement.style; for (const k of ['top', 'bottom', 'left', 'right']) st.setProperty(`--mh-safe-${k}`, `${s[k]}px`); }); }, safe);
+      if (!(await setSafeArea(page.context(), page, safe))) throw new Error('このブラウザは切り欠きをまねられません');
       await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
       await page.route('**/rest/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });

@@ -990,6 +990,14 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     .mh-multi-select-footer [data-rhythm-multi-ranking] > span { font-size: 16px; }
   }
   [data-mh-view-rotation="true"] { --mh-sa-top: 0px; --mh-sa-bottom: 0px; --mh-sa-left: 0px; --mh-sa-right: 0px; }
+  /* モンヒロビートの画面は、上下の切り欠きの余白を1回だけにする(2026-12-23)。上下の余白は body が持っている(上の body の padding)のに、その中に収まる画面がもう1度取っていて、
+     ホーム画面に追加した iPhone で、見出しの上が47〜59px・下のボタンの下が34px余分に空き、そのぶん縦が足りなかった。
+     全面に重ねる窓(.fixed)は body の外側まで広がるので、今までどおり自分で余白を持つ。演奏中の画面(data-rhythm-tap-test)は変えない。🔄横は、すぐ上の決まりで0のまま */
+  [data-mh-view-rotation="false"] main:is([data-rhythm-info], [data-rhythm-mode-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-rhythm-note-dex], [data-rhythm-demo-help], [data-rhythm-demo-monsters-screen], [data-rhythm-ranking], [data-rhythm-multi], [data-rhythm-result], [data-rhythm-options], [data-rhythm-history], [data-rhythm-calibration-result]) { --mh-sa-top: 0px; --mh-sa-bottom: 0px; }
+  [data-mh-view-rotation="false"] main:is([data-rhythm-info], [data-rhythm-mode-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-rhythm-note-dex], [data-rhythm-demo-help], [data-rhythm-demo-monsters-screen], [data-rhythm-ranking], [data-rhythm-multi], [data-rhythm-result], [data-rhythm-options], [data-rhythm-history], [data-rhythm-calibration-result]) .fixed,
+  [data-mh-view-rotation="false"] .fixed main:is([data-rhythm-info], [data-rhythm-mode-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-rhythm-note-dex], [data-rhythm-demo-help], [data-rhythm-demo-monsters-screen], [data-rhythm-ranking], [data-rhythm-multi], [data-rhythm-result], [data-rhythm-options], [data-rhythm-history], [data-rhythm-calibration-result]) { --mh-sa-top: var(--mh-safe-top, env(safe-area-inset-top)); --mh-sa-bottom: var(--mh-safe-bottom, env(safe-area-inset-bottom)); }
+  /* マルチの曲選びの横は、「この曲で決定」の下を欄の端から12px以上離す(r1123-038)。余白を1回にすると8pxまで寄るので、ホームの棒がある端末だけ足す */
+  @media (orientation: landscape) { [data-mh-view-rotation="false"] main[data-rhythm-multi] [data-rhythm-song-detail] { padding-bottom: max(8px, min(12px, var(--mh-safe-bottom, env(safe-area-inset-bottom)))) !important; } }
   #root { width:100%; height:100%; overflow:hidden; }
   #root > div { width:100%; height:100%; max-width:600px; margin:0 auto; }
   /* 広い画面(幅768px以上)では、HOMEだけコラムを広げて幅を活かす(2026-11-17・あっくん指示「横・タブレット対応フルセット」)。
