@@ -48,6 +48,8 @@ const VARIANTS = {
   nocanvas: { css: hide('[data-rhythm-note-canvas]'), note: 'ノーツの板を消す' },
   bare: { css: hide('[data-eclipse-backdrop],[data-eclipse-air],[data-rhythm-lane-svg],[data-rhythm-hit-layer],[data-rhythm-judgment-band]') + `[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after{content:none${X}}`, note: '月蝕の層を全部消す(ノーツの板だけ残す=案Aの下限)' },
 };
+// 乱数をそろえる: ラッキーラッシュ(全画面の光)が出たり出なかったりすると、その回だけ重くなり、版の差が埋もれる(2026-12-22)。--luck 1 で元のまま
+const LUCK = arg('luck', '0') === '1' ? '' : ';(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647;};})();';
 (async () => {
   const names = arg('variants', 'pre,now').split(','), runs = +arg('runs', 2), [song, diff] = arg('song', 'almagest:HELL').split(':');
   const res = Object.fromEntries(names.map(n => [n, []])), overlays = {};
@@ -56,13 +58,16 @@ const VARIANTS = {
   try {
     for (let i = 0; i < runs; i++) for (const n of (i % 2 ? names.slice().reverse() : names)) {
       const v = VARIANTS[n];
-      const r = await gate.measure({ song, diff, cpu: 1, burn: 0, overlay: v.ref ? overlays[v.ref] : null, css: v.css, init: v.init, view: arg('view', '縦'), shot: shots && !i ? path.join(shots, n + '.png') : null });
+      const r = await gate.measure({ song, diff, cpu: 1, burn: 0, overlay: v.ref ? overlays[v.ref] : null, css: v.css, init: (v.init || '') + LUCK, view: arg('view', '縦'), shot: shots && !i ? path.join(shots, n + '.png') : null });
       res[n].push(r);
       console.log(`${i + 1} ${n}: メイン ${r.mainMsPerFrame.toFixed(2)} 描く側 ${r.gpuMsPerFrame.toFixed(2)} 重いコマ ${r.heavy} コマ数 ${r.frames} ミス ${r.miss} ${r.errors.join('|')}`);
       if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(res));
     }
   } finally { for (const o of Object.values(overlays)) fs.rmSync(o.dir, { recursive: true, force: true }); }
   const m = (n, k) => gate.median(res[n].map(r => r[k])), b = names.includes('now') ? 'now' : names[0];
+  // 合計 = ページの仕事ぜんぶ(字や層の塗り直しは別の糸なので「メイン」に入らない)+ 描く側
+  const total = n => gate.median(res[n].map(r => r.gpuMsPerFrame + r.rendererCpuMsPerSec / (r.mainMsPerSec / r.mainMsPerFrame)));
+  console.log(`合計(1コマあたり): ${names.map(n => `${n} ${total(n).toFixed(2)}`).join(' / ')}`);
   console.log('| 版 | メイン | 描く側 | 描く側の差(' + b + ' から) | 幅 |');
   for (const n of names) { const g = res[n].map(r => r.gpuMsPerFrame); console.log(`| ${VARIANTS[n].note} | ${m(n, 'mainMsPerFrame').toFixed(2)} | ${m(n, 'gpuMsPerFrame').toFixed(2)} | ${(m(n, 'gpuMsPerFrame') - m(b, 'gpuMsPerFrame')).toFixed(2)} | ${Math.min(...g).toFixed(2)}〜${Math.max(...g).toFixed(2)} |`); }
 })().catch(e => { console.error('✗', e.message); process.exit(1); });

@@ -145,6 +145,23 @@ const rhythmHudLookBackdrop=(src,done)=>{const im=new Image();im.decoding='async
 let rhythmHudLookBackdropLast={src:'',url:''};
 const useRhythmHudLookBackdrop=src=>{const [url,setUrl]=useState(()=>rhythmHudLookBackdropLast.src===src?rhythmHudLookBackdropLast.url:'');
   useEffect(()=>{if(!src||rhythmHudLookBackdropLast.src===src&&rhythmHudLookBackdropLast.url)return undefined;return rhythmHudLookBackdrop(src,u=>{rhythmHudLookBackdropLast={src,url:u};setUrl(u);});},[src]);return url;};
+// 吊り画面: 傾けた形(CSS の perspective(300px) rotateY(24deg) skewY(-3deg)・左の真ん中が軸)を、ふち・影・吊り線ごと1枚の絵に焼く。
+// 立体の変形を掛けた部品のままだと、毎コマ1点ずつ描き直されて重い(12/22 に測って1コマ約0.9ms)。曲の間は動かないので、着いたところで焼いた絵に替える
+const RHYTHM_HUD_LOOK_SCREEN=Object.freeze({pad:14,up:74});
+const rhythmHudLookBakeScreen=(cv,img,w,h)=>{
+  const iw=img.naturalWidth,ih=img.naturalHeight;if(!(iw>0&&ih>0&&w>0&&h>0))return false;
+  const rad=Math.PI/180,c=Math.cos(24*rad),n=Math.sin(24*rad),k=Math.tan(-3*rad),far=300,{pad,up}=RHYTHM_HUD_LOOK_SCREEN,d=Math.max(1,Math.min(3,Number(window.devicePixelRatio)||1));
+  const at=(x,y)=>{const z=far/(far+x*n);return [x*c*z,(y+x*k)*z];},right=at(w,0)[0],W=Math.ceil(right+pad*2+8),H=Math.ceil(h+up+pad*2);
+  cv.width=Math.ceil(W*d);cv.height=Math.ceil(H*d);cv.style.width=`${W}px`;cv.style.height=`${H}px`;
+  const g=cv.getContext('2d');if(!g)return false;g.setTransform(d,0,0,d,pad*d,(up+pad+h/2)*d);g.clearRect(-pad,-(up+pad+h/2),W,H);
+  const quad=(grow,dx,dy,fill)=>{g.beginPath();[[0-grow,-h/2-grow],[w+grow,-h/2-grow],[w+grow,h/2+grow],[0-grow,h/2+grow]].forEach(([x,y],i)=>{const q=at(x+dx,y+dy);if(i)g.lineTo(q[0],q[1]);else g.moveTo(q[0],q[1]);});g.closePath();g.fillStyle=fill;g.fill();};
+  for(const x of [w*.14+1,w*.86-1]){const a=at(x,-h/2),b=at(x,-h/2-70),lin=g.createLinearGradient(a[0],a[1],b[0],b[1]);lin.addColorStop(0,'rgba(160,220,255,.8)');lin.addColorStop(1,'rgba(160,220,255,0)');g.strokeStyle=lin;g.lineWidth=2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+  quad(0,7,7,'rgba(5,4,23,.55)');quad(3.5,0,0,'rgba(103,232,249,.75)');quad(2,0,0,'#0b0a22');
+  // 絵は、画面の縦1列ずつ、元の絵のどの列に当たるかを逆に求めて写す
+  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';const side=Math.min(iw,ih),sx0=(iw-side)/2,sy0=(ih-side)/2,back=u=>u*far/(c*far-u*n),cols=Math.round(right*d);
+  for(let i=0;i<cols;i++){const x0=back(i/d),x1=Math.min(w,back((i+1)/d)),z=far/(far+x0*n),top=(-h/2+x0*k)*z;g.drawImage(img,sx0+x0/w*side,sy0,Math.max(.5,(x1-x0)/w*side),side,Math.round(pad*d)+i,(up+pad+h/2+top)*d,1,h*z*d);}
+  return true;
+};
 // 画面を斜めに切った2枚の幕と、切れ目の光。縦は上下に・横は左右に分かれる
 const RhythmHudLookHalves=({art})=>{const url=useRhythmHudLookBackdrop(art),bg=url?{backgroundImage:`linear-gradient(rgba(5,4,23,.5),rgba(5,4,23,.72)),url(${url})`}:undefined;
   return <><i data-hl-half="a" style={bg}/><i data-hl-half="b" style={bg}/><i data-hl-slash/></>;};
@@ -176,7 +193,7 @@ const RhythmHudLookShutter=({art,isLandscape,color})=>{const [on,setOn]=useState
 
 // ===== 演奏画面の中に1つ置く。CSS・ジャケット・残り時間・節目 =====
 const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,status,settings})=>{
-  const ref=useRef(null),leftRef=useRef(null),jacketRef=useRef(null),light=settings.lightweightMode||settings.effectAmount==='MINIMAL',lightRef=useRef(light);lightRef.current=light;const statusRef=useRef(status);statusRef.current=status;
+  const ref=useRef(null),leftRef=useRef(null),jacketRef=useRef(null),screenRef=useRef(null),light=settings.lightweightMode||settings.effectAmount==='MINIMAL',lightRef=useRef(light);lightRef.current=light;const statusRef=useRef(status);statusRef.current=status;
   const spans=typeof RHYTHM_SONG_CLIMAX!=='undefined'&&Array.isArray(RHYTHM_SONG_CLIMAX[song.songId])?RHYTHM_SONG_CLIMAX[song.songId]:[];
   // 残り時間・終わりの15秒・サビ。見るのは 0.2 秒ごと、書くのは変わったときだけ
   useEffect(()=>{
@@ -209,12 +226,16 @@ const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,stat
     return()=>{clearInterval(id);hops.forEach(([a])=>{try{a.cancel();}catch(e){}});root.removeAttribute('data-rhythm-hud-last');root.removeAttribute('data-rhythm-hud-high');};
   },[endMs,chart,look,settings.sideMonsterMotion]);
   const judgeScale=Number(rhythmJudgeScaleStyle(settings).scale)||.8;
-  React.useLayoutEffect(()=>{const root=ref.current&&ref.current.closest('main'),area=root&&root.querySelector('[data-rhythm-play-area]');if(!area)return undefined;const fit=()=>{rhythmHudLookJudgeRoom(root,judgeScale);RHYTHM_HUD_INK.redraw();};fit();
+  // 吊り画面を焼いた絵に替える(絵がまだ届いていなければ、届いてから)。大きさが変わったら焼き直す
+  const hangRef=useRef(false),hang=()=>{const jacket=jacketRef.current,cv=screenRef.current,img=jacket&&jacket.querySelector('img'),root=jacket&&jacket.closest('main');if(!cv||!img||!root||look.art!=='2')return;hangRef.current=true;
+    const go=()=>{try{const cs=getComputedStyle(jacket),[x,y,w,h]=[cs.left,cs.top,cs.width,cs.height].map(parseFloat);if(!(w>0)||!rhythmHudLookBakeScreen(cv,img,w,h))return;const {pad,up}=RHYTHM_HUD_LOOK_SCREEN;cv.style.left=`${(x-pad).toFixed(2)}px`;cv.style.top=`${(y-up-pad).toFixed(2)}px`;root.setAttribute('data-hl-baked','1');}catch(e){}};   // 小数のまま使う(offsetLeft は切り捨てで、替わる瞬間に1点ずれる)
+    if(img.complete&&img.naturalWidth>0)go();else img.addEventListener('load',go,{once:true});},hangNow=useRef(hang);hangNow.current=hang;
+  React.useLayoutEffect(()=>{const root=ref.current&&ref.current.closest('main'),area=root&&root.querySelector('[data-rhythm-play-area]');if(!area)return undefined;const fit=()=>{rhythmHudLookJudgeRoom(root,judgeScale);RHYTHM_HUD_INK.redraw();if(hangRef.current)hangNow.current();};fit();
     if(typeof ResizeObserver!=='function')return undefined;const ro=new ResizeObserver(fit);ro.observe(area);return()=>ro.disconnect();},[judgeScale,isLandscape,chart]);
   // 幕が開くとき: 表示が左右から抜かれ、ジャケットは幕の場所から自分の場所へ飛ぶ
   const phase=intro?(intro.closing?'open':'wait'):'open',phaseRef=useRef('');
   React.useLayoutEffect(()=>{
-    const root=ref.current&&ref.current.closest('main');if(!root)return;const before=phaseRef.current;phaseRef.current=phase;if(phase!=='open'||before==='open'||before===''||light)return;
+    const root=ref.current&&ref.current.closest('main');if(!root)return;const before=phaseRef.current;phaseRef.current=phase;if(phase!=='open'||before==='open')return;if(before===''||light){if(look.art==='2')hangNow.current();return;}
     const ease='cubic-bezier(.16,.9,.24,1)',go=(sel,from,delay)=>{const el=root.querySelector(sel);if(el&&typeof el.animate==='function')el.animate([{transform:from,opacity:0},{transform:'none',opacity:1}],{duration:420,delay,easing:ease,fill:'backwards'});};
     go('[data-rhythm-hud-left]','translateX(-105%)',120);go('[data-rhythm-hud-right]','translateX(105%)',120);go('[data-rhythm-song-clock]','translateY(-26px)',200);
     root.querySelectorAll('[data-rhythm-side-monster]').forEach((el,i)=>{if(typeof el.animate==='function')el.animate([{transform:`translateX(${i%2===0&&look.mon==='1'||look.mon==='2'&&el.dataset.hlTurn!=='0'?'-':''}130%)`},{transform:'none'}],{duration:460,delay:220+i*60,easing:ease,fill:'backwards'});});
@@ -222,7 +243,8 @@ const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,stat
     if(jacket&&from&&typeof jacket.animate==='function'){const a=RHYTHM_VIEW_ROTATION.rectOf(from),m=RHYTHM_VIEW_ROTATION.rectOf(root);
       if(a.width>0&&jacket.offsetWidth>0){const cs=getComputedStyle(jacket),to=cs.transform,axis=cs.transformOrigin,k=a.width/jacket.offsetWidth,dx=a.left-m.left+a.width/2-(jacket.offsetLeft+jacket.offsetWidth/2),dy=a.top-m.top+a.height/2-(jacket.offsetTop+jacket.offsetHeight/2);
         const rim=getComputedStyle(jacket).boxShadow;
-        jacket.animate([{transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(3)})`,transformOrigin:'50% 50%',boxShadow:rim==='none'?'none':`${(10/k).toFixed(2)}px ${(10/k).toFixed(2)}px 0 ${(3/k).toFixed(2)}px #050417,0 0 0 ${(3/k).toFixed(2)}px #fff`,zIndex:46},{transform:to==='none'?'none':to,transformOrigin:axis,boxShadow:rim,zIndex:46}],{duration:480,easing:'cubic-bezier(.5,.05,.2,1)'});from.style.visibility='hidden';}}
+        const fly=jacket.animate([{transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(3)})`,transformOrigin:'50% 50%',boxShadow:rim==='none'?'none':`${(10/k).toFixed(2)}px ${(10/k).toFixed(2)}px 0 ${(3/k).toFixed(2)}px #050417,0 0 0 ${(3/k).toFixed(2)}px #fff`,zIndex:46},{transform:to==='none'?'none':to,transformOrigin:axis,boxShadow:rim,zIndex:46}],{duration:480,easing:'cubic-bezier(.5,.05,.2,1)'});from.style.visibility='hidden';if(look.art==='2')fly.onfinish=()=>hangNow.current();}}
+    else if(look.art==='2')hangNow.current();
   },[phase]);
   // 100コンボごと: 数が一回り大きくなり、白い刃が横切る(道の上には何も出さない)
   useEffect(()=>{if(!(milestone>0)||light)return;const root=ref.current&&ref.current.closest('main'),box=root&&root.querySelector('[data-rhythm-combo-box]'),cut=root&&root.querySelector('[data-hl-cutline]');
@@ -238,6 +260,7 @@ const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,stat
     <div data-hl-line aria-hidden="true">{spans.map(([a,b],i)=>endMs>0&&<i key={i} style={{left:`${(a/endMs*100).toFixed(2)}%`,width:`${((Math.min(b,endMs)-a)/endMs*100).toFixed(2)}%`}}/>)}</div>
     <div data-hl-left aria-hidden="true"><small>残り</small><b ref={leftRef}>{rhythmClockLabel(Number(endMs)||0)}</b></div>
     {art&&<div ref={jacketRef} data-hl-jacket aria-hidden="true"><img src={art} alt="" draggable={false} decoding="async"/></div>}
+    {art&&look.art==='2'&&<canvas ref={screenRef} data-hl-screen aria-hidden="true"/>}
     <b data-hl-record aria-hidden="true">自己ベスト更新</b>
     <i data-hl-cutline aria-hidden="true"/></>;
 };
@@ -357,6 +380,7 @@ ${M} [data-rhythm-lucky-banner] b,${M} [data-rhythm-lucky-banner][data-kind="rus
 /* ── ジャケット ── */
 ${M} [data-hl-jacket]{position:absolute;z-index:29;pointer-events:none}
 ${M} [data-hl-jacket] img{display:block;width:100%;height:100%;object-fit:cover}
+${M} [data-hl-screen]{position:absolute;z-index:29;max-width:none;pointer-events:none;visibility:hidden}${M}[data-hl-baked] [data-hl-screen]{visibility:visible}${M}[data-hl-baked] [data-hl-jacket]{visibility:hidden}
 ${M}[data-hl-art="1"] [data-hl-jacket]{left:var(--hl-l);top:calc(var(--hl-top) + 50px);width:38px;height:38px;box-shadow:0 0 0 1.5px #fff,3px 3px 0 1.5px ${ink}}
 ${M}[data-hl-art="1"] [data-rhythm-hud-row2]{margin-left:46px}
 ${M}[data-hl-art="1"] [data-rhythm-hud-row2]{flex-wrap:wrap${X};row-gap:6px${X};max-width:min(27cqw,106px)${X}}${wide}[data-hl-art="1"] [data-rhythm-hud-row2]{max-width:min(calc(24cqw - 46px),180px)${X}}
@@ -492,13 +516,13 @@ ${M} [data-rhythm-celebrate-title]::before{content:"";position:absolute;left:0;r
 ${M} [data-rhythm-celebrate-slam]{animation:mhHlSlam .3s cubic-bezier(.2,.9,.2,1) both}
 @keyframes mhHlSlam{0%{transform:scale(1.16)}60%{transform:scale(.98)}100%{transform:scale(1)}}
 ${M} [data-rhythm-celebrate-combo]{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;font-size:17px;font-style:italic;letter-spacing:.02em;color:var(--hl-gold);text-shadow:0 2px 0 ${ink}}
-${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-rhythm-hud-right],[data-rhythm-song-clock],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-jacket],[data-rhythm-combo-box]){transition:translate .3s cubic-bezier(.6,0,.9,.4),opacity .3s linear;opacity:0${X}}
+${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-rhythm-hud-right],[data-rhythm-song-clock],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-jacket],[data-hl-screen],[data-rhythm-combo-box]){transition:translate .3s cubic-bezier(.6,0,.9,.4),opacity .3s linear;opacity:0${X}}
 ${M}[data-hl-status="celebrate"] :is([data-rhythm-ability-badge],[data-hl-name]){display:none}
-${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-hl-jacket]){translate:-190px 0}${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-right],[data-hl-left],[data-hl-record],[data-rhythm-combo-box]){translate:190px 0}
+${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-hl-jacket],[data-hl-screen]){translate:-190px 0}${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-right],[data-hl-left],[data-hl-record],[data-rhythm-combo-box]){translate:190px 0}
 ${M} [data-rhythm-life-down-slam] b{font-style:italic;letter-spacing:-.04em;background:none;color:#ff5d7a;-webkit-text-stroke:8px ${ink};paint-order:stroke fill;text-shadow:0 6px 0 ${ink};filter:none}
 ${M} [data-rhythm-life-down-slam] small{display:none}
 /* 一時停止の窓が出ている間は、同じ中身が窓にあるので表示をしまう(RHYTHM_PAUSE_CSS と同じ考え) */
-${M}[data-hl-status="paused"] :is([data-rhythm-song-clock],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-jacket],[data-rhythm-combo-box]){visibility:hidden${X}}
+${M}[data-hl-status="paused"] :is([data-rhythm-song-clock],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-jacket],[data-hl-screen],[data-rhythm-combo-box]){visibility:hidden${X}}
 /* ── 控えめの設定 ── */
 ${M}[data-rhythm-lightweight="true"] :is([data-hl-glow],[data-hl-beam]),${M}[data-rhythm-effect="MINIMAL"] :is([data-hl-glow],[data-hl-beam]){display:none}
 ${M}[data-rhythm-lightweight="true"] :is([data-hl-left] b,[data-rhythm-life-value],[data-rhythm-side-monster]),${M}[data-rhythm-effect="MINIMAL"] :is([data-hl-left] b,[data-rhythm-life-value]){animation:none${X}}
