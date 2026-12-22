@@ -186,6 +186,9 @@ ${RF_P} .mh-train-sub.text-\\[10px\\]{font-size:13px}
 ${RF_X} [data-ally-join-fx] .mh-phase-pop.h-32{width:200px;height:200px;margin:-22px 0 -4px}
 ${RF_X} [data-ally-join-fx] .mh-train-sub{margin-top:8px}
 ${rfLand(`R [data-ally-join-fx] .mh-phase-pop.h-32{width:128px;height:128px;margin:0}`, 520)}
+/* 助手ライフの結果の1枚(56-assistant-life-ui.jsx の AluResult)。色は桃のまま、上がった物が順に出るだけ */
+${RF_X} [data-alu-result-gains]>div{animation:rwfSet .16s .16s ease-out both}${RF_X} [data-alu-result-gains]>div+div{animation-delay:.24s}${RF_X} [data-alu-result-gains]>div+div+div{animation-delay:.32s}
+@media(prefers-reduced-motion:reduce){${RF_X} [data-alu-result-gains]>div{animation:none!important}}
 /* 助手が加わる(59-assistant-partner-fx.jsx)。流れ・台詞は今のまま、地とボタンと札だけ石に */
 ${RF_X} [data-assistant-partner-fx]{background:var(--rf-st,none) 0 0/300px,#0a1512!important}
 ${RF_X} [data-assistant-partner-fx] :is([data-assistant-partner-choose],[data-assistant-partner-later]){min-height:52px;border:3px solid transparent!important;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12!important}
