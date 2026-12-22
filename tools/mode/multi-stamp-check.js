@@ -225,12 +225,18 @@ const FAKE_WS = () => {
     await A.waitForSelector('[data-rhythm-multi-chat]', { timeout: 5000 });
     await A.locator('[data-rhythm-multi-chat-mode-btn="stamp"]:visible, [data-rhythm-multi-chat-mode-chip="stamp"]:visible').first().click();
     await A.waitForSelector('[data-multi-stamp-palette]', { timeout: 5000 });
-    await A.locator('[data-multi-stamp-send="0"]').click();
+    // 1つ目と2つ目は、ページの中で続けて押す(2026-12-22)。前は1つ目が相手に届くのを待ってから2つ目を押していたので、
+    //   混んだ台では待つうちに2秒を過ぎて、2つ目も送れてしまい「続けて送れた」と落ちていた(回し直すと通る形)
+    const quick = await A.evaluate(async () => {
+      const tap = (n) => document.querySelector(`[data-multi-stamp-send="${n}"]`).click();
+      const from = Date.now(); tap(0); tap(1);
+      const took = Date.now() - from;
+      for (let i = 0; i < 100 && !document.querySelector('[data-multi-stamp-why]')?.innerText; i++) await new Promise((r) => setTimeout(r, 50));
+      return { why: document.querySelector('[data-multi-stamp-why]')?.innerText || '', took };
+    });
+    check('ビート: 2秒より早く続けては送れない', /少しあけて/.test(quick.why) && quick.took < 2000, `${quick.why}(${quick.took}ms の間に2つ)`);
     await B.waitForFunction(() => (RHYTHM_MULTI.view().chat || []).some((c) => c.sf === 'a.kiki.angry' && c.sw === 'f02'), null, { timeout: 8000 }).then(() => true, () => false)
       .then((ok) => check('ビート: 送ったスタンプが相手に番号つきで届く', ok));
-    await A.locator('[data-multi-stamp-send="1"]').click();
-    const quick = await A.evaluate(() => document.querySelector('[data-multi-stamp-why]')?.innerText || '');
-    check('ビート: 2秒より早く続けては送れない', /少しあけて/.test(quick), quick);
     await B.waitForTimeout(300);
     const bub = await B.evaluate(() => !!document.querySelector('[data-rhythm-multi-stamp-bubble] img'));
     check('ビート: 相手の席の上に絵の吹き出しが出る', bub);

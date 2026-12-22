@@ -992,7 +992,9 @@ const portsOf = (src) => {
   return [...ports];
 };
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
-const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run)/i;
+// 名前からは分からないが時間を測る物も入れる(2026-12-22): dye-recolor-worker(一覧が1秒以内に出るか)・listen-play(自動の手が曲の時刻どおりに押せるか)。
+//   直近3日の CI で、同時だと落ちて1本で回し直すと通ることが 10回・8回あった。合格の線は変えていない
+const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|dye-recolor-worker|listen-play)/i;
 // PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
 // 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
 const PR_COST_SEC = {
