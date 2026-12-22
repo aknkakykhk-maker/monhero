@@ -241,6 +241,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンヒロサクセス 第1話のお話(monsuc_beta_ep1・2026-11-14 社長「β版公開の前に1話」)。monheroSuccess とは切り離した予告のお話。
   //   真のあいだ、公開のあとの最初の HOME で1回だけ流し、回想にも出す(β版の公開のあとも回想に残す)
   monsucStoryEp1: true, // 2026-11-14 社長 OK(窓口経由)
+  // モンサクの効果音を録音の新しい音にする(data/success-sounds.js の SUCCESS_SFX_FILE・2026-12-22 社長「この音で入れる」)。大型アップデートと一緒に出すので、monsucBeta4 が入なら入
+  monsucNewSe: false,
   // モンヒロサクセス β3(助手をみゅあ・あつ・ききから選べる・助手ごとの特別な力など)。
   //   真のあいだ、みんなの新しい育成が β3 の中身で始まり、β3 のランキング(monsuc_rank_*_beta3)へ送る(56-monsuc-beta.jsx の msxBeta3Rel)。
   //   ヘルプの「助手ごとの特別な力」(success-aid-skills)と β3 公開のお知らせもこの印で出る。公開の前に始めた途中の育成は最後まで今までどおり。

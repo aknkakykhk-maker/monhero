@@ -86,12 +86,15 @@ const SuccessSound = (() => {
 
   // 効果音を1回鳴らす(fgSe の名前)。delayMs で待たせたあと、画面を離れていたら鳴らさない
   //   needActive … モンサクの画面に入っているときだけ鳴らす(場面の音)。sfx はモンサクの外(助手マスモン対戦の試合の部品)からも呼ぶので偽
-  const fireSe = (name, delayMs, needActive) => {
+  //   file … 録音の新しい音(公開の印 monsucNewSe)。あればそちらを鳴らし、無ければ fgSe
+  const newSe = () => (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucNewSe === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_NEWSE === true);
+  const fileOf = (meaning) => (meaning && newSe() && typeof successSfxFile === 'function' ? successSfxFile(meaning) : null);
+  const fireSe = (name, delayMs, needActive, file = null) => {
     const a = audio(); if (!a) return null;
     if (needActive && !active) return null;
     if (!name || !a.fgSe || typeof a.fgSe[name] !== 'function') return null;
     const my = epoch; const wasActive = active;
-    const fire = () => { if ((wasActive || needActive) && (!active || my !== epoch)) return; try { a.fgSe[name](); } catch (e) {} };
+    const fire = () => { if ((wasActive || needActive) && (!active || my !== epoch)) return; if (file) { seFile(file); return; } try { a.fgSe[name](); } catch (e) {} };
     const wait = Number(delayMs);
     if (Number.isFinite(wait) && wait > 0) { setTimeout(fire, Math.min(wait, 10000)); } else { fire(); }
     return name;
@@ -99,12 +102,12 @@ const SuccessSound = (() => {
   // 場面の効果音を1回鳴らす(場面の表の mean を意味の表で引く)
   const se = (sceneId, delayMs = 0) => {
     if (!tableOk()) return null;
-    return fireSe(successSoundSe(sceneId), delayMs, true);
+    return fireSe(successSoundSe(sceneId), delayMs, true, typeof successSoundMean === 'function' ? fileOf(successSoundMean(sceneId)) : null);
   };
   // 意味で効果音を1回鳴らす(SUCCESS_SFX の id)。モンサクの画面・部品はこれを使い、fgSe の名前を書かない
   const sfx = (meaning, delayMs = 0) => {
     if (typeof successSfxSe !== 'function') return null;
-    return fireSe(successSfxSe(meaning), delayMs, false);
+    return fireSe(successSfxSe(meaning), delayMs, false, fileOf(meaning));
   };
 
   // 勝ち負けのジングルが鳴っている途中なら、鳴り終わってから場面に入る(エンディングの曲。r1115-091)。鳴っていなければすぐ入る
@@ -137,6 +140,7 @@ const SuccessSound = (() => {
     if (!active) enter();
     clearLater();
     const season = opts && opts.season;
+    if (newSe() && typeof successSfxAhead === 'function') { const ahead = successSfxAhead(sceneId); if (ahead.length) preloadFiles(ahead); }
     bgm(sceneId, season);
     if (withSe) se(sceneId, opts && opts.delayMs);
   };
