@@ -4315,7 +4315,7 @@ function MonsterHeroGame() {
         handle=audio;refreshBeatListen(true,rhythmSettings); // 新しい見た目: 流れている間だけ、選んだ曲の円盤を回す(42-refresh-f.jsx)
       }).catch(()=>{});
     },RHYTHM_PREVIEW_DELAY_MS);
-    return ()=>{cancelled=true;clearTimeout(timer);if(handle){handle.stop();refreshBeatListen(false);}};
+    return ()=>{cancelled=true;clearTimeout(timer);if(handle)handle.stop();if(handle)refreshBeatListen(false);};
   },[rhythmPreviewTrackId,rhythmSettings.bgmVolume]);
   const [rhythmRankingDetail, setRhythmRankingDetail] = useState(null);
   // ブリーダー別 全曲合算ランキング(2026-09-11)。集計はSupabase側のビューが行い、
