@@ -576,7 +576,7 @@ const labelsFromPng = async (file, srcData, W, H) => {
 };
 
 // ほかの道具から仕上げだけを使うとき(2026-12-19 フロリエル: 変身前と変身後の2枚の絵それぞれにマスクを作る tools/image/make-floriel-dye-masks.js)
-module.exports = { refine, DEFAULTS };
+module.exports = { refine, DEFAULTS, CONFIGS };
 if (require.main === module) (async () => {
   const apply = args.includes('--apply');
   const cur = await currentLabels(id);
