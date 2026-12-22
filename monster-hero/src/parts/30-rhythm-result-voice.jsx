@@ -20,6 +20,8 @@ const rhythmResultVoiceWho = (assistantId, calledIds = [], rand = Math.random) =
   if (called.length) return called[Math.min(called.length - 1, Math.floor(rand() * called.length))];
   return RHYTHM_RESULT_VOICE_WHO.includes(assistantId) ? assistantId : null;
 };
+// マルチで自分が呼んでいる助手(演奏画面からは助手のセッションを直接呼ばないので、ここで聞く)
+const rhythmResultVoiceCalled = (multi) => (multi && typeof rhythmAssistSessionCalledIds === 'function' ? rhythmAssistSessionCalledIds() : []);
 const RHYTHM_RESULT_VOICE = (() => {
   let ready = null;   // { tier, who, index, buffer, fx }  いま用意してある1本
   let live = null, turn = 0;

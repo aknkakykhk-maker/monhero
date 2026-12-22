@@ -72,6 +72,7 @@ ok('お祝い・結果を出たら止める', /useEffect\(\(\)=>voiceScene\?\(\)
     const tried = []; for (const w of WHO) for (const t of TIER) { const seen = new Set(); for (const x of [0.1, 0.9]) { V.stop(0); const one = V.prepare(t, w, [], () => x); seen.add(one.index); tried.push(one.who === w && one.tier === t); } tried.push(seen.size === 2); }
     out.pick = tried.every(Boolean); V.stop(0);
     V.prepare('am', 'mua', []); out.swap = V.prepare('am', 'dra', []).who === 'dra'; V.stop(0);
+    out.solo = rhythmResultVoiceCalled(false).length === 0 && Array.isArray(rhythmResultVoiceCalled(true));
     out.called = V.prepare('fc', 'mua', ['kiki'], () => 0).who; V.stop(0); out.none = V.prepare('fc', 'だれか', []); out.noneTier = V.prepare(null, 'mua', []);
     // 用意 → 段が替わったら取り直す → 鳴らす(0.3秒後に1回)
     on.length = 0; const a = V.prepare('am', 'mua', []); out.same = V.prepare('am', 'mua', []) === a; await a.promise; while (!a.fx) await wait(10); const t0 = performance.now(), played = await V.play('am', 'mua', []);
@@ -96,6 +97,7 @@ ok('お祝い・結果を出たら止める', /useEffect\(\(\)=>voiceScene\?\(\)
   ok('標準の音量で割れない(山 0.9 以下)', r.loud.every((x) => x[2] <= 0.9), `最大 ${Math.max(...r.loud.map((x) => x[2])).toFixed(2)}`);
   ok('助手と段に合った声を選び、2本とも出る(8人×3段)', r.pick);
   ok('用意したあとに助手が替わったら、新しい助手の声に取り直す', r.swap);
+  ok('ひとりの時は、呼んだ助手を見ない', r.solo);
   ok('マルチで呼んだ助手がいれば、その助手の声', r.called === 'kiki', r.called);
   ok('声の無い助手・段が無い時は何もしない', r.none === null && r.noneTier === null);
   ok('用意した声を0.5秒後(ALL MARVELOUS)に1回だけ、きらきらと歓声を同時に重ねて鳴らす', r.same && r.play.n === 2 && r.play.gap < 5 && r.play.at >= 490 && r.play.at < 620 && r.play.who === 'mua' && r.play.tier === 'am', JSON.stringify(r.play));

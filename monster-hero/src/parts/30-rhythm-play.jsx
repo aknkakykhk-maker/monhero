@@ -1839,8 +1839,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   // 結果の声。練習・タイミング合わせ・判定ラインの調整・曲の鑑賞・オプションの見本・試作曲・ビートクエストのターン制では鳴らさない
   const resultVoiceRef=useRef(null);
   {const on=!tutorial&&!calibrating&&!debugPlay&&!(dungeon&&dungeon.quest&&dungeon.quest.turn);
-    const called=()=>multi&&typeof rhythmAssistSessionCalledIds==='function'?rhythmAssistSessionCalledIds():[];
-    resultVoiceRef.current={prepare:tier=>{if(on&&tier)try{RHYTHM_RESULT_VOICE.prepare(tier,voiceAssistantId,called());}catch{}},play:tier=>{if(on&&tier)void RHYTHM_RESULT_VOICE.play(tier,voiceAssistantId,called()).catch(()=>{});}};}
+    resultVoiceRef.current={prepare:tier=>{if(on&&tier)try{RHYTHM_RESULT_VOICE.prepare(tier,voiceAssistantId,rhythmResultVoiceCalled(multi));}catch{}},play:tier=>{if(on&&tier)void RHYTHM_RESULT_VOICE.play(tier,voiceAssistantId,rhythmResultVoiceCalled(multi)).catch(()=>{});}};}
   // MV鑑賞(r1126-106 追記4)。MV のある曲だけ。背景を MV にするので、ジャケットのライブ背景は出さない(stageLevel を SIMPLE に)
   const listenMv=listenMode&&lineAdjust.mv&&typeof rhythmSongMv==='function'?rhythmSongMv(song):null;/* ビートクエストのターン制で、戦いの画面を後ろに敷くか(r1213-001 追記8) */const questBack=!!(dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof BeatQuestPlayBack==='function');
   const previewHands=!!(lineAdjust&&(lineAdjust.preview||lineAdjust.listen));
