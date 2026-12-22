@@ -3019,7 +3019,9 @@ const buildFusionSoulRankInheritancePlan = ({
   const subList = (Array.isArray(subs) ? subs : []).filter(Boolean).map(normalizeMasuProgression);
   const currentStage = normalized.soulRankStage;
   const targetStage = subList.reduce((max, sub) => Math.max(max, sub.soulRankStage), currentStage);
-  const eligible = targetStage > currentStage;
+  // 魂格は超越済みの子だけが持てる。超越していない主へ移すと、Lv上限が魂格どおりに伸びず、先へ進めなくなる
+  const needsTranscend = targetStage > currentStage && !normalized.transcended;
+  const eligible = targetStage > currentStage && !needsTranscend;
   const steps = eligible
     ? Array.from({length:targetStage-currentStage},(_,i)=>soulRankEvolutionForStage(currentStage+i+1)).filter(Boolean)
     : [];
@@ -3036,7 +3038,7 @@ const buildFusionSoulRankInheritancePlan = ({
     soulTraitLevels:normalizeSoulTraitLevels(normalized.soulTraitLevels),
   } : normalized;
   const base = {
-    eligible, inherit:!!inherit, currentStage, targetStage, targetLevelCap, steps, previewMasu,
+    eligible, needsTranscend, inherit:!!inherit, currentStage, targetStage, targetLevelCap, steps, previewMasu,
     diamondCost, heroProofCost, goldHave, heroProofHave,
     diamondShortage:Math.max(0,diamondCost-goldHave),
     heroProofShortage:Math.max(0,heroProofCost-heroProofHave),
