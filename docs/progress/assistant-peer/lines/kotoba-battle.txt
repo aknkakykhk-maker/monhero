@@ -6,7 +6,7 @@ solo mua place=battle line=scene | mua happy モンヒロバトルのとこ、�
 solo mua place=battle line=scene | mua excited モッチー連れてくると、テンション上がるー！
 solo mua place=battle line=feel | mua happy 勝っても負けても楽しーのが、バトルのいいとこぢゃん♪
 solo kiki place=battle line=scene | kiki normal 今日はモンヒロバトルで、ゴーレムの調子を見ていまつ
-solo kiki place=battle line=scene | kiki wink ちからに振った編成が、うまく回るか試しますね
+solo kiki place=battle line=scene | kiki wink ちからに振った編成が、うまく回るか試しまつね
 solo kiki place=battle line=feel | kiki happy 焦らず一戦ずつ、でつ。攻めるときは大胆に行きまつ♪
 solo momosuke place=battle line=scene | momosuke excited モンヒロバトル、もものメタルナーが一番かわいく勝つ！！
 solo momosuke place=battle line=scene | momosuke wink ここで勝つとこ、だれかに見ててほしいなw

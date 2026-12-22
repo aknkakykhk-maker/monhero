@@ -13,7 +13,7 @@ const amgsMonOk = (mo) => typeof mo === 'string' && /^\w{2,40}$/.test(mo) && typ
 const amgsRowOf = (r) => {
   if (!r || typeof r !== 'object' || !amgsMonOk(r.monster)) return null;
   const txt = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
-  return { monster: r.monster, nick: txt(r.nick, 16), lv: Number.isFinite(Number(r.lv)) ? Math.max(1, Math.min(999, Math.round(Number(r.lv)))) : 1, grow: txt(r.grow, 24), why: txt(r.why, 60), role: txt(r.role, 12), welcome: Number.isFinite(Number(r.welcome)) ? Math.round(Number(r.welcome)) : 1, colors: (Array.isArray(r.colors) ? r.colors : []).slice(0, 5).map(c => (typeof c === 'string' ? c.slice(0, 40) : null)), ai: !!r.ai };
+  return { monster: r.monster, nick: txt(r.nick, 16), lv: Number.isFinite(Number(r.lv)) ? Math.max(1, Math.min(999, Math.round(Number(r.lv)))) : 1, grow: txt(r.grow, 24), why: txt(r.why, 60), role: txt(r.role, 12), welcome: Number.isFinite(Number(r.welcome)) ? Math.round(Number(r.welcome)) : 1, colors: (Array.isArray(r.colors) ? r.colors : []).slice(0, 8).map(c => (typeof c === 'string' ? c.slice(0, 40) : null)), ai: !!r.ai };
 };
 // 育成・修行の1体ぶんの写しは、それぞれの正規化を通して確かめる(壊れていれば null)
 const amgsGrowOk = (aid, monster, g) => { try { if (!g || typeof normalizeAssistantMasmonGrow !== 'function') return null; const n = normalizeAssistantMasmonGrow({ mons: { [aid]: { [`1:${monster}`]: g } } }); return (n.mons[aid] || {})[`1:${monster}`] || null; } catch (_) { return null; } };
@@ -198,7 +198,7 @@ const amgsFuse = (mainId, matId) => {
 };
 
 // ---------- 画面(公開の印が真のときだけ出す) ----------
-const amgsColorDots = (colors) => (colors || []).filter(Boolean).slice(0, 5).map((c, i) => <span key={i} className="inline-block h-3 w-3 rounded-full border border-white/40 align-middle" style={{ background: typeof assistantMasmonSwatch === 'function' ? assistantMasmonSwatch(c) : '#94a3b8' }}/>);
+const amgsColorDots = (colors) => (colors || []).filter(Boolean).slice(0, 8).map((c, i) => <span key={i} className="inline-block h-3 w-3 rounded-full border border-white/40 align-middle" style={{ background: typeof assistantMasmonSwatch === 'function' ? assistantMasmonSwatch(c) : '#94a3b8' }}/>);
 // 育成ノートの一覧の下に並べる「💤 冬眠中」
 function AmgsSection({ filter = null }) {
   const [st, setSt] = React.useState(AMGS_STORE ? AMGS_STORE.state : null);
