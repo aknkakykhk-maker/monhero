@@ -2235,7 +2235,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       return { hand: sel ? [] : hand.filter((i) => attackOpts.some((o) => o.hand.includes(i))), button: null };
     }
     if (mode === 'guts') {
-      if (tutStage.id === 'guts') return { hand: picks.length >= 2 ? [] : hand, button: picks.length ? 'turn' : null };
+      if (tutStage.id === 'guts') return { hand: picks.length >= CARD_TUTORIAL_GUTS_MIN ? [] : hand, button: picks.length >= CARD_TUTORIAL_GUTS_MIN ? 'turn' : null };
       return { hand: [], button: 'turn' };
     }
     if (mode === 'guard') return st.pending && st.pending.evaded ? { hand: [], button: 'pass' } : { hand: hand.filter((i) => guardOpts.some((o) => o.hand === i)), button: null };
