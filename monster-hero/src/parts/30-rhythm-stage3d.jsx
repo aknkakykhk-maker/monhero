@@ -129,7 +129,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     // 画面での外枠(上の面の奥の辺〜前の面の下の辺)の真ん中が、いまのノーツの中心と同じ高さになるように置く
     'float front=aI0.y+H*0.5;float dz=D*(aBase.y*0.5+0.5);if(aBase.y>0.0)dz-=0.0;dz+=aBase.w>0.5?-sign(aBase.y)*D*0.26:0.0;'+
     'float y=front-dz;float k=scaleAt(y)/scaleAt(aI0.y);float half_=aI0.z-(aBase.w>0.5?0.0:cut);if(aBase.w>1.5)half_=max(0.0,half_-1.6);'+
-    'half_+=uGrow;y-=uGrow*sign(aBase.y)*0.55;float x=uView.x*0.5+(aI0.x-uView.x*0.5+aBase.x*half_)*k;float lift=aI0.w*(uRoad.z>0.5?k:max(0.0,y)/max(1.0,aI0.y))+T*aBase.z*k+uGrow*(aBase.z*1.9-0.95);'+
+    'half_+=uGrow;y-=uGrow*sign(aBase.y)*0.55;float kx=mix(1.0,k,0.30);float x=uView.x*0.5+(aI0.x-uView.x*0.5)*kx+aBase.x*half_*kx;float lift=aI0.w*(uRoad.z>0.5?k:max(0.0,y)/max(1.0,aI0.y))+T*aBase.z*k+uGrow*(aBase.z*1.9-0.95);'+
     'vN=aNrm;vTop=aI2;vSide=aI3;vAt=vec4(aBase.x*half_,aBase.y,aBase.z,aI0.z);'+
     'float lane=((aI0.x+aBase.x*half_)/uView.x-0.5)/(scaleAt(aI0.y)*uRoad.x)*'+LANES+'.0+'+(LANES/2).toFixed(1)+';float deep=1.0/(scaleAt(y)*uRoad.x);float high=aI0.w>1.0?1.0:0.0;'+
     'vec3 sum=vec3(0.0);for(int i=0;i<'+LIGHTS+';i++){float dx=lane-uL[i].x;float dz2=log(deep/uL[i].y)*4.2;float dh=(high-uL[i].z)*1.5;sum+=uLc[i]*uL[i].w/(1.0+dx*dx*1.7+dz2*dz2*1.4+dh*dh*1.2);}vLit=sum;'+
@@ -147,7 +147,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     'c+=vLit*(0.25+0.45*up);c=mix(c,vec3(1.0),vSide.a*0.42);gl_FragColor=vec4(min(c,vec3(1.0))*vTop.a,vTop.a);}';
   // 板のまわりの光(足し算)。板の並びをそのまま使い、床に寝た楕円の光を置く
   const HALO_VS='attribute vec4 aBase;attribute vec4 aI0;attribute vec4 aI1;attribute vec4 aI2;attribute vec4 aI3;'+CAMERA+'varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;varying vec3 vSkew;'+
-    'void main(){float pad=aI1.x*1.35;vK=aI1.w*aI2.a;vHalf=vec4(aI0.z,aI1.x*0.5,pad,aI2.a);vEdge=mix(aI2.rgb,vec3(1.0),aI1.w>0.5?0.90:0.35);vPx=vec2(aBase.x*(aI0.z+pad),aBase.y*pad);float dk=(1.0-uView.w)/(uView.y*scaleAt(aI0.y));vSkew=vec3(dk,(aI0.x-uView.x*0.5)*dk,aI1.x*aI1.y);float y=aI0.y+aBase.y*pad;float x=aI0.x+aBase.x*(aI0.z+pad);float k=1.0;'+
+    'void main(){float pad=aI1.x*1.35;vK=aI1.w*aI2.a;vHalf=vec4(aI0.z,aI1.x*0.5,pad,aI2.a);vEdge=mix(aI2.rgb,vec3(1.0),aI1.w>0.5?0.90:0.35);vPx=vec2(aBase.x*(aI0.z+pad),aBase.y*pad);float dk=0.30*(1.0-uView.w)/(uView.y*scaleAt(aI0.y));vSkew=vec3(dk,(aI0.x-uView.x*0.5)*dk,aI1.x*aI1.y);float y=aI0.y+aBase.y*pad;float x=aI0.x+aBase.x*(aI0.z+pad);float k=1.0;'+
     'vP=vec2(aBase.x*(aI0.z+pad)/pad,aBase.y);vA=aI0.z/pad;vC=vec4(aI3.rgb,aI1.z*aI2.a*(0.45+0.95*scaleAt(aI0.y)));gl_Position=place(x,y,aI0.w*k,0.003);}';
   const HALO_FS=PRECISION+'uniform float uDpr;varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;varying vec3 vSkew;void main(){float dx=max(0.0,abs(vP.x)-vA);float d=length(vec2(dx,vP.y));float a=max(0.0,1.0-d);vec4 o=vec4(vC.rgb*vC.a*a*a,min(0.50,a*1.1)*vK);'+
     'float g=vK>0.0?1.45:0.55;float rad=min(vHalf.y*0.62,vHalf.x*0.5);float gy=min(vPx.y+vSkew.z,vHalf.y);vec2 q=abs(vec2(vPx.x-vSkew.y*gy,vPx.y))-vec2(vHalf.x*(1.0+vSkew.x*gy)+g,vHalf.y+g)+rad+g*0.5;float sd=length(max(q,0.0))+min(max(q.x,q.y),0.0)-rad-g*0.5;float e=clamp(0.5-sd*uDpr,0.0,1.0)*vHalf.w;gl_FragColor=o*(1.0-e)+vec4(vEdge*e,e);}';
@@ -467,6 +467,15 @@ const rhythmCreateStage3d=(gl,host)=>{
     if(power>.03||mood[0]>.03)for(let i=0;i<7;i++){const a=(i/6-.5)*2.1+Math.sin(songMs*.00021+i*2.1)*.09,l=H*(.95+.3*Math.sin(i*5.1)),k=Math.min(1,mood[0]);addFx(W/2+Math.sin(a)*l*.5,H*.02,-Math.cos(a)*l*.5*(H>W?1:.72),0,l*.055,l*.52,-a,0,i%2?AIR_LIGHT:[.72,.70,1],k*(.10+.035*mood[2]));}
     flushFx(true);
   };
+  // 曲の終わり(最後のノーツのあと約2秒)。判定線から奥へ広がる金の輪・レーンの境目に立つ光・昇る火花。白く光らせず、金と青と桃で見せる
+  const drawFinale=()=>{
+    if(!(finale>0)||finale>=1)return;
+    const e=finale*2200,line=lineRatio*H,gold=[1,.80,.40],n=quality===2?54:26;
+    for(let i=0;i<4;i++){const u=(e-i*210)/1150;if(u<=0||u>=1)continue;const o=1-Math.pow(1-u,2.4);addFx(W/2,line,0,1,W*(.10+.72*o),H*(.012+.14*o),0,.3*(1-u),i%2?mixRgb(gold,i>2?AIR_LIGHT:GROUND_LIGHT,.5):gold,(1-u)*(1-u)*.85);}
+    for(let i=0;i<=LANES;i++){const u=(e-60-Math.abs(i-LANES/2)*85)/1250;if(u<=0||u>=1)continue;const x=W*rhythmProjectBoundary(i,lineRatio);addFx(x,line+2,0,2,W*.030*(1-.4*u),H*(.16+.42*Math.min(1,u*3.2)),0,i*9,i===LANES/2?gold:i<LANES/2?GROUND_LIGHT:AIR_LIGHT,Math.min(1,u*9)*(1-u)*.62);}
+    for(let i=0;i<n;i++){const a=seeds[(i*3+11)%260],b=seeds[(i*3+12)%260],c=seeds[(i*3+13)%260],u=(e-b*620)/(900+500*c);if(u<=0||u>=1)continue;addFx(W*(.5+(a-.5)*.86)+Math.sin(u*4+i)*9,line,H*(.62+.2*c)*(1-Math.pow(1-u,1.8)),0,2.2+3.2*c*(1-u),4+6*(1-u),0,0,i%3===0?WHITE:i%3===1?gold:a<.5?GROUND_LIGHT:AIR_LIGHT,Math.min(1,u*10)*(1-u)*1.1);}
+    flushFx(false);
+  };
   // ── 帯の形(ノーツごとに1回だけ作って GPU に置く) ──
   const ribbons=new Map();
   const ribbonOf=note=>{
@@ -602,7 +611,7 @@ const rhythmCreateStage3d=(gl,host)=>{
       addSlab(raw.x,raw.y,raw.w/2,raw.lift,o.h,o.thick||.4,o.glow||0,c,s,o.alpha,o.press||0,1);
     },
     // 地上の物が終わったところ・フレームの終わりで呼ぶ。積んだ板を描き切る
-    flush(){for(const q of airHold)addFx(...q);airHold.length=0;flushFx(false);flushSlabs(true);},
+    flush(){if(layerAir&&finale>0)drawFinale();for(const q of airHold)addFx(...q);airHold.length=0;flushFx(false);flushSlabs(true);},
     // 叩いた光(描き手の枠から、残っている間毎コマ呼ばれる)
     hit(hit,elapsed){if((hit.skyHeight??(hit.sky?1:0))>.45)airFx.push(hit,elapsed);else drawHit(hit,elapsed);},
     // 押さえている間の手元の光。脈打つ輪・小さな星・上へ昇る火花(判定線とノーツを隠さない大きさにする)
