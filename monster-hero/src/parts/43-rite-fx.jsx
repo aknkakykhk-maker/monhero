@@ -77,6 +77,7 @@ const riteHold = (close, ms) => {
   riteCloseNow = run; riteStay = (wait) => { if (done) return; clearTimeout(id); id = setTimeout(run, wait); }; return run;
 };
 
+const riteSeenKinds = {}; // この端末で開いてから、儀式ごとに見た回数
 // 合体・限界突破・超越・魂格進化・転生の演出。1回押すと最後の形へ飛び、もう1回押すと閉じる
 // 儀式ごとに作った音を、始まりの 0ms に1本だけ鳴らす(山の時刻は音の中に入っている = 43-rite-engine.jsx の riteTimes に合わせて作った。時刻を変えたら音も作り直す)
 const RITE_SOUNDS = {
@@ -101,16 +102,16 @@ const riteWarmSounds = (screen, soul = 0) => {
 const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1, marks = null }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   useEffect(() => {
-    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => { setDone(true); riteChips(false); }, cut = [], show = to > 0 ? { rise: 0 } : null;
+    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, told = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => { setDone(true); riteChips(false); }, cut = [], show = to > 0 ? { rise: 0 } : null;
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
     for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, px: 480, sparks: true, still: prefersReducedMotion() })); }
-    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, marks, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
+    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, marks, often: (riteSeenKinds[kind] = (riteSeenKinds[kind] || 0) + 1) > 1, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
       if (gone) { made.free(); return; }
       fx = made; el.setAttribute('data-ready', '1'); if (jump) { if (kind !== 'fusion' && !bare && !stays) riteStay(4100); fx.render(fx.T.end); finish(); return; }
       if (kind !== 'fusion' && !bare && !stays) riteStay(fx.T.end + 2400);
       if (!silent) quiet = riteSounds(RITE_SOUNDS[kind](fx.T.burst, to));
-      const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
+      const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.ready && !told) { told = true; finish(); } if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); });
     return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
