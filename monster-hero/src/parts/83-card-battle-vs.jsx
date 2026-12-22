@@ -269,6 +269,7 @@ const CardVsDeckName = ({ text, tone }) => text ? (
 const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const done = useRef(false);
   const finish = () => { if (done.current) return; done.current = true; onDone && onDone(); };
+  useEffect(refreshCardSeLoad, []);
   const ms = CARD_VS_MS[intro.mode] || CARD_VS_MS.assistant;
   const foe = intro.foe || {};
   const me = intro.me || {};
@@ -276,7 +277,7 @@ const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const nos = [...(foe.monsters || []), ...(me.monsters || [])];
   const [ready, setReady] = useState(() => typeof cardArtReady !== 'function' || cardArtReady(db, nos));
   useEffect(() => { if (ready) return undefined; let alive = true; void cardArtPreload(db, nos).then(() => { if (alive) setReady(true); }); return () => { alive = false; }; }, []);
-  useEffect(() => { if (!ready) return undefined; const t = setTimeout(finish, ms); return () => clearTimeout(t); }, [ready]);
+  useEffect(() => { if (!ready) return undefined; refreshCardSe(intro.mode === 'tutorial' ? 'vs-s' : 'vs', { scope: 'card-vs' }); const t = setTimeout(finish, ms); return () => clearTimeout(t); }, [ready]);
   if (!ready) {
     return (
       <div data-mh-screen data-card-vs-loading className="relative flex h-full min-h-0 flex-1 flex-col items-center justify-center text-white" style={{ background: 'linear-gradient(170deg, #4c0519 0%, #1e1b4b 48%, #0c4a6e 100%)' }}>
@@ -288,7 +289,7 @@ const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const short = intro.mode === 'tutorial';
   const step = short ? 90 : 170;
   return (
-    <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={() => { Audio_.fgSe.tap(); finish(); }}
+    <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={() => { Audio_.fgSe.tap(); refreshCardSeStop('card-vs'); finish(); }}
       className="relative flex h-full min-h-0 flex-1 cursor-pointer select-none flex-col overflow-hidden text-white"
       style={{ background: 'linear-gradient(170deg, #4c0519 0%, #1e1b4b 48%, #0c4a6e 100%)' }}>
       <style>{CARD_VS_CSS}</style>

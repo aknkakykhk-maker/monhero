@@ -509,6 +509,28 @@ const RefreshCardPickShelf = ({ db, rows, sel, usable, onPick, attrs = null }) =
   </button>; })}
 </div>;
 // 画面いっぱいの演出を、送る箱の外(画面の根)へ出す。横の画面では、送る箱のぼかし(mask)が中の fixed まで切るため
+// ==== 対戦の音(2026-12-22 社長「この音で入れる」)。新しい見た目の時だけ。場面と名前の表: docs/progress/se-renewal-2026-12-22/README.md ====
+const REFRESH_CARD_SE = ['vs', 'vs-s', 'deal', 'draw', 'pick', 'play', 'foe', 'hit1', 'hit2', 'hit3', 'cutin', 'guard', 'dodge', 'reflect', 'zero', 'heal', 'guts', 'cant', 'down', 'turn', 'foeturn', 'defturn', 'win', 'lose'];
+const refreshCardSeLoad = () => { if (homeRefreshOn()) SeKit.load(REFRESH_CARD_SE.map((n) => `cb-${n}`)); };
+// name … 新しい音 / old … 今の見た目の時に鳴らす、今までの音
+const refreshCardSe = (name, { old = null, ...opts } = {}) => { if (homeRefreshOn()) { if (name) SeKit.play(`cb-${name}`, { scope: 'card', ...opts }); } else if (old) old(); };
+const refreshCardSeStop = (scope = 'card') => { if (homeRefreshOn()) SeKit.stop(scope); };
+// 攻撃の動きが始まってから、絵が当たる瞬間まで(ms)。当たりの音・数字・受ける動きをここにそろえる(今の見た目は、動きの長さの半分のまま)
+const refreshCardLead = (kind) => { const half = Math.round(cardMotionMs(kind) * 0.5); if (!homeRefreshOn()) return half; const sp = skillFxSpecOf(kind); return sp && Number.isFinite(sp.hit) ? Math.round(sp.hit) : half; };
+// 当たりの音。hits … この手の当たりと回復 / no … 攻めた技のカード(分からない時は null)/ at … 当たるまでの時刻。大きい当たりは頭に82msの吸い込みがあるので、その分早く鳴らす
+const refreshCardHitSe = (db, hits, no, at) => {
+  const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, Math.max(0, t)); };
+  hits.forEach((h) => {
+    if (h.heal) { put('heal', at); return; }
+    if (h.reflect) { put('reflect', at + 260); return; }
+    if (h.evaded && !h.dmg) { put('dodge', at); return; }
+    if (h.guarded) { put('guard', at); return; }
+    if (!(h.dmg > 0)) { put('zero', at); return; }
+    const c = no && !h.self ? cardOf(db, no) : null; const tier = c ? CARD_MOTION_TIER_OF(c) : h.dmg >= 6 ? 'L' : h.dmg >= 3 ? 'M' : 'S';
+    if (tier === 'L') put('hit3', at - 82); else put(tier === 'M' ? 'hit2' : 'hit1', at);
+  });
+  names.forEach((t, n) => refreshCardSe(n, { at: t }));
+};
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
 // 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)
 const RefreshCardBoardScene = ({ wide }) => {
