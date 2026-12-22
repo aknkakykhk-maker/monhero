@@ -6013,16 +6013,25 @@ function MonsterHeroGame() {
   // ほかの案内が出ていないHOMEへ来たところで、フレンド画面を開いて申請の確認を出す。公開前・はじめての設定の前は何もしない
   const [pendingFriendCode, setPendingFriendCode] = useState('');
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return undefined;
+    let alive = true;
     const code = friendsCodeFromSearch(window.location.search);
-    if (!code) return;
+    if (!code) {
+      // 前に預けたコード(案内の途中で開き直した人)
+      (async () => { const kept = mhNormalizeFriendLink(await storeGet(MH_FRIEND_LINK_KEY, null, false)); if (alive && kept) setPendingFriendCode(kept); })();
+      return () => { alive = false; };
+    }
     setPendingFriendCode(code);
+    void storeSet(MH_FRIEND_LINK_KEY, { code, at: Date.now() }, false);
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete('friend');
       window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     } catch (error) { /* URLを直せなくても、申請の確認は出せる */ }
+    return () => { alive = false; };
   }, []);
+  // はじめての人は、最初の本番のバトルを終えるまでお話を流さない(下の「HOMEへ着いて…」)。その間に並んでいるだけのお話は、招待リンクを待たせない
+  const storyBlocksLink = !!rhythmEventStoryPending && !(storyOneAtATime && !firstBattleDone);
   // ブラウザ(スマホ)の「戻る」でゲームの外へ出ないようにする。HOME 以外では画面の「戻る」ボタンを押したのと同じ動きにし、
   // 押せる戻るが無い画面(バトル中など)は何もしない。HOME で何も重ねていないときは履歴を足さず、そのままブラウザの戻るに任せる。
   // 保存データには触らない(履歴の目印を足すだけ)
@@ -6098,10 +6107,11 @@ function MonsterHeroGame() {
     if (!pendingFriendCode) return;
     if (RELEASE_FLAGS.friends !== true) { setPendingFriendCode(''); return; }
     if (!(friendsActive && bootPhase === 'GAME' && gameState === 'HOME' && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
-      && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0)) return;
+      && !eventReplay && !storyBlocksLink && updateGuideQueue.length === 0)) return;
     setPendingFriendCode('');
+    void storeSet(MH_FRIEND_LINK_KEY, null, false);
     openFriends({ code: pendingFriendCode });
-  }, [pendingFriendCode, friendsActive, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, rhythmEventStoryPending, updateGuideQueue]);
+  }, [pendingFriendCode, friendsActive, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, storyBlocksLink, updateGuideQueue]);
   // 部屋の招待リンク(?beatRoom=コード / ?cardRoom=コード・2026-11-11)。引数は読んだらすぐURLから消し(履歴に残さない・二度入らない)、
   // 新しいキー(MH_ROOM_LINK_KEY)に預ける。入るのは、起動の流れ・はじめての案内が済んだHOMEに着いてから(?friend= と同じ条件)。
   // はじめての人は、最初の案内(チュートリアルなど)が全部済むまで預かったまま待つ。3時間たったら捨てる
@@ -6131,7 +6141,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (!pendingRoomLink || pendingFriendCode) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
-      && !eventReplay && !rhythmEventStoryPending && updateGuideQueue.length === 0)) return;
+      && !eventReplay && !storyBlocksLink && updateGuideQueue.length === 0)) return;
     const link = pendingRoomLink;
     setPendingRoomLink(null);
     void storeSet(MH_ROOM_LINK_KEY, null, false);
@@ -6141,7 +6151,7 @@ function MonsterHeroGame() {
       if (cardBattleEntryVisible && cardPvpOpen()) { CARD_PVP_JOIN.request(link.code); setCardOrigin('home'); setGameState('CARD_TOP'); }
       else setRoomLinkNotice('MFバトルカードのマルチは、まだ開いていません。遊べるようになったら、もう1度リンクを開いてください');
     }
-  }, [pendingRoomLink, pendingFriendCode, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, rhythmEventStoryPending, updateGuideQueue]);
+  }, [pendingRoomLink, pendingFriendCode, bootPhase, gameState, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, storyBlocksLink, updateGuideQueue]);
   // この起動で一度でも流し始めた会話。二度目を並べないための歯止め(下の useEffect の説明を参照)。
   // 「見た」の記録(rhythmEventStorySeenRef)とは別に持つ。あちらは最後まで見ないと付かない
   const rhythmEventStoryStartedRef = useRef([]);
@@ -13752,6 +13762,41 @@ function MonsterHeroGame() {
     const reconciled=reconcileMonthlyMissionCompletions(next);
     missionsRef.current=reconciled; setMissions(reconciled); await storeSet('mh_missions',reconciled,false);
   };
+  // 開いたまま朝4時をまたいだとき、ログインボーナスと「ログイン」のミッションを届ける(起動のときと同じ決まり)。
+  //   HOME にいて画面が見えているときだけ動く。同じ日の2回目は grantLoginBonus が渡さない。3つを1つの取引で保存し、書けなければ何も変えない
+  const loginDayDoneRef = useRef('');
+  const claimLoginDay = () => runGiftWrite(async () => {
+    const day = loginBonusPeriodKey();
+    if (loginDayDoneRef.current === day || isStorageWriteBlocked()) return false;
+    const savedBonus = await storeGet('mh_login_bonus', null, false);
+    const savedGifts = await storeGet('mh_gifts', null, false);
+    const savedMissions = await storeGet('mh_missions', null, false);
+    const grant = grantLoginBonus(savedBonus, Array.isArray(savedGifts) ? savedGifts : []);
+    const next = normalizeMissions(savedMissions);
+    const counted = next.daily.login === 1 && next.weeklyLoginDays.includes(day) && next.monthlyLoginDays.includes(day);
+    if (!grant.granted && counted) { loginDayDoneRef.current = day; return false; }
+    next.daily.login = 1;
+    if (!next.weeklyLoginDays.includes(day)) next.weeklyLoginDays = [...next.weeklyLoginDays, day];
+    if (!next.monthlyLoginDays.includes(day)) next.monthlyLoginDays = [...next.monthlyLoginDays, day];
+    const reconciled = reconcileMonthlyMissionCompletions(next);
+    const entries = [{ key:'mh_missions', before:savedMissions, next:reconciled }];
+    if (grant.granted) entries.push({ key:'mh_login_bonus', before:savedBonus, next:grant.loginBonus }, { key:'mh_gifts', before:savedGifts, next:grant.gifts });
+    if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return false;
+    loginDayDoneRef.current = day;
+    missionsRef.current = reconciled; setMissions(reconciled);
+    if (grant.granted) { setLoginBonusState(grant.loginBonus); setGifts(grant.gifts); setLoginBonusPopup({ day:grant.day, rewards:grant.gift.rewards }); }
+    return true;
+  });
+  const claimLoginDayRef = useRef(claimLoginDay);
+  claimLoginDayRef.current = claimLoginDay;
+  useEffect(() => {
+    if (!(dataLoaded && bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview) || typeof document === 'undefined') return undefined;
+    const look = () => { if (document.visibilityState === 'visible' && loginDayDoneRef.current !== loginBonusPeriodKey()) void claimLoginDayRef.current(); };
+    look();
+    const timer = setInterval(look, 30000);
+    document.addEventListener('visibilitychange', look);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', look); };
+  }, [dataLoaded, bootPhase, gameState, onboarded, onboardingPreview]);
   // ほかの部品(ビート・カード・助手ライフ・フレンド)からの「ミッションが進んだ」(missionNotify)。数えるのは上の saveMissionProgress だけ
   const saveMissionProgressRef = useRef(saveMissionProgress);
   saveMissionProgressRef.current = saveMissionProgress;

@@ -155,6 +155,7 @@
 | `mh_friend_presence_show_v1` | boolean / `true` | 「いまの状態をフレンドに見せる」(2026-11-08)。`false` のときは friend_profiles の place を 'other'(ログイン中)にし、オート周回中・操作なしの分(records.au・records.im)も送らない |
 | `mh_friend_notes_v1` | object / `{}` | フレンドごとのメモ(フレンドのID→メモ。メモは12文字まで・最大200人ぶん。端末だけに覚え、サーバーへは送らない。`friendsNormalizeNotes` を通す) |
 | `mh_pending_room_link_v1` | object / `null` | 招待リンク(`?beatRoom=` / `?cardRoom=`)で開いたときの部屋 `{kind, code, at}`。URLの引数は読んだらすぐ消し、ここへ預けて、起動の流れ・はじめての案内が済んだHOMEで部屋へ入ったら消す。3時間たつと捨てる(`mhNormalizeRoomLink` を通す) |
+| `mh_pending_friend_link_v1` | object / `null` | 招待リンク(`?friend=`)で開いたときのフレンドのコード `{code, at}`。はじめての案内が終わって申請の画面を出したら `null`。3日で捨てる(2026-12-22) |
 | `mh_rhythm_multi_spectate_v1` | object / `{allow:true}` | モンヒロビートのマルチで、自分の演奏を観戦してもらってよいか(`{ allow: boolean }`。無い・壊れているときは許す。`false` だけ「許さない」)。端末だけに覚える |
 | `mh_raid_jack_v1` | object / `raidJackDefaultState()` | イベント・レイドボス「ジャック」の端末側の記録(A/Bそれぞれの今日の使用回数・買い足した回数・倒した段階、Bの累計ダメージの自分用の控え、受け取り済みの報酬ID、送れなかった与ダメージの再送待ち)。`raidJackNormalizeState` を通す。既存のキーには触らない。設計: `docs/spec/RAID_BOSS_JACK.md` |
 | `mh_raid_xmas_v1` | object / `raidJackDefaultState()` | クリスマスのレイド(r1119-172)の端末側の記録。形は `mh_raid_jack_v1` と同じ(`raidJackNormalizeState` を通す)。再送待ちの `source` は battle / rhythm / card。書くのは `36-raid-xmas-api.jsx` と、報酬の受け取り済みの印(`claimed`)を足す App の `claimRaidXmasRewards`(ギフト `mh_gifts` と同じ取引で保存)。ジャックのキーには触らない。つなぎ目: `docs/progress/event-xmas-2026/BUILD.md` |
