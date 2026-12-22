@@ -17,6 +17,7 @@
 //   ⑪ 第4弾: 助手ごとのファイル(asst-<助手>.js)。その助手の口調・シナリオの話がそろっている・あつと同じ場面に行がある
 const fs = require('fs');
 const path = require('path');
+const { playerMonsters, compareNames } = require('../roster-lib');
 
 const DIR = path.resolve(__dirname, '../../docs/progress/player-raise/script');
 // 第4弾から、残りの助手はひとり1ファイル(asst-<助手>.js)。あるものを全部読む
@@ -123,19 +124,30 @@ for (const r of b12) {
   if (r.bond.join() !== '1,2') bad('Lv1・2 版には bond:[1,2]', r);
   if (!/です|ます|でした|ました|ません|ましょう|ください|でしょう/.test(r.t)) bad('Lv1・2 版はていねい語', r);
 }
-// ⑧ モンスターは言葉を話さない(短い声だけ)・30種の鳴き声がある
+// ⑧ モンスターは言葉を話さない(短い声だけ)・種ごとの鳴き声がある
+const { monsters: MONSTERS, ids: MON_IDS } = playerMonsters();
 for (const r of rows.filter(x => x.who === 'mon')) if (r.t.replace(/\{cry\}/g, '◯').length > 16) bad('モンスターの声は短く', r);
-check('種ごとの鳴き声が30種', rows.filter(r => r.id.startsWith('mon.cry.')).length === 30);
+// 数を書かず、モンスターの一覧と名前で突き合わせる(2026-12-23)。id は種の名前を小文字にした物
+const NO_CRY = {
+  Floriel: '2026-12-19 に公開した子。鳴き声の台本がまだ無く、画面では決まった代わりの声(「…」「きゅ」)が出る。台本へ足したら、ここから消す',
+};
+{
+  const byLower = Object.fromEntries(MON_IDS.map(sp => [sp.toLowerCase(), sp]));
+  const cries = rows.filter(r => r.id.startsWith('mon.cry.')).map(r => r.id.slice('mon.cry.'.length));
+  const r = compareNames(['モンスターの一覧', MON_IDS], ['鳴き声の台本', cries.map(id => byLower[id] || id)], NO_CRY);
+  check('種ごとの鳴き声が、プレイヤーのモンスターの一覧と同じ顔ぶれ', r.ok, r.text);
+}
 // ⑨ 出来事の見出し(VIDEO-REF 参考動画2の3種類): どの行も見出しの表のどれかに当たる
 const { monsucScriptHeadOf } = require(path.join(DIR, 'heads.js'));
 const noHead = rows.filter(r => !monsucScriptHeadOf(r.id));
 check('どの行も見出し(育成イベント/編成の子のイベント/メインのお話/なし)に当たる', noHead.length === 0, noHead.slice(0, 3).map(r => r.id).join(', '));
 
-// ⑩ 大会の常連(monster-hero/data/monhero-success-regulars.js・2026-11-12 data 側へ移した): 種は公開ずみの28種(コラボ・下書きを除く)・大会ごとに常連3+王者1・名前が重ならない
+// ⑩ 大会の常連(monster-hero/data/monhero-success-regulars.js・2026-11-12 data 側へ移した): 種は公開ずみの子(コラボ・下書きと、下で名指しした子を除く)・大会ごとに常連3+王者1・名前が重ならない
 {
   const { MONSUC_REGULAR_CUPS: CUPS, MONSUC_REGULARS: REG } = require(path.join(__dirname, '..', '..', 'monster-hero', 'data', 'monhero-success-regulars.js'));
-  const OK_SPECIES = new Set(['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Mia', 'Pandora', 'Monol', 'Oboro', 'Plant', 'Zan', 'Eiki',
-    'KenshiMocchi', 'Mitarashi', 'Ark', 'Iblis', 'Snegurochka', 'Undine', 'Yaobikuni', 'Yggdrasil', 'MelWhip', 'Ghost', 'Spooky', 'Illumine', 'Dreamy', 'Kyubi', 'Orihime']);
+  // モンスターの一覧から作る(2026-12-23 まで28種の名前を書き写していた)。コラボの印(collab)・下書きの印(draft・debugOnly)の付いた子ははずす
+  const NOT_REGULAR = { Floriel: '常連の顔ぶれを決めたあと(2026-12-19)に公開した子。常連にすると決まったら、ここから消す' };
+  const OK_SPECIES = new Set(MON_IDS.filter(sp => !MONSTERS[sp].collab && !MONSTERS[sp].draft && !MONSTERS[sp].debugOnly && !Object.hasOwn(NOT_REGULAR, sp)));
   const regBad = [];
   const names = new Set();
   for (const r of REG) {

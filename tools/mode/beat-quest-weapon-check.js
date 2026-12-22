@@ -2,11 +2,12 @@
 // ビートクエストの血統の専用武器(段1: データと計算・2026-12-14・台帳 r1213-001 追記1〜4)を確かめる。
 //   node tools/mode/beat-quest-weapon-check.js
 // 本体の部品 39-beat-quest-weapon.jsx を読み込んで、にせの武器で回す。本物の保存・Supabase には触れない。
-// 見張る事: 20の形・30種・18技が全部どこかに出る・レア度の型(枠・始まりの段・上限)・熟練のたまり方と進化・前の段を選べる・
+// 見張る事: 20の形・プレイヤーのモンスター全員・18技が全部どこかに出る・レア度の型(枠・始まりの段・上限)・熟練のたまり方と進化・前の段を選べる・
 //   保存の形の正規化(壊れた1品だけ落とす・数を収める・新しいキーの名前が今の装備のキーと別)
 //   試遊 02(2026-12-16): 戦いで使える武器の技は N/U/R=1つ・L=2つ(L だけサブで選べる)。使わない枠の技・熟練・ID は保存に残ることも見る
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const { playerMonsters, compareNames } = require('../roster-lib');
 const ROOT = path.resolve(__dirname, '..', '..'), read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note ? ` (${note})` : ''}`); };
 const P = 'monster-hero/src/parts/';
@@ -36,8 +37,13 @@ ok('形は20', Z.BEAT_QUEST_WEAPON_FORMS.length === 20);
 { const n = new Set(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.n)), u = new Set(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.u));
   ok('20の形で通常の9段・固有の9段が全部どこかの始まりに出る', n.size === 9 && u.size === 9); }
 const SP = Z.beatQuestWeaponSpecies();
-ok('専用武器を持てる子は31種(2026-12-19 フロリエルを足した)', SP.length === 31, SP.length);
-ok('30種とも通常9段・固有9段の名前がある', SP.every((sp) => { const x = Z.beatQuestWeaponNamesOf(sp); return x && x.n.slice(0, 9).every((s) => typeof s === 'string' && s) && x.u.slice(0, 9).every((s) => typeof s === 'string' && s); }));
+// 数を書かず、モンスターの一覧と名前で突き合わせる(2026-12-23)。
+// 専用武器を持てない子を作るときは、ここへ「名前: 理由」で足す(理由の無い抜けは入れ忘れとして落ちる)。ジャックは一覧にいない物語の子なので、ここには書かない
+const NO_WEAPON = {};
+const MON_IDS = playerMonsters().ids;
+{ const r = compareNames(['モンスターの一覧', MON_IDS], ['武器を持てる子', SP], NO_WEAPON); ok('専用武器を持てる子は、プレイヤーのモンスターの一覧と同じ顔ぶれ', r.ok, r.text); }
+{ const r = compareNames(['モンスターの一覧', MON_IDS], ['武器の形の表', Object.keys(Z.BEAT_QUEST_WEAPON_FORMS_OF)], NO_WEAPON); ok('子ごとの武器の形の表は、プレイヤーのモンスターの一覧と同じ顔ぶれ', r.ok, r.text); }
+ok('どの子にも通常9段・固有9段の名前がある', SP.every((sp) => { const x = Z.beatQuestWeaponNamesOf(sp); return x && x.n.slice(0, 9).every((s) => typeof s === 'string' && s) && x.u.slice(0, 9).every((s) => typeof s === 'string' && s); }));
 ok('新しいキーは今の装備のキーと別', Z.BEAT_QUEST_WEAPONS_KEY === 'mh_beat_quest_weapons_v2' && Z.BEAT_QUEST_WIELD_KEY === 'mh_beat_quest_wield_v2' && ![Z.BEAT_QUEST_GEAR_KEY, Z.BEAT_QUEST_LOADOUT_KEY].includes(Z.BEAT_QUEST_WEAPONS_KEY));
 
 // 2. 段 → 譜面の段・威力
@@ -171,7 +177,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   const own2 = Z.beatQuestOwnTechs('Mocchi');
   ok('自身のわざは通常の流れの段1・2の名前の2つ(モッチー: もんた・もちき)', same(own2.map((t) => t.name), ['もんた', 'もちき']), own2.map((t) => t.name).join());
   ok('武器を持てないジャックは今のまま全部', Z.beatQuestOwnTechs('Jack').length === Z.beatQuestTechsOf('Jack').length && Z.beatQuestOwnTechs('Jack').length > 2);
-  { let all2 = true; for (const sp of Z.beatQuestWeaponSpecies()) { const o = Z.beatQuestOwnTechs(sp); if (o.length !== 2 || o.some((t) => t.rank !== 1)) all2 = false; } ok('30種とも自身のわざはランク1の2つ', all2); }
+  { let all2 = true; for (const sp of Z.beatQuestWeaponSpecies()) { const o = Z.beatQuestOwnTechs(sp); if (o.length !== 2 || o.some((t) => t.rank !== 1)) all2 = false; } ok('武器を持てるどの子も自身のわざはランク1の2つ', all2); }
   const lo2 = Z.beatQuestLoadout('Mocchi', 1, [own2[0].id, big.id]);
   ok('大技は武器なしでは使えない。空いた所は自動で埋める(保存は書き換えない)', lo2.length === 2 && lo2[0].id === own2[0].id && lo2[1].auto === true && lo2[1].id === own2[1].id, lo2.map((t) => t.id).join());
   ok('使えないわざは技セットの窓に名前で出す', same(Z.beatQuestLostTechs('Mocchi', 1, [own2[0].id, big.id]).map((t) => t.id), [big.id]));
@@ -310,6 +316,8 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
     const SPS = Z.beatQuestWeaponSpecies(), cnt = {}; let same = 0; const M = 9000;
     for (let i = 0; i < M; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss', sp: 'Pixie' }, won: true }, R); const d = Z.beatQuestWeaponDropOf(id); cnt[d.sp] = (cnt[d.sp] || 0) + 1; if (d.sp === 'Pixie') same++; }
     const vals = SPS.map((sp) => cnt[sp] || 0), avg = M / SPS.length;
+    const dropped = compareNames(['モンスターの一覧', MON_IDS], ['落ちた武器の血統', Object.keys(cnt)], NO_WEAPON);
+    ok('落ちた武器の血統に、武器を持てる子が全員いる', dropped.ok, dropped.text);
     ok('血統は全部の子からランダム(全部の子が出る・どの子も平均の ±30% の内・倒したピクシーに寄らない)', SPS.length >= 30 && vals.every((v) => Math.abs(v - avg) < avg * 0.3) && Math.abs(same - avg) < avg * 0.3, `${SPS.length}種・最少${Math.min(...vals)}・最多${Math.max(...vals)}・ピクシー${same}`);
   }
   // 今週のボスを週に初めて倒した時(設計 §4): ボスの武器はエピック以上が確定。ボス以外・2回目からは今のまま
@@ -513,7 +521,9 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
     if (!same(w.techs.map((t) => t.slot), [...storedSlots[rarity]]) || !same(Z.beatQuestWeaponTechs(w).map((t) => t.id), ids(storedSlots[rarity]))
       || JSON.stringify(w) !== saved) badSave.push(tag);
   }
-  ok('全通り: 30種の計76組 × 4種類 × 装備ランク14種類を下回らず、全件で戦いを開始', n >= 4256 && equipped === n, `${equipped}/${n}通り`);
+  // 何通り回るはずかは、モンスターの一覧と武器の形の表から数える(子を足すと、ここも一緒に増える)
+  const pairs = MON_IDS.filter((sp) => !Object.hasOwn(NO_WEAPON, sp)).reduce((sum, sp) => sum + (Z.BEAT_QUEST_WEAPON_FORMS_OF[sp] || []).length, 0);
+  ok('全通り: モンスター全員の武器の形 × レア度4つ × 装備ランク14段を1つも抜かさず、全件で戦いを開始', n === pairs * 4 * 14 && n >= 4256 && equipped === n, `${pairs}組・${equipped}/${n}通り`);
   ok('使える武器の技の数: N=u・U=f・R=x の1つ、L=伝説の技と追加技の2つ', !badCount.length, `${n}通り中 ${badCount.length}${badCount.length ? ` 例 ${badCount.slice(0, 3).join(' ')}` : ''}`);
   ok('使える武器の技: 正規化を通しても武器全体・使える技が同じ', !badNorm.length, `${n}通り中 ${badNorm.length}`);
   ok('使える武器の技: サブは n = 1つ目・u = 2つ目(1つの武器はどちらでも1つ目)', !badSub.length, `${n}通り中 ${badSub.length}`);

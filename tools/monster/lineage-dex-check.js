@@ -15,6 +15,7 @@ const path = require('path');
 const vm = require('vm');
 
 const { screenSource } = require('../harness');
+const { compareNames } = require('../roster-lib');
 const root = path.resolve(__dirname, '../..');
 const source = fs.readFileSync(path.join(root, 'monster-hero/src/game-system.jsx'), 'utf8');
 const help = fs.readFileSync(path.join(root, 'monster-hero/data/help.js'), 'utf8');
@@ -55,9 +56,17 @@ check('アーク種はアーク・イブリースとも聖光専用モーショ�
 
 // ---------- ① 血統がすべて揃っている ----------
 check('図鑑にモンスターが並ぶ', monsters.length > 0, `${monsters.length}体`);
-// 2026-09-29 ユグドラシル・メルホイップを正式実装して22体
-// 2026-10-23 イルミネ・ドリーミィを正式実装して28体、2026-10-27 キュービ・オリヒメで30体、2026-12-19 フロリエル(公開の印 FLORIEL_OPEN)で31体
-check('図鑑全体の対象は31体', monsters.length === 31, `${monsters.length}体`);
+// 以前は「31体」と数を書いていたので、モンスターを足すたびにここが落ちた。別々に書いてある表(血統・通常技の名前)と名前で突き合わせる(2026-12-23)。
+// 正式実装前(debugOnly)は図鑑に出さない決まりなので、その印の付いた子だけをはずす
+{
+  const dexIds = monsters.map(mon => mon.id);
+  const notInDex = Object.fromEntries(Object.values(A.ALL_PLAYER_MONSTERS).filter(mon => mon?.debugOnly)
+    .map(mon => [mon.id, '正式実装前(debugOnly)なので図鑑に出さない']));
+  const byLineage = compareNames(['血統の表', Object.keys(A.MONSTER_LINEAGE_MAP)], ['図鑑', dexIds], notInDex);
+  check('図鑑に並ぶ子は、血統の表の子と同じ顔ぶれ', byLineage.ok, byLineage.text);
+  const byAttack = compareNames(['通常技の名前の表', Object.keys(vm.runInContext('HERO_ATK_NAMES', ctx))], ['図鑑', dexIds], notInDex);
+  check('図鑑に並ぶ子は、通常技の名前の表の子と同じ顔ぶれ', byAttack.ok, byAttack.text);
+}
 // ---------- ①-2 図鑑は種族(主血統)順に並ぶ ----------
 // 以前は ALL_PLAYER_MONSTERS の定義順そのままで、モンスターを足した順に並んでいたため
 // 同じ種族が離れて出ていた(2026-09-08・ユーザー指摘「図鑑の全てが種族順になってない」)。
@@ -444,11 +453,17 @@ check('更新履歴に図鑑の追加が載っている', changelog.includes('�
 check('仕様書に血統と図鑑を書いてある', spec.includes('主血統') && spec.includes('モンスター図鑑'));
 check('仕様書のモンスター数が実データと合っている',
   spec.includes(`${monsters.length}種`), `実データは${monsters.length}種`);
+{
+  // 仕様書の「`ALL_PLAYER_MONSTERS` には○種（Mocchi、Suezo、…）がある」の名前も、1つずつ突き合わせる
+  const listed = spec.match(/`ALL_PLAYER_MONSTERS` には(\d+)種（([^）]+)）がある/);
+  const r = compareNames(['モンスターの一覧', Object.keys(A.ALL_PLAYER_MONSTERS)], ['仕様書', listed ? listed[2].split('、').map(s => s.trim()) : []]);
+  check('仕様書に並べたモンスターの名前が実データと合っている', !!listed && r.ok, listed ? r.text : '仕様書に一覧の行が見つからない');
+}
 
 check('図鑑の技タブにEXスキル表示の土台がある', source.includes('data-dex-ex-skill') && source.includes("tacticsExDefOf(mon.id)") && source.includes('EX《{exDef.name}》'));
 check('図鑑のEXスキルは既存定義から回数・効果時間・通常カード併用可否を表示する', source.includes("exDef.unlimited?'無制限'") && source.includes('exDef.maxUses') && source.includes('exDef.duration') && source.includes("exDef.withCards?'併用可':'併用不可'"));
 
-// --- 血統別のアイコン(2026-10-05・ユーザー提供の37個) ---
+// --- 血統別のアイコン(2026-10-05・ユーザー提供) ---
 // すべての血統(MONSTER_LINEAGES)に、アイコンの画像が対応している。画像そのものの実在とキャッシュキーは image-asset-check が見る
 {
   const lineageIds = Object.keys(vm.runInContext('MONSTER_LINEAGES', ctx));
@@ -462,7 +477,14 @@ check('図鑑のEXスキルは既存定義から回数・効果時間・通常�
   const extra = Object.keys(icons).filter((id) => !lineageIds.includes(id));
   check('対応表に、存在しない血統が混ざっていない', extra.length === 0, extra.join(', '));
   const files = fs.readdirSync(path.join(root, 'monster-hero/images/lineage-icons')).filter((f) => f.endsWith('.png'));
-  check('血統別のアイコンの画像は37個ある', files.length === 37, `${files.length}個`);
+  // 画像の数ではなく名前で見る: 置いてある画像と、対応表が指す画像を突き合わせる(2026-12-23)。
+  // ゲームにまだ無い血統の画像は、血統を足すときに使うため先に置いてある(images-ally.js の決まり)。使い始めたら、ここから消す
+  const WAITING = Object.fromEntries(['kawazumo.png', 'kijin.png', 'lord.png', 'nendoro.png', 'noble.png', 'shinryu.png']
+    .map((f) => [f, 'ゲームにまだ無い血統の画像。血統を足すときに使う']));
+  const used = compareNames(['画像の置き場', files], ['対応表', Object.values(icons).map((url) => path.basename(String(url).split('?')[0]))], WAITING);
+  check('血統別のアイコンの画像は、対応表が指す物と同じ(まだ使わない画像は名指し)', used.ok, used.text);
+  const gone = Object.keys(WAITING).filter((f) => !files.includes(f));
+  check('まだ使わない血統の画像も、消えずに置いてある', !gone.length, gone.join(' / '));
 }
 
 console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');

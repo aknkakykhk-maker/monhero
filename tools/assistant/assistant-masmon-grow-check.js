@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { playerMonsters, compareNames } = require('../roster-lib');
 const root = path.resolve(__dirname, '..', '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const masmon = read('monster-hero/src/parts/56-assistant-life-masmon.jsx');
@@ -168,7 +169,12 @@ const n = T.normalizeAssistantMasmonGrow({ mons: { kiki: { '1:Golem': { st: { li
 const ne = n.mons.kiki['1:Golem'];
 check('⑦ 正規化: 範囲に収め、知らないものは捨てる', ne.st.life === 999 && ne.st.pow === 0 && ne.st.wise === 0 && ne.fat === 100 && ne.ind.life === 1 && !n.mons.kiki['bad key'] && !n.mons['BAD!'] && !n.done.kiki && !n.focus.kiki[1]);
 check('⑦ 正規化して保存し直しても同じ', JSON.stringify(T.normalizeAssistantMasmonGrow(JSON.parse(JSON.stringify(st)))) === JSON.stringify(T.normalizeAssistantMasmonGrow(st)));
-check('⑦ 30種族すべてに適性がある', Object.keys(T.AMG_APT).length === 30 && Object.values(T.AMG_APT).every(s => /^[A-E]{6}$/.test(s)));
+// 数を書かず、モンスターの一覧と名前で突き合わせる(2026-12-23)
+const NO_APT = {
+  Floriel: '2026-12-19 に公開した子。助手のマスモンの適性の表にまだ無く、全部 C として育つ(モンヒロサクセスは純血のアークの値を使う)。表へ足したら、ここから消す',
+};
+{ const r = compareNames(['モンスターの一覧', playerMonsters().ids], ['適性の表', Object.keys(T.AMG_APT)], NO_APT); check('⑦ 適性の表が、プレイヤーのモンスターの一覧と同じ顔ぶれ', r.ok, r.text); }
+check('⑦ どの種族の適性も A〜E が6つ', Object.values(T.AMG_APT).every(s => /^[A-E]{6}$/.test(s)), Object.keys(T.AMG_APT).filter(sp => !/^[A-E]{6}$/.test(T.AMG_APT[sp])).join(' / '));
 
 // ⑧ 回の区切り: 朝4:00・昼12:00・夜18:00(日本時間)
 const at = (h, m = 0) => Date.UTC(2026, 10, 11, h - 9, m);

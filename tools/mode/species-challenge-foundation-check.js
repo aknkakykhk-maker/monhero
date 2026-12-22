@@ -1,6 +1,7 @@
 // 種族チャレンジの土台(難易度と種族の定義)。
 const fs = require('fs');
 const vm = require('vm');
+const { difficultyTable, compareNames } = require('../roster-lib');
 
 const source = fs.readFileSync('monster-hero/src/game-system.jsx', 'utf8');
 const start = source.indexOf('const DIFFICULTY_SETTINGS =');
@@ -28,7 +29,11 @@ const expectedRewards = {
 };
 const unlocked = foundation.isSpeciesChallengeDifficultyUnlocked;
 
-assert(foundation.SPECIES_CHALLENGE_DIFFICULTY_IDS.length === 22, '難易度は22個である(2026-11-04 INFERNO と COCYTUS のあいだに EREBUS・2026-12-06 EREBUS と COCYTUS のあいだに ACHERON)');
+// 難易度の数を書かず、難易度の表(通常＋極限)・上の仕様の並びと、名前で突き合わせる(2026-12-23)
+const byTable = compareNames(['難易度の表', difficultyTable(source).ids], ['種族チャレンジの並び', foundation.SPECIES_CHALLENGE_DIFFICULTY_IDS]);
+assert(byTable.ok, `種族チャレンジの難易度は、難易度の表の全部と同じである(${byTable.text})`);
+const bySpec = compareNames(['仕様の並び', expectedIds], ['種族チャレンジの並び', foundation.SPECIES_CHALLENGE_DIFFICULTY_IDS]);
+assert(bySpec.ok, `種族チャレンジの難易度は、仕様の並びにある名前と同じである(${bySpec.text})`);
 assert(JSON.stringify([...foundation.SPECIES_CHALLENGE_DIFFICULTY_IDS]) === JSON.stringify(expectedIds), '難易度順が仕様どおりである');
 for (const id of expectedIds.slice(0, 5)) assert(unlocked(id, []), `${id}は初期解放される`);
 for (let index = 5; index < expectedIds.length; index++) {
@@ -44,7 +49,9 @@ assert(!unlocked('UNKNOWN', expectedIds), '不正難易度IDはfalseになる');
 assert(!unlocked(null, expectedIds), '不正な型の難易度IDはfalseになる');
 assert(!unlocked('Master', null), '不正なクリア一覧は空として扱う');
 
-assert(JSON.stringify({...foundation.SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS}) === JSON.stringify(expectedRewards), '報酬22難易度が指定値と完全一致する');
+const byReward = compareNames(['種族チャレンジの並び', foundation.SPECIES_CHALLENGE_DIFFICULTY_IDS], ['報酬の表', Object.keys(foundation.SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS)]);
+assert(byReward.ok, `初回クリアの報酬は、種族チャレンジの難易度の全部にある(${byReward.text})`);
+assert(JSON.stringify({...foundation.SPECIES_CHALLENGE_FIRST_CLEAR_REWARDS}) === JSON.stringify(expectedRewards), '全難易度の報酬が指定値と完全一致する');
 for (const [id, reward] of Object.entries(expectedRewards)) assert(foundation.speciesChallengeFirstClearReward(id) === reward, `${id}の報酬は${reward}個である`);
 assert(foundation.speciesChallengeFirstClearReward('UNKNOWN') === 0, '不正難易度IDの報酬は0個になる');
 
