@@ -650,7 +650,7 @@ HELL:(t,h,f,s,T,F,S)=>[
     "HARD": 18,
     "EXPERT": 25,
     "MASTER": 33,
-    "HELL": 41
+    "HELL": 39
   },
   "judgeLevels": {
     "EASY": 8,

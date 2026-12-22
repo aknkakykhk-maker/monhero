@@ -2,7 +2,7 @@
 
 社長「実際遊んでるのと難易度があってない」→ 一覧を見て「この並びでいい」(HELL)・「6譜面とも直す」(HARD・MASTER)・DEINOS PHAINEIN は「計算どおり93」。
 
-- 決めた値の正本: `tools/mode/rhythm-level-approved.json`(前の値は `before`)。変わるのは110譜面(HELL 104・HARD 5・MASTER 1)
+- 決めた値の正本: `tools/mode/rhythm-level-approved.json`(前の値は `before`)。変わるのは112譜面(HELL 106・HARD 5・MASTER 1)。うち `Beyond the Falling Sky` の HELL 2つ(41→39・full 40→38)は、一覧のあとに入った新曲
 - HELL の新しい測り方: `tools/mode/rhythm-hell-level-v5.js`。新曲の HELL は最初からこれで出る。EASY〜MASTER の測り方は変えていない
 - **変わらない物**: 点・スライドの判定の間隔・刻みの数・譜面・相棒とマスモンの上手さ。前後を全696譜面で比べ、違いは Lv. の110だけだった
 - ダンジョンの曲の並び: 12/28(月)4時の週の区切りから。それまでは前の Lv. で並べる(画面の数字は新しい)

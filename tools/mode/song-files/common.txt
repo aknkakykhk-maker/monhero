@@ -9189,6 +9189,8 @@ const RHYTHM_CHART_LEVELS_BEFORE_20261228=Object.freeze({
   anima:Object.freeze({HELL:57}),
   battle_5:Object.freeze({HELL:51}),
   battle_5_short:Object.freeze({HELL:50}),
+  beyond_the_falling_sky:Object.freeze({HELL:41}),
+  beyond_the_falling_sky_full:Object.freeze({HELL:40}),
   beyond_the_same_sky:Object.freeze({HELL:54}),
   beyond_the_same_sky_short:Object.freeze({HELL:62}),
   big_bridge_no_shitou:Object.freeze({HELL:63}),
