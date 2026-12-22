@@ -110,7 +110,7 @@ function MasuReincarnateScreen({
             {preview?.stopReason&&<p className="mt-2 text-center text-[11px] font-black text-amber-300">{(masuMons.find(x=>String(x.id)===String(preview.stoppedId))||{}).name}{preview.outOfGold?'の途中でダイヤが足りなくなります':'から先は転生できません'}：{preview.stopReason}{preview.ok?`（そこまでの計${preview.total}回を転生します）`:''}</p>}
             {preview?.ok&&<div className="mt-3 space-y-1.5 rounded-2xl border border-white/10 bg-black/30 p-3 text-[12px] font-black">
               <div className="flex justify-between"><span className="text-slate-400">得られる物</span><span className="text-right text-amber-300">転生ぶんの強化ポイント +{REINCARNATE_POINTS}×{preview.total}回<br/>固有技ポイント +1×{preview.total}回</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">失う物</span><span className="text-right text-pink-300">Lv −{REINCARNATE_LEVEL_DROP}×{preview.total}回（1回ごと）<br/>振った強化は白紙に戻る</span></div>
+              <div className="flex justify-between"><span className="text-slate-400">失う物</span><span className="text-right text-pink-300">Lv −{REINCARNATE_LEVEL_DROP}×{preview.total}回（1回ごと）<br/>次のLvまで貯めた経験値<br/>振った強化は白紙に戻る</span></div>
               <div className="flex justify-between text-base"><span className="text-slate-300">必要ダイヤ合計</span><span className="flex items-center gap-1 text-amber-300"><Gem size={14}/>{preview.cost.toLocaleString()}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">所持ダイヤ</span><span>{gold.toLocaleString()}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">転生後</span><span className="text-amber-300">残り{preview.nextGold.toLocaleString()}ダイヤ</span></div>
@@ -128,6 +128,7 @@ function MasuReincarnateScreen({
       const normalized=normalizeMasuProgression(selected), base=ALL_PLAYER_MONSTERS[selected.baseId], lvl=masuBondLevelInfo(selected), skills=getRebirthSkillChoices(selected);
       // まとめて転生: 回数ぶんを buildMasuReincarnationBatch で見積もる(実行と同じ計算)。回数の上限は「最後まで続けられる回数」
       const batchArgs={masu:selected,skillKey:reincarnateSkillKey||'',gold,lockedIds:rebirthLockedMasuIds};
+      const lostXp=Math.max(0,Math.floor(Number(lvl.xpIntoLevel)||0)); // 転生すると消える、次のLvまで貯めた経験値
       const maxTimes=buildMasuReincarnationBatch({...batchArgs,count:REINCARNATE_BATCH_MAX}).count||1;
       const times=Math.min(Math.max(1,reincarnateTimes),maxTimes);
       const batch=buildMasuReincarnationBatch({...batchArgs,count:times});
@@ -142,6 +143,7 @@ function MasuReincarnateScreen({
         <TempleStage mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
           plate={<><span><b>{selected.name}</b></span><span>Lv.{lvl.level} → <b>Lv.{nextLevel}</b> ・ 上限{normalized.levelCap}のまま</span><span>振り直せる強化ポイント <b>{nextPoints}</b></span></>}/>
         <ScreenLead>振った強化は白紙に戻ります(うち転生ぶん +{REINCARNATE_POINTS})</ScreenLead>
+        {lostXp>0&&<ScreenLead><span data-reincarnate-lost-xp className="text-pink-300">次のLvまで貯めた経験値 {lostXp.toLocaleString()} は消えます</span></ScreenLead>}
         <div data-reincarnate-times className={`${TEMPLE_CARD_CLASS} rounded-xl border p-3`}><div className="flex justify-between text-[11px] font-black"><span className="text-slate-300">転生する回数</span><span className="font-mono text-slate-300">最大 {maxTimes}回</span></div><div className="mt-2 grid grid-cols-5 items-center gap-1.5">{[['-10',-10],['-1',-1]].map(([l,d])=><PlateButton thin key={l} disabled={times<=1} onClick={()=>setReincarnateTimes(Math.max(1,times+d))} className="w-full min-w-0 px-0">{l}</PlateButton>)}<CountInput value={times} max={maxTimes} onChange={(n)=>setReincarnateTimes(n)} unit="回" label="転生する回数" className="w-full"/>{[['+1',1],['+10',10]].map(([l,d])=><PlateButton thin key={l} disabled={times>=maxTimes} onClick={()=>setReincarnateTimes(Math.min(maxTimes,times+d))} className="w-full min-w-0 px-0">{l}</PlateButton>)}</div><PlateButton thin wide disabled={times>=maxTimes} onClick={()=>setReincarnateTimes(maxTimes)} className="mt-2 w-full">最大（{maxTimes}回）</PlateButton>{times>1&&<div className="mt-2 text-[10px] font-bold text-slate-400">Lv.{lvl.level} → Lv.{nextLevel}（{times}回ぶんまとめて転生）。固有技は選んだものを毎回上げ、最大になったあとはポイントとして残します</div>}{batch.ok&&batch.stopReason&&<div className="mt-1 text-[10px] font-bold text-amber-300">{batch.stopReason}</div>}</div>
         <ScreenLead>上げる固有技を1つ選ぶ(最大Lv.{MAX_UNIQUE_SKILL_LEVEL})</ScreenLead>
         {skills.map(skill=><button key={skill.key} disabled={skill.level>=MAX_UNIQUE_SKILL_LEVEL} onClick={()=>setReincarnateSkillKey(skill.key)} aria-pressed={reincarnateSkillKey===skill.key} className={choiceClass(reincarnateSkillKey===skill.key)}><div className="font-black text-[13px]">{skill.name}</div><div className="text-[11px] font-bold text-amber-300">Lv.{skill.level} → Lv.{Math.min(MAX_UNIQUE_SKILL_LEVEL,skill.level+1)}</div></button>)}
