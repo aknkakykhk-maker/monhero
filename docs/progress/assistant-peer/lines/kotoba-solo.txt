@@ -33,23 +33,23 @@ solo mua item=keyholder like=like | happy {name}、センスよすぎ！ 毎日�
 solo mua item=omamori like=bad | troubled おまもり…あたし、こういうの持ち慣れてなくてｗ
 solo mua item=omamori like=bad | normal でも、{name}の気持ちはうれしい！ かばんに入れとくね
 solo kiki item=basket like=mid | happy まあ、私だけにおやつを。少しずつ、いただきまつね
-solo kiki item=basket like=mid | normal {name}、ありがとうございます。お茶の時間に食べましょう
+solo kiki item=basket like=mid | normal {name}、ありがとうございまつ。お茶の時間に食べましょう
 solo kiki item=misanga like=mid | happy おそろいのミサンガ…{name}とおそろいにしましょうか♪
 solo kiki item=misanga like=mid | normal ありがとうございまつ。手首に、そっと結んでおきまつ
 solo kiki item=cake like=mid | happy はんぶんこケーキでつか。{name}、半分いかがでつ？
-solo kiki item=cake like=mid | normal {name}、ありがとうございます。甘い香りに、ほっとします
+solo kiki item=cake like=mid | normal {name}、ありがとうございまつ。甘い香りに、ほっとしまつ
 solo kiki item=onigiri like=bad | troubled まあ、おにぎり…。少しずつ、いただいてみまつね
 solo kiki item=onigiri like=bad | normal {name}のお気持ち、うれしいでつ。小さく握り直してみましょうか
 solo kiki item=tea like=like | excited 私だけのティーセット…！ うれしくて、言葉が出ませんね
 solo kiki item=tea like=like | happy さっそくお茶をいれまつ。{name}も一杯、いかがでつか♪
 solo kiki item=earphone like=bad | troubled かたみみイヤホン…。私に使いこなせるでしょうか
-solo kiki item=earphone like=bad | normal {name}、ありがとうございます。静かな曲から、試してみまつね
+solo kiki item=earphone like=bad | normal {name}、ありがとうございまつ。静かな曲から、試してみまつね
 solo kiki item=puzzle like=like | excited ふたりで解くパズル…{name}、いっしょに解いていただけまつか？
 solo kiki item=puzzle like=like | happy じっくり考える時間、大好きなんでつ♪
 solo kiki item=sleeve like=mid | wink スリーブでつか。攻撃のカードを、包んでおきまつね
-solo kiki item=sleeve like=mid | normal {name}、ありがとうございます。カードが長持ちしまつね
+solo kiki item=sleeve like=mid | normal {name}、ありがとうございまつ。カードが長持ちしまつね
 solo kiki item=cheki like=mid | troubled ひとりで撮られるのは、少し照れまつね…
-solo kiki item=cheki like=mid | happy でも、アルバムに残るのはうれしいでつ。{name}、ありがとうございます
+solo kiki item=cheki like=mid | happy でも、アルバムに残るのはうれしいでつ。{name}、ありがとうございまつ
 solo kiki item=flower like=like | excited まあ、花束…！ 私のために選んでくださったんでつね
 solo kiki item=flower like=like | happy 窓辺に飾って、毎日お水をかえまつ♪
 solo kiki item=letter like=like | excited 手書きの手紙…！ {name}の字、ていねいでやさしいでつね
@@ -57,9 +57,9 @@ solo kiki item=letter like=like | happy 大切にしまっておきまつ。と�
 solo kiki item=candy like=bad | troubled キャンディでつか…。お茶といっしょに、ゆっくりなめまつね
 solo kiki item=candy like=bad | normal {name}のお気持ちが、いちばんうれしいでつ
 solo kiki item=keyholder like=mid | happy キーホルダー…部屋の鍵に付けておきまつね
-solo kiki item=keyholder like=mid | normal {name}、ありがとうございます。かわいいでつ
+solo kiki item=keyholder like=mid | normal {name}、ありがとうございまつ。かわいいでつ
 solo kiki item=omamori like=mid | happy 小さなおまもり…ちから全開のおまもりでしょうか♪
-solo kiki item=omamori like=mid | normal {name}、ありがとうございます。いつも持っていまつね
+solo kiki item=omamori like=mid | normal {name}、ありがとうございまつ。いつも持っていまつね
 solo momosuke item=basket like=mid | excited ももだけのおやつバスケット！！ ぜんぶ食べていいの？w
 solo momosuke item=basket like=mid | happy {name}、ありがと！！ 練習のあとに食べる♡
 solo momosuke item=misanga like=mid | happy ミサンガ！！ {name}とおそろいにしよ♡
