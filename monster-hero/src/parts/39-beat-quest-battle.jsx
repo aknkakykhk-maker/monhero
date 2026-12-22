@@ -2620,7 +2620,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-next .all{flex:none;font:900 13px/1 var(--bq-serif);color:#ffd9b0}
 .bqp-next>div{flex:0 0 auto}
 .bqp-next small{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#ffd9bd;white-space:nowrap}
-.bqp-next>div>b{display:block;font:900 13px/1.25 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6.5em}
+.bqp-next>div>b{display:block;font:900 12px/1.3 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.6em} /* 技名は9字まで。最後まで読める幅にする */
 .bqp-next strong{flex:none;font-size:16px;font-weight:900;color:#ffb59c;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bqp-next.now{top:auto;left:50%;bottom:4cqh;transform:translateX(-50%);max-width:94cqw;z-index:5;padding:9px 16px}
 .bqp-next.now>div>b{display:none}.bqp-next.now small{font-size:11px}.bqp-next.now strong{font-size:32px;line-height:1.1;color:#fff}.bqp-next.now img{width:44px;height:44px}.bqp-next.now .all{font-size:20px}
