@@ -23,7 +23,7 @@ async function run(tag, port) {
   const [w, h] = SIZE[tag];
   const dir = path.join(OUT, OLD ? 'old' : 'new'); fs.mkdirSync(path.join(OUT, '_bot', tag), { recursive: true }); fs.mkdirSync(dir, { recursive: true });
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
-  const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `set-${tag}`, report, viewport: { width: Math.min(w, h), height: Math.max(w, h) } }); // 縦で設定まで進み、そこで横にする
+  const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `set-${tag}`, report, viewport: { width: 390, height: 844 } }); // 縦390で設定まで進み、そこで測る大きさにする
   const p = s.page, errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
   if (!OLD) await p.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
   const shot = async (name) => { await p.waitForTimeout(500); await p.screenshot({ path: path.join(dir, `${name}-${tag}.png`) }); if (!OLD) await measure(name); };
@@ -33,6 +33,7 @@ async function run(tag, port) {
       const root = document.querySelector('.mh-msheet') || document.querySelector('.mhs-full') || document.querySelector('[data-mh-screen]'); const small = [], cut = [];
       root.querySelectorAll('button,input').forEach(b => { const q = b.getBoundingClientRect(); if (q.width && b.dataset.off == null && (q.height < 43.5 || q.width < 43.5)) small.push(`${(b.innerText || b.ariaLabel || '').slice(0, 14)} ${Math.round(q.width)}×${Math.round(q.height)}`); });
       root.querySelectorAll('b,small,h2,h3,span,em,p,button').forEach(e => { if (!e.childElementCount && e.textContent.trim() && e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') cut.push(e.textContent.slice(0, 18)); });
+      root.querySelectorAll('img').forEach(e => { if (e.getAttribute('src') && e.complete && !e.naturalWidth) cut.push(`絵が出ない ${e.src.split('/').pop().slice(0, 30)}`); });
       return { small, cut, wide: document.documentElement.scrollWidth - innerWidth };
     });
     check(`${tag} ${name}: 押す所44px・字が切れない・横にはみ出さない`, !r.small.length && !r.cut.length && r.wide <= 0, [...r.small, ...r.cut].slice(0, 8).join(' / '));

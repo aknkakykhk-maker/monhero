@@ -57,7 +57,7 @@ ${RF_S} .mhs-story.is-own{background:${RF_POLISH.replace(')', ') padding-box')},
 .mhs-find{flex:none;display:grid;gap:8px;margin-bottom:6px}
 .mhs-find>.mhg-seg{display:flex;width:100%}.mhs-find>.mhg-seg>button{flex:1;padding:0 2px;white-space:nowrap}
 .mhs-find>input{box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border:1.5px solid #5d7168;border-radius:10px;background:#0b1512;color:#fff6dc;font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
-.mhs-find>input::placeholder{color:#94a79b}
+.mhs-find>input::placeholder{color:#c3d0c6}
 /* 棚は送る面を1枚に分け、送るたびに札を描き直さない(4分の1の速さで 1コマ 23→19ms) */
 [data-bgm-shelf]{contain:strict;will-change:transform}
 .mhs-jackets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
@@ -111,6 +111,19 @@ ${RF_S} .mhs-story.is-own{background:${RF_POLISH.replace(')', ') padding-box')},
 @media(max-width:359px){.mhs-tile{gap:6px;padding:5px 6px}.mhs-tile>.mhr-seal{width:30px;height:30px}.mhs-sec.is-two .mhs-words>b{font-size:11px;white-space:nowrap}.mhs-peek>i{width:50px}.mhs-peek .mhs-art{width:44px}.mhs-peek{gap:3px}.mhs-tile.is-bgm>.mhs-words>b{font-size:13px;white-space:nowrap}.mhs-tile.is-bgm{padding:9px 6px 9px 8px}.mhs-peek small{letter-spacing:-.06em}
  .mhs-stage{grid-template-columns:88px minmax(0,1fr);gap:2px 10px;padding:7px 8px;margin-bottom:7px}.mhs-stage>.mhs-art{width:88px}.mhs-stage-side>b{min-height:36px;font-size:13px}.mhs-place>.mhs-words{padding:5px 5px 7px}.mhs-find{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:6px}.mhs-find>.mhg-seg>button{font-size:11px;letter-spacing:-.06em}.mhs-find>input{padding:0 8px;font-size:16px}
  .mhs-caption>b{font-size:16px}.mhs-gallery-side{padding-top:6px}.mhs-views,.mhs-gallery-side>.mhg-tag{margin-bottom:5px}}
+/* 選んでいない物の字は、読める明るさに。選んだ物との差は、金の枠・明るい石・光る字で出す */
+${RF_H} :is(.mhs-full,[data-settings-page],[data-battle-settings-page]) :is(.mh-tab.mh-tab[aria-selected="false"],.mhg-seg.mhg-seg>button[aria-pressed="false"]){color:#e6eee4;background:linear-gradient(#0004,#0000 45%),#22332d}
+${RF_H} .mhs-full .mh-theme-chips.mh-theme-chips>button{font-weight:900;color:#f6f1df;text-shadow:0 1px 2px #000}
+${RF_H} .mhs-full .mh-theme-chips.mh-theme-chips>button[aria-pressed="true"]{color:#ffe9a0;text-shadow:0 0 7px #ffb52e,0 1px 1px #000}
+/* 設定の中の札は、どの画面も同じ枠(磨いた面 + 鉄の縁) */
+${RF_H} :is([data-settings-page],[data-asset-download-page]) .mh-panel.mh-panel.mh-panel{padding:12px;border:2px solid transparent;border-radius:13px;background:${RF_POLISH.replace(')', ') padding-box')},${RF_IRON};box-shadow:0 0 0 1px #0a0d0c,0 4px 6px #0006}
+${RF_H} [data-settings-page] .mh-panel b.block{font-size:16px;color:#ffe9a0;${RF_CARVE}}${RF_H} [data-settings-page] .mh-panel p{font-size:11px;color:#e9dfc4}
+.mhs-clock{color:#ffd96a;filter:drop-shadow(0 1px 1px #000)}
+/* 下に続きがある時だけ、下の端をぼかして ▼ を出す */
+.mhs-more{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.mhs-more[data-more="on"]>.mhs-page{-webkit-mask:linear-gradient(#000 calc(100% - 58px),#0000 calc(100% - 8px));mask:linear-gradient(#000 calc(100% - 58px),#0000 calc(100% - 8px))}
+.mhs-more>i{display:none;position:absolute;left:50%;bottom:0;width:44px;height:24px;margin-left:-22px;align-items:center;justify-content:center;border-radius:12px;background:#0a1512e6;box-shadow:0 0 0 1.5px #e0ad45;color:#ffd96a;font-size:13px;font-style:normal;pointer-events:none}
+.mhs-more[data-more="on"]>i{display:flex}
 /* 曲名のまとまり・別テイクの帯・色を重ねた盤・お知らせの絵 */
 .mhs-u{display:inline-block;max-width:100%;overflow-wrap:anywhere;word-break:auto-phrase}
 .mhs-art>u{position:absolute;left:0;right:0;bottom:0;padding:2px 0;border-radius:0 0 5px 5px;background:#0a1512e0;color:#ffe9a0;font-size:10px;font-weight:900;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap}

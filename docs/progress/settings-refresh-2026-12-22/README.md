@@ -5,7 +5,7 @@
 
 ## いまの状態
 
-社長「この形で広げる」(12/22 17時台。設定 +2MB・BGMアレンジ +4MB の絵も了承)。残りの画面まで広げ終わり、残りの写真の OK 待ち。
+社長の OK は全部そろった(12/22 17時台「この形で広げる」・18時台「この形で入れる」)。仕上げ([`S9-finish.webp`](S9-finish.webp): 選んでいない字の明るさ・時間帯と時計の枠と印・下に続きがある印)も済み。まとめの枝へ入れる順番待ち(もらう演出の次)。
 
 - 見本: [`S1-settings.webp`](S1-settings.webp) / [`S2-bgm.webp`](S2-bgm.webp) / [`S3-title.webp`](S3-title.webp) / [`S4-bgm-flow.webp`](S4-bgm-flow.webp)
 - 残り: [`S5-sound-theme.webp`](S5-sound-theme.webp) 音量・画面テーマ / [`S6-battle-time.webp`](S6-battle-time.webp) バトル設定・時間帯と時計 / [`S7-backup-download-home.webp`](S7-backup-download-home.webp) データ引き継ぎ・ダウンロード・ホーム画面アレンジ
@@ -69,4 +69,4 @@
 
 - `run-checks.js --changed` 499本: 新しく落ちた物は無し。`assistant-life-home-layout-check` は main でも落ちる。`home-refresh-layout-check` は同時に回すと落ち、1本で回すと通る
 - 本物の画面の確かめ(`settings-refresh-shoot.js` と `--rest`)は、縦390・縦320・横844・横568・縦横ボタンで回した横の全部で OK
-- 復元(ファイル・コード)は押して確かめていない。渡している関数は今までと同じ
+- 復元: `node tools/ui/settings-restore-compare.js`。作り物のセーブを、いまの画面と新しい画面の両方で、ファイルとコードから復元し、書き込まれた中身が同じことを確かめた。壊れたコードは断って何も書かない

@@ -49,3 +49,9 @@ const MarketCoin = ({ c, emoji, size = 15 }) => {
   const mark = homeRefreshOn() && MARKET_CURRENCY_META[c] && MARKET_CURRENCY_META[c].mark;
   return mark ? <GameMark id={mark} size={size} className="shrink-0"/> : <span aria-hidden="true">{emoji}</span>;
 };
+// 値札の中身(新しい見た目)。ダイヤ・ブリーダーPは、今までどおりの絵を使うので対象にしない
+const marketPriceHasMark = (item) => ['cardPoint', 'beatPoint', 'heroProofShard', 'heroProof', 'psyche'].includes(marketCurrencyOf(item));
+const MarketPrice = ({ item }) => {
+  const c = marketCurrencyOf(item), n = item.cost.toLocaleString(), name = { heroProofShard: '証片 ×', heroProof: '勇者の証 ×' }[c];
+  return <><MarketCoin c={c} emoji={MARKET_CURRENCY_META[c].emoji}/><span className={name ? 'text-[10px]' : undefined}>{name}{n}</span></>;
+};

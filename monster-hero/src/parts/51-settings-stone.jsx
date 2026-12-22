@@ -11,7 +11,7 @@
 const BGM_DISC_ART = Object.freeze({
   plaza: 'images/small-art/story-bg/monhero_plaza.jpg', evening: 'images/small-art/story-bg/monhero_plaza_evening.jpg', night: 'images/small-art/story-bg/monhero_night.jpg',
   arena: 'images/home-refresh/home/battle-scene.webp', foe: 'images/home-refresh/home/foe.webp', knight: 'images/enemies/durahan.png', win: 'images/home-refresh/home/arena.webp',
-  desk: 'images/home-refresh/scenes/missions.webp', guild: 'images/home-refresh/scenes/profile.webp', barn: 'images/home-refresh/scenes/management.webp',
+  desk: 'images/home-refresh/home/missions-stage.webp', guild: 'images/home-refresh/home/profile-stage.webp', barn: 'images/home-refresh/scenes/management.webp',
   market: 'images/home/facility-market.webp', temple: 'images/home/facility-temple.webp', success: 'images/home/facility-success.webp', stage: 'images/home-refresh/home/beat-scene.webp',
   spring: 'images/home-refresh/scenes/temple.webp', forest: 'images/small-art/story-bg/forest_morning.jpg', forestNight: 'images/small-art/story-bg/forest_night.jpg', forestDeep: 'images/small-art/story-bg/forest_deep.jpg',
   village: 'images/home-refresh/home/nav-home.webp', life: 'images/home/facility-life.webp', cottage: 'images/home-refresh/home/success-scene.webp', manage: 'images/home/facility-management.webp', board: 'images/home-refresh/home/nav-mb.webp',
@@ -316,7 +316,7 @@ function ArtPickerStone({ pickerId, heading, options, value, resolveArt, onChang
 function SettingsTile({ mark, label, now = '', className = '', children = null, ...rest }) {
   return (
     <button type="button" {...rest} data-settings-link="" className={`mhs-tile ${className}`}>
-      {children || <span aria-hidden="true" className="mhr-seal">{mark === 'notice' ? <img className="mhs-notice" src={BGM_DISC_ART.notice} alt="" draggable={false}/> : <GameMark id={mark} size={20}/>}</span>}
+      {children || <span aria-hidden="true" className="mhr-seal">{mark === 'notice' ? <img className="mhs-notice" src={BGM_DISC_ART.notice} alt="" draggable={false}/> : mark === 'clock' ? <Timer size={22} strokeWidth={2.6} className="mhs-clock"/> : <GameMark id={mark} size={20}/>}</span>}
       <span className="mhs-words"><b>{label}</b>{now ? <small>{now}</small> : null}</span>
     </button>
   );
@@ -343,7 +343,7 @@ function SettingsStoneTop({ glance, onOpenPage, actions, showHomeScreenGuide, up
       {art(g.titleArt, resolveTitleArt(g.titleArt), TITLE_ART_OPTIONS, 'タイトル画像アレンジ', titleArtSrc(g.titleArt, shape), actions.titleArt, { 'data-open-title-art': '' })}
       {art(g.homeArt, resolveHomeArt(g.homeArt), HOME_ART_OPTIONS, 'ホーム画面アレンジ', homeArtSrc(g.homeArt, shape), actions.homeArt, { 'data-open-home-art': '' })}
       <SettingsTile mark="brush" label="画面テーマ" onClick={actions.theme} data-open-screen-theme=""/>
-      <SettingsTile mark="day" label="時間帯と時計" onClick={() => onOpenPage('time')}/>
+      <SettingsTile mark="clock" label="時間帯と時計" onClick={() => onOpenPage('time')}/>
     </section>
     <section className="mhs-sec is-two"><h3>遊びやすさ</h3>
       <SettingsTile mark="attack" label="バトル設定" onClick={() => onOpenPage('battle')} data-open-battle-settings=""/>
@@ -362,11 +362,17 @@ function SettingsStoneTop({ glance, onOpenPage, actions, showHomeScreenGuide, up
 
 // ---- 設定の中の画面。見出しと、送れる中身だけの形 ----
 function StonePage({ title, backLabel, onClose, className = '', children, footer = null, ...rest }) {
+  // 下に続きがあるか。中身が変わった時(開く・切り替える)と、送った時・向きが変わった時に見直す
+  const scroller = useRef(null);
+  const [more, setMore] = useState(false);
+  const look = () => { const e = scroller.current; if (e) setMore(e.scrollHeight - e.clientHeight - e.scrollTop > 12); };
+  useEffect(() => { look(); });
+  useEffect(() => { window.addEventListener('resize', look); return () => window.removeEventListener('resize', look); }, []);
   return (
     <StoneFullScreen label={title} {...rest}>
       <div className={`${SCREEN_SHELL_CLASS} mhs-shell`}>
         <ScreenHead title={title} onBack={onClose} backLabel={backLabel}/>
-        <div className={`mhs-scroll mhs-page ${className}`}>{children}</div>
+        <div className="mhs-more" data-more={more ? 'on' : 'off'}><div ref={scroller} onScroll={look} className={`mhs-scroll mhs-page ${className}`}>{children}</div><i aria-hidden="true">▼</i></div>
         {footer ? <div className="mhs-foot">{footer}</div> : null}
       </div>
     </StoneFullScreen>

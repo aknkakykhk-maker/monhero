@@ -9,7 +9,7 @@ const rfStone = (color, x = 0, y = 0, rim = RF_GOLD, top = '') => `${top}linear-
 const RF_POLISH = 'linear-gradient(#0b1512,#16241f)';
 const RF_GROOVE = 'inset 0 0 0 1.5px #0009,inset 0 0 0 2.5px #ffffff2b';
 const RF_CARVE = 'text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d';
-// 円盤石: 必ずゲームの円盤石(茶色の石に竜の紋。disc-icons/disc-stone-base.PNG の小さい写し)を使う。別の紋の円盤は描かない(2026-12-22 社長)
+// 円盤石: ゲームにある円盤石の絵を使う(ここは disc-icons/disc-stone-base.PNG の小さい写し)。別の紋の円盤は新しく描かない(2026-12-22 社長)
 const RF_DISC = 'url("images/home-refresh/ui/disc.webp")';
 // 円盤石の上に載せる光る印(印は 41-game-marks.jsx の形)。rfSeal は印だけなので、必ず rfSealOn で円盤石と重ねて敷く
 const rfSeal = (id, glow) => {
@@ -162,13 +162,51 @@ ${RF_H} .mhbs-screen [data-quick-reward-policy] button[aria-pressed="true"]{bord
 ${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-art.mhr-diff{display:block;grid-column:auto!important;grid-row:auto!important;position:absolute;left:0;top:0;bottom:0;width:58%;height:auto;margin:0;opacity:.7;border-radius:8px 0 0 8px;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}R .mhr-diff>.pips{display:none}R .mhr-diff>.foe{left:60%}R .mhr-diff>.seal{left:50%;top:74%;transform:scale(.72)}R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>:not(.mhr-pick-art){position:relative}R .mhbs-screen .mhbt-tile>.mhbt-score{justify-self:center;align-self:center;padding:1px 12px 2px;border-radius:9px;background:#120b0ad9;box-shadow:0 0 0 1px #e0ad4580}R .mhbs-screen .mhbt-tile>.mhbt-sub{justify-self:center;padding:2px 10px;border-radius:7px;background:#120b0ad9}', 520)}
 `;
 
+// 最後の相手が :is(.a,.b) の決まりは class で引けず、画面を描き直すたびに全部の部品へ当てて確かめられる(F組の計測)。
+// 入れたあとに1回だけ「.a,.b」へばらす。強さがそろっている物だけなので、見た目は変わらない
+const rfSplit = (s, sep) => { // かっこ・引用符の外の sep で分ける
+  const out = []; let d = 0, q = '', a = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === q) q = ''; } else if (c === '"' || c === "'") q = c; else if (c === '(' || c === '[') d++; else if (c === ')' || c === ']') d--;
+    else if (!d && sep.includes(c)) { out.push(s.slice(a, i)); a = i + 1; }
+  }
+  out.push(s.slice(a)); return out;
+};
+const rfForce = (s) => { // 選び方の強さ(id・class・要素)を1つの数に
+  let n = 0;
+  const rest = s.replace(/\[[^\]]*\]/g, () => { n += 1000; return ''; });
+  let m, r = rest;
+  while ((m = /:(not|is|has)\(/.exec(r))) {
+    let d = 1, k = m.index + m[0].length; const from = k;
+    while (k < r.length && d) { if (r[k] === '(') d++; else if (r[k] === ')') d--; k++; }
+    n += Math.max(...rfSplit(r.slice(from, k - 1), ',').map(rfForce)); r = r.slice(0, m.index) + r.slice(k);
+  }
+  r = r.replace(/::[\w-]+/g, () => { n += 1; return ''; }).replace(/#[\w-]+/g, () => { n += 1e6; return ''; }).replace(/[.:][\w-]+(\([^)]*\))?/g, () => { n += 1000; return ''; });
+  return n + (r.match(/[a-z][\w-]*/gi) || []).length;
+};
+const rfFlat = (sel) => rfSplit(sel, ',').map((one) => {
+  const s = one.trim(), tail = rfSplit(s, ' >+~').pop();
+  if (!tail.startsWith(':is(')) return s;
+  let d = 1, k = 4; while (k < tail.length && d) { if (tail[k] === '(') d++; else if (tail[k] === ')') d--; k++; }
+  const alts = rfSplit(tail.slice(4, k - 1), ',').map((x) => x.trim()), rest = tail.slice(k), head = s.slice(0, s.length - tail.length);
+  if (alts.some((x) => rfSplit(x, ' >+~').length > 1) || new Set(alts.map(rfForce)).size > 1) return s;
+  return alts.map((x) => head + x + rest).join(',');
+}).join(',');
+const rfFlatten = (rules) => {
+  for (const r of rules) {
+    if (r.selectorText && r.selectorText.includes(':is(')) { const next = rfFlat(r.selectorText); if (next !== r.selectorText) r.selectorText = next; } else if (r.cssRules && !r.selectorText) rfFlatten(r.cssRules);
+  }
+};
+
 // 描く前に1回だけ入れる(読み込みのときに印を1回だけ読むので、途中で画面が混ざらない)
 (() => {
   if (typeof document === 'undefined' || !document.head || !homeRefreshOn()) return;
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshECss() + refreshSCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshECss() + refreshBCss() + refreshSCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
+    try { rfFlatten(tag.sheet.cssRules); } catch (_) { /* ばらせなくても、見た目は同じ */ }
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 })();
