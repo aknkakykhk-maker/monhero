@@ -162,6 +162,7 @@
 | sumizumi-skip-ticket | スミズミくん(窓口の指示でマージ係7が記入) | claude/sumizumi-skip-ticket | 31ea9bef3f79bb5270aaffbef7213903cd6bad25 | 2026-12-22 16:14 | 2026-12-22 16:14 | 準備済み | 未作成 | 社長「公開する」・ミハリ2 OK。順番は home-fixes→screen-fixes→battle-words→skip-ticket。PR が要る時は窓口へ(スミズミくんを起こしてもらう) |
 | judge-text-center-1222 | リッタイくん2(受け手はマージ係7) | claude/beat-judge-text-center | 3452762f9b283a182fe23a7d491f5c60b341d5f9 | 2026-12-22 16:14 | 2026-12-22 16:14 | 準備済み | [#10543](https://github.com/aknkakykhk-maker/monhero/pull/10543) | 社長の写真OK・ミハリ不要・手元460本OK・CI中 |
 | kensa7-home-notice-seed-20261222 | 検査係7(クロード) | claude/home-notice-seed-1222 | 9685bcfb4c556cfd4a97dc967d7cdfb603289355 | 2026-12-22 16:14 | 2026-12-22 16:14 | 準備済み | [#10545](https://github.com/aknkakykhk-maker/monhero/pull/10545) | 検査の下準備の直し。ミハリ2の確認待ち・OK のあとマージ係6へ |
+| monster-art-center-parts-20261222 | マンナカくん | claude/monster-art-center-parts-20261222 | cfa5bccf881e1ae602bab08176c76a473c4952d7 | 2026-12-22 16:28 | 2026-12-22 16:28 | 準備済み | 未作成 | 立ち絵の体の真ん中をそろえる共通の部品と表(まだ使わない・見た目は変わらない)。手元453本OK・ミハリ不要 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
