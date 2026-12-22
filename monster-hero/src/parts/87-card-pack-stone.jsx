@@ -33,16 +33,16 @@ const CardPackSeal = ({ tone = 'normal', lit = false, ms = 0, quick = false, cla
 };
 
 // ---- 飛ぶかけら(金箔・虹の紙吹雪)と、割れた石。形は決め打ちで、1回飛んだら消える ----
-const cpsBits = (n, tone, far) => Array.from({ length: n }, (_, i) => {
-  const a = (i * 137.5) % 360, r = 0.55 + ((i * 53) % 90) / 100, rad = a * Math.PI / 180;
-  return <i key={i} className={i % 3 ? 'b' : 'b r'} style={{ '--c': tone === 'alt' ? [...CPS_PRISM, '#fff'][i % 6] : ['#ffd75e', '#fff0b8', '#e9a82e'][i % 3], '--x': `${(Math.cos(rad) * r * far).toFixed(0)}px`, '--y': `${(Math.sin(rad) * r * far * 1.15).toFixed(0)}px`, '--w': `${(i % 2 ? 1 : -1) * (260 + (i * 71) % 420)}deg`, '--z': `${6 + (i * 7) % 9}px`, '--t': `${(1.1 + ((i * 29) % 60) / 100).toFixed(2)}s`, '--d': `${((i * 13) % 9) / 100}s` }}/>;
-});
-const cpsRain = (n) => Array.from({ length: n }, (_, i) => <i key={i} className={i % 2 ? 'p' : 'p r'} style={{ '--c': [...CPS_PRISM, '#fff'][i % 6], left: `${(i * 61.8) % 100}%`, '--w': `${(i % 2 ? 1 : -1) * (400 + (i * 83) % 500)}deg`, '--sx': `${((i * 37) % 80) - 40}px`, '--z': `${7 + (i * 5) % 7}px`, '--t': `${(1.9 + ((i * 31) % 90) / 100).toFixed(2)}s`, '--d': `${(0.12 + ((i * 47) % 110) / 100).toFixed(2)}s` }}/>);
+const cpsBits = (tone, far) => [0, 1, 2].map((g) => <span key={g} style={{ '--w': `${[34, -28, 46][g]}deg`, '--d': `${g * 60}ms` }}>{Array.from({ length: tone === 'alt' ? 9 : 7 }, (_, k) => {
+  const i = k * 3 + g, a = i * 137.5 * Math.PI / 180, r = (0.5 + ((i * 53) % 90) / 100) * far;
+  return <i key={k} className={i % 2 ? 'r' : undefined} style={{ '--c': tone === 'alt' ? [...CPS_PRISM, '#fff'][i % 6] : ['#ffd75e', '#fff0b8', '#e9a82e'][i % 3], '--z': `${7 + (i * 7) % 9}px`, transform: `translate(${(Math.cos(a) * r).toFixed(0)}px,${(Math.sin(a) * r * 1.15).toFixed(0)}px) rotate(${i * 47}deg)` }}/>;
+})}</span>);
+const cpsRain = () => [0, 1, 2].map((g) => <span key={g} style={{ '--sx': `${[-26, 18, -8][g]}px`, '--w': `${[3, -4, 2][g]}deg`, '--t': `${[2, 2.5, 3][g]}s`, '--d': `${g * 180}ms` }}>{Array.from({ length: 12 }, (_, k) => { const i = k * 3 + g; return <i key={k} className={i % 2 ? undefined : 'r'} style={{ '--c': [...CPS_PRISM, '#fff'][i % 6], '--z': `${7 + (i * 5) % 7}px`, left: `${(i * 61.8) % 100}%`, top: `${(i * 37) % 100}%`, transform: `rotate(${i * 53}deg)` }}/>; })}</span>);
 const cpsChips = (g) => Array.from({ length: 5 }, (_, i) => { const a = (g * 47 + i * 72) * Math.PI / 180; return <i key={i} style={{ '--p': REWARD_FX_ROCKS[(i + g) % REWARD_FX_ROCKS.length], '--z': `${[34, 22, 46, 28, 38][i]}px`, left: `${50 + Math.cos(a) * 22}%`, top: `${44 + Math.sin(a) * 13}%`, transform: `rotate(${i * 61}deg)` }}/>; });
 const CardPackShatter = () => (
   <span aria-hidden="true" className="cps-shatter">
     {REWARD_FX_WEDGES.map((w, i) => <i key={i} className="wedge" style={{ '--p': w.p, '--x': w.x, '--y': w.y, '--w': w.w, '--t': w.t }}/>)}
-    {Array.from({ length: 12 }, (_, i) => <i key={`r${i}`} className="rock" style={{ '--p': REWARD_FX_ROCKS[i % REWARD_FX_ROCKS.length], '--z': `${[14, 26, 18, 32, 12, 22][i % 6]}px`, '--a': `${i * 30 + (i % 3) * 7}deg`, '--f': 'calc(var(--seal)*-.2)', '--r': `calc(var(--seal)*-${(0.62 + ((i * 37) % 50) / 100).toFixed(2)})`, '--w': `${(i % 2 ? 1 : -1) * (160 + i * 11)}deg`, '--t': `${(0.9 + (i % 4) * 0.1).toFixed(1)}s` }}/>)}
+    {[0, 1].map((g) => <span key={g} className="rocks" data-g={g}>{Array.from({ length: 6 }, (_, k) => { const i = k * 2 + g, a = (i * 30 + 9) * Math.PI / 180; return <i key={k} style={{ '--p': REWARD_FX_ROCKS[i % REWARD_FX_ROCKS.length], '--z': `${[14, 26, 18, 32, 12, 22][i % 6]}px`, left: `${(50 + Math.cos(a) * 26).toFixed(1)}%`, top: `${(50 + Math.sin(a) * 26).toFixed(1)}%`, transform: `rotate(${i * 61}deg)` }}/>; })}</span>)}
   </span>
 );
 
@@ -56,11 +56,12 @@ const CPS_NONE = 'polygon(0 0,0 0,0 0)';
 const CPS_STRIP_H = 9;
 const cpsStripEdge = (a, b) => cpsEdge(a, b).map((q) => { const [x, y] = q.split(' '); return `${x} ${(parseFloat(y) / CPS_STRIP_H * 100).toFixed(1)}%`; });
 const cpsStripClip = (a, b) => (b - a < 0.2 ? CPS_NONE : `polygon(${a}% 0,${b}% 0,${cpsStripEdge(a, b).reverse().join(',')})`);
-const CPS_SCRAPS = Object.freeze([26, 68]);
+const CPS_SCRAPS = Object.freeze([44]);
 const CPS_FAN = Object.freeze([-2, 2, -1, 1, 0]);
 const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut, cutting }) => {
   const root = useRef(null), veil = useRef(null), loose = useRef(null), held = useRef(null), body = useRef(null), tip = useRef(null), leak = useRef(null), scraps = useRef(null);
   const st = useRef({ p: 0, drag: null, raf: 0, busy: false, started: false });
+  const [live, setLive] = useState(false); // さわるまでは、袋の絵とゆれだけ(光・銀紙・切れ端は、さわった時に作る)
   const img = pack && CARD_PACK_ART_IMGS[pack.id] ? CARD_PACK_ART_IMGS[pack.id].full : null;
   const picture = (alt) => (img ? <img src={img} alt={alt} draggable={false}/> : art);
   const paint = (p) => {
@@ -80,10 +81,10 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
     const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / ms)), e = k * k * (3 - 2 * k); paint(from + (to - from) * e); if (k < 1) s.raf = requestAnimationFrame(step); else if (done) done(); };
     s.raf = requestAnimationFrame(step);
   };
-  const finish = () => { const s = st.current; if (s.busy) return; s.busy = true; if (!s.started) { s.started = true; onCutStart(); } run(1, 120 + 340 * (1 - s.p), onCut); };
+  const finish = () => { const s = st.current; if (s.busy) return; s.busy = true; setLive(true); if (!s.started) { s.started = true; onCutStart(); } run(1, 120 + 340 * (1 - s.p), onCut); };
   useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
   const tilt = (rx, ry, mx) => { const r = root.current; if (!r) return; r.style.setProperty('--rx', `${rx}deg`); r.style.setProperty('--ry', `${ry}deg`); r.style.setProperty('--sx', `${Math.round(mx)}`); };
-  const down = (e) => { const s = st.current; if (s.busy || cutting) return; const b = root.current.getBoundingClientRect(); try { root.current.setPointerCapture(e.pointerId); } catch (_) { /* 掴めなくても続ける */ }
+  const down = (e) => { const s = st.current; if (s.busy || cutting) return; setLive(true); const b = root.current.getBoundingClientRect(); try { root.current.setPointerCapture(e.pointerId); } catch (_) { /* 掴めなくても続ける */ }
     s.drag = { x: e.clientX, y: e.clientY, b, cut: (e.clientY - b.top) / b.height < 0.32, moved: 0 }; root.current.setAttribute('data-held', '1'); cpsSe('packRustle'); };
   const move = (e) => { const s = st.current, d = s.drag; if (!d || s.busy) return;
     const dx = e.clientX - d.x; d.moved = Math.max(d.moved, Math.abs(dx) + Math.abs(e.clientY - d.y));
@@ -96,17 +97,17 @@ const CardPackBag = ({ pack, art, ratio = 1.631, width, best, onCutStart, onCut,
   return (
     <button type="button" ref={root} data-card-pack-tear data-card-pack-art={pack ? pack.id : 'box'} aria-label="パックを開ける" className={`cps-bag${img ? '' : ' box'}`} data-cut={cutting ? '1' : '0'} data-best={best}
       style={{ width, height: Math.round(width * ratio) }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { if (e.detail === 0) finish(); }}>
-      <i ref={veil} className="cps-veil"/>
+      {live && <i ref={veil} className="cps-veil"/>}
       <span className="cps-bag-3d">
-        <i className="cps-omen"/>
+        {live && best !== 'normal' && <i className="cps-omen"/>}
         {cutting && <span className="cps-column"/>}
-        <span ref={leak} className="cps-leak"/>
+        {live && <span ref={leak} className="cps-leak"/>}
         {cutting && <span className="cps-fan">{CPS_FAN.map((k) => <img key={k} src={CARD_BACK_IMG()} alt="" draggable={false} style={{ '--k': k }}/>)}</span>}
-        <span ref={body} className="cps-bag-body">{picture(pack ? pack.name : '')}{img && <i className="cps-foil" style={{ WebkitMaskImage: `url("${img}")`, maskImage: `url("${img}")` }}/>}</span>
-        <span ref={held} className="cps-strip" style={{ clipPath: CPS_NONE }}><span>{picture('')}</span></span>
-        <span className={cutting ? 'cps-strip-fly' : 'cps-strip-hold'}><span ref={loose} className="cps-strip" style={{ clipPath: CPS_NONE }}><span>{picture('')}</span></span></span>
-        <i ref={tip} className="cps-tip"/>
-        <span ref={scraps} className="cps-scraps" aria-hidden="true">{CPS_SCRAPS.map((at) => <span key={at} style={{ left: `${at}%` }}>{[0, 1, 2, 3].map((i) => <i key={i} style={{ ...scrapBg, backgroundPosition: `${at + i * 7}% 2%`, left: [-26, 8, 30, -6][i], top: [-6, -30, 4, -52][i], transform: `rotate(${i * 67}deg) scale(${[1, 1.35, 0.85, 1.1][i]})` }}/>)}</span>)}</span>
+        <span ref={body} className="cps-bag-body">{picture(pack ? pack.name : '')}{live && img && <i className="cps-foil" style={{ WebkitMaskImage: `url("${img}")`, maskImage: `url("${img}")` }}/>}</span>
+        {live && <span ref={held} className="cps-strip" style={{ clipPath: CPS_NONE }}><span>{picture('')}</span></span>}
+        {live && <span className={cutting ? 'cps-strip-fly' : 'cps-strip-hold'}><span ref={loose} className="cps-strip" style={{ clipPath: CPS_NONE }}><span>{picture('')}</span></span></span>}
+        {live && <i ref={tip} className="cps-tip"/>}
+        {live && <span ref={scraps} className="cps-scraps" aria-hidden="true">{CPS_SCRAPS.map((at) => <span key={at} style={{ left: `${at}%` }}>{[0, 1, 2, 3].map((i) => <i key={i} style={{ ...scrapBg, backgroundPosition: `${at + i * 7}% 2%`, left: [-26, 8, 30, -6][i], top: [-6, -30, 4, -52][i], transform: `rotate(${i * 67}deg) scale(${[1, 1.35, 0.85, 1.1][i]})` }}/>)}</span>)}</span>}
         {!cutting && <i className="cps-guide"/>}
       </span>
       {cutting && <i className="cps-ring small" data-tone={best}/>}
@@ -122,7 +123,7 @@ const CardPackFront = ({ db, c, big = false }) => {
   if (big) return <img src={CARD_IMG(f.img, 'l')} alt={f.name} draggable={false}/>;
   return <CardShine kind={cardShineOf(db, c.no)} className="h-full w-full rounded-[5px]"><img src={CARD_IMG(f.img)} alt={f.name} draggable={false}/></CardShine>;
 };
-const CardPackFace = ({ db, c, on, back, big = false }) => (
+const CardPackFace = ({ db, c, on, back, big = false, ready = true }) => (
   <span className="cps-flip" data-on={on ? '1' : '0'}>
     <span className="cps-side" data-back={back || 'normal'}>
       <img src={CARD_BACK_IMG()} alt="" draggable={false}/>
@@ -130,7 +131,7 @@ const CardPackFace = ({ db, c, on, back, big = false }) => (
       {back && back !== 'normal' && !on && <i className="cps-gl"/>}
     </span>
     <span className="cps-side front" data-rar={c.rarity} aria-hidden={on ? undefined : 'true'}>
-      <CardPackFront db={db} c={c} big={big}/>
+      {(ready || on) && <CardPackFront db={db} c={c} big={big}/>}
       {on && <i className="cps-gl"/>}
     </span>
   </span>
@@ -138,29 +139,18 @@ const CardPackFace = ({ db, c, on, back, big = false }) => (
 const CardPackTag = ({ c }) => (c.tactic ? <i className={`cps-tag ${c.dup ? 'point' : 'new'}`}>{c.dup ? 'かけら+1' : 'NEW'}</i> : c.point > 0 ? <i className="cps-tag point">+{c.point}</i> : c.fresh === undefined || c.fresh ? <i className="cps-tag new">NEW</i> : null);
 
 const CPS_FLY = 340, CPS_LEAVE = 340;
-// ---- 見せ場の案(見本の間だけの切り替え。決まったら1つにする) 1 = 石が砕ける / 2 = カードから本人が飛び出す ----
-const CPS_PLAN_KEY = 'mh_card_pack_plan_proto';
-const cpsPlan = () => { try { return localStorage.getItem(CPS_PLAN_KEY) === '2' ? 2 : 1; } catch (e) { return 1; } };
-// 見せ場の長さ(ミリ秒)。charge … めくる前 / show … めくれてから、カードがぴたりと止まるまで / hold … 止めて見せる
-const CPS_TIME = Object.freeze({
-  1: Object.freeze({ kira: Object.freeze({ charge: 1250, show: 900, hold: 1000 }), alt: Object.freeze({ charge: 2300, show: 1250, hold: 1700 }) }),
-  2: Object.freeze({ kira: Object.freeze({ charge: 800, show: 1500, hold: 900 }), alt: Object.freeze({ charge: 1500, show: 2500, hold: 1500 }) }),
-});
+// 見せ場「石が砕ける」(2026-12-22 社長が2案から選んだ)の長さ(ミリ秒)。charge … めくる前 / show … めくれてから、カードがぴたりと止まるまで / hold … 止めて見せる
+const CPS_TIME = Object.freeze({ kira: Object.freeze({ charge: 1250, show: 900, hold: 1000 }), alt: Object.freeze({ charge: 2300, show: 1250, hold: 1700 }) });
 // 鳴らす時刻の表 [ミリ秒, 音の名前(Audio_.fgSe), 段]。charge は飛び始めから、open はめくれた瞬間から。音を替えるときはここだけ直す
 const CPS_SOUND = Object.freeze({
   cutStart: [[0, 'packCut']],
   cutDone: [[0, 'packSlide'], [0, 'guard'], [330, 'card']],
   cutDoneRare: [[180, 'packCharge', 2]],
-  1: { kira: { charge: [[0, 'card'], [340, 'packCharge', 0], [700, 'packCharge', 1], [1010, 'guard']], open: [[0, 'crit'], [120, 'levelUp'], [620, 'guard']] },
-    alt: { charge: [[0, 'card'], [560, 'special'], [760, 'guard'], [1000, 'packCharge', 0], [1330, 'guard'], [1560, 'packCharge', 1], [1900, 'guard'], [2050, 'packCharge', 2]], open: [[0, 'crit'], [60, 'fusion'], [820, 'guard'], [900, 'rankFanfareGrand']] } },
-  2: { kira: { charge: [[0, 'card'], [340, 'packCharge', 0], [620, 'packCharge', 1]], open: [[0, 'crit'], [320, 'levelUp'], [1200, 'card']] },
-    alt: { charge: [[0, 'card'], [480, 'packCharge', 0], [840, 'packCharge', 1], [1200, 'packCharge', 2]], open: [[0, 'crit'], [420, 'special'], [700, 'fusion'], [2150, 'guard'], [2250, 'rankFanfareGrand']] } },
+  kira: { charge: [[0, 'card'], [340, 'packCharge', 0], [700, 'packCharge', 1], [1010, 'guard']], open: [[0, 'crit'], [120, 'levelUp'], [620, 'guard']] },
+  alt: { charge: [[0, 'card'], [560, 'special'], [760, 'guard'], [1000, 'packCharge', 0], [1330, 'guard'], [1560, 'packCharge', 1], [1900, 'guard'], [2050, 'packCharge', 2]], open: [[0, 'crit'], [60, 'fusion'], [820, 'guard'], [900, 'rankFanfareGrand']] },
 });
 // 画面がゆれる時刻 [ミリ秒, 強さ]
-const CPS_SHAKE = Object.freeze({
-  1: { kira: { charge: [[1010, 1]], open: [[0, 2], [620, 2]] }, alt: { charge: [[760, 1], [1330, 2], [1900, 3]], open: [[0, 3], [820, 3]] } },
-  2: { kira: { charge: [], open: [[320, 2]] }, alt: { charge: [[480, 1], [840, 1], [1200, 2]], open: [[420, 3], [2150, 3]] } },
-});
+const CPS_SHAKE = Object.freeze({ kira: { charge: [[1010, 1]], open: [[0, 2], [620, 2]] }, alt: { charge: [[760, 1], [1330, 2], [1900, 3]], open: [[0, 3], [820, 3]] } });
 // 金属の厚い題字。同じ字を3枚重ねる: 厚み(濃い色の縁と影) → 金属の縁 → 面。最後に照りが1回走る
 const CardPackTitle = ({ word, tone, name }) => (
   <span className="cps-title" data-tone={tone} data-card-pack-label={tone} style={{ '--n': [...word].length }}>
@@ -168,8 +158,6 @@ const CardPackTitle = ({ word, tone, name }) => (
     <small>{name}</small>
   </span>
 );
-// 案2: 飛び出す本人(対戦で使っている切り抜きの立ち絵)。絵が無いカードは null
-const cpsMonOf = (db, c) => { if (!c || c.tactic) return null; const m = cardMonsterOf(db, c.no); const src = m ? cardMonArt(m) : null; return src ? { src, type: m.type || 'ground', name: m.name } : null; };
 const CardPackOpenStone = ({ db, result, onDone }) => {
   const kit = result.kitId ? (db.starters || {})[result.kitId] || null : null;
   const tactic = !!result.tactic;
@@ -183,7 +171,6 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const [auto, setAuto] = useState(false);
   const [detail, setDetail] = useState(null);
   const [fx] = useState(cardPackFxOn);
-  const [plan] = useState(cpsPlan);
   const reduce = cpsReduce();
   const timers = useRef([]), rootRef = useRef(null), gridRef = useRef(null), spotRef = useRef(null), spotBox = useRef(null), listRef = useRef(null);
   const flippedRef = useRef([]), autoRef = useRef(false), spotOn = useRef(false);
@@ -215,10 +202,13 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
       const dx = cx - (el.offsetLeft + el.offsetWidth / 2), dy = cy - (el.offsetTop + el.offsetHeight / 2), r = (i / Math.max(1, n - 1) - 0.5) * 44;
       el.animate([{ transform: `translate(${dx + r * 2.2}px,${dy}px) rotate(${r}deg) scale(1.2)` }, { transform: `translate(${dx * 0.08}px,${dy * 0.08 - 12}px) rotate(${r * -0.12}deg) scale(1.08)`, offset: 0.72 }, { transform: 'none' }], { duration: 400, delay: i * 46, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'backwards' }); });
   }, [phase, pi]);
+  // 表の絵は、配り終わってから作る(並べる瞬間の仕事を分ける。先に押された札だけは、その場で作る)
+  const [ready, setReady] = useState(false);
+  useEffect(() => { if (phase !== 'table') { setReady(false); return undefined; } const t = setTimeout(() => setReady(true), reduce ? 0 : 620); return () => clearTimeout(t); }, [phase, pi]);
   const markFlipped = (i) => { if (!flippedRef.current.includes(i)) flippedRef.current = [...flippedRef.current, i]; setFlipped(flippedRef.current); };
   const full = fx && !reduce;
-  const chargeMs = (c) => (full ? CPS_TIME[plan][c.rarity].charge : 160);
-  const openMs = (c) => (full ? CPS_TIME[plan][c.rarity].show + CPS_TIME[plan][c.rarity].hold : c.rarity === 'alt' ? 1820 : 1520);
+  const chargeMs = (c) => (full ? CPS_TIME[c.rarity].charge : 160);
+  const openMs = (c) => (full ? CPS_TIME[c.rarity].show + CPS_TIME[c.rarity].hold : c.rarity === 'alt' ? 1820 : 1520);
   const playAt = (list) => (list || []).forEach(([ms, name, k]) => { if (ms) later(() => cpsSe(name, k), ms); else cpsSe(name, k); });
   const shakeAt = (list) => { if (full) (list || []).forEach(([ms, lv]) => later(() => { cardPackQuake(spotBox.current, lv); cardPackBuzz(18 * lv); }, ms)); };
   const closeSpot = (i) => {
@@ -228,12 +218,12 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   // めくれる瞬間。溜めの途中で押したときも、ここへ飛ぶ(途中の予約は先に全部止める)
   const burstRare = (i) => {
     const c = cards[i]; setSpot({ i, stage: 'open' });
-    playAt(full ? CPS_SOUND[plan][c.rarity].open : [[0, 'crit'], [0, 'levelUp']]); shakeAt(CPS_SHAKE[plan][c.rarity].open);
+    playAt(full ? CPS_SOUND[c.rarity].open : [[0, 'crit'], [0, 'levelUp']]); shakeAt(CPS_SHAKE[c.rarity].open);
     later(() => closeSpot(i), openMs(c));
   };
   const openRare = (i) => {
     const c = cards[i]; spotOn.current = true; setSpot({ i, stage: 'charge' });
-    playAt(full ? CPS_SOUND[plan][c.rarity].charge : [[0, 'card']]); shakeAt(CPS_SHAKE[plan][c.rarity].charge);
+    playAt(full ? CPS_SOUND[c.rarity].charge : [[0, 'card']]); shakeAt(CPS_SHAKE[c.rarity].charge);
     later(() => burstRare(i), full ? chargeMs(c) : (reduce ? 60 : CPS_FLY) + 160);
   };
   const tapSpot = () => { if (!spot) return; if (spot.stage === 'open') { stopTimers(); closeSpot(spot.i); } else if (spot.stage === 'charge') { stopTimers(); burstRare(spot.i); } };
@@ -277,7 +267,7 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
           </div>
         )}
         {phase === 'table' && (
-          <div ref={gridRef} data-card-pack-grid data-dim={spot ? '1' : undefined} className="cps-grid" style={{ '--cw': `${cardW}px`, width: cardW * cols + 10 * (cols - 1) }}>
+          <div ref={gridRef} data-card-pack-grid data-dim={spot ? spot.stage : undefined} className="cps-grid" style={{ '--cw': `${cardW}px`, width: cardW * cols + 10 * (cols - 1) }}>
             {cards.map((c, i) => {
               const on = flipped.includes(i), away = !!spot && spot.i === i;
               const back = c.rarity !== 'normal' && !(fx && !tactic && !kit && cardPackSurprise(c, i, pi)) ? c.rarity : 'normal';
@@ -285,11 +275,11 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
                 <div key={`${pi}-${i}`} className="cps-cell">
                   <button type="button" data-card-pack-card={i} data-card-pack-rarity={c.rarity} data-card-pack-flipped={on ? 1 : 0} className="cps-card" data-away={away ? '1' : undefined} {...(on ? press(c.no, () => setDetail(c.no)) : { onClick: () => flip(i) })}>
                     {on && c.rarity === 'normal' && <i className="cps-pop"/>}
-                    <CardPackFace db={db} c={c} on={on} back={back}/>
+                    <CardPackFace db={db} c={c} on={on} back={back} ready={ready}/>
                     {on && <CardPackTag c={c}/>}
                     {on && c.count > 1 && <i className="cps-count" data-card-pack-count={c.count}>×{c.count}</i>}
                   </button>
-                  <CardNameFit name={on ? cpsNameOf(db, c) : '\u00a0'} className="cps-name"/>
+                  {on ? <CardNameFit name={cpsNameOf(db, c)} className="cps-name"/> : <span className="cps-name wait"/>}
                 </div>
               );
             })}
@@ -298,25 +288,22 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
         {phase === 'result' && <CardPackResult db={db} result={result} kit={kit} press={press} onDetail={setDetail} box={box}/>}
       </div>
       {spot && spotC && (() => {
-        const tone = spotC.rarity, mon = plan === 2 ? cpsMonOf(db, spotC) : null, label = cpsRareLabel(spotC);
+        const tone = spotC.rarity, label = cpsRareLabel(spotC);
         return (
-          <button type="button" ref={spotBox} data-card-pack-spot={tone} data-stage={spot.stage} data-plan={full ? plan : 0} data-mon={mon ? '1' : undefined} aria-label={open ? '並びへ戻す' : 'すぐめくる'} className="cps-spot" onClick={tapSpot} style={{ '--ch': `${full ? chargeMs(spotC) : CPS_FLY + 160}ms`, '--show': `${full ? CPS_TIME[plan][tone].show : 0}ms` }}>
+          <button type="button" ref={spotBox} data-card-pack-spot={tone} data-stage={spot.stage} data-full={full ? '1' : '0'} aria-label={open ? '並びへ戻す' : 'すぐめくる'} className="cps-spot" onClick={tapSpot} style={{ '--ch': `${full ? chargeMs(spotC) : CPS_FLY + 160}ms`, '--show': `${full ? CPS_TIME[tone].show : 0}ms` }}>
             {open && <i className="cps-rays" data-tone={tone}/>}
-            {open && full && mon && <span aria-hidden="true" className="cps-scene" data-type={mon.type} data-tone={tone}><i/><i/></span>}
             {full && open && <i className="cps-wash" data-tone={tone}/>}
-            {full && plan === 1 && !open && <span aria-hidden="true" className="cps-loom"><span className="cps-spin"><CardPackSeal tone={tone} lit ms={chargeMs(spotC)}/></span>
+            {full && !open && <span aria-hidden="true" className="cps-loom"><span className="cps-spin"><CardPackSeal tone={tone} lit ms={chargeMs(spotC)}/></span>
               <svg className="cps-crack" viewBox="0 0 100 100">{(isAlt ? [0, 1, 2] : [0]).map((g) => <g key={g} data-g={g}>{[0, 1].map((k) => <path key={k} d={REWARD_FX_CRACKS[g] + REWARD_FX_CRACKS[g + 3] + (isAlt ? '' : REWARD_FX_CRACKS[1] + REWARD_FX_CRACKS[5])}/>)}</g>)}</svg></span>}
-            {full && plan === 1 && !open && (isAlt ? [0, 1, 2] : [0]).map((g) => <span key={g} aria-hidden="true" className="cps-chips" data-g={g}>{cpsChips(g)}</span>)}
-            {full && plan === 1 && open && <CardPackShatter/>}
+            {full && !open && (isAlt ? [0, 1, 2] : [0]).map((g) => <span key={g} aria-hidden="true" className="cps-chips" data-g={g}>{cpsChips(g)}</span>)}
+            {full && open && <CardPackShatter/>}
             <span className="cps-spot-in">
-              {(!full || plan === 2) && <span className="cps-spin"><CardPackSeal tone={tone} lit ms={chargeMs(spotC)}/></span>}
+              {!full && <span className="cps-spin"><CardPackSeal tone={tone} lit ms={chargeMs(spotC)}/></span>}
               {open && full && <><i className="cps-floor" data-tone={tone}/><i className="cps-floor two" data-tone={tone}/></>}
               <span ref={spotRef} className="cps-spot-card" data-tone={tone}><span className="cps-leap"><CardPackFace db={db} c={spotC} on={open} back={tone} big/></span></span>
             </span>
-            {open && full && mon && <span aria-hidden="true" className="cps-hero-mon"><ShrunkArt src={mon.src} maxHeight={760} alt=""/></span>}
-            {open && full && mon && isAlt && <span className="cps-monname">{mon.name}</span>}
-            {open && full && <span aria-hidden="true" data-card-pack-bits={tone} className="cps-bits">{cpsBits(isAlt ? 22 : 16, tone, isAlt ? 400 : 280)}</span>}
-            {open && full && isAlt && <span aria-hidden="true" className="cps-rain">{cpsRain(24)}</span>}
+            {open && full && <span aria-hidden="true" data-card-pack-bits={tone} className="cps-bits">{cpsBits(tone, isAlt ? 300 : 220)}</span>}
+            {open && full && isAlt && <span aria-hidden="true" className="cps-rain">{cpsRain()}</span>}
             {open && <CardPackTitle word={label} tone={tone} name={cpsNameOf(db, spotC)}/>}
           </button>
         );
@@ -577,6 +564,7 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-cell{width:var(--cw)}
 .cps-card{position:relative;display:block;width:100%;aspect-ratio:5/7;padding:0;border:0;background:none;perspective:700px;transition:transform .12s}
 .cps-card[data-card-pack-flipped="0"]:active{transform:translateY(-5px) scale(1.05)}.cps-card[data-away]{visibility:hidden}
+.cps-name.wait{display:block;height:1.25em;font-size:11px}
 .cps-name.cps-name{margin-top:3px;color:#fff6dc;font-weight:900;line-height:1.25;text-align:center;text-shadow:0 1px 2px #000,0 0 3px #000}
 .cps-flip{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.45,-.25,.35,1.08)}
 .cps-flip[data-on="1"]{transform:rotateY(180deg)}
@@ -598,7 +586,8 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-tag.new{color:#fff;background:#d23b2f;box-shadow:0 0 0 1px #fff,0 1px 3px #000}.cps-tag.point{color:#ffe08a;background:#0b1220eb;box-shadow:0 0 0 1px #e0ad45}
 @keyframes cpsStamp{0%{transform:scale(1.9);opacity:0}100%{transform:none;opacity:1}}
 /* 真ん中の見せ場の間は、うしろの札の照りを止める */
-.cps-grid[data-dim] .cps-gl::after{animation-play-state:paused!important}
+.cps-grid[data-dim] .cps-gl::after{animation:none!important}
+.cps-grid[data-dim="open"]{visibility:hidden}
 /* ふつうの札: ひょいと跳ねて、うしろに小さな光がひとつ */
 .cps-card[data-card-pack-rarity="normal"][data-card-pack-flipped="1"]{animation:cpsHop .5s cubic-bezier(.3,.7,.3,1)}
 @keyframes cpsHop{0%{transform:none}38%{transform:translateY(-15px) scale(1.09)}76%{transform:translateY(2px) scale(.985)}100%{transform:none}}
@@ -617,9 +606,11 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-spot-card{position:absolute;inset:0;display:block;perspective:1100px;--cw:200px}
 .cps-spot-card .cps-side{box-shadow:0 10px 16px #000c}.cps-spot-card .cps-flip{transition-duration:.42s}
 .cps-leap{position:absolute;inset:0;display:block;transform-style:preserve-3d}
+/* 戦術カードの字は、カードの幅に合わせて縮める(横の低い画面で、説明の下が題字に隠れていた) */
+.cps-spot [data-card-tactic-title]{font-size:min(22px,10cqw)!important}.cps-spot [data-card-tactic-desc]{font-size:min(14px,6.2cqw)!important}
 /* 照りはめくれた直後の1回だけ。止まった後は何も重ねない */
 .cps-spot[data-stage="open"] .front>.cps-gl::after{animation-duration:.6s}
-.cps-spot[data-plan="0"] .cps-leap{animation:none}
+.cps-spot[data-full="0"] .cps-leap{animation:none}
 /* 光 */
 .cps-wash{position:absolute;left:50%;top:42%;width:80vmax;height:80vmax;margin:-40vmax;border-radius:50%;background:radial-gradient(closest-side,#fff3c4,#ffd257e6 34%,#f0a52a99 66%,#e08c1a00);animation:cpsWash 1s ease-out both}
 .cps-wash[data-tone="alt"]{background:radial-gradient(closest-side,#ffe9f8 0,#ffb3e6e6 22%,#ff8fd6b3 42%,#7fc1ffa6 62%,#c585ff66 80%,#cf96ff00)}
@@ -635,14 +626,14 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-floor[data-tone="alt"]{box-shadow:inset 0 0 0 7px #fff,inset 0 0 0 13px #ff8fd6,inset 0 0 0 19px #5fb0ff}
 @keyframes cpsFloor{0%{transform:scale(.4);opacity:0}10%{opacity:1}100%{transform:scale(2.4);opacity:0}}
 .cps-spot[data-card-pack-spot="alt"]{--land:820ms}
-/* ==== 案1 石が砕ける: カードが石に吸い込まれ、石が迫り、ひびが入るたびに一段大きくなる ==== */
+/* ==== 石が砕ける: カードが石に吸い込まれ、石が迫り、ひびが入るたびに一段大きくなる ==== */
 .cps-loom{position:absolute;left:50%;top:calc(50% - var(--th)*.51);width:var(--w);height:calc(var(--w)*1.4);margin:calc(var(--w)*-.7) 0 0 calc(var(--w)*-.5);animation:cpsLoomK var(--ch) linear both}
 .cps-spot[data-card-pack-spot="alt"] .cps-loom{animation-name:cpsLoomA}
 @keyframes cpsLoomK{0%{transform:scale(.7)}36%{transform:scale(1);animation-timing-function:ease-in}80%{transform:scale(1.1);animation-timing-function:cubic-bezier(.1,.9,.3,1)}88%{transform:scale(1.42)}100%{transform:scale(1.36)}}
 @keyframes cpsLoomA{0%{transform:scale(.6)}18%{transform:scale(.9);animation-timing-function:ease-in}33%{transform:scale(.98);animation-timing-function:cubic-bezier(.1,.9,.3,1)}38%{transform:scale(1.3);animation-timing-function:ease-in}57%{transform:scale(1.36);animation-timing-function:cubic-bezier(.1,.9,.3,1)}63%{transform:scale(1.85);animation-timing-function:ease-in}82%{transform:scale(1.95);animation-timing-function:cubic-bezier(.1,.9,.3,1)}88%{transform:scale(2.75)}100%{transform:scale(2.6)}}
-.cps-spot[data-plan="1"][data-stage="charge"] .cps-spin>.cps-seal{animation:cpsSpinDown calc(var(--ch)*.8) cubic-bezier(.5,0,.35,1) forwards}
+.cps-spot[data-full="1"][data-stage="charge"] .cps-spin>.cps-seal{animation:cpsSpinDown calc(var(--ch)*.8) cubic-bezier(.5,0,.35,1) forwards}
 @keyframes cpsSpinDown{to{transform:rotate(720deg)}}
-.cps-spot[data-plan="1"][data-stage="charge"] .cps-leap{animation:cpsSwallow .42s cubic-bezier(.6,0,.9,.5) .32s both}
+.cps-spot[data-full="1"][data-stage="charge"] .cps-leap{animation:cpsSwallow .42s cubic-bezier(.6,0,.9,.5) .32s both}
 @keyframes cpsSwallow{to{transform:scale(.04) rotate(200deg);opacity:0}}
 .cps-crack{position:absolute;left:50%;top:50%;width:var(--seal);height:var(--seal);margin:calc(var(--seal)/-2);overflow:visible}
 .cps-crack path{fill:none;stroke:#ffd34d;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}.cps-crack path+path{stroke:#fff;stroke-width:1.3}
@@ -658,50 +649,23 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsBreak{0%{transform:scale(var(--from));opacity:1}55%{opacity:1}100%{transform:scale(calc(var(--from)*2.3));opacity:0}}
 .cps-shatter .wedge{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 5px #d9a840;clip-path:var(--p);animation:cpsWedge .8s cubic-bezier(.15,.5,.6,1) both}
 @keyframes cpsWedge{to{transform:translate(calc(var(--x)*.55),calc(var(--y)*.55)) rotate(var(--w))}}
-.cps-shatter .rock{position:absolute;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:linear-gradient(150deg,#a9c6e0,#3b5672 45%,#16263a);animation:rwfRock var(--t) cubic-bezier(.1,.7,.4,1) both}
-.cps-spot[data-plan="1"][data-stage="open"] .cps-flip{transition:none}
-.cps-spot[data-plan="1"][data-stage="open"] .cps-leap{animation:cpsBornK .76s linear both}
-.cps-spot[data-plan="1"][data-card-pack-spot="alt"][data-stage="open"] .cps-leap{animation:cpsBornA 1.05s linear both}
+.cps-shatter .rocks{position:absolute;inset:0;animation:cpsRocks .8s cubic-bezier(.15,.6,.5,1) both}.cps-shatter .rocks+.rocks{animation-duration:.68s;--rw:-40deg}
+.cps-shatter .rocks>i{position:absolute;width:var(--z);height:calc(var(--z)*.86);clip-path:var(--p);background:linear-gradient(150deg,#a9c6e0,#3b5672 45%,#16263a)}
+@keyframes cpsRocks{0%{transform:scale(.4);opacity:0}8%{opacity:1}100%{transform:scale(1.5) rotate(var(--rw,30deg))}}
+.cps-spot[data-full="1"][data-stage="open"] .cps-flip{transition:none}
+.cps-spot[data-full="1"][data-stage="open"] .cps-leap{animation:cpsBornK .76s linear both}
+.cps-spot[data-full="1"][data-card-pack-spot="alt"][data-stage="open"] .cps-leap{animation:cpsBornA 1.05s linear both}
 @keyframes cpsBornK{0%{transform:scale(.08) rotateY(-720deg);animation-timing-function:cubic-bezier(.1,.6,.4,1)}58%{transform:translateY(-34px) scale(1.24) rotateY(0);animation-timing-function:cubic-bezier(.7,0,1,.6)}82%{transform:translateY(5px) scale(.97)}100%{transform:none}}
 @keyframes cpsBornA{0%{transform:scale(.05) rotateY(-1440deg) rotateZ(-20deg);animation-timing-function:cubic-bezier(.1,.6,.4,1)}56%{transform:translateY(-46px) scale(1.42) rotateY(0) rotateZ(0);animation-timing-function:cubic-bezier(.7,0,1,.5)}78%{transform:translateY(8px) scale(.95)}88%{transform:translateY(-3px) scale(1.01)}100%{transform:none}}
-/* ==== 案2 カードから本人が飛び出す ==== */
-.cps-spot[data-plan="2"][data-stage="charge"] .cps-leap{animation:cpsKnock .36s ease-in-out .48s 2 both}
-.cps-spot[data-plan="2"][data-card-pack-spot="alt"][data-stage="charge"] .cps-leap{animation-iteration-count:3}
-@keyframes cpsKnock{0%{transform:none}18%{transform:scale(1.13) rotate(-3deg)}36%{transform:scale(1.06) rotate(3deg)}56%{transform:scale(1.03) rotate(-1.5deg)}100%{transform:none}}
-.cps-spot[data-plan="2"] .cps-seal{opacity:.95}.cps-spot[data-plan="2"][data-stage="open"] .cps-spin{opacity:0}
-.cps-spot[data-plan="2"]{--land:1200ms}.cps-spot[data-plan="2"][data-card-pack-spot="alt"]{--land:2150ms}
-.cps-spot[data-plan="2"][data-stage="open"] .cps-leap{animation:cpsStageCard var(--show) linear both}
-@keyframes cpsStageCard{0%{transform:scale(1.1)}18%{transform:scale(1.04)}30%{transform:scale(.8);opacity:1}38%{opacity:0;transform:scale(.7)}76%{opacity:0;transform:scale(.7)}80%{opacity:1;transform:translateY(-26px) scale(1.2);animation-timing-function:cubic-bezier(.7,0,1,.6)}86%{transform:translateY(6px) scale(.96)}100%{transform:none}}
-.cps-spot[data-plan="2"]:not([data-mon]) .cps-leap{animation:none}
-.cps-hero-mon{position:absolute;z-index:4;left:0;right:0;top:calc(50% - var(--th)*.51 - min(35vh,310px));width:min(98vw,460px);height:min(70vh,620px);margin:0 auto;transform-origin:50% 56%;animation:cpsHeroK var(--show) linear both}
-.cps-spot[data-card-pack-spot="alt"] .cps-hero-mon{animation-name:cpsHeroA}
-.cps-hero-mon>*{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
-@keyframes cpsHeroK{0%,20%{transform:scale(.2);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1.1)}24%{opacity:1}36%{transform:translateY(0) scale(1.3)}44%{transform:scale(1.1)}70%{transform:scale(1.18);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
-@keyframes cpsHeroA{0%,15%{transform:scale(.15);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1)}18%{opacity:1}27%{transform:translateY(60px) scale(2.3);animation-timing-function:cubic-bezier(.4,0,.4,1)}37%{transform:translateY(8px) scale(1.42)}72%{transform:translateY(16px) scale(1.62);animation-timing-function:cubic-bezier(.6,0,.9,.5)}79%{transform:scale(.42);opacity:1}81%,100%{transform:scale(.36);opacity:0}}
-/* 属性の景色: 地上 = 夕焼けの岩山 / 空 = 雲の上 / 水中 = 光のさす海の底 */
-.cps-scene{position:absolute;inset:-4%;overflow:hidden;animation:cpsScene var(--show) linear both}
-@keyframes cpsScene{0%,16%{opacity:0;transform:scale(1.25)}24%{opacity:1}30%{transform:scale(1.08)}74%{opacity:1;transform:none}82%,100%{opacity:0}}
-.cps-scene>i{position:absolute;inset:0}
-.cps-scene[data-type="ground"]{background:radial-gradient(70vmin 60vmin at 50% 42%,#fff0b8,#ffb84d 34%,#0000 70%),repeating-conic-gradient(from 3deg at 50% 42%,#ffe08a59 0 4deg,#0000 4deg 12deg),linear-gradient(#7a1f3d,#e0532c 38%,#ffb347 62%,#8a3a1c)}
-.cps-scene[data-type="ground"]>i{background:linear-gradient(#a4482a,#5a1f1c);clip-path:polygon(0 60%,9% 54%,17% 55%,22% 47%,31% 48%,35% 57%,48% 60%,60% 58%,67% 50%,78% 49%,83% 56%,92% 52%,100% 58%,100% 100%,0 100%)}
-.cps-scene[data-type="ground"]>i+i{background:linear-gradient(#5c2118,#240a0c);clip-path:polygon(0 80%,12% 75%,20% 70%,29% 78%,42% 84%,58% 85%,70% 78%,80% 71%,88% 76%,100% 72%,100% 100%,0 100%)}
-.cps-scene[data-type="air"]{background:radial-gradient(60vmin 60vmin at 50% 36%,#fff,#fff6c2 22%,#8fd6ff00 68%),repeating-conic-gradient(from 4deg at 50% 36%,#ffffff38 0 5deg,#fff0 5deg 15deg),linear-gradient(#1a5fc4,#57b4f5 48%,#d6f1ff)}
-.cps-scene[data-type="air"]>i{background:radial-gradient(26% 9% at 12% 74%,#fff 70%,#0000 72%),radial-gradient(30% 11% at 38% 79%,#fff 70%,#0000 72%),radial-gradient(28% 10% at 68% 76%,#fff 70%,#0000 72%),radial-gradient(28% 11% at 94% 73%,#fff 70%,#0000 72%),linear-gradient(#0000 78%,#fff 79%)}
-.cps-scene[data-type="air"]>i+i{background:radial-gradient(32% 10% at 4% 90%,#cfeaff 70%,#0000 72%),radial-gradient(34% 11% at 50% 93%,#cfeaff 70%,#0000 72%),radial-gradient(32% 10% at 92% 89%,#cfeaff 70%,#0000 72%)}
-.cps-scene[data-type="water"]{background:repeating-conic-gradient(from 150deg at 50% -8%,#b9f6ff66 0 5deg,#0000 5deg 11deg),radial-gradient(70vmin 60vmin at 50% 40%,#b9f6ff,#2fb7e0 40%,#0000 74%),linear-gradient(#19a0d8,#0a5ea8 46%,#062a5e)}
-.cps-scene[data-type="water"]>i{background:linear-gradient(#0d5f8f,#06294f);clip-path:polygon(0 70%,8% 62%,14% 72%,24% 78%,40% 83%,60% 82%,74% 77%,84% 66%,90% 71%,100% 60%,100% 100%,0 100%)}
-.cps-scene[data-type="water"]>i+i{background:radial-gradient(3px 3px at 22% 40%,#fff,#0000),radial-gradient(5px 5px at 30% 62%,#e6ffff,#0000),radial-gradient(4px 4px at 74% 34%,#fff,#0000),radial-gradient(6px 6px at 82% 56%,#e6ffff,#0000),radial-gradient(4px 4px at 64% 70%,#fff,#0000),radial-gradient(5px 5px at 12% 22%,#e6ffff,#0000)}
-.cps-monname{position:absolute;z-index:5;left:0;right:0;bottom:9%;text-align:center;font-size:min(17vw,80px);font-weight:900;line-height:1.1;color:#fff;-webkit-text-stroke:12px #1a0b2e;paint-order:stroke fill;text-shadow:0 5px 0 #1a0b2e;animation:cpsName var(--show) linear both}
-@keyframes cpsName{0%,30%{transform:translateX(60vw);opacity:0;animation-timing-function:cubic-bezier(.1,.8,.3,1)}37%{transform:none;opacity:1}72%{transform:translateX(-10px);opacity:1}77%,100%{transform:translateX(-60vw);opacity:0}}
 /* ==== かけら・紙吹雪 ==== */
 .cps-bits{position:absolute;z-index:3;left:50%;top:42%}
-.cps-bits>i,.cps-rain>i{position:absolute;width:var(--z);height:calc(var(--z)*1.35);background:var(--c);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%)}
-:is(.cps-bits,.cps-rain)>i.r{clip-path:none;height:calc(var(--z)*.62)}
-.cps-bits>i{margin:calc(var(--z)/-2);animation:cpsBit var(--t) linear var(--d) both}
-@keyframes cpsBit{0%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.08,.7,.35,1)}46%{transform:translate(var(--x),var(--y)) rotate(var(--w));opacity:1;animation-timing-function:ease-in}100%{transform:translate(calc(var(--x)*1.12),calc(var(--y) + 190px)) rotate(calc(var(--w)*1.8));opacity:0}}
+:is(.cps-bits,.cps-rain) i{position:absolute;width:var(--z);height:calc(var(--z)*1.35);background:var(--c);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%)}
+:is(.cps-bits,.cps-rain) i.r{clip-path:none;height:calc(var(--z)*.62)}
+.cps-bits>span{position:absolute;left:0;top:0;animation:cpsBit 1.5s linear var(--d) both}
+@keyframes cpsBit{0%{transform:scale(.08);opacity:1;animation-timing-function:cubic-bezier(.08,.7,.35,1)}46%{transform:scale(1) rotate(var(--w));opacity:1;animation-timing-function:ease-in}100%{transform:translateY(170px) scale(1.12) rotate(calc(var(--w)*1.5));opacity:0}}
 .cps-rain{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.cps-rain>i{top:-24px;animation:cpsRain var(--t) linear calc(var(--d) + var(--land,820ms) - 300ms) both}
-@keyframes cpsRain{0%{transform:none}92%{opacity:1}100%{transform:translate(var(--sx),calc(var(--mh-vh) + 40px)) rotate(var(--w));opacity:0}}
+.cps-rain>span{position:absolute;left:0;right:0;top:-72%;height:70%;animation:cpsRain var(--t) linear calc(var(--d) + var(--land,820ms) - 300ms) both}
+@keyframes cpsRain{0%{transform:none}90%{opacity:1}100%{transform:translate(var(--sx),calc(var(--mh-vh)*1.72)) rotate(var(--w));opacity:0}}
 /* ==== 題字: 画面の幅いっぱいの、厚い金属の字 ==== */
 .cps-title{position:absolute;z-index:5;left:0;right:0;top:calc(50% + var(--w)*.7 - var(--th)*.62);display:flex;flex-direction:column;align-items:center;--fs:min(calc(94vw/var(--n)),calc(var(--th)*1.02),calc(620px/var(--n)));animation:cpsSlam .46s linear calc(var(--land,620ms) - 40ms) both}
 .cps-title b{position:relative;display:block;font-size:var(--fs);line-height:1.12;font-weight:900;letter-spacing:-.03em;white-space:nowrap;color:#3a1c02;-webkit-text-stroke:calc(var(--fs)*.2) #3a1c02;paint-order:stroke fill;text-shadow:0 calc(var(--fs)*.03) 0 #3a1c02,0 calc(var(--fs)*.06) 0 #2c1402,0 calc(var(--fs)*.09) 0 #2c1402,0 calc(var(--fs)*.12) 0 #1a0b00,0 calc(var(--fs)*.17) calc(var(--fs)*.08) #000b}
@@ -713,8 +677,8 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-title[data-tone="alt"] b>span{background-image:linear-gradient(180deg,#fffffff2 10%,#ffffff73 42%,#2b005a4d 50%,#ffffff00 56%,#ffffff80 90%),linear-gradient(96deg,#ff3d62,#ff9d1f 24%,#22c46a 48%,#1f8dff 72%,#a03dff)}
 .cps-title small{margin-top:calc(var(--fs)*.14);padding:4px 18px;border-radius:9px;font-size:16px;font-weight:900;color:#fff;background:#0b1420f2;box-shadow:0 0 0 2px #ffd34d}
 @keyframes cpsSlam{0%{transform:scale(3);opacity:0;animation-timing-function:cubic-bezier(.6,0,1,.6)}44%{transform:scale(.94);opacity:1}66%{transform:scale(1.05)}100%{transform:none}}
-.cps-spot[data-plan="0"] .cps-title{animation-delay:.1s}
-@media(orientation:landscape) and (max-height:600px){.cps-spot.cps-spot{--th:26vh;padding-bottom:calc(var(--th)*.9)}.cps-title small{margin-top:2px;padding:2px 14px;font-size:13px}.cps-monname{bottom:4%;font-size:15vh}}
+.cps-spot[data-full="0"] .cps-title{animation-delay:.1s}
+@media(orientation:landscape) and (max-height:600px){.cps-spot.cps-spot{--th:26vh;padding-bottom:calc(var(--th)*.9)}.cps-title small{margin-top:2px;padding:2px 14px;font-size:13px}}
 /* 結果 */
 .cps-result{align-self:stretch;display:flex;flex-direction:column;gap:10px;width:100%;overflow-y:auto;overflow-x:hidden;padding:0 2px 8px}
 .cps-heroes{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:16px 0 8px;isolation:isolate}
