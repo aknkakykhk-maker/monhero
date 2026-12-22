@@ -21,7 +21,7 @@ const path = require('path');
 const DIR = path.resolve(__dirname, '../../docs/progress/player-raise/script');
 // 第4弾から、残りの助手はひとり1ファイル(asst-<助手>.js)。あるものを全部読む
 const ASST_FILES = fs.readdirSync(DIR).filter(f => /^asst-[a-z]+\.js$/.test(f)).sort();
-const FILES = ['turn.js', 'turn-bond12.js', 'turn2.js', 'scenario.js', 'cheer.js', 'issa.js', 'random.js', 'rival.js', 'rival-owner.js', 'events-bond12.js', 'items.js', 'mon.js', 'beta-mua.js', 'arc-mua.js', 'arc-atsu.js', 'arc-kiki.js', 'aid-b3.js', ...ASST_FILES];
+const FILES = ['turn.js', 'turn-bond12.js', 'turn2.js', 'scenario.js', 'cheer.js', 'issa.js', 'random.js', 'rival.js', 'rival-owner.js', 'events-bond12.js', 'items.js', 'mon.js', 'beta-mua.js', 'arc-mua.js', 'arc-atsu.js', 'arc-kiki.js', 'arc-sorashido.js', 'arc-kyuko.js', 'arc-erubin.js', 'aid-b3.js', ...ASST_FILES];
 const SHOW_COUNT = process.argv.includes('--count');
 
 let failed = 0;
@@ -193,7 +193,7 @@ for (const f of ASST_FILES) {
 // ⑪-2 β3(2026-12-04): 1連のストーリー(arc-<助手>.js)と助手別の仕組み(aid-b3.js)
 //   助手の口調の決まり(VOICE)を asst- 以外のファイルの行にも当てる。arc-<助手>.js はみゅあ編と同じ場面(固有4つ・3戦・結末3つ・お祝い・特別演出)をそろえる
 {
-  const ARC_FILES = ['arc-atsu.js', 'arc-kiki.js', 'aid-b3.js'];
+  const ARC_FILES = ['arc-atsu.js', 'arc-kiki.js', 'arc-sorashido.js', 'arc-kyuko.js', 'arc-erubin.js', 'aid-b3.js'];
   for (const [who, v] of Object.entries(VOICE)) {
     const mine = rows.filter(r => ARC_FILES.includes(r.file) && r.who === who);
     if (!mine.length) continue;
