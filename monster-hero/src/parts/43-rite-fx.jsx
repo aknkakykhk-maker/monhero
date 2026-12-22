@@ -23,6 +23,8 @@ const riteSounds = (list) => {
   return () => { off = true; timers.forEach(clearTimeout); live.forEach((s) => { try { s.stop(0.12); } catch (_) { /* もう終わっている */ } }); };
 };
 
+// 仲良し度の札(44-growth-fx.jsx)は、演出の間は左下に出す。結果が出たら「閉じる」に重なるので消し、演出を閉じたら戻す
+const riteChips = (on) => { const e = typeof document !== 'undefined' && document.querySelector('.mh-gfx-chips'); if (e) { e.style.transition = 'opacity .2s'; e.style.opacity = on ? '' : '0'; } };
 // とばすボタン。どこを押しても飛ばせるが、何度もやる人のために押す所を見せる
 const RiteSkip = ({ often, onSkip }) => <button type="button" className={`mh-rite-skip${often ? ' is-often' : ''}`} onClick={(e) => { e.stopPropagation(); onSkip(); }}>スキップ ▶</button>;
 
@@ -35,7 +37,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
   const [often] = useState(() => again || riteDiscSeen > 0); useEffect(() => { riteDiscSeen += 1; }, []);
   useEffect(() => {
     const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion();
-    const finish = () => setDone(true);
+    const finish = () => { setDone(true); riteChips(false); };
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     Promise.all([riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, tier, top: parseFloat(getComputedStyle(el).paddingTop) || 0 }), ...[...el.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))]).then(([made]) => {
       if (gone) { made.free(); return; }
@@ -44,7 +46,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
       const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); }); // 描けない端末は、結果の札だけを出す
-    return () => { gone = true; cancelAnimationFrame(raf); quiet(); if (fx) fx.free(); };
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); quiet(); if (fx) fx.free(); };
   }, []);
   const layer = (n) => <canvas data-rite={n} aria-hidden="true"/>;
   return (
@@ -99,7 +101,7 @@ const riteWarmSounds = (screen, soul = 0) => {
 const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1, marks = null }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   useEffect(() => {
-    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [], show = to > 0 ? { rise: 0 } : null;
+    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => { setDone(true); riteChips(false); }, cut = [], show = to > 0 ? { rise: 0 } : null;
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
     for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, px: 480, sparks: true, still: prefersReducedMotion() })); }
@@ -111,7 +113,7 @@ const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, bad
       const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); });
-    return () => { gone = true; cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
   }, []);
   const layer = (n) => <canvas data-rite={n} aria-hidden="true"/>;
   const mon = (n, m) => [<div key={n} data-rite={n} aria-hidden="true"><DyedMonsterImage baseId={m.baseId} src={m.src} alt="" masuColors={m.colors} className="w-full h-full object-contain" draggable={false}/></div>, <div key={`${n}-white`} data-rite={n} aria-hidden="true"><canvas data-white={m.src}/></div>];
