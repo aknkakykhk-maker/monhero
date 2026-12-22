@@ -30,3 +30,12 @@
   - M/B管理→マスモン一覧(モンヒロビート)の上の数の札の字が見えない(main との比べは未)
   - モンサクのトップ(モンサクルーム)だけ白っぽい板で、木でも石でもない
   - 縦320・横844、印「切」と本番の見た目の比べは未
+
+## 追記(2026-12-22 19:50 ごろ): 2回目の重ね直し(手元の awase/all2)
+- 重ねる前に各枝の先端を取り直す(古い先端で比べると、直った物を崩れと報告してしまう)
+- 順: main → all-screens(B・C組入り) → home-refresh-landscape → temple → settings-refresh → beat-screens → card-pack → card-refresh-takujo → reward-fx → refresh-life
+  → success-wood-rooms → monsuc-new-aids-plan → monsuc-season-wear → battle-fx-boost-6-apoc(5 を含む) → dye-v2-parts3(dye-v2 を含む) → sumizumi-battle-moves(土台4本を含む)
+- 毎回の衝突: 42-refresh-stone.jsx の CSS を足す行・parts.json(両方残す)。10-core.jsx・small-art.json・undefined-reference-check.js(両方残す)
+  モンサク3ファイル(磨き×新助手)・台詞6本(磨き×季節の服)・14-audio(技の演出の playSeFileAt)・17-release(印の並び)・60-app の onOpenMarket(スミズミ×ホーム: openHomeMarket の中に2行足す)
+- 必須4本 OK。前に落ちた検査は、ui-kanji(42-refresh-f-options)と layout-consistency(CARD_PACK_OPEN)の2本だけ残り、担当へ送付済み。窓口へ第2報まで送付済み
+- 次: 重ね版の撮り直し(印「入」3サイズ・「切」と本番の比べ)と広い検査。撮影は tools/browser/visual-shoot.js --with-monsuc --sizes tate,tate-s,yoko(印「入」の4つは第1回の本文)
