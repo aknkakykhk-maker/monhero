@@ -423,7 +423,7 @@ function MsxSlotPicker({ idx, cur, own, unlocked, raised, stock = [], teamBox, t
 //   (中身の値を直す会話の変更がそのまま出る)。β3 の印が切のときは特別な力も偏りも効かないので null(どの助手でも欄ごと出さない)
 const MSX_AID_POWER = Object.freeze({
   mua: Object.freeze({ ico: '✨', line: () => '遊ぶ・休む・褒めるでエールをため、トレーニング1回を大きく伸ばす' }),
-  atsu: Object.freeze({ ico: '🔀', line: (SUC) => `トレーニングで上がる3能力を、好きな3つに入れ替える(育成中${(SUC && SUC.ARRANGE && SUC.ARRANGE.max) || 3}回)` }),
+  atsu: Object.freeze({ ico: '🔀', line: (SUC) => `トレーニングで上がる3能力を、好きな3つに入れ替える(育成中${msxArrMax(SUC)}回)` }),
   kiki: Object.freeze({ ico: '🔥', line: () => '体力が多いときの一発で、主の能力を大きく伸ばす' }),
   sorashido: Object.freeze({ ico: '📅', line: () => '来てほしい仲間と日を予定に書くと、その日に必ず来る' }),
   kyuko: Object.freeze({ ico: '👁️', line: () => '先の集まりを読んで、1番いい日に勝負する' }),
@@ -469,9 +469,11 @@ function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
 
 // 助手を選ぶ画面の「特色」の札と詳細ページ(r1205-017・社長「いまいち助手の特色が分かんないからわかりやすく選ぶときに出して。文章多くなるならタップして詳細ページ作って」)。
 //   札は1〜2行の短い言葉だけ。数字は芯(SUC.AX3・SUC.ARRANGE)から読む(中身を直す会話の変更がそのまま出る)。詳しい使い方・条件・性格・組み合わせ・ヘルプの絵は詳細ページへ
-const msxAidAx = (SUC, aid) => (SUC && SUC.AX3 && SUC.AX3[aid] ? SUC.AX3[aid] : {});
+// これから始める育成の数(β4 の公開のあとは β4 の数)
+const msxAidB4 = () => typeof msxBeta4Rel === 'function' && msxBeta4Rel();
+const msxAidAx = (SUC, aid) => (SUC && typeof SUC.ax3For === 'function' ? SUC.ax3For(aid, msxAidB4()) : SUC && SUC.AX3 && SUC.AX3[aid]) || {};
 const msxAidNum = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
-const msxArrMax = (SUC) => msxAidNum(SUC && SUC.ARRANGE && SUC.ARRANGE.max, 3);
+const msxArrMax = (SUC) => msxAidNum(SUC && typeof SUC.arrFor === 'function' ? SUC.arrFor(msxAidB4()).max : SUC && SUC.ARRANGE && SUC.ARRANGE.max, 3);
 const MSX_AID_FEAT = Object.freeze({
   mua: Object.freeze({
     short: (SUC) => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,

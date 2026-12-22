@@ -105,20 +105,20 @@ const msxA2EnsureCss = () => {
 };
 // 差し色は助手の見た目の表(56-monsuc-aidlook.jsx)から取る
 // 能力の印。新しい見た目(56-monsuc-kit.jsx)では data-ki の描いた印だけにして記号を隠し(下の CSS)、前の見た目では今までの記号
-const MsxA2Stat = ({ k, name = true }) => <span className="msx-a2-ki" data-ki={k} aria-label={name ? undefined : MSX_STAT_NAME[k]}><i className="e">{MSX_STAT_ICON[k]}</i>{name ? ` ${MSX_STAT_NAME[k]}` : ''}</span>;
+const MsxA2Stat = ({ k, name = true, sp = ' ' }) => <span className="msx-a2-ki" data-ki={k} aria-label={name ? undefined : MSX_STAT_NAME[k]}><i className="e">{MSX_STAT_ICON[k]}</i>{name ? `${sp}${MSX_STAT_NAME[k]}` : ''}</span>;
 const msxA2Vars = (aid) => { const t = typeof MSX_AIDLOOK !== 'undefined' ? MSX_AIDLOOK[aid] : null; return { '--a2': t ? t.main : '#fb923c', '--a2d': t ? t.deep : '#1e1a36' }; };
 const MsxA2Faces = ({ s, ids }) => (ids && ids.length ? <span className="msx-a2-fc">{ids.map((i) => (s.team[i] ? <MsxMonFace key={i} species={s.team[i].species} colors={s.team[i].colors} alt={msxA2Name(s, i)}/> : null))}</span> : null);
 
 // 窓の枠(題 → 中身 → 足のボタン)
-function MsxA2Sheet({ s, onClose, foot, children }) {
+function MsxA2Sheet({ s, title, onClose, foot, children }) {
   // 中身だけを送り、足のボタンは動かさない。下にまだ続きがあるあいだは ▼ の印を出す
   const ref = useRef(null); const [more, setMore] = useState(false);
   const see = () => { const e = ref.current; if (e) setMore(e.scrollHeight - e.scrollTop - e.clientHeight > 8); };
   useEffect(() => { see(); window.addEventListener('resize', see); return () => window.removeEventListener('resize', see); });
   return (
     <div className="msx-ov msx-fade" data-msx-a2-sheet={s.aid} onClick={onClose}>
-      <div className="msx-sheet msx-a2" role="dialog" aria-modal="true" aria-label={MSX_A2_NAME[s.aid]} style={msxA2Vars(s.aid)} onClick={(e) => e.stopPropagation()}>
-        <h3>{MSX_A2_NAME[s.aid]}</h3>
+      <div className="msx-sheet msx-a2" role="dialog" aria-modal="true" aria-label={title || MSX_A2_NAME[s.aid]} style={msxA2Vars(s.aid)} onClick={(e) => e.stopPropagation()}>
+        <h3>{title || MSX_A2_NAME[s.aid]}</h3>
         <div className={`in-b${more ? ' more' : ''}`} ref={ref} onScroll={see}>{children}</div>
         <div className="a2-ft"><PlateButton thin data-msx-a2-close onClick={onClose}>閉じる</PlateButton>{foot || null}</div>
       </div>

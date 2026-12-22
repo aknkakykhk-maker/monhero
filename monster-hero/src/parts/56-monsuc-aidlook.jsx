@@ -117,10 +117,16 @@ function MsxAidStrip({ s, v }) {
   const aid = msxAidLookCur;
   if (!aid || !s || s.aid !== aid) return null;
   const t = MSX_AIDLOOK[aid]; const g = msxAidGaugeOf(aid, s, v);
+  const info = typeof msxAidInfoOn === 'function' && msxAidInfoOn(s); // β4: 帯を押すと説明の窓(56-monsuc-aidinfo.jsx)
   return (
     <>
       <style>{msxAidLookCss(aid)}</style>
-      {g && !g.miniOnly ? <div className={`lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-gauge={aid} data-msx-aidx-ready={g.ready == null ? undefined : String(g.ready)}><span className="lk-ic">{cardIconNode(t.icon, 16)}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{g.note ? <span className="lk-n">{g.note}</span> : null}</div> : null}
+      {g && !g.miniOnly ? (() => {
+        const p = { className: `lk-strip${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}${info ? ' msx-info' : ''}`, 'data-msx-aidx-gauge': aid, 'data-msx-aidx-ready': g.ready == null ? undefined : String(g.ready) };
+        const inn = <><span className="lk-ic">{cardIconNode(t.icon, 16)}</span>{g.label ? <span className="lk-lb">{g.label}</span> : null}<MsxAidGaugeBody g={g}/>{aid === 'atsu' && typeof MsxDscMini === 'function' ? <MsxDscMini s={s}/> : null}{g.note ? <span className="lk-n">{g.note}</span> : null}</>;
+        return info ? <TapCard {...p} markColor={t.main} onClick={msxAidInfoOpen}>{inn}</TapCard> : <div {...p}>{inn}</div>;
+      })() : null}
+      {s.rankBeta === 4 && typeof MsxAidInfoHost === 'function' ? <MsxAidInfoHost s={s}/> : null}
     </>
   );
 }
@@ -130,7 +136,10 @@ function MsxAidMini({ s }) {
   if (!aid || !s || s.aid !== aid) return null;
   const g = msxAidGaugeOf(aid, s, null);
   if (!g) return null;
-  return <span className={`lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-mini={aid}><span className="lk-ic">{MSX_AIDLOOK[aid].icon}</span>{g.mini && g.n <= 0 ? <span className="lk-mn">{g.mini}</span> : <MsxAidGaugeBody g={g}/>}</span>;
+  const t = MSX_AIDLOOK[aid];
+  const press = s.rankBeta === 4 ? (typeof msxA2On === 'function' && msxA2On(s) ? () => { if (msxA2OpenCur) msxA2OpenCur(); } : typeof msxAidInfoOn === 'function' && msxAidInfoOn(s) ? msxAidInfoOpen : null) : null; // β4: 印からも窓を開ける
+  const Mini = press ? 'button' : 'span';
+  return <Mini {...(press ? { type: 'button', onClick: press, 'aria-label': `${t.name}の力` } : {})} className={`lk-mini${g.ready === true ? ' ready' : g.ready === false ? ' wait' : ''}`} data-msx-aidx-mini={aid}><span className="lk-ic">{t.icon}</span>{g.mini && g.n <= 0 ? <span className="lk-mn">{g.mini}</span> : <MsxAidGaugeBody g={g}/>}</Mini>;
 }
 // 場面の左上の名札「(顔)✨ みゅあの特訓」
 function MsxAidName({ s }) {

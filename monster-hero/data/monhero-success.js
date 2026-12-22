@@ -295,6 +295,16 @@
   });
   const a2Of = (s) => (s && s.a2 && typeof s.a2 === 'object' && AID2[s.aid] ? s.a2 : null);
   const a2Pick = (s, ep) => { const a = a2Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; };
+  // β4 で始めた育成だけの強さ(社長 2026-12-22「見た目も強さも」・測った数 docs/progress/monsuc-new-aids-2026-12-22/OLD-AIDS.md)。β1〜3 の育成は上の AX3・ARRANGE のまま1点も変えない
+  const AX3_B4 = Object.freeze({
+    mua: Object.freeze({ ...AX3.mua, need: 4, need3a: 3, gain: 1.6, gain1a: 1.7 }),
+    kiki: Object.freeze({ ...AX3.kiki, hpAdd: 40, hpAdd1b: 35 }),
+    atsu: AX3.atsu,
+  });
+  const ARRANGE_B4 = Object.freeze({ max: 4, shares: Object.freeze([1, 0.5, 0.3]) });
+  const ax3For = (aid, b4) => (b4 === true ? AX3_B4 : AX3)[aid] || null; // 画面用も同じ口。育成があるときは b4 = 育成の rankBeta が 4
+  const arrFor = (b4) => (b4 === true ? ARRANGE_B4 : ARRANGE);
+  const isB4 = (s) => !!s && s.rankBeta === 4;
   const ax3Of = (s) => (s && s.ax3 && typeof s.ax3 === 'object' && AX3[s.aid] && s.aid !== 'atsu' ? s.ax3 : null);
   const atsuT = (s) => (s && s.aid === 'atsu' && s.ar3 === 1 ? AX3.atsu : null); // あつの特色(ar3 の育成だけ。切・ar3 の無い育成は null)
   // 1回のトレーニングの組み合わせ(主 → [ほか1, ほか2])。β3 の印はあつだけ ar3、ほかは ax3
@@ -1592,7 +1602,7 @@
       if (s.aid === 'kyuko' && a.l && s.turn >= a.l.t + AID2.kyuko.ahead - 1) a.l = null;
     };
     // ---- 助手の独自の仕組み β3 の試し(AX3・既定は切。ax3 を持つ育成だけ) ----
-    const ax3Need = (s) => (ax3Pick(s, 3) === 'a' ? AX3.mua.need3a : AX3.mua.need); // 3話 a(深呼吸): 声援がエール4で使える
+    const ax3Need = (s) => { const T = ax3For('mua', isB4(s)); return ax3Pick(s, 3) === 'a' ? T.need3a : T.need; }; // 3話 a(深呼吸): 声援が1つ少ないエールで使える
     const ax3HpLine = (s) => (ax3Pick(s, 3) === 'a' && periodOf(s.turn).key === 'pro' ? AX3.kiki.hpNeed3a : AX3.kiki.hpNeed); // 体力の残りの数。3話 a: プロ期は80から
     // きき: トレーニングの疲れ −15%(β3 の前からの特色)。β3 の育成(ax3)では使わない(失敗率 −5ポイントに替えた・社長 2026-12-04)。
     //   β3 より前に始めた ax3 の無いききの育成だけ今までどおり(途中の育成の数を変えない)
@@ -1607,7 +1617,7 @@
     // 得意・苦手と、声援・一撃の倍率(主の能力 main・ほかの能力 sub・体力の減り hp・ストレス stress(0 なら増えない)・失敗率 fail)
     const ax3Mul = (s, stat, on) => {
       const a = ax3Of(s); const r = { main: 1, sub: 1, hp: 1, hpAdd: 0, stress: 1, fail: 1, skill: 1 }; if (!a) return r; // skill … 声援・一撃そのものの倍率(画面の「×1.5」)
-      const T = AX3[s.aid]; const g = 1 + num(T.train[stat]); r.main = g; r.sub = g;
+      const T = ax3For(s.aid, isB4(s)); const g = 1 + num(T.train[stat]); r.main = g; r.sub = g;
       if (s.aid === 'kiki' && num(a.k) === s.turn && stat === 'pow') { r.main *= 1 + T.next2b; r.sub *= 1 + T.next2b; } // 2話 b: 一撃の次のターンのちから
       if (!on) return r;
       if (s.aid === 'mua') { const m = ax3Pick(s, 1) === 'a' && T.gain1aStats.includes(stat) ? T.gain1a : T.gain; r.main *= m; r.sub *= m; r.stress = 0; r.fail = T.failMul; r.skill = m; }
@@ -1625,7 +1635,7 @@
 
     // ---- 行動 ----
     // ---- あつ流アレンジ(上の ARRANGE) ----
-    const arrLeft = (s) => (s && s.ar3 === 1 ? Math.max(0, ARRANGE.max - Math.round(num(s.arrN))) : 0);
+    const arrLeft = (s) => (s && s.ar3 === 1 ? Math.max(0, arrFor(isB4(s)).max - Math.round(num(s.arrN))) : 0);
     const arrPromise = (s) => !!(s && s.ar3 === 1 && s.astory && s.astory.path === 'good' && num(s.astory.ep) >= 3);
     const arrCallOk = (s) => arrPromise(s) && arrLeft(s) === 1; // 約束の1枚 = 残りの最後の1回
     // 渡された入れ替えを確かめる。形が違えば null(ふだんのトレーニング)。a.arr = 能力3つ(並べた順)・a.call = 呼ぶ子の番号(約束の1枚だけ)
@@ -1676,7 +1686,7 @@
         s.trainXp[ck] = num(s.trainXp[ck]) + 1 + dscTech(s, 'eva') * DSC_TECH.eva.xp + (atsuT(s) && num(s.trainXp[ck]) > AX3.atsu.from ? AX3.atsu.xp : 0); out.trainLv = trainLvOf(s.trainXp[ck]); out.lvUp = out.trainLv > tlv;
         dscTrain(s, card, out); // あつの弟子: 一緒にトレーニングしたら Lv +1(伸びはこの回の前の Lv のまま)・ときどき弟子イベント
         const combo = comboOf(s)[stat];
-        const shares = arr ? ARRANGE.shares : [1, BASE.sub[0], BASE.sub[1]];
+        const shares = arr ? arrFor(isB4(s)).shares : [1, BASE.sub[0], BASE.sub[1]];
         const gains = {};
         (arr ? arr.stats : [stat, combo[0], combo[1]]).forEach((k, j) => { const g = mult * shares[j] * (j === 0 ? axm.main : axm.sub) * atsuG(s, stat) * aptMult(s.species, k) * fruitMul(s, k); gains[k] = (gains[k] || 0) + g; });
         dscGain(s, gains, mult); if (arr) { s.arrN = Math.round(num(s.arrN)) + 1; out.arrange = { stats: arr.stats.slice(), call: arr.call }; }
@@ -1904,7 +1914,7 @@
       const v = peek(s); const arr = arrPick(s, a, v.cards[cardKey('train', stat)]); const card = arrCard(s, v.cards[cardKey('train', stat)], arr); const pol = C.policyOf(s.pol);
       const axc = ax3Can(s); const axOn = a.ax === true && !!(axc && axc.ok); const axm = ax3Mul(s, stat, axOn); const a2x = a2Mul(s, stat); // 助手の独自の仕組み(切の育成は全部 1)
       const mult = BASE.light * (1 + (s.good && s.good.trainGood ? GOOD.trainGood.train : 0)) * TRAIN_LV.mult[Math.min(TRAIN_LV.max, card.lv + trainLvAdd(s, card)) - 1] * a2x.mul * pol.gain * ageOf(s) * (1 + card.add) * (1 + card.tag) * (card.loyM || loyalMult(loyalOf(s)));
-      const combo = comboOf(s)[stat]; const shares = arr ? ARRANGE.shares : [1, BASE.sub[0], BASE.sub[1]]; const gain = {};
+      const combo = comboOf(s)[stat]; const shares = arr ? arrFor(isB4(s)).shares : [1, BASE.sub[0], BASE.sub[1]]; const gain = {};
       (arr ? arr.stats : [stat, combo[0], combo[1]]).forEach((k, j) => { gain[k] = (gain[k] || 0) + Math.round(mult * shares[j] * (j === 0 ? axm.main : axm.sub) * atsuG(s, stat) * aptMult(s.species, k) * fruitMul(s, k)); });
       let it = 0; card.members.forEach(i => { const lv = assistLv(s.team[i], 'itawari'); if (lv) it += aOf('itawari', 'v', lv) / 100 * (s.hp3 === 1 ? HP3_MUL : 1); });
       const hb = axm.hpAdd ? BASE.hp + axm.hpAdd : BASE.hp * kikiHpMul(s); // 一撃入魂は 16+50
@@ -1953,7 +1963,7 @@
       out.hpMax = Math.round(n(raw.hpMax, HP_MAX0, 1, HP_MAX_CAP)); out.hp = Math.round(n(raw.hp, out.hpMax, 0, out.hpMax));
       for (const [k, lo, hi] of [['stress', 0, 100], ['ama', 0, LOYAL.half], ['fear', 0, LOYAL.half], ['pol', -3, 3], ['pp', -9, 9], ['pop', 0, 100], ['pts', 0, 1e9], ['ptsLost', 0, 1e6], ['lv', 1, LV_MAX], ['xp', 0, 1e4],
         ['aidBond', 0, BOND.max], ['tickets', 0, 99], ['pity', 0, 100], ['fame', 0, 1e7], ['fameTotal', 0, 1e7], ['beatEarned', 0, 1e7], ['issaMet', 0, ISSA.maxMeet], ['issaWon', 0, ISSA.maxMeet], ['debutLoss', 0, DEBUT_LOSS_MAX], ['crowns', 0, 9], ['rematchUsed', 0, REMATCH.max], ['idle', 0, 99], ['itemTurn', 0, TOTAL_TURNS + 1]]) out[k] = Math.round(n(raw[k], out[k], lo, hi));
-      if (out.ar3 === 1) out.arrN = Math.round(n(raw.arrN, 0, 0, ARRANGE.max)); // あつ流アレンジの使った回数(無い・壊れていれば0)
+      if (out.ar3 === 1) out.arrN = Math.round(n(raw.arrN, 0, 0, arrFor(rankBeta === 4).max)); // あつ流アレンジの使った回数(無い・壊れていれば0)
       if (out.ar3 === 1) { const d = raw.ds && typeof raw.ds === 'object' && !Array.isArray(raw.ds) ? raw.ds : null; // 弟子(無い・壊れていれば、おすすめの子・Lv 0。弟子入りより前に始めた育成もここで付く)
         out.ds = { i: d && Number.isInteger(d.i) && d.i >= 0 && d.i < out.team.length ? d.i : out.ds.i, lv: Math.round(n(d && d.lv, 0, 0, DISCIPLE.max)),
           tk: Math.round(n(d && d.tk, 0, 0, DISCIPLE.tkMax)), m: Math.round(n(d && d.m, 0, 0, 10)), ev: Math.round(n(d && d.ev, 0, 0, 999)) };
@@ -2815,7 +2825,7 @@
       polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
       rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
       arcOf, AID2, a2Of, a2Pick, a2Plan, a2Write, a2See, a2Look, a2Bet, a2Trouble, a2Help, a2Guests, a2Today,
-      AX3, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
+      AX3, ax3For, arrFor, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
       act, ARRANGE, DISCIPLE, DSC_TECH, dscOf, dscRank, dscTech, dscChoices, dscChoose, arrLeft, arrPromise, arrCallOk, react, reactOf, issa, issaComes, issaRate, endTurn, opponents: opponentsOf, settle, cupsOf, canEnter, bracketOf, gradeOf, GRADE_STEP, stayV, SC_CUPS, SC_NAME, ASST_STORY, storyEnd, markSpecial, battleMods, battleBuffs, peakTurn, ASTORY, storyDue, storyStep, preview, carePreview, restore, ARC, PARTY, summitPick, endingOf, endingSeen, CUP_SYS, YEAR, RIVAL, CUP_PRIZE, spendPts, autoPts, ptsCost, evaluate, assistPointsOf, loyalOf, loyalMult, top3Of, sumOf,
       FUSE, fuseOk, fuseKinds, fusePlan, fuseId,
       DIST_UP, aptUpOf, aptGradesOf, aptUpRoom, addAptUp, aptSendOf, aptInherit, aptBaseNorm,

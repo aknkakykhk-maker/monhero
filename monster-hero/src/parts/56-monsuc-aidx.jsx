@@ -359,7 +359,7 @@ function MsxAxCutin({ run, o, ctx, onDone }) {
 //   ① あつの方眼の地に線が走る ② 立ち絵の上半分(みゅあ・ききと同じ大きさ)+ 吹き出し(決め台詞+効き目だけ)
 //   ③ 選んだ3つの能力の札が 1→2→3 の順に押される(割合つき) ④ 残りの★がひとつ消える。弟子 Lv3 以上なら弟子の顔と帯、技があれば技の札。約束の1枚は呼んだ仲間が飛び込む
 function MsxAxAtsuCut({ s, o, ctx, first, short, sm, kdMs, finish }) {
-  const SUC = msxSuc && msxSuc.SUC; const A = SUC && SUC.ARRANGE ? SUC.ARRANGE : { max: 3, shares: [1, 0.35, 0.15] };
+  const SUC = msxSuc && msxSuc.SUC; const A = SUC && typeof SUC.arrFor === 'function' ? SUC.arrFor(s.rankBeta === 4) : { max: 3, shares: [1, 0.35, 0.15] };
   const st = o.arrange && Array.isArray(o.arrange.stats) ? o.arrange.stats : [];
   const call = o.arrange && Number.isInteger(o.arrange.call) && s.team[o.arrange.call] ? s.team[o.arrange.call] : null;
   const left = SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0; // 使ったあとの残り
