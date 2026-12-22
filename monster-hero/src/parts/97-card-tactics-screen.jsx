@@ -282,7 +282,12 @@ const CardTacticFront = ({ card, big = false }) => {
 const CARD_TACTIC_TEAR_MS = 1150;
 const CARD_TACTIC_SPOT_MS = 1500;
 const CARD_TACTIC_SPOT_BACK_MS = 320;
-const CardTacticPackOpen = ({ packs, onDone }) => {
+// 全画面の一新の印が入の端末では、パックと同じ新しい画面(87-card-pack-stone.jsx)で開ける
+const CardTacticPackOpen = (props) => {
+  const result = React.useMemo(() => (cardPackStoneOn() ? cardTacticStoneResult(props.packs, '閉じる') : null), [props.packs]);
+  return result ? <CardPackOpenStone db={CARD_BATTLE_DATA} result={result} onDone={props.onDone}/> : <CardTacticPackOpenClassic {...props}/>;
+};
+const CardTacticPackOpenClassic = ({ packs, onDone }) => {
   const [pi, setPi] = useState(0);
   const [phase, setPhase] = useState('closed');
   const [flipped, setFlipped] = useState([]);
@@ -677,6 +682,14 @@ const CardTacticsBand = ({ point = 0, busy = false, onBuy, onExchange }) => {
   };
   return (
     <>
+      {cardPackStoneOn() ? (
+        <CardPackPurse data-card-tactics-band msg={msg} cells={[{ label: '所持ビートP', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString() }, { label: 'パック券', value: `${tickets}枚`, more: { 'data-card-tactics-tickets': tickets } }, { label: 'かけら', value: shards, on: canPick, note: canPick ? '1枚選べます' : `あと${CARD_TACTICS_SHARD_COST - shards}で1枚`, more: { 'data-card-tactics-shards': shards } }]}>
+          {tickets > 0 || canPick ? <>
+            <PlateButton thin data-card-tactics-ticket disabled={busy || tickets < 1} onClick={() => { Audio_.fgSe.tap(); setConfirm(true); }}>券で開ける</PlateButton>
+            <PlateButton thin data-card-tactics-exchange disabled={busy || !canPick} onClick={() => { Audio_.fgSe.tap(); setPicking(true); }}>かけらで選ぶ</PlateButton>
+          </> : null}
+        </CardPackPurse>
+      ) : (
       <div data-card-tactics-band className="mb-2 shrink-0 rounded-2xl border-2 border-teal-300/70 px-2.5 py-1.5 text-white" style={{ background: 'linear-gradient(135deg,#134e4aee,#1e1b4bee)' }}>
         <div className="flex items-baseline gap-1 border-b border-white/15 pb-1 text-[12px] font-black text-violet-200">
           <span className="whitespace-nowrap">🎟️ 所持ビートP</span>
@@ -693,7 +706,7 @@ const CardTacticsBand = ({ point = 0, busy = false, onBuy, onExchange }) => {
           </div>
         </div>
         {msg && <p data-card-tactics-shop-msg className="mt-1 text-[11px] font-bold text-amber-100">{msg}</p>}
-      </div>
+      </div>)}
       {confirm && <ConfirmSheet title="戦術カードパックを1パック開けますか？" message={`カードパック券を1枚使います(いま ${tickets}枚)`} confirmLabel="券で開ける" onCancel={() => setConfirm(false)} onConfirm={() => { void useTicket(); }}/>}
       {picking && t && (
         <div data-card-tactic-picker="missing" className="fixed inset-0 z-[85] flex flex-col bg-slate-950 p-3" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))', paddingBottom: 'max(.75rem, env(safe-area-inset-bottom))' }}>
@@ -765,6 +778,14 @@ const CardTacticsShop = ({ point = 0, busy = false, onBuy }) => {
     if (r && r.ok) { cardTacticsShopChanged(); setOpening(r.packs); return; }
     setMsg(r && r.reason === 'points' ? 'ビートPが足りません' : '保存できませんでした。ビートPは変わっていません');
   };
+  if (cardPackStoneOn()) return (
+    <CardTacticsShopStone owned={owned} point={point} busy={busy} msg={msg} onSheet={setSheet} onConfirm={setConfirm}>
+      {sheet === 'contents' && <CardTacticPackContents t={t} onClose={() => setSheet(null)}/>}
+      {sheet === 'rates' && <CardTacticPackRates onClose={() => setSheet(null)}/>}
+      {confirm && <CardPackConfirm title={`戦術カードパックを${confirm}つ買いますか？`} count={confirm} art={() => <CardTacticPackArt width={108}/>} rows={cpsPayRows(point, cardTacticsPrice(confirm))} okLabel="買って開ける" busy={busy} onOk={() => { const n = confirm; setConfirm(null); void buy(n); }} onCancel={() => setConfirm(null)}/>}
+      {opening && cardShopPortal(<CardTacticPackOverlay packs={opening} onDone={() => setOpening(null)}/>)}
+    </CardTacticsShopStone>
+  );
   return (
     <div data-card-tactics-shop className="space-y-2 pb-2">
       <div data-card-shop-pack="tactics" className={SCREEN_PANEL_CLASS} style={{ borderColor: `${CARD_TACTIC_PACK_COLOR}cc` }}>

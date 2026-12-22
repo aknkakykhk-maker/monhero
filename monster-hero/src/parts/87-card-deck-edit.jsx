@@ -659,7 +659,9 @@ const CardPackConfetti = ({ n, again = 0 }) => {
   })));
   return <div aria-hidden="true" data-card-pack-confetti={bits.length} className="mh-pack-confetti">{bits.map((b, i) => <i key={i} style={{ left: `${b.x}%`, background: b.c, animationDelay: `${b.d}s`, width: b.w, transform: `rotate(${b.r}deg)` }}/>)}</div>;
 };
-const CardPackOpen = ({ db, result, onDone }) => {
+// 全画面の一新の印(homeRefreshOn())が入の端末では、袋を切る新しい画面(87-card-pack-stone.jsx)を出す
+const CardPackOpen = (props) => (cardPackStoneOn() ? <CardPackOpenStone {...props}/> : <CardPackOpenClassic {...props}/>);
+const CardPackOpenClassic = ({ db, result, onDone }) => {
   const [pi, setPi] = useState(0);
   const [phase, setPhase] = useState('closed'); // closed → tearing → open
   const [flipped, setFlipped] = useState([]);
@@ -1041,6 +1043,12 @@ const CardGachaPanel = ({ point = 0, gacha = 0, catalogs = 0, busy, onExchange, 
   const ready = Math.floor(g / CARD_CATALOG_COST);   // いま交換できる冊数
   const rest = CARD_CATALOG_COST - prog;             // 次の1冊(交換できる分のその次)まで
   const [help, setHelp] = useState(false);
+  if (cardPackStoneOn()) return (
+    <CardPackPurse data-card-gacha cells={[{ label: '所持ビートP', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString(), more: { 'data-card-gacha-beatp': '' } }, { label: 'ガチャP', value: g.toLocaleString(), on: ready > 0, note: ready > 0 ? `カタログ ${ready}冊ぶん` : `次の1冊まで あと${rest}`, more: { 'data-card-gacha-point': g } }]}>
+      <PlateButton thin data-card-gacha-exchange disabled={busy || g < CARD_CATALOG_COST} onClick={onExchange}>カタログと交換</PlateButton>
+      <PlateButton thin data-card-gacha-catalog disabled={busy || catalogs < 1} onClick={onOpenCatalog}>カタログを使う({catalogs})</PlateButton>
+    </CardPackPurse>
+  );
   return (
     <div data-card-gacha className="mb-2 shrink-0 rounded-2xl border-2 border-amber-300/70 px-2.5 py-1.5 text-white" style={{ background: 'linear-gradient(135deg,#2e1065ee,#1e1b4bee)' }}>
       <div data-card-gacha-beatp className="flex items-baseline gap-1 border-b border-white/15 pb-1 text-[12px] font-black text-violet-200">
@@ -1145,7 +1153,8 @@ const CardCatalogSheet = ({ db, catalogs, collection, busy, onUse, onClose }) =>
     </>
   );
 };
-const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
+const CardShopPacks = (props) => (cardPackStoneOn() ? <CardShopPacksStone {...props}/> : <CardShopPacksClassic {...props}/>);
+const CardShopPacksClassic = ({ db, point, busy, collection = null, onBuyPack }) => {
   const [sheet, setSheet] = useState(null);   // { kind:'contents'|'rates', pack }
   const [confirm, setConfirm] = useState(null);
   // カードパック券(96 の tickets。カードランクのごほうび)。1枚でどの弾も1パック。開けて戻ると読み直す(この部品は作り直される)
@@ -1195,7 +1204,8 @@ const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
     </div>
   );
 };
-const CardShopStarters = ({ db, point, busy, starter, shop, collection = null, onBuyStarter }) => {
+const CardShopStarters = (props) => (cardPackStoneOn() ? <CardShopStartersStone {...props}/> : <CardShopStartersClassic {...props}/>);
+const CardShopStartersClassic = ({ db, point, busy, starter, shop, collection = null, onBuyStarter }) => {
   const [confirm, setConfirm] = useState(null);
   const [done, setDone] = useState('');
   const [view, setView] = useState(null);

@@ -363,7 +363,7 @@ function BreederMarketScreen({
     :[{currency:'beatPoint',value:safeEventPoints}]}/> : null;
 
   return (
-    <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+    <div data-mh-screen data-card-shop-page={marketSection==='card'?'':undefined} className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
         icon={marketSection&&!homeRefreshOn()?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
       {marketSection!=='event'&&assistantBubbleEl}
