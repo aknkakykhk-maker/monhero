@@ -168,7 +168,7 @@
 
 時刻は枝 `claude/temple-refresh-d-20261222`(ギシキくん)の up / burst / end に合わせた。どれも演出の始まり 0ms に1本鳴らす。とばした時は 0.12秒で小さくして止める。
 
-`se-rt-disc` 再生 / `disc-rare` とびきりの個体の再生 / `fusion` 合体 / `limit` 限界突破 / `transcend` 超越 / `soul1〜5` 魂格進化(Ⅴは「太い炎が足元から立ちのぼる」形に合わせて作った。社長が聞く前・時刻の確かめ待ち)/ `reincarnate` 転生 / `offering` お布施 / `donation` 寄付
+`se-rt-disc` 再生 / `disc-rare` とびきりの個体の再生 / `fusion` 合体 / `limit` 限界突破 / `transcend` 超越 / `soul1〜5` 魂格進化(Ⅴは「太い炎が足元から立ちのぼる」形に合わせて作った。弾ける 2100・1度目の頂点 2520・2度目の噴き上がり 3150 → 頂点 3550。時刻はギシキくんが確かめた。社長が聞く前)/ `reincarnate` 転生 / `offering` お布施 / `donation` 寄付
 
 ## モンサク(モンヒロサクセス)の音(作った・社長が聞く前)
 

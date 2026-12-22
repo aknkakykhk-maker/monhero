@@ -817,8 +817,10 @@ def r_soul5(t, up=1770, b=2100, end=4500):       # 魂格進化Ⅴ: 太い炎が
     burst(t, b, 8, 'a', (0, 7, 12), -11, 1, .06); t.add(b, s('ms-big-boom', ('tape', -3)), -5, .3); t.add(b, s('bt-fire-big', ('tape', -5)), -5, .3); t.add(b, o('fireball-1/105016__julien-matthey__jm-fx-fireball-01.ogg', ('tape', -4), ('hp', 60)), -4, .3)
     col = smoke(2.2, 1); T = np.linspace(0, 1, len(col)); t.add(b + 60, (col * (np.sin(np.pi * np.clip(T * 1.25, 0, 1)) ** .7)[:, None]).astype(np.float32), -8, .3)      # 炎の柱が太く立ちのぼる
     for i, m in enumerate((b + 200, b + 420, b + 640)): t.add(m, o(RP + 'spell_fire_04.ogg', ('tape', -5 + i * 2)), -11 + i, .3, .5 * (-1) ** i)
-    gliss(t, b + 180, D2, 85, -11)
-    t.cut(b + 900, .5); boom(t, b + 900, 6, 'a', 1); chord(t, b + 900, (0, 4, 7, 12, 16, 19), -9, 'a', 0, 2.6); chord(t, b + 900, (0, 7, 12, 19), -10, 'b'); gliss(t, b + 980, (12, 16, 19, 24, 28), 90, -12); spark(t, b + 950, -13, 2); settle(t, end, -14)
+    boom(t, b + 420, 1, 'a'); gliss(t, b + 180, D2, 85, -11)                                                  # 1度目の炎の頂点
+    p2 = b + 1450; col2 = smoke(1.5, 4); T = np.linspace(0, 1, len(col2)); t.add(b + 1050, (col2 * (np.sin(np.pi * np.clip(T, 0, 1)) ** .6)[:, None]).astype(np.float32), -8, .3)      # 2度目の噴き上がり(b+1050 → 頂点 b+1450 → b+1950)。ここがⅤの見せ場
+    t.add(b + 1050, o(RP + 'spell_fire_04.ogg', ('tape', -3)), -9, .3, -.4); t.swell(p2 - 14, 'ms-big-rise', -8, ('tape', 1), sec=.38)
+    t.cut(p2, .25); boom(t, p2, 7, 'a', 1); t.add(p2, s('bt-fire-big', ('tape', -2)), -7, .3); chord(t, p2, (0, 4, 7, 12, 16, 19), -8, 'a', 0, 2.2); chord(t, p2, (0, 7, 12, 19), -9, 'b'); gliss(t, p2 + 70, (12, 16, 19, 24, 28), 90, -12); spark(t, p2 + 50, -13, 2); settle(t, end, -14)
 RT = {'soul5': (-15.2, 6.0, r_soul5, 2.4), 'disc': (-17.5, 4.4, r_disc(1880, 2080, 3000), 1.8), 'disc-rare': (-16, 5.4, r_disc(2480, 2680, 3600, 1), 2.0), 'fusion': (-18, 3.3, r_fusion, 1.8), 'limit': (-18, 2.8, r_limit, 1.4), 'transcend': (-14.8, 5.6, r_trans, 2.2),
       'soul1': (-19, 3.9, r_soul(1, 1170, 1500, 2650), 1.4), 'soul2': (-18.5, 4.1, r_soul(2, 1290, 1620, 2870), 1.5), 'soul3': (-17.8, 4.5, r_soul(3, 1430, 1760, 3210), 1.7), 'soul4': (-17, 4.9, r_soul(4, 1570, 1900, 3550), 1.9),
       'reincarnate': (-18, 3.6, r_rein, 2.2), 'offering': (-21, 3.3, r_offer, 1.8), 'donation': (-26, 2.4, r_donate, 1.4)}
