@@ -186,6 +186,7 @@
 | check-pick-gaps-1222 | シクミくん2 | claude/check-pick-gaps-1222 | c9fac6162421c13f752c947f60b38a3182bb05aa | 2026-12-23 00:31 | 2026-12-23 00:31 | 準備済み | [#10573](https://github.com/aknkakykhk-maker/monhero/pull/10573) | 検査の選び方の漏れと通信の取り直し。道具だけ・CI 全部成功・組 #10572 とぶつからない |
 | all-screens-refresh-20261222 | イッシンくん | claude/all-screens-refresh-20261222 | b8a575dd0f4bdef04686da3924e0e56c23926b79 | 2026-12-23 00:42 | 2026-12-23 00:42 | 準備済み | 未作成 | 全画面の一新(印は切)。ミハリ2の確認待ち。通ったら PR を出してマージ係8へ |
 | bundle-14-1223 | マージ係8 | claude/bundle-14-1222 | ad21c9e909ab17593657996c702807b613b823ce | 2026-12-23 00:58 | 2026-12-23 00:58 | 処理中 | [#10575](https://github.com/aknkakykhk-maker/monhero/pull/10575) | 14組(新曲ほか)。CI 待ち。#10534 は main 6e5bc5e7 に入れた |
+| assistant-taste-freeze-1223 | ヘヤくん | claude/assistant-taste-freeze-1223 | 9e9df2754eab83e23063f2d97559f6e729feb25f | 2026-12-23 01:02 | 2026-12-23 01:02 | 準備済み | 未作成 | 本番で固まる不具合の直し・急ぎ・マージはマージ係8が受ける・ミハリ待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
