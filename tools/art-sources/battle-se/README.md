@@ -28,3 +28,4 @@
 - 戦いの終わりの音(`beatQuestOverSe`・結果の場面の後に1回)は社長OK済みなので触らない
 - 替えてよいのは、結果の場面の音(`beatQuestSceneSe`)と K.O. の2つ(`se-bt-ko`・`se-raid-boom-big`)。撃破を足した時の山を測り直す
 - 検査 `tools/mode/beat-quest-se-check.js`(鳴る回数)・音つきの動画 `tools/mode/beat-quest-polish-battle-shoot.js --video`
+- 技の演出の担当は、12/23 からジンくん2(session_0113GBaBr4KM77Bie2brBBGJ)。前のジンくんと決めた時刻と引き方は、そのまま伝えた
