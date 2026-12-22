@@ -72,7 +72,7 @@ const FLAGGED=['heldPair','monsterSlot','mirrorFlick','doubleSlide','chordRun','
 const applyFaces=(chart,audio)=>{
   const scenes=audio.scenes;if(!scenes)return chart;
   const t=audio.timing,SUB=t.subdivisionsPerBeat,BAR=SUB*t.beatsPerBar,gridMs=t.gridMs||t.beatMs/SUB,level=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].indexOf(chart.difficulty);
-  const onset=new Map(audio.onsets.map(o=>[o.grid,o])),plain=n=>!FLAGGED.some(f=>n[f]),bandEnd=n=>n.grid+(n.durationGrids||0),counts={build:0,hold:0,slide:0,bandOff:0,gave:0,flickOn:0,flickOff:0,chordOn:0,chordOff:0};
+  const onset=new Map(audio.onsets.map(o=>[o.grid,o])),plain=n=>!FLAGGED.some(f=>n[f]),bandEnd=n=>n.grid+(n.durationGrids||0),counts={build:0,final:0,hold:0,slide:0,bandOff:0,gave:0,flickOn:0,flickOff:0,chordOn:0,chordOff:0};
   let notes=chart.notes.slice().sort((a,b)=>a.grid-b.grid||(a.subLane||0)-(b.subLane||0));
   const startsAt=()=>{const m=new Map();for(const n of notes){if(!m.has(n.grid))m.set(n.grid,[]);m.get(n.grid).push(n);}return m;};
   const held=(g,skip)=>notes.some(n=>n!==skip&&n.durationGrids&&n.grid<g&&bandEnd(n)>=g);
@@ -92,6 +92,13 @@ const applyFaces=(chart,audio)=>{
       const before=notes.filter(n=>n.grid<g).pop(),w=level<=2?3:2,sub=before&&before.subLane!=null?before.subLane:5;
       const n={type:'TAP',grid:g,subLane:Math.max(0,Math.min(12-w,sub)),subLaneWidth:w,sourceStrength:o.strength,sourcePeakOffsetMs:o.gridOffsetMs,sourceCharacter:o.character,buildUp:true};n.lane=Math.floor(n.subLane/2);
       notes.push(n);notes.sort((x,y)=>x.grid-y.grid||(x.subLane||0)-(y.subLane||0));at.set(g,[n]);counts.build++;}}
+  // ⓪-2 最後のサビは、1回目のサビより多く(1割増しまで)。鳴っているのに拾っていない音を、強い順に小節へ均等に足す
+  {const bar=k=>Object.keys(scenes.byBar).map(Number).filter(b=>scenes.byBar[b]===k&&bars.includes(b)),per=l=>l.length?notes.filter(n=>l.includes(Math.floor(n.grid/BAR))).length/l.length:0,A=bar('chorus'),Z=bar('final'),step=level<=1?SUB:level===2?SUB/2:gridMs>=78?1:SUB/2;
+    if(A.length&&Z.length){let need=Math.round((per(A)*(level<=1?1.02:1.1)-per(Z))*Z.length);
+      const near=g=>{const at=startsAt(),r=Math.max(1,Math.ceil((level<=1?300:level===2?150:78)/gridMs));for(let k=-r+1;k<r;k++)if(at.has(g+k))return true;return false;};
+      const pool=Z.map(b=>audio.onsets.filter(o=>Math.floor(o.grid/BAR)===b&&o.grid%step===0&&o.strength>=.3).sort((x,y)=>y.strength-x.strength));
+      for(let r=0;need>0&&r<BAR;r++)for(const l of pool){if(need<=0)break;let o;while((o=l.shift())&&(near(o.grid)||held(o.grid)));if(!o)continue;const w=level<=1?4:level===2?3:2;
+        notes.push({type:'TAP',grid:o.grid,lane:2,subLane:Math.min(5,12-w),subLaneWidth:w,sourceStrength:o.strength,sourcePeakOffsetMs:o.gridOffsetMs,sourceCharacter:o.character,finalUp:true});notes.sort((x,y)=>x.grid-y.grid||(x.subLane||0)-(y.subLane||0));need--;counts.final++;}}}
   // ① 同時押し。似合わない場面では相方を外し、サビでは鳴っている強い音に相方を足す
   const chordPerBar=[0,.05,.16,.6,.9,1][level];let owe=0;
   for(const b of bars){const face=faceAt(scenes,b),at=startsAt(),inBar=[...at.entries()].filter(([g])=>Math.floor(g/BAR)===b);

@@ -84,11 +84,13 @@ const relane=(chart,audio,layers=null,{move='auto'}={})=>{
   const shapeAt=new Map(),shapeScale=[.4,.45,.6,.9,1,1][level]??1;if(audio.scenes)for(const g of groups){const b=Math.floor(g.grid/BAR);if(!shapeAt.has(b))shapeAt.set(b,faceAt(audio.scenes,b));}
   // 同じリズムの小節(前にある、いちばん似た小節)。位置の7割以上が同じなら、そこの動きを手本にする
   const bars=new Map();groups.forEach((g,i)=>{const b=Math.floor(g.grid/BAR);if(!bars.has(b))bars.set(b,new Map());bars.get(b).set(((g.grid%BAR)+BAR)%BAR,i);});
+  // 2回目・最後のサビは、1回目のサビの小節を手本にする(同じフレーズには同じ動き)。まねる力も強くする
+  const sceneOf=b=>audio.scenes&&audio.scenes.byBar[b],isChorus=b=>['chorus','final'].includes(sceneOf(b)),sung=(b,c)=>isChorus(b)&&isChorus(c)&&b-c>=4,strong=new Set();
   const model=new Map();for(const [b,m] of bars){if(m.size<3)continue;let best=null;
     for(const [c,k] of bars){if(c>=b||k.size<3)continue;let same=0;for(const p of m.keys())if(k.has(p))same++;const s=same/Math.max(m.size,k.size);
       let mel=0,cmp=0;for(const [p,i] of m){const j=k.get(p);if(j==null)continue;const a=groups[i].midi,q=groups[j].midi;if(a!=null&&q!=null){cmp++;if(Math.abs(a-q)<=1)mel++;}}
-      const v=s+(cmp?mel/cmp*.15:0)-(b-c>8?.02:0);if(s>=.7&&(!best||v>best.v))best={v,c};}
-    if(best)model.set(b,best.c);}
+      const v=s+(cmp?mel/cmp*.15:0)-(b-c>8?.02:0)+(sung(b,c)?.3:0);if(s>=(sung(b,c)?.55:.7)&&(!best||v>best.v))best={v,c,same:sung(b,c)};}
+    if(best){model.set(b,best.c);if(best.same)strong.add(b);}}
   const cand=n=>{const w=n.subLaneWidth,out=[],step=half?1:2,from=half?0:((n.subLane%2)+2)%2;for(let s=from;s+w<=12;s+=step)out.push(s);return out;};
   const start={cost:0,L:{x:1.5,t:-1e6},R:{x:4.5,t:-1e6},xs:[],i:-1,x:null,hand:null,run:0,place:{},use:[0,0,0,0,0,0],rep:null,prev:null};
   let beam=[start];
@@ -121,7 +123,7 @@ const relane=(chart,audio,layers=null,{move='auto'}={})=>{
             if(sj!=null&&sp!=null){const at=k=>{let q=s;while(q&&q.i>k)q=q.prev;return q&&q.i===k?q.x:null;},a=at(sp),b=at(sj);
               if(a!=null&&b!=null){const e=s.rep&&s.rep.bar===bar?s.rep:{bar,p:0,m:0},was=Math.min(e.p,e.m),sdx=b-a;
                 const p=e.p+Math.min(2,Math.abs(dx-sdx))+(Math.sign(Math.round(dx*2))!==Math.sign(Math.round(sdx*2))?.6:0),m=e.m+Math.min(2,Math.abs(dx+sdx))+(Math.sign(Math.round(dx*2))!==-Math.sign(Math.round(sdx*2))?.6:0);
-                n.rep={bar,p,m};c+=W.repeat*(Math.min(p,m)-was);}}
+                n.rep={bar,p,m};c+=W.repeat*(strong.has(bar)?2.4:1)*(Math.min(p,m)-was);}}
             if(ax<.3&&s.xs.length>=2&&Math.abs(s.xs[s.xs.length-2]-x)<.3)c+=W.stay;}}
         {const lane=Math.min(5,Math.floor(x));n.use=s.use.map((v,k)=>v*(1-1/USE_SPAN)+(k===lane?1:0));}
         n.xs=fast?[...s.xs.slice(-7),x]:[x];
