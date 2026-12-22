@@ -65,5 +65,8 @@ def sky(name):
     for q in C: im = cumulus(im, rg, *q[:4], PAL[q[5]] if len(q) > 5 else EVE if name == 'garden' else DAY if name in ('ridge5', 'exit', 'inn', 'market') else SANDY, q[4])
     if name == 'slope': d = np.hypot((xx-.575)*1.0, (yy-.115)*1.5); g = np.exp(-(d/.085)**2)[..., None]; im = 1-(1-im)*(1-g*np.array([.66, .82, .92], np.float32)) # いなずまの光が雲の中からもれる
     n = fbm(rg, .16, 4, 3.0); dust = np.clip(np.exp(-np.clip(hz-yy, 0, 1)/(.085+.05*du))*(.80+.16*n), 0, 1)[..., None]*du; return im*(1-dust)+hx(lo)*dust
+OVER = {'7bell': [(.30, .105, .50, .13, 1, 'S')], '7slope': [(.58, .085, .44, .12, 1, 'S')], '7cliff': [(.72, .125, .46, .13, 1, 'S')]} # いなずまの始まりにかぶせる雲
 if __name__ == '__main__':
-    k = m[..., None]; edge = cv2.GaussianBlur(m, (0, 0), 1.0)[..., None]; k = np.minimum(k, np.clip(edge*1.6-.2, 0, 1)); o = sky(sys.argv[4])*(1-k)+c*k; cv2.imwrite(sys.argv[3], (np.clip(o, 0, 1)*65535).astype(np.uint16))
+    k = m[..., None]; edge = cv2.GaussianBlur(m, (0, 0), 1.0)[..., None]; k = np.minimum(k, np.clip(edge*1.6-.2, 0, 1)); o = sky(sys.argv[4])*(1-k)+c*k
+    for i, q in enumerate(OVER.get(sys.argv[4], [])): o = cumulus(o, np.random.default_rng(90+i), *q[:4], PAL[q[5]], q[4])
+    cv2.imwrite(sys.argv[3], (np.clip(o, 0, 1)*65535).astype(np.uint16))
