@@ -116,8 +116,11 @@ const cardClone = (st) => JSON.parse(JSON.stringify(st));
 // 「次のターンの技を◯倍」の印(ジャンプ・舞い上がる・飛び上がる・肉を切らせて・怒り)。文に「1回の」が無いので、そのターンの技の全部に効く。
 //   2つ重なったら、どちらの文も効くので掛け合わせる(ちから技・かしこさ技で別々に数える)。静の構えなど「次の1回」は charge の側(2026-12-22 社長「動きを説明に合わせる」)
 //   { turn, by:{ pow, int }, kinds, n } … kinds・n は画面用(by が無い古い途中の対戦も読める)
+// ルールの版13(2026-12-22 総点検・カードの文どおりに動かす)。前の版の見返しだけは st.rules に古い版が入っていて、前の動きのままなぞる(版の数は 93 の CARD_REPLAY_RULES)
+const cardRules13 = (st) => !(st && Number.isInteger(st.rules) && st.rules < 13);
 const cardTurnMultOf = (mon, turn, kind) => { const m = mon && mon.mult; if (!m || m.turn !== turn) return 1; if (m.by) return Number(m.by[kind]) || 1; return Array.isArray(m.kinds) && m.kinds.includes(kind) ? m.n : 1; };
-const cardAddTurnMult = (mon, turn, kinds, n) => {
+const cardAddTurnMult = (st, mon, turn, kinds, n) => {
+  if (!cardRules13(st)) { mon.mult = { turn, kinds, n }; return; }
   const by = {}; ['pow', 'int'].forEach((k) => { const v = cardTurnMultOf(mon, turn, k) * (kinds.includes(k) ? n : 1); if (v > 1) by[k] = v; });
   mon.mult = { turn, by, kinds: Object.keys(by), n: Math.max(...Object.values(by)) };
 };
@@ -295,6 +298,7 @@ const cardActionCost = (db, st, p, hand, idxs, mi = null) => {
   if (att.some((c) => cardHasEff(c, 'attachFree'))) main = 0;
   // 水牢: ちから技・かしこさ技を出すときだけ +n(特殊・防御・回避・ブリーダーのカードは増えない)
   const up = core[0] && (core[0].kind === 'pow' || core[0].kind === 'int') && core[0].user !== 'breeder' && st ? cardCostUpOf(st, p, mi) : 0;
+  if (!cardRules13(st)) return cardFieldCostOf(st, Math.max(0, main) + up + att.reduce((s, c) => s + (c.guts || 0), 0));
   // 全体カード(ホリィの声援 −1・師匠のまなざし +1)は「カードを使用するのに」必要なガッツなので、1枚ごとに足し引きしてから合計する(手札に出ている数の合計を払う・2026-12-22)
   //   組の2枚目からの分は、技のガッツに足し引きする(下は0)
   const fe = cardFieldEff(st, 'fieldCost');
@@ -327,7 +331,7 @@ const cardFieldBanned = (db, st, p, mi, card, idxs, extra = 0, target = null) =>
   if (!st.field || !card) return false;
   const kinds = cardFieldEff(st, 'fieldBanKind');
   if (kinds && mi >= 0 && kinds.kinds.includes(card.kind)) return true;
-  if (kinds && mi >= 0 && idxs.some((i) => { const c = cardOf(db, st.players[p].hand[i]); return c && c.user !== 'breeder' && cardHasEff(c, 'attach') && kinds.kinds.includes(c.kind); })) return true; // 技に付けるモンスターの特殊技も「使用」
+  if (kinds && mi >= 0 && cardRules13(st) && idxs.some((i) => { const c = cardOf(db, st.players[p].hand[i]); return c && c.user !== 'breeder' && cardHasEff(c, 'attach') && kinds.kinds.includes(c.kind); })) return true; // 技に付けるモンスターの特殊技も「使用」
   const ban = cardFieldEff(st, 'fieldBanDmg');
   if (!ban || !ban.kinds.includes(card.kind)) return false;
   const me = st.players[p];
@@ -335,7 +339,7 @@ const cardFieldBanned = (db, st, p, mi, card, idxs, extra = 0, target = null) =>
   const mods = cardAttachMods(cards);
   const mon = mi >= 0 ? me.mons[mi] : null;
   let mult = mods.mult;
-  const own = card.user !== 'breeder'; // ブリーダーのカード(加勢)は、モンスターの技ではないので倍にならない(660)
+  const own = card.user !== 'breeder' || !cardRules13(st); // ブリーダーのカード(加勢)は、モンスターの技ではないので倍にならない(660)
   if (own) mult *= cardTurnMultOf(mon, st.turn, card.kind);
   if (own && mon && mon.charge && mon.charge.kinds.includes(card.kind)) mult *= mon.charge.n;
   const mv = cardEff(card, 'multVs');
@@ -407,13 +411,13 @@ const cardAttachSets = (db, st, p, mon, main, exclude) => {
 const cardBindNames = (db) => [...new Set(Object.values(db.cards).filter((c) => c.ready && cardIsGuardKind(c.kind)).map((c) => c.name))].sort();
 
 // 攻撃の1回に数えない特殊技(孤軍奮闘: 「このターン、もう一回攻撃できる」。使うこと自体を1回に数えると、回数が増えなかった・2026-12-22)
-const cardIsFreeAct = (c) => cardHasEff(c, 'extraAttack') && cardHasEff(c, 'useWhenAllies');
+const cardIsFreeAct = (st, c) => cardRules13(st) && cardHasEff(c, 'extraAttack') && cardHasEff(c, 'useWhenAllies');
 // その子が、いまもう一度攻撃できるか(1ターン1枚。chain の続きだけはもう一度)
 const cardMonCanAttack = (db, st, p, mi, card) => {
   const mon = st.players[p].mons[mi];
   if (!mon || mon.ko) return false;
   if (mon.stunTurn === st.turn) return false;
-  if (mon.attacks === 0 || cardIsFreeAct(card)) return true;
+  if (mon.attacks === 0 || cardIsFreeAct(st, card)) return true;
   if (mon.unlimited === st.turn) return true; // 死亡遊戯・タイムディレイ
   if (mon.bonus && mon.bonus.turn === st.turn && mon.attacks < 1 + mon.bonus.n) return true; // 孤軍奮闘・オイリーオイル・ほうり上げる
   const prev = cardOf(db, mon.lastCard);
@@ -562,7 +566,7 @@ const cardAttackOptions = (db, st) => {
         for (let k = sets.length - 1; k >= 0; k--) if (Math.min(...sets[k]) !== hi) sets.splice(k, 1);
       }
       // キック・しっぽキック: 同じ名前の札を2枚同時に(主は手札の番号の小さいほう)
-      if (cardHasEff(card, 'pair')) { const j = me.hand.findIndex((n2, k) => k > hi && n2 === me.hand[hi]); if (j >= 0) sets.push([hi, j]); }
+      if (cardHasEff(card, 'pair')) { const j = me.hand.findIndex((n2, k) => k > hi && (cardRules13(st) ? n2 === me.hand[hi] : cardOf(db, n2) && cardOf(db, n2).name === card.name)); if (j >= 0) sets.push([hi, j]); }
       // コンビネーション: 決まった札を全部一緒に出すときだけ
       const req = cardEff(card, 'requires');
       if (req) {
@@ -593,7 +597,7 @@ const cardAttackOptions = (db, st) => {
         if (!byTarget && cardFieldBanned(db, st, p, mi, card, idxs)) return;
         if (card.kind === 'spe') {
           // 挑発・レロレロ: 「このモンスターにダメージを与える技しか使用できない」ので、ダメージの無い特殊技は出せない(ブリーダーのカードは出せる。たちはだかるの文は「ほかの味方にダメージを与える技」なので止めない・2026-12-22)
-          if (card.user !== 'breeder' && cardTauntsOn(st, p).some((t) => t.mode === 'only' && !t.noArea)) return;
+          if (card.user !== 'breeder' && cardRules13(st) && cardTauntsOn(st, p).some((t) => t.mode === 'only' && !t.noArea)) return;
           // 変形・トランスフォーム: 空中か地上かを選ぶ(手に form を持たせる)
           const forms = cardHasEff(card, 'form') ? ['air', 'ground'] : [undefined];
           // 羽化: 取りかえる先ごとに1つずつ(選ぶのは使う人)
@@ -673,11 +677,11 @@ const cardGuardOptions = (db, st) => {
       return;
     }
     if (cardHasEff(c, 'evadeAll')) {
-      if (tgt.p === q && (isArea || (pd.shares && pd.targets.length > 1)) && !pd.evadeAll && !evadeBlocked && !(fl.attachNoEvadeHybrid && !cardIsPureMon(target)) && cardUsableBy(c, target) && !guardedNow(target)) out.push({ type: 'guard', hand: hi, mon: tgt.m });
+      if (tgt.p === q && (isArea || (pd.shares && pd.targets.length > 1 && cardRules13(st))) && !pd.evadeAll && !evadeBlocked && !(fl.attachNoEvadeHybrid && !cardIsPureMon(target)) && cardUsableBy(c, target) && !guardedNow(target)) out.push({ type: 'guard', hand: hi, mon: tgt.m });
       return;
     }
     const en = cardEff(c, 'endure') || cardEff(c, 'takeMult');
-    const moved = (pd.cover !== null && pd.cover !== undefined) || (pd.shield !== null && pd.shield !== undefined); // もう味方が代わりに受ける
+    const moved = cardRules13(st) && ((pd.cover !== null && pd.cover !== undefined) || (pd.shield !== null && pd.shield !== undefined)); // もう味方が代わりに受ける
     if (en) { if (cardHasEff(c, 'endure') && moved) return; if (tgt.p === q && en.kinds.includes(atkCard.kind) && cardUsableBy(c, target) && !guardedNow(target)) out.push({ type: 'guard', hand: hi, mon: tgt.m }); return; }
     if (cardHasEff(c, 'noGutsLoss')) { if (tgt.p === q && cardHasEff(atkCard, 'gutsLossOnHit') && !pd.noGutsLoss && cardUsableBy(c, target) && !guardedNow(target)) out.push({ type: 'guard', hand: hi, mon: tgt.m }); return; }
     if (cardHasEff(c, 'cover')) {
@@ -780,7 +784,7 @@ const cardStartAttack = (db, st, act) => {
   const mi = isBreeder ? (act.mon !== undefined ? act.mon : -1) : act.mon;
   const mon = mi >= 0 ? me.mons[mi] : null;
   if (isBreeder || used.some((n) => { const c = cardOf(db, n); return c && c.user === 'breeder'; })) me.breederUsed = true; // 影縛りなどブリーダーの札を付けたときも1枚に数える
-  if (!isBreeder && !cardIsFreeAct(main)) { mon.attacks += 1; mon.lastCard = mainNo; }
+  if (!isBreeder && !cardIsFreeAct(st, main)) { mon.attacks += 1; mon.lastCard = mainNo; }
   if (mon && mon.costDown && Array.isArray(mon.costDown.kinds) && mon.costDown.kinds.includes(main.kind)) mon.costDown = null; // 天河天翔の割引は、その種類の技を1回使ったら終わり
   cardLog(st, cardUseText(db, st, p, mi, used), { kind: 'use', p, cards: used });
   cardEvent(st, { t: 'use', p, mon: mi, cards: used, target: act.target || null });
@@ -803,8 +807,9 @@ const cardStartAttack = (db, st, act) => {
   const mods = cardAttachMods(used.map((n) => cardOf(db, n)).filter(Boolean));
   dmg += mods.add + tossed.length; // カード投げ: 捨てた枚数を足す
   let mult = mods.mult;
-  if (!isBreeder) mult *= cardTurnMultOf(mon, st.turn, main.kind);
-  if (!isBreeder && mon && mon.charge && mon.charge.kinds.includes(main.kind)) { mult *= mon.charge.n; mon.charge = null; } // 静の構え
+  const own = !isBreeder || !cardRules13(st); // ブリーダーのカード(加勢)は、モンスターの技の倍を使わない
+  if (own) { const tm = cardTurnMultOf(mon, st.turn, main.kind); mult *= tm; if (tm > 1 && !cardRules13(st)) mon.mult = null; }
+  if (own && mon && mon.charge && mon.charge.kinds.includes(main.kind)) { mult *= mon.charge.n; mon.charge = null; } // 静の構え
   // ショットガン: 割り振った点のある子だけが目標。付けた札の +n は、いちばん前の子のぶんに足す
   const split = cardHasEff(main, 'split') && Array.isArray(act.split) ? act.split.slice() : null;
   if (split && mods.add) { const k = split.findIndex((x) => x > 0); split[k] += mods.add; }
@@ -831,8 +836,12 @@ const cardAdvancePending = (db, st) => {
 // 根性を出した子が受けるか(古い途中の対戦の true は、だれでも)
 const cardEndureOn = (pd, m) => pd.endure === true || (!!pd.endure && pd.endure.m === m);
 // いま狙われている所のダメージを、実際に受ける子(かばう・盾になる)。盾は守る側のぶんだけを受け、同じ攻撃のあいだは倒れても受け続ける
-const cardHitTargetOf = (pd) => {
+const cardHitTargetOf = (st, pd) => {
   const t = pd.targets[pd.ti];
+  if (!cardRules13(st)) {
+    if (pd.shield !== null && pd.shield !== undefined && t.p === pd.defender && !st.players[t.p].mons[pd.shield].ko) return { p: t.p, m: pd.shield };
+    return pd.cover !== null && pd.cover !== undefined ? { p: t.p, m: pd.cover } : t;
+  }
   if (pd.shield !== null && pd.shield !== undefined && t.p !== pd.attacker) return { p: t.p, m: pd.shield };
   if (pd.cover !== null && pd.cover !== undefined) return { p: t.p, m: pd.cover };
   return t;
@@ -843,8 +852,8 @@ const cardShareOf = (pd) => pd.shares[pd.shareAt !== null && pd.shareAt !== unde
 const cardResolveTarget = (db, st) => {
   const pd = st.pending;
   const main = cardOf(db, pd.main);
-  const t = cardHitTargetOf(pd); // かばう・盾になるなら、受ける子が替わる
-  const aimed = st.players[pd.targets[pd.ti].p].mons[pd.targets[pd.ti].m]; // もともと狙われた子(当たるかは、この子で見る)
+  const t = cardHitTargetOf(st, pd); // かばう・盾になるなら、受ける子が替わる
+  const aimed = !cardRules13(st) ? st.players[t.p].mons[t.m] : st.players[pd.targets[pd.ti].p].mons[pd.targets[pd.ti].m]; // もともと狙われた子(当たるかは、この子で見る)
   const target = st.players[t.p].mons[t.m];
   let dmg = (pd.shares ? cardShareOf(pd) : pd.base) * pd.mult; // ショットガンは、その子に割り振った点
   const mv = cardEff(main, 'multVs');
@@ -994,7 +1003,7 @@ const cardApplySpecial = (db, st, p, mi, card, target, act = {}) => {
     const self = mi >= 0 ? me.mons[mi] : null;
     const tm = target ? st.players[target.p].mons[target.m] : null;
     // 攻撃できる回数 = 1 + bonus.n。もう上限より多く攻撃した子(組の続き・いくつでも出せる子)には、いまの回数から数えて足す(前は、続けて2回攻撃した子に効かなかった・2026-12-22)
-    const addBonus = (m, n) => { const cur = m.bonus && m.bonus.turn === st.turn ? m.bonus.n : 0; m.bonus = { turn: st.turn, n: Math.max(cur, m.attacks - 1) + n }; };
+    const addBonus = (m, n) => { const cur = m.bonus && m.bonus.turn === st.turn ? m.bonus.n : 0; m.bonus = { turn: st.turn, n: (cardRules13(st) ? Math.max(cur, m.attacks - 1) : cur) + n }; };
     if (e.t === 'extraAttack' && self) { addBonus(self, e.n); cardLog(st, `${self.name}はこのターン、もう${e.n}回攻撃できる`); }
     if (e.t === 'extraAttackTarget' && tm) { addBonus(tm, e.n); cardLog(st, `${tm.name}はもう${e.n}回攻撃できる`); }
     if (e.t === 'unstunTarget' && tm) { tm.stunTurn = -1; cardLog(st, `${tm.name}は攻撃できるようになった`); }
@@ -1007,7 +1016,7 @@ const cardApplySpecial = (db, st, p, mi, card, target, act = {}) => {
     if (e.t === 'stunAllEnemies') { opp.mons.forEach((m) => { if (!m.ko) m.stunTurn = st.turn + 1; }); cardLog(st, '相手のモンスターは全員、次のターン攻撃できない'); }
     if (e.t === 'stunTarget' && tm) { tm.stunTurn = st.turn + 1; cardLog(st, `${tm.name}は次のターン攻撃できない`); }
     if (e.t === 'skipTurn') { st.skip = cardOther(p); cardLog(st, `${opp.name}の次のターンを飛ばす`); }
-    if (e.t === 'rage' && self) { self.noGuardUntil = st.turn + 1; cardAddTurnMult(self, st.turn + 2, ['pow', 'int'], 2); cardLog(st, `${self.name}は次のターンまで守れない。次のターンの技は2倍`); }
+    if (e.t === 'rage' && self) { self.noGuardUntil = st.turn + 1; cardAddTurnMult(st, self, st.turn + 2, ['pow', 'int'], 2); cardLog(st, `${self.name}は次のターンまで守れない。次のターンの技は2倍`); }
     // ---- 区切り7 ----
     if (e.t === 'revive' && tm && tm.ko) { tm.ko = false; tm.life = Math.min(e.life, tm.max); tm.stunTurn = st.turn; tm.attacks = 0; cardLog(st, `${tm.name}がライフ${tm.life}で戻った(このターンは攻撃できない)`); }
     if (e.t === 'possess' && self && !self.ko && tm && tm.ko && tm !== self) {
@@ -1080,19 +1089,19 @@ const cardApplyGuard = (db, st, act) => {
   (c.effects || []).forEach((e) => {
     if (e.t === 'evade') pd.evaded = true;
     if (e.t === 'reduce') pd.reduce += e.n;
-    if (e.t === 'reduceHalf') pd.reduceHalf = Number(pd.reduceHalf || 0) + 1; // 重ねた枚数だけ半分にする
+    if (e.t === 'reduceHalf') pd.reduceHalf = cardRules13(st) ? Number(pd.reduceHalf || 0) + 1 : true; // 重ねた枚数だけ半分にする
     if (e.t === 'reduceAll') pd.reduceAll = true;
     if (e.t === 'reflect') pd.reflect = { frac: e.frac, keep: !!e.keep };
     if (e.t === 'cover') pd.cover = act.mon;
-    if (e.t === 'redirect') { if (pd.shares) pd.shareAt = pd.targets[pd.ti].m; pd.targets[pd.ti] = { p: q, m: act.to }; pd.redirected = true; cardLog(st, `目標が${me.mons[act.to].name}に変わった`); }
-    if (e.t === 'endure') pd.endure = { m: act.mon }; // 出した子が実際に受けるときだけ効く
+    if (e.t === 'redirect') { if (pd.shares && cardRules13(st)) pd.shareAt = pd.targets[pd.ti].m; pd.targets[pd.ti] = { p: q, m: act.to }; pd.redirected = true; cardLog(st, `目標が${me.mons[act.to].name}に変わった`); }
+    if (e.t === 'endure') pd.endure = cardRules13(st) ? { m: act.mon } : true; // 出した子が実際に受けるときだけ効く
     if (e.t === 'evadeAll') { pd.evadeAll = true; pd.evaded = true; }
     if (e.t === 'shield') pd.shield = act.mon;
     if (e.t === 'noGutsLoss') pd.noGutsLoss = true;
     if (e.t === 'takeMult') pd.takeMult = e.n;
     if (e.t === 'liftAllies') { me.mons.forEach((m, j) => { if (j !== act.mon && !m.ko) m.airUntil = Math.max(m.airUntil, st.turn + 1); }); cardLog(st, `${user.name}以外の味方が空中になった`); }
     if (e.t === 'waterAll') { me.mons.forEach((m) => { if (!m.ko) m.waterUntil = st.turn; }); cardLog(st, '味方が全員水中になった'); }
-    if (e.t === 'nextTurnMult') cardAddTurnMult(user, st.turn + 1, e.kinds, e.n);
+    if (e.t === 'nextTurnMult') cardAddTurnMult(st, user, st.turn + 1, e.kinds, e.n);
     if (e.t === 'becomeAir') user.airUntil = st.turn + 1;
     // 自分で捨てるガッツなので、精神集中(相手に減らされない)でも止まらない
     if (e.t === 'selfGutsAll' && me.guts.length) { const k = me.guts.length; me.discard.push(...me.guts.splice(0)); cardLog(st, `${me.name}はガッツを${k}失った`); }
@@ -1572,7 +1581,7 @@ const cardAiFinalDamage = (db, st, add = {}) => {
   const pd = st.pending;
   const main = cardOf(db, pd.main);
   const tgt = pd.targets[pd.ti];
-  const hit = cardHitTargetOf(pd);
+  const hit = cardHitTargetOf(st, pd);
   const target = st.players[hit.p].mons[hit.m];
   const aimed = st.players[tgt.p].mons[tgt.m];
   let dmg = (pd.shares ? cardShareOf(pd) : pd.base) * pd.mult;
@@ -1607,10 +1616,12 @@ const cardGuardPreview = (db, st) => {
   const cards = Array.isArray(pd.guardCards) ? pd.guardCards.slice() : [];
   const clean = { ...pd, evaded: false, evadeAll: false, reduce: 0, reduceHalf: false, reduceAll: false, reflect: null, endure: false, cover: null, shield: null, takeMult: 0 };
   const before = cardAiFinalDamage(db, { ...st, pending: clean }).dmg;
-  if (!cards.length) return { before, after: before, cards };
+  // まだ守りを出していないとき: 同じ攻撃で先に出した「みんな下がれ」「盾になる」がまだ効いている(前は元の数を出していた・2026-12-22)。by … 代わりに受けるモンスター
+  const by = pd.shield !== null && pd.shield !== undefined ? pd.shield : null;
+  if (!cards.length) { const now = pd.evadeAll || by !== null ? cardAiFinalDamage(db, st).dmg : before; return { before: now, after: now, cards, by }; }
   const moved = (pd.cover !== null && pd.cover !== undefined) || (pd.shield !== null && pd.shield !== undefined);
   const after = moved ? null : (pd.evadeAll ? cardAiFinalDamage(db, st, { evaded: true }).dmg : cardAiFinalDamage(db, st).dmg);
-  return { before, after, cards };
+  return { before, after, cards, by };
 };
 // 守りの1枚を出したときの見込み。ルール(cardResolveTarget)と同じ決まりで数える。tools/card/card-ai-rule-sync-check.js が実際の結果と突き合わせる
 //   返す: after(狙われた子が受けるダメージ)/ extra(ほかの得損)/ back(はね返すダメージ)/ cost(そのとき払うガッツ)
@@ -1619,7 +1630,7 @@ const cardAiGuardEstimate = (db, st, o, dmg) => {
   const me = st.players[pd.defender];
   const main = cardOf(db, pd.main);
   const tgt = pd.targets[pd.ti];
-  const target = st.players[cardHitTargetOf(pd).p].mons[cardHitTargetOf(pd).m];
+  const target = st.players[cardHitTargetOf(st, pd).p].mons[cardHitTargetOf(st, pd).m];
   const c = cardOf(db, me.hand[o.hand]);
   let after = dmg;
   // 回避・防御・はね返す・根性は、ルールと同じ順で数える(防御でマイナスされない技・全体カードの足し引きも cardAiFinalDamage が見る)
@@ -1667,7 +1678,7 @@ const cardAiChooseGuard = (db, st, policy, rand, gopt = null) => {
   if (!opts.length) return { type: 'pass' };
   const main = cardOf(db, pd.main);
   const tgt = pd.targets[pd.ti];
-  const target = st.players[cardHitTargetOf(pd).p].mons[cardHitTargetOf(pd).m];
+  const target = st.players[cardHitTargetOf(st, pd).p].mons[cardHitTargetOf(st, pd).m];
   // もう全部はね返した攻撃・とどめにならない技(加勢)も cardAiFinalDamage が見込む(前カード部長の見回り 2026-10-27 の2行を取り込んだ)
   const dmg = cardAiIncomingDamage(db, st);
   if (dmg <= 0) return { type: 'pass' };
