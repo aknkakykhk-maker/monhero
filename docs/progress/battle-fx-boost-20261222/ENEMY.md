@@ -107,7 +107,7 @@
 
 社長が反射・吸収も「この見せ方で進める」に決定(12/22)。
 
-**組み立ての入口は `FX2.foeAct(sc, F, T)`**(画面の部品・時計・乱数を使わない。同じ時刻なら同じ絵)。
+**組み立ての元は `FX2.foeAct(sc, F, T)`**(画面の部品・時計・乱数を使わない。同じ時刻なら同じ絵)。
 
 - `sc` = `{ id 敵, type 技の種類, unique, z 画面の縮み }`。名前で選ぶ技は `{ named: true, skill 画面の技名, rk 組み立て }`(`rk` は `motions.js` の `recipeOf(手本の技名) || guessOf(手本の技名)`)
 - `F` = 敵 `{ x, y 足もと, s 高さ, w 幅, boss 大きく出るか, look 姿(口や目の場所を引く名前), view 画面の幅 }`
@@ -117,7 +117,15 @@
 - 体を CSS で動かす: `FX2.domBody = (絵, 行列, x, y, 幅, 高さ) => true` を置くと、はっきり描く1体だけがそこへ渡る。残像は canvas に残る
 - 敵だけの絵は `FX2.prepFoe()` で作る(`prepActs` とは別の1枚にできる)
 
-**ムー・覚醒ムーだけは CSS で動かせない。** 腕を切り分けて描くため、`F.arms = FX2.foeArms(絵, id)` と `F.im` を渡し、体も canvas に描く。
+**本体へ取り込む入口は `FX2.foeRecipe(sc, A, TG)`**(ジンくんの希望の形。中で `foeAct` を呼ぶ)。
+
+- `sc` = `{ foeId, act, skill, named, rk, boss, W, H, look, cover: { x, y } }` / `A` = `{ x, y, h, w }` / `TG` = `[{ i, x, y, h, res }]`
+- 返す物 = `I`・`stop`・`hits`・`len`・`next`・`end`・`se`・`at`・`fit`・`fitHit`・`shake`・`bodyArt`・`back(o)`・`front(o)`・`foe(o)`・`hurt(i, o)`・`cover(o)`・`lit(i, o)`
+- `foe(o)` は配列。1つ目がはっきりの1体、2つ目からが残像。空なら体を元の場所に出す
+- ムー・覚醒ムーは `bodyArt: 'noarms'`。腕は `front` の中で `drawImage('arm0' / 'arm1', …)`。切り分けの形は `FX2.FOE_BIG`
+- スカイシャドウの黒い影は、`{ tint: 色, of: 'foe' }` という印を `drawImage` に渡す(敵の絵をその色で塗った物)
+- `kit.c`(描く先)は、`foeRecipe` を呼ぶ前に置き、その技の間は替えない
+- 空回しの確かめ: `node foe-check.js`(敵133技 + 名前で選ぶ技。値が壊れない・`back` と `front` が体を描かない)
 
 - **数字の出る時がいまの本体とちがう。** 本体は技が終わってから結果と数字を出すが、見本は当たった時に出す。技を始める前に、だれがどうなるかを決めて渡す必要がある
 - 反射は、技の後に約 0.6 秒のびる。本体の「反射！」の待ち(0.6 秒 + 1 秒)の中に入る
