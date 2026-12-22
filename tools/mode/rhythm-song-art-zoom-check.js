@@ -48,7 +48,9 @@ const serve=()=>new Promise(resolve=>{
     const page=await browser.newPage({viewport:{width:390,height:844}});
     const errors=[];page.on('pageerror',error=>errors.push(String(error)));
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'domcontentloaded'});
-    await page.waitForTimeout(6000);
+    // 決まった秒数でなく、曲えらびの部品と曲の一覧が読めるまで待つ(2026-12-22)
+    await page.waitForFunction(()=>typeof RhythmSongSelect==='function'&&typeof ReactDOM!=='undefined'&&rhythmDemoSongs(RHYTHM_SONGS).length>=2,null,{timeout:90000});
+    await page.waitForTimeout(1000);
 
     const mounted=await page.evaluate(()=>{
       const host=document.createElement('div');
@@ -72,13 +74,19 @@ const serve=()=>new Promise(resolve=>{
       root.render(React.createElement(Host));
       return true;
     });
-    await page.waitForTimeout(600);
+    // 開くと、最初の曲がひとりでに選ばれる。混んだ台ではそれが遅れ、選ばれる前の「(既定)」を控えてしまい「曲が変わった」と落ちていた
+    //   (回し直すと通る形・2026-12-22)。選ばれ、押せるジャケットが出るまで待つ
+    await page.waitForFunction(()=>!!window.__songId&&!!document.querySelector('#art-zoom-probe [data-rhythm-song-art-zoom]'),null,{timeout:30000}).catch(()=>{});
     ok('曲えらびを組み立てられる',mounted===true);
 
     const sel='#art-zoom-probe';
     // Tailwindが読めないサンドボックスでは実際の配置が崩れ、要素が画面の外に出る。
     // page.click は「画面の中にあること」を求めるので、ここではイベントを直接起こす。
     // 見た目ではなく「押したときに何が起きるか」を見たいので、これで用は足りる。
+    // 大きい絵が出る(消える)まで待つ。出ない・消えないときは、次の確かめがそのまま落ちる
+    const modalTo=open=>page.waitForFunction(want=>!!document.querySelector('#art-zoom-probe [data-rhythm-song-art-modal]')===want,open,{timeout:10000}).catch(()=>{});
+    const songTo=id=>page.waitForFunction(want=>window.__songId===want,id,{timeout:10000}).catch(()=>{});
+    const artLoaded=()=>page.waitForFunction(()=>{const img=document.querySelector('#art-zoom-probe [data-rhythm-song-art-modal] img');return !!img&&img.complete&&img.naturalWidth>0;},null,{timeout:15000}).catch(()=>{});
     const tap=selector=>page.evaluate(target=>{
       const el=document.querySelector(target);
       if(!el)throw new Error('見つからない: '+target);
@@ -110,7 +118,8 @@ const serve=()=>new Promise(resolve=>{
     // --- 押して開く ---
     const before=await page.evaluate(()=>({song:window.__songId,difficulty:window.__difficultyId}));
     await tap(`${sel} [data-rhythm-song-art-zoom]`);
-    await page.waitForTimeout(300);
+    await modalTo(true);
+    await artLoaded();
     const opened=await page.evaluate(root=>{
       const host=document.querySelector(root);
       const modal=host.querySelector('[data-rhythm-song-art-modal]');
@@ -155,24 +164,24 @@ const serve=()=>new Promise(resolve=>{
 
     // --- 閉じるボタンで閉じる ---
     await tap(`${sel} [data-rhythm-song-art-close]`);
-    await page.waitForTimeout(300);
+    await modalTo(false);
     ok('「閉じる」で閉じられる',
       await page.evaluate(root=>!document.querySelector(root).querySelector('[data-rhythm-song-art-modal]'),sel));
 
     // --- 背景を押しても閉じる ---
     await tap(`${sel} [data-rhythm-song-art-zoom]`);
-    await page.waitForTimeout(300);
+    await modalTo(true);
     await page.evaluate(root=>{
       const modal=document.querySelector(root).querySelector('[data-rhythm-song-art-modal]');
       modal.dispatchEvent(new MouseEvent('click',{bubbles:true}));
     },sel);
-    await page.waitForTimeout(300);
+    await modalTo(false);
     ok('背景を押しても閉じられる',
       await page.evaluate(root=>!document.querySelector(root).querySelector('[data-rhythm-song-art-modal]'),sel));
 
     // --- 絵そのものを押しても閉じない(見ている最中に消えない) ---
     await tap(`${sel} [data-rhythm-song-art-zoom]`);
-    await page.waitForTimeout(300);
+    await modalTo(true);
     await tap(`${sel} [data-rhythm-song-art-modal] img`);
     await page.waitForTimeout(300);
     ok('絵そのものを押しても閉じない',
@@ -180,14 +189,14 @@ const serve=()=>new Promise(resolve=>{
 
     // --- 曲を変えても壊れない ---
     await tap(`${sel} [data-rhythm-song-art-close]`);
-    await page.waitForTimeout(200);
+    await modalTo(false);
     const rowIds=await page.evaluate(root=>[...document.querySelector(root)
       .querySelectorAll('[data-rhythm-song-row]')].map(el=>el.getAttribute('data-rhythm-song-row')),sel);
     if(rowIds.length>=2){
       await tap(`${sel} [data-rhythm-song-row="${rowIds[1]}"]`);
-      await page.waitForTimeout(300);
+      await songTo(rowIds[1]);
       await tap(`${sel} [data-rhythm-song-art-zoom]`);
-      await page.waitForTimeout(400);
+      await modalTo(true);await artLoaded();
       const second=await page.evaluate(root=>{
         const modal=document.querySelector(root).querySelector('[data-rhythm-song-art-modal]');
         const img=modal&&modal.querySelector('img');
@@ -213,11 +222,11 @@ const serve=()=>new Promise(resolve=>{
     }else{
       const target=creditSongs[0];
       await tap(`${sel} [data-rhythm-song-art-close]`).catch(()=>{});
-      await page.waitForTimeout(200);
+      await modalTo(false);
       await tap(`${sel} [data-rhythm-song-row="${target.id}"]`);
-      await page.waitForTimeout(300);
+      await songTo(target.id);
       await tap(`${sel} [data-rhythm-song-art-zoom]`);
-      await page.waitForTimeout(400);
+      await modalTo(true);await artLoaded();
       const credit=await page.evaluate(root=>{
         const modal=document.querySelector(root).querySelector('[data-rhythm-song-art-modal]');
         const text=modal&&modal.querySelector('[data-rhythm-song-credit]');
@@ -247,11 +256,11 @@ const serve=()=>new Promise(resolve=>{
       const other=plain.find(id=>!creditSongs.some(song=>song.id===id));
       if(other){
         await tap(`${sel} [data-rhythm-song-art-close]`);
-        await page.waitForTimeout(200);
+        await modalTo(false);
         await tap(`${sel} [data-rhythm-song-row="${other}"]`);
-        await page.waitForTimeout(300);
+        await songTo(other);
         await tap(`${sel} [data-rhythm-song-art-zoom]`);
-        await page.waitForTimeout(400);
+        await modalTo(true);await artLoaded();
         const none=await page.evaluate(root=>{
           const modal=document.querySelector(root).querySelector('[data-rhythm-song-art-modal]');
           return {open:!!modal,

@@ -168,6 +168,11 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('控えがない時は出力の失敗行、時間切れなどで失敗行がなければ末尾を表示',
     rc.failureText({ output: 'NG: 最初\nOK: 最後' }).trim() === 'NG: 最初' &&
     rc.failureText({ command: saved.command, output: '実行中の場面', failLines: [] }).includes('実行中の場面'));
+  // 1本で回し直して通った検査は OK に数えるが、最初の落ち方は残す(捨てると、たまに落ちる原因を後から追えない・2026-12-22)
+  const first = rc.firstFailOf({ command: 'x/a-check.js', status: 'NG', sec: 9, output: 'OK: 前\nNG: 押せない\n', failLines: ['NG: 押せない'] });
+  const retriedLine = rc.retriedText([{ command: 'x/a-check.js', status: 'OK', retriedAlone: true, firstFail: first }, { command: 'x/b-check.js', status: 'OK' }]);
+  ck('回し直して通った検査は、最初の落ち方と一緒に出る(ふつうに通った検査は出ない)', retriedLine.includes('x/a-check.js') && retriedLine.includes('NG: 押せない') && !retriedLine.includes('b-check'), retriedLine);
+  ck('時間切れで名指しの行が無い時は、最初の出力の末尾を出す', rc.retriedText([{ command: 'x/a-check.js', retriedAlone: true, firstFail: rc.firstFailOf({ status: 'TIMEOUT', sec: 9, output: '実行中の場面\n' }) }]).includes('実行中の場面'));
 }
 
 // ⑧ ブラウザの検査は、変えた画面・部品と結びつくときだけ手元(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」)。

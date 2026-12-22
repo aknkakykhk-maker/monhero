@@ -206,5 +206,20 @@ const bonusLate = walk(TOOLS).map((f) => [path.relative(ROOT, f).split(path.sep)
 }).map(([rel]) => rel);
 check("⑦ ログインボーナスを読む検査は、種の except に 'login_bonus' を付けている(または自分で保存を書く)", !bonusLate.length, bonusLate.join(', '));
 
+// ⑧ 「今日の掛け合いは出し切った」種(peerTalkDoneSeed)が、本体のキー・日の切り方・1日の数とずれていない(ずれると黙って効かなくなる)
+{
+  const src = partsSource();
+  const store = {};
+  const keep = global.localStorage;
+  global.localStorage = { setItem: (k, v) => { store[k] = v; } };
+  try { require('./quiet-boot-seed').peerTalkDoneSeed()(); } finally { global.localStorage = keep; }
+  const key = (src.match(/const ASSISTANT_PEER_TALK_DAY_KEY = '([^']+)'/) || [])[1];
+  const dayKey = (src.match(/const jstDayKey4 = (\(now=Date\.now\(\)\) => [^;]+);/) || [])[1];
+  const max = ['HOME', 'OTHER'].map((n) => Number((src.match(new RegExp(`const ASSISTANT_PEER_TALK_${n}_MAX = (\\d+)`)) || [])[1]));
+  const got = key && store[key] ? JSON.parse(store[key]) : {};
+  check('⑧ 掛け合いを出し切った種が、本体のキー・日の切り方・1日の数と合っている',
+    !!dayKey && got.day === new Function(`return (${dayKey})()`)() && got.home >= max[0] && got.other >= max[1], `${key} ${JSON.stringify(got)} 上限 ${max.join('/')}`);
+}
+
 console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);
