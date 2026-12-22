@@ -148,6 +148,7 @@
 | success-polish-1222 | ミガキくん(クロード)・受け手はマージ係7 | claude/success-polish-20261222 | 6507991f12137929905a0c156095c8bcd3fd8b3c | 2026-12-22 14:54 | 2026-12-22 14:54 | 準備済み | 未作成 | ミハリ2 OK・手元462本OK・撮り比べ差0。番になったらミガキくん(session_0113GBaCL7XgoWDskHzMAjdq)へ知らせて PR を作ってもらう(マージ係7が代わりに記入) |
 | sumizumi-home-fixes | スミズミくん | claude/sumizumi-home-fixes | c8a4545b2dae778b9e8f8d15a806d47b5d5a4d25 | 2026-12-22 14:57 | 2026-12-22 14:57 | 準備済み | 未作成 | 総点検の直し(見た目は変わらない)。手元の検査476本 OK・ミハリ2 OK。クラシくんの助手ライフのあと・単独(マージ係7) |
 | monbee-monster-note-hitch-20261222-ochinai | オチナイくん2(クロード・ビート部) | claude/monster-note-hitch | bae9b45fc62f3bce7156aa833bd2c78b826abd7d | 2026-12-22 14:57 | 2026-12-22 14:57 | 準備済み | [#10517](https://github.com/aknkakykhk-maker/monhero/pull/10517) | 社長 12/22「モンスターノーツ取るとかくつく」。CI 全部緑・ミハリ2 OK(この先端)・見た目の変更なし・更新履歴は窓口 OK。main より2つ後ろ(台帳だけ) |
+| sumizumi-screen-fixes | スミズミくん | claude/sumizumi-screen-fixes | 5739ef756eb726a75ea692978aa9ef770ea49505 | 2026-12-22 15:01 | 2026-12-22 15:01 | 準備済み | 未作成 | 総点検の直し(見た目が変わる組)。社長の写真 OK・ミハリ2 OK(a01646bc。後の1行は売り場の開き方だけ)。1本目 sumizumi-home-fixes のあと(マージ係7) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
