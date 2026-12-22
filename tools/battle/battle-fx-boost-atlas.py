@@ -124,7 +124,7 @@ def acts():  # 動きの型の小物(battle-fx-boost-acts-sync.js が描いた�
     D = os.path.join(SRC, 'acts-parts'); P = {}
     pv = json.load(open(os.path.join(D, 'pivots.json')))
     for k in sorted(pv):
-        im = Image.open(os.path.join(D, k + '.webp')).convert('RGBA'); lo, ga = (.07, 1.75) if k[0] == 'b' else (.05, 1.4); v = pv[k]; z = min(1, 260 / max(im.size))
+        im = Image.open(os.path.join(D, k + '.webp')).convert('RGBA'); lo, ga = (.07, 1.75) if k[0] == 'b' else (.05, 1.4); v = pv[k]; z = min(1, (110 if k[:2] == 'wb' else 260) / max(im.size)) # 水は嵐の中で小さく舞うだけ
         im = curve(im, lo, ga); im = im.resize((round(im.width * z), round(im.height * z)), Image.LANCZOS); P[k] = (im, (v[0] * z, v[1] * z), *v[2:])
     for f in sorted(os.listdir(D)):
         if not f.startswith('x-'): continue

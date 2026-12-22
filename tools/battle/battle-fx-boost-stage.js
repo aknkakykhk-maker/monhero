@@ -36,7 +36,7 @@ const inPage = () => {
       const T = { roar: 'ROAR', regen: 'REGEN', charge: 'CHARGE', pierceCharge: 'PIERCE_CHARGE', special: 'SPECIAL' }, setE = find(P.enemy), setI = find(P.enemyIntent); if (!setE || !setI) throw new Error('敵か予告の入れ物が見つからない');
       if (id && P.enemy.id !== id) { const D = (typeof TACTICS_ENEMY_DATA !== 'undefined' && TACTICS_ENEMY_DATA[id]) || ENEMY_DATA[id] || {}; setE({ ...P.enemy, specialMovie: undefined, ...D, id, hp: P.enemy.hp, maxHp: P.enemy.maxHp, ...extra }); }
       const v = ['sweep', 'rush', 'pierce', 'allout'].includes(act) ? act : undefined;
-      setI({ type: T[act] || 'ATTACK', variant: v, label: (typeof BATTLE_FX_BOOST_FOES !== 'undefined' && BATTLE_FX_BOOST_FOES[id || P.enemy.id] && BATTLE_FX_BOOST_FOES[id || P.enemy.id][act] || [act])[0], value: 10, mult: 1, hits: act === 'rush' ? 3 : 1, target: slot, targetSlot: slot, targetsAll: act === 'allout' || undefined, ...(act === 'sweep' ? { sweepDist: slot } : {}) });
+      setI({ type: T[act] || 'ATTACK', variant: v, label: (typeof BATTLE_FX_BOOST_FOES !== 'undefined' && BATTLE_FX_BOOST_FOES[id || P.enemy.id] && BATTLE_FX_BOOST_FOES[id || P.enemy.id][act] || [act])[0], value: 10, mult: 1, hits: act === 'rush' ? 3 : 1, target: slot, targetSlot: slot, targetsAll: act === 'allout' || (act === 'special' && (id || P.enemy.id) === 'AwakenedMoo') || undefined, ...(act === 'sweep' ? { sweepDist: slot } : {}) });
       await new Promise((r) => setTimeout(r, 350)); return props().enemyIntent;
     },
     state() { const P = props(); return P && { busy: P.isBusy, boost: P.attackAnim && P.attackAnim.boost, anim: !!P.attackAnim, hp: P.enemy && P.enemy.hp, turn: P.turnCount, speed: P.battleSpeed }; },

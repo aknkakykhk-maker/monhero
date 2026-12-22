@@ -48,6 +48,7 @@ ${Object.values(elem).join('\n')}
   fswap(/ {2}const draw9 = .*\n/, '  const draw9 = (im, x, y, h, r = 0, a = 1, sx = 1, sy = 1) => kit.foeBody(im, { x, y, s: h, r, sx, sy }, a); // 敵の体は画面の絵を CSS で動かす。残像だけ canvas\n', 'draw9');
   fswap(/ {2}const drawBody = .*\n/, '  const drawBody = (im, p, a) => kit.foeGhost(im, p, a);\n', 'drawBody'); fswap(/ {2}const lit = .*\n/, '  const lit = (im, col) => kit.litOf(im, col);\n', 'lit');
   foe = foe.replace(/FX2\.foeBody \|\| drawBody/g, 'kit.foeBody').replace(/FX2\.armCache \|\| \(FX2\.armCache = new Map\(\)\)/g, 'ARMS').replace(/^ {2}FX2\.(foeArms|foeDef|foeAct|foeByName) = /gm, '  const $1 = ').replace(/FX2\.(foeArms|foeDef|foeAct|foeByName)\(/g, '$1(');
+  { const i = foe.indexOf('  // 本体へ取り込む形'); if (i > 0) foe = foe.slice(0, i); } // 見本の台とビークエへ渡す形(foeRecipe)は、モンバトでは使わない
   need(!/FX2\.|window\.|document\./.test(foe), `foe.js に本体で動かない行が残っています: ${(/.{30}(FX2\.|window\.|document\.).{40}/.exec(foe) || [])[0]}`);
   const foePics = new Set(['kh0', 'kh1', 'kb0', 'bh0', 'bh1', 'bb0', 'mh1', 'mb0', 'mb1', 'dh0', 'dh1', 'db0', 'fh0', 'fb1']);
   fs.writeFileSync(OUT.replace('-acts.jsx', '-foes.jsx'), `// 敵 → 味方の攻撃の組み立て。★手で直さない(24-battle-fx-boost-acts.jsx と同じ道具で、見本の foe.js から取り込む)
