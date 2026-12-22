@@ -70,9 +70,15 @@ const rhythmTapTags=[...game.matchAll(/<RhythmTapTest [^>]*?\/?>/g)].map(m=>m[0]
 const rhythmDebugTaps=rhythmTapTags.filter(t=>/\bdebugPlay\b/.test(t));
 const rhythmDebugTapsOk=rhythmDebugTaps.every(t=>t.includes('settings={settings}'))
   &&(rhythmDebugTaps.length===0||game.includes("{gameState==='DEBUG_SETTINGS'&&bqRankTrialOpen&&<BeatQuestTrialRankScreen settings={rhythmSettings} "));
+// 2026-12-23: 新しいオプション(42-refresh-f-options.jsx の RbtoLive)の小さい演奏画面は、変えている途中の設定(下書き)で見本の曲を流す。
+//   記録を残さない見本(preview・bestRecord なし)で、判定の線の高さは下書きのまま渡していること(ふるえと絵の細かさだけ変える)を見たうえで、通常の入口の数からは外す
+const rhythmOptionTaps=rhythmTapTags.filter(t=>t.includes('song={RHYTHM_OPTION_PREVIEW_SONG}'));
+const rhythmOptionTapsOk=rhythmOptionTaps.length<=1&&rhythmOptionTaps.every(t=>t.includes('settings={settings}')&&t.includes('bestRecord={null}')&&t.includes('lineAdjust={adjust}'))
+  &&(rhythmOptionTaps.length===0||(game.includes("phase: 'try', preview: true, quick: true, key: gen, ground: settings.judgmentLineHeight")
+    &&/const settings = useMemo\(\(\) => \(\{ \.\.\.draft, vibrationEnabled: false, renderQuality: [^}]*\}\), \[draft\]\);/.test(game)&&game.includes('<RbtoLive settings={settings} ')));
 ok('演奏画面へ渡す設定は、マルチは自分の設定に見た目の組を重ねたもの・それ以外は自分の設定',
-  (game.match(/<RhythmTapTest /g)||[]).length-rhythmDebugTaps.length===1
-  &&rhythmDebugTapsOk
+  (game.match(/<RhythmTapTest /g)||[]).length-rhythmDebugTaps.length-rhythmOptionTaps.length===1
+  &&rhythmDebugTapsOk&&rhythmOptionTapsOk
   // 2026-11-11: オプションの「▶ 見てみる」(#5279)は保存前の設定(rhythmPreview.draft)で見本を流す。それ以外は今までどおり
   &&(game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmSettings}")
     ||game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings}")

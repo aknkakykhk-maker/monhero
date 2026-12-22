@@ -172,15 +172,11 @@ const measureHead = (wide) => {
     await eachPage([[390, 664, true, 'rot-iphone'], [390, 844, true, 'rot'], [375, 667, true, 'rot-se'], [390, 844, false, 'tate'], [844, 390, false, 'yoko'], [320, 568, false, 'small'], [430, 932, false, 'tate430'], [390, 844, true, 'rot']].filter((x, i, a) => a.findIndex((y) => y[3] === x[3]) === i), async ([w, h, rot, name]) => {
       if (process.env.ONLY && process.env.ONLY !== name) return;
       const page = await browser.newPage({ viewport: { width: w, height: h } });
-      // iPhone の切り欠き(上 59px・ホームバー 34px)を入れて測る(env() は作れないので、index.html の --mh-safe-* で差し替える)
+      // iPhone の切り欠き(上 59px・ホームバー 34px)を入れて測る。本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
       //   端末を横に持ったとき(yoko)は、切り欠きが左右・ホームバーが下に来て、上は0(実機と同じ向きで入れる)
-      await page.addInitScript((land) => { document.addEventListener('DOMContentLoaded', () => { const r = document.documentElement.style; const v = land ? { top: '0px', bottom: '21px', left: '47px', right: '47px' } : { top: '59px', bottom: '34px', left: '0px', right: '0px' }; Object.entries(v).forEach(([k, x]) => r.setProperty(`--mh-safe-${k}`, x)); }); }, w > h);
+      const sa = w > h ? { top: 0, bottom: 21, left: 47, right: 47 } : { top: 59, bottom: 34, left: 0, right: 0 };
+      if (!(await setSafeArea(page.context(), page, sa))) throw new Error('このブラウザは切り欠きをまねられません');
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
-      // 新しい見た目では、本物の切り欠き(env そのもの)も効かせる。body の余白のぶん、実機と同じだけ縦が低くなる
-      // 320×568(初代 SE)に切り欠きは無く、時計の帯 20px だけ
-      const sa = w > h ? { top: 0, bottom: 21, left: 47, right: 47 } : w <= 340 ? { top: 20, bottom: 0, left: 0, right: 0 } : { top: 59, bottom: 34, left: 0, right: 0 };
-      const saReal = REFRESH && (await setSafeArea(page.context(), page, sa)) ? sa : null;
-      if (REFRESH && !saReal) console.log(`INFO: ${name}: このブラウザは切り欠きをまねられないので、「準備完了」の確かめを飛ばす`);
       // 偽の Realtime。本物は自分の送った知らせも返す(self:true)ので、ここでも返す(返さないと部屋主が自分の「ライブ開始」を受け取れず、演奏が始まらない)
       await page.addInitScript(() => { class FakeWS { constructor() { this.readyState = 0; this.topic = null; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen({}); }, 0); } deliver(obj) { const data = JSON.stringify(obj); setTimeout(() => { if (this.readyState === 1 && this.onmessage) this.onmessage({ data }); }, 0); } send(raw) { let m = null; try { m = JSON.parse(raw); } catch (_) { return; } if (m.event === 'phx_join') { this.topic = m.topic; this.deliver({ topic: m.topic, event: 'phx_reply', ref: m.ref, payload: { status: 'ok', response: {} } }); return; } if (m.event !== 'broadcast') return; this.deliver({ topic: this.topic, event: 'broadcast', payload: { type: 'broadcast', event: 'msg', payload: m.payload && m.payload.payload } }); } close() { this.readyState = 3; setTimeout(() => this.onclose && this.onclose({}), 0); } } window.WebSocket = FakeWS; });
       await page.addInitScript(() => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', 'けんさ'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_rhythm_tutorial_seen_v1', true); });
@@ -237,7 +233,9 @@ const measureHead = (wide) => {
       });
       check(`${name}: おまかせなら助手の希望の曲になり、「◯◯の希望の曲にしたよ」が曲名の下に出る`, wish.cpu && wish.pickOk && /の希望の曲にしたよ/.test(wish.text) && wish.kind === 'assistant' && wish.inside, JSON.stringify(wish));
       if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `ready-${name}.png`) });
-      if (REFRESH && !rot && saReal) { const bad = await page.evaluate(measureReady, saReal); check(`${name}: 難易度えらびの「準備完了」と札が、切り欠きを除いた画面の中に全部見え、見出しの上が二重に空かない`, bad === '', bad); }
+      // 320×568(初代 SE)に切り欠きは無いので、ここだけ時計の帯 20px で測り、すぐ元へ戻す
+      if (REFRESH && !rot) { const se = w <= 340 ? { top: 20, bottom: 0, left: 0, right: 0 } : null; if (se) { await setSafeArea(page.context(), page, se); await page.waitForTimeout(400); }
+        const bad = await page.evaluate(measureReady, se || sa); if (se) { await setSafeArea(page.context(), page, sa); await page.waitForTimeout(400); } check(`${name}: 難易度えらびの「準備完了」と札が、切り欠きを除いた画面の中に全部見え、見出しの上が二重に空かない`, bad === '', bad); }
       await page.locator('[data-rhythm-multi-ready]').click({ force: true, timeout: 15000 });
       // ライブが始まり、演奏の画面へ入ったら、自分の結果を知らせる。助手の結果もそこで出る
       await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]'), null, { timeout: 90000 });
