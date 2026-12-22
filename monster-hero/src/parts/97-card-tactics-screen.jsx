@@ -522,15 +522,20 @@ const CardTacticsScreen = ({ db, decks, point = 0, onPay, onBack, share = null, 
   const ownCount = CARD_TACTIC_CARDS.filter((c) => cardTacticsOwns(t, c.id)).length;
   const frameTabs = [{ k: 'base', label: '基本', icon: '⭐', sub: `${f.base.filter(Boolean).length}/${open.base}` }, { k: 'breeder', label: 'ブリーダー', icon: '🧑', sub: `${f.breeder.length}/${open.breeder}枚` },
     ...[0, 1, 2].map((i) => ({ k: i, label: (monOf(i) || {}).name || ['左のモンスター', '真ん中のモンスター', '右のモンスター'][i], mon: monOf(i), sub: `${f.mons[i].length}/${open.mon}枚` }))];
-  return (
-    <div data-mh-screen data-card-tactics className={SCREEN_SHELL_CLASS}>
-      <ScreenHead title={screenTitle} accent="text-amber-200" onBack={onBack} note={(share ? cardShareOpen() : cardTacticsOpen()) ? '' : '作っている途中(デバッグ)'}/>
-      <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
-        <div data-card-tactics-level className={`${SCREEN_PANEL_CLASS} py-2`}>
+  const levelBox = (
+    <>
           <PlayerRankBadge kind="card" rank={lv} size="sm"/>
           <div className="mt-1"><PlayerRankGauge kind="card" info={{ rank: lv, into: data.info.into, need: data.info.need }}/></div>
           {nextF && <p className="mt-1 text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{`次はランク${nextF.at}で${[nextF.base ? `基本${nextF.base}枚目` : '', nextF.breeder ? `ブリーダーに${nextF.breeder}枚目` : '', nextF.mon ? `各モンスターに${nextF.mon}枚目` : ''].filter(Boolean).join('・')}が開く`}</p>}
-        </div>
+    </>
+  );
+  return (
+    <div data-mh-screen data-card-tactics className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title={screenTitle} accent="text-amber-200" onBack={onBack} note={(share ? cardShareOpen() : cardTacticsOpen()) ? '' : '作っている途中(デバッグ)'}/>
+      {/* 横の低い画面では、カードランクの札を空いている左の列へ出す(新しい見た目の時だけ。中の札とは CSS でどちらか1つだけ見せる) */}
+      {homeRefreshOn() && <CardTacticLevelSide>{levelBox}</CardTacticLevelSide>}
+      <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
+        <div data-card-tactics-level className={`${SCREEN_PANEL_CLASS} py-2${homeRefreshOn() ? ' tcl-in' : ''}`}>{levelBox}</div>
         <div className="flex gap-1">
           {!listOnly && [...(share ? [['register', '登録']] : []), ['build', '組む'], ['list', `持っている ${ownCount}/${CARD_TACTIC_CARDS.length}`]].map(([k, l]) => (
             <button key={k} type="button" data-card-tactics-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); }}

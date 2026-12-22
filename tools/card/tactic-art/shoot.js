@@ -89,6 +89,12 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       await ctx.close(); return;
     }
     if (only.includes('screen')) { await openScreen(); await shot('screen'); await page.evaluate(() => { const t = document.querySelector('#__t [data-card-tactic]').closest('.mh-scroll'); t.scrollTop = 1500; }); await shot('screen-down'); if (on) { await page.evaluate(() => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[3].click()); await shot('screen-mon'); } }
+    if (only.includes('slots')) { // デッキ登録の「基本カード」の3枠(1枚目は入り・2枚目も入り・3枚目は鍵か空き)
+      await page.evaluate(() => { const rand = cardAiSeededRand('slots'); const D = { ...cardAiBuildDeck(CARD_BATTLE_DATA, 'mua', 'normal', rand), id: 'dA', name: 'デッキA' }; const col = {}; [...D.monsters, ...D.cards].forEach((n) => { col[n] = 9; }); const own = {}; CARD_TACTIC_CARDS.forEach((c) => { own[c.id] = 1; });
+        const fr = cardTacticNormalizeFrames({}); fr.base = ['tGuard', 'tBig', null]; localStorage.setItem('mh_card_tactics_v1', JSON.stringify({ ...cardNormalizeTactics(null), own, frames: fr, xp: 99999 }));
+        __show(React.createElement(CardDeckRegister, { db: CARD_BATTLE_DATA, decks: { v: 1, active: 'dA', decks: [D] }, collection: col, onBack() {} }), false); });
+      const T = (q) => page.locator(`#__t ${q}`); await T('[data-card-reg-deck="dA"]').click(); await T('[data-card-reg-next]').click(); await T('[data-card-reg-style="custom"]').click(); await T('[data-card-reg-base-slot="0"]').waitFor(); await T('[data-card-reg-base-slot="0"]').scrollIntoViewIfNeeded(); await shot('slots');
+    }
     if (only.includes('windows')) { // セットで選ぶ窓・かけらで選ぶ窓・パックの中身
       const put = (n) => page.evaluate((n) => { const own = {}; CARD_TACTIC_CARDS.forEach((c, i) => { if (c.start || i % 5 < 3) own[c.id] = 1 + (i % 4); }); const t = { ...cardNormalizeTactics(null), own }; const c = React.createElement, f = () => {};
         __show(n === 'picker' ? c(CardTacticPicker, { db: CARD_BATTLE_DATA, tactics: t, cat: 'cond', title: '条件カードを選ぶ', onPick: f, onClose: f }) : n === 'contents' ? c(CardTacticPackContents, { t, onClose: f })

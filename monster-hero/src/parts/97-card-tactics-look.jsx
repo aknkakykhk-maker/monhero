@@ -131,8 +131,11 @@ button.tcc{cursor:pointer}button.tcc:active{transform:translateY(2px)}
 ${rfLand('R .tcd{flex-direction:row;max-width:620px;gap:18px;justify-content:center}R .tcd-card{width:min(230px,calc((var(--tcv) - 34px)*5/7))}R .tcd-side{flex:1 1 0;min-width:0}')}
 /* 1番低い横画面は、長い効果の文がカードに入らないので、右の説明に出す */
 ${rfLand('R .tcd .tcc-desc{display:none}R .tcd-side .tcd-desc{display:block;font-size:12px;color:#fff}R .tcd .tcc[data-size="big"] .tcc-body{min-height:26%;justify-content:center}', 360)}
+/* 横の低い画面で左の列に出す、カードランクの札 */
+.tcl-side{display:none}
+${rfLand('R .tcl-side{display:block;align-self:start}R .tcl-in{display:none}')}
 /* 種類の札 */
-.tcg-tabs{position:sticky;top:0;z-index:5;margin:0 -4px 6px;padding:3px 4px 7px;background:#12241d;box-shadow:0 4px 6px -2px #0009}
+.tcg-tabs{position:sticky;top:0;z-index:5;margin:0 -4px 6px;padding:3px 4px 7px;background:var(--ct-bar,#12241d);box-shadow:0 4px 6px -2px #0009}
 .tcg-tabs,.tcg-tabrow{gap:5px!important}
 :is(.tcg-tabs,.tcg-tabrow)>button{min-width:0;padding-left:0;padding-right:0}
 .tcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -309,3 +312,5 @@ const CardTacticCatList = ({ cards, face, countOf, start = 'cond', scroll = fals
     </div>
   );
 };
+// 横の低い画面だけ、左の列に出すカードランクの札
+const CardTacticLevelSide = ({ children }) => { cardTacticLookStyle(); return <div className={`tcl-side ${SCREEN_PANEL_CLASS} py-2`}>{children}</div>; };
