@@ -15677,7 +15677,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // afterMovie: ムービーを見せ終えたあと。画面は溜め・技名を省いて、すぐ味方の枠へ当てる
         // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
         //   ★読むだけで、戦いの状態は変えない。雷纏の抽選だけは、ここで引いた値を下の受ける処理でそのまま使う(引く回数と使い方は同じ)
-        let foeThunderRolls = null;
+        let foeDodged = null;
         const foeBoost = !movieShown && motionEnemyId && Array.isArray(aimedSlots) && aimedSlots.length && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
           ? (()=>{
             const rolls={}, results=aimedSlots.map(slotIdx=>{
@@ -15689,7 +15689,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               if(slotIdx===defenseSlot&&(isReflect||isAbsorb)) return isReflect?'reflect':'absorb';
               return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
             });
-            foeThunderRolls=rolls;
+            foeDodged=(slotIdx)=>rolls[slotIdx]<tacticsExThunderDodgeNow(slotIdx);
             return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: aimedSlots.slice(), results, ms: fxMs, msOf: battleMs });
           })() : null;
         setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
@@ -15831,7 +15831,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               }
               const exDodge=tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist);
               // ★ライガーの雷纏: 雷の数ぶん(1つ5%)、狙われた攻撃を確率で回避する
-              const thunderDodge=(foeThunderRolls&&Number.isFinite(foeThunderRolls[slotIdx])?foeThunderRolls[slotIdx]:Math.random())<tacticsExThunderDodgeNow(slotIdx);
+              const thunderDodge=foeDodged?.(slotIdx)??Math.random()<tacticsExThunderDodgeNow(slotIdx);
               // ★ザンの「血踊」は、回避した数を数える(連撃が1回ずつ増える)
               if(exDodge) commitTacticsExState(recordTacticsExDodge(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now));
               // ★ゴーストの「オフリィアボイド」: 完全回避が残っていれば、狙われた攻撃をかわして1つ使う。

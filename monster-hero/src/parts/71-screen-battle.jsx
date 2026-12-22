@@ -2472,7 +2472,7 @@ function BattleScreen({
   }, [mooBossNow, enemy?.id, tacticsNewLayout]);
   // 横向きのときの位置と大きさは CSS の変数で渡し、[data-moo-land] の CSS が上書きする(70-bootstrap.jsx)
   const mooLandVars = mooLand ? { '--moo-land-x': `${mooLand.x}px`, '--moo-land-y': `${mooLand.y}px`, '--moo-land-size': `${mooLand.size}px` } : null;
-  const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
+  const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(foeBoostNow ? foeBoostNow.act : enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
   // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、敵の丸枠に絵文字を重ねず、エフェクトの絵をはじけさせる
   const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
   const emFxStyle = emSpec && emSpec[2] && !renewEnemyFx ? { '--em-e': JSON.stringify(emSpec[2]) } : undefined;
