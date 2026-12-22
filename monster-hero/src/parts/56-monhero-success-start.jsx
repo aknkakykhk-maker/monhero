@@ -277,7 +277,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
             <div className="msx-md-art">
               {/* 名前を付けていない子は「スネグーラチカ / Lv.3・スネグーラチカ」と同じ名前が2行になっていたので、下の行の種の名前を落とす(2026-11-20 r1119-033 育-41) */}
               <div className="nm">{head ? <span className="msx-md-head">{head}</span> : null}{(() => { const nm0 = name || msxMonName(species); const sb = sub && typeof sub === 'string' && sub.endsWith(`・${nm0}`) ? sub.slice(0, -(nm0.length + 1)) : sub; return sb ? <small>{sb}</small> : null; })()}</div>
-              {art || <img src={msxMonImg(species)} alt=""/>}
+              {art || <img src={msxMonImg(species)} style={monsterArtStyle(msxMonImg(species))} alt=""/>}
               {/* 総合力は絵の下端に重ねる(左の列の背を足さない。2026-12-04 社長の配置案) */}{power != null ? <div className="pw ov" data-msx-md-power><small>総合力</small><b>{msxFmt(power)}</b>{rank ? <i className={msxRankCls(rank)}>{rank}</i> : null}{gradeLabel ? <i className="msx-md-grade">{gradeLabel}</i> : null}</div> : null}
             </div>
             <div className="msx-md-panel">
@@ -715,7 +715,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       {/* 名前と染色の画面だけで使う。染めるのは変身後の色なので、変身前の姿がある子(フロリエル)も変身後の絵で見せる */}
       {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
         ? <span className="mon" style={{ bottom: style.mb, height: style.h }}><DyedMonsterImage baseId={species} src={msxDyeImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-        : <img className="mon" src={msxDyeImg(species)} alt="" style={{ bottom: style.mb, height: style.h }}/>}
+        : <img className="mon" src={msxDyeImg(species)} alt="" style={monsterArtStyle(msxDyeImg(species), { bottom: style.mb, height: style.h })}/>}
       {inner}
     </div>
   );
@@ -756,7 +756,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
           <img className="bg" src={msxSceneBg(1).bg} alt=""/>
           {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
             ? <span className="mon"><DyedMonsterImage baseId={species} src={msxMonImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-            : <img className="mon" src={msxMonImg(species)} alt=""/>}
+            : <img className="mon" src={msxMonImg(species)} style={monsterArtStyle(msxMonImg(species))} alt=""/>}
         </div>
         <div className="v-p1info">
           <div className="v-p1hd"><b className="nm">{fromMon && fromMon.nick ? fromMon.nick : msxMonName(species)}</b><button type="button" className="msx-dt-more" data-msx-detail-open onClick={() => setDetail(true)} data-ki={msxKiOf('🔍')}>{msxKiSplit('🔍 詳しく').t}</button></div>
@@ -930,7 +930,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <div className="gr" style={{ left: '36%', bottom: 'calc(16% - 5px)' }}/>
         {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
           ? <span className="mon" style={{ left: '36%', bottom: '16%', height: '62%' }}><DyedMonsterImage baseId={species} src={msxMonImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-          : <img className="mon" src={msxMonImg(species)} alt="" style={{ left: '36%', bottom: '16%', height: '62%' }}/>}
+          : <img className="mon" src={msxMonImg(species)} alt="" style={monsterArtStyle(msxMonImg(species), { left: '36%', bottom: '16%', height: '62%' })}/>}
         <span className="v-nm" style={{ left: '36%', bottom: 6 }}>{name}{name !== msxMonName(species) ? <small>{msxMonName(species)}</small> : null}</span>
         <img src={msxBody(aid, 'happy')} alt="" style={{ position: 'absolute', right: '-4%', bottom: 0, width: '50%', height: '78%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
       </div>

@@ -250,7 +250,7 @@ function MsxTrainResFx({ run, o, layer }) {
   const team = s && Array.isArray(s.team) ? s.team : [];
   const thumb = (sp) => (typeof msxMonThumb === 'function' ? msxMonThumb(sp) : typeof msxMonImg === 'function' ? msxMonImg(sp) : '');
   // リボンの顔は切り取り方式で出す(染色も全身絵から焼く)。部品が無いときは今までどおり顔アイコンの絵
-  const faceNode = (sp, colors) => (!sp || !thumb(sp) ? null : (typeof MsxMonFace === 'function' ? <MsxMonFace species={sp} colors={colors}/> : <img src={thumb(sp)} alt=""/>));
+  const faceNode = (sp, colors) => (!sp || !thumb(sp) ? null : (typeof MsxMonFace === 'function' ? <MsxMonFace species={sp} colors={colors}/> : <img src={thumb(sp)} style={monsterArtStyle(thumb(sp))} alt=""/>));
   const faces = [faceNode(s && s.species, run && run.colors)].concat(tags.filter((i) => Number.isInteger(i) && team[i]).slice(0, 3).map((i) => faceNode(team[i].species, team[i].colors)));
   if (tags.includes('aid') && typeof msxFace === 'function' && s) { const af = msxFace(s.aid, 'happy'); if (af) faces.push(<img src={af} alt=""/>); }
   const tagPct = Number.isFinite(card.tag) ? Math.round(card.tag * 100) : 0;
