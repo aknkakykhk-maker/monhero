@@ -61,7 +61,7 @@
 
 | 技 | 見せ場の時刻 | いまの音(仮) |
 | --- | --- | --- |
-| カワズモー「大回転落とし」 | **470** 相手を持ち上げる<br>**750** ジャンプして回り始める<br>**1010** 回りながらいちばん高く(1520 で破れ、**1840** に地面へ落ちる。落ちる音は戦いの側) | 0 se-ms-cut-rise ×0.7<br>470 se-bt-swing ×0.9<br>690 se-bt-swing ×0.9<br>910 se-bt-swing ×0.8<br>1010 se-ms-strike-l ×1 |
+| カワズモー「大回転落とし」 | **470** 相手を持ち上げる<br>**750** ジャンプして回り始める<br>**1010** 回りながらいちばん高く(1520 で破れ、**1840** に地面へ落ちる。落ちる音は戦いの側。音は枝 `claude/ex-se-samples` の `0094d3c3`・社長の返事はこれから) | 0 se-ms-cut-rise ×0.7<br>470 se-bt-swing ×0.9<br>690 se-bt-swing ×0.9<br>910 se-bt-swing ×0.8<br>1010 se-ms-strike-l ×1 |
 | メタルナー「宙ポン拳」 | **480** 拳1<br>**690** 拳2<br>**950** 最後の拳 | 0 se-ms-cut-rise ×0.7<br>480 se-bt-jab ×1<br>690 se-bt-punch ×1<br>950 se-ms-strike-l ×1 |
 | イナリ「にゃんぷうき」 | **480** 風が巻く<br>**750** 強まる<br>**1010** いちばん強い | 0 se-ms-cut-rise ×0.7<br>480 se-xmas-gust ×0.9<br>750 se-xmas-wind-gust-long ×0.7<br>1010 se-bt-plant-hit ×0.9 |
 | コイノボリ「キングウェーブ」 | **480** 波が立ち上がる<br>**750** 背たけをこえる<br>**1030** 押し寄せる | 0 se-ms-cut-rise ×0.7<br>480 se-ms-water ×0.9<br>750 se-bt-water-hit ×0.9<br>1030 se-ms-water ×1 |
