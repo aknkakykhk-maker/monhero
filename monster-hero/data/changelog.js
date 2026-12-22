@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-22 20:41", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-22 23:36", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
     items:[
