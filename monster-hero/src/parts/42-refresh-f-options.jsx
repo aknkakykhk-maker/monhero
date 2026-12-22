@@ -183,6 +183,12 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   // 前の名前(レーンカバーなど)でも見つかる。最初の画面の8つも、探した時は出す
   const found = word || changedOnly ? [...tops, ...all].filter((r) => !changedOnly || r.changed)
     .filter((r) => !word || [r.name, r.old, r.hint, r.shelf, typeof r.row.description === 'string' ? r.row.description : ''].some((t) => rbtoPlain(t).includes(word))) : null;
+  // 開いた行が下のボタンに隠れたら、見える所まで送る(回した画面でもずれないよう、送る量は欄の中の位置から出す)
+  React.useLayoutEffect(() => {
+    const list = listRef.current, li = list && openRow ? list.querySelector('li[data-open]') : null; if (!li) return;
+    const topAt = li.offsetTop - list.offsetTop, end = topAt + li.offsetHeight + 8;
+    if (end > list.scrollTop + list.clientHeight) list.scrollTop = Math.min(topAt - 8, end - list.clientHeight);
+  }, [openRow, helpRow, page]);
   const go = (next) => { setPage(next); setOpenRow(''); setHelpRow(''); setSheet(false); if (next === 'top') { setQuery(''); setChangedOnly(false); } try { listRef.current?.scrollTo({ top: 0 }); } catch (_) {} try { if (typeof MH_PAGE_OFFSET_GUARD !== 'undefined') MH_PAGE_OFFSET_GUARD.check(); } catch (_) {} };
   const back = () => { if (sheet) { setSheet(false); return; } if (top) { onBack(); return; } go(page === 'shelves' ? 'top' : 'shelves'); };
   const shelf = shelves.find((x) => x.id === page), pageTitle = top ? 'オプション' : shelf ? shelf.name : 'くわしい設定';
@@ -246,7 +252,7 @@ ${O} .rbto-value{flex:none;min-width:86px;min-height:46px;padding:0 12px 4px;bor
 ${O}>.rbto-mid{flex:1 1 0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;min-height:0;padding:6px 6px}
 ${O} .rbto-frame{position:relative;flex:none;overflow:hidden;background:#05030c;box-shadow:0 0 0 2px #05030c,0 0 0 5px #c08d33,0 0 0 6px #f4d27c,0 8px 16px #000a}${O} .rbto-hold{position:absolute}
 ${O} .rbto-live{position:absolute;left:0;top:0;display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0;contain:layout paint size;--mh-sa-top:0px;--mh-sa-bottom:0px;--mh-sa-left:0px;--mh-sa-right:0px}${O} .rbto-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}${O} .rbto-live>main{position:relative;z-index:1}
-${O} .rbto-cover{position:absolute;inset:0;z-index:99999}${O} .rbto-live [data-rhythm-option-preview-panel]{display:none!important}${O} .rbto-live [data-rhythm-loading]{visibility:hidden}
+${O} .rbto-cover{position:absolute;inset:0;z-index:99999}${O} .rbto-live [data-rhythm-option-preview-panel]{display:none!important}${O} .rbto-live [data-judgment=""]{visibility:hidden}
 ${O} .rbto-pm{flex:none;display:grid;place-items:center;width:62px;height:118px;padding:0 0 4px;color:#fff2c9;font-size:38px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-shadow:0 2px 2px #000a;${rfbPlate('#6d5cba', 150, 40, 'gold')}}
 ${rfbOf(`${O} `, ['.rbto-pm:active', '.rbto-stones>button:active', '.rbto-more:active', '.rbto-save:active', '.rbto-back:active', '.rbto-chip:active'])}{filter:brightness(.86);transform:translateY(2px)!important}${O} .rbto-pm:disabled{filter:grayscale(.8) brightness(.55)}
 /* 8つの石 */
