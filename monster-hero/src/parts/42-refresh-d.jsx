@@ -160,7 +160,9 @@ ${RF_H} .mh-rite [data-rite="dim"]{background:#040a10;opacity:0}
 ${RF_H} .mh-rite [data-rite="foot"]{top:auto;height:48%;background:linear-gradient(#07100d00,#07100df2 48%);opacity:0}
 ${RF_H} .mh-rite [data-rite="flash"]{background:#fff6dc;opacity:0}
 ${RF_H} .mh-rite [data-rite="mon"]{max-width:none;object-fit:contain;object-position:50% 100%;transform-origin:50% 60%;opacity:0}
-${RF_H} .mh-rite canvas[data-white]{display:block;width:100%!important;height:100%!important}
+/* 立ち絵の真ん中は monsterArtStyle がそろえる。ここでは下合わせだけを伝える */
+${RF_H} :is(.mh-rite,.mh-enh-mon,[data-masu-register-art]){--mh-art-py:100%}
+${RF_H} .mh-rite canvas[data-white]{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 ${RF_H} .mh-rite [data-rite="shade"]{border-radius:50%;background:radial-gradient(closest-side,#000d,#0000);opacity:0}
 ${RF_H} .mh-rite-result{left:0;right:0;bottom:0;width:min(420px,100%);margin:0 auto;padding:0 14px calc(12px + env(safe-area-inset-bottom))}
 ${RF_H} .mh-rite-name{position:relative;z-index:1;display:flex;align-items:baseline;gap:8px;width:max-content;max-width:92%;margin:0 auto -14px;padding:6px 20px;border:3px solid transparent;border-radius:12px;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;font-weight:900;line-height:1.35;white-space:nowrap}
@@ -193,7 +195,7 @@ ${RF_H} .mh-temple-win button{border:2px solid transparent;border-radius:12px;fo
 ${RF_H} .mh-temple-win button:last-child{border-width:3px;font-size:16px;color:#2f1b02;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f}
 /* モンスターの絵・オーラ・★・題字 */
 ${RF_H} .mh-rite :is([data-rite="mon"],[data-rite="sub"]){transform-origin:50% 48%}
-${RF_H} .mh-rite div:is([data-rite="mon"],[data-rite="sub"]) :is(img,canvas){object-position:50% 100%!important}
+${RF_H} .mh-rite div:is([data-rite="mon"],[data-rite="sub"]) :is(img,canvas){object-position:50% 100%}
 ${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"]){transform-origin:50% 80%;opacity:0}
 ${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"])>canvas{position:absolute;left:-4%;top:-96%;width:108%;height:210%}${RF_H} .mh-rite [data-rite="aura-to"]>canvas{-webkit-mask-image:linear-gradient(#0000,#000 16%);mask-image:linear-gradient(#0000,#000 16%)}
 ${RF_H} .mh-rite [data-rite="star"]{font-size:64px;line-height:1;opacity:0;filter:drop-shadow(0 0 9px #ffb52e) drop-shadow(0 3px 0 #6b430f)}
