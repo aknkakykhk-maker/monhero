@@ -3,26 +3,35 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { decide, running, bypassed, wait, parse, release, empty, TurnStop, LIMIT } = require('./ci-turn');
+const { decide, running, bypassed, wait, parse, release, clash, empty, TurnStop, CAP } = require('./ci-turn');
 const MIN = 60000, T = Date.parse('2026-12-22T03:00:00Z');
 const run = (head_branch, event = 'pull_request', more = {}) => ({ head_branch, event, status: 'in_progress', head_sha: 'x', run_started_at: new Date(T - MIN).toISOString(), created_at: new Date(T - MIN).toISOString(), run_attempt: 1, ...more });
 const me = (ref, kind = 'ふつう') => ({ ref, sha: 'sha-' + ref, kind });
-const live = (refs = [], main = false) => ({ refs, main });
+const live = (used = {}, main = false) => ({ used, main });
+const FULL = { a: 6, b: 6, c: 6 };
 
-// 3本まで・公開の間は待つ・自分の検査と入れ替わるだけなら待たない
-assert.equal(LIMIT, 3);
-assert.ok(decide(empty(T), live(['a', 'b']), me('n'), T).go);
-assert.match(decide(empty(T), live(['a', 'b', 'c']), me('n'), T).why, /3本/);
-assert.match(decide(empty(T), live([], true), me('n'), T).why, /公開/);
-assert.ok(!decide(empty(T), live([], true), me('n', '急ぎ'), T).go, '急ぎも公開は待つ');
-assert.ok(decide(empty(T), live(['a', 'b', 'n'], true), me('n'), T).go);
+// 検査は18台まで・公開中でも収まるなら始める・2台はいつも空く
+assert.equal(CAP, 18);
+assert.ok(decide(empty(T), live({ a: 6, b: 6 }), me('n'), T).go);
+assert.match(decide(empty(T), live({ a: 6, b: 6, c: 1 }), me('n'), T).why, /13台.*1番目で6台/);
+assert.ok(decide(empty(T), live({ a: 6 }, true), me('n'), T).go, '公開中でも空いていれば始める');
+assert.ok(decide(empty(T), live({ a: 1, b: 1, c: 1, d: 1 }), me('n'), T).go, '終わりかけなら4本目も入る');
+assert.ok(!decide(empty(T), live(FULL), me('n', '急ぎ'), T).go, '急ぎも空きは待つ');
+// 回し直しは、落ちた仕事の数だけ
+assert.ok(decide(empty(T), live({ a: 6, b: 6, c: 5 }), { ...me('n'), cost: 1 }, T).go);
+assert.ok(!decide(empty(T), live({ a: 6, b: 6, c: 5 }), { ...me('n'), cost: 2 }, T).go);
+// 自分の検査と入れ替わるときは列を待たない。ただし収まらなければ待つ
+let q = decide(empty(T), live(FULL), me('first'), T).table;
+assert.ok(decide(q, live({ a: 6, b: 6, n: 1 }), me('n'), T).go);
+assert.ok(!decide(q, live({ ...FULL, n: 1 }), me('n'), T).go);
+assert.ok(!decide(q, live({ a: 6, b: 6 }), me('n'), T).go, '先頭の人の分を取ってしまう');
 
-// 空いた瞬間に一斉に送らない: 1つ空いたら先頭だけ。許可した分は、検査が現れる前でも1本に数える
+// 空いた瞬間に一斉に送らない: 1本分空いたら先頭だけ。許可した分は、検査が現れる前でも使っていると数える
 let t = empty(T);
-for (const [i, w] of [me('one'), me('two'), me('batch', 'まとめ'), me('fast', '急ぎ')].entries()) t = decide(t, live(['a', 'b', 'c']), w, T + i).table;
+for (const [i, w] of [me('one'), me('two'), me('batch', 'まとめ'), me('fast', '急ぎ')].entries()) t = decide(t, live(FULL), w, T + i).table;
 const order = [];
 for (let round = 0; round < 4; round++) {
-  const busy = live(['a', 'b'], false), at = T + MIN + round * 6 * MIN;
+  const busy = live({ a: 6, b: 6 }), at = T + MIN + round * 6 * MIN;
   t['並び'].forEach(w => { w['知らせ'] = at; });
   const kinds = { fast: '急ぎ', batch: 'まとめ' };
   let passed = 0;
@@ -31,22 +40,26 @@ for (let round = 0; round < 4; round++) {
     t = d.table;
     if (d.go) { order.push(ref); passed++; }
   }
-  assert.equal(passed, 1, '1つの空きに2本が進んだ');
+  assert.equal(passed, 1, '1本分の空きに2本が進んだ');
 }
 assert.deepEqual(order, ['fast', 'batch', 'one', 'two']);
 
 // 途中で消えた会話は飛ばす。打ち直せば元の順番に戻る
-t = decide(empty(T), live(['a', 'b', 'c']), me('gone'), T).table;
-assert.ok(!decide(t, live(['a', 'b']), me('next'), T + 5 * MIN).go);
-t = decide(t, live(['a', 'b', 'c']), me('next'), T + 13 * MIN).table;
-assert.ok(decide(t, live(['a', 'b']), me('next'), T + 13 * MIN).go);
-t = decide(t, live(['a', 'b', 'c']), me('gone'), T + 14 * MIN).table;
-assert.ok(!decide(t, live(['a', 'b']), me('next'), T + 14 * MIN).go, '元の順番に戻っていない');
+t = decide(empty(T), live(FULL), me('gone'), T).table;
+assert.ok(!decide(t, live({ a: 6, b: 6 }), me('next'), T + 5 * MIN).go);
+t = decide(t, live(FULL), me('next'), T + 13 * MIN).table;
+assert.ok(decide(t, live({ a: 6, b: 6 }), me('next'), T + 13 * MIN).go);
+t = decide(t, live(FULL), me('gone'), T + 14 * MIN).table;
+assert.ok(!decide(t, live({ a: 6, b: 6 }), me('next'), T + 14 * MIN).go, '元の順番に戻っていない');
 
-// 壊れて残った回は数えない。main 以外への push・夜の検査は公開に数えない
+// 壊れて残った回は数えない。夜の検査は台に数え、公開には数えない
 const old = new Date(T - 200 * MIN).toISOString();
-assert.deepEqual(running([run('a'), run('a'), run('old', 'pull_request', { run_started_at: old }), run('main', 'schedule'), run('main', 'push', { run_started_at: old }), run('done', 'pull_request', { status: 'completed' })], T), { main: false, refs: ['a'] });
-assert.ok(running([run('main', 'push', { status: 'queued' })], T).main);
+const jobs = (...st) => st.map(status => ({ status }));
+assert.deepEqual(running([run('a', 'pull_request', { jobs: jobs('completed', 'queued', 'in_progress') }), run('a', 'pull_request', { jobs: jobs('completed') }), run('new'), run('end', 'pull_request', { jobs: jobs('completed') }),
+  run('old', 'pull_request', { run_started_at: old }), run('main', 'schedule', { id: 7, jobs: jobs('queued', 'in_progress') }), run('main', 'push', { run_started_at: old }), run('done', 'pull_request', { status: 'completed' })], T),
+  { main: false, used: { a: 2, new: 6, end: 1, '夜の検査 7': 2 } });
+const pub = running([run('main', 'push', { status: 'queued' })], T);
+assert.ok(pub.main && !Object.keys(pub.used).length, '公開の分は18台に数えない');
 
 // 作り物の世界で待つ
 function world({ runs, broken = false, clash = 0 }) {
@@ -58,15 +71,15 @@ function world({ runs, broken = false, clash = 0 }) {
     put: (next, from) => { if (clash-- > 0) throw Error('先にほかの人が更新しました'); assert.equal(from, sha); table = next; sha++; },
     io() { return { now: this.now, sleep: this.sleep, log: s => log.push(s), runs: this.runs, get: this.get, put: this.put }; } };
 }
-let w = world({ runs: m => m < 8 ? [run('main', 'push')] : [run('a')], clash: 2 });
+let w = world({ runs: m => m < 8 ? ['a', 'b', 'c'].map(b => run(b)) : [run('a')], clash: 2 });
 wait(me('n'), w.io());
-assert.ok(w.minutes() >= 8 && w.minutes() < 9.5, `公開が終わってすぐ進む(${w.minutes()}分)`);
+assert.ok(w.minutes() >= 8 && w.minutes() < 9.5, `空いてすぐ進む(${w.minutes()}分)`);
 assert.equal(w.table['許可'][0]['先端'], 'sha-n');
 assert.equal(w.table['並び'].length, 0);
 assert.ok(w.writes() <= 4, `書き込みは並ぶ・知らせ・進むだけ(${w.writes()}回)`);
 release(me('n'), w.io());
 assert.ok(w.table['許可'][0]['取消']);
-assert.ok(decide(w.table, live(['a', 'b']), me('z'), w.now()).go, '送れなかった分の空きが戻らない');
+assert.ok(decide(w.table, live({ a: 6, b: 6 }), me('z'), w.now()).go, '送れなかった分の空きが戻らない');
 // 30分で必ず止まって知らせる(見ている先が壊れても永久に待たない)
 w = world({ runs: m => ['a', 'b', 'c'].map(r => run(r, 'pull_request', { run_started_at: new Date(T + m * MIN).toISOString() })) });
 assert.throws(() => wait(me('n'), w.io()), e => e instanceof TurnStop && /30分/.test(e.message) && /窓口/.test(e.message));
@@ -88,10 +101,16 @@ assert.deepEqual([m.total, m.missed, m.list.map(x => x.ref)], [4, 2, ['a2', 'b']
 assert.equal(parse(['push', '題', '--urgent', '期限']).kind, '急ぎ');
 for (const bad of [['push', '--urgent'], ['rerun'], ['rerun', 'x'], ['--no'], ['other']]) assert.throws(() => parse(bad), TurnStop, bad.join(' '));
 
+// main とぶつかる枝を見分ける。判断できない失敗では止めない
+const fail = (status, stdout) => () => { throw Object.assign(Error('x'), { status, stdout }); };
+assert.deepEqual(clash('s', () => 'a'.repeat(40)), []);
+assert.deepEqual(clash('s', fail(1, 'a'.repeat(40) + '\ntools/a.js\nb.md\n\nCONFLICT (content): x\n')), ['tools/a.js', 'b.md']);
+assert.deepEqual(clash('s', fail(128, '')), []);
+
 // 送る道具が、送る前に必ずこの順番を通る
 const src = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const push = src('ship.js').match(/\nfunction push\([\s\S]*?\n}\n/)[0];
 assert.ok(push.indexOf('ciTurn.wait(') > 0 && push.indexOf('ciTurn.wait(') < push.indexOf("['push'"), 'ship が順番を通らずに送る');
 const make = src('merge-batch.js').split('if (!make)')[1];
 assert.ok(make.indexOf('ciTurn.wait(') > 0 && make.indexOf('ciTurn.wait(') < make.indexOf("'push'"), 'merge-batch が順番を通らずに送る');
-console.log('OK: 検査の順番(3本まで・公開の間は待つ・1つの空きに1本・急ぎとまとめが先・30分で知らせる・通さなかった push を数える)');
+console.log('OK: 検査の順番(18台まで・公開中も収まれば進む・1本分の空きに1本・急ぎとまとめが先・30分で知らせる・通さなかった push を数える)');

@@ -4,6 +4,7 @@
 //
 //   node tools/card/card-pvp-browser-check.js
 //   run-checks-timeout: 1200(⑰⑮⑭ で、端末が止まる・相手が抜けるのを本当の時間で待つ。合わせて10分を超える)
+//   --part hajime(①〜⑬)/ sagasu(⑯⑲⑱⑧〜⑪)/ modoru(⑰)/ nukeru(⑳⑭㉑)/ tomaru(⑮) を付けると、その場面だけ
 //   SHOT_DIR=<フォルダ> を付けると、2つの画面の写真を残す(自分の番・あいての番・守りの番・結果)
 //
 // ★外へはつながない。WebSocket を偽物に差し替え、2台のページのあいだを Node が中継する(window.__fakeWsRelay → 全部のページの __fakeWsRecv)。
@@ -14,7 +15,7 @@
 //   ③ 最後まで戦えて、片方が勝ち・片方が負け
 //   ④ 終わってから山札を見せ合って、両方で「正しく終わった」になる
 //   ⑤ 実行時エラーが無い・保存は mh_card_* 以外を書き換えない(マルチは何も保存しない)
-//   ⑥ 区切り2: 持ち時間が出る・定型のチャットが相手の吹き出しに出る・電波が切れても戻って最後まで遊べる(相手には「相手の電波が途切れています」)・
+//   ⑥ 区切り2: 持ち時間が出る・定型のチャットが相手の吹き出しに出る・電波が切れても戻って最後まで遊べる(相手には「相手が電波切れ」)・
 //      終わったら報酬(カードポイント・クイック周回)が出て、カードポイントが増える
 //   ⑦ 区切り3: 「だれとでも」で2台が受付から出会い、最後まで戦える(待っている人数が出る)・終わったら2台とも強さの点数へ、同じ試合の結果を届ける
 //      (本物の表には送らない。検査は Supabase を偽物にして、届いた中身だけを見る。window.__mhCardPvpRankTest)
@@ -35,7 +36,7 @@
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 8938;
+let PORT = 0; // 空いているポートを使う(小分けが同時に回っても取り合わない)
 const SHOT = process.env.SHOT_DIR || '';
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
@@ -43,7 +44,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 // ページの中の偽の WebSocket(topic ごとに、Node の中継で全部のページへ配る。Realtime と同じく自分にも返す)
 const FAKE_WS = () => {
   // __fakeWsDrop(ms) … いまのつながりを切り、ms のあいだは新しくつながらない(電波が切れたふり)
@@ -100,6 +101,10 @@ const closeRankFx = async (page) => {
 };
 // マルチの入口で相手を決めるボタンを押し、続くデッキ選びで「対戦へ」を押す(2026-10-30 社長「相手を選んだあとにデッキ選択」。前に使ったデッキが選ばれている)
 const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); await page.locator('[data-card-deck-pick-go]').click({ timeout: 10000 }); };
+
+// CI では場面で5つに分ける(1本で14分かかり、いちばん遅い台をこれ1本が決めていた)。どの分も、2台の起動と①②から始める
+const parts = require('../ci/parts').pick(['hajime', 'sagasu', 'modoru', 'nukeru', 'tomaru']);
+const on = (name) => parts.includes(name);
 
 (async () => {
   let chromium;
@@ -215,11 +220,15 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     let resultVisible = await A.locator('[data-card-top="result"]').count();
     if (resultVisible) await A.getByRole('button').filter({ hasText: /トップ/ }).first().click().catch(() => {});
     const enabled = await toLobby(A);
+    const firstMatch = on('hajime') || on('modoru') || on('nukeru') || on('tomaru'); // 合言葉の部屋の1戦から始める場面
+    let code = '';
+    if (firstMatch) {
     await pvpGo(A, '[data-card-pvp-create]');
     await A.locator('[data-card-pvp="waiting"]').waitFor({ timeout: 10000 });
-    const code = (await A.locator('[data-card-pvp-room]').innerText()).trim();
+    code = (await A.locator('[data-card-pvp-room]').innerText()).trim();
     check('① デバッグから「マルチ対戦」が押せて、合言葉の部屋を作れる', enabled && /^[A-Z2-9]{4}$/.test(code), code);
     await shot(A, 'pvp-01-room');
+    }
     const B = await ctxB.newPage();
     await boot(B);
     await openCard(B);
@@ -227,9 +236,10 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     if (await B.locator('[data-card-top="result"]').count()) await B.getByRole('button').filter({ hasText: /トップ/ }).first().click().catch(() => {});
     await B.locator('[data-card-top="top"]').waitFor({ timeout: 20000 });
     await toLobby(B);
+    const dump = (page) => page.evaluate(() => { try { const r = CARD_PVP.get(); return JSON.stringify({ phase: r.phase, code: r.code, me: r.me, foe: r.foe, match: r.match, err: r.error }); } catch (e) { return String(e); } });
+    if (firstMatch) {
     await B.locator('[data-card-pvp-code]').fill(code);
     await pvpGo(B, '[data-card-pvp-join]');
-    const dump = (page) => page.evaluate(() => { try { const r = CARD_PVP.get(); return JSON.stringify({ phase: r.phase, code: r.code, me: r.me, foe: r.foe, match: r.match, err: r.error }); } catch (e) { return String(e); } });
     try { await Promise.all([A.locator('[data-card-battle]').waitFor({ timeout: 20000 }), B.locator('[data-card-battle]').waitFor({ timeout: 20000 })]); }
     catch (e) { console.log('A:', await dump(A)); console.log('B:', await dump(B)); await shot(A, 'zz-A'); await shot(B, 'zz-B'); throw e; }
     check('① もう1台が合言葉で入れて、2台とも対戦の画面になる', true);
@@ -238,6 +248,9 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     const handBacks = await A.evaluate(() => document.querySelectorAll('[data-card-hand-card]').length);
     check('② 相手は助手ではなく、ブリーダーのアイコンと名前で出る', foeA === 1 && (await A.getByText('マルチ対戦').count()) > 0);
     check('② 自分の手札が出る(後攻は始める前に2枚までガッツにするので3〜5枚)', handBacks >= 3 && handBacks <= 5, `${handBacks}枚`);
+    }
+    const waitVerify = async (page) => { for (let i = 0; i < 40; i++) { const v = await page.locator('[data-card-pvp-verify]').getAttribute('data-card-pvp-verify').catch(() => null); if (v && v !== 'wait') return v; await page.waitForTimeout(250); } return 'wait'; };
+    if (on('hajime')) {
     // ⑥ 持ち時間・チャット・電波
     check('⑥ 上の帯に持ち時間が出る', (await A.locator('[data-card-pvp-clock]').count()) === 1 && /秒/.test(await A.locator('[data-card-pvp-clock]').innerText()));
     // 💬 はコメントの板(定型6つ・自由文・ログ。2026-10-30)。定型の「よろしく！」を送って閉じる
@@ -261,10 +274,10 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     const rankBefore = [await rankGot(A), await rankGot(B)];
     const pointBefore = [await beatP(A), await beatP(B)];
     await B.evaluate(() => window.__fakeWsDrop(9000));
-    const offSeen = await B.locator('[data-card-pvp-signal]').filter({ hasText: '電波が途切れています' }).waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
-    const foeQuietSeen = await A.locator('[data-card-pvp-signal]').filter({ hasText: '相手の電波が途切れています' }).waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
+    const offSeen = await B.locator('[data-card-pvp-signal]').filter({ hasText: '電波切れ・つなぎ直し中' }).waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+    const foeQuietSeen = await A.locator('[data-card-pvp-signal]').filter({ hasText: '相手が電波切れ' }).waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
     await shot(A, 'pvp-05-foe-signal');
-    check('⑥ 電波が切れると「つなぎ直しています」、相手には「相手の電波が途切れています(あと◯秒)」が出る', offSeen && foeQuietSeen, `${offSeen} / ${foeQuietSeen}`);
+    check('⑥ 電波が切れると「電波切れ・つなぎ直し中」、相手には「相手が電波切れ(あと◯秒)」が出る', offSeen && foeQuietSeen, `${offSeen} / ${foeQuietSeen}`);
     const backSeen = await B.locator('[data-card-pvp-signal]').waitFor({ state: 'detached', timeout: 20000 }).then(() => true).catch(() => false);
     check('⑥ 電波が戻ると、知らせが消えて続きから遊べる', backSeen);
     // 写真: 自分の番・あいての番・守りの番
@@ -286,7 +299,6 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     const rA = await A.locator('[data-card-pvp-result]').getAttribute('data-card-pvp-result').catch(() => null);
     const rB = await B.locator('[data-card-pvp-result]').getAttribute('data-card-pvp-result').catch(() => null);
     check('③ 最後まで戦えて、片方が勝ち・片方が負け', !!rA && !!rB && rA !== rB, `${rA} / ${rB}`);
-    const waitVerify = async (page) => { for (let i = 0; i < 40; i++) { const v = await page.locator('[data-card-pvp-verify]').getAttribute('data-card-pvp-verify').catch(() => null); if (v && v !== 'wait') return v; await page.waitForTimeout(250); } return 'wait'; };
     const vA = await waitVerify(A), vB = await waitVerify(B);
     check('④ 終わってから山札を見せ合って、両方で「正しく終わった」', vA === 'ok' && vB === 'ok', `${vA} / ${vB} ${vA !== 'ok' ? await A.locator('[data-card-pvp-verify]').innerText().catch(() => '') : ''}`);
     const rewardA = await A.locator('[data-card-pvp-reward]').waitFor({ timeout: 10000 }).then(() => A.locator('[data-card-pvp-reward]').innerText()).catch(() => '');
@@ -471,6 +483,8 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     await A.locator('[data-card-pvp-history="list"]').waitFor({ timeout: 10000 });
     await A.locator('[data-card-pvp-history="list"] button').first().click();
     await A.locator('[data-card-pvp="idle"]').waitFor({ timeout: 10000 });
+    }
+    if (on('sagasu')) {
     // ⑯ いま相手を待っている人の一覧(2026-10-27 社長「マルチで誰かが募集してたりしたらここで見れるようにして」案A):
     //   合言葉の部屋は出ない・だれとでもで待っている人は名前つきで出る・[対戦する]でその人の部屋に入って始まる
     await B.locator('[data-card-pvp="idle"]').waitFor({ timeout: 10000 });
@@ -571,6 +585,8 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
         cardPvpInviteState(sent, { code: 'ABCD', at: null }, 1000000 + 60000), cardPvpInviteState(sent, { code: 'ABCD', at: Date.parse(CARD_PVP_INVITE_DECLINED_AT) }, 1000000 + 60000), cardPvpInviteState(sent, null, 1000000 + 1000)].join(',');
     });
     check('⑪ 招待のようすの見分け(届いている・時間切れ・時刻が読めない行・断られた・表が読めない)', st === 'live,expired,live,declined,live', st);
+    }
+    if (on('hajime') || on('sagasu')) {
     const after = await A.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_')).map((k) => [k, localStorage.getItem(k)])));
     // 起動のあとに本体が書き足すもの(お話の既読など)は数えない。マルチ対戦は何も保存しない
     // mh_screen_trail_v1 … 画面の出来事を最近30件だけ残す記録(10-core・2026-11-07 から。新しいキーで、セーブは書き換えない)
@@ -581,6 +597,7 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     const changed = Object.keys(before).filter((k) => !k.startsWith('mh_card_') && !volatile.test(k) && before[k] !== after[k]);
     check('⑤ 実行時エラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
     check('⑤ mh_card_* 以外の保存を書き換えていない', changed.length === 0, changed.slice(0, 5).join(', '));
+    }
     // A の画面を ms のあいだまるごと忙しくする(重い・アプリを裏にした。時計も止まる)。止まっているあいだ、A へは何も届かない
     const freezeA = async (ms) => {
       const ix = livePages.indexOf(A); if (ix >= 0) livePages.splice(ix, 1);
@@ -597,37 +614,37 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       await Promise.all([A.locator('[data-card-battle]').waitFor({ timeout: 30000 }), B.locator('[data-card-battle]').waitFor({ timeout: 30000 })]);
       await A.waitForTimeout(3000);
     };
-    // ㉒ 手を進める時計が2つたまって、続けて動いたとき(2026-12-22): 守りの番で端末が止まって戻ると、「守れる札が無いので進む」などの時計がたまっていて、
-    //   画面の描き直しより先に続けて動き、「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた。
-    //   止まるのを待つと当たるかどうかが運になるので、同じ番に手を進める時計が2つそろった所で、続けて動かす(どちらも本物の時計の中身)
-    {
-      const twice22 = await A.evaluate(() => new Promise((done) => {
-        const setT = window.setTimeout, clearT = window.clearTimeout; const waits = new Map();
-        const end = (v) => { window.setTimeout = setT; window.clearTimeout = clearT; clearT(limit); done(v); };
-        const limit = setT(() => end(null), 120000);
-        window.clearTimeout = (id) => { waits.delete(id); clearT(id); };
-        window.setTimeout = (fn, ms, ...rest) => {
-          if (typeof fn !== 'function' || !/\bstep\(/.test(String(fn))) return setT(fn, ms, ...rest);
-          const id = setT(() => { waits.delete(id); fn(...rest); }, ms);
-          waits.set(id, () => fn(...rest));
-          if (waits.size === 2) setT(() => {
-            const el = document.querySelector('[data-card-battle]');
-            if (waits.size < 2 || !el || el.getAttribute('data-card-mode') !== 'guard') return;
-            const run = [...waits.values()]; const seq = CARD_PVP.get().mySeq;
-            [...waits.keys()].forEach((k) => clearT(k)); waits.clear();
-            run.forEach((go) => go());
-            end({ sent: CARD_PVP.get().mySeq - seq });
-          }, 0);
-          return id;
-        };
-      }));
-      await A.waitForTimeout(1500);
-      const ph22 = await Promise.all([A, B].map((pg) => pg.evaluate(() => CARD_PVP.get().phase)));
-      check('㉒ 手を進める時計が続けて2つ動いても、手は1回だけ送り、無効試合にならない', !!twice22 && twice22.sent === 1 && ph22.every((x) => x === 'playing' || x === 'over'), `${twice22 ? `送った ${twice22.sent}回` : '時計が2つそろう番が無かった'}・${ph22.join(' / ')}`);
-    }
     // ⑰ 片方の端末が100秒止まって戻る(2026-10-27 社長「120秒以内に戻れば続きから遊べる」): 相手は120秒まで待ち、相手の持ち時間の時計も止まるので、
     //   戻ったあと続きから遊べて、最後まで戦える。⑩ で始まった試合のまま
-    {
+    if (on('modoru')) {
+      // ㉒ 手を進める時計が2つたまって、続けて動いたとき(2026-12-22): 守りの番で端末が止まって戻ると、「守れる札が無いので進む」などの時計がたまっていて、
+      //   画面の描き直しより先に続けて動き、「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた。
+      //   止まるのを待つと当たるかどうかが運になるので、同じ番に手を進める時計が2つそろった所で、続けて動かす(どちらも本物の時計の中身)
+      {
+        const twice22 = await A.evaluate(() => new Promise((done) => {
+          const setT = window.setTimeout, clearT = window.clearTimeout; const waits = new Map();
+          const end = (v) => { window.setTimeout = setT; window.clearTimeout = clearT; clearT(limit); done(v); };
+          const limit = setT(() => end(null), 120000);
+          window.clearTimeout = (id) => { waits.delete(id); clearT(id); };
+          window.setTimeout = (fn, ms, ...rest) => {
+            if (typeof fn !== 'function' || !/\bstep\(/.test(String(fn))) return setT(fn, ms, ...rest);
+            const id = setT(() => { waits.delete(id); fn(...rest); }, ms);
+            waits.set(id, () => fn(...rest));
+            if (waits.size === 2) setT(() => {
+              const el = document.querySelector('[data-card-battle]');
+              if (waits.size < 2 || !el || el.getAttribute('data-card-mode') !== 'guard') return;
+              const run = [...waits.values()]; const seq = CARD_PVP.get().mySeq;
+              [...waits.keys()].forEach((k) => clearT(k)); waits.clear();
+              run.forEach((go) => go());
+              end({ sent: CARD_PVP.get().mySeq - seq });
+            }, 0);
+            return id;
+          };
+        }));
+        await A.waitForTimeout(1500);
+        const ph22 = await Promise.all([A, B].map((pg) => pg.evaluate(() => CARD_PVP.get().phase)));
+        check('㉒ 手を進める時計が続けて2つ動いても、手は1回だけ送り、無効試合にならない', !!twice22 && twice22.sent === 1 && ph22.every((x) => x === 'playing' || x === 'over'), `${twice22 ? `送った ${twice22.sent}回` : '時計が2つそろう番が無かった'}・${ph22.join(' / ')}`);
+      }
       await freezeA(100000);
       await A.waitForTimeout(3000);
       const mid = [await A.locator('[data-card-pvp-result]').count(), await B.locator('[data-card-pvp-result]').count()];
@@ -639,10 +656,10 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       const why17 = (await A.locator('[data-mh-screen]').first().innerText().catch(() => '')).slice(0, 300);
       check('⑰ 戻ったあと続きから遊べて、最後まで戦える(片方が勝ち・片方が負け。抜けた・通信が切れたで終わらない)',
         !!r17[0] && !!r17[1] && r17[0] !== r17[1] && !/相手が抜けた|通信が切れた|相手の時間切れ/.test(why17) && (await A.locator('[data-card-pvp-dropped]').count()) === 0, `${r17.join(' / ')} ${why17.replace(/\n/g, ' ').slice(0, 80)}`);
-      await newPrivateMatch();
+      if (on('nukeru')) await newPrivateMatch();
     }
     // ⑳ 投了(2026-10-27 社長「マルチの報酬はさらに2倍」): 何番か戦ってから A が投了する。A は倒した数で決まる数の2倍・B は勝ちの数
-    {
+    if (on('nukeru')) {
       // 自分の番を何回か進める(3回より前に終わると0になる)。決め打ちの40秒で待つと、そのあいだに A が相手の3体を倒して
       //   ふつうに勝ち切ることがあった(2026-12-08 夜の検査: A 1200(勝ち)・B 315(負け)・倒した 3)。
       //   画面の上で「自分の番の帯」を数え、自分の番が3回を超え、相手を1体以上倒したら(2体倒したらその時点で)自動の手を止めてから投了する
@@ -679,7 +696,7 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     }
     // ⑮ 片方の端末が止まった(重い・アプリを裏にした)まま130秒: 相手は120秒で「相手が抜けた」の勝ち。止まっていた側は戻っても相手を「抜けた」と見ず、
     //   「通信が切れた」の負け。2台とも勝ちにならない(2026-10-27 テンケンくんの通し遊び・部長。社長が60秒→120秒)
-    {
+    if (on('tomaru')) {
       const t0 = Date.now();
       const frozen = freezeA(130000);
       let bEndSec = -1;
@@ -695,8 +712,9 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       check('⑮ 止まっていた側は戻ると「通信が切れた」の負け(説明の1行つき)・相手は勝ち。2台とも勝ちにならない', ra === 'lose' && rb === 'win' && (await A.locator('[data-card-pvp-dropped]').count()) === 1, `${ra} / ${rb}`);
       check('⑮ 止まっていた側にも「もう1戦」は出ない', (await A.locator('[data-card-pvp-again]').count()) === 0);
       // ⑭ のために、もう一度合言葉の部屋で試合を始める
-      await newPrivateMatch();
+      if (on('nukeru')) await newPrivateMatch();
     }
+    if (on('nukeru')) {
     // ⑭ 相手が試合の途中で画面を閉じた(「抜けます」が届かないことがある): 相手の時間切れや電波切れで終わっても「相手が抜けた」と出し、「もう1戦」は出さない(2026-10-27 部長)
     //   ⑩ で始まった試合のまま、A の画面を閉じる。閉じる前に、閉じたときの知らせ(bye)が出ないようにしておく
     await A.evaluate(() => { window.__mhCardPvpAuto = false; window.addEventListener('pagehide', (e) => e.stopImmediatePropagation(), true); window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), true); }).catch(() => {});
@@ -716,6 +734,7 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       return { leave: h('[data-card-pvp-leave]'), replay: h('[data-card-pvp-replay]'), gone: h('[data-card-pvp-foe-gone]') };
     });
     check('㉑ 幅320pxで、結果の下のボタンがふつうの高さ(60px 以下)・「相手は部屋を出ました」は1行', sizes.leave !== null && sizes.leave <= 60 && (sizes.replay === null || sizes.replay <= 60) && (sizes.gone === null || sizes.gone <= 24), JSON.stringify(sizes));
+    }
     await ctxA.close(); await ctxB.close();
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべて OK');

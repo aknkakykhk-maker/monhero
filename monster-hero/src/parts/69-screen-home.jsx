@@ -547,6 +547,7 @@ const homeEnsureCss=()=>{
   try{
     put('mh-home-event-badge-css',HOME_EVENT_BADGE_CSS);
     put('mh-home-v2-css',HOME_V2_CSS);
+    if(homeRefreshOn()&&typeof HOME_REFRESH_CSS==='string')put('mh-home-refresh-css',HOME_REFRESH_CSS);
     put('mh-home-raid-jack-css',HOME_RAID_JACK_CSS);
     // クリスマスの入口の決まり(79-screen-xmas-event.jsx。読み込み順でこのファイルより後ろなので、描くときに見る)
     if(typeof XMAS_HOME_ENTRY_CSS==='string')put('mh-xmas-home-entry-css',XMAS_HOME_ENTRY_CSS);
@@ -555,6 +556,7 @@ const homeEnsureCss=()=>{
 function HomeScreen(props) {
   homeEnsureCss();
   const v2=useHomeV2();
+  if(v2&&homeRefreshOn())return <HomeScreenRefresh {...props}/>;
   return v2?<HomeScreenV2 {...props}/>:<HomeScreenV1 {...props}/>;
 }
 

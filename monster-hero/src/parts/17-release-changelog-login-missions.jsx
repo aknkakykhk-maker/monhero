@@ -30,6 +30,9 @@ const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の一新を全部の技へ広げる(24-battle-fx-renew.jsx の属性ごとの絵と音・台帳 r1205-056 追記7)。
 //   false のあいだは、一新した5つの技のほかは今までの演出と合成音のまま。2026-12-07 社長が動画を見て「このまま公開」(追記8)→ true
 const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = true;
+// モンヒロバトルの技の演出の強化(24-battle-fx-boost-gl.jsx・台帳 r1222-007)。ぽっけの絵の部品を重ねた、炎・雷・フロリエルの変身と技など。
+//   false のあいだは今までの演出のまま(本番は変わらない)。まとまりごとに社長が動画を見て OK を出してから true にする
+const BATTLE_FX_BOOST_PUBLIC_RELEASE = false;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
 //   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
@@ -126,6 +129,8 @@ const QUICK_RUN_ANYWHERE_RELEASE = true;
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
+  // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は 21-home-refresh-nav.jsx の HOME_REFRESH_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに読む)
+  get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがある(try で包む。typeof だけでは止まる)。その時は前の部品の印 RHYTHM_DUNGEON_NOTICE_RELEASE(10-core)で決める
   get rhythmDungeon() { try { if (typeof rhythmDungeonOpen === 'function') return rhythmDungeonOpen(); } catch (_) { /* まだ読めない */ } return RHYTHM_DUNGEON_NOTICE_RELEASE; },

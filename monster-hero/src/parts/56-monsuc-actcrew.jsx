@@ -9,34 +9,34 @@
 //   友情タッグの子は金色の縁と「🤝」。名前が長くても札の幅で切る(… で省く)ので、場面の外へはみ出さない(2026-11-14 社長「名前の横にアイコンがほしい」)
 // 置き場所(育てる子は真ん中を大きく使うので、手前の左右の端に縦に並べる)。助手が来たときは右下を助手が使う
 const MSX_CREW_SPOT = Object.freeze([
-  { left: '11%', bottom: '14%' }, { left: '89%', bottom: '14%' }, { left: '11%', bottom: '36%' }, { left: '89%', bottom: '36%' }, { left: '11%', bottom: '58%' }, { left: '89%', bottom: '58%' },
+  { left: '11%', bottom: '18%' }, { left: '89%', bottom: '18%' }, { left: '11%', bottom: '37%' }, { left: '89%', bottom: '37%' }, { left: '11%', bottom: '55%' }, { left: '89%', bottom: '55%' },
 ]);
 // 助手が来たときは右下を助手が使う。編成の子は左右に振り分け、右は助手の上へ(2026-11-14 社長「左の端で重なる」)
 const MSX_CREW_SPOT_AID = Object.freeze([
-  { left: '11%', bottom: '14%' }, { left: '86%', bottom: '60%' }, { left: '11%', bottom: '36%' }, { left: '64%', bottom: '70%' }, { left: '11%', bottom: '58%' }, { left: '36%', bottom: '72%' },
+  { left: '11%', bottom: '18%' }, { left: '86%', bottom: '58%' }, { left: '11%', bottom: '37%' }, { left: '66%', bottom: '58%' }, { left: '11%', bottom: '55%' }, { left: '34%', bottom: '58%' },
 ]);
 // タッグの子の置き場所(育てる子のすぐ横・手前)。3体目からは少し奥
-const MSX_CREW_SPOT_TAG = Object.freeze([{ left: '25%', bottom: '12%' }, { left: '75%', bottom: '12%' }, { left: '13%', bottom: '34%' }, { left: '87%', bottom: '34%' }]);
+const MSX_CREW_SPOT_TAG = Object.freeze([{ left: '22%', bottom: '18%' }, { left: '80%', bottom: '18%' }, { left: '12%', bottom: '42%' }, { left: '88%', bottom: '42%' }]);
 // 助手が来たときは右下を助手が使うので、タッグの子は左と右の奥へ
-const MSX_CREW_SPOT_TAG_AID = Object.freeze([{ left: '20%', bottom: '10%' }, { left: '10%', bottom: '33%' }, { left: '84%', bottom: '58%' }, { left: '14%', bottom: '56%' }]);
+const MSX_CREW_SPOT_TAG_AID = Object.freeze([{ left: '20%', bottom: '18%' }, { left: '12%', bottom: '42%' }, { left: '88%', bottom: '46%' }, { left: '36%', bottom: '46%' }]);
 const MSX_CREW_CSS = `
-.msx .msx-act .crew .cm.duo{height:31%;animation:msxCrewIn .3s cubic-bezier(.2,1.4,.4,1) both}
+.msx .msx-act .crew .cm.duo{height:23%;animation:msxCrewIn .3s cubic-bezier(.2,1.4,.4,1) both}
 .msx .msx-act .crew .cm.duo img{animation:msxCrewJump .7s cubic-bezier(.3,0,.4,1) .35s 2 both}
 .msx .msx-act.tagx .me .mon{animation:msxCrewJumpMe .7s cubic-bezier(.3,0,.4,1) .35s 2 both}
 .msx .msx-act .tagglow{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 50% 60%,#fde04755,#f59e0b22 45%,transparent 70%);animation:msxTagGlow .9s ease-in-out .1s 2 alternate both}
 .msx .msx-act .tagstar{position:absolute;z-index:5;pointer-events:none;font-style:normal;font-size:20px;left:calc(8% + var(--i) * 12%);top:calc(30% + (var(--i) * 37 % 40) * 1%);animation:msxTagStar .9s ease-out both;animation-delay:calc(.5s + var(--i) * .06s);filter:drop-shadow(0 0 6px #fde047)}
-.msx .msx-act .tagcut{position:absolute;left:-4%;right:-4%;top:8%;z-index:7;pointer-events:none;height:106px;transform:rotate(-4deg);background:repeating-linear-gradient(115deg,#ffffff00 0 16px,#ffffff17 16px 30px),linear-gradient(90deg,#78350fee,#f59e0bf2 30%,#fde047f5 50%,#f59e0bf2 70%,#78350fee);border-top:3px solid #fff7c2;border-bottom:3px solid #fff7c2;box-shadow:0 0 34px #fde047cc,0 6px 18px #0008;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 6%;animation:msxTagCut 1.5s cubic-bezier(.2,.9,.3,1) .05s both}
-.msx .msx-act .tagcut .fc{width:min(56px,14vw);height:min(56px,14vw);flex:none;border-radius:50%;background:#fff;border:3px solid #fff7c2;box-shadow:0 0 0 2px #b45309,0 3px 0 #0006;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.msx .msx-act .tagcut{position:absolute;left:-6%;right:-6%;top:4cqh;z-index:7;pointer-events:none;height:min(96px,19cqh);transform:rotate(-2deg);background:repeating-linear-gradient(115deg,#ffffff00 0 16px,#ffffff17 16px 30px),linear-gradient(90deg,#78350fee,#f59e0bf2 30%,#fde047f5 50%,#f59e0bf2 70%,#78350fee);border-top:3px solid #fff7c2;border-bottom:3px solid #fff7c2;box-shadow:0 0 34px #fde047cc,0 6px 18px #0008;display:flex;align-items:center;justify-content:center;gap:.6cqw;padding:0 9%;animation:msxTagCut 1.5s cubic-bezier(.2,.9,.3,1) .05s both}
+.msx .msx-act .tagcut .fc{width:min(52px,calc(36cqw / var(--n,3)),14cqh);height:min(52px,calc(36cqw / var(--n,3)),14cqh);flex:none;border-radius:50%;background:#fff;border:3px solid #fff7c2;box-shadow:0 0 0 2px #b45309,0 3px 0 #0006;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .msx .msx-act .tagcut .fc img{width:100%;height:100%;object-fit:cover}
-.msx .msx-act .tagcut .x{font-size:17px;font-weight:900;color:#7c2d12}
-.msx .msx-act .tagcut b{margin-left:4px;font-size:min(37px,9.3vw);font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #7c2d12;paint-order:stroke fill;text-shadow:0 3px 0 #7c2d12;white-space:nowrap;animation:msxTagCutPunch .5s cubic-bezier(.2,1.6,.4,1) .3s both}
-.msx .msx-act .tagcut b small{display:block;font-size:12.5px;-webkit-text-stroke:0;text-shadow:none;color:#7c2d12;font-style:normal}
-@keyframes msxCrewJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-34%) scale(1.05)}70%{transform:translateY(0) scaleY(.92)}}
+.msx .msx-act .tagcut .x{font-size:min(15px,2.6cqw);font-weight:900;color:#7c2d12}
+.msx .msx-act .tagcut b{margin-left:1cqw;flex:none;font-size:min(34px,6.6cqw,9cqh);font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #7c2d12;paint-order:stroke fill;text-shadow:0 3px 0 #7c2d12;white-space:nowrap;animation:msxTagCutPunch .5s cubic-bezier(.2,1.6,.4,1) .3s both}
+.msx .msx-act .tagcut b small{display:block;font-size:max(10px,min(12px,3cqw));-webkit-text-stroke:0;text-shadow:none;color:#7c2d12;font-style:normal}
+@keyframes msxCrewJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-12%) scale(1.03)}70%{transform:translateY(0) scaleY(.92)}}
 @keyframes msxCrewJumpMe{0%,100%{translate:var(--mh-art-tx,0%) var(--mh-art-ty,0%)}40%{translate:var(--mh-art-tx,0%) calc(var(--mh-art-ty,0%) - 18%)}70%{translate:var(--mh-art-tx,0%) var(--mh-art-ty,0%)}}
 @keyframes msxTagGlow{from{opacity:.2}to{opacity:1}}
 @keyframes msxTagStar{0%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(90deg)}100%{opacity:0;transform:scale(.6) translateY(-30px) rotate(180deg)}}
-@keyframes msxTagCut{0%{opacity:0;transform:rotate(-4deg) translateX(-110%)}14%{opacity:1;transform:rotate(-4deg) translateX(0)}84%{opacity:1;transform:rotate(-4deg) translateX(0) scale(1)}100%{opacity:0;transform:rotate(-4deg) translateX(30%) scale(.96)}}
-@keyframes msxTagCutPunch{0%{transform:scale(2.1);opacity:0}55%{transform:scale(.94);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes msxTagCut{0%{opacity:0;transform:rotate(-2deg) translateX(-110%)}14%{opacity:1;transform:rotate(-2deg) translateX(0)}84%{opacity:1;transform:rotate(-2deg) translateX(0) scale(1)}100%{opacity:0;transform:rotate(-2deg) translateX(30%) scale(.96)}}
+@keyframes msxTagCutPunch{0%{transform:scale(1.08);opacity:0}55%{transform:scale(.94);opacity:1}100%{transform:scale(1);opacity:1}}
 .msx .v-bchips{position:absolute;right:7px;bottom:8px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:calc(100% - 14px);z-index:3}
 .msx .v-bchip{display:flex;align-items:center;gap:4px;max-width:100%;background:#0f0d24d0;border:1px solid #ffffff33;border-radius:99px;padding:1px 8px 1px 2px;font-size:10.5px;font-weight:900;white-space:nowrap}
 .msx .v-bchip img{width:20px;height:20px;flex:none;border-radius:50%;object-fit:cover;background:#ffffff22;border:1.5px solid #ffffff66}
@@ -46,13 +46,13 @@ const MSX_CREW_CSS = `
 .msx .v-bchip.tag img{border-color:#fde047;box-shadow:0 0 5px #fde047}
 .msx .v-bchip .bc-tg{flex:none;font-size:11px}
 .msx .msx-act .crew{position:absolute;inset:0;z-index:4;pointer-events:none}
-.msx .msx-act .crew .cm{position:absolute;transform:translateX(-50%);height:18%;aspect-ratio:1/1;display:flex;align-items:flex-end;justify-content:center;animation:msxCrewIn .35s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.08s + var(--i) * .07s)}
+.msx .msx-act .crew .cm{position:absolute;transform:translateX(-50%);height:16%;aspect-ratio:1/1;display:flex;align-items:flex-end;justify-content:center;animation:msxCrewIn .35s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.08s + var(--i) * .07s)}
 .msx .msx-act .crew .cm img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 0 #0007);animation:msxCrewHop .5s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .11s)}
 .msx .msx-act .crew .cm.tag{height:21%}
 .msx .msx-act .crew .cm.tag img{filter:drop-shadow(0 0 6px #fde047) drop-shadow(0 0 14px #f59e0b) drop-shadow(0 3px 0 #0007)}
 .msx .msx-act .crew .cm .tg{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:900;color:#7c2d12;background:linear-gradient(#fef08a,#f59e0b);border:1.5px solid #fff;border-radius:99px;padding:0 6px;box-shadow:0 2px 0 #0006}
 .msx .msx-act .crew .cm .ch{position:absolute;top:-6px;right:-8px;font-size:16px;animation:msxCrewCheer .6s ease-in-out infinite alternate}
-.msx .msx-act .crew .aid{position:absolute;right:-8%;bottom:10%;height:44%;width:38%;display:flex;align-items:flex-end;justify-content:flex-end;animation:msxCrewSide .4s cubic-bezier(.2,1.3,.4,1) .15s both}
+.msx .msx-act .crew .aid{position:absolute;right:-6%;bottom:17%;height:38%;width:38%;display:flex;align-items:flex-end;justify-content:flex-end;animation:msxCrewSide .4s cubic-bezier(.2,1.3,.4,1) .15s both}
 .msx .msx-act .crew .aid img{height:100%;max-width:100%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 4px 0 #0006)}
 .msx .msx-act .crew .aid.tag img{filter:drop-shadow(0 0 8px #fde047) drop-shadow(0 4px 0 #0006)}
 .msx .msx-act .crew .aid .say{position:absolute;right:46%;top:-4%;white-space:nowrap;font-size:13px;font-weight:900;color:#be185d;background:#fff;border:2px solid #f9a8d4;border-radius:12px;padding:2px 8px;box-shadow:0 2px 0 #0005;animation:msxCrewPop .3s cubic-bezier(.2,1.4,.4,1) .45s both}
@@ -101,7 +101,7 @@ function MsxActCrew({ run, o }) {
         <div key={i} className="cm" style={{ ...SPOT[Math.min(SPOT.length - 1, n + (aidImg ? tagMs.length : 0))], '--i': n }}>{img}<i className="ch">📣</i></div>) : null; })}
       {aidImg ? <div className={`aid${tags.includes('aid') ? ' tag' : ''}`}><img src={aidImg} alt=""/><b className="say">{tags.includes('aid') ? '🤝 いっしょに!' : 'がんばれ〜!'}</b></div> : null}
       {tagged ? (
-        <div className="tagcut" data-msx-tag-cutin={tagMs.length + (tags.includes('aid') ? 1 : 0)}>
+        <div className="tagcut" style={{ '--n': 1 + Math.min(3, tagMs.length) + (tags.includes('aid') ? 1 : 0) }} data-msx-tag-cutin={tagMs.length + (tags.includes('aid') ? 1 : 0)}>
           <span className="fc">{faceImg(meSp, run.colors)}</span>
           {tagMs.slice(0, 3).map((i) => <React.Fragment key={i}><span className="x">×</span><span className="fc">{faceImg(team[i].species, team[i].colors)}</span></React.Fragment>)}
           {tags.includes('aid') && typeof msxFace === 'function' ? <><span className="x">×</span><span className="fc"><img src={msxFace(s.aid, 'excited') || msxFace(s.aid, 'happy')} alt=""/></span></> : null}
