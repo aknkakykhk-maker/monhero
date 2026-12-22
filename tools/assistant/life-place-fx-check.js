@@ -73,5 +73,9 @@ const go = (T, place, abs, now = NOW, ids = ['kiki']) => T.assistantLifePlaceFxO
     const o = make(); await seedGrow(o.T, [40, 40]); await go(o.T, 'cafe', 300); check('② ほかの場所では何も起きない', strOf(o.T) === '40,40' && !o.writes.length);
     const N = o.T.normalizeAssistantLifePlaceFx; check('④ 無い・壊れた保存は空', [null, 1, 'x', [], { s: 5 }, { day: 3, s: { 'BAD!': {}, kiki: 'x' } }].every(v => JSON.stringify(N(v).s) === '{}'));
   }
+  // ⑥ 仲良し度の札は1枚だけ: 道具・家具はこの口が出す・ほか(神殿・応援)は 60-app が出すので重ねない(+30 が「+60」と出ていた)
+  { const src = read(P + '56-assistant-life-gifts.jsx'); const i = src.indexOf('const assistantLifeAddBondWithFx = '); const code = src.slice(i, src.indexOf('\n};', i) + 3);
+    const run = (act) => { let p = 0, fx = 0; const f = Function('assistantPeerPlayerBondAdder', 'assistantLifeBondPointsOf', 'growthFxAssistantBond', `${code}\nreturn assistantLifeAddBondWithFx;`)((w, k, n) => { p += n; }, () => p, () => { fx++; }); f('mua', act, 30); return `${p}/${fx}`; };
+    check('⑥ 点は1度だけ入り、札は道具・家具のときだけここで出す', run('lifeGift') === '30/1' && run('lifeFurn') === '30/1' && run('lifeTemple') === '30/0' && run('lifeCheer') === '30/0'); }
   console.log(ng ? `\nNG ${ng}件` : '\nすべて OK'); process.exit(ng ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
