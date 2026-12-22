@@ -56,8 +56,8 @@ const CASEBOOK_CSS = `
   .mh-cb-file{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
   .mh-cb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-cb-list>.mh-cb-lead{display:none}
   .mh-cb-list[data-one]{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
-  .mh-cb-list .mh-cb-case,.mh-cb-list[data-one] .mh-cb-case{height:clamp(190px,calc(100dvh - 92px),330px)}
-  .mh-cb[data-nav] .mh-cb-list.mh-cb-view .mh-cb-case{height:clamp(160px,calc(100dvh - 140px),330px)}
+  .mh-cb-list .mh-cb-case,.mh-cb-list[data-one] .mh-cb-case{height:clamp(190px,calc(var(--mh-vh, 100svh) - 92px),330px)}
+  .mh-cb[data-nav] .mh-cb-list.mh-cb-view .mh-cb-case{height:clamp(160px,calc(var(--mh-vh, 100svh) - 140px),330px)}
   .mh-cb-next{display:grid;place-items:center}
   .mh-cb-hero{height:clamp(110px,38dvh,170px)}
 }
