@@ -90,7 +90,7 @@ function fingerprint() {
   // ハロウィンの色の置き換え規則も tailwind.css の一部。ここを直したら作り直す（指紋に入れないと古いまま残る）
   h.update(fs.readFileSync(path.join(__dirname, 'theme', 'halloween-theme-css.js'), 'utf8'));
   // 回したとき用の写し方も同じ(2026-12-22)
-  h.update([rotatedCondition, rotatedRules, withRotationCopy].map(String).join(''));
+  h.update([rotatedCondition, rotatedRules, withoutRotatedPortrait, withRotationCopy].map(String).join(''));
   for (const file of contentFiles()) {
     h.update(path.basename(file));
     h.update(normalize(fs.readFileSync(file, 'utf8')));
@@ -159,6 +159,21 @@ function rotatedRules(body) {
   }
   return rules.join('');
 }
+// 縦向きの条件(portrait:)は、端末が縦のまま絵を回している間も成り立ってしまう。回した器の中では効かないようにする(2026-12-22)。
+// :where で包むので、強さ(どちらの指定が勝つか)は変わらない。疑似要素(::before など)は後ろに残す
+function withoutRotatedPortrait(css) {
+  const head = /@media ?\(orientation:\s*portrait\)[^{]*\{/g; let out = '', last = 0, m;
+  const outside = `:where(:not(${ROTATION_SCOPE} *))`;
+  while ((m = head.exec(css))) {
+    const open = m.index + m[0].length - 1, end = blockEnd(css, open);
+    const body = css.slice(open + 1, end - 1);
+    out += css.slice(last, open + 1) + body.replace(/([^{}]+)(\{[^{}]*\})/g, (_, sel, decl) => splitSelectors(sel).map((x) => {
+      const p = x.search(/::(?:before|after|placeholder|marker|-)/); return p < 0 ? x + outside : x.slice(0, p) + outside + x.slice(p);
+    }).join(',') + decl) + '}';
+    last = end; head.lastIndex = end;
+  }
+  return out + css.slice(last);
+}
 function withRotationCopy(css) {
   // ① 横向きの条件(landscape:) ② 画面の高さだけの条件([@media(max-height:480px)]: など) ③ その2つを合わせた条件
   const head = /@media ?(?:\(orientation:\s*landscape\)|(?:\(orientation:\s*landscape\) and )?(\((?:max|min)-height:\s*[\d.]+px\)))\{/g;
@@ -189,7 +204,7 @@ function generate(fp) {
   fs.writeFileSync(CONFIG, CONFIG_SOURCE);
   fs.writeFileSync(INPUT, '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n');
   execFileSync(BIN, ['-c', CONFIG, '-i', INPUT, '-o', OUT, '--minify'], { stdio: ['ignore', 'ignore', 'inherit'] });
-  const css = withHalloweenTheme(withRotationCopy(fs.readFileSync(OUT, 'utf8')));
+  const css = withHalloweenTheme(withRotationCopy(withoutRotatedPortrait(fs.readFileSync(OUT, 'utf8'))));
   fs.writeFileSync(OUT, `/*! ${MARK}: ${fp} — tools/build-tailwind.js が作った生成物。直接編集しないこと */\n${css}`);
   return fs.statSync(OUT).size;
 }

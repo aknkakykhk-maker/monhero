@@ -9340,10 +9340,11 @@ function MonsterHeroGame() {
     const activeDisplayCount = dispOpts.filter(o => monsterDisplayFlags[o.key]).length;
     const openModal = (tab) => { setSortFilterModalSingleType(!!singleType); setSortFilterModalTab(tab); setShowSortFilterModal(true); };
     return (
-      <div className="mb-2 shrink-0 flex gap-2">
-        <button onClick={() => openModal('sort')} className="flex-1 min-w-0 min-h-[44px] flex items-center justify-between gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 active:scale-95">
+      <div className="mb-2 shrink-0 flex flex-wrap gap-2">
+        {/* 幅が足りない所(横の左の列)では「並べ替え」を1行目いっぱいにする(1字ずつ縦に折れていた・2026-12-22) */}
+        <button onClick={() => openModal('sort')} className="flex-[1_1_112px] min-w-0 min-h-[44px] flex items-center justify-between gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 active:scale-95">
           {/* 「並べ替え」は小さい見出しにして2段で出す。1行だと 320 幅で「並べ替え: …」と切れ、いまの並べ方が読めなかった(2026-10-26) */}
-          <span data-monster-sort-label className="min-w-0 text-left leading-tight"><small className="block text-[10px] font-black text-slate-400">並べ替え</small><b className="block truncate text-[11px] font-black text-white">{currentSortOpt?.label}{monsterSortKey === currentSortOpt?.key && <span>{monsterSortDir === 'asc' ? '▲' : '▼'}</span>}</b></span>
+          <span data-monster-sort-label className="min-w-0 text-left leading-tight"><small className="block whitespace-nowrap text-[10px] font-black text-slate-400">並べ替え</small><b className="block truncate text-[11px] font-black text-white">{currentSortOpt?.label}{monsterSortKey === currentSortOpt?.key && <span>{monsterSortDir === 'asc' ? '▲' : '▼'}</span>}</b></span>
           <ChevronRight size={14} className="text-slate-400 shrink-0"/>
         </button>
         {/* 種族のしぼりこみ。並べかえと掛け合わせて使えるので、別のボタンとして常に出す。

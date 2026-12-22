@@ -70,7 +70,8 @@ const SOLO = [
   { id: 'ランキング(全国)', covers: ['state:RHYTHM_RANKING'], go: async (t) => { await t.mode(); return t.tap('[data-rhythm-mode-ranking]', { ms: 1200 }); } },
   { id: 'ランキング(週間)', covers: [], go: async (t) => t.tap('[data-rhythm-ranking-tab="weekly"]', { ms: 900 }) },
   { id: 'ランキング(イベント)', covers: [], go: async (t) => t.tap('[data-rhythm-ranking-tab="event"]', { ms: 900 }) },
-  { id: 'ランキング(マスモン)', covers: [], go: async (t) => t.tap('[data-rhythm-mode-ranking-tab="buddy"]', { ms: 900 }) },
+  { id: 'イベント詳細の窓', covers: ['win:data-rhythm-event-detail'], go: async (t) => { await t.tap('[data-rhythm-event-detail-open]', { ms: 900 }); return t.has('[data-rhythm-event-detail]'); } },
+  { id: 'ランキング(マスモン)', covers: [], go: async (t) => { await t.tap('[data-rhythm-event-detail-close]', { ms: 400 }); return t.tap('[data-rhythm-mode-ranking-tab="buddy"]', { ms: 900 }); } },
   { id: 'ランキング(ビートランク)', covers: [], go: async (t) => t.tap('[data-rhythm-mode-ranking-tab="beatRank"]', { ms: 900 }) },
 ];
 const SONG = [
@@ -96,7 +97,8 @@ const summon = (t) => t.p.evaluate(() => { for (const id of ['erubin', 'kiki', '
 const step = (t, id, ms = 60000) => t.p.waitForFunction((x) => { const m = document.querySelector('[data-rhythm-multi]'); return m && m.getAttribute('data-rhythm-multi-step') === x; }, id, { timeout: ms }).then(() => true, () => false);
 const MULTI = [
   { id: 'フリーマッチの窓', covers: ['state:RHYTHM_MULTI', 'step:rooms'], go: async (t) => { await t.mode(); return t.tap('[data-rhythm-multi-free]', { ms: 900 }); } },
-  { id: 'マルチの待ち合い', covers: ['step:matching'], go: async (t) => { await t.tap('[data-rhythm-multi-free-create]', { ms: 300 }); if (!(await step(t, 'matching', 20000))) return false; await t.s.wait(900); return true; } },
+  { id: '観戦(始まるのを待つ所)', covers: ['win:data-rhythm-watch'], go: async (t) => { await t.p.evaluate(() => RHYTHM_WATCH.start('ABCD', { joinable: true, name: 'けんさ' })); await t.s.wait(1200); return t.has('[data-rhythm-watch]'); } },
+  { id: 'マルチの待ち合い', covers: ['step:matching'], go: async (t) => { await t.tap('[data-rhythm-watch-close]', { ms: 600 }); if (!(await t.has('[data-rhythm-multi-free-create]'))) await t.tap('[data-rhythm-multi-free]', { ms: 900 }); await t.tap('[data-rhythm-multi-free-create]', { ms: 300 }); if (!(await step(t, 'matching', 20000))) return false; await t.s.wait(900); return true; } },
   { id: 'マルチのメンバーを呼ぶ窓', covers: [], go: async (t) => { const ok = await t.tap('[data-rhythm-buddy-open]', { nth: -1, ms: 900 }); return ok; } },
   { id: 'マルチの助手を呼ぶ窓', covers: [], go: async (t) => { const ok = await t.tap('[data-rhythm-buddy-tab="assistant"]', { ms: 700 }); await t.tap('[data-rhythm-assist-guide-close]', { ms: 300 }); return ok; } },
   { id: 'マルチのチャット', covers: [], go: async (t) => { await t.text(/^(閉じる|とじる|✕|×|← ?戻る|戻る)$/, 600); return t.tap('[data-rhythm-multi-chat-open]', { ms: 900 }); } },
