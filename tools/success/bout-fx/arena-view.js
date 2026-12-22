@@ -29,7 +29,8 @@
 .bc-f{display:grid;grid-template-columns:auto repeat(4,1fr);gap:5px;align-items:center;margin-bottom:6px;font-size:11.5px}.bc-f>span{color:#ffd9a0;line-height:1.2;font-size:11px}.bc-f button{height:34px;border-radius:8px;background:#1a0f08d9;border:1.5px solid #c9963f55;opacity:.62;line-height:1.15;color:#ffe9d0;white-space:nowrap;overflow:hidden}.bc-f button.now{opacity:1;background:linear-gradient(#8f2a18,#5a140c);border-color:#ff9a6a;box-shadow:0 0 9px #ff6a3a80}.bc-f b{color:#ffb08a;margin-right:3px}.bc-f .now b{color:#ffe08a}
 .bc-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 6px;margin:12px 0 6px}
 .bc-m button{position:relative;height:62px;border:11px solid;border-image:var(--boardoff) 40 fill/12px stretch;text-align:left;color:#efe9dc;opacity:.78}
-@media (orientation:landscape){.ba-say{font-size:13px}}
+@media (orientation:landscape) and (max-height:560px){.ba-say{font-size:13px;bottom:5px}.bc{display:flex;flex-direction:column;justify-content:space-evenly;padding:6px 10px 6px 8px}.bc>div{margin:0!important}.bc-f{grid-template-columns:repeat(4,1fr)}.bc-f>span{display:none}.bc-m{gap:20px 6px!important;padding-top:12px}.bc-m button{height:68px}.bc-m .n{font-size:15px}.bc-m .s{font-size:11px;margin-right:0}.bc-m .s b{font-size:18px}.bc-m .s span:last-child{position:absolute;right:-3px;top:-1px;font-size:10px}.bc-t{grid-template-columns:44px 44px 44px 1.1fr 1fr}.ba-plate{top:calc(70px + var(--safe,0px))}.ba-res{top:78px}.ba-res b{font-size:58px}}
+@media (orientation:landscape) and (max-height:350px){.bc-m{gap:14px 4px!important;padding-top:9px}.bc-m button{height:50px;border-width:7px}.bc-m .n{font-size:13px;line-height:15px}.bc-m .s{font-size:9.5px;line-height:15px;margin:0}.bc-m .s b{font-size:14px}.bc-m .s span:last-child{display:none}.bc-m .d{top:-17px;height:18px;font-size:12px}.bc-a{gap:3px;grid-template-columns:repeat(4,minmax(0,1fr))}.bc-a button{height:44px;border-width:6px;font-size:11.5px;letter-spacing:-.09em;white-space:nowrap;overflow:hidden}.bc-a small{font-size:8.5px;letter-spacing:-.06em}.ba-b.gu b small{display:none}.ba-b.gu b{left:6px;right:6px}.bc-t{gap:3px;grid-template-columns:repeat(3,40px) minmax(0,1fr) minmax(0,1fr)}.bc-t button{font-size:11.5px;border-width:6px;white-space:nowrap;overflow:hidden}.bc-t small{display:block;font-size:9px}.bc-f{gap:3px;font-size:9px;letter-spacing:-.06em}.ba-p{padding-left:30px}.ba-p.b{padding:0 30px 0 0}.ba-p .fc{width:38px;height:38px}.ba-plate b,.ba-plate.big b{font-size:15px}.ba-plate small{font-size:9px}}
 .bc-m button.on{border-image-source:var(--boardtag);color:#5a1a04;opacity:1}.bc-m .d{position:absolute;left:-6px;top:-22px;min-width:26px;height:21px;border-radius:11px;padding:0 7px;display:grid;place-items:center;background:#3a2010;color:#ffe9b8;border:2px solid #ffd976;font-size:14px;font-weight:900}
 .bc-m .n{display:block;font-size:17px;font-weight:900;line-height:19px;white-space:nowrap}.bc-m .s{display:flex;justify-content:space-between;align-items:baseline;margin:1px -4px 0 0;font-size:11.5px;letter-spacing:-.03em;line-height:20px;white-space:nowrap}.bc-m .s b{font-size:18px;font-weight:900}.bc-m .on .s b{color:#b3200c}.bc-m .d.mv{background:#1767a8;color:#fff}
 .bc-m button.pick{transform:scale(1.03);border-radius:11px;box-shadow:0 0 0 2px #ffe169,0 0 10px #ffd35a}
@@ -43,7 +44,9 @@
 .msa-stagebox{height:517px!important;min-height:0!important;width:100%}.msa-stagebox .msa-stage{border-radius:0!important;height:100%!important}
 .bout-arena .msa-bg,.bout-arena .msa-floor,.bout-arena .msa-hud,.bout-arena .msa-rnd,.bout-arena .msa-bands,.bout-arena .msa-dist,.bout-arena .msa-plate:not(.ba-plate),.bout-arena .msa-endbig,.bout-arena .msa-end{visibility:hidden!important}
 .bout-arena .msa-word{color:#ffe169!important;text-shadow:0 0 2px #5b1a03,0 4px 0 #7a2506,0 0 22px #ff9d1e!important}
-.ba-ctl{position:absolute;left:0;right:0;top:517px;bottom:0;z-index:9}`;
+.ba-ctl{position:absolute;left:0;right:0;top:517px;bottom:0;z-index:9}
+@media (orientation:landscape) and (max-height:560px){.msa-stagebox{position:absolute!important;left:0;top:0;width:59.5vw!important;height:100vh!important}.ba-ctl{left:59.5vw;top:0}}
+@media (orientation:landscape) and (max-height:350px){.msa-stagebox{width:52vw!important}.ba-ctl{left:52vw}}`;
   // 会場ごとの、絵の切り出しの高さ(正方形の絵の上からの割合)・松明の光・重ねる色。絵は tools/ui/render-kit/arena.py と pack.py で作る
   //   back … 奥の絵の上の位置と高さ / c … 観客の帯の上の位置 / fire … 松明の光の色(無い会場は null)/ shade … 客席にかぶせる暗さ
   const TALL = { back: [0, .77], c: .27 }, LOW = { back: [.13, .64], c: .33 };
@@ -53,6 +56,7 @@
     'stadium-cup': { ...TALL, label: 'スタジアム(夕方)', fire: null, shade: '#2a1a40', shadeA: .1, vig: '#2a1444', vigA: .34, floor: .64 }, 'stadium-hero': { ...TALL, label: 'スタジアム(夜)', fire: null, shade: '#101a4a', shadeA: .1, vig: '#0a0f3a', vigA: .34, floor: .64 }, 'stadium-summit': { ...TALL, label: 'スタジアム(頂上)', fire: null, shade: '#101a5a', shadeA: .08, vig: '#0f1a5a', vigA: .3, floor: .64 },
     stadium: { ...TALL, label: 'スタジアム(昼)', fire: null, shade: '#1a3450', shadeA: .08, vig: '#0f3a6a', vigA: .3, floor: .64 },
   };
+  const LAND = () => typeof matchMedia === 'function' && matchMedia('(orientation:landscape) and (max-height:560px)').matches; // 横画面: 左に場・右に技の札とボタン
   const FIRE = [[.037, .562], [.199, .558], [.333, .522], [.666, .522], [.798, .558], [.965, .562]];
   const DIST = ['零', '近', '中', '遠'];
   const el = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html != null) d.innerHTML = html; return d; };
@@ -96,7 +100,7 @@
     return { stop, size(w, h, gy) { const d = Math.min(res, window.devicePixelRatio || 1); if (w === W && h === H && gy === G && d === D) return; W = w; H = h; G = gy; D = d; cv.width = Math.round(W * D); cv.height = Math.round(H * D); dirty = true; }, feet(a, b, d, off) { F.ta = a; F.tb = b; if (!F.t) { F.t = 1; F.a = a; F.b = b; } if (F.d !== d || F.off !== off) dirty = true; F.d = d; F.off = off; }, cheer(l, ms) { lv = Math.max(0, Math.min(4, l)); end = Date.now() + ms; next = 0; } };
   }
   function mount(stage, o = {}) {
-    css(); const bout = !!window.__boutLog; const root = o.root || (bout ? '../' : '../../../'); if (bout && o.safe == null) o.safe = 47; const dir = `${root}tools/success/bout-fx/arena/${o.venue || 'cup'}/`; kitVars(stage, root); stage.classList.add('ba-stage'); if (o.safe) stage.style.setProperty('--safe', `${o.safe}px`);
+    css(); const bout = !!window.__boutLog; const root = o.root || (bout ? '../' : '../../../'); if (LAND()) o.safe = 0; else if (bout && o.safe == null) o.safe = 47; const dir = `${root}tools/success/bout-fx/arena/${o.venue || 'cup'}/`; kitVars(stage, root); stage.classList.add('ba-stage'); if (o.safe) stage.style.setProperty('--safe', `${o.safe}px`);
     const q = { a: { name: 'もちまる', face: `${root}monster-hero/images/monster-face-s/Mocchi.webp`, hpMax: 1150, ...o.A }, b: { name: 'ゴウリキ', face: `${root}monster-hero/images/monster-face-s/Golem.webp`, hpMax: bout ? 820 : 507, ...o.B } };
     const scene = document.createElement('canvas'); if (o.scene === false) scene.hidden = true; scene.className = 'ba-scene'; const mark = el('ba-mk');
     const gauge = (k) => `<div class="ba-b${k === 'gt' ? ' gu' : ''}" data-g="${k}"><i class="lag"></i><i class="cur"></i><b></b></div>`;

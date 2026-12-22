@@ -4,6 +4,7 @@
 
 - **見る動画: [`5-bout-by-tech.mp4`](5-bout-by-tech.mp4)**(31秒・左が前・右が後・音は仮)/ 技ごとの1枚: [`6-by-tech.jpg`](6-by-tech.jpg) / 4つの間合い: [`3-four-distances.jpg`](3-four-distances.jpg) / 音の時刻: [`SOUND-TIMES.md`](SOUND-TIMES.md)
 - 前の版: `1-` → `2-` → `4-bout-power.mp4`(社長: 映像の形はこれで進める。「属性関係ないのに属性ぽくしないで。もっと技に合わせたエフェクトで」→ 下の表に作り直し)
+- 通し(後だけ・音は仮): 縦・夜のスタジアム [`8-portrait-stadium-night.mp4`](8-portrait-stadium-night.mp4) / 横 844×390・ふつうの大会 [`9-landscape.mp4`](9-landscape.mp4)。925コマの端を調べ、背景の端が出た所は無し(横の22〜23秒が黒いのは、大技の帯の間)。568×320 は止め絵だけ
 - 全部の技の「何が起きる技か」(349個): [`TECHS.md`](TECHS.md) / 会場5つ: [`7-five-arenas.jpg`](7-five-arenas.jpg)(ミガキくんの絵)
 - 作り: `tools/success/bout-fx/`(使い方は README.md)。会場は枝 `claude/success-battle-20261222`
 
@@ -60,4 +61,4 @@
 
 - 絵まで作ったのは見本に出る9つだけ。ほかの技は `TECHS.md` の案まで
 - 大技の帯は、今の帯の色と字を替えただけ
-- 横画面・幅320・動きを減らす設定・×2・王者戦の特別な見せ方・負けた時
+- 縦の幅320・動きを減らす設定・×2・王者戦の特別な見せ方・負けた時

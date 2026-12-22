@@ -2,7 +2,7 @@
 import sys,json,os,subprocess,shutil
 from PIL import Image,ImageDraw,ImageFont
 W,OUT,SE=sys.argv[1:4];SOLO=len(sys.argv)>4;R=os.path.abspath(os.path.join(os.path.dirname(__file__),'../../..'));F=30;f=ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',27)
-A,B=[json.load(open(f'{W}/{m}.json')) for m in('now','new')];n=max(A['n'],B['n'])if not SOLO else B['n'];D=f'{W}/v';shutil.rmtree(D,ignore_errors=True);os.makedirs(D);w,h,T,G=(780,1688,0,0) if SOLO else (560,1212,64,20)
+B=json.load(open(f'{W}/new.json'));A=B if SOLO else json.load(open(f'{W}/now.json'));n=max(A['n'],B['n'])if not SOLO else B['n'];D=f'{W}/v';shutil.rmtree(D,ignore_errors=True);os.makedirs(D);z=Image.open(f'{W}/new/00000.jpg').size;w,h,T,G=(z[0]//2*2,z[1]//2*2,0,0) if SOLO else (560,1212,64,20)
 for k in range(n+12):
     o=Image.new('RGB',(w,h) if SOLO else (w*2+G*3,h+T+G),(16,18,30));d=ImageDraw.Draw(o)
     for i,(m,J,l) in enumerate([('new',B,'')] if SOLO else [('now',A,'前(いまの試合・見るだけの画面)'),('new',B,'後(見本)')]):
