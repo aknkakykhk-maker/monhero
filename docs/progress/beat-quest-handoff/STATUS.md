@@ -29,7 +29,7 @@
 
 **07:50の引き継ぎ確認**：シクミくんの広い検査の準備改善 [#10468](https://github.com/aknkakykhk-maker/monhero/pull/10468)は07:15 JSTにmain入り。新曲とホームの正式検査に新しい確定結果はなし。
 
-**08:10の確認**：演奏終了で描画メモリを手放す対策 [#10472](https://github.com/aknkakykhk-maker/monhero/pull/10472)は07:49にmain入り。[配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/50918402094)。iPhoneで開始時に落ちる問題が解消したかは未確認。ホーム刷新は上のレビューPRを参照。
+**08:10の確認**：演奏終了で描画メモリを手放す対策 [#10472](https://github.com/aknkakykhk-maker/monhero/pull/10472)は07:49にmain入り。その回は配信を飛ばしていたが、後続の[本番08:20版](https://aknkakykhk-maker.github.io/monhero/monster-hero/)の配信ファイルに対策が入っていることを09:30に確認。iPhoneで開始時に落ちる問題が解消したかは未確認。ホーム刷新は上のレビューPRを参照。
 
 **技の演出（08:50確認）**：ぽっけの残り8属性16枚は[ソースをmainに追加済み](https://github.com/aknkakykhk-maker/monhero/commit/edaf7fb79ca8798f7d8b695584a43f3f7c6faba3)。エンシュツくんの[共通部品 #10485](https://github.com/aknkakykhk-maker/monhero/pull/10485)は未マージ・ゲーム未接続・公開オフ。
 
