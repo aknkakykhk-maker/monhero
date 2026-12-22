@@ -46,12 +46,17 @@ const MSX_A2_CSS = `
 .msx .msx-a2-fc{display:inline-flex;flex:none;gap:2px}.msx .msx-a2-fc img{width:28px;height:28px;object-fit:contain}
 @media (max-height:700px){.msx .msx-a2-bar{display:none}}.msx.land .msx-a2-bar{display:none}
 .msx.land .msx-a2 .v-sayrow{display:none} /* 横の低い画面は、表と来る仲間を先に見せる */
-.msx .msx-a2{display:flex;flex-direction:column;gap:8px}
+.msx .msx-a2{display:flex;flex-direction:column;gap:8px;overflow:hidden}.msx .msx-a2>*{flex:none}
+.msx .msx-a2 .in-b{position:relative;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}.msx .msx-a2 .in-b>*{flex:none}
+.msx .msx-a2 .in-b.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0003);mask-image:linear-gradient(#000 calc(100% - 28px),#0003)}
+.msx .msx-a2 .in-b.more+.ft::before{content:'▼';position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:13px;line-height:1;color:#fde047;text-shadow:0 1px 3px #000;pointer-events:none}
 .msx .msx-a2 h3{margin:0;font-size:16px}
 .msx .msx-a2 h4{margin:4px 0 0;font-size:13px;font-weight:900;color:#fff}
 .msx .msx-a2 .g{display:grid;gap:4px}
 .msx .msx-a2 .c{min-height:44px;min-width:0;padding:4px 2px;border-radius:12px;border:1px solid #3b3566;background:#1e1a36;color:#fff;font-size:11px;font-weight:800;line-height:1.3;text-align:center}
 .msx .msx-a2 .c.sel{border:2px solid #fde047;padding:3px 1px}
+.msx .msx-a2 .c{position:relative}.msx .msx-a2 .c.in{border:2px solid #34d399;padding:3px 1px}
+.msx .msx-a2 .c.in::before{content:'済';position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#15803d;color:#fff;font-size:11px;font-weight:900;line-height:20px;text-align:center}
 .msx .msx-a2 button.c:disabled{opacity:1;filter:none;color:#cbd5e1;border-color:#2c2850;background:#16122e}.msx .msx-a2 button.c:disabled img{opacity:.45}
 .msx .msx-a2 .c img{display:block;width:40px;height:40px;margin:0 auto;object-fit:contain}
 .msx .msx-a2 .c .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -65,7 +70,7 @@ const MSX_A2_CSS = `
 .msx .msx-a2 .fcs{display:flex;flex-wrap:wrap;gap:4px;min-height:32px;align-items:center;font-size:13px;font-weight:800}.msx .msx-a2 .fcs img{width:32px;height:32px;object-fit:contain}
 .msx .msx-a2 .who{align-self:center;width:152px;height:min(152px,24vh);overflow:hidden;border-radius:14px;border:1px solid var(--a2);background:var(--a2d)}.msx .msx-a2 .who img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .msx .msx-a2 .nar{margin:0;font-size:13px;font-weight:700;line-height:1.5;color:#e2e8f0}
-.msx .msx-a2 .ft{display:flex;gap:8px;position:sticky;bottom:-12px;margin:0 -12px -12px;padding:8px 12px 12px;background:#16122e}.msx .msx-a2 .ft>*{flex:1 1 0;min-width:0}
+.msx .msx-a2 .ft{display:flex;gap:8px;position:relative}.msx .msx-a2 .ft>*{flex:1 1 0;min-width:0}
 .msx .msx-a2 .ft button.mhg-plate{font-size:13px}
 .msx .msx-a2-cut{position:absolute;inset:0;z-index:45;display:flex;align-items:center;background:#0b0920b3}
 .msx .msx-a2-cut .in{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:var(--a2d);border-top:2px solid var(--a2);border-bottom:2px solid var(--a2);color:#fff;animation:msxA2In .18s ease-out}
@@ -74,16 +79,16 @@ const MSX_A2_CSS = `
 @keyframes msxA2In{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.msx .msx-a2-cut .in{animation:none}}
 .msx.lk .lk-mini{display:none} /* 結果の画面など、助手の見た目の帯が無い場面で印だけが裸で出ないように */
-.msx .msx-a2-res{position:absolute;right:6px;top:44px;z-index:6;white-space:nowrap;padding:4px 12px;border-radius:12px;background:var(--a2d);border:1px solid var(--a2);color:#fff;font-size:13px;font-weight:900}
+.msx .msx-a2-res{position:absolute;left:6px;bottom:8px;z-index:6;white-space:nowrap;padding:4px 12px;border-radius:12px;background:var(--a2d);border:1px solid var(--a2);color:#fff;font-size:13px;font-weight:900}
 `;
 // 新しい見た目(素材の板・56-monsuc-kit.jsx)のとき。素材と字の色は、あちらの1つの表(--k-*・--kc-*)から取る
 const MSX_A2_KIT_CSS = `
 .msx.kit.lk[data-msx-view="play"] .lk-strip.msx-a2-bar{min-height:44px}
 .msx.kit .msx-a2-ki .e{display:none}
-.msx.kit .msx-a2 .ft{background:linear-gradient(180deg,transparent,#24160d 10px);bottom:-16px;margin:0 0 -16px;padding:10px 0 16px;z-index:2}
 .msx.kit .msx-a2 .ft .mhg-gain{-webkit-text-stroke:0;font-size:11px}
 .msx.kit .msx-a2 .c.c{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;color:var(--kc-board);text-shadow:none}
 .msx.kit .msx-a2 .c.c.sel{border-image-source:var(--k-boardtag);color:#6b1504;padding:4px 2px}
+.msx.kit .msx-a2 .c.c.in{padding:4px 2px}
 .msx.kit .msx-a2 button.c.c:disabled{border-image-source:var(--k-boardoff);color:#f1efe8}
 .msx.kit .msx-a2 .c b.top{color:#b91c1c}.msx.kit .msx-a2 .c b.zero{color:#7a6a55}
 .msx.kit .msx-a2 .ft button.mhg-plate.thin{border-image:var(--k-foot) 40 fill/12px stretch!important;color:var(--kc-foot);-webkit-text-stroke:0;text-shadow:0 2px 0 #2b1405}
@@ -106,11 +111,15 @@ const MsxA2Faces = ({ s, ids }) => (ids && ids.length ? <span className="msx-a2-
 
 // 窓の枠(題 → 中身 → 足のボタン)
 function MsxA2Sheet({ s, onClose, foot, children }) {
+  // 中身だけを送り、足のボタンは動かさない。下にまだ続きがあるあいだは ▼ の印を出す
+  const ref = useRef(null); const [more, setMore] = useState(false);
+  const see = () => { const e = ref.current; if (e) setMore(e.scrollHeight - e.scrollTop - e.clientHeight > 8); };
+  useEffect(() => { see(); window.addEventListener('resize', see); return () => window.removeEventListener('resize', see); });
   return (
     <div className="msx-ov msx-fade" data-msx-a2-sheet={s.aid} onClick={onClose}>
       <div className="msx-sheet msx-a2" role="dialog" aria-modal="true" aria-label={MSX_A2_NAME[s.aid]} style={msxA2Vars(s.aid)} onClick={(e) => e.stopPropagation()}>
         <h3>{MSX_A2_NAME[s.aid]}</h3>
-        {children}
+        <div className={`in-b${more ? ' more' : ''}`} ref={ref} onScroll={see}>{children}</div>
         <div className="ft"><PlateButton thin data-msx-a2-close onClick={onClose}>閉じる</PlateButton>{foot || null}</div>
       </div>
     </div>
@@ -148,7 +157,7 @@ function MsxA2Plan({ s, ctx, apply, onClose }) {
       {say ? <MsxSay aid={s.aid} ex={say.e} text={say.t}/> : null}
       <h4>だれを呼ぶ({p.max}体まで)</h4>
       <div className="g" style={{ gridTemplateColumns: `repeat(${s.team.length > 6 ? 4 : 3},minmax(0,1fr))` }}>{s.team.map((m, i) => { const x = rows.find((y) => y.i === i); return (
-        <button type="button" key={i} className={`c${r && r.i === i ? ' sel' : ''}`} aria-pressed={!!x} disabled={!x && rows.length >= p.max} data-msx-a2-mon={i} onClick={() => pick(i)}>
+        <button type="button" key={i} className={`c${r && r.i === i ? ' sel' : x ? ' in' : ''}`} aria-pressed={!!x} disabled={!x && rows.length >= p.max} data-msx-a2-mon={i} onClick={() => pick(i)}>
           <MsxMonFace species={m.species} colors={m.colors}/><span className="n">{msxA2Name(s, i)}</span><span className="n">{x ? (x.t !== null && x.k ? <>{msxA2DayName(x.t - s.turn)} <MsxA2Stat k={x.k} name={false}/></> : '選択中') : rows.length >= p.max ? `${p.max}体まで` : '—'}</span></button>); })}</div>
       <h4>来てほしい日</h4>
       <div className="g" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }}>{p.days.map((t) => <button type="button" key={t} className={`c${r && r.t === t ? ' sel' : ''}`} disabled={!r} data-msx-a2-day={t} onClick={() => setDay(t)}>{msxA2DayName(t - s.turn)}</button>)}</div>
