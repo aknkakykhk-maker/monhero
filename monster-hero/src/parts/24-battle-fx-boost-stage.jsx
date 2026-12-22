@@ -133,7 +133,7 @@ const BattleFxBoostName = ({ text, place, foe = false }) => {
   return <div ref={ref} data-boost-name className="absolute whitespace-nowrap font-black text-white" style={{ transform: 'translateX(-50%)', padding: `0 ${V.pad}px`, letterSpacing: '.04em', WebkitTextStroke: `.28em ${V.edge}`, paintOrder: 'stroke', background: `linear-gradient(90deg,transparent,${V.ground} 22%,${V.ground} 78%,transparent)` }}>{text}</div>;
 };
 
-const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemyArt = '', load = 'RICH', eco = false }) => {
+const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemyArt = '', load = 'RICH', eco = false, api = null, extraSets = null }) => { // api = ほかの遊びが、この舞台を直に動かすための口(39-beat-quest-fx.jsx)。extraSets = 名前の表に無い技に要る組の絵
   const cvRef = React.useRef(null), shadeRef = React.useRef(null), underRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
   const usable = BATTLE_FX_BOOST.usable({ load, eco });
 
@@ -190,7 +190,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
         S.act = battleFxBoostActPlay(simOf(plan, { k, w, kb, mirror, A, E }), plan, { ally, enemy, under: underRef.current, shade: shadeRef.current });
         S.act.t0 = S.act.lead(performance.now() - plan.born); S.act.rate = plan.rate; S.act.geo = { k, w, mirror, E, box: eb }; S.act.boss = kb < 1; // 大きい絵は canvas に写さない(ぼやけて重い)
         S.drawn = 0; if (!S.raf) { S.last = 0; S.raf = requestAnimationFrame(frame); }
-        return;
+        return S.act.heard;
       }
       const sets = battleFxBoostSetsOf(plan), K = battleFxBoostKit(r, plan.kind);
       const p = { K, c: r, A, E, W: w, H: h, T: plan.T, big: plan.unique, U: plan.unique, v: plan.v, seed: plan.seed, place: BATTLE_FX_RENEW_FLORIEL[plan.key] || { size: 1.7, y: -0.12 }, art: sets[1] ? [0, 1, 2, 3].map((i) => r.sprite(sets[1].name, String(i))) : null };
@@ -288,7 +288,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     // 最初の1発でつまずかないよう、面・絵・シェーダーを先に1回使っておく(画面には出さない)
     const warm = () => { if (!S.alive || r.dead || S.plays.length) return; size(H() * 0.72); const img = enemyImg(); if (img) r.actor('enemy', img, 384); ['fire', 'bolt', 'floriel', 'acts', ...Object.values(BATTLE_FX_BOOST_ELEM_SETS)].forEach((n) => { const s = r.sprite(n, 'g#000000'); if (!s) return; for (const turn of n === 'floriel' ? [null, [0, 0, 0, 3]] : [null]) { r.begin(); r.alpha = 0.02; r.draw(s, 0, 0, 40, 40); r.tint = battleFxBoostTint('#000000', 0.5); r.draw(s, 0, 0, 40, 40); r.tint = 0; r.add = 1; r.draw(s, 0, 0, 40, 40); r.reveal = turn; r.draw(s, 0, 0, 40, 40); r.flush(0.2); } }); r.clear(); };
     S.prepare = (mons, names, foe) => {
-      S.mons = mons; battleFxBoostExPreload(mons); battleFxBoostBossPreload(foe); const foeSets = battleFxBoostFoeSets(foe); foeSets.forEach((n) => { if (!r.hasSet(n)) BATTLE_FX_BOOST.load(n, BATTLE_FX_BOOST_SHEETS[n].src, BATTLE_FX_BOOST_SHEETS[n].sprites, BATTLE_FX_BOOST_SHEETS[n].mesh, BATTLE_FX_BOOST_SHEETS[n].size).then((ok) => { if (ok) warm(); }); });
+      S.mons = mons; battleFxBoostExPreload(mons); battleFxBoostBossPreload(foe); const foeSets = extraSets || battleFxBoostFoeSets(foe); foeSets.forEach((n) => { if (!r.hasSet(n)) BATTLE_FX_BOOST.load(n, BATTLE_FX_BOOST_SHEETS[n].src, BATTLE_FX_BOOST_SHEETS[n].sprites, BATTLE_FX_BOOST_SHEETS[n].mesh, BATTLE_FX_BOOST_SHEETS[n].size).then((ok) => { if (ok) warm(); }); });
       S.queue = []; mons.forEach((m, slot) => { if (m) names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); if (info && info.kind === 'act') for (const crit of [false, true]) { const p = { act: info.act, skill: name, unique, crit }; p.time = battleFxBoostActTime(p, (unique ? 650 : 0) + battleFxBoostMotionMs(m, name, unique) + 550); if (p.time) S.queue.push([slot, p]); } }); }); if (!S.simTimer) S.simTimer = setTimeout(simNext, 200);
       mons.forEach((m) => { if (!m) return; const me = battleFxBoostActorKey(m); let any = false;
         names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); battleFxBoostSetsOf(info).forEach((s) => { any = true; if (!r.hasSet(s.name)) BATTLE_FX_BOOST.load(s.name, s.src, s.sprites, s.mesh, s.size).then((ok) => { if (ok) warm(); }); }); });
@@ -300,9 +300,10 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
       if (!S.plays.length && !S.act) r.trim(keep, BATTLE_FX_BOOST_TEX_EASY); // 技の途中では手放さない(次に手札が替わった時に)
       warm();
     };
+    S.halt = stop; if (api) api(S);
     const onHide = () => { if (document.visibilityState === 'hidden') stop(); }; // 画面を離れたら、途中の演出は捨てる(戻ったとき敵と使う子が必ず見える)
     document.addEventListener('visibilitychange', onHide);
-    return () => { S.alive = false; clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; battleFxBoostMovieDrop(); battleFxBoostExDrop(); live.current = null; BATTLE_FX_BOOST.close(); };
+    return () => { S.alive = false; if (api) api(null); clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; battleFxBoostMovieDrop(); battleFxBoostExDrop(); live.current = null; BATTLE_FX_BOOST.close(); };
   }, [usable]);
 
   const mons = usable && Array.isArray(slots) ? slots : [], cards = usable && Array.isArray(hand) ? hand : [];
@@ -318,8 +319,8 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     <div data-battle-fx-boost aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: BATTLE_FX_BOOST_Z }}>
       <style>{'[data-boost-hold],[data-boost-hold]::before,[data-boost-hold]::after{animation-play-state:paused!important}'}</style>
       <style ref={hideRef}/>
-      <div ref={underRef} className="absolute inset-0"/>
-      <div ref={shadeRef} className="absolute inset-0" style={{ display: 'none', opacity: 0, willChange: 'opacity', background: '#040410' }}/>
+      <div ref={underRef} data-boost-under className="absolute inset-0"/>
+      <div ref={shadeRef} data-boost-shade className="absolute inset-0" style={{ display: 'none', opacity: 0, willChange: 'opacity', background: '#040410' }}/>
       <canvas ref={cvRef} className="absolute left-0 top-0 h-full w-full" style={{ visibility: 'hidden', display: 'none' }}/>
       {boost && !boost.unique && boost.skill ? <BattleFxBoostName key={boost.id} text={boost.skill} place={() => live.current && live.current.place()}/> : null}
       {foe && foe.name ? <BattleFxBoostName key={`foe${foe.id}`} foe text={foe.name} place={() => live.current && live.current.placeFoe(foe)}/> : null}

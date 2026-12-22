@@ -626,15 +626,15 @@ const BeatQuestScene = ({ b, onDone }) => {
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
   // 技の演出の共通の部品(バトル部)への継ぎ目。部品があるときだけ、当たる時刻・敵の絵・光をそちらに任せる。無い・使えないときは今までの場面のまま
-  const fxKit = polish && last.k !== 'heal' ? beatQuestFxKit() : null;
+  const fxKit = polish && last.k !== 'heal' ? beatQuestFxKit(floriel) : null;
   const fxRef = React.useRef(null);
   const sceneMs = polish ? (ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS) / spd + BEAT_QUEST_POLISH_HOLD : ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
   React.useLayoutEffect(() => {
     if (!fxKit) return undefined;
     const el = rootRef.current; let run = null;
-    try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko, shown, flo: floriel ? { unique: floriel.unique || big } : null }); } catch (e) { run = null; }
+    try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko }); } catch (e) { run = null; }
     if (!run) return undefined;
-    fxRef.current = run; el.classList.add('bqx');
+    fxRef.current = run; el.classList.add('bqx'); el.dataset.bqTier = run.tier;
     const r0 = 1350 / run.hit; const anims = el.getAnimations({ subtree: true }); anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = r0; });
     timers.current.push(setTimeout(() => anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = 1.3; }), run.hit + 20)); // 当たったあとは、とどめの字まで読める速さに
     return () => { fxRef.current = null; run.stop(); };
@@ -646,7 +646,7 @@ const BeatQuestScene = ({ b, onDone }) => {
     // 音(押して飛ばしたら、まだ鳴っていない音は鳴らさない)
     const fx = fxRef.current;
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      if (fx) { for (const [at, src, db] of [...fx.se, ...(ko ? [[fx.hit + 420, 'audio/se-bt-ko.mp3'], [fx.hit + 960, 'audio/se-raid-boom-big.mp3', -3]] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db: db || 0 }); }, at)); }
+      if (fx) { for (const [at, src, db] of [...fx.se, ...(ko ? [[fx.hit + 420, 'audio/se-bt-ko.mp3'], [fx.hit + 960, 'audio/se-raid-boom-big.mp3', -3]] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db: db || 0, now: true }); }, at)); }
       else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3', db: -3 }] : [])]) /* K.O. は当たりと爆発が重なって割れるので、爆発だけ下げる(オンガクくん 12/22) */ timers.current.push(setTimeout(() => { if (!doneRef.current) {
         if (!se.local) Audio_.fgPlaySeFile(se.src, { db: se.db || 0 });
         else { const wanted = () => active && !doneRef.current;
@@ -1571,20 +1571,12 @@ const BeatQuestTurnCue = ({ token, label, foe, paused }) => {
 // 'keep' … いまの並びのまま描画の質だけ上げた版 / 'new' … 並びも変えた版 / 'off' … 前の版。結果の場面は keep と new で同じ
 const beatQuestPolishMode = () => { const v = typeof window !== 'undefined' ? window.__mhBeatQuestPolish : ''; return v === 'off' || v === 'keep' ? v : 'new'; };
 const beatQuestPolishOn = () => beatQuestPolishMode() !== 'off';
-// 技の演出の共通の部品。いまは見本を撮る道具だけが置く(window.__mhBeatQuestFx)。部品が本体に入ったら、ここだけを差し替える
-const beatQuestFxKit = () => (typeof window !== 'undefined' && window.__mhBeatQuestFx && typeof window.__mhBeatQuestFx.start === 'function' ? window.__mhBeatQuestFx : null);
-// 技の属性と強さ。名前がバトルの技にある物はバトルと同じ属性、無い物(物語の敵の技)は、その敵の属性
-const BEAT_QUEST_FX_ELEM = Object.freeze({ fire: 'fire', water: 'water', wind: 'leaf', earth: 'strike', light: 'light', dark: 'dark' });
+// 技の演出の共通の部品(39-beat-quest-fx.jsx)。使えない時は null(今までの場面)
+const beatQuestFxKit = (floriel) => (!floriel && typeof BATTLE_FX_BOOST !== 'undefined' && BATTLE_FX_BOOST.usable() ? BEAT_QUEST_FX_STAGE : null);
+// この1手の、使う子・技・属性・強さ
 const beatQuestFxOf = (b, last) => {
-  const foe = last.k === 'foe', m = foe ? b.foe : b.members[last.i], sp = m ? m.sp : '';
-  let theme = null;
-  if (typeof skillAttackThemeOf === 'function') for (const u of [false, true]) { if (!theme) theme = skillAttackThemeOf(sp, last.tech, u); }
-  const own = theme && !(foe && String(last.id || '').startsWith('bq-story-'));
-  // 体を使う技に属性の絵は使わない(社長 12/22「全部属性チック」)。殴る・ぶつかるは打撃、斬る・ひっかくは斬撃
-  const spec = own && typeof skillFxSpecOf === 'function' ? skillFxSpecOf(theme) : null;
-  const body = spec && typeof BATTLE_FX_RENEW_PHYS_BODY !== 'undefined' && [...BATTLE_FX_RENEW_PHYS_BODY, 'slash'].includes(spec.body) ? (spec.body === 'slash' || spec.form === 'slash' || battleFxRenewElemOf(theme) === 'slash' ? 'slash' : 'strike') : '';
-  const elem = body || (own && typeof battleFxRenewElemOf === 'function' ? battleFxRenewElemOf(theme) : BEAT_QUEST_FX_ELEM[beatQuestElOf(sp)] || 'strike');
-  return { elem, big: !!last.crit || beatQuestSceneKo(b, last) };
+  const foe = last.k === 'foe', m = (foe ? b.foe : b.members[last.i]) || {}, own = Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null;
+  return { sp: m.sp, colors: own, tech: last.tech, id: last.id || (foe && !(beatQuestTechsOf(m.sp) || []).some((t) => t.name === last.tech) ? 'bq-story-' : ''), el: beatQuestElOf(m.sp), big: !!last.crit || beatQuestSceneKo(b, last), crit: !!last.crit, all: last.target === 'all' };
 };
 const BEAT_QUEST_POLISH_ART = 384; // 大きく出す絵を焼く大きさ(280のままだと伸びてぼやける。演奏の奥の絵は280のまま)
 const BEAT_QUEST_POLISH_SPD = 1.5, BEAT_QUEST_POLISH_HOLD = 450; // 場面の速さ・数字を読む間(ミリ秒)
@@ -2721,7 +2713,8 @@ const BEAT_QUEST_POLISH_CSS = `
 }
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
 .bqx-shade{position:absolute;inset:-30px;background:#07060f;opacity:0;pointer-events:none;will-change:opacity}
-.bqx-host{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bqx-host{position:absolute;inset:0;z-index:10000;pointer-events:none}
+.bqx-box{position:absolute;inset:0;overflow:hidden;pointer-events:none}.bqx-box :is([data-boost-shade],[data-boost-under]){display:none!important}
 .bqx-host canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 .mhqs.bqx :is(.painted-hit,.tech-mark,.impact-flare){display:none!important}
 .mhqs.bqx .hero{animation:none!important;opacity:1}
@@ -2950,6 +2943,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。
   //   測ると押した瞬間の1つの長い仕事(約0.3秒)のうち約0.13秒がこの2つだった(2026-12-13・ターン制の初めての技)。どちらも全体に残る作り置きで、演奏を始めれば必ず作る物なので増えない
   React.useEffect(() => beatQuestWarmPlay(), []);
+  // 技の演出の面と絵。戦いの画面で用意し、演奏の間は描かずに持ち、戦いを出たら手放す
+  React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
+  React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
   React.useEffect(() => {
     const sprite = new Image();
     sprite.src = 'images/ui/beat-quest-fx/painted-strike.webp';

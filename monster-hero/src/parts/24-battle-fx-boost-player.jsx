@@ -140,9 +140,9 @@ const battleFxBoostActPlay = (sim, plan, els) => {
   if (els.under) { const s = document.createElement('i'); s.style.cssText = 'position:absolute;left:0;top:0;width:100px;height:28px;margin:-14px 0 0 -50px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.34) 30%,rgba(0,0,0,.09) 65%,transparent)'; els.under.appendChild(s); added.push(s); run(s, (x) => ({ opacity: x.so, transform: x.st })); }
   if (plan.unique) run(els.shade, (x) => ({ opacity: x.shade }));
   // 音: 組み立ての表から、いまある録音の音だけを鳴らす
-  const timers = fx.se.filter(([, src, g]) => /^audio\//.test(src) && g >= 0.3).map(([t, src]) => setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, Math.max(0, real(t) / plan.rate)));
+  const heard = fx.se.filter(([, src, g]) => /^audio\//.test(src) && g >= 0.3).map(([t, src, g]) => [Math.max(0, real(t) / plan.rate), src, g]), timers = plan.mute ? [] : heard.map(([t, src]) => setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, t)); // mute = 音は呼ぶ側が鳴らす(ビートクエスト)
   return {
-    fx, at, end, fit: sim.fit,
+    fx, at, end, fit: sim.fit, heard,
     // 画面の用意が遅れた分だけ、動きを先へ進める(数字は時計どおりに出るので、遅れたままだと当たる前に数字が出る)。進めるのは120msまで
     lead(late) { const v = BFB.cl(late, 0, 120); if (v > 4) made.forEach((a) => { try { a.currentTime = v; } catch (e) {} }); return performance.now() - v; },
     needs: (t) => spans.some(([a, b]) => t >= a - STEP && t <= b + STEP),

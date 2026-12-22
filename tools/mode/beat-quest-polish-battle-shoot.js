@@ -25,7 +25,7 @@ const INIT = (o) => {
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_starter_v2', { v: 1, pick: 'Pixie', joined: ['Tiger', 'Suezo'] });
   put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
-  window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode;
+  window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode; window.__mhBattleFxBoostPreview = !!o.boost;
 };
 (async () => {
   const srv = http.createServer((q, r) => { const u0 = decodeURIComponent(q.url.split('?')[0]), f = path.join(FX && u0.startsWith('/tools/battle/fx-boost/') ? FXDIR : ROOT, u0); if (!(f.startsWith(ROOT) || (FXDIR && f.startsWith(FXDIR))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
@@ -36,7 +36,7 @@ const INIT = (o) => {
     page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: b.endsWith('webp') ? 'image/webp' : 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい背景を、本体に入れずに仮にはめる
-    await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE });
+    await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE, boost: A.includes('--boost') });
     if (opt('--hour', '')) await page.addInitScript((h) => { const f = Date.now, off = (h - (Math.floor(f() / 36e5) + 9) % 24) * 36e5; Date.now = () => f() + off; }, Number(opt('--hour', ''))); // 時刻で画面を染める仕組み(TimeOfDayTint)を、決めた時刻で撮る
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
