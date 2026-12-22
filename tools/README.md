@@ -84,7 +84,8 @@ node tools/build.js --check
 | `node ctx.js checks [語]` | **検査スクリプトを名前と説明から引く。** スクリプト自身の先頭コメントを読む。520本すべてが説明を持っていることを `rules-index-check.js` が保証しているので、ここからなら取りこぼさない（このREADMEの一覧は520本中333本ぶん）。 |
 | `node ctx.js rules [語]` | `CLAUDE.md` / `AGENTS.md` / `docs/rules/` を横断して、その語に触れている節だけを出す。 |
 | `node ctx.js diff [パス…]` | 生成物を除いた差分。素の `git diff` の代わり(`--staged` `--base <ref>` `--all`)。 |
-| `node ctx.js dept [部]` / `decisions <部>` | 部署別の手引き(`docs/depts/`)/社長の決めごと台帳から「進め方」と自分の部に関わる行だけ(台帳は300KB超。全文を開かない)。 |
+| `node ctx.js dept [部]` / `decisions <部>` | 部署別の手引き(`docs/depts/`)/いま効いている進め方の決めと、台帳から自分の部に関わる最近の行だけ(台帳は1MB超。全文を開かない)。 |
+| `node ctx.js take "<仕事>" --as <名前>` / `hold` / `done` / `who [役]` | 受け持ちの表。同じ仕事を誰かが持っていれば止まる・止めるときは誰の何を待つかが要る・役から今の会話を引く。本体 `tools/team/board.js`、検査 `tools/team/board-check.js`。 |
 | `node ctx.js gate` | いまの変更にミハリ(検査部)の確認が要るかを、変えたファイルと差分から判定(`run-checks.js --changed` の最後にも出る)。 |
 | `node ctx.js handoff <部> [--write]` / `newsession <部> "<仕事>"` / `model "<仕事>"` | 会話を替えるときの引き継ぎメモの下書き/新しい会話のモデルと依頼文/モデルだけ引く。本体は `tools/team/`(正本は `depts.json`・`routing.json`)。 |
 | `node ctx.js redeploy assistant-chat` | Edge Function の配り直しで窓口が渡す数行を作る(`tools/assistant/edge-redeploy.js`)。 |
