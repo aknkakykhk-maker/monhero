@@ -49,20 +49,20 @@ const XMAS_NOVEL_CAST = Object.freeze([
   { id: 'ichika', name: 'イチーカ', kind: 'monster', art: 'images/monsters/snegurochka.png', face: 'images/monster-icons/face/snegurochka.png' },
   { id: 'mochimaru', name: 'もちまる', kind: 'monster', art: 'images/monsters/mocchi.png', face: 'images/monster-icons/face/mocchi.png' },
   // 謎の客2人(2026-11-26 届いた絵・余白だけ切りそろえた。表情は1枚)。顔は、社長が渡した顔の絵からほかの人と同じ寄り具合に切り出した物(r1126-033)
-  { id: 'kuroba', name: '黒羽', full: '黒羽 宗一郎', kind: 'guest', art: 'images/story-guests/kuroba_full.png', face: 'images/story-guests/kuroba_face.png', tone: '#3b3f4a' },
-  { id: 'shirase', name: '白瀬', full: '白瀬 雪絵', kind: 'guest', art: 'images/story-guests/shirase_full.png', face: 'images/story-guests/shirase_face.png', tone: '#5a6a86' },
+  { id: 'kuroba', name: '黒羽', full: '黒羽 宗一郎', kind: 'guest', art: 'images/story-guests/kuroba_full.webp', face: 'images/story-guests/kuroba_face.webp', tone: '#3b3f4a' },
+  { id: 'shirase', name: '白瀬', full: '白瀬 雪絵', kind: 'guest', art: 'images/story-guests/shirase_full.webp', face: 'images/story-guests/shirase_face.webp', tone: '#5a6a86' },
 ]);
 // 話し手だけの人(パネルには出ない)
 const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   // ワトソンくん(ノートパソコン)。表情差分6枚(r1126-115 追記11①・原本 tools/art-sources/promo/xmas-2026/received/watson/ を加工せず写した物)。
   //   全枚で本体の角度・大きさ・位置が同じなので、表情を替えても絵は動かない。表情の指定が無い・知らない表情は normal
   { id: 'watson', name: 'ワトソンくん', kind: 'laptop', faceArt: Object.freeze({
-    normal: 'images/story-guests/watson_normal.png', // ふつう(表情の指定が無い通常の会話)
-    recording: 'images/story-guests/watson_recording.png', // 記録中(時刻や出来事を記録する)
-    alert: 'images/story-guests/watson_alert.png', // 驚き・警告
-    thinking: 'images/story-guests/watson_thinking.png', // 考え中(記録の照合や推理)
-    idea: 'images/story-guests/watson_idea.png', // ひらめき
-    glitch: 'images/story-guests/watson_glitch.png', // 乱れ(画面の異常・ノイズの場面)
+    normal: 'images/story-guests/watson_normal.webp', // ふつう(表情の指定が無い通常の会話)
+    recording: 'images/story-guests/watson_recording.webp', // 記録中(時刻や出来事を記録する)
+    alert: 'images/story-guests/watson_alert.webp', // 驚き・警告
+    thinking: 'images/story-guests/watson_thinking.webp', // 考え中(記録の照合や推理)
+    idea: 'images/story-guests/watson_idea.webp', // ひらめき
+    glitch: 'images/story-guests/watson_glitch.webp', // 乱れ(画面の異常・ノイズの場面)
   }) },
   // 灰谷 … もしもの話「仮面のワルツ」の大人の客(絵なし)。影の立ち絵と名札で出す(名前だけの話し手だと文字の窓しか出なかった・r1126-115 追記7④)
   { id: 'haitani', name: '灰谷', kind: 'shadow', tone: '#4a4038' },
@@ -71,15 +71,15 @@ const XMAS_NOVEL_SPEAKERS_EXTRA = Object.freeze([
   // 12年前の人(2026-11-29 社長がチャッピーで作った絵。原本 tools/art-sources/promo/xmas-2026/received/past-cast/ の透けの余白だけ切った物・縮小なし)。
   //   台本では名札(n)だけで書かれている。XMAS_NOVEL_PAST_FIGURES の名札の行が「12年前」の背景の場面にあるときだけ、この絵を出す(xmasNovelRowWho)。
   //   幼いきゅうこ(kyuko_child)は早い章の写真の手がかり・人物調書・予告編には使わない(真相が割れる。xmas-novel-check.js の 5 が見張る)
-  { id: 'kanon', name: 'カノン', kind: 'guest', past: true, art: 'images/story-guests/kanon_full.png', face: 'images/story-guests/kanon_face.png', tone: '#7a4a52' },
-  { id: 'kyuko_child', name: '幼いきゅうこ', kind: 'guest', past: true, art: 'images/story-guests/kyuko_child_full.png', face: 'images/story-guests/kyuko_child_face.png', tone: '#7a4a52' },
-  { id: 'grandfather', name: '祖父', kind: 'guest', past: true, art: 'images/story-guests/grandfather_full.png', face: 'images/story-guests/grandfather_face.png', tone: '#5a6a86' },
-  { id: 'momosuke_child', name: '幼いももすけ', kind: 'guest', past: true, art: 'images/story-guests/momosuke_child_full.png', face: 'images/story-guests/momosuke_child_face.png', tone: '#7a3a3a' },
+  { id: 'kanon', name: 'カノン', kind: 'guest', past: true, art: 'images/story-guests/kanon_full.webp', face: 'images/story-guests/kanon_face.webp', tone: '#7a4a52' },
+  { id: 'kyuko_child', name: '幼いきゅうこ', kind: 'guest', past: true, art: 'images/story-guests/kyuko_child_full.webp', face: 'images/story-guests/kyuko_child_face.webp', tone: '#7a4a52' },
+  { id: 'grandfather', name: '祖父', kind: 'guest', past: true, art: 'images/story-guests/grandfather_full.webp', face: 'images/story-guests/grandfather_face.webp', tone: '#5a6a86' },
+  { id: 'momosuke_child', name: '幼いももすけ', kind: 'guest', past: true, art: 'images/story-guests/momosuke_child_full.webp', face: 'images/story-guests/momosuke_child_face.webp', tone: '#7a3a3a' },
   // 12年前のイチーカ(r1202-013・2026-12-02 社長がチャッピーで作った絵・received/past-cast/ の透けの余白を切った物・縮小なし)。
   //   泣き顔(crying)の行だけ、胸から上の泣き顔の絵(ichika_child_cry)に替える(XMAS_NOVEL_PAST_FACE_ALT)
-  { id: 'ichika_child', name: '幼いイチーカ', kind: 'guest', past: true, art: 'images/story-guests/ichika_child_full.png', face: 'images/story-guests/ichika_child_face.png', tone: '#3f8f8a' },
-  { id: 'ichika_child_cry', name: '幼いイチーカ', kind: 'guest', past: true, art: 'images/story-guests/ichika_child_face_crying.png', face: 'images/story-guests/ichika_child_face_crying.png', tone: '#3f8f8a' },
-  { id: 'momosuke_mother', name: 'ももすけの母', kind: 'guest', past: true, art: 'images/story-guests/momosuke_mother_full.png', face: 'images/story-guests/momosuke_mother_face.png', tone: '#6a5038' },
+  { id: 'ichika_child', name: '幼いイチーカ', kind: 'guest', past: true, art: 'images/story-guests/ichika_child_full.webp', face: 'images/story-guests/ichika_child_face.webp', tone: '#3f8f8a' },
+  { id: 'ichika_child_cry', name: '幼いイチーカ', kind: 'guest', past: true, art: 'images/story-guests/ichika_child_face_crying.webp', face: 'images/story-guests/ichika_child_face_crying.webp', tone: '#3f8f8a' },
+  { id: 'momosuke_mother', name: 'ももすけの母', kind: 'guest', past: true, art: 'images/story-guests/momosuke_mother_full.webp', face: 'images/story-guests/momosuke_mother_face.webp', tone: '#6a5038' },
 ]);
 // 台本の名札 → 12年前の人の id(名札はそのまま出し、立ち絵だけをこの人の絵にする)
 const XMAS_NOVEL_PAST_FIGURES = Object.freeze({ カノン: 'kanon', 幼いきゅうこ: 'kyuko_child', 祖父: 'grandfather', 幼いももすけ: 'momosuke_child', ももすけの母: 'momosuke_mother', 幼いイチーカ: 'ichika_child' });

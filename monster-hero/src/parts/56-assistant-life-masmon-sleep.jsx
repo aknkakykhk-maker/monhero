@@ -36,6 +36,8 @@ const normalizeAssistantMasmonSleep = (raw) => {
   return out;
 };
 const AMGS_STORE = typeof amgpMakeStore === 'function' ? amgpMakeStore(ASSISTANT_MASMON_SLEEP_KEY, normalizeAssistantMasmonSleep) : null;
+// 修行の写しの直し(56-assistant-life-masmon-train.jsx の amgtFillOnce)が済んでから読む(先に読むと、直す前の写しで上書きしてしまう)
+if (AMGS_STORE && typeof amgtFillOnce === 'function') { const load = AMGS_STORE.load; AMGS_STORE.load = function () { return this.loaded ? Promise.resolve(this.state) : amgtFillOnce().then(() => load.call(this)); }; }
 try { setTimeout(() => { try { if (amgsOn() && AMGS_STORE) void AMGS_STORE.load(); } catch (_) {} }, 0); } catch (_) {}
 const amgsCapOf = (days) => AMGS_CAP[Math.max(0, (typeof amgpStageOf === 'function' ? amgpStageOf(days).lv : 1) - 1)] || AMGS_CAP[0];
 const amgsCap = () => amgsCapOf(typeof AMGP_STORE !== 'undefined' ? AMGP_STORE.state.days : 0);
