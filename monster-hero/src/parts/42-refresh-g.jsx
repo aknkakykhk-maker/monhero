@@ -246,6 +246,11 @@ ${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-turn-summary-chip]{p
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]){gap:2px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log]{padding-top:1px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log] .line-clamp-2{-webkit-line-clamp:1}
+/* 縮むと、中の字だけが下の札の上へはみ出し、入り切らないことも測れない(2026-12-22) */
+${RG} [data-card-stage]>:is([data-card-log],[data-card-bubble][data-card-bubble-cut],[data-card-turn-summary-chip]){flex-shrink:0}
+/* 1番小さい画面(320×568・568×320)の、3行になる長い台詞 */
+@media(max-width:359px){${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-bubble][data-card-bubble-cut]{padding-block:0!important;font-size:10.5px!important;line-height:1.12!important}}
+${rgTiny('R [data-card-stage][data-card-stage-fit="3"] [data-card-bubble][data-card-bubble-cut]{padding-block:0!important;font-size:10.5px!important;line-height:1.12!important}R [data-card-back-attack].mh-button{padding-inline:6px;font-size:12px;letter-spacing:-.05em}')}
 ${RG} [data-card-log]{background:#0d0f12f2;box-shadow:0 0 0 1px #8a5a2c}
 /* 手札: 使える札 = 番の色の縁で一段前へ / 使えない札 = 灰色。理由は絵(札の上半分)を避けて下半分へ */
 ${RG} [data-rg-phase="me"] [data-card-hand-card][data-rg-on="1"]>img:not(.outline){box-shadow:0 0 0 2px #ffd257,0 0 0 3.5px #0a0d0c,0 0 12px 3px #ffb52ea6}

@@ -1461,7 +1461,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       out.push({ key: `gf-${p}-${s1.log.length}-${Date.now()}`, p, to, n: d, items });
     });
     if (!out.length) return;
-    refreshCardSe('guts', { at: 300 });
+    refreshCardSe('guts', { at: 300, db: out.some((o) => o.p === CARD_ME) ? -3 : -6 });
     setGutsFly((cur) => [...cur, ...out]);
     const life = 650 + 90 * Math.max(...out.map((o) => o.n)) + 500;
     motionTimers.current.push(setTimeout(() => setGutsFly((cur) => cur.filter((g) => !out.some((o) => o.key === g.key))), life));
@@ -1506,7 +1506,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     if (homeRefreshOn()) {
       const put = evs.find((e) => e.t === 'use' || e.t === 'guard');
       if (put && !(shown && put.p === CARD_ME)) refreshCardSe(put.p === CARD_ME ? 'play' : 'foe');
-      if (next.turn !== st.turn && next.winner === null) refreshCardSe('draw', { at: 420 });
+      if (next.turn !== st.turn && next.winner === null) refreshCardSe('draw', { at: 420, db: next.active === CARD_ME ? -3 : -6 });
       if (hits.length) refreshCardHitSe(db, hits, { at: lead, last: next.winner !== null && evs.some((e) => e.t === 'ko' && e.p !== next.winner), ...(deferred ? { no: deferred.no, kind: deferred.mv.kind, cut: !!deferred.mv.cut } : {}) });
     }
     if (hits.length) later(() => {
@@ -1761,7 +1761,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     // 出てすぐ(0.6秒)のタップは受けない(とどめのあとに続けて押した指で、勝ちの画面を見ないまま結果へ飛んでいた)
     const at = Date.now();
     endNow.current = () => { if (Date.now() - at >= 600) go(); };
-    if (!game.demo) refreshCardSe(st.winner === CARD_ME ? 'win' : 'lose', { scope: 'card-end', old: () => { if (st.winner === CARD_ME && Audio_.fgSe.victory) Audio_.fgSe.victory(); } });
+    if (!game.demo) refreshCardSe(st.winner === CARD_ME ? 'win' : 'lose', { scope: 'card-end', db: st.winner === CARD_ME ? -2 : 0, old: () => { if (st.winner === CARD_ME && Audio_.fgSe.victory) Audio_.fgSe.victory(); } });
     return () => { clearTimeout(t); endNow.current = null; };
   }, [st.winner]);
 
@@ -2477,7 +2477,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           </button>
         )}
         {/* 案C: 相手の番のまとめの1行。押すと開く(開いた窓は下の data-card-turn-summary) */}
-        {turnSummary && !sumOpen && !bigCard && (
+        {/* 新しい見た目で、まんなかが66pxも無い画面(320×568・568×320)は、顔つきの台詞だけでいっぱいなので、台詞が消えてから出す */}
+        {turnSummary && !sumOpen && !bigCard && !(homeRefreshOn() && bubbleInFlow && stageFit >= 3 && stageRef.current && stageRef.current.clientHeight < 66) && (
           <button type="button" key={turnSummary.key} data-card-turn-summary-chip onClick={() => { Audio_.fgSe.tap(); setSumOpen(true); }}
             className="absolute bottom-1 left-1/2 z-[7] flex max-w-[92%] -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-rose-300/70 bg-slate-950/90 px-2.5 py-0.5 text-[11px] font-black text-rose-100 shadow active:scale-95">
             <span className="min-w-0 truncate">{`${who.name}のターンにしたこと(${turnSummary.lines.length})`}</span><span className="shrink-0 text-rose-300">▸ 見る</span>
