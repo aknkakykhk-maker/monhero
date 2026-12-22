@@ -144,6 +144,10 @@
       "role": "音ゲーの1つの立体の舞台の試作(背景・道・空中・ノーツ・光を1つの WebGL とカメラで描く)。印 mh_rhythm_stage3d_proto_v1(既定は切・デバッグ画面)。資料 docs/progress/beat/stage3d-2026-12-22/README.md"
     },
     {
+      "file": "30-rhythm-hud-look.jsx",
+      "role": "音ゲーの演奏中の表示(点・ライフ・時間・コンボ・判定)の作り直しの試作。印 mh_rhythm_hud_look_v1(既定は切・デバッグ画面)。CSS の着せ替えと、ふちの帯の位置決めだけ。資料 docs/progress/beat/hud-look-2026-12-22/README.md"
+    },
+    {
       "file": "30-rhythm-play.jsx",
       "role": "音ゲーの演奏画面 RhythmTapTest(rAF 1本・判定・描画)と振動・サイドの応援。タイミング基盤は触らない"
     },
