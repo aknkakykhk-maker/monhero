@@ -35,6 +35,12 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 10:24", type:'fix', group:'battle', title:'フロリエルの固有技で、斬る帯が出るようになりました', status:'new',
+    items:[
+      '固有技「花束よ誓いの剣と成れ」を使うと、桜色の斬る帯が出るようになりました。',
+    ],
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',

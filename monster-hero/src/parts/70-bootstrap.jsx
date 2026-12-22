@@ -1794,6 +1794,10 @@ const createAnimationStyle = () => {
       filter:drop-shadow(0 0 6px var(--c2)); animation-name:skfxBeam; }
     .skfx-line--whip i { width:10px; left:-5px; border-radius:999px; background:linear-gradient(90deg,var(--c2),var(--c1) 50%,var(--c2));
       box-shadow:0 0 8px var(--c2); animation-name:skfxTongue; animation-timing-function:ease-in-out; }
+    /* 剣で斬る帯(技の色の細い刃)。指定だけがあって見た目が無く、帯が出ていなかった(2026-12-22) */
+    .skfx-line--slash i { width:12px; left:-6px; border-radius:999px;
+      background:linear-gradient(90deg,transparent,var(--c2) 26%,#fff 50%,var(--c2) 74%,transparent);
+      box-shadow:0 0 10px var(--c1),0 0 22px var(--c2); animation-name:skfxArc; }
     /* 飛ぶもの(追加)。色相は --ph */
     .skfx-p--note { width:18px; height:22px; margin:-11px 0 0 -9px; background:none; box-shadow:none; }
     .skfx-p--note::before { content:'♪'; position:absolute; inset:0; font:900 20px/22px sans-serif; text-align:center;

@@ -139,8 +139,14 @@ check('技を選ぶ行は共通の部品で、技ごとに動きが違う子だ�
   && fxPart.includes("(!SKILL_ATTACK_THEME_MONSTERS.includes(mon.id) && !hasSet)) return null;") && fxPart.includes('data-monster-check-skill-motion={name}'));
 check('デバッグの攻撃アクションで、技を1つずつ選んで再生できる',
   debugScreen.includes('skillMotionListsOf(mon, { draft: true })') && debugScreen.includes('onPlay={(kind, name) => onPlayPreview(mon, kind, atkMotion, name)}'));
+// 図鑑は 2026-12-19 に「舞台と技一覧」の画面になり、共通の部品ではなく技の名前ごとのボタンを並べている。
+// 一覧は同じ skillMotionListsOf、押したボタンの技の名前が再生まで渡ることを見る
 check('図鑑の攻撃アクションでも、技を1つずつ選んで再生できる',
-  dexPart.includes('const skillMotionLists=skillMotionListsOf(mon);') && dexPart.includes('<SkillMotionPicker lists={skillMotionLists}')
+  dexPart.includes('const skillMotionLists=skillMotionListsOf(mon);')
+  && dexPart.includes('const names=skillMotionLists?.find(row=>row[0]===kind)?.[2]||[];')
+  && /names\.map\(\(name,lvl\)=><button [^>]*data-skill-motion=\{name\}/.test(dexPart)
+  && dexPart.includes('onClick={()=>play(kind,name)}')
+  && /const play=\(kind,name=null\)=>\{[^}]*playAttackPreview\(kind,name\);\};/.test(dexPart)
   && dexPart.includes('await onPlayPreview(mon,kind,atkMotion,skillName);'));
 
 // --- ③ 実ブラウザ ---
