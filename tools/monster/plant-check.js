@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// プレイヤーモンスター全31種(2026-09-29 ユグドラシル・メルホイップ、2026-10-05 ゴースト・スプーキー、2026-10-08 メロディー・クロミー、2026-10-23 イルミネ・ドリーミィ、2026-10-27 キュービ・オリヒメ、2026-12-19 フロリエル(公開の印 FLORIEL_OPEN)を足した)と、初期解放8種・図鑑説明がそろっているか。
+// プレイヤーモンスターの一覧が、通常技・血統の表と同じ顔ぶれか。初期解放8種・図鑑説明がそろっているか。
 'use strict';
 
 const fs = require('fs');
 const vm = require('vm');
+const { compareNames } = require('../roster-lib');
 
 const ally = fs.readFileSync('monster-hero/data/ally-monsters.js', 'utf8');
 const images = fs.readFileSync('monster-hero/data/images/images-ally.js', 'utf8');
@@ -20,9 +21,14 @@ const { HERO_ATK_NAMES: attacks, ALL_PLAYER_MONSTERS: monsters, STARTER_MONSTER_
   MONSTER_DEX_DESCRIPTIONS: dexDescriptions } = ctx.data;
 const plant = monsters.Plant;
 const oboro = monsters.Oboro;
+// 体数を書かず、別々に書いてある表と名前で突き合わせる(2026-12-23)。1体足したときは、入れ忘れた表だけが名前つきで落ちる
+const byAttack = compareNames(['通常技の名前の表', Object.keys(attacks)], ['モンスターの一覧', Object.keys(monsters)]);
+const byLineage = compareNames(['血統の表', Object.keys(lineageMap)], ['モンスターの一覧', Object.keys(monsters)]);
 const checks = [
   ['Plantがプレイヤーモンスターに存在', plant?.id === 'Plant' && plant.name === 'プラント'],
-  ['プレイヤーモンスターは全31種', Object.keys(monsters).length === 31],
+  ['プレイヤーモンスターは、通常技の名前の表と同じ顔ぶれ', byAttack.ok, byAttack.text],
+  ['プレイヤーモンスターは、血統の表と同じ顔ぶれ', byLineage.ok, byLineage.text],
+  // 初期解放は「はじめから使える子を何体にするか」の決まりなので、モンスターを足しても変わらない。数を固定したままにする
   ['初期解放は8種を維持', starters.length === 8],
   ['全種に図鑑説明が存在', Object.keys(monsters).every(id => typeof dexDescriptions[id] === 'string' && dexDescriptions[id].trim())],
   ['Plant図鑑説明は指定文どおり', dexDescriptions.Plant === '非力だが多彩な攻撃手段を持っている\nほかの地域と比べると、IMa地方のプラントは弱いと言われているようだ'],
@@ -60,8 +66,8 @@ const checks = [
 ];
 
 let failed = 0;
-for (const [name, ok] of checks) {
-  console.log(`${ok ? 'OK' : 'NG'}: ${name}`);
+for (const [name, ok, detail] of checks) {
+  console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`);
   if (!ok) failed++;
 }
 if (failed) process.exit(1);

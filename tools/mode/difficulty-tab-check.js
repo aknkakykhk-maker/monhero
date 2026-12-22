@@ -1,7 +1,7 @@
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 難易度選択の「通常 / 極限」タブを確かめる(2026-09-19 ユーザー指示)。
 //
-// クイックは15段階、種族チャレンジは14段階あり、一続きに並べると目当ての難易度まで遠い。
+// クイックや種族チャレンジは段階が多く、一続きに並べると目当ての難易度まで遠い。
 // そこでタブで分ける。極限を持たないモード(チャレンジ・プロ)ではタブ自体を出さないので、
 // これまでどおり1つの並びに見える。
 //
@@ -9,11 +9,12 @@ const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分�
 //   ② 実ブラウザ: クイックにタブが出て、押すと極限の並びへ切り替わる
 //   ③ 実ブラウザ: 極限を持たないモードにはタブが出ない
 //   ④ 開くたびに「通常」から始まる(極限タブのままノーマルを選んでいる状態を作らない)
-//   ⑤ スコアランキングのタブは、チャレンジで18段階(通常9＋極限9)(2026-10-29 ETERNAL を足して18段階)がひと続きに並ぶ
+//   ⑤ スコアランキングのタブは、チャレンジで難易度の表の全部(通常＋極限＋冥界)がひと続きに並ぶ
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const http = require('http');
+const { difficultyTable, compareNames } = require('../roster-lib');
 
 const root = path.resolve(TOOLS_DIR, '..');
 const source = fs.readFileSync(path.join(root, 'monster-hero/src/game-system.jsx'), 'utf8');
@@ -42,17 +43,25 @@ vm.runInContext(
     + 'difficultyTabOf,DIFFICULTY_TAB_NORMAL,DIFFICULTY_TAB_EXTREME};', sandbox);
 const api = sandbox.api;
 
-check('通常の9段階は極限扱いにしない',
+// 難易度の数を書かず、難易度の表(通常 = DIFFICULTY_SETTINGS・極限と冥界 = ALL_EXTREME_DIFFICULTIES)と名前で突き合わせる(2026-12-23)
+const table = difficultyTable(source);
+const normalIds = table.normal.map(s => s.id), extremeIds = table.extreme.map(s => s.id);
+check('通常の難易度は極限扱いにしない',
   Object.keys(api.DIFFICULTY_SETTINGS).every(id => api.isExtremeDifficultyId(id) === false),
   Object.keys(api.DIFFICULTY_SETTINGS).join(','));
 check('極限の段階は極限扱いになる',
-  ['EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY', 'GOD', 'RAGNAROK'].every(id => api.isExtremeDifficultyId(id) === true));
+  ['EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY', 'GOD', 'RAGNAROK'].every(id => api.isExtremeDifficultyId(id) === true)
+    && extremeIds.every(id => api.isExtremeDifficultyId(id) === true),
+  extremeIds.filter(id => api.isExtremeDifficultyId(id) !== true).join(' / '));
 check('空の値は極限扱いにしない', api.isExtremeDifficultyId(null) === false && api.isExtremeDifficultyId('') === false);
-// クイックの並び(通常9 + 極限6)を実際に分ける
-const quickEntries = [...Object.keys(api.DIFFICULTY_SETTINGS), 'EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY', 'GOD'].map(id => [id, {}]);
+// クイックの並び(通常の全部 + 極限の6つ)を実際に分ける
+const quickExtreme = ['EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY', 'GOD'];
+const quickEntries = [...Object.keys(api.DIFFICULTY_SETTINGS), ...quickExtreme].map(id => [id, {}]);
 const split = api.splitDifficultyEntries(quickEntries);
-check('通常と極限へ分けられる', split.normal.length === 9 && split.extreme.length === 6,
-  `通常${split.normal.length} / 極限${split.extreme.length}`);
+{
+  const n = compareNames(['通常の難易度の表', normalIds], ['通常のタブ', split.normal.map(([id]) => id)]), e = compareNames(['クイックの極限', quickExtreme], ['極限のタブ', split.extreme.map(([id]) => id)]);
+  check('通常と極限へ分けられる', n.ok && e.ok, `通常 ${n.text} / 極限 ${e.text}`);
+}
 check('分けても並び順は変わらない',
   split.normal[0][0] === 'Beginner' && split.extreme[0][0] === 'EXTREME'
     && split.extreme[split.extreme.length - 1][0] === 'GOD');
@@ -78,10 +87,10 @@ check('チャレンジ判定は pro を先に参照しない',
 check('タブを切り替えたらその並びの先頭を選ぶ', has('if(group[0])chooseDifficulty(group[0][0]);'),
   '見えていない難易度のまま開始できてしまうのを防ぐ');
 
-// --- ⑤ ランキングのタブ(17段階をまとめる / 2026-09-19 ユーザー指示) ---
+// --- ⑤ ランキングのタブ(全部の段階をまとめる / 2026-09-19 ユーザー指示) ---
 // 並べ方だけを変える。記録の保存先(mh_hs_* / mh_extreme_hs_*)も Supabase へ送る difficulty も
 // これまでどおりなので、過去の記録はそのまま並ぶ
-check('チャレンジのランキングは通常9段階に極限を続けて並べる',
+check('チャレンジのランキングは通常の段階に極限を続けて並べる',
   has("const rankingTabs = isExtreme")
     && has("...(mode === BATTLE_MODE_CHALLENGE ? PUBLIC_EXTREME_DIFFICULTIES.map(setting => [setting.id, setting]) : [])]"));
 check('極限チャレンジの入口から開いたときは極限だけ並べる',
@@ -244,11 +253,11 @@ const serve = () => new Promise((resolve) => {
       });
       await page.waitForTimeout(1500);
       const returned = await page.evaluate(() => [...document.querySelectorAll('article h3')].map(h => h.textContent.trim()));
-      check('通常タブで9段階へ戻れる', returned.includes('Beginner'), returned.slice(0, 3).join(','));
+      check('通常タブで通常の段階へ戻れる', returned.includes('Beginner'), returned.slice(0, 3).join(','));
     }
     await back();
 
-    // --- ⑤ チャレンジのランキングに17段階のタブが並ぶ ---
+    // --- ⑤ チャレンジのランキングに全部の段階のタブが並ぶ ---
     await page.evaluate(() => {
       const cards = [...document.querySelectorAll('article')].filter(a => a.textContent.includes('チャレンジモード'));
       const card = cards[Math.floor(cards.length / 2)] || cards[0];
@@ -257,14 +266,19 @@ const serve = () => new Promise((resolve) => {
     await page.waitForTimeout(1800);
     const rankTabs = await page.evaluate(() =>
       [...document.querySelectorAll('[data-score-ranking-tabs] button')].map(b => b.textContent.trim()));
-    check('チャレンジのランキングに通常9段階が並ぶ',
+    check('チャレンジのランキングに通常の段階が並ぶ',
       ['Beginner', 'Normal', 'Grand Master'].every(label => rankTabs.includes(label)),
       rankTabs.slice(0, 4).join(','));
     check('同じ並びに極限の段階も続く',
       ['EXTREME', 'GOD', 'RAGNAROK', 'HELHEIM'].every(label => rankTabs.includes(label)),
       rankTabs.slice(-4).join(','));
-    // 2026-11-01: 通常9＋極限9＋冥界4(INFERNO・EREBUS・ACHERON・COCYTUS は🛡つきで同じ並びに続く)
-    check('タブは22段階', rankTabs.length === 22, `${rankTabs.length}枚`);
+    // 通常 → 極限 → 冥界の順に、難易度の表の全部が1枚ずつ並ぶ。冥界(tab:'underworld')は🛡つき(2026-11-01)
+    {
+      const wanted = table.all.map(s => `${s.tab === 'underworld' ? '🛡' : ''}${s.label}`);
+      const r = compareNames(['難易度の表', wanted], ['画面のタブ', rankTabs]);
+      check('タブは難易度の表の全部の段階と同じ', r.ok, r.text);
+      check('タブの並び順も難易度の表と同じ', rankTabs.join('|') === wanted.join('|'), rankTabs.join(','));
+    }
     // 極限のタブを押しても画面が落ちない(押した先で引くキーが ExtremeGOD などになる)
     await page.evaluate(() => {
       [...document.querySelectorAll('[data-score-ranking-tabs] button')].find(b => b.textContent.trim() === 'GOD')?.click();

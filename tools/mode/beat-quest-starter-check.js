@@ -2,10 +2,11 @@
 // ビートクエストの最初の相棒(社長 12/14「1体選んで仲間が増える」→「相棒だけ自由・仲間は物語」・第2版OK)を確かめる。
 //   node tools/mode/beat-quest-starter-check.js
 // 本体の部品 39-beat-quest-starter.jsx の計算の所(画面の前まで)を読み込んで回す。本物の保存・Supabase には触れない。
-// 見張る事: 選べる子は武器を持てる30種 / 第2話・第3話の仲間の決まり(どの相棒でも3体の属性が全部違う・同じ種族が2体にならない) /
+// 見張る事: 選べる子はプレイヤーのモンスター全員(武器を持てない子だけ名指しではずす) / 第2話・第3話の仲間の決まり(どの相棒でも3体の属性が全部違う・同じ種族が2体にならない) /
 //   保存の形の正規化 / 3体そろうまでの隊と敵の倍率 / 台本の出し分け / デバッグの「セーブを消す」の一覧(消すキー・消さないキー)
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const { playerMonsters, compareNames } = require('../roster-lib');
 const ROOT = path.resolve(__dirname, '..', '..'), read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note ? ` (${note})` : ''}`); };
 const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -27,7 +28,13 @@ const elOf = (sp) => Z.BEAT_QUEST_SPECIES[sp].el;
 
 // 1. 選べる子
 const C = Z.beatQuestStarterChoices();
-ok('選べる子は武器を持てる31種(2026-12-19 フロリエルを足した)', C.length === 31 && same([...C].sort(), [...Z.beatQuestWeaponSpecies()].filter((sp) => Z.BEAT_QUEST_SPECIES[sp]).sort()), C.length);
+// 数を書かず、モンスターの一覧・ビートクエストの種族の表と名前で突き合わせる(2026-12-23)。
+// 相棒に選べない子を作るときは、ここへ「名前: 理由」で足す(理由の無い抜けは入れ忘れとして落ちる)
+const NOT_STARTER = {};
+const NOT_STARTER_BQ = { ...NOT_STARTER, Jack: '音楽の技だけで戦う物語の子。通常技・固有技の名前が無く、専用武器を持てない' };
+{ const r = compareNames(['モンスターの一覧', playerMonsters().ids], ['選べる子', C], NOT_STARTER); ok('選べる子は、プレイヤーのモンスターの一覧と同じ顔ぶれ', r.ok, r.text); }
+{ const r = compareNames(['ビートクエストの種族の表', Object.keys(Z.BEAT_QUEST_SPECIES)], ['選べる子', C], NOT_STARTER_BQ); ok('選べる子は、ビートクエストの種族の表からジャックをはずした顔ぶれ', r.ok, r.text); }
+ok('選べる子は、武器を持てる子のうち種族の表にいる子', same([...C].sort(), [...Z.beatQuestWeaponSpecies()].filter((sp) => Z.BEAT_QUEST_SPECIES[sp]).sort()), C.length);
 ok('ジャック(武器が無い)は選べない', !C.includes('Jack'));
 ok('新しいキーの名前', Z.BEAT_QUEST_STARTER_KEY === 'mh_beat_quest_starter_v2');
 
@@ -38,7 +45,7 @@ ok('風の相棒 → ライガー・モッチー', same(Z.beatQuestStarterMatesO
 ok('土・光・闇の相棒 → ライガー・スエゾー', ['Golem', 'Pandora', 'Zan'].every((sp) => same(Z.beatQuestStarterMatesOf(sp), ['Tiger', 'Suezo'])));
 ok('相棒が中庭の3体のどれか → 残りの2体', same(Z.beatQuestStarterMatesOf('Tiger'), ['Suezo', 'Mocchi']) && same(Z.beatQuestStarterMatesOf('Suezo'), ['Tiger', 'Mocchi']) && same(Z.beatQuestStarterMatesOf('Mocchi'), ['Tiger', 'Suezo']));
 { const bad = C.filter((sp) => { const m = Z.beatQuestStarterMatesOf(sp), all = [sp, ...m]; return m.length !== 2 || new Set(all).size !== 3 || new Set(all.map(elOf)).size !== 3; });
-  ok('30種どれを選んでも、3体は別の種族で属性も全部違う', !bad.length, bad.join(' ')); }
+  ok('どの子を選んでも、3体は別の種族で属性も全部違う', !bad.length, bad.join(' ')); }
 
 // 3. 保存の形
 ok('無い・壊れている → null(第1話の相棒選びから)', [null, undefined, 1, 'x', [], {}, { v: 2, pick: 'Mocchi' }, { v: 1 }, { v: 1, pick: 3 }].every((x) => Z.beatQuestNormalizeStarter(x) === null));

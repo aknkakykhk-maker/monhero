@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { difficultyTable, compareNames } = require('../roster-lib');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const source = fs.readFileSync(path.join(ROOT, 'monster-hero/src/game-system.jsx'), 'utf8');
@@ -63,8 +64,10 @@ check('キーまわりの関数を実装から取り出せる',
 
 const lineages = x.speciesChallengeLineages();
 const DIFFS = x.SPECIES_CHALLENGE_DIFFICULTY_IDS;
-check('血統と難易度を読めている', lineages.length > 0 && DIFFS.length === 22,
-  `${lineages.length}血統 / ${DIFFS.length}難易度`);
+// 難易度の数を書かず、難易度の表(通常＋極限)と名前で突き合わせる(2026-12-23)。GOD から先は本体で手書きの並びなので、足し忘れがここに出る
+const byTable = compareNames(['難易度の表', difficultyTable(source).ids], ['種族チャレンジの並び', DIFFS]);
+check('血統と難易度を読めている', lineages.length > 0 && byTable.ok,
+  `${lineages.length}血統 / 難易度 ${byTable.text}`);
 // 'all' が実在の血統idと衝突していないこと。ここが崩れると全種族と個別種族を取り違える
 check("血統idに 'all' が存在しない(合成キーと衝突しない)",
   !lineages.some(l => String(l.id).toLowerCase() === x.SPECIES_RANKING_ALL_ID));
