@@ -1570,8 +1570,8 @@ const Audio_ = (() => {
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
       // now … 今すぐ鳴らす(2026-12-22)。何も渡さないと Tone の先読みのぶん 0.1秒あとに鳴り、絵に時刻を合わせても音だけ遅れる。前からの音は、その遅れのまま
-      const startAt = opts && opts.now && typeof Tone.immediate === 'function' ? Tone.immediate() : undefined;
-      if (from > 0) player.start(startAt, from); else player.start(startAt);
+      const when = opts && opts.now && typeof Tone.immediate === 'function' ? Tone.immediate() : undefined;
+      if (from > 0) player.start(when, from); else if (when !== undefined) player.start(when); else player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }

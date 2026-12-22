@@ -164,8 +164,9 @@ returns jsonb language sql stable security definer set search_path = public as $
     'entries', coalesce((select jsonb_agg(jsonb_build_object(
         'seat_id', e.seat_id, 'mine', e.owner_id is not null and e.owner_id = p_owner, 'is_assist', e.is_assist, 'assist_id', e.assist_id,
         'user_name', e.user_name, 'icon', e.icon, 'profile_frame', e.profile_frame, 'monsters', e.deck -> 'monsters',
-        'grp', e.grp, 'seat', e.seat, 'final_seat', e.final_seat, 'place', e.place, 'wins', e.wins) order by e.grp, e.seat, e.entered_at)
-      from card_tournament_entries e where e.tournament_id = p_tour and not e.dropped), '[]'::jsonb),
+        'grp', e.grp, 'seat', e.seat, 'final_seat', e.final_seat, 'place', e.place, 'wins', e.wins, 'ord', e.ord) order by e.grp, e.seat, e.entered_at)
+      from (select x.*, dense_rank() over (order by date_trunc('milliseconds', x.entered_at)) - 1 as ord
+              from card_tournament_entries x where x.tournament_id = p_tour and not x.dropped) e), '[]'::jsonb),
     'matches', coalesce((select jsonb_agg(jsonb_build_object(
         'id', m.id, 'stage', m.stage, 'grp', m.grp, 'day', m.day, 'a', m.a_seat, 'b', m.b_seat, 'play_on', m.play_on, 'visible_at', m.visible_at,
         'winner', case when m.visible_at <= now() then m.winner end,
