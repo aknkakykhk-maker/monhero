@@ -1826,7 +1826,7 @@ const rhythmCountEaseSoft=k=>1-(1-k)*(1-k);
 const rhythmResultCrossMs=(previous,score)=>{const prev=Number(previous)||0,to=Number(score)||0;if(!(prev>0)||!(to>prev))return null;
   return Math.round(RHYTHM_RESULT_COUNT.scoreAt+(1-Math.cbrt(1-prev/to))*RHYTHM_RESULT_COUNT.scoreMs);};
 // 自己ベストとの差の文(止まった形と数えている途中で同じ言い方)
-const rhythmBestDiffText=(value,prev)=>{const diff=value-prev;return diff>0?`前の自己ベストから +${diff.toLocaleString()}`:diff===0?'自己ベストと同じスコア':`自己ベストまで あと ${(-diff).toLocaleString()}`;};
+const rhythmBestDiffText=(value,prev,short=false)=>{const diff=value-prev;if(short&&diff!==0)return diff>0?`+${diff.toLocaleString()}`:`あと ${(-diff).toLocaleString()}`;return diff>0?`前の自己ベストから +${diff.toLocaleString()}`:diff===0?'自己ベストと同じスコア':`自己ベストまで あと ${(-diff).toLocaleString()}`;};
 const RhythmCelebrateFx=({tier,maxCombo,sparksOn,onSkip})=>{
   const rootRef=useRef(null);
   const [lineRatio,setLineRatio]=useState(.88);
@@ -3248,12 +3248,14 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     const prev=card?Number(card.dataset.countPrev)||0:0,score=card?Number(card.dataset.countScore)||0:0,gaugeMax=vs?Math.max(1,Number(vs.dataset.max)||1):1;
     const wait=root.querySelector('[data-record-wait]');
     let raf=0,start=0,over=false;
+    // 数字は、字の部品を作り直さずに中身だけを書き換える(textContent に入れると、毎コマ部品の出し入れになり、画面全体の見た目を計算し直していた・2026-12-22)
+    const setText=(el,text)=>{const n=el.firstChild;if(n&&n.nodeType===3&&!n.nextSibling){if(n.data!==text)n.data=text;}else if(el.textContent!==text)el.textContent=text;};
     const valueAt=(item,t)=>Math.round(item.to*item.ease(Math.max(0,Math.min(1,(t-item.at)/item.ms))));
     const draw=t=>{
-      for(const item of items){const v=valueAt(item,t);const text=item.plain?String(v):v.toLocaleString();if(item.el.textContent!==text)item.el.textContent=text;}
+      for(const item of items){const v=valueAt(item,t);setText(item.el,item.plain?String(v):v.toLocaleString());}
       {const v=Math.round(score*rhythmCountEase(Math.max(0,Math.min(1,(t-T.scoreAt)/T.scoreMs))));
         if(fill)fill.style.transform=`scaleX(${Math.min(1,v/gaugeMax).toFixed(4)})`;
-        if(diff&&prev>0){const text=rhythmBestDiffText(v,prev);if(diff.textContent!==text)diff.textContent=text;diff.dataset.reached=v>=prev?'1':'0';}
+        if(diff&&prev>0){setText(diff,rhythmBestDiffText(v,prev,diff.dataset.short==='1'));const hit=v>=prev?'1':'0';if(diff.dataset.reached!==hit)diff.dataset.reached=hit;}
         // 越えた瞬間(初めての記録は数字が決まる瞬間)に札を金色へ
         if(!over&&wait&&((prev>0&&v>prev)||(!(prev>0)&&t>=T.janAt))){over=true;wait.removeAttribute('data-record-wait');}}
     };
@@ -4397,7 +4399,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   {rfb&&!tutorialProp&&(()=>{const kind=result.cleared===false?'ng':RFB_TIER[titleTier]||'ok';return <i className="rfb-stamp" data-k={kind}>{kind==='ng'?'FAILED':kind==='ok'?'CLEAR':<>{RFB_TIER_TEXT[kind].split(' ')[0]}<br/>{RFB_TIER_TEXT[kind].split(' ')[1]}</>}</i>;})()}
   {/* 新記録のときは BEST SCORE が上の大きなスコアと同じ数字になるので出さない(前回のベストは NEW RECORD の下に出ている・2026-11-23 API総点検② V19) */}
   {/* ダンジョン・無限回廊は自己ベストに入らないので「BEST SCORE 0」だった。代わりにこの階の点数(倍率の内わけ)と、階を越えたときのライフの戻りを出す(2026-12-17 社長の写真・39-rhythm-dungeon-effects.jsx) */}{!tutorialProp&&dungeon&&!dungeon.quest&&typeof dungeon.resultInfo==='function'&&typeof RhythmDungeonResultScore==='function'&&<RhythmDungeonResultScore info={(()=>{try{return dungeon.resultInfo(result);}catch{return null;}})()} healedInPlay={runRef.current&&runRef.current.dgHealed||0} bare={result.dungeonBare||null} bareNew={result.dungeonBareNew===true} bareOff={result.dungeonBareOff||''}/>}
-  {!tutorialProp&&!(dungeon&&!dungeon.quest)&&!(result.isNewRecord&&Number(result.bestScore)===Number(result.score))&&<div className="mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black"><span className="tracking-wider text-slate-400">BEST SCORE</span><b data-rhythm-result-best className="tabular-nums text-slate-100">{result.bestScore.toLocaleString()}</b></div>}
+  {!tutorialProp&&!(dungeon&&!dungeon.quest)&&!(result.isNewRecord&&Number(result.bestScore)===Number(result.score))&&<div className={`mt-1 flex items-baseline justify-between gap-2 border-t border-white/10 pt-1 text-[11px] font-black${rfb?' rfb-best':''}`}><span className="tracking-wider text-slate-400">BEST SCORE</span><b data-rhythm-result-best className="tabular-nums text-slate-100">{result.bestScore.toLocaleString()}</b></div>}
   {/* 次のランクまでのあと少し。その難易度の満点では届かないランクは出さない(rhythmNextRankId が止める) */}
 {!tutorialProp&&(()=>{const nextId=rhythmNextRankId(view.score,difficulty.maxScore);const next=nextId?RHYTHM_RANKS.find(item=>item.id===nextId):null;if(!next)return null;const need=next.min-view.score;if(!(need>0))return null;return <p data-rhythm-next-rank={nextId} className="mt-0.5 text-[11px] font-black tabular-nums text-slate-300">次のランク <b className={RHYTHM_RANK_COLORS[nextId]||'text-white'}>{nextId}</b> まで あと {need.toLocaleString()}</p>;})()}
 {/* 前の自己ベストとの差。更新したら「+いくつ」、届かなかったら「あといくつ」。
@@ -4406,7 +4408,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 {/* アシストの点は自己ベストに入らないので、差の行と棒は出さない(上に「記録には残りません」と出ている・2026-12-10 点検 #5) */}{(()=>{const prev=prevBest;if(!(prev>0)||result.assist)return null;const diff=view.score-prev;const max=Math.max(view.score,prev)*1.004;
   return <div data-rhythm-result-vs-best data-prev={prev} data-score={view.score} data-max={max} className="mt-1">
     <div data-rhythm-result-vs-best-gauge aria-hidden="true" className="relative mt-2.5 h-1.5 rounded-full bg-slate-800"><i data-rhythm-result-vs-best-fill className="absolute inset-0 block rounded-full" style={{transform:`scaleX(${Math.min(1,view.score/max).toFixed(4)})`}}/><i data-rhythm-result-vs-best-mark className="absolute -top-1 -bottom-1 block w-0.5" style={{left:`${(prev/max*100).toFixed(2)}%`}}><small className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] font-black not-italic leading-none">BEST</small></i></div>
-    <p data-rhythm-best-diff data-reached={diff>=0?'1':'0'} className={`mt-1 text-[11px] font-black tabular-nums ${diff>0?'text-emerald-300':diff===0?'text-slate-400':'text-rose-300'}`}>{rhythmBestDiffText(view.score,prev)}</p>
+    <p data-rhythm-best-diff data-short={rfb&&result.isNewRecord?'1':undefined} data-reached={diff>=0?'1':'0'} className={`mt-1 text-[11px] font-black tabular-nums ${diff>0?'text-emerald-300':diff===0?'text-slate-400':'text-rose-300'}`}>{rhythmBestDiffText(view.score,prev,rfb&&result.isNewRecord)}</p>
   </div>;})()}
 </section>
 </div>
