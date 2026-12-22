@@ -825,9 +825,52 @@ RT = {'soul5': (-15.2, 6.0, r_soul5, 2.4), 'disc': (-17.5, 4.4, r_disc(1880, 208
 for _n, (_db, _sec, _fn, _r) in RT.items():
     KITDB['rt-' + _n] = _db; ALL['bt2:rt-' + _n] = KIT['rt-' + _n] = (lambda sec=_sec, fn=_fn, r=_r: (lambda t: (fn(t), L.fade(t.out(r, .45, 6500), .001, .5))[1])(Track(sec)))
 
+# ---- モンサク(モンヒロサクセス)の育成の音(2026-12-22)。data/success-sounds.js の SUCCESS_SFX の「意味」ごと。1回の育成で何十回も鳴る成功・失敗は短く小さく ----
+def ms(name, db, sec, fn, r=.9, wet=.4, tone=6500):
+    KITDB['ms-' + name] = db; ALL['bt2:ms-' + name] = KIT['ms-' + name] = lambda: (lambda t: (fn(t), L.fade(t.out(r, wet, tone), .001, min(.4, sec * .3)))[1])(Track(sec))
+def low(t, m, a=110, b=65, sec=.25, db=-11): t.add(m, sub(a, b, sec, 4), db, .1)
+ms('go', -22, 1.1, lambda t: (boom(t, 5, -1, 'a'), chord(t, 5, (0, 7), -10, 'a', 0, .3), t.cut(230, .5), boom(t, 230, 1, 'a'), chord(t, 230, (7, 12, 16), -8, 'a', 0, .8)))
+ms('win', -17, 3.4, lambda t: (boom(t, 5, 3, 'a'), chord(t, 5, (0, 4, 7), -9, 'a', 0, .3), chord(t, 200, (0, 4, 7), -10, 'a', 0, .25), chord(t, 340, (5, 9, 12), -9, 'a', 0, .4), t.cut(620, .5), boom(t, 620, 5, 'a', 1), chord(t, 620, (0, 7, 12, 16, 19), -7, 'a', 0, 2.2), gliss(t, 680, D2, 65, -9), spark(t, 700, -13, 2)), 1.8)
+ms('lose', -22, 2.2, lambda t: ([(chord(t, 5 + i * 330, (n, n + 3, n + 7), -8, 'a', 0, .6), low(t, 5 + i * 330, 90, 50, .4)) for i, n in enumerate((0, -2, -4))], t.add(665, s('raid-gong', ('tape', -9), ('lp', 900)), -13, .5)), 1.6)
+ms('period', -20, 2.6, lambda t: (boom(t, 5, 2, 'a'), chord(t, 5, (0, 7, 12), -6, 'b', 0), gliss(t, 90, D2, 80, -9), chord(t, 760, (5, 12, 17), -8, 'b'), t.cut(1180, .6), boom(t, 1180, 1, 'a'), chord(t, 1180, (0, 7, 12, 16), -8, 'a', 0, 1.3)), 1.6)
+ms('success', -24, .95, lambda t: (low(t, 5), [(t.add(5 + i * 75, harp(n), -6, .4, -.3 + i * .3), t.add(5 + i * 75, bell(n, .9), -11, .4, .3 - i * .3)) for i, n in enumerate((0, 4, 7))], t.add(230, harp(12), -5, .5), t.add(230, bell(12, 1.0), -9, .5)))
+ms('great', -19, 2.1, lambda t: (boom(t, 5, 2, 'a'), gliss(t, 5, (0, 4, 7, 12, 16), 55, -8), t.cut(330, .5), boom(t, 330, 4, 'a'), chord(t, 330, (0, 4, 7, 12, 16), -7, 'a', 0, 1.3), chord(t, 330, (12, 16, 19), -8, 'b'), t.add(330, s('ms-kiki-hit', ('tape', 4), ('fade', [0, .4]), dur=.9), -10, .4), gliss(t, 400, (12, 16, 19, 24), 70, -11)), 1.4)
+ms('grand', -15.5, 5.0, lambda t: (boom(t, 5, 4, 'a'), chord(t, 5, (0, 4, 7), -9, 'a', 0, .4), chord(t, 260, (5, 9, 12), -9, 'a', 0, .4), chord(t, 520, (7, 11, 14), -8, 'a', 0, .5), t.swell(805, 'ms-big-rise', -9, ('tape', 3), sec=.35), t.cut(830, .15), boom(t, 830, 8, 'a', 1), t.add(830, s('ms-big-boom', ('tape', 0)), -6, .3), chord(t, 830, (0, 7, 12, 16, 19), -6, 'a', 0, 2.8), chord(t, 830, (12, 16, 19, 24), -8, 'b'), gliss(t, 900, D2 + (28,), 70, -8), gliss(t, 1650, (12, 16, 19, 24, 28, 31), 80, -10), spark(t, 900, -12, 3), chord(t, 2450, (0, 7, 12, 16), -11, 'b', 50)), 2.2)
+ms('fail', -24, 1.1, lambda t: (low(t, 5, 100, 45, .4, -8), t.add(5, brass(-9, .5), -8, .3), t.add(210, brass(-12, .8), -7, .4), t.add(210, o(MW + 'wood_hit_01.ogg', ('tape', -9), ('lp', 1300)), -11, .3), low(t, 210, 80, 41, .45, -9)))
+ms('bad', -25, .7, lambda t: (low(t, 5, 120, 60, .2), t.add(5, brass(-3, .25), -9, .2), t.add(130, brass(-4, .4), -8, .3), low(t, 130, 100, 50, .25)), .5)
+ms('praise', -23, 1.4, lambda t: (puff(t, 5, -11, 2), [(t.add(5 + i * 110, bell(n, 1.3), -8, .5, .3 * (-1) ** i), t.add(5 + i * 110, harp(n), -8, .5, -.3 * (-1) ** i)) for i, n in enumerate((7, 4, 12))], t.add(5, L.fade(brass(-5, 1.0), .2, .4), -15, .4)), 1.2)
+ms('levelup', -21, 1.8, lambda t: (boom(t, 5, 0, 'a'), gliss(t, 5, (0, 4, 7, 12), 65, -7), t.cut(300, .6), chord(t, 300, (0, 7, 12, 16), -7, 'b'), chord(t, 300, (0, 7), -12, 'a', 0, .8), low(t, 300, 100, 73, .35, -9), spark(t, 340, -14, 3)), 1.3)
+ms('use', -24, .9, lambda t: (t.add(5, o(IF + 'drop_002.ogg', ('tape', 0)), -9, .3), low(t, 5, 130, 80, .18), t.add(70, harp(12), -7, .5), t.add(150, harp(19), -8, .5), t.add(150, bell(19, .9), -12, .5)))
+ms('step', -29, .22, lambda t: (t.add(5, o(MW + 'wood_hit_01.ogg', ('tape', -5), ('lp', 1500), ('fade', [0, .08]), dur=.18), -7, .1), low(t, 5, 130, 70, .12)), .25, .1)
+ms('drum', -23, .5, lambda t: (t.hit(5, -3, -2, .1), t.add(5, drum(0), -8, .15), low(t, 5, 95, 55, .3, -6)), .4, .2)
+ms('whoosh', -24, .7, lambda t: (wind(t, 5, -5, -1, -.4, .3, 'qubodup-megaswosh2.wav'), wind(t, 60, -8, 3, .5), low(t, 60, 90, 60, .3, -14)), .5)
+ms('throw', -25, .45, lambda t: (t.add(5, o('swishes-sound-pack/swish-9.wav', ('tape', -2)), -6, .2), wind(t, 5, -11, 5), low(t, 5, 120, 80, .15)), .4)
+ms('place', -28, .3, lambda t: (t.add(5, o(MW + 'wood_hit_01.ogg', ('tape', 0), ('fade', [0, .1]), dur=.22), -7, .15), t.add(8, harp(0), -14, .2), low(t, 5, 120, 80, .12)), .3, .15)
+ms('tag', -16.5, 2.6, lambda t: (wind(t, 5, -7, 0, -.7, .3), wind(t, 60, -7, 2, .7), t.swell(395, 'ms-big-rise', -10, ('tape', 4), sec=.33), t.cut(420, .1), boom(t, 420, 6, 'a', 1), t.add(420, s('ms-kiki-hit', ('tape', 1)), -6, .3), chord(t, 420, (0, 4, 7, 12, 16), -7, 'a', 0, 1.5), chord(t, 425, (12, 19), -8, 'b'), gliss(t, 500, D2, 50, -9), spark(t, 480, -13, 2)), 1.6)
+ms('gather', -21, 1.6, lambda t: ([(t.add(5 + i * 120, harp(n), -9 + i * .5, .5, (-.8 + i * .32)), t.add(5 + i * 120, bell(n, 1.2), -12 + i * .5, .5, (.8 - i * .32))) for i, n in enumerate((0, 4, 7, 12, 16))], t.add(5, drone(.62, -12), -12, .3), low(t, 620, 100, 73, .4, -8), chord(t, 620, (0, 7, 12, 19), -8, 'b')), 1.4)
+ms('appear', -18.5, 1.9, lambda t: (t.swell(235, 'raid-charge', -8, ('tape', 2), sec=.23), t.cut(260, .1), boom(t, 260, 4, 'a'), t.add(260, s('ms-magic-l', ('tape', 1)), -7, .5), chord(t, 260, (0, 7, 12, 16), -7, 'b'), gliss(t, 320, (7, 12, 16, 19, 24), 55, -10)), 1.4)
+ms('qi', -18, 1.6, lambda t: (boom(t, 5, 3, 'a'), t.add(5, L.fade(smoke(1.1, 3), .03, .4), -8, .3), t.add(5, s('ms-fire', ('tape', 0)), -9, .3), t.add(5, drone(.9, -12)[::-1].copy(), -9, .3), chord(t, 30, (0, 7, 12), -12, 'a', 0, .8)), 1.0)
+ms('flash', -18, 1.6, lambda t: (t.add(5, s('ms-magic-l', ('tape', 3)), -5, .5), chord(t, 5, (12, 16, 19, 24), -6, 'b'), boom(t, 5, 1, 'a'), spark(t, 40, -10, 4)), 1.4)
+ms('impact', -17, 1.5, lambda t: (boom(t, 5, 6, 'a', 1), t.add(5, s('ms-strike-l', ('tape', -2)), -5, .2), t.add(5, o('cave-in/cave_in_-_starninjas.ogg', ('tape', -2), ('fade', [0, .4]), at=.4, dur=.8), -8, .3)), 1.0)
+ms('sparkle', -23, 1.3, lambda t: (gliss(t, 5, (7, 12, 16, 19, 24), 50, -7), t.add(255, bell(24, 1.0), -9, .6), puff(t, 5, -13, 4)), 1.2)
+# 合体(枝 claude/success-wood-rooms-20261222 の 1200ms から鳴らす): 回る 0〜1910 → 急に止まる → 光の柱 1980 → 現れる 2400。強さは神殿の再生(se-rt-disc)とそろえる
+def su_fuse(t):
+    r_disc(1880, 1980, 3300)(t); chord(t, 2400, (5, 9, 12, 17), -9, 'b'); gliss(t, 2440, D2, 60, -11); low(t, 2400, 100, 73, .35, -9)
+ms('fuse', -17.5, 4.4, su_fuse, 1.8)
+# カワズモー「大回転落とし」(12/22 作り直し): 持ち上げる 470 → 跳んで回り始める 750 → 回りながらいちばん高く 1010 → 破れる 1520。落ちる音(1840)は戦いの側
+def c_whirl(t, m):     # 山場: 回転の勢いがいちばん高い所(地面の音は入れない)
+    t.cut(m, .2); t.hit(m, 1, 1, .3); t.add(m, sub(120, 65, .5), -6, .2); wind(t, m - 40, -3, -2, -.5, .3, 'qubodup-megaswosh2.wav'); wind(t, m + 40, -4, 1, .5, .3); t.add(m, s('ms-magic-l', ('tape', -3)), -12, .4); t.add(m, o(IM + '7.ogg', ('tape', -4)), -11, .3)
+    for i in range(4): wind(t, m + 130 + i * 95, -8 - i, 4 - i, .7 * (-1) ** i, .25)
+def b_whirl(t):
+    t.add(470, s('ms-strike-s', ('tape', -5), ('lp', 900)), -8, .2); t.add(470, sub(70, 95, .35), -9, .1); t.add(480, L.fade(brass(-24, .4), .05, .1), -11, .2)                 # ぐっと持ち上げる
+    big(t, 750, -1, -2, .2, .5); wind(t, 745, -7, 0, 0, .3); ms_, gap, k = 790, 95, 0
+    while ms_ < 985: wind(t, ms_, -10 + k, -1 + k * 2, .7 * (-1) ** k, .2); ms_ += gap; gap *= .82; k += 1                                                                 # 回転が速く高くなる
+BOSS['kawazu'] = (-1, b_whirl, c_whirl, 1010, 1.8, 5000)
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
-    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-'))]
+    if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:ms-'))]
+    if only == ['ms']: only = [k for k in ALL if k.startswith('bt2:ms-')]
     if only == ['rt']: only = [k for k in ALL if k.startswith('bt2:rt-')]
     if only == ['pk2']: only = [k for k in ALL if k.startswith(('bt2:pka-', 'bt2:pkb-'))]
     if only == ['pk']: only = [k for k in ALL if k.startswith('bt2:pk-')]
@@ -837,7 +880,7 @@ if __name__ == '__main__':
     os.makedirs(out, exist_ok=True)
     for k in only:  # 短い音の大きさは、0.8秒ぶん(後ろは無音)として測る
         x = ALL[k](); I, TP = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)])); x = soft(x * 10 ** ((-13.2 - I) / 20), .74, .45) if k == 'boss:apocalypse' else soft(x * 10 ** ((KITDB.get(k[4:], -15.7) - I) / 20)); I2, TP2 = L.measure(np.concatenate([x, np.zeros((max(0, int(.8 * SR) - len(x)), 2), np.float32)]))
-        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-')) else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
+        p = os.path.join(out, ('se-boss-%s.mp3' % k[5:]) if k.startswith('boss:') else 'se-%s.mp3' % k[4:] if k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-')) else 'se-su-%s.mp3' % k[7:] if k.startswith('bt2:ms-') else 'se-bt2-%s.mp3' % k[4:] if k.startswith('bt2:') else 'se-ex-%s.mp3' % k)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *L.PCM, '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', '192k', p], input=x.astype(np.float32).tobytes(), check=True)
         print('%-8s %.2f秒 %.1f LUFS 最大 %.1f dBTP %dKB' % (k, len(x) / SR, I2, TP2, os.path.getsize(p) // 1024))
     print('使った CC0 の録音:'); [print(' ', u) for u in sorted(USED)]
