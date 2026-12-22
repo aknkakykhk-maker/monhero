@@ -25315,7 +25315,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     {genres.map(genre=>{
                       const seen=genre.events.filter(isEventReplayUnlocked).length,total=genre.events.length;
                       const faces=genre.id==='assistant'?[...new Map(genre.events.flatMap(eventReplayWhoOf).map(w=>[w.id,w])).values()].slice(0,6):[];
-                      const arts=genre.id==='song'?genre.events.map(event=>{const info=EVENT_REPLAY_SONG_STORIES[event.id];const song=info&&typeof RHYTHM_SONGS!=='undefined'?RHYTHM_SONGS.find(x=>x&&x.songId===info.songId):null;return song&&typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';}).filter(Boolean).slice(0,4):[];
+                      const arts=genre.id==='song'?genre.events.map(event=>{const info=EVENT_REPLAY_SONG_STORIES[event.id];const song=info&&typeof RHYTHM_SONGS!=='undefined'?RHYTHM_SONGS.find(x=>x&&x.songId===info.songId):null;return song&&typeof rhythmSongArtSrc==='function'?(homeRefreshOn()&&typeof rhythmSongArtThumbSrc==='function'?rhythmSongArtThumbSrc(song):rhythmSongArtSrc(song)):'';}).filter(Boolean).slice(0,4):[];
                       return (
                         <button key={genre.id} type="button" data-event-replay-genre={genre.id} onClick={()=>{setEventReplayGroupId(null);setEventReplayGenreId(genre.id);}}
                           className="flex min-h-[118px] min-w-0 flex-col justify-between gap-1.5 rounded-2xl border border-white/10 bg-slate-900 px-2.5 py-2.5 max-[359px]:px-2 text-left active:translate-y-0.5">
@@ -25379,7 +25379,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       const date=eventReplayDateText(event);
                       const info=EVENT_REPLAY_SONG_STORIES[event.id];
                       const song=activeGenre.id==='song'&&info&&typeof RHYTHM_SONGS!=='undefined'?RHYTHM_SONGS.find(x=>x&&x.songId===info.songId):null;
-                      const art=song&&typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';
+                      const art=song&&typeof rhythmSongArtSrc==='function'?(homeRefreshOn()&&typeof rhythmSongArtThumbSrc==='function'?rhythmSongArtThumbSrc(song):rhythmSongArtSrc(song)):'';
                       const who=activeGenre.id==='assistant'||activeGenre.id==='song'?eventReplayWhoOf(event):[];
                       if(!unlocked) return <React.Fragment key={event.id}>{head}
                         <div className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60 opacity-60">

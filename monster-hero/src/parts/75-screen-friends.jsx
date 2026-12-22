@@ -354,7 +354,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               {buddy && <section className="rfb-me-card rfb-buddy">
                 <img className="bg" src="images/home-refresh/home/profile-stage.webp" alt="" draggable={false}/>
                 <div className="rfb-me-stage"><span className="rfb-me-face">{avatar(selected.otherId, 'h-full w-full', 'text-4xl')}</span>
-                  <span className={`rfb-me-mon${favBase ? '' : ' none'}`}>{favBase ? <ShrunkArt src={favBase.imgUrl || favBase.iconUrl} maxHeight={420} className="mon"/> : <GameMark id="paw" size={54}/>}
+                  <span className={`rfb-me-mon${favBase ? '' : ' none'}`}>{favBase ? <RfbArt src={favBase.imgUrl || favBase.iconUrl} maxHeight={360} className="mon"/> : <GameMark id="paw" size={54}/>}
                     <span className="plate"><small>好きなモンスター</small>{favBase ? <><b>{fav.name || favBase.name}</b><em><GameMark id="bond" size={13}/>絆Lv.{Number(fav.bondLevel) || '—'}</em></> : <b>まだ<wbr/>選んでいません</b>}</span></span></div>
               </section>}
               <div className={`${SCREEN_PANEL_CLASS} flex flex-col items-center gap-2 text-center ${buddy ? 'rfb-buddy-name' : 'py-5'}`}>

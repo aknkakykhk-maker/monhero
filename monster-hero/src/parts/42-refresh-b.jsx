@@ -2,6 +2,30 @@
 // ・主役は「もらえる物」と「その人」。もらえる物は円い石の台に載せて並べ、字の札だけの行を作らない
 // ・画面の並べ方は各画面の Refresh〜 の部品(印が入の時だけ)。見た目の決まりはここだけに書く
 // ・小さい字と数は、いつも磨いた面(RF_POLISH)の上。石の模様の上には、題とボタンの字だけ
+// 大きい絵を、出す大きさに縮めた写しにして <img> で出す(ShrunkArt と同じ考え)。canvas のまま置くと1枚ごとに画面の層が増えるので、送れる画面ではこちらを使う
+function RfbArt({ src, maxHeight = 360, className = '' }) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    let live = true, made = '';
+    setUrl('');
+    if (!src || typeof Image === 'undefined') return undefined;
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => {
+      if (!live) return;
+      const scale = Math.min(1, maxHeight / Math.max(1, image.naturalHeight)), canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx || scale === 1) { setUrl(src); return; }
+      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      try { canvas.toBlob((blob) => { canvas.width = canvas.height = 1; if (!live) return; if (!blob) { setUrl(src); return; } made = URL.createObjectURL(blob); setUrl(made); }, 'image/webp', 0.92); } catch (_) { setUrl(src); }
+    };
+    image.onerror = () => { if (live) setUrl(src); };
+    image.src = src;
+    return () => { live = false; image.onload = image.onerror = null; if (made) URL.revokeObjectURL(made); };
+  }, [src, maxHeight]);
+  return url ? <img className={className} src={url} alt="" draggable={false}/> : null;
+}
 const RFB_MARK_CARD = '<path d="M8.500 3.500 20 2v17L8.500 20.500Z"/><path class="k" d="m10.800 6 7-.9v11.800l-7 .9Z"/><path class="s" d="M5.500 5.500v14.200"/>';
 const RfbMark = ({ id, size = 16 }) => (id === 'card' ? <svg className="mh-mark" width={size} height={size} viewBox="0 0 24 24" style={{ color: '#ffd96a' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: RFB_MARK_CARD }}/> : <GameMark id={id} size={size}/>);
 // 遊びの印の絵文字(⚔️🎵🃏🏡🤝)を、同じ意味の印に替える。「または」などの字は残す
@@ -199,12 +223,13 @@ ${RF_H} [data-rfb="friends"] :is([data-friend-favorite],[data-card-share-tile]){
 ${RF_H} [data-rfb="friends"] [data-friend-note-edit]{border:0;border-radius:9px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #8a6a2c;color:#ffe9a0}
 ${RF_H} [data-rfb="friends"] [data-friend-star]{color:#8fa398;font-size:21px}${RF_H} [data-rfb="friends"] [data-friend-star="on"]{color:#ffd96a}
 ${RF_H} [data-rfb="friends"] .rfb-person:not([data-friend-row]){flex-wrap:wrap}${RF_H} [data-rfb="friends"] .rfb-person:not([data-friend-row])>.flex{width:100%;gap:9px;padding:2px 2px 4px}${RF_H} [data-rfb="friends"] .rfb-person:not([data-friend-row])>.flex>button{flex:1}
-${RF_H} [data-friends-profile] .mh-screen-head h2{font-size:15px}${RF_H} [data-friends-profile] [data-friend-favorite]:only-child{grid-column:1/-1}
+${RF_H} [data-friends-profile] .mh-screen-head h2{font-size:15px}@media(max-width:359px){${RF_H} [data-friends-profile] .mh-screen-head h2{font-size:13px;letter-spacing:-.03em}}${RF_H} [data-friends-profile] [data-friend-favorite]:only-child{grid-column:1/-1}
+${RF_H} [data-rfb="friends"] [data-alf-profile-visit-go]{border:2px solid transparent;border-radius:10px;color:#fff6dc;background:${rfStone('#587568', 30, 90)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}${RF_H} [data-rfb="friends"] [data-alf-profile-visit-go]:disabled{border-color:transparent;color:#99a39e;background:#2b302e;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4a524e;text-shadow:none;opacity:1}
 /* 主(1つ)・副・危ない。フレンドの画面のボタンは、色の役をここでそろえる */
-${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit]){border:2px solid transparent;border-radius:10px;color:#fff6dc;font-size:13px;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
-${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit]).border-emerald-400\\/60{color:#2f1b02;background:${rfStone('#e2b048', 20, 70)};text-shadow:0 1px 0 #fff6}
-${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit]):is(.border-rose-400\\/50){background:${rfStone('#a8382a', 20, 70)}}
-${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit]):active{transform:translateY(3px);box-shadow:0 0 0 1.5px #0a0d0c}${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit]):disabled{border-color:transparent;color:#99a39e;background:#2b302e;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4a524e;text-shadow:none;opacity:1}
+${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit],.mh-tab){border:2px solid transparent;border-radius:10px;color:#fff6dc;font-size:13px;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit],.mh-tab).border-emerald-400\\/60{color:#2f1b02;background:${rfStone('#e2b048', 20, 70)};text-shadow:0 1px 0 #fff6}
+${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit],.mh-tab):is(.border-rose-400\\/50){background:${rfStone('#a8382a', 20, 70)}}
+${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit],.mh-tab):active{transform:translateY(3px);box-shadow:0 0 0 1.5px #0a0d0c}${RF_H} [data-rfb="friends"] button.border:not([data-friend-star],[data-friend-note-edit],.mh-tab):disabled{border-color:transparent;color:#99a39e;background:#2b302e;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4a524e;text-shadow:none;opacity:1}
 ${RF_H} [data-rfb="friends"] [data-friend-fold]{min-height:52px;font-size:14px}${RF_H} [data-rfb="friends"] [data-friend-fold][aria-expanded="true"]{border-width:3px;background:${rfStone('#5e8274', 90, 30)}}
 ${RF_H} [data-rfb="friends"] [data-friend-code]{margin:9px 0 12px;padding:9px 0;border:3px solid transparent;border-radius:11px;background:${RF_POLISH} padding-box,${RF_GOLD};color:#ffd96a;box-shadow:0 0 0 1.5px #0a0d0c}
 ${RF_H} [data-rfb="friends"] :is(dt,.text-\\[9px\\],.text-\\[8\\.5px\\]){font-size:10px}
@@ -213,5 +238,5 @@ ${RF_H} [data-rfb="friends"] :is(dt,.text-\\[9px\\],.text-\\[8\\.5px\\]){font-si
 ${rfLand(`R .rfb-stage{width:calc(100% - 14px);margin:6px auto 8px}R .rfb-stage>.in{min-height:0;gap:4px;padding-block:6px;width:72%}R .rfb-dots{display:none}R .rfb-stage .rfb-big b{font-size:22px}R .rfb-stage .mhg-plate.mhg-plate{min-height:44px;margin-bottom:5px;font-size:13px}R .rfb-gift.one .rfb-count{font-size:15px}R .rfb-gift.one .rfb-reward{column-gap:8px}R .rfb-gift.one .rfb-disc{--d:48px}R .rfb-gift .mhg-plate.mhg-plate{min-width:88px;font-size:13px}R [data-rfb="items"]::after{content:"";grid-column:1;grid-row:4/-1;align-self:stretch;min-height:60px;border-radius:12px;background:linear-gradient(#0000 60%,#0a1512b3),url("images/home-refresh/home/gift-stage.webp") 60% 60%/cover;box-shadow:0 0 0 2px #e0ad45,0 0 0 5px #6f857a,0 0 0 6.5px #0a0d0c;margin:8px 8px 10px}R .rfb-list{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px;padding-top:9px}R .rfb-list>:not(article){grid-column:1/-1}R .rfb-quest{height:100%;padding-block:6px}R .rfb-quest .mhg-plate.mhg-plate{min-width:88px;padding-inline:8px;font-size:13px}R .rfb-quest .rfb-goal{gap:4px}R .rfb-shelf{max-width:none}R .rfb-good{padding-bottom:3px}R .rfb-shelf>.goods{grid-template-columns:repeat(3,minmax(0,1fr))}R .rfb-good{background:radial-gradient(60% 50px at 50% 34px,#ffe2a357,#0000),linear-gradient(#060c0a 0,#14241e 64px,#0b1714a6 64px) no-repeat}R .rfb-good::before{top:60px;height:10px}R .rfb-good>.art{height:65px}R .rfb-good>.art>svg{width:58px;height:58px}R .rfb-good>b{margin-top:7px;min-height:32px}R .rfb-shelf:first-child{padding-top:9px}R .rfb-daybox{max-height:140px}
 R .rfb-me{display:grid;max-width:none;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:0 12px;padding-top:10px}R .rfb-me-card{grid-row:1/4;margin:3px 5px 14px 7px}R .rfb-me-stage{height:148px}R .rfb-me-card>.bg{height:156px}R .rfb-me-face{width:92px;height:92px;margin-top:0}R .rfb-me-mon{padding-bottom:38px}R .rfb-me-mon .mon{height:110px}R .rfb-me-name{margin-top:4px}R .rfb-me-name>button>b{font-size:17px}R .rfb-me-name>button{min-height:44px}R .rfb-me-name>.lv strong{font-size:21px}R .rfb-purse{grid-column:2;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:9px}R .rfb-purse i{display:none}R .rfb-purse>span{grid-template-columns:minmax(0,1fr);padding:4px 3px 4px 6px}R .rfb-purse b{font-size:12px}R .rfb-medals{grid-column:2;grid-row:2;margin-bottom:10px}R .rfb-medals .rfb-disc{--d:46px}R .rfb-medals .rfb-disc>*{transform:scale(.74)}R .rfb-medals small{margin-top:6px}R .rfb-medals b{font-size:12px}R .rfb-doors{grid-column:2;grid-row:3;gap:8px 4px}R .rfb-door{height:84px}R .rfb-door>.art{width:44px;height:44px;top:3px}R .rfb-door>.stand{height:190px;clip-path:inset(0 0 100px 0)}R .rfb-door b{font-size:14px}R .rfb-round{width:58px}R .rfb-round>.rfb-disc{--d:52px}R .rfb-round>.rfb-disc>*{transform:scale(.8)}R .rfb-round>b{font-size:11px}R .rfb-round>small{font-size:10px}R .rfb-deck{grid-column:1/-1}
 R [data-rfb="profile"]::after{content:"";grid-column:1;grid-row:4/-1;align-self:stretch;min-height:50px;border-radius:12px;background:linear-gradient(#0000 60%,#0a1512b3),url("images/home-refresh/home/profile-stage.webp") 80% 50%/cover;box-shadow:0 0 0 2px #e0ad45,0 0 0 5px #6f857a,0 0 0 6.5px #0a0d0c;margin:8px 8px 10px}
-R [data-rfb="friends"] [data-friend-row]{min-height:70px}R .rfb-album [data-event-replay-genre]{min-height:118px}R .rfb-pal{max-width:none;padding-top:8px}R .rfb-modes{grid-template-columns:repeat(3,minmax(0,1fr))}R .rfb-mode.wide{grid-column:auto}R .rfb-mode>.num strong{font-size:16px}R .rfb-pals{grid-template-columns:repeat(8,minmax(0,1fr))}R .rfb-pals>button>:first-child{transform:scale(.86)}R .rfb-pals small{display:none}`)}
+R [data-rfb="friends"] [data-friend-row]{min-height:70px}R .rfb-album [data-event-replay-genre]{min-height:118px}R [data-friends-profile] .mh-screen-head h2{font-size:13px;letter-spacing:-.02em}R .rfb-album.rfb-album{max-width:42rem;padding:12px}R .rfb-album [data-event-replay-genres]{grid-template-columns:repeat(4,minmax(0,1fr))}R .rfb-album :is([data-event-replay-groups],[data-event-replay-genre-list],[data-event-replay-episodes]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px}R .rfb-album :is([data-event-replay-groups],[data-event-replay-genre-list],[data-event-replay-episodes])>*{margin-top:0}R .rfb-pal{max-width:none;padding-top:8px}R .rfb-modes{grid-template-columns:repeat(3,minmax(0,1fr))}R .rfb-mode.wide{grid-column:auto}R .rfb-mode>.num strong{font-size:16px}R .rfb-pals{grid-template-columns:repeat(8,minmax(0,1fr))}R .rfb-pals>button>:first-child{transform:scale(.86)}R .rfb-pals small{display:none}`)}
 `;

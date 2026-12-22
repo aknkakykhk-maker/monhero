@@ -641,7 +641,7 @@ function ProfileScreen({
 const RefreshMonsterStand = ({ masu, base }) => {
   const colors = getMasuColors(masu), src = base.imgUrl || base.iconUrl || '';
   if (!src) return <span className="text-5xl">{base.emoji}</span>;
-  return colors.some(Boolean) ? <DyedMonsterImage baseId={masu.baseId} src={src} alt="" draggable={false} masuColors={colors} className="mon"/> : <ShrunkArt src={src} maxHeight={420} className="mon"/>;
+  return colors.some(Boolean) ? <DyedMonsterImage baseId={masu.baseId} src={src} alt="" draggable={false} masuColors={colors} className="mon"/> : <RfbArt src={src} maxHeight={360} className="mon"/>;
 };
 function RefreshProfileTop({ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, gold, breederPoints, playMs, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, ...doors }) {
   const base = favoriteMasu ? ALL_PLAYER_MONSTERS[favoriteMasu.baseId] : null;
@@ -698,7 +698,7 @@ function RefreshProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOp
   ].filter(Boolean);
   return <div className="rfb-doors" data-profile-doors>
     <button type="button" className="rfb-door" data-profile-door="records" onClick={() => setPage('records')}><img className="bg" src="images/home-refresh/home/battle-scene.webp" alt="" draggable={false}/><RfItemArt itemId="furn_trophy" size={62} className="art"/><span><b>記録</b><small>遊びごとの記録</small></span></button>
-    <button type="button" className="rfb-door" data-profile-door="assistant" onClick={() => setPage('assistant')}><img className="bg" src="images/home-refresh/home/success-scene.webp" alt="" draggable={false}/>{stand && <ShrunkArt src={stand} maxHeight={520} className="stand"/>}<span><b>助手</b><small>仲良し度・関係図</small></span></button>
+    <button type="button" className="rfb-door" data-profile-door="assistant" onClick={() => setPage('assistant')}><img className="bg" src="images/home-refresh/home/success-scene.webp" alt="" draggable={false}/>{stand && <RfbArt src={stand} maxHeight={360} className="stand"/>}<span><b>助手</b><small>仲良し度・関係図</small></span></button>
     <div className="rounds">{round.map((d) => <button key={d.id} type="button" className="rfb-round" data-profile-door={d.id} onClick={d.onClick} {...(d.id === 'friends' ? { 'data-profile-friends': true, 'data-friend-requests': requests } : {})}>
       <span className="rfb-disc">{d.art}</span>{d.badge > 0 && <em data-friend-badge aria-hidden="true">{Math.min(99, d.badge)}</em>}<b>{d.label}</b><small {...(d.id === 'friends' ? { 'data-profile-friends-note': true } : {})}>{d.note}</small></button>)}</div>
   </div>;
@@ -723,7 +723,7 @@ function RefreshProfileAssistant({ who, accent, level, stage, next, width, canCa
   const call = <><small>呼び方</small><b style={JA_LABEL_STYLE}>{callText}</b></>;
   return <div className="rfb-pal" style={{ '--a': accent }}>
     <section className="rfb-pal-card"><img className="bg" src="images/home-refresh/home/success-scene.webp" alt="" draggable={false}/>
-      {stand && <ShrunkArt src={stand} maxHeight={620} className="stand"/>}
+      {stand && <RfbArt src={stand} maxHeight={500} className="stand"/>}
       <div className="in">
         <span className="name"><b>{who.name}</b>{stage && stage.title ? <small>{stage.title}</small> : null}</span>
         <span className="lv"><GameMark id="bond" size={24}/><small>仲良し度 Lv.</small><strong>{level}</strong></span>
