@@ -654,7 +654,8 @@ const BeatQuestScene = ({ b, onDone }) => {
       } }, se.at / spd));
     }
     let counter = 0, lastNumber = null;
-    const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + 260 : 1750 / spd;
+    const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + 60 : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる
+    if (fx && numRef.current) fx.pop(numRef.current);
     const step = () => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
@@ -719,7 +720,7 @@ const BeatQuestScene = ({ b, onDone }) => {
             {last.crit && shown > 0 ? (sup
               ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
               : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
-            {polish && big && !last.crit && shown > 0 ? <span className="critlbl n"><b>パーフェクト!</b></span> : null}
+            {polish && big && !last.crit && shown > 0 ? <span className="critlbl n jp"><b>パーフェクト!</b></span> : null}
             <b className="num" ref={numRef}>0</b>
             {polish && split.notes > 0 ? <span className="bqp-brk">ノーツ <b>{split.notes.toLocaleString()}</b> ＋ フィニッシュ <b>{split.fin.toLocaleString()}</b></span> : null}
           </div> : null}
@@ -2722,6 +2723,18 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqx .field-bg{animation:none}
 .mhqs.bqx .shake{animation:none!important;will-change:transform}
 .mhqs.bqx .bqx-hide{visibility:hidden}
+/* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
+.mhqs.bqp.bqx .num{animation:none!important;opacity:1;transform:none!important;transform-origin:right center}
+.mhqs-foe.bqp.bqx .party .num{transform:translate(-50%,-50%)!important;transform-origin:center}
+.mhqs.bqp.bqx[data-bq-tier="3"] .hit-readout .num{font-size:min(36cqw,calc(158cqw / var(--bqp-n)),36cqh)}
+.mhqs.bqp.bqx .critlbl{animation:none!important;opacity:1}
+.mhqs.bqp.bqx .critlbl b{font-size:min(12.5cqw,50px)!important;line-height:1.02!important;font-weight:900;color:#fff2a8;-webkit-text-stroke:7px #5a1206;text-shadow:0 3px 0 #2a0803,0 5px 8px #000a}
+.mhqs.bqp.bqx .critlbl.s b{-webkit-text-stroke-width:5px}
+/* かなは太い字が無い端末があるので、同じ色の細いふちを重ねて太らせる(外側の濃いふちは影で作る) */
+.mhqs.bqp.bqx .critlbl.jp{font-style:normal}.mhqs.bqp.bqx .critlbl.jp b{font-size:min(13cqw,52px)!important;letter-spacing:-.02em;-webkit-text-stroke:2.5px #fff2a8;text-shadow:3px 0 0 #5a1206,-3px 0 0 #5a1206,0 3px 0 #5a1206,0 -3px 0 #5a1206,2.5px 2.5px 0 #5a1206,-2.5px 2.5px 0 #5a1206,2.5px -2.5px 0 #5a1206,-2.5px -2.5px 0 #5a1206,0 6px 0 #2a0803,0 8px 9px #000a}
+.mhqs.bqp.bqx .ko-stamp{animation:none!important;top:27%;font-size:min(27cqw,34cqh,128px);-webkit-text-stroke:9px #7c1d0c;text-shadow:0 5px 0 #3a0a04,0 8px 14px #000b}
+/* 結果の場面が出る前と、うっすら出てくる間に、後ろの戦利品の札を見せない */
+[data-bq-scene-wait="over"] .bqv-panel,[data-bq-scene-wait="over"] .bqv-panel *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
 .bqp-sky,.bqp-near{position:absolute;pointer-events:none;background:inherit;will-change:transform}
@@ -3067,7 +3080,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-scene-wait={sceneWant || scene ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS : '')}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={pred} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />

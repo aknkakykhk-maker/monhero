@@ -160,7 +160,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     const hold = () => { if (S.held) return; S.held = []; try { const root = cv.closest('[data-battle-speed]'); for (const a of document.getAnimations()) { const e = a.effect && a.effect.target; if (!e || !root || !root.contains(e) || a.effect.getTiming().iterations !== Infinity || e.closest('[data-enemy-popups]')) continue; S.held.push(e); } S.held.forEach((e) => e.setAttribute('data-boost-hold', '')); } catch (e) {} };
     const unhold = () => { if (S.held) S.held.forEach((e) => e.removeAttribute('data-boost-hold')); S.held = null; };
     const endAct = () => { if (S.act) { S.act.stop(); S.act = null; } };
-    const stop = () => { endAct(); S.inked = false; cancelAnimationFrame(S.raf); S.raf = 0; S.plays = []; hide(''); unhold(); S.box = null; if (shadeRef.current) { shadeRef.current.style.opacity = '0'; shadeRef.current.style.display = 'none'; } cv.style.display = 'none'; if (!r.dead) r.clear(); cv.style.visibility = 'hidden'; Q.rest(); };
+    const stop = () => { endAct(); S.extra = null; S.inked = false; cancelAnimationFrame(S.raf); S.raf = 0; S.plays = []; hide(''); unhold(); S.box = null; if (shadeRef.current) { shadeRef.current.style.opacity = '0'; shadeRef.current.style.display = 'none'; } cv.style.display = 'none'; if (!r.dead) r.clear(); cv.style.visibility = 'hidden'; Q.rest(); };
     const enemyImg = () => { const box = document.querySelector('[data-enemy-art-box]'), L = box ? box.querySelectorAll('img') : []; return L.length === 1 && L[0].complete && L[0].naturalWidth ? L[0] : null; };
 
     // 使う子の枠と敵の輪から、組み立ての大きさと向きを決める
@@ -240,8 +240,9 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
       if (before !== Q.level) size(S.h);
       S.plays = S.plays.filter((p) => { p.o.t = Math.max(0, now - p.at) * p.plan.rate; return p.o.t < p.fx.len; });
       const act = S.act, ta = act ? Math.max(0, now - act.t0) * act.rate : 0; if (act && ta >= act.end) endAct();
-      if (!S.plays.length && !S.act) { stop(); return; }
-      if (!S.plays.length && !act.needs(ta)) { // 技の形が出ていない間は canvas に触らない(その子と敵は CSS で動いている)
+      if (!S.plays.length && !S.act && !(S.extra && now - S.extra.t0 < S.extra.to)) { stop(); return; }
+      const ex = S.extra, tx = ex ? now - ex.t0 : 0, exOn = !!ex && tx >= ex.from && tx <= ex.to; // extra = 呼ぶ側が同じ面に足す絵(当たりの部品など)
+      if (!S.plays.length && !exOn && !(act && act.needs(ta))) { // 技の形が出ていない間は canvas に触らない(その子と敵は CSS で動いている)
         if (S.inked) { r.clear(); cv.style.display = 'none'; S.inked = false; } S.drawn = 0; S.raf = requestAnimationFrame(frame); return;
       }
       if (!S.inked) { S.inked = true; cv.style.display = ''; cv.style.visibility = 'visible'; }
@@ -273,12 +274,13 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
         r.gain = 1 - BFB.prog(p.o.t, p.fx.len - 200, 200); within(p, () => p.fx.front(p.o));
       }
       if (S.act && S.act.isFoe) { r.save(); act.draw(r, ta, S.kit, act.kids); r.restore(); r.gain = 1; }
-      else if (S.act) { // 動きの型: 地面の跡 → 敵の白い光 → 残像 → 技の形
+      else if (S.act && act.needs(ta)) { // 動きの型: 地面の跡 → 敵の白い光 → 残像 → 技の形
         const G = act.geo, o = act.at(ta), kit = S.kit; kit.fit = act.fit; within({ k: G.k, w: G.w, mirror: G.mirror }, () => { act.fx.back(o); });
         const lit = o.q < 0 ? [] : act.fx.lit(o).filter((l) => l[1] > 0.05), im = lit.length && !act.boss ? enemyImg() : null, es = im && r.actor('enemy', im, 384);
         if (es) { const p = act.foe(ta), d = G.mirror ? -1 : 1, f = Math.min(G.box.w / es.w, G.box.h / es.h), w = es.w * f, h = es.h * f; r.save(); r.translate(G.box.x + (p.x || 0) * G.k * d, G.box.y + G.box.h * 0.46 + (p.y || 0) * G.k); r.rotate((p.r || 0) * d); r.scale(p.sx == null ? 1 : p.sx, p.sy == null ? 1 : p.sy); r.add = 1; lit.forEach(([col, a, up]) => { r.alpha = Math.min(1, a); r.tint = battleFxBoostTint(col); r.draw(es, -w / 2, -G.box.h * 0.46 - h / 2, w, h, 0, 0, es.w, es.h, up ? 0.05 : 1); }); r.add = 0; r.tint = 0; r.restore(); }
         within({ k: G.k, w: G.w, mirror: G.mirror }, () => { act.fx.ally(o, kit); act.fx.front(o); }); kit.c.globalAlpha = 1;
       }
+      if (exOn) { r.gain = 1; ex.draw(r, tx); r.alpha = 1; r.add = 0; r.tint = 0; }
       r.flush(bloom > 0.11 ? bloom : 0); hide(css); // 弱いにじみは見分けが付かないので描かない
       const sh = shadeRef.current; if (sh) { sh.style.opacity = (shade * 0.82).toFixed(3); }
       S.raf = requestAnimationFrame(frame);

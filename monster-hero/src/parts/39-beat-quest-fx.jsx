@@ -42,7 +42,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
   };
 })();
 // 物語の敵の技に要る組の絵(名前の表に無いので、ここで足す)
-const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); return [...L]; };
+const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); [...b.members, b.foe].forEach((m) => battleFxBoostLookSets(beatQuestElOf(m.sp)).forEach((n) => L.add(n))); return [...L]; };
 
 const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, crit, all, rate, ko }) => {
   const S = G.S, r = BATTLE_FX_BOOST.renderer, born = performance.now(); if (!S || !r || r.dead || !BATTLE_FX_BOOST.shown) return null;
@@ -53,6 +53,8 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const tier = ally ? beatQuestFxTier(rate, big, ko) : all ? 2 : 1, unique = tier === 3, wantCrit = ally && !!crit;
   // 長さは今の場面まで(ふつう2.05秒・とどめ2.85秒)。当たりは今(0.9秒)と同じころまで
   let time = null, T = 0; for (const t of unique ? [1500, 1700, 1900] : [1250, 1450, 1700]) { T = t; time = battleFxBoostActTime({ act: kind.act, skill: tech, unique, crit: wantCrit }, t); if (time) break; } if (!time) return null;
+  // 全体攻撃は、力をためてから波が来るまでを見せる(当たりを 0.4秒ほど後ろへ。前の場面の 0.9秒より早いまま)
+  if (!ally && all) { const t0 = time, w = Math.max(0, Math.min(460, 800 - t0.hit)); time = { ...t0, D: t0.D + w, map: (t) => (t <= w ? t - w - t0.D : t0.map(t - w)), real: (v) => t0.real(v) + w, hit: t0.hit + w, end: t0.end + w, key: `${t0.key}+${w}` }; T += w; }
   // 測るのはここで1回だけ(書く → 測るをくり返すと、そのたびに画面の並べ直しが起きて止まる)。縦横ボタンで回した横は、場所を90度戻して読む
   root.classList.add('bqx');
   const rr = root.getBoundingClientRect(), W = root.offsetWidth, H = root.offsetHeight, turned = Math.abs(rr.width - W) > 2;
@@ -64,38 +66,47 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const key = 'bq'; me.setAttribute('data-boost-ally', key); to.setAttribute('data-boost-foe', ''); if (ally) foeImg.parentElement.setAttribute('data-enemy-art-box', '');
   const own = [], move = (e, f, o) => { if (!e) return; const a = e.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); };
   host.appendChild(G.box); G.box.style.visibility = ''; S.wh = [W, H];
-  const undo = () => { root.querySelectorAll('.bqx-ko').forEach((e) => e.remove()); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
+  const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => e.remove()); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
   const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: tech, time, slotIndex: key, me: battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors }), T, hit: time.hit, rate: 1, mute: true, at };
   let se = null; try { se = S.start(plan); } catch (e) { se = null; } if (!se) { undo(); park(); root.classList.remove('bqx'); return null; }
-  const hit = time.hit, end = ko ? Math.max(2850, hit + 1750) : Math.max(1500, Math.min(2050, hit + (unique ? 1050 : 900)));
-  // 見せ場: 溜めの間に暗くして使う子へ寄り、当たる所で敵へ寄る。当たりの揺れは段で大きくする
-  const fx = (tb.x / W) * 100, fy = (tb.y / H) * 100, amp = (ally ? [0, 3, 5, 9][tier] : 3 + 6 * (1 - rate)) * (ko ? 1.3 : 1);
-  if (unique) { cam.style.transformOrigin = `${fx}% ${fy}%`; move(cam, [{ transform: 'scale(1)', offset: 0 }, { transform: 'scale(1.05)', offset: Math.max(0.05, (hit - 90) / end), easing: 'cubic-bezier(.5,0,.2,1)' }, { transform: `scale(${ko ? 1.26 : 1.16})`, offset: hit / end }, { transform: `scale(${ko ? 1.3 : 1.1})`, offset: Math.min(0.96, (hit + (ko ? 900 : 480)) / end), easing: 'ease-in-out' }, { transform: 'scale(1)', offset: 1 }], { duration: end }); }
-  if (shade && (unique || !ally)) move(shade, [{ opacity: 0 }, { opacity: unique ? 0.5 : 0.24, offset: 0.2 }, { opacity: unique ? 0.42 : 0.2, offset: Math.min(0.9, (hit + 260) / end) }, { opacity: 0 }], { duration: end });
-  if (amp) { const f = [0, 1, -0.8, 0.55, -0.35, 0.18, 0].map((v, i) => ({ transform: `translate(${v * amp}px,${(i % 2 ? 1 : -1) * v * amp * 0.6}px)` })); move(root.querySelector('.field-bg'), f, { duration: 260, delay: hit, fill: 'none' }); }
-  if (!ally) kids.forEach(({ e }, i) => { const p = 1.2 - 0.9 * rate; move(e, [{ transform: 'none' }, { transform: `translate(${(i - 1) * 7 * p}px,${15 * p}px) rotate(${(i % 2 ? 1 : -1) * 9 * p}deg) scale(${1 + 0.1 * p},${1 - 0.16 * p})`, offset: 0.16 }, { transform: `translate(${(i - 1) * -3 * p}px,${-8 * p}px) rotate(${(i % 2 ? -1 : 1) * 3 * p}deg)`, offset: 0.5 }, { transform: 'none' }], { duration: 460, delay: hit + i * 45, easing: 'ease-out', fill: 'none' }); });
-  if (!ally) beatQuestFxHurt({ hurt, kids: kids.map((q) => ({ x: q.x - tb.x + tb.w / 2, y: q.y - tb.y + tb.h / 2, h: q.h })), move, at: hit, el, rate });
-  if (ko) beatQuestFxKo({ foeImg, cam, move, at: hit + 380, size: th });
-  return { hit, end, tier, se: se.map(([t, src, g]) => [t, src, Math.max(-14, 20 * Math.log10(Math.min(1.4, g)))]), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
+  const hit = time.hit, end = ko ? 2850 : Math.max(1500, Math.min(2050, hit + (unique ? 1050 : 900)));
+  const fx = (tb.x / W) * 100, fy = (tb.y / H) * 100, kind2 = BATTLE_FX_BOOST_KIND[kind.act] || 'burst', wave = !ally && all, boom = hit + 470, late = performance.now() - born;
+  const jolt = (n) => [0, 1, -0.85, 0.62, -0.42, 0.24, -0.1, 0].map((v, i) => `${(v * n).toFixed(1)}px, ${((i % 2 ? 1 : -1) * v * n * 0.7).toFixed(1)}px`), amp = (ally ? [2, 5, 9, 16][tier] : (wave ? 13 : 9) * (1.15 - 0.75 * rate)) * (ko ? 1.25 : 1);
+  // 見せ場: 溜めで属性の色の背景に替わり、当たる所で敵へ大きく寄る → 一瞬止まる → 揺れる。ふつうの技は、揺れと当たりの絵だけ
+  if (unique) {
+    const L = battleFxBoostScene(el, fx, fy), field = root.querySelector('.field-bg'); L.back.classList.add('bqx-ko'); shade.after(L.back);
+    const last = ko ? Math.min(end - 260, boom + 700) : Math.min(end - 200, hit + 620);
+    move(L.back, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: last / end }, { opacity: 0 }], { duration: end });
+    move(L.rays, [{ transform: 'rotate(0) scale(.55)' }, { transform: 'rotate(5deg) scale(.7)', offset: hit / end }, { transform: 'rotate(9deg) scale(1.15)', offset: Math.min(0.97, (hit + 140) / end) }, { transform: 'rotate(15deg) scale(1.25)' }], { duration: end });
+    if (field) move(field, [{ visibility: 'visible' }, { visibility: 'hidden', offset: 0.13 }, { visibility: 'hidden', offset: last / end - 0.01 }, { visibility: 'visible' }], { duration: end, easing: 'steps(1,end)' }); // 隠れている間は塗らない
+    cam.style.transformOrigin = `${fx}% ${fy}%`; const z = ko ? 1.42 : 1.3, F = [[0, 1], [hit - 150, 1.07], [hit, z], [hit + 90, z]], J = jolt(amp); J.forEach((p, i) => F.push([hit + 90 + i * 34, z - 0.02 * i, p]));
+    if (ko) { F.push([boom, 1.5]); J.forEach((p, i) => F.push([boom + 20 + i * 38, 1.3 - 0.03 * i, p])); } F.push([Math.min(end - 40, (ko ? boom + 640 : hit + 640)), 1]); F.push([end, 1]);
+    move(cam, F.map(([t, v, p]) => ({ offset: Math.max(0, Math.min(1, t / end)), transform: `translate(${p || '0px, 0px'}) scale(${v.toFixed(3)})`, easing: t === hit - 150 ? 'cubic-bezier(.6,0,.9,.6)' : 'ease-out' })), { duration: end });
+  } else {
+    if (!ally) move(shade, [{ opacity: 0 }, { opacity: 0.4, offset: 0.2 }, { opacity: 0.34, offset: Math.min(0.9, (hit + 300) / end) }, { opacity: 0 }], { duration: end });
+    move(cam, jolt(amp).map((p) => ({ transform: `translate(${p})` })), { duration: wave ? 420 : 250, delay: hit, fill: 'none' });
+  }
+  // 受けた子: 全体攻撃は、波が来た順(まん中 → 左右)に1体ずつ
+  const order = (i) => (wave ? Math.abs(i - (kids.length - 1) / 2) * 90 : 0);
+  if (!ally) kids.forEach(({ e }, i) => { const p = 1.5 - 1.1 * rate, sg = wave ? Math.sign(i - 1) || 0.4 : 0.5; move(e, [{ transform: 'none' }, { transform: `translate(${sg * 12 * p}px,${22 * p}px) rotate(${sg * 13 * p}deg) scale(${1 + 0.14 * p},${1 - 0.2 * p})`, offset: 0.13 }, { transform: `translate(${sg * -5 * p}px,${-15 * p}px) rotate(${sg * -5 * p}deg)`, offset: 0.48 }, { transform: 'none' }], { duration: 560, delay: hit + order(i), easing: 'ease-out', fill: 'none' }); });
+  // 同じ面へ足す絵: 当たり・波・砕ける体
+  const seed = 1 + (G.seq % 17), lv = tier, foeSp = ko ? r.actor('enemy', foeImg, 384) : null, fb = ko ? { x: tb.x, y: tb.y, w: foeImg.naturalWidth * th / foeImg.naturalHeight, h: th } : null, size = Math.min(W * 0.62, ally ? th * 0.78 : tb.h * 0.75), hits = time.multi || [0];
+  const wl = Math.max(260, hit * 0.66), foeY = art.y + art.h * 0.18;
+  S.extra = { t0: performance.now() - Math.min(120, late), from: wave ? hit - wl : hit - 34, to: ko ? boom + 980 : hit + battleFxBoostImpactLen(wave ? 2 : lv) + (wave ? 200 : 0) + (hits.length - 1) * 120, draw: (c, t) => {
+    if (wave) battleFxBoostWave(c, (t - hit + wl) / wl, { W, y0: foeY, y1: tb.y, elem: el, sound: kind2 === 'sound', t });
+    if (ally) battleFxBoostImpact(c, t - hit, { x: tb.x, y: tb.y, s: size, elem: el, kind: kind2, lv, seed });
+    else kids.forEach((k2, i) => battleFxBoostImpact(c, t - hit - order(i), { x: k2.x, y: k2.y, s: Math.min(W * 0.4, k2.h * 0.62) * (1.25 - 0.6 * rate), elem: el, kind: wave ? 'burst' : kind2, lv: wave ? 1 : 2, seed: seed + i * 7 }));
+    if (ko) { battleFxBoostShatter(c, t - boom, foeSp, fb, el); battleFxBoostImpact(c, t - boom, { x: tb.x, y: tb.y, s: size * 1.1, elem: el, kind: 'burst', lv: 3, seed: seed + 5, soft: true }); }
+  } };
+  if (ko) beatQuestFxKo({ foeImg, root, move, hit, boom });
+  // 数字と「CRITICAL!」「パーフェクト!」: 当たった瞬間に大きく出て、弾んで止まる(scale だけを動かし、置き場所の transform には触れない)
+  const pop = (num) => { const z = [1.35, 1.5, 1.65, 1.7][ally ? tier : 2]; move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.36, easing: 'ease-out' }, { opacity: 1, scale: '1.12', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: unique ? 340 : 260, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(root.querySelector('.critlbl'), [{ opacity: 0, scale: '1.8', translate: '-20px 0' }, { opacity: 1, scale: '.92', translate: '0 0', offset: 0.5 }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
+  return { pop, hit, end, tier, se: se.map(([t, src, g]) => [t, src, Math.max(-14, 20 * Math.log10(Math.min(1.4, g)))]), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
 };
-// 敵の攻撃を受けた子それぞれに、当たりの光と、地面を広がる輪を出す(色は敵の属性。よく防ぐほど小さく薄い)
-const BEAT_QUEST_FX_HURT = Object.freeze({ fire: ['#ffd08a', '#ff6a2a'], water: ['#d9f6ff', '#3fb2ff'], wind: ['#e6ffd8', '#58cf74'], earth: ['#ffeccb', '#d99a4e'], light: ['#fffbe0', '#ffd64a'], dark: ['#ead6ff', '#8b4bff'] });
-const beatQuestFxHurt = ({ hurt, kids, move, at, el, rate }) => {
-  const [c1, c2] = BEAT_QUEST_FX_HURT[el] || BEAT_QUEST_FX_HURT.earth, p = 1.15 - 0.6 * rate;
-  kids.forEach(({ x, y, h }, i) => {
-    const w = Math.min(190, h * 1.05) * p, d = at + i * 45;
-    const mk = (W, H, oy, css) => { const e = document.createElement('i'); e.className = 'bqx-ko'; e.style.cssText = `position:absolute;z-index:6;left:${x - W / 2}px;top:${y + oy - H / 2}px;width:${W}px;height:${H}px;border-radius:50%;opacity:0;pointer-events:none;${css}`; hurt.appendChild(e); return e; };
-    move(mk(w, w, 0, `background:radial-gradient(closest-side,#fff,${c1} 24%,${c2} 46%,transparent)`), [{ opacity: 0.95, transform: 'scale(.3)' }, { opacity: 0.85, transform: 'scale(.95)', offset: 0.3 }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 330, delay: d, easing: 'ease-out', fill: 'none' });
-    for (const [n, gap] of [[1, 0], [0.7, 90]]) move(mk(w * 1.5 * n, w * 0.5 * n, w * 0.36, `border:3px solid ${c1};box-shadow:0 0 10px ${c2}`), [{ opacity: 0.95, transform: 'scale(.2)' }, { opacity: 0, transform: 'scale(1.35)' }], { duration: 480, delay: d + gap, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'none' });
-    for (let j = 0; j < 7; j++) { const a = -0.3 - j * 0.42, r = w * (0.55 + (j % 3) * 0.14), z = 5 + (j * 3) % 6; move(mk(z, z, 0, `background:${j % 2 ? c1 : c2}`), [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: `translate(${Math.cos(a) * r * 0.8}px,${Math.sin(a) * r}px)`, offset: 0.5 }, { opacity: 0, transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r * 0.5}px) scale(.4)` }], { duration: 460, delay: d, easing: 'ease-out', fill: 'none' }); }
-  });
-};
-// とどめ: 止まる → 白く光って震える → 光の粒になって上へ消える。白い全画面の点滅は使わない(光るのは敵の体だけ)
-const beatQuestFxKo = ({ foeImg, cam, move, at, size }) => {
-  move(foeImg, [{ filter: 'brightness(1) saturate(1)', transform: 'none', opacity: 1, offset: 0 }, { filter: 'brightness(1.5) saturate(.8)', transform: 'translate(-4px,0)', opacity: 1, offset: 0.12 }, { filter: 'brightness(2) saturate(.6)', transform: 'translate(5px,0)', opacity: 1, offset: 0.24 }, { filter: 'brightness(2.8) saturate(.4)', transform: 'translate(-6px,2px) scale(1.02,.97)', opacity: 1, offset: 0.36 },
-    { filter: 'brightness(4) saturate(0)', transform: 'translate(0,0) scale(1.06,.94)', opacity: 1, offset: 0.5 }, { filter: 'brightness(5) saturate(0)', transform: 'translate(0,-6px) scale(.86,1.16)', opacity: 0.75, offset: 0.66 }, { filter: 'brightness(5) saturate(0)', transform: 'translate(0,-34px) scale(.2,1.5)', opacity: 0, offset: 1 }], { duration: 1000, delay: at, easing: 'linear', fill: 'both' });
-  const box = foeImg.parentElement, mk = (css) => { const e = document.createElement('i'); e.className = 'bqx-ko'; e.style.cssText = `position:absolute;left:50%;top:50%;pointer-events:none;opacity:0;${css}`; box.appendChild(e); return e; }, boom = at + 560, w = size;
-  move(mk(`width:${w * 1.5}px;height:${w * 1.5}px;margin:${-w * 0.75}px 0 0 ${-w * 0.75}px;border-radius:50%;background:radial-gradient(closest-side,#fffdf2,#ffe9a6 26%,rgba(255,190,80,.42) 48%,transparent)`), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 0.95, transform: 'scale(.8)', offset: 0.22 }, { opacity: 0, transform: 'scale(1.25)' }], { duration: 620, delay: boom, easing: 'ease-out', fill: 'none' });
-  move(mk(`width:${w * 1.3}px;height:${w * 1.3}px;margin:${-w * 0.65}px 0 0 ${-w * 0.65}px;border-radius:50%;border:4px solid #ffeeb8;box-shadow:0 0 14px #ffc861`), [{ opacity: 1, transform: 'scale(.2,.12)' }, { opacity: 0, transform: 'scale(1.7,1)' }], { duration: 560, delay: boom + 40, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'none' });
-  for (let i = 0; i < 16; i++) { const a = i * 2.4, d = w * (0.18 + 0.32 * ((i * 37) % 11) / 11), s = 6 + (i * 5) % 9, x = Math.cos(a) * d, y = Math.sin(a) * d * 0.8; move(mk(`width:${s}px;height:${s}px;margin:${-s / 2}px;border-radius:50%;background:radial-gradient(circle,#fff,#ffe08a 45%,transparent 72%)`), [{ opacity: 0, transform: `translate(${x * 0.4}px,${y * 0.4}px) scale(.4)` }, { opacity: 1, transform: `translate(${x}px,${y}px) scale(1.2)`, offset: 0.25 }, { opacity: 0, transform: `translate(${x * 1.25}px,${y - w * (0.5 + (i % 4) * 0.12)}px) scale(.3)` }], { duration: 900 + (i % 5) * 70, delay: boom + (i % 4) * 35, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'none' }); }
+// とどめ: 最後の一撃 → 止まって震える → 砕ける(絵は同じ面に描く)→「撃破!」が大きく出る。白い全画面の点滅は使わない(光るのは敵の体だけ)
+const beatQuestFxKo = ({ foeImg, root, move, hit, boom }) => {
+  const n = boom - hit - 60, F = [[0, 1, 0]]; for (let i = 0; i < 8; i++) F.push([(i + 1) / 9, 1.2 + i * 0.32, (i % 2 ? 1 : -1) * (3 + i * 0.8)]); F.push([1, 4, 0]);
+  move(foeImg, F.map(([o, b, x]) => ({ offset: o, filter: `brightness(${b})`, transform: `translate(${x}px,0)` })), { duration: n, delay: hit + 60, fill: 'none' });
+  move(foeImg, [{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: boom, fill: 'forwards' });
+  move(root.querySelector('.ko-stamp'), [{ opacity: 0, transform: 'translate(-50%,-50%) scale(3.2) rotate(-14deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.9) rotate(-6deg)', offset: 0.42, easing: 'ease-out' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.12) rotate(-8deg)', offset: 0.68 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)' }], { duration: 380, delay: boom + 230, easing: 'cubic-bezier(.5,0,.8,.6)' });
 };
