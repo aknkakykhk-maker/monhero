@@ -195,4 +195,14 @@ const loginBonusDoneSeed = () => () => {
   try { localStorage.setItem('mh_login_bonus', JSON.stringify({ currentDay: 1, lastGrantedPeriod: '9999-12-31', totalLoginDays: 1 })); } catch {}
 };
 
-module.exports = { homeNoticeIds, eventStoryIds, eventStoryKey, eventStorySeed, loginBonusDoneSeed, oneTimeNoticeSeed, quietBootSeed, updateNoticeSeed, INTRO_STORY_KEY_IDS, introStoryKeys, partsSource };
+// 助手どうしの掛け合いを「今日はもう出し切った」ことにする(要る検査だけが入れる。共通の種には入れない)。
+//   掛け合いは HOME 40%・カードのトップなど 25% の抽選で出て、出ると見守った分のにぎわい(mh_assistant_life_play_v1)を書く。
+//   保存の前後を比べる検査では、当たった回だけ落ちる。見逃す一覧に足すと、書いてはいけない所からの書き込みも見逃すので、出ない形で始める
+const peerTalkDoneSeed = () => () => {
+  try {
+    const day = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10); // 本体の jstDayKey4(日本時間の朝4時で日が変わる)と同じ
+    localStorage.setItem('mh_assistant_peer_talk_day_v1', JSON.stringify({ day, home: 99, other: 99 }));
+  } catch {}
+};
+
+module.exports = { peerTalkDoneSeed, homeNoticeIds, eventStoryIds, eventStoryKey, eventStorySeed, loginBonusDoneSeed, oneTimeNoticeSeed, quietBootSeed, updateNoticeSeed, INTRO_STORY_KEY_IDS, introStoryKeys, partsSource };
