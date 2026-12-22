@@ -716,7 +716,7 @@ const RHYTHM_LANE_STYLE_CHOICES = Object.freeze([
 ]);
 // 「描画方式」の見せ方。演奏の設定と鑑賞の設定の両方がここを読む。
 // 「月蝕（固定）」と「視点演出」を選ばせなくするのは、見やすい視点と SINGULARITY の両方を公開した時だけ(2026-12-22 社長の決め)。
-// 見やすい視点だけを先に出した時や、デバッグの切り替えで試している端末では、設定はそのまま残す。
+// 見やすい視点だけを先に出した時や、デバッグの切り替えで試している端末では、設定はそのまま残す。SINGULARITY の印は、その段の中身と一緒に入る(まだ無い間は、切と同じ)。
 // 保存してある値(ECLIPSE_STILL・eclipseView)は書き換えず、「月蝕」を選んでいる物として見せるだけにする
 const rhythmLaneStyleTrimmed = () => typeof RHYTHM_CLEAR_VIEW_RELEASE!=='undefined'&&RHYTHM_CLEAR_VIEW_RELEASE===true
   &&typeof RHYTHM_SINGULARITY_RELEASE!=='undefined'&&RHYTHM_SINGULARITY_RELEASE===true;
