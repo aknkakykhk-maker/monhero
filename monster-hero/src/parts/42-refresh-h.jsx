@@ -1,0 +1,270 @@
+// 全画面の一新 H組(助手ライフ)。印 homeRefreshOn が入の端末だけ。考え方は「桃色の石の家」:
+// ・家の骨組み(上の梁・部屋の窓台・土台・タブ)と押す物は石。石の色は助手ライフだけ桃がかった灰。部屋の中は、壁紙・木の床・灯りのまま(石を持ち込まない)
+// ・主役は助手と部屋。部屋の場面を画面の端から端まで使い、押す物は下の窓台に集める(前は6つの箱に分かれていた)
+// ・留守の部屋は、いまいる場所が見える石の窓にする(前は空の部屋に小さな札だけ)
+// ・家の8部屋は、どの部屋にも顔を出す。留守の部屋は行き先の絵。数字・台詞・行き先は今の物をそのまま渡してもらう(ここでは決めない・保存しない)
+const RFL_MARKS = Object.freeze({ mua: 'bond', kiki: 'star', momosuke: 'note', dra: 'paw', atsu: 'crown', kyuko: 'note', sorashido: 'gem', erubin: 'attack' });
+// 行き先の絵(今ある絵だけ)。大きい絵は、出す大きさの写しで持つ(ShrunkArt)
+const RFL_PLACE_ART = Object.freeze({ cafe: 'images/story-bg/monhero_town.jpg', library: 'images/story-bg/bq2_bg_library.jpg' });
+const rflPlaceArt = (place, look = 'noon') => {
+  if (RFL_PLACE_ART[place]) return RFL_PLACE_ART[place];
+  if (typeof ASSISTANT_LIFE_MAP_PLACE_ART !== 'undefined' && ASSISTANT_LIFE_MAP_PLACE_ART[place]) return ASSISTANT_LIFE_MAP_PLACE_ART[place];
+  const view = ASSISTANT_LIFE_VIEW[look] || ASSISTANT_LIFE_VIEW.noon;
+  return mhSmallArt(place === 'hill' || place === 'garden' ? view[1] : view[0]);
+};
+const rflPaper = (id, color) => {
+  const mark = GAME_MARKS[RFL_MARKS[id] || 'bond'];
+  const g = mark[2].replace(/ class="[^"]*"/g, '');
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="${color}" fill-opacity=".2"><g transform="translate(5 5) scale(.8)">${g}</g><g transform="translate(37 37) scale(.8)">${g}</g></g></svg>`)}")`;
+};
+
+const RFL_FLOOR = (() => {
+  const lines = [];
+  for (let i = -14; i <= 14; i++) lines.push(`<path d="M${200 + i * 26} 0 ${200 + i * 78} 100" stroke="#7a4a2b" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`);
+  for (const [i, y] of [[-6, 30], [-5, 62], [-4, 18], [-3, 78], [-2, 40], [-1, 12], [0, 66], [1, 28], [2, 84], [3, 46], [4, 16], [5, 70], [6, 36]]) { const a = 26 + 52 * y / 100; lines.push(`<path d="M${200 + i * a} ${y}h${a}" stroke="#7a4a2b" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`); }
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" preserveAspectRatio="none" fill="none">${lines.join('')}</svg>`)}")`;
+})();
+const RFL_WOOD = 'linear-gradient(#ffdcae2e,#0000 18%,#0004),repeating-linear-gradient(0deg,#0000 0 25px,#2b120a8c 25px 26.500px,#ffd9a81f 26.500px 27.500px),linear-gradient(90deg,#7a4731,#8d563b 30%,#744330 65%,#865138)'; // 梁・窓台・土台の木(広い面に石の模様を敷くと布に見えるので、石は押す物と縁だけ)
+// 出す大きさまで縮めた写しを <img> で出す(canvas のまま置くと1枚ずつ別の層になり、動く物の多い助手ライフでは重くなる)。写しは元の絵と大きさごとに1枚だけ持つ
+const RFL_PICS = new Map();
+const rflPic = (src, px) => {
+  const key = `${px}|${src}`;
+  if (!RFL_PICS.has(key)) RFL_PICS.set(key, new Promise((done) => {
+    const image = new Image(); image.decoding = 'async';
+    image.onload = () => { try {
+      const k = Math.min(1, px / Math.max(1, image.naturalHeight));
+      if (k === 1) { done(src); return; }
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(image.naturalWidth * k)); c.height = Math.max(1, Math.round(image.naturalHeight * k));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(image, 0, 0, c.width, c.height);
+      c.toBlob((b) => { done(b ? URL.createObjectURL(b) : src); c.width = c.height = 0; }, 'image/webp', 0.9);
+    } catch (_) { done(src); } };
+    image.onerror = () => { RFL_PICS.delete(key); done(src); };
+    image.src = src;
+  }));
+  return RFL_PICS.get(key);
+};
+function RfLifePic({ src, px, ...rest }) {
+  const [url, setUrl] = React.useState(null);
+  React.useEffect(() => { let live = true; if (src) rflPic(src, px).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px]);
+  return <img alt="" draggable={false} decoding="async" {...rest} src={url || undefined} style={{ ...(rest.style || {}), ...(url ? {} : { opacity: 0 }) }}/>;
+}
+// 部屋の作り: 壁紙・腰壁・木の床・じゅうたん・石のわくの窓。床の線(floorY)と窓の場所は今までと同じ(模様替えの家具の位置が変わらない)
+function RfLifeRoomShell({ id, W, H, topH, usable, floorY, look, wall, away = false }) {
+  const who = assistantById(id), accent = (who && who.accent) || '#f472b6';
+  const view = (ASSISTANT_LIFE_VIEW[look] || ASSISTANT_LIFE_VIEW.noon)[0];
+  const ww = Math.round(Math.min(150, W * 0.33)), wh = Math.round(Math.min(150, usable * 0.32));
+  const paper = React.useMemo(() => rflPaper(id, accent), [id, accent]);
+  return (<div aria-hidden="true" className="rfl-shell" data-look={look} style={{ '--ac': accent }}>
+    <i className="paper" style={{ height: floorY, background: `${paper},linear-gradient(${wall[0]},${wall[1]})` }}/>
+    <i className="beam"/>
+    <i className="dado" style={{ top: floorY - 58 }}/>
+    <i className="floor" style={{ top: floorY }}/>
+    <i className="rug" style={{ left: W * 0.08, width: W * 0.84, top: floorY + 10, height: Math.max(40, H - floorY - 18) }}/>
+    {away ? null : <><span className="win" style={{ right: Math.round(W * 0.05), top: topH + Math.round(usable * 0.05), width: ww, height: wh }}><RfLifePic src={mhSmallArt(view)} px={150}/><i/><i/></span>
+    {look !== 'night' ? <i className="ray" style={{ right: Math.round(W * 0.05), top: topH + Math.round(usable * 0.05) + wh - 8, width: ww * 1.5, height: Math.max(0, H - topH - usable * 0.05 - wh) }}/> : null}</>}
+  </div>);
+}
+
+// 留守の部屋: 石の窓に、いまいる場所と本人が見える。away … { title, sub, place }(文は今までの物)
+function RfLifeAway({ id, W, H, away, look, land }) {
+  const who = assistantById(id);
+  const src = who ? assistantFullImage(who, 'happy') : null;
+  const [box, setBox] = React.useState(null);
+  React.useEffect(() => { let live = true; setBox(null); if (!src) return undefined;
+    (typeof assistantLifeStandBox === 'function' ? assistantLifeStandBox(src) : Promise.resolve(null)).then(b => { if (live) setBox(b || { t: 0, b: 1, l: 0, r: 1, ar: 0.7 }); });
+    return () => { live = false; }; }, [src]);
+  const x = Math.round(Math.max(14, W * 0.06)), w = W - x * 2, top = 12, h = Math.max(120, H - top - 34);
+  const usable = Math.max(200, h * 1.22);
+  const own = src ? assistantLifeSleepFaceOwn(src) : null;
+  const lay = src && box ? assistantLifeRoomStandLayout([{ pid: id, who, src, own: !!own, face: own || assistantLifeRoomFaceOf(id, src), box }], w, usable, usable * 0.6, land, false, true, 0.14) : null;
+  const p = lay && lay[0];
+  const dy = p ? Math.round(h - 14 - Math.min(p.frameBottom, p.top + p.height)) : 0;
+  const plain = (t) => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '');
+  return (<>
+    <div className="rfl-look" style={{ left: x, top, width: w, height: h }} data-rfl-look={away.place || ''}>
+      <div className="in"><RfLifePic className="bg" src={rflPlaceArt(away.place, look)} px={320}/><i className={`tint t-${look}`}/>
+        {p ? <div style={{ position: 'absolute', left: 0, right: 0, top: Math.max(dy, 6 - p.visTop) }}><AssistantLifeRoomFigure who={who} src={src} p={p} look={look}/></div> : null}
+      </div>
+    </div>
+    <div className="rfl-sign" data-assistant-life-roomview-away data-assistant-life-roomview-away-hero>
+      <small>お出かけ中</small><b>{plain(away.title)}</b>{away.sub ? <span>{away.sub.split(' ・ ').map((t, i) => <i key={i}>{t}</i>)}</span> : null}
+    </div>
+  </>);
+}
+
+// 上の梁: 仲良し度(ハートの石に Lv)と、いまの様子
+function RfLifeLintel({ lv, next, pts, cond, statusLine, away = false }) {
+  const rate = next && Number.isFinite(pts) ? Math.max(0.04, Math.min(1, pts / Math.max(1, pts + next.remain))) : 1;
+  const words = String(statusLine || '').split(' · ').map(x => x.replace(/^[^\p{L}\p{N}(]+/u, '')).filter(Boolean)
+    .map((x, i) => (away && !i ? x.replace(/\([^)]*\)$/, '') : x)); // 留守のときの連れの名前は、窓の下の札に出ている
+  return (<div className="rfl-lintel" data-assistant-life-room-head data-assistant-life-bond-road={lv != null ? lv : undefined}>
+    {lv != null ? <span className="lv"><small>Lv</small><b>{lv}</b></span> : null}
+    <div className="tx">
+      {lv != null ? <div className="road"><b>仲良し度</b><i style={{ '--v': next ? rate : 1 }}/><span data-assistant-life-bond-road-remain={next ? next.remain : undefined}>{next ? `あと ${next.remain}` : '1番上'}</span></div> : null}
+      <div className="now" data-assistant-life-room-where>{words.map((x, i) => <span key={i}>{x}</span>)}{cond}</div>
+    </div>
+  </div>);
+}
+
+// 円い石のボタン(贈る・誘う・今日の目標の4つ)。done … 済んだ石は刻印が光る
+const RfLifeDisc = ({ mark, glow = '#ffb3d1', label, gain = '', done = false, className = '', ...rest }) => (
+  <button type="button" className={`rfl-disc${done ? ' done' : ''}${className ? ` ${className}` : ''}`} {...rest}>
+    <span className="st" style={{ backgroundImage: rfSeal(mark, done ? '#ffe28a' : glow) }}/><b>{label}</b>{gain ? <small>{gain}</small> : null}
+  </button>);
+
+// 部屋の窓台: 真ん中に主(話す)、左右に贈る・誘う、下に「もっと見る」
+const RfLifeSill = ({ talk, give, canPlay, onPlay, open, onMore }) => (
+  <div className="rfl-sill" data-assistant-life-room-acts>
+    <RfLifeDisc mark="gift" label="贈る" gain={give.disabled ? '' : '仲良し度+'} onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k}/>
+    <div className="mid">
+      <PlateButton tone="pink" wide className="alu-go-plate" gain={talk.disabled ? '' : '仲良し度+'} onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
+      <button type="button" className="more" onClick={onMore} aria-expanded={open} data-assistant-life-room-more>{open ? '閉じる ▲' : 'もっと見る ▼'}</button>
+    </div>
+    <RfLifeDisc mark="friend" glow="#a9d8ff" label="誘う" gain={canPlay ? 'ごほうび' : ''} onClick={onPlay} disabled={!canPlay} data-assistant-life-room-act="play" data-assistant-life-room-do="play"/>
+  </div>);
+
+// 家の、留守の部屋: 行き先の絵と本人の顔。行き先の短い名前は下の札
+function RfLifeCellAway({ id, place, look, face }) {
+  const who = assistantById(id);
+  return (<>
+    <RfLifePic className="rfl-out" src={rflPlaceArt(place, look)} px={92} aria-hidden="true"/>
+    {who ? <span className="rfl-face" style={{ '--ac': who.accent || '#f472b6' }}><RfLifePic src={assistantFaceSrc(who, null)} px={92} style={{ width: face, height: face }}/></span> : null}
+  </>);
+}
+
+// 家のいちばん上: 次のごほうび(数を主役に)。guide … ももすけ / list … 助手の紹介を開く
+const RfLifeReward = ({ rest, text, guide, onList }) => (
+  <div className="rfl-lintel reward" data-assistant-life-house-head data-alu-next-reward>
+    {guide ? <figure data-assistant-life-home-guide><RfLifePic src={ASSISTANT_ENTRY_ART.momosukeFace} px={84}/><figcaption>ももすけ</figcaption></figure> : null}
+    <div className="tx"><div className="road"><b>次のごほうび</b>{rest != null ? <span>あと <big>{rest}</big></span> : null}</div><div className="now">{text}</div></div>
+    {onList ? <PlateButton thin data-assistant-life-house-profile aria-label="助手の紹介を見る" onClick={onList}>紹介</PlateButton> : null}
+  </div>);
+
+// 家の土台: 主(見る)と、今日の目標の4つの石。済んだ石は刻印が金に光る
+const RFL_GOAL_MARKS = Object.freeze({ watch: ['look', '#ffd9a0'], talk: ['talk', '#ffb3d1'], give: ['gift', '#ffb3d1'], play: ['friend', '#a9d8ff'] });
+function RfLifeBase({ go, view, onKind, extra }) {
+  const labels = typeof ASSISTANT_LIFE_GOAL_LABEL !== 'undefined' ? ASSISTANT_LIFE_GOAL_LABEL : {};
+  const kinds = view ? (typeof ASSISTANT_LIFE_GOAL_KINDS !== 'undefined' ? ASSISTANT_LIFE_GOAL_KINDS : Object.keys(view.done || {})) : [];
+  return (<div className="rfl-base">
+    {go}
+    {view ? <div data-alu-goal>
+      <div className="hd"><b>今日の目標</b><span className="ct"><big>{Math.min(view.count, view.need)}</big>/{view.need}</span><small>{view.achieved ? '達成' : `4つのうち${view.need}つ`}{extra ? `　${extra}` : ''}</small></div>
+      <div className="ds">{kinds.map(k => { const m = RFL_GOAL_MARKS[k] || ['done', '#fff']; const on = !!(view.done && view.done[k]);
+        return <RfLifeDisc key={k} mark={m[0]} glow={m[1]} done={on} label={String(labels[k] || k).replace(/^[^\p{L}\p{N}]+\s*/u, '')} data-alu-goal-kind={k} onClick={() => onKind(k)}/>; })}</div>
+    </div> : null}
+  </div>);
+}
+
+// 部屋の札の言葉。塊(「おやつ屋さんで」「ひと休み」)の途中では折らない
+const RfLifeSay = ({ parts }) => parts.map((x, i) => <React.Fragment key={i}>{i ? <wbr/> : null}<span className="whitespace-nowrap">{String(x).replace(/^[^\p{L}\p{N}]+/u, '')}</span></React.Fragment>);
+
+const refreshHCss = () => `
+${RF_H} .alu{--ls:#8d6473;--ld:#4a303b;--wood:#5b3626;background:linear-gradient(#2a1822c4,#160d14ed),var(--rf-st) 0 0/240px,#4a2f3b}
+/* 上の帯・下のタブ: 桃の石の梁 */
+${RF_H} .alu-top{border:0;border-bottom:3px solid #e0ad45;background:${rfStone('#87536a', 40, 10, '#0000')}}
+${RF_H} .alu-top .ti{color:#fff3e4;${RF_CARVE}}
+${RF_H} .alu .alu-top .bk{border:2px solid transparent;border-radius:10px;color:#fff6ec;background:${rfStone('#a06a80', 120, 60)};box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #3b2a12;${RF_CARVE}}
+${RF_H} .alu-top .ck small{color:#f3dbe3}
+${RF_H} .alu-tabs{gap:4px;padding-inline:max(5px,var(--mh-sa-left,0px)) max(5px,var(--mh-sa-right,0px));border:0;border-top:3px solid #e0ad45;background:#1d1119}
+${RF_H} .alu .alu-tabs button{height:46px;margin-top:5px;border:2px solid transparent;border-radius:10px;color:#dcbfc9;background:linear-gradient(#0006,#0000 45%),#33202a;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #6b4756}
+${RF_H} .alu .alu-tabs button.on{border:3px solid transparent;color:#fff1f6;background:${rfStone('#d0678f', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #5a3d12;text-shadow:0 0 7px #ff9cc4,0 1px 2px #000}
+/* 札: 桃の石の縁 + 磨いた面(小さい字は石にじかに置かない) */
+${RF_H} .alu-card{border:3px solid transparent;border-radius:14px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#a37686,#6b4756) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #2c1a22}
+${RF_H} .alu .alu-n{color:#e6cfd7}
+${RF_H} .alu .alu-btn{border:2px solid transparent;border-radius:10px;color:#fff6ec!important;background:${rfStone('#a06a80', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12;${RF_CARVE}}
+${RF_H} .alu .mhg-plate.thin:enabled{background:${rfStone('#a06a80', 150, 40)}}
+${RF_H} .alu .mhg-plate.pink:enabled{background:${rfStone('#ee86b1', 20, 70)};color:#360a1f}
+${RF_H} .alu .alu-btn:disabled{color:#a99aa0!important;background:#352a2f;box-shadow:inset 0 0 0 1.5px #55464c;text-shadow:none}
+${RF_H} .alu-row .pic{background:#4a303b}
+${RF_H} .alu-sheet{border:3px solid transparent;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD}}
+${RF_H} .alu-sheet .sh{border-bottom:2px solid #e0ad45}
+
+/* ==== 部屋 ==== */
+${RF_H} [data-assistant-life-typed-room]:not([data-alu-wide]) .alu-main{padding:0;gap:0;background:none}
+${RF_H} [data-assistant-life-typed-room]:not([data-alu-wide]) .alu-scene{border:0;border-radius:0;background:none}
+${RF_H} [data-assistant-life-typed-room]:not([data-alu-wide]) .alu-main>:not(.alu-scene,.rfl-lintel,.rfl-sill){margin:10px 12px 0;flex:none}
+${RF_H} [data-assistant-life-typed-room] .alu-main>:last-child:not(.rfl-sill){margin-bottom:10px!important}
+${RF_H} [data-alu-wide] .alu-scene{border:0;border-radius:12px;box-shadow:0 0 0 3px #a37686,0 0 0 4.5px #0a0d0c}
+.rfl-lintel{flex:none;display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px 7px;background:${RFL_WOOD}}
+.rfl-lintel>.lv{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:48px;color:#fff;line-height:1;text-shadow:0 1px 2px #7d1c47,0 0 2px #7d1c47}
+.rfl-lintel>.lv::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 48"><path d="M25 46C9 34 2 26 2 15 2 7 8 2 14 2c5 0 9 3 11 7 2-4 6-7 11-7 6 0 12 5 12 13 0 11-7 19-23 31Z" fill="#e0ad45" stroke="#1b0d12" stroke-width="1.5"/><path d="M25 41C11 31 6 24 6 15 6 9 10 6 14 6c6 0 9 5 11 9 2-4 5-9 11-9 4 0 8 3 8 9 0 9-5 16-19 26Z" fill="#e0568f"/><path d="M9 15c0-4 2-6 5-6" fill="none" stroke="#ffc6dc" stroke-width="2.500" stroke-linecap="round"/></svg>')}") 0 0/100% 100% no-repeat}
+.rfl-lintel>.lv>*{position:relative}.rfl-lintel>.lv small{font-size:10px;font-weight:900}.rfl-lintel>.lv b{font-size:20px;font-weight:900}
+.rfl-lintel>.tx{flex:1;min-width:0;padding:5px 9px;border-radius:9px;background:#20131b;box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff2b}
+.rfl-lintel .road{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;white-space:nowrap}.rfl-lintel .road>i{flex:1;height:9px;border-radius:5px;background:#0d070a;box-shadow:inset 0 1px 2px #000,0 0 0 1px #7d5867;overflow:hidden}.rfl-lintel .road>i::before{content:"";display:block;width:calc(var(--v)*100%);height:100%;background:linear-gradient(#ffa9cb 45%,#e0568f 45%)}.rfl-lintel .road>span{font-size:13px;font-weight:900;color:#ffd977}
+.rfl-lintel .now{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:16px;font-size:11px;line-height:16px;color:#f0dde4}
+/* 部屋の作り */
+.rfl-shell,.rfl-shell>*{position:absolute;display:block}.rfl-shell{inset:0;overflow:hidden;isolation:isolate}
+.rfl-shell>.paper{left:0;right:0;top:0}
+.rfl-shell>.beam{left:0;right:0;top:0;height:10px;background:linear-gradient(#8a5636,#4e2c1c);box-shadow:0 4px 8px #0004}
+.rfl-shell>.dado{left:0;right:0;height:58px;background:linear-gradient(#fff6,#fff0 4px),repeating-linear-gradient(90deg,#0000 0 62px,#0002 62px 63px,#fff5 63px 65px),linear-gradient(#f3dfd0,#d9b9a3);border-top:3px solid #b98a5b;box-shadow:0 -1px 0 #7d5432;box-sizing:border-box}
+.rfl-shell>.floor{left:0;right:0;bottom:0;background:linear-gradient(#ffd9a83d,#2a120838),${RFL_FLOOR} 0 0/100% 100%,#bb8052;border-top:5px solid #6b4426}
+.rfl-shell>.rug{border-radius:50%;background:radial-gradient(closest-side,#0000 82%,#ffe9c2 83% 87%,#0000 88%),color-mix(in srgb,var(--ac) 62%,#6b2f45);box-shadow:0 3px 0 #0003;opacity:.86}
+.rfl-shell>.win{box-sizing:border-box;border-radius:80px 80px 8px 8px;padding:7px;background:var(--rf-st) 0 0/240px,#c3a3a9;box-shadow:0 0 0 1.5px #5d3f49,0 5px 8px #0004}
+.rfl-shell>.win>img{width:100%;height:100%;object-fit:cover;border-radius:72px 72px 4px 4px;box-shadow:0 0 0 1.5px #5d3f49}
+.rfl-shell>.win::after{content:"";position:absolute;left:50%;top:7px;bottom:7px;width:4px;margin-left:-2px;background:linear-gradient(90deg,#fff,#e4cdd2)}
+.rfl-shell>.win>i{position:absolute;z-index:1;top:-4px;bottom:-4px;width:24%;background:repeating-linear-gradient(90deg,#ffc0d8 0 5px,#f08fb8 5px 9px);border-radius:14px 4px 22px 4px;left:-9px;box-shadow:0 2px 4px #0003}.rfl-shell>.win>i+i{left:auto;right:-9px;transform:scaleX(-1)}
+.rfl-shell[data-look="night"]>.win>img{filter:brightness(.8)}
+.rfl-shell>.ray{background:linear-gradient(#fff5cf66,#fff5cf00 80%);clip-path:polygon(34% 0,100% 0,70% 100%,0 100%)}
+${RF_H} [data-assistant-life-typed-room] [data-assistant-life-roomview-front="desk"]>div:first-child{background:linear-gradient(#fff7ec,#f6d8dd 60%,#dba9b6)!important;height:22px!important;border-radius:9px!important}
+${RF_H} [data-assistant-life-typed-room] [data-assistant-life-roomview-front="desk"]>div:nth-child(2){background:radial-gradient(9px 9px at 50% 0,#f6d8dd 95%,#0000) 0 0/18px 10px repeat-x,repeating-linear-gradient(90deg,#8a5a33 0 44px,#6b4426 44px 46px)!important}
+/* 留守: 石の窓 */
+.rfl-look{position:absolute;box-sizing:border-box;padding:11px 11px 0;border-radius:46% 46% 0 0/34% 34% 0 0;background:linear-gradient(120deg,#fff6,#0000 40%,#0005),var(--rf-st) 0 0/240px,#a37f8b;box-shadow:0 0 0 1.5px #3a222c,0 8px 14px #0006}
+.rfl-look>.in{position:relative;height:100%;overflow:hidden;border-radius:46% 46% 0 0/34% 34% 0 0;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #3a222c;background:#3a222c}
+.rfl-look .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rfl-look .tint{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 45%,#fff0,#2a122044)}.rfl-look .tint.t-night{background:#0a103066}.rfl-look .tint.t-evening{background:#ff8a3022}
+.rfl-sign{position:absolute;left:14px;right:14px;bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 10px;padding:7px 12px 6px;border:3px solid transparent;border-radius:12px;color:#fff;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 8px #0008}
+.rfl-sign small,.rfl-sign span{font-size:11px;font-weight:700;line-height:1.4;color:#f0dde4}.rfl-sign small{color:#ffb3d1}.rfl-sign b{font-size:16px;font-weight:900;line-height:1.4;white-space:nowrap}.rfl-sign span{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px}.rfl-sign i{font-style:normal}
+/* 窓台 */
+.rfl-sill{flex:none;display:grid;grid-template-columns:84px minmax(0,1fr) 84px;align-items:end;gap:8px;padding:12px 8px 8px;border-top:3px solid #e0ad45;background:${RFL_WOOD}}
+.rfl-sill>.mid{display:grid;gap:11px;align-content:end}
+${RF_H} .alu .rfl-sill .mhg-plate{min-height:58px;flex-direction:column;gap:3px;padding:4px 8px 6px}
+${RF_H} .alu .rfl-sill .more{min-height:44px;border:2px solid transparent;border-radius:10px;background:${rfStone('#6d4256', 60, 90, RF_IRON)};color:#fff1e2;font-size:13px;font-weight:900;${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c}
+.alu .rfl-disc{display:flex;flex-direction:column;align-items:center;gap:0;padding:0;border:0;background:none;color:#fff6ec;line-height:1.25;-webkit-tap-highlight-color:transparent}
+.rfl-disc>.st{width:72px;height:72px;margin-top:-26px;border-radius:50%;background-color:#a67887;background-size:88%;background-position:50%;background-repeat:no-repeat;box-shadow:inset 0 3px 5px #ffffff59,inset 0 -5px 8px #0007,0 0 0 3px #e0ad45,0 0 0 4.5px #0a0d0c,0 5px 0 4px #3b2a12}
+.alu .rfl-disc>b{margin-top:9px;font-size:13px;font-weight:900;${RF_CARVE}}.alu .rfl-disc>small{font-size:10px;font-weight:700;color:#ffe3ec;text-shadow:0 1px 2px #000;white-space:nowrap}
+.alu .rfl-disc:enabled:active>.st{transform:translateY(3px);box-shadow:inset 0 3px 7px #0009,0 0 0 3px #e0ad45,0 0 0 4.5px #0a0d0c}
+.alu .rfl-disc:disabled>.st{background-color:#3a3034;box-shadow:inset 0 2px 5px #0009,0 0 0 2px #55464c;opacity:.75}.alu .rfl-disc:disabled>b{color:#b7a6ad}
+.alu .rfl-disc.done>.st{background-color:#c76d90;box-shadow:inset 0 3px 5px #fff6,inset 0 -5px 8px #0005,0 0 0 3px #ffe28a,0 0 0 4.5px #0a0d0c,0 0 12px 5px #ffb52e88}
+${RF_H} [data-alu-wide] .rfl-lintel{border-radius:12px}${RF_H} [data-alu-wide] .rfl-sill{margin-top:auto;border-radius:12px}
+/* ==== 家 ==== */
+${RF_H} [data-assistant-life-typed-house]:not([data-alu-wide]) .alu-main{padding:0;gap:0}
+${RF_H} [data-assistant-life-typed-house]:not([data-alu-wide]) .alu-main>:not(.alu-scene,.rfl-lintel,.rfl-base){margin:12px 12px 0;flex:none}
+${RF_H} [data-assistant-life-typed-house] .alu-main>:last-child{margin-bottom:14px!important}
+${RF_H} [data-assistant-life-typed-house] .alu-scene{border:0;border-radius:0;background:linear-gradient(#f7b7a0,#ffd9c0 46%,#c98aa0)}
+.rfl-lintel.reward figure{flex:none;display:grid;justify-items:center;margin:0}.rfl-lintel.reward figure img{width:42px;height:42px;object-fit:contain}.rfl-lintel.reward figcaption{font-size:10px;line-height:1.1;color:#fff;text-shadow:0 1px 2px #000}
+.rfl-lintel.reward .road{justify-content:space-between}.rfl-lintel.reward .road big{font-size:20px;line-height:1}.rfl-lintel.reward .now{display:block}
+${RF_H} .alu .rfl-lintel.reward .mhg-plate{flex:none;min-width:52px;padding:0 8px}
+[data-rfl-house] .mhl-roof{left:0;right:0;background:linear-gradient(#0000 60%,#0005),repeating-linear-gradient(90deg,#0000 0 20px,#3a222c55 20px 21.5px),repeating-linear-gradient(0deg,#0000 0 9px,#3a222c99 9px 11px),var(--rf-st) 0 0/240px,#c1647f;box-shadow:none}
+[data-rfl-house] .mhl-chim{background:var(--rf-st) 0 0/240px,#a37f8b;border-color:#3a222c}
+[data-rfl-house] .mhl-hname{font-size:13px;line-height:18px;padding:1px 14px;border:2px solid transparent;border-radius:9px;color:#fff3e4;background:${rfStone('#87536a', 30, 20)};box-shadow:0 0 0 1.5px #0a0d0c}
+[data-rfl-house] .mhl-frame{border-radius:0;background:var(--rf-st) 0 0/240px,#a37f8b;box-shadow:0 -3px 0 #e0ad45,0 -4.5px 0 #3a222c}
+[data-rfl-house] .mhl-room{border-radius:7px;box-shadow:0 0 0 1.5px #3a222c}
+[data-rfl-house] .mhl-room[data-assistant-life-room-v2="1"]:not([data-assistant-life-room-in=""]){box-shadow:0 0 0 2.5px #ffe28a,0 0 9px 3px #ffb52e99}
+[data-rfl-house] .mhl-room :is(.fu,.off){display:none}[data-rfl-house] .mhl-room[data-assistant-life-room-in=""] .w{filter:none}
+[data-rfl-house] .mhl-room[data-assistant-life-room-in=""] .win{display:none}
+[data-rfl-house] .mhl-room .win{right:5px;top:50px;width:36%;height:34%;border:3px solid #c3a3a9;border-radius:20px 20px 3px 3px}
+[data-rfl-house] .mhl-room .pl{left:0;right:0;top:0;padding:0;border:0;border-radius:0;text-align:center;font-size:12px;line-height:19px;color:#fff6ec;background:linear-gradient(#fff3,#0000 40%,#0004),var(--rf-st) 0 0/240px,#87536a;text-shadow:0 1px 2px #000}
+[data-rfl-house] .mhl-room[data-assistant-life-room-v2="1"] .tag.tag,[data-rfl-house] .mhl-room .bb.bb{left:0;right:0;top:19px;bottom:auto;max-width:none;height:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:0;border-radius:0;text-align:center;color:#fff;background:#21141c;box-shadow:0 1px 0 #fff3}
+[data-rfl-house] .mhl-room :is(.tag.tag,.bb.bb) b{display:block;width:100%;white-space:normal;overflow:visible;font-size:11px;line-height:13px;font-weight:800;color:#fff}[data-rfl-house] .mhl-room .bb.bb b{color:#ffe9a6}
+[data-rfl-house] .mhl-room .tag.tag small{margin:0;height:13px;line-height:13px;font-size:10px;color:#ffd3e2}[data-rfl-house] .mhl-room .tag.tag[data-assistant-life-room-tag-mark="1"] b{height:13px;overflow:hidden}
+[data-rfl-house] .mhl-room .meet{left:auto!important;right:5px!important;top:5px!important;z-index:10;width:9px;height:9px;padding:0;overflow:hidden;font-size:0;box-shadow:0 0 6px 1px #4ade80}[data-rfl-house] .mhl-room .evm{left:2px!important;right:auto!important;top:50px!important;bottom:auto!important;z-index:10}[data-rfl-house] .mhl-room .evm[data-assistant-life-room-ev]{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:0!important;background:#d23b52;box-shadow:0 0 0 2px #ffe28a,0 1px 3px 2px #0008}[data-rfl-house] .mhl-room .evm[data-assistant-life-room-ev]::before{content:"!";font-size:13px;line-height:1;font-weight:900;color:#fff}[data-rfl-house] .mhl-liv[style*="height: 0px"]{display:none}[data-rfl-house] .mhm-pet>b{display:none!important}
+[data-rfl-house] .mhl-room .pp{left:auto;right:5%;bottom:5px}
+.rfl-out{position:absolute;left:8%;top:50px;width:84%;height:calc(100% - 62px);box-sizing:border-box;object-fit:cover;border:3px solid #c3a3a9;border-bottom:0;border-radius:40px 40px 0 0;box-shadow:0 0 0 1.5px #5d3f49}
+.rfl-face>img{box-sizing:border-box;border:2px solid var(--ac);border-radius:50%;object-fit:cover;background:#21141c;box-shadow:0 0 0 1.5px #21141c,0 3px 5px #0008}
+.rfl-face{position:absolute;z-index:4;right:5%;bottom:5px;display:flex;justify-content:center;pointer-events:none}
+[data-rfl-house] .pp>span>div:first-child{border-radius:50%!important;box-shadow:0 0 0 1.5px #21141c,0 3px 5px #0008!important}
+[data-rfl-house="yoko"] .mhl-room .tag.tag.tag,[data-rfl-house="yoko"] .mhl-room .bb.bb.bb{height:16px;flex-direction:row}[data-rfl-house="yoko"] .mhl-board{align-items:flex-start;justify-content:center}[data-rfl-house="yoko"] .mhl-board p{display:none}[data-rfl-house="yoko"] .rfl-out{top:36px;height:calc(100% - 47px)}[data-rfl-house="yoko"] .mhl-room .win{top:37px}[data-rfl-house="yoko"] .rfl-face,[data-rfl-house="yoko"] .mhl-room .pp{right:26%}[data-rfl-house="yoko"] .mhl-room .evm{top:36px!important}
+${RF_H} .alu-scene:has([data-look="night"]){background:linear-gradient(#12142e,#2c2a55 60%,#5a3f63)}${RF_H} .alu-scene:has([data-look="evening"]){background:linear-gradient(#6b3a63,#ef8f6d 60%,#ffc79a)}
+[data-rfl-house] .mhl-liv{border-radius:7px;background:repeating-linear-gradient(90deg,#0000 0 30px,#b98a5b2e 30px 32px),linear-gradient(#fbe6d3,#e5bfa6);box-shadow:0 0 0 1.5px #3a222c}
+[data-rfl-house] .mhl-liv>span[aria-hidden]{display:none}[data-rfl-house] [data-assistant-life-living-name]{font-size:11px!important;color:#6b2f45!important}
+[data-rfl-house] .mhl-board{border:3px solid transparent;border-radius:9px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,#a37f8b border-box}[data-rfl-house] .mhl-board b{font-size:12px;color:#ffd977}[data-rfl-house] .mhl-board p{padding:0;background:none;color:#fff;font-size:11px;font-weight:700}
+[data-rfl-house] .mhl-door{border-color:#3a222c;background:radial-gradient(3px 3px at 80% 58%,#ffd977 95%,#0000),repeating-linear-gradient(90deg,#8b5a2b 0 9px,#6b4423 9px 10px);box-shadow:0 0 0 3px #c3a3a9,0 0 0 4.5px #3a222c}
+.rfl-base{flex:none;display:grid;gap:12px;padding:12px 12px 10px;border-top:3px solid #e0ad45;background:${RFL_WOOD}}
+${RF_H} .alu .rfl-base .mhg-plate{min-height:56px}
+.rfl-base .hd{display:flex;align-items:baseline;gap:8px;padding:3px 10px;border-radius:8px;color:#fff;background:#20131b;box-shadow:inset 0 1px 3px #000,0 1px 0 #ffffff2b;font-size:13px;white-space:nowrap}.rfl-base .hd .ct{color:#ffd977}.rfl-base .hd big{font-size:20px;line-height:1.2;font-weight:900}.rfl-base .hd small{margin-left:auto;font-size:11px;color:#f0dde4}
+.rfl-base .ds{display:grid;grid-template-columns:repeat(4,1fr);margin-top:11px}.rfl-base .rfl-disc>.st{width:58px;height:58px;margin-top:0}
+${RF_H} [data-alu-wide] :is(.rfl-lintel,.rfl-base){border-radius:12px}
+${rfLand('R .rfl-lintel.reward figure{display:none}R [data-assistant-life-typed-house] .alu-main{gap:8px}R .rfl-lintel.reward{padding-block:4px}R .rfl-base{gap:8px;padding:8px 10px 5px}R .alu .rfl-base .mhg-plate{min-height:46px}R .rfl-base .ds{margin-top:8px}R .rfl-base .rfl-disc>.st{width:42px;height:42px}R .alu .rfl-base .rfl-disc>b{margin-top:5px;line-height:1.1}R .rfl-base .hd big{font-size:16px}')}
+${RF_H} .alu-chip:not(.ok){background:#3a2630;border-color:#8d6473;color:#ffe3ec}
+@media(max-width:359px){[data-rfl-house][data-rfl-house].mhl-house .mhl-room :is(.tag.tag,.bb.bb) b,[data-rfl-house][data-rfl-house].mhl-house .mhl-room :is(.tag.tag,.bb.bb) b span{font-size:10px!important;letter-spacing:-.05em}${RF_H} .alu .alu-tabs button{letter-spacing:-.07em}.rfl-lintel.reward figcaption{display:none}.rfl-lintel.reward figure img{width:34px;height:34px}.rfl-base .rfl-disc>.st{width:50px;height:50px}.rfl-sill{grid-template-columns:66px minmax(0,1fr) 66px;gap:5px;padding-inline:5px}.rfl-disc>.st{width:60px;height:60px;margin-top:-20px}.rfl-lintel{gap:7px;padding-inline:8px}}
+`;
