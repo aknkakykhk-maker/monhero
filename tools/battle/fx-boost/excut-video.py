@@ -19,6 +19,6 @@ for p in range(0,32,4):
                 x=G+b*(w+G);on=a==b;o.paste(fr(q,k) if on else dim[b],(x,T));c=(255,226,120) if on else (120,124,150);d.text((x+w/2,T/2),J[q]['mon'],font=f1,fill=c,anchor='mm',stroke_width=1,stroke_fill=c)
             o.save(f'{D}/{n:05d}.jpg',quality=92);n+=1
 c=['ffmpeg','-v','error','-y','-framerate',str(F),'-i',f'{D}/%05d.jpg'];q=[]
-for i,(t,s,g) in enumerate(se): L9=K9/F+(.2 if A9 else .23);p9=f'{A9}/{s}' if A9 and os.path.exists(f'{A9}/{s}') else f'{R}/monster-hero/{s}';c+=['-i',p9];q.append(f'[{i+1}:a]atrim=0:{L9},afade=t=out:st={L9-.2}:d=.2,volume={g},adelay={int(t*1000)}:all=1[a{i}]')
+for i,(t,s,g) in enumerate(se): L9=K9/F+(.2 if A9 else .23);p9=f'{A9}/{s}' if A9 and os.path.exists(f'{A9}/{s}') else f'{R}/monster-hero/{s}';c+=['-i',p9];q.append(f'[{i+1}:a]atrim=0:{L9:.3f},afade=t=out:st={L9-.2:.3f}:d=0.2,volume={g},adelay={int(t*1000)}:all=1[a{i}]')
 q.append(''.join(f'[a{i}]' for i in range(len(se)))+f'amix=inputs={len(se)}:normalize=0,alimiter=limit=.8:level=disabled,apad[o]')
 subprocess.run(c+['-filter_complex',';'.join(q),'-map','0:v','-map','[o]','-t',str(n/F),'-c:v','libx264','-crf','25','-preset','slow','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',OUT],check=True);print(n/F,'秒',os.path.getsize(OUT)//1024,'KB')
