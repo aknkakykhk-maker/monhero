@@ -16,6 +16,7 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const { prCi } = require('./pr-ci');
 const { inspect, source } = require('./merge-queue');
+const ciTurn = require('./ci-turn');
 const ROOT = path.resolve(__dirname, '../..');
 const SLUG = 'aknkakykhk-maker/monhero';
 const MAX = 5;
@@ -104,8 +105,14 @@ function main(argv) {
   if (!make) { console.log('作るなら --make'); return 0; }
   const tip = stack(main, heads(picked.map(p => p.number)));
   const ref = 'claude/batch-' + new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace(/\D/g, '');
-  git(['push', '-q', 'origin', `${tip}:refs/heads/${ref}`]);
-  const pr = gh(`repos/${SLUG}/pulls`, '-f', `title=まとめ: ${picked.map(p => '#' + p.number).join('・')}`, '-f', `head=${ref}`, '-f', 'base=main', '-f', `body=${body(picked, left)}`);
+  // まとめの PR は、急ぎの次に先に並ぶ
+  const me = { ref, sha: tip, kind: 'まとめ' };
+  ciTurn.wait(me);
+  let pr;
+  try {
+    git(['push', '-q', 'origin', `${tip}:refs/heads/${ref}`]);
+    pr = gh(`repos/${SLUG}/pulls`, '-f', `title=まとめ: ${picked.map(p => '#' + p.number).join('・')}`, '-f', `head=${ref}`, '-f', 'base=main', '-f', `body=${body(picked, left)}`);
+  } catch (e) { ciTurn.release(me); throw e; }
   console.log(`まとめの PR #${pr.number}(先端 ${tip})\nCI が全部成功したら: gh api -X PUT repos/${SLUG}/pulls/${pr.number}/merge -f merge_method=merge -f sha=${tip}`);
   return 0;
 }
