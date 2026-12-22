@@ -75,15 +75,15 @@ const rhythmDungeonResultInfo = (run, result, endless = false) => {
   const lifeAtEnd = Math.round(Math.max(0, Math.min(RHYTHM_DUNGEON_LIFE, endLife)) * maxLife / RHYTHM_DUNGEON_LIFE);
   // 階を越えたあとのライフは、本当に使う計算(rhythmDungeonAfterFloor)で見積もる。落とし物の引きは結果の見せ方に使わない
   let after = null;
-  try { after = rhythmDungeonAfterFloor({ ...run, ended: false }, result, endLife, null, () => 0.999).state; } catch (_) { after = null; }
+  try { after = rhythmDungeonAfterFloor({ ...run, ended: false }, result, endLife, run.next || null, () => 0.999).state; } catch (_) { after = null; }
   const cleared = !!(after && !after.down) && result.cleared !== false && endLife > 0;
   const lifeNext = after && cleared ? Math.max(0, Number(after.life) || 0) : 0;
-  const noHeal = !!(run.room && Array.isArray(run.room.curses) && run.room.curses.includes('noheal'));
+  const noHeal = rhythmDungeonActiveCurses(run).includes('noheal');
   const full = cleared && !noHeal && rhythmDungeonBoonCount(run.boons, 'perfect') > 0 && result.fullCombo === true;
   return {
     raw, total, parts, floor: Number(run.floor) || 1, endless: !!endless, boss: rhythmDungeonRunBoss(run),
     cleared, maxLife, lifeAtEnd, lifeNext, heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0, full, noHeal,
-    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= RHYTHM_DUNGEON_GUARD_HP),
+    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= rhythmDungeonGuardHp(run.next && run.next.diffId)),
   };
 };
 const rhythmDungeonRateText = (rate) => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;
