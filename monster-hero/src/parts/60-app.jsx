@@ -22097,7 +22097,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const refreshBattleEntrance=homeRefreshEnabled&&typeof HomeRefreshBattleEntranceArt==='function'&&!systemRankTab&&!battleTutorial&&!systemDebug;
           const assistShown=!!battleSelectAssistant&&(battleSelectAssist.modeSelectArt||battleSelectAssist.modeSelectComment);
           return (
-          <div data-mh-screen data-battle-system-select data-home-refresh-battle-entry={refreshBattleEntrance?'1':undefined} className="mhms-stage relative flex-1 flex flex-col h-full min-h-0 overflow-hidden text-white">
+          <div data-mh-screen data-battle-system-select data-home-refresh-battle-entry={refreshBattleEntrance?'1':undefined} className={`${homeRefreshEnabled&&systemRankTab?'mhbs-screen ':''}mhms-stage relative flex-1 flex flex-col h-full min-h-0 overflow-hidden text-white`}>
             {!refreshBattleEntrance&&<RhythmModeSelectStage notes={false}/>}
             {/* 見出し: 戻るは「← + 行き先」・名前だけ(英字の飾りと言い直しの1行はやめた。2026-12-05 r1205-045) */}
             <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm">

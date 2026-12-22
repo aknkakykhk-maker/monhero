@@ -58,3 +58,11 @@ CSS の変数: `--st-skin`(石の模様)・`--st-gold`・`--st-edge`・`--st-thi
 - 光の色は種類で決める: 金 = 書・勇者の証 / 緑 = 育成 / 橙 = スキップ(点の数 = 段) / 紫 = 大切な物 / 桃 = 贈り物 / 青 = 家具・ダイヤ
 - 新しい品物は `ITEM_MARKS` に1行足す。無い品物は絵文字のまま出る(消えない)
 - お金の印は `<MarketCoin c="beatPoint" emoji="🎟️"/>`(`c` は `MARKET_CURRENCY_META` の鍵)
+
+## 対戦の途中の画面(2026-12-22 追加・`42-refresh-e.jsx`)
+
+供モン・位置・トレーニング・固有技・アシストカード・WAVE の結果・「仲間になった」は、共通の飾り `.mh-ph-*` でできている。ここを石に替えてあるので、同じ class を使えば新しい画面もそろう。
+
+- `.mh-ph-frame` = 種類の色(`--mh-rc`)が染みた石の板。`data-ph-on` で金の縁 / `.mh-ph-panel` = 石の額 / `.mh-ph-cell` = 磨いた面 / `.mh-ph-btn-gold` = 金の石 / `.mh-ph-btn` = 緑の石 / `.mh-ph-btn-off` = 平らな灰
+- `.mh-ph-rune` と `.mh-ph-medal` = 円盤石。`.mh-banner` = 場面の切り替わりの帯
+- ランキングの1行は `[data-ranking-kind]`(`.mhbs-screen` の中だけ)。1〜3位は金・銀・銅
