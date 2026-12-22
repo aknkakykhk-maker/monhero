@@ -352,7 +352,7 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
 
   // 戻す(既存の口)。mh_cloud_* は戻さない
   let applied;
-  try { applied = window.mhApplyBackupRestore(decoded.data, decoded.keys); } catch (_) { return { ok: false, reason: 'apply_failed' }; }
+  try { applied = window.mhApplyBackupRestore(decoded.data, decoded.keys); } catch (e) { return { ok: false, reason: e && e.code === 'storage-full' ? 'device_full' : 'apply_failed' }; }
   cloudLsSet(CLOUD_RESTORE_DONE_KEY, JSON.stringify({ v: 1, slot: fromSlot, rev: Number(row.rev), path: row.object_path, at: Date.now() }));
   if (fromSlot === 'latest') cloudWriteState({ userId: session.user_id, lastRev: Number(row.rev), lastHash: cloudSafeHash(row.hash) || decoded.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId() });
   cloudPrune(session);
@@ -405,6 +405,7 @@ const cloudSaveReasonText = (reason) => ({
   broken: 'クラウドのデータが読めませんでした',
   keep_failed: 'いまのデータを控えられなかったので、復元をやめました',
   apply_failed: '復元できませんでした',
+  device_full: '端末の空きが足りないので、復元できませんでした。データは変わっていません',
   no_restore: '復元の仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
 }[reason] || '失敗しました');
