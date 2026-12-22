@@ -62,14 +62,13 @@ ${RF_H} .mh-enh-foot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4
 ${RF_H} .mh-enh-row.is-pulse{position:relative;overflow:hidden}${RF_H} .mh-enh-row.is-pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#fff6,#ffe08acc 55%,#ffd2572e);box-shadow:inset 0 0 0 2px #ffe9a0;animation:mhEnhPulse 1s ease-out both}${RF_H} .mh-enh-row.is-pulse .mh-enh-value b{transform-origin:0 60%;animation:mhEnhNum 1.1s cubic-bezier(.2,1.2,.4,1) both}
 @media(prefers-reduced-motion:reduce){${RF_H} .mh-enh-row.is-pulse::after{display:none}${RF_H} .mh-enh-row.is-pulse .mh-enh-value b{animation:none}}
 @media(max-width:359px){${RF_H} .mh-enh-row{grid-template-columns:44px minmax(0,1fr) 44px 38px 44px;gap:2px;padding-left:6px}${RF_H} .mh-enh-value b{font-size:13px}${RF_H} .mh-enh-value strong{font-size:16px}${RF_H} .mh-enh-label{font-size:11px}${RF_H} .mh-enh-power>b{font-size:24px}${RF_H} .mh-enh-foot{grid-template-columns:84px minmax(0,1fr)}}
-/* 詳細の頭: 炎が名前にかからず、窓の端で切れないだけの余白を取る */
-${RF_H} [data-mh-detail-head="soul"]{gap:28px;padding:50px 0 18px 28px}
-${RF_H} [data-mh-detail-head="soul"]>:last-child{position:relative;z-index:1;margin-top:-46px}
-${RF_H} [data-mh-detail-head="soul"]>:last-child>.flex{flex-wrap:wrap}
-${RF_H} [data-mh-detail-head="soul"] .mh-soul-aura{left:-58%;top:-96%;width:216%;height:216%}
-@media(max-width:359px){${RF_H} [data-mh-detail-head="soul"]{gap:20px;padding-left:22px}}
-/* 魂格の印は、体に重ねず炎の右下の外へ */
-${RF_H} [data-mh-detail-head="soul"] .mh-soul-rank-badge{left:-26px;right:auto;top:auto;bottom:-14px;scale:1.25}
+/* マスモンの詳細の窓: 炎と冠が窓の端で切れず、名前にもかからない大きさ・余白にする(窓そのものの形は 42-refresh-c) */
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child{grid-template-columns:135px minmax(0,1fr);column-gap:27px;padding:34px 12px 12px}
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child,${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child>.rounded-full:first-child{width:116px;height:116px}
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child{margin-left:15px}
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child .mh-soul-aura{scale:none;left:-22%;top:-29%;width:144%;height:144%}
+${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:last-child{margin-top:-20px}
+@media(max-width:359px){${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child{grid-template-columns:100px minmax(0,1fr);column-gap:20px;padding:30px 10px 9px}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child{margin-left:10px}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:last-child{margin-top:0}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:last-child>:first-child>div>:first-child{max-width:100%;margin-top:8px}${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child,${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child>.rounded-full:first-child{width:88px;height:88px}}
 /* Ⅳ・Ⅴは、札のまわりまで光が届く(札の影なので、隣の字は隠れない) */
 ${RF_H} .mh-mb-card:has(.mh-soul-aura.is-stage-4){box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 0 18px 4px #ff5a4866}
 ${RF_H} .mh-mb-card:has(.mh-soul-aura.is-stage-5){box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,-9px 0 18px 3px #ff8fd06e,9px 0 18px 3px #7ac8ff6e,0 0 26px 7px #ffe08a57}

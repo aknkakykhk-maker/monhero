@@ -59,6 +59,8 @@ ${RF_H} .mhp-hero:not(.band){border:0;box-shadow:0 0 0 2px #e0ad45,0 0 0 6px #6f
 ${RF_H} ${RF_SHELL}>.mhp-hero.band{position:static;height:auto;overflow:visible;padding:0;margin:0 auto 8px;border:0;background:none;box-shadow:none}
 ${RF_H} ${RF_SHELL}>.mhp-hero.band>img{display:block!important;position:absolute;z-index:-1;left:0;top:50px;width:100%;height:min(330px,58%);border-radius:0;object-fit:cover;object-position:62% 40%;opacity:.62;-webkit-mask:linear-gradient(#000 30%,#0000);mask:linear-gradient(#000 30%,#0000)}
 ${RF_H} ${RF_SHELL}>.mhp-hero.band>.mhp-hero-plate{position:static;min-height:32px;border:2px solid transparent;border-radius:9px;background:${RF_POLISH} padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 6px #0008}
+/* 木の札用の濃い字は、石の上では明るく */
+${RF_H} .mh-screen-shell .mh-mb-plate-ink.mh-mb-plate-ink,${RF_H} .mh-screen-shell .mh-mb-plate-ink.mh-mb-plate-ink :is(b,span){color:#fff3d6!important;text-shadow:0 1px 2px #000}
 /* 一覧の上の、並べ替えの3つ */
 ${RF_H} ${RF_SHELL}>.flex>button:has([data-monster-sort-label]),${RF_H} ${RF_SHELL}>.flex:has([data-monster-sort-label])>button{border:2px solid transparent;background:${rfStone('#3d584e', 200, 60, RF_IRON)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #1d2a25}
 
@@ -164,7 +166,7 @@ ${rfLand('R .mhbs-screen:not([data-extreme-difficulties]) .mhbt-tile>.mhr-pick-a
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshECss() + refreshDCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshECss() + refreshDCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 })();

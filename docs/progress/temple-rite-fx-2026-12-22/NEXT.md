@@ -1,6 +1,6 @@
 # 続きのメモ(ギシキくん・2026-12-22 16:15)
 
-枝: `claude/temple-refresh-d-20261222`(イッシンくんの `claude/all-screens-refresh-20261222` の 6dadf4e1 の上)。印は `homeRefreshOn()`・切のまま。PR はまだ無い。
+枝: `claude/temple-refresh-d-20261222`(イッシンくんの `claude/all-screens-refresh-20261222` の 675176bb の上)。印は `homeRefreshOn()`・切のまま。PR はまだ無い。
 何を作ったか・値・動画は [`README.md`](README.md)。部品の使い方も README の最後。
 
 ## 社長の決め(窓口から)
@@ -15,12 +15,12 @@
 2. (決まり)演出の重さは、社長「その時だけならいいよ。影響ないよね？」で見た目はこのまま。「影響ない」の数字は README の「終わった後に残らないか」。
    見張りは `tools/masu/rite-after-check.js`(再生を10回)と `tools/masu/rite-press-check.js`(ほかの儀式・閉じた後の時計と canvas)。残りは公開前の社長の iPhone での確認
 3. 祭壇の絵 `temple-altar.webp`(550KB)から、円盤の所だけの小さい写しを作り、`RITE_DISC` で選べるようにする(ミガキくんの頼み。モンサクが約250KB軽くなる。できなければミガキくんが作る)
-4. 落ちた検査: `feature-check`・`home-screen-guide-check` は単独で通った(前に落ちたのは、混み合いか同時に動かしたため)。`monster-ko-check` だけ、イッシンくんのファイルのコメントで落ちる(伝え済み)。いまの版で `--base 6dadf4e1` の検査を最後まで回すのは、まだ
+4. 落ちた検査: `feature-check`・`home-screen-guide-check` は単独で通った(前に落ちたのは、混み合いか同時に動かしたため)。`monster-ko-check` だけ、イッシンくんのファイルのコメントで落ちる(伝え済み)。いまの版で `--base 675176bb` の検査を最後まで回すのは、まだ
 5. 残りの場面: 染色が決まった時(モデルくんの #10523 と続きの後)・固有技のレベル・モンスターの解放・マスモンの登録・神殿の途中の画面(固有技を選ぶ・合体の確認など)
 
 ## 覚えておくこと
 
-- 検査は自分の変更ぶんだけにする: `node tools/run-checks.js --changed --base 6dadf4e1`。**同時に撮影やビルドをしない**(ぶつかって落ちる)
+- 検査は自分の変更ぶんだけにする: `node tools/run-checks.js --changed --base 675176bb`。**同時に撮影やビルドをしない**(ぶつかって落ちる)
 - PR の枝は `node tools/ctx.js ci-turn push`。先に main を取り込む
 - 白い影は、絵ごとの大きさの調整(DyedMonsterImage の transform)を写している。外すとずれる
 - 部品を使っている人: ミガキくん(モンサクの合体)・オイワイくん(円盤石を買った時)・キョクメンくん(ビートの結果)・パックくん(カードのパック)。名前や渡し方を変えたら知らせる
