@@ -213,6 +213,14 @@ E.load(E.ASSTS).then(() => {
     for (const id of ['xmas1', 'xmas2', 'xmas3', 'pdec2']) ok(f(`ev.season.${id}`) === 'santa', `${id} がクリスマスにならない`);
     for (const id of ['dec1', 'dec2', 'dec3', 'pdec1', 'pdec3', 'jan1', 'aug1', 'finaljan']) ok(f(`ev.season.${id}`) === '', `${id} で着替えてしまう`);
     const n = (k) => common.rows.find(r => r.id === `ev.season.${k}.narr1`); ok(/クリスマス/.test(n('pdec2').t) && !/クリスマス/.test(n('pdec1').t + n('pdec3').t), '12月に遊ぶ日の地の文が変わった(着替える出来事を見直す)'); }
+  // 本文の前の会話(2026-12-22 社長「着替えの会話も足す」・56-monsuc-seasontalk.jsx): 全員に2通りずつ。服が無い助手は1行で服の話をしない。サンタ服ではない2人は「サンタ」と言わない
+  for (const aid of ASSTS) for (const k of ['oct', 'xmas']) for (const v of ['a', 'b']) for (const bond of [1, 5, 12, 18]) {
+    const e = E.event(`scn.${aid}.wear.${k}.${v}`, { aid, bond, mon: 'モッチー' }); const own = e.lines.filter(l => l.who === aid); const has = wearOf(k === 'oct' ? 'halloween' : 'santa').includes(aid); const tx = e.lines.map(l => l.t).join('');
+    ok(has ? own.length === 2 && e.lines.length <= 4 : e.lines.length === 1 && own.length === 1, `${aid} ${k}.${v} 仲良し度${bond}: 会話の行の数 ${e.lines.length}`);
+    ok(own.some(l => l.t.includes('モッチー')) || (!has && aid === 'dra'), `${aid} ${k}.${v}: モンスターへの声かけが無い`);
+    ok(has || !/着替|服|衣装|帽子|仮装/.test(tx), `${aid} ${k}.${v}: 季節の服が無いのに服の話「${tx}」`);
+    ok(!(k === 'xmas' && !santaHas.includes(aid)) || !/サンタ/.test(tx), `${aid} ${k}.${v}: サンタ服ではないのに「サンタ」と言う`);
+  }
   // 衣装の絵が無い助手に、自分の服装を意味する台詞を言わせない(モンスターの仮装の話 {mon}・「どっち」は除く)
   const CLOTHES = /サンタ服|サンタ(さん)?の(服|帽子)|衣装|この服|着て|着る|着ても|着た|似合うかな|かぶって/;
   const SCRIPT_DIR = path.join(ROOT, 'docs', 'progress', 'player-raise', 'script');

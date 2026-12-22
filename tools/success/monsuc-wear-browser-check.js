@@ -60,6 +60,13 @@ const CASES = [['mua', 'ev.season.oct1', 'halloween'], ['kiki', 'ev.season.poct2
       await page.evaluate(() => { const b = [...document.querySelectorAll('.msx button')].find((x) => /続き/.test(x.innerText)); if (b) b.click(); }); await page.waitForSelector('.v-talk', { timeout: 10000 }); await page.waitForTimeout(300);
       const imgs = () => page.evaluate(() => ({ wear: (document.querySelector('[data-msx-ev-season]') || { dataset: {} }).dataset.msxEvWear || '', src: [...document.querySelectorAll('.msx img')].map((i) => i.getAttribute('src')).filter((u) => /images\/assistant\//.test(u || '')), broken: [...document.querySelectorAll('.msx img')].filter((i) => i.complete && !i.naturalWidth).length }));
       const okOf = (r) => (want === '' ? !r.wear && r.src.every((u) => !/santa|halloween/.test(u)) : want === 'normal' ? r.wear === 'normal' && r.src.every((u) => !/santa|halloween/.test(u)) : r.wear.includes(want) && r.src.length > 0 && r.src.every((u) => u.includes(want)));
+      const talk = []; // 本文の前の会話(56-monsuc-seasontalk.jsx): 全部の行で同じ服
+      for (let i = 0; i < 6 && await page.$('[data-msx-season-talk]'); i++) {
+        const t = await page.evaluate(() => ({ t: document.querySelector('.v-talk').innerText, skip: !!document.querySelector('[data-msx-season-skip]'), over: [...document.querySelectorAll('.v-talk,.msx .v-ft button')].some((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1), src: [...document.querySelectorAll('.v-scene img')].map((x) => x.getAttribute('src')).filter((u) => /images\/assistant\//.test(u || '')) }));
+        talk.push(t); if (i === 0) await shot('t'); await page.evaluate(() => document.querySelector('[data-msx-season-next]').click()); await page.waitForTimeout(250);
+      }
+      check(`${tag}: 本文の前の会話 ${want === '' ? 'なし' : want === 'normal' ? '1行' : '2〜4行'}`, want === '' ? talk.length === 0 : want === 'normal' ? talk.length === 1 : talk.length >= 2 && talk.length <= 4 && talk[0].skip, talk.map((x) => x.t.replace(/\s+/g, ' ')).join(' / '));
+      check(`${tag}: 会話の間も同じ服・字がはみ出さない`, talk.every((x) => !x.over && x.src.length === 1 && (want === 'normal' ? !/santa|halloween/.test(x.src[0]) : x.src[0].includes(want))), JSON.stringify(talk.map((x) => [x.over, x.src])));
       const a = await imgs(); check(`${tag}: 出来事の服 ${want || '着替えない'}`, okOf(a) && a.broken === 0, JSON.stringify(a)); await shot('1');
       await page.evaluate(() => { const b = document.querySelector('.v-opts .v-opt:not([disabled])') || document.querySelector('.msx .v-ft button.go'); if (b) b.click(); }); await page.waitForTimeout(400);
       const b = await imgs(); check(`${tag}: 選んだあとも同じ服`, okOf(b), JSON.stringify(b)); await shot('2');
