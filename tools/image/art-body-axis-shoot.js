@@ -3,6 +3,7 @@
 //
 //   node tools/image/art-body-axis-shoot.js                          既定の場面 × 縦390(測るだけ)
 //   node tools/image/art-body-axis-shoot.js --scenes a,b --sizes tate,tate-s,yoko,rot --out <フォルダ>   止め絵も残す(枠の真ん中に点線を引く)
+//   AXIS_DYE=1 … マスモンを染めて撮る(焼いた絵は道から種を引けないので、測らず止め絵で見る)
 //   SHOT_REV=<コミット> を付けると、画面だけその版で測る(前後の比べ)
 //
 // 場面は tools/browser/visual-scenes.js の id。マスモンは体が片側に寄った絵の子ばかりにして入れる(ボットのまっさらなブラウザだけ)。
@@ -30,6 +31,21 @@ const OWN = {
     const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-dex-entry][aria-label="ライガーの図鑑を見る"]'); if (b) b.click(); return !!b; }); await s.wait(1500); return ok; },
   'dex-list': async (s) => { const mb = SCENES.find((x) => x.id === 'mb'); if (!(await mb.go(s)) || !(await tapAny(s, /図鑑/))) return false; await s.wait(1500);
     return s.page.evaluate(() => { const b = document.querySelector('[data-dex-entry][aria-label="ライガーの図鑑を見る"]'); if (b) b.scrollIntoView({ block: 'center' }); return !!b; }); },
+  // 縦の端末で絵だけ横へ回した演奏(🔄横)
+  'beat-play-rot': async (s) => { if (!(await SCENES.find((x) => x.id === 'beat-diff').go(s))) return false;
+    if (!(await s.tapLabel(/^(🔄\s*)?横$|横画面に|横向き/, 1500))) return false;
+    await s.wait(1500);
+    await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-demo-start]:not([disabled])'); if (b) b.click(); });
+    await s.page.waitForSelector('[data-rhythm-play-area]', { timeout: 15000 }).catch(() => {}); await s.wait(9000);
+    return !!(await s.page.$('[data-rhythm-play-area]')); },
+  // 図鑑の詳細で、尻尾の先が重なる右の矢印が上に出ていて押せるか
+  'dex-arrow': async (s) => { if (!(await OWN['dex-tiger'](s))) return false;
+    const r = await s.page.evaluate(() => { const img = document.querySelector('img[style*="--mh-art-tx"]'); const ir = img.getBoundingClientRect();
+      const b = document.querySelector('[data-dex-next]'); if (!b || !ir.width) return null; const q = b.getBoundingClientRect();
+      const hit = (x, y) => b.contains(document.elementFromPoint(x, y));
+      const res = [hit(q.left + 4, q.top + q.height / 2), hit(q.left + q.width / 2, q.top + q.height / 2)]; b.click(); return res; });
+    await s.wait(1200); const moved = await s.page.evaluate(() => !document.querySelector('img[src*="tiger.PNG"][class*="object-contain"]'));
+    console.log(`    右の矢印: 左端・真ん中が押せる ${JSON.stringify(r)} / 押したら次の子へ ${moved}`); return !!r && r.every(Boolean); },
 };
 
 // data の表を読む(ページの中の名前は版によって無いので、手元の表を渡す)
@@ -112,8 +128,6 @@ async function run({ scenes, sizes, out = '', port = 8850, log = () => {}, galle
     if (f.startsWith(ROOT) && serveRev.serve(fromRev, ROOT, f, res, MIME[path.extname(f)])) return;
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
-    // AXIS_KEEP_SIZE=1 … 尻尾が枠から出ても大きさを下げない案(B)で撮る。配る写しだけを書き換える(ファイルは変えない)
-    if (process.env.AXIS_KEEP_SIZE === '1' && /(game-system\.compiled|15-dye-and-art)\.js$/.test(f)) { res.end(fs.readFileSync(f, 'utf8').replace(/0\.5 \* room/g, '99 * room')); return; }
     fs.createReadStream(f).pipe(res);
   });
   await new Promise((ok) => server.listen(port, ok));
@@ -128,17 +142,17 @@ async function run({ scenes, sizes, out = '', port = 8850, log = () => {}, galle
     const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: botOut, rand, persona: `axis-${tag}`, report, viewport: { width: w, height: h } });
     try {
       await prepareVeteran(s);
-      await s.page.addInitScript(({ masu, extra, rot }) => { try {
+      await s.page.addInitScript(({ masu, extra, rot, dye }) => { try {
         if (localStorage.getItem('__axis_seed')) return; localStorage.setItem('__axis_seed', '1');
         const now = Date.now();
-        localStorage.setItem('mh_masu_mons', JSON.stringify([...masu.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], createdAt: now - i * 1000 })),
+        localStorage.setItem('mh_masu_mons', JSON.stringify([...masu.map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 2500, 400][i], ...(dye ? { colors: ['green', 'yellow', 'red', 'cyan', 'purple'] } : {}), createdAt: now - i * 1000 })),
           ...extra.map(([baseId, name, rebirthCount, levelCap], i) => ({ id: `shot-x${i}`, baseId, name, bondXp: 1e13, rebirthCount, levelCap, ...(name === 'シンカ' ? { transcended: true, soulRankStage: 0 } : {}), createdAt: now - 9000 - i }))]));
         const u = JSON.parse(localStorage.getItem('mh_unlocked_monsters') || '[]');
         localStorage.setItem('mh_unlocked_monsters', JSON.stringify([...new Set(['Tiger', 'Ghost', 'Kyubi', 'Spooky', 'Orihime', 'Dreamy', 'Kuromy', ...u])]));
         localStorage.setItem('mh_rhythm_monsters_v1', JSON.stringify(['shot-0', 'shot-1', 'shot-2', 'shot-3']));
         localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 30 }));
         if (rot) localStorage.setItem('mh_force_landscape_v1', JSON.stringify(true));
-      } catch (e) {} }, { masu: MASU, extra: EXTRA, rot: tag === 'rot' });
+      } catch (e) {} }, { masu: MASU, extra: EXTRA, rot: tag === 'rot', dye: process.env.AXIS_DYE === '1' });
       await s.boot();
       if (gallery && tag === sizes[0]) {
         const mons = await s.page.evaluate(gallery);

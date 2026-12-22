@@ -1973,7 +1973,7 @@ const assistantMasmonPetBake = (baseId, src, colors, px) => {
   const key = `${baseId}|${src}|${(colors || []).join(',')}|${px}`;
   const hit = ASSISTANT_MASMON_PET_BAKES.get(key);
   if (hit) { ASSISTANT_MASMON_PET_BAKES.delete(key); ASSISTANT_MASMON_PET_BAKES.set(key, hit); return hit; }
-  const p = (typeof bakeDyedMonsterCanvas === 'function' ? bakeDyedMonsterCanvas({ baseId, src, masuColors: colors }, px) : Promise.resolve(null))
+  const p = (typeof bakeDyedMonsterCanvas === 'function' ? bakeDyedMonsterCanvas({ baseId, src, masuColors: colors, spill: true }, px) : Promise.resolve(null))
     .then((canvas) => (canvas ? new Promise((done) => { try { canvas.toBlob((b) => done(b ? URL.createObjectURL(b) : null), 'image/png'); } catch (_) { done(null); } }) : null))
     .catch(() => null);
   ASSISTANT_MASMON_PET_BAKES.set(key, p);
@@ -2061,7 +2061,7 @@ function AssistantMasmonRoomPet({ id, h, life }) {
       {show && <>
         <span style={{ display: 'block', width: '100%', height: '100%', transform: at.dir < 0 ? 'scaleX(-1)' : 'none', animation: at.moving ? 'mhmPetHop .5s ease-in-out infinite' : 'none' }}>
           {petDyed
-            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/> : null)
+            ? (petBaked ? <img src={petBaked} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain', scale: String(monsterArtBakeSpill(t.monster, mon.imgUrl)) }}/> : null)
             : typeof DyedMonsterImage === 'function'
             ? <DyedMonsterImage baseId={t.monster} src={petSrc} masuColors={t.dye && t.dye.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
             : <img src={petSrc} alt="" draggable={false} style={monsterArtStyle(petSrc, { width: '100%', height: '100%', objectFit: 'contain' })}/>}

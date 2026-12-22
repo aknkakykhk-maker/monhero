@@ -1602,7 +1602,8 @@ const monsterArtScaleTransform = (def, base) => {
 // ・transform は使わない(攻撃や弾む動き・左右の反転は transform で付くので、消し合わない)
 // ・左右を反転する CSS を絵そのものに掛ける所は、同じ所に --mh-art-flip:-1 を書く(親を反転する所は要らない)
 // ・CSS のほうで下合わせ(object-position の縦)にしている所は、同じ所に --mh-art-py:100% を書く
-// ・寄せて尻尾や羽が正方形の枠から出る子は、出ない大きさまで倍率を下げる(足もとの高さは変えない)。大きさをそろえる倍率を掛けない所では何もしない
+// ・大きさは変えない(2026-12-22 社長「B 大きさは今のまま」)。尻尾の先は絵の箱から少し出てよい。
+//   枠で切り取る所(overflow-hidden の小さい丸など)だけ artRoom / room に 1 を渡し、尻尾が切れない大きさまで下げる(足もとの高さは変えない)
 let _artAxisAliases = null;
 // 小さい版・戦い用に縮めた版の道 → 元の立ち絵の道(中の絵の置き方は同じ)
 const _artAxisAliasOf = (path) => {
@@ -1632,8 +1633,8 @@ const monsterArtAxisOf = (src) => {
 const _artPlacementCache = new Map();
 // 置き方 { axis, scale, x, y, tx, ty }。x・y … 描いた絵の幅・高さに対する動かす量 / tx・ty … 正方形の枠に対する量(canvas・待機アニメの軸用)。
 // fitted … 全体を収める(contain)と分かっている所か(このときだけ倍率を触る)/ def … 同じ血統の大きさをそろえる倍率(monsterArtScaleOf)
-// room … 切れない幅が絵の箱の何倍あるか(戦いの札のように、箱のまわりに余白がある所だけ 1 より大きい。そのぶん小さくしない)
-const monsterArtPlacementOf = (src, fitted = true, def = null, room = 1) => {
+// room … 切れない幅が絵の箱の何倍あるか。決めなければ大きさを下げない。枠で切り取る所は 1
+const monsterArtPlacementOf = (src, fitted = true, def = null, room = Infinity) => {
   const axis = monsterArtAxisOf(src);
   if (axis === null) return null;
   const file = _artKeyOf(src);
@@ -1644,15 +1645,13 @@ const monsterArtPlacementOf = (src, fitted = true, def = null, room = 1) => {
   const iw = Math.min(1, a), ih = Math.min(1, 1 / a);
   const base = fitted && def ? def.scale : 1;
   // 切り捨てる(丸めで枠から出ないように)
-  const scale = fitted ? Math.floor(Math.min(base, (0.5 * room) / (Math.max(axis - x0, x1 - axis) * iw)) * 1000) / 1000 : 1;
+  const scale = fitted ? Math.floor(Math.min(base, (0.5 * room) / (Math.max(axis - x0, x1 - axis) * iw)) * 1000 + 1e-6) / 1000 : 1;
   const foot = base * (y1 - 0.5) + (fitted && def ? def.ty / ih : 0);
   const x = (0.5 - axis) * scale, y = scale === 1 && base === 1 ? 0 : foot - scale * (y1 - 0.5);
   const out = Object.freeze({ axis, scale, x, y, tx: x * iw, ty: y * ih });
   _artPlacementCache.set(key, out);
   return out;
 };
-// 戦いの札(幅は画面の約 1/4)の中の絵 58〜64px に対する、札の内側の幅。幅の狭い縦の画面だけ余白がほとんど無い
-const monsterBattleSlotRoom = () => (typeof window !== 'undefined' && window.innerWidth < 360 ? 1.04 : 1.28);
 const _artPct = (v) => `${Math.round(v * 10000) / 100}%`;
 // 縦の置き場所(下合わせなど)を、今の style・className から読む。どちらにも無ければ CSS の --mh-art-py(既定 50%)
 const _artPosY = (style, className) => {
@@ -1676,10 +1675,10 @@ const monsterArtPlacementStyle = (place, style, className, inner = 1) => {
     ...(place.scale !== 1 ? { scale: String(place.scale) } : {}) };
 };
 // 素の <img> 用。直さなくてよい絵なら、渡した style をそのまま返す
-const monsterArtStyle = (src, style, className = '') => {
+const monsterArtStyle = (src, style, className = '', room = Infinity) => {
   if (monsterArtAxisOf(src) === null) return style;
   const fit = (style && style.objectFit) || (/(^|\s)object-contain(\s|$)/.test(className) ? 'contain' : '');
-  return monsterArtPlacementStyle(monsterArtPlacementOf(src, fit === 'contain'), style, className);
+  return monsterArtPlacementStyle(monsterArtPlacementOf(src, fit === 'contain', null, room), style, className);
 };
 // 技カードのアイコンのように、絵は出すのに baseId を持ち回れない場所がある。
 // そこだけ収め方が抜けていて、ウンディーネ・ヤオビクニの固有技カードで頭が切れていた。
@@ -1888,7 +1887,7 @@ const monsterBattleFormSrc = (baseId, imgUrl, attacking) => {
   return attacking ? monsterAfterArtUrl(baseId, imgUrl) : (monsterBeforeArtUrl(baseId) || imgUrl);
 };
 // formFlash: 姿が切り替わったときに一瞬光らせる(戦いの盤面の変身・切り替わるたびに key を替えて付け直す)
-const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flashlessStyle, draggable, debugMaskPlacement = null, battleArt = false, formFlash = false, artRoom = 1 }) => {
+const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flashlessStyle, draggable, debugMaskPlacement = null, battleArt = false, formFlash = false, artRoom = Infinity }) => {
   const givenStyle = formFlash ? { ...(flashlessStyle || {}), animation: 'mhFormFlash 320ms ease-out' } : flashlessStyle;
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
@@ -2147,20 +2146,29 @@ const _drawContain = (ctx, img, size) => {
   ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
 };
 // 焼いた絵にも、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(DOM の contain と同じ見え方。モンスターノーツ)
+// spill で焼いた絵の、正方形に対する横の広さ(体の真ん中から尻尾の先までの2倍。はみ出さない子は 1)
+const monsterArtBakeSpill = (baseId, src) => {
+  const place = monsterArtPlacementOf(src, true, monsterArtScaleOf(baseId, src, 'object-contain', null));
+  if (!place) return 1;
+  const [x0, , x1, , a] = (typeof ART_CONTENT_BOXES === 'object' && ART_CONTENT_BOXES && ART_CONTENT_BOXES[_artKeyOf(src)]) || [0, 0, 1, 1, 1];
+  return Math.max(1, Math.ceil(2 * Math.max(place.axis - x0, x1 - place.axis) * Math.min(1, a) * place.scale * 100) / 100);
+};
 const bakeDyedMonsterCanvas = async (opts, size) => {
   const out = await _bakeDyedMonsterCanvasRaw(opts, size);
   const lineage = out && opts ? monsterArtScaleOf(opts.baseId, opts.src, 'object-contain', null) : null;
   // 体の真ん中も DOM と同じ所へ置く。plainPlace … ビートクエスト(出す側で寄せる)は今までの置き方のまま
-  const def = (out && opts && !opts.plainPlace && monsterArtPlacementOf(opts.src, true, lineage)) || lineage;
+  // 正方形の canvas からはみ出すと尻尾が切れるので、room 1 で収める。spill … 大きさは下げず、canvas を横へ広げて描く(出す側は monsterArtBakeSpill 倍で出す)
+  const spill = opts && opts.spill && !opts.plainPlace ? monsterArtBakeSpill(opts.baseId, opts.src) : 1;
+  const def = (out && opts && !opts.plainPlace && monsterArtPlacementOf(opts.src, true, lineage, spill)) || lineage;
   if (!def || typeof document === 'undefined') return out;
   const scaled = document.createElement('canvas');
-  scaled.width = out.width; scaled.height = out.height;
+  scaled.width = Math.round(out.width * spill); scaled.height = out.height;
   const sctx = scaled.getContext('2d');
   if (!sctx) return out;
   sctx.imageSmoothingEnabled = true;
   sctx.imageSmoothingQuality = 'high';
   const w = out.width * def.scale, h = out.height * def.scale;
-  sctx.drawImage(out, (out.width - w) / 2 + def.tx * out.width, (out.height - h) / 2 + def.ty * out.height, w, h);
+  sctx.drawImage(out, (scaled.width - w) / 2 + def.tx * out.width, (out.height - h) / 2 + def.ty * out.height, w, h);
   return scaled;
 };
 const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors, loadedBase }, size) => {
@@ -2255,14 +2263,14 @@ const MonsterArtFrame = ({ baseId, src, alt='', masuColors=null, className='', f
   const fit = { width:'100%', height:'100%', objectFit:'contain', objectPosition:'center' };
   // 素の <img> のときも、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(DyedMonsterImage は中で掛ける)
   const plainScale = Array.isArray(masuColors) ? null : monsterArtScaleOf(baseId, src, '', fit);
-  const plainPlace = Array.isArray(masuColors) ? null : monsterArtPlacementOf(src, true, plainScale);
+  const plainPlace = Array.isArray(masuColors) ? null : monsterArtPlacementOf(src, true, plainScale, 1); // この枠は切り取るので 1
   return (
     <span
       className={`relative flex items-center justify-center overflow-hidden ${className}`}
       style={{ ...(frameStyle||{}) }}
     >
       {Array.isArray(masuColors)
-        ? <DyedMonsterImage baseId={baseId} src={src} alt={alt} masuColors={masuColors} draggable={false} style={fit}/>
+        ? <DyedMonsterImage artRoom={1} baseId={baseId} src={src} alt={alt} masuColors={masuColors} draggable={false} style={fit}/>
         : <img src={src} alt={alt} draggable={false} style={plainPlace ? monsterArtPlacementStyle(plainPlace, fit) : plainScale ? { ...fit, transform: monsterArtScaleTransform(plainScale) } : fit}/>}
       {children}
     </span>
@@ -2454,7 +2462,7 @@ const MasuPatternLayer = ({ baseId, src, settings }) => {
   return <canvas ref={canvasRef} aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',pointerEvents:'none'}}/>;
 };
 const patternLayers = settings => [settings.fullPattern&&{...settings.fullPattern,_key:'full'},...Object.entries(settings.regionPatterns||{}).map(([key,value])=>value&&({...value,_key:`region:${key}`})),...(settings.decals||[]).map(value=>({...value,mode:'point',target:'all',placed:true,_key:`decal:${value.id}`}))].filter(layer=>layer&&layer.visible!==false);
-const PatternedMasuImage = ({ masu, base, colors, settings, className='' }) => <div className={className} style={{position:'relative',overflow:'hidden'}}><DyedMonsterImage baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt={masu.name} masuColors={colors} className="w-full h-full object-contain"/>{patternLayers(settings).map(layer=><MasuPatternLayer key={layer._key} baseId={masu.baseId} src={masuDisplayImageUrl(base)} settings={layer}/>)}</div>;
+const PatternedMasuImage = ({ masu, base, colors, settings, className='' }) => <div className={className} style={{position:'relative',overflow:'hidden'}}><DyedMonsterImage artRoom={1} baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt={masu.name} masuColors={colors} className="w-full h-full object-contain"/>{patternLayers(settings).map(layer=><MasuPatternLayer key={layer._key} baseId={masu.baseId} src={masuDisplayImageUrl(base)} settings={layer}/>)}</div>;
 const PatternPlacementPreview = ({ masu, base, colors, settings, selectedDecal, onSelectDecal, onChangeDecal, onAddDecal, className='' }) => {
   const pointers=useRef(new Map()),gesture=useRef(null);
   const point=e=>{const r=e.currentTarget.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
@@ -2477,7 +2485,7 @@ const ASSIST_CARD_ICON_STYLES = Object.freeze({
   kiki: KIKI_FACE_ICON_ADJUSTMENT,
 });
 const AssistCardIcon = ({ icon, cardId, className='', style }) => (
-  <span aria-hidden="true" style={style} className={`relative overflow-hidden rounded-full inline-block shrink-0 align-middle ${className}`}><img src={icon} alt="" draggable={false} style={monsterArtStyle(icon, {WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none',...iconAdjustmentTransformStyle(ASSIST_CARD_ICON_STYLES[cardId])}, "absolute inset-0 w-full h-full object-contain")} className="absolute inset-0 w-full h-full object-contain"/></span>
+  <span aria-hidden="true" style={style} className={`relative overflow-hidden rounded-full inline-block shrink-0 align-middle ${className}`}><img src={icon} alt="" draggable={false} style={monsterArtStyle(icon, {WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none',...iconAdjustmentTransformStyle(ASSIST_CARD_ICON_STYLES[cardId])}, "absolute inset-0 w-full h-full object-contain", 1)} className="absolute inset-0 w-full h-full object-contain"/></span>
 );
 // 全画面演出(effect)の見た目。種類ごとの大きさ・光り方・色をここ1か所にまとめる。
 // 以前は表示側のJSXへ `effect.type==='unique'?…:(effect.type==='enhance'?…:…)` を

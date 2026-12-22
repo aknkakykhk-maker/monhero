@@ -79,7 +79,7 @@ const staticChecks = () => {
   const loose = [...arts].filter(([k]) => axis[k] === undefined && !SEEN_CENTERED.has(path.basename(k)) && centers[k] && Math.abs(centers[k][0] - 0.5) > 0.03);
   check('重心が真ん中から離れた立ち絵は、体の真ん中を決めてある', !loose.length, loose.map(([k, n]) => `${n}(${k} 重心 ${centers[k][0]})`).join(' / '));
 
-  const miss = [], flips = [];
+  const miss = [], flips = [], cutting = [];
   for (const f of fs.readdirSync(PARTS).filter((x) => x.endsWith('.jsx'))) {
     const text = fs.readFileSync(path.join(PARTS, f), 'utf8');
     if (!/^(39-beat-quest|80-screen-rhythm-quest)/.test(f)) { // ビートクエストは BeatQuestBodyImage(同じ表)
@@ -89,15 +89,24 @@ const staticChecks = () => {
         miss.push(`${f}:${t.line} ${t.src.trim().slice(0, 60)}`);
       }
     }
+    // 切り取る枠(overflow-hidden)のすぐ中に全身を出す所は、尻尾が切れないよう artRoom / monsterArtStyle の4つめを渡す
+    for (const m of text.matchAll(/<(?:div|span|button|li)\b[^<]*overflow-hidden[^<]*(?:<(?!\w)[^<]*)*<(DyedMonsterImage|img)\b/g)) {
+      let d = 0, j = m.index + m[0].length;
+      for (; j < text.length; j++) { const c = text[j]; if (c === '{') d++; else if (c === '}') d--; else if (c === '>' && d === 0) break; }
+      const tag = text.slice(m.index + m[0].length, j);
+      if (!/object-contain|objectFit:\s*'contain'/.test(tag)) continue;
+      if (m[1] === 'DyedMonsterImage' ? !/artRoom=/.test(tag) : /monsterArtStyle\(/.test(tag) && !/, 1\)\}/.test(tag)) cutting.push(`${f}:${text.slice(0, m.index).split('\n').length}`);
+    }
     if (!/^79-xmas|^39-beat|^80-screen-rhythm-quest/.test(f)) for (const m of text.matchAll(/([^{}\n]*(?:\bimg\b[^{}\n]*|-flip|\.mr))\{([^{}]*transform:\s*scaleX\(-1\)[^{}]*)\}/g)) if (!/--mh-art-flip/.test(m[2])) flips.push(`${f} ${m[1].trim().slice(-60)}`);
   }
   check('素の <img> で立ち絵を出す所は、体の真ん中でそろえる共通の関数を通している', !miss.length, miss.join('\n    '));
+  check('切り取る枠の中の立ち絵は、尻尾が切れない大きさにしてある(artRoom)', !cutting.length, cutting.join(' '));
   check('絵そのものを左右反転する CSS に --mh-art-flip がある', !flips.length, flips.join('\n    '));
 };
 
 // ページの中に、共通の部品をいろいろな枠で並べる
 const mountGallery = async () => {
-  /* global DyedMonsterImage, MonsterArtFrame, MonsterIdleArt, DexMonsterIcon, CardVsArt, cardFieldArtTransform, monsterArtStyle, monsterBattleSlotRoom, ALL_PLAYER_MONSTERS, UPCOMING_MONSTER_DRAFTS, ART_BODY_AXIS, React, ReactDOM */
+  /* global DyedMonsterImage, MonsterArtFrame, MonsterIdleArt, DexMonsterIcon, CardVsArt, cardFieldArtTransform, monsterArtStyle, ALL_PLAYER_MONSTERS, UPCOMING_MONSTER_DRAFTS, ART_BODY_AXIS, React, ReactDOM */
   const h = React.createElement;
   const drafts = typeof UPCOMING_MONSTER_DRAFTS === 'object' ? UPCOMING_MONSTER_DRAFTS : {};
   const mons = Object.entries({ ...drafts, ...ALL_PLAYER_MONSTERS }).filter(([, m]) => m && m.imgUrl && ART_BODY_AXIS[m.imgUrl.split('?')[0].replace(/^images\//, '')] !== undefined);
@@ -115,19 +124,19 @@ const mountGallery = async () => {
     const raw = (style, className) => h('img', { src: m.imgUrl, alt: '', className, style: monsterArtStyle(m.imgUrl, style, className) });
     const art = cardFieldArtTransform(m.imgUrl, false), foe = cardFieldArtTransform(m.imgUrl, true);
     return [
-      cell('sq', 80, 80, 'chk', dyed()), cell('wide', 120, 60, 'chk', dyed()), cell('cover', 60, 60, '', dyed({ className: 'h-full w-full object-cover' })),
-      cell('raw', 80, 80, 'chk', raw(undefined, full)), cell('low', 100, 80, 'low chk', raw({ width: '100%', height: '100%', objectFit: 'contain' })),
-      cell('flip', 80, 80, 'flip chk', raw(undefined, full)), cell('pflip', 80, 80, 'chk', h('div', { style: { width: '100%', height: '100%', transform: 'scaleX(-1)' } }, dyed())),
+      cell('sq', 80, 80, 'chk', dyed({ artRoom: 1 })), cell('same', 110, 80, 'chk', h('div', { style: { width: 64, height: 64, margin: '0 auto' } }, dyed())), cell('wide', 120, 60, 'chk', dyed({ artRoom: 1 })), cell('cover', 60, 60, '', dyed({ className: 'h-full w-full object-cover' })),
+      cell('raw', 80, 80, 'chk', h('img', { src: m.imgUrl, alt: '', className: full, style: monsterArtStyle(m.imgUrl, undefined, full, 1) })), cell('low', 100, 80, 'low', raw({ width: '100%', height: '100%', objectFit: 'contain' })),
+      cell('flip', 80, 80, 'flip', raw(undefined, full)), cell('pflip', 80, 80, '', h('div', { style: { width: '100%', height: '100%', transform: 'scaleX(-1)' } }, dyed())),
       cell('frame', 80, 80, 'chk', h(MonsterArtFrame, { baseId: id, src: m.imgUrl, className: 'h-full w-full' })),
       cell('dex', 60, 60, '', h(DexMonsterIcon, { src: m.imgUrl })),
-      cell('idle', 84, 70, 'chk', h('div', { style: { width: 64, height: 64, margin: '0 auto' } }, h(MonsterIdleArt, { baseId: id, image: dyed({ artRoom: 1.28, className: 'object-contain', style: { width: 64, height: 64 } }) }))),
+      cell('idle', 110, 90, 'chk', h('div', { style: { width: 64, height: 64, margin: '0 auto' } }, h(MonsterIdleArt, { baseId: id, image: dyed({ className: 'object-contain', style: { width: 64, height: 64 } }) }))),
       cell('vs', 90, 90, '', h(CardVsArt, { src: m.imgUrl, alt: '', aspect: 1, spread: 1.1 })),
       cell('field', 130, 106, 'chk', h('div', { style: { display: 'flex', justifyContent: 'center' } }, h('img', { src: m.imgUrl, alt: '', className: 'max-h-[106px] max-w-[126px] object-contain', style: { transform: art } }))),
       cell('foe', 130, 106, 'chk', h('div', { style: { display: 'flex', justifyContent: 'center' } }, h('img', { src: m.imgUrl, alt: '', className: 'max-h-[106px] max-w-[126px] object-contain', style: { transform: foe } }))),
     ];
   };
   ReactDOM.createRoot(host).render(h('div', { className: 'gal' }, mons.flatMap((x) => forms(x).map((c) => React.cloneElement(c, { key: `${x[0]}-${c.key}`, 'data-form': `${x[0]}-${c.key}` })))));
-  for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 100)); const im = [...el.querySelectorAll('img')]; if (im.length > mons.length * 12 && im.every((x) => x.complete && x.naturalWidth)) break; }
+  for (let i = 0; i < 60; i++) { await new Promise((r) => setTimeout(r, 100)); const im = [...el.querySelectorAll('img')]; if (im.length > mons.length * 13 && im.every((x) => x.complete && x.naturalWidth)) break; }
   return mons.length;
 };
 
@@ -140,7 +149,7 @@ const main = async () => {
     const n = (gallery || {}).mons || 0;
     check('ためし置きの場面に、寄った絵の子が全員出ている', n === Object.keys(readAxis().axis).length, `${n}体`);
     const shown = (gallery || { rows: [] }).rows;
-    check('ためし置きの絵を測れている', shown.length >= n * 12, `${shown.length}枚`);
+    check('ためし置きの絵を測れている', shown.length >= n * 13, `${shown.length}枚`);
     const far = shown.filter((r) => Math.abs(r.off) > LIMIT);
     check(`どの形の枠でも、体の真ん中が枠の真ん中にある(${LIMIT}px まで)`, !far.length, far.slice(0, 12).map((r) => `${r.form} ${r.off}px`).join(' / '));
     const cut = shown.filter((r) => r.chk && r.cut > 1);

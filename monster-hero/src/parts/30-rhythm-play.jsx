@@ -431,25 +431,26 @@ const rhythmBakeMonsterFace=async(monster,dpr)=>{
   if(!monster||!monster.imageUrl||typeof document==='undefined')return null;
   // 焼く画素 / 顔の枠の1px。ノーツがいちばん手前で 1.28倍になるので、そこで画面の画素と1対1になる
   const ratio=RHYTHM_FACE_ZOOM*Math.max(1,Number(dpr)||1);
-  const art=await bakeDyedMonsterCanvas({baseId:monster.baseId,src:monster.imageUrl,masuColors:monster.colors},Math.round(RHYTHM_FACE_BOX*ratio));
+  const art=await bakeDyedMonsterCanvas({baseId:monster.baseId,src:monster.imageUrl,masuColors:monster.colors,spill:true},Math.round(RHYTHM_FACE_BOX*ratio));
   if(!art)return null;
-  const pad=Math.ceil(RHYTHM_FACE_PAD*ratio),full=art.width+pad*2;
+  const pad=Math.ceil(RHYTHM_FACE_PAD*ratio),full=art.height+pad*2,padX=Math.round((full-art.width)/2); // 尻尾の長い子は横に広く焼ける(まわりの余白 pad の中に収まる)
+
   const canvasOf=()=>{const c=document.createElement('canvas');c.width=full;c.height=full;return c;};
   // 弾ける演出のあいだは影なし(以前の CSS も filter:none にしていた)
   const plain=canvasOf(),plainCtx=plain.getContext('2d');
   if(!plainCtx)return null;
-  plainCtx.drawImage(art,pad,pad);
+  plainCtx.drawImage(art,padX,pad);
   // filter:drop-shadow(0 1px 2px rgba(0,0,0,.58)) drop-shadow(0 0 4px rgba(253,224,71,.55)) と同じ順に重ねる。
   // canvas の shadowBlur は CSS の drop-shadow の2倍の値で同じぼけ方になる(ブラウザで測って合わせた)
   const shaded=canvasOf(),shadedCtx=shaded.getContext('2d');
   const glow=canvasOf(),glowCtx=glow.getContext('2d');
   if(!shadedCtx||!glowCtx)return null;
   shadedCtx.shadowColor='rgba(0,0,0,.58)';shadedCtx.shadowOffsetY=1*ratio;shadedCtx.shadowBlur=4*ratio;
-  shadedCtx.drawImage(art,pad,pad);
+  shadedCtx.drawImage(art,padX,pad);
   glowCtx.shadowColor='rgba(253,224,71,.55)';glowCtx.shadowBlur=8*ratio;
   glowCtx.drawImage(shaded,0,0);
   // box … 余白込みの一辺を「顔の枠(42px)の何倍か」で持つ。描くときはこれに拡大率を掛ける
-  return {glow,plain,box:full/art.width};
+  return {glow,plain,box:full/art.height};
 };
 // 曲の音をこの長さ待っても届かなければ、やめられる窓を出す(読み込みは続ける)
 const RHYTHM_AUDIO_SLOW_MS=8000;
@@ -981,7 +982,7 @@ const RhythmMonsterSlotsPanel=({rhythmMonsterSlots,rhythmMonsterSlotIdsInUse,rhy
                 return <li key={index} data-rhythm-monster-slot={index+1} className="rounded-xl border border-white/10 bg-slate-900/80 p-2.5">
                   <div className="flex items-center gap-2.5">
                     <span className="w-12 shrink-0 rounded-lg border border-fuchsia-300/40 py-1 text-center text-[11px] font-black leading-tight text-fuchsia-200">{index+1}番目{timing}</span>
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-950">{base&&<DyedMonsterImage baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt={masu.name} masuColors={getMasuColors(masu)} draggable={false} className="h-full w-full object-contain"/>}</div>
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-950">{base&&<DyedMonsterImage artRoom={1} baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt={masu.name} masuColors={getMasuColors(masu)} draggable={false} className="h-full w-full object-contain"/>}</div>
                     <div className="min-w-0 flex-1"><b className="block truncate text-[13px] font-black">{masu.name}</b><small className="block truncate text-[10px] text-slate-400">{base?.name||masu.baseId}{lineage?` / ${lineage.name}血統`:''}</small></div>
                   </div>
                   {/* 設定した子で「何が起きるか」まで枠の中に出す。
@@ -1012,7 +1013,7 @@ const RhythmMonsterSlotsPanel=({rhythmMonsterSlots,rhythmMonsterSlotIdsInUse,rhy
                   const label=at>=0&&!current?`${at+1}番目に設定中`:issue?RHYTHM_MONSTER_SLOT_ISSUE_TEXT[issue]:'';
                   return <li key={masu.id}><button type="button" disabled={!!issue||current} onClick={()=>{const next=replaceRhythmMonsterSlot(rhythmMonsterSlotIdsInUse,target,masu.id,masuMons);applyRhythmMonsterSlots(next,targetMasu?`${target+1}番目を ${masu.name} に入れ替えました`:`${masu.name}を${target+1}番目に設定しました`);setRhythmMonsterPickerOpen(false);}}
                     className={`flex min-h-[56px] w-full items-center gap-2.5 rounded-xl border p-2 text-left ${issue||current?'border-white/10 bg-slate-900/40 opacity-50':'border-white/20 bg-slate-900/80 active:scale-[.98]'}`}>
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-slate-950"><DyedMonsterImage baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt="" masuColors={getMasuColors(masu)} draggable={false} className="h-full w-full object-contain"/></div>
+                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-slate-950"><DyedMonsterImage artRoom={1} baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt="" masuColors={getMasuColors(masu)} draggable={false} className="h-full w-full object-contain"/></div>
                     <div className="min-w-0 flex-1">
                       <b className="block truncate text-[12px] font-black">{masu.name}<small className="ml-1 text-[10px] font-bold text-slate-400">{base.name}</small></b>
                       <span className={`mt-0.5 inline-block max-w-full truncate rounded-md border px-1.5 py-0.5 text-[10px] font-black ${rhythmAbilityTone(ability?ability.id:'')}`}>{ability?`${rhythmAbilityEmoji(ability.id)}${ability.name}`:'能力なし'}</span>
@@ -2160,7 +2161,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
     const px=Math.round(180*Math.min(3,Math.max(1,deviceDpr)));
     const toUrl=canvas=>new Promise(resolve=>{try{canvas.toBlob(blob=>resolve(blob?URL.createObjectURL(blob):null),'image/png');}catch(e){resolve(null);}});
     Promise.all(monsters.map(monster=>monster&&monster.imageUrl
-      ?bakeDyedMonsterCanvas({baseId:monster.baseId,src:monster.imageUrl,masuColors:monster.colors},px).then(canvas=>canvas?toUrl(canvas):null)
+      ?bakeDyedMonsterCanvas({baseId:monster.baseId,src:monster.imageUrl,masuColors:monster.colors,spill:true},Math.round(px/Math.sqrt(monsterArtBakeSpill(monster.baseId,monster.imageUrl)))).then(canvas=>canvas?toUrl(canvas):null)
       :Promise.resolve(null)))
       .then(list=>{list.forEach(url=>{if(url)made.push(url);});if(cancelled){made.forEach(url=>URL.revokeObjectURL(url));return;}setSideArtUrls(list);});
     return()=>{cancelled=true;made.forEach(url=>URL.revokeObjectURL(url));};
@@ -2316,7 +2317,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
           <span data-rhythm-side-monster-art>
             {/* 焼いた絵ができていればそれを1枚出す(sideArtUrls の説明を参照)。できるまでは今までどおり染色の重ね絵で出す */}
             {sideArtUrls[index]
-              ?<img data-rhythm-side-monster-baked src={sideArtUrls[index]} alt="" draggable={false} className="h-full w-full object-contain"/>
+              ?<img data-rhythm-side-monster-baked src={sideArtUrls[index]} alt="" draggable={false} className="h-full w-full object-contain" style={monsterArtBakeSpill(monster.baseId,monster.imageUrl)>1?{scale:String(monsterArtBakeSpill(monster.baseId,monster.imageUrl))}:undefined}/>
               :<DyedMonsterImage baseId={monster.baseId} src={monster.imageUrl} alt="" masuColors={monster.colors} draggable={false} className="h-full w-full object-contain"/>}
           </span>
         </span>;

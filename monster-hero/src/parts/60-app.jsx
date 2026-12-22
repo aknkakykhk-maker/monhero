@@ -3550,7 +3550,7 @@ function MonsterHeroGame() {
         className={`relative min-w-0 flex-1 grid grid-cols-[64px_minmax(0,1fr)_74px] gap-2 items-center p-2 pr-1 text-left ${activeClass} disabled:opacity-25${extraButtonClass}`}>
         {selected&&<div className="absolute top-1 right-1 z-10 bg-pink-500 rounded-full p-1 shadow-lg"><Check size={12} className="text-white"/></div>}
         <div className="w-16 h-[88px] flex items-center justify-center overflow-hidden shrink-0">
-          {mon.imgUrl?<DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} style={PRO_MON_ROW_ART_BOX} className="object-contain"/>:<span className="text-5xl">{mon.emoji}</span>}
+          {mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} style={PRO_MON_ROW_ART_BOX} className="object-contain"/>:<span className="text-5xl">{mon.emoji}</span>}
         </div>
         <div className="min-w-0 self-stretch flex flex-col justify-center gap-1">
           <div className="font-black text-[13px] text-white leading-tight truncate">{mon.name}</div>
@@ -25917,7 +25917,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <span className="text-[10px] font-black text-amber-200 bg-amber-900/40 px-2 py-1 rounded-full whitespace-nowrap">近日公開予定</span>
             </div>
             <div className="w-full aspect-square rounded-2xl border border-white/10 bg-black/40 overflow-hidden flex items-center justify-center">
-              <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, "w-full h-full object-contain")} alt={mon.name} className="w-full h-full object-contain" draggable={false}/>
+              <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, "w-full h-full object-contain", 1)} alt={mon.name} className="w-full h-full object-contain" draggable={false}/>
             </div>
             {lineage&&<div className="flex items-center justify-between text-[12px] font-black"><span className="text-slate-400">血統</span><span className="text-emerald-300">{lineage}</span></div>}
             {dex&&<p className="text-[12px] text-slate-200 leading-relaxed whitespace-pre-line rounded-xl border border-white/10 bg-black/30 p-3">{dex}</p>}
@@ -26129,7 +26129,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <div className="relative flex items-center justify-center">
               <span aria-hidden="true" className="mh-ph-rune"/>
               <div className="mh-phase-pop mh-ph-medal relative z-10 w-20 h-20 rounded-full overflow-hidden flex items-center justify-center">
-                {quickJoin.imgUrl?<DyedMonsterImage baseId={quickJoin.baseId} src={quickJoin.imgUrl} alt={quickJoin.name} masuColors={quickJoin.colors} className="w-full h-full object-contain"/>:<span className="text-3xl">{quickJoin.emoji}</span>}
+                {quickJoin.imgUrl?<DyedMonsterImage artRoom={1} baseId={quickJoin.baseId} src={quickJoin.imgUrl} alt={quickJoin.name} masuColors={quickJoin.colors} className="w-full h-full object-contain"/>:<span className="text-3xl">{quickJoin.emoji}</span>}
               </div>
             </div>
             <p className="text-sm font-black text-white">{quickJoin.name}が仲間になった！</p>

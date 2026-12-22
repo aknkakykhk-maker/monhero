@@ -1454,7 +1454,7 @@ const MonsterIdleArt = ({baseId, image, fill = false, own = false}) => {
   const idleFit = monsterArtFitStyle(baseId, image.props.style);
   const lineageScale = typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(baseId, image.props.src, image.props.className, idleFit) : null;
   // 体の真ん中へ寄せる子は、軸も同じ量だけ動かす(monsterArtPlacementOf)
-  const artScale = (typeof monsterArtPlacementOf === 'function' && monsterArtPlacementOf(image.props.src, ((idleFit && idleFit.objectFit) || (/(^|\s)object-contain(\s|$)/.test(image.props.className || '') ? 'contain' : '')) === 'contain', lineageScale, image.props.artRoom || 1)) || lineageScale;
+  const artScale = (typeof monsterArtPlacementOf === 'function' && monsterArtPlacementOf(image.props.src, ((idleFit && idleFit.objectFit) || (/(^|\s)object-contain(\s|$)/.test(image.props.className || '') ? 'contain' : '')) === 'contain', lineageScale, image.props.artRoom || Infinity)) || lineageScale;
   const originOf = (origin) => {
     if (!artScale) return origin;
     const m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(String(origin || ''));

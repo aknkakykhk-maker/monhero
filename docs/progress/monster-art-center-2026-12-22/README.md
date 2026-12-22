@@ -20,24 +20,23 @@
 | 神殿の再生 オリヒメ / スプーキー(枠86px) | +5.2 / −3.9px | 0px |
 | モンサクのベースモン キュービ / ゴースト | +3.8 / −3.0px | 0px |
 
-PC の Chromium で、ボットのまっさらなデータで測った値。実機と、演奏中のモンヒロビート・モンサクの試合・カードバトルの場は、本物の画面では撮っていない
-(カードバトルの置き方と左右の反転は、検査のためし置きで測っている)。縦横ボタンで回した横も撮っていない。
+PC の Chromium で、ボットのまっさらなデータで測った値。実機では見ていない。
 
 ## 新しい画面での使い方
 - `DyedMonsterImage` / `MonsterArtFrame` を使えば、中で自動でそろう
 - 素の `<img>` は `style={monsterArtStyle(src, 今のstyle, className)}`。枠や絵を画面ごとに動かして直さない
 - CSS で絵そのものを `scaleX(-1)` で反転するなら `--mh-art-flip:-1`、下合わせ(`object-position:50% 100%`)なら `--mh-art-py:100%` を同じ所に書く(親を反転するときは要らない)
-- 絵の箱のまわりに余白があり、尻尾が箱から出てよい所は `artRoom`(箱の何倍まで使えるか)を渡す
+- 大きさは変わらず、尻尾の先は絵の箱から少し出る。枠で切り取る所(overflow-hidden)では `artRoom={1}`(素の `<img>` は `monsterArtStyle` の4つめに 1)を渡す
 - 新しい絵は `node tools/image/art-body-axis-check.js --sheet <png>` を見て、寄っていれば `ART_BODY_AXIS` に1行足す
 
 検査: `node tools/image/art-body-axis-check.js`(約35秒) / 撮る・測る: `node tools/image/art-body-axis-shoot.js`
 
-## 大きさの2案
-- [いまの本番・A・B の並べ](size-a-b.jpg)(上4段が縦390・下2段が縦320)。A … 尻尾まで枠に収める(いまの枝) / B … 大きさは前のまま中心だけ寄せる
-- B の写真は `AXIS_KEEP_SIZE=1 node tools/image/art-body-axis-shoot.js` で撮った(枝のコードは A のまま)
+## 大きさ
+- [いまの本番・A・B の並べ](size-a-b.jpg)。社長が「B 大きさは今のまま」を選んだ(12/22)。上の前後の写真は選ぶ前の A で撮った物
+- 枠で切り取る所(丸い小さな絵など)だけは、尻尾が切れない大きさに下げる(`artRoom={1}` / `monsterArtStyle` の4つめ)
+- 図鑑の詳細は尻尾の先が右の矢印に重なるので、ボタンの列を絵の上に出した(縦390・縦320・横844 で、端まで押せるのを確かめた)
+- [ほかの本物の画面(B)](other-screens.jpg): 図鑑・クラシック・演奏中・結果・モンサクの試合・染めた絵の合体・カードの場 / [回した横の演奏・ビートクエスト](other-screens-2.jpg)
 
 ## 続きのメモ(マンナカくん・2026-12-22 16:30)
-- 本体はこの枝。社長に大きさの案(A 尻尾まで枠に収める / B 大きさは前のまま中心だけ寄せる)を選んでもらう → 選んだ案に合わせて `artRoom` を直す
-- そのあと: 最新の main を取り込む → `run-checks.js --changed` を回し直す → 検査が「保存データ」でミハリ必須と出している → PR(push は `node tools/ctx.js ci-turn push`)
-- 部品だけの枝 `claude/monster-art-center-parts-20261222` は順番表 `monster-art-center-parts-20261222` で先頭待ち。本体より先に入れる
-- まだ本物の画面で見ていない: 縦横ボタンで回した横・演奏中と結果・モンサクの試合・カードバトルの場・助手ライフのマスモン・染めた絵
+- B で作り終わった。残り: 最新の main を取り込んで検査を回し直す → ミハリ2の確認 → PR(push は `node tools/ctx.js ci-turn push`)
+- 部品だけの枝 `claude/monster-art-center-parts-20261222` は順番表で先頭待ち。本体より先に入れる

@@ -189,7 +189,7 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 const dexIconArtScale = (src, lineage, idsByPath) => {
   const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
   // 体の真ん中が絵の真ん中に無い子は、体の真ん中を丸の真ん中へ(monsterArtPlacementOf)
-  const place = !lineage && typeof monsterArtPlacementOf === 'function' ? monsterArtPlacementOf(src, true, def) : null;
+  const place = !lineage && typeof monsterArtPlacementOf === 'function' ? monsterArtPlacementOf(src, true, def, 1.2) : null; // 1.2 … 絵は丸の8割の箱に出すので、丸の中に収まる幅
   if (place) return monsterArtPlacementStyle(place, null, 'object-contain', 0.8); // 0.8 … 絵のまわりに 10% ずつの余白(padding)
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
@@ -213,9 +213,8 @@ const DexLineageChip = ({ lineage, iconUrl, faceMon = null }) => (
 // 部品(DexMonsterArt)ではなくこの要素を渡す
 // colors: 見本にするマスモンの染色(DexMasuColorPicker で選ぶ)。無ければ元の色
 // src … 変身前の姿など、立ち絵とは別の絵で出すとき(2026-12-20 フロリエル)。formFlash … 姿が切り替わった瞬間に光らせる(バトルと同じ)
-// artRoom … 立ち絵の左右の空き(矢印のボタンの手前まで)。体の真ん中に寄せて尻尾が箱から出る子を、そのぶん小さくしすぎない
 const dexMonsterArtImage = (mon, alt, hidden=false, colors=null, src=null, formFlash=false) => (
-  <DyedMonsterImage artRoom={typeof window !== 'undefined' && window.innerWidth < 360 ? 1.04 : 1.2} key={src||mon.imgUrl} formFlash={formFlash} baseId={mon.id} src={src||mon.imgUrl} alt={alt} masuColors={!hidden&&Array.isArray(colors)?colors:[]} draggable={false} className="w-full h-full object-contain" style={hidden?{filter:'brightness(0)',opacity:0.65}:undefined}/>
+  <DyedMonsterImage key={src||mon.imgUrl} formFlash={formFlash} baseId={mon.id} src={src||mon.imgUrl} alt={alt} masuColors={!hidden&&Array.isArray(colors)?colors:[]} draggable={false} className="w-full h-full object-contain" style={hidden?{filter:'brightness(0)',opacity:0.65}:undefined}/>
 );
 const DexMonsterArt = ({ mon, alt, hidden=false, colors=null, src=null }) => mon.imgUrl
   ? dexMonsterArtImage(mon, alt, hidden, colors, src)
