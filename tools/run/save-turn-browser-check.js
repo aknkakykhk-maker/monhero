@@ -10,7 +10,7 @@ const a = src.indexOf("const MH_TURN_MARK_KEY="), b = src.indexOf('// イベン�
 let fail = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail === '' ? '' : ` — ${detail}`}`); if (!ok) fail++; };
 check('順番待ちの部品を切り出せる', a > 0 && b > a);
-const PART = `const isStorageWriteBlocked=()=>false;\n${src.slice(a, b)}\nwindow.T={run:mhTurnLocked,mark:mhTurnMark,read:mhTurnRead,write:mhTurnWrite,key:MH_TURN_MARK_KEY};`;
+const PART = `const isStorageWriteBlocked=()=>false;\n${src.slice(a, b)}\nwindow.T={run:mhTurnLocked,mark:mhTurnMark,read:mhTurnRead,db:mhTurnDb,write:mhTurnWrite,key:MH_TURN_MARK_KEY};`;
 (async () => {
   let chromium;
   try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch (_) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
@@ -34,6 +34,8 @@ const PART = `const isStorageWriteBlocked=()=>false;\n${src.slice(a, b)}\nwindow
     check('② 番号が届かなくても数秒で進み、次からは待たない', late[0][0] === 7 && late[0][1] < 4000 && late[1][0] === 7 && late[1][1] < 1000, JSON.stringify(late));
     const err = await pages[0].evaluate(async () => { let e = ''; try { await T.run('t', async () => { throw Error('x'); }); } catch (x) { e = x.message; } return [e, await T.run('t', async () => 'next')]; });
     check('④ 処理が失敗しても、次の順番が回ってくる', err[0] === 'x' && err[1] === 'next', JSON.stringify(err));
+    const cut = await pages[0].evaluate(async () => { (await T.db()).close(); const first = await T.run('t', async () => 'ok'); const n0 = await T.read('t'); await T.run('t', async () => 0); const n1 = await T.read('t'); return [first, n0 !== null, n1 === n0 + 1]; });
+    check('③ 番号の置き場所のつながりが切れても、次から開き直して守りが戻る', cut[0] === 'ok' && cut[1] && cut[2], JSON.stringify(cut));
     const keys = await pages[0].evaluate(() => Object.keys(localStorage).filter((k) => k !== 'n'));
     check('⑤ 番号は mh_ で始まる所に置かない', keys.length > 0 && keys.every((k) => !k.startsWith('mh_')), keys.join('・'));
     const no = await open('Object.defineProperty(window,"indexedDB",{value:{open(){throw Error("no")}}});' + PART);

@@ -342,13 +342,15 @@ const mhTurnDb=()=>{
   }),MH_TURN_WAIT_MS).then(db=>{if(!db)_mhTurnDb=null;return db;});
   return _mhTurnDb;
 };
+// 読み書きに失敗したら、つながりを捨てて次に開き直す(スマホで裏に回ったあと、つながりだけが切れて知らせが来ないことがある)
+const mhTurnOr=async p=>{const v=await mhTurnSoon(p,MH_TURN_WAIT_MS);if(v===null)_mhTurnDb=null;return v;};
 const mhTurnRead=async name=>{
   const db=await mhTurnDb();if(!db)return null;
-  return mhTurnSoon(new Promise((ok,no)=>{const r=db.transaction('turn').objectStore('turn').get(name);r.onsuccess=()=>ok(Number.isSafeInteger(r.result)&&r.result>0?r.result:0);r.onerror=()=>no(r.error);}),MH_TURN_WAIT_MS);
+  return mhTurnOr(new Promise((ok,no)=>{const r=db.transaction('turn').objectStore('turn').get(name);r.onsuccess=()=>ok(Number.isSafeInteger(r.result)&&r.result>0?r.result:0);r.onerror=()=>no(r.error);}));
 };
 const mhTurnWrite=async (name,n)=>{
   const db=await mhTurnDb();if(!db)return null;
-  return mhTurnSoon(new Promise((ok,no)=>{const t=db.transaction('turn','readwrite');t.objectStore('turn').put(n,name);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>no(t.error);}),MH_TURN_WAIT_MS);
+  return mhTurnOr(new Promise((ok,no)=>{const t=db.transaction('turn','readwrite');t.objectStore('turn').put(n,name);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>no(t.error);}));
 };
 const mhTurnMark=name=>{try{const n=Number(window.localStorage.getItem(MH_TURN_MARK_KEY+name));return Number.isSafeInteger(n)&&n>0?n:0;}catch(_){return 0;}};
 const mhTurnRun=async (name,fn)=>{
