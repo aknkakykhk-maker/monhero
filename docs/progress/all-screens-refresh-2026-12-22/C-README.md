@@ -48,4 +48,4 @@
 
 - 印が切: 15画面 × 縦・横を、直す前の版と画素で比べて 30枚中26枚が同じ。残り4枚は、同じ版どうしを撮り比べても出る差(時刻で変わる助手の知らせ・絵の読み込み)
 - 縦390・縦320・横844・回した横の全部で、見えているボタンの真ん中が押せる(18画面)
-- 残っている赤: `changelog/monster-ko-check.js`(`42-refresh-stone.jsx` の1か所。この組の前から)・`assistant/assistant-life-home-layout-check.js`(main でも落ちる)
+- 残っている赤: `assistant/assistant-life-home-layout-check.js`(main でも落ちる)だけ

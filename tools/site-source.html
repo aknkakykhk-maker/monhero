@@ -1690,7 +1690,13 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @keyframes mhRhythmLuckyBanner{0%{opacity:0;transform:translateY(8px) scale(.9)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
   [data-rhythm-play-area][data-rhythm-lightweight="true"] [data-rhythm-lucky-rush],
   [data-rhythm-play-area][data-rhythm-effect="MINIMAL"] [data-rhythm-lucky-rush]{animation:none;opacity:.7}
-  @media (prefers-reduced-motion:reduce){[data-rhythm-lucky-rush],[data-rhythm-lucky-banner]{animation:none}}
+  /* 札を置いたまま使い回す形(2026-12-22・data-steady)。出し入れすると演奏画面全体の作り直しと新しい層ができて、叩いた瞬間にかくついた。
+     data-on が 0 のあいだはほぼ透明で層だけ残す。1と2は同じ見た目で、名前の違う動きに替えて最初から流し直す(大きさを読み直させない) */
+  [data-rhythm-lucky-banner][data-steady="1"]{will-change:transform,opacity}
+  [data-rhythm-lucky-banner][data-steady="1"][data-on="0"]{animation:none;opacity:.001}
+  [data-rhythm-lucky-banner][data-steady="1"][data-on="2"]{animation-name:mhRhythmLuckyBanner2}
+  @keyframes mhRhythmLuckyBanner2{0%{opacity:0;transform:translateY(8px) scale(.9)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+  @media (prefers-reduced-motion:reduce){[data-rhythm-lucky-rush],[data-rhythm-lucky-banner],[data-rhythm-lucky-banner][data-steady="1"]{animation:none}}
   /* ===== 曲が始まる前の幕(30-rhythm-play.jsx の [data-rhythm-song-intro]) =====
      2026-10-10 に足し、2026-10-11 に見直し(上にジャケット・下に文字。準備を待って延びることがある)。
      ★2026-10-11: 新曲の公開のマージ(#2652)でこの節が丸ごと消え、幕が暗幕も動きもないまま出ていた。
