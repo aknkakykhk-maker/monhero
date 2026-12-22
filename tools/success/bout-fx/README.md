@@ -8,6 +8,7 @@ node tools/success/bout-fx/bout-shoot.js <写しの場所> <出す先> now|new [
 python3 tools/success/bout-fx/bout-video.py <出す先> <動画.mp4> <se-bt2 の音がある所> [solo]
 ```
 
+- `bout-perf.js <写し> <作業> now|new [--plain]` = 重さ(`GAP=30` で毎秒30回描く・`STOP=1` で会場の動きを止める)
 - `bout.js` 動きの全部(時刻だけで絵が決まる)/ `bout-log.js` 見本の試合の記録(30.8秒。前と後で同じ物)/ `arena-view.js` 会場と上の帯(ミガキくん。あれば自動で重ねる。`--plain` で外す)
 - 1行の長さ(`msaStepMs`)・当たる瞬間(`hitMs`)・ライフとガッツは、本物の値をそのまま使う
 - カメラの値は、場の要素の `--cam-x` `--cam-y`(px)`--cam-z`(倍率)。原点は 横50%・足元の高さ。強さ s の層は `translate(x·s, y·s) scale(1+(z−1)·s)`

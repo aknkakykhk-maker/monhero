@@ -1,8 +1,9 @@
 // 見本の試合の記録(もちまる 対 ゴウリキ)。前と後で同じ物を流す。数字は見本用の作り物で、ゲームの計算は使わない
 (() => {
+  const mv = (sp, ids) => ids.map((id) => { const t = ASSISTANT_MASMON_TECHS.species[sp].find((x) => x.id === id), d = t.dist != null ? t.dist : t.d; return { ...t, dist: Array.isArray(d) ? d : [d] }; });
   const L = [], HP = { A: 1150, B: 820 }, G = { A: 62, B: 58 }; let d = 2, r = 1; const row = (o) => L.push({ r, d, ga: G.A, gb: G.B, ...o });
   const tech = (side, move, name, kind, guts, o) => { const f = side === 'A' ? 'B' : 'A'; G[side] = Math.max(0, G[side] - guts); if (o.hit) HP[f] = Math.max(0, HP[f] - o.dmg); row({ ev: 'tech', side, i: 0, ti: 0, move, name, kind, p: o.p, hit: !!o.hit, crit: !!o.crit, guarded: !!o.guarded, dmg: o.dmg || 0, foeHp: HP[f], why: 'pick' }); };
-  row({ ev: 'start', aHp: [1150], bHp: [820], aMoves: [['sk-0402', 'sk-0401', 'sk-0405', 'sk-0403', 'sk-0414', 'sk-0400']], bMoves: [['sk-0293', 'sk-0294', 'sk-0292', 'sk-0299', 'sk-0297']] }); row({ ev: 'enter', side: 'A', i: 0, name: 'もちまる' }); row({ ev: 'enter', side: 'B', i: 0, name: 'ゴウリキ' });
+  row({ ev: 'start', aHp: [1150], bHp: [820], aMoves: [mv('Mocchi', ['sk-0402', 'sk-0401', 'sk-0405', 'sk-0404', 'sk-0403', 'sk-0414'])], bMoves: [mv('Golem', ['sk-0294', 'sk-0293', 'sk-0297', 'sk-0292', 'sk-0299'])] }); row({ ev: 'enter', side: 'A', i: 0, name: 'もちまる' }); row({ ev: 'enter', side: 'B', i: 0, name: 'ゴウリキ' });
   d = 1; G.A -= 6; row({ ev: 'move', side: 'A', i: 0, why: 'near', step: -1, to: 1, guts: G.A, cost: 6 });
   tech('A', 'sk-0401', 'もちき', 'pow', 24, { hit: 1, dmg: 128, p: 78 });
   G.A += 12; G.B += 10; tech('B', 'sk-0293', 'でこぴん', 'pow', 19, { hit: 1, dmg: 164, p: 64 });
@@ -17,5 +18,7 @@
   tech('B', 'sk-0299', '大でこぴん', 'pow', 36, { hit: 0, p: 41 });
   r = 5; G.A += 45; tech('A', 'sk-0414', '超モッチ砲', 'wise', 50, { hit: 1, dmg: 368, p: 58 });
   row({ ev: 'ko', side: 'B', i: 0, name: 'ゴウリキ' }); row({ ev: 'end', winner: 'A', reason: 'ko' });
-  window.__boutLog = L;
+  window.__boutLog = L; window.__boutGuts = { 'sk-0401': 24, 'sk-0293': 19, 'sk-0405': 21, 'sk-0297': 30, 'sk-0404': 26, 'sk-0292': 23, 'sk-0403': 25, 'sk-0299': 36, 'sk-0414': 50 };
+  // 下の技の札(零・近・中・遠)
+  window.__boutCards = { foe: [{ name: 'キック', pct: 52 }, { name: 'でこぴん', pct: 64 }, { name: 'のびーるパンチ', pct: 55 }, { name: '大でこぴん', pct: 41 }], mine: [{ name: 'もんた', pct: 81, guts: 13, dmg: 'E' }, { name: 'もちき', pct: 78, guts: 24, dmg: 'D' }, { name: 'さくら吹雪', pct: 70, guts: 26, dmg: 'D' }, { name: '超モッチ砲', pct: 58, guts: 50, dmg: 'A' }] };
 })();
