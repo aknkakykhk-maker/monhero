@@ -24,7 +24,7 @@
       const st = document.createElement('style'); st.textContent = `#fb-cv{position:absolute;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:9000}#fb-num{position:absolute;z-index:9100;pointer-events:none;white-space:nowrap;font-weight:900;line-height:1;-webkit-text-stroke:.17em rgba(6,8,20,.96);paint-order:stroke;will-change:transform}.fb-noko [data-enemy-defeat-fx]>*:not(.mh-defeat){display:none!important}`;
       document.head.appendChild(st);
       await Promise.all(Object.keys(BATTLE_FX_RENEW_SHEETS).filter((k) => /^floriel/.test(k)).map(async (k) => { this.imgs[k] = await load(BATTLE_FX_RENEW_SHEETS[k].src); }));
-      await this.bakeFloriel(); if (window.FX2) { await window.FX2.load(); if (window.FX2.prepActs) window.FX2.prepActs(); }
+      await this.bakeFloriel(); if (window.FX2) { await window.FX2.load(); if (window.FX2.prepActs) window.FX2.prepActs(); if (window.FX2.prepFoe) window.FX2.prepFoe(); }
     },
     // フロリエルの2つの姿を、染めていない物と染めた物で用意する。染めは本物の染色の部品(DyedMonsterImage)に描かせた絵をそのまま使う
     async bakeFloriel() {
