@@ -1786,8 +1786,9 @@ const BEAT_QUEST_ROADS = Object.freeze({ 1: Object.freeze([
   Object.freeze({ ep: 10, pic: 'images/story-bg/bq4_bg_bell.webp', y: 0.7 }),
 ]) });
 const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8 }), 2: Object.freeze({ pic: 'images/story-bg/bq3_bg_beach.jpg', y: 0.75 }), 3: Object.freeze({ pic: 'images/story-bg/bq4_bg_gate.webp', y: 0.75 }), 4: Object.freeze({ pic: 'images/story-bg/forest_morning.jpg', y: 0.75 }) }); // 道の終わりに見える、次の章の入り口
-// 足もとの道は、その章の絵の下の真ん中から取る(第1章=麦畑の土・第2章=防波堤の石畳・第3章=砂浜・第4章=赤い町の石畳)
+// 足もとの道は、その章の絵の下の真ん中から取る(第1章=麦畑の土・第2章=防波堤の石畳・第3章=砂浜)。strip … 道だけを横長に描いた絵(第4章)。1枚で場所の幅を覆うので、同じ石が並んで見えない
 const BEAT_QUEST_ROAD_DIRT = Object.freeze({ 1: 'images/story-bg/bq_wheat_maze.jpg', 2: 'images/story-bg/bq2_spot_breakwater.jpg', 3: 'images/story-bg/bq3_bg_beach.jpg', 4: 'images/story-bg/bq4_bg_road.webp' });
+const BEAT_QUEST_ROAD_STRIP = Object.freeze({ 4: true });
 const BEAT_QUEST_ROAD_SEEN = { cleared: null }; // 前に地図で見た時のクリア(保存しない)。戦いから戻って増えていたら、色が戻る場面を出す
 const beatQuestRoadArt = new Map(); // key → Promise<url|null>
 const beatQuestRoadLoad = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
@@ -1805,8 +1806,8 @@ const beatQuestRoadBake = (pic, y, w, h, over, gray, flip = false, road = 1) => 
     x.drawImage(im, (W - iw) / 2, (H - ih) * y, iw, ih); x.setTransform(1, 0, 0, 1, 0, 0);
     // 足もとの道: どの場所でも同じ高さで続く。上のふちは草むらのようにぎざぎざにする
     if (dirt) {
-      const d = document.createElement('canvas'); d.width = W; d.height = Math.round(H * 0.25); const g = d.getContext('2d'), sw = dirt.naturalWidth * 0.3, sh = dirt.naturalHeight * 0.26, tw = d.height * sw / sh;
-      for (let i = 0; i * tw < W; i++) { g.save(); g.translate(i * tw + (i % 2 ? tw : 0), 0); g.scale(i % 2 ? -1 : 1, 1); g.drawImage(dirt, dirt.naturalWidth * 0.35, dirt.naturalHeight * 0.72, sw, sh, 0, 0, tw + 1, d.height); g.restore(); }
+      const d = document.createElement('canvas'); d.width = W; d.height = Math.round(H * 0.25); const g = d.getContext('2d'), strip = !!BEAT_QUEST_ROAD_STRIP[road], sx = strip ? 0 : dirt.naturalWidth * 0.35, sy = strip ? 0 : dirt.naturalHeight * 0.72, sw = strip ? dirt.naturalWidth : dirt.naturalWidth * 0.3, sh = strip ? dirt.naturalHeight : dirt.naturalHeight * 0.26, tw = d.height * sw / sh;
+      for (let i = 0; i * tw < W; i++) { g.save(); g.translate(i * tw + (i % 2 ? tw : 0), 0); g.scale(i % 2 ? -1 : 1, 1); g.drawImage(dirt, sx, sy, sw, sh, 0, 0, tw + 1, d.height); g.restore(); }
       g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.moveTo(0, d.height); g.lineTo(0, d.height * 0.22);
       // 左右のはしで同じ高さになる波(となりの道とつながる)
       for (let i = 0; i <= 60; i++) { const u = i / 60; g.lineTo(W * u, d.height * (0.22 + 0.05 * Math.sin(u * Math.PI * 6) + 0.025 * Math.sin(u * Math.PI * 22))); }

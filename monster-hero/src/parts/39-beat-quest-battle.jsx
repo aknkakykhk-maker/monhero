@@ -2570,7 +2570,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
 // 磨きの版の見た目(戦いの画面とフィニッシュ)。大きさは器の大きさ(cqw/cqh)で決めるので、横向きボタンで回しても同じ形になる
 const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main{display:flex;flex-direction:column;overflow:hidden;background:#3e2c1d}
-.bqp-field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:bqpf / size;background:#708364 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
+.bqp-field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:bqpf / size;background:linear-gradient(#efe4d052,#efe4d03d 45%,#5b43302e),#708364 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
 .bqp-field::after{content:'';position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#1b120ab0);pointer-events:none}
 .bqp-foe-art{position:absolute;right:0;top:max(74px,17cqh);width:70cqw;height:56cqh;filter:drop-shadow(0 10px 5px #1a120a66);transition:transform .35s ease-out;transform-origin:60% 80%}
 .bqp-foe-art img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
@@ -2611,7 +2611,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-next .all{flex:none;font:900 13px/1 var(--bq-serif);color:#ffd9b0}
 .bqp-next>div{flex:0 0 auto}
 .bqp-next small{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#ffd9bd;white-space:nowrap}
-.bqp-next>div>b{display:block;font:900 13px/1.25 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6.5em}
+.bqp-next>div>b{display:block;font:900 13px/1.25 var(--bq-serif);max-width:8.2em;text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere;line-height:1.15}
 .bqp-next strong{flex:none;font-size:16px;font-weight:900;color:#ffb59c;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bqp-next.now{top:auto;left:50%;bottom:4cqh;transform:translateX(-50%);max-width:94cqw;z-index:5;padding:9px 16px}
 .bqp-next.now>div>b{display:none}.bqp-next.now small{font-size:11px}.bqp-next.now strong{font-size:32px;line-height:1.1;color:#fff}.bqp-next.now img{width:44px;height:44px}.bqp-next.now .all{font-size:20px}

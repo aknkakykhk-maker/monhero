@@ -98,20 +98,20 @@ const STORY_BG_BQ0_MOTHER_SONG = "images/story-bg/bq0_mother_song.jpg?v=5588482e
 const STORY_BG_BQ0_BIRTHDAY_DOOR = "images/story-bg/bq0_birthday_door.jpg?v=ecc2e44a403a";
 const STORY_BG_BQ0_TOWN_SILENT = "images/story-bg/bq0_town_silent.jpg?v=e74301805ac4";
 // 第4章(2026-12-22・プログラムで描いた絵。描き方 docs/spec/BEAT_QUEST_SCENE_ART.md)
-const STORY_BG_BQ4_GATE = "images/story-bg/bq4_bg_gate.webp?v=2f1b1b598046";
-const STORY_BG_BQ4_YARD = "images/story-bg/bq4_bg_yard.webp?v=a4a04e6e2ceb";
-const STORY_BG_BQ4_INN = "images/story-bg/bq4_bg_inn.webp?v=7a4cac226a2d";
-const STORY_BG_BQ4_STAIRS = "images/story-bg/bq4_bg_stairs.webp?v=5dc28a091bea";
-const STORY_BG_BQ4_SQUARE = "images/story-bg/bq4_bg_square.webp?v=76caef04841a";
-const STORY_BG_BQ4_QUARRY = "images/story-bg/bq4_bg_quarry.webp?v=10c09bdf5fc8";
-const STORY_BG_BQ4_LEDGE = "images/story-bg/bq4_bg_ledge.webp?v=6db73c85c2f1";
-const STORY_BG_BQ4_FLUE = "images/story-bg/bq4_bg_flue.webp?v=7c150f08d4c7";
-const STORY_BG_BQ4_HUT = "images/story-bg/bq4_bg_hut.webp?v=66d9085d6577";
-const STORY_BG_BQ4_TOWER = "images/story-bg/bq4_bg_tower.webp?v=70e84ba06a32";
-const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=bfa2609037a1";
-const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=ceb1dfb54c46";
-const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=2a5e4e1c9e0b";
-const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=07ea6a71e45b";
+const STORY_BG_BQ4_GATE = "images/story-bg/bq4_bg_gate.webp?v=a07b99ad1ae2";
+const STORY_BG_BQ4_YARD = "images/story-bg/bq4_bg_yard.webp?v=c640ac3d1e0c";
+const STORY_BG_BQ4_INN = "images/story-bg/bq4_bg_inn.webp?v=1e08f2ed05f8";
+const STORY_BG_BQ4_STAIRS = "images/story-bg/bq4_bg_stairs.webp?v=62a2656c248c";
+const STORY_BG_BQ4_SQUARE = "images/story-bg/bq4_bg_square.webp?v=28a463f83a75";
+const STORY_BG_BQ4_QUARRY = "images/story-bg/bq4_bg_quarry.webp?v=4779a3513768";
+const STORY_BG_BQ4_LEDGE = "images/story-bg/bq4_bg_ledge.webp?v=061a3756eacf";
+const STORY_BG_BQ4_FLUE = "images/story-bg/bq4_bg_flue.webp?v=6910b8b0b569";
+const STORY_BG_BQ4_HUT = "images/story-bg/bq4_bg_hut.webp?v=30711ccb06c8";
+const STORY_BG_BQ4_TOWER = "images/story-bg/bq4_bg_tower.webp?v=714818ec1381";
+const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=eac660ece0cb";
+const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=95aaa86ad9b7";
+const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=38ced0af634e";
+const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=86fbdbcb969e";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,

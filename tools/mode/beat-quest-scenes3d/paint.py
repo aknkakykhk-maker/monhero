@@ -21,7 +21,7 @@ m1, m2 = fbm(150, 4)[..., None], fbm(34, 3)[..., None]; flat = 1-.75*np.clip(1-d
 e = np.sqrt(sum(cv2.Sobel(n[..., i], -1, 1, 0, ksize=3)**2+cv2.Sobel(n[..., i], -1, 0, 1, ksize=3)**2 for i in range(3))); lum = cv2.GaussianBlur(p.mean(2), (0, 0), .8); e2 = np.hypot(cv2.Sobel(lum, -1, 1, 0, ksize=3), cv2.Sobel(lum, -1, 0, 1, ksize=3)); L = np.clip(e*.62-.28, 0, 1)*.75+np.clip(e2*1.1-.22, 0, .6)*.5; L = cv2.GaussianBlur(L, (0, 0), .7)*np.clip(.8+.35*fbm(26, 2), .15, 1.2); L = np.clip(L*LINE*.8, 0, .7)[..., None]
 bright = np.clip((lum[..., None]-.05)*3, 0, 1); p = p*(1-L*bright)+p*np.array([.30, .36, .46], np.float32)*L*bright
 # 5) 第3章の明るさと色へ: 影を紫みに持ち上げ、色の強さをおさえる
-y = p.mean(2, keepdims=True); p = y+(p-y)*SAT; sh = np.clip(1-y*2.2, 0, 1)**1.5; p = p+sh*np.array([.045, .026, .036], np.float32); p = np.clip(p, 0, 1.2); p = p-.05*np.sin(2*np.pi*np.clip(p, 0, 1))*.6
+y = p.mean(2, keepdims=True); p = y+(p-y)*SAT; sh = np.clip(1-y*2.0, 0, 1)**1.3; p = p+sh*np.array([.07, .046, .050], np.float32); hot = np.clip(c.max(2, keepdims=True)-.93, 0, .07)/.07*np.clip((c.max(2, keepdims=True)-c.min(2, keepdims=True))*1.6, 0, 1); bl = cv2.GaussianBlur((c*hot).astype(np.float32), (0, 0), W/70)+.6*cv2.GaussianBlur((c*hot).astype(np.float32), (0, 0), W/26); p = 1-(1-np.clip(p, 0, 1))*(1-np.clip(bl*.75, 0, .8)); p = np.clip(p, 0, 1.2); p = p-.03*np.sin(2*np.pi*np.clip(p, 0, 1))*.6
 TG = [float(v) for v in sys.argv[6].split(',')] if len(sys.argv) > 6 else None # 第3章の [明るさ, 彩度] へ寄せる
 if TG:
     for _ in range(4): m = np.clip(p, 0, 1).mean(); p = np.clip(p, 1e-4, 1.3)**(np.log(TG[0])/np.log(m))
