@@ -612,6 +612,8 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 @keyframes cpsHop{0%{transform:none}38%{transform:translateY(-15px) scale(1.09)}76%{transform:translateY(2px) scale(.985)}100%{transform:none}}
 .cps-pop{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#fff8e0cc 30%,#ffe9a866 58%,#ffe9a800);animation:cpsPop1 .6s ease-out .12s both}
 @keyframes cpsPop1{0%{transform:scale(.3);opacity:0}35%{opacity:1}100%{transform:scale(1.05);opacity:0}}
+/* 戦術カードの「かけらになりました」は、数の枠のすぐ下に(一覧の下だと、小さい画面で送らないと見えない) */
+.cps-result:not([data-wide]):has(.cps-hero[data-tactic])>.cps-rest{order:1}
 /* 戦術カードの札(NEW・かけら+1・枚数)は、カードの下の1行に */
 .cps-under{display:flex;height:18px;margin-top:3px;align-items:center;justify-content:center;gap:5px}.cps-under>:is(.cps-tag,.cps-count){position:static}
 /* 戦術カードは枠が四角でない(種類ごとに出っ張りの形がちがう)。四角い縁・影・照りをやめ、光は絵の輪郭に沿わせる */
