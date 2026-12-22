@@ -401,6 +401,33 @@ ${L} [data-player-rank-gain] .mh-prxb>div:first-child>span:first-child,${L} [dat
 ${L} [data-rhythm-result-actions]{padding:5px 10px!important}${L} [data-rhythm-result-actions] .mhg-plate,${L} [data-rhythm-result-actions] .mhg-plate:not(.thin){min-height:46px!important}}`, ' and (max-height:600px)')}
 `; };
 
+// ==== 入口(モード選び)の下 ====
+// 上の舞台の絵(ソロライブ)はそのまま。下は、よく使う2つ(フリーマッチ・ダンジョン)を金の縁の大きい板に、残りを鉄の縁の板にする。大きい板の右には円盤石がのぞく
+const refreshBeatTopCss = () => { const T = `${RFB_H} main[data-rhythm-mode-select]`, W = ['[data-rhythm-multi-free]', '[data-rhythm-mode-dungeon]'], N = ['[data-rhythm-mode-private]', '[data-rhythm-mode-ranking]'], G = `${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] [data-mode-v2-group] `; return `
+${T}{background:${RFB_ST} 0 0/240px,#2a2152!important;color:#f6f0ff}${T} [data-mode-v2-body]{background:linear-gradient(#1a1436a0,#0d0a1fe0)!important}
+${T}>header{background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
+${T}>header h2{${RFB_CARVE}}${rfbOf(`${T}>header `, ['[data-rhythm-back]', '[data-rhythm-orientation-toggle]'])}{color:#efe8ff!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
+${T} [data-mode-v2-group]{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)!important;gap:7px 8px!important}
+${T} [data-mode-v2-group]>h2{grid-column:1/-1;margin:0!important;font-size:12px!important;letter-spacing:.06em;color:#ffe09a!important;text-shadow:0 1px 2px #000}
+${rfbOf(G, [...W, ...N])}{position:relative;overflow:hidden;color:#f6f0ff!important;text-align:left}
+${rfbOf(G, W)}{padding:4px 40px 9px 10px!important;min-height:72px!important;${rfbPlate('#5b4fa0', 150, 40, 'gold')}}
+${rfbOf(G, N)}{padding:3px 8px 6px!important;min-height:70px!important;${rfbPlate('#463a80', 60, 20, 'iron')}}
+/* 大きい板の右端に、円盤石がのぞく */
+${rfbOf(G, W, '::after')}{content:""!important;display:block!important;position:absolute!important;inset:4px 4px 9px auto!important;width:42px!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;opacity:1!important;transform:none!important;animation:none!important;background:url('images/home-refresh/ui/disc-face.webp') 0 50%/86px 86px no-repeat!important;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%);filter:drop-shadow(-2px 1px 2px #000a);box-shadow:none!important}
+${G}.mhms-card .mhms-mark{display:none!important}${rfbOf(G, ['.mhms-card .mhms-ico::before', '.mhms-card[data-rhythm-mode-dungeon] .mhms-ico::before'])}{background-color:#ffe09a!important}
+${G}.mhms-card b{color:#fff!important;font-style:normal!important;font-size:16px!important;line-height:1.15!important;${RFB_CARVE}}${G}.mhms-card small{color:#d9d0f6!important;font-weight:700!important;line-height:1.2!important;text-shadow:0 1px 2px #000c}
+/* 助手のひとことと、出す・出さない */
+${T} [data-rhythm-mode-assistant-line]{border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92;clip-path:${rfbCut(7)}}
+${rfbOf(`${T} `, ['[data-rhythm-mode-toggle-art]', '[data-rhythm-mode-toggle-comment]'])}{border-radius:0!important;color:#efe8ff!important;font-size:11px!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
+${rfbOf(`${T} `, ['[data-rhythm-mode-toggle-art]', '[data-rhythm-mode-toggle-comment]'], '[aria-pressed=false]')}{color:#a79bd0!important;filter:brightness(.72)}
+/* 道具の列 */
+${T} [data-mode-v2-dock]{gap:5px!important;border:0!important;background:none!important}
+${T} [data-mode-v2-dock]>button{border:0!important;border-radius:0!important;color:#e6defc!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(6)}}
+${T} [data-mode-v2-dock]>button:active,${G}.mhms-card:active{filter:brightness(.86)}
+@media(max-width:359px){${rfbOf(G, W)}{padding-right:28px!important}${rfbOf(G, W, '::after')}{width:28px!important}${G}.mhms-card b{font-size:14px!important}}
+@media(orientation:landscape){${rfbOf(G, [...W, ...N])}{min-height:62px!important}}[data-mh-view-rotation="true"] ${G.replace(RFB_H, '').replace('[data-mh-refresh] ', '')}.mhms-card{min-height:62px!important}
+`; };
+
 // ==== 曲えらびの円盤を回す(2026-12-22 社長「ゆっくり回す」) ====
 // 選んだ曲の円盤だけを、試聴が流れている間だけ回す。ランクの字と縁は回らない。
 // 回さない時: 端末の「動きを減らす」/ 軽量モード / 描く回数・画質の「省電力」/ 曲の音量0 / 電池が残り2割以下で充電していない時
@@ -426,7 +453,7 @@ const ensureRefreshBeatCss = () => {
     const V = { gold: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#2a1c08' }, iron: { rim: ['#cfc6f2', '#8d80c4', '#4b4180', '#a99ddb'], under: '#130c33', w: 2 }, main: { rim: ['#fff8dc', '#ffe08a', '#a86f1c', '#fff0b8'], under: '#6b430f', line: '#8a5510' }, sel: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' }, key: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' } };
     const vars = Object.entries(V).map(([k, o]) => `--rbt-${k}:${refreshBeatFrame({ ...o, T: RFB_PLATES[k][0], c: RFB_PLATES[k][1] })}`).concat(Object.entries(RFB_MARKS).map(([k, p]) => `--rfm-${k}:${refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${p}</svg>`)}`)).join(';');
     const el = document.createElement('style'); el.id = 'mh-refresh-beat-css';
-    el.textContent = (`${RFB_H} main[data-rhythm-demo-home],${RFB_H} [data-rhythm-result]{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    el.textContent = (`${rfbOf(`${RFB_H} `, ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]'])}{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(el);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 };
