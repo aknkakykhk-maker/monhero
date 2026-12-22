@@ -19,6 +19,7 @@
   r = 5; G.A += 45; tech('A', 'sk-0414', '超モッチ砲', 'wise', 50, { hit: 1, dmg: 368, p: 58 });
   row({ ev: 'ko', side: 'B', i: 0, name: 'ゴウリキ' }); row({ ev: 'end', winner: 'A', reason: 'ko' });
   window.__boutLog = L; window.__boutGuts = { 'sk-0401': 24, 'sk-0293': 19, 'sk-0405': 21, 'sk-0297': 30, 'sk-0404': 26, 'sk-0292': 23, 'sk-0403': 25, 'sk-0299': 36, 'sk-0414': 50 };
+  if (window.__boutDist) { const q = L.slice(0, 3), g = L[3].guts; [0, 1, 2, 3].forEach((k) => q.push({ ...L[3], d: k, to: k, guts: g }, { ...L[3], ev: 'charge', d: k })); window.__boutLog = [...q, ...L.slice(-1)]; } // 4つの間合いを並べて見る(--dist)
   // 技の札に出す命中(見本の値)
   window.__boutPct = { もんた: 81, もちき: 78, ぺろりん: 71, さくら吹雪: 70, モッチ砲: 66, 超モッチ砲: 58, キック: 68, でこぴん: 64, アッパー: 58, のびーるパンチ: 55, 大でこぴん: 41 };
 })();

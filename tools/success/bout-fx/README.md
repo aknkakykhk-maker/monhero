@@ -13,3 +13,5 @@ python3 tools/success/bout-fx/bout-video.py <出す先> <動画.mp4> <se-bt2 の
 - 1行の長さ(`msaStepMs`)・当たる瞬間(`hitMs`)・ライフとガッツは、本物の値をそのまま使う
 - カメラの値は、場の要素の `--cam-x` `--cam-y`(px)`--cam-z`(倍率)。原点は 横50%・足元の高さ。強さ s の層は `translate(x·s, y·s) scale(1+(z−1)·s)`
 - 場の反応は `data-fx`(hit / big / miss / ko / win)と、`BoutArena` の `cheer(強さ1〜4, ms)`・`setHud(値)`
+
+- `bout-show.js` = 技ごとの演出(溜め・光線・当たり・見せ場の背景)。`bout-shoot.js … --dist` = 4つの間合いを順に見る記録
