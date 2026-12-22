@@ -83,11 +83,14 @@ const small = [
   ['have-dodge', '回避のカードがある', ['guardKind.回避'], 'ハム', 'カードの中から緑の風が吹き出し、ハムがひらりと宙返りして飛び出す', 'g-dodge'],
   ['have-big', '大技が手にある', ['bigInHand'], 'ドラゴン', 'カードの中からドラゴンの頭と燃える爪が、わくを破って飛び出してくる'],
   ['have-area', '全体攻撃が手にある', ['areaInHand'], 'ウンディーネ', 'カードの中から大波があふれ出し、波の上にウンディーネ', 'reach-all'],
-  ['have-breeder', 'ブリーダーのカードがある', ['breederInHand', 'breederN'], 'あつ', 'あつが2枚のカードを指ではさみ、得意げに見せる。カードは白く光るだけ'],
+  ['have-breeder', 'ブリーダーのカードがある', ['breederInHand'], 'あつ', 'あつが1枚のカードを指ではさみ、得意げに見せる。カードは白く光るだけ'],
+  ['two-breeder', 'ブリーダーのカードが2枚以上', ['breederN'], 'きき', 'ききが両手に1枚ずつカードを持ち、顔の横で交差させて構える。2枚とも白く光るだけ', 'have-breeder'],
   ['breeder-unused', 'まだブリーダーのカードを出していない', ['breederUnused'], 'きゅうこ', 'きゅうこが伏せたカードに手を置き、出すかどうか考えている', 'b-hold'],
   // ---- 条件: 場・守るとき ----
   ['my-alive', '味方の残り', ['myAlive'], 'モッチー', 'モッチーとライガーとピクシーが背中合わせで円陣を組む'],
   ['foe-alive', '相手の残り', ['foeAlive'], 'ナーガ', '霧の向こうに、目だけ光るナーガ・ジョーカー・ワームの影が3つ並ぶ'],
+  ['my-alive-1', '味方が残り1体', ['myAlive.1'], 'モッチー', '夕暮れの闘技場に1体だけ残ったモッチーが、足をふんばって前をにらむ。まわりに仲間はいない', 'my-alive'],
+  ['foe-alive-1', '相手が残り1体', ['foeAlive.1'], 'ナーガ', '晴れていく霧の中に、ナーガだけが1体ぽつんと立ち、追いつめられて後ずさる', 'foe-alive'],
   ['winning', '勝っている', ['koDiff.勝っ'], 'ライガー', 'ライガーが岩の上で勝ちほこって遠ぼえする。金の紙ふぶき'],
   ['losing', '負けている', ['koDiff.負け'], 'デュラハン', '雨の中、デュラハンが折れた剣を杖にして、それでも立ち上がろうとする'],
   ['field-mine', '自分の全体カードがある', ['field.自分の'], 'モッチー', '足もとに青い光の輪が大きく広がり、その中でモッチーが元気に跳ねる'],
@@ -190,7 +193,10 @@ const sheets = (list, size) => {
   const n = size === 'big' ? 4 : 9;
   const mine = list.filter((a) => a.size === size);
   const first = FIRST[size].map((id) => mine.find((a) => a.id === id)).filter(Boolean);
-  const rest = mine.filter((a) => !first.includes(a));
+  // 残りは、同じ助手の絵が同じ画像に集まるように並べる(1枚の中で顔をそろえやすく、1枚に出る人数も減る)。モンスターが主役の絵は表の順のまま
+  const PEOPLE = ['みゅあ', 'きき', 'ももすけ', 'あつ', 'きゅうこ', 'ソラシド', 'えるびん', 'ドラ'];
+  const seat = (a) => (PEOPLE.indexOf(a.who) + 1 || 99);
+  const rest = mine.filter((a) => !first.includes(a)).map((a, i) => [a, i]).sort((x, y) => seat(x[0]) - seat(y[0]) || x[1] - y[1]).map(([a]) => a);
   const all = [...first, ...rest]; const out = [];
   for (let i = 0; i < all.length; i += n) out.push({ name: `tactic-${size === 'big' ? '4' : '9'}-${String(out.length + 1).padStart(2, '0')}`, size, cols: size === 'big' ? 2 : 3, arts: all.slice(i, i + n) });
   return out;

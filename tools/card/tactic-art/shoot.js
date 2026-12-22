@@ -55,7 +55,7 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
     }, { css: opt('--css', ''), on, cols: Number(opt('--cols', 0)) });
     if (size.startsWith('rot')) { for (let i = 0; i < 80 && !(await page.$('[data-mh-view-rotation]')); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')) || document.querySelector('button[aria-label="トップ画面へ進む"]'); if (b) { b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); } }); await page.waitForTimeout(400); } await page.evaluate(() => applyForcedRotation(true)); await page.waitForSelector('[data-mh-view-rotation="true"]', { state: 'attached', timeout: 10000 }); }
     const shot = async (name) => {
-      await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400); // 字と絵が出そろってから撮る
+      await page.evaluate(() => document.fonts.ready); if (name !== 'spot') await page.waitForTimeout(700); // 字と絵が出そろってから撮る(SR の場面は動いているので待たない)
       await page.evaluate(() => Promise.all([...document.querySelectorAll('#__t img')].filter((i) => i.getBoundingClientRect().top < innerHeight).map((i) => i.decode().catch(() => {}))));
       await page.screenshot({ path: path.join(OUT, `${name}-${size}-${on ? 'new' : 'now'}.png`) });
       const cut = await page.evaluate(() => [...document.querySelectorAll('#__t .tcc-body,#__t .tcc-top,#__t .tcr b')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.top < innerHeight && (e.classList.contains('tcc-body') ? e.scrollHeight - 1 > e.clientHeight && [...e.children].some((c) => c.getBoundingClientRect().bottom > r.bottom + 1) : e.scrollWidth > e.clientWidth + 1 || r.height > 58); }).map((e) => e.textContent.slice(0, 40)));
@@ -73,12 +73,24 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
       const a = await m();
       await page.evaluate(() => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6 } }, CARD_TACTIC_CARDS.map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); });
-      await page.waitForTimeout(1200); const b = await m();
-      const img = await page.evaluate(() => [...new Map([...document.querySelectorAll('#__t img')].filter((i) => { const r = i.getBoundingClientRect(); return i.naturalWidth && r.bottom > 0 && r.top < innerHeight; }).map((i) => [i.src, i.naturalWidth * i.naturalHeight * 4 / 1048576])).values()].reduce((x, y) => x + y, 0));
-const pass = () => page.evaluate(async () => { const t = document.getElementById('__t'); for (let y = 0; y < t.scrollHeight; y += 260) { t.scrollTop = y; await new Promise((r) => setTimeout(r, 30)); } });
+      await page.waitForTimeout(3500); const b = await m();
+      const img = await page.evaluate(() => new Set([...document.querySelectorAll('#__t .tcc-pic')].filter((i) => { const r = i.getBoundingClientRect(); return i.style.backgroundImage && r.bottom > 0 && r.top < innerHeight; }).map((i) => i.style.backgroundImage)).size * 240 * 192 * 4 / 1048576);
+const pass = (step = 260) => page.evaluate(async (step) => { const t = document.getElementById('__t'); for (let y = 0; y < t.scrollHeight; y += step) { t.scrollTop = y; await new Promise((r) => setTimeout(r, 30)); } }, step);
       await pass();
-      const d = await m(); await cdp.send('HeapProfiler.collectGarbage'); const e0 = await m(); await pass(); const e = await m();
-      console.log(`${size} ${on ? '新' : '今'}${opt('--css', '') && ' + ' + opt('--css', '')}: 様式 ${((d.RecalcStyleDuration - b.RecalcStyleDuration) * 1000).toFixed(0)} 配置 ${((d.LayoutDuration - b.LayoutDuration) * 1000).toFixed(0)} / 開く ${((b.TaskDuration - a.TaskDuration) * 1000).toFixed(0)}ms / 下まで送る ${((d.TaskDuration - b.TaskDuration) * 1000).toFixed(0)}ms・2回目 ${((e.TaskDuration - e0.TaskDuration) * 1000).toFixed(0)}ms(CPU 4分の1)/ JS ${(e.JSHeapUsedSize / 1048576).toFixed(1)}MB / 見えている絵 ${img.toFixed(1)}MB`);
+      const d = await m(); await cdp.send('HeapProfiler.collectGarbage'); const i0 = await m(); await page.waitForTimeout(3000); const i1 = await m(); const idle = (i1.TaskDuration - i0.TaskDuration) * 1000 / (i1.Timestamp - i0.Timestamp);
+      const len = await page.evaluate(() => document.getElementById('__t').scrollHeight); const net = (x, y) => ((y.TaskDuration - x.TaskDuration) * 1000 - idle * (y.Timestamp - x.Timestamp)).toFixed(0);
+      const e0 = await m(); await pass(); const e = await m();
+ await page.evaluate(() => { document.getElementById('__t').scrollTop = 0; }); await page.waitForTimeout(900); const g = await m();
+      if (argv.includes('--trace')) { // 送る時に何に時間を使っているか(種類ごとの合計)
+        const evs = []; cdp.on('Tracing.dataCollected', (x) => evs.push(...x.value)); await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline', transferMode: 'ReportEvents' });
+        await pass(80); const end = new Promise((r) => cdp.once('Tracing.tracingComplete', r)); await cdp.send('Tracing.end'); await end;
+        const main = (evs.find((x) => x.name === 'Commit') || {}).tid; const sum = {}; evs.filter((x) => x.ph === 'X' && x.tid === main).forEach((x) => { const k = sum[x.name] = sum[x.name] || [0, 0]; k[0] += x.dur / 1000; k[1]++; });
+        console.log(on ? '新' : '今', Object.entries(sum).sort((x, y) => y[1][0] - x[1][0]).slice(0, 16).map(([k, [t, n]]) => `${k} ${t.toFixed(0)}ms/${n}`).join(' | '));
+      }
+      else await pass(80);
+      const h = await m();
+      console.log(`一覧の長さ ${len}px・何もしない時 ${idle.toFixed(0)}ms/秒・差し引き: 初回 ${net(b, d)} 2回目 ${net(e0, e)} ゆっくり ${net(g, h)}`);
+      console.log(`${size} ${on ? '新' : '今'}${opt('--css', '') && ' + ' + opt('--css', '')}: 様式 ${((d.RecalcStyleDuration - b.RecalcStyleDuration) * 1000).toFixed(0)} 配置 ${((d.LayoutDuration - b.LayoutDuration) * 1000).toFixed(0)} / 開く ${((b.TaskDuration - a.TaskDuration) * 1000).toFixed(0)}ms / 下まで送る ${((d.TaskDuration - b.TaskDuration) * 1000).toFixed(0)}ms・2回目 ${((e.TaskDuration - e0.TaskDuration) * 1000).toFixed(0)}ms / ゆっくり ${((h.TaskDuration - g.TaskDuration) * 1000).toFixed(0)}ms(CPU 4分の1)/ JS ${(e.JSHeapUsedSize / 1048576).toFixed(1)}MB / 見えている絵 ${img.toFixed(1)}MB`);
       await ctx.close(); return;
     }
     if (only.includes('list')) { await page.evaluate((ids) => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${(innerWidth > innerHeight || document.querySelector('[data-mh-view-rotation="true"]')) ? 6 : 3},minmax(0,1fr))`, gap: 6 } }, ids.map((id) => c(CardTacticFace, { key: id, card: cardTacticOf(id), small: true, onClick() {} })))); }, PICK); await shot('list'); }

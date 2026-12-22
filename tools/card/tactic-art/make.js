@@ -89,6 +89,7 @@ ARTS.forEach((a, i) => {
   if (!a.scene.includes(a.who)) bad.push(`場面の文に主役の名前が無い: ${a.id}`);
 });
 Object.entries(REF).concat([['カード', 'card-battle/l/001.jpg'], ['カード', `card-battle/l/${KYUBI}.jpg`]]).forEach(([n, f]) => { if (!fs.existsSync(path.join(ROOT, 'monster-hero/images', f))) bad.push(`手本の絵が無い: ${n} ${f}`); });
+SHEETS.forEach((x) => { if (x.arts.length !== x.cols * x.cols) bad.push(`マスが余る画像: ${x.name}(${x.arts.length}つ)`); });
 const CAT = { cond: '条件', base: '基本', breeder: 'ブリーダー', monster: 'モンスター' };
 const few = ARTS.filter((a) => !a.alt), fewSheets = [...sheets(few, 'big'), ...sheets(few, 'small')];
 const count = (s, z) => s.filter((x) => x.size === z).length;
@@ -98,7 +99,7 @@ const listMd = () => `# 戦術カードの絵の一覧(246枚 → ${ARTS.length}
 
 | まとめ方 | 絵の数 | 4つの画像 | 9つの画像 | 画像の合計 |
 | --- | --- | --- | --- | --- |
-| **ア 意味ごとに1つ(推奨)** | ${ARTS.length} | ${count(SHEETS, 'big')}枚 | ${count(SHEETS, 'small')}枚 | **${SHEETS.length}枚** |
+| **ア 意味ごとに1つ(社長の決め・12/22)** | ${ARTS.length} | ${count(SHEETS, 'big')}枚 | ${count(SHEETS, 'small')}枚 | **${SHEETS.length}枚** |
 | イ 近い意味は同じ絵 | ${few.length} | ${count(fewSheets, 'big')}枚 | ${count(fewSheets, 'small')}枚 | **${fewSheets.length}枚** |
 
 - 段違い(ライフ1割〜9割など)は、どちらの案でも同じ絵。段の数字は枠のほうで大きく出す
@@ -116,7 +117,7 @@ const promptMd = () => `# 戦術カードの絵 第1便(2枚)
 <!-- tools/card/tactic-art/plan.js から作っている。作り直し: node tools/card/tactic-art/make.js -->
 
 社長へ: 1つずつ、ぽっけの新しい会話に、囲みの中をそのまま貼ってください(絵の添付は要りません)。
-この2枚の質を見てから、残りの${SHEETS.length - 2}枚をどう頼むかを決めます。
+残りの${SHEETS.length - 2}枚は PROMPTS-2.md。この2枚の質を見て、文を直してから渡します。
 
 ## 1. 4つの1枚(大きく見せる絵)
 
@@ -131,6 +132,16 @@ ${prompt(SHEETS.find((s) => s.size === 'small'))}
 \`\`\`
 `;
 const READY = ARTS.map((a) => a.id).filter((id) => ['s', 'l'].every((d) => fs.existsSync(path.join(ROOT, 'monster-hero/images/card-tactics', d, `${id}.webp`))));
+const REST = SHEETS.filter((x) => x !== SHEETS.find((s) => s.size === 'big') && x !== SHEETS.find((s) => s.size === 'small'));
+const restMd = () => `# 戦術カードの絵 残り${REST.length}枚
+
+<!-- tools/card/tactic-art/plan.js から作っている。作り直し: node tools/card/tactic-art/make.js -->
+
+**まだ渡さない。** 第1便の2枚の質を見て、頼み方(tools/card/tactic-art/make.js の prompt)を直してから渡します。直すと、ここの${REST.length}枚の文も全部いっしょに変わります。
+渡す時は、1つずつ、ぽっけの新しい会話に、囲みの中をそのまま貼ります(絵の添付は要りません)。
+
+${REST.map((x, i) => `## ${i + 1}. ${x.name}(${x.arts.length}つ・${[...new Set(x.arts.map((a) => a.who))].join('・')})\n\n\`\`\`\n${prompt(x)}\n\`\`\``).join('\n\n')}
+`;
 // ゲーム側の対応表: 絵の id → 当てはまるカード(種類か、カード1枚)
 const partSrc = () => `// ===== 戦術カードの絵の対応表 =====
 // tools/card/tactic-art/plan.js から作っている(手で直さない)。作り直し: node tools/card/tactic-art/make.js
@@ -143,7 +154,7 @@ const CARD_TACTIC_ART_BY_CARD = Object.freeze(Object.fromEntries(Object.entries(
 const CARD_TACTIC_ART_READY = Object.freeze(${JSON.stringify(READY)});
 const cardTacticArtOf = (card) => (card ? CARD_TACTIC_ART_BY_CARD[card.id] || CARD_TACTIC_ART_BY_CARD[card.g] || null : null);
 `;
-const outs = [[path.join(DOC, 'LIST.md'), listMd()], [path.join(DOC, 'PROMPTS-1.md'), promptMd()], [PART, partSrc()]];
+const outs = [[path.join(DOC, 'LIST.md'), listMd()], [path.join(DOC, 'PROMPTS-1.md'), promptMd()], [path.join(DOC, 'PROMPTS-2.md'), restMd()], [PART, partSrc()]];
 outs.forEach(([f, s]) => {
   if (CHECK) { if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== s) bad.push(`作り直し忘れ: ${path.relative(ROOT, f)}(node tools/card/tactic-art/make.js)`); } else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); }
 });
