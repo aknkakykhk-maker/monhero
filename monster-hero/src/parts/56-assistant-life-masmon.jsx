@@ -2035,7 +2035,8 @@ function AssistantMasmonRoomPet({ id, h, life }) {
   const petMonH = t ? assistantMasmonMon(t.monster) : null;
   const petColorsH = t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean) ? t.dye.colors : null;
   const petPx = Math.max(16, Math.round(size * Math.min(2, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
-  const petBakeKey = petColorsH && petMonH && plan ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
+  const doorDone = useRfLifeDoorDone();
+  const petBakeKey = petColorsH && petMonH && plan && doorDone ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
   const [petBakedUrl, setPetBakedUrl] = React.useState(null);
   React.useEffect(() => {
     if (!petBakeKey) return undefined;

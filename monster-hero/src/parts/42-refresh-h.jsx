@@ -169,40 +169,45 @@ const rfLifeLine = (t) => <span className="rfl-line">{String(t).split(/(?<=さ�
 //   新しい見た目の端末だけで鳴らす。鳴らしたら true(前の音を続けて鳴らすかを、呼ぶ側が見る)
 const RFL_SE = ['lf-door', 'lf-door-s', 'lf-makeup', 'lf-grab', 'lf-put', 'lf-poke', 'lf-hush', 'lf-gift', 'lf-love', 'lf-like', 'lf-soso'];
 const rfLifeSeOn = () => homeRefreshOn() && typeof SeKit !== 'undefined';
-const rfLifeSe = (name, at = 0, from) => { if (!rfLifeSeOn()) return false; SeKit.play(name, { scope: 'life', at, now: true, from }); return true; };
+const rfLifeSe = (name, at = 0, ok) => { if (!rfLifeSeOn()) return false; SeKit.play(name, { scope: 'life', at, now: true, ok }); return true; };
 const rfLifeSeOwn = () => (rfLifeSeOn() ? 'none' : undefined); // 自分の音を持つボタンの data-ui-se。共通のボタンの音と重ねない
 // 贈れた時(保存が済んでから): 渡した音 → 0.8秒後に好みの反応。2人に贈った時は、1人でも好きなら「好き」、そうでなく1人でも苦手なら「苦手」。
 //   仲良し度・友情Lvが上がった時の音は、Lvの演出の側で鳴らす(あとで出ることがあるので、ここには置かない)
 const rfLifeSeGift = (likes) => { if (rfLifeSe('lf-gift')) rfLifeSe(likes.includes('like') ? 'lf-love' : likes.includes('bad') ? 'lf-soso' : 'lf-like', 800); };
 let rflDoorEnd = 0; // 扉が開き終わる時刻。仲直りの音は扉のあとに
-// 扉: 家の組み立てで画面が混むあいだは閉じたまま待ち、落ち着いたら(描き直しが2回続けて50ms以内で来たら)絵と音を同時に始める。待つのは長くても0.8秒。
-//   それでも音の用意が遅れたら、遅れた分だけ途中から鳴らして絵に合わせる。終わったら onDone。動きを減らす設定では扉が出ないので、待たず・鳴らさない
-const RFL_DOOR = { long: 1200, short: 400, wait: 800 };
+// 扉が開き終わったか。8部屋のマスモンの染色(1秒以上かかる計算)は、扉のあとに始める(同時だと扉の絵も音も止まる)。前の見た目ではいつも true
+const rflDoorGate = { done: false, subs: new Set() };
+const rfLifeDoorDone = (v) => { if (rflDoorGate.done === v) return; rflDoorGate.done = v; rflDoorGate.subs.forEach(f => f(v)); };
+const useRfLifeDoorDone = () => {
+  const [v, set] = React.useState(rflDoorGate.done);
+  React.useEffect(() => { set(rflDoorGate.done); rflDoorGate.subs.add(set); return () => { rflDoorGate.subs.delete(set); }; }, []);
+  return v || !rfLifeSeOn();
+};
+// 扉(2026-12-22 窓口の決め): 閉じたまま少し待ち、画面が落ち着いたら(描き直しが2回続けて50ms以内で来たら)絵と音を同時に始める。待つのは長くても0.3秒。
+//   間に合わない時は、音なしで開けて先へ進む(途中から鳴らして追いつかない)。終わったら onDone。動きを減らす設定では扉が出ないので、待たず・鳴らさない
+const RFL_DOOR = { long: 1200, short: 400, wait: 300, late: 50 };
 const RfLifeDoor = ({ kind, onDone }) => {
   const ref = React.useRef(null);
   React.useEffect(() => {
     if (!rfLifeSeOn()) return undefined;
     const box = ref.current && ref.current.parentElement, anims = box && box.getAnimations && !assistantMasmonReducedMotion() ? box.getAnimations({ subtree: true }) : [];
-    const door = anims.find(a => a.effect && a.effect.target && a.effect.target.classList.contains('door'));
-    let live = true, raf = 0, done = null, last = 0, calm = 0, gone = false;
-    const end = (ms) => { done = setTimeout(() => { if (live) onDone(); }, ms); };
-    if (!door) { end(RFL_DOOR[kind]); return () => { live = false; clearTimeout(done); }; }
+    const door = anims.find(a => a.effect && a.effect.target && a.effect.target.classList.contains('door')), dur = RFL_DOOR[kind];
+    let live = true, raf = 0, done = null, from = 0, cap = null, last = 0, calm = 0, gone = false;
+    const end = () => { done = setTimeout(() => { if (live) onDone(); }, dur); };
+    if (!door) { end(); return () => { live = false; clearTimeout(done); }; }
     anims.forEach(a => a.pause());
-    rflDoorEnd = Date.now() + RFL_DOOR.wait + RFL_DOOR[kind];
+    rflDoorEnd = Date.now() + RFL_DOOR.wait + dur;
     const open = () => {
-      if (!live || gone) return; gone = true; cancelAnimationFrame(raf); clearTimeout(cap);
-      anims.forEach(a => a.play());
-      door.ready.then(() => {
-        if (!live) return;
-        const late = () => Math.max(0, (performance.now() - door.startTime) / 1000);
-        rflDoorEnd = Date.now() + RFL_DOOR[kind] - late() * 1000; end(Math.max(0, RFL_DOOR[kind] - late() * 1000));
-        rfLifeSe(kind === 'long' ? 'lf-door' : 'lf-door-s', 0, late);
-      }).catch(() => end(RFL_DOOR[kind]));
+      if (!live || gone) return; gone = true; cancelAnimationFrame(raf); clearTimeout(cap); clearTimeout(stuck);
+      const inTime = calm >= 2 && performance.now() - from <= RFL_DOOR.wait;
+      anims.forEach(a => a.play()); rflDoorEnd = Date.now() + dur; end();
+      if (inTime) door.ready.then(() => { if (live) rfLifeSe(kind === 'long' ? 'lf-door' : 'lf-door-s', 0, () => performance.now() - door.startTime <= RFL_DOOR.late); }).catch(() => {});
     };
-    const cap = setTimeout(open, RFL_DOOR.wait);
-    const step = (t) => { if (!live || gone) return; calm = last && t - last <= 50 ? calm + 1 : 0; last = t; if (calm >= 2) open(); else raf = requestAnimationFrame(step); };
+    const stuck = setTimeout(open, 1500); // 描き直しが来ない時も、必ず開ける
+    const step = (t) => { if (!live || gone) return; if (!from) { from = performance.now(); cap = setTimeout(open, RFL_DOOR.wait); } // 扉が画面に出た時から数える
+      calm = last && t - last <= 50 ? calm + 1 : 0; last = t; if (calm >= 2) open(); else raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
-    return () => { live = false; cancelAnimationFrame(raf); clearTimeout(cap); clearTimeout(done); };
+    return () => { live = false; cancelAnimationFrame(raf); clearTimeout(cap); clearTimeout(stuck); clearTimeout(done); };
   }, [kind]);
   return <i ref={ref} hidden/>;
 };

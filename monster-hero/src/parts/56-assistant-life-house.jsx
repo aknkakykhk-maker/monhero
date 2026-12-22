@@ -1358,6 +1358,8 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   //   この部品はゲームの起動時から置かれていて、閉じているあいだは何も描かない。開くたびに決める(起動時に1回だけ決めていたので、
   //   開いたときには演出が終わっていて出なかった・2026-11-08 オクリモノ3が見つけた assistant-life-browser-check ⑩)
   const openNow = !!(st.open && st.loaded);
+  // 扉の音だけは、開く前に読んでおく(開いてから読むと、その日の最初の扉に間に合わず音なしになる)。ゲームを開いて落ち着いてから1回
+  React.useEffect(() => { if (!rfLifeSeOn()) return undefined; const t = setTimeout(() => SeKit.load(['lf-door', 'lf-door-s']), 5000); return () => clearTimeout(t); }, []);
   React.useEffect(() => {
     if (!openNow) { setIntro(null); return undefined; }
     if (rfLifeSeOn()) SeKit.load(RFL_SE); // 助手ライフの音を先に読む
@@ -1371,7 +1373,8 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
       if (kind === 'long') { try { storeSet(ASSISTANT_LIFE_INTRO_KEY, day, false); } catch {} }
       if (!rfLifeSeOn()) setTimeout(() => { if (alive) setIntro(null); }, kind === 'long' ? 1200 : 400); // 新しい見た目では、扉が開き終わった時に消す(RfLifeDoor)
     })();
-    return () => { alive = false; rfLifeSeStop(); }; // 助手ライフを閉じたら、鳴っている音も止める
+    const late = setTimeout(() => rfLifeDoorDone(true), 2500); // 扉が出なかった時も、必ず先へ進む
+    return () => { alive = false; clearTimeout(late); rfLifeDoorDone(false); rfLifeSeStop(); }; // 助手ライフを閉じたら、鳴っている音も止める
   }, [openNow]);
   React.useEffect(() => { if (typeof assistantLifeRelTick === 'function') { try { void assistantLifeRelTick(); } catch {} } if (typeof ASSISTANT_LIFE_REL_STORE !== 'undefined') void ASSISTANT_LIFE_REL_STORE.load().then(() => { try { ASSISTANT_LIFE_STORE.emit(); } catch {} }); }, []); // 前の日からのけんかは朝4時までに仲直り(rel.jsx)
   React.useEffect(() => { if (roomId) setNote(''); }, [roomId]); // 別の部屋を開いたら前の一言を消す(ミハリ L13)
@@ -1822,8 +1825,8 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
         {scene && <AssistantLifeScene key={scene.key} scene={scene} look={look} watchLeft={unwatched.length} nextSlot={(() => { try { return `${assistantLifeSlotAt().to % 24}:00`; } catch (_) { return ''; } })()} canGive={canGive && itemsLeft > 0} noResult={typedHouse || typedFriends} onClose={() => { const sc = scene; setScene(null); const following = !!followAfterRef.current; showFollow(); if ((typedHouse || typedFriends || (uiV2 && roomId)) && sc && sc.before && !following) setAluResult({ ids: sc.ids, before: sc.before, title: sc.resultTitle }); }} onGive={openGive}/>}
         {dailyScene && typeof AssistantLifeDailySceneView === 'function' && <AssistantLifeDailySceneView plan={dailyScene.plan} place={dailyScene.place} look={look} slotId={dailyScene.slotId} slotLabel={dailyScene.slotLabel} onClose={() => { setDailyScene(null); setDailyKey(k => k + 1); }}/>}
         {intro && (
-          <button type="button" className="mhl-intro" data-assistant-life-intro={intro} data-ui-se={rfLifeSeOwn()} onClick={() => { setIntro(null); rfLifeSeStop(); }} aria-label="とばす">
-            <RfLifeDoor kind={intro} onDone={() => setIntro(null)}/>
+          <button type="button" className="mhl-intro" data-assistant-life-intro={intro} data-ui-se={rfLifeSeOwn()} onClick={() => { setIntro(null); rfLifeDoorDone(true); rfLifeSeStop(); }} aria-label="とばす">
+            <RfLifeDoor kind={intro} onDone={() => { setIntro(null); rfLifeDoorDone(true); }}/>
             {intro === 'long' && <div className="absolute inset-0 grid place-items-center" style={{ animation: 'mhlFade .3s ease-in .9s both' }}>
               <div className="text-center" style={{ animation: 'mhlIntroTitle .5s ease-out both' }}><p className="mhl-en">ASSISTANT LIFE</p><p className="mhl-ti" style={{ fontSize: 30 }}>助手ライフ</p></div></div>}
             <div className="door" style={{ left: 0, animation: `mhlDoorL ${intro === 'long' ? '.5s' : '.35s'} ease-in ${intro === 'long' ? '.35s' : '0s'} both` }}/>

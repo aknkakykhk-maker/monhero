@@ -10,7 +10,7 @@
 //   const h = SeKit.play('cb-hit1', { scope:'card' })  鳴らす。h.stop(秒) でその1本だけ止まる
 //   SeKit.play('cb-hit3', { scope:'card', at:240 })    240ミリ秒あとに鳴らす(止めれば鳴らない)
 //   SeKit.play('cb-hit1', { scope:'card', now:true }) 絵に合わせる音はこれ。付けないと 0.1秒遅れて鳴る(Tone の先読み)
-//   SeKit.play('lf-door', { from: () => 秒 })         絵が先に進んでいたら、その秒から鳴らして絵に追いつく(鳴らす直前に聞く)
+//   SeKit.play('lf-door', { ok: () => true か false }) 鳴らす直前に聞き、false なら鳴らさない(絵に間に合わなかった音を、後から鳴らさない)
 //   SeKit.stop('card')                                 その組を全部止める(0.12秒で小さくする)
 // ==================================================
 const SeKit = (() => {
@@ -36,7 +36,7 @@ const SeKit = (() => {
     const max = Number.isFinite(opts.max) ? Math.max(1, opts.max) : MAX;
     const same = live.filter((y) => y.scope === x.scope && y.on && now - y.on < COUNT_MS);
     for (let i = 0; i < same.length - max; i++) kill(same[i], FADE_SEC);
-    Promise.resolve(Audio_.fgPlaySeFile(srcOf(x.name), { db: opts.db, now: !!opts.now, at: opts.from, wanted: () => !x.dead })).then((p) => {
+    Promise.resolve(Audio_.fgPlaySeFile(srcOf(x.name), { db: opts.db, now: !!opts.now, wanted: () => !x.dead && (!opts.ok || opts.ok()) })).then((p) => {
       if (!p) { x.dead = true; drop(x); return; }
       if (x.dead) { p.stop(0); return; }
       x.player = p;
