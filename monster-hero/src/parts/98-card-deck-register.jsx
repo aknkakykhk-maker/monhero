@@ -43,7 +43,7 @@ const CARD_REG_COMBOS = Object.freeze([
 // 1枚を1文で(「倒せる相手 なら → 攻める」)。組み合わせの札にある物はその名前
 const cardRegRowText = (row) => {
   const combo = CARD_REG_COMBOS.find((x) => x.c === row.c && x.a === row.a);
-  if (combo) return `${combo.icon} ${combo.name}`;
+  if (combo) return homeRefreshOn() ? combo.name : `${combo.icon} ${combo.name}`;
   const c = cardTacticOf(row.c), a = cardTacticOf(row.a);
   if (row.c === 'any') return `いつでも → ${a ? a.line || a.name : '?'}`;
   return `${c ? c.line || c.name : '?'} → ${a ? a.line || a.name : '?'}`; // 一文(2026-10-31 案A)。条件は「〜とき」で終わる
@@ -118,7 +118,7 @@ const CardRegComboSheet = ({ tactics, where, title, onPick, onCustom, onClose })
                 return (
                   <button key={x.name} type="button" data-card-reg-combo={x.name} disabled={!ok} onClick={() => { Audio_.fgSe.tap(); onPick({ c: x.c, a: x.a, on: true }); }}
                     className={`rounded-xl border-2 p-2 text-left ${ok ? 'border-slate-600 bg-slate-800 active:scale-[.97]' : 'border-slate-800 bg-slate-900 opacity-50'}`}>
-                    <span className="block text-[20px] leading-none">{cardIconNode(x.icon, 20)}</span>
+                    {!homeRefreshOn() && <span className="block text-[20px] leading-none">{cardIconNode(x.icon, 20)}</span>}
                     <b className="mt-1 block text-[13px] font-black leading-tight text-white" style={JA_WRAP_STYLE}>{x.name}</b>
                     <small className="block text-[10px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{ok ? `${(cardTacticOf(x.c) || {}).name} ▶ ${(cardTacticOf(x.a) || {}).name}` : 'まだ持っていない戦術カードがいります(マーケットで引けます)'}</small>
                   </button>
@@ -145,12 +145,15 @@ const CardRegSecHead = ({ n, color, title, count, what }) => (
   </div>
 );
 // 行動カードを、いつ見るか(2026-10-31 社長「組み合わせ方がわからない」→「もし〜なら」の並び)。82 の行動カードの phase
+// 戦い方のアイコン。戦術カードのアイコンの絵がそろうまでは、今までの印(children)を出す
+const CardRegStyleIcon = ({ id, children }) => (homeRefreshOn() && CARD_TACTIC_ICON_READY ? <CardTacticStyleIcon id={id} size={40}/> : <span className="flex w-10 justify-center text-center text-[28px]">{children}</span>);
 const CARD_REG_WHEN = Object.freeze({ attack: '攻撃のときに見る', guard: '攻撃を受けたときだけ見る', guts: 'ガッツを置くときに見る', all: '' });
 // セットした戦術カードの並び(上から順に見る)。1行を「もし[条件] なら → [行動]」の2段で見せ、行のあいだに「当てはまらなければ、次へ」、
 //   いちばん下に「どれにも当てはまらなければ → 基本の型」(2026-10-31 社長 案A)。▲▼で並べかえ・✕で外す。賢さに数えないときは理由
 //   baseName … いま入っている基本の型(メイン)の名前 / rest … 基本の型の前に見る物(モンスターの枠は、ほかのモンスター・ブリーダーの手)
-const CardRegRows = ({ rows, why = [], onRows, baseName = '', rest = '' }) => (
+const CardRegRows = ({ db, rows, why = [], onRows, baseName = '', rest = '' }) => { const [see, setSee] = useState(null); return (
   <div className="mt-1.5">
+    {see && <CardTacticDetail card={see} onClose={() => setSee(null)}/>}
     {rows.map((r, i) => {
       const c = cardTacticOf(r.c), a = cardTacticOf(r.a);
       const combo = CARD_REG_COMBOS.find((x) => x.c === r.c && x.a === r.a);
@@ -162,7 +165,8 @@ const CardRegRows = ({ rows, why = [], onRows, baseName = '', rest = '' }) => (
             <div className="flex items-start gap-1.5">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-950 text-[11px] font-black text-amber-200">{i + 1}</span>
               <div className="min-w-0 flex-1 space-y-1">
-                {combo && <small data-card-reg-row-combo className="block text-[10px] font-black text-amber-200">{cardIconNode(combo.icon, 12)} {combo.name}</small>}
+                {combo && <small data-card-reg-row-combo className="block text-[10px] font-black text-amber-200">{!homeRefreshOn() && <>{cardIconNode(combo.icon, 12)} </>}{combo.name}</small>}
+                {homeRefreshOn() ? <div data-card-reg-row-pair><CardTacticPair db={db} row={r} onPress={setSee}/></div> : <>
                 <div data-card-reg-row-if className="flex items-center gap-1.5">
                   <span className="w-[34px] shrink-0 text-[11px] font-black text-sky-300">もし</span>
                   <span className="min-w-0 flex-1 rounded-lg bg-blue-700 px-2 py-1 text-[12px] font-black leading-snug text-white" style={JA_WRAP_STYLE}>{r.c === 'any' ? 'いつでも' : c ? c.line || c.name : '?'}</span>
@@ -171,6 +175,7 @@ const CardRegRows = ({ rows, why = [], onRows, baseName = '', rest = '' }) => (
                   <span className="w-[34px] shrink-0 text-[11px] font-black text-rose-300">なら→</span>
                   <span className="min-w-0 flex-1 rounded-lg bg-red-700 px-2 py-1 text-[12px] font-black leading-snug text-white" style={JA_WRAP_STYLE}>{a ? a.line || a.name : '?'}</span>
                 </div>
+                </>}
                 {when && <small data-card-reg-row-when className="block pl-[40px] text-[10px] font-bold text-slate-400">{`(${when})`}</small>}
               </div>
               <div className="flex shrink-0 flex-col items-center">
@@ -186,10 +191,10 @@ const CardRegRows = ({ rows, why = [], onRows, baseName = '', rest = '' }) => (
     })}
     {rows.length > 0 && (<>
       <p className="py-0.5 text-center text-[10px] font-black text-slate-400" style={JA_WRAP_STYLE}>{`↓ どれにも当てはまらなければ${rest}`}</p>
-      <div data-card-reg-row-base className="rounded-xl border border-amber-500/70 bg-amber-950/60 px-2 py-1.5 text-[12px] font-black text-amber-100">{`📘 基本の型${baseName ? `「${baseName}」` : ''}で打つ`}</div>
+      <div data-card-reg-row-base className="rounded-xl border border-amber-500/70 bg-amber-950/60 px-2 py-1.5 text-[12px] font-black text-amber-100">{`${homeRefreshOn() ? '' : '📘 '}基本の型${baseName ? `「${baseName}」` : ''}で打つ`}</div>
     </>)}
   </div>
-);
+); };
 // ③ モンスターを押した先(下から出る「◯◯の手」)。並べかえ・外す・入れる・ほかの2体にも同じ手・おすすめで入れる。下で3体を切りかえ
 const CardRegMonSheet = ({ db, deck, k, rows, max, why, name, counts, baseName = '', onRows, onSwitch, onClose, onAdd, onCopy, onAuto }) => {
   const m = deck && cardMonsterOf(db, deck.monsters[k]);
@@ -205,7 +210,7 @@ const CardRegMonSheet = ({ db, deck, k, rows, max, why, name, counts, baseName =
           </div>
           <button type="button" aria-label="閉じる" data-card-reg-mon-close onClick={onClose} className="self-start px-2 text-[22px] text-slate-400">✕</button>
         </div>
-        <CardRegRows rows={rows} why={why} onRows={onRows} baseName={baseName} rest="(攻撃のときは、ほかのモンスター・ブリーダーの手も見てから)"/>
+        <CardRegRows db={db} rows={rows} why={why} onRows={onRows} baseName={baseName} rest="(攻撃のときは、ほかのモンスター・ブリーダーの手も見てから)"/>
         {rows.length < max
           ? <button type="button" data-card-reg-add={k} onClick={() => { Audio_.fgSe.tap(); onAdd(); }} className="mt-1.5 w-full rounded-xl border-2 border-dashed border-sky-300/70 py-2 text-[12px] font-black text-sky-100">{`＋ ${name(k)}の戦い方を入れる`}</button>
           : CARD_FRAME_MAX_TEXT('mon', max) && <small className="mt-1 block text-center text-[10px] font-bold text-slate-400">{CARD_FRAME_MAX_TEXT('mon', max)}</small>}
@@ -337,18 +342,18 @@ const CardRegTemplateSheet = ({ db, deck, tactics, open, lv, aces, monName, onPi
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pb-3">
         <button type="button" data-card-reg-auto disabled={auto === 'run'} onClick={() => { Audio_.fgSe.tap(); runAuto(); }}
           className="mh-button w-full rounded-2xl border-2 border-dashed border-sky-300 bg-sky-950/60 py-3 text-[14px] font-black text-sky-50 disabled:opacity-60" style={JA_WRAP_STYLE}>
-          {auto === 'run' ? '4つの型を、試しに戦わせています…' : `🎲 おまかせ(4つの型を試しに${CARD_REG_AUTO_GAMES}戦ずつ戦わせて、1番勝った型で組む)`}
+          {auto === 'run' ? '4つの型を、試しに戦わせています…' : `${homeRefreshOn() ? '' : '🎲 '}おまかせ(4つの型を試しに${CARD_REG_AUTO_GAMES}戦ずつ戦わせて、1番勝った型で組む)`}
         </button>
         {CARD_REG_STYLES.map((s) => {
           const f = cardRegApplyStyle(s, tactics, open);
           const rows = [...[0, 1, 2].flatMap((mi) => f.mons[mi].slice(0, 1).map((r) => `${monName(mi)}: ${cardRegRowText(r)}`)), ...f.breeder.slice(0, 1).map((r) => `ブリーダー: ${cardRegRowText(r)}`)];
           return (
             <div key={s.id} data-card-reg-template={s.id} className="rounded-2xl border-2 border-white/15 bg-slate-900 p-2.5">
-              <b className="block text-[15px] font-black text-white">{cardIconNode(s.icon, 16)} {s.name}</b>
+              <b className="block text-[15px] font-black text-white">{!homeRefreshOn() && <>{cardIconNode(s.icon, 16)} </>}{s.name}</b>
               <small className="block text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{cardJaWrap(s.desc)}</small>
               <div className="mt-1.5 space-y-0.5">
                 {rows.map((x, i) => <div key={i} className="rounded-md bg-white/5 px-1.5 py-0.5 text-[11px] font-bold text-slate-100" style={JA_WRAP_STYLE}>{x}</div>)}
-                <div className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-100">{`📘 基本の型: ${(cardTacticOf(f.base[0]) || {}).name || ''}`}</div>
+                <div className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-100">{`${homeRefreshOn() ? '' : '📘 '}基本の型: ${(cardTacticOf(f.base[0]) || {}).name || ''}`}</div>
               </div>
               <button type="button" data-card-reg-template-pick={s.id} disabled={auto === 'run'} onClick={() => { Audio_.fgSe.tap(); onPick(f, `「${s.name}」で組みました`); }}
                 className="mh-button mh-button-primary mt-2 min-h-[40px] w-full rounded-xl text-[13px] font-black">これで組む</button>
@@ -508,14 +513,14 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
           {CARD_REG_STYLES.map((s, i) => (
             <button key={s.id} type="button" data-card-reg-style={s.id} onClick={() => { Audio_.fgSe.tap(); setStyleId(s.id); setDraft(cardRegApplyStyle(s, tactics, open)); }}
               className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left ${styleId === s.id ? 'border-amber-300 bg-amber-950/40' : 'border-slate-700 bg-slate-900'}`}>
-              <span className="w-10 text-center text-[28px]">{cardIconNode(s.icon, 28)}</span>
+              <CardRegStyleIcon id={s.id}>{cardIconNode(s.icon, 28)}</CardRegStyleIcon>
               <span className="min-w-0 flex-1"><b className="block text-[15px] font-black text-white">{s.name}{i === 0 && <span className="ml-1.5 rounded bg-emerald-600 px-1.5 text-[10px]">おすすめ</span>}</b>
                 <small className="block text-[11px] font-bold leading-snug text-slate-300" style={JA_WRAP_STYLE}>{cardJaWrap(s.desc)}</small></span>
             </button>
           ))}
           <button type="button" data-card-reg-style="custom" onClick={() => { Audio_.fgSe.tap(); setStyleId('custom'); setStep('custom'); }}
             className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-slate-500 bg-slate-900 p-3 text-left">
-            <span className="w-10 text-center text-[28px]">✏️</span>
+            <CardRegStyleIcon id="custom">{homeRefreshOn() ? <GameMark id="brush" size={28}/> : '✏️'}</CardRegStyleIcon>
             <span className="min-w-0 flex-1"><b className="block text-[15px] font-black text-white">自分で細かく決める</b><small className="block text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>3体それぞれに、戦術カードを1枚ずつセットします(今のセットから直せます)</small></span>
           </button>
           <p className="text-[11px] font-bold text-slate-400" style={JA_WRAP_STYLE}>選ぶと、持っている戦術カードから、その戦い方に合う物を3体それぞれに自動でセットします。次の画面で中身を見られます。</p>
@@ -538,7 +543,7 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
                     className={`flex min-h-[106px] flex-col rounded-xl border-2 p-1.5 text-left ${locked ? 'items-center justify-center border-dashed border-white/25 bg-slate-800/70 text-center' : c ? 'border-white/60 active:scale-[.97]' : 'items-center justify-center border-dashed border-amber-300/60 bg-slate-800/60 active:scale-[.97]'}`}
                     style={!locked && c ? { background: 'linear-gradient(160deg,#b45309,#7c2d12)' } : undefined}>
                     <small className="text-[10px] font-black text-amber-200">{i === 0 ? 'メイン' : `サブ${i}`}</small>
-                    {locked ? <><span className="text-[20px]">🔒</span><small className="text-[10px] font-black text-slate-300">{lockAt ? `ランク${lockAt}で` : ''}</small></>
+                    {locked ? <>{homeRefreshOn() ? <GameMark id="lock" size={24}/> : <span className="text-[20px]">🔒</span>}<small className="text-[10px] font-black text-slate-300">{lockAt ? `ランク${lockAt}で` : ''}</small></>
                       : c ? <><b className="mt-0.5 block text-[14px] font-black leading-tight text-white" style={JA_WRAP_STYLE}>{c.name}</b><small className="mt-auto line-clamp-3 text-[10px] font-bold leading-snug text-orange-50" style={JA_WRAP_STYLE}>{cardJaWrap(c.desc)}</small></>
                         : <b className="mt-1 text-[13px] font-black text-amber-100">＋ 選ぶ</b>}
                   </button>
@@ -550,7 +555,7 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
           <section data-card-reg-sec="breeder" className="rounded-2xl border-2 border-violet-400 bg-slate-900/90 p-2.5">
             <CardRegSecHead n="②" color="#a78bfa" title="ブリーダーの手" count={`${draft.breeder.length}枚 / 入れられる ${open.breeder}枚`}
               what="ブリーダーのカード・全体カードをいつ出すか、ガッツをどこに置くか。攻撃の番は③のあとに見ます。"/>
-            <CardRegRows rows={draft.breeder} why={uncounted.breeder} onRows={(a) => setRows('breeder', a)} baseName={(cardTacticOf(draft.base[0]) || {}).name || ''}/>
+            <CardRegRows db={db} rows={draft.breeder} why={uncounted.breeder} onRows={(a) => setRows('breeder', a)} baseName={(cardTacticOf(draft.base[0]) || {}).name || ''}/>
             {draft.breeder.length < open.breeder
               ? <button type="button" data-card-reg-add="breeder" onClick={() => { Audio_.fgSe.tap(); setSheet({ where: 'breeder', k: 'breeder' }); }} className="mt-1.5 w-full rounded-xl border-2 border-dashed border-violet-300/70 py-2 text-[12px] font-black text-violet-100">＋ ブリーダーの戦い方を入れる</button>
               : CARD_FRAME_MAX_TEXT('breeder', open.breeder) && <small className="mt-1 block text-center text-[10px] font-bold text-slate-400">{CARD_FRAME_MAX_TEXT('breeder', open.breeder)}</small>}
@@ -574,7 +579,7 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
             </div>
           </section>
           <button type="button" data-card-reg-template-open disabled={!deck} onClick={() => { Audio_.fgSe.tap(); setTpl(true); }}
-            className="mh-button min-h-[48px] w-full rounded-2xl border-2 border-amber-400 bg-amber-900/40 text-[14px] font-black text-amber-50 disabled:opacity-40">📋 おすすめの組み方・おまかせ</button>
+            className="mh-button min-h-[48px] w-full rounded-2xl border-2 border-amber-400 bg-amber-900/40 text-[14px] font-black text-amber-50 disabled:opacity-40">{homeRefreshOn() ? '' : '📋 '}おすすめの組み方・おまかせ</button>
           <button type="button" data-card-reg-trial-open disabled={!deck || !!issuesOf(deck).length} onClick={() => { Audio_.fgSe.tap(); setTrial(true); }}
             className="mh-button min-h-[48px] w-full rounded-2xl border-2 border-violet-400 bg-violet-900/60 text-[14px] font-black text-violet-50 disabled:opacity-40">{`▶ 試しに戦わせる(助手と${CARD_REG_TRIAL_GAMES}戦・よく働いたカード)`}</button>
         </>)}

@@ -324,8 +324,14 @@ ${RG} [data-card-kit]>div:last-child{text-align:center;color:#d3e2f2}
 ${RG} [data-card-kit-contents]{top:9px;right:10px;min-height:44px;border:2px solid transparent;border-radius:9px;color:#fff6dc;background:${rfStone('#41607f', 150, 40)}}
 ${rfLand('R [data-card-kit]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px}R [data-card-kit]>div:nth-child(2){grid-area:1/1/3/2;align-items:flex-start;justify-content:flex-start;gap:6px;margin:0}R [data-card-kit]>div:nth-child(2)>img{width:min(31.5%,84px)!important;height:auto}R [data-card-kit]>div:first-child{grid-area:1/2;min-height:0!important;padding:3px 0 2px!important;word-break:auto-phrase}R [data-card-kit]>div:last-child{grid-area:2/2;padding-bottom:46px;font-size:11px;text-align:left!important;word-break:auto-phrase}R [data-card-kit-contents]{top:auto!important;bottom:9px}')}
 ${rgTiny('R [data-card-kit]>div:first-child{font-size:12px!important;letter-spacing:-.05em}R [data-card-top="starter"]>.mh-screen-head h2{font-size:16px;letter-spacing:-.04em}R [data-card-top="starter"] .mh-button-primary{padding-inline:4px;font-size:13px;letter-spacing:-.05em}')}
+/* 戦術カードの一覧: 送った時に上に残る種類の札の地 */
+${RG}{--ct-bar:#0f1a2a}
+${rgTiny('R [data-card-tactics]>.mh-screen-head h2{font-size:13px;letter-spacing:-.05em}R [data-card-reg-step="custom"]>.mh-screen-head{flex-wrap:wrap}R [data-card-reg-step="custom"]>.mh-screen-head>div:first-of-type{flex-basis:108px}R [data-card-reg-step="custom"]>.mh-screen-head h2{font-size:16px}')}
+${RG} .tcd-side{border-color:#3a516b;background:#0f1a2a}
+${RG} [data-card-reg-row] .tcr b{letter-spacing:-.07em}
+@media(max-width:359px){${RG} [data-card-reg-row] .tcr b{font-size:10px;letter-spacing:-.1em}${RG} [data-card-reg-row] button:not(.tcr){min-width:34px}}
 /* デッキ登録の「戦い方」「登録」 */
-${RG} [data-card-reg]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-pvp="over"]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-reg-mon-copy].mh-button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-wrap:balance}
+${RG} [data-card-reg]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary):not(.mh-screen-head .mh-button),${RG} [data-card-pvp="over"]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-reg-mon-copy].mh-button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-wrap:balance}
 ${RG} [data-card-reg-row] button{min-width:38px;min-height:32px}
 ${RG} :is([data-card-reg-edit],[data-card-reg-aces-toggle]){min-height:44px;margin-block:-8px;padding-inline:6px}
 ${RG} [data-card-reg-smart]>div:first-child{flex-wrap:wrap;white-space:nowrap}
@@ -518,7 +524,9 @@ const refreshCardSeStop = (scope = 'card') => { if (homeRefreshOn()) SeKit.stop(
 // 攻撃の動きが始まってから、絵が当たる瞬間まで(ms)。当たりの音・数字・受ける動きをここにそろえる(今の見た目は、動きの長さの半分のまま)
 const refreshCardLead = (kind) => { const half = Math.round(cardMotionMs(kind) * 0.5); if (!homeRefreshOn()) return half; const sp = skillFxSpecOf(kind); return sp && Number.isFinite(sp.hit) ? Math.round(sp.hit) : half; };
 // 当たりの音。hits … この手の当たりと回復 / no … 攻めた技のカード(分からない時は null)/ at … 当たるまでの時刻。大きい当たりは頭に82msの吸い込みがあるので、その分早く鳴らす
-const refreshCardHitSe = (db, hits, no, at) => {
+// kind … 攻撃の動きの種類。属性の技に重ねる音は、下の表に「種類の頭 → 音の名前(audio/se-<名前>.mp3)」で足す
+const REFRESH_CARD_SE_ELEMENT = Object.freeze({});
+const refreshCardHitSe = (db, hits, no, at, kind = '') => {
   const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, Math.max(0, t)); };
   hits.forEach((h) => {
     if (h.heal) { put('heal', at); return; }
@@ -530,6 +538,8 @@ const refreshCardHitSe = (db, hits, no, at) => {
     if (tier === 'L') put('hit3', at - 82); else put(tier === 'M' ? 'hit2' : 'hit1', at);
   });
   names.forEach((t, n) => refreshCardSe(n, { at: t }));
+  const element = ['hit1', 'hit2', 'hit3'].some((n) => names.has(n)) ? REFRESH_CARD_SE_ELEMENT[String(kind || '').split('@')[0]] : null;
+  if (element) SeKit.play(element, { scope: 'card', at });
 };
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
 // 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)

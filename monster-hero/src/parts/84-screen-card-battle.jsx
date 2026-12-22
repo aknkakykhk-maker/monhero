@@ -1507,7 +1507,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       const put = evs.find((e) => e.t === 'use' || e.t === 'guard');
       if (put && !(shown && put.p === CARD_ME)) refreshCardSe(put.p === CARD_ME ? 'play' : 'foe');
       if (next.turn !== st.turn && next.winner === null) refreshCardSe('draw', { at: 420 });
-      if (hits.length) refreshCardHitSe(db, hits, deferred ? deferred.no : null, lead);
+      if (hits.length) refreshCardHitSe(db, hits, deferred ? deferred.no : null, lead, deferred ? deferred.mv.kind : '');
     }
     if (hits.length) later(() => {
       if (settings.damageNum !== 'OFF') setFx(hits); // ダメージの数字(オプション)。出さなくても音とライフは今までどおり
