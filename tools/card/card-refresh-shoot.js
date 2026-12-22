@@ -191,6 +191,7 @@ const openTop = async (page, goal = '[data-card-top="top"]') => {
       reg3: async () => { await go.reg2(); await click('[data-card-reg-style="custom"]', '[data-card-reg-step="custom"]'); },
       reg3b: async () => { await go.reg3(); await page.evaluate(() => { document.querySelector('[data-card-reg]>.mh-scroll').scrollTop = 9999; }); },
       tactics: async () => { await go.reg(); await click('[data-card-reg-list]', '[data-card-tactics]'); },
+      tacticssr: async () => { await go.tactics(); for (let i = 0; i < 12; i++) { const y = await page.evaluate(() => { const e = [...document.querySelectorAll('[data-card-tactics] button')].find((x) => /^SR/.test((x.innerText || '').trim())); if (e) { e.scrollIntoView({ block: 'center' }); return true; } const s = document.querySelector('[data-card-tactics]>.mh-scroll'); if (s) s.scrollTop += 900; return false; }); await page.waitForTimeout(300); if (y) break; } },
       regcombo: async () => { await go.reg3(); await page.evaluate(() => { const b = document.querySelector('[data-card-reg-row-remove]'); if (b) b.click(); }); await page.waitForTimeout(300); await click('[data-card-reg-add="breeder"]', '[data-card-reg-combos]'); },
       regpick: async () => { await go.regcombo(); await click('[data-card-reg-custom]'); await page.waitForTimeout(500); },
       regpair: async () => { await go.regmon(); await click('[data-card-reg-mon-sheet] .tcr', '[data-card-tactic-detail]'); },
