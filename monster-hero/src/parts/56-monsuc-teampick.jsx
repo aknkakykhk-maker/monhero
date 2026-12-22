@@ -305,7 +305,7 @@ function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, mem
 //   上に「編成の合計」の表: 効果ごとに1行(アイコン・名前・合計と上限のゲージ・効いている子の顔)。行を押すと説明と1体ずつの値が開く。
 //   「効果ごと/モンスターごと」の切り替え。合計の数え方は芯と同じ: 1つだけ効く効果(msxTpOneOnly)はいちばん大きい1体、それ以外は足し合わせ。
 //   上限は表(CAP)の v。組(group)の上限は、同じ組の効果を合わせた合計で見る。言葉は画面の用語(型の名前・「重複」は出さない)
-const msxEfNum = (AT, id, x) => { const a = AT.BY_ID[id]; return a && a.k === 'mul' && a.u === '倍' ? (x - 1) * 100 : x; };
+const msxEfNum = (AT, id, x) => { const a = AT.BY_ID[id]; return a && a.k === 'mul' && a.u === '倍' ? (x - 1) * 100 : typeof AT.showOf === 'function' ? AT.showOf(id, x) : x; }; // showOf … 体力の2つは本当に効く数にする
 const msxEfText = (AT, id, x) => {
   const a = AT.BY_ID[id]; if (!a) return '';
   if (a.k === 'on') return 'あり';
@@ -340,7 +340,7 @@ function MsxTeamEffects({ members, onClose }) {
     const total = one ? msxEfNum(AT, id, best) : rows.reduce((t, r) => t + msxEfNum(AT, id, r.v), 0);
     return { id, d: g.d, one, rows, total };
   }).sort((x, y) => y.rows.length - x.rows.length || String(x.d.name).localeCompare(String(y.d.name), 'ja'));
-  const capOf = (id) => { const c = AT && AT.CAP ? AT.CAP[id] : null; return c && Number.isFinite(c.v) ? c : null; };
+  const capOf = (id) => { const c = AT && AT.CAP ? AT.CAP[id] : null; return c && Number.isFinite(c.v) && !(AT.SHOW_MUL && AT.SHOW_MUL[id]) ? c : null; }; // 体力の2つは上限で止まらない
   const groupTotal = (grp) => list.filter((e) => { const c = capOf(e.id); return c && c.group === grp; }).reduce((t, e) => t + e.total, 0);
   const face = (mi, dim) => { const m = members[mi]; return <span key={mi} className={`msx-ef-fc${dim ? ' dim' : ''}`}><MsxMonFace species={m.species} colors={m.colors}/></span>; };
   return (
