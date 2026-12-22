@@ -168,7 +168,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     'void main(){if(vA.z<0.0)discard;float k=vB.x;vec4 c=mix(uGround,uAir,k);float in_=vA.y-abs(vA.x);float side=vB.y;'+
     // 帯の傾きで明るさが変わる。流れる光のうねり(位置は動かさない)
     'vec3 n=normalize(vN);float d=clamp(dot(n,normalize(vec3(-0.35,0.86,0.42))),0.0,1.0);float wave=0.5+0.5*sin(vA.z*0.011+uTime*0.0052+vA.x/max(1.0,vA.w)*1.7);'+
-    'vec3 col=c.rgb*c.rgb*0.30+c.rgb*(0.30+0.66*d)+c.rgb*0.28*wave*wave;float x=vA.x/max(0.5,vA.y);'+
+    'vec3 col=c.rgb*c.rgb*0.55+c.rgb*(0.22+0.52*d)+c.rgb*0.22*wave*wave;float x=vA.x/max(0.5,vA.y);'+
     'col+=vec3(1.0)*0.13*smoothstep(0.22,0.0,abs(x+0.55));col*=1.0-0.30*smoothstep(0.35,1.0,x)*(1.0-k*0.4);float a=c.a;'+
     // 縁の光(幅は画面で一定)と、空中の白い芯
     'float rim=clamp(2.7-in_,0.0,1.0);col=mix(col,mix(vec3(0.80,0.90,1.0),vec3(1.0,0.93,0.98),k),rim*0.85);a=max(a,rim*0.95);'+
@@ -177,9 +177,9 @@ const rhythmCreateStage3d=(gl,host)=>{
     'if(side>0.001){vec3 under=c.rgb*(0.30+0.32*side);col=mix(col,under,step(0.02,side));col=mix(col,c.rgb*1.25,smoothstep(0.80,1.0,side));a=0.92;}'+
     'float flow=pow(0.5+0.5*sin(vA.z*0.0235-uTime*0.0125+sin(x*2.4+vA.z*0.004)*1.3),6.0)*(1.0-x*x);col+=mix(vec3(0.45,0.78,1.0),vec3(1.0,0.62,0.86),k)*flow*0.50;'+
     // 押さえている間だけ、手元から奥へ光の玉がさかのぼる(離すと uState.x が 0 になって切れる)
-    'float climb=fract(vA.z/420.0-uTime/360.0);float up_=uState.x*pow(climb,5.0)*exp(-vA.z/900.0)*(1.0-0.6*x*x);col=mix(col,vec3(1.0),up_*0.75);a=min(1.0,a+up_*0.4);'+
-    'if(side<0.02)a*=clamp(in_*1.6,0.0,1.0);col+=vLit*0.22;float head=uState.x*exp(-max(0.0,vA.z)/260.0);col=mix(col,vec3(1.0),head*0.30);a=min(1.0,a+head*0.25);'+
-    'col*=1.0-uState.z*0.55;a*=uState.w*clamp(0.25+vY*5.0,0.0,1.0);gl_FragColor=vec4(min(col,vec3(1.0))*a,a);}';
+    'float climb=fract(vA.z/420.0-uTime/360.0);float up_=uState.x*pow(climb,5.0)*exp(-vA.z/900.0)*(1.0-0.6*x*x);col=mix(col,vec3(1.0),up_*0.50);a=min(1.0,a+up_*0.4);'+
+    'if(side<0.02)a*=clamp(in_*1.6,0.0,1.0);col+=vLit*0.07;float head=uState.x*exp(-max(0.0,vA.z)/260.0);col+=c.rgb*head*0.55;col=mix(col,vec3(1.0),head*0.10);a=min(1.0,a+head*0.25);'+
+    'a=max(a,0.88*step(0.001,uState.y));col*=1.0-uState.z*0.55;a*=uState.w*clamp(0.25+vY*5.0,0.0,1.0);gl_FragColor=vec4(min(col,vec3(1.0))*a,a);}';
 
   // ── 光の部品(粒・輪・柱・星・波)。1回の命令でまとめて置く。どれも足し算 ──
   //   aI0=(x, 地上のy, 持ち上げpx, 種類)  aI1=(横の大きさpx, 縦の大きさpx, 回転, 形の値)  aI2=色と濃さ
@@ -517,7 +517,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     lights[at*4]=lane;lights[at*4+1]=1/Math.max(.02,rhythmProjectionScale(yr));lights[at*4+2]=high;lights[at*4+3]=power;
     lightRgb[at*3]=color[0];lightRgb[at*3+1]=color[1];lightRgb[at*3+2]=color[2];
   };
-  const GROUND_LIGHT=[.36,.78,1],AIR_LIGHT=[1,.42,.78],GOLD_TOP=[1,.97,.82],GOLD_SIDE=[1,.70,.28],SKY_TOP=[.86,1,1],SKY_SIDE=[0,.70,.86],GREY=[.58,.64,.72],GREY_SIDE=[.28,.33,.41],WHITE=[1,1,1];
+  const GROUND_LIGHT=[.36,.78,1],AIR_LIGHT=[1,.42,.78],GOLD_TOP=[1,.97,.82],GOLD_SIDE=[1,.70,.28],SKY_TOP=[.86,1,1],SKY_SIDE=[0,.70,.86],LINK_TOP=[.94,.985,1],LINK_SIDE=[.45,.86,1],GREY=[.58,.64,.72],GREY_SIDE=[.28,.33,.41],WHITE=[1,1,1];
   const laneOf=(ratio,yr)=>((ratio-.5)/rhythmProjectionScale(yr)+.5)*LANES;
   const api={
     get ready(){return ready&&!host.lost();},
@@ -610,6 +610,8 @@ const rhythmCreateStage3d=(gl,host)=>{
       const c=o.failed?GREY:rgb(o.top),s=o.failed?GREY_SIDE:rgb(o.side);
       addSlab(raw.x,raw.y,raw.w/2,raw.lift,o.h,o.thick||.4,o.glow||0,c,s,o.alpha,o.press||0,1);
     },
+    // 同時押しをつなぐ線。x0〜x1 は板の端どうし(カメラを通す前の位置)
+    link(x0,x1,y,alpha,h){if(x1>x0+1)addSlab((x0+x1)/2,y,(x1-x0)/2,0,h,.35,.5,LINK_TOP,LINK_SIDE,alpha,0,0);},
     // 地上の物が終わったところ・フレームの終わりで呼ぶ。積んだ板を描き切る
     flush(){if(layerAir&&finale>0)drawFinale();for(const q of airHold)addFx(...q);airHold.length=0;flushFx(false);flushSlabs(true);},
     // 叩いた光(描き手の枠から、残っている間毎コマ呼ばれる)
