@@ -196,7 +196,9 @@ const seed = () => {
     // バトルへ戻って∞を切る(モンビーからは切れない仕様なので、いったん戻る)
     // ★前は曲えらびの「←」で戻っていたが、その先は HOME になっていて(2026-10-03 から)、AUTO のボタンが無いのを「切れた」と数えていた。
     //   ④と同じ道(帯 → 詳細 → バトルへ)で戻り、AUTO を押して、出ている表示が ∞ でなくなることを見る(2026-12-22)
-    await pressWhenReady('周回の帯', () => document.querySelector('[data-quick-run-progress] button'));
+    // 帯は押すたびに開け閉めする。④で開いたまま残っていれば押さない
+    await appears('[data-quick-run-progress] button');
+    if (!(await page.evaluate(() => !!document.querySelector('[data-quick-run-progress-detail]')))) await pressWhenReady('周回の帯', () => document.querySelector('[data-quick-run-progress] button'));
     await pressWhenReady('詳細の「バトルへ」', () => document.querySelector('[data-quick-run-progress-back]'));
     await pressAuto();
     const offLabel = await autoLabel();
