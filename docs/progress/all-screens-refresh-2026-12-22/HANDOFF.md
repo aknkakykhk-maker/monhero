@@ -2,15 +2,30 @@
 
 枝: `claude/all-screens-refresh-20261222`(PR はまだ・印は切)
 
-## いまの所
-- 社長OK: A組・E組(E1〜E4)・設定の頭の絵(残す。+0.5MB はこの画面だけの例外)
-- 2a9ef028 の検査: 458本中457本 OK。NG は assistant-life-home-layout(main でも落ちる)だけ
-- 品物の絵61枚は、立体で作り込んだ物に替えて入れた(d00f94b9)。道具は `tools/ui/item-models/`。リポジトリの外に venv を作り `pip install bpy==5.3.1`、`ITEM_OUT=<出力> PX=360 SPP=40 python items2.py <id …>`(1個 約25秒)→ `node small.js <出力> monster-hero/images/home-refresh/items`
-- 設定の中の画面はシツライくん(claude/settings-refresh-20261222)へ渡した
+## 入れた物(順番どおり。1組ごとに検査を通してから次へ)
+| 組 | 入れた版 | 検査 |
+| --- | --- | --- |
+| A組・E組・設定の頭の絵・品物の絵61枚・C組・B組 | cd020eec まで | 486本中485本 OK(残り1本は main でも落ちる assistant-life-home-layout-check) |
+| もらう演出(オイワイくん → 交代して オイワイくん2) | 400d25a6 | 475本 全部OK |
+| 設定まわり(シツライくん) | ebd4d9b6 | 477本中476本 OK。残り1本は直した(買えた時の札を `rewardFxBought` へ) |
+| 神殿(ギシキくん。魂格オーラと儀式の音まで) | 046cf4e4(6d10e961 は間違いがあるので使わない) | 478本 全部OK |
 
-## 残り
-1. 種族ごとの超越の実を、種族の色で描き分けるか(今は同じ絵)
-2. 各組(B・C・D・F・G・H・パック・もらう演出・設定)の取り込み。社長のOKが出た組から入れる(C組は dbcda4fc で完成・OK待ち)
-4. マーケット入口に「MFバトルカード」の板(スミズミくんの枝が main に入ってから)
-5. クラシックの戦いの最中(セイトンくんのタクティクスの形が決まってから)
-6. M/B管理から開いた「マスモンの画面」の石の混ざり(ミガキくんの data-msx-wood の案)・帰還の窓の枠(オチナイくん2)・ShrunkArt を <img> に替えるか(ナフダくんの RfbArt)
+## これから入れる物(社長OKは全部出ている)
+1. カード(タクジョウくん `claude/card-refresh-takujo-20261222`)…「入れてよい」先端の返事待ち。パック(パックくん)は別の枝
+2. ビート(キョクメンくん `claude/beat-screens-refresh-20261222`)… 直し4つとオプションが済んだ、まとまった先端を待つ。演奏中の画面は大型アプデと別なので入れない
+3. 助手ライフ(ヘヤくん `claude/refresh-life-20261222`)… 最後。ca6eb254 か、音まで入った先端
+4. 後から足す物: もらう演出の新しい音 / 神殿の強化の音
+
+毎回ぶつかるのは `42-refresh-stone.jsx` の `tag.textContent = (…)` の1行だけ。全部の組の `refresh…Css()` を残す。
+検査は `node tools/run-checks.js --changed --base <直前に検査が通った版>` で、変わった分だけ回せる。
+
+## 全部入った後
+1. 広い検査(CI の分)も手元で回す → ミハリの確認をまとめて1回 → `AGENTS.md`「PR とマージ」を読んで PR(印は切のまま・`ci-turn` を使う。先に main を取り込む)
+2. 重さ(iPhone 実機を含む)と、残っている重い決まり(`… *`・`:has()`)を見直す。印を入れる前まで
+3. マーケット入口に「MFバトルカード」の板(スミズミくんの枝が main に入ってから)
+4. クラシックの戦いの最中(セイトンくんのタクティクスの形が決まってから)
+5. M/B管理から開いた「マスモンの画面」の石の混ざり(ミガキくんの data-msx-wood の案)・帰還の窓の枠・種族ごとの超越の実の描き分け
+
+## 時々落ちる検査(1本で回すと通る)
+- `card/card-battle-browser-check.js` の⑲「まとめ」。main だけで回して比べてはいない
+- `boot/home-screen-guide-check.js`・`ui/home-refresh-layout-check.js`・`browser/feature-check.js`(混んだ時)

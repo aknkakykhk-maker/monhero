@@ -145,7 +145,7 @@ check('送り直しの入口がある', hasApp('const resendPendingRankingScores
 check('端末に残した記録を難易度ごとに拾う', hasApp("storeList('mh_rank_', false)"));
 check('モンビーの未送信キューも送り直す', hasApp('RHYTHM_RANKING_PENDING_KEY'));
 check('モンビーの記録は専用の送信を通す', hasApp("String(diff).startsWith('Rhythm-') ? sbInsertRhythmScore : sbInsertScore"));
-check('送れたぶんにだけ印を付けて書き戻す', hasApp('markLocalRankingEntriesSent(list, done)'));
+check('送れたぶんにだけ印を付けて書き戻す', hasApp('markLocalRankingEntriesSent(await storeGet(key, [], false), done)'));
 check('送り直しは insertResentRankingRow を通す(DBに「いま」を刻ませない)',
   hasApp('insertResentRankingRow(insert, row)')
     && hasApp('insertResentRankingRow(sbInsertRhythmScore, payload)')

@@ -9,7 +9,7 @@ const rfStone = (color, x = 0, y = 0, rim = RF_GOLD, top = '') => `${top}linear-
 const RF_POLISH = 'linear-gradient(#0b1512,#16241f)';
 const RF_GROOVE = 'inset 0 0 0 1.5px #0009,inset 0 0 0 2.5px #ffffff2b';
 const RF_CARVE = 'text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d';
-// 円盤石: 必ずゲームの円盤石(茶色の石に竜の紋。disc-icons/disc-stone-base.PNG の小さい写し)を使う。別の紋の円盤は描かない(2026-12-22 社長)
+// 円盤石: ゲームにある円盤石の絵を使う(ここは disc-icons/disc-stone-base.PNG の小さい写し)。別の紋の円盤は新しく描かない(2026-12-22 社長)
 const RF_DISC = 'url("images/home-refresh/ui/disc.webp")';
 // 円盤石の上に載せる光る印(印は 41-game-marks.jsx の形)。rfSeal は印だけなので、必ず rfSealOn で円盤石と重ねて敷く
 const rfSeal = (id, glow) => {
@@ -81,9 +81,11 @@ ${RF_H} .mh-mb-card .mh-monster-card-name{min-height:20px;padding:0;border:0;bac
 ${RF_H} .mh-mb-card>div:has(>.font-mono){order:9;display:flex;height:auto!important;min-height:26px;box-sizing:border-box;padding:3px 4px;border-radius:7px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
 ${RF_H} .mh-mb-card>div>.font-mono{font-size:17px}
 /* 絆: 磨いた溝にゲージ。数はその上に */
-${RF_H} .mhr-bond{position:relative;isolation:isolate;display:flex;width:100%;height:16px;align-items:center;justify-content:center;gap:3px;border-radius:5px;background:#0b1512;box-shadow:inset 0 1px 2px #000,0 0 0 1px #5d7168;color:#fff;font-size:11px;font-weight:900;line-height:1;text-shadow:0 1px 2px #000,0 0 2px #000;overflow:hidden}
+${RF_H} .mhr-bond{position:relative;isolation:isolate;display:flex;width:100%;height:16px;align-items:center;justify-content:center;gap:3px;border-radius:5px;background:#0b1512;box-shadow:inset 0 1px 2px #000,0 0 0 1px #5d7168;color:#fff;font-size:11px;font-weight:900;line-height:1;text-shadow:0 1px 2px #000,0 0 2px #000;white-space:nowrap;overflow:hidden}
 ${RF_H} .mhr-bond::before{content:"";position:absolute;z-index:-1;inset:1px auto 1px 1px;width:calc(var(--v)*(100% - 2px));border-radius:4px;background:linear-gradient(#ff9fc6 0 42%,#e0568f 42%)}
 ${RF_H} .mhr-bond small{font-size:10px;font-weight:700;color:#ffe0ee}
+${''/* 縦320: Lv1000 でも1行に入るよう、ハートを出さず、字の間を詰める */}
+@media (max-width:359px){${RF_H} .mhr-bond{gap:1px;font-size:10px}${RF_H} .mhr-bond>svg{display:none}${RF_H} .mhr-bond small{font-size:9px}}
 ${rfLand(`R .mh-mb-card{gap:2px;margin-bottom:4px;padding:2px 5px 4px}R .mh-mb-card>div:first-child:has(.mh-mb-art){height:80px}R .mh-mb-card>div:first-child:has(.mh-mb-art)::before,R .mh-mb-card .mh-mb-art{width:76px!important;height:76px!important;margin-left:-38px}R .mh-mb-card .mh-monster-card-name{min-height:17px;line-height:17px}R .mh-mb-card>div:has(>.font-mono){min-height:22px;padding:1px 4px}R .grid:has(>.mh-mb-card){row-gap:5px}`)}
 @media(max-width:359px){${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art){height:76px}${RF_H} .mh-mb-card>div:first-child:has(.mh-mb-art)::before,${RF_H} .mh-mb-card .mh-mb-art{width:70px!important;height:70px!important;margin-left:-35px}${RF_H} .mh-mb-card>div>.font-mono{font-size:15px}${RF_H} .mh-mb-card{padding-inline:3px}}
 
@@ -205,7 +207,7 @@ const rfFlatten = (rules) => {
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshECss() + refreshBCss() + refreshGCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshECss() + refreshBCss() + refreshSCss() + refreshDCss() + refreshGCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
     try { rfFlatten(tag.sheet.cssRules); } catch (_) { /* ばらせなくても、見た目は同じ */ }
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }

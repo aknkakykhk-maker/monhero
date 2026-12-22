@@ -69,12 +69,11 @@ function MasuSoulTraitsScreen({
         <ScreenHead title="魂格特性" accent="text-sky-200" onBack={closeScreen} backLabel="マスモン詳細へ戻る"
           note={<span className="text-[11px] font-black text-slate-300">{masu.name}</span>}
           right={<div className="text-right"><div className="text-[11px] font-black" style={{color:accent}}>{stageLabel}</div><div className="text-[10px] font-mono font-bold text-slate-400">Lv.{level}</div></div>}/>
-        <div data-soul-points className="shrink-0 grid grid-cols-3 gap-1.5 mb-2">
-          {homeRefreshOn()&&<RefreshMbStand mon={{base:ALL_PLAYER_MONSTERS[masu.baseId],masu}}/>}
+        {homeRefreshOn()?<RefreshTempleHead masu={sourceMasu} base={ALL_PLAYER_MONSTERS[sourceMasu.baseId]} tone={0} watch={spent+earned} sub={<>{stageLabel} ・ Lv <b>{level}</b></>} bigLabel="使える魂格P" big={available} chips={[['使った',spent],['もらった',earned]]}/>:<div data-soul-points className="shrink-0 grid grid-cols-3 gap-1.5 mb-2">
           <div className="rounded-xl border border-white/10 bg-sky-950/30 px-2 py-2 text-center"><div className="text-[10px] text-slate-400 font-black">未使用 魂格P</div><div className="text-lg font-black text-sky-300">{available}</div></div>
           <div className="rounded-xl border border-white/10 bg-violet-950/30 px-2 py-2 text-center"><div className="text-[10px] text-slate-400 font-black">使用済み</div><div className="text-lg font-black text-violet-300">{spent}</div></div>
           <div className="rounded-xl border border-white/10 bg-amber-950/30 px-2 py-2 text-center"><div className="text-[10px] text-slate-400 font-black">総獲得</div><div className="text-lg font-black text-amber-300">{earned}</div></div>
-        </div>
+        </div>}
         {inCurrentRoster?<div data-soul-trait-party-preview className="shrink-0 mb-2 rounded-xl border border-emerald-500/60 bg-emerald-950/20 px-3 py-2">
           <div className="flex items-center justify-between gap-2"><div className="text-[11px] font-black text-emerald-200">現在の編成セット内・合成後効果</div><div className="text-[10px] font-black text-slate-400">マスモン {rosterSoulMasus.length}体</div></div>
           <div className="mt-1 grid grid-cols-4 gap-1 text-center">
@@ -96,9 +95,9 @@ function MasuSoulTraitsScreen({
             const traitLevel=soulTraitLevel(masu,trait.id);
             const effect=soulTraitEffectValue(masu,trait.id);
             const maxed=Number.isFinite(trait.maxLevel)&&traitLevel>=trait.maxLevel;
-            return <button type="button" key={trait.id} data-soul-trait-card={trait.id} data-lv={traitLevel>0?'':undefined} onClick={()=>openTrait(trait)} className="w-full min-h-[72px] mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3 text-left active:scale-[.99]">
+            return <button type="button" key={trait.id} data-soul-trait-card={trait.id} data-lv={traitLevel>0?'':undefined} onClick={()=>openTrait(trait)} className="w-full min-h-[72px] mh-panel rounded-2xl border border-white/10 bg-slate-900 p-3 text-left active:scale-[.99]">{homeRefreshOn()&&<RefreshGainLight value={traitLevel}/>}
               <div className="flex items-start justify-between gap-2"><div className="min-w-0"><div className="text-[12px] font-black text-white">{trait.name}</div><div className="mt-0.5 text-[10px] font-bold leading-relaxed text-slate-400">{helpWrap(trait.desc)}</div></div><div className="shrink-0 text-right"><div className="text-[10px] font-black text-sky-300">{traitLevel>0?`Lv.${traitLevel}`:'未習得'}</div>{traitLevel>0&&<div className="text-[10px] font-mono font-black text-emerald-300">{formatSoulTraitEffect(trait,effect)}</div>}</div></div>
-              <div className="mt-2 flex items-center justify-between gap-2 text-[10px] font-black"><span className="text-slate-400">{trait.id==='coordination'?'習得':'1段階'} {trait.costPerLevel}P</span><span className={maxed?'text-amber-300':unlocked&&maxSoulTraitUpgradeLevels(masu,trait.id)>0?'text-sky-300':'text-slate-400'}>{maxed?'MAX':unlocked?(homeRefreshOn()?'強化できる':'タップして強化'):'閲覧のみ'}</span></div>
+              <div className="mt-2 flex items-center justify-between gap-2 text-[10px] font-black"><span className="text-slate-400">{trait.id==='coordination'?'習得':'1段階'} {trait.costPerLevel}P</span><span className={maxed?'text-amber-300':unlocked&&maxSoulTraitUpgradeLevels(masu,trait.id)>0?'text-sky-300':'text-slate-400'}>{maxed?'MAX':!unlocked?'閲覧のみ':!homeRefreshOn()?'タップして強化':maxSoulTraitUpgradeLevels(masu,trait.id)>0?'強化できる':'魂格Pが足りない'}</span></div>
             </button>;
           })}
           <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-bold leading-relaxed text-slate-400">魂格特性による総合力加算：使用済み魂格P {spent} × 10 = <b className="text-amber-300">+{spent*10}</b><br/>実戦での合成後効果・攻撃予測への反映は、戦闘接続時に同じ特性データから計算します。</div>
