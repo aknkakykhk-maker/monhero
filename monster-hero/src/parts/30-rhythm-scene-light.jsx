@@ -80,7 +80,10 @@ const rhythmCreateSceneLight=pen=>{
 // ===== 曲の終わり「月蝕」 =====
 // 段: am = ALL MARVELOUS / ae = ALL EXCELLENT / fc = FULL COMBO / clear = ふつうのクリア / fail = 失敗。押せばいつでも結果へ進む
 // 光の色は、結果の円盤石の縁にそろえる(虹 / 水色 / 金 / 色なしの白 / 灰色)。最後の 0.4 秒で、光が円盤石の止まる場所へ集まる(失敗は集まらずに沈む)
-const RHYTHM_FINALE_MS=Object.freeze({am:2600,ae:2200,fc:2000,clear:1350,fail:1650});
+// 長さ(ms)。前のお祝いは 1800、ふつうのクリアと失敗は 0(すぐ結果)だった。結果が出るのを1秒ほどより遅くしない(2026-12-22 社長の OK の条件)
+const RHYTHM_FINALE_MS=Object.freeze({am:2600,ae:2200,fc:2000,clear:1000,fail:1100});
+// ふつうのクリアと失敗は、同じ動きを早回しで見せる(何倍か)
+const RHYTHM_FINALE_PACE=Object.freeze({clear:1.35,fail:1.5});
 const RHYTHM_FINALE_TITLES=Object.freeze({fc:'FULL COMBO!',ae:'ALL EXCELLENT!!',am:'ALL MARVELOUS!!',clear:'CLEAR',fail:'FAILED'});
 const rhythmFinaleTierOf=result=>!result?'clear':result.cleared===false?'fail':rhythmCelebrateTierOf(result)||'clear';
 // 題の字。フルコンボ以上は今の字のまま、ふつうのクリアは白・失敗は灰色で落ちてくる
@@ -143,7 +146,7 @@ const rhythmCreateFinaleLight=pen=>{
   return {
     // still(動きを減らす設定・演出「最小」)では、判定線の光と輪を止めた形で出すだけ
     draw(tier,t,size,still,toDisc){
-      W=size.W;H=size.H;line=size.line;k=size.k;E=size.edges;const ms=RHYTHM_FINALE_MS[tier]||1500,g=.5*clamp(t/220);
+      W=size.W;H=size.H;line=size.line;k=size.k;E=size.edges;const pace=RHYTHM_FINALE_PACE[tier]||1,ms=(RHYTHM_FINALE_MS[tier]||1500)*pace;t*=pace;const g=.5*clamp(t/220);
       pen.ink(NIGHT);pen.fill(0,0,W,H,g*(tier==='fail'?1.35:1),g*(tier==='fail'?1.2:.8));
       if(still){const a=clamp(t/200)*clamp((ms-t)/300);pen.ink(inkOf(tier,0));pen.lens(0,W/2,line,W*.44,16*k,1,0,a);if(tier!=='fail'){const R=Math.min(W,H)*.3;pen.ink(STONE);pen.dot(3,W/2,midY(),R,R,a);pen.ink(inkOf(tier,0));pen.ring(0,W/2,midY(),R,R,5*k,5*k,a);}return;}
       if(tier==='fail')fail(t);else eclipse(tier,t,ms,rhythmFinaleGoal(W,H,toDisc));

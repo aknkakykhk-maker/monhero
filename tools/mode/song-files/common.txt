@@ -19696,7 +19696,7 @@ const rhythmBuildCanvasRenderer=()=>{
       light=sceneLight=null;
       if((options.light||options.sceneLight)&&backend==='webgl'&&typeof rhythmCreateLightPen==='function'){
         const pen=ctx.createLightPen(rhythmCreateLightPen);lightOptions.still=options.still===true;
-        if(pen&&options.light&&eclipse)light={pen,look:rhythmCreateHitLight(pen)};
+        if(pen&&options.light&&eclipse)light={pen,look:rhythmCreateHitLight(pen,rhythmLightLevel())};
         if(pen&&options.sceneLight)sceneLight={pen,look:rhythmCreateSceneLight(pen),finale:rhythmCreateFinaleLight(pen)};
       }
       rhythmAttachedSpriteStores.add(spriteStore);

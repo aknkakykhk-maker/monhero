@@ -7,14 +7,18 @@
 // ・光どうしは、重なるほど明るくなり、白く飛びきらない重ね方(スクリーン: 色 + 下×(1-色))。描く順番を気にしなくてよい。下を隠す物(暗い月など・solid のある色)だけは、ふつうの重ね方で描く
 // ・1コマぶんを配列にためて、1回の命令で描く(隠す物が間に入るときだけ、そこで分かれる)。使うのは叩いた時の光(30-rhythm-hit-light.jsx)と、サビ・曲の終わり(30-rhythm-scene-light.jsx)
 
-// ★公開の印(叩いた時の光・サビ・曲の終わりを1つで切り替える)。社長の合図まで偽。真にすると全員に出る
+// ★公開の印。社長の合図まで偽。真にすると全員に出る。ヘルプも一緒に切り替わる(RELEASE_FLAGS の rhythmLight・rhythmSceneLight)
+//   RHYTHM_LIGHT_RELEASE … 叩いた時の光 / RHYTHM_SCENE_LIGHT_RELEASE … サビと曲の終わり
 //   見比べ用の保存 mh_rhythm_light_v1: 'on' = 入 / 'off' = 切(前の描き方)/ 'hit' = 叩いた時の光だけ / 'scene' = サビと曲の終わりだけ / 未設定 = 公開の印のとおり
-const RHYTHM_LIGHT_RELEASE=false;
+//   'on2'・'hit2' は、叩いた時の光を「もっと派手」にした物(社長が選ぶまでの見比べ。30-rhythm-hit-light.jsx の RHYTHM_HIT_POWER)
+const RHYTHM_LIGHT_RELEASE=false,RHYTHM_SCENE_LIGHT_RELEASE=false;
 const RHYTHM_LIGHT_KEY='mh_rhythm_light_v1';
-const rhythmLightPreference=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem(RHYTHM_LIGHT_KEY):'';return v==='on'||v==='off'||v==='hit'||v==='scene'?v:'';}catch(e){return '';}};
-const rhythmLightSetPreference=value=>{const next=value==='on'||value==='off'||value==='hit'||value==='scene'?value:'';try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_LIGHT_KEY,next);else localStorage.removeItem(RHYTHM_LIGHT_KEY);}}catch(e){}return next;};
+const RHYTHM_LIGHT_VALUES=Object.freeze(['on','on2','off','hit','hit2','scene']);
+const rhythmLightPreference=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem(RHYTHM_LIGHT_KEY):'';return RHYTHM_LIGHT_VALUES.includes(v)?v:'';}catch(e){return '';}};
+const rhythmLightSetPreference=value=>{const next=RHYTHM_LIGHT_VALUES.includes(value)?value:'';try{if(typeof localStorage!=='undefined'){if(next)localStorage.setItem(RHYTHM_LIGHT_KEY,next);else localStorage.removeItem(RHYTHM_LIGHT_KEY);}}catch(e){}return next;};
 // part … 'hit'(叩いた時の光)/ 'scene'(サビと曲の終わり)
-const rhythmLightWanted=part=>{const v=rhythmLightPreference();return v?v==='on'||v===part:RHYTHM_LIGHT_RELEASE;};
+const rhythmLightWanted=part=>{const v=rhythmLightPreference().replace('2','');return v?v==='on'||v===part:part==='scene'?RHYTHM_SCENE_LIGHT_RELEASE:RHYTHM_LIGHT_RELEASE;};
+const rhythmLightLevel=()=>rhythmLightPreference().endsWith('2')?2:1;
 
 // 帯の断面。片側ぶんを [中心からの位置 0〜1, 白い芯, 主の色, 濃い色] で書く(反対側は同じ形)
 const RHYTHM_LIGHT_STRIPS=(()=>{
@@ -31,6 +35,7 @@ const RHYTHM_LIGHT_STRIPS=(()=>{
     both([[0,.12,.95,.25],[.44,0,.56,.46],[1,0,0,0]]),                                                                   // 8 細い炎(列を減らした 5)
     both([[0,.95,.5,.2],[.5,.8,.6,.3],[.82,.2,.5,.4],[1,0,0,0]]),                                                        // 9 白く熱い面(幅いっぱいに白く、ふちだけ色)
     both([[0,.95,1,0],[.26,.42,1,0],[.6,.02,.98,0],[.84,0,.62,0],[1,0,0,0]]),                                            // 10 色の濃い棒(まん中が白く光る管)
+    both([[0,.3,1,.35],[1,0,0,0]]),                                                                                      // 11 色の濃い火花(列は3つだけ)
   ]);
 })();
 // 色。主の色と濃い色(#rrggbb)。solid … 下を隠す濃さ(暗い月など)。断面ごとの色は、初めて使うときに1回だけ混ぜて覚える
@@ -103,8 +108,14 @@ const rhythmCreateLightPen=(gl,host)=>{
     },
     // 4方向の細い光と、まん中の丸
     star(x,y,rx,ry,g){if(!(g>.004))return;const h=Math.max(.7,Math.min(rx,ry)*.075);api.lens(1,x,y,rx,h,1,0,g);api.lens(1,x,y,ry,h,0,1,g);api.dot(1,x,y,Math.min(rx,ry)*.3,Math.min(rx,ry)*.3,g);},
+    // 4つの角のきらめき。まん中が白く、角へ細く消える(点は9つだけ)
+    twinkle(x,y,rx,ry,g){
+      if(!(g>.004)||nv+9>MAX||ni+24>MAX_INDEX)return;const r=ink.ramps[0]||rampOf(ink,0),s=RHYTHM_LIGHT_STRIPS[0],m=(s.n-1)/2,v=g>1?1:g,c=nv,a=r[m+1],w=Math.min(rx,ry)*.2;put(x,y,r[m],v);
+      put(x+rx,y,a,0);put(x+w,y+w,a,v*.3);put(x,y+ry,a,0);put(x-w,y+w,a,v*.3);put(x-rx,y,a,0);put(x-w,y-w,a,v*.3);put(x,y-ry,a,0);put(x+w,y-w,a,v*.3);
+      for(let i=0;i<8;i++)tri(c,c+1+i,c+1+(i+1&7));
+    },
     // ひし形の光の針: (x,y) が先・(c,s) の向きの後ろへ長さ l・半分の太さ h
-    needle(x,y,c,s,l,h,g){if(!(g>.004))return;api.begin(1);api.row(x,y,x,y,g);const mx=x-c*l*.34,my=y-s*l*.34;api.row(mx+s*h,my-c*h,mx-s*h,my+c*h,g);api.row(x-c*l,y-s*l,x-c*l,y-s*l,0);},
+    needle(x,y,c,s,l,h,g,index=1){if(!(g>.004))return;api.begin(index);api.row(x,y,x,y,g);const mx=x-c*l*.34,my=y-s*l*.34;api.row(mx+s*h,my-c*h,mx-s*h,my+c*h,g);api.row(x-c*l,y-s*l,x-c*l,y-s*l,0);},
     // 画面いっぱいなどの四角を、上と下の濃さで塗る
     fill(x0,y0,x1,y1,g0,g1){if(nv+4>MAX){dropped++;return;}const r=ink.ramps[3]||rampOf(ink,3),o=r[RHYTHM_LIGHT_STRIPS[3].n>>1],b=nv;put(x0,y0,o,g0);put(x1,y0,o,g0);put(x0,y1,o,g1);put(x1,y1,o,g1);tri(b,b+1,b+2);tri(b+2,b+1,b+3);},
     get count(){return nv;},

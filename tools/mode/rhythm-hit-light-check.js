@@ -21,7 +21,7 @@ const store = {}, ctx = { console, localStorage: { getItem: k => (k in store ? s
 vm.createContext(ctx);
 vm.runInContext('"use strict";\n' + grab('RHYTHM_JUDGMENT_COLORS', '});') + '\nconst rhythmJudgmentColor=j=>RHYTHM_JUDGMENT_COLORS[j]||"#e2e8f0";\n' + grab('RHYTHM_HIT_EFFECT_COLORS', ');') + '\nconst rhythmHitEffectColor=j=>RHYTHM_HIT_EFFECT_COLORS[j]||rhythmJudgmentColor(j);\n' + grab('rhythmFlickWisps') + '\n'
   + ['30-rhythm-light-pen.jsx', '30-rhythm-hit-light.jsx', '30-rhythm-scene-light.jsx'].map(f => fs.readFileSync(path.join(P, f), 'utf8')).join('\n')
-  + '\nthis.X={rhythmCreateLightPen,rhythmCreateHitLight,rhythmCreateSceneLight,rhythmCreateFinaleLight,rhythmSceneLightState,rhythmLightWanted,RHYTHM_LIGHT_RELEASE,RHYTHM_FINALE_MS,rhythmFinaleTierOf,RHYTHM_FINALE_TITLES};', ctx);
+  + '\nthis.X={rhythmCreateLightPen,rhythmCreateHitLight,rhythmCreateSceneLight,rhythmCreateFinaleLight,rhythmSceneLightState,rhythmLightWanted,rhythmLightLevel,RHYTHM_LIGHT_RELEASE,RHYTHM_SCENE_LIGHT_RELEASE,RHYTHM_FINALE_MS,rhythmFinaleTierOf,RHYTHM_FINALE_TITLES};', ctx);
 const X = ctx.X; let bad = 0; const ng = m => { bad++; console.log('✗ ' + m); }, ok = m => console.log('✓ ' + m);
 
 // 渡った点を読む筆。light … 点の濃さの合計(光の量のめやす)/ most … 1コマの点の最大 / shape … 使った形の名前
@@ -51,10 +51,10 @@ for (const [view, W, H] of VIEWS) for (const [kind, o] of Object.entries(KINDS))
 { const names = ['タップ', '長押しの終わり', 'フリック上', '空中', 'モンスター'], show = names.filter(k => k !== '長押しの終わり'), same = show.filter((k, i) => show.findIndex(q => shape[q] === shape[k]) !== i); same.length ? ng(`形の組が同じ種類がある: ${same.join('・')}`) : ok('種類ごとに、使う形の組が違う(長押しの終わりは、タップより高い柱と種類の色)');
   for (const k of ['タップ', '長押しの終わり', '空中']) { const v = JUDGE.slice(0, 5).map(([j, p]) => amount[k + j + p]); if (!(v[0] > v[1] && v[1] > v[2] && v[2] > v[3] && v[3] > v[4])) ng(`${k}: 判定が良いほど光が多い順になっていない(${v.map(x => x.toFixed(0)).join(' > ')})`); } if (!bad) ok('判定が良いほど、光が多い'); }
 { // いちばん混んだ所: 同時に10個(うち4つフリック)+ モンスター + 押している柱6本 + 長押し4本
-  const r = penFor('混んだ所'), L = X.rhythmCreateHitLight(r.pen); sized(L, 390, 844); for (let i = 0; i < 10; i++) L.push({ center: .1 + .08 * i, width: .16, judgment: 'MARVELOUS', precise: true, flick: i % 3 === 0 ? 'up' : '', finish: i % 3 === 1 }, i * 12, false, 'far'); L.push({ center: .5, width: .28, big: true }, 130, false, 'far');
+  for (const power of [1, 2]) { const r = penFor(`混んだ所(強さ${power})`), L = X.rhythmCreateHitLight(r.pen, power); sized(L, 390, 844); for (let i = 0; i < 10; i++) L.push({ center: .1 + .08 * i, width: .16, judgment: 'MARVELOUS', precise: true, flick: i % 3 === 0 ? 'up' : '', finish: i % 3 === 1 }, i * 12, false, 'far'); L.push({ center: .5, width: .28, big: true }, 130, false, 'far');
   const pts = new Float32Array(18 * 3); for (let i = 0; i < 18; i++) { pts[i * 3] = 60 + i; pts[i * 3 + 1] = 673 - i * 32; pts[i * 3 + 2] = 52 - i * 1.8; }
   for (let t = 0; t < 1000; t += 16.67) { for (let i = 0; i < 6; i++) L.press(.08 + .14 * i, .22 + .14 * i, i % 2, 1); L.draw(t); for (let i = 0; i < 4; i++) { L.trace(pts, 18, 'HOLD', 1, t); L.hold(60 + i * 80, 673, 52, 120 + i * 40, 320, 'SLIDE', 1, 1, t); } r.pen.flush(); }
-  r.end(); if (!bad) ok(`いちばん混んだ所でも、1コマに渡す点は最大 ${r.most}`); }
+  r.end(); if (!bad) ok(`いちばん混んだ所でも、1コマに渡す点は最大 ${r.most}(強さ${power})`); } }
 { // サビ: 光る所と、道の中を塗らないこと(縁の線の太さぶんは許す)
   const r = penFor('サビ'), L = X.rhythmCreateSceneLight(r.pen), at = X.rhythmSceneLightState(), W = 390, H = 844, E = [166, 0, -5, 844, 224, 0, 395, 844], size = { W, H, line: 673, k: 1, edges: E }, seen = {}; let deep = 0, wave = 0, waveLast = 0;
   for (let t = 7000; t < 22000; t += 16.67) { const s = at('test', t), b = r.light; r.points = null; L.draw(s, t, size, false); r.pen.flush(); const key = s.phase || (s.level > 0 ? '出る' : 'ふつう'); seen[key] = Math.max(seen[key] || 0, r.light - b);
@@ -63,8 +63,8 @@ for (const [view, W, H] of VIEWS) for (const [kind, o] of Object.entries(KINDS))
   !(wave > .05) ? ng('サビに入る時の金の波が出ていない') : wave > .62 || waveLast > 420 ? ng(`金の波が濃すぎる・長すぎる(濃さ ${wave.toFixed(2)}・${waveLast.toFixed(0)}ms まで)`) : ok(`サビに入る時の金の波は1回だけ(濃さ ${wave.toFixed(2)} まで・${waveLast.toFixed(0)}ms で線に着く)`); }
 for (const tier of Object.keys(X.RHYTHM_FINALE_MS)) for (const [view, W, H] of VIEWS) for (const still of [false, true]) { const r = penFor(`曲の終わり ${tier} ${view}${still ? '(止めた形)' : ''}`), L = X.rhythmCreateFinaleLight(r.pen); for (let t = 0; t <= X.RHYTHM_FINALE_MS[tier]; t += 16.67) { L.draw(tier, t, { W, H, line: H * .8, k: 1, edges: [W * .4, 0, -5, H, W * .6, 0, W + 5, H] }, still); r.pen.flush(); } r.end(); if (r.most < 20) ng(`${r.where}: ほとんど何も描かれない`); }
 if (!bad) ok('曲の終わりは、5段 × 画面3つ × 動く形と止めた形で描ける');
-for (const v of [undefined, '', 'a', '{}', 'null']) { if (v === undefined) delete store.mh_rhythm_light_v1; else store.mh_rhythm_light_v1 = v; if (X.rhythmLightWanted('hit') !== X.RHYTHM_LIGHT_RELEASE || X.rhythmLightWanted('scene') !== X.RHYTHM_LIGHT_RELEASE) ng(`保存が ${v} のとき、公開の印のとおりにならない`); }
-for (const [v, h, s] of [['on', true, true], ['off', false, false], ['hit', true, false], ['scene', false, true]]) { store.mh_rhythm_light_v1 = v; if (X.rhythmLightWanted('hit') !== h || X.rhythmLightWanted('scene') !== s) ng(`保存 ${v} の読み方がちがう`); }
+for (const v of [undefined, '', 'a', '{}', 'null']) { if (v === undefined) delete store.mh_rhythm_light_v1; else store.mh_rhythm_light_v1 = v; if (X.rhythmLightWanted('hit') !== X.RHYTHM_LIGHT_RELEASE || X.rhythmLightWanted('scene') !== X.RHYTHM_SCENE_LIGHT_RELEASE) ng(`保存が ${v} のとき、公開の印のとおりにならない`); }
+for (const [v, h, s, l] of [['on', true, true, 1], ['on2', true, true, 2], ['off', false, false, 1], ['hit', true, false, 1], ['hit2', true, false, 2], ['scene', false, true, 1]]) { store.mh_rhythm_light_v1 = v; if (X.rhythmLightWanted('hit') !== h || X.rhythmLightWanted('scene') !== s || X.rhythmLightLevel() !== l) ng(`保存 ${v} の読み方がちがう`); }
 for (const [r, want] of [[null, 'clear'], [{ cleared: true }, 'clear'], [{ cleared: false }, 'fail'], [{ cleared: true, fullCombo: true }, 'fc'], [{ cleared: true, fullCombo: true, allExcellent: true, allMarvelous: true }, 'am']]) if (X.rhythmFinaleTierOf(r) !== want) ng(`終わりの段: ${JSON.stringify(r)} が ${X.rhythmFinaleTierOf(r)}(正しくは ${want})`);
-if (!bad) ok(`見比べの保存・終わりの段の読み方(公開の印: ${X.RHYTHM_LIGHT_RELEASE ? '入' : '切'})`);
+if (!bad) ok(`見比べの保存・終わりの段の読み方(公開の印: 叩いた光 ${X.RHYTHM_LIGHT_RELEASE ? '入' : '切'}・サビと終わり ${X.RHYTHM_SCENE_LIGHT_RELEASE ? '入' : '切'})`);
 console.log(bad ? `NG ${bad}件` : 'OK 演奏の光'); process.exit(bad ? 1 : 0);
