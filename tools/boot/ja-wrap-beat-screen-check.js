@@ -32,8 +32,11 @@ const LIST = process.argv.includes('--list');
 // ★1本で巡ると30分を超え、run-checks の上限(600秒)に収まらないので、巡る画面のまとまりで分けて回す(2026-10-27)。
 //   --part base(既定・もとの11画面) / extra(ランキングの窓・HELL の鍵・ノーツ図鑑・これまでの記録) / multi(マルチ) / tutorial(練習の案内) / --all(全部)
 //   extra・multi・tutorial は、それぞれ ja-wrap-beat-extra-check.js・ja-wrap-beat-multi-check.js・ja-wrap-beat-tutorial-check.js から呼ぶ
+// CI ではもとの11画面(base)を、大きさごとに別の台で回す(--part w320 など)。名前で呼ぶ extra・multi・tutorial は今までどおり全部の大きさ
+const NAMED = process.argv[process.argv.indexOf('--part') + 1];
+const sizeParts = require('../ci/parts').pick(['w320', 'w375', 'w390', 'w844'], process.argv.includes('--part') && /^w\d+$/.test(NAMED) ? ['--part', NAMED] : []);
 const PART = process.argv.includes('--all') ? 'all' : process.argv.includes('--multi-only') ? 'multi'
-  : (process.argv[process.argv.indexOf('--part') + 1] && process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : 'base');
+  : (process.argv[process.argv.indexOf('--part') + 1] && process.argv.includes('--part') && !/^w\d+$/.test(NAMED) ? NAMED : 'base');
 const MULTI_ONLY = PART === 'multi';
 // 巡る画面を名前で絞る(直すときに早く回すため)。例: ONLY='ランキング|図鑑|練習' node tools/boot/ja-wrap-beat-screen-check.js --list
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
@@ -89,7 +92,7 @@ const SCREENS_EXTRA = [
 // 3つ目の { emptyDb: true } は、Supabase への読み込みに空の一覧を返す(イベントの期間・報酬・部門まで出た形を数える)。書き込みは止めたまま
 // 道筋の1手の書き方: '!字'(字を含むボタン)・'=字'(字がそれだけのボタン)・'#セレクタ'(と '|字' でその字を含むもの)・'%名前'(aria-label)。
 // 先頭の '@HOME' は、モンヒロビートへ入らずに HOME から始める
-const SIZES = [[320, 568], [375, 667], [390, 844], [844, 390]];
+const SIZES = [[320, 568], [375, 667], [390, 844], [844, 390]].filter(([w]) => sizeParts.includes('w' + w));
 
 const SCAN = () => {
   const seg = new Intl.Segmenter('ja', { granularity: 'word' }); const out = []; const range = document.createRange();

@@ -546,6 +546,8 @@ const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
 // 全曲の音量検査はそれ自体が複数の音源を同時に処理する。ほかの検査で測定を圧迫しない。
 function needsSolo(c, browser) {
+  // 画素の照合だけで時間を測らない。名前に gpu が付くので1本ずつの組に入り、4組を6分あまり止めていた(2026-12-22)
+  if (c.startsWith('mode/rhythm-gpu-band-check.js')) return false;
   return c === 'audio/rhythm-loudness-check.js' || !!(browser && TIMING_SENSITIVE_RE.test(c));
 }
 function checkCost(c, times) {
