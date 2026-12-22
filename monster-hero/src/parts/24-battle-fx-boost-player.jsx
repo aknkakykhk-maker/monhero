@@ -8,13 +8,22 @@
 const battleFxBoostActOf = (name, unique) => { const m = BATTLE_FX_BOOST_MOTIONS[name], act = m && (unique ? m.u : m.n); return act && act[0] !== '?' ? { type: m.type, use: m.use, act } : null; };
 // 体を当てる型。canvas は、当たりの前後だけ動かす(描き直す回数がそのまま重さになる)。ほかの型は、弾・光・降る物が当たりより先に出るので、出ている間ずっと動かす
 const BATTLE_FX_BOOST_ACT_BODY = new Set(['punch', 'onetwo', 'kick', 'charge', 'squash', 'tumble', 'airroll', 'bite', 'claw', 'slash', 'judo', 'needle', 'lance', 'tail', 'lick', 'kiss']);
+// 組み立て全部(体の技 + 属性の絵が主役の技)。属性の組は、敵の押され方だけをここで足して、渡し方を体の技とそろえる
+const battleFxBoostRecipes = (kit) => {
+  const B = battleFxBoostActs(kit), E = battleFxBoostElems(kit);
+  for (const k in E) B[k] = (sc, A, F) => {
+    const o = E[k](sc, A, F), hits = o.hits || [0];
+    return { shade: () => 0, ...o, react: (q) => { const z = { x: 0, y: 0, r: 0, sx: 1, sy: 1 }; hits.forEach((at, i) => { const v = q - at; if (v < 0) return; const e = Math.exp(-v / 150), w = Math.cos(v / 70), a = (o.push || 14) * (i ? 0.6 : 1), n = 0.16 * e * Math.cos(v / 48); z.x += a * 0.75 * e * w; z.y -= a * 0.5 * e * w; z.r += 0.2 * e * w; z.sx += n; z.sy -= n; }); return z; } };
+  };
+  return B;
+};
 // 組み立ての長さを、その技の長さ T(×1 の ms。次の行動が始まるまで)に合わせる。T そのものは変えない
 //   長すぎる組み立ては、当たりの前後を残して縮める(見本の $speed)。短い組み立てを必殺技で使う時は、先に溜め(D)を入れる。縮めすぎになる技は null(今までの演出)
 //   返す物: hit = 当たる時刻 / map = 技の時刻 → 組み立ての時刻 / real = その逆 / key = 同じ段取りの印
 let battleFxBoostActBook = null; const battleFxBoostActTimes = new Map();
 const battleFxBoostActTime = ({ act, skill, unique, crit }, T) => {
   const id = `${act}|${skill}|${!!unique}|${!!crit}|${Math.round(T)}`; let v = battleFxBoostActTimes.get(id); if (v !== undefined) return v;
-  const B = battleFxBoostActBook = battleFxBoostActBook || battleFxBoostActs(battleFxBoostActKit()); // 時刻を知るためだけの組み立て(絵は持たない)
+  const B = battleFxBoostActBook = battleFxBoostActBook || battleFxBoostRecipes(battleFxBoostActKit()); // 時刻を知るためだけの組み立て(絵は持たない)
   const o = B[act] && B[act]({ skill, unique, crit }, { x: 60, y: 420 }, { x: 200, y: 160 });
   v = null;
   if (o) {
@@ -52,10 +61,12 @@ const battleFxBoostActKit = () => {
     for (const n in N) if (n[1] === '#') K.soft[n] = s(n);
     K.r = r;
   };
+  // 属性の組の絵。上限で手放されて読み直すことがあるので、打つ前に毎回つなぎ直す(十数枚だけ)
+  K.bindSet = (name) => { const N = BATTLE_FX_BOOST_SHEETS[name].sprites; for (const n in N) { const m = wrap(K.r.sprite(name, n)); if (n[1] === '#') K.soft[n] = m; else { X[n] = m; PV[n] = [N[n][4], N[n][5], N[n][6]]; } } };
   K.halo = (h) => K.soft['g' + h]; K.dot = (h) => K.soft['d' + h];
   K.spr = (g, m, x, y, w, h, a = 1, r = 0) => { if (!m || a <= 0.004) return; c.save(); c.globalAlpha = Math.min(1, a); c.translate(x, y); if (r) c.rotate(r); c.drawImage(m, -w / 2, -h / 2, w, h); c.restore(); };
-  const DUST = battleFxBoostTint('#a58a68'), WARM = battleFxBoostTint('#5b4037');
-  K.fr = (g, k, i, x, y, w, a = 1, r = 0) => { if (K.lite && k === 'dust') return; const m = K.smokes[Math.max(0, Math.min(11, Math.floor(i) - 2))]; if (!m) return; m.tint = k === 'dust' ? DUST : WARM; K.spr(g, m, x, y, w, w, a, r); m.tint = 0; };
+  const SMOKE = Object.fromEntries(Object.entries({ dust: '#a58a68', smokeWarm: '#5b4037', smokeCold: '#51609a', smokeStorm: '#2b2350', mist: '#cfeaff' }).map(([k, h]) => [k, battleFxBoostTint(h)]));
+  K.fr = (g, k, i, x, y, w, a = 1, r = 0) => { if (K.lite && k === 'dust') return; const m = K.smokes[Math.max(0, Math.min(11, Math.floor(i) - 2))]; if (!m) return; m.tint = SMOKE[k] || SMOKE.smokeWarm; K.spr(g, m, x, y, w, w, a, r); m.tint = 0; };
   K.pic = (g, k, x, y, h, a = 1, rot = 0, sx = 1) => { const m = X[k]; if (!m || a <= 0.004 || h <= 0.5) return; const p = PV[k], f = h / m.height; c.save(); c.globalAlpha = cl(a); c.translate(x, y); c.rotate(rot); c.scale(f * sx, f); c.drawImage(m, -p[0], -p[1]); c.restore(); };
   K.band = (g, n, z) => { const m = X.gb1, f = z / m.S; c.drawImage(m, -m.width / 2 * f, m.p0 * z, m.width * f, m.height * f); };
   K.glowPass = (f) => { if (K.r) K.r.add = 1; f(c); if (K.r) K.r.add = 0; };
@@ -65,6 +76,7 @@ const battleFxBoostActKit = () => {
     if (a >= 1 || !K.ghost || K.lite) return;
     const r = K.r, s = p.s * K.fit(p); r.save(); r.alpha = a; r.translate(p.x, p.y - (mid ? s / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * (r.mirror ? -1 : 1), p.sy == null ? 1 : p.sy); r.draw(K.ghost, -s / 2, mid ? -s / 2 : -s * 0.96, s, s); r.restore();
   };
+  K.drawBody = (im, x, y, s, r = 0, a = 1) => K.body(im, { x, y: y + s / 2, s, r }, a, 1); // 属性の組は、体の真ん中で場所を渡す
   // 影は、その子の分(1つ目)だけを画面の部品で出す。敵の影は画面にもうある
   K.shadow = (x, y, w, a) => { if (K.rec && !K.rec.shadow) K.rec.shadow = { x, y, w, a }; };
   // 稲妻
@@ -82,14 +94,15 @@ const battleFxBoostActKit = () => {
 // 1発ぶんの空回し。その子・敵・影・幕のこまと、canvas が要る時間を決める。打つ瞬間に計算しないよう、手札に入った時に済ませておく(同じ技・同じ場所なら使い回す)
 //   geo = { k: 大きさ, w: 幅(組み立ての単位), mirror, A, E }(24-battle-fx-boost-stage.jsx が測る)
 const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo) => {
-  const { k, mirror, A, E, w: GW } = geo, fx = recipes[act]({ skill, unique, crit }, A, E), { D, map, real, end } = time, I = fx.I, STEP = 1000 / 30, body = BATTLE_FX_BOOST_ACT_BODY.has(act);
-  const warp = (t) => (t > I ? t - Math.min(t - I, fx.stop) * 0.94 : t), at = (t) => { const v = map(t), w = warp(v); return { t: v, w, q: w - I, A, E }; };
+  const { k, kb = 1, mirror, A, E, w: GW } = geo, fx = recipes[act]({ skill, unique, crit }, A, E), { D, map, real, end } = time, I = fx.I, STEP = 1000 / 30, body = BATTLE_FX_BOOST_ACT_BODY.has(act);
+  const warp = (t) => (t > I ? t - Math.min(t - I, fx.stop) * 0.94 : t), at = (t) => { const v = map(t), w = warp(v); return { t: v, w, q: w - I, A, E, g: K.glowPass, drawBody: K.drawBody }; };
   // 組み立ての単位 → 画面の px。左右を返しているときは、場所と傾きだけを返す(絵は返さない)
   const sgn = mirror ? -1 : 1, H = A.s * k, h = { x: A.x, y: A.y + 31 }, n2 = (v) => Math.round(v * 100) / 100, deg = (r) => n2((r || 0) * sgn * 180 / Math.PI), num = (v) => (v == null ? 1 : v);
   // 小さい画面(敵の絵も小さい)では、枠の中では今の大きさのまま、敵に近づくほど敵に合う大きさにする
   const big = A.s / K.H0, far = Math.hypot(E.x - h.x, E.y + 68 - h.y) || 1, fit = (p) => (big > 1.05 ? BFB.lerp(big, 1, BFB.cl(Math.hypot(p.x - h.x, p.y - h.y) / far)) : big);
   // 傾きと伸び縮みの軸は足もと。宙で回る間(mid)だけ体の真ん中。こまの形をそろえて、途中がなめらかにつながるようにする
   const pose = (p) => { const m = fit(p), s = p.s / K.H0 * m / big, lift = p.mid ? p.s / 2 * k * m : 0; return `translate(${n2((p.x - h.x) * k * sgn)}px,${n2((p.y - h.y) * k - lift)}px) rotate(${deg(p.r)}deg) scale(${n2(s * num(p.sx))},${n2(s * num(p.sy))}) translateY(${p.mid ? n2(H * 0.46) : 0}px)`; };
+  const soft = (p) => (kb === 1 ? p : { x: (p.x || 0) * kb, y: (p.y || 0) * kb, r: (p.r || 0) * kb, sx: 1 + (num(p.sx) - 1) * kb, sy: 1 + (num(p.sy) - 1) * kb });
   const foeT = (p) => `translate(${n2((p.x || 0) * k * sgn)}px,${n2((p.y || 0) * k)}px) rotate(${deg(p.r)}deg) scale(${n2(num(p.sx))},${n2(num(p.sy))})`;
   const rest = pose({ x: h.x, y: h.y, s: K.H0 }), F = [], ink = [], keep = [K.r, K.lite]; K.r = null; K.lite = false;
   const times = []; for (let t = 0; t < end; t += STEP) times.push(t); times.push(real(I)); times.sort((a, b) => a - b);
@@ -99,7 +112,7 @@ const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo
     const gone = t >= D && !!on && !rec.me; // 消えて移る技: 描かれていないこまは、見えなくする
     if (t < D) { const v = Math.sin(Math.PI * t / D); rec.me = { x: A.x + Math.sin(t / 26) * 1.6 * v, y: A.y + 31, s: K.H0 + 22 * v, sx: 1 + 0.08 * v, sy: 1 - 0.06 * v }; rec.ink = false; } // 溜め: その場で力をためる
     const p = rec.shadow;
-    F.push({ t, gone, me: rec.me ? pose(rec.me) : gone && F.length ? F[F.length - 1].me : rest, foe: foeT(fx.react ? fx.react(o.q) : {}), so: p ? n2(Math.min(1, p.a)) : 0, st: p ? `translate(${n2((mirror ? GW - p.x : p.x) * k)}px,${n2(p.y * k)}px) scale(${n2(p.w * k / 100)})` : 'scale(0)', shade: !unique ? 0 : n2((D ? 0.4 * BFB.prog(t, 0, 200) * (1 - BFB.prog(t, end - 320, 300)) : fx.shade(o.t)) * 0.82) });
+    F.push({ t, gone, me: rec.me ? pose(rec.me) : gone && F.length ? F[F.length - 1].me : rest, foe: foeT(soft(fx.react ? fx.react(o.q) : {})), so: p ? n2(Math.min(1, p.a)) : 0, st: p ? `translate(${n2((mirror ? GW - p.x : p.x) * k)}px,${n2(p.y * k)}px) scale(${n2(p.w * k / 100)})` : 'scale(0)', shade: !unique ? 0 : n2((D ? 0.4 * BFB.prog(t, 0, 200) * (1 - BFB.prog(t, end - 320, 300)) : fx.shade(o.t)) * 0.82) });
     const lit = o.q < 0 ? 0 : fx.lit(o).reduce((m, l) => Math.max(m, l[1]), 0);
     // ふつうの技の canvas は、当たりの前後だけ(描き直す回数がそのまま重さになる)
     ink.push([t, (rec.ink || lit > 0.05) && (unique || !body || (o.w > I - 110 && o.q < 340))]);

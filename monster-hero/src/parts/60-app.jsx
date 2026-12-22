@@ -17300,7 +17300,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
             // 強化した技の演出(公開の印が入のときだけ)。数字を出し終えるまでの合計が、今までと同じになる長さを渡す。収まらない技は null(今までの演出)
             const groupMotionMs = hitSkillKind ? (themedAttackMotionMs(hitSkillOwner, 'default', hit.skillName, !!hit.isUnique) ?? 500) : hitMotion==='kenshiTwinBlade' ? 560 : hitMotion==='eikiSakuraCombo' ? 500 : 320;
-            const groupBoost = animSlot >= 0 && slots[animSlot] && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: hit.skillName, unique: !!hit.isUnique, crit: group.some(h=>h.isCrit), motionMs: groupMotionMs + 100 + comboStepMs*group.length - 550, msOf: battleMs }) : null;
+            const groupBoost = animSlot >= 0 && slots[animSlot] && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: hit.skillName, unique: !!hit.isUnique, crit: group.some(h=>h.isCrit), motionMs: groupMotionMs + 100 + comboStepMs*group.length - 550, tailMs: comboStepMs*group.length, msOf: battleMs }) : null;
             if(groupBoost){
               setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
               setAttackAnim({slotIndex: animSlot, motion:'default', skillName: hit.skillName, ...(hit.isUnique?{charge:false}:{}), boost: groupBoost});

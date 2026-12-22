@@ -112,6 +112,10 @@
       "role": "技の「動きの型」の組み立てと、技の名前→型の表(見本から自動で取り込む。取り込み: tools/battle/battle-fx-boost-acts-sync.js)"
     },
     {
+      "file": "24-battle-fx-boost-elems.jsx",
+      "role": "技の「動きの型」のうち、属性の絵が主役の組み立て(水・氷・光・闇・炎。見本から自動で取り込む)"
+    },
+    {
       "file": "24-battle-fx-boost-player.jsx",
       "role": "動きの型を画面で動かす部品(その子と敵は画面の絵を CSS で・技の形だけ canvas で)"
     },
