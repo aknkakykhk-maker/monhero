@@ -9,7 +9,9 @@ const template = 'tools/site-source.html';
 const version = 'monster-hero/version.json';
 // Tailwind の設定とテーマも CSS の生成元。どちらかだけを直しても配信内容が変わる。
 const styles = ['tools/build-tailwind.js', 'tools/theme/halloween-theme-css.js'];
-const inputs = ['index.html', 'monster-hero', template, ...styles];
+// 配らない絵の決まり。変えると公開する物とダウンロードの一覧が変わる(2026-12-22)
+const artRule = 'tools/image/unpublished-art.js';
+const inputs = ['index.html', 'monster-hero', template, ...styles, artRule];
 const git = (...args) => execFileSync('git', args, {cwd:root, stdio:'pipe', encoding:'utf8', maxBuffer:64<<20}).trim();
 const commit = ref => git('rev-parse','--verify','--end-of-options',ref+'^{commit}');
 const tracked = (sha, file) => git('ls-tree','--name-only',sha,'--',file) === file;

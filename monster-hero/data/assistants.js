@@ -902,7 +902,8 @@ const assistantExpressionName = (who, expression) => {
 //   はじめはサンタ服ときゅうこの冬服だけだった。顔アイコン(face/・santa/face/ など)は軽いので PNG のまま
 //   絵の道筋を作る所(assistantCostumeImage・assistantStandArt・assistantFullBodyImageOf・寝顔・事件簿)は、最後にこれを通す
 // 2026-11-29 r1126-119 追記1 社長「全助手画像を見た目変えずに軽くする」→ 選択「A 画質90の WebP」: 顔アイコン(…/face/)を除く全部の絵(全身・胸像・立ち絵)を WebP 画質90 に。
-const ASSISTANT_WEBP_ART_RE = /(images\/assistant\/(?!face\/)(?:[a-z0-9-]+\/)?[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
+// 2026-12-22: ビートクエストのイチーカ(story-guests/ichika-bq/)は、顔も全身も劣化なしの webp(tools/image/png-to-webp.js・画素は元の png と同じ)
+const ASSISTANT_WEBP_ART_RE = /(images\/(?:assistant\/(?!face\/)(?:[a-z0-9-]+\/)?|story-guests\/ichika-bq\/(?:face\/)?)[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
 const assistantArtFile = (path) => (typeof path === 'string' ? path.replace(ASSISTANT_WEBP_ART_RE, '$1.webp') : path);
 // 吹き出しの丸い顔に使う軽い画像
 // ★着替え(data/breeder.js の assistantCostumeImage)を着ているときは、その服の絵を返す。服の絵が決まらないときは元の服
@@ -912,7 +913,7 @@ const assistantTempImage = (who, expression) => (who && who.tempImageDir)
 const assistantFaceImage = (who, expression) => (who && who.imagePrefix)
   ? ((typeof assistantCostumeImage === 'function' && assistantCostumeImage(who, assistantExpressionName(who, expression), 'face'))
     || assistantTempImage(who, expression)
-    || `${who.imageDir}/face/${who.imagePrefix}_${assistantExpressionName(who, expression)}.PNG`)
+    || assistantArtFile(`${who.imageDir}/face/${who.imagePrefix}_${assistantExpressionName(who, expression)}.PNG`))
   : ASSISTANT_NO_IMAGE;
 // 元の大きい立ち絵(今後、全身で出したい場面ができたときに使う)
 // 社長の「全身画の8表情」から胸から上を切り出した立ち絵(2026-11-11 社長「いま立ち絵を使っている所をすべて、この全身画の8表情に差し替える」)。
@@ -11688,21 +11689,21 @@ const STORY_GUEST_SPEAKERS = [
   //   上の ichika(クリスマスのレイド・事件簿)とは別の話し手にして、今までの見え方を変えない。
   //   顔は助手と同じ並べ方(imageDir/face/ichika_<表情>.PNG)で表情ごとに選ばれる。全身の絵は imageDir/ichika_<表情>.PNG(1200x1600・尾びれの先の高さと体の中心をそろえた)
   //   元の絵: tools/art-sources/beat-quest/received/guests/ichika/v2/
-  { id: 'ichika_bq', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', imageDir: 'images/story-guests/ichika-bq', imagePrefix: 'ichika', image: 'images/story-guests/ichika-bq/face/ichika_normal.PNG', expressions: ASSISTANT_EXPRESSIONS, defaultExpression: 'normal' },
+  { id: 'ichika_bq', name: 'イチーカ', role: 'ゲスト', speakBottom: true, emoji: '❄️', accent: '#93c5fd', imageDir: 'images/story-guests/ichika-bq', imagePrefix: 'ichika', image: 'images/story-guests/ichika-bq/face/ichika_normal.webp', expressions: ASSISTANT_EXPRESSIONS, defaultExpression: 'normal' },
   // ビートクエストの劇中の話し手「タクト」(しゃべる指揮棒の光・r1212-002)。絵はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/takt/takt.png から、光の玉を真ん中に420四方を切り出した(縮めていない)。表情は1枚
-  { id: 'takt', name: 'タクト', role: 'ゲスト', speakBottom: true, emoji: '✨', accent: '#f5c542', image: 'images/story-guests/takt_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'takt', name: 'タクト', role: 'ゲスト', speakBottom: true, emoji: '✨', accent: '#f5c542', image: 'images/story-guests/takt_face.webp', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第1章の劇中の村長(r1212-002)。モッチーの絵に名札(社長の決め)
   { id: 'npc_chief', name: '村長', role: 'ゲスト', speakBottom: true, emoji: '🌾', accent: '#a0784a', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第1章の黒い楽団の下っぱ・下っぱ隊長(r1212-001 体験版)。顔は敵の全身の絵 images/monsters/bq-blackband-member.png・bq-blackband-conductor.png から
   //   頭のまわりを、ほかの話し手の顔(kuroba_face など)と同じ寄りで正方形に切り出した(縮めていない・380四方と280四方)
-  { id: 'npc_minion', name: '黒い楽団の下っぱ', role: 'ゲスト', speakBottom: true, emoji: '🎻', accent: '#8b5cf6', image: 'images/story-guests/bq_blackband_member_face.png', expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_minion_boss', name: '下っぱ隊長', role: 'ゲスト', speakBottom: true, emoji: '🎼', accent: '#a855f7', image: 'images/story-guests/bq_blackband_conductor_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_minion', name: '黒い楽団の下っぱ', role: 'ゲスト', speakBottom: true, emoji: '🎻', accent: '#8b5cf6', image: 'images/story-guests/bq_blackband_member_face.webp', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_minion_boss', name: '下っぱ隊長', role: 'ゲスト', speakBottom: true, emoji: '🎼', accent: '#a855f7', image: 'images/story-guests/bq_blackband_conductor_face.webp', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第1章のハーモニア城の王様。顔はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/king/king_face.png(1254四方・透過)を、縮めず余白・透過もそのままで入れた(ほかの話し手の顔と寄りがそろっていた・2026-12-12)
-  { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/story-guests/king_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_king', name: '王様', role: 'ゲスト', speakBottom: true, emoji: '👑', accent: '#facc15', image: 'images/story-guests/king_face.webp', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第2章「港町ミナトーン」の劇中の話し手(2026-12-13 社長「台本のまま作り始める」)。
   //   ミーアは台本の決め(マスモンのミーアの絵に名札)。あつの父・漁師はチャッピー作の顔(原本 tools/art-sources/beat-quest-ch2/received/・縮めず余白と透過も原本のまま)
-  { id: 'npc_inn', name: 'あつの父', role: 'ゲスト', speakBottom: true, emoji: '🛏️', accent: '#f59e0b', image: 'images/story-guests/bq2_face_atsu_father.png', expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_net', name: '漁師', role: 'ゲスト', speakBottom: true, emoji: '🎣', accent: '#38bdf8', image: 'images/story-guests/bq2_face_fisherman.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_inn', name: 'あつの父', role: 'ゲスト', speakBottom: true, emoji: '🛏️', accent: '#f59e0b', image: 'images/story-guests/bq2_face_atsu_father.webp', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_net', name: '漁師', role: 'ゲスト', speakBottom: true, emoji: '🎣', accent: '#38bdf8', image: 'images/story-guests/bq2_face_fisherman.webp', expressions: [], defaultExpression: 'normal' },
   { id: 'npc_mia', name: 'ミーア', role: 'ゲスト', speakBottom: true, emoji: '🎤', accent: '#f9a8d4', image: 'images/monster-icons/face/mia.png', expressions: [], defaultExpression: 'normal' },
   // 第4章。城門と宿の人は役名だけ。ムーは煙の向こうから声だけが届く(noFace)。
   { id: 'npc_guard', name: '門番', role: 'ゲスト', accent: '#fbbf24', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
@@ -11732,8 +11733,8 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'npc_tower_inn', name: '宿の人', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   { id: 'npc_gigalon', name: 'ギガロン', role: 'ゲスト', speakBottom: true, accent: '#67e8f9', image: 'images/monster-icons/face/c065.png', storyFigure: 'images/monsters/c065.png', expressions: [], defaultExpression: 'normal' },
   { id: 'mochimaru', name: 'もちまる', role: 'ゲスト', speakBottom: true, emoji: '🍡', accent: '#fca5a5', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
-  { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.png', expressions: [], defaultExpression: 'normal' },
-  { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'kuroba', name: '黒羽', role: 'ゲスト', speakBottom: true, emoji: '🕰️', accent: '#94a3b8', image: 'images/story-guests/kuroba_face.webp', expressions: [], defaultExpression: 'normal' },
+  { id: 'shirase', name: '白瀬', role: 'ゲスト', speakBottom: true, emoji: '🧤', accent: '#f87171', image: 'images/story-guests/shirase_face.webp', expressions: [], defaultExpression: 'normal' },
   // 赤いサンタはレイドの絵(正気に戻ったサンタ・santa-red.png)。黒いサンタはレイドのボスの絵(行の name で段階の名前に上書きする)。
   //   顔の枠には全身の絵から切り出した顔アイコン(santa-red.png・santa-black.png・r1126-090 追記2)。全身の絵は storyFigure でまん中に出す。絵が読めないときだけ絵文字(r1126-083 の点検 1番)
   //   storyFigure: 画面のまん中に全身の絵でも出す(60-app.jsx の storyFigures・r1126-090 追記1)。下の窓には助手と同じく顔アイコン(追記2)。

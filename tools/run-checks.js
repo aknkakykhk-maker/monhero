@@ -86,6 +86,10 @@ const REQUIRED = [
   // 画面の文に「札」を使わない(2026-11-15 社長「よくこの札って単語出るけどちゃんと適した用語になってる?」)。指す物ごとの言葉にする(TERMS.md)
   'ui/fuda-word-check.js',
   'image-asset-check.js',
+  // 公開しない絵(助手の全身画の原本)をゲームが読まない。じかに書くと本番だけ絵が欠ける(2026-12-22)
+  'image/unpublished-art-check.js',
+  // 劣化なしの webp に替えた絵が元の png と同じ画素か・済んだフォルダに png が戻っていないか(2026-12-22)
+  'image/png-to-webp-check.js',
 ];
 
 // 名前は *-check.js ではないが、CI や運用で「検査」として使っているもの
