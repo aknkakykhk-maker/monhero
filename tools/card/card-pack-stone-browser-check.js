@@ -6,9 +6,11 @@
 //   ③ 袋を開ける: 続けて押しても1回だけ切れる / 途中で指を離すと元に戻る
 //   ④ キラを何度押しても1回だけ出る・「全部めくる」を何度押しても、最後に全部めくれて結果が出る
 //   ⑤ 結果は、渡した中身を1枚も増やさず減らさず出す / 「とばす」はどの場面でも結果へ行く
-//   ⑥ 動きを減らす設定・短め でも最後まで行ける。粉の canvas が残らない
+//   ⑥ 動きを減らす設定・短め でも最後まで行ける。飛ぶかけらが残らない
 //   ⑦ 印が切の端末では、今までの画面のまま
 //   ⑧ 実行時エラーが無い
+//   ⑨ 見せ場の溜めの途中で押すと、すぐめくれて1回で閉じる(2回目の押しは並びへ戻す)
+//   ⑩ スターターキットと戦術カードも、渡した中身を増やさず減らさず出す。戦術カードの2パック目は SR のほかが自動でめくれる
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 let failed = 0;
@@ -66,7 +68,7 @@ const PACKS = [[N('001'), N('013'), N('F115'), N('025', 'normal', 'tech', 10), N
       check('④ キラを続けて押しても、見せ場は1回だけ。全部めくれる', await page.evaluate(() => window.__spots) === 1 && await T('[data-card-pack-flipped="1"]').count() === 5, `見せ場 ${await page.evaluate(() => window.__spots)}回`);
       await T('[data-card-pack-next]').click(); await T('[data-card-pack-tear]').evaluate((b) => b.click()); await T('[data-card-pack-flip-all]').waitFor(); await page.waitForTimeout(600); await T('[data-card-pack-flip-all]').click();
       await T('[data-card-pack-result-view]').waitFor({ timeout: 9000 }); check('⑤ 結果は、2パック分の中身と同じ', await names(T) === want, await names(T));
-      check('⑥ 粉の canvas が残らない', await T('canvas').count() === 0);
+      check('⑥ 飛ぶかけらが残らない', await T('.cps-bits, .cps-rain, .cps-pillar').count() === 0);
       await T('[data-card-pack-done]').click(); check('⑤ 終わりのボタンは1回だけ戻る', await page.evaluate(() => window.__done) === 1); await ctx.close();
     };
     const skip = async () => {
@@ -80,13 +82,31 @@ const PACKS = [[N('001'), N('013'), N('F115'), N('025', 'normal', 'tech', 10), N
       }
       check('⑤ とばすは、袋・切る途中・並び・見せ場のどこからでも結果へ行く', at.every(Boolean), at.join(',')); await ctx.close();
     };
+    const tap = async () => {
+      const { page, mount, T, ctx } = await open(); await mount('open', [PACKS[1]]); await T('[data-card-pack-tear]').waitFor(); await T('[data-card-pack-tear]').evaluate((b) => b.click()); await T('[data-card-pack-card="2"]').waitFor(); await page.waitForTimeout(700);
+      await T('[data-card-pack-card="2"]').evaluate((b) => b.click()); await page.waitForTimeout(700); await T('[data-card-pack-spot][data-stage="charge"]').evaluate((b) => b.click()); await page.waitForTimeout(150);
+      const now = await T('[data-card-pack-spot]').getAttribute('data-stage'); await T('[data-card-pack-spot]').evaluate((b) => b.click()); await page.waitForTimeout(700);
+      const closed = await T('[data-card-pack-spot]').count() === 0; await page.waitForTimeout(3000);
+      check('⑨ 溜めの途中で押すとすぐめくれ、もう1度押すと閉じて、あとから出直さない', now === 'open' && closed && await T('[data-card-pack-spot]').count() === 0 && await T('[data-card-pack-card="2"]').getAttribute('data-card-pack-flipped') === '1', `${now}/${closed}`); await ctx.close();
+    };
+    const kinds = async () => {
+      const { page, T, ctx } = await open();
+      const put = (kind) => page.evaluate((kind) => { const old = document.getElementById('__pk'); if (old) old.remove(); const d = document.createElement('div'); d.id = '__pk'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#0f172a;color:#fff'; document.body.appendChild(d);
+        let el, want; if (kind === 'kit') { const k = CARD_BATTLE_DATA.starters.powerful; el = React.createElement(CardPackOpen, { db: CARD_BATTLE_DATA, result: { ...cardStarterOpenResult(CARD_BATTLE_DATA, 'powerful', {}, true), deckAdded: true }, onDone() {} }); want = [...k.monsters, ...k.cards]; }
+        else { const n = CARD_TACTIC_CARDS.filter((c) => c.r === 'N').slice(0, 3), sr = CARD_TACTIC_CARDS.find((c) => c.r === 'SR'); const p = [...n, sr].map((c) => ({ id: c.id, r: c.r, dup: false })); el = React.createElement(CardTacticPackOpen, { packs: [p, p.map((c) => ({ ...c, dup: true }))], onDone() {} }); want = [...p, ...p].map((c) => c.id); }
+        ReactDOM.createRoot(d).render(el); const m = {}; want.forEach((x) => { m[x] = (m[x] || 0) + 1; }); return Object.keys(m).map((x) => x + (m[x] > 1 ? `×${m[x]}` : '')).sort().join(','); }, kind);
+      const kitWant = await put('kit'); await T('[data-card-pack-tear]').waitFor(); await T('[data-card-pack-tear]').evaluate((b) => b.click()); await T('[data-card-pack-flip-all]').waitFor(); await T('[data-card-pack-skip]').evaluate((b) => b.click()); await T('[data-card-pack-result-view]').waitFor(); const kitGot = await names(T);
+      const tacWant = await put('tactic'); await T('[data-card-pack-tear]').waitFor(); await T('[data-card-pack-tear]').evaluate((b) => b.click()); await T('[data-card-pack-flip-all]').waitFor(); await T('[data-card-pack-flip-all]').click(); await T('[data-card-pack-next]').waitFor({ timeout: 12000 }); await T('[data-card-pack-next]').click(); await T('[data-card-pack-tear]').evaluate((b) => b.click()); await T('[data-card-pack-card="3"]').waitFor(); await page.waitForTimeout(1600);
+      const autoN = await T('[data-card-pack-flipped="1"]').count(); await T('[data-card-pack-skip]').evaluate((b) => b.click()); await T('[data-card-pack-result-view]').waitFor(); const tacGot = await names(T);
+      check('⑩ スターターキットの中身が、結果とぴったり同じ', kitGot === kitWant && kitGot.length > 20, kitGot.slice(0, 60)); check('⑩ 戦術カードの中身が、結果とぴったり同じ・2パック目は SR だけ残る', tacGot === tacWant && autoN === 3, `${tacGot} / 自動 ${autoN}枚`); await ctx.close();
+    };
     const calm = async (opt, label) => {
       const { page, mount, T, ctx } = await open(opt); await mount('open', PACKS); const t0 = Date.now();
       for (let i = 0; i < 2; i++) { await T('[data-card-pack-tear]').waitFor(); await T('[data-card-pack-tear]').evaluate((b) => b.click()); await T('[data-card-pack-flip-all]').waitFor({ timeout: 5000 }); await T('[data-card-pack-flip-all]').click(); if (!i) { await T('[data-card-pack-next]').waitFor({ timeout: 9000 }); await T('[data-card-pack-next]').click(); } }
       await T('[data-card-pack-result-view]').waitFor({ timeout: 9000 }); check(`⑥ ${label}でも最後まで行ける`, await names(T) === want, `${((Date.now() - t0) / 1000).toFixed(1)}秒`); await page.waitForTimeout(50); await ctx.close();
     };
     const off = async () => { const { mount, T, ctx } = await open({ refresh: false }); await mount('open', PACKS); await T('[data-card-pack-tear]').waitFor(); const a = await T('[data-card-pack-look="stone"]').count(); await mount('shop'); await T('[data-card-shop-buy="p8-1"]').waitFor(); check('⑦ 印が切の端末は、今までの画面のまま', a === 0 && await T('[data-card-shop-look="stone"]').count() === 0); await ctx.close(); };
-    await Promise.all([main(), skip(), calm({ reduce: true }, '動きを減らす設定'), calm({ fx: 'OFF' }, '短め'), off()]);
+    await Promise.all([main(), tap(), kinds()]); await Promise.all([skip(), calm({ reduce: true }, '動きを減らす設定'), calm({ fx: 'OFF' }, '短め'), off()]);
     check('⑧ 実行時エラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } catch (e) { check('途中で止まらない', false, String(e.message || e).slice(0, 500)); } finally { await browser.close(); server.close(); }
   console.log(failed ? `\nNG ${failed}件` : '\nすべてOK'); process.exit(failed ? 1 : 0);
