@@ -2,13 +2,13 @@
 // 並びと見せ方は変えず、庭の景色・炎・光・影・印・枠・ボタンの仕上げと、横・背の低い縦で切れる所を直す(根の .msx に pol を付ける)。
 // 炎・火の粉・タッグの光は images/success/fx/(tools/art-sources/battle-fx/received/ の fire-body・light-hit を切り出した小さい版)。
 // 何も保存しない。公開の印 RELEASE_FLAGS.monsucTrainPolish(偽)の後ろ。見本を撮るときだけ window.__MSX_POL = true
-const msxPolOn = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucTrainPolish === true) || (typeof window !== 'undefined' && window.__MSX_POL === true);
+const msxPolOn = () => (typeof msxKit === 'function' && msxKit() !== '') || (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucTrainPolish === true) || (typeof window !== 'undefined' && window.__MSX_POL === true);
 // トレーニングの名前を折ってよい所(道具と動作の境目)。狭い列で隣の名前に重ならないように
 const msxPolBreak = (t) => { const m = /^(.{2,}?)(ダッシュ|パズル|的当て|受け止め|かけ登り|ときあかし|くだき|よけ|割り)$/.exec(t || ''); return m ? <>{m[1]}<wbr/>{m[2]}</> : t; };
 // 庭の景色: 同じ構図のまま細かく描きこんだ版(tools/success/scene-paint.js・自分たちの道具で描いた絵)。会場・修行の景色は今までどおり
 const MSX_POL_SCENES = Object.freeze({ imageDir: 'images/success/scenes-hd' });
 const msxGardenOn = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucGardenHd === true) || (typeof window !== 'undefined' && window.__MSX_GARDEN === true);
-const msxPolBg = (src) => { const m = /scenes\/(home-(?:spring|summer|autumn|winter)-(?:day|evening|night))\.png/.exec(src || ''); return m && msxGardenOn() ? `${MSX_POL_SCENES.imageDir}/${m[1]}.webp` : src; };
+const msxPolBg = (src) => { const m = /scenes\/(home-(?:spring|summer|autumn|winter)-(?:day|evening|night))\.png/.exec(src || ''); const kb = m && typeof msxKitBg === 'function' ? msxKitBg(m[1]) : null; if (kb) return kb; return m && msxGardenOn() ? `${MSX_POL_SCENES.imageDir}/${m[1]}.webp` : src; };
 // 図形で描いた印。能力6つ(stat)とトレーニング6つ(train)。線は太く、左上からの光・右下の陰の2段塗り
 const MSX_POL_INK = '#26162e';
 const MSX_POL_MARK = Object.freeze({
@@ -52,7 +52,7 @@ const MSX_POL_MARK = Object.freeze({
     tough: <><path d="M9 14L20 5L35 7L44 20L41 36L28 44L11 41L4 28Z" fill="#a79f9c"/><path d="M35 7L44 20L41 36L28 44L30 27Z" fill="#6c6468" stroke="none"/><path d="M12 17L20 10L28 11" stroke="#e8e2dc" fill="none"/><path d="M20 5L23 18L16 25L25 33L22 43" strokeWidth="2.800" fill="none"/><path d="M9 14L20 5L35 7L44 20L41 36L28 44L11 41L4 28Z" fill="none"/></>,
   },
 });
-const MsxPolMark = ({ set = 'stat', k }) => <svg className="msx-mk" viewBox="0 0 48 48" aria-hidden="true" stroke={MSX_POL_INK} strokeWidth={set === 'stat' ? 2.2 : 3.2} strokeLinejoin="round" strokeLinecap="round">{MSX_POL_MARK[set][k]}</svg>;
+const MsxPolMark = ({ set = 'stat', k }) => (typeof msxKitIcon === 'function' && set !== 'train' && msxKitIcon(k)) || <svg className="msx-mk" viewBox="0 0 48 48" aria-hidden="true" stroke={MSX_POL_INK} strokeWidth={set === 'stat' ? 2.2 : 3.2} strokeLinejoin="round" strokeLinecap="round">{MSX_POL_MARK[set][k]}</svg>;
 // 印を出す。見本の切り替えが切なら、いままでの絵文字のまま
 const msxIc = (k, emoji, set = 'act') => (msxPolOn() ? <MsxPolMark set={set} k={k}/> : emoji);
 const msxNoEmoji = (t) => (msxPolOn() ? String(t).replace(/^[^\u3040-\u30ff\u4e00-\u9fff]+/, '') : t);
@@ -68,12 +68,12 @@ const MSX_POL_CSS = `
 .msx.pol .msx-peakfx .em:nth-child(n+5){display:none}
 .msx.pol .msx-peakfx .em:nth-child(1){left:2%}.msx.pol .msx-peakfx .em:nth-child(2){left:13%}.msx.pol .msx-peakfx .em:nth-child(3){left:82%}.msx.pol .msx-peakfx .em:nth-child(4){left:94%}
 .msx.pol .msx-peakon>.msx-kira{filter:drop-shadow(0 0 1px #7a2606)}
-/* --- 場面: 奥はかすみ、手前は締め、真ん中に光が落ちる。子の足もとに芯のある影 --- */
+/* --- 場面: 奥はかすみ、手前は締め、真ん中に光が落ちる。モンスターの足もとに芯のある影 --- */
 .msx.pol .v-scene{border:2px solid #0b0920;border-radius:12px;box-shadow:0 0 0 1px #6b5fa8,inset 0 0 0 1px #ffffff2e}
 .msx.pol .v-scene:not(.dk) .sh{background:radial-gradient(60% 34% at var(--lx,50%) 74%,#fff3c92e 0,#fff3c900 100%),linear-gradient(180deg,#0d0a2459 0,#0d0a2400 24%,#b9c8ff1f 47%,#b9c8ff00 60%,#0a071d00 74%,#0a071dbf 100%)}
 .msx.pol .v-scene:has([data-msx-train-mult]) .sh{--lx:30%}
 .msx.pol .v-scene .gr{height:6%;background:radial-gradient(ellipse,#05030ff2 0,#05030fb8 34%,#05030f00 72%)}
-/* 育てる子は、夜や夕方でも暗くぼかさず、細い濃いふちでくっきり */
+/* 育てるモンスターは、夜や夕方でも暗くぼかさず、細い濃いふちでくっきり */
 .msx.pol .msxfx-tint{filter:drop-shadow(0 1px 0 #1a0f2e) drop-shadow(0 6px 4px #0007)!important}
 /* 庭の光となじませる: 夜は月の青、夕方は夕日の橙が、上のふちに細く乗る */
 .msx.pol .v-scene:has(>.bg[src*="-night."]) .msxfx-tint{filter:brightness(.92) saturate(.94) drop-shadow(0 -1px 0 #bccdffb3) drop-shadow(0 1px 0 #120a2a) drop-shadow(0 6px 4px #0008)!important}
@@ -111,13 +111,13 @@ const MSX_POL_CSS = `
 /* --- 主役を大きく(並びは同じ) --- */
 .msx.pol .v-scene:has([data-msx-train-mult]) .mon{height:46%!important;bottom:24%!important;left:29%!important}
 .msx.pol .v-scene:has([data-msx-train-mult]) .gr{bottom:calc(24% - 6px)!important;left:29%!important;width:32%!important}
-/* メイン画面の子の大きさ(42%・2026-12-08 r1208-006 追記1 社長の決め)は、ふつうの縦では変えない */
+/* メイン画面のモンスターの大きさ(42%・2026-12-08 r1208-006 追記1 社長の決め)は、ふつうの縦では変えない */
 /* --- メイン画面の行動の板 --- */
 .msx.pol .v-p{background:#34405e;border:1px solid #0b0920;border-radius:10px;box-shadow:inset 0 2px 0 #ffffff33,0 3px 0 #0b0920}
 .msx.pol .v-p.main:not(.worn){background:linear-gradient(180deg,#fb9a5c 0 50%,#ea6a34 50%);box-shadow:inset 0 2px 0 #ffffff80,0 0 0 2px #ffe3c2,0 4px 0 2px #7a2c0a;animation:none}
 .msx.pol .v-p.off{background:#1c2236;box-shadow:inset 0 1px 0 #ffffff14}
 .msx.pol .v-party.row,.msx.pol .v-bagb{background:#17122f;border:1px solid #0b0920;border-radius:9px;box-shadow:0 0 0 1px #6b5fa8,inset 0 1px 0 #ffffff26}
-/* --- 背の低い縦(320 など): 数字の段を詰めて、子の場所を空ける。仲間は右に2段、子は左 --- */
+/* --- 背の低い縦(320 など): 数字の段を詰めて、モンスターの場所を空ける。仲間は右に2段、モンスターは左 --- */
 .msx.pol.s320 .v-b3,.msx.pol.s320 .v-lvx,.msx.pol.s320 .v-scene.home .v-nm{display:none}
 .msx.pol.s320 .v-sthd{min-height:18px}
 .msx.pol.s320 .v-trov .v-cmi{width:58%!important;max-width:none!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important;margin-left:auto}
@@ -190,7 +190,7 @@ const MSX_POL_CSS = `
 .msx.pol .v-ga .tr i{border-radius:0;box-shadow:inset 0 4px 0 #ffffff73,inset 0 -3px 0 #00000040}
 .msx.pol .v-ga .tr u{background:repeating-linear-gradient(115deg,#ff5a4a 0 4px,#8f1420 4px 8px);border-left:2px solid #fff;animation:msxPolUse 1.1s ease-in-out infinite alternate}
 .msx.pol .v-ga .tr u.add{background:repeating-linear-gradient(115deg,#f9c4ff 0 4px,#a23fd0 4px 8px)}
-.msx.pol .v-ga b{font-size:16px}.msx.pol .v-ga em{font-size:14px;font-weight:900;text-shadow:0 1px 0 var(--ink)}
+.msx.pol .v-ga b{font-size:16px}.msx.pol .v-ga em{margin-left:5px;font-size:14px;font-weight:900;text-shadow:0 1px 0 var(--ink)}
 .msx.pol .v-ga>span{font-size:12px}
 /* --- ② 景色: 木の額縁 --- */
 .msx.pol .v-scene{border:5px solid;border-color:#b98149 #8a5a30 #5c391c #a56f3d;border-radius:10px;box-shadow:0 0 0 2px var(--ink),0 4px 0 1px #0006,inset 0 0 0 2px var(--ink)}
@@ -291,7 +291,7 @@ const MSX_POL_CSS = `
 .msx.pol.land .v-pow{padding-top:3px}
 .msx.pol .v-chip.ylw{background:var(--num);color:#3b1503;border-color:#6b4324}.msx.pol .v-chip.bad{background:#7f1d1d;border-color:#fca5a5}
 .msx.pol .v-b3>span:not(.v-lw)>small{display:none}.msx.pol .v-b3{gap:9px;flex-wrap:nowrap}.msx.pol .v-b3 .v-lw,.msx.pol .v-b3 .v-lw small{font-size:10.5px}
-/* メイン画面の子の大きさは、いまの本番と同じ高さ(縦390で約120px)になるように合わせる */
+/* メイン画面のモンスターの大きさは、いまの本番と同じ高さ(縦390で約120px)になるように合わせる */
 .msx.pol:not(.s320):not(.land) .v-scene.home .mon{height:49%}
 .msx.pol .v-scene.home .v-chips{left:7px;right:auto;align-items:flex-start}
 .msx.pol .v-b3{flex-wrap:wrap;row-gap:0}

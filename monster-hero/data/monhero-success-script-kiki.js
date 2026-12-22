@@ -382,7 +382,7 @@
     {"id":"turn.awake.fire2.kiki1","who":"kiki","e":"excited","t":"あれまあれま……虹の光が、どんどん強くなっていきまつ！"},
     {"id":"turn.peak.soon.kiki1","who":"kiki","e":"normal","t":"もうすぐ伸びどきが来まつ。今のうちに体をととのえておきましょ"},
     {"id":"ev.rv1.first.kiki1","who":"kiki","e":"normal","t":"{rival}でつ。あの目は、{mon}を認めた目でつね。長いつきあいになりそうでつ"},
-    {"id":"ev.rv1.none.kiki1","who":"kiki","e":"normal","t":"{rival}とは、まだ火力くらべをしていませんね。大会の札で、名前を探してみましょ"},
+    {"id":"ev.rv1.none.kiki1","who":"kiki","e":"normal","t":"{rival}とは、まだ火力くらべをしていませんね。大会の案内で、名前を探してみましょ"},
     {"id":"ev.rv1.up.kiki1","who":"kiki","e":"happy","t":"{rival}、ずいぶん鍛えてきましたね。{mon}に勝ちたい一心でつ。いいライバルでつ♪♪"},
     {"id":"ev.rv1.down.kiki1","who":"kiki","e":"normal","t":"{rival}の一撃、まだ覚えていまつ。でも、次は押し返せまつ。{mon}も、そういう顔でつ"},
     {"id":"ev.rv1.even.kiki1","who":"kiki","e":"happy","t":"{rival}とは互角でつ。次の一撃で決まりまつね ( ˘ω˘)9グッ!"},

@@ -123,7 +123,7 @@ const MSX_LW_WHY = Object.freeze({
   story: ['お話', 'お話の出来事'], item: ['アイテム', 'アイテムを使った'], win: ['勝利', '試合に勝った'], away: ['家出', '家出から戻った'], event: ['出来事', '出来事があった'],
 });
 const msxLwWhy = (w, long) => { const r = MSX_LW_WHY[w]; return r ? r[long ? 1 : 0] : '出来事'; };
-const msxLwAmt = (x) => [x.a ? `🍬甘え+${x.a}` : '', x.f ? `⚡恐れ+${x.f}` : ''].filter(Boolean).join(' ');
+const msxLwAmt = (x) => { const e = typeof msxPolOn === 'function' && msxPolOn(); return [x.a ? `${e ? '' : '🍬'}甘え+${x.a}` : '', x.f ? `${e ? '' : '⚡'}恐れ+${x.f}` : ''].filter(Boolean).join(' '); };
 const msxLwList = (s) => (s && Array.isArray(s.lw) ? s.lw.filter((x) => x && typeof x === 'object' && (Number(x.a) > 0 || Number(x.f) > 0)) : []);
 // いちばん新しいターン(前のターンの終わりと今のターン)に動いた分
 const msxLwNow = (s) => { const l = msxLwList(s); const t = Number(s && s.turn) || 0; return l.filter((x) => Number(x.t) >= t - 1); };
@@ -563,8 +563,8 @@ function MonheroSuccessScreen({ onClose, callNameOf, bondLvOf, debug = false, st
       {view === 'rank' && typeof MonsucRankScreen === 'function' ? <MonsucRankScreen onBack={() => setView('home')}/> : null}
       {/* 持ちこみの段から開くビートP交換所(Tailwind で組まれているので、ランキングと同じく .msx の外に重ねる) */}
       {carryShop && typeof MonsucCarryShop === 'function' ? <MonsucCarryShop onClose={(bought) => { setCarryShop(false); if (bought) refreshMeta(); }}/> : null}
-      <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}${typeof msxPolOn === 'function' && msxPolOn() ? ' pol' : ''}`} data-msx-view={view} data-msx-aidlook={lookAid || undefined}>
-        {typeof msxPolOn === 'function' && msxPolOn() ? <style>{MSX_POL_CSS}</style> : null}
+      <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}${typeof msxPolOn === 'function' && msxPolOn() ? ' pol' : ''}${typeof msxKit === 'function' && msxKit() ? ` kit kit-${msxKit()}${msxKit() === 'a' ? '' : ' kit-w'}` : ''}`} data-msx-view={view} data-msx-aidlook={lookAid || undefined}>
+        {typeof msxPolOn === 'function' && msxPolOn() ? <style>{MSX_POL_CSS}</style> : null}{typeof msxKit === 'function' && msxKit() ? <style>{MSX_KIT_CSS}</style> : null}
         {content}
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}

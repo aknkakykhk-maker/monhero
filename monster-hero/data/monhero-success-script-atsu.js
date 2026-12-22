@@ -396,7 +396,7 @@
     {"id":"ev.cup.interview.atsu1","who":"atsu","e":"happy","t":"取材か。かっこよく決めるか、控えめにいくか笑"},
     {"id":"ev.cup.after.atsu1","who":"atsu","e":"normal","t":"切りかえるか、反省するか。どっちも大事だよ笑"},
     {"id":"ev.rv1.first.atsu1","who":"atsu","e":"excited","t":"お、{rival}がこっち見てるな。…目ぇつけられたぞ、{mon}笑"},
-    {"id":"ev.rv1.none.atsu1","who":"atsu","e":"normal","t":"{rival}とはまだやれてないな。大会の札に名前があったら、出てみるのもありだぞ"},
+    {"id":"ev.rv1.none.atsu1","who":"atsu","e":"normal","t":"{rival}とはまだやれてないな。大会の案内に名前があったら、出てみるのもありだぞ"},
     {"id":"ev.rv1.up.atsu1","who":"atsu","e":"excited","t":"{rival}、追いかけてきてんな笑 追われる側ってのは、気が抜けないぞ"},
     {"id":"ev.rv1.down.atsu1","who":"atsu","e":"normal","t":"{rival}には借りがあるな。まあ見てろって。{mon}、ちゃんと差をつめてるから"},
     {"id":"ev.rv1.even.atsu1","who":"atsu","e":"happy","t":"{rival}とは五分か。こういうのが一番おもしろいんだよな笑"},
