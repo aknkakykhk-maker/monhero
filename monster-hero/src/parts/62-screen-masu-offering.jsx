@@ -66,6 +66,8 @@ function MasuOfferingScreen({
     } finally { setBusy(false); }
   };
   const needsConfirm = !!plan && (plan.breakthroughs>0 || plan.reincarnations>0);
+  // 「転生」を頼んだのに1回も転生できないとき、途中までの経験値だけにダイヤを使い切らないよう、押せなくする
+  const cannotReincarnate = mode==='reincarnate' && !!plan && plan.reincarnations<=0;
 
   if (!selected) {
     const entries = sortMonsterEntries(buildUnifiedMonsterEntries([],masuMons,monsterRosterIds)).filter(e=>e.type==='masu'&&monsterEntryMatchesDisplayFlags(e,monsterDisplayFlags)&&monsterEntryMatchesLineage(e));
@@ -164,10 +166,11 @@ function MasuOfferingScreen({
         {row('お布施後の所持', `${fmt(plan.nextGold)} ダイヤ${plan.psycheUsed>0?` ／ プシュケー${fmt(psyche-plan.psycheUsed)}個`:''}`)}
         {(plan.stopMessage||plan.reason)&&<div className="rounded-lg bg-amber-500/10 p-2 text-[10px] font-bold leading-relaxed text-amber-200">{plan.changed?plan.stopMessage:plan.reason}{plan.stopDetail&&plan.stopReason!=='none'?`（${plan.stopDetail}）`:''}</div>}
       </div>}
+      {cannotReincarnate&&<div data-offering-no-reincarnate className="rounded-lg bg-red-950/40 p-2 text-center text-[11px] font-black text-red-300">いまのダイヤ・上限では、1回も転生できません</div>}
       {error&&<div className="text-red-300 text-[11px] font-bold">{error}</div>}
     </div>
     <div className={SCREEN_FOOTER_CLASS}>
-      <button disabled={!plan?.ok||busy} onClick={()=>needsConfirm?setConfirmOpen(true):run()} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">お布施する</button>
+      <button disabled={!plan?.ok||busy||cannotReincarnate} onClick={()=>needsConfirm?setConfirmOpen(true):run()} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">お布施する</button>
     </div>
     {confirmOpen&&plan&&<ConfirmSheet title="この内容でお布施しますか？" message={`${plan.breakthroughs>0?`限界突破 ${plan.breakthroughs}回\n`:''}${plan.reincarnations>0?`転生 ${plan.reincarnations}回（強化の振り直しになります）\n`:''}合計 ${fmt(plan.spent)} ダイヤ${plan.psycheUsed>0?` ・ プシュケー${fmt(plan.psycheUsed)}個`:''} を使います。\n元には戻せません。`} confirmLabel="お布施する" onConfirm={run} onCancel={()=>setConfirmOpen(false)}/>}
     {fx&&<MasuOfferingAnimation fx={fx} onFinish={()=>{if(!homeRefreshOn())setDone(fx.plan);setFx(null);}}/>}

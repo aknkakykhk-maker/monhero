@@ -91,6 +91,16 @@ const MH_SMALL_ART=Object.freeze({
   ...Object.fromEntries(['images/small-art/breeder-icons/kiki.PNG','images/small-art/breeder-icons/poltz.PNG'].map((v)=>[v.replace('small-art/',''),v])), // 元の絵の場所は data/breeder.js の1か所だけに書く
   'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
+  // タクティクスの敵9体(元は長辺480px)。全WAVE詳細の56pxの枠と、戦闘中の小さい顔(14〜16px)だけ(2026-12-22)
+  'images/enemies/kawazumo.png':'images/small-art/enemies/kawazumo.png',
+  'images/enemies/metalner.png':'images/small-art/enemies/metalner.png',
+  'images/enemies/inari.png':'images/small-art/enemies/inari.png',
+  'images/enemies/koinobori.png':'images/small-art/enemies/koinobori.png',
+  'images/enemies/delpiero.png':'images/small-art/enemies/delpiero.png',
+  'images/enemies/dokudoku.png':'images/small-art/enemies/dokudoku.png',
+  'images/enemies/lamia.png':'images/small-art/enemies/lamia.png',
+  'images/enemies/nyarlathotep.png':'images/small-art/enemies/nyarlathotep.png',
+  'images/enemies/splatter.png':'images/small-art/enemies/splatter.png',
   'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
   'images/story-bg/monhero_plaza_evening.jpg':'images/small-art/story-bg/monhero_plaza_evening.jpg',
   'images/story-bg/monhero_night.jpg':'images/small-art/story-bg/monhero_night.jpg',

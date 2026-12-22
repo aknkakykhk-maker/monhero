@@ -1,10 +1,15 @@
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
-// **すでに透過してある**敵の絵を、配信中の敵と同じ形(長辺160pxの透過PNG・数KB)へそろえる道具。
+// **すでに透過してある**敵の絵を、長辺480pxの透過PNG(40〜90KB)へそろえる道具。
 // 背景は抜かない。抜くのは cutout-enemy-art.js。
 //
 //   node tools/image/prepare-enemy-art.js <入力> <出力> [<入力> <出力> …]
 //   LONG=1024 node tools/image/prepare-enemy-art.js …   ボスなど、大きく拡大して出す絵のとき
 //   PAD=2 node tools/image/prepare-enemy-art.js …       まわりに余白を残す(既定0)
+//
+// 【なぜ480pxか】(2026-12-22 社長「敵モンスターがしつあらいね」)
+// バトルの枠は最大142×132pxで、スマホは画素が3倍なので426pxぶん要る。
+// 前は160pxにしていて、3倍近く引き伸ばされて粗く見えていた。
+// 小さく出す所(全WAVE詳細・戦闘中の小さい顔)は、小さい版を使う(tools/image/make-small-art.js の LIST と 10-core.jsx の MH_SMALL_ART に足す)
 //
 // 【なぜ道具を分けるか】
 // 背景をこちらで抜くと、白い体や薄い色のところまで一緒に消える。2026-09-21にユーザーから
@@ -26,7 +31,7 @@ const path = require('path');
 const fs = require('fs');
 const sharp = require(path.join(TOOLS_DIR, 'node_modules/sharp'));
 
-const LONG_SIDE = Number(process.env.LONG || 160); // 長辺。ふだんは160px(配信中の敵と同じ)
+const LONG_SIDE = Number(process.env.LONG || 480); // 長辺。ふだんは480px(上の【なぜ480pxか】)
 const PAD = Number(process.env.PAD || 0);          // トリムのあとに残す余白
 const BOX = 56;          // バトル画面・全WAVE詳細で敵の絵を収めている枠(w-14 h-14)
 const ON = 40;           // ここより濃ければ「絵がある」とみなす(enemy-art-size-report.js と同じ)
@@ -84,7 +89,7 @@ const islands = (raw, width, height) => {
 };
 
 // 透過の質。縁のなめらかさ・切れ端の数・縁の明るさ
-// ★切れ端は「縮小したあとに残るもの」だけ数える。長辺160pxへ縮めるので元の1pxは消えてしまい、
+// ★切れ端は「縮小したあとに残るもの」だけ数える。長辺480pxへ縮めるので元の1〜2pxは消えてしまい、
 //   そこまで拾うと実害のない孤立点に警告が出る(2026-09-21、スプラッターと覚醒ムーがそうだった)
 const quality = (raw, width, height) => {
   let opaque = 0, clear = 0, soft = 0;
@@ -159,7 +164,7 @@ const prepare = async (src, dest) => {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   await sharp(raw, { raw: { width, height, channels: 4 } })
     .extract({ left, top, width: cropW, height: cropH })
-    .resize({ ...resize, fit: 'inside' })
+    .resize({ ...resize, fit: 'inside', withoutEnlargement: true }) // 元が小さい絵は引き伸ばさない(大きくしても細かくはならない)
     .png({ palette: true, quality: 90, effort: 10 })
     .toFile(dest);
 
@@ -172,6 +177,7 @@ const prepare = async (src, dest) => {
     + `${q.vanishing ? `（ほかに縮小で消える点が${q.vanishing}個）` : ''}`
     + ` / 縁の明るさ ${Math.round(q.edgeBrightness)}`);
   console.log(`    ${BOX}px の枠での面積: ${Math.round(box.rate * 100)}%（配信中の敵は13〜68%。外れたら ENEMY_ART_LAYOUT の scale で持ち上げる）`);
+  if (Math.max(cropW, cropH) < LONG_SIDE) console.log(`    ⚠ 元の絵が長辺${Math.max(cropW, cropH)}pxしかありません。スマホで粗く見えるので、${LONG_SIDE}px以上で出し直してもらってください`);
   // 気になるところだけ、その場で言う。数字を並べるだけだと見落とす
   if (q.softRate < 0.005) console.log('    ⚠ 縁がほぼ硬い（アンチエイリアスが無い）。拡大するとギザギザが見えます');
   if (q.chips > 0) console.log(`    ⚠ 本体から離れた小さな島が ${q.chips} 個あります。背景の消し残りかもしれません`);
