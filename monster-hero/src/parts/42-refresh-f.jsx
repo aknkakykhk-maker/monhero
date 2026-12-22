@@ -16,7 +16,7 @@ const RefreshBeatDisc = ({ mini = false, rank = '', color = '', tier = '', down 
   return <i aria-hidden="true" className="rbt-disc" data-t={t}><i className="rbt-base"/><i className="rbt-rim"/><i className="rbt-turn"><i className="rbt-face"/><i className="rbt-lit"/></i><i className="rbt-spun"/><i className="rbt-sheen"/>{mark}</i>;
 };
 
-const RFB_DIFF = Object.freeze({ EASY: ['#8feac6', '#2f8f66'], NORMAL: ['#93dcff', '#2f7fb4'], HARD: ['#f8d68b', '#b57a1e'], EXPERT: ['#ff9dba', '#c23a66'], MASTER: ['#ddb4ff', '#7d43bd'], HELL: ['#ff8b9b', '#a51e34'] });
+const RFB_DIFF = Object.freeze({ EASY: ['#8feac6', '#2f8f66'], NORMAL: ['#93dcff', '#2f7fb4'], HARD: ['#f8d68b', '#b57a1e'], EXPERT: ['#ff9dba', '#c23a66'], MASTER: ['#ddb4ff', '#7d43bd'], HELL: ['#ff8b9b', '#a51e34'], SINGULARITY: ['#fff3d2', '#3a2870'] });
 const refreshBeatSvg = (body) => `url("data:image/svg+xml,${encodeURIComponent(body)}")`;
 // 角を落とした枠だけ(真ん中は抜く)。一時停止・ダンジョンの金具の板(41-game-buttons.jsx の gearPlateSvg)と同じ角の落とし方で、縁を金か鉄にする
 const refreshBeatFrame = ({ rim, under, w = 3, c = 9, T = 5, line = '' }) => {
@@ -170,6 +170,9 @@ ${S} [data-rhythm-difficulty][aria-pressed=true]{height:53px!important;flex-grow
 ${S} [data-rhythm-difficulty][aria-pressed=true]>b{font-size:26px!important;color:#fff!important;text-shadow:0 -1px 1px #000a,0 0 9px #fff8,0 2px 2px #000a!important}${S} [data-rhythm-difficulty][aria-pressed=true]>[data-rhythm-difficulty-name]{color:#fff!important;text-shadow:0 1px 2px #000}
 ${S} [data-rhythm-difficulty]>[data-rhythm-difficulty-best]{display:none!important}
 ${S} [data-rhythm-difficulty]:disabled{background:#211e36!important;box-shadow:none!important}${rfbOf(`${S} [data-rhythm-difficulty]:disabled>`, ['b', '[data-rhythm-difficulty-name]', '[data-rhythm-difficulty-best]'])}{color:#8a86a0!important;text-shadow:none!important}${S} [data-rhythm-difficulty]:disabled>[data-rhythm-difficulty-best]{display:block!important}${S} [data-rhythm-difficulty]:disabled>b{font-size:16px!important}
+/* 7つ目の SINGULARITY(12/23 社長「この形でよい」): 6枚の下に横いっぱいの1段。札は 29-rhythm-screens.jsx の RhythmSingularityPlate が描く。
+   押す範囲(44px)は板の外へ広がるので、札を切り抜く形は掛けない。横はその段のぶんジャケットを小さくして、決定まで見せる */
+${S} [data-rhythm-difficulty=SINGULARITY]{clip-path:none!important}${S} [data-rhythm-song-detail]:has([data-rhythm-difficulty=SINGULARITY]) [data-rhythm-difficulty-row]{row-gap:5px!important}
 ${S} [data-rhythm-difficulty-lock-hint]{grid-area:hint;margin:3px 0 0!important;color:#b9aede!important}
 /* 決める・ランダム・順位 */
 ${S} [data-rhythm-song-act]{margin-top:8px;gap:8px!important;background:none!important}
@@ -210,6 +213,7 @@ R main[data-rbt-songs] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggl
 R main[data-rbt-songs] [data-rhythm-beat-band-landscape]{border:0!important;border-radius:0!important;padding:7px 8px!important;background:${RFB_INSET}!important;color:#efe0b4!important;clip-path:${rfbCut(6)}}
 R main[data-rbt-songs] [data-rhythm-song-select]>div:first-child{border:0!important}
 R main[data-rbt-songs] [data-rhythm-song-detail]{--j:clamp(96px,calc(100cqh - 146px),40cqw);--p:calc(var(--j)*.5);width:50.5%!important;max-width:620px!important;padding:12px 14px 9px!important;border-top:0!important;border-left:3px solid #e0ad45!important;box-shadow:-1px 0 0 #05030c,-8px 0 14px #0007;overflow:hidden!important}
+R main[data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-difficulty=SINGULARITY]){--j:clamp(96px,calc(100cqh - 183px),40cqw)}
 R main[data-rbt-songs] [data-rhythm-song-detail-grid]{min-height:100%!important;grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
 R main[data-rbt-songs] [data-rhythm-song-title]{order:1;flex-basis:0!important}
 R main[data-rbt-songs] [data-rhythm-song-detail-grid]>[style*="title"]>.flex{position:relative}R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;right:-5px;top:calc(100% - 5px);margin:0}
@@ -226,6 +230,7 @@ R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-level]{margin-l
 /* 横で欄が低い時(568×320 ほど): 字を詰めて、決定まで必ず見せる */
 @container(max-height:285px){
 ${Z} [data-rhythm-song-detail-grid]{--j:clamp(84px,calc(100cqh - 132px),40cqw);--p:calc(var(--j)*.46)}
+${Z} [data-rhythm-song-detail]:has([data-rhythm-difficulty=SINGULARITY]) [data-rhythm-song-detail-grid]{--j:clamp(76px,calc(100cqh - 161px),40cqw)}
 ${Z} [data-rhythm-song-title]{line-height:1.08!important}${Z} [data-rhythm-demo-combo]{display:none!important}${Z} [data-rhythm-song-meta]{margin-top:2px!important;line-height:14px!important;white-space:nowrap}${Z} [data-rhythm-song-favorite]{top:calc(100% - 8px)!important}
 ${Z} [data-rhythm-song-versions]>button{min-height:26px!important;height:26px!important;font-size:10px!important}${Z} [data-rhythm-demo-best]:not([data-unplayed]){font-size:20px!important}${Z} [data-rhythm-song-stats]{margin-top:4px!important}
 ${Z} [data-rhythm-difficulty]{height:38px!important}${Z} [data-rhythm-difficulty][aria-pressed=true]{height:44px!important}${Z} [data-rhythm-difficulty][aria-pressed=true]>b{font-size:20px!important}
@@ -415,6 +420,7 @@ ${L} [data-rhythm-result-actions]{padding:5px 10px!important}${L} [data-rhythm-r
 //   左に、行き先の印を刻んだ円盤石。説明は1行だけ。フリーマッチの待っている人数は、札の上の縁にかかる小さな印(数えている間も同じ形で、数の所だけ「–」)
 //   石の色だけ少しずつ変えて、4つを見分けられるようにする
 const RFB_TOP_CARDS = Object.freeze({ '[data-rhythm-multi-free]': ['#71489f', 'friend', 150, 40], '[data-rhythm-mode-private]': ['#4b59a8', 'lock', 60, 20], '[data-rhythm-mode-dungeon]': ['#4a3d86', 'gate', 20, 70], '[data-rhythm-mode-ranking]': ['#7a5084', 'cup', 190, 10] });
+const rfbTopVisit = (T, plate) => `${T} [data-mode-v2-hero-visitors]{position:relative;z-index:2;align-self:flex-end;width:max-content!important;margin:calc(-46px - ${plate}) 8px ${plate} auto!important;padding:0!important}${T} [data-mode-v2-hero-visitors]>small{text-shadow:0 0 4px #000,0 1px 3px #000}`;
 const RFB_TOP_NEWS = ['[data-rhythm-buddy-intro]', '[data-rhythm-buddy-rank-intro]'];
 const rfbTopSeal = (g, size, mark) => `${g}.mhms-card .mhms-ico{width:${size}px!important;height:${size}px!important;flex:0 0 ${size}px!important}${g}.mhms-card .mhms-ico::before{inset:${(size - mark) / 2}px!important}`;
 // 小さい画面の札: 円盤石と字を小さくする。道具の列は字の長さに合わせて幅を分ける
@@ -464,7 +470,7 @@ ${T} [data-mode-v2-dock]>button{border:0!important;border-radius:0!important;col
 ${T} [data-mode-v2-dock]>button:active,${G}.mhms-card:active{filter:brightness(.86)}
 /* 出す・出さないは2行の小さい板にして、助手のひとことに幅を譲る */
 ${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button{width:50px!important;padding:1px 0 3px!important;white-space:normal!important;line-height:1.15!important}
-/* 縦: 下の空きは、板を伸ばして埋める(112px まで。背の低い縦は 78px まで)。空きが無ければ、いちばん低い高さのまま */
+/* 縦: 下の空きは、板を伸ばして埋める(112px まで。背の低い縦は 78px まで)。空きが無ければ伸ばさない */
 @media(orientation:portrait){${['[data-mode-v2-board]{min-height:100%}', '[data-mode-v2-grid]{flex:1 0 auto}', '[data-mode-v2-group]{flex:1 0 auto}', '[data-mode-v2-group] .mhms-card{height:100%}', '[data-mode-v2-group] .mhms-card{max-height:var(--cardmax,112px)}', '[data-mode-v2-group]:has([data-rhythm-free-people]) .mhms-card{max-height:none}'].map((x) => `${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-mode-select] ${x}`).join('')}}
 /* 背の低い縦(320×568): 見出しを省いて詰め、6つの行き先と道具の列を最初から全部見せる */
 @media(orientation:portrait) and (max-height:660px){${T}{--cardmax:78px}${T}>header{padding:4px 8px!important}${T} [data-mode-v2-group]>h2{display:none!important}${T} .mhbr-stage{height:114px}${T} .mhbr-entry-line{min-height:48px;padding-block:3px}
@@ -472,7 +478,9 @@ ${rfbTopSmall(`${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] `)}
 ${G}.mhms-card{padding-top:5px!important;padding-bottom:6px!important}${G}[data-rhythm-multi-free].mhms-card:has([data-rhythm-free-people]){padding-top:10px!important}${G}.mhms-card>span>b{font-size:14px!important}
 ${T} [data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}${T} [data-mode-v2-dock]{padding-top:2px!important}}
 /* 中くらいの縦(375×667): 見出しだけ省いて、4つの行き先を最初から全部見せる */
-@media(orientation:portrait) and (min-height:661px) and (max-height:719px){${T} [data-mode-v2-group]>h2{display:none!important}${G}.mhms-card{min-height:64px!important}}
+@media(orientation:portrait) and (min-height:661px) and (max-height:719px){${T} .mhbr-stage{height:158px}${T} [data-mode-v2-group]>h2{display:none!important}${G}.mhms-card{min-height:64px!important}}
+/* 小さい画面で「練習中」の助手が居る時: 舞台の絵の右下へ重ねて、高さを取らない(下に1行取ると、道具の列が隠れた)。--plate は「ソロライブ」の札の高さ */
+@media(orientation:portrait) and (max-height:719px){${rfbTopVisit(T, '66px')}}@media(orientation:portrait) and (max-height:660px){${rfbTopVisit(T, '50px')}}@media(orientation:landscape) and (max-height:359px){${rfbTopVisit(T, '46px')}}
 /* 幅の狭い縦: 題が縁に触れないよう、円盤石と題を少し小さく */
 @media(orientation:portrait) and (min-height:661px) and (max-width:384px){${rfbTopSeal(G, 40, 24)}${G}.mhms-card{column-gap:7px!important}${G}.mhms-card>span>b{font-size:16px!important}}
 /* 横: セッションと道具の列を右の列へ入れる。左は絵と助手のひとこと */
@@ -844,6 +852,7 @@ ${M} [data-rhythm-multi-drawn]{${RFB_CARVE}}${M} [data-rhythm-multi-look]{min-he
 ${M} [data-rhythm-multi-live-toggle]{min-height:32px!important;border:0!important;border-radius:0!important;color:#efe8ff!important;background:#54479a!important;box-shadow:inset 0 0 0 1px #a99ddb;clip-path:${rfbCut(5)};transform:none!important}
 ${M} [data-rhythm-multi-difficulty]{border:0!important;border-radius:0!important;opacity:1!important;color:var(--d)!important;background:linear-gradient(#000a,#0000 55%),#1b1338!important;box-shadow:inset 0 0 0 1px #4f4386,inset 0 -3px 0 var(--db)!important;clip-path:${rfbCut(7)}}${M} [data-rhythm-multi-difficulty]>span:first-child{font-size:20px;font-weight:900}
 ${M} [data-rhythm-multi-difficulty].bg-fuchsia-600{color:#fff!important;text-shadow:0 1px 2px #000b;${rfbPlate('#c23a66', 30, 20, 'key')}}${M} [data-rhythm-multi-difficulty][data-rhythm-multi-difficulty-locked="1"]{color:#8a86a0!important;background:#211e36!important;box-shadow:none!important}
+${M} [data-rhythm-multi-difficulty=SINGULARITY]{clip-path:none!important;min-height:0!important}
 ${Object.entries(RFB_DIFF).map(([k, [d, b]]) => `${M} [data-rhythm-multi-difficulty=${k}]{--d:${d};--db:${b}}${M} [data-rhythm-multi-difficulty=${k}].bg-fuchsia-600{background:${rfbStone(b, 30, 20)}!important}`).join('')}
 ${M} [data-rhythm-multi-ready-done]{border:0!important;color:#c9ffe4!important;${rfbPlate('#2f7a62', 60, 20, 'iron')}}
 /* 抽選: 大きい円盤石が回って、止まった曲に決まる */
