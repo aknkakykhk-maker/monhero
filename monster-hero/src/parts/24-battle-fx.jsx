@@ -1265,7 +1265,9 @@ const SpecialMoveFx = ({ slotSkill, attackAnim, mon = null, ownerId = null, comp
   const lookupName = slotSkill.sig ? null : slotSkill.name;
   const [c1, c2] = specialMoveColorOf(ownerId || (mon && mon.id), lookupName);
   const form = specialMoveFormOf(ownerId || (mon && mon.id), lookupName);
-  const phase = attackAnim && attackAnim.charge === true ? 'charge' : 'release';
+  // 強化した技の演出(24-battle-fx-boost-stage.jsx)が出ているときは、技名の帯だけを出し、当たる前に引っ込める(光・輪・締めの絵は重ねない)
+  const boost = (attackAnim && attackAnim.boost) || null;
+  const phase = boost || (attackAnim && attackAnim.charge === true) ? 'charge' : 'release';
   const name = String(slotSkill.name || '');
   const vw = typeof window !== 'undefined' ? window.innerWidth : 390;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
@@ -1281,12 +1283,12 @@ const SpecialMoveFx = ({ slotSkill, attackAnim, mon = null, ownerId = null, comp
       '--spm-by':`${Math.round(bandTop)}px` };
   const body = (
     <div data-special-move-fx={phase} data-special-form={form} className={`spm spm--${phase} spm--form-${form}${compact ? ' spm--compact' : ''}`} style={style} aria-hidden="true">
-      <div className="spm__shade"/>
-      {phase === 'charge' && <div className="spm__gather">
+      {!boost && <div className="spm__shade"/>}
+      {phase === 'charge' && !boost && <div className="spm__gather">
         {[0,1,2].map(i => <i key={`r${i}`} className="spm__ring" style={{ '--i':i }}/>)}
         {Array.from({ length:12 }, (_, i) => <i key={`p${i}`} className="spm__spark" style={{ '--a':`${i * 30}deg`, '--i':i % 4 }}/>)}
       </div>}
-      <div className="spm__band">
+      <div className="spm__band" style={boost ? { animation:`spmBandIn ${Math.round(280 / boost.rate)}ms cubic-bezier(.2,.8,.2,1) forwards, spmBandOut ${Math.round(240 / boost.rate)}ms ease-in ${Math.round((boost.hit - 260) / boost.rate)}ms forwards` } : undefined}>
         {mon && mon.imgUrl && <span className="spm__face"><DyedMonsterImage baseId={mon.id} src={mon.imgUrl} alt="" masuColors={mon.colors} draggable={false} className="w-full h-full object-contain"/></span>}
         <span className="spm__text">
           <span className="spm__tag">必殺技</span>
