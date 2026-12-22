@@ -7,7 +7,7 @@
 **2本立て。** ①木の画面の PR(出してある) ②試合の作り直し(見本。エンシュツくんと2人)。
 
 ### ① 木の画面の PR #10585(12/23 05:50 JST の状態)
-- **いま: #10583(全画面の一新)が main に入るのを待っている。** 入ったら窓口から知らせが来る。その後の手順:
+- **いま: #10583(全画面の一新)が main に入るのを待っている。** #10583 の新しい先端は 836e6d30d8(main を取り込み済み・ミハリ2の見直し待ち)。 入ったら窓口から知らせが来る。その後の手順:
   1. 控えの枝 `claude/success-wood-rooms-20261222-review` の先端 **8635888977**(16組のあとの main d715b191 まで取り込み済み・検査 536本中535本 OK。残り1本 `boot/ja-wrap-check.js` は1本で回すと OK)を、手元の `claude/success-wood-rooms-20261222` にする
   2. `node tools/merge-main.js`。こちらの分のぶつかりは2ファイルの見込み: `10-core.jsx`(小さい絵の一覧。両方残す)/ `14-audio.jsx`(音の一覧は両方残す・`player.start` の行は #10583 の形を残す。`now` も `from` も入っている)
   3. 検査(`run-checks.js --changed`)→ ミハリ2(session_0113GBaER4FT2ffSzpcp1DZz)へ、手で解いた所の見直しを頼む(4e51232e25 には OK あり。その後に手で解いたのは `56-monhero-success-main.jsx`・`-mm.jsx` の絵の行と、`56-monsuc-rivalwish.jsx` の真ん中合わせの1行)
@@ -25,7 +25,7 @@
 - 会場を描く: `tools/ui/render-kit/arena.py`(Blender)→ `pack.py arena <会場> <出す先>`。例: `KIT_OUT=<作業> python arena.py -- hero 1100 1100 26` のあと `KIT_OUT=<作業> python pack.py arena hero <作業>/arena-hero`。1会場3分くらい。会場は debut・cup・hero・summit・stadium・stadium-cup・stadium-hero・stadium-summit
 - 社長に見せた写真: `shots/v14-five-arenas.webp`・`v14-background-detail.webp`・`v15-eight-arenas.webp`
 - 重さ(GPUの無い検査機・`bout-perf.js`): 今の試合 457ms/秒・+約60MB に対し、こちらの版で約910ms・+約240MB。エンシュツくんの1枚の面の版では 今 538〜550ms・+約50MB に対し 493〜746ms・+86〜111MB(細かさで変わる)。**今以下が目標**
-- 縦と横の通しの動画ができた(枝 `claude/battle-fx-boost-proto` の 0037f888・`8-portrait-stadium-night.mp4`・`9-landscape.mp4`)。会場の端は出ない。窓口が、ヒビキくんの音を付けてから 12/23 朝8時すぎに社長へ見せる。**社長の返事を待って本体へ入れる**
+- 縦と横の通しの動画ができた(枝 `claude/battle-fx-boost-proto` の 0037f888・`8-portrait-stadium-night.mp4`・`9-landscape.mp4`)。会場の端は出ない。**社長の決定(12/23 窓口経由): 会場8つは「この形で進める」・新しい試合は「この形で広げる」。** 次は全部の技・モンスターへ広げて、印を切ったまま本体へ入れる作業(入れる順番と分担はエンシュツくんと決める)。音はヒビキくんが付けている(社長「音がしょぼい」への直し。まだ OK は出ていない)
 - 本体へ入れる時にすること: 横の札で「ローリンモッチ」と「威力」の字が重なる所(窓口は、入れる時の直しで OK)/ 本物の値で札を作る(いまは見本の値)/ 小さい横(568×320)のボタンの字切れ / 320幅の縦(まだ見ていない)/ 絵を `monster-hero/images/success/` へ移す(`imageDir:` と書かないと検査が「使っていない」と数える)/ 印の名前を決める / 前の会場の絵はそのまま残す(印が切の時に使う)/ 残りの絵文字を新しい印へ
 
 ### そのほかの残り
