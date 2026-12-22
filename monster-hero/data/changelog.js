@@ -50,6 +50,13 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
   },
   {
+    date: "2026-12-22 23:38", type:'fix', group:'rhythm', title:'鑑賞の横画面で、残り時間がマスモンに重ならないようになりました', status:'new',
+    items:[
+      'モンヒロビートの鑑賞を横画面で開いて「操作 隠す」を押すと、残り時間が左上のマスモンに重なることがありました。',
+      '縦横ボタンで回すと、残り時間が画面の下にはみ出すこともありました。',
+    ],
+  },
+  {
     date: "2026-12-22 23:32", type:'fix', group:'cardBattle', status:'new',
     title:'カードの売り場で、持ち物の数が合わなくなる不具合を直しました',
     items:[
