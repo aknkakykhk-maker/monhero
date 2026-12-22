@@ -646,9 +646,9 @@ const BeatQuestScene = ({ b, onDone }) => {
     // 音(押して飛ばしたら、まだ鳴っていない音は鳴らさない)
     const fx = fxRef.current;
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
-      if (fx) { for (const [at, src] of [...fx.se, ...(ko ? [[fx.hit + 420, 'audio/se-bt-ko.mp3'], [fx.hit + 960, 'audio/se-raid-boom-big.mp3']] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src); }, at)); }
-      else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
-        if (!se.local) Audio_.fgPlaySeFile(se.src);
+      if (fx) { for (const [at, src, db] of [...fx.se, ...(ko ? [[fx.hit + 420, 'audio/se-bt-ko.mp3'], [fx.hit + 960, 'audio/se-raid-boom-big.mp3', -3]] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db: db || 0 }); }, at)); }
+      else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3', db: -3 }] : [])]) /* K.O. は当たりと爆発が重なって割れるので、爆発だけ下げる(オンガクくん 12/22) */ timers.current.push(setTimeout(() => { if (!doneRef.current) {
+        if (!se.local) Audio_.fgPlaySeFile(se.src, { db: se.db || 0 });
         else { const wanted = () => active && !doneRef.current;
           Promise.resolve(Audio_.fgPlaySeFile(se.src,{wanted})).then(h => { if (!h) return; if (wanted()) florielSe.current = h; else h.stop(0); }).catch(() => {}); }
       } }, se.at / spd));

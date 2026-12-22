@@ -10,3 +10,5 @@
 確かめ: `node tools/mode/beat-quest-se-check.js`
 
 動画の撮り方(音つき): 途中の撃破 `node tools/mode/beat-quest-polish-battle-shoot.js --out <フォルダ> --ep 65 --mode new --video --ko --after --step 1`。`--step 1` を外すと最後のボス。見本: 途中の撃破 [battle-end.mp4](battle-end.mp4)・クエストクリア [quest-clear.mp4](quest-clear.mp4)
+
+- K.O. の瞬間が割れないよう、爆発(`se-raid-boom-big`)だけ -3dB。見本の山は 1.02〜1.07 → 0.88(オンガクくんの測り)
