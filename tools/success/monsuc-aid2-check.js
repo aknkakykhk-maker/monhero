@@ -96,6 +96,12 @@ ok(!('a2' in start('kyuko', false)) && !('a2' in S.restore(JSON.parse(JSON.strin
     for (let i = 0; i < 20; i++) { let s = start(aid, true, `uq-${i}`); s = at(s, 26, { astory: { ep: 2, path: null, done: false } }); const ev = S.eventDue ? S.eventDue(s) : null; ok(!(ev && /hazushita|akari/.test(ev.id || '')), '3話の前に出る'); }
   }
 }
+// 6b. あつ・ききの専用の出来事は β4 で始めた育成だけに4つとも出る(β3 の育成には出ない)。相手えらびも同じ
+for (const aid of ['atsu', 'kiki', 'mua', 'sorashido', 'kyuko', 'erubin']) for (const b4 of [false, true]) {
+  const seen = new Set(); for (let i = 0; i < 6; i++) { let s = S.newRun({ id: `ev-${i}`, species: 'Mocchi', aid, team, aidBondLv: 10, assistFit: true, rankBeta3: true, rankBeta4: b4 }); for (let turn = 6; turn <= 43; turn++) { s = { ...s, turn, debutWon: true, astory: { ep: turn >= 23 ? 3 : 2, path: 'good', done: false } }; const o = S.events.open(s, 'start'); const m = JSON.stringify(o.out || null).match(/scn\.\w+\.uq\.\w+/); if (m) seen.add(m[0]); s = o.out && o.out.ev ? S.events.pick(o.state, 'a').state : o.state; } }
+  const want = ['atsu', 'kiki'].includes(aid) && !b4 ? 0 : 4; ok(seen.size === want, `${aid} の専用の出来事 ${b4 ? 'β4' : 'β3'}: ${seen.size}(${want} のはず)`);
+  ok(!!S.arcOf(S.newRun({ id: 'x', species: 'Mocchi', aid, team, rankBeta4: b4 })) === (want === 4) && !(b4 === false && S.ARC.kiki), `${aid} の物語の表 ${b4}`);
+}
 // 7
 { const dir = path.join(ROOT, 'monster-hero', 'src', 'parts'); ok(!fs.readdirSync(dir).some(f => /aidSkill2/.test(fs.readFileSync(path.join(dir, f), 'utf8'))), '画面が aidSkill2 を渡している(公開の準備のときに、この検査も直す)'); }
 console.log(ng ? `NG monsuc-aid2-check: ${ng} 件(${n} 件中)` : `OK monsuc-aid2-check: ${n} 件`); process.exit(ng ? 1 : 0);
