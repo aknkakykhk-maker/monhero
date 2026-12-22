@@ -189,6 +189,7 @@
 | assistant-taste-freeze-1223 | ヘヤくん | claude/assistant-taste-freeze-1223 | 9e9df2754eab83e23063f2d97559f6e729feb25f | 2026-12-23 01:02 | 2026-12-23 01:02 | 準備済み | 未作成 | 本番で固まる不具合の直し・急ぎ・マージはマージ係8が受ける・ミハリ待ち |
 | compare-fix-bubble-1222 | シクミくん2 | claude/compare-fix-bubble-1222 | b99ed7f95167848656a5730a65b89d3cdfd4dccc | 2026-12-23 01:54 | 2026-12-23 01:54 | 準備済み | [#10579](https://github.com/aknkakykhk-maker/monhero/pull/10579) | 撮り比べで助手のひとことを固定・元から落ちる検査の控えの理由。道具だけ・CI 全部成功・#10573 とぶつからない |
 | battle-fx-boost-6-apoc | ジンくん(クロード・バトル部) | claude/battle-fx-boost-6-apoc | 53f76b7e198194356ec3ad1a4d39e091b084b66d | 2026-12-23 02:12 | 2026-12-23 02:12 | 準備済み | [#10580](https://github.com/aknkakykhk-maker/monhero/pull/10580) | 敵の攻撃・必殺技の映像・EXカットイン(印は切・見た目は変わらない)。CI全部成功・ミハリ2 OK。セイトンくん2の新しい画面が待っている |
+| monsuc-wood-rooms | ミガキくん | claude/success-wood-rooms-20261222 | 48a527454dedbbf8f84200fe93a3392c1941e439 | 2026-12-23 02:30 | 2026-12-23 02:30 | 準備済み | 未作成 | モンサクの木の画面。印は切のまま。検査472本OK・撮り比べ104枚の違い0。ミハリ2の確認待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
