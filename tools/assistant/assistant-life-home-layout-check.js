@@ -4,7 +4,7 @@
 //   node tools/assistant/assistant-life-home-layout-check.js --shots    止め絵も撮る(docs/progress/assistant-peer/shots/home-faces-*.png)
 //   LIFE_BASE=https://aknkakykhk-maker.github.io/monhero/ で本番の版を見る(公開後の確かめ)
 // 見ること(どの大きさでも):
-//   ・会った助手8人がバッジに出る(居場所の記録は全員ぶん。顔は1つのボタンに3人まで全員・4人以上は顔2つ+「+n」2026-11-29 社長)
+//   ・会った助手8人がバッジに出る(居場所の記録は全員ぶん。顔は1つのボタンに3人まで全員・4人以上は「+人数」か顔2つ+「+残り」2026-11-29 社長)
 //   ・顔バッジは、その施設のボタンの右上にあり、ボタン・ほかの部品・画面の端に重ならない
 //   ・ドックのボタンどうし・みゅあの吹き出しとドックが重ならない。吹き出しの台詞が長いときも
 // 大きさ: 縦 390×844・390×664(iPhone の Safari)・375×667・320×568 / 横 844×390・667×375 / 🔄横(モンヒロビートで回してから戻る)390×844・375×667
@@ -56,6 +56,8 @@ const LONG = 'トーナメントでも総当たりでもいいし、来られな
       await page.addInitScript(quietBootSeed());
       await page.addInitScript(updateNoticeSeed());
       await page.addInitScript(oneTimeNoticeSeed());
+      // 刷新した新しいホームで見るとき(HOME_REFRESH=1。tools/ui/home-refresh-life-layout-check.js が入れる)
+      if (process.env.HOME_REFRESH === '1') await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
       await page.addInitScript(seed, { storyIds: STORY_IDS, introKeys: INTRO_KEYS, life: true });
       // 2026-11-27 r1126-073 から HOME の吹き出しは「切」(顔だけ)が既定。長い吹き出しとドックの重なりを見るので「入」を選んだ人にする(tools/home-layout-check.js と同じ)
       await page.addInitScript(() => { if (localStorage.getItem('mh_home_assistant_comment_v1') === null) localStorage.setItem('mh_home_assistant_comment_v1', 'true'); });
@@ -77,7 +79,7 @@ const LONG = 'トーナメントでも総当たりでもいいし、来られな
       await finishTalk(page); await page.waitForTimeout(800); // 流れてきた掛け合い(特別なお話など)は読み終えてから見る
       // 見える顔は顔の点(data-assistant-life-home-dot-face)。3人までは全員・4人以上は顔2つ+「+N」(2026-11-29 社長)
       const bc = await homeBadgeCounts(page);
-      check(`${T}会った助手8人がバッジに出る(顔は3人まで全員・4人以上は顔2つ+「+n」)`, bc.ids.length === 8 && new Set(bc.ids).size === 8 && bc.faces + bc.extras === 8 && bc.extras > 0 && bc.bad.length === 0, `居場所の記録 ${bc.ids.length}人 / 顔 ${bc.faces}枚 / +n ${bc.extras}人${bc.bad.length ? ' / ' + bc.bad.join(' / ') : ''}`);
+      check(`${T}会った助手8人がバッジに出る(顔は3人まで全員・4人以上は「+人数」か顔2つ+「+残り」)`, bc.ids.length === 8 && new Set(bc.ids).size === 8 && bc.faces + bc.extras === 8 && bc.extras > 0 && bc.bad.length === 0, `居場所の記録 ${bc.ids.length}人 / 顔 ${bc.faces}枚 / +n ${bc.extras}人${bc.bad.length ? ' / ' + bc.bad.join(' / ') : ''}`);
       { const ng = await homeFacesProblems(page); check(`${T}顔バッジはボタンの右上にあり、ボタン・画面の端に重ならない/ドックのボタンどうしも重ならない`, ng.length === 0, ng.slice(0, 6).join(' / ')); }
       // 顔バッジとドックのボタンが画面の中(上下左右)。前は assistant-life-home-faces-small-check.js(5つの大きさ)が見ていた
       { const out = await page.evaluate(() => { const ng = [];

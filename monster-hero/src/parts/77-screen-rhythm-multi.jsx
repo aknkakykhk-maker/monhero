@@ -4262,7 +4262,7 @@ function RhythmWatchRoomList({ songs = [], friendIds = null, resolveIconUrl = nu
 }
 // 観戦の画面は部屋の画面とは別の層(body)に出す。部屋の画面はそのまま下で動く
 // モード選びの静止意匠。この画面以外ではスタイルを挿さない。
-const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだけ。見た目の試作。外部素材・JS・保存なし。 */
+const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びのみ。部屋・曲選び・演奏には使わない。 */
 [data-rhythm-mode-select].mhms-stage{
   --mode-ink:#f8f3ff;
   --mode-muted:#ccbfdd;
@@ -4766,6 +4766,69 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビート・モード選びだ�
   body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
   body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
 }
+
+/* 入口刷新: 土台の画像と全身絵を分離し、操作/顔/字を重ねない。 */
+[data-rhythm-mode-select].mhbr-refit{--beat-ink:#fff5dc;background:#171a2c;color:var(--beat-ink)}
+[data-rhythm-mode-select].mhbr-refit>header{background:#191d31!important;border-bottom-color:#564b5c!important;box-shadow:none}
+/* 題字の上の空きは、モンヒロバトルの頭と同じくらいに(2026-12-22 社長)。「モード選び」は題字の横に置き、そのぶんを上の余白へ回す */
+[data-rhythm-mode-select].mhbr-refit>header{padding-top:calc(12px + var(--mh-sa-top))!important;padding-bottom:6px}
+.mhbr-refit .mhbr-title-row{display:flex;align-items:baseline;gap:8px;min-width:0}
+.mhbr-refit .mhbr-title-row>.mhms-title{flex:0 1 auto;min-width:0}
+.mhbr-refit .mhbr-subtitle{flex:none;color:#cabddd;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap}
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage],
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){
+  /* 上の縦画面の決まり(flex:1 1 0・min-height)のほうが強く、小さい縦で「ソロライブ」の字の段が切れて消えた */
+  position:relative;padding:0;min-height:0!important;max-height:none!important;display:flex;flex:0 0 auto!important;justify-content:flex-start;gap:5px
+}
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{
+  position:relative;inset:auto;width:100%;height:auto;min-height:0!important;display:block!important;
+  padding:0!important;overflow:hidden;border:2px solid #cdb384;border-radius:14px;
+  color:#171a2c!important;background:#eadaae!important;box-shadow:0 3px 0 #604d36!important
+}
+[data-rhythm-mode-select].mhbr-refit [data-rhythm-mode-solo]::before{content:none}
+.mhbr-refit .mhbr-stage{position:relative;display:block;width:100%;height:clamp(130px,27dvh,239px);overflow:hidden;background:#191729}
+.mhbr-refit .mhbr-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:61% center}
+[data-rhythm-mode-select].mhbr-refit .mhbr-stage>[data-mode-v2-hero-stand]{
+  position:absolute;inset:auto auto 2% 4%;width:38%;max-width:none;height:95%;
+  object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 2px #17131b7f)
+}
+.mhbr-refit .mhbr-guest{
+  position:absolute;left:35%;bottom:3%;width:27%;height:52%;object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(0 2px 1px #1b14247f);pointer-events:none
+}
+.mhbr-refit .mhbr-name{
+  position:absolute;left:6px;top:6px;color:#fff1d5;background:#252033;border:1px solid #8d7992;
+  border-radius:5px;padding:3px 4px;font-size:10px;font-weight:800;letter-spacing:.02em;line-height:1.15
+}
+.mhbr-refit .mhbr-entry-line{display:flex;align-items:center;min-height:62px;padding:6px 11px;gap:9px;text-align:left}
+[data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy]{
+  display:block;position:static;min-width:0;max-width:none;color:#1b2035;font-weight:850
+}
+[data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] b{font-size:clamp(18px,6vw,29px);line-height:1.12;letter-spacing:.02em}
+[data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] small{font-size:11px;color:#4b3c32;margin-top:4px;line-height:1.2}
+.mhbr-refit .mhbr-entry-arrow{margin-left:auto;flex:none;font-size:24px;line-height:1;color:#413044}
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-hero-visitors]{position:static;left:auto;top:auto;padding:0 3px}
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-hero-foot]{display:flex;align-items:flex-end;flex-wrap:wrap;padding:0 2px;gap:4px}
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-line]{margin-inline-end:0}
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-group] .mhms-card:not([data-rhythm-mode-hub]){
+  border-radius:10px;background:#292a43!important;
+  box-shadow:inset 0 0 0 1px #5c5270,inset 0 -3px #1b1a2c!important
+}
+[data-rhythm-mode-select].mhbr-refit [data-mode-v2-group="solo-side"] .mhms-card:not([data-rhythm-mode-hub]){
+  background:#343041!important;box-shadow:inset 0 0 0 1px #6a5a69,inset 0 -3px #241f30!important
+}
+@media(max-width:355px){.mhbr-refit .mhbr-name{left:auto;right:6px}} /* 小さい縦では名札が助手の髪にかかる */
+@media(orientation:landscape){
+ /* 助手の一言と立ち絵・コメントの切り替えまで、下の共通メニューの上に収める */
+ .mhbr-refit .mhbr-stage{height:clamp(76px,26dvh,145px)}
+ .mhbr-refit .mhbr-entry-line{min-height:44px;padding-block:3px}
+ [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] b{font-size:20px}
+ [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] small{margin-top:1px}
+}
+[data-mh-view-rotation="true"] .mhbr-refit .mhbr-stage{height:clamp(76px,calc(var(--mh-vh,390px) * .26),143px)}
+[data-mh-view-rotation="true"] .mhbr-refit .mhbr-entry-line{min-height:44px;padding-block:3px}
+[data-mh-view-rotation="true"] [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] b{font-size:20px}
+[data-mh-view-rotation="true"] [data-rhythm-mode-select].mhbr-refit .mhbr-entry-line>[data-mode-v2-hero-copy] small{margin-top:1px}
 `;
 function RhythmMultiScreen(props) {
   return (<><RhythmMultiScreenBody {...props} /><RhythmWatchScreen songs={props.songs} resolveIconUrl={props.resolveIconUrl} /></>);
@@ -5600,12 +5663,17 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 横画面では左にソロライブ（助手とひとこと）、右にほかの遊び方を並べる
   if (!view && !searching && modeSelect) {
     const ms = modeSelect;
+    // この舞台に立つのは選択中の助手(41-home-refresh-battle.jsx の homeRefreshEntryStandSrc)。立ち絵表示の設定・コメント・部屋の枠には触れない。
+    const entryArt = !!(ms.showArt && ms.assistant);
+    const entryNav = !ms.backgroundRun && !ms.exiting && !ms.overlayOpen && !beatRankOpen &&
+      !freeOpen && !privateOpen && !recordOpen && !beatListOpen && !beatPick && !beatPickFriend &&
+      typeof ms.onHomeRefreshNavigate === 'function' && typeof HomeRefreshNav === 'function';
     const tile = 'flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl border px-0.5 leading-none';
     const assistToggles = (cls, withLabel) => <ModeSelectAssistToggles assistant={ms.assistant} showArt={ms.showArt} showComment={ms.showComment} onToggle={ms.onToggleAssistant} cls={cls} withLabel={withLabel} />;
     // 横画面の切り欠き(カメラの欠け)に、左の助手の欄・戻る・🔄 が入らないよう、左右に安全な余白(--mh-sa-left/right)を取る(2026-11-28)。
     //   縦・PC・🔄横は 0 なので今までどおり。舞台の飾り(RhythmModeSelectStage)は absolute なので画面いっぱいのまま
     return (
-      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
+      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
         <style data-rhythm-mode-v2-skin>{RHYTHM_MODE_SELECT_V2_CSS}</style>
         <RhythmModeSelectStage />
         <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
@@ -5616,8 +5684,13 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             {ms.backgroundRun ? <span className="text-[10px] leading-tight">⏹<br />終了</span> : '←'}
           </button>
           <div className="min-w-0 flex-1 leading-none">
+            {homeRefreshOn() ? <div className="mhbr-title-row">
+            <b className="mhms-title block truncate text-lg font-black leading-tight tracking-wider">モンヒロビート</b>
+            <small className="mhbr-subtitle">モード選び</small>
+            </div> : <>
             <small className="block truncate text-[8px] font-black tracking-[0.2em] text-fuchsia-300 max-[359px]:tracking-normal">MONBEAT ・ SELECT MODE</small>
             <b className="mhms-title block truncate text-lg font-black leading-tight tracking-wider">モード選び</b>
+            </>}
             {/* ビートランク(2026-10-29 社長)。立ち絵を小さくしないよう、上の帯に細い1行で出す(ボタンの列には置かない)。
                 ビートPと同じ行に、小さい札で並べる(2段にすると帯が高くなり、縦画面で立ち絵の枠が画面の半分を割った・2026-10-30)。
                 押すと詳しい画面(ランクごとのごほうびの一覧)が開く(2026-10-30 社長「報酬が全部見れるように」。カードランクと同じ) */}
@@ -5654,6 +5727,23 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
               <div data-mode-v2-solo-stage>
+                {homeRefreshOn() ? (
+                <button data-rhythm-mode-solo type="button" onClick={ms.onSolo} aria-label="ソロライブ：曲を選ぶ"
+                  className="mhms-card mhms-in text-left active:scale-[.99]" style={{ animationDelay: '.05s' }}>
+                  <span className="mhbr-stage" aria-hidden="true">
+                    <img className="mhbr-scene" src="images/home-refresh/scenes/beat.webp" alt="" draggable={false}/>
+                    {entryArt && <>
+                      <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)} alt="" draggable={false}/>
+                      <img data-beat-entry-illumine className="mhbr-guest" src={ILLUMINE_IMG} alt="" draggable={false}/>
+                      <span className="mhbr-name">{ms.assistant.name}</span>
+                    </>}
+                  </span>
+                  <span className="mhbr-entry-line">
+                    <span data-mode-v2-hero-copy><b className="block">ソロライブ</b><small className="block">{jaWrap('ひとりで、好きな曲を演奏')}</small></span>
+                    <span aria-hidden="true" className="mhbr-entry-arrow">›</span>
+                  </span>
+                </button>
+                ) : (
                 <button data-rhythm-mode-solo type="button" onClick={ms.onSolo}
                   className="mhms-card mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-yellow-200 via-amber-300 to-orange-400 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.05s' }}>
                   <span aria-hidden="true" className="mhms-mark">SOLO LIVE</span>
@@ -5663,6 +5753,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   {ms.assistant && ms.showArt && ms.assistant.image
                     ? <RhythmModeHeroStand src={ms.assistant.image}/> : null}
                 </button>
+                )}
                 {ms.multi && beatAssistants.length > 0 && ms.assistant && ms.showArt && (
                   <div data-mode-v2-hero-visitors data-rhythm-beat-art-corner>
                     <small className="whitespace-nowrap text-[10px] font-black text-pink-100">練習中</small>
@@ -5770,7 +5861,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             </div>
           </div>
         </div>
-        <div aria-hidden="true" className="shrink-0" style={{ height: 'var(--mh-sa-bottom)' }} />
+        {entryNav ? <HomeRefreshNav active={null} onNavigate={ms.onHomeRefreshNavigate}/>
+          : <div aria-hidden="true" className="shrink-0" style={{ height: 'var(--mh-sa-bottom)' }}/>}
         {recordOpen && <RhythmMultiRecordSheet songName={(id) => { const song = songById(id); return song ? rhythmSongFullName(song) : '(曲)'; }} onClose={() => setRecordOpen(false)} />}
         {buddySheetLayer}
         {buddyRefundNote && <div data-rhythm-buddy-refund role="status" className="pointer-events-none absolute inset-x-3 top-3 z-[86000] mx-auto max-w-sm rounded-xl border border-lime-300/60 bg-slate-950/90 px-3 py-2 text-center text-xs font-black leading-snug text-lime-100 shadow-lg" style={{ marginTop: 'var(--mh-sa-top)' }}>{buddyRefundNote}</div>}
