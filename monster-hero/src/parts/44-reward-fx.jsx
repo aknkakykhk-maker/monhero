@@ -202,12 +202,11 @@ ${RF_X} [data-assistant-partner-fx] :is([data-assistant-partner-choose],[data-as
 ${RF_X} [data-assistant-partner-fx] [data-assistant-partner-choose]{color:#2f1b02!important;background:${rfStone('#e2b048', 20, 70)}!important;text-shadow:0 1px 0 #fff6}
 ${RF_X} [data-assistant-partner-fx] :is(.border-slate-700,[data-assistant-partner-line]){border:0!important;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e}
 ${RF_X} [data-assistant-partner-fx] .border-slate-700{min-height:44px;font-size:13px}
-/* 起動時のログインボーナスの窓(外側・今日もらった物・これからの日の行の地。7日の一覧の並びと字には当てない) */
+/* 起動時のログインボーナスの窓(外側と今日もらった物だけ。7日の一覧の中身は 42-refresh-b の決まり) */
 ${RF_X} [data-login-bonus-popup].bg-slate-950{border:3px solid transparent;background:${rfStone('#3a5a4e', 40, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 16px 26px #000b;animation:rwfDrop .26s cubic-bezier(.3,.7,.3,1) both}
 ${RF_X} [data-login-bonus-popup]>div:first-child{border-color:#e0ad45;background:${rfStone('#2f5247', 60, 0, '#0000')}}
 ${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{border:0;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e;animation:rwfSet .16s .2s ease-out both}
 ${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div{animation-delay:.26s}${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div+div{animation-delay:.32s}
-${RF_X} [data-login-bonus-popup] [data-login-bonus-phase="next"]{border-color:#47574f;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000}
 @media(prefers-reduced-motion:reduce){${RF_X} [data-login-bonus-popup],${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{animation:none!important}}
 /* 上がる値の札・カード(44-growth-fx.jsx)も石に */
 ${RF_X} .mh-gfx-chip.mh-gfx-chip{border:2px solid transparent;background:${rfStone('#2f4d43', 30, 0)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 6px #0009}
