@@ -86,7 +86,7 @@ const why = async (s, cdp) => {
         const ms = (n) => (typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(n) : n), m = ALL_PLAYER_MONSTERS.Mocchi, a = ALL_PLAYER_MONSTERS.Suezo;
         const rows = [['hp', 'ライフ', 720, 864], ['atk', 'ちから', 140, 168], ['def', '丈夫さ', 90, 90], ['guts', 'ガッツ', 140, 140]].map(([key, label, before, after]) => ({ key, label, before, after }));
         const t = TEACHING_CARDS.find((x) => x.id === card) || TEACHING_CARDS[0], tid = t.id;
-        const [C, effect] = { 'phase-train': [TrainingResultFx, { wave: 3, ms: ms(2800 + (team - 1) * 300), entries: ['Mocchi', 'Suezo', 'Gali'].filter((x) => ALL_PLAYER_MONSTERS[x]).slice(0, team).map((x) => ({ key: x, name: ALL_PLAYER_MONSTERS[x].name, imgUrl: ALL_PLAYER_MONSTERS[x].imgUrl, baseId: x, rows })) }],
+        const [C, effect] = { 'phase-train': [TrainingResultFx, { wave: 3, ms: ms(2800 + (team - 1) * 300), entries: ['Mocchi', 'Suezo', 'Pandora'].filter((x) => ALL_PLAYER_MONSTERS[x]).slice(0, team).map((x) => ({ key: x, name: ALL_PLAYER_MONSTERS[x].name, imgUrl: ALL_PLAYER_MONSTERS[x].imgUrl, baseId: x, rows })) }],
           'phase-ally': [AllyJoinFx, { wave: 3, ms: ms(2600), name: a.name, imgUrl: a.imgUrl, baseId: 'Suezo', rows, apt: '零A 近B 中C 遠A' }],
           'phase-teach': [TeachingResultFx, { id: tid, ms: ms(1900), name: BREEDER_EVO_NAMES[tid][1], icon: t.icon, fromLevel: 0, toLevel: 1, maxLevel: 2, desc: 'バトル中、味方全員のちからが20%上がり、WAVEが進むたびにさらに2%ずつ上がる' }],
           'phase-skill': [SkillResultFx, { ms: ms(2200), changes: [{ key: 'a', hero: { imgUrl: m.imgUrl, baseId: 'Mocchi' }, monName: m.name, skillName: 'モッチ砲', iconUrl: m.iconUrl, from: 2, to: 4, powerBefore: 120, powerAfter: 156, gutsBefore: 44, gutsAfter: 44 }] }] }[id];

@@ -1068,7 +1068,7 @@ const TrainingResultFx = ({ effect }) => {
           return (
             <React.Fragment key={entry.key}>
             {big && entries.length === 1 && <RewardFxPeak mon={entry} at={peak} up={gained > 0}/>}
-            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * gap}ms`}}>
+            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * gap}ms`, '--pk': `${peak}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2 mb-1.5">
                 <span className={`${compact ? 'h-8 w-8' : 'h-14 w-14'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
@@ -1172,11 +1172,11 @@ const SkillResultFx = ({ effect }) => {
           return (
             <React.Fragment key={c.key}>
             {big && changes.length === 1 && <RewardFxPeak mon={c.hero || {}} at={peak} up/>}
-            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * gap}ms`}}>
+            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * gap}ms`, '--pk': `${peak}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2.5">
                 <span className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {c.iconUrl ? <img src={c.iconUrl} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
+                  {big && changes.length > 1 && <RewardFxPeak mon={c.hero || {}} at={peak} small/>}{big && c.hero && c.hero.imgUrl ? <DyedMonsterImage baseId={c.hero.baseId} src={c.hero.imgUrl} alt="" masuColors={c.hero.colors} className="h-full w-full object-contain"/> : c.iconUrl ? <img src={c.iconUrl} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
                 </span>
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate text-[9px] font-black text-amber-300 leading-tight">{c.monName}</div>

@@ -228,7 +228,15 @@ ${rfLand(`R :is([data-ally-join-fx],[data-teaching-result-fx]).mh-ph-bg{display:
 .rwf-peak .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 5px #000a)}
 .rwf-peak.up .mon>*{animation:rwfHop .55s var(--pk) cubic-bezier(.3,.6,.4,1) both}
 .rwf-peak .bit{inset:auto;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*1.3);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%);background:linear-gradient(#fff3c0,#c98a22);--f:-60px;--r:-168px;animation:rwfBit var(--t) var(--pk) cubic-bezier(.1,.7,.4,1) both}
-.rwf-peak.small{position:absolute;left:42px;top:42px;width:60px;height:60px;margin:-30px 0 0 -30px}.rwf-peak.small .bit{--f:-24px;--r:-76px}.rwf-peak.small .r{border-width:4px}
+.rwf-peak.small{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px}.rwf-peak.small .bit{--f:-26px;--r:-84px}.rwf-peak.small .r{border-width:4px}
+/* 2体以上: 札の左に大きく立つ */
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel{padding-left:94px;min-height:104px}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type{position:static}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type>.shrink-0.overflow-hidden{position:absolute;left:6px;top:6px;bottom:6px;width:84px;height:auto;overflow:visible;border:0;border-radius:0;box-shadow:none;background:url("images/home-refresh/ui/disc-large.webp") 50% 100%/84px 84px no-repeat}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type>.shrink-0.overflow-hidden>:not(.rwf-peak){position:relative;width:100%;height:100%;object-position:50% 100%;filter:drop-shadow(0 4px 3px #000a);animation:rwfHop .55s var(--pk) cubic-bezier(.3,.6,.4,1) both}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell{padding-inline:2px}
+@media(max-width:359px){${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell svg{display:none}${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell .rounded-full{padding-inline:4px;font-size:12px}${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel{padding-left:84px}${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type>.shrink-0.overflow-hidden{width:74px;background-size:74px 74px}}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell .text-\\[22px\\]{font-size:19px}
 ${RF_X} [data-training-result-fx][data-n="1"] .mh-ph-panel>.mb-1\\.5>.h-14,${RF_X} [data-skill-result-fx][data-n="1"] .mh-ph-panel .h-12.w-12{display:none}
 ${RF_X} [data-training-result-fx][data-n="1"] .mh-ph-panel>.mb-1\\.5{justify-content:center}
 ${RF_X} :is([data-training-result-fx],[data-skill-result-fx])[data-n="1"] .mh-ph-panel{z-index:1}
