@@ -373,7 +373,7 @@ const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = 
     let alive = true;
     xmasStoryLoad().then((p) => { if (alive) setProgress(p); });
     // 事件簿の記録は読むだけ(書かない)
-    const loadNovel = () => { if (typeof xmasNovelLoad === 'function') xmasNovelLoad().then((sv) => { if (alive) setNovelSave(sv); }).catch(() => {}); };
+    const loadNovel = () => { if (typeof xmasNovelLoad === 'function') xmasNovelLoad(undefined, XMAS_NOVEL_CASE_FIRST).then((sv) => { if (alive) setNovelSave(sv); }).catch(() => {}); };
     loadNovel();
     // 事件簿はこの画面の上に重ねて開くので、閉じてもこのタブは作り直されない。閉じたら読み直す(台帳 r1126-115 追記35・
     //   前は開いたときに一度だけ読み、エンドを見て戻っても「まだ一頁も」のままだった)。閉じる時の書き込みを待つため、少しあとにもう一度読む
@@ -397,8 +397,7 @@ const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = 
     ? `${xmasEventDateLabel(XMAS_STORY_PROLOGUE_OPEN_AT)} から序章が読めます。本編は ${xmasEventDateLabel(RAID_XMAS_EVENT.startAt)} から始まります`
     : '序章は、期間中いつでも読み返せます';
   // 本編の入口: 開幕から期間の終わりまで(デバッグの強制表示では、期間の外でも開く)
-  const novelOpen = typeof openXmasNovel === 'function' && (allOpen || (typeof xmasNovelPlayableAt === 'function' && xmasNovelPlayableAt(nowMs)));
-  const novelEnded = !allOpen && typeof XMAS_NOVEL_CLOSE_AT !== 'undefined' && nowMs >= Date.parse(XMAS_NOVEL_CLOSE_AT);
+  const novelOpen = typeof openXmasNovel === 'function' && (allOpen || (typeof xmasNovelReadableAt === 'function' && xmasNovelReadableAt(nowMs)));
   const select = (c) => {
     setSel(c.id);
     // 開いた印(NEW を消す)。押した話だけ
@@ -410,7 +409,7 @@ const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = 
       {XMAS_SPECIAL_OPEN && !preMain && <XmasSpecialEntryCard bookmark={specialBookmark} newPart={specialNew} onOpen={()=>{ setSpecialNew(null); setSpecial(true); }}/>}
       {!preMain && (
         <section data-xmas-novel-entry>
-          <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen }); }}
+          <button type="button" data-xmas-novel-open disabled={!novelOpen} onClick={() => { if (novelOpen) openXmasNovel({ force: allOpen, caseId: XMAS_NOVEL_CASE_FIRST }); }}
             aria-label="事件簿を開く" className="mh-xmas-case pb-3 pt-[84px] [@media(orientation:landscape)_and_(max-height:520px)]:pt-[20px] active:scale-[0.99] disabled:opacity-70 disabled:active:scale-100">
             <span className="mh-xmas-case-bg" style={{ backgroundImage: `url(${XMAS_STORY_CASE_BG})` }} aria-hidden="true" />
             <span className="mh-xmas-case-glow" aria-hidden="true" />
@@ -419,7 +418,7 @@ const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = 
               <span className="mh-xmas-case-series mh-xmas-mincho block text-[22px] font-black leading-tight">{typeof XMAS_NOVEL_GAME !== 'undefined' ? XMAS_NOVEL_GAME.series : '事件簿'}</span>
               <span className="mh-xmas-mincho mt-0.5 block text-[13px] font-bold text-[#a59c87]">{typeof XMAS_NOVEL_GAME !== 'undefined' ? `―${XMAS_NOVEL_GAME.title}―` : ''}</span>
               <span className="mh-xmas-case-rule block" aria-hidden="true" />
-              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]" style={JA_LABEL_STYLE}>{jaWrap(novelEnded ? '遊べる期間は終わりました(記録は残っています)' : '推理のノベルゲーム。選んだ道で結末が変わります')}</span>
+              <span className="mh-xmas-mincho block text-[12px] tracking-[0.12em] text-[#e2d9c4]" style={JA_LABEL_STYLE}>{jaWrap('推理のノベルゲーム。選んだ道で結末が変わります')}</span>
               <span className="mt-2.5 flex justify-end">
                 <span className="mh-xmas-case-go mh-xmas-mincho text-[14px]">事件簿を開く<ChevronRight size={18} /></span>
               </span>

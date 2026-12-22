@@ -128,18 +128,18 @@ const DYE_V2_MASKS = Object.freeze({
   Snegurochka: "images/monsters/dye2/snegurochka.PNG?v=cbd378770a8b",
   Suezo: "images/monsters/dye2/suezo.PNG?v=ceb2f0466b30",
   Plant: "images/monsters/dye2/plant.PNG?v=46d1e9bef128",
-  Ark: "images/monsters/dye2/ark.PNG?v=01871534a43e",
+  Ark: "images/monsters/dye2/ark.PNG?v=bbeebc308d6b",
   Mitarashi: "images/monsters/dye2/mitarashi.PNG?v=fb288934e9f3",
   Yaobikuni: "images/monsters/dye2/yaobikuni.PNG?v=41386d949a0f",
   Undine: "images/monsters/dye2/undine.PNG?v=24e570420f5a",
   Tiger: "images/monsters/dye2/tiger.PNG?v=95dd4b82d099",
   Ham: "images/monsters/dye2/ham.PNG?v=ad2d85512135",
-  Golem: "images/monsters/dye2/golem.PNG?v=039fca1733d5",
+  Golem: "images/monsters/dye2/golem.PNG?v=1d059fd00848",
   Zan: "images/monsters/dye2/zan.PNG?v=c65c8a0be803",
   MelWhip: "images/monsters/dye2/mel-whip.PNG?v=cc60f56a7b73",
   Yggdrasil: "images/monsters/dye2/yggdrasil.PNG?v=8652beb9bfc7",
 });
-const GOLEM_IMG = "images/monsters/golem.png?v=8106dff84f6b";
+const GOLEM_IMG = "images/monsters/golem.png?v=01ae04d1dd48";
 const GOLEM_DYE_MASK = "images/monsters/golem-dye-mask.PNG?v=b6b1cf1c4bf0";
 const MONOL_IMG = "images/monsters/monol.png?v=64e141b7fbb1";
 const OBORO_IMG = "images/monsters/oboro.png?v=b9f9b77e528d";
@@ -154,7 +154,7 @@ const FLORIEL_BASE_IMG = "images/monsters/floriel-base.png?v=44e6a35163fb";
 const FLORIEL_ICON = FLORIEL_BASE_IMG;
 const FLORIEL_BASE_DYE_MASK = "images/monsters/floriel-base-dye-mask.PNG?v=5ffd10cc4d01";
 const FLORIEL_DYE_MASK = "images/monsters/floriel-dye-mask.PNG?v=a9ae4e879f70";
-const ARK_IMG = "images/monsters/ark.png?v=a9dce68b24d4";
+const ARK_IMG = "images/monsters/ark.png?v=9a5e31f55809";
 const IBLIS_IMG = "images/monsters/iblis.png?v=c3ce989b339d";
 const SNEGUROCHKA_IMG = "images/monsters/snegurochka.png?v=9843be5ed231";
 // 2026年8月に追加した人魚2体。いただいた立ち絵をそのまま使い、丸いアイコンでの見え方は
@@ -387,7 +387,7 @@ const PANDORA_FACE_ICON = "images/monster-icons/face/pandora.png?v=2f1277f1d3bb"
 const PANDORA_DEVIL_FACE_ICON = "images/monster-icons/face/pandora-devil.png?v=7fe2b50d9912";
 const PANDORA_ANGEL_FACE_ICON = "images/monster-icons/face/pandora-angel.png?v=4b62f08ab824";
 const SUEZO_FACE_ICON = "images/monster-icons/face/suezo.png?v=696938ca7d63";
-const GOLEM_FACE_ICON = "images/monster-icons/face/golem.png?v=8ef71840d1d5";
+const GOLEM_FACE_ICON = "images/monster-icons/face/golem.png?v=0ec47406fdeb";
 const MONOL_FACE_ICON = MONOL_ICON;
 const OBORO_FACE_ICON = OBORO_ICON;
 const PLANT_FACE_ICON = "images/monster-icons/face/plant.png?v=b79e75dedc41";
@@ -401,7 +401,7 @@ const ILLUMINE_ICON = ILLUMINE_IMG;
 const DREAMY_ICON = DREAMY_IMG;
 const ZAN_FACE_ICON = "images/monster-icons/face/zan.png?v=b4a2ad9cdd58";
 const MITARASHI_FACE_ICON = "images/monster-icons/face/mitarashi.png?v=36f1cf509e8e";
-const ARK_FACE_ICON = "images/monster-icons/face/ark.png?v=b5e3a96b27c0";
+const ARK_FACE_ICON = "images/monster-icons/face/ark.png?v=716062008163";
 const IBLIS_FACE_ICON = "images/monster-icons/face/iblis.png?v=bdd570ce943a";
 const SNEGUROCHKA_FACE_ICON = "images/monster-icons/face/snegurochka.png?v=31dc864654c1";
 // 顔クロップ画像は作らず、立ち絵をそのまま使う(表示側で寄せる方針)
@@ -711,12 +711,12 @@ const ART_ANCHORS = Object.freeze({
 // <monster-thumbs>
 // 小さい枠(64px 以下)で使うモンスターの小さい版。tools/image/make-monster-thumbs.js が作る(手で書かない)
 const MONSTER_THUMBS = {
-  "Ark": "images/monster-thumbs/ark.png?v=7c0bea019d24",
+  "Ark": "images/monster-thumbs/ark.png?v=8d9b664f4725",
   "Dreamy": "images/monster-thumbs/dreamy.png?v=52dd72eedb84",
   "Eiki": "images/monster-thumbs/eiki.png?v=16fc18f0557a",
   "Floriel": "images/monster-thumbs/floriel.png?v=0e36c718265c",
   "Ghost": "images/monster-thumbs/ghost.png?v=2f425d0bdb0c",
-  "Golem": "images/monster-thumbs/golem.png?v=0f4c785f6be0",
+  "Golem": "images/monster-thumbs/golem.png?v=48ae772e66f1",
   "Ham": "images/monster-thumbs/ham.png?v=ebd15987815c",
   "Iblis": "images/monster-thumbs/iblis.png?v=03f0805f8042",
   "Illumine": "images/monster-thumbs/illumine.png?v=34fc3f9c816a",
@@ -1647,7 +1647,7 @@ const ART_CONTENT_BOXES = {
 const ART_BODY_CENTERS = {
   "monsters/SNEGUROCHKA.PNG": [0.452, 0.394, 0.219, 0.096, 0.643, 0.741],
   "monsters/SNEGUROCHKA_AWAKENED.PNG": [0.471, 0.432, 0.258, 0.139, 0.661, 0.761],
-  "monsters/ark.png": [0.537, 0.557, 0.138, 0.317, 0.879, 0.779],
+  "monsters/ark.png": [0.536, 0.555, 0.138, 0.317, 0.879, 0.779],
   "monsters/arrowhead.png": [0.504, 0.675, 0, 0.272, 1, 0.985],
   "monsters/bq-blackband-conductor-dye-mask.PNG": [0.464, 0.578, 0.111, 0.232, 0.864, 0.839],
   "monsters/bq-blackband-conductor.png": [0.464, 0.578, 0.111, 0.236, 0.864, 0.839],
@@ -1730,7 +1730,7 @@ const ART_BODY_CENTERS = {
   "monsters/ghost-dye-mask.PNG": [0.5, 0.445, 0.122, 0, 0.89, 1],
   "monsters/ghost.png": [0.498, 0.425, 0.16, 0, 0.865, 1],
   "monsters/golem-dye-mask.PNG": [0.501, 0.417, 0.132, 0.153, 0.868, 0.905],
-  "monsters/golem.png": [0.501, 0.417, 0.132, 0.153, 0.872, 0.901],
+  "monsters/golem.png": [0.501, 0.409, 0.132, 0.053, 0.872, 0.901],
   "monsters/ham.png": [0.512, 0.604, 0.244, 0.119, 0.76, 0.948],
   "monsters/henger.png": [0.5, 0.421, 0.028, 0, 0.972, 0.767],
   "monsters/iblis.png": [0.511, 0.493, 0.164, 0.197, 0.824, 0.774],
@@ -1795,13 +1795,13 @@ const ART_BODY_CENTERS = {
 // <monster-battle-art>
 // 戦いの盤面(画面で 85px 以下)で使うモンスターの絵。tools/image/make-monster-thumbs.js が作る(手で書かない)
 const MONSTER_BATTLE_ART = {
-  "Ark": "images/monster-battle/ark.png?v=e9ead84549ba",
+  "Ark": "images/monster-battle/ark.png?v=baa176cb3309",
   "Dreamy": "images/monster-battle/dreamy.png?v=53c3ff096771",
   "Eiki": "images/monster-battle/eiki.png?v=6e1fe67f22de",
   "Floriel": "images/monster-battle/floriel.png?v=6957c8a99634",
   "Floriel:after": "images/monster-battle/floriel-after.png?v=b3cb5955e292",
   "Ghost": "images/monster-battle/ghost.png?v=061890f02973",
-  "Golem": "images/monster-battle/golem.png?v=ab619c67f040",
+  "Golem": "images/monster-battle/golem.png?v=8cc98e451a80",
   "Ham": "images/monster-battle/ham.png?v=4d0cfadd09c6",
   "Iblis": "images/monster-battle/iblis.png?v=86d44d1f9520",
   "Illumine": "images/monster-battle/illumine.png?v=d62125480e0e",

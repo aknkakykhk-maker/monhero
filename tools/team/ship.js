@@ -7,6 +7,7 @@
 //   node tools/ctx.js ship "<題>" --body-file <ファイル>      … PR の本文(無ければコミットの件名の並び)
 //   node tools/ctx.js ship "<題>" --gate-ok "<ミハリの OK の出どころ>"  … gate が「要る」の PR を、ミハリの OK のあとにマージする
 //   表を手動で更新した場合は --queue-owner "表の担当名" を付ける。
+//   node tools/ctx.js ship "<題>" --urgent "<理由>"           … 検査の順番(ci-turn.js)の先頭に並ぶ(期限つき・急ぎの直し)
 //   node tools/ctx.js ship "<題>" --no-merge                 … PR を作る所まで(社長の止め絵待ちなど)
 //   node tools/ctx.js ship "<題>" --wait-deploy [分]          … マージのあと、本番の公開(Actions)が終わるまで待って結果を出す(既定20分)
 //   node tools/ctx.js ship --ledger --dry                    … 窓口: 何をコミットするか・題だけ出す(枝・コミット・公開はしない)
@@ -72,7 +73,7 @@ const tail = (s, n = 12) => String(s || '').split('\n').slice(-n).join('\n');
 
 // ---- 引数 -------------------------------------------------------------
 function parse(argv) {
-  const VAL = ['--queue-owner', '--done', '--body-file', '--gate-ok', '--after-pr'];
+  const VAL = ['--urgent', '--queue-owner', '--done', '--body-file', '--gate-ok', '--after-pr'];
   const o = { title: '', flags: new Set(), val: {} };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -139,18 +140,27 @@ function turnReceipt(branch, sha, read = fs.readFileSync) {
   return who;
 }
 
-function push(branch, confirmTurn) {
+const ciTurn = require('./ci-turn');
+function push(branch, confirmTurn, urgent) {
   let last = '';
-  for (let i = 0; i < 5; i++) {
-    if (i) { say(`  送り直し ${i} 回目(${2 ** i} 秒待ち)`); sleep(2 ** i); }
-    confirmTurn();
-    const r = run('git', ['push', '-u', 'origin', branch], { timeout: 180000 });
-    if (r.ok) return;
-    last = r.timedOut ? '時間切れ(180秒)' : tail(r.err, 4);
-    // main が進んだ・枝が食い違う のは送り直しても同じ
-    if (/non-fast-forward|fetch first|rejected/.test(r.err)) stop(`送れません(枝が origin と食い違っています)。\n${last}\n→ git pull --rebase origin ${branch} か、枝を作り直してからもう一度`);
+  confirmTurn();
+  // 検査を回す PR が3本動いている間と、本番の公開の間は待つ(ci-turn.js)
+  const me = { ref: branch, sha: localHead(branch), kind: urgent ? '急ぎ' : 'ふつう', why: urgent };
+  try { ciTurn.wait(me); } catch (e) { stop(e.message); }
+  let sent = false;
+  try { send(); sent = true; } finally { if (!sent) ciTurn.release(me); }
+  function send() {
+    for (let i = 0; i < 5; i++) {
+      if (i) { say(`  送り直し ${i} 回目(${2 ** i} 秒待ち)`); sleep(2 ** i); }
+      confirmTurn();
+      const r = run('git', ['push', '-u', 'origin', branch], { timeout: 180000 });
+      if (r.ok) return;
+      last = r.timedOut ? '時間切れ(180秒)' : tail(r.err, 4);
+      // main が進んだ・枝が食い違う のは送り直しても同じ
+      if (/non-fast-forward|fetch first|rejected/.test(r.err)) stop(`送れません(枝が origin と食い違っています)。\n${last}\n→ git pull --rebase origin ${branch} か、枝を作り直してからもう一度`);
+    }
+    stop(`送れません(5回試しました)。\n${last}\n→ 通信の不調です。数分おいて同じ命令をもう一度(コミットは手元に残っています)`);
   }
-  stop(`送れません(5回試しました)。\n${last}\n→ 通信の不調です。数分おいて同じ命令をもう一度(コミットは手元に残っています)`);
 }
 
 function mergeMain() {
@@ -280,7 +290,8 @@ function main() {
   };
 
   perfNote();
-  say(`② 送る(${branch})`); push(branch, confirmTurn);
+  const urgent = o.val['--urgent'];
+  say(`② 送る(${branch})`); push(branch, confirmTurn, urgent);
 
   // PR(開いている物があれば使う)
   if (!pr) {
@@ -308,7 +319,7 @@ function main() {
     if (dirtyFiles('tools/team/requests.json').length) {
       if (!git('add', '--', 'tools/team/requests.json').ok ||
           !git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`).ok) stop('追跡表をコミットできません');
-      push(branch, confirmTurn);
+      push(branch, confirmTurn, urgent);
       say(`  追跡表: ${o.val['--done']} → 完了(#${n})`);
     }
   }
@@ -336,7 +347,7 @@ function main() {
       const after = gate.judge({});
       if (needKensa || after.mergeNeed)
         stop('取り込み後の版でミハリの確認が必要です。ship --no-merge で更新し、再確認を頼んでください。');
-      push(branch, confirmTurn);
+      push(branch, confirmTurn, urgent);
       if (after.postNeed) { postKensa = true; gateText = gate.format(after); }
       continue;
     }
