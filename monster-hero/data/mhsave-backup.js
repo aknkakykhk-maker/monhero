@@ -105,7 +105,10 @@
       const done = parseStored(storage.getItem(SCORE_SHRINK_MARK)) === true;
       // もう縮め終えた端末なら、残るキーは全部「縮んでいる」。まだなら(続けて2回復元した)、前に控えた一覧を引き継ぐ
       const keep = done ? storageKeys(storage).filter(isScoreShrinkTarget) : (Array.isArray(hadLeftover) ? hadLeftover : []);
-      leftover = keep.filter(key => typeof key === 'string' && !has(key));
+      // 縮め直しが済む前に取ったバックアップには、「もう縮んでいる」キーの控えも入っている。それも引き継ぐ
+      const inBackup = parseStored(next.get(SCORE_LEFTOVER_KEY));
+      const shrunkInBackup = (Array.isArray(inBackup) ? inBackup : []).filter(key => typeof key === 'string' && has(key));
+      leftover = keep.filter(key => typeof key === 'string' && !has(key)).concat(shrunkInBackup);
       clear(SCORE_SHRINK_MARK);
     } else if (!has(SCORE_SHRINK_MARK)) return; // 縮める物がバックアップに無い。印も、前の控えもそのまま
     if (leftover && leftover.length) next.set(SCORE_LEFTOVER_KEY, JSON.stringify(leftover));

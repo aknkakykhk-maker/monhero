@@ -659,6 +659,7 @@ function BreederMarketScreen({
         countUnit={sheet.countUnit||'個'}
         grantAmount={sheet.grantAmount||0}
         grantUnit={sheet.grantUnit||''}
+        maxCount={sheet.maxCount}
         quantity={sheetQuantity}
         onQuantity={setSheetQuantity}
         pending={sheetPending||purchaseProcessing}
