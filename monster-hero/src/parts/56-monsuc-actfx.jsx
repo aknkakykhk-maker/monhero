@@ -285,6 +285,18 @@ const MSX_ACT_CSS = `
 @keyframes msxActBob{from{transform:translateY(0)}to{transform:translateY(-3%)}}
 @keyframes msxActPuff{0%{opacity:0;transform:translateX(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateX(-170px) scale(1.3)}}
 @keyframes msxActBan{from{opacity:0;transform:translateY(-14px) scale(.8)}to{opacity:1;transform:none}}
+/* 場面の割り当て(2026-12-22 社長「友情タッグのとこでモンスターが切れてる」): 上 = 友情タッグの帯・決めの字 / 中 = 育てるモンスターと仲間 / 下 = トレーニングの名前の帯。
+   高さと字は場面そのものの大きさ(cqh・cqw)で決め、跳ぶ高さ --jh は枠の中に収まる分だけ。見張り: tools/success/monsuc-act-fit-check.js */
+.msx .msx-act{container-type:size;--jh:.5}
+.msx .msx-act .me .mon{bottom:19%;height:44%}
+.msx .msx-act.tagx{--jh:.2}
+.msx .msx-act.tagx .me .mon{bottom:19%;height:40%}
+.msx .msx-act .mon .msxfx-bub{display:none}
+.msx .msx-act .msxfx-pyoko{--py-h:-2%;--py-big:-4%}
+.msx .msx-act.t-pow .me .mon{left:68%}
+.msx .msx-act .ban{bottom:0;padding:2px 0 4px;font-size:min(28px,7.2cqw,8cqh);line-height:1.15}
+.msx .msx-act .ban small{font-size:max(10px,min(12px,3.6cqh))}
+.msx .msx-act .logs{bottom:19%}
 .msx .msx-qst{position:absolute;inset:0;z-index:9;overflow:hidden;cursor:pointer;background:#0f0d24}
 .msx .msx-qst .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:msxQbg .5s ease-out both}
 .msx .msx-qst .tint{position:absolute;inset:0;mix-blend-mode:multiply}
@@ -365,14 +377,14 @@ const MSX_ACT_CSS = `
 .msx .msx-act.t-tough .mv{transform-origin:50% 88%;animation:msxMvBrace 1.5s ease-out 0s both}
 .msx .msx-act.t-wise .mv{transform-origin:64% 88%;animation:msxMvThink 1.6s ease-in-out 0s both}
 .msx .msx-act.t-tough.mv-on .lines{animation:msxActLines .35s linear infinite,msxActShake .3s linear .62s 1}
-@keyframes msxMvThrow{0%{transform:none}15%{transform:translate(-4%,1%) rotate(10deg) scale(.96,1.04)}25%{transform:translate(8%,0) rotate(-12deg) scale(1.06,.94)}40%{transform:translate(6%,0) rotate(-6deg)}55%{transform:translate(4%,-9%) rotate(0)}66%{transform:translate(4%,0) scale(1.04,.95)}100%{transform:translate(2%,0)}}
-@keyframes msxMvBrace{0%{transform:none}25%{transform:scale(1.06,.92)}41%{transform:translateY(4%) scale(1.16,.78)}48%{transform:translate(-2%,4%) scale(1.14,.8)}55%{transform:translate(2%,4%) scale(1.14,.8)}62%{transform:translateY(3%) scale(1.12,.84)}78%{transform:translateY(-5%) scale(.95,1.07)}100%{transform:none}}
-@keyframes msxMvThink{0%{transform:none}12%{transform:rotate(-6deg)}24%{transform:rotate(5deg)}36%{transform:rotate(-6deg)}48%{transform:rotate(5deg)}60%{transform:translateX(-3%)}68%{transform:translate(-3%,2%) scale(1.05,.92)}76%{transform:translate(-3%,-16%) scale(.96,1.05)}86%{transform:translate(-3%,0) scale(1.04,.95)}100%{transform:translateX(-2%)}}
-@keyframes msxMvRun{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-7%) rotate(-11deg) scaleX(.97)}}
+@keyframes msxMvThrow{0%{transform:none}15%{transform:translate(-4%,1%) rotate(10deg) scale(.96,1.04)}25%{transform:translate(8%,0) rotate(-12deg) scale(1.06,.94)}40%{transform:translate(6%,0) rotate(-6deg)}55%{transform:translate(4%,calc(-9% * var(--jh,1))) rotate(0)}66%{transform:translate(4%,0) scale(1.04,.95)}100%{transform:translate(2%,0)}}
+@keyframes msxMvBrace{0%{transform:none}25%{transform:scale(1.06,.92)}41%{transform:translateY(4%) scale(1.16,.78)}48%{transform:translate(-2%,4%) scale(1.14,.8)}55%{transform:translate(2%,4%) scale(1.14,.8)}62%{transform:translateY(3%) scale(1.12,.84)}78%{transform:translateY(calc(-5% * var(--jh,1))) scale(.95,1.07)}100%{transform:none}}
+@keyframes msxMvThink{0%{transform:none}12%{transform:rotate(-6deg)}24%{transform:rotate(5deg)}36%{transform:rotate(-6deg)}48%{transform:rotate(5deg)}60%{transform:translateX(-3%)}68%{transform:translate(-3%,2%) scale(1.05,.92)}76%{transform:translate(-3%,calc(-16% * var(--jh,1))) scale(.96,1.05)}86%{transform:translate(-3%,0) scale(1.04,.95)}100%{transform:translateX(-2%)}}
+@keyframes msxMvRun{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(calc(-7% * var(--jh,1))) rotate(-11deg) scaleX(.97)}}
 @keyframes msxMvRoad{to{background-position:-42px 0}}
 @keyframes msxMvSweat{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translate(26px,-30px)}}
-@keyframes msxMvChop{0%{transform:none}22%{transform:translateY(3%) scale(1.05,.88)}42%{transform:translate(-26%,-36%) rotate(-18deg)}50%{transform:translate(-36%,-6%) rotate(10deg)}55%{transform:translate(-36%,0) rotate(8deg) scale(1.1,.86)}75%{transform:translate(-33%,0) rotate(0) scale(1)}86%{transform:translate(-33%,-6%)}100%{transform:translate(-30%,0)}}
-@keyframes msxMvDodge{0%{transform:none}12%{transform:translateX(-22%) rotate(-10deg)}24%{transform:translate(-22%,-20%) rotate(-4deg)}36%{transform:translateX(-4%)}50%{transform:translateX(20%) rotate(9deg) scale(1.06,.82)}64%{transform:translate(12%,-16%) rotate(4deg)}78%{transform:translateX(-14%) rotate(-8deg)}90%{transform:translateX(0) scale(1.04,.92)}100%{transform:none}}
+@keyframes msxMvChop{0%{transform:none}22%{transform:translateY(3%) scale(1.05,.88)}42%{transform:translate(-14%,calc(-36% * var(--jh,1))) rotate(-18deg)}50%{transform:translate(-22%,calc(-6% * var(--jh,1))) rotate(10deg)}55%{transform:translate(-22%,0) rotate(8deg) scale(1.1,.86)}75%{transform:translate(-20%,0) rotate(0) scale(1)}86%{transform:translate(-20%,calc(-6% * var(--jh,1)))}100%{transform:translate(-18%,0)}}
+@keyframes msxMvDodge{0%{transform:none}12%{transform:translateX(-15%) rotate(-10deg)}24%{transform:translate(-15%,calc(-20% * var(--jh,1))) rotate(-4deg)}36%{transform:translateX(-4%)}50%{transform:translateX(14%) rotate(9deg) scale(1.06,.82)}64%{transform:translate(8%,calc(-16% * var(--jh,1))) rotate(4deg)}78%{transform:translateX(-10%) rotate(-8deg)}90%{transform:translateX(0) scale(1.04,.92)}100%{transform:none}}
 .msx .msx-qst .pts{position:absolute;inset:0;pointer-events:none}
 .msx .msx-qst .pts i{position:absolute;font-style:normal;font-size:22px;left:calc(var(--i) * 8.5%);bottom:-8%;animation:msxQup 1.3s linear both;animation-delay:calc(var(--i) * .07s)}
 .msx .msx-qst.c-ice .pts i{bottom:auto;top:-8%;animation-name:msxQdown}

@@ -213,8 +213,20 @@ const rhythmDungeonMixScroll = (chartTable, dungeonTable, travelMs) => {
 const rhythmDungeonChartScroll = (chart, dungeonTable, travelMs) => {
   const changes = (chart && chart.scrollChanges) || null, groups = (chart && chart.scrollGroups) || null;
   if (!Array.isArray(dungeonTable)) return { changes, groups };
+  if (!Array.isArray(changes) || !changes.length) return { changes: rhythmDungeonMixScroll(changes, dungeonTable, travelMs), groups };   // 表の無い曲は仕掛けの表だけ(戻る演出が無い)
   return { changes: rhythmDungeonMixScroll(changes, dungeonTable, travelMs),
-    groups: groups && typeof groups === 'object' ? Object.fromEntries(Object.entries(groups).map(([k, t]) => [k, rhythmDungeonMixScroll(t, dungeonTable, travelMs)])) : groups };
+    groups: { ...(groups && typeof groups === 'object' ? Object.fromEntries(Object.entries(groups).map(([k, t]) => [k, rhythmDungeonMixScroll(t, dungeonTable, travelMs)])) : null), [RHYTHM_DUNGEON_SCROLL_GROUP]: dungeonTable } };
+};
+// 仕掛けを掛けると、「行って戻る」演出の行きと戻りの長さがずれて、時刻より先に判定線へ触れて見えるノーツが出る(3曲で1〜2個・2026-12-22)。
+// そのノーツだけ組 'dg'(仕掛けの速さだけの流れ・戻らない)へ移す。元の譜面・時刻・判定は変えない。移す物が無ければ同じ譜面を返す
+const RHYTHM_DUNGEON_SCROLL_GROUP = 'dg';
+const rhythmDungeonCalmNotes = (chart, dungeonTable, travelMs) => {
+  if (!chart || !Array.isArray(dungeonTable) || !Array.isArray(chart.scrollChanges) || !chart.scrollChanges.length || !Array.isArray(chart.notes) || typeof rhythmScrollEarlyTouches !== 'function') return chart;
+  const base = new Set(rhythmScrollEarlyTouches(chart.scrollChanges, chart.notes, travelMs, chart.scrollGroups || null));
+  const mixed = rhythmDungeonChartScroll(chart, dungeonTable, travelMs);
+  const early = new Set(rhythmScrollEarlyTouches(mixed.changes, chart.notes, travelMs, mixed.groups).filter((n) => !base.has(n)));
+  if (!early.size) return chart;
+  return { ...chart, notes: chart.notes.map((n) => (early.has(n) ? { ...n, scrollGroup: RHYTHM_DUNGEON_SCROLL_GROUP } : n)) };
 };
 // 演奏の中のライフの戻り(段4)。run … 演奏の中の控え(dgMarv・dgStreak を数える)。戻り値は 0〜1000 の中の値で足す量
 const rhythmDungeonPlayGain = (dg, run, judgment, chainDone = false) => {

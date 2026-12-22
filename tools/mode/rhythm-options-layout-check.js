@@ -59,9 +59,9 @@ check('専用の小さな画面はもう作らない',
 check('オプションから演奏画面のタイミング合わせへ送る',
   options.includes('data-rhythm-calibrator-open') && /onClick=\{goCalibrate\}/.test(options)
   && game.includes("setRhythmPlay({ song:RHYTHM_CALIBRATION_SONG, difficulty:RHYTHM_CALIBRATION_DIFFICULTY, from:'calibration' });"));
-// 画面を移るので、未保存の変更は先に保存してから送る(戻ってきたときに消えていないように)
+// 画面を移るので、未保存の変更は先に保存してから送る(戻ってきたときに消えていないように)。HELL の設定(別のキー)も一緒に保存する(2026-12-22 総点検73番)
 check('未保存の変更を持ったまま画面を移らない',
-  /const goCalibrate=async\(\)=>\{[\s\S]{0,200}if\(dirty\)\{const saved=await onSave\(draft\);setDraft\(saved\);\}/.test(options));
+  /const goCalibrate=async\(\)=>\{[\s\S]{0,200}if\(dirty\)\{saveHell\(\);const saved=await onSave\(draft\);setDraft\(saved\);\}/.test(options));
 // 2026-09-13・ユーザー指摘「設定にもなってない」。測り終わった画面でそのまま決められるようにした。
 // 戻ってからもう一度ボタンを押す、という二度手間にしない(勝手に入りもしない)
 check('測った値は本人が選んでから入る(勝手に設定を書き換えない)',

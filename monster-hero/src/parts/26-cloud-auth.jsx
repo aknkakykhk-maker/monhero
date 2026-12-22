@@ -11,6 +11,8 @@
 const CLOUD_AUTH_KEY = 'mhcloud_auth_v1';
 const CLOUD_PKCE_KEY = 'mhcloud_pkce_v1';
 const CLOUD_PKCE_TTL_MS = 15 * 60 * 1000;
+// 連携が知らないうちに外れた印 { v:1, at }(2026-12-22 総点検72番)。HOME で1回知らせたら消す。つなぎ直した・自分で外したときも消す
+const CLOUD_LOST_KEY = 'mhcloud_lost_v1';
 // Supabase の入口の名前。X は新しい OAuth 2.0 の入口('x')。古い OAuth 1.0a の入口('twitter')は使わない
 // (名前は Supabase の画面で確かめる。違っていたらここだけ直す)
 const CLOUD_AUTH_PROVIDERS = Object.freeze({ google: 'google', x: 'x' });
@@ -101,6 +103,7 @@ const cloudWriteSession = (session) => {
   const s = normalizeCloudSession(session);
   if (!s) { cloudLsDel(CLOUD_AUTH_KEY); return null; }
   cloudLsSet(CLOUD_AUTH_KEY, JSON.stringify(s));
+  cloudLsDel(CLOUD_LOST_KEY);
   return s;
 };
 
@@ -237,17 +240,33 @@ async function mhCloudTakeHandoff() {
 }
 
 // 鍵を返す。切れる1分前なら取り直す。取り直せない(つなぎが切れた)ときは消して null
+//   取り直しは同時に2つ走らせない(同じ鍵で2回頼むと、あとの方が断られて連携が外れる)
+let cloudRefreshing = null;
 async function mhCloudGetSession({ refresh = true } = {}) {
   const s = cloudReadSession();
   if (!s) return null;
   if (!refresh || s.expires_at - 60 > Math.floor(Date.now() / 1000)) return s;
+  if (!cloudRefreshing) cloudRefreshing = cloudRefreshSession(s).finally(() => { cloudRefreshing = null; });
+  return cloudRefreshing;
+}
+async function cloudRefreshSession(s) {
   const res = await cloudAuthFetch('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: s.refresh_token } });
   if (res.ok) {
     const next = cloudSessionFromToken(res.json);
     if (next) return cloudWriteSession(next);
   }
   // 通信できないだけのときは、鍵を消さずに古いまま返す(次の機会に取り直す)
-  if (res.status === 400 || res.status === 401) { cloudLsDel(CLOUD_AUTH_KEY); return null; }
+  if (res.status === 400 || res.status === 401) {
+    // ほかの画面(別のタブ)が先に取り直していたら、その新しい鍵を使う。連携は外れていない
+    const now = cloudReadSession();
+    if (now && now.refresh_token !== s.refresh_token) return now;
+    cloudLsDel(CLOUD_AUTH_KEY);
+    if (now) {
+      cloudLsSet(CLOUD_LOST_KEY, JSON.stringify({ v: 1, at: Date.now() }));
+      try { window.dispatchEvent(new CustomEvent('mh-cloud-auth', { detail: { ok: false, reason: 'lost' } })); } catch (_) {}
+    }
+    return null;
+  }
   return s;
 }
 
@@ -257,6 +276,7 @@ async function mhCloudSignOut() {
   if (s) await cloudAuthFetch('/auth/v1/logout', { token: s.access_token, timeoutMs: 8000 });
   cloudLsDel(CLOUD_AUTH_KEY);
   cloudLsDel(CLOUD_PKCE_KEY);
+  cloudLsDel(CLOUD_LOST_KEY);
   return { ok: true };
 }
 

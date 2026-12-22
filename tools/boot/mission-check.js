@@ -84,7 +84,7 @@ const claim=m.buildGiftClaim(gift,base);
 check('新旧アイテム報酬を所持品へ加算',claim.ok&&claim.balances.ownedItems.training_ticket===3&&claim.balances.ownedItems.training_ticket_l===2&&claim.balances.ownedItems.rainbow_psyche===5&&claim.balances.ownedItems.unique_skill_reset_ticket===1&&claim.balances.ownedItems.transcend_fruit_rainbow===1);
 const invalid=m.buildGiftClaim({...gift,rewards:[{type:'diamond',amount:1},{type:'unknown',amount:1}]},base);
 check('不明報酬を含むギフトは全体を拒否',!invalid.ok&&base.gold===0);
-check('アイテムまとめ使用は個数をミッションへ渡す',source.includes("saveMissionProgress('itemUse',count)")&&source.includes("saveMissionProgress('itemUse',Math.max(1,Math.floor(Number(amount)||1)))"));
+check('アイテムまとめ使用は個数をミッションへ渡す',source.includes("saveMissionProgress('itemUse',result.usedCount)")&&source.includes("saveMissionProgress('itemUse',Math.max(1,Math.floor(Number(amount)||1)))"));
 check('月次カウンタは既存の行動確定箇所へ接続',source.includes("saveMissionProgress('win')")&&source.includes("saveMissionProgress('market')")&&source.includes("saveMissionProgress('enhance')")&&source.includes("saveMissionProgress('quickRun')")&&source.includes("saveMissionProgress('challengeRun')")&&source.includes("saveMissionProgress('modeRun')"));
 check('ミッション画面はHOME BGMを継続',/MISSIONS:\s*'home'/.test(source));
 check('固定ギフトIDと同期ロックで重複送付を防止',/gift_mission_\$\{type\}_\$\{period\}_\$\{mission\.id\}/.test(source)&&/missionClaimingRef\.current/.test(source));

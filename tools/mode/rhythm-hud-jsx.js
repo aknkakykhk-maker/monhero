@@ -40,6 +40,12 @@ const rhythmHudHeaderJsx=(game,{landscape=false}={})=>{
     if(!body){missing.push(name);return tag;}
     return HUD_PARTS[name](body);
   })
+    // 演奏中の表示「刃」(look・hudLook)の形は tools/mode/rhythm-hud-look-shots.js が本物の画面で見る。ここは前の表示(look=null)の形で写す(2026-12-22)。
+    // 前の表示は、鑑賞・練習・タイミング合わせでこれからも使う
+    .replace(/\s[a-z-]+=\{(?:hudLook|look(?:&&\w+)?)\?[^{}]*(?:\{[^{}]*\}[^{}]*)*:undefined\}/g,'')
+    .replace(/\{look&&<[A-Za-z]+\b[^>]*\/>\}/g,'')
+    .replace(/\{look&&rankFx&&<span\b[\s\S]*?<\/span>\}/g,'')
+    .replace(/\{hudLook\?<b data-hl-song>[\s\S]*?<\/b>:(rhythmSongFullName\(song\))\}/g,'{$1}')
     // 聞くだけの画面(listenLook)の形は別の検査(rhythm-listen-*)が見る。ここは演奏中の形(listenLook=false)で写す(2026-12-06 案B)
     .replace(/\sstyle=\{listenLook\?[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g,'')
     .replace(/\{listenLook&&<div data-rhythm-hud-songline[\s\S]*?<RhythmListenSongTitle[^>]*\/><\/div>\}/g,'')
