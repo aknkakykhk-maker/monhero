@@ -66,6 +66,15 @@ const raidXmasAddDamage = async (input) => {
   const res = { way: source, outcome: 'sent', damage, defeated: false, opened: false, kind, tierIndex, tierName: tier.name,
     lifeBefore: null, lifeLeft: null, lifeMax: tier.hp, afterBoss: false, eventId, hitId, detail: i.detail && typeof i.detail === 'object' ? i.detail : null };
   if (!source || (kind === 'b' && source !== 'battle')) return { ...res, outcome: 'invalid' };
+  // 倒したかが先に分かっている時(バトル)は、通信の前に再送待ちへ残す。結果をすぐ出すので、読み込みを待つあいだに閉じても記録が消えないように(2026-12-22 総点検123番)。
+  // 下でもう一度、正しい中身で書き直す。同じ hitId はサーバーが二重に数えない
+  if (damage > 0 && typeof i.defeated === 'boolean' && eventId === RAID_XMAS_EVENT.id) {
+    try {
+      const [early] = raidJackNormalizePending([{ hitId, kind, tier: tierIndex + 1, damage, defeated: i.defeated, source }]);
+      const st = await raidXmasLoadState();
+      if (early && !st.pending.some((p) => p.hitId === hitId)) { st.pending = [...st.pending, early].slice(-30); await raidXmasSaveState(st); }
+    } catch (e) { /* 残せなくても送る */ }
+  }
   // いまの共有ライフ(A だけ)。最後の段階を倒したあとは共有ライフが無限なので、倒した扱いにしない
   if (kind === 'a') {
     const totals = await raidXmasFetchTotals(eventId);
@@ -93,9 +102,18 @@ const raidXmasAddDamage = async (input) => {
       if (res.defeated && !side.defeated.includes(tier.id)) side.defeated = [...side.defeated, tier.id];
       if (kind === 'b') side.total = (side.total || 0) + damage;
       res.opened = raidJackUnlockedCount(kind, side.defeated) > before;
+      // ★送る前に、倒した印・累計・再送待ちを端末へ残す(2026-12-22 総点検 81番)。送っている途中で閉じても、次に開いたときに送り直せる。
+      //   同じ hitId はサーバーが二重に数えない(on_conflict=hit_id・ignore-duplicates)ので、途中まで届いていても増えない
+      const [queued] = raidJackNormalizePending([hit]);
+      if (queued) next.pending = [...next.pending.filter((p) => p.hitId !== queued.hitId), queued].slice(-30);
+      const kept = await raidXmasSaveState(next);
       const sent = await raidJackSubmitHit(next, hit, await ensureBreederId(), eventId);
-      next = sent.state; outcome = sent.outcome;
-      await raidXmasSaveState(next);
+      outcome = sent.outcome;
+      // 送っている間に回数などが変わっていても巻き戻さないように、いまの保存から再送待ちだけを外す
+      if (outcome === 'sent' || outcome === 'invalid') {
+        const latest = kept ? await raidXmasLoadState() : sent.state;
+        if (latest.pending.some((p) => p.hitId === hitId)) { latest.pending = latest.pending.filter((p) => p.hitId !== hitId); await raidXmasSaveState(latest); }
+      } else if (!kept) await raidXmasSaveState(sent.state);
     }
   } catch (e) { outcome = 'error'; }
   res.outcome = outcome === 'sent' ? 'sent' : outcome === 'invalid' ? 'invalid' : 'pending';
@@ -119,8 +137,7 @@ const raidXmasFlushStoredPending = async (breederId) => {
     const next = await raidJackFlushPending(state, breederId, RAID_XMAS_EVENT.id);
     if (next.pending.length !== before) {
       const latest = await raidXmasLoadState();
-      const left = new Set(next.pending.map((p) => p.hitId));
-      latest.pending = latest.pending.filter((p) => left.has(p.hitId));
+      latest.pending = raidJackPendingAfterFlush(state, next, latest);
       await raidXmasSaveState(latest);
     }
     return before - next.pending.length;

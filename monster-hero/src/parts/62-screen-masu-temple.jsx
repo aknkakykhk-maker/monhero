@@ -288,6 +288,23 @@ function MasuLevelCapCompensation({
   );
 }
 
+// 魂格の救済のお知らせ(2026-12-22)。どのマスモンが、Lv.いくつまで育てられるようになったかだけを出す
+function MasuSoulRankRescueNotice({ masus, onClose }) {
+  return (
+    <div data-soul-rank-rescue-notice role="dialog" aria-modal="true" aria-label="マスモンのお知らせ" className="fixed inset-0 flex items-center justify-center p-5" style={{position:'fixed',inset:0,paddingTop:'max(20px, env(safe-area-inset-top))',paddingBottom:'max(20px, env(safe-area-inset-bottom))',zIndex:49998,backgroundColor:'rgba(2,6,23,.96)'}}>
+      <div className="flex max-h-full w-full max-w-sm flex-col rounded-2xl border-2 border-sky-400 bg-slate-900 p-5 text-center">
+        <h2 className="text-lg font-black text-white"><span className="inline-block">また育てられるように</span><span className="inline-block">なりました</span></h2>
+        <p className="mt-2 text-[13px] font-bold leading-relaxed text-slate-300"><span className="inline-block">魂格を引き継いだあと、</span><span className="inline-block">レベルが上がらなくなっていた</span><span className="inline-block">マスモンを直しました。</span></p>
+        <div className="mt-3 min-h-0 space-y-2 overflow-y-auto">{masus.map(m=><div key={m.id} className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2">
+          <div className="break-words text-[14px] font-black text-white">{m.name}</div>
+          <div className="text-[13px] font-black text-sky-200">Lv.{m.level} ／ 上限 Lv.{m.levelCap}</div>
+        </div>)}</div>
+        <div className="mt-4 shrink-0"><PlateButton wide className="w-full" onClick={onClose}>分かった</PlateButton></div>
+      </div>
+    </div>
+  );
+}
+
 function MasuInheritedUniqueCompensation({
   setInheritedUniqueCompensation,
 }) {
