@@ -1591,7 +1591,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   const aim = fp && fp.target !== 'all' ? b.members[fp.aim] : null;
   const next = fp && !b.over ? <div data-beat-quest-foe-next className={`bqp-next${foeTurn ? ' now' : ''}`}>
         {aim ? (typeof BeatQuestFace === 'function' ? <BeatQuestFace m={aim} size={32} /> : <img src={beatQuestFaceSrc(aim.sp)} alt="" />) : <em className="all">全員</em>}
-        <div><small>{foeTurn ? '敵の攻撃' : 'つぎの敵の攻撃'}<BeatQuestDanPips d={fp.dan} /></small><b>{fp.t.name}</b></div>
+        <div><small>{foeTurn ? '敵の攻撃' : '次の敵の攻撃'}<BeatQuestDanPips d={fp.dan} /></small><b>{fp.t.name}</b></div>
         <strong data-beat-quest-aim>−{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</strong>
       </div> : null;
   const stack = !foeTurn && !wide; // 縦の味方の番は、左上の札の列の続きに置く
@@ -2580,7 +2580,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-allies .f{position:absolute;bottom:0;transition:left .3s ease-out,height .3s ease-out,width .3s ease-out;filter:drop-shadow(0 6px 3px #1a120a80)}
 .bqp-allies .f img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqp-allies .f img.down{opacity:.45;filter:grayscale(.8)}
-.bqp-allies .p0{left:0;bottom:1.5cqh;width:52cqw;height:51cqh;z-index:3} /* どの子も足もとまで見える(全31種を --gallery で確かめる) */
+.bqp-allies .p0{left:0;bottom:1.5cqh;width:52cqw;height:51cqh;z-index:3} /* どの種族も足もとまで見える(全31種を --gallery で確かめる) */
 .bqp-allies .p1{left:46cqw;bottom:15cqh;width:27cqw;height:25cqh;z-index:2}
 .bqp-allies .p2{left:71cqw;bottom:15cqh;width:27cqw;height:25cqh;z-index:2}
 .bqp-field.foeturn .p0{height:46cqh;width:50cqw}
@@ -2829,7 +2829,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqp .bqp-hurt.heal .h{width:100%;height:100%;margin:0}
 .mhqs.bqp .bqp-hurt.heal .hw .painted-hit{--fy:80%;--fy2:100%;left:50%;top:auto;bottom:-6%;width:130%;height:46%;transform:translateX(-50%);animation-delay:calc(1.2s + var(--k) * .1s)}
 @keyframes bqpHeal{0%{transform:none;filter:none}28%{transform:translateY(-7%) scale(.98,1.04);filter:brightness(1.5) saturate(1.1) drop-shadow(0 0 9px #9dffb0)}60%{transform:scale(1.03,.97)}100%{transform:none;filter:drop-shadow(0 0 0 #9dffb000)}}
-/* 敵の攻撃: 狙われた子を手前に大きく */
+/* 敵の攻撃: 狙われたマスモンを手前に大きく */
 .mhqs.bqp.mhqs-foe .shake .foe{left:12cqw;right:-4cqw;top:12cqh;height:46cqh}
 .mhqs.bqp .foe img.art.m-lunge{animation:bqpLunge 1.1s .5s ease-in-out both}
 @keyframes bqpLunge{0%{transform:none}30%{transform:translate(8%,-6%) scale(.92)}77%{transform:translate(-14%,20%) scale(1.42)}100%{transform:translate(-4%,5%) scale(1.08)}}
