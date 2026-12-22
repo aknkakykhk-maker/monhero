@@ -217,7 +217,7 @@ const MONSUC_SCRIPT_MOMOSUKE = Object.freeze([
   { id:'ev.season.dec2.momosuke1', who:'momosuke', e:'happy', t:'いい1年だったね♡ 来年もよろしく' },
   { id:'ev.season.dec3.momosuke1', who:'momosuke', e:'excited', t:'来年で最後！！ 全部出し切ろ' },
   // 12月 クリスマス・3度目は助手共通(r1207-046)
-  { id:'ev.season.xmas1.momosuke1', who:'momosuke', e:'excited', t:'サンタもも、かわいくない？ 飾りつけしよ w' },
+  { id:'ev.season.xmas1.momosuke1', who:'momosuke', e:'excited', t:'飾りつけしよ！！ いちばん上の星は、ももがつける w' },
   { id:'ev.season.xmas2.momosuke1', who:'momosuke', e:'excited', t:'サンタのお手伝い！ ももが一番配る w' },
   { id:'ev.season.xmas3.momosuke1', who:'momosuke', e:'happy', t:'メリクリ！ ケーキ、ももが切っていい？ w' },
   // 決まった月に遊ぶと起きる出来事(r1207-046)

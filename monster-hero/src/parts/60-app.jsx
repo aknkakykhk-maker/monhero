@@ -311,6 +311,8 @@ function MonsterHeroGame() {
   const [rhythmPerfStats,setRhythmPerfStats]=useState(null);
   // バトルの性能計測(デバッグ限定・既定OFF)。ONの記憶は専用キー mh_battle_perf_v1(BATTLE_PERF が持つ)
   const [battlePerfOn,setBattlePerfOn]=useState(()=>BATTLE_PERF.enabled);
+  // 技の新しい演出を、この端末だけで試す切り替え(デバッグ限定・24-battle-fx-boost-trial.jsx)
+  const [battleFxBoostTrial,setBattleFxBoostTrial]=useState(()=>BATTLE_FX_BOOST_TRIAL.mode);
   // 事前ダウンロード(25-asset-cache.jsx)。既定は入。DEBUG MENU で入/切できる。入のあいだだけ設定に「ダウンロード」が出る
   const [assetCacheOn,setAssetCacheOn]=useState(()=>ASSET_CACHE.enabled);
   // 演奏画面の装飾を個別に切って、実機で何が重いかを切り分ける(デバッグ限定・新しい保存キー)
@@ -5509,6 +5511,7 @@ function MonsterHeroGame() {
   };
   // 取引の保存に失敗したとき(元へ戻したあとは「失敗したキー」が残らないので、見回りを待たずにここで知らせる)
   const showStorageSaveFailed = () => {
+    if (isOtherTabAhead()) return; // 保存を止めてある(端末の空きのせいではない)。「ほかの画面で進んでいます」の窓が出ている
     setStorageTrouble({ text:'保存できなかったので、アイテムは使っていません。端末の空きが足りないようです', detail:'', at:Date.now() });
   };
   // 見回り。★手で長いランを遊んでいるあいだも気づけるようにするために要る。
@@ -11030,27 +11033,38 @@ function MonsterHeroGame() {
     Audio_.se.tap();
     return updated;
   };
-  const useUniqueSkillResetTicket = (masuId) => {
+  const useUniqueSkillResetTicket = async (masuId) => {
     if (ownedItemCount(ownedItemsRef.current, 'unique_skill_reset_ticket') <= 0) return null;
     const result = buildUniqueSkillPointReset(getMasuMon(masuId));
     if (!result) return null;
-    setMasuMons(prev => {
-      const next = prev.map(m => String(m.id) === String(masuId) ? result.nextMasu : m);
-      storeSet('mh_masu_mons', next, false);
-      return next;
-    });
-    setOwnedItems(prev => {
-      const next = { ...prev, unique_skill_reset_ticket: Math.max(0, ownedItemCount(prev, 'unique_skill_reset_ticket') - 1) };
-      storeSet('mh_owned_items', next, false);
-      return next;
-    });
+    if (!await saveMasuItemUse(masuId, result.nextMasu, 'unique_skill_reset_ticket', 1)) return null;
     void saveMissionProgress('itemUse',1);
     Audio_.se.tap();
     return result;
   };
+  // マスモンに使うアイテム(リセット券・リセットの書・トレーニングチケット)の保存。マスモンと持ち物を1つの取引で書き、
+  //   片方でも書けなければ両方元のままにして知らせる(アイテムだけ減る・使ったのに残る、を作らない)。続けて押しても、終わるまで2回目は動かない
+  const masuItemUsingRef = useRef(false);
+  const saveMasuItemUse = async (masuId, nextMasu, itemId, count) => {
+    if (masuItemUsingRef.current) return false;
+    masuItemUsingRef.current = true;
+    try {
+      const beforeMasuMons = masuMonsRef.current, beforeItems = ownedItemsRef.current;
+      const nextMasuMons = beforeMasuMons.map(m => String(m.id) === String(masuId) ? nextMasu : m);
+      const nextItems = { ...beforeItems, [itemId]: Math.max(0, ownedItemCount(beforeItems, itemId) - count) };
+      const saved = await saveStoredValuesOrRollback([
+        { key:'mh_masu_mons', before:beforeMasuMons, next:nextMasuMons },
+        { key:'mh_owned_items', before:beforeItems, next:nextItems },
+      ], storeGet, storeSet);
+      if (!saved) { showStorageSaveFailed(); return false; }
+      masuMonsRef.current = nextMasuMons;
+      setMasuMons(nextMasuMons); setOwnedItems(nextItems);
+      return true;
+    } finally { masuItemUsingRef.current = false; }
+  };
   // 強化ポイントリセットの書: 使用済みの強化ポイント(間合い適性・ステータス強化)をすべて未使用に戻す。
   // 絆レベル・絆経験値そのものは変更しない
-  const useBondResetScroll = (masuId) => {
+  const useBondResetScroll = async (masuId) => {
     if (ownedItemCount(ownedItemsRef.current, 'bond_reset_scroll') <= 0) return;
     const masu = getMasuMon(masuId);
     if (!masu) return;
@@ -11058,12 +11072,7 @@ function MonsterHeroGame() {
     if (!base) return;
     const reset = buildMasuBondPointReset(masu, base);
     if (!reset) return; // 使った強化ポイントが無ければ意味が無いので何もしない
-    setMasuMons(prev => {
-      const next = prev.map(m => m.id === masuId ? reset.nextMasu : m);
-      storeSet('mh_masu_mons', next, false);
-      return next;
-    });
-    setOwnedItems(prev => { const next = { ...prev, bond_reset_scroll: (prev.bond_reset_scroll || 0) - 1 }; storeSet('mh_owned_items', next, false); return next; });
+    if (!await saveMasuItemUse(masuId, reset.nextMasu, 'bond_reset_scroll', 1)) return;
     void saveMissionProgress('itemUse',1);
     Audio_.se.tap();
   };
@@ -11100,22 +11109,19 @@ function MonsterHeroGame() {
   };
   // 絆経験値のチケット(トレーニング/修行)をまとめて使う。
   // 1枚あたりの絆経験値はアイテム側(bondXp)が持つので、枚数ぶんをまとめて加算する
-  const useBondXpTickets = (itemId, masuId, count) => {
+  const useBondXpTickets = async (itemId, masuId, count) => {
     const item = BREEDER_MARKET_ITEMS.find(i => i.id === itemId);
     if (!item || !item.bondXp) return;
     const have = ownedItemCount(ownedItemsRef.current, itemId);
-    const n = Math.max(0, Math.min(count | 0, have));
-    if (n <= 0) return;
     const masu = getMasuMon(masuId);
     if (!masu) return;
+    // Lv上限に届く枚数まで。1も入らないときは使わない(枚数だけ減らさない)
+    const n = Math.max(0, Math.min(count | 0, have, bondXpTicketsToCap(masu, item.bondXp)));
+    if (n <= 0) return;
     const gain = item.bondXp * n;
     const result = applyBondXpGain(masu, gain);
-    setMasuMons(prev => {
-      const next = prev.map(m => m.id === masuId ? applyBondXpGain(m, gain).masu : m);
-      storeSet('mh_masu_mons', next, false);
-      return next;
-    });
-    setOwnedItems(prev => { const next = { ...prev, [itemId]: have - n }; storeSet('mh_owned_items', next, false); return next; });
+    if (!(result.xpGain > 0)) return;
+    if (!await saveMasuItemUse(masuId, result.masu, itemId, n)) return;
     Audio_.se.levelUp();
     // 助手ライフ: M/B管理にいる助手のマスモンも少し育つ(プレイヤーの経験値は増やさない)
     const ranchNote = typeof assistantLifeRanchPerk === 'function' ? assistantLifeRanchPerk() : '';
@@ -11125,7 +11131,7 @@ function MonsterHeroGame() {
       growthFxMasuBondItem({ masuName: masu.name, image: base && base.iconUrl, itemName: item.name, itemEmoji: item.emoji, count: n, gain: result.xpGain,
         before: result.before, after: result.after, note: ranchNote });
     }
-    return result;
+    return { ...result, usedCount: n };
   };
   // 助手ライフ: M/B管理にいる助手のマスモンにチケットを使ってあげる(56-assistant-life-masmon-ranch.jsx・ボクジョウ 2026-11-11)。
   //   数を読む口と1枚減らす口だけを渡す(トレーニングチケット・重トレーニングチケットのみ。足りなければ false)。プレイヤーのマスモン・絆経験値には触れない
@@ -13198,10 +13204,10 @@ function MonsterHeroGame() {
   //   「設定へ戻る」で、下書きのままオプションへ戻る(rhythmOptionsDraft を渡して下書きを作り直さない)
   const [rhythmPreview, setRhythmPreview] = useState(null);       // { draft, key }
   const [rhythmOptionsDraft, setRhythmOptionsDraft] = useState(null); // 見本から戻ったときに、オプションの下書きへ戻す値
-  const startRhythmOptionPreview = (draft) => {
+  const startRhythmOptionPreview = (draft, hellDraft = null) => {
     const settings = normalizeRhythmSettings(draft);
     if (settings.quietDuringPlay) RHYTHM_QUIET_MODE.enter();
-    setRhythmOptionsDraft(settings);
+    setRhythmOptionsDraft(hellDraft ? { ...settings, hellDraft } : settings);
     setRhythmPreview({ draft:settings, key:0 });
     setRhythmPlay({ song:RHYTHM_OPTION_PREVIEW_SONG, difficulty:RHYTHM_OPTION_PREVIEW_DIFFICULTY, from:'preview' });
     setGameState('RHYTHM_PLAY');
@@ -17484,7 +17490,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const group=[hit]; let j=hitIdx+1;
             while (attackHits[j] && attackHits[j].skillName==='連撃') { group.push(attackHits[j]); j++; }
             const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
-            if(animSlot >= 0 && slots[animSlot]) {
+            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
+            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
+            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
+            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
+            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
+            // 強化した技の演出(公開の印が入のときだけ)。数字を出し終えるまでの合計が、今までと同じになる長さを渡す。収まらない技は null(今までの演出)
+            const groupMotionMs = hitSkillKind ? (themedAttackMotionMs(hitSkillOwner, 'default', hit.skillName, !!hit.isUnique) ?? 500) : hitMotion==='kenshiTwinBlade' ? 560 : hitMotion==='eikiSakuraCombo' ? 500 : 320;
+            const groupBoost = animSlot >= 0 && slots[animSlot] && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: hit.skillName, unique: !!hit.isUnique, crit: group.some(h=>h.isCrit), motionMs: groupMotionMs + 100 + comboStepMs*group.length - 550, tailMs: comboStepMs*group.length, msOf: battleMs }) : null;
+            if(groupBoost){
+              setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: hit.skillName, ...(hit.isUnique?{charge:false}:{}), boost: groupBoost});
+              battleFxBoostPlaySe(groupBoost, battleMs);
+              await battleWait(groupBoost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(animSlot >= 0 && slots[animSlot]) {
               setSlotSkill({slotIndex: animSlot, name: hit.skillName, type: hit.isUnique?'unique':(hit.isSpecial?'special':'normal'), ownerId: hitSkillOwner});
               if (hit.isUnique) {
                 // 固有技は他のモンスターと同じタメ(charge)を先に見せてから、連撃らしい残像ダッシュへ移る
@@ -17523,11 +17544,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               setSlotSkill(null);
               await battleWait(100);
             }
-            // 数値を出す間隔。ザン(最大3ヒット)・エイキ(最大6ヒット)はこれまでどおり1本140msだが、
-            // 剣士モッチーのソードスキルは永久追加連撃で本数が青天井に増えるので、
-            // 本数が7本以上になったら間隔を詰めて、出しきるまでの時間が伸び続けないようにする
-            // (840ms=6本ぶんを目安にし、目で追える下限30msで止める)
-            const comboStepMs=Math.max(30,Math.min(140,Math.floor(840/group.length)));
             for (const h of group) {
               const hitColor=h.isCrit?'text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] scale-110':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
               if(h.isCrit) triggerShake();
@@ -17539,6 +17555,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               tacticsProLogDamage(tacticsProLogRef.current, { by: slots[h.slotIdx]?.id, amount: h.dmg });
               await battleWait(comboStepMs);
             }
+            if(groupBoost){ await battleWait(Math.max(0, groupBoost.rest - comboStepMs*group.length)); setAttackAnim(null); setSlotSkill(null); }
             if (hit.rangeMoveTarget!=null) {
               setEnemyDist(hit.rangeMoveTarget);
               syncAtkTierForDist(hit.rangeMoveTarget);
@@ -17549,6 +17566,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             continue;
           }
           const animSlot = (hit.slotIdx!=null && slots[hit.slotIdx]) ? hit.slotIdx : fallbackSlot;
+          let boost = null;
           // noAnim: 直前のヒットの専用モーションに続く追撃分。モーションを2回連続再生させず、ダメージ数値だけ続けて表示する
           if(!hit.noAnim && animSlot >= 0 && slots[animSlot]) {
             // スロット上に技名をインライン表示
@@ -17556,7 +17574,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // モンスターごとの専用モーション種別('default'/'zanCombo'/'floatStab'等)。全モンスターがdata側で必ず指定する。固有技は技の出自(継承元)のモーションを優先する。
             // 技に専用の動きがあれば 'default' にして、技ごとの動きで出す(skillAttackMotionOf)
             const motion = hitSkillKind ? 'default' : ((themeHit.isUnique && themeHit.monId && ALL_PLAYER_MONSTERS[themeHit.monId]?.atkMotion) || slots[animSlot]?.atkMotion);
-            if(hit.isUnique){
+            // 強化した技の演出(24-battle-fx-boost-stage.jsx・公開の印が入のときだけ)。溜めと動きを1つにつなぎ、当たる時刻で数字を出す。
+            //   待ち時間の合計(溜め650 + 動き + 550)は今までと同じ。出せないとき(null)は今までの演出
+            const boostMotionMs = themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (typeof battleFxBoostOldMotionMs === 'function' ? battleFxBoostOldMotionMs(motion, !!hit.isUnique) : null);
+            boost = typeof battleFxBoostPlanOf !== 'function' ? null : battleFxBoostPlanOf({ mon: slots[animSlot], slotIndex: animSlot, attackerSkill: themeHit.skillName, unique: !!hit.isUnique, crit: !!hit.isCrit, motionMs: boostMotionMs, msOf: battleMs });
+            if(boost){
+              setAttackAnim({slotIndex: animSlot, motion:'default', skillName: themeHit.skillName, ...(hit.isUnique?{charge:false}:{}), boost});
+              battleFxBoostPlaySe(boost, battleMs);
+              await battleWait(boost.hit);
+              if(hit.isCrit) Audio_.se.crit();
+              if(hit.isUnique) triggerShake(true);
+            } else if(hit.isUnique){
               // 固有技: タメ(下に沈む)は全モンスター共通→その後は専用モーションがあればそちらへ、なければ敵に向かって突進
               setAttackAnim({slotIndex: animSlot, charge:true});
               // 一新した技(24-battle-fx-renew.jsx)は録音の音で鳴らす。ほかは今までどおり
@@ -17591,18 +17619,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 await battleWait(themedAttackMotionMs(hitSkillKind ? hitSkillOwner : slots[animSlot]?.id, motion, themeHit.skillName, !!themeHit.isUnique) ?? (motion==='pandoraDualThunder'?900:(motion==='arkHolyRain'?ARK_HOLY_RAIN_MOTION_MS:(motion==='miaSongNotes'?MIA_SONG_NOTES_MOTION_MS:(motion==='floatStab'?650:(motion==='waterBurst'?WATER_BURST_MOTION_MS:450))))));
               }
             }
-            setAttackAnim(null);
-            setSlotSkill(null);
+            if(!boost){ setAttackAnim(null); setSlotSkill(null); }
           }
           // 固有技(必殺技)の数字は、会心でなくても大きな橙の字にする(会心なら今までどおり黄色。大きさだけ上げる)
           const hitColor=hit.isCrit?`text-yellow-400 drop-shadow-[0_0_25px_rgba(250,204,21,0.9)] ${hit.isUnique?'scale-125':'scale-110'}`:hit.isUnique?'text-orange-300 drop-shadow-[0_0_28px_rgba(251,146,60,0.95)] scale-125':'text-red-600 drop-shadow-[0_0_20px_rgba(220,38,38,0.8)]';
-          if(hit.isCrit) triggerShake();
+          if(hit.isCrit&&!(boost&&hit.isUnique)) triggerShake();
           addPopup(hit.isCrit?`${hit.dmg}!!`:`${hit.dmg}`,'enemy',`${hitColor} text-5xl font-black animate-bounce`,
             `${hit.actorName||battleActorName(hit.slotIdx)}${hit.skillName?`の ${hit.skillName}`:'の攻撃'} → 敵に ${hit.dmg.toLocaleString()} ダメージ${hit.isCrit?'（会心）':''}`);
           setEnemy(prev=>enemyAfterHit(prev,hit.dmg));
           tacticsProLogDamage(tacticsProLogRef.current, { by: slots[hit.slotIdx]?.id, amount: hit.dmg });
           if (hit.isUnique) tacticsProLogSkill(tacticsProLogRef.current, 'unique', slots[hit.slotIdx]?.id, turnCount);
-          await battleWait(hit.noAnim?150:550);
+          await battleWait(boost?boost.rest:(hit.noAnim?150:550));
+          if(boost){ setAttackAnim(null); setSlotSkill(null); }
           if (hit.rangeMoveTarget!=null) {
             setEnemyDist(hit.rangeMoveTarget);
             syncAtkTierForDist(hit.rangeMoveTarget);
@@ -20423,9 +20451,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const allocated = Object.values(draft).reduce((sum,value)=>sum+Math.max(0,Math.floor(Number(value)||0)),0);
     const remaining = Math.max(0,normalized.uniqueSkillPoints-allocated);
     const resetTicketCount = ownedItemCount(ownedItems, 'unique_skill_reset_ticket');
-    const resetPointCount = Object.values(normalized.uniqueSkillLevels).reduce((sum,level)=>sum+Math.max(0,Math.floor(Number(level)||0)),0);
+    // 確認に出す数は、実際に戻す計算と同じ物を使う(別に数えると、引き継いだ技の古い記録まで数えて食い違う)
+    const resetPreview = buildUniqueSkillPointReset(normalized);
+    const resetPointCount = resetPreview ? resetPreview.refundedLevelPoints : 0;
     // オリジナル強化に使ったP(リセット券で一緒に戻る)
-    const boostPointCount = Object.values(normalizeUniqueSkillBoosts(normalized)).reduce((sum,steps)=>sum+uniqueBoostSpentOfSteps(steps),0);
+    const boostPointCount = resetPreview ? resetPreview.refundedBoostPoints : 0;
     const hasMaxedSkill = choices.some(choice=>choice.level>=MAX_UNIQUE_SKILL_LEVEL);
     const changeDraft = (skillKey,delta) => setUniqueSkillPointDrafts(prev=>{
       const id=String(masu.id),current={...(prev[id]||{})},choice=choices.find(item=>item.key===skillKey);
@@ -20454,7 +20484,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>
         <div className="mt-2 border-t border-white/10 pt-2 flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2 text-[9px] font-black"><span className="text-slate-400">スキルポイントリセット券</span><span className={resetTicketCount>0?'text-cyan-300':'text-slate-500'}>所持 {resetTicketCount}枚</span></div>
-          <button disabled={resetTicketCount<=0||resetPointCount+boostPointCount<=0} onClick={async()=>{if(!(await askConfirm({title:'配分済み固有技Pをリセットしますか？',message:boostPointCount>0?`固有技Lv とオリジナル強化を全て戻し、使った固有技P(Lv ${resetPointCount.toLocaleString()}P・オリジナル強化 ${boostPointCount.toLocaleString()}P)を全て返します。スキルポイントリセット券を1枚消費します。`:`このマスモンの固有技に配分した${resetPointCount}ポイントをリセットし、未使用の固有技Pへ戻します。スキルポイントリセット券を1枚消費します。`,confirmLabel:'リセットする'})))return;const result=useUniqueSkillResetTicket(masu.id);if(result){clearDraft();if(onUpdated)onUpdated(result.nextMasu);}}} className="w-full min-h-[42px] px-2 rounded-xl bg-cyan-700 text-[10px] font-black leading-tight disabled:opacity-30 disabled:bg-slate-700">配分済み固有技Pをリセット</button>
+          <button disabled={resetTicketCount<=0||resetPointCount+boostPointCount<=0} onClick={async()=>{if(!(await askConfirm({title:'配分済み固有技Pをリセットしますか？',message:boostPointCount>0?`固有技Lv とオリジナル強化を全て戻し、使った固有技P(Lv ${resetPointCount.toLocaleString()}P・オリジナル強化 ${boostPointCount.toLocaleString()}P)を全て返します。スキルポイントリセット券を1枚消費します。`:`このマスモンの固有技に配分した${resetPointCount}ポイントをリセットし、未使用の固有技Pへ戻します。スキルポイントリセット券を1枚消費します。`,confirmLabel:'リセットする'})))return;const result=await useUniqueSkillResetTicket(masu.id);if(result){clearDraft();if(onUpdated)onUpdated(result.nextMasu);}}} className="w-full min-h-[42px] px-2 rounded-xl bg-cyan-700 text-[10px] font-black leading-tight disabled:opacity-30 disabled:bg-slate-700">配分済み固有技Pをリセット</button>
           {resetPointCount+boostPointCount<=0&&<div className="text-[8px] text-slate-500 font-bold text-center">配分済み固有技Pがないため使用できません</div>}
         </div>
       </div>
@@ -21053,7 +21083,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         <div className="mhb-foot">{bootPhase==='LOADING'?<><div className="mhb-gauge" data-boot-gauge><span></span></div><div className="mhb-row"><p data-boot-label>{bootProgress.label}</p><strong data-boot-pct>{pct}%</strong></div></>:<><button type="button" className={`mhg-plate wide mhb-start ${entryAnimating?'is-down':''}`} aria-disabled={entryAnimating} onPointerDown={unlockBootSound}>TAP TO START</button></>}</div>
         <small className="mhb-ver">VERSION {BUILD_DATE}</small>
       </div></div><div className="mhb-flash"></div>
-    </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
+    </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>
   );
   const rankingPlace = index => <div className={`w-7 h-7 rounded-full flex items-center justify-center font-black text-[9px] shrink-0 ${index===0?'bg-amber-500 text-black':index===1?'bg-slate-300 text-black':index===2?'bg-orange-600 text-white':'bg-slate-800 text-slate-400'}`}>{index+1}</div>;
   // ランキングのブリーダーアイコン。全ランキング画面(スコア・ブリーダーLv・絆Lv・総合力・
@@ -21367,7 +21397,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* ツール「あつ～る」の入口(右下にひっそり・41-atsutool-launch.jsx)。更新履歴・ヘルプには載せない */}
       {!titleModal&&typeof AtsutoolEntry==='function'&&<AtsutoolEntry/>}
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
-    </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}</>
+    </main>{updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>
   );
   if (bootPhase === 'ENTERING_GAME') return <><main className="mh-entering"><img src={titleArtSrc(titleArt, titleShape)} alt=""/><div className="mh-gate-core"></div><div className="mh-gate-particles"></div><div className="mh-gate-flash"></div>{enteringSlow&&<p>世界を構築しています…</p>}</main>{updateNotice}{storageTroubleNotice}</>;
 
@@ -21387,9 +21417,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       <GrowthFxLayer screen={gameState} load={battleFxSettings.load}/>
       {/* 時間帯で変わる雰囲気(44-time-of-day.jsx)。<html data-mh-tod> を付け替えるだけ */}
       <TimeOfDayRoot/>
-      {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}
+      {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}
       {/* アカウント連携のおすすめ(HOME で1回だけ・まだ連携していない人だけ・41-cloud-backup-ui.jsx) */}
       {gameState==='HOME'&&typeof CloudLinkTip==='function'&&<CloudLinkTip/>}
+      {gameState==='HOME'&&onboarded&&!loginBonusPopup&&!dailyMasuAdvice&&!eventReplay&&updateGuideQueue.length===0&&typeof CloudLostNotice==='function'&&<CloudLostNotice/>}
       {/* ランの途中ならどの画面でも出し続ける。gameState==='BATTLE' に限っていたため、
           敵を倒してWAVE_RESULTへ移った瞬間に消えて、曲を選べなくなっていた */}
       {showAutoBgmPicker&&isRunStage(gameState)&&<div data-auto-bgm-picker className="fixed inset-0 flex items-end justify-center bg-black/55 p-3" style={{zIndex:2147483647}} onClick={()=>setShowAutoBgmPicker(false)}><div className="w-full max-w-sm rounded-2xl border border-indigo-300/40 bg-slate-950 p-4 text-left shadow-2xl" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between gap-2 mb-3"><div><div className="text-sm font-black text-white">BGM / 音量</div><div className="text-[10px] text-slate-400">{ultraEcoSession?'超省エネ中：SEはOFF固定':(autoBattle||autoRepeat)?'AUTO中のBGMを一時変更':'このバトル中のBGMを一時変更'}</div></div></div><div className="mb-2">{ultraEcoSession?<div className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-black text-slate-400">🔕 SE 0　超省エネ中はOFF固定</div>:<VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>}</div><div className="mb-3"><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/></div><label className="block"><span className="text-xs font-black text-slate-300">再生するBGM</span><select aria-label="バトル中に再生するBGM" value={autoBgmOverride||(autoBattle||autoRepeat?bgmArrangement.autoBattle:bgmKeyForState(gameState,wave,enemy?.id,(waveHistory||[]).length>0,hp<=0||gaveUp))} onChange={e=>selectAutoRuntimeBgm(e.target.value)} className="mt-1 w-full min-h-[48px] rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white"><option value="__none__">BGMなし</option>{bgmListedTracks().map(track=><option key={track.id} value={track.id}>{track.name}</option>)}</select></label><p className="mt-2 text-[10px] leading-relaxed text-slate-400">BGMの一時選択は保存済みBGMアレンジを変更しません。SE/BGM音量はHOMEの音量設定と共通です。</p><button type="button" onClick={()=>setShowAutoBgmPicker(false)} className="mt-3 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button></div></div>}
@@ -23912,6 +23943,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   {/* バトルの性能計測(2026-09-28)。ONにするとタクティクス新画面の左上に、コマの速さ・遅いコマの割合・
                       長い処理・動き続けているアニメーションの数・自動で軽さを下げた記録を出す。OFFのあいだは数えない。
                       プレイヤーの通常プレイには出ないので、更新履歴・ヘルプには載せない */}
+                  <div data-battle-fx-boost-trial className="rounded-2xl border-2 border-cyan-400/40 bg-cyan-950/30 p-3 text-cyan-100">
+                    <p className="text-[12px] font-black">技の新しい演出を試す</p>
+                    <p className="mt-0.5 text-[9px] font-bold leading-relaxed opacity-75">この端末だけに効きます。次のバトルから、左上に1発ごとの重さを出します（左上のボタンで、バトル中も切り替えられます）。やめるときは「使わない」</p>
+                    <div className="mt-2 grid grid-cols-4 gap-1.5">{[['','使わない'],['new','新しい'],['old','いま'],['swap','交互']].map(([value,label])=><button key={value||'off'} type="button" data-boost-trial-pref={value||'off'} aria-pressed={battleFxBoostTrial===value} onClick={()=>setBattleFxBoostTrial(BATTLE_FX_BOOST_TRIAL.set(value))} className={`min-h-[44px] rounded-xl text-[11px] font-black ${battleFxBoostTrial===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div>
+                  </div>
                   <button type="button" data-battle-perf-toggle aria-pressed={battlePerfOn} onClick={()=>setBattlePerfOn(BATTLE_PERF.setEnabled(!battlePerfOn))} className={`w-full min-h-[52px] rounded-2xl px-3 py-2 text-left text-[12px] font-black active:scale-95 ${battlePerfOn?'border-2 border-amber-300 bg-amber-500 text-slate-900':'border-2 border-amber-400/40 bg-amber-950/30 text-amber-100'}`}>📈 バトルの性能計測：{battlePerfOn?'ON':'OFF'}<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">タクティクス新画面の左上に、コマの速さ・かくつき・自動で軽くした記録を出します（次のバトルから）</small></button>
                   {/* 行動カードの絵(2026-10-15)。公開前に、社長が今のカードと見比べるための切り替え。この端末だけに効く。
                       公開の印(RELEASE_FLAGS.battleCardArt)が真になったら、切り替えに関係なく出る。更新履歴・ヘルプには公開のときに書く */}
@@ -24707,7 +24743,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                             setXpTicketUse({ itemId: pendingItemUse, masuId: masu.id, count: 1 }); setPendingItemUse(null);
                           } else if (pendingItemUse==='bond_reset_scroll') {
                             void askConfirm({ title:`「${masu.name}」の強化ポイントを戻しますか？`, message:'間合い適性・ステータス強化に使った強化ポイントを、全て未使用に戻します。絆Lvはそのままです。絆ポイントリセットの書を1冊使います。', confirmLabel:'戻す' })
-                              .then(ok=>{ if (ok) { useBondResetScroll(masu.id); setPendingItemUse(null); } });
+                              .then(ok=>{ if (ok) { void useBondResetScroll(masu.id); setPendingItemUse(null); } });
                           }
                         }} className="rounded-2xl border-2 border-teal-900/50 bg-slate-900 p-1.5 flex flex-col items-center gap-0.5 active:scale-95 min-h-[44px]">
                           <div className="w-10 h-10 rounded-full overflow-hidden border border-teal-400/40 shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-cover"/></div>
@@ -24732,13 +24768,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if (!item || !masu || !base) return null;
           const have = ownedItems[item.id]||0;
           const usedResult = xpTicketUse.result;
-          const count = Math.max(1, Math.min(xpTicketUse.count||1, Math.max(1, have)));
+          // 選べるのは、Lv上限に届く枚数まで(それより多く使っても1も入らない)
+          const maxUse = Math.min(have, bondXpTicketsToCap(masu, item.bondXp));
+          const atCap = !usedResult && maxUse <= 0 && have > 0;
+          const count = Math.max(1, Math.min(xpTicketUse.count||1, Math.max(1, maxUse)));
           const gain = (item.bondXp||0) * count;
           const preview = usedResult || applyBondXpGain(masu, gain);
           const before = preview.before;
           const after = preview.after;
           const gaugePct = (l)=>Math.max(0, Math.min(100, (l.xpIntoLevel/Math.max(1,l.xpForNext))*100));
-          const setCount = (n)=>setXpTicketUse(p=>({...p, count: Math.max(1, Math.min(have, n))}));
+          const setCount = (n)=>setXpTicketUse(p=>({...p, count: Math.max(1, Math.min(maxUse, n))}));
           return (
             <div className="fixed inset-0 flex flex-col p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.97)',zIndex:31500,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}>
               <ScreenHead title={`${item.name}を使う`} accent="text-teal-400" onBack={()=>setXpTicketUse(null)} backLabel="アイテムへ戻る"/>
@@ -24760,14 +24799,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     </div>}
                     {/* 数の選び方はマーケットと同じ QuantityStepper(2026-10-01 にそろえた。以前は ± とスライダーと「最大」) */}
                     {usedResult?<div className="text-center text-sm font-black text-teal-300">{xpTicketUse.usedCount}枚 使用しました</div>:
-                    <QuantityStepper value={count} max={have} unit="枚" onChange={setCount}/>}
+                    <QuantityStepper value={count} max={maxUse} unit="枚" onChange={setCount}/>}
                   </div>
 
                   <div className="mt-3 bg-black/30 rounded-xl p-3 border border-white/5">
                     <div className="flex justify-between items-center text-[11px] font-black mb-2">
                       <span className="text-slate-400 uppercase tracking-wider">もらえる絆経験値</span>
-                      <span className="text-emerald-400 font-mono text-base">+{gain.toLocaleString()}</span>
+                      <span className="text-emerald-400 font-mono text-base">+{preview.xpGain.toLocaleString()}</span>
                     </div>
+                    {atCap?<div data-xp-ticket-cap className="mb-2 rounded-lg bg-red-950/40 px-2 py-1.5 text-[11px] font-black text-red-300" style={JA_WRAP_STYLE}>{jaWrap(`Lv上限なので、経験値は入りません${normalizeMasuProgression(masu).levelCap<MAX_MASU_LEVEL_CAP?'。先に神殿で限界突破してください':''}`)}</div>
+                      :preview.xpGain<gain&&<div data-xp-ticket-cap className="mb-2 rounded-lg bg-amber-950/40 px-2 py-1.5 text-[11px] font-black text-amber-300">Lv上限のため、{(gain-preview.xpGain).toLocaleString()} は入りません</div>}
                     <div className="text-[9px] text-slate-500 font-bold mb-1">絆Lv.{before.level} → <span className="text-white font-black">Lv.{after.level}</span>{after.level>before.level&&<span className="text-emerald-400 font-black"> (+{after.level-before.level})</span>}</div>
                     <div className="text-[10px] text-amber-300 font-black mb-2">強化ポイント +{preview.gainedPoints}{preview.pointMultiplier>1?`（×${preview.pointMultiplier}）`:``}</div>
                     <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-pink-500/20 relative">
@@ -24779,7 +24820,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 </div>
               </div>
               <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
-                {!usedResult&&<button onClick={()=>{ const result=useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',count);setXpTicketUse({itemId:item.id,masuId:masu.id,count,usedCount:count,result});} }} disabled={have<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{count}枚 使う</button>}
+                {!usedResult&&<button onClick={async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} }} disabled={maxUse<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{count}枚 使う</button>}
                 <ModalCloseButton onClick={()=>setXpTicketUse(null)} label={usedResult?'閉じる':'キャンセル'}/>
               </div>
             </div>

@@ -7,7 +7,7 @@
 //   VISUAL_API_URL=... VISUAL_API_PASS=... node tools/browser/visual-api-send.js <結果のフォルダ> --send
 //                                                                         入り口へ送り、返ってきた問題の表を <結果>/api-findings.json に置く
 //
-// 【費用の見込み】(claude-opus-5-5・2026-11 の API 価格: 入力 $4 / 出力 $20(100万トークンあたり)・Batch は半額)
+// 【費用の見込み】(claude-opus-5-6・2026-12 の API 価格: 入力 $4 / 出力 $20(100万トークンあたり)・Batch は半額)
 //   画像1枚のトークン ≒ 幅×高さ÷750(長辺は 2576px まで)。止め絵は縮めて送る(長辺 MAX_EDGE px)
 //   1回に送る絵の枚数 PER_REQ 枚ごとに、指示文(約 PROMPT_TOK)を付ける。出力は1枚あたり約 OUT_PER_IMAGE を見込む
 //   1回 $20 を超える見込みなら送らない(入り口も 1回 $20・1日 $25 で止める。窓口へ知らせる)
@@ -27,7 +27,7 @@ if (!dir || !fs.existsSync(path.join(dir, 'results.json'))) { console.log('使�
 let sharp;
 try { sharp = require(path.join(ROOT, 'tools', 'node_modules', 'sharp')); } catch (e) { sharp = null; }
 
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-opus-5-6';
 const PRICE = { in: 4, out: 20 }; // 100万トークンあたりのドル
 const MAX_EDGE = 1280, PER_REQ = 8, PROMPT_TOK = 900, OUT_PER_IMAGE = 250;
 const LIMIT_RUN = 20;
