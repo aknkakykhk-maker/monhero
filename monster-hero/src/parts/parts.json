@@ -74,6 +74,10 @@
       "role": "助手(みゅあ・きき・ももすけ)の文脈と吹き出し AssistantBubble、QuickStepScreen"
     },
     {
+      "file": "21-home-refresh-nav.jsx",
+      "role": "広場・遊び・施設の入口の共通5タブ。遷移の可否と既存操作はAppの受け口へ渡すだけ"
+    },
+    {
       "file": "22-enemy-and-bond-entries.jsx",
       "role": "難易度の見た目、敵の行動選択と生成、絆ランキングの集計、教えの演出スタイル",
       "pure": true
@@ -328,6 +332,10 @@
       "role": "共通部品: 場所の絵を主役にする入口(場所の絵 PlaceHero・入口の板 PlaceTile・行 PlaceRow・階段 PlaceSteps・2つの顔 PlacePair)。見た目は index.html の .mhp-*。決まりは ui-rules スキル §0b。手本は神殿"
     },
     {
+      "file": "41-home-refresh-battle.jsx",
+      "role": "入る前のモンヒロバトルの新しい見せ方。既存の助っ人・操作条件はAppから受け取る"
+    },
+    {
       "file": "41-cloud-backup-ui.jsx",
       "role": "クラウドに預ける 段2 の窓 CloudBackupSheet(ログイン前・ログイン後・食い違い・戻す前の確認・消す)"
     },
@@ -450,6 +458,10 @@
     {
       "file": "69-screen-home.jsx",
       "role": "画面: HOME(村の広場)と、そこに重なる案内3つ(ききの加入・ももすけの登場・アップデート案内)"
+    },
+    {
+      "file": "69-home-refresh.jsx",
+      "role": "新しいホーム(公開の印 homeRefresh が入のとき)。上の帯・遊びの看板3枚・横長2枚と、その見た目の決まり"
     },
     {
       "file": "71-screen-battle.jsx",
