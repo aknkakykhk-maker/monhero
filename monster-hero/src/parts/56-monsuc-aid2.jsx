@@ -42,6 +42,7 @@ const MSX_A2_CSS = `
 .msx button.mhg-tap.msx-a2-bar::after{left:auto;top:auto;right:0;bottom:0;width:18px;height:18px;min-width:0;min-height:0;transform:none}
 .msx .msx-a2-bar.hot{border:2px solid var(--a2)}
 .msx .msx-a2-bar .t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx .msx-a2-ki .e{font-style:normal}.msx.lk .lk-strip.msx-a2-bar{min-height:44px}
 .msx .msx-a2-fc{display:inline-flex;flex:none;gap:2px}.msx .msx-a2-fc img{width:28px;height:28px;object-fit:contain}
 @media (max-height:700px){.msx .msx-a2-bar{display:none}}.msx.land .msx-a2-bar{display:none}
 .msx.land .msx-a2 .v-sayrow{display:none} /* 横の低い画面は、表と来る仲間を先に見せる */
@@ -55,6 +56,7 @@ const MSX_A2_CSS = `
 .msx .msx-a2 .c img{display:block;width:40px;height:40px;margin:0 auto;object-fit:contain}
 .msx .msx-a2 .c .n{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msx .msx-a2 .c b{display:block;font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
+.msx .msx-a2 .c b.top{color:#fde047}.msx .msx-a2 .c b.zero{color:#94a3b8}
 .msx .msx-a2 .hd{align-self:center;justify-self:center;font-size:11px;font-weight:800;color:#cbd5e1;text-align:center;white-space:nowrap}
 /* 先読みの表: 縦は能力を行に(名前まで読める)、横は能力を列に */
 .msx .msx-a2 .bd{display:grid;gap:4px;grid-auto-flow:column;grid-template-rows:20px repeat(6,44px);grid-template-columns:5.6em repeat(3,minmax(0,1fr))}
@@ -74,13 +76,31 @@ const MSX_A2_CSS = `
 .msx.lk .lk-mini{display:none} /* 結果の画面など、助手の見た目の帯が無い場面で印だけが裸で出ないように */
 .msx .msx-a2-res{position:absolute;right:6px;top:44px;z-index:6;white-space:nowrap;padding:4px 12px;border-radius:12px;background:var(--a2d);border:1px solid var(--a2);color:#fff;font-size:13px;font-weight:900}
 `;
+// 新しい見た目(素材の板・56-monsuc-kit.jsx)のとき。素材と字の色は、あちらの1つの表(--k-*・--kc-*)から取る
+const MSX_A2_KIT_CSS = `
+.msx.kit.lk[data-msx-view="play"] .lk-strip.msx-a2-bar{min-height:44px}
+.msx.kit .msx-a2-ki .e{display:none}
+.msx.kit .msx-a2 .ft{background:linear-gradient(180deg,transparent,#24160d 10px);bottom:-16px;margin:0 0 -16px;padding:10px 0 16px;z-index:2}
+.msx.kit .msx-a2 .ft .mhg-gain{-webkit-text-stroke:0;font-size:11px}
+.msx.kit .msx-a2 .c.c{background:none;border:1px solid;border-image:var(--k-board) 40 fill/9px stretch;border-radius:0;color:var(--kc-board);text-shadow:none}
+.msx.kit .msx-a2 .c.c.sel{border-image-source:var(--k-boardtag);color:#6b1504;padding:4px 2px}
+.msx.kit .msx-a2 button.c.c:disabled{border-image-source:var(--k-boardoff);color:#f1efe8}
+.msx.kit .msx-a2 .c b.top{color:#b91c1c}.msx.kit .msx-a2 .c b.zero{color:#7a6a55}
+.msx.kit .msx-a2 .ft button.mhg-plate.thin{border-image:var(--k-foot) 40 fill/12px stretch!important;color:var(--kc-foot);-webkit-text-stroke:0;text-shadow:0 2px 0 #2b1405}
+.msx.kit .msx-a2 .ft button.mhg-plate::before{display:none}
+.msx.kit .msx-a2 .who{border:9px solid;border-image:var(--k-frame) 62/14px stretch;border-radius:0}
+.msx.kit .msx-a2-cut .in{background:none;border:13px solid;border-image:var(--k-foot) 40 fill/14px stretch;padding:6px 10px}
+.msx.kit .msx-a2-res{background:none;border:1px solid;border-image:var(--k-boardtag) 40 fill/10px stretch;border-radius:0;color:#6b1504;padding:6px 14px}
+`;
 let msxA2CssDone = false;
 const msxA2EnsureCss = () => {
   if (msxA2CssDone || typeof document === 'undefined') return;
   msxA2CssDone = true;
-  const el = document.createElement('style'); el.setAttribute('data-msx-a2-css', '1'); el.textContent = MSX_A2_CSS; document.head.appendChild(el);
+  const el = document.createElement('style'); el.setAttribute('data-msx-a2-css', '1'); el.textContent = MSX_A2_CSS + MSX_A2_KIT_CSS; document.head.appendChild(el);
 };
 // 差し色は助手の見た目の表(56-monsuc-aidlook.jsx)から取る
+// 能力の印。新しい見た目(56-monsuc-kit.jsx)では data-ki の描いた印だけにして記号を隠し(下の CSS)、前の見た目では今までの記号
+const MsxA2Stat = ({ k, name = true }) => <span className="msx-a2-ki" data-ki={k} aria-label={name ? undefined : MSX_STAT_NAME[k]}><i className="e">{MSX_STAT_ICON[k]}</i>{name ? ` ${MSX_STAT_NAME[k]}` : ''}</span>;
 const msxA2Vars = (aid) => { const t = typeof MSX_AIDLOOK !== 'undefined' ? MSX_AIDLOOK[aid] : null; return { '--a2': t ? t.main : '#fb923c', '--a2d': t ? t.deep : '#1e1a36' }; };
 const MsxA2Faces = ({ s, ids }) => (ids && ids.length ? <span className="msx-a2-fc">{ids.map((i) => (s.team[i] ? <MsxMonFace key={i} species={s.team[i].species} colors={s.team[i].colors} alt={msxA2Name(s, i)}/> : null))}</span> : null);
 
@@ -129,11 +149,11 @@ function MsxA2Plan({ s, ctx, apply, onClose }) {
       <h4>だれを呼ぶ({p.max}体まで)</h4>
       <div className="g" style={{ gridTemplateColumns: `repeat(${s.team.length > 6 ? 4 : 3},minmax(0,1fr))` }}>{s.team.map((m, i) => { const x = rows.find((y) => y.i === i); return (
         <button type="button" key={i} className={`c${r && r.i === i ? ' sel' : ''}`} aria-pressed={!!x} disabled={!x && rows.length >= p.max} data-msx-a2-mon={i} onClick={() => pick(i)}>
-          <MsxMonFace species={m.species} colors={m.colors}/><span className="n">{msxA2Name(s, i)}</span><span className="n">{x ? (x.t !== null && x.k ? <>{msxA2DayName(x.t - s.turn)} <span aria-label={MSX_STAT_NAME[x.k]}>{MSX_STAT_ICON[x.k]}</span></> : '選択中') : rows.length >= p.max ? `${p.max}体まで` : '—'}</span></button>); })}</div>
+          <MsxMonFace species={m.species} colors={m.colors}/><span className="n">{msxA2Name(s, i)}</span><span className="n">{x ? (x.t !== null && x.k ? <>{msxA2DayName(x.t - s.turn)} <MsxA2Stat k={x.k} name={false}/></> : '選択中') : rows.length >= p.max ? `${p.max}体まで` : '—'}</span></button>); })}</div>
       <h4>来てほしい日</h4>
       <div className="g" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }}>{p.days.map((t) => <button type="button" key={t} className={`c${r && r.t === t ? ' sel' : ''}`} disabled={!r} data-msx-a2-day={t} onClick={() => setDay(t)}>{msxA2DayName(t - s.turn)}</button>)}</div>
       <h4>トレーニング</h4>
-      <div className="g" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>{MSX_STATS.map((k) => <button type="button" key={k} className={`c${r && r.k === k ? ' sel' : ''}`} disabled={!r} data-msx-a2-stat={k} onClick={() => setStat(k)}>{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}</button>)}</div>
+      <div className="g" style={{ gridTemplateColumns: 'repeat(3,minmax(0,1fr))' }}>{MSX_STATS.map((k) => <button type="button" key={k} className={`c${r && r.k === k ? ' sel' : ''}`} disabled={!r} data-msx-a2-stat={k} onClick={() => setStat(k)}><MsxA2Stat k={k}/></button>)}</div>
     </MsxA2Sheet>
   );
 }
@@ -159,10 +179,10 @@ function MsxA2See({ s, ctx, apply, onClose }) {
     <MsxA2Sheet s={s} onClose={onClose} foot={done ? null : <PlateButton tone="orange" disabled={!sel || same} data-msx-a2-bet onClick={() => apply(C.a2Bet(s, sel.t, sel.k))}>{same ? '勝負の日に決めた' : 'ここで勝負'}</PlateButton>}>
       {say ? <MsxSay aid={s.aid} ex={say.e} text={say.t}/> : null}
       <div className="bd" data-msx-a2-board>
-        <span/>{MSX_STATS.map((k) => <span key={k} className="hd st">{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}</span>)}
+        <span/>{MSX_STATS.map((k) => <span key={k} className="hd st"><MsxA2Stat k={k}/></span>)}
         {v.boards.map((b) => <React.Fragment key={b.t}><span className="hd">{msxA2DayName(b.t - s.turn)}</span>
           {MSX_STATS.map((k) => { const n = (b.cards[k] || []).length; const on = !!(sel && sel.t === b.t && sel.k === k);
-            return <button type="button" key={k} className={`c${on ? ' sel' : ''}`} aria-pressed={on} aria-label={`${msxA2DayName(b.t - s.turn)} ${MSX_STAT_NAME[k]} ${n}体`} data-msx-a2-cell={`${b.t}-${k}`} onClick={() => setSel({ t: b.t, k })}><b style={{ color: n && n === top ? '#fde047' : n ? '#fff' : '#94a3b8' }}>{n}</b></button>; })}</React.Fragment>)}
+            return <button type="button" key={k} className={`c${on ? ' sel' : ''}`} aria-pressed={on} aria-label={`${msxA2DayName(b.t - s.turn)} ${MSX_STAT_NAME[k]} ${n}体`} data-msx-a2-cell={`${b.t}-${k}`} onClick={() => setSel({ t: b.t, k })}><b className={n && n === top ? 'top' : n ? '' : 'zero'}>{n}</b></button>; })}</React.Fragment>)}
       </div>
       <div className="fcs" data-msx-a2-who>{sel ? <><span>{msxA2DayName(sel.t - s.turn)}・{MSX_STAT_NAME[sel.k]}</span>{ids.length ? ids.map((i) => <MsxMonFace key={i} species={s.team[i].species} colors={s.team[i].colors}/>) : <span>だれも来ない</span>}</> : '数は来る仲間の数'}</div>
     </MsxA2Sheet>
@@ -214,7 +234,7 @@ function MsxA2Host({ run, setRun, ctx }) {
   const apply = (r) => { if (!(r && r.out && r.out.ok)) return false; setRun({ ...run, s: r.state }); return true; };
   const Sheet = s.aid === 'sorashido' ? MsxA2Plan : s.aid === 'kyuko' ? MsxA2See : MsxA2Help;
   return (<>
-    <TapCard className={`msx-a2-bar${st.hot ? ' hot' : ''}`} markColor="var(--a2)" style={msxA2Vars(s.aid)} data-msx-a2-bar={s.aid} aria-label={`${MSX_A2_NAME[s.aid]} ${st.text}`} onClick={() => setOpen(true)}><MsxA2Faces s={s} ids={st.faces}/><span className="t">{st.text}</span></TapCard>
+    <TapCard className={`lk-strip msx-a2-bar${st.hot ? ' hot' : ''}`} markColor="var(--a2)" style={msxA2Vars(s.aid)} data-msx-a2-bar={s.aid} aria-label={`${MSX_A2_NAME[s.aid]} ${st.text}`} onClick={() => setOpen(true)}><MsxA2Faces s={s} ids={st.faces}/><span className="t">{st.text}</span></TapCard>
     {open ? <Sheet s={s} ctx={ctx} apply={apply} onClose={() => setOpen(false)}/> : null}
   </>);
 }

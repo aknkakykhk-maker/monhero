@@ -20,7 +20,7 @@ const serve = () => new Promise((resolve) => {
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
-    if (/release-changelog-login-missions\.js$|compiled\.js$/.test(file)) { res.end(fs.readFileSync(file, 'utf8').replace(/monsucBeta3: ?(true|!0)/, 'monsucBeta3: true, monsucBeta4: true')); return; } // 印を入れた写し(本番の物は切)
+    if (/release-changelog-login-missions\.js$|compiled\.js$/.test(file)) { res.end(((t) => (/monsucBeta4: ?(false|!1)/.test(t) ? t.replace(/monsucBeta4: ?(false|!1)/, 'monsucBeta4: true') : t.replace(/monsucBeta3: ?(true|!0)/, 'monsucBeta3: true, monsucBeta4: true')))(fs.readFileSync(file, 'utf8'))); return; } // 印を入れた写し(本番の物は切)
     fs.createReadStream(file).pipe(res);
   });
   server.listen(0, () => resolve(server));
