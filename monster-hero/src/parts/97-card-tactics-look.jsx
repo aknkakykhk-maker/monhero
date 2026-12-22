@@ -2,7 +2,7 @@
 // 2026-12-22 社長「バトルカードの戦術カードも見た目ほしいね」。いまの青い四角 + 字だけを、絵のある石板のカードにする。
 //   形 … 条件 = 右へ突き出た継ぎ手 / 行動(ブリーダー・モンスター) = 左がくぼんだ継ぎ手。並べると「〜なら ▶ 〜する」とかみ合う / 基本 = 上下がとがった石碑
 //   縁 … N = 石 / R = 銀と青の金属 / SR = 金 + 虹の光
-//   絵 … 82-card-tactics-art の対応表。まだ届いていない絵は、ゲームの円盤石の絵で出す
+//   絵 … 戦術の意味が分かるアイコン(2026-12-22 社長)。部品75個の組み合わせで、82-card-tactics-art の対応表から作る。部品が届くまでは円盤石の絵で出す
 // 出すのは全画面の一新の印(homeRefreshOn)が入の時だけ。印が切の間は、97-card-tactics-screen の今の見た目のまま。
 // 一覧に246枚並ぶので、円盤石の地紋・内側の影・動きは、大きく見せる1枚(size="big")だけに付ける。
 
@@ -15,7 +15,7 @@ const CARD_TACTIC_LOOK_CAT = Object.freeze({
 // 段(強さ違い)の印。同じ絵のカードを見分けるために、絵の右下に大きく出す
 const CARD_TACTIC_TIER_UNIT = Object.freeze({ foeLife: '%', myLife: '%', selfLife: '%', myHand: '枚', foeHandGe: '枚', foeHandLe: '枚', myHandLe: '枚', myDeck: '枚', foeDeck: '枚', guardN: '枚', myDiscard: '枚', gutsN: '枚', myAlive: '体', foeAlive: '体' });
 const cardTacticTier = (card) => (typeof card.v === 'number' ? `${card.v}${CARD_TACTIC_TIER_UNIT[card.g] || ''}` : '');
-const cardTacticArtSrc = (card, big) => { const id = cardTacticArtOf(card); return id && CARD_TACTIC_ART_READY.includes(id) ? `images/card-tactics/${big ? 'l' : 's'}/${id}.webp` : null; };
+const CARD_TACTIC_WAIT_IMG = 'images/home-refresh/ui/disc.webp';
 
 // カードの外の形(種類ごと)。値はカードの箱(5:7)に対する割合なので、同じ大きさの箱にそのまま clip-path で使える。
 //   パックで後ろから光らせる時(87-card-pack-stone)も、ここを読む。形を変える時はここだけ直す
@@ -27,6 +27,8 @@ const CARD_TACTIC_SHAPE = Object.freeze({
 });
 // 銀と虹の照り。一覧では絵の背景に混ぜて貼る(重ねる部品を増やさない)
 const CARD_TACTIC_GLOSS = Object.freeze({ R: 'linear-gradient(115deg,#fff0 34%,#cfe6ff52 44%,#fff0 50%,#cfe6ff2e 56%,#fff0 64%)', SR: 'linear-gradient(115deg,#ff7ac800 18%,#ff7ac83d 30%,#ffe27a4a 40%,#7dffc83d 50%,#7ab8ff4a 60%,#c78bff3d 70%,#c78bff00 82%)' });
+// 絵の窓の地: 種類の色の石に、上から光が当たる
+const CARD_TACTIC_GROUND = 'radial-gradient(circle at 50% 42%,#ffffff38,#fff0 58%),url("images/home-refresh/ui/stone.webp") 60px 10px/170px,linear-gradient(var(--m),var(--d))';
 const CARD_TACTIC_LOOK_CSS = `
 .tcc{--rim:linear-gradient(150deg,#b9c4ba,#76857b 30%,#4c5850 60%,#98a59b);--rw:4.2%;position:relative;display:block;width:100%;aspect-ratio:5/7;text-align:left;color:#fff;background:none;border:0;padding:0}
 .tcc[data-r="R"]{--rim:linear-gradient(150deg,#f2f8ff,#86a5cc 18%,#36557f 40%,#dcebff 52%,#5c7fae 72%,#24436e 88%,#cfe2fb)}
@@ -36,12 +38,23 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tcc-rim{inset:0;background:url("images/home-refresh/ui/stone.webp") 0 0/180px,var(--rim)}
 .tcc-in{inset:calc(var(--rw)*.74) var(--rw);display:flex;flex-direction:column;container-type:inline-size;background:url("images/home-refresh/ui/stone.webp") 30px 20px/200px,linear-gradient(var(--m),var(--d) 74%)}
 .tcc[data-c="base"] .tcc-in{padding:0 0 2.5cqw}
-.tcc-art{position:relative;flex:1 1 0;min-height:38%;overflow:hidden;background:#0b0f16}
-.tcc-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tcc-pic{position:absolute;inset:0;background:50%/cover no-repeat}
-.tcc-art[data-wait]>.tcc-pic{inset:9% 0;background-size:contain;opacity:.85}
-.tcc-art[data-wait]{background:radial-gradient(circle,var(--m),#0b0f16 78%)}
-.tcc-art[data-wait]>img{inset:9% 0;height:82%;object-fit:contain;opacity:.85}
+.tcc-art{position:relative;flex:1 1 0;min-height:38%;overflow:hidden;background:${CARD_TACTIC_GROUND}}
+.tcc[data-r="R"] .tcc-art{background:${CARD_TACTIC_GLOSS.R},${CARD_TACTIC_GROUND}}
+.tcc[data-r="SR"] .tcc-art{background:${CARD_TACTIC_GLOSS.SR},repeating-conic-gradient(from 6deg at 50% 52%,#ffe9a03d 0 10deg,#ffe9a000 10deg 24deg),${CARD_TACTIC_GROUND}}
+/* アイコン: 主役は窓の真ん中、添える物・矢印・だれの印は窓の四すみ。大きさは窓の高さに合わせるので、窓の形が変わっても端で切れない */
+.tci{position:absolute;z-index:1;inset:0}
+.tci-p{position:absolute;aspect-ratio:1;background-repeat:no-repeat;background-position:center}
+.tci-s{background-image:url("images/card-tactics/icons.webp");background-size:1000% 800%}
+.tci .m1{left:50%;top:10%;height:86%;transform:translateX(-50%)}
+.tci.has-sub .m1{left:42%;top:8%;height:80%}
+.tci .m2{height:58%}.tci .m2.k0{right:47%;top:10%}.tci .m2.k1{left:47%;top:34%}
+.tci .m3{height:54%}.tci .m3.k0{left:50%;top:4%;transform:translateX(-50%)}.tci .m3.k1{right:50%;top:42%}.tci .m3.k2{left:50%;top:42%}
+.tci .sub{right:4%;bottom:4%;height:50%}
+.tci.has-tier .sub{bottom:auto;top:5%;height:46%}
+.tci .mod{right:4%;top:4%;height:44%}
+.tci .ban{right:5%;bottom:4%;height:54%}
+.tci .side{left:3%;bottom:3%;height:40%}
+.tcc[data-c="cond"] :is(.sub,.mod,.ban){right:7%}
 .tcc-art{border-bottom:2px solid var(--m)}
 .tcc[data-size="big"] .tcc-art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0009,inset 0 2px 5px #000a}
 .tcc-top{position:absolute;z-index:2;left:7cqw;top:3.5cqw;display:flex;align-items:center;gap:0;height:max(15px,13cqw);font-weight:900;line-height:1}
@@ -78,7 +91,7 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tcc[data-c="base"] :is(.tcc-count,.tcc-mark){top:8%}
 button.tcc{cursor:pointer}button.tcc:active{transform:translateY(2px)}
 /* 銀(R)と虹(SR)の表面。止まった絵なので重ね合わせの計算はしない */
-.tcc[data-size="big"]:is([data-r="R"],[data-r="SR"]) .tcc-art::before{content:"";position:absolute;z-index:1;inset:0;background:${CARD_TACTIC_GLOSS.R}}
+.tcc[data-size="big"]:is([data-r="R"],[data-r="SR"]) .tcc-art::before{content:"";position:absolute;z-index:0;inset:0;background:${CARD_TACTIC_GLOSS.R}}
 .tcc[data-size="big"][data-r="SR"] .tcc-art::before{background:${CARD_TACTIC_GLOSS.SR}}
 .tcc[data-r="SR"] .tcc-art{border-color:#ffd86b}
 .tcc[data-r="R"] .tcc-art{border-color:#a9c8f0}
@@ -95,11 +108,11 @@ button.tcc{cursor:pointer}button.tcc:active{transform:translateY(2px)}
 .tcr>span{position:relative;display:flex;align-items:center;gap:5px;min-height:46px;overflow:hidden;clip-path:var(--sh);background:linear-gradient(var(--m),var(--d))}
 .tcr:not([data-c="cond"])>span{padding-left:5px}
 .tcr[data-c="cond"]>span{padding-right:11px}
-.tcr img{flex:none;align-self:stretch;width:34px;height:auto;min-height:46px;object-fit:cover;background:#0b0f16}
-.tcr img[data-wait]{object-fit:contain;padding:3px}
+.tcr-ic{position:relative;flex:none;align-self:stretch;width:46px;min-height:46px;overflow:hidden;background:#0000003d}
+.tcr-ic .tci{inset:2px 1px auto;height:42px}
 .tcr[data-n="3"] b{font-size:10px;line-height:1.2}
 .tcr b{min-width:0;flex:1;padding:3px 2px 3px 0;font-size:11px;font-weight:900;line-height:1.25;text-shadow:0 1px 2px #000c}
-.tcr em{position:absolute;left:0;bottom:0;padding:1px 3px;font-size:10px;font-weight:900;font-style:normal;line-height:1.1;background:#0a0d14;color:#e8efe9}
+.tcr em{position:absolute;left:0;top:0;padding:1px 3px;font-size:10px;font-weight:900;font-style:normal;line-height:1.1;background:#0a0d14;color:#e8efe9}
 .tcr:not([data-c="cond"]) em{left:5px}
 .tcr[data-r="R"] em{background:#1f55ac;color:#fff}.tcr[data-r="SR"] em{background:#eeb13a;color:#3a2100}
 /* 詳しい窓: 縦は上にカード・下に説明 / 横は左右。--tcv = 画面の高さ(縦横ボタンで回した横では、端末の幅が高さになる) */
@@ -130,7 +143,7 @@ ${rfLand('R .tcg{grid-template-columns:repeat(4,minmax(0,1fr))}')}
 .tcw-mv{flex:none;display:flex;flex-direction:column}
 .tcw-mv button{width:26px;height:27px;font-size:12px;line-height:1;color:#d8e2da}.tcw-mv button:disabled{opacity:.25}
 .tcw-x{flex:none;width:26px;min-height:50px;font-size:16px;font-weight:900;color:#b6c3ba}
-@media(max-width:359px){.tcg-n{font-size:10px;letter-spacing:-.04em}.tcg-c{font-size:10px}.tcr[data-n="3"] img{position:absolute;left:0;top:0;height:100%;width:60%;opacity:.28}.tcr[data-n="3"]>span{padding-left:6px}.tcr[data-n="3"] em{display:none}.tcw-on,.tcw-mv button,.tcw-x{width:21px}.tcr img{width:26px}.tcr b{font-size:10px}}
+@media(max-width:359px){.tcg-n{font-size:10px;letter-spacing:-.04em}.tcg-c{font-size:10px}.tcr[data-n="3"] .tcr-ic{position:absolute;left:0;top:0;height:100%;width:60%;opacity:.3;background:none}.tcr[data-n="3"]>span{padding-left:6px}.tcr[data-n="3"] em{display:none}.tcw-on,.tcw-mv button,.tcw-x{width:21px}.tcr-ic{width:38px}.tcr-ic .tci{height:36px;top:6px}.tcr b{font-size:10px}}
 `;
 const cardTacticLookStyle = () => {
   if (typeof document === 'undefined' || document.getElementById('mh-card-tactic-look')) return;
@@ -140,58 +153,53 @@ const cardTacticLookStyle = () => {
   document.head.appendChild(tag);
 };
 const cardTacticLookVars = (cat) => { const c = CARD_TACTIC_LOOK_CAT[cat] || CARD_TACTIC_LOOK_CAT.cond; return { '--d': c.deep, '--m': c.mid, '--k': c.ink }; };
-const CARD_TACTIC_WAIT_IMG = 'images/home-refresh/ui/disc.webp';
 const cardTacticLen = (s) => { const n = [...String(s || '')].length; return n <= 14 ? 1 : n <= 22 ? 2 : 3; };
 
 // カードの幅は狭いので、jaWrap の切れ目に加えて、助詞のあとでも折ってよいことにする(「倒れるときだけ/守る」「特殊技で/まゆに」)
-const CARD_TACTIC_WRAP_MORE = /(以上(?=た)|してきた|ている(?=相手)|できない(?=相手|味方)|できなく(?=する)|カード[がと]|\d番(?=[一-龠])|\d枚(?=ガ)|上がった|吸い取る」の|同時」の|攻撃」の|半分」の|回避(?=されない|させない)|いない(?=とき)|いる(?=とき)|そうな(?=とき)|受けたら|攻撃(?=できない)|攻撃が|だけ|しか|から|特殊技で|まゆに|相手に|先に|相手の|数で|をただに|といっしょに|弱っていたら|この(?=モンスター|ターン)|[をがはでの](?=[一-龠ァ-ヶ\d]))(?=[^\u200b、。)」\s])/g;
-const cardTacticWrap = (text) => jaWrapPoints(text).replace(CARD_TACTIC_WRAP_MORE, '$1\u200b').replace(/(\d[%枚体]?)\u200b(?=以[上下])/g, '$1').split('\u200b').map((seg, i) => (
-  <React.Fragment key={i}>{i > 0 && <wbr/>}{[...seg].length <= 8 ? <span style={{ whiteSpace: 'nowrap' }}>{seg}</span> : seg}</React.Fragment>
-));
+const CARD_TACTIC_WRAP_MORE = /(以上(?=た)|攻撃して(?=いない)|してきた|ている(?=相手)|できない(?=相手|味方)|できなく(?=する)|カード[がと]|\d番(?=[一-龠])|\d枚(?=ガ)|上がった|吸い取る」の|同時」の|攻撃」の|半分」の|回避(?=されない|させない)|いない(?=とき)|いる(?=とき)|そうな(?=とき)|受けたら|攻撃(?=できない)|攻撃が|だけ|しか|から|特殊技で|まゆに|相手に|先に|相手の|数で|をただに|といっしょに|弱っていたら|この(?=モンスター|ターン)|[をがはでの](?=[一-龠ァ-ヶ\d]))(?=[^\u200b、。)」\s])/g;
+// 折ってよい所は幅0の空白(U+200B)のまま字に入れる。数字や記号のある言葉だけは、ブラウザがそこで折るので、折らない箱に入れる。
+//   言葉ごとに箱を作ると、一覧を描く時の配置が重かった。同じ文は1度だけ計算する
+const cardTacticWrapMemo = new Map();
+const cardTacticWrap = (text) => {
+  const t = String(text ?? '');
+  if (cardTacticWrapMemo.has(t)) return cardTacticWrapMemo.get(t);
+  const out = [];
+  jaWrapPoints(t).replace(CARD_TACTIC_WRAP_MORE, '$1\u200b').replace(/(\d[%枚体]?)\u200b(?=以[上下])/g, '$1').split('\u200b').forEach((seg, i) => {
+    const gap = i > 0 ? '\u200b' : '';
+    if ([...seg].length <= 8 && /[^ぁ-ゖァ-ヶー一-龠]/.test(seg)) out.push(gap, <span key={i} style={{ whiteSpace: 'nowrap' }}>{seg}</span>);
+    else if (typeof out[out.length - 1] === 'string') out[out.length - 1] += gap + seg;
+    else out.push(gap + seg);
+  });
+  cardTacticWrapMemo.set(t, out);
+  return out;
+};
 
-// 一覧の絵は、画面の近くにある分だけを、まとめて読み終えてから一度に貼る(1度貼った絵はそのまま)。
-//   1枚ずつ <img> で読むと、届くたびに画面全体を描き直し、下まで送るのが今の3〜5倍重かった(2026-12-22)。枠と字は最初から描いてある
-const CARD_TACTIC_ART_NEAR = 160, CARD_TACTIC_ART_WAIT = 220;
-const cardTacticArtWait = new Map(); // まだ貼っていない所 → { src, bg, near }
-const cardTacticArtIos = new Map(); // 送る枠 → 見張り。枠の外側の余白は、その枠を基準にした時だけ効く
-const cardTacticScroller = (el) => el.closest('.mh-scroll,.overflow-y-auto');
-let cardTacticArtTimer = null, cardTacticArtBusy = false;
-const cardTacticArtFlush = async () => {
-  cardTacticArtTimer = null;
-  if (cardTacticArtBusy) { cardTacticArtSoon(CARD_TACTIC_ART_WAIT); return; }
-  const now = [...cardTacticArtWait].filter(([, w]) => w.near);
-  if (!now.length) return;
-  cardTacticArtBusy = true;
-  await Promise.all([...new Set(now.map(([, w]) => w.src))].map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); }));
-  cardTacticArtBusy = false;
-  now.forEach(([el, w]) => { if (cardTacticArtWait.get(el) !== w) return; el.style.backgroundImage = w.bg; cardTacticArtWait.delete(el); w.io.unobserve(el); });
+// アイコン1つ。小さい時は1つの絵(icons.webp)の中の場所を出し、大きい時だけ部品ごとの大きい絵を読む
+const CardTacticPart = ({ id, at, big = false }) => {
+  if (id === 'self') return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("${CARD_TACTIC_WAIT_IMG}")`, backgroundSize: 'contain' }}/>;
+  if (big) return <i className={`tci-p ${at}`} style={{ backgroundImage: `url("images/card-tactics/l/${id}.webp")`, backgroundSize: 'contain' }}/>;
+  const k = CARD_TACTIC_ICON_PARTS.indexOf(id);
+  return <i className={`tci-p tci-s ${at}`} style={{ backgroundPosition: `${(k % 10) / 9 * 100}% ${Math.floor(k / 10) / 7 * 100}%` }}/>;
 };
-const cardTacticArtSoon = (ms) => { if (!cardTacticArtTimer) cardTacticArtTimer = setTimeout(cardTacticArtFlush, ms); };
-const cardTacticArtWatch = (el, src, rare) => {
-  const bg = `${CARD_TACTIC_GLOSS[rare] ? `${CARD_TACTIC_GLOSS[rare]},` : ''}url("${src}")`;
-  if (typeof IntersectionObserver !== 'function') { el.style.backgroundImage = bg; return undefined; }
-  const root = cardTacticScroller(el);
-  let box = cardTacticArtIos.get(root);
-  if (!box) { box = { n: 0, io: new IntersectionObserver((es) => {
-    let first = false, any = false;
-    es.forEach((e) => { const w = cardTacticArtWait.get(e.target); if (!w) return; w.near = e.isIntersecting; if (w.near) { any = true; if (!w.seen) first = true; } w.seen = true; });
-    if (any) cardTacticArtSoon(first ? 0 : CARD_TACTIC_ART_WAIT); // 開いた時に見えている分は待たない
-  }, { root, rootMargin: `${CARD_TACTIC_ART_NEAR}px 0px` }) }; cardTacticArtIos.set(root, box); }
-  box.n++;
-  cardTacticArtWait.set(el, { src, bg, io: box.io, near: false, seen: false }); box.io.observe(el);
-  return () => { cardTacticArtWait.delete(el); box.io.unobserve(el); if (--box.n < 1) { box.io.disconnect(); cardTacticArtIos.delete(root); } };
-};
-const CardTacticListArt = ({ src, rare }) => {
-  const ref = useRef(null);
-  useEffect(() => (ref.current ? cardTacticArtWatch(ref.current, src, rare) : undefined), [src, rare]);
-  return <span ref={ref} className="tcc-pic"/>;
+const CARD_TACTIC_MOD = Object.freeze({ '^': 'up', v: 'down', '!': 'ban' });
+const CardTacticIcon = ({ card, big = false }) => {
+  const r = CARD_TACTIC_ICON_READY ? cardTacticIconOf(card) : null;
+  if (!r) return <span className="tci"><CardTacticPart id="self" at="m1"/></span>;
+  const [main, mod, n, sub, side] = r;
+  return (
+    <span className={`tci${sub ? ' has-sub' : ''}${cardTacticTier(card) ? ' has-tier' : ''}`}>
+      {Array.from({ length: n }, (_, k) => <CardTacticPart key={k} id={main} at={n === 1 ? 'm1' : `m${n} k${k}`} big={big}/>)}
+      {sub && <CardTacticPart id={sub} at="sub" big={big}/>}
+      {mod && <CardTacticPart id={CARD_TACTIC_MOD[mod]} at={mod === '!' ? 'ban' : 'mod'} big={big}/>}
+      {side && <CardTacticPart id={side} at="side" big={big}/>}
+    </span>
+  );
 };
 
 // 1枚。size … 'small'(一覧・パックの並び: 絵 + レア度 + 短い一文)/ 'big'(パックで大きく出る時・くわしく: 絵 + 名前 + 効果)
 const CardTacticCard = ({ card, size = 'small', owned = true, count = 0, mark = '', onClick = null, ...rest }) => {
   cardTacticLookStyle();
   const big = size === 'big';
-  const src = cardTacticArtSrc(card, big);
   const tier = cardTacticTier(card);
   const text = big ? card.name : card.line || card.name;
   const Tag = onClick ? 'button' : 'div';
@@ -199,8 +207,8 @@ const CardTacticCard = ({ card, size = 'small', owned = true, count = 0, mark = 
     <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} className="tcc" data-c={card.cat} data-r={card.r} data-size={size} data-own={owned ? undefined : '0'} style={cardTacticLookVars(card.cat)} {...rest}>
       <span className="tcc-rim" aria-hidden="true"/>
       <span className="tcc-in">
-        <span className="tcc-art" data-wait={src ? undefined : ''}>
-          {!big ? <CardTacticListArt src={src || CARD_TACTIC_WAIT_IMG} rare={src ? card.r : ''}/> : <img src={src || CARD_TACTIC_WAIT_IMG} alt="" draggable={false} decoding="async"/>}
+        <span className="tcc-art">
+          <CardTacticIcon card={card} big={big}/>
           {tier && <span className="tcc-tier">{tier.replace(/\D+$/, '')}<small>{tier.replace(/^\d+/, '')}</small></span>}
         </span>
         <span className="tcc-top"><b>{card.r}</b><i data-card-tactic-cat={card.cat}>{(CARD_TACTIC_LOOK_CAT[card.cat] || {}).label}</i></span>
@@ -219,10 +227,9 @@ const CardTacticCard = ({ card, size = 'small', owned = true, count = 0, mark = 
 const CardTacticChip = ({ card, name, onClick, ...rest }) => {
   cardTacticLookStyle();
   const c = card || { cat: 'monster', r: 'N' };
-  const src = card ? cardTacticArtSrc(card, false) : null;
   return (
     <button type="button" onClick={onClick} className="tcr" data-n={cardTacticLen(name)} data-c={c.cat} data-r={c.r} style={cardTacticLookVars(c.cat)} {...rest}>
-      <span><img src={src || CARD_TACTIC_WAIT_IMG} data-wait={src ? undefined : ''} alt="" loading="lazy" decoding="async" draggable={false}/><b style={JA_WRAP_STYLE}>{cardTacticWrap(name)}</b><em>{c.r}</em></span>
+      <span><span className="tcr-ic"><CardTacticIcon card={card}/></span><b style={JA_WRAP_STYLE}>{cardTacticWrap(name)}</b><em>{c.r}</em></span>
     </button>
   );
 };
@@ -260,6 +267,7 @@ const CardTacticRowNew = ({ db, row, i, n, onChange, onMove, onRemove, onPickC, 
 
 // カードの並び。まず24枚だけ描き、下の端が近づいたら続きを足す(出した分は消さない)。印が切の時は、今までどおり全部を一度に並べる
 const CARD_TACTIC_STEP = 24;
+const cardTacticScroller = (el) => el.closest('.mh-scroll,.overflow-y-auto'); // 送る枠。先に足す余白は、この枠を基準にした時だけ効く
 const CardTacticGrid = ({ cards, face }) => {
   cardTacticLookStyle();
   const [n, setN] = useState(CARD_TACTIC_STEP);

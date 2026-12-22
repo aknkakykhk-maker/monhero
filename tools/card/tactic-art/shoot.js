@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 // 戦術カードの見た目を、今(印は切)と新しい枠(印は入)で撮る。組み立て済みのゲームを開き、同じカード・同じ並びで比べる。
-//   node tools/card/tactic-art/shoot.js <出力フォルダ> [--art <仮の絵のフォルダ(中に s/ と l/)>] [--sizes tate,s320,yoko,s568] [--only list,all,rows,detail,spot,family] [--x2] [--off(今の見た目も撮る)]
+//   node tools/card/tactic-art/shoot.js <出力フォルダ> [--art <仮のアイコンのフォルダ(split.py --write --out で作った物)>] [--sizes tate,s320,yoko,s568] [--only list,all,rows,detail,spot,family] [--x2] [--off(今の見た目も撮る)]
 //   --card-w 80 … カード1枚の幅を決めて並べる(--only all と使う。パックなど、画面ごとに違う幅で字が切れないか見る)
 //   --art を付けると、まだ届いていない絵の代わりにそのフォルダの絵を出す(ゲームのファイルは書き換えない)
 //   枠の部品は src/parts/97-card-tactics-look.jsx を読み直して差し替えるので、色や大きさの調整は組み立て直さずに撮れる
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..');
-const { ARTS } = require('./plan.js');
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
 const OUT = path.resolve(argv[0] || '.'), ART = opt('--art', ''), DPR = argv.includes('--x2') ? 2 : 1;
@@ -17,11 +16,11 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const cache = {};
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
-  const m = ART && u.match(/images\/card-tactics\/([sl]\/[\w-]+\.webp)$/);
+  const m = ART && u.match(/images\/card-tactics\/((?:l\/)?[\w-]+\.webp)$/);
   const f = m ? path.join(ART, m[1]) : path.join(ROOT, u);
   if (!(m || f.startsWith(ROOT)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
-  if (f.endsWith('.js') && /game/.test(f)) { const s = cache[f] || (cache[f] = fresh(fs.readFileSync(f, 'utf8'))); r.end(!ART ? s : s.replace(/(CARD_TACTIC_ART_READY\s*=\s*Object\.freeze\()\[[^\]]*\]/, `$1${JSON.stringify(ARTS.map((a) => a.id))}`)); return; }
+  if (f.endsWith('.js') && /game/.test(f)) { const s = cache[f] || (cache[f] = fresh(fs.readFileSync(f, 'utf8'))); r.end(!ART ? s : s.replace(/(CARD_TACTIC_ICON_READY\s*=\s*)false/, '$1true')); return; }
   fs.createReadStream(f).pipe(r);
 });
 // 見た目の部品だけは、組み立て直さずに今の src を読む(この部品の分だけ Babel を通して、組み立て済みの切れ端の同じ所へ入れる)
@@ -40,6 +39,7 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
     const [width, height] = SIZES[size];
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: DPR, serviceWorkers: 'block', hasTouch: true });
     const page = await ctx.newPage();
+    page.on('console', (m) => { if (m.type() === 'error' && argv.includes('--log')) console.log('画面の記録:', m.text().slice(0, 300)); });
     page.on('pageerror', (e) => errors.push(`${size} ${on ? '新' : '今'}: ${e}`));
     await page.route(/supabase\.co/, (x) => x.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.addInitScript((v) => { localStorage.setItem('mh_breeder_name', '"検査"'); localStorage.setItem('mh_onboarded', 'true'); if (v) localStorage.setItem('mh_home_refresh_preview_proto', '1'); }, on);
@@ -74,7 +74,7 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       const own = {}; CARD_TACTIC_CARDS.forEach((c, i) => { if (c.start || i % 5 < 3) own[c.id] = 1 + (i % 4); });
       localStorage.setItem('mh_card_tactics_v1', JSON.stringify({ ...cardNormalizeTactics(null), own }));
       __show(React.createElement(CardTacticsScreen, { db: CARD_BATTLE_DATA, decks: { v: 1, active: '', decks: [] }, onBack() {}, listOnly: true }), false);
-      for (let i = 0; i < 100 && !document.querySelector('#__t [data-card-tactic]'); i++) await new Promise((r) => setTimeout(r, 50));
+      for (let i = 0; i < 300 && !document.querySelector("#__t [data-card-tactic]"); i++) await new Promise((r) => setTimeout(r, 50));
     });
     if (argv.includes('--weight-screen')) { // 本物の画面を開く・送る・種類を切り替える重さ(裏の題の画面の分を引く)
       const cdp = await ctx.newCDPSession(page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -101,7 +101,7 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       const a = await m();
       await page.evaluate(() => { const c = React.createElement; __show(c('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 6 } }, CARD_TACTIC_CARDS.map((x) => c(CardTacticFace, { key: x.id, card: x, small: true })))); });
       await page.waitForTimeout(3500); const b = await m();
-      const img = await page.evaluate(() => new Set([...document.querySelectorAll('#__t .tcc-pic')].filter((i) => { const r = i.getBoundingClientRect(); return i.style.backgroundImage && r.bottom > 0 && r.top < innerHeight; }).map((i) => i.style.backgroundImage)).size * 240 * 192 * 4 / 1048576);
+      const img = await page.evaluate(() => new Set([...document.querySelectorAll('#__t .tci-none')].filter((i) => { const r = i.getBoundingClientRect(); return i.style.backgroundImage && r.bottom > 0 && r.top < innerHeight; }).map((i) => i.style.backgroundImage)).size * 240 * 192 * 4 / 1048576);
 const pass = (step = 260) => page.evaluate(async (step) => { const t = document.getElementById('__t'); for (let y = 0; y < t.scrollHeight; y += step) { t.scrollTop = y; await new Promise((r) => setTimeout(r, 30)); } }, step);
       await pass();
       const d = await m(); await cdp.send('HeapProfiler.collectGarbage'); const i0 = await m(); await page.waitForTimeout(3000); const i1 = await m(); const idle = (i1.TaskDuration - i0.TaskDuration) * 1000 / (i1.Timestamp - i0.Timestamp);
