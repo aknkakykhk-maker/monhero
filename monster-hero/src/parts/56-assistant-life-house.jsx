@@ -589,8 +589,8 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
   const g4 = grid4 && !landIn, land = landIn || g4;
   const wall = 6, cols = land ? 4 : 2, rows = land ? 2 : 4;
   const rw = (width - wall * (cols + 1)) / cols;
-  const rh = rf && artH ? Math.max(74, Math.floor((artH - 30 - (artH < 230 ? 0 : 50) - wall * 4) / 2)) : rf && g4 ? Math.round(Math.max(rw * 1.27, 108)) : g4 ? Math.round(rw * 1.12) : land ? Math.round(rw * 0.74) : Math.round(rw * 0.5);
-  const lh = rf ? (artH ? (artH < 230 ? 0 : 50) : 60) : land ? 62 : 78, roofH = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
+  const rh = rf && artH ? Math.max(74, Math.floor((artH - 30 - (artH < 230 ? 0 : 50) - wall * 4) / 2)) : rf && g4 ? (typeof window !== 'undefined' && window.innerHeight < 640 ? 98 : Math.round(Math.max(rw * 1.27, 108))) : g4 ? Math.round(rw * 1.12) : land ? Math.round(rw * 0.74) : Math.round(rw * 0.5);
+  const lh = rf ? (artH ? (artH < 230 ? 0 : 50) : typeof window !== 'undefined' && window.innerHeight < 640 ? 54 : 60) : land ? 62 : 78, roofH = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
   const bodyH = wall + rows * (rh + wall) + lh + wall, ly = wall + rows * (rh + wall);
   const night = look === 'night';
   const items = (diary.items || []).slice(-3).reverse();
@@ -719,7 +719,7 @@ function AssistantLifeRoomSheet({ id, life, peerSt, bondLevelOf, diary, onClose,
   const people = !w ? [id] : home ? (w.group ? w.group.ids.filter(x => ASSISTANT_LIFE_PREFS[x]) : [id]) : [];
   const sleepIds = people.filter(x => { const e = assistantLifeWhereOf(life, x); return e && e.doing === 'sleep'; });
   const friendAway = typeof assistantLifeFriendAwayOf === 'function' && !!assistantLifeFriendAwayOf(id);
-  const away = home ? null : friendAway ? { title: '🏘 フレンドの家へ', sub: '', place: 'home' } : { place: w.place, title: `${ASSISTANT_LIFE_PLACE_ICON[w.place] || '🚶'} ${assistantLifePlaceShow(w.place)}へ`, sub: `${w.group ? `${assistantLifeGroupNames(w.group.ids.filter(x => x !== id), 3)}と一緒 ・ ` : ''}${slotDef ? `${slotDef.to % 24}時まで` : ''}` };
+  const away = home ? null : friendAway ? { title: '🏘 フレンドの家へ', sub: '', place: 'home' } : { place: w.place, ids: w.group ? w.group.ids : [id], title: `${ASSISTANT_LIFE_PLACE_ICON[w.place] || '🚶'} ${assistantLifePlaceShow(w.place)}へ`, sub: `${w.group ? `${assistantLifeGroupNames(w.group.ids.filter(x => x !== id), 3)}と一緒 ・ ` : ''}${slotDef ? `${slotDef.to % 24}時まで` : ''}` };
   const rvFurn = typeof assistantLifeFurnEnabled === 'function' && assistantLifeFurnEnabled() && typeof assistantLifeRoomOf === 'function'
     ? Object.entries(assistantLifeRoomOf(id).put || {}).filter(([, k]) => k).map(([slot, k]) => { const f = assistantLifeFurnOf(k); return f ? { slot, key: k, emoji: f.emoji, name: f.name } : null; }).filter(Boolean) : [];
   const rvTeam = typeof assistantLifeRoomMasmons === 'function' ? assistantLifeRoomMasmons(id, life) : [];

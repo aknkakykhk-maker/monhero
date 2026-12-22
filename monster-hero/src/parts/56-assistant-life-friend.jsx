@@ -1521,7 +1521,7 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     return () => { alive = false; };
   }, []);
   const frame = (children, overlay = null, scene = null) => (
-    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} scene={scene} sceneFill={scene ? 0.3 : 0} data-assistant-life-typed-visit="1">{children}</AluFrame>);
+    <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} scene={scene} sceneFill={scene && typeof scene !== 'function' ? 0.3 : 0} data-assistant-life-typed-visit="1" data-rfl-full={homeRefreshOn() ? '1' : undefined}>{children}</AluFrame>);
   if (!alfEnabled() || !s.ready || s.mode === 'off') {
     return frame(<div className="alu-card alu-t" data-alf-page="off">{!alfEnabled() || s.mode === 'off' ? '🏘 フレンドの家との行き来は、いまお休み中です。' : '読み込み中…'}</div>);
   }
@@ -1560,7 +1560,7 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     const sum = [can === 'done' ? '今日は訪ねた' : `家に${homeN(f)}人`, b ? `おなじみLv${b.lv}` : ''].filter(Boolean).join('・');
     return (
       <div key={f.id} className="alu-fv-row" data-alf-house={f.id}>
-        {faces(alfHomeIds(f.house).slice(0, 3), 28)}
+        {homeRefreshOn() ? <span className="rfl-fc">{alfHomeIds(f.house).slice(0, 3).map(x => <RfLifeFace key={x} id={x} size={36}/>)}</span> : faces(alfHomeIds(f.house).slice(0, 3), 28)}
         <div style={{ minWidth: 0 }}>
           <div className="alu-t alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.name}さん</div>
           <div className="alu-n alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b ? <span data-alb-chip={f.id}>{sum}</span> : sum}{f.house.ac1 && can !== 'done' ? `・${f.house.ac1.x}` : ''}</div>
@@ -1655,7 +1655,7 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
       {bondOn && typeof AlfFavEditor === 'function' ? <PlateButton thin data-assistant-life-visit-open="fav" onClick={() => setSheet('fav')}>お気に入りの棚</PlateButton> : null}
       <PlateButton thin data-assistant-life-visit-open="settings" onClick={() => setSheet('settings')}>行き来の設定</PlateButton>
     </div>
-  </>, overlay, sceneNode);
+  </>, overlay, homeRefreshOn() && sceneHouse ? (box) => <RfLifeGuestWindow box={box} ids={alfHomeIds(sceneHouse.house).slice(0, 4)} name={sceneHouse.name} count={homeN(sceneHouse)}/> : sceneNode);
 }
 // 部屋の札: フレンドの家へ行っている助手は「🏘 〇〇さんの家へ」(家の中の組からは外さない。様子の保存 mh_assistant_life_v1 は変えない)
 const assistantLifeFriendDecorateRooms = (rooms) => {

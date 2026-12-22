@@ -307,9 +307,10 @@ function AssistantLifeFriendGraph({ ids, st, hot = null, onPair }) {
     if (ro) ro.observe(el);
     return () => { if (ro) ro.disconnect(); };
   }, []);
-  const fz = small ? 24 : 34;
+  const rf = homeRefreshOn();
+  const fz = rf ? (small ? 32 : 46) : small ? 24 : 34;
   return (
-    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 14, background: 'radial-gradient(circle at 50% 45%,#2b2552,#151130)', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 14, background: 'radial-gradient(circle at 50% 45%,#2b2552,#151130)', overflow: 'hidden' }} data-rfl-graph={rf ? '1' : undefined}>
     {/* 輪が横に伸びて顔が離れすぎないよう、図は 横:縦 = 1.4:1 までに収める(PC・横の広い枠) */}
     <div ref={gRef} data-assistant-life-friend-graph data-assistant-life-friend-graph-small={small ? '1' : undefined} style={{ position: 'relative', height: '100%', maxHeight: 420, aspectRatio: '1.4 / 1', maxWidth: '100%' }}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}>
@@ -400,20 +401,22 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
       </AluSheet>)
     : null;
   return (
-    <AluFrame title="友情" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} data-assistant-life-typed-friends="1"
+    <AluFrame title="友情" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} data-assistant-life-typed-friends="1" data-rfl-full={homeRefreshOn() ? '1' : undefined} {...(homeRefreshOn() ? { sceneH: 380, sceneMax: 0.42 } : {})}
       scene={<AssistantLifeFriendGraph ids={list} st={st} hot={best ? [best.a, best.b] : null} onPair={setAlbumPair} />}
       overlay={<>{resultNode || sheetNode}{albumPair && typeof AssistantPeerAlbum === 'function' ? <AssistantPeerAlbum pair={albumPair} onClose={() => setAlbumPair(null)} onReplay={(t) => { setAlbumPair(null); onReplay && onReplay(t); }} peerItems={peerItems} onUseItem={onUseItem} onGivePair={onGivePair ? (p) => { setAlbumPair(null); onGivePair(p); } : null} /> : null}</>}>
       <style>{`.alu-fr-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
 .alu-fr-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}
 .alu-fr-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .alu-fr-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`}</style>
+      <div className={homeRefreshOn() ? 'rfl-base' : undefined} style={homeRefreshOn() ? undefined : { display: 'contents' }}>
       <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-friends-go disabled={!best} gain={goGain}
         onClick={() => best && onWatch && onWatch(groupOf[best.pk])}>{goLabel}</PlateButton>
+      </div>
       {note ? <div className="alu-card alu-n" data-assistant-life-friends-note>{note}</div> : null}
       {soon.length ? (
         <div className="alu-card" data-assistant-life-friends-soon>
           <div className="alu-h" style={{ marginBottom: 2 }}>もうすぐ Lv が上がるペア</div>
-          {soon.map(pairRow)}
+          {homeRefreshOn() ? <div className="rfl-pairs">{soon.map(x => <RfLifePair key={x.pk} s={x} nameOf={nameOf} watch={!!groupOf[x.pk]} go={groupOf[x.pk] ? '見る' : '会わせる'} disabled={!groupOf[x.pk] && !!introNext} onGo={() => (groupOf[x.pk] ? onWatch && onWatch(groupOf[x.pk]) : introduce(x))}/>)}</div> : soon.map(pairRow)}
           <div className="alu-n alu-nw" style={{ marginTop: 4 }}>線の色・太さは友情Lv。線を押すと思い出</div>
         </div>) : null}
       {/* 下の3つ(束7): 絵文字の丸枠 + 題 + 説明 + 白い丸ボタンの行をやめ、薄い板の2段(全幅1つ + 小さい板2つ。マスモンのタブと同じ形) */}
@@ -451,8 +454,9 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
   const infoOf = (id) => { try { return typeof assistantMasmonTrainRowInfo === 'function' ? assistantMasmonTrainRowInfo(id) : null; } catch (_) { return null; } };
   const cur = sel && list.includes(sel) ? sel : (list.find(id => (infoOf(id) || {}).canCheer) || list[0] || null);
   React.useEffect(() => { if (cur && typeof amgTick === 'function') void amgTick(cur); }, [cur]);
-  const frame = (children, overlay = null) => (
-    <AluFrame title="マスモン" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} data-assistant-life-typed-masmon="1">{children}</AluFrame>);
+  const rf = homeRefreshOn();
+  const frame = (children, overlay = null, extra = {}) => (
+    <AluFrame title="マスモン" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} data-assistant-life-typed-masmon="1" {...extra}>{children}</AluFrame>);
   if (!cur) return frame(<div className="alu-card alu-t" data-assistant-life-masmon-none>仲良くなった助手は、自分のマスモンを育てます。家で助手と話してみましょう。</div>);
   const p = planOf(cur);
   const team = assistantMasmonTeam(p);
@@ -508,26 +512,14 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
       {bars.map(([k, label, v]) => (
         <div key={k}>{label}<i><b style={{ width: `${Math.round(v * 100)}%` }} /></i></div>))}
     </div>);
-  return frame(<>
-    <style>{`.alu-mm-who{flex:none;display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
-.alu-mm-who::-webkit-scrollbar{display:none}
-.alu-mm-who button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;background:#312e5a;border:2px solid #475569}
-.alu-mm-who button[aria-pressed="true"]{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
-.alu-mm-hero{flex:none;display:flex;gap:12px;align-items:flex-start}
-.alu-mm-pic{position:relative;flex:none;border-radius:16px;border:2px solid #4c4580;background:#262250;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;box-shadow:0 3px 0 #0c1020}
-.alu-mm-pic .own{position:absolute;right:-6px;bottom:-6px;border-radius:50%;box-shadow:0 0 0 2px #1e1a36}
-.alu-mm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
-.alu-mm-bars>div{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap}
-.alu-mm-bars i{flex:1;height:6px;border-radius:3px;background:#3b3566;overflow:hidden}
-.alu-mm-bars b{display:block;height:100%;background:#fb923c}
-.alu-mm-more{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
-.alu-mm-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`}</style>
+  const whoNode = (
     <div className="alu-mm-who" data-assistant-life-masmon-who>
       {list.map(id => (
         <button key={id} type="button" aria-label={`${nameOf(id)}のマスモン`} aria-pressed={id === cur} data-assistant-life-masmon-pick={id} onClick={() => { setSel(id); setResult(null); }}>
           {typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={40} /> : null}
         </button>))}
-    </div>
+    </div>);
+  const cardNode = (
     <div className="alu-card" data-assistant-life-masmon-card={t.monster} style={{ flex: 'none' }}>
       <div className="alu-mm-hero" style={tall ? { flexDirection: 'column', alignItems: 'center', textAlign: 'center' } : undefined}>
         <button type="button" className="alu-mm-pic" aria-label={`${t.nick}を詳しく見る`} onClick={() => onSheet && onSheet(cur)} style={{ width: picBox, height: picBox }}>
@@ -543,12 +535,29 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
         </div>
       </div>
       {short ? null : barsNode}
-    </div>
+    </div>);
+  const actNode = (<>
     <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-masmon-go onClick={canCheer ? cheer : () => onSheet && onSheet(cur)} gain={canCheer ? `あと${info.left}回` : ''}>
       {canCheer ? `${t.nick}を応援する` : `${nameOf(cur)}のマスモンを見る`}
     </PlateButton>
     {cheerWhy ? <div className="alu-n" style={{ marginTop: -2, ...JA_WRAP_STYLE }} data-assistant-life-masmon-why>{jaWrap(bare(cheerWhy))}</div> : null}
     {nextLine ? <div className="alu-n" style={JA_WRAP_STYLE} data-assistant-life-masmon-next>{jaWrap(bare(nextLine))}</div> : null}
+  </>);
+  return frame(<>
+    <style>{`.alu-mm-who{flex:none;display:flex;gap:4px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.alu-mm-who::-webkit-scrollbar{display:none}
+.alu-mm-who button{flex:none;width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;background:#312e5a;border:2px solid #475569}
+.alu-mm-who button[aria-pressed="true"]{border-color:#fde047;box-shadow:0 0 0 2px #fde04766}
+.alu-mm-hero{flex:none;display:flex;gap:12px;align-items:flex-start}
+.alu-mm-pic{position:relative;flex:none;border-radius:16px;border:2px solid #4c4580;background:#262250;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible;box-shadow:0 3px 0 #0c1020}
+.alu-mm-pic .own{position:absolute;right:-6px;bottom:-6px;border-radius:50%;box-shadow:0 0 0 2px #1e1a36}
+.alu-mm-bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:8px}
+.alu-mm-bars>div{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap}
+.alu-mm-bars i{flex:1;height:6px;border-radius:3px;background:#3b3566;overflow:hidden}
+.alu-mm-bars b{display:block;height:100%;background:#fb923c}
+.alu-mm-more{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.alu-mm-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`}</style>
+    {rf ? <div className="rfl-base" data-assistant-life-masmon-card={t.monster}>{barsNode}{actNode}</div> : <>{whoNode}{cardNode}{actNode}</>}
     <PlateButton thin wide data-assistant-life-masmon-open="sheet" onClick={() => onSheet && onSheet(cur)} gain={`${team.length}体${waiting.length ? `・まだ${waiting.length}体` : ''}`}>育ち方・編成・デッキ</PlateButton>
     {(() => {
       const more = [
@@ -558,5 +567,6 @@ function AssistantLifeMasmonTyped({ ids = [], tabs, tab = 'masmon', onTab, onBac
       ].filter(Boolean);
       return more.length ? <div className="alu-mm-more" style={{ '--n': more.length }}>{more}</div> : null;
     })()}
-  </>, overlay);
+  </>, overlay, rf ? { 'data-rfl-full': '1', sceneH: 400, sceneMax: 0.46, head: <div className="rfl-lintel who">{whoNode}</div>,
+    scene: <RfLifeStage t={t} owner={cur} low={short || !tall} size={short ? 168 : tall ? 214 : 136} kind={`${nameOf(cur)}のマスモン`} name={t.nick} sub={`${m ? m.name : ''} Lv.${t.lv}・${t.grow || ''}`} now={bare(nowText)} onOpen={() => onSheet && onSheet(cur)}/> } : {});
 }
