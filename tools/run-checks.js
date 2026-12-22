@@ -426,6 +426,11 @@ function nightlyOnly(picked, kind, times, reads = new Set()) {
   const always = new Set(alwaysChecks());
   return picked.filter(c => Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
 }
+// 組み立て後の本体を読む、5秒以下の検査か(時間の表に無い物は、画面を開かないなら短いとみなす)
+const SHORT_SOURCE_SEC = 5;
+function isShortSourceCheck(c, times, deps) {
+  return !!(deps.assembled && deps.assembled.has(c)) && (Number.isFinite(times[c]) ? times[c] <= SHORT_SOURCE_SEC : !opensBrowser(c));
+}
 // 上限で切ったぶんは必ず本数を出す（黙って減らすと「全部通した」と読めてしまう）。
 function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 正本を分けても、従来の全曲版に結び付いた検査（錠・実際の読み手など）をそのまま選ぶ。
@@ -444,6 +449,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   // 語だけで選ぶと、変えたファイルを名指しで読む検査の 43% が漏れていた
   const deps = depIndex || buildDepIndex(allChecks);
 
+  const times = readTimes();
   const hitAreas = new Set();
   const identSkipped = new Set(); // 変えた行に関わらないので選ばなかった検査(数だけ出す)
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
@@ -473,7 +479,14 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     const hunk = hunks && hunks.get(f);
     const touched = hunk && deps.identNames && deps.identNames.has(f) ? touchedNames(f, hunk.ranges, hunk.text) : null;
     for (const c of deps.ident.get(f) || []) {
-      if (!allChecks.includes(c) || reasons.has(c)) continue;
+      if (!allChecks.includes(c)) continue;
+      // 組み立て後の本体を読む短い検査は、この部品を触ったら必ず回す(上限の数に入れない・変えた行でも絞らない)。
+      // 2026-12-22: 30-rhythm-play.jsx の HUD を変えても rhythm-hud-wedge-check など3本(1〜2秒)が選ばれなかった
+      if (isShortSourceCheck(c, times, deps)) {
+        if (!must.has(c)) { reasons.set(c, `組み立て後の本体で、このファイルの名前を見ている短い検査（${f}）`); rank.set(c, 0.5); if (!kind.has(c) || kind.get(c) === 'token') kind.set(c, 'ident'); }
+        must.add(c); continue;
+      }
+      if (reasons.has(c)) continue;
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
         if (!hit) { identSkipped.add(c); continue; }

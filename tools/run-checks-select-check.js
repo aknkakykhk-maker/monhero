@@ -219,6 +219,18 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('関係のない行では足さない(毎回全部の画面を回さない)', !reason(f, 1, "  const next = gameState === 'HOME' ? 1 : 2;") && !cw.commonWindowReason(['tools/team/lib.js', 'monster-hero/data/help.js'], null));
 }
 
+// ⑪ 組み立て後の本体(game-system.jsx)を読む短い検査は、名前の結び付く部品を触ったら必ず選ばれる(2026-12-22)。
+//    変えた行が名前から離れていても、上限の本数に達していても漏らさない
+{
+  const f = 'monster-hero/src/parts/30-rhythm-play.jsx';
+  const hud = ['mode/rhythm-hud-wedge-check.js', 'mode/rhythm-landscape-hud-check.js', 'mode/rhythm-screen-layout-check.js'];
+  const far = new Map([[f, { ranges: [[1, 1]], text: '' }]]);
+  const lost = [far, null].flatMap(h => { const p = new Set(rc.planForChanges([f], areas, false, 1, idx, h).picked); return hud.filter(c => !p.has(c)); });
+  ck('30-rhythm-play.jsx を触ったら、組み立て後の本体で HUD を見る3本が選ばれる(上限1本・離れた行でも)', !lost.length, lost.join(', '));
+  const other = new Set(rc.planForChanges(['monster-hero/src/parts/82-card-battle-core.jsx'], areas, false, 1, idx).picked);
+  ck('関係のない部品を触っても、その3本は増えない', hud.every(c => !other.has(c)));
+}
+
 // ⑩ 2人以上のプレイヤーを開く検査は、プレイヤーごとに保存場所を分ける(tools/mode/separate-players.js・2026-12-22)。
 //    1つの保存場所を使うと「ほかの画面でゲームが進んでいます」の窓がほかの人に出て、ボタンを押せない
 {
