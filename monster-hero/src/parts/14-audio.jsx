@@ -361,6 +361,7 @@ const Audio_ = (() => {
     "audio/se-flower-story-shutter.mp3": "38601aa36007",
     "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
     "audio/se-ho-reset.mp3": "7cdecbd4c66a",
+    "audio/se-lf-bond.mp3": "2eb84749ef00",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",

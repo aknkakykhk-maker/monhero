@@ -37,7 +37,7 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 <RewardFxSpecial small="上の1行" big="大きな題" art={<img src="…" alt="…"/>} opens={[{ label: '開いた', name: '名前', color: '#ff9f90', mark: 'fire' }]} onClose={…}/>
 ```
 
-直し待ち(社長の写真の OK): 円盤石を買った時の説明文が「編成/に入れると」で折れる所。左が前・右が後、上が縦390・下が縦320: [`disc-note-wrap.webp`](disc-note-wrap.webp)
+説明文の折れの直し(窓口 OK 2026-12-22): 円盤石を買った時の説明文が「編成/に入れると」で折れる所。左が前・右が後、上が縦390・下が縦320: [`disc-note-wrap.webp`](disc-note-wrap.webp)
 
 ## 音(2026-12-22 社長「全部入れる」・作ったのはオンガクくん)
 
@@ -50,6 +50,7 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 | regist | マスモンの登録・フレンド・自己ベスト |
 | small | カードとレイドの報酬・ログインボーナス(札の既定) |
 | happy | ブリーダーLv・仲良し度・友情Lv(動きを減らす設定では 0.6秒から) |
+| se-lf-bond(助手ライフの音) | 助手ライフの中で仲良し度Lv・友情Lvが上がった時だけ、happy の代わりに鳴る |
 | special | 難易度・種族チャレンジの初クリア(動きを減らす設定では 1.36秒から) |
 
 - 「特別」を割れる前にとばすと、音も割れた所へ飛ぶ。割れた後なら続ける。閉じると 0.2秒で小さくして止める
