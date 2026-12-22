@@ -597,7 +597,9 @@ ui('error', -34, .24, (2, IF + 'error_004.ogg', -5, -8, 2500), (95, IF + 'error_
 ui('buy', -31, .5, (2, IF + 'drop_002.ogg', -3, -8), (20, IF + 'glass_003.ogg', note(9), -9), (85, IF + 'glass_003.ogg', note(14), -7), (90, DING + '4.ogg', 12, -17), rsec=.6, wet=.3)
 
 # ---- もらう演出の音(2026-12-22)。時刻は claude/reward-fx-20261222(オイワイ)の決まり。毎日鳴る「もらった」「買った」は短く小さく ----
+FN = {}      # 元の作り(2回目の底上げで使う)
 def rw(name, db, sec, fn, rsec=1.0, wet=.5, tone=7000):
+    FN['rw-' + name] = (fn, sec, rsec, wet, tone)
     def go():
         t = Track(sec); fn(t); return L.fade(t.out(rsec, wet, tone), .001, min(.4, sec * .3))
     KIT['rw-' + name] = go; KITDB['rw-' + name] = db; ALL['bt2:rw-' + name] = go
@@ -743,6 +745,7 @@ def q_result(t, v): boom(t, 5, -4, v); t.add(5, o(CA + 'card-fan-2.ogg', ('tape'
 PK2 = dict(rustle=(-27, .6, q_rustle, .4), hold=(-25, 1.9, q_hold, .3), cut=(-22, .85, q_cut, .3), open=(-20, 1.1, q_open, .7), shine=(-18, 2.0, q_shine, 1.4), deal=(-25, .8, q_deal, .4), flip=(-24, .45, q_flip, .3),
            **{'kira-charge': (-17.5, 1.4, q_kc, .6), 'kira-open': (-16.5, 3.0, q_ko, 1.8), 'alt-charge': (-15.5, 2.4, q_ac, .7), 'alt-open': (-13.8, 5.2, q_ao, 2.4), 'result': (-21, 1.7, q_result, 1.1)})
 for _n, (_db, _sec, _fn, _r) in PK2.items():
+    FN['pka-' + _n] = (_fn, _sec, _r, .5, 7000)
     for _v in 'ab':
         _k = 'pk%s-%s' % (_v, _n); KITDB[_k] = _db
         ALL['bt2:' + _k] = KIT[_k] = (lambda sec=_sec, fn=_fn, v=_v, r=_r: (lambda t: (fn(t, v), L.fade(t.out(r, .45, 6500), .001, min(.4, sec * .25)))[1])(Track(sec)))
@@ -825,10 +828,12 @@ RT = {'soul5': (-15.2, 6.0, r_soul5, 2.4), 'disc': (-17.5, 4.4, r_disc(1880, 208
       'soul1': (-19, 3.9, r_soul(1, 1170, 1500, 2650), 1.4), 'soul2': (-18.5, 4.1, r_soul(2, 1290, 1620, 2870), 1.5), 'soul3': (-17.8, 4.5, r_soul(3, 1430, 1760, 3210), 1.7), 'soul4': (-17, 4.9, r_soul(4, 1570, 1900, 3550), 1.9),
       'reincarnate': (-18, 3.6, r_rein, 2.2), 'offering': (-21, 3.3, r_offer, 1.8), 'donation': (-26, 2.4, r_donate, 1.4)}
 for _n, (_db, _sec, _fn, _r) in RT.items():
+    FN['rt-' + _n] = (_fn, _sec, _r, .5, 7000)
     KITDB['rt-' + _n] = _db; ALL['bt2:rt-' + _n] = KIT['rt-' + _n] = (lambda sec=_sec, fn=_fn, r=_r: (lambda t: (fn(t), L.fade(t.out(r, .45, 6500), .001, .5))[1])(Track(sec)))
 
 # ---- モンサク(モンヒロサクセス)の育成の音(2026-12-22)。data/success-sounds.js の SUCCESS_SFX の「意味」ごと。1回の育成で何十回も鳴る成功・失敗は短く小さく ----
 def ms(name, db, sec, fn, r=.9, wet=.4, tone=6500):
+    FN['ms-' + name] = (fn, sec, r, wet, tone)
     KITDB['ms-' + name] = db; ALL['bt2:ms-' + name] = KIT['ms-' + name] = lambda: (lambda t: (fn(t), L.fade(t.out(r, wet, tone), .001, min(.4, sec * .3)))[1])(Track(sec))
 def low(t, m, a=110, b=65, sec=.25, db=-11): t.add(m, sub(a, b, sec, 4), db, .1)
 ms('go', -22, 1.1, lambda t: (boom(t, 5, -1, 'a'), chord(t, 5, (0, 7), -10, 'a', 0, .3), t.cut(230, .5), boom(t, 230, 1, 'a'), chord(t, 230, (7, 12, 16), -8, 'a', 0, .8)))
@@ -929,10 +934,11 @@ cb('defturn', -21, .9, lambda t: (t.add(0, bell(7, .8), -7, .4), t.add(130, bell
 # 神殿の「強化した瞬間」(ギシキくんの時刻): ① 0 で光の柱・140 でいちばん太い・1150 で終わる / ②③ 0〜1100 に行の光が左から右へ
 def e_big(t): boom(t, 5, 3, 'a'); t.add(5, s('ms-magic-l', ('tape', 2)), -10, .4); chord(t, 5, (0, 7), -10, 'a', 0, .3); t.cut(140, .5); chord(t, 140, (0, 7, 12, 16), -7, 'b'); chord(t, 140, (0, 7, 12), -11, 'a', 0, .5); low(t, 140, 110, 73, .4, -8); gliss(t, 200, (7, 12, 16, 19, 24), 75, -9); spark(t, 180, -15, 3)
 def e_line(t): low(t, 0, 105, 73, .25, -10); [(t.add(i * 85, harp(n), -8 + i * .5, .4, -.6 + i * .3), t.add(i * 85, bell(n + 12, .8), -14 + i * .5, .5, -.6 + i * .3)) for i, n in enumerate((0, 4, 7, 12, 16))]; chord(t, 430, (12, 19), -11, 'b')
-for _n, _d, _s, _f, _r in (('enh', -18.5, 1.6, e_big, 1.0), ('enh-line', -22.5, 1.1, e_line, .8)): KITDB['rt-' + _n] = _d; ALL['bt2:rt-' + _n] = KIT['rt-' + _n] = (lambda f, sec, r: lambda: (lambda t: (f(t), L.fade(t.out(r, .4, 7000), .001, .4))[1])(Track(sec)))(_f, _s, _r)
+for _n, _d, _s, _f, _r in (('enh', -18.5, 1.6, e_big, 1.0), ('enh-line', -22.5, 1.1, e_line, .8)): FN['rt-' + _n] = (_f, _s, _r, .4, 7000); KITDB['rt-' + _n] = _d; ALL['bt2:rt-' + _n] = KIT['rt-' + _n] = (lambda f, sec, r: lambda: (lambda t: (f(t), L.fade(t.out(r, .4, 7000), .001, .4))[1])(Track(sec)))(_f, _s, _r)
 
 # ---- 助手ライフの音(2026-12-22)。毎日くつろぐ部屋なので、大きくしない・木と弦のやわらかい音。時刻はヘヤくん(42-refresh-h.jsx ほか) ----
 def lf(name, db, sec, fn, r=.5, wet=.3, tone=5500):
+    FN['lf-' + name] = (fn, sec, r, wet, tone)
     KITDB['lf-' + name] = db; ALL['bt2:lf-' + name] = KIT['lf-' + name] = lambda: (lambda t: (fn(t), L.fade(t.out(r, wet, tone), .001, min(.4, sec * .3)))[1])(Track(sec))
 def wood(t, ms, db, tune=0, sec=.2): t.add(ms, o(MW + 'wood_hit_01.ogg', ('tape', tune), ('lp', 1700), ('fade', [0, .1]), dur=sec + .05), db, .2)
 def door(t, a, b):     # 木の扉: 掛け金 → 開くあいだの風 → 止まる
@@ -953,7 +959,7 @@ lf('hush', -27, 1.4, lambda t: (t.add(0, L.fade(drone(.9, -12), .3, .4), -14, .4
 lf('dress', -25, .9, lambda t: (t.add(0, L.fade(wd(.35, 3500), .05, .15), -13, .2), wind(t, 40, -11, 2), [t.add(230 + i * 80, harp(n), -9, .5) for i, n in enumerate((7, 12, 16))]), .7)
 
 # ---- HOME まわりと、すごろくの修行(2026-12-22)。ほとんどは社長 OK 済みの音を割り当てるので、足りない2本だけ ----
-def ho(name, db, sec, fn, r=.6, wet=.3): KITDB['ho-' + name] = db; ALL['bt2:ho-' + name] = KIT['ho-' + name] = lambda: (lambda t: (fn(t), L.fade(t.out(r, wet, 6500), .001, min(.4, sec * .3)))[1])(Track(sec))
+def ho(name, db, sec, fn, r=.6, wet=.3): FN['ho-' + name] = (fn, sec, r, wet, 6500); KITDB['ho-' + name] = db; ALL['bt2:ho-' + name] = KIT['ho-' + name] = lambda: (lambda t: (fn(t), L.fade(t.out(r, wet, 6500), .001, min(.4, sec * .3)))[1])(Track(sec))
 ho('dice', -23, 1.0, lambda t: (t.add(0, o(CA + 'dice-shake-1.ogg', ('tape', -2), ('fade', [0, .08]), dur=.38), -9, .15), t.add(380, o(CA + 'die-throw-2.ogg', ('tape', -3)), -4, .2), low(t, 385, 120, 70, .2, -9), low(t, 520, 110, 70, .12, -14)), .3, .15)
 ho('reset', -23.5, 1.2, lambda t: ([(t.add(i * 75, harp(n), -8, .4, .5 - i * .25), t.add(i * 75, bell(n, .7), -14, .5)) for i, n in enumerate((16, 12, 7, 4, 0))], wind(t, 0, -13, 1), low(t, 330, 105, 73, .35, -9), chord(t, 380, (0, 7), -12, 'b')), .8)
 
@@ -1027,6 +1033,54 @@ def win2(t):
     t.add(1500, drum(1), -8, .4); t.hit(1500, -6, 0, .3); chord(t, 1500, (5, 12, 17, 21), -8, 'a', 0, .5); t.add(2000, drum(1), -6, .4); t.hit(2000, -3, -2, .3); chord(t, 2000, (0, 7, 12, 16, 24), -7, 'a', 0, 2.2); spark(t, 2020, -13, 3)
 cx('win', -13.6, 4.8, win2, 1.9, .5)
 cx('lose', -16.5, 3.4, lambda t: (t.hit(0, 2, -5, .35), gut(t, 0, -6, 130, 45, .6), t.add(0, s('raid-gong', ('tape', -6), ('fade', [0, 1.2])), -8, .5), chord(t, 0, (0, 3, 7), -8, 'a', 0, .5), t.add(420, drum(1), -9, .4), chord(t, 420, (-2, 2, 5), -8, 'a', 0, .5), t.hit(840, -1, -7, .35), t.add(840, drum(1), -7, .4), gut(t, 840, -8, 110, 49, .7), chord(t, 840, (-5, -2, 2), -7, 'a', 0, 1.9), t.add(860, s('raid-dark', ('tape', -5), ('fade', [.1, .8])), -13, .4)), 1.8, .5)
+
+# ==== 2回目の底上げ(2026-12-22 社長「ほかにもまだありそう」→ 総点検) ====
+# 音の流れ(旋律・時刻)は社長OK済みのまま。弱かったのは、決めの瞬間の重さと硬い芯(2kHz より上が 1〜3%)・鳴り始めの薄さ。カードの対戦で OK をもらった重ね方を足す。
+def ting(t, ms, db, n=12): t.add(ms, o(C2 + 'glass_05.ogg', ('tape', n - 12), ('hp', 900), ('fade', [0, .12]), dur=.3), db, .35); t.add(ms, L.fade(gust(.035, 3000, 7000, 3)[::-1].copy(), .001, .02), db - 5, .1)      # 弦や鐘の頭の、はじく芯
+def hitlay(t, ms, p):      # 決めの一打
+    t.hit(ms, p, 0, .3); gut(t, ms, p - 8, 150, 62, .4); crack(t, ms, p - 6, 0); t.add(ms, drum(1), p - 6, .35)
+def up(key, db, hits=(), tings=(), core=7, extra=None):
+    """key = 元の音 / hits = [(時刻ms, 強さdB)] 決めの一打 / tings = [(時刻ms, dB, 高さ)] 頭の芯 / core = 3.3kHz の持ち上げ"""
+    fn, sec, r, wet, tone = FN[key]; KITDB[key] = db
+    def go():
+        t = Track(sec); fn(t)
+        for m, p in hits: hitlay(t, m, p)
+        for m, d_, n in tings: ting(t, m, d_, n)
+        if extra: extra(t)
+        return L.fade(L.ff_filter(t.out(r, wet, tone), PUNCH % core), .001, min(.45, sec * .3))
+    ALL['bt2:' + key] = KIT[key] = go
+# ---- モンサク ----
+# Lvアップを2つに分ける: levelup = 大きい方(本当に上がった時・クイック育成)/ levelup-s = 軽い方(チケット・オート強化・きたえて成功・スキップ。続けて何度も使う)
+ms('levelup-s', -19, .95, lambda t: (gliss(t, 5, (0, 7, 12), 70, -7), chord(t, 150, (12, 16), -10, 'b')), .7, .35)
+up('ms-levelup-s', -18.5, [(5, -9), (150, -6)], [(5, -9, 0), (75, -9, 7), (150, -6, 12)], 8)
+up('ms-go', -17, [(5, -4), (230, 0)], [(230, -9, 12)]); up('ms-win', -13.8, [(5, -3), (200, -6), (340, -6), (620, 3)], [(620, -8, 12), (690, -10, 19)]); up('ms-lose', -17.5, [(5, -2), (335, -5), (665, 0)], [], 8)
+up('ms-period', -15.5, [(5, 0), (760, -6), (1180, 1)], [(5, -9, 12), (1180, -8, 12)]); up('ms-success', -19.5, [(5, -8), (230, -5)], [(5, -9, 0), (80, -9, 4), (155, -9, 7), (230, -6, 12)], 8); up('ms-great', -15, [(5, -3), (330, 2)], [(330, -6, 12), (400, -9, 16), (470, -9, 19)])
+up('ms-grand', -12.8, [(5, -1), (260, -5), (520, -4), (830, 5)], [(830, -7, 12), (900, -9, 19), (970, -10, 24)]); up('ms-fail', -18.5, [(5, -5), (210, -1)], [], 9, lambda t: t.add(215, o(MW + 'wood_slam_03.ogg', ('tape', -5)), -8, .3)); up('ms-bad', -19.5, [(5, -7), (130, -3)], [], 9)
+up('ms-praise', -18, [(5, -9)], [(5, -8, 7), (115, -8, 4), (225, -6, 12)], 8); up('ms-levelup', -15.5, [(5, -4), (300, 1)], [(5, -10, 0), (70, -10, 4), (135, -10, 7), (300, -6, 12), (370, -9, 19)])
+up('ms-use', -19, [(5, -9)], [(5, -8, 7), (70, -7, 12), (150, -6, 19)], 8); up('ms-step', -27, [], [], 8, lambda t: t.add(5, o(MW + 'wood_hit_03.ogg', ('tape', -3), ('fade', [0, .05]), dur=.12), -10, .1)); up('ms-drum', -18, [(5, 0)], [], 8)
+up('ms-whoosh', -19.5, [], [], 4, lambda t: (t.add(0, gust(.34, 500, 4200), -5, .2, -.3), gut(t, 330, -13, 150, 95, .12))); up('ms-throw', -20, [], [], 4, lambda t: (t.add(0, gust(.2, 700, 4500), -5, .2), gut(t, 0, -10, 170, 95, .14))); up('ms-place', -24, [], [], 7, lambda t: t.add(5, o(CA + 'card-place-2.ogg', ('tape', -2)), -9, .1))
+up('ms-tag', -14.8, [(575, 2)], [(575, -7, 12), (650, -9, 19)]); up('ms-tagfin', -14.8, [(260, 1), (590, -4)], [(260, -7, 12), (590, -9, 17)]); up('ms-burst', -13.8, [(300, 3), (790, 2)], [(790, -7, 12)]); up('ms-bond', -13, [(350, 4), (930, 3)], [(350, -9, 16), (930, -7, 19)])
+up('ms-gather', -16.5, [(620, -1)], [(5 + i * 120, -10 + i, n) for i, n in enumerate((0, 4, 7, 12, 16))] + [(620, -6, 19)]); up('ms-appear', -15, [(260, 1)], [(260, -7, 12), (330, -9, 19)]); up('ms-qi', -14.8, [(5, 1)], [], 7, lambda t: (t.add(0, s('bt-fire-big', ('tape', -2)), -9, .3), rubble(t, 60, -13, .8, 0)))
+up('ms-flash', -15.8, [(5, -3)], [(5, -7, 12), (60, -9, 19)]); up('ms-impact', -13.8, [(5, 2)], [], 7); up('ms-sparkle', -19, [(5, -12)], [(5 + i * 50, -9, n) for i, n in enumerate((7, 12, 16, 19, 24))], 5)
+up('ms-fuse', -14.5, [(1980, 2), (2400, -2)], [(1980, -7, 12), (2400, -7, 17)], 6)
+# ---- パック(太鼓と管)・神殿 ----
+for _k in [k for k in FN if k.startswith('pka-')]: FN[_k] = ((lambda f: (lambda t: f(t, 'a')))(FN[_k][0]),) + FN[_k][1:4] + (6500,)
+up('pka-result', -15, [(5, -1)], [(5, -7, 12), (75, -9, 19)], 7); up('pka-shine', -15.5, [(180, -2)], [(180, -7, 12), (250, -9, 19)], 7); up('pka-kira-open', -13.6, [(5, 3)], [(5, -7, 12)], 7); up('pka-kira-charge', -16.5, [], [], 7); up('pka-open', -16, [(5, 0)], [], 6); up('pka-deal', -19.5, [], [], 8, lambda t: [card(t, 40 + i * 75, -11 + i * .6, i, str(1 + i % 4)) for i in range(8)]); up('pka-hold', -23, [], [], 7); up('pka-alt-open', -12.4, [], [], 7)
+RB = {'disc': [(2080, 2)], 'disc-rare': [(2680, 3)], 'fusion': [(1160, 1)], 'limit': [(820, 2)], 'transcend': [(2480, 4)], 'soul1': [(1500, 0)], 'soul2': [(1620, 1)], 'soul3': [(1760, 1)], 'soul4': [(1900, 2)], 'soul5': [(2100, -4), (3550, 4)], 'reincarnate': [(1330, 0)], 'offering': [(1180, 0)], 'donation': [(560, -6)], 'enh': [(140, 1)], 'enh-line': [(5, -9)]}
+RL = {'disc': -15.8, 'disc-rare': -14.5, 'fusion': -15.6, 'limit': -15.6, 'transcend': -13.2, 'soul1': -16.2, 'soul2': -15.8, 'soul3': -15.2, 'soul4': -14.6, 'soul5': -13.6, 'reincarnate': -14.8, 'offering': -15.8, 'donation': -19, 'enh': -15.2, 'enh-line': -19}
+for _n, _h in RB.items():
+    up('rt-' + _n, RL[_n], _h, [(m, -7, 12) for m, _ in _h] if _n != 'enh-line' else [(i * 85, -8 + i * .5, n) for i, n in enumerate((0, 4, 7, 12, 16))], 7 if _n != 'enh-line' else 8)
+# ---- 助手ライフ(くつろぐ部屋。大きくしすぎない・木と布と弦の手ざわりを前へ)・もらう演出・すごろく ----
+up('lf-door', -18, [(350, -12), (800, -8)], [(520 + i * 120, -9, n) for i, n in enumerate((0, 7, 12, 16))] + [(1000, -8, 19)], 8, lambda t: (t.add(350, o(MW + 'lock_open_01.ogg', ('tape', 0), ('fade', [0, .1]), dur=.3), -11, .2), t.add(800, o(MW + 'wood_close_01.ogg', ('tape', -2), ('fade', [0, .2]), dur=.5), -8, .25)))
+up('lf-door-s', -20, [(330, -11)], [(200, -10, 7), (300, -9, 12)], 8, lambda t: (t.add(0, o(MW + 'lock_open_01.ogg', ('tape', 0), ('fade', [0, .1]), dur=.3), -11, .2), t.add(330, o(MW + 'wood_close_01.ogg', ('tape', -2), ('fade', [0, .2]), dur=.45), -9, .25)))
+up('lf-gift', -19, [(10, -12)], [(120 + i * 90, -8, n) for i, n in enumerate((0, 4, 7))], 8, lambda t: t.add(0, o(CA + 'cards-pack-open-1.ogg', ('tape', -2), ('fade', [0, .15]), dur=.45), -11, .2))
+up('lf-love', -16.5, [(5, -10), (400, -3)], [(i * 75, -9 + i * .4, n) for i, n in enumerate((0, 4, 7, 12, 16))] + [(400, -6, 19), (620, -9, 24)], 7); up('lf-like', -18.5, [(5, -10)], [(5, -8, 7), (120, -7, 12)], 8); up('lf-soso', -20.5, [(5, -12), (170, -9)], [], 9, lambda t: t.add(170, o(MW + 'wood_hit_04.ogg', ('tape', -5), ('fade', [0, .1]), dur=.25), -11, .2))
+up('lf-bond', -15.8, [(5, -6), (360, 0)], [(i * 85, -9, n) for i, n in enumerate((0, 4, 7, 12))] + [(360, -6, 16), (450, -9, 19)], 7); up('lf-makeup', -17, [(405, -3)], [(60 + i * 110, -10, n) for i, n in enumerate((0, 4, 7))] + [(405, -6, 12)], 7)
+up('lf-grab', -24, [], [], 8, lambda t: (t.add(0, o(MW + 'wood_hit_05.ogg', ('tape', 0), ('fade', [0, .08]), dur=.2), -6, .1), gut(t, 0, -10, 130, 170, .1))); up('lf-put', -21.5, [(0, -9)], [], 8, lambda t: (t.add(0, o(MW + 'wood_slam_01.ogg', ('tape', -3), ('fade', [0, .15]), dur=.35), -5, .2), gut(t, 0, -6, 140, 62, .2)))
+up('lf-poke', -21.5, [], [(30, -6, 12)], 8, lambda t: gut(t, 0, -11, 180, 120, .09)); up('lf-hush', -24, [], [(150, -12, 12)], 7)
+up('lf-dress', -19.5, [(230, -13)], [(230 + i * 80, -7, n) for i, n in enumerate((7, 12, 16))], 7, lambda t: (t.add(0, o(CA + 'card-shove-2.ogg', ('tape', -7), ('fade', [.01, .15]), dur=.45), -8, .2), t.add(0, gust(.24, 600, 3200), -8, .2)))
+up('rw-gift', -19.5, [(5, -10)], [], 5); up('rw-buy', -19, [(5, -8)], [], 5); up('rw-small', -20.5, [(5, -13)], [], 5); up('rw-regist', -19, [(5, -7)], [], 5); up('rw-happy', -15.5, [(5, -4)], [(5, -8, 12)], 6)
+up('ho-dice', -18.5, [], [], 8, lambda t: (t.add(385, o(CA + 'die-throw-3.ogg', ('tape', -4)), -4, .2), gut(t, 385, -8, 150, 80, .16), gut(t, 520, -14, 140, 90, .1))); up('ho-reset', -18.5, [(330, -5)], [(i * 75, -9, n) for i, n in enumerate((16, 12, 7, 4, 0))], 8)
 
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
