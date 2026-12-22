@@ -498,7 +498,7 @@ function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null
   if (board.status === 'error') return (
     <div data-player-rank-board="error" className="px-3 py-6 text-center text-xs font-black text-rose-300" style={JA_WRAP_STYLE}>
       <p>{jaWrap('ランキングを読み込めませんでした。電波のよいところで、もう1度読み込んでください。')}</p>
-      <button type="button" data-player-rank-retry onClick={() => setRetry((n) => n + 1)} className="mt-2 min-h-[44px] rounded-xl bg-slate-800 px-4 text-sm font-black text-white">もう1度読み込む</button>
+      <div className="mhgx mt-3">{ensureGearPlateCss()}<PlateButton data-player-rank-retry onClick={() => setRetry((n) => n + 1)}>もう1度読み込む</PlateButton></div>
     </div>
   );
   const selfId = selfBreederId || (board.mine && board.mine.breederId) || '';

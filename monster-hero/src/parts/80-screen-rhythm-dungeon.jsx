@@ -553,7 +553,7 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;color:#f1f5f9;background:radial-gradient(120% 60% at 50% 0%,rgba(168,85,247,.32),transparent 60%),#0b0620}
 .mhdg-hd{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px 0;flex-shrink:0}
 .mhdg-back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:13px;font-weight:900;white-space:nowrap}
-.mhdg-ey{font-size:10px;font-weight:900;letter-spacing:.18em;color:#f0abfc;margin-left:auto;white-space:nowrap}
+.mhdg-ey{line-height:1.4;text-align:right;font-size:10px;font-weight:900;letter-spacing:.18em;color:#f0abfc;margin-left:auto;white-space:nowrap}
 .mhdg-h1{font-size:20px;font-weight:900;font-style:italic;color:#fde68a;line-height:1.2;white-space:nowrap}
 .mhdg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px;overflow-y:auto}
 .mhdg-col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
@@ -996,7 +996,7 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
   const choose = (uid) => { setPick(uid); setSalvageArm(''); const it = gear.items.find((x) => x.uid === uid); if (it && it.isNew) RHYTHM_DUNGEON_STORE.update((s0) => ({ gear: rhythmDungeonSeeItem(s0.gear, uid) })); };
   return (
     <div data-mh-screen data-rhythm-dungeon="gear" className={`mhdg${endless ? ' inf' : ''}`}>{css}
-      <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← 入口へ戻る</button><span className="mhdg-h1">装備</span><span className="mhdg-ey" style={{ letterSpacing: 0 }}>音のかけら {rhythmDungeonNum(gear.shards)} ・ {gear.items.length}/{RHYTHM_DUNGEON_BAG_MAX}</span>{rhythmDungeonTurn()}</div>
+      <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← 入口へ戻る</button><span className="mhdg-h1">装備</span><span className="mhdg-ey" style={{ letterSpacing: 0 }}>音のかけら {rhythmDungeonNum(gear.shards)}<br />持ち物 {gear.items.length}/{RHYTHM_DUNGEON_BAG_MAX}</span>{rhythmDungeonTurn()}</div>
       <div className="mhdg-body">
         <div className="mhdg-col" style={{ flex: 1 }}>
           <div className="mhdg-slots">
@@ -1221,6 +1221,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   };
 
   const c = run ? rhythmDungeonCourse(run.course) : rhythmDungeonCourse(course);
+  ensureGearPlateCss();
   const css = <style>{wide ? RHYTHM_DUNGEON_CSS + RHYTHM_DUNGEON_WIDE_CSS : RHYTHM_DUNGEON_CSS}</style>;
 
   // ── 装備(違う遊び 段3) ──
