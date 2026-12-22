@@ -9,7 +9,7 @@
 | 難易度の一覧・満点 | 1行足す(id `SINGULARITY`・105万) | `tools/mode/song-files/common.txt` の `RHYTHM_EXTRA_DIFFICULTIES` |
 | 譜面 | HELL の譜面をそのまま返す口を1つ。空中ノーツが無い曲では返さない | 同 `rhythmWithHellChart` |
 | 開く条件 | `SINGULARITY:'MASTER'` を2つの表へ | 同 `RHYTHM_DIFFICULTY_UNLOCK_BY`・`…_STEP_UNLOCK_BY` |
-| 曲えらび・部屋の難易度えらび | 自動。札の字だけ「特異点」へ | P`29-rhythm-screens.jsx:2519`・P`77-screen-rhythm-multi.jsx:6399` |
+| 曲えらび・部屋の難易度えらび | 自動。札は SINGULARITY を、6枚の下に横いっぱいの1段で並べる(見本 `2-seven.webp`・`42-refresh-f.jsx`) | P`29-rhythm-screens.jsx:2519`・P`77-screen-rhythm-multi.jsx:6399` |
 | 色 | 足す(4か所。無いと EASY の緑になる) | P`29…:1326`・P`30-rhythm-play.jsx:517`・P`58-screen-rhythm.jsx:135・232`・P`42-refresh-f.jsx:19`(キョクメンくん) |
 | 自己ベスト | 自動(`mh_rhythm_best_v1`/`v2` に項目が増えるだけ)。`bonus` を足す | P`13-bgm-and-rhythm-settings.jsx:1271・1369` |
 | 曲ごとの順位・全曲合算・週間 | 自動。絞り込みの札は8つになる | P`58…:1747・1939` |
@@ -20,6 +20,9 @@
 | 称号(FC・AE・AM) | 自動 | P`25-storage.jsx:267` |
 | フレンドの実績 | 自動(7行。受け取る側の上限は8行) | P`34-friends-api.jsx:757` |
 | 観戦 | 見ている人にも同じ動きを流す | P`77…:3781` |
+| 動きの型 | 曲ごとに2つ。表に無い曲は、譜面の細かさと速さから仮に決まる。新曲を足す時に1行書く | `common.txt` の `RHYTHM_SINGULARITY_SONG_TYPES` |
+| 背景 | 月蝕の絵の色違い8枚。曲の型の1枚だけ読む | `images/rhythm-look/eclipse-<型>.webp`・P`30…` の `RhythmMoonBackdrop` |
+| 「刃」の表示 | 演奏のあいだ main に `data-rhythm-view-wild="1"` を付ける | P`30-rhythm-play.jsx`(ダン)・P`30-rhythm-hud-look.jsx`(リッタイくん) |
 | 鑑賞 | 自動(クリア前でも選べる) | P`29…:1871` |
 | 助手とのセッション | 自動。上手さは HELL の値 | P`80-screen-rhythm-assistant-session.jsx:99`・P`33-rhythm-assistant-session.jsx:203` |
 | 助手のチャット(順位の質問) | 自動。難易度の説明の1行だけ足す | P`56-assistant-chat.jsx:85`・`supabase/functions/assistant-chat/core.js:155` |
