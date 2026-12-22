@@ -303,4 +303,15 @@ assert.equal(JSON.stringify(note),snapshot);
     }
   }
 }
-console.log('OK  演奏と鑑賞の叩く音、月蝕の既定値、空中と地上の色、左右の手の設定、折り返す帯、傾き、地上と空中の指の位置');
+// 月蝕の背景の絵は、左右に同じだけはみ出して置く(傾くと横へ動くため)。全体の img{max-width:100%} が効くと
+// 幅が 100% で止まり、右端に約6%の暗い帯が出る(#10463 のあと)。外す指定が残っていることまで見る。
+{
+  const css=fs.readFileSync(path.resolve(__dirname,'../../monster-hero/data/rhythm-lane-svg.js'),'utf8');
+  const rule=css.match(/\[data-rhythm-eclipse\] \[data-eclipse-scene\]\{([^}]*)\}/);
+  assert.ok(rule,'月蝕の背景の絵を置く指定がある');
+  const decl=Object.fromEntries(rule[1].split(';').filter(Boolean).map(d=>d.split(':').map(v=>v.trim())));
+  const left=parseFloat(decl.inset.split(/\s+/)[3]),width=parseFloat(decl.width);
+  const shown=decl['max-width']==='none'?width:Math.min(width,100);
+  assert.ok(left<0&&left+shown>=100-left,`月蝕の背景の絵が右端まで届かない(左 ${left}%・見える幅 ${shown}%)`);
+}
+console.log('OK  演奏と鑑賞の叩く音、月蝕の既定値、空中と地上の色、左右の手の設定、折り返す帯、傾き、地上と空中の指の位置、背景の左右の端');
