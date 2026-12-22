@@ -28,6 +28,6 @@ for id,tier,what,cn,cw,L in seg:
 p.stdin.close();p.wait()
 dur=n/30;inp=[];fl=[]
 for i,s in enumerate(seg):
-    inp+=['-i',f'{O}/snd/{s[0]}.webm'];fl.append(f'[{i+1}:a]aresample=48000,volume=33dB,afade=t=in:d=0.05,adelay={round(starts[i]*1000)}:all=1[a{i}]')
+    inp+=['-i',f'{O}/snd/{s[0]}.webm'];fl.append(f'[{i+1}:a]aresample=48000,volume=22dB,afade=t=in:d=0.05,adelay={round(starts[i]*1000)}:all=1[a{i}]')
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i',O+'/v.mp4',*inp,'-filter_complex',';'.join(fl)+';'+''.join(f'[a{i}]' for i in range(len(seg)))+f'amix={len(seg)}:normalize=0,alimiter=limit=0.8,apad[a]','-map','0:v','-map','[a]','-t',str(dur),'-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out],check=True)
 print(dur,starts,os.path.getsize(out))
