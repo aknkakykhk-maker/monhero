@@ -60,27 +60,29 @@ ok(R['種類'].every(k => /^claude-(haiku|sonnet|opus|fable)-\d/.test(k.model)),
 
 // ③
 const limit = R['区切り'];
-ok(hook.message({ prompts: limit['やりとり'] - 1, merges: 0 }, limit) === '', '③ 目安の前は黙る');
+const LINE = limit['文脈のトークン'], STEP = limit['くり返しのトークン'];
+ok(LINE === 500000, '③ 替える目安は文脈50万トークン(2026-12-22 社長)');
+ok(hook.message({ prompts: 900, tokens: LINE - 1, before: 0 }, limit) === '', '③ 目安の前は、やりとりが何回でも黙る');
 // 部署には要約(/compact)を勧めない。要約は窓口の会話だけ(台帳 2026-11-11・2026-11-12 社長「ここ以外は要約しないんじゃないの？」)
-for (const k of [1, 20, 25, 39, 40, 50, 60]) for (const m of [0, 3, 5, 9]) { const t = hook.message({ prompts: k, merges: m }, limit); ok(!/要約\(\/compact\)を?[かけ頼]|--compact/.test(t) || /要約\(\/compact\)は頼まない/.test(t), `③ 部署の知らせで要約を勧めない(やりとり${k}・公開${m})`); }
+for (const k of [0, 1, 2, 5, 9]) { const t = hook.message({ prompts: 3, tokens: LINE + STEP * k, before: 0 }, limit); ok(/要約\(\/compact\)は頼まない/.test(t) && !/--compact/.test(t), `③ 部署の知らせで要約を勧めない(${k}段目)`); }
 { const r = checkChild('node', [path.join(__dirname, 'handoff.js'), 'assistant-life', '--compact']); ok(r.status !== 0 && /要約は窓口だけ/.test(r.stderr), '③ handoff <部> --compact は NG で止まる(部署は要約しない)'); }
 ok(/## マージしていない自分の枝/.test(require('./handoff').draft(require('./lib').findDept('hq'))), '③ 引き継ぎメモに「マージしていない自分の枝」が入る');
-ok(/会話がとても長い/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目: 替える目安に届いたら引き継ぎメモを知らせる');
-ok(/作業の途中では替えない/.test(hook.message({ prompts: limit['やりとり'], merges: 0 }, limit)), '③ 2段目でも作業の途中では替えさせない');
-ok(/会話がとても長い/.test(hook.message({ prompts: limit['やりとり'] + limit['くり返し'], merges: 0 }, limit)), '③ くり返しの回でまた知らせる');
-ok(/公開 \d+ 件/.test(hook.message({ prompts: limit['くり返し'], merges: limit['公開'] }, limit)), '③ 公開の件数でも知らせる');
+const over = hook.message({ prompts: 1, tokens: LINE, before: LINE - 1 }, limit);
+ok(/文脈が大きい/.test(over) && /作業の途中では替えない/.test(over), '③ 目安を超えたら引き継ぎメモを知らせる・作業の途中では替えさせない');
+ok(hook.message({ prompts: 2, tokens: LINE + STEP - 1, before: LINE }, limit) === '', '③ 同じ段の中では、くり返し知らせない');
+ok(/文脈が大きい/.test(hook.message({ prompts: 3, tokens: LINE + STEP, before: LINE + STEP - 1 }, limit)), '③ 1段増えたらまた知らせる');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-team-'));
 const tr = path.join(tmp, 't.jsonl');
 const lines = [];
 for (let i = 0; i < 3; i++) {
   lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: `頼み ${i}` } }));
-  lines.push(JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'mcp__github__merge_pull_request', input: {} }] } }));
+  lines.push(JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', name: 'Bash', input: {} }], usage: { input_tokens: 2, cache_read_input_tokens: 1000 * (i + 1), cache_creation_input_tokens: 10 } } }));
   lines.push(JSON.stringify({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', content: 'ok' }] } }));
 }
 lines.push('こわれた行 {');
 fs.writeFileSync(tr, lines.join('\n'));
 const n = hook.count(tr);
-ok(n.prompts === 3 && n.merges === 3, `③ 数え方: やりとり3・公開3 のはずが ${JSON.stringify(n)}(道具の結果は数えない)`);
+ok(n.prompts === 3 && n.tokens === 3012 && n.before === 2012, `③ 測り方: やりとり3・文脈3012(前の頼みの時 2012)のはずが ${JSON.stringify(n)}(道具の結果は数えない)`);
 for (const input of ['', 'こわれた入力', JSON.stringify({ transcript_path: '/無い/場所' }), JSON.stringify({ transcript_path: tr })]) {
   const r = checkChild('node', [path.join(__dirname, '..', 'hooks', 'session-length-nudge.js')], { input });
   ok(r.status === 0, `③ フックはどんな入力でも終了コード 0(止めない)のはずが ${r.status}`);

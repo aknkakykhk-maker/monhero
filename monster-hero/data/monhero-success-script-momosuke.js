@@ -181,7 +181,7 @@
     {"id":"ev.season.dec1.momosuke1","who":"momosuke","e":"normal","t":"大そうじ〜。ももは見てるだけでいい？ w"},
     {"id":"ev.season.dec2.momosuke1","who":"momosuke","e":"happy","t":"いい1年だったね♡ 来年もよろしく"},
     {"id":"ev.season.dec3.momosuke1","who":"momosuke","e":"excited","t":"来年で最後！！ 全部出し切ろ"},
-    {"id":"ev.season.xmas1.momosuke1","who":"momosuke","e":"excited","t":"サンタもも、かわいくない？ 飾りつけしよ w"},
+    {"id":"ev.season.xmas1.momosuke1","who":"momosuke","e":"excited","t":"飾りつけしよ！！ いちばん上の星は、ももがつける w"},
     {"id":"ev.season.xmas2.momosuke1","who":"momosuke","e":"excited","t":"サンタのお手伝い！ ももが一番配る w"},
     {"id":"ev.season.xmas3.momosuke1","who":"momosuke","e":"happy","t":"メリクリ！ ケーキ、ももが切っていい？ w"},
     {"id":"ev.season.pfeb1.momosuke1","who":"momosuke","e":"excited","t":"ももが一番おいしいの作る！！ w"},
@@ -270,6 +270,16 @@
     {"id":"turn.awake.fire.momosuke1","who":"momosuke","e":"surprise","t":"わわわっ！！ {mon}がピカーってなってる！！"},
     {"id":"turn.awake.fire2.momosuke1","who":"momosuke","e":"excited","t":"すごいすごい！！ 虹色がとまらないよ♡"},
     {"id":"turn.peak.soon.momosuke1","who":"momosuke","e":"excited","t":"もうすぐ伸びどきだよ！！ わくわくするね♡"},
+    {"id":"scn.momosuke.wear.oct.a.momosuke1","who":"momosuke","e":"excited","t":"小悪魔もも、登場！！ つのもしっぽもついてるの、かわいくない？ w"},
+    {"id":"scn.momosuke.wear.oct.a.narr1","who":"narr","t":"{mon}は、ゆれるしっぽを追いかけて、くるくる回りはじめた。"},
+    {"id":"scn.momosuke.wear.oct.a.momosuke2","who":"momosuke","e":"happy","t":"{mon}、つかまえられるもんなら、つかまえてみ？ w"},
+    {"id":"scn.momosuke.wear.oct.b.momosuke1","who":"momosuke","e":"wink","t":"今日のももは小悪魔だから、いたずらし放題じゃん w"},
+    {"id":"scn.momosuke.wear.oct.b.momosuke2","who":"momosuke","e":"excited","t":"{mon}、いっしょにいたずらしよ！！ 最初はだれにする？ w"},
+    {"id":"scn.momosuke.wear.xmas.a.momosuke1","who":"momosuke","e":"excited","t":"見て見て、ピンクのサンタ！！ 雪のもようも入ってるの w"},
+    {"id":"scn.momosuke.wear.xmas.a.narr1","who":"narr","t":"{mon}は、きらきらした目でももすけを見ている。"},
+    {"id":"scn.momosuke.wear.xmas.a.momosuke2","who":"momosuke","e":"happy","t":"{mon}、見とれちゃった？ まあ、ももだししょうがないよね w"},
+    {"id":"scn.momosuke.wear.xmas.b.momosuke1","who":"momosuke","e":"happy","t":"サンタももだよ！！ 帽子のひいらぎ、かわいいでしょ w"},
+    {"id":"scn.momosuke.wear.xmas.b.momosuke2","who":"momosuke","e":"wink","t":"{mon}、ほしい物ある？ 聞くだけ聞いてあげる w"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });
