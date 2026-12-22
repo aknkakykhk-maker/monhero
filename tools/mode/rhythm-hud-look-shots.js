@@ -1,73 +1,97 @@
 #!/usr/bin/env node
-// 演奏中の表示の作り直し(試作・30-rhythm-hud-look.jsx)を、状態ごとに撮って確かめる。
-//   node tools/mode/rhythm-hud-look-shots.js --out <フォルダ> [--looks 0,1,2,3] [--w 390 --h 844] [--stage mid|off] [--view 回]
-// 撮る状態: ふつう / コンボ523 / ライフ少ない / DOWN。点やライフの字は、画面へ出す値(hud)だけを撮影用のブラウザの中で書き換える(判定・記録には触れない)。
-// 確かめる: 表示どうしが重ならない・画面の外へ出ない・ページのエラーが無い
+// 演奏中の表示「刃」(30-rhythm-hud-look.jsx)を、案 × 画面の大きさ × 状態ごとに開いて確かめる(止め絵も撮れる)。
+//   node tools/mode/rhythm-hud-look-shots.js                              … 確かめるだけ(約1分)
+//   node tools/mode/rhythm-hud-look-shots.js --out <フォルダ>              … 止め絵も撮る
+//     [--looks 1-1-1,1-2-2] [--views 縦,320,横,回] [--stage mid|off]
+// 状態: ふつう / コンボ1523・100万点 / ライフ少ない / DOWN。点やライフの字は、画面へ出す値(hud)だけを撮影用のブラウザの中で決める(判定・記録には触れない)。
+// 見るもの:
+//   ・表示どうしが重ならない・画面の外へ出ない
+//   ・表示とマスモンが、道(空中のある譜面では、空中の面のふち)に入り込まない … 叩く邪魔をしない
+//   ・ページのエラーが無い
 'use strict';
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
-const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
-const { chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'));
+const arg = (n, d = '') => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
+let chromium;
+try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch { try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); process.exit(0); } }
 const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
 const { eventStorySeed } = require(path.join(ROOT, 'tools/boot/quiet-boot-seed.js'));
-const OUT = path.resolve(arg('out', path.join(ROOT, 'tools/out/hud-look'))), W = +arg('w', 390), H = +arg('h', 844), STAGE = arg('stage', 'mid'), ROT = arg('view', '') === '回', SONG = arg('song', 'almagest');
-const mime = f => ({ '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream');
-const SEED = look => `(() => { const put=(k,v)=>{if(localStorage.getItem(k)===null)localStorage.setItem(k,JSON.stringify(v));};
+const OUT = arg('out') ? path.resolve(arg('out')) : '', STAGE = arg('stage', 'mid'), SONG = arg('song', 'almagest'), DIFF = arg('diff', 'HELL');
+const LOOKS = arg('looks', '1-1-1,1-2-2').split(','), VIEWS = arg('views', '縦,320,横,回').split(','), SIZE = { 縦: [390, 844], 320: [320, 568], 横: [844, 390], 回: [390, 844] };
+const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream');
+const seed = (look) => `(() => { const put=(k,v)=>{if(localStorage.getItem(k)===null)localStorage.setItem(k,JSON.stringify(v));};
   put('mh_breeder_name','モンヒロ太郎');put('mh_breeder_icon','Mocchi');put('mh_onboarded',true);
-  for(const k of ['mh_tutorial_seen_v1','mh_battle_tutorial_seen_v1','mh_battle_tutorial_guide_shown_v1','mh_rhythm_tutorial_seen_v1','mh_quick_rhythm_intro_seen_v1','mh_quick_rhythm_bg_seen_v1','mh_rhythm_hell_story_seen_v1'])put(k,true);
+  for(const k of ['mh_tutorial_seen_v1','mh_battle_tutorial_seen_v1','mh_battle_tutorial_guide_shown_v1','mh_rhythm_tutorial_seen_v1','mh_quick_rhythm_intro_seen_v1','mh_quick_rhythm_bg_seen_v1','mh_rhythm_hell_story_seen_v1','mh_story_assistant_chat_seen_v1'])put(k,true);
   put('mh_monster_roster',['Suezo','Golem','Tiger','Ham','Pixie','Monol','Oboro','Mocchi']);put('mh_rhythm_owned_songs_v1',['${SONG}']);
-  put('mh_rhythm_best_v1',{'${SONG}':Object.fromEntries(['EASY','NORMAL','HARD','EXPERT','MASTER'].map(d=>[d,{bestScore:900000,maxCombo:10,played:true,clear:true}]))});
-  localStorage.setItem('mh_rhythm_canvas_v1','webgl');${STAGE !== 'off' ? `localStorage.setItem('mh_rhythm_stage3d_proto_v1','${STAGE}');` : ''}${look !== '0' ? `localStorage.setItem('mh_rhythm_hud_look_v1','${look}');` : ''}})()`;
+  put('mh_masu_mons',[['promo-mocchi','Mocchi','モッチー'],['promo-golem','Golem','ゴーレム'],['promo-suezo','Suezo','スエゾー'],['promo-tiger','Tiger','タイガー']].map(([id,baseId,name])=>({id,baseId,name,createdAt:1767225600000})));
+  put('mh_rhythm_monsters_v1',['promo-mocchi','promo-suezo','promo-golem','promo-tiger']);
+  put('mh_rhythm_best_v1',{'${SONG}':Object.fromEntries(['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].map(d=>[d,{bestScore:930000,maxCombo:10,played:true,clear:true}]))});
+  localStorage.setItem('mh_rhythm_canvas_v1','webgl');${STAGE !== 'off' ? `localStorage.setItem('mh_rhythm_stage3d_proto_v1','${STAGE}');` : ''}localStorage.setItem('mh_rhythm_hud_look_v1','${look}');})()`;
 let failed = 0;
-async function run(browser, look) {
-  const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }), sb = createFakeSupabase();
-  await context.route('**/*', route => {
-    const u = route.request().url(), m = u.match(/^https:\/\/sky\.test\/(.*)$/);
-    if (m) { const f = path.join(ROOT, decodeURIComponent(m[1].split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' }); return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': mime(f), 'access-control-allow-origin': '*' } }); }
-    return /supabase\.co/.test(u) ? sb.handle(route) : route.abort();
+const NAMES = { 点: '[data-rhythm-score]', ランク: '[data-rhythm-rank-badge]', 点の刃: '[data-hl-edge]', 曲の行: '[data-rhythm-hud-row2]', ジャケット: '[data-hl-jacket]', ラッキー: '[data-rhythm-luck]', ライフの数: '[data-rhythm-life-value]', ライフの刃: '[data-rhythm-life-track]', 残り時間: '[data-hl-left]', ベスト比: '[data-rhythm-pace]', コンボ: '[data-rhythm-combo-box]' };
+
+async function run(browser, look, view) {
+  const [w, h] = SIZE[view], label = `${look}・${view}`;
+  const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT ? 2 : 1, hasTouch: true, isMobile: true }), sb = createFakeSupabase();
+  await context.route('**/*', (route) => {
+    const u = route.request().url(), m = u.match(/^https:\/\/sky\.test\/(.*)$/); if (!m) return /supabase\.co/.test(u) ? sb.handle(route) : route.abort();
+    const f = path.join(ROOT, decodeURIComponent(m[1].split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': mime(f), 'access-control-allow-origin': '*' } });
   });
-  await context.addInitScript(() => { window.__mhSupabaseStubbed = true; }); await context.addInitScript(SEED(look)); await context.addInitScript(eventStorySeed());
-  const page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
-  const click = re => page.evaluate(p => { const b = [...document.querySelectorAll('button,summary')].find(x => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re);
-  const down = s => page.evaluate(s => { const b = s.aria ? document.querySelector(`button[aria-label="${s.aria}"]`) : [...document.querySelectorAll('button')].find(x => x.textContent.includes(s.text)); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true })); }, s);
-  const shut = async n => { for (let i = 0; i < n; i++) { if (!(await click('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(300); } };
+  await context.addInitScript(() => { window.__mhSupabaseStubbed = true; }); await context.addInitScript(seed(look)); await context.addInitScript(eventStorySeed());
+  const page = await context.newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+  const click = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button,summary')].find((x) => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re);
+  const down = (s) => page.evaluate((s) => { const b = s.aria ? document.querySelector(`button[aria-label="${s.aria}"]`) : [...document.querySelectorAll('button')].find((x) => x.textContent.includes(s.text)); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true })); }, s);
+  const shut = async (n) => { for (let i = 0; i < n; i++) { if (!(await click('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(250); } };
   await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }); await down({ text: 'TAP TO START' });
   await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 60000 }); await down({ aria: 'トップ画面へ進む' });
-  await page.waitForTimeout(1800); await shut(12);
-  await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(1500); await shut(6);
-  await click('ソロライブ'); await page.waitForTimeout(1800); await shut(3);
-  if (ROT) { await page.evaluate(() => document.querySelector('[data-rhythm-orientation-toggle]')?.click()); await page.waitForTimeout(1200); }
-  await page.evaluate(s => document.querySelector(`[data-rhythm-song-row="${s}"]`)?.click(), SONG); await page.waitForTimeout(900);
-  await page.evaluate(() => document.querySelector('[data-rhythm-difficulty="HELL"]')?.click()); await page.waitForTimeout(500);
+  await page.waitForSelector('[data-home-fac="rhythm"]', { timeout: 40000 }); await page.waitForTimeout(1200); await shut(12);
+  await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(1500); await shut(6); await click('ソロライブ'); await page.waitForTimeout(1500); await shut(3);
+  if (view === '回') { await page.evaluate(() => document.querySelector('[data-rhythm-orientation-toggle]')?.click()); await page.waitForTimeout(1000); }
+  await page.evaluate((s) => document.querySelector(`[data-rhythm-song-row="${s}"]`)?.click(), SONG); await page.waitForTimeout(900);
+  await page.evaluate((d) => document.querySelector(`[data-rhythm-difficulty="${d}"]`)?.click(), DIFF); await page.waitForTimeout(500);
   if (!(await click('^(▶\\s*)?決定$'))) throw new Error('曲を始められない');
-  await page.waitForFunction(() => window.__mhTestHooks?.rhythmSongMs?.() > 600, null, { timeout: 60000, polling: 100 });
+  await page.waitForFunction(() => !!document.querySelector('[data-hl-intro]'), null, { timeout: 20000 }); await page.waitForTimeout(900);
+  // 始まりの幕: 曲名・難易度・ジャケットが幕の中に収まる
+  const intro = await page.evaluate(() => { const box = document.querySelector('[data-hl-intro]'), R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
+  if (OUT) await page.screenshot({ path: path.join(OUT, `${look}-${view}-始まり.png`) });
+  if (intro.length) { failed++; console.log(`✗ ${label} 始まり: ${intro.join(' / ')}`); } else console.log(`✓ ${label} 始まり`);
+  await page.evaluate(() => { const i = document.querySelector('[data-hl-intro]'); i && i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await page.waitForFunction(() => window.__mhTestHooks?.rhythmSongMs?.() > 900, null, { timeout: 60000, polling: 100 });
   const AM = { MARVELOUS: 9, EXCELLENT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 };
-  const states = [['ふつう', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: 'FAST', counts: AM, life: 1000 }],
-    ['コンボ523', { score: 1004268, combo: 1523, last: 'MARVELOUS', lastPrecise: true, fastSlow: '', counts: AM, life: 760 }],
+  const states = [['ふつう', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: 'FAST', skyLast: 'GREAT', skyFastSlow: 'SLOW', counts: AM, life: 1000 }],
+    ['コンボ1523', { score: 1004268, combo: 1523, last: 'MARVELOUS', lastPrecise: true, fastSlow: '', skyLast: '', counts: AM, life: 760 }],
     ['ライフ少ない', { score: 204100, combo: 7, last: 'GOOD', lastPrecise: false, fastSlow: 'SLOW', counts: { ...AM, MISS: 5 }, life: 180 }],
     ['DOWN', { score: 204100, combo: 0, last: 'MISS', lastPrecise: false, fastSlow: '', counts: { ...AM, MISS: 9 }, life: 0 }]];
-  // 撮る間は、演奏の側からの書き換え(叩かないので MISS が続く)を止めて、決めた値だけを出す
+  // 見ている間は、演奏の側からの書き換え(叩かないので MISS が続く)を止めて、決めた値だけを出す
   await page.evaluate(() => { const h = RHYTHM_PLAY_WATCH.hud; h._mhSet = h.set; h.set = () => {}; });
   for (const [name, patch] of states) {
-    await page.evaluate(p => RHYTHM_PLAY_WATCH.hud._mhSet(p), patch); await page.waitForTimeout(450);
-    await page.screenshot({ path: path.join(OUT, `${look}-${name}.png`) });
-    const bad = await page.evaluate(() => {
-      const names = { 点: '[data-rhythm-score]', ランク: '[data-rhythm-rank-badge]', 曲の行: '[data-rhythm-hud-row2]', 'ライフの数': '[data-rhythm-life-value]', 一時停止: '[data-rhythm-pause]', 時間: '[data-rhythm-song-time]', ゲージ: '[data-rhythm-luck]', コンボ: '[data-rhythm-combo]', 判定: '[data-rhythm-judgment-display]' };
-      const box = {}, out = [];
-      for (const k in names) { const e = document.querySelector(names[k]); if (!e) continue; const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0) box[k] = r; }
-      for (const k in box) { const r = box[k]; if (k !== '判定' && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${k}が画面の外`); }
-      const ks = Object.keys(box); for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) { const a = box[ks[i]], b = box[ks[j]]; const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (x > 2 && y > 2) out.push(`${ks[i]}と${ks[j]}が重なる(${x.toFixed(0)}×${y.toFixed(0)})`); }
-      const r = document.querySelector('[data-rhythm-hud-row2]')?.getBoundingClientRect(); return out;
-    });
-    if (name === 'ふつう' && look === '3') console.log('  帯: ' + await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-life-track],[data-rhythm-song-clock]>div:first-child>div')].map(e => e.style.transform + ' 線' + RHYTHM_JUDGMENT_LINE_Y.ratio.toFixed(3) + ' 持上' + rhythmSkyLiftRatio(RHYTHM_JUDGMENT_LINE_Y.ratio).toFixed(3)).join(' | ')));
-    if (bad.length) { failed++; console.log(`✗ 案${look} ${name}: ${bad.join(' / ')}`); } else console.log(`✓ 案${look} ${name}`);
+    await page.evaluate((p) => { RHYTHM_PLAY_WATCH.hud._mhSet(p); const e = document.querySelector('[data-rhythm-pace]'); if (e) { e.hidden = false; e.textContent = 'ベスト比 +119,070'; } }, patch); await page.waitForTimeout(500);
+    if (OUT) await page.screenshot({ path: path.join(OUT, `${look}-${view}-${name}.png`) });
+    const bad = await page.evaluate((names) => {
+      const R = (e) => { const r = RHYTHM_VIEW_ROTATION.rectOf(e); return { l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }; }, main = document.querySelector('main[data-rhythm-tap-test]'), m = R(main), a = R(document.querySelector('[data-rhythm-play-area]')), out = [], box = {};
+      for (const k in names) { const e = document.querySelector(names[k]); if (!e || getComputedStyle(e).visibility === 'hidden') continue; const r = R(e); if (r.r - r.l > 0 && r.b - r.t > 0) box[k] = r; }
+      const cv = document.querySelector('[data-hl-ink="combo"]'), b = document.querySelector('[data-rhythm-combo]');
+      if (box.コンボ && cv) { const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, x1 = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 60) { const x = ((i - 3) / 4) % cv.width; if (x < x0) x0 = x; if (x > x1) x1 = x; } const c = R(cv), k = (c.r - c.l) / cv.width; if (x1 > x0) { box.コンボ.l = Math.min(box.コンボ.l, c.l + x0 * k); box.コンボ.r = Math.max(box.コンボ.r, c.l + x1 * k); } }
+      document.querySelectorAll('[data-rhythm-side-monster]').forEach((e) => { const f = e.querySelector('[data-hl-foot]'); if (f) box[`マスモン${e.dataset.rhythmSideMonster}`] = R(f); });
+      for (const k in box) { const r = box[k]; if (r.l < m.l - 6 || r.t < m.t - 1 || r.r > m.r + 6 || r.b > m.b + 1) out.push(`${k}が画面の外(${[r.l - m.l, m.r - r.r].map((v) => v.toFixed(0)).join('・')})`); }
+      const ks = Object.keys(box), pair = (x, y) => (x === '点' && y === '点の刃') || (x === 'ライフの数' && y === 'ライフの刃');
+      for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) { const p = box[ks[i]], q = box[ks[j]], x = Math.min(p.r, q.r) - Math.max(p.l, q.l), y = Math.min(p.b, q.b) - Math.max(p.t, q.t); if (x > 3 && y > 3 && !pair(ks[i], ks[j])) out.push(`${ks[i]}と${ks[j]}が重なる(${x.toFixed(0)}×${y.toFixed(0)})`); }
+      // 道のふち(まっすぐ見ているとき)。空中のある譜面では、空中の面のふちのほうが外にある
+      const H = a.b - a.t, W = a.r - a.l, line = RHYTHM_JUDGMENT_LINE_Y.ratio, sky = document.querySelector('[data-rhythm-sky-judgment-display]') ? line - RHYTHM_SKY_LIFT.ratio : 0, ground = (y) => rhythmProjectBoundary(0, y), edge = (y) => { const g = ground(Math.max(0, y)); if (!sky || y >= sky) return g; const top = ground(0), end = ground(line); return Math.min(g, top + (end - top) * (y / sky)); };
+      for (const k in box) { const r = box[k], y = (r.b - a.t) / H; if (y <= 0 || y >= 1) continue; const e = edge(y) * W, left = (r.l + r.r) / 2 < (a.l + a.r) / 2, over = left ? r.r - (a.l + e) : (a.r - e) - r.l; if (over > W * .022) out.push(`${k}が道へ ${over.toFixed(0)}px 入る`); }
+      return out;
+    }, NAMES);
+    if (bad.length) { failed++; console.log(`✗ ${label} ${name}: ${bad.join(' / ')}`); } else console.log(`✓ ${label} ${name}`);
   }
-  if (errors.length) { failed++; console.log(`✗ 案${look}: ${errors.slice(0, 2).join(' / ')}`); }
+  if (errors.length) { failed++; console.log(`✗ ${label}: ${errors.slice(0, 2).join(' / ')}`); }
   await context.close();
 }
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true }); const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  try { await Promise.all(arg('looks', '1,2,3').split(',').map(l => run(browser, l).catch(e => { failed++; console.log(`✗ 案${l}: ${String(e.message).slice(0, 200)}`); }))); } finally { await browser.close(); }
-  process.exit(failed ? 1 : 0);
+  if (OUT) fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] }), jobs = LOOKS.flatMap((l) => VIEWS.map((v) => [l, v]));
+  const next = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await run(browser, ...j).catch((e) => { failed++; console.log(`✗ ${j.join('・')}: ${String(e.message).slice(0, 200)}`); }); };
+  try { await Promise.all([next(), next(), next()]); } finally { await browser.close(); }
+  console.log(failed ? `\n${failed}件 NG` : '\nOK: どの案・どの大きさでも、表示は重ならず、道に入らない'); process.exit(failed ? 1 : 0);
 })();

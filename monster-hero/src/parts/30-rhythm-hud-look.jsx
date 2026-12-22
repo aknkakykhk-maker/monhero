@@ -36,7 +36,7 @@ const RHYTHM_HUD_INK=(()=>{
   const TIERS=[['#ffffff','#dfe8ff'],['#ffffff','#bfe6ff'],['#e9fdff','#7de3ff'],['#fffbe8','#ffe08a'],['#fff6d2','#ffd152'],['#fff0b8','#ffbd2e'],['#ffffff','#ffc07a'],null];
   const J_W=360,J_H=92,J_CY=42,C_W=210,C_H=84;
   let active=false,opts=null,family='system-ui,sans-serif',words=new Map(),digits=null;
-  const lane=()=>({cv:null,key:null,small:null,kind:'',shown:false}),st={ground:lane(),sky:lane(),combo:{cv:null,value:-1,tier:-1,fs:0,align:'right',room:0}};
+  const lane=sky=>({cv:null,key:null,small:null,kind:'',shown:false,smallY:sky?J_CY-28:J_H-16}),st={ground:lane(false),sky:lane(true),combo:{cv:null,value:-1,tier:-1,fs:0,align:'right',room:0}};
   const density=k=>Math.max(1,Math.min(3,Number(typeof window!=='undefined'&&window.devicePixelRatio)||1))*k;
   const make=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
   const face=(g,y,h,colors)=>{const lin=g.createLinearGradient(0,y,h*.07,y+h);const mid=colors.length>2?colors[1]:colors[1];
@@ -59,7 +59,7 @@ const RHYTHM_HUD_INK=(()=>{
     const cv=L.cv;if(!cv||!opts)return;const d=density(opts.judgeScale),W=Math.ceil(J_W*d),H=Math.ceil(J_H*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
     const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);const s=L.key?word(L.key):null;if(!s)return;
     g.drawImage(s.c,0,Math.round((J_CY-s.cy)*d));
-    if(L.small){g.setTransform(d,0,0,d,0,0);g.font=`italic 900 14px ${family}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#050417';g.fillStyle=L.kind==='FAST'?'#7ff0ff':'#ff9bea';g.strokeText(L.small,J_W/2,J_H-16);g.fillText(L.small,J_W/2,J_H-16);}
+    if(L.small){g.setTransform(d,0,0,d,0,0);g.font=`italic 900 14px ${family}`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#050417';g.fillStyle=L.kind==='FAST'?'#7ff0ff':'#ff9bea';g.strokeText(L.small,J_W/2,L.smallY);g.fillText(L.small,J_W/2,L.smallY);}
   };
   const show=(L,on)=>{if(L.shown===on||!L.cv)return;L.shown=on;L.cv.style.opacity=on?'1':'0';};
   const digitSet=(tier,fs,d)=>{
@@ -105,12 +105,16 @@ const RHYTHM_HUD_INK=(()=>{
 
 // ===== 左の刃: 点が伸びて、次のランクの切れ目へ届く =====
 // 押すたびに書くのは切り抜きの形だけ(上の帯の中の小さな塗り直し。点の字と同じ層)。赤い印は「自己ベストを取ったときの、ここまでの点」
-const RhythmHudEdge=({hud,maxScore,bestScore,totalNotes})=>{
-  const fillRef=useRef(null),bestRef=useRef(null),max=Number(maxScore)>0?Number(maxScore):1000000,best=Number(bestScore)||0,total=Number(totalNotes)||0;
+const RhythmHudEdge=({hud,maxScore,bestScore,totalNotes,fx=true})=>{
+  const fillRef=useRef(null),bestRef=useRef(null),stepRef=useRef(0),recordRef=useRef(false),max=Number(maxScore)>0?Number(maxScore):1000000,best=Number(bestScore)||0,total=Number(totalNotes)||0;
   const write=useCallback(()=>{const h=hud.get(),el=fillRef.current;if(!el)return;
-    const r=Math.max(0,Math.min(1,(Number(h.score)||0)/max));if(Math.abs(r-(el._mhR??-1))>=.004||r===1){el._mhR=r;const x=(r*100).toFixed(1);el.style.clipPath=`polygon(0 0,calc(${x}% + 6px) 0,${x}% 100%,0 100%)`;}
+    const r=Math.max(0,Math.min(1,(Number(h.score)||0)/max));if(Math.abs(r-(el._mhR??-1))>=.004||r===1){el._mhR=r;el.style.setProperty('--x',`${(r*100).toFixed(1)}%`);}
+    // 10万点ごとに、数字が一度だけ弾む
+    const step=Math.floor((Number(h.score)||0)/100000);if(step!==stepRef.current){const up=step>stepRef.current;stepRef.current=step;const num=el.closest('[data-rhythm-hud-left]')?.querySelector('[data-rhythm-score]');if(up&&fx&&num&&typeof num.animate==='function')num.animate([{transform:'scale(1)'},{transform:'scale(1.13)',offset:.2},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});}
+    // 自己ベストの点を越えたら、右の列の「ベスト比」が「自己ベスト更新」に替わる
+    const now=Number(h.score)||0,record=recordRef.current?now>0:best>0&&now>best;if(record!==recordRef.current){recordRef.current=record;const root=el.closest('main'),tag=root&&root.querySelector('[data-hl-record]');if(tag){if(record)root.setAttribute('data-hl-recorded','1');else root.removeAttribute('data-hl-recorded');if(record&&fx&&typeof tag.animate==='function')tag.animate([{transform:'translateX(70px)',opacity:0},{transform:'translateX(-6px) scale(1.12)',opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.9,.2,1)'});}}
     const mark=bestRef.current;if(mark&&best>0&&total>0&&h.counts){let n=0;for(const id of RHYTHM_JUDGMENT_IDS)n+=Number(h.counts[id])||0;const p=Math.min(1,best*n/total/max);if(Math.abs(p-(mark._mhP??-1))>=.004){mark._mhP=p;mark.style.left=`${(p*100).toFixed(1)}%`;mark.style.opacity='1';}}
-  },[hud,max,best,total]);
+  },[hud,max,best,total,fx]);
   React.useLayoutEffect(()=>hud.subscribe(write),[hud,write]);React.useLayoutEffect(()=>{write();});
   return <div data-hl-edge aria-hidden="true"><i ref={fillRef} data-hl-edge-fill/>{RHYTHM_RANKS.filter(k=>k.min>=max-200000&&k.min<max).map(k=><i key={k.id} data-hl-mark style={{left:`${(k.min/max*100).toFixed(2)}%`}}/>)}{best>0&&<i ref={bestRef} data-hl-best style={{opacity:0}}/>}</div>;
 };
@@ -147,12 +151,12 @@ const RhythmHudLookIntro=({intro,song,difficulty,level,art,color,credit,isLandsc
   </div>;
 };
 // 曲の終わり: 閉じた幕が開いて結果が出る(結果の画面の上に一度だけ重ねる)
-const RhythmHudLookShutter=({art,isLandscape})=>{const [on,setOn]=useState(true);useEffect(()=>{const t=setTimeout(()=>setOn(false),620);return()=>clearTimeout(t);},[]);
-  return on?<div data-hl-shutter data-hl-wide={isLandscape?'1':undefined} aria-hidden="true" style={rhythmHudLookCut(isLandscape)}><style>{RHYTHM_HUD_LOOK_CSS}</style><RhythmHudLookHalves art={art}/></div>:null;};
+const RhythmHudLookShutter=({art,isLandscape,color})=>{const [on,setOn]=useState(true);useEffect(()=>{const t=setTimeout(()=>setOn(false),620);return()=>clearTimeout(t);},[]);
+  return on?<div data-hl-shutter data-hl-wide={isLandscape?'1':undefined} aria-hidden="true" style={{...rhythmHudLookCut(isLandscape),'--hl-dc':color}}><style>{RHYTHM_HUD_LOOK_CSS}</style><RhythmHudLookHalves art={art}/></div>:null;};
 
 // ===== 演奏画面の中に1つ置く。CSS・ジャケット・残り時間・節目 =====
-const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,settings})=>{
-  const ref=useRef(null),leftRef=useRef(null),jacketRef=useRef(null),light=settings.lightweightMode||settings.effectAmount==='MINIMAL',lightRef=useRef(light);lightRef.current=light;
+const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,status,settings})=>{
+  const ref=useRef(null),leftRef=useRef(null),jacketRef=useRef(null),light=settings.lightweightMode||settings.effectAmount==='MINIMAL',lightRef=useRef(light);lightRef.current=light;const statusRef=useRef(status);statusRef.current=status;
   const spans=typeof RHYTHM_SONG_CLIMAX!=='undefined'&&Array.isArray(RHYTHM_SONG_CLIMAX[song.songId])?RHYTHM_SONG_CLIMAX[song.songId]:[];
   // 残り時間・終わりの15秒・サビ。見るのは 0.2 秒ごと、書くのは変わったときだけ
   useEffect(()=>{
@@ -166,11 +170,12 @@ const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,sett
       if(!grid||!(grid.beatMs>0)||!amp){return;}
       const span=grid.beatMs*2,phase=(((now-rhythmBeatZeroAt(grid,now))%span)+span)%span;
       if(!hops.length&&now>0)root.querySelectorAll('[data-rhythm-side-monster]').forEach((el,i)=>{const art=el.querySelector('[data-rhythm-side-monster-art]');if(!art||typeof art.animate!=='function')return;
-        hops.push([art.animate([{transform:'translateY(0) scale(1.03,.97)',easing:'cubic-bezier(.2,.7,.3,1)'},{transform:`translateY(-${amp}%) scale(.99,1.02)`,offset:.2,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'translateY(0) scale(1.02,.98)',offset:.44},{transform:'translateY(0) scale(1)',offset:.56},{transform:'translateY(0) scale(1.03,.97)'}],{duration:span,iterations:Infinity}),(i%2)*grid.beatMs]);});
+        hops.push([art.animate([{transform:'translateY(0)',easing:'cubic-bezier(.2,.7,.3,1)'},{transform:`translateY(-${amp}%)`,offset:.2,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:'translateY(0)',offset:.42},{transform:'translateY(0)'}],{duration:span,iterations:Infinity}),(i%2)*grid.beatMs]);});
       for(const [a,shift] of hops){if(!moving){if(a.playState==='running')a.pause();continue;}if(a.playState!=='running')a.play();
         const want=(phase+shift)%span,have=(Number(a.currentTime)||0)%span,gap=Math.abs(want-have);if(Math.min(gap,span-gap)>70)a.currentTime=want;}
     };
-    const step=()=>{const now=RHYTHM_PLAY_WATCH.timeMs,left=end-now,sec=Math.max(0,Math.floor(end/1000)-Math.floor(Math.max(0,now)/1000)),label=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+    const step=()=>{if(statusRef.current==='celebrate')return;   // 曲が止まると時刻が0へ戻る。お祝いの間は、最後の表示のまま
+      const now=RHYTHM_PLAY_WATCH.timeMs,left=end-now,sec=Math.max(0,Math.floor(end/1000)-Math.floor(Math.max(0,now)/1000)),label=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
       if(label!==text&&end>0&&leftRef.current){text=label;rhythmSetText(leftRef.current,label);}
       const last=left>0&&left<=RHYTHM_HUD_LOOK_LAST_MS;if(last!==on){on=last;if(on)root.setAttribute('data-rhythm-hud-last','1');else root.removeAttribute('data-rhythm-hud-last');}
       hop(now);
@@ -206,6 +211,7 @@ const RhythmHudLook=({look,song,chart,endMs,art,isLandscape,intro,milestone,sett
     <div data-hl-line aria-hidden="true">{spans.map(([a,b],i)=>endMs>0&&<i key={i} style={{left:`${(a/endMs*100).toFixed(2)}%`,width:`${((Math.min(b,endMs)-a)/endMs*100).toFixed(2)}%`}}/>)}</div>
     <div data-hl-left aria-hidden="true"><small>残り</small><b ref={leftRef}>{rhythmClockLabel(Number(endMs)||0)}</b></div>
     {art&&<div ref={jacketRef} data-hl-jacket aria-hidden="true"><img src={art} alt="" draggable={false} decoding="async"/></div>}
+    <b data-hl-record aria-hidden="true">自己ベスト更新</b>
     <i data-hl-cutline aria-hidden="true"/></>;
 };
 
@@ -230,7 +236,11 @@ ${M} [data-rhythm-score]{grid-column:2;grid-row:1;font-size:clamp(20px,7.1cqw,28
 ${M} [data-rhythm-score][data-big="1"]{font-size:clamp(18px,6.2cqw,24px)${X}}
 ${M}[data-rhythm-hud-high] [data-rhythm-score]{color:#ffe9a8}
 ${M} [data-hl-edge]{grid-column:2;grid-row:2;position:relative;width:var(--hl-w);height:9px;margin-top:5px;background:rgba(5,4,23,.86);clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)}
-${M} [data-hl-edge-fill]{position:absolute;inset:1px 0;background:linear-gradient(180deg,#fff 0 34%,var(--hl-rank,#cbd5e1) 35%)}
+${M} [data-hl-edge-fill]{position:absolute;inset:1px 0;background:linear-gradient(180deg,#fff 0 34%,var(--hl-rank,#cbd5e1) 35%);clip-path:polygon(0 0,calc(var(--x,0%) + 6px) 0,var(--x,0%) 100%,0 100%)}
+${M} [data-hl-edge-fill]::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--x,0%) - 6px);width:12px;background:#fff}
+${M} [data-hl-record]{position:absolute;z-index:30;right:var(--hl-r);top:calc(var(--hl-top) + 73px);visibility:hidden;padding:4px 11px 4px 13px;font-size:12px;font-weight:900;font-style:italic;line-height:1;white-space:nowrap;color:${ink};background:linear-gradient(176deg,#fff3cf 0 46%,var(--hl-gold) 47%);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);pointer-events:none}
+${M}[data-hl-recorded] [data-hl-record]{visibility:visible}
+${M}[data-hl-recorded] [data-rhythm-pace]{visibility:hidden}
 ${M} [data-hl-mark]{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.62)}
 ${M} [data-hl-best]{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#ff5d7a}
 ${M} [data-rhythm-hud-row2]{margin-top:7px${X};max-width:min(38cqw,150px)${X};gap:5px${X}}
@@ -244,7 +254,7 @@ ${M} [data-rhythm-luck]>div{width:30px;height:5px;border:0;border-radius:0;backg
 ${M} [data-rhythm-luck] [data-rhythm-luck-gauge]{border-radius:0;background:#a3e635}
 ${M} [data-rhythm-luck][data-rush="1"] [data-rhythm-luck-gauge]{background:#fde047}
 ${M} [data-rhythm-play-mode]{position:absolute;left:var(--hl-l);top:calc(var(--hl-top) + 90px)}
-${M} [data-rhythm-ability-badge]{position:fixed;right:auto;left:calc(var(--hl-l) + 88px);top:calc(var(--hl-top) + 72px);margin:0${X};font-size:11px;font-style:italic;letter-spacing:0;color:var(--hl-gold)}
+${M} [data-rhythm-ability-badge]{position:absolute;right:auto;left:calc(var(--hl-l) + 88px);top:calc(var(--hl-top) + 72px);margin:0${X};font-size:11px;font-style:italic;letter-spacing:0;color:var(--hl-gold)}
 /* ランクが上がった瞬間: 札が弾み、白い刃が横切る。字は刃の下 */
 ${M} [data-rhythm-rank-ring]{inset:-6px auto -6px 50%${X};width:9px;margin-left:-4px;border:0${X};border-radius:0${X};box-shadow:none${X};background:#fff}
 ${M} [data-rhythm-rank-pop]{display:none}
@@ -257,7 +267,7 @@ ${M} [data-rhythm-life-value]{grid-area:1/2;font-size:calc(22px*(.7 + .3*var(--h
 ${M} [data-rhythm-life-track]{grid-area:2/1/3/3;width:calc(var(--hl-w)*(.6 + .4*min(1.1,var(--hl-ls))))${X};max-width:none${X};height:calc(11px*var(--hl-ls))${X};border:0;border-radius:0;box-shadow:none${X};background:rgba(5,4,23,.86);clip-path:polygon(15px 0,100% 0,100% 100%,0 100%)}
 ${M} [data-rhythm-life-bar],${M} [data-hl-ghost]{position:absolute;inset:1px 0${X};border-radius:0;clip-path:polygon(calc((1 - var(--mh-life-ratio,1))*100% + 6px) 0,100% 0,100% 100%,calc((1 - var(--mh-life-ratio,1))*100%) 100%)${X};transition:none${X}}
 ${M} [data-rhythm-life-bar]::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.6) 0 34%,transparent 35%)}
-${M} [data-hl-ghost]{background:#fff;transition:clip-path 240ms cubic-bezier(.5,0,.9,.5) 200ms${X}}
+${M} [data-hl-ghost]{background:#ffd3db;transition:clip-path 420ms cubic-bezier(.4,0,.7,1)${X}}
 ${M} [data-rhythm-life]:not([data-life-state="down"]) [data-rhythm-life-track]::after{border-radius:0;background:repeating-linear-gradient(114deg,transparent 0 calc(10% - 2px),${ink} calc(10% - 2px) 10%)}
 ${M} [data-rhythm-life][data-life-state] [data-rhythm-life-track]{animation:none${X}}
 ${M} [data-rhythm-life][data-rhythm-life-hit="1"]{animation:none${X}}
@@ -300,9 +310,10 @@ ${M} [data-rhythm-combo-label]{margin-top:8px${X};padding-right:2px;font-style:i
 ${M} [data-rhythm-combo-label]::after{box-shadow:none${X};transform:skewX(-24deg)}
 /* つながっている間は「COMBO」の字が「FULL COMBO」「ALL MARVELOUS」に替わる(2つ重ねて積まない) */
 ${M} [data-rhythm-combo-box]:is([data-combo-status="FC"],[data-combo-status="AM"]) [data-rhythm-combo-label]{display:none${X}}
-${M} [data-rhythm-combo-status-mark]{position:static${X};margin:8px 0 0${X};padding-right:2px;transform:none${X};font-size:12px${X};font-style:italic;letter-spacing:.03em${X};text-shadow:0 2px 0 ${ink}${X}}
+${M} [data-rhythm-combo-status-mark]{position:static${X};margin:8px 0 0${X};padding-right:2px;transform:none${X};font-size:12px${X};font-style:italic;letter-spacing:.03em${X};background:none${X};color:#8be9ff${X};-webkit-text-fill-color:currentColor;filter:none${X};animation:none${X};text-shadow:0 2px 0 ${ink}${X}}
+${M} [data-rhythm-combo-status-mark="AM"]{color:#ffd2f0${X}}
 ${M} [data-rhythm-combo-milestone]{display:none}
-${M} [data-hl-cutline]{position:absolute;z-index:31;width:230px;height:5px;margin:-2px 0 0 -115px;background:linear-gradient(90deg,transparent,#fff 30% 70%,transparent);opacity:0;pointer-events:none}
+${M} [data-hl-cutline]{position:absolute;z-index:31;width:260px;height:9px;margin:-4px 0 0 -130px;background:#fff;clip-path:polygon(0 50%,38% 0,100% 44%,62% 100%);opacity:0;pointer-events:none}
 ${M} [data-rhythm-lucky-banner]{top:15.5%}
 ${M} [data-rhythm-lucky-banner] b,${M} [data-rhythm-lucky-banner][data-kind="rush"] b{background:none;color:#fde047;font-style:italic;font-size:15px;letter-spacing:0;text-shadow:0 2px 0 ${ink},2px 0 0 ${ink},-2px 0 0 ${ink},0 -1px 0 ${ink}}
 /* ── ジャケット ── */
@@ -333,10 +344,16 @@ ${M} [data-rhythm-side-phase="done"] [data-hl-glow]{opacity:.6}
 ${M} [data-rhythm-side-active="1"] [data-hl-glow],${M} [data-rhythm-side-hit="1"] [data-hl-glow]{opacity:1}
 ${M} [data-rhythm-side-active="1"] [data-hl-beam],${M} [data-rhythm-side-hit="1"] [data-hl-beam]{opacity:.6}
 ${M} [data-rhythm-side-monster][data-rhythm-side-active="1"]{transform:scale(1.13)}
-${M} [data-rhythm-side-monster][data-rhythm-side-hit="1"]{animation:mhHlStep 620ms cubic-bezier(.2,.8,.2,1) 1${X}}
-@keyframes mhHlStep{0%{transform:scale(1)}20%{transform:translateY(-7%) scale(1.34)}55%{transform:scale(1.2)}100%{transform:scale(1.13)}}
+/* モンスターノーツを取った瞬間、本人が前へ出る。大きくなる向きは道の外側と上だけ(道には入らない)。右の上はコンボがあるので、上へは少しだけ */
+${M} [data-rhythm-side-monster]{--hl-big:1.2;--hl-up:-4%}${M}[data-hl-step="big"] [data-rhythm-side-monster]{--hl-big:1.36}
+${tall}[data-hl-step="big"][data-hl-mon="1"] :is(${mon(1)}){--hl-big:1.5;--hl-up:-20%}${wide}[data-hl-step="big"] [data-rhythm-side-monster]{--hl-up:-10%}
+${tall}[data-hl-mon="1"] :is(${mon(1)},${mon(3)}),${wide}[data-hl-mon="1"] :is(${mon(1)},${mon(3)}){transform-origin:0 100%}${tall}[data-hl-mon="1"] :is(${mon(2)},${mon(4)}),${wide}[data-hl-mon="1"] :is(${mon(2)},${mon(4)}),${M}[data-hl-mon="2"] ${turn(0)}{transform-origin:100% 100%}
+${M} [data-rhythm-side-monster][data-rhythm-side-hit="1"]{z-index:3;animation:mhHlStep 700ms cubic-bezier(.2,.8,.2,1) 1${X}}
+@keyframes mhHlStep{0%{transform:scale(1)}14%,66%{transform:translateY(var(--hl-up)) scale(var(--hl-big))}100%{transform:scale(1.13)}}
 ${M} [data-hl-name]{position:absolute;z-index:9;left:50%;top:97%;visibility:hidden;white-space:nowrap;font-weight:900;font-style:italic;font-size:17px;line-height:1;color:${ink};padding:5px 13px 5px 11px;background:var(--mc);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);transform:translateX(-50%)}
 ${M} [data-rhythm-side-active="1"] [data-hl-name],${M} [data-rhythm-side-hit="1"] [data-hl-name]{visibility:visible}
+${M} [data-rhythm-side-hit="1"] [data-hl-name]{animation:mhHlTag 260ms cubic-bezier(.2,.9,.2,1) 1}
+@keyframes mhHlTag{from{transform:translateX(-50%) scaleX(.1)}60%{transform:translateX(-50%) scale(1.1)}}
 ${M} [data-rhythm-ability-flash]{display:none}
 /* 案1「四隅で構える」 */
 ${tall}[data-hl-mon="1"] ${mon(1)}{left:1.4cqw${X};top:25.2%${X};width:21.5cqw${X};height:21.5cqw${X}}
@@ -357,13 +374,6 @@ ${wide}[data-hl-mon="2"] [data-rhythm-side-monster]{left:auto${X};right:1.8cqw${
 ${wide}[data-hl-mon="2"] ${turn(1)}{right:auto${X};left:12.6cqw${X};top:45%${X};width:6.4cqw${X};height:6.4cqw${X}}
 ${wide}[data-hl-mon="2"] ${turn(2)}{right:auto${X};left:6.4cqw${X};top:50%${X};width:6cqw${X};height:6cqw${X}}
 ${wide}[data-hl-mon="2"] ${turn(3)}{right:auto${X};left:.8cqw${X};top:55%${X};width:5.4cqw${X};height:5.4cqw${X}}
-${M}[data-hl-mon="2"] [data-rhythm-cutin]{display:none}
-/* 能力のカットイン: 道のふちに沿って切れた窓の中だけ(道には掛けない) */
-${M} [data-rhythm-cutin-slot]{top:23.5%;height:25%;width:31cqw;overflow:hidden}
-${M} [data-rhythm-cutin-slot][data-side="left"]{clip-path:polygon(0 0,100% 0,62% 100%,0 100%)}${M} [data-rhythm-cutin-slot][data-side="right"]{clip-path:polygon(0 0,100% 0,100% 100%,38% 100%)}
-${M} [data-rhythm-cutin-band]{left:0;right:0;top:0;height:100%;transform:none${X};background:linear-gradient(176deg,rgba(5,4,23,.9) 0 40%,rgba(48,38,110,.92) 41%)${X}}
-${M} [data-rhythm-cutin-slot]>img{height:104%;max-width:none;bottom:-6%}${M} [data-rhythm-cutin-slot][data-side="left"]>img{left:-6%}${M} [data-rhythm-cutin-slot][data-side="right"]>img{right:-6%}
-${wide} [data-rhythm-cutin-slot]{top:42%;height:33%;width:24cqw}
 /* ── 3・2・1 ── */
 ${M} [data-rhythm-countdown]{background:none${X}}
 ${M} [data-rhythm-countdown]>small{display:none}
@@ -390,13 +400,13 @@ ${M} [data-hl-count-cut]{position:absolute;left:50%;top:50%;width:150%;height:4p
 [data-hl-intro][data-intro-closing="1"] [data-hl-half="a"]{animation:mhHlOpenA var(--intro-close-ms,240ms) cubic-bezier(.55,0,.85,.35) both}
 [data-hl-intro][data-intro-closing="1"] [data-hl-half="b"]{animation:mhHlOpenB var(--intro-close-ms,240ms) cubic-bezier(.55,0,.85,.35) both}
 [data-hl-intro][data-hl-wide][data-intro-closing="1"] [data-hl-half="a"]{animation-name:mhHlOpenAw}[data-hl-intro][data-hl-wide][data-intro-closing="1"] [data-hl-half="b"]{animation-name:mhHlOpenBw}
-[data-hl-shutter] [data-hl-half="a"]{animation:mhHlOpenA .34s cubic-bezier(.55,0,.85,.35) .2s both}[data-hl-shutter] [data-hl-half="b"]{animation:mhHlOpenB .34s cubic-bezier(.55,0,.85,.35) .2s both}
+[data-hl-shutter] [data-hl-half="a"]{animation:mhHlOpenA .34s cubic-bezier(.55,0,.85,.35) .14s both}[data-hl-shutter] [data-hl-half="b"]{animation:mhHlOpenB .34s cubic-bezier(.55,0,.85,.35) .14s both}
 [data-hl-shutter][data-hl-wide] [data-hl-half="a"]{animation-name:mhHlOpenAw}[data-hl-shutter][data-hl-wide] [data-hl-half="b"]{animation-name:mhHlOpenBw}
 [data-hl-slash]{position:absolute;left:var(--hl-cx);top:var(--hl-cy);width:var(--hl-len);height:4px;margin:-2px 0 0 calc(var(--hl-len)*-.5);background:#fff;transform:rotate(var(--hl-deg)) scaleX(1);animation:mhHlDraw .16s cubic-bezier(.3,0,.1,1) .14s both}
 [data-hl-slash]::before{content:"";position:absolute;left:0;right:0;top:-15px;height:34px;background:#fff;animation:mhHlFlash .3s ease-out .2s both}
 [data-hl-slash]::after{content:"";position:absolute;left:0;right:0;top:6px;height:10px;background:var(--hl-dc,#67e8f9)}
 @keyframes mhHlDraw{from{transform:rotate(var(--hl-deg)) scaleX(0)}}@keyframes mhHlFlash{from{opacity:1}to{opacity:0}}
-[data-intro-closing="1"] [data-hl-slash],[data-hl-shutter] [data-hl-slash]{animation:mhHlGone .16s linear both}[data-hl-shutter] [data-hl-slash]{animation-delay:.18s}
+[data-intro-closing="1"] [data-hl-slash],[data-hl-shutter] [data-hl-slash]{animation:mhHlGone .16s linear both}[data-hl-shutter] [data-hl-slash]{animation-delay:.14s}[data-hl-shutter] [data-hl-slash]::before{animation:mhHlFlash .16s ease-out both}
 [data-intro-closing="1"] [data-hl-slash]::before{animation:mhHlFlash .16s ease-out both}
 @keyframes mhHlGone{to{opacity:0}}
 [data-hl-intro-art]{position:absolute${X};left:50%;top:29%;width:min(68%,300px);aspect-ratio:1/1;margin-left:calc(min(68%,300px)*-.5);overflow:visible${X};box-shadow:0 0 0 3px #fff,10px 10px 0 3px ${ink}${X};animation:mhHlCard .36s cubic-bezier(.15,.9,.25,1) .16s both${X};translate:0 -50%}
@@ -416,22 +426,25 @@ ${M} [data-hl-count-cut]{position:absolute;left:50%;top:50%;width:150%;height:4p
 [data-hl-intro][data-intro-short="1"] :is([data-hl-intro-art],[data-rhythm-song-intro-title],[data-hl-plate],[data-rhythm-song-intro-credit]){animation-duration:.2s${X};animation-delay:.1s${X}}
 [data-hl-intro][data-intro-closing="1"] [data-hl-intro-text],[data-hl-intro][data-intro-closing="1"] [data-hl-intro-hint]{animation:mhHlGone .1s linear both${X}}
 /* ── 曲の終わり ── */
-${M} [data-rhythm-fullcombo-band]::before{top:44%;height:min(20%,150px);background:rgba(5,4,23,.92);border:0;clip-path:polygon(0 30%,100% 0,100% 70%,0 100%);animation:mhHlBand .24s cubic-bezier(.2,.9,.2,1) both}
+${M} [data-rhythm-fullcombo-band]::before{top:44%;height:20%;background:rgba(5,4,23,.92);border:0;clip-path:polygon(0 30%,100% 0,100% 70%,0 100%);animation:mhHlBand .24s cubic-bezier(.2,.9,.2,1) both}
 @keyframes mhHlBand{from{transform:translate(-100%,-50%)}to{transform:translate(0,-50%)}}
-${M} [data-rhythm-fullcombo-title],${M} [data-rhythm-celebrate-slam]{font-size:min(14.6cqw,70px)${X};font-style:italic;font-weight:900;letter-spacing:-.035em;background:linear-gradient(176deg,#fffdf2 0 45%,#ffd152 46%,#f0a12b)${X};background-size:100% 100%${X};-webkit-background-clip:text${X};background-clip:text${X};color:transparent;-webkit-text-stroke:0;filter:${rim(2.5,5)}${X}}
+${M} [data-rhythm-fullcombo-title],${M} [data-rhythm-celebrate-slam]{white-space:nowrap;line-height:1${X};font-size:min(14cqw,70px)${X};font-style:italic;font-weight:900;letter-spacing:-.035em;background:linear-gradient(176deg,#fffdf2 0 45%,#ffd152 46%,#f0a12b)${X};background-size:100% 100%${X};-webkit-background-clip:text${X};background-clip:text${X};color:transparent;-webkit-text-stroke:0;filter:${rim(2.5,5)}${X}}
 ${M} [data-rhythm-fullcombo-title]{top:44%;transform:translateY(-50%);animation:mhHlTitle .4s cubic-bezier(.2,.9,.2,1) .1s both}
-${M} :is([data-rhythm-fullcombo-band],[data-rhythm-celebrate])[data-tier="am"] :is([data-rhythm-fullcombo-title],[data-rhythm-celebrate-slam]){font-size:min(11.4cqw,58px)${X};background:linear-gradient(96deg,#ff9db0,#ffe08a 26%,#b8f5a0 46%,#8be9ff 66%,#d3b4ff 86%,#ffb0e4)${X};-webkit-background-clip:text${X};background-clip:text${X}}
-${M} :is([data-rhythm-fullcombo-band],[data-rhythm-celebrate])[data-tier="ae"] :is([data-rhythm-fullcombo-title],[data-rhythm-celebrate-slam]){font-size:min(11.8cqw,60px)${X};background:linear-gradient(176deg,#fff5ff 0 45%,#f48cf0 46%,#b13bd6)${X};-webkit-background-clip:text${X};background-clip:text${X}}
+${M} :is([data-rhythm-fullcombo-band],[data-rhythm-celebrate])[data-tier="am"] :is([data-rhythm-fullcombo-title],[data-rhythm-celebrate-slam]){font-size:min(10.2cqw,58px)${X};background:linear-gradient(96deg,#ff9db0,#ffe08a 26%,#b8f5a0 46%,#8be9ff 66%,#d3b4ff 86%,#ffb0e4)${X};-webkit-background-clip:text${X};background-clip:text${X}}
+${M} :is([data-rhythm-fullcombo-band],[data-rhythm-celebrate])[data-tier="ae"] :is([data-rhythm-fullcombo-title],[data-rhythm-celebrate-slam]){font-size:min(10.6cqw,60px)${X};background:linear-gradient(176deg,#fff5ff 0 45%,#f48cf0 46%,#b13bd6)${X};-webkit-background-clip:text${X};background-clip:text${X}}
 @keyframes mhHlTitle{0%{opacity:0;transform:translateY(-50%) translateX(-60%) skewX(-18deg)}55%{opacity:1;transform:translateY(-50%) translateX(3%) skewX(5deg)}100%{transform:translateY(-50%)}}
 ${M} [data-rhythm-fullcombo-sweep]{display:none}
 ${M} [data-rhythm-fullcombo-confetti] i{width:4px;height:15px;border-radius:0;background:#fff}
 ${M} [data-rhythm-fullcombo-confetti] i:nth-child(3n){background:#ffd152}${M} [data-rhythm-fullcombo-confetti] i:nth-child(3n+1){background:#67e8f9}${M} [data-rhythm-fullcombo-confetti] i:nth-child(4n){background:#f9a8d4}
 ${M} [data-rhythm-celebrate-rays],${M} [data-rhythm-celebrate-ring]{display:none}
 ${M} [data-rhythm-celebrate-dim]{background:rgba(5,4,23,.5)}
-${M} [data-rhythm-celebrate-title]::before{content:"";position:absolute;left:-10%;right:-10%;top:-60%;bottom:-70%;z-index:-1;background:rgba(5,4,23,.92);clip-path:polygon(0 30%,100% 0,100% 70%,0 100%)}
-${M} [data-rhythm-celebrate-slam]{animation:mhHlSlam .34s cubic-bezier(.2,.9,.2,1) both}
-@keyframes mhHlSlam{0%{opacity:0;transform:scale(1.5) skewX(-10deg)}60%{opacity:1;transform:scale(.97)}100%{transform:scale(1)}}
-${M} [data-rhythm-celebrate-combo]{margin-top:2px;font-size:17px;font-style:italic;letter-spacing:.02em;color:var(--hl-gold);text-shadow:0 2px 0 ${ink}}
+${M} [data-rhythm-celebrate-title]::before{content:"";position:absolute;left:0;right:0;top:50%;height:20cqh;transform:translateY(-50%);z-index:-1;background:rgba(5,4,23,.92);clip-path:polygon(0 30%,100% 0,100% 70%,0 100%)}
+${M} [data-rhythm-celebrate-slam]{animation:mhHlSlam .3s cubic-bezier(.2,.9,.2,1) both}
+@keyframes mhHlSlam{0%{transform:scale(1.16)}60%{transform:scale(.98)}100%{transform:scale(1)}}
+${M} [data-rhythm-celebrate-combo]{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;font-size:17px;font-style:italic;letter-spacing:.02em;color:var(--hl-gold);text-shadow:0 2px 0 ${ink}}
+${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-rhythm-hud-right],[data-rhythm-song-clock],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-jacket],[data-rhythm-combo-box]){transition:translate .3s cubic-bezier(.6,0,.9,.4),opacity .3s linear;opacity:0${X}}
+${M}[data-hl-status="celebrate"] :is([data-rhythm-ability-badge],[data-hl-name]){display:none}
+${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-left],[data-hl-jacket]){translate:-190px 0}${M}[data-hl-status="celebrate"] :is([data-rhythm-hud-right],[data-hl-left],[data-hl-record],[data-rhythm-combo-box]){translate:190px 0}
 ${M} [data-rhythm-life-down-slam] b{font-style:italic;letter-spacing:-.04em;background:none;color:#ff5d7a;-webkit-text-stroke:8px ${ink};paint-order:stroke fill;text-shadow:0 6px 0 ${ink};filter:none}
 ${M} [data-rhythm-life-down-slam] small{display:none}
 /* ── 控えめの設定 ── */
