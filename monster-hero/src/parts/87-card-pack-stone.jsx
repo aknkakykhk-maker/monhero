@@ -205,6 +205,8 @@ const CardPackOpenStone = ({ db, result, onDone }) => {
   const rareTones = full ? ['kira', 'alt'].filter((r) => cards.some((c) => c.rarity === r)).join() : '';
   useEffect(() => (rareTones ? cardPackBurstWarm(rareTones.split(',')) : undefined), [pi, rareTones]);
   useEffect(() => cardPackBurstFree, []);
+  // 戦術カードの SR の大きい絵は、袋を眺めている間に読んでおく(めくった瞬間に、くぼみだけが見えないように)。待ちはしない
+  useEffect(() => { if (tactic && typeof cardTacticIconWarm === 'function') void cardTacticIconWarm(result.packs.flat().filter((c) => c.rarity !== 'normal').map((c) => c.no)); }, []);
   const markFlipped = (i) => { if (!flippedRef.current.includes(i)) flippedRef.current = [...flippedRef.current, i]; setFlipped(flippedRef.current); };
   const chargeMs = (c) => (full ? CPS_TIME[c.rarity].charge : 160);
   const openMs = (c) => (full ? CPS_TIME[c.rarity].show + CPS_TIME[c.rarity].hold : c.rarity === 'alt' ? 1820 : 1520);
