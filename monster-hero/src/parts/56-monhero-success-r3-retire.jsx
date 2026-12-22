@@ -227,7 +227,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <MsxStRow who={ws} stats={ws.stats}/>
       <div className="v-rec">
         <div><small data-ki={msxKiOf('🏆')}>{msxKiSplit('🏆 大会').t}</small>{cupWins + cupLoss}戦 {cupWins}勝{(ws.crowns || 0) ? `・👑 ${ws.crowns}回` : ''}</div>
-        <div><small>{msxKe('🤝 忠誠 / ⭐ 人気')}</small>{ev.loyal} / {ws.pop}</div>
+        <div><small data-ki={msxKiOf('🤝')}>{msxKit() ? '忠誠 / 人気' : '🤝 忠誠 / ⭐ 人気'}</small>{ev.loyal} / {ws.pop}</div>
         <div><small data-ki={msxKiOf('📯')}>{msxKiSplit('📯 集まりやすいトレーニング(上位3つ)').t}</small>{(ev.top || []).map((k) => `${msxKit() ? '' : MSX_STAT_ICON[k]}${MSX_STAT_NAME[k]}`).join('・')}</div>
         {mem ? <div><small data-ki={msxKiOf('💥')}>{msxKiSplit('💥 編成での補正').t}</small>{(mem.top || []).map((k, i) => <React.Fragment key={k}>{i ? '・' : ''}<span className="nw">{`${MSX_STAT_NAME[k]} ${Math.round(mem.bonus[k] || 0)}%`}</span></React.Fragment>)}</div> : null}
         {mem ? <div><small data-ki={msxKiOf('🧩')}>{msxKiSplit('🧩 アシストの基本値').t}</small><span className="nw">親密度 {mem.bond0}</span>・<span className="nw">タッグ +{mem.tag}%</span>・<span className="nw">得意率 +{Math.round((mem.fav || 0) * 100)}%</span></div> : null}
@@ -360,7 +360,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
           })}</div>
         </div>
         {sa ? <div className={`ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`} style={gStyle(sg)} data-msx-r3-big={selId}>
-          <span className="ic">{cardIconNode(sa.icon, 28)}</span>
+          <span className="ic" data-ki={msxKitAp(selId)}>{msxKitAp(selId) ? null : cardIconNode(sa.icon, 28)}</span>
           <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
           <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
           <div className="ctl">
@@ -388,7 +388,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
             const a = A[id]; const n = pick[id] || 0; const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
             return (<React.Fragment key={id}>{head ? <div className="ap-sc">{scName(a.scene)}</div> : null}
               <button type="button" className={`ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`} onClick={() => setAsel(id)} data-msx-r3-assist={id}>
-                <span className="ic">{cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
+                <span className="ic" data-ki={msxKitAp(id)}>{msxKitAp(id) ? null : cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
           })}
           {/* 効く長さ(育-195)。升の下の1行 */}
           <div className="ap-when" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>

@@ -452,7 +452,7 @@ function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
         <div className="msx-note">顔を押すと、その助手を選べます</div>
         <div className="v-cmp-grid" style={{ gridTemplateColumns: `4.2em repeat(${rows.length}, minmax(0, 1fr))` }}>
           <span/>
-          {rows.map(({ a }) => <button type="button" key={a} className={`v-cmp-face${a === cur ? ' on' : ''}`} onClick={() => onPick(a)} data-msx-aid-compare-pick={a}><img src={msxFace(a)} alt=""/><b>{msxAidName(a)}</b></button>)}
+          {rows.map(({ a }) => <button type="button" key={a} className={`v-cmp-face${a === cur ? ' on' : ''}`} onClick={() => onPick(a)} data-msx-aid-compare-pick={a}><img src={msxFaceSm(msxFace(a))} alt=""/><b>{msxAidName(a)}</b></button>)}
           <b className="v-cmp-h">難しさ</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c"><span className="chip on">{t.tag}</span></span>)}
           {on ? <><b className="v-cmp-h">特別な力</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-pw">{t.power ? <><i aria-hidden="true">{t.power.ico}</i>{t.power.name}</> : '—'}</span>)}
             <b className="v-cmp-h">得意</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-st">{tags(t.up, '↑')}</span>)}
@@ -508,7 +508,7 @@ function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
   const pw = tr && tr.power;
   return (
     <button type="button" className="v-aidfeat" onClick={onOpen} data-msx-aid-feat={aid} aria-label={`${msxAidName(aid)}の特色を詳しく見る`}>
-      <span className="ic" aria-hidden="true">{pw ? pw.ico : '💡'}</span>
+      <span className="ic" aria-hidden="true" data-ki={msxKiOf(pw ? pw.ico : '')}>{msxKiOf(pw ? pw.ico : '') ? null : pw ? pw.ico : '💡'}</span>
       <span className="tx"><b>{pw ? pw.name : `${msxAidName(aid)}の特色`}</b><small>{(() => { const t = pw && F ? F.short(SUC) : (sc && sc.perk) || ''; return typeof jaWrap === 'function' ? jaWrap(t) : t; })()}</small></span>
       <span className="go">詳しく<i aria-hidden="true">▶</i></span>
     </button>);
@@ -525,7 +525,7 @@ function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
         <div className="v-aiddt-hd">{typeof PlateButton === 'function'
           ? <PlateButton thin className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</PlateButton>
           : <button type="button" className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</button>}
-          <img src={msxFace(aid, 'happy')} alt=""/><div className="v-aiddt-tt"><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
+          <img src={msxFaceSm(msxFace(aid, 'happy'))} alt=""/><div className="v-aiddt-tt"><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
         <div className="msx-dt-body">
           {pw && F ? (<>
             <div className="msx-dt-cap">特別な力の使い方</div>
@@ -831,11 +831,11 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     body = (<>
       <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>
       <div className="v-faces">
-        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFace(x.aid)} alt={msxAidName(x.aid)}/></button>)}
+        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFaceSm(msxFace(x.aid))} alt={msxAidName(x.aid)}/></button>)}
         {/* 準備中の助手は7人の黒い影を並べず、1枚にまとめる(Q-3-8)。押すとみゅあの一言(tut.lock) */}
         {(() => { const soon = [...MSX_SCENARIOS.filter((x) => !msxAidOpen(x.aid)).map((x) => x.aid), ...MSX_SOON_AIDS]; return soon.length ? (
           <span className="lk soon v-soon1" role="button" tabIndex={0} aria-label="ほかの助手は準備中" data-msx-soon={soon[0]} onClick={() => setLockTalk((n) => n + 1)}>
-            <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFace(a)} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
+            <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFaceSm(msxFace(a))} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
           </span>) : null; })()}
       </div>
       {/* 特色は枠の外の上に置き、送らなくても見える。押すと詳細ページ(r1205-017) */}
@@ -855,7 +855,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{combo[k].map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div></div>}
         <div className="v-kv v-kvst"><b>初めの親密度</b><span><b className="v-kvnum">{Math.min((SUC.BOND && SUC.BOND.aidStartMax) || 40, aidLv * ((SUC.BOND && SUC.BOND.aidPerLv) || 4))}</b> / {(SUC.BOND && SUC.BOND.max) || 100}<small className="v-kvsub">{`ふだんの${msxAidName(aid)}との仲良し度 Lv${aidLv} × ${(SUC.BOND && SUC.BOND.aidPerLv) || 4} で決まる(最大${(SUC.BOND && SUC.BOND.aidStartMax) || 40})。助手もトレーニングに来て、タッグになる`}</small></span></div>{/* 仲良し度は上の札から消し、ここ1か所で親密度との関係を言う(開-39) */}
         <div className="v-eps">{sc.eps.map((t, i) => <div key={i}><b>{i + 1}話</b>{t}</div>)}<div className="lk"><b>4話</b>🔒 ？？？</div></div>
-        <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFace(aid, 'wink')} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
+        <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFaceSm(msxFace(aid, 'wink'))} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
       </div>
     </>);
     if (aidDt) body = (<>{body}<MsxAidDetail aid={aid} SUC={SUC} tr={aidTr} sc={sc} combo={combo} onClose={() => setAidDt(false)}/></>);

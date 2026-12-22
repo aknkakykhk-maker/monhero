@@ -24,6 +24,12 @@ const msxKiOf = (e) => (msxKit() && typeof e === 'string' ? MSX_KIT_EMO[e.trim()
 const msxKiSplit = (t) => { const m = msxKit() ? /^(\S+)\s+(.*)$/.exec(String(t)) : null; return m && MSX_KIT_EMO[m[1]] ? { ki: MSX_KIT_EMO[m[1]], t: m[2] } : { t }; };
 // 「スキップ」の送りの印。絵文字の ⏭ ⏩ は端末ごとに青い箱で出るので、素材のときは字の矢印にする
 const msxSkipT = (t) => (msxKit() ? `${String(t).replace(/\s*[⏭⏩]\s*/g, '')} ≫` : t);
+// アシスト効果の印(id → 印の名前)。61種ぶんの絵は描かず、意味の近い今の印を使う。表に無い物は元の絵文字のまま
+const MSX_KIT_AP = Object.freeze({ sokoji: 'peak', kizuna: 'loyal', hirameki: 'spark', ochitsuki: 'check', itawari: 'life', ninzu: 'tag', trainlv: 'stats', gyakkyo: 'stress', hagemi: 'loyal', haru: 'spring', natsu: 'summer', aki: 'autumn', fuyu: 'winter', ninkigreat: 'whistle', challenge: 'crown', tsuika: 'train', kaifuku: 'juice', atooshi: 'hit', miharu: 'scope', kibarashi: 'play', kaketsuke: 'horn', shutsugen: 'flag', shuugou: 'tag', shitashi: 'leaf', tagpow: 'bolt', hitonatsu: 'tag', nakayoshi: 'life', shitsuke: 'wall', shoki: 'stats', genkai: 'lock', ticket0: 'ticket', tairyoku: 'bolt', kuishinbo: 'dango', trchance: 'train', shchance: 'shugyo', gussuri: 'rest', asobi: 'play', tsukisoi: 'clinic', genki: 'leaf', shugyo: 'shugyo', shugyotoku: 'shugyo', waza: 'wise', chokyo: 'mount', wazakazu: 'wise', shugyohp: 'leaf', aptq: 'apt', shokin: 'coin', ikioi: 'coin', ninki: 'pop', kokoroe: 'log', ticket: 'ticket', rivaldamashii: 'flag', event: 'popper', peak: 'peak', yobimizu: 'note', mejirushi: 'look', joshu: 'look', aidcome: 'whistle', aidtrain: 'train', aidluck: 'rainbow', aidtrust: 'loyal', aidkeisho: 'ribbon', gatsu: 'fist', miseba: 'note', mitate: 'look', kensho: 'check', mimamori: 'moon' });
+const msxKitAp = (id) => (msxKit() ? MSX_KIT_AP[id] : undefined);
+// 札の中の全身(幅130px以下・染色なし)に使う小さい写し(tools/image/make-monster-face-small.js)。無い種類は ''(呼ぶ側が元の絵を使う)
+const MSX_BODY_S = Object.freeze({ imageDir: 'images/monster-body-s' });
+const msxBodyS = (species) => (msxKit() && MSX_FACE_S.ids.includes(species) ? `${MSX_BODY_S.imageDir}/${species}.webp` : '');
 const msxKe = (text) => (typeof text !== 'string' || !msxKit() ? text : text.split(MSX_KIT_EMO_RE).map((x, i) => (MSX_KIT_EMO[x] ? <i key={i} className="msx-ke" aria-hidden="true" data-ki={MSX_KIT_EMO[x]}/> : x)));
 // 助手ごとの色。新しい助手も MSX_AIDLOOK に色を足せば染まる
 const msxKitAidVars = () => (typeof MSX_AIDLOOK === 'object' ? Object.keys(MSX_AIDLOOK).map((a) => `.msx.kit[data-msx-aidlook="${a}"]{--lk:${MSX_AIDLOOK[a].main};--lkd:${MSX_AIDLOOK[a].deep}}`).join('') : '');
