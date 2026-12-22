@@ -134,6 +134,12 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
         await click('main[data-rbto] .rbto-back'); await wait(120);
         check(`[${tag}・細かい板 ${id}] 戻るで板だけ閉じる`, await page.evaluate(() => !document.querySelector('.rbto-sheet') && document.querySelector('main[data-rbto]')?.getAttribute('data-rbto') === 'top'));
       }
+      // 「大きく見る」から戻ると、選んでいた石のまま・見本もまた流れる(2026-12-22)
+      await click('[data-rbto-stone="size"]'); await click('[data-rhythm-option-preview-open]'); await wait(1600);
+      const big = await page.evaluate(() => ({ opt: !!document.querySelector('main[data-rbto]'), n: document.querySelectorAll('[data-rhythm-tap-test]').length }));
+      await click('[data-rhythm-option-preview-back]'); await wait(1400);
+      const back0 = await page.evaluate(() => ({ stone: document.querySelector('[data-rbto-stone][aria-pressed="true"]')?.dataset.rbtoStone, live: !!document.querySelector('.rbto-live [data-rhythm-tap-test]'), n: document.querySelectorAll('[data-rhythm-tap-test]').length }));
+      check(`[${tag}] 大きく見る画面へ行って戻ると、同じ石・見本は1つだけ`, !big.opt && big.n === 1 && back0.stone === 'size' && back0.live && back0.n === 1, JSON.stringify([big, back0]));
       // ①③ 棚と、棚の中
       await click('[data-rbto-more]'); await wait(200);
       const shelfIds = await page.evaluate(() => [...document.querySelectorAll('[data-rbto-shelf]')].map((b) => b.dataset.rbtoShelf));
