@@ -1,0 +1,40 @@
+# 大型アップデート: 同時に入れる印と物の表
+
+公開は社長の合図で、下を**全部いっしょに**入れる(範囲: 台帳 r1222-058)。1つでも残すと、前の見た目と新しい見た目が混ざる。
+入れ忘れは `node tools/boot/big-update-release-check.js` が落とす(全部切の間は通る)。
+
+## 印を真にする物
+
+| 物 | 印 | 置き場所 | 今(2026-12-23) |
+| --- | --- | --- | --- |
+| 新しいホームと、全部の画面の新しい見た目 | `HOME_REFRESH_PUBLIC_RELEASE` | `21-home-refresh-nav.jsx` | ホームは main。ほかの画面は `claude/all-screens-refresh-20261222`(PR 前) |
+| モンサクの新しい見た目・β4・新しい助手3人(ソラシド・きゅうこ・えるびん) | `RELEASE_FLAGS.monsucBeta4` | `17-release-changelog-login-missions.jsx` | 枝だけ(`claude/success-battle-20261222` ほか)。**ホームの印だけだと、モンサクの中が紫のまま** |
+| モンヒロバトルの技の演出(味方と敵) | `BATTLE_FX_BOOST_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | 入れ物と印は main(切)。技ごとの分は #10518 ほか |
+| 染色の新しい部位と濃さ | `DYE_V2_OPEN` | `data/ally-monsters.js` | 枝だけ(#10523) |
+
+## 印が無く、同じ時に main へ入れる物
+
+| 物 | 枝 / PR | 注意 |
+| --- | --- | --- |
+| ボタンの音 | `claude/ui-se-release`(オンガクくん) | 更新履歴とヘルプも入っている。先に入れると音だけ公開される |
+| モンヒロバトルの効果を説明どおりに働くようにする直し | #10553 `claude/sumizumi-battle-moves`(スミズミくん) | PR の題に「大型アップデートまで保留」とある。検査は見ていない |
+
+## 確かめた物(自分の印は無い)
+
+- タクティクスの戦いの画面(`claude/tactics-clear-20261222`): ホームの印の中(`homeRefreshOn()`)。先に main へ入っていれば、ホームの印で一緒に出る
+- #10491(染めた時の色付きの直し): 閉じた PR。中身が染色の枝(#10523)に入っているかは、まだ確かめていない
+
+## 一緒に出さない物(印を触らない)
+
+モンヒロビートの演奏画面・立体の舞台、ビートクエスト(`BEAT_QUEST_RELEASE`)、ビートダンジョンの図鑑など、助手の着替え(`ASSISTANT_COSTUME_PUBLIC_RELEASE`)、タクティクスの本公開(`TACTICS_MODE_PUBLIC_RELEASE`)。
+
+## 入れる日の手順
+
+1. 上の物が全部 main に入っているかを見る
+2. 1つの PR で、印を全部真にする・ボタンの音を取り込む・更新履歴とヘルプを書く(文は窓口へ)
+3. `node tools/boot/big-update-release-check.js` と全部の検査を通す
+4. 新しい絵と音が、ダウンロードの一覧へ戻ることを確かめる
+5. 重さと起動の時間を、前の本番と比べる・iPhone の実機で見る
+6. ミハリに見せてから、社長の合図でマージする
+
+ホームの側の細かい注意: [`dev-home-refresh-2026-12-22.md`](../handoff/dev-home-refresh-2026-12-22.md) の「公開する時」
