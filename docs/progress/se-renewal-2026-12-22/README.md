@@ -47,6 +47,7 @@
 | https://opengameart.org/content/4-metal-dingsrings | StarNinjas | CC0 | 2026-11-29〜12-05 | `ding.1.ogg`・`ding.2.ogg`・`ding.3.ogg`・`ding.4.ogg` |
 | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | rubberduck | CC0 | 2026-12-05 | `bubble_01.ogg`・`bubble_02.ogg`・`loop_bubbles_02.ogg`・`slime_04.ogg`・`slime_05.ogg`・`splash_01.ogg`・`splash_02.ogg`・`splash_04.ogg` |
 | https://opengameart.org/content/50-cc0-sci-fi-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `beep_01.ogg`・`beep_02.ogg`・`rocket_01.ogg`・`teleport_02.ogg` |
+| https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | Kenney | CC0 | 2026-11-29〜12-05 | `cards-pack-open-1`・`cards-pack-take-out-1/2`・`card-fan-1/2`・`card-slide-1〜8`・`card-place-1`・`card-shove-1/2`(パック) |
 | https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 | 2026-11-29〜12-05 | `spell_fire_03.ogg`・`spell_fire_04.ogg`・`spell_fire_05.ogg`・`spell_fire_06.ogg`・`spell_fire_07.ogg` |
 | https://opengameart.org/content/break-pumpkin | TinyWorlds | CC0 | 2026-11-29〜12-05 | `pumpkin_break_01.ogg`・`pumpkin_break_02.ogg` |
 | https://opengameart.org/content/bubbles-pop | farfadet46 | CC0 | 2026-12-05 | `pop.ogg` |
@@ -131,7 +132,7 @@
 - 載せ方: ボタンの音は `60-app.jsx` の1か所(画面全体の click)で鳴っている。押したボタンの種類(閉じる・タブ・スイッチ・押せない)をここで見分け、決定・はじめる・買うだけ印を付ける。出口は今と同じ `uiBus`。押してすぐ鳴るよう、起動のあとで先に読んでおく。読めていない時は今の「ピッ」
 - 今のまま残す所: モンヒロビートの演奏中(鳴らさない)・事件簿の中(低い「コトッ」)
 
-## もらう演出の音(作った・社長が聞く前)
+## もらう演出の音(12/22 社長「全部入れる」。差し替えはオイワイくん)
 
 時刻は枝 `claude/reward-fx-20261222`(オイワイくん)の決まりに合わせた。どれも場面の始まり(0ms)に1本鳴らす。
 
@@ -145,6 +146,19 @@
 | `se-rw-special` | 難易度・種族チャレンジの初クリア | guard・crit・rankFanfareGrand | 約 -15 → -17 |
 
 - `special` は1本に着地・ひび・割れる・主役・題まで入っている。途中で押して最後の形へ飛んだ時は、音も 1360ms へ飛ばす。閉じた時は 0.2秒で小さくして止める
+
+## MFバトルカードのパックの音(作った・社長が聞く前)
+
+時刻は枝 `claude/card-pack-refresh-20261222`(パックくん・「石が砕ける」案)の `CPS_SOUND`・`CPS_TIME` に合わせた。紙の音は本物のカードの録音(Kenney「54 Casino sound effects」・CC0・https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips)。
+
+| 音 | 鳴らす所 |
+| --- | --- |
+| `se-pk-rustle` | 袋をさわった |
+| `se-pk-cut` / `se-pk-open` / `se-pk-shine` | 切り始め / 切れた(330ms に扇が広がる音まで入っている)/ 良いカードがある時、切れたのと同時に重ねる(180ms で光る) |
+| `se-pk-deal` / `se-pk-flip` | 8枚を並べる / ふつうの札をめくる(鳴らすたびに速さを ±5% 変える) |
+| `se-pk-kira-charge` → `se-pk-kira-open` | キラ。溜めは札を押した時に、めくれた瞬間に open。溜めの音は 0.1秒で小さくして止める(途中で押した時も同じ) |
+| `se-pk-alt-charge` → `se-pk-alt-open` | レアキラ。同じ |
+| `se-pk-result` | 結果 |
 
 ## 今ある効果音の一覧
 
