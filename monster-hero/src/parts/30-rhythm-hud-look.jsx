@@ -356,16 +356,17 @@ ${M}[data-hl-art="2"] [data-hl-jacket]::before{left:14%}${M}[data-hl-art="2"] [d
 ${wide}[data-hl-art="2"] [data-hl-jacket]{left:calc(1.6cqw + var(--mh-sa-left,0px));top:24.5cqh;width:9.4cqw;height:9.4cqw}
 /* ── マスモン: 足もとの板と光。体は動かさない(位置・大きさ・光だけ) ── */
 /* 層の決まり: 足もとの板・光・能力の札は、1つずつ小さな層にして曲の前から作っておく。まとめると、下の全画面の層にくっついて画面1枚ぶんの合成が毎コマ増える(12/22 に測って見つけた)。
-   光と札の出し入れは透明度だけ(取った瞬間に、塗り直しも層の作り直しも起こさない) */
+   光と札の出し入れは透明度だけ(取った瞬間に、塗り直しも層の作り直しも起こさない)。斜めの切り抜きは中の ::before へ掛ける(層そのものに掛けると、切り抜き用の層がもう1枚付く) */
 ${M} [data-rhythm-side-monster]{will-change:auto;opacity:1${X};animation:none${X};transform-origin:50% 100%}
 ${M} [data-rhythm-side-monster]:not([data-rhythm-side-active="1"]) :is([data-rhythm-side-monster-art],[data-hl-foot]){opacity:min(1,calc(var(--rhythm-side-opacity,.8)*1.25))}
 ${M} [data-rhythm-side-monster]::after{content:none${X}}
 ${M} [data-rhythm-side-monster-art]{position:relative;transform:none;transition:none${X};will-change:transform}
-${M} [data-hl-foot]{position:absolute;left:-8%;right:-8%;bottom:-7%;height:9%;background:rgba(5,4,23,.82);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);will-change:transform}
-${M} [data-hl-foot]::before{content:"";position:absolute;inset:0 0 56% 0;background:#8791b5}
+${M} [data-hl-foot]{position:absolute;left:-8%;right:-8%;bottom:-7%;height:9%;will-change:transform}
+${M} [data-hl-foot]::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--fc,#8791b5) 0 44%,rgba(5,4,23,.82) 44%);clip-path:polygon(9% 0,100% 0,91% 100%,0 100%)}
 ${M} [data-hl-glow]{position:absolute;left:-34%;right:-34%;bottom:-22%;height:52%;background:radial-gradient(50% 50% at 50% 62%,var(--mc,#67e8f9) 0,transparent 100%);opacity:0;will-change:opacity}
-${M} [data-hl-beam]{position:absolute;left:4%;right:4%;bottom:-3%;height:150%;background:linear-gradient(0deg,var(--mc,#67e8f9) 0,transparent 100%);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%);opacity:0;will-change:opacity}
-${M} [data-rhythm-side-phase="done"] [data-hl-foot]::before{background:var(--mc)}
+${M} [data-hl-beam]{position:absolute;left:4%;right:4%;bottom:-3%;height:150%;opacity:0;will-change:opacity}
+${M} [data-hl-beam]::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--mc,#67e8f9) 0,transparent 100%);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%)}
+${M} [data-rhythm-side-phase="done"] [data-hl-foot]{--fc:var(--mc)}
 ${M} [data-rhythm-side-phase="done"] [data-hl-glow]{opacity:.6}
 ${M} [data-rhythm-side-active="1"] [data-hl-glow],${M} [data-rhythm-side-hit="1"] [data-hl-glow]{opacity:1}
 ${M} [data-rhythm-side-active="1"] [data-hl-beam],${M} [data-rhythm-side-hit="1"] [data-hl-beam]{opacity:.6}
@@ -376,7 +377,8 @@ ${tall}[data-hl-step="big"][data-hl-mon="1"] :is(${mon(1)}){--hl-big:1.5;--hl-up
 ${tall}[data-hl-mon="1"] :is(${mon(1)},${mon(3)}),${wide}[data-hl-mon="1"] :is(${mon(1)},${mon(3)}){transform-origin:0 100%}${tall}[data-hl-mon="1"] :is(${mon(2)},${mon(4)}),${wide}[data-hl-mon="1"] :is(${mon(2)},${mon(4)}),${M}[data-hl-mon="2"] ${turn(0)}{transform-origin:100% 100%}
 ${M} [data-rhythm-side-monster][data-rhythm-side-hit="1"]{z-index:3;animation:mhHlStep 700ms cubic-bezier(.2,.8,.2,1) 1${X}}
 @keyframes mhHlStep{0%{transform:scale(1)}14%,66%{transform:translateY(var(--hl-up)) scale(var(--hl-big))}100%{transform:scale(1.13)}}
-${M} [data-hl-name]{position:absolute;z-index:9;left:50%;top:97%;opacity:0;will-change:transform,opacity;white-space:nowrap;font-weight:900;font-style:italic;font-size:17px;line-height:1;color:${ink};padding:5px 13px 5px 11px;background:var(--mc);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);transform:translateX(-50%)}
+${M} [data-hl-name]{position:absolute;z-index:9;left:50%;top:97%;opacity:0;will-change:transform,opacity;white-space:nowrap;font-weight:900;font-style:italic;font-size:17px;line-height:1;color:${ink};padding:5px 13px 5px 11px;transform:translateX(-50%)}
+${M} [data-hl-name]::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mc);clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 ${M} [data-rhythm-side-active="1"] [data-hl-name],${M} [data-rhythm-side-hit="1"] [data-hl-name]{opacity:1}
 ${M} [data-rhythm-side-hit="1"] [data-hl-name]{animation:mhHlTag 260ms cubic-bezier(.2,.9,.2,1) 1}
 @keyframes mhHlTag{from{transform:translateX(-50%) scaleX(.1)}60%{transform:translateX(-50%) scale(1.1)}}
