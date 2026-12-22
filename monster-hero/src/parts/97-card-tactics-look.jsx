@@ -243,6 +243,26 @@ const cardTacticIconHtml = (r, tier, big) => {
   return `<span class="tci${sub ? ' has-sub' : ''}${tier ? ' has-tier' : ''}">${Array.from({ length: n }, (_, k) => cardTacticPart(main, n === 1 ? 'm1' : `m${n} k${k}`, big)).join('')}${sub ? cardTacticPart(sub, 'sub', big) : ''}${mod ? cardTacticPart(CARD_TACTIC_MOD[mod], mod === '!' ? 'ban' : `mod ${CARD_TACTIC_MOD[mod]}`, big) : ''}${side ? cardTacticPart(side, `side ${side}`, big) : ''}</span>`;
 };
 const cardTacticIconFor = (card) => (CARD_TACTIC_ICON_READY ? cardTacticIconOf(card) : null);
+// アイコンの先読み。戦術カードの id の配列を渡すと、その大きい絵と一覧用の1枚を先に読む(パックを開ける画面が、めくる前に呼ぶ)
+//   返す値は、読み終わりを待つ約束(読めなくても必ず終わる)。同じ絵は1度だけ読み、読めなかった絵は次に呼んだ時に読み直す
+const cardTacticWarmed = new Map(); // パス → { im, done }。絵を持ち続けて、めくる時に読み直しにならないようにする
+const cardTacticIconWarm = (ids) => {
+  if (typeof Image !== 'function' || !homeRefreshOn() || !CARD_TACTIC_ICON_READY) return Promise.resolve();
+  const urls = new Set(CARD_TACTIC_ICON_SHEET ? [CARD_TACTIC_ICON_SHEET] : []);
+  (Array.isArray(ids) ? ids : []).map(cardTacticOf).filter(Boolean).forEach((c) => {
+    for (const m of cardTacticIconHtml(cardTacticIconFor(c), '', true).matchAll(/url\(([^)]+)\)/g)) urls.add(m[1]); // 実際に出す中身から拾うので、部品の組み合わせが変わってもずれない
+  });
+  return Promise.all([...urls].map((u) => {
+    if (!cardTacticWarmed.has(u)) {
+      const im = new Image();
+      im.decoding = 'async';
+      const done = new Promise((ok) => { im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(ok); im.onerror = () => { cardTacticWarmed.delete(u); ok(); }; });
+      cardTacticWarmed.set(u, { im, done });
+      im.src = u;
+    }
+    return cardTacticWarmed.get(u).done;
+  })).then(() => {});
+};
 // カードの中身(HTML の文字列)。同じカードは1度だけ作る。中身は決まった表の字だけで、書く時に必ず cardTacticEsc を通す
 //   一覧に100枚以上並ぶので、部品を1つずつ組み立てずに一度に入れる。texts … 'both'(幅は CSS が見る)/ 'line' / 'name' / 'none'(一覧で幅が分かっている時)
 const cardTacticInnerMemo = new Map();
