@@ -59,6 +59,7 @@ const DYE_V2_BLACK = Object.freeze({ h: 0, s: 0, vMin: 0.03, vMax: 0.2 });
 // つやの所(元の彩度が低い所)も、選んだ色の彩度のこの割合までは染める
 const DYE_V2_GLOSS_FLOOR = 0.6;
 // 部位ごとの染め方。gloss … 元の彩度に合わせて濃さに差をつける(値は「その部位の下から3〜4割め」の彩度)
+//   floor … つやの所の下限を、その部位だけ変える(書かなければ DYE_V2_GLOSS_FLOOR)
 //   shade … 影が明るさではなく彩度だけで塗られている部位のための影。元の彩度が from を超えた分 × k だけ暗くする(min より暗くはしない)。
 //           from の代わりに luma を書くと、見た目の明るさが luma より低い分 × k だけ暗くする
 // ★濃さ100%では、どの子のどの部位も選んだ色がいちばん濃く出るようにする(社長「基本マックス濃くして自分で調整できるようにして」)。
@@ -72,7 +73,7 @@ const DYE_V2_REGION_DYE = {
   // モッチー: 体とくちばしは、影が「明るさは同じで色だけ濃い」塗りなので、明るさだけを残す染め方では影が消えていた
   // (黒・白で染めると、体の明るさの幅が 11.6 → 0.8 / 0.3)。shade で、元の色が濃い所を暗くして影を残す。
   // from はその部位のいちばん広い所の彩度(体 0.18・くちばし 0.44)より少し上なので、広い面の色は変わらない
-  Mocchi: [{ gloss: 0.19, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }, { gloss: 0.19, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.19, shade: { from: 0.19, k: 1.1, min: 0.7 } }],
+  Mocchi: [{ gloss: 0.19, floor: 0.78, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }, { gloss: 0.19, floor: 0.78, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.19, floor: 0.78, shade: { from: 0.19, k: 1.1, min: 0.7 } }],
   // ウンディーネ: 髪も尾も影と光がどちらもいっぱいの青で塗られていて、染めると3部位とも影が消えていた。
   // luma はその部位のまんなかの明るさくらい。肌(水色)はこれより明るいので変わらない
   Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }, { shade: { luma: 0.72, k: 0.6, min: 0.7 } }, { shade: { luma: 0.8, k: 0.8, min: 0.75 } }],
@@ -130,7 +131,9 @@ const MASU_COLOR_KEEP = 'keep';
 const _colorOrNone = (c) => (c === MASU_COLOR_KEEP ? null : c);
 // マスクを元の細かさで読み、w×h の1画素ごとに、部位の割合(0〜255)を部位の数だけ返す。
 //   put(部位, Uint8ClampedArray) を部位ごとに呼ぶ(入れ物は使い回す。全部位ぶんを同時に持たない)。読めなければ false
-const _smoothExactMaskAlphas = async (url, w, h, count, src, put) => {
+//   from … 引き継ぎの表(DYE_V2_FALLBACK の1体ぶん)。同じ部位から分かれた部位どうしの境目では、先に塗る(番号が小さい)ほうを下まで敷く。
+//   敷かないと、同じ色で染めたときに、分けた所へ元の絵の色の細い線が見えた(モッチーの首・2026-12-22)
+const _smoothExactMaskAlphas = async (url, w, h, count, src, put, from = {}) => {
   try {
     const image = await new Promise((res, rej) => { const im = new window.Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
     const W = image.naturalWidth || image.width, H = image.naturalHeight || image.height;
@@ -155,7 +158,7 @@ const _smoothExactMaskAlphas = async (url, w, h, count, src, put) => {
       }
       return { at, near, sum };
     };
-    const ax = axis(W, w), ay = axis(H, h), covered = new Uint32Array(w * h), acc = new Uint32Array(w * h), alpha = new Uint8ClampedArray(w * h);
+    const ax = axis(W, w), ay = axis(H, h), covered = new Uint32Array(w * h), acc = new Uint32Array(w * h), laid = new Uint32Array(w * h), below = new Uint32Array(w * h), lower = new Uint32Array(w * h), alpha = new Uint8ClampedArray(w * h);
     const splat = (hit, out) => {
       for (let y = 0; y < H; y++) {
         const o0 = ay.at[y] * w, wy = ay.near[y];
@@ -170,16 +173,30 @@ const _smoothExactMaskAlphas = async (url, w, h, count, src, put) => {
     };
     splat((r) => r >= 0, covered);
     for (let k = 0; k < count; k++) {
+      if (k) for (let i = 0; i < lower.length; i++) lower[i] += acc[i]; // 先に塗った部位の割合の合計
       acc.fill(0);
       splat((r) => r === k, acc);
+      const root = (r) => (from[r] === undefined ? r : from[r]);
+      const kin = Array.from({ length: count }, (_, r) => r > k && root(r) === root(k));
+      const under = kin.some(Boolean);
+      if (under) { laid.set(acc); splat((r) => r >= 0 && kin[r], laid); }
+      below.fill(0);
+      if (Array.from({ length: k }, (_, r) => r).some((r) => root(r) === root(k))) splat((r) => r >= 0 && r < k && root(r) === root(k), below);
       for (let i = 0; i < alpha.length; i++) {
         alpha[i] = 0;
-        if (!acc[i] || src[i * 4 + 3] < 20) continue;
+        // 下へ敷くのは、自分の画素のとなり1つ先まで(絵を引き伸ばして描いたときにも、すき間が出ないように)
+        if (!(acc[i] || (under && (acc[i - 1] || acc[i + 1] || acc[i - w] || acc[i + w]))) || src[i * 4 + 3] < 20) continue;
         // 絵の外との境は、絵の透明度のほうでなめらかになっているので、染まる部位だけで割合を出す
         const all = src[i * 4 + 3] < 250 ? covered[i] : ax.sum[i % w] * ay.sum[(i / w) | 0];
-        const s = Math.min(1, acc[i] / Math.max(1, all));
-        // 重ねて描くので、割合のままだと境目に元の絵の色が残る。1−(1−割合)² にして残りを薄める
-        alpha[i] = Math.round(255 * s * (2 - s));
+        const s = Math.min(1, (under ? laid[i] : acc[i]) / Math.max(1, all));
+        if (!acc[i] && s < 0.95) continue; // となりの画素へ敷くのは、分かれた部位だけで埋まっている所だけ(ほかの部位へはみ出さない)
+        // 重ねて描くので、割合のままだと境目に元の絵の色が残る。となりの割合ぶん濃くして、残りを薄める。
+        //   下に同じ部位から分かれた部位が敷いてある分(kin)は、元の絵の色が見えないので濃くしない
+        //   先に塗った部位(low)との境目は半分だけ、あとで塗る部位(high)との境目は多めに濃くする。どちらも同じだけ濃くすると、あとの部位が太って見えた
+        const kin1 = below[i] / Math.max(1, all), low = Math.max(0, lower[i] / Math.max(1, all) - kin1);
+        const high = Math.max(0, covered[i] / Math.max(1, all) - s - kin1 - low);
+        const other = Math.max(0, 1 - s - kin1);
+        alpha[i] = Math.round(255 * Math.min(1, s + s * (other - low * 0.5) + s * high * (1 - s)));
       }
       put(k, alpha);
     }

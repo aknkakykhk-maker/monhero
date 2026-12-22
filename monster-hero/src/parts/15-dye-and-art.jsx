@@ -1072,7 +1072,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
               for (let i = 0; i < alpha.length; i++) id.data[i * 4 + 3] = alpha[i];
               srcCtx.putImageData(id, 0, 0);
               urls[k] = srcCanvas.toDataURL();
-            });
+            }, DYE_V2_FALLBACK[baseId]);
             if (ok && urls.length === regionDefs.length) { resolve(urls); return; }
           }
           const exactMask = exactMaskUrl
@@ -1291,7 +1291,7 @@ const _regionDyeSettingFor = (baseId, regionIdx) => {
   if (!v) return _NO_REGION_DYE;
   const one = Array.isArray(v) ? v[regionIdx || 0] : v;
   if (!one) return _NO_REGION_DYE;
-  return { gloss: one.gloss || false, sat: Number.isFinite(one.sat) ? one.sat : 1, shade: one.shade || null, floor: DYE_V2_ON ? DYE_V2_GLOSS_FLOOR : 0 };
+  return { gloss: one.gloss || false, sat: Number.isFinite(one.sat) ? one.sat : 1, shade: one.shade || null, floor: DYE_V2_ON ? (one.floor || DYE_V2_GLOSS_FLOOR) : 0 };
 };
 // ImageDataのピクセル配列(RGBA)を、指定した染色色idの狙った色相・彩度に置き換える(明度は元の陰影を保つ)
 const _recolorImageData = (data, colorId, baseId, regionIdx) => {

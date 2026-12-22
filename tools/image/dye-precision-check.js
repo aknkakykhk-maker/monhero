@@ -129,9 +129,13 @@ const measure = async (dye, images, baseId) => {
     opaque++;
     const want = approvedRegion(ap, o);
     let act = -1, cover = 0;
-    for (let r = 0; r < mp.length; r++) {
-      const c = mp[r][o + 3] / sa;
-      if (c > cover) { cover = c; act = r; }
+    // 部位は番号の順に重ねて塗るので、あとの部位に隠れた分を引いた「見える割合」で比べる
+    // (同じ部位から分かれた部位どうしは、先に塗るほうを境目の下まで敷いてある。15-dye-v2.jsx の _smoothExactMaskAlphas)
+    let left = 1;
+    for (let r = mp.length - 1; r >= 0; r--) {
+      const c = Math.min(1, mp[r][o + 3] / sa), seen = c * left;
+      left *= 1 - c;
+      if (seen >= cover && seen > 0) { cover = seen; act = r; }
     }
     if (want < 0) { if (cover >= COVER_MIN) bleed++; continue; }
     if (act !== want) { wrong++; continue; }

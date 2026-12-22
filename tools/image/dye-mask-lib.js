@@ -19,8 +19,9 @@ const labelMap = (srcData, maskDatas, W, H) => {
   const L = new Int8Array(W * H);
   for (let i = 0; i < W * H; i++) {
     if (srcData[i * 4 + 3] < 128) { L[i] = -2; continue; }
-    let best = -1, ba = 127;
-    for (let r = 0; r < maskDatas.length; r++) { const a = maskDatas[r][i * 4 + 3]; if (a > ba) { ba = a; best = r; } }
+    // 番号の順に重ねて塗るので、あとの部位に隠れた分を引いて、いちばん見える部位を選ぶ
+    let best = -1, ba = 127, left = 1;
+    for (let r = maskDatas.length - 1; r >= 0; r--) { const a = maskDatas[r][i * 4 + 3] * left; left *= 1 - maskDatas[r][i * 4 + 3] / 255; if (a >= ba && a > 127) { ba = a; best = r; } }
     L[i] = best;
   }
   return L;
