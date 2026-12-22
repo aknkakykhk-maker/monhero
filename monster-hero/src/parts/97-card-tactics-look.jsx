@@ -17,14 +17,19 @@ const CARD_TACTIC_TIER_UNIT = Object.freeze({ foeLife: '%', myLife: '%', selfLif
 const cardTacticTier = (card) => (typeof card.v === 'number' ? `${card.v}${CARD_TACTIC_TIER_UNIT[card.g] || ''}` : '');
 const cardTacticArtSrc = (card, big) => { const id = cardTacticArtOf(card); return id && CARD_TACTIC_ART_READY.includes(id) ? `images/card-tactics/${big ? 'l' : 's'}/${id}.webp` : null; };
 
+// カードの外の形(種類ごと)。値はカードの箱(5:7)に対する割合なので、同じ大きさの箱にそのまま clip-path で使える。
+//   パックで後ろから光らせる時(87-card-pack-stone)も、ここを読む。形を変える時はここだけ直す
+const CARD_TACTIC_SHAPE = Object.freeze({
+  cond: 'polygon(0 3%,3% 0,92% 0,95% 3%,95% 43%,100% 50%,95% 57%,95% 97%,92% 100%,3% 100%,0 97%)',
+  base: 'polygon(0 3.5%,30% 3.5%,37% 0,63% 0,70% 3.5%,100% 3.5%,100% 96.5%,70% 96.5%,63% 100%,37% 100%,30% 96.5%,0 96.5%)',
+  breeder: 'polygon(0 14%,3% 7%,9% 2%,18% 0,82% 0,91% 2%,97% 7%,100% 14%,100% 97%,97% 100%,3% 100%,0 97%,0 57%,5% 50%,0 43%)',
+  monster: 'polygon(0 9%,10% 0,90% 0,100% 9%,100% 91%,90% 100%,10% 100%,0 91%,0 57%,5% 50%,0 43%)',
+});
 const CARD_TACTIC_LOOK_CSS = `
 .tcc{--rim:linear-gradient(150deg,#b9c4ba,#76857b 30%,#4c5850 60%,#98a59b);--rw:4.2%;position:relative;display:block;width:100%;aspect-ratio:5/7;text-align:left;color:#fff;background:none;border:0;padding:0}
 .tcc[data-r="R"]{--rim:linear-gradient(150deg,#f2f8ff,#86a5cc 18%,#36557f 40%,#dcebff 52%,#5c7fae 72%,#24436e 88%,#cfe2fb)}
 .tcc[data-r="SR"]{--rim:linear-gradient(150deg,#fff6c9,#e8ae3a 16%,#8e5a12 34%,#ffe89a 47%,#f08bd0 58%,#8ab8ff 68%,#8ff0c0 77%,#ffe27a 88%,#a86c1a);--rw:5.2%}
-.tcc[data-c="cond"]{--sh:polygon(0 3%,3% 0,92% 0,95% 3%,95% 43%,100% 50%,95% 57%,95% 97%,92% 100%,3% 100%,0 97%)}
-.tcc:is([data-c="monster"],[data-c="breeder"]){--sh:polygon(0 9%,10% 0,90% 0,100% 9%,100% 91%,90% 100%,10% 100%,0 91%,0 57%,5% 50%,0 43%)}
-.tcc[data-c="breeder"]{--sh:polygon(0 14%,3% 7%,9% 2%,18% 0,82% 0,91% 2%,97% 7%,100% 14%,100% 97%,97% 100%,3% 100%,0 97%,0 57%,5% 50%,0 43%)}
-.tcc[data-c="base"]{--sh:polygon(0 3.5%,30% 3.5%,37% 0,63% 0,70% 3.5%,100% 3.5%,100% 96.5%,70% 96.5%,63% 100%,37% 100%,30% 96.5%,0 96.5%)}
+${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:${sh}}`).join('\n')}
 .tcc-rim,.tcc-in{position:absolute;clip-path:var(--sh)}
 .tcc-rim{inset:0;background:url("images/home-refresh/ui/stone.webp") 0 0/180px,var(--rim)}
 .tcc-in{inset:calc(var(--rw)*.74) var(--rw);display:flex;flex-direction:column;container-type:inline-size;background:url("images/home-refresh/ui/stone.webp") 30px 20px/200px,linear-gradient(var(--m),var(--d) 74%)}
