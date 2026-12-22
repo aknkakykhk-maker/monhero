@@ -38,11 +38,11 @@
     async open(sc) {
       if (root) root.unmount(); document.querySelectorAll('body > [data-battle-fx-renew],body > .spm').forEach((e) => e.remove());
       S = sc; seen = new Map(); fired = 0; await this.loadMon(sc.file); if (sc.file2) await this.loadMon(sc.file2);
-      const cam = q('#fb-cam'); cam.className = ''; cam.style.transform = ''; cam.innerHTML = this.dom.split('images/monster-battle/tiger.png').join(`images/monster-battle/${sc.file}.png`).split('ライガー').join(sc.name).split('ひっかき').join(sc.card || sc.skill).split('ギガレイ').join('必殺技');
+      const cam = q('#fb-cam'); cam.className = ''; cam.style.transform = ''; cam.innerHTML = this.dom.split('images/monster-battle/tiger.png').join(`images/monster-battle/${sc.file}.png`).split('ライガー').join(sc.name).split('ひっかき').join(sc.card || sc.skill).split('ギガレイ').join('必殺技').split('イナリ').join(sc.foe ? sc.foe[1] : 'イナリ'); if (sc.foe) cam.querySelectorAll('img[src*="enemies/inari"]').forEach((e) => { e.removeAttribute('srcset'); e.src = `images/enemies/${sc.foe[0]}.png`; });
       await Promise.all([...cam.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
       cam.querySelectorAll('[data-enemy-fx-chips]').forEach((e) => e.remove());
       cam.querySelectorAll('[data-tactics-party-slot] *').forEach(() => {});
-      el = { cam, ring: q('[data-attack-target]'), img: q('[data-attack-target] img[alt="イナリ"]'), slot: q('[data-slot-index="0"]'), slotImg: q('[data-tactics-attack-image="0"]'), idle: q('[data-tactics-attack-image="0"] > *'),
+      el = { cam, ring: q('[data-attack-target]'), img: q(`[data-attack-target] img[alt="${sc.foe ? sc.foe[1] : 'イナリ'}"]`), slot: q('[data-slot-index="0"]'), slotImg: q('[data-tactics-attack-image="0"]'), idle: q('[data-tactics-attack-image="0"] > *'),
         pops: q('[data-enemy-popup-grid]'), hpT: q('[data-enemy-hp-text]'), hpB: q('[data-enemy-hpbar] > div'), feel: q('[data-battle-hit-feel]'), field: q('[data-battle-speed]'), top: cam.querySelector('.relative.z-10') };
       el.pops.innerHTML = ''; el.feelHost = el.feel.parentElement; el.feel.remove();
       el.pops.parentElement.style.zIndex = 6460;
