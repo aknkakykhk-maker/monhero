@@ -14731,11 +14731,12 @@ const rhythmEclipseViewOn=settings=>rhythmEclipseOn(settings)&&settings?.eclipse
 //   重なり … 地上の物は、空中の面の下にある間は少し沈み、手前のふちの下をくぐって出てくる(空中の面の手前を厚くし、下の床に影の帯を置く)
 //   形 … 地上のノーツは床に寝た板、空中のノーツは厚みのある塊。質感は月蝕の板と同じ(社長「ノーツ自体の綺麗さは月蝕を参考にしたいね」)
 // ノーツの位置・幅・速さ・押す範囲・判定・点は変えない。空中ノーツの無い譜面では、何も変えない。
-// 公開の印。傾く段(SINGULARITY)と同じ時に true にする。それまでは、デバッグの切り替え(下のキー)を入れた端末だけで出る
+// 公開の印。傾く段(SINGULARITY)と同じ時に true にする。それまでは、デバッグ設定の「見やすい視点」を入にした端末だけで出る
 const RHYTHM_CLEAR_VIEW_RELEASE=false;
-const RHYTHM_CLEAR_VIEW_KEY='mh_rhythm_easy_view_proto_v1';
-const rhythmClearViewPreference=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_CLEAR_VIEW_KEY)==='on'?'on':'';}catch(e){return '';}};
-const rhythmClearViewActive=()=>RHYTHM_CLEAR_VIEW_RELEASE||rhythmClearViewPreference()==='on';
+const rhythmClearViewActive=()=>{
+  if(RHYTHM_CLEAR_VIEW_RELEASE)return true;
+  try{return typeof localStorage!=='undefined'&&localStorage.getItem('mh_rhythm_easy_view_proto_v1')==='on';}catch(e){return false;}
+};
 // この演奏(鑑賞・観戦も)をどの視点で描くか。演奏画面と観戦は、設定を直に見ずにここを通す。
 //   tilt … 道が左右へ傾く / view … 道を見る高さと向きが動く / clear … 見やすい視点の手がかり(重なりと形)を付ける
 //   dynamic … 道が動く段(HELL の上)で遊んでいるとき。手がかりはそのままで、道だけが動く
