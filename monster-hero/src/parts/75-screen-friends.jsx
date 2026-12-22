@@ -202,7 +202,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const url = resolveIconUrl ? resolveIconUrl(look.icon) : null;
     return url
       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。枠のある人だけ大きく見えて名前や時刻にかぶらないように(2026-10-21 社長「フレームのサイズ感微妙？」)
-      ? <ProfileAvatar src={url} id={look.icon} frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
+      ? (homeRefreshOn() ? <RfbAvatar px={sizeClass === 'h-full w-full' ? 280 : 150} src={url} id={look.icon} frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}/> : <ProfileAvatar src={url} id={look.icon} frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}/>)
       : <ProfileAvatar frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}
           fallback={<span className={`flex h-full w-full items-center justify-center rounded-full bg-slate-800 ${emojiClass}`}>👤</span>}/>;
   };
@@ -310,9 +310,9 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       : phase === 'noid' ? ['この端末ではフレンドを使えません', 'セーブデータを保存できる状態で開いてください']
       : ['フレンドを読み込めませんでした', '通信を確かめて、もう1度開いてください'];
     return (
-      <div data-mh-screen data-friends-phase={phase} className={SCREEN_SHELL_CLASS}>
+      <div data-mh-screen data-rfb={homeRefreshOn() ? 'friends' : undefined} data-friends-phase={phase} className={SCREEN_SHELL_CLASS}>
         <ScreenHead title="フレンド" accent="text-pink-300" onBack={onBack} backLabel="プロフィールへ戻る"/>
-        <ScreenEmpty emoji={phase === 'loading' ? '⏳' : '🤝'} lines={lines}
+        <ScreenEmpty emoji={homeRefreshOn() ? <GameMark id={phase === 'loading' ? 'rest' : 'friend'} size={44}/> : phase === 'loading' ? '⏳' : '🤝'} lines={lines}
           action={phase === 'error' ? <button type="button" onClick={() => { setPhase('loading'); reload(); }} className={`${btn} w-full border-white/20 bg-slate-800 text-slate-200`}>もう1度読み込む</button> : null}/>
       </div>
     );
@@ -323,7 +323,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const look = lookOf(selected.otherId);
     const entry = summary.entry;
     return (
-      <div data-mh-screen data-friends-profile className={SCREEN_SHELL_CLASS}>
+      <div data-mh-screen data-rfb={homeRefreshOn() ? 'friends' : undefined} data-friends-profile className={SCREEN_SHELL_CLASS}>
         <ScreenHead title="フレンドのプロフィール" accent="text-pink-300" onBack={() => setSelected(null)} backLabel="フレンド一覧へ戻る"/>
         <div className={`${SCREEN_LIST_CLASS} pb-4`}>
           {noticeBox}
@@ -349,9 +349,16 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               <div className="min-w-0"><dt className="text-[9px] font-bold text-slate-400">{label}</dt>
                 <dd className={`truncate text-sm font-black ${color}`}>{value}</dd>
                 {sub ? <dd className="truncate text-[9px] font-bold text-slate-500">{sub}</dd> : null}</div>);
+            const buddy = homeRefreshOn();
             return (<>
-              <div className={`${SCREEN_PANEL_CLASS} flex flex-col items-center gap-2 py-5 text-center`}>
-                {avatar(selected.otherId, 'h-20 w-20', 'text-4xl')}
+              {buddy && <section className="rfb-me-card rfb-buddy">
+                <img className="bg" src="images/home-refresh/home/profile-stage.webp" alt="" draggable={false}/>
+                <div className="rfb-me-stage"><span className="rfb-me-face">{avatar(selected.otherId, 'h-full w-full', 'text-4xl')}</span>
+                  <span className={`rfb-me-mon${favBase ? '' : ' none'}`}>{favBase ? <RfbArt src={favBase.imgUrl || favBase.iconUrl} maxHeight={120} className="mon"/> : <GameMark id="paw" size={54}/>}
+                    <span className="plate"><small>好きなモンスター</small>{favBase ? <><b>{fav.name || favBase.name}</b><em><GameMark id="bond" size={13}/>絆Lv.{Number(fav.bondLevel) || '—'}</em></> : <b>まだ<wbr/>選んでいません</b>}</span></span></div>
+              </section>}
+              <div className={`${SCREEN_PANEL_CLASS} flex flex-col items-center gap-2 text-center ${buddy ? 'rfb-buddy-name' : 'py-5'}`}>
+                {!buddy && avatar(selected.otherId, 'h-20 w-20', 'text-4xl')}
                 <b className="max-w-full truncate text-lg font-black text-white">{look.userName}</b>
                 <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`text-[11px] font-black ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{(seen.long || seen.text)}</span>
                 {seen.sub ? <span data-friend-presence-sub className="text-[10px] font-bold text-slate-400">{seen.sub}</span> : null}
@@ -366,7 +373,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                   </div>
                 ) : (
                   <button type="button" data-friend-note-edit onClick={() => setNoteEdit({ id: selected.otherId, text: notes[selected.otherId] || '' })}
-                    className="max-w-full truncate rounded-full border border-amber-400/40 bg-amber-950/30 px-3 py-1 text-[11px] font-black text-amber-200 active:scale-95">📝 {notes[selected.otherId] || 'メモを書く（自分だけに見えます）'}</button>
+                    className="max-w-full truncate rounded-full border border-amber-400/40 bg-amber-950/30 px-3 py-1 text-[11px] font-black text-amber-200 active:scale-95">{buddy ? '' : '📝 '}{notes[selected.otherId] || 'メモを書く（自分だけに見えます）'}</button>
                 )}
               </div>
               {/* 見せる札(2026-10-29 社長が案Bを選んだ)。自分のプロフィールと同じ形で、好きなモンスターとバトルカードのデッキを横に2枚。
@@ -377,7 +384,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                   <small className="text-[10px] font-black text-amber-300">好きなモンスター</small>
                   {!favBase && <p className="text-[11px] font-bold text-slate-400">まだ選んでいません</p>}
                   {favBase && (<>
-                    {favFace ? <ProfileAvatar src={favFace.src} id={favFace.id} className="h-14 w-14 shrink-0"/> : <span className="flex h-14 w-14 shrink-0 items-center justify-center text-3xl">❓</span>}
+                    {buddy ? null : favFace ? <ProfileAvatar src={favFace.src} id={favFace.id} className="h-14 w-14 shrink-0"/> : <span className="flex h-14 w-14 shrink-0 items-center justify-center text-3xl">❓</span>}
                     <b className="block w-full break-words text-[13px] font-black leading-tight text-white">{fav.name || favBase.name}</b>
                     <small className="block text-[10px] font-bold text-pink-300">絆Lv.{Number(fav.bondLevel) || '—'}{fav.power ? `　総合力 ${Number(fav.power).toLocaleString()}` : ''}</small>
                     {fav.detail && typeof onOpenMonsterDetail === 'function' && (
@@ -431,7 +438,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                     {rows.length === 0 && <p className="px-1 py-4 text-center text-[11px] font-bold text-slate-500">まだバトルの記録がありません</p>}
                     {rows.map((e) => (
                       <div key={e.id} className={`${SCREEN_PANEL_FLAT_CLASS} flex items-center gap-2`}>
-                        <span className="text-xl" aria-hidden="true">{labels[e.id].emoji}</span>
+                        {homeRefreshOn() ? <GameMark id={RFB_MODE_MARK(e.id)} size={24}/> : <span className="text-xl" aria-hidden="true">{labels[e.id].emoji}</span>}
                         <b className="min-w-0 flex-1 truncate text-[12px] font-black text-white">{labels[e.id].label}</b>
                         <strong className="shrink-0 text-[13px] font-black text-amber-200">{e.k === 'w' ? `WAVE ${e.v.toLocaleString()}` : `${e.v.toLocaleString()} pt`}</strong>
                       </div>))}
@@ -515,6 +522,21 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   const onlineCount = arranged.filter((row) => row.online).length;
   const person = (view, right, extra = null) => {
     const look = lookOf(view.otherId);
+    if (homeRefreshOn()) {
+      const sum = summaries[view.otherId], seen = friendsPresenceText(sum ? sum.place : null, Math.max(sum ? sum.updatedAt : 0, look.lastSeenAt || 0), now, sum ? sum.records : null);
+      const mon = extra && sum && sum.favorite ? ALL_PLAYER_MONSTERS[sum.favorite.monsterId] : null;
+      return (
+        <div key={view.otherId} {...(extra || {})} className={`rfb-person flex items-center${extra ? ' cursor-pointer' : ''}`}>
+          <span className={`rfb-face${seen.online ? ' on' : ''}`}>{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
+          <div className="rfb-who"><b>{look.userName}</b>
+            {notes[view.otherId] ? <small data-friend-note-label className="block truncate font-bold text-amber-200">{notes[view.otherId]}</small> : null}
+            <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{seen.text}</span>
+            {seen.sub ? <small data-friend-presence-sub className="block truncate font-bold text-slate-400">{seen.sub}</small> : null}</div>
+          {mon && <span className="rfb-fav" aria-hidden="true"><RfbArt src={monsterSmallIconUrl(mon)} maxHeight={50}/></span>}
+          {right}
+        </div>
+      );
+    }
     return (
       <div key={view.otherId} {...(extra || {})} className={`${SCREEN_PANEL_FLAT_CLASS} flex items-center gap-2 ${extra ? 'cursor-pointer active:scale-[.99]' : ''}`}>
         {/* 行の高さ(62px)を変えずに 52px へ(上下の余白へ少しかぶせる・2026-12-20 社長「けっこうスペースあいてるから」) */}
@@ -534,14 +556,14 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     );
   };
   return (
-    <div data-mh-screen data-friends-phase="ready" className={SCREEN_SHELL_CLASS}>
+    <div data-mh-screen data-rfb={homeRefreshOn() ? 'friends' : undefined} data-friends-phase="ready" className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="フレンド" accent="text-pink-300" onBack={onBack} backLabel="プロフィールへ戻る"/>
       <div className="mb-2 shrink-0"><AssistantBubble scene="friends" compact/></div>
       <ScreenTabs items={tabs} value={tab} onChange={(id) => { setTab(id); setNotice(null); }}/>
       <div ref={listScrollRef} className={`${SCREEN_LIST_CLASS} pb-4`}>
         {noticeBox}
         {tab === 'friends' && (groups.friends.length === 0
-          ? <ScreenEmpty emoji="🤝" lines={['まだフレンドがいません', '「追加」から、フレンドコードで申請してみましょう']}
+          ? <ScreenEmpty emoji={homeRefreshOn() ? <GameMark id="friend" size={44}/> : '🤝'} lines={['まだフレンドがいません', '「追加」から、フレンドコードで申請してみましょう']}
               action={<button type="button" onClick={() => setTab('add')} className={`${btn} w-full border-pink-400/60 bg-pink-500/20 text-pink-100`}>フレンドを追加する</button>}/>
           : <div className="flex flex-col gap-2">
               {groups.friends.length >= 6 && (
@@ -559,7 +581,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                   <button type="button" data-friend-star={row.favorite ? 'on' : 'off'} aria-pressed={row.favorite} aria-label={row.favorite ? 'お気に入りをやめる' : 'お気に入りにする'}
                     onClick={(event) => { event.stopPropagation(); toggleFavorite(row.view.otherId); }}
                     className={`flex h-11 w-11 items-center justify-center rounded-xl border text-lg active:scale-90 ${row.favorite ? 'border-amber-400/70 bg-amber-500/20 text-amber-300' : 'border-white/15 bg-black/30 text-slate-500'}`}>{row.favorite ? '★' : '☆'}</button>
-                  <span aria-hidden="true" className="text-slate-500">›</span>
+                  {!homeRefreshOn() && <span aria-hidden="true" className="text-slate-500">›</span>}
                 </div>),
                 { role: 'button', tabIndex: 0, 'data-friend-row': row.view.otherId, onClick: () => openProfile(row.view),
                   onKeyDown: (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openProfile(row.view); } } }))}

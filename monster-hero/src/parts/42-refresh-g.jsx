@@ -17,6 +17,8 @@ const refreshGCss = () => { const RG = rgRoot(); return `
 /* ==== 石の色: カードの画面は全部、藍色(2026-12-22 社長。売り場 = 87-card-pack-stone.jsx と同じ色)。金の縁・石の模様はほかの画面と同じ ==== */
 ${RG}{--mh-bg:#0f1c2c;--mh-surface:#2c4663;--mh-surface-low:#142235;--mh-border:#3a516b;--mh-muted:#c8d6e6;--rf-line:#4d6784;--rf-cell:#142235;--rf-panel:#2c4663;--rf-deep:#0b1420;--rf-sub:#c8d6e6}
 ${RG} .mh-screen-shell.mh-screen-shell{background:radial-gradient(120% 46% at 50% 0,#4b77a28c,#0000 70%),linear-gradient(#0b1522a6,#070d17d9),var(--rf-st,none) 0 0/240px,#1a2c42}
+/* 時間帯の色(44-time-of-day。夕方は橙を画面の根に重ねる)は、藍色と混ざって灰色に見えるので、カードの画面では外す */
+${RG} :is(.mh-screen-shell,.mhms-stage[data-card-refresh]){box-shadow:none!important}
 ${RG} .mh-screen-shell.mh-screen-shell>.mh-screen-head.mh-screen-head{background:${rfStone('#28425f', 40, 10, '#0000')};border-color:#e0ad45}
 /* 札の形の切り替え(role=tab で、共通のタブの部品でない所) */
 ${RG} [role="tablist"]>[role="tab"]:not(.mh-tab){min-height:44px;border:2px solid transparent;border-radius:9px;font-size:13px;white-space:nowrap;color:#a9bacd;background:linear-gradient(#0006,#0000 45%),#141f30!important;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3a516b}
@@ -69,7 +71,7 @@ ${RF_H} .mhms-stage[data-card-refresh]{background:linear-gradient(#0b1522a6,#070
 /* 対戦 = 金の石の1枚 / デッキ・マーケット = 実物がのぞく石 / 残り = 円盤 */
 .rg-battle{position:relative;display:flex;width:100%;min-height:62px;align-items:center;justify-content:center;gap:14px;border:3px solid transparent;border-radius:14px;background:${rfStone('#e2b048', 20, 70)};color:#2f1b02;font-size:24px;font-weight:900;letter-spacing:.16em;text-shadow:0 1px 0 #fff8;box-shadow:inset 0 0 0 1.5px #6b430f6b,0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f}
 .rg-battle>span{padding-left:.16em}
-.rg-battle>i{display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 22px #1c100494,0 0 0 2px #6b430f,0 1px 0 2px #fff6}
+.rg-battle>i{display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;background:${RF_DISC} 50% 50%/102% no-repeat;box-shadow:inset 0 0 0 22px #1c100494,0 0 0 2px #6b430f,0 1px 0 2px #fff6}
 .rg-battle>i:last-child{transform:scaleX(-1)}
 .rg-battle:disabled{opacity:.5}
 .rg-battle:enabled:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #0007,0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #6b430f}
@@ -79,7 +81,7 @@ ${RF_H} .mhms-stage[data-card-refresh]{background:linear-gradient(#0b1522a6,#070
 .rg-tile>img:last-child{right:5px;transform:rotate(8deg)}
 .rg-tile:enabled:active{transform:translateY(3px);box-shadow:inset 0 2px 5px #0008,0 0 0 1.5px #0a0d0c}
 .rg-medal{display:flex;min-width:0;min-height:66px;flex-direction:column;align-items:center;gap:3px;color:#fff3d6;font-size:11px;font-weight:900;line-height:1.2;white-space:nowrap;text-shadow:0 1px 2px #000}
-.rg-medal>i{display:flex;width:48px;height:48px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 24px #0b142066,0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c,0 5px 0 2px #3b2a12;font-style:normal;font-size:24px;color:#ffd96a}
+.rg-medal>i{display:flex;width:48px;height:48px;align-items:center;justify-content:center;border-radius:50%;background:${RF_DISC} 50% 50%/102% no-repeat;box-shadow:inset 0 0 0 24px #0b142066,0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c,0 5px 0 2px #3b2a12;font-style:normal;font-size:24px;color:#ffd96a}
 .rg-medal:active>i{transform:translateY(3px);box-shadow:inset 0 0 0 24px #0b142099,0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c}
 [data-card-refresh] [data-card-top-menu]{padding:12px 12px 10px}
 [data-card-refresh] [data-card-top-menu]>*+*{margin-top:12px}
@@ -146,7 +148,7 @@ ${rgTiny(`R .rg-cards{--w:min(29cqh,24cqw)}R .rg-foe{left:0;height:44cqh}R .rg-t
 .rg-door.side>.art>:is(img,canvas){width:48px;height:auto;border-radius:4px;box-shadow:0 0 0 1px #0a0d0c,0 3px 5px #000a}
 .rg-door.side>.art>:is(img,canvas)+*{margin-left:-14px}
 .rg-door.side>.art.vs>:first-child{transform:rotate(-8deg)}.rg-door.side>.art.vs>:last-child{margin-left:-6px;transform:rotate(8deg)}
-.rg-door.side>.art>i{display:flex;width:62px;height:62px;align-items:center;justify-content:center;border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/116% no-repeat;box-shadow:inset 0 0 0 31px #0b142066,0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c}
+.rg-door.side>.art>i{display:flex;width:62px;height:62px;align-items:center;justify-content:center;border-radius:50%;background:${RF_DISC} 50% 50%/102% no-repeat;box-shadow:inset 0 0 0 31px #0b142066,0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c}
 .rg-door.side:nth-child(3n+2){background-position:0 0,130px 90px,0 0,0 0}.rg-door.side:nth-child(3n){background-position:0 0,220px 170px,0 0,0 0}
 @media(max-width:359px){.rg-door b{font-size:17px}.rg-door.free>.faces>:is(img,canvas){width:50px;height:50px}.rg-door.side{min-height:72px}.rg-mode{gap:11px}}
 ${rfLand(`R .rg-mode{display:grid;grid-template-columns:1.1fr 1fr;grid-auto-rows:minmax(72px,1fr);gap:12px;min-height:100%}R .rg-door.free{grid-row:1/span var(--n,3);height:auto;min-height:200px}R .rg-door.side{min-height:72px;padding:6px 12px}R .rg-door.side>.art>:is(img,canvas){width:42px}`)}
@@ -231,7 +233,7 @@ ${RG} [data-card-battle] [data-card-guts-of]:not(.ring-4){border-color:#e0ad45;c
 ${RG} [data-card-battle] [data-card-guts-of]+button{position:relative;padding-left:20px;background:linear-gradient(#8da0b5,#8da0b5) 7px 50%/7px 11px no-repeat,linear-gradient(#e8eef5,#e8eef5) 5px 50%/11px 16px no-repeat,var(--tray)}
 ${RG} [data-card-battle] [data-card-guts-of]+button::after{content:"";position:absolute;inset:-12px -3px}
 /* 真ん中の紋: 番の色で光る。知らせの帯・札が出ている間は隠す(後ろで半分だけ見えないように) */
-${RG} [data-card-vs-mark]{display:grid;width:66px;height:66px;place-items:center;border-radius:50%;font-size:21px;font-style:normal;color:#f3e2b4;background:radial-gradient(circle,#0a1712e6 0 52%,#6b430f 53% 56%,#1d3a2ce6 57% 70%);box-shadow:0 0 0 2px #e0ad45,0 0 0 4px #0a0d0c,0 4px 6px 3px #0008;text-shadow:0 -1px 0 #000;transition:opacity .15s}
+${RG} [data-card-vs-mark]{display:grid;width:66px;height:66px;place-items:center;border-radius:50%;font-size:21px;font-style:normal;color:#f3e2b4;background:linear-gradient(#1c100473,#1c100473),${RF_DISC} 50% 50%/102% no-repeat;box-shadow:0 0 0 2px #e0ad45,0 0 0 4px #0a0d0c,0 4px 6px 3px #0008;text-shadow:0 -1px 0 #000;transition:opacity .15s}
 ${RG} [data-rg-phase="foe"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ff8d7a,0 0 0 4px #0a0d0c,0 0 18px 6px #ff5a4699}
 ${RG} [data-rg-phase="me"] [data-card-vs-mark]{box-shadow:0 0 0 2px #ffd96a,0 0 0 4px #0a0d0c,0 0 18px 6px #ffb52e80}
 ${RG} [data-rg-phase="guard"] [data-card-vs-mark]{box-shadow:0 0 0 2px #a8e2ff,0 0 0 4px #0a0d0c,0 0 18px 6px #45b8ff99}
