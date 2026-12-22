@@ -903,6 +903,8 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
   // 2026-10-26 から、色相ルール・埋め込み部位マップで分けていた子も、境目を絵の線へ寄せ直した配信マスクで染める
   // (tools/image/refine-dye-mask.js。分け方は前と同じ)。配信マスクは下の色相ルール・埋め込み部位マップより優先される
   Undine:UNDINE_DYE_MASK, Tiger:TIGER_DYE_MASK, Suezo:SUEZO_DYE_MASK, Golem:GOLEM_DYE_MASK, Pixie:PIXIE_DYE_MASK,
+  // ミーア(2026-12-22): 前は幅256の部位マップを広げて使っていて、帯の三角の模様や靴ひもが段々だった
+  Mia:MIA_DYE_MASK,
   // キュービ・オリヒメ(2026-10-27・案の段階・5部位)
   Kyubi:KYUBI_DYE_MASK, Orihime:ORIHIME_DYE_MASK });
 // 絵が2枚ある種族の、絵ごとのマスク(2026-12-19 フロリエル・公開の印の内側)。[絵, その絵のマスク] を並べ、'*' はほかの絵すべて。
@@ -1218,6 +1220,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
 //           絵によっては同じ色でも色が乗りすぎて重く見えるので、その調整に使う。
 //   shade … 影が明るさではなく彩度だけで塗られている部位のための影。元の彩度が from を超えた分 × k だけ暗くする
 //           (min より暗くはしない)。書かない部位は今までと1画素も変わらない。
+//           from の代わりに luma を書くと、見た目の明るさが luma より低い分 × k だけ暗くする
+//           (青のように、影も光も彩度がいっぱいの色で塗られている絵向け)。
 // 値はモンスターごとに1つ書けば全部位に、配列で書けば部位ごとに効く(並びは MASU_COLOR_REGION_HUES と同じ)。
 //
 // 部位ごとに書き分けられるようにしているのは、白い部分にまったく色が入らなくなるため。
@@ -1237,6 +1241,9 @@ const MASU_COLOR_REGION_DYE = {
   // (黒・白で染めると、体の明るさの幅が 11.6 → 0.8 / 0.3)。shade で、元の色が濃い所を暗くして影を残す。
   // from はその部位のいちばん広い所の彩度(体 0.18・くちばし 0.44)より少し上なので、広い面の色は変わらない
   Mocchi: [{ gloss: 0.22, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }],
+  // ウンディーネ: 髪も尾も影と光がどちらもいっぱいの青で塗られていて、染めると3部位とも影が消えていた。
+  // luma はその部位のまんなかの明るさくらい。肌(水色)はこれより明るいので変わらない
+  Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }],
   // 近日公開予定の2体(2026-09-28・ユーザー指示「染色はこのゲームの重要な部分だから本気で仕上げて」)。
   // gloss の値は、その部位の元の絵の彩度の中央値〜上のほう(濃い所)に合わせた。濃い所は選んだ色になり、
   // 髪のハイライト・カエルのツヤ・淡い緑のドレスのように元が淡い所は淡いまま残るので、立体感が消えない
@@ -1312,7 +1319,9 @@ const _recolorPixels = (data, t, gloss, sat, shade) => {
   for (let i = 0; i < data.length; i += 4) {
     if (data[i+3] < 10) continue;
     const [, ss, vv] = _rgbToHsv(data[i], data[i+1], data[i+2]);
-    const dim = shade ? Math.max(shade.min, 1 - shade.k * Math.max(0, ss - shade.from)) : 1;
+    const dim = !shade ? 1 : Math.max(shade.min, 1 - shade.k * (shade.luma
+      ? Math.max(0, 1 - (data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114) / 255 / shade.luma)
+      : Math.max(0, ss - shade.from)));
     const newV = t.vMin + (t.vMax - t.vMin) * vv * dim;
     const newS = gloss ? targetS * Math.min(1, ss / satRef) : targetS;
     const [r, g, b] = _hsvToRgb(t.h, newS, newV);
@@ -1450,7 +1459,7 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   // 染め方は部位ごとに変えられるので、その設定もキーへ入れる。部位が違っても
   // 設定が同じなら同じ画像を使い回すので、書き分けていないモンスターの負荷は変わらない。
   const dye = _regionDyeSettingFor(baseId, regionIdx);
-  const cacheKey = baseId + '::' + dye.gloss + '/' + dye.sat + (dye.shade ? '/' + dye.shade.from + '-' + dye.shade.k + '-' + dye.shade.min : '') + '::' + imgUrl + '::' + colorId;
+  const cacheKey = baseId + '::' + dye.gloss + '/' + dye.sat + (dye.shade ? '/' + (dye.shade.luma ? 'L' + dye.shade.luma : dye.shade.from) + '-' + dye.shade.k + '-' + dye.shade.min : '') + '::' + imgUrl + '::' + colorId;
   const cached = _dyeRecolorCacheGet(cacheKey);
   if (cached) return cached;
   const promise = new Promise((resolve) => {
