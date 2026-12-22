@@ -15,7 +15,9 @@
 const fs=require('fs'),path=require('path');
 const {shapeOf}=require('./rhythm-chart-yardstick.js');
 const BEAM=140,USE_SPAN=24;   // USE_SPAN … 置き場所の片寄りを見る長さ(ノーツ数)
-const W=Object.freeze({contour:.75,contourFlat:.45,height:.09,drumPlace:.16,named:.3,stair:-.75,trillLong:.45,repeat:.3,alternate:.4,run:.5,spread:.34,wide:.16,size:.15,center:.2,cross:1.6,keep:.03,zone:.55,jump:.9,stay:.3});
+const WEIGHTS=Object.freeze({contour:.75,contourFlat:.45,height:.09,drumPlace:.16,named:.3,stair:-.75,trillLong:.45,repeat:.3,alternate:.4,run:.5,spread:.34,wide:.16,size:.15,center:.2,cross:1.6,keep:.03,zone:.55,jump:.9,stay:.3});
+// 左右の動きの大きさ(--move small|now|big)。2026-12-22 社長「3曲とも右」で now を基準にした。曲ごとに変えたいと言われたときだけ使う
+const MOVES=Object.freeze({small:{wide:0,size:0,spread:.12,center:0,small:.35},now:{},big:{wide:.42,size:.42,spread:.5,center:.4}});
 const FIXED_FLAGS=['chord','heldPair','monsterSlot','mirrorFlick','doubleSlide','chordRun','refShape','chainSpot'];
 const isBand=n=>n.type==='HOLD'||n.type==='SLIDE';
 
@@ -40,7 +42,9 @@ const straightenHolds=(notes,audio)=>{
 // 押さえ・スライドを、道のりのあいだ反対側まで伸ばす手で取らせない(直前のノーツをどちらに置くかで、取る手が決まってしまう)
 const bandReach=(n,hand)=>{if(!isBand(n))return 0;const xs=n.type==='SLIDE'?n.slidePoints.map(p=>p.lane+.5):[centerOf(n)],over=Math.max(0,...xs.map(x=>hand==='L'?x-3.7:2.3-x));return over*2.2;};
 
-const relane=(chart,audio,layers=null)=>{
+const relane=(chart,audio,layers=null,{move='now'}={})=>{
+  if(!MOVES[move])throw new Error(`--move は ${Object.keys(MOVES).join(' / ')}`);
+  const W={...WEIGHTS,small:0,...MOVES[move]};
   const t=audio.timing,gridMs=t.gridMs||t.beatMs/t.subdivisionsPerBeat,beat=t.beatMs,BAR=t.subdivisionsPerBeat*t.beatsPerBar;
   const level=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].indexOf(chart.difficulty),half=level>=2;
   const maxStep=Number(chart.policy&&chart.policy.maxLaneStep)||3;
@@ -86,6 +90,7 @@ const relane=(chart,audio,layers=null)=>{
             if(g.midi!=null&&prev.midi!=null&&dt<beat*1.1){const dp=g.midi-prev.midi;
               if(Math.abs(dp)<.6)c+=ax>.3?.2:0;else if(ax<.3)c+=W.contourFlat;else if(Math.sign(dp)!==Math.sign(dx))c+=W.contour;
               if(Math.abs(dp)>=.6)c+=W.size*Math.max(0,Math.min(2.4,.45+Math.abs(dp)*.3)-ax);}   // 大きく上がる所は大きく動く
+            c+=W.small*Math.max(0,ax-1);
             c+=W.wide*g.energy*Math.max(0,1.3-ax);                                             // 盛り上がる所ほど動きを大きく
             const list=[...s.xs,x];if(fast&&list.length>=4){const sh=shapeOf(...list.slice(-4));if(!sh)c+=W.named;else if(sh==='stair')c+=W.stair;
               else if(sh==='trill'&&list.length>=6&&shapeOf(...list.slice(-6,-2))==='trill')c+=W.trillLong;}
@@ -128,7 +133,7 @@ const relane=(chart,audio,layers=null)=>{
   chart.phraseLanes={version:2,straightened,moved,free:groups.filter(g=>g.free).length,models:model.size,cost:Math.round(cost*10)/10};
   return chart;
 };
-module.exports={relane,W};
+module.exports={relane,WEIGHTS,MOVES};
 
 if(require.main===module){
   const arg=(n,f=null)=>{const i=process.argv.indexOf(n);return i>=0?process.argv[i+1]:f;};
@@ -137,6 +142,6 @@ if(require.main===module){
   const read=f=>JSON.parse(fs.readFileSync(f,'utf8')),audio=read(path.join(from,`${dashed}-v3-audio.json`)),lf=path.join(from,`${dashed}-v3-layers.json`),layers=fs.existsSync(lf)?read(lf):null;
   if(!audio.stems)console.log('※ 分けた音を書き足していない解析です(音の上下が当たりにくい)');
   for(const d of arg('--difficulty','EASY,NORMAL,HARD,EXPERT,MASTER').split(',')){const file=path.join(dir,`${dashed}-v3-${arg('--source','fixed')}-${d.toLowerCase()}.json`);if(!fs.existsSync(file))continue;
-    const chart=relane(read(file),audio,layers);console.log(`${d}: 動かせる ${chart.phraseLanes.free}・動かした ${chart.phraseLanes.moved}・手本のある小節 ${chart.phraseLanes.models}`);
+    const chart=relane(read(file),audio,layers,{move:arg('--move','now')});console.log(`${d}: 動かせる ${chart.phraseLanes.free}・動かした ${chart.phraseLanes.moved}・手本のある小節 ${chart.phraseLanes.models}`);
     if(process.argv.includes('--write'))fs.writeFileSync(file,JSON.stringify(chart,null,1));}
 }
