@@ -1909,7 +1909,12 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   /* ビートダンジョンの呪い「レーン入れ替え」「片手だけ」(段5)は、ミラー・アシストの後に作り変える(元の譜面は書き換えない・39-rhythm-dungeon.jsx) */
   const dungeonChartCurses=dungeon&&Array.isArray(dungeon.curses)?dungeon.curses.filter(c=>c==='swap'||c==='onehand').join(','):'';
   const transformedChart=useMemo(()=>{const base=assistOn||mirrorOn?rhythmTransformChart(song.difficulties[difficulty.id],{mirror:mirrorOn,assist:assistOn}):null;if(!dungeonChartCurses||typeof rhythmDungeonTransformChart!=='function')return base;return rhythmDungeonTransformChart(base||song.difficulties[difficulty.id],dungeonChartCurses.split(','));},[song.songId,difficulty.id,assistOn,mirrorOn,dungeonChartCurses]);
-  const chart=transformedChart||rawChart,laneRefs=useRef([]),runRef=useRef(null),frameRef=useRef(null),heldNotesRef=useRef([]),playAreaRef=useRef(null),judgmentLineRef=useRef(null),judgmentBandRef=useRef(null),judgmentTimerRef=useRef(null),judgmentRevisionRef=useRef(0),startLockRef=useRef(false),generationRef=useRef(0),mountedRef=useRef(false),glowNodesRef=useRef(null),liveTouchSubLanesRef=useRef([]),liveTouchSkySubLanesRef=useRef([]);
+  /* ビートダンジョンの「速さが揺れる」「揺らぎのテンポ」「重い足音」は、譜面の速さの表に掛け合わせる(2026-12-22 総点検74番) */
+  const dungeonScroll=dungeon&&Array.isArray(dungeon.scroll)?dungeon.scroll:null;
+  /* 掛けたせいで早く判定線に触れて見えるノーツだけ、戻らない流れへ移す(時刻・判定は同じ)。ノーツの速さは演奏の始めの値で1度だけ */
+  const calmTravelRef=useRef(0);if(!calmTravelRef.current)calmTravelRef.current=rhythmTravelMsForSpeed(settings.noteSpeed);
+  const calmChart=useMemo(()=>dungeonScroll&&typeof rhythmDungeonCalmNotes==='function'?rhythmDungeonCalmNotes(transformedChart||rawChart,dungeonScroll,calmTravelRef.current):null,[transformedChart,rawChart,dungeonScroll]);
+  const chart=calmChart||transformedChart||rawChart,laneRefs=useRef([]),runRef=useRef(null),frameRef=useRef(null),heldNotesRef=useRef([]),playAreaRef=useRef(null),judgmentLineRef=useRef(null),judgmentBandRef=useRef(null),judgmentTimerRef=useRef(null),judgmentRevisionRef=useRef(0),startLockRef=useRef(false),generationRef=useRef(0),mountedRef=useRef(false),glowNodesRef=useRef(null),liveTouchSubLanesRef=useRef([]),liveTouchSkySubLanesRef=useRef([]);
   // 判定の文字の大きさを一度で変えるか(デバッグの切り替え・既定は一度で)。演奏の始めに1回だけ読む
   const [judgmentSnap]=useState(()=>rhythmJudgmentSnapActive());
   // 地上の判定の文字の置き場所の案(デバッグ・既定は今のまま)。演奏の始めに1回だけ読む。空中のある譜面では使わない
@@ -2037,7 +2042,6 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   useEffect(()=>{RHYTHM_SKY_INPUT.active=skyChart;RHYTHM_SKY_REACH_ADAPT.reset();return()=>{RHYTHM_SKY_INPUT.active=false;RHYTHM_SKY_REACH_ADAPT.reset();};},[skyChart]);
   // 速さの表(試作・2026-10-10): 譜面に scrollChanges があるときだけ、ノーツの見た目の位置を表で変える(判定の時刻は変えない)。
   // アシスト・ミラーで作り変えた譜面にも効くよう、元の譜面から読む
-  /* ビートダンジョンの「速さが揺れる」「揺らぎのテンポ」「重い足音」は、譜面の速さの表に掛け合わせる(2026-12-22 総点検74番) */const dungeonScroll=dungeon&&Array.isArray(dungeon.scroll)?dungeon.scroll:null;
   const {changes:scrollChanges,groups:scrollGroups}=useMemo(()=>dungeonScroll&&typeof rhythmDungeonChartScroll==='function'?rhythmDungeonChartScroll(rawChart,dungeonScroll,rhythmTravelMsForSpeed(settings.noteSpeed)):{changes:rawChart?.scrollChanges||null,groups:rawChart?.scrollGroups||null},[rawChart,dungeonScroll,settings.noteSpeed]);
   // 駆け込み('RUSH')は道の長さ(ノーツ速度で決まる)で速さを決めるので、ノーツ速度も渡す
   // 組(scrollGroups)のある譜面は、ノーツごとに従う表を持つ(note.scrollGroup)
