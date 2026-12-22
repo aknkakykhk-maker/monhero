@@ -31,7 +31,7 @@
    済み: 台詞・記録・「したこと」の札の重なり(G20)。`node tools/card/card-refresh-shoot.js <出力> --only cutline --sizes tate,s320,yoko,s568` で毎回同じ場面を作って測る
    済み: 戦い方のアイコン(G21)・立ち絵を体の真ん中に・ビートPの玉(G22)
    社長 OK(12/23「この形で進める」・窓口が中継): 対戦前の VS の画面(G23。`42-refresh-g.jsx` の `RefreshCardVs`)。#10583 が main に入ったら、最新の main へ入れて PR を出す。いまは枝 `claude/card-vs-takujo-20261223`
-   返事待ち: 相手を選ぶ画面のデッキの選び口を1行44pxに(G24・同じ枝)
+   窓口 OK: 相手を選ぶ画面のデッキの選び口を1行44pxに(G24・VS と同じ PR に入れてよい)
    VS の重さ: `node tools/card/card-vs-shoot.js <出力> --weight`。CPU は本番の約1.3倍(縦 181→243ms・横 219→287ms・2.3秒の合計)・コマ落ち0・絵の量 +0.5MB
 4. 重さ: 図鑑 +5%・オプション +10% ほど、開いた時の CPU が本番より多い(縦390・3回の中央値。本番側も測るたびに2〜3割揺れる)。JS のメモリは +0.5MB
 5. どの検査でも新しい見た目で回せる: `NODE_OPTIONS="--require $PWD/tools/boot/refresh-preload.js" node tools/card/<検査>.js`
@@ -43,3 +43,9 @@
 ## 道具
 
 `tools/card/card-refresh-shoot.js`(使い方は先頭)。写真 = `--only … --sizes …`・押す確認 = `--press`・重さ = `--weight`(対戦の道は `--battle` も)・切のとき画素で比べる = `--off --still`
+
+## 止めてある所(2026-12-23 朝・使用量のリセット 12/24 20:00 まで待機)
+
+- **VS の重さを今の本番以下へ**(公開の条件・まだ手を付けていない)。見た目は変えずに、重ねる枚数 28→35 を今以下に・動かす物は transform と opacity だけ・背景を1枚の絵に焼く・影やぼかしを絵に含める、の順で試す。測る口は `card-vs-shoot.js --weight`(ほかの物を動かさずに)。下げきれない時は、残った差と理由を窓口へ
+- **カードランクのお祝い**(枝 `claude/card-rankup-takujo-20261223`・キョクメンくんの枝 `claude/beat-check-fixes-20261223` を取り込み済み): 見本まで出来ている(G25 の写真と動画)。社長へはまだ見せていない。検査は途中で止めた。`card-battle-browser-check.js` を新しい見た目で回すと2件 NG(⑲の1件と、パックを開ける画面を待つ所の時間切れ)。原因は未確認で、変更前の版と比べるところから
+- #10583 が main に入ったら: 最新の main へ VS と選び口(枝 `claude/card-vs-takujo-20261223`)を入れて検査 → PR。残りの画面の重さの測りも
