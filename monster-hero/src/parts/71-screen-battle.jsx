@@ -2472,6 +2472,8 @@ function BattleScreen({
   }, [mooBossNow, enemy?.id, tacticsNewLayout]);
   // 横向きのときの位置と大きさは CSS の変数で渡し、[data-moo-land] の CSS が上書きする(70-bootstrap.jsx)
   const mooLandVars = mooLand ? { '--moo-land-x': `${mooLand.x}px`, '--moo-land-y': `${mooLand.y}px`, '--moo-land-size': `${mooLand.size}px` } : null;
+  // 腕のある絵を先に読んでおく(替わる瞬間に、前の絵が新しい大きさで映らないように。強化した演出のときだけ)
+  React.useEffect(() => { if (!enemy?.poseImgUrl || typeof battleFxBoostOn !== 'function' || !battleFxBoostOn()) return undefined; const im = new Image(); im.src = enemy.poseImgUrl; return () => { im.src = ''; }; }, [enemy?.poseImgUrl]);
   const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(foeBoostNow ? foeBoostNow.act : enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
   // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、敵の丸枠に絵文字を重ねず、エフェクトの絵をはじけさせる
   const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
@@ -3199,7 +3201,7 @@ function BattleScreen({
                 {jackAuraTier>0&&<JackAuraLayer tier={jackAuraTier}/>}
                 {/* ★ふちをぼかすマスクは外した(2026-09-28 battle-fx-lint-check)。絵はもともと切り抜きで、マスクで薄くなっていたのは
                     翼の先など2%ほど。大きな絵のマスクはメモリが足りないと外れ、そのたびに描き直しで固まる原因になる */}
-                <img src={enemyBossImgSrc} decoding={enemy?.id==='Jack'&&typeof battleFxBoostOn==='function'&&battleFxBoostOn()?'sync':undefined} alt={enemy?.name||"ムー"} style={{width:'100%',height:'100%',...(enemy?.id==='Jack'?enemyJackArtStyle:null),animation:(liteBattleView||emSpec||enemyHurtNow||(emSet&&!enemyAttackAnim))?undefined:(enemyAttackAnim?(enemyAttackFx?.kind==='move'?'mooMoveSlide 1000ms ease-in-out forwards':enemyAttackFx?.kind==='charge'?'mooChargeGather 1100ms ease-in-out forwards':'mooAttackLunge 900ms ease-in-out forwards'):'mooFloat 3000ms ease-in-out infinite'),imageRendering:'auto'}} className={`relative z-[1] object-contain drop-shadow-[0_0_55px_rgba(168,85,247,0.95)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>
+                <img key={enemy?.id==='Jack'&&typeof battleFxBoostOn==='function'&&battleFxBoostOn()?enemyBossImgSrc:'boss'} src={enemyBossImgSrc} decoding={enemy?.id==='Jack'&&typeof battleFxBoostOn==='function'&&battleFxBoostOn()?'sync':undefined} alt={enemy?.name||"ムー"} style={{width:'100%',height:'100%',...(enemy?.id==='Jack'?enemyJackArtStyle:null),animation:(liteBattleView||emSpec||enemyHurtNow||(emSet&&!enemyAttackAnim))?undefined:(enemyAttackAnim?(enemyAttackFx?.kind==='move'?'mooMoveSlide 1000ms ease-in-out forwards':enemyAttackFx?.kind==='charge'?'mooChargeGather 1100ms ease-in-out forwards':'mooAttackLunge 900ms ease-in-out forwards'):'mooFloat 3000ms ease-in-out infinite'),imageRendering:'auto'}} className={`relative z-[1] object-contain drop-shadow-[0_0_55px_rgba(168,85,247,0.95)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>
                 {emSet&&enemyFlashNode}
                 </div>
               </div>
