@@ -2088,7 +2088,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   useEffect(()=>{RHYTHM_SKY_INPUT.active=skyChart;RHYTHM_SKY_REACH_ADAPT.reset();return()=>{RHYTHM_SKY_INPUT.active=false;RHYTHM_SKY_REACH_ADAPT.reset();};},[skyChart]);
   // 速さの表(試作・2026-10-10): 譜面に scrollChanges があるときだけ、ノーツの見た目の位置を表で変える(判定の時刻は変えない)。
   // アシスト・ミラーで作り変えた譜面にも効くよう、元の譜面から読む
-  /* ビートダンジョンの「速さが揺れる」「揺らぎのテンポ」は、譜面に速さの表が無いときだけ使う */const scrollChanges=rawChart?.scrollChanges||(dungeon&&Array.isArray(dungeon.scroll)?dungeon.scroll:null),scrollGroups=rawChart?.scrollGroups||null;
+  /* ビートダンジョンの「速さが揺れる」「揺らぎのテンポ」「重い足音」は、譜面の速さの表に掛け合わせる(2026-12-22 総点検74番) */const dungeonScroll=dungeon&&Array.isArray(dungeon.scroll)?dungeon.scroll:null;
+  const {changes:scrollChanges,groups:scrollGroups}=useMemo(()=>dungeonScroll&&typeof rhythmDungeonChartScroll==='function'?rhythmDungeonChartScroll(rawChart,dungeonScroll,rhythmTravelMsForSpeed(settings.noteSpeed)):{changes:rawChart?.scrollChanges||null,groups:rawChart?.scrollGroups||null},[rawChart,dungeonScroll,settings.noteSpeed]);
   // 駆け込み('RUSH')は道の長さ(ノーツ速度で決まる)で速さを決めるので、ノーツ速度も渡す
   // 組(scrollGroups)のある譜面は、ノーツごとに従う表を持つ(note.scrollGroup)
   useEffect(()=>{rhythmScrollSet(scrollChanges,rhythmTravelMsForSpeed(settings.noteSpeed),scrollGroups);return()=>rhythmScrollSet(null);},[scrollChanges,scrollGroups,settings.noteSpeed]);
