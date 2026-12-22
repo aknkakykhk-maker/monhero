@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-23 07:28", seenAliases:['update-176iq3'], type:'update', group:'success', title:'モッチ砲がビームになり、フロリエルの強さが変わりました', status:'new',
+    date: "2026-12-23 06:10", seenAliases:['update-176iq3'], type:'update', group:'success', title:'モッチ砲がビームになり、フロリエルの強さが変わりました', status:'new',
     items:[
       '■モッチ砲が、口から出すビームになりました',
       'モンヒロサクセスの試合で、モッチーが口からまっすぐビームを撃ちます。',
