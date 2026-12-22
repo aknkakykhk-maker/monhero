@@ -38,6 +38,13 @@ if (!live) {
 check('入: 部位の数が新しい表のとおり', Object.entries(want).every(([k, n]) => on.count[k] === n), JSON.stringify(want));
 const v2 = Object.entries(on.masks).filter(([, u]) => /dye2/.test(u));
 check('入: 新しいマスクのファイルがすべてある', v2.length >= 13 && v2.every(([, u]) => fs.existsSync(path.join(ROOT, 'monster-hero', u.split('?')[0]))), v2.map(([k]) => k).join(','));
+{
+  const { buildManifest } = require('../build-asset-manifest.js');
+  const listed = (flag) => Object.keys(buildManifest({ dyeV2: flag }).manifest.files).filter((f) => f.startsWith('images/monsters/dye2/'));
+  const files = fs.readdirSync(path.join(ROOT, 'monster-hero/images/monsters/dye2')).map((f) => `images/monsters/dye2/${f}`), yes = listed(true);
+  check('切: まだ使わないマスクが、事前ダウンロードの一覧に載らない', listed(false).length === 0);
+  check('入: 新しいマスクが全部、事前ダウンロードの一覧に載る', files.length > 0 && files.every((f) => yes.includes(f)), `${yes.length}件`);
+}
 check('部位の名前の数が、部位の数と同じ', Object.entries(want).every(([k, n]) => names[k] && names[k].length === n));
 check('「元の色」の印は、印が入のときだけ選べる・保存できる', part('60-app.jsx').includes('DYE_V2_ON && c === MASU_COLOR_KEEP') && part('15-dye-and-art.jsx').includes('from=DYE_V2_ON?'));
 {
