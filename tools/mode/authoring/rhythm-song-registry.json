@@ -3267,11 +3267,11 @@
    },
    "chainSlideScale": 1.5
   },
-  "beyond_the_falling_sky": {
+  "beyond_the_falling_sky_full": {
    "flowPlacement": true,
    "chainSlide": true,
    "chainShapes": true,
-   "audio": "monster-hero/audio/bgm-beyond-the-falling-sky.mp3",
+   "audio": "monster-hero/audio/bgm-beyond-the-falling-sky-full.mp3",
    "chartRevision": 50,
    "audioSha256": "91e048c112300361d70727e13238b567d59131aa4a8642f12d65c92f6e6bf819",
    "durationMs": 340032,
@@ -3557,6 +3557,117 @@
      -775.2
     ]
    ]
+  },
+  "beyond_the_falling_sky": {
+   "flowPlacement": true,
+   "chainSlide": true,
+   "chainShapes": true,
+   "audio": "monster-hero/audio/bgm-beyond-the-falling-sky.mp3",
+   "warpPoints": [
+    [
+     2500,
+     -318.9
+    ],
+    [
+     7500,
+     -251.2
+    ],
+    [
+     12500,
+     -129.2
+    ],
+    [
+     17500,
+     -8.3
+    ],
+    [
+     22500,
+     101.5
+    ],
+    [
+     27500,
+     204.4
+    ],
+    [
+     32500,
+     295.8
+    ],
+    [
+     37500,
+     376.5
+    ],
+    [
+     42500,
+     445.2
+    ],
+    [
+     47500,
+     501.9
+    ],
+    [
+     52500,
+     549.6
+    ],
+    [
+     57500,
+     590
+    ],
+    [
+     62500,
+     626.3
+    ],
+    [
+     67500,
+     659.8
+    ],
+    [
+     72500,
+     689.8
+    ],
+    [
+     77500,
+     714.5
+    ],
+    [
+     82500,
+     733.2
+    ],
+    [
+     87500,
+     746.5
+    ],
+    [
+     92500,
+     753
+    ],
+    [
+     97500,
+     752.4
+    ],
+    [
+     102500,
+     747.4
+    ],
+    [
+     107500,
+     740.4
+    ],
+    [
+     112500,
+     732.7
+    ]
+   ],
+   "chartRevision": 52,
+   "audioSha256": "01700acdc96b81910d1c33974d2f6eaee67fae745dd86a2775a874c447ed086a",
+   "durationMs": 109032,
+   "analyzedTiming": {
+    "bpm": 193.6296,
+    "beatZeroMs": 174,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "playEndMs": 106800
   }
  }
 }

@@ -4418,6 +4418,41 @@
    "fastSameSide": 0,
    "heldHandSwitch": 0
   },
+  "beyond_the_falling_sky_full/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky_full/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky_full/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky_full/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "beyond_the_falling_sky_full/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
   "beyond_the_falling_sky/EASY": {
    "sideHeightSwitch": 0,
    "skyAfterGround": 0,
@@ -4718,6 +4753,11 @@
   {
    "at": "2026-12-20T05:08",
    "reason": "新曲 Beyond the Falling Sky を公開(新曲の行だけ足した)",
+   "changed": 5
+  },
+  {
+   "at": "2026-12-22T01:19",
+   "reason": "新曲 Beyond the Falling Sky(short ver.)を公開(新曲の行だけ足した)",
    "changed": 5
   }
  ]

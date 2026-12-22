@@ -471,6 +471,10 @@
   "deinos_phainein/MASTER/portrait": 0,
   "deinos_phainein/HELL/landscape": 1,
   "deinos_phainein/HELL/portrait": 2,
+  "beyond_the_falling_sky_full/MASTER/landscape": 0,
+  "beyond_the_falling_sky_full/MASTER/portrait": 0,
+  "beyond_the_falling_sky_full/HELL/landscape": 0,
+  "beyond_the_falling_sky_full/HELL/portrait": 0,
   "beyond_the_falling_sky/MASTER/landscape": 0,
   "beyond_the_falling_sky/MASTER/portrait": 0,
   "beyond_the_falling_sky/HELL/landscape": 0,
@@ -595,6 +599,11 @@
   {
    "at": "2026-12-20T05:08",
    "reason": "新曲 Beyond the Falling Sky を公開(新曲の行だけ足した)",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-22T01:19",
+   "reason": "新曲 Beyond the Falling Sky(short ver.)を公開(新曲の行だけ足した)",
    "changed": 4
   }
  ]

@@ -1,8 +1,8 @@
-listen:beyond_the_falling_sky | mua excited 3:30からいちばん強い所がずーっと続くの！ ここで一気にアガるぢゃん♪
-listen:beyond_the_falling_sky | kiki normal 最初の50秒くらいはずっと静かで、空を見上げてるみたいできれいでつ
-listen:beyond_the_falling_sky | momosuke excited 1:29から強くなって、3:30で頂点なの！ ももずっとわくわくしちゃう♡
-listen:beyond_the_falling_sky | dra normal BPM194で5分近い長い旅だ。前半で力を使いすぎるなよ
-listen:beyond_the_falling_sky | atsu happy 4:17で一回静かになって、4:33からもう一回いちばん強くなる締めがいいよね笑
-listen:beyond_the_falling_sky | kyuko happy 静かな始まりから2:02でひと息、3:30から最大の山って作りなんだよね〜
-listen:beyond_the_falling_sky | sorashido normal BPM194、強い音55%・軽い音1%。強く打つ音がとても多い曲です・・・！
-listen:beyond_the_falling_sky | erubin normal 2:02と4:17の静かな所で指を休めて、次の山に備えようかな
+listen:beyond_the_falling_sky | mua excited 静かに始まって、1:29でぐいっと強くなるの！ ここで一気にアガるぢゃん♪
+listen:beyond_the_falling_sky | kiki normal 始まりがとても静かで、空を見上げてるみたいできれいでつ
+listen:beyond_the_falling_sky | momosuke excited 1:29からぐっと力が入るの！ ももずっとわくわくしちゃう♡
+listen:beyond_the_falling_sky | dra normal BPM194の旅だ。静かな出だしのうちに指をならしておけよ
+listen:beyond_the_falling_sky | atsu happy 静かな出だしから、だんだん熱くなっていく流れがいいよね笑
+listen:beyond_the_falling_sky | kyuko happy 静かに入って少しずつ上げて、1:29でひと山って作りなんだよね〜
+listen:beyond_the_falling_sky | sorashido normal BPM194、強く打つ音がとても多くて軽い音はわずかです・・・！
+listen:beyond_the_falling_sky | erubin normal 最初の静かな所で肩の力を抜いて、1:29の山に備えようかな

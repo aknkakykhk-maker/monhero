@@ -35,6 +35,21 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-22 10:21", type:'content', group:'rhythm', status:'new',
+    title:'新曲「Beyond the Falling Sky」を追加しました',
+    image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
+    items:[
+      'モンヒロビートに「Beyond the Falling Sky」を追加しました。フル版（4分59秒）と short ver.（1分49秒）があり、曲選びで切り替えて遊べます。',
+      '静かな始まりから少しずつ速さを増していく曲です。CHAIN SLIDEも流れてきます。',
+      'フル版のレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
+      'フル版のノーツ数は 573 ／ 665 ／ 903 ／ 1082 ／ 1240 ／ 1212 です。',
+      'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.18 ／ EXPERT Lv.25 ／ MASTER Lv.33 ／ HELL Lv.41 です。',
+      'short ver. のノーツ数は 206 ／ 240 ／ 325 ／ 392 ／ 440 ／ 432 です。',
+      '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。1回の購入で両方遊べます。',
+    ],
+    assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
+  },
+  {
     date: "2026-12-22 07:50", type:'content', group:'rhythm', status:'new',
     title:'ボス曲「DEINOS PHAINEIN」を追加しました',
     image:'images/song-art/deinos-phainein.jpg?v=7f2d4667598f',
@@ -58,19 +73,6 @@ const CHANGELOG = [
       '同時押しが続くときは同じ見た目のノーツの絵を使い回します。次の曲には、よく使った絵を優先して残します。',
       '観戦を閉じたときに、その画面で使ったノーツや光の絵を手放すようにしました。',
     ],
-  },
-  {
-    date: "2026-12-22 06:30", type:'content', group:'rhythm', status:'new',
-    title:'新曲「Beyond the Falling Sky」を追加しました',
-    image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
-    items:[
-      'モンヒロビートに「Beyond the Falling Sky」（4分59秒）を追加しました。',
-      '静かな始まりから少しずつ速さを増していく曲です。後半のいちばん強い山ではCHAIN SLIDEも流れてきます。',
-      'レベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.32 ／ HELL Lv.39 です。',
-      'ノーツ数は 573 ／ 665 ／ 903 ／ 1082 ／ 1240 ／ 1212 です。',
-      '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。',
-    ],
-    assistantNotice:{ id:'update_notice_beyond_the_falling_sky_v1', type:'content' },
   },
   {
     date: "2026-12-22 03:17", seenAliases:['update-1ebsvc6'], type:'update', group:'rhythm', title:'モンヒロビートの「月蝕」で連打やスライドが重なる場面の描き方を軽くしました', status:'new', helpId:'rhythm-options',
