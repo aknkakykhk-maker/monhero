@@ -73,6 +73,9 @@ const INIT = (o) => {
       const run = async (q) => { await page.evaluate(() => { window.__m = []; let p = 0; window.__on = true; const f = (t) => { if (p) window.__m.push(t - p); p = t; if (window.__on) requestAnimationFrame(f); }; requestAnimationFrame(f); }); await cl(q); await wait(1500); return page.evaluate(() => { window.__on = false; const d = window.__m.slice().sort((x, y) => x - y); return `平均${(d.reduce((x, y) => x + y, 0) / d.length).toFixed(1)}ms 34ms超${d.filter((x) => x > 34).length}/${d.length} 最大${d[d.length - 1].toFixed(0)}`; }); };
       who.push({ はじめて通る: await run('[data-beat-quest-story-ep="2"]'), 戻る: await run('[data-beat-quest-story-ep="4"]'), もう一度: await run('[data-beat-quest-story-ep="2"]') });
       who.push(await page.evaluate(async () => { const t = performance.now(); for (let i = 0; i < 4; i++) await beatQuestRoadBake('images/story-bg/bq_great_rock.jpg', 0.7, 460 + i, 436, 60, true); return `1枚を焼く ${Math.round((performance.now() - t) / 4)}ms`; }));
+    } else if (A.includes('--strip')) { // その章の10か所を、色つきと色あせで順に撮る(--ch 2 --done 15 で半分まで)
+      const C = opt('--ch', '1'); await cl(`[data-beat-quest-map-ch="${C}"]`); await wait(900);
+      for (let e = 1; e <= 10; e++) { await page.evaluate((i) => { const v = document.querySelector('.road-view'), k = (v.scrollWidth) / 10.8; v.scrollLeft = k * i + k / 2 - v.clientWidth / 2; }, e - 1); await wait(650); await shot(`s${C}-${String(e).padStart(2, '0')}`); }
     } else if (A.includes('--look')) { // 止め絵: 修行の場・もう一度・まだの話・章の終わり
       await cl('[data-beat-quest-train="c1_windmill"]'); await wait(1600); await shot('2-train-lock'); await cl('[data-beat-quest-train="c1_gate"]'); await wait(1700); await shot('3-train');
       await cl('[data-beat-quest-story-ep="3"]'); await wait(1700); await shot('4-again'); await cl('[data-beat-quest-story-ep="7"]'); await wait(1700); await shot('5-lock');

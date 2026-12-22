@@ -1751,23 +1751,47 @@ const BEAT_QUEST_ROADS = Object.freeze({ 1: Object.freeze([
   Object.freeze({ ep: 8, pic: 'images/story-bg/bq_watchtower.jpg', y: 0.75 }),
   Object.freeze({ ep: 9, pic: 'images/story-bg/bq_village_night.jpg', y: 0.8 }),
   Object.freeze({ ep: 10, pic: 'images/story-bg/bq_great_rock.jpg', y: 0.75 }),
+]), 2: Object.freeze([
+  Object.freeze({ ep: 1, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8, train: 'c2_breakwater' }),
+  Object.freeze({ ep: 2, pic: 'images/story-bg/bq2_bg_lighthouse_day.jpg', y: 0.6 }),
+  Object.freeze({ ep: 3, pic: 'images/story-bg/bq2_bg_harbor_inn.jpg', y: 0.75 }),
+  Object.freeze({ ep: 4, pic: 'images/story-bg/bq2_bg_pier.jpg', y: 0.75, train: 'c2_pier' }),
+  Object.freeze({ ep: 5, pic: 'images/story-bg/bq2_bg_library.jpg', y: 0.75, train: 'c2_reef' }),
+  Object.freeze({ ep: 6, pic: 'images/story-bg/bq2_bg_lighthouse_day.jpg', y: 0.6, flip: true }),
+  Object.freeze({ ep: 7, pic: 'images/story-bg/bq2_bg_inn_room_night.jpg', y: 0.7, train: 'c2_undersea' }),
+  Object.freeze({ ep: 8, pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg', y: 0.8 }),
+  Object.freeze({ ep: 9, pic: 'images/story-bg/bq2_bg_undersea_passage.jpg', y: 0.8 }),
+  Object.freeze({ ep: 10, pic: 'images/story-bg/bq2_bg_undersea_hall.jpg', y: 0.8 }),
+]), 3: Object.freeze([
+  Object.freeze({ ep: 1, pic: 'images/story-bg/bq3_bg_beach.jpg', y: 0.75, train: 'c3_beach' }),
+  Object.freeze({ ep: 2, pic: 'images/story-bg/bq3_bg_grove.jpg', y: 0.75, train: 'c3_grove' }),
+  Object.freeze({ ep: 3, pic: 'images/story-bg/bq3_bg_bell_town.jpg', y: 0.75 }),
+  Object.freeze({ ep: 4, pic: 'images/story-bg/bq3_bg_chest_cape.jpg', y: 0.7 }),
+  Object.freeze({ ep: 5, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', y: 0.75, train: 'c3_hill' }),
+  Object.freeze({ ep: 6, pic: 'images/story-bg/bq3_bg_island_inn.jpg', y: 0.75, train: 'c3_quay' }),
+  Object.freeze({ ep: 7, pic: 'images/story-bg/bq3_bg_storehouse.jpg', y: 0.75 }),
+  Object.freeze({ ep: 8, pic: 'images/story-bg/bq3_bg_island_quay.jpg', y: 0.75 }),
+  Object.freeze({ ep: 9, pic: 'images/story-bg/bq3_bg_beach.jpg', y: 0.75, flip: true }),
+  Object.freeze({ ep: 10, pic: 'images/story-bg/bq3_bg_chest_cape_color.jpg', y: 0.7 }),
 ]) });
-const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8 }) }); // 道の終わりに見える、次の章の入り口
-const BEAT_QUEST_ROAD_DIRT = 'images/story-bg/bq_wheat_maze.jpg'; // 足もとの道は、麦畑の絵の土の道から取る
+const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8 }), 2: Object.freeze({ pic: 'images/story-bg/bq3_bg_beach.jpg', y: 0.75 }), 3: Object.freeze({ pic: 'images/story-bg/bq_field_gate.jpg', y: 0.75 }) }); // 道の終わりに見える、次の章の入り口
+// 足もとの道は、その章の絵の下の真ん中から取る(第1章=麦畑の土・第2章=防波堤の石畳・第3章=砂浜)
+const BEAT_QUEST_ROAD_DIRT = Object.freeze({ 1: 'images/story-bg/bq_wheat_maze.jpg', 2: 'images/story-bg/bq2_spot_breakwater.jpg', 3: 'images/story-bg/bq3_bg_beach.jpg' });
 const BEAT_QUEST_ROAD_SEEN = { cleared: null }; // 前に地図で見た時のクリア(保存しない)。戦いから戻って増えていたら、色が戻る場面を出す
 const beatQuestRoadArt = new Map(); // key → Promise<url|null>
 const beatQuestRoadLoad = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
-// 1つの場所を焼く。w・h は出す大きさ(px)、over は左右のとなりと重なる幅
-const beatQuestRoadBake = (pic, y, w, h, over, gray) => {
-  const key = [pic, w, h, over, gray ? 'g' : 'c'].join('|');
+// 1つの場所を焼く。w・h は出す大きさ(px)、over は左右のとなりと重なる幅。flip … 同じ場所へ戻る話は左右を返す。road … 足もとの道の章
+const beatQuestRoadBake = (pic, y, w, h, over, gray, flip = false, road = 1) => {
+  const key = [pic, w, h, over, gray ? 'g' : 'c', flip ? 'f' : '', road].join('|');
   if (beatQuestRoadArt.has(key)) return beatQuestRoadArt.get(key);
   const job = (async () => {
-    const [im, dirt] = await Promise.all([beatQuestRoadLoad(pic), beatQuestRoadLoad(BEAT_QUEST_ROAD_DIRT)]);
+    const [im, dirt] = await Promise.all([beatQuestRoadLoad(pic), beatQuestRoadLoad(BEAT_QUEST_ROAD_DIRT[road] || BEAT_QUEST_ROAD_DIRT[1])]);
     if (!im) return null;
     const z = Math.min(1.6, 900 / h), W = Math.round(w * z), H = Math.round(h * z), O = over * z, c = document.createElement('canvas');
     c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
     const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k;
-    x.drawImage(im, (W - iw) / 2, (H - ih) * y, iw, ih);
+    if (flip) { x.translate(W, 0); x.scale(-1, 1); }
+    x.drawImage(im, (W - iw) / 2, (H - ih) * y, iw, ih); x.setTransform(1, 0, 0, 1, 0, 0);
     // 足もとの道: どの場所でも同じ高さで続く。上のふちは草むらのようにぎざぎざにする
     if (dirt) {
       const d = document.createElement('canvas'); d.width = W; d.height = Math.round(H * 0.25); const g = d.getContext('2d'), sw = dirt.naturalWidth * 0.3, sh = dirt.naturalHeight * 0.26, tw = d.height * sw / sh;
@@ -1789,15 +1813,15 @@ const beatQuestRoadBake = (pic, y, w, h, over, gray) => {
   if (beatQuestRoadArt.size > 48) { const old = beatQuestRoadArt.keys().next().value; const op = beatQuestRoadArt.get(old); beatQuestRoadArt.delete(old); void op.then((u) => { if (u) URL.revokeObjectURL(u); }); }
   return job;
 };
-const BeatQuestRoadTile = ({ n, i, size, clear, reveal, near }) => {
+const BeatQuestRoadTile = ({ n, i, size, clear, reveal, near, road }) => {
   const { step, w, h, over } = size, [art, setArt] = React.useState({});
   React.useEffect(() => {
     if (!near || !h) return undefined; let alive = true;
-    void Promise.all([clear && !reveal ? null : beatQuestRoadBake(n.pic, n.y, w, h, over, true), clear || reveal ? beatQuestRoadBake(n.pic, n.y, w, h, over, false) : null]).then(([g, c]) => { if (alive) setArt({ g, c }); });
+    void Promise.all([clear && !reveal ? null : beatQuestRoadBake(n.pic, n.y, w, h, over, true, n.flip, road), clear || reveal ? beatQuestRoadBake(n.pic, n.y, w, h, over, false, n.flip, road) : null]).then(([g, c]) => { if (alive) setArt({ g, c }); });
     return () => { alive = false; };
   }, [near, clear, reveal, w, h]);
   return <div className="rt" data-clear={clear ? '1' : undefined} style={{ left: i * step - over / 2, width: w, height: h }}>
-    {near && !art.g && !art.c ? <img src={n.pic} alt="" draggable={false} className={`raw${clear ? '' : ' g'}`} /> : null}{/* 焼けるまでの間だけ、元の絵 */}
+    {near && !art.g && !art.c ? <img src={n.pic} alt="" draggable={false} className={`raw${clear ? '' : ' g'}`} style={n.flip ? { transform: 'scaleX(-1)' } : undefined} /> : null}{/* 焼けるまでの間だけ、元の絵 */}
     {near && art.g && (!clear || reveal) ? <img src={art.g} alt="" draggable={false} /> : null}
     {near && art.c ? <img src={art.c} alt="" draggable={false} className={reveal ? 'back' : ''} /> : null}
   </div>;
@@ -1837,7 +1861,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
     const fresh = seen ? now.filter((x) => !seen.includes(x)) : [];
     if (fresh.length === 1 && !play) { const i = road.findIndex((r) => base + r.ep === fresh[0]); at.current = i; hold.current = true; first.current = false; setSel({ ep: fresh[0] }); setPlay({ no: fresh[0], phase: 'wait' }); setView(i); requestAnimationFrame(() => { hold.current = false; move(i, 0); });
       // 色つきの絵を焼き終えてから、輪を広げる
-      const r = road[i]; void Promise.all([true, false].map((g) => beatQuestRoadBake(r.pic, r.y, size.w, size.h, size.over, g))).then(() => setPlay((v) => (v && v.phase === 'wait' ? { ...v, phase: 'back' } : v))); }
+      const r = road[i]; void Promise.all([true, false].map((g) => beatQuestRoadBake(r.pic, r.y, size.w, size.h, size.over, g, r.flip, ch.chapter))).then(() => setPlay((v) => (v && v.phase === 'wait' ? { ...v, phase: 'back' } : v))); }
   }, [p, size.step]);
   React.useEffect(() => {
     if (!play) return undefined;
@@ -1855,8 +1879,8 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
     <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{r.ep}</b></button>; })}</div>
     <div className="road-view" ref={box} onScroll={onScroll} onPointerDown={skip}>
       <div className="road-world" ref={world} style={{ opacity: p ? undefined : 0, width: road.length * size.step + size.step * 0.8 }}>
-        {road.map((r, i) => <BeatQuestRoadTile key={r.ep} n={r} i={i} size={size} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
-        {size.step && BEAT_QUEST_ROAD_NEXT[ch.chapter] ? <BeatQuestRoadTile n={BEAT_QUEST_ROAD_NEXT[ch.chapter]} i={road.length} size={size} near={view >= road.length - 2} clear={allDone} reveal={false} /> : null}
+        {road.map((r, i) => <BeatQuestRoadTile road={ch.chapter} key={r.ep} n={r} i={i} size={size} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
+        {size.step && BEAT_QUEST_ROAD_NEXT[ch.chapter] ? <BeatQuestRoadTile road={ch.chapter} n={BEAT_QUEST_ROAD_NEXT[ch.chapter]} i={road.length} size={size} near={view >= road.length - 2} clear={allDone} reveal={false} /> : null}
         {size.step ? road.map((r, i) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e), on = !!(cur && cur.ep === e), info = ch.episodes.find((x) => x.no === r.ep), sp = r.train ? beatQuestTrainSpot(r.train) : null, spOpen = sp ? beatQuestTrainOpen(p, sp) : false;
           return <React.Fragment key={r.ep}>
             <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{r.ep}話{clear ? ' クリア' : open ? '' : ' まだ'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
