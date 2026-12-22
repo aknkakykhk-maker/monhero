@@ -189,7 +189,7 @@ ${RF_H} .mh-rite [data-rite="star"]>*{width:60px!important;height:60px!important
 ${RF_H} .mh-rite [data-rite="word"]>span{display:inline-block}
 ${RF_H} .mh-rite [data-rite="word"]{opacity:0;font-size:104px;font-weight:900;line-height:1;letter-spacing:.06em;white-space:nowrap;color:#fff3c0;-webkit-text-stroke:10px #5a3208;paint-order:stroke fill;text-shadow:0 6px 0 #2a1604}
 ${RF_H} .mh-rite-badge{display:flex;justify-content:center;align-items:center;gap:4px;height:26px;margin-bottom:5px;font-size:22px;line-height:1}
-${RF_H} .mh-rite-badge>*{font-size:22px!important}${RF_H} .mh-rite-badge>img{width:22px!important;height:22px!important}
+${RF_H} .mh-rite-badge .mh-rebirth-stars{display:flex;justify-content:center;align-items:center;gap:4px;position:static;transform:none}${RF_H} .mh-rite-badge .mh-rebirth-stars>*{font-size:22px!important}${RF_H} .mh-rite-badge .mh-rebirth-stars>img{width:22px!important;height:22px!important}
 ${RF_H} .mh-rite-stats>.is-wide{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto}
 ${RF_H} .mh-rite-stats>div:not(.is-wide):not(:has(u)){grid-template-columns:auto minmax(0,1fr)}
 ${RF_H} .mh-rite:not([data-mh-rite="disc"]) .mh-rite-stats>div:not(.is-wide):has(u){grid-template-columns:auto minmax(0,1fr) auto}
