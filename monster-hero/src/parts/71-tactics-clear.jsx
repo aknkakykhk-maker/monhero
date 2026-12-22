@@ -245,7 +245,7 @@ const tacticsClearExtremeRows = ({ rule, wave, totalTurnCount, turnCount, breakL
 };
 
 // れんしゅう(タクティクス)の文のうち、押す所の名前と場所が変わったものだけ、出すときに言い換える(台本 data/assistants.js はそのまま)
-const TACTICS_CLEAR_TUTORIAL_WORDS = [['右上の「解析」を押すと', '敵の名前か「調べる」を押すと'], ['解析で確かめる癖', '「調べる」で確かめる癖'], ['「山札」のボタンで', '「調べる」の中の「山札」で'], ['右下の「ACTION」', '右下の「行動する」'], ['ACTIONで', '「行動する」で'], ['ACTION', '「行動する」']];
+const TACTICS_CLEAR_TUTORIAL_WORDS = [['「⇄技変更」の枠があるでしょ？ 枠の中なら、どこを押しても', '「技変更」のボタンがあるでしょ？ そこを押すと'], ['ガッツまでいっしょに囲んである枠だよ', '下にあるボタンだよ'], ['一覧は枠を押したときだけ', '一覧は下のボタンを押したときだけ'], ['「⇄技変更」', '「技変更」'], ['右上の「解析」を押すと', '敵の名前か「調べる」を押すと'], ['解析で確かめる癖', '「調べる」で確かめる癖'], ['「山札」のボタンで', '「調べる」の中の「山札」で'], ['右下の「ACTION」', '右下の「行動する」'], ['ACTIONで', '「行動する」で'], ['ACTION', '「行動する」']];
 const tacticsClearTutorialCache = new Map();
 const tacticsClearTutorialStep = (step) => {
   if (!step || step.at !== 'BATTLE') return step;
