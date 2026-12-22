@@ -26,9 +26,9 @@ const CARD_TACTIC_SHAPE = Object.freeze({
   monster: 'polygon(0 9%,10% 0,90% 0,100% 9%,100% 91%,90% 100%,10% 100%,0 91%,0 57%,5% 50%,0 43%)',
 });
 // 銀と虹の照り。一覧では絵の背景に混ぜて貼る(重ねる部品を増やさない)
-const CARD_TACTIC_GLOSS = Object.freeze({ R: 'linear-gradient(115deg,#fff0 34%,#cfe6ff52 44%,#fff0 50%,#cfe6ff2e 56%,#fff0 64%)', SR: 'linear-gradient(115deg,#ff7ac800 18%,#ff7ac83d 30%,#ffe27a4a 40%,#7dffc83d 50%,#7ab8ff4a 60%,#c78bff3d 70%,#c78bff00 82%)' });
-// 絵の窓の地: 種類の色の石に、上から光が当たる
-const CARD_TACTIC_GROUND = 'radial-gradient(circle at 50% 42%,#ffffff38,#fff0 58%),url("images/home-refresh/ui/stone.webp") 60px 10px/170px,linear-gradient(var(--m),var(--d))';
+const CARD_TACTIC_GLOSS = Object.freeze({ R: 'linear-gradient(115deg,#fff0 34%,#cfe6ff52 44%,#fff0 50%,#cfe6ff2e 56%,#fff0 64%)', SR: 'linear-gradient(115deg,#ff7ac800 18%,#ff7ac820 30%,#ffe27a28 40%,#7dffc820 50%,#7ab8ff28 60%,#c78bff20 70%,#c78bff00 82%)' });
+// 絵の窓の地: 種類の色の石。左上から光が当たる
+const CARD_TACTIC_GROUND = 'linear-gradient(170deg,#ffffff26,#fff0 40%,#0000004d),url("images/home-refresh/ui/stone.webp") 60px 10px/150px,linear-gradient(var(--m),var(--d))';
 const CARD_TACTIC_LOOK_CSS = `
 .tcc{--rim:linear-gradient(150deg,#b9c4ba,#76857b 30%,#4c5850 60%,#98a59b);--rw:4.2%;position:relative;display:block;width:100%;aspect-ratio:5/7;text-align:left;color:#fff;background:none;border:0;padding:0}
 .tcc[data-r="R"]{--rim:linear-gradient(150deg,#f2f8ff,#86a5cc 18%,#36557f 40%,#dcebff 52%,#5c7fae 72%,#24436e 88%,#cfe2fb)}
@@ -40,20 +40,25 @@ ${Object.entries(CARD_TACTIC_SHAPE).map(([c, sh]) => `.tcc[data-c="${c}"]{--sh:$
 .tcc[data-c="base"] .tcc-in{padding:0 0 2.5cqw}
 .tcc-art{position:relative;flex:1 1 0;min-height:38%;overflow:hidden;background:${CARD_TACTIC_GROUND}}
 .tcc[data-r="R"] .tcc-art{background:${CARD_TACTIC_GLOSS.R},${CARD_TACTIC_GROUND}}
-.tcc[data-r="SR"] .tcc-art{background:${CARD_TACTIC_GLOSS.SR},repeating-conic-gradient(from 6deg at 50% 52%,#ffe9a03d 0 10deg,#ffe9a000 10deg 24deg),${CARD_TACTIC_GROUND}}
+.tcc[data-r="SR"] .tcc-art{background:${CARD_TACTIC_GLOSS.SR},${CARD_TACTIC_GROUND}}
 /* アイコン: 主役は窓の真ん中、添える物・矢印・だれの印は窓の四すみ。大きさは窓の高さに合わせるので、窓の形が変わっても端で切れない */
 .tci{position:absolute;z-index:1;inset:0}
+/* 石に彫ったくぼみ。主役はくぼみの中に置き、小さい印は、いびつな丸い彫り跡にはめこむ(上からシールを貼ったように見せない) */
+.tcc .tci::before{content:"";position:absolute;left:50%;top:9%;height:86%;aspect-ratio:1.12;transform:translateX(-50%);border-radius:47% 53% 51% 49%/52% 48% 53% 47%;background:#00000047;box-shadow:inset 2px 4px 7px #000b,inset -1px -2px 2px #ffffff24}
+.tcc .tci.has-sub::before{left:40%}
 .tci-p{position:absolute;aspect-ratio:1;background-repeat:no-repeat;background-position:center}
 .tci-s{background-image:url("images/card-tactics/icons.webp");background-size:1000% 800%}
 .tci .m1{left:50%;top:10%;height:86%;transform:translateX(-50%)}
-.tci.has-sub .m1{left:42%;top:8%;height:80%}
+.tci.has-sub .m1{left:40%;top:8%;height:80%}
 .tci .m2{height:58%}.tci .m2.k0{right:47%;top:10%}.tci .m2.k1{left:47%;top:34%}
 .tci .m3{height:54%}.tci .m3.k0{left:50%;top:4%;transform:translateX(-50%)}.tci .m3.k1{right:50%;top:42%}.tci .m3.k2{left:50%;top:42%}
-.tci .sub{right:4%;bottom:4%;height:50%}
+.tci .sub{right:3%;bottom:3%;height:46%}
 .tci.has-tier .sub{bottom:auto;top:5%;height:46%}
-.tci .mod{right:4%;top:4%;height:44%}
-.tci .ban{right:5%;bottom:4%;height:54%}
-.tci .side{left:3%;bottom:3%;height:40%}
+.tci .mod{right:3%;top:4%;height:38%}
+.tci .ban{right:4%;bottom:3%;height:48%}
+.tci .side{left:2%;bottom:3%;height:36%}
+.tcc .tci :is(.sub,.mod,.ban,.side){border-radius:46% 54% 50% 50%/55% 47% 53% 45%;background-color:#0000005c;box-shadow:inset 1px 2px 4px #000a,inset -1px -1px 1px #ffffff1f}
+.tcc .tci :is(.mod,.side){border-radius:53% 47% 45% 55%/48% 54% 46% 52%}
 .tcc[data-c="cond"] :is(.sub,.mod,.ban){right:7%}
 .tcc-art{border-bottom:2px solid var(--m)}
 .tcc[data-size="big"] .tcc-art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0009,inset 0 2px 5px #000a}
