@@ -6,8 +6,8 @@
 ## 続きのメモ(ソダテくん・2026-12-22 夕方)
 
 この枝(`claude/monsuc-season-wear`)
-- 作り終わり。会話を足す前の全体の検査は463本OK。足したあとの全体(`node tools/run-checks.js --changed`)は回し中
-- 待ち: 社長の OK(会話の台詞 LINES.md・写真 talk.jpg・前からある台詞7行の直し・絵の大きさ)
+- 作り終わり。会話を足す前の全体の検査は463本OK。足したあとの全体も457本OK
+- 社長の OK は12/22に出た(台詞・写真・7行の直し・絵の大きさ・更新履歴)。全体の検査457本OK。待ち: ミハリ確認とマージ
 - OK が出たら: main を取り込む(`node tools/merge-main.js`)→ `node tools/ctx.js ci-turn push` で送る → PR を作って番号を窓口へ。更新履歴の日時は実時刻に直す
 
 友情タッグの切れの直し: PR #10541(枝 `claude/monsuc-act-fit`)。マージ係7の順番待ち

@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-22 15:28", type:'update', group:'success', title:'モンヒロサクセスの助手が、季節の行事で着替えるようになりました', status:'new', helpId:'assistant-costume',
+    date: "2026-12-22 16:20", type:'update', group:'success', title:'モンヒロサクセスの助手が、季節の行事で着替えるようになりました', status:'new', helpId:'assistant-costume',
     items:[
       '育成中の10月のハロウィンと12月のクリスマスの場面で、助手が季節の服で登場します。季節の服がない助手は、いつもの服で出ます。',
       '行事が始まる前に、助手との短い会話が入ります。季節の服を着た助手は、服を見せてくれます。会話は「スキップ」で飛ばせます。',
