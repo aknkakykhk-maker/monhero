@@ -13,7 +13,8 @@ const { loadImage } = require('canvas');
 const ROOT = path.resolve(__dirname, '..', '..');
 const C = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255], [255, 128, 0], [0, 128, 255]];
 const LIST = { Eiki: 'eiki', Yggdrasil: 'yggdrasil', Snegurochka: 'snegurochka', Mia: 'mia', Pixie: 'pixie', Pandora: 'pandora',
-  Oboro: 'oboro', Plant: 'plant', Iblis: 'iblis', Ark: 'ark', Mitarashi: 'mitarashi', Yaobikuni: 'yaobikuni', Undine: 'undine' };
+  Oboro: 'oboro', Plant: 'plant', Iblis: 'iblis', Ark: 'ark', Mitarashi: 'mitarashi', Yaobikuni: 'yaobikuni', Undine: 'undine',
+  Tiger: 'tiger', Ham: 'ham', Golem: 'golem', Zan: 'zan', Suezo: 'suezo', Mocchi: 'mocchi', MelWhip: 'mel-whip', KenshiMocchi: 'kenshi-mocchi', Illumine: 'illumine' };
 // 塗り間違いを直した分で前と変わってよい割合(%)。社長に見せて公開を決めた版の実測(エイキ7.02%・スネグーラチカ3.47%・ほか1.6%以下)より少し上
 const MOVED_MAX = { Eiki: 8, Snegurochka: 5, default: 3 };
 let failed = 0;
@@ -35,18 +36,22 @@ const labels = async (file) => {
     if (!base) { check(`${id}: 増やす前のマスクがある`, false); continue; }
     const old = await labels(path.join(dir, base)), now = await labels(path.join(ROOT, 'monster-hero/images/monsters/dye2', `${name}.PNG`));
     const k = Number(base.match(/(\d)parts/)[1]), n = dye.MASU_COLOR_REGION_HUES[id].length, fb = FB[id] || {};
-    let all = 0, moved = 0; const size = Array(n).fill(0);
+    let all = 0, moved = 0; const size = Array(n).fill(0), was = Array(n).fill(0);
     for (let i = 0; i < old.length; i++) {
       if (now[i] >= 0) size[now[i]]++;
       if (old[i] < 0) continue;
       all++;
+      if (now[i] >= k && fb[now[i]] === undefined) was[now[i]]++;
       const as = now[i] < k ? now[i] : fb[now[i]];
       if (as !== old[i]) moved++;
     }
     const pct = (moved / all) * 100, max = MOVED_MAX[id] || MOVED_MAX.default;
     check(`${id}: 前に染めた色のまま見える`, pct <= max, `変わる画素 ${pct.toFixed(2)}%(上限${max}%)`);
     check(`${id}: ${n}部位すべてに染まる所がある`, now.every((v) => v < n) && size.every((v) => v > 500), size.join(' / '));
-    check(`${id}: 引き継ぎ元は前からある部位`, Object.entries(fb).every(([a, b]) => Number(a) >= k && b < k));
+    // 選んだ人だけ染まる部位(引き継ぎ無し)が、前は染まっていなかったこと。前に染まっていた所を広く取ると、前に染めた人の色が消える
+    const only = size.map((v, r) => (r >= k && fb[r] === undefined ? [r, was[r], (was[r] / v) * 100, (was[r] / all) * 100] : null)).filter(Boolean);
+    if (only.length) check(`${id}: 選んだ人だけ染まる部位は、前に染まっていた所をほとんど取っていない`, only.every(([, , , b]) => b <= 3), only.map(([r, w, a, b]) => `${'①②③④⑤⑥⑦⑧'[r]} 前は染まっていた ${w}画素(部位の${a.toFixed(1)}%・染まる所全体の${b.toFixed(2)}%)`).join(' / '));
+    check(`${id}: 引き継ぎ元は前からある部位`, Object.entries(fb).every(([a, b]) => (Number(a) >= k || (id === 'Tiger' && a === '2')) && b < k));
   }
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

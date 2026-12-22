@@ -1386,11 +1386,15 @@ const _dyeBlobEvict = (promise) => {
 // 作る絵は同じ(同じ大きさ・同じ計算・同じPNG。渡し方だけ blob: のURL。片づけ方は _dyeBlobRefs)。OffscreenCanvas が無い端末や、途中で失敗したときは
 // null を返し、呼ぶ側が今までどおり画面側で作る
 let _dyeRecolorWorker = null;
+// 部位の多い子を待たせないように、印が入のときは裏の作業を2つにして、交互に頼む(1つめが動く端末で、頭が4つ以上あるときだけ)。
+let _dyeRecolorWorker2 = null;
 let _dyeRecolorWorkerBroken = false;
 let _dyeRecolorSeq = 0;
 const _dyeRecolorWaiting = new Map();
 const _dyeRecolorWorkerGet = () => {
-  if (_dyeRecolorWorker || _dyeRecolorWorkerBroken) return _dyeRecolorWorker;
+  const second = DYE_V2_ON && _dyeRecolorSeq % 2 === 1 && !!_dyeRecolorWorker && !_dyeRecolorWorkerBroken && (Number(window.navigator && window.navigator.hardwareConcurrency) || 0) >= 4;
+  if (second && _dyeRecolorWorker2) return _dyeRecolorWorker2;
+  if (!second && (_dyeRecolorWorker || _dyeRecolorWorkerBroken)) return _dyeRecolorWorker;
   try {
     if (typeof window === 'undefined' || typeof window.Worker !== 'function' || typeof window.OffscreenCanvas !== 'function'
       || typeof window.OffscreenCanvas.prototype.convertToBlob !== 'function'
@@ -1403,9 +1407,10 @@ const _dyeRecolorWorkerGet = () => {
       `const _recolorPixels = ${_recolorPixels.toString()};`,
 // 元の絵の画素は、同じ絵の部位を続けて染めるあいだだけ持つ(部位の数だけ読み直さない)。使い終わって1.5秒で放す
       'let _src = { key: "", p: null }, _timer = 0;',
-// 同時に染めるのは3つまで(2026-12-22)。部位が7〜8の子で、染めかけの絵が部位の数だけ同時に残らないように
+// 同時に染めるのは3つまで(裏の作業を2つにする、印が入のときは1つにつき2つまで。2026-12-22)。部位が7〜8の子で、染めかけの絵が部位の数だけ同時に残らないように
       'let _running = 0; const _line = [];',
-      'const _take = () => (_running < 3 ? (_running++, Promise.resolve()) : new Promise((go) => _line.push(go)));',
+      `const _most = ${DYE_V2_ON ? 2 : 3};`,
+      'const _take = () => (_running < _most ? (_running++, Promise.resolve()) : new Promise((go) => _line.push(go)));',
       'const _give = () => { const go = _line.shift(); if (go) go(); else _running--; };',
 // 染める入れ物(画素とキャンバス)は使い回す。1枚ごとに作ると、片づくまで 1024px で約8MBずつたまっていく
       'let _pool = [];',
@@ -1433,7 +1438,7 @@ const _dyeRecolorWorkerGet = () => {
       '    _recolorPixels(imgData.data, t, gloss, sat, shade, floor);',
       '    box.ctx.putImageData(imgData, 0, 0);',
       '    const blob = await box.canvas.convertToBlob({ type: "image/png" });',
-      '    if (_pool.length < 3) _pool.push(box);',
+      '    if (_pool.length < _most) _pool.push(box);',
       '    self.postMessage({ id, blob });',
       '  } catch (err) { if (_src.key === key) _src = { key: "", p: null }; self.postMessage({ id, blob: null }); }',
       '  _give();',
@@ -1450,13 +1455,14 @@ const _dyeRecolorWorkerGet = () => {
     };
     worker.onerror = () => {
       // 裏の作業ごと動かない端末。待っているものは画面側で作り直してもらい、以後は使わない
-      _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null;
+      _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null; _dyeRecolorWorker2 = null;
       for (const done of _dyeRecolorWaiting.values()) done(null);
       _dyeRecolorWaiting.clear();
       try { worker.terminate(); } catch (_) { /* 止められなくてもよい */ }
     };
+    if (second) { _dyeRecolorWorker2 = worker; return worker; }
     _dyeRecolorWorker = worker;
-  } catch (_) { _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null; }
+  } catch (_) { if (second) return _dyeRecolorWorker; _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null; }
   return _dyeRecolorWorker;
 };
 // 絵の読み込み(と画素への展開)も裏の作業で行う。画面側で絵を渡す形にすると、その展開だけで40体ぶん約1秒止まっていた
