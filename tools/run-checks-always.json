@@ -200,6 +200,7 @@
   "mode/rhythm-chart-hand-rules-check.js",
   "mode/rhythm-width-variety-check.js",
   "mode/rhythm-chart-level-check.js",
+  "mode/rhythm-judge-level-lock-check.js",
   "mode/rhythm-chart-musical-tempo-check.js",
   "mode/rhythm-chart-rev26-check.js",
   "mode/rhythm-chart-rev28-check.js",
