@@ -133,7 +133,7 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
-  { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
+  { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
   { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める

@@ -139,8 +139,11 @@ check('技を選ぶ行は共通の部品で、技ごとに動きが違う子だ�
   && fxPart.includes("(!SKILL_ATTACK_THEME_MONSTERS.includes(mon.id) && !hasSet)) return null;") && fxPart.includes('data-monster-check-skill-motion={name}'));
 check('デバッグの攻撃アクションで、技を1つずつ選んで再生できる',
   debugScreen.includes('skillMotionListsOf(mon, { draft: true })') && debugScreen.includes('onPlay={(kind, name) => onPlayPreview(mon, kind, atkMotion, name)}'));
+// 図鑑は専用の「攻撃アクション」の画面(舞台の下に技の棚)になった。共通の部品ではなく、棚の1技ずつの札が
+//   同じ一覧(skillMotionListsOf)から作られ、押すとその技で再生することを見る
 check('図鑑の攻撃アクションでも、技を1つずつ選んで再生できる',
-  dexPart.includes('const skillMotionLists=skillMotionListsOf(mon);') && dexPart.includes('<SkillMotionPicker lists={skillMotionLists}')
+  dexPart.includes('const skillMotionLists=skillMotionListsOf(mon);') && dexPart.includes('skillMotionLists?.find(row=>row[0]===kind)')
+  && dexPart.includes('data-monster-check-skill-motion={name}') && dexPart.includes('onClick={()=>play(kind,name)}')
   && dexPart.includes('await onPlayPreview(mon,kind,atkMotion,skillName);'));
 
 // --- ③ 実ブラウザ ---

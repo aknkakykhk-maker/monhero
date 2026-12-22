@@ -1,8 +1,8 @@
 # モンヒロビートの新曲（詳細）
 
-> ルート [`CLAUDE.md`](../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
+> ルート [`CLAUDE.md`](../../../CLAUDE.md) から切り出した詳細。**守ることの本文は CLAUDE.md が正本**で、
 > ここには経緯・失敗例・具体的な手順を置いている。CLAUDE.md は毎回すべて読み込まれるため、
-> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](CONTEXT_BUDGET.md)）。
+> 読まなくても困らない部分をここへ寄せている（CLAUDE.md ⑨ / [`CONTEXT_BUDGET.md`](../../rules/CONTEXT_BUDGET.md)）。
 >
 > 探すときは `node tools/ctx.js rules <語>` を使うと、必要な節だけが出る。
 
@@ -18,7 +18,7 @@
 手順はスキルにしてある。**`rhythm-song-add` スキルを開いてから始める**
 (`.claude/skills/rhythm-song-add/SKILL.md`)。コマンド列・落とし穴・聞き返す場所が
 1枚にまとまっているので、そこだけで最後まで通せる。
-譜面生成の仕組みそのものを触るときは [`docs/spec/RHYTHM_MODE.md`](../spec/RHYTHM_MODE.md) の
+譜面生成の仕組みそのものを触るときは [`docs/spec/RHYTHM_MODE.md`](../../spec/RHYTHM_MODE.md) の
 「動画1本から曲を足す手順」が正本。
 とくに引っかかりやすい3点だけ、ここにも書いておく。
 
@@ -80,7 +80,7 @@
   **レベルがむしろ下がる**(FREEDOM DiVE↓ で 33→31 になった)。ボス曲のように
   上だけを尖らせたいときは、曲の一覧へ `chartIntensity:'extreme'` を書く。
   書いた曲にしか効かないので、ほかの曲の譜面は1音も変わらない。
-  中身と数字は [`docs/spec/RHYTHM_MODE.md`](../spec/RHYTHM_MODE.md)「19曲目 FREEDOM DiVE↓」
+  中身と数字は [`docs/spec/RHYTHM_MODE.md`](../../spec/RHYTHM_MODE.md)「19曲目 FREEDOM DiVE↓」
 
 - **解析は、音源をどう読み込むかで結果が変わる**(2026-10-01・定期点検で発見)。
   `rhythm-audio-decode.js` のデコード経路は ffmpeg と Chromium の2つ。同じ音源でも打点の検出が
@@ -91,7 +91,7 @@
 
 - **今後の新曲は、基本 HELL ありで出す**(2026-10-18 社長「今後の新曲は基本ヘルありで」・ROSE から)。
   地上の5難易度と一緒に、6段目 HELL も作って公開する(依頼で「HELL なし」と言われたときだけ外す)。
-  作り方は HELL の決まり([`CHART_ENGINE.md`](CHART_ENGINE.md): 曲の解析から一から作る・交差は上下に分ける・
+  作り方は HELL の決まり([`CHART_ENGINE.md`](../../rules/CHART_ENGINE.md): 曲の解析から一から作る・交差は上下に分ける・
   押さえている帯の中に置かない・引き出し R1〜R5 は曲に合うときだけ)どおり。HELL の Lv. も難易度を聞くときに一緒に並べる。
   手順はスキル「6-2. HELL」
 - **全編と short ver. を両方作るよう頼まれたら、short は自分で切り出す**(2026-10-18 ROSE)。
