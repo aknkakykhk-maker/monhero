@@ -12130,9 +12130,8 @@ function MonsterHeroGame() {
   };
 
   // スキップ: チケットを1枚使い、その難易度をボスまで倒したのと同じ経験値・ダイヤを受け取る。
-  // 経験値の計算は通常クリア(awardRunRewardsのWAVE10到達)とまったく同じ式を使う。
+  // 量はクイックの1周クリアと同じ(quickClearRewards)。クリスマスなど、その時にクリアへ付く倍率も同じに付ける。
   // スコア・ランキング・クリア回数・ミッション進捗・マスモン登録は対象外(通常のクリアとは別扱い)。
-  const SKIP_WAVES = 10;
   // スキップチケットはまとめて使える。使う枚数は必ず1〜所持数の範囲へ丸め、
   // 所持数を超えて消費したり0枚で実行したりしないようにする
   const skipMaxCount = (itemId) => Math.max(1, ownedItems[itemId] || 0);
@@ -12156,11 +12155,10 @@ function MonsterHeroGame() {
       setOwnedItems(nextItems);
       await storeSet('mh_owned_items', nextItems, false);
 
-      const scoreMult = DIFFICULTY_SETTINGS[flow.difficulty]?.score || 1.0;
-      const goldMult = DIFFICULTY_SETTINGS[flow.difficulty]?.gold || 1.0;
+      const oneTicket = quickClearRewards(flow.difficulty, xmasBattleBonusRateAt(Date.now()));
 
       // ブリーダー経験値・ブリーダーポイント(枚数ぶんまとめて受け取る)
-      const breederXpGain = xpForWavesCleared(SKIP_WAVES, scoreMult) * count;
+      const breederXpGain = oneTicket.breederXp * count;
       const breederLevelBefore = levelInfo(breederXpRef.current);
       const nextBreederXp = breederXpRef.current + breederXpGain;
       const breederLevelAfter = levelInfo(nextBreederXp);
@@ -12174,14 +12172,14 @@ function MonsterHeroGame() {
       }
 
       // ダイヤ
-      const goldGain = goldForWavesCleared(SKIP_WAVES, goldMult) * count;
+      const goldGain = oneTicket.gold * count;
       const goldBefore = goldRef.current;
       const goldAfter = goldBefore + goldGain;
       setGold(goldAfter);
       await storeSet('mh_gold', goldAfter, false);
 
       // 絆経験値。勇者モン=満額、選んだ供モン=1/2、編成内で選ばなかったマスモン=1/4 も通常と同じ
-      const gain = xpForWavesCleared(SKIP_WAVES, scoreMult) * count;
+      const gain = oneTicket.bondXp * count;
       const allies = (flow.allies || []).filter(Boolean);
       const bondAwards = buildRunBondAwards({
         gain,
@@ -25971,7 +25969,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           <div className="bg-slate-900 border-2 border-teal-500 rounded-3xl p-5 w-full max-w-sm shadow-2xl">
             <div className="flex items-center gap-2 mb-3"><span className="text-3xl">{item.emoji}</span><h3 className="text-base font-black text-teal-300">{item.name}</h3></div>
             <div className="space-y-2 text-[11px] text-slate-200 leading-relaxed">
-              <p><b className="text-white">{item.name}</b>を1枚使うと、{label}を<b className="text-white">ボスまで倒したとき</b>と同じ絆経験値・ブリーダー経験値・ダイヤを受け取れます。</p>
+              <p><b className="text-white">{item.name}</b>を1枚使うと、クイックの{label}を<b className="text-white">ボスまで倒したとき</b>と同じ絆経験値・ブリーダー経験値・ダイヤを受け取れます。</p>
               <p>スキップを押すと、勇者モンと供モン3体を選ぶ画面に進みます。同じ画面で<b className="text-white">使う枚数</b>を決められ、まとめて使うと受け取る量も枚数ぶんになります。決めたあとに確認が出て、「はい」でチケットを使います。</p>
               <div className="bg-black/40 rounded-xl border border-teal-500/30 p-3 text-[10px] leading-relaxed">
                 <div className="text-teal-300 font-black mb-1">受け取れるもの</div>
@@ -25982,6 +25980,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>
               <div className="bg-black/40 rounded-xl border border-white/10 p-3 text-[10px] leading-relaxed text-slate-400">
                 <div className="text-slate-300 font-black mb-1">受け取れないもの</div>
+                <div>・虹のプシュケー</div>
                 <div>・スコアとランキングへの記録</div>
                 <div>・クリア回数・ミッションの進捗</div>
                 <div>・マスモン登録（マスモンでないモンスターには絆経験値が入りません）</div>

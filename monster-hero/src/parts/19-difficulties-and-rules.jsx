@@ -720,6 +720,18 @@ const QUICK_DIFFICULTY_SETTINGS = Object.freeze({
 });
 const quickDifficultySetting = (difficultyId) => difficultyId===ULTIMATE_SETTING.id
   ? QUICK_ULTIMATE_SETTING : QUICK_DIFFICULTY_SETTINGS[difficultyId];
+// クイックをボスまで倒した1周ぶんの、ブリーダー経験値・絆経験値・ダイヤ(報酬の方針は「育成」)。スキップチケット1枚ぶんはこの量。
+// 式は1周クリア(60-app.jsx の runRewardMultipliers と awardRunRewards)と同じ。bonusRate はその時にクリアへ付く期間の倍率(クリスマスなど)
+const quickClearRewards = (difficultyId, bonusRate=1) => {
+  const setting=quickDifficultySetting(difficultyId), base=DIFFICULTY_SETTINGS[difficultyId];
+  const rate=Number.isFinite(bonusRate)&&bonusRate>0?bonusRate:1;
+  const xpMult=(setting?.xp||base?.score||1)*rate, goldMult=(setting?.gold||base?.gold||1)*rate;
+  return {
+    breederXp:xpForWavesClearedInMode(10,xpMult,BATTLE_MODE_QUICK),
+    bondXp:bondXpForWavesClearedInMode(10,xpMult,BATTLE_MODE_QUICK),
+    gold:goldForWavesClearedInMode(10,goldMult,BATTLE_MODE_QUICK),
+  };
+};
 const extremeDifficultySetting = (difficultyId) => extremeRuleSetting(difficultyId);
 const extremeSpecialRule = (difficultyId, rule) =>
   extremeDifficultySetting(difficultyId)?.specialRules?.[rule] ?? 1;
