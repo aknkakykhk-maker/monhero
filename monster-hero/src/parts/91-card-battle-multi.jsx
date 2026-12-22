@@ -1423,6 +1423,19 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
   // 個人杯の試合(④)だったかは、部屋を出る前に見て渡す(84 が杯の画面へ戻す)
   const back = () => { const wasCup = !!CARD_PVP.get().cup; CARD_PVP.leave(); CARD_WATCH.leave(); onBack(wasCup); };
   const r = room.result;
+  // 勝ったあと、山札の確かめが終わる前に部屋を出ると、ごほうびが渡らなかった。確かめのあいだ(長くて15秒)に「部屋を出る」「戻る」「もう1戦」を
+  //   押したら、ごほうびを渡し終えてから続きをする
+  const rewardWaiting = room.phase === 'over' && !!r && !r.rewarded && !room.cup;
+  const [afterReward, setAfterReward] = useState('');
+  const settleThen = (what) => {
+    if (rewardWaiting) { setAfterReward(what); return; }
+    if (what === 'back') back(); else if (what === 'again') void CARD_PVP.again(); else CARD_PVP.leave();
+  };
+  useEffect(() => {
+    if (!afterReward || rewardWaiting) return;
+    setAfterReward('');
+    if (room.phase === 'over') settleThen(afterReward);
+  }, [afterReward, rewardWaiting, room.phase]);
   if (watch.phase !== 'idle' && room.phase === 'idle') return <CardPvpWatchScreen/>;
   // ---- 結果(助手と対戦の結果の画面と同じ形: 立ち絵・もらったビートP・クイック周回・いまのビートP) ----
   // ★立ち絵の横は、助手の台詞ではなく結果の文(マルチ対戦の結果の台詞は、まだ作っていない。台詞は社長が先に読む決まり)
@@ -1447,7 +1460,7 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
       : r.verify === 'skip' ? '相手の山札は届きませんでした(相手が抜けたため)' : 'おたがいの山札を見せ合って、確かめています…';
     return (
       <div data-mh-screen data-card-pvp="over" data-card-pvp-result={r.outcome} className={SCREEN_SHELL_CLASS}>
-        <ScreenHead title={win ? '勝ち！' : r.reward === 'surrender' ? '投了' : '負け…'} accent={win ? 'text-amber-200' : 'text-slate-300'} onBack={back}/>
+        <ScreenHead title={win ? '勝ち！' : r.reward === 'surrender' ? '投了' : '負け…'} accent={win ? 'text-amber-200' : 'text-slate-300'} onBack={() => { if (room.cup) back(); else settleThen('back'); }}/>
         <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
           {/* カードランクの経験値の棒は、結果を開いてすぐ目に入るよう、いちばん上に置く(2026-10-30 社長「終わったあとに経験値ゲージのバーの動きが見れない」)。
               ごほうびが届いてから出る(got)。見えたところで棒が動き出す */}
@@ -1499,16 +1512,16 @@ const CardPvpLobby = ({ meIcon = null, meFrame = null, deck, deckIssues = [], on
         {/* 上の段に「もう1戦」、下の段に「この対戦を見る」「部屋を出る」を並べる(320px でも3つが詰まらないように) */}
         <div className={`${SCREEN_FOOTER_CLASS} flex flex-col gap-2`}>
           {!noAgain && (
-            <button type="button" data-card-pvp-again={room.again ? 'waiting' : room.foeAgain ? 'foe' : 'ready'} disabled={!!room.again} className={`${btn} mh-button-primary`}
-              onClick={() => { Audio_.fgSe.tap(); void CARD_PVP.again(); }}>
-              {room.again ? '相手を待っています…' : room.foeAgain ? 'もう1戦(相手が待っています)' : 'もう1戦'}
+            <button type="button" data-card-pvp-again={room.again ? 'waiting' : room.foeAgain ? 'foe' : 'ready'} disabled={!!room.again || !!afterReward} className={`${btn} mh-button-primary`}
+              onClick={() => { Audio_.fgSe.tap(); settleThen('again'); }}>
+              {afterReward === 'again' ? 'ごほうびを受け取っています…' : room.again ? '相手を待っています…' : room.foeAgain ? 'もう1戦(相手が待っています)' : 'もう1戦'}
             </button>
           )}
           {/* 「相手は部屋を出ました」はボタンの上の1行に横書きで(2026-10-30 社長「サイズ感わるい」。前はボタンのあいだに挟まって1文字ずつ縦に詰まり、ボタンが縦に伸びていた) */}
           {room.foeGone && <p data-card-pvp-foe-gone className="text-center text-[12px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('相手は部屋を出ました')}</p>}
           <div className="flex gap-2">
           {r.replay && onOpenReplay && <button type="button" data-card-pvp-replay className={`${rowBtn} mh-button-secondary`} onClick={() => { Audio_.fgSe.tap(); onOpenReplay(r.replay); }}>この対戦を見る</button>}
-          <button type="button" data-card-pvp-leave className={`${rowBtn} ${noAgain ? 'mh-button-primary' : 'border border-white/15 bg-slate-900 text-slate-100'}`} onClick={() => { Audio_.fgSe.tap(); if (room.cup) { back(); return; } CARD_PVP.leave(); }}>部屋を出る</button>
+          <button type="button" data-card-pvp-leave className={`${rowBtn} ${noAgain ? 'mh-button-primary' : 'border border-white/15 bg-slate-900 text-slate-100'}`} onClick={() => { Audio_.fgSe.tap(); if (room.cup) { back(); return; } settleThen('leave'); }}>{afterReward === 'leave' || afterReward === 'back' ? 'ごほうびを受け取っています…' : '部屋を出る'}</button>
           </div>
         </div>
       </div>

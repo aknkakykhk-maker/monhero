@@ -1446,6 +1446,8 @@ const buildFusionBreakthroughPlan = ({ masu, fusionXp = 0, gold = 0, psycheOwned
     psycheShortage:Math.max(0, psycheCost - psycheHave),
     diamondShortage:Math.max(0, diamondCost - goldHave),
     canReceiveAll:plannedLevel <= levelCap,
+    // 突破したあとの上限にも入り切らない経験値(上限のLvちょうどに届いた後の端数)。押す前に出す
+    wastedXp:Math.max(0, uncappedXp - totalBondXpForLevel(levelCap)),
     canAfford:plannedLevel <= levelCap && psycheHave >= psycheCost && goldHave >= diamondCost,
     nextPsyche:psycheHave - psycheCost,
     nextGold:goldHave - diamondCost,
@@ -1818,6 +1820,13 @@ const gainedTranscendPointsBetweenLevels = (fromLevel, toLevel) => {
   let total = 0;
   for (let reached = from + 1; reached <= to; reached++) total += transcendPointGainForReachedLevel(reached);
   return total;
+};
+// 絆経験値のチケットを何枚まで使えるか(Lv上限に届く枚数。最後の1枚は一部だけ入ることがある)。もう上限なら 0
+const bondXpTicketsToCap = (masu, xpPerTicket) => {
+  const per = Math.floor(Number(xpPerTicket) || 0);
+  if (!masu || per <= 0) return 0;
+  const normalized = normalizeMasuProgression(masu);
+  return Math.ceil(Math.max(0, totalBondXpForLevel(normalized.levelCap) - cappedBondXp(normalized)) / per);
 };
 const applyBondXpGain = (masu, gain = 0, maxLevel = null) => {
   const normalized = normalizeMasuProgression(masu);
@@ -3214,6 +3223,30 @@ const offeringStopMessage = (reason) => ({
   level:'絆Lv.100に届かないため、転生できません。',
   none:'',
 }[reason] || '');
+// 同じ1周がくり返すときの近道(下のお布施の転生)。a → b の1周で変わった数だけを取り出す。数でない所が変わっていたら null(近道しない)
+const offeringCycleDelta = (a, b) => {
+  if (typeof a === 'number' && typeof b === 'number') return Number.isFinite(a) && Number.isFinite(b) ? b - a : null;
+  if (a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)) {
+    const keys = Object.keys(b);
+    if (Object.keys(a).length !== keys.length) return null;
+    const out = {};
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(a, key)) return null;
+      const d = offeringCycleDelta(a[key], b[key]);
+      if (d === null) return null;
+      if (d !== 0) out[key] = d;
+    }
+    return Object.keys(out).length ? out : 0;
+  }
+  return a === b ? 0 : null;
+};
+const offeringCycleApply = (value, delta, times) => {
+  if (!delta) return value;
+  if (typeof delta === 'number') return value + delta * times;
+  const out = Array.isArray(value) ? [...value] : { ...value };
+  Object.keys(delta).forEach(key => { out[key] = offeringCycleApply(value[key], delta[key], times); });
+  return out;
+};
 // amount: diamonds=使うダイヤの上限 / levels=上げたいレベル数 / reincarnate=転生の回数
 const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'diamonds', amount = 0, autoBreakthrough = false }) => {
   const empty = { ok:false, changed:false, reason:'', stopReason:'none', stopMessage:'', spent:0, xpDiamonds:0, breakDiamonds:0, reincDiamonds:0,
@@ -3266,6 +3299,7 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
     offerXp(totalBondXpForLevel(target) - donationDiamondValue(st.masu.bondXp));
   } else {
     const times = Math.min(OFFERING_MAX_REINCARNATIONS, requested);
+    let prev = null, prevDelta = null, skipped = false;
     for (let i = 0; i < times && st.stop === 'none'; i++) {
       if (masuBondLevelInfo(st.masu).level < REINCARNATE_MIN_LEVEL) {
         offerXp(totalBondXpForLevel(REINCARNATE_MIN_LEVEL) - donationDiamondValue(st.masu.bondXp));
@@ -3274,6 +3308,19 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
       const r = buildMasuReincarnation({ masu:st.masu, skillKey:'', gold:limit - spent(), lockedIds });
       if (!r.ok) { stop(isMasuLocked(lockedIds, st.masu.id) ? 'locked' : 'funds', r.reason); break; }
       st.masu = r.nextMasu; st.reincCost += r.cost; st.reincarnations++;
+      // ダイヤが多いと何万周にもなり、1周ずつ数えると画面が止まる(2026-12-22)。2周続けて同じだけ変わったら(限界突破なし)、
+      // その先は同じ1周のくり返しなので、まとめて足す。終わりの数周は1周ずつ数えて、止まり方と端数を前と同じにする
+      if (!skipped) {
+        const now = { masu:st.masu, xp:st.xp, breakCost:st.breakCost, reincCost:st.reincCost, psyche:st.psyche, breakthroughs:st.breakthroughs, reincarnations:st.reincarnations };
+        const delta = prev ? offeringCycleDelta(prev, now) : null;
+        if (delta && prevDelta && !delta.breakthroughs && JSON.stringify(delta) === JSON.stringify(prevDelta)) {
+          const perCycle = offeringDiamondsForXp(delta.xp || 0) + (delta.reincCost || 0);
+          const more = Math.min(times - i - 1, perCycle > 0 ? Math.floor((limit - spent()) / perCycle) : 0) - 3;
+          if (more > 0) { Object.assign(st, offeringCycleApply(now, delta, more)); i += more; }
+          skipped = true;
+        }
+        prev = now; prevDelta = delta;
+      }
     }
   }
   const total = spent();

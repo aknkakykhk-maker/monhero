@@ -10938,27 +10938,38 @@ function MonsterHeroGame() {
     Audio_.se.tap();
     return updated;
   };
-  const useUniqueSkillResetTicket = (masuId) => {
+  // マスモンに使うアイテム(リセット券・リセットの書・トレーニングチケット)の保存。マスモンと持ち物を1つの取引で書き、
+  //   片方でも書けなければ両方元のままにして知らせる(アイテムだけ減る・使ったのに残る、を作らない)。続けて押しても、終わるまで2回目は動かない
+  const masuItemUsingRef = useRef(false);
+  const saveMasuItemUse = async (masuId, nextMasu, itemId, count) => {
+    if (masuItemUsingRef.current) return false;
+    masuItemUsingRef.current = true;
+    try {
+      const beforeMasuMons = masuMonsRef.current, beforeItems = ownedItemsRef.current;
+      const nextMasuMons = beforeMasuMons.map(m => String(m.id) === String(masuId) ? nextMasu : m);
+      const nextItems = { ...beforeItems, [itemId]: Math.max(0, ownedItemCount(beforeItems, itemId) - count) };
+      const saved = await saveStoredValuesOrRollback([
+        { key:'mh_masu_mons', before:beforeMasuMons, next:nextMasuMons },
+        { key:'mh_owned_items', before:beforeItems, next:nextItems },
+      ], storeGet, storeSet);
+      if (!saved) { showStorageSaveFailed(); return false; }
+      masuMonsRef.current = nextMasuMons;
+      setMasuMons(nextMasuMons); setOwnedItems(nextItems);
+      return true;
+    } finally { masuItemUsingRef.current = false; }
+  };
+  const useUniqueSkillResetTicket = async (masuId) => {
     if (ownedItemCount(ownedItemsRef.current, 'unique_skill_reset_ticket') <= 0) return null;
     const result = buildUniqueSkillPointReset(getMasuMon(masuId));
     if (!result) return null;
-    setMasuMons(prev => {
-      const next = prev.map(m => String(m.id) === String(masuId) ? result.nextMasu : m);
-      storeSet('mh_masu_mons', next, false);
-      return next;
-    });
-    setOwnedItems(prev => {
-      const next = { ...prev, unique_skill_reset_ticket: Math.max(0, ownedItemCount(prev, 'unique_skill_reset_ticket') - 1) };
-      storeSet('mh_owned_items', next, false);
-      return next;
-    });
+    if (!await saveMasuItemUse(masuId, result.nextMasu, 'unique_skill_reset_ticket', 1)) return null;
     void saveMissionProgress('itemUse',1);
     Audio_.se.tap();
     return result;
   };
   // 強化ポイントリセットの書: 使用済みの強化ポイント(間合い適性・ステータス強化)をすべて未使用に戻す。
   // 絆レベル・絆経験値そのものは変更しない
-  const useBondResetScroll = (masuId) => {
+  const useBondResetScroll = async (masuId) => {
     if (ownedItemCount(ownedItemsRef.current, 'bond_reset_scroll') <= 0) return;
     const masu = getMasuMon(masuId);
     if (!masu) return;
@@ -10966,12 +10977,7 @@ function MonsterHeroGame() {
     if (!base) return;
     const reset = buildMasuBondPointReset(masu, base);
     if (!reset) return; // 使った強化ポイントが無ければ意味が無いので何もしない
-    setMasuMons(prev => {
-      const next = prev.map(m => m.id === masuId ? reset.nextMasu : m);
-      storeSet('mh_masu_mons', next, false);
-      return next;
-    });
-    setOwnedItems(prev => { const next = { ...prev, bond_reset_scroll: (prev.bond_reset_scroll || 0) - 1 }; storeSet('mh_owned_items', next, false); return next; });
+    if (!await saveMasuItemUse(masuId, reset.nextMasu, 'bond_reset_scroll', 1)) return;
     void saveMissionProgress('itemUse',1);
     Audio_.se.tap();
   };
@@ -11008,22 +11014,19 @@ function MonsterHeroGame() {
   };
   // 絆経験値のチケット(トレーニング/修行)をまとめて使う。
   // 1枚あたりの絆経験値はアイテム側(bondXp)が持つので、枚数ぶんをまとめて加算する
-  const useBondXpTickets = (itemId, masuId, count) => {
+  const useBondXpTickets = async (itemId, masuId, count) => {
     const item = BREEDER_MARKET_ITEMS.find(i => i.id === itemId);
     if (!item || !item.bondXp) return;
     const have = ownedItemCount(ownedItemsRef.current, itemId);
-    const n = Math.max(0, Math.min(count | 0, have));
-    if (n <= 0) return;
     const masu = getMasuMon(masuId);
     if (!masu) return;
+    // Lv上限に届く枚数まで。1も入らないときは使わない(枚数だけ減らさない)
+    const n = Math.max(0, Math.min(count | 0, have, bondXpTicketsToCap(masu, item.bondXp)));
+    if (n <= 0) return;
     const gain = item.bondXp * n;
     const result = applyBondXpGain(masu, gain);
-    setMasuMons(prev => {
-      const next = prev.map(m => m.id === masuId ? applyBondXpGain(m, gain).masu : m);
-      storeSet('mh_masu_mons', next, false);
-      return next;
-    });
-    setOwnedItems(prev => { const next = { ...prev, [itemId]: have - n }; storeSet('mh_owned_items', next, false); return next; });
+    if (!(result.xpGain > 0)) return;
+    if (!await saveMasuItemUse(masuId, result.masu, itemId, n)) return;
     Audio_.se.levelUp();
     // 助手ライフ: M/B管理にいる助手のマスモンも少し育つ(プレイヤーの経験値は増やさない)
     const ranchNote = typeof assistantLifeRanchPerk === 'function' ? assistantLifeRanchPerk() : '';
@@ -11033,7 +11036,7 @@ function MonsterHeroGame() {
       growthFxMasuBondItem({ masuName: masu.name, image: base && base.iconUrl, itemName: item.name, itemEmoji: item.emoji, count: n, gain: result.xpGain,
         before: result.before, after: result.after, note: ranchNote });
     }
-    return result;
+    return { ...result, usedCount: n };
   };
   // 助手ライフ: M/B管理にいる助手のマスモンにチケットを使ってあげる(56-assistant-life-masmon-ranch.jsx・ボクジョウ 2026-11-11)。
   //   数を読む口と1枚減らす口だけを渡す(トレーニングチケット・重トレーニングチケットのみ。足りなければ false)。プレイヤーのマスモン・絆経験値には触れない
@@ -20281,9 +20284,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const allocated = Object.values(draft).reduce((sum,value)=>sum+Math.max(0,Math.floor(Number(value)||0)),0);
     const remaining = Math.max(0,normalized.uniqueSkillPoints-allocated);
     const resetTicketCount = ownedItemCount(ownedItems, 'unique_skill_reset_ticket');
-    const resetPointCount = Object.values(normalized.uniqueSkillLevels).reduce((sum,level)=>sum+Math.max(0,Math.floor(Number(level)||0)),0);
+    // 確認に出す数は、実際に戻す計算と同じ物を使う(別に数えると、引き継いだ技の古い記録まで数えて食い違う)
+    const resetPreview = buildUniqueSkillPointReset(normalized);
+    const resetPointCount = resetPreview ? resetPreview.refundedLevelPoints : 0;
     // オリジナル強化に使ったP(リセット券で一緒に戻る)
-    const boostPointCount = Object.values(normalizeUniqueSkillBoosts(normalized)).reduce((sum,steps)=>sum+uniqueBoostSpentOfSteps(steps),0);
+    const boostPointCount = resetPreview ? resetPreview.refundedBoostPoints : 0;
     const hasMaxedSkill = choices.some(choice=>choice.level>=MAX_UNIQUE_SKILL_LEVEL);
     const changeDraft = (skillKey,delta) => setUniqueSkillPointDrafts(prev=>{
       const id=String(masu.id),current={...(prev[id]||{})},choice=choices.find(item=>item.key===skillKey);
@@ -20312,7 +20317,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>
         <div className="mt-2 border-t border-white/10 pt-2 flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2 text-[9px] font-black"><span className="text-slate-400">スキルポイントリセット券</span><span className={resetTicketCount>0?'text-cyan-300':'text-slate-500'}>所持 {resetTicketCount}枚</span></div>
-          <button disabled={resetTicketCount<=0||resetPointCount+boostPointCount<=0} onClick={async()=>{if(!(await askConfirm({title:'配分済み固有技Pをリセットしますか？',message:boostPointCount>0?`固有技Lv とオリジナル強化を全て戻し、使った固有技P(Lv ${resetPointCount.toLocaleString()}P・オリジナル強化 ${boostPointCount.toLocaleString()}P)を全て返します。スキルポイントリセット券を1枚消費します。`:`このマスモンの固有技に配分した${resetPointCount}ポイントをリセットし、未使用の固有技Pへ戻します。スキルポイントリセット券を1枚消費します。`,confirmLabel:'リセットする'})))return;const result=useUniqueSkillResetTicket(masu.id);if(result){clearDraft();if(onUpdated)onUpdated(result.nextMasu);}}} className="w-full min-h-[42px] px-2 rounded-xl bg-cyan-700 text-[10px] font-black leading-tight disabled:opacity-30 disabled:bg-slate-700">配分済み固有技Pをリセット</button>
+          <button disabled={resetTicketCount<=0||resetPointCount+boostPointCount<=0} onClick={async()=>{if(!(await askConfirm({title:'配分済み固有技Pをリセットしますか？',message:boostPointCount>0?`固有技Lv とオリジナル強化を全て戻し、使った固有技P(Lv ${resetPointCount.toLocaleString()}P・オリジナル強化 ${boostPointCount.toLocaleString()}P)を全て返します。スキルポイントリセット券を1枚消費します。`:`このマスモンの固有技に配分した${resetPointCount}ポイントをリセットし、未使用の固有技Pへ戻します。スキルポイントリセット券を1枚消費します。`,confirmLabel:'リセットする'})))return;const result=await useUniqueSkillResetTicket(masu.id);if(result){clearDraft();if(onUpdated)onUpdated(result.nextMasu);}}} className="w-full min-h-[42px] px-2 rounded-xl bg-cyan-700 text-[10px] font-black leading-tight disabled:opacity-30 disabled:bg-slate-700">配分済み固有技Pをリセット</button>
           {resetPointCount+boostPointCount<=0&&<div className="text-[8px] text-slate-500 font-bold text-center">配分済み固有技Pがないため使用できません</div>}
         </div>
       </div>
@@ -24505,7 +24510,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                             setXpTicketUse({ itemId: pendingItemUse, masuId: masu.id, count: 1 }); setPendingItemUse(null);
                           } else if (pendingItemUse==='bond_reset_scroll') {
                             void askConfirm({ title:`「${masu.name}」の強化ポイントを戻しますか？`, message:'間合い適性・ステータス強化に使った強化ポイントを、全て未使用に戻します。絆Lvはそのままです。絆ポイントリセットの書を1冊使います。', confirmLabel:'戻す' })
-                              .then(ok=>{ if (ok) { useBondResetScroll(masu.id); setPendingItemUse(null); } });
+                              .then(ok=>{ if (ok) { void useBondResetScroll(masu.id); setPendingItemUse(null); } });
                           }
                         }} className="rounded-2xl border-2 border-teal-900/50 bg-slate-900 p-1.5 flex flex-col items-center gap-0.5 active:scale-95 min-h-[44px]">
                           <div className="w-10 h-10 rounded-full overflow-hidden border border-teal-400/40 shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-cover"/></div>
@@ -24530,13 +24535,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if (!item || !masu || !base) return null;
           const have = ownedItems[item.id]||0;
           const usedResult = xpTicketUse.result;
-          const count = Math.max(1, Math.min(xpTicketUse.count||1, Math.max(1, have)));
+          // 選べるのは、Lv上限に届く枚数まで(それより多く使っても1も入らない)
+          const maxUse = Math.min(have, bondXpTicketsToCap(masu, item.bondXp));
+          const atCap = !usedResult && maxUse <= 0 && have > 0;
+          const count = Math.max(1, Math.min(xpTicketUse.count||1, Math.max(1, maxUse)));
           const gain = (item.bondXp||0) * count;
           const preview = usedResult || applyBondXpGain(masu, gain);
           const before = preview.before;
           const after = preview.after;
           const gaugePct = (l)=>Math.max(0, Math.min(100, (l.xpIntoLevel/Math.max(1,l.xpForNext))*100));
-          const setCount = (n)=>setXpTicketUse(p=>({...p, count: Math.max(1, Math.min(have, n))}));
+          const setCount = (n)=>setXpTicketUse(p=>({...p, count: Math.max(1, Math.min(maxUse, n))}));
           return (
             <div className="fixed inset-0 flex flex-col p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.97)',zIndex:31500,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}>
               <ScreenHead title={`${item.name}を使う`} accent="text-teal-400" onBack={()=>setXpTicketUse(null)} backLabel="アイテムへ戻る"/>
@@ -24558,14 +24566,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     </div>}
                     {/* 数の選び方はマーケットと同じ QuantityStepper(2026-10-01 にそろえた。以前は ± とスライダーと「最大」) */}
                     {usedResult?<div className="text-center text-sm font-black text-teal-300">{xpTicketUse.usedCount}枚 使用しました</div>:
-                    <QuantityStepper value={count} max={have} unit="枚" onChange={setCount}/>}
+                    <QuantityStepper value={count} max={maxUse} unit="枚" onChange={setCount}/>}
                   </div>
 
                   <div className="mt-3 bg-black/30 rounded-xl p-3 border border-white/5">
                     <div className="flex justify-between items-center text-[11px] font-black mb-2">
                       <span className="text-slate-400 uppercase tracking-wider">もらえる絆経験値</span>
-                      <span className="text-emerald-400 font-mono text-base">+{gain.toLocaleString()}</span>
+                      <span className="text-emerald-400 font-mono text-base">+{preview.xpGain.toLocaleString()}</span>
                     </div>
+                    {atCap?<div data-xp-ticket-cap className="mb-2 rounded-lg bg-red-950/40 px-2 py-1.5 text-[11px] font-black text-red-300" style={JA_WRAP_STYLE}>{jaWrap(`Lv上限なので、経験値は入りません${normalizeMasuProgression(masu).levelCap<MAX_MASU_LEVEL_CAP?'。先に神殿で限界突破してください':''}`)}</div>
+                      :preview.xpGain<gain&&<div data-xp-ticket-cap className="mb-2 rounded-lg bg-amber-950/40 px-2 py-1.5 text-[11px] font-black text-amber-300">Lv上限のため、{(gain-preview.xpGain).toLocaleString()} は入りません</div>}
                     <div className="text-[9px] text-slate-500 font-bold mb-1">絆Lv.{before.level} → <span className="text-white font-black">Lv.{after.level}</span>{after.level>before.level&&<span className="text-emerald-400 font-black"> (+{after.level-before.level})</span>}</div>
                     <div className="text-[10px] text-amber-300 font-black mb-2">強化ポイント +{preview.gainedPoints}{preview.pointMultiplier>1?`（×${preview.pointMultiplier}）`:``}</div>
                     <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-pink-500/20 relative">
@@ -24577,7 +24587,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 </div>
               </div>
               <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
-                {!usedResult&&<button onClick={()=>{ const result=useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',count);setXpTicketUse({itemId:item.id,masuId:masu.id,count,usedCount:count,result});} }} disabled={have<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{count}枚 使う</button>}
+                {!usedResult&&<button onClick={async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} }} disabled={maxUse<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{count}枚 使う</button>}
                 <ModalCloseButton onClick={()=>setXpTicketUse(null)} label={usedResult?'閉じる':'キャンセル'}/>
               </div>
             </div>
