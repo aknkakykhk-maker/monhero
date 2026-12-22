@@ -23,7 +23,15 @@
 - 作る譜面が変わる強化は、`CHART_REVISION_CODE_LATEST` を**いまの最新リビジョン(`CHART_REVISION_LATEST`・学び直しの番号を含む)の次**にし、
   `rhythm-chart-v3-revision.js` の一覧に1行足す(その番号で作った曲がどんな作り方かの記録)
 - 参考動画から学んだ「引き出し」(R1〜R5)は決まりではない。曲の解析を見て合う曲・区間にだけ使い、使う/使わないと理由を書き出しに残す(2026-10-16 社長「全てを当てはめるわけではない」)。本文: [`tools/mode/CHART_DRAWERS.md`](../../tools/mode/CHART_DRAWERS.md)
-- 変更前のワークツリーを別に立てて、新しい曲を作った結果を突き合わせる(変わらないはずの直しなら1バイトも同じ・変える直しなら中身を確かめる)。手順: [`SCOPE.md`](SCOPE.md)
+- 変更前のワークツリーを別に立てて、新しい曲を作った結果を突き合わせる(変わらないはずの直しなら1バイトも同じ・変える直しなら中身を確かめる):
+
+  ```
+  git worktree add tools/out/pre HEAD && ln -sfn $PWD/tools/node_modules tools/out/pre/tools/node_modules
+  (cd tools/out/pre && node tools/mode/rhythm-chart-v3-generate.js) | grep -E '^(EASY|NORMAL|HARD|EXPERT|MASTER):' > tools/out/before.txt
+  node tools/mode/rhythm-chart-v3-generate.js | grep -E '^(EASY|NORMAL|HARD|EXPERT|MASTER):' > tools/out/after.txt
+  diff tools/out/before.txt tools/out/after.txt     # 差が出たら、既存曲へ影響する変更
+  git worktree remove tools/out/pre
+  ```
 
 ## 手の決まり(2026-10-12・HELL と Grievous Lady で分かったこと)
 
