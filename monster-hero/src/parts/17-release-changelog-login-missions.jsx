@@ -30,6 +30,9 @@ const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の一新を全部の技へ広げる(24-battle-fx-renew.jsx の属性ごとの絵と音・台帳 r1205-056 追記7)。
 //   false のあいだは、一新した5つの技のほかは今までの演出と合成音のまま。2026-12-07 社長が動画を見て「このまま公開」(追記8)→ true
 const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = true;
+// モンヒロバトルの技の演出の強化(24-battle-fx-boost-gl.jsx・台帳 r1222-007)。ぽっけの絵の部品を重ねた、炎・雷・フロリエルの変身と技など。
+//   false のあいだは今までの演出のまま(本番は変わらない)。まとまりごとに社長が動画を見て OK を出してから true にする
+const BATTLE_FX_BOOST_PUBLIC_RELEASE = false;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
 //   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
@@ -124,6 +127,10 @@ const QUICK_RUN_ANYWHERE_RELEASE = true;
 //   ヘルプの HELL の項目・更新履歴・お話を流すきっかけ(案A: その曲の MASTER クリアで開く)を同じ回で入れる
 // ★assistantChat … 助手とおしゃべり(2026-10-14 公開。社長が本番のデバッグで試して OK)。
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
+// 叩いた時の光(RHYTHM_LIGHT_RELEASE)と、サビ・曲の終わり(RHYTHM_SCENE_LIGHT_RELEASE)の新しい見せ方。社長の合図まで偽。真にすると全員に出て、ヘルプの説明も一緒に入れ替わる
+// ★使うのは 30-rhythm-light-pen.jsx だが、ヘルプの一覧は RELEASE_FLAGS を読み込みの時に1回だけ見るので、RELEASE_FLAGS より前のここに置く
+const RHYTHM_LIGHT_RELEASE = false;
+const RHYTHM_SCENE_LIGHT_RELEASE = false;
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
   // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は 21-home-refresh-nav.jsx の HOME_REFRESH_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに読む)
@@ -270,7 +277,9 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   //   数字は 32-tactics-units.jsx の TACTICS_HATE / MONSTER_TYPES。お話「タクティクスバトル ～4人のタイプ～」(tactics_types)もこの印で出る
   tacticsHate: true,
   // タクティクスのEXスキル。遊べる入口(β版を含む)があって、EXの公開フラグも立っているときだけ
-  tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
+  tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE,
+  // 叩いた時の光・サビと曲の終わりの新しい見せ方(すぐ上の印)
+  rhythmLight:RHYTHM_LIGHT_RELEASE, rhythmSceneLight:RHYTHM_SCENE_LIGHT_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
   // クリスマスイベントのモンヒロビート5倍(data/rhythm-event.js の xmas_2026・台帳 r1119-172 追記・追跡 r1125-044)の期間だけ真。
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
   get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { if (typeof xmasBattleBonusRateAt === 'function') return xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { if (typeof cardEventBonusOn === 'function') return cardEventBonusOn() === true; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };

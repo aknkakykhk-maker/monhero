@@ -96,6 +96,10 @@ const BGM_TRACKS = [
   { id:'melo_three_y_three_s', name:'3y3s', creator:'オリジナル', src:'audio/bgm-three-y-three-s.mp3', gain:1, loop:true },
   { id:'melo_paranoia_revolution', name:'PARANOiA Revolution', creator:'CLIMAX of MAXX 360', src:'audio/bgm-paranoia-revolution.mp3', gain:1, loop:true },
   { id:'melo_deinos_phainein', name:'DEINOS PHAINEIN', creator:'Blacklolita vs Juggernaut.', src:'audio/bgm-deinos-phainein.mp3', gain:1, loop:true },
+  // Beyond the Falling Sky(2026-12-20 社長)。作曲者は分からないので出さない(窓口)。元の音源(mp3・48kHz)とジャケットは tools/art-sources/song-audio/beyond_the_falling_sky_full/
+  // ショートは原曲の頭107秒を切り出し、104.4秒から下げたもの(2026-12-22 社長の音源と同じ所)。フルは beyond_the_falling_sky_full
+  { id:'melo_beyond_the_falling_sky', name:'Beyond the Falling Sky short ver.', creator:'', src:'audio/bgm-beyond-the-falling-sky.mp3', gain:1, loop:true },
+  { id:'melo_beyond_the_falling_sky_full', name:'Beyond the Falling Sky', creator:'', src:'audio/bgm-beyond-the-falling-sky-full.mp3', gain:1, loop:true },
   // NNRT(2026-12-04 社長・台帳 r1204-036・ボス曲)。頭に2秒の無音を足した版。元の音源(mp3)は tools/art-sources/song-audio/nnrt/
   { id:'melo_nnrt', name:'NNRT', creator:'オリジナル', src:'audio/bgm-nnrt.mp3', gain:1, loop:true },
   // Thunderbolt・Almagest(2026-12-05 社長・台帳 r1205-001・ボス曲)。Thunderbolt は頭に1秒の無音を足した版・Almagest は元のまま。元の音源(mp3)は tools/art-sources/song-audio/<曲>/
@@ -711,9 +715,12 @@ const RHYTHM_LANE_STYLE_CHOICES = Object.freeze([
   ['ECLIPSE','月蝕'],['ECLIPSE_STILL','月蝕（固定）'],['CLASSIC','クラシック'],
 ]);
 // 「描画方式」の見せ方。演奏の設定と鑑賞の設定の両方がここを読む。
-// 見やすい視点が効いているとき(rhythmClearViewActive)は、どちらの月蝕も同じ見た目で道は動かないので、「月蝕（固定）」と「視点演出」を選ばせない(2026-12-22 社長の決め)。
+// 「月蝕（固定）」と「視点演出」を選ばせなくするのは、見やすい視点と SINGULARITY の両方を公開した時だけ(2026-12-22 社長の決め)。
+// 見やすい視点だけを先に出した時や、デバッグの切り替えで試している端末では、設定はそのまま残す。
 // 保存してある値(ECLIPSE_STILL・eclipseView)は書き換えず、「月蝕」を選んでいる物として見せるだけにする
-const rhythmLaneStyleView = value => typeof rhythmClearViewActive==='function'&&rhythmClearViewActive()
+const rhythmLaneStyleTrimmed = () => typeof RHYTHM_CLEAR_VIEW_RELEASE!=='undefined'&&RHYTHM_CLEAR_VIEW_RELEASE===true
+  &&typeof RHYTHM_SINGULARITY_RELEASE!=='undefined'&&RHYTHM_SINGULARITY_RELEASE===true;
+const rhythmLaneStyleView = value => rhythmLaneStyleTrimmed()
   ?{moves:false,choices:RHYTHM_LANE_STYLE_CHOICES.filter(([id])=>id!=='ECLIPSE_STILL'),shown:value==='ECLIPSE_STILL'?'ECLIPSE':value,
     hint:'標準。空中の道に厚みがあり、空中と地上を見分けやすい',note:'「月蝕」は、空中ノーツのある譜面で空中の道に厚みが付き、地上のノーツがその下をくぐって見えます。'}
   :{moves:true,choices:RHYTHM_LANE_STYLE_CHOICES,shown:value,hint:'',note:''};
@@ -1154,10 +1161,12 @@ const rhythmFxRenderOptions = (settings,live=settings) => {
     // ホールド・スライドを押せている間、帯を指の所からなぞるように光らせる(設定 holdTrace・既定 ON・演出量や軽量モードに関係なく)
     holdTrace:!!settings&&settings.holdTrace!==false};
 };
-// 判定文字の大きさ(設定 fx「判定文字の大きさ」)。判定文字の枠ごと、下のふちを軸に広げ・縮める(文字の後ろの光・ずれメーターも一緒に)。
-// 枠は translate で中央へ寄せているので、別の指定の scale を使う(transform を上書きしない)。おまかせ・標準は何も付けない
+// 判定文字の枠の置き場所と大きさ(設定 fx「判定文字の大きさ」)。演奏の地上・空中とマルチの観戦の3か所が、これ1つを使う。
+// 枠ごと、下のふちの真ん中を軸に広げ・縮める(文字の後ろの光・ずれメーターも一緒に)。
+// ★真ん中へは、幅88%・左6%で置く。「left:50% + -translate-x-1/2」と scale を重ねない: scale は移動にも掛かるので、
+//   字が横へずれる(標準 .8 で右へ 8.8%・小 .65 で右へ 15.4%・大 1.1 で左へ 4.4%。2026-12-22 r1222-082 で直した・rhythm-judgment-center-check.js)
 // 2026-12-05 r1205-066 ②-1: 判定の字が来るノーツを隠さないよう、どの段も一回り小さくした(標準 1→.8・大 1.3→1.1・小 .75→.65)
-const rhythmJudgeScaleStyle = settings => {const v=rhythmFxPick(settings,'judgeSize');return {scale:v==='L'?'1.1':v==='S'?'.65':'.8',transformOrigin:'50% 100%'};};
+const rhythmJudgeScaleStyle = settings => {const v=rhythmFxPick(settings,'judgeSize');return {left:'6%',width:'88%',scale:v==='L'?'1.1':v==='S'?'.65':'.8',transformOrigin:'50% 100%'};};
 // 背景の段(rhythmStageLevel の答え)を、出すを選んだ背景の項目が出る段まで上げる(下げはしない。下げるのは項目ごとの「出さない」)
 const RHYTHM_STAGE_ORDER = Object.freeze(['SIMPLE','CALM','VIVID','LIVE']);
 const rhythmFxStageLevel = (settings,base) => {

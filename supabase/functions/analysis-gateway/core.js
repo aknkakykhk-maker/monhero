@@ -21,10 +21,10 @@
 //   1回の見積りが上限を超えたら呼ばずに断る。1日は「終わった物は実際の額・まだの物は見積り」の合計に足して超えるなら断る。
 //   API がエラーで終わった物は、請求されたかが分からないので見積りの額で数える(多めの側)。
 //   DB の analysis_gateway_reserve が日ごとの錠をかけて数えるので、同時に頼まれても超えない。
-// モデル: claude-opus-5-5(考えは adaptive・effort は既定 high)。message は断られたとき claude-opus-4-8 へ回す(server-side fallback)。
+// モデル: claude-opus-5-6(考えは adaptive・effort は既定 high)。message は断られたとき claude-opus-4-8 へ回す(server-side fallback)。
 //   見積りは高い方(opus-4-8)の値段で出す。バッチは半額で、回し先は付けない(断られた物は refused で返す)。
 // ★返す物・ログに、合言葉と API キーは出さない。ログには額とトークン数と種類だけを書く(中身は書かない)
-export const MODEL = 'claude-opus-5-5';
+export const MODEL = 'claude-opus-5-6';
 export const FALLBACK_MODEL = 'claude-opus-4-8';
 export const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 export const DEFAULT_LIMITS = Object.freeze({ dayUsd: 25, callUsd: 20 });
@@ -40,9 +40,10 @@ const KIND_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 const CUSTOM_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const BATCH_ID_RE = /^msgbatch_[A-Za-z0-9_-]{1,100}$/;
 
-// 100万トークンあたりのドル(2026-11 の API 価格)。cacheWrite は5分のキャッシュの書き込み(入力の1.25倍)
+// 100万トークンあたりのドル(2026-12 の API 価格。5-6 は 5-5 と同じ。5-5 は上げる前に頼んだバッチを数えるために残す)。cacheWrite は5分のキャッシュの書き込み(入力の1.25倍)
 // 表に無いモデルが返ってきたら、高めの値(UNKNOWN_PRICE)で数える
 export const PRICES = Object.freeze({
+  'claude-opus-5-6': { in: 4, out: 20, cacheRead: 0.2 },
   'claude-opus-5-5': { in: 4, out: 20, cacheRead: 0.2 },
   'claude-opus-4-8': { in: 5, out: 25, cacheRead: 0.5 },
   'claude-opus-5': { in: 5, out: 25, cacheRead: 0.5 },
@@ -128,7 +129,7 @@ export const buildParams = (req, { batch = false } = {}) => {
     const m = req.messages[mi];
     if (!m || (m.role !== 'user' && m.role !== 'assistant')) return { ok: false, error: 'role' };
     if (mi === 0 && m.role !== 'user') return { ok: false, error: 'role' };
-    // 最後が assistant(書き出しの指定)は Opus 5.5 では断られるので、ここで止める
+    // 最後が assistant(書き出しの指定)は Opus 5.6 では断られるので、ここで止める
     if (mi === req.messages.length - 1 && m.role !== 'user') return { ok: false, error: 'role' };
     const raw = typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content;
     if (!Array.isArray(raw) || raw.length === 0) return { ok: false, error: 'content' };
