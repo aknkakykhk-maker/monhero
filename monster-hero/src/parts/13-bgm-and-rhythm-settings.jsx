@@ -1147,10 +1147,12 @@ const rhythmFxRenderOptions = (settings,live=settings) => {
     // ホールド・スライドを押せている間、帯を指の所からなぞるように光らせる(設定 holdTrace・既定 ON・演出量や軽量モードに関係なく)
     holdTrace:!!settings&&settings.holdTrace!==false};
 };
-// 判定文字の大きさ(設定 fx「判定文字の大きさ」)。判定文字の枠ごと、下のふちを軸に広げ・縮める(文字の後ろの光・ずれメーターも一緒に)。
-// 枠は translate で中央へ寄せているので、別の指定の scale を使う(transform を上書きしない)。おまかせ・標準は何も付けない
+// 判定文字の枠の置き場所と大きさ(設定 fx「判定文字の大きさ」)。演奏の地上・空中とマルチの観戦の3か所が、これ1つを使う。
+// 枠ごと、下のふちの真ん中を軸に広げ・縮める(文字の後ろの光・ずれメーターも一緒に)。
+// ★真ん中へは、幅88%・左6%で置く。「left:50% + -translate-x-1/2」と scale を重ねない: scale は移動にも掛かるので、
+//   字が横へずれる(標準 .8 で右へ 8.8%・小 .65 で右へ 15.4%・大 1.1 で左へ 4.4%。2026-12-22 r1222-082 で直した・rhythm-judgment-center-check.js)
 // 2026-12-05 r1205-066 ②-1: 判定の字が来るノーツを隠さないよう、どの段も一回り小さくした(標準 1→.8・大 1.3→1.1・小 .75→.65)
-const rhythmJudgeScaleStyle = settings => {const v=rhythmFxPick(settings,'judgeSize');return {scale:v==='L'?'1.1':v==='S'?'.65':'.8',transformOrigin:'50% 100%'};};
+const rhythmJudgeScaleStyle = settings => {const v=rhythmFxPick(settings,'judgeSize');return {left:'6%',width:'88%',scale:v==='L'?'1.1':v==='S'?'.65':'.8',transformOrigin:'50% 100%'};};
 // 背景の段(rhythmStageLevel の答え)を、出すを選んだ背景の項目が出る段まで上げる(下げはしない。下げるのは項目ごとの「出さない」)
 const RHYTHM_STAGE_ORDER = Object.freeze(['SIMPLE','CALM','VIVID','LIVE']);
 const rhythmFxStageLevel = (settings,base) => {
