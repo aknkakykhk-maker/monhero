@@ -1746,12 +1746,13 @@ function RhythmRankingScreen({
           {/* (難易度の行は下の頭の格子の中に置く) */}
           {songTab&&song&&(()=>{const diffRow=(()=>{const chartIds=rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES).map(d=>d.id);
             const ids=['ALL',...rhythmScoredDifficultyIds().filter(id=>chartIds.includes(id))];const cur=rhythmRanking.difficultyId||'ALL';
-            /* 7つ(全難易度+5難易度+HELL)まで、縦390幅でも切れずに並ぶよう等分する(2026-10-13 窓口「MASTER が途中で切れている」) */
-            return <div data-rhythm-ranking-diffs className="col-span-2 flex gap-1">{ids.map(id=>(
+            /* 7つ(全難易度+5難易度+HELL)まで、縦390幅でも切れずに並ぶよう等分する(2026-10-13 窓口「MASTER が途中で切れている」)。
+               SINGULARITY のある曲は8つになり字も長いので、縦は4つずつの2段・横は SINGULARITY だけ幅を取る(2026-12-23) */
+            return <div data-rhythm-ranking-diffs className={`col-span-2 gap-1 ${ids.includes('SINGULARITY')?'grid grid-cols-4 landscape:flex':'flex'}`}>{ids.map(id=>(
               <button key={id} type="button" data-rhythm-ranking-diff={id} aria-pressed={cur===id} onClick={()=>loadRhythmRanking(song,id)}
-                className={`min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${cur===id?'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]':'border-white/15 bg-slate-900/70 text-slate-300'}`}>
+                className={`min-h-[44px] min-w-0 flex-1 basis-0 rounded-lg border px-0.5 text-[10px] font-black leading-tight [container-type:inline-size] ${id==='SINGULARITY'?'landscape:!min-w-[76px] ':''}${cur===id?'border-amber-200 bg-slate-800 text-amber-100 shadow-[inset_0_0_0_1px_#fde047]':'border-white/15 bg-slate-900/70 text-slate-300'}`}>
                 {/* 細い端末で「全難／易度」と折れていた。折れるなら「全／難易度」にする(2026-10-26)。名前の字は 10px のまま、札が細いときは字の幅だけ詰める(2026-12-05) */}
-                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} [@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})();
+                {id==='ALL'?<span className="break-keep">全<wbr/>難易度</span>:<span className={`inline-block whitespace-nowrap ${rhythmDifficultyTextColor(id)} ${id==='SINGULARITY'?'[@container(max-width:72px)]:-mx-2 [@container(max-width:72px)]:scale-x-[.82]':'[@container(max-width:44px)]:scale-x-[.8] [@container(max-width:36px)]:scale-x-[.66]'}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</span>}</button>))}</div>;})();
             const art=typeof rhythmSongArtSrc==='function'?rhythmSongArtSrc(song):'';const side='clamp(64px, min(28vw, 22vh), 120px)';
             const credit=song.credit&&typeof song.credit.text==='string'?song.credit.text.trim():'';
             return <div data-rhythm-ranking-song-head className="mb-2 grid items-center gap-x-3 gap-y-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2" style={{gridTemplateColumns:`${side} minmax(0,1fr)`}}>
@@ -1937,9 +1938,9 @@ function RhythmRankingScreen({
                 className="rounded-2xl border border-fuchsia-300/40 bg-fuchsia-500/5 p-2 text-[10px] leading-tight text-slate-200">
                 <b className="text-fuchsia-200">回数ボーナス</b>　{jaWrap('対象曲を遊んだ回数ぶん、自分のベストスコアに加点されます（上限なし）。ランキングに出ている点は加点込みで、「詳細」「内訳」から素点との内訳を見られます。')}
                 <ul className="mt-1 space-y-0.5">
-                  {rhythmScoredDifficultyIds().map(id=>(
+                  {rhythmScoredDifficultyIds().map((id,_,ids)=>(
                     <li key={id} className="flex items-baseline gap-2">
-                      <b className="w-14 shrink-0 font-black text-fuchsia-200">{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</b>
+                      <b className={`${ids.includes('SINGULARITY')?'w-[76px]':'w-14'} shrink-0 font-black text-fuchsia-200`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</b>
                       <span className="min-w-0 flex-1 text-slate-200">{rhythmEventPlayBonusPercentText(id)}</span>
                     </li>
                   ))}
