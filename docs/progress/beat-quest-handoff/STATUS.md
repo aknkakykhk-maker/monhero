@@ -1,19 +1,21 @@
 # モンヒロ｜いま何をしてる？
 
-12:10 JST 更新 · 12月22日  
+12:38 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
-**10:50の確認｜モンビー**：[Beyond the Falling Sky #10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は[フルを曲末まで延長](https://github.com/aknkakykhk-maker/monhero/commit/19644e08e5f62c1c2382795f7654a72f577f10be)。ぽっけが新しい先端の全6難易度で、曲の長さを音源と同じ340.032秒、最後のノーツを339.080秒と確認。従来の約41秒の差は解消。ショート・共通購入部分は変更なし（隔離検査では500Pを1回で両方解放）。最新先端 `b2ee91f4` でも6難易度ともフル最終打点339.080秒。ミハリOKは `19644e08` の版。更新後の[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50951188057)は第4組で不合格（マルチ観戦・画面比較等）。検査係6の切り分け・通し演奏・窓口の最終確認待ち、未公開。
+**10:50の確認｜モンビー**：[Beyond the Falling Sky #10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は[フルを曲末まで延長](https://github.com/aknkakykhk-maker/monhero/commit/19644e08e5f62c1c2382795f7654a72f577f10be)。ぽっけが新しい先端の全6難易度で、曲の長さを音源と同じ340.032秒、最後のノーツを339.080秒と確認。従来の約41秒の差は解消。ショート・共通購入部分は変更なし（隔離検査では500Pを1回で両方解放）。最新先端 `b2ee91f4` でも6難易度ともフル最終打点339.080秒。ミハリOKは `19644e08` の版。更新後の[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50951188057)は第4組で不合格（Dear Santaのマルチ観戦で音が始まらない、画面比較5件）。[#10516](https://github.com/aknkakykhk-maker/monhero/pull/10516) は更新履歴の比較を直す別候補で、観戦音は別。検査係6のmain取り込み・2本の再検査・フルの通し演奏待ち、未公開。
 
-**モッチー・技の演出（12:10確認）**：ぽっけの[正面素材9枚](https://github.com/aknkakykhk-maker/monhero/commit/5d7e681f956be45077e2291405c5b0cabe5e01af)は素材のみ。横向き・新しい歩きは保留。モデルくんの[既存絵の染色修正 #10491](https://github.com/aknkakykhk-maker/monhero/pull/10491)は公式CI成功の版があるが、大型アップデートに合わせるため公開保留。ジンくんは[新演出 #10515](https://github.com/aknkakykhk-maker/monhero/pull/10515)に前2本を集約。味方522技のうち479技が対象、公開オフ。旧試作ではフロリエル通常技が重くなっており、新版の同条件比較・iPhone・繰り返し戦闘のメモリは未確認。
+**モッチー・技の演出（12:10確認）**：ぽっけの[正面素材9枚](https://github.com/aknkakykhk-maker/monhero/commit/5d7e681f956be45077e2291405c5b0cabe5e01af)は素材のみ。横向き・新しい歩きは保留。モデルくんの[既存絵の染色修正 #10491](https://github.com/aknkakykhk-maker/monhero/pull/10491)は公式CI成功の版があるが、大型アップデートに合わせるため公開保留。ジンくんの[新演出 #10518](https://github.com/aknkakykhk-maker/monhero/pull/10518)は前の版を含み、味方522技の空回しを確認。長くなる連撃は既存演出に戻す。敵の攻撃は未対応、公開オフ。旧試作ではフロリエル通常技が重くなっており、新版の同条件比較・iPhone・繰り返し戦闘のメモリは未確認。
 
 **ビークエ・検査道具（10:50確認）**：第100話以降の進行を読み込みで落とさない[#10494](https://github.com/aknkakykhk-maker/monhero/pull/10494)は公式CI成功の記録あり、検査係5からマージ待ち。体験版は非公開。連続演奏のメモリを測る道具を含む[#10496](https://github.com/aknkakykhk-maker/monhero/pull/10496)は10:36 main入り、ゲームの不具合が直ったという意味ではない。この見回りで稼働中のサブエージェントは0体。
 
-**年末の事件簿（11:35確認）**：[常設化 #10507](https://github.com/aknkakykhk-maker/monhero/pull/10507) は12月28日を反映目標、入口の切り替えは12月31日04:00 JST。新ホームとは別に、今のHOMEからも事件簿を開ける。特別編『光の輪に花が咲くまで』はプロフィール→イベント回想→期間イベントに移り、しおりを引き継ぐ。ランキングは締切後も閲覧可。`d3bb5dec` で現行HOMEの看板、低い横画面、受取前のレイド報酬の検査を更新し、`aa1e2952` でmainを取り込んだ。文と写真の確認・ミハリ・公式CI・配信は未確定。次の確認は、今のHOMEで締切前から開いていた画面を締切後に復帰させ、しおりと横画面切り替えを見ること。
+**年末の事件簿（11:35確認）**：[常設化 #10507](https://github.com/aknkakykhk-maker/monhero/pull/10507) は12月28日を反映目標、入口の切り替えは12月31日04:00 JST。新ホームとは別に、今のHOMEからも事件簿を開ける。特別編『光の輪に花が咲くまで』はプロフィール→イベント回想→期間イベントに移り、しおりを引き継ぐ。ランキングは締切後も閲覧可。`d3bb5dec` で現行HOMEの看板、低い横画面、受取前のレイド報酬の検査を更新し、`aa1e2952` でmainを取り込んだ。文と保存・時刻の確認はPRに記録済み。最新版の公式CIと配信は未確認。#10483 と順に入れると同じ入口の指定が重なるので、後から入れる側は[調整済みの枝](https://github.com/aknkakykhk-maker/monhero/blob/claude/home-refresh-landscape-20261222/monster-hero/src/parts/60-app.jsx)で1つにする。新ホームOFFでも常設の入口は残す。次の確認は、今のHOMEで締切前から開いていた画面を締切後に復帰させ、しおりと横画面切り替えを見ること。
 
 **所持数の直し（11:50確認）**：オンガクくんの[#10502](https://github.com/aknkakykhk-maker/monhero/pull/10502)は11:35にmain入り。[本番](https://aknkakykhk-maker.github.io/monhero/monster-hero/)の入口と版が11:35で揃い、配信のファイルに最新の所持数を使う処理と保存の再試行があることを確認。プレイヤーのアカウント・持ち物は操作していない。見回りの稼働サブエージェントは0体。
 
 **修正の取り込み待ち（12:10確認）**：[急ぎのまとめ #10514](https://github.com/aknkakykhk-maker/monhero/pull/10514)には、曲を読めない時に演奏画面から出られる対応、レイドの挑戦回数と記録、ゲーム内横画面の押せない・送れない箇所などが入った。マージ係6が公式CIと台詞の折り返しの見た目を確認中。未マージ・未配信。
+
+**モンビーのモンスターノーツ（12:38確認）**：[#10517](https://github.com/aknkakykhk-maker/monhero/pull/10517) は札や光を演奏前に用意し、タップ瞬間に新しく作る描画の層をChromiumで3枚以上→0枚にした候補。iPhoneの引っかかりが直ったとはまだ言えない。同じ曲・同じ打点での50ms超のコマと常駐メモリを新旧で比較する。打点の約1.6秒後の別の引っかかりは未解明。
 
 **新しい分担（22:18）**：[窓口の記録](president/20261221-2218-claude.md)。作り手は変更を枝に置き、変更点と確認範囲を渡す。正式検査・CIはクロードの検査係1、mainへの取り込みはマージ係2。コーデックス12は[17枝を引き継ぎ済み](requests/transfer-20261221-2221-codex12.md)。[#10455](https://github.com/aknkakykhk-maker/monhero/pull/10455)として4件（#10440・#10442・#10443・#10444）が03:05にmain入り。#10441は先に反映済み。取得と並列ビルドの2枝は現在のbuild手順と設計がぶつかり、[検査係が作り手へ差し戻し](replies/ci-build-job-conflict-20261221-kensa1-codex12.md)。
 
