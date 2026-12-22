@@ -26,7 +26,9 @@ const VARIANTS = {
   now: { css: '', note: 'いまの月蝕' },
   proto: { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','on')`, note: '立体の舞台(試作・強)' },
   mid: { css: '', init: `localStorage.setItem('mh_rhythm_stage3d_proto_v1','mid')`, note: '立体の舞台(試作・中)' },
-  ...Object.fromEntries(['1', '2', '3'].map(k => ['hud' + k, { css: '', init: `localStorage.setItem('mh_rhythm_hud_look_v1','${k}')`, note: `演奏中の表示の案${k}(舞台は今のまま)` }])),
+  // 演奏中の表示「刃」。うしろの2桁は ジャケット(1札・2吊り)と マスモン(1四隅・2出番の1体)
+  hud1: { css: '', init: `localStorage.setItem('mh_rhythm_hud_look_v1','1')`, note: '演奏中の表示「刃」(札・四隅。舞台は今のまま)' },
+  ...Object.fromEntries([['1-1-2', '札・1体'], ['1-2-1', '吊り・四隅'], ['1-2-2', '吊り・1体']].map(([k, n]) => ['hud' + k.replace(/-/g, ''), { css: '', init: `localStorage.setItem('mh_rhythm_hud_look_v1','${k}')`, note: `演奏中の表示「刃」(${n}。舞台は今のまま)` }])),
   // 演奏中の表示の部品を1つずつ消す: hx_ = 「刃」から / nx_ = いまの表示から
   ...Object.fromEntries([['ink', '判定とコンボの字', '[data-hl-ink]', '[data-rhythm-judgment-display],[data-rhythm-sky-judgment-display],[data-rhythm-combo-box]'], ['mon', 'マスモン', '[data-rhythm-side-monster]'], ['head', '上の帯(点・ライフ)', 'header[data-rhythm-hud]'], ['misc', 'ジャケット・進みの線・残り時間', '[data-hl-jacket],[data-hl-line],[data-hl-left],[data-hl-record],[data-hl-cutline],[data-rhythm-song-clock]', '[data-rhythm-song-clock]']].flatMap(([k, n, a, b]) => [
     ['hx_' + k, { css: `main[data-rhythm-hud-look] :is(${a}){display:none${X}}`, init: `localStorage.setItem('mh_rhythm_hud_look_v1','1')`, note: `「刃」から${n}を消す` }], ['nx_' + k, { css: `main :is(${b || a}){display:none${X}}`, note: `いまの表示から${n}を消す` }]])),
