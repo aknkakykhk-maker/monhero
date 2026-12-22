@@ -616,6 +616,8 @@ html[data-mh-refresh] .mh-screen-shell.cps.cps>.mh-screen-head.mh-screen-head{ba
 .cps-result:not([data-wide]):has(.cps-hero[data-tactic])>.cps-rest{order:1}
 /* 戦術カードの札(NEW・かけら+1・枚数)は、カードの下の1行に */
 .cps-under{display:flex;height:18px;margin-top:3px;align-items:center;justify-content:center;gap:5px}.cps-under>:is(.cps-tag,.cps-count){position:static}
+/* 小さいカードの下で「NEW」と「×2」が並ぶと、横の低い画面では隣のカードの印に重なっていた */
+.cps-mini .cps-under{gap:2px}.cps-mini .cps-under>:is(.cps-tag,.cps-count){padding-inline:3px;font-size:10px;white-space:nowrap}
 /* 戦術カードは枠が四角でない(種類ごとに出っ張りの形がちがう)。四角い縁・影・照りをやめ、光は絵の輪郭に沿わせる */
 .cps-side.front.front[data-tactic]{box-shadow:none;filter:drop-shadow(0 2px 2px #000a)}
 .cps-side.front.front[data-tactic][data-rar="kira"]{filter:drop-shadow(0 0 2px #ffe9a0) drop-shadow(0 0 7px #ffb72e)}
