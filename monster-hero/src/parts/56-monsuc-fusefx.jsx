@@ -45,16 +45,30 @@ const MSX_FZ_IN = Object.freeze(Array.from({ length: 18 }, (_, i) => ({ '--x': `
 const MSX_FZ_SP = Object.freeze(Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2 + 0.3; const r = 130 + ((i * 37) % 60); return { '--x': `${Math.round(Math.cos(a) * r)}px`, '--y': `${Math.round(Math.sin(a) * r * 0.9)}px`, '--d': `${((i * 7) % 5) * 0.05}s` }; }));
 // 渦になって吸い込まれる光
 const MSX_FZ_VX = Object.freeze(Array.from({ length: 22 }, (_, i) => ({ '--a': `${(i * 137) % 360}deg`, '--r': `${150 + ((i * 41) % 90)}px`, '--d': `${(0.15 + i * 0.036).toFixed(2)}s` })));
+// 演出が始まる前の用意(親を2体選んだ時に呼ぶ)。背景・生まれる1体の絵を読み、回す円盤を画面の外で作っておく(作るのに 0.1秒ほどかかり、始まってからだとコマが止まる)
+const MSX_FZ_BG = 'images/success/scenes-3d/home-spring-night.webp';
+const msxFzSize = () => Math.round(Math.min(window.innerWidth * 0.66, window.innerHeight * 0.52, 340));
+let msxFzReady = null; // { size, box, disc: Promise }。1回の演出で使い切る
+const msxFzDrop = () => { const r = msxFzReady; msxFzReady = null; if (r) r.disc.then((d) => d && d.free()).catch(() => {}); };
+const msxFzMake = (size) => { const box = document.createElement('div'); ['rim', 'face', 'blur', 'sheen', 'glow'].forEach((k) => { const c = document.createElement('canvas'); c.setAttribute('data-disc', k); box.appendChild(c); }); return { size, box, disc: riteSpinDiscMount(box, { size, tone: 'gold', turns: MSX_FZ_SPIN.turns, easing: 'rise' }) }; };
+const msxFzPrepare = (child) => {
+  [MSX_FZ_BG, monsucFuseImg(child)].forEach((u) => { if (u) { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); } });
+  if (monsucFuseCalm() || !msxFzCanSpin()) return;
+  const size = msxFzSize(); if (msxFzReady && msxFzReady.size === size) return;
+  msxFzDrop(); msxFzReady = msxFzMake(size); msxFzReady.disc.catch(() => {});
+};
 function MsxFuseFx({ a, b, child, childName, onDone }) {
   const calm = monsucFuseCalm();
   const [st, setSt] = React.useState(0);
   const [spin, setSpin] = React.useState(() => !calm && msxFzCanSpin()); // 円盤を描けない端末では、小さな円盤石の形へ戻す
   const box = React.useRef(null); const back = React.useRef(null); const front = React.useRef(null); const disc = React.useRef(null); const chip = React.useRef(null); const quiet = React.useRef([]);
-  const size = React.useMemo(() => Math.round(Math.min(window.innerWidth * 0.66, window.innerHeight * 0.52, 340)), []);
+  const size = React.useMemo(msxFzSize, []);
   React.useEffect(() => { // 円盤を作る。離れる時に絵のメモリを返す
     if (!spin) return undefined;
     let gone = false;
-    riteSpinDiscMount(box.current, { size, tone: 'gold', turns: MSX_FZ_SPIN.turns, easing: 'rise' }).then((d) => { if (gone) { d.free(); return; } disc.current = d; d.run(0, 0); if (box.current) box.current.classList.add('on');
+    const made = msxFzReady && msxFzReady.size === size ? msxFzReady : msxFzMake(size); if (made === msxFzReady) msxFzReady = null;
+    while (made.box.firstChild) box.current.appendChild(made.box.firstChild);
+    made.disc.then((d) => { if (gone) { d.free(); return; } disc.current = d; d.run(0, 0); if (box.current) box.current.classList.add('on');
       const rim = box.current && box.current.querySelector('[data-disc="rim"]'); if (rim) { const c = document.createElement('canvas'); c.width = c.height = 64; const q = rim.width; c.getContext('2d').drawImage(rim, q * 0.42, q * 0.66, q * 0.12, q * 0.12, 0, 0, 64, 64); chip.current = c; } }).catch(() => { if (!gone) setSpin(false); });
     return () => { gone = true; quiet.current.forEach((f) => f()); if (disc.current) disc.current.free(); };
   }, [spin]);
@@ -63,7 +77,7 @@ function MsxFuseFx({ a, b, child, childName, onDone }) {
     const snd = (list) => { if (typeof riteSounds === 'function') { const f = riteSounds(list); quiet.current.push(f); return f; } return null; };
     let raf = 0; let t0 = 0;
     if (st === 1) {
-      const off = snd([[0, 'audio/se-raid-charge.mp3'], [700, 'audio/se-ms-big-rise.mp3', 1930]]);
+      const off = snd([[0, 'audio/se-raid-charge.mp3'], [1150, 'audio/se-ms-big-rise.mp3', 1900]]); // 上がる音の山(鳴らして 320ms 後)を、いちばん速く回る所(1.3〜1.8秒)に合わせる
       const step = (now) => { if (!t0) t0 = now; const p = Math.min(1, (now - t0) / MSX_FZ_SPIN.ms); if (disc.current) disc.current.run(p, Math.min(1, p * 2.2)); if (p < 1) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
       return () => { cancelAnimationFrame(raf); if (off) off(); };
@@ -87,8 +101,8 @@ function MsxFuseFx({ a, b, child, childName, onDone }) {
   return (
     <div className={`fz st${st}${calm ? ' calm' : ''}${spin ? ' spin' : ''}`} data-monsuc-fuse-show={st} onClick={() => { if (st < 3) setSt((n) => Math.min(3, n + 1)); }}>
       <style>{MSX_FZ_CSS}</style>
-      <img className="fz-bg" src="images/success/scenes-3d/home-spring-night.webp" alt=""/><div className="fz-dk"/>
-      <i className="fz-ry"/>{spin ? <><i className="fz-gl"/><canvas className="fz-cv" ref={back} aria-hidden="true"/><div className="fz-d" ref={box} style={{ width: size, height: size }} aria-hidden="true">{['rim', 'face', 'blur', 'sheen', 'glow'].map((k) => <canvas key={k} data-disc={k}/>)}</div><div className="fz-v">{MSX_FZ_VX.map((s, i) => <i key={i} style={s}/>)}</div></> : <i className="fz-pl"/>}
+      <img className="fz-bg" src={MSX_FZ_BG} alt=""/><div className="fz-dk"/>
+      <i className="fz-ry"/>{spin ? <><i className="fz-gl"/><canvas className="fz-cv" ref={back} aria-hidden="true"/><div className="fz-d" ref={box} style={{ width: size, height: size }} aria-hidden="true"/><div className="fz-v">{MSX_FZ_VX.map((s, i) => <i key={i} style={s}/>)}</div></> : <i className="fz-pl"/>}
       <div className="fz-st">
         <i className="fz-ft a"/><i className="fz-ft b"/><i className="fz-cf"/>
         {st < 3 ? <>{mon(a, 'a')}{mon(b, 'b')}{spin ? null : <><div className="fz-s"><i/><img src={stone} alt=""/></div><div className="fz-p">{MSX_FZ_IN.map((s, i) => <i key={i} style={s}/>)}</div></>}</> : null}

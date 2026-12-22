@@ -138,6 +138,9 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
   const usableS = typeof msxMmSorted === 'function' ? msxMmSorted(usableF, fsort) : usableF; // 並び替えはボックス一覧と同じ処理(写しだけ。元の並び・保存データは変えない)
   const main = mons.find(m => m.id === mainId) || null; const mat = mons.find(m => m.id === matId) || null;
   const plan = SUC && main && mat ? SUC.fusePlan(main, mat) : null;
+  const fzChild = msxKit() && plan && plan.ok && plan.child ? plan.child.species : ''; // 新しい合体の演出の用意(56-monsuc-fusefx.jsx)。2体を選んだ時に先に作り、画面を閉じたら手放す
+  React.useEffect(() => { if (fzChild) msxFzPrepare(fzChild); }, [fzChild]);
+  React.useEffect(() => () => msxFzDrop(), []);
   // ---- 選ぶ段の部品(r1120 ④の型にそろえる。保存の形は変えない) ----
   const cardM = (m) => ({ species: m.species, nick: monsucFuseNick(m), colors: Array.isArray(m.colors) ? m.colors : [], awake: m.awake, lv: m.lv, grade: m.grade || m.rank || '', fav: Array.isArray(m.fav) ? m.fav : [] });
   const other = main || null; // いま選んでいない側でもう決まっている親(候補から外す)
