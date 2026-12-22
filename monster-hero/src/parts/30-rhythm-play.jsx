@@ -3548,7 +3548,7 @@ if(canvasReady)RHYTHM_CANVAS_RENDERER.drawHits(travel.hitY);
 // 判定はここへ来る前に visitNote が済ませている。描くだけで、judgment・score・input には触らない
 // スライドの帯を GPU で描くか(作り替え B・デバッグの切り替え)。WebGL で帯の部品が作れたときだけ true
 const gpuBandNow=canvasReady&&RHYTHM_CANVAS_RENDERER.gpuBand;
-// part … 高さの変わるスライドの一部だけを描く(見やすい視点。RHYTHM_CANVAS_RENDERER.splitsSlide)。1 床に着いている所 / 2 床に敷く影と台 / 3 坂
+// part … 高さの変わるスライドの一部だけを描く(見やすい視点。RHYTHM_CANVAS_RENDERER.splitsSlide)。1 床に着いている所 / 2 床まで届く台 / 3 坂
 const paintCanvasNote=(note,part=0)=>{
   const failedTrail=note.done&&note._rhythmFinalJudgment==='MISS'&&rhythmNoteHasBody(note)&&songTimeMs<rhythmReleaseTargetMs(note);
   const clearFlash=note.done&&Number.isFinite(note._rhythmClearAt)&&songTimeMs-note._rhythmClearAt<RHYTHM_CLEAR_FLASH_MS;
@@ -3678,7 +3678,7 @@ const scanHorizonMs=visualTime+travelMs*1.2,scanHorizonScroll=rhythmScrollNowMax
 // 押さえている HOLD/SLIDE を集めて、押さえている間の音(高い「シャラシャラ」)へ渡す(2026-09-28)。
 // 渡すだけで、判定・スコアには触らない。並びは使い回す(毎フレーム配列を作らない)
 const heldNotes=heldNotesRef.current;heldNotes.length=0;
-// 高さの変わるスライドが床に落とす影と、床まで届く台は、地上のノーツより先に敷く(見やすい視点)
+// 高さの変わるスライドの、床まで届く台は、地上のノーツより先に敷く(見やすい視点)
 if(skyCover&&canvasNotes&&run.notesReady)for(let i=scanFrom;i<notes.length;i++){const note=notes[i];if(run.notesAscending&&(scrollTable?rhythmScrollMinAfter(note.timeMs)>scanHorizonScroll:note.timeMs>scanHorizonMs))break;if(!note.done&&RHYTHM_CANVAS_RENDERER.splitsSlide(note))paintCanvasNote(note,2);}
 for(let i=scanFrom;i<notes.length;i++){
   const note=notes[i];
