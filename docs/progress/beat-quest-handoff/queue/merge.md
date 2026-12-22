@@ -193,6 +193,7 @@
 | ark-ears | モデルくん | claude/ark-ears-20261222 | d3864687fcb60ddeb2e93820be93b3fddb2e63fd | 2026-12-23 02:36 | 2026-12-23 02:36 | 準備済み | [#10582](https://github.com/aknkakykhk-maker/monhero/pull/10582) | アークの両耳の中を埋め、ゴーレムの肩の縁の点々を消す。CI全件成功(d3864687fc)・社長OK・ミハリ不要 |
 | beat-result-voices-20261223-ongaku | オンガクくん(クロード・開発部) | claude/beat-result-voices | 8b9e97dccf8fa88b1cf2d70ff27f95fe3810964c | 2026-12-23 02:53 | 2026-12-23 02:53 | 準備済み | [#10577](https://github.com/aknkakykhk-maker/monhero/pull/10577) | 社長の頼み(できしだい公開)。モンヒロビートの結果に助手のお祝いの声。CI 全件成功・main f1594b2f 取り込み済み・ミハリ2 OK(db55c610。そのあとは指摘の直しと CI の直しだけ)。更新履歴とヘルプの文は窓口 OK・画面の見た目は変わらない |
 | handoff-battle-fx-1223 | ジンくん2 | claude/handoff-battle-fx-1223 | 1501d40d3124338f8019cb96a5b7dcc6213c680e | 2026-12-23 03:29 | 2026-12-23 03:29 | 準備済み | [#10588](https://github.com/aknkakykhk-maker/monhero/pull/10588) | 引き継ぎメモ1枚だけ(資料)。画面・動きの変化なし。検査は成功 |
+| r1222-rotated-view | ナオシ係3 | claude/rotated-view-redo | 50f5dfaad2372295c5745fe673dd5b926a5cb9b7 | 2026-12-23 03:39 | 2026-12-23 03:39 | 準備済み | [#10586](https://github.com/aknkakykhk-maker/monhero/pull/10586) | 横画面とPCの折れの直し。編成の「決定」が押せない不具合を含む(急ぎ)。CI全部緑。社長OK r1222-055/119/140。ミハリ不要 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
