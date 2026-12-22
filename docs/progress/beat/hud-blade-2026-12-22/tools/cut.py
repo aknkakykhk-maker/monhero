@@ -17,8 +17,7 @@ for d,seg,kind,a,b,cap in CUTS:
     fr=[f for f in load(d)['frames'] if f['seg']==seg]; key='songMs' if kind=='song' else 't'; base=0 if kind=='song' else fr[0]['t']
     fr=[f for f in fr if f[key] is not None]; ks=[f[key]-base for f in fr]; n=int(round((b-a)/1000*FPS))
     for i in range(n):
-        ms=a+i*1000/FPS; k=min(max(bisect.bisect_left(ks,ms),0),len(ks)-1)
-        if k and abs(ks[k-1]-ms)<abs(ks[k]-ms): k-=1
+        ms=a+i*1000/FPS; k=max(0,bisect.bisect_right(ks,ms)-1)   # 止まっている間はコマが来ない。来た中でいちばん新しい物を見せ続ける
         plan.append((len(plan),S+'film/'+d+'/'+fr[k]['file'],cap))
     # 音: この区間の中で曲が鳴っている所
     withsong=[(f[key]-base,f['songMs']) for f in fr if f['songMs'] is not None and a<=f[key]-base<=b and f['songMs']>0]

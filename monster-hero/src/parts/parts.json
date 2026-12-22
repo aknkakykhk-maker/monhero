@@ -145,7 +145,7 @@
     },
     {
       "file": "30-rhythm-hud-look.jsx",
-      "role": "音ゲーの演奏中の表示(点・ライフ・時間・コンボ・判定)の作り直しの試作。印 mh_rhythm_hud_look_v1(既定は切・デバッグ画面)。CSS の着せ替えと、ふちの帯の位置決めだけ。資料 docs/progress/beat/hud-look-2026-12-22/README.md"
+      "role": "音ゲーの演奏中の表示「刃」の試作(始まりの幕・点とランク・残り時間・ライフ・コンボ・判定・ジャケット・マスモン・節目・曲の終わり)。印 mh_rhythm_hud_look_v1(既定は切・デバッグ画面)。資料 docs/progress/beat/hud-blade-2026-12-22/README.md"
     },
     {
       "file": "30-rhythm-play.jsx",

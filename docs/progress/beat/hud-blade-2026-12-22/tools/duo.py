@@ -7,7 +7,7 @@ F=ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf',26);FP
 def pick(d,seg,key,a,b):
     fr=[f for f in json.load(open(S+d+'/frames.json'))['frames'] if f['seg']==seg]; base=0 if key=='songMs' else fr[0]['t']; fr=[f for f in fr if f[key] is not None]; ks=[f[key]-base for f in fr]; out=[]
     for i in range(int(round((b-a)/1000*FPS))):
-        ms=a+i*1000/FPS;k=min(max(bisect.bisect_left(ks,ms),0),len(ks)-1); k=k-1 if k and abs(ks[k-1]-ms)<abs(ks[k]-ms) else k; out.append(S+d+'/'+fr[k]['file'])
+        ms=a+i*1000/FPS;k=max(0,bisect.bisect_right(ks,ms)-1); out.append(S+d+'/'+fr[k]['file'])
     return out
 plan=[]
 for l,r,seg,kind,a,b,cap in CUTS:
