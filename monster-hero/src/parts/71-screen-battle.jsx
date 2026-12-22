@@ -2166,6 +2166,22 @@ function BattleScreen({
     if (debugStackMarks && debugStackMarks.ally) Object.entries(debugStackMarks.ally).forEach(([i, c]) => { out[Number(i)] = { ...(c || {}) }; });
     return out;
   })();
+  // このターンその子だけに効く物(みゃるの薬・会心・消費ガッツなど)。枠の印と詳細の窓が同じ物を使う
+  const slotBuffMarksOf=(i)=>{
+    if(!Array.isArray(tacticsUnits)) return [];
+    const bySlot=getTurnBuff('bySlot',null);
+    const marks=[];
+    const atkMult=tacticsSlotRate(bySlot,i,'atkMult',1.0);
+    if(atkMult>1) marks.push({text:`⚔×${atkMult.toFixed(1)}`,cls:'text-red-300'});
+    if(tacticsSlotFlag(bySlot,i,'zeroGuts')) marks.push({text:'⚡0',cls:'text-blue-300'});
+    if(tacticsSlotFlag(bySlot,i,'guaranteedCrit')) marks.push({text:'★会心',cls:'text-yellow-300'});
+    const takenMult=tacticsSlotRate(bySlot,i,'takenDamageMult',1.0);
+    if(takenMult<1) marks.push({text:`🛡-${Math.round((1-takenMult)*100)}%`,cls:'text-pink-300'});
+    const costMult=tacticsSlotRate(bySlot,i,'gutsCostMult',1.0);
+    if(costMult>1) marks.push({text:`⚡+${Math.round((costMult-1)*100)}%`,cls:'text-amber-300'});
+    if(tacticsSlotTurns(bySlot,i,'pandoraResonanceTurns')>0) marks.push({text:'⚡½',cls:'text-cyan-300'});
+    return marks;
+  };
   // 枠ごとの効果の札(ExEffectChips)と詳細の一覧に出す要素。タクティクス/レイドは EX の効果(tacticsExEffectsAt)、
   //   本編(5つの遊び)は強化の札を同じ形に直したもの(classicEffectsFromChips・2026-10-29 社長「本編にも足す」)。どちらも溜まる物を含む。
   //   関数が無いときは null(いままでのマーク×数を出す)
@@ -2454,8 +2470,8 @@ function BattleScreen({
       const bottom = stage ? stage.getBoundingClientRect().bottom : under.length ? Math.min(...under) - 2 : r.bottom + 8;
       const h = Math.max(80, bottom - top);
       // 絵の見える高さは枠の約半分(縦の画面で 390 の枠に約 200)。枠の大きさは見える高さの2倍
-      const size = Math.round(Math.min(tacticsClear ? Math.min(560, window.innerWidth * 1.08) : 400, h * 2));
-      const next = { x: Math.round(r.left + r.width / 2), y: Math.round(top + h / 2), size };
+      const size = Math.round(Math.min(tacticsClear ? Math.min(560, window.innerWidth * 1.08) : 400, h * (tacticsClear ? (h < 120 ? 2.2 : 1.8) : 2)));
+      const next = { x: Math.round(r.left + r.width / 2), y: Math.round(tacticsClear && h < 120 ? top + size * .285 : top + h / 2), size }; // 舞台の低い画面は、頭を上の端にそろえて大きく(足もとは予告の札の後ろへ)
       setMooLand((prev) => (prev && prev.x === next.x && prev.y === next.y && prev.size === next.size ? prev : next));
     };
     measure();
@@ -2816,11 +2832,11 @@ function BattleScreen({
   const clearTopNode = () => <TacticsClearTop label={isRaidJackMode(runMode)?'レイドバトル':`WAVE ${wave}/10`} extreme={extremeRun||clearRuleRows().length>0} onWave={()=>setClearSheet('wave')} turnCount={turnCount} turnLimit={20} speed={battleSpeed} speedDisabled={!!battleTutorial||autoRepeat}
     speedFixed={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':''} onSpeed={cycleBattleSpeed} onMenu={()=>setShowBattleMenu(true)} spot={battleTutorialSpotClass('waveInfo')} debug={debugBattle&&!isRaidJackMode(runMode)}/>;
   const clearFoeNode = () => {
-    const list=Array.isArray(enemyDebuffs)?enemyDebuffs:[]; const up=list.filter(d=>d.key==='roar'||d.key==='shell');
-    const last=list.find(d=>/^(残り|.*あと)1T/.test(String(d.value)));
-    return <TacticsClearFoeHead enemy={enemy} up={up.length} down={list.length-up.length} last={last?'あと1ターン':''} hpGradient={infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):''} onOpen={()=>{ if(battleTutorialStep==null) setUnitDetail({side:'enemy'}); }}/>;
+    return <TacticsClearFoeHead enemy={enemy} fx={tacticsClearEnemyFx(enemyDebuffs,enemyStackCounts)} hpGradient={infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):''} onOpen={()=>{ if(battleTutorialStep==null) setUnitDetail({side:'enemy'}); }}/>;
   };
   const clearChances = () => (tacticsHateOn&&Array.isArray(tacticsHate)?tacticsTargetChancesWithCopy(tacticsUnits,tacticsHate,TACTICS_TARGET_LOW_HP_BIAS,aiCopy&&isTacticsAiCopyStanding(aiCopy)&&aiCopy.spawnTurn<=turnCount?aiCopy:null):null);
+  // 選んでいる途中のカードの種類。関わる効果だけ明るく出す(置き終わったら全部いつもの明るさ)
+  const clearPickKind = () => { const c=pendingCard!=null?hand[pendingCard]:(dragState&&dragState.active?dragState.card:null); return !c?'':isAttackCard(c)?'atk':guardCardWeight(c)>0?'def':'other'; };
   const clearIntentRush = () => (enemyIntent?.type==='SPECIAL'&&infernoShellView?.total>0?extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken):0);
   const clearIntentNode = () => {
     const live=!!(enemy&&enemyIntent&&!isBusy&&!enemyDefeating); const chances=clearChances();
@@ -2829,13 +2845,13 @@ function BattleScreen({
     const model=live?enemyIntentModel():null;
     return (<>
       <TacticsClearIntent intent={enemyIntent} model={model} live={live} coverActive={coverActive} aimedName={aimedName} aimedSlots={live?aimedSlots:[]} rush={live?clearIntentRush():0} voidLabel={model&&model.plannedHit.voidedBy?plannedVoidShort(model.plannedHit.voidedBy):''} onOpen={()=>setClearSheet('intent')} spot={battleTutorialSpotClass('enemyIntent')}/>
-      {enemy&&<TacticsClearRail enemy={enemy} enemyDist={Number.isFinite(enemyDist)?enemyDist:0} moveTo={isBusy?null:moveTo} chances={chances?(!copyFloat&&aiCopy&&Number.isInteger(aiCopy.pos)&&Number.isInteger(chances.copy)?chances.slots.map((v,k)=>k===aiCopy.pos?chances.copy:v):chances.slots):null} showAll={picking} broken={ultimateDistanceBreakLevels}/>}
+      {enemy&&<TacticsClearRail enemy={enemy} enemyDist={Number.isFinite(enemyDist)?enemyDist:0} moveTo={isBusy?null:moveTo} chances={chances?(!copyFloat&&aiCopy&&Number.isInteger(aiCopy.pos)&&Number.isInteger(chances.copy)?chances.slots.map((v,k)=>k===aiCopy.pos?chances.copy:v):chances.slots):null} showAll={picking} dists={clearPickKind()==='atk'&&(pendingCard!=null||dragState?.active)?slots.map((m,k)=>m&&!(tacticsUnits[k]&&tacticsUnits[k].downed)?distTotalBonus(k):null):null} broken={ultimateDistanceBreakLevels}/>}
     </>);
   };
   const clearSlotNode = ({i,mon,unit,ex,dmg,dmgPending,guard,guardKind,guardTotal,cards,hit,canAssign}) => {
     const c=allyStackCounts[i]||{}; const full=mon&&Object.values(c).some(n=>Number(n)>=SWEET_STACK_MAX);
-    return <TacticsClearSlotInfo slot={i} mon={mon} unit={unit} hero={!!mon&&isHeroSlotMon(mon)} ex={ex} hot={full&&!(ex&&ex.active)?'満タン':''} dmg={dmg} dmgPending={dmgPending} guard={guard} guardKind={guardKind} guardTotal={guardTotal} cards={cards} hit={hit}
-      dist={distTotalBonus(i)} showDist={!!canAssign} shield={Array.isArray(tacticsShields)?Number(tacticsShields[i])||0:0} spot={battleTutorialSpotClass('tacticsParty')}/>;
+    return <TacticsClearSlotInfo slot={i} mon={mon} unit={unit} hero={!!mon&&isHeroSlotMon(mon)} ex={ex} hot={full&&!(ex&&ex.active)?'満タン':''} fx={tacticsClearSlotFx(slotEffectsOf(i),slotBuffMarksOf(i),i)} dmg={dmg} dmgPending={dmgPending} guard={guard} guardKind={guardKind} guardTotal={guardTotal} cards={cards} hit={hit}
+      shield={Array.isArray(tacticsShields)?Number(tacticsShields[i])||0:0} spot={battleTutorialSpotClass('tacticsParty')}/>;
   };
   const clearActionsNode = () => { const a=battleActState(); return <TacticsClearActions used={actionUsed||0} limit={cardLimit} act={{can:a.canAct,hint:a.actionHint,pass:a.pass}} autoBattle={autoBattle} autoRepeat={autoRepeat} busy={isBusy} spots={battleTutorialSpotClass}
     onEmergency={useEmergency} emergencyDisabled={isBusy||autoBattle||!battleTutorialAllowsEmergency} onAuto={cycleBattleAuto} autoDisabled={!!battleScenarioRef.current||battleTutorialStep!=null} onAct={()=>processTurn()} onPass={()=>passTacticsTurn()}/>; };
@@ -2895,7 +2911,7 @@ function BattleScreen({
   };
   return (
 
-      <div className="flex-1 flex flex-col h-full relative" data-tactics-clear={tacticsClear?'true':undefined} data-tc-copy={tacticsClear&&copyFloat?'true':undefined} data-tc-raid={tacticsClear&&(raidGrowth||raidXmasChain)?'true':undefined} data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
+      <div className="flex-1 flex flex-col h-full relative" data-tactics-clear={tacticsClear?'true':undefined} data-tc-pick={tacticsClear&&clearPickKind()||undefined} data-tc-copy={tacticsClear&&copyFloat?'true':undefined} data-tc-raid={tacticsClear&&(raidGrowth||raidXmasChain)?'true':undefined} data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
         <style>{BATTLE_LANDSCAPE_CSS}</style>
         {/* 性能計測(デバッグ限定)。デバッグ設定で ON にしたときだけ出る。触っても戦闘の邪魔をしないよう、指は素通りさせる */}
         {perfOn&&tacticsNewLayout&&perfSnap&&(
@@ -3611,7 +3627,7 @@ function BattleScreen({
                       左下のステータスが絵に重なる(実測: 375×667 で舞台が120pxまで潰れた)。
                     ★アイコン表示のほうは何個増えても1行のまま(横スクロール)なので、
                       ふだんは距離帯との位置関係が動かない */}
-                {tacticsClear?(chips.length>0&&<button type="button" data-tactics-clear-corner data-battle-buff-toggle="open" onClick={()=>setClearSheet('buffs')} aria-label={`全員の強化を見る（${chips.length}件）`} className="tc-stone tc-all"><span>全員</span><span>強化 <b>{chips.length}</b></span></button>):<div className={`flex items-start gap-1 ${focusedCard&&tacticsNewLayout?'invisible':'visible'}`}>
+                {tacticsClear?(chips.length>0&&<button type="button" data-tactics-clear-corner data-battle-buff-toggle="open" onClick={()=>setClearSheet('buffs')} aria-label={`全員の強化を見る（${chips.length}件）`} className="tc-stone tc-all"><TacticsClearTeamFace chips={chips}/></button>):<div className={`flex items-start gap-1 ${focusedCard&&tacticsNewLayout?'invisible':'visible'}`}>
                   {buffDetail?(
                     <div data-battle-buff-list className="flex-1 min-w-0 flex flex-wrap justify-center gap-1 overflow-y-auto mh-scroll" style={{maxHeight:'75px'}}>
                       {chips.map(c=>(<div key={c.key} className={`text-[11px] font-black bg-black/60 px-2 py-0.5 rounded border flex items-center gap-1 shadow-lg ${c.tone}${c.pulse?' animate-pulse':''}${c.glow?` ${c.glow}`:''}`}>{c.mark} {c.label}{c.value?` ${c.value}`:''}</div>))}
@@ -3858,21 +3874,7 @@ function BattleScreen({
               // ★「その子だけに効く」バフは、かかっている子の枠へ印を出す(タクティクス)。
               //   画面上の帯(Boost・会心予約…)では誰にかかっているのか分からない。
               //   みゃるの薬と、固有技の効果(消費0・会心確定・贖罪・共鳴)がここに出る
-              const slotBuffMarks=(()=>{
-                if(!Array.isArray(tacticsUnits)) return [];
-                const bySlot=getTurnBuff('bySlot',null);
-                const marks=[];
-                const atkMult=tacticsSlotRate(bySlot,i,'atkMult',1.0);
-                if(atkMult>1) marks.push({text:`⚔×${atkMult.toFixed(1)}`,cls:'text-red-300'});
-                if(tacticsSlotFlag(bySlot,i,'zeroGuts')) marks.push({text:'⚡0',cls:'text-blue-300'});
-                if(tacticsSlotFlag(bySlot,i,'guaranteedCrit')) marks.push({text:'★会心',cls:'text-yellow-300'});
-                const takenMult=tacticsSlotRate(bySlot,i,'takenDamageMult',1.0);
-                if(takenMult<1) marks.push({text:`🛡-${Math.round((1-takenMult)*100)}%`,cls:'text-pink-300'});
-                const costMult=tacticsSlotRate(bySlot,i,'gutsCostMult',1.0);
-                if(costMult>1) marks.push({text:`⚡+${Math.round((costMult-1)*100)}%`,cls:'text-amber-300'});
-                if(tacticsSlotTurns(bySlot,i,'pandoraResonanceTurns')>0) marks.push({text:'⚡½',cls:'text-cyan-300'});
-                return marks;
-              })();
+              const slotBuffMarks=slotBuffMarksOf(i);
               let canAssign=false;
               if(s && pendingCardObj){
                 // 新モードは「その子が払えるか」で決まる。倒れた子へは回復カードだけ置ける。
@@ -4067,7 +4069,7 @@ function BattleScreen({
                 };
                 return <span data-pandora-pair className="relative inline-block" style={{ width: ph, height: ph }}>{fig(PANDORA_DEVIL_IMG, 'devil', 0)}{fig(PANDORA_ANGEL_IMG, 'angel', ph - pw)}</span>;
               })() : null;
-              return(<button key={i} data-slot-index={i} data-slot-assignable={pendingCard!=null&&canAssign?'true':undefined} data-slot-aimed={tacticsNewLayout&&slotAimed&&s&&!isBusy?'true':undefined} data-slot-empty={tacticsNewLayout&&!s?'true':undefined} data-tactics-down={tacticsClear&&tacticsUnit&&tacticsUnit.downed?'true':undefined} data-tactics-ex-on={slotExInfo&&slotExInfo.active&&slotExInfo.def?(slotExInfo.def.effect||'default'):undefined} data-tactics-aimed={slotAimed?'true':undefined} data-distance-broken={distanceBroken?'true':undefined} data-distance-break-level={distanceBroken?distanceBreakLevel:undefined} aria-label={`${RANGE_LABELS[i]}距離${distanceBroken?`（BREAK Lv${distanceBreakLevel}・与ダメージ${distanceBreakPercent}%）`:''}`} onClick={()=>{
+              return(<button key={i} data-slot-index={i} data-slot-assignable={pendingCard!=null&&canAssign?'true':undefined} data-slot-aimed={tacticsNewLayout&&slotAimed&&s&&!isBusy?'true':undefined} data-slot-empty={tacticsNewLayout&&!s?'true':undefined} data-tc-fx={tacticsClear&&s&&!(tacticsUnit&&tacticsUnit.downed)&&tacticsClearSlotFx(slotEffectsOf(i),slotBuffMarks,i).length?'true':undefined} data-tactics-down={tacticsClear&&tacticsUnit&&tacticsUnit.downed?'true':undefined} data-tactics-ex-on={slotExInfo&&slotExInfo.active&&slotExInfo.def?(slotExInfo.def.effect||'default'):undefined} data-tactics-aimed={slotAimed?'true':undefined} data-distance-broken={distanceBroken?'true':undefined} data-distance-break-level={distanceBroken?distanceBreakLevel:undefined} aria-label={`${RANGE_LABELS[i]}距離${distanceBroken?`（BREAK Lv${distanceBreakLevel}・与ダメージ${distanceBreakPercent}%）`:''}`} onClick={()=>{
                 if(isBusy||autoBattleRef.current)return;
                 if(pendingCard!=null && canAssign){
                   setCardAssignments(p=>({...p,[pendingCard]:i}));
@@ -4206,8 +4208,8 @@ function BattleScreen({
                 {tacticsClear?clearSlotNode({i,mon:s,unit:tacticsUnit,ex:slotExInfo&&slotExInfo.badge,dmg:previewDmg+copySlotDmg,dmgPending:isPendingPreview,guard:previewGuard,guardKind:slotRushGuard?'rush':slotSpreadGuard?'spread':'',guardTotal:guardPlanBySlot?tacticsSlotGuardValue(guardPlanBySlot,i):0,cards:slotAssignedCards.filter(x=>cardNeedsMonster(x.card)).length,hit:slotAimHit,canAssign}):
                 <div data-slot-head={tacticsNewLayout?i:undefined} className={`${tacticsNewLayout?'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm':'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s)?'bg-amber-400/10 border-amber-200/20':'bg-white/[.025] border-white/[.055]'}`}>{tacticsNewLayout&&<span className={`mr-1 shrink-0 rounded px-1 py-0.5 text-[10px] font-black leading-none ${RANGE_STYLES[i].labelBg}`}>{RANGE_LABELS[i]}</span>}{isHeroSlotMon(s)&&<Crown size={tacticsNewLayout?10:8} className="shrink-0 mr-0.5 text-amber-300"/>}<span className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap font-black uppercase leading-none [container-type:inline-size] ${tacticsNewLayout?'':'text-center'} ${isHeroSlotMon(s)?'text-amber-100':'text-white'}`}><span className="block" style={{fontSize:`min(${tacticsNewLayout?12:10}px, calc(100cqw / ${[...String(s?.name||'---')].length+0.3}))`}}>{s?.name||'---'}</span></span>{hateFlame&&!tacticsNewLayout&&hateFlame}{assignedCount>0&&!tacticsNewLayout&&<span className="ml-1 text-[10px] font-black text-indigo-300">×{assignedCount}</span>}{slotBuffMarks.map(mark=>(<span key={mark.text} data-tactics-slot-buff={mark.text} className={`ml-1 shrink-0 ${tacticsNewLayout?'text-[10px]':'text-[8px]'} font-black leading-none ${mark.cls}`}>{mark.text}</span>))}{tacticsNewLayout&&slotExInfo&&(<span data-slot-head-right className="ml-auto flex shrink-0 items-center gap-0.5 pl-0.5">{slotExInfo&&(<span data-tactics-ex-mark={i} data-tactics-ex-state={slotExInfo.badge.text} className={`max-w-[84px] truncate rounded px-1 py-0.5 text-[11px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`}>EX{slotExInfo.badge.text!=='EX'?` ${String(slotExInfo.badge.text).replace(/あと(\d+)ターン/,'あと$1')}`:(slotExInfo.badge.uses!=null?`×${slotExInfo.badge.uses}`:'')}</span>)}</span>)}</div>}
                 {(()=>{const uOptions=getAvailableUniquesForSlot(s,ownedUniques,i); if(uOptions.length<2||(tacticsClear&&pendingCard!=null)) return null; const curKey=activeSlotUniqueKey(slotUniqueChoice,i,s); const curIdx=Math.max(0,uOptions.findIndex(o=>o.key===curKey));
-                  return(<div onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation(); if(isBusy||autoBattleRef.current)return; cycleActiveUniqueForSlot(i);}} className={`${tacticsNewLayout?'absolute left-1 top-[20px]':'shrink-0'} z-20 flex items-center justify-center gap-0.5 bg-purple-700/90 border-b border-purple-300/50 py-0.5 active:scale-95${autoBattle?' opacity-40':''}`}>
-                    <RefreshCcw size={7} className="text-white"/><span className="text-[10px] font-black text-white leading-none">固有技 {curIdx+1}/{uOptions.length}</span>
+                  return(<div onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation(); if(isBusy||autoBattleRef.current)return; cycleActiveUniqueForSlot(i);}} data-unique-switch={i} className={`${tacticsNewLayout?'absolute left-1 top-[20px]':'shrink-0'} z-20 flex items-center justify-center gap-0.5 bg-purple-700/90 border-b border-purple-300/50 py-0.5 active:scale-95${autoBattle?' opacity-40':''}`}>
+                    <RefreshCcw size={7} className="text-white"/><span className="text-[10px] font-black text-white leading-none">{tacticsClear?'技':'固有技'} {curIdx+1}/{uOptions.length}</span>
                   </div>);
                 })()}
                 <div data-tactics-attack-content={tacticsNewLayout?'content-only':undefined} className={`${tacticsNewLayout?'col-start-1 row-start-2 min-h-0':'flex-1'} flex flex-col items-center justify-center relative`}>
@@ -4537,7 +4539,7 @@ function BattleScreen({
                 <div data-decoration className="flex shrink-0 items-center justify-center rounded-[11px] border border-white/[.16] bg-black/20" style={{marginTop:HAND_CARD_FIT.iconTop,width:HAND_CARD_FIT.icon,height:HAND_CARD_FIT.icon,boxShadow:'inset 0 1px 0 rgba(255,255,255,.25), inset 0 -4px 8px rgba(0,0,0,.35)'}}>{cardIconNode(c.icon,26,c.id)}</div><div className="w-full text-center flex flex-col justify-end gap-0.5" style={{containerType:'inline-size'}}>{/* ★技名は押しても技の一覧を開かない(カードを選ぶだけ)。一覧はガッツの段の上の「⇄ 技変更」から開く
                     (2026-09-24 ユーザー指摘「技変更一覧が誤タップで反応しやすい」・場所はユーザー選択)。
                     それまでは技名の欄(カード幅×30px)がまるごと押し場所で、カードを選ぶつもりの指が当たっていた */}
-                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{tacticsNewLayout?<span data-card-name-text data-card-name-band data-long={tacticsClear&&Math.max(...tacticsClearNameLines(c.name).map(l=>[...l].length))>4?'true':undefined}>{tacticsClear?tacticsClearNameLines(c.name).map((l,k)=><React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>):c.name}</span>:cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:c.name}</div>{(()=>{
+                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{tacticsNewLayout?<span data-card-name-text data-card-name-band style={tacticsClear?{'--n':Math.max(...tacticsClearNameLines(c.name).map(l=>[...l].length))}:undefined}>{tacticsClear?tacticsClearNameLines(c.name).map((l,k)=><React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>):c.name}</span>:cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:c.name}</div>{(()=>{
                   // カードの表に「ジャンル」と「誰に効くか」を出す(仕様: BATTLE_NEW_MODE_PLAN.md 4.4
                   // 「単体効果と全体効果が分かるようにカード説明に表示するようにしたい」)。
                   // ★言葉はアプリ側の cardGenreLabel / cardScopeLabel から引く。カードをタップした
@@ -4625,7 +4627,7 @@ function BattleScreen({
               {exTab==='status'?(
                 <div data-tactics-unit-detail={exPanel.slot}>
                   <div className="mb-2 break-words text-[16px] font-black leading-tight">{exPanel.monName}</div>
-                  {typeof battleUnitStatusOf==='function'&&<BattleUnitDetailBody side="ally" status={battleUnitStatusOf(exPanel.slot)} chips={battleBuffChips()} marks={allyStackCounts[exPanel.slot]} exEffects={slotEffectsOf(exPanel.slot)}/>}
+                  {typeof battleUnitStatusOf==='function'&&<BattleUnitDetailBody side="ally" status={battleUnitStatusOf(exPanel.slot)} chips={tacticsClear?[...battleBuffChips(),...tacticsClearMarkChips(slotBuffMarksOf(exPanel.slot),exPanel.slot)]:battleBuffChips()} marks={allyStackCounts[exPanel.slot]} exEffects={slotEffectsOf(exPanel.slot)}/>}
                   <button type="button" data-tactics-ex-close onClick={()=>setExPanelSlot(null)} className="mt-3 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-800 text-[13px] font-black text-slate-200 active:scale-95">閉じる</button>
                 </div>
               ):(<>
@@ -4697,7 +4699,7 @@ function BattleScreen({
           </div>
         ), document.body)}
         {unitDetail&&(unitDetail.side==='enemy'
-          ? <BattleUnitDetailPanel side="enemy" status={typeof battleEnemyStatus==='function'?battleEnemyStatus():null} debuffs={enemyDebuffs} onClose={()=>setUnitDetail(null)}/>
+          ? <BattleUnitDetailPanel side="enemy" status={typeof battleEnemyStatus==='function'?battleEnemyStatus():null} debuffs={tacticsClear?tacticsClearEnemyRows(enemyDebuffs,enemyStackCounts):enemyDebuffs} onClose={()=>setUnitDetail(null)}/>
           : <BattleUnitDetailPanel side="ally" status={typeof battleUnitStatusOf==='function'?battleUnitStatusOf(unitDetail.slot):null} chips={battleBuffChips()} marks={allyStackCounts[unitDetail.slot]} exEffects={slotEffectsOf(unitDetail.slot)} onClose={()=>setUnitDetail(null)}/>)}
         {showBattleMenu&&ReactDOM.createPortal((
           <div className="fixed inset-0 z-[70000] flex items-start justify-end bg-black/70 p-2" onClick={()=>setShowBattleMenu(false)}>
