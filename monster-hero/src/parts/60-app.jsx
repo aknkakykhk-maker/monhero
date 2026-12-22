@@ -20410,7 +20410,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const xpPct = bondMaxed ? 100 : lvl ? Math.max(0, Math.min(100, (lvl.xpIntoLevel / Math.max(1, lvl.xpForNext)) * 100)) : 0;
     const fused = masu ? (masu.fusionHistory || []).length > 0 : false;
     return (
-      <div className="flex items-start gap-3 border-b border-white/10 pb-3 shrink-0">
+      <div data-mh-detail-head={masu&&norm.soulRankStage>0?'soul':undefined} className="flex items-start gap-3 border-b border-white/10 pb-3 shrink-0">
         <div className="relative w-[68px] h-[68px] shrink-0" style={{isolation:'isolate'}}>
           <div className={`w-[68px] h-[68px] rounded-full overflow-hidden border ${fused ? 'border-amber-400 ring-2 ring-amber-400' : masu ? 'border-pink-400/40' : 'border-white/15'}`}>
             {(mon.iconUrl || mon.imgUrl)

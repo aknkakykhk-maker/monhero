@@ -1,0 +1,73 @@
+// 神殿の儀式の演出を、本物の画面で動画と止め絵にする(2026-12-22)。時計を止めて1コマずつ進めるので、遅い機械でも動きが崩れない。
+//   使い方: node tools/masu/rite-shoot.js <場面> <出力.mp4> [new|now] [ミリ秒] [幅x高さ]
+//   場面: regen(RITE_LUCK=0〜1 で個体の出来)・list(一覧のオーラ)・detail(詳細のオーラ)ほか、下の SCENES
+//   止め絵だけ: RITE_STILLS=300,900,1200 を付けると、その時刻を横に並べた png を同じ名前で書く
+const path = require('path'), fs = require('fs'), { spawn } = require('child_process');
+const ROOT = path.join(__dirname, '..', '..');
+const { chromium } = require('playwright');
+const { openSession } = require('../playbot/lib/session');
+const { prepareVeteran } = require('../playbot/lib/seeds');
+const [, , scene = 'regen', out = '/tmp/rite.mp4', look = 'new', msText = '3200', size = '390x844'] = process.argv;
+const [W, H] = size.split('x').map(Number), STILLS = (process.env.RITE_STILLS || '').split(',').filter(Boolean).map(Number), MS = Math.max(Number(msText), ...STILLS) + 40;
+const SCENES = {
+  regen: { go: [/^神殿$/, /^再生 /, new RegExp(`^${process.env.RITE_MON || 'ゴーレム'}の再生詳細を見る$`)], hit: /を再生する$/ },
+  list: { go: [/^M\/B管理/, /^マスモン/] },
+  detail: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'シンカ')], keep: true },
+  battle: { run: (s) => require('../browser/visual-scenes').SCENES.find((x) => x.id === 'battle-play').go(s) },
+  fusion: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^合体する/ },
+  transcend: { go: [/^神殿$/, /^超越 /, /チョウエツ/], hit: /超越する/ },
+  soul: { go: [/^神殿$/, /^魂格進化 /, /シンカ/], hit: /魂格.*(進化|する)/ },
+  rebirth: { go: [/^神殿$/, /^限界突破 /, /モッチー/], hit: /限界突破する/ },
+  reincarnate: { go: [/^神殿$/, /^転生 /, /テンセイ/], hit: /転生する/ },
+};
+const http = require('http'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
+const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }); s.listen(0, () => ok(s)); });
+(async () => {
+  const sc = SCENES[scene]; if (!sc) { console.log('場面が無い: ' + Object.keys(SCENES).join(' ')); process.exit(1); }
+  process.env.SHOT_DSF = process.env.SHOT_DSF || '1.5';
+  const server = await serve(), PORT = server.address().port, bot = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rite-'));
+  const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() }; let seed = 7; const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
+  const s = await openSession({ playwright: { chromium }, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: bot, rand, persona: 'rite', report, viewport: { width: W, height: H } }), { page } = s;
+  page.on('pageerror', (e) => console.log('JSエラー', e.message));
+  try {
+    await prepareVeteran(s);
+    await page.addInitScript(({ on, soul, stage }) => { try {
+      if (on) localStorage.setItem('mh_home_refresh_preview_proto', '1');
+      if (localStorage.getItem('mh_rite_seeded')) return; localStorage.setItem('mh_rite_seeded', '1');
+      const now = Date.now(), base = [['Mocchi', 'モッチー'], ['Suezo', 'スエゾー'], ['Golem', 'ゴーレム'], ['Tiger', 'ライガー'], ['Ham', 'ハム'], ['Pixie', 'ピクシー'], ['Zan', 'ザン']];
+      const rows = base.map(([baseId, name], i) => ({ id: `rite-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 400][i], createdAt: now - i * 1000 }));
+      const top = (id, baseId, name, extra) => ({ id, baseId, name, bondXp: 1e13, rebirthCount: 35, levelCap: 500, createdAt: now + 9000, ...extra });
+      if (soul) ['Suezo', 'Golem', 'Tiger', 'Pixie', 'Zan'].forEach((b, i) => rows.push(top(`rite-soul-${i}`, b, `シンカ${i + 1}`, { transcended: true, soulRankStage: i + 1, levelCap: 500 + (i + 1) * 100 })));
+      else rows.push(top('rite-r', 'Tiger', 'テンセイ', { rebirthCount: 30, levelCap: 180 }), top('rite-t', 'Pixie', 'チョウエツ', { levelCap: 400 }), top('rite-s', 'Suezo', 'シンカ', { transcended: true, soulRankStage: 0 }));
+      localStorage.setItem('mh_masu_mons', JSON.stringify(rows)); localStorage.setItem('mh_gold', '99999999');
+      if (soul) localStorage.setItem('mh_monster_roster_sets_migrated_v1', 'true');
+      if (soul) localStorage.setItem('mh_monster_roster_sets_v1', JSON.stringify({ version: 1, activeIndex: 0, names: ['セット1', 'セット2', 'セット3', 'セット4', 'セット5'], rosters: [[...new Set([stage, 5, 4, 3, 2, 1])].map((n) => `masu:rite-soul-${n - 1}`), [], [], [], []] }));
+      localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300 }));
+    } catch (_) { /* 種が入らなければ場面で止まる */ } }, { on: look === 'new', soul: ['list', 'detail', 'battle'].includes(scene), stage: Number(process.env.RITE_STAGE) || 5 });
+    await s.boot(); await s.backHome(); await s.dismissOverlays(10);
+    const tap = async (re) => { for (let i = 0; i < 14; i += 1) { const r = await page.evaluate((src) => { const q = new RegExp(src); const b = [...document.querySelectorAll('button,[role="button"]')].find((e) => { const t = (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim(), a = (e.innerText || '').replace(/\s+/g, ' ').trim(); return !e.disabled && e.getClientRects().length && (q.test(t) || q.test(a)); }); if (!b) return false; b.scrollIntoView({ block: 'center' }); b.click(); return true; }, re.source); if (r) return true; await page.waitForTimeout(250); } return false; };
+    if (sc.run && !(await sc.run(s))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('場面へ入れなかった'); }
+    for (const re of sc.go || []) { if (!(await tap(re))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('押せなかった: ' + re); } await page.waitForTimeout(700); if (!sc.keep) await s.dismissOverlays(4); }
+    await page.waitForTimeout(1200);
+    if (process.env.RITE_CPU) { // 重さ: 時計を止めずに、ブラウザ全体の CPU(1コア=100)・JS のメモリ・動いているかを測る
+      const cdp = await page.context().browser().newBrowserCDPSession(), cpu = async () => (await cdp.send('SystemInfo.getProcessInfo')).processInfo.reduce((n, p) => n + p.cpuTime, 0);
+      await page.waitForTimeout(3500); const one = await page.screenshot(), c0 = await cpu(), t0 = Date.now(); await page.waitForTimeout(5000); const load = (await cpu() - c0) / (Date.now() - t0) * 1e5, two = await page.screenshot();
+      const pc = await page.context().newCDPSession(page), used = async () => { const h = await pc.send('Runtime.getHeapUsage'); return `${(h.usedSize / 1e6).toFixed(1)}+外${((h.backingStorageSize || 0) / 1e6).toFixed(1)}`; };
+      const raw = await used(); await pc.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(300); const heap = `${raw} → 掃除後 ${await used()}`;
+      console.log(`重さ ${scene} ${look}: CPU ${load.toFixed(1)} / JS(MB) ${heap} / 動いている ${!one.equals(two)}`); return;
+    }
+    await page.clock.install(); await page.clock.pauseAt(Date.now() + 1000);
+    // CSS の動きも同じ時計で進める
+    const css = (dt) => page.evaluate((d) => { for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); if (a.playState === 'paused') a.currentTime = (Number(a.currentTime) || 0) + d; } }, dt);
+    if (sc.hit) { if (process.env.RITE_LUCK) await page.evaluate((v) => { Math.random = () => v; }, Number(process.env.RITE_LUCK)); if (!(await tap(sc.hit))) { await page.screenshot({ path: out.replace(/\.\w+$/, '-stop.png') }); throw new Error('決めるボタンが見つからない'); } for (let i = 0; i < 20; i += 1) { await page.waitForTimeout(60); if (await page.evaluate(() => !document.querySelector('.mh-rite') || document.querySelector('.mh-rite[data-ready]'))) if (i > 8) break; } }
+    const shots = []; let ff = null;
+    if (!STILLS.length) { ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-r', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] }); }
+    for (let f = 0, t = 0; f * 1000 / 30 <= MS; f += 1) {
+      const next = Math.round(f * 1000 / 30), dt = next - t; if (dt > 0) { await page.clock.runFor(dt); await css(dt); } t = next;
+      if (ff) { const j = await page.screenshot({ type: 'jpeg', quality: 94, animations: 'allow' }); if (!ff.stdin.write(j)) await new Promise((r) => ff.stdin.once('drain', r)); } else if (STILLS.length && t >= STILLS[shots.length]) shots.push(await page.screenshot({ animations: 'allow' }));
+      if (STILLS.length && shots.length >= STILLS.length) break;
+    }
+    if (ff) { ff.stdin.end(); await new Promise((r) => ff.on('close', r)); } else { const sharp = require(path.join(ROOT, 'tools', 'node_modules', 'sharp')), m = await sharp(shots[0]).metadata(); await sharp({ create: { width: m.width * shots.length, height: m.height, channels: 3, background: '#000' } }).composite(shots.map((input, i) => ({ input, left: i * m.width, top: 0 }))).png().toFile(out); }
+    console.log('できた', out);
+  } catch (e) { console.log('NG', e.message.split('\n')[0]); process.exitCode = 1; } finally { await s.close().catch(() => {}); server.close(); fs.rmSync(bot, { recursive: true, force: true }); }
+})();
