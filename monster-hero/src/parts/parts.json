@@ -352,6 +352,10 @@
       "role": "全画面の一新 E組: 勇者モン選びと、対戦の途中の画面(供モン・位置・強化・教え・WAVE の結果)を石に"
     },
     {
+      "file": "42-refresh-s.jsx",
+      "role": "全画面の一新 S組の見た目(設定のいちばん上・BGMアレンジ・タイトル画像/ホーム画面アレンジ)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
       "file": "42-refresh-stone.jsx",
       "role": "全画面の一新の素材「円盤石」。石の面・金の縁・光る刻印、マスモン一覧の円盤・店の棚・難しさの絵、石の模様を描く所。42-refresh-skin とまとめて head へ1枚入れる"
     },
@@ -390,6 +394,10 @@
     {
       "file": "51-screen-settings.jsx",
       "role": "画面: 設定(SETTINGS)。MonsterHeroGame から切り出した1画面目"
+    },
+    {
+      "file": "51-settings-stone.jsx",
+      "role": "設定まわりの新しい画面(印 homeRefreshOn が入の端末だけ): 設定のいちばん上・BGMアレンジ(場面の一覧と曲えらび)・絵を選ぶ画面"
     },
     {
       "file": "51-home-install-guide.jsx",
