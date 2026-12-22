@@ -1994,8 +1994,10 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const moonBackdrop=!listenMv&&!questBack&&rhythmMoonBackdrop(settings);
   // 自動調整の前の描画方式を使う。判定位置を合わせる画面は静止し、鑑賞・見本は演奏とそろえる。
   const eclipseStage=eclipse&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands);
-  const eclipseMove=eclipseStage&&rhythmEclipseCanMove(settingsBase);
-  const eclipseView=eclipseStage&&rhythmEclipseViewOn(settingsBase);
+  // 道の傾きと視点演出は、空中ノーツのある譜面だけで動かす(2026-12-22 社長「3Dじゃないから意味ないんじゃない？ 凄いやりづらかった」)。
+  // 難易度の名前ではなく譜面の中身で決める。無い譜面は設定が入でも道はまっすぐで、入力の座標変換もつながない。保存した設定は書き換えない
+  const eclipseMove=eclipseStage&&skyChart&&rhythmEclipseCanMove(settingsBase);
+  const eclipseView=eclipseStage&&skyChart&&rhythmEclipseViewOn(settingsBase);
   const eclipseCam=useMemo(()=>eclipseMove||eclipseView?
     rhythmEclipseCamera(chart?.notes,{tilt:eclipseMove,view:eclipseView}):null,[eclipseMove,eclipseView,chart]);
   const eclipseCamRef=useRef(null);eclipseCamRef.current=eclipseCam;

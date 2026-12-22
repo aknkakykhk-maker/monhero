@@ -113,6 +113,17 @@ delete context.RELEASE_FLAGS;
   }
 }
 
+// 道の傾き・視点演出は、空中ノーツのある譜面だけで動かす(2026-12-22 社長)。演奏・マルチの観戦とも、譜面の中身で決める
+{
+  const part=f=>fs.readFileSync(path.resolve(__dirname,'../../monster-hero/src/parts',f),'utf8');
+  const play=part('30-rhythm-play.jsx'),multi=part('77-screen-rhythm-multi.jsx');
+  assert.match(play,/const skyChart=useMemo\(\(\)=>rhythmChartHasSky\(chart\?\.notes\),\[chart\]\);/);
+  assert.match(play,/const eclipseMove=eclipseStage&&skyChart&&rhythmEclipseCanMove\(settingsBase\);\s*const eclipseView=eclipseStage&&skyChart&&rhythmEclipseViewOn\(settingsBase\);/);
+  assert.match(play,/return eclipseMove\?RHYTHM_VIEW_ROTATION\.bindLaneCamera\(eclipseCam\):eclipseCam\.clear;/);
+  assert.match(multi,/const moving = skyChart && rhythmEclipseCanMove\(settings\);\s*const viewing = skyChart && rhythmEclipseViewOn\(settings\);/);
+  assert.equal((play.match(/rhythmEclipseCamera\(/g)||[]).length+(multi.match(/rhythmEclipseCamera\(/g)||[]).length,2,'カメラを作る所は演奏と観戦の2か所だけ');
+}
+
 // 折り返す帯の共通部分で、色・反射・芯・指が外れたときの暗さが抜けない。
 // どちらの面も同じ向きで閉じ、従来の背景ではこれまでの頂点順を維持する。
 function traceFace(y0,y1,align){
