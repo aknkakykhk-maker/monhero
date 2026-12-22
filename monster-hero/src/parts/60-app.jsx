@@ -102,7 +102,8 @@ function MonsterHeroGame() {
   // クリスマスのイベントページ(画面は RAID_JACK のまま、raidEv が 'xmas')と、その上に重ねて開く事件簿(r1126-072 社長「事件簿とイベントページで進める」)。
   //   ここも進める画面。ただし帯・詳細・知らせ・音は一切出さない(isXmasQuietScreen)。ジャックのレイド画面(raidEv が 'jack')は今までどおり入口として締める
   const raidEvRef = useRef('jack');
-  const isXmasQuietScreen = state => state === 'RAID_JACK' && raidEvRef.current === 'xmas';
+  //   事件簿の一覧(CASE_RECORDS・2026-12-22 常設)も同じ扱い
+  const isXmasQuietScreen = state => (state === 'RAID_JACK' && raidEvRef.current === 'xmas') || state === 'CASE_RECORDS';
   const isQuickAnywhereRunScreen = state => QUICK_RUN_ANYWHERE_RUN_SCREENS.includes(state) || isXmasQuietScreen(state);
   // 事件簿を読んでいるあいだは裏クイックを3倍の速さで回す。最後に触れてから3分たったら1倍へ戻し、触れたらまた3倍(社長「3倍・3分で戻す」)。
   //   ★報酬の量は変えない。本物のバトルの待ち時間を縮めるだけ(演奏の追いつき CATCH_UP_SPEED と同じ作り)。報酬・上限・周回の数え方は今までの1つの経路のまま
@@ -3808,6 +3809,21 @@ function MonsterHeroGame() {
   // 特別編が曲を決めるのは、表紙・目次・本文の表示中だけ。null でイベント側へ所有権を返す。
   const [xmasSpecialBgmKey, setXmasSpecialBgmKey] = useState(null);
   const xmasSpecialBgmRef = useRef(null);
+  // クリスマス特別編を、イベント回想(過去イベント)から読んでいるか。しおりは今までの保存(mh_xmas_special_2026_v1)のまま
+  const [xmasSpecialReader, setXmasSpecialReader] = useState(false);
+  const [xmasSpecialSeenFlag, setXmasSpecialSeenFlag] = useState(false);
+  useEffect(() => {
+    if (xmasSpecialReader || (!showEventReplayList && gameState !== 'PROFILE')) return undefined;
+    let alive = true;
+    xmasReadBookmark().then((b) => { if (alive) setXmasSpecialSeenFlag(xmasSpecialStarted(b)); }).catch(() => {});
+    return () => { alive = false; };
+  }, [showEventReplayList, xmasSpecialReader, gameState]);
+  // 回想の一覧でお話を開く。専用の読む画面を持つお話(EVENT_REPLAY_READERS)はその画面へ
+  const openReplayFromList = (event) => {
+    if (event.reader === 'xmas_special') setXmasSpecialReader(true);
+    else setEventReplay({ id: event.id, step: 0, fromList: true });
+    setShowEventReplayList(false);
+  };
   const selectXmasSpecialBgm = useCallback(key => {
     if (xmasSpecialBgmRef.current === key) return;
     xmasSpecialBgmRef.current = key;
@@ -5170,6 +5186,7 @@ function MonsterHeroGame() {
     RHYTHM_DUNGEON: 'rhythmModeSelect', // ビートダンジョン(2026-12-10)。入口・地図・強化・結果はモードえらびと同じ曲のまま
     RHYTHM_ENDLESS: 'rhythmModeSelect', // 無限回廊(2026-12-10)。ダンジョンと同じ
     RHYTHM_HUB: 'rhythmModeSelect', RHYTHM_QUEST: 'rhythmModeSelect', // 入口まとめ・ビートクエスト(2026-12-11 段1)。ダンジョンと同じ
+    CASE_RECORDS: 'home', // モンヒロ事件簿の一覧もHOMEの曲を続ける(読んでいるあいだは事件簿が曲を決める)
     RAID_JACK: 'home', RAID_JACK_PREP: 'home', // イベント・レイドボス「ジャック」のレイド画面と編成もHOMEの曲を続ける
     CASE_RECORDS: 'home', // 事件資料室では広場の曲。読書は既存の事件簿の演出が決める
     FRIENDS: 'home',            // フレンド画面もHOMEの曲を続ける
@@ -5364,7 +5381,7 @@ function MonsterHeroGame() {
   // フレンドに見せる場所: クリスマスのイベントページ・事件簿(34-friends-api の friendsSetXmasSpot。変わったら送り直す・r1126-072 追記2)
   useEffect(() => {
     if (typeof friendsSetXmasSpot !== 'function') return;
-    friendsSetXmasSpot(gameState === 'RAID_JACK' && raidEv === 'xmas' ? (xmasNovelOpen ? 'novel' : 'event') : '');
+    friendsSetXmasSpot(gameState === 'CASE_RECORDS' && xmasNovelOpen ? 'novel' : gameState === 'RAID_JACK' && raidEv === 'xmas' ? (xmasNovelOpen ? 'novel' : 'event') : '');
   }, [gameState, raidEv, xmasNovelOpen]);
   // 検査の口(tools/battle/quick-anywhere-xmas-novel-browser-check.js)。いまの裏クイックの速さの倍率を読むだけ(ゲームの動きは変えない)
   if (typeof window !== 'undefined') {
@@ -7200,7 +7217,7 @@ function MonsterHeroGame() {
     if (rhythmWatchAudioOn) return;
     // 裏クイックの再描画・音の切替でも、いま読んでいる場所が最優先。
     // 同じ段落の曲は掛け直さない。閉じたら保存していた古い曲でなく現在の画面の曲を下で選ぶ。
-    const specialKey = (bootPhase === 'GAME' && isXmasQuietScreen(gameState)) ? xmasSpecialBgmRef.current : null;
+    const specialKey = (bootPhase === 'GAME' && (isXmasQuietScreen(gameState) || xmasSpecialReader)) ? xmasSpecialBgmRef.current : null;
     if (specialKey !== null) {
       const wanted = audioOn ? specialKey : 'silence';
       if (wanted === 'silence') {
@@ -7246,7 +7263,7 @@ function MonsterHeroGame() {
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     else if (key) Audio_.playBGM(key);
     else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -9863,6 +9880,7 @@ function MonsterHeroGame() {
     beatRankPassSeen: beatRankPassSeenFlag,
     tacticsTypesSeen: tacticsTypesStorySeenFlag,
     cardBattleIntroSeen: cardBattleIntroSeenFlag,
+    xmasSpecialSeen: xmasSpecialSeenFlag,
     monbeatCupEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(MONBEAT_CUP_STORY_ID),
     monbeatCupThanksSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(MONBEAT_CUP_THANKS_STORY_ID),
     symphonyThanksSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_THANKS_STORY_ID),
@@ -21294,6 +21312,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onOpenXmasEvent={RELEASE_FLAGS.raidXmas===true?()=>{void openRaidXmas(false,'story');}:null}
             /* クリスマスのイベントページの目立つ入口(台帳 r1126-014)。序章が開く 11/28 10:00 から、11/28 10:00 までは「序章公開中」 */
             xmasEntry={xmasEventPageOpenAt(Date.now())||(raidJackDebugForce&&raidEv==='xmas')?{onOpen:()=>{void openRaidXmas(true,'story');},preOpen:RELEASE_FLAGS.raidXmas!==true}:null}
+            /* モンヒロ事件簿(常設・2026-12-22)。イベントの札が出ているあいだは札から、終わったあとは帯の場所の入口とメニューから入る */
+            onOpenCasebook={!xmasEventPageOpenAt(Date.now())&&casebookCasesAt().length>0?()=>setGameState('CASE_RECORDS'):null}
             /* クリスマスのレイドのボス(台帳 r1126-006)。期間中か、デバッグの強制表示でクリスマスを開いたあと。押すとイベントページの「レイド」タブ */
             raidXmasVisible={(RELEASE_FLAGS.raidXmas===true&&raidXmasWindowAt(Date.now())==='open')||(raidJackDebugForce&&raidEv==='xmas')}
             raidXmasEventId={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?RAID_XMAS_EVENT.debugId:RAID_XMAS_EVENT.id} onOpenRaidXmas={()=>{void openRaidXmas(false,'raid');}}
@@ -24073,6 +24093,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         )}
 
         {/* PROFILE */}
+        {gameState==='CASE_RECORDS'&&(<CasebookScreen onClose={()=>setGameState('HOME')} onReadPrologue={(id)=>openXmasStoryChapter(XMAS_STORY_CHAPTERS.find((c)=>c.scriptId===id))}/>)}
         {gameState==='PROFILE'&&(
           <ProfileScreen
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('profile');setGameState('CARD_TOP');}}
@@ -25220,7 +25241,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <p className="text-[9px] text-slate-400 text-center mb-3 leading-tight">公開前・未閲覧も含めて全部開けます。見たことにはしません。</p>
               <div className="space-y-2 mb-3">
                 {eventReplayAllList().map(event=>(
-                  <button key={event.id} type="button" data-debug-story-item={event.id} onClick={()=>{setEventReplay({id:event.id,step:0,debug:true,debugList:true});setShowDebugStoryList(false);}}
+                  <button key={event.id} type="button" data-debug-story-item={event.id} onClick={()=>{if(event.reader){setXmasSpecialReader('debug');}else setEventReplay({id:event.id,step:0,debug:true,debugList:true});setShowDebugStoryList(false);}}
                     className="w-full min-h-[56px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 text-left active:scale-[.97] border border-fuchsia-400/50 bg-fuchsia-950/30">
                     <Play size={16} className="text-fuchsia-300 shrink-0"/>
                     <span className="min-w-0 flex-1">
@@ -25347,7 +25368,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           </span>
                         </div></React.Fragment>;
                       return <React.Fragment key={event.id}>{head}
-                        <button type="button" data-event-replay-episode={event.id} onClick={()=>{setEventReplay({id:event.id,step:0,fromList:true});setShowEventReplayList(false);}}
+                        <button type="button" data-event-replay-episode={event.id} onClick={()=>openReplayFromList(event)}
                           className="w-full min-h-[56px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2.5 flex items-center gap-2.5 text-left active:translate-y-0.5">
                           {art?<img src={art} alt="" draggable={false} className="h-12 w-12 shrink-0 rounded-lg object-cover"/>
                             :who.length>0?<span className="flex shrink-0 -space-x-2">{who.slice(0,2).map(w=><AssistantFace key={w.id} who={w} size={34} accent={w.accent} expression="happy"/>)}</span>
@@ -25393,7 +25414,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         );
                       }
                       return (
-                        <button key={event.id} type="button" onClick={()=>{setEventReplay({id:event.id,step:0,fromList:true});setShowEventReplayList(false);}}
+                        <button key={event.id} type="button" data-event-replay-open={event.id} onClick={()=>openReplayFromList(event)}
                           className="w-full min-h-[56px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2.5 flex items-center gap-2.5 text-left active:translate-y-0.5">
                           <Play size={16} className="text-slate-500 shrink-0"/>
                           <span className="min-w-0 flex-1">
@@ -26300,6 +26321,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <button type="button" onClick={()=>markMonsucStorySkip('shownAt')} className="mt-4 min-h-[50px] w-full rounded-2xl bg-pink-500 text-sm font-black text-slate-950 active:scale-[.98]">閉じる</button>
           </div>
         </div>);})()}
+      {/* 過去イベントから読むクリスマス特別編。閉じると回想の同じ一覧へ戻る */}
+      {xmasSpecialReader&&<XmasSpecial backTo="一覧" onSpecialBgm={selectXmasSpecialBgm} onClose={()=>{selectXmasSpecialBgm(null);if(xmasSpecialReader==='debug')setShowDebugStoryList(true);else setShowEventReplayList(true);setXmasSpecialReader(false);}}/>}
       {eventReplay!=null&&(()=>{
         const list=eventReplay.debug?eventReplayAllList():eventReplayList();
         // ビートクエストの物語は、遊びの途中で流す台本(回想の一覧に載せない bq_ch1_ep<番号>_start / _end)を 80-screen-rhythm-quest.jsx から引く(r1212-002)

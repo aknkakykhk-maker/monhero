@@ -575,6 +575,10 @@
       "role": "クリスマスのミステリーノベルの「遺された影」(見た死の図鑑・r1126-115 追記34)。起動画面の目次と読む画面の≡から開く。台本の〔死:〕の印(row.death)から1人1行の写真を作る。保存は mh_xmas_novel_v1 を読むだけ、「新」の印だけ新しいキー mh_xmas_novel_deaths_seen_v1"
     },
     {
+      "file": "79-casebook.jsx",
+      "role": "画面: モンヒロ事件簿(常設・2026-12-22)。事件の一覧 CASEBOOK_CASES と、事件1件のページ(あらすじ・記録・開く)。読む画面は openXmasNovel(caseId で保存が分かれる)。HOME の帯の入口 HomeCasebookEntry もここ。何も保存しない"
+    },
+    {
       "file": "56-assistant-chat.jsx",
       "role": "助手とおしゃべりの窓(AssistantChatWindow)。中継役へ送るだけで、会話は端末の新しいキーにだけ置く。公開の印 assistantChat の後ろ"
     },
