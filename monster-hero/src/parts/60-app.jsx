@@ -537,7 +537,7 @@ function MonsterHeroGame() {
   // いまはデバッグ設定からだけ開始できる。台本は data/assistants.js が持つ
   const [battleTutorialStep, setBattleTutorialStep] = useState(null);
   // 練習を始めた場所。終わったらここへ帰す(デバッグ設定 / HOME)
-  const [battleTutorialReturn, setBattleTutorialReturn] = useState('DEBUG_SETTINGS');
+  const [battleTutorialReturn, setBattleTutorialReturn] = useState('HOME');
   // どちらの台本で練習するか。'v1'=いまの本番の入口 / 'v2'=新しいモード選択からの入口(お試し)
   const [battleTutorialVariant, setBattleTutorialVariant] = useState('v1');
   // 光らせている場所が画面の上半分にあるとき、吹き出しを下へ逃がす
@@ -2362,6 +2362,7 @@ function MonsterHeroGame() {
     ownedItemsRef.current = nextItems;
     setOwnedItems(nextItems);
     try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
+    void saveMissionProgress('itemUse');
     return assistantPeerUseItem(kind, pair);
   };
   // 助手ライフの家具を1つ贈る(段階B・2026-11-08)。贈れるか(まだ贈っていない家具か)を先に確かめ、持ち物を1つ減らして保存できたときだけ部屋に置く
@@ -2391,7 +2392,7 @@ function MonsterHeroGame() {
     ownedItemsRef.current = nextItems;
     setOwnedItems(nextItems);
     try { await storeSet('mh_owned_items', nextItems, false); } catch { ownedItemsRef.current = before; setOwnedItems(before); return false; }
-    if (assistantLifeBodyCure(who, abs)) return true;
+    if (assistantLifeBodyCure(who, abs)) { void saveMissionProgress('itemUse'); return true; }
     const back = { ...ownedItemsRef.current, [itemId]: ownedItemCount(ownedItemsRef.current, itemId) + 1 };
     ownedItemsRef.current = back;
     setOwnedItems(back);
@@ -2416,6 +2417,7 @@ function MonsterHeroGame() {
     ownedItemsRef.current = nextItems;
     setOwnedItems(nextItems);
     try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
+    void saveMissionProgress('itemUse');
     return assistantLifeSoloGive(who, kind);
   };
   // 性格のたねを1個使って、マスモンの性格を選び直す(2026-11-06 社長の決定 C)。
@@ -2430,6 +2432,7 @@ function MonsterHeroGame() {
     ownedItemsRef.current = nextItems;
     setOwnedItems(nextItems);
     await storeSet('mh_owned_items', nextItems, false);
+    void saveMissionProgress('itemUse');
     return true;
   };
   // 使ったセッション券を1枚返す(人が来て、呼んだマスモンが席をゆずったとき)
@@ -4185,7 +4188,7 @@ function MonsterHeroGame() {
     // 前のつくりで溜まった重い控えは、ここで一度だけ軽くして書き戻す。
     // そのままにすると、次にランキングを見るまで場所を占め続ける
     if (rankingCacheNeedsCompaction(rankingCacheRef.current)) {
-      try { storeSet(RANKING_CACHE_KEY, { ...compactRankingCacheForSave(rankingCacheRef.current), at: cached.at || Date.now() }, false); } catch {}
+      try { void storeSetCompacted(RANKING_CACHE_KEY, { ...compactRankingCacheForSave(rankingCacheRef.current), at: cached.at || Date.now() }); } catch {}
     }
     const cachedStatus = { loading:false, refreshing:false, error:null, fetched:true };
     const statusPatch = {};
@@ -6315,7 +6318,9 @@ function MonsterHeroGame() {
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   // ビートクエスト体験版の告知のお話(2026-12-15)。告知は公開(15時)より先に出す(社長「告知を出してから15時にあけて」)ので印は見ない。最初の HOME で、だれにでも1回だけ流す
   //   (置き方はモンヒロサクセス 第1話と同じ。見たかは mh_rhythm_event_story_v1 の id。新しいキーは作らない)。★ほかのお話が先に流れようとしていたら待つ
+  //   ★休止のあいだ(BEAT_QUEST_RELEASE が偽)は流さない。見た印も付けない。再開するときは、お話の日時の文を先に直す
   useEffect(() => {
+    if (!BEAT_QUEST_RELEASE) return;
     if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(BEAT_QUEST_TRIAL_NOTICE_STORY_ID)) return;
@@ -10452,6 +10457,7 @@ function MonsterHeroGame() {
       setRhythmEventPoints(r.point); // ビートPと同じ財布なので、ビートP交換所の残高もそろえる
       setCardPackOpen({ packId, packs: r.packs, dupPoint: r.dupPoint, cost: r.cost, gacha: { add: r.packs.length * CARD_GACHA_PER_PACK, now: res.gacha } });
       setGameState('CARD_PACK_OPEN');
+      void saveMissionProgress('market');
       return { ok:true };
     } catch {
       setMarketExchangeError('保存できませんでした。ビートPは変わっていません。');
@@ -10476,6 +10482,7 @@ function MonsterHeroGame() {
       if (res.fail) { setMarketExchangeError('保存できませんでした。ビートPは変わっていません。'); return { ok:false, reason:'save' }; }
       setCardShopState((cur) => ({ ...(cur || {}), point: res.point }));
       setRhythmEventPoints(res.point);
+      void saveMissionProgress('market');
       return { ok:true, packs: res.r.packs, tactics: res.r.next };
     } catch {
       setMarketExchangeError('保存できませんでした。ビートPは変わっていません。');
@@ -10490,7 +10497,9 @@ function MonsterHeroGame() {
         const next = cardTacticsExchange(cardNormalizeTactics(rawT), id);
         return next ? { next, entries: [{ key: CARD_TACTICS_KEY, before: rawT, next }] } : { fail: 'shards' };
       });
-      return res.fail ? { ok:false, reason:res.fail } : { ok:true, tactics: res.next };
+      if (res.fail) return { ok:false, reason:res.fail };
+      void saveMissionProgress('market');
+      return { ok:true, tactics: res.next };
     } catch { return { ok:false, reason:'save' }; } finally { marketPurchaseProcessingRef.current = false; }
   };
   // ガチャポイント500でバトルカードカタログ1冊(2026-10-27 社長)。パックと同じく、読み直して確かめてから保存する(押しっぱなし・ほかのタブでも二重にならない)
@@ -10508,6 +10517,7 @@ function MonsterHeroGame() {
       if (res.fail === 'points') { void loadCardShop(); setMarketExchangeError('ガチャポイントが足りません。'); return { ok:false, reason:'points' }; }
       if (res.fail) { setMarketExchangeError('保存できませんでした。ガチャポイントは変わっていません。'); return { ok:false, reason:'save' }; }
       setCardShopState((cur) => ({ ...(cur || {}), gacha: res.r.gacha, catalogs: res.r.catalogs }));
+      void saveMissionProgress('market');
       return { ok:true };
     } catch {
       setMarketExchangeError('保存できませんでした。ガチャポイントは変わっていません。');
@@ -10557,6 +10567,7 @@ function MonsterHeroGame() {
       const r = res.r;
       setCardShopState((cur) => ({ ...(cur || {}), point: r.point, shop: r.shop, collection: r.collection }));
       setRhythmEventPoints(r.point);
+      void saveMissionProgress('market');
       // 買ったら、ブースターパックと同じ画面で開ける(2026-10-27 社長「スターターパック買ったときもブースターパック買ったときみたいな演出入れて」)。
       //   見せ方だけで、中身とビートPは上の cardBuyStarter で決まったもの(まとめの数は r.dupPoint をそのまま出す)
       const open = cardStarterOpenResult(CARD_BATTLE_DATA, kitId, res.before, true);
@@ -10597,6 +10608,7 @@ function MonsterHeroGame() {
       if (!saved) { setMarketExchangeError('交換を保存できませんでした。ビートPと所持品は変更していません。'); return { ok:false, reason:'save' }; }
       setCardShopState((cur) => ({ ...(cur || {}), point: exchange.eventPoints }));
       setRhythmEventPoints(exchange.eventPoints);
+      void saveMissionProgress('market');
       if (isDisc) {
         setUnlockedMonsterIds(exchange.unlockedMonsterIds);
         // ビートP交換所と同じく、編成に空きがあれば自動で入れる
@@ -10673,6 +10685,7 @@ function MonsterHeroGame() {
       return next;
     });
     Audio_.se.tap();
+    void saveMissionProgress('enhance');
     return updatedMasu;
   };
   // 強化ポイントをまとめて振る。1つずつタップするのが手間だったため、
@@ -10753,6 +10766,7 @@ function MonsterHeroGame() {
       return next;
     });
     Audio_.se.tap();
+    void saveMissionProgress('enhance');
     return updatedMasu;
   };
   // 仮配分した固有技ポイントをまとめて確定する。＋／－操作中は保存値を変更しない。
@@ -10768,6 +10782,7 @@ function MonsterHeroGame() {
       return next;
     });
     Audio_.se.levelUp();
+    void saveMissionProgress('enhance');
     return updatedMasu;
   };
   // 固有技のオリジナル強化を確定。plan は { 種類id: 確定後の目盛り数 }。中身の検証は applyUniqueBoostPlan(だめなら保存しない)
@@ -10781,6 +10796,7 @@ function MonsterHeroGame() {
       return next;
     });
     Audio_.se.levelUp();
+    void saveMissionProgress('enhance');
     return result.nextMasu;
   };
   // 魂格特性の強化を確定。未使用魂格Pは保存せず、最高初到達Lvと振り分けから毎回導出する。
@@ -10804,6 +10820,7 @@ function MonsterHeroGame() {
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
       Audio_.se.levelUp();
+      void saveMissionProgress('enhance');
       return result;
     } catch {
       setSoulTraitError('魂格特性を保存できませんでした。魂格Pは消費していません。');
@@ -10840,6 +10857,7 @@ function MonsterHeroGame() {
       setSoulTraitSelectedId(null);
       setSoulTraitDraftLevels(0);
       Audio_.se.levelUp();
+      void saveMissionProgress('itemUse');
       return reset;
     } catch {
       setSoulTraitError('魂格再編を保存できませんでした。本・結晶・魂格Pは変更していません。');
@@ -10872,6 +10890,7 @@ function MonsterHeroGame() {
       setMasuMonDetail(prev=>prev&&String(prev.id)===String(masuId)?used.nextMasu:prev);
       setSoulCrystalOpen(false);
       Audio_.se.levelUp();
+      void saveMissionProgress('itemUse', used.quantity);
       return used;
     } catch {
       setSoulTraitError('魂格の結晶を使えませんでした。結晶と魂格Pは変更していません。');
@@ -11030,6 +11049,7 @@ function MonsterHeroGame() {
       if(!['training_ticket','training_ticket_l'].includes(itemId)||have<=0)return false;
       const next={...ownedItemsRef.current,[itemId]:have-1};
       setOwnedItems(next);storeSet('mh_owned_items',next,false);
+      void saveMissionProgress('itemUse');
       return true;
     };
   }
@@ -18289,7 +18309,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ジャック戦は、段階のライフ・攻撃力(35-raid-jack.jsx)をそのまま使う
     const newEnemy=raidRun
       ? raidJackMakeEnemy(raidRun.kind,raidRun.tierIndex,runMode,{pumpkin:raidRun.pumpkin===true,ev:raidRun.ev})
-      : createBattleEnemy(w,difficulty,forcedEnemyKey,battleSetting?.power??null,enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode});
+      : createBattleEnemy(w,difficulty,forcedEnemyKey,battleSetting?.power??null,enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode,actionDifficulty:extremeRunRef.current?extremeDifficulty:null});
     // レイドバトルは、いまの共有ライフの残りからはじめる(みんなが削った分を引き継ぐ。maxHp はそのままなのでバーの割合に出る)
     if (raidRun&&newEnemy&&Number.isFinite(raidRun.startLife)&&raidRun.startLife>0&&raidRun.startLife<newEnemy.maxHp) newEnemy.hp=Math.floor(raidRun.startLife);
     if (!newEnemy) return null;
@@ -18638,7 +18658,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     battleScenarioIntentIndexRef.current = 0;
     setBattleTutorialLastAction(null);
     setBattleTutorialStep(null);
-    setBattleTutorialReturn('DEBUG_SETTINGS');
+    setBattleTutorialReturn('HOME');
     debugBattleRef.current = false;
     extremeRunRef.current = false;
     debugResultRef.current = false;
@@ -18667,7 +18687,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     // HOMEへ帰るときは走らせかけたバトルの状態も片付ける
     if (back === 'HOME') { returnToHome(); return; }
-    setGameState(back || 'DEBUG_SETTINGS');
+    setGameState(back || 'HOME');
   };
   const battleTutorialSteps = (battleTutorialVariant === 'v1'
     ? (typeof ASSISTANT_BATTLE_TUTORIAL !== 'undefined' && ASSISTANT_BATTLE_TUTORIAL)
@@ -18715,7 +18735,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if (cur.at === '*' || cur.at === gameState) return;
     const next = (typeof findBattleTutorialStep === 'function')
       ? findBattleTutorialStep(battleTutorialStep + 1, gameState, battleTutorialSteps) : -1;
-    if (next >= 0) setBattleTutorialStep(next);
+    if (next >= 0) setBattleTutorialStep(v => (v == null ? v : next)); // 終わったあと(null)は進めない
   }, [gameState, battleTutorialStep]);
   // 技ピッカーは閉じたときに「見た」と数える。開いた時点で次の説明へ進むと、
   // 説明中の暗幕がピッカーの上に乗って閉じられなくなるため
@@ -18735,7 +18755,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const done = String(battleTutorialLastAction).split(',');
     if (!done.includes(cur.need)) return;
     setBattleTutorialLastAction(null);
-    setBattleTutorialStep(v => Math.min(battleTutorialSteps.length - 1, (v || 0) + 1));
+    setBattleTutorialStep(v => (v == null ? v : Math.min(battleTutorialSteps.length - 1, v + 1)));
   }, [battleTutorialLastAction, battleTutorialStep]);
   // 吹き出しを上下どちらに出すか。光らせている場所を隠してしまわない側へ逃がす。
   // 光る場所が1か所とは限らない(一覧とその決定ボタンなど)ので、全部を囲む枠を出し、
@@ -20569,12 +20589,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   const compactStoredDataNow = async () => {
     try {
       if (rankingCacheRef.current) {
-        await storeSet(RANKING_CACHE_KEY, { ...compactRankingCacheForSave(rankingCacheRef.current), at: Date.now() }, false);
+        await storeSetCompacted(RANKING_CACHE_KEY, { ...compactRankingCacheForSave(rankingCacheRef.current), at: Date.now() });
       }
     } catch {}
     try {
       const pruned = pruneGiftHistory(gifts);
-      if (pruned.length !== (Array.isArray(gifts) ? gifts.length : 0)) { await storeSet('mh_gifts', pruned, false); setGifts(pruned); }
+      if (pruned.length !== (Array.isArray(gifts) ? gifts.length : 0)) { await storeSetCompacted('mh_gifts', pruned); setGifts(pruned); }
     } catch {}
     // 空きができたら、書けずに残っていた分をもう1度書いてから「直った」とみなす
     if (probeStorageWritable() && await retryFailedStorageWrites()) { setStorageTrouble(null); return true; }
@@ -20966,6 +20986,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   const openModeScoreRanking = (mode, rawDiff, backTo) => {
     if (!modeHasRanking(mode)) return;
+    // 種族チャレンジの記録は「種族×難易度」。種族が無いとキーを作れないので、種族の記録と同じ入口から開く
+    if (isSpeciesChallengeMode(mode)) {
+      openSpeciesChallengeRecords(backTo, { speciesId: backTo==='BATTLE_DIFFICULTY_SELECT' ? speciesChallengeSelection.speciesId : null, difficultyId: rawDiff, mode });
+      return;
+    }
     // ★タクティクス系のランキングには通常9段階＋極限5段階しか無い。モード選びのカードは
     //   前に遊んだ難易度(極限チャレンジの GOD など)をそのまま渡してくるので、タクティクスに
     //   無い難易度は Normal へ寄せる(2026-12-06 TacticsProBetaGOD で画面ごと落ちた)
@@ -26972,7 +26997,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     <span className="block text-[12px] text-white leading-relaxed mt-0.5">{assistantSpeakText(battleTutorial.t, breederName, assistantBondLevelNow, assistantCallStyle, selectedAssistantId)}</span>
                   </div>
                 </div>
-                <button onClick={()=>{ if(last) endBattleTutorial(true); else setBattleTutorialStep(v=>Math.min(total-1,(v||0)+1)); }} className="w-full mt-2 min-h-[44px] rounded-2xl font-black text-sm text-black active:scale-[.98]" style={{backgroundColor:who.accent}}>{last?'終わる':'次へ'}</button>
+                <button onClick={()=>{ if(last) endBattleTutorial(true); else setBattleTutorialStep(v=>v==null?v:Math.min(total-1,v+1)); }} className="w-full mt-2 min-h-[44px] rounded-2xl font-black text-sm text-black active:scale-[.98]" style={{backgroundColor:who.accent}}>{last?'終わる':'次へ'}</button>
               </div>
             )}
           </div>

@@ -33,7 +33,7 @@ for (const difficulty of ['GrandMaster', 'Hell', 'Legend']) {
 assert(source.includes('const stagedEnemyMultiplier=extremeWaveEnemyMultiplier(specialRuleDifficulty,w);')
 // 2026-09-21 にタクティクス専用の敵(TACTICS_ENEMY_SEQUENCE)が入り、どちらの並びを使うかを
 // options.mode で渡すようになった。クラシック・クイックの敵は1体も変えていない
-  && source.includes('createBattleEnemy(w,difficulty,forcedEnemyKey,battleSetting?.power??null,enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode})'), 'battle must use shared enemy creation and override power for the selected extreme difficulty');
+  && source.includes('createBattleEnemy(w,difficulty,forcedEnemyKey,battleSetting?.power??null,enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode,actionDifficulty:extremeRunRef.current?extremeDifficulty:null})'), 'battle must use shared enemy creation and override power for the selected extreme difficulty');
 const enemyFactoryBlock = source.slice(source.indexOf('const createBattleEnemy ='), source.indexOf('\n};', source.indexOf('const createBattleEnemy =')) + 3);
 // 敵の生成はクイック・極限を含む QUICK_DIFFICULTY_SETTINGS(通常難易度は DIFFICULTY_SETTINGS と同じ値)を見るようになった
 const powerTable = Object.fromEntries(Object.entries(expectedPower).map(([difficulty, power]) => [difficulty, { power }]));

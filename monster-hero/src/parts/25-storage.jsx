@@ -117,6 +117,25 @@ const storeSet = async (key, val, shared=false) => {
     return false;
   } catch (e) { noteStorageWriteFailure(key, e); return false; }
 };
+// 古い記録の整理(控えを軽くした物・減らした一覧)を書く口。いま保存してある文字列より短いときだけ、ためし書きを通さずに書く。
+// 1文字も空いていない端末でも、短くする書き直しは入るので、整理で空きを作れる。
+// ★storeSet のほうは変えない。いっぱいの端末で「短くなる値だけ書ける」と、減る物(ダイヤ・ポイント)だけ残って、増える物が消える
+const storeSetCompacted = async (key, val) => {
+  if (_storageWriteBlocked) return true;
+  try {
+    if (!hasWinStorage() && typeof window !== 'undefined' && window.localStorage) {
+      const raw = JSON.stringify(val);
+      const now = window.localStorage.getItem(key);
+      if (typeof raw === 'string' && now !== null && raw.length < now.length) {
+        window.localStorage.setItem(key, raw);
+        _memStore[key] = val;
+        noteStorageWriteOk(raw.length, key);
+        return true;
+      }
+    }
+  } catch { /* 書けなければ下のふつうの保存へ(失敗もそちらで数える) */ }
+  return storeSet(key, val, false);
+};
 // 「次の1件が書けるか」を先に試す。書いてすぐ消すので、保存データは汚さない。
 // ★mh_ で始めないのは、バックアップ(mh_ の全キーを書き出す)へ混ぜないため。
 const STORAGE_PROBE_KEY = '__mh_ls_probe__';

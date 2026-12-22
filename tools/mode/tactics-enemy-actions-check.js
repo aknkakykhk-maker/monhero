@@ -574,7 +574,7 @@ check('いちばん難しい難易度では、どの敵も6技すべてを使う
   ENEMY_ORDER.every(id => VARIANT_IDS.every(a => api.tacticsEnemyActionIds(id, hardest).includes(a))),
   ENEMY_ORDER.filter(id => api.tacticsEnemyActionIds(id, hardest).length < VARIANT_IDS.length).join(','));
 check('難易度は敵そのものが持ち歩く(実戦とSCANでずれないため)',
-  has('    difficulty:safeDifficulty,'));
+  has('? options.actionDifficulty : safeDifficulty,'));
 check('実戦の行動表も難易度つきで引く',
   has('definitions:enemyActionDefinitionsFor(runMode,enemy?.id,enemy?.difficulty,enemy?.actionCount)')
     && has('definitions:enemyActionDefinitionsFor(runMode,newEnemy?.id,newEnemy?.difficulty,newEnemy?.actionCount)'));
@@ -674,6 +674,30 @@ check('実戦の行動表も難易度つきで引く',
   const boot = fs.readFileSync(path.join(root, 'monster-hero/src/parts/70-bootstrap.jsx'), 'utf8');
   const missingHitAnim = hitAnims.filter(name => !boot.includes(`@keyframes ${name} {`));
   check('被弾の動きがすべて定義されている', missingHitAnim.length === 0, missingHitAnim.join(',') || 'すべてある');
+}
+
+// --- 極限の段で、敵の技の本数がその段の表どおりになる(ランの難易度は Normal のまま動くので、段を別に渡す) ---
+{
+  const from = src.indexOf('const createBattleEnemy = ');
+  const make = src.slice(from, src.indexOf('\n};', from) + 3);
+  const ctx = { ...dataCtx.out, ENEMY_SEQUENCE: ['X'], ENEMY_DATA: { X: { name: 'X', baseHp: 100, baseAtk: 10 } }, isTacticsMode: (m) => m === 'tactics',
+    TACTICS_DIFFICULTY_ACTION_DELTA: api.TACTICS_DIFFICULTY_ACTION_DELTA, QUICK_DIFFICULTY_SETTINGS: { Normal: { power: 1 }, Legend: { power: 2 } } };
+  ctx.normalizeBattleDifficulty = (v) => (ctx.QUICK_DIFFICULTY_SETTINGS[v] ? v : 'Normal');
+  vm.createContext(ctx);
+  vm.runInContext(`${make};globalThis.make=createBattleEnemy;`, ctx);
+  const bad = [];
+  for (const stage of ['EXTREME', 'NIGHTMARE', 'CHAOS', 'ULTIMATE', 'INFINITY']) {
+    TACTICS_ENEMY_SEQUENCE.forEach((id, i) => {
+      const plain = ctx.make(i + 1, 'Normal', null, 9, 1, { mode: 'tactics' });
+      const enemy = ctx.make(i + 1, 'Normal', null, 9, 1, { mode: 'tactics', actionDifficulty: stage });
+      const got = api.tacticsEnemyActionIds(id, enemy.difficulty).length, legend = api.tacticsEnemyActionIds(id, 'Legend').length;
+      if (enemy.difficulty !== stage || got < legend || enemy.maxHp !== plain.maxHp || enemy.atk !== plain.atk) bad.push(`${stage}/${id}`);
+    });
+  }
+  check('極限の段の敵は、Legend 以上の本数の技を使う(ライフと攻撃力は変わらない)', bad.length === 0, bad.join('・'));
+  check('段を渡さなければ、今までどおりランの難易度', ctx.make(1, 'Legend', null, null, 1, { mode: 'tactics', actionDifficulty: null }).difficulty === 'Legend');
+  check('クラシックの敵には段を入れない', ctx.make(1, 'Normal', null, 9, 1, { mode: 'challenge', actionDifficulty: 'EXTREME' }).difficulty === 'Normal');
+  check('バトルで敵を作る所が、選んだ極限の段を渡している', has('actionDifficulty:extremeRunRef.current?extremeDifficulty:null'));
 }
 
 console.log(failed ? `\nNG ${failed}件` : '\nすべてOK');
