@@ -69,6 +69,32 @@ const ROWS = [['foeBig', 'guardFirst.回避'], ['foeLife.30', 'cost.大技(4以�
       if (split.length) console.log(`言葉の途中で折れた ${name} ${size}:`, split.length, [...new Set(split)].slice(0, 12).join(' / '));
       if (cut.length) console.log(`字があふれた ${name} ${size}:`, cut.length, cut.slice(0, 5));
     };
+    // 本物の「持っている戦術カード」の画面。146枚ほど持っている端末にして開く
+    const openScreen = () => page.evaluate(async () => {
+      const own = {}; CARD_TACTIC_CARDS.forEach((c, i) => { if (c.start || i % 5 < 3) own[c.id] = 1 + (i % 4); });
+      localStorage.setItem('mh_card_tactics_v1', JSON.stringify({ ...cardNormalizeTactics(null), own }));
+      __show(React.createElement(CardTacticsScreen, { db: CARD_BATTLE_DATA, decks: { v: 1, active: '', decks: [] }, onBack() {}, listOnly: true }), false);
+      for (let i = 0; i < 100 && !document.querySelector('#__t [data-card-tactic]'); i++) await new Promise((r) => setTimeout(r, 50));
+    });
+    if (argv.includes('--weight-screen')) { // 本物の画面を開く・送る・種類を切り替える重さ(裏の題の画面の分を引く)
+      const cdp = await ctx.newCDPSession(page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+      await page.waitForTimeout(1500); const i0 = await m(); await page.waitForTimeout(3000); const i1 = await m(); const idle = (i1.TaskDuration - i0.TaskDuration) * 1000 / (i1.Timestamp - i0.Timestamp);
+      const cost = async (fn) => { const a = await m(); await fn(); const b = await m(); return Math.round((b.TaskDuration - a.TaskDuration) * 1000 - idle * (b.Timestamp - a.Timestamp)); };
+      const pass = () => page.evaluate(async () => { const t = document.querySelector('#__t [data-card-tactic]').closest('.mh-scroll'); t.scrollTop = 0; for (let y = 0; y < t.scrollHeight; y += 160) { t.scrollTop = y; await new Promise((r) => setTimeout(r, 30)); } });
+      const out = { 開く: await cost(async () => { await openScreen(); await page.waitForTimeout(2500); }), 送る初回: await cost(pass), 送る2回目: await cost(pass) };
+      if (on) for (const c of ['base', 'breeder', 'monster']) { const k = { base: 1, breeder: 2, monster: 3 }[c]; out[`${c}へ替える`] = await cost(async () => { await page.evaluate((k) => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[k].click(), k); await page.waitForTimeout(1200); }); out[`${c}を送る`] = await cost(pass); }
+      await cdp.send('HeapProfiler.collectGarbage'); const e = await m();
+      console.log(`${size} ${on ? '新' : '今'} 本物の画面(CPU 4分の1・ms):`, Object.entries(out).map(([k, v]) => `${k} ${v}`).join(' / '), `/ JS ${(e.JSHeapUsedSize / 1048576).toFixed(1)}MB / 部品 ${await page.evaluate(() => document.querySelectorAll('#__t *').length)}`);
+      await ctx.close(); return;
+    }
+    if (only.includes('screen')) { await openScreen(); await shot('screen'); await page.evaluate(() => { const t = document.querySelector('#__t [data-card-tactic]').closest('.mh-scroll'); t.scrollTop = 1500; }); await shot('screen-down'); if (on) { await page.evaluate(() => document.querySelectorAll('#__t [data-card-tactic-cats] [role=tab]')[3].click()); await shot('screen-mon'); } }
+    if (only.includes('windows')) { // セットで選ぶ窓・かけらで選ぶ窓・パックの中身
+      const put = (n) => page.evaluate((n) => { const own = {}; CARD_TACTIC_CARDS.forEach((c, i) => { if (c.start || i % 5 < 3) own[c.id] = 1 + (i % 4); }); const t = { ...cardNormalizeTactics(null), own }; const c = React.createElement, f = () => {};
+        __show(n === 'picker' ? c(CardTacticPicker, { db: CARD_BATTLE_DATA, tactics: t, cat: 'cond', title: '条件カードを選ぶ', onPick: f, onClose: f }) : n === 'contents' ? c(CardTacticPackContents, { t, onClose: f })
+          : c('div', { className: 'fixed inset-0 flex flex-col bg-slate-950 p-3' }, c(ScreenHead, { title: 'かけら10個で1枚選ぶ', onBack: f }), c(CardTacticCatList, { scroll: true, cards: CARD_TACTIC_CARDS.filter((x) => !own[x.id]), countOf: (cs) => `あと${cs.length}枚`, face: (x) => c(CardTacticFace, { key: x.id, card: x, small: true, onClick: f }) })), false); }, n);
+      for (const n of on ? ['picker', 'missing', 'contents'] : ['picker', 'contents']) { await put(n); await shot(n); }
+    }
     if (argv.includes('--weight')) { // 246枚の一覧を開いて下まで送る重さ
       const cdp = await ctx.newCDPSession(page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));

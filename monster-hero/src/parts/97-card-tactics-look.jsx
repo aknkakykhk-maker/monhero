@@ -113,6 +113,14 @@ button.tcc{cursor:pointer}button.tcc:active{transform:translateY(2px)}
 ${rfLand('R .tcd{flex-direction:row;max-width:620px;gap:18px;justify-content:center}R .tcd-card{width:min(230px,calc((var(--tcv) - 34px)*5/7))}R .tcd-side{flex:1 1 0;min-width:0}')}
 /* 1番低い横画面は、長い効果の文がカードに入らないので、右の説明に出す */
 ${rfLand('R .tcd .tcc-desc{display:none}R .tcd-side .tcd-desc{display:block;font-size:12px;color:#fff}R .tcd .tcc[data-size="big"] .tcc-body{min-height:26%;justify-content:center}', 360)}
+/* 種類の札 */
+.tcg-tabs{position:sticky;top:0;z-index:5;margin:0 -4px 6px;padding:3px 4px 7px;background:#12241d;box-shadow:0 4px 6px -2px #0009}
+.tcg-tabs,.tcg-tabrow{gap:5px!important}
+:is(.tcg-tabs,.tcg-tabrow)>button{min-width:0;padding-left:0;padding-right:0}
+.tcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+${rfLand('R .tcg{grid-template-columns:repeat(4,minmax(0,1fr))}')}
+.tcg-n,.tcg-c{display:block;white-space:nowrap}
+.tcg-c{margin-top:2px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 /* 行の左右の小さなボタン */
 .tcw{display:flex;align-items:center;gap:3px;padding:3px;border-radius:9px;background:#0d1915;box-shadow:inset 0 0 0 1px #47574f}
 .tcw[data-on="0"] .tcr{filter:grayscale(1) brightness(.6)}
@@ -122,7 +130,7 @@ ${rfLand('R .tcd .tcc-desc{display:none}R .tcd-side .tcd-desc{display:block;font
 .tcw-mv{flex:none;display:flex;flex-direction:column}
 .tcw-mv button{width:26px;height:27px;font-size:12px;line-height:1;color:#d8e2da}.tcw-mv button:disabled{opacity:.25}
 .tcw-x{flex:none;width:26px;min-height:50px;font-size:16px;font-weight:900;color:#b6c3ba}
-@media(max-width:359px){.tcr[data-n="3"] img{position:absolute;left:0;top:0;height:100%;width:60%;opacity:.28}.tcr[data-n="3"]>span{padding-left:6px}.tcr[data-n="3"] em{display:none}.tcw-on,.tcw-mv button,.tcw-x{width:21px}.tcr img{width:26px}.tcr b{font-size:10px}}
+@media(max-width:359px){.tcg-n{font-size:10px;letter-spacing:-.04em}.tcg-c{font-size:10px}.tcr[data-n="3"] img{position:absolute;left:0;top:0;height:100%;width:60%;opacity:.28}.tcr[data-n="3"]>span{padding-left:6px}.tcr[data-n="3"] em{display:none}.tcw-on,.tcw-mv button,.tcw-x{width:21px}.tcr img{width:26px}.tcr b{font-size:10px}}
 `;
 const cardTacticLookStyle = () => {
   if (typeof document === 'undefined' || document.getElementById('mh-card-tactic-look')) return;
@@ -145,7 +153,9 @@ const cardTacticWrap = (text) => jaWrapPoints(text).replace(CARD_TACTIC_WRAP_MOR
 //   1枚ずつ <img> で読むと、届くたびに画面全体を描き直し、下まで送るのが今の3〜5倍重かった(2026-12-22)。枠と字は最初から描いてある
 const CARD_TACTIC_ART_NEAR = 160, CARD_TACTIC_ART_WAIT = 220;
 const cardTacticArtWait = new Map(); // まだ貼っていない所 → { src, bg, near }
-let cardTacticArtIo = null, cardTacticArtTimer = null, cardTacticArtBusy = false;
+const cardTacticArtIos = new Map(); // 送る枠 → 見張り。枠の外側の余白は、その枠を基準にした時だけ効く
+const cardTacticScroller = (el) => el.closest('.mh-scroll,.overflow-y-auto');
+let cardTacticArtTimer = null, cardTacticArtBusy = false;
 const cardTacticArtFlush = async () => {
   cardTacticArtTimer = null;
   if (cardTacticArtBusy) { cardTacticArtSoon(CARD_TACTIC_ART_WAIT); return; }
@@ -154,19 +164,22 @@ const cardTacticArtFlush = async () => {
   cardTacticArtBusy = true;
   await Promise.all([...new Set(now.map(([, w]) => w.src))].map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); }));
   cardTacticArtBusy = false;
-  now.forEach(([el, w]) => { if (cardTacticArtWait.get(el) !== w) return; el.style.backgroundImage = w.bg; cardTacticArtWait.delete(el); cardTacticArtIo.unobserve(el); });
+  now.forEach(([el, w]) => { if (cardTacticArtWait.get(el) !== w) return; el.style.backgroundImage = w.bg; cardTacticArtWait.delete(el); w.io.unobserve(el); });
 };
 const cardTacticArtSoon = (ms) => { if (!cardTacticArtTimer) cardTacticArtTimer = setTimeout(cardTacticArtFlush, ms); };
 const cardTacticArtWatch = (el, src, rare) => {
   const bg = `${CARD_TACTIC_GLOSS[rare] ? `${CARD_TACTIC_GLOSS[rare]},` : ''}url("${src}")`;
   if (typeof IntersectionObserver !== 'function') { el.style.backgroundImage = bg; return undefined; }
-  if (!cardTacticArtIo) cardTacticArtIo = new IntersectionObserver((es) => {
+  const root = cardTacticScroller(el);
+  let box = cardTacticArtIos.get(root);
+  if (!box) { box = { n: 0, io: new IntersectionObserver((es) => {
     let first = false, any = false;
     es.forEach((e) => { const w = cardTacticArtWait.get(e.target); if (!w) return; w.near = e.isIntersecting; if (w.near) { any = true; if (!w.seen) first = true; } w.seen = true; });
     if (any) cardTacticArtSoon(first ? 0 : CARD_TACTIC_ART_WAIT); // 開いた時に見えている分は待たない
-  }, { rootMargin: `${CARD_TACTIC_ART_NEAR}px 0px` });
-  cardTacticArtWait.set(el, { src, bg, near: false, seen: false }); cardTacticArtIo.observe(el);
-  return () => { cardTacticArtWait.delete(el); cardTacticArtIo.unobserve(el); };
+  }, { root, rootMargin: `${CARD_TACTIC_ART_NEAR}px 0px` }) }; cardTacticArtIos.set(root, box); }
+  box.n++;
+  cardTacticArtWait.set(el, { src, bg, io: box.io, near: false, seen: false }); box.io.observe(el);
+  return () => { cardTacticArtWait.delete(el); box.io.unobserve(el); if (--box.n < 1) { box.io.disconnect(); cardTacticArtIos.delete(root); } };
 };
 const CardTacticListArt = ({ src, rare }) => {
   const ref = useRef(null);
@@ -244,3 +257,42 @@ const CardTacticRowNew = ({ db, row, i, n, onChange, onMove, onRemove, onPickC, 
     {why && <p data-card-tactic-row-why={i} className="px-6 pt-0.5 text-[10px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{`賢さに数えない(${why})`}</p>}
   </div>
 );
+
+// カードの並び。まず24枚だけ描き、下の端が近づいたら続きを足す(出した分は消さない)。印が切の時は、今までどおり全部を一度に並べる
+const CARD_TACTIC_STEP = 24;
+const CardTacticGrid = ({ cards, face }) => {
+  cardTacticLookStyle();
+  const [n, setN] = useState(CARD_TACTIC_STEP);
+  const end = useRef(null);
+  const all = !homeRefreshOn() || typeof IntersectionObserver !== 'function';
+  const more = !all && n < cards.length;
+  useEffect(() => {
+    if (!more || !end.current) return undefined;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setN((v) => v + CARD_TACTIC_STEP); }, { root: cardTacticScroller(end.current), rootMargin: '700px 0px' });
+    io.observe(end.current);
+    return () => io.disconnect();
+  }, [more, n]);
+  return (
+    <>
+      <div className={homeRefreshOn() ? 'tcg' : 'grid grid-cols-3 gap-1.5'}>{(all ? cards : cards.slice(0, n)).map(face)}</div>
+      {more && <div ref={end} aria-hidden="true" style={{ height: 1 }}/>}
+    </>
+  );
+};
+// 種類の札(条件・基本・ブリーダー・モンスター)で切り替える一覧。札に枚数を出す。開いた種類だけ並べる
+const CARD_TACTIC_CATS = Object.freeze(['cond', 'base', 'breeder', 'monster']);
+const CardTacticCatList = ({ cards, face, countOf, start = 'cond', scroll = false }) => {
+  cardTacticLookStyle();
+  const [cat, setCat] = useState(() => (cards.some((c) => c.cat === start) ? start : (cards[0] || {}).cat || start));
+  const box = useRef(null);
+  const open = (id) => { Audio_.fgSe.tap(); setCat(id); const el = box.current && (scroll ? box.current.lastElementChild : box.current.closest('.mh-scroll')); if (el) el.scrollTop = 0; };
+  const shown = cards.filter((c) => c.cat === cat);
+  return (
+    <div ref={box} data-card-tactic-cats={cat} className={scroll ? 'flex min-h-0 flex-1 flex-col' : ''}>
+      <ScreenTabs className={scroll ? 'tcg-tabrow' : 'tcg-tabs'} value={cat} onChange={open} items={CARD_TACTIC_CATS.map((id) => ({ id, color: CARD_TACTIC_LOOK_CAT[id].mid, label: <><span className="tcg-n">{CARD_TACTIC_LOOK_CAT[id].label}</span><small className="tcg-c">{countOf(cards.filter((c) => c.cat === id))}</small></> }))}/>
+      <div data-card-tactic-scroll={scroll ? '' : undefined} className={scroll ? 'min-h-0 flex-1 overflow-y-auto pb-3' : ''}>
+        {shown.length ? <CardTacticGrid key={cat} cards={shown} face={face}/> : <p className="py-6 text-center text-[13px] font-bold" style={JA_WRAP_STYLE}>{jaWrap('この種類は全部持っています')}</p>}
+      </div>
+    </div>
+  );
+};

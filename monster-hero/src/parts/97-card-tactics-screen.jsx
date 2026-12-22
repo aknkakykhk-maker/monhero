@@ -195,9 +195,9 @@ const CardTacticPicker = ({ db, tactics, cat, title, onPick, onClose, allowNone 
         {sort === 'table' ? secs.filter((s) => order.some((c) => c.sec === s)).map((s) => (
           <div key={s} className="mb-2">
             <p className="mb-1 text-[12px] font-black text-amber-200">{s}</p>
-            <div className="grid grid-cols-3 gap-1.5">{order.filter((c) => c.sec === s).map(face)}</div>
+            <CardTacticGrid cards={order.filter((c) => c.sec === s)} face={face}/>
           </div>
-        )) : <div className="grid grid-cols-3 gap-1.5">{order.map(face)}</div>}
+        )) : <CardTacticGrid key={sort} cards={order} face={face}/>}
       </div>
     </div>
   );
@@ -613,7 +613,11 @@ const CardTacticsScreen = ({ db, decks, point = 0, onPay, onBack, share = null, 
           </div>
         )}
         {detailCard && <CardTacticDetail card={detailCard} onClose={() => setDetailCard(null)}/>}
-        {tab === 'list' && (
+        {tab === 'list' && homeRefreshOn() && (
+          <div data-card-tactics-list><CardTacticCatList cards={CARD_TACTIC_CARDS} countOf={(cs) => `${cs.filter((c) => cardTacticsOwns(t, c.id)).length}/${cs.length}`}
+            face={(c) => <CardTacticFace key={c.id} card={c} small owned={cardTacticsOwns(t, c.id)} count={t.own[c.id] || 0} onClick={() => { Audio_.fgSe.tap(); setDetailCard(c); }}/>}/></div>
+        )}
+        {tab === 'list' && !homeRefreshOn() && (
           <div data-card-tactics-list className="space-y-2">
             {['base', 'breeder', 'monster', 'cond'].map((cat) => (
               <div key={cat}>
@@ -627,9 +631,10 @@ const CardTacticsScreen = ({ db, decks, point = 0, onPay, onBack, share = null, 
       {pick && pick.cat === 'all-missing' && (
         <div data-card-tactic-picker="missing" className="fixed inset-0 z-[80] flex flex-col bg-slate-950 p-3" style={cardSafePad('.75rem')}>
           <ScreenHead title={pick.title} accent="text-amber-200" onBack={() => setPick(null)}/>
+          {homeRefreshOn() ? <CardTacticCatList scroll cards={CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id))} countOf={(cs) => `あと${cs.length}枚`} face={(c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); pick.onPick(c.id); }}/>}/> : (
           <div className="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 overflow-y-auto pb-3">
             {CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id)).map((c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); pick.onPick(c.id); }}/>)}
-          </div>
+          </div>)}
         </div>
       )}
       {pick && pick.cat !== 'all-missing' && <CardTacticPicker db={db} tactics={t} cat={pick.cat} title={pick.title} allowNone={!!pick.allowNone} hideSecs={pick.hideSecs || []} onPick={pick.onPick} onClose={() => setPick(null)}/>}
@@ -702,9 +707,10 @@ const CardTacticsBand = ({ point = 0, busy = false, onBuy, onExchange }) => {
       {picking && t && (
         <div data-card-tactic-picker="missing" className="fixed inset-0 z-[85] flex flex-col bg-slate-950 p-3" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))', paddingBottom: 'max(.75rem, env(safe-area-inset-bottom))' }}>
           <ScreenHead title="かけら10個で1枚選ぶ" accent="text-amber-200" onBack={() => setPicking(false)}/>
+          {homeRefreshOn() ? <CardTacticCatList scroll cards={CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id))} countOf={(cs) => `あと${cs.length}枚`} face={(c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); void exchange(c.id); }}/>}/> : (
           <div className="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 overflow-y-auto pb-3">
             {CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id)).map((c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); void exchange(c.id); }}/>)}
-          </div>
+          </div>)}
         </div>
       )}
       {opening && <CardTacticPackOverlay packs={opening} onDone={() => setOpening(null)}/>}
@@ -726,10 +732,10 @@ const CardTacticPackContents = ({ t, onClose }) => {
     {['SR', 'R', 'N'].map((r) => (
       <div key={r}>
         <CardShopHead>{`${r}(${CARD_TACTIC_CARDS.filter((c) => c.r === r && !c.start).length}枚)`}</CardShopHead>
-        <div className="grid grid-cols-3 gap-1.5">{CARD_TACTIC_CARDS.filter((c) => c.r === r && !c.start).map((c) => (
+        <CardTacticGrid cards={CARD_TACTIC_CARDS.filter((c) => c.r === r && !c.start)} face={(c) => (
           <div key={c.id} className="relative"><CardTacticFace card={c} small owned={cardTacticsOwns(t, c.id)} onClick={() => { Audio_.fgSe.tap(); setDetail(c); }}/>
             {!cardTacticsOwns(t, c.id) && <span className="absolute right-0.5 top-0.5 rounded-md bg-rose-600 px-1 text-[9px] font-black text-white">未取得</span>}</div>
-        ))}</div>
+        )}/>
       </div>
     ))}
   </CardShopSheet>
