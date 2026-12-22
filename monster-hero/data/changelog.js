@@ -52,6 +52,14 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-23 00:57", type:'fix', title:'助手ライフが、すぐに開くようになりました', group:'assistant', status:'new',
+    items:[
+      '遊んでいるうちに助手の好みが変わっていると、ホームから助手ライフを開くときに画面が止まることがありました。すぐに開くように直しました。',
+      '好みが大きく変わった助手がいると、画面が動かなくなることがある不具合も直しました。',
+      '助手の好きなモンスターや苦手なモンスターの決まり方は、これまでと同じです。',
+    ],
+  },
+  {
     date: "2026-12-23 00:48", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
