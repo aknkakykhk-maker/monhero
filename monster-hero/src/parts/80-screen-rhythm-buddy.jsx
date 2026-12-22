@@ -800,10 +800,11 @@ function RhythmBuddyList({ masuMons, state, dayKey, onOpen, onPick = null, busy 
               <span className="min-w-0 flex-1">
                 <b className="block truncate text-[13px] font-black">{rhythmBuddyMasuName(masu)}</b>
                 <small className="block truncate text-[11px] font-bold text-slate-400">
-                  {mon ? `ビートLv.${level}` : 'まだ一緒に遊んでいない'}{trait ? ` ・ ${trait.label}` : ''}
+                  {homeRefreshOn() && !onPick ? (mon ? (trait ? trait.label : '性格はまだ') : '未プレイ') : <>{mon ? `ビートLv.${level}` : 'まだ一緒に遊んでいない'}{trait ? ` ・ ${trait.label}` : ''}</>}
                 </small>
                 <small className="block truncate text-[10px] font-bold text-cyan-200/80">譜面Lv.{rhythmBuddyComfortLevelOf(mon)}まで</small>
               </span>
+              {homeRefreshOn() && !onPick && <span className="mhrc-beatlv"><small>ビートLv</small><b>{mon ? level : '—'}</b></span>}
               <span aria-label={`今日の調子 ${mood.label}`} className="shrink-0 text-center"><span className="flex justify-center"><RhythmBuddyMoodFace moodId={mood.id} size={24} /></span><small className="block text-[10px] font-black text-slate-400">{mood.label}</small></span>
             </button>
             {onPick && (calledIds.includes(masu.id)
