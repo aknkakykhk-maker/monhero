@@ -1,0 +1,5 @@
+// 曲の台本を時刻つきで出す: node seqt.js 曲
+const fs=require('fs'),vm=require('vm');const ROOT=require('path').resolve(__dirname,'../../..');const src=fs.readFileSync(ROOT+'/monster-hero/data/rhythm-mode.js','utf8');const ctx={Object,Number,Math,JSON,Array,String,Date,Float32Array,Uint8Array,Map,Set,console};
+vm.runInNewContext(src+`\nthis.out={RHYTHM_HELL_CHARTS,cam:rhythmSingularityCamera,onRoad:rhythmChartOnRoad,parts:RHYTHM_SINGULARITY_PARTS,cl:RHYTHM_SONG_CLIMAX};`,ctx);const o=ctx.out;
+for(const id of process.argv.slice(2)){const raw=o.RHYTHM_HELL_CHARTS[id],c=o.onRoad(raw),cu=o.cam(id,c.notes,'strong',raw).cues;console.log('\n'+id,cu.main+'+'+cu.sub,'決め手',o.parts[cu.sign].name,'拍',Math.round(60000/cu.grid.beatMs),'サビ',JSON.stringify((o.cl[id]||[]).map(x=>x.map(v=>+(v/1000).toFixed(0)))),'回る',cu.spins.map(s=>(s[0]/1000).toFixed(1)+'〜'+(s[1]/1000).toFixed(1)).join(' '));
+ console.log(cu.bars.map(b=>(b.a/1000).toFixed(0)+(b.chorus?'★':':')+(o.parts[b.part]?o.parts[b.part].name:b.part.endsWith('…')?'〃':b.part)).join(' '));}

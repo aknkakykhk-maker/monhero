@@ -1725,8 +1725,9 @@ const RhythmLineAdjustPanel=({adjust,onBump,isLandscape})=>{
   </div>;
 };
 // 本オープン記念ステージの紙吹雪(B5)。決まった並び(乱数を使わない)なので、毎回同じ見え方になる
-function RhythmMoonBackdrop(){
-  return <i aria-hidden="true" data-eclipse-backdrop=""><img data-eclipse-scene="" draggable={false} alt="" decoding="async" src={RHYTHM_ECLIPSE_ART}/></i>;
+function RhythmMoonBackdrop({look=''}){
+  /* look … SINGULARITY の型(試作)。同じ絵の色違いを1枚だけ読む */
+  return <i aria-hidden="true" data-eclipse-backdrop=""><img data-eclipse-scene="" draggable={false} alt="" decoding="async" src={look?RHYTHM_ECLIPSE_ART.replace(/eclipse\.webp.*$/,`eclipse-${look}.webp`):RHYTHM_ECLIPSE_ART}/></i>;
 }
 function RhythmGrandStage({settings}){
   return <div data-rhythm-grand-stage data-still={settings.effectAmount==='MINIMAL'||settings.lightweightMode?'1':undefined} aria-hidden="true">
@@ -1994,10 +1995,12 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const moonBackdrop=!listenMv&&!questBack&&rhythmMoonBackdrop(settings);
   // 自動調整の前の描画方式を使う。判定位置を合わせる画面は静止し、鑑賞・見本は演奏とそろえる。
   const eclipseStage=eclipse&&canvasNotes&&!calibrating&&(!lineAdjust||previewHands);
-  const eclipseMove=eclipseStage&&rhythmEclipseCanMove(settingsBase);
-  const eclipseView=eclipseStage&&rhythmEclipseViewOn(settingsBase);
-  const eclipseCam=useMemo(()=>eclipseMove||eclipseView?
-    rhythmEclipseCamera(chart?.notes,{tilt:eclipseMove,view:eclipseView}):null,[eclipseMove,eclipseView,chart]);
+  // SINGULARITY の専用カメラ(試作の枝だけ)
+  const singular=eclipseStage&&skyChart&&typeof rhythmSingularityProto==='function'?rhythmSingularityProto():'';
+  const eclipseMove=eclipseStage&&(!!singular||rhythmEclipseCanMove(settingsBase));
+  const eclipseView=eclipseStage&&(!!singular||rhythmEclipseViewOn(settingsBase));
+  const eclipseCam=useMemo(()=>singular?rhythmSingularityCamera(song?.songId,chart?.notes,singular,chart):eclipseMove||eclipseView?
+    rhythmEclipseCamera(chart?.notes,{tilt:eclipseMove,view:eclipseView}):null,[eclipseMove,eclipseView,chart,singular]);
   const eclipseCamRef=useRef(null);eclipseCamRef.current=eclipseCam;
   React.useLayoutEffect(()=>{
     if(!eclipseCam)return;
@@ -4581,7 +4584,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
 
 {/* 0になったその瞬間だけ、大きく1度だけ出す(1.4秒で消える) */}
 {lifeDownSlam&&<div data-rhythm-life-down-slam aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[32%] z-40 text-center"><b className="block text-5xl font-black leading-none">LIFE 0</b><small className="mt-1 block text-xs font-black tracking-[0.34em]">DOWN</small></div>}
-<div ref={playAreaRef} data-rhythm-play-area data-rhythm-eclipse={eclipse?'1':undefined} data-eclipse-move={eclipseMove&&eclipseCam?'1':undefined} data-eclipse-view={eclipseCam?.hasView?'1':undefined} data-rhythm-mon-layers={monLayersOn?'1':undefined} data-rhythm-mon-steady={monSteadyOn?'1':undefined} data-rhythm-judgment-snap={judgmentSnap?'1':undefined} data-rhythm-judgment-fx={settings.judgmentFx===true&&!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'?'1':undefined} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-celebrating={view.status==='celebrate'?'1':undefined} data-rhythm-strip={RHYTHM_STRIP.value||undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-effect={settings.effectAmount} data-rhythm-tap-light={rhythmTapLightOnly(settings)&&rhythmFxPick(settings,'burst')==='AUTO'?'1':undefined} {...rhythmFxAttrs(settings)} data-fx-lane-line={['DARK','LIGHT'].includes(rhythmFxPick(settings,'laneLine'))?rhythmFxPick(settings,'laneLine'):undefined} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} className="relative mx-2 mb-2 flex-1 min-h-0 overflow-hidden border-x border-cyan-400/50" style={{/* position と overflow はここにも直接書く。ノーツも判定ラインもこの箱を基準に
+<div ref={playAreaRef} data-rhythm-play-area data-rhythm-eclipse={eclipse?'1':undefined} data-eclipse-move={eclipseMove&&eclipseCam?'1':undefined} data-eclipse-view={eclipseCam?.hasView?'1':undefined} data-eclipse-singular={singular||undefined} data-rhythm-mon-layers={monLayersOn?'1':undefined} data-rhythm-mon-steady={monSteadyOn?'1':undefined} data-rhythm-judgment-snap={judgmentSnap?'1':undefined} data-rhythm-judgment-fx={settings.judgmentFx===true&&!settings.lightweightMode&&settings.effectAmount!=='MINIMAL'?'1':undefined} data-rhythm-counting={countdownStep!==null?'1':undefined} data-rhythm-celebrating={view.status==='celebrate'?'1':undefined} data-rhythm-strip={RHYTHM_STRIP.value||undefined} data-rhythm-lightweight={settings.lightweightMode?'true':'false'} data-rhythm-effect={settings.effectAmount} data-rhythm-tap-light={rhythmTapLightOnly(settings)&&rhythmFxPick(settings,'burst')==='AUTO'?'1':undefined} {...rhythmFxAttrs(settings)} data-fx-lane-line={['DARK','LIGHT'].includes(rhythmFxPick(settings,'laneLine'))?rhythmFxPick(settings,'laneLine'):undefined} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} className="relative mx-2 mb-2 flex-1 min-h-0 overflow-hidden border-x border-cyan-400/50" style={{/* position と overflow はここにも直接書く。ノーツも判定ラインもこの箱を基準に
     置いているので、Tailwindの relative が効く前だと基準が別の要素へ移り、
     判定ラインが画面の変なところへ出る(2026-09-05)。中身の置き場所に関わるものは
     外部CSSに任せない */position:'relative',overflow:'hidden',touchAction:'none',WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none','--rhythm-note-size-scale':settings.noteSize/100,
@@ -4591,7 +4594,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
          ここを動かすだけで譜面も判定もそのままついてくる */
     '--mh-judgment-line-bottom':`${rhythmFiniteStep(settings.judgmentLineHeight,RHYTHM_JUDGMENT_LINE_HEIGHT_MIN,RHYTHM_JUDGMENT_LINE_HEIGHT_MAX,RHYTHM_JUDGMENT_LINE_HEIGHT_STEP,DEFAULT_RHYTHM_SETTINGS.judgmentLineHeight)}%`,filter:settings.effectAmount==='MINIMAL'?'saturate(.78)':settings.effectAmount==='LOW'?'saturate(.92)':'none'}}>{laneElements}{/* ライブ背景。いちばん奥(z-index:-1)。見た目は index.html の [data-rhythm-stage] が持つ */}
 {/* 影・星と絵を分けておき、傾けるたびにグラデーションを描き直さない。 */}
-{moonBackdrop&&<RhythmMoonBackdrop/>}
+{moonBackdrop&&<RhythmMoonBackdrop look={singular&&eclipseCam?.cues?eclipseCam.cues.main:''}/>}
 {stageLevel!=='SIMPLE'&&<div ref={stageHostRef} data-rhythm-stage={stageLevel} data-stage-tier={String(stageTierNow)} data-stage-gl={stageGl?'1':undefined} aria-hidden="true" style={rhythmFxStageStyle(settings)}>
   {/* WebGL 版は、ジャケット・暗幕・サーチライト・光の粒をこの canvas 1枚に描く(暗幕の ::after は CSS 側で消す)。
       描き込み先を作り直すときは canvas も作り直す(1度片付けた canvas からは描き込み先を取り出せない) */}

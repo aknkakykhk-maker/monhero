@@ -1257,12 +1257,14 @@ const RHYTHM_VIEW_ROTATION=(()=>{
   };
   const point=(clientX,clientY)=>{
     const p=framePoint(clientX,clientY);
+    if(laneCamera?.toStage)return laneCamera.toStage(p); // SINGULARITY(試作): 絵と同じ行列の逆で戻す
     if(laneCamera)p.y-=laneCamera.offsetY(p.x);
     return p;
   };
   // 器の中の点 → 画面上の点(こちらから合成のタップを撃つときに使う)
   const unpoint=(x,y)=>{
-    const px=Number(x),py=Number(y)+(laneCamera?laneCamera.offsetY(px):0);
+    const sp=laneCamera?.toScreen?laneCamera.toScreen(Number(x),Number(y)):null;
+    const px=sp?sp.x:Number(x),py=sp?sp.y:Number(y)+(laneCamera?laneCamera.offsetY(px):0);
     if(angle===90)return{clientX:vw()-py,clientY:px};
     if(angle===270)return{clientX:py,clientY:vh()-px};
     return{clientX:px,clientY:py};
@@ -14978,6 +14980,188 @@ const rhythmEclipseCamera=(notes,{tilt=true,view=false}={})=>{
     },
     get tilt(){return slope;},
     offsetY(x){return slope*(x-centerX);}
+  };
+};
+// ===== SINGULARITY の専用カメラ(試作・2026-12-22 社長「専用難易度ならもっとむずくしたいから視点変更激しくしたいね」「曲によってシンギュラリティは色んな演出があるほうがいいね」) =====
+// 本番には入れない枝の物。曲の拍(RHYTHM_SONG_BEATS)・盛り上がり(RHYTHM_SONG_CLIMAX)・譜面から「動きの台本」を作り、時刻だけで姿勢が決まる(毎回同じ・巻き戻しでも同じ)。
+// 曲ごとに「型」(性格)を2つ持ち、型ごとの「部品」(動き)を小節に並べる。道・空中・ノーツ・判定線・光に同じ行列を掛け、指の座標はその逆の行列で戻す(見える所を押せば必ず合う)。
+// 判定の時刻・幅・譜面は変えない。読めるようにする決まりは RHYTHM_SINGULARITY_RULES と rhythmSingularityEase。
+const RHYTHM_SINGULARITY_LEVELS=Object.freeze({
+  mid:   Object.freeze({roll:8.5, pan:.085,high:-.72,low:.72,pulse:.028,push:1.10,pull:.84,slope:.09,slide:.05,thin:.86,spinZoom:.78}),
+  strong:Object.freeze({roll:16,  pan:.215,high:-1,  low:1.5,pulse:.066,push:1.26,pull:.66,slope:.20,slide:.10,thin:.60,spinZoom:.64}),
+});
+// ノーツの速さ10(道の時間0.8秒)でも読めるようにする決まり: 1回転のあと、まっすぐな道でノーツが見えている時間 / 叩く前の0.2秒に押す場所が動いてよい量(縦・横。指1本ぶん)
+const RHYTHM_SINGULARITY_UPRIGHT_MS=450;
+const RHYTHM_SINGULARITY_PRESS=Object.freeze({ms:200,shapes:Object.freeze([Object.freeze({w:390,h:797,lift:.25,max:36}),Object.freeze({w:844,h:390,lift:.39,max:44})])});
+// 姿勢: roll=傾き(度) zoom=寄り引き pitch=上から(-)⇔低い位置(+) pan=奥の左右 slope=坂(線だけ斜め) slide=横すべり(画面の幅の割合) thin=道の幅の倍率
+const RHYTHM_SINGULARITY_CHANNELS=Object.freeze(['roll','zoom','pitch','pan','slope','slide','thin']);
+const RHYTHM_SINGULARITY_HOME=Object.freeze({roll:0,zoom:1,pitch:0,pan:0,slope:0,slide:0,thin:1});
+// 姿勢 → 画面の行列 [a,b,c,d,e,f]。判定線の両端が画面の下へ、端のレーン(地上・空中)の押す場所が画面の横へ出ないように、傾きと横すべりをなめらかに抑える
+// (縦は空中の端・横は判定線の端で効く)。lift = 空中の線の高さ(画面の高さの割合)
+const rhythmSingularitySoft=(v,cap)=>cap<=0?0:v/Math.pow(1+Math.pow(Math.abs(v)/cap,8),.125);
+const rhythmSingularityMatrix=(p,W,H,ground,free=0,lift=RHYTHM_SKY_LIFT.ratio)=>{
+  const wide=W>H,px=W/2,py=H*(ground+(.5-ground)*free),z=p.zoom,sx=z*p.thin,half=W*(.5-rhythmProjectBoundary(0,ground))*sx,k=p.slope*(wide?.8:1);
+  const lane=half*5/6,move=rhythmSingularitySoft(p.slide*W,Math.max(0,W/2-26-lane)),room=Math.max(16,H*(1-ground)-10-Math.abs(k)*half);
+  const up=lift*H*z,far=Math.hypot(lane,up),side=W/2-12-Math.abs(move),cap=Math.min(Math.asin(Math.min(.98,room/half)),side<far?Math.max(.05,Math.atan2(up,lane)-Math.acos(side/far)):9)*180/Math.PI;
+  const r=(rhythmSingularitySoft(p.roll*(wide?.8:1),cap)+(p.spin||0))*Math.PI/180,ca=Math.cos(r),sa=Math.sin(r);
+  // 幅(thin)→ 坂(縦へずらす)→ 回す・寄る の順
+  const a0=sx,b0=k*sx,d0=z,a=ca*a0-sa*b0,b=sa*a0+ca*b0,c=-sa*d0,d=ca*d0;
+  return [a,b,c,d,px-a*px-c*py+move,py-b*px-d*py];
+};
+// ---- 動きの部品 ----
+// 部品は「小節の頭〜終わり」に点を置くだけ。p(チャンネル,時刻,値)。c = {a:始まり,b:終わり,at(f):間の時刻,beat,bar,dir:±1,L:強さ,k:大きさ,sky:空中が多いか,n:小節の番号}
+// 拍で動く部品は、拍ちょうど(ノーツを叩く所)では止まっているように、山を拍と拍の間に置く
+const RHYTHM_SINGULARITY_PARTS=Object.freeze({
+  sway:    {name:'大きく振れる',f:(p,c)=>{p('roll',c.b,c.dir*c.L.roll*c.k);p('pan',c.b,c.dir*c.L.pan*c.k);p('pitch',c.b,(c.sky?c.L.low:c.L.high)*.4);p('zoom',c.b,.92);}},
+  sway2:   {name:'速く振れる',f:(p,c)=>{const m=c.at(.5);p('roll',m,c.dir*c.L.roll*.85*c.k);p('pan',m,c.dir*c.L.pan*c.k);p('roll',c.b,-c.dir*c.L.roll*.85*c.k);p('pan',c.b,-c.dir*c.L.pan*.6*c.k);p('zoom',c.b,.93);}},
+  highlow: {name:'低い⇔上から',f:(p,c)=>{p('pitch',c.at(.45),c.L.low);p('zoom',c.at(.45),1.08);p('pitch',c.at(.55),c.L.low);p('pitch',c.b,c.L.high);p('zoom',c.b,.82);p('roll',c.b,c.dir*c.L.roll*.45*c.k);p('pan',c.b,c.dir*c.L.pan*c.k);}},
+  cut:     {name:'視点を切り替える',f:(p,c)=>{for(let i=0;i<2;i++){const t=c.at(i/2),v=i%2?c.L.high*.9:c.L.low,s=i%2?1:-1;p('pitch',t+20,ZERO(i,c));p('pitch',t+170,v);p('pan',t+20,i?-s*c.dir*c.L.pan*.8:0);p('pan',t+170,s*c.dir*c.L.pan*.8);p('pitch',c.at((i+1)/2)-20,v);p('pan',c.at((i+1)/2)-20,s*c.dir*c.L.pan*.8);}p('roll',c.b,c.dir*c.L.roll*.25*c.k);}},
+  step:    {name:'カクカク傾く',f:(p,c)=>{for(let i=1;i<=4;i++){const t=c.at(i/4);p('roll',t-c.beat*.62,c.dir*c.L.roll*c.k*((i-1)/4));p('roll',t-c.beat*.3,c.dir*c.L.roll*c.k*(i/4));}p('pan',c.b,c.dir*c.L.pan*c.k);}},
+  bank:    {name:'傾いて走る',f:(p,c)=>{const m=c.at(.5);p('roll',m,c.dir*c.L.roll*.75*c.k);p('pan',m,-c.dir*c.L.pan*.6*c.k);p('roll',c.b,c.dir*c.L.roll*.66*c.k);p('pan',c.b,-c.dir*c.L.pan*.9*c.k);p('pitch',c.b,c.L.low*.5);p('zoom',c.b,1.04);}},
+  drift:   {name:'ただよう',f:(p,c)=>{for(let i=1;i<=2;i++){const t=c.at(i/2),w=c.n+i/2;p('roll',t,c.L.roll*.6*c.k*Math.sin(w*.9+c.h));p('pan',t,c.L.pan*1.2*c.k*Math.sin(w*.57+c.h*2));p('pitch',t,.95*Math.sin(w*.71+c.h*3));p('zoom',t,.86+.09*Math.sin(w*.43+c.h));p('slide',t,c.L.slide*.7*Math.sin(w*.5+c.h));}}},
+  orbit:   {name:'横から回り込む',f:(p,c)=>{p('pan',c.b,c.dir*c.L.pan*1.4*c.k);p('roll',c.b,-c.dir*c.L.roll*.55*c.k);p('pitch',c.b,c.L.high*.7);p('zoom',c.b,.82);p('slide',c.b,-c.dir*c.L.slide*.8);}},
+  heart:   {name:'心音',f:(p,c)=>{for(let i=0;i<c.bar;i+=2){const t=c.at(i/c.bar);p('zoom',t+15,.98);p('zoom',t+95,1+c.L.pulse*1.4);p('zoom',t+215,.98);p('zoom',t+310,1+c.L.pulse*2.4);p('zoom',t+c.beat*1.6,.92);p('thin',t+15,1);p('thin',t+310,.9);p('thin',t+c.beat*1.6,1);}p('roll',c.b,c.dir*c.L.roll*.3*c.k);p('pitch',c.b,c.L.low*.6);}},
+  pendulum:{name:'重い振り子',f:(p,c)=>{p('roll',c.at(.5),0);p('zoom',c.at(.5),1.06);p('roll',c.b,c.dir*c.L.roll*1.12*c.k);p('pan',c.b,-c.dir*c.L.pan*.9*c.k);p('zoom',c.b,.9);p('pitch',c.at(.5),c.L.low*.6);p('pitch',c.b,c.L.high*.3);}},
+  drop:    {name:'止まって落ちる',f:(p,c)=>{const h=c.at(.62),e=c.at(.8);p('zoom',c.at(.12),.86);p('pitch',c.at(.12),c.L.high*.95);p('roll',c.at(.12),0);p('zoom',h,.86);p('pitch',h,c.L.high*.95);p('roll',h,0);p('zoom',e,1+(c.L.push-1)*.8);p('pitch',e,c.L.low);p('zoom',c.b,1);p('pitch',c.b,c.L.low*.2);p('roll',c.b,c.dir*c.L.roll*.4*c.k);}},
+  rush:    {name:'低く突っ込む',f:(p,c)=>{p('zoom',c.b,1+(c.L.push-1)*c.k);p('pitch',c.b,c.L.low*c.k);p('thin',c.b,.9);p('roll',c.at(.5),c.dir*c.L.roll*.36*c.k);p('roll',c.b,-c.dir*c.L.roll*.36*c.k);p('pan',c.b,-c.dir*c.L.pan*.8);}},
+  hop:     {name:'拍ではねる',f:(p,c)=>{for(let i=0;i<c.bar;i++){const t=c.at(i/c.bar),s=(i%2?-1:1)*c.dir;p('zoom',t+20,.97);p('zoom',t+c.beat*.5,1+c.L.pulse*1.1);p('slide',t+20,-s*c.L.slide*.6*c.k);p('slide',t+c.beat*.7,s*c.L.slide*.6*c.k);p('roll',t+20,-s*c.L.roll*.2*c.k);p('roll',t+c.beat*.7,s*c.L.roll*.2*c.k);}p('zoom',c.b,.97);}},
+  stomp:   {name:'踏みしめる',f:(p,c)=>{for(let i=0;i<c.bar;i+=2){const t=c.at(i/c.bar);p('pitch',t+15,c.L.high*.3);p('pitch',t+130,c.L.low*.85);p('pitch',t+c.beat*1.7,c.L.high*.3);p('zoom',t+15,.88);p('zoom',t+130,1+c.L.pulse*1.7);p('zoom',t+c.beat*1.7,.88);}p('roll',c.b,c.dir*c.L.roll*.55*c.k);p('slope',c.b,-c.dir*c.L.slope*.4*c.k);}},
+  gaze:    {name:'高い所から見下ろす',f:(p,c)=>{p('pitch',c.at(.6),c.L.high);p('zoom',c.at(.6),.74);p('pitch',c.b,c.L.high);p('zoom',c.b,.76);p('roll',c.b,c.dir*c.L.roll*.35*c.k);p('pan',c.b,0);p('thin',c.at(.6),1.06);p('thin',c.b,1.06);}},
+  slope:   {name:'坂道',f:(p,c)=>{p('slope',c.b,c.dir*c.L.slope*c.k);p('pan',c.b,-c.dir*c.L.pan*.8*c.k);p('pitch',c.b,c.L.low*.4);}},
+  slide:   {name:'横すべり',f:(p,c)=>{const m=c.at(.5);p('slide',m,c.dir*c.L.slide*c.k);p('roll',m,-c.dir*c.L.roll*.35*c.k);p('pan',m,-c.dir*c.L.pan*c.k);p('slide',c.b,-c.dir*c.L.slide*c.k);p('roll',c.b,c.dir*c.L.roll*.35*c.k);p('pan',c.b,c.dir*c.L.pan*c.k);}},
+  squeeze: {name:'道が細くなって開く',f:(p,c)=>{p('thin',c.at(.5),c.L.thin);p('pitch',c.at(.5),c.L.low*.6);p('zoom',c.at(.5),1.05);p('thin',c.at(.62),c.L.thin);p('pitch',c.at(.62),c.L.low*.6);p('thin',c.b,1.08);p('pitch',c.b,c.L.high*.6);p('zoom',c.b,.92);p('roll',c.b,c.dir*c.L.roll*.25*c.k);}},
+});
+const ZERO=(i,c)=>i?c.L.low:0;
+// ---- 曲の性格ごとの型 ----  n: ふつうの所の部品 / c: サビの部品 / flow: ふつうの所の並べ方(phrase=2小節動いて2小節休む・long=2小節で1つをゆっくり・beat=1小節ごとに動いて止まる)
+// in: サビの入り / top: ノーツが無い所の見せ場 / k: 大きさ / pulse: 拍の寄りの強さ
+const RHYTHM_SINGULARITY_TYPES=Object.freeze({
+  rage:   Object.freeze({name:'激しい',  flow:'phrase',n:['sway','step','highlow'],         c:['sway2','step','highlow','sway','cut'],        in:'pull', top:'spin',  k:1,   pulse:1}),
+  sprint: Object.freeze({name:'疾走',    flow:'phrase',n:['bank','rush','slide'],           c:['rush','sway2','bank','slide','highlow'],      in:'dive', top:'spin',  k:.95, pulse:.8}),
+  heavy:  Object.freeze({name:'重い',    flow:'phrase',n:['pendulum','stomp','bank'],       c:['stomp','pendulum','drop','sway','stomp'],     in:'drop', top:'flip',  k:1,   pulse:1.2}),
+  calm:   Object.freeze({name:'静か',    flow:'long',  n:['drift','orbit','drift'],         c:['orbit','drift','gaze','slope','orbit'],       in:'open', top:'spiral',k:.75, pulse:.25}),
+  sorrow: Object.freeze({name:'切ない',  flow:'long',  n:['bank','drift','slope'],          c:['pendulum','gaze','orbit','sway','bank'],      in:'open', top:'spiral',k:.85, pulse:.4}),
+  eerie:  Object.freeze({name:'不気味',  flow:'beat',  n:['heart','squeeze','drift'],       c:['squeeze','cut','heart','step','pendulum'],    in:'snap', top:'flip',  k:.95, pulse:.6}),
+  divine: Object.freeze({name:'神々しい',flow:'long',  n:['gaze','orbit','slope'],          c:['gaze','sway','orbit','highlow','pendulum'],   in:'burst',top:'spiral',k:.95, pulse:.6}),
+  playful:Object.freeze({name:'遊び心',  flow:'beat',  n:['hop','slope','slide'],           c:['hop','slide','squeeze','sway2','hop'],        in:'burst',top:'spin',  k:.9,  pulse:1}),
+});
+const RHYTHM_SINGULARITY_SOFT=Object.freeze(['sway','bank','drift','orbit','pendulum','gaze','slope','highlow']);
+// 曲 → [主の型, 副の型]。道具(曲の音の数字)が決めた物を、耳で合わない曲だけ書き直す。書いていない曲は譜面の細かさと速さから決める
+const RHYTHM_SINGULARITY_SONG_TYPES=Object.freeze({mf_ichika_mix:['playful','sprint'],monster_hero:['rage','divine'],monster_hero_another:['eerie','rage'],six_eternel_remix:['playful','rage'],stay_with_me:['sorrow','divine'],kiki_issen:['divine','sprint'],kaze_ga_soyogu:['calm','divine'],close_to_your_heart:['playful','calm'],eiki_boss_remix:['rage','divine'],pandora_boss_remix:['heavy','sorrow'],six_eternel_beat:['sorrow','sprint'],dullahan:['eerie','heavy'],dullahan_clockwork:['eerie','rage'],toriko:['playful','rage'],'4u_hitasura':['sorrow','calm'],kindan_no_resistance:['rage','sorrow'],crossing_field:['sprint','divine'],nothing_without_you:['sprint','playful'],freedom_dive:['sprint','rage'],the_city_beneath_the_comets:['divine','sprint'],mou_hitotsu_no_sekai_e:['sprint','divine'],senjou_no_shippuu:['rage','sprint'],makutsu_no_senritsu:['eerie','heavy'],only_my_railgun:['sprint','rage'],big_bridge_no_shitou:['rage','playful'],rising_hope:['sprint','rage'],haruka:['sprint','sorrow'],stay_with_me_short:['sorrow','heavy'],kiki_issen_short:['divine','sprint'],crazy_party_night:['playful','eerie'],crazy_party_night_full:['playful','eerie'],emerald_rush:['sprint','playful'],monster:['eerie','playful'],monster_short:['eerie','playful'],wrath_of_the_thorn_king:['heavy','eerie'],anima:['rage','divine'],journey:['divine','heavy'],sheriruth:['rage','eerie'],against_my_own_shadow:['heavy','sorrow'],grievous_lady:['rage','eerie'],rose:['sorrow','eerie'],rose_short:['sorrow','eerie'],sad_song:['sorrow','calm'],sad_song_short:['sorrow','calm'],toward_the_stars_short:['divine','heavy'],black_shout:['rage','heavy'],light_player:['sprint','divine'],light_player_short:['sprint','divine'],tsuki_ga_michiru_mae_ni:['sorrow','sprint'],tsuki_ga_michiru_mae_ni_short:['sorrow','sprint'],rebellion:['rage','sprint'],rebellion_short:['rage','sprint'],altar_world_tree:['divine','eerie'],altar_world_tree_short:['divine','eerie'],evans:['eerie','sprint'],humanoid:['eerie','playful'],lamia:['eerie','rage'],saudade:['sorrow','heavy'],saudade_short:['sorrow','heavy'],megalovania_sans:['playful','rage'],megalovania_smash:['rage','playful'],departure:['sprint','playful'],departure_short:['sprint','playful'],rpg:['playful','divine'],rpg_short:['playful','divine'],midnight_studio:['playful','calm'],midnight_studio_short:['playful','calm'],hopes_and_dreams:['divine','rage'],hopes_and_dreams_short:['divine','rage'],sparkling_pink_overture:['playful','sprint'],seasons_of_a_little_plaza:['calm','playful'],eiyuu_no_akashi:['divine','heavy'],eiyuu_no_akashi_milktea:['rage','playful'],gourmet_race_64:['playful','sprint'],gourmet_race_dx:['playful','sprint'],dr_wily_stage_1:['sprint','playful'],dr_wily_stage_1_okkussenman:['rage','playful'],erfolg:['sprint','heavy'],erfolg_piano:['calm','divine'],amakakeru_tsubasa:['sprint','divine'],beyond_the_same_sky:['sprint','sorrow'],beyond_the_same_sky_short:['sprint','sorrow'],desert_crown:['heavy','divine'],walkure:['rage','divine'],walkure_short:['rage','divine'],brand_new_sky:['sprint','calm'],kimimachi_loop:['playful','calm'],kiss_mystery:['calm','eerie'],kiss_mystery_short:['calm','eerie'],dear_santa:['playful','calm'],dear_santa_short:['playful','calm'],winter_fall:['sorrow','sprint'],winter_fall_short:['sorrow','sprint'],three_y_three_s:['playful','rage'],battle_5:['rage','heavy'],battle_5_short:['rage','heavy'],glass_crown:['divine','sorrow'],glass_crown_short:['divine','sorrow'],reason:['sprint','sorrow'],reason_short:['sprint','sorrow'],nnrt:['heavy','rage'],thunderbolt:['rage','sprint'],almagest:['divine','rage'],coconatsu:['playful','sprint'],sweet_trap:['playful','eerie'],sweet_trap_short:['playful','eerie'],neji_wa_ippon:['playful','heavy'],datte_sukidamon:['playful','sorrow'],matane_no_atode:['calm','sorrow'],make_room:['heavy','playful'],mu_itsuwari_no_gaika:['divine','rage'],the_kiosk_beat:['playful','sprint'],the_city_beneath_the_comets_full:['divine','calm'],paranoia_revolution:['rage','heavy'],deinos_phainein:['heavy','rage']});
+const rhythmSingularityTypeOf=(songId,beatMs,nps)=>{const v=RHYTHM_SINGULARITY_SONG_TYPES[songId];if(v)return v;return nps>5?['rage','sprint']:beatMs<340?['sprint','playful']:nps<3?['calm','sorrow']:['heavy','divine'];};
+const rhythmSingularityProto=()=>{try{const v=typeof localStorage!=='undefined'?localStorage.getItem('mh_rhythm_singularity_proto_v1'):'';return RHYTHM_SINGULARITY_LEVELS[v]?v:'';}catch{return '';}};
+const rhythmSingularityVal=(q,t,d)=>{let lo=0,hi=q.length-1;if(hi<0)return d;if(t<=q[0][0])return q[0][1];if(t>=q[hi][0])return q[hi][1];while(hi-lo>1){const m=(lo+hi)>>1;if(q[m][0]<=t)lo=m;else hi=m;}const a=q[lo],b=q[hi],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*f*f*(3-2*f);};
+// 叩く直前に押す場所が動きすぎるノーツを探し、その時に効いている動きを、まず長くのばし、それでも足りなければ小さくする(台本を直接書き換える)。直した回数を返す
+const rhythmSingularityEase=(list,ch,spins)=>{
+  const G=.8,P=RHYTHM_SINGULARITY_PRESS,pose=t=>{const p={};for(const c of RHYTHM_SINGULARITY_CHANNELS)p[c]=rhythmSingularityVal(ch[c],t,RHYTHM_SINGULARITY_HOME[c]);return p;};
+  const spots=[];for(const n of list){const sky=Number(n.skyHeight)>0||(n.slidePoints&&Number(n.slidePoints[0]?.sky)>0),c=n.type==='SLIDE'?Number(n.slidePoints[0].lane)+.5:(Number(n.subLane)+(Number(n.subLaneWidth)||2)/2)/2;spots.push([n.timeMs,rhythmProjectBoundary(c,G),sky?1:0]);}
+  const over=([t,x,sky])=>{let worst=0;const p1=pose(t-P.ms),p2=pose(t);for(const s of P.shapes){const X=x*s.w,Y=(G-(sky?s.lift:0))*s.h,m=rhythmSingularityMatrix(p1,s.w,s.h,G,0,s.lift),n=rhythmSingularityMatrix(p2,s.w,s.h,G,0,s.lift);worst=Math.max(worst,Math.hypot((m[0]-n[0])*X+(m[2]-n[2])*Y+m[4]-n[4],(m[1]-n[1])*X+(m[3]-n[3])*Y+m[5]-n[5])/s.max);}return worst;};
+  let fixed=0;const inSpin=t=>spins.some(([a,b])=>t>a-60&&t<b+60),small={zoom:.02,roll:.6,slope:.01,slide:.004,thin:.02};
+  for(let pass=0;pass<26;pass++){let bad=0;for(const p of spots){if(inSpin(p[0])||over(p)<=1)continue;bad++;fixed++;
+    for(const c in small){const q=ch[c],i=q.findIndex(k=>k[0]>=p[0]-1);if(i<1)continue;for(const j of [i-1,i]){const a=q[j-1],b=q[j];if(!a||!b||b[0]<p[0]-P.ms||inSpin(b[0]))continue;if(Math.abs(b[1]-a[1])<small[c])continue;
+      const next=q[j+1],room=next?next[0]-b[0]:0;if(pass<10&&room>(c==='zoom'?260:420))b[0]+=Math.min(110,room-(c==='zoom'?140:300));else b[1]=a[1]+(b[1]-a[1])*.86;}}}
+    if(!bad)break;}
+  return fixed;
+};
+// 台本: チャンネルごとの「時刻 → 値」の点。点の間は、点で速さが0になる曲線でつなぐ
+const rhythmSingularityCues=(songId,notes,levelId,chart=null)=>{
+  const L=RHYTHM_SINGULARITY_LEVELS[levelId]||RHYTHM_SINGULARITY_LEVELS.mid,grid=rhythmSongBeatGrid(songId)||{beatMs:500,zeroMs:0,bar:4,splices:[],curve:[]};
+  const list=(notes||[]).slice().sort((a,b)=>a.timeMs-b.timeMs);if(!list.length)return null;
+  const beat=grid.beatMs,barMs=beat*grid.bar,endOf=n=>Math.max(Number(n.endTimeMs)||0,n.timeMs),last=list.reduce((t,n)=>Math.max(t,endOf(n)),0);
+  const at=k=>rhythmBeatLineTime(grid,grid.zeroMs+k*barMs),barOf=t=>Math.floor((t-rhythmBeatZeroAt(grid,t))/barMs+1e-6);
+  const skyOf=n=>Number(n.skyHeight)>0||(n.slidePoints||[]).some(p=>Number(p.sky)>0),laneOf=n=>n.type==='SLIDE'?Number(n.slidePoints[0].lane)+.5:(Number(n.subLane)+(Number(n.subLaneWidth)||2)/2)/2;
+  const first=Math.max(0,barOf(list[0].timeMs)),end=barOf(last)+1,climax=(typeof RHYTHM_SONG_CLIMAX==='object'&&RHYTHM_SONG_CLIMAX[songId])||[];
+  const [main,sub]=rhythmSingularityTypeOf(songId,beat,list.length/((last-list[0].timeMs)/1000||1)),T=RHYTHM_SINGULARITY_TYPES[main],U=RHYTHM_SINGULARITY_TYPES[sub]||T;
+  // 小節ごとの中身
+  const bars=[];for(let k=first;k<=end;k++){const a=at(k),b=at(k+1),in_=list.filter(n=>n.timeMs>=a-1&&n.timeMs<b-1),held=list.some(n=>n.timeMs<b&&endOf(n)>a);
+    bars.push({k,a,b,n:in_.length,sky:in_.filter(skyOf).length,side:in_.reduce((s,n)=>s+Math.sign(laneOf(n)-3),0),chorus:climax.some(([x,y])=>(a+b)/2>=x&&(a+b)/2<y),empty:!in_.length&&!held,part:''});}
+  const counts=bars.map(b=>b.n).filter(Boolean).sort((x,y)=>x-y),busy=counts[Math.floor(counts.length*.8)]||1;
+  const ch={spin:[]};for(const c of RHYTHM_SINGULARITY_CHANNELS)ch[c]=[];
+  const put=(c,t,v)=>{const q=ch[c];while(q.length&&t<=q[q.length-1][0]+15&&q[q.length-1][0]>t+1)q.pop();if(q.length&&t<=q[q.length-1][0]+15){q[q.length-1][1]=v;return;}q.push([t,v]);};
+  let seed=7;for(const c of String(songId))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;const hash=n=>(Math.imul(seed^Math.imul(n+1,2654435761),2246822519)>>>9)%99991;
+  let dir=seed&1?1:-1;const rest=(t,only)=>{for(const c of only||RHYTHM_SINGULARITY_CHANNELS)put(c,t,RHYTHM_SINGULARITY_HOME[c]);};
+  rest(at(first)-barMs);
+  // 1回転は、ノーツも押さえている帯も無い時間だけ。サビの近く・長い切れ目から順に、離して2回まで。次のノーツの 0.45秒(1拍より短ければ1拍)前に必ず終える
+  const spans=list.map(n=>[n.timeMs,endOf(n)]).sort((a,b)=>a[0]-b[0]),gaps=[];{let cur=spans[0][1];for(const [a,b] of spans){if(a-cur>=RHYTHM_SINGULARITY_UPRIGHT_MS+900)gaps.push([cur,a]);cur=Math.max(cur,b);}}
+  const spins=[];for(const [a,b] of gaps.map(g=>[g,Math.min(...climax.map(([x])=>Math.abs((g[0]+g[1])/2-x)),1e9)/barMs-(g[1]-g[0])/barMs*2]).sort((x,y)=>x[1]-y[1]).map(x=>x[0])){
+    if(spins.length>1||a<at(first+4)||b>last-barMs||spins.some(q=>Math.abs(a-q[0])<barMs*12))continue;const stop=b-Math.ceil(RHYTHM_SINGULARITY_UPRIGHT_MS/beat-.1)*beat,len=Math.min(stop-a-beat*.1,barMs*(T.top==='spiral'?1.9:T.top==='flip'?1.4:1.15),T.top==='spiral'?3600:2400);if(len<800)continue;spins.push([stop-len,stop]);}
+  const spinning=t=>spins.some(([a,b])=>t>=a-beat&&t<=b+beat*.25);
+  // 流れの速さが変わる仕掛けの所では、道を動かさない(1度に動くのは1つだけ)
+  const flows=((chart&&chart.scrollChanges)||[]).filter((r,i,q)=>i>0&&!(q[i-1]&&Math.abs(Number(r[r.length-1]))===Math.abs(Number(q[i-1][q[i-1].length-1]))&&r.length===2)).map(r=>Number(r[0])),busyFlow=z=>flows.length<60&&flows.some(t=>t>=z.a-60&&t<z.b-60);
+  // 1回転できる切れ目が無い曲は、最後のサビの入りで大きく回り込む(道ごと左右へ)
+  const enters=bars.filter((z,i)=>z.chorus&&!(bars[i-1]&&bars[i-1].chorus)).map(z=>z.k),lastEnter=enters.length?enters[enters.length-1]:null,orbit=!spins.length?lastEnter:null;
+  // その曲だけの決め手: 自分の型には無い部品を1つ、サビの後半に置く
+  const own=[...new Set([...T.n,...T.c])],others=(T.flow==='long'?RHYTHM_SINGULARITY_SOFT:Object.keys(RHYTHM_SINGULARITY_PARTS)).filter(k=>!own.includes(k)),sign=others[hash(3)%others.length];
+  const turn=(l,h)=>l.map((_,i)=>l[(i+h)%l.length]),cOf=[],nOf=[];
+  const play=(name,z,z2,k)=>{const P=RHYTHM_SINGULARITY_PARTS[name],a=z.a,b=(z2||z).b;z.part=name;if(z2)z2.part=name+'…';const used={};P.f((c,t,v)=>{used[c]=1;put(c,t,v);},{a,b,at:f=>a+(b-a)*f,beat,bar:grid.bar,dir,L,k:k*T.k,sky:z.sky*3>z.n,n:z.k,h:(seed%628)/100});for(const c of RHYTHM_SINGULARITY_CHANNELS)if(!used[c]&&ch[c].length&&ch[c][ch[c].length-1][1]!==RHYTHM_SINGULARITY_HOME[c])put(c,a+(b-a)*.6,RHYTHM_SINGULARITY_HOME[c]);dir=-dir;};
+  const enter=(z,g)=>{const a=z.a,q=beat;z.part='入:'+T.in;
+    if(T.in==='dive'){put('zoom',a-q*.5,1+(L.push-1)*g);put('pitch',a-q*.5,L.low);put('roll',a-q*.5,-dir*L.roll*.3);put('zoom',a+q*2,1+(L.push-1)*.5*g);put('roll',a+barMs/2,dir*L.roll*.9*g);put('zoom',z.b,.88);put('pitch',z.b,L.high*.5*g);put('roll',z.b,-dir*L.roll*.6*g);}
+    else if(T.in==='drop'){put('zoom',a-q*2,.8);put('pitch',a-q*2,L.high);put('roll',a-q*2,0);put('zoom',a-q*.6,.8);put('pitch',a-q*.6,L.high);put('roll',a-q*.6,0);put('zoom',a+q*.7,1+(L.push-1)*g);put('pitch',a+q*.7,L.low*g);put('roll',a+q*1.5,0);put('zoom',z.b,.95);put('pitch',z.b,0);put('roll',z.b,dir*L.roll*.9*g);}
+    else if(T.in==='open'){put('zoom',a,1.04);put('pitch',a,L.low*.5);put('zoom',z.b,1-(1-L.pull)*.75*g);put('pitch',z.b,L.high*.9*g);put('roll',z.b,dir*L.roll*.45*g);put('pan',z.b,dir*L.pan*g);}
+    else if(T.in==='snap'){put('zoom',a-q*1.05,1);put('zoom',a-q*.75,1.09);put('thin',a-q*1.05,1);put('thin',a-q*.75,.84);put('zoom',a-q*.1,1.09);put('thin',a-q*.1,.84);put('roll',a-q*.75,-dir*L.roll*.5*g);put('roll',a-q*.1,-dir*L.roll*.5*g);put('zoom',a+q*1.2,1-(1-L.pull)*g);put('thin',a+q*1.2,1);put('roll',a+q*1.2,dir*L.roll*.7*g);put('roll',z.b,dir*L.roll*.5*g);put('zoom',z.b,.92);}
+    else if(T.in==='burst'){put('thin',a-q*.4,L.thin*.96);put('zoom',a-q*.4,1.06);put('pitch',a-q*.4,L.low*.7);put('thin',a+q*1.4,1.06);put('zoom',a+q*1.4,1-(1-L.pull)*.85*g);put('pitch',a+q*1.4,L.high*.9*g);put('thin',z.b,1);put('zoom',z.b,.92);put('roll',z.b,dir*L.roll*.6*g);}
+    else{put('zoom',a-q*.5,1+(L.push-1)*1.15*g);put('pitch',a-q*.5,L.low*.8);put('roll',a-q*.5,-dir*L.roll*.25);put('zoom',a+q*.85,1-(1-L.pull)*g);put('zoom',z.b,.92);put('pitch',a+q,L.high*g);put('roll',a+barMs/2,dir*L.roll*g);put('pan',a+barMs/2,dir*L.pan);put('roll',z.b,dir*L.roll*.75*g);}
+    dir=-dir;};
+  let sec=0,secKind='',skip=0,nth=-1,blk=0;
+  for(let i=0;i<bars.length;i++){const z=bars[i],prev=bars[i-1],next=bars[i+1];
+    const kindNow=z.chorus?'c':'n';if(kindNow!==secKind){secKind=kindNow;sec=0;nth++;}const u=sec++;if(skip>0){skip--;continue;}if(spinning((z.a+z.b)/2)){z.part='回る';continue;}
+    if(busyFlow(z)){rest(z.a+barMs*.35);rest(z.b);z.part='止(仕掛け)';continue;}
+    const toChorus=(()=>{for(let c=1;c<=4;c++)if(bars[i+c]&&bars[i+c].chorus&&!z.chorus)return c;return 0;})();
+    if(orbit!==null&&z.k>=orbit&&z.k<=orbit+2){const w=z.k-orbit,big=L.roll*2.3*Math.min(1,T.k+.1);z.part='大回り';if(!w){put('zoom',z.a-beat*.5,L.push);put('zoom',z.a+beat,L.pull);put('pitch',z.a-beat*.5,L.low*.8);put('pitch',z.a+beat,L.high);}
+      put('roll',z.b,w===2?0:(w?-1:1)*dir*big);put('pan',z.b,w===2?0:(w?-1:1)*dir*L.pan);if(w===2){put('zoom',z.b,.92);put('pitch',z.b,0);}continue;}
+    if(z.chorus){const step=u%8,block=Math.floor(u/8),final=z.k>=lastEnter&&u>7;if(!step)blk=hash(100+nth*17+block);
+      if(!step){enter(z,u?.6:1);continue;}
+      if(step>=(final?7:6)){z.part='休み';const m=step===(final?7:6)?z.a+barMs/2:z.a+barMs*.2;rest(m);rest(z.b);continue;} // 休み(拍の寄りだけが残る)
+      const l=turn(T.c,blk+nth),name=step===4?sign:step===3&&blk%3?(T.k>.8?U:T).c[blk%U.c.length]:l[(step-1)%l.length];play(name,z,null,step===4?.95:1);continue;}
+    if(toChorus&&!z.empty){z.part='ため';const r=(5-toChorus)/4; // 盛り上がる前: だんだん寄りながら低い位置へ。型ごとに、振れる・細くなる・横へすべる
+      put('zoom',z.b,1+(L.push-1)*r);put('pitch',z.b,L.low*r);const w=hash(nth)%3;if(w===0||T.flow==='phrase'){put('roll',z.a+barMs/2,dir*L.roll*.45*r);put('roll',z.b,-dir*L.roll*.45*r);}else if(w===1)put('thin',z.b,1-(1-L.thin)*.7*r);else{put('slide',z.a+barMs/2,dir*L.slide*.6*r);put('slide',z.b,-dir*L.slide*.6*r);}put('pan',z.b,-dir*L.pan*.5);continue;}
+    if(z.empty||z.n<busy*.3&&T.flow!=='long'){z.part='休み';rest(z.b);continue;}
+    // ふつうの所
+    const side=Math.sign(z.side||(prev&&prev.side)||dir),ph=Math.floor(u/(T.flow==='long'?6:4)),hh=hash(1000+nth*31+ph),name=T.n[(hh+ph)%T.n.length],mate=hh%3===0&&T.k>.8?U.n[hh%U.n.length]:T.n[(hh+ph+1)%T.n.length];
+    if(T.flow==='long'){const step=u%6;if(step<4){if(next&&!next.chorus&&!spinning((next.a+next.b)/2)&&!busyFlow(next)){if(step===0)dir=side;play(step<2?name:mate,z,next,1);skip=1;}else{z.part='休み';rest(z.b);}}else{z.part='休み';rest(z.b);}continue;}
+    if(T.flow==='beat'){if(u%2===0){if(u%4===0)dir=side;play(u%4?mate:name,z,null,.9);}else{z.part='休み';rest(z.a+barMs*.6);rest(z.b);}continue;}
+    const step=u%4;if(step===0){dir=side;play(name,z,null,.8);continue;}if(step===1){play(hh%2?name:mate,z,null,.7);continue;}
+    z.part='休み';rest(step===2?z.a+barMs*.75:z.b);
+  }
+  rest(at(end+1));
+  for(const [a,b] of spins){const s=dir,m=(a+b)/2;dir=-dir;ch.spin.push([a,0],[b,s*360],[b+1,0]);
+    for(const c of RHYTHM_SINGULARITY_CHANNELS)ch[c]=ch[c].filter(q=>q[0]<a-beat*.5||q[0]>b);for(const c of ['roll','pan','slope','slide'])ch[c].push([a,0],[b,0]);
+    if(T.top==='flip'){ch.pitch.push([a,0],[m,L.low],[b,L.high*.6]);ch.zoom.push([a,1],[a+(b-a)*.3,1.02],[m,L.spinZoom*.92],[b,.92]);ch.thin.push([a,1],[m,.8],[b,1]);}
+    else if(T.top==='spiral'){ch.pitch.push([a,0],[m,L.high],[b,L.high*.3]);ch.zoom.push([a,1],[m,L.spinZoom*.78],[b,.95]);ch.thin.push([a,1],[b,1]);}
+    else{ch.pitch.push([a,0],[m,L.high*.6],[b,L.low*.6]);ch.zoom.push([a,1],[m,L.spinZoom],[b,L.push]);ch.thin.push([a,1],[b,1]);}}
+  for(const c in ch)ch[c].sort((x,y)=>x[0]-y[0]);
+  const eased=rhythmSingularityEase(list,ch,spins);
+  return {ch,grid,L,spins,bars,orbit,eased,main,sub,sign,pulse:T.pulse,style:T};
+};
+const rhythmSingularityCamera=(songId,notes,levelId,chart=null)=>{
+  const cues=rhythmSingularityCues(songId,notes,levelId,chart);if(!cues)return null;
+  const {ch,grid,L,spins}=cues,projection=rhythmEclipseProjection(),pose={pitch:0,pan:0},idx={};
+  const val=(c,t,d=0)=>{const q=ch[c];if(!q.length)return d;let i=idx[c]||0;if(i>=q.length||q[i][0]>t)i=0;while(i+1<q.length&&q[i+1][0]<=t)i++;idx[c]=i;const a=q[i],b=q[i+1];if(t<=a[0]||!b)return a[1];const f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*f*f*(3-2*f);};
+  const spinAt=t=>{for(const [a,b] of spins)if(t>a&&t<b){const f=(t-a)/(b-a),e=f*f*f*(10+f*(-15+6*f));return {k:Math.sin(Math.PI*f),e};}return null;};
+  const heat=t=>(typeof rhythmSongClimaxAt==='function'?rhythmSongClimaxAt(songId,t):0);
+  let m=[1,0,0,1,0,0],inv=[1,0,0,1],left=0,top=0,root=null,count=0,planes=[],floor=[],air=null,line=null,scene=null,tilt=0,lastKey='';
+  const selector='[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-judgment-band]';
+  const clear=()=>{for(const el of [...planes,...floor])el.style.removeProperty('transform');air?.style.removeProperty('transform');line?.style.removeProperty('--mh-eclipse-bank');scene?.style.removeProperty('transform');planes=[];floor=[];root=line=scene=air=null;lastKey='';m=[1,0,0,1,0,0];inv=[1,0,0,1];};
+  const css=a=>'matrix('+a.map(v=>Math.round(v*1e5)/1e5).join(',')+')';
+  const with3=p=>{const [a,b,c,d,e,f]=m,col=(x,y,z,w)=>[a*x+c*y+e*w,b*x+d*y+f*w,z,w];return 'matrix3d('+[...col(...p.slice(0,4)),...col(...p.slice(4,8)),...col(...p.slice(8,12)),...col(...p.slice(12,16))].map(v=>Math.round(v*1e6)/1e6).join(',')+')';};
+  return {clear,hasView:true,singular:levelId,cues,get projection(){return projection.active?projection:null;},
+    at(t){const s=spinAt(t),phase=(t-rhythmBeatZeroAt(grid,t))/grid.beatMs,since=(phase-Math.floor(phase))*grid.beatMs,p=L.pulse*cues.pulse*heat(t)*Math.exp(-since/130);
+      return {roll:val('roll',t),zoom:val('zoom',t,1)*(1+p),pitch:val('pitch',t),pan:val('pan',t),slope:val('slope',t),slide:val('slide',t),thin:val('thin',t,1),spin:s?s.e*(ch.spin.find(q=>q[0]>=t)?.[1]||360):0,free:s?s.k:0};},
+    draw(area,t,rect){
+      if(!area||!(rect?.width>0&&rect.height>0))return;const W=rect.width,H=rect.height,ground=RHYTHM_JUDGMENT_LINE_Y.ratio,p=this.at(t);
+      left=rect.left;top=rect.top;pose.pitch=p.pitch;pose.pan=p.pan;const shifted=projection.update(pose,rect,ground);
+      m=rhythmSingularityMatrix(p,W,H,ground,p.free);const det=m[0]*m[3]-m[1]*m[2]||1;inv=[m[3]/det,-m[1]/det,-m[2]/det,m[0]/det];tilt=Math.atan2(m[1],m[0])*.4*(p.spin?0:1);
+      if(root!==area||count!==area.childElementCount||[...planes,...floor].some(el=>!el.isConnected)||(air&&!air.isConnected)){if(root&&root!==area)clear();root=area;count=area.childElementCount;planes=Array.from(area.querySelectorAll(selector));
+        floor=Array.from(area.querySelectorAll('[data-rhythm-lane-svg],[data-rhythm-lane-cover],[data-rhythm-lane-press-layer]'));air=area.querySelector('[data-eclipse-air]');line=area.querySelector('[data-rhythm-judgment-line]');scene=area.querySelector('[data-eclipse-scene]');lastKey='';}
+      const key=css(m);if(key===lastKey&&!shifted)return;lastKey=key;
+      const v=projection,mat=isAir=>{const s=v.matrix(isAir,0);return with3(s.slice(9,-1).split(',').map(Number));},ground3=mat(false);
+      for(const el of floor)el.style.transform=ground3;if(air)air.style.transform=mat(true);
+      for(const el of planes){if(el.hasAttribute('data-rhythm-judgment-band')){const oy=parseFloat(el.style.top)||0;el.style.transformOrigin='0 0';el.style.transform=css([m[0],m[1],m[2],m[3],m[2]*oy+m[4],m[3]*oy+m[5]-oy]);}else{el.style.transformOrigin='0 0';el.style.transform=key;}}
+      const ly=H*ground,px=W/2,cx=m[0]*px+m[2]*ly+m[4]-px,cy=m[1]*px+m[3]*ly+m[5]-ly;line?.style.setProperty('--mh-eclipse-bank',css([m[0],m[1],m[2],m[3],cx,cy]));
+      if(scene){const b=(p.roll*(W>H?.72:1)*.45+p.slope*20+Math.sin(p.spin*Math.PI/360)*22*Math.sign(p.spin||1))*Math.PI/180;scene.style.transform='translate3d('+(-p.pan*26+p.slide*30)+'%,'+(p.pitch*2.2)+'%,0) rotate('+b+'rad) scale('+(1.09+Math.abs(Math.sin(b))*2.1+(1-Math.min(1,p.zoom))*.25)+')';}
+    },
+    get tilt(){return tilt;},offsetY(){return 0;},
+    toStage(p){const x=p.x-left-m[4],y=p.y-top-m[5];return {x:inv[0]*x+inv[2]*y+left,y:inv[1]*x+inv[3]*y+top};},
+    toScreen(x,y){const a=x-left,b=y-top;return {x:m[0]*a+m[2]*b+m[4]+left,y:m[1]*a+m[3]*b+m[5]+top};}
   };
 };
 // 地上は床に貼り付け・空中は立体の見た目の試作(2026-10-16 社長「参考動画みたいに地上は床にべったり、空中は立体感ある表示にするとかって可能？」→試作)。

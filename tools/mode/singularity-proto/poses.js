@@ -1,0 +1,6 @@
+// 型の一覧の写真に使う時刻を選ぶ: 部品ごとに、その部品がいちばん効いていて、ノーツが見えている時刻
+const fs=require('fs'),vm=require('vm');const ROOT=require('path').resolve(__dirname,'../../..');const src=fs.readFileSync(ROOT+'/monster-hero/data/rhythm-mode.js','utf8');const ctx={Object,Number,Math,JSON,Array,String,Date,Float32Array,Uint8Array,Map,Set,console};
+vm.runInNewContext(src+`\nthis.out={RHYTHM_HELL_CHARTS,cam:rhythmSingularityCamera,onRoad:rhythmChartOnRoad,parts:RHYTHM_SINGULARITY_PARTS};`,ctx);const o=ctx.out;
+for(const a of process.argv.slice(2)){const [id,...want]=a.split(':'),raw=o.RHYTHM_HELL_CHARTS[id],c=o.onRoad(raw),cam=o.cam(id,c.notes,'strong',raw),cu=cam.cues,by={};
+ for(const b of cu.bars){const k=b.part.replace('…','');if(!o.parts[k]||(want.length&&!want.includes(k)))continue;for(let t=b.a+80;t<b.b;t+=40){const p=cam.at(t);if(p.spin)continue;const dev=Math.abs(p.roll)/16+Math.abs(p.pan)/.2+Math.abs(p.pitch)/1.2+Math.abs(p.slope)/.15+Math.abs(p.slide)/.08+Math.abs(p.thin-1)/.3+Math.abs(p.zoom-1)/.3,see=c.notes.filter(n=>n.timeMs>t+60&&n.timeMs<t+650).length;const v=dev+Math.min(6,see)*.18;if(!by[k]||v>by[k][0])by[k]=[v,Math.round(t),see,JSON.stringify(Object.fromEntries(Object.entries(p).map(([x,y])=>[x,+y.toFixed(2)])))];}}
+ console.log(id,cu.main);for(const [k,v] of Object.entries(by))console.log('  ',k,o.parts[k].name,v[1],'見える',v[2],v[3]);}

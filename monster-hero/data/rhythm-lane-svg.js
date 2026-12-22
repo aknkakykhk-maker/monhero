@@ -551,6 +551,10 @@
       header[data-eclipse-hud] [data-rhythm-hud-songline][data-hud-song-dim="1"]{opacity:.8}
       header[data-rhythm-hud][data-eclipse-hud]{text-shadow:0 1px 3px #030213,0 0 6px #060421}
       [data-rhythm-eclipse] [data-rhythm-hit-layer]{opacity:.84}
+      /* SINGULARITY(試作): ノーツの板の端で光が切れて見えないよう、端だけなめらかに消す */
+      [data-eclipse-singular] [data-rhythm-note-canvas]{
+        -webkit-mask-image:linear-gradient(90deg,transparent,#000 4.5%,#000 95.5%,transparent),linear-gradient(#000 88%,transparent);-webkit-mask-composite:source-in;
+        mask-image:linear-gradient(90deg,transparent,#000 4.5%,#000 95.5%,transparent),linear-gradient(#000 88%,transparent);mask-composite:intersect}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]{background:transparent!important;box-shadow:none!important;animation:none!important}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]::before{
         position:absolute;inset:0;content:"";height:100%;filter:none;transform:var(--mh-eclipse-bank,none);
@@ -645,7 +649,9 @@
       const pad=(end-1)/2+.06,width=1+pad*2;
       svg.dataset.eclipseExtended='';
       svg.setAttribute('viewBox',[-pad*1000,0,width*1000,end*1000].join(' '));
-      const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%)';
+      // SINGULARITY(試作): 引いた時・回った時に手前の端が切れて見えないよう、道の手前も闇へ消していく
+      const near=area.hasAttribute('data-eclipse-singular')?',#000 70%,#0008 84%,transparent 97%':'';
+      const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%'+near+')';
       Object.assign(svg.style,{left:(-100*pad)+'%',width:(100*width)+'%',height:(100*end)+'%',
         transformOrigin:(100*pad/width)+'% 0',maskImage:fade,webkitMaskImage:fade});
     }
