@@ -149,6 +149,10 @@ const seed = () => {
     // 曲えらびを出てから AUTO を読む
     await page.waitForFunction(() => !document.querySelector('[data-rhythm-demo-home]'), null, { timeout: 30000 }).catch(() => {});
     check('バトルへ戻っても∞周回が切れていない', (await autoLabel()) === 'AUTO ∞', await autoLabel());
+    // 戻った少しあとに切れる壊れ方も見る(出た瞬間だけ読むと、切れる前の表示を読んで通ってしまう)
+    await page.waitForTimeout(2500);
+    const later = await autoLabel();
+    check('戻って少したっても∞周回が切れていない', later === 'AUTO ∞', later);
 
     check('操作中に致命的なJSエラーが出ない', fatal.length === 0, fatal.slice(0, 2).join(' / '));
   } finally {
