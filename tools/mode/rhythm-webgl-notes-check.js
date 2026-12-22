@@ -189,8 +189,8 @@ const NOTES=[
             let outside=0,missing=0;
             for(let y=Math.floor(Math.max(minY,0))+.5;y<Math.min(maxY,rect.height);y+=2)for(let x=Math.floor(minX)+.5;x<maxX;x+=2){const inside=inPoly(x,y,pts),cov=data.some(t=>inTri(x,y,t));if(cov&&!inside)outside++;if(inside&&!cov)missing++;}
             out.outside+=outside;out.missing+=missing;
-            // ならす塗り方(形は40に1つ): 辺から1画素より内側は全部濃さそのまま(うすさ0)・1画素より外側は何も塗らない
-            if(out.shapes%40===0){out.sShapes++;const v=S(pts),full=[],any=[];for(let i=0;i<v.length;i+=12){const t=[v[i],v[i+1],v[i+4],v[i+5],v[i+8],v[i+9]];any.push(t);if(v[i+2]<=0&&v[i+6]<=0&&v[i+10]<=0)full.push(t);}
+            // ならす塗り方(形は120に1つ): 辺から1画素より内側は全部濃さそのまま(うすさ0)・1画素より外側は何も塗らない
+            if(out.shapes%120===0){out.sShapes++;const v=S(pts),full=[],any=[];for(let i=0;i<v.length;i+=12){const t=[v[i],v[i+1],v[i+4],v[i+5],v[i+8],v[i+9]];any.push(t);if(v[i+2]<=0&&v[i+6]<=0&&v[i+10]<=0)full.push(t);}
               const hit=(list,x,y)=>{for(const t of list)if(y>=Math.min(t[1],t[3],t[5])&&y<=Math.max(t[1],t[3],t[5])&&x>=Math.min(t[0],t[2],t[4])&&x<=Math.max(t[0],t[2],t[4])&&inTri(x,y,t))return true;return false;};
               let so=0,sm=0;for(let y=Math.floor(Math.max(minY,0))+.5;y<Math.min(maxY,rect.height);y+=5)for(let x=Math.floor(minX)-1.5;x<maxX+2;x+=3){const inside=inPoly(x,y,pts);if(inside===hit(inside?full:any,x,y))continue;if(edgeDist(x,y,pts)<=1.05)continue;if(inside)sm++;else so++;}
               out.sOut+=so;out.sMiss+=sm;if(so+sm&&!out.sWorst)out.sWorst=`${song.songId} ${id} ${note.timeMs}ms 外${so}/抜け${sm}`;}
