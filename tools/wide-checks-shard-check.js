@@ -43,6 +43,71 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const tot = sums.reduce((a, b) => a + b, 0), biggest = Math.max(...sample.map(sec));
   ck(`4台の重さが偏らない(最長 ${Math.round(Math.max(...sums))}秒・全体の1/4 は ${Math.round(tot / 4)}秒)`, Math.max(...sums) <= Math.max(tot / 4 * 2, biggest * 1.5 + tot / 4), sums.join(' '));
 }
+// PR の build で回さなくなった「いつも回す検査」: 1本でも欠けたら止め、落ちたら「元から」「不安定」に逃がさない
+{
+  const { missingAlways } = require('./wide-checks-merge');
+  const always = new Set(areas.get('always')), one = [...always][0], now = Date.now(), at = new Date(now).toISOString();
+  const history = { branch: 'x', nightly: { at, onMain: true, results: [{ command: one, status: 'TIMEOUT' }] }, recent: ['a', 'b', 'c'].map(branch => ({ branch, at, ng: [one] })) };
+  const bad = () => [{ command: one, status: 'TIMEOUT' }];
+  ck('いつも回す検査の失敗は、夜や他の PR で落ちていても数える', classify(bad(), history, now).fresh.length === 0 && classify(bad(), history, now, always).fresh.length === 1);
+  const results = [...always].map(command => ({ command, status: 'OK' }));
+  ck('いつも回す検査が1本でも欠けたら止める', missingAlways({ results }, always).length === 0 && missingAlways({ results: results.slice(1) }, always).length === 1);
+  const picked = files => new Set(rc.planForChanges(files, areas, false, 60).picked);
+  ck('文書だけ・道具の版だけの変更でも、いつも回す検査は全部選ぶ', [['docs/x.md'], ['tools/package-lock.json']].every(f => { const p = picked(f); return [...always].every(c => p.has(c)); }));
+  const flow = fs.readFileSync(path.join(__dirname, '../.github/workflows/compiled-check.yml'), 'utf8');
+  ck('PR のまとめは --strict-always を使い、main に入った回の build はいつもの検査を回す', /wide-checks-merge\.js shard-results wide-checks\.json 4 .*--strict-always/.test(flow)
+    && /if: github\.event_name == 'push'\n\s+run: node tools\/ci-always\.js 4/.test(flow));
+}
+// 文書だけの変更は2台で回す。休みの印がそろわない・台が欠けた・ほかの変更が混ざったときは止めるか4台に戻す
+{
+  const { splitIdle } = require('./wide-checks-merge');
+  const os = require('os'), { execFileSync } = require('child_process');
+  const { running } = require('./site-shards');
+  const r = (index, total) => ({ shard: { index, total, planned: ['a', 'b'], assigned: index === 1 ? ['a'] : ['b'] }, results: [{ command: index === 1 ? 'a' : 'b', status: 'OK' }] });
+  const idle = (index, of) => ({ idle: { index, of } });
+  const see = list => { const x = splitIdle(list, 4); return [...x.problems, ...merge(x.ran, x.total).problems]; };
+  ck('2台で回し、残り2台が休みの印を出したら通す', see([r(1, 2), r(2, 2), idle(3, 2), idle(4, 2)]).length === 0);
+  ck('休みの印が欠けた・食い違う・回すはずの台が無いときは止める', [[r(1, 2), r(2, 2), idle(3, 2)], [r(1, 2), r(2, 2)], [r(1, 2), idle(3, 2), idle(4, 2)], [r(1, 2), idle(2, 2), idle(3, 2), idle(4, 2)],
+    [r(1, 2), r(2, 2), idle(3, 2), idle(4, 3)], [idle(1, 0), idle(2, 0), idle(3, 0), idle(4, 0)]].every(list => see(list).length > 0));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-shards-'));
+  try {
+    const run = (...a) => execFileSync('git', ['-c', 'user.name=試験', '-c', 'user.email=test@example.invalid', ...a], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim();
+    const count = base => execFileSync('bash', [path.join(__dirname, 'ci/shard-count.sh'), base], { cwd: dir, encoding: 'utf8' }).trim();
+    run('init', '-q'); fs.writeFileSync(path.join(dir, 'a'), '1'); run('add', '-A'); run('commit', '-qm', '元'); const base = run('rev-parse', 'HEAD');
+    const after = files => { run('checkout', '-q', '--detach', base); for (const f of files) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), 'x'); } run('add', '-A'); run('commit', '-qm', '変更'); return count(base); };
+    ck('文書・台帳だけなら2台', after(['docs/progress/handoff/メモ.md', 'tools/team/requests.json', 'AGENTS.md']) === '2');
+    ck('ほかの変更が1つでもあれば4台・分からないときも4台', [['docs/a.md', 'tools/x.js'], ['monster-hero/data/help.js'], ['docs/sql/a.sql'], ['docs/sql/a.md'], ['.github/workflows/a.yml'], ['docs/a.js'], ['docs/a b.md', 'docs/c.py']].every(f => after(f) === '4')
+      && count('0'.repeat(40)) === '4' && count('HEAD') === '4');
+    const put = (i, o) => fs.writeFileSync(path.join(dir, `wide-checks-shard-${i}.json`), JSON.stringify(o));
+    put(1, {}); put(2, {}); put(3, idle(3, 2)); put(4, idle(4, 2));
+    ck('配信物の照合も、回した台の数で見る', running(dir, 4) === 2 && (() => { put(4, {}); try { running(dir, 4); return false; } catch { return true; } })());
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+// 長い検査の小分け: 台に分けても、検査の中に書いた分を全部1回ずつ回す
+{
+  const { expand, namesIn, fillTimes, pick } = require('./ci/parts');
+  const whole = all.filter(c => !c.includes(' ') && fs.existsSync(path.join(__dirname, c)) && namesIn(fs.readFileSync(path.join(__dirname, c), 'utf8')).length > 1);
+  const e = expand(all), split = rc.shardPlan(e, 4, fillTimes(e, times), true).flatMap(sh => sh.commands);
+  ck(`長い検査 ${whole.length} 本を小分けにしても、全部の分が1回ずつ台に入る`, whole.length > 0 && same([...split].sort(), [...e].sort()) && new Set(e).size === e.length
+    && whole.every(c => !e.includes(c) && namesIn(fs.readFileSync(path.join(__dirname, c), 'utf8')).every(n => e.includes(`${c} --part ${n}`))) && all.filter(c => !whole.includes(c)).every(c => e.includes(c)));
+  ck('小分けの名前なしなら全部を見る・知らない名前は止める', same(pick(['a', 'b'], []), ['a', 'b']) && same(pick(['a', 'b'], ['--part', 'b']), ['b'])
+    && (() => { try { pick(['a'], ['--part', 'x']); return false; } catch { return true; } })());
+  ck('元から落ちる一覧にある検査は分けない', same(expand([whole[0]], new Set(whole)), [whole[0]]));
+}
+// 直近の実績から分ける。古い表に無い重い検査も、初めから別の台へ行く
+{
+  const { fromResults } = require('./ci/check-times');
+  const row = (command, sec, status = 'OK') => ({ command, sec, status });
+  const t = fromResults([{ results: [row('a', 10), row('b', 300), row('c', 5, 'NG')] }, { results: [row('a', 30), row('a', 20), row('b', 0, 'SKIP')] }, {}, null]);
+  ck('実績は、通った回の真ん中の値だけを使う', same(t, { a: 20, b: 300 }));
+  const names = all.filter(c => !rc.planLanes([c], 2, {}).solo.length && !(c in times)).slice(0, 8);
+  const heavy = Object.fromEntries(names.map((c, i) => [c, i < 4 ? 300 : 1]));
+  const split = rc.shardPlan(names, 4, heavy, true);
+  ck('実績で重いと分かった4本は4台に分かれる', names.length === 8 && split.every(sh => sh.commands.filter(c => heavy[c] === 300).length === 1));
+  const step = fs.readFileSync(path.join(__dirname, '../.github/workflows/compiled-check.yml'), 'utf8').split('  wide-checks-shard:')[1].split('  site-compare:')[0];
+  ck('4台が同じ回を選ぶ(やり直しても変わらない時刻で区切り、欠けたら止める)',
+    /UPDATED: \$\{\{ github\.event\.pull_request\.updated_at \}\}/.test(step) && /head_repository_id == \.workflow_run\.repository_id/.test(step) && /test "\$\(ls "\$dir" \| wc -l\)" = /.test(step));
+}
 // 単独実行と、ゲームに差がない撮り比べ。割り振る重さだけを変え、検査はすべて残す。
 {
   const audio = 'audio/rhythm-loudness-check.js', visual = 'browser/visual-compare-check.js';

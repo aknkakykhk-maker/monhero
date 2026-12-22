@@ -90,7 +90,7 @@ check('印の保存は種類ごとの専用キーだけ(マスモン本体には
 // 転生ボタンの処理は、まとめ転生(buildMasuReincarnationBatch)へ転生ロックを渡し、まとめ転生は1回ごとの転生へそのまま渡す
 // (2026-10-08 にまとめ転生へ変わり、ここが1回ぶんの呼び方のままで落ちていた。2026-10-09 に今の書き方へ合わせた)
 check('転生の処理へ転生ロックを渡している',
-  source.includes('buildMasuReincarnationBatch({ masu, skillKey:reincarnateSkillKey, gold, lockedIds:rebirthLockedMasuIds, count:reincarnateTimes })')
+  source.includes('buildMasuReincarnationBatch({ masu, skillKey:reincarnateSkillKey, gold:goldRef.current, lockedIds:rebirthLockedMasuIds, count:reincarnateTimes })')
     && source.includes('const r = buildMasuReincarnation({ masu:cur, skillKey, gold:goldLeft, lockedIds });'));
 check('転生の画面の「何回ぶん」の見積もりにも、同じ転生ロックを渡している',
   source.includes('const batchArgs={masu:selected,skillKey:reincarnateSkillKey||\'\',gold,lockedIds:rebirthLockedMasuIds};'));

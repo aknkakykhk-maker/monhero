@@ -7,7 +7,7 @@
 ## 最初に打つもの
 
 ```
-node tools/ctx.js decisions assistant-life     社長の決めごと(進め方 + この部に関わる行だけ)
+node tools/ctx.js decisions assistant-life     いま効いている進め方の決めと、この部に関わる行
 node tools/ctx.js brief               いまの状態
 ```
 
@@ -79,4 +79,4 @@ node tools/assistant/life-walkthrough.js --save-baseline    直して点が下�
 
 - [`docs/progress/assistant-peer/STATUS.md`](../../docs/progress/assistant-peer/STATUS.md)
 
-会話が長くなったら: `node tools/ctx.js handoff assistant-life --write`(引き継ぎメモ → 新しい会話。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))
+会話が長くなったら: `node tools/ctx.js handoff assistant-life --write`(引き継ぎメモ → 窓口へ。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))

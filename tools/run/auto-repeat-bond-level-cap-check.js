@@ -34,7 +34,8 @@ const unrestricted = { id:'normal', baseId:'base', bondXp:atLevel(50), levelCap:
 check('通常AUTO・手動は上限引数なしの共通処理でLv51以上へ上がれる', applyBondXpGain(unrestricted, 999999).after.level > 50);
 check('チケットも上限引数なしならブリーダーLvに依存しない', applyBondXpGain(unrestricted, 150).masu.bondXp > unrestricted.bondXp);
 check('AUTO∞の報酬経路だけが最新breederXpをlevelInfoで換算して上限へ渡す',
-  source.includes('const autoRepeatBondLevelCap = autoRepeatRef.current ? levelInfo(breederXp).level : null;')
+  source.includes('const autoRepeatBondLevelCap = autoRepeatRef.current ? levelInfo(xpBefore).level : null;')
+    && source.includes('const xpBefore = breederXpRef.current;')
     && source.includes('applyBondXpGain(m, award.gain, autoRepeatBondLevelCap)'));
 check('報酬量・ランキング・次周処理・保存キーを専用上限処理へ混ぜない',
   !source.slice(source.indexOf('const cappedBondXp ='), source.indexOf('// 周回終了時の絆経験値配布先')).includes('storeSet')
