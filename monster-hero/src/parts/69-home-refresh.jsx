@@ -93,8 +93,8 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh .mh-home-success .mh-hr-logo i:nth-child(even){transform:translateY(-2px) rotate(4deg)}
 .mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:clamp(13px,3.9cqw,16px);letter-spacing:-.05em}
 .mh-home-refresh .mh-hr-board .mh-hr-sign--card .mh-hr-sign-name b{font-size:clamp(12px,3.3cqw,14px)}
-/* 印の札(β版・開催中) */
-.mh-home-refresh .mh-hr-signs .mh-home-event-badge{position:absolute!important;z-index:4;display:flex!important;align-items:center;inset:6px 6px auto auto!important;left:auto!important;width:max-content;transform:none!important;padding:1px 6px!important;font-size:10px!important;line-height:14px!important;animation:none!important;white-space:nowrap}
+/* 印の札(β版・開催中)。モンスターの顔にかけないよう、絵の右下(名前の板のすぐ上)へ */
+.mh-home-refresh .mh-hr-signs .mh-home-event-badge{position:absolute!important;z-index:4;display:flex!important;align-items:center;inset:auto 5px calc(var(--sg-name) + 5px) auto!important;left:auto!important;width:max-content;transform:none!important;padding:1px 6px!important;font-size:10px!important;line-height:14px!important;animation:none!important;white-space:nowrap}
 .mh-home-refresh .mh-hr-signs .mh-home-event-badge::before,.mh-home-refresh .mh-hr-signs .mh-home-event-badge::after,.mh-home-refresh .mh-hr-signs .mh-home-event-badge-shine{display:none!important}
 .mh-home-refresh .mh-hr-sign em[data-home-soon-badge]{position:absolute!important;z-index:4;inset:-8px auto auto 4px!important;font-size:10px!important}
 /* ミッションとギフト: 雪に埋もれないよう板に載せ、受け取れる物がある時だけ赤茶と金にする */
@@ -119,7 +119,7 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
 .mh-home-refresh [data-home-raid-jack-wrap]{z-index:2!important}
 /* 入れ物(container)自身には @container の決まりが効かないので、大きさごとの値は1つ中の要素に書く */
 /* 入れ物(container)自身には @container の決まりが効かないので、大きさごとの値は1つ中の要素に書く */
-@container(max-width:350px){.mh-home-refresh .mh-hr-tool em{left:17px}.mh-home-refresh>*{--hr-side:7px;--hr-gap:5px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 44px 44px;column-gap:0;padding-inline:5px 3px}.mh-home-refresh .mh-hr-header .mh-home-avatar{flex-basis:38px;width:38px;height:38px}.mh-home-refresh .mh-hr-header .mh-home-player{gap:6px}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,1fr) 90px;column-gap:4px}.mh-home-refresh .mh-hr-reward{width:58px;height:49px}.mh-home-refresh .mh-hr-reward img{width:28px;height:28px}.mh-home-refresh .mh-hr-reward[data-ready] img{width:32px;height:32px}}
+@container(max-width:350px){.mh-home-refresh .mh-hr-tool em{left:17px}.mh-home-refresh>*{--hr-side:7px;--hr-gap:5px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 44px 44px;column-gap:0;padding-inline:5px 3px}.mh-home-refresh .mh-hr-header .mh-home-avatar{flex-basis:38px;width:38px;height:38px}.mh-home-refresh .mh-hr-header .mh-home-player{gap:6px}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,1fr) 90px;column-gap:4px}.mh-home-refresh .mh-hr-reward{width:58px;height:49px;font-size:10.5px;letter-spacing:-.07em}.mh-home-refresh .mh-hr-reward img{width:28px;height:28px}.mh-home-refresh .mh-hr-reward[data-ready] img{width:32px;height:32px}}
 @container(max-aspect-ratio:1) and (max-height:720px){.mh-home-refresh>*{--sg-large:102px;--sg-success:114px;--sg-small:56px}.mh-home-refresh .mh-hr-news .mh-home-band-view{height:58px}.mh-home-refresh .mh-home-masumon-layer{bottom:47%}.mh-home-refresh [data-home-raid-jack-wrap]{top:43%!important;transform:translate(-50%,-50%) scale(.82)!important}}
 @container(max-aspect-ratio:1) and (max-height:620px){.mh-home-refresh>*{--sg-large:92px;--sg-success:104px;--sg-small:50px}.mh-home-refresh .mh-hr-board.mh-home-dock{gap:9px var(--hr-gap)}.mh-home-refresh .mh-hr-stories,.mh-home-refresh .mh-hr-rewards{gap:9px}.mh-home-refresh .mh-hr-header{min-height:54px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{height:48px;min-height:48px}.mh-home-refresh .mh-home-masumon-layer{bottom:50%}.mh-home-refresh [data-home-raid-jack-wrap]{top:41%!important;transform:translate(-50%,-50%) scale(.68)!important}}
 /* 助手の吹き出しを出している時は、レイドの絵を吹き出しの下(左右の入口のあいだ)へ下げる */
@@ -158,7 +158,7 @@ body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > spa
  .mh-home-refresh .mh-hr-news>.mh-home-assistant-fold{grid-column:2;grid-row:1}
  .mh-home-refresh .mh-home-band .mh-xmas-entry-title{font-size:12px!important}.mh-home-refresh .mh-home-band .mh-xmas-entry-sub{font-size:10px!important;letter-spacing:-.03em;padding-inline:5px!important}
  .mh-home-refresh .mh-hr-board.mh-home-dock{grid-template-columns:104px minmax(0,1fr) 58px!important;gap:6px;position:absolute;left:0;right:0;bottom:0}
- .mh-home-refresh .mh-hr-reward{width:58px;height:44px;font-size:10px}.mh-home-refresh .mh-hr-reward img,.mh-home-refresh .mh-hr-reward[data-ready] img{width:24px;height:24px;margin:0}
+ .mh-home-refresh .mh-hr-reward{width:58px;height:44px;font-size:10.5px;letter-spacing:-.07em}.mh-home-refresh .mh-hr-reward img,.mh-home-refresh .mh-hr-reward[data-ready] img{width:24px;height:24px;margin:0}
  .mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:11px}
  .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:19px!important}.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:22px!important}
  .mh-home-refresh .mh-hr-sign--large{--sg-name:38px}.mh-home-refresh .mh-hr-signs>.mh-home-success{--sg-name:42px}
