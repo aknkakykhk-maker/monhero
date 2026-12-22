@@ -102,5 +102,6 @@ ok('同じ曲の同じ時刻は、いつ見ても同じ動き(巻き戻しても
 // 測る時は箱を戻す・端末では読めるまで始めない
 const common=read('tools/mode/song-files/common.txt'),loader=read('tools/mode/song-files/loader.js');
 ok('判定線の高さは、道を動かす前の場所で測る',/closest\?\.\('\[data-eclipse-rig\]'\)\?\._still/.test(common)&&/b\._still=still/.test(read('tools/mode/singularity/runtime.js')));
+ok('「もう1度プレイ」で演奏の場所が新しくなっても、道の箱を入れ直す',/rigs\[0\]\.parentNode!==area\)area\.append\(\.\.\.rigs\);\}\);/.test(play));
 ok('動きを読めない時は、動かないまま始めずに「戻る」へ返す',/throw mhSingularity\.error/.test(loader)&&/retryChart/.test(loader.slice(loader.indexOf('mhSingularityLoad'))));
 console.log(failed?`\n${failed}件 NG`:'\nすべてOK');process.exit(failed?1:0);

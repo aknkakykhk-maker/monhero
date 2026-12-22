@@ -1742,7 +1742,9 @@ const RhythmLineAdjustPanel=({adjust,onBump,isLandscape})=>{
 // ほかの難易度では箱を作らず、画面の並びも今までのまま。測る処理より先に箱が画面に入るよう、この2つは画面の部品のはじめの方で呼ぶ(演奏と観戦で共通)
 function useRhythmRigs(on,areaRef){
   const rigs=useMemo(()=>on?['back','front'].map(name=>{const box=document.createElement('div');box.setAttribute('data-eclipse-rig',name);return box;}):null,[on]);
-  React.useLayoutEffect(()=>{const area=areaRef.current;if(!rigs||!area)return;area.append(...rigs);return()=>rigs.forEach(box=>box.remove());},[rigs]);
+  // 結果の画面から「もう1度プレイ」で戻ると、演奏の場所は新しい要素になる。描くたびに、いまの場所に入っているかを見て足す
+  React.useLayoutEffect(()=>{const area=areaRef.current;if(rigs&&area&&rigs[0].parentNode!==area)area.append(...rigs);});
+  React.useLayoutEffect(()=>()=>{if(rigs)rigs.forEach(box=>box.remove());},[rigs]);
   return rigs;
 }
 const rhythmInRig=(rigs,n,node)=>rigs?ReactDOM.createPortal(node,rigs[n]):node;
