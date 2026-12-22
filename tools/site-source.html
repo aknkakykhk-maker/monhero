@@ -2755,6 +2755,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-rhythm-effect-cap-notice]{animation:mhRhythmEffectCapNotice 2.5s ease-out both}
   @keyframes mhRhythmEffectCapNotice{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
   [data-rhythm-hud-songline][data-hud-song-dim="1"]{opacity:.3}
+  /* SINGULARITY は難易度の字が長いので、幅の狭い画面(縦・いちばん小さい横)では演奏中の曲名を出さない(数文字と「…」だけになるため) */
+  @container (max-width: 620px) { [data-rhythm-view-wild="1"] [data-rhythm-hud-song] { display: none; } }
   /* ===== 判定の演出(オプション「判定の演出」・2026-09-27) =====
      GREAT 以上で、判定の文字の後ろに光がはじける(十字の光の筋＋判定の色の光)。ぴったりの MARVELOUS は虹の筋。
      ★形と色は動かない背景の模様。動かすのは transform と opacity だけ(合成だけで済む)。色の印は演奏画面の処理が直接付ける
