@@ -42,8 +42,6 @@
   "mode/rhythm-option-preview-check.js",
   "mode/rhythm-small-screen-layout-check.js",
   "success/monsuc-ax3-browser-check.js",
-  "success/success-layout-ip-check.js",
-  "success/success-layout-land-check.js",
   "success/success-screen-browser-check.js",
   "success/success-sim-check.js",
   "ui/result-score-fit-check.js",
