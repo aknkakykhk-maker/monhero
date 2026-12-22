@@ -35,6 +35,14 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
+    date: "2026-12-23 02:32", type:'fix', group:'masu', status:'new',
+    title:'モンスター編成のコピーが、横の画面でもできるようになりました',
+    items:[
+      'スマホを横にしていると「編成をコピー」で開くコピー先の下が画面から切れて、「このセットへ上書き」を押せないことがありました。横のときは、画面の真ん中に小さな窓で出るようになりました。',
+      '縦の画面では、これまでと同じです。',
+    ],
+  },
+  {
     date: "2026-12-23 00:48", type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
