@@ -28,7 +28,7 @@ const MSX_CREW_CSS = `
 .msx .msx-act .tagcut{position:absolute;left:-6%;right:-6%;top:4cqh;z-index:7;pointer-events:none;height:min(96px,19cqh);transform:rotate(-2deg);background:repeating-linear-gradient(115deg,#ffffff00 0 16px,#ffffff17 16px 30px),linear-gradient(90deg,#78350fee,#f59e0bf2 30%,#fde047f5 50%,#f59e0bf2 70%,#78350fee);border-top:3px solid #fff7c2;border-bottom:3px solid #fff7c2;box-shadow:0 0 34px #fde047cc,0 6px 18px #0008;display:flex;align-items:center;justify-content:center;gap:.6cqw;padding:0 9%;animation:msxTagCut 1.5s cubic-bezier(.2,.9,.3,1) .05s both}
 .msx .msx-act .tagcut .fc{width:min(52px,calc(36cqw / var(--n,3)),14cqh);height:min(52px,calc(36cqw / var(--n,3)),14cqh);flex:none;border-radius:50%;background:#fff;border:3px solid #fff7c2;box-shadow:0 0 0 2px #b45309,0 3px 0 #0006;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .msx .msx-act .tagcut .fc img{width:100%;height:100%;object-fit:cover}
-.msx .msx-act .tagcut .x{font-size:min(15px,2.6cqw);font-weight:900;color:#7c2d12}
+.msx .msx-act .tagcut .x{font-size:max(11px,min(15px,2.6cqw));font-weight:900;color:#7c2d12}
 .msx .msx-act .tagcut b{margin-left:1cqw;flex:none;font-size:min(34px,6.6cqw,9cqh);font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #7c2d12;paint-order:stroke fill;text-shadow:0 3px 0 #7c2d12;white-space:nowrap;animation:msxTagCutPunch .5s cubic-bezier(.2,1.6,.4,1) .3s both}
 .msx .msx-act .tagcut b small{display:block;font-size:max(10px,min(12px,3cqw));-webkit-text-stroke:0;text-shadow:none;color:#7c2d12;font-style:normal}
 @keyframes msxCrewJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-12%) scale(1.03)}70%{transform:translateY(0) scaleY(.92)}}
