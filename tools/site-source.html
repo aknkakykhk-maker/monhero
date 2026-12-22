@@ -1118,8 +1118,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-mh-view-rotation="true"] [data-rhythm-song-list] { min-height: 0; }
   /* 回しているあいだ、「横は隠す(overflow-x:hidden)・縦は送る(overflow-y:auto)」の箱は、指で縦に送れない(2026-12-22)。
      ブラウザが「横へは送れない箱」を端末の向きのまま見るので、回した箱では縦の送りまで止まる。横も送れる形にすると、縦に送れる。
-     同じ形の箱を足したら、ここへ並べる(検査: tools/mode/rhythm-rotated-screens-check.js) */
-  [data-mh-view-rotation="true"] :is(.overflow-y-auto.overflow-x-hidden, [data-rhythm-ranking-scroll], [data-mode-v2-body], .mhdg-body, .bqv-scroll) { overflow-x: auto !important; }
+     同じ形の箱を足したら、ここへ並べる(検査: tools/mode/rhythm-rotated-screens-check.js)。
+     モード選びの箱は 77 の画面の中で同じ直しをしている。マルチの結果の欄は、横では送らない作り(吹き出しが上で切れるため)なので外す */
+  [data-mh-view-rotation="true"] :is(.overflow-y-auto.overflow-x-hidden:not([data-rhythm-multi-result-body]), [data-rhythm-ranking-scroll], .mhdg-body, .bqv-scroll) { overflow-x: auto !important; }
   /* 横に送る列(縦は隠す)も同じ理由で送れない。touch-action も端末の向きで見られるので、両方の向きを許す */
   [data-mh-view-rotation="true"] :is([data-rhythm-multi-chat-quick], [data-rhythm-song-art-pager]) { overflow-y: auto !important; touch-action: pan-x pan-y !important; }
   /* クイック∞周回の進捗の帯。縦持ちはヘッダーの下、横持ちはヘッダーの空きへ入れる
