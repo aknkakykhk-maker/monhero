@@ -11,7 +11,7 @@ const msxA2Name = (s, i) => (s && Array.isArray(s.team) && s.team[i] ? msxMember
 // 台詞。i … {cheer} に入る編成の番号
 const msxA2Line = (ctx, s, key, i, who) => {
   const l = msxPickLine({ ...(ctx || {}), ...(Number.isInteger(i) ? { cheer: msxA2Name(s, i) } : {}) }, key, { who: who || s.aid });
-  return l && l.t ? { t: l.t, e: l.e || 'normal' } : null;
+  return l && l.t ? { t: l.t.replace(/じゃあ/g, 'じゃ\u2060あ'), e: l.e || 'normal' } : null; // 「じゃあ」を途中で折らない
 };
 const msxA2DayName = (d) => (d <= 0 ? '今日' : d === 1 ? '次のターン' : `${d}ターン後`);
 
@@ -76,6 +76,7 @@ const MSX_A2_CSS = `
 .msx .msx-a2-cut .in{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:var(--a2d);border-top:2px solid var(--a2);border-bottom:2px solid var(--a2);color:#fff;animation:msxA2In .18s ease-out}
 .msx .msx-a2-cut img.a{width:88px;height:88px;object-fit:contain;flex:none}
 .msx .msx-a2-cut img.a.st{width:116px;height:128px;margin:-20px 0 -12px;object-position:50% 100%} /* 枠なしで出すので、手まで全部入っている立ち絵(顔の丸用の切り抜きは手が切れる) */
+.msx .v-sayrow .bub,.msx .msx-a2-cut .ln{word-break:auto-phrase} /* 語の途中で折らない */
 .msx .msx-a2-cut .nm{font-size:20px;font-weight:900}.msx .msx-a2-cut .ln{font-size:13px;font-weight:800;line-height:1.5}
 @keyframes msxA2In{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.msx .msx-a2-cut .in{animation:none}}
@@ -297,7 +298,7 @@ const msxA2AfterSay = (ctx, s, o) => {
 function MsxA2ResTag({ s, o }) {
   const c = msxA2CutOf(s, o); if (!c) return null;
   msxA2EnsureCss();
-  return <div className="msx-a2-res msx-pop" data-msx-a2-res style={msxA2Vars(s.aid)}>{o.rescue ? '恩返し' : c.title}</div>;
+  return <div className="msx-a2-res msx-pop" data-msx-a2-res style={msxA2Vars(s.aid)}>{s.aid === 'erubin' ? '恩返し' : c.title}</div>;
 }
 // お話の結果: 1話のあとは仕組みの紹介(行を順に全部)、1〜3話は選び方ごとの一言
 function MsxA2Story({ s, ep, ctx }) {
