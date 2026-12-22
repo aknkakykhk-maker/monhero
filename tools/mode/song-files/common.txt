@@ -16997,7 +16997,7 @@ const rhythmBuildCanvasRenderer=()=>{
     const box=sky&&geo.head&&!o.failed?skyBoxDims(geo.head,o):null,K=scene.thick;
     // 遠くほど薄く(判定線では1倍)。真ん中の位置は変えない
     const slim=1-K.far*Math.max(0,1-rhythmProjectionDepth(raw.y/cssH)/rhythmProjectionDepth(RHYTHM_JUDGMENT_LINE_Y.ratio));
-    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift-(box?box.thick/2:0)},{top,side:K.old?side:top,failed:o.failed,alpha,h:(box?(box.faceH+box.thick)*grow*K.sky:h*K.ground)*slim,thick:K.old?(sky?.44:.40):.26,glow:o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5,press:o.pressed?.7:0});
+    scene.slab({x:raw.x,y:raw.y,w,lift:raw.lift-(box?box.thick/2:0)},{top,side:K.old?side:top,failed:o.failed,alpha,h:Math.max(2.4,(box?(box.faceH+box.thick)*grow*K.sky:h*K.ground)*slim),thick:K.old?(sky?.44:.40):.26,glow:(o.failed||glowLevel==='WEAK'?0:o.pressed?.75:.5)*(K.gain||1),press:o.pressed?.7:0});
     if(o.pop===null&&!o.failed&&rhythmNoteVisualType(note)==='FLICK')late.push(()=>{
       ctx.globalAlpha=alpha;
       if(sky)drawSkyFlickMark(note,geo.head,o);

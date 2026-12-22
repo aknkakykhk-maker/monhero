@@ -22,15 +22,19 @@ const rhythmStage3dSetPreference=value=>{
   return next;
 };
 // 舞台を描いている間、平らな絵の層を隠す。ノーツの板がいちばん奥(背景も描く)になり、字・ライフ・マスモンは今までどおり上に載る
-// 板の縦の高さの案(比べる試作・デバッグだけ)。既定はいまの月蝕と同じ。ground/sky=いまの板の高さに対する倍率・far=遠くで薄くする強さ・old=最初の試作の塗りと影
+// 板の縦の高さの案(比べる試作・デバッグだけ)。社長「ノーツが太すぎる気がする」→「もっと細く」(2026-12-22)で、既定はいまの月蝕の65%。
+// ground/sky=いまの板の高さに対する倍率・far=遠くで薄くする強さ・edge=縁の線の太さpx・gain=まわりの光の強さ(細くした分を光で助ける)・old=最初の試作の塗りと影
 const RHYTHM_STAGE3D_THICK_KEY='mh_rhythm_stage3d_thick_proto';
 const RHYTHM_STAGE3D_THICK=Object.freeze({
   first:Object.freeze({ground:1.62,sky:1,far:0,old:true}),
   mid:Object.freeze({ground:1.134,sky:.7,far:.45}),
   now:Object.freeze({ground:1,sky:1,far:.45}),
+  p80:Object.freeze({ground:.80,sky:.80,far:.38,edge:.90,gain:1.25}),
+  p65:Object.freeze({ground:.65,sky:.65,far:.30,edge:.75,gain:1.55}),
+  p50:Object.freeze({ground:.50,sky:.50,far:.20,edge:.62,gain:1.95}),
 });
-const rhythmStage3dThick=()=>{try{const v=localStorage.getItem(RHYTHM_STAGE3D_THICK_KEY);return RHYTHM_STAGE3D_THICK[v]||RHYTHM_STAGE3D_THICK.now;}catch{return RHYTHM_STAGE3D_THICK.now;}};
-const rhythmStage3dSetThick=v=>{try{if(v==='first'||v==='mid')localStorage.setItem(RHYTHM_STAGE3D_THICK_KEY,v);else localStorage.removeItem(RHYTHM_STAGE3D_THICK_KEY);}catch{}return rhythmStage3dThickName();};
+const rhythmStage3dThick=()=>{try{const v=localStorage.getItem(RHYTHM_STAGE3D_THICK_KEY);return RHYTHM_STAGE3D_THICK[v]||RHYTHM_STAGE3D_THICK.p65;}catch{return RHYTHM_STAGE3D_THICK.p65;}};
+const rhythmStage3dSetThick=v=>{try{if(RHYTHM_STAGE3D_THICK[v]&&v!=='p65')localStorage.setItem(RHYTHM_STAGE3D_THICK_KEY,v);else localStorage.removeItem(RHYTHM_STAGE3D_THICK_KEY);}catch{}return rhythmStage3dThickName();};
 const rhythmStage3dThickName=()=>{const t=rhythmStage3dThick();return Object.keys(RHYTHM_STAGE3D_THICK).find(k=>RHYTHM_STAGE3D_THICK[k]===t);};
 // コンボの箱の「COMBO」と「ALL MARVELOUS」などの字。舞台では板へ描いて、ノーツの後ろに置く。
 // 字の大きさ・色は画面の部品から読み、変わったときだけ小さな絵に焼く
@@ -207,10 +211,10 @@ const rhythmCreateStage3d=(gl,host)=>{
     'c+=vLit*(0.25+0.45*up);c=mix(c,vec3(1.0),vSide.a*0.42);gl_FragColor=vec4(min(c,vec3(1.0))*vTop.a,vTop.a);}';
   // 板のまわりの光(足し算)。板の並びをそのまま使い、床に寝た楕円の光を置く
   const HALO_VS='attribute vec4 aBase;attribute vec4 aI0;attribute vec4 aI1;attribute vec4 aI2;attribute vec4 aI3;'+CAMERA+'varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;varying vec3 vSkew;'+
-    'uniform float uOld;void main(){float pad=aI1.x*(uOld>0.5?1.35:0.80);vK=aI1.w*aI2.a;vHalf=vec4(aI0.z,aI1.x*0.5,pad,aI2.a);vEdge=mix(aI2.rgb,vec3(1.0),aI1.w>0.0?(uOld>0.5?0.90:0.66):0.35);vPx=vec2(aBase.x*(aI0.z+pad),aBase.y*pad);float dk=0.30*(1.0-uView.w)/(uView.y*scaleAt(aI0.y));vSkew=vec3(dk,(aI0.x-uView.x*0.5)*dk,aI1.x*aI1.y);float y=aI0.y+aBase.y*pad;float x=aI0.x+aBase.x*(aI0.z+pad);float k=1.0;'+
+    'uniform float uOld;uniform float uEdgeW;void main(){float pad=uOld>0.5?aI1.x*1.35:max(6.0,aI1.x*0.80);vK=aI1.w*aI2.a;vHalf=vec4(aI0.z,aI1.x*0.5,pad,aI2.a);vEdge=mix(aI2.rgb,vec3(1.0),aI1.w>0.0?(uOld>0.5?0.90:uEdgeW):0.35);vPx=vec2(aBase.x*(aI0.z+pad),aBase.y*pad);float dk=0.30*(1.0-uView.w)/(uView.y*scaleAt(aI0.y));vSkew=vec3(dk,(aI0.x-uView.x*0.5)*dk,aI1.x*aI1.y);float y=aI0.y+aBase.y*pad;float x=aI0.x+aBase.x*(aI0.z+pad);float k=1.0;'+
     'vP=vec2(aBase.x*(aI0.z+pad)/pad,aBase.y);vA=aI0.z/pad;vC=vec4(aI3.rgb,aI1.z*aI2.a*(0.45+0.95*scaleAt(aI0.y)));gl_Position=place(x,y,aI0.w*k,0.003);}';
-  const HALO_FS=PRECISION+'uniform float uDpr;uniform float uOld;varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;varying vec3 vSkew;void main(){float dx=max(0.0,abs(vP.x)-vA);float d=length(vec2(dx,vP.y));float a=max(0.0,1.0-d);vec4 o=vec4(vC.rgb*vC.a*a*a,min(uOld>0.5?0.50:0.24,a*(uOld>0.5?1.1:0.42))*vK);'+
-    'float g=vK>0.0?(uOld>0.5?1.45:1.05):0.55;float rad=min(vHalf.y*0.62,vHalf.x*0.5);float gy=min(vPx.y+vSkew.z,vHalf.y);vec2 q=abs(vec2(vPx.x-vSkew.y*gy,vPx.y))-vec2(vHalf.x*(1.0+vSkew.x*gy)+g,vHalf.y+g)+rad+g*0.5;float sd=length(max(q,0.0))+min(max(q.x,q.y),0.0)-rad-g*0.5;float e=clamp(0.5-sd*uDpr,0.0,1.0)*vHalf.w;gl_FragColor=o*(1.0-e)+vec4(vEdge*e,e);}';
+  const HALO_FS=PRECISION+'uniform float uDpr;uniform float uOld;uniform float uEdge;varying vec2 vP;varying vec4 vC;varying float vA;varying float vK;varying vec4 vHalf;varying vec3 vEdge;varying vec2 vPx;varying vec3 vSkew;void main(){float dx=max(0.0,abs(vP.x)-vA);float d=length(vec2(dx,vP.y));float a=max(0.0,1.0-d);vec4 o=vec4(vC.rgb*vC.a*a*a,min(uOld>0.5?0.50:0.24,a*(uOld>0.5?1.1:0.42))*vK);'+
+    'float g=vK>0.0?(uOld>0.5?1.45:uEdge):0.55;float rad=min(vHalf.y*0.62,vHalf.x*0.5);float gy=min(vPx.y+vSkew.z,vHalf.y);vec2 q=abs(vec2(vPx.x-vSkew.y*gy,vPx.y))-vec2(vHalf.x*(1.0+vSkew.x*gy)+g,vHalf.y+g)+rad+g*0.5;float sd=length(max(q,0.0))+min(max(q.x,q.y),0.0)-rad-g*0.5;float e=clamp(0.5-sd*uDpr,0.0,1.0)*vHalf.w;gl_FragColor=o*(1.0-e)+vec4(vEdge*e,e);}';
 
   // ── 光の帯(スライド・ホールド) ──
   //   aA=(速さの表の位置, 時刻, 中心のレーン, 半分の幅)  aB=(高さ, 空中の色の割合, 左右±1, 断面 0=上の角 1=下の角)  aC=(中心の曲がり, 高さの傾き, 使わない)
@@ -352,7 +356,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     floor=program(FLOOR_VS,FLOOR_FS,['aAt','aKind'],[...CAM,...LIT,'uBand','uLine','uWet','uSky','uMood','uRun']);
     road=program(ROAD_VS,ROAD_FS,['aAt','aKind'],[...CAM,...LIT,'uBand','uLine','uWet','uSky','uMood','uRun']);
     slab=program(SLAB_VS,SLAB_FS,['aBase','aNrm','aI0','aI1','aI2','aI3'],[...CAM,...LIT,'uGrow','uOld']);
-    halo=program(HALO_VS,HALO_FS,['aBase','aNrm','aI0','aI1','aI2','aI3'],[...CAM,'uDpr','uOld']);
+    halo=program(HALO_VS,HALO_FS,['aBase','aNrm','aI0','aI1','aI2','aI3'],[...CAM,'uDpr','uOld','uEdge','uEdgeW']);
     ribbon=program(RIBBON_VS,RIBBON_FS,['aA','aB','aC'],[...CAM,...LIT,'uGo','uGo2','uSize','uGround','uAir','uState','uTime']);
     fx=program(FX_VS,FX_FS,['aBase','aI0','aI1','aI2'],CAM);
     gem=program(GEM_VS,GEM_FS,['aBase','aNrm','aI0','aI1'],[...CAM,'uSky','uMood']);
@@ -468,7 +472,7 @@ const rhythmCreateStage3d=(gl,host)=>{
     const instances=()=>{gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);for(let i=0;i<4;i++){gl.vertexAttribPointer(2+i,4,gl.FLOAT,false,SLAB_STRIDE*4,i*16);inst.vertexAttribDivisorANGLE(2+i,1);}};
     // まわりの光
     use(halo,6);gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.vertexAttribPointer(1,2,gl.FLOAT,false,8,0);instances();
-    depth(test,false);gl.uniform1f(halo.u.uDpr,dpr);gl.uniform1f(halo.u.uOld,thick.old?1:0);inst.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP,0,4,slabN);
+    depth(test,false);gl.uniform1f(halo.u.uDpr,dpr);gl.uniform1f(halo.u.uOld,thick.old?1:0);gl.uniform1f(halo.u.uEdge,thick.edge||1.05);gl.uniform1f(halo.u.uEdgeW,thick.edge?.5:.66);inst.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP,0,4,slabN);
     use(slab,6);gl.bindBuffer(gl.ARRAY_BUFFER,slabBuf);gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,28,16);
     depth(test,true);gl.uniform1f(slab.u.uGrow,0);gl.uniform1f(slab.u.uOld,thick.old?1:0);inst.drawArraysInstancedANGLE(gl.TRIANGLES,0,slabCount,slabN);
     for(let i=0;i<4;i++)inst.vertexAttribDivisorANGLE(2+i,0);
