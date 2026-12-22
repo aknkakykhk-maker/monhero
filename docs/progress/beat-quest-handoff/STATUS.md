@@ -1,9 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-10:50 JST 更新 · 12月22日  
+11:10 JST 更新 · 12月22日  
 ビークエ体験版は引き続き非公開。**属性装備は返事待ちなし。** 第51話の小ガニと図鑑の技モーションBはmain入り。モンビーの新演奏画面「星渡りの夜」は配信済み。
 
-**10:50の確認｜モンビー**：[Beyond the Falling Sky #10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は[フルを曲末まで延長](https://github.com/aknkakykhk-maker/monhero/commit/19644e08e5f62c1c2382795f7654a72f577f10be)。ぽっけが新しい先端の全6難易度で、曲の長さを音源と同じ340.032秒、最後のノーツを339.080秒と確認。従来の約41秒の差は解消。ショート・共通購入部分は変更なし（隔離検査では500Pを1回で両方解放）。検査係6の[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50947797193)・実プレイ・ミハリ待ち、未公開。
+**10:50の確認｜モンビー**：[Beyond the Falling Sky #10391](https://github.com/aknkakykhk-maker/monhero/pull/10391) は[フルを曲末まで延長](https://github.com/aknkakykhk-maker/monhero/commit/19644e08e5f62c1c2382795f7654a72f577f10be)。ぽっけが新しい先端の全6難易度で、曲の長さを音源と同じ340.032秒、最後のノーツを339.080秒と確認。従来の約41秒の差は解消。ショート・共通購入部分は変更なし（隔離検査では500Pを1回で両方解放）。検査係6の最新先端 `eacac255` は判定用Lvの控えを追加。最新先端の公式CI・実プレイ・ミハリ未確認、未公開。
 
 **モッチー・技の演出（10:35確認）**：ぽっけの[正面素材9枚](https://github.com/aknkakykhk-maker/monhero/commit/5d7e681f956be45077e2291405c5b0cabe5e01af)は素材のみ。横向きと新しい歩きは保留、既存絵の染色修正はモデルくんの[別PR #10491](https://github.com/aknkakykhk-maker/monhero/pull/10491)（5体版の公式CI成功、未マージ）。[フロリエルの新演出 #10493](https://github.com/aknkakykhk-maker/monhero/pull/10493)は試験のみ。GPUなしの同じ環境で通常技は710→955 CPU ms/秒（約35%増）。次は同じ技の再計測、iPhoneと繰り返し戦闘のメモリ。軽さの公開条件は未達。
 
@@ -17,7 +17,7 @@
 
 **01:10の引き継ぎ**：[#10441](https://github.com/aknkakykhk-maker/monhero/pull/10441)はmain `dfb6e3fd` に反映。コーデックス12が差し戻しの[CI高速化2件](requests/ci-speed-20261222-0103-codex12.md)を直し、別枝で窓口へ。PR・公式検査・短縮時間は未確認。コーデックス13は[月蝕の描画と連続プレイの負荷改善](requests/monbee-eclipse-layers-20261222-0051-codex13.md)を `4a502e33` で渡した。前の視点と描画範囲の版の後に検査する。実機での効果は未確認。
 
-**ホーム刷新（10:50確認）**：トビラくんの[レビューPR #10483](https://github.com/aknkakykhk-maker/monhero/pull/10483)は更新版も公開の印がオフ。印がオフの間は新しいホームの絵を事前ダウンロードの一覧から外す変更も確認。[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50946528786)・ミハリ待ち、iPhone実機は未確認。
+**ホーム刷新（11:10確認）**：トビラくんの[#10483](https://github.com/aknkakykhk-maker/monhero/pull/10483)は公開オフ・未マージ。[公式CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/50946528786)の第2・4組が失敗。単独再試行でも技モーションと演奏マルチの結果表示が落ちた。最新mainを取り込んだ後の再検査とミハリが残る。iPhone実機は未確認。
 
 **01:50のマージ確認**：[#10459](https://github.com/aknkakykhk-maker/monhero/pull/10459)はクリスマス関連の検査を直し、CI 6件合格でmain `7e4ff0b8`。Pagesの完了は未確認。[#10391](https://github.com/aknkakykhk-maker/monhero/pull/10391)は曲別形式に組み直し済み。ショート実装後、検査待ち。CI高速化2件は下の03:50の確認を参照。
 
@@ -39,7 +39,7 @@
 
 **技の演出（08:50確認）**：ぽっけの残り8属性16枚は[ソースをmainに追加済み](https://github.com/aknkakykhk-maker/monhero/commit/edaf7fb79ca8798f7d8b695584a43f3f7c6faba3)。エンシュツくんの[共通部品 #10485](https://github.com/aknkakykhk-maker/monhero/pull/10485)は未マージ・ゲーム未接続・公開オフ。
 
-**09:10の検査確認**：ナオシ係2が、細い画面の折り返し・演奏マルチの上の帯などの修正 [#10489](https://github.com/aknkakykhk-maker/monhero/pull/10489)を比較写真つきで提出。確認待ちで未マージ。
+**11:10のマージ確認**：助手の顔と文字の重なり [#10486](https://github.com/aknkakykhk-maker/monhero/pull/10486)、狭い画面と演奏マルチ上部など [#10489](https://github.com/aknkakykhk-maker/monhero/pull/10489)、見えない手の描画省略 [#10490](https://github.com/aknkakykhk-maker/monhero/pull/10490) は、全CIが通った[#10499](https://github.com/aknkakykhk-maker/monhero/pull/10499)で11:00にmain入り。本番反映は未確認。[マージ係6へ引き継ぎ](status/merge5-handoff-20261222.md)。
 
 **本番404・復旧後の確認（20:10）**：[公開元切替後の初回配信 #10430](https://github.com/aknkakykhk-maker/monhero/actions/runs/50784881982) は成功。[コーデックス12](requests/pages-slim-live-20261221-2007-codex12.md)が入口・本体・版を19:56〜20:07に34巡、102応答全て正常。公開84ファイルも照合一致。展開後1,115,094,048バイトで1GB超は解消していない。監視の間の瞬間障害や長期安定は未確認。
 
