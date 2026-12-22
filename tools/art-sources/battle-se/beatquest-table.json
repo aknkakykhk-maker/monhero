@@ -1,0 +1,22 @@
+{
+ "_": "ビートクエストの戦いの音の表(下書き・ジンくんと決める)。技の種類 × 属性 × 強さ(0〜3)で引く。種類は 24-battle-fx-boost-impact.jsx の BATTLE_FX_BOOST_KIND、強さは beatQuestFxTier と同じ。[合わせる所, 音, ずらすms, 大きさdB]。hit = 当たり / boom = 撃破の砕ける時(hit+470)。bt2: = OK済みの se-bt2-*(-20 で合う)。{n} は鳴らすたびに 1・2 を替える",
+ "kind": {"strike":"k-strike-{n}","slash":"k-slash-{n}","claw":"k-claw-{n}","bite":"k-bite-{n}","beam":"k-beam-{n}","sound":"k-sound-{n}","burst":"k-burst-{n}"},
+ "kindDb": {"strike":0,"slash":0,"claw":0,"bite":0,"beam":-2,"sound":-3,"burst":-3},
+ "master": -3.5,
+ "act": {"lick":"k-lick-{n}","kiss":"k-lick-{n}"},
+ "tech": {"ツバはき":"k-spit-{n}"},
+ "lv": [
+  {"kind":-5,"elem":-14,"add":[]},
+  {"kind":-2,"elem":-9,"add":[]},
+  {"kind":0,"elem":-6,"add":[["hit","w-2",0,-5]]},
+  {"kind":0,"elem":-4,"add":[["hit","w-3",0,-3]],"quietBeforeMs":70}
+ ],
+ "elemSmall": {"fire":"bt2:h-fire","water":"bt2:h-water","ice":"bt2:h-ice","wind":"wind-h","earth":"hit-rock-{n}","light":"bt2:h-holy","dark":"bt2:h-dark"},
+ "elemBig": {"fire":"bt2:b-fire","water":"bt2:b-water","ice":"bt2:b-ice","wind":"wind-b","earth":"hit-rock-{n}","light":"bt2:b-holy","dark":"bt2:b-dark"},
+ "ownFirst": {"_":"技そのものの音を先に立てる型。属性の音はさらに下げる(2026-12-23 社長の言葉から)","acts":["punch","kick","onetwo","dempsey","charge","squash","tumble","airroll","judo","tail","spinner","boo","fart","lick","kiss","claw","bite"],"techs":["ツバはき"],"elem":-6},
+ "multi": "2回目からの当たりは kind だけ、1回ごとに -3dB",
+ "crit": [["hit","bt2:crit",-20,-5],["hit","crit-ring",0,-9]],
+ "ko": [["hit","ko-shake",60,-7],["boom","ko-shatter",0,0]],
+ "foeAll": [["hit","foe-wave",-500,-6],["hit","foe-hit-1",0,-3],["hit","foe-hit-2",45,-4],["hit","foe-hit-3",90,-4]],
+ "bossIn": [["reveal","boss-rise",-286,-7],["reveal","boss-slam",0,0]]
+}
