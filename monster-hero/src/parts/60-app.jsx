@@ -10811,7 +10811,7 @@ function MonsterHeroGame() {
     pushAutoEnhanceLog([{ masuId:masu.id, name:masu.name, used:applied.used, lines:applied.lines }]);
     saveMissionProgress('enhance');
     addAssistantBond('enhance');
-    Audio_.se.levelUp();
+    homeSe('su-levelup');
   };
 
   // マスモンの強化ポイントを1消費し、対象のステータスを1上げる(バランス調整前の暫定仕様: 1pt=+1)
@@ -11085,7 +11085,7 @@ function MonsterHeroGame() {
       return next;
     });
     setOwnedItems(prev => { const next = { ...prev, [itemId]: have - n }; storeSet('mh_owned_items', next, false); return next; });
-    Audio_.se.levelUp();
+    homeSe('su-levelup');
     // 助手ライフ: M/B管理にいる助手のマスモンも少し育つ(プレイヤーの経験値は増やさない)
     const ranchNote = typeof assistantLifeRanchPerk === 'function' ? assistantLifeRanchPerk() : '';
     // 使った瞬間の演出(見た目だけ)
@@ -11122,20 +11122,20 @@ function MonsterHeroGame() {
   const trainingPointerUp=e=>{trainingPointersRef.current.delete(e.pointerId);if(trainingGestureRef.current.moved)trainingSuppressTapRef.current=Date.now()+350;trainingGestureRef.current.last=null;};
   const trainingWheel=e=>{if(!e.ctrlKey)return;e.preventDefault();setTrainingMapScale(scale=>Math.max(.48,Math.min(2.15,scale-e.deltaY*.002)));setTrainingMapOverview(false);};
   const logTraining=(session,text)=>[...(session.eventLog||[]),text].slice(-80);
-  const finishTraining=(success,base=trainingSession)=>{if(!base||base.status==='result')return;const result={...base,status:'result',success,finalRewards:settleTrainingRewards(base,success),branchOptions:[],movementRemaining:0,message:success?'修行成功！':'修行失敗…',eventLog:logTraining(base,success?'強制/通常成功':'ターン切れ/強制失敗')};setTrainingSession(result);setGameState('TRAINING_RESULT');success?Audio_.se.trainingGoal():Audio_.se.trainingFail();};
+  const finishTraining=(success,base=trainingSession)=>{if(!base||base.status==='result')return;const result={...base,status:'result',success,finalRewards:settleTrainingRewards(base,success),branchOptions:[],movementRemaining:0,message:success?'修行成功！':'修行失敗…',eventLog:logTraining(base,success?'強制/通常成功':'ターン切れ/強制失敗')};setTrainingSession(result);setGameState('TRAINING_RESULT');success?homeSe('su-great'):homeSe('su-fail');};
   const addTrainingTool=(id,base=trainingSession)=>{if(!base||!TRAINING_TOOLS[id])return;if(base.tools.length<3){const auto=['noReturn','returnCharm'].includes(id);patchTraining({tools:[...base.tools,id],effects:auto?{...base.effects,[id]:true}:base.effects,eventLog:logTraining(base,`${TRAINING_TOOLS[id].name}取得`)});return;}setTrainingModal({type:'discard',newTool:id});};
   const applyTrainingSpace=async base=>{const node=TRAINING_NODE_BY_ID[base.position],space=TRAINING_SPACE_TYPES[node.type];showTrainingEffect(space);let next={...base,rewards:{...base.rewards,items:[...base.rewards.items]},tools:[...base.tools],effects:{...base.effects},branchOptions:[],movementRemaining:0,message:space.desc,eventLog:logTraining(base,`${space.label}: ${space.desc}`)};setTrainingModal({type:'effect',space});
     if(space.kind==='goal')return finishTraining(true,next);if(space.kind==='xp')next.rewards.bondXp+=space.value;else if(space.kind==='diamond')next.rewards.diamonds+=space.value;else if(space.kind==='item')next.rewards.items.push('修行仮アイテム');else if(space.kind==='tool'){setTrainingSession(next);return addTrainingTool(Object.keys(TRAINING_TOOLS)[Math.floor(Math.random()*7)],next);}else if(space.kind==='turn')next.remainingTurns=Math.max(0,next.remainingTurns+space.value);else if(space.kind==='effect'){if(space.value==='again')next.remainingTurns++;else next.effects[space.value]=true;}else if(space.kind==='happening'){if(Math.random()<.5){next.rewards.bondXp+=60;next.message='幸運！ 仮獲得絆経験値＋60';}else{next.remainingTurns=Math.max(0,next.remainingTurns-1);next.message='足止め！ 残りターン－1';}}
     if(space.kind==='move'&&next.forcedMoves<3){let backward=space.value<0;if(backward&&next.effects.noReturn){delete next.effects.noReturn;next.tools.splice(next.tools.indexOf('noReturn'),1);next.message='戻らずのお守りが後退を無効化';}else{const count=1+Math.floor(Math.random()*3);let cur=next.position,prev=next.previous;for(let i=0;i<count;i++){const options=TRAINING_NODE_BY_ID[cur].next.filter(x=>x!==prev);const chosen=(backward&&prev)||options[0];if(!chosen)break;prev=cur;cur=chosen;if(cur==='n23')break;}next={...next,previous:next.position,position:cur,forcedMoves:next.forcedMoves+1};setTrainingSession(next);await new Promise(r=>setTimeout(r,350));return applyTrainingSpace(next);}}
-    setTrainingSession(next);if(next.remainingTurns<=0)setTimeout(()=>finishTraining(false,next),500);else Audio_.se.trainingReward();};
+    setTrainingSession(next);if(next.remainingTurns<=0)setTimeout(()=>finishTraining(false,next),500);else homeSe('su-use');};
   const trainingForwardOptions=id=>TRAINING_NODE_BY_ID[id].next.filter(next=>TRAINING_BEGINNER_NODES.findIndex(n=>n.id===next)>TRAINING_BEGINNER_NODES.findIndex(n=>n.id===id));
   const previewTrainingRoute=(position,steps,chosenFirst=null)=>{const path=[];let id=position,chosen=chosenFirst;for(let left=steps;left>0;left--){const options=trainingForwardOptions(id);if(!options.length)break;if(options.length>1&&!chosen)return {path,branches:options,stop:null};id=chosen&&options.includes(chosen)?chosen:options[0];chosen=null;path.push(id);if(id==='n23')break;}return {path,branches:[],stop:path[path.length-1]||null};};
-  const advanceTraining=async(base,steps,chosenFirst=null)=>{if(trainingMovingRef.current)return;trainingMovingRef.current=true;const initialPreview=previewTrainingRoute(base.position,steps,chosenFirst);let next={...base,branchOptions:[],movementRemaining:steps,routePreview:initialPreview.path,stopPreview:initialPreview.stop},chosen=chosenFirst;while(next.movementRemaining>0){const options=trainingForwardOptions(next.position);if(!options.length)break;if(options.length>1&&!chosen){const preview=previewTrainingRoute(next.position,next.movementRemaining);trainingMovingRef.current=false;setTrainingSession({...next,branchOptions:options,routePreview:preview.path,stopPreview:null,message:`分岐です。光る矢印から進む方向を選んでください（あと${next.movementRemaining}マス）`});return;}const id=chosen&&options.includes(chosen)?chosen:options[0];chosen=null;const previous=next.position;const routePreview=next.routePreview[0]===id?next.routePreview.slice(1):previewTrainingRoute(id,next.movementRemaining-1).path;next={...next,position:id,previous,movementRemaining:next.movementRemaining-1,branchOptions:[],routePreview,stopPreview:routePreview[routePreview.length-1]||null,message:`あと ${next.movementRemaining-1} マス`};Audio_.se.trainingMove();setTrainingSession(next);await new Promise(r=>setTimeout(r,320));if(id==='n23'){trainingMovingRef.current=false;return finishTraining(true,next);}}trainingMovingRef.current=false;next={...next,routePreview:[],stopPreview:null};setTrainingSession(next);await applyTrainingSpace(next);};
-  const rollTrainingDice=async(fixedValue=null,isReroll=false,sessionOverride=null)=>{const base=sessionOverride||trainingSession;if(!base||base.status!=='playing'||trainingMovingRef.current||trainingRollTimerRef.current||base.branchOptions.length||(!isReroll&&base.rollPending))return;Audio_.se.trainingDice();setTrainingDiceStage('rolling');setTrainingDiceFace(1+Math.floor(Math.random()*3));trainingRollTimerRef.current=setInterval(()=>setTrainingDiceFace(1+Math.floor(Math.random()*3)),75);await new Promise(r=>setTimeout(r,720));clearInterval(trainingRollTimerRef.current);trainingRollTimerRef.current=null;const roll=()=>1+Math.floor(Math.random()*3);let value=fixedValue||trainingDebugRoll||roll();if(!isReroll&&base.effects.gale)value=Math.max(value,roll());if(!isReroll&&base.effects.boost)value++;if(!isReroll&&base.effects.feather)value+=2;const effects={...base.effects};delete effects.gale;delete effects.boost;delete effects.feather;delete effects.fixed;const canReroll=!isReroll&&base.tools.includes('reroll');const next={...base,previousRoll:base.lastRoll,lastRoll:value,rollPending:canReroll,effects,remainingTurns:base.remainingTurns-(isReroll?0:1),forcedMoves:0,message:canReroll?`${value}が出た！ 振り直すか、この出目で進んでください`:`${value}が出た！ 自動で進みます`,eventLog:logTraining(base,`${isReroll?'振り直し':'サイコロ'} ${value}`)};setTrainingDiceFace(value);setTrainingDiceStage('result');setTrainingSession(next);await new Promise(r=>setTimeout(r,850));setTrainingDiceStage('idle');if(!canReroll)advanceTraining({...next,rollPending:false},value);};
+  const advanceTraining=async(base,steps,chosenFirst=null)=>{if(trainingMovingRef.current)return;trainingMovingRef.current=true;const initialPreview=previewTrainingRoute(base.position,steps,chosenFirst);let next={...base,branchOptions:[],movementRemaining:steps,routePreview:initialPreview.path,stopPreview:initialPreview.stop},chosen=chosenFirst;while(next.movementRemaining>0){const options=trainingForwardOptions(next.position);if(!options.length)break;if(options.length>1&&!chosen){const preview=previewTrainingRoute(next.position,next.movementRemaining);trainingMovingRef.current=false;setTrainingSession({...next,branchOptions:options,routePreview:preview.path,stopPreview:null,message:`分岐です。光る矢印から進む方向を選んでください（あと${next.movementRemaining}マス）`});return;}const id=chosen&&options.includes(chosen)?chosen:options[0];chosen=null;const previous=next.position;const routePreview=next.routePreview[0]===id?next.routePreview.slice(1):previewTrainingRoute(id,next.movementRemaining-1).path;next={...next,position:id,previous,movementRemaining:next.movementRemaining-1,branchOptions:[],routePreview,stopPreview:routePreview[routePreview.length-1]||null,message:`あと ${next.movementRemaining-1} マス`};homeSe('su-step');setTrainingSession(next);await new Promise(r=>setTimeout(r,320));if(id==='n23'){trainingMovingRef.current=false;return finishTraining(true,next);}}trainingMovingRef.current=false;next={...next,routePreview:[],stopPreview:null};setTrainingSession(next);await applyTrainingSpace(next);};
+  const rollTrainingDice=async(fixedValue=null,isReroll=false,sessionOverride=null)=>{const base=sessionOverride||trainingSession;if(!base||base.status!=='playing'||trainingMovingRef.current||trainingRollTimerRef.current||base.branchOptions.length||(!isReroll&&base.rollPending))return;homeSe('ho-dice');setTrainingDiceStage('rolling');setTrainingDiceFace(1+Math.floor(Math.random()*3));trainingRollTimerRef.current=setInterval(()=>setTrainingDiceFace(1+Math.floor(Math.random()*3)),75);await new Promise(r=>setTimeout(r,720));clearInterval(trainingRollTimerRef.current);trainingRollTimerRef.current=null;const roll=()=>1+Math.floor(Math.random()*3);let value=fixedValue||trainingDebugRoll||roll();if(!isReroll&&base.effects.gale)value=Math.max(value,roll());if(!isReroll&&base.effects.boost)value++;if(!isReroll&&base.effects.feather)value+=2;const effects={...base.effects};delete effects.gale;delete effects.boost;delete effects.feather;delete effects.fixed;const canReroll=!isReroll&&base.tools.includes('reroll');const next={...base,previousRoll:base.lastRoll,lastRoll:value,rollPending:canReroll,effects,remainingTurns:base.remainingTurns-(isReroll?0:1),forcedMoves:0,message:canReroll?`${value}が出た！ 振り直すか、この出目で進んでください`:`${value}が出た！ 自動で進みます`,eventLog:logTraining(base,`${isReroll?'振り直し':'サイコロ'} ${value}`)};setTrainingDiceFace(value);setTrainingDiceStage('result');setTrainingSession(next);await new Promise(r=>setTimeout(r,850));setTrainingDiceStage('idle');if(!canReroll)advanceTraining({...next,rollPending:false},value);};
   const acceptTrainingRoll=()=>{if(!trainingSession?.rollPending)return;const preview=previewTrainingRoute(trainingSession.position,trainingSession.lastRoll);const next={...trainingSession,rollPending:false,routePreview:preview.path,stopPreview:preview.stop,message:`${trainingSession.lastRoll}で自動前進します`};setTrainingSession(next);advanceTraining(next,next.lastRoll);};
-  const chooseTrainingBranch=id=>{if(!trainingSession.branchOptions.includes(id))return;Audio_.se.trainingDecide();advanceTraining(trainingSession,trainingSession.movementRemaining,id);};
+  const chooseTrainingBranch=id=>{if(!trainingSession.branchOptions.includes(id))return;homeSe('su-step');advanceTraining(trainingSession,trainingSession.movementRemaining,id);};
   const trainingToolAvailability=id=>{if(['noReturn','returnCharm'].includes(id))return {ok:false,reason:'取得後に自動で待機し、条件を満たすと発動します'};if(id==='reroll')return trainingSession?.rollPending?{ok:true}:{ok:false,reason:'サイコロを振ったあと、進む前にだけ使えます'};if(trainingMovingRef.current||trainingSession?.movementRemaining||trainingSession?.branchOptions.length||trainingSession?.rollPending)return {ok:false,reason:'まだ進んでいないときだけ使えます'};return {ok:true};};
-  const useTrainingTool=id=>{const t=TRAINING_TOOLS[id],availability=trainingToolAvailability(id);if(!t||!availability.ok)return;const tools=[...trainingSession.tools];tools.splice(tools.indexOf(id),1);let effects={...trainingSession.effects},remainingTurns=trainingSession.remainingTurns;if(id==='sand')remainingTurns++;else if(id==='reroll'){const next={...trainingSession,tools,rollPending:false};Audio_.se.trainingTool();setTrainingSession(next);setTimeout(()=>rollTrainingDice(null,true,next),0);return;}else effects[id]=true;Audio_.se.trainingTool();patchTraining({tools,effects,remainingTurns,eventLog:logTraining(trainingSession,`${t.name}使用`)});};
+  const useTrainingTool=id=>{const t=TRAINING_TOOLS[id],availability=trainingToolAvailability(id);if(!t||!availability.ok)return;const tools=[...trainingSession.tools];tools.splice(tools.indexOf(id),1);let effects={...trainingSession.effects},remainingTurns=trainingSession.remainingTurns;if(id==='sand')remainingTurns++;else if(id==='reroll'){const next={...trainingSession,tools,rollPending:false};homeSe('su-use');setTrainingSession(next);setTimeout(()=>rollTrainingDice(null,true,next),0);return;}else effects[id]=true;homeSe('su-use');patchTraining({tools,effects,remainingTurns,eventLog:logTraining(trainingSession,`${t.name}使用`)});};
   const restartTraining=()=>{if(trainingSelectedId){setTrainingMapScale(1);setTrainingMapOverview(false);setTrainingSession(createTrainingSession(trainingSelectedId));setGameState('TRAINING_BOARD');}};
   const leaveTrainingResult=()=>{setTrainingSession(null);setTrainingSelectedId(null);setGameState('DEBUG_SETTINGS');};
   // 染色もどき: マスモンの見た目の色(部位ごとにCSSフィルターで簡易パレットスワップ)を変える。
@@ -12283,7 +12283,7 @@ function MonsterHeroGame() {
       setSkipConfirmOpen(false);
       setSkipAnimPhase(0);
       setGameState('SKIP_RESULT');
-      Audio_.se.levelUp();
+      homeSe('su-levelup');
       setTimeout(() => setSkipAnimPhase(1), 700);
     } finally {
       skipProcessingRef.current = false;
@@ -18174,7 +18174,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     });
     quickAdvanceRef.current = null;
     setPhasePlan(postWavePhasePlan({ wave, quick:true, joinPossible:postWaveJoinPossible(false) }));
-    Audio_.se.levelUp();
+    homeSe('su-levelup');
     advanceRunStage('QUICK_GROWTH');
   };
   // 自動成長の表示を閉じて次へ進む。供モンが合流するWAVEなら選択画面へ、それ以外は次のWAVEへ
@@ -19552,7 +19552,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // 未選択に戻すことで、そのマスモンに保存された初期技がそのまま初期選択になる
     clearSlotUniqueSelection(slotIdx);
     if (isHero) stopAllAuto();
-    if (!isHero) Audio_.se.join();
+    if (!isHero) homeSe('su-gather');
     if (isHero) {
       initialBattleDistanceRef.current=slotIdx;
       // ★タクティクスは、勇者モンを置いた瞬間に初期スタイル(ソード・コンバージョンなど)を盤面の記録へ書く。
@@ -19630,7 +19630,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           nextStats:{hp:nMaxHp,atk:nAtk,def:nDef,guts:nMaxGuts},
         });
         quickAdvanceRef.current=null;
-        Audio_.se.levelUp();
+        homeSe('su-levelup');
         advanceRunStage('QUICK_JOIN');
         setCurrentPickingMon(null);
         return;

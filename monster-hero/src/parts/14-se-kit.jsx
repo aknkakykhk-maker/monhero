@@ -53,3 +53,9 @@ const SeKit = (() => {
   const load = (names) => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.preloadSE) names.forEach((n) => Audio_.preloadSE(srcOf(n))); };
   return { play, stop, load, srcOf, live: () => live.map((x) => ({ name: x.name, scope: x.scope, on: x.on > 0 })) };
 })();
+// HOME まわり・育成・すごろくの修行の音(2026-12-22 社長「この音で入れる」)。
+//   裏でクイックの周回をしているあいだは鳴らさない(今までの Audio_.se と同じ決まり)
+const homeSe = (name) => {
+  if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.isBackgroundSeQuiet && Audio_.isBackgroundSeQuiet()) return;
+  SeKit.play(name, { scope: 'home' });
+};
