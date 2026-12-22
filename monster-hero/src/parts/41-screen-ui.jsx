@@ -303,6 +303,7 @@ const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, c
 //   ④ 同じなら、文書の後ろの物(あとから開いた物)
 //   ⑤ ①で何も残らなければ、前と同じく画面の頭の戻る(演出の札が一時的に重なっているときなど)
 // data-mh-back="off" を付けたボタンは選ばない(戻るの形だが、ブラウザの戻るで押されると困る物)
+//   ★途中の物を捨てて戻る「〜へ戻る」のボタンには、必ず data-mh-back="off" を付ける(端末の戻るを1回押しただけで、確かめずに捨ててしまうため)
 const MH_BACK_WORDS = /^\s*(?:[←✕×✖]|閉じる|とじる|キャンセル|戻る|やめる)/;
 const mhBackRankOf = (el) => {
   const mark = el.getAttribute('data-mh-back');
