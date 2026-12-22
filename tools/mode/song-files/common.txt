@@ -19250,14 +19250,14 @@ const rhythmBuildCanvasRenderer=()=>{
     get strike(){return strike?strike.look.id:'';},get strikePen(){return strike?strike.pen:null;},get strikeLook(){return strike?strike.look:null;},set strikeLook(v){if(strike&&v)strike.look=v;},
     get sceneLight(){return sceneLight?sceneLight.look.id:'';},set sceneLightLook(v){if(sceneLight&&v)sceneLight.look=v;},set finaleLook(v){if(sceneLight&&v)sceneLight.finale=v;},
     // サビの盛り上がり(見本)。begin() のあと・叩いた時の光より先に呼ぶ。state は rhythmSceneLightState が返す場面
-    drawScene(state,hitY){
+    drawScene(state,hitY,calm){
       if(!sceneLight||!ctx||!state||!(state.phase||state.level>0)||!cssW||!cssH)return;
-      const z=sceneFrame(hitY);sceneLight.look.draw(state,frameNow,z,sceneLight.still);sceneLight.pen.flush();
+      const z=sceneFrame(hitY);sceneLight.look.draw(state,frameNow,z,sceneLight.still||calm===true);sceneLight.pen.flush();
     },
     // 曲の終わりの見せ場(見本)。演奏の輪が止まったあと、同じ板に描く。tier … RHYTHM_FINALE_MS の段 / t … 始まってからの ms
-    drawFinale(tier,t,hitY){
+    drawFinale(tier,t,hitY,calm){
       if(!sceneLight||!ctx||!cssW||!cssH)return;
-      const z=sceneFrame(hitY);sceneLight.finale.draw(tier,t,z,sceneLight.still);sceneLight.pen.flush();
+      const z=sceneFrame(hitY);sceneLight.finale.draw(tier,t,z,sceneLight.still||calm===true);sceneLight.pen.flush();
     },
     // いまスライドの帯を GPU で描けるか。演奏画面はこれが true のとき、帯を CPU で刻まないよう rhythmNoteCanvasGeometry へ gpu を渡す
     get gpuBand(){return gpuBandWanted&&backend==='webgl'&&!!ctx&&!!ctx.band;},

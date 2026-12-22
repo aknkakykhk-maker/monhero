@@ -40,6 +40,7 @@ const makePen = () => {
     sprite(c, x, y, w, h, rot, g) { if (!c) return ng(`${p.where}: 絵が無い`); if (num(rot)) add(1, x, y, Math.max(w, h), g, name(c)); },
     beam(s, x0, y0, h0, x1, y1, h1, g0, g1) { if (num(h0, h1, x1, y1, g0, g1)) add(1, x0, y0, Math.hypot(x1 - x0, y1 - y0), Math.max(g0, g1), '線' + name(s)); },
     ring(s, cx, cy, rx, ry, hx, hy, g, back) { if (num(ry, hx, hy, back === undefined ? 1 : back)) add(Math.max(14, Math.min(64, Math.ceil(Math.PI * Math.sqrt(Math.max(0, rx) * 2.5)))), cx, cy, rx, g, '輪' + name(s)); },
+    disc(s, cx, cy, rx, ry, g) { if (num(ry)) add(1, cx, cy, rx, g, '丸' + name(s)); },
     arc(s, cx, cy, rx, ry, hx, hy, a0, a1, segs, g, o) { if (num(ry, hx, hy, a0, a1, segs)) add(segs, cx, cy, rx, g, '弧' + name(s)); },
     curve(s, x0, y0, cx, cy, x1, y1, hw, from, to, segs, g) { if (num(cx, cy, x1, y1, hw, from, to)) add(to > from ? segs : 0, x0, y0, Math.hypot(x1 - x0, y1 - y0), g, '曲線' + name(s)); },
     ribbon(s, pts, n, wide, g0, g1) { add(n - 1, pts[0], pts[1], pts[2], Math.max(g0, g1), '帯'); } };

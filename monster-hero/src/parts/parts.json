@@ -148,6 +148,10 @@
       "role": "音ゲーのサビの盛り上がりと曲の終わりの光の見本(A 月が満ちる / B 刃が走る)。印 mh_rhythm_scene_light_proto_v1(既定は切・デバッグ画面)。描くのは 30-rhythm-hit-light.jsx と同じ筆。資料 docs/progress/beat/hit-light-2026-12-22/README.md"
     },
     {
+      "file": "30-rhythm-stage-light-switch.jsx",
+      "role": "演奏の見せ場(叩いた時の光・サビ・曲の終わり)の見本を見比べる切り替え。デバッグ設定に出す(RhythmStageLightSwitch)"
+    },
+    {
       "file": "30-rhythm-play.jsx",
       "role": "音ゲーの演奏画面 RhythmTapTest(rAF 1本・判定・描画)と振動・サイドの応援。タイミング基盤は触らない"
     },

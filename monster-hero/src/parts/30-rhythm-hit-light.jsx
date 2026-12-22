@@ -125,6 +125,12 @@ const rhythmCreateHitLightGl=(gl,host)=>{
       if(!open(segs*2+2,cx+ax,cy,u0,v,g0))return;put(cx+bx,cy,u1,v,g0);
       for(let i=1;i<=segs;i++){const c=u[i*2],s=u[i*2+1],w=g*(back+m*(s+1));put(cx+c*ax,cy+s*ay,u0,v,w);put(cx+c*bx,cy+s*by,u1,v,w);}
     },
+    // 塗りつぶした丸。まん中は帯の中央の色、ふちだけ帯の端の消え方になる
+    disc(strip,cx,cy,rx,ry,g){
+      if(!(g>.004)||!(rx>0))return;const segs=around(rx),u=unit(segs),um=(strip.u0+strip.u1)/2;
+      if(!open(segs*2+2,cx,cy,um,strip.v,g))return;put(cx+rx,cy,strip.u1,strip.v,g);
+      for(let i=1;i<=segs;i++){put(cx,cy,um,strip.v,g);put(cx+u[i*2]*rx,cy+u[i*2+1]*ry,strip.u1,strip.v,g);}
+    },
     // 弧(輪の一部)。hx・hy … 横と縦の半分の太さ。taper>0 … 両端が細くなる(斬り跡)。back … 奥(上)の濃さの割合。rot … 弧ごと回す
     arc(strip,cx,cy,rx,ry,hx,hy,a0,a1,segs,g,{taper=0,back=1,rot=0,g1=g}={}){
       if(!(g>.004||g1>.004)||!(rx>0))return;const cr=Math.cos(rot),sr=Math.sin(rot);
