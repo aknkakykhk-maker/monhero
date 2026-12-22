@@ -141,6 +141,17 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   const use = !wide && !top && topRoom ? topRoom : room, scale = Math.max(0.16, Math.min(1, use.w / size.w, use.h / size.h));
   const strip = !wide && !top ? Math.round(size.h * (low ? 0.24 : 0.28)) : 0, tall = Math.round(size.h * scale);
   const focus = RBTO_FOCUS.top.includes(openRow) ? 0 : RBTO_FOCUS.mid.includes(openRow) ? strip * 0.5 - tall * 0.42 : strip * 0.8 - tall * (1 - Number(draft.judgmentLineHeight) / 100);
+  // 細かい板を開いている間は、見本を板に隠れない所へずらす(縦: 叩く線が見えるように上へ / 横: 左へ)。
+  // 線は開いた時の高さで止めておき、板の中で動かした時に見本の線が動いて見えるようにする。見える所から出たら、置き直す
+  const sheetRef = useRef(null), [cover, setCover] = useState(null), lineAt = 1 - Number(draft.judgmentLineHeight) / 100;
+  React.useLayoutEffect(() => {
+    const el = sheetRef.current, mid = midRef.current;
+    setCover(sheet && top && el && mid ? { x: el.offsetLeft - mid.offsetLeft, y: el.offsetTop - mid.offsetTop, line: lineAt } : null);
+  }, [sheet, top, pick, size.w, size.h, size.mw, size.mh]);
+  const frameW = Math.round(size.w * scale), frameTop = (size.mh - tall) / 2;
+  const slideY = (c) => Math.round(Math.min(0, Math.max(c.y - 8 - frameTop - tall, pick === 'text' ? c.y * 0.5 - frameTop - tall * 0.42 : c.y * 0.72 - frameTop - tall * c.line)));
+  const slide = !cover ? undefined : wide ? { left: Math.round(Math.max((frameW - size.mw) / 2, Math.min(0, (cover.x - size.mw) / 2))) } : { top: slideY(cover) };
+  useEffect(() => { if (!cover || wide || lineAt === cover.line) return; const y = frameTop + slideY(cover) + tall * lineAt; if (y < 24 || y > cover.y - 10) setCover((c) => (c ? { ...c, line: lineAt } : c)); }, [lineAt, cover]);
 
   const item = RBTO_TOP.find((x) => x.id === pick) || RBTO_TOP[0], info = item.key ? steps[item.key] : null;
   const lookNow = RHYTHM_LOOK_PRESETS.findIndex((x) => x.id === rhythmLookPresetOf(draft));
@@ -206,10 +217,10 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   const settings = useMemo(() => ({ ...draft, vibrationEnabled: false, renderQuality: draft.renderQuality === 'HIGH' || draft.renderQuality === 'AUTO' ? 'STANDARD' : draft.renderQuality }), [draft]);
   const poster = wide ? '' : (RHYTHM_LOOK_PRESETS[Math.max(0, lookNow)] || {}).image;
   const save = <button type="button" onClick={onSave} data-rhythm-options-save data-dirty={dirty ? 'true' : 'false'} disabled={!dirty} className="rbto-save">{dirty ? <><span>保存</span><small data-rhythm-options-unsaved>まだ保存していません</small></> : '保存済み'}</button>;
-  const live = <div className="rbto-frame" style={{ width: strip ? size.w : Math.round(size.w * scale), height: strip || tall }}>
+  const live = <div className="rbto-frame" style={{ width: strip ? size.w : frameW, height: strip || tall, ...slide }}>
     <div className="rbto-hold" style={{ left: strip ? Math.round((size.w - size.w * scale) / 2) : 0, top: strip ? Math.round(Math.max(strip - tall, Math.min(0, focus))) : 0 }}>
       <RbtoLive settings={settings} entries={previewEntries} breederName={breederName} width={size.w} height={size.h} scale={scale} poster={poster} onLive={onLive}/></div></div>;
-  return <main ref={rootRef} data-rhythm-options data-rbto={page} data-wide={wide ? '1' : undefined} data-low={low ? '1' : undefined}>
+  return <main ref={rootRef} data-rhythm-options data-rbto={page} data-wide={wide ? '1' : undefined} data-low={low ? '1' : undefined} data-sheet={sheet && top ? '1' : undefined}>
     <header><button type="button" aria-label="戻る" onClick={back} className="rbto-back">戻る</button><h2>{pageTitle}</h2>
       {onBig && top && <button type="button" data-rhythm-option-preview-open onClick={onBig} aria-label="いまの設定で演奏画面を大きく見る" className="rbto-chip">大きく見る</button>}</header>
     {top && <div className="rbto-title"><p><b>{item.title}</b><small>{jaWrap(item.hint)}</small></p><button type="button" className="rbto-value" aria-expanded={sheet} aria-label={`${item.title} ${textOf(item)}。押すと細かく変えられる`} onClick={() => setSheet((v) => !v)}>{textOf(item)}</button></div>}
@@ -229,7 +240,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
       {message && <p role="status">{message}</p>}
       <div>{top ? <button type="button" className="rbto-more" data-rbto-more="" onClick={() => go('shelves')}>詳しい設定</button> : <button type="button" className="rbto-more" onClick={onReset}>最初の設定に戻す</button>}{save}</div>
     </footer>
-    {sheet && top && <div className="rbto-sheet" role="dialog" aria-label={`${item.title}を細かく変える`}>
+    {sheet && top && <div ref={sheetRef} className="rbto-sheet" role="dialog" aria-label={`${item.title}を細かく変える`}>
       <div className="rbto-sheethead"><b>{item.title}</b><button type="button" onClick={() => setSheet(false)}>閉じる</button></div>
       <div className="rbto-sheetbody mh-scroll">{item.rows.map((id) => byId[id]).filter(Boolean).map((row) => <section key={idOf(row)}>{item.rows.length > 1 && <h3>{jaWrap(idOf(row) === 'タップ音のセット' ? '音の種類' : '大きさ')}</h3>}{row.control}{row.extra}</section>)}</div>
     </div>}
@@ -250,7 +261,7 @@ ${O}>.rbto-title{flex:none;display:flex;align-items:center;justify-content:space
 ${O} .rbto-value{flex:none;min-width:86px;min-height:46px;padding:0 12px 4px;border:0;color:#ffe09a;font-size:27px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;background:${RFB_INSET};box-shadow:inset 0 0 0 1px #8b6a2b,inset 0 -3px 0 #8b6a2b;clip-path:${rfbCut(7)}}
 /* 真ん中: 見本と、両わきの大きいボタン */
 ${O}>.rbto-mid{flex:1 1 0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;min-height:0;padding:6px 6px}
-${O} .rbto-frame{position:relative;flex:none;overflow:hidden;background:#05030c;box-shadow:0 0 0 2px #05030c,0 0 0 5px #c08d33,0 0 0 6px #f4d27c,0 8px 16px #000a}${O} .rbto-hold{position:absolute}
+${O} .rbto-frame{position:relative;flex:none;overflow:hidden;background:#05030c;box-shadow:0 0 0 2px #05030c,0 0 0 5px #c08d33,0 0 0 6px #f4d27c,0 8px 16px #000a}${O} .rbto-hold{position:absolute}${O}[data-sheet] .rbto-pm{visibility:hidden}
 ${O} .rbto-live{position:absolute;left:0;top:0;display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0;contain:layout paint size;--mh-sa-top:0px;--mh-sa-bottom:0px;--mh-sa-left:0px;--mh-sa-right:0px}${O} .rbto-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}${O} .rbto-live>main{position:relative;z-index:1}
 ${O} .rbto-cover{position:absolute;inset:0;z-index:99999}${O} .rbto-live [data-rhythm-option-preview-panel]{display:none!important}${O} .rbto-live [data-judgment=""]{visibility:hidden}
 ${O} .rbto-pm{flex:none;display:grid;place-items:center;width:62px;height:118px;padding:0 0 4px;color:#fff2c9;font-size:38px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-shadow:0 2px 2px #000a;${rfbPlate('#6d5cba', 150, 40, 'gold')}}

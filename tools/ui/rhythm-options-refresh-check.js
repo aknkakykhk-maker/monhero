@@ -12,6 +12,7 @@
 //   ② 最初の画面の8つの石・「−」「＋」・数字・「詳しい設定」が全部届き、44px 以上ある
 //   ③ 棚の行はいちばん下まで送れて、下のボタンに隠れない。いまの項目が1つも欠けない(「そのほか」の棚が空)
 //   ④ 「＋」は、押すと1つ・押し続けると速く変わる。前の名前(レーンカバー・ノーツサイズ)でも探せる
+//   ④-2 細かい板を開いても、見本の叩く線が板に隠れない
 //   ⑤ 見本(本物の演奏画面)が動いていて、閉じた時・裏へ回した時は必ず外れる。座標の部品も元へ戻る
 //   ⑥ 保存しても、保存される項目の名前は増えも減りもしない。スライダーにフォーカスを残したままページがずれても、保存で戻る
 //   ⑦ 実行時エラーが出ない
@@ -127,6 +128,9 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
         await click(`[data-rbto-stone="${id}"]`); await click('.rbto-value'); await wait(220);
         const out = await reach([['戻る', 'main[data-rbto] .rbto-back'], ['閉じる', '.rbto-sheethead>button']]);
         check(`[${tag}・細かい板 ${id}] 戻る・閉じるが押せる`, out.length === 0, out.join(' / ')); await shot(`板-${id}`);
+        // 板を開いても、見本の叩く線が板の下に隠れない(2026-12-22 に、縦で線の高さを動かしても見えない形だった)
+        const line = await page.evaluate(() => { const m = document.querySelector('main[data-rbto]'), f = m.querySelector('.rbto-frame'), sh = m.querySelector('.rbto-sheet'), mid = m.querySelector('.rbto-mid'), at = 1 - Number(JSON.parse(localStorage.getItem('mh_rhythm_settings_v1') || '{}').judgmentLineHeight ?? 20) / 100, y = f.offsetTop + f.offsetHeight * at; return m.dataset.wide ? { ok: f.offsetLeft + f.offsetWidth * 0.8 <= sh.offsetLeft, at: [f.offsetLeft, f.offsetWidth, sh.offsetLeft] } : { ok: y > mid.offsetTop + 8 && y < sh.offsetTop - 4, at: [mid.offsetTop, Math.round(y), sh.offsetTop] }; });
+        check(`[${tag}・細かい板 ${id}] 見本の叩く線が見える`, line.ok, line.at.join(' / '));
         await click('main[data-rbto] .rbto-back'); await wait(120);
         check(`[${tag}・細かい板 ${id}] 戻るで板だけ閉じる`, await page.evaluate(() => !document.querySelector('.rbto-sheet') && document.querySelector('main[data-rbto]')?.getAttribute('data-rbto') === 'top'));
       }
