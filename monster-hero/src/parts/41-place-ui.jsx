@@ -77,6 +77,8 @@ const TempleStage = ({ mon = null, pair = null, plate = null, tall = false, xl =
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
 );
+// 新しい見た目では、いまできるマスモンを一覧の上へ集める(rank が小さいほど上)。同じ rank の中は、選んだ並べ替えの順のまま
+const templeReadyFirst = (entries, rank) => (homeRefreshOn() ? entries.map((e, i) => [rank(e.masu), i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]) : entries);
 // 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
 // 神殿の一覧で、マスモン1体を出す札。新しい見た目(印 homeRefreshOn)では、マスモン一覧と同じ「自分の円盤石の前に立つ」札にする
