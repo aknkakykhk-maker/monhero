@@ -294,6 +294,10 @@ const PLAYER_RANK_XP_COLORS = ['#fde047', '#f0abfc', '#22d3ee', '#fff', '#a3e635
 // 数え上げの音(2026-11-20 音の点検 F4): ボタンの音を0.03秒おきに連打していた → 専用の xpTick を、前の音から PLAYER_RANK_XP_TICK_GAP_MS 以上空けて鳴らす
 const PLAYER_RANK_XP_TICK_GAP_MS = 90;
 const playerRankXpTickDue = (run, now) => { if (!run || !Number.isFinite(now)) return false; if (Number.isFinite(run.lastTickAt) && now - run.lastTickAt < PLAYER_RANK_XP_TICK_GAP_MS) return false; run.lastTickAt = now; return true; };
+// ランクの演出の音を、作り直した音のファイルで鳴らす(2026-12-22 社長「この音で入れる」)。鳴らす時刻は今までのまま。数え上げの xpTick は小さい合成音のまま
+//   割れる音 / ファンファーレ(ふつうは短く・帯が変わる時は豪華に。2026-10-29 社長)/ ごほうび / 棒が満ちた時
+const PLAYER_RANK_SE = Object.freeze({ crit: 'su-impact', rankFanfare: 'su-great', rankFanfareGrand: 'su-grand', trainingReward: 'su-use', levelUp: 'su-levelup-s' });
+const playerRankSeFile = (name) => { if (!PLAYER_RANK_SE[name] || typeof SeKit === 'undefined') return false; SeKit.play(PLAYER_RANK_SE[name], { scope: 'rank' }); return true; };
 // 伸び終わりに trainingReward を鳴らすか(ランクが上がって演出を出す側 onFull があるときは、演出のごほうびの音に任せる)
 const playerRankXpFinalSe = (rankUp, hasFullFx) => !(rankUp && hasFullFx);
 // hold … true のあいだは動き出さない(モンヒロビートの結果で、スコアの数え上げが終わるまで待つ・2026-11-24 r1119-166。
@@ -324,7 +328,7 @@ function PlayerRankXpBar({ kind = 'beat', award, onFull = null, onDone = null, o
     io.observe(el);
     return () => io.disconnect();
   }, [seen]);
-  const se = (name) => { try { const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても続ける */ } };
+  const se = (name) => { try { if (playerRankSeFile(name)) return; const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても続ける */ } };
   const later = (fn, ms) => { const id = setTimeout(fn, ms); runRef.current.timers.push(id); return id; };
   const spawn = (host, cls, style, ms) => { if (!host) return; const e = document.createElement('i'); e.className = cls; Object.entries(style).forEach(([kk, v]) => e.style.setProperty(kk, v)); host.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
   const pct = (rank, into) => Math.min(100, (into / playerRankNeed(rank)) * 100);
@@ -635,7 +639,7 @@ function PlayerRankUpFx({ kind = 'beat', from = 1, to = 1, gains = [], onClose =
   React.useEffect(() => {
     // 音は「画面の前の効果音」(fgSe)で鳴らす。Audio_.se はカードの画面にいる間、裏の周回の音を止める印で黙るため(カードランクの演出が無音になる)。
     // 音量は効果音の音量設定に従う(モンヒロビートの画面は効果音の音量を0にしているが、この演出を出している間は戻す: 60 の setSeVolume)
-    const se = (name) => { try { const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても演出は続ける */ } };
+    const se = (name) => { try { if (playerRankSeFile(name)) return; const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても演出は続ける */ } };
     const timers = [
       setTimeout(() => se('crit'), 500),
       // 2026-10-29 社長「毎回ファンファーレを鳴らす」。ふつうは短く、帯が変わるとき(10・20・30・50)は豪華に。曲は止めない
@@ -643,7 +647,7 @@ function PlayerRankUpFx({ kind = 'beat', from = 1, to = 1, gains = [], onClose =
       ...list.map((_, i) => setTimeout(() => se('trainingReward'), (gainStart + i * 0.35) * 1000 + 150)),
       setTimeout(() => setStage((s) => (s === 'play' ? 'done' : s)), (gainStart + list.length * 0.35 + 0.6) * 1000),
     ];
-    return () => timers.forEach(clearTimeout);
+    return () => { timers.forEach(clearTimeout); if (typeof SeKit !== 'undefined') SeKit.stop('rank', 0.2); };   // 閉じたら、長いファンファーレも小さくして止める
   }, []);
   // 押すと先へ: 演出中 → 最後の状態 → 閉じる
   const next = () => { if (stage === 'play') setStage('done'); else if (onClose) onClose(); };
