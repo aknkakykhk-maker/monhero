@@ -29,6 +29,10 @@
       "role": "モンヒロサクセスの音を鳴らす口(SuccessSound・useSuccessSound。割り当て表は data/success-sounds.js)"
     },
     {
+      "file": "14-se-kit.jsx",
+      "role": "効果音のファイル(audio/se-*.mp3)を鳴らす共通の口 SeKit。重ねすぎない・組ごとに止める・先に読む"
+    },
+    {
       "file": "15-dye-and-art.jsx",
       "role": "染色(色ID・領域マスク解析・再着色・キャッシュ)、模様、モンスターの絵とアイコンの部品"
     },
