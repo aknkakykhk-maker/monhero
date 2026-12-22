@@ -380,3 +380,13 @@ const rewardFxExtremeOpens = (difficultyId, cocytusOpen = false) => {
   if (!next || next.available === false || (next.id === COCYTUS_SETTING.id && cocytusOpen)) return [];
   return [{ label: '新しい難易度が開いた', name: next.label || next.id, color: '#ff9f90', mark: 'fire' }];
 };
+// マーケットで買えた/交換できた物と数を、石の札で出す(保存が済んだあとに呼ぶ。印が切なら何もしない)
+const rewardFxBought = (sheet, count) => {
+  if (!sheet.item) return;
+  const n = (sheet.grantAmount || 1) * Math.max(1, Math.floor(Number(count) || 1));
+  const shown = rewardFxCard({
+    title: `${MARKET_CURRENCY_META[marketCurrencyOf(sheet.item)].verb}しました`,
+    rows: [{ name: sheet.item.name, amount: sheet.stackable ? `×${n.toLocaleString()}` : '', pic: <MarketProductIcon item={sheet.item}/> }],
+  });
+  if (shown) rewardFxSe('trainingReward');
+};
