@@ -62,7 +62,6 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-22 10:37", type:'fix', group:'items', title:'ダイヤやアイテムの所持数が、正しく増減するようになりました', status:'new',
     date: "2026-12-22 11:38", type:'fix', group:'success', status:'new',
     title:'モンヒロサクセスで、アイテムや出来事が説明どおりに効くようになりました',
     items:[
