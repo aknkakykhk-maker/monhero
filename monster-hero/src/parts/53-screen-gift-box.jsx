@@ -60,7 +60,7 @@ function RefreshGiftBoxScreen({ now, shown, history, claimable, giftTab, onSelec
       <ScreenHead title="ギフトボックス" onBack={onBack} backLabel="ホームへ戻る"/>
       <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble key={claimable.length > 0 ? 'claim' : 'empty'} scene={claimable.length > 0 ? 'giftClaimable' : 'giftEmpty'} compact/></div>
       <ScreenTabs value={giftTab} onChange={onSelectTab} items={[{ id: 'unclaimed', label: <>未受取{tabCountBadge(claimable.length)}</> }, { id: 'history', label: `受取済み (${history.length})` }]}/>
-      <RfbStage scene="images/home-refresh/home/gift-stage.webp" pos="60% 60%" who="images/home-refresh/home/golem-stage.webp">
+      <RfbStage scene="images/home-refresh/home/gift-stage.webp" pos="60% 60%" who="images/home-refresh/home/golem-stage.webp" className="slim">
         {waiting && <PlateButton data-gift-claim-all disabled={!claimable.length} onClick={() => onClaim(claimable.map((g) => g.id))}>{claimable.length > 0 ? `${claimable.length}件 全て受け取る` : '全て受け取る'}</PlateButton>}
         <PlateButton thin onClick={onOpenLoginBonusList}>ログインボーナス</PlateButton>
       </RfbStage>
@@ -72,11 +72,12 @@ function RefreshGiftBoxScreen({ now, shown, history, claimable, giftTab, onSelec
             const left = (g.expiresAt ? new Date(g.expiresAt).getTime() : NaN) - now, soon = !g.claimedAt && !expired && valid && Number.isFinite(left) && left > 0 && left <= 3 * 86400000;
             const state = g.claimedAt ? '受取済み' : expired ? '期限切れ' : valid ? '' : '要確認';
             return <article key={g.id} title={g.description || g.title || undefined} className={`rfb-gift${rewards.length === 1 ? ' one' : ''}${state ? ' old' : ''}`}>
-              <header>{display.label && <em>{display.label}</em>}<h3 style={JA_WRAP_STYLE}>{String(display.title || '').trim().split(/\s+/).map((seg, i) => <React.Fragment key={i}>{i > 0 && ' '}<span style={{ display: 'inline-block', maxWidth: '100%' }}>{jaWrap(seg)}</span></React.Fragment>)}</h3>
-                {soon && <span data-gift-deadline-soon className="soon">{left < 86400000 ? `あと${Math.ceil(left / 3600000)}時間` : `あと${Math.ceil(left / 86400000)}日`}</span>}{state && <span className="rfb-done">{state}</span>}</header>
-              <div className="gets">{rewards.map((r, i) => <RfReward key={i} reward={r} size={rewards.length === 1 ? 44 : 34}/>)}</div>
-              <footer><small>{g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : `受取期限: ${g.expiresAt ? new Date(g.expiresAt).toLocaleString('ja-JP') : '期限なし'}`}</small>
-                {!g.claimedAt && <PlateButton thin disabled={expired || !valid} onClick={() => onClaim([g.id])}>受け取る</PlateButton>}</footer>
+              <header><small>{display.label && <em>{display.label}</em>}{g.claimedAt ? `受取日時: ${new Date(g.claimedAt).toLocaleString('ja-JP')}` : g.expiresAt ? `期限 ${new Date(g.expiresAt).toLocaleString('ja-JP', { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : '期限なし'}{soon && <span data-gift-deadline-soon className="soon">{left < 86400000 ? `あと${Math.ceil(left / 3600000)}時間` : `あと${Math.ceil(left / 86400000)}日`}</span>}</small>
+                <h3 style={JA_WRAP_STYLE}>{String(display.title || '').trim().split(/\s+/).map((seg, i) => <React.Fragment key={i}>{i > 0 && ' '}<span style={{ display: 'inline-block', maxWidth: '100%' }}>{jaWrap(seg)}</span></React.Fragment>)}</h3></header>
+              <div className="gets">{rewards.length === 1
+                ? <span className="rfb-reward"><span className="rfb-disc"><RfRewardArt reward={rewards[0]} size={36}/></span><span className="rfb-what">{rfRewardName(rewards[0])}{rewards[0].type !== GIFT_FRAME_REWARD_TYPE && <b>×{Number(rewards[0].amount || 0).toLocaleString()}</b>}</span></span>
+                : rewards.map((r, i) => <RfReward key={i} reward={r} size={32}/>)}</div>
+              <div className="act">{!g.claimedAt && <PlateButton thin disabled={expired || !valid} onClick={() => onClaim([g.id])}>受け取る</PlateButton>}{state && <span className="rfb-done">{state}</span>}</div>
             </article>;
           })}
       </div></div>

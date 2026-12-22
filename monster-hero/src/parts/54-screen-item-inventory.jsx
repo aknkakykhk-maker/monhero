@@ -115,7 +115,7 @@ function RefreshItemInventoryScreen({ items, ownedItems, onBack, onUseItem }) {
               const [place, where] = rfbItemPlace(item);
               return <article key={item.id} className="rfb-good" data-item={item.id}>
                 <span className="own" aria-label={`所持数 ${ownedItems[item.id]}`}>×{Number(ownedItems[item.id]).toLocaleString()}</span>
-                <span className="art"><RfItemArt itemId={item.id} size={76}/></span>
+                <span className="art"><RfItemArt itemId={item.id} size={66}/></span>
                 <b style={JA_LABEL_STYLE}>{jaWrap(item.name)}</b>
                 <p><InventoryItemDescription text={typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc}/></p>
                 {where != null ? <span className="where" style={JA_LABEL_STYLE}>{jaWrap(where)}</span>

@@ -202,7 +202,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const url = resolveIconUrl ? resolveIconUrl(look.icon) : null;
     return url
       // 枠ごと同じ四角に収める(fit)・小さい版の枠(small)。枠のある人だけ大きく見えて名前や時刻にかぶらないように(2026-10-21 社長「フレームのサイズ感微妙？」)
-      ? <ProfileAvatar src={url} id={look.icon} frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}/>
+      ? (homeRefreshOn() ? <RfbAvatar px={sizeClass === 'h-full w-full' ? 280 : 150} src={url} id={look.icon} frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}/> : <ProfileAvatar src={url} id={look.icon} frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}/>)
       : <ProfileAvatar frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}
           fallback={<span className={`flex h-full w-full items-center justify-center rounded-full bg-slate-800 ${emojiClass}`}>👤</span>}/>;
   };
@@ -354,7 +354,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               {buddy && <section className="rfb-me-card rfb-buddy">
                 <img className="bg" src="images/home-refresh/home/profile-stage.webp" alt="" draggable={false}/>
                 <div className="rfb-me-stage"><span className="rfb-me-face">{avatar(selected.otherId, 'h-full w-full', 'text-4xl')}</span>
-                  <span className={`rfb-me-mon${favBase ? '' : ' none'}`}>{favBase ? <RfbArt src={favBase.imgUrl || favBase.iconUrl} maxHeight={360} className="mon"/> : <GameMark id="paw" size={54}/>}
+                  <span className={`rfb-me-mon${favBase ? '' : ' none'}`}>{favBase ? <RfbArt src={favBase.imgUrl || favBase.iconUrl} maxHeight={120} className="mon"/> : <GameMark id="paw" size={54}/>}
                     <span className="plate"><small>好きなモンスター</small>{favBase ? <><b>{fav.name || favBase.name}</b><em><GameMark id="bond" size={13}/>絆Lv.{Number(fav.bondLevel) || '—'}</em></> : <b>まだ<wbr/>選んでいません</b>}</span></span></div>
               </section>}
               <div className={`${SCREEN_PANEL_CLASS} flex flex-col items-center gap-2 text-center ${buddy ? 'rfb-buddy-name' : 'py-5'}`}>
@@ -532,7 +532,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
             {notes[view.otherId] ? <small data-friend-note-label className="block truncate font-bold text-amber-200">{notes[view.otherId]}</small> : null}
             <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{seen.text}</span>
             {seen.sub ? <small data-friend-presence-sub className="block truncate font-bold text-slate-400">{seen.sub}</small> : null}</div>
-          {mon && <span className="rfb-fav" aria-hidden="true"><img src={monsterSmallIconUrl(mon)} alt="" loading="lazy" decoding="async" draggable={false}/></span>}
+          {mon && <span className="rfb-fav" aria-hidden="true"><RfbArt src={monsterSmallIconUrl(mon)} maxHeight={50}/></span>}
           {right}
         </div>
       );

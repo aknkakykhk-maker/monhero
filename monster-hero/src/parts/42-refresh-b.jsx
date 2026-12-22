@@ -2,30 +2,45 @@
 // ・主役は「もらえる物」と「その人」。もらえる物は円い石の台に載せて並べ、字の札だけの行を作らない
 // ・画面の並べ方は各画面の Refresh〜 の部品(印が入の時だけ)。見た目の決まりはここだけに書く
 // ・小さい字と数は、いつも磨いた面(RF_POLISH)の上。石の模様の上には、題とボタンの字だけ
-// 大きい絵を、出す大きさに縮めた写しにして <img> で出す(ShrunkArt と同じ考え)。canvas のまま置くと1枚ごとに画面の層が増えるので、送れる画面ではこちらを使う
-function RfbArt({ src, maxHeight = 360, className = '' }) {
-  const [url, setUrl] = useState('');
-  useEffect(() => {
-    let live = true, made = '';
-    setUrl('');
-    if (!src || typeof Image === 'undefined') return undefined;
+// 出す大きさ(画面の大きさ × 端末の細かさ・3倍まで)に縮めた写しを作って出す。元の絵は展開したまま持たない。同じ絵・同じ大きさは1枚を使い回す
+// ・canvas のまま置くと1枚ごとに画面の層が増えるので、写しは <img> で出す
+// ・もともと小さい絵・縮められない時は、元の絵のまま出す
+const RFB_SMALL = new Map();
+const rfbSmall = (src, px) => {
+  const goal = Math.max(1, Math.round(px * Math.min(3, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)))), key = `${goal}|${src}`;
+  let hit = RFB_SMALL.get(key);
+  if (hit) return hit;
+  hit = { url: '', wait: null };
+  hit.wait = new Promise((resolve) => {
+    const done = (url) => { hit.url = url; resolve(url); };
+    if (typeof Image === 'undefined') { done(src); return; }
     const image = new Image();
     image.decoding = 'async';
     image.onload = () => {
-      if (!live) return;
-      const scale = Math.min(1, maxHeight / Math.max(1, image.naturalHeight)), canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const w = image.naturalWidth, h = image.naturalHeight, scale = goal / Math.max(1, h);
+      if (!(scale < 0.85)) { done(src); return; }
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
       const ctx = canvas.getContext('2d');
-      if (!ctx || scale === 1) { setUrl(src); return; }
+      if (!ctx) { done(src); return; }
       ctx.imageSmoothingQuality = 'high'; ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-      try { canvas.toBlob((blob) => { canvas.width = canvas.height = 1; if (!live) return; if (!blob) { setUrl(src); return; } made = URL.createObjectURL(blob); setUrl(made); }, 'image/webp', 0.92); } catch (_) { setUrl(src); }
+      try { canvas.toBlob((blob) => { canvas.width = canvas.height = 1; done(blob ? URL.createObjectURL(blob) : src); }, 'image/webp', 0.94); } catch (_) { done(src); }
     };
-    image.onerror = () => { if (live) setUrl(src); };
+    image.onerror = () => { RFB_SMALL.delete(key); done(src); };
     image.src = src;
-    return () => { live = false; image.onload = image.onerror = null; if (made) URL.revokeObjectURL(made); };
-  }, [src, maxHeight]);
-  return url ? <img className={className} src={url} alt="" draggable={false}/> : null;
-}
+  });
+  RFB_SMALL.set(key, hit);
+  return hit;
+};
+const useRfbSmall = (src, px) => {
+  const [url, setUrl] = useState(() => (src ? rfbSmall(src, px).url : ''));
+  useEffect(() => { let live = true; if (!src) { setUrl(''); return undefined; } const hit = rfbSmall(src, px); setUrl(hit.url); if (!hit.url) hit.wait.then((x) => { if (live) setUrl(x); }); return () => { live = false; }; }, [src, px]);
+  return url;
+};
+const RfbArt = ({ src, maxHeight = 120, className = '' }) => { const url = useRfbSmall(src, maxHeight); return url ? <img className={className} src={url} alt="" draggable={false}/> : null; };
+// 助手の顔(AssistantFace と同じ形。小さい写しで出す)・プロフィールの丸い絵(ProfileAvatar へ小さい写しを渡す)
+const RfbFace = ({ who, size, expression = 'happy' }) => <span className="rfb-aface" style={{ width: size, height: size, borderColor: who.accent }} aria-hidden="true"><RfbArt src={assistantFaceSrc(who, expression)} maxHeight={size}/></span>;
+const RfbAvatar = ({ src, px, ...rest }) => { const url = useRfbSmall(src, px); return src && !url ? <span className={rest.className}/> : <ProfileAvatar src={url || src} {...rest}/>; };
 const RFB_MARK_CARD = '<path d="M8.500 3.500 20 2v17L8.500 20.500Z"/><path class="k" d="m10.800 6 7-.9v11.800l-7 .9Z"/><path class="s" d="M5.500 5.500v14.200"/>';
 const RfbMark = ({ id, size = 16 }) => (id === 'card' ? <svg className="mh-mark" width={size} height={size} viewBox="0 0 24 24" style={{ color: '#ffd96a' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: RFB_MARK_CARD }}/> : <GameMark id={id} size={size}/>);
 // 遊びの印の絵文字(⚔️🎵🃏🏡🤝)を、同じ意味の印に替える。「または」などの字は残す
@@ -47,11 +62,12 @@ const RfbStoryPhoto = ({ event, max = 3 }) => {
     const small = steps.map((x) => x && x.bg).filter(Boolean).map((bg) => [`images/story-bg/${bg}.jpg`, mhSmallArt(`images/story-bg/${bg}.jpg`)]).find(([a, b]) => a !== b);
     return { bg: small ? small[1] : '', cast: names.map(assistantById).filter(Boolean).slice(0, max) };
   }, [event, max]);
-  return <span className={`rfb-photo${event ? '' : ' none'}`} aria-hidden="true">{event ? <>{view.bg && <img className="bg" src={view.bg} alt="" loading="lazy" decoding="async" draggable={false}/>}<span>{view.cast.map((w) => <AssistantFace key={w.id} who={w} size={30} accent={w.accent} expression="happy"/>)}</span></> : <GameMark id="lock" size={24}/>}</span>;
+  return <span className={`rfb-photo${event ? '' : ' none'}`} aria-hidden="true">{event ? <>{view.bg && <img className="bg" src={view.bg} alt="" loading="lazy" decoding="async" draggable={false}/>}<span>{view.cast.map((w) => <RfbFace key={w.id} who={w} size={30}/>)}</span></> : <GameMark id="lock" size={24}/>}</span>;
 };
 const refreshBCss = () => `
 /* ---- 品物の絵と台 ---- */
-.rfb-item{display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:1}
+.rfb-aface{display:flex;flex:none;overflow:hidden;border:2px solid;border-radius:14px;background:#0a0f0dcc}.rfb-aface>img{width:100%;height:100%;object-fit:cover}
+.rfb-item{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:1}.rfb-item>.art{position:absolute;left:-9%;top:-15%;width:118%;height:118%;max-width:none;object-fit:contain}
 .rfb-reward{display:flex;min-width:0;flex-direction:column;align-items:center;text-align:center}
 .rfb-disc{display:flex;width:var(--d,58px);height:var(--d,58px);flex:none;align-items:center;justify-content:center;border:3px solid transparent;border-radius:50%;background:radial-gradient(circle at 50% 42%,#5f8576 0,#22382f 62%,#0f1b17 100%) padding-box,linear-gradient(160deg,#c9d6cd,#6f857a 40%,#33453d 60%,#9db0a5) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #1a2621,0 6px 6px #0008}
 .rfb-disc>*{filter:drop-shadow(0 2px 1px #0009)}.rfb-disc>.rfb-frame{width:86%;height:86%}
@@ -87,30 +103,33 @@ ${RF_H} .rfb-quest .mhg-plate.mhg-plate{width:auto;min-width:112px;min-height:44
 .rfb-gauge::before{content:"";position:absolute;z-index:-1;inset:1px auto 1px 1px;width:calc(var(--v)*(100% - 2px));border-radius:5px;background:linear-gradient(#8ed4b4 0 42%,#3f8f70 42%)}
 .rfb-quest[data-mission-state="ready"] .rfb-gauge::before{background:linear-gradient(#ffe48a 0 42%,#e0a32a 42%)}
 .rfb-tag{display:inline-flex;vertical-align:-3px;align-items:center;gap:2px;margin-right:5px;color:#e9dfc4;font-size:10px}.rfb-tag i{font-style:normal}
-/* ---- ギフト: 届いた荷物。ひもの付いた札 + 中身の台 ---- */
-.rfb-gift{position:relative;border:3px solid transparent;border-radius:14px;padding:0 0 7px;background:linear-gradient(#17271f,#0f1b17) padding-box,linear-gradient(180deg,#ffffff40,#0000 40%,#0005) border-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#6f877b,#6f877b) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 8px 9px #0008}
-.rfb-gift>header{display:flex;min-height:32px;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:10px 10px 0 0;background:${rfStone('#33564a', 60, 0, '#0000')};border:0;border-bottom:1.5px solid #e0ad4580}
-.rfb-gift>header>em{flex:none;padding:2px 9px 2px 7px;border-radius:4px 9px 9px 4px;background:#a83226;color:#fff;font-size:11px;font-style:normal;font-weight:900;line-height:17px;box-shadow:0 0 0 1px #0a0d0c,0 2px 0 #5d150d;white-space:nowrap}
-.rfb-gift>header>h3{min-width:0;flex:1;color:#fff6dc;font-size:14px;font-weight:900;line-height:1.25;${RF_CARVE}}
-.rfb-gift>.gets{padding:8px 8px 0}.rfb-gift>footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;padding:4px 8px 0 11px}
-.rfb-gift .gets{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px 2px}.rfb-gift .rfb-disc{--d:46px}
-.rfb-gift.one{display:grid;grid-template-columns:minmax(0,1fr) auto}.rfb-gift.one>header{grid-column:1/-1}.rfb-gift.one>footer{flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;padding-left:0}.rfb-gift.one>footer>small{order:2}.rfb-gift.one .gets{display:flex;align-items:center}.rfb-gift.one .rfb-reward{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;text-align:left}.rfb-gift.one .rfb-disc{--d:58px;grid-row:1/3}.rfb-gift.one .rfb-count{align-self:end;justify-self:start;order:2;margin:0;padding:0;background:none;box-shadow:none;font-size:19px;line-height:1.2}.rfb-gift.one .rfb-rname{align-self:start;margin:0;font-size:12px;line-height:1.3}
-${RF_H} .rfb-gift .mhg-plate.mhg-plate{min-width:104px;min-height:44px;margin:0 2px 5px;padding-inline:8px}
-.rfb-gift>footer>small{color:#a9b8ad;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
-.rfb-gift .soon{flex:none;padding:1px 7px;border-radius:6px;background:#b23a2a;color:#fff;font-size:11px;font-weight:900;font-style:normal;white-space:nowrap}
-.rfb-gift.old{background:#121c18;border-color:transparent;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3b4a43}.rfb-gift.old>header{background:none;border-color:#3b4a43}.rfb-gift.old>header>em{background:#3a4741;box-shadow:none}.rfb-gift.old .rfb-disc{filter:grayscale(.6) brightness(.8)}
+/* ---- ギフト: 届いた荷物。題・期限・受け取るを1段に、中身の台はその下(1つだけの荷物は、題の段の左に台を置いて1段で終わる) ---- */
+.rfb-gift{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;border:3px solid transparent;border-radius:14px;background:linear-gradient(#17271f,#0f1b17) padding-box,linear-gradient(180deg,#ffffff40,#0000 40%,#0005) border-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#6f877b,#6f877b) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 8px 9px #0008}
+.rfb-gift>header{min-width:0;align-self:center;padding:3px 4px 2px 7px}.rfb-gift>header>h3{color:#fff6dc;font-size:14px;font-weight:900;line-height:1.3}
+.rfb-gift>header>small>em{display:inline-block;margin-right:7px;padding:0 8px 0 6px;border-radius:4px 8px 8px 4px;background:#a83226;color:#fff;font-size:11px;font-style:normal;font-weight:900;line-height:16px;box-shadow:0 0 0 1px #0a0d0c,0 2px 0 #5d150d;white-space:nowrap}
+.rfb-gift>header>small{display:block;color:#a9b8ad;font-size:10px;font-weight:700;line-height:1.4;font-variant-numeric:tabular-nums}
+.rfb-gift .soon{display:inline-block;margin-left:6px;padding:0 7px;border-radius:6px;background:#b23a2a;color:#fff;font-size:11px;font-weight:900;line-height:17px;white-space:nowrap}
+.rfb-gift>.act{grid-column:2;grid-row:1;align-self:center;padding:0 6px 0 0}
+${RF_H} .rfb-gift .mhg-plate.mhg-plate{min-width:92px;min-height:44px;margin:1px 2px 4px;padding-inline:8px;font-size:14px}
+.rfb-gift .gets{display:grid;grid-column:1/-1;grid-row:2;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:2px 0;padding:3px 3px 3px;border-top:1px solid #e0ad4540}.rfb-gift .rfb-disc{--d:40px}.rfb-gift .gets .rfb-count{margin-top:-10px;padding:0 5px;font-size:11px;line-height:12px}.rfb-gift .gets .rfb-count.long{padding:0 2px;font-size:10px}.rfb-gift:not(.one) .rfb-disc>*{margin-top:-7px}.rfb-gift .rfb-rname{margin-top:2px;letter-spacing:-.04em;line-height:10.5px}.rfb-days .rfb-rname{letter-spacing:-.06em}
+.rfb-gift.one{grid-template-columns:60px minmax(0,1fr) auto}.rfb-gift.one .gets{display:contents}.rfb-gift.one .rfb-reward{display:contents}.rfb-gift.one .rfb-disc{--d:46px;grid-column:1;grid-row:1/3;align-self:center;justify-self:center;margin:3px 0 5px 4px}.rfb-gift.one>header{grid-column:2;grid-row:1;padding-bottom:0}.rfb-gift.one>.act{grid-column:3;grid-row:1/3}.rfb-gift.one .rfb-what{grid-column:2;grid-row:2;padding:0 4px 3px 7px}
+.rfb-what{text-align:left;color:#e9dfc4;font-size:12px;font-weight:700;line-height:1.3}.rfb-what>b{margin-left:5px;color:#ffd96a;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rfb-gift.old{background:#121c18;border-color:transparent;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3b4a43}.rfb-gift.old>header>small>em{background:#3a4741;box-shadow:none}.rfb-gift.old .rfb-disc{filter:grayscale(.6) brightness(.8)}
+/* 頭は1段: 2つのボタンを横に並べ、ゴーレムは右から見送る */
+.rfb-stage.slim{margin-block:0 9px}[data-rfb="gift"] .rfb-list{gap:6px;padding-top:1px}.rfb-stage.slim>.in{min-height:56px;width:80%;flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;padding:4px 0 2px 7px}.rfb-stage.slim>.who{height:122%;right:-3%}
+${RF_H} .rfb-stage.slim .mhg-plate.mhg-plate{width:auto;flex:1.25;min-height:44px;margin:0 2px 5px;padding-inline:3px;font-size:14px;letter-spacing:-.03em}${RF_H} .rfb-stage.slim .mhg-plate.thin.thin{flex:1;min-height:44px;font-size:12px}
 /* ---- ログインボーナス: 石の道を1日ずつ ---- */
-.rfb-days{position:relative;display:flex;flex-direction:column;gap:7px;padding:4px 3px 5px}
-.rfb-days>div{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px;align-items:center;min-height:52px;padding:4px 8px 4px 4px;border-radius:12px}
+.rfb-days{position:relative;display:flex;flex-direction:column;gap:2px;padding:4px 3px 5px}
+.rfb-days>div{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px;align-items:center;min-height:52px;padding:2px 8px 2px 4px;border-radius:12px}
 .rfb-days>div:not(:last-child)::before{content:"";position:absolute;left:25px;top:44px;bottom:-14px;width:4px;background:repeating-linear-gradient(#7c9187 0 4px,#0000 4px 8px)}
 .rfb-day{position:relative;display:flex;width:44px;height:44px;align-items:center;justify-content:center;border:2px solid transparent;border-radius:50%;background:${rfStone('#48645a', 30, 10, RF_IRON)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #1a2621;color:#fff6dc;font-size:20px;font-weight:900;${RF_CARVE}}
 .rfb-days .gets{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}.rfb-days .rfb-disc{width:auto;height:auto;border:0;background:none;box-shadow:none}.rfb-days .rfb-count{margin-top:-7px;font-size:11px;line-height:14px;box-shadow:0 0 0 1px #5d7168}.rfb-days .rfb-rname{margin-top:2px;line-height:11px}
-.rfb-days>[data-login-bonus-phase="today"]{border:3px solid transparent;padding:6px 6px 6px 1px;background:linear-gradient(90deg,#5a4212,#2a2210) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}
+.rfb-days>[data-login-bonus-phase="today"]{border:3px solid transparent;padding:3px 6px 3px 1px;background:linear-gradient(90deg,#5a4212,#2a2210) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}
 .rfb-days>[data-login-bonus-phase="today"] .rfb-day{color:#2f1b02;background:${rfStone('#eab94c', 20, 70)};text-shadow:0 1px 0 #fff7}
 .rfb-days>[data-login-bonus-phase="done"] .gets{filter:grayscale(.8) brightness(.7)}.rfb-days>[data-login-bonus-phase="done"] .rfb-day{background:#1a2723;color:#6d7f75;text-shadow:none;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f}
 .rfb-day>em{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:0 5px;border-radius:5px;background:#b23a2a;color:#fff;font-size:10px;font-style:normal;line-height:14px;text-shadow:none;white-space:nowrap;box-shadow:0 0 0 1px #0a0d0c}
 .rfb-day>.mh-mark{position:absolute;right:-7px;bottom:-5px}
-.rfb-daybox{max-height:56vh;overflow-y:auto}
+.rfb-daybox{max-height:58vh;overflow-y:auto}
 ${RF_H} [data-login-bonus-list]{border:3px solid transparent;border-radius:16px;background:linear-gradient(#14231eE0,#101c18E0) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD};box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}
 ${RF_H} [data-login-bonus-list]>div:first-child{border-radius:12px 12px 0 0;border-bottom:2px solid #e0ad45;background:${rfStone('#2f5247', 60, 0, '#0000')}}
 /* ---- 持ち物: 使う場所ごとの棚 ---- */
@@ -234,9 +253,9 @@ ${RF_H} [data-rfb="friends"] [data-friend-fold]{min-height:52px;font-size:14px}$
 ${RF_H} [data-rfb="friends"] [data-friend-code]{margin:9px 0 12px;padding:9px 0;border:3px solid transparent;border-radius:11px;background:${RF_POLISH} padding-box,${RF_GOLD};color:#ffd96a;box-shadow:0 0 0 1.5px #0a0d0c}
 ${RF_H} [data-rfb="friends"] :is(dt,.text-\\[9px\\],.text-\\[8\\.5px\\]){font-size:10px}
 .rfb-buddy{position:relative;isolation:isolate;margin:4px 6px 16px;border-radius:9px;background:#0e1f19;box-shadow:0 0 0 2px #e0ad45,0 0 0 6px #6f857a,0 0 0 7.5px #0a0d0c,0 10px 12px 4px #0008}
-@media(max-width:359px){${RF_H} [data-rfb="friends"] .mh-tab.mh-tab{padding-inline:2px;font-size:11px;letter-spacing:-.03em}${RF_H} [data-profile-looks] .mhg-seg.mhg-seg>button{padding-inline:0;letter-spacing:-.06em}${RF_H} [data-profile-looks] .mhg-tap b{letter-spacing:-.06em}${RF_H} [data-profile-looks] .mhg-tap{padding-inline:4px}${RF_H} [data-profile-looks] .mhg-tap>span{gap:4px}${RF_H} [data-profile-looks] .mhg-tap>span>.h-11{width:32px;height:32px}.rfb-who>span{word-break:auto-phrase;letter-spacing:-.03em}.rfb-person .rfb-fav{width:40px}.rfb-fav>img{width:44px}.rfb-who>b{font-size:13px}.rfb-face{width:50px;height:50px}.rfb-face>*{transform:scale(.83)}.rfb-album .photos .rfb-photo{width:52px}.rfb-me-face{width:104px;height:104px}.rfb-me-name>button>b{font-size:18px}.rfb-purse{grid-template-columns:1.2fr 1fr .9fr}.rfb-purse i{display:none}.rfb-purse>span{grid-template-columns:minmax(0,1fr);padding-inline:5px 2px}.rfb-purse b{font-size:13px}.rfb-medals b{font-size:13px}.rfb-mode{padding-inline:4px 5px}.rfb-mode>b{font-size:12px}.rfb-mode>.num strong{font-size:16px}.rfb-mode>.num small{letter-spacing:-.04em}.rfb-round{width:70px}.rfb-round>.rfb-disc{--d:58px}.rfb-pal-card>.stand{right:0}.rfb-pals>button>:first-child{transform:scale(.88)}.rfb-stage>.in{min-height:104px;width:66%;gap:5px;padding-left:8px}${RF_H} .rfb-stage .mhg-plate.mhg-plate{font-size:13px}.rfb-stage>.who{height:96%}.rfb-quest{grid-template-columns:66px minmax(0,1fr);column-gap:7px;padding-inline:4px 8px}.rfb-quest .rfb-disc{--d:52px}.rfb-gift .gets{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}.rfb-gift .rfb-disc{--d:42px}${RF_H} .rfb-gift .mhg-plate.mhg-plate{min-width:84px;font-size:13px}.rfb-good{padding-inline:6px}}
-${rfLand(`R .rfb-stage{width:calc(100% - 14px);margin:6px auto 8px}R .rfb-stage>.in{min-height:0;gap:4px;padding-block:6px;width:72%}R .rfb-dots{display:none}R .rfb-stage .rfb-big b{font-size:22px}R .rfb-stage .mhg-plate.mhg-plate{min-height:44px;margin-bottom:5px;font-size:13px}R .rfb-gift.one .rfb-count{font-size:15px}R .rfb-gift.one .rfb-reward{column-gap:8px}R .rfb-gift.one .rfb-disc{--d:48px}R .rfb-gift .mhg-plate.mhg-plate{min-width:88px;font-size:13px}R [data-rfb="items"]::after{content:"";grid-column:1;grid-row:4/-1;align-self:stretch;min-height:60px;border-radius:12px;background:linear-gradient(#0000 60%,#0a1512b3),url("images/home-refresh/home/gift-stage.webp") 60% 60%/cover;box-shadow:0 0 0 2px #e0ad45,0 0 0 5px #6f857a,0 0 0 6.5px #0a0d0c;margin:8px 8px 10px}R .rfb-list{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px;padding-top:9px}R .rfb-list>:not(article){grid-column:1/-1}R .rfb-quest{height:100%;padding-block:6px}R .rfb-quest .mhg-plate.mhg-plate{min-width:88px;padding-inline:8px;font-size:13px}R .rfb-quest .rfb-goal{gap:4px}R .rfb-shelf{max-width:none}R .rfb-good{padding-bottom:3px}R .rfb-shelf>.goods{grid-template-columns:repeat(3,minmax(0,1fr))}R .rfb-good{background:radial-gradient(60% 50px at 50% 34px,#ffe2a357,#0000),linear-gradient(#060c0a 0,#14241e 64px,#0b1714a6 64px) no-repeat}R .rfb-good::before{top:60px;height:10px}R .rfb-good>.art{height:65px}R .rfb-good>.art>.rfb-item{width:58px;height:58px}R .rfb-good>b{margin-top:7px;min-height:32px}R .rfb-shelf:first-child{padding-top:9px}R [data-login-bonus-list]{max-width:42rem;padding-bottom:10px}R .rfb-daybox{max-height:158px}R .rfb-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}R .rfb-days>div::before{display:none}
-R [data-rfb="friends"] .mh-tab.mh-tab{padding-inline:2px;font-size:11px}R [data-rfb="gift"] .rfb-list{display:flex;align-items:stretch}R .rfb-gift{display:grid;grid-template-columns:minmax(0,1fr) auto}R .rfb-gift>header{grid-column:1/-1;min-height:28px}R .rfb-gift>footer{flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;padding-left:0}R .rfb-gift>footer>small{order:2}
+@media(max-width:359px){${RF_H} [data-rfb="friends"] .mh-tab.mh-tab{padding-inline:2px;font-size:11px;letter-spacing:-.03em}${RF_H} [data-profile-looks] .mhg-seg.mhg-seg>button{padding-inline:0;letter-spacing:-.06em}${RF_H} [data-profile-looks] .mhg-tap b{letter-spacing:-.06em}${RF_H} [data-profile-looks] .mhg-tap{padding-inline:4px}${RF_H} [data-profile-looks] .mhg-tap>span{gap:4px}${RF_H} [data-profile-looks] .mhg-tap>span>.h-11{width:32px;height:32px}.rfb-who>span{word-break:auto-phrase;letter-spacing:-.03em}.rfb-person .rfb-fav{width:40px}.rfb-fav>img{width:44px}.rfb-who>b{font-size:13px}.rfb-face{width:50px;height:50px}.rfb-face>*{transform:scale(.83)}.rfb-album .photos .rfb-photo{width:52px}.rfb-me-face{width:104px;height:104px}.rfb-me-name>button>b{font-size:18px}.rfb-purse{grid-template-columns:1.2fr 1fr .9fr}.rfb-purse i{display:none}.rfb-purse>span{grid-template-columns:minmax(0,1fr);padding-inline:5px 2px}.rfb-purse b{font-size:13px}.rfb-medals b{font-size:13px}.rfb-mode{padding-inline:4px 5px}.rfb-mode>b{font-size:12px}.rfb-mode>.num strong{font-size:16px}.rfb-mode>.num small{letter-spacing:-.04em}.rfb-round{width:70px}.rfb-round>.rfb-disc{--d:58px}.rfb-pal-card>.stand{right:0}.rfb-pals>button>:first-child{transform:scale(.88)}.rfb-stage>.in{min-height:104px;width:66%;gap:5px;padding-left:8px}${RF_H} .rfb-stage .mhg-plate.mhg-plate{font-size:13px}.rfb-stage>.who{height:96%}.rfb-quest{grid-template-columns:66px minmax(0,1fr);column-gap:7px;padding-inline:4px 8px}.rfb-quest .rfb-disc{--d:52px}${RF_H} .rfb-gift .mhg-plate.mhg-plate{min-width:80px;font-size:13px}${RF_H} .rfb-stage.slim .mhg-plate.mhg-plate{font-size:12px;letter-spacing:-.06em}${RF_H} .rfb-stage.slim .mhg-plate.thin.thin{font-size:11px}.rfb-good{padding-inline:6px}}
+${rfLand(`R .rfb-stage{width:calc(100% - 14px);margin:6px auto 8px}R .rfb-stage>.in{min-height:0;gap:4px;padding-block:6px;width:72%}R .rfb-dots{display:none}R .rfb-stage .rfb-big b{font-size:22px}R .rfb-stage .mhg-plate.mhg-plate{min-height:44px;margin-bottom:5px;font-size:13px}R .rfb-gift .mhg-plate.mhg-plate{min-width:88px;font-size:13px}R [data-rfb="items"]::after{content:"";grid-column:1;grid-row:4/-1;align-self:stretch;min-height:60px;border-radius:12px;background:linear-gradient(#0000 60%,#0a1512b3),url("images/home-refresh/home/gift-stage.webp") 60% 60%/cover;box-shadow:0 0 0 2px #e0ad45,0 0 0 5px #6f857a,0 0 0 6.5px #0a0d0c;margin:8px 8px 10px}R .rfb-list{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px;padding-top:9px}R .rfb-list>:not(article){grid-column:1/-1}R .rfb-quest{height:100%;padding-block:6px}R .rfb-quest .mhg-plate.mhg-plate{min-width:88px;padding-inline:8px;font-size:13px}R .rfb-quest .rfb-goal{gap:4px}R .rfb-shelf{max-width:none}R .rfb-good{padding-bottom:3px}R .rfb-shelf>.goods{grid-template-columns:repeat(3,minmax(0,1fr))}R .rfb-good{background:radial-gradient(60% 50px at 50% 34px,#ffe2a357,#0000),linear-gradient(#060c0a 0,#14241e 64px,#0b1714a6 64px) no-repeat}R .rfb-good::before{top:60px;height:10px}R .rfb-good>.art{height:65px}R .rfb-good>.art>.rfb-item{width:52px!important;height:52px!important}R .rfb-stage.slim .mhg-plate.mhg-plate{font-size:12px;letter-spacing:-.06em}R .rfb-stage.slim .mhg-plate.thin.thin{font-size:10px}R .rfb-stage.slim>.in{width:84%;gap:3px}R .rfb-good>b{margin-top:7px;min-height:32px}R .rfb-shelf:first-child{padding-top:9px}R [data-login-bonus-list]{max-width:42rem;padding-bottom:10px}R .rfb-daybox{max-height:158px}R .rfb-days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}R .rfb-days>div::before{display:none}
+R [data-rfb="friends"] .mh-tab.mh-tab{padding-inline:2px;font-size:11px}R [data-rfb="gift"] .rfb-list{display:flex;align-items:stretch}
 R .rfb-me{display:grid;max-width:none;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:0 12px;padding-top:10px}R .rfb-me-card{grid-row:1/4;margin:3px 5px 14px 7px}R .rfb-me-stage{height:148px}R .rfb-me-card>.bg{height:156px}R .rfb-me-face{width:92px;height:92px;margin-top:0}R .rfb-me-mon{padding-bottom:38px}R .rfb-me-mon .mon{height:110px}R .rfb-me-name{margin-top:4px}R .rfb-me-name>button>b{font-size:17px}R .rfb-me-name>button{min-height:44px}R .rfb-me-name>.lv strong{font-size:21px}R .rfb-purse{grid-column:2;grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:9px}R .rfb-purse i{display:none}R .rfb-purse>span{grid-template-columns:minmax(0,1fr);padding:4px 3px 4px 6px}R .rfb-purse b{font-size:12px}R .rfb-medals{grid-column:2;grid-row:2;margin-bottom:10px}R .rfb-medals .rfb-disc{--d:46px}R .rfb-medals .rfb-disc>*{transform:scale(.74)}R .rfb-medals small{margin-top:6px}R .rfb-medals b{font-size:12px}R .rfb-doors{grid-column:2;grid-row:3;gap:8px 4px}R .rfb-door{height:84px}R .rfb-door>.art{width:44px;height:44px;top:3px}R .rfb-door>.stand{height:190px;clip-path:inset(0 0 100px 0)}R .rfb-door b{font-size:14px}R .rfb-round{width:58px}R .rfb-round>.rfb-disc{--d:52px}R .rfb-round>.rfb-disc>*{transform:scale(.8)}R .rfb-round>b{font-size:11px}R .rfb-round>small{font-size:10px}R .rfb-deck{grid-column:1/-1}
 R [data-rfb="profile"]::after{content:"";grid-column:1;grid-row:4/-1;align-self:stretch;min-height:50px;border-radius:12px;background:linear-gradient(#0000 60%,#0a1512b3),url("images/home-refresh/home/profile-stage.webp") 80% 50%/cover;box-shadow:0 0 0 2px #e0ad45,0 0 0 5px #6f857a,0 0 0 6.5px #0a0d0c;margin:8px 8px 10px}
 R [data-rfb="friends"] [data-friend-row]{min-height:70px}R .rfb-album [data-event-replay-genre]{min-height:118px}R [data-friends-profile] .mh-screen-head h2{font-size:13px;letter-spacing:-.02em}R .rfb-album.rfb-album{max-width:42rem;padding:12px}R .rfb-album [data-event-replay-genres]{grid-template-columns:repeat(4,minmax(0,1fr))}R .rfb-album :is([data-event-replay-groups],[data-event-replay-genre-list],[data-event-replay-episodes]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px}R .rfb-album :is([data-event-replay-groups],[data-event-replay-genre-list],[data-event-replay-episodes])>*{margin-top:0}R .rfb-pal{max-width:none;padding-top:8px}R .rfb-modes{grid-template-columns:repeat(3,minmax(0,1fr))}R .rfb-mode.wide{grid-column:auto}R .rfb-mode>.num strong{font-size:16px}R .rfb-pals{grid-template-columns:repeat(8,minmax(0,1fr))}R .rfb-pals>button>:first-child{transform:scale(.86)}R .rfb-pals small{display:none}`)}

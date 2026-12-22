@@ -21,6 +21,8 @@ const LIST = [
   ['settings-desk', '@home-refresh/settings-desk.webp', 180, [435, 2, 585, 240]], // 設定の頭の絵(窓・灯り・台・人物の所だけ。左の暗い壁は切る)
   // B組の舞台(ミッション・ギフトの頭): 画面では高さ約130px
   ['missions-stage', '@home-refresh/missions-scene.webp', 150], ['kiki-stage', '@home-refresh/kiki-missions.webp', 210], ['gift-stage', 'home-refresh/scenes/management.webp', 200], ['golem-stage', '@home-refresh/golem-gift.webp', 210], ['profile-stage', '@home-refresh/profile-scene.webp', 200],
+  // プロフィールの石碑と2つの看板: 枠に見える所だけを切る
+  ['profile-card', '@home-refresh/profile-scene.webp', 200, [254, 0, 597, 340]], ['door-records', '@home-refresh/battle-scene.webp', 180, [0, 86, 312, 217]], ['door-assistant', '@home-refresh/success-scene.webp', 180, [0, 9, 482, 335]],
   ['mission', '@home-refresh/mission.webp', 96], ['gift', '@home-refresh/gift.webp', 96],
 ];
 (async () => {
