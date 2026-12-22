@@ -91,7 +91,9 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
       await s.page.waitForFunction(() => window.__go, null, { timeout: 600000, polling: 30 });
       await costStart(0);
     }
-    if (cost) { await s.wait(5000); const m = await metrics(); console.log(JSON.stringify({ side, scene, cpuMs: Math.round((m.TaskDuration - s.m0.TaskDuration) * 1000), layout: Math.round((m.LayoutDuration + m.RecalcStyleDuration - s.m0.LayoutDuration - s.m0.RecalcStyleDuration) * 1000), heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(1) })); }
+    // COST_FROM=<ミリ秒> … 押してからその時間がたった後の5秒を測る(札が消えたあと、元の重さへ戻るか)。JS のメモリは、片づけてから読む
+    if (cost && process.env.COST_FROM) { await s.wait(Number(process.env.COST_FROM)); await cdp.send('HeapProfiler.collectGarbage'); s.m0 = await metrics(); s.left = await s.page.evaluate(() => document.querySelectorAll('.rwf').length + document.getAnimations().filter((x) => x.effect && x.effect.target && x.effect.target.closest('.rwf')).length); }
+    if (cost) { await s.wait(5000); const m = await metrics(); console.log(JSON.stringify({ side, scene, from: Number(process.env.COST_FROM) || 0, left: s.left, cpuMs: Math.round((m.TaskDuration - s.m0.TaskDuration) * 1000), layout: Math.round((m.LayoutDuration + m.RecalcStyleDuration - s.m0.LayoutDuration - s.m0.RecalcStyleDuration) * 1000), heapMB: +(m.JSHeapUsedSize / 1048576).toFixed(1) })); }
     else if (still) { await s.wait(Number(process.env.STILL_MS) || 3600); await s.page.screenshot({ path: outPath }); } else {
       let t = 0, n = 0;
       while (t < LONG[scene]) { t = await s.page.evaluate(() => { window.__slowCss(); return window.__at(); }); await s.page.screenshot({ path: path.join(outPath, `${String(Math.round(t)).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 92 }); n += 1; }

@@ -1,5 +1,5 @@
 // ==================== もらう・達成した・買った瞬間の演出(2026-12-22 社長「この形で広げる」) ====================
-// 素材は全画面の一新の円盤石(42-refresh-stone.jsx)。印 homeRefreshOn() が入の端末だけで動く。型と場面の一覧: docs/progress/reward-fx-2026-12-22/README.md
+// 素材は全画面の一新の石(42-refresh-stone.jsx)と、ゲームの円盤石の絵(images/disc-icons/disc-stone-base.PNG の写し・社長 2026-12-22)。印 homeRefreshOn() が入の端末だけで動く。型と場面の一覧: docs/progress/reward-fx-2026-12-22/README.md
 //   ふつう   rewardFxCard({ title, rows }) … 石の札が下りて、もらった物が並ぶ。ひとりでに消える・下の画面は押せるまま・札を押せばすぐ消える
 //   うれしい RewardFxHappy … 円盤石が回り、刻みが灯って数字が替わる。押せば閉じる
 //   特別     RewardFxSpecial … 円盤石が降りて割れ、光の中から主役が立つ。押せば最後の形へ・「つぎへ」で閉じる
@@ -9,7 +9,7 @@ const rewardFxOn = () => typeof homeRefreshOn === 'function' && homeRefreshOn();
 const REWARD_FX_MARKS = [[/ダイヤ/, 'gem'], [/プシュケー/, 'shine'], [/セッション/, 'mic'], [/チケット|券/, 'ticket'], [/ビート/, 'note'], [/染色/, 'water'], [/たね/, 'grow'], [/絆/, 'bond'], [/ブリーダー/, 'crown'], [/フレーム/, 'star']];
 const rewardFxMarkOf = (name) => (REWARD_FX_MARKS.find(([re]) => re.test(name)) || [0, 'gift'])[1];
 // 昔からある報酬は品物の id でなく種類で入っているので、画面に出す名前から品物の刻印を引く
-const REWARD_FX_ITEM_NAMES = Object.freeze({ 'ダイヤ': 'diamond_300', '虹のプシュケー': 'rainbow_psyche', '染色もどき': 'dye_mock', '勇者の証': 'hero_proof', '勇者の証片': 'hero_proof_shard' });
+const REWARD_FX_ITEM_NAMES = Object.freeze({ 'ダイヤ': 'diamond_300', '虹のプシュケー': 'rainbow_psyche', '染色もどき': 'dye_mock', '勇者の証': 'hero_proof', '勇者の証片': 'hero_proof_shard', '虹の超越の実': 'transcend_fruit_rainbow', 'ビートP': 'beatPoint', 'ブリーダーP': 'breederPoint', 'カードパック券': 'cardPackTicket' });
 const rewardFxItemIdOf = (name) => REWARD_FX_ITEM_NAMES[name] || (BREEDER_MARKET_ITEMS.find((x) => x && x.name === name) || {}).id || '';
 // ギフトの報酬1つ → 札の1行(名前と数は、窓に出していた文 giftRewardText と同じ物から取る)
 const rewardFxGiftRow = (reward) => {
@@ -80,7 +80,7 @@ const rewardFxCss = () => `
 .rwf-row small span{white-space:nowrap}
 .rwf-rows.few{grid-template-columns:minmax(0,1fr)}
 .rwf-rows.few .rwf-row{min-height:66px;gap:14px;padding:8px 14px}
-.rwf-rows.few .pic{width:52px}
+.rwf-rows.few .pic{width:60px}
 .rwf-rows.few .txt{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rwf-rows.few small{font-size:16px}
 .rwf-rows.few b{flex:none;font-size:22px}
@@ -91,7 +91,7 @@ const rewardFxCss = () => `
 .rwf-veil{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 42%,#10251fd9,#050b09f2);animation:rwfOn .18s both}
 .rwf-disc{position:relative;flex:none;width:var(--s);height:var(--s)}
 .rwf-disc>*{position:absolute;inset:0}
-.rwf-disc .face{border-radius:50%;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;filter:drop-shadow(0 10px 10px #000c)}
+.rwf-disc .face{border-radius:50%;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;filter:drop-shadow(0 10px 10px #000c)}
 .rwf-disc .glow{inset:-24%;border-radius:50%;background:radial-gradient(closest-side,#0000 56%,var(--g,#ffc64a) 68%,#0000 100%);opacity:0}
 .rwf-disc svg{width:100%;height:100%;overflow:visible}
 .rwf-disc .dim path{stroke:#1a1c1b;stroke-width:3.4;stroke-linecap:round;opacity:.75}
@@ -138,7 +138,7 @@ const rewardFxCss = () => `
 .rwf.special .fl{inset:auto;left:-15%;bottom:-24%;width:130%;height:34%;border-radius:50%;border:4px solid #fff0b4;--to:1.7;animation:rwfRing .8s 1.46s ease-out both}.rwf.special .fl+.fl{border-width:2px;--to:2.3;animation-delay:1.62s}
 .rwf.special .crack path{fill:none;stroke:#ffe49a;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:rwfOn .1s var(--d) both}
 .rwf.special .whole{animation:rwfOff .01s 1.36s both}
-.rwf.special .wedge{background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;clip-path:var(--p);opacity:0;animation:rwfWedge var(--t) 1.36s cubic-bezier(.15,.7,.5,1) both}
+.rwf.special .wedge{background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;clip-path:var(--p);opacity:0;animation:rwfWedge var(--t) 1.36s cubic-bezier(.15,.7,.5,1) both}
 .rwf.special .core{border-radius:50%;background:radial-gradient(circle at 50% 44%,#fff6d2,#ffd257 34%,#c9831c 68%,#6b430f);box-shadow:inset 0 0 0 5px #fff3c0a8,inset 0 0 0 9px #8a5a18;animation:rwfOn .1s 1.34s both}
 .rwf.special .core::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--rf-st,none) 0 0/300px;opacity:.55}
 .rwf.special .glow{animation:rwfOn .4s 1.36s both}
@@ -148,10 +148,10 @@ const rewardFxCss = () => `
 .rwf.special .mon{inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
 .rwf.special .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 .rwf.special .base{inset:auto;left:-14%;bottom:-17%;width:128%;height:34%;animation:rwfStand .3s 1.4s ease-out both}
-.rwf.special .base>i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#0000 44%,#000a),url("images/disc-icons/stone-base.png") 50% 50%/112% 114% no-repeat;box-shadow:0 calc(var(--s)*.055) 0 #4d4137,0 calc(var(--s)*.062) 0 2px #0a0d0c,0 calc(var(--s)*.1) 16px 4px #000b,inset 0 3px 0 #ffe49a8c}
-.rwf.special .base>b{position:absolute;width:var(--z);height:calc(var(--z)*.8);clip-path:var(--p);background:linear-gradient(#fff3,#0006),url("images/disc-icons/stone-base.png") var(--bx) var(--by)/220px}
+.rwf.special .base>i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#0000 44%,#000a),url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% 102% no-repeat;box-shadow:0 calc(var(--s)*.055) 0 #4a3329,0 calc(var(--s)*.062) 0 2px #0a0d0c,0 calc(var(--s)*.1) 16px 4px #000b,inset 0 3px 0 #ffe49a8c}
+.rwf.special .base>b{position:absolute;width:var(--z);height:calc(var(--z)*.8);clip-path:var(--p);background:linear-gradient(#fff3,#0006),url("images/home-refresh/ui/disc-large.webp") var(--bx) var(--by)/220px}
 .rwf.special .bit{inset:auto;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*1.3);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%);background:linear-gradient(#fff3c0,#c98a22);animation:rwfBit var(--t) var(--d) cubic-bezier(.1,.7,.4,1) both}
-.rwf.special .bit.st{clip-path:var(--p);background:url("images/disc-icons/stone-base.png") var(--bx) var(--by)/220px;height:calc(var(--z)*.86);animation-name:rwfRock}
+.rwf.special .bit.st{clip-path:var(--p);background:url("images/home-refresh/ui/disc-large.webp") var(--bx) var(--by)/220px;height:calc(var(--z)*.86);animation-name:rwfRock}
 .rwf.special .mote{inset:auto;left:var(--x);bottom:var(--y);width:5px;height:5px;border-radius:50%;background:#ffe49a;animation:rwfMote var(--t) var(--d) ease-out infinite both}
 .rwf.special .head{z-index:2;min-width:270px;max-width:100%;margin-top:26px;animation:rwfSet .18s 1.86s ease-out both}
 .rwf.special .head::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(90deg,#fff0,#ffffffc0,#fff0);animation:rwfGleam .6s 2.08s ease-out both}
@@ -181,7 +181,7 @@ ${RF_P}.mh-ph-bg.mh-ph-bg::before,${RF_P}.mh-ph-bg.mh-ph-bg::after{display:none}
 ${RF_P} .mh-ph-panel.mh-ph-panel{border:3px solid transparent!important;background:${rfStone('#35554a', 60, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 10px 14px #0009!important}
 ${RF_P} .mh-ph-cell.mh-ph-cell{border:0;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e!important}
 ${RF_P} .mh-ph-plate.mh-ph-plate{border:2px solid transparent;border-radius:9px;color:#fff3cf;font-size:13px;letter-spacing:.04em;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c}
-${RF_P} .mh-ph-rune.mh-ph-rune{width:214px;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/disc-icons/stone-base.png") 50% 50%/112% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
+${RF_P} .mh-ph-rune.mh-ph-rune{width:214px;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
 ${RF_P} .mh-ph-rune.mh-ph-rune::before,${RF_P} .mh-ph-rune.mh-ph-rune::after{display:none}
 ${RF_P} .mh-ph-floor.mh-ph-floor{display:none}
 ${RF_P} .mh-ph-cell :is(.text-\\[8px\\],.text-\\[9px\\]){font-size:11px;line-height:1.35;color:#cfe0d6}
@@ -202,12 +202,11 @@ ${RF_X} [data-assistant-partner-fx] :is([data-assistant-partner-choose],[data-as
 ${RF_X} [data-assistant-partner-fx] [data-assistant-partner-choose]{color:#2f1b02!important;background:${rfStone('#e2b048', 20, 70)}!important;text-shadow:0 1px 0 #fff6}
 ${RF_X} [data-assistant-partner-fx] :is(.border-slate-700,[data-assistant-partner-line]){border:0!important;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e}
 ${RF_X} [data-assistant-partner-fx] .border-slate-700{min-height:44px;font-size:13px}
-/* 起動時のログインボーナスの窓(外側・今日もらった物・これからの日の行の地。7日の一覧の並びと字には当てない) */
+/* 起動時のログインボーナスの窓(外側と今日もらった物だけ。7日の一覧の中身は 42-refresh-b の決まり) */
 ${RF_X} [data-login-bonus-popup].bg-slate-950{border:3px solid transparent;background:${rfStone('#3a5a4e', 40, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 16px 26px #000b;animation:rwfDrop .26s cubic-bezier(.3,.7,.3,1) both}
 ${RF_X} [data-login-bonus-popup]>div:first-child{border-color:#e0ad45;background:${rfStone('#2f5247', 60, 0, '#0000')}}
 ${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{border:0;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e;animation:rwfSet .16s .2s ease-out both}
 ${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div{animation-delay:.26s}${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div+div+div{animation-delay:.32s}
-${RF_X} [data-login-bonus-popup] [data-login-bonus-phase="next"]{border-color:#47574f;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000}
 @media(prefers-reduced-motion:reduce){${RF_X} [data-login-bonus-popup],${RF_X} [data-login-bonus-popup]>div:nth-child(2)>div{animation:none!important}}
 /* 上がる値の札・カード(44-growth-fx.jsx)も石に */
 ${RF_X} .mh-gfx-chip.mh-gfx-chip{border:2px solid transparent;background:${rfStone('#2f4d43', 30, 0)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 6px #0009}
@@ -229,11 +228,10 @@ const rewardFxStill = () => growthFxLevelOf(REWARD_FX_STORE.load) === 'minimal';
 // 長い名前は、言葉の切れ目(「スキップ」と「チケット」)でだけ折る
 const rewardFxName = (name) => { const m = /^(スキップ)(チケット.*)$/.exec(name); return m ? <><span>{m[1]}</span><wbr/><span>{m[2]}</span></> : jaWrap(name); };
 
-// 品物は、どれも石の刻印で出す。品物の刻印(41-item-marks.jsx)が無い物は、同じ石に印(GAME_MARKS)を彫る
-const RewardFxSeal = ({ row }) => {
-  if (itemMarkOf(row.itemId)) return <ItemSeal id={row.itemId} className="is-row"/>;
-  const m = GAME_MARKS[row.mark || rewardFxMarkOf(row.name)] || GAME_MARKS.gift;
-  return <span className="mhr-item is-row" style={{ '--g': m[1] }} aria-hidden="true"><svg className="mh-mark" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: m[2] }}/></span>;
+// 品物の絵は、立体の作り込んだ絵(41-item-marks.jsx の ItemSeal)。品物でない物(記録・フレンドなど)は印(GAME_MARKS)
+const RewardFxSeal = ({ row, big = false }) => {
+  const id = [row.itemId, row.type, rewardFxItemIdOf(row.name)].find((x) => x && itemMarkOf(x));
+  return id ? <ItemSeal id={id} className={big ? 'is-head' : 'is-row'}/> : <GameMark id={row.mark || rewardFxMarkOf(row.name)} size={big ? 44 : 34}/>;
 };
 const RewardFxCardView = ({ card }) => {
   const [bye, setBye] = useState(false);
@@ -250,7 +248,7 @@ const RewardFxCardView = ({ card }) => {
         <h3>{card.title}</h3>
         <div className={`rwf-rows${rows.length <= 4 ? ' few' : ''}`} data-n={rows.length}>{rows.map((r, i) => (
           <div key={i} className="rwf-row" data-reward-fx-row style={{ '--i': i }}>
-            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || <RewardFxSeal row={r}/>}</span>
+            <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || <RewardFxSeal row={r} big={rows.length <= 4}/>}</span>
             <span className="txt"><small style={JA_WRAP_STYLE}>{rewardFxName(r.name)}</small>{r.amount && <b className={String(r.amount).length > 9 ? 'long' : ''}>{r.amount}</b>}</span>
           </div>))}</div>
       </div>
