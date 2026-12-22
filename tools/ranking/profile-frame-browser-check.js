@@ -257,8 +257,9 @@ async function run() {
   // 32pxで消えてしまわないこと(アイコンの外へ出る幅)を、実寸で見張る。
   // 2026-10-21 社長「フレームのサイズ感微妙？」から、一覧の枠は枠ごと外側の四角(32px)に収める(ProfileAvatar の fit)。
   //   中のアイコンが約27pxになるので、輪の出る幅は 1.4px 以上を見る(前は 32px のアイコンで 1.5px 以上)。輪の外形が四角に収まることも見る
-  check('小さいランキングアイコンでも枠が見え(1.4px以上出る)、枠ごと外側の四角に収まる',
-    rankFrames.length > 0 && rankFrames.every(f => f.box <= 40 && f.out >= 1.4 && f.fits),
+  // 2026-12-20 社長「けっこうスペースあいてるから」で、ブリーダーLv・絆Lv・総合力の一覧のアイコンだけ 44px(w-11)に大きくした。四角の上限も 44px
+  check('ランキングアイコンでも枠が見え(1.4px以上出る)、枠ごと外側の四角に収まる',
+    rankFrames.length > 0 && rankFrames.every(f => f.box <= 44 && f.out >= 1.4 && f.fits),
     rankFrames.map(f => `四角${f.box}px・アイコン${f.parent}px/+${f.out}${f.fits ? '' : '・はみ出す'}`).join(' '));
   check('iPhone縦画面で横にはみ出さない',
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),

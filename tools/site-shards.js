@@ -30,5 +30,13 @@ function compare(dir,n) {
   assert.ok(Number.isSafeInteger(bytes) && total===bytes,'配信一覧の合計容量が一致しません');
   console.log('配信一覧 '+n+'台が一致',createHash('sha256').update(expected).digest('hex'));
 }
-module.exports={compare};
-if (require.main===module) compare(process.argv[2],4);
+// 休みの台(文書だけの変更)は照合表を出さない。何台回したかは、台の結果の印から決める
+function running(dir,total) {
+  const idle = fs.readdirSync(dir).filter(f=>/^wide-checks-shard-\d+\.json$/.test(f))
+    .map(f=>JSON.parse(fs.readFileSync(path.join(dir,f))).idle).filter(Boolean);
+  assert.ok(idle.length<total,'照合する台がありません');
+  assert.ok(idle.every(x=>x.of===total-idle.length),'休みの台の印が合いません');
+  return total-idle.length;
+}
+module.exports={compare,running};
+if (require.main===module) compare(process.argv[2],running(process.argv[2],4));

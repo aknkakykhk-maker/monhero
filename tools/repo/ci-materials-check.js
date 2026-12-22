@@ -19,7 +19,7 @@ const ck = (name, list) => { console.log(`${list.length ? 'NG' : 'OK'}: ${name}$
 
 const lines = read(LIST).split('\n').filter(l => l && !l.startsWith('#'));
 const drops = lines.filter(l => l.startsWith('!')).map(l => l.slice(1));
-const FORM = /^\/(docs\/(?:progress|reference|promo)|tools\/art-sources\/([\w.-]+))\/\*\*\/\*\.(\*|[a-z0-9]+)$/;
+const FORM = /^\/(docs\/(?:progress|reference|promo)|tools\/art-sources\/([\w.-]+)|tools\/art-sources\/\*\/received)\/\*\*\/\*\.(\*|[A-Za-z0-9]+)$/;
 ck('外す行は、資料のフォルダを名指しする形だけ', [...(lines[0] === '/*' ? [] : ['1行目は /*']), ...drops.filter(l => !FORM.test(l) || (l.startsWith('/docs/') && !MEDIA.test(l)))]);
 
 // 当てはめるのは git 自身
@@ -47,14 +47,16 @@ function add(f) {
 }
 for (const [, list] of discoverAreas()) for (const c of list) add('tools/' + c.split(' ')[0]);
 const folders = [...new Set(drops.map(l => (FORM.exec(l) || [])[2]).filter(n => n && n !== 'se-library'))];
+// 1段下の received。外れたファイルのある所を全部、置き場の名前で見る
+for (const f of omitted) { const m = /^tools\/art-sources\/([\w.-]+)\/received\//.exec(f); if (m && !folders.includes(m[1]) && !folders.includes(m[1] + '/received')) folders.push(m[1] + '/received'); }
 // 作る道具・配る絵の同じ名前のフォルダは、原本のフォルダではない
 const names = [];
 for (const [f, text] of sources) for (const d of folders) {
-  const re = new RegExp(`art-sources['"]?\\s*[,/]\\s*['"]?${d.replace(/[.]/g, '\\.')}(?![\\w-])`);
+  const re = new RegExp(`art-sources['"]?\\s*[,/]\\s*['"]?${d.replace(/[.]/g, '\\.').replace('/', `['"]?\\s*[,/]\\s*['"]?`)}(?![\\w-])`);
   if (re.test(text)) names.push(`${f} が ${d} を読む`);
 }
 // 検査から起動されない書き出しの道具。検査は、これらの関数だけを借りる
-const WRITERS = new Set(['tools/image/prepare-bq-enemy-art.js', 'tools/battle/xmas-novel-sound-make.js', 'tools/art/beat-quest-armor-cut.py', 'tools/art/beat-quest-weapon-cut.py']);
+const WRITERS = new Set(['tools/image/prepare-bq-enemy-art.js', 'tools/battle/xmas-novel-sound-make.js', 'tools/art/beat-quest-armor-cut.py', 'tools/art/beat-quest-weapon-cut.py', 'tools/art/kiki-ribbon-cut.py']);
 ck(`外したフォルダを検査が読んでいない(検査と道具 ${sources.size} 本)`, names.filter(n => !WRITERS.has(n.split(' ')[0])));
 const literal = [];
 for (const [f, text] of sources) for (const m of text.matchAll(/(?:docs|tools\/art-sources)\/[^\s'"`),]+/g)) if (omitted.has(m[0])) literal.push(`${f} が ${m[0]} を読む`);
