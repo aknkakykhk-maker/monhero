@@ -29,7 +29,8 @@
 2. 変更に合う検査: `node tools/run-checks.js --changed --base origin/claude/all-screens-refresh-20261222`(12/22: 450本中 OK 448。NG は `monster-ko-check`(親で直し済み)と `assistant-art-scenes-check`(横568で音の時刻が重なるエラー1件。前の回は OK・原因は未確認))
 3. 済み: 対戦の音(`se-cb-*` 28本・`se-bt2-*`・`SeKit`)と、当たりの音・数字を絵の当たる瞬間(`.hit`)にそろえる直し(動画 G17・G18)。鳴らし分けは 42-refresh-g.jsx の `refreshCardHitSe`・`refreshCardSe`。時刻は `node tools/card/card-se-record.js <出力.mp4> [--moves]` で測る
    済み: 台詞・記録・「したこと」の札の重なり(G20)。`node tools/card/card-refresh-shoot.js <出力> --only cutline --sizes tate,s320,yoko,s568` で毎回同じ場面を作って測る
-   待ち: 戦い方の剣・盾・電池・渦の絵文字は、`CARD_TACTIC_ICON_READY` が入(ぽっけの絵が届いてフダエくんが入れる)になると戦術カードのアイコンに替わる。届いたら写真で確かめる
+   済み: 戦い方のアイコン(G21)・立ち絵を体の真ん中に・ビートPの玉(G22)
+   残り: 対戦前の VS の画面(`83` の `CardVsIntro`)が古い赤と青の地のまま。引き継ぎは `docs/progress/handoff/card-2026-12-23.md`
 4. 重さ: 図鑑 +5%・オプション +10% ほど、開いた時の CPU が本番より多い(縦390・3回の中央値。本番側も測るたびに2〜3割揺れる)。JS のメモリは +0.5MB
 5. どの検査でも新しい見た目で回せる: `NODE_OPTIONS="--require $PWD/tools/boot/refresh-preload.js" node tools/card/<検査>.js`
 
