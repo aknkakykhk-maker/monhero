@@ -120,7 +120,9 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const own = [], move = (e, f, o) => { if (!e) return; const a = e.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); };
   host.appendChild(G.box); G.box.style.visibility = ''; S.wh = [W, H];
   const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => e.remove()); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
-  const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: tech, time, slotIndex: key, me: battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors }), T, hit: time.hit, rate: 1, mute: true, at };
+  // 残像の絵。物語の敵は、種族の絵と違う姿で出る子がいるので、いま画面に出ている絵から作る
+  const ghost = !ally && r.actor('enemy', foeImg, 384) ? 'enemy' : battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors });
+  const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: tech, time, slotIndex: key, me: ghost, T, hit: time.hit, rate: 1, mute: true, at };
   let se = null; try { se = S.start(plan); } catch (e) { se = null; } if (!se) { undo(); park(); root.classList.remove('bqx'); return null; }
   const full = ko ? 2850 : Math.max(1500, Math.min(2050, time.hit + (unique ? 1050 : 900))), hit = time.hit, end = Math.max(hit + (ko ? 1500 : 640), full - Math.min(400, G.waited)); G.waited = 0; // 用意を待った分は、終わりの余韻から引く(1手の長さを今までより延ばさない)
   const fx = (tb.x / W) * 100, fy = (tb.y / H) * 100, what = beatQuestFxWhat(kind.act, tech), wave = !ally && all, boom = hit + 470, late = performance.now() - born;
