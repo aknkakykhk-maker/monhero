@@ -28,7 +28,7 @@ const battleFxBoostActTime = ({ act, skill, unique, crit }, T) => {
 // 組み立てが使う道具。見本の canvas 2D 風の書き方(drawImage など)を、24-battle-fx-boost-gl.jsx の描き方へつなぐ
 const battleFxBoostActKit = () => {
   const { cl, env, noise, rnd } = BFB, X = {}, PV = {};
-  const K = { X, PV, env, noise, r: null, rec: null, ghost: null, H0: 62 };
+  const K = { X, PV, env, noise, r: null, rec: null, ghost: null, H0: 62, fit: () => 1 };
   const c = K.c = {
     globalAlpha: 1, add: 0,
     save() { if (K.r) { K.r.save(); } stack.push(c.globalAlpha); }, restore() { if (K.r) K.r.restore(); c.globalAlpha = stack.pop(); },
@@ -63,7 +63,7 @@ const battleFxBoostActKit = () => {
   K.body = (im, p, a, mid) => {
     if (K.rec) { if (a >= 1) K.rec.me = { ...p, mid }; else if (!K.lite) K.rec.ink = K.rec.ink || !!K.ghost; return; }
     if (a >= 1 || !K.ghost || K.lite) return;
-    const r = K.r; r.save(); r.alpha = a; r.translate(p.x, p.y - (mid ? p.s / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * (r.mirror ? -1 : 1), p.sy == null ? 1 : p.sy); r.draw(K.ghost, -p.s / 2, mid ? -p.s / 2 : -p.s * 0.96, p.s, p.s); r.restore();
+    const r = K.r, s = p.s * K.fit(p); r.save(); r.alpha = a; r.translate(p.x, p.y - (mid ? s / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * (r.mirror ? -1 : 1), p.sy == null ? 1 : p.sy); r.draw(K.ghost, -s / 2, mid ? -s / 2 : -s * 0.96, s, s); r.restore();
   };
   // 影は、その子の分(1つ目)だけを画面の部品で出す。敵の影は画面にもうある
   K.shadow = (x, y, w, a) => { if (K.rec && !K.rec.shadow) K.rec.shadow = { x, y, w, a }; };
@@ -85,9 +85,11 @@ const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo
   const { k, mirror, A, E, w: GW } = geo, fx = recipes[act]({ skill, unique, crit }, A, E), { D, map, real, end } = time, I = fx.I, STEP = 1000 / 30, body = BATTLE_FX_BOOST_ACT_BODY.has(act);
   const warp = (t) => (t > I ? t - Math.min(t - I, fx.stop) * 0.94 : t), at = (t) => { const v = map(t), w = warp(v); return { t: v, w, q: w - I, A, E }; };
   // 組み立ての単位 → 画面の px。左右を返しているときは、場所と傾きだけを返す(絵は返さない)
-  const sgn = mirror ? -1 : 1, H = K.H0 * k, h = { x: A.x, y: A.y + 31 }, n2 = (v) => Math.round(v * 100) / 100, deg = (r) => n2((r || 0) * sgn * 180 / Math.PI), num = (v) => (v == null ? 1 : v);
+  const sgn = mirror ? -1 : 1, H = A.s * k, h = { x: A.x, y: A.y + 31 }, n2 = (v) => Math.round(v * 100) / 100, deg = (r) => n2((r || 0) * sgn * 180 / Math.PI), num = (v) => (v == null ? 1 : v);
+  // 小さい画面(敵の絵も小さい)では、枠の中では今の大きさのまま、敵に近づくほど敵に合う大きさにする
+  const big = A.s / K.H0, far = Math.hypot(E.x - h.x, E.y + 68 - h.y) || 1, fit = (p) => (big > 1.05 ? BFB.lerp(big, 1, BFB.cl(Math.hypot(p.x - h.x, p.y - h.y) / far)) : big);
   // 傾きと伸び縮みの軸は足もと。宙で回る間(mid)だけ体の真ん中。こまの形をそろえて、途中がなめらかにつながるようにする
-  const pose = (p) => { const s = p.s / K.H0, lift = p.mid ? p.s / 2 * k : 0; return `translate(${n2((p.x - h.x) * k * sgn)}px,${n2((p.y - h.y) * k - lift)}px) rotate(${deg(p.r)}deg) scale(${n2(s * num(p.sx))},${n2(s * num(p.sy))}) translateY(${p.mid ? n2(H * 0.46) : 0}px)`; };
+  const pose = (p) => { const m = fit(p), s = p.s / K.H0 * m / big, lift = p.mid ? p.s / 2 * k * m : 0; return `translate(${n2((p.x - h.x) * k * sgn)}px,${n2((p.y - h.y) * k - lift)}px) rotate(${deg(p.r)}deg) scale(${n2(s * num(p.sx))},${n2(s * num(p.sy))}) translateY(${p.mid ? n2(H * 0.46) : 0}px)`; };
   const foeT = (p) => `translate(${n2((p.x || 0) * k * sgn)}px,${n2((p.y || 0) * k)}px) rotate(${deg(p.r)}deg) scale(${n2(num(p.sx))},${n2(num(p.sy))})`;
   const rest = pose({ x: h.x, y: h.y, s: K.H0 }), F = [], ink = [], keep = [K.r, K.lite]; K.r = null; K.lite = false;
   const times = []; for (let t = 0; t < end; t += STEP) times.push(t); times.push(real(I)); times.sort((a, b) => a - b);
@@ -104,7 +106,7 @@ const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo
   }
   K.rec = null; K.r = keep[0]; K.lite = keep[1];
   const spans = []; ink.forEach(([t, on]) => { if (!on) return; const p = spans[spans.length - 1]; if (p && t - p[1] < STEP * 2.5) p[1] = t; else spans.push([t, t]); });
-  return { fx, F, at, real, end, H, STEP, spans };
+  return { fx, F, at, real, end, H, STEP, spans, fit };
 };
 // 空回しの結果を、画面の絵に付けて動かす
 const battleFxBoostActPlay = (sim, plan, els) => {
@@ -119,7 +121,7 @@ const battleFxBoostActPlay = (sim, plan, els) => {
   // 音: 組み立ての表から、いまある録音の音だけを鳴らす
   const timers = fx.se.filter(([, src, g]) => /^audio\//.test(src) && g >= 0.3).map(([t, src]) => setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, Math.max(0, real(t) / plan.rate)));
   return {
-    fx, at, end,
+    fx, at, end, fit: sim.fit,
     // 画面の用意が遅れた分だけ、動きを先へ進める(数字は時計どおりに出るので、遅れたままだと当たる前に数字が出る)。進めるのは120msまで
     lead(late) { const v = BFB.cl(late, 0, 120); if (v > 4) made.forEach((a) => { try { a.currentTime = v; } catch (e) {} }); return performance.now() - v; },
     needs: (t) => spans.some(([a, b]) => t >= a - STEP && t <= b + STEP),
