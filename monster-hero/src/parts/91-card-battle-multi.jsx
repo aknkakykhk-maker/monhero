@@ -1167,7 +1167,8 @@ const CARD_PVP = (() => {
       emit();
       return true;
     },
-    markRewarded: (got) => { if (!s || !s.result) return; set({ result: { ...s.result, rewarded: true, got, rewardAt: s.result.rewardAt || Date.now() } }); tryAgain(); },
+    // match … どの試合のごほうびか。保存がとても遅れて、もう次の試合に移ったあとに返ってきた分は捨てる(次の試合が「渡し終えた」になって、ごほうびが入らなくなる)
+    markRewarded: (got, match = null) => { if (!s || !s.result || (match && match !== s.match)) return; set({ result: { ...s.result, rewarded: true, got, rewardAt: s.result.rewardAt || Date.now() } }); tryAgain(); },
     // 強さの点数へ届ける(確かめが済んだ試合だけ・1試合1回)。2人の届けが合ったときだけ、データベースの関数が点数を動かす
     report: async ({ frame = null } = {}) => {
       if (!frame && s && s.me && s.me.fr) frame = s.me.fr;
@@ -1442,8 +1443,9 @@ const CardPvpLobby = ({ onCupFallback = null, meIcon = null, meFrame = null, dec
     if (r.verify !== 'wait' && typeof cardPvpHistoryRecord === 'function') void cardPvpHistoryRecord(CARD_PVP.get(), { rankable: r.verify !== 'ng' && (rankSend || (typeof window !== 'undefined' && window.__mhCardPvpRankTest === true)) });
     if (r.verify === 'ng') { CARD_PVP.markRewarded(null); return; }
     if (r.verify !== 'ok' && r.verify !== 'skip') return;
+    const match = room.match;
     CARD_PVP.markRewarded({ pending: true });
-    Promise.resolve(rewardRef.current ? rewardRef.current(r) : null).then((got) => CARD_PVP.markRewarded(got)).catch(() => CARD_PVP.markRewarded(null));
+    Promise.resolve(rewardRef.current ? rewardRef.current(r) : null).then((got) => CARD_PVP.markRewarded(got, match)).catch(() => CARD_PVP.markRewarded(null, match));
     // 強さの点数へ届ける(公開後のふつうの入口から遊んだときだけ。検査は window.__mhCardPvpRankTest で通す)
     if (rankSend || (typeof window !== 'undefined' && window.__mhCardPvpRankTest === true)) void CARD_PVP.report();
   }, [room.phase, room.result && room.result.verify]);
