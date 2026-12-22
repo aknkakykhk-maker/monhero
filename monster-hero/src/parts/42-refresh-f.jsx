@@ -1,0 +1,383 @@
+// 全画面の一新 F組: モンヒロビート(演奏のほか)。2026-12-22 社長「Aがいいけどせっかくだし円盤石の模様にしたいね」
+//   考え: 円盤石 = レコード(CD からモンスターを再生できたのが円盤石の始まり)。曲のジャケットの後ろから円盤石がのぞき、ランクを石に刻む。
+//   達成(フルコンボ・ALL EXCELLENT・ALL MARVELOUS)は、縁と彫りの光の色で分かる。
+//   絵は神殿の祭壇の絵から切り出した3枚(tools/image/beat-disc.js)。描き足し・描き直しはしていない。
+// 決まりはどれも html[data-mh-refresh] の内側(公開の印は homeRefreshOn() の1つだけ)。ビートの画面を初めて開いた時に1回だけ head へ入れる。
+// 触らない所: 演奏中の画面(リッタイくん)・一時停止とダンジョン(.mhgx・.mhdg・オチナイくん2)
+const RFB_TIER = Object.freeze({ FULL_COMBO: 'fc', ALL_EXCELLENT: 'ae', ALL_MARVELOUS: 'am', fc: 'fc', ae: 'ae', am: 'am' });
+const RFB_TIER_TEXT = Object.freeze({ fc: 'FULL COMBO', ae: 'ALL EXCELLENT', am: 'ALL MARVELOUS' });
+
+// 円盤石。mini = 一覧の小さい円盤(1枚の絵を使い回す) / 大きい円盤 = 選んだ曲・結果
+//   字は回る石の外に置く(石が回っても、字はいつもまっすぐ)
+const RefreshBeatDisc = ({ mini = false, rank = '', color = '', tier = '', down = false, letter = true }) => {
+  const t = down ? 'ng' : RFB_TIER[tier] || (rank ? 'ok' : 'no');
+  const mark = rank && letter ? <b className={color}><u>{rank}</u></b> : null;
+  if (mini) return <i aria-hidden="true" className="rfb-mini" data-t={t}>{mark}</i>;
+  return <i aria-hidden="true" className="rfb-disc" data-t={t}><i className="rfb-rim"/><i className="rfb-turn"><i className="rfb-face"/><i className="rfb-lit"/></i><i className="rfb-spun"/><i className="rfb-sheen"/>{mark}</i>;
+};
+
+const RFB_DIFF = Object.freeze({ EASY: ['#8feac6', '#2f8f66'], NORMAL: ['#93dcff', '#2f7fb4'], HARD: ['#f8d68b', '#b57a1e'], EXPERT: ['#ff9dba', '#c23a66'], MASTER: ['#ddb4ff', '#7d43bd'], HELL: ['#ff8b9b', '#a51e34'] });
+const refreshBeatSvg = (body) => `url("data:image/svg+xml,${encodeURIComponent(body)}")`;
+// 角を落とした枠だけ(真ん中は抜く)。一時停止・ダンジョンの金具の板(41-game-buttons.jsx の gearPlateSvg)と同じ角の落とし方で、縁を金か鉄にする
+const refreshBeatFrame = ({ rim, under, w = 3, c = 9, T = 5, line = '' }) => {
+  const W = 60, h = W - T;
+  const shape = (i, top) => { const r = W - i, t = top + i, m = top + h - i, k = c - i * 0.6; return `M${i + k} ${t}H${r - k}L${r} ${t + k}V${m - k}L${r - k} ${m}H${i + k}L${i} ${m - k}V${t + k}Z`; };
+  return refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'><defs><linearGradient id='r' x1='0' y1='0' x2='.35' y2='1'><stop offset='0' stop-color='${rim[0]}'/><stop offset='.28' stop-color='${rim[1]}'/><stop offset='.55' stop-color='${rim[2]}'/><stop offset='.72' stop-color='${rim[3]}'/><stop offset='1' stop-color='${rim[2]}'/></linearGradient></defs>${T ? `<path fill-rule='evenodd' d='${shape(0, T)}${shape(w - 0.5, 0)}' fill='${under}'/>` : ''}<path fill-rule='evenodd' d='${shape(0, 0)}${shape(w, 0)}' fill='url(#r)'/><path d='${shape(w + 0.6, 0)}' fill='none' stroke='#05030c' stroke-opacity='.6' stroke-width='1.2'/>${line ? `<path d='${shape(w + 3.2, 0)}' fill='none' stroke='${line}' stroke-width='1'/>` : ''}</svg>`);
+};
+const RFB_MARKS = Object.freeze({
+  play: "<path d='M6 3.5v17l14-8.500z'/>",
+  again: "<path d='M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3l6-4.500L12 1z'/>",
+  back: "<path d='M11 4L3 12l8 8v-5h10V9H11z'/>",
+  random: "<path d='M3 6h4.500l3 4-1.800 2.400L6 9H3zM21 7.500L16.500 3v3H14L6 15H3v3h4.500l8-9h1v3zM21 16.500L16.500 12v3h-1l-2-2.300-1.900 2.300L14 18h2.500v3z'/>",
+  crown: "<path d='M2 7l5 4 5-7 5 7 5-4-2 11H4zM4 20h16v2H4z'/>",
+  note: "<path d='M9 4l11-2v13.500a3.500 3.500 0 1 1-2.500-3.300V7L11.500 8.200v9.300A3.500 3.500 0 1 1 9 14.200z'/>",
+  gear: "<path d='M3 5h9v3H3zM16 5h5v3h-5zM12.500 3h3v7h-3zM3 16h4v3H3zM11 16h10v3H11zM7.500 14h3v7h-3z'/>",
+  turn: "<path d='M2 8.500L8 3v3.500h13v4H8V14zM22 15.500L16 21v-3.500H3v-4h13V10z'/>",
+});
+const RFB_H = 'html[data-mh-refresh]';
+// 横向き(端末を横にした時と、縦横ボタンで回した時の両方)。選び方は「R 」で始める
+const refreshBeatLand = (css, cond = '') => `@media(orientation:landscape)${cond}{${css.replace(/\bR /g, `${RFB_H} `)}}\n${css.replace(/\bR /g, `${RFB_H} [data-mh-view-rotation="true"] `)}`;
+const rfbCut = (c) => `polygon(${c}px 0,calc(100% - ${c}px) 0,100% ${c}px,100% calc(100% - ${c}px),calc(100% - ${c}px) 100%,${c}px 100%,0 calc(100% - ${c}px),0 ${c}px)`;
+const rfbStone = (color, x = 0, y = 0, shade = '#ffffff30,#fff0 26%,#0000 58%,#00000070') => `linear-gradient(180deg,${shade}),var(--rf-st) ${x}px ${y}px/240px,linear-gradient(${color},${color})`;
+// 石の板。kind は枠の種類(gold = 金の縁 / iron = 鉄の縁 / main = 主のボタン / sel = 選んでいる札)
+const RFB_PLATES = { gold: [5, 9], iron: [3, 7], main: [6, 12], sel: [5, 10], key: [4, 8] };
+const rfbPlate = (color, x, y, kind = 'gold') => { const [T, c] = RFB_PLATES[kind]; return `border-style:solid!important;border-color:transparent!important;border-width:0 0 ${T}px!important;border-radius:0!important;background:${rfbStone(color, x, y)}!important;border-image:var(--rfb-${kind}) 20 20 23 20/20px 20px 23px 20px stretch!important;clip-path:${rfbCut(c)};box-shadow:none!important;transform:none!important`; };
+const RFB_CARVE = 'text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d';
+const RFB_INSET = 'linear-gradient(#0e0920,#1a1236)';
+// ランクが刻まれる時に飛ぶ、石のかけら(1つの点の影だけで描く)
+const RFB_CHIPS = [[-46, -40, 1], [-22, -58, 0], [8, -62, 1.5], [40, -50, 0], [62, -24, 1], [66, 10, 0], [54, 40, 1.5], [24, 56, 0], [-10, 60, 1], [-40, 44, 0], [-60, 14, 1], [-58, -14, 0]].map(([x, y, z], i) => `${x}px ${y}px 0 ${z}px ${i % 3 ? '#c98f5c' : '#ffe2a0'}`).join(',');
+const RFB_RAINBOW = 'conic-gradient(#ff8fa0,#ffe08a,#a0f5b0,#8ad2ff,#d0a8ff,#ff8fa0)';
+const rfbMark = (id, size = 18) => `content:""!important;position:static!important;display:block!important;flex:0 0 auto;width:${size}px!important;height:${size}px!important;inset:auto!important;border:0!important;border-radius:0!important;background:currentColor!important;box-shadow:none!important;opacity:.95!important;-webkit-mask:var(--rfm-${id}) center/contain no-repeat;mask:var(--rfm-${id}) center/contain no-repeat`;
+
+// 円盤石そのもの(どの画面でも同じ)
+const refreshBeatDiscCss = () => `
+${RFB_H} .rfb-mini{position:absolute;z-index:0;left:36px;top:50%;width:50px;height:50px;margin-top:-26px;border-radius:50%;background:url('images/home-refresh/ui/disc-mini.webp') 0 0/500% 100% no-repeat;box-shadow:1px 3px 4px #0009;font-style:normal}
+${RFB_H} .rfb-mini[data-t=no]{opacity:.62}${RFB_H} .rfb-mini[data-t=ok]{background-position:25% 0}${RFB_H} .rfb-mini[data-t=fc]{background-position:50% 0}${RFB_H} .rfb-mini[data-t=ae]{background-position:75% 0}${RFB_H} .rfb-mini[data-t=am]{background-position:100% 0}
+${RFB_H} :is(.rfb-mini,.rfb-disc)>b{position:absolute;display:block;text-align:center;font-weight:900;font-style:normal;letter-spacing:-.07em;line-height:1}
+${RFB_H} :is(.rfb-mini,.rfb-disc)>b>u{text-decoration:none;color:color-mix(in srgb,currentColor 80%,#fff)}
+${RFB_H} .rfb-mini>b{right:0;top:50%;width:29px;margin-top:-8.5px;font-size:17px;-webkit-text-stroke:3px #140a1f;paint-order:stroke fill}
+${RFB_H} .rfb-disc{position:absolute;display:block;width:var(--w,126px);height:var(--w,126px);border-radius:50%;box-shadow:0 0 0 1.5px #05030c,4px 6px 10px #000a;font-style:normal}
+${RFB_H} .rfb-disc>i,${RFB_H} .rfb-turn>i{position:absolute;inset:0;display:block;border-radius:50%}
+${RFB_H} .rfb-turn{overflow:hidden}
+${RFB_H} .rfb-face{background:url('images/home-refresh/ui/disc-face.webp') 50% 50%/100% 100%}
+${RFB_H} .rfb-turn::before{content:"";position:absolute;z-index:1;inset:0;opacity:0;background:#140a1f6b}
+${RFB_H} .rfb-lit{z-index:2;opacity:0;background:var(--lit,#ffd65c);-webkit-mask:url('images/home-refresh/ui/disc-carve.webp') 50% 50%/100% 100%;mask:url('images/home-refresh/ui/disc-carve.webp') 50% 50%/100% 100%}
+/* 字の下だけ暗くして、彫りを沈める。達成がある時は面も少し沈め、彫りの光を立てる */
+${RFB_H} .rfb-disc::before{content:"";position:absolute;z-index:1;inset:0;border-radius:50%;background:radial-gradient(circle at var(--lx,76%) var(--ly,50%),#10091ca8 0,#10091c80 14%,#10091c00 27%)}
+${RFB_H} .rfb-disc[data-t=no]::before{content:none}
+${RFB_H} .rfb-disc[data-t=no] .rfb-face,${RFB_H} .rfb-disc[data-t=ng] .rfb-face{filter:grayscale(.75) brightness(.62)}
+${RFB_H} .rfb-disc:is([data-t=fc],[data-t=ae],[data-t=am]) :is(.rfb-lit,.rfb-rim),${RFB_H} .rfb-disc:is([data-t=fc],[data-t=ae],[data-t=am]) .rfb-turn::before{opacity:1}
+${RFB_H} .rfb-rim{opacity:0;box-shadow:0 0 0 2.5px var(--rc),0 0 0 4px #05030c,0 0 12px 3px var(--rg)}
+${RFB_H} .rfb-disc[data-t=fc]{--lit:#ffd65c;--rc:#ffd65c;--rg:#ffb52e80}
+${RFB_H} .rfb-disc[data-t=ae]{--lit:#a8ecff;--rc:#a8ecff;--rg:#5cc0ff80}
+${RFB_H} .rfb-disc[data-t=am]{--lit:${RFB_RAINBOW};--rc:#ffd0ee;--rg:#ff9ad880}
+${RFB_H} .rfb-disc>b{z-index:3;left:calc(var(--lx,76%) - 50%);width:100%;top:var(--ly,50%);height:1em;margin-top:-.5em;font-size:var(--lf,34px);font-style:italic;-webkit-text-stroke:.17em #140a1f;paint-order:stroke fill;text-shadow:0 .05em 0 #0009}
+/* 回っている間だけ見える物: 流れた石の色と、CD のような照り(照りは回らず、その場に留まる) */
+${RFB_H} .rfb-spun{opacity:0;z-index:1;background:radial-gradient(#8d6448 0 22%,#7c553b 34%,#86603f 46%,#6a4731 58%,#4b3020 66%,#8a5f43 70%,#5f3f2a 77%,#b98a5f 84%,#c99a68 91%,#8f6237 98%)}
+${RFB_H} .rfb-sheen{opacity:0;z-index:2;background:conic-gradient(from 18deg,#fff0 0 4%,#ffffff80 9%,#fff0 15%,#8be9ff4d 21%,#fff0 28%,#fff0 50%,#ffffff70 57%,#fff0 64%,#ff9ad83d 70%,#fff0 77%);-webkit-mask:radial-gradient(#0000 14%,#000 15% 70%,#0000 71%);mask:radial-gradient(#0000 14%,#000 15% 70%,#0000 71%)}
+@keyframes rfbTurn{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+/* 試聴の間、選んだ曲の円盤だけゆっくり回す(data-rfb-listen を付けた時だけ。動きを減らす設定では回らない) */
+${RFB_H} [data-rfb-listen="1"] .rfb-disc .rfb-turn{animation:rfbTurn 16s linear infinite;will-change:transform}
+@media(prefers-reduced-motion:reduce){${RFB_H} .rfb-disc .rfb-turn{animation:none!important}}
+`;
+
+const refreshBeatSongsCss = () => { const S = `${RFB_H} main[data-rhythm-demo-home]`, Z = `${RFB_H}[data-mh-refresh] main[data-rhythm-demo-home]`; return `
+${S}{--j:120px;--p:calc(var(--j)*.5);background:radial-gradient(120% 40% at 50% 0,#6a55b566,#0000 72%),linear-gradient(#1a1436b0,#0d0a1fdc),var(--rf-st) 0 0/240px,#2a2152!important;color:#f6f0ff}
+/* 上の帯。切り欠きの余白は body がもう取っているので、内側では取らない(縦の iPhone で上に47px・下に34pxの空きが二重に出ていた) */
+${S}>header{padding-top:4px!important;gap:5px!important;background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
+${S}>header h2{font-size:19px;letter-spacing:.04em;${RFB_CARVE}}
+${S}>header [data-rhythm-beat-point-balance]{color:#ffd98a!important}${S}>header [data-rhythm-beat-point-balance] span{color:#d8c48f!important}
+${S}>header :is([data-rhythm-play-mode-toggle],[data-rhythm-orientation-toggle],[data-rhythm-demo-options]){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px!important;min-width:46px!important;height:45px;min-height:45px!important;padding:0 4px!important;color:#efe8ff!important;font-size:11px;${rfbPlate('#54479a', 120, 30, 'iron')}}
+${S}>header :is([data-rhythm-play-mode-toggle],[data-rhythm-demo-options],[data-rhythm-orientation-toggle])>span:last-child{font-size:11px;${RFB_CARVE}}
+${S}>header [data-rhythm-orientation-toggle]::before{${rfbMark('turn', 14)}}${S}>header [data-rhythm-demo-options]::before{${rfbMark('gear', 14)}}
+${S}>header [data-rhythm-play-mode-toggle]>span:first-child,${S} [data-rhythm-song-notice-state]{width:12px;height:12px;border-radius:50%;background:#160f2e!important;box-shadow:inset 0 1px 3px #000,0 0 0 1.5px #05030c,0 1px 0 1.5px #ffffff40!important}
+${S}>header [data-rhythm-play-mode-toggle][aria-pressed=true]>span:first-child,${S} [data-rhythm-song-notice-state=on]{background:radial-gradient(circle at 35% 30%,#fff,#ffd257 45%,#c97d12)!important}
+${S}>header [data-rhythm-play-mode-toggle][aria-pressed=true]{color:#ffe9a0!important}
+/* 知らせの帯 */
+${S} :is([data-rhythm-beat-point-campaign],[data-rhythm-beat-point-active]){border:0!important;background:${RFB_INSET}!important;color:#efe0b4!important;padding:3px 12px!important}
+${S} :is([data-rhythm-beat-point-campaign],[data-rhythm-beat-point-active],[data-rhythm-beat-band-landscape])>span:first-child{border-radius:3px!important;background:#e2b048!important;color:#2f1b02!important}
+${S} [data-quick-run-start]{border:0!important;background:none!important;padding-block:0!important}${S} [data-quick-run-start] summary{min-height:34px;color:#b9aede!important}
+${S} [data-rhythm-song-notice]{padding-top:4px!important}${S} [data-assistant-bubble]>:nth-child(2){background:#140d2bdd!important;border-radius:8px!important}
+/* 絞り込み */
+${S} [data-rhythm-song-toolbar]{padding-top:6px!important;gap:7px!important}
+${S} [data-rhythm-song-toolbar]>button{height:44px;min-height:44px!important;padding-inline:12px!important;color:#efe8ff!important;${rfbPlate('#463a80', 60, 20, 'iron')}}
+${S} [data-rhythm-song-toolbar]>button small{color:#c3b8ea!important}${S} [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle]{padding-inline:2px!important}
+${S} [data-rhythm-song-notice-badge]{right:2px;top:2px}
+/* 一覧: 石の壁に刻んだ棚。選んでいる曲だけが、石の板として浮き出る */
+${S} [data-rhythm-song-list]{padding:4px 8px 10px!important}
+${S} [data-rhythm-song-block]{display:flex;flex-direction:column}${S} [data-rhythm-song-block]>li{margin:0!important}
+${S} .rfb-row{position:relative;isolation:isolate;min-height:58px!important;gap:42px!important;padding:4px 10px 5px 8px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 #05030c99,0 1px 0 #ffffff14!important}
+${S} .rfb-row>span:first-child{z-index:1;width:49px;border:0;border-radius:3px;box-shadow:0 0 0 1.5px #05030c,2px 2px 5px #000a}
+${S} .rfb-t{height:30px!important}${S} .rfb-c{display:none!important}
+${S} .rfb-r{color:#d9d0f6!important;font-size:12px!important}${S} .rfb-r>b,${S} .rfb-r>span[data-rhythm-achieve-tone]{display:none!important}${S} .rfb-r>span{color:#d9d0f6!important}
+${S} .rfb-v{display:block!important;padding:0!important;border:0!important;background:none!important;color:#b9aede!important}
+@container(max-width:112px){${S} .rfb-row[aria-pressed=true] [data-rhythm-song-row-level-tone]>small,${S} .rfb-row[aria-pressed=true] small.text-rose-300{display:none!important}}
+@container(max-width:150px){${S} .rfb-v{display:none!important}${S} [data-rhythm-song-row-level-tone]{margin-right:0!important;padding-inline:4px!important}}
+${S} [data-rhythm-song-row-level-tone]{padding:2px 6px!important;border-radius:0!important;background:#0d081f!important;box-shadow:inset 0 0 0 1px var(--d,#ff9dba)}
+${S} [data-rhythm-song-row-level-tone] :is(small,b){color:var(--d)!important}${S} [data-rhythm-song-row-level-tone] b{font-size:15px}
+${Object.entries(RFB_DIFF).map(([k, [d, b]]) => `${S} [data-rhythm-song-row-level-tone=${k}]{--d:${d}}${S} [data-rhythm-difficulty=${k}]{--d:${d};--db:${b}}`).join('')}
+@container(max-width:262px){${S} .rfb-row>span:first-child{margin-right:-14px}${S} .rfb-row>.rfb-mini{left:26px}${S} .rfb-row[aria-pressed=true]>span:first-child{width:50px;margin-right:-12px}${S} .rfb-row[aria-pressed=true] .rfb-mini{left:34px;width:54px;height:54px;margin-top:-27px}}
+${S} .rfb-row[aria-pressed=true]{min-height:76px!important;margin:3px 0 4px;gap:52px!important;padding:8px 14px 12px 12px!important;${rfbPlate('#7a6cb8', 20, 50, 'sel')}}
+${S} .rfb-row[aria-pressed=true]>span:first-child{width:57px}
+${S} .rfb-row[aria-pressed=true] .rfb-mini{left:45px;top:calc(50% - 2px);width:62px;height:62px;margin-top:-31px}${S} .rfb-row[aria-pressed=true] .rfb-mini>b{width:34px;font-size:21px;margin-top:-10.5px}
+${S} .rfb-row[aria-pressed=true] .rfb-t b{color:#fff6d8!important;text-shadow:0 0 8px #ffb52e88,0 -1px 1px #000,0 1px 2px #000}${S} .rfb-row[aria-pressed=true] .rfb-v{color:#e4dcff!important}
+/* 下の台: 選んだ曲 */
+${S} [data-rhythm-song-detail]{padding:10px 12px 9px!important;border:0!important;border-top:3px solid #e0ad45!important;background:${rfbStone('#3b3070', 80, 60, '#ffffff1f,#0000 30%,#0007')}!important;box-shadow:0 -1px 0 #05030c,0 -8px 14px #0007}
+${S} [data-rhythm-song-detail-grid]{grid-template-columns:var(--j) var(--p) minmax(0,1fr)!important;grid-template-areas:'art . title' 'art . stats' 'art . vers' 'diff diff diff' 'hint hint hint' 'act act act' 'foot foot foot'!important;grid-template-rows:auto 1fr auto auto auto auto auto!important;gap:0!important}
+${S} [data-rhythm-song-detail-art]{width:var(--j)!important;height:var(--j);justify-self:start!important}
+${S} [data-rhythm-song-detail-art]>[data-rhythm-song-art-zoom]{position:relative;z-index:2;width:var(--j);max-width:none!important;border:0;border-radius:3px;box-shadow:0 0 0 2px #05030c,3px 4px 8px #000b}
+${S} [data-rhythm-song-art-zoom]>i:not([data-rhythm-song-new]),${S} [data-rhythm-song-detail-art]>span{display:none!important}
+${S} [data-rhythm-song-detail-art]>.rfb-disc{--w:calc(var(--j)*1.05);--lx:76%;--lf:calc(var(--j)*.27);z-index:1;left:calc(var(--j)*.45);top:calc(var(--j)*-.025)}
+${S} [data-rhythm-song-detail-grid]>[style*="title"]{position:relative;padding-left:9px}
+${S} [data-rhythm-song-title]{text-shadow:0 -1px 1px #000a,0 1px 2px #000}
+${S} [data-rhythm-song-favorite]{min-width:34px!important;min-height:34px!important;margin:-4px -2px 0 0;border:0!important;background:none!important;font-size:20px!important;color:#ff9db0!important;text-shadow:0 2px 2px #0009}
+${S} [data-rhythm-song-meta]{margin-top:1px!important;line-height:15px!important;overflow:visible!important;color:#cfc4f2!important}${S} [data-rhythm-song-meta]>span{color:#cfc4f2!important}
+${S} [data-rhythm-song-detail-art]>.rfb-listen{position:absolute;z-index:3;left:calc(var(--j)*1.02);bottom:-3px;display:flex;align-items:center;gap:3px;width:max-content;height:20px;padding:0 8px 0 6px;white-space:nowrap;border:0;border-radius:0;font-size:11px;font-weight:900;line-height:20px;color:#fff6dc;background:#0f0a22;box-shadow:none;clip-path:${rfbCut(5)}}${S} .rfb-listen::before{${rfbMark('note', 11)};color:#ffd98a}${S} .rfb-listen::after{content:"";position:absolute;inset:-12px -6px}
+${S} [data-rhythm-song-stats]{align-self:center;display:block!important;margin-left:9px;padding:0!important;border:0!important;background:none!important}
+${S} [data-rhythm-song-stats]>div{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:0 7px!important}
+${S} [data-rhythm-song-stats]>div>small{display:none!important}${S} [data-rhythm-song-stats]>div>small:has(>span){display:flex!important;gap:4px;order:9;font-size:10px}
+${S} [data-rhythm-demo-best]{flex:0 0 auto;font-size:25px!important;line-height:1!important;color:#ffe09a!important;text-shadow:0 -1px 0 #4a2a00,0 2px 2px #000b}${S} [data-rhythm-demo-best][data-unplayed]{font-size:0!important}${S} [data-rhythm-demo-best][data-unplayed]::after{content:"未プレイ";font-size:15px;line-height:25px;color:#a79bd0;text-shadow:none}${S} [data-rhythm-demo-best][data-unplayed]+[data-rhythm-demo-combo]{display:none!important}
+${S} [data-rhythm-demo-combo]{display:block!important;font-size:10px;letter-spacing:-.01em;color:#cfc4f2!important}
+${S} [data-rhythm-demo-rank]{display:none!important}
+${S} .rfb-fc{display:inline-block;padding:1px 6px;font-size:10px;letter-spacing:-.01em;line-height:14px;font-weight:900;font-style:normal;color:#3a2200;background:linear-gradient(#ffe9a8,#e2ac3f);clip-path:${rfbCut(4)}}${S} .rfb-fc[data-t=ae]{color:#04303c;background:linear-gradient(#e6fbff,#7fd8f5)}${S} .rfb-fc[data-t=am]{color:#3a1230;background:linear-gradient(90deg,#ffb3bf,#ffe9a8,#b9f5c4,#a8dcff,#dcc0ff)}
+/* 版・難易度 */
+${S} [data-rhythm-song-detail-grid]>[style*="diff"]{display:contents!important}
+${S} [data-rhythm-song-versions]{grid-area:vers;margin:2px 0 0 9px!important;gap:4px!important}
+${S} [data-rhythm-song-version]{min-height:30px!important;height:30px!important;padding:0 2px!important;border:0!important;border-radius:0!important;color:#b9aede!important;background:linear-gradient(#0008,#0000 50%),#1b1338!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(5)}}
+${S} [data-rhythm-song-version][aria-pressed=true]{color:#ffe9a0!important;background:${rfbStone('#7a6cb8', 60, 0)}!important;box-shadow:inset 0 0 0 2px #e6b64f,inset 0 0 0 3px #05030c80!important;text-shadow:0 0 6px #ffb52e99,0 -1px 1px #000,0 1px 1px #000}
+${S} [data-rhythm-difficulty-row]{grid-area:diff;gap:5px!important;margin-top:5px;align-items:flex-end}
+${S} [data-rhythm-difficulty]{height:46px!important;border:0!important;border-radius:0!important;color:var(--d)!important;background:linear-gradient(#000a,#0000 55%),#1b1338!important;box-shadow:inset 0 0 0 1px #4f4386,inset 0 -3px 0 var(--db)!important;clip-path:${rfbCut(7)}}
+${S} [data-rhythm-difficulty]>b{font-size:20px!important;color:var(--d)!important;text-shadow:0 1px 2px #000!important}${S} [data-rhythm-difficulty]>[data-rhythm-difficulty-name]{color:var(--d)!important;font-size:10px}
+@container(max-width:44px){${S} [data-rhythm-difficulty]>[data-rhythm-difficulty-name]{transform:scaleX(.8)!important}}@container(max-width:36px){${S} [data-rhythm-difficulty]>[data-rhythm-difficulty-name]{transform:scaleX(.62)!important}}
+${S} [data-rhythm-difficulty][aria-pressed=true]{height:53px!important;flex-grow:1.35;margin-bottom:-1px;color:#fff!important;${rfbPlate('var(--db)', 30, 20, 'key')}}
+${S} [data-rhythm-difficulty][aria-pressed=true]>b{font-size:26px!important;color:#fff!important;text-shadow:0 -1px 1px #000a,0 0 9px #fff8,0 2px 2px #000a!important}${S} [data-rhythm-difficulty][aria-pressed=true]>[data-rhythm-difficulty-name]{color:#fff!important;text-shadow:0 1px 2px #000}
+${S} [data-rhythm-difficulty]>[data-rhythm-difficulty-best]{display:none!important}
+${S} [data-rhythm-difficulty]:disabled{background:#211e36!important;box-shadow:none!important}${S} [data-rhythm-difficulty]:disabled>*{color:#8a86a0!important;text-shadow:none!important}${S} [data-rhythm-difficulty]:disabled>[data-rhythm-difficulty-best]{display:block!important}${S} [data-rhythm-difficulty]:disabled>b{font-size:16px!important}
+${S} [data-rhythm-difficulty-lock-hint]{grid-area:hint;margin:3px 0 0!important;color:#b9aede!important}
+/* 決める・ランダム・順位 */
+${S} [data-rhythm-song-act]{margin-top:8px;gap:8px!important;background:none!important}
+${S} [data-rhythm-song-act] .mhg-plate{display:flex;align-items:center;justify-content:center;gap:9px;min-height:55px!important;color:#fff6dc!important;${RFB_CARVE};${rfbPlate('#5b4fa0', 150, 40, 'gold')}}
+${S} [data-rhythm-song-act] .mhg-plate.thin{flex-direction:column;gap:3px;font-size:11px!important}
+${S} [data-rhythm-song-act] .mhg-plate:not(.thin){min-height:56px!important;color:#2f1b02!important;text-shadow:0 1px 0 #fff8;${rfbPlate('#e8b850', 20, 70, 'main')}}
+${S} [data-rhythm-song-act] .mhg-plate:enabled:active{filter:brightness(.86)}
+${S} [data-rhythm-song-act] .mhg-plate:disabled{color:#99a39e!important;background:#2b2a38!important;border-image:none!important}
+${S} [data-rhythm-song-act] .mhg-plate::before{${rfbMark('play')}}${S} [data-rhythm-song-act] [data-rhythm-song-random]::before{-webkit-mask-image:var(--rfm-random);mask-image:var(--rfm-random)}${S} [data-rhythm-song-act] [data-rhythm-demo-ranking]::before{-webkit-mask-image:var(--rfm-crown);mask-image:var(--rfm-crown)}
+${S} [data-rhythm-song-act] [data-rhythm-song-buy]{flex-direction:column;gap:2px!important}${S} [data-rhythm-song-act] [data-rhythm-song-buy]::before{content:none!important}
+${S} [data-rhythm-song-act] [data-rhythm-demo-ranking]{width:58px!important}
+${S} [data-rhythm-song-footer]>[data-rhythm-play-modes]{display:none!important}
+${S} [data-rhythm-assist-note]{margin-top:5px!important;font-size:10px!important}
+/* 下から出る選ぶ所 */
+${S} :is([data-rhythm-genre-sheet],[data-rhythm-sort-sheet])>section{border:0!important;border-top:3px solid #e0ad45!important;border-radius:0!important;background:${rfbStone('#352a63', 20, 40, '#ffffff14,#0000 40%,#0006')}!important}
+${S} :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc]){border:0!important;border-radius:0!important;color:#d9d0f6!important;background:linear-gradient(#0008,#0000 50%),#1b1338!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(6)}}
+${S} :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc])[aria-pressed=true]{color:#ffe9a0!important;background:${rfbStone('#7a6cb8', 60, 0)}!important;box-shadow:inset 0 0 0 2px #e6b64f,inset 0 0 0 3px #05030c80!important}${S} :is([data-rhythm-genre-option],[data-rhythm-sort-option],[data-rhythm-sort-desc])[aria-pressed=true] small{color:#ece6ff!important}
+${S} :is([data-rhythm-genre-close],[data-rhythm-sort-close]){min-height:50px;color:#fff6dc!important;${rfbPlate('#5b4fa0', 150, 40, 'gold')}}
+${S} button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+/* 小さい縦(幅320・高さ700まで): ジャケットを一段小さくし、版の札は下の1段へ。一覧の場所を本番と同じだけ残す */
+@media(orientation:portrait) and (max-height:700px),(orientation:portrait) and (max-width:359px){
+${S}{--j:90px}
+${S} [data-rhythm-song-detail]{padding:8px 10px 7px!important}
+${S} [data-rhythm-song-detail-grid]{grid-template-areas:'art . title' 'art . stats' 'vers vers vers' 'diff diff diff' 'hint hint hint' 'act act act' 'foot foot foot'!important}
+${S} [data-rhythm-song-versions]{margin:5px 0 0!important}${S} [data-rhythm-song-version]{min-height:28px!important;height:28px!important}
+${S} [data-rhythm-demo-best]{font-size:22px!important}${S} [data-rhythm-demo-combo]>span:first-child{display:none}
+${S} [data-rhythm-difficulty]{height:42px!important}${S} [data-rhythm-difficulty][aria-pressed=true]{height:48px!important}${S} [data-rhythm-difficulty][aria-pressed=true]>b{font-size:23px!important}
+${S} [data-rhythm-song-act]{margin-top:6px}${S} [data-rhythm-song-act] .mhg-plate,${S} [data-rhythm-song-act] .mhg-plate:not(.thin){min-height:50px!important}
+${S} .rfb-row[aria-pressed=true]{min-height:70px!important}}
+@media(max-width:359px){${S} [data-rhythm-song-buy]>span:first-child{font-size:14px!important}${S}>header{gap:3px!important}${S}>header :is([data-rhythm-play-mode-toggle],[data-rhythm-orientation-toggle],[data-rhythm-demo-options]){min-width:44px!important;padding:0 1px!important}${S}>header h2{font-size:16px;letter-spacing:0}${S}>header [data-rhythm-beat-point-balance] span{display:none}${S}>header [data-rhythm-beat-point-balance]::after{content:"P"}}
+${refreshBeatLand(`R main[data-rhythm-demo-home]{--j:clamp(96px,calc(100cqh - 167px),40cqw)}
+R main[data-rhythm-demo-home]>header [data-rhythm-header-play-modes]{display:flex!important;gap:5px!important}
+R main[data-rhythm-demo-home]>header [data-quick-run-start-header]{max-width:210px!important}
+R main[data-rhythm-demo-home] .rfb-row[aria-pressed=true] .rfb-t{height:34px!important}R main[data-rhythm-demo-home] .rfb-row[aria-pressed=true] .rfb-t b{font-size:14px!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-toolbar]{width:100px!important;padding:8px 0 8px 8px!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>button{height:50px;padding-inline:9px!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-toolbar]>[data-rhythm-song-notice-toggle]{height:46px}
+R main[data-rhythm-demo-home] [data-rhythm-beat-band-landscape]{border:0!important;border-radius:0!important;padding:7px 8px!important;background:${RFB_INSET}!important;color:#efe0b4!important;clip-path:${rfbCut(6)}}
+R main[data-rhythm-demo-home] [data-rhythm-song-select]>div:first-child{border:0!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-detail]{--j:clamp(96px,calc(100cqh - 146px),40cqw);--p:calc(var(--j)*.5);width:50.5%!important;max-width:620px!important;padding:12px 14px 9px!important;border-top:0!important;border-left:3px solid #e0ad45!important;box-shadow:-1px 0 0 #05030c,-8px 0 14px #0007;overflow:hidden!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-detail-grid]{min-height:100%!important;grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-title]{order:1;flex-basis:0!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-favorite]{position:absolute;left:-28px;top:-10px;margin:0}
+R main[data-rhythm-demo-home] [data-rhythm-song-versions]{order:3;flex:1 0 100%!important;margin:3px 0 0!important}R main[data-rhythm-demo-home] [data-rhythm-song-version]{flex:1 1 0;max-width:none!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-meta]{margin-top:5px!important}R main[data-rhythm-demo-home] [data-rhythm-song-meta]>:is([data-rhythm-demo-level],[data-rhythm-demo-ticks]){display:none!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-stats]{align-self:start;margin:6px 0 0 9px}
+R main[data-rhythm-demo-home] [data-rhythm-demo-best]{font-size:27px!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-notice-landscape]{display:none!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-act]{position:static!important}
+R main[data-rhythm-demo-home] [data-rhythm-song-action-extra]{display:flex!important}`)}
+/* 横で欄が低い時(568×320 ほど): 字を詰めて、決定まで必ず見せる */
+@container(max-height:285px){
+${Z} [data-rhythm-song-detail-grid]{--j:clamp(84px,calc(100cqh - 132px),40cqw);--p:calc(var(--j)*.46)}
+${Z} [data-rhythm-song-title]{line-height:1.08!important}${Z} [data-rhythm-song-meta],${Z} [data-rhythm-demo-combo]{display:none!important}
+${Z} [data-rhythm-song-versions]>button{min-height:26px!important;height:26px!important;font-size:10px!important}${Z} [data-rhythm-demo-best]{font-size:20px!important}${Z} [data-rhythm-song-stats]{margin-top:4px!important}
+${Z} [data-rhythm-difficulty]{height:38px!important}${Z} [data-rhythm-difficulty][aria-pressed=true]{height:44px!important}${Z} [data-rhythm-difficulty][aria-pressed=true]>b{font-size:20px!important}
+${Z} [data-rhythm-song-act]{margin-top:5px!important}${Z} [data-rhythm-song-act] .mhg-plate,${Z} [data-rhythm-song-act] .mhg-plate:not(.thin){min-height:46px!important}}
+@media(orientation:landscape) and (max-width:640px){${Z} [data-rhythm-song-toolbar]{width:84px!important;padding-left:5px!important}${Z} [data-rhythm-song-toolbar]>button{padding-inline:6px!important}${Z} [data-rhythm-song-list]{padding-inline:5px!important}${Z} [data-rhythm-song-detail]{width:48%!important;padding-inline:10px!important}}
+@media(orientation:portrait) and (max-height:640px){${Z.replace(' main', ' [data-mh-view-rotation="true"] main')} [data-rhythm-song-toolbar]{width:84px!important;padding-left:5px!important}${Z.replace(' main', ' [data-mh-view-rotation="true"] main')} [data-rhythm-song-toolbar]>button{padding-inline:6px!important}${Z.replace(' main', ' [data-mh-view-rotation="true"] main')} [data-rhythm-song-list]{padding-inline:5px!important}${Z.replace(' main', ' [data-mh-view-rotation="true"] main')} [data-rhythm-song-detail]{width:48%!important;padding-inline:10px!important}}
+/* 縦に長い欄(PC など): ジャケットを大きく。円盤は右下へのぞかせ、下へ積む */
+@container(min-height:540px){
+${Z} [data-rhythm-song-detail-grid]{--j:min(66cqw,calc(100cqh - 420px));--p:0px;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'art' 'title' 'stats' '.' 'diff' 'hint' 'note' 'act'!important;grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto auto!important}
+${Z} [data-rhythm-song-detail-art]{height:calc(var(--j)*1.4)}${Z} [data-rhythm-song-detail-art]>.rfb-disc{--lx:76%;--ly:72%;left:calc(var(--j)*.3);top:calc(var(--j)*.34)}${Z} [data-rhythm-song-detail-art]>.rfb-listen{left:0;bottom:calc(var(--j)*.4 - 30px)}
+${Z} [data-rhythm-song-detail-grid]>[style*="title"]{margin-top:10px;padding-left:0}${Z} [data-rhythm-song-stats]{margin-left:0!important}${Z} [data-rhythm-song-detail-grid] [data-rhythm-song-favorite]{left:auto;right:-4px;top:-6px}${Z} [data-rhythm-song-detail-grid] [data-rhythm-song-title]{padding-right:34px}
+${Z} [data-rhythm-song-notice-landscape]{display:block!important;margin-top:6px}}
+@media(orientation:landscape) and (max-width:1500px) and (min-height:600px){${Z} [data-rhythm-song-detail]{width:43%!important}}
+`; };
+
+const refreshBeatResultCss = () => { const R = `${RFB_H} [data-rhythm-result][data-rfb]`, L = 'R [data-rhythm-result][data-rfb]'; return `
+${R}{--j:134px;--w:160px;--o:26px;background:radial-gradient(90% 34% at 50% 9%,#8f78dc70,#0000 74%),linear-gradient(#1a1436b0,#0d0a1fdc),var(--rf-st) 0 0/240px,#2a2152!important;color:#f6f0ff}
+${R}::before{display:none!important}
+${R}{padding-top:0!important}
+${R} [data-rhythm-result-scroll]{padding:12px 12px 10px!important}
+${R} [data-rhythm-result-summary-main]{display:block}
+/* 石の台に、ジャケット・円盤石・相棒が並ぶ */
+${R} [data-rhythm-result-song]{position:relative;display:block!important;padding:calc(var(--w) + 11px) 2px 0!important;border:0!important;background:none!important}
+${R} [data-rhythm-result-song]::before{content:"";position:absolute;left:-12px;right:-12px;top:calc(var(--w) - 14px);height:22px;background:${rfbStone('#4d4188', 30, 40, '#ffffff40,#0000 50%,#000a')};border-top:2px solid #e0ad45;box-shadow:0 6px 10px #0009}
+${R} [data-rhythm-result-jacket]{position:absolute;z-index:2;left:2px;top:calc(var(--w) - var(--j) - 1px);width:var(--j)!important;height:var(--j)!important;border:0!important;border-radius:3px!important;box-shadow:0 0 0 2px #05030c,4px 5px 10px #000b}
+${R} .rfb-disc{--lx:65%;z-index:1;left:calc(var(--j)*.66);top:-2px}
+${R} [data-rhythm-result-rank]{position:absolute!important;z-index:3;left:calc(var(--j)*.66 + var(--w)*.15);top:-2px;display:flex!important;align-items:center;justify-content:center;width:var(--w)!important;height:var(--w)!important;border:0!important;border-radius:50%;background:none!important;box-shadow:none!important;font-size:calc(var(--w)*.38)!important;line-height:1;letter-spacing:-.09em;-webkit-text-stroke:.15em #140a1f;paint-order:stroke fill;text-shadow:0 .05em 0 #0009;animation:none!important;pointer-events:none}
+${R} [data-rhythm-result-title-ribbon],${R} [data-rhythm-result-rank-ring]{display:none!important}
+${R} .rfb-mon{position:absolute;z-index:3;right:-12px;top:0;width:calc(100% - var(--j)*.66 - var(--w) + 34px);max-width:156px;height:calc(var(--w) - 1px);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+${R} .rfb-mon::before{content:"";position:absolute;left:16%;right:16%;bottom:-3px;height:13px;border-radius:50%;background:radial-gradient(closest-side,#05030cd0,#05030c00)}
+${R} .rfb-mon img{position:relative;width:100%;max-height:calc(var(--w)*.86);object-fit:contain;object-position:50% 100%}
+${R} [data-rhythm-result-song-name]{font-size:20px!important;line-height:1.2!important;${RFB_CARVE}}
+${R} [data-rhythm-result-level-row]{margin-top:1px!important;font-size:12px!important}${R} [data-rhythm-result-achievement]{color:#ffe09a!important}
+${R} [data-rhythm-result-play-mode]>span{border:0!important;border-radius:0!important;background:#0d081f!important;clip-path:${rfbCut(4)}}
+/* 溝に金を流したゲージ */
+${R} [data-rhythm-result-gauge]{margin-top:7px!important;padding:0!important}
+${R} [data-rhythm-result-gauge]>div:first-child{height:10px!important;border-radius:5px;background:#0d081f!important;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffff2e}
+${R} [data-rhythm-result-gauge-fill]{border-radius:5px;background:linear-gradient(#fff3c0,#e0ad45 45%,#a36f22)!important}
+${R} [data-rhythm-result-gauge]>div:first-child>i:not([data-rhythm-result-gauge-fill]){height:10px!important;width:2px!important;background:#05030ccc!important}
+${R} [data-rhythm-result-gauge]>div:last-child{margin:3px 5px 0!important;height:13px!important;font-size:11px!important}
+/* 点 */
+${R} [data-rhythm-result-score-card]{position:relative!important;margin-top:9px!important;padding:9px 14px 13px!important;${rfbPlate('#4d4188', 40, 20, 'sel')};color:#f6f0ff!important}
+${R} [data-rhythm-result-score-card] small{color:#cfc4f2!important;font-style:normal!important;letter-spacing:.06em!important;font-size:12px!important}
+${R} [data-rhythm-result-score-card] [data-rhythm-result-score]{--mh-result-score-max:54px!important;font-size:min(54px,calc((100cqw - 96px)/4.35))!important;letter-spacing:-.04em;line-height:1.02!important;color:#ffe09a!important;background:none!important;-webkit-text-fill-color:currentColor!important;filter:none!important;text-shadow:0 -2px 0 #5b3503,0 2px 1px #fff3,0 4px 6px #000b!important}
+${R} [data-rhythm-new-record]{order:-1;padding:4px 10px!important;border-radius:0!important;font-size:0!important;color:#fff!important;background:${rfbStone('#b23a2a', 0, 0)}!important;box-shadow:none!important;text-shadow:0 -1px 1px #0009;clip-path:${rfbCut(5)}}${R} [data-rhythm-new-record]::after{content:"NEW RECORD";font-size:12px;line-height:12px}
+${R} [data-rhythm-record-gain]{display:none!important}
+${R} [data-rhythm-record-prev]{letter-spacing:0!important}
+${R} [data-rhythm-result-clear][data-cleared=true]{display:none!important}
+${R} [data-rhythm-result-clear][data-cleared=false]{margin-top:3px!important;padding:0!important;border:0!important;background:none!important}${R} [data-rhythm-result-clear][data-cleared=false] b{display:none!important}${R} [data-rhythm-result-clear][data-cleared=false] small{color:#ffb3bd!important;letter-spacing:0!important}
+${R} [data-rhythm-result-best]{color:#fff!important}${R} [data-rhythm-next-rank]{font-size:12px!important;color:#cfc4f2!important}
+${R} [data-rhythm-result-vs-best]{margin-top:2px!important}
+${R} [data-rhythm-result-vs-best-gauge]{height:8px!important;border-radius:4px;background:#0d081f!important;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffff2e}
+${R} [data-rhythm-result-vs-best-fill]{border-radius:4px;background:linear-gradient(#fff3c0,#e0ad45 45%,#a36f22)!important;box-shadow:none!important}
+${R} [data-rhythm-result-vs-best-mark]{background:#fff!important;box-shadow:none!important}${R} [data-rhythm-result-vs-best-mark] small{left:auto!important;right:-4px;transform:none!important;font-size:10px!important;color:#fff!important;letter-spacing:0!important}
+${R} [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-best-diff]{position:absolute;right:16px;bottom:29px;margin:0!important}${R} [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-result-vs-best-mark] small{display:none}${R} [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-result-vs-best-gauge]{margin-top:8px!important}
+${R} [data-rhythm-best-diff]{font-size:13px!important;color:#ffb3bd!important}${R} [data-rhythm-best-diff][data-reached="1"]{color:#9ff0c4!important}
+${R} .rfb-stamp{position:absolute;right:16px;top:11px;display:flex;align-items:center;justify-content:center;width:70px;height:70px;box-sizing:border-box;border:3px solid currentColor;border-radius:50%;box-shadow:inset 0 0 0 2px #0000,inset 0 0 0 3px currentColor,0 2px 0 #05030c;text-align:center;font-style:normal;font-weight:900;font-size:16px;line-height:1.08;letter-spacing:-.01em;color:#8ff0c0;text-shadow:0 2px 0 #0a3a26;transform:rotate(-12deg)}
+${R} .rfb-stamp[data-k=ng]{color:#ff8b9b;text-shadow:0 2px 0 #4a0713;font-size:15px}${R} .rfb-stamp[data-k=fc]{color:#ffd65c;text-shadow:0 2px 0 #5b3503;font-size:14px}${R} .rfb-stamp[data-k=ae]{color:#a8ecff;text-shadow:0 2px 0 #0c3c4c}${R} .rfb-stamp[data-k=am]{color:#ffc4ea;text-shadow:0 2px 0 #4c1238}${R} .rfb-stamp:is([data-k=ae],[data-k=am]){right:12px;top:8px;width:78px;height:78px;font-size:11px;letter-spacing:-.045em}
+/* 判定 */
+${R} [data-rhythm-result-summary-judgments]{margin-top:9px!important}
+${R} [data-rhythm-result-ratio]{height:9px!important;margin:0 0 6px!important;border-radius:2px!important;box-shadow:0 0 0 1.5px #05030c}
+${R} [data-rhythm-result-judgments]{gap:8px!important}
+${R} [data-rhythm-result-judgment-table],${R} [data-rhythm-result-combo]{border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92;clip-path:${rfbCut(8)}}
+${R} [data-rhythm-result-judgment-table]{gap:0!important;padding:7px 14px!important;font-style:normal!important;font-size:14px!important;font-weight:900;line-height:21px!important}
+${R} [data-rhythm-result-judgment-table]>:is(dt,dd){padding:0!important;border-bottom:1px solid #3a2f68;line-height:21px!important;filter:none!important;text-shadow:none!important}${R} [data-rhythm-result-judgment-table]>:is(dt,dd):nth-last-child(-n+2){border:0}
+${R}:not([data-rhythm-count-anim="1"]) [data-rhythm-result-judgment-table]>:is(dt,dd){animation:none!important}
+${R} [data-rhythm-result-judgment-table]>dd{font-family:inherit!important;font-variant-numeric:tabular-nums;font-size:15px}
+${R} [data-rhythm-result-combo]{width:37%!important;padding:8px!important;justify-content:space-between!important}
+${R} [data-rhythm-result-combo]>small:first-child{letter-spacing:.04em!important;font-size:11px!important;color:#ffe09a!important}
+${R} [data-rhythm-max-combo]{font-size:42px!important;line-height:1!important;letter-spacing:-.03em;color:#ffe09a!important;text-shadow:0 -1.5px 0 #5b3503,0 3px 4px #000b}
+${R} [data-rhythm-result-ticks]{font-size:11px!important}${R} [data-rhythm-result-ticks]>span:last-child:not(.text-rose-300){display:none!important}
+${R} :is([data-rhythm-result-fast],[data-rhythm-result-slow]){padding:3px 0!important;border-radius:0!important;background:#ffffff12!important}
+${R} [data-rhythm-timing-tendency]{border:0!important;border-radius:0!important;font-size:11px!important;background:${RFB_INSET}!important;clip-path:${rfbCut(6)}}
+/* 経験値 */
+${R} [data-player-rank-gain]{margin:10px 0 8px!important;padding:10px 14px!important;border:0!important;border-radius:0!important;background:${rfbStone('#3b3070', 90, 30)}!important;box-shadow:inset 0 0 0 1.5px #8d80c4!important;clip-path:${rfbCut(8)}}
+${R} [data-player-rank-gain] .mh-prxb>div:first-child>span:first-child{border-radius:0!important;background:#0f0a22!important;color:#ffe09a!important;font-size:11px!important;clip-path:${rfbCut(4)}}${R} [data-player-rank-gain] .mh-prxb>div:first-child>span:first-child>span{display:none}
+${R} [data-player-rank-gain-add]{font-size:20px!important;color:#fff!important;text-shadow:0 1px 2px #000!important}
+${R} [data-player-rank-gain-parts]{margin:2px 0 0!important;gap:0 14px!important}${R} .mh-prxb-chip{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#cfc4f2!important;font-size:12px!important}${R} .mh-prxb-chip b{color:#ffe09a!important}
+${R} .mh-prxb-track{margin-top:6px}${R} .mh-prxb-bar{height:10px!important;border:0!important;border-radius:5px!important;background:#0d081f!important;box-shadow:inset 0 2px 3px #000,0 1px 0 #ffffff2e!important}${R} .mh-prxb-fill{border-radius:5px!important;background:linear-gradient(#d9f6ff,#5fc3e8 45%,#2a6f9d)!important;box-shadow:none!important}
+${R} [data-player-rank-xp-left],${R} [data-player-rank-gain-next]{font-size:11px!important;color:#cfc4f2!important}
+/* そのほかの知らせ */
+${R} [data-rhythm-result-scroll]>:is([data-rhythm-result-quick-run],[data-rhythm-result-quick-run-failed],[data-rhythm-result-luck],[data-rhythm-result-beat-points],[data-rhythm-result-unlock],[data-rhythm-result-partner-line],[data-rhythm-live-log]){display:block!important;max-width:none!important;margin:8px 0 0!important;border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92;clip-path:${rfbCut(8)}}
+${R} [data-rhythm-result-scroll]>[data-rhythm-result-partner-line]{display:flex!important}
+${R} [data-rhythm-live-log]>div:first-child>b{color:#ffe09a!important}
+/* 下のボタン */
+${R} [data-rhythm-result-actions]{padding:9px 12px 9px!important;border-top:3px solid #e0ad45!important;background:${rfbStone('#3b3070', 80, 60, '#ffffff1f,#0000 30%,#0007')}!important;box-shadow:0 -1px 0 #05030c,0 -8px 14px #0007}
+${R} [data-rhythm-result-more]>span{border:0!important;background:#0f0a22!important;color:#ffe9a0!important}${R} [data-rhythm-result-more="inline"]{border:0!important;border-radius:0!important;background:#0f0a22!important;color:#ffe9a0!important;clip-path:${rfbCut(7)}}
+${R} [data-rhythm-result-actions] .grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,2fr\\)\\]{grid-template-columns:minmax(0,1.32fr) minmax(0,2fr)!important;gap:10px!important}
+${R} [data-rhythm-result-actions] .mhg-plate{display:flex;align-items:center;justify-content:center;gap:8px;min-height:55px!important;padding:0 6px!important;color:#fff6dc!important;font-size:14px!important;${RFB_CARVE};${rfbPlate('#5b4fa0', 150, 40, 'gold')}}
+${R} [data-rhythm-result-actions] .mhg-plate>span{white-space:nowrap}
+${R} [data-rhythm-result-actions] .mhg-plate:not(.thin){min-height:56px!important;color:#2f1b02!important;text-shadow:0 1px 0 #fff8;font-size:19px!important;${rfbPlate('#e8b850', 20, 70, 'main')}}
+${R} [data-rhythm-result-actions] .mhg-plate:enabled:active{filter:brightness(.86)}
+${R} [data-rhythm-result-actions] .mhg-plate::before{${rfbMark('back', 17)}}${R} [data-rhythm-result-actions] [data-rhythm-result-retry]::before{-webkit-mask-image:var(--rfm-again);mask-image:var(--rfm-again)}
+/* ==== 円盤石が回って止まり、ランクが刻まれる(点の数え上げの間。押して飛ばすと、止まった形へ) ==== */
+@keyframes rfbSpin{0%{transform:rotate(-1980deg)}62%{transform:rotate(-360deg);animation-timing-function:cubic-bezier(.24,.66,.4,1)}100%{transform:rotate(0)}}
+@keyframes rfbSlide{from{transform:translateX(calc(var(--j)*-.5))}}
+@keyframes rfbPress{0%{transform:none}30%{transform:scale(.95)}100%{transform:none}}
+@keyframes rfbChip{0%{opacity:0;transform:scale(.25)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1.3) translateY(9px)}}
+@keyframes rfbFlow{0%,58%{opacity:.86}88%,100%{opacity:0}}
+@keyframes rfbSheen{0%,72%{opacity:1}100%{opacity:0}}
+@keyframes rfbSink{0%{opacity:0}100%{opacity:1}}
+@keyframes rfbLitIn{0%{opacity:0}35%{opacity:1}100%{opacity:var(--lo,0)}}
+@keyframes rfbCut{0%{opacity:0;transform:scale(1.34);color:#fff;text-shadow:0 0 0 #fff,0 0 18px #ffe9a0,0 0 34px #ffb52e}26%{opacity:1;transform:scale(1);color:#fff;text-shadow:0 0 4px #fff,0 0 18px #ffe9a0,0 0 34px #ffb52e}100%{opacity:1}}
+@keyframes rfbHit{0%{opacity:0;transform:scale(.7)}18%{opacity:1}100%{opacity:0;transform:scale(1.28)}}
+@keyframes rfbStamp{0%{opacity:0;transform:rotate(-12deg) scale(1.9)}55%{opacity:1;transform:rotate(-12deg) scale(.94)}100%{transform:rotate(-12deg)}}
+${R}[data-rhythm-count-anim="1"] .rfb-disc{animation:rfbSlide .5s cubic-bezier(.2,.9,.3,1) backwards,rfbPress .34s var(--mh-count-stamp,2490ms) ease-out}
+${R}[data-rhythm-count-anim="1"] .rfb-turn{animation:rfbSpin var(--mh-count-stamp,2490ms) linear both;will-change:transform}
+${R}[data-rhythm-count-anim="1"] .rfb-spun{animation:rfbFlow var(--mh-count-stamp,2490ms) linear both}
+${R}[data-rhythm-count-anim="1"] .rfb-sheen{animation:rfbSheen var(--mh-count-stamp,2490ms) linear both}
+${R}[data-rhythm-count-anim="1"] .rfb-disc::before{animation:rfbSink .3s calc(var(--mh-count-stamp,2490ms) - 220ms) ease-out backwards}
+${R}[data-rhythm-count-anim="1"] :is(.rfb-lit,.rfb-rim),${R}[data-rhythm-count-anim="1"] .rfb-turn::before{animation:rfbLitIn .7s var(--mh-count-stamp,2490ms) ease-out both}
+${R}[data-rhythm-count-anim="1"] [data-rhythm-result-rank]::after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:1px;opacity:0;color:#e9b27c;background:currentColor;box-shadow:${RFB_CHIPS};animation:rfbChip .62s var(--mh-count-stamp,2490ms) cubic-bezier(.1,.7,.3,1) both}
+${R} .rfb-disc:is([data-t=fc],[data-t=ae],[data-t=am]){--lo:1}
+${R} .rfb-disc[data-t=ok]{--lit:#bfeaff}
+${R}[data-rhythm-count-anim="1"] [data-rhythm-result-rank]{animation:rfbCut .8s var(--mh-count-stamp,2490ms) cubic-bezier(.2,.9,.3,1) backwards!important}
+${R}[data-rhythm-count-anim="1"] .rfb-disc::after{content:"";position:absolute;z-index:4;inset:0;border-radius:50%;background:radial-gradient(circle at var(--lx,65%) 50%,#fffbe6 0,#ffe08aa6 22%,#ffb52e40 42%,#0000 62%);opacity:0;animation:rfbHit .55s var(--mh-count-stamp,2490ms) ease-out both}
+${R}[data-rhythm-count-anim="1"] .rfb-stamp{animation:rfbStamp .4s var(--mh-count-ribbon,2750ms) cubic-bezier(.2,1.2,.4,1) backwards}
+@media(prefers-reduced-motion:reduce){${R} .rfb-disc,${R} .rfb-disc *,${R} .rfb-disc::before,${R} .rfb-disc::after,${R} .rfb-stamp{animation:none!important}}
+/* 小さい縦 */
+@media(orientation:portrait) and (max-width:359px),(orientation:portrait) and (max-height:700px){
+${R}{--j:104px;--w:126px}${R} .rfb-stamp{width:62px;height:62px;right:12px;top:12px;font-size:13px}${R} .rfb-stamp[data-k=fc]{font-size:12px}${R} .rfb-stamp:is([data-k=ae],[data-k=am]){right:8px;top:8px;width:68px;height:68px;font-size:9.5px}
+${R} [data-rhythm-result-actions] .mhg-plate.thin::before{content:none!important}${R} [data-rhythm-result-song-name]{font-size:17px!important}${R} [data-rhythm-result-judgment-table]{padding:5px 10px!important;font-size:12px!important}${R} [data-rhythm-result-judgment-table]>dd{font-size:13px}
+${R} [data-rhythm-max-combo]{font-size:34px!important}${R} [data-rhythm-result-actions] .mhg-plate{font-size:13px!important;gap:5px}${R} [data-rhythm-result-actions] .mhg-plate:not(.thin){font-size:16px!important}}
+@media(max-width:374px) and (orientation:portrait){${R} [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-best-diff]{position:static;margin:4px 0 0!important}}
+${refreshBeatLand(`${L}{--w:calc(140px - var(--mh-sa-bottom,0px)*.85);--j:calc(var(--w)*.85)}
+${L} [data-rhythm-result-scroll]{container-type:normal!important;display:grid!important;grid-template-columns:minmax(0,338px) minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;align-content:start!important;column-gap:14px!important;row-gap:8px;padding:10px 14px 8px!important}
+${L} [data-rhythm-result-scroll]>[data-rhythm-result-summary],${L} [data-rhythm-result-scroll] [data-rhythm-result-summary-main]{display:contents!important}
+${L} [data-rhythm-result-scroll] [data-rhythm-result-song]{grid-column:1!important;grid-row:1/span 2!important;align-self:start;padding-top:calc(var(--w) + 6px)!important}
+${L} [data-rhythm-result-song]::before{left:-14px;right:-4px;height:17px}
+${L} .rfb-mon{right:-8px;max-width:118px}
+${L} [data-rhythm-result-song-name]{font-size:18px!important;-webkit-line-clamp:1}${L} [data-rhythm-result-gauge]{margin-top:4px!important}
+${L} [data-rhythm-result-scroll] [data-rhythm-result-score-card]{grid-column:2!important;grid-row:1!important;margin:0!important;padding:8px 16px 12px!important}
+${L} [data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:46px!important;line-height:1!important}
+${L} [data-rhythm-record-prev]{margin:2px 0 0!important}
+${L} [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-best-diff]{right:auto;left:176px;bottom:27px}
+${L} [data-rhythm-result-score-card]:not([data-new-record="1"]){display:grid!important;grid-template-columns:auto 1fr;column-gap:18px}${L} [data-rhythm-result-score-card]:not([data-new-record="1"])>:is(:first-child,[data-rhythm-result-vs-best],p:not([data-rhythm-next-rank])){grid-column:1/-1}
+${L} [data-rhythm-result-score-card]:not([data-new-record="1"])>div:has(>[data-rhythm-result-best]){margin:3px 0 0!important;padding:0!important;border:0!important;gap:8px}${L} [data-rhythm-result-score-card]:not([data-new-record="1"])>[data-rhythm-next-rank]{margin:3px 0 0!important}
+${L} [data-rhythm-result-score-card]:not([data-new-record="1"]) [data-rhythm-best-diff]{position:absolute;left:78px;top:9px;margin:0!important}
+${L} [data-rhythm-result-vs-best]{margin-top:0!important}${L} [data-rhythm-result-vs-best-gauge]{margin-top:7px!important}${L} [data-rhythm-result-vs-best-mark] small{display:none}
+${L} .rfb-stamp{right:18px;top:8px;width:62px;height:62px;font-size:14px}${L} .rfb-stamp[data-k=fc]{font-size:12.5px}${L} .rfb-stamp:is([data-k=ae],[data-k=am]){right:14px;top:6px;width:66px;height:66px;font-size:9.5px}
+${L} [data-rhythm-result-scroll] [data-rhythm-result-summary-judgments]{grid-column:2!important;grid-row:2/span 2!important;margin:0!important;align-self:start}
+${L} [data-rhythm-result-ratio]{height:8px!important;margin-bottom:5px!important}
+${L} [data-rhythm-result-judgment-table]{padding:2px 14px 3px!important;font-size:13px!important;line-height:17px!important}${L} [data-rhythm-result-judgment-table]>:is(dt,dd){line-height:17px!important}
+${L} [data-rhythm-result-scroll] [data-rhythm-result-combo]{width:40%!important;padding:6px 10px!important}
+${L} [data-rhythm-max-combo]{font-size:34px!important}
+${L} [data-rhythm-result-scroll]>[data-player-rank-gain]{grid-column:1!important;grid-row:3!important;display:block!important;align-self:start!important;min-height:0!important;margin:-3px 0 0!important;padding:5px 12px 6px!important}
+${L} [data-player-rank-gain-add]{font-size:15px!important}${L} [data-player-rank-gain] .mh-prxb>div:first-child{align-items:center;flex-wrap:nowrap!important}
+${L} [data-player-rank-gain-parts]{margin:0!important}${L} .mh-prxb-chip{font-size:11px!important}
+${L} .mh-prxb-track{margin-top:3px}${L} .mh-prxb-bar{height:8px!important}
+${L} [data-player-rank-xp-left]{position:absolute;right:12px;top:8px;margin:0!important}${L} [data-player-rank-gain] .mh-prxb>div:first-child>span:last-child{display:none}
+${L} [data-player-rank-gain-next]{margin-top:2px!important;white-space:nowrap}
+${L} [data-rhythm-result-scroll]>:not([data-rhythm-result-summary]):not([data-player-rank-gain]){grid-column:1/-1!important;grid-row:auto!important}
+${L} [data-rhythm-result-actions]{padding:7px 14px 7px!important}
+${L} [data-rhythm-result-actions] .mhg-plate{min-height:51px!important}${L} [data-rhythm-result-actions] .mhg-plate:not(.thin){min-height:52px!important}
+@container(max-width:679px){
+${L} [data-rhythm-result-scroll]{--w:104px;--j:88px;grid-template-columns:minmax(0,214px) minmax(0,1fr)!important;column-gap:10px!important;padding:8px 10px 6px!important}
+${L} .rfb-mon{display:none}${L} [data-rhythm-result-song-name]{font-size:15px!important}${L} [data-rhythm-result-level-row]{font-size:11px!important}
+${L} [data-rhythm-result-scroll] [data-rhythm-result-score-card]{padding:6px 12px 10px!important}${L} [data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:36px!important}
+${L} .rfb-stamp.rfb-stamp{right:10px;top:7px;width:50px;height:50px;border-width:2px;font-size:11px}${L} .rfb-stamp.rfb-stamp[data-k=fc]{font-size:10px}${L} .rfb-stamp.rfb-stamp:is([data-k=ae],[data-k=am]){font-size:7.5px}
+${L} [data-rhythm-result-score-card][data-new-record="1"] [data-rhythm-best-diff]{position:static;margin-top:3px!important}${L} [data-rhythm-result-score-card]:not([data-new-record="1"]) [data-rhythm-best-diff]{left:62px;top:7px;font-size:11px!important}
+${L} [data-rhythm-result-judgment-table]{padding-inline:9px!important;font-size:11px!important}${L} [data-rhythm-result-combo]>small:first-child{font-size:10px!important}${L} [data-rhythm-max-combo]{font-size:26px!important}
+${L} [data-player-rank-gain] .mh-prxb>div:first-child>span:first-child,${L} [data-player-rank-gain-next],${L} [data-player-rank-xp-left]{display:none!important}
+${L} [data-rhythm-result-actions]{padding:5px 10px!important}${L} [data-rhythm-result-actions] .mhg-plate,${L} [data-rhythm-result-actions] .mhg-plate:not(.thin){min-height:46px!important}}`, ' and (max-height:600px)')}
+`; };
+
+const ensureRefreshBeatCss = () => {
+  try {
+    if (typeof document === 'undefined' || !homeRefreshOn() || document.getElementById('mh-refresh-beat-css')) return;
+    const V = { gold: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#2a1c08' }, iron: { rim: ['#cfc6f2', '#8d80c4', '#4b4180', '#a99ddb'], under: '#130c33', w: 2 }, main: { rim: ['#fff8dc', '#ffe08a', '#a86f1c', '#fff0b8'], under: '#6b430f', line: '#8a5510' }, sel: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' }, key: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' } };
+    const vars = Object.entries(V).map(([k, o]) => `--rfb-${k}:${refreshBeatFrame({ ...o, T: RFB_PLATES[k][0], c: RFB_PLATES[k][1] })}`).concat(Object.entries(RFB_MARKS).map(([k, p]) => `--rfm-${k}:${refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${p}</svg>`)}`)).join(';');
+    const el = document.createElement('style'); el.id = 'mh-refresh-beat-css';
+    el.textContent = (`${RFB_H} :is(main[data-rhythm-demo-home],[data-rhythm-result]){${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    document.head.appendChild(el);
+  } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
+};

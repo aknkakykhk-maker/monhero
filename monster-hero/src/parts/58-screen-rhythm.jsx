@@ -510,7 +510,7 @@ function RhythmSongSelectScreen({
       const foldedNoticeCount=selectNoticesOpen?0:
         [!!rhythmEventNotice,!!rhythmSixLaneIntroVisible,!!rhythmLookIntroVisible,!!quickRhythmBackgroundVisible].filter(Boolean).length;
       return (<>
-      {!debugAll&&<style data-rhythm-solo-picker-skin>{RHYTHM_SOLO_PICKER_CSS}</style>}
+      {!debugAll&&(homeRefreshOn()?ensureRefreshBeatCss():<style data-rhythm-solo-picker-skin>{RHYTHM_SOLO_PICKER_CSS}</style>)}
       <main data-rhythm-demo-home={debugAll?undefined:true} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
         {/* 周回を締めているあいだ。いまは報酬の付与と記録だけで端末の中で完結するので
             ほぼ一瞬だが、まれに引っかかったときに2度押しされないよう薄い幕だけ残す
