@@ -61,6 +61,12 @@ const seed = `(() => { const put = (k, v) => { if (localStorage.getItem(k) === n
     // ①
     await start(); ok('① 失敗したら窓が出る', await waitWin('error', 9000)); let w = await win();
     ok('① 「もう一度」と「曲選びへ戻る」が押せる', !!w && /もう一度/.test(w.text) && /曲選びへ戻る/.test(w.text) && w.top, JSON.stringify(w)); await shot('error');
+    // 端末は縦のまま、縦横ボタンで画面を回したとき
+    const how = await page.evaluate(() => applyScreenOrientation('landscape')); await page.waitForTimeout(700);
+    const fit = await page.evaluate(() => { const w = document.querySelector('[data-rhythm-audio-wait]'); const bs = [...w.querySelectorAll('p,button')].map((x) => x.getBoundingClientRect()); const q = w.querySelector('[data-rhythm-audio-exit]').getBoundingClientRect(); return { inside: bs.every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight), turned: q.height > q.width, hit: !!document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2)?.closest('[data-rhythm-audio-exit]') }; });
+    ok('① 縦横ボタンで回した横でも、窓が収まって押せる', fit.inside && fit.turned && fit.hit, JSON.stringify({ how, ...fit }));
+    if (SHOT) await page.screenshot({ path: path.join(SHOT, 'error-turned.png') });
+    await page.evaluate(() => applyScreenOrientation('portrait')); await page.waitForTimeout(500);
     await click('[data-rhythm-audio-exit]'); ok('① 曲えらびへ戻れる', await atSelect());
     // ②
     await start(); await waitWin('error', 9000); net = 'ok'; await click('[data-rhythm-audio-retry]');
