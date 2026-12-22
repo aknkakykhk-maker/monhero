@@ -19,7 +19,7 @@ const { openSession } = require('../playbot/lib/session');
 const { prepareVeteran } = require('../playbot/lib/seeds');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
-const SIZES = { tate: [390, 844], 'tate-s': [320, 568], yoko: [844, 390], rot: [390, 844] };
+const SIZES = { tate: [390, 844], 'tate-s': [320, 568], yoko: [844, 390], rot: [390, 844], pc: [1280, 800] };
 const FREEZE = '*,*::before,*::after{animation-play-state:paused!important;transition:none!important}';
 // 名前は場面の手順が押す名前のまま、中の種族だけを寄った絵の子にする
 const MASU = [['Tiger', 'ゴーレム'], ['Ghost', 'ハム'], ['Kyubi', 'モッチー'], ['Spooky', 'スエゾー'], ['Orihime', 'ピクシー'], ['Dreamy', 'ザン'], ['Kuromy', 'オボロゲソウ'], ['Tiger', 'ライガー']];
@@ -38,6 +38,20 @@ const OWN = {
     await s.page.evaluate(() => { const b = document.querySelector('[data-rhythm-demo-start]:not([disabled])'); if (b) b.click(); });
     await s.page.waitForSelector('[data-rhythm-play-area]', { timeout: 15000 }).catch(() => {}); await s.wait(9000);
     return !!(await s.page.$('[data-rhythm-play-area]')); },
+  // 助手の部屋を歩くマスモンを、ページの中だけ全員ライガーにする(1人おきに染める)。2倍に拡大して撮る
+  'life-pet': async (s) => { if (!(await SCENES.find((x) => x.id === 'life-top').go(s))) return false; await s.wait(1500);
+    const n = await s.page.evaluate(() => { /* global ASSISTANT_MASMON_STORE */
+      const st = JSON.parse(JSON.stringify(ASSISTANT_MASMON_STORE.state)); let k = 0;
+      const walk = (o) => { if (!o || typeof o !== 'object') return; if (typeof o.monster === 'string') { o.monster = 'Tiger'; if (Math.floor(k++ / 5) % 2) o.dye = { ...(o.dye || {}), colors: ['green', 'yellow', 'red'] }; else delete o.dye; } Object.values(o).forEach(walk); };
+      walk(st); ASSISTANT_MASMON_STORE.set(st); return k; });
+    await s.wait(5000);
+    const pets = await s.page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-room-masmon-pet="Tiger"]')].map((e) => { const i = e.querySelector('img'); const r = e.getBoundingClientRect(); return i && [e.dataset.assistantLifeRoomMasmonMoving, i.src.startsWith('blob:') ? '染め' : '元', Math.round(r.width), i.style.scale, i.style.translate]; }).filter(Boolean));
+    console.log(`    ライガーに替えた ${n} / 出ている絵 ${JSON.stringify(pets)}`);
+    // 部屋ごとに、床の足もとを4倍に拡大して撮る(歩く向きと、枠の真ん中の点線つき)
+    if (process.env.AXIS_PET_SHOT) { const boxes = await s.page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-room-masmon-pet="Tiger"]')].filter((e) => e.querySelector('img')).map((e) => { const r = e.getBoundingClientRect(); const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:50%;top:-6px;bottom:-4px;border-left:1px dashed #ff0;z-index:9'; e.appendChild(d); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+      const cdp = await s.page.context().newCDPSession(s.page);
+      for (let i = 0; i < boxes.length; i++) { const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: boxes[i][0] - 45, y: boxes[i][1] - 35, width: 90, height: 60, scale: 4 } }); fs.writeFileSync(`${process.env.AXIS_PET_SHOT}-${i}.png`, Buffer.from(data, 'base64')); } }
+    return n > 0 && pets.length > 0; },
   // 図鑑の詳細で、尻尾の先が重なる右の矢印が上に出ていて押せるか
   'dex-arrow': async (s) => { if (!(await OWN['dex-tiger'](s))) return false;
     const r = await s.page.evaluate(() => { const img = document.querySelector('img[style*="--mh-art-tx"]'); const ir = img.getBoundingClientRect();
