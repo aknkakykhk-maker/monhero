@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 設定・BGMアレンジ・タイトル画像アレンジの重さを、いまの画面(印が切)と新しい画面(印が入)で交互に測る。縦390・CPU を4分の1に絞る。
-//   node tools/ui/settings-refresh-weight.js [くり返す回数(既定2)]
+//   node tools/ui/settings-refresh-weight.js [くり返す回数(既定2)] [--rest 残りの画面] [--pick 曲を選ぶ画面だけ]
 // 測る物: 1コマの長さ(一覧を送っている間の平均と、遅いほうから5%)・JS のメモリ・見えている絵の展開・その画面で読み込んだ絵
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -36,6 +36,13 @@ async function run(neo, port, css = '') {
     };
     if (css) await p.addStyleTag({ content: css });
     if (ONLY_PICK) { await p.locator('.mhs-tile.is-bgm').click(); await p.locator('[data-bgm-scene="home"]').click(); await measure('曲えらび'); return res; }
+    if (process.argv.includes('--rest')) { // 残りの画面
+      for (const name of ['音量設定', '画面テーマ', 'データ引き継ぎ', 'バトル設定', 'ダウンロード']) {
+        const e = p.locator(neo ? '[data-settings-top] [data-settings-link]' : '[data-mh-screen] button', { hasText: name }).first(); await e.scrollIntoViewIfNeeded(); await e.click(); await measure(name);
+        await p.locator(neo ? (/バトル|ダウン/.test(name) ? '[data-mh-screen] .mh-screen-head button' : '.mhs-full .mh-screen-head button') : (/バトル|ダウン/.test(name) ? '[data-mh-screen] .mh-screen-head button' : name === '画面テーマ' ? '.mh-msheet-ft button' : '.mh-title-dialog .mh-dialog-close')).first().click(); await p.waitForTimeout(300);
+      }
+      return res;
+    }
     await measure('設定');
     if (neo) { await p.locator('.mhs-tile.is-bgm').click(); await measure('BGMアレンジ'); await p.locator('[data-bgm-scene="home"]').click(); await measure('曲えらび'); await p.locator('.mhs-full .mh-screen-head button').click(); await p.locator('.mhs-full .mh-screen-head button').click(); await p.locator('[data-open-title-art]').click(); await measure('タイトル画像アレンジ'); }
     else { await s.tapLabel(/^BGMアレンジ/, 2500); await measure('BGMアレンジ'); await s.tapLabel(/^閉じる/, 2500); await s.tapLabel(/^タイトル画像アレンジ/, 2500); await measure('タイトル画像アレンジ'); }
@@ -47,6 +54,6 @@ async function run(neo, port, css = '') {
   await new Promise(ok => server.listen(0, ok)); const port = server.address().port, all = { いま: [], 新しい: [] };
   if (ONLY_PICK) { for (const css of (process.env.TRY_CSS || '').split('@@')) console.log(css.slice(0, 60) || 'そのまま', JSON.stringify((await run(true, port, css)).曲えらび, (k, v) => (typeof v === 'number' ? Number(v.toFixed(1)) : v))); process.exit(0); }
   for (let i = 0; i < (Number(process.argv[2]) || 2); i++) { all.いま.push(await run(false, port)); all.新しい.push(await run(true, port)); } // 1つずつ順に(同時に回すと数字が揺れる)
-  for (const scene of ['設定', 'BGMアレンジ', '曲えらび', 'タイトル画像アレンジ']) for (const side of ['いま', '新しい']) { const rows = all[side].map(x => x[scene]).filter(Boolean); if (rows.length) console.log(`${scene} ${side}: ${Object.keys(rows[0]).map(k => `${k} ${rows.map(x => x[k].toFixed(1)).join(' / ')}`).join('・')}`); }
+  for (const scene of ['設定', 'BGMアレンジ', '曲えらび', 'タイトル画像アレンジ', '音量設定', '画面テーマ', 'データ引き継ぎ', 'バトル設定', 'ダウンロード']) for (const side of ['いま', '新しい']) { const rows = all[side].map(x => x[scene]).filter(Boolean); if (rows.length) console.log(`${scene} ${side}: ${Object.keys(rows[0]).map(k => `${k} ${rows.map(x => x[k].toFixed(1)).join(' / ')}`).join('・')}`); }
   server.close(); process.exit(0);
 })();

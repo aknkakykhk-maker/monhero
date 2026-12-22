@@ -68,6 +68,7 @@ function SettingsLamp({ label, desc = null, on, onChange, lampAttrs = {}, disabl
 
 // 設定の「ダウンロード」ページ(2026-10-11 社長依頼「よくゲームにある事前ダウンロード」)。
 // まとまり(ASSET_PACKS)ごとに、落とす・取り消す・消すと進み具合を出す。仕組みは 25-asset-cache.jsx(ASSET_CACHE)
+const ASSET_PACK_ART = Object.freeze({ beat: 'images/home/facility-beat.webp', battle: 'images/home/facility-battle.webp', card: 'images/home/facility-card.webp' });
 function AssetDownloadPage({ onBack }) {
   const asset = useAssetCacheState();
   const { packs, usage } = asset.status;
@@ -97,7 +98,8 @@ function AssetDownloadPage({ onBack }) {
           return (
             <section key={pack.id} data-asset-pack={pack.id} className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" data-icon={pack.icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>
+                {homeRefreshOn() ? <span aria-hidden="true" className="mhs-pack">{ASSET_PACK_ART[pack.id] ? <img src={ASSET_PACK_ART[pack.id]} alt=""/> : <GameMark id="down" size={26}/>}</span>
+                  : <span aria-hidden="true" data-icon={pack.icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>}
                 <span className="min-w-0 flex-1">
                   <b className="block text-[14px] font-black leading-tight text-slate-100">{pack.label}<small className="ml-2 text-[11px] font-bold text-slate-400">約{formatAssetMB(st.bytes)}</small></b>
                   <span className="mt-0.5 block text-[10px] font-bold leading-snug text-slate-400">{helpWrap(pack.desc)}</span>
@@ -157,6 +159,7 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
   // 新しい見た目では、助手・時間帯・更新のお知らせも設定画面の中の1ページにする(いちばん上は 51-settings-stone.jsx の SettingsStoneTop)
   const [stonePage, setStonePage] = useState(null);
   if (assetDownloadOpen) return <AssetDownloadPage onBack={() => setAssetDownloadOpen(false)}/>;
+  if (battleSettingsOpen && homeRefreshOn()) return <BattleSettingsStone onBack={() => setBattleSettingsOpen(false)} screenStyle={battleScreenStyle} onScreenStyle={onChangeBattleScreenStyle} cardLook={battleCardLook} onCardLook={id => setBattleCardLook(BATTLE_CARD_LOOK.set(id))} fxSettings={battleFxSettings} onFx={onChangeBattleFxSetting} autoLoad={battleFxAutoLoad}/>;
   if (battleSettingsOpen) {
     return (
       <div data-mh-screen data-battle-settings-page className={SCREEN_SHELL_CLASS}>
@@ -240,6 +243,7 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
   if (homeRefreshOn() && stonePage) return (
     <div data-mh-screen data-settings-page={stonePage} className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={stonePage === 'time' ? '時間帯と時計' : stonePage === 'notice' ? '更新のお知らせ' : '助手の表示'} onBack={() => setStonePage(null)} backLabel="設定へ戻る" wrapTitle/>
+      {stonePage === 'time' && <TimeZoneStrip/>}
       <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-4`}>
         {stonePage === 'time' ? <TimeOfDaySettingsPanel/> : stonePage === 'notice' ? noticePanel : assistantPanels}
       </div>
@@ -406,6 +410,7 @@ function ScreenThemeModal({ screenTheme, onChange, titleArt, onChangeTitleArt, h
     ? `いまはクリスマスイベントの期間中${xmasEnd ? `(${xmasEnd}まで)` : ''}。タイトル画面とホーム画面はクリスマス、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。`
     : 'いまは、どの画面もクラシックです。';
   ensureArtPickerCss();
+  if (homeRefreshOn()) return <ScreenThemeStone rows={rows} note={autoNote} setAll={setAll} onCancel={cancel} onClose={onClose} titleArt={titleArt} homeArt={homeArt}/>;
   const chip = (selected) => `min-h-[44px] min-w-0 rounded-lg border px-1 text-[11px] font-black ${selected ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/15 bg-white/5 text-slate-300'}`;
   // 窓は共通の3段の型(ModalSheet・41-screen-ui.jsx)。中身だけを巻き、「やめる/決定」はいつも下に見える(r1119-066①)
   return (

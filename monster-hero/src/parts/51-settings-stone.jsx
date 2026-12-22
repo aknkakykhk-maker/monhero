@@ -13,14 +13,24 @@ const BGM_DISC_ART = Object.freeze({
   arena: 'images/home-refresh/home/battle-scene.webp', foe: 'images/home-refresh/home/foe.webp', knight: 'images/enemies/durahan.png', win: 'images/home-refresh/home/arena.webp',
   desk: 'images/home-refresh/scenes/missions.webp', guild: 'images/home-refresh/scenes/profile.webp', barn: 'images/home-refresh/scenes/management.webp',
   market: 'images/home/facility-market.webp', temple: 'images/home/facility-temple.webp', success: 'images/home/facility-success.webp', stage: 'images/home-refresh/home/beat-scene.webp',
-  spring: 'images/home-refresh/scenes/temple.webp', forest: 'images/small-art/story-bg/forest_morning.jpg',
+  spring: 'images/home-refresh/scenes/temple.webp', forest: 'images/small-art/story-bg/forest_morning.jpg', forestNight: 'images/small-art/story-bg/forest_night.jpg', forestDeep: 'images/small-art/story-bg/forest_deep.jpg',
+  village: 'images/home-refresh/home/nav-home.webp', life: 'images/home/facility-life.webp', cottage: 'images/home-refresh/home/success-scene.webp', manage: 'images/home/facility-management.webp', board: 'images/home-refresh/home/nav-mb.webp',
+  gift: 'images/home-refresh/home/gift.webp', crowd: 'images/home/facility-battle.webp', study: 'images/home-refresh/home/case-scene.webp', notice: 'images/home-refresh/ui/notices-stand.webp',
 });
+// 同じ絵の曲が棚に並ばないように、曲ごとに別の場面を当てる。場面が足りない曲は、色(tint)を重ねて見分ける
 const BGM_TRACK_DISC = Object.freeze({
-  original_title: 'plaza', original_home: 'plaza', ichika_home: 'plaza', original_home_2: 'success', monsuc_training: 'success', monsuc_rest: 'success', monsuc_cup: 'success', monsuc_menu: 'success', monsuc_win: 'success', monsuc_lose: 'success',
-  original_prep: 'desk', original_enhance: 'desk', original_result: 'guild', original_profile: 'guild', original_market: 'market', original_fusion: 'temple', original_game_over: 'night', ichika_clear: 'win',
-  original_battle: 'arena', ichika_battle: 'arena', original_pro_battle_01: 'arena', senjou_no_shippuu: 'arena', original_boss: 'foe', ichika_boss: 'foe', original_pro_battle_02: 'foe', makutsu_no_senritsu: 'foe',
-  original_dullahan: 'knight', melo_dullahan_clockwork: 'knight', melo_dullahan_clockwork_alt: 'knight', melo_dullahan_steel_ghost: 'knight', melo_dullahan_steel_ghost_alt: 'knight', original_event_01: 'evening', original_event_02: 'evening',
+  original_title: 'village', original_home: 'plaza', ichika_home: 'life', original_home_2: 'cottage', monsuc_training: 'forest', monsuc_rest: 'forestNight', monsuc_cup: 'win', monsuc_menu: 'success', monsuc_win: 'gift', monsuc_lose: 'forestDeep',
+  original_prep: 'manage', original_enhance: 'desk', original_result: 'guild', original_profile: 'board', original_market: 'market', original_fusion: 'temple', original_game_over: 'night', ichika_clear: 'crowd',
+  original_battle: 'arena', ichika_battle: ['arena', 'pink'], original_pro_battle_01: ['arena', 'violet'], senjou_no_shippuu: ['arena', 'blue'], original_boss: 'foe', ichika_boss: ['foe', 'pink'], original_pro_battle_02: ['foe', 'violet'], makutsu_no_senritsu: ['foe', 'blue'],
+  original_dullahan: 'knight', melo_dullahan_clockwork: ['knight', 'gold'], melo_dullahan_clockwork_alt: ['knight', 'violet'], melo_dullahan_steel_ghost: ['knight', 'blue'], melo_dullahan_steel_ghost_alt: ['knight', 'pink'], original_event_01: 'evening', original_event_02: 'study',
 });
+const BGM_TINTS = Object.freeze({ pink: '#ff5f9e', violet: '#8b5cff', blue: '#2f8bff', gold: '#ffb52e', green: '#2fbf71' });
+const bgmDiscOf = (trackId) => {
+  const row = BGM_TRACK_DISC[trackId];
+  if (row) return Array.isArray(row) ? { art: row[0], tint: BGM_TINTS[row[1]] } : { art: row, tint: '' };
+  const sum = String(trackId || '').split('').reduce((n, c) => n + c.charCodeAt(0), 0), tints = Object.values(BGM_TINTS);
+  return { art: 'stage', tint: tints[sum % tints.length] };
+};
 // 場所の絵は 1000px 近い物もあるので、札で使う大きさに1回だけ縮めて、みんなで使い回す(絵の展開を小さくする)
 const bgmSmallPics = {};
 const loadBgmSmallPic = (src) => {
@@ -61,9 +71,36 @@ const bgmJacketOf = (trackId) => {
 };
 function BgmArt({ trackId, spin = false }) {
   const jacket = bgmJacketOf(trackId);
-  if (jacket) return <span className="mhs-art" aria-hidden="true"><img src={jacket} alt="" loading="lazy" decoding="async" draggable={false}/></span>;
-  const art = BGM_DISC_ART[BGM_TRACK_DISC[trackId]] || BGM_DISC_ART.stage;
-  return <span className={`mhs-art is-disc${spin ? ' is-spin' : ''}`} aria-hidden="true"><BgmPlacePic src={art}/></span>;
+  if (jacket) return <span className="mhs-art" aria-hidden="true"><img src={jacket} alt="" loading="lazy" decoding="async" draggable={false}/>{bgmTakeLabel(trackId) ? <u>{bgmTakeLabel(trackId)}</u> : null}</span>;
+  const { art: place, tint } = bgmDiscOf(trackId), art = BGM_DISC_ART[place] || BGM_DISC_ART.stage;
+  return <span className={`mhs-art is-disc${spin ? ' is-spin' : ''}`} aria-hidden="true"><BgmPlacePic src={art}/>{tint ? <s style={{ background: tint }}/> : null}</span>;
+}
+// 同じジャケットの曲(全編とショート、別テイクなど)は、絵の下の帯に違いを短く出す
+const BGM_TAKES = Object.freeze([[/battle remix/, 'バトルリミックス'], [/(remix|リミックス)/i, 'リミックス'], [/(short ver|ショート)/, 'ショート'], [/ full$/, 'フル'], [/-Another-/, 'Another'], [/-BGM-/, 'BGM'], [/ピアノ/, 'ピアノ'], [/おっくせんまん/, 'おっくせんまん']]);
+let bgmSharedJackets = null;
+const bgmTakeLabel = (trackId) => {
+  if (!bgmSharedJackets) { bgmSharedJackets = {}; BGM_TRACKS.forEach(t => { const art = bgmJacketOf(t.id).split('?')[0]; if (art) bgmSharedJackets[art] = (bgmSharedJackets[art] || 0) + 1; }); }
+  if (!(bgmSharedJackets[bgmJacketOf(trackId).split('?')[0]] > 1)) return '';
+  const name = bgmTrackName(trackId), take = BGM_TAKES.find(([re]) => re.test(name));
+  return take ? take[1] : '';
+};
+// 曲名を、途中で切らないまとまりに分ける。「BGM 2」「by いちか」「short ver.」「-Another-」「〜テーマ」は離さない。
+// まとまりは inline-block なので、行に入らない時はまとまりごと次の行へ送られる(どのブラウザでも同じ)
+const bgmNameUnits = (name) => {
+  const units = [];
+  String(name || '').split(' ').forEach(word => {
+    const last = units[units.length - 1];
+    const join = last && (/^(\d+|ver\.|DX|full)$/.test(word) || /(^| )(by|DX|64|short|battle|×)$/.test(last) || (/^～[^～]*$/.test(last) && last.length + word.length < 15));
+    if (join) units[units.length - 1] = `${last} ${word}`; else units.push(word);
+  });
+  return units.map(unit => {
+    const theme = /^(.{4,})(テーマ)$/.exec(unit), note = /^(.+?)([（～「].+)$/.exec(unit);
+    if (unit === 'モンヒロサクセス') return ['モンヒロ', 'サクセス'];
+    return theme ? [theme[1], theme[2]] : note ? [note[1], note[2]] : [unit];
+  });
+};
+function BgmName({ id }) {
+  return <>{bgmNameUnits(bgmTrackName(id)).map((parts, i) => <React.Fragment key={i}>{i ? ' ' : null}{parts.map((part, k) => <span key={k} className="mhs-u">{part}</span>)}</React.Fragment>)}</>;
 }
 const bgmTrackName = (trackId) => (BGM_TRACK_BY_ID[trackId] ? BGM_TRACK_BY_ID[trackId].name : '');
 const bgmSceneName = (label) => String(label || '').replace(/\s*BGM$/, '');
@@ -142,7 +179,7 @@ function BgmScenePicker({ scene, sceneLabel, current, muted, volume, onDecide, o
           <BgmArt trackId={pick} spin={trial.id === pick && trial.state === 'play'}/>
           <div className="mhs-stage-side">
             <small data-bgm-trial-state={trial.state} className={playing ? 'is-on' : ''}>{note || '\u00a0'}</small>
-            <b>{bgmTrackName(pick)}</b>
+            <b><span><BgmName id={pick}/></span></b>
             <PlateButton thin wide data-bgm-trial onClick={() => (playing ? stop() : void start(pick))}>{playing ? '■ 止める' : '▶ 試し聴き'}</PlateButton>
           </div>
           <PlateButton wide className="mhs-decide" data-bgm-decide disabled={pick === current} onClick={() => onDecide(pick)}>{pick === current ? 'いまの曲' : 'この曲にする'}</PlateButton>
@@ -156,7 +193,7 @@ function BgmScenePicker({ scene, sceneLabel, current, muted, volume, onDecide, o
             {shown.length ? <div className="mhs-jackets">{shown.map(track => (
               <button key={track.id} type="button" data-bgm-track={track.id} aria-pressed={track.id === pick} onClick={() => choose(track.id)}>
                 <BgmArt trackId={track.id}/>
-                <span>{track.name}</span>
+                <span><BgmName id={track.id}/></span>
                 {track.id === current ? <em>いまの曲</em> : track.id === fallback ? <em className="is-default">デフォルト</em> : null}
               </button>
             ))}</div> : <ScreenEmpty emoji="" lines={['その名前の曲はありません', 'ほかの言葉で探してください']}/>}
@@ -190,7 +227,7 @@ function BgmArrangeStone({ categories, battleModes, toggles, arrangement, onChan
     <button key={id} type="button" className={`mhs-${kind}${changed(id) ? ' is-own' : ''}`} data-bgm-scene={id} aria-label={`${fullName}の曲を選ぶ。いまは${bgmTrackName(arrangement[id])}`} onClick={() => open(id, fullName)}>
       {kind === 'place' && (id === 'title' && titleArtUrl ? <ShrunkArt src={titleArtUrl} maxHeight={420} className="mhs-place-bg is-title"/> : <BgmPlacePic className="mhs-place-bg" src={BGM_DISC_ART[BGM_SCENE_ART[id]] || BGM_DISC_ART.plaza}/>)}
       <BgmArt trackId={arrangement[id]}/>
-      <span className="mhs-words"><b>{name}</b><small>{bgmTrackName(arrangement[id])}</small></span>
+      <span className="mhs-words"><b>{name}</b><small><BgmName id={arrangement[id]}/></small></span>
     </button>
   );
   return (
@@ -279,7 +316,7 @@ function ArtPickerStone({ pickerId, heading, options, value, resolveArt, onChang
 function SettingsTile({ mark, label, now = '', className = '', children = null, ...rest }) {
   return (
     <button type="button" {...rest} data-settings-link="" className={`mhs-tile ${className}`}>
-      {children || <span aria-hidden="true" className="mhr-seal"><GameMark id={mark} size={20}/></span>}
+      {children || <span aria-hidden="true" className="mhr-seal">{mark === 'notice' ? <img className="mhs-notice" src={BGM_DISC_ART.notice} alt="" draggable={false}/> : <GameMark id={mark} size={20}/>}</span>}
       <span className="mhs-words"><b>{label}</b>{now ? <small>{now}</small> : null}</span>
     </button>
   );
@@ -312,7 +349,7 @@ function SettingsStoneTop({ glance, onOpenPage, actions, showHomeScreenGuide, up
       <SettingsTile mark="attack" label="バトル設定" onClick={() => onOpenPage('battle')} data-open-battle-settings=""/>
       <SettingsTile mark="talk" label="助手の表示" onClick={() => onOpenPage('assistant')} data-open-assistant-settings=""/>
       <SettingsTile mark="smart" label="ヘルプ" onClick={actions.help}/>
-      <SettingsTile mark="warn" label="更新のお知らせ" onClick={() => onOpenPage('notice')} data-open-notice-settings=""/>
+      <SettingsTile mark="notice" label="更新のお知らせ" onClick={() => onOpenPage('notice')} data-open-notice-settings=""/>
     </section>
     <section className="mhs-sec is-two"><h3>データ</h3>
       <SettingsTile mark="save" label="データ引き継ぎ" onClick={actions.backup}/>
@@ -321,4 +358,147 @@ function SettingsStoneTop({ glance, onOpenPage, actions, showHomeScreenGuide, up
       {showHomeScreenGuide && <SettingsTile mark="phone" label="ホーム画面に追加" onClick={actions.homeScreen} data-open-home-screen-guide=""/>}
     </section>
   </>;
+}
+
+// ---- 設定の中の画面。見出しと、送れる中身だけの形 ----
+function StonePage({ title, backLabel, onClose, className = '', children, footer = null, ...rest }) {
+  return (
+    <StoneFullScreen label={title} {...rest}>
+      <div className={`${SCREEN_SHELL_CLASS} mhs-shell`}>
+        <ScreenHead title={title} onBack={onClose} backLabel={backLabel}/>
+        <div className={`mhs-scroll mhs-page ${className}`}>{children}</div>
+        {footer ? <div className="mhs-foot">{footer}</div> : null}
+      </div>
+    </StoneFullScreen>
+  );
+}
+// 音量設定。つまみの部品と調べる札は今までの物(値・保存・動きは同じ)
+function AudioSettingsStone({ muted, onToggleMute, seVolume, bgmVolume, onSe, onBgm, helpOpen, onToggleHelp, help, backLabel, onClose }) {
+  const [initialMark] = useState(() => ({ bgm: <GameMark id="note" size={24}/>, se: <GameMark id="sound" size={24}/> }));
+  return (
+    <StonePage title="音量設定" backLabel={backLabel} onClose={onClose} className="is-sound" data-audio-stone="">
+      <section className="mhs-slab">
+        <LampToggle data-audio-mute-lamp={muted ? 'off' : 'on'} on={!muted} onChange={onToggleMute} label="音を出す" style={{ width: '100%' }}/>
+        <div className={`mhs-volume${muted ? ' is-muted' : ''}`}>
+          <p><b>BGM</b><strong>{bgmVolume}</strong></p>
+          <VolumeSlider label="BGM" icon={initialMark.bgm} value={bgmVolume} onChange={onBgm} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/>
+          <p><b>効果音</b><strong>{seVolume}</strong></p>
+          <VolumeSlider label="SE" icon={initialMark.se} value={seVolume} onChange={onSe} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>
+        </div>
+      </section>
+      <section className="mhs-slab is-help">
+        <PlateButton thin wide aria-expanded={helpOpen} onClick={onToggleHelp}>音が出ないとき {helpOpen ? '▲' : '▼'}</PlateButton>
+        {helpOpen ? help : null}
+      </section>
+    </StonePage>
+  );
+}
+// 画面テーマ。場面の絵を付けて選ぶ。選ぶとすぐ替わり、「やめる」で開いた時の見た目に戻る(今までと同じ)
+const SCREEN_THEME_ART = Object.freeze({ menu: 'desk', market: 'market', temple: 'spring', battle: 'arena', rhythm: 'stage' });
+function ScreenThemeStone({ rows, note, setAll, onCancel, onClose, titleArt, homeArt }) {
+  const shape = settingsArtShape();
+  // 「おまかせ」の時も、いま実際に出ている見た目の名前を出す
+  const nameOf = (row) => {
+    const id = row.id === 'title' ? resolveTitleArt(row.value) : row.id === 'home' ? resolveHomeArt(row.value) : resolveScreenTheme(row.value);
+    return `いまは${((row.choices || SCREEN_THEME_CHOICES).find(choice => choice.id === id) || {}).label || 'クラシック'}`;
+  };
+  return (
+    <StonePage title="画面テーマ" backLabel="やめる" onClose={onCancel} className="is-theme" data-screen-theme-picker=""
+      footer={<PlateButton wide onClick={onClose} data-screen-theme-ok>決定</PlateButton>}>
+      <section className="mhs-slab is-all"><h3>まとめて変える</h3>
+        <div className="mh-theme-chips">{SCREEN_THEME_CHOICES.map(choice => <button key={choice.id} type="button" onClick={() => setAll(choice.id)}>{choice.label}</button>)}</div>
+        <p data-screen-theme-auto-note style={JA_LABEL_STYLE}>{jaWrap(note)}</p>
+      </section>
+      {rows.map(row => (
+        <section key={row.id} data-screen-theme-row={row.id} className="mhs-slab is-theme-row">
+          <div className="mhs-theme-pic">
+            {row.id === 'title' ? <ShrunkArt key={titleArtSrc(titleArt, shape)} src={titleArtSrc(titleArt, shape)} maxHeight={420}/> : row.id === 'home' ? <ShrunkArt key={homeArtSrc(homeArt, shape)} src={homeArtSrc(homeArt, shape)} maxHeight={420}/> : <BgmPlacePic src={BGM_DISC_ART[SCREEN_THEME_ART[row.id]] || BGM_DISC_ART.plaza}/>}
+            <span className="mhs-words"><b>{row.label}</b><small>{nameOf(row)}</small></span>
+          </div>
+          <div className="mh-theme-chips" data-screen-theme-chips>{(row.choices || SCREEN_THEME_CHOICES).map(choice => <button key={choice.id} type="button" aria-pressed={row.value === choice.id} onClick={() => row.set(choice.id)}>{choice.label}</button>)}</div>
+        </section>
+      ))}
+    </StonePage>
+  );
+}
+// 時間帯と時計。4つの時間帯の絵のうち、いまの時間帯に金の縁
+const TIME_ZONE_ART = Object.freeze([['morning', '朝', 'forest'], ['day', '昼', 'plaza'], ['evening', '夕方', 'evening'], ['night', '夜', 'night']]);
+function TimeZoneStrip() {
+  const st = useTimeOfDay();
+  const now = timeOfDayAt().id;
+  return (
+    <div className="mhs-zones w-full max-w-md mx-auto">
+      <div>{TIME_ZONE_ART.map(([id, label, art]) => <span key={id} className={id === now ? 'is-now' : ''}><BgmPlacePic src={BGM_DISC_ART[art]}/><b>{label}</b></span>)}</div>
+      <p>いま <strong>{timeOfDayClockText(Date.now(), st.settings.format)}</strong></p>
+    </div>
+  );
+}
+// バトル設定。項目が13あるので、画面・軽さ・演出の3つに分ける。長い説明は「説明」を押した時だけ出す
+const BATTLE_SETTING_GROUPS = Object.freeze([
+  { id: 'look', label: '画面', keys: ['idleMotion', 'shake'] },
+  { id: 'load', label: '軽さ', keys: ['load', 'autoLoad', 'restPause'] },
+  { id: 'fx', label: '演出', keys: null }, // null = ほかの組に入っていない物すべて(項目を足しても消えない)
+]);
+function BattleSettingsStone({ onBack, screenStyle, onScreenStyle, cardLook, onCardLook, fxSettings, onFx, autoLoad }) {
+  const [tab, setTab] = useState('look');
+  const [openHelp, setOpenHelp] = useState('');
+  const settings = normalizeBattleFxSettings(fxSettings);
+  const taken = BATTLE_SETTING_GROUPS.flatMap(group => group.keys || []);
+  const group = BATTLE_SETTING_GROUPS.find(item => item.id === tab) || BATTLE_SETTING_GROUPS[0];
+  const items = BATTLE_FX_SETTING_ITEMS.filter(item => (group.keys ? group.keys.includes(item.key) : !taken.includes(item.key)));
+  const row = ({ key, title, desc, options, value, onChange, attrs, optionAttr, extra = null }) => {
+    const picked = options.find(option => option.id === value) || {};
+    const lamp = options.length === 2 && options.every(option => option.id === 'ON' || option.id === 'OFF');
+    return (
+      <section key={key} className="mhs-slab is-choice" {...attrs}>
+        <div className="mhs-choice-head">
+          {lamp ? <LampToggle data-battle-fx-lamp={key} on={value === 'ON'} onChange={on => onChange(on ? 'ON' : 'OFF')} label={title} style={{ width: '100%' }}/> : <b>{title}</b>}
+          <ChipButton aria-expanded={openHelp === key} aria-label={`${title}の説明`} onClick={() => setOpenHelp(openHelp === key ? '' : key)}>説明</ChipButton>
+        </div>
+        {lamp ? null : <SegSwitch items={options.map(option => ({ id: option.id, label: option.label, attrs: { [optionAttr]: option.id } }))} value={value} onChange={onChange}/>}
+        <small className="mhs-choice-note">{picked.note}</small>
+        {openHelp === key ? <p style={JA_LABEL_STYLE}>{helpWrap(desc)}</p> : null}
+        {extra}
+      </section>
+    );
+  };
+  return (
+    <div data-mh-screen data-battle-settings-page className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title="バトル設定" onBack={onBack} backLabel="設定へ戻る" wrapTitle/>
+      <ScreenTabs items={BATTLE_SETTING_GROUPS} value={group.id} onChange={setTab}/>
+      <div key={group.id} data-battle-settings className={`${SCREEN_LIST_CLASS} mhs-choices w-full max-w-md mx-auto pb-4`}>
+        {group.id === 'look' && row({ key: 'screen', title: 'タクティクスバトル画面', desc: 'タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。', options: BATTLE_SCREEN_STYLE_LABELS, value: screenStyle, onChange: onScreenStyle, attrs: { 'data-battle-screen-setting': '' }, optionAttr: 'data-battle-screen-style' })}
+        {group.id === 'look' && row({ key: 'card', title: '行動カードの見た目', desc: 'タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。', options: BATTLE_CARD_LOOKS, value: cardLook, onChange: onCardLook, attrs: { 'data-battle-card-look-setting': '' }, optionAttr: 'data-battle-card-look' })}
+        {items.map(item => row({ key: item.key, title: item.title, desc: item.desc, options: item.options, value: settings[item.key], onChange: id => onFx(item.key, id), attrs: { 'data-battle-fx-setting': item.key }, optionAttr: 'data-battle-fx-option',
+          extra: item.key === 'load' && autoLoad && autoLoad !== settings.load ? <p data-battle-fx-auto-note>かくつきが続いたので、いまは「{(item.options.find(option => option.id === autoLoad) || {}).label}」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。</p> : null }))}
+      </div>
+    </div>
+  );
+}
+// データ引き継ぎ。見た目だけ。保存・復元の中身は 60-app.jsx の今までの処理をそのまま呼ぶ
+function BackupStone({ tab, onTab, onSaveFile, onMakeCode, code, onRestoreFile, input, onInput, onRestoreCode, message, backLabel, onClose }) {
+  const steps = tab === 'export'
+    ? ['保存ボタンを押す', 'iPhone / iPad は「ファイルに保存」を選ぶ。Android / PC はダウンロードフォルダに入る', '別の端末へは、Google Drive などに同じファイルを置く']
+    : ['復元ボタンを押す', '保存した .mhsave のファイルを選ぶ', '復元のあと、ゲームが自動で読み込み直す'];
+  return (
+    <StonePage title="データ引き継ぎ" backLabel={backLabel} onClose={onClose} className="is-backup" data-backup-stone={tab}>
+      <div className="mhs-cloud">{typeof CloudBackupEntry === 'function' && <CloudBackupEntry/>}</div>
+      <ScreenTabs items={[{ id: 'export', label: 'バックアップ' }, { id: 'import', label: '復元' }]} value={tab} onChange={onTab}/>
+      <section className="mhs-slab">
+        <h3>ファイルで{tab === 'export' ? '保存' : '復元'}</h3>
+        {tab === 'export'
+          ? <PlateButton wide data-mhsave-action="export" onClick={onSaveFile}>ファイルを保存</PlateButton>
+          : <PlateButton wide data-mhsave-action="import" onClick={onRestoreFile}>ファイルから復元</PlateButton>}
+        {tab === 'import' && <p className="mhs-warn" style={JA_LABEL_STYLE}>{jaWrap('いまのセーブデータは、選んだバックアップの中身に置き換わります。')}</p>}
+        <ol>{steps.map((step, i) => <li key={i}><i>{i + 1}</i><span style={JA_LABEL_STYLE}>{jaWrap(step)}</span></li>)}</ol>
+        {tab === 'export' && <small>ファイル名 MonsterHero_Backup_日付_時刻.mhsave</small>}
+      </section>
+      <section className="mhs-slab">
+        <h3>コードで{tab === 'export' ? '保存' : '復元'}</h3>
+        {tab === 'export' ? <>{code && <textarea readOnly value={code} aria-label="バックアップコード"/>}<PlateButton thin wide onClick={onMakeCode}>バックアップコードを作成</PlateButton></>
+          : <><textarea value={input} onChange={e => onInput(e.target.value)} placeholder="バックアップコードを貼り付け" aria-label="バックアップコード"/><PlateButton thin wide onClick={onRestoreCode}>このコードで復元する</PlateButton></>}
+      </section>
+      {message && <p className="mhs-message" role="status">{message}</p>}
+    </StonePage>
+  );
 }

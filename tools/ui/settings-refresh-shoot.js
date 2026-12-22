@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 設定まわりの新しい画面(設定のいちばん上・BGMアレンジ・タイトル画像アレンジ)を、本物の画面で撮って動きも確かめる。
-//   node tools/ui/settings-refresh-shoot.js [出力のフォルダ] [--old] [--sizes 390,320,844,568,rot] [--dsf 2]
+//   node tools/ui/settings-refresh-shoot.js [出力のフォルダ] [--old] [--rest] [--sizes 390,320,844,568,rot] [--dsf 2]
 // --old … 印を切のまま(いまの画面)撮る。外との通信はにせの Supabase が受け止める(playbot の session)
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -11,7 +11,7 @@ const { prepareVeteran } = require('../playbot/lib/seeds');
 const { SCENES } = require('../browser/visual-scenes');
 const args = process.argv.slice(2);
 const val = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
-const OLD = args.includes('--old');
+const OLD = args.includes('--old'), REST = args.includes('--rest'); // --rest … 音量・画面テーマ・時間帯・バトル設定・ホーム画面・データ引き継ぎ・ダウンロード
 const OUT = path.resolve(args[0] && !args[0].startsWith('--') ? args[0] : path.join(ROOT, 'tools/out/settings-refresh'));
 const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], rot: [390, 844] }; // rot = 縦横ボタンで回した横
 process.env.SHOT_DSF = val('--dsf', '1');
@@ -49,6 +49,43 @@ async function run(tag, port) {
     if (tag === 'rot') { await p.evaluate(() => RHYTHM_VIEW_ROTATION.set(90)); }
     await p.waitForTimeout(1200); await shot('top');
     if (!OLD) { await p.locator('[data-settings-top] .mh-scroll').evaluate(e => { e.scrollTop = 1e5; }); await shot('top-end'); await p.locator('[data-settings-top] .mh-scroll').evaluate(e => { e.scrollTop = 0; }); }
+    // ---- 残りの画面(--rest) ----
+    if (REST && OLD) {
+      for (const [re, name, close] of [[/^音量設定/, 'sound', /^閉じる/], [/^ホーム画面アレンジ/, 'home', /^やめる/], [/^画面テーマ/, 'theme', /^やめる/], [/^データ引き継ぎ/, 'backup', /^閉じる/], [/^バトル設定/, 'battle', /設定へ戻る/], [/^ダウンロード/, 'download', /設定へ戻る/]]) {
+        await p.locator('[data-mh-screen] button', { hasText: re }).first().click(); await shot(name); await p.locator('button', { hasText: close }).last().click(); await p.waitForTimeout(300);
+      }
+      return;
+    }
+    if (REST) {
+      const ls = (k) => p.evaluate(key => localStorage.getItem(key), k);
+      const back = async () => { await p.locator('.mhs-full .mh-screen-head button').click(); await p.waitForTimeout(250); };
+      const open = async (label) => { const e = p.locator('[data-settings-top] [data-settings-link]', { hasText: label }).first(); await e.scrollIntoViewIfNeeded(); await e.click(); await p.waitForTimeout(300); };
+      await open('音量設定'); await shot('sound');
+      const v0 = await ls('mh_bgm_volume'); await p.locator('[aria-label="BGMの音量を上げる"]').click(); await p.waitForTimeout(200); const v1 = await ls('mh_bgm_volume');
+      check(`${tag} 音量の＋で1つ上がって保存される`, Number(v1) === (Number(v0) || 30) + 1, `${v0}→${v1}`);
+      await p.locator('.is-help button').first().click(); await p.locator('[data-audio-troubleshoot]').scrollIntoViewIfNeeded(); await shot('sound-help'); await p.locator('.is-help button').first().click(); await back();
+      await open('ホーム画面アレンジ'); await shot('home'); await back();
+      await open('画面テーマ'); await shot('theme');
+      const themes = () => p.evaluate(() => [...document.querySelectorAll('[data-screen-theme-row]')].map(r => r.querySelector('[aria-pressed=true]')?.textContent).join(',')); const t0 = await themes();
+      await p.locator('.is-all button', { hasText: 'クラシック' }).click(); await p.waitForTimeout(300); const t1 = await themes(); await back(); await open('画面テーマ'); const t2 = await themes();
+      check(`${tag} 画面テーマ: 選ぶと替わり、やめると戻る`, t1 !== t0 && t2 === t0, `${t0} / ${t1} / ${t2}`); await back();
+      await open('時間帯と時計'); await shot('time'); await p.locator('[data-settings-page] .mh-screen-head button').click(); await p.waitForTimeout(250);
+      await open('バトル設定'); await shot('battle');
+      for (const [t, n] of [['軽さ', 'load'], ['演出', 'fx']]) { await p.locator('[data-battle-settings-page] [role=tab]', { hasText: t }).click(); await shot(`battle-${n}`); }
+      const seen = new Set(); for (const t of ['画面', '軽さ', '演出']) { await p.locator('[data-battle-settings-page] [role=tab]', { hasText: t }).click(); (await p.locator('[data-battle-fx-setting]').evaluateAll(e => e.map(x => x.dataset.battleFxSetting))).forEach(x => seen.add(x)); }
+      const all = await p.evaluate(() => BATTLE_FX_SETTING_ITEMS.map(x => x.key)).catch(() => null);
+      check(`${tag} バトル設定の項目が全部どれかの組にある`, all ? all.every(k => seen.has(k)) : seen.size === 13, `${seen.size}項目`);
+      const count = () => p.locator('[data-battle-fx-lamp="hitStop"]').getAttribute('aria-pressed'); const b0 = await count(); await p.locator('[data-battle-fx-lamp="hitStop"]').click(); await p.waitForTimeout(200);
+      check(`${tag} バトル設定のランプが切り替わる`, (await count()) !== b0); await p.locator('[data-battle-fx-lamp="hitStop"]').click();
+      await p.locator('[data-battle-settings-page] .mh-screen-head button').click(); await p.waitForTimeout(250);
+      await open('データ引き継ぎ'); await shot('backup');
+      const save0 = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k === 'mh_masu_mons' || k === 'mh_breeder_xp' || k === 'mh_owned_items').sort()));
+      await p.locator('.is-backup button', { hasText: 'バックアップコードを作成' }).click(); await p.waitForTimeout(700); const code = await p.locator('.is-backup textarea').inputValue().catch(() => '');
+      check(`${tag} バックアップコードが作れる・セーブは変わらない`, code.length > 50 && save0 === await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k === 'mh_masu_mons' || k === 'mh_breeder_xp' || k === 'mh_owned_items').sort())), `${code.length}字`);
+      await p.locator('.is-backup [role=tab]', { hasText: '復元' }).click(); await shot('backup-import'); await back();
+      await open('ダウンロード'); await shot('download'); await p.locator('[data-asset-download-page] .mh-screen-head button').click();
+      check(`${tag} JSのエラーが無い`, !errs.length, errs.slice(0, 2).join(' / ')); return;
+    }
     // ---- BGMアレンジ ----
     if (OLD) { await go(/^BGMアレンジ/); await shot('bgm'); await go(/^閉じる/); await go(/^タイトル画像アレンジ/); await shot('title'); return; }
     await p.evaluate(() => { // 鳴り始めた音・止めた音を数える
@@ -92,7 +129,7 @@ async function run(tag, port) {
     await p.waitForTimeout(400); check(`${tag} 決定で絵が保存される`, String(await art()).includes('classic'), String(await art()));
     for (const [sel, name] of [['[data-open-assistant-settings]', 'page-assistant'], ['[data-open-notice-settings]', 'page-notice']]) { await tap(sel); await shot(name); await p.locator('[data-settings-page] .mh-screen-head button').click(); await p.waitForTimeout(200); }
     // 消音中の試し聴き
-    await p.locator('.mhs-tile', { hasText: '音量設定' }).click(); await p.locator('[data-audio-mute-lamp]').click(); await go(/^閉じる/);
+    await p.locator('.mhs-tile', { hasText: '音量設定' }).click(); await p.locator('[data-audio-mute-lamp]').click(); await p.locator('.mhs-full .mh-screen-head button').click();
     net.length = 0; await tap('.mhs-tile.is-bgm'); await tap('[data-bgm-scene="home"]'); await tap(`[data-bgm-track="${songs[8]}"]`); await p.waitForTimeout(900);
     v = await state(); check(`${tag} 消音中は、読み込みも音も出ない`, v.st === 'quiet' && v.live === 0 && !net.length, JSON.stringify(v) + net.join(','));
     check(`${tag} JSのエラーが無い`, !errs.length, errs.slice(0, 2).join(' / '));
