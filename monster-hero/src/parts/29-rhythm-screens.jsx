@@ -1776,6 +1776,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   // 検査の端末より高く、高さの決め打ち(container 300px)では見分けられなかったので、実際の欄で測る。
   //   0: そのまま / 1: 上を詰める(MAX COMBO の行を畳む・難易度の札を44px) / 2: それでも入らない → 一言を出さない(低い欄と同じ扱い)
   const detailRef=React.useRef(null);
+  // 新しい見た目: 試聴が流れている間だけ、この欄の円盤を回す(印は refreshBeatListen が付ける)
+  React.useLayoutEffect(()=>{if(rfb)refreshBeatListenRef(detailRef.current);});
+  React.useEffect(()=>()=>{if(rfb)refreshBeatListenRef(null);},[]);
   const [noteFit,setNoteFit]=React.useState(0);
   const [noteFitKey,setNoteFitKey]=React.useState(0);
   const [sortOpen,setSortOpen]=React.useState(false);
@@ -2252,8 +2255,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               tabIndex={main?undefined:-1} aria-pressed={selected}
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
-              className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}${rfb?' rfb-row':''}`}>
-              <RhythmSongArt deferThumb={index>=12&&!selected&&typeof IntersectionObserver==='function'} song={entry} marked={main} skin={rfb?' rfb-j':''} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
+              className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}${rfb?' rbt-row':''}`}>
+              <RhythmSongArt deferThumb={index>=12&&!selected&&typeof IntersectionObserver==='function'} song={entry} marked={main} skin={rfb?' rbt-j':''} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
               {rfb&&(()=>{const rowId=rowDifficultyId(entry),record=rowId?rhythmBestRecord(bestRecords,entry.songId,rowId):null,rank=record&&record.played?rhythmRankForScore(record.bestScore):'',tier=rank?rhythmDetailAchieveTier(record):null;
                 return <RefreshBeatDisc mini rank={rank} color={RHYTHM_RANK_COLORS[rank]||''} tier={tier?tier.id:''}/>;})()}
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
@@ -2275,7 +2278,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                     高さは15pxの2行ぶん(36px)で固定し、1行の曲は上下のまん中に置く(曲名の長さで行の高さを変えない)。
                     ★折り返しと高さはインラインで持つ(CSSが届かなくても行の高さがそろうように) */}
                 {/* 列が180px以下(小さい横で121px)は、字の大きさの下限を12pxから10pxへ下げる(短い曲名は今までどおり15pxまで)。12pxの2行では長い曲名が「SIX ÉTERNEL 一愛はひとつじゃ…」と切れていた(2026-11-29 API総点検 AT-2611E-008) */}
-                <span {...(main?{'data-rhythm-song-row-title':''}:{})} className={`flex items-center overflow-hidden${rfb?' rfb-t':''}`}
+                <span {...(main?{'data-rhythm-song-row-title':''}:{})} className={`flex items-center overflow-hidden${rfb?' rbt-t':''}`}
                   style={{display:'flex',alignItems:'center',overflow:'hidden',height:'36px'}}>
                   <b className="line-clamp-2 block font-black text-white [@container(max-width:180px)]:[--rhythm-row-title-min:10px]"
                     style={{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',
@@ -2285,8 +2288,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   {/* 楽曲Lv.(いま選んでいる難易度のLv.)。札の色は、その難易度のボタンと同じ色にする
                       (2026-09-26・ユーザー指摘「左側の曲選択と右側の難易度の数字の色があってない」。はじめは赤で固定していた) */}
                   <span data-rhythm-song-row-level-tone={rowDifficultyId(entry)||''} className={`mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md [@container(max-width:220px)]:mr-0 [@container(max-width:220px)]:px-1 ${(rhythmDifficultyTone(rowDifficultyId(entry))||rhythmDifficultyTone('EXPERT')).solid||'bg-rose-600'} px-1.5 py-0.5 leading-none`}>
-                    <small className={`text-[10px] font-black text-white/80${rfb?' rfb-l':''}`}>Lv.</small>
-                    <b {...(main?{'data-rhythm-song-row-level':''}:{})} className={`text-[14px] font-black leading-none tabular-nums text-white${spot('songLevel')}${rfb?' rfb-l':''}`}>{rowLevel(entry)}</b>
+                    <small className={`text-[10px] font-black text-white/80${rfb?' rbt-l':''}`}>Lv.</small>
+                    <b {...(main?{'data-rhythm-song-row-level':''}:{})} className={`text-[14px] font-black leading-none tabular-nums text-white${spot('songLevel')}${rfb?' rbt-l':''}`}>{rowLevel(entry)}</b>
                   </span>
                   {/* HELL など5難易度の外の難易度は、その曲に譜面があるときだけ◆を出す(HELL の無い曲は今までどおり5つ) */}
                   {(rowMarks?difficulties||[]:[]).filter(item=>RHYTHM_DIFFICULTIES.some(d=>d.id===item.id)||rhythmChartPlayable(entry,item.id)).map(item=>{
@@ -2306,7 +2309,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                     const played=!!(record&&record.played);
                     const rank=played?rhythmRankForScore(record.bestScore):'';
                     return <small {...(main?{'data-rhythm-song-row-rank':played?rank:''}:{})}
-                      className={`ml-1 flex min-w-0 items-baseline gap-1 text-[10px] font-bold text-slate-400 [@container(max-width:220px)]:ml-0.5 [@container(max-width:220px)]:gap-0.5${rfb?' rfb-r':''}`}>
+                      className={`ml-1 flex min-w-0 items-baseline gap-1 text-[10px] font-bold text-slate-400 [@container(max-width:220px)]:ml-0.5 [@container(max-width:220px)]:gap-0.5${rfb?' rbt-r':''}`}>
                       {/* 行が狭いとき(横持ちで絵を回したiPhoneなど)は、難易度の名前から先に外してスコアを切らさない
                           (2026-09-26・ユーザー報告「スコアの文字が切れてる」)。さらに狭ければ達成の印も外す。
                           スコアは「…」で切らない。7桁(100万点〜)が入るよう、行が300px以下なら◆の列を、380px以下なら「イベント対象」の字を外して「🏆」だけにする(2026-10-29) */}
@@ -2316,22 +2319,22 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                           className="shrink-0 rounded px-1 py-px text-[10px] font-black italic leading-none [@container(max-width:350px)]:hidden">{tier.id==='FULL_COMBO'?'FC':tier.id==='ALL_EXCELLENT'?'AE':'AM'}</span>:null;})()}
                       {played
                         ?<>{!rfb&&<b className={`text-[12px] font-black leading-none ${RHYTHM_RANK_COLORS[rank]||'text-slate-300'}`}>{rank}</b>}
-                          <span className={`shrink-0 whitespace-nowrap tabular-nums text-slate-300${rfb?' rfb-s':''}`}>{record.bestScore.toLocaleString()}</span></>
+                          <span className={`shrink-0 whitespace-nowrap tabular-nums text-slate-300${rfb?' rbt-s':''}`}>{record.bestScore.toLocaleString()}</span></>
                         // 「未プレイ」は縮めずに全部見せる。狭い行では「初めての1曲」の札を🔰だけにする(点検 V7: PC で「未プ…」「未」と切れていた)
                         // 版の札がある行で列が細いとき(小さい横で121px)は「未プレイ」を外す。残すと「2つの版」の札が上に重なり「未プレ」と切れていた(2026-11-23 API総点検② V5・V35)
-                        :<span className={`shrink-0 whitespace-nowrap${row.versions>1?' [@container(max-width:180px)]:hidden':''}${rfb?' rfb-s':''}`}>未プレイ</span>}
+                        :<span className={`shrink-0 whitespace-nowrap${row.versions>1?' [@container(max-width:180px)]:hidden':''}${rfb?' rbt-s':''}`}>未プレイ</span>}
                     </small>;
                   })()}
                   {/* 版がいくつあるか(押したあと難易度の上で切り替えられる)。列が細いときはジャケットの角へ移す(上の data-rhythm-song-row-version-corner) */}
                   {row.versions>1&&<small {...(main?{'data-rhythm-song-row-version-count':row.versions}:{})}
-                    className={`ml-1 shrink-0 rounded-md border border-sky-300/40 bg-sky-500/10 px-1 py-0.5 text-[10px] font-black leading-none text-sky-200 [@container(max-width:230px)]:hidden${rfb?' rfb-v':''}`}>{row.versions}つの版</small>}
+                    className={`ml-1 shrink-0 rounded-md border border-sky-300/40 bg-sky-500/10 px-1 py-0.5 text-[10px] font-black leading-none text-sky-200 [@container(max-width:230px)]:hidden${rfb?' rbt-v':''}`}>{row.versions}つの版</small>}
                   {favoriteIds.has(entry.songId)&&<small {...(main?{'data-rhythm-song-row-favorite':''}:{})} aria-label="お気に入り" className="ml-auto shrink-0 text-[12px] leading-none text-rose-300">♥</small>}
                   {firstSongId&&row.members.some(item=>item.songId===firstSongId)&&<small {...(main?{'data-rhythm-song-first':firstSongId}:{})}
                     className="ml-auto shrink-0 rounded-md border border-emerald-300/60 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-black text-emerald-200">🔰<span className="[@container(max-width:300px)]:hidden"> 初めての1曲</span></small>}
                   {lockedSong(entry)&&<small {...(main?{'data-rhythm-song-locked':entry.songId}:{})}
-                    className={`ml-auto shrink-0 rounded-md border border-amber-300/60 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-black text-amber-200 [@container(max-width:230px)]:hidden${rfb?' rfb-k':''}`}>🔒 {rhythmSongPrice(entry.songId).toLocaleString()}P</small>}{/* 列が細いときはジャケットの右上の角に🔒だけ出す(値段は右の欄の「買う」に出る・2026-11-24) */}
+                    className={`ml-auto shrink-0 rounded-md border border-amber-300/60 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-black text-amber-200 [@container(max-width:230px)]:hidden${rfb?' rbt-k':''}`}>🔒 {rhythmSongPrice(entry.songId).toLocaleString()}P</small>}{/* 列が細いときはジャケットの右上の角に🔒だけ出す(値段は右の欄の「買う」に出る・2026-11-24) */}
                   {eventSong&&<small {...(main?{'data-rhythm-song-event':entry.songId}:{})}
-                    className={`ml-auto shrink-0 rounded-md border border-amber-300/60 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-black text-amber-200 [@container(max-width:230px)]:hidden${rfb?' rfb-k':''}`}>🏆<span className="[@container(max-width:380px)]:hidden"> イベント対象</span></small>}
+                    className={`ml-auto shrink-0 rounded-md border border-amber-300/60 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-black text-amber-200 [@container(max-width:230px)]:hidden${rfb?' rbt-k':''}`}>🏆<span className="[@container(max-width:380px)]:hidden"> イベント対象</span></small>}
                 </span>
               </span>
             </button>
@@ -2447,7 +2450,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
             return <div data-rhythm-song-detail-art className="relative w-28 shrink-0 self-start landscape:w-[7.5rem] landscape:[width:clamp(5.5rem,calc(100cqh_-_222px),min(46cqw,calc(100cqw_-_170px)))] landscape:[@container(min-height:540px)]:justify-self-center landscape:[@container(min-height:540px)]:[width:min(100%,max(7.5rem,calc(100cqh_-_360px)))]" style={{gridArea:'art'}} {...(tier?{'data-rhythm-detail-achieve':tier.id}:{})}>
               <RhythmSongArt song={song} large listenMark={typeof onListen==='function'&&!lockedSong(song)} onZoom={()=>{setListenDiffId('');setArtZoom(true);}}/>
               {rfb&&(()=>{const rank=best&&best.played?rhythmRankForScore(best.bestScore):'';return <RefreshBeatDisc rank={rank} color={RHYTHM_RANK_COLORS[rank]||''} tier={tier?tier.id:''}/>;})()}
-              {rfb&&typeof onListen==='function'&&!lockedSong(song)&&<button type="button" className="rfb-listen" aria-label="この曲を鑑賞する" onClick={()=>{setListenDiffId('');setArtZoom(true);}}>鑑賞</button>}
+              {rfb&&typeof onListen==='function'&&!lockedSong(song)&&<button type="button" className="rbt-listen" aria-label="この曲を鑑賞する" onClick={()=>{setListenDiffId('');setArtZoom(true);}}>鑑賞</button>}
               {tier&&<span key={`${song.songId}:${difficulty.id}`} aria-label={tier.label}>
                 <i aria-hidden="true" data-rhythm-achieve-frame=""/>
                 <b data-rhythm-achieve-ribbon="">{tier.text}</b>
@@ -2496,7 +2499,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 {best&&best.played?best.bestScore.toLocaleString():'—'}
               </b>
               <span data-rhythm-demo-combo className={`${noteTight?'hidden':'block'} whitespace-nowrap text-[10px] font-black text-slate-400 landscape:[@container(max-height:300px)]:hidden`}><span className="[@container(max-width:120px)]:hidden">MAX </span>COMBO <b className={`text-[12px] tabular-nums ${best&&best.played?'text-white':'text-slate-500'}`}>{best&&best.played?best.maxCombo:'—'}</b></span>
-              {rfb&&(()=>{const tier=RFB_TIER[(rhythmDetailAchieveTier(best)||{}).id];return tier?<i className="rfb-fc" data-t={tier}>{RFB_TIER_TEXT[tier]}</i>:null;})()}
+              {rfb&&(()=>{const tier=RFB_TIER[(rhythmDetailAchieveTier(best)||{}).id];return tier?<i className="rbt-fc" data-t={tier}>{RFB_TIER_TEXT[tier]}</i>:null;})()}
             </div>
             <span data-rhythm-demo-rank className="flex flex-col items-center text-[10px] font-black text-slate-400">ランク<b className={`text-[28px] italic leading-none tracking-normal landscape:text-[24px] ${best&&best.played?RHYTHM_RANK_COLORS[rhythmRankForScore(best.bestScore)]||'text-white':'text-slate-500'}`}>{best&&best.played?rhythmRankForScore(best.bestScore):'—'}</b></span>
           </div>

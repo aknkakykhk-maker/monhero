@@ -6,7 +6,7 @@
 //     disc-mini.webp  一覧用の小さい円盤(見える右側だけ・影ごと 111×174 を5つ横に並べた1枚)。左から 未プレイ・クリア・フルコンボ・ALL EXCELLENT・ALL MARVELOUS
 // 元の絵: monster-hero/images/home/temple-altar.webp(縁の中心 822,473)。縦が少しつぶれている外の輪を、真円にそろえるだけ
 // 回すのは内側の彫りの面(中心 816,460・半径 347)だけで、縁は動かさない。縁の厚みと影まで回ると、がたついて見える(神殿の再生と同じ考え)
-// 下の FACE は、その面の中心と半径を、出す絵の割合で表した物。42-refresh-f.jsx の .rfb-turn の置き場所と対になる
+// 下の FACE は、その面の中心と半径を、出す絵の割合で表した物。42-refresh-f.jsx の .rbt-turn の置き場所と対になる
 // 溝の拾い方は、神殿の再生の演出と同じ(絵の暗い所)
 'use strict';
 const path = require('path');
