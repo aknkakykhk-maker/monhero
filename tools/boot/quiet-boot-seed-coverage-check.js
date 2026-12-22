@@ -19,6 +19,8 @@
 //      「種で既読にする」と書いた物は、本当に eventStorySeed の中身にその印が入っている。
 //      HOME に着いたあとで遅れて出る窓が種から漏れると、混んだ CI でだけ押せずに落ち、回し直すと通る(2026-12-22 クリスマス特別編の案内)
 //   ⑥ 告知の既読(mh_seen_update_notices_v1)を手で書く検査は、そのあとに共通の種も入れている(手で書いた並びが、HOME の案内の既読を消すため)
+//   ⑦ ログインボーナスの保存・窓を読む検査が共通の種を使うなら、except の 'login_bonus' を付けるか、保存を自分で書いている
+//      (種は「受け取り済み」にするので、付け忘れると「届かない」と落ちる。2026-12-22 login-day-and-link-check)
 // プレイヤー側の挙動は変えない(検査の道具だけを見る)
 'use strict';
 const fs = require('fs');
@@ -193,6 +195,15 @@ const noticeLate = walk(TOOLS).map((f) => [path.relative(ROOT, f).split(path.sep
   return writes.length && ![...text.matchAll(seedUse)].some((m) => m.index > Math.max(...writes));
 }).map(([rel]) => rel);
 check('⑥ 告知の既読を手で書く検査は、そのあとに共通の種も入れている', !noticeLate.length, noticeLate.join(', '));
+
+// ⑦ ログインボーナスそのものを読む検査は、種で受け取り済みにしない
+const bonusLate = walk(TOOLS).map((f) => [path.relative(ROOT, f).split(path.sep).join('/'), f]).filter(([rel, f]) => {
+  if (rel.startsWith('tools/out/') || rel.startsWith('tools/boot/quiet-boot-seed')) return false;
+  const text = fs.readFileSync(f, 'utf8');
+  if (!/(?:eventStorySeed|quietBootSeed)\(/.test(text) || !/mh_login_bonus(?!\w)|__APP\([^\n]*loginBonusPopup|['"]loginBonus['"]/.test(text)) return false;
+  return !/except:[^\n]*['"]login_bonus['"]/.test(text) && !/loginBonusDoneSeed\(/.test(text) && !/(?:put|set|s|setItem)\(\s*['"]mh_login_bonus['"]/.test(text);
+}).map(([rel]) => rel);
+check("⑦ ログインボーナスを読む検査は、種の except に 'login_bonus' を付けている(または自分で保存を書く)", !bonusLate.length, bonusLate.join(', '));
 
 console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);
