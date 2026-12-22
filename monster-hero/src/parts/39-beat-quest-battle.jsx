@@ -655,7 +655,7 @@ const BeatQuestScene = ({ b, onDone }) => {
     }
     let counter = 0, lastNumber = null;
     const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + 60 : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる
-    if (fx && numRef.current) fx.pop(numRef.current);
+    if (fx && numRef.current) fx.pop(numRef.current, String(Math.abs(shown)).length + (last.k === 'foe' ? 1 : 0));
     const step = () => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));

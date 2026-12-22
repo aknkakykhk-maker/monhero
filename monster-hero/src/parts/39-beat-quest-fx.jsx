@@ -16,6 +16,8 @@ const beatQuestFxActOf = (sp, tech, id, el) => {
   const w = BEAT_QUEST_FX_WORDS.find(([rx]) => rx.test(tech || ''));
   return { act: w ? w[1] : BEAT_QUEST_FX_EL_ACT[el] || 'punch' };
 };
+// 何が起きる技か。海・潮・渦の名前の音の技は、水も一緒に押し寄せる(巻貝ホルンなど)
+const beatQuestFxWhat = (act, tech) => ({ ...battleFxBoostWhatOf(act, tech), wet: /貝|潮|渦|波|海|泡|水|雨|浮標|舷/.test(tech || '') });
 // 叩いた成績(0〜1)で上がる段。見た目だけ: 0 = 小さい / 1 = ふつう / 2 = 強い / 3 = 見せ場(寄り・暗い幕・技の大きい形)。会心ととどめは、いつも見せ場
 const beatQuestFxTier = (rate, big, ko) => (big || ko || rate >= 0.95 ? 3 : rate >= 0.88 ? 2 : rate >= 0.6 ? 1 : 0);
 const BEAT_QUEST_FX_GROW = Object.freeze([0.78, 1, 1.18, 1.3]);
@@ -42,7 +44,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
   };
 })();
 // 物語の敵の技に要る組の絵(名前の表に無いので、ここで足す)
-const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); [...b.members, b.foe].forEach((m) => battleFxBoostLookSets(beatQuestElOf(m.sp)).forEach((n) => L.add(n))); return [...L]; };
+const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), w = beatQuestFxWhat(a.act, t.name); if (w.wet) L.add('water'); battleFxBoostWhatSets(w.k).forEach((n) => L.add(n)); }); [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), a = t && beatQuestFxActOf(m.sp, t.name, t.id, beatQuestElOf(m.sp)); if (a) battleFxBoostWhatSets(battleFxBoostWhatOf(a.act, t.name).k).forEach((n) => L.add(n)); })); return [...L]; };
 
 const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, crit, all, rate, ko }) => {
   const S = G.S, r = BATTLE_FX_BOOST.renderer, born = performance.now(); if (!S || !r || r.dead || !BATTLE_FX_BOOST.shown) return null;
@@ -70,7 +72,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: tech, time, slotIndex: key, me: battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors }), T, hit: time.hit, rate: 1, mute: true, at };
   let se = null; try { se = S.start(plan); } catch (e) { se = null; } if (!se) { undo(); park(); root.classList.remove('bqx'); return null; }
   const hit = time.hit, end = ko ? 2850 : Math.max(1500, Math.min(2050, hit + (unique ? 1050 : 900)));
-  const fx = (tb.x / W) * 100, fy = (tb.y / H) * 100, kind2 = BATTLE_FX_BOOST_KIND[kind.act] || 'burst', wave = !ally && all, boom = hit + 470, late = performance.now() - born;
+  const fx = (tb.x / W) * 100, fy = (tb.y / H) * 100, what = beatQuestFxWhat(kind.act, tech), wave = !ally && all, boom = hit + 470, late = performance.now() - born;
   const jolt = (n) => [0, 1, -0.85, 0.62, -0.42, 0.24, -0.1, 0].map((v, i) => `${(v * n).toFixed(1)}px, ${((i % 2 ? 1 : -1) * v * n * 0.7).toFixed(1)}px`), amp = (ally ? [2, 5, 9, 16][tier] : (wave ? 13 : 9) * (1.15 - 0.75 * rate)) * (ko ? 1.25 : 1);
   // 見せ場: 溜めで属性の色の背景に替わり、当たる所で敵へ大きく寄る → 一瞬止まる → 揺れる。ふつうの技は、揺れと当たりの絵だけ
   if (unique) {
@@ -93,14 +95,14 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const seed = 1 + (G.seq % 17), lv = tier, foeSp = ko ? r.actor('enemy', foeImg, 384) : null, fb = ko ? { x: tb.x, y: tb.y, w: foeImg.naturalWidth * th / foeImg.naturalHeight, h: th } : null, size = Math.min(W * 0.62, ally ? th * 0.78 : tb.h * 0.75), hits = time.multi || [0];
   const wl = Math.max(260, hit * 0.66), foeY = art.y + art.h * 0.18;
   S.extra = { t0: performance.now() - Math.min(120, late), from: wave ? hit - wl : hit - 34, to: ko ? boom + 980 : hit + battleFxBoostImpactLen(wave ? 2 : lv) + (wave ? 200 : 0) + (hits.length - 1) * 120, draw: (c, t) => {
-    if (wave) battleFxBoostWave(c, (t - hit + wl) / wl, { W, y0: foeY, y1: tb.y, elem: el, sound: kind2 === 'sound', t });
-    if (ally) battleFxBoostImpact(c, t - hit, { x: tb.x, y: tb.y, s: size, elem: el, kind: kind2, lv, seed });
-    else kids.forEach((k2, i) => battleFxBoostImpact(c, t - hit - order(i), { x: k2.x, y: k2.y, s: Math.min(W * 0.4, k2.h * 0.62) * (1.25 - 0.6 * rate), elem: el, kind: wave ? 'burst' : kind2, lv: wave ? 1 : 2, seed: seed + i * 7 }));
-    if (ko) { battleFxBoostShatter(c, t - boom, foeSp, fb, el); battleFxBoostImpact(c, t - boom, { x: tb.x, y: tb.y, s: size * 1.1, elem: el, kind: 'burst', lv: 3, seed: seed + 5, soft: true }); }
+    if (wave) battleFxBoostWave(c, (t - hit + wl) / wl, { W, y0: foeY, y1: tb.y, elem: el, what, t });
+    if (ally) battleFxBoostImpact(c, t - hit, { x: tb.x, y: tb.y, s: size, elem: el, what, lv, seed });
+    else kids.forEach((k2, i) => battleFxBoostImpact(c, t - hit - order(i), { x: k2.x, y: k2.y, s: Math.min(W * 0.4, k2.h * 0.62) * (1.25 - 0.6 * rate), elem: el, what: wave && what.wet ? { k: 'water', bits: ['drop', ...what.bits] } : what, lv: wave ? 1 : 2, seed: seed + i * 7 }));
+    if (ko) { battleFxBoostShatter(c, t - boom, foeSp, fb, el); battleFxBoostImpact(c, t - boom, { x: tb.x, y: tb.y, s: size * 1.1, elem: el, what: { k: 'break', bits: ['glint', 'star5'] }, lv: 3, seed: seed + 5, soft: true }); }
   } };
   if (ko) beatQuestFxKo({ foeImg, root, move, hit, boom });
   // 数字と「CRITICAL!」「パーフェクト!」: 当たった瞬間に大きく出て、弾んで止まる(scale だけを動かし、置き場所の transform には触れない)
-  const pop = (num) => { const z = [1.35, 1.5, 1.65, 1.7][ally ? tier : 2]; move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.36, easing: 'ease-out' }, { opacity: 1, scale: '1.12', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: unique ? 340 : 260, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(root.querySelector('.critlbl'), [{ opacity: 0, scale: '1.8', translate: '-20px 0' }, { opacity: 1, scale: '.92', translate: '0 0', offset: 0.5 }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
+  const pop = (num, len = 3) => { const z = Math.min([1.35, 1.5, 1.65, 1.7][ally ? tier : 2], len > 4 || (ally && len > 3) ? 1.22 : 9); move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.36, easing: 'ease-out' }, { opacity: 1, scale: '1.12', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: unique ? 340 : 260, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(root.querySelector('.critlbl'), [{ opacity: 0, scale: '1.8', translate: '-20px 0' }, { opacity: 1, scale: '.92', translate: '0 0', offset: 0.5 }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
   return { pop, hit, end, tier, se: se.map(([t, src, g]) => [t, src, Math.max(-14, 20 * Math.log10(Math.min(1.4, g)))]), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
 };
 // とどめ: 最後の一撃 → 止まって震える → 砕ける(絵は同じ面に描く)→「撃破!」が大きく出る。白い全画面の点滅は使わない(光るのは敵の体だけ)
