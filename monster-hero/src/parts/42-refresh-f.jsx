@@ -424,6 +424,8 @@ ${rfbOf(G, N)}{padding:3px 8px 6px!important;min-height:70px!important;${rfbPlat
 ${rfbOf(G, W, '::after')}{content:""!important;display:block!important;position:absolute!important;inset:4px 4px 9px auto!important;width:42px!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;opacity:1!important;transform:none!important;animation:none!important;background:url('images/home-refresh/ui/disc-face.webp') 0 50%/86px 86px no-repeat!important;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%);filter:drop-shadow(-2px 1px 2px #000a);box-shadow:none!important}
 ${G}.mhms-card .mhms-mark{display:none!important}${rfbOf(G, ['.mhms-card .mhms-ico::before', '.mhms-card[data-rhythm-mode-dungeon] .mhms-ico::before'])}{background-color:#ffe09a!important}
 ${G}.mhms-card b{color:#fff!important;font-style:normal!important;font-size:16px!important;line-height:1.15!important;${RFB_CARVE}}${G}.mhms-card small{color:#d9d0f6!important;font-weight:700!important;line-height:1.2!important;text-shadow:0 1px 2px #000c}
+/* 出てくる動きが終わったら、札ごとの層を手放す(終わっても層が残り、角を切る形と合わせて層が 11 → 18枚に増えていた) */
+${T} .mhms-in{animation-fill-mode:backwards!important}
 /* 助手のひとことと、出す・出さない */
 ${T} [data-rhythm-mode-assistant-line]{border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92;clip-path:${rfbCut(7)}}
 ${rfbOf(`${T} `, ['[data-rhythm-mode-toggle-art]', '[data-rhythm-mode-toggle-comment]'])}{border-radius:0!important;color:#efe8ff!important;font-size:11px!important;${rfbPlate('#54479a', 120, 30, 'iron')}}
@@ -461,6 +463,8 @@ const refreshBeatRankCss = () => { const P = `${RFB_H} main[data-rhythm-ranking]
 ${rfbOf(`${RFB_H} `, ['main[data-rhythm-ranking]', '[data-rhythm-mode-ranking-layer]'])}{background:${RFB_ST} 0 0/240px,#2a2152!important;color:#f6f0ff}
 ${rfbOf(`${RFB_H} `, ['[data-rhythm-ranking-scroll]', '[data-rhythm-buddy-ranking]', '[data-rhythm-beat-rank-ranking]'])}{background:linear-gradient(#1a1436b8,#0d0a1fe6)!important}
 ${Y} main[data-rhythm-ranking]{background:none!important}
+/* 開いている間は、下に隠れている入口を描かない(立ち絵の canvas が、送るたびに毎コマ手間をかけていた) */
+${RFB_H} main[data-rbt-hub]>[data-mode-v2-body]{visibility:hidden}
 /* 見出し・戻る・更新・タブ */
 ${P.trim()}>header{background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')}!important;border-bottom:3px solid #e0ad45!important;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}
 ${P.trim()}>header>h2{${RFB_CARVE}}
