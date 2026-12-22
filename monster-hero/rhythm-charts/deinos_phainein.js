@@ -1063,6 +1063,14 @@ HELL:(t,h,f,s,T,F,S)=>[
     "MASTER": 39,
     "HELL": 81
   },
+  "judgeLevels": {
+    "EASY": 9,
+    "NORMAL": 12,
+    "HARD": 19,
+    "EXPERT": 29,
+    "MASTER": 39,
+    "HELL": 81
+  },
   "climax": [
     [
       124740,

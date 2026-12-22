@@ -170,7 +170,19 @@ try {
     for(let i=1;i<=4;i++) write('site-'+i+'.site',broken);
     assert.throws(()=>compare(dir,4),/配信一覧/);
   }
-  console.log('OK: 更新時刻、浅い取得、手書きHTML、配信照合の欠落・不一致');
+  // 取り寄せの通信が切れたら取り直す。3回とも駄目なら、隠さずに最後のエラーで止まる(2026-12-22 #10567)
+  {
+    const {retrying}=require('./site-revision');
+    const waits=[],log=console.error; let n=0;
+    console.error=()=>{};
+    try {
+      assert.equal(retrying(()=>{ if(++n<3) throw Error('HTTP2'); return 'ok'; },[5,15],ms=>waits.push(ms)),'ok');
+      assert.deepEqual(waits,[5,15]); n=0;
+      assert.throws(()=>retrying(()=>{ n++; throw Error('HTTP2 '+n); },[5,15],()=>{}),/HTTP2 3/);
+      assert.equal(n,3);
+    } finally { console.error=log; }
+  }
+  console.log('OK: 取り寄せの取り直し、更新時刻、浅い取得、手書きHTML、配信照合の欠落・不一致');
 } finally {
   fs.rmSync(temp,{recursive:true,force:true});
 }

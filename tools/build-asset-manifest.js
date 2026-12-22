@@ -111,7 +111,7 @@ function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
-    const isBeat = r.startsWith('rhythm-charts/') || beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/song-art-thumbs/') || r.startsWith('images/rhythm-look/');
+    const isBeat = (r.startsWith('rhythm-charts/') || beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/song-art-thumbs/') || r.startsWith('images/rhythm-look/')) || /^audio\/voice-(result2|fx)-/.test(r); // 結果の声(30-rhythm-result-voice.jsx)もモンヒロビートの組へ
     const isCard = r.startsWith('images/card-battle/');
     files[r] = { v: hashOf(full), size: fs.statSync(full).size, pack: isCard ? 'card' : isBeat ? 'beat' : 'battle' };
   }
