@@ -54,9 +54,9 @@ assert(game.includes(`const liveEffectiveMaxGuts = () => resolveEffectiveMaxStat
     `setPermaBuffs を直接呼んでいる箇所が${rawPermaCalls}件ある(writePermaBuffs の中だけにすること)`);
 }
 assert(game.includes(`currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul`));
-assert(game.includes(`level>=1 && usedCards.length>=2`) && game.includes(`setNextTurnBuff('takenDamageMult',1-0.5*effMul)`));
+assert(game.includes(`level>=1 && usedCards.length>=2`) && game.includes(`multiplyNextTakenMult(1-0.5*effMul)`));
 // Lv2以降、メロソ1枚だけ(合計1枚)使った場合にも次ターン被ダメ25%減を予約する
-assert(game.includes(`level>=1 && usedCards.length===1`) && game.includes(`setNextTurnBuff('takenDamageMult',1-0.25*effMul)`),
+assert(game.includes(`level>=1 && usedCards.length===1`) && game.includes(`multiplyNextTakenMult(1-0.25*effMul)`),
   'メロソ1枚使用時の被ダメ25%減予約が無い');
 assert(game.includes(`level>=2 && usedCards.length>=3`) && game.includes(`setNextTurnBuff('melosoFullRecoveryMult',effMul)`));
 // カードをタップしたときの説明文(getDynamicDesc)も、1枚使用時の恩恵に追随していること

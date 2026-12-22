@@ -111,7 +111,8 @@ check('札に出す文', s.sweetStackEffectText('Melody', 10).includes('与ダ�
 check('スタックはランのあいだ持ち越し、ランの片付けで0へ戻す', /resetSweetStack\(\); \/\/ メロディー・クロミーのスタックもランごと/.test(app)
   && slice(app, 'const resetTacticsJoinCatchUp', '};').includes('resetSweetStack()'));
 check('クッキーはカードを払った直後に、本人の枠を決めたカードだけ数える', app.includes('if(!isBreeder&&entry.slotIdx!=null) gainSweetStack(slotIdx,slots[slotIdx]?.id,card);'));
-check('黒音符は攻撃が当たったときに数える', app.includes('if (finalD>0) gainSweetStack(slotIdx,activeMon?.id,card,true);'));
+check('黒音符は攻撃が当たったときに数える', app.includes('if (dealt>0) gainSweetStack(slotIdx,monId,card,true);')
+  && /onOwnAttackLanded\(slotIdx,stunMon\?\.id,card,d,/.test(app) && /onOwnAttackLanded\(slotIdx,activeMon\?\.id,card,finalD,/.test(app));
 check('与ダメ(getDmg)にクッキー10個と黒音符が乗る', app.includes('const totalBuffMult=traitMult*cookieEffectNow().dmgMult*blackNoteEffectAt(slotIdx,mon?.id).dmgMult*'));
 // 2026-10-27 キュービの九尾四相の会心率(kyubiAttackAt)が黒音符のあとに付いてよい(持っていなければ0)
 check('会心率に黒音符(5個から)が足される', /\+blackNoteEffectAt\(slotIdx,activeMon\?\.id\)\.critAdd(\+kyubiAttackAt\(slotIdx,activeMon\?\.id,card\)\.critAdd)?\)\*tacticsExMultiBuffNow\(slotIdx\)\.critRate/.test(app));
