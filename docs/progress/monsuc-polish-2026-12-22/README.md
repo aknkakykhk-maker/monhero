@@ -5,6 +5,7 @@
 ## 続きから始める人へ(12/22 16:20 JST・ミガキ)
 
 1. **育成中の画面の PR**(枝 `claude/success-polish-20261222`・先端 `6507991f12`・main は #10514 まで取り込み済み)。ミハリ2の OK・手元の検査462本 OK・撮り比べ104枚で違い0。PR はまだ作っていない。**マージ係7の番の知らせを待つ** → main を取り込み直す → 差をミハリに見てもらう → `ctx.js ci-turn push` → PR(公開の印は全部切のまま)
+   - main に #10547(季節の服と会話)が先に入ったら、台詞の生成物 `data/monhero-success-script-*.js` がぶつかる。元の台本が両方の分そろっているのを見て `node tools/success/build-script.js` で作り直す。クリスマス1年目 `ev.season.xmas1.*` の行と `msxWearPick` は main の版を残す。`monsuc-xmas-season-check.js`・`monsuc-wear-browser-check.js` で確かめる
 2. **木の画面と合体の演出**(枝 `claude/success-wood-rooms-20261222`・この枝)。社長は「この形で決まり/進める」。1 の PR のあとに出す。手元の検査467本 OK
 3. 合体の円盤の絵の小さい写し(128KB)は、ギシキくんの枝 `claude/temple-refresh-d-20261222`(ed28cdcc)に入った。その部品で動かして確かめ済み: 1回目に読む背景と円盤の絵は 本番 431KB → 392KB(部屋が読む広場137KBを含む。演出だけなら255KB)、いちばん長いコマ 33ミリ秒(3回とも) / 回す部品がギシキくんの枝 `claude/temple-refresh-d-20261222` から main に入ったら、実物で撮り直す
 4. 入口の部屋を木にする(#10483 が main に入ってから。配置と中身はトビラくんのまま。木にする所: `.v-hm-refresh-action`・`.v-hm-new`・`.v-hm-tile`・`.v-scene.hm` のふち。下の共通メニューは触らない)。その時、飾りのモンスターを小さい写しにして、マスモンの画面と一覧を本番以下の重さにする(いま 約130〜160KB 重い)
