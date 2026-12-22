@@ -422,7 +422,9 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
   const smartText = cardShareSmartText({ f: cardTacticPackFrames(battle) });
   const smartNext = cardRegSmartNextText(battle, lv);
   const uncounted = cardTacticUncounted(battle);
-  const acesNow = aces === 'auto' ? cardRegAutoAces(db, deck) : aces;
+  // デッキから外したカードは、切り札にも数えない(前は枠を使ったまま、外せなかった・2026-12-22)
+  const inDeck = (list0) => (Array.isArray(list0) ? list0 : []).filter((no) => !!deck && deck.cards.includes(no));
+  const acesNow = aces === 'auto' ? cardRegAutoAces(db, deck) : inDeck(aces);
   const setRows = (k, rows) => setDraft((f) => (k === 'breeder' ? { ...f, breeder: rows } : { ...f, mons: f.mons.map((r, i) => (i === k ? rows : r)) }));
   const rowsOf = (k) => (k === 'breeder' ? draft.breeder : draft.mons[k]);
   const maxOf = (k) => (k === 'breeder' ? open.breeder : open.mon);
@@ -448,14 +450,18 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
       //   デッキごとの戦術カード(mh_card_tactics_by_deck_v1)にも、このデッキの分を書く(2026-11-02)
       const [fresh, freshDeck] = await Promise.all([cardTacticsLoad(), cardTacticsDeckLoad()]);
       const nextT = { ...fresh.tactics, frames: cardTacticNormalizeFrames(draft) };
-      const deckEntry = cardTacticsDeckEntry(freshDeck, deck.id, draft, { aces: aces === 'auto' ? null : aces, seed: { ids: list.map((x) => x.id), frames: fresh.tactics.frames } });
+      const deckEntry = cardTacticsDeckEntry(freshDeck, deck.id, draft, { aces: aces === 'auto' ? null : acesNow, seed: { ids: list.map((x) => x.id), frames: fresh.tactics.frames } });
       const savedT = await saveStoredValuesOrRollback([{ key: CARD_TACTICS_KEY, before: fresh.rawT, next: nextT }, ...(deckEntry ? [deckEntry] : [])], storeGet, storeSet);
       if (savedT && deckEntry) { setDeckBox(cardTacticsDeckNormalize(deckEntry.next)); delete deckDrafts.current[deck.id]; }
       const f = cardTacticPackFrames(cardTacticsFramesForBattle(nextT, lv));
       const r = await cardShareRegister({ ownerId: selfId, name: profile.name, icon: profile.icon, frame, deck,
         tactics: { name: deck.name, habit: cardShareMainHabit(cardTacticUnpackFrames(f), 'kyuko'), aces: acesNow, f } });
-      if (r === 'ok') { setMine(await cardShareFetchMine(selfId)); setMsg('登録しました。ほかのブリーダーが、フリー対戦でこのデッキと戦えます'); setStep('done'); }
-      else setMsg(r === 'locked' ? 'この端末では登録を書きかえられません(登録した端末で操作してください)' : r === 'bad' ? `このデッキは登録できませんでした(${cardShareBadReason(db, deck, { aces: acesNow, f })})` : r === 'nokey' ? 'この端末に保存できなかったため、登録できませんでした' : '通信できませんでした。もう1度お試しください');
+      if (r === 'ok') {
+        // 読み直しの返事だけ来なくても、登録はできている。送った中身を出しておく(前は「登録しました」が出ず、押せないままになった・2026-12-22)
+        const back = await cardShareFetchMineState(selfId);
+        setMine((m) => (back.ok && back.row ? back.row : { ...(m || { battles: 0, deckWins: 0, rents: 0 }), ownerId: selfId, name: profile.name, icon: profile.icon, frame: typeof frame === 'string' ? frame : null, deck: { monsters: deck.monsters.slice(0, 3), cards: deck.cards.slice(0, 50) }, tactics: cardShareNormalizeTactics({ name: deck.name, habit: cardShareMainHabit(cardTacticUnpackFrames(f), 'kyuko'), aces: acesNow, f }, deck), version: ((m && m.version) || 0) + 1, at: Date.now() }));
+        setMsg('登録しました。ほかのブリーダーが、フリー対戦でこのデッキと戦えます'); setStep('done');
+      } else setMsg(r === 'locked' ? 'この端末では登録を書きかえられません(登録した端末で操作してください)' : r === 'bad' ? `このデッキは登録できませんでした(${cardShareBadReason(db, deck, { aces: acesNow, f })})` : r === 'nokey' ? 'この端末に保存できなかったため、登録できませんでした' : '通信できませんでした。もう1度お試しください');
     } finally { setBusy(false); }
   };
   const unregister = async () => {
@@ -463,6 +469,7 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
     setBusy(true);
     const r = await cardShareUnregister(selfId);
     if (r === 'ok' || r === 'none') { setMine(null); setMsg('登録をやめました'); }
+    else setMsg(r === 'locked' || r === 'nokey' ? 'この端末では登録をやめられません(登録した端末で操作してください)' : '通信できませんでした。もう1度お試しください');
     setBusy(false);
   };
   const footer = (left, right) => <div className={`${SCREEN_FOOTER_CLASS} flex gap-2`}>{left}{right}</div>;
@@ -597,7 +604,7 @@ const CardDeckRegister = ({ db, decks, collection, frame = null, onBack, onOpenL
             {aces !== 'auto' && (
               <div className="mt-1 flex max-h-[24vh] flex-wrap gap-1 overflow-y-auto">
                 {[...new Set(deck ? deck.cards : [])].map((no) => { const on = aces.includes(no); return (
-                  <button key={no} type="button" data-card-reg-ace={no} onClick={() => setAces((a) => (on ? a.filter((x) => x !== no) : a.length >= CARD_SHARE_ACES_MAX ? a : [...a, no]))}
+                  <button key={no} type="button" data-card-reg-ace={no} onClick={() => setAces((a) => { const k = inDeck(a); return on ? k.filter((x) => x !== no) : k.length >= CARD_SHARE_ACES_MAX ? k : [...k, no]; })}
                     className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'}`}>{(cardOf(db, no) || {}).name || no}</button>); })}
               </div>
             )}

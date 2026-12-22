@@ -104,7 +104,10 @@ check('A サーバで回した16試合(助手の席・先攻後攻を含む)が�
   check('C 実況・解説・会場の見出し・勝った人が渡る', knownDra.tour.live.play === '序盤から攻めた!' && knownDra.tour.live.review === '守りの判断が勝負を分けました'
     && knownDra.tour.title === '第1回 公式杯 第2試合' && knownDra.tour.winner === knownDra.names[row.winner] && knownDra.kind === 'tour' && knownDra.id === 'tour-7');
   check('C ルールの版が同じなら知らせない', knownDra.tour.rulesOld === false);
-  const old = E.cardReplayFromTour(db, { ...row, rules: E.CARD_REPLAY_RULES - 1 }, {});
+  // 版12からは前の動きのままなぞれるので、印は立たない(card-text-rules-check)。もっと古い版だけ、途中で止まるかもしれない印を立てる
+  const kept = E.cardReplayFromTour(db, { ...row, rules: 12 }, {});
+  check('C 前の動きのままなぞれる版12には、古いルールの印を立てない', !!kept && kept.tour.rulesOld === false);
+  const old = E.cardReplayFromTour(db, { ...row, rules: 11 }, {});
   check('C ルールの版がちがえば、知らせの印が立つ(開くことはできる)', !!old && old.tour.rulesOld === true);
   const noLive = E.cardReplayFromTour(db, { ...row, live: null }, {});
   check('C 実況が無い試合も開ける(実況の枠は会場の見出しだけ)', !!noLive && noLive.tour.live === null && noLive.tour.caster === null);
