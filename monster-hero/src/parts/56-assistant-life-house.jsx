@@ -1218,6 +1218,7 @@ function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft =
   const placeName = scene.place === 'home' ? `${assistantLifeName(host)}の部屋` : assistantLifePlaceShow(scene.place);
   return (
     <div className="mhl-scene" data-assistant-life-scene={scene.place || 'home'}>
+      {homeRefreshOn() ? <RfLifeSceneStage ids={ids} sleepIds={scene.sleep || []} place={scene.place || 'home'} look={look} host={host}/> : <>
       {bg ? <div className="bg" style={{ backgroundImage: `url(${bg.src})`, backgroundPosition: bg.pos || 'center', backgroundSize: bg.zoom ? '260%' : 'cover', filter: bg.zoom ? 'blur(2px)' : undefined }}/>
         : <div className="bg" style={{ background: room ? `linear-gradient(${room.wall[0]},${room.wall[1]})` : '#1e1b4b' }}>
             <div className="absolute inset-x-0 bottom-0 h-[24%]" style={{ background: 'repeating-linear-gradient(90deg,#b07a4a 0 46px,#9a6a3e 46px 50px)' }}/>
@@ -1231,6 +1232,7 @@ function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft =
       {!bg && look === 'night' && <div className="absolute inset-0" style={{ background: 'rgba(10,15,50,.35)' }}/>}
       <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,transparent 45%,rgba(10,6,30,.7) 85%)' }}/>
       <AssistantLifeStands ids={ids} sleepIds={scene.sleep || []}/>
+      </>}
       <div className="mhl-hdr absolute inset-x-0 top-0" style={{ paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
         <div className="flex items-start gap-2">
           <button type="button" data-assistant-life-scene-back onClick={() => { if (peer && peer.talking && typeof ASSISTANT_PEER_STORE !== 'undefined') ASSISTANT_PEER_STORE.set({ stopTalkAt: Date.now() }); onClose(); }} aria-label="戻る" className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-black/45 px-2.5 text-[12px] font-black text-slate-100">← 戻る</button>
@@ -1249,7 +1251,7 @@ function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft =
               <p className="mt-0.5 text-[12px] font-bold text-slate-200" style={JA_WRAP_STYLE} data-assistant-life-scene-next>{jaWrap(`次は: ${watchLeft > 0 ? `ほかの組も見守れます(あと${watchLeft}組)` : nextSlot ? `${nextSlot}に、また別の組を見守れます` : '次の時間帯に、また別の組を見守れます'}`)}</p>
             </div>; })()}
           <div className="flex gap-1.5">
-          {ids.length >= 2 && <button type="button" className="mhl-btn mhl-give flex-1" disabled={!canGive} onClick={() => onGive(ids)}>🎁 贈る</button>}
+          {ids.length >= 2 && (homeRefreshOn() ? <PlateButton tone="pink" wide disabled={!canGive} onClick={() => onGive(ids)}>贈る</PlateButton> : <button type="button" className="mhl-btn mhl-give flex-1" disabled={!canGive} onClick={() => onGive(ids)}>🎁 贈る</button>)}
           {/* 戻るのは上の「← 戻る」だけ(前は上と下に「家へ戻る」が2つ・総点検 F-3) */}
           </div>
         </div>)}
