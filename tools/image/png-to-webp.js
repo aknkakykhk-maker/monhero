@@ -20,7 +20,8 @@ const KEEP = path.join(REPO, 'tools', 'art-sources', 'png-originals');
 // 替えた絵の控え: 元の png の道筋 → 展開した画素の指紋。検査はこれと配る webp を比べる(元の png は CI へ取り寄せない)
 const LEDGER = path.join(__dirname, 'png-to-webp.json');
 // もう全部 webp にしたフォルダ(png を置かない)。中のフォルダも含む
-const DONE_DIRS = ['images/story-sil', 'images/story-guests', 'images/assistant'];
+const DONE_DIRS = ['images/story-sil', 'images/story-guests', 'images/assistant',
+  'images/enemies', 'images/disc-icons', 'images/ui', 'images/success', 'images/effects', 'images/raid', 'images/small-art'];
 const ENCODE = { lossless: true, exact: true, effort: 6, quality: 90 }; // quality は劣化なしでは「詰める手間」の意味
 
 function walk(dir) {

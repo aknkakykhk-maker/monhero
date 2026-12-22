@@ -9,14 +9,14 @@
 const MSX_KEYS = Object.freeze({ run: 'mh_monsuc_run_v1', box: 'mh_monsuc_box_v1', meta: 'mh_monsuc_meta_v1' });
 const MSX_CORE_SRC = 'data/monhero-success.js';
 // 題字ロゴ(社長の原本 logo-a を横800×320・減色PNG にした写し・2026-11-14)。お話「モンヒロサクセス 第1話」の幕開けでも使う(写しは1つ)
-const MSX_LOGO_ART = 'images/success/logo-monhero-success.png';
+const MSX_LOGO_ART = 'images/success/logo-monhero-success.webp';
 const MSX_ASSIST_SRC = 'data/monhero-success-assist.js'; // アシスト能力の表(第2版・段1〜5)。芯に渡す(2026-11-12)
 const MSX_SCRIPT_SRC = 'data/monhero-success-script-engine.js'; // 台本エンジン(window.MONHERO_SUCCESS_SCRIPT_ENGINE)
 const MSX_EVENTS_SRC = 'data/monhero-success-events.js'; // ランダムイベントの部品(芯が create のときに window.MONHERO_SUCCESS_EVENTS を拾う)
 const MSX_SCENES_SRC = 'data/success-scenes.js'; // 住む場所の景色(季節×時間)・大会の会場・修行の景色。window に successHomeScene などを置く
 const MSX_ARC_SRC = 'data/monhero-success-arc.js'; // 助手1人分のストーリーの表(固有イベント・ヒーローズファイナルの相手えらび・お祝い。2026-11-13)。芯が create のときに拾う
 const MSX_REGULARS_SRC = 'data/monhero-success-regulars.js'; // 大会の常連の表(const だけの形なので typeof で見る)
-const MSX_ISSA_ART = 'images/success/issa-hakase.png';
+const MSX_ISSA_ART = 'images/success/issa-hakase.webp';
 // シナリオ(助手)。台本があるのは みゅあ・あつ(第1弾)・きき(第4弾)。ほかは準備中。β版で選べるのはみゅあだけ(56-monsuc-beta.jsx の MSX_BETA_AIDS)。
 //   ききはデバッグの試し(β3 に足す・mh_monsuc_dbg_kiki_v1)のときだけ選べる。題・紹介文は仮(台本 asst-kiki.js の頭と EVENTS.md ② から)
 const MSX_SCENARIOS = Object.freeze([

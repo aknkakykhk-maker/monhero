@@ -133,9 +133,9 @@ const beatQuestKeyOk = (k) => typeof k === 'string' && (!!BEAT_QUEST_SPECIES[k] 
 
 // ボス(週替わり・月曜4時)。曲は無料のボス曲から。絵は敵の絵。弱点の属性が1つ
 const BEAT_QUEST_BOSSES = Object.freeze([
-  Object.freeze({ id: 'lamia', name: 'ラミア', songId: 'lamia', img: 'images/enemies/lamia.png', weak: 'fire', atk: 0.07 }),
-  Object.freeze({ id: 'durahan', name: 'デュラハン', songId: 'grievous_lady', img: 'images/enemies/durahan.png', weak: 'water', atk: 0.08 }),
-  Object.freeze({ id: 'naga', name: 'ナーガ', songId: 'sheriruth', img: 'images/enemies/naga.png', weak: 'earth', atk: 0.08 }),
+  Object.freeze({ id: 'lamia', name: 'ラミア', songId: 'lamia', img: 'images/enemies/lamia.webp', weak: 'fire', atk: 0.07 }),
+  Object.freeze({ id: 'durahan', name: 'デュラハン', songId: 'grievous_lady', img: 'images/enemies/durahan.webp', weak: 'water', atk: 0.08 }),
+  Object.freeze({ id: 'naga', name: 'ナーガ', songId: 'sheriruth', img: 'images/enemies/naga.webp', weak: 'earth', atk: 0.08 }),
 ]);
 const BEAT_QUEST_BOSS_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_BOSSES.map((b) => [b.id, b])));
 // 選べる難易度(段1)。ボスの体力はノーツ数から決まるので、難しいほど体力も多い

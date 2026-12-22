@@ -1305,7 +1305,7 @@ const MSX_EXTRA_ITEM = Object.freeze({ oil: { e: '🫙', desc: '体力を上限�
   stamina: { e: '🍑', desc: '体力の最大値 +15(体力も15回復)' },
   prune: { e: '⭐', desc: '使ったターンだけ、人気の上がり ×1.5' } });
 // 持ち物の絵(2026-11-15 r1115-055)。絵がある物は絵、無い物は絵文字。距離の汁は汁ごとに色を分けた小瓶(tools/success/item-icons.js)
-const MSX_ITEM_IMG = Object.freeze({ elixir0: 'images/success/items/elixir-red.png', elixir1: 'images/success/items/elixir-orange.png', elixir2: 'images/success/items/elixir-green.png', elixir3: 'images/success/items/elixir-blue.png' });
+const MSX_ITEM_IMG = Object.freeze({ elixir0: 'images/success/items/elixir-red.webp', elixir1: 'images/success/items/elixir-orange.webp', elixir2: 'images/success/items/elixir-green.webp', elixir3: 'images/success/items/elixir-blue.webp' });
 // x … { e, img }。size … 絵の大きさ(px)。既定は字の1.45倍(絵の周りの余白の分だけ絵文字より大きく)
 const msxItemIco = (x, size = '1.45em') => (x && x.img
   ? <img src={x.img} alt="" draggable={false} data-msx-item-img style={{ width: size, height: size, objectFit: 'contain', verticalAlign: 'middle', display: 'inline-block' }}/>

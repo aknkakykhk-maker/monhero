@@ -64,7 +64,7 @@ for (const [label, url] of [['立ち絵', mon.imgUrl], ['全身アイコン', mo
   const rel = typeof url === 'string' ? url.split('?')[0] : '';
   check(`${label}のPNGが実在する`, !!rel && fs.existsSync(path.join(ROOT, 'monster-hero', rel)), rel || 'URLが無い');
 }
-check('円盤石のPNGが実在する', fs.existsSync(path.join(ROOT, 'monster-hero/images/disc-icons/kenshi-mocchi-disc.PNG')));
+check('円盤石のPNGが実在する', fs.existsSync(path.join(ROOT, 'monster-hero/images/disc-icons/kenshi-mocchi-disc.webp')));
 
 console.log('--- ② 技 ---');
 const NORMALS = ['エッジもんた', 'もちき・リープ', 'ガッチョスラント', 'エアリアルもっちゃん', 'ガッチャー・クロス', '黒桜吹雪', 'もっさんスピン', '枝垂れクロス', 'バーストもっさま'];
@@ -164,7 +164,7 @@ check('ヘルプのマーケット項目に剣士モッチーが載っている'
 check('ヘルプの図鑑項目に剣士モッチー専用の解説がある',
   /title:'剣士モッチー', text:'剣士モッチーは「モッチー × ？？？」のレアモンスター/.test(helpSrc));
 check('画像は仮実装のものを使い回している(円盤石を作り直していない)',
-  breederSrc.includes('const KENSHI_MOCCHI_DISC_ICON = "images/disc-icons/kenshi-mocchi-disc.PNG'));
+  breederSrc.includes('const KENSHI_MOCCHI_DISC_ICON = "images/disc-icons/kenshi-mocchi-disc.webp'));
 
 console.log('--- ⑤ 勇者特性「黒の剣士」(旧名「二刀流」): 同時使用可能枚数+1 ---');
 check('勇者特性の名前は「黒の剣士」(タクティクスのEXのスタイル「二刀流」と取り違えない)', mon.trait === '黒の剣士', mon.trait);

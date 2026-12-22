@@ -87,7 +87,7 @@ check('現在技・解放済み・未解放を固有技詳細に表示',source.i
 check('星は6段階＋虹で、常に5個まで',
   source.includes("{ key:'blue',")&&source.includes("{ key:'gold',")
   &&source.includes('const BREAKTHROUGH_STARS_PER_TIER = 5;')
-  &&source.includes("const RAINBOW_STAR_IMAGE = 'images/ui/breakthrough-rainbow-star.PNG'")
+  &&source.includes("const RAINBOW_STAR_IMAGE = 'images/ui/breakthrough-rainbow-star.webp'")
   &&source.includes('const breakthroughStars = (count)')
   &&!source.includes("['#fde047','#f472b6','#ef4444','#ffffff']"));
 check('35凸でLv.400・虹★5になる',
@@ -99,7 +99,7 @@ check('限界突破は専用の演出を使い、増えた星が光る',source.i
 // 演出は 62-screen-masu-temple.jsx の MasuReincarnateAnimation へ切り出し、オーラは魂格オーラを共用する
 check('転生演出は通常表示と同じ魂格オーラを使う',source.includes('{reincarnateAnimation&&(')&&source.includes('<MasuReincarnateAnimation')&&source.includes('<div className="mh-reincarnation-animation"')&&source.includes('<SoulRankAura soulRankStage={normalizeMasuProgression(reincarnateAnimation.masu).soulRankStage} className="is-ceremony"/>'));
 // 転生回数で色を変える旧オーラは廃止(docs/spec/SOUL_RANK_SYSTEM.md 22.1)。魂格段階Ⅰ〜Ⅴの色画像を共通表示から選ぶ
-check('霊炎は魂格Ⅰ〜Ⅴの色画像を共通表示から選ぶ',source.includes("const SOUL_RANK_AURA_TONES = { 1:'blue', 2:'yellow', 3:'green', 4:'red', 5:'rainbow' };")&&["1: 'images/effects/soul_rank_I_blue.png'","2: 'images/effects/soul_rank_II_yellow.png'","3: 'images/effects/soul_rank_III_green.png'","4: 'images/effects/soul_rank_IV_red.png'","5: 'images/effects/soul_rank_V_rainbow.png'"].every(x=>source.includes(x)));
+check('霊炎は魂格Ⅰ〜Ⅴの色画像を共通表示から選ぶ',source.includes("const SOUL_RANK_AURA_TONES = { 1:'blue', 2:'yellow', 3:'green', 4:'red', 5:'rainbow' };")&&["1: 'images/effects/soul_rank_I_blue.webp'","2: 'images/effects/soul_rank_II_yellow.webp'","3: 'images/effects/soul_rank_III_green.webp'","4: 'images/effects/soul_rank_IV_red.webp'","5: 'images/effects/soul_rank_V_rainbow.webp'"].every(x=>source.includes(x)));
 check('転生霊炎は独立スタックの本体背面に置き、限界突破★を前面に保つ',source.includes('.mh-reincarnate-stack{isolation:isolate}.mh-reincarnate-aura{position:absolute;z-index:-1;')&&source.includes('mh-reincarnation-mon mh-reincarnate-stack')&&source.includes('.mh-rebirth-stars-overlay,.mh-home-masumon-stars{z-index:4}'));
 check('転生霊炎は主炎・残光・足元炎を別周期で重ね、少量の火花を添える',source.includes('mh-reincarnate-flame is-main')&&source.includes('mh-reincarnate-flame is-back')&&source.includes('mh-reincarnate-flame is-foot')&&source.includes('mh-reincarnate-sparks')&&source.includes('@keyframes mhReincarnateMain')&&source.includes('@keyframes mhReincarnateBack')&&source.includes('@keyframes mhReincarnateFoot')&&source.includes('@keyframes mhReincarnateSpark'));
 check('転生完了時は共通の多層オーラを速め、一度燃え上がって通常状態へ戻す',source.includes('.mh-reincarnate-aura.is-ceremony .is-main{animation-duration:1.45s}')&&source.includes('@keyframes mhReincarnationAura')&&source.includes('47%{opacity:1;transform:scale(1.13);filter:brightness(1.45)}')&&source.includes('100%{opacity:1;transform:scale(1);filter:brightness(1)}'));

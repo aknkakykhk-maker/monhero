@@ -44,10 +44,10 @@ const STORY_STILL_FLOWER3_FINALE_LIVE_TATE = "images/story-bg/flower3_finale_liv
 //   縦2:3なので、縦長の画面では左右が少し切れる。お話「モンヒロサクセス」第1話の冒頭・第2話の町に着く場面
 const STORY_BG_MONSUC_GATE = "images/story-bg/monsuc_gate.jpg?v=73a1779eec12";
 // お話「モンヒロサクセス」第2話の町の中の場面(2026-11-15 ココロ4)。絵はモンサクの画面と同じファイルを指す(写しは作らない)
-const STORY_BG_MONSUC_HOME = "images/success/scenes/home-autumn-day.png?v=a1663d245c0c";         // 住む場所(秋・昼)
-const STORY_BG_MONSUC_WATERFALL = "images/success/scenes/training-waterfall.png?v=a5dd08d94443"; // 修行の大滝
-const STORY_BG_MONSUC_DEBUT = "images/success/scenes/venue-debut.png?v=d2380d73411c";            // デビュー戦の会場
-const STORY_BG_MONSUC_ARENA = "images/success/arena/arena-hero.png?v=cb3d50e8c8de";              // 闘技場(横長。縦長の画面では左右が切れる)
+const STORY_BG_MONSUC_HOME = "images/success/scenes/home-autumn-day.webp?v=49754488d6f9";         // 住む場所(秋・昼)
+const STORY_BG_MONSUC_WATERFALL = "images/success/scenes/training-waterfall.webp?v=cf1a3a534662"; // 修行の大滝
+const STORY_BG_MONSUC_DEBUT = "images/success/scenes/venue-debut.webp?v=8a1de97c0f7e";            // デビュー戦の会場
+const STORY_BG_MONSUC_ARENA = "images/success/arena/arena-hero.webp?v=7db192d8c380";              // 闘技場(横長。縦長の画面では左右が切れる)
 // ビートクエスト第1章の背景（r1212-002、原本は tools/art-sources/beat-quest/received/）。
 const STORY_BG_BQ_ROOM = "images/story-bg/bq_room.jpg?v=b9573ba845d4"; // {name}の部屋(朝)
 const STORY_BG_BQ_CASTLE_HALL = "images/story-bg/bq_castle_hall.jpg?v=d60766faa7fd"; // ハーモニア城 王様の間
@@ -170,38 +170,38 @@ const SNEGUROCHKA_AWAKENED_MARKET_ICON = "images/monsters/SNEGUROCHKA_AWAKENED.P
 
 // ==================== モンスター円盤石アイコン ====================
 // DISC_STONE_BASE: 円盤石の土台画像(全モンスター共通)。作り方の詳細はBREEDER_MARKET_ITEMS手前のコメント参照。
-const DISC_STONE_BASE = "images/disc-icons/disc-stone-base.PNG?v=7efd2d044cd3";
-const ZAN_DISC_ICON = "images/disc-icons/zan.png?v=0f5cf76eb420";
-const MITARASHI_DISC_ICON = "images/disc-icons/mitarashi.png?v=39933ff87253";
-const ARK_DISC_ICON = "images/disc-icons/ark.png?v=55e7c1c5d1e9";
-const IBLIS_DISC_ICON = "images/disc-icons/iblis.png?v=4d6d7f7f7234";
-const SNEGUROCHKA_DISC_ICON = "images/disc-icons/snegurochka-disc.PNG?v=4a9061a24f42";
-const UNDINE_DISC_ICON = "images/disc-icons/undine-disc.PNG?v=05e9349ea6ca";
-const YAOBIKUNI_DISC_ICON = "images/disc-icons/yaobikuni-disc.PNG?v=c7fadb184f48";
-const PLANT_DISC_ICON = "images/disc-icons/plant-disc.PNG?v=ba2a4d4da01e";
-const MIA_DISC_ICON = "images/disc-icons/mia-disc.PNG?v=513bb59f0f75";
-const FLORIEL_DISC_ICON = "images/disc-icons/floriel-disc.PNG?v=5540088534dc";
+const DISC_STONE_BASE = "images/disc-icons/disc-stone-base.webp?v=d4de4db4d502";
+const ZAN_DISC_ICON = "images/disc-icons/zan.webp?v=e5b7b76c5dff";
+const MITARASHI_DISC_ICON = "images/disc-icons/mitarashi.webp?v=1e24d8c4bca3";
+const ARK_DISC_ICON = "images/disc-icons/ark.webp?v=80fc6886de6c";
+const IBLIS_DISC_ICON = "images/disc-icons/iblis.webp?v=266e41267c56";
+const SNEGUROCHKA_DISC_ICON = "images/disc-icons/snegurochka-disc.webp?v=ced0e04adbb9";
+const UNDINE_DISC_ICON = "images/disc-icons/undine-disc.webp?v=0890a108dd95";
+const YAOBIKUNI_DISC_ICON = "images/disc-icons/yaobikuni-disc.webp?v=22f7b0a976ed";
+const PLANT_DISC_ICON = "images/disc-icons/plant-disc.webp?v=b6199099dbdd";
+const MIA_DISC_ICON = "images/disc-icons/mia-disc.webp?v=e4264d083e37";
+const FLORIEL_DISC_ICON = "images/disc-icons/floriel-disc.webp?v=3da7c80410f9";
 // フロリエルの変身前(小動物)の円盤石アイコン(2026-12-19。変身後は上の FLORIEL_DISC_ICON)
-const FLORIEL_BASE_DISC_ICON = "images/disc-icons/floriel-base-disc.PNG?v=472cee79a127";
-const PANDORA_DISC_ICON = "images/disc-icons/pandora-disc.PNG?v=09fccf4169ad";
-const EIKI_DISC_ICON = "images/disc-icons/eiki-disc.PNG?v=6b109f4c0bbb";
+const FLORIEL_BASE_DISC_ICON = "images/disc-icons/floriel-base-disc.webp?v=362aff8e3d92";
+const PANDORA_DISC_ICON = "images/disc-icons/pandora-disc.webp?v=669470c68403";
+const EIKI_DISC_ICON = "images/disc-icons/eiki-disc.webp?v=37833dca58cb";
 // 剣士モッチーの円盤石。絵は node tools/image/make-disc-icon.js が共通の土台へ重ねて作ったもの
-const KENSHI_MOCCHI_DISC_ICON = "images/disc-icons/kenshi-mocchi-disc.PNG?v=a81e0c3e5e4c";
+const KENSHI_MOCCHI_DISC_ICON = "images/disc-icons/kenshi-mocchi-disc.webp?v=5f0720885e12";
 // 近日公開予定のユグドラシル・メルホイップの円盤石(2026-09-28)。作り方は剣士モッチーと同じ
-const YGGDRASIL_DISC_ICON = "images/disc-icons/yggdrasil-disc.PNG?v=d43fa9c9d026";
+const YGGDRASIL_DISC_ICON = "images/disc-icons/yggdrasil-disc.webp?v=ba045800dde2";
 // ゴースト・スプーキー(2026-10-05・案の段階)。マーケットにはまだ並べていない
-const GHOST_DISC_ICON = "images/disc-icons/ghost-disc.PNG?v=cec6b83b86a8";
-const SPOOKY_DISC_ICON = "images/disc-icons/spooky-disc.PNG?v=ef5064c9770d";
-const MEL_WHIP_DISC_ICON = "images/disc-icons/mel-whip-disc.PNG?v=0285cafa5a44";
+const GHOST_DISC_ICON = "images/disc-icons/ghost-disc.webp?v=6f5515f5c7cf";
+const SPOOKY_DISC_ICON = "images/disc-icons/spooky-disc.webp?v=54f34d1e74f3";
+const MEL_WHIP_DISC_ICON = "images/disc-icons/mel-whip-disc.webp?v=64cdd581edb8";
 // メロディー・クロミー(2026-10-07・実装予告)。作り方はほかの円盤石と同じ(make-disc-icon.js)。?v= は build.js が打ち直す
-const MELODY_DISC_ICON = "images/disc-icons/melody-disc.PNG?v=9a689e32a7ce";
-const KUROMY_DISC_ICON = "images/disc-icons/kuromy-disc.PNG?v=1c6f39d46901";
+const MELODY_DISC_ICON = "images/disc-icons/melody-disc.webp?v=85a37c19e44d";
+const KUROMY_DISC_ICON = "images/disc-icons/kuromy-disc.webp?v=d7fb6c90f2d1";
 // イルミネ・ドリーミィ(2026-10-22・案の段階)。円盤石アイコン。商品はこのファイルの下の BREEDER_MARKET_ITEMS(近日追加)
-const ILLUMINE_DISC_ICON = "images/disc-icons/illumine-disc.PNG?v=8bdb3953ac8f";
-const DREAMY_DISC_ICON = "images/disc-icons/dreamy-disc.PNG?v=d5a2b288a2c3";
+const ILLUMINE_DISC_ICON = "images/disc-icons/illumine-disc.webp?v=8fe8b214504a";
+const DREAMY_DISC_ICON = "images/disc-icons/dreamy-disc.webp?v=dd6ff2a28258";
 // キュービ・オリヒメ(2026-10-27・案の段階)。マーケットの「近日追加」の商品は開発部が作る
-const KYUBI_DISC_ICON = "images/disc-icons/kyubi-disc.PNG?v=78d4d3ae821c";
-const ORIHIME_DISC_ICON = "images/disc-icons/orihime-disc.PNG?v=427ab5657531";
+const KYUBI_DISC_ICON = "images/disc-icons/kyubi-disc.webp?v=02f995463439";
+const ORIHIME_DISC_ICON = "images/disc-icons/orihime-disc.webp?v=9fa2397d65c4";
 
 const BREEDER_EVO_NAMES = {
   oryo: ["ニコラオの力", "ニコラオの気合", "ニコラオの憤怒"],

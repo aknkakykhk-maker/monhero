@@ -27,7 +27,8 @@ const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail
 let canvas;
 try{canvas=require('canvas');}
 catch{console.log('SKIP: canvas が入っていないので測れません');process.exit(0);}
-const {createCanvas,loadImage}=canvas;
+const {createCanvas}=canvas;
+const loadImage=require('./load-any').loadAny; // 円盤石は webp(2026-12-22)
 
 // 画面側の値をそのまま読む（検査用に書き写さない。写すとズレる）
 const readStyles=()=>{

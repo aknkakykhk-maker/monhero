@@ -646,7 +646,7 @@ function MonsucRankScreen({ onBack }) {
     <div className="px-3 pt-2">
       <div className="relative overflow-hidden rounded-[14px] border-2" style={{ aspectRatio: '2.6 / 1', maxHeight: '22vh', borderColor: '#fde68a', background: '#3b2a6b', boxShadow: '0 4px 0 #2a1d52' }} data-monsuc-rank-hero>
         {/* 絵は縦長(1080×1920)。金の印と客席が入る所だけ見せる(上へ 13% ずらす。幅で変わらないよう割合で) */}
-        <img src="images/success/scenes/venue-hero.png" alt="" draggable={false} className="absolute left-0 top-0 w-full h-auto max-w-none" style={{ transform: 'translateY(-13%)' }} />
+        <img src="images/success/scenes/venue-hero.webp" alt="" draggable={false} className="absolute left-0 top-0 w-full h-auto max-w-none" style={{ transform: 'translateY(-13%)' }} />
         <div className="absolute inset-x-0 bottom-0 truncate px-2 py-1 text-center text-[11px] font-black text-white" style={{ background: '#0b0920cc' }}>育て終えたときの総合力で並びます</div>
       </div>
       <div className="mt-3">

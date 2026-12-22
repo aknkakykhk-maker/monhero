@@ -1,14 +1,14 @@
 {
- "images/enemies/santa-black.png": {
-  "src": "8ba794c2c96aa037",
-  "out": "images/small-art/enemies/santa-black.png",
+ "images/enemies/santa-black.webp": {
+  "src": "f113de3ab5b901df",
+  "out": "images/small-art/enemies/santa-black.webp",
   "w": 351,
   "h": 480,
   "where": "HOME のレイドボスの札(約 90×120 で出す)"
  },
- "images/enemies/santa-red.png": {
-  "src": "f71534e6a7d570d7",
-  "out": "images/small-art/enemies/santa-red.png",
+ "images/enemies/santa-red.webp": {
+  "src": "98641769f9362522",
+  "out": "images/small-art/enemies/santa-red.webp",
   "w": 329,
   "h": 480,
   "where": "HOME のレイドボスの札(倒したあと)"

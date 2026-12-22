@@ -22,8 +22,8 @@ const CHECK = process.argv.includes('--check');
 
 // src … 元の絵(monster-hero/ から) / max … 長い辺の上限(px) / where … 使う所
 const LIST = [
-  { src: 'images/enemies/santa-black.png', max: 480, where: 'HOME のレイドボスの札(約 90×120 で出す)' },
-  { src: 'images/enemies/santa-red.png', max: 480, where: 'HOME のレイドボスの札(倒したあと)' },
+  { src: 'images/enemies/santa-black.webp', max: 480, where: 'HOME のレイドボスの札(約 90×120 で出す)' },
+  { src: 'images/enemies/santa-red.webp', max: 480, where: 'HOME のレイドボスの札(倒したあと)' },
   ...['monhero_plaza', 'monhero_plaza_evening', 'monhero_night', 'forest_morning', 'forest_deep', 'forest_evening', 'forest_night']
     .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: '助手ライフの家の部屋の窓(約 17×28 で出す)' })),
   ...['market-scene', 'temple-scene', 'management-scene', 'temple-altar']

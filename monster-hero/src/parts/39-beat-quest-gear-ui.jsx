@@ -575,10 +575,10 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 const BEAT_QUEST_WORKSHOP_CSS = `
 /* 冒険の装備台。戦いと同じ木、味方の布、説明の紙を使う。装備の絵と位の色は元のまま。 */
 :where(.mhqg,[data-beat-quest-gear-detail],[data-beat-quest-gear-filter]){
- --gw-header:url("images/ui/beat-quest-battle/battle-header.png");--gw-desk:url("images/ui/beat-quest-battle/battle-command-desk.png");
- --gw-cloth:url("images/ui/beat-quest-battle/battle-party-cloth.png");--gw-paper:url("images/ui/beat-quest-battle/battle-foe-note.png");
- --gw-button:url("images/ui/beat-quest-battle/battle-btn.png");--gw-selected:url("images/ui/beat-quest-battle/battle-btn-selected.png");
- --gw-disabled:url("images/ui/beat-quest-battle/battle-btn-disabled.png");--gw-act:url("images/ui/beat-quest-battle/battle-btn-act.png");
+ --gw-header:url("images/ui/beat-quest-battle/battle-header.webp");--gw-desk:url("images/ui/beat-quest-battle/battle-command-desk.webp");
+ --gw-cloth:url("images/ui/beat-quest-battle/battle-party-cloth.webp");--gw-paper:url("images/ui/beat-quest-battle/battle-foe-note.webp");
+ --gw-button:url("images/ui/beat-quest-battle/battle-btn.webp");--gw-selected:url("images/ui/beat-quest-battle/battle-btn-selected.webp");
+ --gw-disabled:url("images/ui/beat-quest-battle/battle-btn-disabled.webp");--gw-act:url("images/ui/beat-quest-battle/battle-btn-act.webp");
  --gw-cream:#ffefd7;--gw-muted:#ebd6b8;--gw-ink:#302215;--gw-rule:#826441
 }
 .mhqg{background:#30291e var(--gw-desk) center/cover;color:var(--gw-cream);isolation:isolate}

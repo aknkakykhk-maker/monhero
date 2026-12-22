@@ -88,8 +88,8 @@ const MH_SMALL_ART_NOVEL=[
 ];
 const MH_SMALL_ART=Object.freeze({
   ...Object.fromEntries(MH_SMALL_ART_NOVEL.map((v)=>[v.split('?')[0].replace(/^images\/small-art\//,'images/'),v])),
-  'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
-  'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
+  'images/enemies/santa-black.webp':'images/small-art/enemies/santa-black.webp',
+  'images/enemies/santa-red.webp':'images/small-art/enemies/santa-red.webp',
   'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
   'images/story-bg/monhero_plaza_evening.jpg':'images/small-art/story-bg/monhero_plaza_evening.jpg',
   'images/story-bg/monhero_night.jpg':'images/small-art/story-bg/monhero_night.jpg',

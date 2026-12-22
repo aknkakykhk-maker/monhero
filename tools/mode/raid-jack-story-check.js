@@ -23,7 +23,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 
 const assistantsSrc = read('monster-hero/data/assistants.js');
 // あつの解放の判定(assistantUnlockedBy)は公開の印も見るので、本番と同じく公開済みにしておく
-const ctx = { JACK_ICON_IMG: 'images/raid/jack-icon.png', RELEASE_FLAGS: { assistantAtsu: true, assistantKyuko: true } };
+const ctx = { JACK_ICON_IMG: 'images/raid/jack-icon.webp', RELEASE_FLAGS: { assistantAtsu: true, assistantKyuko: true } };
 vm.createContext(ctx);
 vm.runInContext(`${assistantsSrc}\nglobalThis.__e={EVENT_REPLAYS,ASSISTANTS,STORY_GUEST_SPEAKERS,RAID_JACK_STORY_1B,RAID_JACK_STORY_2,RAID_JACK_STORY_3,RAID_JACK_STORY_4,RAID_JACK_STORY_5,RAID_JACK_STORY_6,RAID_JACK_ENDING_CLEARED,RAID_JACK_ENDING_NOTCLEARED,eventScriptForPlayer};`, ctx);
 const e = ctx.__e;
@@ -53,7 +53,7 @@ check('{name} を使うのは終章の最後のお礼だけ', allScripts.slice(0
 check('ジャックは助手の一覧に入っていない(助手の選択画面などに出さない)', !e.ASSISTANTS.some((a) => a.id === 'jack'));
 // 2026-10-22 きゅうこの加入のお話でイルミネ・ドリーミィが足された。ジャックのお話の2人は先頭のまま
 check('話し手(STORY_GUEST_SPEAKERS)の先頭は ジャック と 素のぱんぷきん(pumpkin)', Array.isArray(e.STORY_GUEST_SPEAKERS) && e.STORY_GUEST_SPEAKERS.length >= 2 && e.STORY_GUEST_SPEAKERS[0].id === 'jack' && e.STORY_GUEST_SPEAKERS[1].id === 'pumpkin');
-check('ぱんぷきんの顔アイコンは、ジャックとは別の絵(images/raid/pumpkin-icon.png)', fs.existsSync(path.join(root, 'monster-hero/images/raid/pumpkin-icon.png')) && /const PUMPKIN_ICON_IMG = "images\/raid\/pumpkin-icon\.png\?v=[0-9a-f]+"/.test(read('monster-hero/data/images/images-enemy.js')) && !/\?v=0"/.test(read('monster-hero/data/images/images-enemy.js').match(/const PUMPKIN_ICON_IMG = .*/)[0]));
+check('ぱんぷきんの顔アイコンは、ジャックとは別の絵(images/raid/pumpkin-icon.webp)', fs.existsSync(path.join(root, 'monster-hero/images/raid/pumpkin-icon.webp')) && /const PUMPKIN_ICON_IMG = "images\/raid\/pumpkin-icon\.webp\?v=[0-9a-f]+"/.test(read('monster-hero/data/images/images-enemy.js')) && !/\?v=0"/.test(read('monster-hero/data/images/images-enemy.js').match(/const PUMPKIN_ICON_IMG = .*/)[0]));
 const assistantIds = new Set(e.ASSISTANTS.map((a) => a.id));
 check('台本の話し手は 助手(みゅあ・きき・もも・ドラ・あつ・きゅうこ)か jack・pumpkin だけ', allScripts.every((s) => s.every((l) => assistantIds.has(l.who) || l.who === 'jack' || l.who === 'pumpkin')));
 

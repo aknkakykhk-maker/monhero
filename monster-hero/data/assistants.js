@@ -11643,9 +11643,9 @@ const STORY_GUEST_SPEAKERS = [
   { id: 'pandoraAngel', name: '天使のパンドラ', role: 'ゲスト', emoji: '😇', accent: '#facc15', image: (typeof PANDORA_ANGEL_FACE_ICON !== 'undefined' ? PANDORA_ANGEL_FACE_ICON : (typeof PANDORA_FACE_ICON !== 'undefined' ? PANDORA_FACE_ICON : null)), expressions: [], defaultExpression: 'normal' },
   { id: 'pandora_shadow', name: '？？？', role: 'ゲスト', emoji: '🗝️', accent: '#6b21a8', image: (typeof PANDORA_SHADOW_IMG !== 'undefined' ? PANDORA_SHADOW_IMG : null), imageFit: 'contain', expressions: [], defaultExpression: 'normal' },
   // クリスマスのイベント「聖夜の名探偵」(2026-11-28 序章から・台帳 r1126-013)のワトソンくん(台本の初めの名前はルーペ)。ソラシドのノートパソコンの AI。顔は出さず、名前と台詞だけ(noFace)
-  // イッサ博士の歌のお話「自動アンコール発表会 ～ネジは1本～」(2026-12-07 r1207-007)のイッサ博士。顔の枠にはモンサクの全身の絵(images/success/issa-hakase.png・加工なし)を切らずに収める
+  // イッサ博士の歌のお話「自動アンコール発表会 ～ネジは1本～」(2026-12-07 r1207-007)のイッサ博士。顔の枠にはモンサクの全身の絵(images/success/issa-hakase.webp・加工なし)を切らずに収める
   //   storyFigure + storyFigureSide:'right' … 同じ絵を、場面の右の列に背丈いっぱいの立ち絵でも出す(r1207-033 社長「アイコンで全身はほぼ見えないから画面に出して」。60-app.jsx の storyFigSide)
-  { id: 'issa', name: 'イッサ博士', role: 'ゲスト', speakBottom: true, emoji: '🔩', accent: '#e2e8f0', image: 'images/success/issa-hakase.png', imageFit: 'contain', storyFigure: 'images/success/issa-hakase.png', storyFigureSide: 'right', expressions: [], defaultExpression: 'normal' },
+  { id: 'issa', name: 'イッサ博士', role: 'ゲスト', speakBottom: true, emoji: '🔩', accent: '#e2e8f0', image: 'images/success/issa-hakase.webp', imageFit: 'contain', storyFigure: 'images/success/issa-hakase.webp', storyFigureSide: 'right', expressions: [], defaultExpression: 'normal' },
   { id: 'watson', name: 'ワトソンくん', role: 'ゲスト', emoji: '💻', accent: '#67e8f9', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   // クリスマスのレイド「もうひとつの聖夜」(RAID_XMAS_STORY_*・r1126-026)の話し手。表情の絵は1枚(expressions は空)。
   //   speakBottom: 上の段(ボスの舞台)ではなく、助手と同じ下の欄で話す(ゲストが話す間、下に前の人の台詞が残って、だれが話しているか分かりにくかった・2026-11-26 窓口)
@@ -11681,7 +11681,7 @@ const STORY_GUEST_SPEAKERS = [
   // 第7章。姿を見せるムーは第4章の声だけの npc_mu と分ける。
   { id: 'npc_thunder_inn', name: '宿の人', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   { id: 'npc_liger', name: 'ライガー', role: 'ゲスト', speakBottom: true, accent: '#93c5fd', image: 'images/monster-icons/face/tiger.png', storyFigure: 'images/monsters/tiger.PNG', expressions: [], defaultExpression: 'normal' },
-  { id: 'npc_mu_revealed', name: 'ムー', role: 'ゲスト', speakBottom: true, accent: '#c4b5fd', image: 'images/enemies/moo.png', imageFit: 'contain', storyFigure: 'images/enemies/moo.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_mu_revealed', name: 'ムー', role: 'ゲスト', speakBottom: true, accent: '#c4b5fd', image: 'images/enemies/moo.webp', imageFit: 'contain', storyFigure: 'images/enemies/moo.webp', expressions: [], defaultExpression: 'normal' },
   // 第8章。宿の客と、大時計を守る時計番は名札で登場する。
   { id: 'npc_clock_guest', name: '宿の客', role: 'ゲスト', accent: '#fca5a5', image: null, noFace: true, expressions: [], defaultExpression: 'normal' },
   // 第120話の別れ。序章の父の絵はこの場面だけに使い、顔の列で先に見せない。

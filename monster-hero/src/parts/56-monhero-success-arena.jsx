@@ -35,8 +35,8 @@ const MSA_SPEEDS = Object.freeze([{ id: 'x1', label: '×1', f: 1 }, { id: 'x2', 
 //   闘技場(既定・tools/battle/msa-arena-art.js が描く)/スタジアム(前からの会場の絵 MSC_VENUE_IMG)。選んだ方は mh_monsuc_arena_bg_v1 に 'arena' | 'stadium' で持つ
 //   (新しいキー。無い・読めない値は闘技場)。大会の入り・勝ち負けの画面の絵はいままでどおり MSC_VENUE_IMG
 const MSA_ARENA_IMG = Object.freeze({
-  debut: 'images/success/arena/arena-debut.png', cup: 'images/success/arena/arena-cup.png',
-  hero: 'images/success/arena/arena-hero.png', summit: 'images/success/arena/arena-summit.png',
+  debut: 'images/success/arena/arena-debut.webp', cup: 'images/success/arena/arena-cup.webp',
+  hero: 'images/success/arena/arena-hero.webp', summit: 'images/success/arena/arena-summit.webp',
 });
 const MSA_BG_KEY = 'mh_monsuc_arena_bg_v1';
 const msaBgNorm = (v) => (v === 'stadium' ? 'stadium' : 'arena');

@@ -1263,7 +1263,7 @@ const gainedEnhancePointsBetweenLevels = (beforeLevel, afterLevel) =>
 const legacyRetroactiveLevelBasedEnhancePoints = (level, rebirthCount) =>
   Math.max(0, Math.min(MAX_MASU_LEVEL_CAP, Math.floor(Number(level) || 0)) - 1)
     * levelUpPointMultiplier(rebirthCount);
-const RAINBOW_STAR_IMAGE = 'images/ui/breakthrough-rainbow-star.PNG';
+const RAINBOW_STAR_IMAGE = 'images/ui/breakthrough-rainbow-star.webp';
 // 凸数から★の並びを作る。新しい色を先頭に、残りは1つ前の段階の色で埋める
 const breakthroughStars = (count) => {
   const n = Math.max(0, Math.floor(Number(count) || 0));
@@ -2949,7 +2949,7 @@ const migrateMasuLevelCaps = (masuMons, gold) => {
 const FUSION_INHERIT_COST = 3000;
 const FUSION_INHERIT_MIN_SUB_LEVEL = 30;
 const REGENERATION_COST = 100;
-const REGENERATION_DISC_IMAGE = 'images/disc-icons/stone-base.png';
+const REGENERATION_DISC_IMAGE = 'images/disc-icons/stone-base.webp';
 const REBIRTH_COST_PER_LEVEL = 50;
 const masuFusionCost = (_mainLevel, _subLevel, inherit = false) => inherit ? FUSION_INHERIT_COST : 0;
 // 合体確認と確定処理で共有するダイヤ収支。画面には必ず差し引き前の所持数を見せる。

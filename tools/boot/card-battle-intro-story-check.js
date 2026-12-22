@@ -15,7 +15,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const load = (kyukoReleased) => {
-  const ctx = { JACK_ICON_IMG: 'images/raid/jack-icon.png', RELEASE_FLAGS: { assistantAtsu: true, assistantKyuko: kyukoReleased } };
+  const ctx = { JACK_ICON_IMG: 'images/raid/jack-icon.webp', RELEASE_FLAGS: { assistantAtsu: true, assistantKyuko: kyukoReleased } };
   vm.createContext(ctx);
   vm.runInContext(`${read('monster-hero/data/assistants.js')}\nglobalThis.__e={EVENT_REPLAYS,ASSISTANT_CARD_BATTLE_INTRO,RAID_JACK_STORY_6,ASSISTANT_KYUKO_JOIN_STORY,ASSISTANT_TACTICS_TYPES,eventScriptForPlayer};`, ctx);
   return ctx.__e;

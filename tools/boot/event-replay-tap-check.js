@@ -56,7 +56,7 @@ catch { console.log('SKIP: playwright が入っていないので、実際に押
 
 const ctx = {};
 vm.createContext(ctx);
-ctx.JACK_ICON_IMG = 'images/raid/jack-icon.png';
+ctx.JACK_ICON_IMG = 'images/raid/jack-icon.webp';
 vm.runInContext(`${assistantsSrc}\nglobalThis.__e={EVENT_REPLAYS};`, ctx);
 const list = ctx.__e.EVENT_REPLAYS;
 // いちばん長い会話(＝スキップを押したくなる会話)で見る
@@ -120,7 +120,7 @@ const code = babel.transformSync(app, { presets: [[PRESET_REACT, { runtime: 'cla
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'app.js'), code);
-fs.writeFileSync(path.join(OUT, 'assistants.js'), `var JACK_ICON_IMG='images/raid/jack-icon.png';\n${assistantsSrc}\n;window.EVENT_REPLAYS=EVENT_REPLAYS;window.ASSISTANTS=ASSISTANTS;window.STORY_GUEST_SPEAKERS=STORY_GUEST_SPEAKERS;`);
+fs.writeFileSync(path.join(OUT, 'assistants.js'), `var JACK_ICON_IMG='images/raid/jack-icon.webp';\n${assistantsSrc}\n;window.EVENT_REPLAYS=EVENT_REPLAYS;window.ASSISTANTS=ASSISTANTS;window.STORY_GUEST_SPEAKERS=STORY_GUEST_SPEAKERS;`);
 fs.writeFileSync(path.join(OUT, 'style.css'), `${fs.readFileSync(path.join(root, 'monster-hero/tailwind.css'), 'utf8')}\nhtml,body{margin:0;background:#020617}`);
 fs.copyFileSync(path.join(root, 'monster-hero/vendor/react.production.min.js'), path.join(OUT, 'react.js'));
 fs.copyFileSync(path.join(root, 'monster-hero/vendor/react-dom.production.min.js'), path.join(OUT, 'react-dom.js'));

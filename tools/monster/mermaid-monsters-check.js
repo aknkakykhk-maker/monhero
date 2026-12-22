@@ -111,8 +111,8 @@ check('顔アイコンは専用の顔クロップを使う(スネグーラチカ
   /const UNDINE_FACE_ICON = "images\/monster-icons\/face\/undine\.png(\?v=[a-f0-9]{12})?"/.test(imagesSrc)
     && /const YAOBIKUNI_FACE_ICON = "images\/monster-icons\/face\/yaobikuni\.png(\?v=[a-f0-9]{12})?"/.test(imagesSrc));
 check('円盤石の画像はいただいたものをそのまま使う',
-  /const UNDINE_DISC_ICON = "images\/disc-icons\/undine-disc\.PNG(\?v=[a-f0-9]{12})?"/.test(breederSrc)
-    && /const YAOBIKUNI_DISC_ICON = "images\/disc-icons\/yaobikuni-disc\.PNG(\?v=[a-f0-9]{12})?"/.test(breederSrc));
+  /const UNDINE_DISC_ICON = "images\/disc-icons\/undine-disc\.webp(\?v=[a-f0-9]{12})?"/.test(breederSrc)
+    && /const YAOBIKUNI_DISC_ICON = "images\/disc-icons\/yaobikuni-disc\.webp(\?v=[a-f0-9]{12})?"/.test(breederSrc));
 // 円盤石アイコンは円盤の絵そのものなので、これまでどおり scale/x/y で丸へ収める。
 // 本人アイコンは顔クロップが元から丸枠向けなので、調整値を持たない(持つと二重に寄る)。
 for (const id of ['undine_disc_icon', 'yaobikuni_disc_icon']) {
@@ -137,7 +137,7 @@ check('部位マスクの収め方を絵の収め方に合わせている',
     && source.includes("WebkitMaskRepeat:'no-repeat', maskRepeat:'no-repeat'"));
 // 参照している画像が実在すること
 for (const rel of ['monster-hero/images/monsters/undine.PNG', 'monster-hero/images/monsters/yaobikuni.PNG',
-  'monster-hero/images/disc-icons/undine-disc.PNG', 'monster-hero/images/disc-icons/yaobikuni-disc.PNG']) {
+  'monster-hero/images/disc-icons/undine-disc.webp', 'monster-hero/images/disc-icons/yaobikuni-disc.webp']) {
   check(`${rel} が存在する`, fs.existsSync(path.join(root, rel)));
 }
 

@@ -23,10 +23,8 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { createCanvas, loadImage: loadPng } = require('canvas');
-const sharp = require('sharp');
-// 顔アイコンは劣化なしの webp(2026-12-22)。canvas は webp を開けないので、画素の変わらない png にしてから開く
-const loadImage = async (file) => loadPng(/\.webp$/i.test(file) ? await sharp(file).png().toBuffer() : file);
+const { createCanvas } = require('canvas');
+const { loadAny: loadImage } = require('./image/load-any'); // 顔アイコンは劣化なしの webp(2026-12-22)
 
 const root = path.resolve(__dirname, '..');
 const web = path.join(root, 'monster-hero');

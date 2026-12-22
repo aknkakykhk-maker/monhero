@@ -34,7 +34,7 @@ check('段階は 青→黄→ピンク→紫→赤→金 の6段階',
 check('1段階は5凸で完成する', BREAKTHROUGH_STARS_PER_TIER === 5);
 check('通常の限界突破は30回まで', BREAKTHROUGH_MAX_COUNT === 30, String(BREAKTHROUGH_MAX_COUNT));
 check('最終限界突破は35回目', FINAL_BREAKTHROUGH_COUNT === 35, String(FINAL_BREAKTHROUGH_COUNT));
-check('虹★画像の参照先が専用PNG', RAINBOW_STAR_IMAGE === 'images/ui/breakthrough-rainbow-star.PNG');
+check('虹★画像の参照先が専用PNG', RAINBOW_STAR_IMAGE === 'images/ui/breakthrough-rainbow-star.webp');
 const rainbowStarPath = path.join(REPO_ROOT, 'monster-hero', RAINBOW_STAR_IMAGE);
 const rainbowStarPng = fs.existsSync(rainbowStarPath) ? fs.readFileSync(rainbowStarPath) : Buffer.alloc(0);
 check('虹★画像が配信先に実在する', rainbowStarPng.length > 24, rainbowStarPath);
@@ -53,7 +53,7 @@ check('金は暗金・明金・白金の静的グラデーションを持つ',
 check('金は濃い輪郭を持つ', /#6b3605/.test(gold.stroke || ''), gold.stroke);
 const rainbow = breakthroughStars(FINAL_BREAKTHROUGH_COUNT);
 check('虹は専用の虹★画像を使う', rainbow.every(star =>
-  star.image === 'images/ui/breakthrough-rainbow-star.PNG'));
+  star.image === 'images/ui/breakthrough-rainbow-star.webp'));
 
 // ===== 2. 凸数ごとの表示（仕様の確認項目をそのまま並べる） =====
 const nameOf = { blue:'青', yellow:'黄色', pink:'ピンク', purple:'紫', red:'赤', gold:'金', rainbow:'虹' };

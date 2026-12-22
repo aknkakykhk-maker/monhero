@@ -197,9 +197,10 @@ check('エイキだけ斬撃後に短い余韻を残し、ザンは従来320ms�
 
 console.log('--- ⑧ 画像・染色・円盤石 ---');
 const imgFile = (rel) => path.join(ROOT, 'monster-hero', rel);
-const sizeOf = (rel) => { const b = fs.readFileSync(imgFile(rel)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kb: Math.round(b.length / 1024) }; };
+const { loadAny, sizeOfArt } = require('../image/load-any');
+const sizeOf = (rel) => ({ ...sizeOfArt(imgFile(rel)), kb: Math.round(fs.statSync(imgFile(rel)).size / 1024) });
 for (const [label, rel] of [['立ち絵', 'images/monsters/eiki.png'], ['染色マスク', 'images/monsters/eiki-dye-mask.PNG'],
-  ['顔アイコン', 'images/monster-icons/face/eiki.png'], ['円盤石', 'images/disc-icons/eiki-disc.PNG']]) {
+  ['顔アイコン', 'images/monster-icons/face/eiki.png'], ['円盤石', 'images/disc-icons/eiki-disc.webp']]) {
   const exists = fs.existsSync(imgFile(rel));
   check(`${label}が置いてある (${rel})`, exists, exists ? `${sizeOf(rel).w}x${sizeOf(rel).h} ${sizeOf(rel).kb}KB` : '');
 }
@@ -224,10 +225,9 @@ check('配信用JSにも反映されている(ビルド済み)',
 // 画像の切り方(1536x1024の余白付き / 正方形に切り抜き)が違っても比べられる。
 const discCheck = async () => {
   const { createCanvas } = require('../harness');
-  const { loadImage } = require('canvas');
   const N = 256;
   const normalize = async (rel) => {
-    const img = await loadImage(imgFile(rel));
+    const img = await loadAny(imgFile(rel));
     const src = createCanvas(img.width, img.height);
     const sctx = src.getContext('2d');
     sctx.drawImage(img, 0, 0);
@@ -254,14 +254,14 @@ const discCheck = async () => {
     }
     return { color: color / n, shape: shapeBad / n };
   };
-  const base = await normalize('images/disc-icons/disc-stone-base.PNG');
-  const eikiDisc = await normalize('images/disc-icons/eiki-disc.PNG');
+  const base = await normalize('images/disc-icons/disc-stone-base.webp');
+  const eikiDisc = await normalize('images/disc-icons/eiki-disc.webp');
   const mine = ringDiff(base, eikiDisc);
   // 「どのくらい違えば同じ土台と言えるか」は既存の円盤石から決める。検査側に固定値を書かない
   const others = ['mia-disc', 'plant-disc', 'undine-disc', 'yaobikuni-disc', 'pandora-disc', 'snegurochka-disc'];
   const existing = [];
   for (const name of others) {
-    const rel = `images/disc-icons/${name}.PNG`;
+    const rel = `images/disc-icons/${name}.webp`;
     if (!fs.existsSync(imgFile(rel))) continue;
     existing.push({ name, ...ringDiff(base, await normalize(rel)) });
   }

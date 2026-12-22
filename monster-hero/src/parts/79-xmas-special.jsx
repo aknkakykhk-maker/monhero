@@ -655,7 +655,7 @@ function XmasIllustration({n,i,scene,who,body,cg,hide,clearPortraits}) {
   const moods=xmasSpecialExpressions[n] || {};
   const mood=gesture?.[1] || (id && Object.keys(moods).find(key=>moods[key].includes(i))) || 'normal';
   // ホームの着替えに関係なく、物語で指定された服の全身画を使う。
-  const actor=clearPortraits || xmasOffscreenSpeaker[n]?.includes(i)?null:who==='イッサ博士'?'images/success/issa-hakase.png':
+  const actor=clearPortraits || xmasOffscreenSpeaker[n]?.includes(i)?null:who==='イッサ博士'?'images/success/issa-hakase.webp':
     // ドラは全身画の表が無いので、助手の記録(絵の置き場・名前の頭)から立ち絵を組み立てる(パスを直書きしない)
     id==='dra'?xmasSpecialDraArt(costume,mood):
     id?assistantFullBodyImageOf(id+(costume?'_santa':''),mood):null;
