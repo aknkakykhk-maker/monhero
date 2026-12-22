@@ -47,7 +47,7 @@ const run = async (port, name, times) => {
     // 白い影が、元の絵と同じ大きさ・位置に重なるか(絵ごとの調整を写し忘れると、小さくずれる)
     const white = !k.rite ? null : await page.evaluate(() => { const c = document.querySelector('.mh-rite canvas[data-white]'), a = c && c.parentElement.previousElementSibling.querySelector('img,canvas'); if (!c || !a) return 999; const p = c.getBoundingClientRect(), q = a.getBoundingClientRect(); return Math.max(Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.width - q.width), Math.abs(p.height - q.height)); });
     if (k.rite) { await page.waitForTimeout(300); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(150); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(400); closed = await page.evaluate(() => !document.querySelector('.mh-rite')); }
-    await page.waitForTimeout(400); return { before, white, mid, after: await read(), closed, errors, still: k.rite ? await idle() : null };
+    await page.waitForTimeout(400); return { before, white, mid, after: await read(), closed, errors, still: k.rite || k.wait ? await idle() : null };
   } finally { await s.close().catch(() => {}); fs.rmSync(out, { recursive: true, force: true }); }
 };
 (async () => {
@@ -55,6 +55,6 @@ const run = async (port, name, times) => {
   const worker = async () => { while (jobs.length) { const [n, t] = jobs.shift(); got[`${n}${t}`] = await run(port, n, t).catch((e) => ({ fail: e.message.split('\n')[0] })); } };
   await Promise.all([1, 2, 3, 4].map(worker)); server.close();
   for (const n of names) { const a = got[`${n}1`], b = got[`${n}3`]; if (a.fail || b.fail) { ck(`${n}: 最後まで進めた`, false, a.fail || b.fail); continue; }
-    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (KINDS[n].rite) { ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); ck(`${n}: 2回押すと閉じる`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
+    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (a.still) ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); if (KINDS[n].rite) {  ck(`${n}: 2回押すと閉じる`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
   process.exit(ng ? 1 : 0);
 })();
