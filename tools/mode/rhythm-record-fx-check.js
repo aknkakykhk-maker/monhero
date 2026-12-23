@@ -11,6 +11,7 @@
 //   ・数え終わると data-rhythm-count-anim が done になる
 //   ・数え上げを出さない場面(練習・タイミング合わせ・設定「結果の画面の演出」が「出さない」)の条件
 //   ・横向き・FC でない回・演出量「最小」・軽量モード・動きを減らすを全部入れた状態で、実際に数える(社長の iPhone の条件)
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
@@ -103,7 +104,7 @@ check('演出量「最小」・軽量モードで動きを止める規則は、�
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText('受け取る|閉じる|OK|とじる'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
@@ -135,6 +136,7 @@ check('演出量「最小」・軽量モードで動きを止める規則は、�
       return {
         rowAnim: (() => { const el = q('[data-rhythm-result-judgment-table] > dt'); return el ? getComputedStyle(el).animationName : ''; })(),
         rankAnim: (() => { const el = q('[data-rhythm-result-rank]'); return el ? getComputedStyle(el).animationName : ''; })(),
+        renewed: !!q('[data-rhythm-result] .rbt-stamp'), // 新しい結果の画面(42-refresh-f.jsx)か
         rows: [...document.querySelectorAll('[data-rhythm-result-judgment-table] > dd')].map((el) => ({ text: el.textContent, to: el.dataset.countTo, at: Number(el.dataset.countAt) })),
         fx: !!q('[data-rhythm-record-fx]'), anim: q('[data-rhythm-result]')?.getAttribute('data-rhythm-count-anim') || '',
         score: q('[data-rhythm-result-score]')?.textContent || '', cardNew: q('[data-rhythm-result-score-card]')?.getAttribute('data-new-record'),
@@ -154,12 +156,13 @@ check('演出量「最小」・軽量モードで動きを止める規則は、�
     const scoreNum = num(after.score);
     check('全画面の重ねは出ない', !early.fx && !after.fx);
     check('結果が出た直後は数え上げの途中(印が "1"・数字は最後のスコアより小さい)', early.anim === '1' && num(early.score) < scoreNum, `${early.anim} ${early.score} → ${scoreNum}`);
-    check('動きを減らす・演出量「最小」・軽量モードでも、判定の行とランクのはんこが動く', /mhRhythmResultRow/.test(early.rowAnim) && /mhRhythmResultStamp/.test(early.rankAnim), `${early.rowAnim} / ${early.rankAnim}`);
+    check('動きを減らす・演出量「最小」・軽量モードでも、判定の行とランクのはんこが動く', /mhRhythmResultRow/.test(early.rowAnim) && (early.renewed ? /^rfbCut$/ : /mhRhythmResultStamp/).test(early.rankAnim), `${early.rowAnim} / ${early.rankAnim}`);
     check('案A: 判定の行は上から順に数える(行ごとに始まる時刻がずれていく)', mid.rows.length >= 7 && mid.rows.every((r, i) => i === 0 || r.at > mid.rows[i - 1].at), mid.rows.map((r) => r.at).join(','));
     check('案A: 途中では上の行が先に決まり、下の行はまだ数えていない', (() => { const first = mid.rows[0], last = mid.rows[mid.rows.length - 1]; return first && last && first.text === String(first.to) && (Number(last.to) === 0 || Number(last.text) < Number(last.to) || last.text === '0'); })(), JSON.stringify(mid.rows.map((r) => `${r.text}/${r.to}`)));
     check('数字が数え上げられていく(途中の値が、最初と最後のあいだにある)', num(mid.score) >= num(early.score) && num(mid.score) <= scoreNum, `${early.score} → ${mid.score} → ${after.score}`);
     check('数え終わると止まった形になる(印が done)', after.anim === 'done', after.anim);
-    check('自己ベストの棒と「前の自己ベストから +○○」が出る', after.vs && after.diff.replace(/[^0-9]/g, '') === String(scoreNum - 1) && /前の自己ベストから/.test(after.diff), after.diff);
+    // 新しい結果の画面は「前回のベスト ○○」の横に「+○○」だけを出す(2026-12-23 社長が結果の画面3種を「この形で公開する」・r1223-133)
+    check('自己ベストの棒と「前の自己ベストから +○○」が出る', after.vs && after.diff.replace(/[^0-9]/g, '') === String(scoreNum - 1) && (after.renewed ? /^\+[\d,]+$/.test(after.diff.trim()) && /前回のベスト/.test(after.cardPrev) : /前の自己ベストから/.test(after.diff)), `${after.diff} / ${after.cardPrev}`);
     check('越えたあとは、スコアのカードが金色・NEW RECORD の札・伸びた点数・前回のBESTが残る',
       after.cardNew === '1' && !after.wait && /NEW RECORD/.test(after.badge) && after.chip.replace(/[^0-9]/g, '') === String(scoreNum - 1) && /前回のベスト\s*1\s*$/.test(after.cardPrev.replace(/\s+/g, ' ')), JSON.stringify({ c: after.cardNew, w: after.wait, b: after.badge, g: after.chip, p: after.cardPrev }));
     check('実行時エラーが出ていない', errors.length === 0, errors[0] || '');

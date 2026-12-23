@@ -51,13 +51,13 @@ const classicAiCopyDamage = (partyDmg, copyAtk, partyAtk) => {
   return Math.floor(d * Math.max(0, aiCopySafeNum(copyAtk)) / p);
 };
 
-// コピーのガッツを使う / ターンの終わりにパーティと同じ率で戻す(ジン部長の答え②・仮)
+// コピーのガッツを使う / ターンの終わりにパーティと同じ率で戻す(少なくとも上限の SORASHIDO_COPY_CLASSIC_REGEN_MIN)
 const classicAiCopySpendGuts = (aiCopy, cost) => (aiCopy
   ? { ...aiCopy, guts: Math.max(0, aiCopySafeNum(aiCopy.guts) - Math.max(0, aiCopySafeNum(cost))) } : aiCopy);
 const classicAiCopyRegenGuts = (aiCopy, rate) => {
   if (!aiCopy) return aiCopy;
   const max = Math.max(0, aiCopySafeNum(aiCopy.maxGuts));
-  const add = Math.floor(max * Math.max(0, aiCopySafeNum(rate)));
+  const add = Math.floor(max * Math.max(SORASHIDO_COPY_CLASSIC_REGEN_MIN, aiCopySafeNum(rate)));
   return { ...aiCopy, guts: Math.min(max, Math.max(0, aiCopySafeNum(aiCopy.guts)) + add) };
 };
 

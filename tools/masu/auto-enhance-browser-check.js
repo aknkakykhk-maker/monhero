@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 何度も保存し直す(繰り返し)という形で現れる。どちらも実際に開かないと分からないため、
 // 「起動しただけで設定どおりに振られ、そのあと落ち着くか」をブラウザで測る。
 // 画面のレイヤーが詳細モーダルと重なっていないかも、強化・超越強化と同じやり方で見る。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -102,8 +103,8 @@ const masuOf = (id) => (JSON.parse(localStorage.getItem('mh_masu_mons')) || []).
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     for (let i = 0; i < 30; i++) {
       const closed = await page.evaluate(() => {
@@ -152,8 +153,9 @@ const masuOf = (id) => (JSON.parse(localStorage.getItem('mh_masu_mons')) || []).
     check('強化を開ける', await clickAria('オートONを強化'));
     await page.waitForTimeout(1200);
     // 使い方案内は、保存が無いうちは必ず出る(既定値の取り違えで一度も出ない、を防ぐ)
+    // 新しい見た目(65-refresh-enhance.jsx の RefreshEnhanceIntro)では、題が「毎回手で振るのが大変なら」
     check('強化画面に、はじめての使い方案内が出る',
-      await page.evaluate(() => /強化を毎回手で振るのが大変なら/.test(document.body.innerText)));
+      await page.evaluate(() => /(?:強化を)?毎回手で振るのが大変なら/.test(document.body.innerText)));
     check('オート強化のタブがある', await clickText('^オート強化'));
     await page.waitForTimeout(1200);
     // ログインボーナスなど、起動のあとから重なってくるお知らせは先に閉じる。

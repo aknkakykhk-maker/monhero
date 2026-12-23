@@ -6,6 +6,7 @@
 //   node tools/battle/raid-battle-view-shoot.js <出力フォルダ> [--tag before] [--sizes 390x844,320x568,844x390] [--tier 3] [--secs 14]
 //   出力: <出力フォルダ>/raid-<幅>x<高さ>-<tag>.png と、測った値(字の小ささ・切れ・はみ出し)を1行ずつ。最後の行に OK/NG
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -57,7 +58,7 @@ const serve = () => new Promise((resolve) => {
       await page.route('**/rest/v1/**', (route) => route.fulfill({ status: route.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).first().waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i++) {
         const btn = page.getByRole('button', { name: /閉じる|あとで|OK/ }).first();

@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ② 絆Lvの順ではなく、総合力の高い順に並ぶ
 //   ③ 総合力が残っていない古い記録は載らない(「情報なし」の行も作らない)
 //   ④ 行の「詳細 ›」から1体ぶんの詳細が開く
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -98,8 +99,8 @@ async function run() {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await down({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await down({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(3000);
   for (let i = 0; i < 8; i++) {
     const closed = await page.evaluate(() => {

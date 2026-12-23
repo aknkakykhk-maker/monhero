@@ -10,8 +10,11 @@
 //   ② 短め(mh_card_pack_fx_v1 = 'OFF'): 段を上がらず、すぐめくれる(前の開け方)。札はふつうの大きさ・紙吹雪なし
 //   ③ 出るカードは変わらない(渡した中身のまま並ぶ)
 //   ④ 実行時エラーが無い
+//   ★見るのは、今までのパックの画面(87 の CardPackOpen の元の形)。公開の印が入った版では、印を切に読み替えて開く(2026-12-23)。
+//     新しい見た目のパック(石の袋)の強め・短め・中身は card-pack-stone-browser-check.js が見る
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
+const { closeHomeRefresh } = require('../boot/refresh-closed-route');
 const PORT = 8964;
 const SHOT = process.env.SHOT_DIR || '';
 let failed = 0;
@@ -38,8 +41,9 @@ const PACK = [{ no: '001', rarity: 'normal', slot: 'tech' }, { no: '013', rarity
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      const closed = await closeHomeRefresh(page);
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => typeof CardPackOpen === 'function' && typeof ReactDOM !== 'undefined', null, { timeout: 90000 });
+      await page.waitForFunction(() => typeof CardPackOpen === 'function' && typeof ReactDOM !== 'undefined', null, { timeout: 90000 }); closed.confirm();
       await page.evaluate(([saved, pack]) => {
         if (saved === null) localStorage.removeItem('mh_card_pack_fx_v1'); else localStorage.setItem('mh_card_pack_fx_v1', saved);
         const div = document.createElement('div');
@@ -74,6 +78,8 @@ const PACK = [{ no: '001', rarity: 'normal', slot: 'tech' }, { no: '013', rarity
       await T('[data-card-pack-flip-all]').click();
       await T('[data-card-pack-done]').waitFor({ timeout: 20000 });
       const ms = Date.now() - t0;
+      // 終わりのボタンは、最後の1枚がめくれた時に出る。真ん中の大写しはその約0.4秒後なので、混んでいると見る前に終わっていた。強めは出そろうまで、短めは「出ない」事を見るため同じくらい待つ
+      if (fx === 'on') await page.waitForFunction(() => window.__seen.pillar > 0 && window.__seen.cflash > 0 && window.__seen.confetti >= 190, null, { timeout: 6000 }).catch(() => {}); else await page.waitForTimeout(1500);
       const seen = await page.evaluate(() => ({ ...window.__seen, climb: [...window.__seen.climb].sort(), label: [...window.__seen.label] }));
       const shown = await T('[data-card-pack-card]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-card-pack-rarity')}:${e.getAttribute('data-card-pack-flipped')}`));
       await page.waitForTimeout(video ? 800 : 0);

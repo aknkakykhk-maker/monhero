@@ -15,6 +15,7 @@
 //   ⑧ 既存の保存キー(mh_card_ 以外)を1つも書き換えていない
 //   ⑲ まんなかの吹き出しと記録が、行の高い字(iPhone のつもり)でも切れない(2026-10-25 社長の実機)
 //   ㉑ 過去の対戦を見る: 投了で終わった助手と対戦も、結果の画面の「この対戦を見る」から最後まで見られて、戻っても何も増えない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -105,7 +106,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const page = await browser.newPage({ viewport: { width: VW, height: VH } });
     if (process.env.CARD_SLOW) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CARD_SLOW) }); }
     lastPage = page;
-    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('pageerror', (e) => errors.push(`${String(e)} @ ${String(e.stack || '').split('\n').slice(1, 7).map((x) => x.trim().replace(/https?:\/\/[^/]+/, '')).join(' < ')}`));
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__cardSeeded')) return;
       sessionStorage.setItem('__cardSeeded', '1');
@@ -121,7 +122,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await page.addInitScript(eventStorySeed()); await page.addInitScript(require('../boot/quiet-boot-seed').updateNoticeSeed()); await page.addInitScript(require('../boot/quiet-boot-seed').loginBonusDoneSeed()); await page.addInitScript(require('../boot/quiet-boot-seed').oneTimeNoticeSeed()); // みゅあの今日の助言などの一度きりの案内も済んだことにする // ログインボーナスの窓も同じく割りこむので受け取ったことにする // 更新履歴の告知の窓が後から割りこんで押せなくなるので、見たことにする(2026-11-11)
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -135,7 +136,13 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     if (RELEASED) check('⑰ 公開後: ふつうのプレイヤーの HOME にも MFバトルカードの入口が出る', (await page.locator('[data-home-card-battle]').count()) === 1, String(await page.locator('[data-home-card-battle]').count()));
     else check('⑰ ふつうのプレイヤーの HOME には MFバトルカードの入口が出ない', (await page.locator('[data-home-card-battle]').count()) === 0);
     // ここまでの保存(既存のキー)を控える。カードバトルが書くのは mh_card_* だけのはず
-    await page.waitForTimeout(1500);
+    //   起動の時の先読み(ランキングの控え mh_ranking_cache など)は、遅い時に後から書かれる。ホームの分が書き終わって落ち着くまで待ってから控える(2026-12-23)
+    {
+      const print = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mh_')).sort().map((k) => `${k}:${localStorage.getItem(k).length}:${k === 'mh_ranking_cache' ? localStorage.getItem(k).slice(-40) : ''}`).join('|'));
+      await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+      let prev = await print(), still = 0;
+      for (let i = 0; i < 60 && still < 3; i++) { await page.waitForTimeout(1000); const now = await print(); still = now === prev ? still + 1 : 0; prev = now; }
+    }
     const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_')).map((k) => [k, localStorage.getItem(k)])));
     const openCard = async () => {
       await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
@@ -393,8 +400,9 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     };
     const fitShots = new Set();
     let sumChip = null;   // 相手の番のまとめの1行(出たときだけ見る)
+    let sumWaited = 0;    // まとめの札を待った番(1つの番で1回だけ待つ)
     const deadline = Date.now() + 150000;
-    while (Date.now() < deadline && (gutsTurns < 6 || ((dragAttack === null || stageBubbleSamples === 0) && gutsTurns < 12)) /* 台詞が1回も出ないと⑲が測れないので、出るまで(長くて12ターン)続ける */) {
+    while (Date.now() < deadline && (gutsTurns < 6 || ((dragAttack === null || stageBubbleSamples === 0 || !fitSeen.has('まとめ')) && gutsTurns < 12)) /* 台詞や相手の番のまとめが1回も出ないと⑲が測れないので、出るまで(長くて12ターン)続ける */) {
       const mode = await page.locator('[data-card-battle]').getAttribute('data-card-mode').catch(() => null);
       if (mode === null) break;
       // どちらかが残り1体になったら切り上げる(続けると勝負がついて結果の画面になり、このあとの捨て札・投了を見られない)
@@ -409,18 +417,23 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       }
       if (SHOT && !fitShots.has('banner') && await page.locator('[data-card-turn-banner]').count()) { fitShots.add('banner'); await page.waitForTimeout(300); await shot(page, '42-turn-banner'); }
       if (SHOT && !fitShots.has('big') && await page.locator('[data-card-big]').count()) { fitShots.add('big'); await page.waitForTimeout(300); await shot(page, '43-big-card'); }
+      // まとめの札は、自分の番が始まって約1秒後に出て、手札に触るか3.5秒たつと消える。先に手を打つと出ないので、まだ見ていない間は、番の始めに出るのを待つ
+      if (!fitShots.has('sum') && mode === 'attack' && gutsTurns > sumWaited) { sumWaited = gutsTurns; await page.locator('[data-card-turn-summary-chip]').waitFor({ timeout: 3000 }).catch(() => {}); }
       if (!fitShots.has('sum') && await page.locator('[data-card-turn-summary-chip]').count()) {
         // 相手の番のまとめは、まず小さな1行(相手と自分のモンスターにかぶらない)。押すと窓が開く(2026-10-26 カゲあつくんの通しの点検)
-        fitShots.add('sum');
-        sumChip = await page.evaluate(() => {
-          const c = document.querySelector('[data-card-turn-summary-chip]').getBoundingClientRect();
+        //   混んでいて、測る・押す前に時間切れで消えた時は、見なかったことにして次の番の札で見る(前は「見た」ことにして、二度と見なかった)
+        const chip = await page.evaluate(() => {
+          const c0 = document.querySelector('[data-card-turn-summary-chip]'); if (!c0) return null; const c = c0.getBoundingClientRect();
           const over = [...document.querySelectorAll('[data-card-mon]')].filter((x) => { const q = x.getBoundingClientRect(); return q.height > 0 && c.bottom > q.top + 1 && c.top < q.bottom - 1 && c.right > q.left + 1 && c.left < q.right - 1; }).map((x) => x.getAttribute('data-card-mon'));
           return { h: Math.round(c.height), over };
         });
+        if (!chip) continue;
         if (SHOT) await shot(page, '44a-turn-summary-chip');
-        await page.locator('[data-card-turn-summary-chip]').click().catch(() => {});
+        const tapped = await page.locator('[data-card-turn-summary-chip]').click({ timeout: 3000 }).then(() => true).catch(() => false);
+        if (!tapped && !(await page.locator('[data-card-turn-summary-chip]').count())) continue;
+        fitShots.add('sum'); sumChip = chip; // 押せたのに開かない・札が残っているのに押せない時は、ここで opened が 0 になって落ちる
         await page.waitForTimeout(300);
-        sumChip.opened = await page.locator('[data-card-turn-summary]').count();
+        sumChip.opened = await page.locator('[data-card-turn-summary]').count(); await measureStage();
         if (SHOT) await shot(page, '44-turn-summary');
       }
       (await page.locator('[data-card-pose]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card-pose')))).forEach((x) => poseSeen.add(x));
@@ -526,6 +539,9 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           const use = page.getByRole('button', { name: '使う' });
           if (await use.count()) { await use.click(); acted = true; break; }
           await page.locator(`[data-card-hand-card="${i}"]`).click().catch(() => {});
+          // 選んだ札を戻すための2回目のタップが「2回タップで詳しい画面」に当たることがある(本体の決まりどおり)。閉じないと次の札を押せずに止まる
+          //   (たまに「手札を押せない」で落ちていた原因。2026-12-23)。閉じるのはこの直後だけ。ほかの時に開いていたら、tapIn が名前を出して落とす
+          await page.waitForTimeout(150); if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(250); }
         }
         if (acted) { myActions += 1; await page.waitForTimeout(400); continue; }
         // 使えない札を2回続けて押すと、2回タップで詳しい画面が開く(本体の決まりどおり)。開いていたら閉じてから「攻撃おわり」を押す(2026-11-11)
@@ -629,7 +645,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     //   mh_assistant_life_rhythm_v1 … 生活のリズム(誘って遊んだ) / mh_assistant_peer_talk_log_v1・mh_assistant_peer_seen14_v1・mh_assistant_peer_talk_day_v1 … カード中の助手の掛け合いの記録
     // 助手ライフ・助手どうしの掛け合いは、時間帯が変わる時刻などに自分で mh_assistant_* を書く(日記・生活のリズム・掛け合いの記録)。カードの保存とは関係ないので数えない(2026-11-11 部長ソランド)
     const OWN_WRITERS = /^mh_assistant_/;
-    const OTHER_OK = new Set(['mh_screen_trail_v1']);
+    //   mh_alf_masmon_share_sent_v1 … 助手ライフ(56-assistant-life-friend-masmon-share.jsx の ALF_MS_SENT_KEY)が、フレンドへ見せる中身を前に送った時刻の印を自分で書く。カードの対戦が書いた物ではない(2026-12-23 窓口の決め)
+    const OTHER_OK = new Set(['mh_screen_trail_v1', 'mh_alf_masmon_share_sent_v1']);
     const changed = Object.keys(before).filter((k) => !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k) && before[k] !== after.all[k]);
     check('⑧ カードバトル以外の保存キーを書き換えていない(ビートPの残高を除く)', changed.length === 0, changed.join(', '));
     const added = Object.keys(after.all).filter((k) => !(k in before) && !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k));
@@ -685,18 +702,22 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     // ⑬ パックを開ける見本(デバッグ・保存しない。1パック目の最後は別絵キラ・2パック目の最後はキラ)
     //   2パック目からは、ふつうのカードが自動で一気にめくれる(早送り・2026-11-11)ので、めくる音は1枚ずつ16回ではなく10回以上
     //   キラ以上は真ん中に大きく出る(data-card-pack-spot)。鳴らした効果音(data-card-pack-se)に、破る音・めくる音・キラの音(crit＋levelUp)・別絵キラの音(crit＋fusion)がそろう
+    //   大写しは数秒で消えるので、外から見に行くと、混んでいる時に出て消えた後になる。画面の側で、出た時に控える(大きさのある物だけ)
+    await page.evaluate(() => { const seen = window.__packSpots = new Set(); const look = () => document.querySelectorAll('[data-card-pack-spot]').forEach((e) => { const b = e.getBoundingClientRect(); if (b.width > innerWidth * 0.9 && b.height > innerHeight * 0.9) seen.add(e.getAttribute('data-card-pack-spot')); }); new MutationObserver(look).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-card-pack-spot'] }); });
+    const spotSeen = (kind) => page.waitForFunction((k) => window.__packSpots.has(k), kind, { timeout: 15000 }).then(() => true).catch(() => false);
     await page.locator('[data-card-pack-open-demo]').dispatchEvent('click');
     await page.locator('[data-card-pack-tear]').waitFor({ timeout: 10000 });
     await page.locator('[data-card-pack-tear]').dispatchEvent('click');
     await packTable();
     for (let i = 0; i < 8; i++) { await page.locator(`[data-card-pack-card="${i}"]`).dispatchEvent('click'); await page.waitForTimeout(120); }
-    const spotAlt = await page.locator('[data-card-pack-spot="alt"]').waitFor({ timeout: 3000 }).then(() => true).catch(() => false);
-    await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+    const spotAlt = await spotSeen('alt');
+    await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.evaluate(() => window.__packSpots.clear()); // 2パック目のキラは、1パック目の控えと分けて見る
     await page.locator('[data-card-pack-next]').dispatchEvent('click');
     await page.locator('[data-card-pack-tear]').dispatchEvent('click');
     await packTable();
     await page.locator('[data-card-pack-flip-all]').dispatchEvent('click');
-    const spotKira = await page.locator('[data-card-pack-spot="kira"]').waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+    const spotKira = await spotSeen('kira');
     const stoneDemo = await packStone();
     if (stoneDemo) { await page.locator('[data-card-pack-open][data-card-pack-phase="result"]').waitFor({ timeout: 20000 }); const seen = await page.evaluate(() => window.__packSe.map((x) => (x.match(/se-pk-([\w-]+)\.mp3/) || [])[1]).filter(Boolean)); const n = (x) => seen.filter((y) => y === x).length;
       check('⑬ パックを開ける見本(新しい見た目): 別絵キラ・キラが真ん中に大きく出て、切る音・めくる音・キラと別絵キラの音を鳴らし、結果へ進む', spotAlt && spotKira && n('open') === 2 && n('deal') === 2 && n('flip') >= 10 && n('kira-open') >= 1 && n('alt-open') === 1 && n('result') === 1, JSON.stringify({ spotAlt, spotKira, seen: [...new Set(seen)].map((x) => `${x}:${n(x)}`).join(' ') })); }
@@ -988,7 +1009,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await page.evaluate(() => { localStorage.setItem('mh_debug_unlocked_v1', '1'); });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

@@ -11,6 +11,7 @@
 //   ⑤ ヘルプ(homescreen)に同じ手順・設定から開ける
 //   ⑥ 2026-11-12 社長の選択: X・LINE などのアプリ内ブラウザには「ブラウザ(Safari)で開く」案内(手順の絵つき)。バックアップを先に・回数の決まりは同じ。
 //      手順の「戻す」の頭は「遊び始める前に、タイトルの設定から」(案内とヘルプ)。絵は配信用に縮めたもの・よその会社のアイコンは消してある
+const { passTitle } = require('./pass-boot');
 const fs=require('fs'),path=require('path'),vm=require('vm'),http=require('http');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8976;
 let failed=0;
@@ -106,7 +107,7 @@ const seed=(guide)=>{ if (sessionStorage.getItem('s')) return; sessionStorage.se
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>document.querySelector('.mh-home-assistant,.mh-home-assistant-fold'),{timeout:40000});
       for(let i=0;i<14;i++){const did=await page.evaluate(()=>{const l=[...document.querySelectorAll('button')].filter(b=>!b.closest('[data-home-screen-guide]')&&/^(確認|閉じる|OK|受け取る|次へ|(?:分|わ)かった|はい|スキップ|あとで読む)$/.test((b.innerText||'').trim()));if(!l.length)return false;l[0].click();return true;});if(!did)break;await page.waitForTimeout(300);}
       return {ctx,page};

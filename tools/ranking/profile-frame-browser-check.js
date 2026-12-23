@@ -15,6 +15,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ④ 未公開の豪華フレームは選択画面に出ない
 //   ⑤ ランキングに他プレイヤーのフレームが出る。小さいアイコン(32px)でも潰れない
 //   ⑥ 枠が親要素に切られていない / タップを食べない
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const fs = require('fs');
@@ -134,8 +135,8 @@ async function run() {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await down({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await down({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(3000);
     for (let i = 0; i < 8; i++) {
       const closed = await page.evaluate(() => {

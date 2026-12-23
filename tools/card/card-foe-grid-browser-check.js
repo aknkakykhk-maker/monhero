@@ -116,7 +116,8 @@ const FAKE = "\n;if (!ASSISTANTS.some((a) => a.id === 'sorashido')) ASSISTANTS.p
         await page.setViewportSize({ width: w, height: h }); await sleep(400);
         const wide = w > h;
         const many = (on ? BASE + 1 : BASE) >= 7; // 7人以上は縦4列・横7列(84 の data-card-foe-grid と同じ決め)
-        const want = many ? (wide ? 7 : 4) : (wide ? 6 : 3);
+        const wideMany = await page.evaluate(() => homeRefreshOn()) ? 8 : 7; // 新しい見た目(42-refresh-g)は、背の低い横の画面で1段に8人
+        const want = many ? (wide ? wideMany : 4) : (wide ? 6 : 3);
         const m = await page.evaluate(() => {
           const grid = document.querySelector('[data-card-foe-grid]');
           const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length;

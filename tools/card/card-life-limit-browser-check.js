@@ -18,6 +18,7 @@
 //   ③' 帯がいちばん高いまま 320×568 にしても、強さのボタンが「対戦する」の帯に潜らない
 //   ⑨ 表示と保存が一致(③⑦⑧で、印が「済」の助手 = 保存で今の時間帯に1回使った助手)
 //   ⑩ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
@@ -113,7 +114,7 @@ const run = async (browser, mode, errors) => {
   const boot = async () => {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 40000 });
+    await passTitle(page, { timeout: 40000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 40000 });
     await page.waitForTimeout(2500); await dismiss();
   };
@@ -163,8 +164,9 @@ const run = async (browser, mode, errors) => {
     await force(); await page.waitForTimeout(1500);
   };
   const homeRow = async () => ({ top: (await onTop('[data-home-card-battle]')) === true, ...(await homeRow0()) });
-  const homeRow0 = () => page.evaluate(() => ({ faces: [...document.querySelectorAll('[data-assistant-life-home-faces="card"] [data-assistant-life-home-face]')].map((e) => e.getAttribute('data-assistant-life-home-face')).sort().join(','),
-    up: !!document.querySelector('[data-assistant-life-home-card-up]'), spent: [...document.querySelectorAll('[data-assistant-life-home-faces="card"] [data-assistant-life-home-face-spent="1"]')].map((e) => e.getAttribute('data-assistant-life-home-face')).sort().join(',') }));
+  // 顔の印は、今までのHOMEが data-assistant-life-home-face・新しいHOMEが data-assistant-life-home-dot-face。今までのHOMEには両方あるので、同じ助手は1人に数える
+  const homeRow0 = () => page.evaluate(() => ({ faces: [...new Set([...document.querySelectorAll('[data-assistant-life-home-faces="card"] :is([data-assistant-life-home-face],[data-assistant-life-home-dot-face])')].map((e) => e.getAttribute('data-assistant-life-home-face') || e.getAttribute('data-assistant-life-home-dot-face')))].sort().join(','),
+    up: !!document.querySelector('[data-assistant-life-home-card-up]'), spent: [...document.querySelectorAll('[data-assistant-life-home-faces="card"] [data-assistant-life-home-face-spent="1"]')].map((e) => e.getAttribute('data-assistant-life-home-face') || e.getAttribute('data-assistant-life-home-dot-face')).sort().join(',') }));
   const winScene = () => page.evaluate(() => { window.__mhCardScene = (st) => { st.turn = 12; st.players[1].mons.forEach((m) => { m.life = 0; }); st.winner = 0; st.reason = '全員KO'; st.phase = 'over'; st.pending = null; return st; }; });
   const toResult = async () => {
     for (let i = 0; i < 40; i++) { if (await page.locator('[data-card-top="result"]').count()) break; await pass(); }

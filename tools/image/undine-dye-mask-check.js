@@ -1,6 +1,8 @@
 // ウンディーネの本番染色マスクを、リポジトリに保存した正解見本と画素単位で比較する。
 // 正解PNGは検査時にだけ読み込み、ゲーム実行時には利用しない。
 // そのため見本は配信フォルダではなく tools/art-sources/dye-masks/ に置いている。
+// 前の染め方(印 DYE_V2_OPEN が切)のマスクを見る検査。印がファイルで入っていても、前の形で見る。新しい染め方のマスクは dye-v2-mask-match-check.js が全員分を見る
+process.env.MH_CLOSE_FLAGS = 'DYE_V2_OPEN';
 const { loadDyeModule, loadEmbeddedImages, imageForBaseId, decodeDataUrl, artSourcePath, createCanvas } = require('../harness');
 
 const LABELS = ['染色1（髪）', '染色2（肌・尻尾）', '染色3（服）', '染色対象外'];

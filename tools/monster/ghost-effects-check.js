@@ -75,7 +75,7 @@ check('積んだ数は ref に持ち、WAVEが変わると0から・ランの始
   && /if \(cur\.wave !== wave\) \{ cur\.wave = wave; cur\.turn = null; cur\.bySlot = \{\};/.test(app)
   && (app.match(/writeNextTurnBuffs\(\{\}\); resetTrickStart\(\);/g) || []).length === 3);
 check('抽選はターン数が変わったときに1回だけ(同じターンに2回抽選しない)',
-  /if \(cur\.turn === turnCount \|\| !trickStartRollTurn\(turnCount\)\) return;/.test(app) && /\}, \[gameState, wave, turnCount, runMode, mainHero\?\.id\]\);/.test(app));
+  /if \(cur\.turn === turnCount \|\| !trickStartRollTurn\(turnCount\)\) return;/.test(app) && /\}, \[runStage, wave, turnCount, runMode, mainHero\?\.id\]\);/.test(app));
 check('持ち主: 既存5モードは勇者モン、タクティクスは立っている持ち主それぞれ',
   /tacticsAliveSlots\(units\)\.filter\(slotIdx => hasTrickStartTrait\(units\[slotIdx\]\?\.id\)\)/.test(app)
   && /hasTrickStartTrait\(mainHero\?\.id\) \? \[\{ key: 'party', name: mainHero\?\.name \|\| '' \}\]/.test(app));

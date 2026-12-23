@@ -2,6 +2,7 @@
 // 技の演出の強化の共通の部品(monster-hero/src/parts/24-battle-fx-boost-gl.jsx)を、本物のブラウザの WebGL で確かめる。
 //   ・公開の印が切なら何も作らない / 絵の重ね方(通常・加算・塗り替え)の色が合う / 組の絵の上限を超えたら古い組から手放す
 //   ・戦いを出たら canvas を 1×1 にしてから手放す / 途中で失われたら「使えない」に変わり、次の戦いで作り直す / 重いときの弱
+//   ・映像(EXスキル・ボスの必殺技)が途中で軽い描き方へ替わる時に、1コマも消えない
 //   node tools/battle/battle-fx-boost-check.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -9,8 +10,15 @@ const { loadPlaywright } = require('./lib/tactics-battle-page');
 const ROOT = path.resolve(__dirname, '../..');
 const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
 
+// 音は、組み立ての表の時刻(当たる絵の瞬間)にそのまま鳴らす。now を付けない口だと、音の部品の先読みで 0.1秒遅れる(2026-12-23)
+const lateSounds = () => fs.readdirSync(path.dirname(SRC)).filter((f) => /^24-battle-fx-boost.*\.jsx$/.test(f)).flatMap((f) => fs.readFileSync(path.join(path.dirname(SRC), f), 'utf8').split('\n')
+  .flatMap((l, n) => [...l.replace(/^\s*\/\/.*$/, '').matchAll(/Audio_\.playSe\w*\((?:[^()]|\([^()]*\))*\)/g)].map((m) => ({ at: `${f}:${n + 1}`, call: m[0] }))));
+
 (async () => {
-  const code = fs.readFileSync(SRC, 'utf8');
+  // メモリの少ない端末かの判定(10-core.jsx)も、本物の行をそのまま一緒に動かす
+  const low = fs.readFileSync(path.join(path.dirname(SRC), '10-core.jsx'), 'utf8').match(/^const FX_LOW_MEMORY_GB = .*\n^const fxLowMemoryDevice = .*$/m);
+  if (!low) { console.log('NG: 10-core.jsx に fxLowMemoryDevice が見つからない'); process.exit(1); }
+  const code = `${low[0]}\n${fs.readFileSync(SRC, 'utf8')}`;
   const br = await loadPlaywright().chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let out;
   const errors = [];
@@ -32,6 +40,17 @@ const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
       window.__mhBattleFxBoostSoft = true;
       const on = make(true), B = on.BATTLE_FX_BOOST;
       ok('軽さ「軽め」「最軽量」・省エネでは使わない', B.usable({ load: 'RICH' }) && B.usable({ load: 'STANDARD' }) && !B.usable({ load: 'LIGHT' }) && !B.usable({ load: 'MINIMAL' }) && !B.usable({ eco: true }));
+      // メモリの少ない端末: 4GB 以下は今までの演出(豪華・標準を選んでいても)。8GB・教えてくれない・読めない時は新しい演出
+      const gb = (v) => Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => { if (v === 'throw') throw new Error('x'); return v; } });
+      const shows = (v) => { gb(v); const k = cv(), made = B.open(k); const r = on.battleFxBoostOn() && B.usable({ load: 'RICH' }) && !!made; B.close(); return r; };
+      gb(4); const c4 = cv();
+      ok('4GB の端末では使わない・WebGL を作らない', !on.battleFxBoostOn() && B.open(c4) === null && !!c4.getContext('2d'));
+      ok('4GB の端末では、自分で豪華・標準を選んでいても使わない', !B.usable({ load: 'RICH' }) && !B.usable({ load: 'STANDARD' }) && !shows(2) && !shows(0.5));
+      ok('8GB の端末では使う', shows(8));
+      ok('メモリの大きさを教えない端末・読めない値では使う', shows(undefined) && shows(null) && shows(0) && shows(-1) && shows(NaN) && shows('4') && shows('throw'));
+      gb(4); window.__mhBattleFxBoostPreview = true;
+      ok('撮る道具・デバッグで選んだ時は、4GB でも見られる', on.battleFxBoostOn());
+      delete window.__mhBattleFxBoostPreview; delete navigator.deviceMemory;
       const c = cv(), r = B.open(c);
       ok('作れる', !!r);
       r.resize(100, 200, 1);
@@ -92,9 +111,32 @@ const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
       ok('重いコマが続いたときだけ弱へ・戻さない', a === 'full' && b === 'full' && d === 'full' && e === 'lite' && q.level === 'lite', [a, b, d, e]);
       return R;
     }, code);
+    // 映像(EXスキル・ボスの必殺技)が途中で軽い描き方へ替わる時、面が空のまま画面に出ない(2026-12-23 に1コマ消えていた)。
+    //   面は大きさを変えると中身が消えるので、変えてよいのは描く時だけ。画面の更新は、毎秒30回の端末をまねて手で進める
+    out.push(...await pg.evaluate(async (src) => {
+      const real = window.requestAnimationFrame; let q = []; window.requestAnimationFrame = (f) => q.push(f);
+      try {
+        const Film = new Function(`${src};return BattleFxBoostExFilm;`)(), R = [];
+        for (const [name, boss, show] of [['EXスキル', false, 'wings'], ['ボスの必殺技', true, 'wings']]) {
+          Film.weak = false; const box = document.createElement('div'), cv = document.createElement('canvas'), img = document.createElement('canvas'); img.width = img.height = 64; img.getContext('2d').fillRect(8, 8, 48, 48); box.append(cv); document.body.append(box);
+          const film = new Film(cv, 200, 400, { boss, img, name: '検査の技', tag: '検査', c1: '#ff8080', c2: '#802020', show }), c = film.K.cv, g = film.K.g, full = c.width; let hollow = 0;
+          const ink = () => { const n = new Uint8Array(c.width * c.height * 4); g.readPixels(0, 0, c.width, c.height, g.RGBA, g.UNSIGNED_BYTE, n); return n.some((v, i) => i % 4 === 3 && v); };
+          for (let i = 0; i < 30; i++) { film.draw(300 + i * 30); if (!ink()) hollow++; const w2 = c.width, L = q; q = []; L.forEach((f) => f(i * 33.4)); if (c.width !== w2) hollow++; }
+          R.push({ name: `${name}の映像: 軽い描き方へ替わる時に1コマも消えない`, pass: Film.weak === true && c.width === 120 && full > 120 && hollow === 0, note: `空 ${hollow}コマ / 幅 ${full}→${c.width} / 替わった ${Film.weak}` });
+          film.free(); box.remove();
+        }
+        Film.close(); return R;
+      } finally { window.requestAnimationFrame = real; }
+    }, fs.readFileSync(path.join(path.dirname(SRC), '24-battle-fx-boost-excut.jsx'), 'utf8')));
   } finally { await br.close(); }
+  const sounds = lateSounds(), late = sounds.filter((x) => !/\bnow: true\b/.test(x.call));
+  out.push({ name: `音を絵に合わせて今すぐ鳴らす(now・${sounds.length}か所)`, pass: sounds.length >= 5 && !late.length, note: late.map((x) => `${x.at} ${x.call}`).join(' / ') || '鳴らす所が見つからない' });
   const bad = out.filter((x) => !x.pass);
   for (const x of out) console.log(`${x.pass ? 'OK' : 'NG'} ${x.name}${x.pass ? '' : ` … ${x.note}`}`);
+  { // 分かれたパンドラのマスク: 印が切の間は、事前ダウンロードの一覧に載せない
+    const { buildManifest, BOOST_ONLY_RE } = require('../build-asset-manifest.js'), n = (battleBoost) => Object.keys(buildManifest({ battleBoost, monsucBout: false }).manifest.files).filter((f) => BOOST_ONLY_RE.test(f)).length, a = n(false), b = n(true);
+    console.log(`${a === 0 && b === 2 ? 'OK' : 'NG'} 分かれたパンドラのマスクは、印が切なら一覧に0枚・入なら2枚(${a}/${b})`); if (a !== 0 || b !== 2) bad.push('pandora-mask');
+  }
   errors.forEach((e) => console.log('NG ページのエラー', e));
   if (bad.length || errors.length) process.exit(1);
   console.log(`技の演出の強化の共通の部品: ${out.length} 件すべて OK`);

@@ -56,7 +56,7 @@ const rbtoPlain = (text) => String(text || '').normalize('NFKC').toLowerCase().r
 // 説明に前の名前を書き足したら、ここにも足す(tools/ui/rhythm-options-refresh-check.js の④-3 が見張る)
 const RBTO_LOW = '「光と動きの量」が「最小」のとき', RBTO_LITE = '「1番軽くする」が入のとき';
 const RBTO_WORDS = Object.freeze([
-  ['演出量「最小」よりさらに止める', '光と動きを1番少なくする'], // 項目の下の一言。名前をそのまま入れると2行に折れる
+  ['演出量「最小」よりさらに止める', '光と動きを1番少なくする'], ['ゲージ満タンで抽選・おまけのビートP', '満タンで抽選・おまけのビートP'], // 項目の下の一言。名前をそのまま入れると2行に折れる
   ['演出量が「最小」のときと軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`], ['演出量「最小」と軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`],
   ['軽量モードと演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`], ['「軽量モード」と演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`],
   ['演出量「最小」や軽量モードでも', `${RBTO_LOW}や、${RBTO_LITE}も`], ['軽量モードや演出の自動調整でも', `${RBTO_LITE}や、演出を自動で減らしたときも`],
@@ -143,10 +143,10 @@ const RbtoLive = React.memo(({ settings, entries, breederName, width, height, sc
 
 // 選んでいた石。「実際の画面で合わせる」「大きく見る」で別の画面へ行って戻った時だけ、同じ石から続ける(「戻る」で閉じたら最初の石へ)
 const RBTO_KEEP = { pick: 'speed' };
-const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive }) => {
+const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive, openPick = '' }) => {
   ensureRefreshBeatCss();
   const rootRef = useRef(null), listRef = useRef(null);
-  const [pick, setPickNow] = useState(RBTO_KEEP.pick), setPick = (id) => { RBTO_KEEP.pick = id; setPickNow(id); }, [page, setPage] = useState('top'), [sheet, setSheet] = useState(false);
+  const [pick, setPickNow] = useState(() => { if (openPick) RBTO_KEEP.pick = openPick; return RBTO_KEEP.pick; }), setPick = (id) => { RBTO_KEEP.pick = id; setPickNow(id); }, [page, setPage] = useState('top'), [sheet, setSheet] = useState(!!openPick); // openPick … タイミング合わせから戻った時に、「○ms にしました」の知らせがある板を開いておく
   const [openRow, setOpenRow] = useState(''), [helpRow, setHelpRow] = useState(''), [query, setQuery] = useState(''), [changedOnly, setChangedOnly] = useState(false);
   // 数の幅・刻みは、いまの行から1回だけ受け取る(数字をここへ書き写さない)
   const [steps] = useState(() => { collectRows(); return { ...rowSink.step }; });

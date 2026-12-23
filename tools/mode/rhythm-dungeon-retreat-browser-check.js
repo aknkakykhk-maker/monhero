@@ -7,6 +7,7 @@
 // ・演奏中の「やめて帰還する」も1回確かめる。縦横ボタンで回した横でも、窓が回った画面の中に出る
 // ・鍛えても変わらない装備は鍛えられない / 4時と週の区切りをまたいだ回は、記録に入らないことまで書く / ビートランクが読めない時は押して読み直せる
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs'); const ROOT = path.resolve(__dirname, '../..');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が入っていないので動かせません'); process.exit(0); }
 const { createFakeSupabase } = require('../playbot/lib/fake-supabase.js');
@@ -27,7 +28,7 @@ const seed = `(() => { const put = (k, v) => { if (localStorage.getItem(k) === n
     const click = (q) => page.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; }, q), text = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re);
     const close = async () => { for (let i = 0; i < 8; i++) { if (!(await text('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(300); } };
     await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
-    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 40000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await passTitle(page, { timeout: 40000 });
     await page.waitForFunction(() => !!document.querySelector('[data-home-fac="rhythm"]'), null, { timeout: 40000 }); await page.waitForTimeout(1200); await close();
     await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-solo]', { timeout: 15000 }); await page.waitForTimeout(500); await close();
     
@@ -47,7 +48,7 @@ const seed = `(() => { const put = (k, v) => { if (localStorage.getItem(k) === n
     await page.waitForSelector('[data-rhythm-dungeon="result"]', { timeout: 15000 }).catch(() => {}); ok('帰還すると潜りが終わる', await page.evaluate(() => !RHYTHM_DUNGEON_STORE.get().run));
     await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ last: { ...s.last, stale: true, crossed: true, brought: 2, v2: true, newMarks: [] } })); }); await page.waitForTimeout(300); ok('157番 4時と週の区切りの両方を書く', await page.evaluate(() => { const t = document.querySelector('[data-rhythm-dungeon="result"]').innerText.replace(/\s|\u200b/g, ''); return t.includes('4時を過ぎたので') && t.includes('記録とランキングには入りません'); }));
     // 90番: 部品だけを置いて確かめる(読み込みは差し替え)
-    const p2 = await page.evaluate(async () => { if (typeof PlayerRankBoard !== 'function') return null; const box = document.createElement('div'); document.body.appendChild(box); let n = 0; const top = async () => { n += 1; if (n === 1) throw new Error('通信'); return []; }; const root = ReactDOM.createRoot(box); root.render(React.createElement(PlayerRankBoard, { kind: 'beat', fetchTop: top })); const wait = (ms) => new Promise((r) => setTimeout(r, ms)); await wait(300); const b = box.querySelector('[data-player-rank-retry]'), t = box.innerText; if (b) b.click(); await wait(300); const r = { button: !!b, text: t, after: !box.querySelector('[data-player-rank-board="error"]'), n }; root.unmount(); box.remove(); return r; });
+    const p2 = await page.evaluate(async () => { if (typeof PlayerRankBoard !== 'function') return null; const box = document.createElement('div'); document.body.appendChild(box); let n = 0; const top = async () => { n += 1; if (n === 1) throw new Error('通信'); return []; }; const root = ReactDOM.createRoot(box); root.render(React.createElement(PlayerRankBoard, { kind: 'beat', fetchTop: top })); const wait = (ms) => new Promise((r) => setTimeout(r, ms)); await wait(300); const b = box.querySelector('[data-player-rank-retry],[data-player-rank-board="error"] [data-rbt-empty-go]'), t = box.innerText; if (b) b.click(); await wait(300); const r = { button: !!b, text: t, after: !box.querySelector('[data-player-rank-board="error"]'), n }; root.unmount(); box.remove(); return r; });
     ok('90番 ビートランクが読めない時に「もう1度読み込む」が出て、押すと読み直す', !!p2 && p2.button && p2.after && p2.n === 2 && !p2.text.includes('「更新」'), JSON.stringify(p2));
   } catch (e) { ok('最後まで動かせた', false, String(e).split('\n')[0].slice(0, 200)); } finally { await browser.close(); }
   console.log(failed ? `\n${failed} 件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);

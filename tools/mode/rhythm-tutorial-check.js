@@ -11,6 +11,7 @@
 //
 // あわせて「実際の音ゲー画面でやり方や各ノーツの操作方法などまで作って」への対応
 // (あそびかた練習)も、案内を最後まで読んだら始まるところまで通して見る。
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http');
 const path=require('path');
 const fs=require('fs');
@@ -72,14 +73,16 @@ const serve=()=>new Promise(resolve=>{
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>!!document.body&&document.body.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     // ログインボーナスなどが重なっていたら閉じる
     for(let i=0;i<6;i++){
       if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;
       await page.waitForTimeout(300);
     }
-    ok('HOMEにモンヒロビートの入口がある',(await bodyText()).includes('モンヒロビート'));
+    // 新しいホームは名前が絵の中にあり、字では出ない。施設の名札(data-home-fac)と読み上げの名前で見る
+    const entry=await page.evaluate(()=>{const b=document.querySelector('[data-home-fac="rhythm"]');return !!b&&b.getClientRects().length>0&&/モンヒロビート/.test(`${b.getAttribute('aria-label')||''} ${b.innerText||''} ${b.querySelector('img')?.alt||''}`);});
+    ok('HOMEにモンヒロビートの入口がある',entry||(await bodyText()).includes('モンヒロビート'));
 
     // --- 本題① 曲えらびを初めて開いたら案内が出るか ---
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
