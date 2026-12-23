@@ -8,6 +8,7 @@
 // 九尾幻灯・煉獄・星合の刻・霊魂が出て、実行時エラーが出ないことを見る。
 // 進め方(難易度→勇者モン→配置→アシスト→バトル)は tools/mode/tactics-ex-skills-browser-check.js から借りた。
 const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, TURN_RE } = require('../battle/lib/battle-page-read');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const { pickProParty } = require('../battle/lib/pro-party-pick');
@@ -51,6 +52,7 @@ const check = (name, ok, detail = '') => {
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -200,10 +202,10 @@ const check = (name, ok, detail = '') => {
     };
     const log = () => page.evaluate(() => document.body.innerText.replace(/\s+/g,' '));
     const pass = async (n) => {
-      const before = (await text()).match(/TURN (\d+)\/20/); const t0 = before ? Number(before[1]) : 0;
+      const before = (await text()).match(TURN_RE); const t0 = before ? Number(before[1]) : 0;
       const b = page.locator('[data-tactics-ex-pass]');
       if (await b.count()) await b.click(); else return false;
-      for (let k = 0; k < 40; k += 1) { const m = (await text()).match(/TURN (\d+)\/20/); if (m && Number(m[1]) > t0) break; await page.waitForTimeout(500); }
+      for (let k = 0; k < 40; k += 1) { const m = (await text()).match(TURN_RE); if (m && Number(m[1]) > t0) break; await page.waitForTimeout(500); }
       await page.waitForTimeout(1200); return true;
     };
     // --- キュービ ---
@@ -227,7 +229,7 @@ const check = (name, ok, detail = '') => {
     const end = Date.now() + 70000;
     while (Date.now() < end) {
       const t = await text();
-      (t.match(/煉獄 \d+\/10|狐火の盾[^0-9]*\d*|狐火 \d\/5|狐火が戻った|陽炎ノ相[^ ]*|霊魂[^ ]*|TURN \d+\/20|WAVE \d+\/10/g) || []).forEach(x => seen.add(x));
+      (t.match(/煉獄 \d+\/10|狐火の盾[^0-9]*\d*|狐火 \d\/5|狐火が戻った|陽炎ノ相[^ ]*|霊魂[^ ]*|(?:TURN|ターン) ?\d+\/20|WAVE \d+\/10/g) || []).forEach(x => seen.add(x));
       await page.waitForTimeout(200);
     }
     console.log('出た文字:', [...seen].join(' / '));

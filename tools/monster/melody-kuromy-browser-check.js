@@ -12,6 +12,7 @@
 //   ⑤ 貯まった数は、その子の枠にも「マーク×数」(data-stack-mark)で常に出て、札の数と合う(0個のときは出さない。2026-10-13 社長の決定)
 //      EXの札には残り回数(EX×数)、EXを使うと枠に残りターン(⏳nT)が出る
 const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, turnOf, isClear, clearSlotMark, clearTeamText } = require('../battle/lib/battle-page-read');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 // タクティクス専用 EXスキル(STEP1: 共通基盤)を、実際のブラウザで操作して確かめる。
@@ -71,6 +72,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     // ★Service Worker を止める。下の page.route(data/enemy-monsters.js の敵ライフの書き換え)は、Service Worker が返した読み込みには掛からない。
     //   2026-10-27 の #3868 からデータの JS も Service Worker が返すようになり、書き換えが効かず WAVE1 の敵が1手で倒れて落ちていた
     const page = await browser.newPage({ viewport: { width: 375, height: 667 }, serviceWorkers: 'block' });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -250,7 +252,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         await page.waitForTimeout(400);
       }
     };
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\/20/); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     const playAttackTurn = async (attack = true) => {
       const before = await turnNo();
       const s = await heroSlot();
@@ -297,6 +299,8 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
 
     // バトル画面の札(勇者特性のスタック)と、敵の状態の列の文
     const bodyText = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+    // 「🍪6/10」などの札の文。新しいタクティクスの画面では「全員の強化」の窓の中
+    const stackText = async () => (await isClear(page) ? clearTeamText(page) : bodyText());
     // 敵を倒さないうちにスタックを貯めたいので、敵のライフを40倍にする(検査の中で読み込むファイルを書き換えるだけ)
     await page.route(/data\/enemy-monsters\.js/, async (route) => {
       const res = await route.fetch();
@@ -325,7 +329,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     if (started === 'ok') {
       const mSlot = await heroSlot();
       // 枠の「マーク×数」。{ count, inSlot } … 数と、枠の中に収まっているか
-      const slotMark = (slot, kind) => page.evaluate(([i, k]) => {
+      const slotMark = async (slot, kind) => (await isClear(page)) ? clearSlotMark(page, slot, kind) : page.evaluate(([i, k]) => {
         const box = document.querySelector(`button[data-slot-index="${i}"]`);
         // ★2026-10-30: タクティクスでは「マーク×数」が効果の札(ExEffectChips)にまとまった。
         //   溜まる物は data-ex-effect="stack:種類"・data-stack-count、EXの残りターンはその子のEXの札の data-ex-turns(data-ex-from-slot がその枠)
@@ -338,7 +342,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         const hidden = m.hasAttribute('data-ex-effect-hidden');
         return { count, inSlot: hidden || (b.left >= a.left && b.right <= a.right && b.top >= a.top && b.bottom <= a.bottom) };
       }, [slot, kind]);
-      const chipCount = async (mark) => { const m = (await bodyText()).match(new RegExp(mark + '(\\d+)\\/10')); return m ? Number(m[1]) : 0; };
+      const chipCount = async (mark) => { const m = (await stackText()).match(new RegExp(mark + '(\\d+)\\/10')); return m ? Number(m[1]) : 0; };
       const m0 = await slotMark(mSlot, 'cookie');
       check('クッキー0個のうちは、メロディーの枠にクッキーのマークを出さない(×0は出さない)', m0 === null, JSON.stringify(m0));
       await tapSlot(mSlot);
@@ -350,11 +354,11 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       const pm = await pops();
       check('メロディーのカードでターンを進められた', played > 0, `${played}回`);
       check('カードを使うとクッキーが増える(🍪 クッキー n/10)', pm.some(t => /🍪 クッキー \d+\/10/.test(t)), pm.slice(0, 10).join(' / '));
-      check('バトル画面の札にクッキーの数が出る', /🍪\d+\/10/.test(await bodyText()));
+      check('バトル画面の札にクッキーの数が出る', /🍪\d+\/10/.test(await stackText()));
       const m1 = await slotMark(mSlot, 'cookie'), c1 = await chipCount('🍪');
       check('枠のクッキーのマークの数が、札の数と合う', m1 && c1 > 0 && m1.count === c1 && m1.inSlot, `${JSON.stringify(m1)} / 札 ${c1}`);
       const exBefore = await page.evaluate((i) => document.querySelector(`[data-tactics-ex-mark="${i}"]`)?.textContent.trim() || '', mSlot);
-      check('EXの札に、あと何回使えるかが「EX×数」で出る', /^EX×\d+$/.test(exBefore), exBefore);
+      check('EXの札に、あと何回使えるかが「EX×数」(新しい画面は「EX 数回」)で出る', (await isClear(page) ? /^EX \d+回$/ : /^EX×\d+$/).test(exBefore), exBefore);
       check('使える状態になったEXを使える', await useEx(mSlot));
       const exTurns = await slotMark(mSlot, 'exTurns');
       check('EXを使うと、枠に残りターン(⏳nT)が出る', exTurns && exTurns.count >= 1 && exTurns.inSlot, JSON.stringify(exTurns));
@@ -368,7 +372,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       check('使った個数と効き目がログに残る', /クッキー\d+個を配った/.test(await bodyText()));
       await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && /^(閉じる|×)$/.test(x.textContent.trim()))?.click());
       await page.waitForTimeout(400);
-      check('使うとクッキーは0個に戻り、札が消える', !/🍪\d+\/10/.test(await bodyText()));
+      check('使うとクッキーは0個に戻り、札が消える', !/🍪\d+\/10/.test(await stackText()));
       const m2 = await slotMark(mSlot, 'cookie');
       check('使って0個に戻ると、枠のクッキーのマークも消える', m2 === null, JSON.stringify(m2));
       check('EXを使ったあともターンを進められる', await playAttackTurn(true));
@@ -377,7 +381,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       if (shotDir && exTurns2) await page.screenshot({ path: `${shotDir}/real-melody-ex-${exTurns2.count}T.png` });
       if (exTurns2 && exTurns2.count > 1 && await playAttackTurn(true)) {
         const exTurns3 = await slotMark(mSlot, 'exTurns');
-        check('残りターンが1になると、赤く光る札になる', !!exTurns3 && exTurns3.count === 1 && await page.evaluate((i) => { const box = document.querySelector(`button[data-slot-index="${i}"]`); return box?.querySelector('[data-stack-mark="exTurns"]')?.getAttribute('data-stack-last') === 'true' || box?.querySelector(`[data-ex-effect-kind="buff"][data-ex-from-slot="${i}"][data-ex-turns]`)?.getAttribute('data-ex-last') === 'true'; }, mSlot), JSON.stringify(exTurns3));
+        check('残りターンが1になると、赤く光る札になる', !!exTurns3 && exTurns3.count === 1 && (await isClear(page)) ? exTurns3.last : !!exTurns3 && exTurns3.count === 1 && await page.evaluate((i) => { const box = document.querySelector(`button[data-slot-index="${i}"]`); return box?.querySelector('[data-stack-mark="exTurns"]')?.getAttribute('data-stack-last') === 'true' || box?.querySelector(`[data-ex-effect-kind="buff"][data-ex-from-slot="${i}"][data-ex-turns]`)?.getAttribute('data-ex-last') === 'true'; }, mSlot), JSON.stringify(exTurns3));
         if (shotDir && exTurns3) await page.screenshot({ path: `${shotDir}/real-melody-ex-${exTurns3.count}T.png` });
       }
     }
@@ -392,9 +396,9 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       const pk = await pops();
       check('クロミーの攻撃でターンを進められた', played > 0, `${played}回`);
       check('攻撃を当てると黒音符が増える(🎵 黒音符 n/10)', pk.some(t => /🎵 黒音符 \d+\/10/.test(t)), pk.slice(0, 10).join(' / '));
-      check('バトル画面の札に黒音符の数が出る', /🎵\d+\/10/.test(await bodyText()));
-      const k1 = await page.evaluate((i) => { const m = document.querySelector(`button[data-slot-index="${i}"] [data-stack-mark="note"]`) || document.querySelector(`button[data-slot-index="${i}"] [data-ex-effect="stack:note"]`); return m ? Number(m.getAttribute('data-stack-count')) : null; }, kSlot);
-      const kc = ((await bodyText()).match(/🎵(\d+)\/10/) || [])[1];
+      check('バトル画面の札に黒音符の数が出る', /🎵\d+\/10/.test(await stackText()));
+      const k1 = (await isClear(page)) ? ((m) => (m && m.inSlot ? m.count : null))(await clearSlotMark(page, kSlot, 'note')) : await page.evaluate((i) => { const m = document.querySelector(`button[data-slot-index="${i}"] [data-stack-mark="note"]`) || document.querySelector(`button[data-slot-index="${i}"] [data-ex-effect="stack:note"]`); return m ? Number(m.getAttribute('data-stack-count')) : null; }, kSlot);
+      const kc = ((await stackText()).match(/🎵(\d+)\/10/) || [])[1];
       check('枠の黒音符のマークの数が、札の数と合う', k1 != null && k1 > 0 && String(k1) === kc, `マーク ${k1} / 札 ${kc}`);
       check('EX「悪夢全開！メロディ・キー」を使える', await useEx(kSlot));
       const pk2 = await pops();
