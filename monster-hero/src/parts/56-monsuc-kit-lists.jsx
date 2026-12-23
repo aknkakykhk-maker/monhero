@@ -26,9 +26,19 @@ K [data-msx-r3-over-ttl]{font-size:31px!important}.msx.kit.s320[data-msx-wood] [
 L .msx-aidnote{display:none}L .mm-gridw :has(>[data-msx-assist-mon]){grid-template-columns:repeat(8,minmax(0,1fr))!important}L [data-msx-r3-over-ttl]{font-size:28px!important}
 /* トレーニングの結果: 縦の小さい端末では、能力の見出しと下の細い行をしまって場面を高くし、判子の字とモンスターを大きく。横は親密度の札を吹き出しの上へ */
 S .v-body:has(>.v-scene:is(.msx-trres,:has([data-msx-act]))) :is(.v-sthd,.v-b3){display:none}S .v-body:has(>.v-scene.msx-trres) .v-log{padding-top:3px;padding-bottom:3px}
-S .v-scene.msx-trres .v-stamp:is(.ok,.ng,.zz){font-size:27px!important;-webkit-text-stroke-width:1.5px;text-shadow:0 2px 0 #9d174d;top:3px;left:16%}S .v-scene.msx-trres .v-stamp.ng{text-shadow:0 2px 0 #0f172a}S .v-scene.msx-trres .mon{height:66%!important;bottom:4%!important;left:22%!important}S .v-scene.msx-trres .gr{left:22%!important;bottom:0!important}
+S .v-scene.msx-trres .v-stamp.v-stamp{-webkit-text-stroke-width:5px;font-size:27px!important;top:5px;left:16%}S .v-scene.msx-trres .mon{height:66%!important;bottom:4%!important;left:22%!important}S .v-scene.msx-trres .gr{left:22%!important;bottom:0!important}
 S .v-body:has(>.v-scene.msx-trres) .v-st small[data-ki]::before{display:none}S .v-body:has(>.v-scene.msx-trres) .v-st>div.up{transform:none!important;margin-left:0!important;margin-right:0!important}
 L .v-scene.msx-trres .v-bchips{bottom:76px}
+/* 判子の字(成功・大成功・失敗・サボり・休んだ): 明るい字に濃い1色のふちだけ。光やにじみは付けない */
+K .v-stamp.v-stamp:not(.msx-b3-hero,[data-msx-r3-over-ttl]){color:#ffd93b;-webkit-text-stroke:7px #5b1a03;paint-order:stroke fill;text-shadow:none}K .v-stamp.ok.ok:not(.msx-b3-hero){color:#fff}K .v-stamp.ng.ng:not([data-msx-r3-over-ttl]){color:#e3ecff;-webkit-text-stroke-color:#1b2440;background:none}K .v-stamp.zz.zz{color:#eadcff;-webkit-text-stroke-color:#3a1f6b}K .v-stamp.v-stamp small{-webkit-text-stroke:3px #3a1505;paint-order:stroke fill;text-shadow:none}K .v-stamp.tfx-gold{animation:msx-popin .35s cubic-bezier(.2,1.4,.4,1)}
+/* 育成のメイン: 歩く・跳ねる・しぐさが重なっても、背の高いモンスターの頭が上の字と棒にかからない高さに抑える(monsuc-aid2-browser-check.js が全部の時刻で測る) */
+K .v-scene.home .msx-roam-h{animation:none}K .v-scene.home .msxfx-pyoko .msxfx-hop{animation-name:msxKhPyoko}K .v-scene.home .msxfx-py-hold .msxfx-hop{animation:none}
+K .v-scene.home :is(.msxfx-a-hop,.msxfx-a-hop2){animation-name:msxKhHop}K .v-scene.home .msxfx-a-jump{animation-name:msxKhJump}K .v-scene.home .msxfx-a-jolt{animation-name:msxKhJolt}
+S .v-body .v-scene.home .mon.mon{height:25.5%!important;bottom:19.2%!important}S .v-scene.home .msx-roam .gr{bottom:17.7%!important}
+@keyframes msxKhPyoko{0%,20%,40%,60%,100%{transform:scale(1.04,.95)}3%,23%,43%,63%{transform:none}10%,30%,50%,70%{transform:translateY(-3%) scale(.99,1.01)}17%,37%,57%{transform:scale(1.03,.96)}77%{transform:scale(1.07,.91)}89%{transform:translateY(-6%) scale(.97,1.03) rotate(-3deg)}98%{transform:scale(1.05,.93)}}
+@keyframes msxKhHop{0%,100%{transform:none}15%,85%{transform:scale(1.05,.94)}50%{transform:translateY(-3%) scale(.99,1.01)}}
+@keyframes msxKhJump{0%,100%{transform:none}12%{transform:scale(1.1,.88)}40%{transform:translateY(-9%) scale(.96,1.03) rotate(-6deg)}62%{transform:scale(1.07,.93)}78%{transform:translateY(-3%)}}
+@keyframes msxKhJolt{0%,100%{transform:none}40%{transform:translateY(-5%) scale(1.04)}}
 `.replace(/(^|[},])K(?= )/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])L(?= )/gm, (m, a) => a + '.msx.kit.land[data-msx-wood]').replace(/(^|[},])S(?= )/gm, (m, a) => a + '.msx.kit.s320:not(.land)[data-msx-wood]');
 
 // この先の月(同じ期のうち)の大会。出られる物を先に探し、1つも無ければ近い順に出す。押すとその月を開く
