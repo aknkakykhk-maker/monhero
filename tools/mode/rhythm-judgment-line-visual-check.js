@@ -21,6 +21,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //     粒の中心 − ラインの見た目の中心 / 粒の上端・下端 − ラインの見た目の中心 / ライン要素(DOM)の中心 − 見た目の中心
 // 判定の窓・スコア・譜面には何も触らない(撮って測るだけ)。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path'),fs=require('fs');
 const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));
 const {loadSongCharts}=require('./load-song-charts');
@@ -91,7 +92,7 @@ const startPlay=async(page,v,songIds,chart)=>{
   await page.goto(PAGE_URL,{waitUntil:'load',timeout:90000});
   await page.waitForFunction(()=>document.body&&document.body.innerText.includes('TAP TO START'),undefined,{timeout:90000});
   await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-  await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+  await passTitle(page, {timeout:30000});
   await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),undefined,{timeout:40000});
   for(let i=0;i<8;i++){if(!(await clickText('受け取る|閉じる|OK|スキップ')))break;await page.waitForTimeout(250);}
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

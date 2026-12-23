@@ -1,3 +1,4 @@
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // バトルのれんしゅうを「はじめの1戦」と「つづき」に分けた作り(2026-11-11 社長 1=A・2=A)を、実際のブラウザで通す。
 //
@@ -66,7 +67,7 @@ const bootPage = async (browser, w, h, errors) => {
     .snap-mandatory > article { flex:0 0 82%; scroll-snap-align:center; }
   ` });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   await closePopups(page);
   return page;

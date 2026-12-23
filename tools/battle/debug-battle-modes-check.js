@@ -1,3 +1,4 @@
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // デバッグ戦で、各モード・各難易度・どの敵とでも戦えることを確かめる。
@@ -77,8 +78,8 @@ const SCENARIOS = [
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await pointerDown({ text: 'TAP TO START' });
       await page.waitForTimeout(2500);
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-      await pointerDown({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 });
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 8; i++) {
         const closed = await clickText('受け取|閉じる|あとで|スキップ');

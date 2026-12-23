@@ -17,6 +17,7 @@
 //     ⑩ 仲良し度(chat)が +2、思い出メモと会話が新しいキーに残る。既存のキーは消えない
 //     ⑪ 送ったのは直近の会話だけで、呼び方・仲良し度が入っている
 //     ⑫ 個人情報らしい文字は中継役へ送られない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -561,7 +562,7 @@ const browser = async (core) => {
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     // ⑭ 公開(2026-10-14)のあとの最初の HOME で、お話「話せるようになった日」が1回流れる
     // 先に出る受け取り(ログインボーナスなど)を閉じてから待つ。お話はほかの会話・案内が終わってから流れる

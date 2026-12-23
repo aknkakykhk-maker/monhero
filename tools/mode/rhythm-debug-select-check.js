@@ -12,6 +12,7 @@
 //   ・横持ち(844×390)で演奏して、終わったら全解放の曲えらびへ戻る
 //   ・演奏の前後で localStorage が1文字も変わらない(自己ベスト・クリア回数・実績・ビートP・ミッション)
 //   ・ランキングへ何も送らない(Supabase への書き込みの通信が0件)
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9067;
 let playwright;try{playwright=require('playwright');}catch{console.log('SKIP: playwright が入っていないので確認できません');process.exit(0);}
@@ -31,7 +32,7 @@ const openDebugSelect=async(page)=>{
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
   await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-  await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+  await passTitle(page, {timeout:30000});
   await page.waitForTimeout(2000);
   for(let i=0,q=0;i<80&&q<6;i++){if(await clickText('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|次へ)$')){q=0;await page.waitForTimeout(300);}else{q++;await page.waitForTimeout(400);}}
   await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());await page.waitForTimeout(900);

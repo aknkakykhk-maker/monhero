@@ -6,6 +6,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //
 // マーケットの6商品 → 購入 → 円盤石でモンスターが解放される → 4つのアイコンが
 // プロフィール選択に並びプロフィールへ設定できる → 再読み込みしても残る、までを通しで見る。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path');
 let chromium;
 try { ({ chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'))); } catch { ({ chromium } = require('playwright')); }
@@ -60,8 +61,8 @@ const MARKET_ITEMS = [
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await down({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await down({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(3000);
     // お知らせは何枚も続けて出る(ログインボーナス → ギフト → 更新 → 助手の解放のお知らせ)。
     // 助手の解放のお知らせは「次へ」で進み、ほかを閉じたあと少し遅れて出るので、2回続けて何も無いまで送る

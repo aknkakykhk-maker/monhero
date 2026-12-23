@@ -83,7 +83,9 @@ const newsPlan = (list, prefix) => {
   return { ...newsMainPlan(entries, prefix), minors, minorKey: `${prefix}-minor` };
 };
 const newsMainPlan = (entries, prefix) => (entries.length > NEWS_FOLD_OVER ? { fold: newsFolded(entries, prefix) } : { blocks: newsBlocks(entries, prefix) });
-const newsText = (text) => (typeof text === 'string' && typeof XmasNovelWrap === 'function' ? <XmasNovelWrap text={text}/> : text);
+const newsText = (text, max) => (typeof text === 'string' && typeof XmasNovelWrap === 'function' ? <XmasNovelWrap text={text} max={max}/> : text);
+// 大きい札の題: 縦のスマホでは絵の横に12字ほどしか入らないので、折らずにまとめる字数を11字までにする(長い曲名のうしろで「を」だけが落ちない)
+const newsTitleText = (title) => newsText(title, typeof window !== 'undefined' && window.innerWidth < 480 ? 11 : undefined);
 const newsHideBroken = (e) => { e.currentTarget.style.display = 'none'; };
 
 const NEWS_CSS = `
@@ -103,14 +105,14 @@ const NEWS_CSS = `
 .mhn-pic.is-stand>img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 2px #000a)}
 .mhn-pic.is-face{border-radius:50%;background:#24423a;box-shadow:0 0 0 2px #e0ad45}
 .mhn-words{flex:1;min-width:0;display:block}
-.mhn-words>b{display:block;margin-top:4px;font-size:16px;line-height:1.35;font-weight:900;color:#fff6dc;word-break:auto-phrase;overflow-wrap:anywhere;text-shadow:0 1px 2px #000c}
+.mhn-words>b{display:block;margin-top:4px;font-size:15px;line-height:1.35;font-weight:900;color:#fff6dc;word-break:auto-phrase;overflow-wrap:anywhere;text-shadow:0 1px 2px #000c}
 .mhn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:11px;line-height:1.4;font-weight:900;color:#ffd96a}
 .mhn-meta>span{color:#dfe8dc;font-weight:700}
 .mhn-big.is-wide>button{display:block;padding:0}
 .mhn-big.is-wide .mhn-pic{width:100%;height:auto;aspect-ratio:2/1;max-height:min(190px,34vh);border-radius:0;box-shadow:0 1px 0 #0a0d0c}
 
 /* 押せる印: 1行の題と同じ、下向きの山(開いたら上向き) */
-.mhn-words{position:relative;padding-right:22px}
+.mhn-words{position:relative;padding-right:17px}
 .mhn-words>i{position:absolute;right:3px;top:50%;width:9px;height:9px;border:solid #ffd96a;border-width:0 2px 2px 0;transform:translateY(-7px) rotate(45deg)}
 .mhn-big.is-open .mhn-words>i{transform:translateY(-2px) rotate(225deg)}
 .mhn-big.is-wide .mhn-words{padding:8px 34px 10px 12px}.mhn-big.is-wide .mhn-words>i{right:15px}
@@ -122,6 +124,8 @@ const NEWS_CSS = `
 .mhn-panel>header b{margin-left:10px;font-size:13px;line-height:1.3;font-weight:900;color:#ffe9a0;text-shadow:0 1px 1px #000}
 .mhn-row+.mhn-row{border-top:1px solid #ffffff1c}
 .mhn-row>button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 10px 8px 12px}
+.mhn-words>b,.mhn-row>button>b{word-break:keep-all!important}
+.mhn-words>b [data-nv-keep],.mhn-row>button>b [data-nv-keep]{display:inline-block;max-width:100%;white-space:normal!important}
 .mhn-row>button>b{flex:1;min-width:0;font-size:13px;line-height:1.45;font-weight:700;color:#f3ecd8;word-break:auto-phrase;overflow-wrap:anywhere}
 .mhn-row>button>i{flex:none;width:8px;height:8px;margin:0 2px;border:solid #e0ad45;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .mhn-row.is-open>button>i{transform:translateY(2px) rotate(225deg)}
@@ -202,10 +206,10 @@ const NewsDetail = ({ entry, onZoom, onHelp, onFold }) => {
       {typeof entry.image === 'string' && entry.image && <img data-changelog-image src={entry.image} alt={`${entry.title}のお知らせ`} onError={newsHideBroken} onClick={() => onZoom(entry.image)} loading="lazy" decoding="async"/>}
       {typeof entry.video === 'string' && entry.video && <figure data-changelog-video><figcaption>予告動画</figcaption><ChangelogVideo src={entry.video} poster={typeof entry.videoPoster === 'string' ? entry.videoPoster : undefined}/></figure>}
       {(entry.items || []).map((x, i) => (changelogItemHeading(x)
-        ? <p key={i} className="is-sub" data-changelog-subhead>{changelogItemHeading(x)}</p>
+        ? <p key={i} className="is-sub" data-changelog-subhead>{newsText(changelogItemHeading(x))}</p>
         : <p key={i}>・{newsText(x)}</p>))}
       {(Array.isArray(entry.gallery) ? entry.gallery : []).filter(g => g && typeof g.image === 'string' && g.image).map((g, i) => (
-        <figure key={`g${i}`} data-changelog-gallery>{g.caption && <figcaption>{g.caption}</figcaption>}
+        <figure key={`g${i}`} data-changelog-gallery>{g.caption && <figcaption>{newsText(g.caption)}</figcaption>}
           <img src={g.image} alt={g.caption || `${entry.title}の見本`} onError={newsHideBroken} onClick={() => onZoom(g.image)} loading="lazy" decoding="async"/></figure>))}
       <div className="mhn-act">
         <button type="button" data-changelog-fold-bottom onClick={onFold}>たたむ</button>
@@ -226,7 +230,7 @@ const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => 
         <span className="mhn-words">
           <span className="mhn-meta">{isNew && <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em>}
             {event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
-          <b>{entry.title}</b>
+          <b>{newsTitleText(entry.title)}</b>
           {event && event.period && <span className="mhn-meta" data-changelog-event-period><span>{event.period}</span></span>}
           <i aria-hidden="true"/>
         </span>
@@ -289,7 +293,7 @@ const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards,
     const rows = (entries) => entries.map(entry => { const open = openId === entry.id; return (
       <div key={entry.id} className={`mhn-row${open ? ' is-open' : ''}`} data-news-id={entry.id} data-news-row data-changelog-open={open ? '1' : '0'}>
         <button type="button" data-changelog-toggle aria-expanded={open} onClick={() => toggle(entry.id)}>
-          {isNew(entry) && <em className="mhn-new">NEW</em>}<b>{entry.title}</b><i aria-hidden="true"/></button>
+          {isNew(entry) && <em className="mhn-new">NEW</em>}<b>{newsText(entry.title)}</b><i aria-hidden="true"/></button>
         {open && detailOf(entry)}
       </div>); });
     const art = (id) => { const [src, pos] = newsGroupArt(id); return <img src={src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={{ objectPosition: pos }}/>; };

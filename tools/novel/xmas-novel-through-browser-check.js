@@ -45,7 +45,7 @@ const run = async (browser, port, w, h, short) => {
   for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await page.addInitScript(s);
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await require('../boot/pass-boot').passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
   await page.locator('[data-xmas-novel-endings]').waitFor({ timeout: 15000 }); await page.waitForTimeout(900);

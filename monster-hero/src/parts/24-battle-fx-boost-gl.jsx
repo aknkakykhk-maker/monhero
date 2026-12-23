@@ -183,6 +183,7 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
       const al = Math.min(1, api.alpha) * api.gain;
       if (!sp || !sp.set.tex || al <= 0.003) return;
       if (Math.max(Math.abs(M[0]), Math.abs(M[1])) * Math.abs(w) < 0.4) return;
+      if (sp.pad > 1) { const ex = w * (sp.pad - 1), ey = h * (sp.pad - 1); x -= ex / 2; y -= ey / 2; w += ex; h += ey; } // 四角からはみ出す絵(battleFxBoostBake)。体の大きさと場所はそのまま、はみ出した分だけ外へ広げて置く
       const T = sp.set, a = al, rv = api.reveal;
       T.used = tick;
       if (rv) useReveal = true;

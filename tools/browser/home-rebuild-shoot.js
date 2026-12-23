@@ -3,6 +3,7 @@
 //   はじめの形(fold)・吹き出しを開いた形(say)・メニューを開いた形(menu)を撮る。
 //   SHOT_DIR=<置き場> [ONLY_T=t2] [ONLY_VP=phone-tate] [MODES=fold,say,menu] [SCALE=2] node tools/browser/home-rebuild-shoot.js
 //   置き場に <時刻>-<大きさ>-<形>.jpg と、部品の位置(boxes.json)を残す
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -55,7 +56,7 @@ const TIMES = [
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 8; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
