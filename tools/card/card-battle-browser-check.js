@@ -538,6 +538,9 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           const use = page.getByRole('button', { name: '使う' });
           if (await use.count()) { await use.click(); acted = true; break; }
           await page.locator(`[data-card-hand-card="${i}"]`).click().catch(() => {});
+          // 選んだ札を戻すための2回目のタップが「2回タップで詳しい画面」に当たることがある(本体の決まりどおり)。閉じないと次の札を押せずに止まる
+          //   (たまに「手札を押せない」で落ちていた原因。2026-12-23)。閉じるのはこの直後だけ。ほかの時に開いていたら、tapIn が名前を出して落とす
+          await page.waitForTimeout(150); if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(250); }
         }
         if (acted) { myActions += 1; await page.waitForTimeout(400); continue; }
         // 使えない札を2回続けて押すと、2回タップで詳しい画面が開く(本体の決まりどおり)。開いていたら閉じてから「攻撃おわり」を押す(2026-11-11)
