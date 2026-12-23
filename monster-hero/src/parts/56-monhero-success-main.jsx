@@ -357,7 +357,10 @@ function MsxMonArt({ run, className, style, live = false, react = null, noPeak =
   return <img className={cls} style={monsterArtStyle(msxMonImg(sp), style)} src={msxMonImg(sp)} alt=""/>;
 }
 function MsxSay({ aid, ex = 'happy', text }) {
-  return <div className="v-sayrow"><img className="fc" src={typeof msxFaceSm === 'function' ? msxFaceSm(msxFace(aid, ex)) : msxFace(aid, ex)} alt=""/><div className="bub">{text}</div></div>;
+  // セリフの高さを画面へ渡す(横の画面で、モンスターの足もとをセリフの上に置くのに使う・56-monsuc-kit.jsx)
+  const ref = useRef(null);
+  useEffect(() => { const el = ref.current, root = el && el.closest('.msx'); if (!root || typeof ResizeObserver === 'undefined') return undefined; const ro = new ResizeObserver(() => { if (el.offsetHeight) root.style.setProperty('--msx-sayh', `${el.offsetHeight}px`); }); ro.observe(el); return () => ro.disconnect(); }, []);
+  return <div className="v-sayrow" ref={ref}><img className="fc" src={typeof msxFaceSm === 'function' ? msxFaceSm(msxFace(aid, ex)) : msxFace(aid, ex)} alt=""/><div className="bub">{text}</div></div>;
 }
 
 // ---- 本体 ----

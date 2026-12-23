@@ -317,6 +317,33 @@ H .v-ix{background:var(--kc-panel);border:1.5px solid #c9963f66}H .v-ix.sel{bord
 /* 助手を選ぶ段: 顔を大きく2段に並べ、名前を付ける(選べる事に気づかず、みゅあのまま進む人が多い) */
 .msx.kit:not(.land) .v-faces[data-msx-aid-faces]{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.msx.kit .v-faces[data-msx-aid-faces]>button{display:flex;align-items:center;gap:3px;min-height:52px;padding:2px 5px;border:1px solid;border-image:var(--k-board) 40 fill/10px stretch;filter:drop-shadow(0 3px 2px #0008)}.msx.kit .v-faces[data-msx-aid-faces]>button.on{border-image-source:var(--k-boardtag)}.msx.kit .v-faces[data-msx-aid-faces]>button img{width:38px;flex:none}.msx.kit.s320 .v-faces[data-msx-aid-faces]>button img{width:28px}.msx.kit.s320 .v-faces[data-msx-aid-faces]>button .nm.nm{font-size:11px}.msx.kit .v-faces[data-msx-aid-faces]>button .nm{flex:1;min-width:0;font-size:13px;font-weight:900;text-align:center;color:var(--kc-board);white-space:nowrap;letter-spacing:-.05em}.msx.kit:not(.land) .v-faces[data-msx-aid-faces]>.v-soon1{grid-column:1/-1;min-height:44px;padding:2px 8px}
 H .hd2[data-ki]::before{width:24px;height:24px;margin:-5px 4px -4px 0}.msx.kit .msx-act .ban[data-ki]::before{width:28px;height:28px;margin:-6px 4px -5px 0}.msx.kit .msx-act .tg[data-ki]::before{width:16px;height:16px;margin:-3px 2px -2px 0}H .v-bnote .msx-ke::before{width:17px;height:17px;margin:-3px 2px -3px 0}H .msx-ab-tech[data-ki]::before{width:18px;height:18px;margin:-4px 3px -4px 0}
+/* 育成の画面のモンスター(r1223-143): 場はセリフ・助手の帯の分だけ縮む。割合だけで置くと頭が体力の段の下に入るので、
+   足もとはセリフの上のふち、背は体力の段の下(場の上から --kt)までの空きに合わせる。背の低い画面(760px まで)は、幅320と同じ低いボタンにして場を広げる */
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-scene.home{--kt:183px;--kb:89px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-body .v-scene.home .mon{bottom:var(--kb)!important;height:min(33%,calc(100% - var(--kt) - var(--kb)))!important}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-scene.home .gr{bottom:calc(var(--kb) - 6px)!important}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-scene.home .msx-roam .v-nm{bottom:62px!important}
+.msx.kit-w.kit-b.s320:not(.land):has(.v-scene.home) .v-scene.home{--kt:162px;--kb:66px}
+.msx.kit-w.kit-b.s320:not(.land):has(.v-scene.home) .v-body .v-scene.home .mon{bottom:var(--kb)!important;height:min(34%,calc(100% - var(--kt) - var(--kb)))!important}
+.msx.kit-w.kit-b.s320:not(.land):has(.v-scene.home) .v-scene.home .gr{bottom:calc(var(--kb) - 5px)!important}
+@media (max-height:700px){.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-scene.home{--kb:64px}.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-scene.home .msx-roam .v-nm{display:none}}
+@media (max-height:760px){.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p:not(.main){display:grid;justify-content:center;align-content:center;align-items:center;font-size:12px;padding:2px 0}.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p:not(.main) small{grid-column:1/-1;margin:0}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p:not(.main){border-width:7px;border-image-width:9px;min-height:44px;height:44px;grid-template-columns:auto auto;column-gap:2px;white-space:nowrap}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p:not(.main) .e{height:20px;margin:0}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p .e::before{width:24px;height:24px;margin:-3px 0 0}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p:not(.main) small{font-size:10px;letter-spacing:-.08em;line-height:1.1}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p.main{height:44px;min-height:44px;padding:0 4px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p.main:not(.worn)::before{top:-17px;left:-8px;right:-8px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p.main .mt::before{width:36px;height:36px;left:-9px;top:-16px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p.main .mt{padding-left:10px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p.main small{font-size:9.8px;letter-spacing:-.07em}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-p.main small::before{width:14px;height:14px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-act{margin-top:10px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-act+.v-act{margin-top:6px}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-st .br,.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-st .mxv{display:none}
+.msx.kit-w.kit-b:not(.land):not(.s320):has(.v-scene.home) .v-ft>button:not(.go){min-height:44px;height:44px}}
+/* 横は、セリフが場の下に重なる。セリフの高さ(--msx-sayh。MsxSay が入れる)の上に足もとを置く */
+.msx.kit.land:has(.v-scene.home) .v-scene.home{--kb:max(27.5%,calc(var(--msx-sayh,56px) + 16px))}.msx.kit.land:has(.v-scene.home) .v-body .v-scene.home .mon{bottom:var(--kb)!important;height:min(48.5%,calc(100% - var(--msx-sayh,56px) - 26px))!important}.msx.kit.land:has(.v-scene.home) .v-scene.home .gr{bottom:calc(var(--kb) - 6px)!important}
 /* 庭の動き: 花びら(季節の物)と、夜の蛍。transform と opacity だけ */
 H .v-scene.home .sh{overflow:hidden}H .v-scene.home .sh::before{content:'';position:absolute;left:-200px;right:0;top:-200px;bottom:0;background:var(--pt) 0 0/200px 200px;opacity:.8;animation:msxPolFall 15s linear infinite}
 .msx.kit .v-scene.home:has(>.bg[src*="-night."])>.v-chips::before{content:'';position:absolute;left:10px;top:120px;width:4px;height:4px;border-radius:50%;background:#f6ff9a;box-shadow:0 0 8px 3px #d8ff6a99,70px 34px 0 0 #f6ff9a,70px 34px 8px 3px #d8ff6a80,250px -18px 0 0 #f6ff9a,250px -18px 8px 3px #d8ff6a80,318px 44px 0 0 #f6ff9a,318px 44px 8px 3px #d8ff6a80;pointer-events:none;animation:msxKitFly 5s ease-in-out infinite alternate}
