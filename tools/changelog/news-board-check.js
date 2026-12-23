@@ -94,7 +94,13 @@ async function run(tag, port) {
     const pinState = () => p.evaluate((ids) => { const b = document.querySelector('[data-news-board="update"]'), cards = [...b.querySelectorAll('[data-news-id]')].map(e => e.dataset.newsId); return { head: cards.slice(0, ids.length).join() === ids.join(), dup: ids.some(id => cards.filter(x => x === id).length !== 1), apart: b.firstElementChild.hasAttribute('data-news-pin'), n: document.querySelectorAll('[data-news-pin] [data-news-id]').length, box: b.closest('[data-changelog-list]').scrollTop }; }, pins);
     if (tag === 'many') {
       const q = await pinState(), n = await p.evaluate(() => +document.querySelector('[data-news-fresh]').dataset.newsFresh);
-      check('many 未読が100件を超えても、留める物が先頭の大きい3つに出る', n === 100 && (!pins.length || (q.head && !q.dup && !q.apart)), `${n}件・留める物 ${pins.length}件`); await shot('1-many'); return;
+      check('many 未読が100件を超えても、留める物が先頭の大きい3つに出る', n === 100 && (!pins.length || (q.head && !q.dup && !q.apart)), `${n}件・留める物 ${pins.length}件`); await shot('1-many');
+      // 開催中のイベントの札は、更新情報の一覧で開いても NEW が消え、イベントのタブの数も減る
+      const ev = await p.evaluate(async () => { const c = changelogPinnedEntries().find(e => changelogEntriesOfTab('update').some(x => x.id === e.id)); if (!c) return null; const l = document.querySelector('[data-changelog-list]'), wait = (n) => new Promise(r => setTimeout(r, n)), q = () => l.querySelector(`[data-news-id="${CSS.escape(c.id)}"]`), num = () => +(document.querySelector('[data-changelog-event-unread]')?.dataset.changelogEventUnread || 0);
+        for (let i = 0; i < 300 && !q(); i++) { document.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach(b => b.click()); await wait(30); if (!q()) l.scrollTop = 1e7; await wait(30); }
+        if (!q()) return { found: false }; const a = [!!q().querySelector('.mhn-new'), num()]; q().querySelector('[data-changelog-toggle]').click(); await wait(300); const z = [!!q().querySelector('.mhn-new'), num()]; q().querySelector('[data-changelog-toggle]').click(); await wait(100); document.querySelectorAll('[data-news-fold][aria-expanded="true"]').forEach(b => b.click()); l.scrollTop = 0; await wait(300); return { found: true, a, z }; });
+      if (ev) check('many イベントの札を更新情報の一覧で開いても、NEW が消えて数が減る', ev.found && ev.a[0] && !ev.z[0] && ev.z[1] === ev.a[1] - 1, JSON.stringify(ev));
+      return;
     }
     if (FEW) SEEN = await p.evaluate(() => window.__newsFewSeen);
     const want = await p.evaluate((seen) => { const pinned = new Set(changelogPinnedEntries().map(e => e.id)); return changelogEntriesOfTab('update').filter(e => e.date > seen && !changelogIsMinor(e) && !pinned.has(e.id)).map(e => ({ id: e.id, group: changelogGroupIdOf(e), big: newsIsBig(e) })); }, SEEN);

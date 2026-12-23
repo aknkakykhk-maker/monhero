@@ -3727,7 +3727,7 @@ function MonsterHeroGame() {
   // お知らせを1件開いたら、その項目だけ既読にする(NEW とタブの数が減る。2026-12-24 r1223-179)。保存のしかた・キーは上と同じで、足すだけ
   const markChangelogOneSeen = (id) => {
     const tab = CHANGELOG_TYPES.find(type => changelogUnreadIds[type].includes(id) || changelogMinorUnreadIds[type].includes(id));
-    if (!tab) return;
+    if (!tab) { markChangelogEventSeen(id); return; } // 開催中・開催予定の札は、更新情報の一覧で開いてもイベントの既読にする
     const next = Array.from(new Set([...(changelogSeen[tab]||[]).filter(x=>CHANGELOG_ALL_IDS.has(x)), id]));
     storeSet(`mh_changelog_seen_ids_${tab}`, next, false);
     setChangelogSeen(prev => ({ ...prev, [tab]: next }));
