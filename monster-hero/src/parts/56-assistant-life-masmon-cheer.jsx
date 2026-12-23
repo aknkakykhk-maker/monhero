@@ -229,11 +229,13 @@ function AssistantMasmonTrainWatch({ assistantId, onClose }) {
   const aim = learnedName ? `新しい技「${learnedName}」を覚えるための練習試合${growNames.length ? `(${growNames.join('・')}の熟練も伸ばします)` : ''}`
     : growNames.length ? `「${growNames.join('」「')}」の技の熟練度を伸ばす練習試合` : '技の熟練を伸ばす練習試合';
   const faceOf = (aId) => { const a = typeof ASSISTANT_LIST !== 'undefined' ? ASSISTANT_LIST.find(x => x.id === aId) : null; return a ? { a, src: assistantFaceSrc(a, 'normal') } : null; };
+  let matchBits = null; // 新しい見た目の試合: 木の台に置く部品(相手の技・背景・技の窓)
   const stageBlock = () => {
     if (failed) return <p className="ambw-small" style={{ padding: 24, textAlign: 'center' }}>練習試合を読み込めませんでした。もう1度開いてください</p>;
     if (!battle) return <p className="ambw-small" style={{ padding: 24, textAlign: 'center' }} data-amgc-loading>練習の相手を探しています…</p>;
     if (battle.solo) {
       const tch = battle.techs[Math.min(pos, battle.techs.length - 1)] || {};
+      if (homeRefreshOn()) { let t = row; try { t = assistantMasmonAll(assistantMasmonPlanOf(aid)).find(x => x.slot === row.slot && x.monster === row.monster) || row; } catch (_) {} return <RfLifeSpar t={t} tech={tch} k={pos}/>; }
       return (
         <div className="ambw-ring" data-amgc-solo>
           <div className="ambw-stage"><div key={`a-${pos}`} className="ambw-f ambw-lungeA"><img className="ambw-flip" src={ALL_PLAYER_MONSTERS[row.monster].imgUrl} style={monsterArtStyle(ALL_PLAYER_MONSTERS[row.monster].imgUrl)} alt=""/><em>{row.nick}</em></div><div className="ambw-gap" style={{ width: 44 }}/>
@@ -263,6 +265,17 @@ function AssistantMasmonTrainWatch({ assistantId, onClose }) {
         <button type="button" data-amgc-skip onClick={() => { setPos(Math.max(0, len - 1)); setDone(true); }}>⏭ 結果へ</button>
       </>
     );
+    // 新しい見た目: 試合の場(MsaStage)だけを借りて画面いっぱいに置き、名札・操作・相手の技は石と木の部品で並べる。2体は離れているほど大きめに出す(間合いの位置はそのまま)
+    if (homeRefreshOn()) {
+      matchBits = { foe: foeOn ? <MsaDistRow side="B" row={{ list: itemsB, rep: msaRepIds(itemsB, null), dist: f.d, guts: f.g.B, lastMove: typeof msaLastTechOf === 'function' ? msaLastTechOf(log, pos, 'B') : null, hitAt: hitAtB, danger: 0, onOpen: (d) => setFoeSheet(d) }} title="相手の技" note="押すと、その間合いの技が見られます"/> : null,
+        sheet: foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={`${nm('B')}(練習相手)の${AMBW_DIST[foeSheet]}の技`} list={itemsB} d={foeSheet} dist={f.d} rep={msaRepIds(itemsB, null)} hitAt={hitAtB} onClose={() => setFoeSheet(null)}/> : null };
+      return <div className="msa msa-mv rfl-match" data-amgc-match="" data-msa-pos={pos} style={{ '--rfs': [1.1, 1.7, 1.9, 2][f.d] || 1 }}>
+        <style>{MSA_CSS}{typeof MSA_SHOW_CSS === 'string' ? MSA_SHOW_CSS : ''}</style>
+        <MsaStage log={log} frames={frames} pos={pos} teams={teams} venueImg={venue} ended={done} win={battle.r.winner} introTitle="練習試合" speedF={sf} fill wide lite={speed === 'hl'}/>
+        <p className="vs"><span data-amgc-side="me">{who ? who.name : ''}の{row.nick}</span><i>対</i><span data-amgc-side="foe">{foeLine}</span></p>
+        <div className="say" data-msa-say>{call ? <div key={`call-${call.at}`} className={`msa-call ${call.k}`} data-msa-call={call.k}>{call.t}</div> : msaSay(e, nm)}</div>
+      </div>;
+    }
     return (
       <MsaMatchView className="amgc-wrap" mode="watch" fitMin={typeof window !== 'undefined' && window.innerWidth < 360 ? 220 : 300} attrs={{ 'data-amgc-match': '', 'data-msa-pos': pos }}
         head={<div className="amgc-side foe" data-amgc-side="foe">{foeFace ? <img src={foeFace.src} alt=""/> : null}<span><small>練習相手</small><b>{foeLine}</b></span></div>}
@@ -272,6 +285,35 @@ function AssistantMasmonTrainWatch({ assistantId, onClose }) {
         why={<div className="amgc-side me msa-why" data-amgc-side="me">{meFace ? <img src={meFace.src} alt=""/> : null}<span><small>修行中</small><b>{who ? who.name : ''}の{row.nick}</b></span></div>}
         tools={tools}
         overlay={foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={`${nm('B')}(練習相手)の${AMBW_DIST[foeSheet]}の技`} list={itemsB} d={foeSheet} dist={f.d} rep={msaRepIds(itemsB, null)} hitAt={hitAtB} onClose={() => setFoeSheet(null)}/> : null}/>);
+  };
+  const resultCard = !done && battle && !failed ? (
+        <div className="ambw-card" data-amgc-result-wait style={{ textAlign: 'center' }}><b style={{ color: '#fde68a', fontSize: 12.5 }}>{rfMark('🥋 ')}試合が終わると、今日の修行の結果が出ます</b></div>
+      ) : (
+      <div className="ambw-card" data-amgc-result>
+        <b className="amgc-head"><span>{rfMark('🥋 ')}{last ? (last.today ? '今日の修行の結果' : '前回の修行の結果') : 'まだ修行していません'}</span>{last ? <span className="who" style={{ display: 'block' }}><span>{row.nick}</span> <span>― {AMGC_KIND_SENTENCE[last.log.k] || (AMGT_KINDS[last.log.k] || {}).name || ''}</span></span> : null}</b>
+        {last && last.log.l && <p data-amgc-learned style={{ margin: '4px 0 0', fontWeight: 800 }}><span style={{ background: '#fbbf24', color: '#111', borderRadius: 6, padding: '0 4px', fontSize: 10 }}>NEW</span> 新しい技「{amgcTechName(row.monster, last.log.l)}」を覚えた</p>}
+        {gains.map(([k, n]) => { const to = me ? me.m[k] || 0 : 0; const from = Math.max(0, to - n); return <p key={k} data-amgc-gain={k} style={{ margin: '3px 0 0', fontSize: 12, fontWeight: 800 }}><span style={{ whiteSpace: 'nowrap' }}>技の熟練度</span> <span style={{ whiteSpace: 'nowrap' }}>{amgcTechName(row.monster, k)}</span> <span style={{ whiteSpace: 'nowrap' }}>{from}→{to}(+{n})</span> <span style={{ color: '#fde68a', whiteSpace: 'nowrap' }}>熟練の段: {amgtRankOf(from) === amgtRankOf(to) ? amgtRankOf(to) : `${amgtRankOf(from)}→${amgtRankOf(to)}`}</span></p>; })}
+        {gift && gift.ok && <p data-amgc-gift style={{ margin: '6px 0 0', color: '#fdba74', fontWeight: 900 }}>{who ? who.name : ''}「見に来てくれてうれしいです！」 {rfMark('🥋 ')}{gift.nick} {gift.tech} 技の熟練度 +{gift.to - gift.from} ・ 💗 +{gift.bond}</p>}
+        {done && gift && !gift.ok && info && info.why && <p className="ambw-small" style={{ marginTop: 6 }} data-amgc-nogift>{info.why}</p>}
+      </div>
+      );
+  // 新しい見た目(総点検14位・2026-12-23)
+  const rfView = () => {
+    const solo = !!(battle && battle.solo), foe = battle ? (solo ? 'solo' : battle.foe.kind) : '';
+    const btn = (key, label, on, act, attrs = {}) => <button key={key} type="button" className={on ? 'on' : ''} onClick={act} {...attrs}>{label}</button>;
+    const stage = stageBlock(), m = matchBits;
+    const ctl = !battle || failed ? null : <>
+      {m && !done ? <div className="msa msa-mv foes">{m.foe}</div> : null}
+      <div className={`ctl${solo ? '' : ' five'}`}>
+        {btn('p', paused ? '▶' : '❚❚', false, () => setPaused(v => !v), { 'data-amgc-pause': '', 'aria-label': paused ? 'つづける' : '一時停止' })}
+        {btn('x2', '×2', speed === 'x2', () => { setSpeed(speed === 'x2' ? 'hl' : 'x2'); setPaused(false); }, { 'data-amgc-speed': 'x2', 'aria-pressed': speed === 'x2' })}
+        {m && typeof msaBgWrite === 'function' ? btn('bg', '背景', false, () => { const nx = bg === 'stadium' ? 'arena' : 'stadium'; msaBgWrite(nx); setBg(nx); }, { 'data-msa-bg': bg, 'aria-label': '背景を替える' }) : null}
+        {btn('again', solo ? 'もう1度見る' : 'もう1度', false, () => { setPos(0); setDone(false); setPaused(false); }, { 'data-amgc-again': '' })}
+        {btn('s', '結果へ', !done, () => { setPos(Math.max(0, len - 1)); setDone(true); }, { 'data-amgc-skip': '' })}
+      </div>
+    </>;
+    return <RfLifeTrain title={`${who ? who.name : ''}の修行`} right={solo ? 'ひとりで稽古' : '練習試合'} foe={foe} aim={row ? `${row.nick}の${aim}` : aim} onClose={onClose} match={!!battle && !solo}
+      stage={<>{stage}{m ? m.sheet : null}</>} ctl={ctl} result={m && !done ? null : resultCard} note={done ? '' : solo ? 'いまはひとりで稽古中なので、修行の伸びが半分になります。ここで見るか、マスモンをもう1体迎えると相手ができます(フレンドが相手になるのは、編成を見つけてから7日間です)' : foe === 'friend' ? 'フレンドが練習相手です(編成を見つけてから7日間は、この相手として数えます)' : ''}/>;
   };
   return (
     <div className="ambw-root amgc-root" style={{ position: 'fixed', inset: 0, zIndex: 9000, overflowY: 'auto', background: 'linear-gradient(180deg,#221a44,#141026 40%)', color: '#fff', padding: 'calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))', display: 'flex', flexDirection: 'column' }}>
@@ -291,6 +333,7 @@ function AssistantMasmonTrainWatch({ assistantId, onClose }) {
 .amgc-aim{margin:0 0 6px;padding:6px 10px;border-radius:12px;background:#312e5a;border:1px solid #6b64a8;font-size:12px;font-weight:800;line-height:1.45}
 .amgc-aim b{color:#fde68a}
 `}</style>
+      {homeRefreshOn() ? rfView() : <>
       <div className="ambw-row" style={{ marginBottom: 6 }}>
         <button className="ambw-btn2" data-amgc-close onClick={onClose}>← 戻る</button>
         <b style={{ flex: 1, fontSize: 15, color: '#a5f3fc' }}>👀 {who ? who.name : ''}の修行</b>
@@ -308,17 +351,8 @@ function AssistantMasmonTrainWatch({ assistantId, onClose }) {
       ) : null}
       {battle && !battle.solo && battle.foe && battle.foe.kind === 'friend' && <p className="ambw-small" style={{ textAlign: 'center' }}>フレンドが練習相手です(編成を見つけてから7日間は、この相手として数えます)</p>}
       {battle && battle.solo && <p className="ambw-small" style={{ textAlign: 'center' }}>いまはひとりで稽古中なので、修行の伸びが半分になります。👀で見るか、マスモンをもう1体迎えると相手ができます(フレンドが相手になるのは、編成を見つけてから7日間です)</p>}
-      {!done && battle && !failed ? (
-        <div className="ambw-card" data-amgc-result-wait style={{ textAlign: 'center' }}><b style={{ color: '#fde68a', fontSize: 12.5 }}>🥋 試合が終わると、今日の修行の結果が出ます</b></div>
-      ) : (
-      <div className="ambw-card" data-amgc-result>
-        <b className="amgc-head"><span>🥋 {last ? (last.today ? '今日の修行の結果' : '前回の修行の結果') : 'まだ修行していません'}</span>{last ? <span className="who" style={{ display: 'block' }}><span>{row.nick}</span> <span>― {AMGC_KIND_SENTENCE[last.log.k] || (AMGT_KINDS[last.log.k] || {}).name || ''}</span></span> : null}</b>
-        {last && last.log.l && <p data-amgc-learned style={{ margin: '4px 0 0', fontWeight: 800 }}><span style={{ background: '#fbbf24', color: '#111', borderRadius: 6, padding: '0 4px', fontSize: 10 }}>NEW</span> 新しい技「{amgcTechName(row.monster, last.log.l)}」を覚えた</p>}
-        {gains.map(([k, n]) => { const to = me ? me.m[k] || 0 : 0; const from = Math.max(0, to - n); return <p key={k} data-amgc-gain={k} style={{ margin: '3px 0 0', fontSize: 12, fontWeight: 800 }}><span style={{ whiteSpace: 'nowrap' }}>技の熟練度</span> <span style={{ whiteSpace: 'nowrap' }}>{amgcTechName(row.monster, k)}</span> <span style={{ whiteSpace: 'nowrap' }}>{from}→{to}(+{n})</span> <span style={{ color: '#fde68a', whiteSpace: 'nowrap' }}>熟練の段: {amgtRankOf(from) === amgtRankOf(to) ? amgtRankOf(to) : `${amgtRankOf(from)}→${amgtRankOf(to)}`}</span></p>; })}
-        {gift && gift.ok && <p data-amgc-gift style={{ margin: '6px 0 0', color: '#fdba74', fontWeight: 900 }}>{who ? who.name : ''}「見に来てくれてうれしいです！」 🥋 {gift.nick} {gift.tech} 技の熟練度 +{gift.to - gift.from} ・ 💗 +{gift.bond}</p>}
-        {done && gift && !gift.ok && info && info.why && <p className="ambw-small" style={{ marginTop: 6 }} data-amgc-nogift>{info.why}</p>}
-      </div>
-      )}
+      {resultCard}
+      </>}
     </div>
   );
 }
