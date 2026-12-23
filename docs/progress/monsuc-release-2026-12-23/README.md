@@ -48,5 +48,5 @@
 印を入れ、お知らせ3件を貼り、絵を撮り直した形で72本を回した。67本 OK。ヘルプの写真は [`help-after.webp`](help-after.webp)。
 
 - `monsuc-aid2-check.js` … 「印が切のまま」を見る1行だけで落ちる。**印を入れる PR で、その行(`印 monsucBeta4 が入っている`)を「入っている」側へ直す**
-- `success-layout-check.js` と `-ip`・`-land`・`-small` … 240秒で切ったので、結果はまだ無い(1本に最大900秒かかる検査)。最後の検査で見る
+- `success-layout-check.js` と `-ip`・`-land`・`-small` … 4本とも全画面で赤0(12/23 15:41・版 `0dd6a5b9e`・合わせて13,703件 OK)。回し方は `MSX_B4=1 node tools/success/success-layout-check.js`。直した所の前後は [`layout/layout-fix.webp`](layout/layout-fix.webp) と [`layout/bigfont-fix.webp`](layout/bigfont-fix.webp)
 - 名前に browser が付く検査は、印を入れた形では `monsuc-ax3`・`monsuc-atsu-arrange`・`monsuc-aid2` の3本だけ回した(3本とも OK)
