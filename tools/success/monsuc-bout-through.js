@@ -7,7 +7,7 @@
 const fs = require('fs'); const path = require('path'); const ROOT = path.resolve(__dirname, '..', '..'); const lib = require('../battle/lib/tactics-battle-page');
 const args = process.argv.slice(2); const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; }; const has = (k) => args.includes(k);
 const OUT = path.resolve(args[0]); const [W, H] = opt('--size', '390x844').split('x').map(Number); const SPEED = opt('--speed', 'x1'); const EVERY = Number(opt('--every', 100)); const SKIP = Number(opt('--skip', 0)); const OLD = has('--old');
-const CASES = { base: {}, flip: { flip: true }, draft: { a: 'Kyubi', draft: true }, draftflip: { flip: true, b: 'Kyubi', draft: true }, small: { a: 'Suezo', b: 'Mocchi' }, big: { a: 'Golem', b: 'Golem', flip: true }, dye: { ca: ['custom:210:70:85', 'custom:120:60:70', null], cb: ['custom:20:80:60', 'custom:280:70:60', null], a: 'Mocchi', b: 'Mocchi' }, long: { na: 'けんしもちまる', nb: 'ゴウリキマスター' } };
+const CASES = { base: {}, flip: { flip: true }, draft: { a: 'Kuromy', draft: true }, draftflip: { flip: true, b: 'Kuromy', draft: true }, small: { a: 'Suezo', b: 'Mocchi' }, big: { a: 'Golem', b: 'Golem', flip: true }, dye: { ca: ['custom:210:70:85', 'custom:120:60:70', null], cb: ['custom:20:80:60', 'custom:280:70:60', null], a: 'Mocchi', b: 'Mocchi' }, long: { na: 'けんしもちまる', nb: 'ゴウリキマスター' } };
 
 /* global React, ReactDOM, MonsucArena, ASSISTANT_MASMON_TECHS, MSC_CSS */
 // 同じ記録の左右を入れ替える
