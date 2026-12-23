@@ -12,14 +12,15 @@ def ld(n):
     if n not in C:C[n]=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',path(n),'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)
     return C[n]
 def key(n):return n if len(FM[n.split('/')[1]])>1 else n.split('/')[1]
-def cues(rows,q,db):   # → [(時刻ms, 音, dB, 高さ, 止める時刻)]
+def cues(rows,q,db,quiet=True):   # → [(時刻ms, 音, dB, 高さ, 止める時刻)]
+    z=q.get('hush');z=z[0] if isinstance(z,list) else z;U=lambda t,e,at:(z,90) if quiet and z is not None and at!='hush' and t<z-120 and (e is None or e>z) else None if e is None else(e,30)   # 「しん」の瞬間に、前から鳴っている音を消す(部品の quiet と同じ)
     out=[];hit=q['hit'];M=[hit+v for v in q['multi']]
     for r in rows:
         k,n,off,d=r[:4];rate=r[4] if len(r)>4 else 1;st=r[5] if len(r)>5 else 1;at,_,pick=k.partition('#')
         t=M if at=='multi' else M[:-1] if at=='mid' else M[-1:] if at=='last' else q.get(at);t=[] if t is None else t if isinstance(t,list) else [t]
         if pick:a,s,b=pick.partition('-');a=int(a);b=(int(b) if b else 99) if s else a;t=t[a:b+1]
         for i,x in enumerate(t):
-            s=n.replace('{m}',str(i%3+1)).replace('{n}',str(i%2+1));out.append((x+off,s,db+d,max(.4,min(2.5,rate*st**i)),q.get(at+'End') if not pick else None))
+            s=n.replace('{m}',str(i%3+1)).replace('{n}',str(i%2+1));out.append((x+off,s,db+d,max(.4,min(2.5,rate*st**i)),U(x+off,q.get(at+'End') if not pick else None,at)))
     return out
 def times(n,sp=1):
     m=MV[n];z=0  # 技の始まりを 0 に。いちばん早い瞬間より 60ms 前から
@@ -29,7 +30,7 @@ def mix(cs,L=6.5):
     x=np.zeros(int(L*SR));lv=[];mx=0
     for t,n,db,rate,until in sorted(cs,key=lambda c:c[0]):
         y=ld(n);y=np.interp(np.arange(int(len(y)/rate))*rate,np.arange(len(y)),y) if rate!=1 else y;a=int(max(0,t)*SR/1000);y=y*G(max(-24,min(6,db)))
-        if until is not None and until>t:k=int((until-t)*SR/1000);y=y[:k+1323].copy();r=min(1323,len(y));y[-r:]*=np.linspace(1,0,r) if len(y)>k else 1
+        if until is not None and until[0]>t:F=int(until[1]*SR/1000);k=int((until[0]-t)*SR/1000);y=y[:k+F].copy();r=min(F,len(y));y[-r:]*=np.linspace(1,0,r) if len(y)>k else 1
         lv=[v for v in lv if v[1]>a]
         if len(lv)>=MAXV:lv.sort(key=lambda v:v[1]);o=lv.pop(0);x[a:o[1]]-=o[2][a-o[0]:][:len(x)-a]
         y=y[:len(x)-a];x[a:a+len(y)]+=y;lv.append((a,a+len(y),y));mx=max(mx,len(lv))
@@ -41,7 +42,7 @@ def one(n):
     r['on']=float(np.argmax(np.abs(x[I:])>.12*np.abs(x[I:I+13230]).max())/SR*1000)
     pk={}
     for sp in(1,2):
-        qq=times(n,sp);g=mix(cues(go,qq,B))[0];l=mix(cues(land,qq,B))[0];c=mix(cues(D['crit'],qq,B))[0];f=mix(cues(D['fin']['any'],qq,B)+cues(D['fin']['down']['rock'],qq,B))[0]
+        qq=times(n,sp);g=mix(cues(go,qq,B))[0];l=mix(cues(land,qq,B))[0];c=mix(cues(D['crit'],qq,B))[0];f=mix(cues(D['fin']['any'],qq,B,False)+cues(D['fin']['down']['rock'],qq,B,False))[0]
         pk[sp]=(g,l,c,f)
     r['pk']={(sp,a):float(np.abs(g*a+l*a).max()) for sp,(g,l,c,f) in pk.items() for a in(1,)}
     r['fit']=(pk,);used={re.split('#',c[0])[0] for c in go+land};r['mute']=[a for a in MV[n]['marks'] if not a.endswith('End') and a not in used and not re.match('hush|still|hold|total|peak|hit0|half|final',a) and (lambda t:min([abs(t-v) for v in MV[n]['multi']]+[999])>60)(MV[n]['marks'][a] if not isinstance(MV[n]['marks'][a],list) else MV[n]['marks'][a][0])]

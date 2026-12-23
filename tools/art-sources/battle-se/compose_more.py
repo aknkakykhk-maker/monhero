@@ -360,7 +360,22 @@ fam('ark','''
 蒼き荊よ咎を穿て = throw:throw*1.1 ring-metal*1.1@-4 | drop:ring-metal*.7@0 | climb:vine*1.05@0 | hit:squeeze*1.05 hit-m@-3 | squeeze#1-2:squeeze*.95^.9@0 | mid#1:hit-m*.92@-3 | bloom:bloom-s*1.1@1 | last:burst*1.15 needle*1.2@-3 petals@2 | land:thud@-3
 祈れ輪廻の環よ = pray:breath-in@-2 dark-in*1.1@-4>150 | moon:ripple*.6@1 ring-metal*.6@-2 | turn:swing-m*1.1^.9@0 | hit:cut-m*1.15@-1 | mid#1-3:cut-m*1.08^.92@-1 | mid#1-3:hit-s*1^.95@-5 | full:light-on*.7@1 | close:shrink*1.2@1 | last:x-ill-moon*1.08 | land:thud-l@-5
 熾天の剣よ降り立て = rise:wing*.95 soar*1.1@-3 | bloom:fire-s*1.1^1.05@-3 | bloom#5:swing-xl*1.3@-3>170 | fall:swing-s*1.1@-4 | multi#0-5:thud*1.2^1.03@-1 | multi#0-5:cut-s*.85^1.03@-2 | dive:drop-in*1.9@1 | last:x-ill-swords*.92 | land:thud-l@-6
-灰よ還りて聖火となれ = step:step | ignite:fire*.95@-2 fire-in*1@-6 | ash:crumble*1.5@0 steam*.9@-1>150 | gone:feather*.8@0 | ember:fire-s*1.4@-2 | hit:fire-l*1.05@-1 pillar@-3 | mid:hit-m*1^1.05@-3 | mid:fire-s*.95^1.06@-2 | last:x-ark-reborn | land:wing*.9@-1 thud@-5 | home:step@-3
+灰よ還りて聖火となれ = step:step | ignite:fire*.95@-2 fire-in*1@-6 | ash:crumble*1.5@0 steam*.9@-1>150 | gone:feather*.8@-6 | ember:fire-s*1.4@-2 | hit:fire-l*1.05@-1 pillar@-3 | mid:hit-m*1^1.05@-3 | mid:fire-s*.95^1.06@-2 | last:x-ark-reborn | land:wing*.9@-1 thud@-5 | home:step@-3
 天の慈悲よ示されよ = pray:breath-in@-2 sparkle@1 | gate:lid*.55@0 ripple*.65@0 | light:light-on*.8@0 | hit:push*1.3@-3 wing*.75@0 | lift:soar*.7@0 feather@1>250 feather*.9@1>480 petals@1>300 | shut:box-put*.6@1 lid*.7@-2 | cross:drop-in*1.5@2 | last:x-ark-cross*.85 crash*.85@-2 | land:thud@-5
 終焉に救いを与えよ = feather:birds*.9@-1 whirl*.8@-2 | slide:skid*1.3@-1 | hit:hit-l*.9 swing-l*1.2@-2 | soar:soar*.95@-1 | thrust:drop-in*2.5@0 | mid#1:needle*.7 cut-l*.8@-1 | last:x-ark-spear | cross:bell*.75@-3 glint*.8@0 | home:wing*.9@-2
+''')
+fam('monol','''
+体当たり = spin:whirl*.8 swing-l*.9@-3>220 | hit:stomp*.75 hit-l*.85@-1 | turn:swing-l*.7@0 | land:thud*.8@-1
+おんば = turn:swing-m*.8@-1 | hum:hum-quake*1.2@1 rattle*.8@-3 | hit:push*1.2@-1 hit-m*.85@-2 | mid:push*1.12@-1 hit-m*.8@-3 | last:push*.95 hit-m*.75@-1 | wave#0-1:gust*.9@-5 | fall:thud@-1
+針ぶっさし = slide:skid*.9 box-put*.65@-3>130 | hit:needle*.75 cut-m*.9@-1 ice-spike*.7@-3 | pull:sheath*.9@0 | fall:thud@-1
+ひっかき = slide:skid*1.05@-2 | claw:ripple*.9@0 glint*.9@0 | hit:claw-l*.95 | mid#1:claw*1.05 | open:cut-open*.95@-1 | last:hit-m*.9@-5 | land:thud@-2
+わらわら = turn:swing-m*.85@-2 | sprout:vine*1.1@0 pop-s*.7^1.1@0 | hit:slap*1.1@-1 sticky*1.1@-1 | grab:slap*1.2@-4>70 slap*1.3@-4>130 | pull:stretch*.7@0 | last:bonk*.7 hit-l*.9@-2 | toss:throw*.9@0 | land:thud@-1
+トリオビームX = split:swing-m*.9 light-on*.8@-2 light-on*.95@-3>80 light-on*1.1@-3>160 | aim:reel-stop*.8@-3 | beam:ray-thin*.95@-2 | hit:beam*1.05@-1 hit-m@-2 | last:burst-l*1.05 cut-l*.9@-3 | land:thud@-3 | join:box-put*.7@-3
+トリオビームY = split:swing-m*.85 light-on*.8@-2 | line:box-put*.8@-2 box-put*.85@-2>70 box-put*.9@-2>140 | spark:ray-thin*1.4@-3 | lens:light-on*1^1.12@-1 | hit:beam-l*.8@-1 hit-l*.85@-2 | mid#1-2:beam-hit*.8^.92@0 | last:through*.8 crash*.95@-2 | land:thud@-4 | join:box-put*.7@-3
+大たおれこみ = crouch:hum-quake*1.1@0 | jump:leap-l*.8 | stand:thud-l*.65 | sway:root*.6@-9 crack*.6@-6>140 | fall:swing-xl*1.1@0 | hit:x-mon-slab | lift:soar*.7@-1 | land:thud-l*.8@-4 | back:swing-m*.8@-3
+超おんば = grow:stretch*.5@0 hum-quake*.8@-1 | face:crumble*.7@1 root*.6@-6 | eyes:eye*.65@2 light-on*.7@-1 | breath:breath-in-l*1.9@0 | hit:x-mon-voice | mid:push*.9^.95@-3 | last:push*.75@-2 | end:crumble*.8@-1 | land:thud-l*.9@-4
+超針ぶっさし = split:swing-m*.85 | wall:thud*.8^1.08@0 | wall#2:reel-stop*.75@-1 | hit:needle*.65 cut-l*.8@-1 ice-spike*.6@-2 | mid:hit-m@-9 | last:cut-open*.8 sheath*.75@0 hit-l@-3 | open:lid*.7@-1 | land:thud@-3 | join:box-put*.7@-3
+トリオビームZ = split:swing-m*.85 light-on*.8@-2 | place:box-put*.8^1.1@-1 glint*.9^1.1@-2 | charge:gather*1.6@0 | fire:ray-thin*.95@-1 | bend:ray-thin*1.15^1.15@-1 | hit:beam*.95 cut-l*1@-2 | mid#1:boom*1.15@-2 | mid#2:boom*1.02@-1 | last:boom*.85 burst-l*.9@-2 | land:thud-l@-5 | join:box-put*.7@-4
+ドリルアタック = lift:soar*1.1@-2 | spin:whirl*.75@0 whirl*.95@0>230 | roar:whirl*1.25@1 grind*.8@-1>120 | dash:dash-l*1.2 | hit:grind*.8 hit-l@-2 | mid:grind*.85^1.05@-1 | mid:clang*1.2^1.04@-7 | last:x-gol-twister*1.05 through*.85@-2 | brake:skid-l*1@-2 | land:thud-l@-5 | home:box-put*.7@-4
+トリオビーム∞ = split:swing-m*.85 light-on*.8@-2 | loop:swing-l*1.2@0 swing-l*1.3@-1>230 swing-l*1.4@-1>430 | ball:gather-l*1.3@0 light-on*.8@-2>200 | hit:x-pix-beam*1.05@-1 hit-l@-3 | mid#1-4:ray-thin*.9^1.08@0 | mid#1-4:hit-m*.95^1.04@-3 | shrink:shrink*.9@1 | last:x-mon-inf | land:thud-l@-5 | join:box-put*.7@-4
 ''')
