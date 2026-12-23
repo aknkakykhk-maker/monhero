@@ -30,6 +30,11 @@
   {"scene": "life-room", "size": "tate", "maxRate": 0.2, "reason": "助手の行き先に神殿とマーケットが加わり、同じ時刻の居場所の割り当てが変わった(顔・名前・場所の札だけの違い)", "ok": "r1223-012"},
   {"scene": "life-room", "size": "yoko", "maxRate": 0.2, "reason": "助手の行き先に神殿とマーケットが加わり、同じ時刻の居場所の割り当てが変わった(顔・名前・場所の札だけの違い)", "ok": "r1223-012"},
   {"scene": "beat-top", "size": "pc", "maxRate": 0.16, "reason": "助手の行き先に神殿とマーケットが加わり、同じ時刻の居場所の割り当てが変わった(顔・名前・場所の札だけの違い)", "ok": "r1223-012"},
-  {"scene": "life-room", "size": "pc", "maxRate": 0.13, "reason": "助手の行き先に神殿とマーケットが加わり、同じ時刻の居場所の割り当てが変わった(顔・名前・場所の札だけの違い)", "ok": "r1223-012"}
+  {"scene": "life-room", "size": "pc", "maxRate": 0.13, "reason": "助手の行き先に神殿とマーケットが加わり、同じ時刻の居場所の割り当てが変わった(顔・名前・場所の札だけの違い)", "ok": "r1223-012"},
+  {"scene": "beat-songs", "size": "tate", "maxRate": 0.1, "reason": "HELL の表示 Lv. の付け直し(#10629)で、曲えらびの Lv. の数字が変わった", "ok": "r1223-017"},
+  {"scene": "beat-songs", "size": "yoko", "maxRate": 0.1, "reason": "HELL の表示 Lv. の付け直し(#10629)で、曲えらびの Lv. の数字が変わった", "ok": "r1223-017"},
+  {"scene": "beat-songs-versions", "size": "tate", "maxRate": 0.1, "reason": "HELL の表示 Lv. の付け直し(#10629)で、曲えらびの Lv. の数字が変わった", "ok": "r1223-017"},
+  {"scene": "beat-songs-versions", "size": "yoko", "maxRate": 0.1, "reason": "HELL の表示 Lv. の付け直し(#10629)で、曲えらびの Lv. の数字が変わった", "ok": "r1223-017"},
+  {"scene": "beat-songs-versions-rot", "size": "tate", "maxRate": 0.1, "reason": "HELL の表示 Lv. の付け直し(#10629)で、曲えらびの Lv. の数字が変わった", "ok": "r1223-017"}
  ]
 }
