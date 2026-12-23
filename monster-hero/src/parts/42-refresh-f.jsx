@@ -176,8 +176,9 @@ ${S} [data-rhythm-difficulty]:disabled{background:#211e36!important;box-shadow:n
    押す範囲(44px)は板の外へ広がるので、札を切り抜く形は掛けない。横はその段のぶんジャケットを小さくして、決定まで見せる */
 ${S} [data-rhythm-difficulty=SINGULARITY]{clip-path:none!important}${S} [data-rhythm-song-detail]:has([data-rhythm-difficulty=SINGULARITY]) [data-rhythm-difficulty-row]{row-gap:5px!important}
 ${S} [data-rhythm-difficulty-lock-hint]{grid-area:hint;margin:3px 0 0!important;color:#b9aede!important}
-/* 狭い横(iPhone SE の横 667 など)は、SINGULARITY の名前が増えた分だけ錠の説明が長く、「MASTERクリアでHE…」で切れて開け方が読めなかった。「クリア」を省いて全部見せる */
-${(() => { const L = (h) => `${h}main[data-rhythm-demo-home][data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-difficulty=SINGULARITY]) [data-rhythm-difficulty-lock-hint]`, css = (h) => `${L(h)}{font-size:9.5px!important;letter-spacing:-.05em}${L(h)} [data-rhythm-lock-long]{display:none}`; return `@media(orientation:landscape) and (max-width:700px){${css(RFB_H + ' ')}}@media(orientation:portrait) and (max-height:700px){${css(RFB_H + ' [data-mh-view-rotation="true"] ')}}`; })()}
+/* 横の錠の説明は、入り切らない時に「…」で切らず、「／」の所で2行へ送る(端末の字の幅で、844 の横でも「MASTERクリアでHEL…」と切れていた)。
+   狭い横(iPhone SE の横 667 など)は、SINGULARITY の名前が増えた分だけ錠の説明が長く、「MASTERクリアでHE…」で切れて開け方が読めなかった。「クリア」を省いて全部見せる */
+${(() => { const L = (h) => `${h}main[data-rhythm-demo-home][data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-difficulty=SINGULARITY]) [data-rhythm-difficulty-lock-hint]`, css = (h) => `${L(h)}{font-size:9.5px!important;letter-spacing:-.05em}${L(h)} [data-rhythm-lock-long]{display:none}`; const fold = (h) => `${L(h)}{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:keep-all}`; return `@media(orientation:landscape){${fold(RFB_H + ' ')}}${fold(RFB_H + ' [data-mh-view-rotation="true"] ')}@media(orientation:landscape) and (max-width:700px){${css(RFB_H + ' ')}}@media(orientation:portrait) and (max-height:700px){${css(RFB_H + ' [data-mh-view-rotation="true"] ')}}`; })()}
 /* 決める・ランダム・順位 */
 ${S} [data-rhythm-song-act]{margin-top:8px;gap:8px!important;background:none!important}
 ${S} [data-rhythm-song-act] .mhg-plate{display:flex;align-items:center;justify-content:center;gap:9px;min-height:55px!important;color:#fff6dc!important;${RFB_CARVE};${rfbPlate('#5b4fa0', 150, 40, 'gold')}}
