@@ -765,7 +765,8 @@ const imageKeepAlive = (() => {
     while (held.size > IMAGE_KEEP_MAX) held.delete(held.keys().next().value);
   };
   // 手放せる持ち物の数え(10-core.jsx の MEM_HELD・数えるだけ)。握っている絵の元の大きさ×4(解いた絵の目安)
-  try { MEM_HELD.add('握る絵', () => { let n = 0; for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4; return n; }); } catch (e) {}
+  const heldBytes = () => { let n = 0; for (const im of held.values()) n += (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4; return n; };
+  try { MEM_HELD.add('握る絵', heldBytes); } catch (e) {}
   // loading="lazy" でまだ読んでいない絵は握らない(握ると画面の外の絵まで先に読んでしまう)。読み終わりの load で握る(2026-12-12)
   const fromImg = (im) => { if (im.loading === 'lazy' && !im.complete) return; keep(im.currentSrc || im.src, im.getAttribute('crossorigin')); };
   const URL_IN_STYLE = /url\(\s*["']?([^"')]+)["']?\s*\)/g;
@@ -802,6 +803,12 @@ const imageKeepAlive = (() => {
   }
   // もう出さない絵を手放す(起動の画面の飾りなど・70-bootstrap.jsx)。また画面に出れば、そのときにまた握る
   const release = (urls) => { (urls || []).forEach((u) => { try { held.delete(new URL(u, document.baseURI).href); } catch (e) { /* 読めない URL は無視 */ } }); };
+  // iPhone・iPad だけ: モンヒロビートの画面へ入ったら、いま画面に出ている絵だけを残して手放す(2026-12-24 社長の iPhone でビートがすぐ落ちる)。
+  //   ほかの画面を渡り歩くと100MB 以上になることがある。手放した絵は、また画面に出た時に読み直して握る。
+  //   ★ほかの端末では手放さない(Chromium では、手放した絵を出し直すと広げた絵の置き場がかえって増える。台帳 r1210-002 追記11)
+  const appleMobile = (() => { try { const ua = String(navigator.userAgent || ''); return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && Number(navigator.maxTouchPoints) > 1); } catch (e) { return false; } })();
+  let inBeat = false; // ビートの中で画面を替えるたびには手放さない(ジャケットの読み直しを増やさないため)。入った時と、演奏の画面へ移った時だけ
+  if (appleMobile) { try { MEM_HELD.add('握る絵', heldBytes, { on: '*', release: (screen) => { const beat = /^RHYTHM/.test(screen), first = beat && !inBeat; inBeat = beat; if (first || screen === 'RHYTHM_PLAY') { held.clear(); scan(document.body); } } }); } catch (e) { /* 手放せなくても遊べる */ } }
   return { size: () => held.size, release };
 })();
 
