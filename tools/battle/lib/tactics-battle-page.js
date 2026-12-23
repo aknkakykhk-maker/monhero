@@ -32,7 +32,8 @@ const loadPlaywright = () => {
 
 // storage … 最初から入れておく保存値({ キー: 値 })。値は文字列ならそのまま、それ以外は JSON にする
 // viewport … 画面の大きさ(既定は縦持ちの 390x844。横持ちを測るときは { width: 844, height: 390 })
-async function openTacticsBattle({ root, port, storage = {}, mobile = true, viewport = { width: 390, height: 844 } } = {}) {
+// hero … 勇者モンにする子の名前(省くと一覧の先頭の子)
+async function openTacticsBattle({ root, port, storage = {}, hero = null, mobile = true, viewport = { width: 390, height: 844 } } = {}) {
   const playwright = loadPlaywright();
   if (!playwright) return { skip: 'playwright が入っていないので確かめられません' };
   const server = await serve(root, port);
@@ -85,7 +86,7 @@ async function openTacticsBattle({ root, port, storage = {}, mobile = true, view
     // 2026-10-19 から、プロモードの編成は「枠へ入れる → 勇者モンを選ぶ」(ProPartyPicker)。一覧の先頭の子を勇者モンにして抜ける
     if (await page.locator('[data-pro-party]').count()) {
       const first = await page.evaluate(() => { const b = document.querySelector('[data-pro-pick-scroll] button[aria-label$="を見る"]'); return b ? b.getAttribute('aria-label').replace(/を見る$/, '') : null; });
-      const proPickError = first ? await pickProParty(page, first) : 'プロモードの一覧が空';
+      const proPickError = hero || first ? await pickProParty(page, hero || first) : 'プロモードの一覧が空';
       if (proPickError) throw new Error(proPickError);
     }
     await page.evaluate(() => { window.__pick = 0; window.__change = 1; });

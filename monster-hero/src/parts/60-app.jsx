@@ -1398,6 +1398,14 @@ function MonsterHeroGame() {
     return cookieEffectOf(tacticsAliveSlots(units).filter(i => sweetStackTraitOf(units[i]?.id)?.kind === 'cookie')
       .reduce((most, i) => Math.max(most, sweetStackCountOf(sweetStackRef.current.bySlot[String(i)])), 0));
   };
+  // 花開く意志(フロリエル)の持ち主の枠。5つの遊びは勇者モンのとき、タクティクスは立っているとき(クッキーと同じ)。いなければ null
+  const florielOwnerSlot = () => {
+    if (!isTacticsMode(runMode)) return mainHero?.id === 'Floriel' ? heroDist : null;
+    const i = tacticsAliveSlots(tacticsUnitsRef.current).find(k => tacticsUnitsRef.current[k]?.id === 'Floriel');
+    return i ?? null;
+  };
+  // 味方全員への支援(ガッツ回復の率・会心率の倍率)。buffs はターンの途中で咲いた花を入れて読むときに渡す
+  const florielSupportNow = (buffs = waveBuffs) => florielSupportOf(florielOwnerSlot() == null ? 0 : florielFlowersOf(buffs));
   // 黒音符の効き目(持ち主本人の攻撃だけ)。actorId は攻撃した子。持ち主でなければ何も足さない
   const blackNoteEffectAt = (slotIdx, actorId) => {
     const owner = sweetOwnerAt(slotIdx);
@@ -15033,6 +15041,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       out.dmg*=tacticsExCrossMultNow(slotIdx);
       out.dmg*=tacticsExSpringDmgMult(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,live.now); // 生命の泉(立っていた子)の与ダメアップ
     }
+    out.critRate*=florielSupportNow().critMult; // 花開く意志(フロリエル)。クラシックでも味方全員の会心率に掛ける
     return out;
   };
   // パンドラの箱の悪魔側の力(1枚目の攻撃だけ。halved=「同じ子の2枚目」)。効いていなければ与ダメ1倍・連撃なし
@@ -16410,6 +16419,20 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         didRegen=true;
       }
     }
+    // 花開く意志(フロリエル): 咲いている花の数ぶん、味方全員のガッツを各自の最大の5/10/15%回復する。
+    //   このターンのガードで咲いた花も入れて数える(waveBuffs はターンの始めの値なので、咲いたことは immediateEffects で受け取る)
+    {
+      const rate=florielSupportNow(immediateEffects.florielBloomed?florielBloom(waveBuffs,turnCount):waveBuffs).gutsRegen;
+      let flowerGuts=0;
+      if (rate>0) {
+        if (isTacticsMode(runMode)) flowerGuts=tacticsRateHeal(0,rate,false)?.guts||0;
+        else { flowerGuts=Math.floor(liveEffectiveMaxGuts()*rate); if (flowerGuts>0) gainGuts(flowerGuts); }
+      }
+      if (flowerGuts>0) {
+        if (!isTacticsMode(runMode)) addPopup(`花開く意志 ガッツ +${flowerGuts}`,'guts','text-sky-200 font-black text-lg italic drop-shadow-md');
+        didRegen=true;
+      }
+    }
     if (didRegen) { await battleWait(500); }
     // 次ターン予約分(nextTurnBuffs)をそのまま今ターンの一時バフ(turnBuffs)へ入れ替える(新しい一時効果を追加してもここは変更不要)
     // refから読むことで、このターン中に予約された最新の値を確実に反映する(古いクロージャ値を使わない)。
@@ -16561,7 +16584,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       now:tacticsExNow, busy:isBusy||autoBattle, hp:lifeUnit?lifeUnit.hp:null, maxHp:lifeUnit?lifeUnit.maxHp:null,
       stacks:sweetStackAt(slotIdx), stackLabel:sweetStackTraitOf(mon.id)?.label||null });
     const flower=def.effect==='florielRondo';
-    const count=getWaveBuff('florielFlowers',1);
+    const count=florielFlowersOf(waveBuffs);
     const allies=flower?florielTargets(tacticsUnits,slotIdx):[];
     const availability=flower&&check.ok&&!allies.length?{ok:false,reason:'行動できる仲間が加わると使えます'}
       :flower&&check.ok&&!(count>0)?{ok:false,reason:FLORIEL_NO_FLOWER_TEXT}:check;
@@ -16797,7 +16820,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       shields:Object.fromEntries([0,1,2,3].map(i=>[i,normalizeTacticsUnit(tacticsUnitsRef.current[i])]).filter(([,u])=>u&&!u.downed).map(([i,u])=>[String(i),u.maxHp])) }:null;
     let bloom=null;
     if(def.effect==='florielRondo'){
-      const flowers=getWaveBuff('florielFlowers',1);
+      const flowers=florielFlowersOf(waveBuffs);
       const alive=florielTargets(tacticsUnitsRef.current,slotIdx);
       const allies=flowers===3?alive:alive.includes(choice)?[choice]:[];
       if(!(flowers>0)){ addPopup(FLORIEL_NO_FLOWER_TEXT,'hero','text-white'); return false; }
@@ -17140,7 +17163,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           }
         }
       }
-      if(!entry.aiCopy && (card.type==='guard'||card.type==='weak_guard') && isTacticsMode(runMode) && slots[slotIdx]?.id==='Floriel') flowerGuard=true;
+      if(!entry.aiCopy && (card.type==='guard'||card.type==='weak_guard') && slots[slotIdx]?.id==='Floriel' && traitOwnerOf(slots[slotIdx])==='Floriel') flowerGuard=true;
       if (card.type==='guard') { if(!battleFxRenewUiSe('guard')) Audio_.se.guard(); guardTypeInTurn='guard'; currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul; currentTurnGuardMult+=GUARD_EVOLUTION[guardLevel].mult*effMul; addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card)); }
       else if (card.type==='weak_guard') { if(guardTypeInTurn!=='guard') guardTypeInTurn='weak_guard'; currentTurnGuardFlat+=(GUARD_EVOLUTION[guardLevel].flat*0.5*effMul); currentTurnGuardMult+=(GUARD_EVOLUTION[guardLevel].mult*0.5*effMul); addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*0.5*effMul,GUARD_EVOLUTION[guardLevel].mult*0.5*effMul,guardCardWeight(card)); }
       // 払うのは「使う子」。新モード以外は今までどおりパーティのガッツから引く
@@ -17513,7 +17536,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       await battleWait(250);
     }
     popupSlotRef.current=null;
-    if(flowerGuard) setWaveBuffs(p=>p.florielTurn===turnCount?p:{...p,florielFlowers:Math.min(3,(p.florielFlowers??1)+1),florielTurn:turnCount});
+    if(flowerGuard){
+      setWaveBuffs(p=>florielBloom(p,turnCount));
+      const bloomed=florielFlowersOf(florielBloom(waveBuffs,turnCount));
+      if(bloomed>florielFlowersOf(waveBuffs)) addPopup(`花 ${bloomed}/${FLORIEL_FLOWER_MAX}`,'hero','text-sky-100 text-base font-bold drop-shadow-md',undefined,florielOwnerSlot());
+    }
     if(rondo?.flowers===3){
       const dmg=florielFollow(flowerHits,rondo.allies,getWaveBuff('florielFollowUsed'));
       if(dmg>0){
@@ -17816,7 +17843,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const finalActionType=guardTypeInTurn!=='none'?guardTypeInTurn:lastType;
     const executedIntent=enemyIntent;
     // distLocked: このターン距離撃を撃ったか。敵の移動は距離撃で上書きされるため、行動しなかった扱いにする
-    await handleEnemyTurn(finalActionType,{invincible:immediateInvincible,invincibleBy:immediateInvincibleBy,stun:immediateStun,guardFlat:currentTurnGuardFlat,guardMult:currentTurnGuardMult,guardBySlot,distLocked:forcedMoveTarget!=null,forcedMoveTarget,iceLockRefreshed:activatedIceLockThisTurn,takenMult:immediateTakenMult,takenMultBySlot:immediateTakenMultBySlot,boostEvade:boostEvadeThisTurn,boostEvadeBySlot},executedIntent,hpBeforeEnemyAttack,enemyHpAfterOurAttacks);
+    await handleEnemyTurn(finalActionType,{invincible:immediateInvincible,invincibleBy:immediateInvincibleBy,stun:immediateStun,guardFlat:currentTurnGuardFlat,guardMult:currentTurnGuardMult,guardBySlot,distLocked:forcedMoveTarget!=null,forcedMoveTarget,iceLockRefreshed:activatedIceLockThisTurn,florielBloomed:flowerGuard,takenMult:immediateTakenMult,takenMultBySlot:immediateTakenMultBySlot,boostEvade:boostEvadeThisTurn,boostEvadeBySlot},executedIntent,hpBeforeEnemyAttack,enemyHpAfterOurAttacks);
     stunnedThisTurnRef.current=false; // このターンのスタンは敵の番で終わり。次のターンの予定に残さない
     // きゅうこの譜面: 引き受けは使ったターンだけ。ダメージダウンは敵の番を1回過ぎるごとに1ターン減る(使ったターンも1と数える)
     kyukoRedirectRef.current=null;
@@ -26210,7 +26237,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             getWaveBuff={getWaveBuff} guardCardWeight={guardCardWeight} guardFx={guardFx} guardImpact={guardImpact} guardLevel={guardLevel}
             guardValueOf={guardValueOf} tacticsSlotGuardValue={tacticsSlotGuardValue}
             tacticsExInfo={tacticsExInfo} activateTacticsEx={activateTacticsEx} tacticsExCutin={tacticsExCutin} hamCounterFx={hamCounterFx} skipHamCounterFx={skipHamCounterFx}
-            tacticsExIntroVisible={tacticsExIntroVisible} dismissTacticsExIntro={dismissTacticsExIntro} tacticsExTapHintOn={RELEASE_FLAGS.tacticsExSkills===true&&!tacticsExTapHintSeen&&!tacticsExIntroVisible&&isTacticsMode(runMode)&&!battleTutorial} markTacticsExTapHintSeen={markTacticsExTapHintSeen} tacticsPandoraForms={tacticsPandoraForms} trickStartView={trickStartView} kyubiOrihimeStackMarks={kyubiOrihimeStackMarks} tacticsShields={isTacticsMode(runMode)&&tacticsExEnabled?[0,1,2,3].map(i=>tacticsExShieldAt(tacticsExState,i,tacticsExNow)):null} sweetStackView={sweetStackView} bowStackView={bowStackView} fateWheelView={fateWheelView} enemyConfuseTurns={enemyConfuseTurns} luckBanners={luckBanners}
+            tacticsExIntroVisible={tacticsExIntroVisible} dismissTacticsExIntro={dismissTacticsExIntro} tacticsExTapHintOn={RELEASE_FLAGS.tacticsExSkills===true&&!tacticsExTapHintSeen&&!tacticsExIntroVisible&&isTacticsMode(runMode)&&!battleTutorial} markTacticsExTapHintSeen={markTacticsExTapHintSeen} tacticsPandoraForms={tacticsPandoraForms} trickStartView={trickStartView} kyubiOrihimeStackMarks={kyubiOrihimeStackMarks} florielSupport={florielOwnerSlot()!=null?{slot:florielOwnerSlot(),...florielSupportNow()}:null} tacticsShields={isTacticsMode(runMode)&&tacticsExEnabled?[0,1,2,3].map(i=>tacticsExShieldAt(tacticsExState,i,tacticsExNow)):null} sweetStackView={sweetStackView} bowStackView={bowStackView} fateWheelView={fateWheelView} enemyConfuseTurns={enemyConfuseTurns} luckBanners={luckBanners}
             raidXmasChain={raidXmasIsChainEnemy(enemy)?{ stage:raidXmasChainStageOf(raidXmasChain), max:RAID_XMAS_CHAIN.max, mult:raidXmasBattleDamageMult(enemy,raidXmasChain), tierMult:raidXmasBattleTierMult(enemy), pulse:raidXmasChain.pulse||0, dir:raidXmasChain.change?.dir||null }:null}
             tacticsExTurnUsed={tacticsExTurnUsed} passTacticsTurn={passTacticsTurn} tacticsHate={tacticsHate} tacticsHateOn={tacticsHateOnFor(runMode)} aiCopy={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopy:null} aiCopyPreviewDmg={EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido?aiCopyPredictedDmg(aiCopy):0} aiCopyHitting={!!(attackAnim&&aiCopyHitRef.current&&!isTacticsMode(runMode))} tacticsCoverSlot={tacticsExEnabled?tacticsExCoverSlot(tacticsExState,tacticsUnits,tacticsExNow):null}
             guts={guts} hand={hand} heroCardBonus={heroCardBonus} heroDist={heroDist}
@@ -28053,7 +28080,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
               <div data-tactics-card-why className="rounded-lg border border-rose-400/70 bg-rose-950/70 px-1.5 py-1 text-[9px] font-black leading-snug text-rose-100"><span className="text-rose-300">いま使えない:</span> {b.why}</div>
             ):null;})()}
             {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>技威力:</span><span className="text-red-400 font-black">{focusedCard.type==='range_atk'?`${Math.floor(focusedCard.mult*100)} / ${Math.floor(focusedCard.mult*0.4*100)}`:Math.floor((focusedCard.type==='unique'?(focusedCard.baseMult+(focusedCard.evoLevel||0)*0.5+((focusedCard.monId==='Ark'||focusedCard.monId==='Iblis')?0.1*getPermaBuff('chuuniUniqueStack'):0)):(focusedCard.mult||focusedCard.baseMult||1.0))*100)}</span></div>)}
-            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*100)}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
+            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(Math.min(1,((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*florielSupportNow().critMult)*100)}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>}{florielSupportNow().critMult>1&&<span className="text-sky-200 text-[9px]"> 花×{florielSupportNow().critMult.toFixed(1)}</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
             {focusedCard.type==='guard'&&(()=>{
               // 2枚目以降で使うガードは軽減量が半分になる。実際に効く値をそのまま出す。
               const raw=(focusedCard.flat||0)+def*(focusedCard.mult||0);

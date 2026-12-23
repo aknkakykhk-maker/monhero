@@ -493,6 +493,7 @@ const BATTLE_STACK_MARKS = Object.freeze({
   trickRegen: Object.freeze({ mark:'💚', img:'', label:'トリック(回復)' }),
   fateCombo:  Object.freeze({ mark:'🎲', img:'', label:'運命(連撃)' }),        // 運命のコイン・運命の輪
   fateAtk:    Object.freeze({ mark:'🪙', img:'', label:'運命(ちから)' }),
+  flower:     Object.freeze({ mark:'', img:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23fbcfe8' stroke='%23db2777' stroke-width='.8'%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(288 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23facc15'/%3E%3C/svg%3E", label:'花' }), // 絵文字を足さない決まりなので小さい線画。 フロリエル(花開く意志)。0輪のときは出さない
   // 残りターン・残り回数(2026-10-12 社長の追加依頼)。unit:'T' は「⏳2T」のように残りターンで出し、1になったら目立たせる
   exTurns:    Object.freeze({ mark:'⏳', img:'', label:'EXの残りターン', unit:'T' }),   // タクティクスのEX(ターンで切れるもの)
   avoid:      Object.freeze({ mark:'👻', img:'', label:'完全回避の残り' }),            // ゴースト(オフリィアボイド)
@@ -603,6 +604,24 @@ const cookieEffectOf = (n) => {
   const c = sweetStackCountOf(n);
   return { hpRegen: c >= COOKIE_HP_REGEN_FROM ? COOKIE_HP_REGEN : 0, gutsRegen: c >= COOKIE_GUTS_REGEN_FROM ? COOKIE_GUTS_REGEN : 0,
     takenMult: c >= COOKIE_TAKEN_FROM ? 1 - COOKIE_TAKEN_CUT : 1, dmgMult: c >= COOKIE_DMG_FROM ? 1 + COOKIE_DMG_UP : 1 };
+};
+// ==== 勇者特性「花開く意志」(フロリエル)。仕様: docs/spec/FLORIEL_TRAIT_REVISION.md ====
+//   花の数は waveBuffs.florielFlowers に1つだけ持つ(どちらの戦いも同じ)。WAVEの始めは空＝1輪。無い・壊れた値も1輪として読む
+const FLORIEL_FLOWER_MAX = 3;
+const FLORIEL_GUTS_REGEN = Object.freeze([0, 0.05, 0.1, 0.15]); // 花の数 → ターンの終わりのガッツ回復(各自の最大ガッツに対する率)
+const FLORIEL_CRIT_MULT = Object.freeze([1, 1.1, 1.2, 1.3]);    // 花の数 → 会心率の倍率(足し算ではない)
+const florielFlowersOf = (buffs) => {
+  const n = buffs ? buffs.florielFlowers : null;
+  return typeof n === 'number' && Number.isFinite(n) ? Math.min(FLORIEL_FLOWER_MAX, Math.max(0, Math.floor(n))) : 1;
+};
+// ガードしたターンに1輪咲く(同じターンに2度は咲かない・上限3輪)
+const florielBloom = (buffs, turn) => (buffs && buffs.florielTurn === turn ? buffs
+  : { ...(buffs || {}), florielFlowers: Math.min(FLORIEL_FLOWER_MAX, florielFlowersOf(buffs) + 1), florielTurn: turn });
+// 味方全員への支援。いまの花の数だけから毎回出す(積み重ねない)
+const florielSupportOf = (flowers) => ({ flowers, gutsRegen: FLORIEL_GUTS_REGEN[flowers] || 0, critMult: FLORIEL_CRIT_MULT[flowers] || 1 });
+const florielSupportText = (flowers) => {
+  const s = florielSupportOf(flowers);
+  return `全員 毎Tガッツ+${Math.round(s.gutsRegen * 100)}% 会心率×${s.critMult.toFixed(1)}`;
 };
 // 黒音符の効き目(クロミー自身の攻撃)。{ dmgMult, critAdd, combo }
 const blackNoteEffectOf = (n) => {
