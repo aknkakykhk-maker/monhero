@@ -1260,7 +1260,7 @@ const msaFxOf = (log, e, reduce, sf = 1) => {
   const f = Number(sf) || 1;
   // カットイン(ランク4・5)は構えの前。pre はカットイン+構えの長さ
   const cut = msaCutMs(rank, f, reduce);
-  const pre = cut + (big ? Math.round(MSA_WIND_BIG_MS * f) : f <= 0.35 ? 0 : Math.round(MSA_WIND_MS * f));
+  const pre = cut + (big ? Math.round(MSA_WIND_BIG_MS * f) : f <= 0.35 ? 0 : Math.round(MSA_WIND_MS * f)) + (f <= MSA_FAST_F ? 0 : Math.round(msxFxLeadOf(e) * f)); // msxFxLeadOf = 新しい演出の、溜めの長い大技だけ
   return { pre, stop, fin, big, rank, cut };
 };
 // ダメージの数字の大きさ(1〜4)。威力 = 相手のはじめの体力に対する割合。会心・大技・とどめはいちばん大きく
@@ -1285,7 +1285,7 @@ const msaStepMs = (e, team, reduce, log, sf = 1, motionKindOf = msaMotionKind) =
     const f = Number(sf) || 1; const m = (team && team.members && team.members[e.i]) || {}; const fx = msaFxOf(log, e, reduce, f); const mm = msaMotionMs(motionKindOf(m.species, msaTechInfo(log, e)));
     // ×4(早送り): 技の動きの終わりを待たず、当たって数字が見えたらすぐ次へ(main の 1.3倍以内。窓口 2026-11-13)
     const real = f <= MSA_FAST_F ? fx.pre + mm.hit + (e.hit ? 90 : 60) + (fx.fin ? 150 : 0)
-      : fx.pre + Math.max((mm.ms + 300) * Math.max(f, 0.6), mm.hit + (e.hit ? MSA_AFTER_HIT : MSA_AFTER_MISS) * f) + fx.stop + (fx.fin ? 450 * f : 0);
+      : fx.pre + Math.max((mm.ms + 300) * Math.max(f, 0.6), mm.hit + (e.hit ? MSA_AFTER_HIT : MSA_AFTER_MISS) * f) + fx.stop + (fx.fin ? 450 * f : 0) + msxFxAfterOf(e) * f; // msxFxAfterOf = 新しい演出の、余韻の長い大技だけ
     return real / f;
   }
   if (e.ev === 'charge' && e.why === 'sulk') return 1700; // 意味不明な行動の番は読める長さ見せる
@@ -1612,7 +1612,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
 // ---- 場の中のライフ・ガッツの棒(2026-11-13 社長「片側が攻撃してから相手がすぐ動き出すから、もう少しなんかほしい。ライフ、ガッツの変動演出とか」) ----
 //   減るとき: 減った分が淡く残り、少し遅れて追いかけて縮む(二段)。数字はカウントダウン。大きく減ると棒が揺れる。残りが少ないと赤く点滅
 //   増えるとき: 光って伸びる。delay … 変わり始めるまで(当たる瞬間)/sf … 見せる速さ(×2 なら 0.55。遅れも縮める)
-function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false }) {
+function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false, every = 0 }) { // every … 数字を書きかえる間(ms)。0 = 毎コマ
   const v = Math.max(0, Number(value) || 0); const mx = Math.max(1, Number(max) || 1);
   const [shown, setShown] = useState(v); const [lag, setLag] = useState(v); const [num, setNum] = useState(v);
   const [fx, setFx] = useState(''); const [fk, setFk] = useState(0);
@@ -1628,8 +1628,8 @@ function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false }) {
       else { setLag(to); setFx('gain'); }
       setFk((x) => x + 1);
       const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now()); const dur = Math.max(150, Math.round(600 * sf));
-      const tick = (t) => { const p = Math.min(1, (t - t0) / dur); setNum(Math.round(from + (to - from) * p)); if (p < 1) raf = requestAnimationFrame(tick); };
-      raf = requestAnimationFrame(tick);
+      const tick = (t) => { const p = Math.min(1, (t - t0) / dur); setNum(Math.round(from + (to - from) * p)); if (p < 1) again(); };
+      const again = () => { if (every) timers.push(setTimeout(() => tick(typeof performance !== 'undefined' ? performance.now() : Date.now()), every)); else raf = requestAnimationFrame(tick); }; again();
     }, Math.max(0, Math.round(delay))));
     return () => { timers.forEach(clearTimeout); if (raf) cancelAnimationFrame(raf); setShown(to); setLag(to); setNum(to); };
   }, [v]);

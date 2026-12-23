@@ -19,8 +19,15 @@ const msxFly = (c, S, n, q, o) => {
   if (q < 0) return; const H = msxFxRnd, ks = o.k, sd = o.sd || 0;
   for (let i = 0; i < n; i++) { const u = q / (o.life * (0.7 + 0.5 * H(i * 3 + sd))); if (u >= 1) continue; const a = o.an + (H(i + sd) - 0.5) * o.sp, v = o.v * (0.45 + 0.75 * H(i * 5 + sd)), x = o.x + Math.cos(a) * v * msxO3(u), y = Math.min(S.G, o.y + Math.sin(a) * v * msxO3(u) + o.g * u * u); msxPic(c, ks[i % ks.length], x, y, o.s * (0.6 + 0.75 * H(i * 7 + sd)), msxCl((1 - u) * 3.2), o.spin ? i + q / 130 * (H(i) - 0.5) * o.spin : 0, 1, 1, o.c || ''); }
 };
-// 当たりの星: 外・中・芯の3色を重ねる
-const msxImp = (c, x, y, q, z, c1, c2, r = 0.2) => { if (q < 0 || q > 260) return; const s = z * 1.12 * msxBk(q / 75), a = 1 - msxPr(q, 80, 110); msxPic(c, 'hit', x, y, s, a, r, 1, 1, c1); msxPic(c, 'hit', x, y, s * 0.78, a, r, 1, 1, c2); msxPic(c, 'hit', x, y, s * 0.58, a, r); };
+// 先のとがった光の筋(外は色がにじみ、芯は白)。r0 → r1 = まん中からの距離
+const msxNeedle = (c, x, y, an, r0, r1, w, a, tint) => { if (a <= 0.01 || r1 - r0 < 2) return; const X = Math.cos(an), Z = Math.sin(an), p = (r) => [x + X * r, y + Z * r], A = p(r0), M = p(msxLp(r0, r1, 0.3)), B = p(r1); for (const [k, z, t] of [['halo', 4.2, tint], ['halo', 1.5, ''], ['flat', 0.34, '']]) { msxStrip(c, [A, M], 0.4, w * z, k, a, a, t); msxStrip(c, [M, B], w * z, 0.4, k, a, a, t); } };
+// 当たりの光: 白い芯から色が外へにじみ、長さのふぞろいな鋭い筋が一瞬で走って、根もとから消える(窓口 12/23: ギザギザの星・平らな一色・太いふちは使わない)
+const msxImp = (c, x, y, q, z, c1, c2, r = 0.2) => {
+  if (q < 0 || q > 300) return; const H = msxFxRnd, o = msxO3(q / 60), f = 1 - msxPr(q, 60, 190), sd = Math.round(r * 97) % 61; msxPic(c, 'orb', x, y, z * 1.3 * o, f * 0.5, 0, 1, 1, c1); msxPic(c, 'orb', x, y, z * 0.8 * o, f * 0.9, 0, 1, 1, c2); msxPic(c, 'dot', x, y, z * 0.3 * o, f);
+  for (let i = 0; i < 9; i++) { const an = (i + 0.75 * H(i + sd)) / 9 * MSX_FX_TAU + r, L = z * (i % 3 ? 0.42 + 0.45 * H(i * 3 + sd) : 0.85 + 0.5 * H(i * 5 + sd)), u1 = msxO3(q / 70), u0 = msxEz(msxPr(q, 60, 210)); if (u1 - u0 > 0.03) msxNeedle(c, x, y, an, L * (0.18 + 0.82 * u0), L * (0.18 + 0.82 * u1), z * (i % 3 ? 0.035 : 0.055), 1, c1); }
+};
+// 前の星(社長が「この形で決まり」とした技だけ。技の行に star: 1)
+const msxImpStar = (c, x, y, q, z, c1, c2, r = 0.2) => { if (q < 0 || q > 260) return; const s = z * 1.12 * msxBk(q / 75), a = 1 - msxPr(q, 80, 110); msxPic(c, 'hit', x, y, s, a, r, 1, 1, c1); msxPic(c, 'hit', x, y, s * 0.78, a, r, 1, 1, c2); msxPic(c, 'hit', x, y, s * 0.58, a, r); };
 // 力をこめる溜め: 足もとの砂と小石が浮き、こめる所へ筋が集まる
 const msxBrace = (c, S, x, y, t, dur, z, tint = '') => {
   const a = msxEnv(t, 0, dur + 40, 90, 60), H = msxFxRnd; if (a <= 0) return;
@@ -224,7 +231,8 @@ const MSX_FX_OWN_TEX = { lick: ['tong', 'tongT'], reach: ['armG'] };
 const msxFxTexNeeds = (r) => { const s = new Set(); (r.p || []).forEach((p) => { const [k, o] = Array.isArray(p) ? [p[0], p[1] || {}] : ['', p.o || {}], t = k ? MSX_FX_PARTS[k] && MSX_FX_PARTS[k].t : msxFxTexIn(p); (typeof t === 'function' ? t(o) : t || []).forEach((n) => s.add(n)); }); (MSX_FX_OWN_TEX[r.fx] || []).forEach((n) => n !== 'armG' && s.add(n)); if (r.beam && r.beam.tip) s.add(r.beam.tip); if ((r.p || []).some((p) => p[0] === 'pillar')) s.add('glint').add('halo2'); if ((r.p || []).some((p) => p[0] === 'splash' || p[0] === 'hover')) s.add('halo2'); return [...s]; };
 // 見せ場の後ろの色。社長 12/23「後ろも赤いのでビームが背景にまぎれる」: 技の色と同じ明るさの色を後ろに置かない。子の色はずっと暗くして敷く(金と青のモッチ砲だけは、このままで決まり)
 const msxFxMix = (a, b, u) => `#${[1, 3, 5].map((i) => Math.round(msxLp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), u)).toString(16).padStart(2, '0')).join('')}`;
-const msxFxDim = (c) => [msxFxMix(c[1], c[2], 0.72), msxFxMix(c[2], '#080612', 0.35), msxFxMix(c[2], '#050409', 0.78)];
+// 後ろは黒に近い色にして、その子の体の色と離す。その子の色は、線(rays)と光だけに使う
+const msxFxDim = (c) => [msxFxMix(c[2], '#0c0a16', 0.62), msxFxMix(c[2], '#08060f', 0.78), msxFxMix(c[2], '#040308', 0.9)];
 const msxFxSkyOf = (r, sp) => (r && r.sky && (r.skyRaw ? r.sky : msxFxDim(r.sky))) || (r && r.beam && MSX_FX_BEAM_SKY[r.beam.c]) || msxFxDim(sp.c);
 const msxFxSkyKey = (c) => `sky${c.join('')}`;
 
@@ -242,22 +250,22 @@ const msxFxShow = (I) => {
     ct = (t) => I.hit + cq(t);
   const move = row.k ? (t) => msxFxBodyOf(msxFxPose(row.k, t - I.hit), I.d, S.reachX, I.ah) : (MSX_FX_BODY[row.b] || MSX_FX_BODY.dash)(S); S.pose = move; if (row.k) S.R0 = I.hit - (row.rel || 150);
   S.pt = (t, fx, fy) => { const o = move(t), f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
-  S.rx = (q) => (row.rx ? msxFxBodyOf(msxFxPose(row.rx, q), I.d, 0, I.th) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)
+  S.rx = (q) => (row.rx && I.res === 'hit' ? msxFxBodyOf(msxFxPose(row.rx, q), I.d, 0, I.th) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)。守った時・よけた時は、舞台が振り付けどおりに動かさないので、ずれ無し
   // 口・目・手の場所: 立ち絵の中の場所が、いまの傾きと伸び縮みでどこにあるか
   S.at = (t, w) => { const o = move(t), [fx, fy] = (w === 'h' ? sp.h : w === 'e' ? sp.e : sp.m) || sp.m, f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
-  S.stop = stop; S.landed = (q) => !evade && !(I.fin && q > 260); // 当たりの絵を出してよいか(よけられた時・とどめで飛んだ後は出さない)
+  S.star = !!row.star; S.ht = row.ht || 'blow'; S.stop = stop; S.landed = (q) => !evade && !(I.fin && q > 260); // 当たりの絵を出してよいか(よけられた時・とどめで飛んだ後は出さない)
   const own = row.fx ? MSX_FX_OWN[row.fx](S) : B ? msxBeamShow(S, B) : null, parts = (row.p || []).map((p) => (Array.isArray(p) ? { P: MSX_FX_PARTS[p[0]], o: p[1] || {} } : { P: p, o: p.o || {} })).filter((p) => p.P);
   const run = (w, c, t) => { S.nowQ = cq(t); for (const { P, o } of parts) { if (!P[w] || (evade && P.hit)) continue; const q = cq(t) - (o.at || 0); if (o.each) S.multi.forEach((m, i) => { if (q - m > -700) P[w](c, S, q - m, o, i); }); else P[w](c, S, q, o, 0); } };
-  const cols = B && B.c !== 'me' && B.c !== 'trio' ? MSX_FX_BEAM[B.c] : null, sky = msxFxSkyKey(msxFxSkyOf(row, sp)), beamC = B ? (B.c === 'trio' ? ['#ffffff', '#ffffff', '#ffd23f', '#ff6a7a'] : msxBeamCols(S, B.c)) : null, c0 = S.cut + 60, ranged = row.k ? !!row.far : MSX_FX_RANGED.has(row.b), wise = I.kind === 'wise', red = !!B && B.c === 'R', rayC = red ? '#ff3a24' : '';
+  const cols = B && B.c !== 'me' && B.c !== 'trio' ? MSX_FX_BEAM[B.c] : null, sky = msxFxSkyKey(msxFxSkyOf(row, sp)), beamC = B ? (B.c === 'trio' ? ['#ffffff', '#ffffff', '#ffd23f', '#ff6a7a'] : msxBeamCols(S, B.c)) : null, c0 = S.cut + 60, ranged = row.k ? !!row.far : MSX_FX_RANGED.has(row.b), wise = I.kind === 'wise', red = !!B && B.c === 'R', rayC = red ? '#ff3a24' : cols ? '' : S.c[0];
   const cover = (c, k, x, y, a, tint) => msxPic(c, k, x, y, Math.max(x, I.W - x, y, I.H - y) * 2.1, a, 0, 1, 1, tint), { hit, fin, big, crit, W, H } = I, landed = I.res === 'hit';
   const s = {
     S, row, ranged, stop, pw: S.pw, hy: row.hy || 0.55, multi: row.k ? S.multi.map((m) => (m ? inv(m) : 0)) : S.multi, last: row.k && S.last ? inv(S.last) : S.last, limb: row.limb && I.limb ? (t) => { const q = cq(t); return q > row.limb[0] && q < row.limb[1]; } : null, rx: row.rx ? (t) => S.rx(cq(t)) : null, cam: row.cam ? (t) => msxFxKeys(row.cam) && msxFxPose(row.cam, cq(t)) : null, up: S.up, beam: !!B, hold: S.hold, gh: !!row.gh, pose: (t) => move(ct(t)), col: cols ? B.c : null, tint: cols ? [cols[2], cols[3]] : [S.c[1], S.c[2]],
     // 音を合わせるための時刻(行の始まりからのms)。名前は音の表(monsuc-table.json)と同じ
     times: { fam: MSX_FX_FAMILY[I.sp] || '', cut: I.cut ? 0 : null, gather: S.cut + (B && !big ? 90 : 60), release: Math.round(I.hit + (S.R0 - I.hit) * lead), hit, multi: evade ? [] : S.multi.map((m) => Math.round(row.k && m ? inv(m) : m)), ...(row.marks ? Object.fromEntries(Object.entries(row.marks).map(([k, m]) => [k, Array.isArray(m) ? m.map((v) => Math.round(I.hit + inv(v))) : Math.round(I.hit + inv(m))])) : {}), sustainEnd: S.hold ? hit + S.hold : null, blast: fin && landed ? hit + (B ? 170 : 120) : null, down: fin && landed ? hit + 1080 : null, stick: [] },
     // 大技 = 溜めからその子の色の空間 / 会心 = 当たった瞬間から集中線 / とどめ = 白地に黒い影の1こま
-    scene(t) { const q = t - hit, b = big ? msxEnv(t, I.cut - 10, hit + (fin ? 1040 : Math.max(760, row.night ? inv(row.night) : 0)), 130, 300) : 0, g = crit && landed ? msxEnv(q, -1, 640, 30, 220) : 0, f = fin && landed && !red ? msxEnv(q, -1, 150, 10, 40) : 0; return { b, g, f, a: Math.max(b, g, f) }; },
-    bg(c, t, at, ap) { const { b, g, f } = s.scene(t), q = t - hit, X = q > -120 ? at : ap; if (b > 0 && f < 1) { cover(c, sky, X[0], X[1], b); msxPic(c, 'rays', X[0], X[1], 1080 + 90 * Math.sin(t / 60), b * (red ? 0.55 : q > -120 && q < 760 ? 0.8 : 0.5), q > -120 ? Math.floor(q / 66) * 0.9 : -t / 1900, 1, 1, rayC); for (let i = 0; i < 16; i++) { const v = msxFr(t / (240 + 200 * msxFxRnd(i)) + msxFxRnd(i * 3)), x = I.d > 0 ? msxLp(-160, W + 60, v) : msxLp(W + 160, -60, v); msxBox(c, 'streak', x, H * msxFxRnd(i * 7), 130 * I.d, 3 + 4 * msxFxRnd(i * 5), b * (q > -200 ? 0.9 : 0.4)); } }
-      if (g > 0) { cover(c, sky, at[0], at[1], g); msxPic(c, 'rays', at[0], at[1], 980 + 160 * Math.exp(-Math.max(0, q) / 90), g, Math.floor(q / 66) * 0.9); } if (f > 0) { cover(c, 'white', at[0], at[1], f, '#fff4f7'); msxPic(c, 'rays', at[0], at[1], 900, f, 1.2, 1, 1, '!#3a0a12'); } },
+    scene(t) { const q = t - hit, b = big ? msxEnv(t, I.cut - 10, hit + (fin ? 1040 : Math.max(760, row.night ? inv(row.night) : 0, row.k && S.last ? inv(S.last) + 380 : 0)) /* 最後の当たりより前に、会場へ戻さない */, 130, 300) : 0, g = crit && landed ? msxEnv(q, -1, 640, 30, 220) : 0, f = fin && landed && !red ? msxEnv(q, -1, 150, 10, 40) : 0; return { b, g, f, a: Math.max(b, g, f) }; },
+    bg(c, t, at, ap) { const { b, g, f } = s.scene(t), q = t - hit, X = q > -120 ? at : ap; if (b > 0 && f < 1) { const full = b >= 0.98; cover(c, sky, X[0], X[1], full ? 1 : b); if (full) c.solid(); /* 会場は描いていないので、透けない塗りで済む */ msxPic(c, 'rays', X[0], X[1], 1080 + 90 * Math.sin(t / 60), b * (red ? 0.55 : q > -120 && q < 760 ? 0.8 : 0.5), q > -120 ? Math.floor(q / 66) * 0.9 : -t / 1900, 1, 1, rayC); for (let i = 0; i < 16; i++) { const v = msxFr(t / (240 + 200 * msxFxRnd(i)) + msxFxRnd(i * 3)), x = I.d > 0 ? msxLp(-160, W + 60, v) : msxLp(W + 160, -60, v); msxBox(c, 'streak', x, H * msxFxRnd(i * 7), 130 * I.d, 3 + 4 * msxFxRnd(i * 5), b * (q > -200 ? 0.9 : 0.4)); } }
+      if (g > 0) { if (b < 0.98) cover(c, sky, at[0], at[1], g); /* 大技の会心は、同じ色がもう敷いてある */ msxPic(c, 'rays', at[0], at[1], 980 + 160 * Math.exp(-Math.max(0, q) / 90), g, Math.floor(q / 66) * 0.9); } if (f > 0) { cover(c, 'white', at[0], at[1], f, '#fff4f7'); msxPic(c, 'rays', at[0], at[1], 900, f, 1.2, 1, 1, '!#3a0a12'); } },
     dark: (t) => (fin && landed && !red ? msxEnv(t - hit, -1, 150, 10, 40) : 0),
     back(c, t) { if (own) own.back(c, t); run('b', c, t); },
     front(c, t) {
