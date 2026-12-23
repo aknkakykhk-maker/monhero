@@ -10,6 +10,7 @@
 //   ③ 別の見出しを押すと前のものは閉じ、押したものだけが開く(開くのは常に1つ)
 //   ④ もう一度押すと閉じる
 //   ⑤ 見出し(b)と種類の札は折りたたんでいても出ている(他の検査もここを見る)
+// 新しいお知らせの画面(公開の印 homeRefresh)は article と種類の札を使わないので、項目は [data-news-id]、札は「どの遊びの話か」の字で同じ事を見る
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8953;
 let failed=0;
@@ -35,15 +36,26 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     await page.waitForTimeout(800);
     const opened=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));if(!b)return false;b.click();return true;});
     ok('更新履歴を開ける',opened);
-    await page.waitForSelector('[data-changelog-list] article',{timeout:10000});
-    const state=()=>page.evaluate(()=>{const arts=[...document.querySelectorAll('[data-changelog-list] article')];
+    await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-board] [data-news-id]',{timeout:10000});
+    const board=await page.evaluate(()=>!!document.querySelector('[data-changelog-list] [data-news-board]'));
+    const ITEM=board?'[data-changelog-list] [data-news-id]':'[data-changelog-list] article';
+    if(board){
+      // 行を開く前(開いた直後)にも、本文が出ていないことを見てから、畳んだ行を全部開く
+      const early=await page.evaluate(()=>document.querySelectorAll('[data-changelog-list] [data-changelog-detail],[data-changelog-list] [data-changelog-open="1"]').length);
+      ok('① 遊びごとの行を開く前も、本文を出していない',early===0,`${early}件`);
+      await page.evaluate(()=>document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach(b=>b.click()));
+      await page.waitForTimeout(500);
+    }
+    const state=()=>page.evaluate(({board,ITEM})=>{const arts=[...document.querySelectorAll(ITEM)];
+      const kindOf=a=>{if(!board)return !!a.querySelector('.mh-changelog-kind');
+        const panel=a.closest('.mhn-panel');return !!((a.querySelector('.mhn-meta')||(panel&&panel.querySelector('header b,[data-news-fold] b'))||{}).textContent||'').trim();};
       return {articles:arts.length,
         open:arts.filter(a=>a.dataset.changelogOpen==='1').length,
         details:document.querySelectorAll('[data-changelog-list] [data-changelog-detail]').length,
         detailLines:[...document.querySelectorAll('[data-changelog-list] [data-changelog-detail] p')].length,
         withTitle:arts.filter(a=>a.querySelector('b')&&(a.querySelector('b').textContent||'').trim()).length,
-        withKind:arts.filter(a=>a.querySelector('.mh-changelog-kind')).length,
-        toggles:arts.filter(a=>a.querySelector('[data-changelog-toggle]')).length};});
+        withKind:arts.filter(kindOf).length,
+        toggles:arts.filter(a=>a.querySelector('[data-changelog-toggle]')).length};},{board,ITEM});
     let s=await state();
     ok('項目が並んでいる',s.articles>0,`${s.articles}件`);
     ok('① 開いた直後はどの項目も本文を出していない',s.open===0&&s.details===0,`開いている ${s.open} / 本文 ${s.details}`);
@@ -52,10 +64,10 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     const tap=i=>page.evaluate(i=>{const t=document.querySelectorAll('[data-changelog-list] [data-changelog-toggle]')[i];if(!t)return false;t.click();return true;},i);
     await tap(0);await page.waitForTimeout(150);s=await state();
     ok('② 見出しを押すとその項目だけ本文が出る',s.open===1&&s.details===1&&s.detailLines>=1,`開いている ${s.open} / 本文 ${s.details} / 行 ${s.detailLines}`);
-    const firstOpen=await page.evaluate(()=>document.querySelector('[data-changelog-list] article')?.dataset.changelogOpen);
+    const firstOpen=await page.evaluate(q=>document.querySelector(q)?.dataset.changelogOpen,ITEM);
     ok('  開いたのは押した項目(1つめ)',firstOpen==='1');
     await tap(1);await page.waitForTimeout(150);s=await state();
-    const which=await page.evaluate(()=>[...document.querySelectorAll('[data-changelog-list] article')].map(a=>a.dataset.changelogOpen).slice(0,2).join(','));
+    const which=await page.evaluate(q=>[...document.querySelectorAll(q)].map(a=>a.dataset.changelogOpen).slice(0,2).join(','),ITEM);
     ok('③ 別の見出しを押すと前のものは閉じ、押したものだけが開く',s.open===1&&which==='0,1',`開いている ${s.open} / 先頭2件 ${which}`);
     await tap(1);await page.waitForTimeout(150);s=await state();
     ok('④ もう一度押すと閉じる',s.open===0&&s.details===0,`開いている ${s.open}`);
