@@ -1,0 +1,4 @@
+const fs=require('fs');const md=a=>{a=[...a].sort((x,y)=>x-y);return a.length%2?a[a.length>>1]:(a[a.length/2-1]+a[a.length/2])/2};
+const ks=['R:cc/image_memory','R:cc/tile_memory','R:partition_alloc','R:malloc','R:v8','R:blink_gc','B:malloc','U:malloc','R:web_cache','G:gpu/shared_images'];
+console.log('形(ホーム,木)  '+ks.join(' | ')+' | 主な物の合計の山');
+for(const c of ['00','01','10','11']){const R=[1,2,3,4].map(i=>JSON.parse(fs.readFileSync(`m${c}.${i}.json`)));const mx=k=>R.map(r=>Math.max(...r.map(x=>x[k]||0)));const S=ks.slice(0,6);const tot=R.map(r=>Math.max(...r.map(x=>S.reduce((a,k)=>a+(x[k]||0),0))));const at=R.map(r=>{let b=r[0],m=0;for(const x of r){const s=S.reduce((a,k)=>a+(x[k]||0),0);if(s>m){m=s;b=x}}return b.t});console.log(c,ks.map(k=>md(mx(k))+'('+Math.min(...mx(k))+'-'+Math.max(...mx(k))+')').join(' | '),'|',md(tot),tot.join('/'),'時刻',at.join('/'))}

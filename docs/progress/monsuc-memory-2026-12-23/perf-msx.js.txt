@@ -214,6 +214,16 @@ const sameState = (a, b) => {
       };
       let saved = null;
       try {
+        if (process.env.MEMO) { // 種類ごとの使った量を約5秒ごとに書く(PSS より振れが小さい)
+          const cdp = await browser.newBrowserCDPSession(); let ev = []; cdp.on('Tracing.dataCollected', (e) => ev.push(...e.value)); const t0 = Date.now(); const rows = [];
+          const once = async () => { ev = []; const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
+            await cdp.send('Tracing.start', { traceConfig: { includedCategories: ['disabled-by-default-memory-infra'], excludedCategories: ['*'], memoryDumpConfig: { triggers: [] } }, transferMode: 'ReportEvents' });
+            await cdp.send('Tracing.requestMemoryDump', { levelOfDetail: 'light' }); await cdp.send('Tracing.end'); await done;
+            const nm = {}; ev.filter((e) => e.name === 'process_name').forEach((e) => { nm[e.pid] = e.args.name; }); const o = { t: Math.round((Date.now() - t0) / 1000) };
+            ev.forEach((e) => { const al = e.args && e.args.dumps && e.args.dumps.allocators; if (!al) return; const pr = nm[e.pid] === 'Renderer' ? 'R' : nm[e.pid] === 'Browser' ? 'B' : nm[e.pid] === 'GPU Process' ? 'G' : 'U';
+              for (const k of ['cc/image_memory', 'cc/tile_memory', 'cc/resource_memory', 'partition_alloc', 'v8', 'malloc', 'blink_gc', 'web_cache', 'discardable', 'gpu/shared_images', 'shared_memory']) { const z = al[k] && al[k].attrs && al[k].attrs.size; if (z) o[`${pr}:${k}`] = Math.round((o[`${pr}:${k}`] || 0) + parseInt(z.value, 16) / 1048576); } }); rows.push(o); };
+          (async () => { for (;;) { try { await once(); fs.writeFileSync(process.env.MEMO, JSON.stringify(rows)); } catch (e) { /* 終わり際 */ } await new Promise((r) => setTimeout(r, 4000)); } })();
+        }
         await toHome(page, port);
         await openEntry(page);
         let m = await see('home');
@@ -240,7 +250,7 @@ const sameState = (a, b) => {
         }
         check(`${tag}: はじめる6段を通ってメインへ`, steps === 5, `${steps + 1} 段`);
         await page.waitForSelector('.msx[data-msx-view]:not([data-msx-view="home"])', { timeout: 15000 }).catch(() => {});
-        { const end = Date.now() + 90000; let turns = 0; while (Date.now() < end) {
+        { const end = Date.now() + (Number(process.env.SECS) || 90) * 1000; let turns = 0; while (Date.now() < end) {
           await page.evaluate(() => { const vis = [...document.querySelectorAll('button')].filter((b) => !b.disabled && b.offsetParent !== null && !/中断|戻る|メニュー|記録|詳しく|持ち物/.test(b.innerText));
             const pick = [/次へ|閉じる|短縮/, /育成をはじめる|OK|決定|これにする|このまま/, /^(する|選ぶ)/, /ほめる|褒める/, /トレーニング/].map((r) => vis.find((b) => r.test(b.innerText))).find(Boolean) || document.querySelector('.msx .v-ft button.go:not([disabled])') || vis.find((b) => b.classList.contains('go'));
             if (pick) pick.click(); });
