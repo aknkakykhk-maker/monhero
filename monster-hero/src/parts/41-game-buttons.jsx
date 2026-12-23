@@ -79,6 +79,7 @@ ${S} .mhg-plate::before{content:none}
 ${sel(marked, '::before')}{content:"";position:static;display:block;flex:0 0 auto;width:18px;height:18px;border-radius:0;background:currentColor;opacity:1;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
 ${mark('[data-rhythm-pause-actions]>[data-rhythm-pause-resume]', 'play')}
 ${mark('[data-rhythm-pause-actions]>[data-rhythm-pause-restart]', 'again')}
+${mark('[data-rhythm-pause-actions]>[data-rhythm-pause-hell]', 'again')}
 ${mark('[data-rhythm-pause-actions]>[data-rhythm-pause-exit]', 'leave')}
 ${mark('[data-rhythm-dungeon-salvage]', 'split')}
 ${mark('[data-rhythm-dungeon-forge]', 'hammer')}
