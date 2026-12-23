@@ -41,9 +41,9 @@ function MsxBaseMons({ data, onClose }) {
       <div className="v-body">
         <div className="bmf" data-msx-basemon-farm>
           <img className="bg" src="images/story-bg/monsuc_farm.webp" alt=""/>
-          {stand[1] ? <img className="who l" src={mon(stand[1])} alt=""/> : null}
-          {stand[2] ? <img className="who r" src={mon(stand[2])} alt=""/> : null}
-          {stand[0] ? <img className="who c" src={mon(stand[0])} alt=""/> : null}
+          {stand[1] ? <img className="who l" src={mon(stand[1])} style={monsterArtStyle(mon(stand[1]))} alt=""/> : null}
+          {stand[2] ? <img className="who r" src={mon(stand[2])} style={monsterArtStyle(mon(stand[2]))} alt=""/> : null}
+          {stand[0] ? <img className="who c" src={mon(stand[0])} style={monsterArtStyle(mon(stand[0]))} alt=""/> : null}
         </div>
         <div className="msx-scroll bmf-list" data-msx-basemon-scroll>
         <div className="msx-bm-grid" data-msx-basemon-list>
