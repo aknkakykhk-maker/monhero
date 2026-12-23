@@ -1749,7 +1749,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   const fwOfD = (d) => Math.max(24, Math.round(stageW * MSA_FIG_W[Math.max(0, Math.min(3, Number.isFinite(d) ? d : 1))] * figK));
   const stageRef = useRef(null);
   const camRef = useRef(null);
-  const [boutLive, setBoutLive] = useState(false);
+  const [boutLive, setBoutLive] = useState(null); // null = 準備中 / true = 新しい演出が描いている / false = 使えない(今までの画面)
   useEffect(() => {
     const el = stageRef.current; if (!el) return undefined;
     const fit = () => { setStageW(el.clientWidth || 340); setStageH(el.clientHeight || 300); };
@@ -1941,7 +1941,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   };
   const mA = memberOf('A'); const mB = memberOf('B');
   // 新しい演出(56-monsuc-boutfx-stage.jsx・印 monsucBoutNew)。描き始めたら(boutLive)、場の中(背景・立ち絵・当たり・数字)はそちらが描く
-  const boutFx = bout && !reduce ? msxFxStageOpt() : null; const live = !!boutFx && boutLive;
+  const boutFx = bout && !reduce ? msxFxStageOpt() : null; const live = !!boutFx && boutLive === true;
   const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
   return (
     <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage data-msa-floriel={florielFx ? e.motionKind : undefined} style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
@@ -1949,7 +1949,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
      {live ? null : <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
       <div className="msa-cam" ref={camRef} data-msa-cam>
       <div className="msa-pan" style={{ transform: `translateX(${Math.round(panX)}px)` }} data-msa-pan>
-      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout ? <MsxBoutScene venue={bout} still={reduce}/> : null}</div>
+      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout && !(boutFx && boutLive === null) ? <MsxBoutScene venue={bout} still={reduce}/> : null}</div>
       {e.ev === 'tech' && !reduce && rkFx.bg && fx.cut > 0 && <MsaRankBg key={`rb-${pos}`} kind={e.kind} at={fx.cut}/>}
       <div className="msa-floor" aria-hidden="true"/>
       {spots.map(([a, b], d) => <React.Fragment key={d}><i className={`msa-spot ${d === f.d ? 'on' : ''}`} style={{ left: `${a * 100}%` }}/><i className={`msa-spot ${d === f.d ? 'on lb' : ''}`} data-n={AMBW_DIST[d]} style={{ left: `${b * 100}%` }}/></React.Fragment>)}

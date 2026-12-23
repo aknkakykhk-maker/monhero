@@ -57,7 +57,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
   // 使う技の絵: はじめの行にある技の表から。あとから知らない技が来たら、その時に足す
   const needTech = (names) => { const list = []; for (const [n, kind, d, sp] of names) { const r = msxFxMoveOf(sp, n) || msxFxRowFor(n, kind, d); for (const k of msxFxTexNeeds(r)) if (!c.has(k)) list.push([k, msxFxTex(k)]); const s = msxFxSkyOf(r, msxFxSpecies(sp)), sk = msxFxSkyKey(s); if (!c.has(sk)) list.push([sk, msxFxSky(s)]); } const seen = new Set(); c.put(list.filter(([k]) => !seen.has(k) && seen.add(k))); };
   const load = async () => {
-    fit(); dens = Math.min(2, window.devicePixelRatio || 1); if (opt.light) dens = Math.min(dens, 1.5); size(); c = msxFxRenderer(canvas, W, H, keep); if (!c) return false;
+    fit(); dens = Math.min(window.__MSX_BOUT_D || 1.5, window.devicePixelRatio || 1); if (opt.light) dens = Math.min(dens, 1.2); size(); c = msxFxRenderer(canvas, W, H, keep); if (!c) return false;
     const [a] = await Promise.all([msxFxArena(opt.venue), ...['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).map((m) => msxFxLoadMoves(m.species)))]); if (dead || !a) return false; arena = a.V; c.put(a.list);
     const f0 = opt.frames[0], ids = ['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).slice(0, 3).map((_, i) => `${sd}${i}`)); await Promise.all(ids.filter((id) => id === idOf(id[0], f0)).map(loadFighter)); if (dead || !['A', 'B'].every((s) => F[idOf(s, f0)] && F[idOf(s, f0)].ok)) return false;
     c.put(MSX_FX_BASE.map((k) => [k, msxFxTex(k)])); const s = opt.log[0] || {}, names = []; ['A', 'B'].forEach((sd) => ((sd === 'A' ? s.aMoves : s.bMoves) || []).forEach((l, i) => (Array.isArray(l) ? l : []).forEach((m) => m && m.name && names.push([m.name, m.kind, 1, (mem(sd, i) || {}).species])))); needTech(names);
@@ -168,7 +168,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     row(i) { I = i; }, resize(w, h) { if (w === W && h === H) return; W = w; H = h; fit(); size(); if (c) c.resize(W, H); LY = null; key = `${key}*`; },
     draw(T) {
       if (!ready || dead || !I) return; now = T; const k = `${I.pos}-${I.ended ? 1 : 0}`; const nw = k !== key;
-      if (!nw && !keep) { if (!eco) eco = { t: T, n: 0 }; eco.n++; if (T - eco.t >= 1000) { const a = (T - eco.t) / eco.n; eco = { t: T, n: 0 }; if (a > 20 && a < 400 && dens > 1.2) { dens = dens > 1.5 ? 1.5 : 1.2; size(); last = -1e9; } } const fast = I.e.ev === 'tech' || I.e.ev === 'move' || I.e.ev === 'start' || I.e.ev === 'ko'; const busy = R && (R.sh ? T - T0 < R.hit + 1000 + R.sh.last : fast && T - T0 < 1600); if (T - last < (busy ? 30 : 76)) return; }
+      if (!nw && !keep) { if (!eco) eco = { t: T, n: 0 }; eco.n++; if (T - eco.t >= 1000) { const a = (T - eco.t) / eco.n; eco = { t: T, n: 0 }; if (a > 20 && a < 400 && dens > 1.2) { dens = dens > 1.5 ? 1.5 : 1.2; size(); last = -1e9; } } const fast = I.e.ev === 'tech' || I.e.ev === 'move' || I.e.ev === 'start' || I.e.ev === 'ko'; const busy = R && (R.sh ? T - T0 < R.hit + 1000 + R.sh.last : fast && T - T0 < 1600); const near = R && R.sh && Math.abs(T - T0 - R.hit) < 260; if (T - last < (near ? 30 : busy ? 39 : 80)) return; } // 当たる前後は毎秒30・ほかの動きは24・立っている間は12コマ
       last = T; if (nw) { if (key.replace(/\*+$/, '') !== k) T0 = I.at || T; key = k; open(); } const t = Math.max(0, T - T0); paint(t); dom(t);
     },
     free() { dead = true; if (c) c.free(); c = null; lay.textContent = ''; },
