@@ -546,13 +546,15 @@ const RHYTHM_STAGE_HUD=(()=>{
     if((spec.slotAtlas&&spec.slotAtlas.key===key)||(spec.slotReady&&spec.slotReady.key===key))return;
     early={key,spec,job:digitJob(...slotArgs(spec,digits,w))};
   };
-  const drawJudgment=(ctx,dpr,L,t)=>{
+  // part … 0 光と字 / 1 光だけ / 2 字だけ
+  const drawJudgment=(ctx,dpr,L,t,part=0)=>{
     const A=L.anchor;if(!A||!L.key||!L.el||!L.el.isConnected)return;const s=sp.judge[L.key];if(!s)return;   // 部品が外れたら(空中の判定線が無くなったなど)描かない
     let fs=s.fs;if(s.sizeT&&t-L.fsAt<s.sizeT.ms)fs=L.fsFrom+(s.fs-L.fsFrom)*s.sizeT.ease(Math.max(0,(t-L.fsAt)/s.sizeT.ms));
     const pop=rhythmStagePopAt(s.pop,t-L.popAt)||{s:1,y:0};
     const k=A.k,scale=k*(fs/s.fs)*pop.s,cx=A.cx,cy=A.bottom-k*fs/2+k*pop.y*pop.s;
     ctx.globalAlpha=A.alpha;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*cx,dpr*cy);
-    ctx.drawImage(s.halo,-s.cx,-s.cy,s.w,s.h);
+    if(part!==2)ctx.drawImage(s.halo,-s.cx,-s.cy,s.w,s.h);
+    if(part===1)return;
     const frame=s.period>0?s.frames[Math.floor(((t%s.period)+s.period)%s.period/s.period*s.frames.length)%s.frames.length]:s.frames[0];
     ctx.drawImage(frame,-s.cx,-s.cy,s.w,s.h);drawn++;
     if(L.small){const m=smallSprite(ctx,L.small,L.smallKind);if(m){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*A.sx,dpr*A.sy);ctx.drawImage(m.canvas,-m.cx,-m.cy,m.w,m.h);}}
@@ -608,7 +610,8 @@ const RHYTHM_STAGE_HUD=(()=>{
     comboPop(){if(ink()){RHYTHM_HUD_INK.comboPop();return;}st.combo.popAt=nowMs();},
     tick(weak){if(ink()){RHYTHM_HUD_INK.tick(weak);return;}const C=st.combo;C.tickAt=nowMs();C.tickWeak=!!weak;},
     // layer: 'under' … ノーツより先(真ん中のコンボ。前の描き方でもノーツの下)/ 'over' … ノーツの後(判定の字・端のコンボ)
-    draw(frameNowMs,layer,rect){
+    // haloBack … 判定の字の光だけを、ノーツより先に描く(見やすい視点)
+    draw(frameNowMs,layer,rect,haloBack=false){
       if(!active||!sp||!rect||ink())return;
       if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&!RHYTHM_STAGE_CANVAS.on){const lost=onLost;deactivate();if(lost)try{lost();}catch(e){}return;}
       const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null,stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
@@ -618,8 +621,8 @@ const RHYTHM_STAGE_HUD=(()=>{
       ctx.save();
       try{
         const C=st.combo;
-        if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);}
-        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);stepEarly();}
+        if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);if(haloBack){drawJudgment(ctx,dpr,st.ground,t,1);drawJudgment(ctx,dpr,st.sky,t,1);}}
+        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);const part=haloBack?2:0;drawJudgment(ctx,dpr,st.ground,t,part);drawJudgment(ctx,dpr,st.sky,t,part);stepEarly();}
       }finally{ctx.globalAlpha=1;ctx.restore();}
     },
     debug(){const cs=sp&&sp.combo[st.combo.tier];return {spec:cs?{stroke:cs.stroke,strokeColor:cs.strokeColor,lin:!!cs.lin,adv:cs.adv,scale:cs.scale,raw:cs.raw,ox:cs.ox,oy:cs.oy,margin:cs.margin,fs:cs.fs,base:cs.base,pop:!!cs.pop,pulse:!!cs.pulse}:null,active,why,drawn,ground:st.ground.key.split('|')[0],sky:st.sky.key.split('|')[0],combo:st.combo.value,tier:st.combo.tier,anchors:{ground:st.ground.anchor,sky:st.sky.anchor,combo:st.combo.anchor}};},

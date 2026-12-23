@@ -3789,9 +3789,11 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
   const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
-  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす
-  const moving = skyChart && rhythmEclipseCanMove(settings);
-  const viewing = skyChart && rhythmEclipseViewOn(settings);
+  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす。見やすい視点も含めて、演奏画面と同じ rhythmPlayView が決める
+  const playView = React.useMemo(() => rhythmPlayView({ settings, hasSky: skyChart }), [settings, skyChart]);
+  const clearView = playView.clear;
+  const moving = playView.tilt;
+  const viewing = playView.view;
   const camera = React.useMemo(() => singularView ? singularView.camera(song?.songId) : moving || viewing
     ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing, singularView, song?.songId]);
   const singular = !!camera?.singular;
@@ -3820,7 +3822,7 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
       if (typeof rhythmApplyNotePalette === 'function') rhythmApplyNotePalette(settings.notePalette);
       if (typeof rhythmApplyNoteShape === 'function') rhythmApplyNoteShape(settings.noteShape);
       renderer = rhythmBuildCanvasRenderer();
-      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse });
+      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse, clearView });
       if (renderer.ready === false || !noteCv.getContext) throw new Error('no-renderer');
     } catch (_) { try { if (renderer) renderer.release(); } catch (__) { /* 何もしない */ } onFail(); return undefined; }
     const notes = chart.notes;
@@ -3885,7 +3887,7 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
         travel = { spawnY, judgmentY, travelPx: judgmentY - spawnY, playAreaHeight: areaRect.height, rect: { left: 0, top: 0, width: w, height: h }, noteHeight: noteH, hitY: lineRect.top + lineRect.height - areaRect.top };
         RHYTHM_JUDGMENT_LINE_Y.set((lineRect.top - areaRect.top + lineRect.height / 2) / areaRect.height);
         if (skyChart) {
-          const plane = rhythmSkyPlane(eclipse);
+          const plane = rhythmSkyPlane(eclipse, clearView);
           setSkyPlane(plane);
           skyCover = rhythmSkyCoverShape(plane);
         }
@@ -3969,16 +3971,22 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
             alpha: miss || failedTrail ? 0.34 : passedUnknown ? 0.5 : 1,
             pop: clearing ? Math.min(1, (vis - clearAt) / RHYTHM_CLEAR_FLASH_MS) : null, depthScale, brightness,
           };
-          if (skyCover && rhythmNoteIsSky(n)) skyNotes.push(n, geo, options);
-          else if (canvasHits && allowHits) groundNotes.push(n, geo, options);
+          if (skyCover && rhythmNoteIsSky(n)) {
+            // 高さの変わるスライドの、床に着いている所は、地上のノーツと同じ段で描く(見やすい視点。演奏の輪と同じ順番)
+            if (renderer.splitsSlide(n)) groundNotes.push(n, geo, { ...options, slidePart: 1 });
+            skyNotes.push(n, geo, options);
+          } else if (skyCover || (canvasHits && allowHits)) groundNotes.push(n, geo, options);
           else renderer.drawNote(n, geo, options);
         }
         // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
-        if (canvasHits && allowHits) {
-          renderer.drawHits(travel.hitY);
-          for (let i = 0; i < groundNotes.length; i += 3) renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
-          groundNotes.length = 0;
+        if (canvasHits && allowHits) renderer.drawHits(travel.hitY);
+        // 高さの変わるスライドの、床まで届く台は、地上のノーツより先に(見やすい視点。演奏の輪と同じ順番)
+        if (skyCover) for (let i = 0; i < skyNotes.length; i += 3) if (renderer.splitsSlide(skyNotes[i])) renderer.drawSlideLow(skyNotes[i], skyNotes[i + 1], { ...skyNotes[i + 2], slidePart: 2 });
+        for (let i = 0; i < groundNotes.length; i += 3) {
+          if (groundNotes[i + 2].slidePart) renderer.drawSlideLow(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
+          else renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
         }
+        groundNotes.length = 0;
         if (skyCover) {
           renderer.drawSkyCover(skyCover);
           if (canvasHits && allowHits) renderer.drawSkyHits(travel.hitY);
