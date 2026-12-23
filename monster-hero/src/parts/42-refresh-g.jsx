@@ -170,6 +170,8 @@ ${RG} [data-card-level]:disabled{opacity:1;color:#8494a6;background:#1b2735!impo
 ${RG} :is([data-card-foe-intro],[data-card-result-talk])>:first-child{-webkit-mask:linear-gradient(90deg,#000 80%,#0000);mask:linear-gradient(90deg,#000 80%,#0000)}
 @media(orientation:portrait) and (max-height:700px){${RG} [data-card-top="foe"]>.mh-scroll{gap:6px}${RG} [data-card-foe-intro]{--mh-foe-art-h:86px}${RG} [data-card-foe-intro]>div:last-child{padding:4px 0}${RG} [data-card-foe-intro]>div:last-child>div:first-child{display:none}${RG} [data-card-foe]>img{width:38px;height:38px}${RG} [data-card-foe-mydeck]{margin-bottom:0}${RG} [data-card-foe-mydeck]>div:first-child{font-size:11px}${RG} [data-card-top="foe"]>.mh-scroll>div:has(+[data-card-level-hint]){display:none}}
 @media(max-width:359px){${RG} [data-card-level]{padding:0;font-size:10px}}
+/* 568×320: 8人を1段に並べると、いちばん長い名前の字が 7px を切るので、札の間を詰めて幅を足す */
+${rgTiny('R [data-card-foe-grid]{column-gap:2px}')}
 ${rfLand(`R [data-card-foe-intro]{--mh-foe-art-h:clamp(84px,26vh,120px)}R [data-card-foe-grid]{grid-template-columns:repeat(8,minmax(0,1fr))!important}R [data-card-top="foe"]>.mh-scroll{gap:7px}`)}
 /* ==== 使うデッキを選ぶ: 石の棚に立てる ==== */
 ${RG} [data-card-deck-pick].mh-screen-shell .rg-shelf{padding-top:12px}
