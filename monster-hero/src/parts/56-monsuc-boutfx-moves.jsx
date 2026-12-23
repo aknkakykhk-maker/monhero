@@ -74,6 +74,17 @@ const msxAirBack = (c, S, q, y, z, n = 3, sp = 1, tint = '') => { for (let i = 0
 const MSX_FX_FAMILY = Object.freeze({ Mocchi: 'mocchi', Mitarashi: 'mocchi', KenshiMocchi: 'kenshi', Suezo: 'suezo', Golem: 'golem', Tiger: 'tiger', Ham: 'ham', Pixie: 'pixie', Mia: 'pixie', Pandora: 'pandora', Monol: 'monol', Oboro: 'plant', Plant: 'plant', Zan: 'zan', Ark: 'ark', Iblis: 'ark', Floriel: 'ark', Snegurochka: 'undine', Undine: 'undine', Yaobikuni: 'undine', Yggdrasil: 'yggdrasil', MelWhip: 'yggdrasil', Ghost: 'ghost', Spooky: 'ghost', Illumine: 'illumine', Dreamy: 'illumine', Kyubi: 'kyubi', Orihime: 'kyubi', Eiki: 'eiki', Melody: 'melody', Kuromy: 'kuromy' });
 const MSX_FX_MOVES = {}; // { なかま: { 技の名前: 振り付け } }
 const MSX_FX_MOVE_LOADS = {};
+// ---- 体の一部・持ち物として描いた絵を、その子の染めた色にそろえる(社長 12/23「染色したらどうなるの」→「それで」)----
+// なかまのファイルの頭で MSX_FX_DYE.golemPalm = 0 のように、絵の名前 → 染色の部位の番号(0 はじまり。MASU_COLOR_REGION_HUES と同じ順)を書く。子ごとに違う時は { Golem: 0 }。
+//   公式の絵をそのまま使う物は { src: 絵のパス }(体と同じ染め分けで染め、MSX_FX_TEX の描く関数の2つ目に渡す)。光・炎・雷・背景は書かない(染めても色を変えない)
+// 色の計算は体と同じ物(_dyedColorsOf・_recolorImageData・colorAlphaOf)。染めていない子では、何も作らず今までの絵のまま
+const MSX_FX_DYE = {};
+const msxFxDyeOn = (sp, colors, src) => { try { return _dyedColorsOf(sp, colors, src).some(Boolean); } catch (_) { return false; } };
+const msxFxDyeTex = (k, sp, colors, src) => {
+  const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (D == null || !s || D.src) return null;
+  try { const r = typeof D === 'object' ? D[sp] : D, col = Number.isInteger(r) ? _dyedColorsOf(sp, colors, src)[r] : null; if (!col) return null; const base = msxFxTex(k), top = msxFxCanvas(base.width, base.height, (x) => x.drawImage(base, 0, 0)), x = top.getContext('2d'), I = x.getImageData(0, 0, top.width, top.height); _recolorImageData(I.data, col, sp, r); x.putImageData(I, 0, 0); const b = base.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-atop'; b.globalAlpha = colorAlphaOf(col) / 100; b.drawImage(top, 0, 0); top.width = top.height = 1; return base; } catch (_) { return null; }
+};
+const msxFxDyeArt = async (k, sp, colors) => { const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (!D || !D.src || !s) return null; const im = await msxFxDyedImg(sp, D.src, colors); return im ? msxFxCanvas(s[0], s[1], (x) => s[2](x, im)) : null; };
 const msxFxMoveOf = (sp, name) => { const f = MSX_FX_MOVES[MSX_FX_FAMILY[sp]]; return f && Object.prototype.hasOwnProperty.call(f, name) ? f[name] : null; };
 // なかまのファイルが、絵の読み終わりなどを待ってほしい時に置く約束(MSX_FX_WAIT.pandora = Promise)。4秒で待つのをやめる
 const MSX_FX_WAIT = {};
