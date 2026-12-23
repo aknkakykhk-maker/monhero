@@ -208,12 +208,12 @@ function MsxBoutStage({ venue, log, frames, pos, teams, e, fx, hitMs, total, tie
   useEffect(() => { const g = eng.current; if (g) { g.resize(w, h); g.row(rowRef.current); if (wake.current) wake.current(); } });
   useEffect(() => {
     if (!sized || !cv.current) return undefined; let dead = false, raf = 0, nap = 0, live = false; const host = box.current.closest('.msa-stage') || box.current; const g = msxFxEngine(cv.current, lay.current, host, { venue, teams, log, frames, w, h, light, shake });
-    const off = () => { if (raf) cancelAnimationFrame(raf); clearTimeout(nap); raf = nap = 0; wake.current = null; if (eng.current === g) eng.current = null; g.free(); if (live) host.classList.remove('mbx-on'); live = false; }, fail = () => { off(); if (!dead && onLive) onLive(false); };
+    const off = () => { if (raf) cancelAnimationFrame(raf); clearTimeout(nap); raf = nap = 0; wake.current = null; if (eng.current === g) eng.current = null; g.free(); if (live) { host.classList.remove('mbx-on'); msxFxLiveN--; } live = false; }, fail = () => { off(); if (!dead && onLive) onLive(false); };
     const step = (T) => { raf = 0; if (dead) return; if (!g.ok()) { fail(); return; } try { g.draw(T); } catch (err) { if (typeof console !== 'undefined') console.warn('試合の演出を止めました', err); fail(); return; } next(); };
     // 描かないコマで画面を起こさない(毎秒60回起こすだけで、描くのと同じくらい重い)。行が変わった時は wake ですぐ起きる
     const next = () => { const w = g.wait(); if (w > 4) nap = setTimeout(() => { nap = 0; if (!dead) raf = requestAnimationFrame(step); }, w); else raf = requestAnimationFrame(step); };
     wake.current = () => { if (nap) { clearTimeout(nap); nap = 0; raf = requestAnimationFrame(step); } };
-    g.load().then((ok) => { if (dead) return; if (!ok) { fail(); return; } eng.current = g; g.row(rowRef.current); live = true; host.classList.add('mbx-on'); if (onLive) onLive(true); if (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP) window.__msxFx = g; raf = requestAnimationFrame(window.__MSX_BOUT_KEEP ? step : () => { raf = requestAnimationFrame(step); }); /* 画面の組み替えと、最初の1コマを同じ回に重ねない */ }).catch(() => { if (!dead) fail(); });
+    g.load().then((ok) => { if (dead) return; if (!ok) { fail(); return; } eng.current = g; g.row(rowRef.current); live = true; msxFxLiveN++; host.classList.add('mbx-on'); if (onLive) onLive(true); if (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP) window.__msxFx = g; raf = requestAnimationFrame(window.__MSX_BOUT_KEEP ? step : () => { raf = requestAnimationFrame(step); }); /* 画面の組み替えと、最初の1コマを同じ回に重ねない */ }).catch(() => { if (!dead) fail(); });
     return () => { dead = true; off(); };
   }, [venue, who, sized]);
   return <div ref={box} className="mbx" aria-hidden="true" data-mbx={venue}><style>{MSX_FX_CSS}</style><canvas ref={cv}/><div ref={lay} className="mbx-lay"/></div>;

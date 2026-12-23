@@ -75,11 +75,17 @@ const MSX_FX_FAMILY = Object.freeze({ Mocchi: 'mocchi', Mitarashi: 'mocchi', Ken
 const MSX_FX_MOVES = {}; // { なかま: { 技の名前: 振り付け } }
 const MSX_FX_MOVE_LOADS = {};
 const msxFxMoveOf = (sp, name) => { const f = MSX_FX_MOVES[MSX_FX_FAMILY[sp]]; return f && Object.prototype.hasOwnProperty.call(f, name) ? f[name] : null; };
+// なかまのファイルが、絵の読み終わりなどを待ってほしい時に置く約束(MSX_FX_WAIT.pandora = Promise)。4秒で待つのをやめる
+const MSX_FX_WAIT = {};
+// 当たりの前を延ばすms(技の行の lead。溜めの長い大技だけ・1200 まで)。新しい演出が描いている間だけ効く(56-monhero-success-arena.jsx の msaFxOf が足す)
+let msxFxLiveN = 0;
+const msxFxLeadOf = (e) => { if (!e || !(msxFxLiveN > 0 || (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true))) return 0; let v = 0; for (const f in MSX_FX_MOVES) { const r = Object.prototype.hasOwnProperty.call(MSX_FX_MOVES[f], e.name) ? MSX_FX_MOVES[f][e.name] : null; if (r && r.lead > v) v = r.lead; } return Math.min(1200, v); };
 // 読めなくても試合は続ける(下書きの組み立てで描く)
+const msxFxLoadFile = (f) => { if (!MSX_FX_MOVE_LOADS[f]) MSX_FX_MOVE_LOADS[f] = new Promise((ok) => { const s = document.createElement('script'); s.src = `data/bout-moves/${f}.js`; s.onload = () => ok(true); s.onerror = () => { delete MSX_FX_MOVE_LOADS[f]; ok(false); }; document.head.appendChild(s); }); return MSX_FX_MOVE_LOADS[f]; };
 const msxFxLoadMoves = (sp) => {
   const f = MSX_FX_FAMILY[sp]; if (!f || MSX_FX_MOVES[f] || typeof document === 'undefined') return Promise.resolve();
-  if (!MSX_FX_MOVE_LOADS[f]) MSX_FX_MOVE_LOADS[f] = new Promise((ok) => { const s = document.createElement('script'); s.src = `data/bout-moves/${f}.js`; s.onload = () => ok(); s.onerror = () => { delete MSX_FX_MOVE_LOADS[f]; ok(); }; document.head.appendChild(s); });
-  return MSX_FX_MOVE_LOADS[f];
+  // 共通の道具箱(common.js)を先に読む。なかまのファイルは、読んだその場で道具箱を使ってよい
+  return msxFxLoadFile('common').then(() => msxFxLoadFile(f)).then(() => (MSX_FX_WAIT[f] ? Promise.race([Promise.resolve(MSX_FX_WAIT[f]).catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]) : undefined));
 };
 // 腕の先の、立ち絵のままの場所
 const msxTip = (S, q) => (S.limb ? S.pt(S.hit + q, (S.limb.t[0] - 0.5) * 2, 1 - S.limb.t[1]) : S.at(S.hit + q, 'h'));
