@@ -329,7 +329,7 @@ ${TC} ${TC_SLOT}[data-slot-aimed]{background:linear-gradient(#3a120d,#2a0f0b) pa
 ${TC} ${TC_SLOT}[data-slot-assignable]{background:linear-gradient(#33290f,#241d0b) padding-box,var(--st-gold) border-box!important;box-shadow:0 0 0 2px #ffe08a}${TC} ${TC_SLOT}[data-slot-assignable][data-slot-aimed]{box-shadow:0 0 0 2px #ffe08a,0 0 0 4px #ff5a45}
 ${TC} ${TC_SLOT}[data-slot-empty]{background:#1b131199 padding-box!important;box-shadow:inset 0 0 0 1.5px #4c4843}
 ${TC} [data-tactics-attack-content]{order:1;z-index:1;flex:1 1 0;min-height:0;justify-content:flex-end!important}
-${TC} [data-tactics-attack-image]{width:var(--tc-art)!important;height:var(--tc-art)!important;margin-bottom:0}${TC} [data-tactics-ex-tap-hint]{display:none}${TC} [data-slot-index][data-tc-fx] [data-tactics-attack-image]{margin-right:16px}${TC} [data-tactics-attack-image] .object-contain[style*="width: 58px"]{width:var(--tc-art)!important;height:var(--tc-art)!important}
+${TC} [data-tactics-attack-image]{width:var(--tc-art)!important;height:var(--tc-art)!important;margin-bottom:0}${TC} [data-tactics-ex-tap-hint]{display:none}${TC} [data-slot-index][data-tc-fx] [data-tactics-attack-image]{margin-right:16px}${TC} [data-tactics-attack-image] .object-contain.mh-slot-art{width:var(--tc-art)!important;height:var(--tc-art)!important}
 ${TC} [data-slot-index][data-tactics-down] [data-tactics-attack-image]{filter:grayscale(1) brightness(.45)}
 ${TC} [data-tactics-slot-popups]{top:2px!important;bottom:102px!important}${TC} [data-slot-index]>:is([data-ex-effect-chips],.mh-stack-marks-ally){display:none}
 /* 固有技の切り替え: 左上の小さな札(押せる範囲は44px) */

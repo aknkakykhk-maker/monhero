@@ -8,7 +8,7 @@ GitHub Pages の公開物は1GBまで(このとき 1,048MB)。音楽と効果音
 | 物 | 場所 |
 | --- | --- |
 | 置き場 | 公開バケット `game-assets` の `v1/<中身の sha256 の先頭12桁>.mp3`。読むのは誰でも・書くのはサーバーの鍵だけ |
-| 写す側 | Edge Function `asset-sync`(`supabase/functions/asset-sync/`)。このリポジトリの main の `monster-hero/` だけから、`asset-manifest.json` の印・大きさと合った物だけを置く |
+| 写す側 | Edge Function `asset-sync`(`supabase/functions/asset-sync/`)。音源はこのリポジトリの main の `monster-hero/` だけから読む。一覧 `asset-manifest.json` はビルドで作る物で git に無いので、公開先のゲームから読む。一覧の印・大きさと合った物だけを置く(公開が main より遅れている間の食い違いは飛ばし、次に呼んだときに置く) |
 | 読む側 | `13-asset-source.jsx` の `MH_ASSET_NET`。音を取る口は `14-audio.jsx` の `fetchAudioBytes` と `25-asset-cache.jsx` の `fetchFile` の2つだけ |
 | 見張り | 表 `game_asset_reads`(1日の数と量)・`game_asset_state`(止め札と上限)・関数 `game_asset_report` |
 | SQL | `docs/sql/game-assets/`(00 古い名前の片づけ・01 置き場と見張り・02 定期に写す・03 直近1時間の本当の読み出し・99 戻し方) |
