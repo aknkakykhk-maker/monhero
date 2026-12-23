@@ -4187,5 +4187,5182 @@
    "license": "CC0",
    "page": "https://opengameart.org/content/thwack-sounds"
   }
+ ],
+ "ga-wing": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "ga-small": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/breath.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  }
+ ],
+ "ga-stone": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "ga-slab": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  }
+ ],
+ "ga-ghost": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "ghost-breath/ghostbreath.ogg",
+   "pack": "Ghost breath",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/ghost-breath"
+  }
+ ],
+ "g2-kiss-1": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_12.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/spit_03.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "g2-kiss-2": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_12.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/spit_03.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "g2-ray-1": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-ray-2": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-wand": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "swishes-sound-pack/swish-9.wav",
+   "pack": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/swishes-sound-pack"
+  }
+ ],
+ "h2-bless-1": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "h2-bless-2": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "h2-kiss-1": [
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_16.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "h2-kiss-2": [
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_16.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "h2-lift-1": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "h2-lift-2": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "h2-ray-1": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#4.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "h2-ray-2": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#4.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "h2-wand-1": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  }
+ ],
+ "h2-wand-2": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_hit_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  }
+ ],
+ "h2-veil-1": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "50-rpg-sound-effects/cloth4.ogg",
+   "pack": "50 RPG sound effects",
+   "author": "Kenney",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "h2-veil-2": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "50-rpg-sound-effects/cloth4.ogg",
+   "pack": "50 RPG sound effects",
+   "author": "Kenney",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "band-cloth": [
+  {
+   "file": "100-cc0-sfx/slam_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "swishes-sound-pack/swish-9.wav",
+   "pack": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/swishes-sound-pack"
+  }
+ ],
+ "ga-big": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "ga-book": [
+  {
+   "file": "50-rpg-sound-effects/bookFlip1.ogg",
+   "pack": "50 RPG sound effects",
+   "author": "Kenney",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects"
+  },
+  {
+   "file": "50-rpg-sound-effects/bookFlip2.ogg",
+   "pack": "50 RPG sound effects",
+   "author": "Kenney",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/book-page-02.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  }
+ ],
+ "ga-cloud": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_thunder_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "ga-ember": [
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fireplace-sound-loop/fire.ogg",
+   "pack": "Fireplace Sound loop",
+   "author": "pagdev",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fireplace-sound-loop"
+  }
+ ],
+ "ga-tails": [
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fireplace-sound-loop/fire.ogg",
+   "pack": "Fireplace Sound loop",
+   "author": "pagdev",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fireplace-sound-loop"
+  }
+ ],
+ "ga-static": [
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "electricity-game-sound-pack/crackleelectricityloop.wav",
+   "pack": "Electricity Game Sound Pack",
+   "author": "faxcorp",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/electricity-game-sound-pack"
+  }
+ ],
+ "ga-body": [
+  {
+   "file": "80-cc0-creature-sfx/breath.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/quiver-leather-squeeze-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "ga-eye": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "ghost-breath/ghostbreath.ogg",
+   "pack": "Ghost breath",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/ghost-breath"
+  },
+  {
+   "file": "heartbeat-sounds/heartbeat_slow_0.ogg",
+   "pack": "Heartbeat sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/heartbeat-sounds"
+  }
+ ],
+ "ga-heart": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "ga-dream": [
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "ga-leaf": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_01.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves01.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  }
+ ],
+ "ga-baton": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "ga-march": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "an-interesting-snare-drum-sound/best_snare.wav",
+   "pack": "An Interesting Snare Drum Sound",
+   "author": "Spring Spring",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/an-interesting-snare-drum-sound"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/gravel.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  }
+ ],
+ "ga-march-d": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "an-interesting-snare-drum-sound/best_snare.wav",
+   "pack": "An Interesting Snare Drum Sound",
+   "author": "Spring Spring",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/an-interesting-snare-drum-sound"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/gravel.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  }
+ ],
+ "ga-fairy": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_hit_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "ga-clock": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "g2-kiss-big": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_08.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/spit_03.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  }
+ ],
+ "g2-kiss-dual": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_12.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/spit_03.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  }
+ ],
+ "g2-kiss-low": [
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_12.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/spit_03.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "g2-kiss-water": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_08.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/spit_03.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  }
+ ],
+ "g2-ray-wide": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_hit_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-ray-holy": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-ray-soul": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "ghost-breath/ghostbreath.ogg",
+   "pack": "Ghost breath",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/ghost-breath"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#5.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-ray-leaf": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves01.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#4.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-trio-x": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-trio-y": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-trio-z": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-trio-inf": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#4.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#5.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "g2-flip": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/coinflip-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "g2-gift": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/cover-paper-tear-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "g2-baton": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "swishes-sound-pack/swish-9.wav",
+   "pack": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/swishes-sound-pack"
+  }
+ ],
+ "t2-sukui": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-harai": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/gravel.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves01.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  }
+ ],
+ "t2-wa": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-chikai": [
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-michi": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "t2-jihi": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "beach-ocean-waves/wave_04_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-mezame": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "thwack-sounds/thwack-04.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "t2-kiss-big": [
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_04.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_08.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_12.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_16.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-kiss-dual": [
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-kiss-ecl": [
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-kiss-aqua": [
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/bubble_03.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/splash_12.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/splash_14.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/water-drop-02.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/water-drop-03.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  }
+ ],
+ "t2-gift": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/cover-paper-tear-02.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-dream": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-dream-d": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "ghost-breath/ghostbreath.ogg",
+   "pack": "Ghost breath",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/ghost-breath"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-love-silk": [
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "50-rpg-sound-effects/cloth1.ogg",
+   "pack": "50 RPG sound effects",
+   "author": "Kenney",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-love-hit": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_04.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "t2-love-melo": [
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-love-tail": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/breath.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_02_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-parade-arch": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "an-interesting-snare-drum-sound/best_snare.wav",
+   "pack": "An Interesting Snare Drum Sound",
+   "author": "Spring Spring",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/an-interesting-snare-drum-sound"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "t2-parade-sweet": [
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/eat_01.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "80-cc0-creature-sfx/eat_03.ogg",
+   "pack": "80 CC0 creature SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/bite-small2.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-parade-dark": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_01.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "an-interesting-snare-drum-sound/best_snare.wav",
+   "pack": "An Interesting Snare Drum Sound",
+   "author": "Spring Spring",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/an-interesting-snare-drum-sound"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-veil-leaf": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves01.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-veil-dark": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/quiver-leather-squeeze-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
+ ],
+ "t2-telepathy": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "ghost-breath/ghostbreath.ogg",
+   "pack": "Ghost breath",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/ghost-breath"
+  }
+ ],
+ "t2-gaze": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/quiver-leather-squeeze-04.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  }
+ ],
+ "t2-nine": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  }
+ ],
+ "t2-trio-x": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "t2-trio-y": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "t2-trio-z": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "t2-trio-inf": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#1.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#2.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#4.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#5.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  }
+ ],
+ "t2-pink": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "thwack-sounds/thwack-04.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "t2-ray-wide": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_04.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_glass_hit_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "t2-ray-holy": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "fantasy-sound-effects-tinysized-sfx/arrow-feathers-01.wav",
+   "pack": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-02.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "fantasy-weapons-and-apparel-sfx-library/arrow-feathers-03.wav",
+   "pack": "Fantasy Weapons and Apparel SFX Library",
+   "author": "Vehicle",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "t2-ray-soul": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "ghost-breath/ghostbreath.ogg",
+   "pack": "Ghost breath",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/ghost-breath"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "t2-ray-leaf": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_01.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves01.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "different-steps-on-wood-stone-leaves-gravel-and-mud/leaves02.ogg",
+   "pack": "Different steps on wood, stone, leaves, gravel and mud",
+   "author": "tinyworlds",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud"
+  },
+  {
+   "file": "steam-release-sounds/steam_hisses_-_Marker_#3.ogg",
+   "pack": "Steam release sounds",
+   "author": "bart",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/steam-release-sounds"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "t2-coin": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_01.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_stones_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "50-rpg-sound-effects/handleCoins2.ogg",
+   "pack": "50 RPG sound effects",
+   "author": "Kenney",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/50-rpg-sound-effects"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "80-cc0-rpg-sfx/chain_02.ogg",
+   "pack": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-rpg-sfx"
+  },
+  {
+   "file": "80-cc0-rpg-sfx/item_coins_01.ogg",
+   "pack": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-rpg-sfx"
+  },
+  {
+   "file": "80-cc0-rpg-sfx/item_coins_03.ogg",
+   "pack": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-rpg-sfx"
+  }
+ ],
+ "t2-baton": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "an-interesting-snare-drum-sound/best_snare.wav",
+   "pack": "An Interesting Snare Drum Sound",
+   "author": "Spring Spring",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/an-interesting-snare-drum-sound"
+  }
+ ],
+ "t2-baton-l": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/paper_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_02.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/paper_04.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_03_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  }
+ ],
+ "t2-baton-d": [
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_cracking_03.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-metal-and-wood-sfx/wood_hit_02.ogg",
+   "pack": "100 CC0 metal and wood SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_02.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/plop_01.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_falling_02.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_wood_hit_03.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "beach-ocean-waves/wave_01_cc0-18363__jasinski__alkaibeach.ogg",
+   "pack": "Beach Ocean Waves",
+   "author": "qubodup",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/beach-ocean-waves"
+  },
+  {
+   "file": "rpg-sound-pack/cloth-heavy.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "file": "rpg-sound-pack/cloth.wav",
+   "pack": "RPG Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  }
  ]
 }

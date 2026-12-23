@@ -22,7 +22,7 @@
 
 ## 待っている事
 
-1. **見本6技の新しい音と、帯の音の案の返事**(動画 `tech-sounds-6-before-after.mp4`・`mochi-beam-A-new-band.mp4`。モッチ砲は社長が「A 風と息」に決め、表と部品に入れた)。よければ残りの技へ広げる(`tools/art-sources/battle-se/README.md` の「機械っぽい音の作り直し」)
+1. **広げた70技の音の返事**(動画 `tech-sounds-spread-1〜4.mp4`。見本6技・帯・モッチ砲は社長OK済み。直す時は `tools/art-sources/battle-se/monsuc-2.py`、割り当ては `monsuc-2-assign.py`)
    - 光線は、終わりの時刻の 0.15秒前から細くなって、終わりの時刻で消える(絵のコマで確かめた。`SOUND-TIMES.md` の「0.16秒で細くなる」も同じ意味)
    - エンシュツくん2 は `monsuc-table.json` を自分の部品で読むつもりでいる。**読む部品 MonsucBoutSe がもうあるので、二重に作らないよう先に相談する**
 2. 同じ人から、絵を作り込んだ技が順に届く。その技の時刻に合わせて音を直し、表 → `final.py` → `export-game.py` → 検査 → 2つの枝へ push → 返す

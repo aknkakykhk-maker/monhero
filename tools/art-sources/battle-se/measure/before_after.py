@@ -8,7 +8,7 @@ def tx(s,y,z,c,a,b):v.append(f"drawtext=expansion=none:fontfile={F}:text='{s}':x
 for i,(n,w) in enumerate(L):
     t0=t
     for k in(0,1):
-        d=2.0 if k==0 else 2.5;x=X[k][i][:int(d*SR)].copy();x[-4000:]*=np.linspace(1,0,4000);out.append(x);tx(('前の音','新しい音')[k],270,64,('0x9a94a8','0xffe08a')[k],t,t+d);t+=d
+        d=(1.45,2.0)[k];x=X[k][i][:int(d*SR)].copy();x[-4000:]*=np.linspace(1,0,4000);out.append(x);tx(('前の音','新しい音')[k],270,64,('0x9a94a8','0xffe08a')[k],t,t+d);t+=d
     tx(n,120,56,'white',t0,t);tx(w,205,28,'0xc9c4d6',t0,t);tx(f'{i+1} / {len(L)}',385,26,'0x777777',t0,t)
 y=np.concatenate(out)*10**(1.5/20);print('長さ %.1f 山 %.2f'%(len(y)/SR,np.abs(y).max()));y=np.clip(y,-1,1)
 subprocess.run(['ffmpeg','-v','error','-y','-f','lavfi','-i',f'color=0x14121c:s=720x440:r=30:d={len(y)/SR:.3f}','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-vf',','.join(v)+',format=yuv420p','-c:v','libx264','-crf','24','-preset','fast','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',OUT],input=y.astype(np.float32).tobytes(),check=True)

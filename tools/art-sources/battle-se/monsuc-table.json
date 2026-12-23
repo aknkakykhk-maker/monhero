@@ -147,7 +147,7 @@
   },
   "暗けい": {
    "go": [
-    ["gather","go-swell",0,-12]
+    ["gather","ga-body",0,-2]
    ],
    "land": [
     ["hit","hit-press-air",0,2]
@@ -1603,47 +1603,47 @@
   },
   "レイ": {
    "go": [
-    ["gather","go-beam",0,-8],
-    ["release","go-thinbeam",0,-4]
+    ["gather","ga-small",0,-7],
+    ["release","g2-ray-{n}",0,-4]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,-1]
+    ["hit","h2-ray-{n}",0,0]
    ]
   },
   "ルミナスレイ": {
    "go": [
-    ["gather","go-beam",0,-8],
-    ["release","go-thinbeam",0,-4]
+    ["gather","ga-fairy",0,-4],
+    ["release","g2-ray-wide",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,-1]
+    ["hit","t2-ray-wide",0,-1]
    ]
   },
   "セイクリッドレイ": {
    "go": [
-    ["gather","go-beam",0,-8],
-    ["release","go-thinbeam",0,-4]
+    ["gather","ga-wing",0,-5],
+    ["release","g2-ray-holy",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,-1]
+    ["hit","t2-ray-holy",0,-1]
    ]
   },
   "ソウルビーム": {
    "go": [
-    ["gather","go-beam",0,-8],
-    ["release","go-thinbeam",0,-4]
+    ["gather","ga-ghost",0,-6],
+    ["release","g2-ray-soul",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,-1]
+    ["hit","t2-ray-soul",0,-1]
    ]
   },
   "グリーンライト": {
    "go": [
-    ["gather","go-beam",0,-8],
-    ["release","go-thinbeam",0,-4]
+    ["gather","ga-leaf",0,-6],
+    ["release","g2-ray-leaf",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,-1]
+    ["hit","t2-ray-leaf",0,0]
    ]
   },
   "熱視線": {
@@ -1669,42 +1669,38 @@
   },
   "トリオビームX": {
    "go": [
-    ["gather","go-beam",0,-7],
-    ["release","go-thinbeam",0,-3]
+    ["gather","ga-slab",0,-2],
+    ["release","g2-trio-x",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,0],
-    ["hit","k-sound-{n}",0,-8]
+    ["hit","t2-trio-x",0,1]
    ]
   },
   "トリオビームY": {
    "go": [
-    ["gather","go-beam",0,-7],
-    ["release","go-thinbeam",0,-3]
+    ["gather","ga-slab",0,-3],
+    ["release","g2-trio-y",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,0],
-    ["hit","k-sound-{n}",0,-8]
+    ["hit","t2-trio-y",0,1]
    ]
   },
   "トリオビームZ": {
    "go": [
-    ["gather","go-beam",0,-7],
-    ["release","go-thinbeam",0,-3]
+    ["gather","ga-slab",0,-4],
+    ["release","g2-trio-z",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,0],
-    ["hit","k-sound-{n}",0,-8]
+    ["hit","t2-trio-z",0,0]
    ]
   },
   "トリオビーム∞": {
    "go": [
-    ["gather","go-beam",0,-7],
-    ["release","go-thinbeam",0,-3]
+    ["gather","ga-slab",0,-3],
+    ["release","g2-trio-inf",0,-5]
    ],
    "land": [
-    ["hit","k-beam-{n}",0,0],
-    ["hit","k-sound-{n}",0,-8]
+    ["hit","t2-trio-inf",0,0]
    ]
   },
   "ドクロビーム": {
@@ -1719,38 +1715,38 @@
   },
   "すてきステッキ": {
    "go": [
-    ["gather","go-swell",0,-9],
-    ["release","go-thinbeam",0,-5]
+    ["gather","ga-ghost",0,-4],
+    ["release","g2-wand",0,-5]
    ],
    "land": [
-    ["hit","hit-party",0,-2]
+    ["hit","h2-wand-{n}",0,1]
    ]
   },
   "メロディタクトライト": {
    "go": [
-    ["gather","go-swell",0,-9],
-    ["release","go-thinbeam",0,-5]
+    ["gather","ga-baton",0,-4],
+    ["release","g2-baton",0,-5]
    ],
    "land": [
-    ["hit","hit-party",0,-2]
+    ["hit","t2-baton-l",0,1]
    ]
   },
   "メロディタクト": {
    "go": [
-    ["gather","go-swell",0,-9],
-    ["release","go-thinbeam",0,-5]
+    ["gather","ga-baton",0,-4],
+    ["release","g2-baton",0,-5]
    ],
    "land": [
-    ["hit","hit-party",0,-2]
+    ["hit","t2-baton",0,2]
    ]
   },
   "ブラックノートライト": {
    "go": [
-    ["gather","go-swell",0,-9],
-    ["release","go-thinbeam",0,-5]
+    ["gather","ga-baton",0,-4],
+    ["release","g2-baton",0,-5]
    ],
    "land": [
-    ["hit","hit-party",0,-2]
+    ["hit","t2-baton-d",0,1]
    ]
   },
   "カード": {
@@ -1896,10 +1892,10 @@
   },
   "運命のコイン": {
    "go": [
-    ["release","go-toss",0,-6]
+    ["release","g2-flip",0,-5]
    ],
    "land": [
-    ["hit","hit-coin",0,1]
+    ["hit","t2-coin",0,0]
    ]
   },
   "ドクロ音符ショット": {
@@ -1912,11 +1908,10 @@
   },
   "プレゼントキッス": {
    "go": [
-    ["release","go-toss",0,-8]
+    ["release","g2-gift",0,-5]
    ],
    "land": [
-    ["hit","hit-party",0,1],
-    ["hit","k-heart-{n}",0,-5]
+    ["hit","t2-gift",0,1]
    ]
   },
   "ハトのおとしもの": {
@@ -2320,7 +2315,7 @@
   },
   "ビッグバン": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-fairy",0,0]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2328,7 +2323,7 @@
   },
   "コズミックバン": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-fairy",0,0]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2336,7 +2331,7 @@
   },
   "ツインビッグバン": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-big",0,-2]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2344,7 +2339,7 @@
   },
   "カオスビッグバン": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-big",0,-2]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2352,7 +2347,7 @@
   },
   "ノヴァコズミックバン": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-big",0,-2]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2360,7 +2355,7 @@
   },
   "カオスコズミック": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-big",0,-2]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2368,7 +2363,7 @@
   },
   "エクリプスノヴァ": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-big",0,-2]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2376,7 +2371,7 @@
   },
   "RSF": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-ghost",0,-3]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2384,7 +2379,7 @@
   },
   "アルスマグナ": {
    "go": [
-    ["gather","go-swell",0,-5]
+    ["gather","ga-book",0,-2]
    ],
    "land": [
     ["hit","hit-bigbang",0,0]
@@ -2392,11 +2387,10 @@
   },
   "ピンクバースト": {
    "go": [
-    ["gather","go-swell",0,-8]
+    ["gather","ga-baton",0,-5]
    ],
    "land": [
-    ["hit","hit-party",0,0],
-    ["hit","k-bomb-{n}",0,-8]
+    ["hit","t2-pink",0,0]
    ]
   },
   "黒音符バースト": {
@@ -2410,7 +2404,7 @@
   },
   "ワンダーブレイズ": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-ember",0,-8]
    ],
    "land": [
     ["hit","bt2:b-fire",-20,0],
@@ -2419,7 +2413,7 @@
   },
   "アルカナフレア": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-book",0,-6]
    ],
    "land": [
     ["hit","bt2:b-fire",-20,0],
@@ -2428,7 +2422,7 @@
   },
   "クリムゾンノヴァ": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-ember",0,-8]
    ],
    "land": [
     ["hit","bt2:b-fire",-20,0],
@@ -2437,7 +2431,7 @@
   },
   "クリムゾンブレイク": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-ember",0,-8]
    ],
    "land": [
     ["hit","bt2:b-fire",-20,0],
@@ -2446,7 +2440,7 @@
   },
   "灰よ還りて聖火となれ": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-ember",0,-8]
    ],
    "land": [
     ["hit","bt2:b-fire",-20,0],
@@ -2463,31 +2457,31 @@
   },
   "オーロラゲート": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-slab",0,-3]
    ],
    "land": [
-    ["hit","hit-curtain",0,0]
+    ["hit","h2-veil-{n}",0,0]
    ]
   },
   "オーロラハック": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-leaf",0,-7]
    ],
    "land": [
-    ["hit","hit-curtain",0,0]
+    ["hit","t2-veil-leaf",0,1]
    ]
   },
   "ダークオーロラ": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-dream",0,-2]
    ],
    "land": [
-    ["hit","hit-curtain",0,0]
+    ["hit","t2-veil-dark",0,1]
    ]
   },
   "ライジングブースト": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-body",0,-4]
    ],
    "land": [
     ["hit","k-blast-{n}",0,0]
@@ -2495,7 +2489,7 @@
   },
   "プラズマ": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-static",0,-5]
    ],
    "land": [
     ["hit","k-bolt-{n}",0,1]
@@ -2503,7 +2497,7 @@
   },
   "スタナーブリッツ": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-static",0,-5]
    ],
    "land": [
     ["hit","k-bolt-{n}",0,1]
@@ -2511,7 +2505,7 @@
   },
   "フォルターブリッツ": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-static",0,-5]
    ],
    "land": [
     ["hit","k-bolt-{n}",0,1]
@@ -2594,7 +2588,7 @@
   },
   "サンダー": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2603,7 +2597,7 @@
   },
   "ギガサンダー": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2613,7 +2607,7 @@
   },
   "雷撃": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2622,7 +2616,7 @@
   },
   "超雷撃": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2632,7 +2626,7 @@
   },
   "ナイトサンダー": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2641,7 +2635,7 @@
   },
   "アビスサンダー": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2651,7 +2645,7 @@
   },
   "ライトニング": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2660,7 +2654,7 @@
   },
   "ギガライトニング": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2670,7 +2664,7 @@
   },
   "ホーリーライトニング": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2679,7 +2673,7 @@
   },
   "ダークライトニング": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["gather","ga-cloud",0,-9]
    ],
    "land": [
     ["hit","bt2:b-bolt",-20,-1],
@@ -2708,24 +2702,23 @@
   },
   "サイコキネシス": {
    "go": [
-    ["gather","go-swell",0,-8]
+    ["gather","ga-stone",0,-4]
    ],
    "land": [
-    ["hit","k-mind-{n}",0,0],
-    ["hit","k-quake-{n}",0,-9]
+    ["hit","h2-lift-{n}",0,1]
    ]
   },
   "テレパシー": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-eye",0,-5]
    ],
    "land": [
-    ["hit","k-mind-{n}",0,1]
+    ["hit","t2-telepathy",0,2]
    ]
   },
   "クロノキネシス": {
    "go": [
-    ["gather","go-swell",0,-11]
+    ["gather","ga-clock",0,-3]
    ],
    "land": [
     ["hit","hit-clock",0,0]
@@ -2733,20 +2726,18 @@
   },
   "我が瞳の真理を見よ": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-eye",0,-4]
    ],
    "land": [
-    ["hit","k-mind-{n}",0,0],
-    ["hit","hit-press-air",0,-6]
+    ["hit","t2-gaze",0,1]
    ]
   },
   "九重神眼": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-tails",0,-3]
    ],
    "land": [
-    ["hit","k-mind-{n}",0,0],
-    ["hit","hit-press-air",0,-6]
+    ["hit","t2-nine",0,2]
    ]
   },
   "びっくり": {
@@ -2772,161 +2763,154 @@
   },
   "白き誓い切なる願い": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-6]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","t2-chikai",0,1]
    ]
   },
   "神光よ汚れを祓え": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-3]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","t2-harai",0,2]
    ]
   },
   "今こそ真なる目醒め": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-5]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","t2-mezame",0,1]
    ]
   },
   "導け神光の道標": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-4]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","t2-michi",0,2]
    ]
   },
   "祈れ輪廻の環よ": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-4]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","t2-wa",0,2]
    ]
   },
   "聖光よ奇跡を灯せ": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-3]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","h2-bless-{n}",0,1]
    ]
   },
   "天の慈悲よ示されよ": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-4]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","t2-jihi",0,1]
    ]
   },
   "終焉に救いを与えよ": {
    "go": [
-    ["gather","go-swell",0,-6]
+    ["gather","ga-wing",0,-4]
    ],
    "land": [
-    ["hit","hit-pray",0,1]
+    ["hit","t2-sukui",0,0]
    ]
   },
   "キッス": {
    "go": [
-    ["release","go-pop",0,-6]
+    ["release","g2-kiss-big",0,-5]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,0]
+    ["hit","t2-kiss-big",0,1]
    ]
   },
   "なげキッス": {
    "go": [
-    ["release","go-pop",0,-6]
+    ["release","g2-kiss-{n}",0,-4]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,0]
+    ["hit","h2-kiss-{n}",0,1]
    ]
   },
   "デュアルキッス": {
    "go": [
-    ["release","go-pop",0,-6]
+    ["release","g2-kiss-dual",0,-5]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,0]
+    ["hit","t2-kiss-dual",0,2]
    ]
   },
   "エクリプスキッス": {
    "go": [
-    ["release","go-pop",0,-6]
+    ["release","g2-kiss-low",0,-5]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,0]
+    ["hit","t2-kiss-ecl",0,0]
    ]
   },
   "アクアキッス": {
    "go": [
-    ["release","go-pop",0,-6]
+    ["release","g2-kiss-water",0,-5]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,-2],
-    ["hit","hit-bubble",0,-4]
+    ["hit","t2-kiss-aqua",0,0]
    ]
   },
   "ラブインパクト": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-heart",0,-3]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,1],
-    ["hit","k-body-{n}",0,-9]
+    ["hit","t2-love-hit",0,0]
    ]
   },
   "ゆうわく": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-tails",0,-3]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,1],
-    ["hit","k-body-{n}",0,-9]
+    ["hit","t2-love-tail",0,2]
    ]
   },
   "求愛": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-heart",0,-6]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,1],
-    ["hit","k-body-{n}",0,-9]
+    ["hit","t2-love-silk",0,1]
    ]
   },
   "メロメロハート": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-heart",0,-3]
    ],
    "land": [
-    ["hit","k-heart-{n}",0,1],
-    ["hit","k-body-{n}",0,-9]
+    ["hit","t2-love-melo",0,2]
    ]
   },
   "ドリームパワー": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-dream",0,-4]
    ],
    "land": [
-    ["hit","hit-curtain",0,-2],
-    ["hit","k-heart-{n}",0,-5]
+    ["hit","t2-dream",0,1]
    ]
   },
   "ダークパワー": {
    "go": [
-    ["gather","go-swell",0,-7]
+    ["gather","ga-dream",0,-2]
    ],
    "land": [
-    ["hit","hit-curtain",0,-2],
-    ["hit","k-heart-{n}",0,-5]
+    ["hit","t2-dream-d",0,0]
    ]
   },
   "歌う": {
@@ -2947,29 +2931,26 @@
   },
   "スウィートパレード": {
    "go": [
-    ["gather","go-parade",0,-5]
+    ["gather","ga-march",0,-6]
    ],
    "land": [
-    ["hit","hit-party",0,0],
-    ["hit","hit-swarm",0,-8]
+    ["hit","t2-parade-sweet",0,0]
    ]
   },
   "悪夢フィナーレ": {
    "go": [
-    ["gather","go-parade",0,-5]
+    ["gather","ga-march-d",0,-7]
    ],
    "land": [
-    ["hit","hit-party",0,0],
-    ["hit","hit-swarm",0,-8]
+    ["hit","t2-parade-dark",0,0]
    ]
   },
   "マリーランドアーチ": {
    "go": [
-    ["gather","go-parade",0,-5]
+    ["gather","ga-march",0,-6]
    ],
    "land": [
-    ["hit","hit-party",0,0],
-    ["hit","hit-swarm",0,-8]
+    ["hit","t2-parade-arch",0,1]
    ]
   },
   "ジングルベル": {
@@ -3024,7 +3005,7 @@
   },
   "煉獄九尾陣": {
    "go": [
-    ["gather","go-swell",0,-9]
+    ["gather","ga-tails",0,-7]
    ],
    "land": [
     ["hit","bt2:b-fire",-20,0],
@@ -3094,7 +3075,7 @@
   ["hit","crowd-ooh",140,-7]
  ],
  "big": [
-  ["cut","cb:cutin",0,-3]
+  ["cut","band-cloth",0,-2]
  ],
  "fin": {
   "_": "mochi = モッチ砲の3つだけ(光が大きくはじけて、筋が四方へ飛ぶ)。any = ほかの技。技の land に重ねる(会心の行は重ねない)。その時 any は land に finLandDb、mochi は critLandDb を足す。down は落ちる側の体で選ぶ",
@@ -3226,10 +3207,6 @@
   "超狐火": 0.9,
   "超狐火・星": 0.9,
   "神狐蒼火": 1.0,
-  "すてきステッキ": 2.4,
-  "メロディタクトライト": 2.4,
-  "メロディタクト": 2.4,
-  "ブラックノートライト": 2.4,
   "カード": 2.2,
   "カード・クラブ": 2.2,
   "連続カード": 2.2,
@@ -3247,9 +3224,6 @@
   "超おんば": 2.1,
   "雷撃コンボ": -0.9,
   "落雷共鳴": -0.9,
-  "スウィートパレード": 0.8,
-  "悪夢フィナーレ": 0.8,
-  "マリーランドアーチ": 0.8,
   "アビスレイド": -0.6,
   "超ガッチョ": -0.3,
   "超モッチ砲": -0.9
