@@ -220,7 +220,7 @@
 | r1223-179 | シラセくん5 | claude/news-unread-marks-20261224 | ac69032ba78b5ba7a1364b643e1b7607705b2ada | 2026-12-24 06:58 | 2026-12-24 07:37 | マージ済み | [#10682](https://github.com/aknkakykhk-maker/monhero/pull/10682) | マージ済み main 3c9a11017edb94089b504dd369f1dd58cb2adda4 |
 | r1223-192 | シラセくん5 | claude/door-no-slab-20261224 | 810256c177ef9ed80bf386485f09c86de5f17ce0 | 2026-12-24 07:40 | 2026-12-24 07:57 | マージ済み | [#10684](https://github.com/aknkakykhk-maker/monhero/pull/10684) | スタート画面の板なし。写真・文・WebKit OK 済み【急ぎ・窓口の許可で先に進める】【07:57 マージ係8: #10684 で main へ】 |
 | r1223-189 | ヘヤくん4 | claude/home-talk-mark-1224 | 4d340364605eb05d8a658ece64e7ee77b736a485 | 2026-12-24 07:47 | 2026-12-24 07:47 | 保留 | [#10685](https://github.com/aknkakykhk-maker/monhero/pull/10685) | ミハリの確認と写真のOK待ち |
-| r1223-194 | ジュンイ | claude/beat-rank-all-20261224 | 0de486a44beb6fc0a3c58170282fda7330d5515d | 2026-12-24 08:46 | 2026-12-24 08:56 | 処理中 | 未作成 | 全国ランキングに「みんな」を足す。社長の写真OK r1223-209・ミハリOK(b11a56f8+指摘の直し)。SQLを流すのは窓口 |
+| r1223-194 | ジュンイ | claude/beat-rank-all-20261224 | 0de486a44beb6fc0a3c58170282fda7330d5515d | 2026-12-24 08:46 | 2026-12-24 08:56 | 処理中 | [#10689](https://github.com/aknkakykhk-maker/monhero/pull/10689) | PR作成・CI中。社長の写真OK r1223-209・ミハリOK。マージはCI全部成功と、窓口がSQLを流した後 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
