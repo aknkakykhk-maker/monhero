@@ -91,6 +91,8 @@ ok('測った値をその場で設定へ入れる口がある',
       const rotated=await page.evaluate(()=>!!document.querySelector('[data-rhythm-rotate-frame],[data-rhythm-rotated]')
         ||/rotate\(90deg\)/.test(document.body.innerHTML));
       await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
+      // 新しいオプション(42-refresh-f-options.jsx)では、「タイミング」の石を選び、値を押して開く板の中に「実際の画面で合わせる」がある
+      if(await page.evaluate(()=>!!document.querySelector('[data-rbto]'))){await page.evaluate(()=>document.querySelector('[data-rbto-stone="timing"]')?.click());await page.waitForTimeout(200);await page.evaluate(()=>document.querySelector('.rbto-value')?.click());await page.waitForTimeout(400);}
       const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
       ok(`[${mode}] オプションから「実際の画面で合わせる」を開ける`,opened);
       if(!opened){await page.close();continue;}
