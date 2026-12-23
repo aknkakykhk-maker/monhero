@@ -119,7 +119,7 @@ fam('illumine','''
 クリムゾンノヴァ = cradle:heart fire-in@-2>60 | release:hover@0 fire-s@-3 | feed:gather-l*1.1 | hit:fire*.9 hum-quake@-2 | mid#1:fire*.8 quake@-3 | dive:drop-in*3.4 | collapse:shrink*2.2 suck*2.2@-2 | last:x-ill-nova | fall:thud-l@-5
 おもちゃの爆弾 = wind:windup^1.06 | walk:squeak*.85^1.06 tick@-3 | look:squeak*1.4 | hit:pop*.7 boom*1.3@-3 | last:firework*1.1 pop@-1 | spark#1-2:firework*1.2^1.1 | land:thud*1.1@-2
 ミラージュクロウ = split:vanish vanish*1.15@-2>90 vanish*1.3@-2>180 | ring:swing-l@-2 petals@1 | hit:claw*1.12 | mid#1-5:claw*1.06^.97@-1 | vanish:petals@2 vanish@-1 | shadow:dark-in*.9@1 | sweep:swing-xl*2@1 | last:x-ill-claw | fall:thud-l@-5
-レクイエムエンド = white:ripple*.8 hover@0 | leap:leap-l*1.1@-5 | draw:bow-draw*.75@-1 gather-l*.9@-6 birds*1.2@-5>60 | pulse:heart*.95^.93@-1 suck*2^.93@-7 | pulse#2:stretch*.7@-5 | hit:x-ill-arrow | bell#1-2:bell-low*1^.92@-3 | close:crack*.9@0 | last:x-ill-requiem | fall:thud-l@-6
+レクイエムエンド = white:ripple*.8@-3 | leap:leap-l*1.1@-5 | draw:gather-l*.75@-5 birds*1.2@-7>60 | pulse#0:heart*1@-5 suck*1.9@-10 | pulse#1:heart*.94@-3 suck*1.8@-9 | pulse#2:heart*.88@-1 suck*1.7@-7 | pulse#3:heart*.82@1 suck*1.6@-6 | shrink:shrink*1.1@1 | arrow:light-on*.7@-2 bow-draw*1.05@1 stretch*1.2@-7 | hit:x-ill-arrow | tear:cut-open*.7@-5 paper*.55@-4 | last:x-ill-end | fall:thud-l@-6
 ''')
 fam('eiki','''
 桜牙 = twirl:flip petals@0 | dive:dash*1.4 | hit:cut-m*1.15 | last:bite*.95 cut-open@-1 | melt:petals@2
