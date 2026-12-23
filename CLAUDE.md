@@ -65,7 +65,7 @@ node tools/ctx.js rules <語>            関係するルールの節だけを読
 `monster-hero/data/changelog.js` と `monster-hero/data/help.js`。日時は実時刻(`TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'`)。
 プレイヤー向けの文で書き(`player-words-check.js`)、敵の数字・まだ出ていない敵は書かない(ネタバレ)。
 画面に出す名前は正式名称(音ゲーは「モンヒロビート」。「モンビー」はキャラクターの会話だけ)。
-通常プレイに現れない変更(`DEBUG_SETTINGS` 配下・道具)は、どちらにも載せない。
+通常プレイに現れない変更(`DEBUG_SETTINGS` 配下・道具)と、誰も気づかない直しは載せない(後者は理由をPRに1行)。出し方の5つはスキル§0。
 
 ### ⑥ ビルドと検査を通す
 
