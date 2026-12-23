@@ -56,7 +56,7 @@ const CLOCK = () => {
     await Promise.all(w); for (const e of vids.keys()) if (e.isConnected) e.dispatchEvent(new Event('timeupdate')); };
   const tick = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   // 動画に出さない字を隠す(版の日付と番号・敵の体力の数字・協力戦の体力)。絵や動きは変えない
-  const css0 = () => { if (document.getElementById('__promo') || !document.head) return; const e = document.createElement('style'); e.id = '__promo'; e.textContent = '.bd-ver,.mhb-ver,.mh-title-build{visibility:hidden!important}'; document.head.append(e); };
+  const css0 = () => { if (document.getElementById('__promo') || !document.head) return; const e = document.createElement('style'); e.id = '__promo'; e.textContent = '[data-atsutool-entry],.bd-ver,.mhb-ver,.mh-title-build{visibility:hidden!important}'; document.head.append(e); };
   const clean = () => { css0(); if (!document.body) return; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const x = n.nodeValue; if (!x || x.length > 40) continue;
     if (/^99\+$/.test(x.trim())) { n.parentElement.style.visibility = 'hidden'; continue; }   // お知らせの未読の印(まっさらな保存なので、いつも 99+ になる)
     if (/^開催中|〜12\/31|~12\/31/.test(x)) { n.parentElement.style.visibility = 'hidden'; continue; }

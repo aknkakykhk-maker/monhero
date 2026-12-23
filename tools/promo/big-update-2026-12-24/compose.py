@@ -63,7 +63,8 @@ def shot_image(s, t):
     z0, z1 = o.get('zoom', (1, 1)); z = z0 + (z1 - z0) * (smooth(u) if o.get('zs') else min(1, max(0, u)));
     if 'punch' in o: z *= 1 + o['punch'] * math.exp(-max(0, t - st) * 9)
     c = o.get('c', (.5, .5))
-    if im.width > im.height: a, b = o.get('w', (1, 1)); k = ease((t - st) / o.get('wd', .35)); f = a + (b - a) * k; im = wide(im, f / z, c[0], o.get('wy', .5), o.get('y', 930))
+    if o.get('rot'): im = im.transpose(Image.ROTATE_270); im = im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)   # 横画面(16:9)の全部を、右へ90度回して縦いっぱいに。スマホを左へ倒すと、ちょうど横画面で見える
+    elif im.width > im.height: a, b = o.get('w', (1, 1)); k = ease((t - st) / o.get('wd', .35)); f = a + (b - a) * k; im = wide(im, f / z, c[0], o.get('wy', .5), o.get('y', 930))
     else: im = crop(im, z, *c)
     if o.get('frame'):
         b = frame_base(o['frame']).copy(); w, h = FR['w'], FR['h']; b.paste(im.resize((w, h), Image.LANCZOS), (FR['x'], FR['y']), round_mask(w, h, 26)); im = b
@@ -101,6 +102,8 @@ def render(fi):
         elif tr == 'zoomin': im = Image.blend(crop(prev, 1 + .5 * p), crop(im, 1.25 - .25 * ease(p)), smooth(p * 1.3))
     for st, ln, name, y, how in TL['texts']:
         if not (st <= t < st + ln): continue
+        side = how.startswith('rot:'); how = how[4:] if side else how   # rot: … 回した演奏に合わせて字も回す(y は横画面での上端)
+        if side: im = im.transpose(Image.ROTATE_90)
         a = still(f'text/{name}.png'); q = t - st; e = st + ln - t; out = min(1, e / .16); al = out; dx = dy = 0; g = a
         if how == 'wipe': w = int(a.width * ease(q / .32)); g = a.crop((0, 0, max(1, w), a.height))
         elif how == 'rise': al = min(out, q / .18); dy = int(46 * (1 - ease(q / .3)))
@@ -110,7 +113,8 @@ def render(fi):
         elif how == 'open': h = max(1, int(a.height * ease(q / .28))); g = a.crop((0, (a.height - h) // 2, a.width, (a.height - h) // 2 + h)); dy = (a.height - h) // 2
         elif how == 'keep': al = min(1, q / .25)
         if al < .999: g = g.copy(); g.putalpha(g.getchannel('A').point(lambda v, al=al: int(v * al)))
-        im.paste(g, ((W - a.width) // 2 + dx, y + dy), g)
+        im.paste(g, ((im.width - a.width) // 2 + dx, y + dy), g)
+        if side: im = im.transpose(Image.ROTATE_270)
     return im.tobytes()
 
 def init(cfg, root, bout):
