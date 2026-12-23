@@ -236,5 +236,18 @@ R .mh-game-over-screen>.mh-scroll{grid-area:1/2/-1/3;height:100%}
 R [data-level-rank-empty]{gap:4px;padding:0}
 R [data-level-rank-empty]>img{max-height:104px!important}`, 520)}
 @media(orientation:landscape) and (max-height:340px){${RF_H} [data-level-rank-empty]>img{max-height:58px!important}}
+/* 種族えらびの右の列だけ、下へ8pxずれないように(縦積みのすき間が2列でも効いていた) */
+${RF_H} [data-species-list]>*{margin-top:0!important}
+${rgTiny(`/* 1番小さい横のモード・難易度の札: 名前を全部見せて、決めるボタンまで画面に入れる。モードの特徴3行は「?説明」で読める */
+R .mhbs-screen .mhbt-tile .mhbt-name.mhbt-name{font-size:16px;padding:4px 6px 5px}
+R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score.mhbt-score{padding-inline:3px}
+R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score.mhbt-score b{font-size:18px}
+R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score small{display:block;font-size:9px;line-height:1.25;white-space:normal;text-wrap:balance;word-break:keep-all}
+R .mhbs-screen [data-battle-mode].mhbt-tile>.mhbt-feats{display:none}
+R .mhbs-screen [data-battle-mode].mhbt-tile>div:last-child{grid-row:1/span 4;padding-top:6px}
+R .mhbs-screen .mhbt-tile .mhbt-go.mhbt-go{font-size:14px;padding-inline:4px}
+R .mhbs-screen .mhbt-tile .mhbt-pb.mhbt-pb{font-size:10px;padding-inline:3px}
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-note.mhbt-note{display:none}
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-reward{padding-block:3px;min-height:0}`)}
 `;
 };
