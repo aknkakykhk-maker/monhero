@@ -1953,7 +1953,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
      <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
       <div className="msa-cam" ref={camRef} data-msa-cam>
       <div className="msa-pan" style={{ transform: `translateX(${Math.round(panX)}px)` }} data-msa-pan>
-      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout ? <MsxBoutScene venue={bout} still={reduce}/> : null}</div>
+      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide && !bout ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout ? <MsxBoutScene venue={bout} still={reduce} zoom={bgZoom}/> : null}</div>
       {e.ev === 'tech' && !reduce && rkFx.bg && fx.cut > 0 && <MsaRankBg key={`rb-${pos}`} kind={e.kind} at={fx.cut}/>}
       <div className="msa-floor" aria-hidden="true"/>
       {spots.map(([a, b], d) => <React.Fragment key={d}><i className={`msa-spot ${d === f.d ? 'on' : ''}`} style={{ left: `${a * 100}%` }}/><i className={`msa-spot ${d === f.d ? 'on lb' : ''}`} data-n={AMBW_DIST[d]} style={{ left: `${b * 100}%` }}/></React.Fragment>)}
