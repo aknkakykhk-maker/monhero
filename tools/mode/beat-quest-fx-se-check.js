@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// ビートクエストの戦いの音(39-beat-quest-fx-se.jsx)の表を見張る: 鳴らす音のファイルが全部ある・当たりの種類に抜けが無い・当たりの前後の時刻・
+// 使わない音が残っていない・出どころ(CC0)の控えがある・公開の印が切の間は事前ダウンロードに載らない。
+//   node tools/mode/beat-quest-fx-se-check.js
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '..', '..'), P = path.join(ROOT, 'monster-hero');
+const read = (f) => fs.readFileSync(path.join(P, 'src/parts', f), 'utf8');
+let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: ${n}${v ? '' : ' — ' + more}`); if (!v) ng++; };
+const src = read('39-beat-quest-fx-se.jsx'), X = vm.runInNewContext(`${src}\n;({ BEAT_QUEST_SE, beatQuestSeFile, beatQuestSeHit, beatQuestFxSe })`, { Math, Object, Set });
+const imp = read('24-battle-fx-boost-impact.jsx'), W = vm.runInNewContext(`(${imp.match(/const BATTLE_FX_BOOST_WHAT = Object\.freeze\((\{[\s\S]*?\n\})\);/)[1]})`);
+const kinds = new Set([...W.words.map((w) => w[1]).filter(Boolean), ...Object.values(W.act).map((a) => a[0])]), E = X.BEAT_QUEST_SE.elem;
+const miss = [...kinds].filter((k) => X.BEAT_QUEST_SE.kind[k] == null && !E[k]);
+ok(`技の演出の当たり ${kinds.size}種類に、全部音がある`, kinds.size > 20 && !miss.length, miss.join());
+const used = new Set([X.beatQuestSeFile('boss-rise'), X.beatQuestSeFile('boss-slam')]), late = [], many = [], bits = Object.keys(X.BEAT_QUEST_SE.bits);
+for (const k of kinds) for (const lv of [0, 1, 2, 3]) for (const n of [1, 2]) for (const [ally, all, crit, ko] of [[true, false, false, false], [true, false, true, true], [false, true, false, false]]) {
+  const r = X.beatQuestFxSe({ heard: [[100, 'audio/a.mp3', 1], [600, 'audio/b.mp3', 1]], what: { k, bits: [bits[(lv + n) % bits.length]] }, lv, ally, all, crit, ko, hit: 600, boom: 1070, hits: [0, 120], n });
+  r.list.forEach(([, s]) => used.add(s)); if (r.pre.length !== 1 || !r.list.some(([t]) => t === 600) || (lv === 3) !== (r.hush === 530)) late.push(k + lv); if (r.list.length > 13) many.push(`${k}${r.list.length}`);
+}
+bits.forEach((b) => used.add(X.beatQuestSeFile(`bit-${X.BEAT_QUEST_SE.bits[b]}`)));
+const none = [...used].filter((s) => !fs.existsSync(path.join(P, s))), have = fs.readdirSync(path.join(P, 'audio')).filter((f) => f.startsWith('se-bq-')).map((f) => `audio/${f}`);
+ok(`鳴らす音 ${used.size}本のファイルが全部ある`, !none.length, none.join());
+ok('使わない音が残っていない', have.every((f) => used.has(f)), have.filter((f) => !used.has(f)).join());
+ok('当たりの瞬間に鳴る・当たる前の音だけを残す・見せ場は70ms前に静まる', !late.length, late.slice(0, 5).join());
+ok('1手に予約する音は13本まで', !many.length, many.slice(0, 5).join());
+const J = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/art-sources/battle-se/beatquest', f), 'utf8')), S = { ...J('layers-sources.json'), ...J('sources.json') };
+const bad = have.map((f) => f.slice('audio/se-bq-'.length, -4)).filter((n) => S[n] && [].concat(S[n]).some((x) => x && x.license && x.license !== 'CC0'));
+ok('録音の出どころは CC0 だけ', Object.keys(S).length > 20 && !bad.length, bad.join());
+const { buildManifest } = require('../build-asset-manifest.js'), L = (v) => Object.keys(buildManifest({ beatQuest: v }).manifest.files).filter((f) => /se-bq-/.test(f)).length;
+ok('公開の印が切の間は事前ダウンロードに載らず、入で全部載る', L(false) === 0 && L(true) === have.length, `${L(false)} / ${L(true)}`);
+console.log(ng ? `\n${ng}件のNGがあります` : '\nすべてOK'); process.exit(ng ? 1 : 0);

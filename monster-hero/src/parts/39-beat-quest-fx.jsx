@@ -174,7 +174,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   if (ko) beatQuestFxKo({ foeImg, root, move, hit, boom });
   // 数字と「CRITICAL!」「パーフェクト!」: 当たった瞬間に大きく出て、弾んで止まる(scale だけを動かし、置き場所の transform には触れない)
   const pop = (num, len = 3) => { const z = Math.min([1.35, 1.5, 1.65, 1.7][ally ? tier : 2], len > 3 ? 1.22 : 9); move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.36, easing: 'ease-out' }, { opacity: 1, scale: '1.12', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: unique ? 340 : 260, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(root.querySelector('.critlbl'), [{ opacity: 0, scale: '1.8', translate: '-20px 0' }, { opacity: 1, scale: '.92', translate: '0 0', offset: 0.5 }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
-  return { pop, hit, end, tier, anims, se: se.map(([t, src, g]) => [t, src, Math.max(-14, 20 * Math.log10(Math.min(1.4, g)))]), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
+  return { pop, hit, end, tier, anims, se: beatQuestFxSe({ heard: se, what, lv: ally ? tier : all ? 2 : 1, ally, all, crit: wantCrit, ko, hit, boom, hits, n: 1 + (G.seq % 2) }), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
 };
 // とどめ: 最後の一撃 → 止まって震える → 砕ける(絵は同じ面に描く)→「撃破!」が大きく出る。白い全画面の点滅は使わない(光るのは敵の体だけ)
 const beatQuestFxKo = ({ foeImg, root, move, hit, boom }) => {
