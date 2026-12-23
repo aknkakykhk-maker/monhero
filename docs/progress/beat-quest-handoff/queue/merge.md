@@ -209,6 +209,7 @@
 | beat-sky-hold-glow-1223 | ミトオシくん2 | claude/beat-sky-hold-glow-1223 | 871d46529728621758845d09257a8bf183953c29 | 2026-12-23 06:57 | 2026-12-23 09:57 | マージ済み | [#10614](https://github.com/aknkakykhk-maker/monhero/pull/10614) | PR作成・CI待ち・緑になったらマージ係9へ【09:57 マージ係9: main に入ったのを確かめて片づけ】 |
 | no-prod-supabase-1223 | シクミくん2 | claude/no-prod-supabase-1222 | 1ce57f55de1fb7d33e7845325cb7a50293a2e507 | 2026-12-23 06:44 | 2026-12-23 07:22 | 準備済み | [#10479](https://github.com/aknkakykhk-maker/monhero/pull/10479) | CI 全部成功(#10600 を取り込み済み)。検査から本番の Supabase へ通信を出さない。公開の部分は触らない |
 | red-rework-20261223 | シクミくん3 | claude/red-rework-20261223 | cd4f5a7d58b5c72c05b0d22d14cdbb4ae0dc04c9 | 2026-12-23 07:24 | 2026-12-23 09:57 | マージ済み | [#10612](https://github.com/aknkakykhk-maker/monhero/pull/10612) | ミハリ2の中身OK済み。CI 6件成功(cd4f5a7d)。main の取り込みだけなら見直し不要。検査の門を変えるので、まとめずに単独が望ましい【09:57 マージ係9: main に入ったのを確かめて片づけ】 |
+| casebook-through-1223 | ヨミカエシくん | claude/casebook-through-20261223 | 60230875bf8be6a79d28c9cc63be5c7e8eed95e5 | 2026-12-23 10:09 | 2026-12-23 10:09 | 準備済み | 未作成 | 見た結末を初めから通しで見る。写真のOKとミハリ待ち(--no-merge) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
