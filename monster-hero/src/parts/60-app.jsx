@@ -25354,7 +25354,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>}
               footer={<div className="flex gap-2 shrink-0">
                 <button onClick={closeDyePicker} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
-                <button onClick={()=>{ const look = { baseId:masu.baseId, src:dyeSrc, name:masu.name, before:curColors, after:dyePreviewColors }; useDyeItem(masu.id, dyePreviewColors, dyeForm).then(ok=>{ if (ok && homeRefreshOn()) setDyeDone(look); }); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
+                <button onClick={()=>{ const look = { baseId:masu.baseId, src:dyeSrc, name:masu.name, before:curColors, after:dyePreviewColors }; if (homeRefreshOn()) riteDyeSoon.until = Date.now() + 5000; useDyeItem(masu.id, dyePreviewColors, dyeForm).then(ok=>{ if (ok && homeRefreshOn()) setDyeDone(look); else riteDyeSoon.until = 0; }); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
               </div>}/>
           );
         })()}

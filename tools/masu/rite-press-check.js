@@ -56,7 +56,7 @@ const run = async (port, name, times, up = false) => {
     if (!(await tap(k.hit, times, !!k.last))) throw new Error(`${name}: 決めるボタンが無い`);
     if (k.rite || up) await page.waitForSelector('.mh-rite[data-ready]', { timeout: 8000 }); else await page.waitForTimeout(k.wait || 500);
     // 上がる回は、儀式が画面にある間をずっと見る(寄付の儀式は1.5秒で自分で終わるので、決まった時刻に1回見るのでは外れる)
-    const over = !up ? false : await page.evaluate(async () => { const t0 = performance.now(); let hit = false; while (document.querySelector('.mh-rite') && performance.now() - t0 < 1200) { if (document.querySelector('[data-reward-fx="happy"]')) hit = true; await new Promise((f) => setTimeout(f, 30)); } return hit; });
+    const during = !up ? null : await page.evaluate(async () => { const t0 = performance.now(); let hit = false, se = window.__se.slice(); while (document.querySelector('.mh-rite') && performance.now() - t0 < 1200) { if (document.querySelector('[data-reward-fx="happy"]')) hit = true; se = window.__se.slice(); await new Promise((f) => setTimeout(f, 30)); } return { hit, se }; }); // 音も、儀式が画面にある間の分だけを数える(寄付はすぐ終わるので、重い台では終わった後の札の音まで数えていた)
     const mid = await read(), sound = await page.evaluate(() => window.__se.slice()); let closed = true;
     // 白い影が、元の絵と同じ大きさ・位置に重なるか(絵ごとの調整を写し忘れると、小さくずれる)
     const white = !k.rite || k.plain ? null : await page.evaluate(() => { const c = document.querySelector('.mh-rite canvas[data-white]'), q0 = c && c.parentElement.previousElementSibling, a = q0 && (q0.matches('img') ? q0 : q0.querySelector('img,canvas')); if (!c || !a) return 999; const p = c.getBoundingClientRect(), q = a.getBoundingClientRect(); return Math.max(Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.width - q.width), Math.abs(p.height - q.height)); });
@@ -65,7 +65,7 @@ const run = async (port, name, times, up = false) => {
     const must = async (skip) => { const got = await press(skip); if (got === 'late') { if (up) return; throw new Error(LATE); } if (got !== 'ok') throw new Error(`演出の上に別の物が重なっていて押せない(${got})`); }; // 上がる回は、長く見たあとなので、終わっていてもよい
     if (k.rite) { if (!k.plain) await page.waitForTimeout(300); await must(!up); await page.waitForTimeout(150); if (k.close) await tap(k.close); else await must(false); await page.waitForTimeout(400); closed = await page.evaluate(() => !document.querySelector('.mh-rite')); }
     const later = !up ? null : await page.waitForSelector('[data-reward-fx="happy"]', { timeout: 8000 }).then(() => true, () => false);
-    await page.waitForTimeout(400); return { over, later, before, white, mid, sound, after: await read(), closed, errors, still: k.rite || k.wait ? await idle() : null };
+    await page.waitForTimeout(400); return { over: !!during && during.hit, later, before, white, mid, sound: during ? during.se : sound, after: await read(), closed, errors, still: k.rite || k.wait ? await idle() : null };
   } finally { await s.close().catch(() => {}); fs.rmSync(out, { recursive: true, force: true }); }
 };
 (async () => {

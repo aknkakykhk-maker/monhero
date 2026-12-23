@@ -210,13 +210,14 @@ const RefreshSpinDisc = ({ size = 220, tone = 'blue', ms = 1100, turns = 3, easi
 // ==== 染色が決まった時 ====
 // 色の帯が足もとから体のまわりを回って上り、通った所から新しい色になる。保存が済んだあとに出す(見せるだけ)。どこを押しても最後の形へ飛ぶ
 //   before / after = 部位ごとの色。どちらも、その姿の絵(src)に合わせた形で受け取る
+const riteDyeSoon = { until: 0 }; // 「この色に染める」を押してから、演出が画面に出るまでの目印(出たら 0 に戻す。出なかった時の逃げ道は5秒)。仲良し度のLvがちょうど上がっても、札を演出の後に回すため(44-growth-fx.jsx)
 const RITE_DYE_T = { rise: 260, top: 1120, ready: 1420, end: 1900 };
 const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   const shown = _dyedColorsOf(baseId, after, src), was = _dyedColorsOf(baseId, before, src), count = dyeRegionCountForArt(baseId, src), rows = Array.from({ length: count }, (_, i) => shown[i] || null);
   const art = (colors) => (isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors);
   useEffect(() => {
-    const el = host.current, q = (n) => el.querySelector(`[data-rite="${n}"]`), W = el.offsetWidth, H = el.offsetHeight, wide = W > H, DP = Math.min(1.25, window.devicePixelRatio || 1), T = RITE_DYE_T; // 光とにじみなので、細かさは控えめでよい
+    riteDyeSoon.until = 0; const el = host.current, q = (n) => el.querySelector(`[data-rite="${n}"]`), W = el.offsetWidth, H = el.offsetHeight, wide = W > H, DP = Math.min(1.25, window.devicePixelRatio || 1), T = RITE_DYE_T; // 光とにじみなので、細かさは控えめでよい
     // 帯の色 = 今回変えた部位の色(元の色へ戻した部位は、うすい金)。色が多くても3本まで
     const diff = rows.map((c, i) => [c, was[i] || null]).filter(([a, b]) => a !== b).map(([a]) => (a ? getColorSwatchHex(a) : '#ffe9b0')), inks = [...new Set(diff.length ? diff : rows.filter(Boolean).map(getColorSwatchHex))].slice(0, 3); if (!inks.length) inks.push('#ffe9b0');
     const top = parseFloat(getComputedStyle(el).paddingTop) || 0, area = wide ? H : H - q('result').offsetHeight - 8, X = wide ? W * .27 : W / 2, mh = wide ? Math.min(area * .78, W * .46) : Math.min(area * .66, W * .88), low = wide ? H * .92 : area - Math.max(8, area * .05), s = Math.max(mh / 1.45 / RITE_DISC.rim, Math.min(W * .00146, low / 950)), feet = Math.min(low, 950 * s); // 絵の上の端が、画面の上に空きを作らない大きさにする
