@@ -283,7 +283,36 @@ const SCAN = () => {
       const opened = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /お知らせ|更新情報|更新履歴/.test(x.innerText || x.getAttribute('aria-label') || '')); if (!b) return false; b.click(); return true; });
       await page.waitForTimeout(1500);
       if (opened && await page.locator('[data-changelog-list]').count()) {
-        const n = await page.evaluate(() => {
+        // 新しいお知らせの画面(公開の印 homeRefresh)は article を使わず、説明は1件ずつしか開かない。畳んだ行を開き、1件ずつ開いて同じ日の範囲を測る
+        const board = await page.locator('[data-news-board]').count() > 0;
+        const readBoard = async () => {
+          const label = `${vp.label} 更新履歴`;
+          const r = await page.evaluate(async (l) => {
+            const wait = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
+            const dates = new Map([...changelogEntriesOfTab('update')].map((e) => [e.id, String(e.date)])), done = new Set(), out = { n: 0, texts: 0, issues: [] };
+            for (let turn = 0; turn < 200; turn++) {
+              document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach((b) => b.click()); await wait();
+              const next = [...document.querySelectorAll('[data-changelog-list] [data-news-id]')].map((e) => e.dataset.newsId).filter((id) => !done.has(id));
+              for (const id of next) {
+                done.add(id); if ((dates.get(id) || '') < '2026-11-27') continue;
+                const find = () => document.querySelector(`[data-changelog-list] [data-news-id="${CSS.escape(id)}"]`);
+                if (find().dataset.changelogOpen !== '1') { find().querySelector('[data-changelog-toggle]').click(); await wait(); }
+                const el = find(); if (!el || !el.querySelector('[data-changelog-detail]')) { out.issues.push(`${l}: 項目を開けない(${id})`); continue; }
+                el.setAttribute('data-nv-scan', ''); const s = window.__nvScan('[data-news-id][data-nv-scan]', l); el.removeAttribute('data-nv-scan');
+                out.n++; out.texts += s.texts; out.issues.push(...s.issues);
+              }
+              const more = document.querySelector('[data-news-more]'), last = [...document.querySelectorAll('[data-changelog-day]')].pop();
+              if (!more || (last && last.dataset.changelogDay < '2026-11-27')) break;
+              more.scrollIntoView(); await new Promise((d) => setTimeout(d, 120));
+            }
+            return out;
+          }, label);
+          total.texts += r.texts; total.issues.push(...r.issues);
+          byScreen['更新履歴'] = byScreen['更新履歴'] || { texts: 0, issues: 0 };
+          byScreen['更新履歴'].texts += r.texts; byScreen['更新履歴'].issues += r.issues.length;
+          return r.n;
+        };
+        const n = board ? await readBoard() : await page.evaluate(() => {
           let k = 0;
           for (const a of document.querySelectorAll('[data-changelog-list] article')) {
             if (!/2026[-/.]11[-/.](2[7-9]|30)|2026[-/.]12|11\/(2[7-9]|30)|11月(2[7-9]|30)日/.test(a.innerText)) continue;
@@ -293,9 +322,8 @@ const SCAN = () => {
           return k;
         });
         await page.waitForTimeout(1200);
-        const r = await scan('[data-changelog-list] article[data-nv-scan]', '更新履歴');
-        if (!n) console.log(`… ${vp.label}: 更新履歴に 11/27 以降の項目が見つからない`);
-        void r;
+        if (!board) await scan('[data-changelog-list] article[data-nv-scan]', '更新履歴');
+        check(`${vp.label}: 更新履歴の 11/27 以降の項目を開いて測れた`, n > 0, `${n}件`);
         await page.evaluate(() => { document.querySelector('button[aria-label="閉じる"], button[aria-label="戻る"]')?.click(); });
         await page.waitForTimeout(800);
       } else console.log(`… ${vp.label}: 更新履歴を開けなかった`);
@@ -318,6 +346,8 @@ const SCAN = () => {
         }, [cat, title]);
         if (ok === 'cat') { await page.waitForTimeout(600); await page.evaluate((t) => { const b = [...document.querySelectorAll('[data-mh-help] button')].find((x) => (x.innerText || '').includes(t)); if (b) b.click(); }, title); }
         await page.waitForTimeout(900);
+        // 新しい見た目では長い説明が「続き」に畳まれるので、開いてから全部の文を測る
+        await page.evaluate(() => document.querySelectorAll('[data-mh-help] details:not([open])').forEach((d) => { d.open = true; }));
         if (ok) { await scan('[data-mh-help]', 'ヘルプ'); helpSeen++; }
         // 一覧へ戻る
         for (let i = 0; i < 2; i++) { await page.evaluate(() => document.querySelector('[data-mh-help-back]')?.click()); await page.waitForTimeout(400); }
