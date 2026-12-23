@@ -135,10 +135,12 @@ const BattleFxBoostName = ({ text, place, foe = false }) => {
   return <div ref={ref} data-boost-name className="absolute whitespace-nowrap font-black text-white" style={{ transform: 'translateX(-50%)', padding: `0 ${V.pad}px`, letterSpacing: '.04em', WebkitTextStroke: `.28em ${V.edge}`, paintOrder: 'stroke', background: `linear-gradient(90deg,transparent,${V.ground} 22%,${V.ground} 78%,transparent)` }}>{text}</div>;
 };
 
+// 真なら、強化した演出はタクティクス系の戦いだけ。カードバトル(チャレンジ・プロ・クイックなど)では描く面を作らず、どの技も今までの演出のまま進む(メモリを今の本番のままにするための控え)
+const BATTLE_FX_BOOST_TACTICS_ONLY = true;
 // tactics = タクティクス系の戦いか。敵の攻撃の強化・必殺技の映像・EXスキルのカットインはタクティクス系だけなので、ほかの戦いではその用意(絵・音・染めた立ち絵)をしない
 const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = null, slots, hand, enemyArt = '', load = 'RICH', eco = false }) => {
   const boxRef = React.useRef(null), shadeRef = React.useRef(null), underRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
-  const usable = BATTLE_FX_BOOST.usable({ load, eco }), foeId = tactics ? foeKey : null;
+  const usable = (tactics || !BATTLE_FX_BOOST_TACTICS_ONLY || window.__mhBattleFxBoostCard === true) && BATTLE_FX_BOOST.usable({ load, eco }), foeId = tactics ? foeKey : null;
 
 
   // 開く・手放す。軽さの設定を途中で変えたときも、ここで手放す
