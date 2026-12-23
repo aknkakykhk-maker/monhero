@@ -86,5 +86,4 @@ T['_']=T['_'].split(' / mid')[0].replace('multi 続けて当たる所それぞ�
 json.dump(T,open(TP,'w'),ensure_ascii=False,indent=1)
 s=open(TP).read();s=re.sub(r'\[\s+("[^"\[\]]+"),\s+("[^"\[\]]+"),\s+(-?\d+),\s+(-?\d+)\s+\]',r'[\1,\2,\3,\4]',s);open(TP,'w').write(s);json.loads(s)
 N=set(a[1] for e in out.values() for a in e['go']+e['land']);print(len(out),'技 / 使う音',len(N))
-json.dump(sorted(N),open('/tmp/claude-0/s/687832194116/scratchpad/ms/used.json','w'))
 print('使わなかった規則',[x[0] for x in RULE if not any(r['what'].startswith(x[0]) for r in L)])
