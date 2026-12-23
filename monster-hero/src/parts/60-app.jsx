@@ -2688,6 +2688,7 @@ function MonsterHeroGame() {
   const [detailTrainingMasuId, setDetailTrainingMasuId] = useState(null); // 詳細から対象を引き継いで使うトレーニングチケット選択
   const [dyeTargetMasuId, setDyeTargetMasuId] = useState(null); // 染色もどき: 対象に選んだマスモンid(色選択モーダル表示のトリガー)
   const [dyePreviewColors, setDyePreviewColors] = useState([]); // 染色もどき: 確定前にプレビュー中の部位別色id配列(染色①②③)
+  const [dyeDone, setDyeDone] = useState(null); // 染色が決まった時の演出(43-rite-fx.jsx の RefreshDyeRite)に渡す物。新しい見た目だけ
   const [dyeTargetForm, setDyeTargetForm] = useState('after'); // 染色もどき: 染める姿(変身前の姿がある子だけ 'before' にできる。2026-12-19 フロリエル)
   const [customColorPicker, setCustomColorPicker] = useState(null); // 染色もどき: カスタム色選択中の{idx,h,s,v}(nullなら非表示)
   // DEBUG「パンドラ実装確認」で手動で試す色。パンドラはまだマスモンでもベースモンでもないため
@@ -11237,6 +11238,7 @@ function MonsterHeroGame() {
     void saveMissionProgress('itemUse',1);
     addAssistantBond('dye');
     Audio_.se.tap();
+    return true;
   };
   // マスモンの名前を変更する(12文字まで)
   const renameMasuMon = (masuId, newName) => {
@@ -14043,7 +14045,7 @@ function MonsterHeroGame() {
     setShowDeckInfo(false); setShowEnemyInfo(false); setShowHeroInfo(false); setShowQuitConfirm(false);
     setShowMasuRegisterModal(false); setShowMasuRenameModal(false); setShowIconPicker(false);
     setShowSortFilterModal(false); setShowNameEdit(false);
-    setPendingItemUse(null); setXpTicketUse(null); setDetailTrainingMasuId(null); setDyeTargetMasuId(null); setCustomColorPicker(null); setMasuMonDetail(null);
+    setPendingItemUse(null); setXpTicketUse(null); setDetailTrainingMasuId(null); setDyeTargetMasuId(null); setDyeDone(null); setCustomColorPicker(null); setMasuMonDetail(null);
     setFocusedCard(null); setSkillPicker(null); setRosterDetailMon(null); setRosterDetailTeaching(null); setRosterSkillDetail(null);
     titleStartingRef.current = false; setTitleStarting(false);
     entryAnimatingRef.current = false; setEntryAnimating(false);
@@ -25352,10 +25354,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>}
               footer={<div className="flex gap-2 shrink-0">
                 <button onClick={closeDyePicker} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
-                <button onClick={()=>{ useDyeItem(masu.id, dyePreviewColors, dyeForm); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
+                <button onClick={()=>{ const look = { baseId:masu.baseId, src:dyeSrc, name:masu.name, before:curColors, after:dyePreviewColors }; useDyeItem(masu.id, dyePreviewColors, dyeForm).then(ok=>{ if (ok && homeRefreshOn()) setDyeDone(look); }); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
               </div>}/>
           );
         })()}
+
+        {dyeDone&&<RefreshDyeRite {...dyeDone} onClose={()=>setDyeDone(null)}/>}
 
         {/* 染色もどき: カスタム色選択(色相バー+彩度・明度パッドのスペクトラムピッカー) */}
         {customColorPicker&&(()=>{

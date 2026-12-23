@@ -206,3 +206,74 @@ const RefreshSpinDisc = ({ size = 220, tone = 'blue', ms = 1100, turns = 3, easi
   }, [size, tone]);
   return <div ref={box} className="mh-spin-disc" style={{ width: size, height: size }}>{['rim', 'face', 'blur', 'sheen', 'glow'].map((n) => <canvas key={n} data-disc={n} aria-hidden="true"/>)}{done && children ? <div className="mh-spin-disc-on">{children}</div> : null}</div>;
 };
+
+// ==== 染色が決まった時 ====
+// 色の帯が足もとから体のまわりを回って上り、通った所から新しい色になる。保存が済んだあとに出す(見せるだけ)。どこを押しても最後の形へ飛ぶ
+//   before / after = 部位ごとの色。どちらも、その姿の絵(src)に合わせた形で受け取る
+const RITE_DYE_T = { rise: 260, top: 1120, ready: 1420, end: 1900 };
+const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
+  const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
+  const shown = _dyedColorsOf(baseId, after, src), was = _dyedColorsOf(baseId, before, src), count = dyeRegionCountForArt(baseId, src), rows = Array.from({ length: count }, (_, i) => shown[i] || null);
+  const art = (colors) => (isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors);
+  useEffect(() => {
+    const el = host.current, q = (n) => el.querySelector(`[data-rite="${n}"]`), W = el.offsetWidth, H = el.offsetHeight, wide = W > H, DP = Math.min(2, window.devicePixelRatio || 1), T = RITE_DYE_T;
+    // 帯の色 = 今回変えた部位の色(元の色へ戻した部位は、うすい金)。変えた所が3色より多くても、帯は4本まで
+    const diff = rows.map((c, i) => [c, was[i] || null]).filter(([a, b]) => a !== b).map(([a]) => (a ? getColorSwatchHex(a) : '#ffe9b0')), inks = [...new Set(diff.length ? diff : rows.filter(Boolean).map(getColorSwatchHex))].slice(0, 4); if (!inks.length) inks.push('#ffe9b0');
+    const top = parseFloat(getComputedStyle(el).paddingTop) || 0, area = wide ? H : H - q('result').offsetHeight - 8, X = wide ? W * .27 : W / 2, mh = wide ? Math.min(area * .78, W * .46) : Math.min(area * .66, W * .88), low = wide ? H * .92 : area - Math.max(8, area * .05), s = Math.max(mh / 1.45 / RITE_DISC.rim, Math.min(W * .00146, low / 950)), feet = Math.min(low, 950 * s); // 絵の上の端が、画面の上に空きを作らない大きさにする
+    const put = (e, x, y, w, h) => { e.style.left = `${x}px`; e.style.top = `${y}px`; e.style.width = `${w}px`; e.style.height = `${h}px`; };
+    const place = q('place'); put(place, X - RITE_DISC.cx * s, feet - 950 * s, RITE_DISC.size * s, RITE_DISC.size * s);
+    const [oldMon, newMon] = el.querySelectorAll('[data-rite="mon"]'), [back, front] = [q('back'), q('front')], shade = q('shade'), res = q('result');
+    for (const m of [oldMon, newMon]) put(m, X - mh / 2, feet - mh, mh, mh); put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13); shade.style.opacity = .6; q('foot').style.opacity = wide ? 1 : .85;
+    for (const c of [back, front]) { c.width = W * DP; c.height = H * DP; } const xb = back.getContext('2d'), xf = front.getContext('2d'), rx = mh * .56, ry = rx * .2, head = feet - mh * 1.06;
+    const drop = (c, x, y, r, a, color) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = color; c.beginPath(); c.moveTo(0, -r * 1.9); c.quadraticCurveTo(r * 1.15, -r * .2, r, r * .35); c.arc(0, r * .35, r, 0, Math.PI); c.quadraticCurveTo(-r * 1.15, -r * .2, 0, -r * 1.9); c.fill(); c.fillStyle = '#ffffffb0'; c.beginPath(); c.arc(-r * .32, r * .2, r * .24, 0, RITE_TAU); c.fill(); c.restore(); };
+    // 帯の1本。奥の半分は体の後ろ、手前の半分は体の前に描く。先は太く、後ろは細く消える
+    const ribbon = (y, turn, k, thick) => { const N = 40, len = RITE_TAU * .8, first = turn + k * RITE_TAU / Math.max(2, inks.length), at = (u) => { const a = first - u * len; return [X + Math.cos(a) * rx, y + Math.sin(a) * ry + u * mh * .16 + Math.sin(a * 3 + u * 5) * mh * .008, a]; };
+      // 太い地 → 下の影 → 上の照り。1つずつ通して描く(継ぎ目を見せない)
+      for (const [m, st, dy] of [[1, inks[k % inks.length], 0], [.34, '#0000002e', .3], [.2, '#ffffffa8', -.24]]) for (const c of [xb, xf]) { c.fillStyle = st; let run = []; const flush = () => { if (run.length > 1) { c.beginPath(); run.forEach(([x, yy, w], i) => (i ? c.lineTo(x, yy - w) : c.moveTo(x, yy - w))); [...run].reverse().forEach(([x, yy, w]) => c.lineTo(x, yy + w)); c.fill(); } run = []; };
+        for (let i = 0; i <= N; i += 1) { const u = i / N, [x, yy, a] = at(u), w = thick * Math.pow(1 - u, .8) * Math.min(1, .55 + u * 9); const mine = (Math.sin(a) > 0 ? xf : xb) === c; if (mine) run.push([x, yy + w * dy, w * m * .5 + .2]); else { if (run.length) run.push([x, yy + w * dy, w * m * .5 + .2]); flush(); } } flush();
+        if (c === (Math.sin(first) > 0 ? xf : xb) && m === 1) { const [x, yy] = at(0); c.beginPath(); c.arc(x, yy, thick * .36, 0, RITE_TAU); c.fill(); } } };
+    const render = (t) => {
+      for (const c of [xb, xf]) { c.setTransform(DP, 0, 0, DP, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); }
+      const up = riteSeg(t, T.rise, T.top), e = up < .5 ? 2 * up * up : 1 - Math.pow(-2 * up + 2, 2) / 2, y = feet + ry * .2 + (head - feet) * e, on = t >= T.top, tb = t - T.top;
+      // 境目は、手前の帯の丸みに沿わせる。上は前の色、下は新しい色
+      const edge = Array.from({ length: 17 }, (_, i) => { const u = i / 16 * 2 - 1, px = X + u * mh * .75; return [px - (X - mh / 2), y + Math.sqrt(Math.max(0, 1 - Math.pow((px - X) / rx, 2))) * ry - (feet - mh)]; });
+      oldMon.style.opacity = on ? 0 : 1; newMon.style.opacity = t > T.rise ? 1 : 0; newMon.style.clipPath = on ? 'none' : `polygon(${edge.map(([a, b]) => `${a.toFixed(1)}px ${b.toFixed(1)}px`).join(',')},${mh * 1.3}px ${mh * 1.3}px,${-mh * .3}px ${mh * 1.3}px)`;
+      const pop = on ? 1 + .06 * Math.sin(Math.min(1, tb / 300) * Math.PI) : 1; newMon.style.transform = `scale(${pop})`;
+      if (t < T.top + 120) { // しずくが集まる → 帯になって上る
+        for (let i = 0; i < 16; i += 1) { const l = riteSeg(t, riteRnd(i) * 130, 170 + riteRnd(i) * 130); if (l <= 0 || l >= 1) continue; const a = riteRnd(i + 9) * RITE_TAU, d = 1 - l * l; drop(xf, X + Math.cos(a) * rx * (.9 + d * .5), feet - d * mh * (.5 + riteRnd(i + 4) * .5), 3 + 4 * riteRnd(i + 2), 0, inks[i % inks.length]); }
+        const grow = riteSeg(t, 120, 320) * (1 - riteSeg(t, T.top - 40, T.top + 120)); if (grow > 0) for (let k = 0; k < Math.max(2, inks.length); k += 1) ribbon(y, t * .0125, k, mh * .13 * grow);
+        for (let i = 0; i < 26; i += 1) { const st = T.rise + riteRnd(i) * (T.top - T.rise - 120), l = riteSeg(t, st, st + 420); if (l <= 0 || l >= 1) continue; const u0 = riteSeg(st, T.rise, T.top), e0 = u0 < .5 ? 2 * u0 * u0 : 1 - Math.pow(-2 * u0 + 2, 2) / 2, side = riteRnd(i + 3) > .5 ? 1 : -1; xf.globalAlpha = 1 - l * l; drop(xf, X + side * (rx + l * mh * (.08 + .2 * riteRnd(i + 5))), feet + (head - feet) * e0 - Math.sin(l * 2.4) * mh * .13 + l * l * mh * .16, 2 + 3.5 * riteRnd(i + 7), side * l * 2.4, inks[i % inks.length]); xf.globalAlpha = 1; }
+      }
+      if (on) { // 頭の上ではじける → つやが走る
+        const l = riteSeg(tb, 0, 620); if (l < 1) for (let i = 0; i < 34; i += 1) { const a = -Math.PI / 2 + (riteRnd(i) - .5) * 3.5, v = mh * (.35 + .5 * riteRnd(i + 6)), o = riteOut(l), px = X + Math.cos(a) * (rx * .4 + v * o), py = head + Math.sin(a) * v * o * .55 + l * l * mh * .75; xf.globalAlpha = 1 - l * l; drop(xf, px, py, 2.5 + 5 * riteRnd(i + 2), a + Math.PI / 2 + l * 2, inks[i % inks.length]); } xf.globalAlpha = 1;
+        const g = riteSeg(tb, 40, 460); if (g > 0 && g < 1) { xb.save(); xb.globalCompositeOperation = 'lighter'; const gg = xb.createRadialGradient(X, feet - mh * .5, mh * .1, X, feet - mh * .5, mh * .95); gg.addColorStop(0, inks[0]); gg.addColorStop(1, '#0000'); xb.globalAlpha = .75 * (1 - g); xb.fillStyle = gg; xb.fillRect(0, 0, W, H); xb.restore(); }
+        for (let i = 0; i < 6; i += 1) { const st = 120 + i * 70, k = riteSeg(tb, st, st + 330); if (k <= 0 || k >= 1) continue; const z = Math.sin(k * Math.PI) * mh * (.035 + .03 * riteRnd(i)), px = X + (riteRnd(i + 11) - .5) * mh * .7, py = feet - mh * (.2 + .7 * riteRnd(i + 21)); xf.fillStyle = '#fff'; xf.beginPath(); for (let n = 0; n < 8; n += 1) { const a = n * Math.PI / 4, r = n % 2 ? z * .22 : z * 1.6; xf.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } xf.fill(); }
+      }
+      const r = riteOut(riteSeg(t, T.top + 60, T.ready)); res.style.opacity = r; res.style.transform = `translateY(${(1 - r) * 34}px)`; res.style.pointerEvents = t >= T.ready ? 'auto' : 'none';
+    };
+    let raf = 0, start = 0, gone = false, told = false, live = false; const finish = () => { if (told) return; told = true; setDone(true); riteChips(false); };
+    const end = () => { cancelAnimationFrame(raf); render(T.end); finish(); }; let jump = prefersReducedMotion(); skip.current = () => { jump = true; if (live) end(); };
+    // 前と後の絵が染め上がるまで待つ(長くても1.2秒)。待ってからでないと、途中で色が飛ぶ
+    const t0 = performance.now(), ready = () => [[oldMon, was], [newMon, shown]].every(([m, c]) => { const i = m.querySelector('img'); return i && i.complete && i.naturalWidth && (!c.some(Boolean) || m.querySelectorAll('img').length > 1 || !i.src.endsWith(String(src).replace(/^\.?\//, ''))); });
+    const wait = () => { if (gone) return; if (!(ready() && place.complete) && performance.now() - t0 < 1200) { raf = requestAnimationFrame(wait); return; }
+      live = true; render(0); el.setAttribute('data-ready', '1'); if (jump) { end(); return; }
+      const step = (now) => { if (!start) start = now; const t = Math.min(T.end, now - start); render(t); if (t >= T.ready) finish(); if (t < T.end) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
+    wait();
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); for (const c of [back, front]) { c.width = 0; c.height = 0; } };
+  }, []);
+  const mon = (key, colors) => <div key={key} data-rite="mon" aria-hidden="true"><DyedMonsterImage baseId={baseId} src={src} alt="" masuColors={art(colors)} className="w-full h-full object-contain" draggable={false}/></div>;
+  return (
+    <div ref={host} data-mh-rite="dye" className="mh-rite" role="dialog" aria-modal="true" aria-label={`${name}の色が変わりました`} onClick={() => { if (done) onClose(); else skip.current(); }}>
+      <img data-rite="place" src={RITE_DISC.src} alt="" draggable={false}/><div data-rite="foot"/>
+      <canvas data-rite="back" aria-hidden="true"/><div data-rite="shade"/>
+      {mon('old', before)}{mon('new', after)}
+      <canvas data-rite="front" aria-hidden="true"/>
+      <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
+        <div className="mh-rite-name"><b>{name}</b><span>染まった！</span></div>
+        <div className="mh-rite-plate"><div className="mh-rite-inks">{rows.map((c, i) => <span key={i}><i className={c ? '' : 'is-none'} style={c ? { background: getColorSwatchHex(c) } : undefined}>{c ? null : '元'}</i>{count > 1 ? DYE_REGION_LABELS[i] || i + 1 : '全身'}</span>)}</div></div>
+        <PlateButton wide disabled={!done} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); onClose(); }} className="w-full">閉じる</PlateButton>
+      </div>
+      {!done && <RiteSkip often onSkip={() => skip.current()}/>}
+    </div>
+  );
+};

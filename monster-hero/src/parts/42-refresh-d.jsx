@@ -163,6 +163,9 @@ ${RF_H} .mh-rite [data-rite="mon"]{max-width:none;object-fit:contain;object-posi
 /* 立ち絵の真ん中は monsterArtStyle がそろえる。ここでは下合わせだけを伝える */
 ${RF_H} :is(.mh-rite,.mh-enh-mon,[data-masu-register-art]){--mh-art-py:100%}
 ${RF_H} .mh-rite canvas[data-white]{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
+${RF_H} .mh-rite [data-rite="place"]{max-width:none;pointer-events:none}@media(min-aspect-ratio:1/1){${RF_H} .mh-rite[data-mh-rite="dye"] [data-rite="foot"]{top:0;left:36%;width:64%;height:100%;background:linear-gradient(90deg,#07100d00,#07100d 54%)!important}}
+${RF_H} .mh-rite-inks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:4px 0 2px}${RF_H} .mh-rite-inks>span{display:grid;justify-items:center;gap:6px;min-width:28px;font-size:13px;font-weight:900;line-height:1.2;color:#fff3cf}
+${RF_H} .mh-rite-inks i{display:grid;place-items:center;font-size:13px;font-style:normal;line-height:1;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 2px 3px #ffffff70,inset 0 -3px 4px #0006,0 0 0 2px #0a0d0c,0 0 0 3.5px #d9a441}${RF_H} .mh-rite-inks i.is-none{color:#d6e2da;background:#38544a;box-shadow:inset 0 2px 4px #000a,0 0 0 2px #0a0d0c,0 0 0 3.5px #5c6b63}
 ${RF_H} .mh-rite [data-rite="shade"]{border-radius:50%;background:radial-gradient(closest-side,#000d,#0000);opacity:0}
 ${RF_H} .mh-rite-result{left:0;right:0;bottom:0;width:min(420px,100%);margin:0 auto;padding:0 14px calc(12px + env(safe-area-inset-bottom))}
 ${RF_H} .mh-rite-name{position:relative;z-index:1;display:flex;align-items:baseline;gap:8px;width:max-content;max-width:92%;margin:0 auto -14px;padding:6px 20px;border:3px solid transparent;border-radius:12px;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;font-weight:900;line-height:1.35;white-space:nowrap}
