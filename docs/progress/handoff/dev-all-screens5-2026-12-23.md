@@ -147,7 +147,7 @@ page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた
 - ★アワセくんの「カードバトル縦」は、MFバトルカードではなく**モンヒロバトルのクイック(縦30秒)**。まとめ役が読み違えていた
 - モンヒロバトルのクイック(8回ずつ・本番 f5e33e8e2 対 #10644+印全部。#10637 は無し): 0.1秒超の止まり 17 → 15回。メモリの山 1144 → 1213MB(+69)。山は対戦中でなく、開き直してホームに着いた数秒の見込み(タクジョウくん4の測り・HOME_REFRESH だけ・共有の分を除く: 908 → 1010MB)。**シツライくん3が、ホームの側で減らせる物を調べ中(24:00)**。アワセくんには、同時に測ったか・山の時刻・本番どうし(18ae6a6a2 と f5e33e8e2)の比べを頼んである
 - 技の演出だけの分(ジンくん3・5回ずつ): モンヒロバトルのクイックで山 +約30MB、タクティクスで +約70MB(止まりは 14 → 8回に減る)。見た目を変えずに公開までに減らせる物は無し。控え claude/battle-fx-boost-tactics-only(f821cbc4)は検査460本とミハリ OK 済みだが、タクティクスのメモリは減らない
-- MFバトルカードの対戦中: 910 → 927MB(3回・振れの中)。印全部入りは測り中
+- MFバトルカードの対戦中(印全部・4回ずつ・共有の分を除く): 山 920 → 954MB(+34・本物の増加)。減らせるのは音の先読みの約4MB だけ
 - 倒れる場面(カード): 本番の横0.90倍・縦0.65倍(#10646)
 - ダイスキライライ: 768 → 795MB(振れ100MB)
 - 染色: 1回目 741 → 712(780)ミリ秒・2体目から 409 → 291(339)・メモリ 111 → 120MB
@@ -158,7 +158,7 @@ page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた
 **公開の PR で忘れない物**: 更新履歴の「ボタンや育成の音が、新しくなりました」の時刻 / オンガクくんの README の3行を本文へ / #10553 の更新履歴の1件目を消す / お知らせは paste.js で貼る(--monsuc は試合の技を出す時だけ) / 助手の絵の撮り直し / visual-intended.json / iPhone の一覧 `docs/progress/big-update-release/IPHONE-CHECK.md`(下書き)を仕上げる
 
 - 朝の最後の先端が決まったら、オンガクくん3へ番号を送る(音の通しの2回目)
-- 社長・窓口の返事待ち: 番号の無い画面の写真の OK / 重さが残った時に出すか / 新しい試合の技を入れるか
+- 社長・窓口の返事待ち: 番号の無い画面の写真の OK / 「本番以下」をメモリにも厳しく当てはめるか(案1: 動きは本番以下・メモリは iPhone で落ちないのを見て数%を受け入れる=推し / 案2: メモリも本番以下=明日の昼に間に合わない見込み。17:05 に窓口へ聞いた) / 新しい試合の技を入れるか
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: 公開の約30分前のモンサク β4 の SQL・公開の後の assistant-chat の配り直し
 
 **会話**: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリくん7 session_0113GBaD58A6Q2voDbKYksJ4 / マトメくん session_0113GBaFDmcv4uhGHobMz5nF / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / ソダテくん5 session_0113GBaEQ9gVXtisA3MDGENA / シラセくん4 session_0113GBaD9gzvgKVckqMKZiaG / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ギシキくん2 session_0113GBaEsJowt9itAjeKNSeG / タクジョウくん4 session_0113GBaEKqy3wTRKftFA4ict / オンガクくん3 session_0113GBaBSYwwFaLVTBjwJbpe / エンシュツくん6 session_0113GBaAsKCNGPNeujwVy1KR / ジンくん3 session_0113GBaBxXkZBZwAroMNwFvq / ハデヤくん session_0113GBaBQp31S7irC1MQCJ4r / シツライくん3 session_0113GBaB1ruGEob2ftxAXLds / シクミくん3 session_0113GBaE7q9q6oYEY8Lz2uc1 / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ / ハナサキくん session_0113GBaCkxGB8wB2RK3hPizJ。仕事の札は 88番
