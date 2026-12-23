@@ -77,7 +77,7 @@
 ### 目的
 
 <!-- だれの・何のための仕事か。何ができたら終わりか -->
-染色の大型アップデート(部位を増やす・色をはっきりさせる・境目をなめらかに)を、12/24 の大型アップデートの公開に間に合わせる。残りの PR 3つが main に入り、公開の後に染色で困る事が出なければ終わり。
+染色の大型アップデート(部位を増やす・色をはっきりさせる・境目をなめらかに)を、12/24 の大型アップデートの公開に間に合わせる。残りの PR 4つが main に入り、公開の後に染色で困る事が出なければ終わり。
 本体(#10593)とハムの目の直し(#10631)は main に入った。公開の印 `DYE_V2_OPEN` は切のまま。
 
 ### 社長の言葉
@@ -89,7 +89,7 @@
 ### 決まった事
 
 <!-- 社長・窓口が選んだ案と、その番号(r〜)。まだ返事待ちの事も -->
-- 印 `DYE_V2_OPEN` は、イッシンくん5の公開の PR(枝 `claude/big-update-release-20261224`)でほかの印とまとめて1回だけ入れる。染色だけの印の PR は作らない(窓口)。入→切→入だと、お詫びの染色もどき5個を受け取れない人が出る
+- 印 `DYE_V2_OPEN` は、イッシンくん6(session_0113GBaCcehD9b18mrszKdoP)の公開の PR(枝 `claude/big-update-release-20261224`)でほかの印とまとめて1回だけ入れる。染色だけの印の PR は作らない(窓口)。入→切→入だと、お詫びの染色もどき5個を受け取れない人が出る
 - モッチーの両わきの光は「この形で入れる」(#10648)。ドリーミィの雲は「直す前のまま」。オリヒメの尾・アークの王冠と輪は変えない(12/23)
 - 染色の画面の新しい見た目は「この形で入れる」(#10645・12/23)
 - 前に染めた31体の前後の写真は、窓口が見て、このまま印を入れてよい(12/23)
@@ -103,7 +103,8 @@
 - モッチーの影をあざやかさの差で付ける(`gloss`+低い `floor`): 元の絵の約2倍の差になり、わきの光が別の色に見えた。`floor` を上げ、影は `shade` の `luma`・`k` で残す。`k` を2以上に上げると、また広がる
 - 目を明るさで拾って外す(ハム): 半分だけ染まった。目は輪郭の形(多角形)で外す
 - 素の `git fetch origin main`: 浅いクローンなので6GB取り寄せて固まる。必ず `git fetch --no-tags --shallow-since=2026-12-19 origin main`
-- 染色の検査をただ回す: 印が切の形しか見ない。`MH_OPEN_FLAGS=DYE_V2_OPEN` を付ける
+- 染色の検査をただ回す: 印が切の形しか見ない。`MH_OPEN_FLAGS=DYE_V2_OPEN` を付ける。公開の日と同じ形で見るなら、`data/ally-monsters.js` の印を手元だけ真にして build し、終わったら必ず戻す(コミットしない)
+- 検査に部位の数を決め打ちで書く: 印を入れると落ちる(#10654 で直した)
 - 検査の回っている間に build・枝の切り替えをしない(結果が混ざる)
 
 ### 触るファイルと関数
@@ -112,13 +113,14 @@
 - `monster-hero/src/parts/15-dye-v2.jsx`: `DYE_V2_REGION_DYE`(染め方の数字)・`DYE_V2_PARTS`(部位の名前)・`_smoothExactMaskAlphas`(境目)
 - `monster-hero/src/parts/15-dye-and-art.jsx`: `_recolorPixels`・`DyeTabbedSheet`・`DyeRegionColorControls` / 染色の画面の CSS は `42-refresh-c-win.jsx` の `[data-rfc-dye]`
 - マスク `monster-hero/images/monsters/dye2/`(作り直しは `tools/image/add-dye-parts.py <作業フォルダ> --apply <子の名前>`)
-- 検査 `tools/image/dye-edge-check.js`・`dye-v2-check.js`・`dye-precision-check.js`
-- main に入るのを待っている PR: #10638(軽くする・先端 5ff02070・CI OK・束4)/ #10645(染色の画面・先端 8c4c65cf・CI と ミハリ OK・束5)/ #10648(モッチー・先端 a76d7ba6・#10638 の上。CI とミハリくん7の確認待ち)
+- 検査 `tools/image/dye-edge-check.js`・`dye-v2-check.js`・`dye-v2-mask-match-check.js`・`dye-precision-check.js`
+- 気になる所(直していない): `getRecoloredImage` の控えの名前に `floor` が入っていない。同じ子の中で `floor` だけ違う部位を作ると、控えが混ざる(今はそういう子はいない)
+- main に入るのを待っている PR: #10638(軽くする・先端 5ff02070・CI OK)→ #10648(モッチー・a76d7ba6・CI と ミハリ OK)→ #10654(検査だけ・81c703ad・ミハリ OK・CI 待ち)。この順に重なっていて、#10654 を取り込めば3つとも入る / #10645(染色の画面・8c4c65cf・CI とミハリ OK)は別の枝
 
 ### 次の1手
 
 <!-- 次の会話が最初に打つ物・直す所を1つ -->
-`gh api repos/aknkakykhk-maker/monhero/pulls/10648 --jq '{state,merged,mergeable_state}'` で #10648 の様子を見る。CI とミハリくん7(session_0113GBaD58A6Q2voDbKYksJ4)の OK がそろっていれば、イッシンくん5(session_0113GBaBpJA9k8unW4hTrzDi)へ知らせる。3つとも main に入ったら窓口へ報告する。
+`gh api repos/aknkakykhk-maker/monhero/pulls/10654 --jq '{state,merged,mergeable_state}'` で #10654 の様子を見る。CI が全件成功していれば、イッシンくん6へ知らせる。4つとも main に入ったら窓口へ報告する。
 
 ### そのほか
 
