@@ -689,6 +689,7 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
   const SUC = msxSuc.SUC;
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
+  const pair = s ? msxNamePair(run.nick, s.species) : null;
   const [dex, setDex] = useState(false);
   const tiles = [
     onBase ? { key: 'bm', e: '🌱', name: 'ベースモン', sub: `${(data.unlocked || []).length}体`, on: onBase, attr: { 'data-msx-home-basemon': true } } : null,
@@ -704,13 +705,13 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
       <div className="v-body v-hm">
         <div className="v-scene hm">
           <img className="bg" src={msxSceneBg(s ? s.turn : 1).bg} alt=""/><div className="sh"/>
-          {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{run.nick}<small>{msxMonName(s.species)}</small></span></> : <MsxHomeDeco data={data}/>}
+          {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{pair.nm}{pair.sp ? <small>{pair.sp}</small> : null}</span></> : <MsxHomeDeco data={data}/>}
           <div className="v-hm-logo"><img src={MSX_LOGO_ART} alt="モンヒロサクセス"/>{typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}</div>
         </div>
         {s ? (
           <button type="button" className="v-hm-cont" onClick={onContinue} data-msx-home-cont>
             <span className="t">{s.over ? '▶ 結果を見る' : '▶ 続きから'}</span>
-            <span className="d">{run.nick}({msxMonName(s.species)})・{msxAidName(s.aid)}編</span>
+            <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
             <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
           </button>
         ) : <div className="v-hm-lead">{typeof msxKit === 'function' && msxKit() ? 'モンスターと助手を選んで、46ターンの育成を始めよう' : '育てるモンスターを選んで、46ターンの育成を始めよう'}<small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>}
@@ -743,6 +744,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
   const SUC = msxSuc.SUC;
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
+  const pair = s ? msxNamePair(run.nick, s.species) : null;
   const [dex, setDex] = useState(false);
   const tiles = [
     onBase ? { key: 'bm', name: 'ベースモン', sub: `${(data.unlocked || []).length}体`, on: onBase, attr: { 'data-msx-home-basemon': true } } : null,
@@ -762,14 +764,14 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
         </div>
         <div className="v-scene hm">
           <img className="bg" src={s ? msxSceneBg(s.turn).bg : 'images/home-refresh/scenes/success.webp'} alt="" draggable={false}/><div className="sh"/>
-          {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{run.nick}<small>{msxMonName(s.species)}</small></span></> : <MsxHomeDeco data={data} entry/>}
+          {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{pair.nm}{pair.sp ? <small>{pair.sp}</small> : null}</span></> : <MsxHomeDeco data={data} entry/>}
         </div>
         {s ? <>
           <button type="button" className="v-hm-cont v-hm-refresh-action" onClick={onContinue} data-msx-home-cont>
             <MsxHomeEntryMark/>
             <span className="v-hm-refresh-copy">
               <span className="t">{s.over ? '結果を見る' : '続きから'}</span>
-              <span className="d">{run.nick}({msxMonName(s.species)})・{msxAidName(s.aid)}編</span>
+              <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
               <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
             </span>
             <span className="v-hm-refresh-action-arrow" aria-hidden="true">›</span>

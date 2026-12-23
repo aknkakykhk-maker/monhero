@@ -680,13 +680,13 @@ function RefreshProfileTop({ breederIcon, breederName, breederLevel, expText, pr
       {friendsEnabled && <button type="button" data-profile-message onClick={onOpenMessageEditor} className="rfb-me-say"><GameMark id="talk" size={20}/><span><small>ひとこと</small><b style={JA_LABEL_STYLE}>{profileMessage ? `「${profileMessage}」` : <>まだ<wbr/>書いていません</>}</b></span><Edit3 size={14}/></button>}
     </section>
     <div className="rfb-purse" data-profile-stats>
-      {purse(<GameMark id="gem" size={24}/>, 'ダイヤ', amounts.gold)}
-      {purse(<GameMark id="star" size={24}/>, 'ブリーダーP', amounts.points)}
-      {purse(<GameMark id="day" size={24}/>, 'プレイ時間', <b>{formatPlaytime(playMs)}</b>)}
+      {purse(<GameMark id="gem" size={16}/>, 'ダイヤ', amounts.gold)}
+      {purse(<GameMark id="star" size={16}/>, 'ブリーダーP', amounts.points)}
+      {purse(<GameMark id="day" size={16}/>, 'プレイ時間', <b>{formatPlaytime(playMs)}</b>)}
     </div>
     <div className="rfb-medals" data-profile-highlights>
-      {medal('challenge', <GameMark id="cup" size={32}/>, 'チャレンジ最高', best > 0 ? best.toLocaleString() : '記録なし', best <= 0)}
-      {medal('beat', <GameMark id="note" size={32}/>, 'フルコンボ', fc > 0 ? `${fc}譜面` : '記録なし', fc <= 0)}
+      {medal('challenge', <RfItemArt itemId="furn_trophy" size={44}/>, 'チャレンジ最高', best > 0 ? best.toLocaleString() : '記録なし', best <= 0)}
+      {medal('beat', <RfItemArt itemId="beatPoint" size={44}/>, 'フルコンボ', fc > 0 ? `${fc}譜面` : '記録なし', fc <= 0)}
       {medal('bond', top ? <RfbFace who={top.who} size={50}/> : <GameMark id="bond" size={32}/>, '1番の仲良し', top ? `${top.who.name} Lv.${top.lv}` : '―', !top)}
     </div>
     <RefreshProfileDoors {...doors} friendsEnabled={friendsEnabled}/>
@@ -699,9 +699,9 @@ function RefreshProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOp
   const items = Object.values(ownedItems || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
   const stand = homeRefreshEntryStandSrc(activeAssistant);
   const round = [
-    replays.length > 0 && { id: 'memories', art: <GameMark id="picture" size={34}/>, label: '思い出', note: `${replays.filter(isEventReplayUnlocked).length}/${replays.length}`, onClick: onOpenEventReplayList },
-    { id: 'looks', art: <GameMark id="brush" size={34}/>, label: '見た目', note: '', onClick: () => setPage('looks') },
-    friendsEnabled && { id: 'friends', art: <GameMark id="friend" size={36}/>, label: 'フレンド', note: requests > 0 ? `申請${requests}` : '', onClick: onOpenFriends, badge: requests },
+    replays.length > 0 && { id: 'memories', art: <RfItemArt itemId="peer_cheki" size={46}/>, label: '思い出', note: `${replays.filter(isEventReplayUnlocked).length}/${replays.length}`, onClick: onOpenEventReplayList },
+    { id: 'looks', art: <RfItemArt itemId="dye_mock" size={46}/>, label: '見た目', note: '', onClick: () => setPage('looks') },
+    friendsEnabled && { id: 'friends', art: <RfItemArt itemId="solo_letter" size={46}/>, label: 'フレンド', note: requests > 0 ? `申請${requests}` : '', onClick: onOpenFriends, badge: requests },
     { id: 'items', art: <img src="images/home-refresh/home/gift.webp" alt="" draggable={false} width={46} height={46}/>, label: 'アイテム', note: `${items.toLocaleString()}個`, onClick: onOpenItems },
   ].filter(Boolean);
   return <div className="rfb-doors" data-profile-doors>

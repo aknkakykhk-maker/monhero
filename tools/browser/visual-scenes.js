@@ -589,7 +589,7 @@ const SCENES = [
   { id: 'settings', area: '設定', name: '設定', go: via([/^設定$/]) },
   { id: 'settings-battle', area: '設定', name: 'バトル設定', go: via([/^設定$/, /^バトル設定/]) },
   { id: 'settings-sound', area: '設定', name: '音量設定', go: via([/^設定$/, /^音量設定/], { keepLast: true }) },
-  { id: 'settings-bgm', area: '設定', name: 'BGMアレンジ', go: via([/^設定$/, /^BGMアレンジ/], { keepLast: true }) },
+  { id: 'settings-bgm', area: '設定', name: 'BGMアレンジ', go: via([/^設定$/, /BGMアレンジ/], { keepLast: true }) },
   { id: 'settings-title', area: '設定', name: 'タイトル画像アレンジ', go: via([/^設定$/, /^タイトル画像アレンジ/]) },
   { id: 'settings-home', area: '設定', name: 'ホーム画面アレンジ', go: via([/^設定$/, /^ホーム画面アレンジ/]) },
   { id: 'settings-theme', area: '設定', name: '画面テーマ', go: via([/^設定$/, /^画面テーマ/]) },
