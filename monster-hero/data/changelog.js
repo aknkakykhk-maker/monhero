@@ -41,7 +41,7 @@
 const CHANGELOG = [
   // ▼ 大型アップデート(2026-12-24)
   {
-    date: "2026-12-23 21:30", type:'content', group:'ui', status:'new', title:'大型アップデート! ゲームが新しい見た目に',
+    date: "2026-12-23 21:07", type:'content', group:'ui', status:'new', title:'大型アップデート! ゲームが新しい見た目に',
     items:[
       'ホームから育成・マーケット・神殿まで、円盤石の見た目にそろいました。「設定」と「お知らせ」は、ホームの上から開けます。',
       'モンヒロサクセス: いっしょに育てる助手を、6人から選べるようになりました（新しく3人）。画面と音も新しくなりました。',
@@ -56,7 +56,7 @@ const CHANGELOG = [
   },
   // 畳んだ画面の「大きい3つ」は、同じ重みなら新しい順の先頭3つ。絵を見せるため、必ず「大型アップデート!」のすぐ下に置く(12/23 シラセ3・画面で確かめた)
   {
-    date: "2026-12-23 21:29", type:'content', group:'battle', status:'new', title:'技の演出を強化',
+    date: "2026-12-23 21:06", type:'content', group:'battle', status:'new', title:'技の演出を強化',
     // 絵は3つの技(ライガー・エイキ・フロリエル。社長 12/23「3つの技に替える」)。公開の枝で、tools/art-sources/big-update-news/big-update-battle-fx.webp を monster-hero/images/events/ へ写す
     image:'images/events/big-update-battle-fx.webp?v=3d38f079b8f6', bannerPos:'50% 50%',
     items:[
@@ -67,7 +67,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:29", type:'mode', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'新しい難易度「SINGULARITY」',
+    date: "2026-12-23 21:06", type:'mode', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'新しい難易度「SINGULARITY」',
     image:'images/events/big-update-singularity.webp?v=f463a96b5743', bannerPos:'100% 50%', // 予告の渦と題字(社長の決め言葉)。tools/art-sources/big-update-news/ から写す
     items:[
       '音が、世界を歪める。HELL と同じ譜面を、曲に合わせて大きく動く道で遊びます。道の動きは曲ごとに違い、背景の色も曲に合わせて変わります。',
@@ -78,7 +78,7 @@ const CHANGELOG = [
     ],
   },
   { // モンサクの新しい試合の技。12/24 の大型アップデートに入れる(社長 r1223-121)。大きい3件は上の3つのまま、モンヒロサクセスの行の一番上に出る。「全部」は、全部の技がそろった時だけ(足りなければ題と1行目を直す)
-    date: "2026-12-23 21:29", type:'content', group:'success', status:'new', releaseFlag:'monsucBoutNew', title:'モンヒロサクセスの試合の技が、全部新しく',
+    date: "2026-12-23 21:06", type:'content', group:'success', status:'new', releaseFlag:'monsucBoutNew', title:'モンヒロサクセスの試合の技が、全部新しく',
     image:'images/events/big-update-monsuc-battle.webp?v=847aedf90ed0', bannerPos:'100% 50%', // 絵は tools/art-sources/big-update-news/ から写す。右へ寄せるのは、一覧の小さい札でパンドラが切れないように
     items:[
       '大会の試合の技が、ひとつずつ違う動きと光、音になりました。',
@@ -90,7 +90,7 @@ const CHANGELOG = [
   },
   // ここから3件はモンヒロサクセス(ソダテくん3・窓口 OK 12/23)。印 monsucBeta4 と同じ PR で貼る
   {
-    date: "2026-12-23 21:29", type:'content', group:'success', status:'new', helpId:'success-aid-skills', title:'モンヒロサクセス、選べる助手が6人に',
+    date: "2026-12-23 21:06", type:'content', group:'success', status:'new', helpId:'success-aid-skills', title:'モンヒロサクセス、選べる助手が6人に',
     items:[ // 12/23 社長「新しいの助手ってモンサクだけね」「モンサクで助手を選べるとかがまずわからない人多いしね」→ 選べる事から書く。中身はソダテくん4が本物と突き合わせた
       'モンヒロサクセスでは、いっしょに育てる助手を選べます。助手ごとに、お話・特別な力・トレーニングの組み合わせが変わります。',
       'モンサクルームの「新しく育成を始める」を押し、育てるモンスターと編成を決めたあとの、「3 助手」の画面で選べます。',
@@ -103,7 +103,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:29", type:'content', group:'success', status:'new', title:'モンヒロサクセスの画面と音が新しく',
+    date: "2026-12-23 21:06", type:'content', group:'success', status:'new', title:'モンヒロサクセスの画面と音が新しく',
     items:[
       'メインの画面が、朝・夕・夜と四季で変わる、立体的な庭になりました。',
       '育成の始めから引退まで、木の看板と額縁の見た目にそろいました。',
@@ -114,7 +114,7 @@ const CHANGELOG = [
   },
   // 編成の仲間の数え方は弱くなる変更なので、前→後で書く(窓口 12/23「足す」)
   {
-    date: "2026-12-23 21:28", type:'update', group:'success', status:'new', helpId:'success-wish', title:'次に始める育成から変わること（β4）',
+    date: "2026-12-23 21:05", type:'update', group:'success', status:'new', helpId:'success-wish', title:'次に始める育成から変わること（β4）',
     items:[
       '■新しいこと',
       '助手からのお願い: 期間のうちにかなえると、能力ポイントを10もらえます。断っても、減る物はありません。',
@@ -131,7 +131,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:28", type:'content', group:'masu', status:'new', helpId:'dye', title:'染色できる部位が増え、色もはっきり',
+    date: "2026-12-23 21:05", type:'content', group:'masu', status:'new', helpId:'dye', title:'染色できる部位が増え、色もはっきり',
     items:[
       '世界に1体だけの、色になる。髪・服・翼・しっぽなど、多くのモンスターで部位が細かく分かれました。',
       '新しい部位は、色を選ぶまで、元の部位と同じ色か、元の絵の色のままです。',
@@ -145,7 +145,7 @@ const CHANGELOG = [
     ],
   },
   { // フロリエルの勇者特性(ハナサキくん・29559378)。公開の枝に入った(イッシンくん4・12/23)
-    date: "2026-12-23 21:27", type:'update', group:'battle', status:'new', title:'フロリエルの勇者特性を強化',
+    date: "2026-12-23 21:04", type:'update', group:'battle', status:'new', title:'フロリエルの勇者特性を強化',
     items:[
       '勇者特性「花開く意志」が、味方全員を支える力になりました。',
       '花の力: タクティクスバトルのEXスキルを使ったときだけ → 咲いている花の数だけ、味方全員をいつも支える',
@@ -157,7 +157,7 @@ const CHANGELOG = [
     ],
   },
   { // 前→後の元: #10553 の差分(2026-12-23 イッシンくん3)
-    date: "2026-12-23 21:27", type:'update', group:'battle', status:'new', title:'味方の効果を、説明どおりに調整',
+    date: "2026-12-23 21:04", type:'update', group:'battle', status:'new', title:'味方の効果を、説明どおりに調整',
     items:[
       '■強くなる物',
       '贖罪・メロソ・大樹の加護の被ダメージ軽減: 後に使った方だけになることがあった → 必ず重なる（同じターンの贖罪2回は、今までどおり50%まで）',
@@ -178,7 +178,7 @@ const CHANGELOG = [
     ],
   },
   { // 前→後の元: 同じ。HELHEIM から上は同じ率(12/23 確認済み)
-    date: "2026-12-23 21:27", type:'update', group:'battle', status:'new', title:'GOD から上の、間合い適性を調整',
+    date: "2026-12-23 21:04", type:'update', group:'battle', status:'new', title:'GOD から上の、間合い適性を調整',
     items:[
       'WAVE6 までに加わったモンスターは、WAVE7 からも、間合い適性が説明より甘く効いていました。ルール詳細に書いてあるとおりに直しました。',
       '得意な間合いの伸びは小さく、苦手な間合いの下がり方は大きくなります。',
@@ -192,7 +192,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:26", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'演奏画面が見やすく、派手に',
+    date: "2026-12-23 21:03", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'演奏画面が見やすく、派手に',
     items:[
       'スコア・ライフ・コンボ・残り時間の表示が新しくなりました。マスモンは、道の左右に立ちます。能力の残り時間は、そのマスモンのそばに出ます。',
       '遊んでいる曲のジャケットが出ます。長い曲名も省かずに出ます（SINGULARITY ではジャケットは出ません）。',
@@ -202,7 +202,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:25", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'空中と地上のノーツを見分けやすく',
+    date: "2026-12-23 21:02", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'空中と地上のノーツを見分けやすく',
     items:[
       '空中のノーツは厚みのある宝石、地上のノーツは床に寝たガラスの板になりました。地上のノーツは、空中の道の下をくぐって出てきます。',
       '地上と空中を行き来するスライドは、坂の形になりました。',
@@ -211,14 +211,14 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:24", type:'update', group:'rhythm', status:'new', title:'曲選びと設定が使いやすく',
+    date: "2026-12-23 21:01", type:'update', group:'rhythm', status:'new', title:'曲選びと設定が使いやすく',
     items:[
       '曲選び・結果・ランキング・マルチの部屋が、円盤石の見た目になりました。試聴のあいだは、選んだ曲の円盤石が回ります。',
       '設定は、よく使う8つが最初に出て、ほかは「詳しい設定」にまとまりました。名前を分かりやすく変えた項目もあります（前の名前でも探せます）。',
     ],
   },
   {
-    date: "2026-12-23 21:23", type:'update', group:'cardBattle', status:'new', title:'対戦とパックの演出を強化',
+    date: "2026-12-23 21:00", type:'update', group:'cardBattle', status:'new', title:'対戦とパックの演出を強化',
     items:[
       '対戦は、部屋の卓でカードを広げる画面になりました。始まる前に、相手の助手が大きく登場します。', // 「VS」(#10625)が入らなければ、後ろの文を外す
       '攻撃の動きと音が新しくなりました。',
@@ -227,7 +227,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:22", type:'update', group:'masu', status:'new', title:'神殿の演出を強化',
+    date: "2026-12-23 20:59", type:'update', group:'masu', status:'new', title:'神殿の演出を強化',
     items:[
       '再生・合体・超越・魂格進化の演出と、魂格オーラの見た目が新しくなりました。',
       'マスモンの強化は、その場で光って数字が伸びます。',
@@ -235,7 +235,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:21", type:'update', group:'assistant', status:'new', title:'助手の部屋と家を作り直しました',
+    date: "2026-12-23 20:58", type:'update', group:'assistant', status:'new', title:'助手の部屋と家を作り直しました',
     items:[
       '8人それぞれの、その助手らしい部屋になりました。',
       '部屋で助手を押すと、表情が変わって、ひとこと話します。寝ているときは寝言が聞けます。',
@@ -243,21 +243,21 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:20", type:'update', group:'ui', status:'new', helpId:'changelog', title:'お知らせを読みやすくしました',
+    date: "2026-12-23 20:57", type:'update', group:'ui', status:'new', helpId:'changelog', title:'お知らせを読みやすくしました',
     items:[
       '大きなお知らせは絵つき、ほかは遊びごとに並びます。たくさんたまったときは、件数だけの1行にまとまります。',
       '前に見たときより新しいお知らせが、1番上に集まります。',
     ],
   },
   {
-    date: "2026-12-23 21:19", type:'update', group:'battle', status:'new', releaseFlag:'tacticsBattle', title:'タクティクスバトルの画面を見やすく',
+    date: "2026-12-23 20:56", type:'update', group:'battle', status:'new', releaseFlag:'tacticsBattle', title:'タクティクスバトルの画面を見やすく',
     items:[
       '強化と弱体が、色の付いた印と数字で出ます。',
       '使う技は、カードの下で切り替えられます。',
     ],
   },
   { // ビートダンジョンの新しい見た目(#10627 で main に入った)。どの番人かは書かない
-    date: "2026-12-23 21:18", type:'update', group:'rhythm', status:'new', title:'ビートダンジョンを新しい見た目に',
+    date: "2026-12-23 20:55", type:'update', group:'rhythm', status:'new', title:'ビートダンジョンを新しい見た目に',
     items:[
       '入口の門の奥に、これから挑む部屋が見えます。地図では、越えた階に、遊んだ曲のジャケットが並びます。',
       'ボスの階に、番人が姿を見せます。',
@@ -265,11 +265,11 @@ const CHANGELOG = [
     ],
   },
   { // ダンくんの枝 claude/beat-options-help-1224 に直しがある。その枝が入らなければ外す
-    date: "2026-12-23 21:17", type:'fix', group:'ui', status:'new', title:'ヘルプが途中から開く不具合を直しました',
+    date: "2026-12-23 20:54", type:'fix', group:'ui', status:'new', title:'ヘルプが途中から開く不具合を直しました',
     items:['一覧を下へ送ってから項目を開くと、途中から始まることがありました。今は、いつも頭から読めます。モンヒロビートの「遊びかた」も同じです。'],
   },
   { // スタート画面とロード画面(#10633)。大型に入る前提(12/23 イッシンくん5)。外れたら、この1件を消す
-    date: "2026-12-23 21:16", type:'update', group:'ui', status:'new', title:'スタート画面を新しく',
+    date: "2026-12-23 20:53", type:'update', group:'ui', status:'new', title:'スタート画面を新しく',
     items:[
       '1回押すと、円盤石の扉が開いてゲームが始まります。',
       '読み込みの進み具合は、円盤石のまわりの輪で分かります。',
@@ -278,7 +278,7 @@ const CHANGELOG = [
   },
   // ▲ 大型アップデート(2026-12-24)
   {
-    date: "2026-12-23 21:15", type:'update', group:'ui', title:'ボタンや育成の音が、新しくなりました', status:'new',
+    date: "2026-12-23 20:52", type:'update', group:'ui', title:'ボタンや育成の音が、新しくなりました', status:'new',
     items:[
       'ボタンの音が、押したボタンに合わせて変わるようになりました。決定・戻る・切り替え・押せないときなどが、音で分かります。',
       'モンスターが仲間に加わったとき・チケットを使ったとき・プレイヤーランクが上がったとき・すごろくの修行の音も、新しくなりました。',
