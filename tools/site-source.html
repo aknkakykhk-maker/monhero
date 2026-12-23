@@ -21,6 +21,142 @@
 <meta name="apple-mobile-web-app-title" content="モンスターヒーロー">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
+<script id="mh-release-preview">
+// 確認用(デバッグ設定の「公開する時の状態で見る」)。入れた時の1回の読み込みだけ、保存と送信を外側から包む。
+// ★入っていないふつうの起動では、下の1つ目の return で終わる。ゲームの保存・通信の道には何もしない。
+// ★ほかのどの <script> よりも先に置く(先に動いた物が本物の保存の口を持ってしまうと、包めない)。
+// 包み方: 保存は開いた時の中身を写し、読み書きはその写しだけで行う。送信は、読み込み(GET / HEAD)のほかを断る(電波が無い時と同じ失敗にする)。
+// 1つでも包めなかったら、確認用にせず、ふつうの状態で開き直す。見張り: tools/boot/release-preview-browser-check.js
+(function () {
+  var FLAG = 'mh_release_preview_once', order = null, w = window;
+  try { order = w.sessionStorage.getItem(FLAG); if (order !== null) w.sessionStorage.removeItem(FLAG); } catch (e) { return; }
+  if (order === null) return;
+  try { order = JSON.parse(order); } catch (e) { order = null; }
+  if (!order || !(Math.abs(Date.now() - order.at) < 60000)) return; // 開き直しの途中で閉じられた時の残り
+  var end = function () { w.location.reload(); };
+  var must = function (ok, what) { if (!ok) throw new Error('release-preview: ' + what); };
+  var put = function (obj, key, value) { Object.defineProperty(obj, key, { value: value, configurable: true, writable: true }); must(obj[key] === value, key); };
+  var refuse = function () { return Promise.reject(new TypeError('Failed to fetch')); };
+  var realLocal, SP = w.Storage.prototype, nGet = SP.getItem, nRemove = SP.removeItem, PROBE = 'mh_release_preview_probe';
+  try {
+    realLocal = w.localStorage;
+    var realSession = w.sessionStorage;
+    // ---- localStorage / sessionStorage ----
+    var copy = function (real) { var m = new Map(), n = real.length; for (var i = 0; i < n; i++) { var k = real.key(i); m.set(k, nGet.call(real, k)); } return m; };
+    var local = copy(realLocal), session = new Map();
+    // ログインの合言葉だけは書けないことにする(書けない時、ゲームはログインの画面へ移らない)
+    var NO_WRITE = { mhcloud_pkce_v1: 1 };
+    var api = function (mapOf) { return {
+      getItem: function (k) { var m = mapOf(this); k = String(k); return m.has(k) ? m.get(k) : null; },
+      setItem: function (k, v) { if (NO_WRITE[k]) throw new Error('release-preview'); mapOf(this).set(String(k), String(v)); },
+      removeItem: function (k) { mapOf(this).delete(String(k)); },
+      clear: function () { mapOf(this).clear(); },
+      key: function (i) { var ks = Array.from(mapOf(this).keys()); i = Number(i) || 0; return i >= 0 && i < ks.length ? ks[i] : null; }
+    }; };
+    var NAMES = ['getItem', 'setItem', 'removeItem', 'clear', 'key'];
+    // 本物の口そのもの(Storage.prototype)も写しへ向ける。window.localStorage を差し替えられない端末でも、本物へは届かない
+    var mapOfReal = function (self) { return self === realSession ? session : local; };
+    var direct = api(mapOfReal);
+    NAMES.forEach(function (n) { put(SP, n, direct[n]); });
+    Object.defineProperty(SP, 'length', { get: function () { return mapOfReal(this).size; }, configurable: true });
+    var fake = function (map) {
+      var f = api(function () { return map; });
+      return new Proxy(f, {
+        get: function (t, k) { return k === 'length' ? map.size : NAMES.indexOf(k) >= 0 ? t[k] : typeof k === 'string' && map.has(k) ? map.get(k) : undefined; },
+        set: function (t, k, v) { f.setItem(k, v); return true; },
+        has: function (t, k) { return k === 'length' || NAMES.indexOf(k) >= 0 || map.has(k); },
+        deleteProperty: function (t, k) { map.delete(k); return true; },
+        ownKeys: function () { return Array.from(map.keys()); },
+        getOwnPropertyDescriptor: function (t, k) { return map.has(k) ? { value: map.get(k), writable: true, enumerable: true, configurable: true } : undefined; }
+      });
+    };
+    // NAMES は写しの持ち物として列挙されないように、列挙できない形にしておく(Proxy の決まり)
+    var fakeLocal = fake(local), fakeSession = fake(session);
+    Object.defineProperty(w, 'localStorage', { get: function () { return fakeLocal; }, configurable: true });
+    Object.defineProperty(w, 'sessionStorage', { get: function () { return fakeSession; }, configurable: true });
+    // ほかの画面で進んだ知らせは、この写しには関係が無い
+    w.addEventListener('storage', function (e) { e.stopImmediatePropagation(); }, true);
+
+    // ---- そのほかの保存 ----
+    if (w.IDBFactory) ['open', 'deleteDatabase'].forEach(function (n) { put(w.IDBFactory.prototype, n, function () { throw new Error('release-preview'); }); });
+    Object.defineProperty(w, 'indexedDB', { get: function () { return undefined; }, configurable: true });
+    if (w.CacheStorage) {
+      var cOpen = w.CacheStorage.prototype.open, cHas = w.CacheStorage.prototype.has;
+      put(w.CacheStorage.prototype, 'open', function (n) { var self = this; return cHas.call(self, n).then(function (y) { return y ? cOpen.call(self, n) : refuse(); }); }); // 無い置き場を作らない
+      put(w.CacheStorage.prototype, 'delete', function () { return Promise.resolve(false); });
+      ['put', 'add', 'addAll'].forEach(function (n) { put(w.Cache.prototype, n, refuse); });
+      put(w.Cache.prototype, 'delete', function () { return Promise.resolve(false); });
+    }
+    if (w.ServiceWorkerContainer) put(w.ServiceWorkerContainer.prototype, 'register', refuse);
+    if (w.ServiceWorkerRegistration) ['unregister', 'update'].forEach(function (n) { put(w.ServiceWorkerRegistration.prototype, n, function () { return Promise.resolve(false); }); });
+    if (w.ServiceWorker) {
+      var swPost = w.ServiceWorker.prototype.postMessage; // 本体を受け取る相談だけ通す(「ためた物を消して」などは通さない)
+      put(w.ServiceWorker.prototype, 'postMessage', function (m, t) { if (m && m.type === 'mh-game-assemble') swPost.call(this, m, t); });
+    }
+    if (w.StorageManager) ['persist', 'getDirectory'].forEach(function (n) { if (n in w.StorageManager.prototype) put(w.StorageManager.prototype, n, n === 'persist' ? function () { return Promise.resolve(false); } : refuse); });
+    // 順番待ちは、ほかの画面(ふつうの状態)を待たせないように、この画面の中だけで済ませる
+    if (w.LockManager) put(w.LockManager.prototype, 'request', function (name, opt, fn) { fn = typeof opt === 'function' ? opt : fn; return Promise.resolve().then(function () { return fn({ name: name, mode: 'exclusive' }); }); });
+    var ck = Object.getOwnPropertyDescriptor(w.Document.prototype, 'cookie');
+    if (ck) Object.defineProperty(document, 'cookie', { get: function () { return ck.get.call(document); }, set: function () {}, configurable: true });
+
+    // ---- 外への送信 ----
+    var READ = /^(GET|HEAD)$/i, nFetch = w.fetch;
+    var guard = function (input, init) {
+      var method = init && init.method !== undefined ? init.method : input && typeof input === 'object' && 'method' in input ? input.method : 'GET';
+      return READ.test(String(method)) ? nFetch.apply(w, arguments) : refuse();
+    };
+    put(w, 'fetch', guard);
+    var XP = w.XMLHttpRequest.prototype, xOpen = XP.open;
+    put(XP, 'open', function (method) { if (!READ.test(String(method))) throw new Error('release-preview'); return xOpen.apply(this, arguments); });
+    put(w.Navigator.prototype, 'sendBeacon', function () { return false; });
+    ['WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection', 'webkitRTCPeerConnection', 'BroadcastChannel', 'SharedWorker'].forEach(function (n) {
+      if (n in w) put(w, n, function () { throw new Error('release-preview'); });
+    });
+    // 中に開く別のページ(あつ～る)は、自分の保存の口を持つので開かない
+    var csp = document.createElement('meta');
+    csp.httpEquiv = 'Content-Security-Policy'; csp.content = "frame-src 'none'; form-action 'none'";
+    document.head.appendChild(csp);
+    var FP = w.HTMLIFrameElement.prototype, eSet = w.Element.prototype.setAttribute;
+    put(FP, 'setAttribute', function (n, v) { if (!/^src(doc)?$/i.test(n)) eSet.call(this, n, v); });
+    ['src', 'srcdoc'].forEach(function (n) { Object.defineProperty(FP, n, { get: function () { return ''; }, set: function () {}, configurable: true }); });
+
+    // ---- 包めたかを、本物の口で確かめる ----
+    w.localStorage.setItem(PROBE, '1'); SP.setItem.call(realLocal, PROBE, '1');
+    must(nGet.call(realLocal, PROBE) === null, 'localStorage');
+    must(w.localStorage.getItem(PROBE) === '1' && !w.indexedDB && w.fetch === guard, 'guard');
+    local.delete(PROBE);
+  } catch (e) {
+    try { if (realLocal && nGet.call(realLocal, PROBE) !== null) nRemove.call(realLocal, PROBE); } catch (_) {}
+    try { console.error(e); } catch (_) {}
+    end(); return;
+  }
+
+  // ---- 公開の印(BEAT_QUEST_RELEASE・ASSISTANT_COSTUME_PUBLIC_RELEASE・TACTICS_MODE_PUBLIC_RELEASE は入れない) ----
+  // 端末だけの印がある物は、それを写しの中で入れる。無い物は、名前を渡して 17-release-changelog-login-missions.jsx で入れる
+  [['mh_home_refresh_preview_proto', '1', 1], ['mh_rhythm_singularity_preview_v1', '1', 1], ['mh_rhythm_easy_view_proto_v1', 'on', 1],
+    ['mh_rhythm_hud_look_v1', '1', 0], ['mh_rhythm_light_v1', 'on', 0]].forEach(function (s) { if (s[2] || !local.has(s[0])) local.set(s[0], s[1]); }); // 0 = 自分で選んであれば、公開の後もそちらが優先
+  w.__mhBattleFxBoostPreview = true;
+  Object.defineProperty(w, 'DYE_V2_OPEN', { get: function () { return true; }, set: function () {}, configurable: false });
+  w.__mhReleasePreview = { bout: !!order.bout, end: end,
+    flags: ['homeRefresh', 'monsucBeta4', 'rhythmSingularity', 'rhythmClearView', 'rhythmHudLook', 'rhythmLight', 'rhythmSceneLight'].concat(order.bout ? ['monsucBoutNew'] : []) };
+
+  // ---- 画面の端の「確認用」(押すと終わる) ----
+  var badge = null;
+  var show = function () {
+    if (!document.body || (badge && badge.isConnected)) return;
+    badge = document.createElement('button');
+    badge.type = 'button'; badge.textContent = '確\n認\n用';
+    badge.setAttribute('data-release-preview-end', ''); badge.setAttribute('aria-label', '確認用を終わる');
+    badge.style.cssText = 'position:fixed;right:0;top:34%;z-index:2147483647;width:26px;height:72px;padding:0;margin:0;'
+      + 'display:flex;align-items:center;justify-content:center;border:1px solid #fde047;border-right:0;border-radius:10px 0 0 10px;'
+      + 'background:#15213a;color:#fde047;font-size:13px;font-weight:900;line-height:1.3;text-align:center;white-space:pre;touch-action:manipulation;pointer-events:auto';
+    badge.addEventListener('click', function (e) { e.stopPropagation(); end(); });
+    document.body.appendChild(badge);
+  };
+  document.addEventListener('DOMContentLoaded', show);
+  setInterval(show, 1000);
+})();
+</script>
 <script>
 window.__mhErr = function(msg){ try{ console.error(msg); }catch(_){} };
 window.addEventListener('error', function(ev){ window.__mhErr('[error] ' + (ev.message||'') + ' @ ' + (ev.filename||'') + ':' + (ev.lineno||'')); });

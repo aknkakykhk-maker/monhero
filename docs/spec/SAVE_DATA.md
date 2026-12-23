@@ -476,6 +476,7 @@
 | `mh_rhythm_singularity_preview_v1` | `'1'` / 未設定 | デバッグ専用。SINGULARITY の「公開の印が真だったら」を試す(2026-12-22)。本番の印 `RHYTHM_SINGULARITY_RELEASE` は変えない。印が切のあいだは、試して出した点もランキングへ送らない |
 | `mh_rhythm_singularity_notice_v1` | `'1'` / 未設定 | SINGULARITY を初めて選んだ時の一言(「激しく動く視点で遊びます」)を見たか(2026-12-22)。無ければ1回だけ出す。端末で「視差効果を減らす」を入れている人には、この印に関わらず毎回出す |
 | `mh_home_refresh_preview_proto` | `'1'` / 未設定 | デバッグ専用。刷新したホームと各入口を公開の前に見る(2026-12-22)。読み込み時に1回だけ読む。本番の印 `HOME_REFRESH_PUBLIC_RELEASE` は変えない |
+| `mh_release_preview_once`(**sessionStorage**) | `{ at, bout }` / 未設定 | デバッグ専用。「公開する時の状態で見る」の、1回の開き直しの間だけの合図(2026-12-23)。読んだらすぐ消す。見ている間は localStorage・IndexedDB などへ何も書かず、外へも送らない(`tools/site-source.html` の `mh-release-preview`)。見張り: `tools/boot/release-preview-browser-check.js` |
 | `mh_rhythm_dungeon_story_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンのお話(HOME の5話・ダンジョンの中のひとこと)を公開の前に見る(2026-12-10)。本番の印 `RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE` は偽のまま。お話を見た印は今ある `mh_rhythm_event_story_v1` の id(`rhythm_dungeon_story_1`〜`5`)で、新しいキーは作らない |
 | `mh_rhythm_dungeon_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンを公開の前に見る(2026-12-10)。本番の印 `RHYTHM_DUNGEON_PUBLIC_RELEASE` は変えない |
 | `mh_rhythm_dungeon_v2_preview_proto` | `'1'` / 未設定 | デバッグ専用。ビートダンジョンの「違う遊び」(分かれ道・呪いの階・新しい強化・落とし物・装備 r1210-102)を公開の前に見る(2026-12-10)。潜り始めに読む。本番の印 `RHYTHM_DUNGEON_V2_RELEASE` は変えない |
