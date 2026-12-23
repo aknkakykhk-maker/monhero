@@ -34,6 +34,15 @@ if(block){
   check('100ms 超の時刻を足しても送る大きさが小さい(600バイト未満)',Buffer.byteLength(JSON.stringify({...L,draw:'gpu',gpu:'Apple GPU'}))<600);
   D.reset();const z=D.snapshot();
   check('演奏の始めに数え直す・数が無いときは null',z.n===0&&z.avg===null&&z.tickAvg===null&&z.p95===null&&z.over100===0&&z.long==='');
+  // 止まりがごみ集めだったか(2026-12-23)。知らせは、止まったコマの前(次のコマより先)に来ることも、後に来ることもある
+  {const c2={performance:{now:()=>c2.at},at:0};vm.runInNewContext(`${block}\nthis.D=RHYTHM_FRAME_DIAG;`,c2);const G=c2.D;let q=1000;const go=(gap,seen)=>{if(seen==='前'){c2.at=q+gap-2;G.gcSeen();}q+=gap;G.tick(q,3,0);if(seen==='後'){c2.at=q+4;G.gcSeen();}};
+   G.reset();go(16);for(let i=0;i<20;i++)go(16.7);go(16.7,'後');go(130,'後');go(16.7);go(150,'前');go(16.7);go(90);go(16.7);
+   const g=G.snapshot().gc;check('大きなごみ集めの知らせと重なった止まりを数える(大きなごみ集めの数/止まりの数/最長)。重ならない止まりは数えない',g==='3/2/150',String(g));
+   G.reset();go(16);go(16.7);go(130,'後');go(120);go(110);check('1回の知らせで数えるのは1コマまで',G.snapshot().gc==='1/1/130',String(G.snapshot().gc));
+   G.reset();go(16);go(16.7);go(130);c2.at=q+4;G.gcSeen('small');go(16.7);check('小さいごみ集めの知らせは、止まりに数えない',G.snapshot().gc==='0/0/0',String(G.snapshot().gc));
+   G.reset();check('曲ごとに数え直す',G.snapshot().gc==='0/0/0',String(G.snapshot().gc));
+   const c3={FinalizationRegistry:undefined};vm.runInNewContext(`var FinalizationRegistry=undefined;${block}\nthis.D=RHYTHM_FRAME_DIAG;`,c3);c3.D.reset();c3.D.tick(1,1,0);check('知らせの仕組みが無い端末では null(ほかの数は今までどおり)',c3.D.snapshot().gc===null&&c3.D.snapshot().over100===0);}
+  check('ずれの出し方と、字を板で描いたかも残す',/ms:settings\?\.timingDisplay&&settings\.timingDisplay!=='STANDARD'\?1:0,hud:RHYTHM_STAGE_HUD\.drawn>0\?1:0/.test(play));
   check('演奏画面が曲の時刻を渡す',/RHYTHM_FRAME_DIAG\.tick\(frameNowMs,[^;]*,songTimeMs\)/.test(play));
 }
 // 2. 演奏画面: 足すだけ・壊れても診断の行は送れる

@@ -2245,7 +2245,21 @@ const RHYTHM_FRAME_DIAG=(()=>{
   //   b 絵を GPU へ渡した / p シェーダーを組み立てた / s スライドの帯の形を作った / h 判定した(字の書き換えと光) / v 視点が傾いた / c 能力・カットイン / i 指を置いた / - どれも無い
   const WHY='bpshvci',WHY_SLOW=25;let why=[],didNow=0,didPrev=0;
   let ring=[],marks=[];
-  const reset=()=>{gapHist=new Uint32Array(BINS);tickHist=new Uint32Array(BINS);n=0;sum=0;max=0;over17=0;over34=0;over50=0;tickN=0;tickSum=0;last=0;first=0;startOver50=0;startMax=0;early=win();late=win();ring=[];marks=[];over100=0;long=[];why=new Array((WHY.length+1)*2).fill(0);didNow=didPrev=0;};
+  // 止まりが、ブラウザの大きなごみ集め(使い終えた物をまとめて片付ける)だったか(2026-12-23)。
+  //   空の物を登録しておくと、片付けられた後に知らせが来る(FinalizationRegistry。無い端末では null)。印は2種類:
+  //   small … すぐ手を放す。小さいごみ集め(数秒に1回)でも片付くので、時の刻みに使う / big … 小さいごみ集めを GC_OLD 回生き残らせてから手を放す。大きなごみ集めでしか片付かない
+  //   GC_SLOW ミリ秒を超えて間が空いたコマの前後 GC_NEAR ミリ秒に big の知らせが来たら、その止まりは大きなごみ集め。
+  //   gc … 「大きなごみ集めの数/そのうち止まった数/いちばん長い止まり(ms)」
+  const GC_SLOW=40,GC_NEAR=150,GC_OLD=3;let gcN=0,gcSlow=0,gcMax=0,gcNew=false,gcHold=null,gcAge=0,gcOn={small:false,big:false},lastGap=0,lastHit=false;
+  const gcReg=typeof FinalizationRegistry==='function'?new FinalizationRegistry(kind=>{gcOn[kind]=false;gcSeen(kind);}):null;
+  const gcArm=kind=>{if(!gcReg||gcOn[kind])return;try{const o={};gcReg.register(o,kind);gcOn[kind]=true;if(kind==='big'){gcHold=o;gcAge=0;}}catch(e){}};
+  // 知らせは、止まったコマの前に来ることも後に来ることもあるので、直前のコマを見て、違えば次の1コマまで見る。1回の知らせで数えるのは1コマまで・同じコマは1回だけ
+  const gcMark=()=>{if(lastHit)return true;lastHit=lastGap>GC_SLOW;if(lastHit){gcSlow++;if(lastGap>gcMax)gcMax=lastGap;}return lastHit;};
+  // 遊んでいない間(5秒以上コマが来ていない)は、数えず、次の刻みも登録しない(次の曲の始まりで登録し直す)
+  const gcSeen=kind=>{const at=nowMs(),playing=last>0&&at-last<5000;
+    if(kind==='small'){if(gcHold&&++gcAge>=GC_OLD)gcHold=null;if(playing)gcArm('small');return;}
+    if(playing){gcN++;gcNew=!(at-last<GC_NEAR&&gcMark());}gcArm('big');};
+  const reset=()=>{gcN=gcSlow=gcMax=lastGap=0;gcNew=lastHit=false;gcArm('small');gcArm('big');gapHist=new Uint32Array(BINS);tickHist=new Uint32Array(BINS);n=0;sum=0;max=0;over17=0;over34=0;over50=0;tickN=0;tickSum=0;last=0;first=0;startOver50=0;startMax=0;early=win();late=win();ring=[];marks=[];over100=0;long=[];why=new Array((WHY.length+1)*2).fill(0);didNow=didPrev=0;};
   const nowMs=()=>typeof performance!=='undefined'&&performance.now?performance.now():0;
   const addWin=(w,gap)=>{w.n++;w.sum+=gap;if(gap>34.3)w.over34++;w.hist[Math.min(BINS-1,Math.floor(gap))]++;};
   reset();
@@ -2260,7 +2274,7 @@ const RHYTHM_FRAME_DIAG=(()=>{
     tick(frameNowMs,tickMs,songMs){
       const t=Number(frameNowMs);
       if(Number.isFinite(t)){
-        if(last>0){const gap=t-last;if(gap>0&&gap<1000){n++;sum+=gap;if(gap>max)max=gap;if(gap>17.7)over17++;if(gap>34.3)over34++;if(gap>50)over50++;{const slow=gap>WHY_SLOW?1:0;if(!didPrev){why[WHY.length*2]+=slow;why[WHY.length*2+1]++;}else for(let k=0;k<WHY.length;k++)if(didPrev&(1<<k)){why[k*2]+=slow;why[k*2+1]++;}}if(gap>LONG_MS){over100++;const sm=Number(songMs);if(long.length<LONG_MAX)long.push(`${Number.isFinite(sm)?Math.round(sm/100)/10:-1}:${Math.round(gap)}`);}gapHist[Math.min(BINS-1,Math.floor(gap))]++;
+        if(last>0){const gap=t-last;if(gap>0&&gap<1000){lastGap=gap;lastHit=false;if(gcNew){gcNew=false;gcMark();}n++;sum+=gap;if(gap>max)max=gap;if(gap>17.7)over17++;if(gap>34.3)over34++;if(gap>50)over50++;{const slow=gap>WHY_SLOW?1:0;if(!didPrev){why[WHY.length*2]+=slow;why[WHY.length*2+1]++;}else for(let k=0;k<WHY.length;k++)if(didPrev&(1<<k)){why[k*2]+=slow;why[k*2+1]++;}}if(gap>LONG_MS){over100++;const sm=Number(songMs);if(long.length<LONG_MAX)long.push(`${Number.isFinite(sm)?Math.round(sm/100)/10:-1}:${Math.round(gap)}`);}gapHist[Math.min(BINS-1,Math.floor(gap))]++;
           if(t-first<=START_MS){if(gap>50)startOver50++;if(gap>startMax)startMax=gap;}
           if(t-first<=EARLY_MS)addWin(early,gap);else if(t-first>=LATE_MS)addWin(late,gap);}}
         else first=t;
@@ -2282,6 +2296,8 @@ const RHYTHM_FRAME_DIAG=(()=>{
       const pre=ring.filter(f=>at-f.t<=MON_PRE&&f.gap>MON_SLOW&&f.gap<1000).slice(-4).map(f=>[Math.round(f.t-at),Math.round(f.gap),f.tk<0?-1:Math.round(f.tk*10)/10]);
       marks.push({at,s:Math.round(Number(songMs)/100)/10,j:String(judge||'').slice(0,1),n:0,sum:0,max:0,l:pre,c:[],info:info&&typeof info==='object'?info:null,closed:false});
     },
+    // ごみ集めの知らせが来た(ふだんは FinalizationRegistry が呼ぶ。検査からも呼ぶ)
+    gcSeen(kind='big'){gcSeen(kind);},
     // 開いている窓に「その時に何をしたか」を残す(カットイン・能力の文字・音など)
     cue(name){this.did('c');const at=nowMs();for(const m of marks)if(!m.closed&&at-m.at<=MON_POST&&m.c.length<8)m.c.push(String(name).slice(0,8)+'@'+Math.round(at-m.at));},
     // 送る形(短く)。l は「叩いてからのms:間隔:JSのms」を ; でつないだ文字
@@ -2289,7 +2305,7 @@ const RHYTHM_FRAME_DIAG=(()=>{
     // meta … 描き方など(draw・gpu・dpr・w・h・cores・effect・fps・light)
     snapshot(meta){
       const winOf=w=>w&&w.n?{n:w.n,avg:r1(w.sum/w.n),p95:pct(w.hist,w.n,.95),over34:w.over34}:null;
-      return {n,avg:n?r1(sum/n):null,p95:pct(gapHist,n,.95),max:Math.round(max),over17,over34,over50,over100,long:long.join(';'),why:Array.from(WHY+'-',(c,k)=>why[k*2+1]?`${c}${why[k*2]}/${why[k*2+1]}`:'').filter(Boolean).join(' '),startOver50,startMax:Math.round(startMax),early:winOf(early),late:winOf(late),
+      return {n,avg:n?r1(sum/n):null,p95:pct(gapHist,n,.95),max:Math.round(max),over17,over34,over50,over100,long:long.join(';'),why:Array.from(WHY+'-',(c,k)=>why[k*2+1]?`${c}${why[k*2]}/${why[k*2+1]}`:'').filter(Boolean).join(' '),startOver50,startMax:Math.round(startMax),early:winOf(early),late:winOf(late),gc:gcReg?`${gcN}/${gcSlow}/${Math.round(gcMax)}`:null,
         tickAvg:tickN?r1(tickSum/tickN):null,tickP95:pct(tickHist,tickN,.95),...(meta&&typeof meta==='object'?meta:{})};
     },
   };
@@ -19880,6 +19896,8 @@ const rhythmBuildCanvasRenderer=()=>{
     get platesLeft(){return plateNotes&&plateWidth!==cssW?-1:plateQueue.length;},
     get plateStats(){return [platePlanned,plateBefore,plateTold,plateBaked-plateTold];},
     platePlan(notes){return nightArt.needs(notes).map(p=>({...p,bytes:(Math.round(p.a*20)+30)*2*100*4}));},
+    // 使い終えた GPU の絵を消す(adoptImage で置いた鍵か、渡した canvas)。捨てるだけだと、ブラウザの大きなごみ集めがまとめて始末するまで残り、その1回が長くなる(2026-12-23)
+    forgetImage(source){if(source&&ctx&&backend==='webgl'&&typeof ctx.forgetImage==='function')ctx.forgetImage(source);},
     // 長いスライドの帯を、演奏の前に GPU へ置いておく(2026-10-18・rhythmCreateGpuSlideBand の prepare)。
     // GPU の帯を使っていないとき(前の描き方・2D・WebGL を作れなかった端末)は何もしない。メモリを持ちすぎないよう、点の多い帯だけ・長い順に上限まで
     warmSlideBands(notes){

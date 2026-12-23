@@ -1,5 +1,5 @@
 listen:gourmet_race_64 | mua excited 2:05からの最後のサビ、いちばん強くてテンション上がるぢゃん♪
-listen:gourmet_race_64 | kiki normal 2:13で静かになるところ、音がすっと引いてとてもきれいです♪
+listen:gourmet_race_64 | kiki normal 2:13で静かになるところ、音がすっと引いてとてもきれいでつ♪
 listen:gourmet_race_64 | momosuke excited 0:38も1:00もいちばん強い！ ももはこの勢いが大好き♡
 listen:gourmet_race_64 | dra happy 0:02から強めで一気に駆け出すぞ。レースのスタートみたいだな
 listen:gourmet_race_64 | atsu happy 2:13で静かに終わるの、締めがきれいだね笑

@@ -328,6 +328,12 @@ const RHYTHM_STAGE_HUD=(()=>{
   const bakeIdle=()=>{bakeHold();if(bakeCache.size)bakeIdleTimer=setTimeout(()=>{bakeIdleTimer=0;cancelTrim();lastWide=null;bakeCache.clear();},BAKE_IDLE_MS);};
   // 字の幅・高さを測るだけの板は1枚を使い回す(前は測るたびに 1×1 の canvas を作っていた)
   let measureG=null;const measureCtx=()=>measureG||(measureG=canvasOf(1,1).getContext('2d'));
+  // 焼くときの下書きの台。番号ごとに1枚を使い回し、焼き終わったら大きさを0にして返す(2026-12-23)。
+  //   前は影を1回重ねるたびに3〜4枚作って捨てていた。500コンボで虹色になる瞬間は、演奏中に数字30字を焼くので、その1コマで canvas が123枚できて止まっていた
+  const drafts=[];
+  const draftOf=(i,w,h)=>{const W=Math.max(1,Math.ceil(w)),H=Math.max(1,Math.ceil(h)),c=drafts[i]||(drafts[i]=canvasOf(W,H));
+    c.width=W;c.height=H;return c;};   // 大きさを入れ直すと、中身も書き方(重ね方・影・字体)も始めの状態に戻る
+  const dropDrafts=()=>{for(const c of drafts)if(c)c.width=c.height=0;};
   const preload=c=>{try{if(typeof RHYTHM_CANVAS_RENDERER!=='undefined'&&RHYTHM_CANVAS_RENDERER.preloadImage)RHYTHM_CANVAS_RENDERER.preloadImage(c);}catch(e){}};
   // 字を1字ずつ(字の間 ls)置く。x は字の並びの左、y は字の並びの基準線
   // 字の位置は頭からの幅で決める(1字ずつ測ると字の詰め=カーニングが抜けて、画面の字と幅が合わない。rhythmBakeJudgmentHalos と同じ)
@@ -337,9 +343,9 @@ const RHYTHM_STAGE_HUD=(()=>{
   // 影の重なり(filter の drop-shadow の並び)を、それまでの全部の影として下へ足す(rhythmBakeJudgmentHalos と同じ焼き方)
   const dropShadows=(target,source,shadows,dpr)=>{
     if(!shadows.length)return;
-    const W=target.width,H=target.height,acc=canvasOf(W,H),ag=acc.getContext('2d'),sh=canvasOf(W,H),sg=sh.getContext('2d'),far=W+H+1000;
+    const W=target.width,H=target.height,acc=draftOf(0,W,H),ag=acc.getContext('2d'),sh=draftOf(1,W,H),sg=sh.getContext('2d'),far=W+H+1000;
     ag.drawImage(source,0,0);
-    const halo=canvasOf(W,H),hg=halo.getContext('2d');
+    const halo=draftOf(2,W,H),hg=halo.getContext('2d');
     for(const s of shadows){sg.clearRect(0,0,W,H);sg.shadowColor=s.color;sg.shadowBlur=s.blur*2*dpr;sg.shadowOffsetX=s.x*dpr+far;sg.shadowOffsetY=s.y*dpr;sg.drawImage(acc,-far,0);
       hg.globalCompositeOperation='destination-over';hg.drawImage(sh,0,0);ag.globalCompositeOperation='destination-over';ag.drawImage(sh,0,0);}
     target.getContext('2d').drawImage(halo,0,0);
@@ -356,7 +362,7 @@ const RHYTHM_STAGE_HUD=(()=>{
     const hit=bakeGet(key);if(hit){probe.style.animation='';return {...hit};}
     const sigma=Math.sqrt(shadows.reduce((s,x)=>s+x.blur*x.blur,0)),off=shadows.reduce((m,x)=>Math.max(m,Math.abs(x.x),Math.abs(x.y)),0),margin=Math.ceil(2.5*sigma+off+2);
     const cssW=runW+margin*2,cssH=fs+margin*2,W=Math.ceil(cssW*dpr),H=Math.ceil(cssH*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
-    const glyph=canvasOf(W,H),gg=glyph.getContext('2d');gg.setTransform(dpr,0,0,dpr,0,0);gg.font=font;gg.fillStyle='#000';runText(gg,text,margin,base,ls);
+    const glyph=draftOf(3,W,H),gg=glyph.getContext('2d');gg.setTransform(dpr,0,0,dpr,0,0);gg.font=font;gg.fillStyle='#000';runText(gg,text,margin,base,ls);
     const halo=canvasOf(W,H);dropShadows(halo,glyph,shadows,dpr);
     // 字の色: 背景のグラデーションを字で切り抜いた物(background-clip:text)。背景の箱は <b> の箱(幅いっぱい・高さ=字の大きさ)
     const lin=rhythmStageParseLinear(cs2.backgroundImage),bw=probe.offsetWidth||runW,bh=probe.offsetHeight||fs;
@@ -379,14 +385,16 @@ const RHYTHM_STAGE_HUD=(()=>{
     return {...bakePut(key,{halo,frames,period:sweep?animMs:0,w:cssW,h:cssH,cx:margin+runW/2,cy:margin+fs/2,fs})};
   };
   // コンボの数字 0〜9 を1枚に並べて焼く(段ごと)。slots があれば桁ごとに(グラデーションの段・虹は桁の位置で色が変わる)
-  const bakeDigits=(spec,dpr,slotXs)=>{
+  // digitJob … 1字ずつ焼ける形(step を呼ぶたびに1字。全部焼けたら true)。演奏中に少しずつ先に焼くのに使う(stepEarly)
+  const digitJob=(spec,dpr,slotXs)=>{
     const {font,fs,adv,margin,fill,lin,bw,sizeX,pos0,stroke,strokeColor,shadows,drops,mt}=spec;
     const key='D\u0001'+JSON.stringify([font,fs,adv,margin,fill,lin,bw,sizeX,pos0,stroke,strokeColor,shadows,drops,mt,dpr,slotXs||null]);
-    const hit=bakeGet(key);if(hit)return {...hit};
+    const hit=bakeGet(key);if(hit)return {step:()=>true,finish:()=>({...hit})};
     const rows=slotXs?slotXs.length:1,cw=adv+margin*2,ch=fs+margin*2,W=Math.ceil(cw*10*dpr),H=Math.ceil(ch*rows*dpr),base=margin+(fs-(mt.a+mt.d))/2+mt.a;
     const out=canvasOf(W,H),og=out.getContext('2d');
-    const one=canvasOf(Math.ceil(cw*dpr),Math.ceil(ch*dpr)),g=one.getContext('2d'),tmp=canvasOf(one.width,one.height),tg=tmp.getContext('2d');
-    for(let r=0;r<rows;r++)for(let d=0;d<10;d++){
+    const one=draftOf(4,cw*dpr,ch*dpr),g=one.getContext('2d'),tmp=draftOf(5,one.width,one.height),tg=tmp.getContext('2d');
+    let r=0,d=0;
+    const step=()=>{
       const ch_=String(d);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,one.width,one.height);tg.setTransform(1,0,0,1,0,0);tg.clearRect(0,0,tmp.width,tmp.height);
       tg.setTransform(dpr,0,0,dpr,0,0);tg.font=font;tg.textBaseline='alphabetic';const x=margin+(adv-tg.measureText(ch_).width)/2;   // 等幅の数字(tabular-nums)の箱の真ん中に置く
       // 単色の字: paint-order:stroke fill(ふちの外側半分だけが見える)。グラデーションの字(background-clip:text・字の色は透明)は、背景の上にふちが丸ごと乗る
@@ -402,11 +410,14 @@ const RHYTHM_STAGE_HUD=(()=>{
       // text-shadow は字(ふち込み)の下へ
       for(let i=shadows.length-1;i>=0;i--){const s=shadows[i];g.save();g.shadowColor=s.color;g.shadowBlur=s.blur*dpr;g.shadowOffsetX=s.x*dpr+10000;g.shadowOffsetY=s.y*dpr;g.drawImage(tmp,-10000,0);g.restore();}
       g.drawImage(tmp,0,0);
-      if(drops&&drops.length){const keep=canvasOf(one.width,one.height);keep.getContext('2d').drawImage(one,0,0);g.clearRect(0,0,one.width,one.height);dropShadows(one,keep,drops,dpr);g.drawImage(keep,0,0);}
+      if(drops&&drops.length){const keep=draftOf(6,one.width,one.height);keep.getContext('2d').drawImage(one,0,0);g.clearRect(0,0,one.width,one.height);dropShadows(one,keep,drops,dpr);g.drawImage(keep,0,0);}
       og.drawImage(one,Math.round(d*cw*dpr),Math.round(r*ch*dpr));
-    }
-    return {...bakePut(key,{canvas:out,cw,ch,rows,dpr})};
+      if(++d>9){d=0;r++;}
+      return r>=rows;
+    };
+    return {step,finish:()=>({...bakePut(key,{canvas:out,cw,ch,rows,dpr})})};
   };
+  const bakeDigits=(spec,dpr,slotXs)=>{const job=digitJob(spec,dpr,slotXs);while(!job.step());return job.finish();};
   const comboSpecOf=(box,num,dpr)=>{
     const bcs=getComputedStyle(box);const pulseName=strip(bcs.animationName),pulseMs=rhythmStageCssMs(bcs.animationDuration),pulseEase=rhythmStageCssEase(bcs.animationTimingFunction);
     const cs=getComputedStyle(num);const popName=strip(cs.animationName),popMs=rhythmStageCssMs(cs.animationDuration),popEase=rhythmStageCssEase(cs.animationTimingFunction);
@@ -427,6 +438,8 @@ const RHYTHM_STAGE_HUD=(()=>{
       pop:RHYTHM_STAGE_POP_KEYS[popName]&&popMs>0?{keys:RHYTHM_STAGE_POP_KEYS[popName],ms:popMs,ease:popEase}:null,
       tScale:rhythmStageTransitionOf(c2,'transform'),tColor:rhythmStageTransitionOf(c2,'color')};
     if(!Number.isFinite(spec.base))spec.base=1;
+    // 4桁になった時の箱の幅。1000コンボの虹色の数字を、3桁のうちに先に焼くのに使う(stepEarly)。ブラウザの配置は 1/64px 刻みなので、そこへそろえる
+    if(lin){const keep=num.textContent;num.textContent='0000';spec.w4=Math.round(num.getBoundingClientRect().width/scale*64)/64;num.textContent=keep;}
     box.style.animation='';num.style.animation='';num.style.transition='';
     return spec;
   };
@@ -470,7 +483,7 @@ const RHYTHM_STAGE_HUD=(()=>{
           made.combo[tier]=spec;
         }
       }
-    }catch(e){why=`error:${e&&e.message}`;return false;}finally{host.remove();}
+    }catch(e){why=`error:${e&&e.message}`;return false;}finally{host.remove();dropDrafts();}
     if(my!==gen)return false;
     for(const s of Object.values(made.judge)){preload(s.halo);s.frames.forEach(preload);}
     for(const s of Object.values(made.combo))if(s.atlas)preload(s.atlas.canvas);
@@ -478,14 +491,30 @@ const RHYTHM_STAGE_HUD=(()=>{
     sp=made;onLost=typeof opts.lost==='function'?opts.lost:null;active=true;dirty=true;lastRect=null;drawn=0;
     return true;
   };
-  const deactivate=()=>{active=false;sp=null;st.ground=lane();st.sky=lane();const el=st.combo.el;st.combo={el,value:0,tier:0,prevTier:0,tierAt:-1e9,popAt:-1e9,tickAt:-1e9,tickWeak:false,anchor:null,digits:0};};
-  const smallSprite=(text,kind)=>{
-    if(!sp||!sp.small||!text)return null;const key=`${kind}|${text}`;let s=sp.smallCache.get(key);if(s)return s;
+  // FAST/SLOW の小さい字(「FAST 12ms」など)。中身は出たときに焼いて覚える。
+  // ★焼く台(canvas)は1枚だけ使い回し、GPU には絵だけを置いて、要らなくなったら自分で消す(2026-12-23)。
+  //   前は中身が変わるたびに canvas と GPU の絵を1組作り、捨てるだけだった。「ずれの表示」を ms にすると、叩いた数の約6割で1組できる。
+  //   捨てた物は、ブラウザの大きなごみ集めが1回にまとめて始末するので、その1回が長くなって演奏が止まる(手元で 0枚 36ms → 200枚 99ms → 400枚 185ms)。
+  //   実機の記録でも、この字を板へ移した 12/06 の版から、一部の人だけ約330個叩くごとに 100〜150ms 止まっていた
+  //   資料: docs/progress/beat/small-text-gc-2026-12-23/README.md。見張り: tools/mode/rhythm-play-canvas-reuse-check.js
+  const SMALL_KEEP=96;let smallSheet=null;
+  const dropSmall=s=>{if(s.gen===undefined){s.canvas.width=s.canvas.height=0;return;}
+    try{if(typeof RHYTHM_CANVAS_RENDERER!=='undefined'&&RHYTHM_CANVAS_RENDERER.forgetImage)RHYTHM_CANVAS_RENDERER.forgetImage(s.canvas);}catch(e){}};
+  const clearSmall=()=>{if(!sp)return;for(const s of sp.smallCache.values())dropSmall(s);sp.smallCache.clear();};
+  const deactivate=()=>{active=false;early=null;clearSmall();sp=null;st.ground=lane();st.sky=lane();const el=st.combo.el;st.combo={el,value:0,tier:0,prevTier:0,tierAt:-1e9,popAt:-1e9,tickAt:-1e9,tickWeak:false,anchor:null,digits:0};};
+  const smallSprite=(ctx,text,kind)=>{
+    if(!sp||!sp.small||!text)return null;const cache=sp.smallCache,key=`${kind}|${text}`,onGpu=!!(ctx.isWebGL&&ctx.adoptImage);let s=cache.get(key);
+    if(s){if(s.gen===undefined||(onGpu&&s.gen===ctx.generation))return s;cache.delete(key);}   // GPU の絵は、文脈が替わったら消えているので焼き直す
     const m=sp.small,g0=measureCtx();g0.font=m.font;const mt=metricsOf(g0,text);if(!mt)return null;
-    const runW=runWidth(g0,text,m.ls),margin=2,W=Math.ceil((runW+margin*2)*sp.dpr),H=Math.ceil((m.lh+margin*2)*sp.dpr),c=canvasOf(W,H),g=c.getContext('2d');
+    const runW=runWidth(g0,text,m.ls),margin=2,W=Math.ceil((runW+margin*2)*sp.dpr),H=Math.ceil((m.lh+margin*2)*sp.dpr);
+    // 台の大きさは、いつも字にぴったり合わせる(大きめに取ると、貼るときの丸めが変わって 1/255 違う画素が出る)
+    const c=onGpu?(smallSheet||(smallSheet=canvasOf(W,H))):canvasOf(W,H),g=c.getContext('2d');
+    if(c.width!==W||c.height!==H){c.width=W;c.height=H;}else{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);}
     g.setTransform(sp.dpr,0,0,sp.dpr,0,0);g.font=m.font;g.fillStyle=m[kind]||'#fff';runText(g,text,margin,margin+(m.lh-(mt.a+mt.d))/2+mt.a,m.ls);
     s={canvas:c,w:runW+margin*2,h:m.lh+margin*2,cx:margin+runW/2,cy:margin+m.lh/2};
-    if(sp.smallCache.size>48)sp.smallCache.clear();sp.smallCache.set(key,s);preload(c);return s;
+    if(onGpu){const image={width:W,height:H};if(!ctx.adoptImage(image,c))return null;s.canvas=image;s.gen=ctx.generation;}
+    if(cache.size>=SMALL_KEEP){const old=cache.keys().next().value;dropSmall(cache.get(old));cache.delete(old);}
+    cache.set(key,s);return s;
   };
   // 置き場所を測る(変わったときだけ)。rect は板(演奏エリア)の箱
   const measure=rect=>{
@@ -500,10 +529,22 @@ const RHYTHM_STAGE_HUD=(()=>{
     dirty=false;lastRect=rect;
   };
   // 段の虹・グラデーションの段は、桁の位置で色が変わるので、桁数が変わったときに焼く
+  const slotArgs=(spec,digits,w)=>{const bw=w,sizeX=bw*spec.sizePct,left=(bw-digits*spec.adv)/2;return [{...spec,bw,sizeX,slotAtlas:null,slotReady:null},sp.dpr,Array.from({length:digits},(_,i)=>left+i*spec.adv)];};
   const slotAtlas=(spec,digits,w)=>{
     const key=`${digits}|${Math.round(w)}`;if(spec.slotAtlas&&spec.slotAtlas.key===key)return spec.slotAtlas;
-    const bw=w,sizeX=bw*spec.sizePct,left=(bw-digits*spec.adv)/2,slots=Array.from({length:digits},(_,i)=>left+i*spec.adv);
-    const a=bakeDigits({...spec,bw,sizeX},sp.dpr,slots);a.key=key;spec.slotAtlas=a;preload(a.canvas);return a;
+    if(spec.slotReady&&spec.slotReady.key===key)return spec.slotAtlas=spec.slotReady;
+    early=null;   // 先に焼いている途中なら、下書きの台がぶつかるので、そちらはやめる
+    const a=bakeDigits(...slotArgs(spec,digits,w));dropDrafts();a.key=key;spec.slotAtlas=a;preload(a.canvas);return a;
+  };
+  // 500コンボからの虹色の数字は、桁の位置で色が変わるので、演奏中の箱の幅が分からないと焼けない。届いた瞬間に30字をまとめて焼くと、その1コマで止まる。
+  // 300コンボ(1000コンボの4桁は800コンボ)を過ぎたら、1コマに1字ずつ先に焼いておく(2026-12-23)。間に合わない・幅が違ったときは、届いた時に焼く(slotAtlas)
+  let early=null;
+  const stepEarly=()=>{
+    if(early){if(!early.job.step())return;const a=early.job.finish();a.key=early.key;early.spec.slotReady=a;preload(a.canvas);early=null;dropDrafts();return;}
+    const C=st.combo,A=C.anchor,spec=sp.combo[7],v=C.value,digits=v>=300&&v<500?3:v>=800&&v<1000?4:0;if(!digits||!A||!spec||!spec.lin)return;
+    const w=digits===3?A.w:Math.max(A.w,spec.w4||digits*spec.adv),key=`${digits}|${Math.round(w)}`;
+    if((spec.slotAtlas&&spec.slotAtlas.key===key)||(spec.slotReady&&spec.slotReady.key===key))return;
+    early={key,spec,job:digitJob(...slotArgs(spec,digits,w))};
   };
   const drawJudgment=(ctx,dpr,L,t)=>{
     const A=L.anchor;if(!A||!L.key||!L.el||!L.el.isConnected)return;const s=sp.judge[L.key];if(!s)return;   // 部品が外れたら(空中の判定線が無くなったなど)描かない
@@ -514,7 +555,7 @@ const RHYTHM_STAGE_HUD=(()=>{
     ctx.drawImage(s.halo,-s.cx,-s.cy,s.w,s.h);
     const frame=s.period>0?s.frames[Math.floor(((t%s.period)+s.period)%s.period/s.period*s.frames.length)%s.frames.length]:s.frames[0];
     ctx.drawImage(frame,-s.cx,-s.cy,s.w,s.h);drawn++;
-    if(L.small){const m=smallSprite(L.small,L.smallKind);if(m){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*A.sx,dpr*A.sy);ctx.drawImage(m.canvas,-m.cx,-m.cy,m.w,m.h);}}
+    if(L.small){const m=smallSprite(ctx,L.small,L.smallKind);if(m){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*A.sx,dpr*A.sy);ctx.drawImage(m.canvas,-m.cx,-m.cy,m.w,m.h);}}
   };
   const drawCombo=(ctx,dpr,t)=>{
     const C=st.combo,A=C.anchor;if(!A||!C.value)return;const spec=sp.combo[C.tier];if(!spec)return;
@@ -578,7 +619,7 @@ const RHYTHM_STAGE_HUD=(()=>{
       try{
         const C=st.combo;
         if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);}
-        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);}
+        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);stepEarly();}
       }finally{ctx.globalAlpha=1;ctx.restore();}
     },
     debug(){const cs=sp&&sp.combo[st.combo.tier];return {spec:cs?{stroke:cs.stroke,strokeColor:cs.strokeColor,lin:!!cs.lin,adv:cs.adv,scale:cs.scale,raw:cs.raw,ox:cs.ox,oy:cs.oy,margin:cs.margin,fs:cs.fs,base:cs.base,pop:!!cs.pop,pulse:!!cs.pulse}:null,active,why,drawn,ground:st.ground.key.split('|')[0],sky:st.sky.key.split('|')[0],combo:st.combo.value,tier:st.combo.tier,anchors:{ground:st.ground.anchor,sky:st.sky.anchor,combo:st.combo.anchor}};},
