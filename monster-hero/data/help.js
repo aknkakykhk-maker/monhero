@@ -4289,7 +4289,7 @@ const HELP_CATEGORIES = [
         ],
       },
       {
-        id: 'success-wish', emoji: '🙏', title: '助手からのお願い', releaseFlag: 'monsucBeta4', added: '2026-12-24',
+        id: 'success-wish', emoji: '🙏', title: '助手からのお願い', releaseFlag: 'monsucBeta4', added: '2026-12-23',
         assistant: 'お願い、聞いてくれるとうれしいな。むりなときは、ことわっていいからね！', expression: 'happy',
         assistantBy:{ atsu:'俺からの頼みごとの話ね笑 気が向いたら聞いて！', kiki:'私からのお願いのお話でつ。むりなときは、ことわってくださいね♪♪', momosuke:'もものお願い、聞いてくれたらうれしいな♡ むりならいいからねw', dra:'おでからの頼みごとの話だ。むりなら、断ってもいいぞ', kyuko:'俺からのお願いの話だよ。気が向いたら聞いてね笑', sorashido:'自分からのお願いの話です。余裕があるときに聞いてください笑', erubin:'俺からのお願いの話だよ。無理しなくていいからねw' },
         blocks: [
