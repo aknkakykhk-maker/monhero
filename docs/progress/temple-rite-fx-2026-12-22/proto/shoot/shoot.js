@@ -27,12 +27,22 @@ const SCENES = { olist: { go: [/^神殿$/, /^お布施 /], keep: true }, rlist: 
   donasel: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ライガー/, /寄付.*(確認|進む|する)/] },
   offersel: { go: [/^神殿$/, /^お布施 /, /シンカ|テンセイ|ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'] },
   donation: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ライガー/, /寄付.*(確認|進む|する)/], hit: /体を寄付する$/ },
+  reincsel: { go: [/^神殿$/, /^転生 /, /テンセイ/] },
+  reincsel2: { go: [/^神殿$/, /^転生 /, /テンセイ/, /^あとで決める/] },
+  reincend: { go: [/^神殿$/, /^転生 /, /テンセイ/], see: '[data-mh-reincarnate-skill]>.mh-scroll>:last-child' },
+  offlv: { go: [/^神殿$/, /^お布施 /, /シンカ|テンセイ|ゴーレム/, /^レベル指定$/, /^MAX/] },
+  offre: { go: [/^神殿$/, /^お布施 /, /テンセイ/, /^転生$/] },
+  dye: { go: [/^M\/B管理/, /^マスモン/, /ライガー/, /を染色$/, /^赤$/], keep: true, hit: /^この色に染める$/ },
+  dye3: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'ライガー'), /を染色$/, /^赤$/, /^②$|^染色②/, /^青$/, /^③$|^染色③/, /^黄$/], keep: true, hit: /^この色に染める$/ },
+  dye8: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'ライガー'), /を染色$/, ...['赤','青','黄','緑','紫','橙','ピンク','白'].slice(0, Number(process.env.PARTS) || 8).flatMap((c, i) => [new RegExp('^染色' + '①②③④⑤⑥⑦⑧'[i]), new RegExp('^' + c + '$')])], keep: true, hit: /^この色に染める$/ },
+  dyesheet: { go: [/^M\/B管理/, /^マスモン/, /ライガー/, /を染色$/], keep: true },
+  rebsel: { go: [/^神殿$/, /^限界突破 /, /モッチー/] },
   offering: { go: [/^神殿$/, /^お布施 /, /シンカ|テンセイ|ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'], pre: /^お布施する/, hit: /^お布施する/ },
   rebirth: { go: [/^神殿$/, /^限界突破 /, /モッチー/, /^あとで決める/], hit: /限界突破(する|$)/ },
   reincarnate: { go: [/^神殿$/, /^転生 /, /テンセイ/, /^あとで決める/], hit: /転生(する|$)/ },
 };
 const http = require('http'), TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
-const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }); s.listen(0, () => ok(s)); });
+const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' }); if (process.env.DYE2 && /ally-monsters\.js$/.test(p)) { r.end(fs.readFileSync(p, 'utf8').replace('var DYE_V2_OPEN = false', 'var DYE_V2_OPEN = true')); return; } fs.createReadStream(p).pipe(r); }); s.listen(0, () => ok(s)); });
 (async () => {
   const sc = SCENES[scene]; if (!sc) { console.log('場面が無い: ' + Object.keys(SCENES).join(' ')); process.exit(1); }
   process.env.SHOT_DSF = process.env.SHOT_DSF || '1.5';
@@ -50,11 +60,11 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
       const rows = base.map(([baseId, name], i) => ({ id: `rite-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000, 400][i], createdAt: now - i * 1000 }));
       const top = (id, baseId, name, extra) => ({ id, baseId, name, bondXp: 1e13, rebirthCount: 35, levelCap: 500, uniqueSkillPoints: 4000, uniqueSkillLevels: { own: /5/.test(name) ? 8 : 3 }, createdAt: now + 9000, ...extra });
       if (soul) ['Suezo', 'Golem', 'Tiger', 'Pixie', 'Zan'].forEach((b, i) => rows.push(top(`rite-soul-${i}`, b, `シンカ${i + 1}`, { transcended: true, transcendPoints: 400, soulRankStage: i + 1, soulPointMaxReachedLevel: 1000, levelCap: 500 + (i + 1) * 100 })));
-      else rows.push(top('rite-r', 'Tiger', 'テンセイ', { rebirthCount: 30, levelCap: 180 }), top('rite-t', 'Pixie', 'チョウエツ', { levelCap: 400 }), top('rite-s', from ? 'Zan' : 'Suezo', 'シンカ', { transcended: true, soulRankStage: from, levelCap: 500 + from * 100 }));
+      else rows.push(top('rite-pan', 'Pandora', 'パンドラ', {}), top('rite-r', 'Tiger', 'テンセイ', { rebirthCount: 30, levelCap: 180 }), top('rite-t', 'Pixie', 'チョウエツ', { levelCap: 400 }), top('rite-s', from ? 'Zan' : 'Suezo', 'シンカ', { transcended: true, soulRankStage: from, levelCap: 500 + from * 100 }));
       if (RB) { const r = rows.find((x) => x.name === 'モッチー'); Object.assign(r, { rebirthCount: RB, levelCap: 30 + RB * 5, bondXp: 1e13 }); } localStorage.setItem('mh_masu_mons', JSON.stringify(ONLYTOP ? rows.filter((r) => r.name.startsWith('シンカ')) : rows)); localStorage.setItem('mh_gold', '99999999');
       if (soul) localStorage.setItem('mh_monster_roster_sets_migrated_v1', 'true');
       if (soul) localStorage.setItem('mh_monster_roster_sets_v1', JSON.stringify({ version: 1, activeIndex: 0, names: ['セット1', 'セット2', 'セット3', 'セット4', 'セット5'], rosters: [[...new Set([stage, 5, 4, 3, 2, 1])].map((n) => `masu:rite-soul-${n - 1}`), [], [], [], []] }));
-      localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300 }));
+      localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300, dye_mock: 9 }));
     } catch (_) { /* 種が入らなければ場面で止まる */ } }, { ONLYTOP: !!process.env.ONLYTOP, RB: Number(process.env.RB) || 0, on: look === 'new', soul: ['home', 'party', 'tr2', 'tr3', 'tr4', 'uph', 'ubh', 'ub', 'ub2', 'up', 'upd', 'list', 'detail', 'battle', 'enhance', 'transenh', 'auto', 'traits', 'traitup'].includes(scene), stage: Number(process.env.RITE_STAGE) || 5, from: Number(process.env.RITE_FROM) || 0 });
     await s.boot(); await s.backHome(); await s.dismissOverlays(10);
     const tap = async (re, last = false) => { for (let i = 0; i < 14; i += 1) { const r = await page.evaluate(([src, tail]) => { const q = new RegExp(src), all = [...document.querySelectorAll('button,[role="button"]')]; if (tail) all.reverse(); const b = all.find((e) => { const t = (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').trim(), a = (e.innerText || '').replace(/\s+/g, ' ').trim(); return !e.disabled && e.getClientRects().length && (q.test(t) || q.test(a)); }); if (!b) return false; b.scrollIntoView({ block: 'center' }); b.click(); return true; }, [re.source, last]); if (r) return true; await page.waitForTimeout(250); } return false; };
@@ -78,7 +88,7 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
       const raw = await used(); await pc.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(300); const heap = `${raw} → 掃除後 ${await used()}`;
       console.log(`重さ ${scene} ${look}: CPU ${load.toFixed(1)} / JS(MB) ${heap} / 動いている ${!one.equals(two)}`); return;
     }
-    if (process.env.KI) { /* KI_INJ */ const [k, crown] = process.env.KI.split(','); const eng = require('fs').readFileSync('/home/user/monhero/monster-hero/src/parts/43-rite-engine.jsx', 'utf8'), ki = require('fs').readFileSync('/tmp/claude-0/s/809850224666/scratchpad/ki/ki.js', 'utf8');
+    if (process.env.KI) { /* KI_INJ */ const [k, crown] = process.env.KI.split(','); const eng = require('fs').readFileSync('/home/user/monhero/monster-hero/src/parts/43-rite-engine.jsx', 'utf8'), ki = require('fs').readFileSync('/tmp/claude-0/s/522609452616/scratchpad/ki/ki.js', 'utf8');
       await page.addScriptTag({ content: "(() => { const SOUL_RANK_AURA_IMAGES={5:'images/effects/soul_rank_V_rainbow.png'};" + eng + ki + ";window.__ki=async(k,crown)=>{window.__kiCrown=.115;const st=document.createElement('style');st.textContent='html[data-mh-refresh] [data-rfc-window]>div[data-mh-detail-head=\"soul\"]:first-child{padding-top:48px!important}html[data-mh-refresh] [data-rfc-window]>div[data-mh-detail-head=\"soul\"]:first-child .mh-soul-aura{left:-52%!important;top:-50%!important;width:204%!important;height:164%!important}html[data-mh-refresh] [data-rfc-window]>div[data-mh-detail-head=\"soul\"]:first-child>div:last-child{margin-top:-34px!important}';document.head.append(st);const now=await soulAuraBake(5,232),b=kiBank();for(const c of document.querySelectorAll('.mh-soul-aura>canvas')){const n=document.createElement('canvas');n.width=n.height=480;n.style.cssText='position:absolute;inset:0;width:100%;height:100%';c.style.visibility='hidden';c.parentElement.append(n);kiDraw(n.getContext('2d'),480,b,2140,.3,KI[k],crown?now.crown:null)}} })()" });
       await page.evaluate(([k, c]) => window.__ki(k, c === '1'), [k, crown]); await page.waitForTimeout(300); await page.screenshot({ path: OUTS }); return; }
     await page.clock.install(); await page.clock.pauseAt(Date.now() + 1000);
