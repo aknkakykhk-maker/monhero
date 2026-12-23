@@ -7,7 +7,7 @@
 //   二重に押しても1回: 保存枠に同じ育成の id があれば足さない(paid)。
 // ★ランキングへ送るのは別の会話(RANKING.md)。ここは引退のときに monsucRankSubmit({ run:s, ev, name, colors, debug }) を呼ぶ「送る口」だけ
 //   (無ければ何もしない・待たない)。ゲームオーバー(デビュー戦3回負け)は呼ばない。デバッグの入口から遊んだ育成は debug:true。
-// ★称号(data/monhero-success-titles.js)・アシスト能力(-assist.js)・育成の記録帳(-record.js・キー mh_monsuc_record_v1)は、
+// ★称号(data/monhero-success-titles.js)・アシスト能力(-assist.js)・育成の記録帳(-record.js・版ごとの保存先は msxR3RecordKey)は、
 //   引退の画面を開いたときにだけ読む(msxR3LoadTables)。読めなければ芯の表だけで動く。
 const MSX_R3_GEAR = Object.freeze({ debut: 5, junior: 10, middle: 20, pro: 30, final: 40 }); // 育てる子の作戦(試算の fight と同じ)
 // 評価は助手マスモンと同じ11段(G〜M)+500ごとの番号(芯の gradeOf → { rank, step, label:'A2', min, next, toNext })。PLAN §1・RANKING §7
@@ -139,6 +139,7 @@ const msxR3BoxMonOf = (run, s, ev, assists, parent) => ({
   st: { ...s.stats }, techs: Array.isArray(s.techs) ? s.techs.slice(0, 99) : [], mast: (Array.isArray(s.techs) ? s.techs : []).slice(0, 99).map((t) => Math.round((s.mastery && s.mastery[t]) || 0)),
   loy: ev.loyal, pop: s.pop, lv: s.lv, gt: s.type, rank: ev.rank, grade: msxR3Grade(ev.power).label, score: ev.power, fav: Array.isArray(ev.top) ? ev.top.slice(0, 3) : [],
   raised: true, coach: s.aid, endAt: Date.now(), paid: true, over: s.over || 'done', assists: msxR3AssistsToSave(assists),
+  ...(s.rankBeta === 4 ? { rankBeta: 4 } : {}), // β4の登録状況はβ4の送信済み・登録待ちだけを見る
   ...(typeof run.scn === 'string' && /^[a-z]{1,16}$/.test(run.scn) ? { scn: run.scn } : {}), // どのお話(シナリオ)で育てたか(2026-12-04 社長「どのシナリオでどの助手でやったかも出して」・足すだけ。助手は coach)
   ...(s.masterySpent && (Array.isArray(s.techs) ? s.techs : []).some((t) => s.masterySpent[t] > 0) ? { mastSpent: s.techs.slice(0, 99).map((t) => Math.round(s.masterySpent[t] || 0)) } : {}), // 熟練の使った量(techs と同じ並び・あとでポイントに変える分。2026-11-13・足すだけ)
   ...(s.techFrom && typeof s.techFrom === 'object' && Object.keys(s.techFrom).length ? { techFrom: { ...s.techFrom } } : {}), // 受け継いだ技の元の種(「受け継ぐもの」β3 の試し・足すだけ。techs の技 id → 種)
@@ -154,6 +155,12 @@ const msxBest3Norm = (raw) => (Array.isArray(raw) ? raw : []).filter((e) => msxR
   .map((e) => ({ id: e.id.slice(0, 64), power: Math.max(0, Math.round(e.power)), rank: typeof e.rank === 'string' ? e.rank.slice(0, 4) : '', species: e.species.slice(0, 40), nick: typeof e.nick === 'string' ? e.nick.slice(0, 16) : '', at: Number.isFinite(e.at) ? e.at : 0 }))
   .filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i).sort((a, b) => (b.power - a.power) || (a.at - b.at)).slice(0, 3);
 const msxBest3Add = (list, e) => msxBest3Norm([...msxBest3Norm(list).filter((x) => x.id !== e.id), e]);
+// β1〜3 の種ごとの最高・上位3件はそのまま。β4 は別枠。引退数・重複防止・優勝済み大会と称号は全版で共有。
+//   β4 の置き場は beta4v11(計算の版11から)。前の beta4 には、2026-12-21 に取り下げた最初のβ4(版10)の記録が残っている端末があるので、読まず・消さずに控えとして残す
+const msxR3BestOf = (meta, beta4) => {
+  const group = beta4 ? meta && meta.beta4v11 : meta;
+  return { best: msxR3Obj(group && group.best) ? group.best : {}, best3: msxBest3Norm(group && group.best3) };
+};
 // 引退した子を保存枠へ。{ ok, full, box, meta }。同じ id がもうあれば足さない(二度押し・中断のあとでも1回)
 const msxR3Retire = async (run, s, ev, assists, debug) => {
   const box = await msxR3ReadBox(); let meta = await msxR3ReadMeta();
@@ -171,15 +178,18 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);
     meta.retired += 1;
-    // β4(取り下げた版・2026-12-21)で始めた育成(rankBeta 4)は、今の版の自己ベスト(best・best3)を上書きしない。引退・図鑑はふだんどおり
-    const b4 = s.rankBeta === 4;
-    const best = msxR3Obj(meta.best[s.species]) ? meta.best[s.species] : null;
-    if (!b4 && (!best || !(best.power >= ev.power))) meta.best = { ...meta.best, [s.species]: { power: ev.power, rank: ev.rank, id: run.id } };
-    // 自分だけのベスト3(2026-11-13 社長 r1113-057②)。種に関係なく総合力の上位3つ。meta に best3 を足すだけ(既存の best は種ごとのまま)
-    const best3Prev = msxBest3Norm(meta.best3);
-    if (!b4) {
-    meta.best3 = msxBest3Add(best3Prev, { id: run.id, power: ev.power, rank: ev.rank, species: s.species, nick: run.nick || '', at: Date.now() });
-    best3 = { prev: best3Prev, next: meta.best3, place: meta.best3.findIndex((e) => e.id === run.id), power: ev.power };
+    // 取り下げた最初のβ4(版10・2026-12-21)は、どの版の自己ベストにも入れない。引退・図鑑はふだんどおり
+    // 版10の続きは、読み直すと rankInvalid が付く
+    if (!(s.rankBeta === 4 && (s.v === 10 || s.rankInvalid === 1))) {
+    const beta4 = s.rankBeta === 4; // 始めたときの版。公開後に旧版の続きを引退させても、記録が混ざらない
+    const group = msxR3BestOf(meta, beta4);
+    const best = group.best[s.species];
+    if (!msxR3Obj(best) || !(best.power >= ev.power)) group.best = { ...group.best, [s.species]: { power: ev.power, rank: ev.rank, id: run.id } };
+    const prev = group.best3;
+    group.best3 = msxBest3Add(prev, { id: run.id, power: ev.power, rank: ev.rank, species: s.species, nick: run.nick || '', at: Date.now() });
+    if (beta4) meta.beta4v11 = { ...(msxR3Obj(meta.beta4v11) ? meta.beta4v11 : {}), ...group };
+    else Object.assign(meta, group);
+    best3 = { prev, next: group.best3, place: group.best3.findIndex((e) => e.id === run.id), power: ev.power };
     }
     meta.titles = Array.from(new Set([...(meta.titles || []), ...(Array.isArray(s.titles) ? s.titles : [])])).slice(0, 200);
     const seed = ids0 || box.mons.filter((m) => m.raised !== false && typeof m.id === 'string').map((m) => m.id);
@@ -236,13 +246,14 @@ const msxR3RankRow = (run, s, ev, debug) => {
     dye: Array.isArray(run.colors) ? run.colors.slice(0, 6) : [], stats: { ...s.stats },
     techs: (Array.isArray(s.techs) ? s.techs : []).slice(0, 8).map((t) => Math.round((s.mastery && s.mastery[t]) || 0)),
     lv: s.lv, loyal: ev.loyal, pop: s.pop, power: ev.power, grade: ev.rank, gradeLabel: msxR3Grade(ev.power).label,
-    engine_version: msxSuc && msxSuc.core ? msxSuc.core.VERSION : null, over: s.over || 'done', debug: !!debug,
+    engine_version: s.v || 1, over: s.over || 'done', debug: !!debug,
   };
 };
 const msxR3RankSend = async (run, s, ev, debug) => {
   try {
     if (s.over === 'gameover') return null;
     if (typeof monsucRankSubmit === 'function') return await monsucRankSubmit({ run: s, ev, name: run.nick || '', colors: Array.isArray(run.colors) ? run.colors : [], debug: !!debug, runId: run.id });
+    if (s.rankBeta === 4 || s.rankInvalid === 1) return null; // 版を区別できない旧式の送信先には渡さない
     if (typeof window !== 'undefined' && typeof window.MONSUC_RANK_SEND === 'function') { window.MONSUC_RANK_SEND(msxR3RankRow(run, s, ev, debug)); return null; }
     return null;
   } catch (e) { return null; }
@@ -265,17 +276,28 @@ const msxR3T = () => ({
 });
 const msxR3TitleName = (t) => { const T = msxR3T().titles; try { return T ? T.nameOf(t) : t; } catch (e) { return t; } };
 // 育成の記録帳に1件(同じ id は2度入らない)
+// 新旧それぞれで新しい200件を持つ。β4 で遊んでも旧版の200件目を押し出さない。
+// β4 は v2。v1 は取り下げた最初のβ4(版10)の控えで、画面では読まない・消さない。版10の続きを引退させた分だけ、今までどおり v1 へ足す(old10)
+const msxR3Old10 = (s) => s.rankBeta === 4 && (s.v === 10 || s.rankInvalid === 1);
+const msxR3RecordKey = (R, beta4, old10) => !beta4 ? R.KEY : old10 ? 'mh_monsuc_record_beta4_v1' : 'mh_monsuc_record_beta4_v2';
+const msxR3ReadBook = async (beta4) => {
+  const R = msxR3T().record;
+  if (!R) return null;
+  const [meta, raw] = await Promise.all([storeGet(MSX_KEYS.meta, null), storeGet(msxR3RecordKey(R, beta4), null)]);
+  return { ...R.parse(raw), best3: msxR3BestOf(meta, beta4).best3 };
+};
 const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   const R = msxR3T().record; if (!R) return false;
+  const key = msxR3RecordKey(R, s.rankBeta === 4, msxR3Old10(s));
   // 読み書きの例外は 'fail'(r1115-200 2c: 引退を ok にしない → 同じ育成IDで再試行して補う)。
   //   中身が壊れていて形にできない(parse・add の例外)は今までどおり飛ばす(記録帳が壊れていても引退はできる)
   let raw = null;
-  try { raw = await storeGet(R.KEY, null); } catch (e) { return 'fail'; }
+  try { raw = await storeGet(key, null); } catch (e) { return 'fail'; }
   let r = null;
   try { r = R.add(R.parse(raw), { id: run.id, species: s.species, nick: run.nick || '', rank: ev.rank, power: ev.power, sum: ev.sum, titles, aid: s.aid, endAt: Date.now(), gen }); } catch (e) { return false; }
   if (!r || !r.added) return false;
   let w = false;
-  try { w = await storeSet(R.KEY, r.book); } catch (e) { w = false; }
+  try { w = await storeSet(key, r.book); } catch (e) { w = false; }
   return w === false ? 'fail' : true; // 書けなかった(r1115-171 a: 引退を ok にしない)
 };
 

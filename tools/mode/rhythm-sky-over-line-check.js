@@ -23,7 +23,7 @@ async function look({ view, diff, storage }) {
   try {
     await p.page.evaluate(ms => window.__mhStep.start(ms), FROM);
     const got = await p.page.evaluate(async frames => {
-      const R = RHYTHM_CANVAS_RENDERER, cv = document.querySelector('[data-rhythm-note-canvas]'), gl = cv.getContext('webgl'), px = new Uint8Array(4), out = { over: [], floor: [], bad: [], covers: 0, sky: 0, webgl: !!gl };
+      const R = RHYTHM_CANVAS_RENDERER, cv = document.querySelector('[data-rhythm-note-canvas]'), gl = cv.getContext('webgl'), px = new Uint8Array(4), out = { over: [], floor: [], bad: [], covers: 0, sky: 0, webgl: !!gl, band: R.gpuBand === true };
       let order = [], slides = [], count = 0; const wrap = (k, f) => { const o = R[k].bind(R); R[k] = (...a) => { f(...a); return o(...a); }; };
       // 帯の上の時刻 t の点(真ん中の x・半分の幅・y)。描き手の投影と同じ。視点が動く段では、同じ視点の変換も掛ける
       const point = (n, t, g) => { const tr = g.travel, k = 1 - (rhythmScrollPos(t, n.scrollGroup) - rhythmScrollPos(tr.visualTime, n.scrollGroup)) / Number(tr.travelMs), y = Number(tr.spawnY) + rhythmProjectTravelProgress(k) * Number(tr.travelPx) + g.halfH, r = Math.min(1, y / g.rect.height), s = rhythmProjectSlideSpan(rhythmSlideExpectedLane(n, t), n, r, t), h = rhythmSlideSkyAt(n, t), lens = tr.eclipseProjection; let x = g.rect.width * s.center, half = g.rect.width * s.width * RHYTHM_BODY_WIDTH_RATIO / 2, Y = y - rhythmSkyLiftPx(g.rect, r) * h; if (lens) { const q = lens.distance(y), z = 1 / (1 + lens.depth * q); x = (x + lens.shiftX * q) * z; Y = (Y + lens.shiftY * q) * z; half *= z; } return { x, half, y: Y, h }; };
@@ -57,6 +57,8 @@ async function look({ view, diff, storage }) {
   const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1]; // 空中を叩いた光が線に重なった一瞬を、ほかの多くのコマに混ぜない
   jobs.forEach(([name, o], i) => {
     const r = got[i]; if (!r.webgl) { check(`${name}: WebGL で描けている`, false); return; }
+    // 部品が作れないと、黙って予備の描き方(2D)に落ち、絵はほとんど同じまま重くなる(2026-12-23 枝を重ねた時に、シェーダーの書き間違いで起きた)
+    check(`${name}: スライドの帯を GPU で描く部品が使えている`, r.band);
     check(`${name}: どのコマも、地上と床の側 → 空中の線 → 空中のノーツ の順に描く`, !r.errors.length && r.covers >= 100 && r.sky >= 100 && !r.bad.length, `${r.covers}コマ・空中のノーツ ${r.sky}回${r.bad.length ? `・順が違う ${r.bad.slice(0, 3).join(' ')}` : ''}${r.errors.length ? `・エラー ${r.errors[0]}` : ''}`);
     check(`${name}: 線と交わる所で、空中にある部分が線を隠す(線の上に乗る)`, r.over.length >= 5 && r.over.every(m => far(m) > 90), `線の水色からの遠さ いちばん近い ${Math.round(Math.min(...r.over.map(far)))}(90 より遠い)・${r.over.length}か所`);
     if (o.storage.mh_rhythm_easy_view_proto_v1) check(`${name}: 床に着いた部分は、線の下を通る(線がそのまま見える)`, r.floor.length >= 5 && mid(r.floor.map(far)) < 60, `線の水色からの遠さ 真ん中 ${Math.round(mid(r.floor.map(far)))}(60 まで。線の上に描くと 95 前後)・${r.floor.length}か所`);
