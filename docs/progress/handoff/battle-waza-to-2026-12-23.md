@@ -76,11 +76,13 @@
 
 ### 決まった事
 
-- できた: ハム14技(`ham-14.mp4`。窓口が見て社長へ送った。直しが来たら伝わる)、ゴースト3技、スエゾー3技
+- できた: ハム14技(`ham-14.mp4`。社長 12/23「この形で決める」。頼まれた正拳の光も直して済み。もう変えない)、ゴースト3技、スエゾー3技
 - 順番: ゴースト14 → スプーキー(同じ技は色と体で見え方を確かめ、専用の2技は新しく)→ スエゾー12
 - 1体そろうごとに1本の動画を窓口へ。窓口が見て良ければ、社長の返事を待たずに次へ
 - 通しの決まり: ゴーストは手品師のショー(照明・間・指を鳴らす)、スエゾーは目を主役に。全部が同じ終わり方にならないよう、`MOVES-TABLE.md` の表を先に見る(残り28技の案を書いた。直してよい)
 - 止まって見える所で体の絵を左右に裏返さない(窓口 12/23。持ち物や柄が入れ替わって見える)。`v` は整数で止める。ハム14技・かみつき・クロノキネシスは直した
+- 共通の道具箱ができた(エンシュツくん4・12/23): 土台の枝 `claude/monsuc-boutfx-20261223`(eb24f2c4)の `data/bout-moves/common.js`。`MSX_KIT.◯◯`(blade・needle・flash・reach・ground・beast・dash・trk・launch)で使える。引いて空から放つ = `MSX_KIT.sky({ pal, sky, gather, form })`。見本は `enshutsu/sky-parts.mp4`、手引きは `MOVES-GUIDE.md`。sky と launch(行に `show: 'launch'`)は合わせて1なかま2つまで(`bout-techs-check.js --show` で数える)。当たりの前を延ばすのは `lead: 500`
+- 裏返しを数える道具: `tools/success/bout-fx/bout-hand-check.js --all`(枝 `claude/monsuc-boutfx-waza-mi`。`k` の `v` だけを数える)
 - 大技は、画面を引く・打ち上げて叩きつける・その子だけの見せ方、を1体の中で散らす。「引いて空から放つ」は1体に1〜2技(共通の部品はエンシュツくん4が作っている)
 - 資料(技の絵 `docs/reference/line-mf/monster-skill-data/skill-icons/`・`docs/spec/GHOST_SKILLS.md`)と食い違う時は資料が正
 
@@ -108,7 +110,7 @@
 
 ### 次の1手
 
-`ghost.js` のピコピコハンマー・ソウルビーム・ハトのおとしものから、`MOVES-TABLE.md` の案に沿って作る(`spot`・`dusk`・`glare`・`blade` を使う)。4技ずつ `shot.sh` で見る
+まず土台の枝 `claude/monsuc-boutfx-20261223` を取り込む(`common.js`・測る道具・手引きが入る。枝は作り直されているので、自分が触った `ham.js`・`ghost.js`・`suezo.js` は自分の側を残す)。取り込んだら ham の14技を `four.sh Ham` で見て、見た目が変わっていないかを確かめる。次に `ghost.js` のピコピコハンマー・ソウルビーム・ハトのおとしものから、`MOVES-TABLE.md` の案に沿って作る。4技ずつ `shot.sh` で見る
 
 ### そのほか
 
