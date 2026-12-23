@@ -45,3 +45,9 @@
 - 土台 main+#10583 → #10593・#10580 → #10585+monsuc-new-aids → #10587(main と衝突していた。解いた版は claude/beat-play-polish-off-wip 1546e3f5)・#10601(控え claude/beat-singularity-keep-1223 f4cf01a9) → ④#10597・続きの枝・claude/tactics-clear-20261222
 - 軽い写し(scratchpad/re)で重ねる。道具: scratchpad の stack3.sh と r3/*.py。足すごとに run-checks --changed --base 直前の枝。全部の検査は大きい節目だけ
 - ③(#10601 まで)の印全部入りの通し済み: 撮影213枚・検査513本中501。結果は窓口へ送付済み
+
+## 追記(12/23 昼): ④の重ね(scratchpad/re の awase/k4)
+- origin/main から: refresh-rest4-20261223 → dye-v2-parts3 → battle-fx-boost-6-apoc → success-wood(取り込み済み) → monsuc-new-aids → beat-singularity-keep-1223 → tactics-clear → card-pack → card-refresh-takujo → news-screen-refresh → boot-loading-refresh
+- 外した: beat-play-polish-off-wip(#10587。30-rhythm-play で #10601 と衝突・リッタイくん2が解く)、beat-check-fixes(役目終わり)
+- 結果: 527本中525本OK。残り success-sound-check(se-su-levelup-s-* を reward-fx が使う)と big-update-release-check(ビートの枝待ち)
+- まとめ役: イッシンくん3 session_0113GBaCgqUDXThEnVuTQvgh
