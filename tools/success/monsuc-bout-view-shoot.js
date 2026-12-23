@@ -48,7 +48,7 @@ const measure = () => {
   R.querySelectorAll('img').forEach((im) => { if (im.complete && !im.naturalWidth) out.add(`読めない絵 ${im.getAttribute('src')}`); });
   const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
   const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }; // 折れた字は1行ずつ比べる
-  const tops = [...R.querySelectorAll('.mbv-foe em')].map((e) => e.getBoundingClientRect()); const say = R.querySelector('.mbv-say'); if (say && tops.some((r) => r.top < say.getBoundingClientRect().bottom)) out.add('「ほか」の札が実況に重なる');
+  const tops = [...R.querySelectorAll('.mbv-foe em')].map((e) => e.getBoundingClientRect()); const say = R.querySelector('.mbv-say'); if (say && tops.some((r) => { const q = say.getBoundingClientRect(); return r.top < q.bottom && r.bottom > q.top && r.left < q.right; })) out.add('「ほか」の札が実況に重なる');
   R.querySelectorAll('.mbv-desk button').forEach((b) => {
     const r = b.getBoundingClientRect(); if (!r.width) return; if (r.height < 38 || r.width < 38) out.add(`小さい押す場所「${t(b)}」 ${Math.round(r.width)}×${Math.round(r.height)}`);
     if (r.right > W + 1 || r.left < -1 || r.bottom > H + 1) out.add(`画面の外「${t(b)}」`);
