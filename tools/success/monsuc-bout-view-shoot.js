@@ -2,6 +2,7 @@
 // モンサクの試合の新しい画面(56-monsuc-boutview.jsx・印 monsucBoutNew)を本物のブラウザで開き、止め絵を撮って、字のはみ出し・押す場所の小ささ・読めない絵を見る。
 //   node tools/success/monsuc-bout-view-shoot.js <出す先> [--old] [--size tate,yoko] [--scene pick,auto] [--dsf 2]
 //   --perf 3 … 重さを測る(撮らない)。オートの同じ試合を20秒流し、今までの画面と新しい画面を交互に3回ずつ。縦390×844・画素3倍
+//   --plain … 演出の部品(56-monsuc-boutfx-*)を使わず、WebGL が使えない端末と同じ控えの画面で撮る
 //      --css '<CSS>' を足すと、その CSS を当てて測る(どこが重いかを切り分ける)
 //   --old … 今までの試合の画面を、同じ場面で撮る(前後を並べるとき)
 // 手番を選ぶ所・相手の番の途中・技の一覧・オート・決着を、縦390×844・縦320×568・横844×390・横568×320 で見る。何も保存しない
@@ -89,6 +90,7 @@ const perf = async (br, port, n) => {
   if (args.includes('--perf')) { await perf(br, port, Number(opt('--perf', 3)) || 3); await br.close(); srv.close(); return; }
   const one = async (z, k) => {
     const sc = SCENES[k]; const pg = await br.newPage({ viewport: { width: SIZES[z][0], height: SIZES[z][1] }, deviceScaleFactor: DSF }); const bad = []; pg.on('pageerror', (e) => bad.push(`実行時エラー ${String(e).slice(0, 200)}`));
+    if (args.includes('--plain')) await pg.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; });
     await pg.route(/supabase\.co|googleapis|gstatic/, (r) => r.abort());
     await pg.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => typeof MonsucCupShow === 'function' && typeof React !== 'undefined', null, { timeout: 60000 });
     for (const f of ['monhero-success-regulars', 'monhero-success']) await pg.addScriptTag({ url: `/monster-hero/data/${f}.js` });

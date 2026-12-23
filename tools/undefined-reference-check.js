@@ -61,7 +61,7 @@ const GLOBALS = new Set([
   'fetch','Image','Audio','AudioContext','webkitAudioContext','requestAnimationFrame','cancelAnimationFrame',
   'setTimeout','clearTimeout','setInterval','clearInterval','performance','crypto','console',
   'React','ReactDOM','alert','confirm','prompt','CustomEvent','Event','MutationObserver','ResizeObserver',
-  'IntersectionObserver','matchMedia','getComputedStyle','structuredClone','queueMicrotask','btoa','atob',
+  'IntersectionObserver','Path2D','matchMedia','getComputedStyle','structuredClone','queueMicrotask','btoa','atob',
   'TextEncoder','TextDecoder','URL','URLSearchParams','Blob','FileReader','XMLHttpRequest','WebSocket',
   'MonsterHeroGame','globalThis','undefined',
 ]);

@@ -34,6 +34,9 @@ const msxLimb = (c, S, q, to, u, o = {}) => {
   }
   c.bend(L.k, P, W2, U, a0); c.tint = 0; return e;
 };
+// ---- 立ち絵を四角で切り分け、付け根で回して描く(脚を上げる・首をふる。ワザオくんの pixie.js から)----
+// P = [{ r: [左, 上, 右, 下], j: [付け根の x, y], an 角度, sx, sy }…](座標は MSX_FX_LIMBS と同じ、右向きの 0〜1)。o = S.pose(…) の値。使う間は k の a0 で元の体を消す。MSX_FX_LIMBS にその子の腕が要る
+const msxRig = (c, S, o, P, a = 1, tint = '') => { const k = S.limb && S.limb.k.slice(0, -1), m = k && c.size(k); if (!m || a <= 0.01) return; const h = S.ah, w = h * m.w / m.h; c.save(); c.a = a; c.tint = msxFxTint(tint); c.translate(S.ax + (o.x || 0), S.G + (o.y || 0)); if (o.spin) { c.translate(0, -h / 2); c.rotate(o.spin); c.translate(0, h / 2); } if (o.r) c.rotate(o.r); c.scale((S.d > 0 ? -1 : 1) * (o.sx || 1), o.sy || 1); for (const p of P) { c.save(); if (p.j) { const x = w / 2 - p.j[0] * w, y = -h + p.j[1] * h; c.translate(x, y); c.rotate(p.an || 0); c.scale(p.sx || 1, p.sy || 1); c.translate(-x, -y); } const [x0, y0, x1, y1] = p.r, a0 = 1 - x1, a1 = 1 - x0; c.img(k, -w / 2 + a0 * w, -h + y0 * h, (a1 - a0) * w, (y1 - y0) * h, [a0, y0, a1, y1]); c.restore(); } c.restore(); c.tint = 0; };
 // ---- 当たり: 重さ pw(1〜4)に合わせて、星・飛び散る筋・足もとの砂と石を足す。止め・体のへこみ・カメラの寄りは舞台の側が pw で付ける ----
 const msxHit = (c, S, q0, x, y, o = {}) => {
   let q = q0; if (q < 0 || S.res === 'evade' || (S.fin && S.nowQ - q0 > 260)) return; /* よけられた時・とどめで飛んだ後に始まる当たりは出さない */ const h0 = S.stop * 0.1; q = q < h0 ? Math.min(55, q * 10) : 55 + (q - h0) * 1.25; // 止まっている間に、いちばん大きく見せ切る

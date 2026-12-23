@@ -36,12 +36,12 @@ const msxFxArena = async (venue) => {
   const fit = (im, sy = 0, sh = im.naturalHeight) => msxFxCanvas(Z, Math.round(sh * Z / im.naturalWidth), (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, sy, im.naturalWidth, sh, 0, 0, Z, Math.round(sh * Z / im.naturalWidth)); }), fh = floor.naturalHeight, fs = Math.round(fh * 32 / 389);
   const [f1, f2] = V.fire || ['255,243,208', '255,224,160'], list = [['far', far], ['floor', fit(floor, fs, fh - fs)]]; if (c1) list.push(['c1', fit(c1)]); if (c2) list.push(['c2', fit(c2)]);
   list.push(['fire', msxFxCanvas(96, 96, (x) => { const g = x.createRadialGradient(48, 48, 0, 48, 48, 47); g.addColorStop(0, `rgba(${f1},.55)`); g.addColorStop(0.5, `rgba(${f2},.25)`); g.addColorStop(1, `rgba(${f2},0)`); x.fillStyle = g; x.fillRect(0, 0, 96, 96); })]);
-  return { V, list };
+  [sky, floor, back, c1, c2].forEach((im) => { if (im) im.src = ''; }); return { V, list }; // 広げた絵は手放す
 };
 const MSX_FX_TALL = [168, 148, 116, 86], MSX_FX_GAP = [-46, 34, 104, null]; // 間合いごとの、小さいほうの子の背と、2体の体のふちの間(px)。null = 画面の左右の端
 
 const msxFxEngine = (canvas, lay, host, opt) => {
-  let W = opt.w, H = opt.h, G = 0, c = null, I = null, R = null, key = '', T0 = 0, now = 0, last = -1e9, dead = false, ready = false, arena = null, cheer = [0, 0], LY = null, lyKey = '', nums = [], eco = null, dens = 1; const F = {}, keep = typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true, FIT = { k: 1, land: false, low: false, num: 1, edge: 0 };
+  let W = opt.w, H = opt.h, G = 0, c = null, I = null, R = null, key = '', T0 = 0, now = 0, last = -1e9, dead = false, ready = false, arena = null, cheer = [0, 0], LY = null, lyKey = '', nums = [], eco = null, gap = 0, dens = 1; const F = {}, keep = typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true, FIT = { k: 1, land: false, low: false, num: 1, edge: 0 };
   const ko = document.createElement('div'); ko.className = 'mbx-ko'; ko.innerHTML = '<span>K</span><span>.</span><span>O</span><span>.</span><span>!</span>'; lay.appendChild(ko);
   const fit = () => { G = Math.round(H * MSX_BOUT_GROUND); FIT.land = W > H; FIT.low = H < 450; FIT.num = Math.min(1, Math.max(0.62, W / 390), H / 400 + 0.1); FIT.k = Math.max(0.3, Math.min(1, (G - (FIT.low ? 78 : 130)) / 240)); FIT.edge = Math.max(0, Math.min(58, (Math.max(W * 1.12, H * 1.05) - W) / 2 - 4)); };
   const size = () => { canvas.width = Math.max(1, Math.round(W * dens)); canvas.height = Math.max(1, Math.round(H * dens)); };
@@ -56,11 +56,12 @@ const msxFxEngine = (canvas, lay, host, opt) => {
   };
   // 使う技の絵: はじめの行にある技の表から。あとから知らない技が来たら、その時に足す
   const needTech = (names) => { const list = []; for (const [n, kind, d, sp] of names) { const r = msxFxMoveOf(sp, n) || msxFxRowFor(n, kind, d); for (const k of msxFxTexNeeds(r)) if (!c.has(k)) list.push([k, msxFxTex(k)]); const s = msxFxSkyOf(r, msxFxSpecies(sp)), sk = msxFxSkyKey(s); if (!c.has(sk)) list.push([sk, msxFxSky(s)]); } const seen = new Set(); c.put(list.filter(([k]) => !seen.has(k) && seen.add(k))); };
+  const rest = () => (keep ? Promise.resolve() : new Promise((ok) => setTimeout(ok, 0))); // 準備を小分けにして、画面を長く止めない(撮る道具は時計を止めているので待たない)
   const load = async () => {
     fit(); dens = Math.min(window.__MSX_BOUT_D || 1.5, window.devicePixelRatio || 1); if (opt.light) dens = Math.min(dens, 1.2); size(); c = msxFxRenderer(canvas, W, H, keep); if (!c) return false;
     const [a] = await Promise.all([msxFxArena(opt.venue), ...['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).map((m) => msxFxLoadMoves(m.species)))]); if (dead || !a) return false; arena = a.V; c.put(a.list);
-    const f0 = opt.frames[0], ids = ['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).slice(0, 3).map((_, i) => `${sd}${i}`)); await Promise.all(ids.filter((id) => id === idOf(id[0], f0)).map(loadFighter)); if (dead || !['A', 'B'].every((s) => F[idOf(s, f0)] && F[idOf(s, f0)].ok)) return false;
-    c.put(MSX_FX_BASE.map((k) => [k, msxFxTex(k)])); const s = opt.log[0] || {}, names = []; ['A', 'B'].forEach((sd) => ((sd === 'A' ? s.aMoves : s.bMoves) || []).forEach((l, i) => (Array.isArray(l) ? l : []).forEach((m) => m && m.name && names.push([m.name, m.kind, 1, (mem(sd, i) || {}).species])))); needTech(names);
+    await rest(); const f0 = opt.frames[0], ids = ['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).slice(0, 3).map((_, i) => `${sd}${i}`)); for (const id of ids.filter((x) => x === idOf(x[0], f0))) { await loadFighter(id); await rest(); } if (dead || !['A', 'B'].every((s) => F[idOf(s, f0)] && F[idOf(s, f0)].ok)) return false;
+    for (let i = 0; i < MSX_FX_BASE.length; i += 8) { if (dead || !c) return false; c.put(MSX_FX_BASE.slice(i, i + 8).map((k) => [k, msxFxTex(k)])); await rest(); } const s = opt.log[0] || {}, names = []; ['A', 'B'].forEach((sd) => ((sd === 'A' ? s.aMoves : s.bMoves) || []).forEach((l, i) => (Array.isArray(l) ? l : []).forEach((m) => m && m.name && names.push([m.name, m.kind, 1, (mem(sd, i) || {}).species])))); for (const n of names) { if (dead || !c) return false; needTech([n]); await rest(); } if (dead || !c) return false;
     ready = true; ids.filter((id) => !F[id]).forEach((id) => { loadFighter(id); }); return true;
   };
   // ---- 大きさと立ち位置: 間合いを変えた子が動き、相手は残る。2体が画面に入る所まで ----
@@ -156,10 +157,20 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     }
     c.restore(); if (sh) sh.over(c, t, scr(od)); c.flush();
   };
+  const camAt = (t) => { const [z, fx, fy] = camera(t).p, eg = FIT.edge * z; return { z, tx: Math.max(W - W * z - eg, Math.min(eg, W / 2 - fx * z)), ty: Math.max(H * (1 - z), Math.min(0, H * 0.66 - fy * z)) }; };
+  const numY = (m, q, lo) => Math.min(H - 20, Math.max(lo, (G - R.H(R.od) * 0.98 * (R.fin ? 0.5 : 1)) * m.z + m.ty - 26 * msxO3(q / 900)));
+  // 数字の横の場所: 出ている間に2体の頭がどこを通るかを先に見て、いちばんかからない所を1つ選ぶ(相手の頭の上がいちばん・1技の間は動かさない)
+  const numSpot = (hw, fs, lo) => {
+    const r = R, { X, od, sd, sh } = r, d = X[od] > X[sd] ? 1 : -1, still = { x: 0, y: 0 }, L = [];
+    for (let q = 60; q <= 900; q += 120) { const t = r.hit + q, m = camAt(t), y = numY(m, q, lo), head = (k, p) => { const h = r.H(k), a = (p.spin || 0), b = p.r || 0, hy = -h * 0.36, cx = -Math.sin(a) * hy, cy = -h / 2 + Math.cos(a) * hy, x = X[k] + (p.x || 0) + cx * Math.cos(b) - cy * Math.sin(b), v = G + (p.y || 0) + cx * Math.sin(b) + cy * Math.cos(b); return [x * m.z + m.tx, v * m.z + m.ty, h * 0.17 * m.z]; }; L.push({ m, y, a: head(sd, sh.pose(t) || still), b: head(od, (!r.fin && sh.rx && !r.e.guarded && sh.rx(t)) || still) }); }
+    let best = 0, low = 1e9; const w = r.half(od);
+    for (const k of [0, -0.4, 0.4, -0.8, 0.8, -1.2, 1.2, -1.7, -2.2]) { const dx = d * k * w; let c = Math.abs(k) * 0.05; for (const { m, y, a, b } of L) { const x = Math.max(hw, Math.min(W - hw, (X[od] + dx) * m.z + m.tx)), hit = ([hx, hy, hr]) => msxCl((hw + hr - Math.abs(x - hx)) / hr / 2) * msxCl((fs / 2 + hr - Math.abs(y - fs / 2 - hy)) / hr / 2); c += (hit(b) * 1.4 + hit(a)) / L.length * 2; } if (c < low) { low = c; best = dx; } }
+    return best;
+  };
   // 数字・会心の帯・K.O. の字(HTML)
   const dom = (t) => {
     const r = R, { z, tx, ty } = r.cam, { e, X, sd, od } = r, q = t - r.hit, n = nums[0];
-    if (n) { const on = q >= 0 && q < 1150; n.style.visibility = on ? 'visible' : 'hidden'; if (on) { const fs = parseFloat(n.style.fontSize), hw = fs * 0.34 * (e.hit ? String(e.dmg).length : 4) + 10, lo = (FIT.low ? 98 : 150) + fs + (e.crit ? (FIT.low ? 40 : 54) : 0), d = X[od] > X[sd] ? 1 : -1, x = Math.max(hw, Math.min(W - hw, (X[od] + (e.hit && r.tier >= 3 ? -d * r.half(od) * 0.7 : d * 6)) * z + tx)), y = Math.min(H - 20, Math.max(lo, (G - r.H(od) * 0.92 * (r.fin ? 0.5 : 1)) * z + ty - 26 * msxO3(q / 900))); n.style.opacity = (1 - msxPr(q, 880, 260)).toFixed(2); n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) rotate(${e.hit ? -5 : 0}deg)`; [...n.children].forEach((s, i) => { const k = q - i * 34, u = msxCl(k / 130); s.style.transform = e.hit ? `translateY(${(-26 * (1 - msxBk(u)) + 5 * Math.sin(i * 9) * msxDec(k, 0, 200)).toFixed(1)}px) scale(${k < 0 ? 0 : (2.1 - 1.1 * msxBk(u)).toFixed(3)})` : `translateX(${(30 * (1 - msxO3(k / 240))).toFixed(1)}px)`; s.style.opacity = k < 0 ? 0 : 1; }); } }
+    if (n) { const on = q >= 0 && q < 1150; n.style.visibility = on ? 'visible' : 'hidden'; if (on) { const fs = parseFloat(n.style.fontSize), hw = fs * 0.34 * (e.hit ? String(e.dmg).length : 4) + 10, lo = (FIT.low ? 98 : 150) + fs + (e.crit ? (FIT.low ? 40 : 54) : 0), d = X[od] > X[sd] ? 1 : -1, y = numY(r.cam, q, lo), x = Math.max(hw, Math.min(W - hw, (X[od] + (e.hit ? r.numAt == null ? (r.numAt = numSpot(hw, fs, lo)) : r.numAt : d * 6)) * z + tx)); n.style.opacity = (1 - msxPr(q, 880, 260)).toFixed(2); n.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) rotate(${e.hit ? -5 : 0}deg)`; [...n.children].forEach((s, i) => { const k = q - i * 34, u = msxCl(k / 130); s.style.transform = e.hit ? `translateY(${(-26 * (1 - msxBk(u)) + 5 * Math.sin(i * 9) * msxDec(k, 0, 200)).toFixed(1)}px) scale(${k < 0 ? 0 : (2.1 - 1.1 * msxBk(u)).toFixed(3)})` : `translateX(${(30 * (1 - msxO3(k / 240))).toFixed(1)}px)`; s.style.opacity = k < 0 ? 0 : 1; }); } }
     const b = nums[1]; if (b) { const on = q >= 40 && q < 1000; b.style.visibility = on ? 'visible' : 'hidden'; if (on) { const u = msxO3((q - 40) / 170), v = msxI3(msxPr(q, 820, 180)), d = X[od] > X[sd] ? 1 : -1; b.style.transform = `translateX(${(-d * (1 - u) * W * 1.2 + d * v * W * 1.2).toFixed(1)}px) rotate(-5deg)`; b.firstChild.style.transform = `scale(${(1 + 0.5 * msxDec(q, 130, 180)).toFixed(3)})`; } }
     const kt = e.ev === 'ko' ? t - 90 : -1, kon = kt >= 0 && !r.ended && t < r.total + 200; ko.style.visibility = kon ? 'visible' : 'hidden'; if (kon) [...ko.children].forEach((s, i) => { const k = kt - i * 62, u = msxCl(k / 170); s.style.transform = `scale(${k < 0 ? 0 : (3.2 - 2.2 * msxO3(u)).toFixed(3)}) rotate(${(-6 + 3 * Math.sin(i * 5)).toFixed(1)}deg)`; s.style.opacity = k < 0 ? 0 : (1 - msxPr(t, r.total - 220, 200)).toFixed(2); });
     if (!r.told && ((r.sh && q >= 0) || e.ev === 'ko' || r.ended)) { r.told = true; cheer = r.ended ? [4, now + 2600] : e.ev === 'ko' ? [4, now + 1400] : [!e.hit ? 1 : r.big || r.fin ? 3 : e.crit || r.tier >= 3 ? 2 : 1, now + 900]; }
@@ -169,9 +180,12 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     row(i) { I = i; }, resize(w, h) { if (w === W && h === H) return; W = w; H = h; fit(); size(); if (c) c.resize(W, H); LY = null; key = `${key}*`; },
     draw(T) {
       if (!ready || dead || !I) return; now = T; const k = `${I.pos}-${I.ended ? 1 : 0}`; const nw = k !== key;
-      if (!nw && !keep) { if (!eco) eco = { t: T, n: 0 }; eco.n++; if (T - eco.t >= 1000) { const a = (T - eco.t) / eco.n; eco = { t: T, n: 0 }; if (a > 20 && a < 400 && dens > 1.2) { dens = dens > 1.5 ? 1.5 : 1.2; size(); last = -1e9; } } const fast = I.e.ev === 'tech' || I.e.ev === 'move' || I.e.ev === 'start' || I.e.ev === 'ko'; const busy = R && (R.sh ? T - T0 < R.hit + 1000 + R.sh.last : fast && T - T0 < 1600); const near = R && R.sh && Math.abs(T - T0 - R.hit) < 260; if (T - last < (near ? 30 : busy ? 40 : 90)) return; } // 当たる前後は毎秒30・ほかの動きは24・立っている間は12コマ
+      if (!nw && !keep) { const fast = I.e.ev === 'tech' || I.e.ev === 'move' || I.e.ev === 'start' || I.e.ev === 'ko'; const busy = R && (R.sh ? T - T0 < R.hit + 1000 + R.sh.last : fast && T - T0 < 1600); const near = R && R.sh && Math.abs(T - T0 - R.hit) < 260; gap = (window.__MSX_BOUT_GAP || [2, 3, 6])[near ? 0 : busy ? 1 : 2] * 1000 / 60; if (T - last < gap - 5) return;
+        // 遅い端末: 動いている間のコマが、決めた間より3割5分おくれ続けたら、描く細かさを1段下げる
+        if (gap < 60) { if (!eco) eco = { n: 0, s: 0 }; eco.n++; eco.s += Math.min(6, (T - last) / gap); if (eco.n >= 30) { const a = eco.s / eco.n; eco = null; if (a > 1.35 && dens > 1.2) { dens = 1.2; size(); } } } } else gap = 0; // 当たる前後は2刻みに1回(毎秒30)・ほかの動きは3刻み(20)・立っている間は6刻み(10)。刻み = 1/60秒
       last = T; if (nw) { if (key.replace(/\*+$/, '') !== k) T0 = I.at || T; key = k; open(); } const t = Math.max(0, T - T0); paint(t); dom(t);
     },
+    wait: () => (keep || !ready || !I ? 0 : Math.max(0, last + gap - performance.now() - 12)), // 次に描くまで、あと何ms寝ていてよいか(画面の1コマ分は残す)
     free() { dead = true; if (c) c.free(); c = null; lay.textContent = ''; },
   };
 };
@@ -180,21 +194,24 @@ const msxFxEngine = (canvas, lay, host, opt) => {
 const msxFxStageOpt = () => { const o = typeof msxTfxOpt === 'function' ? msxTfxOpt() : { lite: false, shake: true, calm: false }; let min = false; try { min = (JSON.parse(localStorage.getItem('mh_battle_fx_v1') || 'null') || {}).load === 'MINIMAL'; } catch (_) { min = false; } return o.calm || min ? null : { light: !!o.lite, shake: o.shake ? 1 : 0 }; };
 
 const MSX_FX_CSS = `.mbx{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mbx canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}.mbx-lay{position:absolute;inset:0}
-.mbx-num{position:absolute;left:0;top:0;white-space:nowrap;font:900 44px/1 "Arial Black","Hiragino Sans","Noto Sans CJK JP",sans-serif;color:#fff;-webkit-text-stroke:.16em rgba(24,10,16,.96);paint-order:stroke;transform-origin:50% 100%;visibility:hidden}.mbx-num span{display:inline-block}.mbx-num.foe{color:#ffb4a8}.mbx-num.miss{font-style:italic;color:#cfe3ff}
+.mbx-num{position:absolute;left:0;top:0;will-change:transform,opacity;white-space:nowrap;font:900 44px/1 "Arial Black","Hiragino Sans","Noto Sans CJK JP",sans-serif;color:#fff;-webkit-text-stroke:.16em rgba(24,10,16,.96);paint-order:stroke;transform-origin:50% 100%;visibility:hidden}.mbx-num span{display:inline-block}.mbx-num.foe{color:#ffb4a8}.mbx-num.miss{font-style:italic;color:#cfe3ff}
 .mbx-num:is(.big,.crit,.fin){-webkit-text-stroke-color:var(--ns,#b3185a);text-shadow:0 5px 0 var(--nd,#3a0a1e)}.mbx-num.crit{color:#fff27a}
 .mbx-band{position:absolute;left:-12%;width:124%;top:36%;height:44px;visibility:hidden;background:linear-gradient(90deg,var(--ns),var(--nb) 50%,var(--ns));border:solid #fff;border-width:3px 0;text-align:center}.mbx-band b{display:inline-block;font:900 33px/38px "Hiragino Sans","Noto Sans CJK JP",sans-serif;font-style:italic;letter-spacing:.06em;color:#fff;-webkit-text-stroke:7px rgba(40,10,24,.95);paint-order:stroke}.mbx-band.low{top:26%;height:32px}.mbx-band.low b{font-size:24px;line-height:26px}
 .mbx-ko{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 min(96px,24vw)/1 "Arial Black","Hiragino Sans",sans-serif;font-style:italic;color:#fff3d0;-webkit-text-stroke:.12em #7f1d1d;paint-order:stroke;visibility:hidden;text-shadow:0 6px 0 #450a0a}.mbx-ko span{display:inline-block}
 .msa-stage.mbx-on .msa-intro :is(.pa,.pb) :is(img,div){visibility:hidden}.msa-stage.mbx-on .msa-cut{--k1:var(--bk1,#ff9fc6);--k2:var(--bk2,#d6457f);--k3:#fff}.msa-stage.mbx-on .msa-cut .cb{background:radial-gradient(60% 120% at 26% 60%,#fff,var(--k1) 42%,var(--k2))}`;
 function MsxBoutStage({ venue, log, frames, pos, teams, e, fx, hitMs, total, tier, w, h, ended = false, win = null, light = false, shake = 1, onLive }) {
-  const box = useRef(null), cv = useRef(null), lay = useRef(null), eng = useRef(null), rowRef = useRef(null), at = useRef({ k: '', t: 0 });
+  const box = useRef(null), cv = useRef(null), lay = useRef(null), eng = useRef(null), wake = useRef(null), rowRef = useRef(null), at = useRef({ k: '', t: 0 });
   const who = ['A', 'B'].map((s) => ((teams[s] && teams[s].members) || []).map((m) => `${m.species}:${(m.colors || []).join(',')}`).join('/')).join('|'), sized = w > 40 && h > 40;
   const k = `${pos}-${ended ? 1 : 0}`; if (at.current.k !== k) at.current = { k, t: typeof performance !== 'undefined' ? performance.now() : 0 };
   rowRef.current = { log, frames, pos, e, fx, hitMs, total, tier, ended, win, at: at.current.t };
-  useEffect(() => { const g = eng.current; if (g) { g.resize(w, h); g.row(rowRef.current); } });
+  useEffect(() => { const g = eng.current; if (g) { g.resize(w, h); g.row(rowRef.current); if (wake.current) wake.current(); } });
   useEffect(() => {
-    if (!sized || !cv.current) return undefined; let dead = false, raf = 0, live = false; const host = box.current.closest('.msa-stage') || box.current; const g = msxFxEngine(cv.current, lay.current, host, { venue, teams, log, frames, w, h, light, shake });
-    const off = () => { if (raf) cancelAnimationFrame(raf); raf = 0; if (eng.current === g) eng.current = null; g.free(); if (live) host.classList.remove('mbx-on'); live = false; }, fail = () => { off(); if (!dead && onLive) onLive(false); };
-    const step = (T) => { raf = 0; if (dead) return; if (!g.ok()) { fail(); return; } try { g.draw(T); } catch (err) { if (typeof console !== 'undefined') console.warn('試合の演出を止めました', err); fail(); return; } raf = requestAnimationFrame(step); };
+    if (!sized || !cv.current) return undefined; let dead = false, raf = 0, nap = 0, live = false; const host = box.current.closest('.msa-stage') || box.current; const g = msxFxEngine(cv.current, lay.current, host, { venue, teams, log, frames, w, h, light, shake });
+    const off = () => { if (raf) cancelAnimationFrame(raf); clearTimeout(nap); raf = nap = 0; wake.current = null; if (eng.current === g) eng.current = null; g.free(); if (live) host.classList.remove('mbx-on'); live = false; }, fail = () => { off(); if (!dead && onLive) onLive(false); };
+    const step = (T) => { raf = 0; if (dead) return; if (!g.ok()) { fail(); return; } try { g.draw(T); } catch (err) { if (typeof console !== 'undefined') console.warn('試合の演出を止めました', err); fail(); return; } next(); };
+    // 描かないコマで画面を起こさない(毎秒60回起こすだけで、描くのと同じくらい重い)。行が変わった時は wake ですぐ起きる
+    const next = () => { const w = g.wait(); if (w > 4) nap = setTimeout(() => { nap = 0; if (!dead) raf = requestAnimationFrame(step); }, w); else raf = requestAnimationFrame(step); };
+    wake.current = () => { if (nap) { clearTimeout(nap); nap = 0; raf = requestAnimationFrame(step); } };
     g.load().then((ok) => { if (dead) return; if (!ok) { fail(); return; } eng.current = g; g.row(rowRef.current); live = true; host.classList.add('mbx-on'); if (onLive) onLive(true); if (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP) window.__msxFx = g; raf = requestAnimationFrame(step); }).catch(() => { if (!dead) fail(); });
     return () => { dead = true; off(); };
   }, [venue, who, sized]);
