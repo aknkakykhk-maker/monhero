@@ -174,7 +174,7 @@ function MasuTranscendenceScreen({
           <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="transcendence" compact collapseKey="temple:transcendence"/></div>
           {/* 2026-12-06 r1206-003: 3行の説明 + 黄の帯 + 1行の説明を、神殿の絵の帯の石の札(要る物と所持)と1行の説明にまとめた。数は前と同じ定数から */}
           <TempleBand plate={<><span>要る物 <span aria-hidden="true">🌈</span><b>{TRANSCEND_PSYCHE_COST.toLocaleString()}</b> <Gem size={12} aria-hidden="true"/><b>{TRANSCEND_DIAMOND_COST.toLocaleString()}</b></span><span>所持 <span aria-hidden="true">🌈</span><b className={psycheHave<TRANSCEND_PSYCHE_COST?'is-short':''}>{psycheHave.toLocaleString()}</b></span></>}/>
-          <ScreenLead>Lv.{MAX_MASU_LEVEL_CAP}・虹★{BREAKTHROUGH_STARS_PER_TIER}のマスモンだけ。上限がLv.{TRANSCEND_LEVEL_CAP}へ<span className="whitespace-nowrap">(1体1回)</span></ScreenLead>
+          <ScreenLead>Lv.{MAX_MASU_LEVEL_CAP}・虹★{BREAKTHROUGH_STARS_PER_TIER}のマスモンだけ。上限がLv.{TRANSCEND_LEVEL_CAP}へ<span className={homeRefreshOn()?"whitespace-nowrap":undefined}>(1体1回)</span></ScreenLead>
           {renderMonsterSortFilterBar({singleType:true})}
           <div className={SCREEN_LIST_CLASS}>{entries.length===0?<ScreenEmpty emoji="✨" lines={masuMons.length===0?['まだマスモンがいません。','勇者モンでランを終えると登録できます。']:['表示できるマスモンがいません。','並べ替え・絞り込みの設定を見直してください。']}/>:<div className="grid grid-cols-3 gap-2 pb-3">{templeReadyFirst(entries,(masu)=>canTranscendMasu(masu).ok?0:normalizeMasuProgression(masu).transcended?2:1).map(({masu})=>{
             const base=ALL_PLAYER_MONSTERS[masu.baseId]; if(!base) return null;
