@@ -217,7 +217,7 @@
 | monsuc-bout-final | エンシュツくん6 | claude/monsuc-bout-final-20261223 | 27a9656f6d8432f085e6927a2c84d2e73333efc5 | 2026-12-23 17:00 | 2026-12-23 18:51 | 保留 | 未作成 | 束5・束6に取り込み済み。単独の PR は作らない |
 | r1223-148 | シラセくん5 | claude/news-pin-top-20261223 | ee5dabdac253b63e0864f10a257711d225f154a0 | 2026-12-23 23:59 | 2026-12-24 07:00 | マージ済み | [#10663](https://github.com/aknkakykhk-maker/monhero/pull/10663) | マージ済み(マージ係10・12/24 01:07) main efa60bd7ac067290ead1292465b03d33065e83f0 |
 | webkit-sweep-1224 | アイフォくん | claude/webkit-sweep-fix-1224 | 98f8d57f3fbc0180def3376e00d229d0df5b121c | 2026-12-24 01:02 | 2026-12-24 01:02 | 準備済み | 未作成 | iPhoneだけの崩れ3つ・今夜の急ぎ(窓口の許可) |
-| r1223-179 | シラセくん5 | claude/news-unread-marks-20261224 | ac69032ba78b5ba7a1364b643e1b7607705b2ada | 2026-12-24 06:58 | 2026-12-24 07:24 | 処理中 | [#10682](https://github.com/aknkakykhk-maker/monhero/pull/10682) | 送信前。現在のPRの先端 8fb209f2a4f5c1befbe917a4ee0deafe5dd678e5。お知らせの未読の印・スタート画面。ミハリOK・CI の後にマージ【急ぎ・窓口の許可で先に進める】 |
+| r1223-179 | シラセくん5 | claude/news-unread-marks-20261224 | ac69032ba78b5ba7a1364b643e1b7607705b2ada | 2026-12-24 06:58 | 2026-12-24 07:37 | マージ済み | [#10682](https://github.com/aknkakykhk-maker/monhero/pull/10682) | マージ済み main 3c9a11017edb94089b504dd369f1dd58cb2adda4 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
