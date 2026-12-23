@@ -10,8 +10,7 @@
    CI は広い検査(4)の `assistant-masmon-battle-beta-check.js` の1件だけ赤(検査が本番の Supabase と通信し、裏のフレンドの控えが確かめの最中に書かれたと見ている。直しは #10479・PR にも書いた)。**回し直しは1回だけ**済ませる。
    緑になったら、束2(まとめ役 イッシンくん2 session_0113GBaEXbe9Gj3RcwKycH7P・マージ係10)へ知らせる。もう一度赤なら、回し直さずに調べる。
    main に入ったら ソダテくん2(session_0113GBaC5vkGQ1Y2xzNLZKPt)へ知らせ、順番の表 `monsuc-wood-rooms`(担当名は「ミガキくん」のまま)を done に、`ctx.js done 47`
-2. **総点検の残り4つ**: 枝 `claude/monsuc-checkup4-20261223`(#10585 の上)。手元 434本 OK・ミハリは不要。前後の写真 `shots/v20-checkup4-before-after.webp`(その枝の中)を窓口へ送ってあり、OK 待ち。
-   **まだの事**: 更新履歴(引退の空の札・説明の折れ・ランキングの詳細の折れの3つは、印に関係なく今の画面でも変わる。`changelog-help-update` スキル)→ #10585 のマージのあと main を取り込み → PR(`ci-turn push`)
+2. **総点検の残り4つ**: 済み。枝 `claude/monsuc-checkup4-20261223`(ebdd6a822・454本 OK・社長 OK・更新履歴も入り)を、束3のまとめ役 イッシンくん2 へ枝のまま渡した。単独の PR は出さない。CI の広い検査は束3で初めて回るので、落ちたら直す
 3. **試合の新しい画面**: この枝 `claude/success-bout-view-20261223`。下の節。演出は エンシュツくん3(session_0113GBaDHsNVQYjPaL3czFke・枝 `claude/monsuc-boutfx-20261223`)。
    受け持ち: こちら = `56-monsuc-boutview.jsx` / 向こう = `MsaStage` と `56-monsuc-boutfx-*.jsx`。先に向こうの新しい先端を取り込む。
    残り: ①縦320と横568で、演出の側が描く数字・頭・間合いの石が札に隠れる(向こうへ頼んである) ②重さ = 2人の分を合わせて今の本番より約15%上。条件は今の本番以下 ③音(ヒビキくん)④全部の検査 → 前後の写真と動画を窓口へ → PR
