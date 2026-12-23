@@ -1478,29 +1478,35 @@
   },
   "モッチ砲": {
    "go": [
-    ["gather","cannon-charge",0,-10],
-    ["hit","cannon-fire",-90,-4]
+    ["gather","cannon-charge-m1",0,-9],
+    ["release","cannon-fire-m1",0,-4]
    ],
    "land": [
-    ["sustainEnd","cannon-burst",0,0]
+    ["hit","ray-hit-m1",0,-1],
+    ["multi","ray-tick-{m}",0,-6],
+    ["sustainEnd","ray-fade",0,-6]
    ]
   },
   "大モッチ砲": {
    "go": [
-    ["gather","cannon-charge-mid",0,-10],
-    ["hit","cannon-fire-mid",-90,-4]
+    ["gather","cannon-charge-m2",0,-8],
+    ["release","cannon-fire-m2",0,-3]
    ],
    "land": [
-    ["sustainEnd","cannon-burst",0,0]
+    ["hit","ray-hit-m2",0,0],
+    ["multi","ray-tick-{m}",0,-5],
+    ["sustainEnd","ray-fade",0,-6]
    ]
   },
   "超モッチ砲": {
    "go": [
-    ["gather","cannon-charge-big",0,-9],
-    ["hit","cannon-fire-big",-90,-3]
+    ["gather","cannon-charge-m3",0,-7],
+    ["release","cannon-fire-m3",0,-2]
    ],
    "land": [
-    ["sustainEnd","cannon-burst",0,-8]
+    ["hit","ray-hit-m3",6,0],
+    ["multi","ray-tick-{m}",0,-4],
+    ["sustainEnd","ray-fade",0,-6]
    ]
   },
   "メガレイ": {
@@ -3091,11 +3097,9 @@
   ["cut","cb:cutin",0,-3]
  ],
  "fin": {
-  "_": "mochi = モッチ砲の3つだけ(もちがふくらんではじける)。any = ほかの技。技の land に重ねる(会心の行は重ねない)。その時 any は land に finLandDb、mochi は critLandDb を足す。down は落ちる側の体で選ぶ",
+  "_": "mochi = モッチ砲の3つだけ(光が大きくはじけて、筋が四方へ飛ぶ)。any = ほかの技。技の land に重ねる(会心の行は重ねない)。その時 any は land に finLandDb、mochi は critLandDb を足す。down は落ちる側の体で選ぶ",
   "mochi": [
-   ["blast","mochi-swell",-158,-7],
-   ["blast","final-blast",0,4],
-   ["stick","mochi-stick",0,-3],
+   ["blast","ray-burst",5,3],
    ["blast","crowd-roar",350,-12]
   ],
   "any": [
@@ -3248,7 +3252,7 @@
   "マリーランドアーチ": 0.8,
   "アビスレイド": -0.6,
   "超ガッチョ": -0.3,
-  "超モッチ砲": -1
+  "超モッチ砲": -0.9
  },
  "master": -4,
  "critLandDb": -3,

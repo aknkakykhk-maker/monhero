@@ -40,64 +40,6 @@
    "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
   }
  ],
- "cannon-burst": [
-  {
-   "file": "100-cc0-sfx/plop_01.ogg",
-   "pack": "100 CC0 SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/100-cc0-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_02.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_04.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_12.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_16.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/splash_10.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
-   "pack": "75 CC0 breaking / falling / hit sfx",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
-  },
-  {
-   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
-   "pack": "75 CC0 breaking / falling / hit sfx",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
-  }
- ],
  "cannon-charge": [
   {
    "file": "40-cc0-water-splash-slime-sfx/slime_05.ogg",
@@ -388,99 +330,6 @@
    "author": "rubberduck",
    "license": "CC0",
    "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
-  }
- ],
- "final-blast": [
-  {
-   "file": "100-cc0-sfx/plop_01.ogg",
-   "pack": "100 CC0 SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/100-cc0-sfx"
-  },
-  {
-   "file": "100-cc0-sfx/slam_02.ogg",
-   "pack": "100 CC0 SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/100-cc0-sfx"
-  },
-  {
-   "file": "25-cc0-bang-firework-sfx/cannon_01.ogg",
-   "pack": "25 CC0 bang / firework SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/25-cc0-bang-firework-sfx"
-  },
-  {
-   "file": "25-cc0-bang-firework-sfx/shot_02.ogg",
-   "pack": "25 CC0 bang / firework SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/25-cc0-bang-firework-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_02.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_04.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_12.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_16.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/splash_10.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
-   "pack": "75 CC0 breaking / falling / hit sfx",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
-  },
-  {
-   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_05.ogg",
-   "pack": "75 CC0 breaking / falling / hit sfx",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
-  },
-  {
-   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
-   "pack": "75 CC0 breaking / falling / hit sfx",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
-  },
-  {
-   "file": "thwack-sounds/thwack-04.wav",
-   "pack": "Thwack Sounds",
-   "author": "AntumDeluge",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/thwack-sounds"
   }
  ],
  "flick-gather": [
@@ -2868,38 +2717,6 @@
    "page": "https://opengameart.org/content/swishes-sound-pack"
   }
  ],
- "mochi-stick": [
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_02.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_08.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  },
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_16.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  }
- ],
- "mochi-swell": [
-  {
-   "file": "40-cc0-water-splash-slime-sfx/slime_05.ogg",
-   "pack": "40 CC0 water / splash / slime SFX",
-   "author": "rubberduck",
-   "license": "CC0",
-   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
-  }
- ],
  "mochiki-gather": [
   {
    "file": "40-cc0-water-splash-slime-sfx/slime_05.ogg",
@@ -3373,6 +3190,243 @@
    "author": "rubberduck",
    "license": "CC0",
    "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  }
+ ],
+ "cannon-fire-m1": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/slam_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "swishes-sound-pack/swish-9.wav",
+   "pack": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/swishes-sound-pack"
+  }
+ ],
+ "ray-hit-m1": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "cannon-fire-m2": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/slam_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "swishes-sound-pack/swish-9.wav",
+   "pack": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/swishes-sound-pack"
+  }
+ ],
+ "ray-hit-m2": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "cannon-fire-m3": [
+  {
+   "file": "100-cc0-sfx-2/sfx100v2_air_03.ogg",
+   "pack": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "file": "100-cc0-sfx/slam_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "swishes-sound-pack/swish-9.wav",
+   "pack": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/swishes-sound-pack"
+  }
+ ],
+ "ray-hit-m3": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_06.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "ray-tick-1": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "ray-tick-2": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "ray-tick-3": [
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "thwack-sounds/thwack-07.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
+  }
+ ],
+ "ray-burst": [
+  {
+   "file": "100-cc0-sfx/slam_03.ogg",
+   "pack": "100 CC0 SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_01.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "pack": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx"
+  },
+  {
+   "file": "thwack-sounds/thwack-04.wav",
+   "pack": "Thwack Sounds",
+   "author": "AntumDeluge",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/thwack-sounds"
   }
  ]
 }

@@ -8,13 +8,17 @@ with ThreadPoolExecutor(4) as ex:C=dict(zip(need,ex.map(lambda n:ld(F[n]),need))
 def render(e,sp=1,g=.794):   # 見本と同じ全体の下げ -2dB
     k=1/sp;big=any('big' in a[1] for a in e['go']);mid=any('-mid' in a[1] for a in e['go']);can=any(a[1].startswith('cannon-fire') for a in e['go']);w=(1190 if big else 850 if mid else 670) if can else 480
     an=dict(gather=0,release=w*k,hit=(w+(90 if can else 150))*k);an['sustainEnd']=an['hit']+(620 if big else 550 if mid else 430)*(k if not can else 1);an['down']=an['hit']+800*k;an['blast']=an['hit']
-    M=[an['hit']+d*k for d in(0,110,220)];x=np.zeros(int(4.2*SR));I=int(an['hit']*SR/1000)
+    M=[an['hit']+d*k for d in(0,110,220)]
+    mb=next((int(a[1][-1]) for a in e['go'] if a[1].startswith('cannon-fire-m') and a[1][-1].isdigit()),0)   # モッチ砲3つ(mochi-beam.py)は決まった時刻で
+    if mb:w,z=((640,430),(1080,520),(1190,620))[mb-1];an=dict(gather=0,release=w*k,hit=(w+90)*k);an.update(sustainEnd=an['hit']+z*k,down=an['hit']+1080*k,blast=an['hit']+170*k);M=[an['hit']+d*k for d in((0,130,260) if mb==1 else(0,130,260,390))]
+    x=np.zeros(int(4.2*SR));I=int(an['hit']*SR/1000)
     for a,n,o,d in e['go']+e['land']:
         for i,t in enumerate(M if a=='multi' else M[:-1] if a=='mid' else [M[-1]] if a=='last' else [an[a]]):
-            y=C[n.replace('{n}',str(i%2+1)).replace('{m}',str(i+1))];p=int((t+o)*SR/1000)
+            y=C[n.replace('{n}',str(i%2+1)).replace('{m}',str(i%3+1))];p=int((t+o)*SR/1000)
             if p<0:y=y[-p:];p=0
             if a=='gather':
                 c=int((an['release']-t)*SR/1000);y=y[:c].copy();r=min(len(y),1323);y[-r:]*=np.linspace(1,0,r)
+            if mb and n.startswith('cannon-fire'):c=int((an['sustainEnd']+90-t)*SR/1000);y=y[:c].copy();r=min(len(y),1323);y[-r:]*=np.linspace(1,0,r)   # 部品と同じ止め方
             y=y[:len(x)-p];x[p:p+len(y)]+=y*10**(d/20)*g
     return x,I,M,an
 def rms(s):return 20*np.log10(np.sqrt((s[:len(s)//2205*2205].reshape(-1,2205)**2).mean(1)).max()+1e-9)

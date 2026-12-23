@@ -16,7 +16,7 @@ print('ふつう 山%.2f / 会心 山%.2f'%tuple(mx),'超える技',bad[:12],len
 low=sorted(zip(up,A.T))[:8];print('会心で小さく聞こえる',[(n,round(float(v),1)) for v,n in low if v<0])
 pk=0;w='';mo={'モッチ砲','大モッチ砲','超モッチ砲'}
 for n in A.T:
-    e=A.T[n];x,I,_,an=A.render({'go':e['go'],'land':[]});y,_,_,_=A.render(e);g=G(db.get(n,0));z=(x+(y-x)*G(D['critLandDb'] if n in mo else D['finLandDb']))*g*M
+    e=A.T[n];x,I,_,an=A.render({'go':e['go'],'land':[]});y,_,_,_=A.render(e);g=G(db.get(n,0));z=(x+(y-x)*G(D['techCritLandDb'].get(n,D['critLandDb']) if n in mo else D['finLandDb']))*g*M
     an=dict(an);an['blast']=an['hit']+170;an['stick']=an['blast']+60;an['down']=an['hit']+1080;lay(D['fin']['mochi' if n in mo else 'any'],z,an,M);lay(D['fin']['down']['rock'],z,an,M);p=np.abs(z).max()
     if p>pk:pk,w=p,n
 print('とどめの山 %.2f %s'%(pk,w))

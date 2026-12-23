@@ -1,6 +1,6 @@
 # 技の一覧(bout-techs.js の LIST を JSON にした物)→ monsuc-table.json の tech。python3 monsuc-assign.py <techs.json>
 import json,sys,re,os
-L=json.load(open(sys.argv[1]));TP='monsuc-table.json';T=json.load(open(TP));KEEP=['もちき','でこぴん','大でこぴん','アッパー','のびーるパンチ','ぺろりん','さくら吹雪','モッチ砲','超モッチ砲']
+L=json.load(open(sys.argv[1]));TP='monsuc-table.json';T=json.load(open(TP));KEEP=['もちき','でこぴん','大でこぴん','アッパー','のびーるパンチ','ぺろりん','さくら吹雪','モッチ砲','大モッチ砲','超モッチ砲']
 def G(*a):return [["gather",n,0,g] for n,g in a]
 def R(*a):return [["release",n,0,g] for n,g in a]
 def H(*a):return [["hit",(n+'-{n}' if n in V2 else n),-20 if n.startswith('bt2:') else 0,g] for n,g in a]
@@ -66,16 +66,15 @@ RULE=[
 ('水の波',G(('go-wave',-4)),H(('hit-splash',1))),('氷の中に',G(('go-breath',-8)),H(('bt2:b-ice',0),('hit-crystal',-4))),('赤い霧',G(('go-breath',-6)),H(('hit-mist',1),('hit-shadow',-8))),('花のみつ',R(('go-knead',-8)),H(('k-splat',1))),
 ]
 BEAM={'':0,'-mid':1,'-big':2}
-def cannon(tag,mochi):
+def cannon(tag):
     c=[["gather",'cannon-charge'+tag,0,-10+(tag=='-big')],["hit",'cannon-fire'+tag,-90,-4+(tag=='-big')]]
-    return {"go":c,"land":[["sustainEnd","cannon-burst" if mochi else "k-blast-{n}",0,0 if mochi else 1]]}
+    return {"go":c,"land":[["sustainEnd","k-blast-{n}",0,1]]}
 out={}
 for r in L:
     for n in r['names']:
         if n in KEEP and n in T['tech']:out[n]=T['tech'][n];continue
-        if n=='大モッチ砲':out[n]=cannon('-mid',True);continue
         q=[x for x in RULE if r['what'].startswith(x[0])];assert len(q)==1,(r['what'],len(q));_,go,land=q[0]
-        if r['what'].startswith('太い光を'):e=cannon('-big' if re.search('アストラル|カオス|終焉|エターナル|ナイトメア',n) else '-mid' if 'ギガ' in n or '裁き' in n else '',False)
+        if r['what'].startswith('太い光を'):e=cannon('-big' if re.search('アストラル|カオス|終焉|エターナル|ナイトメア',n) else '-mid' if 'ギガ' in n or '裁き' in n else '')
         elif r['what'].startswith('花びらで包んで'):e=T['tech']['さくら吹雪']
         else:e={"go":go,"land":[list(x) for x in land]}
         if re.match('超|ギガ|セラフ|アビス|メガ|絶|八',n) and r['k']!='cannon':e={"go":e["go"],"land":e["land"]+[["last" if any(a[0]=='last' for a in e['land']) else "down" if r['k']=='throw' else "hit","w-2",0,-7]]}
