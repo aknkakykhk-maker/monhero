@@ -73,7 +73,7 @@ const msxAirBack = (c, S, q, y, z, n = 3, sp = 1, tint = '') => { for (let i = 0
 // 技の振り付けは、子のなかまごとのファイル data/bout-moves/<なかま>.js に置き、試合を開いた時に、出る子の分だけ読む。名前が同じ技でも、なかまが違えば別に作れる
 const MSX_FX_FAMILY = Object.freeze({ Mocchi: 'mocchi', Mitarashi: 'mocchi', KenshiMocchi: 'kenshi', Suezo: 'suezo', Golem: 'golem', Tiger: 'tiger', Ham: 'ham', Pixie: 'pixie', Mia: 'pixie', Pandora: 'pandora', Monol: 'monol', Oboro: 'plant', Plant: 'plant', Zan: 'zan', Ark: 'ark', Iblis: 'ark', Floriel: 'ark', Snegurochka: 'undine', Undine: 'undine', Yaobikuni: 'undine', Yggdrasil: 'yggdrasil', MelWhip: 'yggdrasil', Ghost: 'ghost', Spooky: 'ghost', Illumine: 'illumine', Dreamy: 'illumine', Kyubi: 'kyubi', Orihime: 'kyubi', Eiki: 'eiki', Melody: 'melody', Kuromy: 'kuromy' });
 // まだ作り込みの終わっていないなかま。この子が1体でも出る試合は、画面は新しいまま、技だけ今の演出で見せる(下書きの絵を出さない)。全部の技がそろったら、ここから消す(消し忘れ・早すぎは bout-techs-check.js が止める)
-const MSX_FX_DRAFT_FAMS = Object.freeze(['kuromy', 'yggdrasil', 'ark', 'monol']);
+const MSX_FX_DRAFT_FAMS = Object.freeze(['yggdrasil', 'ark', 'monol']);
 const msxFxTeamsReady = (teams) => (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true) || !['A', 'B'].some((sd) => ((teams && teams[sd] && teams[sd].members) || []).some((m) => m && (!MSX_FX_FAMILY[m.species] || MSX_FX_DRAFT_FAMS.includes(MSX_FX_FAMILY[m.species]))));
 const MSX_FX_MOVES = {}; // { なかま: { 技の名前: 振り付け } }
 const MSX_FX_MOVE_LOADS = {};
@@ -82,12 +82,14 @@ const MSX_FX_MOVE_LOADS = {};
 //   公式の絵をそのまま使う物は { src: 絵のパス }(その絵の染め分けで染め、MSX_FX_TEX の描く関数の2つ目に渡す)。{ src: 絵のパス, r: 部位の番号 } = 染め分けず、絵まるごとをその部位の色にする。光・炎・雷・背景は書かない(染めても色を変えない)
 // 色の計算は体と同じ物(_dyedColorsOf・_recolorImageData・colorAlphaOf)。染めていない子では、何も作らず今までの絵のまま
 const MSX_FX_DYE = {};
+// 技の間に出ている体の絵。変身前の姿がある子(フロリエル)は変身後(染める色と部位の番号も、変身後の並び)
+const msxFxDyeSrc = (sp) => (typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) ? monsterAfterArtUrl(sp, mscMonImg(sp)) : msaStandSrc(sp));
 const msxFxDyeOn = (sp, colors, src) => { try { return _dyedColorsOf(sp, colors, src).some(Boolean); } catch (_) { return false; } };
 const msxFxDyeTex = (k, sp, colors, src) => {
   const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (D == null || !s || D.src) return null;
   try { const r = typeof D === 'object' ? D[sp] : D, col = Number.isInteger(r) ? _dyedColorsOf(sp, colors, src)[r] : null; if (!col) return null; const base = msxFxTex(k), top = msxFxCanvas(base.width, base.height, (x) => x.drawImage(base, 0, 0)), x = top.getContext('2d'), I = x.getImageData(0, 0, top.width, top.height); _recolorImageData(I.data, col, sp, r); x.putImageData(I, 0, 0); const b = base.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-atop'; b.globalAlpha = colorAlphaOf(col) / 100; b.drawImage(top, 0, 0); top.width = top.height = 1; return base; } catch (_) { return null; }
 };
-const msxFxDyeArt = async (k, sp, colors) => { const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (!D || !D.src || !s) return null; let im = null; if (Number.isInteger(D.r)) { const col = _dyedColorsOf(sp, colors, msaStandSrc(sp))[D.r], b = col ? await msxFxLoadImg(D.src) : null; if (!b) return null; try { const w = b.naturalWidth, h = b.naturalHeight, top = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); const I = x.getImageData(0, 0, w, h); _recolorImageData(I.data, col, sp, D.r); x.putImageData(I, 0, 0); }); im = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = colorAlphaOf(col) / 100; x.drawImage(top, 0, 0); }); top.width = top.height = 1; } catch (_) { return null; } } else im = await msxFxDyedImg(sp, D.src, colors); return im ? msxFxCanvas(s[0], s[1], (x) => s[2](x, im)) : null; };
+const msxFxDyeArt = async (k, sp, colors) => { const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (!D || !D.src || !s) return null; let im = null; if (Number.isInteger(D.r)) { const col = _dyedColorsOf(sp, colors, msxFxDyeSrc(sp))[D.r], b = col ? await msxFxLoadImg(D.src) : null; if (!b) return null; try { const w = b.naturalWidth, h = b.naturalHeight, top = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); const I = x.getImageData(0, 0, w, h); _recolorImageData(I.data, col, sp, D.r); x.putImageData(I, 0, 0); }); im = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = colorAlphaOf(col) / 100; x.drawImage(top, 0, 0); }); top.width = top.height = 1; } catch (_) { return null; } } else im = await msxFxDyedImg(sp, D.src, colors); return im ? msxFxCanvas(s[0], s[1], (x) => s[2](x, im)) : null; };
 const msxFxMoveOf = (sp, name) => { const f = MSX_FX_MOVES[MSX_FX_FAMILY[sp]]; return f && Object.prototype.hasOwnProperty.call(f, name) ? f[name] : null; };
 // なかまのファイルが、絵の読み終わりなどを待ってほしい時に置く約束(MSX_FX_WAIT.pandora = Promise)。4秒で待つのをやめる
 const MSX_FX_WAIT = {};
