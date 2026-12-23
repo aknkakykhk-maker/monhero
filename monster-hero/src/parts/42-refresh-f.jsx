@@ -430,7 +430,7 @@ ${L} [data-rhythm-result-actions]{padding:5px 10px!important}${L} [data-rhythm-r
 //   左に、行き先の印を刻んだ円盤石。説明は1行だけ。フリーマッチの待っている人数は、札の上の縁にかかる小さな印(数えている間も同じ形で、数の所だけ「–」)
 //   石の色だけ少しずつ変えて、4つを見分けられるようにする
 const RFB_TOP_CARDS = Object.freeze({ '[data-rhythm-multi-free]': ['#71489f', 'friend', 150, 40], '[data-rhythm-mode-private]': ['#4b59a8', 'lock', 60, 20], '[data-rhythm-mode-dungeon]': ['#4a3d86', 'gate', 20, 70], '[data-rhythm-mode-ranking]': ['#7a5084', 'cup', 190, 10] });
-const rfbTopVisit = (T, plate) => `${T} [data-mode-v2-hero-visitors]{position:relative;z-index:2;align-self:flex-end;width:max-content!important;margin:calc(-46px - ${plate}) 8px ${plate} auto!important;padding:0!important}${T} [data-mode-v2-hero-visitors]>small{text-shadow:0 0 4px #000,0 1px 3px #000}`;
+const rfbTopVisit = (T, plate) => `${T} [data-mode-v2-hero-visitors]{position:absolute!important;z-index:2;top:2px!important;left:auto!important;right:54px;width:max-content!important;margin:0!important;padding:0!important;pointer-events:none}${T} [data-mode-v2-hero-visitors] :is([role=button],button){pointer-events:auto;min-width:34px!important}${T} [data-mode-v2-hero-visitors]>small{text-shadow:0 0 4px #000,0 1px 3px #000}`; // 「練習中」の字の所は、下の「ソロライブ」を押せるように通す(顔だけ押せる)
 const RFB_TOP_NEWS = ['[data-rhythm-buddy-intro]', '[data-rhythm-buddy-rank-intro]'];
 const rfbTopSeal = (g, size, mark) => `${g}.mhms-card .mhms-ico{width:${size}px!important;height:${size}px!important;flex:0 0 ${size}px!important}${g}.mhms-card .mhms-ico::before{inset:${(size - mark) / 2}px!important}`;
 // 小さい画面の札: 円盤石と字を小さくする。道具の列は字の長さに合わせて幅を分ける
@@ -489,7 +489,7 @@ ${G}.mhms-card{padding-top:5px!important;padding-bottom:6px!important}${G}[data-
 ${T} [data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!important;column-gap:3px;font-size:9.5px}${T} [data-mode-v2-dock]{padding-top:2px!important}}
 /* 中くらいの縦(375×667): 見出しだけ省いて、4つの行き先を最初から全部見せる */
 @media(orientation:portrait) and (min-height:661px) and (max-height:719px){${T} .mhbr-stage{height:158px}${T} [data-mode-v2-group]>h2{display:none!important}${G}.mhms-card{min-height:64px!important}}
-/* 小さい画面で「練習中」の助手が居る時: 舞台の絵の右下へ重ねて、高さを取らない(下に1行取ると、道具の列が隠れた)。--plate は「ソロライブ」の札の高さ */
+/* 小さい画面で「練習中」の助手が居る時: 舞台の絵の上のふち・名前の札の左へ重ねて、高さを取らない(下に1行取ると、道具の列が隠れた。右下へ重ねると、顔が「ソロライブ」の真ん中に乗って押せなかった・2026-12-23) */
 @media(orientation:portrait) and (max-height:719px){${rfbTopVisit(T, '66px')}}@media(orientation:portrait) and (max-height:660px){${rfbTopVisit(T, '50px')}}@media(orientation:landscape) and (max-height:359px){${rfbTopVisit(T, '46px')}}
 /* 縦(661px 以上): 舞台の絵の高さは、見出しと下の並びを除いた「残りの高さ」で決める(画面の高さで決めると、切り欠きのある端末をホーム画面に追加した時に、道具の列が下へ隠れた・2026-12-23)。
    456 = 舞台のほかに要る高さ(ひとこと4行ぶんの余裕こみ)。上限の 27dvh は今までの高さなので、余っている端末の見え方は変わらない */

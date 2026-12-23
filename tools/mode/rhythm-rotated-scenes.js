@@ -60,6 +60,14 @@ const kit = (s) => {
 
 const SOLO = [
   { id: 'モード選び', covers: ['state:RHYTHM_MODE_SELECT'], go: async (t) => t.mode() },
+  // 練習中の助手は時刻で居たり居なかったりするので、必ず3人居る形を作って見る(舞台の顔が「ソロライブ」の真ん中に乗っていた・2026-12-23)
+  { id: 'モード選び(練習中の助手が居る)', covers: [], go: async (t) => {
+    await t.mode();
+    await t.p.evaluate(() => { const life = ASSISTANT_LIFE_STORE.state.life, ids = ['mua', 'kiki', 'momosuke']; if (!life || !Array.isArray(life.groups)) return;
+      life.groups = life.groups.map((g) => ({ ...g, ids: g.ids.filter((id) => !ids.includes(id)) })).filter((g) => g.ids.length);
+      if (life.solo && typeof life.solo === 'object') ids.forEach((id) => delete life.solo[id]);
+      life.groups.push({ ids, doing: 'practice', place: 'beat' }); });
+    return t.wait('[data-mode-v2-hero-visitors]', 40000); } },
   { id: 'ビートランクの窓', covers: ['win:data-player-rank-detail'], go: async (t) => { await t.mode(); return t.tap('[data-beat-rank-open]'); } },
   { id: '記録(みんなで対戦)', covers: ['state:RHYTHM_HISTORY'], go: async (t) => { await t.mode(); return t.tap('[data-rhythm-mode-record]'); } },
   { id: 'ビートLv', covers: ['state:RHYTHM_MASU_BEAT'], go: async (t) => { await t.mode(); return t.tap('[data-rhythm-mode-buddy]', { ms: 1200 }); } },
