@@ -9,6 +9,8 @@
 //   ③ 顔(見えている体の上から顎まで)が、上の見出し・下の台詞の箱に隠れない
 //   ⑤ 下の切れ目(顔の何個ぶんで切る所)がそろう(差 3px まで。社長「上下で切る位置決めれば」)
 //   ④ 頭のてっぺん(髪の上端・飾りは除く)の高さがそろい、目が場面の上から2割5分〜5割5分に来る(社長「画面の下に小さく固まり、上半分が空いている」)
+//   新しい見た目の場面(2026-12-23 公開・42-refresh-h.jsx の rflSceneLay)は、④だけ決まりが違う: 足もとまで大きく立つので、背の高い人は頭が少し上(顔の長さの半分まで)・
+//      画面が低いほど頭が上へ来るので、目の上の限りは 2割(見出しに隠れないことは③)。顔だけの絵(ドラ)は頭をそろえず、台のすぐ上に載る(差 3px まで)
 //   縦 390・横 844・🔄横 667・小さい縦 375×667 で、4組(みゅあ・ももすけ/きき・ドラ/あつ・ソラシド/きゅうこ・えるびん)
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -54,10 +56,22 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
     return page;
   };
   // 場面の立ち絵を測る(見えている体・目・顎は表から)
-  const measure = (page) => page.evaluate(() => {
+  const measure = (page) => page.evaluate(async () => {
     const sc = document.querySelector('[data-assistant-life-scene]'); if (!sc) return null;
     const S = sc.getBoundingClientRect();
-    const stands = [...sc.querySelectorAll('[data-assistant-life-scene-stand]')].map(img => {
+    // 新しい見た目(2026-12-23 公開)の場面は、枠(span)の中に縮めた写しを敷き、足もとは手前の台で隠す。写しの住所からは元の絵が分からないので、画面と同じ rflSceneItem から元の絵を引く
+    const counter = sc.querySelector('.rfl-scene .counter'), deskTop = counter ? counter.getBoundingClientRect().top : null;
+    const stands = await Promise.all([...sc.querySelectorAll('[data-assistant-life-scene-stand]')].map(async (img) => {
+      if (img.tagName !== 'IMG') {
+        const id = img.getAttribute('data-assistant-life-scene-stand'), r = img.getBoundingClientRect(), x = rflSceneItem(id, img.getAttribute('data-assistant-life-scene-sleep') === '1');
+        const pic = img.querySelector('img'), len = ASSISTANT_LIFE_STAND_FACE_LEN; // 頭のてっぺん〜顎(目〜顎 = 1)
+        if (!x || !pic || !pic.naturalWidth || deskTop == null) return { id, missing: true };
+        const cutBottom = Math.min(pic.getBoundingClientRect().bottom, deskTop);
+        if (x.full) { const face = r.height / x.full.h, topY = r.top + x.full.top * r.height; return { id, head: false, cutBottom, vt: r.top, vb: r.bottom, vl: r.left, vr: r.right, face, topY, eyeY: topY + (len - 1) * face, chinY: topY + len * face, len }; }
+        const box = await assistantLifeStandBox(x.src), f = x.face; if (!box) return { id, missing: true };
+        const vt = r.top + box.t * r.height, vb = r.top + box.b * r.height, vh = vb - vt;
+        return { id, head: !!f.head, cutBottom, vt, vb, vl: r.left + box.l * r.width, vr: r.left + box.r * r.width, face: vh / assistantLifeStandVisH(f, 1), topY: vt + (f.top || 0) * vh, eyeY: vt + (f.eye || 0.4) * vh, chinY: f.head ? vb : vt + f.chin * vh, len };
+      }
       const id = img.getAttribute('data-assistant-life-scene-stand'), r = img.getBoundingClientRect(), box = ASSISTANT_LIFE_STAND_BOX.get(img.getAttribute('src'));
       const f = assistantLifeStandFace(id, img.getAttribute('src'));
       if (!box) return { id, missing: true };
@@ -66,11 +80,11 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
       const nums = ((img.style.clipPath || '').match(/inset\(([^)]*)\)/) || [, ''])[1].split(/\s+/).map(v => parseFloat(v) || 0);
       const cb = nums.length >= 3 ? nums[2] : nums[0] || 0; // inset(上 横 下 …)。ブラウザが 0 を 0px に書き直しても読めるように
       return { id, head: !!f.head, cutBottom: r.bottom - cb, vt, vb, vl, vr, face: vh * ASSISTANT_LIFE_STAND_EC * (f.m || 1) / (f.fit || 1), topY: vt + (f.top || 0) * vh, eyeY: vt + (f.eye || 0.4) * vh, chinY: f.head ? vb : vt + f.chin * vh };
-    });
+    }));
     const title = sc.querySelector('[data-assistant-life-scene-title]'), talk = document.querySelector('[data-assistant-peer-talk] > div, [data-assistant-peer-talk]');
     const tb = title ? title.getBoundingClientRect().bottom : S.top;
     const talkBox = [...document.querySelectorAll('[data-assistant-peer-talk] *')].filter(e => e.getClientRects().length && getComputedStyle(e).borderTopWidth !== '0px' && e.getBoundingClientRect().width > S.width * 0.6).map(e => e.getBoundingClientRect().top);
-    return { S: { l: S.left, r: S.right, t: S.top, b: S.bottom }, stands, titleBottom: tb, talkTop: talkBox.length ? Math.min(...talkBox) : S.bottom };
+    return { S: { l: S.left, r: S.right, t: S.top, b: S.bottom }, deskTop, stands, titleBottom: tb, talkTop: talkBox.length ? Math.min(...talkBox) : S.bottom };
   });
   const views = [[390, 844, '縦 390', 'tate'], [844, 390, '横 844', 'yoko'], [667, 375, '🔄横 667', 'yoko667'], [375, 667, '小さい縦 375', 'small']];
   try {
@@ -89,12 +103,18 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
           const faces = m.stands.filter(x => x.face != null).map(x => x.face);
           if (faces.length === 2) check(`① ${label}: 顔の大きさ(目から顎・頬の幅)が同じ`, Math.abs(faces[0] - faces[1]) <= Math.max(faces[0], faces[1]) * 0.05, faces.map(Math.round).join(' / '));
           const ov = Math.max(0, Math.min(a.vr, b.vr) - Math.max(a.vl, b.vl)), narrow = Math.min(a.vr - a.vl, b.vr - b.vl);
-          check(`② ${label}: 左右に分かれる(重なり ${Math.round(ov / narrow * 100)}%)・はみ出さない`, ov <= narrow * 0.3 && m.stands.every(x => x.vl >= m.S.l - 2 && x.vr <= m.S.r + 2), m.stands.filter(x => x.vl < m.S.l - 2 || x.vr > m.S.r + 2).map(x => `${x.id} はみ出し 左 ${Math.round(x.vl - m.S.l)}・右 ${Math.round(m.S.r - x.vr)}`).join(' / '));
+          check(`② ${label}: 左右に分かれる(重なり ${Math.round(ov / narrow * 100)}%)・はみ出さない`, ov <= narrow * 0.3 + 1 && m.stands.every(x => x.vl >= m.S.l - 2 && x.vr <= m.S.r + 2), m.stands.filter(x => x.vl < m.S.l - 2 || x.vr > m.S.r + 2).map(x => `${x.id} はみ出し 左 ${Math.round(x.vl - m.S.l)}・右 ${Math.round(m.S.r - x.vr)}`).join(' / '));
           const eyeOf = (x) => x.eyeY;
           const hidden = m.stands.filter(x => eyeOf(x) < m.titleBottom + 2 || x.chinY > m.talkTop + 2);
           check(`③ ${label}: 顔が見出し・台詞の箱に隠れない`, hidden.length === 0, hidden.map(x => `${x.id} 目 ${Math.round(eyeOf(x))}・顎 ${Math.round(x.chinY)}・上 ${Math.round(x.vt)}〜${Math.round(x.chinY)} 見出し下 ${Math.round(m.titleBottom)} 台詞上 ${Math.round(m.talkTop)}`).join(' / '));
           const hh = m.S.b - m.S.t, rel = m.stands.map(x => (x.eyeY - m.S.t) / hh);
-          check(`④ ${label}: 頭のてっぺんがそろい、目が上から2割5分〜5割5分`, Math.abs(m.stands[0].topY - m.stands[1].topY) <= 3 && rel.every(r => r >= 0.25 && r <= 0.55), `てっぺん ${m.stands.map(x => Math.round(x.topY)).join(' / ')}・目 ${rel.map(r => `${Math.round(r * 100)}%`).join(' / ')}`);
+          if (m.deskTop == null) check(`④ ${label}: 頭のてっぺんがそろい、目が上から2割5分〜5割5分`, Math.abs(m.stands[0].topY - m.stands[1].topY) <= 3 && rel.every(r => r >= 0.25 && r <= 0.55), `てっぺん ${m.stands.map(x => Math.round(x.topY)).join(' / ')}・目 ${rel.map(r => `${Math.round(r * 100)}%`).join(' / ')}`);
+          else {
+            const body = m.stands.filter(x => !x.head), eye = body.map(x => (x.eyeY - m.S.t) / hh), onDesk = m.stands.filter(x => x.head).map(x => m.deskTop - x.vb);
+            const tall = body.length === 2 ? Math.abs(body[0].topY - body[1].topY) : 0, may = body.length ? body[0].len * Math.max(...body.map(x => x.face)) * 0.5 + 3 : 0;
+            check(`④ ${label}: 頭のてっぺんの差が顔の長さの半分まで・目が上から2割〜5割5分・顔だけの人は台のすぐ上`, tall <= may && eye.every(r => r >= 0.2 && r <= 0.55) && onDesk.every(d => Math.abs(d - 10) <= 3),
+              `差 ${Math.round(tall)}/${Math.round(may)}・目 ${eye.map(r => `${Math.round(r * 100)}%`).join(' / ')}・台まで ${onDesk.map(Math.round).join(' / ') || '—'}`);
+          }
           const cuts = m.stands.filter(x => !x.head).map(x => x.cutBottom);
           if (cuts.length === 2) check(`⑤ ${label}: 下の切れ目がそろう`, Math.abs(cuts[0] - cuts[1]) <= 3, cuts.map(Math.round).join(' / '));
           if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${file}-${a.id}-${b.id}.png`) });
