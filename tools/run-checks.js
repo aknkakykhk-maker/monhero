@@ -196,6 +196,8 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(26-cloud-(auth|save)|41-cloud-backup-ui)\.jsx$|^tools\/boot\/cloud-kept-restore-check\.js$/, checks: ['boot/cloud-kept-restore-check.js'], why: 'アカウント連携の「控えから復元」: 消える控えを先に出す・失敗しても今のデータが残る' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|20-market-notices-help|54-screen-item-inventory|56-monsuc-shop|60-app|62-screen-masu-(offering|temple)|66-screen-masu-fusion|99-card-cup-prize)\.jsx$|^tools\/masu\/item-temple-guard-check\.js$/, checks: ['masu/item-temple-guard-check.js'], why: 'チケット・お布施・転生・合体・交換所・個人杯で、押したとおりになる・消える物が先に出る' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/button-tap-sound-check\.js$/, checks: ['audio/button-tap-sound-check.js'], why: 'ボタンのタップ音が、モンヒロビートの画面と助手ライフでも別の口(uiTap)で鳴るか(r1119-164)' },
+  { re: /^monster-hero\/src\/parts\/(56-monsuc-bout-se|14-success-sound)\.jsx$|^monster-hero\/data\/monsuc-bout-se\.json$|^monster-hero\/audio\/se-(mb|bt2)-|^tools\/success\/monsuc-bout-se-check\.js$/, checks: ['success/monsuc-bout-se-check.js'], why: 'モンサクの新しい試合の音: 全部の技に音があり、時刻どおりに鳴り、止めたあとに鳴り出さず、印が偽なら何も読まないか' },
+  { re: /^monster-hero\/src\/parts\/14-audio\.jsx$|^tools\/audio\/se-late-start-check\.js$/, checks: ['audio/se-late-start-check.js'], why: '画面の処理が止まって時刻の過ぎた合成音が、エラーを出さず、後片付けも済む' },
   { re: /^monster-hero\/src\/parts\/14-(se-kit|audio)\.jsx$|^tools\/audio\/se-kit-check\.js$/, checks: ['audio/se-kit-check.js'], why: '効果音のファイルを鳴らす共通の口 SeKit が、重ねすぎず・止められ・止めたあとに鳴り出さないか(2026-12-22 効果音の見直し)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
@@ -1054,7 +1056,7 @@ const portsOf = (src) => {
   return [...ports];
 };
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
-const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run)/i;
+const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker)/i; // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
 // PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
 // 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
 const PR_COST_SEC = {

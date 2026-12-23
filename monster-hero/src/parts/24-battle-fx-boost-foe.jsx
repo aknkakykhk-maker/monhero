@@ -66,7 +66,7 @@ const battleFxBoostFoePlay = (sim, plan, els, geo) => {
     try { made.push(el.animate(F.map((x) => { const v = f(x); return { offset: Math.min(1, x.t / end), transform: v[0], ...(ops ? { opacity: v[1] } : {}) }; }), { duration: end / plan.rate, easing: 'linear', fill: 'none' })); } catch (e) {} };
   run(els.foe, geo.A.y - geo.foeTop, (x) => (act.parts ? ['none', 0] : [x.foe, 1]), act.parts); els.foe.style.zIndex = BATTLE_FX_BOOST_Z + 2; // 演出の面より手前・ダメージの数字(6460)より後ろ
   if (!act.self) els.kids.forEach((el, i) => run(el, geo.TG[i].y - geo.TG[i].top, (x) => [x.kids[i].m, x.kids[i].a], F.some((x) => x.kids[i].a < 1)));
-  const timers = act.se.filter(([t, src, g]) => /^audio\//.test(src) && g >= 0.3 && real(t) > -40).map(([t, src]) => setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, Math.max(0, real(t) / plan.rate)));
+  const timers = act.se.filter(([t, src, g]) => /^audio\//.test(src) && g >= 0.3 && real(t) > -40).map(([t, src]) => setTimeout(() => { try { Audio_.playSeFileAt(src, { now: true }); } catch (e) {} }, Math.max(0, real(t) / plan.rate)));
   return {
     at, end, isFoe: true,
     lead(late) { const v = BFB.cl(late, 0, 120); if (v > 4) made.forEach((a) => { try { a.currentTime = v; } catch (e) {} }); return performance.now() - v; },

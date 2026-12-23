@@ -45,6 +45,8 @@ const GROWTH_FX_RITE_SCREENS = Object.freeze(new Set(['MASU_FUSION', 'MASU_DONAT
   'MASU_REGENERATION_DETAIL', 'MASU_REINCARNATE', 'MASU_SOUL_RANK', 'MASU_TRANSCENDENCE']));
 const GROWTH_FX_RITE_WAIT_MS = 900;
 const growthFxRiteHold = (screen) => {
+  // 染色の演出は、神殿の外(マスモンの詳細・持ち物)から出る。押してから演出が画面に出るまで(riteDyeSoon)も待たせる
+  if (typeof document !== 'undefined' && (Date.now() < riteDyeSoon.until || document.querySelector('.mh-rite[data-mh-rite="dye"]'))) return true;
   if (!GROWTH_FX_RITE_SCREENS.has(screen) || typeof document === 'undefined' || typeof homeRefreshOn !== 'function' || !homeRefreshOn()) return false;
   return !!document.querySelector('.mh-rite') || GROWTH_FX_STORE.sheets.some(s => s.tier === 'level' && Date.now() - s.born < GROWTH_FX_RITE_WAIT_MS);
 };

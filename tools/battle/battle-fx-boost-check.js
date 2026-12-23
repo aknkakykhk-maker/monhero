@@ -9,8 +9,15 @@ const { loadPlaywright } = require('./lib/tactics-battle-page');
 const ROOT = path.resolve(__dirname, '../..');
 const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
 
+// 音は、組み立ての表の時刻(当たる絵の瞬間)にそのまま鳴らす。now を付けない口だと、音の部品の先読みで 0.1秒遅れる(2026-12-23)
+const lateSounds = () => fs.readdirSync(path.dirname(SRC)).filter((f) => /^24-battle-fx-boost.*\.jsx$/.test(f)).flatMap((f) => fs.readFileSync(path.join(path.dirname(SRC), f), 'utf8').split('\n')
+  .flatMap((l, n) => [...l.replace(/^\s*\/\/.*$/, '').matchAll(/Audio_\.playSe\w*\((?:[^()]|\([^()]*\))*\)/g)].map((m) => ({ at: `${f}:${n + 1}`, call: m[0] }))));
+
 (async () => {
-  const code = fs.readFileSync(SRC, 'utf8');
+  // メモリの少ない端末かの判定(10-core.jsx)も、本物の行をそのまま一緒に動かす
+  const low = fs.readFileSync(path.join(path.dirname(SRC), '10-core.jsx'), 'utf8').match(/^const FX_LOW_MEMORY_GB = .*\n^const fxLowMemoryDevice = .*$/m);
+  if (!low) { console.log('NG: 10-core.jsx に fxLowMemoryDevice が見つからない'); process.exit(1); }
+  const code = `${low[0]}\n${fs.readFileSync(SRC, 'utf8')}`;
   const br = await loadPlaywright().chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let out;
   const errors = [];
@@ -32,6 +39,17 @@ const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
       window.__mhBattleFxBoostSoft = true;
       const on = make(true), B = on.BATTLE_FX_BOOST;
       ok('軽さ「軽め」「最軽量」・省エネでは使わない', B.usable({ load: 'RICH' }) && B.usable({ load: 'STANDARD' }) && !B.usable({ load: 'LIGHT' }) && !B.usable({ load: 'MINIMAL' }) && !B.usable({ eco: true }));
+      // メモリの少ない端末: 4GB 以下は今までの演出(豪華・標準を選んでいても)。8GB・教えてくれない・読めない時は新しい演出
+      const gb = (v) => Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => { if (v === 'throw') throw new Error('x'); return v; } });
+      const shows = (v) => { gb(v); const k = cv(), made = B.open(k); const r = on.battleFxBoostOn() && B.usable({ load: 'RICH' }) && !!made; B.close(); return r; };
+      gb(4); const c4 = cv();
+      ok('4GB の端末では使わない・WebGL を作らない', !on.battleFxBoostOn() && B.open(c4) === null && !!c4.getContext('2d'));
+      ok('4GB の端末では、自分で豪華・標準を選んでいても使わない', !B.usable({ load: 'RICH' }) && !B.usable({ load: 'STANDARD' }) && !shows(2) && !shows(0.5));
+      ok('8GB の端末では使う', shows(8));
+      ok('メモリの大きさを教えない端末・読めない値では使う', shows(undefined) && shows(null) && shows(0) && shows(-1) && shows(NaN) && shows('4') && shows('throw'));
+      gb(4); window.__mhBattleFxBoostPreview = true;
+      ok('撮る道具・デバッグで選んだ時は、4GB でも見られる', on.battleFxBoostOn());
+      delete window.__mhBattleFxBoostPreview; delete navigator.deviceMemory;
       const c = cv(), r = B.open(c);
       ok('作れる', !!r);
       r.resize(100, 200, 1);
@@ -93,8 +111,14 @@ const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
       return R;
     }, code);
   } finally { await br.close(); }
+  const sounds = lateSounds(), late = sounds.filter((x) => !/\bnow: true\b/.test(x.call));
+  out.push({ name: `音を絵に合わせて今すぐ鳴らす(now・${sounds.length}か所)`, pass: sounds.length >= 5 && !late.length, note: late.map((x) => `${x.at} ${x.call}`).join(' / ') || '鳴らす所が見つからない' });
   const bad = out.filter((x) => !x.pass);
   for (const x of out) console.log(`${x.pass ? 'OK' : 'NG'} ${x.name}${x.pass ? '' : ` … ${x.note}`}`);
+  { // 分かれたパンドラのマスク: 印が切の間は、事前ダウンロードの一覧に載せない
+    const { buildManifest, BOOST_ONLY_RE } = require('../build-asset-manifest.js'), n = (battleBoost) => Object.keys(buildManifest({ battleBoost, monsucBout: false }).manifest.files).filter((f) => BOOST_ONLY_RE.test(f)).length, a = n(false), b = n(true);
+    console.log(`${a === 0 && b === 2 ? 'OK' : 'NG'} 分かれたパンドラのマスクは、印が切なら一覧に0枚・入なら2枚(${a}/${b})`); if (a !== 0 || b !== 2) bad.push('pandora-mask');
+  }
   errors.forEach((e) => console.log('NG ページのエラー', e));
   if (bad.length || errors.length) process.exit(1);
   console.log(`技の演出の強化の共通の部品: ${out.length} 件すべて OK`);
