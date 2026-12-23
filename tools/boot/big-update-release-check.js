@@ -9,6 +9,8 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const DIRS = ['monster-hero/src/parts', 'monster-hero/data'];
+// ビートの印の元は、曲のデータの共通部分(data/rhythm-mode.js はここから作る物なので読まない)
+const EXTRA = ['tools/mode/song-files/common.txt'];
 const DOC = 'docs/progress/big-update-release/README.md';
 
 // flag … 「名前 = true/false」か「名前: true/false」で書いてある印。mark … 印の無い枝が入ったかを見分ける、その枝だけにある文字
@@ -17,12 +19,12 @@ const ITEMS = [
   { name: 'モンサクの新しい見た目・β4・新しい助手3人', flag: 'monsucBeta4' },
   { name: 'モンヒロバトルの技の演出', flag: 'BATTLE_FX_BOOST_PUBLIC_RELEASE' },
   { name: '染色の新しい部位と濃さ', flag: 'DYE_V2_OPEN' },
-  // モンヒロビートの5つ(2026-12-23 に同じ日に出すと決定。まだ main に無い物は、担当の PR で入る)。ビートダンジョンの新しい見た目は、印の名前が決まったら足す
-  { name: 'モンヒロビートの演奏中の表示「刃」', flag: 'RHYTHM_HUD_LOOK_RELEASE' },
-  { name: 'モンヒロビートの叩いた光', flag: 'RHYTHM_LIGHT_RELEASE' },
-  { name: 'モンヒロビートのサビと曲の終わり', flag: 'RHYTHM_SCENE_LIGHT_RELEASE' },
-  { name: '難易度 SINGULARITY', flag: 'RHYTHM_SINGULARITY_RELEASE' },
-  { name: 'モンヒロビートの見やすい視点と坂のスライド', flag: 'RHYTHM_CLEAR_VIEW_RELEASE' },
+  // モンヒロビートも同じ日に出す(社長 2026-12-23「全部まとめる」・窓口)
+  { name: 'ビート: 難易度 SINGULARITY', flag: 'RHYTHM_SINGULARITY_RELEASE' },
+  { name: 'ビート: 見やすい視点と、上がる・下がるスライド', flag: 'RHYTHM_CLEAR_VIEW_RELEASE' },
+  { name: 'ビート: 演奏中の表示「刃」', flag: 'RHYTHM_HUD_LOOK_RELEASE' },
+  { name: 'ビート: 演奏の光', flag: 'RHYTHM_LIGHT_RELEASE' },
+  { name: 'ビート: サビと曲の終わりの光', flag: 'RHYTHM_SCENE_LIGHT_RELEASE' },
   { name: 'ボタンの音(枝 claude/ui-se-release)', mark: 'ボタンや育成の音が、新しくなりました' },
 ];
 
@@ -30,7 +32,8 @@ const ITEMS = [
 //   (/* */ をまとめて消すと、文字列の中の「/*」から先を全部消してしまうことがある)
 const strip = (text) => text.split('\n').filter((l) => !/^\s*(?:\/\/|\/?\*|\{\/\*)/.test(l)).map((l) => l.replace(/(^|[^:'"`\\])\/\/.*$/, '$1')).join('\n');
 function readAll(root = ROOT) {
-  return DIRS.flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.jsx?$/.test(f)).map((f) => fs.readFileSync(path.join(root, d, f), 'utf8')));
+  return DIRS.flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.jsx?$/.test(f) && f !== 'rhythm-mode.js').map((f) => fs.readFileSync(path.join(root, d, f), 'utf8')))
+    .concat(EXTRA.filter((f) => fs.existsSync(path.join(root, f))).map((f) => fs.readFileSync(path.join(root, f), 'utf8')));
 }
 function stateOf(item, texts) {
   if (item.mark) return texts.some((t) => t.includes(item.mark)) ? 'on' : 'none';

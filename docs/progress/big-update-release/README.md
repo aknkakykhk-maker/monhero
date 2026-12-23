@@ -11,10 +11,12 @@
 | モンサクの新しい見た目・β4・新しい助手3人(ソラシド・きゅうこ・えるびん) | `RELEASE_FLAGS.monsucBeta4` | `17-release-changelog-login-missions.jsx` | 枝だけ(`claude/success-battle-20261222` ほか)。**ホームの印だけだと、モンサクの中が紫のまま** |
 | モンヒロバトルの技の演出(味方と敵) | `BATTLE_FX_BOOST_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | 入れ物と印は main(切)。技ごとの分は #10518 ほか |
 | 染色の新しい部位と濃さ | `DYE_V2_OPEN` | `data/ally-monsters.js` | 枝だけ(#10523) |
-| モンヒロビートの演奏画面の強化(表示「刃」・叩いた光・サビと曲の終わり) | `RHYTHM_HUD_LOOK_RELEASE`・`RHYTHM_LIGHT_RELEASE`・`RHYTHM_SCENE_LIGHT_RELEASE` | 演奏の部品 | 枝だけ(#10587)。12/23 に同じ日と決定 |
-| 難易度 SINGULARITY | `RHYTHM_SINGULARITY_RELEASE` | 演奏の部品 | 枝だけ(#10601)。12/23 に同じ日と決定 |
-| 見やすい視点と、坂のスライド | `RHYTHM_CLEAR_VIEW_RELEASE` | 演奏の部品 | 枝だけ(`claude/beat-slide-rise-1223` ほか)。SINGULARITY と必ず同時。12/23 に同じ日と決定 |
-| ビートダンジョンの新しい見た目 | 担当が決める | — | 見本だけ(`claude/beat-dungeon-look-20261223`・r1223-026)。12/23 に同じ日と決定 |
+| ビート: 難易度 SINGULARITY | `RHYTHM_SINGULARITY_RELEASE` | `tools/mode/song-files/common.txt` | 枝だけ(#10601) |
+| ビート: 見やすい視点と、上がる・下がるスライド | `RHYTHM_CLEAR_VIEW_RELEASE` | `tools/mode/song-files/common.txt` | 枝だけ(`claude/beat-slide-rise-1223`) |
+| ビート: 演奏中の表示「刃」 | `RHYTHM_HUD_LOOK_RELEASE` | `30-rhythm-hud-look.jsx` | 枝だけ(#10587) |
+| ビート: 演奏の光 / サビと曲の終わりの光 | `RHYTHM_LIGHT_RELEASE` / `RHYTHM_SCENE_LIGHT_RELEASE` | `17-release-changelog-login-missions.jsx` | 枝だけ(#10587) |
+
+ビートを一緒に出すのは、社長の 12/23 の「全部まとめる」(窓口)。r1222-058 の「別に出す」は古い。演奏の初めの設定(r1223-043)も同じ日。
 
 ## 印が無く、同じ時に main へ入れる物
 
