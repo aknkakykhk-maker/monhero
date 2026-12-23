@@ -2034,6 +2034,7 @@ function BattleScreen({
   teachingFx, totalTurnCount, turnCount, ultimateDistanceBreakLevels, ultraBattleView, enemyDefeating,
   unifiedSpecialDefense, useEmergency, wave, raidXmasChain = null,
 }) {
+  if (typeof battleFxBoostScope === 'function') battleFxBoostScope(Array.isArray(tacticsUnits)); // 強化した演出を使う戦いか(ほかの行がこれを見て分かれるので、最初に決める)
   // 強化の札を「アイコン1行」と「数値つきの一覧」で切り替える(2026-09-20 ユーザー指摘)。
   // ★いくつ付いても高さが変わらないようにするための状態。ここが無いと、
   //   札が3行4行に伸びて敵の絵・緊急のボタン・与ダメの数字を押し出す

@@ -9,10 +9,14 @@ const BATTLE_FX_BOOST_TEX_EASY = 8 * 1024 * 1024; // これを超えたら、手
 const BATTLE_FX_BOOST_QUADS = 8000;               // 1コマに置ける四角の数。超えた分は描かない
 const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・色の濃さと下を隠す濃さ2・角度で見せる4・色1(4バイト)
 
+// 真なら、強化した演出はタクティクス系の戦いだけ。カードバトル(チャレンジ・プロ・クイックなど)のあいだは battleFxBoostOn が切を返し、技も数字も今までの演出のまま進む(メモリを今の本番のままにするための控え)
+const BATTLE_FX_BOOST_TACTICS_ONLY = true;
+let battleFxBoostCardNow = false; // いまの戦いがカードバトルか。戦いの画面が、描くたびに最初に知らせる
+const battleFxBoostScope = (tactics) => { battleFxBoostCardNow = BATTLE_FX_BOOST_TACTICS_ONLY && !tactics && !(typeof window !== 'undefined' && window.__mhBattleFxBoostCard === true); }; // __mhBattleFxBoostCard = 測る道具だけの印
 // 公開の印が入でも、メモリの少ない端末では切(描く面も絵も用意せず、技も数字も今までの演出のまま進む)。デバッグ画面と撮る道具で選んだ時は、どの端末でも見られる
-const battleFxBoostOn = () => (typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true && !(typeof fxLowMemoryDevice === 'function' && fxLowMemoryDevice()))
+const battleFxBoostOn = () => !battleFxBoostCardNow && ((typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true && !(typeof fxLowMemoryDevice === 'function' && fxLowMemoryDevice()))
   || (typeof BATTLE_FX_BOOST_TRIAL !== 'undefined' && BATTLE_FX_BOOST_TRIAL.mode !== '') // デバッグ画面で選んだ端末だけ
-  || (typeof window !== 'undefined' && window.__mhBattleFxBoostPreview === true);
+  || (typeof window !== 'undefined' && window.__mhBattleFxBoostPreview === true));
 
 // 使い終わった WebGL を手放す。★先に canvas を 1×1 にする(iPhone は loseContext だけだと描き込み先の面が残る)
 const battleFxBoostReleaseGL = (gl) => {
