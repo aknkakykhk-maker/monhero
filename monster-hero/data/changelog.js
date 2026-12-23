@@ -47,6 +47,14 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-24 00:41", type:'update', group:'rhythm', title:'空中のノーツを叩く線を細くして、見やすくしました', status:'new',
+    items:[
+      '線は細い1本だけになりました。下の厚い帯と、ひし形の印は無くしました。',
+      '地上と空中を行き来するスライドの下に出ていた、紫の大きな影を無くしました。地上の線が隠れず、叩く所が分かりやすくなります。',
+      '線の高さ・ノーツの位置・叩くタイミング・スコアは変わりません。',
+    ],
+  },
+  {
     date: "2026-12-24 00:40", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY のコンボボーナスが10倍に',
     items:[
       'SINGULARITY をクリアした時に足される点が、最大コンボ×10点 → 最大コンボ×100点 になりました。',
