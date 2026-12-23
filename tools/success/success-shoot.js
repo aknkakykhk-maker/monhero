@@ -580,6 +580,9 @@ const makeRun = async (kind) => {
           if (process.env.SHOT_LOWBTN) warn('見た目が44px未満のボタン', m.lowBtn);
           check(`${L}: 持ち物・くわしくが編成の列や札に重ならず、編成の列が場面に収まる`, !m.partyBag, `${m.partyBag}px`);
         }
+        // 始める6段の場面は、名前どおりの段が開き、窓が重なっていない事を見る(3段目の「詳しく ▶」の窓を、4〜6段目だと思って見ていた・2026-12-23)
+        { const want = { S1: 1, S2: 2, S3: 3, S4: 4, S4E: 4, S5: 5, S6: 6 }[name];
+          if (want) { const at = await page.evaluate(() => ({ step: parseInt((document.querySelector('.msx .v-steps .on') || {}).innerText, 10) || 0, win: !!document.querySelector('.msx .msx-dt, .msx [data-msx-aid-detail]') })); check(`${L}: ${want}段目が開いている`, at.step === want && !at.win, JSON.stringify(at)); } }
         const u = await page.evaluate(msxUiRulesMeasure);
         // 演出の飾り(舞う葉っぱ・炎など、絵文字だけの粒)が画面の外へ出るのは見ない
         const strip = await page.evaluate(msxScrollStripTexts);
