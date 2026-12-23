@@ -427,7 +427,10 @@ check('compiled にも反映されている(ビルド済み)',
 // ここから先は画像を実際に読むため非同期。⑪染色と⑫デバッグ画面は、正式実装前の
 // kenshi-mocchi-debug-check.js が見ていた内容をそのまま引き継いでいる
 (async () => {
-  console.log('--- ⑪ 染色(5部位・承認済みマスクが正本) ---');
+  // 染色の大型アップデート(印 DYE_V2_OPEN)を入れると、後ろに⑥銀のふち・⑦ブーツ・⑧口ばしが足されて8部位になる
+  const v2 = /^var DYE_V2_OPEN\s*=\s*true/m.test(read('monster-hero/data/ally-monsters.js')) || /\bDYE_V2_OPEN\b/.test(process.env.MH_OPEN_FLAGS || '');
+  const PARTS = v2 ? 8 : 5;
+  console.log(`--- ⑪ 染色(${PARTS}部位・承認済みマスクが正本) ---`);
   // 部位数は MASU_COLOR_REGION_HUES[id].length だけが決めている。
   // 本数が足りないと _exactDyeMaskRegion が返す④⑤に対応するマスクが無く、
   // 例外は catch されて getDyeRegionMasks が null を返すため、
@@ -435,8 +438,8 @@ check('compiled にも反映されている(ビルド済み)',
   const dye = require('../harness').loadDyeModule();
   const hues = dye.MASU_COLOR_REGION_HUES[ID];
   check('染色の部位定義がある', Array.isArray(hues), hues ? `${hues.length}部位` : 'なし');
-  check('染色は5部位として登録されている', Array.isArray(hues) && hues.length === 5, `${hues ? hues.length : 0}部位`);
-  check('dyeRegionCount も5を返す', dye.dyeRegionCount(ID) === 5, String(dye.dyeRegionCount(ID)));
+  check(`染色は${PARTS}部位として登録されている`, Array.isArray(hues) && hues.length === PARTS, `${hues ? hues.length : 0}部位`);
+  check(`dyeRegionCount も${PARTS}を返す`, dye.dyeRegionCount(ID) === PARTS, String(dye.dyeRegionCount(ID)));
   check('承認済みマスク(EXACT_DYE_MASKS)を正本にしている', !!dye.EXACT_DYE_MASKS[ID], String(dye.EXACT_DYE_MASKS[ID]));
 
   // マスクと立ち絵は同じ座標系(同寸)でなければならない。
@@ -454,7 +457,7 @@ check('compiled にも反映されている(ビルド済み)',
     `立ち絵 ${art.width}x${art.height} / マスク ${mask.width}x${mask.height}`);
 
   // マスクの色を、本番と同じ判定(_exactDyeMaskRegion)で数える。
-  // 5部位ぶんすべてに画素があること = 黄・マゼンタが赤へ潰れていないこと
+  // 全部の部位に画素があること = 黄・マゼンタが赤へ潰れていないこと
   const canvas = createCanvas(mask.width, mask.height);
   const g = canvas.getContext('2d');
   g.imageSmoothingEnabled = false;
@@ -468,11 +471,14 @@ check('compiled にも反映されている(ビルド済み)',
     if (b > 200 && r < 80 && gg < 80) return 2;
     if (r > 200 && gg > 200 && b < 80) return 3;
     if (r > 200 && gg < 80 && b > 200) return 4;
+    if (v2 && r < 80 && gg > 200 && b > 200) return 5;
+    if (v2 && r > 200 && gg > 80 && gg < 180 && b < 80) return 6;
+    if (v2 && r < 80 && gg > 80 && gg < 180 && b > 200) return 7;
     return -1;
   };
-  const counts = [0, 0, 0, 0, 0];
+  const counts = Array(PARTS).fill(0);
   for (let i = 0; i < mask.width * mask.height; i++) { const k = region(i * 4); if (k >= 0) counts[k]++; }
-  const LABELS = ['①肌', '②コート・ブーツ', '③髪', '④左手の剣', '⑤右手の剣'];
+  const LABELS = ['①肌', v2 ? '②コート' : '②コート・ブーツ', '③髪', '④左手の剣', '⑤右手の剣', '⑥銀のふち', '⑦ブーツ', '⑧口ばし'];
   counts.forEach((n, i) => check(`染色${LABELS[i]}の画素がある`, n > 0, `${n}画素`));
   check('黄(染色④)とマゼンタ(染色⑤)が赤へ潰れていない', counts[3] > 0 && counts[4] > 0);
 

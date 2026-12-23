@@ -96,6 +96,25 @@ const Audio_ = (() => {
   const rhythmBuffersInUse = new Set();
   const applyRhythmMute = () => { activeRhythmGains.forEach(entry => { entry.node.gain.value = enabled ? entry.raw : 0; }); };
 
+  // 続けて鳴らす音(ファンファーレのベルなど)は、先にまとめて予約する。予約の途中で画面の処理が止まると(0.2秒からでも起きる)、時刻の過ぎた音が
+  // 「いま」に集まり、1本の声の部品が「同じ時刻に2回は始められない」とエラーを出して、残りの音も後片付けも止まる(2026-12-23 カードの検査 card-battle)。
+  // もう鳴らし始めた部品の、時刻の過ぎた次の音だけを飛ばす。1つ目の音と、時刻どおりの音は変えない。見張り: tools/audio/se-late-start-check.js
+  const skipLateNotes = () => {
+    const begun = new WeakSet();
+    const guard = (proto, timeArg) => {
+      const play = proto && proto.triggerAttackRelease;
+      if (typeof play !== 'function' || play.skipsLate) return;
+      proto.triggerAttackRelease = function (...args) {
+        const at = args[timeArg], now = this.context.currentTime;
+        if (typeof at === 'number') { if (at <= now && begun.has(this)) return this; begun.add(this); }
+        return play.apply(this, args);
+      };
+      proto.triggerAttackRelease.skipsLate = true;
+    };
+    // Monophonic(Synth・MembraneSynth・MetalSynth ほかの元。(音, 長さ, 時刻))と NoiseSynth((長さ, 時刻))。和音の PolySynth は音ごとに別の声なので要らない
+    guard(Object.getPrototypeOf(Tone.Synth.prototype), 2); guard(Tone.NoiseSynth.prototype, 1);
+  };
+
   const load = () => {
     if (ready) return Promise.resolve();
     if (loading) return loading;
@@ -118,6 +137,7 @@ const Audio_ = (() => {
         //   Tone の時計は効果音を鳴らしていないあいだもずっと本体を起こし続けていた。
         //   効果音は Tone.now() から直接鳴らしていて時計の予定表(Transport)を使わないので、音の出方は変わらない
         try { const toneCtx = Tone.getContext && Tone.getContext(); if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25; } catch (e) {}
+        try { skipLateNotes(); } catch (e) {}
         seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
@@ -827,6 +847,7 @@ const Audio_ = (() => {
     "audio/se-rt-disc-rare.mp3": "a88f441f3363",
     "audio/se-rt-disc.mp3": "4b7cb07a30d5",
     "audio/se-rt-donation.mp3": "ec5ead0919e0",
+    "audio/se-rt-dye.mp3": "c35a3855d2e2",
     "audio/se-rt-enh-line-2.mp3": "3be1f7b2ead9",
     "audio/se-rt-enh-line-3.mp3": "91c5c7f70850",
     "audio/se-rt-enh-line-4.mp3": "5cc172c3e374",

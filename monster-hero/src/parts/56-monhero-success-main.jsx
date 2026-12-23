@@ -48,6 +48,12 @@ const msxReactPreview = (s, how) => {
 };
 // 選んだあとのひとこと(吹き出し)。同じターンなら同じ言葉
 const MSX_REACT_BUB = Object.freeze({ praise: ['やったー!', 'えへへ…', 'もっとほめて!'], scold: ['…ごめんなさい', '分かった…!', '次は がんばる!'] });
+// 新しい見た目の、ランキングの画面の入れ物。上に重なる窓(.mh-msheet)は body の直下に出るので、開いているあいだだけ body に印を付けて、56-monsuc-kit-rooms.jsx の CSS が見る
+// (CSS の側で「この部品が中にあるか」を body から調べると、演奏中も部品が変わるたびに画面全体を計算し直す。見張り: tools/mode/rhythm-has-recalc-check.js)
+const MsxRankFrame = ({ children }) => {
+  React.useLayoutEffect(() => { document.body.setAttribute('data-msx-rk-on', '1'); return () => document.body.removeAttribute('data-msx-rk-on'); }, []);
+  return <div data-msx-rk>{children}</div>;
+};
 // 選んだあと: 甘え度・恐れ度・忠誠度のゲージが前から後へ動く。変わった数は札で出す
 const MsxReactGauges = ({ from, to }) => {
   const [on, setOn] = useState(false);
@@ -567,7 +573,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
       <style>{MSX_CSS}</style>
       {typeof MSX_BETA_CSS === 'string' ? <style>{MSX_BETA_CSS}</style> : null}
       {/* ランキングの画面は Tailwind で組まれているので、.msx(ボタンの見た目を初期化している)の外に重ねる */}
-      {view === 'rank' && typeof MonsucRankScreen === 'function' ? (typeof msxKit === 'function' && msxKit() ? <div data-msx-rk><MonsucRankScreen onBack={() => setView('home')}/></div> : <MonsucRankScreen onBack={() => setView('home')}/>) : null}
+      {view === 'rank' && typeof MonsucRankScreen === 'function' ? (typeof msxKit === 'function' && msxKit() ? <MsxRankFrame><MonsucRankScreen onBack={() => setView('home')}/></MsxRankFrame> : <MonsucRankScreen onBack={() => setView('home')}/>) : null}
       {/* 持ちこみの段から開くビートP交換所(Tailwind で組まれているので、ランキングと同じく .msx の外に重ねる) */}
       {carryShop && typeof MonsucCarryShop === 'function' ? <MonsucCarryShop onClose={(bought) => { setCarryShop(false); if (bought) refreshMeta(); }}/> : null}
       <div className={`msx v3 ${layout}${lookAid ? ' lk' : ''}${typeof msxPolOn === 'function' && msxPolOn() ? ' pol' : ''}${typeof msxKit === 'function' && msxKit() ? ` kit kit-${msxKit()}${msxKit() === 'a' ? '' : ' kit-w'}` : ''}`} data-msx-view={view} data-msx-wood={typeof msxKitWood === 'function' ? msxKitWood(view, startView === 'box') : undefined} data-msx-aidlook={lookAid || undefined}>

@@ -14,6 +14,8 @@
 // (元絵の上に、染め直した絵を各マスクで抜いて重ねる)を再現した画像を書き出す。
 // このサンドボックスではTailwindが読めず画面写真が撮れないため、
 // 「染色①〜③がどこに乗るか」を目で確かめる手段として使う。
+// 前の染め方(印 DYE_V2_OPEN が切)のマスクを見る検査。印がファイルで入っていても、前の形で見る。新しい染め方のマスクは dye-v2-mask-match-check.js が全員分を見る
+process.env.MH_CLOSE_FLAGS = 'DYE_V2_OPEN';
 const fs = require('fs');
 const path = require('path');
 const { loadDyeModule, loadEmbeddedImages, imageForBaseId, decodeDataUrl, createCanvas, REPO_ROOT } = require('../harness');

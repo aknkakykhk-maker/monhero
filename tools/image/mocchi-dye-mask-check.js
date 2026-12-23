@@ -1,4 +1,6 @@
 // モッチーの正式RGBマスクが、本番の3領域へ同じ座標・同じ色順で反映されることを検査する。
+// 前の染め方(印 DYE_V2_OPEN が切)のマスクを見る検査。印がファイルで入っていても、前の形で見る。新しい染め方のマスクは dye-v2-mask-match-check.js が全員分を見る
+process.env.MH_CLOSE_FLAGS = 'DYE_V2_OPEN';
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
