@@ -41,7 +41,7 @@
 const CHANGELOG = [
   { // 大型アップデートの予告(12/23 社長「早めに出したい」・日にちは書かない)。公開の印 homeRefresh が入ると自動で消え、「大型アップデート!」のお知らせに替わる
     date: "2026-12-23 15:55", type:'content', group:'ui', title:'大型アップデート 近日公開', status:'new',
-    image:'images/events/big-update-coming-soon.webp?v=8885751e12cd',
+    image:'images/events/big-update-coming-soon.webp?v=cdef2f312168',
     items:[
       'ホームをはじめ、ゲームの画面が新しい見た目になります。モンヒロバトルの技の演出も一新し、染色はもっと細かくできるようになります。',
       'モンヒロサクセスでは、いっしょに育てる助手を選べます。ここに、新しい助手が3人加わります。',

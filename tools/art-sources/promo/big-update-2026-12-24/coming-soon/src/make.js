@@ -20,36 +20,42 @@ const BL=(x,y,w,h)=>{const n=++sid,a=`x="${w/2}" y="${h*.80}" text-anchor="middl
  ${word(`fill="#000" stroke="#000" stroke-linejoin="round" stroke-width="${h*.16}" style="filter:drop-shadow(0 0 ${h*.13}px #ffa818)"`)}${[['u',h*.022],['l',-h*.022]].map(([c,d])=>`<g transform="translate(${d} 0)"><g clip-path="url(#${c}${n})">${word(`fill="url(#m${n})" stroke="#2a1500" stroke-width="${h*.012}"`)}</g></g>`).join('')}</svg>`};
 // 必殺技: 3つの技を、斜めの光の線で切って並べる(どれも本物の画面のコマ)
 const YEL='sepia(1) saturate(4.5) hue-rotate(2deg) brightness(1.25)',YB='mix-blend-mode:screen;filter:'+YEL+';';
-const EX3=(w,h,sl,k)=>{const c=w/3,s=sl*.9+10,cell=(a,b,bg,body)=>`<div style="position:absolute;inset:0;clip-path:polygon(${a+s}px 0,${b+s}px 0,${b-s*.4}px 100%,${a-s*.4}px 100%);background:${bg}">${body}</div>`;
- const at=(f,iw,hx,hy,x,y,e='')=>img(f,iw*k,x-hx*iw*k/1024,y-hy*iw*k/1024,e);
+const EXA=(k)=>(f,iw,hx,hy,x,y,e='')=>img(f,iw*k,x-hx*iw*k/1024,y-hy*iw*k/1024,e);
+const EXX=(w)=>[w/3*.60,w/3*1.56,w/3*2.52];
+const HOT='filter:brightness(1.35) saturate(1.2) drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px ';
+const EX3=(w,h,sl,k)=>{const c=w/3,s=sl*.9+10,at=EXA(k),X=EXX(w),cell=(a,b,bg,body)=>`<div style="position:absolute;inset:0;clip-path:polygon(${a+s}px 0,${b+s}px 0,${b-s*.4}px 100%,${a-s*.4}px 100%);background:${bg}">${body}</div>`;
  const line=(x,g)=>`<svg style="position:absolute;inset:0;overflow:visible" width="${w}" height="${h}"><path d="M${x+s-3} -4L${x+s+4} -4L${x-s*.4+3} ${h+4}L${x-s*.4-4} ${h+4}Z" fill="#fffdf0" style="filter:drop-shadow(0 0 5px ${g}) drop-shadow(0 0 12px ${g})"/></svg>`;
- const X=[c*.56,c*1.54,c*2.52];
- return cell(-60,c,'repeating-linear-gradient(103deg,#0000 0 16px,#ffcf3033 17px 22px,#0000 26px 40px),radial-gradient(circle at 60% 40%,#a87a08,#1c1400 75%)',
-   img('f-star.webp',330*k,X[0]-165*k,-88*k,YB)+img('f-cross.webp',300*k,X[0]-150*k,-60*k,YB)+at('m-tiger.webp',300,497,302,X[0],74*k,'filter:drop-shadow(0 0 5px #fff3a0) drop-shadow(0 0 14px #ffc400);')+img('f-vert.webp',80*k,X[0]+56*k,-12*k,YB)+img('f-vert.webp',70*k,X[0]-104*k,20*k,'transform:rotate(14deg);'+YB))
- +cell(c,c*2,'repeating-linear-gradient(103deg,#0000 0 14px,#ff9dbb44 15px 20px,#0000 24px 38px),radial-gradient(circle at 50% 40%,#ff3b74,#6a0626 80%)',
-   img('f-rslash.webp',300*k,X[1]-150*k,-6*k,'transform:rotate(-18deg);opacity:.9;')+at('m-eiki.webp',330,506,186,X[1],42*k,'filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #ff3b74);')+img('f-rslash.webp',250*k,X[1]-128*k,52*k,'transform:rotate(-8deg);filter:brightness(1.25) drop-shadow(0 0 6px #ff6a94);')+img('f-rpetal.webp',105*k,X[1]-104*k,0)+img('f-rpetal.webp',90*k,X[1]+34*k,18*k,'transform:rotate(120deg);'))
- +cell(c*2,w+60,'radial-gradient(circle at 50% 45%,#8fdcff,#1c4fb8 45%,#071246 90%)',
-   img('f-swirl.webp',300*k,X[2]-150*k,-40*k,'opacity:.8;')+img('f-lotus.webp',262*k,X[2]-131*k,-52*k,'filter:drop-shadow(0 0 10px #aef) contrast(1.15) saturate(1.2);')+at('m-floriel.webp',262,500,385,X[2],88*k,'filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #5fd0ff);')+img('f-ppetal.webp',80*k,X[2]+36*k,6*k))
+ return cell(-60,c,'repeating-linear-gradient(103deg,#0000 0 16px,#ffcf3030 17px 22px,#0000 26px 40px),radial-gradient(circle at 55% 40%,#7a5504,#120c00 75%)',
+   img('f-star.webp',340*k,X[0]-170*k,-104*k,YB)+at('m-tiger.webp',216,520,302,X[0],62*k,'filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffd21e);'))
+ +cell(c,c*2,'repeating-linear-gradient(103deg,#0000 0 14px,#ff9dbb33 15px 20px,#0000 24px 38px),radial-gradient(circle at 50% 40%,#d81f55,#3c0216 80%)',
+   at('m-eiki.webp',236,506,186,X[1],52*k,'filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ff3b74);')+[[-112,-6,0],[40,2,100],[62,44,200],[-120,58,250]].map(([x,y,a])=>img('f-rpetal.webp',92*k,X[1]+x*k,y*k,`transform:rotate(${a}deg)`)).join(''))
+ +cell(c*2,w+60,'radial-gradient(circle at 50% 42%,#3f8fe6,#0c2a86 50%,#040b30 90%)',
+   img('f-swirl.webp',330*k,X[2]-165*k,-60*k,'opacity:.7;')+img('f-lotus.webp',290*k,X[2]-145*k,-62*k,'filter:saturate(1.45) contrast(1.15) drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #5fd0ff);')+at('m-floriel.webp',168,500,385,X[2],82*k,'filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #0a4ad0);'))
  +line(c,'#ffd21e')+line(c*2,'#ff5fa8')};
+// 枠の外まで走る光: 稲妻・斬撃・氷の花びら(枠より前に置く)
+const EXO=(x0,y0,w,k)=>{const X=EXX(w).map(v=>v+x0);const b=(f,iw,x,y,rot,e=YB)=>img(f,iw*k,x,y0+y*k,`z-index:7;transform:rotate(${rot}deg);`+e);
+ return b('f-vert.webp',74,X[0]-128*k,-26,30)+b('f-vert.webp',62,X[0]-92*k,38,64)+b('f-vert.webp',78,X[0]+52*k,-22,-34)+b('f-vert.webp',58,X[0]+70*k,34,-70)
+ +b('f-rslash.webp',320,X[1]-160*k,-4,-12,'filter:brightness(1.5) saturate(1.1) drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #ff2d6a);')
+ +b('f-rpetal.webp',70,X[1]+66*k,-34,60,'')};
 // 染色: 同じパンドラを、公開後の染め方で5色に
 const PAN=(w,h,iw,ty)=>{const cs=[['green',.10,8],['pink',.30,3],['gold',.90,8],['blue',.70,3],['red',.50,0]];return dim('conic-gradient(from 200deg at 50% 60%,#ff2f6d,#ff9a1f,#ffe14a,#3ce08a,#29c4ff,#5a6bff,#c04dff,#ff2f6d)')+dim('radial-gradient(circle at 50% 45%,#fffc 0,#fff5 22%,#0000 52%)')+dim('repeating-conic-gradient(from 8deg at 50% 60%,#fff0 0 7deg,#ffffff55 8deg 9.5deg,#fff0 11deg 17deg)')+cs.map(([k,x,d])=>img('pan-'+k+'.webp',iw*(k==='red'?1.14:1),w*x-iw*(k==='red'?1.14:1)*.49,ty+d,'filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 3px 4px #0008);')).join('')};
 const S1='モンヒロビート 新難易度',HM='ホームは、昼から夜へ変わる',DY='髪も羽も服も、別の色に染まる';
 const SGG='linear-gradient(105deg,#fffbe0,#ffc83a 18%,#5a3205 40%,#ffe28a 58%,#9a5c0c 78%,#fff6c0)';
 const pages=(BAND)=>({
  'wide':[1200,600,(()=>`${bgW(960,-40,-18)}<i class="dim" style="background:linear-gradient(90deg,#0000 45%,#070a30cc 62%)"></i>
- ${G('モンヒロが、生まれ変わる。',592,11,45)}
- ${P(562,66,644,172,34,EX3(644,172,34,1)+dim('linear-gradient(0deg,#070a30e8,#070a3070 24%,#0000 42%)'),T('必殺技が、ここまで派手に。',30,127,36),{z:4,b:6})}
- ${img('f-vert.webp',70,552,52,'z-index:7;transform:rotate(24deg);'+YB)}
+ ${G('モンヒロが、生まれ変わる。',592,11,45,{st:'z-index:8;'})}
+ ${P(562,66,644,172,34,EX3(644,172,34,1)+dim('linear-gradient(0deg,#070a30e8,#070a3070 24%,#0000 42%)'),'',{z:4,b:6})}
+ ${EXO(562,66,644,1)}${T('必殺技が、ここまで派手に。',596,190,34,{st:'z-index:8;'})}
  ${P(530,230,676,178,36,WP(570,522,89,'linear-gradient(90deg,#050308 4%,#050308c0 38%,#0000 62%)'),T(S1,58,16,23,{c:'s'})+BL(50,36,410,72)+T('音が、世界を歪める。',34,116,42),{z:5,b:7,gold:SGG})}
  ${P(-24,404,404,142,22,HOME(404,124)+dim(B),T(HM,42,86,26))}
  ${P(370,404,456,142,22,AID3(212,8,73,112,18,1),AIDT(28,9,27),{z:3})}
  ${P(816,404,410,142,22,PAN(398,128,258,-6)+dim('linear-gradient(0deg,#0a0630f0,#0a063090 24%,#0000 44%)'),T('世界に1体だけの、色になる。',20,88,26))}
  ${BAND(1200,528,72)}`)()],
  'square':[1024,1024,(()=>`${bgW(1230,-50,-18)}<i class="dim" style="background:linear-gradient(0deg,#070a30 38%,#070a3000 46%)"></i>
- ${G('モンヒロが、生まれ変わる。',30,536,48)}
+ ${G('モンヒロが、生まれ変わる。',30,536,48,{st:'z-index:8;'})}
  ${P(664,-10,430,646,58,WP(740,214,214,'linear-gradient(0deg,#050308 14%,#050308d8 34%,#0000 52%)'),T(S1,56,428,25,{c:'s'})+BL(36,450,302,66)+T('音が、',62,518,44)+T('世界を歪める。',40,568,42),{z:6,b:7,gold:SGG})}
- ${P(-26,602,606,186,34,EX3(606,186,34,1.04)+dim('linear-gradient(0deg,#070a30e8,#070a3070 24%,#0000 42%)'),T('必殺技が、ここまで派手に。',42,138,38),{z:4,b:6})}
- ${img('f-vert.webp',72,-8,582,'z-index:7;transform:rotate(24deg);'+YB)}
+ ${P(-26,602,606,186,34,EX3(606,186,34,1.04)+dim('linear-gradient(0deg,#070a30e8,#070a3070 24%,#0000 42%)'),'',{z:4,b:6})}
+ ${EXO(-26,602,606,1.04)}${T('必殺技が、ここまで派手に。',18,738,36,{st:'z-index:8;'})}
  ${P(556,628,500,164,30,AID3(230,12,74,136,26,1.12),AIDT(32,16,30),{z:3})}
  ${P(-26,782,548,126,22,HOME(548,120)+dim(B),T(HM,44,80,36),{z:3})}
  ${P(504,782,550,126,22,PAN(528,126,262,-6)+dim('linear-gradient(0deg,#0a0630f0,#0a063090 24%,#0000 44%)'),T('世界に1体だけの、色になる。',34,85,32),{z:3})}
