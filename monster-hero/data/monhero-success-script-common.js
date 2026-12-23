@@ -620,6 +620,11 @@
     {"id":"ev.cup.interview.b.narr1","who":"narr","t":"控えめに答える{mon}に、記者も感心してうなずいていた。"},
     {"id":"ev.cup.after.a.narr1","who":"narr","t":"励ましの声に、{mon}は顔を上げた。帰り道、少しずつ足どりが軽くなっていった。"},
     {"id":"ev.cup.after.b.narr1","who":"narr","t":"負けた試合をふり返った。くやしさをかみしめながら、{mon}は次の大会を見すえている。"},
+    {"id":"ev.rv1.first.narr1","who":"narr","t":"トレーニング場の向こうで、{rival}が黙々と走りこんでいる。ふと足を止めて、{mon}をまっすぐ見つめた。"},
+    {"id":"ev.rv1.none.narr1","who":"narr","t":"町の広場で、{rival}とすれちがった。おたがい、何も言わずに会釈をかわす。"},
+    {"id":"ev.rv1.up.narr1","who":"narr","t":"夕方の道で、{rival}が待っていた。前に会ったときより、ひとまわりたくましく見える。"},
+    {"id":"ev.rv1.down.narr1","who":"narr","t":"練習を終えた{rival}が、{mon}に気づいて手を振った。その背中は、まだ少し遠い。"},
+    {"id":"ev.rv1.even.narr1","who":"narr","t":"{rival}が、{mon}のとなりにならんだ。どちらからともなく、同じ速さで走りだす。"},
     {"id":"ev.rival.owner.mua.meet.mua1","who":"mua","e":"wink","t":"{name}！ 今日はあたしの{rival}が相手だよ♪ 手加減しないからねｗ"},
     {"id":"ev.rival.owner.mua.meet.mua1b","who":"mua","e":"wink","bond":[1,2],"t":"{name}、今日はあたしの{rival}がお相手します♪ 手加減はしませんよ"},
     {"id":"ev.rival.owner.mua.win.mua1","who":"mua","e":"happy","t":"{rival}の勝ちー！ でも{mon}もまぢ強かったよ✨"},
@@ -662,6 +667,12 @@
     {"id":"ev.rival.meet.asst.narr1","who":"narr","t":"控え室の前で、{rival}とすれちがった。目が合った瞬間、空気がぴんと張りつめる。"},
     {"id":"ev.rival.meet.friend.narr1","who":"narr","t":"会場の入口で、{owner}さんの{rival}が待っていた。礼儀正しくおじぎをしてくる。"},
     {"id":"ev.rival.reward.narr1","who":"narr","t":"ライバルに勝った！ いつもより能力ポイントが多くもらえた。"},
+    {"id":"ev.wish.ask.train.choice.a","who":"choice","c":"a","t":"やってみる"},
+    {"id":"ev.wish.ask.train.choice.b","who":"choice","c":"b","t":"今回はやめておく"},
+    {"id":"ev.wish.ask.shugyo.choice.a","who":"choice","c":"a","t":"やってみる"},
+    {"id":"ev.wish.ask.shugyo.choice.b","who":"choice","c":"b","t":"今回はやめておく"},
+    {"id":"ev.wish.ask.cup.choice.a","who":"choice","c":"a","t":"やってみる"},
+    {"id":"ev.wish.ask.cup.choice.b","who":"choice","c":"b","t":"今回はやめておく"},
   ];
   const heads = [{"prefix":"scn.","head":"main","label":"メインのお話"},{"prefix":"cheer.","head":"cheer","label":"編成の子のイベント"},{"prefix":"ev.team.","head":"cheer","label":"編成の子のイベント"},{"prefix":"ev.","head":"train","label":"育成イベント"},{"prefix":"issa.","head":"train","label":"育成イベント"},{"prefix":"turn.","head":"none","label":""},{"prefix":"mon.","head":"none","label":""},{"prefix":"item.","head":"none","label":""},{"prefix":"tut.","head":"none","label":""},{"prefix":"ax3.","head":"none","label":""}];
   const part = Object.freeze({ rows: Object.freeze(rows), heads });

@@ -138,7 +138,7 @@ const msxRunOverMerge = (raw, ov) => {
 // 続きから戻す画面。知らない名前は毎ターンの画面(main)へ。
 //   ★行動が済んだターン(acted)で main に戻すと、何を押しても断られて先へ進めない(2026-12-22 総点検6番: あつの弟子のイベント中に閉じた育成)。
 //     その形の保存は、弟子のイベントの段(dsev)へ戻す。選ぶ前なら選ぶ所から・選んだあとなら結果から・どちらでもなければ「次へ」でターンを閉じる。もう止まっている育成もこれで動く
-const MSX_RUN_PHASES = Object.freeze(['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro', 'dsev']); // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
+const MSX_RUN_PHASES = Object.freeze(['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro', 'dsev', 'wish', 'wishres', 'rv1']); // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
 const msxResumePhase = (phase, s) => {
   const p = MSX_RUN_PHASES.includes(phase) ? phase : 'main';
   return p === 'main' && s.acted === true && !s.battle && !s.over ? 'dsev' : p;
@@ -588,7 +588,8 @@ const msxSceneBg = (turn = 1) => {
   const [time, label] = MSX_TIMES[(t - 1) % 3];
   const cal = msxCalendar(t);
   const pick = typeof window !== 'undefined' && typeof window.successHomeScene === 'function' ? window.successHomeScene(cal.season, time) : null;
-  return { bg: pick && pick.image ? pick.image : MSX_OLD_BG[time], time: label, season: cal.season };
+  const bg = pick && pick.image ? pick.image : MSX_OLD_BG[time];
+  return { bg: typeof msxPolBg === 'function' ? msxPolBg(bg) : bg, time: label, season: cal.season };
 };
 // 大会の会場(debut / cup / hero / summit)
 const msxVenueBg = (venue) => { const f = typeof window !== 'undefined' && typeof window.successSceneById === 'function' ? window.successSceneById(`venue-${venue}`) : null; return f && f.image ? f.image : 'images/story-bg/monhero_town.jpg'; };

@@ -25,6 +25,9 @@ ${RF_H} .mh-enh-power>b>i{margin:0 4px;font-size:13px}
 ${RF_H} .mh-enh-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}${RF_H} .mh-enh-chips b{font-size:16px}
 /* 背の低い画面・幅320: 舞台を低くし、数字を小さくまとめる(名前は見出しか一覧で分かるので省く) */
 @media(max-height:600px),(max-width:359px){${RF_H} .mh-enh-stage{height:112px}${RF_H} .mh-enh-info h3{display:none}${RF_H} .mh-enh-info{gap:1px;width:56%}${RF_H} .mh-enh-power{margin-top:1px}${RF_H} .mh-enh-power>b{font-size:20px}${RF_H} .mh-enh-power>span{font-size:16px}${RF_H} .mh-enh-points{margin-top:2px;padding:1px 7px}${RF_H} .mh-enh-points b{font-size:16px}${RF_H} .mh-enh-chips{gap:2px}${RF_H} .mh-enh-chips .mh-enh-points{margin-top:1px;padding:0 6px}${RF_H} .mh-enh-chips b,${RF_H} .mh-enh-chips small{font-size:11px;white-space:nowrap}${RF_H} [data-soul-trait-party-preview]>:last-child:not(.grid){display:none}}
+@media(max-height:600px),(max-width:359px){${RF_H} [data-mh-offering] .mh-enh-stage{height:130px}${RF_H} [data-mh-offering] .mh-enh-info h3{display:block;font-size:14px;line-height:1.3}}
+@media(max-width:359px) and (orientation:portrait){${RF_H} [data-mh-offering] .mh-enh-stage{height:120px;margin-bottom:6px}${RF_H} [data-mh-offering] .mh-enh-info{gap:0}${RF_H} [data-mh-offering] .mh-enh-info h3{line-height:1.2}${RF_H} [data-mh-offering]>.mh-scroll>*+*{margin-top:8px!important}${RF_H} [data-mh-offering]>.mh-scroll>.mh-panel{padding:6px 8px}${RF_H} [data-mh-offering] .mh-panel>*+*{margin-top:6px!important}${RF_H} [data-mh-offering] [data-offering-diamond-input]{min-height:44px;padding-block:6px}${RF_H} [data-mh-offering] .mh-panel button{font-size:11px;white-space:nowrap}}
+${RF_H} [data-mh-reincarnate-skill] .mhp-hero.stage{height:clamp(180px,29vh,244px)}${RF_H} :is([data-mh-reincarnate-skill],[data-mh-offering])>.mh-scroll{padding-bottom:24px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),#0000);mask-image:linear-gradient(#000 calc(100% - 22px),#0000)}
 /* 魂格特性・お布施: 区切りのタブと、足のボタン */
 ${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"]{border:0;border-radius:9px;font-size:13px;color:#9fb0a6;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f!important}
 ${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"][aria-selected="true"]{border:3px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12!important;text-shadow:0 0 7px #ffb52e,0 1px 2px #000}
@@ -71,6 +74,18 @@ ${RF_H} [data-masu-register] input{min-height:48px;border:0;font-size:16px;backg
 ${RF_H} [data-masu-register] button{min-height:48px;border:3px solid transparent;border-radius:12px;font-size:13px;color:#fff6dc;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12}
 ${RF_H} [data-masu-register] button[data-masu-register-go]{font-size:16px;color:#2f1b02;text-shadow:0 1px 0 #fff6;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #6b430f}
 @media(max-height:480px){${RF_H} [data-masu-register-art]{width:92px;height:92px;margin-bottom:2px}${RF_H} [data-masu-register-art]>img{width:78px;height:78px}${RF_H} [data-masu-register]>div{gap:7px;padding:8px 14px 12px}}
+/* ---- 神殿の一覧: 「超」の印が札の上の端で切れない余白 ---- */
+${RF_H} :is([data-temple-hero],[aria-label="合体一覧の並べ替え"])~.mh-scroll{padding-top:9px}
+${RF_H} [data-temple-hero]{flex-shrink:0}
+/* 横の低い画面では高さが足りないので、お布施の使い方が出ている間と、まとめて転生の足がある時は、吹き出しより所持ダイヤと操作を先に見せる */
+/* お布施の使い方の箱: 磨いた石 */
+${RF_H} [data-offering-intro]{border:2px solid transparent;border-radius:12px;background:linear-gradient(#14231ef2,#101c18f2) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,var(--st-gold) border-box}
+${RF_H} [data-offering-intro]>div>div{font-size:13px;color:#ffe9a0}${RF_H} [data-offering-intro]>ol{font-size:11px;color:#e4ebe5;word-break:auto-phrase}
+${rfLand(`R [data-mh-screen]:has(>[data-offering-intro])>div:first-of-type{display:none}R [data-offering-intro]>ol{font-size:10px;line-height:1.45}
+R [data-mh-screen]:has(>[data-reincarnate-bulk-bar])>div:first-of-type{display:none}
+R [aria-label="合体一覧の並べ替え"]{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}R [aria-label="合体一覧の並べ替え"]>span{display:none}`)}
+/* 儀式の結果: 飛ばすボタンがある間は、まだ押せない「閉じる」を出さない(2つ重なって見えるため) */
+${RF_H} .mh-rite:has(>.mh-rite-skip) .mh-rite-result>.mhg-plate{visibility:hidden}
 /* 魂格特性の一覧: 印を彫った石板が2列に並ぶ(C組の形を引き取った物) */
 ${RF_H} [data-soul-trait-list]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 8px;padding:3px 3px 12px}
 ${RF_H} [data-soul-trait-list]>*{margin:0!important}${RF_H} [data-soul-trait-list]>div{grid-column:1/-1}
@@ -186,8 +201,6 @@ ${RF_H} .mh-rite :is([data-rite="mon"],[data-rite="sub"]){transform-origin:50% 4
 ${RF_H} .mh-rite div:is([data-rite="mon"],[data-rite="sub"]) :is(img,canvas){object-position:50% 100%}
 ${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"]){transform-origin:50% 80%;opacity:0}
 ${RF_H} .mh-rite :is([data-rite="aura-from"],[data-rite="aura-to"])>canvas{position:absolute;left:-4%;top:-96%;width:108%;height:210%}${RF_H} .mh-rite [data-rite="aura-to"]>canvas{-webkit-mask-image:linear-gradient(#0000,#000 16%);mask-image:linear-gradient(#0000,#000 16%)}
-${RF_H} .mh-rite [data-rite="star"]{font-size:64px;line-height:1;opacity:0;filter:drop-shadow(0 0 9px #ffb52e) drop-shadow(0 3px 0 #6b430f)}
-${RF_H} .mh-rite [data-rite="star"]>*{width:60px!important;height:60px!important;font-size:64px!important;line-height:1!important}
 ${RF_H} .mh-rite [data-rite="word"]>span{display:inline-block}
 ${RF_H} .mh-rite [data-rite="word"]{opacity:0;font-size:104px;font-weight:900;line-height:1;letter-spacing:.06em;white-space:nowrap;color:#fff3c0;-webkit-text-stroke:10px #5a3208;paint-order:stroke fill;text-shadow:0 6px 0 #2a1604}
 ${RF_H} .mh-rite-badge{display:flex;justify-content:center;align-items:center;gap:4px;height:26px;margin-bottom:5px;font-size:22px;line-height:1}

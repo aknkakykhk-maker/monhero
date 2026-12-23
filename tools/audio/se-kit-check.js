@@ -29,6 +29,8 @@ const make = ({ delay = 0, silent = false, quiet = false } = {}) => {
   ok('同じ音を続けて鳴らすと1回だけ', t.n('play', 'cb-play') === 1);
   await wait(140); t.K.play('cb-play'); await wait(5);
   ok('間が空けば、また鳴る', t.n('play', 'cb-play') === 2);
+  t = make({ delay: 20 }); t.K.play('door', { ok: () => false }); t.K.play('ok', { ok: () => true }); await wait(50);
+  ok('ok が false なら鳴らさない(絵に間に合わない音)', t.n('play', 'door') === 0 && t.n('play', 'ok') === 1);
   t = make();
   ['a', 'b', 'c', 'd', 'e'].forEach((x) => { t.K.play(x, { scope: 'card' }); }); t.K.play('z', { scope: 'life' }); await wait(5);
   ok('同じ組は同時に4本まで。古い方を止める', t.n('stop', 'a') + (t.n('play', 'a') ? 0 : 1) === 1 && t.n('play', 'e') === 1 && t.n('stop', 'e') === 0, JSON.stringify(t.log));

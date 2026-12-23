@@ -7,10 +7,16 @@
 
 | 物 | 印 | 置き場所 | 今(2026-12-23) |
 | --- | --- | --- | --- |
-| 新しいホームと、全部の画面の新しい見た目 | `HOME_REFRESH_PUBLIC_RELEASE` | `21-home-refresh-nav.jsx` | ホームは main。ほかの画面は `claude/all-screens-refresh-20261222`(PR 前) |
-| モンサクの新しい見た目・β4・新しい助手3人(ソラシド・きゅうこ・えるびん) | `RELEASE_FLAGS.monsucBeta4` | `17-release-changelog-login-missions.jsx` | 枝だけ(`claude/success-battle-20261222` ほか)。**ホームの印だけだと、モンサクの中が紫のまま** |
+| 新しいホームと、全部の画面の新しい見た目 | `HOME_REFRESH_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | ホームは main。ほかの画面は `claude/all-screens-refresh-20261222`(PR 前) |
+| モンサクの新しい見た目・β4・新しい助手3人(ソラシド・きゅうこ・えるびん) | `RELEASE_FLAGS.monsucBeta4` | `17-release-changelog-login-missions.jsx` | 枝だけ(`claude/success-battle-20261222` ほか)。**ホームの印だけだと、モンサクの中が紫のまま**。印を入れる PR で `node tools/success/monsuc-aid-guide-shoot.js` を1回打ち、ヘルプの「助手ごとの特別な力」の絵を撮り直す(画面が木になり、今の絵は古く見える) |
 | モンヒロバトルの技の演出(味方と敵) | `BATTLE_FX_BOOST_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | 入れ物と印は main(切)。技ごとの分は #10518 ほか |
 | 染色の新しい部位と濃さ | `DYE_V2_OPEN` | `data/ally-monsters.js` | 枝だけ(#10523) |
+| ビート: 難易度 SINGULARITY | `RHYTHM_SINGULARITY_RELEASE` | `tools/mode/song-files/common.txt` | 枝だけ(#10601) |
+| ビート: 見やすい視点と、上がる・下がるスライド | `RHYTHM_CLEAR_VIEW_RELEASE` | `tools/mode/song-files/common.txt` | 枝だけ(`claude/beat-slide-rise-1223`) |
+| ビート: 演奏中の表示「刃」 | `RHYTHM_HUD_LOOK_RELEASE` | `30-rhythm-hud-look.jsx` | 枝だけ(#10587) |
+| ビート: 演奏の光 / サビと曲の終わりの光 | `RHYTHM_LIGHT_RELEASE` / `RHYTHM_SCENE_LIGHT_RELEASE` | `17-release-changelog-login-missions.jsx` | 枝だけ(#10587) |
+
+ビートを一緒に出すのは、社長の 12/23 の「全部まとめる」(窓口)。r1222-058 の「別に出す」は古い。演奏の初めの設定(r1223-043)も同じ日。
 
 ## 印が無く、同じ時に main へ入れる物
 
@@ -27,7 +33,7 @@
 
 ## 一緒に出さない物(印を触らない)
 
-モンヒロビートの演奏画面・立体の舞台、ビートクエスト(`BEAT_QUEST_RELEASE`)、ビートダンジョンの図鑑など、助手の着替え(`ASSISTANT_COSTUME_PUBLIC_RELEASE`)、タクティクスの本公開(`TACTICS_MODE_PUBLIC_RELEASE`)。
+ビートクエスト(`BEAT_QUEST_RELEASE`)、ビートダンジョンの図鑑など、助手の着替え(`ASSISTANT_COSTUME_PUBLIC_RELEASE`)、タクティクスの本公開(`TACTICS_MODE_PUBLIC_RELEASE`)。
 
 ## 入れる日の手順
 

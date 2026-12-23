@@ -23,6 +23,7 @@ const rhythmModeData = fs.readFileSync(path.join(root, 'monster-hero/data/rhythm
 const rhythmEventData = fs.readFileSync(path.join(root, 'monster-hero/data/rhythm-event.js'), 'utf8');
 const cardCore = fs.readFileSync(path.join(root, 'monster-hero/src/parts/82-card-battle-core.jsx'), 'utf8');
 const cardPack = fs.readFileSync(path.join(root, 'monster-hero/src/parts/89-card-pack.jsx'), 'utf8');
+const refreshWin = fs.readFileSync(path.join(root, 'monster-hero/src/parts/42-refresh-c-win.jsx'), 'utf8');
 const grab = (text, a, b) => text.slice(text.indexOf(a), text.indexOf(b));
 // t:'data' の表は本番の helpDataRows() が実データから作るので、その定義と材料もそのまま持ち込む
 const dataTablePrelude = [
@@ -105,6 +106,9 @@ const dataTablePrelude = [
   // 助手(吹き出し・顔・詳細モーダル)も本番の実装をそのまま持ち込む
   "const { useState, useEffect, useRef, useContext } = React;\nconst MUA_FACE_ICON = 'data:image/png;base64,TEST';\n"
   + "const ChevronRight = ({size}) => React.createElement('i', { 'data-size': size });\nconst X = ChevronRight;",
+  // 新しい見た目(印が入)では、注と文を文ごとに分けて出す(2026-12-23)。本物の部品を持ち込み、印は検査の中で入れ替えて両方を描く
+  'let refreshOnForCheck = false;\nconst homeRefreshOn = () => refreshOnForCheck;\nconst setRefreshOnForCheck = (on) => { refreshOnForCheck = on; };',
+  grab(refreshWin, 'const refreshSentences = (text)', 'const REFRESH_RULE_MARK ='),
   assistantsData,
   grab(source, '// ===== 助手(ナビゲーター) ここから =====', '// ===== 助手(ナビゲーター) ここまで ====='),
 ].join('\n');
@@ -143,7 +147,7 @@ const transformed = babel.transformSync(
   '  ArrowLeft, ChevronRight, getDebugEnemyOptions, difficulty, setDebugEnemyKey, debugBattleRef, setDebugBattle, setDebugOutcome, setGameState, openDebugSettings, requestDebugSettings,\n' +
   // ヘルプの見出しに出す助手。本体では「いま選んでいる助手」がそのまま入る
   '  activeAssistant }) => (<>\n' +
-  helpJsx + '\n</>);\nmodule.exports = { HelpScreen, HELP_GUIDE, dataRows: helpDataRows, helpTopicById, AssistantBubble };',
+  helpJsx + '\n</>);\nmodule.exports = { HelpScreen, HELP_GUIDE, dataRows: helpDataRows, helpTopicById, AssistantBubble, setRefreshOnForCheck };',
   { presets: [[PRESET_REACT, { runtime: 'classic' }]], filename: 'help-render-check.jsx' }
 );
 
@@ -225,6 +229,19 @@ for (const cat of HELP_GUIDE) {
 const topicCount = HELP_GUIDE.reduce((s, c) => s + c.topics.length, 0);
 check('全項目の本文が最後まで描ける', bodyNg.length === 0, bodyNg.length ? bodyNg.join(', ') : `${topicCount}項目`);
 check('受け取った人だけの本文(playerFlag)は、条件を満たしていない端末に出ない', playerFlagLeak.length === 0, playerFlagLeak.join(', ') || '出ていない');
+
+// 新しい見た目(公開の印が入)でも、文ごとに分けた注と文が1字も欠けずに出る。長い注の「続き」の印と、文の間の空白だけは除いて比べる
+const flat = (x) => String(x).replace(/\s/g, '');
+const refreshNg = [];
+let refreshSeen = 0;
+moduleScope.exports.setRefreshOnForCheck(true);
+for (const cat of HELP_GUIDE) for (const topic of cat.topics) {
+  const html = render({ helpCatId: cat.id, helpTopicId: topic.id }), body = flat(text(html.replace(/<i>続き<\/i>/g, '')));
+  if (/mhrc-(?:one|sents|note)/.test(html)) refreshSeen++;
+  if (topic.blocks.some((b) => !b.playerFlag && (b.t === 'note' || !['kv', 'list', 'steps', 'image', 'data', 'video'].includes(b.t)) && typeof b.text === 'string' && !body.includes(flat(b.text)))) refreshNg.push(`${cat.id}/${topic.id}`);
+}
+moduleScope.exports.setRefreshOnForCheck(false);
+check('新しい見た目でも、注と文が1字も欠けずに出る', refreshNg.length === 0 && refreshSeen > 0, refreshNg.join(', ') || `${refreshSeen}項目`);
 
 // 以前「難易度が3つしか載っていない」状態だったので、実データの全件が描かれることを名指しで見る
 const diffBody = text(render({ helpCatId: 'basics', helpTopicId: 'difficulty' }));
