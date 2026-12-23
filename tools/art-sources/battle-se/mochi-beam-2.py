@@ -2,30 +2,12 @@
 #   python3 mochi-beam-2.py <opengameart のフォルダ> <出す先> <A|B>   A = 風と息が主役 / B = 水と粒が主役
 #   一定の高さで鳴り続ける合成の音は使わない。主役は録音(波・空気・息・布・水しぶき・小石)。合成は、一瞬の低い響き(sub)と頭の弾き(click)だけ
 #   ためる(粒が口へ集まる)→ 放つ(ぽふっ・ドンと空気が抜ける)→ 走る(太い風や水が前へ流れて太る)→ 当たる(重い打撃+粒)→ 余韻(粒が散る)
-#   音の名前と時刻は mochi-beam.py と同じ(m1 金・m2 青・m3 赤)。まだ案なので monsuc/ と表には入れていない。決まったら入れる
-#   入れる時の表の大きさ(両案とも): cannon-fire-m1 -6・m2 -5・m3 -4 / ray-hit-m3 +1 / fin の ray-burst +2。ほかは今の表のまま。この大きさで final.py は 1.0 以下
+#   音の名前: cannon-charge 溜め / cannon-fire 光線 / ray-hit 当たり / ray-tick 続けて当たる / ray-fade 消える / ray-burst とどめ (m1 金・m2 青・m3 赤)。2026-12-23 社長が A に決めた。monsuc/ と表には A が入っている
 import sys
 V=sys.argv.pop(3)
-from selib import *
+from flowlib import *
 A_=V=='A';TH='thwack-sounds/thwack-';WV='beach-ocean-waves/wave_0{}_cc0-18363__jasinski__alkaibeach.ogg';TN='fantasy-sound-effects-tinysized-sfx/';ST='different-steps-on-wood-stone-leaves-gravel-and-mud/'
 AIR=S2+'air_01.ogg';AIR2=S2+'air_02.ogg';WAT=W+'loop_water_03.ogg';WAT2=W+'loop_water_02.ogg';FLOW='30-cc0-sfx-loops/water_flowing.ogg'
-def wander(n,hz):                 # -1〜1 を、なめらかに行ったり来たり(くり返しの無い揺れ)
-    k=max(4,int(n/SR*hz)+4);return np.clip(np.interp(np.linspace(0,k-3,n),np.arange(k),RNG.normal(size=k)*.6),-1,1)
-def curve(pts,n,dur):             # [(秒, 値), …] を対数でつなぐ
-    t,v=zip(*pts);return np.exp(np.interp(np.arange(n)/SR,t,np.log(v)))
-def flow(m,f,t,dur,db,at=.2,rate=1,lo=((0,200),),hi=((0,5000),),env=((0,1),),wob=.12,gust=.35,hz=7,rev=False):
-    # 録音の流れを、高さを揺らしながら流す。lo・hi は通す高さの動き、env は強さの動き
-    y=src(f);n=int(dur*SR);r=curve(rate,n,dur) if isinstance(rate,tuple) else np.full(n,float(rate));r=r*2**(wob*wander(n,hz));p=at*len(y)+np.cumsum(r);x=np.interp(p%(len(y)-1),np.arange(len(y)),y)
-    if rev:x=x[::-1]
-    N=1024;H=256;w=np.hanning(N+1)[:N];q=np.pad(x,(N,N));o=np.zeros(len(q));L=curve(lo,n,dur);U=curve(hi,n,dur);fr=np.fft.rfftfreq(N,1/SR)+1e-6
-    for i in range(0,len(q)-N,H):
-        c=min(n-1,max(0,i+N//2-N));o[i:i+N]+=np.fft.irfft(np.fft.rfft(q[i:i+N]*w)/np.sqrt(1+(L[c]/fr)**4)/np.sqrt(1+(fr/U[c])**4))*w
-    x=o[N:N+n];z=int(.03*SR);s=np.sqrt(np.convolve(x*x,np.ones(z)/z,'same'))+.02*np.abs(x).max();x=x/s**.6   # 録音の大小をならしてから、こちらの強さを掛ける
-    e=np.interp(np.arange(n)/SR,*zip(*env));x=x*e*(1+gust*wander(n,hz*1.6));return m.add(fade(x/(np.abs(x).max()+1e-9),.002,.012),t,db)
-def grains(m,fs,t,dur,n,db,rate=(.8,1.6),shape=1,len_=.12,drop=6,hp=0):   # 粒: 1つずつ高さ・強さ・間を変える。shape>1 = はじめに寄る・<1 = 終わりに寄る
-    for i in range(n):
-        u=RNG.random()**shape;m.rec(fs[int(RNG.integers(len(fs)))],t+dur*u,db-drop*(u if shape>=1 else 1-u)-4*RNG.random(),rate[0]*(rate[1]/rate[0])**RNG.random(),hp=hp,dur=len_,r=len_*.6)
-    return m
 DUST=[B+'rock_falling_04.ogg',B+'rock_falling_08.ogg',ST+'leaves01.ogg',S2+'stones_01.ogg',B+'rock_falling_06.ogg'];SOFT=[ST+'leaves01.ogg',ST+'leaves02.ogg',ST+'gravel.ogg']
 DROP=[TN+'water-drop-02.wav',TN+'water-drop-03.wav',W+'bubble_03.ogg',W+'splash_15.ogg',W+'splash_06.ogg'];SPL=[W+'splash_14.ogg',W+'splash_15.ogg',W+'splash_12.ogg',W+'splash_03.ogg']
 P=DUST if A_ else DROP

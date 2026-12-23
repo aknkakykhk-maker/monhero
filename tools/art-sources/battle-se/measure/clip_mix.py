@@ -1,6 +1,6 @@
 # 技だけの短い動画に、部品(56-monsuc-bout-se.jsx)と同じ決まりで音を付ける。
 #   WORK=… REPO=… python3 measure/clip_mix.py <動画> <出す mp4> '<設定の JSON>'
-#   設定: {"at":{"技の名前":動画の中の行の始まり(秒)}, "drop":[[外すコマの頭,終わり]], "tail":終わりに足す秒, "body":{"技":"rock"}, "gain":全体の上げ(dB・見本は2)}
+#   設定: {"at":{"技の名前":動画の中の行の始まり(秒)}, "drop":[[外すコマの頭,終わり]], "tail":終わりに足す秒, "body":{"技":"rock"}, "gain":全体の上げ(dB・見本は2), "big":帯の行の差し替え}
 #   時刻は WORK/ms/sound-times.json の同じ名前の行。混ぜた音は WORK/ms/clip.wav(曲あり)・clip_se.wav(効果音だけ)
 import os,sys,json,subprocess,re,numpy as np
 W=os.environ['WORK']+'/';R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';SR=44100
@@ -29,7 +29,7 @@ mo={'モッチ砲','大モッチ砲','超モッチ砲'};B=D['master']
 for n,t0 in O['at'].items():
     t0=cut(t0);q=J[n];e=D['tech'][n];db=D['techDb'].get(n,0);cr=D['techCritLandDb'].get(n,D['critLandDb']);fin=q['fin'] and('mochi' if n in mo else 'any')
     lay(q,t0,e['go'],B+db)
-    if q['big']:lay(q,t0,D['big'],B)
+    if q['big']:lay(q,t0,O.get('big',D['big']),B)
     if q['res'] in('guard','evade'):lay(q,t0,D[q['res']],B)
     else:
         lay(q,t0,e['land'],B+db+(D['finLandDb'] if fin=='any' else cr if fin or q['crit'] else 0))

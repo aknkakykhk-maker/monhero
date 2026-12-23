@@ -22,8 +22,7 @@
 
 ## 待っている事
 
-1. **モッチ砲3つの A 案・B 案のどちらにするか**(社長が前の音に「機械音的」→ `mochi-beam-2.py` で2案。README を見る。決まったら表へ入れ、349技のうち同じ癖の物も直す)
-   - 前の音(12/23 ヒビキくん2 が作り直し。動画 `mochi-beam-3-se.mp4`・作り方 `tools/art-sources/battle-se/mochi-beam.py`)
+1. **見本6技の新しい音と、帯の音の案の返事**(動画 `tech-sounds-6-before-after.mp4`・`mochi-beam-A-new-band.mp4`。モッチ砲は社長が「A 風と息」に決め、表と部品に入れた)。よければ残りの技へ広げる(`tools/art-sources/battle-se/README.md` の「機械っぽい音の作り直し」)
    - 光線は、終わりの時刻の 0.15秒前から細くなって、終わりの時刻で消える(絵のコマで確かめた。`SOUND-TIMES.md` の「0.16秒で細くなる」も同じ意味)
    - エンシュツくん2 は `monsuc-table.json` を自分の部品で読むつもりでいる。**読む部品 MonsucBoutSe がもうあるので、二重に作らないよう先に相談する**
 2. 同じ人から、絵を作り込んだ技が順に届く。その技の時刻に合わせて音を直し、表 → `final.py` → `export-game.py` → 検査 → 2つの枝へ push → 返す

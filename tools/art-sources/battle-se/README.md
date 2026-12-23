@@ -18,16 +18,25 @@
 - 観客の声: `crowd/`(freesound の CC0 が4本。各ページの許可の欄を 2026-12-22 に確かめた。取ったのは会員でなくても聞ける試聴用の mp3)。ざわめき `crowd-bed` はくり返して敷く
 - 見本の動画: 枝 claude/battle-se-layers-media の monsuc-bout-with-sound-2.mp4・9-landscape-se.mp4・8-portrait-stadium-night-se.mp4
 
-### モッチ砲3つ(2026-12-23 作り直し。社長の返事待ち)
+### モッチ砲3つ(2026-12-23 作り直し。社長が「A 風と息」に決めた)
 
-絵が「口からの太い光線」(金・青・赤)になったので、もち・しぶきの音をやめた。音は `mochi-beam.py`(`python3 mochi-beam.py <opengameart> <出す先>`)の14本。
+絵が「口からの太い光線」(金・青・赤)になったので、もち・しぶきの音をやめた。音は `mochi-beam-2.py`(`python3 mochi-beam-2.py <opengameart> <出す先> A`)の14本。
 
 - `cannon-charge-m1〜3` 溜め / `cannon-fire-m1〜3` 光線 / `ray-hit-m1〜3` 当たり / `ray-tick-1〜3` 続けて当たる1発ずつ / `ray-fade` 光が消える / `ray-burst` とどめの光のはじけ
 - 当たる・続けて当たる・消える・はじける は別々の音なので、画面の速さ(×2)でも絵に合う。外れとガードでは光線だけが鳴る
 - 前の `cannon-burst`・`mochi-swell`・`final-blast` は消した(`mochi-stick` はぺろりんが使う)(`monsuc.py` を回し直すと出てくるので、写さない)。`cannon-charge`・`cannon-fire`(印なし・-mid・-big)はメガレイなどが使っている
 - 短い動画に音を付ける: `measure/clip_mix.py`(部品と同じ決まりで混ぜる)
 
-社長の答え(12/23)「機械音的だからもっとエフェクトにあった音にしたい」→ 録音を主役にした2案を `mochi-beam-2.py` で作った(A 風と息 / B 水と粒。動画は docs/progress/battle-se-2026-12-23/mochi-beam-A-wind.mp4・mochi-beam-B-water.mp4)。**一定の高さで鳴り続ける合成の音を主役にしない。** 測る道具は `measure/steady.py`。
+社長の答え(12/23)「機械音的だからもっとエフェクトにあった音にしたい」→ 録音を主役にした2案を `mochi-beam-2.py` で作った(A 風と息 / B 水と粒。動画は docs/progress/battle-se-2026-12-23/mochi-beam-A-wind.mp4・mochi-beam-B-water.mp4)。**社長が A に決めた(12/23)。一定の高さで鳴り続ける合成の音を主役にしない。** 測る道具は `measure/steady.py`。
+
+### 機械っぽい音の作り直し(2026-12-23 社長「もっとエフェクトにあった音に」)
+
+- 作る道具: `monsuc-2.py`(`python3 monsuc-2.py <opengameart> <出す先>`)。録音の流れと粒の道具は `flowlib.py`
+- **いまは見本だけ**(聖光よ奇跡を灯せ・なげキッス・サイコキネシス・レイ・すてきステッキ・オーロラゲート)。表と `monsuc/` にはまだ入れていない。見本の表の行は下のとおり(gather の大きさ・当たりの大きさ)
+  - 祈り `ga-wing` -3 → `h2-bless-{n}` +1 / 投げキッス `g2-kiss-{n}` -4 → `h2-kiss-{n}` +1 / 念 `ga-stone` -4 → `h2-lift-{n}` +1
+  - 細い光線 `ga-small` -7・`g2-ray-{n}` -4 → `h2-ray-{n}` 0 / 杖 `ga-ghost` -4・`g2-wand` -5 → `h2-wand-{n}` +1 / 幕 `ga-slab` -3 → `h2-veil-{n}` 0
+- 社長がよければ、直す43技(`measure/steady.py` で 50% 以上。歌・音符・鈴の6技は除く)と、`go-swell` を使う60技の溜めへ、体と技の種類で分けて広げる
+- 帯の音は今の `cb:cutin` が社長OK済み。別の案 `band-cloth`(big の行 `["cut","band-cloth",0,-2]`)を聞いてもらって選ぶ
 
 ### 残っている事
 

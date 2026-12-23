@@ -1479,7 +1479,7 @@
   "モッチ砲": {
    "go": [
     ["gather","cannon-charge-m1",0,-9],
-    ["release","cannon-fire-m1",0,-4]
+    ["release","cannon-fire-m1",0,-6]
    ],
    "land": [
     ["hit","ray-hit-m1",0,-1],
@@ -1490,7 +1490,7 @@
   "大モッチ砲": {
    "go": [
     ["gather","cannon-charge-m2",0,-8],
-    ["release","cannon-fire-m2",0,-3]
+    ["release","cannon-fire-m2",0,-5]
    ],
    "land": [
     ["hit","ray-hit-m2",0,0],
@@ -1501,10 +1501,10 @@
   "超モッチ砲": {
    "go": [
     ["gather","cannon-charge-m3",0,-7],
-    ["release","cannon-fire-m3",0,-2]
+    ["release","cannon-fire-m3",0,-4]
    ],
    "land": [
-    ["hit","ray-hit-m3",6,0],
+    ["hit","ray-hit-m3",6,1],
     ["multi","ray-tick-{m}",0,-4],
     ["sustainEnd","ray-fade",0,-6]
    ]
@@ -3099,7 +3099,7 @@
  "fin": {
   "_": "mochi = モッチ砲の3つだけ(光が大きくはじけて、筋が四方へ飛ぶ)。any = ほかの技。技の land に重ねる(会心の行は重ねない)。その時 any は land に finLandDb、mochi は critLandDb を足す。down は落ちる側の体で選ぶ",
   "mochi": [
-   ["blast","ray-burst",5,3],
+   ["blast","ray-burst",5,2],
    ["blast","crowd-roar",350,-12]
   ],
   "any": [
