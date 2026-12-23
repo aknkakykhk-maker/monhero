@@ -3625,15 +3625,19 @@ function MonsterHeroGame() {
   //   (タブを見ただけでは消さない)。タブの印の数と札の「NEW」の数は、どちらもここの changelogUnreadIds.event から作るので必ず合う。
   //   並べる札(changelogEventCards)もここで1回だけ作り、描画はそれを使う(時刻の境目で札の顔ぶれと印がずれないように)。
   //   開催中かは時刻で変わるので、窓を開くたびに数え直す(showChangelog を依存に入れている)
-  const { changelogUnreadIds, changelogUnread, changelogPinnedIds, changelogEventCards } = useMemo(() => {
+  const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => {
     const changelogSeenAnyTab = new Set(CHANGELOG_TYPES.flatMap(type => changelogSeen[type] || []));
     const eventCards = changelogPinnedEntries();
     const pinnedIds = eventCards.map(entry => entry.id);
     const pinnedSet = new Set(pinnedIds);
     const unreadIds = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, CHANGELOG_IDS_BY_TYPE[type].filter(id=>!changelogSeenAnyTab.has(id) && !pinnedSet.has(id))]));
+    // 新しい見た目では、細かい直し(minor)を印と件数に数えない。まだ見ていない物だけ別に渡す
+    const minorIds = new Set(homeRefreshOn() ? CHANGELOG_ENTRIES.filter(changelogIsMinor).map(entry => entry.id) : []);
+    const minorUnread = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, unreadIds[type].filter(id => minorIds.has(id))]));
+    CHANGELOG_TYPES.forEach(type => { unreadIds[type] = unreadIds[type].filter(id => !minorIds.has(id)); });
     unreadIds.event = pinnedIds.filter(id => !changelogSeenAnyTab.has(id));
     const unread = Object.fromEntries(Object.keys(unreadIds).map(type => [type, unreadIds[type].length>0]));
-    return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
+    return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogMinorUnreadIds: minorUnread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
   }, [changelogSeen, showChangelog]);
   const hasUnreadChangelog = changelogUnread.update || changelogUnread.issue || changelogUnread.event;
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
@@ -3663,7 +3667,7 @@ function MonsterHeroGame() {
       return;
     }
     const ids = CHANGELOG_IDS_BY_TYPE[type].filter(id => !changelogPinnedIds.has(id));
-    if (!ids.length || !changelogUnreadIds[type].length) return;
+    if (!ids.length || !(changelogUnreadIds[type].length || changelogMinorUnreadIds[type].length)) return;
     // いま出ているIDで上書きすると、振り分けが変わって別のタブへ移ったIDが消え、
     // 移った先で未読へ戻る。すでに残っているIDへ足す形にする
     // (消えた項目のIDは CHANGELOG_ALL_IDS で落とすので、たまり続けはしない)
@@ -20925,7 +20929,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
           // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
-          : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
+          : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} minorUnreadIds={changelogMinorUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
               openId={changelogOpenId} onOpen={setChangelogOpenId} onEventSeen={markChangelogEventSeen} onZoom={setChangelogZoomImage}
               onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{

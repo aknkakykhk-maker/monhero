@@ -16,7 +16,9 @@ const args = process.argv.slice(2);
 const val = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const OLD = args.includes('--old'), SHOTS = val('--shots', ''), OUT = path.resolve(SHOTS || path.join(ROOT, 'tools/out/news-board'));
 process.env.SHOT_DSF = val('--dsf', '1');
-const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844] };
+const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], minor: [390, 844] };
+// 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない)。3つは新しい所、1つは過去の日
+const MINOR_TITLES = ['タクティクスバトルの敵の絵が、くっきり見えるようになりました', 'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', 'まとめてダウンロードする量が、約104MB少なくなりました', '図鑑・曲の鑑賞画面・音の動作を軽くしました'];
 const LAST_SEEN = '2026-12-19 23:10', LAST_SEEN_FEW = '2026-12-23 00:30'; // たまった人(34件) / 少ない人(3件)。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
 let bad = 0;
@@ -28,6 +30,7 @@ async function run(tag, port) {
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `news-${tag}`, report, viewport: { width: 390, height: 844 } });
   const p = s.page, errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
+  if (tag === 'minor') await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { if (${JSON.stringify(MINOR_TITLES)}.includes(e.title)) e.minor = true; });` }));
   await p.addInitScript(([old, seen]) => { try {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)
     if (!old) localStorage.setItem('mh_home_refresh_preview_proto', '1');
@@ -66,6 +69,10 @@ async function run(tag, port) {
       console.log(`重さ ${tag} ${OLD ? '今' : '新'}: 開くまで ${Math.round(times.sort((a, b) => a - b)[2])}ミリ秒・JSのメモリ ${(heap / 1048576).toFixed(1)}MB・絵の展開 ${(px / 1048576).toFixed(1)}MB`); return;
     }
     await shot('1-top');
+    if (OLD && tag === 'minor') { // 今の画面では、印のある項目も今までどおり出る
+      const r = await p.evaluate(async (titles) => { const text = []; for (const b of [...document.querySelectorAll('[data-changelog-toggle]')].slice(0, 40)) { b.click(); await new Promise(k => setTimeout(k, 30)); text.push(...[...document.querySelectorAll('[data-changelog-detail] .mh-changelog-item b')].map(e => e.textContent.replace(/[\u200B-\u200D\u2060]/g, ''))); } return { n: CHANGELOG_ENTRIES.filter(changelogIsMinor).length, miss: titles.filter(t => !text.includes(t)) }; }, MINOR_TITLES);
+      check('minor 今の画面: 印のある項目も、今までどおり1件ずつ出る', r.n === MINOR_TITLES.length && !r.miss.length, r.miss.join(' / ')); return;
+    }
     if (OLD) {
       check(`${tag} 印が切: 今までの一覧のまま`, first.board === 0 && await p.locator('article[data-changelog-group]').count() > 0);
       await p.locator('[data-changelog-toggle]').first().click(); await shot('2-open'); await p.locator('[data-changelog-toggle]').first().click();
@@ -73,8 +80,8 @@ async function run(tag, port) {
     }
     const list = p.locator('[data-changelog-list]');
     const unfoldAll = (sel) => p.evaluate((q) => document.querySelectorAll(`${q} [data-news-fold][aria-expanded="false"]`).forEach(b => b.click()), sel);
-    const freshIds = () => p.evaluate(() => [...document.querySelectorAll('[data-news-fresh] [data-news-id]')].map(e => e.dataset.newsId));
-    const want = await p.evaluate((seen) => { const pinned = new Set(changelogPinnedEntries().map(e => e.id)); return changelogEntriesOfTab('update').filter(e => e.date > seen && !pinned.has(e.id)).map(e => ({ id: e.id, group: changelogGroupIdOf(e), big: newsIsBig(e) })); }, SEEN);
+    const freshIds = () => p.evaluate(() => [...document.querySelectorAll('[data-news-fresh] [data-news-id]')].filter(e => !e.closest('[data-news-minor]')).map(e => e.dataset.newsId));
+    const want = await p.evaluate((seen) => { const pinned = new Set(changelogPinnedEntries().map(e => e.id)); return changelogEntriesOfTab('update').filter(e => e.date > seen && !changelogIsMinor(e) && !pinned.has(e.id)).map(e => ({ id: e.id, group: changelogGroupIdOf(e), big: newsIsBig(e) })); }, SEEN);
     const head = await p.evaluate(() => { const box = document.querySelector('[data-changelog-list]').getBoundingClientRect(), f = document.querySelector('[data-news-fresh]');
       const seen = e => { const q = e.getBoundingClientRect(); return q.top >= box.top && q.bottom <= box.bottom + 1; };
       return { first: !!f && document.querySelector('[data-news-board]').firstElementChild === f, n: f && +f.dataset.newsFresh, tops: [...f.querySelectorAll('[data-news-top] [data-news-id]')].map(e => ({ id: e.dataset.newsId, seen: seen(e) })), folds: [...f.querySelectorAll('[data-news-fold]')].map(e => ({ n: +e.dataset.newsCount, seen: seen(e) })), rows: f.querySelectorAll('[data-news-row]').length }; });
@@ -87,6 +94,13 @@ async function run(tag, port) {
       if (tag === '390') check('390 大きい3つと行の頭が、最初の1画面に入る', head.tops.every(t => t.seen) && head.folds.filter(f => f.seen).length >= 2, `見える行 ${head.folds.filter(f => f.seen).length}本`);
     }
     await measure('更新情報');
+    if (tag === 'minor') {
+      const m = await p.evaluate(() => { const f = document.querySelector('[data-news-fresh]'), row = f.querySelectorAll('[data-news-minor]'), fold = [...f.querySelectorAll('[data-news-fold]')]; return { rows: row.length, n: row[0] && +row[0].dataset.newsMinor, last: !!row[0] && fold[fold.length - 1] === row[0].querySelector('[data-news-fold]'), marks: row[0] && row[0].querySelectorAll('.mhn-new').length, on: CHANGELOG_ENTRIES.filter(changelogIsMinor).length }; });
+      check('minor 細かい直しは、遊びの行の下に1行だけ・件数に数えない', m.on === MINOR_TITLES.length && m.rows === 1 && m.n === 3 && m.last && !m.marks, JSON.stringify(m));
+      await p.locator('[data-news-fresh] [data-news-minor] [data-news-fold]').click(); await p.waitForTimeout(200); await p.locator('[data-news-fresh] [data-news-minor]').scrollIntoViewIfNeeded();
+      check('minor 押すと題が並ぶ', await p.locator('[data-news-fresh] [data-news-minor] [data-news-row]').count() === 3); await shot('6-minor'); await measure('細かい直しを開いた所');
+      await p.locator('[data-news-fresh] [data-news-minor] [data-news-fold]').click(); await list.evaluate(e => { e.scrollTop = 0; });
+    }
     if (!FEW) { // 大きい札が残っている遊び(モンヒロビート)を1つ開く
       const f = p.locator('[data-news-fresh] [data-changelog-group="rhythm"]'); await f.locator('[data-news-fold]').click(); await p.waitForTimeout(200);
       await f.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - 60; }); await shot('2-unfold'); await measure('行を開いた所');
@@ -137,6 +151,6 @@ async function run(tag, port) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r => server.listen(0, r));
-  await Promise.all(val('--sizes', '390,320,844,568,few').split(',').map(t => run(t, server.address().port)));
+  await Promise.all(val('--sizes', '390,320,844,568,few,minor').split(',').map(t => run(t, server.address().port)));
   server.close(); console.log(bad ? `NG ${bad}件` : 'OK 全部通りました'); process.exit(bad ? 1 : 0);
 })();

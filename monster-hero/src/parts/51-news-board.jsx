@@ -77,7 +77,12 @@ const newsFolded = (entries, prefix) => {
   });
   return { top, panels: [...panels.values()] };
 };
-const newsPlan = (entries, prefix) => (entries.length > NEWS_FOLD_OVER ? { fold: newsFolded(entries, prefix) } : { blocks: newsBlocks(entries, prefix) });
+// 細かい直し(data/changelog.js の minor:true)は、件数に数えず、そのまとまりの1番下の1行だけにする(2026-12-23 社長「細かい直しは1日1行にまとめる」)
+const newsPlan = (list, prefix) => {
+  const entries = list.filter(e => !changelogIsMinor(e)), minors = list.filter(changelogIsMinor);
+  return { ...newsMainPlan(entries, prefix), minors, minorKey: `${prefix}-minor` };
+};
+const newsMainPlan = (entries, prefix) => (entries.length > NEWS_FOLD_OVER ? { fold: newsFolded(entries, prefix) } : { blocks: newsBlocks(entries, prefix) });
 const newsText = (text) => (typeof text === 'string' && typeof XmasNovelWrap === 'function' ? <XmasNovelWrap text={text}/> : text);
 const newsHideBroken = (e) => { e.currentTarget.style.display = 'none'; };
 
@@ -103,10 +108,13 @@ const NEWS_CSS = `
 .mhn-meta>span{color:#dfe8dc;font-weight:700}
 .mhn-big.is-wide>button{display:block;padding:0}
 .mhn-big.is-wide .mhn-pic{width:100%;height:auto;aspect-ratio:2/1;max-height:min(190px,34vh);border-radius:0;box-shadow:0 1px 0 #0a0d0c}
-.mhn-big.is-wide .mhn-words{padding:8px 12px 10px}
-/* 押せる印: 右下の角のめくれ */
-.mhn-big::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;background:linear-gradient(135deg,#0000 50%,#e0ad45 50%);pointer-events:none}
-.mhn-big.is-open::after{display:none}
+
+/* 押せる印: 1行の題と同じ、下向きの山(開いたら上向き) */
+.mhn-words{position:relative;padding-right:22px}
+.mhn-words>i{position:absolute;right:3px;top:50%;width:9px;height:9px;border:solid #ffd96a;border-width:0 2px 2px 0;transform:translateY(-7px) rotate(45deg)}
+.mhn-big.is-open .mhn-words>i{transform:translateY(-2px) rotate(225deg)}
+.mhn-big.is-wide .mhn-words{padding:8px 34px 10px 12px}.mhn-big.is-wide .mhn-words>i{right:15px}
+.mhn-big.is-wide.is-open .mhn-pic{display:none}/* 開いた説明の頭に同じ絵(押すと大きくなる方)が出る */
 /* 遊びごとの石板 */
 .mhn-panel{margin:0 0 12px;border:2px solid transparent;border-radius:12px;background:linear-gradient(#16251f,#101b17) padding-box,${RF_IRON};box-shadow:0 0 0 1px #0a0d0c,0 3px 5px #0007;overflow:hidden}
 .mhn-panel>header{display:flex;align-items:center;height:34px;background:#24423a;border-bottom:1px solid #e0ad4566}
@@ -129,12 +137,13 @@ const NEWS_CSS = `
 .mhn-fold>i{flex:none;width:8px;height:8px;margin:0 2px;border:solid #e0ad45;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 .mhn-panel.is-unfold .mhn-fold{border-bottom:1px solid #e0ad4566}.mhn-panel.is-unfold .mhn-fold>i{transform:translateY(2px) rotate(225deg)}
 .mhn-in{padding:10px 8px 0}
+.mhn-minor{margin:0 0 12px}.mhn-minor .mhn-fold{padding-left:12px;background:#16251f}.mhn-minor .mhn-fold b{color:#cdd8cb;font-weight:700}.mhn-minor .mhn-fold small{color:#cdd8cb}
 /* 大きい3つ: 1画面に3つと、下の行の頭まで入る高さ。遊びを開いた中の札も同じ */
 :is(.mhn-top,.mhn-in) .mhn-big:not(.is-open){margin-bottom:9px}
 :is(.mhn-top,.mhn-in) .mhn-big:not(.is-open)>button{display:flex;gap:10px;padding:6px}
 :is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-pic{width:76px;height:76px;aspect-ratio:auto}
 :is(.mhn-top,.mhn-in) .mhn-big.is-wide:not(.is-open) .mhn-pic{width:124px;border-radius:8px}
-:is(.mhn-top,.mhn-in) .mhn-big.is-wide:not(.is-open) .mhn-words{padding:0}
+:is(.mhn-top,.mhn-in) .mhn-big.is-wide:not(.is-open) .mhn-words{padding:0 22px 0 0}:is(.mhn-top,.mhn-in) .mhn-big.is-wide:not(.is-open) .mhn-words>i{right:3px}
 :is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-words>b{margin-top:2px;line-height:1.3}
 /* 下の段: 閉じるは真ん中のまま、送った時だけ右に「上へ」(一覧の題や絵に重ねない) */
 .mhn-foot{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:10px 12px 12px}
@@ -162,11 +171,11 @@ const NEWS_CSS = `
 @media(orientation:landscape){.mhn-head>svg{display:none}}
 @media(max-width:359px){:is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-pic{width:64px;height:64px}:is(.mhn-top,.mhn-in) .mhn-big.is-wide:not(.is-open) .mhn-pic{width:104px}:is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-words>b{font-size:13px}.mhn-foot>[data-mh-back].mh-dialog-close{min-width:128px}.mhn-foot>.mhn-up.mhn-up{padding:0 8px}.mhn-pic{width:92px;height:92px}.mhn-big>button{gap:10px}.mhn-words>b{font-size:13px;line-height:1.45}.mhn-big.is-wide .mhn-words>b{font-size:16px}}
 /* 横は、大きい札を2列に並べる(横長の告知の絵は1段を使い、絵を左に置く) */
-@media(orientation:landscape) and (min-width:760px){.mhn-bigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:0 12px}.mhn-bigs>:is(.is-open,.is-wide,:only-child){grid-column:1/-1}.mhn-pic{width:96px;height:96px}.mhn-big.is-wide>button{display:flex;padding:0}.mhn-big.is-wide .mhn-pic{width:48%;height:auto}.mhn-big.is-wide .mhn-words{padding:8px 12px 8px 0}
+@media(orientation:landscape) and (min-width:760px){.mhn-bigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:0 12px}.mhn-bigs>:is(.is-open,.is-wide,:only-child){grid-column:1/-1}.mhn-bigs>:not(.is-open,.is-wide,:only-child) .mhn-words>b{font-size:13px}.mhn-pic{width:96px;height:96px}.mhn-big.is-wide>button{display:flex;padding:0}.mhn-big.is-wide .mhn-pic{width:48%;height:auto}.mhn-big.is-wide .mhn-words{padding:8px 34px 8px 0}
 /* 横の大きい3つは、絵を上にして横に並べる。畳んだ行は2列 */
 .mhn-top .mhn-bigs{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}.mhn-top .mhn-bigs>.is-wide:not(.is-open){grid-column:auto}
 .mhn-top .mhn-big:not(.is-open)>button{flex-direction:column;align-items:stretch;gap:4px}.mhn-top .mhn-big.mhn-big:not(.is-open) .mhn-pic{width:100%;height:84px}.mhn-top .mhn-big:not(.is-open) .mhn-pic.is-stand{background-size:auto 100%}
-.mhn-top .mhn-big:not(.is-open) .mhn-words{flex:none;padding:0 4px 4px}.mhn-top .mhn-big:not(.is-open) .mhn-words>b{font-size:13px}
+.mhn-top .mhn-big:not(.is-open) .mhn-words.mhn-words{flex:none;padding:0 20px 4px 4px}.mhn-top .mhn-big:not(.is-open) .mhn-words>b{font-size:13px}
 .mhn-folds{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}.mhn-folds>:is(.is-unfold,:only-child){grid-column:1/-1}
 .mhn-fold{gap:7px;padding-right:8px}.mhn-fold img{width:48px}.mhn-fold b{white-space:nowrap;letter-spacing:-.03em}.mhn-in .mhn-big:not(.is-open) .mhn-words>b{font-size:13px}}
 `;
@@ -219,6 +228,7 @@ const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => 
             {event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
           <b>{entry.title}</b>
           {event && event.period && <span className="mhn-meta" data-changelog-event-period><span>{event.period}</span></span>}
+          <i aria-hidden="true"/>
         </span>
       </button>
       {open && detail}
@@ -227,14 +237,16 @@ const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => 
 };
 
 // tab: 'update' | 'event' | 'issue' / unreadIds: そのタブの未読(新しい順) / eventUnreadIds: まだ開いていないイベントの札
-const NewsBoard = ({ tab, unreadIds, eventUnreadIds, eventCards, clock, openId, onOpen, onEventSeen, onZoom, onHelp, listRef }) => {
+const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards, clock, openId, onOpen, onEventSeen, onZoom, onHelp, listRef }) => {
   const [limit, setLimit] = useState(NEWS_STEP);
   const endRef = useRef(null);
   const all = useMemo(() => (tab === 'event' ? [] : changelogEntriesOfTab(tab)), [tab]);
   const unread = useMemo(() => new Set([...(unreadIds || []), ...(eventUnreadIds || [])]), [unreadIds, eventUnreadIds]);
   // 前に見た時より新しい物(イベントの札は「イベント」タブが受け持つので、ここへは集めない)
   const fresh = useMemo(() => { const ids = new Set(unreadIds || []); return all.filter(e => ids.has(e.id)).slice(0, NEWS_FRESH_MAX); }, [all, unreadIds]);
-  const rest = useMemo(() => { const ids = new Set(fresh.map(e => e.id)); return all.filter(e => !ids.has(e.id)); }, [all, fresh]);
+  // 新しいお知らせがある時だけ、まだ見ていない細かい直しも1行で添える(無ければ、その日の所に出るだけ)
+  const freshMinors = useMemo(() => { const ids = new Set(fresh.length ? minorUnreadIds || [] : []); return all.filter(e => ids.has(e.id)).slice(0, NEWS_FRESH_MAX); }, [all, fresh, minorUnreadIds]);
+  const rest = useMemo(() => { const ids = new Set([...fresh, ...freshMinors].map(e => e.id)); return all.filter(e => !ids.has(e.id)); }, [all, fresh, freshMinors]);
   // 日ごとのまとまり。畳んだ行の件数が途中で増えないように、1日は分けずに出す
   const days = useMemo(() => {
     const list = [];
@@ -253,7 +265,7 @@ const NewsBoard = ({ tab, unreadIds, eventUnreadIds, eventCards, clock, openId, 
     if (closing && entries.some(e => e.id === openId)) onOpen(null); // 中で開いていた説明も閉じる
   };
   const freshAll = (unreadIds || []).length;
-  const freshPlan = useMemo(() => newsPlan(fresh, 'fresh'), [fresh]);
+  const freshPlan = useMemo(() => newsPlan([...fresh, ...freshMinors], 'fresh'), [fresh, freshMinors]);
   const more = shown.length < days.length;
   // 終わりが近づいたら続きを足す
   useEffect(() => {
@@ -272,7 +284,7 @@ const NewsBoard = ({ tab, unreadIds, eventUnreadIds, eventCards, clock, openId, 
   };
   const detailOf = (entry) => <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold}/>;
   const drawPlan = (plan, inFresh) => {
-    const isNew = (entry) => !inFresh && unread.has(entry.id);
+    const isNew = (entry) => !inFresh && !changelogIsMinor(entry) && unread.has(entry.id);
     const cards = (entries) => <div className="mhn-bigs">{entries.map(entry => <NewsBigCard key={entry.id} entry={entry} open={openId === entry.id} isNew={isNew(entry)} onToggle={() => toggle(entry.id)} detail={openId === entry.id ? detailOf(entry) : null}/>)}</div>;
     const rows = (entries) => entries.map(entry => { const open = openId === entry.id; return (
       <div key={entry.id} className={`mhn-row${open ? ' is-open' : ''}`} data-news-id={entry.id} data-news-row data-changelog-open={open ? '1' : '0'}>
@@ -281,6 +293,10 @@ const NewsBoard = ({ tab, unreadIds, eventUnreadIds, eventCards, clock, openId, 
         {open && detailOf(entry)}
       </div>); });
     const art = (id) => { const [src, pos] = newsGroupArt(id); return <img src={src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={{ objectPosition: pos }}/>; };
+    const minorOn = unfolded.has(plan.minorKey);
+    const minorRow = plan.minors.length > 0 && <section className={`mhn-panel mhn-minor${minorOn ? ' is-unfold' : ''}`} data-news-minor={plan.minors.length}>
+      <button type="button" className="mhn-fold" data-news-fold={plan.minorKey} data-news-count="0" aria-expanded={minorOn} onClick={() => flip(plan.minorKey, plan.minors)}><b>細かい直し</b><small>{plan.minors.length}件</small><i aria-hidden="true"/></button>
+      {minorOn && rows(plan.minors)}</section>;
     if (plan.fold) {
       const { top, panels } = plan.fold;
       return <>
@@ -292,6 +308,7 @@ const NewsBoard = ({ tab, unreadIds, eventUnreadIds, eventCards, clock, openId, 
             {on && p.bigs.length > 0 && <div className="mhn-in">{cards(p.bigs)}</div>}
             {on && rows(p.entries)}
           </section>); })}</div>
+        {minorRow}
       </>;
     }
     const bigs = plan.blocks.filter(b => b.kind === 'big').map(b => b.entry);
@@ -299,6 +316,7 @@ const NewsBoard = ({ tab, unreadIds, eventUnreadIds, eventCards, clock, openId, 
       {bigs.length > 0 && cards(bigs)}
       {plan.blocks.filter(b => b.kind === 'panel').map(p => (
         <section key={p.key} className="mhn-panel" data-changelog-group={p.groupId}><header>{art(p.groupId)}<b>{changelogGroupInfo(p.groupId).label}</b></header>{rows(p.entries)}</section>))}
+      {minorRow}
     </>;
   };
   if (tab === 'event') {
