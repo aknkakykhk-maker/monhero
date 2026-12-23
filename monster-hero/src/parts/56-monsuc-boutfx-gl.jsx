@@ -31,7 +31,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
   const A = MSX_FX_ATLAS, tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, A, A, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
-  const map = new Map(); let n = 0, dead = false, area = 0, miss = 0; const free = [[0, 0, A, A]]; // 面の空いている四角 [左, 上, 幅, 高さ]
+  const map = new Map(); let n = 0, dead = false, area = 0, miss = 0, cut = 0; const free = [[0, 0, A, A]]; // 面の空いている四角 [左, 上, 幅, 高さ]
   const place = (w, h) => { let b = -1, m = 1e9; free.forEach(([, , fw, fh], i) => { if (fw >= w && fh >= h) { const q = Math.min(fw - w, fh - h); if (q < m) { m = q; b = i; } } }); if (b < 0) return null; const [x, y, fw, fh] = free.splice(b, 1)[0]; if (fw - w > fh - h) free.push([x + w, y, fw - w, fh], [x, y + h, w, fh - h]); else free.push([x + w, y, fw - w, h], [x, y + h, fw, fh - h]); return [x, y]; };
   // 大きな絵の、何も描いていない升は塗らない(8分の1に縮めて調べる)
   const tilesOf = (im, w, h) => {
@@ -89,8 +89,9 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     // 横長の絵を、折れ線にそって曲げてのばす(腕・尾・舌)。W = 点ごとの太さ / U = 点ごとの絵の位置(0 根もと 〜 1 先)
     bend(k, P, W2, U, al = 1) { let q = null; const N = P.length; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = W2[i] / 2, nx = (b[1] - a[1]) / L * w, ny = -(b[0] - a[0]) / L * w, e = [[P[i][0] + nx, P[i][1] + ny], [P[i][0] - nx, P[i][1] - ny]]; if (q) this.quad(k, [q[0], e[0], e[1], q[1]], [U[i - 1], 0, U[i], 1], al); q = e; } },
     resize(w, h) { W = w; H = h; this.W = w; this.H = h; if (!dead) gl.uniform2f(us, W, H); },
-    begin() { n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
-    flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (n) { gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); gl.drawArrays(gl.TRIANGLES, 0, n / F); } },
+    solid() { cut = n; }, // ここまでに描いた物(会場)は透けない。重ね合わせの計算を省く
+    begin() { cut = 0; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
+    flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return; gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); if (cut) { gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, cut / F); gl.enable(gl.BLEND); } if (n > cut) gl.drawArrays(gl.TRIANGLES, cut / F, (n - cut) / F); },
     quads: () => n / F / 6, used: () => Math.round(area / A / A * 100), missed: () => miss,
     lost: () => dead || gl.isContextLost(),
     free() { if (dead) return; dead = true; map.clear(); battleFxBoostReleaseGL(gl); try { canvas.width = 1; canvas.height = 1; } catch (_) {} },
