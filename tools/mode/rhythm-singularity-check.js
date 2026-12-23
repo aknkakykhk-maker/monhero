@@ -8,7 +8,7 @@
 // ③ 公正: 譜面・判定・刻み・相棒の数え方が HELL と同じ
 // ④ 印: 公開の印が切のあいだは、どこにも出ない・ランキングへ送らない
 // ⑤ 記録: HELL の記録と混ざらない。前の版の記録・この段を知らない版の読み書きで消えない(CLAUDE.md ⑦)
-// ⑥ 点: コンボボーナスはクリアした時だけ・最大コンボ×10。ランクはボーナスを抜いた点で決まる
+// ⑥ 点: コンボボーナスはクリアした時だけ・最大コンボ×100(2026-12-24 社長 r1223-170。前は×10)。ランクはボーナスを抜いた点で決まる
 // ⑦ 設定: 「月蝕（固定）」と「視点演出」は、この段を出したあとも残し、HELL までの難易度に効かせる(2026-12-23 社長「傾きと固定の設定は残しとこう」)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),{spawnSync}=require('child_process');
@@ -70,7 +70,14 @@ ok('この段を知らない版(印が切)で読み書きしても、記録が�
 ok('ほかの難易度の記録には、ボーナスの項目が付かない',!('comboBonus' in now[id].HELL)&&!('comboBonus' in R.one({bestScore:5,maxCombo:3})));
 const better=R.merge(now[id].SINGULARITY,{score:1060000,comboBonus:9000,maxCombo:900,cleared:true,judgments:{}}),worse=R.merge(now[id].SINGULARITY,{score:900000,comboBonus:9990,maxCombo:999,cleared:true,judgments:{}});
 ok('新記録ではボーナスも一緒に替わり、届かない時は前のまま',better.bestScore===1060000&&better.comboBonus===9000&&worse.bestScore===1057780&&worse.comboBonus===8780&&worse.maxCombo===999);
-ok('コンボボーナスは、クリアした SINGULARITY だけ・最大コンボ×10点',on.rhythmComboBonusOf('SINGULARITY',878,true)===8780&&on.rhythmComboBonusOf('SINGULARITY',878,false)===0&&on.rhythmComboBonusOf('SINGULARITY',878)===0&&['EASY','MASTER','HELL'].every(d=>on.rhythmComboBonusOf(d,878,true)===0));
+ok('コンボボーナスは、クリアした SINGULARITY だけ・最大コンボ×100点',on.rhythmComboBonusOf('SINGULARITY',878,true)===87800&&on.rhythmComboBonusOf('SINGULARITY',878,false)===0&&on.rhythmComboBonusOf('SINGULARITY',878)===0&&['EASY','MASTER','HELL'].every(d=>on.rhythmComboBonusOf(d,878,true)===0));
+// 倍率を変える前(最大コンボ×10)の記録と混ざった時(2026-12-24 r1223-170)。足した分は記録ごとに残っているので、今の倍率で計算し直さない
+{const before=now[id].SINGULARITY,run={score:1040000+on.rhythmComboBonusOf('SINGULARITY',878,true),comboBonus:on.rhythmComboBonusOf('SINGULARITY',878,true),maxCombo:878,cleared:true,judgments:{}},after=R.merge(before,run),again=R.all({[id]:{SINGULARITY:after}})[id].SINGULARITY;
+  ok('前の倍率の記録は、読んでも点もボーナスも変わらず、抜いた点も前のまま',before.bestScore===1057780&&before.comboBonus===8780&&on.rhythmBareScore(before.bestScore,before)===1049000);
+  ok('前の倍率の記録を今の倍率の演奏が越えたら、点とボーナスが一緒に替わる',after.bestScore===1127800&&after.comboBonus===87800&&on.rhythmBareScore(again.bestScore,again)===1040000);
+  ok('クリアしなかった演奏(ボーナス無し)は、前の倍率の記録を越えない',R.merge(before,{score:1040000,maxCombo:878,cleared:false,judgments:{}}).bestScore===1057780);}
+// ビートダンジョンの体力は、演奏の点で減る。ボーナスの大きい SINGULARITY を階に出さない(出すなら、抜いた点で数える)
+ok('ビートダンジョンの階に SINGULARITY は出ない',!read('monster-hero/src/parts/39-rhythm-dungeon.jsx').includes("'SINGULARITY'"));
 ok('ランクは、ボーナスを抜いた点で決まる(105万に届かない点に MF を付けない)',on.rhythmRankForScore(1057780)==='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1057780,now[id].SINGULARITY))!=='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1050000+8780,{comboBonus:8780}))==='MF'&&on.rhythmBareScore(1001234,now[id].HELL)===1001234);
 // 点からランクを出す所が、全部ボーナスを抜いているか。部品を全部見る(新しい画面を足した時の抜けを見つける)。
 // そのままでよいのは、ボーナスの無い点だけ: 演奏中の点・部屋の平均・難易度の満点
@@ -78,8 +85,8 @@ const bare=[];for(const f of fs.readdirSync(path.join(ROOT,'monster-hero/src/par
 ok('点からランクを出す画面は、全部ボーナスを抜いた点を渡している',!bare.length,bare.join(' / '));
 const play=read('monster-hero/src/parts/30-rhythm-play.jsx'),multi=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 // 演奏の途中で自己ベストと比べる所(「ベスト比」)。自己ベストはボーナス込みの点なので、比べる側も同じ種類の点にする
-{const total=1000,best={bare:1031400,combo:878,score:1031400+8780},at=(n,bare,combo,alive=true)=>Math.round(on.rhythmScoreForBest('SINGULARITY',bare*n/total,Math.floor(combo*n/total),alive)-best.score*n/total);
-  ok('ベスト比: 自己ベストと同じ演奏なら、曲のどこでも差が出ない',[50,250,500,777,1000].every(n=>Math.abs(at(n,best.bare,best.combo))<=10),[50,500,1000].map(n=>at(n,best.bare,best.combo)).join('・'));
+{const total=1000,best={bare:1031400,combo:878,score:1031400+87800},at=(n,bare,combo,alive=true)=>Math.round(on.rhythmScoreForBest('SINGULARITY',bare*n/total,Math.floor(combo*n/total),alive)-best.score*n/total);
+  ok('ベスト比: 自己ベストと同じ演奏なら、曲のどこでも差が出ない',[50,250,500,777,1000].every(n=>Math.abs(at(n,best.bare,best.combo))<=100/* 1コンボの端数 = 100点まで */),[50,500,1000].map(n=>at(n,best.bare,best.combo)).join('・'));
   ok('ベスト比: 曲の終わりの差は、新記録を決める点の差と同じ',[[1031400,900],[1032000,700],[1020000,1000]].every(([bare,combo])=>at(total,bare,combo)===bare+on.rhythmComboBonusOf('SINGULARITY',combo,true)-best.score));
   ok('ベスト比: ボーナスの無い難易度と、ライフが尽きたあとは、点そのまま',['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].every(d=>on.rhythmScoreForBest(d,987654,700,true)===987654)&&on.rhythmScoreForBest('SINGULARITY',500000,700,false)===500000);
   ok('演奏の画面のベスト比は、この点で比べている',/rhythmScoreForBest\(difficulty\.id,score,run\.maxCombo,run\.lifeDepleted!==true\)-Number\(run\.startBestScore\)/.test(play)&&!/[^\w]score-Number\(run\.startBestScore\)/.test(play));
