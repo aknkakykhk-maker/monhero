@@ -41,7 +41,9 @@ const CASES = [...(B4 ? ['mua', 'atsu', 'kiki', 'sorashido', 'kyuko', 'erubin'] 
   const server = http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); const on = beta4.body(f); if (on !== null) return r.end(on); return fs.createReadStream(f).pipe(r); });
   await new Promise((r) => server.listen(0, r));
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}); let n = 0; const ng = [], errs = [];
-  try { await Promise.all(SIZES.map(async ([w, h]) => {
+  // ゲームを丸ごと開くので、同時に開くのは3枚まで(9枚一度だと、混んだ台でメモリが足りなくなる)
+  const left = SIZES.slice();
+  try { await Promise.all([0, 1, 2].map(async () => { while (left.length) { const [w, h] = left.shift();
     const page = await browser.newPage({ viewport: { width: w, height: h } }); page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
     await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
     await page.addInitScript((b4) => { window.__B4 = b4; localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: Object.fromEntries(['open', 'firstend', 'start', 'scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire', 'care'].map((k) => [k, 1])) })); }, B4);
@@ -51,7 +53,9 @@ const CASES = [...(B4 ? ['mua', 'atsu', 'kiki', 'sorashido', 'kyuko', 'erubin'] 
       await page.waitForSelector('[data-msx-view="home"]', { timeout: 30000 }); await page.evaluate(() => { const b = [...document.querySelectorAll('.msx button')].find((x) => /続きから/.test(x.innerText)); if (b) b.click(); });
       await page.waitForSelector('.v-scene.home .mon', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(400);
       for (const ln of lines) {
-        await page.evaluate((t) => { const u = document.querySelector('.v-sayrow .bub'); if (!u) return; const k = document.createTreeWalker(u, NodeFilter.SHOW_TEXT), L = []; let x; while ((x = k.nextNode())) L.push(x); L.forEach((e, i) => { e.nodeValue = i ? '' : t; }); }, TXT[ln]); await page.waitForTimeout(250);
+        await page.evaluate((t) => { const u = document.querySelector('.v-sayrow .bub'); if (!u) return; const k = document.createTreeWalker(u, NodeFilter.SHOW_TEXT), L = []; let x; while ((x = k.nextNode())) L.push(x); L.forEach((e, i) => { e.nodeValue = i ? '' : t; }); }, TXT[ln]);
+        // セリフの高さが画面へ伝わる(MsxSay の ResizeObserver)まで待つ。決まった時間だけだと、混んだ台で足もとが動く前に測ってしまう
+        await page.waitForFunction(() => { const e = document.querySelector('.v-sayrow'), m = e && e.closest('.msx'); return !!m && Math.abs((parseFloat(m.style.getPropertyValue('--msx-sayh')) || 0) - e.offsetHeight) < 1; }, null, { timeout: 10000 }).catch(() => {}); await page.waitForTimeout(150);
         const m = await page.evaluate(() => {
           // 立っている時の形を測る(跳ねる・歩くの途中をたまたま測らないよう、測る間だけ止める)
           const st = document.createElement('style'); st.textContent = '.v-scene.home .msx-roam,.v-scene.home .msx-roam *{animation:none!important;transition:none!important}'; document.head.appendChild(st); try {
@@ -74,7 +78,7 @@ const CASES = [...(B4 ? ['mua', 'atsu', 'kiki', 'sorashido', 'kyuko', 'erubin'] 
       }
     }
     await page.close();
-  })); } finally { await browser.close(); server.close(); }
+  } })); } finally { await browser.close(); server.close(); }
   ng.slice(0, 30).forEach((x) => console.log('NG:', x)); errs.slice(0, 3).forEach((x) => console.log('NG: ページのエラー', x));
   console.log(ng.length || errs.length ? `NG ${ng.length + errs.length} 件(${n}通り)` : `OK: 育成の画面のモンスターが頭から足まで見える(${n}通り・${B4 ? '新しい見た目' : '今の見た目'})`);
   process.exit(ng.length || errs.length ? 1 : 0);
