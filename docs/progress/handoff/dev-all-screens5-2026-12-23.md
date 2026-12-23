@@ -108,7 +108,7 @@
 
 12/23 17:00 の時点。
 
-**main へ入れる順**(マージ係10): #10647(束4+ビート・先端 d4da3d56・CI 中・17:35〜17:50 に main の見込み) → #10633(117842a1。束4の後に main を取り込んだ先端。入れたら index.html の BOOT_DOOR_RELEASE が印と同じかと、印入りの ui-se-kind-check を見る。battle-effects-live-browser-check.js:48 は、この後に `await require('../boot/pass-boot').passTitle(page, { timeout: 40000 });` へ替える) → 束5
+**main へ入れる順**(マージ係10): #10647(束4+ビート・先端 9d60962e・CI 中・17:55〜18:05 に main の見込み) → #10633(117842a1。束4の後に main を取り込んだ先端。入れたら index.html の BOOT_DOOR_RELEASE が印と同じかと、印入りの ui-se-kind-check を見る。battle-effects-live-browser-check.js:48 は、この後に `await require('../boot/pass-boot').passTitle(page, { timeout: 40000 });` へ替える) → 束5
 
 **束5の材料**
 
@@ -129,7 +129,7 @@
 
 | 担当 | 検査 | 今 |
 | --- | --- | --- |
-| セイトンくん2 | stack-marks-overlap・sorashido-copy-predict・battle-effects-live・tactics-clear・ai-copy-invariants・ghost | 返事待ち。本物の恐れがある物から |
+| セイトンくん2 | stack-marks-overlap・sorashido-copy-predict・battle-effects-live・tactics-clear は4本とも検査の側(情報は出ている)。枝 claude/tactics-clear-flagon-checks-1223。battle-effects-live の分は公開の枝の上の別コミットで来る。ai-copy-invariants・ghost は返事待ち | 24:00 まで |
 | マトメくん(claude/beat-flagon-fix-1223) | rhythm-hell-entry(本物の見込み・写真を窓口へ)・webgl-fallback・dungeon-retreat・calibration・song-notice-landscape・event-ranking-landscape。rotated-screens と options-reach は #10641 で直っているはず | 24:00 まで |
 | ソダテくん5 | monsuc-beta・kiki-aid・wear は直して取り込み済み(d1a99ecf)。arena(決着の音 0/0)・success-screen は返事待ち | 24:00 まで |
 | シラセくん4 | type-badge・feature-check・xmas-text-wrap(ヘルプの折れ27件) | 24:00 まで |
@@ -142,6 +142,7 @@
 page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた(原因は不明。重くして5回くり返しても出ず)。
 
 **撮り比べ**: @@VC@@
+- 注意: 控え(visual-intended.json)は、main の控えに同じ ok 番号があると効かない(tools/browser/visual-intended.js の effective)。#10647 も控えを足している。公開の PR で使う番号が main の控えに残っていないかを先に見る
 
 **重さ**(今夜 24:00 に1枚の表にして窓口へ。条件は「いまの本番以下」)
 - ★アワセくんの「カードバトル縦」は、MFバトルカードではなく**モンヒロバトルのクイック(縦30秒)**。まとめ役が読み違えていた
