@@ -53,9 +53,22 @@ const CHANGELOG = [
       'ほかの画面で使った絵を、モンヒロビートに入った時に片づけるようにしました。iPhone・iPad が対象です。',
     ],
   },
+  {
+    date: "2026-12-24 00:05", type:'fix', group:'ui', status:'new', minor:true, title:'背の低い画面で、窓のボタンが隠れるのを直しました',
+    items:[
+      '神殿の「まとめて転生」の確認で、「転生する」と「キャンセル」がいつも見えます。得られる物・失う物・必要なダイヤも、一緒に見えるように並べました。',
+      '横の画面で、「仲良し度のごほうび一覧」に左の欄と下のボタンの列が重なっていたのを直しました。',
+    ],
+  },
+  {
+    date: "2026-12-23 23:57", type:'fix', group:'ui', status:'new', title:'ログインボーナスの窓で、ボタンが隠れる不具合を直しました',
+    items:[
+      '画面の高さが低いと、「閉じる」と「ギフトを確認」が画面の下に隠れることがありました。どちらも見えて、押せるようになりました。',
+    ],
+  },
   // ▼ 大型アップデート(2026-12-24)
   {
-    date: "2026-12-23 21:07", type:'content', group:'ui', status:'new', title:'大型アップデート! ゲームが新しい見た目に',
+    date: "2026-12-23 21:07", type:'content', group:'ui', status:'new', newsPin:'2027-01-06T23:59:59+09:00', title:'大型アップデート! ゲームが新しい見た目に', // newsPin: 期限まで、お知らせの一番上に留める3件(社長 r1223-148)
     items:[
       'ホームから育成・マーケット・神殿まで、円盤石の見た目にそろいました。「設定」と「お知らせ」は、ホームの上から開けます。',
       'モンヒロサクセス: いっしょに育てる助手を、6人から選べるようになりました（新しく3人）。画面と音も新しくなりました。',
@@ -70,7 +83,7 @@ const CHANGELOG = [
   },
   // 畳んだ画面の「大きい3つ」は、同じ重みなら新しい順の先頭3つ。絵を見せるため、必ず「大型アップデート!」のすぐ下に置く(12/23 シラセ3・画面で確かめた)
   {
-    date: "2026-12-23 21:06", type:'content', group:'battle', status:'new', title:'技の演出を強化',
+    date: "2026-12-23 21:06", type:'content', group:'battle', status:'new', newsPin:'2027-01-06T23:59:59+09:00', title:'技の演出を強化',
     // 絵は3つの技(ライガー・エイキ・フロリエル。社長 12/23「3つの技に替える」)。公開の枝で、tools/art-sources/big-update-news/big-update-battle-fx.webp を monster-hero/images/events/ へ写す
     image:'images/events/big-update-battle-fx.webp?v=3d38f079b8f6', bannerPos:'50% 50%',
     items:[
@@ -81,7 +94,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:06", type:'mode', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'新しい難易度「SINGULARITY」',
+    date: "2026-12-23 21:06", type:'mode', group:'rhythm', status:'new', newsPin:'2027-01-06T23:59:59+09:00', helpId:'rhythm-singularity', title:'新しい難易度「SINGULARITY」',
     image:'images/events/big-update-singularity.webp?v=f463a96b5743', bannerPos:'100% 50%', // 予告の渦と題字(社長の決め言葉)。tools/art-sources/big-update-news/ から写す
     items:[
       '音が、世界を歪める。HELL と同じ譜面を、曲に合わせて大きく動く道で遊びます。道の動きは曲ごとに違い、背景の色も曲に合わせて変わります。',
