@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // モンサクの新しい試合(印 monsucBoutNew)で、落ちない・止まらない・最後まで進む、だけを見る。本物の計算の大会の試合を、入れ物(MonsucCupShow)ごと開いて遊ぶ
-//   node tools/success/monsuc-bout-play-check.js [--b4](大型アップデートの印 monsucBeta4 も入れた写しで)[--old](印を切った今の試合)[--part 1/2]
+//   node tools/success/monsuc-bout-play-check.js [--b4](大型アップデートの印 monsucBeta4 も入れた写しで)[--old](印を切った今の試合)[--all [--part 1/2]](ふだんは短い3試合・--all で手動も入れて12試合、約6分)
 // 手動(押せる札をくじで押す)・オート×4・見せ場だけ・飛ばす、を種族を替えて流す。見る物: 結果まで着く / ページのエラー0 / 途中で25秒以上なにも変わらない事が無い / 新しい演出が描いている
 'use strict'; const fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '../..'), lib = require('../battle/lib/tactics-battle-page'), has = (k) => process.argv.includes(k), opt = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const NEW = !has('--old'), B4 = has('--b4'); let bad = 0;
@@ -8,7 +8,7 @@ const CASES = [['Pandora', 'Tiger', 'manual', 390, 844], ['Mocchi', 'Golem', 'au
 (async () => {
   const P = 9200 + process.pid % 700; await lib.serve(ROOT, P); const br = await lib.loadPlaywright().chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const src = fs.readFileSync(path.join(ROOT, 'monster-hero/game-system.compiled.js'), 'utf8').replace(/monsucBoutNew: ?(false|true)/g, `monsucBoutNew: ${NEW}`).replace(/monsucBeta4: ?(false|true)/g, B4 ? 'monsucBeta4: true' : '$&');
-  const [pa, pb] = (opt('--part') || '1/1').split('/').map(Number), todo = CASES.filter((_, i) => i % pb === pa - 1);
+  const [pa, pb] = (opt('--part') || '1/1').split('/').map(Number), todo = (has('--all') ? CASES : CASES.filter((c) => c[2] !== 'manual').slice(0, 3)).filter((_, i) => i % pb === pa - 1);
   const one = async ([A, B, how, w, h]) => {
     const ctx = await br.newContext({ viewport: { width: w, height: h } }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(String(e.stack || e).slice(0, 300))); pg.on('crash', () => errs.push('ページが落ちた')); pg.on('console', (m) => { if (/試合の演出を止めました/.test(m.text())) errs.push(m.text().slice(0, 200)); });
     await pg.route(/supabase\.co|cdnjs|googleapis/, (r) => r.abort()); await pg.route(/game-system\.compiled\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: src }));
