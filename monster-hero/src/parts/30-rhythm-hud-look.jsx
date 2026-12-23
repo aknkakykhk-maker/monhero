@@ -339,11 +339,15 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
   const judgeScale=Number(rhythmJudgeScaleStyle(settings).scale)||.8;
   // 吊り画面を焼いた絵に替える(絵がまだ届いていなければ、届いてから)。大きさが変わったら焼き直す
   const hangRef=useRef(false),hang=()=>{const jacket=jacketRef.current,cv=screenRef.current,img=jacket&&jacket.querySelector('img'),root=jacket&&jacket.closest('main');if(!cv||!img||!root)return;hangRef.current=true;if(flyStop.current)return;
-    const go=()=>{try{const cs=getComputedStyle(jacket),[x,y,w,h]=[cs.left,cs.top,cs.width,cs.height].map(parseFloat),right=root.getAttribute('data-hl-hang')==='right';if(w>0&&rhythmHudLookBakeScreen(cv,img,w,h,right,x,y))root.setAttribute('data-hl-baked','1');}catch(e){}};   // 小数のまま渡す(offsetLeft は切り捨てで、替わる瞬間に1点ずれる)
+    const go=()=>{try{const cs=getComputedStyle(jacket),[x,y,w,h]=[cs.left,cs.top,cs.width,cs.height].map(parseFloat),right=root.getAttribute('data-hl-hang')==='right',base=cv.parentElement===root?null:RHYTHM_VIEW_ROTATION.rectOf(cv.parentElement),m=base&&RHYTHM_VIEW_ROTATION.rectOf(root);if(w>0&&rhythmHudLookBakeScreen(cv,img,w,h,right,x-(base?base.left-m.left:0),y-(base?base.top-m.top:0)))root.setAttribute('data-hl-baked','1');}catch(e){}};   // 小数のまま渡す(offsetLeft は切り捨てで、替わる瞬間に1点ずれる)
     if(img.complete&&img.naturalWidth>0)go();else img.addEventListener('load',go,{once:true});},hangNow=useRef(hang);hangNow.current=hang;
   const comboSize=Math.max(1,(Number(settings.comboSize)||100)/100),nameOver=useRef(0),nameRan=useRef(false);
   React.useLayoutEffect(()=>{const root=ref.current&&ref.current.closest('main'),area=root&&root.querySelector('[data-rhythm-play-area]');if(!area)return undefined;root.style.setProperty('--hl-cs',String(comboSize));rhythmHudLookFont(root);const fit=()=>{rhythmHudLookJudgeRoom(root,judgeScale);nameOver.current=rhythmHudLookNameFit(root);rhythmHudLookMonFit(root);RHYTHM_HUD_INK.redraw();if(hangRef.current)hangNow.current();};fitRef.current=fit;fit();
     if(typeof ResizeObserver!=='function')return undefined;const ro=new ResizeObserver(fit);ro.observe(area);return()=>ro.disconnect();},[judgeScale,comboSize,isLandscape,chart]);
+  // 道が大きく動く段(SINGULARITY)では、吊り画面の絵を演奏の場所の中(道の奥)へ移す。移すと新しい絵になるので焼き直す
+  const [stage,setStage]=useState(null);
+  React.useLayoutEffect(()=>{const root=ref.current&&ref.current.closest('main');setStage(root&&root.getAttribute('data-rhythm-view-wild')==='1'?root.querySelector('[data-rhythm-play-area]'):null);},[status,!!intro,song.songId]);
+  React.useLayoutEffect(()=>{if(hangRef.current)hangNow.current();},[stage]);
   // 幕が開くとき: 表示が左右から抜かれ、ジャケットは幕の場所から自分の場所へ飛ぶ
   const phase=intro?(intro.closing?'open':'wait'):'open',phaseRef=useRef('');
   React.useLayoutEffect(()=>{
@@ -380,7 +384,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
     <div data-hl-line aria-hidden="true">{spans.map(([a,b],i)=>endMs>0&&<i key={i} style={{left:`${(a/endMs*100).toFixed(2)}%`,width:`${((Math.min(b,endMs)-a)/endMs*100).toFixed(2)}%`}}/>)}</div>
     <div data-hl-left aria-hidden="true"><small>残り</small><b ref={leftRef}>{rhythmClockLabel(Number(endMs)||0)}</b></div>
     {art&&<i data-hl-rail aria-hidden="true"/>}{art&&<div ref={jacketRef} data-hl-jacket aria-hidden="true"><img src={art} alt="" draggable={false} decoding="async"/></div>}
-    {art&&<canvas ref={screenRef} data-hl-screen aria-hidden="true"/>}
+    {art&&(stage?ReactDOM.createPortal(<canvas ref={screenRef} data-hl-screen aria-hidden="true"/>,stage):<canvas ref={screenRef} data-hl-screen aria-hidden="true"/>)}
     {art&&!light&&<div ref={flyRef} data-hl-fly aria-hidden="true"><i data-hl-fly-rim="to"/><img src={art} alt="" draggable={false} decoding="sync"/><i data-hl-fly-rim="from"/></div>}
     <b data-hl-record aria-hidden="true">自己ベスト更新</b>
     <i data-hl-cutline aria-hidden="true"/></>;
@@ -436,7 +440,7 @@ ${M} [data-rhythm-luck][data-rush="1"] [data-rhythm-luck-gauge]{background:linea
 ${M}[data-hl-hang="right"] [data-rhythm-luck]{left:auto;right:0;flex-direction:row-reverse}${M}[data-hl-hang="right"] [data-rhythm-luck-points]{text-align:right}
 /* ASSIST・MIRROR の印: 吊り画面の下のふちに貼る(画面が無いときは、ラッキーの行の下) */
 ${M} [data-rhythm-play-mode]{position:absolute;left:var(--hl-l);top:calc(var(--hl-jt) + var(--hl-js) - 7px)}${wide} [data-rhythm-play-mode]{flex-direction:column;gap:2px;top:calc(var(--hl-jt) + var(--hl-js) - 21px)}@container (max-width:359px){${tall} [data-rhythm-play-mode]{flex-direction:column;gap:2px;top:calc(var(--hl-jt) + var(--hl-js) - 21px)}}
-${M}:is([data-hl-multi],[data-hl-hang="right"],[data-rhythm-view-wild="1"]) [data-rhythm-play-mode]{flex-direction:row;top:calc(var(--hl-top) + 76px + var(--hl-nl,1)*13px)}
+${M}:is([data-hl-multi],[data-hl-hang="right"]) [data-rhythm-play-mode]{flex-direction:row;top:calc(var(--hl-top) + 76px + var(--hl-nl,1)*13px)}
 ${M} [data-rhythm-ability-badge]{position:absolute;right:var(--hl-r);left:auto;top:var(--hl-mt);max-width:22cqw;margin:0${X};text-align:right;line-height:1.3;font-size:12px;font-style:italic;letter-spacing:0;color:var(--hl-gold)}${wide} [data-rhythm-ability-badge]{top:48cqh;max-width:14cqw}
 ${M}[data-hl-mons] [data-rhythm-ability-badge]{display:none}
 /* ランクが上がった瞬間: 札が弾み、白い刃が横切る。字は刃の下 */
@@ -542,8 +546,9 @@ ${tall}[data-hl-hang="right"]{--hl-rt:calc(var(--hl-top) + 95px);--hl-jt:max(13.
 ${tall}[data-hl-hang="right"][data-hl-marks]{--hl-ct:round(max(13.6cqh,calc(var(--hl-top) + 106px)),1px)}${wide}[data-hl-hang="right"][data-hl-marks] [data-rhythm-play-mode]{left:calc(var(--hl-l) + 90px);flex-direction:row;top:calc(var(--hl-top) + 73px)}
 /* マルチ: 左の列には順位の板が入るので、吊り画面は出さず、マスモンを板の下へ下げる */
 ${M}[data-hl-multi] :is([data-hl-rail],[data-hl-jacket],[data-hl-screen]){display:none}
-/* 道が大きく動く段(SINGULARITY。印 data-rhythm-view-wild は 30-rhythm-play.jsx が付ける): ジャケットは引っ込め、マスモンは薄くして道の奥に立つ(2026-12-23 社長の選択「B 道の奥へ置く」・r1223-018) */
-${M}[data-rhythm-view-wild="1"] :is([data-hl-rail],[data-hl-jacket],[data-hl-screen]){display:none}${M}[data-rhythm-view-wild="1"] [data-rhythm-side-monsters]{z-index:-1;opacity:.7}
+/* 道が大きく動く段(SINGULARITY。印 data-rhythm-view-wild は 30-rhythm-play.jsx が付ける): マスモンは薄くして道の奥に立つ(2026-12-23 社長の選択「B 道の奥へ置く」・r1223-018)。
+   ジャケットも道の奥に吊る(同日 社長「ジャケット出したい」・r1223-168)。絵(data-hl-screen)は演奏の場所の中へ置くので、道がどう動いても、道とノーツが必ず手前を通る。測るための元の絵は見せない */
+${M}[data-rhythm-view-wild="1"] [data-hl-jacket]{visibility:hidden${X}}${M}[data-rhythm-view-wild="1"] [data-hl-screen]{z-index:-1}${M}[data-rhythm-view-wild="1"] [data-rhythm-side-monsters]{z-index:-1;opacity:.7}
 /* 順位の板は左上の表示のすぐ下から始まり、道に当たるまでの行だけ出る。曲名の段を足したぶんを詰めて、前の表示と同じ行数(SE の縦4・横5)を出す */
 ${M}[data-hl-multi] [data-rhythm-hud-row2]{margin-top:4px${X}}${M}[data-hl-multi] [data-rhythm-hud-songline]{top:calc(100% + 1px)}${wide}[data-hl-multi]{--hl-rk:clamp(38px,10.4cqh,44px)}${wide}[data-hl-multi] [data-rhythm-hud-row2]{margin-top:-2px${X}}${wide}[data-hl-multi] [data-rhythm-hud-left]>div>div:first-child{align-items:start}
 ${tall}[data-hl-multi]{--hl-mt:max(25.2cqh,min(31.5cqh,calc(var(--hl-top) + 236px)))}
