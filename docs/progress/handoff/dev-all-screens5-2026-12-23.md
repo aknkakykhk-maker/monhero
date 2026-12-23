@@ -130,10 +130,10 @@
 | --- | --- | --- |
 | セイトンくん2 | stack-marks-overlap・sorashido-copy-predict・battle-effects-live・tactics-clear・ai-copy-invariants・ghost | 返事待ち。本物の恐れがある物から |
 | マトメくん(claude/beat-flagon-fix-1223) | rhythm-hell-entry(本物の見込み・写真を窓口へ)・webgl-fallback・dungeon-retreat・calibration・song-notice-landscape・event-ranking-landscape。rotated-screens と options-reach は #10641 で直っているはず | 24:00 まで |
-| ソダテくん4 | monsuc-beta・kiki-aid・wear(検査の側)・arena(決着の音 0/0・返事待ち)・success-screen | 24:00 まで |
+| ソダテくん4 | monsuc-beta・kiki-aid・wear は直して取り込み済み(d1a99ecf)。arena(決着の音 0/0)・success-screen は返事待ち | 24:00 まで |
 | シラセくん4 | type-badge・feature-check・xmas-text-wrap(ヘルプの折れ27件) | 24:00 まで |
 | モデルくん | kenshi-mocchi(5/8)・dye-edge と dye-v2 の塗り残し(#10648 で入るか) | 24:00 まで |
-| タクジョウくん4 | card-battle・card-pack-stone(#10646 の版で) | 24:00 まで |
+| タクジョウくん4 | card-pack-stone は検査の側(別の PR で直す)。card-battle は印入りで回し中 | 24:00 まで |
 | オンガクくん3 | bgm-check | #10650 で直し済み |
 | まとめ役 | landscape-screens・transcend-debug・auto-enhance・page-zoom-guard は直し済み。fusion-animation は @@FUSION@@ | |
 | 公開の PR で | monsuc-aid2-check の1行の向き(RELEASE-STEPS の4) | |
@@ -144,6 +144,7 @@ page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた
 
 **重さ**(今夜 24:00 に1枚の表にして窓口へ。条件は「いまの本番以下」)
 - カードバトル縦(アワセくん・6回): メモリの山 1124 → 印入り 1251MB(印を全部切れば 1115)。止まり 13.5 → 19。技の演出と新しい見た目の両方が効く。#10637・#10646 の前の版なので、束5の後に測り直し。減らせる所をタクジョウくん4とジンくん3が探し中
+- ★上の 1124 → 1251MB は、測り方で大きく見えている恐れがある。タクジョウくん4の測りでは、2つのブラウザを同時に動かすと共有の分が乗って差が 140MB に見え、除くと新しい見た目だけの差は 910 → 927MB(3回ずつ)。アワセくんに、同時に測ったかを確かめ中(17:00)
 - 倒れる場面(カード): 本番の横0.90倍・縦0.65倍(#10646)
 - ダイスキライライ: 768 → 795MB(振れ100MB)
 - 染色: 1回目 741 → 712(780)ミリ秒・2体目から 409 → 291(339)・メモリ 111 → 120MB
