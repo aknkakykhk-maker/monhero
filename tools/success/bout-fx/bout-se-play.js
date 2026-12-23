@@ -25,7 +25,8 @@
   }, [opt('--sp'), +(opt('--from') || 0), process.argv.includes('--mute')]); console.log(JSON.stringify(info));
   const cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable'); const met = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])), m0 = await met();
   await pg.waitForTimeout(1000 * +(opt('--sec') || 40));
-  const r = await pg.evaluate(() => { const S = window.__S; return { ...S, live: MonsucBoutSe.live(), old: window.__old, ctx: typeof Tone !== 'undefined' && Tone.getContext ? Tone.getContext().state : '無い' }; }), med = (a, q) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))] : null;
+  const r = await pg.evaluate(() => { const S = window.__S; return { ...S, now: performance.now(), live: MonsucBoutSe.live(), old: window.__old, ctx: typeof Tone !== 'undefined' && Tone.getContext ? Tone.getContext().state : '無い' }; }), med = (a, q) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))] : null;
+  r.q = r.q.filter((q) => q.hit == null || q.at + q.hit < r.now - 300);   // 終わりぎわで、まだ当たっていない技は数えない
   // 当たりの瞬間に頼んだ音が、絵の時刻(行の始まり + hit)からどれだけずれたか
   const hits = r.q.filter((q) => q.hit != null).map((q) => { const t = q.at + q.hit, near = r.ok.filter((o) => Math.abs(o[1] - t) < 150).map((o) => o[2] - t); return near.length ? near.reduce((a, b) => (Math.abs(a) < Math.abs(b) ? a : b)) : null; }), got = hits.filter((v) => v != null);
   const lag = r.ok.map((o) => o[2] - o[1]);
