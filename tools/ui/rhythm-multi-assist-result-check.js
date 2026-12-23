@@ -238,6 +238,13 @@ const measureHead = (wide) => {
       // 320×568(初代 SE)に切り欠きは無いので、ここだけ時計の帯 20px で測り、すぐ元へ戻す
       if (REFRESH && !rot) { const se = w <= 340 ? { top: 20, bottom: 0, left: 0, right: 0 } : null; if (se) { await setSafeArea(page.context(), page, se); await page.waitForTimeout(400); }
         const bad = await page.evaluate(measureReady, se || sa); if (se) { await setSafeArea(page.context(), page, sa); await page.waitForTimeout(400); } check(`${name}: 難易度えらびの「準備完了」と札が、切り欠きを除いた画面の中に全部見え、見出しの上が二重に空かない`, bad === '', bad); }
+      // 実機の高さ(社長の iPhone の写真では、844px の画面のうち使われるのは上から797px。ひと回り小さい機種は762px)と、いちばん長い曲名でも収まるか(2026-12-23)
+      if (REFRESH && name === 'tate') { for (const [pw, ph, ps] of [[390, 797, { top: 47, bottom: 34 }], [375, 762, { top: 50, bottom: 34 }]]) {
+        await page.setViewportSize({ width: pw, height: ph }); await setSafeArea(page.context(), page, { ...ps, left: 0, right: 0 }); await page.waitForTimeout(500);
+        const bad = await page.evaluate(([src, q]) => { const t = document.querySelector('[data-rhythm-multi-drawn]'), was = t && t.textContent; if (!t) return '曲名が無い';
+          t.textContent = [...RHYTHM_SONGS].map((x) => rhythmSongFullName(x)).sort((a, b) => b.length - a.length)[0]; const out = (0, eval)(`(${src})`)(q); t.textContent = was; return out; }, [String(measureReady), { ...ps, left: 0, right: 0 }]);
+        check(`${name}: 実機の高さ(${pw}×${ph})といちばん長い曲名でも、「準備完了」と難易度の札が全部見える`, bad === '', bad); }
+        await page.setViewportSize({ width: w, height: h }); await setSafeArea(page.context(), page, sa); await page.waitForTimeout(500); }
       await page.locator('[data-rhythm-multi-ready]').click({ force: true, timeout: 15000 });
       // ライブが始まり、演奏の画面へ入ったら、自分の結果を知らせる。助手の結果もそこで出る
       await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]'), null, { timeout: 90000 });
