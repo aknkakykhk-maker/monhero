@@ -184,7 +184,8 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
       T.used = tick;
       if (rv) useReveal = true;
       if (sp.mesh && fade === 1) { // 透明な所を貼らない
-        const kx = w / sw, ky = h / sh, m = sp.mesh, a0 = M[0], b0 = M[1], c0 = M[2], d0 = M[3], e0 = M[4], f0 = M[5];
+        // flat = 端から端までで2画素に満たない傾きは、真っすぐとみなす。ごくわずかに傾くと、四角の継ぎ目に計算の丸めですき間が横に長く並び、1コマだけ細い線に見える(2026-12-23 花の横線)
+        const kx = w / sw, ky = h / sh, m = sp.mesh, a0 = M[0], flat = Math.max(Math.abs(M[1] * w), Math.abs(M[2] * h)) * density < 2, b0 = flat ? 0 : M[1], c0 = flat ? 0 : M[2], d0 = M[3], e0 = M[4], f0 = M[5];
         for (let i = 0; i < m.length; i += 4) {
           const u0 = Math.max(sx, m[i]), v0 = Math.max(sy, m[i + 1]), u1 = Math.min(sx + sw, m[i] + m[i + 2]), v1 = Math.min(sy + sh, m[i + 1] + m[i + 3]); if (u1 <= u0 || v1 <= v0) continue;
           const xa = x + (u0 - sx) * kx, ya = y + (v0 - sy) * ky, xb = x + (u1 - sx) * kx, yb = y + (v1 - sy) * ky;
