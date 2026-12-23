@@ -17,25 +17,31 @@ const val = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const OLD = args.includes('--old'), SHOTS = val('--shots', ''), OUT = path.resolve(SHOTS || path.join(ROOT, 'tools/out/news-board'));
 process.env.SHOT_DSF = val('--dsf', '1');
 const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], minor: [390, 844] };
-// 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない)。3つは新しい所、1つは過去の日
+// 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない。本物に付いている印は、この回だけ外して数をそろえる)。3つは新しい所、1つは過去の日
 const MINOR_TITLES = ['タクティクスバトルの敵の絵が、くっきり見えるようになりました', 'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', 'まとめてダウンロードする量が、約104MB少なくなりました', '図鑑・曲の鑑賞画面・音の動作を軽くしました'];
-const LAST_SEEN = '2026-12-19 23:10', LAST_SEEN_FEW = '2026-12-23 00:30'; // たまった人(34件) / 少ない人(3件)。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
+const LAST_SEEN = '2026-12-19 23:10', FEW_KINDS = ['content', 'update', 'update']; // たまった人。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
+// 少ない人(few の回だけ)。本物のお知らせは毎日増えるので、時刻を決め打ちにすると件数が変わって落ちる(2026-12-23)。
+//   本物を全部見た人に、いちばん新しい所へ見本を3件(大きい札1・1行2)だけ足して配る。本物のデータは変えない
+const FEW_DATA = `\n;(() => { const newest = CHANGELOG.map(e => (e && typeof e.date === 'string' ? e.date : '')).sort().pop(), at = (n) => new Date(Date.parse(newest.replace(' ', 'T') + ':00Z') + n * 6e4).toISOString().slice(0, 16).replace('T', ' ');
+  window.__newsFewSeen = newest; CHANGELOG.unshift(...${JSON.stringify(FEW_KINDS)}.map((type, i) => ({ date: at(3 - i), type, group: ['ui', 'battle', 'rhythm'][i], status: 'new', title: '検査の見本のお知らせ ' + (i + 1), items: ['検査の中だけで足した見本です。'] })));
+  try { if (!localStorage.getItem('__news_few')) { for (const t of ['update', 'issue']) { localStorage.removeItem('mh_changelog_seen_ids_' + t); localStorage.setItem('mh_changelog_seen_' + t, JSON.stringify(newest)); } localStorage.setItem('__news_few', '1'); } } catch (_) { /* 中の空の枠では保存が使えない */ } })();`
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
 let bad = 0;
 const check = (name, ok, note = '') => { if (!ok) bad += 1; console.log(`${ok ? 'OK' : 'NG'} ${name}${note ? ` … ${note}` : ''}`); };
 
 async function run(tag, port) {
-  const [w, h] = SIZE[tag], FEW = tag === 'few', SEEN = FEW ? LAST_SEEN_FEW : LAST_SEEN;
+  const [w, h] = SIZE[tag], FEW = tag === 'few', SEEN_FIRST = LAST_SEEN; let SEEN = SEEN_FIRST;
   fs.mkdirSync(path.join(OUT, '_bot', tag), { recursive: true });
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `news-${tag}`, report, viewport: { width: 390, height: 844 } });
   const p = s.page, errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
-  if (tag === 'minor') await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { if (${JSON.stringify(MINOR_TITLES)}.includes(e.title)) e.minor = true; });` }));
+  if (FEW) await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8') + FEW_DATA }));
+  if (tag === 'minor') await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { e.minor = ${JSON.stringify(MINOR_TITLES)}.includes(e.title); });` }));
   await p.addInitScript(([old, seen]) => { try {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)
     if (!old) localStorage.setItem('mh_home_refresh_preview_proto', '1');
     if (!localStorage.getItem('__news_seeded')) for (const t of ['update', 'issue']) { localStorage.removeItem(`mh_changelog_seen_ids_${t}`); localStorage.setItem(`mh_changelog_seen_${t}`, JSON.stringify(seen)); localStorage.setItem('__news_seeded', '1'); }
-  } catch (_) { /* 中の空の枠では保存が使えない */ } }, [OLD, SEEN]);
+  } catch (_) { /* 中の空の枠では保存が使えない */ } }, [OLD, SEEN_FIRST]);
   const shot = async (name) => { if (!SHOTS) return; await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, `${OLD ? 'old' : 'new'}-${name}-${tag}.png`) }); };
   const measure = async (name) => {
     const r = await p.evaluate(() => {
@@ -81,13 +87,14 @@ async function run(tag, port) {
     const list = p.locator('[data-changelog-list]');
     const unfoldAll = (sel) => p.evaluate((q) => document.querySelectorAll(`${q} [data-news-fold][aria-expanded="false"]`).forEach(b => b.click()), sel);
     const freshIds = () => p.evaluate(() => [...document.querySelectorAll('[data-news-fresh] [data-news-id]')].filter(e => !e.closest('[data-news-minor]')).map(e => e.dataset.newsId));
+    if (FEW) SEEN = await p.evaluate(() => window.__newsFewSeen);
     const want = await p.evaluate((seen) => { const pinned = new Set(changelogPinnedEntries().map(e => e.id)); return changelogEntriesOfTab('update').filter(e => e.date > seen && !changelogIsMinor(e) && !pinned.has(e.id)).map(e => ({ id: e.id, group: changelogGroupIdOf(e), big: newsIsBig(e) })); }, SEEN);
     const head = await p.evaluate(() => { const box = document.querySelector('[data-changelog-list]').getBoundingClientRect(), f = document.querySelector('[data-news-fresh]');
       const seen = e => { const q = e.getBoundingClientRect(); return q.top >= box.top && q.bottom <= box.bottom + 1; };
       return { first: !!f && document.querySelector('[data-news-board]').firstElementChild === f, n: f && +f.dataset.newsFresh, tops: [...f.querySelectorAll('[data-news-top] [data-news-id]')].map(e => ({ id: e.dataset.newsId, seen: seen(e) })), folds: [...f.querySelectorAll('[data-news-fold]')].map(e => ({ n: +e.dataset.newsCount, seen: seen(e) })), rows: f.querySelectorAll('[data-news-row]').length }; });
     check(`${tag} 前に見た時より新しい物が一番上にある`, head.first && head.n === want.length, `${head.n}/${want.length}件`);
     check(`${tag} はじめに描くのは一部だけ`, first.nodes < 1500, `${first.nodes}個`);
-    if (FEW) check('few 6件までは畳まない', want.length <= 6 && !head.folds.length && head.rows > 0);
+    if (FEW) check('few 6件までは畳まない', want.length === FEW_KINDS.length && !head.folds.length && head.rows > 0);
     else {
       check(`${tag} 大きい3つと、遊びごとの行に畳む`, head.tops.length === 3 && head.folds.length > 0 && !head.rows && 3 + head.folds.reduce((a, f) => a + f.n, 0) === want.length, `行 ${head.folds.length}本`);
       const groups = head.tops.map(t => want.find(x => x.id === t.id).group); check(`${tag} 3つの順: イベント → 新モンスター → 新曲`, groups.join() === 'event,monster,rhythm', groups.join());
