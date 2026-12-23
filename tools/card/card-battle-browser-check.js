@@ -105,6 +105,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const page = await browser.newPage({ viewport: { width: VW, height: VH } });
     if (process.env.CARD_SLOW) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CARD_SLOW) }); }
     lastPage = page;
+    // 本物の Supabase へはつながない(ほかのカードの検査と同じ)。前は、起動の時のランキングの先読みを本物から取っていた
+    let waiting = 0; await page.route(/supabase\.co/, async (r) => { waiting += 1; try { await r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); } catch (_) { /* 閉じた後に届いた分 */ } finally { waiting -= 1; } });
     page.on('pageerror', (e) => errors.push(`${String(e)} @ ${String(e.stack || '').split('\n').slice(1, 7).map((x) => x.trim().replace(/https?:\/\/[^/]+/, '')).join(' < ')}`));
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__cardSeeded')) return;
@@ -135,7 +137,12 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     if (RELEASED) check('⑰ 公開後: ふつうのプレイヤーの HOME にも MFバトルカードの入口が出る', (await page.locator('[data-home-card-battle]').count()) === 1, String(await page.locator('[data-home-card-battle]').count()));
     else check('⑰ ふつうのプレイヤーの HOME には MFバトルカードの入口が出ない', (await page.locator('[data-home-card-battle]').count()) === 0);
     // ここまでの保存(既存のキー)を控える。カードバトルが書くのは mh_card_* だけのはず
-    await page.waitForTimeout(1500);
+    //   起動の時の先読み(ランキングの控え mh_ranking_cache など)は、遅い時に後から書かれる。ホームの分が書き終わって落ち着くまで待ってから控える(2026-12-23)
+    {
+      const print = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mh_')).sort().map((k) => `${k}:${localStorage.getItem(k).length}:${k === 'mh_ranking_cache' ? localStorage.getItem(k).slice(-40) : ''}`).join('|'));
+      let prev = await print(), still = 0;
+      for (let i = 0; i < 60 && still < 3; i++) { await page.waitForTimeout(1000); const now = await print(); still = now === prev && waiting === 0 ? still + 1 : 0; prev = now; }
+    }
     const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_')).map((k) => [k, localStorage.getItem(k)])));
     const openCard = async () => {
       await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
