@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-24 00:22", type:'fix', group:'rhythm', status:'new', title:'モンヒロビートで、iPhone が重くなりにくくしました',
+    items:[
+      'ほかの画面で使った絵を、モンヒロビートに入った時に片づけるようにしました。iPhone・iPad が対象です。',
+    ],
+  },
+  {
     date: "2026-12-24 00:08", type:'fix', title:'曲の前のジャケットが、飛ばずに出ていたのを直しました', status:'new', group:'rhythm',
     items:[
       '曲が始まる前に、大きなジャケットが画面の左上へ飛んで、棒に吊られる動きが戻りました。',
