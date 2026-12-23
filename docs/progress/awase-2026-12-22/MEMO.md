@@ -40,3 +40,8 @@
 - 必須4本 OK。前に落ちた検査は、ui-kanji(42-refresh-f-options)と layout-consistency(CARD_PACK_OPEN)の2本だけ残り、担当へ送付済み。窓口へ第2報まで送付済み
 - 次: 重ね版の撮り直し(印「入」3サイズ・「切」と本番の比べ)と広い検査。撮影は tools/browser/visual-shoot.js --with-monsuc --sizes tate,tate-s,yoko(印「入」の4つは第1回の本文)
 - 台本 monhero-success-script-*.js は生成物。重ねてぶつかったら手で足さず、重ねたあと node tools/success/build-script.js(確かめは --check)。季節の服は #10556 で磨き(木の画面)より先に main へ入る見込み
+
+## 追記(12/23 12時ごろ): 窓口の新しい進め方
+- 土台 main+#10583 → #10593・#10580 → #10585+monsuc-new-aids → #10587(main と衝突していた。解いた版は claude/beat-play-polish-off-wip 1546e3f5)・#10601(控え claude/beat-singularity-keep-1223 f4cf01a9) → ④#10597・続きの枝・claude/tactics-clear-20261222
+- 軽い写し(scratchpad/re)で重ねる。道具: scratchpad の stack3.sh と r3/*.py。足すごとに run-checks --changed --base 直前の枝。全部の検査は大きい節目だけ
+- ③(#10601 まで)の印全部入りの通し済み: 撮影213枚・検査513本中501。結果は窓口へ送付済み
