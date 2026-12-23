@@ -1940,7 +1940,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     const tags = lvUp > 0 ? [...tags0, { t: `ガッツ +${lvUp}(回復)`, cls: 'up', delay: 0 }] : tags0; // 自動回復の分
     const tagEls = tags.map((t, j) => <span key={`${pos}-${j}`} className={`msa-gt ${t.cls}`} data-msa-gtag={t.t} style={{ animationDelay: `${t.delay}ms` }}>{t.t}</span>);
     const gMax = typeof window !== 'undefined' && window.ASSISTANT_MASMON_BATTLE && window.ASSISTANT_MASMON_BATTLE.GUTS_MAX ? window.ASSISTANT_MASMON_BATTLE.GUTS_MAX : 99;
-    if (bout) return <MsxBoutHud key={sd} side={sd} member={m} hp={hpOf(sd)} maxHp={maxHpOf(sd)} guts={gutsOf(sd)} gutsMax={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce} tags={tagEls} low={e.ev === 'tech' ? (e.side === sd ? 'own' : 'foe') : ''}/>;
+    if (bout) return <MsxBoutHud key={sd} side={sd} member={m} hp={hpOf(sd)} maxHp={maxHpOf(sd)} guts={gutsOf(sd)} gutsMax={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce} tags={tagEls} low={e.ev === 'tech' ? (e.side === sd ? 'own' : 'foe') : ''} crit={e.ev === 'tech' && e.hit && e.crit && !reduce ? hitMs : 0}/>;
     return (
       <div key={sd} className={`msa-hud ${sd}`} data-msa-hud={sd}>
         <div className="nm">{m ? m.name : ''}</div>
@@ -1990,7 +1990,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       {!intro && (() => { const rn = liveGuts && Number.isFinite(Number(liveGuts.r)) && Number(liveGuts.r) > 0 ? Number(liveGuts.r) : (f.r || 0); if (bout) return <MsxBoutRound r={rn} max={roundMax}/>; return <div className="msa-rnd" data-msa-round={rn}><small>ラウンド</small><b>{rn || 1}{roundMax ? <small className="mx">/{roundMax}</small> : null}</b></div>; })()}
       {['A', 'B'].map((sd) => (bands[sd].length ? <div key={sd} className={`msa-bands ${sd}`}>{bands[sd].map((b, j) => <span key={`${b.k}-${b.j}`} className={`msa-band ${j ? 'old' : ''}`} data-msa-band={sd}>{b.t}</span>)}</div> : null))}
       {e.ev === 'charge' && e.why === 'sulk' && !intro && !ended && <div key={`sk-${pos}`} className={`msa-sulkstamp ${e.side === 'B' ? 'B' : 'A'}`} data-msa-sulk={e.side}><b>💢 意味不明!</b><small>{e.side === 'A' ? '' : '相手は'}言うことを聞かず、<wbr/>何もしなかった</small><small className="why">忠誠度が100より低いと、<wbr/>ときどき命令を聞きません</small></div>}
-      {bout ? (!intro && !ended && !live ? <MsxBoutDist d={f.d} x={(xA + xB) / 2}/> : null) : <div className={`msa-dist ${e.ev === 'tech' && (e.side === 'A' || e.side === 'B') ? `s${e.side}` : ''}`} data-msa-dist>{AMBW_DIST.map((n, d) => <span key={d} className={d === f.d ? 'cur' : ''}>{n}</span>)}</div>}
+      {bout ? (!intro && !ended && !live && e.ev !== 'ko' ? <MsxBoutDist d={f.d} x={(xA + xB) / 2}/> : null) : <div className={`msa-dist ${e.ev === 'tech' && (e.side === 'A' || e.side === 'B') ? `s${e.side}` : ''}`} data-msa-dist>{AMBW_DIST.map((n, d) => <span key={d} className={d === f.d ? 'cur' : ''}>{n}</span>)}</div>}
       {e.ev === 'tech' && fx.cut > 0 && <MsaCutin key={`ci-${pos}`} e={e} rank={fx.rank} member={memberOf(e.side, e.i)} ms={fx.cut}/>}
       {e.ev === 'tech' && bout ? <MsxBoutPlate key={`c-${pos}`} side={e.side === 'B' ? 'B' : 'A'} kind={e.kind} p={p} guts={e.tech.guts} name={e.name} big={big} rank={fx.rank || 1} at={fx.cut || 0}/> : null}
       {e.ev === 'tech' && !bout && <div key={`c-${pos}`} className={`msa-plate ${e.side === 'B' ? 'B' : 'A'} ${e.kind} ${big ? 'big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={fx.rank || 1} style={fx.cut ? { animationDelay: `${fx.cut}ms` } : undefined}>
