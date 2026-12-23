@@ -959,6 +959,30 @@
       "role": "部品: モンヒロサクセスのトレーニングの演出(MsxTrainAct)に重ねる、いっしょにいた編成の子と助手の絵 MsxActCrew(友情タッグの子は大きく金色に・助手はひとこと)。何も保存しない・公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-rivalwish.jsx",
+      "role": "部品: モンヒロサクセスの「この育成のライバル(1人)」と「助手からのお願い」の場面 MsxRivalWish・メインの札 MsxWishChip・ターンのはじめの差しこみ msxRwNext。計算と保存は芯の rv1・wish(途中の育成 mh_monsuc_run_v1 に項目を足すだけ)。公開の印 monsucRivalOne・monsucWish(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-flow.jsx",
+      "role": "部品: モンヒロサクセスの1ターンの送りを軽くする(結果と「どう声をかける」を1枚にまとめる MsxFlowAsk・ふつうの月の月替わりをメインに重ねる MsxFlowMonth・記録に数字を残す msxFlowActText。押すまで待つのは同じ)。保存の形は変えない・公開の印 monsucTurnFlow(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit.jsx",
+      "role": "部品: モンヒロサクセスの素材(立体から描き出した庭・木の看板・金の縁・印を使う見た目。いまはメイン画面の見本。元の道具は tools/ui/render-kit/)。CSS と印の出し口だけ・何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit-rooms.jsx",
+      "role": "部品: モンヒロサクセスの、育成中のほかの画面(育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑)を木の見た目にする CSS。素材は 56-monsuc-kit.jsx。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-fusefx.jsx",
+      "role": "部品: モンヒロサクセスの合体の演出の新しい見せ方 MsxFuseFx(向かい合う→円盤石へ集まる→光の柱→白い影から色が付く)。受け口と目印は 56-monsuc-fuse.jsx の MonsucFuseShow と同じ。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-polish.jsx",
+      "role": "部品: モンヒロサクセスの描画の質(炎・光・影・枠・ボタンの仕上げと、横・背の低い縦の切れの直し)。CSS と、トレーニングの名前を折る所だけ。何も保存しない・公開の印 monsucTrainPolish(偽)の後ろ"
+    },
+    {
       "file": "56-monsuc-atsuarr.jsx",
       "role": "部品: モンヒロサクセスの「あつ流アレンジ」(β3・r1204-008)。トレーニングを選ぶ画面の帯 MsxArrBar・上がる能力を3つ選ぶ札 MsxArrSheet・決めたあとのカットイン MsxArrCutin・仮の台詞 MSX_ARR_LINES(台本 scn.atsu.arr.* があれば優先)。計算は芯の ARRANGE。何も保存しない(使った回数は芯の育成の記録 arrN)・公開の印 monheroSuccess の後ろ"
     },
