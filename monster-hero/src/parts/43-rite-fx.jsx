@@ -13,14 +13,18 @@ const RefreshSoulAura = ({ stage, className = '' }) => {
 };
 
 // 演出の音。飛ばしたら、鳴っている溜めの音も止める
+// 絵の時刻にそろえて鳴らす。now = 今すぐ(付けないと0.1秒遅れる)。読み込みで遅れた時は、遅れた分だけ先から鳴らして絵に追いつく
 const riteSounds = (list) => {
-  const timers = [], live = []; let off = false;
-  if (typeof Audio_ !== 'undefined' && Audio_.playSeFile) for (const [ms, src, stopAt] of list) timers.push(setTimeout(() => {
-    Promise.resolve(Audio_.playSeFile(src)).then((s) => { if (!s) return; if (off) { s.stop(0.05); return; } live.push(s); if (stopAt) timers.push(setTimeout(() => s.stop(0.08), Math.max(0, stopAt - ms))); }).catch(() => {});
+  const timers = [], live = [], t0 = performance.now(); let off = false;
+  if (typeof Audio_ !== 'undefined' && Audio_.fgPlaySeFile) for (const [ms, src, stopAt] of list) timers.push(setTimeout(() => {
+    const at = () => { const late = performance.now() - t0 - ms; return late > 15 ? late / 1000 : 0; };
+    Promise.resolve(Audio_.fgPlaySeFile(src, { now: true, wanted: () => !off, at })).then((s) => { if (!s) return; if (off) { s.stop(0.05); return; } live.push(s); if (stopAt) timers.push(setTimeout(() => s.stop(0.08), Math.max(0, stopAt - ms))); }).catch(() => {});
   }, ms));
   return () => { off = true; timers.forEach(clearTimeout); live.forEach((s) => { try { s.stop(0.12); } catch (_) { /* もう終わっている */ } }); };
 };
 
+// 仲良し度の札(44-growth-fx.jsx)は、演出の間は左下に出す。結果が出たら「閉じる」に重なるので消し、演出を閉じたら戻す
+const riteChips = (on) => { const e = typeof document !== 'undefined' && document.querySelector('.mh-gfx-chips'); if (e) { e.style.transition = 'opacity .2s'; e.style.opacity = on ? '' : '0'; } };
 // とばすボタン。どこを押しても飛ばせるが、何度もやる人のために押す所を見せる
 const RiteSkip = ({ often, onSkip }) => <button type="button" className={`mh-rite-skip${often ? ' is-often' : ''}`} onClick={(e) => { e.stopPropagation(); onSkip(); }}>スキップ ▶</button>;
 
@@ -33,7 +37,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
   const [often] = useState(() => again || riteDiscSeen > 0); useEffect(() => { riteDiscSeen += 1; }, []);
   useEffect(() => {
     const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion();
-    const finish = () => setDone(true);
+    const finish = () => { setDone(true); riteChips(false); };
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     Promise.all([riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, tier, top: parseFloat(getComputedStyle(el).paddingTop) || 0 }), ...[...el.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))]).then(([made]) => {
       if (gone) { made.free(); return; }
@@ -42,7 +46,7 @@ const RefreshDiscRite = ({ masu, base, onClose, born = null, again = false }) =>
       const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); }); // 描けない端末は、結果の札だけを出す
-    return () => { gone = true; cancelAnimationFrame(raf); quiet(); if (fx) fx.free(); };
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); quiet(); if (fx) fx.free(); };
   }, []);
   const layer = (n) => <canvas data-rite={n} aria-hidden="true"/>;
   return (
@@ -73,11 +77,12 @@ const riteHold = (close, ms) => {
   riteCloseNow = run; riteStay = (wait) => { if (done) return; clearTimeout(id); id = setTimeout(run, wait); }; return run;
 };
 
+const riteSeenKinds = {}; // この端末で開いてから、儀式ごとに見た回数
 // 合体・限界突破・超越・魂格進化・転生の演出。1回押すと最後の形へ飛び、もう1回押すと閉じる
 // 儀式ごとに作った音を、始まりの 0ms に1本だけ鳴らす(山の時刻は音の中に入っている = 43-rite-engine.jsx の riteTimes に合わせて作った。時刻を変えたら音も作り直す)
 const RITE_SOUNDS = {
   fusion: () => [[0, 'audio/se-rt-fusion.mp3']],
-  rebirth: () => [[0, 'audio/se-rt-limit.mp3']],
+  rebirth: () => [[0, 'audio/se-rt-limit2.mp3']],
   transcend: () => [[0, 'audio/se-rt-transcend.mp3']],
   soul: (b, stage) => [[0, `audio/se-rt-soul${stage}.mp3`]],
   offering: () => [[0, 'audio/se-rt-offering.mp3']],
@@ -94,22 +99,22 @@ const riteWarmSounds = (screen, soul = 0) => {
   const list = screen === 'MASU_ENHANCE' ? [RITE_ENHANCE_SOUND.enhance] : screen === 'MASU_SOUL_TRAITS' ? [RITE_ENHANCE_SOUND.line, RITE_ENHANCE_SOUND.reset] : screen === 'MASU_DETAIL' ? [RITE_ENHANCE_SOUND.line] : /^MASU_REGENERATION/.test(screen) ? ['audio/se-rt-disc.mp3', 'audio/se-rt-disc-rare.mp3'] : kind ? RITE_SOUNDS[kind](2000, soul).map((x) => x[1]) : [];
   if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) list.forEach((src) => Audio_.preloadSE(src));
 };
-const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1 }) => {
+const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, title, badge, children, onClose, silent = false, bare = false, stays = false, tier = 0, count = 1, marks = null }) => {
   const host = useRef(null), skip = useRef(() => {}), [done, setDone] = useState(false);
   useEffect(() => {
-    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => setDone(true), cut = [], show = to > 0 ? { rise: 0 } : null;
+    const el = host.current; let fx = null, raf = 0, start = 0, gone = false, told = false, quiet = () => {}, jump = prefersReducedMotion(); const finish = () => { setDone(true); riteChips(false); }, cut = [], show = to > 0 ? { rise: 0 } : null;
     skip.current = () => { jump = true; quiet(); if (!fx) return; cancelAnimationFrame(raf); fx.render(fx.T.end); finish(); };
     const result = el.querySelector('[data-rite="result"]'), wide = el.offsetWidth > el.offsetHeight;
     for (const [n, s] of [['aura-from', from], ['aura-to', to]]) { const c = el.querySelector(`[data-rite="${n}"]>canvas`); if (c && s) cut.push(soulAuraMount(c, { show: n === 'aura-to' ? show : null, stage: s, px: 480, sparks: true, still: prefersReducedMotion() })); }
-    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
+    riteDiscMount(el, { W: el.offsetWidth, H: el.offsetHeight, kind, stage: to, show, tier, count, marks, often: (riteSeenKinds[kind] = (riteSeenKinds[kind] || 0) + 1) > 1, bottom: wide ? 0 : bare ? 150 : Math.min(el.offsetHeight * .44, result.offsetHeight), top: parseFloat(getComputedStyle(el).paddingTop) || 0 }).then((made) => {
       if (gone) { made.free(); return; }
       fx = made; el.setAttribute('data-ready', '1'); if (jump) { if (kind !== 'fusion' && !bare && !stays) riteStay(4100); fx.render(fx.T.end); finish(); return; }
       if (kind !== 'fusion' && !bare && !stays) riteStay(fx.T.end + 2400);
       if (!silent) quiet = riteSounds(RITE_SOUNDS[kind](fx.T.burst, to));
-      const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.end) finish(); if (t < fx.rest) raf = requestAnimationFrame(step); };
+      const step = (now) => { if (!start) start = now; const t = now - start; fx.render(t); if (t >= fx.T.ready && !told) { told = true; finish(); } if (t < fx.rest) raf = requestAnimationFrame(step); };
       raf = requestAnimationFrame(step);
     }).catch(() => { if (gone) return; el.setAttribute('data-ready', 'plain'); finish(); });
-    return () => { gone = true; cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); quiet(); cut.forEach((f) => f()); if (fx) fx.free(); };
   }, []);
   const layer = (n) => <canvas data-rite={n} aria-hidden="true"/>;
   const mon = (n, m) => [<div key={n} data-rite={n} aria-hidden="true"><DyedMonsterImage baseId={m.baseId} src={m.src} alt="" masuColors={m.colors} className="w-full h-full object-contain" draggable={false}/></div>, <div key={`${n}-white`} data-rite={n} aria-hidden="true"><canvas data-white={m.src}/></div>];
@@ -121,7 +126,7 @@ const RefreshRite = ({ kind, main, sub, from = 0, to = 0, word, star, title, bad
       {layer('back')}<div data-rite="shade"/>
       {from > 0 && <div data-rite="aura-from" aria-hidden="true"><canvas/></div>}{to > 0 && <div data-rite="aura-to" aria-hidden="true"><canvas/></div>}
       {mon('mon', main)}{sub && mon('sub', sub)}
-      {layer('front')}{star && <div data-rite="star" aria-hidden="true">{star}</div>}{word && <div data-rite="word" aria-hidden="true">{[...word].map((c, i) => <span key={i}>{c}</span>)}</div>}<div data-rite="flash"/>
+      {layer('front')}{word && <div data-rite="word" aria-hidden="true">{[...word].map((c, i) => <span key={i}>{c}</span>)}</div>}<div data-rite="flash"/>
       {bare ? <p data-rite="result" className="mh-rite-word" role="status">{title}</p> : <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
         <div className="mh-rite-name"><b>{main.name}</b><span>{title}</span></div>
         <div className="mh-rite-plate">{badge && <div className="mh-rite-badge">{badge}</div>}<div className="mh-rite-stats">{children}</div></div>
@@ -138,7 +143,9 @@ const RITE_ROMAN = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ'];
 const RiteSkillRow = ({ a }) => (a.raisesSkill === false ? <RiteRow wide label="固有技ポイント" value={`所持 ${a.keptSkillPoints}`} gain="+1"/> : <RiteRow wide label={a.skillName} value={`Lv.${a.skillLevel}`} gain="UP"/>);
 const RefreshRebirthRite = ({ a }) => {
   const stars = breakthroughStars(a.masu.rebirthCount || 1), final = isFinalBreakthroughCount(a.masu.rebirthCount);
-  return <RefreshRite kind="rebirth" main={riteMon(a.masu, a.base)} title={final ? '最終限界突破！' : '限界突破！'} star={renderBreakthroughStar(stars[0], 'new')} badge={<RebirthStars count={a.masu.rebirthCount || 1}/>} onClose={() => riteCloseNow()}>
+  const at = Math.max(0, stars.filter((x) => x.key === stars[0].key).length - 1), before = breakthroughStars((a.masu.rebirthCount || 1) - 1), color = (x) => (!x ? undefined : x.image ? null : x.color); // 新しい星は、同じ色の並びのいちばん右
+  const marks = { list: [0, 1, 2, 3, 4].map((i) => color(stars[i])), at, was: color(before[at]) };
+  return <RefreshRite kind="rebirth" main={riteMon(a.masu, a.base)} title={final ? '最終限界突破！' : '限界突破！'} marks={marks} badge={<RebirthStars count={a.masu.rebirthCount || 1}/>} onClose={() => riteCloseNow()}>
     <RiteRow label="Lv上限" value={a.masu.levelCap}/><RiteRow label="強化P" value="" gain={`+${a.gainedPoints}`}/><RiteSkillRow a={a}/>
   </RefreshRite>;
 };
