@@ -612,7 +612,8 @@ const RHYTHM_STAGE_HUD=(()=>{
     // layer: 'under' … ノーツより先(真ん中のコンボ。前の描き方でもノーツの下)/ 'over' … ノーツの後(判定の字・端のコンボ)
     // haloBack … 判定の字の光だけを、ノーツより先に描く(見やすい視点)
     draw(frameNowMs,layer,rect,haloBack=false){
-      if(!active||!sp||!rect||ink())return;
+      if(ink()){if(layer==='under')RHYTHM_HUD_INK.step();return;}
+      if(!active||!sp||!rect)return;
       if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&!RHYTHM_STAGE_CANVAS.on){const lost=onLost;deactivate();if(lost)try{lost();}catch(e){}return;}
       const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null,stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
       if(!stage||!stage.ctx)return;
