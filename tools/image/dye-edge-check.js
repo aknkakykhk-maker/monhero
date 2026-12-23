@@ -50,6 +50,23 @@ const GLOSS_EXPECTED = ['Mocchi'];
 // sat は淡く仕上げたいときに意図して下げる設定なので、そこまで不具合として数えると
 // 意図した調整のたびに落ちてしまい、検査の意味がなくなる
 const REGION_SAT_RATIO_MIN = 0.45;
+// ── 染色の大型アップデート(印 DYE_V2_OPEN)を入れた形も見る: MH_OPEN_FLAGS=DYE_V2_OPEN(ゲームのファイルは変えない) ──
+// 印を入れると部位の表が新しい物に替わり、「目は染めない」の範囲(notBbox)が表から消える。
+// そこで範囲は、印が切の時の表から読んで渡す(除く範囲は印が切の時とぴったり同じ)
+const DYE_V2 = String(process.env.MH_OPEN_FLAGS || '').split(',').map((f) => f.trim()).includes('DYE_V2_OPEN');
+// 新しい版から目を染めなくなった子は、四角ではなく目の形で持つ(元絵の画素)。四角で除くと、まわりの毛の塗り残しも
+// 目の半分だけが染まった時も見逃す(2026-12-23 ハムで実際にあった)。
+// この形の外は塗り残し0.2%以下、形の中は「染まっていない」ことを両方見る
+const EYE_SHAPES = { Ham: [
+  [[447,431],[448,425],[451,420],[454,417],[458,415],[466,415],[473,417],[480,420],[486,425],[490,431],[493,437],[495,442],[494,448],[490,451],[482,451],[474,449],[466,448],[457,447],[452,441],[448,436]],
+  [[603,428],[602,422],[600,419],[595,416],[590,415],[581,415],[575,418],[569,421],[564,426],[560,431],[557,436],[555,442],[555,447],[558,450],[565,451],[572,450],[580,448],[595,447],[599,441],[602,436]],
+] };
+const EYE_DYED_LIMIT = 1; // % 目の形の中(縁の4pxを除く)で染まってよい割合
+// 新しい染め方は、濃さ100%で色がはっきり出るよう彩度の下限(floor)を上げ、影は明るさ(shade)で残す。
+// floor を付けた子は彩度のばらつきの下限を下げる代わりに、「影なしで染めた時」より明るさの差が残っているかを青と黒で見る
+// (黒は彩度が無いので、前の測り方では黒でのっぺりしても気付けなかった)
+const FLOOR_SPREAD_MIN = 0.03;
+const SHADE_RATIO_MIN = { blue: 1.5, black: 1.15 };
 // 高解像度マスクが必ず効いていてほしいモンスター(元絵が解析サイズより大幅に大きいもの)。
 // MASK_HIRES_BASE_IDSからうっかり外れたときに気付けるよう、ここにも明示しておく
 const EXPECTED = ['Mocchi', 'Ark', 'Ham', 'Zan', 'Undine', 'Yaobikuni', 'Monol'];
@@ -60,7 +77,27 @@ const page = `<!doctype html><meta charset="utf-8">
 <script src="/monster-hero/data/images/images-ally.js"></script>
 <script src="/monster-hero/data/ally-monsters.js"></script>
 <script>
+${DYE_V2 ? 'if(!/off/.test(location.search))window.DYE_V2_OPEN = DYE_V2_OPEN = true;' : ''}
 ${dyeSource}
+window.__skipBoxes = () => Object.fromEntries(Object.entries(MASU_COLOR_REGION_HUES).map(([id, row]) => [id, (row || []).flatMap((def) => (Array.isArray(def) ? def : [def])
+  .flatMap((a) => (a && a.notBbox) ? (Array.isArray(a.notBbox[0]) ? a.notBbox : [a.notBbox]) : []))]));
+window.__hasFloor = (id) => (MASU_COLOR_REGION_DYE[id] || []).some && (MASU_COLOR_REGION_DYE[id] || []).some((x) => x && x.floor);
+// floor と shade を付けた部位ごとに、明るさの差が「つやも影も無しで染めた時」の何倍残っているか
+window.__shadeRatio = async (id, colorId) => {
+  const base = baseMonsterOf(id), art = await load(base.imgUrl), n = art.naturalWidth, h = art.naturalHeight;
+  const grab = (im) => { const c = document.createElement('canvas'); c.width = n; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, n, h); return x.getImageData(0, 0, n, h); };
+  const sd = (d, m) => { let k = 0, a = 0, b = 0; for (let p = 0; p < n * h; p += 3) { if (m[p*4+3] < 200 || d[p*4+3] < 250) continue; const v = (0.299*d[p*4] + 0.587*d[p*4+1] + 0.114*d[p*4+2]) / 255; k++; a += v; b += v * v; } return Math.sqrt(Math.max(0, b / k - (a / k) ** 2)); };
+  const masks = await Promise.resolve(getDyeRegionMasks(id, base.imgUrl)), out = [];
+  for (let i = 0; i < masks.length; i++) {
+    const one = _regionDyeSettingFor(id, i);
+    if (!masks[i] || !((MASU_COLOR_REGION_DYE[id] || [])[i] || {}).floor) continue;
+    const m = grab(await load(masks[i])).data;
+    const dyed = grab(await load(await Promise.resolve(getRecoloredImage(base.imgUrl, colorId, id, i)))).data;
+    const flat = grab(art); _recolorPixels(flat.data, _resolveColorTarget(colorId), false, one.sat, null, 0);
+    out.push({ part: i + 1, ratio: +(sd(dyed, m) / Math.max(1e-6, sd(flat.data, m))).toFixed(2) });
+  }
+  return out;
+};
 window.__targets = () => Object.keys(MASK_HIRES_BASE_IDS);
 // 案の段階のモンスター(UPCOMING_MONSTER_DRAFTS)は、本体より先に染色マスクと染め方だけ入る(2026-10-05 ゴースト)
 const baseMonsterOf = (id) => ALL_PLAYER_MONSTERS[id] || ((typeof UPCOMING_MONSTER_DRAFTS !== 'undefined' && UPCOMING_MONSTER_DRAFTS) || {})[id];
@@ -126,7 +163,7 @@ window.__glossSpread = async (id) => {
 };
 window.__analysisSize = () => MASK_ANALYSIS_MAX_SIZE;
 const load = (url) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
-window.__measure = async (id, colors) => {
+window.__measure = async (id, colors, skipBoxes, shapes) => {
   const base = baseMonsterOf(id);
   const t0 = performance.now();
   const masks = await Promise.resolve(getDyeRegionMasks(id, base.imgUrl));
@@ -153,8 +190,16 @@ window.__measure = async (id, colors) => {
     for (let p = 0; p < n * nh; p++) sum[p] = Math.min(255, sum[p] + md[p * 4 + 3]);
   }
   // 部位定義の notBbox は「肌・目なので狙って染めない」と宣言した範囲なので、塗り残しに数えない
-  const skip = (MASU_COLOR_REGION_HUES[id] || []).flatMap((def) => (Array.isArray(def) ? def : [def])
-    .flatMap((a) => (a && a.notBbox) ? (Array.isArray(a.notBbox[0]) ? a.notBbox : [a.notBbox]) : []));
+  const skip = skipBoxes || [];
+  const eye = new Uint8Array(n * nh); let eyeAll = 0, eyeDyed = 0;
+  if (shapes) {
+    const draw = (grow) => { const c = document.createElement('canvas'); c.width = n; c.height = nh; const x = c.getContext('2d');
+      x.fillStyle = '#f00'; x.strokeStyle = '#f00'; x.lineWidth = Math.abs(grow) * 2; x.lineJoin = 'round';
+      for (const s of shapes) { x.globalCompositeOperation = 'source-over'; x.beginPath(); s.forEach(([a, b]) => x.lineTo(a, b)); x.closePath(); x.fill(); if (grow < 0) x.globalCompositeOperation = 'destination-out'; x.stroke(); }
+      return x.getImageData(0, 0, n, nh).data; };
+    const out = draw(2), inn = draw(-4);
+    for (let p = 0; p < n * nh; p++) { if (out[p*4+3] > 127) eye[p] = 1; if (inn[p*4+3] > 127) { eyeAll++; if (sum[p] >= 32) eyeDyed++; } }
+  }
   const isSkipped = (x, y) => skip.some(([x0, y0, x1, y1]) => {
     const nx = x / n, ny = y / nh;
     return nx >= x0 && nx <= x1 && ny >= y0 && ny <= y1;
@@ -165,7 +210,7 @@ window.__measure = async (id, colors) => {
   for (let y = 0; y < nh; y++) for (let x = 0; x < n; x++) {
     const p = y * n + x;
     if (!on[p]) continue;
-    if (skip.length && isSkipped(x, y)) continue;
+    if ((skip.length && isSkipped(x, y)) || eye[p]) continue;
     // 数えるのは「色が付いている画素」だけ。白いハイライトや黒い輪郭線は
     // もともと染めない部分なので、塗り残しとして数えると意味がなくなる
     const r = ad[p*4], g = ad[p*4+1], b2 = ad[p*4+2];
@@ -177,7 +222,7 @@ window.__measure = async (id, colors) => {
     inner++;
     if (sum[p] < 32) innerBare++;
   }
-  return { ms, n, maskSizes, rim, rimBare, inner, innerBare,
+  return { ms, n, eyeDyedRatio: eyeAll ? +(eyeDyed / eyeAll * 100).toFixed(2) : null, maskSizes, rim, rimBare, inner, innerBare,
     rimBareRatio: +(rimBare / Math.max(1, rim) * 100).toFixed(2),
     innerBareRatio: +(innerBare / Math.max(1, inner) * 100).toFixed(2) };
 };
@@ -185,7 +230,7 @@ window.__measure = async (id, colors) => {
 
 const MIME = { '.js': 'text/javascript', '.html': 'text/html' };
 const server = http.createServer((req, res) => {
-  if (req.url === '/harness.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(page); return; }
+  if (req.url.split('?')[0] === '/harness.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(page); return; }
   const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
   const file = path.join(root, rel);
   if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
@@ -200,6 +245,11 @@ const server = http.createServer((req, res) => {
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const problems = [];
   try {
+    // 「染めない」範囲は、印が切の時の表から読む
+    const offTab = await browser.newPage();
+    await offTab.goto('http://localhost:8982/harness.html?off', { waitUntil: 'load' });
+    const skipBoxes = await offTab.evaluate(() => window.__skipBoxes());
+    await offTab.close();
     const tab = await browser.newPage();
     const errs = [];
     tab.on('pageerror', e => errs.push(String(e)));
@@ -217,8 +267,15 @@ const server = http.createServer((req, res) => {
       const g = await tab.evaluate((i) => window.__glossSpread(i), id);
       if (!g || g.error) { problems.push(`${id}: 染め上がりを測れませんでした（${(g && g.error) || '不明'}）`); continue; }
       console.log(`${id.padEnd(8)} 染め上がりの彩度 平均 ${g.mean} / ばらつき ${g.sd}`);
-      if (g.sd < GLOSS_SPREAD_MIN) {
-        problems.push(`${id}: 染め上がりの彩度のばらつきが ${g.sd} (下限 ${GLOSS_SPREAD_MIN})。元の陰影が消えてのっぺりした塗りになっています`);
+      const spreadMin = (await tab.evaluate((i) => window.__hasFloor(i), id)) ? FLOOR_SPREAD_MIN : GLOSS_SPREAD_MIN;
+      if (spreadMin !== GLOSS_SPREAD_MIN) for (const [color, min] of Object.entries(SHADE_RATIO_MIN)) {
+        const rows = await tab.evaluate(([i, c]) => window.__shadeRatio(i, c), [id, color]);
+        if (!rows.length) problems.push(`${id}: ${color} の影の残りを、1部位も測れませんでした`);
+        console.log(`${id.padEnd(8)} ${color} の影の残り(影なしの何倍か) ${rows.map((x) => `染色${x.part} ${x.ratio}`).join(' / ')}`);
+        rows.filter((x) => !(x.ratio >= min)).forEach((x) => problems.push(`${id}: 染色${x.part}を ${color} で染めた時の影が、影なしの ${x.ratio} 倍しかありません(下限 ${min})。のっぺりした塗りになっています`));
+      }
+      if (g.sd < spreadMin) {
+        problems.push(`${id}: 染め上がりの彩度のばらつきが ${g.sd} (下限 ${spreadMin})。元の陰影が消えてのっぺりした塗りになっています`);
       }
     }
     // 部位ごとに色がちゃんと入るか(白い部位が染まらないまま残っていないか)
@@ -233,7 +290,7 @@ const server = http.createServer((req, res) => {
       });
     }
     for (const id of targets) {
-      const r = await tab.evaluate(([i, c]) => window.__measure(i, c), [id, COLORS]);
+      const r = await tab.evaluate(([i, c, s, e]) => window.__measure(i, c, s, e), [id, COLORS, skipBoxes[id], DYE_V2 ? EYE_SHAPES[id] : null]);
       if (!r || r.error) { problems.push(`${id}: ${(r && r.error) || '計測できませんでした'}`); continue; }
       console.log(`${id.padEnd(8)} 元絵 ${r.n}px / マスク ${r.maskSizes.join(',')}px / 生成 ${r.ms}ms / 輪郭の塗り残し ${r.rimBareRatio}% / 内側の塗り残し ${r.innerBareRatio}%`);
       if (r.maskSizes.some(s => s > 0 && s <= analysisSize)) {
@@ -241,6 +298,10 @@ const server = http.createServer((req, res) => {
       }
       if (r.rimBareRatio > RIM_BARE_LIMIT) {
         problems.push(`${id}: 輪郭の塗り残しが ${r.rimBareRatio}% (上限 ${RIM_BARE_LIMIT}%)。染めても元の色の縁が残ります`);
+      }
+      if (r.eyeDyedRatio !== null) {
+        console.log(`${id.padEnd(8)} 目の中の染まり ${r.eyeDyedRatio}%`);
+        if (r.eyeDyedRatio > EYE_DYED_LIMIT) problems.push(`${id}: 染めないはずの目の中が ${r.eyeDyedRatio}% 染まっています (上限 ${EYE_DYED_LIMIT}%)`);
       }
       const innerLimit = INNER_BARE_LIMIT_BY_ID[id] ?? INNER_BARE_LIMIT;
       if (r.innerBareRatio > innerLimit) {

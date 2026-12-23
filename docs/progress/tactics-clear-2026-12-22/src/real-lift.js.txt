@@ -1,0 +1,7 @@
+process.chdir('/home/user/monhero');const {openTacticsBattle}=require('/home/user/monhero/tools/battle/lib/tactics-battle-page');
+const O='/tmp/claude-0/s/028030752026/scratchpad/lift/';
+(async()=>{await Promise.all([[320,568],[390,844]].map(async([w,h])=>{const r=await openTacticsBattle({root:'/home/user/monhero',port:9500+w,viewport:{width:w,height:h},mobile:true});const{page,close}=r;await page.waitForTimeout(1500);await page.locator('[aria-label="この案内を閉じる"]').first().click({timeout:800}).catch(()=>{});
+ await page.locator('[data-hand-card="4"]').click({force:true});await page.waitForTimeout(1000);
+ const m=()=>page.evaluate(()=>{const a=document.querySelector('[data-battle-action]').getBoundingClientRect(),q=document.querySelector('[data-hand-card="4"]').getBoundingClientRect();return{ov:+(a.bottom-q.top).toFixed(2),top:a.top,dpr:devicePixelRatio,t:getComputedStyle(document.querySelector('[data-hand-card="4"]')).transform}});
+ const shot=async k=>{const x=await m();console.log(w,k,JSON.stringify(x));await page.screenshot({path:O+w+k+'.png'});};
+ await shot('new');await page.addStyleTag({content:'html body [data-hand-card="4"][data-hand-card]{--tw-translate-y:-0.375rem!important}'});await page.waitForTimeout(700);await shot('old');await close()}))})();

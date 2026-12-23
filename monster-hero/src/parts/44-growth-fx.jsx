@@ -38,6 +38,16 @@ const GROWTH_FX_HOLD_SHEET_SELECTOR = '[data-assistant-chat],[data-life-quick-ru
 // 裏クイックをどこでも回しているあいだ(右下の帯 data-quick-anywhere がある)は、Lvアップの全面は HOME でだけ出し、ほかの画面では貯めておく
 //   (2026-11-11 社長「ホームにいなくても出るときがある」。HOME へ戻ったときにまとめて出す)
 const GROWTH_FX_HOLD_LEVEL_OFF_HOME_SELECTOR = '[data-quick-anywhere]';
+// 新しい儀式の画面(.mh-rite)が出ているあいだは、Lvアップの全面を貯めておき、閉じたら出す(2026-12-23)。
+//   寄付や合体でちょうど仲良し度のLvが上がると、儀式の上に全面がかぶさり、音も2本重なって、儀式を押せなくなっていた。
+//   仲良し度を足すのは儀式が画面に出る少し前なので、上がった直後の GROWTH_FX_RITE_WAIT_MS も待つ。前の見た目には .mh-rite が無いので何も変わらない
+const GROWTH_FX_RITE_SCREENS = Object.freeze(new Set(['MASU_FUSION', 'MASU_DONATION', 'MASU_OFFERING', 'MASU_REBIRTH', 'MASU_REGENERATION',
+  'MASU_REGENERATION_DETAIL', 'MASU_REINCARNATE', 'MASU_SOUL_RANK', 'MASU_TRANSCENDENCE']));
+const GROWTH_FX_RITE_WAIT_MS = 900;
+const growthFxRiteHold = (screen) => {
+  if (!GROWTH_FX_RITE_SCREENS.has(screen) || typeof document === 'undefined' || typeof homeRefreshOn !== 'function' || !homeRefreshOn()) return false;
+  return !!document.querySelector('.mh-rite') || GROWTH_FX_STORE.sheets.some(s => s.tier === 'level' && Date.now() - s.born < GROWTH_FX_RITE_WAIT_MS);
+};
 // モンヒロサクセスを開いているあいだの目印。サクセスは HOME の上に開く作りで gameState は HOME のままなので、
 //   画面の名前だけでは「ホームにいる」ことになってしまう。裏周回ぶんの Lvアップをサクセスへ割り込ませないために、
 //   サクセスが開いているあいだは「ホームにいる」と数えない(2026-11-17 社長「裏周回で上がったやつをホーム以外で出さないでほしい」)
@@ -85,7 +95,7 @@ const growthFxPush = (ev) => {
     if (prev && Array.isArray(prev.sessionUps) && Array.isArray(ev.sessionUps)) Object.assign(prev, growthFxSessionSheet([...prev.sessionUps, ...ev.sessionUps]), { tier, key: mergeKey });
     else if (prev) Object.assign(prev, { ...ev, tier, key: mergeKey, levelFrom: prev.levelFrom, gains: [...(prev.gains || []), ...(ev.gains || [])] });
     else {
-      sheets.push({ ...ev, tier, key: mergeKey, id: ++GROWTH_FX_STORE.seq, inLife: typeof ASSISTANT_LIFE_STORE !== 'undefined' && !!ASSISTANT_LIFE_STORE.state.open }); // inLife … 助手ライフの中で上がった(音だけ替える・44-reward-fx.jsx)
+      sheets.push({ ...ev, tier, key: mergeKey, id: ++GROWTH_FX_STORE.seq, born: Date.now(), inLife: typeof ASSISTANT_LIFE_STORE !== 'undefined' && !!ASSISTANT_LIFE_STORE.state.open }); // inLife … 助手ライフの中で上がった(音だけ替える・44-reward-fx.jsx)
       if (sheets.length > GROWTH_FX_QUEUE_MAX) sheets.splice(0, sheets.length - GROWTH_FX_QUEUE_MAX);
     }
   }
@@ -414,7 +424,7 @@ const ensureGrowthFxCss = () => {
 const growthFxVisible = (screen, domHold = {}) => {
   const all = GROWTH_FX_CALM_SCREENS.has(screen) && !domHold.all;
   const sheet = all && !domHold.sheet;
-  return { all, sheet, level: sheet && !(domHold.quickAnywhere && screen !== 'HOME') };
+  return { all, sheet, level: sheet && !domHold.rite && !(domHold.quickAnywhere && screen !== 'HOME') };
 };
 // 軽さ: 端末の「動きを減らす」と最軽量は minimal、標準・軽めは reduced、豪華は full
 const growthFxLevelOf = (load) => {
@@ -748,7 +758,7 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
 // 60-app.jsx に1つだけ置く。screen … いまの gameState / load … バトル設定「画面の軽さ」
 const GrowthFxLayer = ({ screen, load }) => {
   const [, setTick] = useState(0);
-  const [domHold, setDomHold] = useState({ all: false, sheet: false, quickAnywhere: false, monsuc: false });
+  const [domHold, setDomHold] = useState({ all: false, sheet: false, quickAnywhere: false, monsuc: false, rite: false });
   useEffect(() => { ensureGrowthFxCss(); return growthFxSubscribe(() => setTick(t => t + 1)); }, []);
   const small = GROWTH_FX_STORE.small, sheets = GROWTH_FX_STORE.sheets;
   const pending = small.length + sheets.length;
@@ -760,14 +770,15 @@ const GrowthFxLayer = ({ screen, load }) => {
       const sheet = all || !!document.querySelector(GROWTH_FX_HOLD_SHEET_SELECTOR);
       const quickAnywhere = !!document.querySelector(GROWTH_FX_HOLD_LEVEL_OFF_HOME_SELECTOR);
       const monsuc = !!document.querySelector(GROWTH_FX_MONSUC_SELECTOR);
-      setDomHold(prev => (prev.all === all && prev.sheet === sheet && prev.quickAnywhere === quickAnywhere && prev.monsuc === monsuc ? prev : { all, sheet, quickAnywhere, monsuc }));
+      const rite = growthFxRiteHold(screen); // 変わったら描き直して、待たせた札を出す
+      setDomHold(prev => (prev.all === all && prev.sheet === sheet && prev.quickAnywhere === quickAnywhere && prev.monsuc === monsuc && prev.rite === rite ? prev : { all, sheet, quickAnywhere, monsuc, rite }));
     };
     check();
     const t = setInterval(check, 600);
     return () => clearInterval(t);
-  }, [pending > 0]);
+  }, [pending > 0, screen]);
   if (!pending) return null;
-  const vis = growthFxVisible(screen, domHold);
+  const vis = growthFxVisible(screen, { ...domHold, rite: growthFxRiteHold(screen) }); // 儀式は、上がったその場の描画から待たせる
   const holdAll = !vis.all;
   const level = growthFxLevelOf(load);
   // ホームそのものを見ているか(サクセスが HOME の上に開いているあいだは、ホームにいるとは数えない)

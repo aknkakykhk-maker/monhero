@@ -1,0 +1,128 @@
+const fs=require('fs'),path=require('path');const S='/tmp/claude-0/s/439259905852/scratchpad';
+const G=new Function(fs.readFileSync(S+'/marks.js','utf8')+';return GAME_MARKS')();
+const I='http://localhost:8999/monster-hero/images/',X='http://localhost:8999/x/';
+const mk=(id,s=16,c)=>`<svg class="mk" width="${s}" height="${s}" viewBox="0 0 24 24" style="color:${c||G[id][1]}">${G[id][2]}</svg>`;
+const R=['零','近','中','遠'],RC=['#d6433a','#c98f1c','#2f9c6a','#3f7fd6'];
+const M=n=>I+'monster-battle/'+n+'.png',T=n=>I+'monster-thumbs/'+n+'.png',B=n=>I+'breeder-icons/'+n+'.png',C=n=>I+'ui/battle-cards/'+n+'.webp';
+const c=(name,cost,col,img,kind,scope,block)=>({name,cost,col,img,kind,scope,block,sw:kind==='攻撃'&&col!=='purple'});
+const D={
+mid:{wave:'WAVE 6/10',turn:'4/20',e:{n:'ドクドク',img:I+'enemies/dokudoku.png',d:3,hp:15050,mx:23000,up:1,dn:1},it:{k:'間合い攻撃',mk:'attack',n:'投げキッス',t:[0],dmg:[268],to:'モッチー'},pb:6,
+ u:[['モッチー','mocchi',964,964,187,187,'on2',1,50],['ゴーレム','golem',618,618,44,72,'onW',1,4],['ピクシー','pixie',257,257,47,175,2,0,41],['スエゾー','suezo',515,515,38,123,'on2',1,5]],
+ c:[c('合掌',68,'gold',T('golem'),'攻撃','','ゴーレム|⚡24不足'),c('モッチ砲',44,'gold',T('mocchi'),'攻撃'),c('ハイガード',0,'green',C('guard-2'),'守り','1体'),c('もんた',16,'red',C('atk-1'),'攻撃'),c('みゃるの薬',20,'purple',B('myaru'),'支援','1体')]},
+boss:{wave:'WAVE 10/10',turn:'2/20',ex:1,moo:1,e:{n:'覚醒ムー',img:I+'enemies/awakened-moo.png',d:2,hp:1747872,mx:1750000,up:1,dn:1},it:{k:'間合い攻撃',mk:'attack',n:'ドラゴンパンチ',t:[1],dmg:[9800],to:'ゴーレム'},pb:2,
+ u:[['モッチー','mocchi',936,936,182,182,'on4',1,28],['ゴーレム','golem',600,600,38,70,'onW',1,13],['ピクシー','pixie',250,250,30,170,'on2',1,44],['スエゾー','suezo',500,500,36,120,'on4',1,15]],
+ c:[c('合掌',102,'gold',T('golem'),'攻撃','','ゴーレム|⚡64不足'),c('近距離撃',30,'blue',C('range-1'),'攻撃'),c('サイコキネシス',72,'gold',T('suezo'),'攻撃','','スエゾー|⚡36不足'),c('あつの挑発',30,'purple',B('atsu'),'攻撃'),c('バン',63,'gold',T('pixie'),'攻撃')]},
+bossL:{wave:'WAVE 10/10',turn:'2/20',ex:1,moo:1,e:{n:'覚醒ムー',img:I+'enemies/awakened-moo.png',d:3,hp:1749181,mx:1750000,up:1,dn:1},it:{k:'全体必殺技',mk:'fire',n:'アポカリプス',t:[0,1,2,3],dmg:[46184,59412,58950,58580],to:'全員'},pb:3,
+ u:[['モッチー','mocchi',936,936,179,182,'on4',1,46],['ゴーレム','golem',600,600,38,70,'onW',1,14],['ピクシー','pixie',250,250,63,170,'on2',1,21],['スエゾー','suezo',500,500,36,120,'on4',1,19]],
+ c:[c('みゅあの愛',30,'purple',B('mua'),'回復','全員'),c('バン',63,'gold',T('pixie'),'攻撃'),c('みゃるの薬',30,'purple',B('myaru'),'支援','1体'),c('合掌',102,'gold',T('golem'),'攻撃','','ゴーレム|⚡64不足'),c('もんた',24,'red',C('atk-1'),'攻撃')]},
+raid:{wave:'レイドバトル',turn:'4/20',raid:1,e:{n:'黒いサンタ・罰',img:I+'enemies/santa-black.png',d:1,hp:39995220,mx:40000000,up:2,dn:0},it:{k:'貫通技の準備',mk:'warn',n:'超暗けいの構え',t:[],dmg:[],to:'次のターンに貫通技',prep:1},pb:6,
+ u:[['モッチー','mocchi',832,873,111,169,2,0,26],['スエゾー','suezo',578,606,131,144,2,0,17],['ピクシー','pixie',288,302,119,204,2,0,57],['ミーア','mia',65,363,171,217,2,0,0,1]],
+ c:[c('ハイガード',0,'green',C('guard-2'),'守り','1体'),c('ハイガード',0,'green',C('guard-2'),'守り','1体'),c('ギガサンダー',62,'gold',T('mia'),'攻撃','','ミーア|ダウン中'),c('中距離撃',20,'blue',C('range-2'),'攻撃'),c('遠距離撃',20,'blue',C('range-3'),'攻撃')]}};
+const GOLD='linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8) border-box',IRON='linear-gradient(#a3a29b,#4c4843) border-box';
+const st=(col,x=0,y=0,rim=GOLD)=>`linear-gradient(180deg,#ffffff38,#fff0 24%,#0000 58%,#00000061) padding-box,url(${X}stone.webp) ${x}px ${y}px/240px padding-box,linear-gradient(${col},${col}) padding-box,${rim}`;
+const KC={gold:'#b98a2c',red:'#a8443a',blue:'#3f6794',green:'#3f7a57',purple:'#6d5590'};
+const css=`*{box-sizing:border-box;margin:0}body{font-family:Inter,"Noto Sans JP","Noto Sans CJK JP",sans-serif;font-weight:900;color:#fff6e2;background:#120c0b}
+.scr{position:relative;overflow:hidden;width:var(--w);height:var(--h);display:flex;flex-direction:column;background:linear-gradient(#1d141299,#120c0be0),url(${X}stone.webp) 0 0/240px,#291b18}
+.mk path,.mk circle,.mk rect{position:static}
+.mk{display:inline-block;vertical-align:middle;fill:currentColor;stroke:#1a120f;stroke-width:1.1;flex:none}.mk .d{fill:none;stroke:#1a120f;stroke-width:1.6}.mk .w{stroke-width:3}.mk .k{fill:#1a120f}.mk .s{position:static;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.top{height:42px;flex:none;display:flex;align-items:center;gap:6px;padding:0 6px;background:${st('#4a2b25',40,10,'#0000')};border-bottom:2px solid #e0ad45}
+.tb{border:2px solid transparent;background:${st('#587568',150,40)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;text-shadow:0 -1px 1px #000c}
+.top .tb{height:32px;padding:0 9px;font-size:12px}.top .sp{flex:1}
+.top .tn{font-size:11px;color:#d9c9b4}.top .tn b{font-size:16px;color:#fff6e2}
+.foe{flex:none;padding:4px 10px 5px;background:#160e0df2;position:relative;z-index:3}
+.r1{display:flex;align-items:center;gap:6px;height:22px;white-space:nowrap}.r1 .nm{font-size:15px}.r1 .hp{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums}.r1 .hp small{font-size:10px;color:#bda999}
+.fx{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 6px;border-radius:6px;background:#0b0706;box-shadow:0 0 0 1px #6b5a50;font-size:11px}.up{color:#ff9c86}.dn{color:#8fe0b4}.gd{color:#8fe0b4}
+.bar{position:relative;height:10px;border-radius:4px;background:#050302;box-shadow:0 0 0 1px #7b685c;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;display:block}.bar .lo{background:repeating-linear-gradient(115deg,#ff5a45 0 3px,#5a0f08 3px 6px)}
+.int{display:flex;align-items:center;gap:8px;height:var(--ih,48px);margin-top:5px;padding:0 10px 0 6px;border:2px solid transparent;border-radius:10px;background:linear-gradient(#4a120d,#330b08) padding-box,linear-gradient(#ff8a70,#b8321f) border-box;box-shadow:0 0 0 1px #000,0 3px 6px #0009;position:relative;white-space:nowrap}
+.int.prep{background:linear-gradient(#4a320b,#2f1f06) padding-box,linear-gradient(#ffd27a,#a86f14) border-box}
+.int .ic{width:34px;height:34px;border-radius:50%;background:#0006;display:flex;align-items:center;justify-content:center;flex:none}.int .tx{min-width:0;flex:1;line-height:1.2}.int .tx b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis}.int .tx small{font-size:11px;color:#ffd9c9}
+.int .dm{font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-align:right}.int .dm small{display:block;font-size:10px;color:#ffc4b3;line-height:1.1}
+.raid{display:flex;gap:6px;margin-top:5px;font-size:11px}.raid>div{flex:1;display:flex;align-items:center;justify-content:space-between;height:24px;padding:0 8px;border-radius:6px;background:#0b0706;box-shadow:0 0 0 1px #6b5a50}.raid b{font-size:13px}
+.stg{flex:1;min-height:0;position:relative;overflow:hidden;background:linear-gradient(#120b0a55,#120b0a22 40%,#120b0acc),url(${X}arena.webp) 50% 55%/cover}
+.stg.moo,.stg.rd{background:radial-gradient(60% 70% at 50% 55%,#6b2f8f99,#0000),linear-gradient(#120b0a88,#120b0acc),url(${X}arena.webp) 50% 55%/cover}
+.stg>.ei{position:absolute;left:50%;top:50%;height:74%;transform:translate(-50%,-52%);filter:drop-shadow(0 8px 5px #000a)}.stg.moo>.ei{height:170%;transform:translate(-50%,-49%)}.stg.rd>.ei{height:100%}
+.inv{position:absolute;left:8px;bottom:8px;width:52px;height:44px;flex-direction:column;gap:0!important;font-size:10px}
+.pb{position:absolute;right:8px;bottom:8px;height:44px;padding:0 9px;font-size:11px}.pb b{font-size:14px;color:#8fe0b4}
+.rng{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:3px;padding:3px;border-radius:8px;background:#0b0706d9;box-shadow:0 0 0 1px #6b5a50}.rng span{width:30px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#8d7c70}.rng .on{width:52px;gap:3px;background:var(--c);color:#fff;box-shadow:0 0 0 2px #ffe08a}.rng img{height:20px;max-width:22px;object-fit:contain}
+.bd{flex:none;display:grid;gap:7px;padding:7px 8px;position:relative;z-index:2}
+.tg{width:20px;height:20px;border-radius:5px;background:var(--c);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;box-shadow:inset 0 0 0 1px #fff5}
+.un{position:relative;border:2px solid transparent;border-radius:11px;background:linear-gradient(#1b1311,#241815) padding-box,${IRON};box-shadow:0 0 0 1px #0a0d0c;overflow:visible}
+.un.aim{background:linear-gradient(#3a120d,#2a0f0b) padding-box,linear-gradient(#ff5a45,#ff5a45) border-box;box-shadow:0 0 0 2px #ff5a45}
+.un.can{background:linear-gradient(#33290f,#241d0b) padding-box,${GOLD};box-shadow:0 0 0 2px #ffe08a}
+.un .art{object-fit:contain;filter:drop-shadow(0 3px 2px #000a)}.un.dw .art{filter:grayscale(1) brightness(.4)}
+.un .nn{font-size:13px;white-space:nowrap}
+.n1{font-size:19px;line-height:1;font-variant-numeric:tabular-nums}.n2{font-size:15px;line-height:1;font-variant-numeric:tabular-nums;color:#ffd96a}.n1 small,.n2 small{font-size:10px;color:#a89688}
+.hit{display:inline-flex;align-items:center;gap:2px;height:22px;padding:0 6px;border-radius:6px;background:#d92f1d;font-size:15px;box-shadow:0 0 0 1px #000,0 2px 3px #0009;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hit.dead{background:#fff;color:#b01505}.hit.go{background:#f0c04a;color:#2f1b02}
+.exx{height:20px;padding:0 6px;border-radius:6px;font-size:11px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.exx.can{border:0;background:linear-gradient(#f6d77e,#c9902e);color:#2f1b02;box-shadow:0 0 0 1px #000,0 2px 0 #6b430f}.exx.on{background:#0f3a28;color:#a7f3d0;box-shadow:0 0 0 1px #34a878}
+.act{flex:none;display:flex;gap:7px;align-items:center;padding:4px 8px 6px}.act .tb{height:44px;font-size:12px;padding:0 10px}.act .go{flex:1;height:48px;border-radius:12px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.go.no{background:#2e2927;color:#a99d95;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4d4541;font-size:14px}.go.yes{border:3px solid transparent;background:${st('#e2b048',20,70)};color:#2f1b02;text-shadow:0 1px 0 #fff6;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #6b430f}
+.dots{display:flex;gap:4px}.dots i{width:11px;height:15px;border-radius:3px;background:#0b0706;box-shadow:0 0 0 1.5px #8d7c70}.dots i.f{background:#ffd257;box-shadow:0 0 0 1.5px #3a2208}
+.hd{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:4px 6px 8px}
+.cd{position:relative;text-align:center}.cd .cs{position:absolute;left:-2px;top:-3px;z-index:3;min-width:28px;height:24px;padding:0 5px;border-radius:12px;background:#1d1408;box-shadow:0 0 0 2px #e0ad45;font-size:14px;display:flex;align-items:center;justify-content:center;color:#ffe9a0}
+.cd .nm{line-height:1.12;word-break:keep-all}.cd .ft{white-space:nowrap}
+/* A の札: いまの枠の絵のまま */
+.A .cd{height:var(--ch)}.A .cd .fr{position:absolute;inset:-3px -4px;width:calc(100% + 8px);height:calc(100% + 6px)}.A .cd .im{position:absolute;left:50%;top:8%;width:var(--ci);height:var(--ci);transform:translateX(-50%);object-fit:contain;border-radius:50%}
+.A .cd .nm{position:absolute;left:3px;right:3px;top:41%;height:31%;display:flex;align-items:center;justify-content:center;font-size:var(--cn);text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+.A .cd .ft{position:absolute;left:6px;right:6px;bottom:5%;height:22%;display:flex;align-items:center;justify-content:center;gap:2px;font-size:12px;text-shadow:0 0 3px #000,0 1px 2px #000}
+.cd.off .fr,.cd.off .im{filter:grayscale(1) brightness(.5)}.cd.off .nm{color:#b8aca3}.cd .why{position:absolute;z-index:4;left:1px;right:1px;padding:3px 1px;border-radius:6px;background:#2b2624;box-shadow:0 0 0 1px #8d7c70;color:#ffd9a0;font-size:11px;line-height:1.2}
+.A .cd .why{bottom:4%}.cd.sel{transform:translateY(-10px)}.A .cd.sel{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 5px #ffe08a)}
+/* B の札: 石の札 */
+.B .cd{height:var(--ch);border:2px solid transparent;border-radius:11px;box-shadow:0 0 0 1px #0a0d0c,0 4px 0 1px #2a1c12;display:flex;flex-direction:column;align-items:center;padding:4px 3px 3px;overflow:visible}
+.B .cd .im{width:var(--ci);height:var(--ci);object-fit:contain;filter:drop-shadow(0 2px 2px #000a);margin-top:2px}.B .cd .nm{flex:1;display:flex;align-items:center;justify-content:center;font-size:var(--cn);text-shadow:0 1px 2px #000,0 0 3px #000}
+.B .cd .ft{width:100%;height:28px;border-radius:7px;background:#0b0706cc;display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px}.B .cd .ft.sw{background:linear-gradient(#5a4c42,#35291f);box-shadow:inset 0 0 0 1px #c9b49a,0 2px 0 #0008}
+.B .cd.off{background:#2b2624!important;box-shadow:inset 0 0 0 1.5px #4d4541}.B .cd.off .im{filter:grayscale(1) brightness(.6)}.B .cd .why{position:static;width:100%}.B .cd.sel{box-shadow:0 0 0 3px #ffe08a,0 4px 0 3px #6b430f}
+/* 味方 A */
+.A .bd.g2{grid-template-columns:1fr 1fr}.A .g2 .un{height:var(--uh);padding:4px 7px 4px 4px;display:grid;grid-template-columns:var(--ua) 1fr;gap:6px}.A .g2 .art{width:100%;height:100%;min-height:0;max-height:calc(var(--uh) - 12px)}
+.A .g2 .rt{display:flex;flex-direction:column;min-width:0;justify-content:space-between}.hrow{display:flex;align-items:center;gap:4px;white-space:nowrap}.hrow .r{margin-left:auto}
+.ln{display:flex;align-items:baseline;justify-content:space-between;white-space:nowrap}.ln em{font-style:normal;font-size:10px;color:#cbb9a8}.ln+.bar{margin-top:2px}.bar.h{height:8px}.bar.g{height:5px}
+.A .g2 .hit{position:absolute;left:-3px;bottom:3px;z-index:2}.A .g2 .exx{position:absolute;left:-3px;top:-4px;font-size:10px;height:18px;padding:0 5px;z-index:2}.A .g2 .hit.go{bottom:28px}.g4 .hit.go{bottom:21px}.sum{position:absolute;left:50%;transform:translateX(-50%);z-index:4;height:32px;padding:0 14px;border-radius:9px;background:#f0c04a;color:#2f1b02;box-shadow:0 0 0 2px #2f1b02,0 3px 5px #0009;display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap}.sum b{font-size:20px}.lamp{width:11px;height:11px;border-radius:50%;background:#120c0b;box-shadow:0 0 0 1.5px #c9b49a}
+/* 味方 4列(B・横) */
+.bd.g4{grid-template-columns:repeat(4,1fr);gap:5px;padding:0 6px 6px}.g4 .un{padding:3px 5px 5px;display:flex;flex-direction:column;gap:2px;height:var(--uh)}.g4 .top2{position:relative;flex:1;min-height:0;display:flex;justify-content:center}.g4 .art{height:100%;max-width:100%}
+.g4 .exx{position:absolute;right:-3px;top:0;font-size:10px;padding:0 4px;height:18px}.g4 .hit{position:absolute;left:50%;bottom:-1px;transform:translateX(-50%)}.g4 .nn{font-size:11px;text-align:center}.g4 .ttl{display:flex;align-items:center;gap:3px;justify-content:center}.g4 .ln em{display:none}.g4 .ln{justify-content:center}.g4 .n1{font-size:18px}.g4 .n2{font-size:14px}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:0 6px;height:24px;flex:none;position:relative;z-index:2}.rail span{display:flex;align-items:center;justify-content:center;gap:4px;border-radius:8px 8px 0 0;font-size:12px;background:#1b1311;color:#b7a598;box-shadow:inset 0 2px 0 var(--c)}.rail .on{background:var(--c);color:#fff;box-shadow:inset 0 0 0 2px #ffe08a}.rail img{height:19px;max-width:26px;object-fit:contain}
+.B .int{margin:0 6px 9px;z-index:3;flex:none}.ptr{position:absolute;bottom:-10px;width:0;height:0;border:9px solid transparent;border-bottom:0;border-top-color:#d8452f;transform:translateX(-50%)}
+.eye{color:#ffd9a0;font-size:10px;display:inline-flex;align-items:center;gap:2px}
+.tip{position:absolute;z-index:9;left:8px;right:8px;top:6px;height:30px;border-radius:8px;background:#0b0706e6;box-shadow:0 0 0 1px #e0ad45;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px}
+.gl{text-align:center}.cp .gl{display:flex;align-items:center;gap:3px}.cp .gl .bar{flex:1}.cp .g4 .n2{font-size:13px}.cp .g2 .ln small{display:none}.cp .g2 .n1{font-size:18px}.cp .g2 .gw{display:flex;align-items:center;gap:4px}.cp .g2 .gw .ln{gap:2px;margin:0}.cp .g2 .gw .bar{flex:1;margin:0}.cp .g2 .n2{font-size:14px}.cp .g2 .hit{font-size:13px;padding:0 4px}.cp:not(.land) .why{font-size:10px!important;white-space:nowrap;letter-spacing:-.04em}.cp:not(.land) .ft{font-size:11px!important;letter-spacing:-.05em}
+.land{flex-direction:row}.land .L{width:58%;display:flex;flex-direction:column;min-height:0}.land .Rr{flex:1;display:flex;flex-direction:column;border-left:2px solid #6b5a50;background:#120c0b99;justify-content:center;min-width:0}.land .hd{grid-template-columns:repeat(6,1fr)}.land .cd{grid-column:span 2}.land .cd:nth-child(4){grid-column:2/span 2}`;
+const f=n=>n.toLocaleString();
+const ex=(v)=>typeof v==='number'?`<span class="exx can">EX ${v}回</span>`:`<span class="exx on">EX中${v==='onW'?'':' '+v.slice(2)}</span>`;
+const unit=(d,i,sel,col)=>{const [n,img,hp,mx,g,gm,e,fx,hate,dw]=d.u[i];const ti=d.it.t.indexOf(i),dmg=ti>=0?d.it.dmg[ti]:0;const topHate=Math.max(...d.u.map(u=>u[8]));
+ const can=sel!=null&&sel===i;const pct=x=>Math.max(0,Math.min(100,x))+'%';const left=Math.max(0,hp-dmg);
+ const hb=`<div class="bar h"><i style="width:${pct(hp/mx*100)}" class="${dmg?'lo':''}"></i><i style="width:${pct((dw?hp:left)/mx*100)};background:${dw?'#6f8f80':left/mx<.35?'#ff9340':'#58c98a'}"></i></div>`;
+ const gb=`<div class="bar g"><i style="width:${pct(g/gm*100)};background:#ffc83d"></i></div>`;
+ const hit=(can?`<span class="hit go">${mk('attack',13,'#2f1b02')}570</span>`:'')+(dw?`<span class="hit" style="background:#2b2624;color:#a7f3d0;font-size:11px;height:30px;line-height:1.2;text-align:center">ダウン<br>復活83%</span>`:dmg?`<span class="hit ${dmg>=hp?'dead':''}">${mk(dmg>=hp?'warn':'hit',13,dmg>=hp?'#b01505':'#fff')}−${f(dmg)}</span>`:'');
+ const cls=`un ${dmg?'aim':''} ${can&&!dmg?'can':''} ${dw?'dw':''}`;const eye=!dw&&hate===topHate&&!dmg?`<span class="eye" style="position:absolute;z-index:2;background:#0b0706d9;border-radius:5px;padding:2px 4px;${col?'left:50%;bottom:0;transform:translateX(-50%)':'left:4px;bottom:4px'}">${mk('look',13,'#ffd9a0')}${hate}%</span>`:'';
+ if(col)return `<div class="${cls}" style="--c:${RC[i]}"><div class="top2"><img class="art" src="${M(img)}">${ex(e)}${hit}${eye}</div><div class="ttl">${col===2?`<span class="tg" style="width:16px;height:16px;font-size:10px">${R[i]}</span>`:''}<span class="nn">${n}</span></div><div class="ln"><span class="n1">${hp}</span></div>${hb}<div class="gl"><span class="n2">${mk('bolt',11)}${g}</span>${gb}</div></div>`;
+ return `<div class="${cls}" style="--c:${RC[i]}"><img class="art" src="${M(img)}">${ex(e)}${hit}${eye}<div class="rt"><div class="hrow"><span class="tg">${R[i]}</span><span class="nn">${n}</span></div><div><div class="ln"><em>${mk('hp',14)}</em><span class="n1">${hp}<small>/${mx}</small></span></div>${hb}</div><div class="gw"><div class="ln"><em>${mk('bolt',13)}</em><span class="n2">${g}<small>/${gm}</small></span></div>${gb}</div></div></div>`};
+const card=(k,p,i,sel)=>{const s=sel!=null&&i===1;const off=k.block;const nm=k.name==='サイコキネシス'?'サイコ<br>キネシス':k.name.replace('みゃるの薬','みゃる<br>の薬').replace('みゅあの愛','みゅあ<br>の愛').replace('あつの挑発','あつの<br>挑発').replace('ハイガード','ハイ<br>ガード').replace('ギガサンダー','ギガ<br>サンダー');
+ const why=off?`<div class="why">${off.replace('|','<br>')}</div>`:'';const ft=off?'':`<div class="ft ${k.sw?'sw':''}">${k.sw?mk('turn',13):''}${k.kind}${k.scope?'・'+k.scope:''}</div>`;
+ return p==='A'?`<div class="cd ${off?'off':''} ${s?'sel':''}"><img class="fr" src="${C('frame-'+k.col)}"><span class="cs">${k.cost}</span><img class="im" src="${k.img}"><div class="nm">${nm}</div>${ft}${why}</div>`:`<div class="cd ${off?'off':''} ${s?'sel':''}" style="background:${st(KC[k.col],i*50,i*30,IRON)}"><span class="cs">${k.cost}</span><img class="im" src="${k.img}"><div class="nm">${nm}</div>${ft}${why}</div>`};
+const page=(p,d,w,h,sel)=>{const land=w>h,sm=h<=600&&!land;const V=land?(p==='A'?{uh:'134px',ch:'122px',ci:'32px',cn:'13px',ua:'60px'}:{uh:'118px',ch:'138px',ih:'42px',ci:'50px',cn:'14px',ua:'60px'}):sm?(p==='A'?{uh:'72px',ch:'120px',ih:'40px',ci:'34px',cn:'12px',ua:'56px'}:{uh:'120px',ch:'116px',ih:'42px',ci:'36px',cn:'12px',ua:'44px'}):(p==='A'?{uh:'92px',ch:'172px',ci:'44px',cn:'14px',ua:'70px'}:{uh:'168px',ch:'168px',ci:'58px',cn:'14px',ua:'60px'});
+ const it=d.it,E=d.e;
+ const top=`<div class="top"><span class="tb">${d.wave}${d.ex?`<span style="color:#ffb3a3">極限</span>`:''}<span style="font-size:10px">▼</span></span><span class="tn">ターン <b>${d.turn.split('/')[0]}</b>/20</span><span class="sp"></span><span class="tb">×1</span><span class="tb" style="width:36px;padding:0;font-size:18px">≡</span></div>`;
+ const badge=`<span class="fx">${E.up?`<span class="up">▲${E.up}</span>`:''}${E.dn?`<span class="dn">▼${E.dn}</span>`:''}</span>`;
+ const r1=`<div class="r1"><span class="nm">${E.n}</span>${p==='A'?`<span class="tg" style="--c:${RC[E.d]}">${R[E.d]}</span>`:''}${badge}<span class="hp">${f(E.hp)}${sm&&E.mx>1e6?'':`<small> / ${f(E.mx)}</small>`}</span></div><div class="bar"><i style="width:${E.hp/E.mx*100}%;background:linear-gradient(#ff8a70,#d0361f)"></i></div>`;
+ const one=it.dmg.length===1;const int=`<div class="int ${it.prep?'prep':''}"><span class="ic">${mk(it.mk,24,it.prep?'#ffd27a':'#ffb3a3')}</span><span class="tx"><b>${it.n}</b><small>${it.k}${it.prep?'':' ▶ '+it.to}</small></span><span class="dm">${one?`${f(it.dmg[0])}`:it.prep?'<small style="font-size:12px;color:#ffe2a8">次に来る</small>':''}</span>${p==='B'?it.t.map(t=>`<i class="ptr" style="left:${12.5+t*25}%"></i>`).join(''):''}</div>`;
+ const raid=d.raid?`<div class="raid"><div><span>強化</span><b class="gd">+15.8%</b><span>技 1/4 ▶</span></div><div><span>連携</span><b>2/15</b><b style="color:#ffd96a">×1.43</b></div></div>`:'';
+ const inv=`<span class="tb inv">${mk('look',20)}調べる</span>`,pb=`<span class="tb pb">全員 <b>▲${d.pb}</b></span>`;
+ const rng=`<div class="rng">${R.map((x,i)=>`<span class="${i===E.d?'on':''}" style="--c:${RC[i]}">${i===E.d?`<img src="${E.img}">`:''}${x}</span>`).join('')}</div>`;
+ const tip=sel!=null?`<div class="sum" style="bottom:${p==='A'?56:14}px">${mk('attack',15,'#2f1b02')}合計ダメージ<b>570</b>▼</div>`:'';
+ const stg=`<div class="stg ${d.moo?'moo':''} ${d.raid?'rd':''}"><img class="ei" src="${E.img}">${tip}${inv}${p==='A'&&!sm&&!land?rng:''}${pb}</div>`;
+ const n=sel!=null?1:0;const dots=`<span class="dots">${[0,1,2].map(i=>`<i class="${i<n?'f':''}"></i>`).join('')}</span>`;
+ const go=sel!=null?`<span class="go yes">${dots}行動する ▶</span>`:`<span class="go no">${dots}札を選ぶ</span>`;
+ const act=`<div class="act"><span class="tb">${mk('hp',17)}緊急</span><span class="tb"><i class="lamp"></i>AUTO</span>${go}</div>`;
+ const hd=`<div class="hd">${d.c.map((k,i)=>card(k,p,i,sel)).join('')}</div>`;
+ const g4=p==='B'||land;const bd=`<div class="bd ${g4?'g4':'g2'}">${[0,1,2,3].map(i=>unit(d,i,sel,g4?(p==='A'?2:1):0)).join('')}</div>`;
+ const rail=`<div class="rail">${R.map((x,i)=>`<span class="${i===E.d?'on':''}" style="--c:${RC[i]}">${i===E.d?`<img src="${E.img}">敵 `:''}${x}</span>`).join('')}</div>`;
+ const foe=`<div class="foe">${r1}${p==='A'?int:''}${raid}</div>`;
+ const left=p==='A'?top+foe+stg+bd:top+foe+stg+`<div style="height:6px;flex:none"></div>`+int+rail+bd;
+ const right=p==='A'?act+hd:hd+act;
+ return `<!doctype html><meta charset=utf8><style>${css}</style><div class="scr ${p} ${land?'land':''} ${sm||land?'cp':''}" style="--w:${w}px;--h:${h}px;${Object.entries(V).map(([k,v])=>`--${k}:${v}`).join(';')}">${land?`<div class="L">${left}</div><div class="Rr">${right}</div>`:left+right}</div>`};
+module.exports={page,D};
+if(require.main===module)(async()=>{const http=require('http');const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);const p=u.startsWith('/x/')?S+u.slice(2):'/home/user/monhero'+u;if(!fs.existsSync(p)){console.log('無い',u);r.writeHead(404);return r.end()}r.writeHead(200);fs.createReadStream(p).pipe(r)}).listen(8999);
+ const {chromium}=require('/opt/node22/lib/node_modules/playwright');const b=await chromium.launch();const jobs=[];
+ for(const p of['A','B'])for(const [s,w,h,sel,nm] of [['mid',390,844,null,'mid-390'],['mid',320,568,null,'mid-320'],['boss',390,844,null,'boss-390'],['boss',320,568,null,'boss-320'],['bossL',844,390,null,'boss-844'],['raid',390,844,null,'raid-390'],['mid',390,844,0,'pick-390']])jobs.push([p,s,w,h,sel,nm]);
+ await Promise.all(jobs.map(async([p,s,w,h,sel,nm])=>{const pg=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:2});fs.writeFileSync(`${S}/mk/${p}-${nm}.html`,page(p,D[s],w,h,sel));await pg.goto(`http://localhost:8999/x/mk/${p}-${nm}.html`,{waitUntil:'networkidle'});await pg.screenshot({path:`${S}/mk/${p}-${nm}.png`});
+  const bad=await pg.evaluate(()=>{const o=[];document.querySelectorAll('.nm,.nn,.tb,.go,.exx,.hit,.ft,.why,.int b,.int small,.hrow,.ln,.r1,.act,.top').forEach(e=>{const r=e.getBoundingClientRect();if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline')o.push(e.className+':'+e.textContent.slice(0,14)+' '+e.scrollWidth+'>'+e.clientWidth);if(r.right>innerWidth+1||r.bottom>innerHeight+1)o.push('外:'+e.textContent.slice(0,12))});return{o:[...new Set(o)].slice(0,8),stg:Math.round(document.querySelector('.stg').getBoundingClientRect().height),n:[...document.querySelectorAll('.scr *')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).length,small:[...document.querySelectorAll('.scr *')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<10).length}});console.log(p,nm,JSON.stringify(bad));await pg.close()}));await b.close();srv.close()})();
