@@ -32,18 +32,13 @@ const battleFxBoostWhatOf = (act, name) => { const A = BATTLE_FX_BOOST_WHAT.act[
 // 属性の大きな絵を使うのは、名前どおり炎・水・氷・光・闇が起きる技だけ
 const BATTLE_FX_BOOST_WHAT_ELEM = Object.freeze({ fire: 'fire', water: 'water', ice: 'ice', light: 'light', dark: 'dark' });
 const battleFxBoostWhatSets = (k) => { const L = BATTLE_FX_BOOST_ELEM_LOOK[BATTLE_FX_BOOST_WHAT_ELEM[k]]; return L ? ['acts', L.set] : ['acts']; };
-// いまの絵に無い形(手のひら・拳・足のうら・はねた しみ)は、ここで1回だけ描いて面へ送る。白い形に濃いふち
+// いまの絵に無い形(はねた しみ)は、ここで1回だけ描いて面へ送る。白い形に濃いふち
 const battleFxBoostShape = (r, name) => {
   const key = `shape:${name}`, had = r.actorOf(key); if (had) return had;
   const n = 192, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.translate(n / 2, n / 2); g.lineJoin = g.lineCap = 'round';
   const P = new window.Path2D(), pill = (x, y, w, h, a) => { const q = new window.Path2D(); q.roundRect ? q.roundRect(-w / 2, -h, w, h, w / 2) : q.rect(-w / 2, -h, w, h); P.addPath(q, new window.DOMMatrix().translate(x, y).rotate(a)); }, oval = (x, y, a, b, t = 0) => { const q = new window.Path2D(); q.ellipse(0, 0, a, b, 0, 0, 7); P.addPath(q, new window.DOMMatrix().translate(x, y).rotate(t)); };
-  if (name === 'palm') { oval(0, 30, 40, 42); pill(-29, 10, 21, 66, -16); pill(-10, 0, 22, 76, -5); pill(11, 0, 22, 74, 5); pill(31, 10, 20, 62, 15); pill(34, 48, 24, 58, 62); }
-  else if (name === 'foot') { oval(0, 48, 25, 30); oval(-5, 2, 23, 34, 6); oval(-3, -26, 34, 27, -8); oval(-32, -60, 13, 15); oval(-10, -68, 10, 13); oval(9, -65, 9, 12); oval(25, -57, 8, 11); oval(38, -45, 7, 9); }
-  else if (name === 'fist') { for (let i = 0; i < 4; i++) oval(-42 + i * 27, -20 + Math.abs(i - 1.3) * 3, 17, 30); oval(0, 22, 58, 34); pill(-46, 42, 26, 66, 72); }
-  else { for (let i = 0; i < 11; i++) { const a = i * 0.571, d = 34 + ((i * 29) % 17) * 2.4; oval(Math.cos(a) * d * 0.6, Math.sin(a) * d * 0.6, 12, d * 0.62, a * 180 / Math.PI + 90); oval(Math.cos(a + 0.2) * (d + 24), Math.sin(a + 0.2) * (d + 24), 7, 9, a * 57 + 90); } oval(0, 0, 36, 34); }
+  { for (let i = 0; i < 11; i++) { const a = i * 0.571, d = 34 + ((i * 29) % 17) * 2.4; oval(Math.cos(a) * d * 0.6, Math.sin(a) * d * 0.6, 12, d * 0.62, a * 180 / Math.PI + 90); oval(Math.cos(a + 0.2) * (d + 24), Math.sin(a + 0.2) * (d + 24), 7, 9, a * 57 + 90); } oval(0, 0, 36, 34); }
   g.lineWidth = 11; g.strokeStyle = '#2a1408'; g.stroke(P); const F = g.createRadialGradient(-14, -22, 6, 0, 0, 90); F.addColorStop(0, '#ffffff'); F.addColorStop(0.62, '#fff6df'); F.addColorStop(1, '#ffd992'); g.fillStyle = F; g.fill(P);
-  if (name === 'fist') { g.lineWidth = 5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-28 + i * 27, -34); g.lineTo(-28 + i * 27, 4); g.stroke(); } g.beginPath(); g.moveTo(-54, 14); g.lineTo(40, 12); g.stroke(); }
-  if (name === 'palm') { g.lineWidth = 4; g.strokeStyle = '#c98a4a'; g.beginPath(); g.arc(26, 50, 40, 2.6, 4.2); g.stroke(); g.beginPath(); g.moveTo(-28, 22); g.quadraticCurveTo(0, 34, 26, 14); g.stroke(); }
   const sp = r.actor(key, c, n); c.width = c.height = 1; return sp;
 };
 const BFI = {
@@ -54,18 +49,27 @@ const BFI = {
   fit(r, sp, x, y, s, a, rot, add, tint) { if (sp) BFI.pic(r, sp, x, y, s * sp.w / Math.max(sp.w, sp.h), s * sp.h / Math.max(sp.w, sp.h), a, rot, add, tint); },
 };
 const battleFxBoostImpactLen = (lv) => [360, 480, 620, 820][lv];
-const battleFxBoostImpact = (r, q, { x, y, s, elem, what, lv = 1, seed = 1, dir = 1, soft = false }) => { // soft = 続けて2回目の光。白い芯と後ろの光を弱める
+const battleFxBoostImpact = (r, q, { x, y, s, elem, what, lv = 1, seed = 1, dir = 1, soft = false, bare = false }) => { // soft = 続けて2回目の光。白い芯と後ろの光を弱める / bare = 技の部品が自分で当たりを描く時。破片・地面のひび・土ぼこりだけを足す
   const C = (BATTLE_FX_BOOST_ELEM_LOOK[elem] || BATTLE_FX_BOOST_ELEM_LOOK.light).col, len = battleFxBoostImpactLen(lv); if (q < 0 || q > len) return;
   const { rnd, ease, pic, fit } = BFI, k = what.k, A = (n) => r.sprite('acts', n), T = (h) => battleFxBoostTint(h), [c0, c1, c2] = C, v = q / len, S = s * [0.8, 1.05, 1.3, 1.6][lv], pop = ease(q / 110), out = 1 - Math.max(0, (v - 0.4) / 0.6), glow = A('x-nova'), hold = Math.max(0, 1 - Math.max(0, q - 120 - lv * 40) / (170 + lv * 40));
+  // 技に合った物が飛び散って落ちる(余韻)
+  const bitsOut = () => { for (let i = 0, m = [4, 9, 14, 24][lv]; i < m; i++) { const a = rnd(seed + i) * Math.PI * 2, u = v, d = (0.55 + 0.75 * rnd(seed + i * 3)) * S * (0.22 + 0.78 * ease(u * 1.5)); battleFxBoostBit(r, what.bits[i % what.bits.length], i, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.85 - s * 0.25 * Math.sin(Math.min(1, u * 1.3) * Math.PI) + s * 0.9 * u * u, s * (0.11 + 0.13 * rnd(seed + i * 5)) * (1 + lv * 0.12) * (1 - 0.35 * u), Math.min(1, (1 - u) * 2.2), a + (rnd(i) - 0.5) * 9 * u, c1); } };
   const slam = q < 70 ? 1.7 - 0.8 * ease(q / 70) : 0.9 + 0.1 * ease((q - 70) / 90), turn = (rnd(seed) - 0.5) * 0.5;
+  // 体で打つ技(拳・足・手のひらなど)は、属性の色にしない。モンヒロバトルの技と同じ、白くはじける光・放射の筋・輪(社長 12/24「同じクオリティにして」)
+  const hitOnly = ['palm', 'fist', 'foot', 'strike', 'body'].includes(k);
+  if (bare || hitOnly) {
+    if (!bare) { const h2 = Math.max(0, 1 - Math.max(0, q - 50 - lv * 15) / 120); fit(r, A('x-rays'), x, y, S * 1.9, h2, seed * 0.7, 0, 0); fit(r, A('x-star'), x, y, S * 1.05 * (0.75 + 0.35 * pop), h2, seed * 2, 0, 0); fit(r, A('x-star'), x, y, S * 0.7 * (0.75 + 0.35 * pop), h2, seed * 2 + 0.6, 1, T('#ffffff')); const e = ease(q / 340); pic(r, A('x-hoop'), x, y, S * (0.5 + 1.5 * e), S * (0.5 + 1.5 * e), 0.9 * (1 - q / len), 0, 0, 0); }
+    if (lv > 1) fit(r, A('x-crack'), x, y + s * 0.5, S * 1.3 * pop, 0.85 * out, 0, 0, 0);
+    if (lv > 0) for (let i = 0; i < 4 + lv * 2; i++) { const d = i % 2 ? 1 : -1, u = ease(v * 1.3); fit(r, A('x-puff'), x + d * S * (0.25 + (0.35 + 0.12 * i) * u), y + s * (0.48 - 0.1 * u * rnd(seed + i)), S * (0.2 + 0.2 * v), 0.5 * (1 - v), i + v, 0, 0); }
+    bitsOut(); return;
+  }
   // 1. 後ろの光(属性の色)と放射の筋
   if (glow) pic(r, glow, x, y, S * 1.7 * (0.5 + 0.6 * pop), S * 1.7 * (0.5 + 0.6 * pop), (0.42 + 0.08 * lv) * (soft ? 0.5 : 1) * out * out, 0, 1, T(c2));
   if (lv > 0) fit(r, A('x-rays'), x, y, S * (1.1 + 0.9 * ease(q / 260)), 0.85 * Math.max(0, 1 - q / (200 + lv * 60)), seed + q / 900, 1, T(c1));
-  const star = (z, a = 1) => { fit(r, A('x-star'), x, y, S * z * (0.55 + 0.5 * pop), hold * a, seed * 2, 0, 0); fit(r, A('x-star'), x, y, S * z * 0.62 * (0.55 + 0.5 * pop), hold * a, seed * 2 + 0.6, 1, T(c0)); }, stamp = (n, z) => fit(r, battleFxBoostShape(r, n), x, y, S * z * slam, hold, turn, 0, 0), hoops = (n, w, flat = 1) => { for (let i = 0; i < n; i++) { const e = (q - i * 70) / 420; if (e > 0 && e < 1) pic(r, A('x-hoop'), x, y, S * w * (0.3 + 0.9 * ease(e)), S * w * (0.3 + 0.9 * ease(e)) * flat, 0.95 * (1 - e), 0, 1, T(i % 2 ? c0 : c1)); } }, dust = (n, w) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, d = S * w * ease(v * 1.4); fit(r, A('x-puff'), x + Math.cos(a) * d, y + s * 0.3 + Math.sin(a) * d * 0.4, S * (0.28 + 0.2 * v), 0.6 * (1 - v), a, 0, 0); } };
+  const star = (z, a = 1) => { fit(r, A('x-star'), x, y, S * z * (0.55 + 0.5 * pop), hold * a, seed * 2, 0, 0); fit(r, A('x-star'), x, y, S * z * 0.62 * (0.55 + 0.5 * pop), hold * a, seed * 2 + 0.6, 1, T(c0)); }, hoops = (n, w, flat = 1) => { for (let i = 0; i < n; i++) { const e = (q - i * 70) / 420; if (e > 0 && e < 1) pic(r, A('x-hoop'), x, y, S * w * (0.3 + 0.9 * ease(e)), S * w * (0.3 + 0.9 * ease(e)) * flat, 0.95 * (1 - e), 0, 1, T(i % 2 ? c0 : c1)); } }, dust = (n, w) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, d = S * w * ease(v * 1.4); fit(r, A('x-puff'), x + Math.cos(a) * d, y + s * 0.3 + Math.sin(a) * d * 0.4, S * (0.28 + 0.2 * v), 0.6 * (1 - v), a, 0, 0); } };
   // 2. 何が起きる技か
   const E = BATTLE_FX_BOOST_ELEM_LOOK[BATTLE_FX_BOOST_WHAT_ELEM[k]];
   if (E) { const n = Math.min(E.hit.length - 1, Math.floor(q / (90 + lv * 22))), sp = r.sprite(E.set, E.hit[n]); fit(r, sp || A('x-star'), x, y, S * 1.15 * (0.62 + 0.5 * pop + 0.12 * v), 0.98 * out, turn, 0, 0); }
-  else if (k === 'palm' || k === 'fist' || k === 'foot') { star(1.25); stamp(k, 0.86); }
   else if (k === 'spit' || k === 'splat') { const d = q > 160 ? (q - 160) / 340 : 0, z = S * 0.8 * slam; pic(r, battleFxBoostShape(r, 'splat'), x, y + d * s * 0.2, z * (1 - 0.1 * d), z * (1 + 0.28 * d), 0.94 * Math.max(0, 1 - Math.max(0, q - 200) / 260), turn, 0, battleFxBoostTint(what.bits[0] === 'dropY' ? '#ffd257' : k === 'splat' ? '#ff9db6' : '#cfeeff', 0.8)); }
   else if (k === 'teeth') { const c = ease(q / 80), gap = S * 0.42 * (1 - c) + S * 0.1, w = S * 1.3; star(0.7, 0.8); pic(r, A('x-teeth'), x, y - gap, w, w * 0.36, hold); pic(r, A('x-teeth'), x, y + gap, w, w * 0.36, hold, Math.PI); if (q > 120) fit(r, A('x-marks'), x, y, S * 0.9, 0.9 * out, 0, 0, 0); }
   else if (k === 'cut' || k === 'claw') { const cl = k === 'claw', m = cl ? 3 : 1 + Math.min(2, lv); for (let i = 0; i < m; i++) { const d = i * (cl ? 18 : 55), g = ease((q - d) / 90), f = Math.max(0, 1 - (q - d) / (230 + lv * 60)), off = cl ? (i - 1) * S * 0.24 : 0, rot = cl ? -0.95 * dir : [-0.7, 0.75, -0.05][i] * dir; if (q < d) continue; pic(r, A('x-cut'), x + off, y + off * 0.25 * dir, S * 1.9 * g, S * (0.3 - 0.12 * (1 - f)), f, rot, 0, T(c1)); pic(r, A('x-cut'), x + off, y + off * 0.25 * dir, S * 1.75 * g, S * 0.13 * f + 2, f, rot, 1, T(c0)); } }
@@ -88,8 +92,7 @@ const battleFxBoostImpact = (r, q, { x, y, s, elem, what, lv = 1, seed = 1, dir 
   if (q < 80 && glow && !soft) pic(r, glow, x, y, S * 0.62, S * 0.62, 0.85 * (1 - q / 80), 0, 1, T('#ffffff'));
   // 4. 足もとへ広がる輪
   if (lv > 0) { const e = ease(q / (300 + lv * 90)); pic(r, A('x-hoop'), x, y + s * 0.42, S * (0.5 + 1.9 * e), S * (0.5 + 1.9 * e) * 0.3, 0.95 * (1 - e), 0, 1, T(c1)); }
-  // 5. 技に合った物が飛び散って落ちる(余韻)
-  for (let i = 0, m = [4, 9, 14, 24][lv]; i < m; i++) { const a = rnd(seed + i) * Math.PI * 2, u = v, d = (0.55 + 0.75 * rnd(seed + i * 3)) * S * (0.22 + 0.78 * ease(u * 1.5)); battleFxBoostBit(r, what.bits[i % what.bits.length], i, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.85 - s * 0.25 * Math.sin(Math.min(1, u * 1.3) * Math.PI) + s * 0.9 * u * u, s * (0.11 + 0.13 * rnd(seed + i * 5)) * (1 + lv * 0.12) * (1 - 0.35 * u), Math.min(1, (1 - u) * 2.2), a + (rnd(i) - 0.5) * 9 * u, c1); }
+  bitsOut();
 };
 const BATTLE_FX_BOOST_BITS = Object.freeze({ rock: ['ks0', 'ks1', 'ks2', 'ks3'], ice: ['is0', 'is1', 'is2', 'is3'], orb: ['x-orb0', 'x-orb1', 'x-orb2', 'x-orb3'] });
 const battleFxBoostBit = (r, n, i, x, y, z, a, rot, col) => { const L = BATTLE_FX_BOOST_BITS[n], yel = n === 'dropY', sp = r.sprite('acts', L ? L[i % L.length] : `x-${yel ? 'drop' : n}`), still = n === 'note1' || n === 'note2' || n === 'heart'; BFI.fit(r, sp, x, y, z * (n === 'puff' ? 1.7 : n === 'glint' ? 1.2 : L ? 1.4 : 1), n === 'puff' ? a * 0.6 : a, still ? Math.sin(rot) * 0.4 : rot, n === 'glint' ? 1 : 0, n === 'glint' ? battleFxBoostTint(col) : yel ? battleFxBoostTint('#ffd257', 0.8) : 0); };

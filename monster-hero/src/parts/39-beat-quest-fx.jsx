@@ -59,7 +59,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
     prep(b, i) {
       const last = b.log[b.log.length - 1], S = G.S, r = BATTLE_FX_BOOST.renderer; if (!last || !S || !r || r.dead) return false;
       const o = beatQuestFxOf(b, last), kind = beatQuestFxActOf(o.sp, o.tech, o.id, o.el); if (!kind) return false; const what = beatQuestFxWhat(kind.act, o.tech), ally = last.k === 'ally', tier = ally ? beatQuestFxTier((last.rate || 0) / 100, o.big, o.big && !o.crit) : 1;
-      const L = [() => BEAT_QUEST_FX_STAGE.warmFoe(), () => S.kitFor(kind.act), () => { for (const u of [false, true]) for (const T of u ? [1500, 1700, 1900] : [1250, 1450, 1700]) battleFxBoostActTime({ act: kind.act, skill: kind.skill, unique: u, crit: ally && o.crit }, T); }, () => { if (tier === 3) battleFxBoostRay(o.el); }, () => { if (['palm', 'fist', 'foot'].includes(what.k)) battleFxBoostShape(r, what.k); else if (what.k === 'spit' || what.k === 'splat') battleFxBoostShape(r, 'splat'); }];
+      const L = [() => BEAT_QUEST_FX_STAGE.warmFoe(), () => S.kitFor(kind.act), () => { for (const u of [false, true]) for (const T of u ? [1500, 1700, 1900] : [1250, 1450, 1700]) battleFxBoostActTime({ act: kind.act, skill: kind.skill, unique: u, crit: ally && o.crit }, T); }, () => { if (tier === 3) battleFxBoostRay(o.el); }, () => { if (what.k === 'spit' || what.k === 'splat') battleFxBoostShape(r, 'splat'); }];
       if (i >= L.length) return false; try { L[i](); } catch (e) {} return true;
     },
     ready(b) { const r = BATTLE_FX_BOOST.renderer; return !!(G.S && r && !r.dead && BATTLE_FX_BOOST.shown && beatQuestFxSets(b).every((n) => r.hasSet(n))); },
@@ -133,7 +133,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   // 敵が分かる大きさまでに抑え、成績の段で大きくする。大きさは「敵の輪」の大きさとして部品へ渡す。敵の攻撃は、よく防ぐほど小さい
   // 敵が体でぶつかる技は、大きさを保ったまま味方の手前(味方の胸の高さに足が来る所)で止める。味方の足もとまで来ると、ライフの棒に重なる
   const lunge = !ally && (BATTLE_FX_BOOST_ACT_BODY.has(kind.act) || BEAT_QUEST_FX_NEAR_ACTS.includes(kind.act));
-  const k = BFB.cl(th / 170, 0.62, 1.12) * BEAT_QUEST_FX_GROW[tier] * (ally ? 1 : (all ? 1.7 : 1.3) - 0.5 * rate), at = { ring: { x: tb.x, y: lunge ? tb.y - 68 * k - tb.h * 0.12 : tb.y, w: 168 * k, h: 168 * k }, art, foe: tb, tall, near: lunge ? 0.86 : ally ? 0.56 : 0 };
+  const k = BFB.cl(th / 170, 0.62, 1.12) * BEAT_QUEST_FX_GROW[tier] * (ally ? 1 : (all ? 1.7 : 1.3) - 0.5 * rate), at = { ring: { x: tb.x, y: tb.y, w: 168 * k, h: 168 * k }, art, foe: tb, tall, near: lunge ? 0.86 : ally ? 0.56 : 0, lift: lunge ? 68 + tb.h * 0.12 / k : 0, burst: ally ? 1.7 : 1.9 };
   const anims = root.getAnimations({ subtree: true }); // もとの動きの一覧も、画面に手を入れる前に読む(後で読むと、見た目の計算がもう1回走る)
   const key = 'bq'; me.setAttribute('data-boost-ally', key); to.setAttribute('data-boost-foe', ''); if (ally) foeImg.parentElement.setAttribute('data-enemy-art-box', '');
   const own = [], move = (e, f, o) => { if (!e) return; const a = e.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); };
@@ -141,7 +141,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const undo = () => { S.extra = null; root.querySelectorAll('.bqx-ko').forEach((e) => e.remove()); own.forEach((a) => { try { a.cancel(); } catch (e) {} }); me.removeAttribute('data-boost-ally'); to.removeAttribute('data-boost-foe'); foeImg.parentElement.removeAttribute('data-enemy-art-box'); S.wh = null; };
   // 残像の絵。物語の敵は、種族の絵と違う姿で出る子がいるので、いま画面に出ている絵から作る
   const ghost = !ally && r.actor('enemy', foeImg, 384) ? 'enemy' : battleFxBoostActorKey({ ...ALL_PLAYER_MONSTERS[sp], id: sp, colors });
-  const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, skill: kind.skill, time, slotIndex: key, me: ghost, T, hit: time.hit, rate: 1, mute: true, at };
+  const plan = { id: ++G.seq, born, kind: 'act', key: kind.act, act: kind.act, v: 0, seed: 0, unique, crit: wantCrit, lv: ally ? [1, 2, 2, 3][tier] : 2, skill: kind.skill, time, slotIndex: key, me: ghost, T, hit: time.hit, rate: 1, mute: true, at };
   let se = null; try { se = S.start(plan); } catch (e) { se = null; } if (!se) { undo(); park(); root.classList.remove('bqx'); return null; }
   const full = ko ? 2850 : Math.max(1500, Math.min(2050, time.hit + (unique ? 1050 : 900))), hit = time.hit, end = Math.max(hit + (ko ? 1500 : 640), full - Math.min(400, G.waited)); G.waited = 0; // 用意を待った分は、終わりの余韻から引く(1手の長さを今までより延ばさない)
   const fx = (tb.x / W) * 100, fy = (tb.y / H) * 100, what = beatQuestFxWhat(kind.act, tech), wave = !ally && all, boom = hit + 470, late = performance.now() - born;
@@ -167,11 +167,13 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   if (!ally) kids.forEach(({ e }, i) => { const p = 1.5 - 1.1 * rate, sg = wave ? Math.sign(i - 1) || 0.4 : 0.5; move(e, [{ transform: 'none' }, { transform: `translate(${sg * 12 * p}px,${22 * p}px) rotate(${sg * 13 * p}deg) scale(${1 + 0.14 * p},${1 - 0.2 * p})`, offset: 0.13 }, { transform: `translate(${sg * -5 * p}px,${-15 * p}px) rotate(${sg * -5 * p}deg)`, offset: 0.48 }, { transform: 'none' }], { duration: 560, delay: hit + order(i), easing: 'ease-out', fill: 'none' }); });
   // 同じ面へ足す絵: 当たり・波・砕ける体
   const seed = 1 + (G.seq % 17), lv = tier, foeSp = ko ? r.actor('enemy', foeImg, 384) : null, fb = ko ? { x: tb.x, y: tb.y, w: foeImg.naturalWidth * th / foeImg.naturalHeight, h: th } : null, size = Math.min(W * 0.62, ally ? th * 0.78 : tb.h * 0.75), hits = time.multi || [0];
+  const own1 = BATTLE_FX_BOOST_ACT_BODY.has(kind.act);
   const wl = Math.max(260, hit * 0.66), foeY = art.y + art.h * 0.18;
   S.extra = { t0: performance.now() - Math.min(120, late), from: wave ? hit - wl : hit - 34, to: ko ? boom + 980 : hit + battleFxBoostImpactLen(wave ? 2 : lv) + (wave ? 200 : 0) + (hits.length - 1) * 120, draw: (c, t) => {
     if (wave) battleFxBoostWave(c, (t - hit + wl) / wl, { W, y0: foeY, y1: tb.y, elem: el, what, t });
-    if (ally) battleFxBoostImpact(c, t - hit, { x: tb.x, y: tb.y, s: size, elem: el, what, lv, seed });
-    else kids.forEach((k2, i) => battleFxBoostImpact(c, t - hit - order(i), { x: k2.x, y: k2.y, s: Math.min(W * 0.4, k2.h * 0.62) * (1.25 - 0.6 * rate), elem: el, what: wave && what.wet ? { k: 'water', bits: ['drop', ...what.bits] } : what, lv: wave ? 1 : 2, seed: seed + i * 7 }));
+    // 体で打つ技は、モンヒロバトルと同じ技の部品が当たりのはじけを描くので、ここでは破片と地面だけを足す(bare)
+    if (ally) battleFxBoostImpact(c, t - hit, { bare: own1, x: tb.x, y: tb.y, s: size, elem: el, what, lv, seed });
+    else kids.forEach((k2, i) => battleFxBoostImpact(c, t - hit - order(i), { bare: own1 && order(i) === 0, x: k2.x, y: k2.y, s: Math.min(W * 0.4, k2.h * 0.62) * (1.25 - 0.6 * rate), elem: el, what: wave && what.wet ? { k: 'water', bits: ['drop', ...what.bits] } : what, lv: wave ? 1 : 2, seed: seed + i * 7 }));
     if (ko) { battleFxBoostShatter(c, t - boom, foeSp, fb, el); battleFxBoostImpact(c, t - boom, { x: tb.x, y: tb.y, s: size * 1.1, elem: el, what: { k: 'break', bits: ['glint', 'star5'] }, lv: 3, seed: seed + 5, soft: true }); }
   } };
   if (ko) beatQuestFxKo({ foeImg, root, move, hit, boom });

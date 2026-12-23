@@ -179,7 +179,7 @@ const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = 
     // 動きの型の用意。空回しは同じ技・同じ場所なら使い回す
     const readyActs = (act) => { const e = BATTLE_FX_BOOST_ELEM_SETS[act]; if (!r.hasSet('acts') || (e && !r.hasSet(e))) return false; if (!S.kit) { S.kit = battleFxBoostActKit(); S.recipes = battleFxBoostRecipes(S.kit); } if (S.kit.r !== r) S.kit.bind(r); if (e) S.kit.bindSet(e); return true; };
     const sims = new Map();
-    const simOf = (p, geo) => { const key = [p.act, p.skill, !!p.unique, !!p.crit, p.time.key, geo.k.toFixed(3), geo.kb, geo.mirror, Math.round(geo.A.x), Math.round(geo.A.y), Math.round(geo.E.x), Math.round(geo.E.y), geo.near || 0].join(); let v = sims.get(key); if (!v) { if (sims.size > 40) sims.clear(); v = battleFxBoostActSim(S.kit, S.recipes, p, geo); sims.set(key, v); } return v; };
+    const simOf = (p, geo) => { const key = [p.act, p.skill, !!p.unique, !!p.crit, p.lv, p.time.key, geo.k.toFixed(3), geo.kb, geo.mirror, Math.round(geo.A.x), Math.round(geo.A.y), Math.round(geo.E.x), Math.round(geo.E.y), geo.near || 0, geo.lift || 0, geo.burst || 0].join(); let v = sims.get(key); if (!v) { if (sims.size > 40) sims.clear(); v = battleFxBoostActSim(S.kit, S.recipes, p, geo); sims.set(key, v); } return v; };
     // 手札に入った型を、手の空いた時に1つずつ空回ししておく
     S.queue = []; const simNext = () => { S.simTimer = 0; if (!S.alive || !S.queue.length) return; if (S.raf || S.act) { S.simTimer = setTimeout(simNext, 250); return; } const [slot, p] = S.queue.shift(); if (!readyActs(p.act)) { if ((p.wait = (p.wait || 0) + 1) < 40) S.queue.push([slot, p]); S.simTimer = setTimeout(simNext, 250); return; } const g = geoOf(slot); if (g) simOf(p, { k: g.k, w: g.w, kb: g.kb, mirror: g.mirror, A: { x: g.mx(g.art.x), y: g.art.y / g.k, s: g.art.h / g.k * 1.07 }, E: { x: g.mx(g.ring.x), y: g.ring.y / g.k } }); S.simTimer = setTimeout(simNext, 24); };
     S.placeFoe = (plan) => { const at = S.place(); return at && { ...at, cards: (plan.targets.length > 1 ? plan.targets.filter((i) => i !== 'copy') : plan.targets).map((i) => { const e = document.querySelector(battleFxBoostAllySel(i)); return local(e && (e.closest('[data-ai-copy-float]') || e.closest('[data-slot-index]') || e)); }).filter(Boolean) }; };
@@ -194,7 +194,7 @@ const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = 
         if (!readyActs(plan.act)) return;
         endAct(); if (!plan.at) hold(); S.kit.ghost = r.actorOf(plan.me) || null; if (plan.act === 'daisuki') plan.twins = battleFxBoostTwins.get(plan.me); S.kit.lite = Q.level === 'lite';
         if (shadeRef.current) shadeRef.current.style.display = plan.unique ? '' : 'none';
-        S.act = battleFxBoostActPlay(simOf(plan, { k, w, kb, mirror, A, E, near: plan.at ? plan.at.near : 0 }), plan, { ally, enemy, under: underRef.current, shade: shadeRef.current });
+        S.act = battleFxBoostActPlay(simOf(plan, { k, w, kb, mirror, A, E, near: plan.at ? plan.at.near : 0, lift: plan.at ? plan.at.lift : 0, burst: plan.at ? plan.at.burst : 0 }), plan, { ally, enemy, under: underRef.current, shade: shadeRef.current });
         S.act.t0 = S.act.lead(performance.now() - plan.born); S.act.rate = plan.rate; S.act.geo = { k, w, mirror, E, box: eb }; S.act.boss = kb < 1; // 大きい絵は canvas に写さない(ぼやけて重い)
         S.drawn = 0; if (!S.raf) { S.last = 0; S.raf = requestAnimationFrame(frame); }
         return S.act.heard;

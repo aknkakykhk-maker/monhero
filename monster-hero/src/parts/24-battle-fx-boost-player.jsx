@@ -77,7 +77,7 @@ const battleFxBoostActKit = () => {
     const X0 = K.xf; if (X0) { p = homeOf(p, X0); const q = { x: X0.x + X0.mir * X0.k * (p.x - X0.x), y: X0.y + X0.k * (p.y - X0.y), s: p.s * X0.k, r: (p.r || 0) * X0.mir, sx: p.sx, sy: p.sy }; if (mid) { const d = q.s / 2, c0 = Math.cos(q.r), s0 = Math.sin(q.r), v = d * (q.sy == null ? 1 : q.sy); q.x -= s0 * v; q.y += c0 * v - d; } if (K.rec) { if (a >= 1) K.rec.foe = q; else K.rec.ink = true; return; } if (a >= 1) return; const r = K.r, m = K.foeIm; if (!m || K.lite) return; const h = p.s, w = h * m.width / m.height; r.save(); r.alpha = a; r.translate(p.x, p.y - (mid ? h / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * X0.mir, p.sy == null ? 1 : p.sy); r.draw(m.sp, -w / 2, mid ? -h / 2 : -h * 0.96, w, h); r.restore(); return; }
     if (K.rec) { if (a >= 1) K.rec.me = { ...p, mid }; else if (!K.lite) K.rec.ink = K.rec.ink || !!K.ghost; return; }
     if (a >= 1 || !K.ghost || K.lite) return;
-    const r = K.r, s = p.s * K.fit(p); r.save(); r.alpha = a; r.translate(p.x, p.y - (mid ? s / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * (r.mirror ? -1 : 1), p.sy == null ? 1 : p.sy); r.draw(K.ghost, -s / 2, mid ? -s / 2 : -s * 0.96, s, s); r.restore();
+    const r = K.r, s = p.s * K.fit(p); r.save(); r.alpha = a; r.translate(p.x, p.y - (K.fit.lift ? K.fit.lift(p) : 0) - (mid ? s / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * (r.mirror ? -1 : 1), p.sy == null ? 1 : p.sy); r.draw(K.ghost, -s / 2, mid ? -s / 2 : -s * 0.96, s, s); r.restore();
   };
   // 敵の体(その場で動く技・全体攻撃)。はっきり描く1体は画面の絵、薄い残像と色の影だけ canvas
   K.foeGhost = (im, p, a) => { if (K.rec) { K.rec.ink = true; return; } if (!im || !im.sp) return; const r = K.r, h = p.s, w = h * im.width / im.height; r.save(); r.alpha = Math.min(1, a); r.tint = im.tint || 0; r.translate(p.x, p.y); r.rotate(p.r || 0); r.scale(p.sx == null ? 1 : p.sx, p.sy == null ? 1 : p.sy); r.draw(im.sp, -w / 2, -h, w, h); r.tint = 0; r.restore(); };
@@ -102,16 +102,18 @@ const battleFxBoostActKit = () => {
 
 // 1発ぶんの空回し。その子・敵・影・幕のこまと、canvas が要る時間を決める。打つ瞬間に計算しないよう、手札に入った時に済ませておく(同じ技・同じ場所なら使い回す)
 //   geo = { k: 大きさ, w: 幅(組み立ての単位), mirror, A, E }(24-battle-fx-boost-stage.jsx が測る)
-const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo) => {
-  const { k, kb = 1, mirror, A, E, w: GW, near = 0 } = geo, fx = recipes[act]({ skill, unique, crit, short: time.short, mirror, w: GW }, A, E), { D, map, real, end } = time, I = fx.I, STEP = 1000 / 30, body = BATTLE_FX_BOOST_ACT_BODY.has(act);
+const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time, lv }, geo) => {
+  const { k, kb = 1, mirror, A, E, w: GW, near = 0, lift = 0, burst = 0 } = geo, fx = recipes[act]({ skill, unique, crit, ...(lv == null ? {} : { lv }), ...(burst ? { burst } : {}), short: time.short, mirror, w: GW }, A, E), { D, map, real, end } = time, I = fx.I, STEP = 1000 / 30, body = BATTLE_FX_BOOST_ACT_BODY.has(act);
   const warp = (t) => (t > I ? t - Math.min(t - I, fx.stop) * 0.94 : t), at = (t) => { const v = map(t), w = warp(v); return { t: v, w, q: w - I, A, E, g: K.glowPass, drawBody: K.drawBody }; };
   // 組み立ての単位 → 画面の px。左右を返しているときは、場所と傾きだけを返す(絵は返さない)
   const sgn = mirror ? -1 : 1, H = A.s * k, h = { x: A.x, y: A.y + 31 }, n2 = (v) => Math.round(v * 100) / 100, deg = (r) => n2((r || 0) * sgn * 180 / Math.PI), num = (v) => (v == null ? 1 : v);
   // 小さい画面(敵の絵も小さい)では、枠の中では今の大きさのまま、敵に近づくほど敵に合う大きさにする
   //   near = 近づいた時に残す大きさの割合(ビートクエストの敵。大きな敵が、味方の前で小さくならないように)
   const big = A.s / K.H0, far = Math.hypot(E.x - h.x, E.y + 68 - h.y) || 1, fit = (p) => (big > 1.05 ? BFB.lerp(big, Math.max(1, big * near), BFB.cl(Math.hypot(p.x - h.x, p.y - h.y) / far)) : big);
+  // lift = 近づいた時に足を持ち上げる高さ(ビートクエストの敵。当たりの絵は相手の真ん中のまま、体は相手の手前に立つ)
+  fit.lift = (p) => (lift ? lift * BFB.cl(Math.hypot(p.x - h.x, p.y - h.y) / far) : 0);
   // 傾きと伸び縮みの軸は足もと。宙で回る間(mid)だけ体の真ん中。こまの形をそろえて、途中がなめらかにつながるようにする
-  const pose = (p) => { const m = fit(p), s = p.s / K.H0 * m / big, lift = p.mid ? p.s / 2 * k * m : 0; return `translate(${n2((p.x - h.x) * k * sgn)}px,${n2((p.y - h.y) * k - lift)}px) rotate(${deg(p.r)}deg) scale(${n2(s * num(p.sx))},${n2(s * num(p.sy))}) translateY(${p.mid ? n2(H * 0.46) : 0}px)`; };
+  const pose = (p) => { const m = fit(p), s = p.s / K.H0 * m / big, up = p.mid ? p.s / 2 * k * m : 0; return `translate(${n2((p.x - h.x) * k * sgn)}px,${n2((p.y - h.y - fit.lift(p)) * k - up)}px) rotate(${deg(p.r)}deg) scale(${n2(s * num(p.sx))},${n2(s * num(p.sy))}) translateY(${p.mid ? n2(H * 0.46) : 0}px)`; };
   const soft = (p) => (kb === 1 ? p : { x: (p.x || 0) * kb, y: (p.y || 0) * kb, r: (p.r || 0) * kb, sx: 1 + (num(p.sx) - 1) * kb, sy: 1 + (num(p.sy) - 1) * kb });
   const foeT = (p) => `translate(${n2((p.x || 0) * k * sgn)}px,${n2((p.y || 0) * k)}px) rotate(${deg(p.r)}deg) scale(${n2(num(p.sx))},${n2(num(p.sy))})`;
   const rest = pose({ x: h.x, y: h.y, s: K.H0 }), F = [], ink = [], keep = [K.r, K.lite]; K.r = null; K.lite = false;

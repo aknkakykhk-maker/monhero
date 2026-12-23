@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 物語の敵の技の演出を、本物の結果の場面で撮って1枚に並べる(溜め・当たり・当たりの後)。公開の印は切のまま。保存・Supabase には触れない(検査のブラウザの中だけ)。
 //   node tools/mode/beat-quest-fx-foe-sheet.js --out <dir> [--eps 1,2,3] [--n 3] [--size 390x844] [--ally Pixie,Tiger]
+//   --tech はり手,かみつき … 名指しの技だけ(--n より先)。--film … 当たりの前後を細かく9コマ撮る
 //   --n = 1体で撮る技の数(技の表から等間隔に選ぶ)。--ally を付けると、味方の技を撮る(敵は --eps の1つ目)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), { chromium } = require('playwright');
@@ -23,7 +24,7 @@ const INIT = () => { const put = (k, v) => localStorage.setItem(k, JSON.stringif
   for (const [ep, sp] of ALLY.length ? ALLY.map((s) => [EPS[0], s]) : EPS.map((e) => [e, ''])) {
     const list = await page.evaluate(([ep, sp]) => { document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; }); const f = beatQuestRunPlan({ party: { members: [{ sp: 'Pixie', exp: 900 }] }, boss: beatQuestStoryBossOf(ep), seed: 11 }).at(-1);
       const T = sp ? beatQuestTechsOf(sp) : beatQuestStoryFoeOriginals(f.id, f.sp, 'boss') || BEAT_QUEST_FOE_LOOK_TECHS[BEAT_QUEST_LOOK_TECH_OF[f.look] || f.look] || beatQuestTechsOf(f.sp); return T.map((t) => [t.chartId || t.id, t.name]); }, [ep, sp]);
-    const pick = list.filter((_, i) => i % Math.max(1, Math.floor(list.length / N)) === 0).slice(0, N);
+    const want = opt('--tech', '').split(',').filter(Boolean), pick = want.length ? list.filter(([, n]) => want.includes(n)) : list.filter((_, i) => i % Math.max(1, Math.floor(list.length / N)) === 0).slice(0, N);
     for (const [id, name] of pick) {
       await page.evaluate(async ([ep, id, sp]) => { const members = [sp || 'Pixie', ...['Tiger', 'Suezo', 'Mocchi'].filter((s) => s !== sp).slice(0, 2)].map((s) => ({ sp: s, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1;
         const b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: null, progression: true }); b.run = { step: k, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 2 }; if (sp) b.members[0].techs = [id]; else b.foe = { ...b.foe, techs: [id] };
@@ -32,11 +33,11 @@ const INIT = () => { const put = (k, v) => localStorage.setItem(k, JSON.stringif
       await page.waitForFunction(() => BEAT_QUEST_FX_STAGE.ready(BEAT_QUEST_STORE.get().battle), null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(900);
       await page.evaluate(([id, sp]) => { void beatQuestTurnDone({ judgments: { MARVELOUS: 28, GREAT: 6, MISS: 6 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId: sp ? id : null }); }, [id, sp]);
       await page.waitForFunction(() => window.__hit !== 0, null, { timeout: 5000, polling: 20 }).catch(() => {}); const cell = [];
-      for (const d of [-170, 40, 230]) { await page.evaluate((d) => new Promise((r) => setTimeout(r, Math.max(0, window.__hit + d - performance.now()))), d); const p = path.join(OUT, `${sp || ep}-${rows.length}-${cell.length}.jpg`); await page.screenshot({ path: p, type: 'jpeg', quality: 80 }); cell.push(p); }
+      for (const d of A.includes('--film') ? [-330, -200, -90, 20, 90, 170, 270, 400, 560] : [-170, 40, 230]) { await page.evaluate((d) => new Promise((r) => setTimeout(r, Math.max(0, window.__hit + d - performance.now()))), d); const p = path.join(OUT, `${sp || ep}-${rows.length}-${cell.length}.jpg`); await page.screenshot({ path: p, type: 'jpeg', quality: 80 }); cell.push(p); }
       rows.push({ title: `${sp || ep} ${name}${(await page.evaluate(() => window.__hit)) < 0 ? '(新しい演出なし)' : ''}`, cell }); await page.waitForFunction(() => !document.querySelector('[data-beat-quest-scene]'), null, { timeout: 6000 }).catch(() => {});
     }
   }
-  const html = `<body style="margin:0;font:700 15px sans-serif;display:grid;grid-template-columns:repeat(3,auto);gap:8px;width:max-content">${rows.map((r) => `<div><div>${r.title}</div>${r.cell.map((c) => `<img style="width:${W > H ? 300 : 150}px" src="data:image/jpeg;base64,${fs.readFileSync(c).toString('base64')}">`).join('')}</div>`).join('')}</body>`;
+  const html = `<body style="margin:0;font:700 15px sans-serif;display:grid;grid-template-columns:repeat(${A.includes('--film') ? 1 : 3},auto);gap:8px;width:max-content">${rows.map((r) => `<div><div>${r.title}</div>${r.cell.map((c) => `<img style="width:${W > H ? 300 : 150}px" src="data:image/jpeg;base64,${fs.readFileSync(c).toString('base64')}">`).join('')}</div>`).join('')}</body>`;
   const s = await br.newPage(); await s.setContent(html); await s.locator('body').screenshot({ path: path.join(OUT, `sheet-${ALLY.join('-') || EPS.join('-')}-${W}x${H}.jpg`), type: 'jpeg', quality: 85 });
   console.log(`${rows.length}技`, rows.filter((r) => /なし/.test(r.title)).map((r) => r.title), errs.length ? errs : 'エラー0'); await br.close(); srv.close(); process.exitCode = errs.length ? 1 : 0;
 })();
