@@ -126,6 +126,16 @@ async function run(tag, port) {
       await f.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - 60; }); await shot('2-unfold'); await measure('行を開いた所');
       check(`${tag} 3つに入らなかった大きい札は、開いた中の先頭にある`, await f.evaluate(e => { const all = [...e.querySelectorAll('[data-news-id]')]; const n = all.filter(x => x.hasAttribute('data-news-big')).length; return n > 0 && all.slice(0, n).every(x => x.hasAttribute('data-news-big')); }));
     }
+    { // 新しいお知らせの中でも、まだ開いていない物に NEW が付く。開いた物だけ消え、タブの数が1つ減り、並びは動かない(r1223-179)
+      await unfoldAll('[data-news-fresh]'); await p.waitForTimeout(200);
+      const look = () => p.evaluate(() => { const f = document.querySelector('[data-news-fresh]'), items = [...f.querySelectorAll('[data-news-id]')].filter(e => !e.closest('[data-news-minor]')); const t = document.querySelector('[data-changelog-tab-unread]');
+        return { ids: items.map(e => e.dataset.newsId).join(), marks: items.filter(e => e.querySelector('[data-changelog-toggle] .mhn-new')).length, n: items.length, tab: t ? +t.dataset.changelogTabUnread : 0 }; });
+      const a = await look(); await p.locator('[data-news-fresh] [data-news-id] [data-changelog-toggle]').first().click(); await p.waitForTimeout(300); const z = await look();
+      const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mh_changelog_seen_ids_update')).includes(document.querySelector('[data-news-fresh] [data-changelog-open="1"]').dataset.newsId));
+      check(`${tag} 未読の全部に NEW・タブの数も同じ`, a.n > 0 && a.marks === a.n && a.tab === a.n, `NEW ${a.marks}/${a.n}・タブ ${a.tab}`);
+      check(`${tag} 開いた物だけ NEW が消えて数が1つ減る・並びは動かない・既読に残る`, z.marks === a.n - 1 && z.tab === a.n - 1 && z.ids === a.ids && kept, `NEW ${z.marks}・タブ ${z.tab}`);
+      await p.locator('[data-news-fresh] [data-changelog-open="1"] [data-changelog-toggle]').click(); await p.evaluate(() => document.querySelectorAll('[data-news-fresh] [data-news-fold][aria-expanded="true"]').forEach(b => b.click())); await p.waitForTimeout(200); await list.evaluate(e => { e.scrollTop = 0; });
+    }
     const row = p.locator('[data-news-row] [data-changelog-toggle]').first(); await row.scrollIntoViewIfNeeded(); await row.click(); await p.waitForTimeout(200);
     check(`${tag} 題を押すと説明が開く`, await p.locator('[data-news-row] [data-changelog-detail] p').count() > 0); await shot('2c-detail'); await measure('説明を開いた所');
     const big = p.locator('[data-news-big] [data-changelog-toggle]').first(); await big.scrollIntoViewIfNeeded(); await big.click(); await p.waitForTimeout(500);

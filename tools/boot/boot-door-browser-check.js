@@ -3,7 +3,7 @@
 //   node tools/boot/boot-door-browser-check.js
 //
 //  ① 扉の形: TAP TO START を1回押すだけで HOME へ着き、扉の写しが残らない(縦390・縦320・横)
-//  ② 設定の窓が開いている間は、押しても進まない
+//  ② 設定の窓が開いている間は、押しても進まない。お知らせは開いて閉じても扉に残り、閉じた所を続けて押してもゲームが始まらない(r1223-178)
 //  ③ 「タイトルへ戻る」のあとも、1回で入り直せる
 //  ④ はじめての人は、助手を選ぶ画面へ進む
 //  ⑤ 本体が届かない時は、扉の形でも「もう1度読み込む」が画面の中に出る
@@ -66,6 +66,12 @@ const SIZES = [['縦390', 390, 844], ['縦320', 320, 568], ['横844', 844, 390]]
       await start(page).first().dispatchEvent('pointerdown'); await page.waitForTimeout(600);
       check('設定の窓が開いている間は、押しても進まない', await page.locator('.mh-boot-screen.is-door').count() === 1 && !await page.locator('[data-boot-door-opening]').count());
       await tap(page, /^閉じる$/);
+      const news = async () => { await page.locator('.bd-btn.is-news').click(); await page.locator('[data-news-board]').waitFor({ timeout: 10000 }); await page.waitForTimeout(300); };
+      const onDoor = async () => await page.locator('.mh-boot-screen.is-door').count() === 1 && !await page.locator('[data-boot-door-opening],.mh-title-dialog--changelog').count();
+      await news(); check('扉のお知らせには、行き先の無い下のメニューを出さない', await page.locator('.mh-notice-shared-nav').count() === 0);
+      await tap(page, /^閉じる$/); await page.waitForTimeout(700); check('お知らせを閉じると、扉に戻る', await onDoor());
+      await news(); await page.evaluate(() => { document.querySelector('.mh-title-dialog--changelog [data-mh-back]').click(); }); await start(page).first().dispatchEvent('pointerdown'); await page.waitForTimeout(700);
+      check('閉じた指が続けて触れても、ゲームは始まらない', await onDoor());
     }
     await start(page).click(); const where = await passTitle(page);
     check(`${name}: 1回押すだけで HOME へ着く`, where === 'game' && await home(page), where);
