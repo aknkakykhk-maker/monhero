@@ -56,6 +56,8 @@ const measureCards = () => {
     const head = card.querySelector('h3');
     const headRect = head ? head.getBoundingClientRect() : null;
     const lineHeight = head ? parseFloat(getComputedStyle(head).lineHeight) : 0;
+    // 見出しの帯の余白とふちは字の高さではないので引く(新しい見た目は帯に余白がある。2026-12-23)
+    const headPad = head ? ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(getComputedStyle(head)[k]) || 0), 0) : 0;
     const cut = [...card.querySelectorAll('button')].map((b) => {
       // 文字は中の span が持っていることがある(whitespace-nowrap で横へあふれる)
       const inner = b.querySelector('span') || b;
@@ -69,7 +71,7 @@ const measureCards = () => {
     return {
       id,
       title: head ? head.innerText.replace(/\s+/g, ' ').trim() : '',
-      lines: headRect && lineHeight ? Math.round(headRect.height / lineHeight) : 0,
+      lines: headRect && lineHeight ? Math.round((headRect.height - headPad) / lineHeight) : 0,
       cut,
     };
   });

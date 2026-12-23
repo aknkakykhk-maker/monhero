@@ -521,9 +521,12 @@ const RFB_WING = [[-62, 74], [-36, 100], [-10, 116], [17, 96]];
 const RefreshBeatWing = ({ side }) => <svg className={`rbu-wing ${side}`} viewBox={side === 'l' ? '-124 -100 130 152' : '-6 -100 130 152'} aria-hidden="true"><g transform={side === 'l' ? 'scale(-1 1)' : undefined}>{RFB_WING.map(([deg, len], i) => <g key={i} transform={`rotate(${deg})`} data-i={i}><path className="u" d={`M12-9L${len * 0.62}-13L${len} 0H12z`}/><path className="d" d={`M12 0H${len}L${len * 0.58} 10L12 8z`}/></g>)}</g></svg>;
 const RefreshBeatHex = ({ rank, t }) => <span className="rbu-hex" data-t={t}><i/><u/><s/><b className={String(rank).length >= 3 ? 'w3' : undefined}>{rank}</b></span>;
 // 「ビートP 200」「セッション券 1枚」を、名前と数に分ける。品物の絵がある物は絵、無い物は今までの印
-const refreshBeatGain = (g) => { const m = /^(.+?)\s+([\d,]+.*)$/.exec(String(g.text || '')), name = m ? m[1] : String(g.text || ''); return { name, num: m ? m[2] : '', id: { 'ビートP': 'beatPoint', 'セッション券': 'session_ticket', '性格の種': 'buddy_trait_seed' }[name] || '' }; };
-const refreshBeatRankUp = ({ stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label }) => { ensureRefreshBeatCss(); return (
-  <div data-player-rank-up-fx="beat" data-player-rank-up-fx-stage={stage} data-t={tierTo.t} data-up={tierUp ? '1' : undefined} data-n={Math.min(5, list.length)} className={`mh-prfx rbu ${stage}`} role="dialog" aria-modal="true"
+const refreshBeatGain = (g) => { const m = /^(.+?)\s+([\d,]+.*)$/.exec(String(g.text || '')), name = m ? m[1] : String(g.text || ''); return { name, num: m ? m[2] : '', id: { 'ビートP': 'beatPoint', 'セッション券': 'session_ticket', '性格の種': 'buddy_trait_seed', 'カードパック券': 'cardPackTicket' }[name] || '' }; };
+// 札の下の小さい字。角の「5ランクごと」と同じ事は書かない
+const refreshBeatGainNote = (g) => String(g.note || '').replace(/^5ランクごとのおまけ(?:\((.*)\))?$/, '$1').replace(/\(ランク[\d,]+ → [\d,]+\)$/, '');
+// kind … beat / card(カードランク。形・動き・時刻は同じで、色と石だけ 42-refresh-g.jsx が替える)。gains の pic … 絵の部品(品物の絵が無い物)・tag … 角の札の字
+const refreshBeatRankUp = ({ kind = 'beat', stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label }) => { ensureRefreshBeatCss(); return (
+  <div data-player-rank-up-fx={kind} data-player-rank-up-fx-stage={stage} data-t={tierTo.t} data-up={tierUp ? '1' : undefined} data-n={Math.min(5, list.length)} className={`mh-prfx rbu ${stage}`} role="dialog" aria-modal="true"
     aria-label={`${label}が${to}に上がりました`} tabIndex={0} onClick={next} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); next(); } }}>
     <i className="rbu-rays" aria-hidden="true"><i/></i>
     <div className="rbu-stage">
@@ -539,9 +542,9 @@ const refreshBeatRankUp = ({ stage, next, from, to, tierFrom, tierTo, tierUp, li
       {tierUp && <div className="rbu-band">{`${tierTo.name}に昇格!`}</div>}
       {list.length > 0 && <ul className="rbu-gains" aria-label="もらった物">{list.map((g, i) => { const it = refreshBeatGain(g); return (
         <li key={i} className={`mh-prfx-gain rbu-gain${g.bonus ? ' bonus' : ''}`} style={{ '--d': `${gainStart + i * 0.35}s` }}>
-          {g.bonus && <em>5ランクごと</em>}
-          <span className="pic" aria-hidden="true">{it.id && itemMarkOf(it.id) ? <ItemSeal id={it.id}/> : cardIconNode(g.icon, 40)}</span>
-          <span className="txt"><small>{it.name}</small>{it.num && <b>{it.num}</b>}{g.note && <u style={JA_WRAP_STYLE}>{jaWrap(String(g.note).replace(/^5ランクごとのおまけ\((.*)\)$/, '$1').replace(/\(ランク[\d,]+ → [\d,]+\)$/, ''))}</u>}</span>
+          {(g.tag || g.bonus) && <em>{g.tag || '5ランクごと'}</em>}
+          <span className="pic" aria-hidden="true">{g.pic ? g.pic : it.id && itemMarkOf(it.id) ? <ItemSeal id={it.id}/> : cardIconNode(g.icon, 40)}</span>
+          <span className="txt"><small>{it.name}</small>{it.num && <b>{it.num}</b>}{refreshBeatGainNote(g) && <u style={JA_WRAP_STYLE}>{jaWrap(refreshBeatGainNote(g))}</u>}</span>
         </li>); })}</ul>}
     </div>
     <div className="rbu-hint">{stage === 'play' ? '押すと先へ' : '押すと閉じる'}</div>
