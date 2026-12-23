@@ -159,7 +159,7 @@ const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = 
       return turned ? { x: W() / 2 + dy, y: H() / 2 - dx, w: b.height / z, h: b.width / z } : { x: W() / 2 + dx, y: H() / 2 + dy, w: b.width / z, h: b.height / z };
     };
     // その絵に、いま掛かっている CSS の変形(host の中の分だけ)
-    const warpOf = (el) => { let m = new DOMMatrix(); for (let e = el; e && !e.contains(host); e = e.parentElement) { const c = window.getComputedStyle(e), t = c.transform; if (t && t !== 'none') m = new DOMMatrix(t).multiply(m); if (c.scale && c.scale !== 'none') { const [x, y = x] = c.scale.split(' ').map(Number); m = new DOMMatrix([x, 0, 0, y, 0, 0]).multiply(m); } if (c.rotate && c.rotate !== 'none') m = new DOMMatrix().rotate(parseFloat(c.rotate)).multiply(m); } return m; };
+    const warpOf = (el) => { const DM = window.DOMMatrix; if (!DM) return { a: 1, b: 0, c: 0, d: 1 }; let m = new DM(); for (let e = el; e && !e.contains(host); e = e.parentElement) { const c = window.getComputedStyle(e), t = c.transform; if (t && t !== 'none') m = new DM(t).multiply(m); if (c.scale && c.scale !== 'none') { const [x, y = x] = c.scale.split(' ').map(Number); m = new DM([x, 0, 0, y, 0, 0]).multiply(m); } if (c.rotate && c.rotate !== 'none') m = new DM().rotate(parseFloat(c.rotate)).multiply(m); } return m; };
     const hide = (text) => { if (S.hidden !== text && hideRef.current) { S.hidden = text; hideRef.current.textContent = text; } };
     // 技のあいだは、待機の動き(くり返し続ける CSS の動き)を止める。暗くした後ろで動かし続けると、それだけで CPU の半分を使う。
     //   止めるのは「ずっとくり返す物」だけ(数字の札や出てくる動きは止めない)。CSS の側で止めるので、終われば続きから動く
