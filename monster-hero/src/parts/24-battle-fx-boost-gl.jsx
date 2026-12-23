@@ -9,7 +9,8 @@ const BATTLE_FX_BOOST_TEX_EASY = 8 * 1024 * 1024; // これを超えたら、手
 const BATTLE_FX_BOOST_QUADS = 8000;               // 1コマに置ける四角の数。超えた分は描かない
 const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・色の濃さと下を隠す濃さ2・角度で見せる4・色1(4バイト)
 
-const battleFxBoostOn = () => (typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true)
+// 公開の印が入でも、メモリの少ない端末では切(描く面も絵も用意せず、技も数字も今までの演出のまま進む)。デバッグ画面と撮る道具で選んだ時は、どの端末でも見られる
+const battleFxBoostOn = () => (typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true && !(typeof fxLowMemoryDevice === 'function' && fxLowMemoryDevice()))
   || (typeof BATTLE_FX_BOOST_TRIAL !== 'undefined' && BATTLE_FX_BOOST_TRIAL.mode !== '') // デバッグ画面で選んだ端末だけ
   || (typeof window !== 'undefined' && window.__mhBattleFxBoostPreview === true);
 
