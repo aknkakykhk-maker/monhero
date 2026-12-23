@@ -250,7 +250,7 @@ const msxFxShow = (I) => {
     ct = (t) => I.hit + cq(t);
   const move = row.k ? (t) => msxFxBodyOf(msxFxPose(row.k, t - I.hit), I.d, S.reachX, I.ah) : (MSX_FX_BODY[row.b] || MSX_FX_BODY.dash)(S); S.pose = move; if (row.k) S.R0 = I.hit - (row.rel || 150);
   S.pt = (t, fx, fy) => { const o = move(t), f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
-  S.rx = (q) => (row.rx ? msxFxBodyOf(msxFxPose(row.rx, q), I.d, 0, I.th) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)
+  S.rx = (q) => (row.rx && I.res === 'hit' ? msxFxBodyOf(msxFxPose(row.rx, q), I.d, 0, I.th) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)。守った時・よけた時は、舞台が振り付けどおりに動かさないので、ずれ無し
   // 口・目・手の場所: 立ち絵の中の場所が、いまの傾きと伸び縮みでどこにあるか
   S.at = (t, w) => { const o = move(t), [fx, fy] = (w === 'h' ? sp.h : w === 'e' ? sp.e : sp.m) || sp.m, f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
   S.star = !!row.star; S.ht = row.ht || 'blow'; S.stop = stop; S.landed = (q) => !evade && !(I.fin && q > 260); // 当たりの絵を出してよいか(よけられた時・とどめで飛んだ後は出さない)
