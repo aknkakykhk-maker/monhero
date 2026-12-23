@@ -94,7 +94,9 @@ const MSX_FX_WAIT = {};
 // 大技の長さを延ばす: 技の行の lead = 当たりの前(1200 まで)/ after = 当たりの後ろ(1600 まで)。ms・×1 の時の長さ。
 // 新しい演出が描いている間だけ効く(56-monhero-success-arena.jsx の msaFxOf・msaStepMs が足す)。延びるのは見せる時間だけで、試合の記録・点・ラウンドの数え方は変わらない(試合は先に計算が済んでいて、画面はそれを順に見せている)
 let msxFxLiveN = 0;
-const msxFxExtOf = (e, k, max) => { if (!e || !(msxFxLiveN > 0 || (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true))) return 0; let v = 0; for (const f in MSX_FX_MOVES) { const r = Object.prototype.hasOwnProperty.call(MSX_FX_MOVES[f], e.name) ? MSX_FX_MOVES[f][e.name] : null; if (r && r[k] > v) v = r[k]; } return Math.min(max, v); };
+// 後ろを全部延ばすのは、当たった時だけ。守られた時・よけられた時は、余韻の絵が出ないので空きになる。最後の一撃まで見せるのに要る分だけ足す(続けて当たる技が途中で縮まないように)
+const msxFxLastOf = (r) => { const m = r.m && r.m.length ? r.m[r.m.length - 1] : 0, T = r.time; if (!T || !m) return m; let i = 0; while (i < T.length - 2 && m >= T[i + 1][0]) i++; const [a, x] = T[i], [b, y] = T[i + 1]; return x + (m - a) * (y - x) / (b - a); };
+const msxFxExtOf = (e, k, max) => { if (!e || !(msxFxLiveN > 0 || (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true))) return 0; let v = 0; for (const f in MSX_FX_MOVES) { const r = Object.prototype.hasOwnProperty.call(MSX_FX_MOVES[f], e.name) ? MSX_FX_MOVES[f][e.name] : null; if (r && r[k] > 0) v = Math.max(v, k !== 'after' || (e.hit && !e.guarded) ? r[k] : Math.min(r[k], Math.max(0, msxFxLastOf(r) + 700 - (e.hit ? 1400 : 950)))); } return Math.min(max, v); };
 const msxFxLeadOf = (e) => msxFxExtOf(e, 'lead', 1200), msxFxAfterOf = (e) => msxFxExtOf(e, 'after', 1600);
 // 読めなくても試合は続ける(下書きの組み立てで描く)
 const msxFxLoadFile = (f) => { if (!MSX_FX_MOVE_LOADS[f]) MSX_FX_MOVE_LOADS[f] = new Promise((ok) => { const s = document.createElement('script'); s.src = `data/bout-moves/${f}.js`; s.onload = () => ok(true); s.onerror = () => { delete MSX_FX_MOVE_LOADS[f]; ok(false); }; document.head.appendChild(s); }); return MSX_FX_MOVE_LOADS[f]; };
