@@ -10,6 +10,7 @@
 //   ② タクティクスプロ: 横長の新しい枠
 // 土台(起動・始め方)は unit-detail-browser-check.js から写した。
 const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, turnOf } = require('./lib/battle-page-read');
 const { pickProParty } = require('./lib/pro-party-pick');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const TOOLS_DIR = require('path').join(__dirname, '..');
@@ -57,6 +58,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     // ★Service Worker を止める。下の page.route(data/enemy-monsters.js の敵ライフの書き換え)は、Service Worker が返した読み込みには掛からない。
     //   2026-10-27 の #3868 からデータの JS も Service Worker が返すようになり、書き換えが効かず WAVE1 の敵が1手で倒れて落ちていた
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -236,7 +238,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         await page.waitForTimeout(400);
       }
     };
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\/20/); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     const playAttackTurn = async (attack = true) => {
       const before = await turnNo();
       const s = await heroSlot();

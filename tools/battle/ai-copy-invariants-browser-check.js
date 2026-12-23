@@ -15,6 +15,7 @@
 //   ⑤ 実行時エラー(真っ白)が出ない
 // 土台(起動・始め方)は stack-marks-overlap-browser-check.js から写した。
 const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, turnOf, openBattleLog } = require('./lib/battle-page-read');
 const { pickProParty } = require('./lib/pro-party-pick');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const TOOLS_DIR = require('path').join(__dirname, '..');
@@ -63,6 +64,7 @@ const check = (name, ok, detail = '') => {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     // Service Worker を止める(敵のライフの書き換えが効くように。stack-marks の検査と同じ)
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -137,12 +139,12 @@ const check = (name, ok, detail = '') => {
     check('バトル(WAVE 1)まで進める', /WAVE 1\/10/.test(await text()));
 
     const heroSlot = await page.evaluate(() => { const b = [...document.querySelectorAll('button[data-slot-index]')].find((x) => x.querySelector('img')); return b ? Number(b.getAttribute('data-slot-index')) : null; });
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\/20/); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     const readLog = async () => {
-      await page.locator('[data-battle-log-button]').first().dispatchEvent('click').catch(() => {});
+      await openBattleLog(page);
       await page.waitForTimeout(400);
       const t = await text();
-      await page.getByRole('button', { name: /閉じる/ }).first().dispatchEvent('click').catch(() => {});
+      await page.getByRole('dialog', { name: 'バトルの記録' }).getByRole('button', { name: '閉じる' }).dispatchEvent('click').catch(() => {}); // ほかの案内の「閉じる」を押さない
       await page.waitForTimeout(300);
       return t;
     };

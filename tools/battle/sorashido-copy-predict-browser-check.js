@@ -13,6 +13,7 @@
 //   ④ 実行時エラーが出ない
 // 土台(起動・始め方・1ターンの流し方)は ai-copy-invariants-browser-check.js から写した。
 const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, turnOf, openBattleLog } = require('./lib/battle-page-read');
 const { pickProParty } = require('./lib/pro-party-pick');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const TOOLS_DIR = require('path').join(__dirname, '..');
@@ -63,6 +64,7 @@ const HERO = process.env.HERO || 'ゴーレム';
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', deviceScaleFactor: SHOT ? 2 : 1 });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       // 乱数は 0.30〜0.45 に寄せる。会心(当たる率は低い)が出ず、コピーはいちばんよい札を選ぶ(32-sorashido-copy.jsx の aiCopyPickOne は乱数が pick より小さいとき1番を選ぶ)。
@@ -146,10 +148,10 @@ const HERO = process.env.HERO || 'ゴーレム';
 
     if (process.env.DEBUG) console.log('DOM', await page.evaluate(() => ({ hand: [...document.querySelectorAll('[data-hand-card]')].map((c) => [c.getAttribute('data-card-usable'), c.getAttribute('data-card-type'), c.textContent.slice(0, 10)]).slice(0, 6), slots: [...document.querySelectorAll('[data-slot-index]')].map((e) => e.tagName + ':' + e.getAttribute('data-slot-index') + ':' + !!e.querySelector('img')).join(','), action: document.querySelector('[data-battle-action]')?.outerHTML.slice(0, 160) })));
     const heroSlot = await page.evaluate(() => { const b = [...document.querySelectorAll('button[data-slot-index]')].find((x) => x.querySelector('img')); return b ? Number(b.getAttribute('data-slot-index')) : null; });
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\//); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     // バトルの記録から、コピーが敵へ当てたダメージの行を全部取る(「〜のコピーの 技 → 敵に N ダメージ」)
     const copyHits = async () => {
-      await page.locator('[data-battle-log-button]').first().dispatchEvent('click').catch(() => {});
+      await openBattleLog(page);
       await page.waitForTimeout(400);
       const t = await page.evaluate(() => document.body.innerText);
       await page.getByRole('button', { name: /閉じる/ }).first().dispatchEvent('click').catch(() => {});
