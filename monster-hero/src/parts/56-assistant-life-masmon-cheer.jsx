@@ -269,7 +269,7 @@ function AssistantMasmonTrainWatch({ assistantId, onClose }) {
     if (homeRefreshOn()) {
       matchBits = { foe: foeOn ? <MsaDistRow side="B" row={{ list: itemsB, rep: msaRepIds(itemsB, null), dist: f.d, guts: f.g.B, lastMove: typeof msaLastTechOf === 'function' ? msaLastTechOf(log, pos, 'B') : null, hitAt: hitAtB, danger: 0, onOpen: (d) => setFoeSheet(d) }} title="相手の技" note="押すと、その間合いの技が見られます"/> : null,
         sheet: foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={`${nm('B')}(練習相手)の${AMBW_DIST[foeSheet]}の技`} list={itemsB} d={foeSheet} dist={f.d} rep={msaRepIds(itemsB, null)} hitAt={hitAtB} onClose={() => setFoeSheet(null)}/> : null };
-      return <div className="msa msa-mv rfl-match" data-amgc-match="" data-msa-pos={pos} style={{ '--rfs': [1.1, 1.7, 1.9, 2][f.d] || 1 }}>
+      return <div className="msa msa-mv rfl-match" data-amgc-match="" data-msa-pos={pos} style={{ '--rfs': [1.1, 1.7, 1.9, 2][f.d] || 1, '--rfc': ['50cqw', '50cqw', '22.4cqw', '14cqw'][f.d] /* 立つ場所の、端からの距離。大きい子が端から切れる分だけ内側へ寄せる */ }}>
         <style>{MSA_CSS}{typeof MSA_SHOW_CSS === 'string' ? MSA_SHOW_CSS : ''}</style>
         <MsaStage log={log} frames={frames} pos={pos} teams={teams} venueImg={venue} ended={done} win={battle.r.winner} introTitle="練習試合" speedF={sf} fill wide lite={speed === 'hl'}/>
         <p className="vs"><span data-amgc-side="me">{who ? who.name : ''}の{row.nick}</span><i>対</i><span data-amgc-side="foe">{foeLine}</span></p>
