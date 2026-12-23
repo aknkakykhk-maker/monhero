@@ -12,7 +12,9 @@
 //   ① 直す前の形(touch-action も外す)では、本当に拡大され、scrollY は0のままずれる(=再現できる条件)
 //   ② そのとき見張りが気づいて、画面の出来事の記録(vv)に残す
 //   ③ いまの形では、タイトル・お知らせの窓・はじめたあとの画面のどこで広げても拡大されない
+//      (円盤石の扉の形=window.__mhBootDoor では、お知らせの入口は TAP TO START の前の画面にある。押すとタイトルを通らずゲームに入る)
 //   ④ 中の箱のスクロールは止めていない(pan-x pan-y)・演奏エリアなどの touch-action:none はそのまま
+const { passTitle } = require('./pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8969;
 let failed=0;
@@ -60,8 +62,9 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       // 2本の指を置いて、左右へ広げる
       const pinch=async(cx,cy)=>{const pts=d=>[{x:cx-d,y:cy,id:1},{x:cx+d,y:cy,id:2}];
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(20)});
-        for(let d=30;d<=80;d+=10){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pts(d)});await page.waitForTimeout(16);}
-        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(350);};
+        const seen=[];
+        for(let d=30;d<=80;d+=10){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:pts(d)});await page.waitForTimeout(16);seen.push(await vv());}
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(350);seen.push(await vv());return seen;};
       const vv=()=>page.evaluate(()=>({scale:Math.round(visualViewport.scale*100)/100,ot:Math.round(visualViewport.offsetTop),ol:Math.round(visualViewport.offsetLeft),sy:Math.round(window.scrollY)}));
       return {ctx,page,pinch,vv};
     };
@@ -69,8 +72,8 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     // ①② 直す前の形
     {
       const {ctx,page,pinch,vv}=await open('old/');
-      await pinch(195,400);
-      const s=await vv();
+      // 見張りがずれをすぐ戻す画面(円盤石の扉)では、指を離した後のずれは0になる。指を動かしている間の、いちばんずれた時で見る(2026-12-23)
+      const s=(await pinch(195,400)).reduce((a,b)=>b.scale>1.05&&b.ot+b.ol>=a.ot+a.ol?b:a);
       ok('① 直す前の形では2本指で拡大され、scrollY は0のままずれる(再現できる条件)',s.scale>1.05&&s.sy===0&&(s.ot>0||s.ol>0),show(s));
       await page.waitForTimeout(2300);
       const trail=await page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('mh_screen_trail_v1')||'[]');}catch(_){return [];}});
@@ -97,8 +100,8 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       const same=s=>s.scale===1&&s.ot===0&&s.ol===0&&s.sy===0;
       await pinch(195,400);let s=await vv();
       ok('③ タイトルで広げても拡大されない',same(s),show(s));
-      await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.waitForTimeout(800);
+      const door=await page.evaluate(()=>window.__mhBootDoor===true);
+      const news=async()=>{
       const opened=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));if(!b)return false;b.click();return true;});
       if(opened){
         // 新しいお知らせの画面(51-news-board.jsx)は、article でなく大きい札(data-news-big)と行(data-news-row)で並ぶ
@@ -121,9 +124,17 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
         await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/^(閉じる|とじる|×|✕)$/.test((x.innerText||'').trim())||/閉じる/.test(x.getAttribute('aria-label')||''));if(b)b.click();});
         await page.waitForTimeout(300);
       }else ok('お知らせの窓を開ける',false);
+      };
+      if(door)await news();
+      else{await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await page.waitForTimeout(800);await news();}
       await page.waitForTimeout(700);
       await pinch(195,400);s=await vv();
       ok('③ 窓を閉じたあとの画面で広げても拡大されない',same(s),show(s));
+      if(door){
+        await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await passTitle(page,{timeout:30000});await page.waitForTimeout(700);
+        await pinch(195,400);s=await vv();
+        ok('③ 扉を通ってゲームに入った画面で広げても拡大されない',same(s),show(s));
+      }
       const trail=await page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('mh_screen_trail_v1')||'[]');}catch(_){return [];}});
       ok('  ずれていないときは、記録を増やさない',!trail.some(x=>x&&x.k==='vv'));
       // 合図が何も来ないままページがずれていても、次のひと押しで戻る(どの画面のボタンでも同じ道)
