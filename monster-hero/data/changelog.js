@@ -62,6 +62,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-24 00:30", type:'fix', group:'assistant', minor:true, title:'助手の部屋のマスモンが小さい表示',
+    items:[
+      '助手の部屋にいるマスモンが小さく表示されることがあったのを直し、大きく見えるようにしました。',
+    ],
+  },
+  {
     date: "2026-12-24 00:22", type:'fix', group:'rhythm', status:'new', title:'モンヒロビートで、iPhone が重くなりにくくしました',
     items:[
       'ほかの画面で使った絵を、モンヒロビートに入った時に片づけるようにしました。iPhone・iPad が対象です。',
