@@ -121,8 +121,8 @@
 | #10648 モッチーの両わき | a76d7ba6 | そろった(#10638 の上なので束4の後)。入れたら印入りの dye-v2-check |
 | #10650 ファンファーレと bgm-check | eecdba8a | そろった。入れたら印入りの bgm-check |
 | 染色が決まった時の演出(ギシキくん2) | 2af1c11a → 束4の後に出し直し | ミハリ OK・全体の検査待ち |
-| モンサクの新しい試合(エンシュツくん6・claude/monsuc-bout-lowmem-20261223・PR なしでよい) | c2d4a12c | 検査とミハリ待ち。a0dc724a は使わない(monsucBoutNew の行が2つあり、後の行だけが効く)。エンシュツくん6が、ジンくん3の枝を取り込んでパンドラのマスクの重なり3か所(images-ally.js は両方残すと起動しない)を解いた先端を 21:00 までに出す。それ1つを重ねれば技の演出の側も全部入る |
-| メモリの少ない端末(ジンくん3・claude/fx-low-memory-1223・#10651 を含む) | 18時ごろ | 関数 fxLowMemoryDevice(10-core.jsx) |
+| モンサクの新しい試合(エンシュツくん6・claude/monsuc-bout-lowmem-20261223・PR なしでよい) | 1535f65d → 3a853183 を取り込んだ先端が来る | a0dc724a は使わない(monsucBoutNew の行が2つあり、後の行だけが効く)。エンシュツくん6が、ジンくん3の枝を取り込んでパンドラのマスクの重なり3か所(images-ally.js は両方残すと起動しない)を解いた先端を 21:00 までに出す。それ1つを重ねれば技の演出の側も全部入る |
+| #10653 メモリの少ない端末(ジンくん3・#10651・#10644・#10642 を含む) | 3a853183 | ミハリ OK・検査と CI 待ち |
 | 公開する時の状態で見る(シクミくん3) | 先端待ち | ミハリ必須 |
 | #10651 技の音の0.1秒の遅れ(#10644・#10642 を含む。こちらだけ重ねれば足りる) | 21e57589 | ミハリ OK・CI 待ち |
 
@@ -135,7 +135,7 @@
 | ソダテくん5 | monsuc-beta・kiki-aid・wear は直して取り込み済み(d1a99ecf)。arena(決着の音 0/0)・success-screen は返事待ち | 24:00 まで |
 | シラセくん4 | type-badge・feature-check・xmas-text-wrap(ヘルプの折れ27件) | 24:00 まで |
 | モデルくん | kenshi-mocchi・dye-edge・dye-v2・dye-recolor-worker・eiki/mia/mocchi/plant/undine/yaobikuni/upcoming の dye-mask。わざと染めない目を塗り残しに数える検査の側の穴(dye-recolor-worker だけ見分け中)。#10648 の上に1本の PR で 21:00、遅くとも 24:00 | 印の PR より前に要る |
-| タクジョウくん4 | card-battle・card-pack-stone は #10652 で直し済み(どちらも検査の側)。card-pack-fx を直し中 | 24:00 まで |
+| タクジョウくん4 | card-battle・card-pack-stone は #10652 で直し済み(どちらも検査の側)。card-pack-fx も直し、ほかのカードの検査も印入りで全部回し中(#10652 の上に別の PR・共通の部品 tools/boot/refresh-closed-route.js) | 24:00 まで |
 | オンガクくん3 | bgm-check | #10650 で直し済み |
 | まとめ役 | landscape-screens・transcend-debug・auto-enhance・page-zoom-guard は直し済み。fusion-animation は @@FUSION@@ | |
 | 公開の PR で | monsuc-aid2-check の1行の向き(RELEASE-STEPS の4) | |
@@ -155,7 +155,7 @@ page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた
 - 染色: 1回目 741 → 712(780)ミリ秒・2体目から 409 → 291(339)・メモリ 111 → 120MB
 - ビート(6回ずつ・合計): Almagest HELL 印入り 17.94 → 17.08ミリ秒(CPU だけ 4.80 → 5.14)・印切 17.53 → 12.87 / Evans HELL 印入り 21.95 → 17.48。どれも本番以下。SINGULARITY・横・新しいホームの印を重ねた形は未測定
 - モンサク育成: 差は振れの中(6回)。全部重ねた形はアワセくんが測る
-- モンサクの新しい試合: 646 → 717MB・708 → 725MB(3回/1回)。6回ずつを 24:00 まで
+- モンサクの新しい試合(6回ずつ): メモリの山 652 → 710MB・705 → 731MB。0.05秒超の止まり 0〜1 → 2〜11回。動きの重さが本番以下にならないので、明日はこの印だけ切で出すよう窓口にすすめた(17:12・返事待ち)
 
 **公開の PR で忘れない物**: 更新履歴の「ボタンや育成の音が、新しくなりました」の時刻 / オンガクくんの README の3行を本文へ / #10553 の更新履歴の1件目を消す / お知らせは paste.js で貼る(--monsuc は試合の技を出す時だけ) / 助手の絵の撮り直し / visual-intended.json / iPhone の一覧 `docs/progress/big-update-release/IPHONE-CHECK.md`(下書き)を仕上げる
 
