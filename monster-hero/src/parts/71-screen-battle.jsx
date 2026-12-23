@@ -2453,6 +2453,8 @@ function BattleScreen({
     && (enemyImageOnlyAttack || enemyAttackFx.kind === 'regen' || (enemyIsMoo && !!enemyAttackAnim)) ? enemyAttackFx.skill : null;
   // 共通の部品で動かす敵(カワズモー以外)の組み合わせ
   const emSet = enemyMotion ? (TACTICS_ENEMY_MOTION_SETS[enemyMotion] || null) : null;
+  // 敵の技名の札を出すか(覚醒ムーのカットインが出ている技・技の演出が自分で名前を出した時は出さない)
+  const enemySkillShown = !!enemySkillName && !foeNameDoneRef.current && !(enemyIsMoo && emSet && enemyAttackFx?.skill && TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill));
   const emSpec = emSet && enemySkillNow ? (emSet.skills[enemySkillNow] || null) : null;
   // ジャックの両腕ポーズ絵は、腕が左右へ広がるぶん、同じ枠に収めると本体が幅の約49%(通常絵は約99%)。
   // 切り替わっても本体の大きさがそろうよう、ポーズは枠いっぱい、通常絵は半分(RAID_JACK_NORMAL_ART_SCALE)で描く(2026-10-04・ユーザー指示)。
@@ -2864,7 +2866,7 @@ function BattleScreen({
     const moveOf=(x)=>x&&x.type==='MOVE'&&Number.isFinite(x.targetDist)?x.targetDist:null; const moveTo=moveOf(enemyIntent)??moveOf(enemyNextIntent); // このターンに動く先、無ければ次のターンに動く先
     const model=live?enemyIntentModel():null;
     return (<>
-      <TacticsClearIntent intent={enemyIntent} model={model} live={live} coverActive={coverActive} aimedName={aimedName} aimedSlots={live?aimedSlots:[]} rush={live?clearIntentRush():0} voidLabel={model&&model.plannedHit.voidedBy?plannedVoidShort(model.plannedHit.voidedBy):''} onOpen={()=>setClearSheet('intent')} spot={battleTutorialSpotClass('enemyIntent')}/>
+      <TacticsClearIntent intent={enemyIntent} model={model} live={live} coverActive={coverActive} aimedName={aimedName} aimedSlots={live?aimedSlots:[]} rush={live?clearIntentRush():0} voidLabel={model&&model.plannedHit.voidedBy?plannedVoidShort(model.plannedHit.voidedBy):''} onOpen={()=>setClearSheet('intent')} spot={battleTutorialSpotClass('enemyIntent')} acting={enemySkillShown?<>{cardIconNode(enemySkillName.icon,18)}{enemySkillName.label}</>:null}/>
       {enemy&&<TacticsClearRail enemy={enemy} enemyDist={Number.isFinite(enemyDist)?enemyDist:0} moveTo={isBusy?null:moveTo} chances={chances?(!copyFloat&&aiCopy&&Number.isInteger(aiCopy.pos)&&Number.isInteger(chances.copy)?chances.slots.map((v,k)=>k===aiCopy.pos?chances.copy:v):chances.slots):null} showAll={picking} dists={clearPickKind()==='atk'&&(pendingCard!=null||dragState?.active)?slots.map((m,k)=>m&&!(tacticsUnits[k]&&tacticsUnits[k].downed)?distTotalBonus(k):null):null} broken={ultimateDistanceBreakLevels}/>}
     </>);
   };
@@ -3208,7 +3210,7 @@ function BattleScreen({
             <BossMovieLayer shake={battleFx.shake!=='OFF'}/>
             {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'} raidFxOff={fxLoad==='LIGHT'||fxLoad==='MINIMAL'}/>}
             {/* ★覚醒ムーのカットインが出ている技は、上の小さな技名の札を出さない(同じ名前が2か所に出る) */}
-            {enemySkillName&&!foeNameDoneRef.current&&!(enemyIsMoo&&emSet&&enemyAttackFx?.skill&&TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill))&&ReactDOM.createPortal(
+            {enemySkillShown&&!tacticsClear&&ReactDOM.createPortal(
               <div data-battle-float data-enemy-skill-pill className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
                 <div className="px-4 py-1.5 rounded-xl font-black text-[13px] bg-red-700 border-2 border-red-200 text-white shadow-[0_2px_16px_rgba(0,0,0,0.9)] flex items-center gap-2"><span>{cardIconNode(enemySkillName.icon,16)}</span>{enemySkillName.label}</div>
               </div>,document.body
@@ -3472,7 +3474,8 @@ function BattleScreen({
               背の低い画面はボスの丸が舞台より大きく、丸の中に置くと数字が下の強化の列・味方の盤の裏へ潜っていた */}
             {(() => {
     const enemyPopups=popups.filter(p=>p.side==='enemy'&&!p.fx);
-    const enemyFxPopups=popups.filter(p=>p.side==='enemy'&&p.fx).slice(-3);
+    // 新しい画面の低い形では「◯距離へ移動！」「◯◯の準備をしている」を出さない(列の見出しの敵の印と、下の帯の技名で分かる。出すと数字が「全員の強化」に重なる)
+    const enemyFxPopups=popups.filter(p=>p.side==='enemy'&&p.fx&&!(tacticsClear&&window.innerHeight<=700&&/距離へ移動|準備をしている/.test(p.text))).slice(-3);
     // ★連撃の数字が重なる(2026-11-01 社長「1発ずつは残して、互いに重ならない・合計と重ならない・桁が欠けないように」)。
     //   原因: 1発ずつの数字が2pxの間で縦に並び、それぞれが弾む(animate-bounce・自分の高さの25%上へ)ので上の数字にかぶっていた。
     //   5つを超えると4段の列で横に折り返し、「合計」が数字の横へ詰まっていた。横向き・背の低い画面は敵の段が低く入り切らなかった。
