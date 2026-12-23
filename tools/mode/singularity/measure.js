@@ -1,14 +1,15 @@
 // SINGULARITY の動きを数える。配る物(詰めたあとの台本)を、ゲームと同じカメラで動かして測る。
 // 見る形は、縦持ち(390×844 の道 390×797)と横持ち(844×390)。ノーツの速さは10(道の時間0.8秒)
 'use strict';
+const {jumps}=require('./jump');
 const {laneOf,skyOf,endOf,pressMove,spotOf,PRESS,UPRIGHT_MS}=require('./compose');
-const SHAPES=PRESS.shapes,GROUND=PRESS.ground,ROAD_MS=800,TOP_GAP_MS=410,SIM_MAX=.6;
+const SHAPES=PRESS.shapes,GROUND=PRESS.ground,ROAD_MS=800,TOP_GAP_MS=590,SIM_MAX=.6;
 const DIMS=8,MIRROR=[1,1,0,0,1,1,0,0];
 // 1曲を測る。cam = game.sg.camera(曲)
 const measure=(game,id,cam,row,bars)=>{
   const chart=game.hellChart(id),notes=chart.notes.slice().sort((a,b)=>a.timeMs-b.timeMs),{sg}=game,pose=t=>({...cam.at(t)}),bad=[],sec=t=>(t/1000).toFixed(1)+'秒';
   const matrixAt=(p,s)=>sg.matrix(p,s.w,s.h,GROUND,p.free,s.lift),place=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
-  // 見せ場: ノーツ・押さえている帯と重ならない。次のノーツの 0.41秒前までに終わる
+  // 見せ場: ノーツ・押さえている帯と重ならない。次のノーツの 0.59秒前までに終わる
   let gap=1e9;
   for(const [a,b,ending] of row.tops){
     const hit=notes.find(n=>n.timeMs<b&&endOf(n)>a);if(hit)bad.push(sec(a)+' の見せ場が、'+sec(hit.timeMs)+' のノーツと重なる');
@@ -36,9 +37,12 @@ const measure=(game,id,cam,row,bars)=>{
     if(p.spin||p.split||p.fly||t>notes[notes.length-1].timeMs)continue;
     SHAPES.forEach((s,i)=>{const m=matrixAt(p,s);if([0,6].some(e=>place(m,game.boundary(e,GROUND)*s.w,GROUND*s.h)[1]>s.h-4)&&!below[i]){below[i]=t;bad.push(s.name+': '+sec(t)+' に判定線の端が画面の下へ出る');}});
   }
+  // 視点が飛んで見える所(画面の上の速さが jump.js の上限を超える所)が無いか。5% は、台本の目盛りに丸めた分
+  let jump=0;SHAPES.forEach(s=>{const far=jumps(game,id,cam,s,row.tops).filter(e=>e.x>1.05).sort((a,b)=>b.x-a.x);if(!far.length)return;jump+=far.length;const e=far[0];
+    bad.push(s.name+': 視点が飛んで見える所 '+far.length+'か所(いちばん速いのは '+sec(e.at)+'・上限の'+e.x.toFixed(1)+'倍・次のノーツまで '+(e.next===null?'なし':e.next+'ミリ秒')+')');});
   // 似ている度合いの元: 1小節に8回、姿勢を並べる
   const track=[];for(const b of bars.slice(1,-1))for(let i=0;i<8;i++){const p=pose(b.a+(b.b-b.a)*(i+.5)/8);track.push([p.roll/16,p.pan/.15,p.pitch,(p.zoom-1)/.25,p.slope/.17,p.slide/.09,(p.thin-1)/.28,p.spin?2:0]);}
-  return {bad,press,shift,up:Math.round((shift[0]+shift[1])*50),still:still/count,gap:gap>1e8?null:Math.round(gap),track,notes:notes.length,sky:notes.filter(skyOf).length};
+  return {bad,jump,press,shift,up:Math.round((shift[0]+shift[1])*50),still:still/count,gap:gap>1e8?null:Math.round(gap),track,notes:notes.length,sky:notes.filter(skyOf).length};
 };
 // 2曲の動きの似ている度合い(1=同じ・0=無関係)。左右が逆なだけの物も同じとみなす
 const similar=(A,B)=>{
