@@ -24,24 +24,35 @@
   },
   "デュアルスラップ": {
    "go": [
-    ["swing","p-swing-m",0,0,1.2]
+    ["split","p-vanish",0,0],
+    ["split","p-vanish",70,-2,1.2],
+    ["cross","p-swing-l",0,0,1.4]
    ],
    "land": [
-    ["hit","p-slap",0,0,1.05],
-    ["back","p-swing-m",0,-2,1.3],
-    ["last","p-slap",0,0,0.85],
-    ["last","p-hit-m",0,-3]
+    ["hit","p-slap",0,0,0.95],
+    ["hit","p-cut-m",0,-3,1.1],
+    ["stop","p-cloth",0,-3],
+    ["mid#1","p-slap",0,-1,1.05],
+    ["mid#1","p-cut-s",0,-3],
+    ["last","p-slap",0,0,0.8],
+    ["last","p-hit-m",0,-2],
+    ["back","v-c-paws",0,-5]
    ]
   },
   "ダブルはり手": {
    "go": [
-    ["squat","p-stance",0,0,0.95],
-    ["push","p-swing-l",0,-1,1.4]
+    ["split","p-vanish",0,0],
+    ["split","p-vanish",60,-2,0.85],
+    ["set","p-step",0,-2,1.1],
+    ["push","p-swing-m",0,0,1.2]
    ],
    "land": [
-    ["hit","p-palm",0,0,0.85],
-    ["hit","p-palm",0,-2,1.05],
-    ["through","p-through",0,0]
+    ["hit","p-palm",0,0,1.05],
+    ["hit","p-palm",0,-1,0.85],
+    ["squeeze","p-squeeze",0,1,0.8],
+    ["squeeze","p-hum-quake",0,0,1.5],
+    ["last","p-pillar",0,0,0.95],
+    ["last","p-through",0,-1]
    ]
   },
   "掌打": {
@@ -121,9 +132,8 @@
    ],
    "land": [
     ["hit","p-hit-l",0,0,0.85],
-    ["mid#1","p-drop-in",-330,0,0.7],
     ["last","p-hit-xl",0,0,0.95],
-    ["last","p-swing-xl",-300,-5,1.3],
+    ["last","p-drop-in",-400,0,0.9],
     ["melt","p-onara-s",0,-6,0.6]
    ]
   },
@@ -186,8 +196,8 @@
     ["toss","p-throw",0,0],
     ["toss","p-chain",0,-1],
     ["gleam","p-glint",0,0,1.2],
-    ["pull","p-chain",0,0,1.2],
-    ["pull","p-drop-in",0,-1,2.6]
+    ["pull","p-chain",0,-5,1.2],
+    ["pull","p-drop-in",0,-5,2.5]
    ],
    "land": [
     ["hit","p-crash",0,0],
@@ -332,19 +342,15 @@
   },
   "カオスファイトクラウド": {
    "go": [
-    ["jump","p-leap",0,0,1.1]
+    ["split","p-vanish",0,-2],
+    ["world","p-ripple",0,1,0.7]
    ],
    "land": [
-    ["hit","p-hit-m",0,0],
-    ["hit","p-gust",0,-4,1.3],
-    ["roll","p-ball-roll",0,0],
-    ["roll","p-steam",0,-2,0.7],
-    ["mid#1-4","p-hit-m",0,-2,1,1.05],
-    ["mid#1-4","p-slap",0,-6,1.1,1.05],
-    ["popup","p-pop",0,0],
-    ["last","p-squash",0,0,0.8],
-    ["last","p-hit-xl",0,-1],
-    ["fall","p-thud-l",0,-4]
+    ["multi#0-7","p-cut-s",0,-1,1.05,1.03],
+    ["multi#0-7","p-dash",0,-4,1.2,1.03],
+    ["land","p-step",0,0,1.1],
+    ["snap","p-snapf",0,1],
+    ["last","x-pan-ito",0,0]
    ]
   },
   "KUROMI'S5アタック": {
@@ -443,33 +449,46 @@
   },
   "セラフキック": {
    "go": [
-    ["float","p-wing",0,0,1.1],
-    ["thrust","p-dash-l",0,0,1.3]
+    ["turn","p-wing",0,0,1.2],
+    ["rise","p-wing",0,0],
+    ["rise","p-soar",0,-3,1.6],
+    ["pass","p-dash-l",0,0,1.5]
    ],
    "land": [
-    ["hit","p-kick",0,0,1.1],
-    ["hit","p-feather",0,3],
-    ["glide","p-swing-l",0,-3,0.9]
+    ["hit","p-cut-thin",0,2,1.1],
+    ["hit","p-kick",0,-3,1.2],
+    ["wings","p-wing",0,2,0.8],
+    ["wings","p-feather",60,2],
+    ["last","p-burst",0,0,1.15],
+    ["last","p-cut-open",0,-3]
    ]
   },
   "セラフハイキック": {
    "go": [
-    ["spin","p-spin",0,0,1.1],
-    ["spin","p-wing",0,0]
+    ["turn","p-wing",0,0,1.1],
+    ["halo","p-ripple",0,1,1.1],
+    ["halo","p-glint",0,-2],
+    ["orbit","p-swing-l",0,0,1.3]
    ],
    "land": [
-    ["hit","p-kick",0,0,0.95],
-    ["hit","p-swing-m",0,-2,1.1],
-    ["hit","p-feather",0,2],
-    ["cart","p-whirl",0,-2,1.3]
+    ["hit","p-cut-thin",0,1,1.2],
+    ["hit","p-hit-m",0,-3,1.1],
+    ["shrink","p-shrink",0,1,1.8],
+    ["last","p-kick",0,0,0.85],
+    ["last","p-burst",0,-2,1.1]
    ]
   },
   "下駄蹴り": {
    "go": [
-    ["release","go-swing",0,-5]
+    ["jump","p-leap",0,0,1.2],
+    ["kick","p-swing-m",0,0,1.2]
    ],
    "land": [
-    ["hit","k-foot-{n}",0,1]
+    ["hit","p-bonk",0,0,1.05],
+    ["spin","p-spin",0,0,1.2],
+    ["last","p-bonk",0,0,1.25],
+    ["last","p-hit-s",0,-5],
+    ["stand","p-tap",0,0,1.1]
    ]
   },
   "飛び蹴り": {
@@ -582,20 +601,27 @@
   },
   "ぞうさん頭突き": {
    "go": [
-    ["gather","smash-gather",0,-8],
-    ["release","smash-dash",0,-6]
+    ["step","p-step",0,0,0.85,1.05],
+    ["dash","p-dash-l",0,0]
    ],
    "land": [
-    ["hit","k-body-{n}",0,0]
+    ["hit","p-bonk",0,0,0.85],
+    ["hit","p-hit-l",0,-1,0.95],
+    ["note","p-key",0,1,1.2],
+    ["sit","p-thud",0,0,0.95]
    ]
   },
   "バク頭突き": {
    "go": [
-    ["gather","smash-gather",0,-8],
-    ["release","smash-dash",0,-6]
+    ["sink","p-shadow",0,1,0.95],
+    ["slide","p-shadow",0,0,1.5],
+    ["slide","p-eye",0,-2,0.8]
    ],
    "land": [
-    ["hit","k-body-{n}",0,0]
+    ["hit","p-hit-xl",0,0,1.1],
+    ["hit","p-root",0,-3],
+    ["land","p-thud",0,0],
+    ["back","p-shadow",0,-3,1.2]
    ]
   },
   "バク突進ずつき": {
@@ -794,15 +820,18 @@
   },
   "アビスレイド": {
    "go": [
-    ["wrap","p-cloth",0,2,0.7],
-    ["wrap","p-wing",0,-1,0.8],
-    ["rush","p-dash-l",0,0,0.85]
+    ["turn","p-cloth",0,-1,0.8],
+    ["sink","p-shadow",0,0],
+    ["circle","p-swing-l",0,0,1.1],
+    ["circle","p-shadow",0,-1,1.2],
+    ["shut","p-shrink",0,0,1.4]
    ],
    "land": [
-    ["hit","p-hit-l",0,0,0.95],
-    ["hit","p-wing",0,2,0.7],
-    ["hit","p-dark-hit",0,-4,1.2],
-    ["land","p-thud-l",0,-3]
+    ["hit","p-whip",0,0,0.8],
+    ["hit","p-dark-hit",0,-1,1.1],
+    ["hit","p-whirl",0,-5,1.3],
+    ["last","p-dark-hit",0,0,0.85],
+    ["last","p-burst",0,-3,0.9]
    ]
   },
   "ドルフィンブロー": {
@@ -838,10 +867,17 @@
   },
   "ピアノパラソル脳天撃": {
    "go": [
-    ["release","go-leap",0,-4]
+    ["keys","p-key",0,-1,0.75,1.122],
+    ["keys","p-step",0,-6,1.2],
+    ["turn","p-cloth",0,0,1.1],
+    ["turn","p-drop-in",0,-1,1.6]
    ],
    "land": [
-    ["hit","hit-press-{n}",0,1]
+    ["hit","p-bonk",0,0,0.9],
+    ["hit","p-key",0,0,1.5],
+    ["hit","p-key",40,-2,1.89],
+    ["hit","p-hit-m",0,-3],
+    ["land","p-thud",0,0]
    ]
   },
   "バク空中落下プレス": {
@@ -854,18 +890,32 @@
   },
   "ぞうさんスタンプ": {
    "go": [
-    ["release","go-leap",0,-4]
+    ["jump","p-leap-l",0,0,1.1],
+    ["shade","p-dark-in",0,-1,1.2]
    ],
    "land": [
-    ["hit","hit-press-{n}",0,1]
+    ["hit","x-mel-cake",0,0,0.95],
+    ["hit","p-stomp",0,-2,0.7],
+    ["print","p-bloom-s",0,1,0.9],
+    ["print","p-glint",0,-2],
+    ["land","p-thud",0,-3]
    ]
   },
   "ムーンサルトメロディー": {
    "go": [
-    ["release","go-leap",0,-4]
+    ["crouch","p-stance",0,0],
+    ["jump","p-leap-l",0,0,1.15],
+    ["flip","p-flip",0,0,1.1],
+    ["flip","p-swing-m",0,-1]
    ],
    "land": [
-    ["hit","hit-press-{n}",0,1]
+    ["hit","p-squash",0,0],
+    ["hit","p-hit-m",0,-3],
+    ["bounce","p-boing",0,-2,1.1],
+    ["flip2","p-spin",0,0,1.1],
+    ["flip2","p-leap",0,-3],
+    ["last","p-crash",0,0,0.9],
+    ["last","p-squash",0,-3,0.75]
    ]
   },
   "ヒールレイド": {
@@ -883,16 +933,17 @@
   },
   "アビスヒールレイド": {
    "go": [
-    ["fly","p-wing",0,0,0.9],
-    ["fly","p-leap",0,-1],
-    ["wrap","p-cloth",0,2,0.75],
-    ["drill","p-whirl",0,0,2.4]
+    ["turn","p-cloth",0,-2,0.8]
    ],
    "land": [
-    ["hit","p-kick",0,0,0.85],
-    ["mid#1-2","p-hit-l",0,-2,1.05,0.93],
-    ["last","p-crash",0,0,0.9],
-    ["popout","p-pop",0,-2]
+    ["hit","p-kick",0,-1,1.05],
+    ["vanish","p-vanish",0,1,0.8],
+    ["above","p-appear",0,1,0.7],
+    ["heel","p-swing-xl",0,-1,2.2],
+    ["mid#1","p-crater",0,0,1.1],
+    ["mid#1","p-kick",0,-3,0.8],
+    ["last","p-ice-spike",0,0,0.75],
+    ["last","p-dark-hit",0,-2]
    ]
   },
   "たおれこみ": {
@@ -995,8 +1046,8 @@
    ],
    "land": [
     ["hit","p-hit-rock",0,-3,0.9],
-    ["mid#1-3","p-swing-xl",0,-3,1.2,1.08],
-    ["mid#1-3","p-hit-rock",0,-5,0.95,1.05],
+    ["mid#1-2","p-swing-xl",0,-3,1.2,1.08],
+    ["mid#1-2","p-hit-rock",0,-5,0.95,1.05],
     ["last","p-hit-rock",0,-1,0.85],
     ["throw","p-swing-xl",0,0,1.1],
     ["land","p-crash",0,-3,0.85]
@@ -1023,11 +1074,16 @@
   },
   "マリーランド大玉転がし": {
    "go": [
-    ["release","go-roll",0,-4]
+    ["ball","p-pop",0,0,0.7],
+    ["ball","p-stretch",0,-3,1.3],
+    ["hop","p-leap",0,-1,1.2],
+    ["roll","p-ball-roll",0,1,0.75]
    ],
    "land": [
-    ["hit","k-body-{n}",0,0],
-    ["hit","hit-party",0,-9]
+    ["hit","p-squash",0,0,0.6],
+    ["hit","p-thud-l",0,-1,0.8],
+    ["away","p-ball-roll",0,-1,0.8],
+    ["pop","p-pop",0,-1,0.95]
    ]
   },
   "巨大雪だるま転がし": {
@@ -1069,10 +1125,20 @@
   },
   "なめろう": {
    "go": [
-    ["release","lick-out",0,-3]
+    ["float","p-hover",0,1],
+    ["pop","p-pop",0,0,0.8],
+    ["pop","p-giggle",60,-1,0.7],
+    ["tongue","p-lick",0,0,0.75]
    ],
    "land": [
-    ["hit","k-spit-{n}",0,-3]
+    ["hit","p-lick",0,0,0.7],
+    ["hit","p-hit-s",0,-3],
+    ["mid#1-2","p-lick",0,1,0.8,1.12],
+    ["mid#1-2","p-hit-s",0,-7,0.95],
+    ["last","p-squeak",0,0,1.1],
+    ["last","p-hit-s",0,-2],
+    ["gulp","p-gulp",0,0],
+    ["home","p-swing-s",0,-5]
    ]
   },
   "しっぽアタック": {
@@ -1112,10 +1178,16 @@
   },
   "ぞうさんぴろぴろ鼻": {
    "go": [
-    ["release","go-swing",0,-4]
+    ["blow","p-squeak",0,1,0.75],
+    ["blow","p-stretch",0,0,1.5],
+    ["tease","p-squeak",0,-1],
+    ["puff","p-squeak",0,0,1.25]
    ],
    "land": [
-    ["hit","k-whip-{n}",0,0]
+    ["hit","p-slap",0,0,1.1],
+    ["hit","p-hit-s",0,-3],
+    ["roll","p-lick",0,0,1.5],
+    ["roll","p-spin",0,-2,1.2]
    ]
   },
   "バクパタパタ耳": {
@@ -1775,18 +1847,20 @@
    ]
   },
   "セラフ投げ飛ばし": {
-   "go": [],
+   "go": [
+    ["turn","p-wing",0,0],
+    ["glide","p-wing",0,-1,1.1],
+    ["glide","p-hover",0,1]
+   ],
    "land": [
     ["hit","p-grab",0,0],
     ["hit","p-hit-s",0,-2],
-    ["soar","p-soar",0,0],
-    ["soar","p-wing",100,0],
-    ["soar","p-wing",330,0,1.05],
-    ["turn","p-flip",0,0,0.9],
-    ["throw","p-throw",0,0,0.7],
-    ["throw","p-drop-in",0,0,2],
-    ["last","p-crater",0,0,1.05],
-    ["settle","p-feather",0,2]
+    ["rise","p-soar",0,1,0.95],
+    ["top","p-wing",0,2,0.8],
+    ["top","p-feather",80,2],
+    ["let","p-drop-in",0,1,2],
+    ["last","x-pan-pillar",0,0,1.05],
+    ["last","p-crash",0,-2]
    ]
   },
   "でこぴん": {
@@ -1864,8 +1938,8 @@
    ],
    "land": [
     ["hit","p-hit-s",0,-2,1.25],
-    ["mid#1-4","p-poke",0,0,1.1,1.04],
-    ["mid#1-4","p-hit-s",0,-5,1.3,1.03],
+    ["mid#1-5","p-poke",0,0,1.1,1.04],
+    ["mid#1-5","p-hit-s",0,-5,1.3,1.03],
     ["sprout","p-sprout",0,0],
     ["sprout","p-sprout",30,0,1.15],
     ["sprout","p-sprout",60,0,1.3],
@@ -1911,43 +1985,47 @@
   },
   "バン": {
    "go": [
-    ["aim","p-tense",0,-3,1.4],
-    ["trigger","p-gun",0,0]
+    ["fly","p-dash",0,0,1.3],
+    ["fly","p-dash",120,-1,1.4],
+    ["fly","p-dash",230,-1,1.5],
+    ["stopIn","p-skid",0,-3,1.6],
+    ["lock","p-tick",0,1,1.1,1.15]
    ],
    "land": [
-    ["hit","p-hit-m",0,0,1.05],
-    ["hit","p-burst",0,-6,1.4],
-    ["roll1","p-roll",0,0],
-    ["roll2","p-roll",0,-3,1.1],
-    ["blow","p-breath-in",0,-5,2]
+    ["hit","p-gun",0,0],
+    ["hit","p-hit-m",0,-3],
+    ["blow","p-breath-in",0,-3,2.2],
+    ["last","p-push",0,0,1.05],
+    ["last","p-burst",0,-1,1.05],
+    ["land","p-thud",0,-2]
    ]
   },
   "デュアルバン": {
    "go": [
-    ["aim","p-tense",0,-2,1.2],
-    ["first","p-gun",0,-3,1.2]
-   ],
-   "land": [
-    ["hit","p-hit-m",0,0,1.1],
-    ["second","p-gun",0,-3,0.95],
-    ["last","p-hit-m",0,0,0.9],
-    ["last","p-flick",0,-2]
-   ]
-  },
-  "ルミナスバン": {
-   "go": [
-    ["spin","p-spin",0,0,1.4],
-    ["shot","p-gun",0,-2,1.15],
-    ["bounce","p-ring-metal",0,1,1.3,1.12]
+    ["split","p-vanish",0,0],
+    ["split","p-vanish",60,-2,0.85],
+    ["shot","p-gun",0,-3,1.2],
+    ["shot","p-gun",70,-3,0.9]
    ],
    "land": [
     ["hit","p-needle",0,0],
     ["hit","p-hit-m",0,-3],
-    ["mid#1","p-needle",0,0,1.08],
-    ["mid#1","p-hit-m",0,-3],
-    ["last","p-needle",0,0,0.9],
-    ["last","p-burst",0,-2],
-    ["fall","p-thud",0,-1]
+    ["last","p-burst",0,0,0.9],
+    ["last","p-flick",0,-3]
+   ]
+  },
+  "ルミナスバン": {
+   "go": [
+    ["turn","p-wing",0,0,1.15],
+    ["aim","p-cloth",0,-3,1.2],
+    ["shot","p-gun",0,0,1.15],
+    ["star","p-drop-in",0,0,2.5]
+   ],
+   "land": [
+    ["hit","p-poke",0,0,1.5],
+    ["hit","p-light-on",0,1,1.1],
+    ["last","p-burst",0,0,0.9],
+    ["last","p-pillar",0,-4,1.2]
    ]
   },
   "ダブルバレッド": {
@@ -2025,36 +2103,69 @@
   },
   "ひのこ": {
    "go": [
-    ["release","go-pop",0,-8]
+    ["inhale","p-breath-in",0,0,0.95],
+    ["blow","p-gust",0,0,1.2],
+    ["blow","p-fuse",0,-2]
    ],
    "land": [
-    ["hit","bt2:h-fire",-20,1]
+    ["hit","p-fire-s",0,0,1.25],
+    ["hit","p-poke",0,-3],
+    ["light","p-fire-s",0,-1],
+    ["mid#1-2","p-fire-s",0,-2,1.35,1.06],
+    ["mid#1-2","p-hit-s",0,-5,1.2],
+    ["last","p-fire-s",0,0,1.1],
+    ["last","p-hit-s",0,-2],
+    ["out","p-steam",0,-2,1.3]
    ]
   },
   "狐火": {
    "go": [
-    ["release","go-pop",0,-8]
+    ["light","p-fire-s",0,-3,1.25,1.07],
+    ["drift","p-hover",0,1,1.2],
+    ["drift","p-fire-in",0,-6,1.1]
    ],
    "land": [
-    ["hit","bt2:h-fire",-20,1]
+    ["hit","p-fire-s",0,0,1.05],
+    ["hit","p-hit-m",0,-3,1.1],
+    ["mid#1","p-fire-s",0,0,0.98],
+    ["mid#1","p-hit-m",0,-3,1.05],
+    ["last","p-fire",0,0,1.1],
+    ["last","p-pop",0,-3]
    ]
   },
   "超狐火": {
    "go": [
-    ["release","go-pop",0,-8]
+    ["light","p-fire-s",0,-3,1.1,1.06],
+    ["merge","p-fire-in",0,0,0.8],
+    ["throw","p-swing-xl",0,-1,1.4],
+    ["throw","p-fire-s",0,-2,0.8],
+    ["dodge","p-leap",0,-3,1.2],
+    ["turn","p-swing-l",0,-2,1.3]
    ],
    "land": [
-    ["hit","bt2:h-fire",-20,1],
-    ["hit","w-2",0,-7]
+    ["hit","p-fire",0,0,0.95],
+    ["hit","p-bite",0,-3],
+    ["mid#1-2","p-hit-m",0,-3,1,1.05],
+    ["last","p-fire-l",0,0,0.9],
+    ["last","p-hit-xl",0,-4]
    ]
   },
   "超狐火・星": {
    "go": [
-    ["release","go-pop",0,-8]
+    ["stars","p-light-on",0,-2,1],
+    ["stars","p-light-on",130,-2,1.12],
+    ["stars","p-light-on",260,-2,1.25],
+    ["line","p-cut-thin",0,-1,0.9],
+    ["wink","p-blink",0,-2],
+    ["fall","p-drop-in",0,0,2.2]
    ],
    "land": [
-    ["hit","bt2:h-fire",-20,1],
-    ["hit","w-2",0,-7]
+    ["hit","p-burst-l",0,0,1.05],
+    ["hit","p-hit-xl",0,-3],
+    ["rain","p-fire-s",0,-3,1.3,1.05],
+    ["mid#1-3","p-hit-s",0,-3,1.1,1.05],
+    ["last","p-burst",0,-1,1.1],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "神狐蒼火": {
@@ -2208,33 +2319,38 @@
   },
   "カオスメガレイ": {
    "go": [
-    ["white","p-light-on",0,0,1.1],
-    ["white","p-gather",0,-1],
-    ["black","p-dark-in",0,-1,1.6],
-    ["clap","p-palm",0,-8,1.2],
-    ["fire","p-beam-l",0,0,0.95]
+    ["split","p-vanish",0,0],
+    ["split","p-vanish",60,-2,0.85],
+    ["charge","p-gather",0,0],
+    ["charge","p-dark-in",0,-2,1.6],
+    ["white","p-ray-thin",0,1,1.05]
    ],
    "land": [
-    ["hit","p-beam-hit",0,0,0.9],
-    ["hit","p-dark-hit",60,-4,1.15]
+    ["hit","p-needle",0,0,0.95],
+    ["hit","p-hit-m",0,-3],
+    ["black","p-beam",0,2,0.75],
+    ["mid#1","p-dark-hit",0,-3,1.3],
+    ["last","p-burst-l",0,0,1.05],
+    ["last","p-dark-hit",0,-2,0.9]
    ]
   },
   "アストラルクロスレイ": {
    "go": [
-    ["fly","p-wing",0,0],
-    ["fly","p-soar",0,-1],
-    ["white","p-beam",0,0,1.15]
+    ["split","p-vanish",0,-2],
+    ["up","p-soar",0,-1],
+    ["charge","p-gather-l",0,-2,1.8],
+    ["rays","p-beam",0,-1,1.1],
+    ["rays","p-beam",60,-1,0.8],
+    ["star","p-light-on",0,0,0.8],
+    ["star","p-ripple",0,0,0.7],
+    ["fall","p-drop-in",0,1,2.4]
    ],
    "land": [
-    ["hit","p-beam-hit",0,0,1.1],
-    ["shift","p-vanish",0,0],
-    ["mid#1","p-beam-hit",0,0,0.8],
-    ["black","p-beam",0,0,0.8],
-    ["mid#2","p-burst",0,-4,1.2],
-    ["dive","p-dash-l",0,0,1.4],
-    ["last","p-burst-l",0,0],
-    ["last","p-cut-l",0,-2],
-    ["fall","p-thud-l",0,-5]
+    ["hit","p-poke",0,-3,1.4],
+    ["hit","p-ripple",0,0,0.8],
+    ["hit","p-light-on",0,1,1.1],
+    ["last","x-pan-cross",0,0],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "裁きの光よ下れ": {
@@ -2290,12 +2406,16 @@
   },
   "レイ": {
    "go": [
-    ["aim","p-tense",0,-2,1.3],
-    ["charge","p-gather",0,0,1.5]
+    ["float","p-wing",0,-1,1.3],
+    ["aim","p-cloth",0,-3,1.3],
+    ["shot","p-ray-thin",0,2,1.05]
    ],
    "land": [
-    ["hit","p-ray-thin",0,4],
-    ["hit","p-needle",0,-2]
+    ["hit","p-needle",0,0,1.05],
+    ["hit","p-hit-s",0,-3],
+    ["snap","p-snapf",0,0,1.05],
+    ["last","p-cut-open",0,0,1.1],
+    ["last","p-glint",0,-1]
    ]
   },
   "ルミナスレイ": {
@@ -2317,15 +2437,15 @@
   },
   "セイクリッドレイ": {
    "go": [
-    ["ring","p-ripple",0,1,1.1],
-    ["ring","p-bell",0,-8,1.2],
-    ["rays","p-light-on",0,0,0.9,1.09],
-    ["rays","p-ray-thin",0,-4,0.9,1.05]
+    ["turn","p-wing",0,0,1.1],
+    ["ring","p-birds",0,-3,1.3],
+    ["aim","p-cloth",0,-3,1.3]
    ],
    "land": [
-    ["hit","p-burst",0,0],
-    ["hit","p-beam-hit",0,-1,0.9],
-    ["focus","p-pillar",0,-5,1.4]
+    ["multi#0-4","p-ray-thin",0,1,1,1.05],
+    ["multi#0-4","p-needle",0,-3,1.1,1.04],
+    ["last","p-pillar",0,0],
+    ["last","p-burst",0,-2]
    ]
   },
   "ソウルビーム": {
@@ -2447,20 +2567,34 @@
   },
   "メロディタクトライト": {
    "go": [
-    ["gather","ga-baton",0,-4],
-    ["release","g2-baton",0,-5]
+    ["lift","p-cloth",0,-2,1.1],
+    ["swing","p-swing-m",0,0,1.3]
    ],
    "land": [
-    ["hit","t2-baton-l",0,1]
+    ["hit","p-cut-thin",0,2,1.1],
+    ["hit","p-key",0,1,0.945],
+    ["hit","p-hit-s",0,-4,1.2],
+    ["note","p-key",0,1,1.125],
+    ["note","p-swing-s",0,-2],
+    ["last","p-key",0,2,1.5],
+    ["last","p-hit-m",0,-1],
+    ["last","p-pop",0,-2],
+    ["land","p-thud",0,0]
    ]
   },
   "メロディタクト": {
    "go": [
-    ["gather","ga-baton",0,-4],
-    ["release","g2-baton",0,-5]
+    ["beats","p-swing-s",0,0,1,1.05],
+    ["beats","p-key",0,-1,0.75,1.26],
+    ["swing","p-swing-m",0,0,1.2]
    ],
    "land": [
-    ["hit","t2-baton",0,2]
+    ["hit","p-key",0,0,1.125],
+    ["hit","p-hit-s",0,-3],
+    ["mid#1-2","p-key",0,0,1.26,1.19],
+    ["mid#1-2","p-hit-s",0,-4,1.05,1.05],
+    ["last","x-mel-chord",0,0],
+    ["land","p-thud",0,-3]
    ]
   },
   "ブラックノートライト": {
@@ -2593,10 +2727,17 @@
   },
   "メロディキャンディボム": {
    "go": [
-    ["release","go-toss",0,-5]
+    ["toss","p-pop-s",0,2,1,1.12],
+    ["toss","p-throw",0,-3,1,1.05],
+    ["twist","p-paper",0,0,1.2],
+    ["twist","p-paper",110,-1,1.35]
    ],
    "land": [
-    ["hit","k-bomb-{n}",0,1]
+    ["mid","p-pop",0,0,1,1.09],
+    ["mid","p-hit-s",0,-4,1.1,1.05],
+    ["last","p-burst",0,0,1.05],
+    ["last","p-pop",0,-1,0.75],
+    ["land","p-thud",0,-1]
    ]
   },
   "ナイトメアらっきょうボム": {
@@ -2617,10 +2758,15 @@
   },
   "提灯投げ": {
    "go": [
-    ["release","go-toss",0,-5]
+    ["swing","p-swing-l",0,-1,1,1.09],
+    ["swing","p-fire-s",0,-7,1,1.05],
+    ["throw","p-throw",0,0,0.8],
+    ["throw","p-fire-in",0,-2,1.9]
    ],
    "land": [
-    ["hit","hit-lantern",0,1]
+    ["hit","p-fire-l",0,0,1.1],
+    ["hit","p-hit-l",0,-2],
+    ["home","p-grab",0,-3]
    ]
   },
   "苺大噴": {
@@ -2634,11 +2780,18 @@
   },
   "メロディ苺クッキー": {
    "go": [
-    ["release","go-toss",0,-6]
+    ["throw","p-swing-s",0,1,1.05,0.95]
    ],
    "land": [
-    ["hit","k-splat-{n}",0,0],
-    ["hit","k-heart-{n}",0,-10]
+    ["hit","p-crack",0,-1,1.5],
+    ["hit","p-hit-s",0,-2],
+    ["mid#1","p-crack",0,-1,1.6],
+    ["mid#1","p-hit-s",0,-2,1.08],
+    ["stop","p-spin",0,0,1.4],
+    ["last","p-crack",0,0,1.1],
+    ["last","p-burst",0,-1],
+    ["last","p-heart-pop",0,-4],
+    ["land","p-thud",0,-1]
    ]
   },
   "バコ・ベリースプラッシュ": {
@@ -2763,10 +2916,15 @@
   },
   "パウンドメテオ": {
    "go": [
-    ["release","go-fall",0,-6]
+    ["leap","p-leap",0,0,1.1],
+    ["star","p-glint",0,0,1.1],
+    ["fall","p-drop-in",0,1,1.7]
    ],
    "land": [
-    ["hit","hit-press-{n}",0,-1]
+    ["hit","x-mel-cake",0,0,1.1],
+    ["last","p-pop",0,0,0.75],
+    ["last","p-burst",0,-2,1.2],
+    ["land","p-thud",0,-1]
    ]
   },
   "恨み帳メテオ": {
@@ -2804,10 +2962,19 @@
   },
   "キャンディレイン": {
    "go": [
-    ["release","go-toss",0,-7]
+    ["open","p-cloth",0,1,0.85],
+    ["open","p-lid",0,-7,1.5],
+    ["rain","p-pop-s",0,1,1.2],
+    ["rain","p-pop-s",120,0,1.4],
+    ["rain","p-pop-s",240,0,1.3]
    ],
    "land": [
-    ["hit","hit-rain",0,1]
+    ["mid","p-poke",0,0,1.1,1.05],
+    ["mid","p-pop",0,-2,1.2,1.05],
+    ["shade","p-swing-l",0,0,0.7],
+    ["last","p-bonk",0,0,0.65],
+    ["last","p-hit-xl",0,-1],
+    ["land","p-thud",0,-1]
    ]
   },
   "らっきょう大雨": {
@@ -2828,10 +2995,18 @@
   },
   "音符シャワー": {
    "go": [
-    ["release","go-toss",0,-7]
+    ["staff","p-ripple",0,0,1.1],
+    ["staff","p-key",0,-3,0.75],
+    ["slide","p-swing-l",0,-1,1.3]
    ],
    "land": [
-    ["hit","hit-rain",0,1]
+    ["mid","p-key",0,0,1.5,0.9],
+    ["mid","p-poke",0,-3,1.2,0.97],
+    ["stuck","p-squeak",0,1,0.8],
+    ["stuck","p-stretch",0,-1,1.4],
+    ["last","p-pop",0,0,0.8],
+    ["last","p-key",0,1,0.75],
+    ["last","p-hit-m",0,-1]
    ]
   },
   "クリスタルレイン": {
@@ -3002,7 +3177,7 @@
   "花吹雪": {
    "go": [
     ["spin","p-whirl",0,0,1.3],
-    ["gust","p-gust-l",0,0,1.1],
+    ["gust","p-gust-l",0,-2,1.1],
     ["gust","p-petals",80,0]
    ],
    "land": [
@@ -3064,12 +3239,15 @@
   },
   "八嵐天衝": {
    "go": [
-    ["gather","petal-gust",0,-8],
-    ["release","go-spin",0,-4]
+    ["storm","p-fire-in",0,-6,1.1,1.04],
+    ["gather","p-swing-xl",0,-2,1.3]
    ],
    "land": [
-    ["hit","k-gust-{n}",0,2],
-    ["hit","w-2",0,-7]
+    ["hit","p-fire",0,-1,1.1],
+    ["mid#1-6","p-hit-m",0,-4,1.02,1.03],
+    ["storms","p-storm",0,1,1.2],
+    ["last","x-kyu-tornado",0,0],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "ブラック・テンペスト": {
@@ -3108,8 +3286,10 @@
    "land": [
     ["hit","p-hit-m",0,-1],
     ["hit","p-gust",0,-2],
-    ["mid#1-3","p-gust",0,0,1.05,1.07],
-    ["mid#1-3","p-hit-s",0,-5],
+    ["mid#1-2","p-gust",0,0,1.05,1.07],
+    ["mid#1-2","p-hit-s",0,-5],
+    ["last","p-gust",0,0,1.25],
+    ["last","p-hit-m",0,-2,1.1],
     ["lift","p-soar",0,0,1.1],
     ["fall","p-thud-l",0,-1],
     ["fall","p-snow",0,1]
@@ -3151,20 +3331,40 @@
   },
   "リボンウィング": {
    "go": [
-    ["release","petal-gust",0,-4]
+    ["open","p-cloth",0,1,0.8],
+    ["open","p-wing",0,0,0.9],
+    ["fly","p-dash-l",0,0,1.1]
    ],
    "land": [
-    ["hit","k-gust-{n}",0,0],
-    ["hit","bit-leaf",0,-4]
+    ["hit","p-whip",0,0,0.9],
+    ["hit","p-cloth",0,-1,0.9],
+    ["mid","p-hit-s",0,-5],
+    ["last","p-whip",0,0,1.05],
+    ["last","p-squeeze",0,-1,1.1],
+    ["last","p-hit-m",0,-2,1.1],
+    ["spin","p-spin",0,0],
+    ["land","p-thud",0,0]
    ]
   },
   "夢くいウィング": {
    "go": [
-    ["release","petal-gust",0,-4]
+    ["sleep","p-hover",0,1,0.8],
+    ["dream","p-sparkle",0,2],
+    ["dream","p-ripple",0,-2,1.1],
+    ["inhale","p-breath-in-l",0,0,1.5],
+    ["inhale","p-suck",0,-3,1.8],
+    ["gulp","p-gulp",0,0,0.8],
+    ["wing","p-wing",0,1,0.75]
    ],
    "land": [
-    ["hit","k-gust-{n}",0,0],
-    ["hit","bit-leaf",0,-4]
+    ["hit","p-claw",0,0,0.85],
+    ["hit","p-wing",0,-2,0.8],
+    ["mid#1","p-claw",0,0,0.92],
+    ["mid#1","p-wing",0,-2,0.9],
+    ["rise","p-soar",0,-2],
+    ["last","p-crash",0,0],
+    ["last","p-claw-l",0,-1],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "パピヨンバースト": {
@@ -3256,60 +3456,68 @@
   },
   "ツインビッグバン": {
    "go": [
-    ["hold","p-gather",0,0],
-    ["release","p-throw",0,0,0.9],
-    ["release","p-swing-l",0,-2]
+    ["split","p-vanish",0,-2],
+    ["hold","p-gather",0,0,1.1],
+    ["throw","p-throw",0,0,1.1],
+    ["throw","p-throw",60,-1,0.85],
+    ["throw","p-swing-l",0,-2]
    ],
    "land": [
-    ["hit","p-burst",0,0],
-    ["hit","p-hit-l",0,-2],
-    ["hit","x-pan-dome",100,-2],
-    ["fall","p-thud-l",0,-4]
+    ["hit","p-swing-l",0,0,1.2],
+    ["hit","p-hit-s",0,-2],
+    ["mid#1","p-burst",0,-1,1.05],
+    ["last","x-pan-dome",0,0,1.05]
    ]
   },
   "カオスビッグバン": {
    "go": [
-    ["grow","p-gather-l",0,0,1.8],
-    ["grow","p-hum-quake",0,-1],
-    ["leap","p-leap-l",0,0,2]
+    ["split","p-vanish",0,-2],
+    ["circle","p-whirl",0,0,1.1]
    ],
    "land": [
-    ["hit","x-pan-dome",0,0,0.95],
-    ["hit","p-crash",0,-3],
-    ["fall","p-thud-l",0,-5]
+    ["hit","p-swing-l",0,0,1.3],
+    ["hit","p-hit-m",0,-2],
+    ["mid#1","p-swing-l",0,0,1.5],
+    ["mid#1","p-hit-m",0,-2,1.08],
+    ["one","p-shrink",0,2,1.2],
+    ["one","p-suck",0,0,2.2],
+    ["last","x-pan-nova",0,0,1.08]
    ]
   },
   "ノヴァコズミックバン": {
    "go": [
-    ["dash","p-dash",0,-1,1.1,1.06]
+    ["split","p-vanish",0,-2],
+    ["space","p-ripple",0,1,0.6],
+    ["space","p-hover",0,1,0.8],
+    ["link","p-light-on",0,-1,1,1.15],
+    ["link","p-swing-s",0,-2],
+    ["shape","p-cut-thin",0,1,0.8],
+    ["light","p-sparkle",0,2],
+    ["fall","p-drop-in",0,1,2.5]
    ],
    "land": [
-    ["hit","p-light-on",0,0],
-    ["hit","p-hit-m",0,-3,1.1],
-    ["mid#1-4","p-light-on",0,2,1.08,1.09],
-    ["mid#1-4","p-hit-s",0,-3,1.05,1.05],
-    ["star","p-ripple",0,1],
-    ["star","p-glint",0,1],
-    ["leap","p-leap",0,0,1.6],
-    ["dive","p-drop-in",0,0,3.4],
-    ["last","x-pix-astral",0,0,0.95],
-    ["fall","p-thud-l",0,-5]
+    ["multi#0-4","p-hit-m",0,-2,1.05,1.05],
+    ["multi#0-4","p-light-on",0,1,1.1,1.09],
+    ["last","x-pix-astral",0,0,0.92],
+    ["last","p-burst-l",0,-3]
    ]
   },
   "カオスコズミック": {
    "go": [
-    ["join","p-gather",0,0],
-    ["join","p-dark-in",0,-2,1.2],
-    ["spread","p-whirl",0,0]
+    ["split","p-vanish",0,-2],
+    ["wave","p-gather-l",0,-2,1.6],
+    ["swirl","p-whirl",0,0,1.4]
    ],
    "land": [
-    ["hit","p-water",0,-3,0.7],
-    ["hit","p-hit-m",0,-1],
-    ["swirl","p-storm",0,0,1.5],
-    ["mid#1-2","p-hit-m",0,-3,1.05,1.06],
-    ["last","p-pop",0,0,0.7],
-    ["last","p-burst",0,-1],
-    ["fall","p-thud",0,-1]
+    ["hit","p-hit-m",0,-2],
+    ["hit","p-storm",0,-2,1.6],
+    ["mid#1","p-hit-m",0,-3,1.08],
+    ["mid#1","p-swing-l",0,-2,1.2],
+    ["mid#2","p-hit-m",0,-3,1.15],
+    ["mid#2","p-swing-l",0,-2,1.35],
+    ["reverse","p-suck",0,-1,2.5],
+    ["last","p-burst-l",0,0],
+    ["last","p-swing-xl",0,-3,1.4]
    ]
   },
   "エクリプスノヴァ": {
@@ -3367,10 +3575,13 @@
   },
   "ピンクバースト": {
    "go": [
-    ["gather","ga-baton",0,-5]
+    ["gather","p-gather-l",0,0,1.1],
+    ["dot","p-shrink",0,1,1.2]
    ],
    "land": [
-    ["hit","t2-pink",0,0]
+    ["hit","x-mel-pink",0,-2,1.15],
+    ["last","x-mel-pink",0,0,0.92],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "黒音符バースト": {
@@ -3448,10 +3659,18 @@
   },
   "炸裂気泡陣": {
    "go": [
-    ["gather","go-knead",0,-9]
+    ["blow","p-bubble",0,1,0.9],
+    ["blow","p-bubble",160,0,1.1],
+    ["float","p-bubble",0,0,1.25],
+    ["float","p-hover",0,1],
+    ["wrap","p-bubble",0,2,0.7],
+    ["snap","p-snapf",0,-1]
    ],
    "land": [
-    ["hit","hit-bubble",0,1]
+    ["multi#0-8","p-bubble-pop",0,1,1.05,1.04],
+    ["multi#0-8","p-hit-s",0,-5,1.2,1.02],
+    ["last","x-kyu-soap",0,0],
+    ["land","p-thud",0,-2]
    ]
   },
   "オーロラゲート": {
@@ -3728,27 +3947,28 @@
   },
   "ナイトサンダー": {
    "go": [
-    ["night","p-dark-in",0,-3,1.7],
-    ["toss","p-throw",0,0],
-    ["sneak","p-spark",0,-4,0.9]
+    ["turn","p-cloth",0,-1,0.8],
+    ["creep","p-shadow",0,1,0.8],
+    ["blink","p-spark",0,-3,1.3]
    ],
    "land": [
-    ["hit","p-bolt",0,0,0.95]
+    ["hit","p-bolt",0,0,1.1],
+    ["last","p-bolt",0,0,0.95],
+    ["last","p-dark-hit",0,-4,1.2]
    ]
   },
   "アビスサンダー": {
    "go": [
-    ["tap","p-tap",0,0,0.95,1.05],
-    ["hole","p-shadow",0,1,0.8],
-    ["hole","p-dark-in",0,-1],
-    ["sink","p-sticky",0,-2,0.6],
-    ["sink","p-gulp",160,-6,0.7]
+    ["turn","p-cloth",0,-2,0.8],
+    ["touch","p-poke",0,-3,0.6],
+    ["swamp","p-dark-in",0,0,0.8],
+    ["swamp","p-water-in",0,-1,0.6],
+    ["ripple","p-drip",0,1,0.8]
    ],
    "land": [
-    ["hit","p-bolt",0,0,0.85],
-    ["last","p-bolt",0,0],
-    ["last","p-soar",0,-3],
-    ["fall","p-thud-l",0,-3]
+    ["hit","p-bolt",0,-1,1.05],
+    ["mid#1-2","p-bolt",0,-2,1.12,1.07],
+    ["last","x-pan-kuroi",0,0,1.1]
    ]
   },
   "ライトニング": {
@@ -3767,46 +3987,50 @@
    "go": [
     ["fly","p-wing",0,0,1.1],
     ["fly","p-soar",0,-2],
-    ["spear","p-charge-e",0,0,1.1],
+    ["catch","p-spark",0,0,1.05,1.08],
+    ["spear","p-charge-e",0,0,1.2],
     ["throw","p-dash-l",0,0,1.3]
    ],
    "land": [
     ["hit","p-needle",0,0,0.8],
-    ["hit","p-zap",0,-2],
-    ["bolts","p-thunder-far",0,-2,1.6],
-    ["mid#1-2","p-bolt",0,-2,1.1,0.93],
-    ["swoop","p-drop-in",0,0,2.4],
-    ["last","p-bolt-l",0,0,0.95],
-    ["last","p-kick",0,-3,0.8],
-    ["fall","p-thud-l",0,-5]
+    ["hit","p-hit-l",0,-3],
+    ["point","p-cloth",0,-3,1.2],
+    ["wide","p-thunder-far",0,3,0.9],
+    ["wide","p-zap-run",120,-3,1.1],
+    ["mid#1-2","p-bolt",0,-1,1.05,0.92],
+    ["last","p-bolt-l",0,0,0.9],
+    ["land","p-thud-l",0,-4]
    ]
   },
   "ホーリーライトニング": {
    "go": [
-    ["pray","p-hover",0,0,1.1],
-    ["pray","p-sparkle",0,1],
-    ["down","p-spark",0,-3,1.3]
+    ["turn","p-wing",0,0,1.2],
+    ["feather","p-feather",0,2],
+    ["feather","p-hover",0,1,1.2]
    ],
    "land": [
     ["hit","p-bolt",0,0,1.2],
-    ["across","p-dash",0,-3,1.4],
+    ["hit","p-light-on",0,0],
+    ["scatter","p-feather",0,2,1.1],
+    ["mid#1-2","p-bolt",0,-3,1.35,1.06],
     ["last","p-bolt",0,0,1.05],
-    ["last","p-sparkle",0,3]
+    ["last","p-glint",0,-1]
    ]
   },
   "ダークライトニング": {
    "go": [
-    ["fly","p-wing",0,0,0.8],
-    ["fly","p-soar",0,-2,1.2],
-    ["branch","p-zap-run",0,0,0.7],
-    ["branch","p-thunder-far",0,0],
-    ["bend","p-charge-e",0,-1,2.4]
+    ["turn","p-cloth",0,-2,0.85],
+    ["snap","p-snapf",0,0,0.8],
+    ["white","p-ripple",0,2,0.7]
    ],
    "land": [
-    ["hit","p-zap",0,0,0.9],
-    ["mid#1-2","p-zap",0,0,0.95,1.07],
-    ["last","p-bolt-l",0,0,0.85],
-    ["fall","p-thud-l",0,-4]
+    ["hit","p-crack",0,0,1.1],
+    ["hit","p-spark",0,-1,0.8],
+    ["hit","p-hit-s",0,-3],
+    ["mid#1","p-crack",0,1,0.9],
+    ["mid#1","p-hit-s",0,-4,0.9],
+    ["flip","p-dark-in",0,1,2.4],
+    ["last","x-pan-kuroi",0,0]
    ]
   },
   "雷撃コンボ": {
@@ -3901,10 +4125,16 @@
   },
   "九重神眼": {
    "go": [
-    ["gather","ga-tails",0,-3]
+    ["eyes","p-eye",0,1,0.85,1.05]
    ],
    "land": [
-    ["hit","t2-nine",0,2]
+    ["hit","p-dark-hit",0,-2,1.3],
+    ["hit","p-ripple",0,-2],
+    ["mid#1-4","p-push",0,-5,1.4,1.04],
+    ["shut","p-blink",0,1,0.7],
+    ["big","p-dark-in",0,2,1.5],
+    ["last","x-kyu-eye",0,0],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "びっくり": {
@@ -3939,9 +4169,9 @@
     ["apart","p-swing-xl",0,-2,1.3],
     ["dash","p-wing",0,0,1.2],
     ["dash","p-dash-l",0,-1],
-    ["hands","p-heart",0,1,1.05],
-    ["hands","p-heart",260,1,1.1],
-    ["repel","p-spark",0,0,0.8]
+    ["hands","p-heart",0,0,1.05],
+    ["hands","p-heart",230,-1,1.1],
+    ["repel","p-spark",0,-6,0.8]
    ],
    "land": [
     ["multi#0-2","p-bolt",0,-1,1.1,0.94],
@@ -4042,28 +4272,34 @@
   },
   "デュアルキッス": {
    "go": [
-    ["kiss","p-kiss",0,0,1,0.8],
-    ["chase","p-swing-l",0,-1,1.2]
+    ["split","p-vanish",0,-2],
+    ["draw","p-sparkle",0,0],
+    ["draw","p-light-on",0,-2,0.95],
+    ["draw","p-light-on",180,-2,1.2],
+    ["fly","p-swing-m",0,-2],
+    ["fly","p-swing-m",80,-2,0.85]
    ],
    "land": [
-    ["hit","p-squash",0,0,1.1],
-    ["hit","p-kiss",0,-1,0.85],
-    ["last","p-heart-pop",0,0,0.85],
-    ["last","p-burst",0,-3],
-    ["fall","p-thud",0,-2]
+    ["hit","p-kiss",0,0,0.95],
+    ["hit","p-hit-s",0,-4],
+    ["mid#1","p-heart",0,2,0.95],
+    ["crack","p-crack",0,-2,1.3],
+    ["last","p-glass-break",0,0,1.05],
+    ["last","p-burst",0,-2]
    ]
   },
   "エクリプスキッス": {
    "go": [
-    ["kiss","p-kiss",0,0,0.9],
-    ["blow","p-hover",0,0]
+    ["turn","p-cloth",0,-2,0.85],
+    ["blow","p-kiss",0,0,0.85],
+    ["dark","p-dark-in",0,0,0.95]
    ],
    "land": [
-    ["hit","p-shadow",0,1],
-    ["hit","p-push",0,-4,1.2],
-    ["last","p-kiss-l",0,0,0.8],
-    ["last","p-dark-hit",0,-3,1.1],
-    ["faint","p-thud",0,-2]
+    ["hit","p-kiss",0,2,0.7],
+    ["hit","p-push",0,-5,1.3],
+    ["ring","p-glint",0,2,0.8],
+    ["last","p-burst-l",0,0,0.85],
+    ["last","p-glass-break",0,-3,0.9]
    ]
   },
   "アクアキッス": {
@@ -4091,26 +4327,48 @@
   },
   "ゆうわく": {
    "go": [
-    ["gather","ga-tails",0,-3]
+    ["split","p-pop",0,0,1.1],
+    ["split","p-pop",60,-2,1.25],
+    ["split","p-pop",120,-3,1.4],
+    ["lure","p-hover",0,2],
+    ["lure","p-ripple",0,-1,1.1],
+    ["hug","p-cloth",0,-1]
    ],
    "land": [
-    ["hit","t2-love-tail",0,2]
+    ["hit","p-pop",0,0,0.75],
+    ["hit","p-leaf",0,-1,0.9],
+    ["hit","p-hit-m",0,-3],
+    ["drain","p-suck",0,1,1.1],
+    ["home","p-glint",0,-2]
    ]
   },
   "求愛": {
    "go": [
-    ["gather","ga-heart",0,-6]
+    ["bell","p-bell",0,-7,1,1.12],
+    ["line","p-sparkle",0,2],
+    ["line","p-ripple",0,-2,1.2]
    ],
    "land": [
-    ["hit","t2-love-silk",0,1]
+    ["thump","p-heart",0,2,0.95,1.06],
+    ["hit","p-hit-s",0,-4,0.9],
+    ["mid#1","p-hit-s",0,-4,0.95],
+    ["last","p-heart-pop",0,0,1.05],
+    ["catch","p-cloth",0,-2],
+    ["catch","p-glint",0,-2]
    ]
   },
   "メロメロハート": {
    "go": [
-    ["gather","ga-heart",0,-3]
+    ["blow","p-kiss",0,0,1.1],
+    ["blow","p-hover",80,0],
+    ["beat","p-heart",0,1,1.1,1.06]
    ],
    "land": [
-    ["hit","t2-love-melo",0,2]
+    ["hit","p-heart",0,2,0.9],
+    ["hit","p-push",0,-4,1.4],
+    ["last","p-heart-pop",0,0,0.85],
+    ["last","p-boing",0,-2,0.8],
+    ["fall","p-thud",0,-1]
    ]
   },
   "ドリームパワー": {
@@ -4147,34 +4405,70 @@
   },
   "ピアノワルツ": {
    "go": [
-    ["gather","go-swell",0,-10]
+    ["ring","p-key",0,-1,0.75],
+    ["ring","p-key",90,-2,0.945],
+    ["ring","p-key",180,-2,1.125]
    ],
    "land": [
-    ["hit","k-sound-{n}",0,2]
+    ["mid","p-key",0,1,1,1.26],
+    ["mid","p-hit-s",0,-4,1.05],
+    ["last","x-mel-chord",0,0,1.06],
+    ["last","p-pillar",0,-5,1.1],
+    ["land","p-thud",0,-2]
    ]
   },
   "スウィートパレード": {
    "go": [
-    ["gather","ga-march",0,-6]
+    ["march","p-key",0,-1,0.75],
+    ["march","p-key",150,-1,0.945],
+    ["march","p-key",300,-1,1.125],
+    ["march","p-step",0,-4,1.1],
+    ["march","p-step",150,-4,1.2],
+    ["march","p-step",300,-4,1.1],
+    ["close","p-swing-l",0,-2,1.2]
    ],
    "land": [
-    ["hit","t2-parade-sweet",0,0]
+    ["mid","p-swing-l",0,0,1.1,1.08],
+    ["mid","p-hit-m",0,-2,1.05,1.05],
+    ["mid","p-key",0,0,1.125,1.19],
+    ["last","x-mel-hanabi",0,0],
+    ["land","p-thud",0,-2]
    ]
   },
   "悪夢フィナーレ": {
    "go": [
-    ["gather","ga-march-d",0,-7]
+    ["dark","p-dark-in",0,0,0.85],
+    ["sink","p-sticky",0,-1,0.6],
+    ["sink","p-shadow",0,-1,0.8],
+    ["eyes","p-eye",0,2,0.75],
+    ["skull","p-dark-in",0,0,1.5],
+    ["skull","p-teeth",150,-2,0.7]
    ],
    "land": [
-    ["hit","t2-parade-dark",0,0]
+    ["hit","x-gho-gulp",0,0,1.1],
+    ["mid#1-2","p-munch",0,2,0.6,1.05],
+    ["mid#1-2","p-hit-m",0,-4,0.8],
+    ["crack","p-crack",0,0,0.9],
+    ["last","x-kur-nightmare",0,0],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "マリーランドアーチ": {
    "go": [
-    ["gather","ga-march",0,-6]
+    ["arch","p-sparkle",0,2],
+    ["arch","p-light-on",0,-1,0.95],
+    ["arch","p-light-on",160,-1,1.12],
+    ["arch","p-light-on",320,-1,1.26],
+    ["ride","p-skid-l",0,0,1.5],
+    ["ride","p-swing-l",0,-1,1.2]
    ],
    "land": [
-    ["hit","t2-parade-arch",0,1]
+    ["hit","p-hit-l",0,0],
+    ["hit","p-push",0,-4,1.2],
+    ["curl","p-swing-m",0,-1],
+    ["last","p-soar",0,0],
+    ["last","p-burst",0,-1,1.15],
+    ["land","p-thud-l",0,-3]
    ]
   },
   "ジングルベル": {
@@ -4235,6 +4529,7 @@
    ],
    "land": [
     ["hit","p-push",0,-1,1.2],
+    ["mid#1","p-gust",0,-6,1.2],
     ["last","p-gust",0,-2],
     ["land","p-thud",0,0]
    ]
@@ -4254,11 +4549,20 @@
   },
   "火炎車": {
    "go": [
-    ["release","go-roll",0,-5]
+    ["spin","p-whirl",0,0,1.1],
+    ["spin","p-fire-in",200,-3,0.6],
+    ["roll","p-ball-roll",0,0],
+    ["roll","p-fire-s",0,-1,0.9]
    ],
    "land": [
-    ["hit","bt2:h-fire",-20,1],
-    ["hit","k-body-{n}",0,-4]
+    ["hit","p-hit-l",0,0,0.95],
+    ["hit","p-fire-s",0,-3],
+    ["up","p-soar",0,-1,1.2],
+    ["second","p-fire",0,-2,0.95],
+    ["mid#1-2","p-hit-l",0,-1,1.05,1.05],
+    ["last","p-hit-xl",0,0],
+    ["last","p-fire",0,-2],
+    ["land","p-thud",0,-4]
    ]
   },
   "煉獄九尾陣": {
@@ -4305,10 +4609,17 @@
   },
   "神域移動": {
    "go": [
-    ["release","go-warp",0,-3]
+    ["gate","p-ripple",0,0,0.7],
+    ["gate","p-bell",0,-9,0.8],
+    ["enter","p-vanish",0,0,0.85],
+    ["gate2","p-ripple",0,-1,0.8],
+    ["out","p-dash-l",0,0,1.2]
    ],
    "land": [
-    ["hit","k-strike-{n}",0,1]
+    ["hit","p-hit-l",0,0],
+    ["hit","p-push",0,-4,1.1],
+    ["pop","p-pop",0,0,1.05],
+    ["pop","p-leaf",0,-3]
    ]
   },
   "ミラージュシフト": {
@@ -4327,18 +4638,36 @@
   },
   "陽炎": {
    "go": [
-    ["release","go-warp",0,-3]
+    ["shimmer","p-hover",0,2,0.7],
+    ["shimmer","p-fire-in",0,-8,0.6],
+    ["charge","p-dash",0,-2],
+    ["slip","p-swing-l",0,0,1.1],
+    ["slip","p-vanish",60,-1]
    ],
    "land": [
-    ["hit","k-strike-{n}",0,1]
+    ["mid","p-claw",0,-1,1.1,1.05],
+    ["mid","p-appear",0,-2,0.9,1.06],
+    ["up","p-leap",0,-2],
+    ["last","p-hit-xl",0,0,1.05],
+    ["last","p-claw",0,-2,0.85],
+    ["home","p-swing-s",0,-5]
    ]
   },
   "神光石火": {
    "go": [
-    ["release","go-warp",0,-3]
+    ["flint","p-poke",0,0,1.8],
+    ["flint","p-spark",0,-3,1.8],
+    ["vanish","p-vanish",0,0]
    ],
    "land": [
-    ["hit","k-strike-{n}",0,1]
+    ["hit","p-cut-s",0,-1],
+    ["hit","p-fire-s",0,-3,1.3],
+    ["mid#1-2","p-cut-s",0,-1,1.1,1.08],
+    ["mid#1-2","p-fire-s",0,-5,1.4,1.06],
+    ["ember","p-light-on",0,1,1.2],
+    ["last","p-boom",0,0,0.95],
+    ["last","p-fire",0,-2],
+    ["pop","p-pop-s",0,-4]
    ]
   },
   "tiger/かみつき": {
@@ -4451,6 +4780,17 @@
     ["grab","p-vine",0,-4],
     ["swing","p-swing-xl",0,0,1.4],
     ["last","p-crater",0,0,1.05]
+   ]
+  },
+  "kyubi/ひっかき": {
+   "go": [
+    ["crouch","p-stance",0,-2,1.2],
+    ["leap","p-leap",0,0,1.15]
+   ],
+   "land": [
+    ["hit","p-claw",0,-1,1.15],
+    ["last","p-claw",0,0,1.05],
+    ["last","p-fire-s",0,-2]
    ]
   }
  },
@@ -4575,16 +4915,9 @@
  "techDb": {
   "KUROMI'S5アタック": 1.1,
   "クロミーズ5突撃": 1.1,
-  "なめろう": 3.5,
-  "ひのこ": 1.0,
-  "狐火": 1.0,
-  "超狐火": 0.9,
-  "超狐火・星": 0.9,
   "ライスシャワー": 0.7,
-  "キャンディレイン": 0.7,
   "らっきょう大雨": 0.7,
   "ヘビーレイン": 0.7,
-  "音符シャワー": 0.7,
   "世界を揺らせ": -0.6,
   "わらわら": 2.1,
   "おんば": 2.1,
@@ -4595,7 +4928,7 @@
   "超バックナックル": -0.5,
   "ワン・ツー": 0.6,
   "飛び蹴り": -1.1,
-  "おなら": 0.8,
+  "おなら": 0.7,
   "後ろ蹴り": -3.2,
   "ドラゴンパンチ": -0.5,
   "大砲屁": 0.1,
@@ -4614,7 +4947,7 @@
   "tiger/コンビネーション": -1.7,
   "空中回転アタック": 0.2,
   "雷撃コンボ": 1.2,
-  "ブリザード": -0.3,
+  "ブリザード": 0.9,
   "突き刺し": -1.1,
   "落雷共鳴": 2.1,
   "終狼咆哮": -0.3,
@@ -4631,6 +4964,7 @@
   "ドクロビーム": -3.4,
   "大きなおとしもの": -0.9,
   "びっくりドクロ": 0.1,
+  "スリーセブン": 2.3,
   "ghost/コンビネーション": -0.8,
   "Woフォーチュン": 0.3,
   "RSF": 0.5,
@@ -4641,14 +4975,14 @@
   "キック": -1.8,
   "のびーるパンチ": -1.9,
   "ビンタ": -1.0,
-  "地震": -2.6,
+  "地震": -1.2,
   "大ビンタ": -3.6,
   "アッパー": -2.9,
   "ハエたたき": -0.7,
   "合掌": -2.1,
   "フライングプレス": -2.2,
   "大でこぴん": -3.0,
-  "竜巻アタック": 0.5,
+  "竜巻アタック": 0.9,
   "大ハエタタキ": -1.5,
   "大キック": -3.6,
   "ぐるぐるアタック": -1.8,
@@ -4664,11 +4998,11 @@
   "サイコキネシス": 0.6,
   "熱視線": -0.5,
   "ベロビンタ": -0.4,
-  "歌う": -0.6,
+  "歌う": -0.4,
   "ラブインパクト": 0.3,
   "食う": 0.2,
   "超熱視線": -2.6,
-  "つっつき": 0.6,
+  "つっつき": 1.0,
   "乱れ咲き": 1.5,
   "デスブルーム": -0.5,
   "根っこ": 1.3,
@@ -4678,7 +5012,7 @@
   "ミツ": -1.2,
   "葉っぱブレード": 0.3,
   "連続つっつき": -2.3,
-  "花吹雪": -1.8,
+  "花吹雪": -0.8,
   "フラワービーム": -3.2,
   "蒼花爆散": 0.7,
   "plant/コンビネーション": -1.1,
@@ -4686,7 +5020,7 @@
   "もんた": -2.4,
   "もちき": -1.2,
   "ガッチョ": -0.9,
-  "ローリンモッチ": -2.9,
+  "ローリンモッチ": -2.7,
   "ぺろりん": 1.9,
   "ガッチャー": -1.3,
   "もっちゃん": -2.9,
@@ -4694,14 +5028,13 @@
   "超ガッチョ": -2.5,
   "もっさま": -1.9,
   "もっさまん": -1.1,
-  "さくら吹雪": -1.1,
+  "さくら吹雪": -0.5,
   "枝垂ざくら": -1.1,
   "宵闇ざくら": 0.4,
   "シングルショット": -1.2,
   "ミラージュシフト": -0.4,
   "レッグアーク": 0.1,
   "ソニックナイフ": 1.3,
-  "スタナーブリッツ": -2.6,
   "ダブルサマー": -1.9,
   "フォルターブリッツ": -1.7,
   "メテオドライブ": -2.6,
@@ -4715,30 +5048,30 @@
   "グレネード": -0.5,
   "シールドバッシュ": -2.0,
   "エーテルアイス": -0.4,
-  "モーニングスター": -6.5,
+  "モーニングスター": -4.9,
   "アサシンクロウ": 0.5,
   "アルカナフレア": -2.4,
   "アサルトアロー": -2.3,
   "アルスマグナ": 0.5,
-  "ノクターン": -1.1,
+  "ノクターン": 0.9,
   "ブレードダンス": 0.4,
   "バスターソード": -0.6,
-  "クリムゾンノヴァ": -2.5,
+  "クリムゾンノヴァ": -0.7,
   "おもちゃの爆弾": -0.1,
   "ミラージュクロウ": -1.5,
   "レクイエムエンド": -1.6,
   "桜牙": -1.3,
   "花裂き": -0.2,
-  "桜風刃": 0.6,
+  "桜風刃": 1.0,
   "花霞斬": -0.6,
   "桜月輪": -1.0,
   "桜嵐刃": -1.0,
   "千花連刃": 0.1,
   "桜閃爪": 0.2,
   "桜華絶閃爪": -2.6,
-  "華影緋閃": -0.7,
+  "華影緋閃": 0.5,
   "氷花一閃": 2.2,
-  "桜月斬華": -2.8,
+  "桜月斬華": -0.8,
   "緋雪乱刃": -0.3,
   "花氷双牙": 0.5,
   "千華氷嵐": 0.2,
@@ -4760,51 +5093,51 @@
   "ブラック・チェイン": -0.1,
   "ブラック・テンペスト": -1.8,
   "ナイトメア・レイド": -3.5,
-  "ジ・エクリプス": -1.3,
+  "ジ・エクリプス": -0.7,
   "スターバースト・ストリーム": -3.0,
   "黒桜吹雪": -2.0,
   "提灯落とし": -2.9,
   "神狐蒼火": -3.3,
   "煉獄九尾陣": -1.3,
   "恨み帳メテオ": -0.7,
-  "デュアルスラップ": 0.8,
-  "ルミナスレイ": -2.8,
-  "ナイトサンダー": 2.2,
-  "セラフキック": -1.3,
+  "ルミナスレイ": -2.6,
+  "エクリプスノヴァ": -2.2,
+  "ダイスキライライ": 0.1,
+  "デュアルスラップ": 0.1,
+  "ナイトサンダー": 3.0,
+  "セラフキック": -1.0,
   "アビスレイド": -3.1,
-  "ホーリーライトニング": 2.4,
-  "カオスメガレイ": -3.1,
-  "エクリプスキッス": -1.4,
-  "デュアルキッス": -1.6,
-  "デュアルバン": 0.2,
-  "セイクリッドレイ": -3.3,
-  "アビスサンダー": 2.1,
-  "ツインビッグバン": -3.2,
-  "カオスコズミック": -2.8,
-  "アストラルクロスレイ": -3.0,
-  "エクリプスノヴァ": -3.0,
-  "ダイスキライライ": -1.2,
-  "ダブルはり手": -2.0,
-  "アビスヒールレイド": -2.0,
-  "セラフ投げ飛ばし": -1.0,
-  "カオスファイトクラウド": -2.9,
-  "セラフハイキック": -0.6,
-  "ルミナスバン": -0.4,
-  "カオスビッグバン": -1.9,
+  "ホーリーライトニング": 2.7,
+  "カオスメガレイ": -4.3,
+  "エクリプスキッス": -0.8,
+  "デュアルキッス": -0.4,
+  "デュアルバン": -0.8,
+  "セイクリッドレイ": -1.9,
+  "アビスサンダー": 1.9,
+  "ツインビッグバン": 0.3,
+  "ダークライトニング": 0.9,
+  "カオスコズミック": -0.1,
+  "アストラルクロスレイ": 0.6,
+  "ダブルはり手": -3.1,
+  "アビスヒールレイド": -1.7,
+  "セラフ投げ飛ばし": -2.1,
+  "カオスファイトクラウド": 0.6,
+  "セラフハイキック": -2.5,
+  "ルミナスバン": -0.7,
+  "ノヴァコズミックバン": -0.3,
   "はり手": -0.5,
   "サンダー": 4.8,
-  "レイ": -2.2,
   "ハイキック": -1.8,
   "ライトニング": -1.2,
   "メガレイ": -1.9,
   "なげキッス": 1.0,
   "ヒールレイド": -3.5,
-  "バン": -1.2,
+  "バン": -2.9,
   "ギガレイ": -5.5,
   "投げ飛ばし": -1.5,
   "ギガサンダー": 0.4,
   "ビッグバン": 0.4,
-  "ギガライトニング": -1.5,
+  "ギガライトニング": -0.7,
   "ファイトクラウド": -1.8,
   "コズミックバン": 0.4,
   "アストラルレイ": -3.0,
@@ -4825,7 +5158,45 @@
   "アクアウォール": 0.3,
   "メリークリスマス": -1.4,
   "アクアドーム": -1.2,
-  "ホワイトエレジー": 0.7
+  "ホワイトエレジー": 0.7,
+  "kyubi/ひっかき": 2.1,
+  "狐火": -0.4,
+  "神域移動": -2.4,
+  "ひのこ": 0.9,
+  "下駄蹴り": -0.9,
+  "提灯投げ": -4.0,
+  "ゆうわく": -0.8,
+  "超狐火": -2.0,
+  "火炎車": -4.8,
+  "陽炎": -0.1,
+  "神光石火": -2.1,
+  "九重神眼": -0.5,
+  "八嵐天衝": -0.2,
+  "炸裂気泡陣": -0.6,
+  "求愛": -0.6,
+  "超狐火・星": -3.2,
+  "バク頭突き": -1.9,
+  "夢くいウィング": -4.8,
+  "悪夢フィナーレ": -2.8,
+  "ぞうさん頭突き": -3.5,
+  "ムーンサルトメロディー": -2.1,
+  "メロディタクト": -1.0,
+  "ピアノパラソル脳天撃": -2.6,
+  "ぞうさんぴろぴろ鼻": 0.5,
+  "マリーランド大玉転がし": -4.4,
+  "ぞうさんスタンプ": -2.5,
+  "パウンドメテオ": 0.4,
+  "リボンウィング": -1.5,
+  "メロディタクトライト": -2.1,
+  "メロディキャンディボム": -1.1,
+  "メロディ苺クッキー": -1.2,
+  "メロメロハート": -0.5,
+  "ピアノワルツ": -0.5,
+  "ピンクバースト": 0.5,
+  "キャンディレイン": -2.0,
+  "マリーランドアーチ": -2.3,
+  "スウィートパレード": 0.2,
+  "音符シャワー": -1.9
  },
  "master": -4,
  "critLandDb": -3,
@@ -4837,7 +5208,7 @@
   "超バックナックル": 0,
   "ワン・ツー": 0,
   "飛び蹴り": -1,
-  "おなら": -4,
+  "おなら": -6,
   "後ろ蹴り": 0,
   "ドラゴンパンチ": -1,
   "大砲屁": 0,
@@ -4874,7 +5245,7 @@
   "ドクロビーム": 0,
   "大きなおとしもの": 0,
   "びっくりドクロ": 0,
-  "スリーセブン": -3,
+  "スリーセブン": -6,
   "ghost/コンビネーション": 0,
   "Woフォーチュン": -1,
   "RSF": 0,
@@ -4938,14 +5309,14 @@
   "超ガッチョ": 0,
   "もっさま": 0,
   "もっさまん": -1,
-  "さくら吹雪": -5,
+  "さくら吹雪": -6,
   "枝垂ざくら": 0,
   "宵闇ざくら": -1,
   "シングルショット": 0,
   "ミラージュシフト": 0,
   "レッグアーク": 0,
   "ソニックナイフ": 0,
-  "スタナーブリッツ": 0,
+  "スタナーブリッツ": -5,
   "ダブルサマー": 0,
   "フォルターブリッツ": 0,
   "メテオドライブ": -1,
@@ -4964,7 +5335,7 @@
   "アルカナフレア": 0,
   "アサルトアロー": -5,
   "アルスマグナ": 0,
-  "ノクターン": -1,
+  "ノクターン": -4,
   "ブレードダンス": 0,
   "バスターソード": -1,
   "クリムゾンノヴァ": 0,
@@ -4973,16 +5344,16 @@
   "レクイエムエンド": 0,
   "桜牙": 0,
   "花裂き": -1,
-  "桜風刃": 0,
+  "桜風刃": -1,
   "花霞斬": -2,
   "桜月輪": -3,
   "桜嵐刃": 0,
   "千花連刃": -1,
   "桜閃爪": 0,
   "桜華絶閃爪": 0,
-  "華影緋閃": 0,
+  "華影緋閃": -1,
   "氷花一閃": -2,
-  "桜月斬華": 0,
+  "桜月斬華": -1,
   "緋雪乱刃": 0,
   "花氷双牙": -6,
   "千華氷嵐": -4,
@@ -5004,53 +5375,53 @@
   "ブラック・チェイン": -6,
   "ブラック・テンペスト": -1,
   "ナイトメア・レイド": 0,
-  "ジ・エクリプス": -1,
+  "ジ・エクリプス": -2,
   "スターバースト・ストリーム": 0,
   "黒桜吹雪": 0,
   "提灯落とし": 0,
   "神狐蒼火": 0,
   "煉獄九尾陣": -1,
   "恨み帳メテオ": -3,
-  "デュアルスラップ": -1,
   "ルミナスレイ": -2,
-  "ナイトサンダー": 0,
+  "エクリプスノヴァ": -5,
+  "ダイスキライライ": 0,
+  "デュアルスラップ": -1,
+  "ナイトサンダー": -1,
   "セラフキック": 0,
   "アビスレイド": 0,
-  "ホーリーライトニング": -1,
-  "カオスメガレイ": -1,
+  "ホーリーライトニング": 0,
+  "カオスメガレイ": 0,
   "エクリプスキッス": 0,
   "デュアルキッス": 0,
-  "デュアルバン": -1,
+  "デュアルバン": 0,
   "セイクリッドレイ": 0,
-  "アビスサンダー": -5,
-  "ツインビッグバン": 0,
-  "ダークライトニング": -1,
-  "カオスコズミック": 0,
+  "アビスサンダー": -1,
+  "ツインビッグバン": -1,
+  "ダークライトニング": 0,
+  "カオスコズミック": -6,
   "アストラルクロスレイ": 0,
-  "エクリプスノヴァ": -3,
-  "ダイスキライライ": 0,
-  "ダブルはり手": -3,
+  "ダブルはり手": -2,
   "アビスヒールレイド": 0,
   "セラフ投げ飛ばし": 0,
-  "カオスファイトクラウド": -2,
+  "カオスファイトクラウド": -1,
   "セラフハイキック": 0,
-  "ルミナスバン": -1,
-  "カオスビッグバン": -4,
+  "ルミナスバン": 0,
+  "カオスビッグバン": 0,
   "ノヴァコズミックバン": 0,
   "はり手": 0,
   "サンダー": -3,
-  "レイ": -1,
+  "レイ": -3,
   "ハイキック": 0,
   "ライトニング": -3,
   "メガレイ": 0,
   "なげキッス": 0,
   "ヒールレイド": 0,
-  "バン": -2,
+  "バン": 0,
   "ギガレイ": -6,
   "投げ飛ばし": 0,
   "ギガサンダー": -5,
   "ビッグバン": -5,
-  "ギガライトニング": -1,
+  "ギガライトニング": 0,
   "ファイトクラウド": 0,
   "コズミックバン": 0,
   "アストラルレイ": -4,
@@ -5073,6 +5444,67 @@
   "アクアウォール": 0,
   "メリークリスマス": 0,
   "アクアドーム": -5,
-  "ホワイトエレジー": 0
+  "ホワイトエレジー": 0,
+  "kyubi/ひっかき": 0,
+  "狐火": 0,
+  "神域移動": 0,
+  "ひのこ": -1,
+  "下駄蹴り": -1,
+  "提灯投げ": -5,
+  "ゆうわく": 0,
+  "超狐火": -2,
+  "なめろう": 0,
+  "火炎車": 0,
+  "陽炎": 0,
+  "神光石火": 0,
+  "九重神眼": 0,
+  "八嵐天衝": -3,
+  "炸裂気泡陣": 0,
+  "求愛": 0,
+  "超狐火・星": 0,
+  "バク頭突き": 0,
+  "夢くいウィング": 0,
+  "悪夢フィナーレ": 0,
+  "ぞうさん頭突き": -1,
+  "ムーンサルトメロディー": -2,
+  "メロディタクト": 0,
+  "ピアノパラソル脳天撃": -2,
+  "ぞうさんぴろぴろ鼻": -1,
+  "マリーランド大玉転がし": 0,
+  "ぞうさんスタンプ": -3,
+  "パウンドメテオ": 0,
+  "リボンウィング": -1,
+  "メロディタクトライト": 0,
+  "メロディキャンディボム": -1,
+  "メロディ苺クッキー": 0,
+  "メロメロハート": -2,
+  "ピアノワルツ": 0,
+  "ピンクバースト": 0,
+  "キャンディレイン": 0,
+  "マリーランドアーチ": -1,
+  "スウィートパレード": -2,
+  "音符シャワー": 0
+ },
+ "techFinLandDb": {
+  "ブリザード": -12,
+  "スリーセブン": -20,
+  "地震": -20,
+  "竜巻アタック": -9,
+  "歌う": -20,
+  "つっつき": -9,
+  "ローリンモッチ": -9,
+  "さくら吹雪": -9,
+  "スタナーブリッツ": -20,
+  "モーニングスター": -20,
+  "ノクターン": -20,
+  "クリムゾンノヴァ": -11,
+  "桜風刃": -9,
+  "華影緋閃": -13,
+  "桜月斬華": -16,
+  "ジ・エクリプス": -10,
+  "ルミナスレイ": -9,
+  "エクリプスノヴァ": -18,
+  "ダイスキライライ": -20,
+  "火炎車": -20
  }
 }

@@ -37,18 +37,17 @@
 - 表を技の一覧から作り直した時は `monsuc-assign.py` → `monsuc-2-assign.py` → `moves-assign.py` の順に回す
 - 歌・音符・鈴の6技(歌う・ピアノワルツ・ドクロ音符ショット・黒音符バースト・メリークリスマス・ジングルベル)はそのまま
 
-### 絵を1技ずつ作り込んだ技(エンシュツくん2 から順に届く)
+### 絵を1技ずつ作り込んだ技(12/23 午後に作り替え。部品 + 高さ + 重ね方)
 
-- 音 `monsuc-moves.py`(`v-<技>-<瞬間>`)・瞬間の時刻 `moves-marks.json`・表の行 `moves-assign.py`
-- 技が届いたら: `python3 pull-moves.py <届いた枝>`(絵の側の `monster-hero/data/bout-moves/*.js` から marks・止め・続けて当たる所を読む)→ 音と行を**後ろに**足す → `moves-assign.py` → `final.py` → `similar.py` → `export-game.py`
-- 瞬間は、部品へ `move(q)` の1行に「名前: 時刻」でそのまま渡る(絵の側の `56-monsuc-boutfx-show.jsx` の times。行の始まりからの ms)。当たりの瞬間は止めが入るので、当たりより後は 絵の時刻 + 止め×0.9 になる
-- **同じ名前の技を、ちがう種類の子が持つ事がある**(かみつき・ひっかき・体当たり・コンビネーション)。その時だけ表は「種類/名前」(例 `tiger/体当たり`)で引く。部品へは `move(q)` の `fam`(絵の側の MSX_FX_FAMILY の値)で渡る。種類は `node owners.js <絵の枝>` → `families.json`
-- 落ちる・着地の音だけは `v-c-*` を何技かで使う(音の数を増やしすぎないため)。ほかは1技ずつ
-- 瞬間の名前に `mid`・`last`・`hit`・`multi` は使えない(表の言葉と重なる)
-- 新しい音は `SEED=True` の後ろに書く。音ごとに乱数が決まっているので、`python3 monsuc-moves.py <opengameart> <出す先> <名前の頭>…` でその分だけ作れる。前の家族の音は変わらない
-- 会心の時の下げ方は `measure/fit_crit.py` → `moves-crit.json`(行を直したら、`moves-assign.py` → `fit_crit.py` → `moves-assign.py`)
-- 済み: 詠姫18技・剣士モッチー18技・ザン12技・モッチー14技・ピクシー/ミア17技・ライガー16技(動画 docs/progress/battle-se-2026-12-23/tiger-se.mp4)・正拳・大パンチ・ストレート・バックナックル・超バックナックル・クロノキネシス・恨み帳メテオ(動画 docs/progress/battle-se-2026-12-23/seven-moves-se.mp4)
-- まったく同じ音の行を使う技が、まだ 217 ある(62組。`similar.py`)。その技の絵ができた時に、1つずつ分ける
+1技ずつ全部別の音を作るのをやめ、**部品196個(`parts.py`・`p-*`)を、鳴らす高さ・大きさ・重ね方を変えて組む**。看板の大技だけ専用の音(`parts_big.py`・`x-*`)を足す。前の `v-*` 559本は外した(作り方は `monsuc-moves.py` に残る)。
+
+- 組み方の表: `compose.py`(書き方はファイルの頭)と `compose_more.py`。1技1行、絵の瞬間の名前に部品を並べる
+- 技が届いたら: `python3 pull-moves.py <枝>:<種類,種類> …`(枝の後ろに種類を書くと、その人の受け持ちだけ読む)→ `compose_more.py` に行を足す → `python3 compose.py` → `WORK=… python3 measure/compose_check.py --fit` → `python3 compose.py` → `python3 export-game.py <WORK>/ex-se <monster-hero>` → 根で `node tools/build.js`・`node tools/success/monsuc-bout-se-check.js`
+- 部品を足す: `python3 parts.py <opengameart> <出す先> <名前の頭>` → mp3 を `monsuc/` へ・`sources.json` へ出どころ(名前の頭に p- を付ける)
+- 測る: `measure/compose_check.py` が、部品と同じ決まりで計算して、当たりの強さ・山(×2・会心・とどめ)・同時に鳴る数・音の無い瞬間・子ごとに読む量を出す。前の `final.py` などは、高さの付いた行を読めない
+- 本物の画面で鳴らす: 部品の枝の `tools/success/bout-fx/bout-se-play.js --sp Ham:Tiger`(絵とのずれ・遅れ・同時に鳴った数)
+- 表の行 = [瞬間, 音, ずらす ms, 大きさ dB, 高さ, くり返すごとの高さ]。瞬間は `multi#1-3` のように一部だけ選べる
+- **同じ名前の技を、ちがう種類の子が持つ事がある**(体当たり・かみつきなど)。その時だけ表は「種類/名前」で引く。種類は `node owners.js <絵の枝>` → `families.json`
 
 ### 残っている事
 

@@ -86,3 +86,20 @@ P('x-pix-astral',2,'hit',lambda m:(body(m,.48,1),puff(m,0,0,.48),flow(m,WV.forma
 P('x-und-dome',2,'hit',lambda m:(m.rec(W+'splash_05.ogg',0,0,.5,dur=1.7,r=1.1).rec(W+'splash_07.ogg',.02,-1,.5,dur=1.8,r=1.1).rec(W+'splash_01.ogg',0,-1,.6,dur=1.3,r=.8),body(m,.45,1),puff(m,0,0,.45),big(m,0,1.8,0,.7,5000,60),grains(m,DROP+[W+'splash_10.ogg'],.2,1.7,40,-9,(.7,1.7),1,.12)),2,1.1,.18)
 P('x-und-white',2.1,'hit',lambda m:(m.rec(B+'glass_breaking_01.ogg',0,0,.55,dur=1.4,r=.8).rec(B+'glass_breaking_03.ogg',.02,-1,.6,dur=1.2,r=.7),body(m,.5,0),puff(m,0,0,.5),flow(m,WV.format(4),.02,1.9,-1,.1,((0,1.2),(.8,1.8),(1.9,1.4)),((0,200),),((0,6500),(1.9,2500)),((0,.7),(.3,1),(1.9,0)),.2,.5),koori(m,.04,1.9,56,-6,.9)),1.9,1.4,.24)
 P('x-und-wall',1.8,'hit',lambda m:(m.rec(W+'splash_05.ogg',0,0,.55,dur=1.5,r=.9).rec(W+'splash_05.ogg',.03,-2,.68,dur=1.4,r=.9),fall(m,0,.5,-1),body(m,.45,1),big(m,0,1.6,1,.7,4200,55),grains(m,DROP,.2,1.5,24,-10,(.7,1.6),1,.12)),2.1,.9,.16)
+# ==== メロディー(鍵盤・鈴・お菓子。鳴り続けない短い音だけ) ====
+NT=lambda m,t,p,db=0,d=.35:m.rec('85-short-music-jingles/jingles_STEEL10.ogg',t,db,p,dur=d,r=d*.8).rec('interface-sounds/pluck_002.ogg',t,db-6,.5*p,dur=.2,r=.15)
+P('key',.42,'mid',lambda m:NT(m,0,1.12).click(0,-9),1.2,.6,.2)
+P('x-mel-chord',1.7,'hit',lambda m:([NT(m,.012*i,p,-2,1.1) for i,p in enumerate((.75,.945,1.125,1.5,1.89))],m.rec('4-metal-dingsrings/ding.4.ogg',0,-7,1.5,dur=.5,r=.4),body(m,.7,-2),puff(m,0,-1,.7),gust(m,0,1.4,-4,1.3,8000,3,300),[ching(m,.08+.12*i,-9,.8+.12*i,4) for i in range(6)]),1.7,1.1,.24)
+P('x-mel-cake',1.5,'hit',lambda m:(pon(m,0,.5,1),m.rec(SL(5),0,-1,.5,dur=.8,r=.5).rec(CL,0,0,.42,align='pk',dur=.7,r=.45),body(m,.48,1),puff(m,0,1,.5),big(m,0,1.2,-3,.8,3000,60),grains(m,[SL(16),S+'plop_02.ogg'],.12,.8,9,-8,(.9,1.6),1.1,.12)),1.9,.7,.15)
+P('x-mel-pink',2,'hit',lambda m:(m.rec(CL,0,-1,.42,align='pk',dur=.9,r=.6),body(m,.5,0),puff(m,0,0,.5),big(m,0,1.8,0,1.1,7000,70,3),hana(m,.04,1.6,40,-9,1),[NT(m,.1*i,p,-9,.8) for i,p in enumerate((.75,1.125,1.5,1.89,2.25))]),1.9,1.2,.24)
+P('x-mel-hanabi',2,'hit',lambda m:(m.rec(F+'fw_03.ogg',0,0,.75,dur=1.3,r=.7).rec(F+'bang_03.ogg',0,-1,.6,dur=1.1,r=.7),body(m,.55,0),puff(m,0,-1,.6),grains(m,[SNAP]+GLS,.12,1.6,46,-8,(.9,2.2),1,.06),[NT(m,.0,p,-7,1) for p in(.75,.945,1.125)]),1.9,1.1,.2)
+# ==== キュービの残り ====
+P('x-kyu-eye',1.9,'hit',lambda m:(m.rec(S+'gong_02.ogg',0,-3,.45,dur=1.5,r=1.1),body(m,.45,1),puff(m,0,0,.42),big(m,0,1.7,1,.6,2600,45),roarfire(m,.03,1.2,-6,.6),m.rec(HW,0,-4,.6,dur=1.6,r=1)),2.1,1.2,.22)
+P('x-kyu-tornado',1.9,'hit',lambda m:([swish(m,.06+.13*i,-5,.65+.05*i,3) for i in range(10)],roarfire(m,0,1.8,1,.8),flow(m,WV.format(3),0,1.7,0,.2,((0,.9),(.7,1.7),(1.7,2)),((0,110),),((0,4500),(.6,8000),(1.7,4500)),((0,.8),(.2,1),(1.7,0)),.18,.45),body(m,.5,1),puff(m,0,0,.5)),2.1,1,.18)
+P('x-kyu-soap',1.2,'hit',lambda m:([m.rec('bubbles-pop/pop.ogg',.03*i,-3-.4*i,.7+.09*i) for i in range(6)],m.rec(W+'splash_10.ogg',0,-4,.8),roarfire(m,.01,.9,0,1.05),body(m,.7,0),puff(m,0,0,.75)),1.8,.6,.14)
+# ==== パンドラの作り直し(白い天使と黒い悪魔) ====
+P('x-pan-cross',2.1,'hit',lambda m:(m.rec(BL(3),0,-1,.5,dur=.8,r=.6),body(m,.42,2),puff(m,0,0,.42),flow(m,STM.format(2),0,1.6,-2,.1,((0,1.4),(1.6,.7)),((0,300),),((0,9000),(1.6,1800)),((0,1),(.4,.6),(1.6,0)),.08,.35),big(m,0,1.9,1,.75,6500,45),crumble(m,.08,1.4,22,-10,.75)),2.2,1.3,.22)
+P('x-pan-kuroi',2,'hit',lambda m:(strike(m,0,.52,2,1.8),strike(m,.06,.8,-3,1),m.rec(HW,0,-3,.55,dur=1.8,r=1.2),big(m,0,1.8,0,.6,2600,40),body(m,.42,2),zap(m,.05,1,-7,.65)),2.3,1.2,.2)
+P('x-pan-ito',1.6,'hit',lambda m:([m.rec('battle-sound-effects/Bow.wav',.018*i,-4+.4*i,1.5-.09*i,dur=.25,r=.2) for i in range(8)],[m.rec(BL(2),.02*i,-7+.5*i,1.5-.07*i,dur=.12) for i in range(7)],body(m,.55,1,.14),puff(m,.14,0,.55),big(m,.14,1.3,-1,1,6500,100)),2,1,.2)
+# ==== クロミー ====
+P('x-kur-nightmare',1.8,'hit',lambda m:(m.rec(B+'glass_breaking_04.ogg',0,0,.6,dur=1.1,r=.7).rec(B+'glass_breaking_01.ogg',.01,-2,.7,dur=1,r=.6),body(m,.5,1),puff(m,0,0,.48),big(m,0,1.6,0,.8,5000,60),m.rec(HW,0,-6,.8,dur=1.5,r=1),koori(m,.05,1.3,16,-11,.8)),2,1.1,.22)

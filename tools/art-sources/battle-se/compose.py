@@ -17,7 +17,7 @@ fam('ham','''
 超バックナックル = crouch:stance*.85 | spin:whirl*1.1@-1 | hit:hit-m@-2 | hammer:swing-l*1.3@-4 | last:hit-xl | crater:crumble@-3>120
 ワン・ツー = step:dash*1.3@-3 | hit:hit-s*1.15@-3 | two:hit-m | last:through*1.05
 飛び蹴り = run:step*1.2^1.06 | jump:leap*1.1 | hit:kick needle*.8@-6 | hit:gust*1.2@-6>40 | land:thud
-おなら = turn:cloth*1.1@-3 | wiggle:squeak*.8^1.08@-3 | pu:onara-s*1.15 | blast:onara-l*1.1@-2 | hit:push*1.2@-1 | last:gust@-2 | land:thud
+おなら = turn:cloth*1.1@-3 | wiggle:squeak*.8^1.08@-3 | pu:onara-s*1.15 | blast:onara-l*1.1@-2 | hit:push*1.2@-1 | mid#1:gust*1.2@-6 | last:gust@-2 | land:thud
 後ろ蹴り = turn:cloth | hit:kick*.8 hit-l*.9 | fly:swing-l*1.2 | wall:thud-l*.75@-5 | back:step@-2
 ドラゴンパンチ = crouch:gather-l*1.3 | hit:hit-l*.85 | dragon:x-ham-ryu-up | roar:roar*.8@-5 | last:thud-l
 大砲屁 = inhale:breath-in-l*.95 | full:stretch*.7@-2 | turn:cloth@-2 | hit:x-ham-taihou | last:gust-l*.9@-6 | recoil:whirl*1.3@-6 | plop:squash*1.2@-5
@@ -58,6 +58,10 @@ def rows(name,mk):
             r=[a,n,int(o.get('>',0)),o.get('@',0.0)]
             if '*' in o or '^' in o:r.append(o.get('*',1.0))
             if '^' in o:r.append(o['^'])
+            q=a.partition('#')[2];L={'hit':1,'multi':len(mk['multi']),'mid':len(mk['multi'])-1,'last':1}.get(b)
+            if L is None:L=len(v) if isinstance(v,list) else 1
+            if q and max(int(x) for x in q.split('-') if x)>=L:raise SystemExit(f'{name}: {a} の番号が、続く時刻の数 {L} をこえる')
+            if len(mk['multi'])==1 and b=='mid':raise SystemExit(f'{name}: 1回だけの技に mid')
             (go if (early and f!='+') or f=='!' else land).append([int(x) if isinstance(x,float) and x==int(x) else x for x in r])
     return go,land
 exec(open(H+'compose_more.py').read()) if os.path.exists(H+'compose_more.py') else None
@@ -65,15 +69,17 @@ if __name__=='__main__':
     D=json.load(open(H+'monsuc-table.json'));FM=json.load(open(H+'families.json'));MV=json.load(open(H+'moves-marks.json'));bad=0
     D['tech']={k:v for k,v in D['tech'].items() if not('/' in k and k in T)}
     FIT=json.load(open(H+'compose-fit.json')) if os.path.exists(H+'compose-fit.json') else {}
+    D.setdefault('techFinLandDb',{})
     for n in T:
         go,land=rows(n,MV[n]);k=n if len(FM[n.split('/')[1]])>1 else n.split('/')[1]
         for r in go+land:
             if not os.path.exists(H+f'monsuc/{r[1]}.mp3'):print('音が無い',n,r[1]);bad=1
         D['tech'][k]={'go':go,'land':land}
-        for d in('techDb','techCritLandDb'):D[d].pop(k,None)
+        for d in('techDb','techCritLandDb','techFinLandDb'):D[d].pop(k,None)
         if n in FIT:
-            a,c=FIT[n]
+            a,c,f=FIT[n]
             if a:D['techDb'][k]=a
             D['techCritLandDb'][k]=c
+            if f!=D['finLandDb']:D['techFinLandDb'][k]=f
     if bad:raise SystemExit(1)
     s=json.dumps(D,ensure_ascii=False,indent=1);s=re.sub(r'\[\s+("[^"\[\]]+"),\s+("[^"\[\]]+"),((?:\s+-?[\d.]+,?)+)\s+\]',lambda m:'['+m[1]+','+m[2]+','+re.sub(r'\s+','',m[3])+']',s);open(H+'monsuc-table.json','w').write(s);print('組んだ技',len(T))

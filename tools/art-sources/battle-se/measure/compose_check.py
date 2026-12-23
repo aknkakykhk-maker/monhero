@@ -50,20 +50,21 @@ TARGET=float(os.environ.get('HIT_DB','-14'))
 def work(n):
     n,r=one(n);pk=r.pop('fit')[0];r['t']=TARGET+(1 if 'x-' in K.T[n] else 0);a=max(-8,min(6,r['t']-r['hit']))   # 専用の音がある大技は 1dB 大きく
     top=max(np.abs(g+l).max() for g,l,_,_ in pk.values())
-    a=min(a,20*np.log10(.95/top));a=round(float(a),1);crit=-6;FN=lambda k:max(np.abs((g+l*G(D['finLandDb']))*k+f).max() for g,l,_,f in pk.values())
+    a=min(a,20*np.log10(.95/top));a=round(float(a),1);crit=-6;FN=lambda k,d:max(np.abs((g+l*G(d))*k+f).max() for g,l,_,f in pk.values());fd=D['finLandDb']
+    while FN(G(a),fd)>.99 and fd>-20:fd-=1   # とどめの時に当たりを下げる量(とどめの音が重なって割れない所まで)
     a0=a
-    while FN(G(a))>.99 and a>a0-3:a=round(a-.2,1)   # とどめで割れない所まで
+    while FN(G(a),fd)>1 and a>a0-1.5:a=round(a-.1,1)   # それでも割れる時だけ、技の全体を少し下げる
     k=G(a)
     for c in(0,-1,-2,-3,-4,-5):
         if max(np.abs((g+l*G(c))*k+cr).max() for g,l,cr,_ in pk.values())<=.98:crit=c;break
-    fin=FN(k);r.update(a=a,crit=crit,top=float(top*k),fin=float(fin));return n,r
+    fin=FN(k,fd);r['fd']=fd;r.update(a=a,crit=crit,top=float(top*k),fin=float(fin));return n,r
 if __name__=='__main__':
     A=sys.argv[1:];fit='--fit' in A;sps=[a for a in A if not a.startswith('--')];names=[n for n in K.T if not sps or n.split('/')[0] in sps]
     with ProcessPoolExecutor(4) as ex:R=dict(ex.map(work,names,chunksize=4))
     if fit:
-        p=H+'compose-fit.json';o=json.load(open(p)) if os.path.exists(p) else {};o.update({n:[r['a'],r['crit']] for n,r in R.items()});o={n:v for n,v in o.items() if n in K.T};json.dump(o,open(p,'w'),ensure_ascii=False,indent=0)
+        p=H+'compose-fit.json';o=json.load(open(p)) if os.path.exists(p) else {};o.update({n:[r['a'],r['crit'],r['fd']] for n,r in R.items()});o={n:v for n,v in o.items() if n in K.T};json.dump(o,open(p,'w'),ensure_ascii=False,indent=0)
     h=np.array([r['hit']+r['a'] for r in R.values()]);print('技',len(R),'当たりの強さ 中央%.1f 幅%.1f〜%.1f'%(np.median(h),h.min(),h.max()),'直す量 %.1f〜%.1f'%(min(r['a'] for r in R.values()),max(r['a'] for r in R.values())))
-    print('山 ふつう%.2f とどめ%.2f'%(max(r['top'] for r in R.values()),max(r['fin'] for r in R.values())),'とどめで超える',[(n,round(r['fin'],2)) for n,r in R.items() if r['fin']>1],'会心で下げる',{c:sum(r['crit']==c for r in R.values()) for c in range(0,-7,-1)})
+    print('山 ふつう%.2f とどめ%.2f'%(max(r['top'] for r in R.values()),max(r['fin'] for r in R.values())),'とどめで超える',[(n,round(r['fin'],2)) for n,r in R.items() if r['fin']>1],'とどめで下げる',sorted({r['fd'] for r in R.values()}),'会心で下げる',{c:sum(r['crit']==c for r in R.values()) for c in range(0,-7,-1)})
     print('弱い',[(n,round(r['hit']+r['a'],1)) for n,r in R.items() if r['hit']+r['a']<r['t']-1.5]);print('溜めが当たりより大きい',[(n,round(r['go']-r['hit'],1)) for n,r in R.items() if r['go']>r['hit']-1.5]);print('出遅れ 20ms 超',[(n,round(r['on'])) for n,r in R.items() if r['on']>20])
     print('同時に鳴る数 最大',max(r['v'] for r in R.values()),'上限に届く',[n for n,r in R.items() if r['v']>=MAXV]);print('音の無い瞬間',[(n,r['mute']) for n,r in R.items() if r['mute']])
     def dur(s):return len(ld(s))/SR

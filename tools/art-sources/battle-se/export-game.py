@@ -6,8 +6,10 @@ for n,e in T['tech'].items():
     k=json.dumps([e['go'],e['land']],ensure_ascii=False)
     if k not in ix:ix[k]=len(rows);rows.append([e['go'],e['land']])
     a=[ix[k]];d=T['techDb'].get(n,0);c=T.get('techCritLandDb',{}).get(n)
-    if d or c is not None:a.append(d)
+    if d or c is not None:a.append(d)   # [行, 大きさ, 会心の時の当たり, とどめの時の当たり]
     if c is not None:a.append(c)
+    f=T.get('techFinLandDb',{}).get(n)
+    if f is not None:a.append(f)
     tech[n]=a
 F=T['fin'];out={'master':T['master'],'critLandDb':T['critLandDb'],'finLandDb':T['finLandDb'],'rows':rows,'tech':tech,'guard':T['guard'],'evade':T['evade'],'crit':T['crit'],'big':T['big'],'fin':{'mochiTechs':['モッチ砲','大モッチ砲','超モッチ砲'],'mochi':F['mochi'],'any':F['any'],'down':F['down']},'etc':T['etc']}
 s=json.dumps(out,ensure_ascii=False,separators=(',',':'))
