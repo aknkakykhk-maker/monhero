@@ -70,7 +70,7 @@ const VIEW = { width: 390, height: 844 };
   const server = await serve();
   const PORT = server.address().port;
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: VIEW, isMobile: true, hasTouch: true, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
+  const context = require('./separate-players').separatePlayers(browser, { viewport: VIEW, isMobile: true, hasTouch: true, deviceScaleFactor: SHOT_DIR ? 2 : 1 });
   await context.addInitScript(FAKE_WS);
   const errors = [];
   const open = async (name, icon) => {

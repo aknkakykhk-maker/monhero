@@ -403,3 +403,8 @@
 - 部品: 56-assistant-life-map.jsx(AssistantLifeTownMap)・56-assistant-life-roomview.jsx(AssistantLifeRoomScene・見せるだけ)。検査 assistant-life-map-check・assistant-life-roomview-check
 - フレンドの家の大きな部屋: オトズレ3が引き受け(部品 AssistantLifeRoomScene に控えの中身を渡す。並べ方は自分の家と同じ)
 - 残り(低): 地図の縦 320 でドラの名札と M/B管理の札が1〜2px 近い/8人とも家で顔の並びが広場の札の近くまで伸びる/横の部屋の右の欄で「仲良し度」の行がボタンの段の上のぼかしに半分かかる(送れば読める)
+
+### クラシくん2(2026-12-23): 撮り比べの揺れ(助手ライフのマスモン・直した)
+- 場面 `life-masmon`(とくに縦)。札の中の修行の行(「今日は回避修行(間合いの判断)」など・`nowText`)が、同じ版でも出る時と出ない時があり、下のボタンが1行ぶん(約23px)動いていた(札は見えなくしてあるが高さは残る)
+- 原因(検査係7): 修行のくじの種はブリーダーID。`crypto.randomUUID` で作るので乱数の固定が効かず、IDによっては修行の無い日になる
+- 直し: `tools/browser/stable-shot.js` で、撮る時だけ決まったIDを入れる
