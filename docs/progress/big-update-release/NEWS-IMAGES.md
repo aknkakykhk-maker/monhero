@@ -16,6 +16,6 @@
 ## 絵の今(2026-12-23 15時台)
 
 - **技の演出**: ダイスキライライ。**社長 OK(12/23)**。`tools/art-sources/big-update-news/big-update-battle-fx.webp`(1908×954。隣の png が元の絵)。公開の枝で `monster-hero/images/events/` へ写してからビルドする
-- **モンサクの新しい技**: ワザリくんが作る(1920×960・12/23 21時ごろ)
+- **モンサクの新しい技**: 窓口が決めた A 案。`tools/art-sources/big-update-news/big-update-monsuc-battle.webp`(1920×960)。**この項目を出す時だけ**、公開の枝で `monster-hero/images/events/` へ写す。社長にはまだ見せていない
 - 文に「レクイエムエンド」「恨み帳メテオ」の名前は出さない(作り直し中)
 - 公開は 20:00 より前。下書きの date は、全部、公開する時の実時刻へ直す(並びの順は変えない)
