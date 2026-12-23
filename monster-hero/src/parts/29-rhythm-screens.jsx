@@ -1305,6 +1305,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   const collectRows=()=>{rowSink.rows=[];panels();const rows=rowSink.rows;rowSink.rows=null;return rows;};
   if(rfo)return <RefreshBeatOptions draft={draft} setDraft={setDraft} setMessage={setMessage} collectRows={collectRows} rowSink={rowSink} hellDraft={hellReleased?hellDraft:null} dirty={dirty} message={message}
     onReset={resetDraft} onSave={saveDraft} onBack={requestBack} onBig={onPreview?()=>onPreview(draft,hellDraft):null} onLive={onLive||(()=>{})}
+    measured={!!calibrationResult} onMeasuredSeen={onClearCalibration}
     previewEntries={previewEntries} breederName={breederName} leaveDialog={leaveDialog}/>;
   // 端末を回した横は左右に切り欠き(ノッチ)が来るので、左右の安全域も取る(縦・🔄横では0。r1119-147 の検査で見つけた)
   return <main data-rhythm-options className="flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white" data-monbeat-solo-options={soloOptionsSkin?"":undefined} style={{paddingTop:'var(--mh-sa-top)',paddingLeft:'var(--mh-sa-left, 0px)',paddingRight:'var(--mh-sa-right, 0px)'}}>

@@ -143,10 +143,12 @@ const RbtoLive = React.memo(({ settings, entries, breederName, width, height, sc
 
 // 選んでいた石。「実際の画面で合わせる」「大きく見る」で別の画面へ行って戻った時だけ、同じ石から続ける(「戻る」で閉じたら最初の石へ)
 const RBTO_KEEP = { pick: 'speed' };
-const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive }) => {
+const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive, measured = false, onMeasuredSeen = null }) => {
   ensureRefreshBeatCss();
   const rootRef = useRef(null), listRef = useRef(null);
-  const [pick, setPickNow] = useState(RBTO_KEEP.pick), setPick = (id) => { RBTO_KEEP.pick = id; setPickNow(id); }, [page, setPage] = useState('top'), [sheet, setSheet] = useState(false);
+  const [pick, setPickNow] = useState(measured ? 'timing' : RBTO_KEEP.pick), setPick = (id) => { RBTO_KEEP.pick = id; setPickNow(id); }, [page, setPage] = useState('top'), [sheet, setSheet] = useState(measured);
+  // 「実際の画面で合わせる」から戻った時は、タイミングの引き出しを開いて「◯ms にしました」を見せる。引き出しを閉じたら、次に設定を開いた時は出さない
+  useEffect(() => { if (measured && !sheet && onMeasuredSeen) onMeasuredSeen(); }, [measured, sheet]);
   const [openRow, setOpenRow] = useState(''), [helpRow, setHelpRow] = useState(''), [query, setQuery] = useState(''), [changedOnly, setChangedOnly] = useState(false);
   // 数の幅・刻みは、いまの行から1回だけ受け取る(数字をここへ書き写さない)
   const [steps] = useState(() => { collectRows(); return { ...rowSink.step }; });
