@@ -29,6 +29,12 @@ const ROOT = path.resolve(__dirname, '../..');
         for (const [t, src, size] of forms) await judge(`${m.name}${t}(札の技)`, src, await battleFxBoostBake(m, src, size));
         await judge(`${m.name}(EXスキル)`, m.imgUrl, await bakeDyedMonsterCanvas({ baseId: m.id, src: m.imgUrl, masuColors: null }, 560));
       }
+      // 拡大して出す子(MONSTER_BATTLE_ART_SCALE)は、染めた色でも変身の前と後を見る(染めると焼き方の道が変わる)
+      for (const key of Object.keys(MONSTER_BATTLE_ART_SCALE)) {
+        const id = key.split(':')[0], base = Object.values(ALL_PLAYER_MONSTERS).find((v) => v.id === id) || ALL_PLAYER_MONSTERS[id], n = (MASU_COLOR_REGION_HUES[id] || []).length, m = { ...base, id, colors: Array.from({ length: n }, () => 'red') }; m.colors.colorsBefore = Array.from({ length: n }, () => 'red');
+        for (const [t, on] of [['ふだん', false], ['技の間', true]]) { const src = monsterBattleFormSrc(id, m.imgUrl, on), a = await battleFxBoostBake({ ...m, colors: null }, src, 320), d = await battleFxBoostBake(m, src, 320), px = (c) => c.getContext('2d').getImageData(c.width >> 2, c.height >> 2, c.width >> 1, c.height >> 1).data, p0 = px(a), p1 = px(d); let dif = 0; for (let i = 0; i < p0.length; i += 4) if (Math.abs(p0[i] - p1[i]) > 24) dif++;
+          if (!dif) R.push({ name: `${m.name}(染めた色・${t})`, pass: false, note: '色が変わっていない(染めた絵を見られていない)' }); a.width = a.height = 1; await judge(`${m.name}(染めた色・${t})`, src, d); }
+      }
       for (const [n, src] of [['悪魔', PANDORA_DEVIL_IMG], ['天使', PANDORA_ANGEL_IMG]]) await judge(`パンドラの${n}(ダイスキライライ)`, src, await _bakeDyedMonsterCanvasRaw({ baseId: 'Pandora', src, masuColors: null }, 320));
       return R;
     });
