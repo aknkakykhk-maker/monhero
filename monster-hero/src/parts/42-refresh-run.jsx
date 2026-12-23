@@ -244,7 +244,7 @@ ${rgTiny(`/* 1番小さい横のモード・難易度の札: 名前を全部見�
 R .mhbs-screen .mhbt-tile .mhbt-name.mhbt-name{font-size:16px;padding:4px 6px 5px}
 R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score.mhbt-score{padding-inline:3px}
 R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score.mhbt-score b{font-size:18px}
-R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score small{display:block;font-size:9px;line-height:1.25;white-space:normal;text-wrap:balance;word-break:keep-all}
+R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score small{display:block;font-size:10px;line-height:1.25;white-space:normal;text-wrap:balance;word-break:keep-all}
 R .mhbs-screen [data-battle-mode].mhbt-tile>.mhbt-feats{display:none}
 R .mhbs-screen [data-battle-mode].mhbt-tile>div:last-child{grid-row:1/span 4;padding-top:6px}
 R .mhbs-screen .mhbt-tile .mhbt-go.mhbt-go{font-size:14px;padding-inline:4px}
