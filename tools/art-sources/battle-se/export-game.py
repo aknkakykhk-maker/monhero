@@ -1,0 +1,24 @@
+# monsuc-table.json → ゲーム用の小さい表と音。python3 export-game.py <OK済みの se-bt2-* などがある所> <monster-hero のフォルダ>
+#   同じ中身の行は1つにまとめる。音の名前: 今回作った物 = se-mb-<名前>.mp3 / bt2: su: cb: = se-bt2-* などそのまま
+import json,re,os,sys,shutil
+H=os.path.dirname(os.path.abspath(__file__));OK,G=sys.argv[1:3];T=json.load(open(H+'/monsuc-table.json'));rows=[];ix={};tech={}
+for n,e in T['tech'].items():
+    k=json.dumps([e['go'],e['land']],ensure_ascii=False)
+    if k not in ix:ix[k]=len(rows);rows.append([e['go'],e['land']])
+    a=[ix[k]];d=T['techDb'].get(n,0);c=T.get('techCritLandDb',{}).get(n)
+    if d or c is not None:a.append(d)
+    if c is not None:a.append(c)
+    tech[n]=a
+F=T['fin'];out={'master':T['master'],'critLandDb':T['critLandDb'],'finLandDb':T['finLandDb'],'rows':rows,'tech':tech,'guard':T['guard'],'evade':T['evade'],'crit':T['crit'],'big':T['big'],'fin':{'mochiTechs':['モッチ砲','大モッチ砲','超モッチ砲'],'mochi':F['mochi'],'any':F['any'],'down':F['down']},'etc':T['etc']}
+s=json.dumps(out,ensure_ascii=False,separators=(',',':'));open(G+'/data/monsuc-bout-se.json','w').write(s+'\n')
+N={'crowd-bed'}
+for n in re.findall(r'"((?:[a-z0-9]+:)?[a-z][a-z0-9-]*(?:\{[nm]\})?)"',s):
+    for v in(('1','2','3') if '{m}' in n else('1','2') if '{n}' in n else('',)):N.add(re.sub(r'\{[nm]\}',v,n))
+b=c=0
+for n in sorted(N):
+    p,_,q=n.partition(':');f=f'{H}/monsuc/{n}.mp3' if not q else f'{OK}/se-{p}-{q}.mp3'
+    if not os.path.exists(f):
+        if q:sys.exit('無い: '+f)
+        continue   # 表の言葉(hit など)
+    d=f'{G}/audio/se-'+(f'{p}-{q}' if q else f'mb-{n}')+'.mp3';shutil.copy(f,d);b+=os.path.getsize(f);c+=1
+print('技',len(tech),'行',len(rows),'表',len(s.encode()),'バイト / 音',c,'本',b//1024,'KB')
