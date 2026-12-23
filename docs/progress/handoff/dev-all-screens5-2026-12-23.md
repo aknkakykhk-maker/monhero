@@ -108,7 +108,7 @@
 
 12/23 17:00 の時点。
 
-**main へ入れる順**(マージ係10): #10647(束4+ビート) → #10633(117842a1。束4の後に main を取り込んだ先端。入れたら index.html の BOOT_DOOR_RELEASE が印と同じかと、印入りの ui-se-kind-check を見る。battle-effects-live-browser-check.js:48 は、この後に `await require('../boot/pass-boot').passTitle(page, { timeout: 40000 });` へ替える) → 束5
+**main へ入れる順**(マージ係10): #10647(束4+ビート・先端 d4da3d56・CI 中・17:35〜17:50 に main の見込み) → #10633(117842a1。束4の後に main を取り込んだ先端。入れたら index.html の BOOT_DOOR_RELEASE が印と同じかと、印入りの ui-se-kind-check を見る。battle-effects-live-browser-check.js:48 は、この後に `await require('../boot/pass-boot').passTitle(page, { timeout: 40000 });` へ替える) → 束5
 
 **束5の材料**
 
