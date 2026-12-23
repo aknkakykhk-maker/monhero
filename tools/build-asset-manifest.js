@@ -100,8 +100,11 @@ const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room)\/|images\/home\/
 // ただし、常設の事件簿(79-casebook.jsx)は印に関係なく今のホームにも出る。その看板の絵は、印が切の間も載せる(外すと電波の無い所で看板の絵が出ない・ミハリ2の指摘)
 const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '79-casebook.jsx'), 'utf8').match(/images\/home-refresh\/[\w/-]+\.webp/g) || []);
 
-// homeRefresh … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
-function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
+// 染色の大型アップデートの新しいマスク(images/monsters/dye2/)も、公開の印(DYE_V2_OPEN)を入れるまで載せない(2026-12-22 ミハリ2の指摘)
+const dyeV2Public = () => /^var DYE_V2_OPEN\s*=\s*true/m.test(fs.readFileSync(path.join(GAME_DIR, 'data', 'ally-monsters.js'), 'utf8'));
+
+// homeRefresh・dyeV2 … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
+function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public() } = {}) {
   const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
@@ -111,7 +114,8 @@ function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
   ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))) // 公開しない絵(画面に出さない全身画の原本)は載せない
-    .filter(f => shown(rel(f)));
+    .filter(f => shown(rel(f)))
+    .filter(f => dyeV2 || !rel(f).startsWith('images/monsters/dye2/'));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);

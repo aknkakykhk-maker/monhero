@@ -40,6 +40,7 @@ const REGIONS = (() => {
   const out = {}; for (const [k, v] of Object.entries(obj)) out[k] = Array.isArray(v) ? v.length : 0;
   for (const m of dyeSrc.matchAll(/MASU_COLOR_REGION_HUES\.(\w+)\s*=\s*MASU_COLOR_REGION_HUES\.(\w+)/g)) out[m[1]] = out[m[2]];
   // あとから足した枠(MASU_COLOR_REGION_HUES.Pandora = [ {…}, … ];)も数える
+  for (const m of dyeSrc.matchAll(/MASU_COLOR_REGION_HUES\.(\w+)\s*=\s*Array\.from\(\{ length: (\d+) \}/g)) out[m[1]] = Number(m[2]);
   for (const m of dyeSrc.matchAll(/MASU_COLOR_REGION_HUES\.(\w+)\s*=\s*\[([\s\S]*?)\n\];/g)) out[m[1]] = (m[2].match(/\{/g) || []).length;
   return out;
 })();

@@ -179,7 +179,7 @@ const alfMasmonShare = (ids) => {
     try {
       const team = typeof assistantLifeMasmonTeamOf === 'function' ? assistantLifeMasmonTeamOf(id) : [];
       const one = (Array.isArray(team) ? team : []).filter(t => t && typeof t.monster === 'string').slice(0, 8)
-        .map(t => ({ mo: t.monster.slice(0, 40), n: alfStr(t.nick, 16), c: (Array.isArray(t.colors) ? t.colors : []).slice(0, 5).map(x => (x == null ? null : ALF_COLOR_RE.test(String(x)) ? String(x) : null)), ...(t.lead ? { l: 1 } : {}) }));
+        .map(t => ({ mo: t.monster.slice(0, 40), n: alfStr(t.nick, 16), c: (Array.isArray(t.colors) ? t.colors : []).slice(0, 8).map(x => (x == null ? null : ALF_COLOR_RE.test(String(x)) ? String(x) : null)), ...(t.lead ? { l: 1 } : {}) }));
       if (one.length) out[id] = one;
     } catch {}
   }
@@ -285,7 +285,7 @@ const assistantLifeFriendNormalizeMore = (raw) => {
     const one = list.slice(0, 8).map(t => {
       if (!t || typeof t.mo !== 'string' || typeof ALL_PLAYER_MONSTERS === 'undefined' || !ALL_PLAYER_MONSTERS[t.mo]) return null;
       const n = typeof t.n === 'string' ? alfNoteShow(t.n.slice(0, 16)) : '';
-      const c = (Array.isArray(t.c) ? t.c : []).slice(0, 5).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null));
+      const c = (Array.isArray(t.c) ? t.c : []).slice(0, 8).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null));
       return { mo: t.mo, n, c, l: t.l === 1 ? 1 : 0 };
     }).filter(Boolean);
     if (!one.length) continue;

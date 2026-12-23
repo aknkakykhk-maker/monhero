@@ -14,6 +14,7 @@ node tools/ctx.js brief               いまの状態
 ## 受け持つファイル
 
 - `monster-hero/src/parts/15-dye-and-art.jsx`
+- `monster-hero/src/parts/15-dye-v2.jsx`
 - `monster-hero/src/parts/57-screen-monster-dex.jsx`
 - `monster-hero/src/parts/74-screen-monster-check-debug.jsx`
 - `monster-hero/data/ally-monsters.js`
