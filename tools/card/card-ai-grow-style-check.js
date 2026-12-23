@@ -2,6 +2,9 @@
 //
 //   node tools/card/card-ai-grow-style-check.js [--verbose]
 //
+// run-checks-timeout: 900
+//   試合を何百回も計算するので、CI の台の速さで 203〜593秒と幅がある(2026-12-23・最近のPR14回)。ふつうの上限600秒では、2回時間切れになった。見る物は減らしていない
+//
 // 見るもの
 //   A. 'normal'・型なし(null)・知らない値は、今のデッキとまったく同じ(8人×5段×種20通り)。えるびんは型なしなら今どおり毎試合ランダム
 //   B. 'attack'・'guard' で中身が変わる。えるびんは型が今の組み方に当たる(attack=blade・guard=shield・normal=mind。HARD から型の札が入る)
