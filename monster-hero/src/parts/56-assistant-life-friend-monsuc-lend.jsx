@@ -123,8 +123,8 @@ const monsucLendFriends = async () => {
   if (!monsucLendOn()) return { ok: false, reason: 'off', rows: [] };
   const self = masmonPvpSafeId(typeof ensureBreederId === 'function' ? await ensureBreederId() : null);
   if (!self || typeof sbFetchFriendRoster !== 'function') return { ok: false, reason: 'no_id', rows: [] };
-  let roster = [];
-  try { roster = await sbFetchFriendRoster(self); } catch (_) { return { ok: false, reason: 'network', rows: [] }; }
+  const roster = await masmonPvpRoster(self);
+  if (!roster) return { ok: false, reason: 'network', rows: [] };
   const ids = roster.map((f) => masmonPvpSafeId(f.otherId)).filter(Boolean).slice(0, 100);
   if (!ids.length) return { ok: true, rows: [] };
   const got = await masmonPvpRead(`monsuc_lend?select=owner_id,mon,version,updated_at&active=eq.true&owner_id=in.(${ids.join(',')})`);

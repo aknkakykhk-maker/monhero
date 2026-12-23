@@ -597,18 +597,19 @@ const MONSUC_MOCCHI_MOTIONS = Object.freeze({
   'sk-0400': skm('roll', { c:'mocchi', over:'wave', ms:640, burst:'dust' }), // ローリンモッチ
   'sk-0401': 'Mocchi-n1', // もちき
   'sk-0402': skm('hop', { c:'mocchi', over:'fist', ms:520 }), // もんた
-  'sk-0403': skm('cast', { c:'mocchi', line:'ray', fx:skmFx('shot', 'spark', 1), over:'boom' }), // モッチ砲
+  // モッチ砲の3つは口から出す光線(56-monsuc-btfx.jsx の MSB_BEAMS)。ここは体の動きと時刻だけ(hit・ms は光線にする前と同じ値)
+  'sk-0403': skm('cast', { c:'gold', hit:440, ms:980 }), // モッチ砲
   'sk-0404': 'Mocchi-n5', // さくら吹雪
   'sk-0405': skm('lick', { c:'pink', line:'tongue', burst:'heart' }), // ぺろりん
   'sk-0406': 'Mocchi-n2', // ガッチョ
   'sk-0407': skm('roll', { c:'gold', line:'arc', over:'wave', burst:'dust', hit2:true }), // 超ローリンモッチ
   'sk-0408': 'Mocchi-n3', // もっちゃん
   'sk-0409': 'Mocchi-n4', // ガッチャー
-  'sk-0410': skm('gather', { c:'mocchi', hit:610, ms:1020, line:'ray', fx:skmFx('shot', 'spark', 3, { start:310, step:38 }), over:'wave', burst:'star' }), // 大モッチ砲
+  'sk-0410': skm('gather', { c:'sky', hit:610, ms:1020 }), // 大モッチ砲
   'sk-0411': 'Mocchi-n7', // 枝垂ざくら
   'sk-0412': 'Mocchi-n8', // もっさま
   'sk-0413': skm('dive', { c:'mocchi', over:'boom', burst:'dust', hit2:true }), // 超ガッチョ
-  'sk-0414': skm('cast', { c:'gold', line:'ray', fx:skmFx('shot', 'spark', 5, { start:420, step:35, s:1.4 }), over:'pillar', burst:'star', hit2:true }), // 超モッチ砲
+  'sk-0414': skm('cast', { c:'red', hit:720, ms:1180 }), // 超モッチ砲
   'sk-0415': skm('float', { c:'dark', hit:375, ms:980, fx:skmFx('rise', 'sakura', 12, { start:300, h:[315,335] }), over:'bloom', burst:'petal' }), // 宵闇ざくら
   'sk-0416': skm('flip', { c:'gold', line:'arc', over:'pillar', burst:'star', hit2:true }), // もっさまん
 });
@@ -853,18 +854,18 @@ const MONSUC_SPECIES_MOTIONS = {
     'sk-0401': 'Mitarashi-n1', // もちき
     'sk-0405': MONSUC_MOCCHI_MOTIONS['sk-0405'], // ぺろりん
     'sk-0406': 'Mitarashi-n2', // ガッチョ
-    'sk-0403': skm('cast', { c:'fire', line:'ray', fx:skmFx('shot', 'fire', 1), over:'boom' }), // モッチ砲
+    'sk-0403': skm('cast', { c:'fire', hit:440, ms:980 }), // モッチ砲(口から出す光線)
     'sk-0404': 'Mitarashi-n5', // さくら吹雪
     'sk-0409': 'Mitarashi-n4', // ガッチャー
     'sk-0408': 'Mitarashi-n3', // もっちゃん
     'sk-0407': MONSUC_MOCCHI_MOTIONS['sk-0407'], // 超ローリンモッチ
     'sk-0413': MONSUC_MOCCHI_MOTIONS['sk-0413'], // 超ガッチョ
-    'sk-0410': 'Mitarashi-u1', // 大モッチ砲
+    'sk-0410': skm('cast', { c:'fire', hit:660, ms:1200 }), // 大モッチ砲(口から出す光線)
     'sk-0411': 'Mitarashi-n7', // 枝垂ざくら
     'sk-0412': 'Mitarashi-n8', // もっさま
     'sk-0416': MONSUC_MOCCHI_MOTIONS['sk-0416'], // もっさまん
     'sk-0415': 'Mitarashi-u5', // 宵闇ざくら
-    'sk-0414': 'Mitarashi-u2', // 超モッチ砲
+    'sk-0414': skm('cast', { c:'fire', hit:782, ms:1200 }), // 超モッチ砲(口から出す光線)
   },
   Ark: {
     'sk-0125': 'Ark-n2', // 神剣よ断罪を下せ
@@ -1870,7 +1871,13 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       const s1 = cap(fx.big ? 1.34 : 1.2); const ax = sx(e1.side); const dx = sx(e1.side === 'A' ? 'B' : 'A');
       const sw = cap(fx.big ? 1.5 : 1.36); // 構えの一拍は攻め手にぐっと寄る
       const mid = ax * 0.55 + dx * 0.45;
-      kf = msaCamFrames([
+      // 口から出す光線(モッチ砲): 溜めは攻め手へ寄り、撃つ瞬間に引いて、口から相手まで1本の光線が全部見えるようにする
+      const beam = motionKindOf === monsucMotionKind && typeof msbBeamOf === 'function' && msbBeamOf(e1.motionKind || motionKindOf((((teams[e1.side] || {}).members || [])[e1.i] || {}).species, msaTechInfo(log, e1)));
+      const both = (sx('A') + sx('B')) / 2; const bs = Math.max(1, Math.min(1.12, spanPx > 0 ? w / spanPx : 1));
+      kf = beam ? msaCamFrames([
+        [Math.max(110, fx.pre * 0.5), msaCamAt(ax, sw, w, extAt(ax))], [Math.max(120, hitMs - 270), msaCamAt(ax, sw, w, extAt(ax))],
+        [Math.max(130, hitMs - 120), msaCamAt(both, bs, w, extAt(both))], [total - 280, msaCamAt(both, bs, w, extAt(both))],
+      ], total) : msaCamFrames([
         ...(fx.pre > 0 ? [[Math.max(110, fx.pre * 0.5), msaCamAt(ax, sw, w, extAt(ax))], [fx.pre, msaCamAt(ax, sw, w, extAt(ax))]] : []),
         [fx.pre > 0 ? fx.pre + 90 : Math.min(280, Math.max(120, hitMs * 0.45)), msaCamAt(ax, s1, w, extAt(ax))],
         [hitMs - 60, msaCamAt(mid, s1, w, extAt(mid))],
@@ -1887,6 +1894,9 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     return () => { try { if (a) a.cancel(); } catch (_) {} };
   }, [pos, ended]);
   const regen = useMemo(() => msaRegenOf(log, frames), [log, frames]);
+  // 始まりの幕のあいだは、下の実況を隠す。目印は CSS の :has で見ると幕が消えた後も残ることがあったので、クラスで渡す
+  const introOn = pos === 0 && !!log[0] && log[0].ev === 'start' && !reduce && !ended && (Number(speedF) || 1) > MSA_FAST_F;
+  useEffect(() => { const el = bout && stageRef.current && stageRef.current.closest('.mbv-main'); if (el) el.classList.toggle('mbv-intro', introOn); }, [bout, introOn]);
   if (!f) return null;
   const spots = MSA_GAP.map((_, d) => { const g = gapOf(d); return [cNow - g / 2, cNow + g / 2]; });
   const hpOf = (side) => (f.hp[side] || [])[f.act[side]];
@@ -1942,6 +1952,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   const mA = memberOf('A'); const mB = memberOf('B');
   // 新しい演出(56-monsuc-boutfx-stage.jsx・印 monsucBoutNew)。描き始めたら(boutLive)、場の中(背景・立ち絵・当たり・数字)はそちらが描く
   const boutFx = bout && !reduce ? msxFxStageOpt() : null; const live = !!boutFx && boutLive === true;
+  const beamFx = !reduce && e.ev === 'tech' && motionKindOf === monsucMotionKind && typeof msbBeamOf === 'function' && !!msbBeamOf(e.motionKind); // 口から出す光線(モッチ砲)
   const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
   return (
     <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage data-msa-floriel={florielFx ? e.motionKind : undefined} style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
@@ -1949,7 +1960,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
      {live ? null : <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
       <div className="msa-cam" ref={camRef} data-msa-cam>
       <div className="msa-pan" style={{ transform: `translateX(${Math.round(panX)}px)` }} data-msa-pan>
-      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout && !(boutFx && boutLive === null) ? <MsxBoutScene venue={bout} still={reduce}/> : null}</div>
+      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide && !bout ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout && !(boutFx && boutLive === null) ? <MsxBoutScene venue={bout} still={reduce} zoom={bgZoom}/> : null}</div>
       {e.ev === 'tech' && !reduce && rkFx.bg && fx.cut > 0 && <MsaRankBg key={`rb-${pos}`} kind={e.kind} at={fx.cut}/>}
       <div className="msa-floor" aria-hidden="true"/>
       {spots.map(([a, b], d) => <React.Fragment key={d}><i className={`msa-spot ${d === f.d ? 'on' : ''}`} style={{ left: `${a * 100}%` }}/><i className={`msa-spot ${d === f.d ? 'on lb' : ''}`} data-n={AMBW_DIST[d]} style={{ left: `${b * 100}%` }}/></React.Fragment>)}
@@ -1959,11 +1970,12 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       <MsaFighter side="A" lean={e0.side === 'A' ? walkLean : 0} member={mA} x={xA} prevX={xAPf} sf={sf} e={e} foeX={{ x: xB, w: stageW }} fwPx={wide ? bigFw : fill ? 140 : 96} hpNow={hpOf('A')} reduce={reduce} idleOk gd={null} fx={fx} motionOn={!fx.pre || preAt === pos} maxHp={maxHpOf('A')} gutsNow={gutsOf('A')}/>
       <MsaFighter side="B" lean={e0.side === 'B' ? walkLean : 0} member={mB} x={xB} prevX={xBPf} sf={sf} e={e} foeX={{ x: xA, w: stageW }} fwPx={wide ? bigFw : fill ? 140 : 96} hpNow={hpOf('B')} reduce={reduce} idleOk gd={null} fx={fx} motionOn={!fx.pre || preAt === pos} maxHp={maxHpOf('B')} gutsNow={gutsOf('B')}/>
       {e.ev === 'tech' && !reduce && fx.rank >= 3 && fx.pre > fx.cut && preAt !== pos && <MsaSpeedLines key={`sl-${pos}`} x={e.side === 'A' ? xA : xB} kind={e.kind} pre={fx.pre - fx.cut} at={fx.cut} rank={fx.rank}/>}
-      {e.ev === 'tech' && !reduce && fx.rank >= 2 && pf && pf.d >= 2 && <MsaTrail key={`tr-${pos}`} x0={e.side === 'A' ? xA : xB} x1={e.side === 'A' ? xB : xA} kind={e.kind} rank={fx.rank} delay={Math.max(fx.pre, hitMs - 240)} dur={Math.min(300, Math.max(140, hitMs - fx.pre))}/>}
-      {e.ev === 'tech' && msbNow && fx.rank >= 4 && fx.pre > fx.cut && preAt !== pos && <MsbCharge key={`mc-${pos}`} e={e} x={e.side === 'A' ? xA : xB} motionKind={e.motionKind} rank={fx.rank} at={fx.cut} dur={fx.pre - fx.cut}/>}
+      {e.ev === 'tech' && !reduce && !beamFx && fx.rank >= 2 && pf && pf.d >= 2 && <MsaTrail key={`tr-${pos}`} x0={e.side === 'A' ? xA : xB} x1={e.side === 'A' ? xB : xA} kind={e.kind} rank={fx.rank} delay={Math.max(fx.pre, hitMs - 240)} dur={Math.min(300, Math.max(140, hitMs - fx.pre))}/>}
+      {beamFx && <MsbMouthBeam key={`mb-${pos}`} e={e} motionKind={e.motionKind} at={hitMs} cut={fx.cut || 0} fw={wide ? bigFw : fill ? 140 : 96}/>}
+      {e.ev === 'tech' && msbNow && !beamFx && fx.rank >= 4 && fx.pre > fx.cut && preAt !== pos && <MsbCharge key={`mc-${pos}`} e={e} x={e.side === 'A' ? xA : xB} motionKind={e.motionKind} rank={fx.rank} at={fx.cut} dur={fx.pre - fx.cut}/>}
       {florielFx && <MsaFlorielHit key={`flr-${pos}`} recipe={florielFx} x={e.side === 'A' ? xB : xA} width={stageW} height={stageH}
         fw={wide ? bigFw : fill ? 140 : 96} fh={wide ? bigFh : fill ? 176 : 120} fill={wide} pre={fx.pre} hit={e.hit}/>}
-      {e.ev === 'tech' && !reduce && !florielFx && (msbNow
+      {e.ev === 'tech' && !reduce && !florielFx && !beamFx && (msbNow
         ? <MsbHit key={`mh-${pos}`} e={e} x={e.side === 'A' ? xB : xA} motionKind={e.motionKind} rank={fx.rank || 1} at={hitMs} fin={fx.fin}/>
         : <MsaHitFx key={`hx-${pos}`} x={e.side === 'A' ? xB : xA} kind={e.kind} lv={rkFx.hit} delay={hitMs} hit={!!e.hit}/>)}
       {e.ev === 'ko' && msbNow && (e.side === 'A' || e.side === 'B') && <MsbKo key={`mk-${pos}`} x={e.side === 'A' ? xA : xB}/>}

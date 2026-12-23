@@ -24,7 +24,9 @@ const generated = name => chunks.test(name) || fixed.includes(name);
 // 公開しない物(ゲームが読まない・2026-12-21 公開物が GitHub Pages の上限 1GB を超えていた)。
 // monster-hero/src/ は編集元(配るのは変換済みの JS)。debug/ の JSON はデバッグの道具が読む3件だけを配る(rhythm-chart-authoring-ui.js・rhythm-review-mode.js)
 const DEBUG_PUBLISHED = new Set(['atsu-cup-theme-easy-draft.json','atsu-cup-theme-easy-formal-candidate-v1.json','atsu-cup-theme-easy-formal-candidate-v2-review.json'].map(f=>game+'debug/'+f));
-const unpublished = name => name.startsWith(game+'src/') ||
+// 助手の全身画の原本のうち、画面には縮小版を出す服の分も配らない(決まりは tools/image/unpublished-art.js・2026-12-22)
+const {isUnpublishedArt} = require('./image/unpublished-art');
+const unpublished = name => name.startsWith(game+'src/') || (name.startsWith(game) && isUnpublishedArt(name.slice(game.length))) ||
   (name.startsWith(game+'debug/') && name.endsWith('.json') && !DEBUG_PUBLISHED.has(name));
 function source(input) {
   return normalize(input,true);
