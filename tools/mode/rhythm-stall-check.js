@@ -16,6 +16,7 @@
 //
 // run-checks-timeout: 1500
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -98,7 +99,7 @@ async function measureOnce(browser, port, songId, tone) {
     await p.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await p.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
     await p.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await p.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(p, { timeout: 30000 });
     await p.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
     await p.waitForTimeout(1500);
     for (let i = 0; i < 10; i++) {

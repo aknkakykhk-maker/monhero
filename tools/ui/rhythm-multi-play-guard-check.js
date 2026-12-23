@@ -9,6 +9,7 @@
 //   ② 止めたことが画面の記録(MH_SCREEN_TRAIL)に blk として残る
 //   ③ 本物のタップで「やめる」と、演奏が終わってマルチへ戻れる(守りが演奏の終わりの切り替えを止めない)
 //   ほかに、守りの条件そのもの(ひとり用・RHYTHM_ の画面へ・演奏中でないときは止めない)を確かめる
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -124,7 +125,7 @@ const MEASURE = () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 12; i++) { const hit = await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim())); if (x) { x.click(); return true; } return false; }); if (!hit) break; await page.waitForTimeout(500); }
       // 更新履歴などの窓が少し遅れて開くことがあるので、閉じては押すを入れるまで繰り返す(2026-11-22 窓が開いたまま押して止まっていた)

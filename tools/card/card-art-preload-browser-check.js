@@ -3,6 +3,7 @@
 //   node tools/card/card-art-preload-browser-check.js
 //   ① 立ち絵(images/monsters/)を0.8秒遅らせても、対戦開始の画面(CardVsIntro)は読み終えてから出て、3体ずつの絵が全部描ける
 //   ② 立ち絵の通信を失敗させても、真っ白にならずカードの絵で出る(読み直し→カードの絵)
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 let failed = 0;
@@ -41,7 +42,7 @@ const run = async (mode) => {
   await page.addInitScript(quiet.eventStorySeed()); await page.addInitScript(quiet.updateNoticeSeed());
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) { const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (await btn.count() === 0 || !(await btn.isVisible().catch(() => false))) break; await btn.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
   await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');

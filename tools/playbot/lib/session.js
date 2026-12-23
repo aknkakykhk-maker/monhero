@@ -1,5 +1,6 @@
 // プレイボットの「1人ぶんのプレイ」。まっさらなブラウザを1つ開き、見張り・画面の読み取り・
 // ボタンを押す道具をまとめて渡す。シナリオ(scenarios/*.js)はこの道具だけを使って遊ぶ。
+const { passTitle } = require('../../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { createFakeSupabase } = require('./fake-supabase');
@@ -249,7 +250,7 @@ async function openSession({ playwright, pageUrl, port, out, rand, persona, repo
     const loadMs = Date.now() - t0;
     await s.tapLabel(/TAP TO START/, 2200);
     if (!toHome) return { loadMs };
-    await s.tapLabel(/トップ画面へ進む/, 2200);
+    await passTitle(page); await s.wait(2200);
     await s.dismissOverlays();
     await page.waitForFunction(() => !!document.querySelector('.mh-home-scene'), { timeout: 20000 });
     return { loadMs, homeMs: Date.now() - t0 };

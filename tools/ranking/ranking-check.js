@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // ランキングの集計仕様を実ブラウザで確認する。
 // Supabaseへの通信は差し替え(スタブ)で、次のような記録が既にある状態を作る。
@@ -121,11 +122,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // ★起動の流れが変わった。「TAP TO START」の先はトップ画面ではなくタイトル画面で、
   //   そこから button[aria-label="トップ画面へ進む"] を押してトップ画面へ入る。
   //   このボタンは onClick ではなく onPointerDown で動くので click() では反応しない
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await page.evaluate(() => {
-    const b = document.querySelector('button[aria-label="トップ画面へ進む"]');
-    if (b && !b.disabled) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-  });
+  await passTitle(page, { timeout: 40000, by: 'pointerdown' });
   await page.waitForTimeout(2500);
   // ログインボーナス・ギフトなど、トップ画面に重なるものを閉じる。
   // 押すのは「重なりの中のボタン」だけ(本文で探すとHOMEのギフトを押して別の画面へ迷い込む)

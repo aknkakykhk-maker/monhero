@@ -11,6 +11,7 @@
 //   ② 型は全部、尺(THEMED_ATTACK_MS)と見た目の組み合わせを持ち、使っている動き・形・道すじのCSSがある
 //   ③ 実ブラウザ: デバッグの「新モンスター確認」→ 攻撃アクションで、技を押すとその技の型が出る
 // バトルの待ち時間とプレビューの長さが技ごとに同じかは tools/battle/attack-preview-parity-check.js が見る。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -175,8 +176,8 @@ check('図鑑の攻撃アクションでも、技を1つずつ選んで再生で
     const clickSel = (sel) => page.evaluate((s) => { const b = document.querySelector(s); if (b) b.click(); return !!b; }, sel);
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     for (let i = 0; i < 8; i++) {
       const closed = await clickText('受け取|閉じる|あとで|スキップ|^確認$');
