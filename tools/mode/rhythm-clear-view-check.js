@@ -16,6 +16,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const HERE = path.resolve(__dirname, '../..'), at = process.argv.indexOf('--root'), ROOT = at > 0 ? path.resolve(process.argv[at + 1]) : HERE;
 let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const KEY = 'mh_rhythm_easy_view_proto_v1';
+// 切の側は、公開した後の版でも印を切にして開く(切り替えの保存だけでは、公開後に切へ戻せないため)
+const VIEW = clear => (clear ? {} : { flags: { RHYTHM_CLEAR_VIEW_RELEASE: false } });
 
 // 1) と 2) は、演奏コードと画面の部品から関数を取り出して、そのまま呼ぶ
 const file = path.join(ROOT, 'monster-hero/data/rhythm-mode.js'); if (!fs.existsSync(file)) { console.log('✗ data/rhythm-mode.js が無い(先に node tools/build.js)'); process.exit(1); }
@@ -63,8 +65,11 @@ for (const [tag, line, lift] of [['縦', .88, .16], ['横', .795, .39]]) {
 // 4) 演奏画面。時計を止めて同じ瞬間まで進め、月蝕（固定）と突き合わせる
 let P; try { P = require('./lib/rhythm-play-session'); require(path.join(HERE, 'tools/node_modules/playwright')); } catch { console.log('SKIP playwright が無いので、演奏画面は見ない'); process.exit(failed ? 1 : 0); }
 const sharp = require(path.join(HERE, 'tools/node_modules/sharp')), FROM = 45000, STEPS = 60;
+// 両サイドのマスモンは、曲の時計でなく本物の時計で弾む。遅い機械では弾みの途中が写り、左の2体だけがずれた(2026-12-23 CI。手元でも、機械を20倍遅くすると同じ所に出た)。
+// 絵と位置は比べたいので、消さずに、動きだけ「なし」にする
+const STILL = { autoEffectDown: false, laneStyle: 'ECLIPSE_STILL', sideMonsterMotion: 'NONE' };
 async function open(view, diff, clear) {
-  const p = await P.openPlay({ song: 'deinos_phainein', diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: { autoEffectDown: false, laneStyle: 'ECLIPSE_STILL' }, storage: clear ? { [KEY]: 'on' } : {} });
+  const p = await P.openPlay({ song: 'deinos_phainein', diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: STILL, storage: clear ? { [KEY]: 'on' } : {}, ...VIEW(clear) });
   try {
     const { page } = p; await page.evaluate(ms => window.__mhStep.start(ms), FROM);
     // 上の帯(点数・曲の進みのゲージ)は隠す。ゲージの伸びは本物の時計で動くので、同じ設定どうしでも数画素ゆれる
@@ -83,7 +88,7 @@ async function open(view, diff, clear) {
 // SINGULARITY(道が大きく動く段)。専用の視点が道を動かしているあいだ、手がかりが付いたままで、床の影が道と同じ箱・同じ変形で動くか
 async function openSingular(clear) {
   const song = 'deinos_phainein', best = JSON.stringify({ [song]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
-  const p = await P.openPlay({ song, diff: 'SINGULARITY', view: '縦', from: 50000, lead: 700, raster: true, step: true, dpr: 1, root: ROOT, settings: { autoEffectDown: false }, storage: { mh_rhythm_singularity_preview_v1: '1', mh_rhythm_singularity_notice_v1: '1', mh_rhythm_best_v1: best, ...(clear ? { [KEY]: 'on' } : {}) } });
+  const p = await P.openPlay({ song, diff: 'SINGULARITY', view: '縦', from: 50000, lead: 700, raster: true, step: true, dpr: 1, root: ROOT, settings: { autoEffectDown: false }, storage: { mh_rhythm_singularity_preview_v1: '1', mh_rhythm_singularity_notice_v1: '1', mh_rhythm_best_v1: best, ...(clear ? { [KEY]: 'on' } : {}) }, ...VIEW(clear) });
   try {
     await p.page.evaluate(ms => window.__mhStep.start(ms), 50000);
     const seen = await p.page.evaluate(async () => {

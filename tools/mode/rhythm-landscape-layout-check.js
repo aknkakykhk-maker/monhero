@@ -78,7 +78,7 @@ const seed = () => {
     await dismissOverlays();
 
     await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || ''));
+      const b = document.querySelector('[data-home-fac="rhythm"]') || [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || '')); // 新しいホームは名前が絵の中にあるので、施設の名札で探す
       b?.click();
     });
     // モンヒロビートは入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
@@ -136,8 +136,10 @@ const seed = () => {
         scrollHeight: Math.round(el.scrollHeight),
       };
     });
-    check('横持ちの右側は中でスクロールする作りになっている',
-      !!detail && (detail.overflowY === 'auto' || detail.overflowY === 'scroll'), detail ? detail.overflowY : 'なし');
+    // 新しい見た目の右側は、送らずに全部を1画面へ収める作り(42-refresh-f.jsx)。送れない代わりに、中身が器からあふれていないことを見る
+    const fresh = await page.evaluate(() => typeof homeRefreshOn === 'function' && homeRefreshOn());
+    check(fresh ? '横持ちの右側は、送らなくても全部が器に収まっている' : '横持ちの右側は中でスクロールする作りになっている',
+      !!detail && (detail.overflowY === 'auto' || detail.overflowY === 'scroll' || (fresh && detail.scrollHeight <= detail.clientHeight + 1)), detail ? `${detail.overflowY}・${detail.clientHeight}px の器に ${detail.scrollHeight}px` : 'なし');
     check('右側が器の高さで止まっている（下が切れっぱなしにならない）',
       !!detail && detail.minHeight === '0px', detail ? `min-height:${detail.minHeight}` : 'なし');
     // 中身が器より高いときは、実際にスクロールできる状態になっているはず

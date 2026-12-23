@@ -127,6 +127,8 @@ function useBgmTrial({ muted, volume }) {
     const mine = ++turn.current;
     if (muted || !(volume > 0)) { setTrial({ id, state: 'quiet' }); return; }
     setTrial({ id, state: 'load' });
+    // 起動の扉の「設定」から来た時は、まだ「TAP TO START」を押していないので音が切れている。この1押しの中で入れる(iOS は押した処理の中だけで許す)
+    if (!Audio_.isEnabled()) Audio_.setEnabled(true);
     if (Audio_.previewingKey() === id) Audio_.stopPreview(false);
     const ok = await Audio_.previewBGM(id);
     if (turn.current !== mine) return;

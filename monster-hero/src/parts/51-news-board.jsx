@@ -230,7 +230,7 @@ const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => 
         <span className="mhn-words">
           <span className="mhn-meta">{isNew && <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em>}
             {event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
-          <b>{newsTitleText(entry.title)}</b>
+          <b>{newsTitleText(event ? changelogEventListTitle(entry) : entry.title)}</b>
           {event && event.period && <span className="mhn-meta" data-changelog-event-period><span>{event.period}</span></span>}
           <i aria-hidden="true"/>
         </span>

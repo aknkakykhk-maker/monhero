@@ -18,6 +18,7 @@
 // 数えるのは animation-name が none でない要素の本数。
 // 段が軽くなるほど減る(増えたり同じになったら段になっていない)。
 const { passTitle } = require('../boot/pass-boot');
+const { openCalibrator } = require('./lib/rhythm-options-open');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9163;
 let failed=0;
@@ -95,7 +96,7 @@ ok('「最大」ではどれも止まっていない',
     // 入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
     await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
     await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(700);
-    await page.evaluate(()=>document.querySelector('[data-rhythm-calibrator-open]')?.click());
+    await openCalibrator(page);
     await page.waitForTimeout(2000);
     // 実際に描かれている要素へ段を差し替えて、CSSがどう効くかをその場で測る。
     // (判定文字は判定が出ている状態を作るために data-judgment を入れてから測る)

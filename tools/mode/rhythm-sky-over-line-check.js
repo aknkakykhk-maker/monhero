@@ -19,7 +19,9 @@ const SONG = 'kiss_mystery', FROM = 98200, FRAMES = 150, CYAN = [0, 191, 223];
 const CLEAR = { mh_rhythm_easy_view_proto_v1: 'on' }, BEST = JSON.stringify({ [SONG]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
 
 async function look({ view, diff, storage }) {
-  const p = await P.openPlay({ song: SONG, diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: { autoEffectDown: false, noteSpeed: 10 }, storage });
+  const p = await P.openPlay({ song: SONG, diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: { autoEffectDown: false, noteSpeed: 10 }, storage,
+    // ふだんの月蝕の側は、公開した後の版でも見やすい視点を切にして開く。演奏の光(叩いた光が線を0.3秒ほど白く照らす)は、線の色で前後を見分ける測りを狂わせるので、どの版でも切る
+    flags: { RHYTHM_LIGHT_RELEASE: false, RHYTHM_SCENE_LIGHT_RELEASE: false, ...(storage.mh_rhythm_easy_view_proto_v1 === 'on' ? {} : { RHYTHM_CLEAR_VIEW_RELEASE: false }) } });
   try {
     await p.page.evaluate(ms => window.__mhStep.start(ms), FROM);
     const got = await p.page.evaluate(async frames => {

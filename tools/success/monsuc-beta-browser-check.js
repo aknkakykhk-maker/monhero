@@ -25,6 +25,7 @@ try { ({ chromium } = require('playwright')); } catch (e) {
 const { eventStorySeed, quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..', 'boot', 'quiet-boot-seed'));
 const released = /monheroSuccess:\s*true/.test(fs.readFileSync(path.join(PARTS, '17-release-changelog-login-missions.jsx'), 'utf8'));
 
+const beta4 = require('./beta4-copy'); // MSX_B4=1 … 印 monsucBeta4 を入れた写しで見る
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ico': 'image/x-icon' };
@@ -32,7 +33,7 @@ const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); const on = beta4.body(file); if (on !== null) { res.end(on); return; } fs.createReadStream(file).pipe(res);
   });
   server.listen(0, () => resolve(server)); // 空いているポートを使う(ほかの検査とぶつからない)
 });
@@ -153,9 +154,10 @@ const annivCheck = () => {
     check('編成の段で編成の説明が出る', await team.count() === 1);
     for (let i = 0; i < 10 && await team.count(); i++) { await page.locator('.msx-beta-card').click(); await page.waitForTimeout(100); }
     await page.locator('.v-ft button.go').click(); await page.waitForTimeout(200);
-    const opens = await page.locator('.v-faces button').count();
+    const opens = await page.$$eval('.v-faces button', (a) => a.map((b) => (b.querySelector('img') || {}).alt || ''));
+    const want = ['みゅあ', 'あつ', 'きき', ...(beta4.B4 ? ['ソラシド', 'きゅうこ', 'えるびん'] : [])]; // 後ろの3人は印 monsucBeta4 から
     // β3 の公開(r1204-044)のあとは、みゅあ・あつ・ききの3人が選べ、ほかは準備中
-    check('選べる助手はみゅあ・あつ・きき', opens === 3, `選べる ${opens}`);
+    check(`選べる助手は${want.join('・')}`, opens.join() === want.join(), `選べる ${opens.join('・')}`);
     check('ほかの助手は準備中', await page.locator('[data-msx-soon]').count() === 1 && await page.locator('[data-msx-soon="atsu"],[data-msx-soon="kiki"]').count() === 0);
     await page.locator('[data-msx-soon]').click();
     const lock = page.locator('[data-msx-beta="lock"]');

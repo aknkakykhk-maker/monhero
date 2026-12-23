@@ -80,13 +80,15 @@ const makeRun = async (aid, lv) => {
         await page.waitForSelector('[data-msx-view="home"]', { timeout: 30000 });
         const clickRe = (src) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('.msx button')].find((x) => r.test(x.innerText || '') && !x.disabled); if (b) b.click(); return !!b; }, src);
         await clickRe('続きから'); await page.waitForTimeout(700);
-        await clickRe('^💪 トレーニング'); await page.waitForTimeout(700);
+        await clickRe('^(?:💪\\s*)?トレーニング\\s'); await page.waitForTimeout(700);
         if (stat) { await page.evaluate((k) => { const el = [...document.querySelectorAll('[data-msx-train-scrub] button.v-tr')][MSX_STATS.indexOf(k)]; if (el) el.click(); }, stat); await page.waitForTimeout(400); } // eslint-disable-line no-undef
         return stat;
       };
       const badge = () => page.evaluate(() => {
-        const b = document.querySelector('[data-msx-dsc-badge]'); if (!b) return null; const cm = b.closest('.v-cm'); const r = cm.getBoundingClientRect(); const br = b.getBoundingClientRect();
-        return { text: b.innerText, card: cm.innerText.replace(/\s+/g, ' '), tag: cm.classList.contains('tag'), inside: br.right <= window.innerWidth && br.left >= r.left && br.top >= 0, iw: window.innerWidth, hscroll: document.documentElement.scrollWidth > window.innerWidth + 1 };
+        const b = document.querySelector('[data-msx-dsc-badge]'); if (!b) return null; const cm = b.closest('.v-cm'); const r = cm.getBoundingClientRect(); const br = b.getBoundingClientRect(); const tr = document.createRange(); tr.selectNodeContents(b); const tx = tr.getBoundingClientRect();
+        return { text: b.innerText, card: cm.innerText.replace(/\s+/g, ' '), tag: cm.classList.contains('tag'), tagBar: /友情タッグ/.test((document.querySelector('.msx') || {}).innerText || ''),
+          // 木の画面(印 monsucBeta4)は、印を札の角に付ける形で、札の左右へ少し出る。画面の中にあり、印の字がほかの札に掛からなければよい
+          inside: br.right <= window.innerWidth && br.top >= 0 && (document.querySelector('.msx.kit') ? br.left >= 0 && [...document.querySelectorAll('.v-cm')].every((c) => { const q = c.getBoundingClientRect(); return c === cm || !q.width || tx.right <= q.left + 1 || tx.left >= q.right - 1 || br.bottom <= q.top + 1 || br.top >= q.bottom - 1; }) : br.left >= r.left), iw: window.innerWidth, hscroll: document.documentElement.scrollWidth > window.innerWidth + 1 };
       });
       const tag = `${w}`;
       // ① 弟子Lv4
@@ -95,7 +97,7 @@ const makeRun = async (aid, lv) => {
       if (!b) { // 札の選び方が分からないときは、6つの札を順に押して弟子の印が出る札を探す
         for (const k of ['life', 'pow', 'wise', 'hit', 'eva', 'tough']) { await page.evaluate((k) => { const el = [...document.querySelectorAll('[data-msx-train-scrub] button.v-tr')][MSX_STATS.indexOf(k)]; if (el) el.click(); }, k); await page.waitForTimeout(250); b = await badge(); if (b) break; }
       }
-      check(`${tag} 弟子の札に「弟子 Lv4」の印・上がる量 +4% 以上`, !!b && /弟子 Lv4/.test(b.text) && (() => { const m = /上がる量 \+(\d+)%/.exec(b.card); return m && Number(m[1]) >= 4; })(), JSON.stringify(b) + ` stat=${stat}`);
+      check(`${tag} 弟子の札に「弟子 Lv4」の印・上がる量 +4% 以上`, !!b && /弟子 Lv4/.test(b.text) && (() => { const m = /(?:上がる量 )?\+(\d+)%/.exec(b.card); return m && Number(m[1]) >= 4; })(), JSON.stringify(b) + ` stat=${stat}`);
       check(`${tag} 弟子の印が画面からはみ出さない・横に流れない`, !!b && b.inside && !b.hscroll, JSON.stringify(b));
       await page.screenshot({ path: path.join(OUT, `train-${tag}.png`) });
       // ② トレーニングする
@@ -109,7 +111,7 @@ const makeRun = async (aid, lv) => {
       await open('atsu', 6); // 一番弟子は Lv6 で一人前(r1205-043)
       b = await badge();
       if (!b) { for (const k of ['life', 'pow', 'wise', 'hit', 'eva', 'tough']) { await page.evaluate((k) => { const el = [...document.querySelectorAll('[data-msx-train-scrub] button.v-tr')][MSX_STATS.indexOf(k)]; if (el) el.click(); }, k); await page.waitForTimeout(250); b = await badge(); if (b) break; } }
-      check(`${tag} 弟子Lv6(一人前)は「一番弟子」の帯・友情タッグの表示`, !!b && /一番弟子/.test(b.text) && b.tag && /タッグ/.test(b.card), JSON.stringify(b));
+      check(`${tag} 弟子Lv6(一人前)は「一番弟子」の帯・友情タッグの表示`, !!b && /一番弟子/.test(b.text) && b.tag && (/タッグ/.test(b.card) || b.tagBar), JSON.stringify(b));
       await page.screenshot({ path: path.join(OUT, `partner-${tag}.png`) });
       // ⑤ 節目の弟子イベント(Lv5 → 6)→ 任せてみる → 二番弟子を迎える
       await open('atsu', 5);

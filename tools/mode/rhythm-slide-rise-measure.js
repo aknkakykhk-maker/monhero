@@ -20,7 +20,9 @@ const deltaE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] 
 // 1つの見た目を撮る。返すのは、撮った時刻・坂・測る場所ごとの明るさ(v)と色(rgb)。still … 月蝕（固定）で撮る(比べる相手) / draw … 描き方('canvas' は 2D)
 async function collect({ song, view, at, sec, ls, root, overlay, still = false, draw }) {
   const p = await S.openPlay({ song, diff: 'HELL', view, from: at, lead: 700, raster: true, step: true, dpr: 2, root, draw,
-    overlay: overlay ? { dir: path.resolve(overlay), missing: new Set(), previous: { has: () => true } } : null, settings: { autoEffectDown: false, noteSpeed: 10, laneStyle: still ? 'ECLIPSE_STILL' : 'ECLIPSE' }, storage: { ...ls } });
+    overlay: overlay ? { dir: path.resolve(overlay), missing: new Set(), previous: { has: () => true } } : null, settings: { autoEffectDown: false, noteSpeed: 10, laneStyle: still ? 'ECLIPSE_STILL' : 'ECLIPSE' }, storage: { ...ls },
+    // 見やすい視点を頼んでいない側は、公開した後の版でも印を切にして開く(比べる相手が無くならないように)
+    flags: (ls || {}).mh_rhythm_easy_view_proto_v1 === 'on' ? undefined : { RHYTHM_CLEAR_VIEW_RELEASE: false } });
   try {
     const { page } = p; await page.evaluate(ms => window.__mhStep.start(ms), at);
     // 点数・判定の文字・叩いた光は、帯の明るさの邪魔になるので外す

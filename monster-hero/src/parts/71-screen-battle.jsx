@@ -1299,7 +1299,7 @@ const BattleStackMarks = ({ counts, side, full = 0, className = '' }) => {
 //   いままでの「マーク×数」(BattleStackMarks)もこの札にまとめる(タクティクス/レイドだけ。二重に出さない)。動きは無いので軽め・最軽量でもそのまま出す
 const exEffectIconOf = (e) => {
   if (e && e.icon) return e.icon;
-  const kind = e && typeof e.key === 'string' && e.key.startsWith('stack:') ? e.key.slice(6) : null;
+  const kind = e && typeof e.key === 'string' && e.key.startsWith('stack:') ? e.key.slice(6) : ((e && e.mark) || null);
   const m = kind && typeof BATTLE_STACK_MARKS !== 'undefined' ? BATTLE_STACK_MARKS[kind] : null;
   return m && m.img ? <img src={m.img} alt="" className="inline h-3 w-3 object-contain align-[-2px]" draggable={false}/> : '';
 };
@@ -1657,6 +1657,17 @@ function AiCopyLifeBar({ hp, maxHp, narrow = false }) {
 // 攻撃の予測ダメージの札「攻N」(味方の枠と AIコピーで同じ見た目。2026-11-06 社長「ソラシドのコピーにも予測ダメージとか出して」で、味方の札をここへまとめた)。
 //   pending … 置く前の見込み(黄)・halved … 2枚目の半減(½)・tight … 古い盤面の細い枠(左右の余白を詰める)・soulPct … 魂格の上乗せ(%)
 //   印(data-*)は呼ぶ側が渡す(味方は data-tactics-damage-preview、コピーは data-ai-copy-damage-preview)
+// 天河の契りで、相方が引き受ける予定の印。🎯と同じ的を半分に割った絵(右半分が引き受けるぶん・左半分は薄い輪だけ)
+function AimShareMark() {
+  return (
+    <svg data-aim-share-mark viewBox="0 0 24 24" aria-hidden="true" className="inline-block h-[1.15em] w-[1.15em] shrink-0 align-[-0.2em]">
+      <path d="M10 2a10 10 0 0 0 0 20" fill="none" stroke="#fecaca" strokeWidth="2" strokeOpacity=".7"/>
+      <path d="M13 1.5a10.5 10.5 0 0 1 0 21Z" fill="#ef4444"/>
+      <path d="M13 5a7 7 0 0 1 0 14Z" fill="#fff"/>
+      <path d="M13 8.5a3.5 3.5 0 0 1 0 7Z" fill="#ef4444"/>
+    </svg>
+  );
+}
 function DamagePreviewChip({ dmg, pending = false, halved = false, tight = false, soulPct = 0, as = 'span', ...marks }) {
   const Tag = as;
   return (
@@ -2007,7 +2018,7 @@ const TacticsSlotIdleArt = React.memo(({ baseId, src, alt }) => (
 ));
 
 function BattleScreen({
-  battleOverlayOpen = false, applyTurnDamageReduction, attackAnim, autoBattle, autoBattleRef, autoRepeat, battleFxSettings, onBattleFxAutoStep, battleIntimidate,
+  battleOverlayOpen = false, tacticsShareHit = null, kyukoTakenMultAt = null, applyTurnDamageReduction, attackAnim, autoBattle, autoBattleRef, autoRepeat, battleFxSettings, onBattleFxAutoStep, battleIntimidate,
   battleScenarioRef, battleScreenActive, battleScreenStyle, battleSoulMasus, battleSpeed, battleTutorial,
   battleTutorialAllowsEmergency, battleTutorialCardAllowed, battleTutorialCardKind,
   battleTutorialCardTarget, battleTutorialNeed, battleTutorialNeedCard, battleTutorialSpotClass,
@@ -2030,7 +2041,7 @@ function BattleScreen({
   slotUniqueChoice, slots, soulBattleParty, soulCoordinationCardBonus, suppressCardClickRef,
   tacticsCanAssign, tacticsCardBlock, enemyDebuffs, battleUnitStatusOf, battleEnemyStatus, enemyStackCounts, debugStackMarks, tacticsSlotCountersAt, discardCards, actionUsed, tacticsCardGenre, tacticsCardScope, tacticsSlotFx, tacticsUnits,
   tacticsExInfo, activateTacticsEx, tacticsExCutin, hamCounterFx, skipHamCounterFx, tacticsExTurnUsed, passTacticsTurn, tacticsCoverSlot, tacticsHate, tacticsHateOn, aiCopy, aiCopyPreviewDmg = 0, tacticsExEffectsAt, tacticsExEnemyEffects, aiCopyHitting = false,
-  tacticsExIntroVisible, dismissTacticsExIntro, tacticsExTapHintOn = false, markTacticsExTapHintSeen = null, tacticsPandoraForms, trickStartView, kyubiOrihimeStackMarks, sweetStackView, bowStackView, fateWheelView, tacticsShields, enemyConfuseTurns, luckBanners,
+  tacticsExIntroVisible, dismissTacticsExIntro, tacticsExTapHintOn = false, markTacticsExTapHintSeen = null, tacticsPandoraForms, trickStartView, kyubiOrihimeStackMarks, florielSupport = null, sweetStackView, bowStackView, fateWheelView, tacticsShields, enemyConfuseTurns, luckBanners,
   teachingFx, totalTurnCount, turnCount, ultimateDistanceBreakLevels, ultraBattleView, enemyDefeating,
   unifiedSpecialDefense, useEmergency, wave, raidXmasChain = null,
 }) {
@@ -2047,7 +2058,7 @@ function BattleScreen({
             const chips=[];
             // ★`icon` という名前は使わない。カードの絵は cardIconNode() を通す決まりがあり、
             //   card-icon-check.js が `c.icon` をそのまま描く書き方を禁じている
-            const chip=(key,mark,label,value,tone,opts)=>{const o=opts||{};chips.push({key,mark,label,value,tone,short:o.short!=null?o.short:value,pulse:!!o.pulse,glow:o.glow||'',owner:Number.isInteger(o.owner)?o.owner:null});};
+            const chip=(key,mark,label,value,tone,opts)=>{const o=opts||{};chips.push({key,mark,label,value,tone,short:o.short!=null?o.short:value,pulse:!!o.pulse,glow:o.glow||'',...(o.count!=null?{count:o.count}:{}),owner:Number.isInteger(o.owner)?o.owner:null});};
             // owner … その子だけに効く札の枠の番号(モンスターの詳細で「この子の効果」に分ける)。全員に効く札は null
             const ownerOf=(key)=>key==='party'?heroDist:Number(key);
             const atkPct=Math.floor((getPermaBuff('atkPct')+getPermaBuff('muaAtkPct'))*100);
@@ -2110,6 +2121,10 @@ function BattleScreen({
                 // ★クッキーが満タン(EXの使いどき)は、点滅だけだと目立たない。ピンクの光の縁取りも付ける(2026-10-09 ユーザー指示「クッキーが満タンで光る」)
                 glow:trait.kind==='cookie'&&count>=SWEET_STACK_MAX?'mh-cookie-full':''});
             });
+            // 花開く意志(フロリエル)。花の数と、味方全員に効いている支援。0輪のときは出さない
+            if(florielSupport&&florielSupport.flowers>0) chip('floriel',<img src={BATTLE_STACK_MARKS.flower.img} alt="" draggable={false} className="h-3 w-3 shrink-0"/>,'花',
+              `${florielSupport.flowers}/${FLORIEL_FLOWER_MAX} ${florielSupportText(florielSupport.flowers)}`,'text-sky-200 border-sky-300/50',
+              {short:`${florielSupport.flowers}/${FLORIEL_FLOWER_MAX}`,owner:florielSupport.slot,count:florielSupport.flowers});
             // メロディ・ボゥの旋律(クロミーの固有技)で積んだ与ダメ。使った子の枠ごと。ランが終わるまで残る
             Object.entries(bowStackView||{}).forEach(([key,n])=>{
               const c=Math.max(0,Math.floor(Number(n)||0));
@@ -2159,6 +2174,7 @@ function BattleScreen({
       const i = slotOfKey(key), t = sweetStackTraitOf(key === 'party' ? mainHero?.id : slots[i]?.id);
       if (t) put(i, t.kind === 'cookie' ? 'cookie' : 'note', sweetStackCountOf(n), true);
     });
+    if (florielSupport) put(florielSupport.slot, 'flower', florielSupport.flowers); // フロリエル(花開く意志)
     Object.entries(bowStackView || {}).forEach(([key, n]) => put(Number(key), 'bow', n));
     Object.entries(trickStartView || {}).forEach(([key, st]) => { const i = slotOfKey(key); put(i, 'trickAtk', st?.atk); put(i, 'trickDef', st?.def); put(i, 'trickRegen', st?.regen); });
     const fate = getPermaBuff('fateStacks', null);
@@ -2634,6 +2650,15 @@ function BattleScreen({
         mult *= Math.max(0.1, 1 - conf.cut * cardEffectMultiplier(card, halved));
         return;
       }
+      // きゅうこの譜面: 使ったターンから効く。タクティクスは使った子だけ。前の譜面の残りとは重ねず、置きかわる(いま効いている倍率で割ってから掛ける)
+      if (card?.subType === 'cover_kyuko') {
+        if (Array.isArray(tacticsUnits) && owner !== slotIdx) return;
+        const owned = (ownedTeachings || []).find(ot => ot.id === card.id);
+        const conf = KYUKO_TIERS[Math.min(owned ? owned.evoLevel : 0, KYUKO_TIERS.length - 1)];
+        const now = typeof kyukoTakenMultAt === 'function' ? kyukoTakenMultAt(slotIdx) : 1;
+        mult *= Math.max(0.1, 1 - Math.min(0.9, conf.cut * cardEffectMultiplier(card, halved))) / now;
+        return;
+      }
       if (!isLifeTreeGuardCard(card)) return;
       if (Array.isArray(tacticsUnits) && owner !== slotIdx) return;
       // 実処理と同じく掛け合わせる(加護を2枚使ったとき・えるびんの見守りと合わせたとき)
@@ -2694,13 +2719,16 @@ function BattleScreen({
     // 大樹の加護を選んでいれば、ガードのあとの通る量へ使ったターンぶんを掛ける(実処理の applyImmediateTakenReduction と同じ順)。
     //   hit は毎回作り直される入れ物なので、ここで書き換えてよい
     if (hit.taken > 0) hit.taken *= plannedLifeTreeMult(slotIdx);
-    const taken = applyTurnDamageReduction(hit.taken, slotIdx);
+    // 天河の契り(分け合い)・狐火の盾も、実際の受けと同じ関数で入れる
+    const reduced = applyTurnDamageReduction(hit.taken, slotIdx);
+    const share = slotIdx !== null && typeof tacticsShareHit === 'function' ? tacticsShareHit(slotIdx, reduced, aimedSlots) : null;
+    const taken = share ? share.mine : reduced;
     if (!(taken > 0)) return { taken: 0, parts: [], raw };
     // ★発ごとの通る量をそのまま出す。ガードが効いた発は小さく、効いていない発は大きい。
     //   止まった発(0)は数字を出さないので、数字の数＝これから食らう回数
     // ★raw(軽減前の合計)も返す。連撃は1発ずつ並べると**合計がどこにも出ない**ので、
     //   「結局いくつ食らうのか」が読めなかった(2026-09-22 ユーザー指摘)
-    return { taken, raw, parts: hits > 1 ? scaleTacticsHitAmounts((hit.amounts || []).filter(value => value > 0), taken) : [taken] };
+    return { taken, raw, parts: hits > 1 ? scaleTacticsHitAmounts((hit.amounts || []).filter(value => value > 0), taken) : [taken], share };
   };
   // かばう子は、まとめて引き受けたぶん(人数ぶん)を受ける
   const plannedHitWithCover = (slotIdx) => {
@@ -2710,6 +2738,11 @@ function BattleScreen({
       parts: Array.from({ length: coverHitCount }, () => hit.parts).flat() };
   };
   const plannedDamageFor = (slotIdx) => plannedHitWithCover(slotIdx).taken;
+  // 天河の契り: 狙われた子と分け合う相方の枠にも、引き受ける量を出す(狙われてはいないので🎯の枠は付けない)
+  const plannedSharedHit = (slotIdx) => {
+    const taken = aimedSlots.reduce((sum, from) => { const share = from === slotIdx ? null : plannedHitFor(from).share; return share && share.partnerSlot === slotIdx ? sum + share.partner : sum; }, 0);
+    return taken > 0 ? { taken, raw: taken, parts: [taken], shared: true } : null;
+  };
   // ★敵が次に何をするかの札(「3連撃！」など)。作りはここ1か所にして、置き場所だけ変える。
   //   ムーは丸枠の外、ほかの敵は丸枠の右上へ出すので、下の2か所から呼ぶ
   // ★貫通技準備もこの札で出す(2026-09-22 ユーザー指摘「必殺技のためると必殺準備が被って出てる。
@@ -2859,7 +2892,7 @@ function BattleScreen({
   const clearTopNode = () => <TacticsClearTop label={isRaidJackMode(runMode)?'レイドバトル':`WAVE ${wave}/10`} extreme={extremeRun||clearRuleRows().length>0} onWave={()=>setClearSheet('wave')} turnCount={turnCount} turnLimit={20} speed={battleSpeed} speedDisabled={!!battleTutorial||autoRepeat}
     speedFixed={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':''} onSpeed={cycleBattleSpeed} onMenu={()=>setShowBattleMenu(true)} spot={battleTutorialSpotClass('waveInfo')} debug={debugBattle&&!isRaidJackMode(runMode)}/>;
   const clearFoeNode = () => {
-    return <TacticsClearFoeHead enemy={enemy} fx={tacticsClearEnemyFx(enemyDebuffs,enemyStackCounts)} hpGradient={infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):''} onOpen={()=>{ if(battleTutorialStep==null) setUnitDetail({side:'enemy'}); }}/>;
+    return <TacticsClearFoeHead enemy={enemy} last={wave===10} bossTag={!!infernoShellView?.boss} fx={tacticsClearEnemyFx(enemyDebuffs,enemyStackCounts)} hpGradient={infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):''} onOpen={()=>{ if(battleTutorialStep==null) setUnitDetail({side:'enemy'}); }}/>;
   };
   const clearChances = () => (tacticsHateOn&&Array.isArray(tacticsHate)?tacticsTargetChancesWithCopy(tacticsUnits,tacticsHate,TACTICS_TARGET_LOW_HP_BIAS,aiCopy&&isTacticsAiCopyStanding(aiCopy)&&aiCopy.spawnTurn<=turnCount?aiCopy:null):null);
   // 選んでいる途中のカードの種類。関わる効果だけ明るく出す(置き終わったら全部いつもの明るさ)
@@ -4022,7 +4055,7 @@ function BattleScreen({
               //   (2026-09-21 ユーザー依頼)。ガードを置けばその枠の数字だけが減る。
               //   ★連撃は1発ずつ並べると合計が読めない(2026-09-22 ユーザー指摘)ので、
               //     合計を先に出し、1発ずつの内訳を小さく添える
-              const slotAimHit=slotAimed?plannedHitWithCover(i):null;
+              const slotAimHit=slotAimed?plannedHitWithCover(i):(s&&aimedSlots.length>0?plannedSharedHit(i):null);
               // この子のEXスキル(タクティクスだけ。持っていなければ null)
               const slotExInfo=tacticsExInfo?tacticsExInfo(i):null;
               // 狙われる確率(%)。2026-10-22 社長「ヘイトは炎じゃなくて数値化したほうがいい」で、炎の段から数字に替えた。
@@ -4167,7 +4200,7 @@ function BattleScreen({
                 {tacticsNewLayout&&!tacticsClear&&(previewDmg>0||previewGuard>0||copySlotDmg>0||slotAimHit||hateFlame)&&(<div data-tactics-slot-top-row className="absolute left-1 right-1.5 top-[20px] z-[63] flex h-[13px] items-center gap-1 pointer-events-none">
                   {hateFlame}
                   {(previewDmg>0||previewGuard>0||copySlotDmg>0)&&<div data-tactics-image-previews className="flex shrink-0 items-center gap-0.5">{previewDmg>0&&<DamagePreviewChip dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} data-tactics-damage-preview={previewDmg}/>}{copySlotDmg>0&&<DamagePreviewChip dmg={copySlotDmg} data-ai-copy-damage-preview={copySlotDmg}/>}{previewGuard>0&&<span data-tactics-guard-preview={previewGuard} className="rounded bg-emerald-600 px-1 py-0.5 text-[8px] font-black leading-none text-white shadow ring-1 ring-emerald-200">{isPendingGuardHalved?'½':''}守{previewGuard}</span>}</div>}
-                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
+                  <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
                 </div>)}
                 {tacticsClear?(!tacticsCopyOutside&&tCopy&&tCopy.pos===i&&!s?<TacticsClearCopySlot slot={i} copy={tCopy} out={tCopyOut} phase={tCopyPhase} src={copySrc||aiCopySrcOf(tCopy,slots)} hit={tCopyHit} anim={attackAnim} dmg={copyStanding&&aiCopy?aiCopyPreviewDmg:0} size={tacticsClearArtPx()-6} onOpen={aiCopy?()=>setCopyHandOpen(true):null}/>:null):copyChip}
                 {/* 効果の光。吹き出しが出るたびに key が変わるので、同じ効果が続いても毎回光り直す。
@@ -4333,7 +4366,7 @@ function BattleScreen({
                             className="rounded bg-emerald-500 px-0.5 py-0.5 text-[8px] font-black leading-none text-black shadow ring-1 ring-emerald-100">{isPendingGuardHalved?'½':''}守{previewGuard}</div>)}
                           {previewDmg>0&&<DamagePreviewChip as="div" tight dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} soulPct={previewSoulPct} data-tactics-damage-preview={previewDmg}/>}
                           {slotAimHit&&(<div data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('・'):undefined}
-                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
+                            className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{slotAimHit.parts.join('・')}</span>}</div>)}
                         </div>
                       )}
                     </div>

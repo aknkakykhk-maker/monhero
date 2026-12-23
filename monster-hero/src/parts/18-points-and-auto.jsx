@@ -12,6 +12,9 @@ const getMonsterAptPct = (mon, nightmare=false, waveNumber=1) => {
   const apt = (mon && mon.distAptitude) || ['C','C','C','C'];
   return [0,1,2,3].map(i => applyNightmareSignedModifier(aptGradeToPct(apt[i] || 'C'), nightmare,waveNumber));
 };
+// 立っている全員の適性を、そのWAVEの率で足した4距離ぶんの補正(クラシック系。mons は枠の並びで、空きは null)
+const partyAptPctAt = (mons, rule, waveNumber) => (Array.isArray(mons) ? mons : []).filter(Boolean)
+  .reduce((sum, mon) => { const own = getMonsterAptPct(mon, rule, waveNumber); return sum.map((v, i) => v + own[i]); }, [0,0,0,0]);
 // 補正値の表示用文字列(小数第1位まで。整数のときは小数を出さない)
 const formatAptPct = (v) => `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.round(Math.abs(v) * 1000) / 10}%`;
 // 合流ボーナス欄に出す間合い適性の加算表示(例: 「零+25% 中-5%」)。加算が無ければ空文字

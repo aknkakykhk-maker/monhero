@@ -51,6 +51,32 @@ const rbtoNumber = (value, info) => `${info && info.decimals > 0 ? Number(value)
 // 探す字をそろえる(ひらがな・カタカナ・全角・大文字の違いを無くす)
 const rbtoPlain = (text) => String(text || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s・｜|()（）「」、。]/g, '');
 
+// 説明(「?」・項目の下の一言・選んだ物の一言)は、前の画面と同じ文(29-rhythm-screens.jsx・13-bgm-and-rhythm-settings.jsx)を使う。
+// その中に出てくる前の名前を、この画面の名前に替えて出す(前の画面の文は変えない)。上から順に当てるので、長い物を先に書く。
+// 説明に前の名前を書き足したら、ここにも足す(tools/ui/rhythm-options-refresh-check.js の④-3 が見張る)
+const RBTO_LOW = '「光と動きの量」が「最小」のとき', RBTO_LITE = '「1番軽くする」が入のとき';
+const RBTO_WORDS = Object.freeze([
+  ['演出量「最小」よりさらに止める', '光と動きを1番少なくする'], ['ゲージ満タンで抽選・おまけのビートP', '満タンで抽選・おまけのビートP'], // 項目の下の一言。名前をそのまま入れると2行に折れる
+  ['演出量が「最小」のときと軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`], ['演出量「最小」と軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`],
+  ['軽量モードと演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`], ['「軽量モード」と演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`],
+  ['演出量「最小」や軽量モードでも', `${RBTO_LOW}や、${RBTO_LITE}も`], ['軽量モードや演出の自動調整でも', `${RBTO_LITE}や、演出を自動で減らしたときも`],
+  ['演出量「最小」では', `${RBTO_LOW}は`], ['軽量モードのときは', `${RBTO_LITE}は`], ['軽量モードでは', `${RBTO_LITE}は`], ['軽量モードでも', `${RBTO_LITE}も`],
+  ['演出量「標準」でも', '「光と動きの量」が「標準」でも'], ['演出量「最小」', '「光と動きの量」の「最小」'],
+  ['専用の「両サイドのマスモン｜動き」で決めます', '「マスモン」の「動き」で決めます'],
+  ['ライブ背景に敷く', '背景に敷く'], ['ライブ背景の明るさ', '背景の明るさ'], ['ライブ背景も GPU', '背景も GPU'], ['ライブ背景「ライブ」を', '背景の派手さ「ライブ」を'],
+  ['道の演出・ノーツの動き', '道が曲に合わせて動く・ノーツの動き'], ['判定の演出・コンボの節目', '判定の光・100コンボの光の輪'],
+  ['変えた描画方式は', '変えた描き方は'], ['描画方式が「WebGL」', '「描き方」が「WebGL」'], ['描画方式に合わせる', '道の形に合わせる'],
+  ['FAST/SLOW表示をOFFにしているときは', '「早い・遅いを出す」を切っているときは'],
+  ['画質を「自動」に', '「絵の細かさ」を「自動」に'], ['先に画質を下げ', '先に絵の細かさを下げ'], ['下げた画質は', '下げた細かさは'],
+  ['能力が出たら絵が差し込まれる', '能力が出たら名前が足もとに出る'], ['フルコンボ中はコンボの上に出す', 'フルコンボ中はコンボのそばに出す'],
+  ['既定は「OFF」です', '最初は切です'], ['既定は「ON」です', '最初は入です'], ['既定はOFFです', '最初は切です'], ['既定はONです', '最初は入です'],
+  ['「OFF」にすると、', '切ると、'], ['ときは OFF にしてください', 'ときは切ってください'], ['ときは OFF のままにしてください', 'ときは切ったままにしてください'],
+  ['ONのときは、', '入れると、'], ['ONにすると、', '入れると、'],
+  ['「演出量」', '「光と動きの量」'], ['「軽量モード」', '「1番軽くする」'], ['「道の演出」', '「道が曲に合わせて動く」'], ['「押したときの光」', '「押した時の光」'],
+  ['演出量', '「光と動きの量」'], ['軽量モード', '「1番軽くする」'], ['ライブ背景', '「背景の派手さ」'], ['タップ音量', '「叩く音」'], ['視点演出', '「カメラの動き」'],
+]);
+const rbtoWords = (text) => (typeof text === 'string' ? RBTO_WORDS.reduce((t, [from, to]) => t.split(from).join(to), text) : text);
+
 // 押すと1回、押し続けると速く変わるボタン。0.35秒で続けて変わり始め、1秒あまりで大きい刻みになる
 const RbtoHold = ({ label, disabled, onStep, children, ...rest }) => {
   const timer = useRef(null), step = useRef(onStep); step.current = onStep;
@@ -185,7 +211,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
     const lamp = !fx && keys.length === 1 && keys[0].kind === 'onoff' ? keys[0].key : '';
     const value = fx ? (fx.options.find(([v]) => v === fxNow) || ['', ''])[1] : keys.length ? labelOf(keys[0]) : '';
     const changed = fx ? fxNow !== 'AUTO' : keys.some((k) => k.kind !== 'hell' && JSON.stringify(draft[k.key]) !== JSON.stringify(defaults[k.key]));
-    return { id, name, old: fx ? fx.label : id, row, lamp, value, changed, hint: RHYTHM_OPTION_HINTS[id] || '' };
+    return { id, name, old: fx ? fx.label : id, row, lamp, value, changed, hint: rbtoWords(RHYTHM_OPTION_HINTS[id] || '') };
   };
   const shelves = needRows ? [...RBTO_SHELVES.map((x) => ({ ...x, rows: x.items.map(([id, name]) => rowInfo(id, name)).filter(Boolean) })),
     { id: 'other', name: 'そのほか', rows: raw.filter((row) => !taken.has(idOf(row))).map((row) => rowInfo(idOf(row), idOf(row))) }].filter((x) => x.rows.length) : [];
@@ -208,7 +234,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
 
   const drawRow = (r) => {
     const open = openRow === r.id, help = helpRow === r.id, long = r.row.description, where = r.shelf ? <i className="rbto-where">{r.shelf}</i> : null; // 探した時だけ、どの棚の物かを添える
-    const helpText = help && long ? <div className="rbto-help" style={JA_WRAP_STYLE}>{typeof long === 'string' ? jaWrap(long) : long}</div> : null;
+    const helpText = help && long ? <div className="rbto-help" style={JA_WRAP_STYLE}>{typeof long === 'string' ? jaWrap(rbtoWords(long)) : long}</div> : null;
     const helpChip = long ? <button type="button" className="rbto-q" aria-expanded={help} aria-label={`${r.name}の説明`} onClick={() => setHelpRow(help ? '' : r.id)}>{help ? '閉じる' : '?'}</button> : null;
     if (r.lamp) return <li key={r.id} data-rbto-row={r.id} data-kind="lamp" data-changed={r.changed ? '1' : undefined}>
       <div className="rbto-line"><button type="button" role="switch" aria-checked={draft[r.lamp] === true} data-rhythm-option-onoff={r.lamp} className="rbto-name" onClick={() => change(r.lamp, draft[r.lamp] !== true)}><span>{where}<b>{jaWrap(r.name)}</b>{r.hint && <small>{jaWrap(r.hint)}</small>}</span><i className="rbto-lamp" aria-hidden="true"/></button>{helpChip}</div>{r.row.extra}{helpText}</li>;
@@ -283,7 +309,7 @@ ${O} .rbto-find>button{min-height:44px;padding:0 11px 3px;font-size:13px;white-s
 ${O} .rbto-shelves>li>button,${O} .rbto-name{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:4px 4px;border:0;text-align:left;color:#f6f0ff;background:none}
 ${O} .rbto-list li{border-bottom:1px solid #4b3f7c}${rfbOf(`${O} `, ['.rbto-shelves b', '.rbto-name b'])}{font-size:16px;line-height:1.3;text-shadow:0 1px 2px #0009}${O} .rbto-name>span{min-width:0;flex:1}${O} .rbto-name small{display:block;margin-top:1px;font-size:12px;font-weight:700;line-height:1.35;color:#c9bdf0}
 ${rfbOf(`${O} `, ['.rbto-shelves em', '.rbto-name>em'])}{flex:none;display:flex;align-items:center;gap:7px;font-style:normal;font-size:14px;color:#c9bdf0;white-space:nowrap}${rfbOf(`${O} `, ['.rbto-shelves em', '.rbto-name>em'], '::after')}{content:"";width:8px;height:8px;border:solid #c9bdf0;border-width:2px 2px 0 0;transform:rotate(45deg)}${rfbOf(`${O} `, ['li[data-open] .rbto-name>em'], '::after')}{transform:rotate(135deg)}
-${rfbOf(`${O} `, ['.rbto-shelves em[data-changed]', 'li[data-changed] .rbto-name>em'])}{color:#ffd98a}${O} .rbto-line{display:flex;align-items:center;gap:8px}${O} .rbto-q{min-width:40px;padding:0 10px 3px}
+${rfbOf(`${O} `, ['.rbto-shelves em[data-changed]', 'li[data-changed] .rbto-name>em'])}{color:#ffd98a}${O} .rbto-line{display:flex;align-items:center;gap:8px}${O} .rbto-q{flex:none;min-width:40px;padding:0 10px 3px;white-space:nowrap}
 ${O} .rbto-lamp{flex:none;width:24px;height:24px;margin-right:4px;border-radius:50%;background:#160f2e;box-shadow:inset 0 2px 4px #000,0 0 0 2px #05030c,0 0 0 4px #8d80c4}${O} .rbto-name[aria-checked=true]>.rbto-lamp{background:radial-gradient(circle at 35% 30%,#fff,#ffd257 45%,#c97d12);box-shadow:0 0 0 2px #05030c,0 0 0 4px #e0ad45,0 0 10px #ffb52e99}
 ${O} li[data-open]{margin:5px 0;padding:3px 12px 12px;border-bottom:0;${rfbPlate('#5b4fa0', 150, 40, 'gold')}}${O} .rbto-body{display:grid;gap:9px;padding-top:2px}${O} .rbto-help{padding:9px 11px;font-size:13px;font-weight:700;line-height:1.6;white-space:pre-line;color:#e6defc;background:${RFB_INSET};box-shadow:inset 0 0 0 1px #4f4386}${O} .rbto-none{padding:34px 12px;text-align:center;font-size:14px;font-weight:900;color:#c9bdf0}
 /* いまの行の部品(数・選ぶ札・ランプ)を、同じ石の見た目に */
@@ -292,7 +318,7 @@ ${O} [data-rhythm-option-stepper-label] small{color:#e6defc!important;font-size:
 ${rfbOf(`${O} `, ['[data-rhythm-option-segments]>div', '.rbto-body>.grid', '[data-rbo-hell]'])}{gap:5px;border:0!important;border-radius:0!important;overflow:visible!important}
 ${rfbOf(`${O} `, ['[data-rhythm-option-choice]', '[data-rbo-hell]>button'])}{min-height:46px!important;padding:0 3px 2px!important;border:0!important;font-size:13px!important;color:#d9d0f6!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #4f4386!important;clip-path:${rfbCut(6)}}${rfbOf(`${O} `, ['[data-rhythm-option-choice]', '[data-rbo-hell]>button'], '[aria-pressed=true]')}{color:#fff!important;text-shadow:0 1px 2px #000c;${rfbPlate('#7a69c4', 30, 20, 'sel')}}
 /* 叩く音が8つに増えても、4つずつ2段で「スタンダード」が折れない(狭い画面は 11px) */
-${O} [data-rhythm-option-segments=noteSeType]>.grid-cols-4>button{padding-inline:1px!important;font-size:12px!important;white-space:nowrap}${rfbOf('', [`${O}[data-low]`, W], ' [data-rhythm-option-segments=noteSeType]>.grid-cols-4>button')}{font-size:11px!important;letter-spacing:-.02em}@container(max-width:300px){${O} [data-rhythm-option-segments=noteSeType]>.grid-cols-4{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+${O} [data-rhythm-option-segments=noteSeType]>.grid-cols-4>button{padding-inline:1px!important;font-size:12px!important;white-space:nowrap}${rfbOf('', [`${O}[data-low]`, W], ' [data-rhythm-option-segments=noteSeType]>.grid-cols-4>button')}{font-size:11px!important;letter-spacing:-.02em}${O}[data-low] .rbto-body .grid-cols-5>button{padding-inline:0!important;font-size:11px!important;letter-spacing:-.04em;white-space:nowrap}@container(max-width:300px){${O} [data-rhythm-option-segments=noteSeType]>.grid-cols-4{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 ${O} [data-rhythm-option-choice-hint]{color:#ffe0b0!important;font-size:12px}${O} .mhg-tag{border:0!important;color:#efe8ff!important;text-align:left;${rfbPlate('#463a80', 60, 20, 'iron')}}${O} .mhg-tag small{color:#c9bdf0!important}${O} .mhg-plate{min-height:46px;font-size:14px!important;${RFB_IRON}}
 ${O} [data-rhythm-look-preset]{border:0!important;border-radius:0!important;color:#efe8ff!important;background:#1b1338!important;box-shadow:inset 0 0 0 1px #4f4386}${O} [data-rhythm-look-preset][aria-pressed=true]{color:#ffe09a!important;box-shadow:0 0 0 2px #f4d27c}
 /* 数字を押した時に出る、細かく変える板 */

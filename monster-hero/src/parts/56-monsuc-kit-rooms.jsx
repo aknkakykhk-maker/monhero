@@ -74,6 +74,8 @@ N .v-hm-refresh h2{color:#ffe6ac}N .v-hm-refresh .v-hm-lead,N .v-hm-refresh .v-h
 N .v-hm-refresh .v-scene.hm{flex:none;box-sizing:border-box;min-height:150px}N .v-hm-refresh .v-scene.hm .v-nm small,N .v-scene.hm .v-nm small{color:#7a3f12}N .v-hm-refresh .v-scene.hm .v-nm{color:var(--kc-board)}
 .msx.kit.land[data-msx-wood][data-msx-view="home"] .v-hm-refresh .v-scene.hm{height:270px;max-height:none;aspect-ratio:auto}
 N .v-hm-cont:not(.v-hm-refresh-action){border:13px solid;border-image:var(--k-go) 48 fill/16px stretch;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 4px 3px #0009);padding:2px 4px;color:#fff;text-shadow:0 1px 2px #5b1a03,0 0 3px #5b1a03}N .v-hm-cont+.v-hm-new:not(.v-hm-refresh-action){border:11px solid;border-image:var(--k-foot) 40 fill/13px stretch;border-radius:0;background:none;box-shadow:none;color:var(--kc-foot);-webkit-text-stroke:0;text-shadow:0 2px 0 #2b1405}
+/* 始める6段: 横では中身を送れるように(持ちこみの下の品が見えなかった)・幅320の大きい字では、はみ出した「戻る」を中身より上に */
+.msx.kit.land .v-body.st.one{overflow-x:hidden;overflow-y:auto}.msx.kit.s320:has(>.v-body.st) .v-hd{position:relative;z-index:5}
 .msx.kit.land[data-msx-wood][data-msx-view="home"] .v-body.v-hm-refresh{overflow-x:hidden;overflow-y:auto}
 /* イベント図鑑(共通の窓の中) */
 D .mh-msheet-box{background:linear-gradient(#0000,#0005),#2a1a0e var(--k-desk) 50% 0/cover;border:13px solid;border-image:var(--k-frame) 62 fill/21px stretch;border-radius:0;box-shadow:none;color:#fff3d0}D .mh-msheet-hd,D .mh-msheet-ft{background:#1a0f08d9;border-color:#c9963f}

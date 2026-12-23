@@ -42,6 +42,7 @@ const makePreview = ({ hand, selectedCards, cardAssignments, enemyDist }) => Fun
   'hand', 'selectedCards', 'cardAssignments', 'enemyDist', 'attackDistanceAfterCard',
   `const localBoostFromCard = (card) => (card && card.type==='unique' && card.monId==='Golem' ? { oryo: 0.075 } : null);
    const cardEffectMultiplier = (card, halved) => (halved ? 0.5 : 1);
+   const useRef = (current) => ({ current });
    const makeHalveCounter = () => { let n = 0; return { peek: (card) => !!card && !card.isBreeder && n > 0, take(card) { const h = this.peek(card); if (card && !card.isBreeder) n++; return h; } }; };
    ${source.slice(boostsHead, boostsTail)}
    ${source.slice(head, tail)}

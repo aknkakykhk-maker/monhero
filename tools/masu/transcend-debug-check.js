@@ -175,7 +175,8 @@ const seed = () => {
     await openTab('transcend');
     await clickText('超越演出を再生');
     await page.waitForTimeout(1200);
-    check('超越演出が再生される', await page.evaluate(() => !!document.querySelector('.mh-transcend-animation')));
+    // 新しいホームの印が入の時は、儀式の新しい部品(43-rite-fx.jsx の RefreshRite・data-mh-rite="transcend")で出る
+    check('超越演出が再生される', await page.evaluate(() => !!document.querySelector('.mh-transcend-animation, [data-mh-rite="transcend"]')));
     check('演出だけではセーブが変わらない',
       before === await page.evaluate(() => localStorage.getItem('mh_masu_mons')));
 

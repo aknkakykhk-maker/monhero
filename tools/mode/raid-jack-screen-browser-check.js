@@ -16,6 +16,7 @@
 // そのため「見た目そのもの」は確認できない。ここで分かるのは
 // 「画面が出るか」「押せるか」「実行時エラーが出ないか」「横スクロール事故が無いか」まで。
 const { passTitle } = require('../boot/pass-boot');
+const { isClear } = require('../battle/lib/battle-page-read');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -359,15 +360,20 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-battle-controls]').waitFor({ timeout: 30000 });
     check('編成と配置からジャック戦が始まる', true);
     // ジャック戦もタクティクスと同じく🔥(ヘイト)がある(2026-10-19 社長「レイドにも実装して」)。手札のカードに🔥の目安が出る
-    await page.waitForSelector('[data-card-hate]', { timeout: 15000 }).catch(() => {});
-    check('ジャック戦でも、手札のカードに🔥の目安が出る(ヘイトが入っている)', (await page.locator('[data-card-hate]').count()) > 0);
+    // 新しいタクティクスの画面では、🔥は選んだカードにだけ出る。使えるカードを1枚選んで見て、外す
+    const clearCard = await isClear(page) ? page.locator('[data-hand-card][data-card-usable="true"]').first() : null;
+    if (clearCard) { await clearCard.click({ force: true, timeout: 20000 }).catch(() => {}); await page.waitForTimeout(500); }
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-card-hate]')].some((e) => e.getClientRects().length), null, { timeout: 15000 }).catch(() => {});
+    check('ジャック戦でも、手札のカードに🔥の目安が出る(ヘイトが入っている)', await page.evaluate(() => [...document.querySelectorAll('[data-card-hate]')].some((e) => e.getClientRects().length)));
+    if (clearCard) { for (let k = 0; k < 3 && await page.locator('[data-tactics-card-detail]').count(); k += 1) { await page.locator('[data-tactics-card-detail]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(400); } } // カードの説明も閉じる
     if (SHOT) await page.screenshot({ path: `${SHOT}/raid-battle-hate.png` });
     // 戦闘の盤面で、勇者モンが選んだ距離(中=添字2)にいて、供モンが零距離(添字0)にいる
     await page.waitForSelector('[data-slot-index]', { timeout: 30000 });
     const board = await page.evaluate(() => [...document.querySelectorAll('[data-slot-index]')].map((el) => ({ i: el.getAttribute('data-slot-index'), t: (el.innerText || '').replace(/\s+/g, ' ').slice(0, 40), img: !!el.querySelector('img') })));
     console.log('INFO board', JSON.stringify(board));
     check('戦闘の盤面で、置いた距離(零・中)に子がいて、置いていない距離(近・遠)は空いている', ['0', '2'].every((i) => board.some((b) => b.i === i && b.img)) && ['1', '3'].every((i) => !board.some((b) => b.i === i && b.img)), JSON.stringify(board));
-    const heroHead = await page.evaluate(() => [0, 2].map((i) => (document.querySelector(`[data-slot-head="${i}"]`) || {}).className || '').map((c) => /amber-400\/10/.test(c)));
+    // 新しい画面では、枠の左上の冠
+    const heroHead = await isClear(page) ? await page.evaluate(() => [0, 2].map((i) => { const c = document.querySelector(`[data-slot-index="${i}"] [data-tactics-clear-hero]`); return !!c && c.getClientRects().length > 0; })) : await page.evaluate(() => [0, 2].map((i) => (document.querySelector(`[data-slot-head="${i}"]`) || {}).className || '').map((c) => /amber-400\/10/.test(c)));
     check('戦闘の盤面で、②で選んだ子(中)が勇者モン(王冠)になっている', heroHead[1] === true && heroHead[0] === false, JSON.stringify(heroHead));
     // レイドバトルは、みんなが削った分を引き継ぐ(子爵 3,200,000 のうち 500,000 が削れている → 2,700,000 から)
     await page.waitForFunction(() => /2,700,000\s*\/\s*3,200,000/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});

@@ -12,7 +12,7 @@ const MSX_RES = Object.freeze({
 });
 // 叱る・褒めるの場面ごとの選択肢(2026-11-14 社長)。how は芯の数字の向き(praise=甘え寄り・scold=恐れ寄り)。order は札の並び
 const MSX_REACT = Object.freeze({
-  great: { ask: '大成功! {mon}に、どう声をかける?', order: ['praise', 'scold'], praise: { t: '🎉 思いきりほめる', after: '{mon}は、うれしそうに胸を張った!' }, scold: { t: '🫡 気を引きしめさせる', after: '{mon}は、きりっと表情を引きしめた。' } },
+  great: { ask: '大成功! {mon}に、どう声をかける?', order: ['praise', 'scold'], praise: { t: '🎉 思いきりほめる', after: '{mon}は、うれしそうに胸を張った!' }, scold: { t: '🫡 気を\u200B引きしめさせる', after: '{mon}は、きりっと表情を引きしめた。' } },
   fail: { ask: 'うまくいかなかった…。{mon}に、どう声をかける?', order: ['praise', 'scold'], praise: { t: '🤗 なぐさめる', after: '{mon}は、少し元気を取り戻したようだ。' }, scold: { t: '🔥 しかって奮い立たせる', after: '{mon}の目に、くやしさの火がともった。' } },
   sab: { ask: '{mon}がサボってしまった。どうする?', order: ['scold', 'praise'], scold: { t: '📣 しかる', after: '{mon}は、しゅんとして反省している。' }, praise: { t: '👀 見のがす', after: '{mon}は、ほっとしたように甘えてきた。' } },
   shugyo: { ask: '修行から帰ってきた{mon}に、どう声をかける?', order: ['praise', 'scold'], praise: { t: '🍵 ねぎらう', after: '{mon}は、満足そうにひと息ついた。' }, scold: { t: '💪 気合いを入れる', after: '{mon}は、もう次の修行を見すえている。' } },
@@ -357,7 +357,10 @@ function MsxMonArt({ run, className, style, live = false, react = null, noPeak =
   return <img className={cls} style={monsterArtStyle(msxMonImg(sp), style)} src={msxMonImg(sp)} alt=""/>;
 }
 function MsxSay({ aid, ex = 'happy', text }) {
-  return <div className="v-sayrow"><img className="fc" src={typeof msxFaceSm === 'function' ? msxFaceSm(msxFace(aid, ex)) : msxFace(aid, ex)} alt=""/><div className="bub">{text}</div></div>;
+  // セリフの高さを画面へ渡す(横の画面で、モンスターの足もとをセリフの上に置くのに使う・56-monsuc-kit.jsx)
+  const ref = useRef(null);
+  useEffect(() => { const el = ref.current, root = el && el.closest('.msx'); if (!root || typeof ResizeObserver === 'undefined') return undefined; const ro = new ResizeObserver(() => { if (el.offsetHeight) root.style.setProperty('--msx-sayh', `${el.offsetHeight}px`); }); ro.observe(el); return () => ro.disconnect(); }, []);
+  return <div className="v-sayrow" ref={ref}><img className="fc" src={typeof msxFaceSm === 'function' ? msxFaceSm(msxFace(aid, ex)) : msxFace(aid, ex)} alt=""/><div className="bub">{text}</div></div>;
 }
 
 // ---- 本体 ----
@@ -710,7 +713,7 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
             <span className="d">{run.nick}({msxMonName(s.species)})・{msxAidName(s.aid)}編</span>
             <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
           </button>
-        ) : <div className="v-hm-lead">育てるモンスターを選んで、46ターンの育成を始めよう<small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>}
+        ) : <div className="v-hm-lead">{typeof msxKit === 'function' && msxKit() ? 'モンスターと助手を選んで、46ターンの育成を始めよう' : '育てるモンスターを選んで、46ターンの育成を始めよう'}<small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>}
         <button type="button" className={s ? 'v-hm-new' : 'v-big v-hm-new'} onClick={onNew} data-msx-home-new>🌱 新しく育成を始める</button>
         {tiles.length ? (
           <div className={`v-hm-tiles${tiles.length > 3 ? ' t4' : ''}`}>

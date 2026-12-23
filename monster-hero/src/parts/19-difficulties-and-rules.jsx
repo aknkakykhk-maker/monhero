@@ -11,9 +11,14 @@ const SKIP_TICKETS = (typeof SKIP_TICKET_BY_DIFFICULTY !== 'undefined' && SKIP_T
 // 本文と HELP_SCREEN_COVERAGE は先に書き上げておき、公開フラグ1つで同時に出るようにしてある
 // 隠す単位はカテゴリ・項目・本文のかたまり(blocks)の3つ。
 // 既存の項目へ「公開後だけ出したい1段落」を足せるよう、blocksも同じ名札で絞り込む
-const releasedHelpTopic = (topic) => (Array.isArray(topic.blocks) && topic.blocks.some(block => !releasedForPlayers(block)))
-  ? { ...topic, blocks: topic.blocks.filter(releasedForPlayers) }
-  : topic;
+// 助手のひとことも、印が入ったあとだけ替えられる(assistantAfter: { releaseFlag, assistant, assistantBy })
+const releasedHelpTopic = (topic) => {
+  const say = topic.assistantAfter;
+  const t = say && say.releaseFlag && releasedForPlayers(say) ? { ...topic, assistant: say.assistant, assistantBy: say.assistantBy } : topic;
+  return (Array.isArray(t.blocks) && t.blocks.some(block => !releasedForPlayers(block)))
+    ? { ...t, blocks: t.blocks.filter(releasedForPlayers) }
+    : t;
+};
 const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HELP_CATEGORIES)) ? HELP_CATEGORIES : [])
   .filter(releasedForPlayers)
   .map(category => (Array.isArray(category.topics)
@@ -683,6 +688,9 @@ const extremeWaveStageRules = (difficultyId,waveNumber=1) => extremeWaveStage(di
 const extremeWaveStageLabel = (difficultyId) => extremeWaveStage(difficultyId)?.label || '';
 // 段階ぶんの敵倍率。段階を持たない難易度では1倍(既存の挙動のまま)。
 const extremeWaveEnemyMultiplier = (difficultyId,waveNumber=1) => extremeWaveStageRules(difficultyId,waveNumber)?.enemyMultiplier ?? 1;
+// 距離ごとの与ダメージ補正の倍率(WAVEの強化 + 間合い適性)。適性がどんなに悪くても、ふつうの10%は必ず通す(0より下だと敵のライフが増えてしまう)
+const DIST_BONUS_MULT_MIN = 0.1;
+const distBonusMultOf = (distBonus, aptPct) => Math.max(DIST_BONUS_MULT_MIN, 1 + (Number(distBonus)||0) + (Number(aptPct)||0));
 const extremeRuleSetting = (difficultyId) => ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===difficultyId)||null;
 // その難易度が極限側か。通常の9段階(DIFFICULTY_SETTINGS)に無いものを極限として扱う。
 // 難易度選択とランキングのタブを「通常 / 極限」で分けるのに使う(2026-09-19 ユーザー指示)。

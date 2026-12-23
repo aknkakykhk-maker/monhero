@@ -217,7 +217,8 @@ const check = (name, ok, detail = '') => {
     for (let i = 0; i < 40; i++) {
       const t = await bubbleText();
       if (t && t.includes('1体ずつのライフ') && partySpots === null) partySpots = await spots();
-      if (t && t.includes('ACTIONで実行')) { actionSpots = await spots(); break; }
+      if (t && /ACTIONで実行|「行動する」で実行/.test(t)) // 新しいタクティクスの画面では、ボタンの名前が「行動する」
+        { actionSpots = await spots(); break; }
       if (!(await tapNext())) break;
     }
     // ★光るのは「立っている子の枠」ぶん。れんしゅうは1体だが、本番は最大4つ光る
@@ -285,7 +286,7 @@ const check = (name, ok, detail = '') => {
     check('連撃(敵ごとの技名)が予告に出る', rushShown(intentNow), intentNow.slice(0, 60));
     // 狙われている子も予告に出る(このモードだけ)
     // 新画面は敵のライフの下の帯に「技名 → ◯◯」、旧画面は右下の札に「狙い ◯◯」(2026-12-07 r1207-011)
-    check('予告に狙われている子が出る', /狙い |→ /.test(intentNow), intentNow.slice(0, 60));
+    check('予告に狙われている子が出る', /狙い |→ |▶ /.test(intentNow), intentNow.slice(0, 60));
 
     // --- ⑧ やめると始めた場所へ帰り、既読は書き換わらない ---
     await page.locator('button').filter({ hasText: /^(チュートリアルを)?やめる$/ }).first().dispatchEvent('click');

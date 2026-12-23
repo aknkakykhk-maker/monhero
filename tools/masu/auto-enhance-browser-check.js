@@ -153,8 +153,9 @@ const masuOf = (id) => (JSON.parse(localStorage.getItem('mh_masu_mons')) || []).
     check('強化を開ける', await clickAria('オートONを強化'));
     await page.waitForTimeout(1200);
     // 使い方案内は、保存が無いうちは必ず出る(既定値の取り違えで一度も出ない、を防ぐ)
+    // 新しい見た目(65-refresh-enhance.jsx の RefreshEnhanceIntro)では、題が「毎回手で振るのが大変なら」
     check('強化画面に、はじめての使い方案内が出る',
-      await page.evaluate(() => /強化を毎回手で振るのが大変なら/.test(document.body.innerText)));
+      await page.evaluate(() => /(?:強化を)?毎回手で振るのが大変なら/.test(document.body.innerText)));
     check('オート強化のタブがある', await clickText('^オート強化'));
     await page.waitForTimeout(1200);
     // ログインボーナスなど、起動のあとから重なってくるお知らせは先に閉じる。

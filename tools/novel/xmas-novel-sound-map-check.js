@@ -98,11 +98,22 @@ function amb0() { return between(au, 'const nvAmbient = async', 'const nvAmbient
 
 // ④ 音のファイル
 const fileBody = between(au, 'const playSeFileOn = async', '\n  };');
-check('④ 音のファイルは効果音の口だけへ', /new Tone\.Player\(buffer\)\.connect\(seBus\)/.test(fileBody) && !/toDestination|uiBus|bgmGain/.test(fileBody));
+// 音のファイルは、名前を1つずつ書いた表(UI_BUS_SE・2026-12-22 社長「お知らせの音だけ鳴らす」)の物だけがボタンの口へ行き、ほかは全部効果音の口へ行く。
+//   口を選ぶ行・表と照らす行の形がどちらも決まったままで、ほかの口へつなぐ行が無いことを見る(実際につながった先は tools/audio/ui-se-kind-check.js が全部の音で見る)
+const fileRoute = /const front = uiBusSe\(src, fg, opts\);/.test(fileBody) && /new Tone\.Player\(buffer\)\.connect\(front \? uiBus : seBus\)/.test(fileBody)
+  && (fileBody.match(/\bfront\s*=[^=]/g) || []).length === 1 && (fileBody.match(/\.connect\(/g) || []).length === 1 && (fileBody.match(/\buiBus\b/g) || []).length === 1 && !/toDestination|bgmGain/.test(fileBody);
+const fileGate = /const uiBusSe = \(src, fg, opts\) => !!\(fg && uiBus && UI_BUS_SE\.has\(String\(src\)\) && !\(opts && opts\.back\)\);/.test(au);
+check('④ 音のファイルは効果音の口へ(ボタンの口へ行くのは、お知らせの表にある音だけ)', fileRoute && fileGate);
 const seFiles = fs.readdirSync(path.join(ROOT, 'monster-hero/audio')).filter((f) => /^se-xmas-.*\.mp3$/.test(f)).sort();
 seFiles.filter((f) => !clockFiles.includes(f.replace(/^se-xmas-/, '').replace(/\.mp3$/, ''))).forEach((f) => add('効果音', '音のファイル(F.)', f.replace(/\.mp3$/, ''), ''));
 const laugh = (allNovel.match(/XMAS_NOVEL_LAUGH_SE = ['"]([^'"]+)['"]/) || [])[1];
 if (laugh) add('効果音', '音のファイル', path.basename(laugh), '笑い声');
+// 事件簿の音(se-xmas-* 全部・笑い声・本文と場面が名前で呼ぶ音)は、お知らせの表に1つも入っていない = 必ず効果音の口
+const noticeNames = [...between(au, 'const UI_BUS_SE = new Set([', '].map(').matchAll(/'([^']+)'/g)].map((m) => `se-${m[1]}.mp3`);
+const xmasSrc = fs.readdirSync(path.join(ROOT, 'monster-hero/src/parts')).filter((f) => /^79-xmas-.*\.jsx$/.test(f)).map((f) => read(`monster-hero/src/parts/${f}`)).join('\n');   // 特別編など、レイドや戦いの音も借りる場面
+const novelSe = new Set([...seFiles, ...(laugh ? [path.basename(laugh)] : []), ...[...`${allNovel}\n${xmasSrc}`.matchAll(/audio\/(se-[\w-]+\.mp3)/g)].map((m) => m[1])]);
+const novelInNotice = noticeNames.filter((f) => novelSe.has(f));
+check('④ 事件簿の音は、お知らせの表に1つも無い', noticeNames.length > 0 && novelSe.size > seFiles.length && !novelInNotice.length, novelInNotice.join('・') || `事件簿の音 ${novelSe.size}本・表 ${noticeNames.length}本`);
 
 // ⑤ 環境音の層
 const amb = between(au, 'const nvAmbient = async', 'const nvAmbientResume');

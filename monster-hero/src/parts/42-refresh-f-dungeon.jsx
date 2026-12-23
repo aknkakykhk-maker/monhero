@@ -70,6 +70,8 @@ const refreshDungeonCss = () => { const D = `${RFB_H}[data-mh-refresh] .mhdg`, F
   const land = (css) => `@media(orientation:landscape){${css.replace(/\bL /g, `${D} `).replace(/\bL\[/g, `${D}[`)}}${css.replace(/\bL /g, `${RFB_H}[data-mh-refresh] [data-mh-view-rotation="true"] .mhdg `).replace(/\bL\[/g, `${RFB_H}[data-mh-refresh] [data-mh-view-rotation="true"] .mhdg[`)}`;
   return `
 ${D}{background:${RFB_ST} 0 0/240px,#241b4c!important;color:#f6f0ff}${D}::before{content:"";position:absolute;inset:0;background:linear-gradient(#17103a99,#0a0720f2 70%);pointer-events:none}${D}>*{position:relative}
+/* 右上に浮かせる「縦画面」のボタンは、上の決まりから外す(落とし物・結果の画面で、左上へはみ出していた) */
+${D}>.mhdg-turnfloat{position:absolute}
 ${D} .mhdg-hd{z-index:3;padding:5px 10px 6px!important;background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')};border-bottom:3px solid #e0ad45;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}${D} .mhdg-body{padding-top:9px}
 ${D} .mhdg-h1{color:#ffe9b0!important;${RFB_CARVE}}
 /* 入口の題は、ほかのビートの画面と同じく上の帯に置く */

@@ -164,10 +164,17 @@ const MASU_FIXTURES = [
         await atkRow.locator('[data-growth-badge="base"]').count() === 0
         && await atkRow.locator('[data-growth-badge="enhance"]').count() === 1);
       // 数字がバラバラの位置に散らないこと。値の欄は4項目で同じ幅なので、右端がそろう
+      //   新しい見た目(2列の札)では、列の中でそろうかを見る。返すのは「その札の左端から数字の右端まで」と、札の幅
       const valueRights = async () => page.evaluate(() => [...document.querySelectorAll('[data-growth-stat-row] b')]
-        .map(el => Math.round(el.getBoundingClientRect().right)));
+        .map(el => { const r = el.closest('[data-growth-stat-row]').getBoundingClientRect(); return `${Math.round(el.getBoundingClientRect().right - r.left)}/${Math.round(r.width)}`; }));
+      // 数字に強化の札が重ならない(新しい見た目で「320」に「強化 +180」が乗っていた・2026-12-23)
+      const valueCovered = async () => page.evaluate(() => [...document.querySelectorAll('[data-growth-stat-row]')].filter(row => {
+        const g = document.createRange(); g.selectNodeContents(row.querySelector('b')); const v = g.getBoundingClientRect();
+        return [...row.querySelectorAll('[data-growth-badge]')].some(x => { const q = x.getBoundingClientRect(); return Math.min(q.right, v.right) - Math.max(q.left, v.left) > 1 && Math.min(q.bottom, v.bottom) - Math.max(q.top, v.top) > 1; });
+      }).map(row => row.getAttribute('data-growth-stat-row')));
       const rights = await valueRights();
       check(`4項目の現在値が縦一列にそろう(${width}px)`, rights.length === 4 && new Set(rights).size === 1, JSON.stringify(rights));
+      check(`現在値に強化の札が重ならない(${width}px)`, (await valueCovered()).length === 0, JSON.stringify(await valueCovered()));
       // バッジが1つの行と2つの行で高さが変わらない(行の高さがそろう)
       const rowHeights = await page.evaluate(() => [...document.querySelectorAll('[data-growth-stat-row]')]
         .map(el => Math.round(el.getBoundingClientRect().height)));
@@ -266,9 +273,9 @@ const MASU_FIXTURES = [
       await openDetail('内訳検証おおきい数字');
       const hugeCurrent = toNumber(await page.locator('[data-growth-stat-row="hp"] b').first().textContent());
       check(`大きい数字でも現在値を丸めずに全部出す(${width}px)`, hugeCurrent > 10000000, `${hugeCurrent.toLocaleString()}`);
-      const hugeRights = await page.evaluate(() => [...document.querySelectorAll('[data-growth-stat-row] b')]
-        .map(el => Math.round(el.getBoundingClientRect().right)));
+      const hugeRights = await valueRights();
       check(`桁が増えても4項目の現在値がそろう(${width}px)`, hugeRights.length === 4 && new Set(hugeRights).size === 1, JSON.stringify(hugeRights));
+      check(`桁が増えても現在値に強化の札が重ならない(${width}px)`, (await valueCovered()).length === 0, JSON.stringify(await valueCovered()));
       await noSideScroll('大きい数字の詳細');
       await noElementOverflow('大きい数字の詳細');
       await page.locator('[data-growth-stat-row="hp"]').dispatchEvent('click');

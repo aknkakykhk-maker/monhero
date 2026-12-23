@@ -2,6 +2,7 @@
 // モンヒロサクセスの画面の通し検査(本物のブラウザ)。デバッグ設定の入口から実際に押して進める。
 //
 //   node tools/success/success-screen-browser-check.js
+//   MSX_B4=1 node tools/success/success-screen-browser-check.js   … 印 monsucBeta4 を入れた形で見る(印が切のあいだ)
 //   SHOT_DIR=<フォルダ> node tools/success/success-screen-browser-check.js   … 場面ごとに止め絵も撮る
 //
 // 見るもの(縦390×844・横844×390・幅320×568 のそれぞれで):
@@ -35,6 +36,7 @@ try { ({ chromium } = require('playwright')); } catch (e) {
   try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e2) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
 }
 const { eventStorySeed, quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..', 'boot', 'quiet-boot-seed'));
+const beta4 = require('./beta4-copy'); // MSX_B4=1 … 印 monsucBeta4 を入れた写しで見る
 const released = /monheroSuccess:\s*true/.test(fs.readFileSync(path.join(PARTS, '17-release-changelog-login-missions.jsx'), 'utf8'));
 
 let failed = 0;
@@ -44,7 +46,7 @@ const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); const on = beta4.body(file); if (on !== null) { res.end(on); return; } fs.createReadStream(file).pipe(res);
   });
   server.listen(0, () => resolve(server)); // 空いているポートを使う(ほかの検査とぶつからない)
 });
@@ -143,7 +145,7 @@ const advance = (page, react) => page.evaluate((react) => {
   const win = by(/勝ったことにする/); if (win) return press(win, 'win');
   // デビュー戦の再挑戦・体調が悪い
   const retry = by(/デビュー戦に再挑戦/); if (retry) return press(retry, 'retry');
-  const cond = by(/^🛌 休む/, '.v-p.main'); if (cond) return press(cond, 'cond');
+  const cond = by(/^(?:🛌\s*)?休む/, '.v-p.main'); if (cond) return press(cond, 'cond');
   // トレーニングを選ぶ画面: いちばん上の札を選んでから「する」
   const tr = root.querySelector('.v-tr'); if (tr) {
     if (!root.querySelector('.v-tr.sel')) return press(tr, 'pick');
@@ -155,10 +157,12 @@ const advance = (page, react) => page.evaluate((react) => {
   const go = root.querySelector('.v-ft button.go:not([disabled])'); if (go) return press(go, 'go');
   const nomeal = root.querySelector('[data-msx-r3-nomeal]:not([disabled])'); if (nomeal) return press(nomeal, 'next'); // ごはんの段(2026-11-14 ボタンは「あげずに つぎへ」1つ)
   const nx = by(/(つぎへ|次へ) ▶|^▶/); if (nx) return press(nx, 'next');
-  // メイン: 体力が少なければ休む・ふだんはトレーニング
+  // 休む・遊ぶ・通院の画面は、下の実行ボタンで決める
+  const care = root.querySelector('[data-msx-care-go]:not([disabled])'); if (care) return press(care, 'care');
+  // メイン: 体力が少なければ休む・ふだんはトレーニング。印 monsucBeta4 の木の画面は絵の札で、字の頭に絵文字が無い(絵文字つきだけを探して、1ターンも進まなかった)
   const hp = (root.innerText.match(/体力\s*(\d+)\s*\/\s*(\d+)/) || []);
-  if (hp[1] && Number(hp[1]) < Number(hp[2]) * 0.35) { const rest = by(/^🛌\s*休む/, '.v-p'); if (rest) return press(rest, 'rest'); }
-  const train = by(/^💪 トレーニング/); if (train) return press(train, 'open-train');
+  if (hp[1] && Number(hp[1]) < Number(hp[2]) * 0.35) { const rest = by(/^(?:🛌\s*)?休む/, '.v-p'); if (rest) return press(rest, 'rest'); }
+  const train = by(/^(?:💪\s*)?トレーニング/, '.v-p.main'); if (train) return press(train, 'open-train');
   return null;
 }, react);
 
@@ -253,7 +257,7 @@ const sameState = (a, b) => {
           while (guard++ < 40 * n) {
             const cur = await look(page);
             if (cur.turn && cur.turn >= t0 + n && cur.view !== 'home' && !(await page.evaluate(() => !!document.querySelector('.v-ch, .v-tr')))) {
-              const onMain = await page.evaluate(() => [...document.querySelectorAll('.msx button')].some((b) => /^💪 トレーニング|デビュー戦に再挑戦|^🛌 休む/.test(b.innerText.trim())));
+              const onMain = await page.evaluate(() => [...document.querySelectorAll('.msx button')].some((b) => b.matches('.v-p.main') && /^(?:💪\s*)?トレーニング|デビュー戦に再挑戦|^(?:🛌\s*)?休む/.test(b.innerText.trim())));
               if (onMain) break;
             }
             const did = await advance(page, guard % 3 === 0 ? 'scold' : 'praise');

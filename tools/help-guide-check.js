@@ -160,9 +160,9 @@ check('releaseFlagの付いた項目は公開まで隠す',
   const manPath = path.join(root, 'tools/success/monsuc-aid-guide-shots.json');
   const man = fs.existsSync(manPath) ? JSON.parse(fs.readFileSync(manPath, 'utf8')) : null;
   const startSrc = fs.readFileSync(path.join(root, 'monster-hero/src/parts/56-monhero-success-start.jsx'), 'utf8');
-  const names = [...new Set([...`${startSrc}\n${helpSrc}`.matchAll(/images\/guide\/monsuc-aid-(?:mua|kiki|atsu)-(?:use|cut)-v\d+\.jpg/g)].map((m) => m[0]))];
+  const names = [...new Set([...`${startSrc}\n${helpSrc}`.matchAll(/images\/guide\/monsuc-aid-(?:mua|kiki|atsu|sorashido|kyuko|erubin)-(?:use|cut)-v\d+\.jpg/g)].map((m) => m[0]))];
   const missing = names.filter((n) => !fs.existsSync(path.join(root, 'monster-hero', n)));
-  check('助手の特別な力の絵が3人×2枚そろい、ファイルがある', names.length === 6 && missing.length === 0, missing.join(', ') || `${names.length}枚`);
+  check('助手の特別な力の絵が6人×2枚そろい、ファイルがある', names.length === 12 && missing.length === 0, missing.join(', ') || `${names.length}枚`);
   if (man && man.parts) {
     const crypto = require('crypto');
     const moved = Object.entries(man.parts).filter(([p, h0]) => !fs.existsSync(path.join(root, p)) || crypto.createHash('sha1').update(fs.readFileSync(path.join(root, p))).digest('hex').slice(0, 12) !== h0).map(([p]) => path.basename(p));

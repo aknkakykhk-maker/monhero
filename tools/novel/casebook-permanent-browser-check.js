@@ -2,7 +2,7 @@
 // モンヒロ事件簿の常設化と、クリスマス特別編が過去イベントから読めることを、時計を進めた本物の画面で確かめる(2026-12-22 社長)。
 //   node tools/novel/casebook-permanent-browser-check.js      SHOT_DIR=<フォルダ> で止め絵を残す / ONLY=after-mid で1通りだけ
 //   時刻: 終わりの直前 12/31 3:50 / 直後 4:05 / 年明け 1/5 12:00 × 人: まだ開いていない / 読みかけ / 読み終わり
-//   HOME_REFRESH=1 … 刷新した新しいホーム(公開の印は切)で見る。看板は期間中もいつもある(tools/ui/home-refresh-casebook-check.js が入れる)
+//   HOME_REFRESH=1 … 刷新した新しいホーム(公開の印は切)で見る。公開の印が入っていれば、付けなくても新しいホームで見る。看板は期間中もいつもある(tools/ui/home-refresh-casebook-check.js が入れる)
 //   ・直前は今までどおりイベントの札だけ。直後と年明けは、HOME の帯の場所とメニューから事件簿へ入れる
 //   ・一覧 → 事件のページ → 読む画面が開き、読みかけは続きから。戻ると保存が変わっていない・ビートPとギフトが増えない
 //   ・終わったあとは全国ランキングへ送らない・順位は見られる / 特別編は回想から開けて、しおりが残る
@@ -12,8 +12,8 @@ const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
-const REFRESH = process.env.HOME_REFRESH === '1', ENTRY = REFRESH ? '[data-hr-case]' : '[data-home-casebook]';
-const PORT = Number(process.env.PORT) || (REFRESH ? 9189 : 9187), SHOT = process.env.SHOT_DIR || '', ONLY = process.env.ONLY || '';
+const REFRESH = process.env.HOME_REFRESH === '1' || require('../boot/boot-door-flag').readFlag(ROOT), ENTRY = REFRESH ? '[data-hr-case]' : '[data-home-casebook]';
+const PORT = Number(process.env.PORT) || (process.env.HOME_REFRESH === '1' ? 9189 : 9187), SHOT = process.env.SHOT_DIR || '', ONLY = process.env.ONLY || '';
 let failed = 0; const check = (n, ok, d = '') => { if (!ok || process.env.VERBOSE) console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed++; return ok; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });

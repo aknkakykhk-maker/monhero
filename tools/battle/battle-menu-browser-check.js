@@ -136,7 +136,8 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
   const carousel = page.locator('.snap-mandatory').first();
   await carousel.evaluate(node => node.scrollTo({ left:node.scrollWidth, behavior:'instant' }));
   await page.waitForTimeout(500);
-  if (!(await next.isDisabled())) throw new Error('スワイプ相当のスクロールで最終難易度へ移動しません');
+  // 新しい見た目では、最後の難易度で右の矢印そのものが消える(押せない矢印を残さない)。左の矢印は残る
+  if (await next.count() ? !(await next.isDisabled()) : await page.getByRole('button', { name:'前の難易度' }).isDisabled()) throw new Error('スワイプ相当のスクロールで最終難易度へ移動しません');
 
   await page.getByRole('button', { name:'全WAVE詳細' }).last().click();
   const dialog = page.getByRole('dialog');

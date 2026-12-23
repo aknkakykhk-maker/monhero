@@ -76,7 +76,7 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
       const l=[...document.querySelectorAll('button')].filter(b=>inOverlay(b)&&/^(確認|閉じる|OK|受け取る|次へ|(?:分|わ)かった|はい|スキップ)$/.test((b.innerText||'').replace(/\s+/g,' ').trim()));
       if(!l.length)return false;l[0].click();return true;});
     if(!did)return;await page.waitForTimeout(300);}};
-  const clickHome=(page,label)=>page.evaluate(l=>{const b=[...document.querySelectorAll('[data-home-fac],.mh-home-mission,.mh-home-gift,.mh-home-settings')]
+  const clickHome=(page,label)=>page.evaluate(l=>{const b=[...document.querySelectorAll('[data-home-fac],.mh-home-mission,.mh-home-gift,.mh-home-settings,[data-home-side-mission],[data-home-side-gift]')]
     .find(b=>(b.innerText||'').replace(/\s+/g,' ').trim().startsWith(l)||(b.getAttribute('aria-label')||'').startsWith(l));if(!b)return false;b.click();return true;},label);
   const backHome=async page=>{for(let i=0;i<4;i++){
     if(await page.evaluate(()=>!!document.querySelector('.mh-home-scene')))return true;
@@ -90,7 +90,9 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
     const scroller=root?[...root.children].find(e=>e.classList.contains('mh-scroll')):null;
     const first=root?root.children[0]:null;
     const r=e=>{const b=e.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)};};
-    return {vw:innerWidth,vh:innerHeight,column:{x:Math.round(cr.x),w:Math.round(cr.width)},
+    // 新しい見た目では、下の共通メニュー(HomeRefreshNav)がいつも出ている。一覧に使える高さは、その分を引いた残り(前の見た目では 0)
+    const nav=document.querySelector('[data-home-refresh-nav]'),navH=nav&&nav.getClientRects().length?Math.round(nav.getBoundingClientRect().height):0;
+    return {vw:innerWidth,vh:innerHeight,navH,column:{x:Math.round(cr.x),w:Math.round(cr.width)},
       hasRoot:!!root,scroller:scroller?{...r(scroller),scrollHeight:scroller.scrollHeight}:null,first:first?r(first):null,
       hOverflow:document.documentElement.scrollWidth>innerWidth+1};});
   // 画面の中のボタンで、画面の外にはみ出していて、しかもスクロールでも届かないもの
@@ -159,7 +161,7 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
       ok(`${name}: 画面の根に data-mh-screen があり、直下に一覧(.mh-scroll)がある`,m.hasRoot&&!!m.scroller);
       if(m.scroller){
         ok(`${name}: 一覧が右カラムにある`,m.scroller.x>=m.vw*.35&&m.first.x<m.vw*.35,`一覧 x=${m.scroller.x} / 見出し x=${m.first.x} / 画面 ${m.vw}`);
-        ok(`${name}: 一覧が画面の高さの8割以上ある`,m.scroller.h>=m.vh*.8,`一覧 ${m.scroller.h}px / 画面 ${m.vh}px`);
+        ok(`${name}: 一覧が画面の高さ(下の共通メニューを除く)の8割以上ある`,m.scroller.h>=(m.vh-m.navH)*.8&&m.navH<=m.vh*.2,`一覧 ${m.scroller.h}px / 画面 ${m.vh}px・下の共通メニュー ${m.navH}px`);
       }
       ok(`${name}: 横にはみ出さない`,!m.hOverflow);
       if(name==='神殿'){

@@ -150,7 +150,9 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     // 2026-12-06(r1206-022): 上部のバッジは「レイドバトル」だけ(敵の名前はすぐ下のライフの帯に出ているので言い直さない)
     check('上部のバッジが「レイドバトル」になり、チャレンジ・WAVE は出ない', /レイドバトル/.test(await page.locator('[data-battle-header]').innerText()) && !/チャレンジ\s*\/\s*Normal/.test(bodyText) && !/WAVE\s*1\/10/.test(bodyText));
     // 味方のライフ・ガッツは全快からはじまる(GUTS の現在値と上限が同じ)
-    const gutsPairs = [...bodyText.matchAll(/GUTS\s*(\d+)\s*\/\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    //   新しいタクティクスの画面は、稲妻の印のとなりの「187/187」(味方の枠の中)
+    const clearGuts = await page.evaluate(() => (document.querySelector('[data-tactics-clear]') ? [...document.querySelectorAll('[data-tactics-party-slot] .tc-gt')].filter((e) => e.getClientRects().length).map((e) => (e.innerText.match(/(\d+)\s*\/\s*(\d+)/) || []).slice(1).map(Number)) : null));
+    const gutsPairs = clearGuts || [...bodyText.matchAll(/GUTS\s*(\d+)\s*\/\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
     check('味方のガッツが全快からはじまる', gutsPairs.length > 0 && gutsPairs.every(([a, b]) => a === b && b > 0), JSON.stringify(gutsPairs));
 
     // ② リタイア

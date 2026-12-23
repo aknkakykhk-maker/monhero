@@ -7,6 +7,7 @@
 // 公開フラグ RELEASE_FLAGS.raidJack の判定が、読み込み時に まだ無い RAID_JACK_EVENT を触って例外になり、
 // いつも偽を返していた(更新履歴は読み込み時に1回だけ判定するので、開始を過ぎても出なかった)。
 // 時計を開始の前後へ動かして、読み込み直しのたびに正しく出入りするかを見る。
+const { reachNews } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), PORT = 8997;
 let failed = 0;
@@ -27,11 +28,18 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
       await page.clock.install({ time: new Date(iso) });
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
-      await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
-      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
+      await reachNews(page, { timeout: 40000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
       await page.waitForTimeout(800);
       await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /お知らせ|更新情報|更新履歴|✦/.test(x.innerText || '')); b && b.click(); });
-      await page.waitForSelector('[data-changelog-list] article', { timeout: 10000 });
+      await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-board] [data-news-id]', { timeout: 10000 });
+      // 新しいお知らせの画面(公開の印 homeRefresh)は article を使わず、下へ送るたびに続きを足し、遊びごとの行に畳む。
+      // いちばん下まで出し切り、畳んだ行を全部開いてから、同じ題を探す。出し切れなければ「出ていない」と言えないので落とす
+      if (await page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-news-board]'))) {
+        for (let i = 0; i < 300 && await page.evaluate(() => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop = l.scrollHeight; return !!l.querySelector('[data-news-more]'); }); i++) await page.waitForTimeout(50);
+        const end = await page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-changelog-end]'));
+        if (!end) throw new Error('お知らせの一覧を、いちばん下まで出し切れない');
+        await page.evaluate(() => document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach((b) => b.click()));
+      }
       await page.evaluate(() => { document.querySelectorAll('[data-changelog-list] button').forEach((b) => { if (/詳細/.test(b.innerText)) b.click(); }); });
       await page.waitForTimeout(500);
       const has = await page.evaluate(() => /レイドボス戦「カボチャの大王ジャック」を開催します/.test(document.querySelector('[data-changelog-list]').innerText));

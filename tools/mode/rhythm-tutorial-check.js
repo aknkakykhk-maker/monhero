@@ -80,7 +80,9 @@ const serve=()=>new Promise(resolve=>{
       if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;
       await page.waitForTimeout(300);
     }
-    ok('HOMEにモンヒロビートの入口がある',(await bodyText()).includes('モンヒロビート'));
+    // 新しいホームは名前が絵の中にあり、字では出ない。施設の名札(data-home-fac)と読み上げの名前で見る
+    const entry=await page.evaluate(()=>{const b=document.querySelector('[data-home-fac="rhythm"]');return !!b&&b.getClientRects().length>0&&/モンヒロビート/.test(`${b.getAttribute('aria-label')||''} ${b.innerText||''} ${b.querySelector('img')?.alt||''}`);});
+    ok('HOMEにモンヒロビートの入口がある',entry||(await bodyText()).includes('モンヒロビート'));
 
     // --- 本題① 曲えらびを初めて開いたら案内が出るか ---
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
