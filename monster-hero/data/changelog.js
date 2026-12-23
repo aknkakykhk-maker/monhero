@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-24 00:22", type:'fix', group:'rhythm', status:'new', title:'モンヒロビートで、iPhone が重くなりにくくしました',
+    items:[
+      'ほかの画面で使った絵を、モンヒロビートに入った時に片づけるようにしました。iPhone・iPad が対象です。',
+    ],
+  },
+  {
     date: "2026-12-23 23:52", type:'update', group:'ui', minor:true, title:'イベントページにも下のメニューを追加',
     items:['「聖夜の名探偵」のページからも、M/B管理・マーケット・ホーム・神殿・助手ライフへ、そのまま移れるようになりました。'],
   },
