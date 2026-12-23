@@ -141,8 +141,8 @@ const battleFxBoostActPlay = (sim, plan, els) => {
   if (els.under) { const s = document.createElement('i'); s.style.cssText = 'position:absolute;left:0;top:0;width:100px;height:28px;margin:-14px 0 0 -50px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.34) 30%,rgba(0,0,0,.09) 65%,transparent)'; els.under.appendChild(s); added.push(s); run(s, (x) => ({ opacity: x.so, transform: x.st })); }
   if (plan.unique) run(els.shade, (x) => ({ opacity: x.shade }));
   if (fx.mount) added.push(...fx.mount({ shade: els.shade, k: sim.k, twins: plan.twins, run: (el, f) => run(el, (x) => f(at(x.t).w)), later: (w, f) => setTimeout(f, real(w) / plan.rate) })); // 背景と、分かれた2人の絵
-  // 音: 組み立ての表から、いまある録音の音だけを鳴らす
-  const timers = fx.se.filter(([, src, g]) => /^audio\//.test(src) && g >= 0.3).map(([t, src]) => setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, Math.max(0, real(t) / plan.rate)));
+  // 音: 組み立ての表から、いまある録音の音だけを鳴らす。now を付けないと 0.1秒あとに鳴り、当たる絵から遅れる
+  const timers = fx.se.filter(([, src, g]) => /^audio\//.test(src) && g >= 0.3).map(([t, src]) => setTimeout(() => { try { Audio_.playSeFileAt(src, { now: true }); } catch (e) {} }, Math.max(0, real(t) / plan.rate)));
   return {
     fx, at, end, fit: sim.fit,
     // 画面の用意が遅れた分だけ、動きを先へ進める(数字は時計どおりに出るので、遅れたままだと当たる前に数字が出る)。進めるのは120msまで

@@ -28,7 +28,7 @@ const BattleFxBoostExCutin = ({ cutin, theme, onFail }) => {
     const fail = () => { if (!dead) { dead = true; timers.forEach(clearTimeout); try { Audio_.se.special(); } catch (e) {} onFail(); } };
     cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; boxRef.current.appendChild(cv);
     const card = document.querySelector(`[data-boost-ally="${cutin.slotIndex}"]`), c = card && card.getBoundingClientRect();
-    BATTLE_FX_BOOST_SOUNDS.list('EX', cutin.effect === 'kogare' ? `${cutin.monId}Support` : cutin.monId).forEach(([t, src, g]) => timers.push(setTimeout(() => { try { Audio_.playSeFileAt(src, { db: 20 * Math.log10(g) }); } catch (e) {} }, Math.max(0, born + t - Date.now()))));
+    BATTLE_FX_BOOST_SOUNDS.list('EX', cutin.effect === 'kogare' ? `${cutin.monId}Support` : cutin.monId).forEach(([t, src, g]) => timers.push(setTimeout(() => { try { Audio_.playSeFileAt(src, { db: 20 * Math.log10(g), now: true }); } catch (e) {} }, Math.max(0, born + t - Date.now()))));
     // 立ち絵の用意が間に合わない時は、待たずに今までのカットインを出す
     Promise.race([battleFxBoostExArt(cutin.monId, cutin.imgUrl, cutin.colors).wait, new Promise((q) => timers.push(setTimeout(() => q(null), 150)))]).then((b) => (b ? window.createImageBitmap(b) : null)).then((img) => {
       if (dead) { if (img) img.close(); return; } if (!img) { fail(); return; }

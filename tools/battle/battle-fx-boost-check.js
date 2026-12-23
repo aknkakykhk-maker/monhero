@@ -9,6 +9,10 @@ const { loadPlaywright } = require('./lib/tactics-battle-page');
 const ROOT = path.resolve(__dirname, '../..');
 const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
 
+// 音は、組み立ての表の時刻(当たる絵の瞬間)にそのまま鳴らす。now を付けない口だと、音の部品の先読みで 0.1秒遅れる(2026-12-23)
+const lateSounds = () => fs.readdirSync(path.dirname(SRC)).filter((f) => /^24-battle-fx-boost.*\.jsx$/.test(f)).flatMap((f) => fs.readFileSync(path.join(path.dirname(SRC), f), 'utf8').split('\n')
+  .flatMap((l, n) => [...l.replace(/^\s*\/\/.*$/, '').matchAll(/Audio_\.playSe\w*\((?:[^()]|\([^()]*\))*\)/g)].map((m) => ({ at: `${f}:${n + 1}`, call: m[0] }))));
+
 (async () => {
   const code = fs.readFileSync(SRC, 'utf8');
   const br = await loadPlaywright().chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -93,6 +97,8 @@ const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
       return R;
     }, code);
   } finally { await br.close(); }
+  const sounds = lateSounds(), late = sounds.filter((x) => !/\bnow: true\b/.test(x.call));
+  out.push({ name: `音を絵に合わせて今すぐ鳴らす(now・${sounds.length}か所)`, pass: sounds.length >= 5 && !late.length, note: late.map((x) => `${x.at} ${x.call}`).join(' / ') || '鳴らす所が見つからない' });
   const bad = out.filter((x) => !x.pass);
   for (const x of out) console.log(`${x.pass ? 'OK' : 'NG'} ${x.name}${x.pass ? '' : ` … ${x.note}`}`);
   { // 分かれたパンドラのマスク: 印が切の間は、事前ダウンロードの一覧に載せない
