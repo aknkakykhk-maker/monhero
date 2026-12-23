@@ -215,7 +215,7 @@
 | no-prod-supabase-1223 | シクミくん2 | claude/no-prod-supabase-1222 | 2ae0bbb9a4546d9f2a4da5d31e610df4d59e2553 | 2026-12-23 06:44 | 2026-12-24 00:02 | 保留 | [#10479](https://github.com/aknkakykhk-maker/monhero/pull/10479) | main(#10612 入り)を取り込み済み・CI 全部成功 13:07【00:02 マージ係10: 窓口の判断で 12/24 未明の公開直後の急ぎの後ろへ(PR は閉じない。戻すときは末尾へ)】 |
 | daisuki-20261223 | ハデヤくん | claude/battle-fx-daisuki-20261223 | 4d14ec7aa348fda55c033204126d611f6916e7dc | 2026-12-23 15:42 | 2026-12-23 19:55 | マージ済み | [#10642](https://github.com/aknkakykhk-maker/monhero/pull/10642) | ダイスキライライの作り直し(印は切)。社長OK済み・#10634 は main に入り済み・ミハリの確認待ち・CI待ち【19:55 マージ係8: 束5 #10655 で main へ】 |
 | monsuc-bout-final | エンシュツくん6 | claude/monsuc-bout-final-20261223 | 27a9656f6d8432f085e6927a2c84d2e73333efc5 | 2026-12-23 17:00 | 2026-12-23 18:51 | 保留 | 未作成 | 束5・束6に取り込み済み。単独の PR は作らない |
-| r1223-148 | シラセくん5 | claude/news-pin-top-20261223 | ee5dabdac253b63e0864f10a257711d225f154a0 | 2026-12-23 23:59 | 2026-12-24 00:01 | 処理中 | [#10663](https://github.com/aknkakykhk-maker/monhero/pull/10663) | お知らせの留め・ログインボーナスの窓。マージは社長の写真のOKの後【急ぎ・窓口の許可で先に進める】 |
+| r1223-148 | シラセくん5 | claude/news-pin-top-20261223 | ee5dabdac253b63e0864f10a257711d225f154a0 | 2026-12-23 23:59 | 2026-12-24 07:00 | マージ済み | [#10663](https://github.com/aknkakykhk-maker/monhero/pull/10663) | マージ済み(マージ係10・12/24 01:07) main efa60bd7ac067290ead1292465b03d33065e83f0 |
 | webkit-sweep-1224 | アイフォくん | claude/webkit-sweep-fix-1224 | 98f8d57f3fbc0180def3376e00d229d0df5b121c | 2026-12-24 01:02 | 2026-12-24 01:02 | 準備済み | 未作成 | iPhoneだけの崩れ3つ・今夜の急ぎ(窓口の許可) |
 | r1223-179 | シラセくん5 | claude/news-unread-marks-20261224 | 9d93ea2c99b22c6b59f7fe9effccc420994cd32d | 2026-12-24 06:58 | 2026-12-24 06:58 | 準備済み | 未作成 | お知らせの未読の印・スタート画面。社長の写真のOKの後にマージ |
 
