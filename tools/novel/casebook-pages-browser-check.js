@@ -53,6 +53,7 @@ async function one(browser, port, [when, who, w, h]) {
   const waitMode = (m) => page.waitForFunction((x) => { const e = document.querySelector('[data-xmas-novel-host] [data-xmas-novel]'); return e && e.dataset.xmasNovel === x; }, m, { timeout: 8000 }).then(() => true, () => false);
   const gone = () => page.waitForFunction((q) => !document.querySelector(q), HOST, { timeout: 6000 }).then(() => true, () => false);
   const snap = () => page.evaluate(() => { const v = JSON.parse(localStorage.getItem('mh_xmas_novel_v1') || '{}'); return JSON.stringify([v.cur || null, v.endings || [], (v.read || []).length]); });
+  const full = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_xmas_novel_v1') || '{}'));
   const bottom = async () => { await page.locator(`${FILE} .mh-scroll`).evaluate((e) => { e.scrollTop = 1e6; }); };
   try {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
@@ -101,9 +102,14 @@ async function one(browser, port, [when, who, w, h]) {
       check(`${T}特別編が開き、事件のページへ戻る`, /事件簿へ/.test(back) && nav === 0 && await page.locator(FILE).count() === 1 && await page.locator('.mh-flower').count() === 0, back);
     }
     if (direct) {
-      await page.locator('[data-casebook-open]').click(); const ok = await waitMode('read');
+      const was = await full(); await page.locator('[data-casebook-open]').click(); const ok = await waitMode('read');
       const sc = await page.evaluate(() => (document.querySelector('[data-xmas-novel="read"]') || { dataset: {} }).dataset.scene || ''); await page.waitForTimeout(600); await shot('read');
       check(`${T}「続きを読む」で、すぐ続きの場面が出る`, ok && sc === c3.id, `${sc} / ${c3.id}`);
+      await page.locator('[data-xmas-novel-menu]').click(); await page.locator('[data-xmas-novel-menu-close]').click();
+      check(`${T}読む画面のメニューから閉じると、事件のページ`, await gone() && await page.locator(FILE).count() === 1);
+      await page.waitForTimeout(900); const now = await full(), keys = Object.keys(was).filter((k) => JSON.stringify(was[k]) !== JSON.stringify(now[k]));
+      // 読んだ行・章の頭の控えは「つづきから」と同じく足される。前の記録は1つも減らない。しおりの場所・結末は動かない
+      check(`${T}「続きを読む」で開いて閉じても、しおりの場所と結末はそのまま・前の既読が減らない`, now.cur.scene === was.cur.scene && now.cur.idx === was.cur.idx && JSON.stringify(now.endings) === JSON.stringify(was.endings) && was.read.every((x) => now.read.includes(x)) && Object.keys(was.snaps || {}).every((k) => now.snaps[k]) && keys.every((k) => ['cur', 'read', 'snaps'].includes(k)), `変わった項目: ${keys.join(',')}`);
     }
     check(`${T}実行時エラーが無い`, !errors.length, errors.slice(0, 2).join(' / '));
   } catch (e) { await shot('stuck'); check(`${T}最後まで進む`, false, String(e).slice(0, 400)); }

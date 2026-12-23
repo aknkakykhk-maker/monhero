@@ -4526,7 +4526,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
                 )}
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); leaveReplay(); persist(saveRef.current, true); setSt(null); setMode('title'); }}>事件簿のタイトルへ</button>
-                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる(イベントの画面へ)</button>
+                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる</button>
               </div>
               <div className="mh-nv-plain mt-2 text-center text-[12px] text-slate-300">どれを選んでも、読んでいた所は残ります</div>
             </>)}

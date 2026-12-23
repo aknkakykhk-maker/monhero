@@ -67,16 +67,16 @@ async function one(browser, tk, pk, [W, H]) {
       const txt = await page.locator('[data-casebook-case="xmas_2026"]').innerText();
       check(`${T}一覧に1件目が並び、「${p.state}」と出る`, txt.includes(p.state) && txt.includes('事件 01'), txt.replace(/\s+/g, ' '));
       await page.locator('[data-casebook-case="xmas_2026"]').click(); await page.locator('[data-casebook-open]').waitFor(); await page.waitForTimeout(400); await shot('file');
-      await page.locator('[data-casebook-open]').click();
+      // 読みかけの人は「続きを読む」がすぐ続きの場面から始まる(casebook-pages-browser-check.js が見る)。ここでは「表紙を開く」から起動画面を見る
+      check(`${T}「表紙を開く」は、読みかけの人だけに出る`, await has('[data-casebook-cover]') === (pk === 'mid'));
+      await page.locator(pk === 'mid' ? '[data-casebook-cover]' : '[data-casebook-open]').click();
     } else {
       await page.locator('[data-home-xmas-entry]').first().click(); await page.locator('[data-xmas-novel-open]').click({ timeout: 10000 });
     }
     check(`${T}事件簿が開く`, await page.locator('[data-xmas-novel-host]').waitFor({ state: 'attached', timeout: 10000 }).then(() => true, () => false));
     await page.waitForTimeout(2500); await shot('novel');
     const novel = await page.locator('[data-xmas-novel-host]').innerText();
-    // 事件のページの「続きを読む」は、表紙を通らずに続きの場面から始まる(r1223-158)。イベントページからは今までどおり表紙が出る
-    if (t.ended && pk === 'mid') { const at = await page.evaluate(() => { const e = document.querySelector('[data-xmas-novel-host] [data-xmas-novel="read"]'); return e ? e.dataset.scene : ''; }); check(`${T}「続きを読む」で、読みかけの場面から始まる`, at === c3.id, at); }
-    else check(`${T}${pk === 'mid' ? '「つづきから」が出る' : '起動画面が出る'}`, pk === 'mid' ? /つづき|続き/.test(novel) : /事件簿/.test(novel.replace(/\u200b/g, '')), novel.replace(/\s+/g, ' ').slice(0, 160));
+    check(`${T}${pk === 'mid' ? '「つづきから」が出る' : '起動画面が出る'}`, pk === 'mid' ? /つづき|続き/.test(novel) : /事件簿/.test(novel.replace(/\u200b/g, '')), novel.replace(/\s+/g, ' ').slice(0, 160));
     if (t.ended && pk === 'done') {
       // ためた出来事が残っていても、終わったあとは送らない。順位の画面の言葉も終わった形になる
       const r = await page.evaluate(async () => { xmasNovelRankNote({ k: 'end', id: 'END-G' }); await new Promise((x) => setTimeout(x, 1200)); return { flush: await xmasNovelRankFlush(XMAS_NOVEL_SCRIPT), pending: (await xmasNovelRankLoad()).pending.length }; });
