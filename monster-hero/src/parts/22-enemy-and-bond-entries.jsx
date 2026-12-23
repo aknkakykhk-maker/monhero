@@ -621,7 +621,7 @@ const florielBloom = (buffs, turn) => (buffs && buffs.florielTurn === turn ? buf
 const florielSupportOf = (flowers) => ({ flowers, gutsRegen: FLORIEL_GUTS_REGEN[flowers] || 0, critMult: FLORIEL_CRIT_MULT[flowers] || 1 });
 const florielSupportText = (flowers) => {
   const s = florielSupportOf(flowers);
-  return `全員 毎ターンガッツ+${Math.round(s.gutsRegen * 100)}%・会心率×${s.critMult.toFixed(1)}`;
+  return `全員 毎Tガッツ+${Math.round(s.gutsRegen * 100)}%・会心×${s.critMult.toFixed(1)}`;
 };
 // 黒音符の効き目(クロミー自身の攻撃)。{ dmgMult, critAdd, combo }
 const blackNoteEffectOf = (n) => {
