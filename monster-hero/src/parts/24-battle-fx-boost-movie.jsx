@@ -55,7 +55,7 @@ const battleFxBoostMoviePlay = (src, { shake = true } = {}) => {
   const Film = M.film(), T = Film.T; BATTLE_FX_BOOST.slim(battleFxBoostFoeSets('AwakenedMoo'));
   return Promise.race([battleFxBoostMovieReady.get(src).wait, new Promise((q) => setTimeout(() => q(false), 2500))]).then((ok) => (!ok || !battleFxBoostMovieOf(src) ? false : battleFxBoostFilmRun({
     make: (cv, w, h) => new Film(cv, w, h, { calm: !shake }), T, gap: BATTLE_FX_BOOST_MOVIE_GAP, cover: [T.eye + 100, T.open - 60], pull: shake ? Film.pull : null,
-    sound: (ms) => { const p = Audio_.playSeFileAt(M.sound, { from: ms / 1000 }); return () => p.then((h) => { if (h) h.stop(0.05); }).catch(() => {}); },
+    sound: (ms) => { const p = Audio_.playSeFileAt(M.sound, { from: ms / 1000, now: true }); return () => p.then((h) => { if (h) h.stop(0.05); }).catch(() => {}); },
   })));
 };
 // ほかのボスの必殺技の映像(1.5秒)。絵は、いま画面に出ている敵の絵。戦いの速さに合わせて早める(×4 は 2.5倍まで)
@@ -71,7 +71,7 @@ const battleFxBoostBossPreload = (foeId) => {
 // 音: 映像の時刻 at から。1本にまとめた音(se-boss-◯)は途中から鳴らし、×2以上では山場だけの短い音を山場の時刻に鳴らす。大きさは音の側でそろえてある
 const battleFxBoostBossSound = (foeId, at, rate) => {
   const S = BATTLE_FX_BOOST_SOUNDS, L = S.list('BOSS', foeId), one = L.length === 1 && L[0][0] === 0, stops = [], timers = [];
-  const ring = (src, g, from) => { try { const p = Audio_.playSeFileAt(src, { db: 20 * Math.log10(g), from }); stops.push(() => p.then((h) => { if (h) h.stop(0.05); }).catch(() => {})); } catch (e) {} };
+  const ring = (src, g, from) => { try { const p = Audio_.playSeFileAt(src, { db: 20 * Math.log10(g), from, now: true }); stops.push(() => p.then((h) => { if (h) h.stop(0.05); }).catch(() => {})); } catch (e) {} };
   if (one && rate > 1 && S.PEAK) timers.push(setTimeout(() => ring(S.boss(foeId, rate)[0][1], L[0][2], 0), Math.max(0, (S.PEAK[foeId] - at) / rate)));
   else if (one) ring(L[0][1], L[0][2], at / 1000);
   else L.filter(([t]) => t >= at).forEach(([t, src, g]) => timers.push(setTimeout(() => ring(src, g, 0), (t - at) / rate)));
