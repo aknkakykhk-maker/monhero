@@ -52,8 +52,8 @@ const Q = (name, o = {}) => ({ name, gather: 60, release: 540, hit: 690, multi: 
   ok(!wrong.length, `外れとガードでは、当たりの音を出さない${wrong.length ? ' — ' + wrong.slice(0, 6).join('・') : ''}`);
   ok(!noNow.length, `絵に合わせて今すぐ鳴らす(now)・大きさが読める範囲${noNow.length ? ' — ' + noNow.slice(0, 6).join('・') : ''}`);
 
-  // 溜めのある技は、絵を作り込むたびに入れ替わるので、いまの表から1つ選ぶ(溜め → 当たり だけの、名前だけで引く行)
-  const gt = Object.keys(table.tech).find((n) => { const [go, land] = table.rows[table.tech[n][0]]; return !n.includes('/') && go.length === 1 && go[0][0] === 'gather' && go[0][2] === 0 && land[0][0] === 'hit' && land[0][2] === 0 && !/\{/.test(go[0][1] + land[0][1]); });
+  // 溜め → 当たり だけの行は、全部の技を作り込むと表から無くなるので、試す行をここで足す(本物の表は変えない)
+  const gt = '検査の溜め'; table.rows.push([[['gather', 'p-gather', 0, 0]], [['hit', 'p-hit-m', 0, 0]]]); table.tech[gt] = [table.rows.length - 1];
   const B = make(true); await B.S.open([gt, 'もちき', 'さくら吹雪']); B.S.move(Q(gt)); await B.run(3000);
   const [[gr], [lr]] = table.rows[table.tech[gt][0]], g = B.st.plays.find((p) => p.src === B.S.src(gr[1])), l = B.st.plays.find((p) => p.src === B.S.src(lr[1])), s = B.st.stops.find((p) => p.src === B.S.src(gr[1]));
   ok(g && g.at === 60 && l && l.at === 690 && s && s.at === 540, gt + ': 溜め 60 → 放つ 540 で溜めを止める → 当たり 690');
