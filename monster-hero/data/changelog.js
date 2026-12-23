@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-24 07:18", type:'update', group:'ui', status:'new', title:'スタート画面の絵を大きく見せるようにしました',
+    items:[
+      '下にあった石の板をなくし、タイトルの絵が下まで広がるようにしました。縦でも横でも同じです。',
+    ],
+  },
+  {
     date: "2026-12-24 06:55", type:'fix', group:'ui', status:'new', helpId:'changelog', title:'お知らせで、どれが未読か分かるように直しました',
     items:[
       '「新しいお知らせ」に並ぶ物にも「NEW」が付きます。開いた物から消えます。',
