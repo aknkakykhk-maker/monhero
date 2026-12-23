@@ -35,8 +35,8 @@ const HOME_REFRESH_CSS = `
 .mh-home-refresh .mh-hr-ribbon .mh-tod-clock::before{content:'';position:absolute;z-index:-1;inset:-2px 4px 16px;background:#10251f;border:2px solid var(--hr-gold);border-top:0;border-radius:0 0 10px 10px}
 .mh-home-refresh .mh-hr-ribbon [data-quick-anywhere-slot]{display:block;width:98px;height:44px;pointer-events:none}
 /* 周回の札は2段(◯周目 / W◯/10)。1段だと「10周目 W10/10」で置き場(幅98)を越え、画面の隅へ逃げて札にかかる */
-body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"]{display:flex;flex-direction:column;align-items:center;gap:1px;box-sizing:border-box;width:92px;max-width:92px;height:44px;min-height:44px!important;padding:0 4px!important;overflow:hidden;justify-content:center;border-radius:10px;white-space:nowrap;line-height:1}
-body:has(.mh-home-refresh) button[data-quick-anywhere][data-screen="HOME"] > span{line-height:16px;overflow:visible}
+button[data-quick-anywhere][data-home-refresh][data-screen="HOME"]{display:flex;flex-direction:column;align-items:center;gap:1px;box-sizing:border-box;width:92px;max-width:92px;height:44px;min-height:44px!important;padding:0 4px!important;overflow:hidden;justify-content:center;border-radius:10px;white-space:nowrap;line-height:1}
+button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-height:16px;overflow:visible}
 .mh-home-refresh .mh-hr-news{grid-column:1;grid-row:1;display:grid;gap:4px;min-width:0;padding-top:8px}
 .mh-home-refresh .mh-hr-news>.mh-home-band{position:relative;inset:auto;margin:0;width:100%;min-width:0}
 /* 帯の中の札は高さ100%で描くので、枠の高さは必ず決めておく(auto だと札が4pxに潰れて、開催中のイベントへ入れなくなる) */

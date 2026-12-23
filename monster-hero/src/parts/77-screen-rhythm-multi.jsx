@@ -4743,23 +4743,23 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 [data-mh-view-rotation="true"] [data-rhythm-mode-select]>header small:has(+.mhms-title){display:none}
 /* 演奏帰りの会話はモード選びの横だけ、右のボタンと下のナビを覆わない。 */
 @media (orientation:landscape){
-  body:has([data-rhythm-mode-select]) .fixed:has(>div>[data-assistant-peer-talk^="react-play-"]){
+  .fixed[data-assistant-peer-place="beat-top"]{
     justify-content:flex-start;padding-left:calc(12px + var(--mh-sa-left,0px));bottom:calc(70px + var(--mh-sa-bottom,0px))!important;
   }
-  body:has([data-rhythm-mode-select]) .fixed>div:has(>[data-assistant-peer-talk^="react-play-"]){width:min(340px,40%);min-width:0}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"]{padding:5px 6px;border-radius:9px}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-close]{min-width:44px;min-height:44px}
+  .fixed[data-assistant-peer-place="beat-top"]>div{width:min(340px,40%);min-width:0}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk]{padding:5px 6px;border-radius:9px}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-close]{min-width:44px;min-height:44px}
 }
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) .fixed:has(>div>[data-assistant-peer-talk^="react-play-"]){
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"]{
     justify-content:flex-start;padding-left:calc(12px + var(--mh-sa-left,0px));bottom:calc(70px + var(--mh-sa-bottom,0px))!important;
   }
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) .fixed>div:has(>[data-assistant-peer-talk^="react-play-"]){width:min(340px,40%);min-width:0}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"]{padding:5px 6px;border-radius:9px}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-close]{min-width:44px;min-height:44px}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"]>div{width:min(340px,40%);min-width:0}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk]{padding:5px 6px;border-radius:9px}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-close]{min-width:44px;min-height:44px}
 
 /* 縦(ゲーム内の横を除く): ソロライブの板は固定の高さで取らず、画面の残りの高さに合わせて伸び縮みする。
    見出し・みんなで遊ぶ・挑戦と順位・セッションの行・下の5つの段が、スクロールなしで1画面に収まるように(社長 12/19 14:23 iPhone の実機)。
