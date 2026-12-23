@@ -7283,7 +7283,9 @@ function MonsterHeroGame() {
       return;
     }
     lastSpecialAudioRef.current = null;
-    let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory||[]).length > 0, hp <= 0 || gaveUp) : (bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' || (bootPhase === 'ENTRY_READY' && bootDoorOn() && bootSoundUnlockedRef.current) ? bgmArrangement.title : null);
+    let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory||[]).length > 0, hp <= 0 || gaveUp) : (bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null);
+    // 円盤石の扉の形で「タイトルへ戻る」と、扉の画面(ENTRY_READY)でタイトルの曲を流す。起動の直後は、まだ音を鳴らせないので流さない
+    if (bootPhase === 'ENTRY_READY' && bootDoorOn() && bootSoundUnlockedRef.current) key = bgmArrangement.title;
     // ★モンビーを開いているあいだ、バトルのBGMは止まっている(この画面はキーを持たない)。
     //   戻ってきた最初の1回で「直前のBGMを維持」を選ぶと、維持すべき曲が無いので
     //   無音のままになる。そこだけは維持せず鳴らし直す
@@ -7441,7 +7443,7 @@ function MonsterHeroGame() {
       say('タイトルBGMを準備中'); bootDoorStep('art');
       // 円盤石の扉はタイトルの曲を流さずに HOME へ進むので、先に取るのは HOME の曲
       const firstBgm = bootDoorOn() ? ((k) => (k && !String(k).startsWith('__') ? k : bgmArrangement.title))(bgmKeyForState(onboarded ? 'HOME' : assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT', 0, null, false, false)) : bgmArrangement.title;
-      if (!await Audio_.prepareBGM(firstBgm, 5000).catch(() => false)) throw new Error('title BGM unavailable');
+      if (!await (bootDoorOn() ? Audio_.prepareBGM(firstBgm, 5000) : Audio_.prepareBGM(bgmArrangement.title, 5000)).catch(() => false)) throw new Error('title BGM unavailable');
       bootLoadDone('audio/bgm-title-theme.mp3'); bootDoorStep('bgm');
       await Audio_.prepareSE(5000).catch(() => false); bootDoorStep('se');
       say('冒険の準備をととのえています');

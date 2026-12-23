@@ -284,7 +284,7 @@ const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   if (!ready && homeRefreshOn()) {
     const urls = cardArtUrlsOf(db, nos);
     return <div data-mh-screen data-card-vs-loading className="relative flex h-full min-h-0 flex-1 flex-col text-white">
-      <RingLoad scene="card" delay={400} progress={() => urls.length ? urls.filter((u) => CARD_ART_STATE.get(u) === 'ok' || CARD_ART_STATE.get(u) === 'ng').length / urls.length : 1}>
+      <RingLoad place="card" delay={400} progress={() => urls.length ? urls.filter((u) => CARD_ART_STATE.get(u) === 'ok' || CARD_ART_STATE.get(u) === 'ng').length / urls.length : 1}>
         <span className="rl-cards" aria-label="対戦の準備中"><i></i><i></i><i></i></span>
       </RingLoad>
     </div>;

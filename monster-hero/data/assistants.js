@@ -1993,6 +1993,11 @@ const assistantLineMatchesBond = (line, level) => {
   return Number.isFinite(b) ? lv >= b : true;
 };
 
+// ロード画面「円盤石の輪」(21-ring-load.jsx)に立つ助手と台詞。どちらも前からある台詞をそのまま使う
+const RING_LOAD_LINES = Object.freeze({
+  beat: { who:'mua', e:'happy', t:'1曲なら、まぢでがんばれる！' },
+  card: { who:'sorashido', e:'happy', t:'MFバトルカードですねー！ 自分、これ大好きなんですよ笑' },
+});
 // ---------- 場面(scene) → 助手のセリフ ----------
 // 画面側は <AssistantBubble scene="キー"/> で呼ぶ。
 //   assistantId … だれが話すか(省略すると DEFAULT_ASSISTANT_ID)

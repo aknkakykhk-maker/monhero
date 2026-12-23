@@ -1500,7 +1500,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
      静的な画面(#loading)と React の画面(21-boot-door.jsx)が同じ形を使う。進み具合は同じ --p の1つの値。
      ・--sh 石の板の高さ / --d 円盤石の直径 / --gy 板の上のふちから円盤石の中心まで / --ar 絵の縦÷横 / --logo 絵の中の題字の下端 / --room 題字と板のあいだ
      ・絵は、題字が円盤石に隠れない所まで上へずらす。押すと円盤石が大きくなりながら回り、真ん中が開いて HOME が見える */
-  .mhb.is-door { --sh:190px; --d:150px; --gy:18px; --room:74px; --ar:1.7768; --logo:.85; --more:0px; --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh,100vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
+  .mhb.is-door { --sh:190px; --d:150px; --gy:18px; --room:74px; --ar:1.7768; --logo:.85; --more:0px; --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
   .mhb.is-door[data-door-art="halloween"] { --logo:.93; --more:26px; }
   /* クラシックは縦長の絵だけ。横や四角い画面では、題字が入る幅までにして、左右は絵のぼかし(--bd-thumb)で受ける */
   .mhb.is-door[data-door-art="classic"] { --logo:.66; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
