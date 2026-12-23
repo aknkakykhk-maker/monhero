@@ -141,7 +141,7 @@ ${S} [data-rhythm-song-detail-art]{width:var(--j)!important;height:var(--j);just
 ${S} [data-rhythm-song-detail-art]>[data-rhythm-song-art-zoom]{position:relative;z-index:2;width:var(--j);max-width:none!important;border:0;border-radius:3px;box-shadow:0 0 0 2px #05030c,3px 4px 8px #000b}
 ${S} [data-rhythm-song-art-zoom]>i:not([data-rhythm-song-new]),${S} [data-rhythm-song-detail-art]>span{display:none!important}
 ${S} [data-rhythm-song-detail-art]>.rbt-disc{--w:calc(var(--j)*1.05);--lx:76%;--lf:calc(var(--j)*.27);z-index:1;left:calc(var(--j)*.45);top:calc(var(--j)*-.025)}
-${S} [data-rhythm-song-detail-grid]>[style*="title"]{position:relative;padding-left:9px}
+${S} [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]{position:relative;padding-left:9px}
 ${S} [data-rhythm-song-title]{text-shadow:0 -1px 1px #000a,0 1px 2px #000}
 ${S} [data-rhythm-song-favorite]{min-width:34px!important;min-height:34px!important;margin:-4px -2px 0 0;border:0!important;background:none!important;font-size:20px!important;color:#ff9db0!important;text-shadow:0 2px 2px #0009}
 ${S} [data-rhythm-song-meta]{margin-top:1px!important;line-height:15px!important;overflow:visible!important;color:#cfc4f2!important}${S} [data-rhythm-song-meta]>span{color:#cfc4f2!important}
@@ -154,7 +154,7 @@ ${S} [data-rhythm-demo-combo]{display:block!important;font-size:10px;letter-spac
 ${S} [data-rhythm-demo-rank]{display:none!important}
 ${S} .rbt-fc{display:inline-block;padding:1px 6px;font-size:10px;letter-spacing:-.01em;line-height:14px;font-weight:900;font-style:normal;color:#3a2200;background:linear-gradient(#ffe9a8,#e2ac3f);clip-path:${rfbCut(4)}}${S} .rbt-fc[data-t=ae]{color:#04303c;background:linear-gradient(#e6fbff,#7fd8f5)}${S} .rbt-fc[data-t=am]{color:#3a1230;background:linear-gradient(90deg,#ffb3bf,#ffe9a8,#b9f5c4,#a8dcff,#dcc0ff)}
 /* 版・難易度 */
-${S} [data-rhythm-song-detail-grid]>[style*="diff"]{display:contents!important}
+${S} [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-diff]{display:contents!important}
 ${S} [data-rhythm-song-versions]{grid-area:vers;margin:2px 0 0 9px!important;gap:4px!important}
 ${S} [data-rhythm-song-version]{min-height:30px!important;height:30px!important;padding:0 2px!important;border:0!important;border-radius:0!important;color:#b9aede!important;background:linear-gradient(#0008,#0000 50%),#1b1338!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(5)}}
 ${S} [data-rhythm-song-version][aria-pressed=true]{color:#ffe9a0!important;background:${rfbStone('#7a6cb8', 60, 0)}!important;box-shadow:inset 0 0 0 2px #e6b64f,inset 0 0 0 3px #05030c80!important;text-shadow:0 0 6px #ffb52e99,0 -1px 1px #000,0 1px 1px #000}
@@ -208,7 +208,7 @@ R main[data-rbt-songs] [data-rhythm-song-select]>div:first-child{border:0!import
 R main[data-rbt-songs] [data-rhythm-song-detail]{--j:clamp(96px,calc(100cqh - 146px),40cqw);--p:calc(var(--j)*.5);width:50.5%!important;max-width:620px!important;padding:12px 14px 9px!important;border-top:0!important;border-left:3px solid #e0ad45!important;box-shadow:-1px 0 0 #05030c,-8px 0 14px #0007;overflow:hidden!important}
 R main[data-rbt-songs] [data-rhythm-song-detail-grid]{min-height:100%!important;grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
 R main[data-rbt-songs] [data-rhythm-song-title]{order:1;flex-basis:0!important}
-R main[data-rbt-songs] [data-rhythm-song-detail-grid]>[style*="title"]>.flex{position:relative}R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;right:-5px;top:calc(100% - 5px);margin:0}
+R main[data-rbt-songs] [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]>.flex{position:relative}R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;right:-5px;top:calc(100% - 5px);margin:0}
 R main[data-rbt-songs] [data-rhythm-song-versions]{order:3;flex:1 0 100%!important;margin:3px 0 0!important}R main[data-rbt-songs] [data-rhythm-song-version]{flex:1 1 0;max-width:none!important}
 R main[data-rbt-songs] [data-rhythm-song-meta]{margin-top:5px!important}R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-level],R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-ticks]{display:none!important}
 R main[data-rbt-songs] [data-rhythm-song-stats]{align-self:start;margin:6px 0 0 9px}
@@ -232,7 +232,7 @@ ${Z} [data-rhythm-song-act]{margin-top:5px!important}${Z} [data-rhythm-song-act]
 @container(min-height:540px){
 ${Z} [data-rhythm-song-detail-grid]{--j:min(66cqw,calc(100cqh - 420px));--p:0px;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:'art' 'title' 'stats' '.' 'diff' 'hint' 'note' 'act'!important;grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto auto!important}
 ${Z} [data-rhythm-song-detail-art]{height:calc(var(--j)*1.4)}${Z} [data-rhythm-song-detail-art]>.rbt-disc{--lx:76%;--ly:72%;left:calc(var(--j)*.3);top:calc(var(--j)*.34)}${Z} [data-rhythm-song-detail-art]>.rbt-listen{left:0;bottom:calc(var(--j)*.4 - 30px)}
-${Z} [data-rhythm-song-detail-grid]>[style*="title"]{margin-top:10px;padding-left:0}${Z} [data-rhythm-song-stats]{margin-left:0!important}${Z} [data-rhythm-song-detail-grid] [data-rhythm-song-favorite]{left:auto;right:-4px;top:-6px}${Z} [data-rhythm-song-detail-grid] [data-rhythm-song-title]{padding-right:34px}
+${Z} [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]{margin-top:10px;padding-left:0}${Z} [data-rhythm-song-stats]{margin-left:0!important}${Z} [data-rhythm-song-detail-grid] [data-rhythm-song-favorite]{left:auto;right:-4px;top:-6px}${Z} [data-rhythm-song-detail-grid] [data-rhythm-song-title]{padding-right:34px}
 ${Z} [data-rhythm-song-notice-landscape]{display:block!important;margin-top:6px}}
 @media(orientation:landscape) and (max-width:1500px) and (min-height:600px){${Z} [data-rhythm-song-detail]{width:43%!important}}
 `; };

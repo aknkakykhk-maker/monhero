@@ -2584,7 +2584,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           </div>
 
           {/* 難易度をえらぶ。高さは固定(ロック中だけ「◯◯で解放」が2行になって、その曲だけ高くならないように) */}
-          <div className="min-w-0" style={{gridArea:'diff'}}>
+          <div data-rhythm-song-detail-diff className="min-w-0" style={{gridArea:'diff'}}>
           {/* 版の切り替え(2026-10-03)。版が2つ以上ある曲だけ出す。押すと選んでいる曲がその版に変わり、
               難易度は同じものがあればそのまま(無ければ上の「選び直し」がいちばん下の難易度へ戻す)。
               高さは縦36px・横32px(2026-10-16 社長の決定。30px未満で押しにくかった) */}
