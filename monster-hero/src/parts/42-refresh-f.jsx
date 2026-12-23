@@ -454,7 +454,7 @@ ${T}>header h2{${RFB_CARVE}}${rfbOf(`${T}>header `, ['[data-rhythm-back]', '[dat
 ${RUN}>div:has(>.mhbr-title-row){display:contents}${RUN} .mhbr-title-row{grid-area:1/2/2/4;align-self:end;width:0;min-width:100%}${RUN} .mhbr-title-row+div{grid-area:2/2/3/3;margin:0}${RUN} [data-player-rank-strip]>small,${RUN}:has(>small[data-long]) .mh-prb-tag{display:none!important}
 ${RUN}>small[data-rhythm-multi-quick-run]{grid-area:2/3/3/4;max-width:none;padding:2px 7px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;text-align:center;border-radius:12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 ${RUNB}>button[data-rhythm-multi-quick-run]{grid-area:1/3/3/4;width:62px;max-width:none;padding:2px 6px!important;line-height:1.25}${RUNB} .mhbr-title-row{grid-area:1/2/2/3}${RUNB} .mhbr-subtitle{display:none}}
-@media(orientation:portrait) and (max-width:359px){${RUN} .mh-prb-tag{display:none!important}${RUNB} .mhms-title{font-size:15px}}
+@media(orientation:portrait) and (max-width:359px){${RUN} .mh-prb-tag,${RUN}:has(>small[data-long]) [role=progressbar]{display:none!important}${RUNB} .mhms-title{font-size:15px}}
 ${T} [data-mode-v2-group]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 8px!important}
 ${T} [data-mode-v2-group]>h2{grid-column:1/-1;margin:0!important;font-size:12px!important;letter-spacing:.06em;color:#ffe09a!important;text-shadow:0 1px 2px #000}
 /* 4つの行き先の板 */
