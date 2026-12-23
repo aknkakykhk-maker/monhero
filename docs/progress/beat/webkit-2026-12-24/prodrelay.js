@@ -1,0 +1,9 @@
+// 本番の頁を、手元の口からそのまま返す(WebKit の実物で本番を見るため。GET だけ・中身は変えない)
+const http=require('http'),{execFile}=require('child_process'),PROD='https://aknkakykhk-maker.github.io/monhero',cache=new Map();
+const T={js:'text/javascript',css:'text/css',html:'text/html; charset=utf-8',json:'application/json',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',m4a:'audio/mp4',mp3:'audio/mpeg',webmanifest:'application/manifest+json'};
+const DIR=process.argv[3]&&process.argv[3]!=='-'?process.argv[3]:'',SHIFT=+(process.argv[4]||0),fs=require('fs'),path=require('path');
+// index.html にだけ、時計をずらす1行を足せる(助手が寝る時間は「練習中」が出ないため)
+const shift=b=>Buffer.from(b.toString('utf8').replace(/<head[^>]*>/i,m=>m+`<script>(()=>{const D=Date,o=${SHIFT}*36e5;window.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+o);}static now(){return D.now()+o;}};})();</script>`));
+const local=u=>{const f=path.join(DIR,decodeURIComponent(u.split('?')[0]));try{return {code:200,body:fs.readFileSync(f)};}catch{return {code:404,body:Buffer.alloc(0)};}};
+const get=u=>{if(DIR)return Promise.resolve(local(u));if(!cache.has(u))cache.set(u,new Promise(ok=>execFile('curl',['-s','--compressed','--max-time','80','-w','%{http_code}','-o','-',PROD+u],{encoding:'buffer',maxBuffer:1<<28},(e,out)=>{const n=out.length-3;ok({code:+String(out.subarray(n))||502,body:out.subarray(0,n)});})));return cache.get(u);};
+http.createServer(async(q,r)=>{if(q.method!=='GET'&&q.method!=='HEAD'){r.writeHead(405);return r.end();}const u=q.url,x=(u.split('?')[0].split('.').pop()||'').toLowerCase();let v=await get(u);if(SHIFT&&x==='html')v={code:v.code,body:shift(v.body)};r.writeHead(v.code,{'Content-Type':T[x]||'application/octet-stream','Cache-Control':'max-age=600'});r.end(q.method==='HEAD'?undefined:v.body);}).listen(+process.argv[2]||8130,'127.0.0.1');

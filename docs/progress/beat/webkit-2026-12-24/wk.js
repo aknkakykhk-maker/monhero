@@ -1,0 +1,11 @@
+// WebKit の実物(WebKitGTK・WebDriver)を動かす小さい道具。iPhone の Safari と同じ並べ方の仕組みで見る
+const {spawn}=require('child_process'),http=require('http'),fs=require('fs');
+const req=(port,method,path,body)=>new Promise((ok,ng)=>{const d=body?JSON.stringify(body):'';const r=http.request({host:'127.0.0.1',port,method,path,headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(d)}},s=>{let t='';s.setEncoding('utf8');s.on('data',c=>t+=c);s.on('end',()=>{let j;try{j=JSON.parse(t);}catch{return ng(new Error('読めない返事 '+t.slice(0,200)));}if(j.value&&j.value.error)return ng(new Error(j.value.error+': '+String(j.value.message).slice(0,300)));ok(j.value);});});r.on('error',ng);r.end(d);});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+exports.open=async({w=390,h=844}={})=>{const n=40+Math.floor(Math.random()*400),port=4600+Math.floor(Math.random()*300),x=spawn('Xvfb',[':'+n,'-screen','0','1600x1400x24','-nolisten','tcp'],{stdio:'ignore'});await sleep(900);
+ const env={...process.env,DISPLAY:':'+n,WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS:'1',LIBGL_ALWAYS_SOFTWARE:'1',GDK_BACKEND:'x11',NO_AT_BRIDGE:'1',WEBKIT_DISABLE_DMABUF_RENDERER:'1',http_proxy:'',https_proxy:'',HTTP_PROXY:'',HTTPS_PROXY:''};
+ const d=spawn('/usr/bin/WebKitWebDriver',['--port='+port],{env,stdio:'ignore'});await sleep(900);
+ const s=await req(port,'POST','/session',{capabilities:{alwaysMatch:{'webkitgtk:browserOptions':{binary:'/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser',args:['--automation']}}}}),id=s.sessionId,P=(m,p,b)=>req(port,m,`/session/${id}${p}`,b);
+ await P('POST','/timeouts',{script:60000,pageLoad:110000}).catch(()=>{});
+ const ev=(fn,...a)=>P('POST','/execute/sync',{script:`return (${fn})(...arguments)`,args:a}),size=async(w,h)=>{await P('POST','/window/rect',{width:w,height:h+80});for(let i=0;i<6;i++){await sleep(250);const [iw,ih]=await ev(()=>[innerWidth,innerHeight]);if(iw===w&&ih===h)return [iw,ih];const r=await P('GET','/window/rect');await P('POST','/window/rect',{width:r.width+w-iw,height:r.height+h-ih});}return ev(()=>[innerWidth,innerHeight]);};
+ return {P,ev,size,sleep,goto:u=>P('POST','/url',{url:u}),shot:async f=>fs.writeFileSync(f,Buffer.from(await P('GET','/screenshot'),'base64')),close:async()=>{await P('DELETE','').catch(()=>{});d.kill();x.kill();}};};
