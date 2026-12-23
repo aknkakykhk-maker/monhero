@@ -7430,7 +7430,7 @@ function MonsterHeroGame() {
       // 以前はこの関数が10段階のカウンタを持っていたが、うち8段階が await Promise.resolve() の
       // 即終わりで、ゲージが「BGM待ちで止まってから一気に飛ぶ」動きになっていた。
       const say = (label) => { if (!cancelled) setBootProgress(bootProgressNow(label)); };
-      say('タイトル画面を準備中');
+      say('タイトル画面を準備中'); bootDoorStep('data');
       await new Promise((resolve, reject) => {
         const image = new Image(); let settled = false;
         const finish = () => { if (!settled) { settled = true; resolve(); } };
@@ -7438,12 +7438,12 @@ function MonsterHeroGame() {
         image.onerror = () => { if (!settled) { settled = true; reject(new Error('title image unavailable')); } }; image.src = titleArtSrc(titleArt, titleShape);
         if (image.complete) image.onload();
       });
-      say('タイトルBGMを準備中');
+      say('タイトルBGMを準備中'); bootDoorStep('art');
       // 円盤石の扉はタイトルの曲を流さずに HOME へ進むので、先に取るのは HOME の曲
       const firstBgm = bootDoorOn() ? ((k) => (k && !String(k).startsWith('__') ? k : bgmArrangement.title))(bgmKeyForState(onboarded ? 'HOME' : assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT', 0, null, false, false)) : bgmArrangement.title;
       if (!await Audio_.prepareBGM(firstBgm, 5000).catch(() => false)) throw new Error('title BGM unavailable');
-      bootLoadDone('audio/bgm-title-theme.mp3');
-      await Audio_.prepareSE(5000).catch(() => false);
+      bootLoadDone('audio/bgm-title-theme.mp3'); bootDoorStep('bgm');
+      await Audio_.prepareSE(5000).catch(() => false); bootDoorStep('se');
       say('冒険の準備をととのえています');
       await Promise.resolve(ALL_PLAYER_MONSTERS.Mocchi);
       // 最後は必ずゲージの右端(100%)まで伸ばし、伸びきったのが見えてから次の画面へ移る。
@@ -20930,7 +20930,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </div>
       );
   };
-  const homeRefreshNotices = homeRefreshEnabled && bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview;
+  const homeRefreshNotices = homeRefreshEnabled && ((bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview) || (bootPhase === 'ENTRY_READY' && bootDoorOn()));
   const titleModal = showChangelog ? (
     <div className={homeRefreshNotices ? 'mh-title-modal mh-home-refresh-notices' : 'mh-title-modal'} {...settingsBackdropProps(closeChangelog)}>
       {homeRefreshNotices && <style>{`
@@ -21171,7 +21171,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 進み具合は --p の1つの値で、ゲージ・歩くモッチー・夜の幕が一緒に動く(transform と opacity だけ)。
   // 静的な画面は、こちらの背景の絵が出てから消す(bootArtShown)。同じ形が下にできてから上を外すので、切り替わりで跳ねない
   if ((bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') && bootDoorOn()) return (
-    <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} pct={pct} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={resolveTitleArt(titleArt)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
+    <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={resolveTitleArt(titleArt)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
       artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} onStart={startFromDoor}
       unread={hasUnreadChangelog?changelogUnreadCount:0} onNews={openChangelog} onSettings={()=>setShowTitleSettings(true)} playerId={titlePlayerId} modal={bootPhase==='ENTRY_READY'?titleModal:null}/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>

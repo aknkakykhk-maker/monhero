@@ -54,7 +54,11 @@ const SIZES = [['縦390', 390, 844], ['縦320', 320, 568], ['横844', 844, 390]]
 
   const doorWalk = async ([name, w, h]) => {
     const page = await open(w, h);
+    // 輪と数字: 0〜100% を毎コマ控える(戻らない・飛ばない・100% になってから押せる)
+    const seen = await page.evaluate(() => new Promise((done) => { const out = [], t0 = Date.now(); const tick = () => { const e = document.querySelector('.bd-pct'); if (e) { const n = parseInt(e.textContent, 10); if (Number.isFinite(n) && n !== out[out.length - 1]) out.push(n); } if (document.querySelector('.bd-start') || Date.now() - t0 > 90000) done(out); else requestAnimationFrame(tick); }; tick(); }));
     await start(page).waitFor({ timeout: 90000 });
+    check(`${name}: 進み具合の数字が戻らず、100% になってから押せる`, seen.length > 8 && seen.every((v, i) => !i || v > seen[i - 1]) && seen[seen.length - 1] === 100, seen);
+    check(`${name}: 押せる時は、輪が満ちている`, await page.evaluate(() => ['.r > i', '.l > i'].every((s) => { const m = getComputedStyle(document.querySelector('.bd-ring ' + s)).transform.match(/-?[\d.e-]+/g).map(Number); return Math.abs(m[0] - 1) < .01 && Math.abs(m[1]) < .01; })));
     const box = await page.evaluate(() => ['.bd-start', '.bd-disc', '.bd-btn.is-news', '.bd-btn.is-set'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
     check(`${name}: 円盤石とボタンが画面の中にある`, box.every(Boolean), box);
     if (w === 390) {

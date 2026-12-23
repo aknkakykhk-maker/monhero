@@ -1,28 +1,34 @@
 // 起動の画面「円盤石の扉」(2026-12-23 社長「A 円盤石の扉」。押すのは1回)。形は index.html の .mhb.is-door / .bd-*(静的な画面と同じ物)。
 // 出すかどうかは index.html が決めた window.__mhBootDoor(新しいホームの印 HOME_REFRESH_PUBLIC_RELEASE と同じ値。公開前は「新しいホームを見る」を選んだ端末だけ)。
 // 印が切の間は、60-app.jsx の今までの起動の画面・タイトル・入場がそのまま動く
+// 起動の段が済んだことを、輪へ知らせる(扉の形でない時は何もしない)
+const bootDoorStep = (name) => { try { if (window.__mhDoorGauge) window.__mhDoorGauge.step(name); } catch (_) {} };
+bootDoorStep('half'); // 本体がここまで動いた
 const bootDoorOn = () => { try { return window.__mhBootDoor === true; } catch (_) { return false; } };
 
 // 読み込み中(ready=false)と、押せるようになったあと(ready=true)の画面
-function BootDoorScreen({ ready, pct, label, art, artId, shape, artOn, artInstant, onArt, onArtFail, calm, pressed, onStart, unread, onNews, onSettings, playerId, modal }) {
+function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, onArt, onArtFail, calm, pressed, onStart, unread, onNews, onSettings, playerId, modal }) {
   useEffect(() => {
     if (ready || typeof window.__mhBootTip !== 'function') return undefined;
     window.__mhBootTip(); const timer = setInterval(window.__mhBootTip, 500);
     return () => clearInterval(timer);
   }, [ready]);
+  // 輪と数字は index.html の __mhDoorGauge が動かす。この画面に替わった時に、いまの所から続ける
+  React.useLayoutEffect(() => { try { window.__mhDoorGauge.draw(); } catch (_) {} }, []);
+  useEffect(() => { bootDoorStep('react'); }, []);
   const stop = (e) => e.stopPropagation();
   return (
-    <main className={`mh-boot-screen mhb is-door ${ready ? 'is-ready' : 'is-loading-door'} ${calm ? 'is-calm' : ''}`} data-door-art={artId} data-door-shape={shape} style={{ '--p': ready ? 1 : pct / 100 }} aria-label="モンスターヒーロー">
+    <main className={`mh-boot-screen mhb is-door ${ready ? 'is-ready' : 'is-loading-door'} ${calm ? 'is-calm' : ''}`} data-door-art={artId} data-door-shape={shape} aria-label="モンスターヒーロー">
       <div className="bd-art"><img className={`mhb-art ${artOn ? 'is-on' : ''} ${artInstant ? 'is-now' : ''}`} data-boot-bg src={art} alt="" aria-hidden="true" onLoad={onArt} onError={onArtFail}/><i className="bd-veil" aria-hidden="true"></i></div>
       <div className="bd-slab">
-        <i className="bd-seat" aria-hidden="true"></i><i className="bd-ring" data-boot-gauge aria-hidden="true"></i><span className="bd-disc" data-boot-art aria-hidden="true"><i></i></span>
+        <i className="bd-seat" aria-hidden="true"></i><i className="bd-ring" data-boot-gauge aria-hidden="true"><span className="r"><i></i></span><span className="l"><i></i></span></i><span className="bd-disc" data-boot-art aria-hidden="true"><i></i></span>
         {ready ? <>
-          <button type="button" className="bd-btn is-news" disabled={pressed} onPointerDown={stop} onClick={onNews}><Sparkles size={20} aria-hidden="true"/><span>更新履歴</span>{unread > 0 && <em data-changelog-entry-count={unread} aria-label={`未読${unread}件`}>{unread > 99 ? '99+' : unread}</em>}</button>
+          <button type="button" className="bd-btn is-news" disabled={pressed} onPointerDown={stop} onClick={onNews}><HomeNewsMark/><span>お知らせ</span>{unread > 0 && <em data-changelog-entry-count={unread} aria-label={`未読${unread}件`}>{unread > 99 ? '99+' : unread}</em>}</button>
           <button type="button" className="bd-btn is-set" disabled={pressed} onPointerDown={stop} onClick={onSettings}><Settings size={20} aria-hidden="true"/><span>設定</span></button>
           <button type="button" className={`mhg-plate mhb-start bd-start ${pressed ? 'is-down' : ''}`} aria-disabled={pressed || !!modal} onPointerDown={onStart}>TAP TO START</button>
-          <small className="bd-ver">VERSION {BUILD_DATE}{playerId ? `  ID ${playerId}` : ''}</small>
+          <small className="bd-ver">VERSION {BUILD_DATE}{playerId && <> <span>ID {playerId}</span></>}</small>
         </> : <>
-          <p className="bd-label" data-boot-label>{String(label).replace('を', 'を\u200b')}</p><strong className="bd-pct" data-boot-pct>{pct}%</strong>
+          <p className="bd-label" data-boot-label>{String(label).replace('を', 'を\u200b')}</p><strong className="bd-pct" data-boot-pct></strong>
           <p className="bd-tip"><b>豆知識</b><span data-boot-tip></span></p>
           <small className="bd-ver">VERSION {BUILD_DATE}</small>
         </>}
