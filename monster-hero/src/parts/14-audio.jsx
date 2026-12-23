@@ -708,9 +708,15 @@ const Audio_ = (() => {
   // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
   // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
   const AUDIO_STALL_MS = 20000;
-  const fetchAudioBytes = async (url) => {
+  // 音源の中身を取る口はここだけ。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
+  // signal … 呼ぶ側の取りやめ(場面の曲を替えた時など)
+  const fetchAudioBytes = async (url, signal) => {
+    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
+    if (far) return far;
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
     let timer = 0;
+    const quit = () => { if (ac) ac.abort(); };
+    if (signal) { if (signal.aborted) quit(); else signal.addEventListener('abort', quit, { once: true }); }
     const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
     alive();
     try {
@@ -730,7 +736,7 @@ const Audio_ = (() => {
         buf.set(value, n); n += value.length;
       }
       return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
-    } finally { clearTimeout(timer); }
+    } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
@@ -1106,9 +1112,7 @@ const Audio_ = (() => {
     const play = async () => {
       if (!ctx || !track || !bgmGain || !active()) return;
       try {
-        const res = await fetch(audioUrlWithKey(track.src), { cache: 'force-cache', signal: cancel.signal });
-        if (!res.ok || !active()) return;
-        const bytes = new Uint8Array(await res.arrayBuffer());
+        const bytes = new Uint8Array(await fetchAudioBytes(track.src, cancel.signal));
         if (!active()) return;
         const map = parseMp3Frames(bytes); if (!map) return;
         const from = 17.90, to = 21.73, frameSec = map.spf / map.sr;

@@ -43,8 +43,8 @@ const CARD_VS_LINES = Object.freeze({
   kiki: {
     easy: { e: 'happy', t: 'のんびりいきまつね。大技はちょっとだけ♪' },
     normal: { e: 'happy', t: 'じっくりためて、大きいのを当てまつ！' },
-    hard: { e: 'excited', t: 'ガッツ、たっぷりためてきまちた。どっかんいきまつよ(˘ω˘)9' },
-    expert: { e: 'excited', t: '全部の弾から大技を集めまちた。覚悟してくだちゃい！' },
+    hard: { e: 'excited', t: 'ガッツ、たっぷりためてきました。どっかんいきまつよ(˘ω˘)9' },
+    expert: { e: 'excited', t: '全部の弾から大技を集めました。覚悟してください！' },
     master: { e: 'wink', t: 'いちばん強いききで、《お相手》しまつね。' },
   },
   kyuko: {

@@ -629,6 +629,7 @@ function PickHeroAllyScreen({
         // 練習中は上にみゅあの帯が出るので、その高さぶん下げて名前と重ならないようにする
         paddingTop: battleTutorial?'calc(4.25rem + env(safe-area-inset-top))':undefined,
         detailOpts: {
+  perSlotApt: isTacticsMode(runMode),
   // 一覧カードと同じ allyJoinPreview を通す。以前はここだけ plusStats をそのまま足していたため、
   // ULTIMATE(累計ターンで加算が下がる)では詳細の数値と実際に増える量が食い違っていた
   // ★タクティクスは「その子の素のステータスがそのまま盤面へ入る」ので、
@@ -735,7 +736,7 @@ function PickProAlliesScreen({
           </div>
           <button onClick={()=>setProEditingAllyIndex(null)} className="shrink-0 w-full min-h-[48px] rounded-2xl bg-slate-800 text-slate-300 font-black text-sm mb-1">変更せず戻る</button>
         </>}
-        {proAllyDetail&&renderMonsterDetailModal({mon:proAllyDetail,onClose:()=>setProAllyDetail(null),accent:'pink',zIndex:31000,label:`${proAllyDetail.name}のベースモン詳細`,footer:<button onClick={()=>setProAllyDetail(null)} className="w-full min-h-[48px] bg-slate-800 text-slate-300 rounded-2xl font-black text-sm active:scale-95">閉じる</button>})}
+        {proAllyDetail&&renderMonsterDetailModal({mon:proAllyDetail,detailOpts:{perSlotApt:isTacticsMode(runMode)},onClose:()=>setProAllyDetail(null),accent:'pink',zIndex:31000,label:`${proAllyDetail.name}のベースモン詳細`,footer:<button onClick={()=>setProAllyDetail(null)} className="w-full min-h-[48px] bg-slate-800 text-slate-300 rounded-2xl font-black text-sm active:scale-95">閉じる</button>})}
       </div>
     </div>);
   

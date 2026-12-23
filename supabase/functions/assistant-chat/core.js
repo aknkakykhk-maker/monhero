@@ -430,14 +430,18 @@ export const normalizeCallFields = (j, ctx) => {
   return { call: { action, value, from }, nick: { action: nickAction, value: nick }, tasteHint };
 };
 
-const parseReply = (response, ctx = null) => {
+// ききは「です→でつ」「ます→まつ」を必ず守る(2026-12-22 社長「です、ますは絶対にでつ、まつになるよ」)。AI が崩し忘れてもここでそろえる。
+// 「」『』の中(ほかの人の言葉・題)は変えない
+export const kikiVoice = (t) => String(t || '').replace(/「[^」]*」|『[^』]*』|です|(?<=[いきしちにひみりえけせてねべめれげぜじびぎ見来寝出経得着似居煮診観])ます(?!ぐ)/g, (m) => (m === 'です' ? 'でつ' : m === 'ます' ? 'まつ' : m));
+const parseReply = (response, ctx = null, assistantId = '') => {
   if (!response || response.stop_reason === 'refusal') return null;
   const text = (response.content || []).filter(b => b && b.type === 'text').map(b => b.text).join('');
   if (!text) return null;
   try {
     const j = JSON.parse(text);
-    const reply = str(j.reply, MAX_REPLY_CHARS).trim();
+    let reply = str(j.reply, MAX_REPLY_CHARS).trim();
     if (!reply) return null;
+    if (assistantId === 'kiki') reply = kikiVoice(reply);
     return {
       reply,
       expression: EXPRESSIONS.includes(j.expression) ? j.expression : 'normal',
@@ -500,7 +504,7 @@ export const handleChat = async ({ body, digest, client, take, refund, log = () 
   } catch (e) {
     log({ event: 'api_error', status: e && e.status ? e.status : null, name: e && e.name ? e.name : null });
   }
-  const parsed = parseReply(response, req.ctx);
+  const parsed = parseReply(response, req.ctx, req.assistantId);
   if (response && response.usage) {
     const u = response.usage;
     // 選んだヘルプの項目は id だけ(会話の本文ではない)。答えのもとが合っていたかを後から見るため
@@ -649,6 +653,7 @@ export const handleDailyLines = async ({ body, digest, client, take, refund, log
   if (response && response.stop_reason !== 'refusal') {
     const text = (response.content || []).filter(b => b && b.type === 'text').map(b => b.text).join('');
     try { lines = validateDailyLines(JSON.parse(text).lines, scenes, stats, ctx); } catch { lines = null; }
+    if (lines && assistantId === 'kiki') Object.values(lines).forEach((list) => list.forEach((l) => { l.t = kikiVoice(l.t); }));
   }
   const count = lines ? Object.values(lines).reduce((n, l) => n + l.length, 0) : 0;
   if (response && response.usage) {
@@ -773,7 +778,7 @@ export const validatePeerTalks = (talks, pairs, stats) => {
       if (DAILY_BANNED.test(t) || PEER_BANNED_WORDS.test(t) || looksPersonal(t)) { ok = false; break; }
       if (/子たち/.test(t)) { ok = false; break; }
       if (numbersIn(t).some(n => !allowed.has(n))) { ok = false; break; }
-      lines.push({ who: l.who, e: l.e, t });
+      lines.push({ who: l.who, e: l.e, t: l.who === 'kiki' ? kikiVoice(t) : t });
     }
     if (!ok || lines.length < PEER_LINE_MIN || new Set(lines.map(l => l.who)).size < 2) continue;
     out.push({ pair: [pair.a, pair.b], lines });
@@ -860,7 +865,7 @@ export const FRIEND_RULES_TEXT = [
   '',
   '助手ごとに必ず守ること(人柄より先に守る):',
   '- みゅあ: 一人称「あたし」。「じゃん」は必ず「ぢゃん」、「まじ」は必ず「まぢ」と書く。語尾をのばす(「〜よー」「〜しー」)・「〜のとこ」「こっから」・提案は短く軽く。絵文字は1行に1つまで。',
-  '- きき: 一人称「私」。基本敬語(です・ます・ときどき「でつ」「まつ」・♪)。タメ口(だよ・だね・してよ・じゃん)にしない。',
+  '- きき: 一人称「私」。基本敬語。「です」は必ず「でつ」、「ます」は必ず「まつ」と書く(「まちた」「くだちゃい」などの赤ちゃん言葉にはしない)。短めに言い切り、文の終わりに顔文字が多い。タメ口(だよ・だね・してよ・じゃん)にしない。',
   '- ももすけ: 一人称「もも」(「私」「あたし」と言わない)。生意気かわいいアイドル。「！！」「w」「♡」。からかっても最後はほめる。',
   '- ドラ: 一人称「おで」。「〜だな」「〜からな」「えへへ」。関西弁にしない(ほんま・やで・〜っとる・〜やろ？・あかん・〜へん・ええな は使わない。行の終わりに「草」「くさ」を付けない。「やろう」「撮る」はよい)。冗談はほのめかしまで。',
   '- あつ: 一人称「俺」。短く言い切る。文の最後は「。」にせず、必ず「笑」か記号(！？…)か顔文字で終える。敬語は使わない。自分で「リーダー」と言わない。',
@@ -935,6 +940,7 @@ export const friendLineTone = (who, t) => {
   if (who === 'dra' && FRIEND_DRA_KANSAI.test(x)) return null;
   if (who === 'kiki' && /(だよ|だね|してよ|じゃん)([。！!？?♪]|$)/.test(x)) return null;
   if (who === 'momosuke' && /^(私|あたし)|[、。](私|あたし)は/.test(x)) return null;
+  if (who === 'kiki') x = kikiVoice(x);
   return x;
 };
 // 作った場面を確かめる。崩れたものは捨てる(残りだけ返す)。数字は1つも使わせない(作り話の数字を出さない)

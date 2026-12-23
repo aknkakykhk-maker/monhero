@@ -175,7 +175,9 @@ const measureHead = (wide) => {
       // iPhone の切り欠き(上 59px・ホームバー 34px)を入れて測る。本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
       //   端末を横に持ったとき(yoko)は、切り欠きが左右・ホームバーが下に来て、上は0(実機と同じ向きで入れる)
       const sa = w > h ? { top: 0, bottom: 21, left: 47, right: 47 } : { top: 59, bottom: 34, left: 0, right: 0 };
-      if (!(await setSafeArea(page.context(), page, sa))) throw new Error('このブラウザは切り欠きをまねられません');
+      // 今の見た目は、これまでどおり変数 --mh-safe-* で差し替えて測る(余白が2回入る直しは別の PR。入る時に本物の切り欠きへそろえる)
+      if (!REFRESH) await page.addInitScript((land) => { document.addEventListener('DOMContentLoaded', () => { const r = document.documentElement.style; const v = land ? { top: '0px', bottom: '21px', left: '47px', right: '47px' } : { top: '59px', bottom: '34px', left: '0px', right: '0px' }; Object.entries(v).forEach(([k, x]) => r.setProperty(`--mh-safe-${k}`, x)); }); }, w > h);
+      else if (!(await setSafeArea(page.context(), page, sa))) throw new Error('このブラウザは切り欠きをまねられません');
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
       // 偽の Realtime。本物は自分の送った知らせも返す(self:true)ので、ここでも返す(返さないと部屋主が自分の「ライブ開始」を受け取れず、演奏が始まらない)
       await page.addInitScript(() => { class FakeWS { constructor() { this.readyState = 0; this.topic = null; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen({}); }, 0); } deliver(obj) { const data = JSON.stringify(obj); setTimeout(() => { if (this.readyState === 1 && this.onmessage) this.onmessage({ data }); }, 0); } send(raw) { let m = null; try { m = JSON.parse(raw); } catch (_) { return; } if (m.event === 'phx_join') { this.topic = m.topic; this.deliver({ topic: m.topic, event: 'phx_reply', ref: m.ref, payload: { status: 'ok', response: {} } }); return; } if (m.event !== 'broadcast') return; this.deliver({ topic: this.topic, event: 'broadcast', payload: { type: 'broadcast', event: 'msg', payload: m.payload && m.payload.payload } }); } close() { this.readyState = 3; setTimeout(() => this.onclose && this.onclose({}), 0); } } window.WebSocket = FakeWS; });
