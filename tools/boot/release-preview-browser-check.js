@@ -82,6 +82,8 @@ const same = (a, b) => { const d = [...diff(a.local, b.local), ...diff(a.session
   try {
     await prepareVeteran(s);
     await context.addInitScript(spy);
+    // 本物の Supabase へは何も届けない: 書き込みはここで断ち(数えるのは上の request)、読み込みは共通の部品の偽のサーバーへ渡す
+    await context.route(/\.supabase\.co\//, (route) => (/^(GET|HEAD)$/.test(route.request().method()) ? route.fallback() : route.fulfill({ status: 400, contentType: 'application/json', body: '{}' })));
     // 自動操作のブラウザでは、ゲームが自分で書き込みを止める。人の端末と同じにして、確認用の側だけで止まるかを見る(通信はどれも偽のサーバーへ行く)
     await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false, configurable: true }));
     await s.boot();
@@ -148,7 +150,7 @@ const same = (a, b) => { const d = [...diff(a.local, b.local), ...diff(a.session
         const now = await mine(), ch = diff(was, now), leak = same(before, await all(page));
         ok(`② ${name}をすると、写しの中の保存は変わる`, !!done && ch.some((k) => want.test(k)), why || `${done ? '' : '途中で止まった・'}${ch.length} 件: ${ch.filter((k) => want.test(k)).concat(ch.filter((k) => !want.test(k))).slice(0, 5).join(' ')}`);
         ok(`③ ${name}のあと、端末の保存は入れる前と同じ`, leak.length === 0 && await isOn(page), leak.slice(0, 6).join(' '));
-        if (!(await home())) console.log(`  (${name}のあと HOME へ戻れない)`);
+        if (name !== 'モンサクの育成' && !(await home())) console.log(`  (${name}のあと HOME へ戻れない)`); // 育成は最後なので戻らない
       };
       const clickSel = (sel) => page.evaluate((q) => { const b = [...document.querySelectorAll(q)].find((x) => !x.disabled && x.getClientRects().length); if (b) b.click(); return !!b; }, sel);
       await step('ギフトの受け取り', () => taps(/^ギフト/, /全て受け取る/), /^mh_(gold|gifts|owned_items)$/);
@@ -165,20 +167,21 @@ const same = (a, b) => { const d = [...diff(a.local, b.local), ...diff(a.session
         await page.waitForSelector('[data-rhythm-play-area]', { timeout: 40000 });
         return page.waitForSelector('[data-rhythm-result-scroll]', { timeout: 260000 }).then(() => true);
       }, /rhythm/);
-      await step('モンサクの育成', async () => { // 始めてから、1回トレーニングをする(手順は tools/success/success-shoot.js の begin・birthSkip・introNext・train・go と同じ)
+      await step('モンサクの育成', async () => { // 始めて、できる所まで進める(手順は tools/success/success-shoot.js の begin・birthSkip・introNext・train・go と同じ)
         await scene('monsuc-new');
         const press = (train) => page.evaluate((t) => {
           const seen = (e) => e && !e.disabled && e.getClientRects().length;
           for (const q of ['[data-msx-birth-next]', '[data-msx-birth-skip]', '[data-msx-intro-next]']) { const b = document.querySelector(q); if (seen(b)) { b.click(); return q; } }
-          const list = [...document.querySelectorAll('button')].filter(seen);
-          for (const re of [/閉じる ?▶/, /育成を(始|はじ)める/, /編にする ?▶$/, /^次へ ?▶?$/, ...(t ? [/^(💪 )?トレーニング/, /(をする|\S ▶)$/] : [])]) { const b = list.find((x) => re.test((x.innerText || '').replace(/\s+/g, ' ').trim())); if (b) { b.click(); return String(re); } }
+          const list = [...document.querySelectorAll('button')].filter(seen).reverse(); // 決めるボタンは画面のいちばん下(「◯◯ ▶」)
+          for (const re of [/閉じる ?▶/, /育成を(始|はじ)める/, ...(t ? [/^(💪 )?トレーニング/] : []), /\S ?▶$/]) { const b = list.find((x) => re.test((x.innerText || '').replace(/\s+/g, ' ').trim())); if (b) { b.click(); return String(re); } }
           return '';
         }, train);
-        const run = () => page.evaluate(() => localStorage.getItem('mh_monsuc_run_v1'));
-        for (let i = 0; i < 50 && !(await run()); i++) { if (!(await press(false))) await page.mouse.click(120, 100); await s.wait(700); }
-        const first = await run(); if (!first) return false;
-        for (let i = 0; i < 40 && (await run()) === first; i++) { if (!(await press(true))) await page.mouse.click(120, 100); await s.wait(800); }
-        return (await run()) !== first;
+        const turn = () => page.evaluate(() => { const x = JSON.parse(localStorage.getItem('mh_monsuc_run_v1') || 'null'); return x && x.s ? Number(x.s.turn) : -1; });
+        for (let i = 0; i < 50 && (await turn()) < 0; i++) { if (!(await press(false))) await page.mouse.click(120, 100); await s.wait(700); }
+        const first = await turn(); if (first < 0) return false;
+        for (let i = 0; i < 25 && (await turn()) === first; i++) { if (!(await press(true))) await page.mouse.click(120, 100); await s.wait(800); }
+        console.log(`  (育成が始まった。進んだターン: ${(await turn()) - first})`); // 出来事の選び方で進まない回があるので、ターンは合否にしない
+        return true;
       }, /^mh_monsuc_run_v1$/);
     }
     const end = await all(page);
@@ -216,6 +219,7 @@ const same = (a, b) => { const d = [...diff(a.local, b.local), ...diff(a.session
     const crashAfter = await next.evaluate(() => window.__T.start);
     ok('⑤ 途中で落ちても、端末の保存は入れる前と同じ', diff(crashBefore, crashAfter).length === 0, diff(crashBefore, crashAfter).join(' ')); await title(next);
     ok('⑤ 次に開くと、ふつうの状態', !(await isOn(next)));
+    await next.close(); // ふつうの画面の書き込みを、下の見比べに混ぜない
 
     // ⑦ 包めない口がある端末のまね(保存の口・通信の口)
     for (const [name, brk] of [['保存', () => { if (sessionStorage.getItem('mh_release_preview_once')) Object.defineProperty(Storage.prototype, 'setItem', { value: Storage.prototype.setItem, configurable: false, writable: false }); }],
@@ -226,6 +230,15 @@ const same = (a, b) => { const d = [...diff(a.local, b.local), ...diff(a.session
       for (let i = 0; i < 100 && loads < 1; i++) await p.waitForTimeout(100); await p.waitForTimeout(1500); await title(p);
       ok(`⑦ ${name}の口を包めない端末では、確認用にならず、試し書きも残らない`, !(await isOn(p)) && !('mh_release_preview_probe' in await p.evaluate(() => window.__T.local())), `前後で違う: ${diff(was, await p.evaluate(() => window.__T.start)).join(' ') || 'なし'}`);
       await p.close();
+    }
+    { // 入口(window.localStorage・indexedDB)を差し替えられない端末のまね。口の中身の側で止まり、確認用になる
+      const p = await context.newPage(); listen(p);
+      await p.addInitScript(() => { if (!sessionStorage.getItem('mh_release_preview_once')) return; for (const k of ['localStorage', 'sessionStorage', 'indexedDB']) { const v = window[k]; Object.defineProperty(window, k, { get: () => v, configurable: false }); } });
+      await p.goto(url); await title(p); let loads = 0; p.on('load', () => loads++);
+      await p.evaluate((f) => { sessionStorage.setItem(f, JSON.stringify({ at: Date.now() })); location.reload(); }, FLAG);
+      for (let i = 0; i < 300 && loads < 1; i++) await p.waitForTimeout(100); await title(p);
+      const was = await all(p); await p.evaluate(() => { localStorage.setItem('mh_gold', '1'); sessionStorage.setItem('mhx', '1'); try { indexedDB.open('mhx'); } catch (e) {} }); await p.waitForTimeout(6000);
+      const leak = same(was, await all(p)); ok('⑦ 入口を差し替えられない端末でも、確認用になり、端末の保存は変わらない', (await isOn(p)) && leak.length === 0, leak.join(' ')); await p.close();
     }
     ok('実行時エラーが出ていない', errors.length === 0, [...new Set(errors)].slice(0, 3).join(' / '));
   } catch (e) { ok('最後まで進めた', false, String(e.stack || e).slice(0, 600)); }

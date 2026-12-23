@@ -34,6 +34,8 @@
   try { order = JSON.parse(order); } catch (e) { order = null; }
   if (!order || !(Math.abs(Date.now() - order.at) < 60000)) return; // 開き直しの途中で閉じられた時の残り
   var end = function () { w.location.reload(); };
+  // 入口(window.xxx)の差し替え。できない端末でも、口の中身(prototype)の側で止めてあるので、できたかどうかだけ返す
+  var hide = function (key, get) { try { Object.defineProperty(w, key, { get: get, configurable: true }); } catch (e) {} return w[key] === get(); };
   var must = function (ok, what) { if (!ok) throw new Error('release-preview: ' + what); };
   var put = function (obj, key, value) { Object.defineProperty(obj, key, { value: value, configurable: true, writable: true }); must(obj[key] === value, key); };
   var refuse = function () { return Promise.reject(new TypeError('Failed to fetch')); };
@@ -72,14 +74,15 @@
     };
     // NAMES は写しの持ち物として列挙されないように、列挙できない形にしておく(Proxy の決まり)
     var fakeLocal = fake(local), fakeSession = fake(session);
-    Object.defineProperty(w, 'localStorage', { get: function () { return fakeLocal; }, configurable: true });
-    Object.defineProperty(w, 'sessionStorage', { get: function () { return fakeSession; }, configurable: true });
+    hide('localStorage', function () { return fakeLocal; });
+    hide('sessionStorage', function () { return fakeSession; });
     // ほかの画面で進んだ知らせは、この写しには関係が無い
     w.addEventListener('storage', function (e) { e.stopImmediatePropagation(); }, true);
 
     // ---- そのほかの保存 ----
     if (w.IDBFactory) ['open', 'deleteDatabase'].forEach(function (n) { put(w.IDBFactory.prototype, n, function () { throw new Error('release-preview'); }); });
-    Object.defineProperty(w, 'indexedDB', { get: function () { return undefined; }, configurable: true });
+    // 隠せない端末では、裏で動く処理(Worker)も止める(Worker の中の IndexedDB は、ここからは包めない)
+    if (!hide('indexedDB', function () { return undefined; })) put(w, 'Worker', function () { throw new Error('release-preview'); });
     if (w.CacheStorage) {
       var cOpen = w.CacheStorage.prototype.open, cHas = w.CacheStorage.prototype.has;
       put(w.CacheStorage.prototype, 'open', function (n) { var self = this; return cHas.call(self, n).then(function (y) { return y ? cOpen.call(self, n) : refuse(); }); }); // 無い置き場を作らない
@@ -123,7 +126,8 @@
     // ---- 包めたかを、本物の口で確かめる ----
     w.localStorage.setItem(PROBE, '1'); SP.setItem.call(realLocal, PROBE, '1');
     must(nGet.call(realLocal, PROBE) === null, 'localStorage');
-    must(w.localStorage.getItem(PROBE) === '1' && !w.indexedDB && w.fetch === guard, 'guard');
+    must(w.localStorage.getItem(PROBE) === '1' && w.fetch === guard, 'guard');
+    if (w.indexedDB) { var opened = true; try { w.indexedDB.open(PROBE); } catch (e) { opened = false; } must(!opened, 'indexedDB'); }
     local.delete(PROBE);
   } catch (e) {
     try { if (realLocal && nGet.call(realLocal, PROBE) !== null) nRemove.call(realLocal, PROBE); } catch (_) {}
