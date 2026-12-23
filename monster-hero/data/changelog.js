@@ -40,12 +40,42 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-23 15:08", type:'update', group:'rhythm', title:'HELL のレベルを見直しました', status:'new',
+    items:[
+      'みなさんが遊んだ記録をもとに、HELL のレベルを実際の手ごたえに近づけました。',
+      '同じ手で空中と地上を行き来する曲は高く、ノーツが多くても行き来の少ない曲は低くなっています。',
+      '上がった曲の例：「Evans」51→69 ／「Sheriruth」51→66 ／「Grievous Lady」64→76',
+      '下がった曲の例：「全部必殺技でつ( `･ω･)」75→55 ／「メガロバニア サンズ戦」74→55 ／「ヒューマノイド」75→58',
+      '「DEINOS PHAINEIN」は Lv.93 で、いちばん難しい曲になりました。',
+      'HARD の5曲と MASTER の1曲も見直しました。',
+      '譜面・スコア・ランキングは変わりません。',
+    ],
+  },
+  {
+    date: "2026-12-23 14:04", type:'fix', group:'battle', status:'new',
+    title:'タクティクスバトルで、敵の移動の予告が助手の案内に隠れないようになりました',
+    items:[
+      'EXスキルの案内が出ているとき、「このあと◯距離へ」の予告が案内の裏に隠れることがありました。',
+      'スマホを縦に持つ画面では、案内のすぐ上に予告が出ます。',
+    ],
+  },
+  {
     date: "2026-12-23 11:20", type:'fix', group:'success', status:'new',
     title:'モンヒロサクセスの引退とランキングで、字の並びがそろいました',
     items:[
       '引退でアシスト効果を選ぶ画面の右上に、字の無い丸い札が出ていました。出ないようになりました。',
       '同じ画面の下の説明で、「効く」だけが次の行に落ちていたのを直しました。',
       '総合力ランキングの詳しい画面で、幅の狭い端末だと評価の字や血統の名前が途中で折れていました。まとまって読めるようになりました。',
+    ],
+  },
+  {
+    date: "2026-12-23 09:50", type:'update', group:'novel', title:'見た結末を、初めから通しで見られるように', status:'new', helpId:'casebook',
+    items:[
+      '「綴じた結末」で見た頁を押すと、「初めから通しで見る」を選べます。お話の初めから、その結末まで続けて見られます。',
+      '推理の答えと選択は、その結末へ続く物が光り、少し待つと自動で進みます。光った物を自分で選んで先へ進むこともできます。',
+      '右上の章の名前を押すと、その結末までに通る章へ飛べます。',
+      '途中でやめても、次は続きから見られます。読んでいた場所・分岐図・推理の記録は変わりません。',
+      '小さい画面で、結末の頁の題や上の方が切れていたのも直しました。',
     ],
   },
   {
@@ -134,15 +164,15 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 00:48", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-23 00:48", seenAliases:['content-1b5cni2'], type:'content', group:'rhythm', status:'new',
     title:'新曲「Beyond the Falling Sky」を追加しました',
     image:'images/song-art/beyond-the-falling-sky.jpg?v=6e4c6cd9203c',
     items:[
       'モンヒロビートに「Beyond the Falling Sky」を追加しました。フル版（5分40秒）と short ver.（1分49秒）があり、曲選びで切り替えて遊べます。',
       '静かな始まりから少しずつ速さを増していく曲です。CHAIN SLIDEも流れてきます。',
-      'フル版のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.19 ／ EXPERT Lv.26 ／ MASTER Lv.32 ／ HELL Lv.40 です。',
+      'フル版のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.19 ／ EXPERT Lv.26 ／ MASTER Lv.32 ／ HELL Lv.38 です。',
       'フル版のノーツ数は 647 ／ 745 ／ 1018 ／ 1236 ／ 1406 ／ 1377 です。',
-      'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.18 ／ EXPERT Lv.25 ／ MASTER Lv.33 ／ HELL Lv.41 です。',
+      'short ver. のレベルは EASY Lv.8 ／ NORMAL Lv.11 ／ HARD Lv.18 ／ EXPERT Lv.25 ／ MASTER Lv.33 ／ HELL Lv.39 です。',
       'short ver. のノーツ数は 206 ／ 240 ／ 325 ／ 392 ／ 440 ／ 432 です。',
       '曲選びかビートP交換所の「曲」から、ビートP500で購入できます。1回の購入で両方遊べます。',
     ],
