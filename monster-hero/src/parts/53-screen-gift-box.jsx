@@ -85,9 +85,13 @@ function RefreshGiftBoxScreen({ now, shown, history, claimable, giftTab, onSelec
   );
 }
 // ログインボーナス7日の一覧(ギフトから開く窓と、起動時の窓の両方で同じ物)。石の道を1日ずつ進む形。決まりは .rfb-days
-const RefreshLoginBonusDays = ({ todayDay }) => (
+const RefreshLoginBonusDays = ({ todayDay }) => {
+  // 背の低い画面では一覧が縮む。今日の段が見える所から始める
+  const box = useRef(null);
+  useEffect(() => { const el = box.current, row = el && el.querySelector('[data-login-bonus-phase="today"]'); if (row) el.scrollTop += row.getBoundingClientRect().top - el.getBoundingClientRect().top - Math.max(0, (el.clientHeight - row.offsetHeight) / 2); }, [todayDay]);
+  return (
   <div className="text-left" data-login-bonus-days aria-label="7日間のログインボーナス">
-    <div className="rfb-daybox mh-scroll"><div className="rfb-days">
+    <div ref={box} className="rfb-daybox mh-scroll"><div className="rfb-days">
       {LOGIN_BONUS_REWARDS.map((rewards, idx) => {
         const day = idx + 1, phase = day < todayDay ? 'done' : day === todayDay ? 'today' : 'next';
         return <div key={day} data-login-bonus-day={day} data-login-bonus-phase={phase}>
@@ -98,4 +102,5 @@ const RefreshLoginBonusDays = ({ todayDay }) => (
     </div></div>
     <p className="mt-1.5 text-[11px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('7日目の次は1日目に戻ります')}</p>
   </div>
-);
+  );
+};
