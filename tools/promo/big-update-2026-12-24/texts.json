@@ -35,32 +35,14 @@
   "s": "育成の庭が、四季で変わる",
   "size": 100
  },
- "a1": {
-  "h": "ソラシド",
-  "s": "モンヒロサクセスの新しい助手",
-  "size": 150,
-  "ssize": 52
- },
- "a2": {
-  "h": "きゅうこ",
-  "s": "モンヒロサクセスの新しい助手",
-  "size": 150,
-  "ssize": 52
- },
- "a3": {
-  "h": "えるびん",
-  "s": "モンヒロサクセスの新しい助手",
-  "size": 150,
-  "ssize": 52
- },
  "p1": {
-  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:88px'>みんなの予定表</div><div class='g sg' style='font-size:40px;margin-top:8px'>来てほしい仲間を、日を決めて呼ぶ</div></div>"
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:42px;color:#ffd98a'>新しい助手　ソラシド</div><div class='h sh' style='font-size:88px;margin-top:4px'>みんなの予定表</div><div class='g sg' style='font-size:42px;margin-top:8px'>決めた日に、呼んだ仲間が来てくれる</div></div>"
  },
  "p2": {
-  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:96px'>先読み</div><div class='g sg' style='font-size:40px;margin-top:8px'>3ターン先までの集まりが見える</div></div>"
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:42px;color:#ffd98a'>新しい助手　きゅうこ</div><div class='h sh' style='font-size:92px;margin-top:4px'>先読み</div><div class='g sg' style='font-size:42px;margin-top:8px'>3ターン先まで、仲間の集まりが見える</div></div>"
  },
  "p3": {
-  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:96px'>恩返し</div><div class='g sg' style='font-size:40px;margin-top:8px'>助けた仲間が、ついてきてくれる</div></div>"
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:42px;color:#ffd98a'>新しい助手　えるびん</div><div class='h sh' style='font-size:92px;margin-top:4px'>恩返し</div><div class='g sg' style='font-size:42px;margin-top:8px'>助けた仲間が、次に来てくれる</div></div>"
  },
  "fuse": {
   "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:88px'>合体を、新しい演出で</div></div>"
@@ -147,5 +129,11 @@
  "both": {
   "h": "横画面でも、縦画面でも。",
   "size": 72
+ },
+ "sel": {
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:42px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:84px;margin-top:4px'>育成の助手を、選べる</div><div class='g sg' style='font-size:42px;margin-top:8px'>いっしょに、モンスターを育てる</div></div>"
+ },
+ "new3": {
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:42px;color:#ffd98a'>モンヒロサクセスの</div><div class='h sh' style='font-size:104px;margin-top:4px'>新しい助手が、3人</div></div>"
  }
 }

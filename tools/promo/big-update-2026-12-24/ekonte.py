@@ -26,10 +26,10 @@ def build(bout):
     shot(v(20), 'mo2/start', .2, tr='disc', trd=.4, zoom=(1.0, 1.04))
     for i, d in enumerate(('mo2/garden-mua10', 'mo/garden-kyuko', 'mo2/garden-mua16')): shot(v(21, 2 + i * 4 - (i > 1) * 1), d, .4, tr=('zoomin', 'dissolve', 'dissolve')[i], trd=.35, **FW)
     text(v(21, 2) + .15, 10 * BEAT - .2, 'garden', 66, 'open')
-    cut = dict(bg='wood', cut=(22, 436, 1058, 1096), cw=1000, cy=800)
-    for i, (who, p, st) in enumerate((('sorashido', .5, 2.35), ('kyuko', 3.0, 2.55), ('erubin', 5.4, 1.65))):
-        a = v(24, i * 14); shot(a, 'mo2/picks', p, tr=('up', 'slash', 'left')[i], **cut); text(a + .1, 5 * BEAT - .1, f'a{i + 1}', 330, ('stamp', 'side', 'open')[i])
-        shot(a + 5 * BEAT, f'mo/aid-{who}', st, tr=('zoomin', 'down', 'dissolve')[i], **FW); text(a + 5 * BEAT + .12, 9 * BEAT - .15, f'p{i + 1}', 24, ('wipe', 'rise', 'fade')[i])
+    # 助手: まず「選べる」を見せる(前からいる みゅあ・あつ・きき → 新しい3人) → 1人ずつの特別な力
+    shot(v(24), 'mo2/tour', .2, tr='up', bg='wood', cut=(0, 190, 1080, 1110), cw=1040, cy=560); text(v(24) + .1, 8 * BEAT - .12, 'sel', 190, 'wipe'); text(v(24, 8) + .03, 7 * BEAT - .06, 'new3', 230, 'stamp')
+    for i, (who, st) in enumerate((('sorashido', 2.35), ('kyuko', 2.75), ('erubin', 1.7))):
+        a = v(24, 15 + i * 9); shot(a, f'mo/aid-{who}', st, tr=('slash', 'left', 'down')[i], **FW); text(a + .08, 9 * BEAT - .12, f'p{i + 1}', 20, ('open', 'side', 'rise')[i])
     shot(v(34, 2), 'mo2/fuse', .3, tr='flash', trd=.35); text(v(34, 2) + .5, 3.2, 'fuse', 1450, 'rise')
     if bout:
         # 39–47 差し替え: 試合の新しい技
