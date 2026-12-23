@@ -1,5 +1,5 @@
 listen:zenbu_hissatsuwaza | mua excited 1:31からいちばん強いの！ 最後まで全開で駆け抜けるやつなのー♪
-listen:zenbu_hissatsuwaza | kiki normal 1:03の静かなところで1回ひと息つけるでつ。そこからまた全力でつ
+listen:zenbu_hissatsuwaza | kiki normal 1:03の静かなところで1回ひと息つけまつ。そこからまた全力でつ
 listen:zenbu_hissatsuwaza | momosuke excited サビは1:31から最後までだよ♡ ずっと最高潮で止まらないよ♡
 listen:zenbu_hissatsuwaza | dra happy BPM193の全力疾走だな。2分足らずで一気に突っ切るぞ
 listen:zenbu_hissatsuwaza | atsu happy 1:45でもう1回いちばん強くなって、そのまま締めるのいいね笑

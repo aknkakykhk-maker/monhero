@@ -28,6 +28,8 @@ const LIST = [
   // モンサクの入口の部屋に立つみゅあ(高さ 170px ほどで出す)
   { src: 'images/assistant/fullbody-view/mua__happy.webp', max: 640, where: 'モンサクの入口の部屋に立つみゅあ(高さ 170px ほど)' },
   { src: 'images/enemies/santa-black.png', max: 480, where: 'HOME のレイドボスの札(約 90×120 で出す)' },
+  // 店に並ぶアイコンのうち、原本が 1200px を超える2枚(2026-12-22 全画面の一新。店の棚で 62px で出す)
+  ...['kiki', 'poltz'].map((n) => ({ src: `images/breeder-icons/${n}.PNG`, max: 384, where: 'マーケットのアイコンの札(新しい見た目)' })),
   { src: 'images/enemies/santa-red.png', max: 480, where: 'HOME のレイドボスの札(倒したあと)' },
   // 56px の枠 × 画素3倍 = 168px
   ...['kawazumo', 'metalner', 'inari', 'koinobori', 'delpiero', 'dokudoku', 'lamia', 'nyarlathotep', 'splatter']
