@@ -2,6 +2,7 @@
 // 試合の新しい画面を本当の速さで流して、技の音が絵の時刻に鳴るかを確かめる(音の部品 56-monsuc-bout-se.jsx と本物の Audio_ を使う)
 //   node tools/success/bout-fx/bout-se-play.js [--sp Ham:Tiger] [--from 0] [--sec 40] [--mute] [--out 記録.json]
 //     --sp 味方:相手 = 2体の技を --from 番目から14ずつ、順に出す試合にする(無ければ見本の試合 bout-log.js)
+//     --draft = 作り込みの途中の子(MSX_FX_DRAFT_FAMS)も、新しい演出と音で出す
 //   出す物: 鳴った数・絵の時刻とのずれ(中央・95%・最大)・遅れて鳴らさなかった数・同時に鳴った数・解いた音の量・使った計算の時間
 'use strict'; const fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '../../..'), lib = require('../../battle/lib/tactics-battle-page'), opt = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 (async () => {
@@ -10,8 +11,8 @@
   await pg.route(/supabase\.co|googleapis/, (r) => r.abort()); await pg.goto(`http://localhost:${P}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => typeof MonsucArena === 'function' && typeof MonsucBoutSe === 'object' && typeof MsxBoutStage === 'function', null, { timeout: 60000 });
   for (const f of ['assistant-masmon-techs.js', 'assistant-masmon-battle.js']) if (!await pg.evaluate((f) => (/techs/.test(f) ? typeof ASSISTANT_MASMON_TECHS !== 'undefined' : !!window.ASSISTANT_MASMON_BATTLE), f)) await pg.addScriptTag({ url: `data/${f}` });
   await pg.addScriptTag({ path: path.join(__dirname, 'bout-log.js') });
-  const info = await pg.evaluate(async ([sp, from, mute]) => {
-    window.__MSX_BOUT = true; document.querySelector('#root').style.display = 'none'; const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#1a1530;overflow:hidden'; document.body.append(h);
+  const info = await pg.evaluate(async ([sp, from, mute, draft]) => {
+    window.__MSX_BOUT = true; if (draft) window.__MSX_BOUT_KEEP = true; document.querySelector('#root').style.display = 'none'; const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#1a1530;overflow:hidden'; document.body.append(h);
     window.__old = 0; { const f = SuccessSound.sfx; SuccessSound.sfx = (...x) => { window.__old++; return f(...x); }; const g = SuccessSound.seFile; SuccessSound.seFile = (...x) => { window.__old++; return g(...x); }; }
     await Audio_.setEnabled(!mute); const S = window.__S = { ask: [], ok: [], late: 0, peak: 0, q: [] }, org = SuccessSound.seFileHandle;
     // 部品は SuccessSound を名前で引くので、口を包んで数える
@@ -22,7 +23,7 @@
     const mem = (k, name, v) => ({ members: [{ species: k, name, lv: 30, stats: Object.fromEntries(window.ASSISTANT_MASMON_BATTLE.STAT_KEYS.map((x) => [x, v])) }] });
     ReactDOM.createRoot(h).render(React.createElement('div', { className: 'msx msc', 'data-msc-root': '', style: { position: 'absolute', inset: 0, overflow: 'hidden auto', color: '#fff', fontWeight: 700 } }, React.createElement('style', null, typeof MSC_CSS === 'string' ? MSC_CSS : ''), React.createElement(MonsucArena, { s: { id: 'x' }, info: { title: 'さざんか杯', star: 2, venue: 'cup', opp: {} }, input: { catalog: ASSISTANT_MASMON_TECHS }, watch: { r: { log, winner: 'A' }, teamA: mem(A, A, 520), teamB: mem(B, B, 430) }, onEnd() {} })));
     const need = MonsucBoutSe.on(); return { on: need, rows: log.length };
-  }, [opt('--sp'), +(opt('--from') || 0), process.argv.includes('--mute')]); console.log(JSON.stringify(info));
+  }, [opt('--sp'), +(opt('--from') || 0), process.argv.includes('--mute'), process.argv.includes('--draft')]); console.log(JSON.stringify(info));
   const cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable'); const met = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])), m0 = await met();
   await pg.waitForTimeout(1000 * +(opt('--sec') || 40));
   const r = await pg.evaluate(() => { const S = window.__S; return { ...S, now: performance.now(), live: MonsucBoutSe.live(), old: window.__old, ctx: typeof Tone !== 'undefined' && Tone.getContext ? Tone.getContext().state : '無い' }; }), med = (a, q) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))] : null;
