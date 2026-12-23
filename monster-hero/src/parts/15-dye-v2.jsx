@@ -159,31 +159,37 @@ const _smoothExactMaskAlphas = async (url, w, h, count, src, put, from = {}) => 
       return { at, near, sum };
     };
     const ax = axis(W, w), ay = axis(H, h), covered = new Uint32Array(w * h), acc = new Uint32Array(w * h), laid = new Uint32Array(w * h), below = new Uint32Array(w * h), lower = new Uint32Array(w * h), alpha = new Uint8ClampedArray(w * h);
-    const splat = (hit, out) => {
-      for (let y = 0; y < H; y++) {
-        const o0 = ay.at[y] * w, wy = ay.near[y];
-        for (let x = 0, i = y * W; x < W; x++, i++) {
-          if (!hit(L[i])) continue;
-          const o = o0 + ax.at[x], wx = ax.near[x];
-          out[o] += wx * wy;
-          if (wx < 16) out[o + 1] += (16 - wx) * wy;
-          if (wy < 16) { out[o + w] += wx * (16 - wy); if (wx < 16) out[o + w + 1] += (16 - wx) * (16 - wy); }
-        }
+    // 部位ごとに画素の番号を並べておき、その部位の画素だけをなぞる(部位の数だけマスク全体をなぞると、最初の1回が部位3つの子の2倍かかった・2026-12-23)
+    const start = new Uint32Array(count + 1);
+    for (let i = 0; i < L.length; i++) if (L[i] >= 0) start[L[i] + 1]++;
+    for (let r = 0; r < count; r++) start[r + 1] += start[r];
+    const order = new Uint32Array(start[count]), fill = start.slice();
+    for (let i = 0; i < L.length; i++) if (L[i] >= 0) order[fill[L[i]]++] = i;
+    const splat = (r, out) => {
+      for (let j = start[r], end = start[r + 1]; j < end; j++) {
+        const i = order[j], y = (i / W) | 0, x = i - y * W;
+        const o = ay.at[y] * w + ax.at[x], wy = ay.near[y], wx = ax.near[x];
+        out[o] += wx * wy;
+        if (wx < 16) out[o + 1] += (16 - wx) * wy;
+        if (wy < 16) { out[o + w] += wx * (16 - wy); if (wx < 16) out[o + w + 1] += (16 - wx) * (16 - wy); }
       }
     };
-    splat((r) => r >= 0, covered);
+    for (let r = 0; r < count; r++) splat(r, covered);
     for (let k = 0; k < count; k++) {
       if (k) for (let i = 0; i < lower.length; i++) lower[i] += acc[i]; // 先に塗った部位の割合の合計
       acc.fill(0);
-      splat((r) => r === k, acc);
+      splat(k, acc);
       const root = (r) => (from[r] === undefined ? r : from[r]);
       const kin = Array.from({ length: count }, (_, r) => r > k && root(r) === root(k));
       const under = kin.some(Boolean);
-      if (under) { laid.set(acc); splat((r) => r >= 0 && kin[r], laid); }
+      if (under) { laid.set(acc); kin.forEach((on, r) => { if (on) splat(r, laid); }); }
       below.fill(0);
-      if (Array.from({ length: k }, (_, r) => r).some((r) => root(r) === root(k))) splat((r) => r >= 0 && r < k && root(r) === root(k), below);
-      for (let i = 0; i < alpha.length; i++) {
-        alpha[i] = 0;
+      for (let r = 0; r < k; r++) if (root(r) === root(k)) splat(r, below);
+      alpha.fill(0);
+      // 画素の番号は上の行から並ぶので、この部位のある行だけを見る(となりの1行ぶん広げる)
+      const none = start[k] === start[k + 1];
+      const from0 = none ? 0 : Math.max(0, ay.at[(order[start[k]] / W) | 0] - 1) * w, to0 = none ? 0 : Math.min(h, ay.at[(order[start[k + 1] - 1] / W) | 0] + 3) * w;
+      for (let i = from0; i < to0; i++) {
         // 下へ敷くのは、自分の画素のとなり1つ先まで(絵を引き伸ばして描いたときにも、すき間が出ないように)
         if (!(acc[i] || (under && (acc[i - 1] || acc[i + 1] || acc[i - w] || acc[i + w]))) || src[i * 4 + 3] < 20) continue;
         // 絵の外との境は、絵の透明度のほうでなめらかになっているので、染まる部位だけで割合を出す
