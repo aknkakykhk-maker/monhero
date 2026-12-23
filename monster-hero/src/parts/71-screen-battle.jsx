@@ -3170,7 +3170,7 @@ function BattleScreen({
             強化の札が増えて舞台が絵より低くなったときは、safe が上そろえへ戻してくれる
             (中央のままだと上へスクロールできず、頭の「!」や技名が読めなくなる)。
             safe を知らないブラウザは宣言ごと捨てるので、クラスの justify-start が残る */}
-        <main data-battle-stage className={`flex-1 relative flex flex-col items-center justify-start${tacticsNewLayout?' [container-type:size] pt-1':' pt-3'} [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-visible overflow-y-auto min-h-0`} style={{justifyContent:'safe center',...(enemyImageOnlyAttack||foeBoostNow?{overflow:'visible',zIndex:70}:{})}}>
+        <main data-battle-stage className={`flex-1 relative flex flex-col items-center justify-start${tacticsNewLayout?' [container-type:size] pt-1':' pt-3'} [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-hidden overflow-y-auto min-h-0`} style={{justifyContent:'safe center',...(enemyImageOnlyAttack||foeBoostNow?{overflow:'visible',zIndex:70}:{})}}>
           {/* 敵のまわりのボタンは左の1列にまとめる(2026-09-22 ユーザー指示
               「敵周りのボタンを整理したほうがいい。添付イメージ画像のように左にきれいに並べるなど」)。
               ★もとは左(ステータス・緊急)と右(解析・ログ・魂格効果)に分かれていて、敵の絵を両側から
