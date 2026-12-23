@@ -155,8 +155,20 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
  .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:23px!important}.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:27px!important}
  .mh-home-refresh .mh-home-masumon-layer{left:4%;right:14%;bottom:44%}
  .mh-home-refresh [data-home-raid-jack-wrap]{left:58%!important;top:calc((100% - 50px - var(--hr-row) + 48px)/2)!important;width:190px!important;transform:translate(-50%,-50%) scale(.86)!important}
- .mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{left:calc(12px + var(--hr-band)/2)!important;top:calc(100% - 50px - var(--hr-row) - 56px)!important;transform:translate(-50%,-50%) scale(.54)!important}
 }
+@container(min-aspect-ratio:1.2) and (min-height:351px) and (max-height:600px){
+ /* 助手の吹き出しとレイドの敵が両方出ている時は、吹き出しの幅を詰めて、敵をその右(時計の左下)へ出す。大きさは吹き出しなしと同じ */
+ .mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant{max-width:calc(100cqw - var(--mh-sa-left,0px) - var(--mh-sa-right,0px) - var(--hr-band) - 252px)}
+ /* 幅を詰めたぶん長い台詞の行が増えるので、行を詰めて顔を上へ寄せる(字の大きさは同じ・全文を出す。下の入口を押し下げない) */
+ .mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant [data-bubble-text]{line-height:1.2!important}
+ .mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant [data-assistant-bubble]{align-items:flex-start}
+ .mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant [data-bubble-text]~span.absolute,.mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant [data-assistant-bubble]>:nth-child(2)>span.absolute{bottom:auto!important;top:14px!important}
+ .mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant .mh-home-assistant-hide{top:44px!important;bottom:auto!important;left:0!important}
+ .mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant .mh-home-peer-mark{top:82px;left:7px;width:34px;height:34px;font-size:15px}
+ .mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{left:calc(100% - var(--mh-sa-right,0px) - 140px)!important;top:calc((100% - 50px - var(--hr-row) + 48px)/2)!important;transform:translate(-50%,-50%) scale(.86)!important}
+}
+/* 高さ351〜370の横(740×360 など): 共有HPの字がサクセスの札に隠れないよう、敵を少し縮める */
+@container(min-aspect-ratio:1.2) and (min-height:351px) and (max-height:370px){.mh-home-refresh [data-home-raid-jack-wrap],.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{transform:translate(-50%,-50%) scale(.76)!important}}
 @container(min-aspect-ratio:1.2) and (max-height:350px){
  .mh-home-refresh>*{--sg-large:86px;--sg-success:94px;--sg-small:44px;--hr-row:94px;--hr-band:204px}
  .mh-home-refresh .mh-hr-news>.mh-home-assistant-fold{grid-column:2;grid-row:1}
