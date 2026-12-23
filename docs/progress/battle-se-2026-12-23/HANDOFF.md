@@ -33,6 +33,10 @@
    - ガッチョ: slap 0(ぺたっ)→ don 90(ドン。本命)→ skid / ガッチャー: 掌打2発(0・270。2発目が強い)→ seat 860 / 超ガッチョ: 軽い連打10発(だんだん速く)→ pull 740 → 最後の1発 1000(大きい)→ crash 1330
 6. ピクシーのアストラルレイ(fireEnd 560)とザンのアクシズバレット(final 676)は、最後の直しの後の時刻をまだ読んでいない。`pull-moves.py` を回せば入る。名前も half・final に直してもらった
 
+7. ザンの2技は、別の技に作り直された(枝 claude/monsuc-boutfx-waza-o・動画 waza-o/zan-2moves.mp4・12/23 11時23分の知らせ)。いま部品に入っている音は前の絵の物なので使えない。上の「絵が決まってから」の技なので、決まったかを聞いてから作る
+   - ダークホウスト: 花びらは無くなった。超高速で7回突きぬける → 一瞬静まる → 連撃 → 大きくはじける(marks: crouch・vanish・dash 7つ・stand・hush・flick・rush 4つ・burst・fall。m と stop も変わった)
+   - アクシズバレット: 弾は撃たない。赤い光をまとって体ごと突っこむ、重い直接攻撃(marks: sink・glow・glowEnd・shot・pierce・shock・land・fall。m は [0, 300]・stop 170)
+
 ## 絵を作る人
 
 - 合わせ役: エンシュツくん3(session_0113GBaDHsNVQYjPaL3czFke・枝 claude/monsuc-boutfx-20261223)。部品へつなぐのもこの人。`move(q)` に `fam`(種類)と、瞬間の名前と時刻がそのまま入ってくる約束(37487e4a で入った)
