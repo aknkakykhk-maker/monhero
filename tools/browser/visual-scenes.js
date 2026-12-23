@@ -24,7 +24,8 @@ const openHomeFolds = (s, re) => s.page.evaluate((src) => {
   if (/のメニューを開く|詳しく/.test(src) && document.querySelector('[data-home-assistant-toggle="show"]') && typeof HOME_ASSISTANT_COMMENT_STORE !== 'undefined') { HOME_ASSISTANT_COMMENT_STORE.setOn(true); did = true; }
   return did;
 }, re.source).catch(() => false);
-const showHomeComment = async (s) => { const b = s.page.locator('button[aria-label$="のコメントを出す"]'); if (await b.count()) { await b.first().click({ force: true }).catch(() => {}); await s.wait(600); } };
+// 助手どうしの会話が待っている時間は、同じボタンの名前が「助手どうしの会話を見る」に変わり、押すと先に会話が開く(12/24 の15時がそうで、この日の撮り比べが全部止まった)。名前でなくボタンの印で押し、会話を閉じて、一言が出るまでくり返す
+const showHomeComment = async (s) => { for (let i = 0; i < 4 && !(await s.page.locator('.mh-home-assistant').count()); i++) { const b = s.page.locator('button.mh-home-assistant-show'); if (!(await b.count())) return; await b.first().click({ force: true }).catch(() => {}); await s.wait(700); await s.dismissOverlays(10); await s.wait(300); } };
 const tapAny = async (s, re) => {
   if (await openHomeFolds(s, re)) await s.wait(600);
   if (await s.tapLabel(re, 1500)) return true;
