@@ -20,13 +20,17 @@
 // ・メニューの1行は SettingsMenuLink ひとつに寄せた(以前は menuClass)。高さ(64px)・角丸・枠線・押した手応えを
 //   ここでだけ決める。「ゲームを更新」だけ余白と枠色がずれていたのも同じ型に入れた
 // 設定のメニュー1行。「絵＋名前＋説明＋›」。押せる高さは 64px 以上
+// 新しい見た目で、行の頭の絵文字を、円盤石に彫った印に替える
+const SETTINGS_LINK_MARKS = Object.freeze({ '🧪': 'test', '⚔️': 'attack', '🎚️': 'sound', '🎵': 'note', '🖼️': 'picture', '🏡': 'home', '🎨': 'brush', '📥': 'down', '💾': 'save', '📲': 'phone', '📚': 'smart', '🔄': 'turn' });
 function SettingsMenuLink({ icon, label, desc, onClick, disabled = false, accent = 'text-white', ...rest }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} {...rest}
+    <button type="button" onClick={onClick} disabled={disabled} {...rest} data-settings-link={homeRefreshOn() ? '' : undefined}
       className="mh-button mh-button-secondary w-full min-h-[64px] flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-900 px-4 py-2.5 text-left active:scale-[.98] disabled:opacity-40">
       {/* 絵文字はCSS(.mh-emoji-icon)で描き、ボタンの文字には含めない。文字が「📚ヘルプ…」になると、
           「ヘルプ」で始まるボタンを探す検査や読み上げが絵文字に引っかかる */}
-      <span aria-hidden="true" data-icon={icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>
+      {homeRefreshOn() && SETTINGS_LINK_MARKS[icon]
+        ? <span aria-hidden="true" className="mhr-seal"><GameMark id={SETTINGS_LINK_MARKS[icon]} size={24}/></span>
+        : <span aria-hidden="true" data-icon={icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>}
       <span className="min-w-0 flex-1">
         <span className={`block text-[14px] font-black leading-tight ${accent}`}>{label}</span>
         <span className="mt-0.5 block text-[10px] font-bold leading-snug text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(desc)}</span>
@@ -64,6 +68,7 @@ function SettingsLamp({ label, desc = null, on, onChange, lampAttrs = {}, disabl
 
 // 設定の「ダウンロード」ページ(2026-10-11 社長依頼「よくゲームにある事前ダウンロード」)。
 // まとまり(ASSET_PACKS)ごとに、落とす・取り消す・消すと進み具合を出す。仕組みは 25-asset-cache.jsx(ASSET_CACHE)
+const ASSET_PACK_ART = Object.freeze({ beat: 'images/home/facility-beat.webp', battle: 'images/home/facility-battle.webp', card: 'images/home/facility-card.webp' });
 function AssetDownloadPage({ onBack }) {
   const asset = useAssetCacheState();
   const { packs, usage } = asset.status;
@@ -93,7 +98,8 @@ function AssetDownloadPage({ onBack }) {
           return (
             <section key={pack.id} data-asset-pack={pack.id} className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" data-icon={pack.icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>
+                {homeRefreshOn() ? <span aria-hidden="true" className="mhs-pack">{ASSET_PACK_ART[pack.id] ? <img src={ASSET_PACK_ART[pack.id]} alt=""/> : <GameMark id="down" size={26}/>}</span>
+                  : <span aria-hidden="true" data-icon={pack.icon} className="mh-emoji-icon w-8 shrink-0 text-center text-[22px] leading-none"/>}
                 <span className="min-w-0 flex-1">
                   <b className="block text-[14px] font-black leading-tight text-slate-100">{pack.label}<small className="ml-2 text-[11px] font-bold text-slate-400">約{formatAssetMB(st.bytes)}</small></b>
                   <span className="mt-0.5 block text-[10px] font-bold leading-snug text-slate-400">{helpWrap(pack.desc)}</span>
@@ -132,7 +138,7 @@ function AssetDownloadPage({ onBack }) {
   );
 }
 
-function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onOpenTitleArt, onOpenHomeArt, onOpenScreenTheme, onOpenBackup, onOpenHelp, onOpenDebug = null, onOpenGameUpdate, gameUpdateDisabled, onReturnToTitle, updateNoticeStyle, onChangeUpdateNoticeStyle, battleScreenStyle, onChangeBattleScreenStyle, battleFxSettings, onChangeBattleFxSetting, battleFxAutoLoad }) {
+function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onOpenTitleArt, onOpenHomeArt, onOpenScreenTheme, onOpenBackup, onOpenHelp, onOpenDebug = null, onOpenGameUpdate, gameUpdateDisabled, onReturnToTitle, updateNoticeStyle, onChangeUpdateNoticeStyle, battleScreenStyle, onChangeBattleScreenStyle, battleFxSettings, onChangeBattleFxSetting, battleFxAutoLoad, glance = null }) {
   // バトル設定は設定画面の中の1ページ(2026-09-24 ユーザー指示「バトルの設定をバラにしないで、
   // 音量設定の上に作ってその中に細かい設定欄を作って」)。画面(gameState)は増やさず、ここで切り替える
   const [battleSettingsOpen, setBattleSettingsOpen] = useState(false);
@@ -150,7 +156,10 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
   const homeComment = homeComment0.explicit || homeV2At() ? homeComment0 : { ...homeComment0, on: true };
   // 行動カードの見た目(71-screen-battle.jsx の BATTLE_CARD_LOOK。端末に保存する。バトル画面は開くたびに読む)
   const [battleCardLook, setBattleCardLook] = useState(() => BATTLE_CARD_LOOK.value);
+  // 新しい見た目では、助手・時間帯・更新のお知らせも設定画面の中の1ページにする(いちばん上は 51-settings-stone.jsx の SettingsStoneTop)
+  const [stonePage, setStonePage] = useState(null);
   if (assetDownloadOpen) return <AssetDownloadPage onBack={() => setAssetDownloadOpen(false)}/>;
+  if (battleSettingsOpen && homeRefreshOn()) return <BattleSettingsStone onBack={() => setBattleSettingsOpen(false)} screenStyle={battleScreenStyle} onScreenStyle={onChangeBattleScreenStyle} cardLook={battleCardLook} onCardLook={id => setBattleCardLook(BATTLE_CARD_LOOK.set(id))} fxSettings={battleFxSettings} onFx={onChangeBattleFxSetting} autoLoad={battleFxAutoLoad}/>;
   if (battleSettingsOpen) {
     return (
       <div data-mh-screen data-battle-settings-page className={SCREEN_SHELL_CLASS}>
@@ -199,44 +208,15 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
       </div>
     );
   }
-  return (
-    <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-      <ScreenHead title="設定" accent="text-slate-200" onBack={onBack} backLabel="HOMEへ戻る"/>
-      <div className="shrink-0 w-full max-w-md mx-auto mb-3"><AssistantBubble scene="settings" compact/></div>
-      <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-4`}>
-        {/* 1行ずつ「絵＋名前＋何の設定か」を出す(2026-10-05)。名前だけのボタンが9つ同じ見た目で並び、
-            どれが何の設定か押すまで分からなかった。M/B管理・神殿のメニューと同じ形 */}
-        {/* デバッグ設定の入口(2026-10-16)。一度でもヘルプの奥からデバッグ設定を開いた端末だけに出る。いちばん上に置いてスクロールせずに押せるようにする(60-app.jsx の debugEntryKnown) */}
-        {onOpenDebug && <SettingsMenuLink icon="🧪" label="デバッグ設定" desc="確認待ちの試作・検証用(この端末だけ)" onClick={onOpenDebug}/>}
-        {homeRefreshOn()&&<PlaceHero src="images/home-refresh/scenes/settings.webp" pos="87% 0%" className="w-full max-w-md mx-auto" style={{height:'clamp(78px, 23vw, 109px)'}} data-settings-hero/>}
-        <SettingsMenuLink icon="⚔️" label="バトル設定" desc="タクティクスの画面・画面の軽さ・待機中の動き" onClick={() => setBattleSettingsOpen(true)} data-open-battle-settings/>
-        <SettingsMenuLink icon="🎚️" label="音量設定" desc="効果音とBGMの大きさ・音が出ないとき" onClick={onOpenAudioSettings}/>
-        <SettingsMenuLink icon="🎵" label="BGMアレンジ" desc="場面に合わせて流す曲を選ぶ" onClick={onOpenBgmArrangement}/>
-        <SettingsMenuLink icon="🖼️" label="タイトル画像アレンジ" desc="タイトル画面の絵を選ぶ" onClick={onOpenTitleArt} data-open-title-art/>
-        <SettingsMenuLink icon="🏡" label="ホーム画面アレンジ" desc="ホーム画面の背景を選ぶ" onClick={onOpenHomeArt} data-open-home-art/>
-        <SettingsMenuLink icon="🎨" label="画面テーマ" desc="画面の見た目(季節の飾り／クラシック)を選ぶ" onClick={onOpenScreenTheme} data-open-screen-theme/>
-        {/* 時間帯で変わる雰囲気・いまの時刻の入/切(44-time-of-day.jsx。2026-11-07 社長) */}
-        {typeof TimeOfDaySettingsPanel==='function'&&<TimeOfDaySettingsPanel/>}
-        {/* 入/切に関係なく出す(切のままだと、プレイヤーに戻す手段が無い)。対応していない端末はページの中で知らせる */}
-        <SettingsMenuLink icon="📥" label="ダウンロード" desc="曲や画像を前もって端末に入れておく" onClick={() => setAssetDownloadOpen(true)} data-open-asset-download/>
-        <SettingsMenuLink icon="💾" label="データ引き継ぎ" desc="バックアップの保存と、別の端末での復元" onClick={onOpenBackup}/>
-        {typeof mhHomeScreenGuideMode==='function'&&!!mhHomeScreenGuideMode()&&(
-          <SettingsMenuLink icon="📲" label="ホーム画面に追加" desc="アプリのように遊ぶ方法(データの引き継ぎつき)" onClick={() => setHomeScreenGuideOpen(true)} data-open-home-screen-guide/>
-        )}
-        {homeScreenGuideOpen&&<HomeScreenGuideSheet onClose={() => setHomeScreenGuideOpen(false)} onOpenBackup={onOpenBackup}/>}
-        <SettingsMenuLink icon="📚" label="ヘルプ" desc="遊び方・育て方・画面の説明" onClick={onOpenHelp}/>
-        <SettingsMenuLink icon="🔄" label="ゲームを更新" desc="最新のゲームデータを読み込みます" onClick={onOpenGameUpdate} disabled={gameUpdateDisabled} accent="text-cyan-200"/>
-        {/* 新しいバージョンのお知らせ(画面へ出るバナー)の出し方。
-            2026-09-12・ユーザー依頼「更新バナーのオンオフをゲーム上の設定で出来るようにしたい」。
-            選べるのは3つ(UPDATE_NOTICE_STYLE_LABELS が正本。ここへ手で書き写さない)。
-            「出さない」を選んでも、すぐ上の「ゲームを更新」からいつでも更新できる。 */}
+  const noticePanel = (
         <div data-update-notice-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`}>
           <SettingsChoice title="新しいバージョンのお知らせ"
-            desc={jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「出さない」を選んでも、上の「ゲームを更新」からいつでも更新できます。')}
+            desc={jaWrap('新しいバージョンが出たときに画面へ出るお知らせです。「出さない」を選んでも、' + (homeRefreshOn() ? '設定' : '上') + 'の「ゲームを更新」からいつでも更新できます。')}
             items={UPDATE_NOTICE_STYLE_LABELS.map(o => ({ ...o, attrs: { 'data-update-notice-style': o.id } }))}
             value={updateNoticeStyle} onChange={onChangeUpdateNoticeStyle}/>
           <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの演奏中は、どの設定でも出ません（レーンの上に重なってしまうため）。曲が終わってから出ます。')}</p>
-        </div>
+        </div>);
+  const assistantPanels = <>
         {/* 助手のひとことを出す回数(2026-10-10・改善 G6)。選べるのは3つ(ASSISTANT_BUBBLE_MODE_LABELS が正本)。
             止めるのは画面ごとのひとことだけ。はじめての案内・1度きりの案内・HOMEの助手・助手の告知は出る(21-assistant.jsx) */}
         <SettingsChoice data-assistant-bubble-setting className={`${SCREEN_PANEL_CLASS} w-full text-left`} title="助手のひとこと"
@@ -259,6 +239,64 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
             lampAttrs={{ 'data-assistant-peer-auto': peerAuto.on ? 'on' : 'off' }}/>)}
         {/* 助手ライフの画面(新しい画面/前の画面)。部品は 56-assistant-life-ux.jsx */}
         {typeof AssistantLifeUiSettingRow === 'function' && <AssistantLifeUiSettingRow/>}
+  </>;
+  if (homeRefreshOn() && stonePage) return (
+    <div data-mh-screen data-settings-page={stonePage} className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title={stonePage === 'time' ? '時間帯と時計' : stonePage === 'notice' ? '更新のお知らせ' : '助手の表示'} onBack={() => setStonePage(null)} backLabel="設定へ戻る" wrapTitle/>
+      {stonePage === 'time' && <TimeZoneStrip/>}
+      <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-4`}>
+        {stonePage === 'time' ? <TimeOfDaySettingsPanel/> : stonePage === 'notice' ? noticePanel : assistantPanels}
+      </div>
+    </div>
+  );
+  if (homeRefreshOn()) return (
+    <div data-mh-screen data-settings-top className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title="設定" onBack={onBack} backLabel="HOMEへ戻る"/>
+      <div className="shrink-0 w-full max-w-md mx-auto mb-3"><AssistantBubble scene="settings" compact/></div>
+      <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto pb-4`}>
+        {onOpenDebug && <SettingsMenuLink icon="🧪" label="デバッグ設定" desc="確認待ちの試作・検証用(この端末だけ)" onClick={onOpenDebug}/>}
+        <PlaceHero src="images/home-refresh/home/settings-desk.webp" pos="50% 0%" className="w-full max-w-md mx-auto" style={{ height: 'clamp(84px, 26vw, 112px)' }} data-settings-hero/>
+        <SettingsStoneTop glance={glance} updateDisabled={gameUpdateDisabled} showHomeScreenGuide={typeof mhHomeScreenGuideMode === 'function' && !!mhHomeScreenGuideMode()}
+          onOpenPage={id => (id === 'battle' ? setBattleSettingsOpen(true) : id === 'download' ? setAssetDownloadOpen(true) : setStonePage(id))}
+          actions={{ bgm: onOpenBgmArrangement, audio: onOpenAudioSettings, titleArt: onOpenTitleArt, homeArt: onOpenHomeArt, theme: onOpenScreenTheme, help: onOpenHelp, backup: onOpenBackup, update: onOpenGameUpdate, homeScreen: () => setHomeScreenGuideOpen(true) }}/>
+        {homeScreenGuideOpen && <HomeScreenGuideSheet onClose={() => setHomeScreenGuideOpen(false)} onOpenBackup={onOpenBackup}/>}
+        <PlateButton tone="danger" wide onClick={onReturnToTitle}>タイトルへ戻る</PlateButton>
+        <p className="mt-1 text-center text-[10px] font-mono text-slate-400">BUILD {BUILD_DATE}</p>
+      </div>
+    </div>
+  );
+  return (
+    <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title="設定" accent="text-slate-200" onBack={onBack} backLabel="HOMEへ戻る"/>
+      <div className="shrink-0 w-full max-w-md mx-auto mb-3"><AssistantBubble scene="settings" compact/></div>
+      <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-4`}>
+        {/* 1行ずつ「絵＋名前＋何の設定か」を出す(2026-10-05)。名前だけのボタンが9つ同じ見た目で並び、
+            どれが何の設定か押すまで分からなかった。M/B管理・神殿のメニューと同じ形 */}
+        {/* デバッグ設定の入口(2026-10-16)。一度でもヘルプの奥からデバッグ設定を開いた端末だけに出る。いちばん上に置いてスクロールせずに押せるようにする(60-app.jsx の debugEntryKnown) */}
+        {onOpenDebug && <SettingsMenuLink icon="🧪" label="デバッグ設定" desc="確認待ちの試作・検証用(この端末だけ)" onClick={onOpenDebug}/>}
+        <SettingsMenuLink icon="⚔️" label="バトル設定" desc="タクティクスの画面・画面の軽さ・待機中の動き" onClick={() => setBattleSettingsOpen(true)} data-open-battle-settings/>
+        <SettingsMenuLink icon="🎚️" label="音量設定" desc="効果音とBGMの大きさ・音が出ないとき" onClick={onOpenAudioSettings}/>
+        <SettingsMenuLink icon="🎵" label="BGMアレンジ" desc="場面に合わせて流す曲を選ぶ" onClick={onOpenBgmArrangement}/>
+        <SettingsMenuLink icon="🖼️" label="タイトル画像アレンジ" desc="タイトル画面の絵を選ぶ" onClick={onOpenTitleArt} data-open-title-art/>
+        <SettingsMenuLink icon="🏡" label="ホーム画面アレンジ" desc="ホーム画面の背景を選ぶ" onClick={onOpenHomeArt} data-open-home-art/>
+        <SettingsMenuLink icon="🎨" label="画面テーマ" desc="画面の見た目(季節の飾り／クラシック)を選ぶ" onClick={onOpenScreenTheme} data-open-screen-theme/>
+        {/* 時間帯で変わる雰囲気・いまの時刻の入/切(44-time-of-day.jsx。2026-11-07 社長) */}
+        {typeof TimeOfDaySettingsPanel==='function'&&<TimeOfDaySettingsPanel/>}
+        {/* 入/切に関係なく出す(切のままだと、プレイヤーに戻す手段が無い)。対応していない端末はページの中で知らせる */}
+        <SettingsMenuLink icon="📥" label="ダウンロード" desc="曲や画像を前もって端末に入れておく" onClick={() => setAssetDownloadOpen(true)} data-open-asset-download/>
+        <SettingsMenuLink icon="💾" label="データ引き継ぎ" desc="バックアップの保存と、別の端末での復元" onClick={onOpenBackup}/>
+        {typeof mhHomeScreenGuideMode==='function'&&!!mhHomeScreenGuideMode()&&(
+          <SettingsMenuLink icon="📲" label="ホーム画面に追加" desc="アプリのように遊ぶ方法(データの引き継ぎつき)" onClick={() => setHomeScreenGuideOpen(true)} data-open-home-screen-guide/>
+        )}
+        {homeScreenGuideOpen&&<HomeScreenGuideSheet onClose={() => setHomeScreenGuideOpen(false)} onOpenBackup={onOpenBackup}/>}
+        <SettingsMenuLink icon="📚" label="ヘルプ" desc="遊び方・育て方・画面の説明" onClick={onOpenHelp}/>
+        <SettingsMenuLink icon="🔄" label="ゲームを更新" desc="最新のゲームデータを読み込みます" onClick={onOpenGameUpdate} disabled={gameUpdateDisabled} accent="text-cyan-200"/>
+        {/* 新しいバージョンのお知らせ(画面へ出るバナー)の出し方。
+            2026-09-12・ユーザー依頼「更新バナーのオンオフをゲーム上の設定で出来るようにしたい」。
+            選べるのは3つ(UPDATE_NOTICE_STYLE_LABELS が正本。ここへ手で書き写さない)。
+            「出さない」を選んでも、すぐ上の「ゲームを更新」からいつでも更新できる。 */}
+        {noticePanel}
+        {assistantPanels}
         {/* 「タイトルへ戻る」は後戻りの大きい操作なので、区切り線でメニューから切り離す */}
         <div className="border-t border-white/10 pt-6 space-y-3">
           <div className="text-center text-[10px] font-mono text-slate-400">BUILD {BUILD_DATE}</div>
@@ -372,6 +410,7 @@ function ScreenThemeModal({ screenTheme, onChange, titleArt, onChangeTitleArt, h
     ? `いまはクリスマスイベントの期間中${xmasEnd ? `(${xmasEnd}まで)` : ''}。タイトル画面とホーム画面はクリスマス、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。`
     : 'いまは、どの画面もクラシックです。';
   ensureArtPickerCss();
+  if (homeRefreshOn()) return <ScreenThemeStone rows={rows} note={autoNote} setAll={setAll} onCancel={cancel} onClose={onClose} titleArt={titleArt} homeArt={homeArt}/>;
   const chip = (selected) => `min-h-[44px] min-w-0 rounded-lg border px-1 text-[11px] font-black ${selected ? 'border-amber-300 bg-amber-500/25 text-amber-100' : 'border-white/15 bg-white/5 text-slate-300'}`;
   // 窓は共通の3段の型(ModalSheet・41-screen-ui.jsx)。中身だけを巻き、「やめる/決定」はいつも下に見える(r1119-066①)
   return (

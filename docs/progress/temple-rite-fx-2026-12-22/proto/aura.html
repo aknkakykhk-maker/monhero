@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><base href="/monster-hero/"><link rel="stylesheet" href="/docs/progress/temple-rite-fx-2026-12-22/proto/now.css">
+<style>body{margin:0;padding-bottom:10px;background:#14271f;color:#fff3cf;font:700 13px sans-serif;width:780px}
+.row{display:flex;gap:8px;padding:6px 10px}.t{position:relative;z-index:9;padding:8px 12px 34px;font-size:16px}
+.cell{position:relative;flex:1;display:flex;flex-direction:column;align-items:center}
+.box{position:relative;isolation:isolate}.box>img.m{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block}
+.box>canvas{position:absolute;inset:-34%;width:168%;height:168%;z-index:0;pointer-events:none}
+.card{background:linear-gradient(#4a665b,#263f36);border:2px solid #7b8c83;border-radius:14px;height:124px;justify-content:flex-start;padding-top:14px;box-sizing:border-box}
+.card::before{content:"";position:absolute;left:50%;top:10px;width:94px;height:94px;margin-left:-47px;border-radius:50%;background:url(images/disc-icons/stone-base.png) 50%/116%}
+.big{background:url(images/home/temple-altar.webp) 50% 78%/330px;height:236px;justify-content:flex-end;padding-bottom:26px;box-sizing:border-box;border-radius:12px;overflow:hidden}
+.bat{background:linear-gradient(#1c2340,#0c1024);height:130px;justify-content:center;border-radius:10px}
+</style><div id="app"></div><script src="/docs/progress/temple-rite-fx-2026-12-22/proto/soul-aura.js"></script><script>
+const Q=new URLSearchParams(location.search),root='';const IMG=['I_blue','II_yellow','III_green','IV_red','V_rainbow'],TN=['blue','yellow','green','red','rainbow'];
+const MON=['suezo','golem','tiger','pixie','eiki'];
+const old=(s,c)=>`<span class="mh-reincarnate-aura is-${TN[s-1]} ${c}">${['is-back','is-main','is-foot'].map(k=>`<span class="mh-reincarnate-flame ${k}"><img src="images/effects/soul_rank_${IMG[s-1]}.png"></span>`).join('')}<span class="mh-reincarnate-sparks"></span></span>`;
+const SETS=[['一覧の札','card',84,''],['詳細','big',128,''],['バトル','bat',82,'is-battle']];
+let h='';for(const mode of (Q.get('m')||'old,new').split(',')){h+=`<div class="t">${mode==='old'?'いま':'新しい'}(左から 魂格Ⅰ・Ⅱ・Ⅲ・Ⅳ・Ⅴ)</div>`;for(const [n,c,z,k] of SETS){h+=`<div class="row">`;for(let s=1;s<=5;s++)h+=`<div class="cell ${c}"><div class="box" style="width:${z}px;height:${z}px">${mode==='old'?old(s,k):`<canvas data-s="${s}" data-k="${c}"></canvas>`}<img class="m" src="${window.MONSRC?.[s-1]||'images/monsters/'+MON[s-1]+'.png'}"></div></div>`;h+='</div>'}}
+app.innerHTML=h;const list=[...document.querySelectorAll('canvas')];
+window.ready=(async()=>{for(const c of list){const big=c.dataset.k==='big',S=big?320:200;c.width=c.height=big?430:270;const t0=performance.now();c.b=await SoulAuraProto.get(+c.dataset.s,S);c.x=c.getContext('2d')}
+await Promise.all([...document.images].map(i=>i.decode().catch(()=>console.log('NG',i.src))));return true})();
+window.at=t=>{for(const c of list)SoulAuraProto.draw(c.x,c.width,c.b,t,c.dataset.s*.21,c.dataset.k!=='card');for(const a of document.getAnimations()){a.pause();a.currentTime=t+2000}};
+</script>

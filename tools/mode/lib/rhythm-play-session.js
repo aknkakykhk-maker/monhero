@@ -182,8 +182,15 @@ async function openPlay(o) {
     const ok = await page.evaluate(nm => { const r = [...document.querySelectorAll('[data-rhythm-song-row]')].find(x => (x.querySelector('[data-rhythm-song-row-title]')?.textContent || '').trim().startsWith(nm)); if (r) { r.scrollIntoView(); r.click(); } return !!r; }, name);
     if (!ok) throw new Error(`曲の行が見つからない(${name})`);
     await page.waitForTimeout(900); await page.evaluate(id => document.querySelector(`[data-rhythm-song-version="${id}"]`)?.click(), o.song); await page.waitForTimeout(500);
+    // o.listen … 本物の鑑賞(ゲームの中の自動の指)で開く。検査用のボットは使わない
+    if (o.listen) {
+      await page.evaluate(() => document.querySelector('[data-rhythm-song-art-zoom]')?.click()); await until(() => !!document.querySelector('[data-rhythm-listen-diff]')); await page.waitForTimeout(300);
+      if (!(await page.evaluate(d => { const b = document.querySelector(`[data-rhythm-listen-diff="${d}"]`); if (b) b.click(); return !!b; }, o.diff))) throw new Error(`鑑賞で選べない難易度(${o.diff})`);
+      await page.waitForTimeout(300); await page.evaluate(() => document.querySelector('[data-rhythm-listen-start]')?.click());
+    } else {
     await page.evaluate(d => { const b = document.querySelector(`[data-rhythm-difficulty="${d}"]`) || [...document.querySelectorAll('button')].find(x => x.textContent.trim().startsWith(d)); b?.click(); }, o.diff); await page.waitForTimeout(600);
     if (!(await clickText('^(▶\\s*)?決定$'))) throw new Error(`曲を始められなかった(${o.song} ${o.diff})`);
+    }
     await until(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks?.rhythmNotes?.());
     if (o.css) await page.addStyleTag({ content: o.css });
     await until(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 60, null, 90000);
@@ -197,14 +204,20 @@ async function openPlay(o) {
         await run.audio.seek(target);
       }, from - lead);
     }
+    // o.bot … ボットの叩き方の上書き(例 { missRate: .4, sigma: 45 } で、取りこぼしと GOOD・BAD も出す)
     // ボット(空中のノーツは空中の高さを押す・演奏エリアの位置は1回だけ測る=測る側の重さを混ぜない)。飛ばしたノーツは叩かない
     const aim = 'const p = fingerAt(c, hab, null, now);';
     let src = installPlayer.toString();
     if (!src.includes(aim)) throw new Error('ボットの形が変わっている(空中の高さへの直しを当てられない)');
-    src = src.replace(aim, 'const p = (() => { const q = fingerAt(c, hab, null, now); const sh = Number(n.skyHeight) > 0 ? Number(n.skyHeight) : 0; if (!sh || typeof RHYTHM_SKY_LIFT === "undefined") return q; const rr = area.getBoundingClientRect(); return { x: q.x, y: q.y - rr.height * RHYTHM_SKY_LIFT.ratio * sh }; })();');
+    src = src.replace(aim, 'const p = (() => { const q = fingerAt(c, hab, null, now); const sh = window.__botSky(n, now); if (!sh || typeof RHYTHM_SKY_LIFT === "undefined") return q; const rr = area.getBoundingClientRect(); return { x: q.x, y: q.y - rr.height * RHYTHM_SKY_LIFT.ratio * sh }; })();');
+    // 押さえている間も同じ。前は空中のスライドを床の高さで押さえていて、床のレーンが光って見えた(社長 2026-12-23「押したタイミングが下のレーンのタップ判定から出てない？」)
+    const hold = 'const pos = fingerAt(laneOfHold(a.n, now), a.hab, a.drift, now);';
+    if (!src.includes(hold)) throw new Error('ボットの形が変わっている(押さえている指の高さの直しを当てられない)');
+    src = src.replace(hold, `${hold} { const sh = window.__botSky(a.n, now); if (sh && typeof RHYTHM_SKY_LIFT !== 'undefined') pos.y -= area.getBoundingClientRect().height * RHYTHM_SKY_LIFT.ratio * sh; }`);
+    await page.evaluate(() => { window.__botSky = (n, now) => { const note = window.__mhTestHooks.__mhPerfRun().notes[n.index]; return note && rhythmNoteIsSlide(note) && rhythmSlideHasSky(note) ? rhythmSlideSkyAt(note, Math.max(now, note.timeMs)) : Number(n.skyHeight) > 0 ? Number(n.skyHeight) : 0; }; });
     src = src.split('area.getBoundingClientRect()').join('(window.__botRect || (window.__botRect = area.getBoundingClientRect()))');
     src = src.replace('hooks.rhythmNotes ? hooks.rhythmNotes() : null', 'hooks.rhythmNotes ? hooks.rhythmNotes().filter(n => !n.done) : null');
-    await page.evaluate(`(${src})(${JSON.stringify({ sigma: 0, missRate: 0, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, touchSrc: touchInputSource })})`);
+    if (!o.listen) await page.evaluate(`(${src})(${JSON.stringify({ sigma: 0, missRate: 0, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, ...(o.bot || {}), touchSrc: touchInputSource })})`);
     const songMs = () => page.evaluate(() => window.__mhTestHooks?.rhythmSongMs?.() ?? -1);
     return { browser, context, page, cdp, pid, errors, songMs, until, name };
   } catch (e) { await browser.close(); throw e; }
