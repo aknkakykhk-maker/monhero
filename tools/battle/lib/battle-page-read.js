@@ -28,4 +28,20 @@ const clearTeamText = async (page) => {
   await page.evaluate(() => [...document.querySelectorAll('[data-tactics-clear-sheet] button')].find((b) => /閉じる/.test(b.textContent))?.click()); await page.waitForTimeout(300);
   return t;
 };
-module.exports = { TURN_RE, turnOf, openBattleLog, useClearIfAsked, isClear, clearSlotMark, clearTeamText };
+// 「WAVE ▼」を押した窓の文(モード・難易度・点)。いまの画面では上の帯に出ている物が、新しい画面ではここに移った
+const clearWaveText = async (page) => {
+  await page.evaluate(() => document.querySelector('[data-tactics-clear-wave]')?.click()); await page.waitForTimeout(400);
+  const t = await page.evaluate(() => (document.querySelector('[data-tactics-clear-sheet="wave"]')?.innerText || '').replace(/\s+/g, ' '));
+  await page.evaluate(() => [...document.querySelectorAll('[data-tactics-clear-sheet] button')].find((b) => /閉じる/.test(b.textContent))?.click()); await page.waitForTimeout(300);
+  return t;
+};
+// 行動回数 { used, limit }。いまの画面は「Action Cards 1/3」、新しい画面は行動のボタンの中の印(読み上げは「カード 1/3」・塗られた印の数)
+const actionCardsOf = (page) => page.evaluate(() => {
+  const c = document.querySelector('[data-tactics-clear] [data-battle-card-count]');
+  const m = c ? (c.getAttribute('aria-label') || '').match(/カード (\d+)\/(\d+)/) : document.body.innerText.match(/Action Cards\s*(\d+)\/(\d+)/i);
+  if (!m) return null;
+  // 見えている印の数が、読み上げと食い違っていれば読めなかったことにする
+  if (c && (c.children.length !== Number(m[2]) || [...c.children].filter((e) => e.classList.contains('on')).length !== Number(m[1]))) return null;
+  return { used: Number(m[1]), limit: Number(m[2]) };
+});
+module.exports = { clearWaveText, actionCardsOf, TURN_RE, turnOf, openBattleLog, useClearIfAsked, isClear, clearSlotMark, clearTeamText };
