@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// 公開の印 BATTLE_FX_BOOST_PUBLIC_RELEASE が切の時、ビートクエストの戦いに技の演出が何も出ない事と、
-// 入れた時も戦いの中身(ダメージ・ライフ・記録)が1つも変わらない事を、本物の画面で確かめる(2026-12-23)。
+// 端末が「動きを減らす」設定の時(技の演出を使わない人)、ビートクエストの戦いに技の演出が何も出ない事と、
+// 出る時も戦いの中身(ダメージ・ライフ・記録)が1つも変わらない事を、本物の画面で確かめる(2026-12-23)。
 //   node tools/mode/beat-quest-fx-off-check.js
-// 同じ乱数の種・同じ成績で、切・入の2回戦う。演奏は通さない。保存・Supabase には触れない(検査のブラウザの中だけ)
+// 同じ乱数の種・同じ成績で、切(動きを減らす)・入の2回戦う。演奏は通さない。保存・Supabase には触れない(検査のブラウザの中だけ)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 9700 + Math.floor(Math.random() * 90);
@@ -21,7 +21,7 @@ const INIT = (on) => {
 };
 let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: ${n}${v ? '' : ' — ' + more}`); if (!v) ng++; };
 const run = async (br, on) => {
-  const page = await (await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errs = [], art = [];
+  const page = await (await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: on ? 'no-preference' : 'reduce' })).newPage(), errs = [], art = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); page.on('request', (r) => { if (/fx\/battle\/boost-/.test(r.url())) art.push(r.url().split('/').pop()); });
   await page.route(/supabase\.co/, (r) => r.abort()); await page.addInitScript(INIT, on);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
@@ -53,11 +53,10 @@ const run = async (br, on) => {
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
   const br = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const off = await run(br, false), on = await run(br, true);
-  ok('公開の印は切', /const BATTLE_FX_BOOST_PUBLIC_RELEASE\s*=\s*false/.test(fs.readdirSync(path.join(ROOT, 'monster-hero/src/parts')).filter((f) => f.endsWith('.jsx')).map((f) => fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts', f), 'utf8')).join('\n')));
+  const [off, on] = await Promise.all([run(br, false), run(br, true)]);
   ok('切: 5手とも、演出の部品・札・印が1つも出ない', off.seen.length === 5 && off.seen.every((x) => !x.bqx && x.extra === 0), JSON.stringify(off.seen));
   ok('切: 描く面(WebGL)を作らず、演出の絵を読まない', off.gl === 0 && off.art.length === 0, `${off.gl} ${off.art.join()}`);
-  ok('切: ボスの登場の動きは前のまま', off.intro === 'bqpBossOut|bqpBossArt|none', off.intro);
+  ok('切: ボスの登場は、うすく消えるだけ', off.intro === 'bqpBossOut|none|none', off.intro);
   ok('入: 演出が出ている(比べる相手が動いている)', on.seen.some((x) => x.bqx) && on.gl > 0, JSON.stringify(on.seen));
   ok('切と入で、5手のダメージ・ライフ・ガッツ・記録・順番が全部同じ', off.log.length === 5 && JSON.stringify(off.log) === JSON.stringify(on.log), `${off.log.map((x, i) => x === on.log[i])}`);
   ok('ページのエラーなし', !off.errs.length && !on.errs.length, [...off.errs, ...on.errs].join(' / '));
