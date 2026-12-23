@@ -60,6 +60,7 @@ const kenshiForge = (x, k) => {
 };
 MSX_FX_TEX.kenshiAo = [92, 360, (x) => kenshiForge(x, ['#0a3a48', '#12798f', '#35c3da', '#8defff', '#effeff', '#1b9db8', '#a9f4ff', ['#177f94', '#a4f6ff']])];
 MSX_FX_TEX.kenshiKuro = [92, 360, (x) => kenshiForge(x, ['#0b0816', '#221b45', '#5a4bb4', '#8f80e6', '#d9d2ff', '#0d0a18', '#2e2654', ['#100d1c', '#4a4070']])];
+Object.assign(MSX_FX_DYE, { kenshiKuro: 3, kenshiAo: 4 }); // 剣は、染色④(紫)・⑤(水色)でその子の色になる。光と動きの色は変えない
 const KENSHI_SLOT = [-0.065, 0.485, -2.03]; // 背に納めた時の、柄をにぎる手と刃の向き
 // 体の中の場所(前へ・上へ。背に対して)→ 画面の場所
 const kenshiPt = (S, p, x, y) => { let a = S.d * x * S.ah * (p.sx == null ? 1 : p.sx), b = -y * S.ah * (p.sy == null ? 1 : p.sy); const r = p.r || 0; [a, b] = [a * Math.cos(r) - b * Math.sin(r), a * Math.sin(r) + b * Math.cos(r)]; if (p.spin) { b += S.ah / 2; const s = p.spin; [a, b] = [a * Math.cos(s) - b * Math.sin(s), a * Math.sin(s) + b * Math.cos(s)]; b -= S.ah / 2; } return [S.ax + (p.x || 0) + a, S.G + (p.y || 0) + b]; };
