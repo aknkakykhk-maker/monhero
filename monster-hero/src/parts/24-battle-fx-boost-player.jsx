@@ -5,12 +5,12 @@
 //   canvas は、描き直す1回ごとに費用がかかる(2026-12-22 に測った)。だから、動きの主役を canvas に入れない
 
 // 技の名前 → { type, use, act }。act = 組み立ての名前。表に無い技と、属性の組み立て(表の ?)がまだ本体に無い技は null(今までの演出のまま)
-const battleFxBoostActOf = (name, unique) => { const m = BATTLE_FX_BOOST_MOTIONS[name], act = m && (unique ? m.u : m.n); return act && act[0] !== '?' ? { type: m.type, use: m.use, act } : null; };
+const battleFxBoostActOf = (name, unique) => { if (unique && name === 'ダイスキライライ') return { type: 'twin', use: 2, act: 'daisuki' }; const m = BATTLE_FX_BOOST_MOTIONS[name], act = m && (unique ? m.u : m.n); return act && act[0] !== '?' ? { type: m.type, use: m.use, act } : null; };
 // 体を当てる型。canvas は、当たりの前後だけ動かす(描き直す回数がそのまま重さになる)。ほかの型は、弾・光・降る物が当たりより先に出るので、出ている間ずっと動かす
 const BATTLE_FX_BOOST_ACT_BODY = new Set(['punch', 'onetwo', 'kick', 'charge', 'squash', 'tumble', 'airroll', 'bite', 'claw', 'slash', 'judo', 'needle', 'lance', 'tail', 'lick', 'kiss']);
 // 組み立て全部(体の技 + 属性の絵が主役の技)。属性の組は、敵の押され方だけをここで足して、渡し方を体の技とそろえる
 const battleFxBoostRecipes = (kit) => {
-  const B = battleFxBoostActs(kit), E = battleFxBoostElems(kit);
+  const B = battleFxBoostActs(kit), E = battleFxBoostElems(kit); B.daisuki = battleFxBoostDaisuki(kit);
   for (const k in E) B[k] = (sc, A, F) => {
     const o = E[k](sc, A, F), hits = o.hits || [0];
     return { shade: () => 0, ...o, react: (q) => { const z = { x: 0, y: 0, r: 0, sx: 1, sy: 1 }; hits.forEach((at, i) => { const v = q - at; if (v < 0) return; const e = Math.exp(-v / 150), w = Math.cos(v / 70), a = (o.push || 14) * (i ? 0.6 : 1), n = 0.16 * e * Math.cos(v / 48); z.x += a * 0.75 * e * w; z.y -= a * 0.5 * e * w; z.r += 0.2 * e * w; z.sx += n; z.sy -= n; }); return z; } };
@@ -24,12 +24,13 @@ let battleFxBoostActBook = null; const battleFxBoostActTimes = new Map();
 const battleFxBoostActTime = ({ act, skill, unique, crit }, T) => {
   const id = `${act}|${skill}|${!!unique}|${!!crit}|${Math.round(T)}`; let v = battleFxBoostActTimes.get(id); if (v !== undefined) return v;
   const B = battleFxBoostActBook = battleFxBoostActBook || battleFxBoostRecipes(battleFxBoostActKit()); // 時刻を知るためだけの組み立て(絵は持たない)
-  const o = B[act] && B[act]({ skill, unique, crit }, { x: 60, y: 420 }, { x: 200, y: 160 });
+  const short = T < 1600; // AIコピーなど、次の行動までが短い時は、途中から始める(daisuki だけが見る)
+  const o = B[act] && B[act]({ skill, unique, crit, short }, { x: 60, y: 420 }, { x: 200, y: 160 });
   v = null;
   if (o) {
     const D = unique && o.len <= 1150 ? BFB.cl(T - 30 - o.len, 0, 600) : 0, sp = o.len > T - D + 60 ? o.len / (T - D) : 1, last = o.I + Math.max(0, ...(o.hits || [])), map = (t) => (t <= D ? t - D : B.$speed(t - D, sp, last, o.stop, o.len));
     const real = (w) => { if (sp === 1) return w + D; let a = D, b = D + o.len; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (map(m) < w) a = m; else b = m; } return b; }, hit = real(o.I);
-    if (sp <= 1.9 && hit <= T - 250) v = { D, sp, map, real, hit, end: D + o.len / sp, key: `${D.toFixed(0)}/${sp.toFixed(3)}` };
+    if (sp <= 1.9 && hit <= T - 250) v = { D, sp, short, map, real, hit, end: D + o.len / sp, key: `${D.toFixed(0)}/${sp.toFixed(3)}` };
   }
   if (battleFxBoostActTimes.size > 300) battleFxBoostActTimes.clear(); battleFxBoostActTimes.set(id, v); return v;
 };
@@ -102,7 +103,7 @@ const battleFxBoostActKit = () => {
 // 1発ぶんの空回し。その子・敵・影・幕のこまと、canvas が要る時間を決める。打つ瞬間に計算しないよう、手札に入った時に済ませておく(同じ技・同じ場所なら使い回す)
 //   geo = { k: 大きさ, w: 幅(組み立ての単位), mirror, A, E }(24-battle-fx-boost-stage.jsx が測る)
 const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo) => {
-  const { k, kb = 1, mirror, A, E, w: GW } = geo, fx = recipes[act]({ skill, unique, crit }, A, E), { D, map, real, end } = time, I = fx.I, STEP = 1000 / 30, body = BATTLE_FX_BOOST_ACT_BODY.has(act);
+  const { k, kb = 1, mirror, A, E, w: GW } = geo, fx = recipes[act]({ skill, unique, crit, short: time.short, mirror, w: GW }, A, E), { D, map, real, end } = time, I = fx.I, STEP = 1000 / 30, body = BATTLE_FX_BOOST_ACT_BODY.has(act);
   const warp = (t) => (t > I ? t - Math.min(t - I, fx.stop) * 0.94 : t), at = (t) => { const v = map(t), w = warp(v); return { t: v, w, q: w - I, A, E, g: K.glowPass, drawBody: K.drawBody }; };
   // 組み立ての単位 → 画面の px。左右を返しているときは、場所と傾きだけを返す(絵は返さない)
   const sgn = mirror ? -1 : 1, H = A.s * k, h = { x: A.x, y: A.y + 31 }, n2 = (v) => Math.round(v * 100) / 100, deg = (r) => n2((r || 0) * sgn * 180 / Math.PI), num = (v) => (v == null ? 1 : v);
@@ -127,7 +128,7 @@ const battleFxBoostActSim = (K, recipes, { act, skill, unique, crit, time }, geo
   }
   K.rec = null; K.r = keep[0]; K.lite = keep[1];
   const spans = []; ink.forEach(([t, on]) => { if (!on) return; const p = spans[spans.length - 1]; if (p && t - p[1] < STEP * 2.5) p[1] = t; else spans.push([t, t]); });
-  return { fx, F, at, real, end, H, STEP, spans, fit };
+  return { fx, F, at, real, end, H, STEP, spans, fit, k };
 };
 // 空回しの結果を、画面の絵に付けて動かす
 const battleFxBoostActPlay = (sim, plan, els) => {
@@ -139,6 +140,7 @@ const battleFxBoostActPlay = (sim, plan, els) => {
   run(a0, F.some((x) => x.gone) ? (x) => ({ transform: x.me, opacity: x.gone ? 0 : 1 }) : (x) => ({ transform: x.me })); run(e0, (x) => ({ transform: x.foe }));
   if (els.under) { const s = document.createElement('i'); s.style.cssText = 'position:absolute;left:0;top:0;width:100px;height:28px;margin:-14px 0 0 -50px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,.34) 30%,rgba(0,0,0,.09) 65%,transparent)'; els.under.appendChild(s); added.push(s); run(s, (x) => ({ opacity: x.so, transform: x.st })); }
   if (plan.unique) run(els.shade, (x) => ({ opacity: x.shade }));
+  if (fx.mount) added.push(...fx.mount({ shade: els.shade, k: sim.k, twins: plan.twins, run: (el, f) => run(el, (x) => f(at(x.t).w)), later: (w, f) => setTimeout(f, real(w) / plan.rate) })); // 背景と、分かれた2人の絵
   // 音: 組み立ての表から、いまある録音の音だけを鳴らす
   const timers = fx.se.filter(([, src, g]) => /^audio\//.test(src) && g >= 0.3).map(([t, src]) => setTimeout(() => { try { Audio_.playSeFile(src); } catch (e) {} }, Math.max(0, real(t) / plan.rate)));
   return {
