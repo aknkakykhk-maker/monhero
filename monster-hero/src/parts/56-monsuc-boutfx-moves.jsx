@@ -76,7 +76,7 @@ const MSX_FX_MOVES = {}; // { なかま: { 技の名前: 振り付け } }
 const MSX_FX_MOVE_LOADS = {};
 // ---- 体の一部・持ち物として描いた絵を、その子の染めた色にそろえる(社長 12/23「染色したらどうなるの」→「それで」)----
 // なかまのファイルの頭で MSX_FX_DYE.golemPalm = 0 のように、絵の名前 → 染色の部位の番号(0 はじまり。MASU_COLOR_REGION_HUES と同じ順)を書く。子ごとに違う時は { Golem: 0 }。
-//   公式の絵をそのまま使う物は { src: 絵のパス }(体と同じ染め分けで染め、MSX_FX_TEX の描く関数の2つ目に渡す)。光・炎・雷・背景は書かない(染めても色を変えない)
+//   公式の絵をそのまま使う物は { src: 絵のパス }(その絵の染め分けで染め、MSX_FX_TEX の描く関数の2つ目に渡す)。{ src: 絵のパス, r: 部位の番号 } = 染め分けず、絵まるごとをその部位の色にする。光・炎・雷・背景は書かない(染めても色を変えない)
 // 色の計算は体と同じ物(_dyedColorsOf・_recolorImageData・colorAlphaOf)。染めていない子では、何も作らず今までの絵のまま
 const MSX_FX_DYE = {};
 const msxFxDyeOn = (sp, colors, src) => { try { return _dyedColorsOf(sp, colors, src).some(Boolean); } catch (_) { return false; } };
@@ -84,13 +84,15 @@ const msxFxDyeTex = (k, sp, colors, src) => {
   const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (D == null || !s || D.src) return null;
   try { const r = typeof D === 'object' ? D[sp] : D, col = Number.isInteger(r) ? _dyedColorsOf(sp, colors, src)[r] : null; if (!col) return null; const base = msxFxTex(k), top = msxFxCanvas(base.width, base.height, (x) => x.drawImage(base, 0, 0)), x = top.getContext('2d'), I = x.getImageData(0, 0, top.width, top.height); _recolorImageData(I.data, col, sp, r); x.putImageData(I, 0, 0); const b = base.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-atop'; b.globalAlpha = colorAlphaOf(col) / 100; b.drawImage(top, 0, 0); top.width = top.height = 1; return base; } catch (_) { return null; }
 };
-const msxFxDyeArt = async (k, sp, colors) => { const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (!D || !D.src || !s) return null; const im = await msxFxDyedImg(sp, D.src, colors); return im ? msxFxCanvas(s[0], s[1], (x) => s[2](x, im)) : null; };
+const msxFxDyeArt = async (k, sp, colors) => { const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (!D || !D.src || !s) return null; let im = null; if (Number.isInteger(D.r)) { const col = _dyedColorsOf(sp, colors, msaStandSrc(sp))[D.r], b = col ? await msxFxLoadImg(D.src) : null; if (!b) return null; try { const w = b.naturalWidth, h = b.naturalHeight, top = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); const I = x.getImageData(0, 0, w, h); _recolorImageData(I.data, col, sp, D.r); x.putImageData(I, 0, 0); }); im = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = colorAlphaOf(col) / 100; x.drawImage(top, 0, 0); }); top.width = top.height = 1; } catch (_) { return null; } } else im = await msxFxDyedImg(sp, D.src, colors); return im ? msxFxCanvas(s[0], s[1], (x) => s[2](x, im)) : null; };
 const msxFxMoveOf = (sp, name) => { const f = MSX_FX_MOVES[MSX_FX_FAMILY[sp]]; return f && Object.prototype.hasOwnProperty.call(f, name) ? f[name] : null; };
 // なかまのファイルが、絵の読み終わりなどを待ってほしい時に置く約束(MSX_FX_WAIT.pandora = Promise)。4秒で待つのをやめる
 const MSX_FX_WAIT = {};
-// 当たりの前を延ばすms(技の行の lead。溜めの長い大技だけ・1200 まで)。新しい演出が描いている間だけ効く(56-monhero-success-arena.jsx の msaFxOf が足す)
+// 大技の長さを延ばす: 技の行の lead = 当たりの前(1200 まで)/ after = 当たりの後ろ(1600 まで)。ms・×1 の時の長さ。
+// 新しい演出が描いている間だけ効く(56-monhero-success-arena.jsx の msaFxOf・msaStepMs が足す)。延びるのは見せる時間だけで、試合の記録・点・ラウンドの数え方は変わらない(試合は先に計算が済んでいて、画面はそれを順に見せている)
 let msxFxLiveN = 0;
-const msxFxLeadOf = (e) => { if (!e || !(msxFxLiveN > 0 || (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true))) return 0; let v = 0; for (const f in MSX_FX_MOVES) { const r = Object.prototype.hasOwnProperty.call(MSX_FX_MOVES[f], e.name) ? MSX_FX_MOVES[f][e.name] : null; if (r && r.lead > v) v = r.lead; } return Math.min(1200, v); };
+const msxFxExtOf = (e, k, max) => { if (!e || !(msxFxLiveN > 0 || (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true))) return 0; let v = 0; for (const f in MSX_FX_MOVES) { const r = Object.prototype.hasOwnProperty.call(MSX_FX_MOVES[f], e.name) ? MSX_FX_MOVES[f][e.name] : null; if (r && r[k] > v) v = r[k]; } return Math.min(max, v); };
+const msxFxLeadOf = (e) => msxFxExtOf(e, 'lead', 1200), msxFxAfterOf = (e) => msxFxExtOf(e, 'after', 1600);
 // 読めなくても試合は続ける(下書きの組み立てで描く)
 const msxFxLoadFile = (f) => { if (!MSX_FX_MOVE_LOADS[f]) MSX_FX_MOVE_LOADS[f] = new Promise((ok) => { const s = document.createElement('script'); s.src = `data/bout-moves/${f}.js`; s.onload = () => ok(true); s.onerror = () => { delete MSX_FX_MOVE_LOADS[f]; ok(false); }; document.head.appendChild(s); }); return MSX_FX_MOVE_LOADS[f]; };
 const msxFxLoadMoves = (sp) => {
