@@ -2,6 +2,22 @@
 
 **本番には何も出ていない。** 公開の印は3つとも偽。育成の数字・報酬・点の式は変えていない。
 
+## 続きから始める人へ(12/23 11:25 JST・ミガキくん2)— **ここが最新。まずここだけ読む**
+
+仕事は3つ。どれも公開の印は切のまま。窓口 = session_0113GBaCCe57vnmvsZ6f3TFr。
+
+1. **#10585(モンサクの画面を木に)**: 先端 dc4385b6f(main a8d66f8f9 入り)。手元 479本 OK・ミハリ2の「マージの OK」はこの先端で出ている。
+   CI は広い検査(4)の `assistant-masmon-battle-beta-check.js` の1件だけ赤(検査が本番の Supabase と通信し、裏のフレンドの控えが確かめの最中に書かれたと見ている。直しは #10479・PR にも書いた)。**回し直しは1回だけ**済ませる。
+   緑になったら、束2(まとめ役 イッシンくん2 session_0113GBaEXbe9Gj3RcwKycH7P・マージ係10)へ知らせる。もう一度赤なら、回し直さずに調べる。
+   main に入ったら ソダテくん2(session_0113GBaC5vkGQ1Y2xzNLZKPt)へ知らせ、順番の表 `monsuc-wood-rooms`(担当名は「ミガキくん」のまま)を done に、`ctx.js done 47`
+2. **総点検の残り4つ**: 枝 `claude/monsuc-checkup4-20261223`(#10585 の上)。手元 434本 OK・ミハリは不要。前後の写真 `shots/v20-checkup4-before-after.webp`(その枝の中)を窓口へ送ってあり、OK 待ち。
+   **まだの事**: 更新履歴(引退の空の札・説明の折れ・ランキングの詳細の折れの3つは、印に関係なく今の画面でも変わる。`changelog-help-update` スキル)→ #10585 のマージのあと main を取り込み → PR(`ci-turn push`)
+3. **試合の新しい画面**: この枝 `claude/success-bout-view-20261223`。下の節。演出は エンシュツくん3(session_0113GBaDHsNVQYjPaL3czFke・枝 `claude/monsuc-boutfx-20261223`)。
+   受け持ち: こちら = `56-monsuc-boutview.jsx` / 向こう = `MsaStage` と `56-monsuc-boutfx-*.jsx`。先に向こうの新しい先端を取り込む。
+   残り: ①縦320と横568で、演出の側が描く数字・頭・間合いの石が札に隠れる(向こうへ頼んである) ②重さ = 2人の分を合わせて今の本番より約15%上。条件は今の本番以下 ③音(ヒビキくん)④全部の検査 → 前後の写真と動画を窓口へ → PR
+
+使う道具: `node tools/success/monsuc-bout-view-shoot.js <出す先>`(`--plain` = 演出なし・`--perf 3` = 重さ・`--old` = 今の画面)。注意: `git fetch --depth=1` を自分の枝に打つと、手元の履歴がそこで切れる
+
 ## 試合の新しい画面を本体へ(12/23・ミガキくん2)— 社長「あぷでのなかにいれたい」。大型アップデートと一緒(目標 12/24 20:00 より前)
 
 枝 `claude/success-bout-view-20261223`(土台は #10585 の控え 8635888977。PR は出していない)。印 `monsucBoutNew`(偽。`monsucBeta4` とは別。間に合わなければ、この画面だけ後から出す・社長)。見本は `window.__MSX_BOUT = true`。
@@ -16,7 +32,7 @@
 - **印を入れる PR(大型アプデの公開)でする事**: 画面が木になるとヘルプの「助手ごとの特別な力」の絵が古く見えるので、`node tools/success/monsuc-aid-guide-shoot.js` を1回打って撮り直す。この1行を `docs/progress/big-update-release/README.md` のモンサクの所にも足す(#10583 が main に入ったあと、#10585 で)
 - **残り**: モンスターの動きと大きさは、演出の部品(エンシュツくん2)が入るまで今のまま
 - 再開する時は、先に main を取り込む。モッチ砲の直し(枝 `claude/monsuc-mochi-beam`)が `56-monhero-success-arena.jsx` の `MsaStage` を少し触る(光線1つ・カメラの分かれ目1つ・登録)。両方残す
-- エンシュツくんと決めた順番と分担(12/23 OK。向こうも 12/24 20:00 のあとに始める): ①この枝(印・絵・画面)→ ②`56-monsuc-boutfx-*.jsx`(会場を描く1枚の面・動き・技・カメラ。`MsaStage` からの入口は1つ `MsxBoutStage`)→ ③音 → ④重さを測って前後を窓口へ
+- エンシュツくんと決めた順番と分担(12/23 OK): ①この枝(印・絵・画面)→ ②`56-monsuc-boutfx-*.jsx`(会場を描く1枚の面・動き・技・カメラ。`MsaStage` からの入口は1つ `MsxBoutStage`)→ ③音 → ④重さを測って前後を窓口へ
 
 ## 続きから始める人へ(12/22 16:20 JST・ミガキ)
 
