@@ -11,3 +11,4 @@
 - 小さい札では字が読めない。ポスターの字は、開いた時に読めればよい
 - 元の絵は `tools/art-sources/` に残し、見分けのつかない WebP にして置く
 - 差し替える手順: 絵を上の名前で置く → `release-entries.js` の `// image:` の行の `//` を外す → `node tools/build.js` → `node tools/image-asset-check.js`
+- 本文に無い画面の絵は付けない(窓口 12/23)。「技の演出を強化」はモンヒロバトルの絵: 作り直し中のダイスキライライ。間に合わなければカオスコズミック(枝 `claude/news-battle-fx-image-1223` の `waza-3-yoko.png`・上下を切る)
