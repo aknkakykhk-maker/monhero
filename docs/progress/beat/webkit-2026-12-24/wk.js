@@ -2,7 +2,9 @@
 const {spawn}=require('child_process'),http=require('http'),fs=require('fs');
 const req=(port,method,path,body)=>new Promise((ok,ng)=>{const d=body?JSON.stringify(body):'';const r=http.request({host:'127.0.0.1',port,method,path,headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(d)}},s=>{let t='';s.setEncoding('utf8');s.on('data',c=>t+=c);s.on('end',()=>{let j;try{j=JSON.parse(t);}catch{return ng(new Error('読めない返事 '+t.slice(0,200)));}if(j.value&&j.value.error)return ng(new Error(j.value.error+': '+String(j.value.message).slice(0,300)));ok(j.value);});});r.on('error',ng);r.end(d);});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-exports.open=async({w=390,h=844}={})=>{const n=40+Math.floor(Math.random()*400),port=4600+Math.floor(Math.random()*300),x=spawn('Xvfb',[':'+n,'-screen','0','1600x1400x24','-nolisten','tcp'],{stdio:'ignore'});await sleep(900);
+// 囲い(offline.sh)の中か。外の網につながる口(lo のほか)が1つでもあれば、始めない
+const outside=()=>fs.readFileSync('/proc/self/net/dev','utf8').split('\n').slice(2).map(l=>l.split(':')[0].trim()).filter(n=>n&&n!=='lo'&&!/^(sit|ip6tnl|tunl|gre|gretap|erspan|ip_vti|ip6_vti|ip6gre)/.test(n));
+exports.open=async({w=390,h=844}={})=>{if(outside().length)throw new Error('外の網につながったまま WebKit を動かさない(本番の Supabase へ届いてしまう)。./offline.sh node … の形で動かしてください');const n=40+Math.floor(Math.random()*400),port=4600+Math.floor(Math.random()*300),x=spawn('Xvfb',[':'+n,'-screen','0','1600x1400x24','-nolisten','tcp'],{stdio:'ignore'});await sleep(900);
  const env={...process.env,DISPLAY:':'+n,WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS:'1',LIBGL_ALWAYS_SOFTWARE:'1',GDK_BACKEND:'x11',NO_AT_BRIDGE:'1',WEBKIT_DISABLE_DMABUF_RENDERER:'1',http_proxy:'',https_proxy:'',HTTP_PROXY:'',HTTPS_PROXY:''};
  const d=spawn('/usr/bin/WebKitWebDriver',['--port='+port],{env,stdio:'ignore'});await sleep(900);
  const s=await req(port,'POST','/session',{capabilities:{alwaysMatch:{'webkitgtk:browserOptions':{binary:'/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser',args:['--automation']}}}}),id=s.sessionId,P=(m,p,b)=>req(port,m,`/session/${id}${p}`,b);

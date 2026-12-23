@@ -1,22 +1,17 @@
-// WebKit の実物(iPhone の Safari と同じ仕組み)で、ゲームを開いて HOME まで進める部品(2026-12-24)
+// WebKit の実物(iPhone の Safari と同じ仕組み)で、ゲームを開いて HOME まで進める部品(2026-12-24)。使い方の全体は README.md
 //
-//   const { openGame } = require('./wk-game');
-//   const g = await openGame({ base:'http://localhost:8131', w:390, h:844, top:47, bottom:34 });   // 縦・切り欠きと同じ余白
+//   const { serve } = require('./site'), { openGame } = require('./wk-game');
+//   const s = await serve({ dir:'/…/作業場所', insets:{ top:47, bottom:34 } }), g = await openGame({ base:s.base, w:390, h:844 });
 //   await g.ev((sel) => document.querySelector(sel).click(), '[data-home-fac="rhythm"]');           // ゲームの中で動かす・測る
 //   await g.wait(() => !!document.querySelector('[data-rhythm-mode-select]'));                        // 出るまで待つ
 //   await g.closeAll();                                                                               // お知らせ・お話の窓を閉じる
 //   await g.shot('/tmp/a.png');                                                                       // 画面の大きさで写す
-//   await g.close();
+//   await g.close(); s.close();
 //
-// 本番をそのまま見る: node prodrelay.js 8131            → base:'http://localhost:8131'
-// 手元の組み立てを見る: node prodrelay.js 8132 <作業場所> → base:'http://localhost:8132'
-// 時計をずらす(助手が寝ている夜中など): node prodrelay.js 8131 - -3 (3時間前にする)
-//
-// 決まり: 窓は447pxより細くできないので、iframe の中で開く。env(safe-area-inset-*) は付けられないので、body の上下の余白で同じ高さにする(左右の切り欠きは再現できない)。
-//   サーバー(Supabase など)へは届かない。TAP TO START は element.click() では進まず、本物の押し方(/actions)で押す。
+// 決まり: 窓は447pxより細くできないので、iframe の中で開く。TAP TO START は element.click() では進まず、本物の押し方(/actions)で押す。
 const wk = require('./wk.js'), { execFileSync } = require('child_process'), fs = require('fs'), path = require('path');
 const FLAGS = ['mh_onboarded', 'mh_intro_done', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_rhythm_hell_story_seen_v1', 'mh_assistant_unlock_seen_v1', 'mh_quick_rhythm_intro_seen_v1'];
-exports.openGame = async ({ base = 'http://localhost:8131', w = 390, h = 844, top = 0, bottom = 0, assistant = 'mua', seed = {} } = {}) => {
+exports.openGame = async ({ base, w = 390, h = 844, assistant = 'mua', seed = {} } = {}) => {
   const b = await wk.open(), out = { b, w, h, sleep: b.sleep };
   try {
     await b.goto(base + '/monster-hero/version.json');
@@ -37,7 +32,6 @@ exports.openGame = async ({ base = 'http://localhost:8131', w = 390, h = 844, to
     const at = await b.ev(() => { const e = [...document.querySelectorAll('button')].find((x) => /TAP TO START/.test(x.innerText || x.getAttribute('aria-label') || '')), r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await out.tap(at);
     const t0 = Date.now(); while (!(await b.ev(() => !!document.querySelector('[data-home-fac="rhythm"]'))) && Date.now() - t0 < 60000) { await out.closeAll(3); await b.sleep(500); }
     await b.sleep(1300); await out.closeAll();
-    if (top || bottom) await b.ev((t, bt) => { document.body.style.boxSizing = 'border-box'; document.body.style.paddingTop = t + 'px'; document.body.style.paddingBottom = bt + 'px'; }, top, bottom);
     return out;
   } catch (e) { await b.close(); throw e; }
 };
