@@ -1,0 +1,6 @@
+// 技の名前 → その技を持つなかまの種類(絵の側の MSX_FX_FAMILY)。node owners.js <絵の側の枝>。families.json を作る。種類が1つだけの技は表に名前だけで、2つ以上なら「種類/名前」で入れる
+const fs = require('fs'), vm = require('vm'), path = require('path'), { execFileSync } = require('child_process'), R = path.resolve(__dirname, '../../..');
+const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(R, 'monster-hero/data/assistant-masmon-techs.js'), 'utf8') + ';globalThis.Q=ASSISTANT_MASMON_TECHS', c);
+const src = execFileSync('git', ['show', `${process.argv[2]}:monster-hero/src/parts/56-monsuc-boutfx-moves.jsx`], { cwd: R, encoding: 'utf8', maxBuffer: 1e8 }), F = vm.runInNewContext(`(${src.match(/MSX_FX_FAMILY = Object\.freeze\((\{[^}]*\})\)/)[1]})`), o = {}, none = new Set();
+for (const sp in c.Q.species) for (const m of JSON.stringify(c.Q.species[sp]).matchAll(/"name":"([^"]+)"/g)) { const f = F[sp]; if (!f) none.add(sp); (o[m[1]] = o[m[1]] || new Set()).add(f || sp); }
+fs.writeFileSync(path.join(__dirname, 'families.json'), JSON.stringify(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]]))) + '\n'); console.log('技', Object.keys(o).length, '/ 2種類以上のなかまが使う技', Object.values(o).filter((v) => v.size > 1).length, '/ 種類の無い子', [...none]);

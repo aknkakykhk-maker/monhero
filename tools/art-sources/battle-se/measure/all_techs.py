@@ -12,7 +12,7 @@ def render(e,sp=1,g=.794):   # 見本と同じ全体の下げ -2dB
     M=[an['hit']+d*k for d in(0,110,220)]
     mb=next((int(a[1][-1]) for a in e['go'] if a[1].startswith('cannon-fire-m') and a[1][-1].isdigit()),0)   # モッチ砲3つ(mochi-beam.py)は決まった時刻で
     if mb:w,z=((640,430),(1080,520),(1190,620))[mb-1];an=dict(gather=0,release=w*k,hit=(w+90)*k);an.update(sustainEnd=an['hit']+z*k,down=an['hit']+1080*k,blast=an['hit']+170*k);M=[an['hit']+d*k for d in((0,130,260) if mb==1 else(0,130,260,390))]
-    mv=next((MV[t] for t in MV if t!='_' and t in T and T[t]['go'][:1]==e['go'][:1] and e['go'] and e['go'][0][0] in MV[t]['marks']),None)   # 作り込んだ技: 瞬間は moves-marks.json
+    mv=next((MV[k] for k in MV if k!='_' for t in[k if k in T else k.split('/')[-1]] if t in T and T[t]['go'][:1]==e['go'][:1] and e['go'] and e['go'][0][0] in MV[k]['marks']),None)   # 作り込んだ技: 瞬間は moves-marks.json
     if mv:an.update(gather=0,release=980*k,hit=1000*k,blast=1170*k,down=2080*k);M=[an['hit']+d*k for d in mv['multi']];an.update({a:[an['hit']+d*k for d in v] if isinstance(v,list) else an['hit']+v*k for a,v in mv['marks'].items()})
     x=np.zeros(int(4.2*SR));I=int(an['hit']*SR/1000)
     for a,n,o,d in e['go']+e['land']:

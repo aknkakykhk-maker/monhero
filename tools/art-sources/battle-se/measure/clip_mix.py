@@ -28,6 +28,7 @@ def lay(q,t0,rows,db):
 mo={'モッチ砲','大モッチ砲','超モッチ砲'};B=D['master']
 MV=json.load(open(R+'moves-marks.json'))
 for n,t0 in O['at'] if isinstance(O['at'],list) else O['at'].items():   # 同じ技を何回も出す時は [[技, 秒], …]
+    if '/' in n and n not in D['tech']:MV[n.split('/')[1]]=MV[n];n=n.split('/')[1]
     if n in MV:J[n]=dict(dict(gather=0,release=980,hit=1000,sustainEnd=None,blast=1170,down=2080,stick=[],res='hit',crit=False,fin=False,big=False,cut=None),multi=MV[n]['multi'],marks=MV[n]['marks'],**{k:v for k,v in O.get('q',{}).get(n,{}).items()})
     t0=cut(t0);q=J[n];e=D['tech'][n];db=D['techDb'].get(n,0);cr=D['techCritLandDb'].get(n,D['critLandDb']);fin=q['fin'] and('mochi' if n in mo else 'any')
     lay(q,t0,e['go'],B+db)

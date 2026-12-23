@@ -188,11 +188,12 @@
   },
   "ワンツー": {
    "go": [
-    ["release","go-swing",0,-5]
+    ["stand","v-wantsu-stand",0,-4]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-fist-{n}",0,0]
+    ["mid","v-wantsu-hit-1",0,-1],
+    ["last","v-wantsu-hit-2",0,1],
+    ["slide","v-wantsu-slide",0,-1]
    ]
   },
   "ワン・ツー": {
@@ -553,12 +554,13 @@
   },
   "影撃": {
    "go": [
-    ["release","go-warp",0,-9],
-    ["release","smash-dash",0,-6]
+    ["sink","v-kage-sink",0,-4],
+    ["run","v-kage-run",0,-5],
+    ["burst","v-kage-burst",0,-6]
    ],
    "land": [
-    ["hit","k-strike-{n}",0,0],
-    ["hit","k-gust-{n}",0,-9]
+    ["hit","v-kage-hit",0,1],
+    ["land","v-c-paws",0,-2]
    ]
   },
   "アビスレイド": {
@@ -692,10 +694,14 @@
   },
   "空中回転アタック": {
    "go": [
-    ["release","go-spin",0,-4]
+    ["jump","v-kaiten-jump",0,-5],
+    ["spin","v-kaiten-spin-{m}",0,-4]
    ],
    "land": [
-    ["hit","k-body-{n}",0,0]
+    ["mid","v-kaiten-hit-{m}",0,-1],
+    ["last","v-kaiten-hit-4",0,0],
+    ["grind","v-kaiten-grind",0,-6],
+    ["land","v-c-paws",0,-2]
    ]
   },
   "もっさんスピン": {
@@ -1210,10 +1216,14 @@
   },
   "突き刺し": {
    "go": [
-    ["release","go-swing",0,-8]
+    ["scrape","v-tsuki-scrape-{m}",0,-2],
+    ["dash","v-tsuki-dash",0,-4]
    ],
    "land": [
-    ["hit","k-thrust-{n}",0,0]
+    ["hit","v-tsuki-hit",0,1],
+    ["lift","v-tsuki-lift",0,-1],
+    ["toss","v-tsuki-toss",0,-5],
+    ["land","v-c-fall-4",0,-3]
    ]
   },
   "ヴォーパル・ストライク": {
@@ -1396,11 +1406,13 @@
   },
   "冷気弾": {
    "go": [
-    ["release","go-breath",0,-4]
+    ["breathe","v-reiki-breathe",0,-5],
+    ["blow","v-reiki-blow",0,-3]
    ],
    "land": [
-    ["hit","hit-mist",0,0],
-    ["hit","bt2:h-ice",-20,-6]
+    ["hit","v-reiki-hit",0,1],
+    ["freeze","v-reiki-freeze",0,-4],
+    ["crack","v-reiki-crack",0,-4]
    ]
   },
   "ひのこ": {
@@ -2227,11 +2239,13 @@
   },
   "ブリザード": {
    "go": [
-    ["gather","go-breath",0,-6]
+    ["howl","v-blizzard-howl",0,-4],
+    ["wind","v-blizzard-wind",0,-6]
    ],
    "land": [
-    ["hit","k-gust-{n}",0,1],
-    ["hit","hit-snow",0,-4]
+    ["mid","v-blizzard-hit-{m}",0,-2],
+    ["last","v-blizzard-hit-4",0,1],
+    ["bury","v-blizzard-bury",0,-3]
    ]
   },
   "ホワイトストーム": {
@@ -2492,10 +2506,14 @@
   },
   "ライジングブースト": {
    "go": [
-    ["gather","ga-body",0,-4]
+    ["charge","v-rising-charge",0,-5],
+    ["dash","v-rising-dash",0,-5]
    ],
    "land": [
-    ["hit","k-blast-{n}",0,0]
+    ["hit","v-rising-hit-1",0,0],
+    ["rise","v-rising-rise",0,-5],
+    ["top","v-rising-hit-2",0,0],
+    ["crash","v-rising-hit-3",0,0]
    ]
   },
   "プラズマ": {
@@ -2618,21 +2636,25 @@
   },
   "雷撃": {
    "go": [
-    ["gather","ga-cloud",0,-9]
+    ["charge","v-rai-charge",0,0]
    ],
    "land": [
-    ["hit","bt2:b-bolt",-20,-1],
-    ["hit","k-bolt-{n}",0,-4]
+    ["hit","v-rai-hit",0,0],
+    ["shock","v-rai-shock",0,-5],
+    ["slump","v-rai-slump",0,-3]
    ]
   },
   "超雷撃": {
    "go": [
-    ["gather","ga-cloud",0,-9]
+    ["leap","v-chorai-leap",0,-5],
+    ["catch","v-chorai-catch",0,-5],
+    ["stamp","v-chorai-stamp",0,-4]
    ],
    "land": [
-    ["hit","bt2:b-bolt",-20,-1],
-    ["hit","k-bolt-{n}",0,-4],
-    ["hit","w-2",0,-7]
+    ["mid","v-chorai-hit-1",0,-2],
+    ["last","v-chorai-hit-2",0,0],
+    ["pillar","v-chorai-pillar",0,-6],
+    ["fall","v-c-fall-2",0,-6]
    ]
   },
   "ナイトサンダー": {
@@ -2693,22 +2715,23 @@
   },
   "雷撃コンボ": {
    "go": [
-    ["release","go-swing",0,-5]
+    ["charge","v-raicombo-charge",0,2]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-bolt-{n}",0,0],
-    ["last","k-fist-{n}",0,-6]
+    ["mid","v-raicombo-hit-{m}",0,-1],
+    ["last","v-raicombo-hit-4",0,0],
+    ["push","v-raicombo-push",0,-3]
    ]
   },
   "落雷共鳴": {
    "go": [
-    ["release","go-swing",0,-5]
+    ["stomp","v-kyomei-stomp-{m}",0,-4],
+    ["rear","v-kyomei-rear",0,-4]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-bolt-{n}",0,0],
-    ["last","k-fist-{n}",0,-6]
+    ["mid","v-kyomei-hit-{m}",0,-2],
+    ["last","v-kyomei-hit-4",0,0],
+    ["fall","v-c-fall-1",0,-6]
    ]
   },
   "サイコキネシス": {
@@ -2738,7 +2761,7 @@
    ],
    "land": [
     ["multi","v-chrono-hit-{m}",0,0],
-    ["shatter","v-chrono-shatter",0,-4],
+    ["shatter","v-chrono-shatter",0,-5],
     ["fall","v-chrono-fall",0,-6]
    ]
   },
@@ -2990,9 +3013,13 @@
    ]
   },
   "終狼咆哮": {
-   "go": [],
+   "go": [
+    ["inhale","v-shuro-inhale",0,-5],
+    ["shadow","v-shuro-shadow",0,-5]
+   ],
    "land": [
-    ["hit","hit-roar",0,1]
+    ["multi","v-shuro-hit-{m}",0,-1],
+    ["fall","v-c-fall-4",0,-4]
    ]
   },
   "おなら": {
@@ -3077,6 +3104,47 @@
    ],
    "land": [
     ["hit","k-strike-{n}",0,1]
+   ]
+  },
+  "tiger/かみつき": {
+   "go": [
+    ["growl","v-kami-growl",0,-6],
+    ["jump","v-kami-jump",0,-4]
+   ],
+   "land": [
+    ["hit","v-kami-hit",0,1],
+    ["shake","v-kami-shake-{m}",0,-1],
+    ["letgo","v-kami-letgo",0,-5]
+   ]
+  },
+  "tiger/ひっかき": {
+   "go": [
+    ["hop","v-hikka-hop",0,-5],
+    ["rise","v-hikka-rise",0,-3]
+   ],
+   "land": [
+    ["hit","v-hikka-hit",0,1],
+    ["tear","v-hikka-tear",0,-4]
+   ]
+  },
+  "tiger/体当たり": {
+   "go": [
+    ["run","v-taiatari-run-{m}",0,-2]
+   ],
+   "land": [
+    ["hit","v-taiatari-hit",0,1],
+    ["skid","v-taiatari-skid",0,-6]
+   ]
+  },
+  "tiger/コンビネーション": {
+   "go": [
+    ["run","v-combi-run",0,-3]
+   ],
+   "land": [
+    ["mid","v-combi-hit-{m}",0,-1],
+    ["last","v-combi-hit-4",0,1],
+    ["flip","v-combi-flip",0,-5],
+    ["bound","v-c-fall-3",0,-9]
    ]
   }
  },
@@ -3240,8 +3308,6 @@
   "わらわら": 2.1,
   "おんば": 2.1,
   "超おんば": 2.1,
-  "雷撃コンボ": -0.9,
-  "落雷共鳴": -0.9,
   "アビスレイド": -0.6,
   "超ガッチョ": -0.3,
   "超モッチ砲": -0.9
@@ -3252,7 +3318,6 @@
  "finLandDb": -8,
  "techCritLandDb": {
   "投げ飛ばし": 0,
-  "セラフ投げ飛ばし": 0,
-  "終狼咆哮": -1
+  "セラフ投げ飛ばし": 0
  }
 }
