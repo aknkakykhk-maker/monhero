@@ -70,6 +70,11 @@ const GLOBALS = new Set([
 //   許すのは、ソースのどこかに「typeof 名前 === 'function'」がある名前だけ(確かめずに呼ぶ書き方は、ここに載っていても落とす)。
 //   定義が入ったら、この一覧から消してよい(消し忘れても、定義があれば許しは使われない)
 const LATER_HOOKS = {
+  riteSpinDiscMount: '正面のまま回る円盤石(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
+  riteBurstLight: '光の柱と輪(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
+  riteBurstStones: '石のかけら(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
+  riteBurstShards: 'ひし形の欠片(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
+  riteSounds: '演出の音の重ね(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
   startRaidXmasRhythm: 'クリスマスのレイドのモンヒロビート挑戦(ビート部が 60-app.jsx の App に置く・docs/progress/event-xmas-2026/BUILD.md §4)。レイド画面の呼び出しが typeof で確かめてボタンを出す。2026-11-25',
   startRaidXmasCard: 'クリスマスのレイドのバトルカード挑戦(カード部が 60-app.jsx の App に置く・BUILD.md §4)。レイド画面の呼び出しが typeof で確かめてボタンを出す。2026-11-25',
   startXmasStoryBattle: 'クリスマスのひとりで進める物語の「戦う」話をモンヒロバトルで(バトル部が 60-app.jsx の App に置く・BUILD.md §5)。イベントページが typeof で確かめてボタンを出す。2026-11-26',

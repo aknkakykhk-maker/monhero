@@ -196,5 +196,60 @@ ${RF_H} ${U}>.mh-scroll .mh-ph-frame{padding:8px 9px}
 ${RF_H} ${U}>.mh-scroll .mh-ph-frame .w-11{width:44px;height:44px}
 ${RF_H} ${U}>.mh-scroll .mh-ph-frame .text-left>:is(.text-white,.truncate){font-size:13px!important}
 ${RF_H} ${U}>.mh-scroll .mh-ph-frame .font-mono{font-size:10px!important}}
+/* ==== 総点検の残り(2026-12-23): モード・難易度の札 / 終わりの画面の横 / ランキングの横 ==== */
+/* 難易度の札の上の余り(タクティクス)をなくす */
+${RF_B} [data-difficulty-card].mhbt-tile.mhbt-tile{padding-top:0!important;padding-bottom:10px!important;row-gap:0}
+/* 小さい縦: 縦390 と同じく、絵の窓の下に名前の帯。紋章も敵も隠れない */
+@media(orientation:portrait) and (max-height:700px){
+${RF_B} .mhbt-tile>.mhr-pick-art.mhr-diff{position:relative;flex:none;width:auto;height:76px;margin:0 -12px;opacity:1;-webkit-mask:none;mask:none}
+${RF_B} .mhr-diff>.pips{top:auto;bottom:4px}
+${RF_B} .mhr-diff>.foe{bottom:calc(13px - var(--k)*16px);width:auto;height:calc(52px + var(--k)*44px)}
+${RF_B} .mhr-diff.mode>.seal{left:50%;top:50%;transform:scale(.7)}
+${RF_B} .mhbt-tile .mhbt-name.mhbt-name{margin-top:0;border-radius:0}
+${RF_B} [data-difficulty-card]:not(:has([data-species-reward-claimed]))>.mhbt-note{display:none}
+${RF_B} .mhbt-feats{margin-top:4px}
+${RF_H} [data-quick-reward-policy] p{display:none}}
+@media(orientation:portrait) and (min-height:601px) and (max-height:700px){${RF_B} .mhbt-tile>.mhr-pick-art.mhr-diff{height:56px}
+${RF_B} .mhr-diff.mode>.seal{transform:scale(.52)}
+${RF_B} .mhr-diff>.foe{bottom:calc(11px - var(--k)*14px);height:calc(42px + var(--k)*36px)}}
+@media(orientation:portrait) and (max-height:600px){${RF_B} [data-difficulty-assistant],${RF_B} div:has(>div>div>[data-battle-mode])~div:has(>[data-assistant-bubble]){display:none}}
+${rfLand(`/* 横の難易度の札: 左 = 名前 → 敵 → 記録 → 強さ。数字を下へ寄せて、敵の立つ所を空ける */
+R .mhbs-screen:not([data-extreme-difficulties]) [data-difficulty-card].mhbt-tile.mhbt-tile{padding-top:6px!important;padding-bottom:4px!important}
+R .mhbs-screen [data-difficulty-card]:not(:has([data-species-reward-claimed]))>.mhbt-note{display:none}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-cells{position:absolute;left:12px;bottom:8px;width:calc(50% - 20px);margin:0}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-cells>div{padding:3px 0}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-score{position:absolute;left:6px;bottom:44px;width:calc(50% - 10px);margin:0;padding:1px 4px 2px}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-score b{font-size:20px;line-height:1.15}
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhr-pick-art.mhr-diff{opacity:1}
+R .mhbs-screen [data-difficulty-card] .mhr-diff>.foe{left:43%;bottom:calc(82px - var(--k)*8px);width:auto;height:calc(56px + var(--k)*38px)}
+/* 種族チャレンジの補足2行(初回クリアの説明)は消さず、右の報酬の下へ */
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-note:has(~[data-species-reward-claimed]){grid-column:2;grid-row:2;margin:4px 0 0;font-size:10px;line-height:1.35}
+R .mhbs-screen [data-difficulty-card].mhbt-tile:has(>[data-species-reward-claimed])>div:last-child{grid-row:3/span 2!important}
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-reward[data-species-reward-claimed]{min-height:44px;padding-block:3px}
+/* 敗北・リタイアの横: 左 = 結果とボタン / 右 = もらった物 */
+R .mh-game-over-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:18px;justify-items:center}
+R .mh-game-over-head{grid-area:1/1;align-self:center}
+R .mh-game-over-head>svg{width:62px;height:62px;padding:14px}
+R .mh-game-over-actions{grid-area:2/1;align-self:end}
+R .mh-game-over-screen>.mh-scroll{grid-area:1/2/-1/3;height:100%}
+/* だれも載っていないランキングの横: 絵を小さくして、案内の字まで入れる */
+R [data-level-rank-empty]{gap:4px;padding:0}
+R [data-level-rank-empty]>img{max-height:104px!important}`, 520)}
+@media(orientation:landscape) and (max-height:340px){${RF_H} [data-level-rank-empty]>img{max-height:58px!important}}
+/* 縦667(iPhone SE): 仕組み選びが14pxはみ出して、わずかに動いていた */
+@media(orientation:portrait) and (min-height:641px) and (max-height:700px){${RF_H} [data-home-refresh-battle-entry] .mhbr-battle-guide-art{height:128px}}
+/* 種族選びの右の列だけ、下へ8pxずれないように(縦積みのすき間が2列でも効いていた) */
+${RF_H} [data-species-list]>*{margin-top:0!important}
+${rgTiny(`/* 1番小さい横のモード・難易度の札: 名前を全部見せて、決めるボタンまで画面に入れる。モードの特徴3行は「?説明」で読める */
+R .mhbs-screen .mhbt-tile .mhbt-name.mhbt-name{font-size:16px;padding:4px 6px 5px}
+R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score.mhbt-score{padding-inline:3px}
+R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score.mhbt-score b{font-size:18px}
+R .mhbs-screen .mhbt-tile.mhbt-tile>.mhbt-score small{display:block;font-size:9px;line-height:1.25;white-space:normal;text-wrap:balance;word-break:keep-all}
+R .mhbs-screen [data-battle-mode].mhbt-tile>.mhbt-feats{display:none}
+R .mhbs-screen [data-battle-mode].mhbt-tile>div:last-child{grid-row:1/span 4;padding-top:6px}
+R .mhbs-screen .mhbt-tile .mhbt-go.mhbt-go{font-size:14px;padding-inline:4px}
+R .mhbs-screen .mhbt-tile .mhbt-pb.mhbt-pb{font-size:10px;padding-inline:3px}
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-note.mhbt-note{display:none}
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-reward{padding-block:3px;min-height:0}`)}
 `;
 };

@@ -66,7 +66,7 @@ const msxTpBonusText = (mem) => {
   // 3つとも出す(前は2つ+「ほか◯つ」で、2つだけだと思われていた・2026-12-02 プレイヤーの声)。
   // 3つ以上のときは能力の名前を省いて絵と数だけにし、1〜2行に収める。名前は押したときの title と「効果・詳細」の窓で見られる
   const ic = mem.top.length > 2;
-  return mem.top.map((k, i) => <React.Fragment key={k}>{i ? ' ' : null}<span className={ic ? 'msx-tp-bn ic' : 'msx-tp-bn'} title={`${MSX_STAT_NAME[k]}+${Math.round((mem.bonus && mem.bonus[k]) || 0)}%`} data-msx-tp-bn={k}>{MSX_STAT_ICON[k]}<span className="n">{MSX_STAT_NAME[k]}</span>+{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></React.Fragment>);
+  return mem.top.map((k, i) => <React.Fragment key={k}>{i ? ' ' : null}<span className={ic ? 'msx-tp-bn ic' : 'msx-tp-bn'} title={`${MSX_STAT_NAME[k]}+${Math.round((mem.bonus && mem.bonus[k]) || 0)}%`} data-msx-tp-bn={k} data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : MSX_STAT_ICON[k]}<span className="n">{MSX_STAT_NAME[k]}</span>+{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></React.Fragment>);
 };
 
 // おまかせ: 総合力の高い順に、空いている枠(フレンドのいる枠 skip を除く6枠)を埋める。足りない枠は空き(ベースモン)。返り値は新しい枠の並び
@@ -88,9 +88,9 @@ function msxTpSupport(mem, SUC) {
     <div className="cap">サポート情報<span>基本値</span></div>
     <div className="msx-md-kv"><b>親密度(はじめ)</b><span>{mem.bond0}</span></div>
     <div className="msx-md-kv"><b>友情タッグの強さ</b><span>+{Math.round(Number(mem.tag) || 0)}%</span></div>
-    <div className="msx-md-kv"><b>得意率</b><span>+{Math.round((Number(mem.fav) || 0) * 100)}%{Array.isArray(mem.top) && mem.top[0] ? `(${MSX_STAT_ICON[mem.top[0]] || ''}${MSX_STAT_NAME[mem.top[0]] || ''})` : ''}</span></div>
+    <div className="msx-md-kv"><b>得意率</b><span>+{Math.round((Number(mem.fav) || 0) * 100)}%{Array.isArray(mem.top) && mem.top[0] ? `(${msxKit() ? '' : MSX_STAT_ICON[mem.top[0]] || ''}${MSX_STAT_NAME[mem.top[0]] || ''})` : ''}</span></div>
     {(Array.isArray(mem.top) ? mem.top : []).slice(0, 3).map((k) => (
-      <div key={k} className="msx-md-kv"><b>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</b><span>{ch[k] != null ? `来やすさ ${Math.round(ch[k] * 100)}%・` : ''}伸び +{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></div>
+      <div key={k} className="msx-md-kv"><b data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</b><span>{ch[k] != null ? `来やすさ ${Math.round(ch[k] * 100)}%・` : ''}伸び +{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></div>
     ))}
     <div className="msx-note">基本値です。実際の効果は発動条件などで変わります</div>
   </>);

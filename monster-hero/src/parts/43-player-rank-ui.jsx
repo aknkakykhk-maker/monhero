@@ -653,8 +653,8 @@ function PlayerRankUpFx({ kind = 'beat', from = 1, to = 1, gains = [], onClose =
   // 押すと先へ: 演出中 → 最後の状態 → 閉じる
   const next = () => { if (stage === 'play') setStage('done'); else if (onClose) onClose(); };
   const k = playerRankKind(kind);
-  // 新しい見た目(公開の印の内側)のビートランクは、円盤石の舞台で見せる。時刻・音・押した時の進み方は、この部品のまま
-  if (kind === 'beat' && homeRefreshOn()) return refreshBeatRankUp({ stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label: k.label });
+  // 新しい見た目(公開の印の内側)のビートランクとカードランクは、円盤石の舞台で見せる。時刻・音・押した時の進み方は、この部品のまま
+  if (homeRefreshOn()) return refreshBeatRankUp({ kind, stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label: k.label });
   const shield = (rank, cls = '') => (
     <span className={`mh-prb mh-prfx-big mh-prb-t${playerRankTier(rank).t} ${cls}`}>
       <span className="mh-prb-shield"><span className="mh-prb-gloss"/><b className={`mh-prb-num${String(rank).length >= 3 ? ' mh-prb-w3' : ''}`}><span className="mh-prb-digits">{rank}</span></b></span>

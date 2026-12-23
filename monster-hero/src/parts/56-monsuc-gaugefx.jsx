@@ -35,7 +35,7 @@ function MsxGaugeFx({ items, title = null }) {
         const started = el - i * MSX_GFX_STAGGER > 0;
         return (
           <div key={it.k} className={`r ${it.cls || ''}${good ? ' gd' : ' bd'}`} data-msx-gfx-row={it.k} data-msx-gfx-to={Math.round(it.to)}>
-            <span className="n">{it.e ? <span className="e">{it.e}</span> : null}{it.name}</span>
+            <span className="n">{it.e ? <span className="e" data-ki={msxKiOf(it.e)}>{msxKiOf(it.e) ? null : it.e}</span> : null}{it.name}</span>
             <span className="tr"><i style={{ width: `${w}%` }}/></span>
             <b className="v">{now.toLocaleString()}{it.unit || ''}</b>
             <em className={`dl ${up ? 'up' : 'dn'}`} style={{ animationDelay: `${i * MSX_GFX_STAGGER}ms`, visibility: started || calm ? 'visible' : 'hidden' }}>{up ? `+${d.toLocaleString()}` : `−${Math.abs(d).toLocaleString()}`}</em>

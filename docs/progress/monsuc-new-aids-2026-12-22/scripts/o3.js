@@ -1,0 +1,33 @@
+const AID=process.argv[2];const fs=require('fs'),path=require('path');const ROOT='/home/user/monhero';const S=__dirname;const W=390,H=844,FPS=30;
+const src=fs.readFileSync(ROOT+'/tools/success/monsuc-aid2-browser-check.js','utf8');
+const pick=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);return src.slice(i,j)};
+const http=require('http');const {chromium}=require(ROOT+'/tools/node_modules/playwright');const {eventStorySeed,quietBootSeed,updateNoticeSeed}=require(ROOT+'/tools/boot/quiet-boot-seed');
+const MIME=eval('('+src.match(/const MIME = (\{.*?\});/s)[1]+')');const serve=eval('('+pick('const serve = ','const KEYS').replace('const serve = ','').trim().replace(/;$/,'')+')');
+const SEED=eval('('+pick('const SEED = ','const SIZES').replace('const SEED = ','').trim().replace(/;$/,'')+')');
+const {CORE,loadDeps,depsFor}=require(ROOT+'/tools/success/load');const SUC=require(CORE).create(depsFor(loadDeps()));const K=SUC.KEYS;
+const team=['Undine','Golem','Pixie','Tiger','Kyubi','Suezo'].map((species,i)=>({kind:'raised',species,stats:Object.fromEntries(K.map((k,j)=>[k,700+((i*3+j*2)%6)*130])),lv:30,loy:80,pop:50,techs:[]}));
+let kv=null;for(let n=0;n<4000;n++){const s=SUC.newRun({id:AID+n,species:'Mocchi',aid:AID,team,aidBondLv:6,disciple:3,rankBeta3:true,rankBeta4:true,assistFit:true,hpAssist3:true,uketsugu3:true,...(AID==='atsu'?{atsuArrange3:true}:{aidSkill3:true,...(AID==='mua'?{muaHalf:true}:{})})});if(s.ax3)s.ax3.e=4;s.turn=20;s.stress=12;s.debutWon=true;s.ama=26;s.fear=18;s.pop=24;s.bond=[86,62,83,58,81,64];if(s.astory){s.astory.ep=2;s.astory.at=0}s.ev={v:SUC.events.VERSION,rolled:{start:20,after:20},seen:[]};K.forEach((k,j)=>s.stats[k]=[312,348,286,301,274,265][j]);if(s.ds)s.ds.lv=3;if(SUC.peek(s).cards['train:pow'].members.length>=4){kv={s};break}}
+const runOf=(s)=>({v:1,id:s.id,s,wear:{aid:AID,c:''},scn:'hero',nick:'もちまる',colors:[],from:{base:'Mocchi'},items:[],used:0,phase:'main',out:null,log:[],startAt:Date.now()});
+const DBG=true;const clip='x';
+(async()=>{const server=await serve();const port=server.address().port;const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
+ const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:2,hasTouch:true});const page=await ctx.newPage();page.on('pageerror',e=>console.log('ERR',e.message));
+ await page.addInitScript(SEED,runOf(kv.s));await page.addInitScript(()=>localStorage.setItem('mh_breeder_name',JSON.stringify('ブリーダー')));await page.addInitScript(quietBootSeed());await page.addInitScript(updateNoticeSeed());await page.addInitScript(eventStorySeed());
+ await page.route(/^https?:\/\/(?!localhost)/,r=>/\/rest\/v1\//.test(r.request().url())?r.fulfill({status:200,contentType:'application/json',body:'[]'}):r.abort());
+ await page.goto(`http://localhost:${port}/monster-hero/index.html`,{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'TAP TO START'}).click({timeout:60000});await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});await page.locator('[data-home-monhero-success]').waitFor({timeout:30000});
+ for(let i=0;i<6;i++){const x=page.getByRole('button',{name:/受け取る|閉じる|(?:始|はじ)める|OK/}).first();if(await x.count()===0||!(await x.isVisible().catch(()=>false)))break;await x.dispatchEvent('click').catch(()=>{});await page.waitForTimeout(250)}
+ await page.locator('[data-home-monhero-success]').dispatchEvent('click');await page.waitForSelector('.msx[data-msx-view="home"]',{timeout:30000});await page.waitForTimeout(400);
+ const ct=(re)=>page.evaluate(src=>{const r=new RegExp(src);const x=[...document.querySelectorAll('.msx button')].filter(x=>!x.matches('[data-msx-a2-bar]')).find(x=>r.test(x.innerText)&&!x.disabled);if(x)x.click();return!!x},re);
+ await ct('続き');for(let i=0;i<30&&!(await page.$('[data-msx-aidx-gauge]'));i++){await page.waitForTimeout(250);await ct('^(?:次へ|とばす|OK|閉じる)')}
+ await page.waitForTimeout(2500);
+ const sh=async(n)=>page.screenshot({path:S+'/o3-'+AID+'-'+n+'.png'});const ev=(f,a)=>page.evaluate(f,a);
+ await sh('1');await ev(()=>{const b=document.querySelector('.msx-info');if(b)b.click()});await page.waitForTimeout(300);await sh('2');
+ await page.setViewportSize({width:320,height:568});await page.waitForTimeout(400);await sh('2s');await page.setViewportSize({width:844,height:390});await page.waitForTimeout(400);await sh('2y');
+ await ev(()=>{const b=document.querySelector('[data-msx-a2-close]');if(b)b.click()});await page.setViewportSize({width:320,height:568});await page.waitForTimeout(300);console.log('印',await ev(()=>{const m=document.querySelector('.lk-mini');return m?m.tagName+' '+Math.round(m.getBoundingClientRect().width):'無'}));await ev(()=>{const m=document.querySelector('button.lk-mini');if(m)m.click()});await page.waitForTimeout(200);console.log('印から',!!(await page.$('[data-msx-a2-sheet]')));await ev(()=>{const b=document.querySelector('[data-msx-a2-close]');if(b)b.click()});
+ await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);
+ await ct('トレーニング');await page.waitForTimeout(500);await ev(()=>{const x=[...document.querySelectorAll('.msx .v-tr')].find(x=>/ちから/.test(x.innerText));if(x)x.click()});await page.waitForTimeout(300);
+ if(AID==='atsu'){await ev(()=>document.querySelector('[data-msx-aidx-btn]').click());await page.waitForTimeout(300);for(const k of ['pow','tough','life']){await ev(k=>document.querySelector('[data-msx-arr-stat="'+k+'"]').click(),k);await page.waitForTimeout(80)}await page.waitForTimeout(200);await sh('3');await page.setViewportSize({width:320,height:568});await page.waitForTimeout(400);await sh('3s');await page.setViewportSize({width:844,height:390});await page.waitForTimeout(400);await sh('3y');await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);await ev(()=>document.querySelector('[data-msx-arr-ok]').click())}
+ else await ev(()=>{const b=document.querySelector('[data-msx-ax-toggle]');if(b)b.click()});
+ await page.waitForTimeout(300);await sh('4');
+ await ev(()=>{const x=[...document.querySelectorAll('.msx .v-ft button')].filter(x=>!x.matches('[data-msx-aidx-btn],[data-msx-ax-toggle]')&&!x.disabled).pop();x.click()});await page.waitForSelector('[data-msx-ax-cut]',{timeout:4000}).catch(()=>console.log('カット無し'));await page.waitForTimeout(1100);await sh('5');
+ await ev(()=>{const c=document.querySelector('[data-msx-ax-cut]');if(c)c.click()});await page.waitForTimeout(200);await ev(()=>{const c=document.querySelector('[data-msx-act]');if(c)c.click()});await page.waitForTimeout(1500);await sh('6');console.log(AID,'済');await b.close();server.close()})().catch(e=>{console.log(e);process.exit(1)});

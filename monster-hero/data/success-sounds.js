@@ -177,6 +177,23 @@
     { id: 'sparkle', name: 'きらめき・効き目がついた', se: 'levelUp' },
   ].map(Object.freeze));
 
+  // 録音の新しい音(2026-12-22 社長「この音で入れる」。作ったのはオンガク・元は枝 claude/ex-se-samples)。意味の id → audio/ のファイル。
+  //   入れるかどうかは公開の印 monsucNewSe・monsucBeta4(src/parts/14-success-sound.jsx)。切なら上の表の se(fgSe)で鳴らす。
+  //   表に無い意味(当たる・ガード・回復・会心・斬るなど)は、試合の音 se-bt2-* が本体に入ってから、そのファイルを指す(同じ音を2つ置かない)
+  const SUCCESS_SFX_FILE = Object.freeze({
+    matchGo: 'se-su-go', go: 'se-su-go', winSolo: 'se-su-win', loseSolo: 'se-su-lose', periodEnd: 'se-su-period',
+    success: 'se-su-success', great: 'se-su-great', grand: 'se-su-grand', fail: 'se-su-fail', bad: 'se-su-bad', sulk: 'se-su-bad', praise: 'se-su-praise', levelUp: 'se-su-levelup', use: 'se-su-use',
+    step: 'se-su-step', drum: 'se-su-drum', whoosh: 'se-su-whoosh', throw: 'se-su-throw', place: 'se-su-place', gather: 'se-su-gather', appear: 'se-su-appear', qi: 'se-su-qi', flash: 'se-su-flash', impact: 'se-su-impact', sparkle: 'se-su-sparkle',
+  });
+  // その場面に入った時に、先に読んでおく音(意味の id)。鳴らす時に読み始めると遅れるため。入る場面で使う分だけ
+  const SUCCESS_SFX_AHEAD = Object.freeze({
+    training: ['step', 'whoosh', 'throw', 'place', 'use', 'success', 'great', 'fail', 'bad', 'praise', 'levelUp'],
+    ascetic: ['go', 'whoosh', 'impact', 'qi', 'great', 'fail'], issa: ['whoosh', 'drum', 'flash', 'grand', 'sparkle', 'fail'],
+    awakeShow: ['qi', 'flash', 'sparkle'], cupEntry: ['go', 'winSolo', 'loseSolo'], menu: ['use', 'sparkle', 'praise', 'appear'], retire: ['sparkle', 'grand'],
+  });
+  const successSfxFile = (id) => (Object.prototype.hasOwnProperty.call(SUCCESS_SFX_FILE, id) ? `audio/${SUCCESS_SFX_FILE[id]}.mp3` : null);
+  const successSfxAhead = (sceneId) => (Object.prototype.hasOwnProperty.call(SUCCESS_SFX_AHEAD, sceneId) ? [...new Set(SUCCESS_SFX_AHEAD[sceneId].map(successSfxFile).filter(Boolean))] : []);
+
   function successSfx(id) {
     return SUCCESS_SFX.find((x) => x.id === id) || null;
   }
@@ -206,7 +223,13 @@
     return (s && s.mean && successSfxSe(s.mean)) || null;
   }
 
-  const api = { SUCCESS_SOUND_SCENES, SUCCESS_SOUND_SEASONS, SUCCESS_SFX, successSoundScene, successSoundBgm, successSoundSe, successSfx, successSfxSe };
+  // 場面の意味(録音の音を引くのに使う)。無ければ null
+  function successSoundMean(id) {
+    const s = successSoundScene(id);
+    return (s && s.mean) || null;
+  }
+
+  const api = { SUCCESS_SFX_FILE, SUCCESS_SFX_AHEAD, successSfxFile, successSfxAhead, successSoundMean, SUCCESS_SOUND_SCENES, SUCCESS_SOUND_SEASONS, SUCCESS_SFX, successSoundScene, successSoundBgm, successSoundSe, successSfx, successSfxSe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -139,7 +139,7 @@ function MasuReincarnateScreen({
       // 2026-12-06 r1206-003: 紺の札に丸い顔 + 黒い枠(回数・費用の式)を、神殿の絵の帯にモンスターを立たせる形へ。回数の ± は薄い板・費用は下の石の札1行・決めるボタンは金の板。
       // 押した先・値・回数の決め方・disabled の条件は前と同じ
       const choiceClass=(on)=>`${TEMPLE_CARD_CLASS} w-full min-h-[44px] rounded-xl p-3 text-left active:translate-y-px disabled:opacity-30 ${on?'is-on border-2':'border'}`;
-      return <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="固有技を選ぶ" accent="text-violet-300" onBack={()=>setReincarnateSelectedId(null)} backLabel="転生の一覧へ戻る" disabled={reincarnateProcessingRef.current}/>
+      return <div data-mh-screen data-mh-reincarnate-skill className={SCREEN_SHELL_CLASS}><ScreenHead title="固有技を選ぶ" accent="text-violet-300" onBack={()=>setReincarnateSelectedId(null)} backLabel="転生の一覧へ戻る" disabled={reincarnateProcessingRef.current}/>
         <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
         <TempleStage mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
           plate={<><span><b>{selected.name}</b></span><span>Lv.{lvl.level} → <b>Lv.{nextLevel}</b> ・ 上限{normalized.levelCap}のまま</span><span>振り直せる強化ポイント <b>{nextPoints}</b></span></>}/>
