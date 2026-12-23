@@ -62,11 +62,15 @@ const EYE_SHAPES = { Ham: [
   [[603,428],[602,422],[600,419],[595,416],[590,415],[581,415],[575,418],[569,421],[564,426],[560,431],[557,436],[555,442],[555,447],[558,450],[565,451],[572,450],[580,448],[595,447],[599,441],[602,436]],
 ] };
 const EYE_DYED_LIMIT = 1; // % 目の形の中(縁の4pxを除く)で染まってよい割合
-// 新しい染め方は、濃さ100%で色がはっきり出るよう彩度の下限(floor)を上げ、影は明るさ(shade)で残す。
-// floor を付けた子は彩度のばらつきの下限を下げる代わりに、「影なしで染めた時」より明るさの差が残っているかを青と黒で見る
-// (黒は彩度が無いので、前の測り方では黒でのっぺりしても気付けなかった)
-const FLOOR_SPREAD_MIN = 0.03;
-const SHADE_RATIO_MIN = { blue: 1.5, black: 1.15 };
+// floor(あざやかさの下限)を付けた子は、影をあざやかさでなく明るさ(shade)で残す。あざやかさのばらつきでは測れないので、
+// 部位の中の「明るい所と暗い所の差」が、元の絵の何倍かを直に測る。
+//   少なすぎる = 元の陰影が消えてのっぺり / 多すぎる = 元の絵では目立たない光が、別の色に見える
+//   (2026-12-23 社長「両サイドの光での色なのかな？それが染めると違和感でない？」。直す前のモッチーは 1.7〜2.0倍だった)
+// 替えた理由: 前の「あざやかさのばらつき 0.03以上」は、差が広いほど良しとする測り方で、この癖を見逃した(窓口 OK・モッチーだけ。floor の無い子は前の測り方のまま)
+// 黒はあざやかさが無いので、影なしで染めた時より明るさの差が残っているかも見る
+const LIGHT_RATIO = { min: 0.8, max: 1.45 };
+const LIGHT_COLORS = ['blue', 'red'];
+const SHADE_RATIO_MIN = { black: 1.15 };
 // 高解像度マスクが必ず効いていてほしいモンスター(元絵が解析サイズより大幅に大きいもの)。
 // MASK_HIRES_BASE_IDSからうっかり外れたときに気付けるよう、ここにも明示しておく
 const EXPECTED = ['Mocchi', 'Ark', 'Ham', 'Zan', 'Undine', 'Yaobikuni', 'Monol'];
@@ -87,6 +91,16 @@ window.__shadeRatio = async (id, colorId) => {
   const base = baseMonsterOf(id), art = await load(base.imgUrl), n = art.naturalWidth, h = art.naturalHeight;
   const grab = (im) => { const c = document.createElement('canvas'); c.width = n; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, n, h); return x.getImageData(0, 0, n, h); };
   const sd = (d, m) => { let k = 0, a = 0, b = 0; for (let p = 0; p < n * h; p += 3) { if (m[p*4+3] < 200 || d[p*4+3] < 250) continue; const v = (0.299*d[p*4] + 0.587*d[p*4+1] + 0.114*d[p*4+2]) / 255; k++; a += v; b += v * v; } return Math.sqrt(Math.max(0, b / k - (a / k) ** 2)); };
+  // 部位の中の、明るい所(上から1割)と暗い所(下から1割)の差 ÷ 真ん中の明るさ。
+  // 輪郭の線・深いしわ(元の絵で、部位の真ん中の明るさの8割より暗い所)は、光の当たり方ではないので数えない
+  // 部位が分かれていても見えるのは1つの体(モッチーのお腹と手足)なので、floor の部位をまとめて1つの数にする
+  const Lp = (q, p) => 0.299*q[p*4] + 0.587*q[p*4+1] + 0.114*q[p*4+2], was = [], now = [];
+  const mid = (a, t) => a[Math.min(a.length - 1, Math.floor(a.length * t))];
+  const collect = (d, m, o) => { const at = []; for (let p = 0; p < n * h; p++) if (m[p*4+3] >= 230 && o[p*4+3] >= 250) at.push(p);
+    const line = mid(at.map((p) => Lp(o, p)).sort((a, b) => a - b), 0.5) * 0.8;
+    for (const p of at) if (Lp(o, p) >= line) { was.push(Lp(o, p)); now.push(Lp(d, p)); } };
+  const spread = (v) => { v.sort((a, b) => a - b); return (mid(v, 0.9) - mid(v, 0.1)) / mid(v, 0.5); };
+  const orig = grab(art).data;
   const masks = await Promise.resolve(getDyeRegionMasks(id, base.imgUrl)), out = [];
   for (let i = 0; i < masks.length; i++) {
     const one = _regionDyeSettingFor(id, i);
@@ -94,8 +108,10 @@ window.__shadeRatio = async (id, colorId) => {
     const m = grab(await load(masks[i])).data;
     const dyed = grab(await load(await Promise.resolve(getRecoloredImage(base.imgUrl, colorId, id, i)))).data;
     const flat = grab(art); _recolorPixels(flat.data, _resolveColorTarget(colorId), false, one.sat, null, 0);
+    collect(dyed, m, orig);
     out.push({ part: i + 1, ratio: +(sd(dyed, m) / Math.max(1e-6, sd(flat.data, m))).toFixed(2) });
   }
+  if (out.length) out[0].light = +(spread(now) / Math.max(0.004, spread(was))).toFixed(2);
   return out;
 };
 window.__targets = () => Object.keys(MASK_HIRES_BASE_IDS);
@@ -267,15 +283,28 @@ const server = http.createServer((req, res) => {
       const g = await tab.evaluate((i) => window.__glossSpread(i), id);
       if (!g || g.error) { problems.push(`${id}: 染め上がりを測れませんでした（${(g && g.error) || '不明'}）`); continue; }
       console.log(`${id.padEnd(8)} 染め上がりの彩度 平均 ${g.mean} / ばらつき ${g.sd}`);
-      const spreadMin = (await tab.evaluate((i) => window.__hasFloor(i), id)) ? FLOOR_SPREAD_MIN : GLOSS_SPREAD_MIN;
-      if (spreadMin !== GLOSS_SPREAD_MIN) for (const [color, min] of Object.entries(SHADE_RATIO_MIN)) {
-        const rows = await tab.evaluate(([i, c]) => window.__shadeRatio(i, c), [id, color]);
-        if (!rows.length) problems.push(`${id}: ${color} の影の残りを、1部位も測れませんでした`);
-        console.log(`${id.padEnd(8)} ${color} の影の残り(影なしの何倍か) ${rows.map((x) => `染色${x.part} ${x.ratio}`).join(' / ')}`);
-        rows.filter((x) => !(x.ratio >= min)).forEach((x) => problems.push(`${id}: 染色${x.part}を ${color} で染めた時の影が、影なしの ${x.ratio} 倍しかありません(下限 ${min})。のっぺりした塗りになっています`));
+      const hasFloor = await tab.evaluate((i) => window.__hasFloor(i), id);
+      if (hasFloor) {
+        for (const color of LIGHT_COLORS) {
+          const rows = await tab.evaluate(([i, c]) => window.__shadeRatio(i, c), [id, color]);
+          if (!rows.length) problems.push(`${id}: ${color} の明るさの差を、1部位も測れませんでした`);
+          else {
+            const x = rows[0].light, where = `染色${rows.map((q) => q.part).join('・')}`;
+            console.log(`${id.padEnd(8)} ${color} の明るさの差(元の絵の何倍か) ${where} をまとめて ${x}`);
+            if (!(x >= LIGHT_RATIO.min)) problems.push(`${id}: ${where}を ${color} で染めた時の明るさの差が、元の絵の ${x} 倍しかありません(下限 ${LIGHT_RATIO.min})。のっぺりした塗りになっています`);
+            if (x > LIGHT_RATIO.max) problems.push(`${id}: ${where}を ${color} で染めた時の明るさの差が、元の絵の ${x} 倍あります(上限 ${LIGHT_RATIO.max})。光や影が別の色に見えます`);
+          }
+        }
+        for (const [color, min] of Object.entries(SHADE_RATIO_MIN)) {
+          const rows = await tab.evaluate(([i, c]) => window.__shadeRatio(i, c), [id, color]);
+          if (!rows.length) problems.push(`${id}: ${color} の影の残りを、1部位も測れませんでした`);
+          console.log(`${id.padEnd(8)} ${color} の影の残り(影なしの何倍か) ${rows.map((x) => `染色${x.part} ${x.ratio}`).join(' / ')}`);
+          rows.filter((x) => !(x.ratio >= min)).forEach((x) => problems.push(`${id}: 染色${x.part}を ${color} で染めた時の影が、影なしの ${x.ratio} 倍しかありません(下限 ${min})。のっぺりした塗りになっています`));
+        }
+        continue;
       }
-      if (g.sd < spreadMin) {
-        problems.push(`${id}: 染め上がりの彩度のばらつきが ${g.sd} (下限 ${spreadMin})。元の陰影が消えてのっぺりした塗りになっています`);
+      if (g.sd < GLOSS_SPREAD_MIN) {
+        problems.push(`${id}: 染め上がりの彩度のばらつきが ${g.sd} (下限 ${GLOSS_SPREAD_MIN})。元の陰影が消えてのっぺりした塗りになっています`);
       }
     }
     // 部位ごとに色がちゃんと入るか(白い部位が染まらないまま残っていないか)
