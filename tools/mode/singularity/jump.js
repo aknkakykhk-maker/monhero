@@ -29,10 +29,11 @@ const stage=(game,shape)=>{
   const move=(a,b)=>{if(gone(a)&&gone(b))return {line:0,sky:0,far:0,angle:0};const f=n=>Math.hypot(b.q[n][0]-a.q[n][0],b.q[n][1]-a.q[n][1])/unit,d=Math.abs(b.angle-a.angle)%360;return {line:Math.max(f(0),f(1)),sky:Math.max(f(2),f(3)),far:f(4),angle:d>180?360-d:d};};
   const put=(r,X,Y,q)=>{const k=1/(1+r.view[0]*q),x=(X+r.view[1]*q)*k,y=(Y+r.view[2]*q)*k,m=r.m;return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];};
   // これから取るノーツ(あと 0〜500ミリ秒)の場所が、視点のせいで動いた量。道の上の同じ場所を、前と後の視点で写して比べる
-  const noteMove=(a,b,spots,first)=>{let best=0;for(let k=first;k<spots.length&&spots[k].t<=b.t+AHEAD_MS;k++){
-    const n=spots[k],yr=GROUND*game.travel(1-(n.t-b.t)/ROAD_MS),X=game.boundary(n.lane,yr)*W,Y=(yr-(n.sky?game.skyLift(yr):0))*H,q=Math.max(-2.3,Math.min(1.08,1-yr/GROUND)),u=put(a,X,Y,q),v=put(b,X,Y,q);best=Math.max(best,Math.hypot(u[0]-v[0],u[1]-v[1])/unit);
-  }return best;};
-  return {look,move,noteMove,shape};
+  // ノーツ(道の上の場所)が、判定線へ着く left ミリ秒前に、画面のどこにあるか。もとの道の位置を1度だけ出し、前と後の視点で写す
+  const road=(n,left)=>{const yr=GROUND*game.travel(1-left/ROAD_MS);return [game.boundary(n.lane,yr)*W,(yr-(n.sky?game.skyLift(yr):0))*H,Math.max(-2.3,Math.min(1.08,1-yr/GROUND))];};
+  const place=(r,n,left)=>put(r,...road(n,left));
+  const noteMove=(a,b,spots,first)=>{let best=0;for(let k=first;k<spots.length&&spots[k].t<=b.t+AHEAD_MS;k++){const at=road(spots[k],spots[k].t-b.t),u=put(a,...at),v=put(b,...at);best=Math.max(best,Math.hypot(u[0]-v[0],u[1]-v[1])/unit);}return best;};
+  return {look,move,place,noteMove,shape};
 };
 const spotsOf=notes=>notes.map(n=>({t:n.timeMs,end:endOf(n),lane:laneOf(n),sky:skyOf(n)}));
 const EMPTY={line:0,sky:0,far:0,note:0,angle:0,line1:0,far1:0};

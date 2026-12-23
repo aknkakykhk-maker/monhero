@@ -36,7 +36,8 @@ const calm=(game,{ch,list,tops,pose,seen={}})=>{
             const a=q[i-1],b=q[i];if(a[0]>=t)break;const d=b[1]-a[1],dt=b[0]-a[0];if(dt<1.5||Math.abs(d)<SMALL[c]||c==='spin'&&Math.abs(d)>300)continue;
             // のばす: 止まっている間へは大きく、動いている隣へは少しだけ
             const p=q[i-2],n=q[i+1],hold=(x,y)=>Math.abs(x[1]-y[1])<SMALL[c],step=dt*Math.min(.3,(full-1)*.5+.03);
-            const later=n&&!(free&&b[1]===HOME[c])?Math.min(step,Math.max(0,hold(b,n)?n[0]-b[0]-20:(n[0]-b[0]-dt)*.3)):0,early=p&&!inTops(tops,a[0]+1)?Math.min(step,Math.max(0,hold(p,a)?a[0]-p[0]-20:(a[0]-p[0]-dt)*.3)):0;
+            // 見せ場の中の点は、時間の外へ動かさない(道が画面の外にある姿勢が、ノーツのある所へ残る)
+            const later=n&&!tops.some(([x,y])=>b[0]>x-1&&b[0]<=y+1)?Math.min(step,Math.max(0,hold(b,n)?n[0]-b[0]-20:(n[0]-b[0]-dt)*.3)):0,early=p&&!inTops(tops,a[0]+1)?Math.min(step,Math.max(0,hold(p,a)?a[0]-p[0]-20:(a[0]-p[0]-dt)*.3)):0;
             touched.push([a[0]-200,b[0]+200]);if(p)touched.push([p[0]-50,a[0]+150]);if(n)touched.push([b[0]-50,n[0]+150]);
             if(pass<30&&later+early>=step*.6){b[0]+=later;a[0]-=early;continue;}
             // 小さくする: もとの姿勢から遠い方の端を寄せる

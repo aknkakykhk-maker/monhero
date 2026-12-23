@@ -1,7 +1,7 @@
 // SINGULARITY の動きを数える。配る物(詰めたあとの台本)を、ゲームと同じカメラで動かして測る。
 // 見る形は、縦持ち(390×844 の道 390×797)と横持ち(844×390)。ノーツの速さは10(道の時間0.8秒)
 'use strict';
-const {jumps}=require('./jump');
+const {jumps,stage,spotsOf}=require('./jump');
 const {laneOf,skyOf,endOf,pressMove,spotOf,PRESS,UPRIGHT_MS}=require('./compose');
 const SHAPES=PRESS.shapes,GROUND=PRESS.ground,ROAD_MS=800,TOP_GAP_MS=590,SIM_MAX=.6;
 const DIMS=8,MIRROR=[1,1,0,0,1,1,0,0];
@@ -37,6 +37,13 @@ const measure=(game,id,cam,row,bars)=>{
     if(p.spin||p.split||p.fly||t>notes[notes.length-1].timeMs)continue;
     SHAPES.forEach((s,i)=>{const m=matrixAt(p,s);if([0,6].some(e=>place(m,game.boundary(e,GROUND)*s.w,GROUND*s.h)[1]>s.h-4)&&!below[i]){below[i]=t;bad.push(s.name+': '+sec(t)+' に判定線の端が画面の下へ出る');}});
   }
+  // 見せ場の外では、判定線の両端がいつも画面の中にある。ノーツは、取る 0.15秒前には必ず見えている
+  SHAPES.forEach(s=>{
+    const S=stage(game,s),out=([x,y])=>x<-3||x>s.w+3||y<0||y>s.h;let away=0,awayAt=0,hidden=0,hiddenAt=0;
+    for(let t=notes[0].timeMs;t<notes[notes.length-1].timeMs;t+=1000/30){if(row.tops.some(([a,b])=>t>=a&&t<=b))continue;if(S.look(pose(t),t).q.slice(0,2).some(out)){away++;awayAt=awayAt||t;}}
+    for(const q of spotsOf(notes))if(out(S.place(S.look(pose(q.t-150),q.t-150),q,150))){hidden++;hiddenAt=hiddenAt||q.t;}
+    if(away)bad.push(s.name+': 見せ場の外で、判定線の端が画面の外に出る('+sec(awayAt)+'〜・'+away+'コマ)');if(hidden)bad.push(s.name+': 取る 0.15秒前に画面の外にあるノーツ '+hidden+'個('+sec(hiddenAt)+'〜)');
+  });
   // 視点が飛んで見える所(画面の上の速さが jump.js の上限を超える所)が無いか。5% は、台本の目盛りに丸めた分
   let jump=0;SHAPES.forEach(s=>{const far=jumps(game,id,cam,s,row.tops).filter(e=>e.x>1.05).sort((a,b)=>b.x-a.x);if(!far.length)return;jump+=far.length;const e=far[0];
     bad.push(s.name+': 視点が飛んで見える所 '+far.length+'か所(いちばん速いのは '+sec(e.at)+'・上限の'+e.x.toFixed(1)+'倍・次のノーツまで '+(e.next===null?'なし':e.next+'ミリ秒')+')');});
