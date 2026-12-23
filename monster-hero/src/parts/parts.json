@@ -992,6 +992,26 @@
       "role": "部品: モンサクの試合の新しい画面(会場8つを描く MsxBoutScene・上の帯・技名の札・技の札と操作 MsxBoutBar・縦と横の並び MsxBoutView)。MonsucArena だけが使う。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「この形で進める」)"
     },
     {
+      "file": "56-monsuc-boutfx-gl.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 描く道具(WebGL の1枚の面・まとめて1回で描く・絵の置き場)。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-tex.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 技に使う小さな絵86種(その場で描く。社長の絵は使わない)。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-techs.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 技の表(349技 → 組み立て166)と、子の色・口や目の場所。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-show.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 技を組む部品62と体の動き・光線・見せ場(時刻だけで絵が決まる)。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-stage.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 舞台 MsxBoutStage(会場・2体の動き・カメラ・数字・K.O.)。MsaStage(56-monhero-success-arena.jsx)からの入口。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
       "file": "56-monhero-success-arena.jsx",
       "role": "モンヒロサクセス: 試合の画面 MonsucArena(距離 零・近・中・遠 の4つの立ち位置で間が開閉・技の動きは 24 の SkillFxMotion・SKILL_MOTION_SETS をそのまま・受ける/防ぐ/よける/倒れるはカードバトルの CSS・待機アニメ)。自分操作は useMsxManualMatch と帯 MsxManualBar を下に差す。記録だけなら再生。入れ物 MonsucCupShow(56-monhero-success-cup.jsx)の試合の段。保存なし。公開の印 monheroSuccess の後ろ"
     },

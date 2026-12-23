@@ -1749,6 +1749,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   const fwOfD = (d) => Math.max(24, Math.round(stageW * MSA_FIG_W[Math.max(0, Math.min(3, Number.isFinite(d) ? d : 1))] * figK));
   const stageRef = useRef(null);
   const camRef = useRef(null);
+  const [boutLive, setBoutLive] = useState(false);
   useEffect(() => {
     const el = stageRef.current; if (!el) return undefined;
     const fit = () => { setStageW(el.clientWidth || 340); setStageH(el.clientHeight || 300); };
@@ -1939,10 +1940,13 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     );
   };
   const mA = memberOf('A'); const mB = memberOf('B');
+  // 新しい演出(56-monsuc-boutfx-stage.jsx・印 monsucBoutNew)。描き始めたら(boutLive)、場の中(背景・立ち絵・当たり・数字)はそちらが描く
+  const boutFx = bout && !reduce ? msxFxStageOpt() : null; const live = !!boutFx && boutLive;
   const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
   return (
     <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage data-msa-floriel={florielFx ? e.motionKind : undefined} style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
-     <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
+     {boutFx && <MsxBoutStage venue={bout} log={log} frames={frames} pos={Math.min(pos, frames.length - 1)} teams={teams} e={e} fx={fx} hitMs={hitMs} total={Math.round(msaStepMs(e0, teams[e0.side], reduce, log, sf, motionKindOf) * sf)} tier={tier || 1} w={stageW} h={stageH} ended={ended} win={win} light={boutFx.light} shake={boutFx.shake} onLive={setBoutLive}/>}
+     {live ? null : <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
       <div className="msa-cam" ref={camRef} data-msa-cam>
       <div className="msa-pan" style={{ transform: `translateX(${Math.round(panX)}px)` }} data-msa-pan>
       <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout ? <MsxBoutScene venue={bout} still={reduce}/> : null}</div>
@@ -1967,21 +1971,21 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       {e.ev === 'tech' && fx.fin && !reduce && <i key={`fin-${pos}`} className="msa-fin" aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
       </div>
       </div>
-     </div>
+     </div>}
       {/* ここから上の層(カメラ・揺れの外。字が読めるように動かさない) */}
       {!intro && !ended && ['A', 'B'].map(hud)}
       {!intro && (() => { const rn = liveGuts && Number.isFinite(Number(liveGuts.r)) && Number(liveGuts.r) > 0 ? Number(liveGuts.r) : (f.r || 0); if (bout) return <MsxBoutRound r={rn} max={roundMax}/>; return <div className="msa-rnd" data-msa-round={rn}><small>ラウンド</small><b>{rn || 1}{roundMax ? <small className="mx">/{roundMax}</small> : null}</b></div>; })()}
       {['A', 'B'].map((sd) => (bands[sd].length ? <div key={sd} className={`msa-bands ${sd}`}>{bands[sd].map((b, j) => <span key={`${b.k}-${b.j}`} className={`msa-band ${j ? 'old' : ''}`} data-msa-band={sd}>{b.t}</span>)}</div> : null))}
       {e.ev === 'charge' && e.why === 'sulk' && !intro && !ended && <div key={`sk-${pos}`} className={`msa-sulkstamp ${e.side === 'B' ? 'B' : 'A'}`} data-msa-sulk={e.side}><b>💢 意味不明!</b><small>{e.side === 'A' ? '' : '相手は'}言うことを聞かず、<wbr/>何もしなかった</small><small className="why">忠誠度が100より低いと、<wbr/>ときどき命令を聞きません</small></div>}
-      {bout ? (!intro && !ended ? <MsxBoutDist d={f.d} x={(xA + xB) / 2}/> : null) : <div className={`msa-dist ${e.ev === 'tech' && (e.side === 'A' || e.side === 'B') ? `s${e.side}` : ''}`} data-msa-dist>{AMBW_DIST.map((n, d) => <span key={d} className={d === f.d ? 'cur' : ''}>{n}</span>)}</div>}
+      {bout ? (!intro && !ended && !live ? <MsxBoutDist d={f.d} x={(xA + xB) / 2}/> : null) : <div className={`msa-dist ${e.ev === 'tech' && (e.side === 'A' || e.side === 'B') ? `s${e.side}` : ''}`} data-msa-dist>{AMBW_DIST.map((n, d) => <span key={d} className={d === f.d ? 'cur' : ''}>{n}</span>)}</div>}
       {e.ev === 'tech' && fx.cut > 0 && <MsaCutin key={`ci-${pos}`} e={e} rank={fx.rank} member={memberOf(e.side, e.i)} ms={fx.cut}/>}
       {e.ev === 'tech' && bout ? <MsxBoutPlate key={`c-${pos}`} side={e.side === 'B' ? 'B' : 'A'} kind={e.kind} p={p} guts={e.tech.guts} name={e.name} big={big} rank={fx.rank || 1} at={fx.cut || 0}/> : null}
       {e.ev === 'tech' && !bout && <div key={`c-${pos}`} className={`msa-plate ${e.side === 'B' ? 'B' : 'A'} ${e.kind} ${big ? 'big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={fx.rank || 1} style={fx.cut ? { animationDelay: `${fx.cut}ms` } : undefined}>
         <div><small>{e.kind === 'pow' ? '🏋️ ちから技' : '📖 かしこさ技'}{p != null ? `・命中 ${p}%` : ''}{e.tech.guts ? `・ガッツ −${e.tech.guts}` : ''}</small>
           <b>{big && e.side === 'B' ? <span className="msa-bigtag">大技</span> : null}{e.name}{big && e.side !== 'B' ? <span className="msa-bigtag">大技</span> : null}</b></div></div>}
-      {e.ev === 'tech' && e.hit && !reduce && !msbNow && rkFx.flash > 0 && <MsaRankFlash key={`rf-${pos}`} kind={e.kind} a={rkFx.flash} delay={hitMs}/>}
-      {e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && !msbNow && <i key={`fl-${pos}`} className={`msa-flash ${e.crit ? 'big' : 'fin'}`} aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
-      {e.ev === 'tech' && e.hit && e.crit && !reduce && <div key={`cc-${pos}`} className="msa-critcut" data-msa-critcut style={{ animationDelay: `${hitMs + fx.stop}ms` }}><b>会心の一撃!</b></div>}
+      {e.ev === 'tech' && e.hit && !reduce && !live && !msbNow && rkFx.flash > 0 && <MsaRankFlash key={`rf-${pos}`} kind={e.kind} a={rkFx.flash} delay={hitMs}/>}
+      {e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && !live && !msbNow && <i key={`fl-${pos}`} className={`msa-flash ${e.crit ? 'big' : 'fin'}`} aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
+      {e.ev === 'tech' && e.hit && e.crit && !reduce && !live && <div key={`cc-${pos}`} className="msa-critcut" data-msa-critcut style={{ animationDelay: `${hitMs + fx.stop}ms` }}><b>会心の一撃!</b></div>}
       {intro && (
         <div className="msa-intro" data-msa-intro aria-hidden="true">
           <div className="ph1">
