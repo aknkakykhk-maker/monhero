@@ -20,7 +20,7 @@ const KINDS = {
   お布施: { go: [/^神殿$/, /^お布施 /, /ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'], pre: /^お布施する/, last: true, hit: /^お布施する/, rite: true },
   寄付: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ハム/, /^寄付する/], hit: /体を寄付する$/ , wait: 2600 },
   再生: { go: [/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/], hit: /を再生する$/, rite: true, dice: true, close: /^一覧へ戻る$/ }, // dice = 個体の出来が毎回ちがうので、1回と3回では、ダイヤ・道具・マスモンの数だけを比べる
-  染色: { go: [...DETAIL, /を染色$/, /^赤$/], hit: /^この色に染める$/, rite: true, plain: true, mute: true, keep: true, bondUp: 37 }, // keep = 途中の窓(マスモンの詳細)を閉じない / plain = 白い影を使わない演出 / mute = 専用の音がまだ無い / bondUp = 神殿の4点が無く、染色は4点
+  染色: { go: [...DETAIL, /を染色$/, /^赤$/], hit: /^この色に染める$/, rite: true, plain: true, keep: true, bondUp: 37 }, // keep = 途中の窓(マスモンの詳細)を閉じない / plain = 白い影を使わない演出 / bondUp = 神殿の4点が無く、染色は4点
   固有技の強化: { go: [...DETAIL, /の仮配分を増やす$/], hit: /^強化を確定$/ },
   魂格特性: { go: [/^M\/B管理/, /^マスモン/, /トクセイ/, /魂格特性/, /^闘魂/, /^\+1$/], hit: /^強化を決定$/ },
   通常強化: { go: [...DETAIL, /強化$/, /^10P$/, /^ちからを増やす$/], hit: /使って強化する$/ },
@@ -74,8 +74,8 @@ const run = async (port, name, times, up = false) => {
   await Promise.all([1, 2, 3, 4].map(worker)); server.close();
   for (const n of names) { const a = got[`${n}1`], b = got[`${n}3`], u = got[`${n}up`];
     if (u) { ck(`${n}: 仲良し度のLvがちょうど上がっても、最後まで進めた`, !u.fail, u.fail);
-      if (!u.fail) { ck(`${n}: Lvアップの札は、儀式の間は出ない(音も重ならない)`, !u.over && (KINDS[n].mute ? !u.sound.length : u.sound.length === 1 && /^se-rt-/.test(u.sound[0])), `札 ${u.over ? '出た' : '出ない'}・音 ${u.sound.join(' と ')}`); ck(`${n}: 儀式が終わったら、Lvアップの札が出る`, u.later); } }
+      if (!u.fail) { ck(`${n}: Lvアップの札は、儀式の間は出ない(音も重ならない)`, !u.over && u.sound.length === 1 && /^se-rt-/.test(u.sound[0]), `札 ${u.over ? '出た' : '出ない'}・音 ${u.sound.join(' と ')}`); ck(`${n}: 儀式が終わったら、Lvアップの札が出る`, u.later); } }
     if (a.fail || b.fail) { ck(`${n}: 最後まで進めた`, false, a.fail || b.fail); continue; }
-    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); const kept = (x) => { if (!KINDS[n].dice) return x; const [gold, items, mons] = JSON.parse(x); return JSON.stringify([gold, items, (mons || []).length]); }; ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, kept(a.after) === kept(b.after)); if (!KINDS[n].mute) ck(`${n}: 鳴る音は1本だけ(前からの音と重ならない)`, a.sound.length === 1 && b.sound.length === 1 && /^se-rt-/.test(a.sound[0]), `1回 ${a.sound.join(' と ') || 'なし'} / 3回 ${b.sound.join(' と ') || 'なし'}`); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (a.still) ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); if (KINDS[n].rite) {  ck(`${n}: ${KINDS[n].close ? '飛ばして、戻るボタンで閉じる' : '2回押すと閉じる'}`, a.closed && b.closed); if (!KINDS[n].plain) ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
+    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); const kept = (x) => { if (!KINDS[n].dice) return x; const [gold, items, mons] = JSON.parse(x); return JSON.stringify([gold, items, (mons || []).length]); }; ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, kept(a.after) === kept(b.after)); ck(`${n}: 鳴る音は1本だけ(前からの音と重ならない)`, a.sound.length === 1 && b.sound.length === 1 && /^se-rt-/.test(a.sound[0]), `1回 ${a.sound.join(' と ') || 'なし'} / 3回 ${b.sound.join(' と ') || 'なし'}`); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (a.still) ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); if (KINDS[n].rite) {  ck(`${n}: ${KINDS[n].close ? '飛ばして、戻るボタンで閉じる' : '2回押すと閉じる'}`, a.closed && b.closed); if (!KINDS[n].plain) ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
   process.exit(ng ? 1 : 0);
 })();

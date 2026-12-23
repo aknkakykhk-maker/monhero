@@ -5294,6 +5294,7 @@ function MonsterHeroGame() {
   const riteSoulNext = gameState==='MASU_SOUL_RANK'&&soulRankSelectedId ? Math.min(5,(normalizeMasuProgression(masuMonsRef.current.find(m=>String(m.id)===String(soulRankSelectedId))||{}).soulRankStage||0)+1) : 0;
   useEffect(()=>{ if (homeRefreshOn()&&riteWarmHere) riteWarmSounds(gameState,riteSoulNext); },[gameState,riteWarmHere,riteSoulNext]); // 儀式の音の先読み
   const enhanceSoundScreen = !homeRefreshOn() ? '' : gameState==='MASU_SOUL_TRAITS' ? gameState : masuMonDetail ? 'MASU_DETAIL' : '';
+  useEffect(()=>{ if (dyeTargetMasuId&&homeRefreshOn()) riteWarmSounds('DYE_SHEET'); },[dyeTargetMasuId]); // 染色の窓を開いたら、決まった時の音を先に読む
   useEffect(()=>{ if (enhanceSoundScreen) riteWarmSounds(enhanceSoundScreen); },[enhanceSoundScreen]); // 固有技・魂格特性の強化の音も先に読む
   const TEMPLE_MON_CARD_STATES = ['MASU_FUSION','MASU_DONATION','MASU_OFFERING','MASU_REBIRTH','MASU_REINCARNATE','MASU_TRANSCENDENCE','MASU_SOUL_RANK'];
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];

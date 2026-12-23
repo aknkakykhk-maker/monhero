@@ -88,6 +88,7 @@ const RITE_SOUNDS = {
   offering: () => [[0, 'audio/se-rt-offering.mp3']],
   donation: () => [[0, 'audio/se-rt-donation.mp3']],
   reincarnate: () => [[0, 'audio/se-rt-reincarnate.mp3']],
+  dye: () => [[0, 'audio/se-rt-dye.mp3']],
 };
 // 強化した瞬間の音(2026-12-22 社長OK)。新しい画面だけ。今までの画面は今までの levelUp のまま。続けて押したら、前の音を止めてから鳴らす
 const RITE_ENHANCE_SOUND = { enhance: 'audio/se-rt-enh.mp3', line: 'audio/se-rt-enh-line.mp3', reset: 'audio/se-ho-reset.mp3' }; // enhance = ふつう・超越 / line = 固有技・オリジナル・魂格特性 / reset = 魂格特性の振り直し
@@ -95,7 +96,7 @@ let riteEnhanceQuiet = () => {};
 const riteEnhanceSound = (kind) => { if (!homeRefreshOn()) { Audio_.se.levelUp(); return; } riteEnhanceQuiet(); riteEnhanceQuiet = riteSounds([[0, RITE_ENHANCE_SOUND[kind]]]); };
 // 1本の音に山の時刻が入っているので、遅れて鳴ると絵とずれる。その儀式の画面にいる間に、使う音だけを先に読んでおく(soul = 次の段階)
 const riteWarmSounds = (screen, soul = 0) => {
-  const kind = { MASU_FUSION: 'fusion', MASU_DONATION: 'donation', MASU_OFFERING: 'offering', MASU_REBIRTH: 'rebirth', MASU_REINCARNATE: 'reincarnate', MASU_TRANSCENDENCE: 'transcend', MASU_SOUL_RANK: soul ? 'soul' : '' }[screen];
+  const kind = { MASU_FUSION: 'fusion', MASU_DONATION: 'donation', MASU_OFFERING: 'offering', MASU_REBIRTH: 'rebirth', MASU_REINCARNATE: 'reincarnate', MASU_TRANSCENDENCE: 'transcend', MASU_SOUL_RANK: soul ? 'soul' : '', DYE_SHEET: 'dye' }[screen]; // DYE_SHEET = 染色の窓を開いた時
   const list = screen === 'MASU_ENHANCE' ? [RITE_ENHANCE_SOUND.enhance] : screen === 'MASU_SOUL_TRAITS' ? [RITE_ENHANCE_SOUND.line, RITE_ENHANCE_SOUND.reset] : screen === 'MASU_DETAIL' ? [RITE_ENHANCE_SOUND.line] : /^MASU_REGENERATION/.test(screen) ? ['audio/se-rt-disc.mp3', 'audio/se-rt-disc-rare.mp3'] : kind ? RITE_SOUNDS[kind](2000, soul).map((x) => x[1]) : [];
   if (typeof Audio_ !== 'undefined' && Audio_.preloadSE) list.forEach((src) => Audio_.preloadSE(src));
 };
@@ -271,15 +272,16 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
       for (const c of [xb, xf]) c.globalAlpha = 1;
       const r = riteOut(riteSeg(t, T.top + 60, T.ready)); res.style.opacity = r; res.style.transform = `translateY(${(1 - r) * 34}px)`; res.style.pointerEvents = t >= T.ready ? 'auto' : 'none';
     };
-    let raf = 0, start = 0, gone = false, told = false, live = false; const finish = () => { if (told) return; told = true; setDone(true); riteChips(false); };
-    const end = () => { cancelAnimationFrame(raf); render(T.end); finish(); }; let jump = prefersReducedMotion(); skip.current = () => { jump = true; if (live) end(); };
+    let raf = 0, start = 0, gone = false, told = false, live = false, quiet = () => {}; const finish = () => { if (told) return; told = true; setDone(true); riteChips(false); };
+    const end = () => { cancelAnimationFrame(raf); render(T.end); finish(); }; let jump = prefersReducedMotion(); skip.current = () => { jump = true; quiet(); if (live) end(); };
     // 前と後の絵が染め上がるまで待つ(長くても1.2秒)。待ってからでないと、途中で色が飛ぶ
     const t0 = performance.now(), ready = () => [[oldMon, was], [newMon, shown]].every(([m, c]) => { const i = m.querySelector('img'); return i && i.complete && i.naturalWidth && (!c.some(Boolean) || m.querySelectorAll('img').length > 1 || !i.src.endsWith(String(src).replace(/^\.?\//, ''))); });
     const wait = () => { if (gone) return; if (!(ready() && place.complete) && performance.now() - t0 < 1200) { raf = requestAnimationFrame(wait); return; }
       live = true; render(0); el.setAttribute('data-ready', '1'); if (jump) { end(); return; }
+      quiet = riteSounds(RITE_SOUNDS.dye());
       const step = (now) => { if (!start) start = now; const t = Math.min(T.end, now - start); render(t); if (t >= T.ready) finish(); if (t < T.end) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
     wait();
-    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); for (const c of [back, front, haze, ...paint, white, ink0]) { c.width = 0; c.height = 0; } };
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); quiet(); for (const c of [back, front, haze, ...paint, white, ink0]) { c.width = 0; c.height = 0; } };
   }, []);
   const mon = (key, colors) => <div key={key} data-rite="mon" aria-hidden="true"><DyedMonsterImage baseId={baseId} src={src} alt="" masuColors={art(colors)} className="w-full h-full object-contain" draggable={false}/></div>;
   return (
@@ -290,7 +292,7 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
       <canvas data-rite="front" aria-hidden="true"/>
       <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
         <div className="mh-rite-name"><b>{name}</b><span>染まった！</span></div>
-        <div className="mh-rite-plate"><div className="mh-rite-inks">{rows.map((c, i) => <span key={i}><i className={c ? '' : 'is-none'} style={c ? { background: getColorSwatchHex(c) } : undefined}>{c ? null : '元'}</i>{count > 1 ? DYE_REGION_LABELS[i] || i + 1 : '全身'}</span>)}</div></div>
+        <div className="mh-rite-plate"><div className={`mh-rite-inks${count > 6 ? ' is-many' : ''}`}>{rows.map((c, i) => <span key={i}><i className={c ? '' : 'is-none'} style={c ? { background: getColorSwatchHex(c) } : undefined}>{c ? null : '元'}</i>{count > 1 ? DYE_REGION_LABELS[i] || i + 1 : '全身'}</span>)}</div></div>
         <PlateButton wide disabled={!done} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); onClose(); }} className="w-full">閉じる</PlateButton>
       </div>
       {!done && <RiteSkip often onSkip={() => skip.current()}/>}
