@@ -97,6 +97,9 @@ async function open({ root, out, w = 432, h = 768, dpr = 2.5, seed = null, stora
   const s = await openSession({ playwright: pw, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out, rand, persona: 'promo', report, contextOptions: { viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: true, isMobile: true } });
   const { page } = s; s.server = server; s.scenes = Object.fromEntries(scenes.SCENES.map((x) => [x.id, x])); s.tapAny = (re) => scenes.tapAny(s, re); s.startTactics = (o) => scenes.startTactics(s, o);
   s.pageErrors = []; page.on('pageerror', (e) => s.pageErrors.push(String((e && e.message) || e).slice(0, 200)));
+  // ★撮る命令(clip の scale)は、ページの devicePixelRatio を1に変えてしまう。canvas が粗くなり、演奏の判定の字が「MA」で切れたので、いつも dpr を返す(12/23)
+  // ★1分を超える音源の onended は届かせない。1コマずつ撮ると実時間で曲が先に終わり、途中で結果画面へ飛ぶ(12/23)
+  await page.addInitScript((d) => { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => d }); const P = window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype, o = P && Object.getOwnPropertyDescriptor(P, 'onended'); if (o) Object.defineProperty(P, 'onended', { configurable: true, get() { return o.get.call(this); }, set(f) { o.set.call(this, typeof f === 'function' ? (e) => { if (!(this.buffer && this.buffer.duration > 60)) f.call(this, e); } : f); } }); }, dpr);
   await page.addInitScript(CLOCK); await prepareVeteran(s);
   await page.addInitScript((kv) => { if (localStorage.getItem('__promo_seeded')) return; localStorage.setItem('__promo_seeded', '1'); for (const [k, x] of Object.entries(kv)) localStorage.setItem(k, JSON.stringify(x)); }, storage);
   if (seed) await page.addInitScript(seed.fn || seed, seed.arg);

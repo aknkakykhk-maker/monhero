@@ -12,8 +12,8 @@ def build(bout):
     def shot(at, src, frm, **o): S.append([at, 0, src, frm, o])
     def text(at, ln, name, y, how): T.append([at, ln, name, y, how])
     # 0–6 いちばん派手な画 → 題字
-    shot(v(0), 'sgw/film', 200.0 - SG0, w=(.58, .5)); shot(v(0, 2), 'nx/ex-eiki', .55, punch=.10); shot(v(1), 'nb/golem', 1.4, zoom=(1, 1.1), c=(.5, .25)); shot(v(1, 2), 'nb/floriel', 1.05, zoom=(1, 1.06), c=(.3, .5))
-    shot(v(2), 'nx/ex-tiger', .5, punch=.10); shot(v(2, 2), 'w-split/film', .55, w=(.72, .54)); shot(v(3), 'cd/pack', 6.9, zoom=(1, 1.08)); shot(v(3, 3.2), 'black', 0)
+    shot(v(0), 'sgw/film', 200.0 - SG0, w=(.58, .5)); shot(v(0, 2), 'nx/ex-eiki', .55, punch=.10, zoom=(1.42, 1.5), c=(.52, .38)); shot(v(1), 'nx/ex-pandora', .75, punch=.10, zoom=(1.08, 1.12), c=(.5, .42)); shot(v(1, 2), 'nb/floriel', 2.1, speed=.6, punch=.08, zoom=(1.5, 1.58), c=(.5, .2))
+    shot(v(2), 'nx/ex-tiger', .5, punch=.10, zoom=(1.42, 1.5), c=(.46, .38)); shot(v(2, 2), 'w-split/film', .55, w=(.72, .54)); shot(v(3), 'cd/pack', 6.9, zoom=(1, 1.08)); shot(v(3, 3.2), 'black', 0)
     shot(v(4), 'coin', 0, speed=0, dim=.2, tr='flash', trd=.4, zoom=(1.04, 1.0)); text(v(4) + .05, 2.72, 'logo', 617, 'stamp'); text(v(4, 2), 2.08, 'big', 1430, 'open')
     # 6–20 新しい見た目
     shot(v(6), 'bt/door', .75, tr='dissolve', trd=.3); text(v(6, 1), 2.0, 'door', 150, 'wipe')
@@ -39,12 +39,18 @@ def build(bout):
     else: off[0] = -10
     # 47–61 モンヒロバトル・タクティクスバトル
     # 戦いの画面は、公開の印で新しい見た目になるタクティクスバトルで撮る(クラシックの戦いの画面は、一新の対象外)
-    shot(v(47), 'nb/floriel', .6, tr='slash', zoom=(1, 1.05), c=(.4, .5)); shot(v(47, 7), 'nb/golem', .95, zoom=(1, 1.1), c=(.5, .25)); shot(v(47, 12), 'nx/ex-tiger', .2, punch=.08)
-    shot(v(47, 17), 'nb/pandora', .6, tr='slashr', zoom=(1, 1.08), c=(.5, .25)); shot(v(47, 24), 'nb/eiki', .8, zoom=(1.02, 1.12), c=(.5, .3)); shot(v(47, 30), 'nx/ex-eiki', .1, punch=.08)
-    text(v(47) + .3, 3.0, 'battle', 1545, 'open')
-    shot(v(56), 'tc/tac-turn', .95, tr='left', trd=.3, **F); text(v(56) + .2, 5 * BAR - .3, 'tac', 66, 'side')
+    # 必殺技: 子が大きく写るカットインと、技が咲く・落ちる瞬間だけを、寄って短い拍で重ねる(白く飛ぶ所・敵だけの所は使わない)
+    for at, d, st, sp, tr, z, c in ((0, 'nx/ex-tiger', .38, .78, 'slash', (1.42, 1.5), (.46, .38)), (4, 'nx/ex-eiki', .38, .78, 'slashr', (1.42, 1.5), (.52, .38)),
+                                    (8, 'nb/floriel', 1.14, .6, 'cut', (1.65, 1.78), (.5, .53)), (11, 'nb/floriel', 1.96, .55, 'cut', (1.5, 1.62), (.5, .2)), (15, 'nb/undine', 1.14, .68, 'cut', (1.35, 1.5), (.5, .2)),
+                                    (18, 'nx/ex-pandora', .38, .78, 'slash', (1.08, 1.12), (.5, .42)), (22, 'nb/pandora', 1.12, .5, 'cut', (1.2, 1.26), (.5, .3)), (25, 'nb/pandora', 2.36, .45, 'cut', (1.4, 1.6), (.5, .22))):
+        shot(v(47, at), d, st, speed=sp, tr=tr, trd=.18, zoom=z, c=c, punch=.10)
+    text(v(47) + .25, 2.35, 'battle', 80, 'open')
+    shot(v(54), 'tc/tac-turn', .95, tr='left', trd=.3, **F); text(v(54) + .2, 5 * BAR - .3, 'tac', 66, 'side')
     # 61–75.5 染色・神殿・助手の部屋・カード
-    shot(v(61), 'dd/floriel', .34, tr='up'); shot(v(63), 'dd/tiger', .34, tr='slashr'); text(v(61) + .2, 4 * BAR - .3, 'dye', 70, 'wipe')
+    # 染色: 同じ1体が、拍ごとに次々と別の色へ変わる(6色)。筋が巻き上がって色が替わる所だけをつなぎ、最後の色で止める
+    for i, (at, ln) in enumerate(((0, 4), (4, 4), (8, 4), (12, 3), (15, 3), (18, 6))):
+        shot(v(59, at), f'dc/c{i}', .62, speed=(1.05, 1.05, 1.05, 1.3, 1.3, 1.0)[i], tr='up' if i == 0 else 'cut', zoom=(1.42, 1.48), c=(.5, .39))
+    text(v(59) + .2, 6 * BAR - .3, 'dye', 1440, 'wipe')
     shot(v(65), 'ex/soul', 1.12, tr='flash', trd=.4); text(v(65) + .4, 2.9, 'temple', 1500, 'fade')
     for i, (at, d) in enumerate(((0, 'sorashido'), (3, 'dra'), (6, 'mua'))): shot(v(69, at), 'rm/' + d, .4, tr=('down', 'left', 'dissolve')[i], **F)
     text(v(69) + .15, 10 * BEAT - .2, 'room', 66, 'rise')
