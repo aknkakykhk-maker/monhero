@@ -43,7 +43,7 @@ const MonsucBoutSe = (() => {
     while (voices.length >= MAX_VOICES) { let k = -1; voices.forEach((v, i) => { if (v.x.name !== 'crowd-bed' && (k < 0 || v.end < voices[k].end)) k = i; }); if (k < 0) break; voices.splice(k, 1)[0].x.stop(0.03); }
     voices.push({ x, end: t + (len || 1000) / rate });
   };
-  const one = (h, name, at, db, until, rate = 1) => {
+  const one = (h, name, at, db, until, rate = 1, fade = 0.03) => {
     const x = { name, dead: false, timers: [], player: null };
     x.stop = (sec) => { if (x.dead) return; x.dead = true; x.timers.forEach(clearTimeout); h.delete(x); if (x.player) { try { x.player.stop(sec); } catch (_) { /* もう終わっている */ } } };
     const start = () => {
@@ -54,7 +54,7 @@ const MonsucBoutSe = (() => {
     };
     h.add(x);
     if (at > 0) x.timers.push(setTimeout(start, at)); else start();
-    if (until != null) x.timers.push(setTimeout(() => x.stop(0.03), Math.max(0, until)));
+    if (until != null) x.timers.push(setTimeout(() => x.stop(fade), Math.max(0, until)));
     else x.timers.push(setTimeout(() => h.delete(x), Math.max(0, at) + 6000));
     return x;
   };
@@ -64,7 +64,8 @@ const MonsucBoutSe = (() => {
     const c = turn.get(name) || 0; turn.set(name, c + 1); return name.replace('{n}', String((c % 2) + 1));
   };
   // 表の行を、この1手の時刻へ置く
-  const lay = (h, q, rows, db, late = 0) => (rows || []).forEach(([key, name, off, d, rate, step]) => {
+  //   quiet … 「しん」と静まる瞬間(絵の hush)で、それより前から鳴っている音をすっと消す。hush に置いた音と、直前に鳴り出した音は残す
+  const lay = (h, q, rows, db, late = 0, quiet = false) => (rows || []).forEach(([key, name, off, d, rate, step]) => {
     const [at, pick] = String(key).split('#');
     const hit = num(q.hit), multi = hit == null ? [] : (Array.isArray(q.multi) && q.multi.length ? q.multi : [0]).map((v) => hit + v);
     // 作り込んだ技の瞬間は、1手の行に「名前: 時刻」でそのまま入ってくる(stance: 170, roll1: 1264)。marks: { 名前: 当たりを 0 とした ms } でもよい。◯◯End があれば、そこで音を止める
@@ -72,11 +73,13 @@ const MonsucBoutSe = (() => {
     const times = own.length ? own : at === 'multi' ? multi : at === 'mid' ? multi.slice(0, -1) : at === 'last' ? multi.slice(-1)
       : at === 'stick' ? (q.stick || []).filter((_, i) => i === 0 || i === 2)
       : at === 'down' && num(q.down) == null ? (hit == null ? [] : [hit + 800]) : [].concat(q[at]).filter((v) => Number.isFinite(v));
+    const hush = !quiet || at === 'hush' ? null : hit != null && num(marks.hush) != null ? hit + marks.hush : num([].concat(q.hush)[0]);
     const [from, to] = pick == null ? [0, 99] : pick.includes('-') ? pick.split('-').map((v, i) => (v === '' ? 99 * i : Number(v))) : [Number(pick), Number(pick)];
     times.slice(from, to + 1).forEach((t, i) => {
       const until = at === 'gather' ? num(q.release) : name.startsWith('cannon-fire') && num(q.sustainEnd) != null ? q.sustainEnd + 60 : end;
       if (late > 0 && t + off - late < -LATE_MS) return;
-      one(h, named(name, i), t + off - late, db + d - (at === 'stick' ? 5 * i : 0), until == null ? null : until - late, (rate || 1) * (step ? Math.pow(step, i) : 1));
+      const still = hush != null && t + off < hush - 120 && (until == null || until > hush), stop = still ? hush : until;
+      one(h, named(name, i), t + off - late, db + d - (at === 'stick' ? 5 * i : 0), stop == null ? null : stop - late, (rate || 1) * (step ? Math.pow(step, i) : 1), still ? 0.09 : 0.03);
     });
   });
   const stopAll = (h, sec) => [...h].forEach((x) => x.stop(sec));
@@ -88,12 +91,12 @@ const MonsucBoutSe = (() => {
     if (!row) return handle;
     live.add(handle);
     const base = table.master, fin = q.fin ? (row.go.some((r) => r[1].startsWith('cannon-charge')) && table.fin.mochiTechs.includes(q.name) ? 'mochi' : 'any') : '';
-    lay(h, q, row.go, base + row.db, late);
+    lay(h, q, row.go, base + row.db, late, true);
     if (q.big) lay(h, q, table.big, base, late);
     if (q.res === 'guard' || q.res === 'evade') { lay(h, q, table[q.res], base, late); return handle; }
-    lay(h, q, row.land, base + row.db + (fin === 'any' ? row.fin : fin || q.crit ? row.crit : 0), late);
+    lay(h, q, row.land, base + row.db + (fin === 'any' ? row.fin : fin || q.crit ? row.crit : 0), late, true);
     if (fin) { lay(h, q, table.fin[fin], base, late); lay(h, q, table.fin.down[q.body === 'rock' ? 'rock' : 'soft'], base, late); }
-    else if (q.crit) lay(h, q, table.crit, base, late);
+    else if (q.crit) lay(h, q, table.crit, base, late, true);
     // 会心ととどめは、放つ直前から当たりまで、ざわめきだけを引く
     if (bedOn && (q.crit || fin) && num(q.release) != null && num(q.hit) != null) { const x = { timers: [setTimeout(() => { if (bed) bed.stop(0.05); }, Math.max(0, q.release - 90 - late)), setTimeout(() => { if (bedOn) bedStart(0); }, Math.max(0, q.hit + 60 - late))] }; x.stop = () => { x.timers.forEach(clearTimeout); h.delete(x); }; h.add(x); }
     return handle;
