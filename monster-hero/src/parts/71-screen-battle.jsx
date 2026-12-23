@@ -1265,7 +1265,8 @@ const tacticsDiscardGeo = () => {
   if (typeof document === 'undefined') return null;
   const rects = [...document.querySelectorAll('[data-slot-index]')].map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
   if (rects.length === 0) return null;
-  const slotTop = Math.min(...rects.map(r => r.top)) - 6;
+  const rail = document.querySelector('[data-tactics-clear-rail]'); // 列の見出しの上は、枠のすぐ上なので捨てる範囲に入れない
+  const slotTop = rail ? rail.getBoundingClientRect().top - 2 : Math.min(...rects.map(r => r.top)) - 6;
   const slotBottom = Math.max(...rects.map(r => r.bottom)) + 6;
   const ring = document.querySelector('[data-enemy-ring],[data-moo-stage]');
   const ringTop = ring ? ring.getBoundingClientRect().top - 24 : 0;
@@ -2170,6 +2171,22 @@ function BattleScreen({
     if (debugStackMarks && debugStackMarks.ally) Object.entries(debugStackMarks.ally).forEach(([i, c]) => { out[Number(i)] = { ...(c || {}) }; });
     return out;
   })();
+  // このターンその子だけに効く物(みゃるの薬・会心・消費ガッツなど)。枠の印と詳細の窓が同じ物を使う
+  const slotBuffMarksOf=(i)=>{
+    if(!Array.isArray(tacticsUnits)) return [];
+    const bySlot=getTurnBuff('bySlot',null);
+    const marks=[];
+    const atkMult=tacticsSlotRate(bySlot,i,'atkMult',1.0);
+    if(atkMult>1) marks.push({text:`⚔×${atkMult.toFixed(1)}`,cls:'text-red-300'});
+    if(tacticsSlotFlag(bySlot,i,'zeroGuts')) marks.push({text:'⚡0',cls:'text-blue-300'});
+    if(tacticsSlotFlag(bySlot,i,'guaranteedCrit')) marks.push({text:'★会心',cls:'text-yellow-300'});
+    const takenMult=tacticsSlotRate(bySlot,i,'takenDamageMult',1.0);
+    if(takenMult<1) marks.push({text:`🛡-${Math.round((1-takenMult)*100)}%`,cls:'text-pink-300'});
+    const costMult=tacticsSlotRate(bySlot,i,'gutsCostMult',1.0);
+    if(costMult>1) marks.push({text:`⚡+${Math.round((costMult-1)*100)}%`,cls:'text-amber-300'});
+    if(tacticsSlotTurns(bySlot,i,'pandoraResonanceTurns')>0) marks.push({text:'⚡½',cls:'text-cyan-300'});
+    return marks;
+  };
   // 枠ごとの効果の札(ExEffectChips)と詳細の一覧に出す要素。タクティクス/レイドは EX の効果(tacticsExEffectsAt)、
   //   本編(5つの遊び)は強化の札を同じ形に直したもの(classicEffectsFromChips・2026-10-29 社長「本編にも足す」)。どちらも溜まる物を含む。
   //   関数が無いときは null(いままでのマーク×数を出す)
@@ -2226,6 +2243,11 @@ function BattleScreen({
   // タクティクスの戦闘ロジックは旧/新UIで共通。ここでは表示だけを設定値で切り替える。
   // tacticsUnits の有無は「タクティクス戦か」の判定として維持し、CLASSICでは新UIを出さない。
   const tacticsNewLayout = Array.isArray(tacticsUnits) && normalizeBattleScreenStyle(battleScreenStyle) === 'TACTICS_NEW';
+  // 戦いの画面を分かりやすくした形(71-tactics-clear.jsx)。全画面の一新と同じ印の内側だけ。切の端末・旧・クラシック・クイックは今までどおり
+  const tacticsClear = tacticsNewLayout && homeRefreshOn() && !isQuickMode(runMode);
+  const [clearSheet, setClearSheet] = useState(null); // 押すと出る窓: wave / look / buffs / intent
+  const [clearTip, setClearTip] = useState(() => (tacticsClearSeen().order ? null : 'order'));
+  const closeClearTip = () => { if (clearTip) markTacticsClearSeen(clearTip); setClearTip(null); };
   // EXスキルが使えるようになった最初の1回だけ、その距離枠に「タップでEXスキル」(r1207-008 ②-6)。出したターンのあいだだけ見せ、出した時点で見た印を付ける
   const [exTapHint, setExTapHint] = useState(null);
   const exTapCandidate = (tacticsNewLayout&&tacticsExTapHintOn&&!isBusy&&!autoBattle&&typeof tacticsExInfo==='function')
@@ -2431,6 +2453,8 @@ function BattleScreen({
     && (enemyImageOnlyAttack || enemyAttackFx.kind === 'regen' || (enemyIsMoo && !!enemyAttackAnim)) ? enemyAttackFx.skill : null;
   // 共通の部品で動かす敵(カワズモー以外)の組み合わせ
   const emSet = enemyMotion ? (TACTICS_ENEMY_MOTION_SETS[enemyMotion] || null) : null;
+  // 敵の技名の札を出すか(覚醒ムーのカットインが出ている技・技の演出が自分で名前を出した時は出さない)
+  const enemySkillShown = !!enemySkillName && !foeNameDoneRef.current && !(enemyIsMoo && emSet && enemyAttackFx?.skill && TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill));
   const emSpec = emSet && enemySkillNow ? (emSet.skills[enemySkillNow] || null) : null;
   // ジャックの両腕ポーズ絵は、腕が左右へ広がるぶん、同じ枠に収めると本体が幅の約49%(通常絵は約99%)。
   // 切り替わっても本体の大きさがそろうよう、ポーズは枠いっぱい、通常絵は半分(RAID_JACK_NORMAL_ART_SCALE)で描く(2026-10-04・ユーザー指示)。
@@ -2453,7 +2477,7 @@ function BattleScreen({
     const mq = window.matchMedia('(orientation: landscape) and (max-height: 560px)');
     const measure = () => {
       const slot = mooSlotRef.current;
-      if (!mq.matches || !slot) { setMooLand((prev) => (prev ? null : prev)); return; }
+      if ((!mq.matches && !tacticsClear) || !slot) { setMooLand((prev) => (prev ? null : prev)); return; }
       const r = slot.getBoundingClientRect();
       if (!r.width) return;
       const bar = document.querySelector('[data-enemy-bar]');
@@ -2462,11 +2486,12 @@ function BattleScreen({
       const buffEl = document.querySelector('[data-battle-buff-icons], [data-battle-buff-list]');
       const boardEl = document.querySelector('[data-slot-index]');
       const under = [buffEl && buffEl.parentElement, boardEl].filter(Boolean).map((el) => el.getBoundingClientRect().top).filter((y) => y > r.top + 20);
-      const bottom = under.length ? Math.min(...under) - 2 : r.bottom + 8;
+      const stage = tacticsClear ? document.querySelector('[data-battle-stage]') : null; // 新しい形は、敵の予告の札の手前(舞台の下の端)まで
+      const bottom = stage ? stage.getBoundingClientRect().bottom : under.length ? Math.min(...under) - 2 : r.bottom + 8;
       const h = Math.max(80, bottom - top);
       // 絵の見える高さは枠の約半分(縦の画面で 390 の枠に約 200)。枠の大きさは見える高さの2倍
-      const size = Math.round(Math.min(400, h * 2));
-      const next = { x: Math.round(r.left + r.width / 2), y: Math.round(top + h / 2), size };
+      const size = Math.round(Math.min(tacticsClear ? Math.min(560, window.innerWidth * 1.08) : 400, h * (tacticsClear ? (h < 120 ? 2.2 : 1.8) : 2)));
+      const next = { x: Math.round(r.left + r.width / 2), y: Math.round(tacticsClear && h < 120 ? top + size * .285 : top + h / 2), size }; // 舞台の低い画面は、頭を上の端にそろえて大きく(足もとは予告の札の後ろへ)
       setMooLand((prev) => (prev && prev.x === next.x && prev.y === next.y && prev.size === next.size ? prev : next));
     };
     measure();
@@ -2474,7 +2499,7 @@ function BattleScreen({
     window.addEventListener('resize', measure);
     if (mq.addEventListener) mq.addEventListener('change', measure);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', measure); if (mq.removeEventListener) mq.removeEventListener('change', measure); };
-  }, [mooBossNow, enemy?.id, tacticsNewLayout]);
+  }, [mooBossNow, enemy?.id, tacticsNewLayout, tacticsClear, tacticsCopyOutside]);
   // 横向きのときの位置と大きさは CSS の変数で渡し、[data-moo-land] の CSS が上書きする(70-bootstrap.jsx)
   const mooLandVars = mooLand ? { '--moo-land-x': `${mooLand.x}px`, '--moo-land-y': `${mooLand.y}px`, '--moo-land-size': `${mooLand.size}px` } : null;
   // 腕のある絵を先に読んでおく(替わる瞬間に、前の絵が新しい大きさで映らないように。強化した演出のときだけ)
@@ -2813,6 +2838,65 @@ function BattleScreen({
       </div>
     );
   };
+  // 行動のボタンを押せるか・押せない理由・「ターンを進める」を出すか(判断はここ1か所。いまの形と分かりやすくした形で使う)
+  // 押せないときは**理由**を出す(2026-09-18・ユーザー依頼「各コマンドをもっとよくしたい」)
+  const battleActState = () => {
+    const allAttackAssigned=selectedCards.filter(idx=>cardNeedsMonster(hand[idx])).every(idx=>cardAssignments[idx]!=null);
+    const discardCount=Array.isArray(tacticsUnits)&&discardCards?discardCards.length:0;
+    const canAct=!autoBattle&&!isBusy&&(selectedCards.length+discardCount)>0&&pendingCard===null&&allAttackAssigned&&battleTutorialNeed!=='skillPicker';
+    const actionHint=canAct?null:(autoBattle||isBusy?null:(selectedCards.length+discardCount===0?'カードを選ぶ':(!allAttackAssigned?'置き場所を選ぶ':null)));
+    // EXスキルだけで行動できるターン(カードを使えない)は、カード無しで進められるボタンにする
+    const pass=!!(tacticsExTurnUsed&&passTacticsTurn&&selectedCards.length===0&&discardCount===0&&!autoBattle&&!isBusy&&pendingCard===null);
+    return { canAct, actionHint, pass };
+  };
+  // ==== 戦いの画面を分かりやすくした形(見た目は 71-tactics-clear.jsx)。ここは数字を渡すだけ ====
+  const clearRuleRows = () => tacticsClearExtremeRows({ rule:specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty), wave, totalTurnCount, turnCount, breakLevels:ultimateDistanceBreakLevels, revivalUsed:enemyRevivalUsed });
+  const clearTopNode = () => <TacticsClearTop label={isRaidJackMode(runMode)?'レイドバトル':`WAVE ${wave}/10`} extreme={extremeRun||clearRuleRows().length>0} onWave={()=>setClearSheet('wave')} turnCount={turnCount} turnLimit={20} speed={battleSpeed} speedDisabled={!!battleTutorial||autoRepeat}
+    speedFixed={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':''} onSpeed={cycleBattleSpeed} onMenu={()=>setShowBattleMenu(true)} spot={battleTutorialSpotClass('waveInfo')} debug={debugBattle&&!isRaidJackMode(runMode)}/>;
+  const clearFoeNode = () => {
+    return <TacticsClearFoeHead enemy={enemy} fx={tacticsClearEnemyFx(enemyDebuffs,enemyStackCounts)} hpGradient={infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):''} onOpen={()=>{ if(battleTutorialStep==null) setUnitDetail({side:'enemy'}); }}/>;
+  };
+  const clearChances = () => (tacticsHateOn&&Array.isArray(tacticsHate)?tacticsTargetChancesWithCopy(tacticsUnits,tacticsHate,TACTICS_TARGET_LOW_HP_BIAS,aiCopy&&isTacticsAiCopyStanding(aiCopy)&&aiCopy.spawnTurn<=turnCount?aiCopy:null):null);
+  // 選んでいる途中のカードの種類。関わる効果だけ明るく出す(置き終わったら全部いつもの明るさ)
+  const clearPickKind = () => { const c=pendingCard!=null?hand[pendingCard]:(dragState&&dragState.active?dragState.card:null); return !c?'':isAttackCard(c)?'atk':guardCardWeight(c)>0?'def':'other'; };
+  const clearIntentRush = () => (enemyIntent?.type==='SPECIAL'&&infernoShellView?.total>0?extremeLayerRushHits(infernoShellRule,wave,infernoShellView.broken):0);
+  const clearIntentNode = () => {
+    const live=!!(enemy&&enemyIntent&&!isBusy&&!enemyDefeating); const chances=clearChances();
+    const picking=pendingCard!=null||selectedCards.length>0||!!dragState?.active;
+    const moveOf=(x)=>x&&x.type==='MOVE'&&Number.isFinite(x.targetDist)?x.targetDist:null; const moveTo=moveOf(enemyIntent)??moveOf(enemyNextIntent); // このターンに動く先、無ければ次のターンに動く先
+    const model=live?enemyIntentModel():null;
+    return (<>
+      <TacticsClearIntent intent={enemyIntent} model={model} live={live} coverActive={coverActive} aimedName={aimedName} aimedSlots={live?aimedSlots:[]} rush={live?clearIntentRush():0} voidLabel={model&&model.plannedHit.voidedBy?plannedVoidShort(model.plannedHit.voidedBy):''} onOpen={()=>setClearSheet('intent')} spot={battleTutorialSpotClass('enemyIntent')} acting={enemySkillShown?<>{cardIconNode(enemySkillName.icon,18)}{enemySkillName.label}</>:null}/>
+      {enemy&&<TacticsClearRail enemy={enemy} enemyDist={Number.isFinite(enemyDist)?enemyDist:0} moveTo={isBusy?null:moveTo} chances={chances?(!copyFloat&&aiCopy&&Number.isInteger(aiCopy.pos)&&Number.isInteger(chances.copy)?chances.slots.map((v,k)=>k===aiCopy.pos?chances.copy:v):chances.slots):null} showAll={picking} dists={clearPickKind()==='atk'&&(pendingCard!=null||dragState?.active)?slots.map((m,k)=>m&&!(tacticsUnits[k]&&tacticsUnits[k].downed)?distTotalBonus(k):null):null} broken={ultimateDistanceBreakLevels}/>}
+    </>);
+  };
+  const clearSlotNode = ({i,mon,unit,ex,dmg,dmgPending,guard,guardKind,guardTotal,cards,hit,canAssign}) => {
+    const c=allyStackCounts[i]||{}; const full=mon&&Object.values(c).some(n=>Number(n)>=SWEET_STACK_MAX);
+    return <TacticsClearSlotInfo slot={i} mon={mon} unit={unit} hero={!!mon&&isHeroSlotMon(mon)} ex={ex} hot={full&&!(ex&&ex.active)?'満タン':''} fx={tacticsClearSlotFx(slotEffectsOf(i),slotBuffMarksOf(i),i)} dmg={dmg} dmgPending={dmgPending} guard={guard} guardKind={guardKind} guardTotal={guardTotal} cards={cards} hit={hit}
+      shield={Array.isArray(tacticsShields)?Number(tacticsShields[i])||0:0} spot={battleTutorialSpotClass('tacticsParty')}/>;
+  };
+  const clearActionsNode = () => { const a=battleActState(); return <TacticsClearActions used={actionUsed||0} limit={cardLimit} act={{can:a.canAct,hint:a.actionHint,pass:a.pass}} autoBattle={autoBattle} autoRepeat={autoRepeat} busy={isBusy} spots={battleTutorialSpotClass}
+    onEmergency={useEmergency} emergencyDisabled={isBusy||autoBattle||!battleTutorialAllowsEmergency} onAuto={cycleBattleAuto} autoDisabled={!!battleScenarioRef.current||battleTutorialStep!=null} onAct={()=>processTurn()} onPass={()=>passTacticsTurn()}/>; };
+  const clearSheetNode = () => {
+    if(!clearSheet) return null;
+    const soul=battleSoulMasus.some(m=>normalizeSoulRankStage(m.soulRankStage)>0); const chances=clearChances();
+    const more=[heroCardBonus>0?`勇者モン+${heroCardBonus}`:'',kikiCardBonus>0?'応援+1':'',soulCoordinationCardBonus>0?'魂格+1':''].filter(Boolean);
+    const info=battleModeInfo(runMode);
+    const wave_=[['モード',extremeRun?'極限チャレンジ':info.short],...(isRaidJackMode(runMode)?[]:[['難易度',extremeRun?extremeDifficulty:(QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty)],['WAVE',`${wave}/10`]]),['ターン',`${turnCount}/20`],['スコア',score.toLocaleString()],
+      ['1ターンに使えるカード',`${cardLimit}枚${more.length?`（${more.join('・')}）`:''}`],...clearRuleRows()];
+    const look={ items:[['status','味方のステータス','crown',()=>setShowHeroInfo(true)],['enemy','敵を解析','look',()=>setShowEnemyInfo(true)],['deck','山札','picture',()=>setShowDeckInfo(true)],['log','バトルの記録','talk',()=>setShowBattleLog(true)],...(soul?[['soul','魂格効果','shine',()=>setShowSoulBattleEffects(true)]]:[])],
+      hate:chances?slots.map((m,k)=>m?[`${RANGE_LABELS[k]} ${m.name}`,`${chances.slots[k]||0}%`]:null).filter(Boolean).concat(Number.isInteger(chances.copy)?[['コピー',`${chances.copy}%`]]:[]):null };
+    let intent=null;
+    if(clearSheet==='intent'&&enemyIntent&&enemy){
+      const m=enemyIntentModel(); const rows=[]; const kind=enemyIntent.type==='CHARGE'?'必殺技の準備(次のターンに来る)':enemyIntent.type==='PIERCE_CHARGE'?'貫通技の準備(次のターンに来る)':enemyIntent.type==='CONFUSED'?'動けない・会心確定':(enemyIntent.notice||'攻撃');
+      rows.push(['種類',kind]);
+      aimedSlots.forEach(k=>{ const h=plannedHitWithCover(k); if(!slots[k]) return; rows.push([`${RANGE_LABELS[k]} ${slots[k].name}`, m.rawDmg>0?`${h.voidedBy?`0（${plannedVoidShort(h.voidedBy)}で無効）`:`−${h.taken.toLocaleString()}`}${h.parts.length>1?`（${h.parts.join('・')}）`:''}`:'ダメージなし']); if(m.rawDmg>0&&h.raw>h.taken) rows.push(['軽減する前',h.raw.toLocaleString()]); });
+      if(m.regenHeal>0) rows.push(['敵の回復',`+${m.regenHeal.toLocaleString()}`]);
+      if(enemyNextIntent&&enemyNextIntent.type==='MOVE'&&Number.isFinite(enemyNextIntent.targetDist)) rows.push(['そのあと',`${RANGE_LABELS[enemyNextIntent.targetDist]}距離へ動く`]);
+      intent={title:m.intentTitle,rows};
+    }
+    return <TacticsClearSheet kind={clearSheet} onClose={()=>setClearSheet(null)} wave={wave_} chips={battleBuffChips()} look={look} intent={intent}/>;
+  };
   const renderEnemyIntentBox = () => {
     const { rawDmg, plannedHit, plannedText, plannedTotalText, showPlannedInBubble, regenHeal, tone, intentTitle } = enemyIntentModel();
     return (
@@ -2849,7 +2933,7 @@ function BattleScreen({
   };
   return (
 
-      <div className="flex-1 flex flex-col h-full relative" data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
+      <div className="flex-1 flex flex-col h-full relative" data-tactics-clear={tacticsClear?'true':undefined} data-tc-pick={tacticsClear&&clearPickKind()||undefined} data-tc-copy={tacticsClear&&copyFloat?'true':undefined} data-tc-raid={tacticsClear&&(raidGrowth||raidXmasChain)?'true':undefined} data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
         <style>{BATTLE_LANDSCAPE_CSS}</style>
         {/* 性能計測(デバッグ限定)。デバッグ設定で ON にしたときだけ出る。触っても戦闘の邪魔をしないよう、指は素通りさせる */}
         {perfOn&&tacticsNewLayout&&perfSnap&&(
@@ -2879,7 +2963,7 @@ function BattleScreen({
             'linear-gradient(180deg, #0a0e1e 0%, #070a16 62%, #05070f 100%)',
           ].join(',')}}/>
         {liteBattleView&&<div data-lite-eco-dimmer className="absolute inset-0 bg-black/20 pointer-events-none" style={{zIndex:89999}} aria-hidden="true"/>}
-        <header data-battle-header className="h-[5%] min-h-[40px] shrink-0 bg-slate-900 px-1.5 flex items-center border-b border-white/5 z-[6500] overflow-hidden">
+        {tacticsClear?clearTopNode():<header data-battle-header className="h-[5%] min-h-[40px] shrink-0 bg-slate-900 px-1.5 flex items-center border-b border-white/5 z-[6500] overflow-hidden">
           <div className={`flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`}>{debugBattle&&!isRaidJackMode(runMode)&&<span className="text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest">DEBUG</span>}{!isRaidJackMode(runMode)&&<span className={`text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty==='Hard'?'text-red-400 bg-red-500 border-red-500':'text-indigo-400 bg-indigo-500 border-indigo-500'}`}>WAVE {wave}/10</span>}{/* 狭い幅ではモード名だけを縮め、ターン・スコアと右側の操作領域は動かさない。389以下は「…」で切らず「/」のあとで2行に(320 で「Beg…」。2026-10-27 ジン)。
               WAVE を 10px にした(API 総点検③ r1123-006)ので、横の小さい画面(左の列が約330px)も同じく2行に */}<span className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:px-0.5 max-[389px]:tracking-[-0.04em] max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?<><span className="whitespace-nowrap">極限チャレンジ</span> / <span className="whitespace-nowrap">{extremeDifficulty}</span></>:isRaidJackMode(runMode)?<span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span>:<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span></>}</span></div>
           <div data-battle-metrics className="shrink-0 flex items-center gap-1 px-1 leading-none">
@@ -2889,7 +2973,7 @@ function BattleScreen({
             {!isQuickMode(runMode)&&<div data-battle-score className="flex min-w-[64px] flex-col items-end justify-center whitespace-nowrap font-mono font-black text-amber-500"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Award size={7}/>SCORE</span><span data-battle-score-value className="mt-0.5 text-[10px] tabular-nums">{score.toLocaleString()}</span></div>}
           </div>
           <div data-battle-controls className="flex shrink-0 items-center gap-0.5"><button type="button" disabled={!!battleTutorial||autoRepeat} onClick={cycleBattleSpeed} aria-label={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':`バトル速度、現在${battleSpeed}倍。タップで切り替え`} title={autoRepeat?'∞周回中は×4固定':undefined} className="mh-hit-expand-y relative shrink-0 min-w-[42px] h-[28px] px-1.5 rounded-lg border-2 font-black text-[11px] leading-none active:scale-90 disabled:cursor-not-allowed disabled:opacity-60" style={{color:'#fef3c7',borderColor:'#f59e0b',backgroundColor:'rgba(120,53,15,.72)',boxShadow:'0 0 9px rgba(245,158,11,.35)'}}>×{battleSpeed}{autoRepeat&&<span className="ml-0.5 text-[10px]">固定</span>}</button><button data-battle-menu-button type="button" onClick={()=>setShowBattleMenu(true)} aria-label="設定（BGM・ヘルプ・あきらめる）" title="設定" className="mh-hit-expand-y relative shrink-0 w-[28px] h-[28px] flex items-center justify-center bg-slate-800 rounded text-slate-300 active:scale-90"><Settings size={15}/></button></div>
-        </header>
+        </header>}
         {/* ★簡易画面には relative z-10 が要る。バトルの背景(data-battle-stage-bg)は
               position:absolute の z-index:0 で、CSSでは「位置指定のある要素」が static より上に描かれる。
               ここを static のままにすると簡易画面がまるごと背景の下へ潜り、
@@ -2947,7 +3031,7 @@ function BattleScreen({
           const statusRule=specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);
           const hasEnemyRate=extremeRuleNumber(statusRule,'enemyTurnRate')!=null;
           const hasDamageRate=extremeRuleNumber(statusRule,'damageTurnRate')!=null;
-          if(!hasEnemyRate&&!hasDamageRate)return null;
+          if(tacticsClear||(!hasEnemyRate&&!hasDamageRate))return null;
           const elapsedTotalTurns=totalTurnCount+Math.max(0,turnCount-1);
           const enemyMultiplier=ultimateEnemyTurnMultiplier(totalTurnCount,statusRule);
           const damageMultiplier=extremeDamageTurnMultiplier(elapsedTotalTurns,statusRule,wave);
@@ -2960,9 +3044,10 @@ function BattleScreen({
             <span className="text-amber-300">{statusRule}{stageLabel?` ${stageLabel} Lv.${extremeWaveStageLevel(wave)}`:''}</span>{revivalTotal>0&&<span className="text-slate-200">不死 残り{Math.max(0,revivalTotal-enemyRevivalUsed)}回</span>}{hasEnemyRate&&<span>敵強化 +{compactPercent(enemyMultiplier*stagedEnemyMultiplier-1)}（WAVE開始時 累計{totalTurnCount}T）</span>}{hasDamageRate&&<span>与ダメ {compactPercent(damageMultiplier)}（現在 累計{elapsedTotalTurns}T）</span>}{hasJoinRate&&<span>加入B {compactPercent(ultimateAllyJoinMultiplier(elapsedTotalTurns,statusRule))}（現在）</span>}{extremeDistanceBreakRule(statusRule)&&<span>BREAK {ultimateDistanceBreakLevels.map((level,index)=>level>0?`${RANGE_LABELS[index]}Lv${level}`:null).filter(Boolean).join(' / ')||'未発生'}</span>}
           </div>;
         })()}
-        {(()=>{const rule=specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);return [NIGHTMARE_SETTING.id,CHAOS_SETTING.id].includes(rule)&&<div data-extreme-battle-status={rule} className="relative z-10 shrink-0 grid grid-cols-4 items-center gap-1 border-b border-fuchsia-500/30 bg-purple-950/80 px-2 py-1 text-[10px] font-black leading-none text-purple-100"><span className="text-amber-300">{rule}</span>{extremeSpecialRuleLines(rule).map(([label,value])=><span key={label} className="text-center whitespace-nowrap">{label} {value}</span>)}</div>;})()}
+        {(()=>{const rule=specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);return !tacticsClear&&[NIGHTMARE_SETTING.id,CHAOS_SETTING.id].includes(rule)&&<div data-extreme-battle-status={rule} className="relative z-10 shrink-0 grid grid-cols-4 items-center gap-1 border-b border-fuchsia-500/30 bg-purple-950/80 px-2 py-1 text-[10px] font-black leading-none text-purple-100"><span className="text-amber-300">{rule}</span>{extremeSpecialRuleLines(rule).map(([label,value])=><span key={label} className="text-center whitespace-nowrap">{label} {value}</span>)}</div>;})()}
         {enemy&&(
           <div data-enemy-bar className={`shrink-0 bg-slate-950/95 border-b border-red-900/40 px-4 py-1 z-[6400] shadow-[0_4px_12px_rgba(0,0,0,0.6)]${battleTutorialSpotClass('enemyBar')}`}>
+            {tacticsClear?clearFoeNode():<>
             <div className="flex justify-between items-center text-[13px] font-black italic uppercase tracking-tighter mb-0.5">
               <span className={`flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 leading-none ${wave===10?'text-red-500 animate-pulse':'text-slate-200'}`}><Skull size={13} className="shrink-0"/>{/* 斜体の最後の字の傾きが truncate の枠で欠ける(「ディノ」の「ノ」)ので右に少し余白 */}<span className="max-w-[34vw] truncate pr-[3px]">{enemy.name}</span>{infernoShellView?.boss&&<span data-inferno-boss-name className="hidden shrink-0 rounded-full bg-gradient-to-r from-yellow-300 to-amber-500 px-1.5 py-[1px] text-[9px] font-black not-italic tracking-wider text-amber-950 shadow-[0_0_8px_#f59e0b] [@media(max-height:640px)]:inline [@media(orientation:landscape)_and_(max-height:520px)]:inline">BOSS</span>}<span className={`shrink-0 px-1.5 py-0.5 rounded-full text-[10px] text-white font-bold border ${RANGE_STYLES[enemyDist].bg} ${RANGE_STYLES[enemyDist].border}`}>{RANGE_LABELS[enemyDist]}</span>{Array.isArray(enemyDebuffs)&&enemyDebuffs.length>0&&<button type="button" data-enemy-debuffs={enemyDebuffs.length} aria-expanded={enemyDebuffOpen} aria-label={`敵の状態 ${enemyDebuffs.map(d=>`${d.label} ${d.value}`).join('、')}（押すと詳細）`} onClick={()=>setEnemyDebuffOpen(v=>!v)} className="mh-hit-expand relative shrink-0 inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/60 px-1.5 py-0.5 text-[10px] not-italic font-black leading-none tracking-normal normal-case text-slate-100 active:scale-95">{enemyDebuffs.map(d=>(<span key={d.key} data-enemy-debuff={d.key} aria-label={`${d.label} ${d.value}`} className={`inline-flex items-center gap-px ${d.tone.split(' ')[0]}`}><span aria-hidden="true">{d.mark}</span>{d.short?<span className="font-mono">{d.short}</span>:null}</span>))}<span aria-hidden="true" className="text-slate-300">{enemyDebuffOpen?'▲':'▼'}</span></button>}</span>
               {/* ★敵に重なってかかっている状態(水牢・氷結・咆哮)を「マーク×数」で常に出す(2026-10-12 社長の依頼)。
@@ -2979,11 +3064,12 @@ function BattleScreen({
               <div className="h-full w-full origin-left transition-transform duration-1000" data-enemy-hp-tone={infernoShellView?.total>0?'inferno-body':undefined} style={{transform:`scaleX(${Math.min(1,Math.max(0,enemy.hp)/(enemy.maxHp||1))})`,backgroundImage:infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):'linear-gradient(180deg,#fca5a5 0%,#ef4444 38%,#b91c1c 72%,#7f1d1d 100%)'}}></div>
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2" style={{background:'linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0))'}}></div>
             </div>
+            </>}
             {shellGaugeView?.total>0&&<InfernoShieldCompact view={shellGaugeView} rule={infernoShellRule}/>}
-            {tacticsNewLayout&&renderEnemyIntentStrip()}
+            {tacticsNewLayout&&!tacticsClear&&renderEnemyIntentStrip()}
             {/* 敵にかかっているデバフの詳細(2026-10-06 ユーザー指示「全部ウンディーネの絶氷の位置にまとめて、簡易表示して押したら詳細が見える」)。
                 名前の横の簡易表示を押したときだけ開く。デバフが無くなったら、開いたままでも何も出さない */}
-            {enemyDebuffOpen&&Array.isArray(enemyDebuffs)&&enemyDebuffs.length>0&&(
+            {enemyDebuffOpen&&!tacticsClear&&Array.isArray(enemyDebuffs)&&enemyDebuffs.length>0&&(
               <div data-enemy-debuff-detail className="mt-1 flex flex-col gap-0.5 rounded-lg border border-white/15 bg-black/60 px-2 py-1 not-italic normal-case tracking-normal">
                 {enemyDebuffs.map(d=>(<div key={d.key} className="flex items-baseline gap-1.5 text-[11px] font-black leading-tight">
                   <span aria-hidden="true">{d.mark}</span><span className={`shrink-0 ${d.tone.split(' ')[0]}`}>{d.label}</span><span className="shrink-0 font-mono text-slate-100">{d.value}</span>{d.note?<span className="min-w-0 truncate text-[10px] font-bold text-slate-400">{d.note}</span>:null}
@@ -3073,9 +3159,10 @@ function BattleScreen({
               そこでだけ「ログ」「ステータス」「解析」を絵文字だけの小さな丸にして、左上の1行へ並べる(名前は aria-label に残る)。
               右は「次の行動」の欄だけになるので重ならない。魂格効果(出るときだけ)は左下へ。
               丸は敵の絵(舞台の真ん中)の外に収まる幅にしてある。絵には重ねない決まり */}
+          {tacticsClear?<button type="button" data-tactics-clear-corner data-tactics-clear-look onClick={()=>setClearSheet('look')} className={`tc-stone tc-inv${battleTutorialSpotClass('heroStatus')}${battleTutorialSpotClass('deckView')}`}><GameMark id="look" size={20}/>調べる</button>:<>
           <button data-battle-log-button type="button" onClick={()=>setShowBattleLog(true)} aria-label="バトルの記録を見る" title="バトルの記録" className="absolute left-2 top-1 z-20 flex w-[62px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/20 bg-slate-900/85 py-1.5 active:scale-95 [@media(max-height:640px)]:h-7 [@media(max-height:640px)]:w-7 [@media(max-height:640px)]:rounded-full [@media(max-height:640px)]:p-0" style={{boxShadow:'0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16)'}}><BookOpen size={17} className="text-amber-300"/><span className="text-[10px] font-black leading-none text-white [@media(max-height:640px)]:sr-only">ログ</span></button>
           <button onClick={()=>setShowHeroInfo(true)} aria-label="勇者モンのステータス" className={`absolute left-2 bottom-1 z-20 flex w-[62px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/20 bg-slate-900/85 py-1.5 active:scale-95 [@media(max-height:640px)]:h-7 [@media(max-height:640px)]:w-7 [@media(max-height:640px)]:rounded-full [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:bottom-auto [@media(max-height:640px)]:top-1 [@media(max-height:640px)]:left-[40px]${battleTutorialSpotClass('heroStatus')}`} style={{boxShadow:'0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16)'}}><Crown size={17} className="text-indigo-300"/><span className="text-[10px] font-black leading-none text-white [@media(max-height:640px)]:sr-only">ステータス</span></button>
-          <button onClick={()=>setShowEnemyInfo(true)} aria-label="敵を解析する" className="absolute right-2 top-1 z-20 flex w-[62px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/20 bg-slate-900/85 py-1.5 active:scale-95 [@media(max-height:640px)]:h-7 [@media(max-height:640px)]:w-7 [@media(max-height:640px)]:rounded-full [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:right-auto [@media(max-height:640px)]:left-[72px]" style={{boxShadow:'0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16)'}}><Search size={17} className="text-red-300"/><span className="text-[10px] font-black leading-none text-white [@media(max-height:640px)]:sr-only">解析</span></button>
+          <button onClick={()=>setShowEnemyInfo(true)} aria-label="敵を解析する" className="absolute right-2 top-1 z-20 flex w-[62px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/20 bg-slate-900/85 py-1.5 active:scale-95 [@media(max-height:640px)]:h-7 [@media(max-height:640px)]:w-7 [@media(max-height:640px)]:rounded-full [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:right-auto [@media(max-height:640px)]:left-[72px]" style={{boxShadow:'0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16)'}}><Search size={17} className="text-red-300"/><span className="text-[10px] font-black leading-none text-white [@media(max-height:640px)]:sr-only">解析</span></button></>}
           {copyFloat&&(()=>{
             // AIコピーの小窓(AiCopyFloat)。4枠の並びには足さない
             const c=copyFloat;
@@ -3085,6 +3172,7 @@ function BattleScreen({
             const hit=!!(aiCopy&&!ecoBattleView&&attackAnim&&(tactics?attackAnim.aiCopy:aiCopyHitting));
             const skill=aiCopy&&slotSkill&&slotSkill.aiCopy?slotSkill.name:null;
             const hc=tactics&&standing&&tacticsHateOn&&Array.isArray(tacticsHate)?tacticsTargetChancesWithCopy(tacticsUnits,tacticsHate,TACTICS_TARGET_LOW_HP_BIAS,aiCopy):null;
+            if(tacticsClear) return <TacticsClearCopyFloat copy={c} src={aiCopySrcOf(c,slots)} phase={phase} hit={hit} anim={attackAnim} skill={skill} standing={standing||phase==='vanish'} dmg={standing&&aiCopy?aiCopyPreviewDmg:0} hatePct={hc&&Number.isInteger(hc.copy)?hc.copy:null} onOpen={aiCopy?()=>setCopyHandOpen(true):null}/>;
             return <AiCopyFloat copy={c} src={aiCopySrcOf(c,slots)} phase={phase} hit={hit} anim={attackAnim} skill={skill} standing={standing||phase==='vanish'}
               onOpen={aiCopy?()=>setCopyHandOpen(true):null} hatePct={hc&&Number.isInteger(hc.copy)?hc.copy:null} predDmg={standing&&aiCopy?aiCopyPreviewDmg:0}
               lift={battleSoulMasus.some(m=>normalizeSoulRankStage(m.soulRankStage)>0)}/>;
@@ -3094,7 +3182,7 @@ function BattleScreen({
           {shellEntry&&<ShieldEntryFx key={shellEntry.id} entry={shellEntry} onShown={(n)=>setShellEntryShown(v=>Math.max(v,n))} onDone={(id)=>setShellEntry(cur=>cur&&cur.id===id?null:cur)}/>}
           {infernoShellView?.total>0&&!shellEntryActive&&!copyFloat&&<InfernoShieldBadge view={infernoShellView} rule={infernoShellRule} growthPct={Math.round((Number(extremeWaveStageRules(infernoShellRule,wave)?.layerGrowth)||0)*100)}/>}
           {infernoShellFx&&<InfernoShieldBreakFx key={infernoShellFx.id} fx={infernoShellFx} rule={infernoShellRule} lite={!!(ecoBattleView||liteBattleView||fxLoad==='LIGHT'||fxLoad==='MINIMAL')} onDone={(id)=>setInfernoShellFx(cur=>cur&&cur.id===id?null:cur)}/>}
-          {battleSoulMasus.some(m=>normalizeSoulRankStage(m.soulRankStage)>0)&&<button data-soul-battle-effects-button type="button" onClick={()=>setShowSoulBattleEffects(true)} aria-label="魂格効果" className="absolute right-2 top-[56px] z-20 flex w-[62px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/20 bg-slate-900/85 py-1.5 active:scale-95 [@media(max-height:640px)]:h-7 [@media(max-height:640px)]:w-7 [@media(max-height:640px)]:rounded-full [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:top-auto [@media(max-height:640px)]:bottom-1 [@media(max-height:640px)]:right-auto [@media(max-height:640px)]:left-2" style={{boxShadow:'0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16)'}}><Sparkles size={17} className="text-sky-300"/><span className="text-[10px] font-black leading-none text-white [@media(max-height:640px)]:sr-only">魂格効果</span></button>}
+          {!tacticsClear&&battleSoulMasus.some(m=>normalizeSoulRankStage(m.soulRankStage)>0)&&<button data-soul-battle-effects-button type="button" onClick={()=>setShowSoulBattleEffects(true)} aria-label="魂格効果" className="absolute right-2 top-[56px] z-20 flex w-[62px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-white/20 bg-slate-900/85 py-1.5 active:scale-95 [@media(max-height:640px)]:h-7 [@media(max-height:640px)]:w-7 [@media(max-height:640px)]:rounded-full [@media(max-height:640px)]:p-0 [@media(max-height:640px)]:top-auto [@media(max-height:640px)]:bottom-1 [@media(max-height:640px)]:right-auto [@media(max-height:640px)]:left-2" style={{boxShadow:'0 4px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.16)'}}><Sparkles size={17} className="text-sky-300"/><span className="text-[10px] font-black leading-none text-white [@media(max-height:640px)]:sr-only">魂格効果</span></button>}
           {/* 敵が次に何をしてくるかの札(2026-09-19・ユーザー指摘「敵の行動予測が見えない」)。
               ★置き場所は**敵の絵の右下**(2026-09-22 ユーザー指示「敵の行動予測は右下に出るほうが
                 良くない？ ただバフ帯と被らないように」)。舞台の下端に貼るので、舞台の外にある
@@ -3108,7 +3196,7 @@ function BattleScreen({
                 画面の文字から探すと「今回はためるだった」で落ちる */}
           {enemy&&enemyIntent&&!isBusy&&!tacticsNewLayout&&renderEnemyIntentBox()}
           {/* 新画面: 次のターンに動く先(旧画面では敵の右に浮かせていた「このあと◯距離へ動きそう」)。予告の札をやめて空いた舞台の右下へ */}
-          {tacticsNewLayout&&enemy&&enemyNextIntent&&!isBusy&&!enemyAttackFx&&!enemyDefeating&&enemyNextIntent.type==='MOVE'&&Number.isFinite(enemyNextIntent.targetDist)&&(
+          {tacticsNewLayout&&!tacticsClear&&enemy&&enemyNextIntent&&!isBusy&&!enemyAttackFx&&!enemyDefeating&&enemyNextIntent.type==='MOVE'&&Number.isFinite(enemyNextIntent.targetDist)&&(
             <div data-enemy-intent-move={enemyNextIntent.targetDist} className="pointer-events-none absolute right-2 bottom-1 z-[45] max-w-[40%] truncate rounded-lg border border-cyan-400/50 bg-cyan-950/85 px-1.5 py-0.5 text-[11px] font-black leading-tight text-cyan-200">🏃このあと{RANGE_LABELS[enemyNextIntent.targetDist]}距離へ</div>
           )}
           {turnCount===1&&battleSoulMasus.some(m=>normalizeSoulRankStage(m.soulRankStage)>0)&&!isBusy&&<div data-soul-battle-start-summary className="absolute left-1/2 top-2 -translate-x-1/2 z-10 max-w-[62%] truncate rounded-full border border-sky-400/30 bg-sky-950/75 px-2 py-1 text-[10px] font-black text-sky-100 pointer-events-none">魂格効果 発動中{Math.round(soulBattleParty.damageReduction*10)/10>0?` ・鉄壁${(Math.round(soulBattleParty.damageReduction*10)/10)}%`:''}{unifiedSpecialDefense.rate>0?` ・特殊防御${(Math.round(unifiedSpecialDefense.rate*10)/10)}%`:''}{battleIntimidate>0?` ・威圧${(Math.round(battleIntimidate*10)/10)}%`:''}{soulCoordinationCardBonus>0?' ・カード+1':''}</div>}
@@ -3122,7 +3210,7 @@ function BattleScreen({
             <BossMovieLayer shake={battleFx.shake!=='OFF'}/>
             {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'} raidFxOff={fxLoad==='LIGHT'||fxLoad==='MINIMAL'}/>}
             {/* ★覚醒ムーのカットインが出ている技は、上の小さな技名の札を出さない(同じ名前が2か所に出る) */}
-            {enemySkillName&&!foeNameDoneRef.current&&!(enemyIsMoo&&emSet&&enemyAttackFx?.skill&&TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill))&&ReactDOM.createPortal(
+            {enemySkillShown&&!tacticsClear&&ReactDOM.createPortal(
               <div data-battle-float data-enemy-skill-pill className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
                 <div className="px-4 py-1.5 rounded-xl font-black text-[13px] bg-red-700 border-2 border-red-200 text-white shadow-[0_2px_16px_rgba(0,0,0,0.9)] flex items-center gap-2"><span>{cardIconNode(enemySkillName.icon,16)}</span>{enemySkillName.label}</div>
               </div>,document.body
@@ -3386,7 +3474,8 @@ function BattleScreen({
               背の低い画面はボスの丸が舞台より大きく、丸の中に置くと数字が下の強化の列・味方の盤の裏へ潜っていた */}
             {(() => {
     const enemyPopups=popups.filter(p=>p.side==='enemy'&&!p.fx);
-    const enemyFxPopups=popups.filter(p=>p.side==='enemy'&&p.fx).slice(-3);
+    // 新しい画面の低い形では「◯距離へ移動！」「◯◯の準備をしている」を出さない(列の見出しの敵の印と、下の帯の技名で分かる。出すと数字が「全員の強化」に重なる)
+    const enemyFxPopups=popups.filter(p=>p.side==='enemy'&&p.fx&&!(tacticsClear&&window.innerHeight<=700&&/距離へ移動|準備をしている/.test(p.text))).slice(-3);
     // ★連撃の数字が重なる(2026-11-01 社長「1発ずつは残して、互いに重ならない・合計と重ならない・桁が欠けないように」)。
     //   原因: 1発ずつの数字が2pxの間で縦に並び、それぞれが弾む(animate-bounce・自分の高さの25%上へ)ので上の数字にかぶっていた。
     //   5つを超えると4段の列で横に折り返し、「合計」が数字の横へ詰まっていた。横向き・背の低い画面は敵の段が低く入り切らなかった。
@@ -3450,7 +3539,7 @@ function BattleScreen({
         {/* 新画面の細い距離レーン(2026-12-07 r1207-008 ②-2)。旧画面の間合いバーと同じ中身(敵のいる間合い・次に動く先・味方の立つ間合い)を、
             高さ 22px の1行にする。4枠は動かさず、敵の舞台の下の端に置く。
             ★縦 640px 以下の画面では出さない。舞台が 80px ほどしかなく、ここで 22px 取ると敵の絵が切れる(敵の間合いは丸枠の色と名前の横の札で分かる) */}
-        {tacticsNewLayout&&Array.isArray(tacticsUnits)&&enemy&&(()=>{
+        {tacticsNewLayout&&!tacticsClear&&Array.isArray(tacticsUnits)&&enemy&&(()=>{
           const moveTo=enemyNextIntent&&enemyNextIntent.type==='MOVE'&&Number.isFinite(enemyNextIntent.targetDist)?enemyNextIntent.targetDist:null;
           const here=Number.isFinite(enemyDist)?enemyDist:0;
           return (
@@ -3558,7 +3647,7 @@ function BattleScreen({
             // ★札を1つずつ書くのをやめ、いったん配列にしてから並べる。
             //   文面と色をここ1か所に置くと、2つの見た目がずれない。
             const chips=battleBuffChips();
-            if(!chips.length) return null;
+            if(!chips.length&&!tacticsClear) return null;
             return (
               <div data-battle-buffs={chips.length} data-battle-buffs-mode={buffDetail?'detail':'icon'}
                 className={`shrink-0 w-full max-w-[360px] mx-auto px-2 bg-slate-950 relative z-[40] flex flex-col justify-center ${tacticsNewLayout?'py-0.5':'pt-1 pb-0.5'} ${focusedCard&&!tacticsNewLayout?'invisible':'visible'}`}>
@@ -3570,7 +3659,7 @@ function BattleScreen({
                       左下のステータスが絵に重なる(実測: 375×667 で舞台が120pxまで潰れた)。
                     ★アイコン表示のほうは何個増えても1行のまま(横スクロール)なので、
                       ふだんは距離帯との位置関係が動かない */}
-                <div className={`flex items-start gap-1 ${focusedCard&&tacticsNewLayout?'invisible':'visible'}`}>
+                {tacticsClear?(chips.length>0&&<button type="button" data-tactics-clear-corner data-battle-buff-toggle="open" onClick={()=>setClearSheet('buffs')} aria-label={`全員の強化を見る（${chips.length}件）`} className="tc-stone tc-all"><TacticsClearTeamFace chips={chips}/></button>):<div className={`flex items-start gap-1 ${focusedCard&&tacticsNewLayout?'invisible':'visible'}`}>
                   {buffDetail?(
                     <div data-battle-buff-list className="flex-1 min-w-0 flex flex-wrap justify-center gap-1 overflow-y-auto mh-scroll" style={{maxHeight:'75px'}}>
                       {chips.map(c=>(<div key={c.key} className={`text-[11px] font-black bg-black/60 px-2 py-0.5 rounded border flex items-center gap-1 shadow-lg ${c.tone}${c.pulse?' animate-pulse':''}${c.glow?` ${c.glow}`:''}`}>{c.mark} {c.label}{c.value?` ${c.value}`:''}</div>))}
@@ -3587,7 +3676,8 @@ function BattleScreen({
                     className="mh-hit-expand relative shrink-0 min-h-[28px] px-2 rounded-full border border-white/25 bg-black/60 text-[11px] font-black leading-none text-slate-200 active:scale-90 flex items-center">
                     {buffDetail?'閉じる':`詳細 ${chips.length}`}
                   </button>
-                </div>
+                </div>}
+                {tacticsClear&&(clearTip||tacticsExIntroVisible)&&!isBusy&&!battleTutorial&&selectedCards.length===0&&pendingCard==null&&<TacticsClearTip id={clearTip||'ex'} onClose={clearTip?closeClearTip:dismissTacticsExIntro}/>}
           {(()=>{
             // Overall total damage across ALL monster slots, matching processTurn's global attack order.
             // Existing total = sum of already-assigned attack cards.
@@ -3669,6 +3759,7 @@ function BattleScreen({
             const showDmg=committedTotal>0||showProjected;
             const showGuard=committedGuard>0||showGuardProjected;
             if(!showDmg&&!showGuard) return null;
+            if(tacticsClear) return isBusy?null:<TacticsClearTotals dmg={showDmg?(showProjected?projectedTotal:committedTotal):0} dmgPending={showProjected} guard={showGuard?(showGuardProjected?projectedGuard:committedGuard):0} guardPending={showGuardProjected} rows={totalRows} open={totalDetailOpen} onToggle={()=>setTotalDetailOpen(v=>!v)} slots={slots}/>;
             return(
               // ★浮かせない。ここは**流れの中の1行**として置く(2026-09-22 ユーザー指摘
               //   「表示が被ってて見えない」)。それまでは枠の上へ absolute・bottom:78% で
@@ -3740,12 +3831,13 @@ function BattleScreen({
               盤の下側に重ねていたので、下の段の2体のライフ・ガッツが読めなかった。1行の吹き出し(oneLine)にして、全文は吹き出しを押すと開く窓で読む。
               高さ 0 の段にして、敵の舞台・盤・手札の高さは動かさない。押せる物は避ける: 背の低い画面は強化の札のアイコンの上(右の「詳細」は空ける)、
               ふつうの画面は舞台の下の端(左下の「ステータス」は空ける) */}
-        {tacticsExIntroVisible&&tacticsNewLayout&&<div data-tactics-ex-intro="one-line" className="relative z-[70] h-0 shrink-0">
+        {tacticsExIntroVisible&&tacticsNewLayout&&!tacticsClear&&<div data-tactics-ex-intro="one-line" className="relative z-[70] h-0 shrink-0">
           <div className="absolute left-1 right-[78px] bottom-1 [@media(min-height:641px)]:left-[76px] [@media(min-height:641px)]:right-1 [@media(min-height:641px)]:bottom-[38px] flex items-center gap-1 rounded-xl border border-fuchsia-400/40 bg-slate-950/95 py-0.5 pl-1 pr-0.5 shadow-[0_4px_12px_rgba(0,0,0,.6)]">
             <div className="min-w-0 flex-1"><AssistantBubble scene="tacticsExIntro" compact oneLine faceSize={32} collapseKey={null}/></div>
             <button type="button" onClick={dismissTacticsExIntro} aria-label="この案内を閉じる" className="min-h-[44px] min-w-[44px] shrink-0 rounded-lg text-[16px] text-slate-400 font-black">×</button>
           </div>
         </div>}
+        {tacticsClear&&clearIntentNode()}
         <div data-tactics-board-band className="shrink-0 py-1.5 px-2 border-y border-white/10 flex flex-col items-center justify-center gap-1 z-10 relative" style={{backgroundImage:'linear-gradient(180deg, rgba(14,19,38,.97) 0%, rgba(8,11,22,.98) 100%)',...((tacticsNewLayout&&popups.some(p=>['hero','life','guts'].includes(p.side)&&!Number.isInteger(p.slot)))?{zIndex:60}:(attackAnim&&!ecoBattleView)?{zIndex:6450}:{})}}>
           {/* ★新しい盤面(2×2)では、ここ(盤面のまんなか)へ出すと4枠の境目に乗り、
               どの子のライフも読めなくなっていた(2026-09-23 ユーザー指示「敵への効果は敵の辺り、
@@ -3814,21 +3906,7 @@ function BattleScreen({
               // ★「その子だけに効く」バフは、かかっている子の枠へ印を出す(タクティクス)。
               //   画面上の帯(Boost・会心予約…)では誰にかかっているのか分からない。
               //   みゃるの薬と、固有技の効果(消費0・会心確定・贖罪・共鳴)がここに出る
-              const slotBuffMarks=(()=>{
-                if(!Array.isArray(tacticsUnits)) return [];
-                const bySlot=getTurnBuff('bySlot',null);
-                const marks=[];
-                const atkMult=tacticsSlotRate(bySlot,i,'atkMult',1.0);
-                if(atkMult>1) marks.push({text:`⚔×${atkMult.toFixed(1)}`,cls:'text-red-300'});
-                if(tacticsSlotFlag(bySlot,i,'zeroGuts')) marks.push({text:'⚡0',cls:'text-blue-300'});
-                if(tacticsSlotFlag(bySlot,i,'guaranteedCrit')) marks.push({text:'★会心',cls:'text-yellow-300'});
-                const takenMult=tacticsSlotRate(bySlot,i,'takenDamageMult',1.0);
-                if(takenMult<1) marks.push({text:`🛡-${Math.round((1-takenMult)*100)}%`,cls:'text-pink-300'});
-                const costMult=tacticsSlotRate(bySlot,i,'gutsCostMult',1.0);
-                if(costMult>1) marks.push({text:`⚡+${Math.round((costMult-1)*100)}%`,cls:'text-amber-300'});
-                if(tacticsSlotTurns(bySlot,i,'pandoraResonanceTurns')>0) marks.push({text:'⚡½',cls:'text-cyan-300'});
-                return marks;
-              })();
+              const slotBuffMarks=slotBuffMarksOf(i);
               let canAssign=false;
               if(s && pendingCardObj){
                 // 新モードは「その子が払えるか」で決まる。倒れた子へは回復カードだけ置ける。
@@ -4008,7 +4086,7 @@ function BattleScreen({
               // 待機アニメ(MonsterIdleArt)は本体の絵のパーツ用なので、2体のときは通さない。カードを切る間は、そのカードの側(1枚目=悪魔・2枚目以降=天使)が前に出て、もう片方は暗くなる。染色は本体用なので2体には掛けない
               const pandoraForm = s && s.id === 'Pandora' ? (tacticsPandoraForms && tacticsPandoraForms[i]) : null;
               const pandoraArt = (s && s.id === 'Pandora' && slotExInfo && slotExInfo.active && slotExInfo.def && slotExInfo.def.effect === 'pandoraBox') ? (() => {
-                const ph = tacticsNewLayout ? 58 : 64, pw = Math.round(ph * 2 / 3);
+                const ph = tacticsClear ? tacticsClearArtPx() : tacticsNewLayout ? 58 : 64, pw = Math.round(ph * 2 / 3);
                 // 攻撃モーションは、いま攻撃している側(1枚目=悪魔・2枚目以降=天使)の1体にだけ掛ける。もう片方はその場に残る
                 const fig = (url, form, left) => {
                   const front = pandoraForm === form, dim = !!pandoraForm && !front, attacker = front && isAnimating;
@@ -4023,7 +4101,7 @@ function BattleScreen({
                 };
                 return <span data-pandora-pair className="relative inline-block" style={{ width: ph, height: ph }}>{fig(PANDORA_DEVIL_IMG, 'devil', 0)}{fig(PANDORA_ANGEL_IMG, 'angel', ph - pw)}</span>;
               })() : null;
-              return(<button key={i} data-slot-index={i} data-slot-assignable={pendingCard!=null&&canAssign?'true':undefined} data-slot-aimed={tacticsNewLayout&&slotAimed&&s&&!isBusy?'true':undefined} data-slot-empty={tacticsNewLayout&&!s?'true':undefined} data-tactics-ex-on={slotExInfo&&slotExInfo.active&&slotExInfo.def?(slotExInfo.def.effect||'default'):undefined} data-tactics-aimed={slotAimed?'true':undefined} data-distance-broken={distanceBroken?'true':undefined} data-distance-break-level={distanceBroken?distanceBreakLevel:undefined} aria-label={`${RANGE_LABELS[i]}距離${distanceBroken?`（BREAK Lv${distanceBreakLevel}・与ダメージ${distanceBreakPercent}%）`:''}`} onClick={()=>{
+              return(<button key={i} data-slot-index={i} data-slot-assignable={pendingCard!=null&&canAssign?'true':undefined} data-slot-aimed={tacticsNewLayout&&slotAimed&&s&&!isBusy?'true':undefined} data-slot-empty={tacticsNewLayout&&!s?'true':undefined} data-tc-fx={tacticsClear&&s&&!(tacticsUnit&&tacticsUnit.downed)&&tacticsClearSlotFx(slotEffectsOf(i),slotBuffMarks,i).length?'true':undefined} data-tactics-down={tacticsClear&&tacticsUnit&&tacticsUnit.downed?'true':undefined} data-tactics-ex-on={slotExInfo&&slotExInfo.active&&slotExInfo.def?(slotExInfo.def.effect||'default'):undefined} data-tactics-aimed={slotAimed?'true':undefined} data-distance-broken={distanceBroken?'true':undefined} data-distance-break-level={distanceBroken?distanceBreakLevel:undefined} aria-label={`${RANGE_LABELS[i]}距離${distanceBroken?`（BREAK Lv${distanceBreakLevel}・与ダメージ${distanceBreakPercent}%）`:''}`} onClick={()=>{
                 if(isBusy||autoBattleRef.current)return;
                 if(pendingCard!=null && canAssign){
                   setCardAssignments(p=>({...p,[pendingCard]:i}));
@@ -4081,12 +4159,12 @@ function BattleScreen({
                     ★1本の flex の段に並べるので、🎯が伸びても左の札の手前で止まり、重ならない。
                       入り切らないときは🎯の内訳のほうから「…」で縮む(合計の数字は縮めない) */}
                 {/* 狙われる確率(%)はこの段の左端に置く(名前の行に入れると、狭い端末で名前が「モッ…」まで縮む・2026-10-22) */}
-                {tacticsNewLayout&&(previewDmg>0||previewGuard>0||copySlotDmg>0||slotAimHit||hateFlame)&&(<div data-tactics-slot-top-row className="absolute left-1 right-1.5 top-[20px] z-[63] flex h-[13px] items-center gap-1 pointer-events-none">
+                {tacticsNewLayout&&!tacticsClear&&(previewDmg>0||previewGuard>0||copySlotDmg>0||slotAimHit||hateFlame)&&(<div data-tactics-slot-top-row className="absolute left-1 right-1.5 top-[20px] z-[63] flex h-[13px] items-center gap-1 pointer-events-none">
                   {hateFlame}
                   {(previewDmg>0||previewGuard>0||copySlotDmg>0)&&<div data-tactics-image-previews className="flex shrink-0 items-center gap-0.5">{previewDmg>0&&<DamagePreviewChip dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} data-tactics-damage-preview={previewDmg}/>}{copySlotDmg>0&&<DamagePreviewChip dmg={copySlotDmg} data-ai-copy-damage-preview={copySlotDmg}/>}{previewGuard>0&&<span data-tactics-guard-preview={previewGuard} className="rounded bg-emerald-600 px-1 py-0.5 text-[8px] font-black leading-none text-white shadow ring-1 ring-emerald-200">{isPendingGuardHalved?'½':''}守{previewGuard}</span>}</div>}
                   <div className="flex min-w-0 flex-1 justify-end">{slotAimHit&&<span data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('/'):undefined} className="inline-flex h-[13px] max-w-full min-w-0 items-center gap-0.5 overflow-hidden whitespace-nowrap rounded border border-red-300 bg-red-950 px-1 text-[10px] font-black leading-none text-red-100 shadow"><span className="shrink-0">🎯{slotAimHit.taken>0?`-${tacticsAimNum(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1?<span className="min-w-0 truncate text-[7px] font-bold text-red-200/85">{tacticsAimParts(slotAimHit.parts,tacticsAimNum(slotAimHit.taken))}</span>:null}</span>}</div>
                 </div>)}
-                {copyChip}
+                {tacticsClear?(!tacticsCopyOutside&&tCopy&&tCopy.pos===i&&!s?<TacticsClearCopySlot slot={i} copy={tCopy} out={tCopyOut} phase={tCopyPhase} src={copySrc||aiCopySrcOf(tCopy,slots)} hit={tCopyHit} anim={attackAnim} dmg={copyStanding&&aiCopy?aiCopyPreviewDmg:0} size={tacticsClearArtPx()-6} onOpen={aiCopy?()=>setCopyHandOpen(true):null}/>:null):copyChip}
                 {/* 効果の光。吹き出しが出るたびに key が変わるので、同じ効果が続いても毎回光り直す。
                     緊急回復・回復カードの戻り(tacticsSlotFx の heal/guts)もここで光らせる */}
                 {tacticsNewLayout&&(()=>{
@@ -4145,11 +4223,11 @@ function BattleScreen({
                     それまでは狙いの札だけ枠の側に absolute で浮かせていたので、
                     連撃で2行になると下の札(置いたカード・予想ダメージ)へ乗っていた
                     (2026-09-22 ユーザー指摘「表示が被ってて見えない」) */}
-                {slotAimed&&<div data-tactics-aimed-ring className="absolute inset-[2px] rounded-lg border-2 border-red-400/80 pointer-events-none z-[44] animate-pulse" style={{boxShadow:'inset 0 0 10px rgba(239,68,68,.55)'}}></div>}
+                {slotAimed&&!tacticsClear&&<div data-tactics-aimed-ring className="absolute inset-[2px] rounded-lg border-2 border-red-400/80 pointer-events-none z-[44] animate-pulse" style={{boxShadow:'inset 0 0 10px rgba(239,68,68,.55)'}}></div>}
                 {distanceBroken&&<>
                   <div className="absolute inset-0 rounded-lg pointer-events-none z-[15]" style={{background:`repeating-linear-gradient(${135+distanceBreakLevel*12}deg,rgba(0,0,0,.12) 0 ${Math.max(3,8-distanceBreakLevel)}px,rgba(127,29,29,${Math.min(.8,.28+distanceBreakLevel*.14)}) ${Math.max(4,9-distanceBreakLevel)}px ${Math.max(5,10-distanceBreakLevel)}px),radial-gradient(circle at 50% 40%,rgba(${distanceBreakLevel>=2?'69,10,10':'88,28,135'},.55),rgba(5,0,2,.9))`}}></div>
                   <div className="absolute inset-[2px] rounded-lg border border-red-300/80 pointer-events-none z-[45]" style={{boxShadow:'inset 0 0 12px rgba(239,68,68,.7)'}}></div>
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-[65] whitespace-nowrap rounded-full border-2 border-red-200 bg-red-950 px-1.5 py-0.5 text-[10px] font-black text-white shadow-[0_0_10px_rgba(239,68,68,.9)]">{distanceBreakLevel===1?'⚠':'☠'} BREAK {distanceBreakRoman}｜与ダメ {distanceBreakPercent}%</div>
+                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-[65] whitespace-nowrap rounded-full border-2 border-red-200 bg-red-950 px-1.5 py-0.5 text-[10px] font-black text-white shadow-[0_0_10px_rgba(239,68,68,.9)]" hidden={tacticsClear}>{distanceBreakLevel===1?'⚠':'☠'} BREAK {distanceBreakRoman}｜与ダメ {distanceBreakPercent}%</div>
                   {!s&&<div className="absolute inset-0 z-[25] flex items-center justify-center pointer-events-none text-red-200/80"><span className="text-2xl font-black">⚠</span></div>}
                 </>}
                 {/* 名前の行。勇者モンには王冠を付ける。どれが勇者モンか分からないと
@@ -4158,11 +4236,12 @@ function BattleScreen({
                 {tacticsNewLayout&&<i aria-hidden="true" data-slot-ring/>}
                 {/* 枠の上の縁にまたがせて出す(枠の中の top-[21px] だと、置いたカードの「狙・攻・予想ダメージ」の行を覆って読めなかった・夜の全検査 battle-text-cover 2026-12-08)。
                     距離の BREAK の札(-top-2)が出ている枠では下の縁へ */}
-                {exTapHintSlot===i&&<span data-tactics-ex-tap-hint={i} className={`pointer-events-none absolute left-1/2 ${distanceBroken?'-bottom-[14px]':'-top-[14px]'} z-[66] -translate-x-1/2 whitespace-nowrap rounded-full border border-fuchsia-300 bg-fuchsia-950/95 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-fuchsia-100 shadow-[0_2px_8px_rgba(0,0,0,.7)]`}>枠をタップでEXスキル</span>}
-                <div data-slot-head={tacticsNewLayout?i:undefined} data-mh-slot-name className={`${tacticsNewLayout?'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm':'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s)?'bg-amber-400/10 border-amber-200/20':'bg-white/[.025] border-white/[.055]'}`}>{tacticsNewLayout&&<span className={`mr-1 shrink-0 rounded px-1 py-0.5 text-[10px] font-black leading-none ${RANGE_STYLES[i].labelBg}`}>{RANGE_LABELS[i]}</span>}{isHeroSlotMon(s)&&<Crown size={tacticsNewLayout?10:8} className="shrink-0 mr-0.5 text-amber-300"/>}<span className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap font-black uppercase leading-none [container-type:inline-size] ${tacticsNewLayout?'':'text-center'} ${isHeroSlotMon(s)?'text-amber-100':'text-white'}`}><span className="block" style={{fontSize:`min(${tacticsNewLayout?12:10}px, calc(100cqw / ${[...String(s?.name||'---')].length+0.3}))`}}>{s?.name||'---'}</span></span>{hateFlame&&!tacticsNewLayout&&hateFlame}{assignedCount>0&&!tacticsNewLayout&&<span className="ml-1 text-[10px] font-black text-indigo-300">×{assignedCount}</span>}{slotBuffMarks.map(mark=>(<span key={mark.text} data-tactics-slot-buff={mark.text} className={`ml-1 shrink-0 ${tacticsNewLayout?'text-[10px]':'text-[8px]'} font-black leading-none ${mark.cls}`}>{mark.text}</span>))}{tacticsNewLayout&&slotExInfo&&(<span data-slot-head-right className="ml-auto flex shrink-0 items-center gap-0.5 pl-0.5">{slotExInfo&&(<span data-tactics-ex-mark={i} data-tactics-ex-state={slotExInfo.badge.text} className={`max-w-[84px] truncate rounded px-1 py-0.5 text-[11px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`}>EX{slotExInfo.badge.text!=='EX'?` ${String(slotExInfo.badge.text).replace(/あと(\d+)ターン/,'あと$1')}`:(slotExInfo.badge.uses!=null?`×${slotExInfo.badge.uses}`:'')}</span>)}</span>)}</div>
-                {(()=>{const uOptions=getAvailableUniquesForSlot(s,ownedUniques,i); if(uOptions.length<2) return null; const curKey=activeSlotUniqueKey(slotUniqueChoice,i,s); const curIdx=Math.max(0,uOptions.findIndex(o=>o.key===curKey));
-                  return(<div onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation(); if(isBusy||autoBattleRef.current)return; cycleActiveUniqueForSlot(i);}} className={`${tacticsNewLayout?'absolute left-1 top-[20px]':'shrink-0'} z-20 flex items-center justify-center gap-0.5 bg-purple-700/90 border-b border-purple-300/50 py-0.5 active:scale-95${autoBattle?' opacity-40':''}`}>
-                    <RefreshCcw size={7} className="text-white"/><span className="text-[10px] font-black text-white leading-none">固有技 {curIdx+1}/{uOptions.length}</span>
+                {exTapHintSlot===i&&<span data-tactics-ex-tap-hint={i} className={`pointer-events-none absolute left-1/2 ${distanceBroken?'-bottom-[14px]':'-top-[14px]'} z-[66] -translate-x-1/2 whitespace-nowrap rounded-full border border-fuchsia-300 bg-fuchsia-950/95 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-fuchsia-100 shadow-[0_2px_8px_rgba(0,0,0,.7)]`}>{tacticsClear?'タップでEX':'枠をタップでEXスキル'}</span>}
+                {tacticsClear?clearSlotNode({i,mon:s,unit:tacticsUnit,ex:slotExInfo&&slotExInfo.badge,dmg:previewDmg+copySlotDmg,dmgPending:isPendingPreview,guard:previewGuard,guardKind:slotRushGuard?'rush':slotSpreadGuard?'spread':'',guardTotal:guardPlanBySlot?tacticsSlotGuardValue(guardPlanBySlot,i):0,cards:slotAssignedCards.filter(x=>cardNeedsMonster(x.card)).length,hit:slotAimHit,canAssign}):
+                <div data-slot-head={tacticsNewLayout?i:undefined} data-mh-slot-name className={`${tacticsNewLayout?'col-span-2 row-start-1 h-[18px] justify-start gap-0.5 pr-1 backdrop-blur-sm':'h-[18px] justify-center'} shrink-0 flex items-center px-1 border-b z-20 ${isHeroSlotMon(s)?'bg-amber-400/10 border-amber-200/20':'bg-white/[.025] border-white/[.055]'}`}>{tacticsNewLayout&&<span className={`mr-1 shrink-0 rounded px-1 py-0.5 text-[10px] font-black leading-none ${RANGE_STYLES[i].labelBg}`}>{RANGE_LABELS[i]}</span>}{isHeroSlotMon(s)&&<Crown size={tacticsNewLayout?10:8} className="shrink-0 mr-0.5 text-amber-300"/>}<span className={`min-w-0 flex-1 overflow-hidden whitespace-nowrap font-black uppercase leading-none [container-type:inline-size] ${tacticsNewLayout?'':'text-center'} ${isHeroSlotMon(s)?'text-amber-100':'text-white'}`}><span className="block" style={{fontSize:`min(${tacticsNewLayout?12:10}px, calc(100cqw / ${[...String(s?.name||'---')].length+0.3}))`}}>{s?.name||'---'}</span></span>{hateFlame&&!tacticsNewLayout&&hateFlame}{assignedCount>0&&!tacticsNewLayout&&<span className="ml-1 text-[10px] font-black text-indigo-300">×{assignedCount}</span>}{slotBuffMarks.map(mark=>(<span key={mark.text} data-tactics-slot-buff={mark.text} className={`ml-1 shrink-0 ${tacticsNewLayout?'text-[10px]':'text-[8px]'} font-black leading-none ${mark.cls}`}>{mark.text}</span>))}{tacticsNewLayout&&slotExInfo&&(<span data-slot-head-right className="ml-auto flex shrink-0 items-center gap-0.5 pl-0.5">{slotExInfo&&(<span data-tactics-ex-mark={i} data-tactics-ex-state={slotExInfo.badge.text} className={`max-w-[84px] truncate rounded px-1 py-0.5 text-[11px] [@media(orientation:landscape)_and_(max-height:520px)]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)]:text-[9px] font-black leading-none ${slotExInfo.badge.active?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':'bg-black/70 text-fuchsia-200 ring-1 ring-fuchsia-400/60'}`}>EX{slotExInfo.badge.text!=='EX'?` ${String(slotExInfo.badge.text).replace(/あと(\d+)ターン/,'あと$1')}`:(slotExInfo.badge.uses!=null?`×${slotExInfo.badge.uses}`:'')}</span>)}</span>)}</div>}
+                {(()=>{const uOptions=getAvailableUniquesForSlot(s,ownedUniques,i); if(uOptions.length<2||(tacticsClear&&pendingCard!=null)) return null; const curKey=activeSlotUniqueKey(slotUniqueChoice,i,s); const curIdx=Math.max(0,uOptions.findIndex(o=>o.key===curKey));
+                  return(<div onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation(); if(isBusy||autoBattleRef.current)return; cycleActiveUniqueForSlot(i);}} data-unique-switch={i} className={`${tacticsNewLayout?'absolute left-1 top-[20px]':'shrink-0'} z-20 flex items-center justify-center gap-0.5 bg-purple-700/90 border-b border-purple-300/50 py-0.5 active:scale-95${autoBattle?' opacity-40':''}`}>
+                    <RefreshCcw size={7} className="text-white"/><span className="text-[10px] font-black text-white leading-none">{tacticsClear?'技':'固有技'} {curIdx+1}/{uOptions.length}</span>
                   </div>);
                 })()}
                 <div data-tactics-attack-content={tacticsNewLayout?'content-only':undefined} className={`${tacticsNewLayout?'col-start-1 row-start-2 min-h-0':'flex-1'} flex flex-col items-center justify-center relative`}>
@@ -4173,7 +4252,7 @@ function BattleScreen({
                       <div className="absolute w-8 h-8 rounded-full bg-cyan-400 border-2 border-white flex items-center justify-center shadow-[0_0_16px_rgba(103,232,249,0.9)]" style={{animation:'setPop 500ms cubic-bezier(.2,1.5,.4,1) forwards'}}><Check size={18} className="text-white" strokeWidth={4}/></div>
                     </div>
                   )}
-                  <div className={`absolute inset-0 rounded-[17px] ${RANGE_STYLES[i].slotBg} ${tacticsNewLayout?'opacity-[.07]':'opacity-20'} pointer-events-none`}></div>
+                  <div hidden={tacticsClear} className={`absolute inset-0 rounded-[17px] ${RANGE_STYLES[i].slotBg} ${tacticsNewLayout?'opacity-[.07]':'opacity-20'} pointer-events-none`}></div>
                   {/* ★この枠のガードの「まとめ」(2026-09-22 の新仕様)。
                       2枚以上構えた枠は連撃ガードなので**合計値**を出す(ユーザー指示
                       「連撃ガード1987が良いんだけどガードタップ時は単体数値がいくつかは
@@ -4185,6 +4264,7 @@ function BattleScreen({
                       ★空き枠・倒れた子には出ない(tacticsSlotGuardValue が0を返す) */}
                   {guardPlanBySlot&&(()=>{
                     if(!slotRushGuard&&!slotSpreadGuard) return null;
+                    if(tacticsClear) return null; // 新しい形は、絵の下の段(TacticsClearSlotInfo)で出す
                     const gv=tacticsSlotGuardValue(guardPlanBySlot,i);
                     if(!(gv>0)) return null;
                     return <div data-tactics-guard-total={gv} data-tactics-guard-kind={slotRushGuard?'rush':'spread'}
@@ -4200,7 +4280,7 @@ function BattleScreen({
                         覆ってよいのは絵だけ、という切り分けにしている */}
                   {/* ★EXスキルの札も同じ縦積みの先頭に入れる。名前の行へ入れると名前が切れる
                       (2026-09-23 ユーザー指摘「名前が切れてる」)。二刀流／片手持ちのような「いまの状態」をここで出す */}
-                  {(slotAssignedCards.length>0||previewDmg>0||previewGuard>0||slotAimHit||slotExInfo||(!tacticsNewLayout&&(slotExEffects?slotExEffects.length>0:battleStackMarkItems(allyStackCounts[i]).length>0)))&&(
+                  {!tacticsClear&&(slotAssignedCards.length>0||previewDmg>0||previewGuard>0||slotAimHit||slotExInfo||(!tacticsNewLayout&&(slotExEffects?slotExEffects.length>0:battleStackMarkItems(allyStackCounts[i]).length>0)))&&(
                     <div data-tactics-slot-marks className={`${tacticsNewLayout?`absolute left-full w-[150%] overflow-hidden items-stretch justify-start px-1.5 ${(slotAimHit||previewDmg>0||previewGuard>0)?(slotExEffects&&exEffectsShown(slotExEffects).length>0&&slotAssignedCards.length<=2?'top-[15px] h-[calc(100%-64px)]':'top-[15px] h-[calc(100%-49px)]'):(slotExEffects&&exEffectsShown(slotExEffects).length>0&&slotAssignedCards.length<=4?'top-px h-[calc(100%-49px)]':'top-px h-[calc(100%-34px)]')}`:'absolute top-0 left-0 right-0 items-center px-0.5'} flex flex-col gap-px z-[60] pointer-events-none`}>
                       {/* ★置いたカードは2列×3段(2026-09-24 ユーザー指示「ダメージ予測を1番上に置いて、その下に2列3段」
                           「カード×4とかは確かにいらない」)。ガードやアシストカードを足すと1体に5枚まで置けるので、
@@ -4256,7 +4336,7 @@ function BattleScreen({
                   {/* 固有技をセットした枠のオーラ。⚡は絵(飾り)なので data-decoration。
                       ★重ね順は文字より下(z-[5])にする。それまでは z-40 で、置いたカードの札や
                         間合いの補正の上を回っていた(2026-09-22 ユーザー指摘「表示が被ってて見えない」) */}
-                  {!ecoBattleView&&hasUniqueSet&&(
+                  {!ecoBattleView&&!tacticsClear&&hasUniqueSet&&(
                     <div data-decoration aria-hidden="true" className="absolute inset-0 pointer-events-none z-[5] flex items-center justify-center overflow-visible">
                       <div className="absolute inset-0 rounded-xl" style={{background:'radial-gradient(circle, rgba(168,85,247,0.45) 0%, rgba(99,102,241,0.28) 50%, rgba(0,0,0,0) 75%)', animation:'idleAuraPulse 1200ms ease-in-out infinite'}}></div>
                       <div className="absolute -inset-0.5 rounded-xl border-2 border-purple-400/80" style={{animation:'idleAuraPulse 1200ms ease-in-out infinite'}}></div>
@@ -4266,12 +4346,12 @@ function BattleScreen({
                     </div>
                   )}
                   {/* 距離補正は0%でも出す(「補正が無い」ことも情報なので、枠ごとに常に見えるようにする) */}
-                  {(()=>{const totalBonus=distTotalBonus(i); return(<div data-dist-chip className={`absolute bottom-0.5 right-0.5 text-[11px] font-black leading-none flex items-center gap-0.5 bg-black/50 px-1 py-0.5 rounded border z-30 ${totalBonus>0?'text-cyan-300 border-cyan-400/30':totalBonus<0?'text-red-300 border-red-400/30':'text-slate-300 border-white/20'}`}><Sword size={5}/>{totalBonus>0?'+':''}{(totalBonus*100).toFixed(1)}%</div>);})()}
+                  {!tacticsClear&&(()=>{const totalBonus=distTotalBonus(i); return(<div data-dist-chip className={`absolute bottom-0.5 right-0.5 text-[11px] font-black leading-none flex items-center gap-0.5 bg-black/50 px-1 py-0.5 rounded border z-30 ${totalBonus>0?'text-cyan-300 border-cyan-400/30':totalBonus<0?'text-red-300 border-red-400/30':'text-slate-300 border-white/20'}`}><Sword size={5}/>{totalBonus>0?'+':''}{(totalBonus*100).toFixed(1)}%</div>);})()}
                   {/* ★新しい盤面では攻撃モーションを**絵だけ**に掛ける(2026-09-24 ユーザー選択「攻撃時に札を跳ねさせない」)。
                       それまでは絵のある左の列ごと動かしていたので、距離補正の札や置いたカードの札まで
                       大きくなって飛び、名前の行を隠していた。古い盤面は今までどおり枠ごと動かす */}
                   {/* 足元の魔法陣(新しい盤面の飾り)。絵と一緒に跳ねないよう、動く絵の外に置く */}
-                  {tacticsNewLayout&&s&&<span aria-hidden="true" data-slot-circle/>}
+                  {tacticsNewLayout&&!tacticsClear&&s&&<span aria-hidden="true" data-slot-circle/>}
                   <div data-boost-ally={i} data-tactics-attack-image={tacticsNewLayout?i:undefined} data-form={slotHasForms?(isAnimating?'after':'before'):undefined} className={`relative flex items-center justify-center${slotSoulStage>0?' mh-reincarnate-stack':''}${!tacticsNewLayout?' [@media(orientation:landscape)_and_(max-height:520px)]:scale-[.82]':''}`} style={{...(s?slotArtBox:{}),...(isAnimating&&tacticsNewLayout&&!pandoraArt?{zIndex:9999,animation:themedAttack?undefined:attackMotionAnimation(attackAnim),...attackAimStyle}:{}),...(pandoraArt&&isAnimating?{zIndex:9999}:{})}}>{/* 魂格オーラ(一覧・詳細・HOMEと同じ部品)を、バトルでも絵の後ろに小さく出す(2026-10-29 社長「魂格オーラがバトルに反映されてない」)。軽め・最軽量・省エネ表示では出さず、標準では動きを止める(is-still) */}{slotSoulStage>0&&<SoulRankAura soulRankStage={slotSoulStage} className={`is-battle${fxLoad==='STANDARD'?' is-still':''}`}/>}{pandoraArt?pandoraArt:s?.imgUrl?(isAnimating&&s.id==='Pandora'&&attackAnim.motion==='pandoraDualThunder'
                     ?<PandoraDualThunder image={<DyedMonsterImage key={slotSrc} formFlash={slotHasForms} battleArt baseId={s.id} src={slotSrc} alt={s.name} masuColors={s.colors} style={{width:tacticsNewLayout?'58px':'64px',height:tacticsNewLayout?'58px':'64px'}} className="object-contain drop-shadow-md"/>}/>
                     :isAnimating&&attackAnim.motion==='arkHolyRain'
@@ -4308,7 +4388,7 @@ function BattleScreen({
                   {/* エイキの桜。攻撃モーションが出ているあいだだけ重ねる(常時アニメーションにしない) */}
                   {isAnimating&&attackAnim.sakura&&<EikiSakuraPetals/>}</div>
                   {/* 倒れた子。カードを置けないことが一目で分かるように覆う */}
-                  {tacticsUnit&&tacticsUnit.downed&&(()=>{
+                  {!tacticsClear&&tacticsUnit&&tacticsUnit.downed&&(()=>{
                     const revivePct=tacticsUnit.maxHp>0?Math.floor((tacticsUnit.hp/tacticsUnit.maxHp)*100):0;
                     return(<div data-tactics-down-mark={i} data-tactics-revive={`${revivePct}`}
                       className="absolute inset-0 z-[62] flex flex-col items-center justify-center rounded-xl bg-black/70 pointer-events-none">
@@ -4329,7 +4409,7 @@ function BattleScreen({
                     ★末尾の battleTutorialSpotClass('tacticsParty') は、タクティクスのれんしゅうで
                       「1体ずつのライフ」を説明するときに光らせる印。帯をカードへ入れたときに
                       落とすと、案内が何も指さないまま進む */}
-                {tacticsUnit&&(()=>{
+                {!tacticsClear&&tacticsUnit&&(()=>{
                   const hpPct=tacticsUnit.maxHp>0?Math.max(0,Math.min(100,(tacticsUnit.hp/tacticsUnit.maxHp)*100)):0;
                   const gutsPct=tacticsUnit.maxGuts>0?Math.max(0,Math.min(100,(tacticsUnit.guts/tacticsUnit.maxGuts)*100)):0;
                   return(
@@ -4399,7 +4479,7 @@ function BattleScreen({
         <div data-battle-hand className="shrink-0 p-1 flex flex-col relative border-t border-white/[.08] backdrop-blur-sm" style={{height:tacticsNewLayout?TACTICS_HAND_H:'clamp(172px,24.5dvh,200px)',
           backgroundImage:'linear-gradient(180deg, rgba(20,29,52,.94) 0%, rgba(12,18,34,.97) 52%, rgba(7,11,22,.99) 100%)',
           boxShadow:'inset 0 1px 0 rgba(255,255,255,.07), 0 -10px 28px rgba(0,0,0,.16)'}}>
-          <div className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.08em] mb-1 flex justify-between px-2 items-center gap-1">
+          {!tacticsClear&&<div className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.08em] mb-1 flex justify-between px-2 items-center gap-1">
             {/* 勇者モンの特性で枚数が増えているときは、その分を王冠付きで出す。
                 「勇者モンに選んだときだけ効く特性」が今効いていることを確かめられるようにする */}
             <span className={`flex-1 min-w-0 flex flex-wrap items-center gap-x-1 gap-y-0.5${battleTutorialSpotClass('cardCount')}`}>{/* 幅の狭い画面では「ACTION / CARDS」と2行にして、右の VIEW に重ねない(320 で重なっていた。2026-10-27 ジン) */}<span className="shrink-0 text-[11px] normal-case tracking-normal text-slate-300 max-[359px]:hidden">カード</span><span className="sr-only">Action Cards</span> <span data-battle-card-count className="shrink-0 rounded-lg bg-white/10 px-2 max-[359px]:px-1 py-0.5 text-[13px] max-[359px]:text-[11px] tabular-nums text-white">{Array.isArray(tacticsUnits)?actionUsed:selectedCards.length}/{cardLimit}</span>{heroCardBonus>0&&<span className="shrink-0 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-300/40 text-amber-200 whitespace-nowrap"><Crown size={8}/>+{heroCardBonus}</span>}{kikiCardBonus>0&&<span className="shrink-0 px-1.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-300/40 text-violet-200 whitespace-nowrap">応援+1</span>}{soulCoordinationCardBonus>0&&<span data-soul-coordination-bonus className="shrink-0 px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-300/40 text-sky-200 whitespace-nowrap">魂格+1</span>}</span>
@@ -4421,19 +4501,13 @@ function BattleScreen({
                 <button data-battle-auto-button type="button" disabled={!!battleScenarioRef.current||battleTutorialStep!=null} onClick={cycleBattleAuto} aria-pressed={autoBattle} aria-label={`AUTO ${autoRepeat?'∞':autoBattle?'ON':'OFF'}`} className={`h-8 w-full px-1 rounded-[10px] border font-black text-[10px] leading-tight active:scale-90 disabled:opacity-25 ${autoRepeat?'border-fuchsia-300 bg-fuchsia-500 text-slate-950 shadow-[0_0_12px_rgba(217,70,239,.65)]':autoBattle?'border-cyan-300 bg-cyan-500 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,.65)]':'border-white/[.12] bg-white/[.035] text-slate-300'}`}><span className="block">AUTO</span><span className="block text-[10px]">{autoRepeat?'∞':autoBattle?'ON':'OFF'}</span></button>
                 {battleScreenActive&&isQuickMode(runMode)&&autoRepeat===true&&<button type="button" onClick={cycleEcoMode} aria-label={`省エネ ${ecoMode==='lite'?'簡易':ecoMode==='ultra'?'超':'OFF'}`} className={`min-h-[24px] w-full rounded-md border font-black text-[10px] leading-[9px] active:scale-90 ${ecoMode==='lite'?'border-emerald-300 bg-emerald-700 text-emerald-50':ecoMode==='ultra'?'border-lime-200 bg-lime-500 text-slate-950':'border-slate-500 bg-slate-700 text-slate-200'}`}><span className="block">省エネ</span><span className="block">{ecoMode==='lite'?'簡易':ecoMode==='ultra'?'超':'OFF'}</span></button>}
               </div>
-              {(()=>{const allAttackAssigned=selectedCards.filter(idx=>cardNeedsMonster(hand[idx])).every(idx=>cardAssignments[idx]!=null); const discardCount=Array.isArray(tacticsUnits)&&discardCards?discardCards.length:0; const canAct=!autoBattle&&!isBusy&&(selectedCards.length+discardCount)>0&&pendingCard===null&&allAttackAssigned&&battleTutorialNeed!=='skillPicker'; // 押せないときは**理由**を出す(2026-09-18・ユーザー依頼「各コマンドをもっとよくしたい」)。
-                // 灰色になるだけでは「何が足りなくて押せないのか」が分からず、
-                // カードを選んだのに置き場所を決めていない、という取りこぼしに気づけなかった。
-                // 押せるときの字は Action のまま(検査がこの字でボタンを押している)。
-                const actionHint=canAct?null:(autoBattle||isBusy?null:(selectedCards.length+discardCount===0?'カードを選ぶ':(!allAttackAssigned?'置き場所を選ぶ':null)));
-                // ★EXスキルを使ったターンは、カードを選ばずに敵の番へ進められる(タクティクス専用)。
-                //   併用できないEXを使ったターンはカードを選べないので、ここが無いとターンを終えられない
-                if(tacticsExTurnUsed&&passTacticsTurn&&selectedCards.length===0&&discardCount===0&&!autoBattle&&!isBusy&&pendingCard===null){
+              {(()=>{const {canAct,actionHint,pass}=battleActState();
+                if(pass){
                   return(<button data-tactics-ex-pass onClick={()=>passTacticsTurn()} className={`min-h-[44px] min-w-[96px] shrink-0 px-2 sm:px-5 rounded-[14px] font-black text-[11px] sm:text-[13px] whitespace-nowrap active:scale-90 flex items-center justify-center gap-1 border-2 border-black tracking-wide transition-all${battleTutorialSpotClass('action')} bg-fuchsia-200 text-black shadow-[0_0_15px_rgba(232,121,249,0.45)]`}><Play fill="currentColor" size={12}/> ターンを進める</button>);
                 }
                 return(<button data-battle-action onClick={()=>processTurn()} disabled={!canAct} className={`min-h-[44px] min-w-[96px] shrink-0 px-2 sm:px-5 rounded-full font-black text-[11px] sm:text-[13px] whitespace-nowrap active:scale-90 flex items-center justify-center gap-1 border-2 border-black tracking-wide transition-all${actionHint?'':' uppercase'}${battleTutorialSpotClass('action')} ${canAct?'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.4)]':(actionHint?'bg-slate-800 text-slate-300 border-white/20':'bg-slate-700 text-slate-500 opacity-50')}`}><Play fill="currentColor" size={12}/> {actionHint||'Action'}</button>);})()}
             </div>
-          </div>
+          </div>}
           {/* EXスキルを使ったせいで、このターンは手札がどれも使えないときの理由(2026-10-09 ユーザー指示「EX後のターンに理由を出す」)。
               札ごとの「EX使用」の印だけでは、なぜ手札が全部暗いのかが一目で分からなかった。手札の帯の上端に重ねて1行だけ出す */}
           {tacticsExTurnUsed&&passTacticsTurn&&selectedCards.length===0&&!autoBattle&&tacticsCardBlock&&hand.length>0&&(()=>{
@@ -4442,7 +4516,7 @@ function BattleScreen({
             return <div data-tactics-ex-turn-note className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-fuchsia-300/60 bg-slate-950/95 px-3 py-1 text-[10px] font-black text-fuchsia-100 shadow-lg">EXスキルを使ったので、このターンはカードを使えません →「ターンを進める」</div>;
           })()}
           {/* 使うカードが決まっている番は、その種類だけを光らせる(枠全体は光らせない) */}
-          <div className={`flex-1 flex gap-1 overflow-x-auto items-stretch scrollbar-hide px-1 pb-1 justify-center${battleTutorialCardTarget?'':battleTutorialSpotClass('cards')}`}>
+          <div data-tc-cards={tacticsClear?'true':undefined} className={`flex-1 flex gap-1 overflow-x-auto items-stretch scrollbar-hide px-1 pb-1 justify-center${battleTutorialCardTarget?'':battleTutorialSpotClass('cards')}`}>
             {hand.map((c,i)=>{
               const isSel=selectedCards.includes(i);
               const assignedSlot=cardAssignments[i];
@@ -4461,6 +4535,10 @@ function BattleScreen({
               // 光らせるのは「いま触ってほしい種類」だけ。技変更の番は名前のところも光らせる
               const tutorialTargeted=!!battleTutorialCardTarget&&battleTutorialCardKind(c)===battleTutorialCardTarget;
               const cardArt=tacticsNewLayout&&battleCardArtOn()?battleCardArtOf(c):null;
+              // 新しい形の下の段。攻撃のカードは技を変えられる(使えないときは、理由の札がそのまま入口になる)
+              const cardCanSwap=['atk','range_atk','unique'].includes(c.type);
+              const clearBlock=tacticsClear&&cardBlock&&!cardBlock.ok&&cardBlock.short&&!isDragging&&!isSel?cardBlock:null;
+              const openCardSwap=(ev)=>{ev.stopPropagation(); if(isBusy||autoBattleRef.current||Date.now()<=suppressCardClickRef.current)return; setSkillPicker({handIndex:i}); if(!tacticsClearSeen().skill&&!battleTutorial){markTacticsClearSeen('order');setClearTip('skill');}};
               const handCardButton=(<button data-hand-card={i} data-card-blocked-band={tacticsNewLayout&&cardBlock&&!cardBlock.ok&&cardBlock.band&&!isDragging?'true':undefined} data-card-art={cardArt?(cardArt.shape||'std'):undefined} data-card-plate={cardArt&&cardArt.plate?cardArt.color:undefined} data-dragging-card={isDragging?'true':undefined} data-card-cost={requiredGuts} data-card-type={c.type} data-card-usable={isSelectable?'true':'false'} data-card-block={cardBlock&&!cardBlock.ok?cardBlock.kind:undefined} onPointerDown={(e)=>{
                 if(isBusy||autoBattleRef.current||!tutorialAllowed)return;
                 const pt=e.touches?e.touches[0]:e;
@@ -4469,7 +4547,7 @@ function BattleScreen({
                 //   (絵のカードは見た目だけ拡大(CSS の scale)しているので、拡大を含まない元の大きさ offsetWidth/offsetHeight を使う)
                 const el0=e.currentTarget, w0=el0&&el0.offsetWidth>0?el0.offsetWidth:null, h0=el0&&el0.offsetHeight>0?el0.offsetHeight:null;
                 setDragState({cardIndex:i, x:pt.clientX, y:pt.clientY, active:false, card:c, w:w0, h:h0});
-              }} style={{...(cardArt&&cardArt.plate?{'--mh-plate':`url("${cardArt.plate}")`}:{}),...(cardArt&&cardArt.rule?{'--mh-name-rule':`url("${cardArt.rule}")`}:{}),...(isDragging?{touchAction:'none',position:'fixed',left:dragState.x,top:dragState.y,transform:cardArt?'translate(-50%,-50%) rotate(-3deg) scale(1.2949,1.242)':'translate(-50%,-50%) rotate(-3deg) scale(1.15)',zIndex:70000,width:dragState.w?`${dragState.w}px`:'72px',...(dragState.h?{height:`${dragState.h}px`}:{}),pointerEvents:'none',transition:'none',filter:'drop-shadow(0 12px 18px rgba(0,0,0,0.65))'}:{touchAction:'none',boxShadow:tacticsNewLayout?`${(TYPE_INLINE_STYLE[c.type]||{}).borderColor?`0 -2px 10px ${(TYPE_INLINE_STYLE[c.type]||{}).borderColor}45, `:''}inset 0 1px 0 rgba(255,255,255,.08), 0 5px 12px rgba(0,0,0,.24)`:`${(TYPE_INLINE_STYLE[c.type]||{}).borderColor?`0 0 12px ${(TYPE_INLINE_STYLE[c.type]||{}).borderColor}70, `:''}inset 0 1px 0 rgba(255,255,255,.34), inset 0 -10px 16px rgba(0,0,0,.30), 0 4px 10px rgba(0,0,0,.5)`}),...(TYPE_INLINE_STYLE[c.type]||{})}} className={`relative w-full ${tacticsNewLayout?'rounded-[12px] border':'rounded-xl border-2'} p-1 flex flex-col items-center justify-between bg-gradient-to-b ${TYPE_COLORS[c.type]} ${isDragging?'ring-4 ring-white shadow-[0_0_24px_rgba(255,255,255,0.6)]':isSel?'transition-all -translate-y-1.5 ring-2 ring-cyan-300 z-20 scale-[1.03] opacity-90 saturate-[0.95] shadow-[0_0_16px_rgba(103,232,249,0.45)]':'transition-all opacity-90'}${isSel&&!isDragging&&tacticsNewLayout?' !-translate-y-[3px]':''} ${isPending?'ring-4 ring-yellow-400 animate-pulse shadow-[0_0_20px_rgba(250,204,21,0.7)]':''} ${!isSelectable&&!isSel&&!isDragging?'grayscale opacity-50':''}${tutorialTargeted?' is-battle-tutorial-spot':''}${battleTutorialCardTarget&&!tutorialTargeted?' grayscale opacity-25':''}`}>
+              }} style={{...(cardArt&&cardArt.plate?{'--mh-plate':`url("${cardArt.plate}")`}:{}),...(cardArt&&cardArt.rule?{'--mh-name-rule':`url("${cardArt.rule}")`}:{}),...(isDragging?{touchAction:'none',position:'fixed',left:dragState.x,top:dragState.y,transform:cardArt?'translate(-50%,-50%) rotate(-3deg) scale(1.2949,1.242)':'translate(-50%,-50%) rotate(-3deg) scale(1.15)',zIndex:70000,width:dragState.w?`${dragState.w}px`:'72px',...(dragState.h?{height:`${dragState.h}px`}:{}),pointerEvents:'none',transition:'none',filter:'drop-shadow(0 12px 18px rgba(0,0,0,0.65))'}:{touchAction:'none',boxShadow:tacticsNewLayout?`${(TYPE_INLINE_STYLE[c.type]||{}).borderColor?`0 -2px 10px ${(TYPE_INLINE_STYLE[c.type]||{}).borderColor}45, `:''}inset 0 1px 0 rgba(255,255,255,.08), 0 5px 12px rgba(0,0,0,.24)`:`${(TYPE_INLINE_STYLE[c.type]||{}).borderColor?`0 0 12px ${(TYPE_INLINE_STYLE[c.type]||{}).borderColor}70, `:''}inset 0 1px 0 rgba(255,255,255,.34), inset 0 -10px 16px rgba(0,0,0,.30), 0 4px 10px rgba(0,0,0,.5)`}),...(TYPE_INLINE_STYLE[c.type]||{})}} className={`relative w-full ${tacticsNewLayout?'rounded-[12px] border':'rounded-xl border-2'} p-1 flex flex-col items-center justify-between bg-gradient-to-b ${TYPE_COLORS[c.type]} ${isDragging?'ring-4 ring-white shadow-[0_0_24px_rgba(255,255,255,0.6)]':isSel?'transition-all -translate-y-1.5 ring-2 ring-cyan-300 z-20 scale-[1.03] opacity-90 saturate-[0.95] shadow-[0_0_16px_rgba(103,232,249,0.45)]':'transition-all opacity-90'}${isSel&&!isDragging&&tacticsNewLayout&&!tacticsClear?' !-translate-y-[3px]':''} ${isPending?'ring-4 ring-yellow-400 animate-pulse shadow-[0_0_20px_rgba(250,204,21,0.7)]':''} ${!isSelectable&&!isSel&&!isDragging?'grayscale opacity-50':''}${tutorialTargeted?' is-battle-tutorial-spot':''}${battleTutorialCardTarget&&!tutorialTargeted?' grayscale opacity-25':''}`}>
                 {/* ★新しい盤面の手札の飾り(2026-09-24 ユーザー指示「カードの絵をもっと高級感というか、いいかんじに」)。
                     金の縁(回る光)・種類ごとの地の模様・ときどき横切る光の筋・左上の消費ガッツの宝石。
                     見た目は data-tactics-look の CSS(70-bootstrap)がまとめて持つ。★消費ガッツはこの宝石だけに出す
@@ -4479,13 +4557,13 @@ function BattleScreen({
                 {cardArt&&<><img aria-hidden="true" data-card-art-frame src={cardArt.frame} alt="" draggable={false} className="mh-card-art-frame"/><span data-card-gem data-card-art-gem aria-label={`消費ガッツ ${curGuts}`} className="mh-card-art-gem">{curGuts}</span>
                   {cardArt.mark&&<img aria-hidden="true" data-card-art-mark src={cardArt.mark} alt="" draggable={false} className="mh-card-art-mark"/>}
                   {!cardArt.mark&&<span aria-hidden="true" data-card-art-icon className="mh-card-art-icon">{cardIconNode(c.icon,26,c.id)}</span>}
-                  {cardArt.roman&&<span data-card-art-roman={cardArt.roman} className="mh-card-art-roman">{cardArt.roman}</span>}</>}
+                  {cardArt.roman&&(!tacticsClear||isSel)&&<span data-card-art-roman={cardArt.roman} className="mh-card-art-roman">{cardArt.roman}</span>}</>}
                 {discardCards&&discardCards.includes(i)&&(<div data-card-discard className="absolute inset-0 z-30 flex items-center justify-center rounded-[inherit] bg-black/60 text-[12px] font-black text-amber-200">捨てる</div>)}
                 {isSel&&!assignedMon&&(<div className={`absolute top-0.5 ${tacticsNewLayout?'right-0.5':'left-0.5'} z-30 w-5 h-5 rounded-full bg-cyan-400 border-2 border-white flex items-center justify-center shadow-lg`}><Check size={10} className="text-white" strokeWidth={4}/></div>)}
                 {assignedMon&&(<div className="absolute top-0.5 right-0.5 z-30 w-5 h-5 rounded-full bg-indigo-600 border-2 border-white flex items-center justify-center overflow-hidden shadow-lg">{assignedMon.imgUrl?<img src={assignedMon.imgUrl} style={monsterArtStyle(assignedMon.imgUrl, undefined, "w-full h-full object-contain", 1)} alt="" className="w-full h-full object-contain"/>:<span className="text-[10px]">{assignedMon.emoji}</span>}</div>)}
                 {/* 使うと🔥(狙われやすさ)がどれだけ上がるか(2026-10-19 社長「各カードにヘイト割合も書いたほうがわかりやすいかもね」)。段は TACTICS_HATE.cardFlames。
                     置いた子(固有技は持ち主)のタイプ・上書きまで掛ける。カードの下の端の真ん中に小さな帯で出す(右上は選んだ印・左上はガッツ) */}
-                {tacticsHateOn&&(()=>{const lv=tacticsHateCardLevel(c,assignedMon?.id||(Number.isInteger(c.ownerSlotIdx)?slots[c.ownerSlotIdx]?.id:null)||null); return lv>0?(
+                {tacticsHateOn&&(()=>{const lv=tacticsHateCardLevel(c,assignedMon?.id||(Number.isInteger(c.ownerSlotIdx)?slots[c.ownerSlotIdx]?.id:null)||null); return lv>0&&(!tacticsClear||isSel)?(
                   <span data-card-hate={lv} aria-label={`使うと狙われやすさ ${TACTICS_HATE_LEVEL_LABELS[lv]}`} title={`使うと🔥 ${TACTICS_HATE_LEVEL_LABELS[lv]}`} className="pointer-events-none absolute bottom-[3px] left-1/2 z-30 flex -translate-x-1/2 items-center rounded-full border border-orange-300/60 bg-black/70 px-1 py-px text-[8px] leading-[10px] tracking-[-0.15em] shadow-[0_0_6px_rgba(249,115,22,.55)]">{Array.from({length:lv},(_,k)=><span key={k} aria-hidden="true">🔥</span>)}</span>):null;})()}
                 {/* ★data-decoration は「これは絵であって読むものではない」という目じるし。
                     使えないカードの赤い札(枚数上限など)をこの絵の上へわざと出すので、
@@ -4493,7 +4571,7 @@ function BattleScreen({
                 <div data-decoration className="flex shrink-0 items-center justify-center rounded-[11px] border border-white/[.16] bg-black/20" style={{marginTop:HAND_CARD_FIT.iconTop,width:HAND_CARD_FIT.icon,height:HAND_CARD_FIT.icon,boxShadow:'inset 0 1px 0 rgba(255,255,255,.25), inset 0 -4px 8px rgba(0,0,0,.35)'}}>{cardIconNode(c.icon,26,c.id)}</div><div className="w-full text-center flex flex-col justify-end gap-0.5" style={{containerType:'inline-size'}}>{/* ★技名は押しても技の一覧を開かない(カードを選ぶだけ)。一覧はガッツの段の上の「⇄ 技変更」から開く
                     (2026-09-24 ユーザー指摘「技変更一覧が誤タップで反応しやすい」・場所はユーザー選択)。
                     それまでは技名の欄(カード幅×30px)がまるごと押し場所で、カードを選ぶつもりの指が当たっていた */}
-                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{tacticsNewLayout?<span data-card-name-text data-card-name-band>{c.name}</span>:cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:c.name}</div>{(()=>{
+                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{tacticsNewLayout?<span data-card-name-text data-card-name-band style={tacticsClear?{'--n':Math.max(...tacticsClearNameLines(c.name).map(l=>[...l].length))}:undefined}>{tacticsClear?tacticsClearNameLines(c.name).map((l,k)=><React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>):c.name}</span>:cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:c.name}</div>{(()=>{
                   // カードの表に「ジャンル」と「誰に効くか」を出す(仕様: BATTLE_NEW_MODE_PLAN.md 4.4
                   // 「単体効果と全体効果が分かるようにカード説明に表示するようにしたい」)。
                   // ★言葉はアプリ側の cardGenreLabel / cardScopeLabel から引く。カードをタップした
@@ -4514,7 +4592,7 @@ function BattleScreen({
                     カードタイプは1番下に統一」)。どのカードも同じ高さの段を持ち、いちばん下に種類の札をそろえて置く。
                     攻撃カードはこの段まるごとが「⇄技変更」の押し場所で、文字は上寄せ。
                     種類の札が名前の下から抜けたぶん、技名の欄(HAND_CARD_FIT.nameRich)を広くしてある */}
-                {tacticsNewLayout?(()=>{
+                {tacticsClear?<TacticsClearCardFoot index={i} name={c.name} genre={tacticsCardGenre?tacticsCardGenre(c):null} scope={tacticsCardScope?tacticsCardScope(c):null} swap={cardCanSwap} blocked={!!clearBlock} selected={isSel} onSwap={openCardSwap} spot={battleTutorialNeedCard&&tutorialTargeted?' is-battle-tutorial-spot':''}/>:tacticsNewLayout?(()=>{
                   const genre=tacticsCardGenre?tacticsCardGenre(c):null;
                   const scope=tacticsCardScope?tacticsCardScope(c):null;
                   const text=genre?(scope&&scope!=='敵へ'?`${genre}・${scope}`:genre):'';
@@ -4538,12 +4616,15 @@ function BattleScreen({
               //   以前は古い見た目の写しを別に出していて、本物と写しの2枚を毎回描いていた。
               //   手札の飾り(金の縁・宝石など)は [data-tactics-look] の下でだけ効くので、同じ印を付けた箱で包む。
               //   body の直下なのは、画面の揺れ(transform)の影響を受けないようにするため
-              return(<div key={c.uid} className="relative flex-1 min-w-0 max-w-[20%] flex">{isDragging&&Array.isArray(tacticsUnits)&&<TacticsDiscardZones full={actionUsed-(isSel?1:0)>=cardLimit} used={actionUsed} limit={cardLimit}/>}{isDragging?ReactDOM.createPortal(<div data-drag-card-layer data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined}>{handCardButton}</div>,document.body):handCardButton}{isDragging&&<div data-tactics-drag-card-placeholder className="absolute inset-0 z-10 pointer-events-none rounded-[12px] border border-white/25 bg-slate-900/95"/>}{/* ★使えない理由の赤い札は、絵(アイコン)の下の端にそろえて置く。新しい盤面では左上に消費ガッツの宝石があり、
+              return(<div key={c.uid} className="relative flex-1 min-w-0 max-w-[20%] flex">{isDragging&&Array.isArray(tacticsUnits)&&<TacticsDiscardZones full={actionUsed-(isSel?1:0)>=cardLimit} used={actionUsed} limit={cardLimit}/>}{isDragging?ReactDOM.createPortal(<div data-drag-card-layer data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-tactics-clear={tacticsClear?'true':undefined}>{handCardButton}</div>,document.body):handCardButton}{isDragging&&<div data-tactics-drag-card-placeholder className="absolute inset-0 z-10 pointer-events-none rounded-[12px] border border-white/25 bg-slate-900/95"/>}{/* ★使えない理由の赤い札は、絵(アイコン)の下の端にそろえて置く。新しい盤面では左上に消費ガッツの宝石があり、
                     カードの上の端(top-1)に置くと宝石の数字を隠していた(2026-09-27・文字の重なりの検査で見つけた) */}
-              {cardBlock&&!cardBlock.ok&&cardBlock.short&&!isDragging&&(<div data-tactics-card-block={cardBlock.short} data-tactics-card-block-band={tacticsNewLayout&&cardBlock.band?cardBlock.band:undefined} style={tacticsNewLayout?(cardBlock.band?{top:'3px'}:{top:`calc(4px + ${HAND_CARD_FIT.iconTop} + ${HAND_CARD_FIT.icon} - 15px)`}):undefined} className={`pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout?'':'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center ${tacticsNewLayout?'text-[10px] leading-[12px] [overflow-wrap:anywhere]':'text-[8px] leading-tight'} font-black text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`}>{tacticsNewLayout&&cardBlock.band?(/\s/.test(cardBlock.band)?<span className="block min-w-0"><span className="block truncate">{cardBlock.band.split(/\s/)[0]}</span><span className="block whitespace-nowrap">{cardBlock.band.split(/\s/).slice(1).join(' ')}</span></span>:cardBlock.band):cardBlock.short}</div>)}</div>);
+              {clearBlock&&<TacticsClearBlock index={i} name={c.name} block={clearBlock} swap={cardCanSwap} onSwap={openCardSwap}/>}
+              {cardBlock&&!cardBlock.ok&&cardBlock.short&&!isDragging&&(<div data-tactics-card-block={cardBlock.short} hidden={tacticsClear} data-tactics-card-block-band={tacticsNewLayout&&cardBlock.band?cardBlock.band:undefined} style={tacticsNewLayout?(cardBlock.band?{top:'3px'}:{top:`calc(4px + ${HAND_CARD_FIT.iconTop} + ${HAND_CARD_FIT.icon} - 15px)`}):undefined} className={`pointer-events-none absolute inset-x-0.5 ${tacticsNewLayout?'':'top-1'} z-30 rounded-md border border-rose-200 bg-rose-600 px-0.5 py-0.5 text-center ${tacticsNewLayout?'text-[10px] leading-[12px] [overflow-wrap:anywhere]':'text-[8px] leading-tight'} font-black text-white shadow-[0_2px_8px_rgba(0,0,0,.85)]`}>{tacticsNewLayout&&cardBlock.band?(/\s/.test(cardBlock.band)?<span className="block min-w-0"><span className="block truncate">{cardBlock.band.split(/\s/)[0]}</span><span className="block whitespace-nowrap">{cardBlock.band.split(/\s/).slice(1).join(' ')}</span></span>:cardBlock.band):cardBlock.short}</div>)}</div>);
             })}
           </div>
+          {tacticsClear&&clearActionsNode()}
         </div>
+        {tacticsClear&&clearSheetNode()}
         </>)}
         {/* バトル中の設定(2026-09-22 ユーザー指示「BGMは右上に設定ボタンみたいの作って
             そこにギブアップとかヘルプとかと一緒にまとめて」)。
@@ -4578,7 +4659,7 @@ function BattleScreen({
               {exTab==='status'?(
                 <div data-tactics-unit-detail={exPanel.slot}>
                   <div className="mb-2 break-words text-[16px] font-black leading-tight">{exPanel.monName}</div>
-                  {typeof battleUnitStatusOf==='function'&&<BattleUnitDetailBody side="ally" status={battleUnitStatusOf(exPanel.slot)} chips={battleBuffChips()} marks={allyStackCounts[exPanel.slot]} exEffects={slotEffectsOf(exPanel.slot)}/>}
+                  {typeof battleUnitStatusOf==='function'&&<BattleUnitDetailBody side="ally" status={battleUnitStatusOf(exPanel.slot)} chips={tacticsClear?[...battleBuffChips(),...tacticsClearMarkChips(slotBuffMarksOf(exPanel.slot),exPanel.slot)]:battleBuffChips()} marks={allyStackCounts[exPanel.slot]} exEffects={slotEffectsOf(exPanel.slot)}/>}
                   <button type="button" data-tactics-ex-close onClick={()=>setExPanelSlot(null)} className="mt-3 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-800 text-[13px] font-black text-slate-200 active:scale-95">閉じる</button>
                 </div>
               ):(<>
@@ -4650,7 +4731,7 @@ function BattleScreen({
           </div>
         ), document.body)}
         {unitDetail&&(unitDetail.side==='enemy'
-          ? <BattleUnitDetailPanel side="enemy" status={typeof battleEnemyStatus==='function'?battleEnemyStatus():null} debuffs={enemyDebuffs} onClose={()=>setUnitDetail(null)}/>
+          ? <BattleUnitDetailPanel side="enemy" status={typeof battleEnemyStatus==='function'?battleEnemyStatus():null} debuffs={tacticsClear?tacticsClearEnemyRows(enemyDebuffs,enemyStackCounts):enemyDebuffs} onClose={()=>setUnitDetail(null)}/>
           : <BattleUnitDetailPanel side="ally" status={typeof battleUnitStatusOf==='function'?battleUnitStatusOf(unitDetail.slot):null} chips={battleBuffChips()} marks={allyStackCounts[unitDetail.slot]} exEffects={slotEffectsOf(unitDetail.slot)} onClose={()=>setUnitDetail(null)}/>)}
         {showBattleMenu&&ReactDOM.createPortal((
           <div className="fixed inset-0 z-[70000] flex items-start justify-end bg-black/70 p-2" onClick={()=>setShowBattleMenu(false)}>
