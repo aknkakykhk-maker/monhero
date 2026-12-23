@@ -1,0 +1,75 @@
+S='/tmp/claude-0/s/439259905852/scratchpad'
+s=open(S+'/mock2.js').read()
+def r(a,b,n=1):
+    global s
+    assert a in s,a[:90]
+    s=s.replace(a,b,n)
+r("const G=new","const BB=JSON.parse(fs.readFileSync(S+'/bbox.json'));const V2=process.env.V||'1';const G=new")
+# ---- 味方の枠
+i=s.index("if(col)return `");j=s.index("return `<div class=\"${cls}\"",i+20)
+s=s[:i]+"""if(col){const land=process.env.LAND==='1'||unit.land;const pill=can?`<span class="hit go" data-k="与えるダメージ">${mk('attack',13,'#2f1b02')}570</span>`:ex(e).replace('class="exx','data-k="EX" class="exx');
+ const nm=hit?hit.replace('class="hit','data-k="受けるダメージ" class="hit'):`<span class="nn fit" data-k="味方の名前">${n}</span>`;
+ const L=`<div class="ln"><span class="n1" data-k="ライフ">${hp}<small data-k="ライフの上限">/${mx}</small></span></div>${hb}`,Gt=`<div class="gl"><span class="n2" data-k="ガッツ">${mk('bolt',11)}${g}<small data-k="ガッツの上限">/${gm}</small></span>${gb}</div>`;
+ const art=`<div class="abox" data-img="${img}"><img src="${M(img)}">${land?'':`<span class="pl">${pill}</span>`}</div>`;
+ return `<div class="${cls} ${land?'ld':''}" data-tap="味方">${land?`<div class="ttl">${nm}</div><div class="two">${art}<div class="rt2">${pill}${L}${Gt}</div></div>`:`${art}<div class="ttl">${nm}</div>${L}${Gt}`}</div>`}
+ """+s[j:]
+r("</style>",""".abox{position:relative;flex:1;min-height:0;min-width:0;overflow:visible}.abox>img{position:absolute;max-width:none;filter:drop-shadow(0 3px 2px #000a)}.un.dw .abox>img{filter:grayscale(1) brightness(.4)}
+.pl{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:center;z-index:2}.pl .exx,.pl .hit{position:static!important;transform:none!important;height:18px!important;font-size:12px!important;padding:0 7px!important;border-radius:9px!important}
+.g4 .nn{font-size:12px!important}.g4 .n1{font-size:19px!important}.g4 .n1 small,.g4 .n2 small{font-size:10px;color:#b8a798}.cp:not(.land) .g4 .n1 small,.cp:not(.land) .g4 .n2 small{display:none}.cp .g4 .n2{font-size:14px!important}
+.un.ld{gap:1px!important}.two{display:flex;flex:1;min-height:0;gap:3px}.two .abox{flex:0 0 56px}.rt2{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}.rt2 .exx,.rt2 .hit{position:static!important;transform:none!important;justify-content:center;font-size:11px!important;height:18px!important;padding:0!important}.rt2 .gl{display:block}.rt2 .n1 small{display:none}.rt2 .n2 small{display:none}
+.scr .rail .ey{font-size:11px}.cp:not(.land) .rail .ey{font-size:10px;letter-spacing:-.04em}.cp:not(.land) .rail .on img{max-width:17px}.cp:not(.land) .rail span{gap:2px!important}
+.top{height:44px}.top .tb{height:34px;min-width:44px}.foe{padding-top:3px;padding-bottom:4px}.nmr{height:40px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.bd.g4,.rail{grid-template-columns:repeat(4,minmax(0,1fr))!important}.top .tn{white-space:nowrap}.cp:not(.land) .top .tb{padding:0 6px;font-size:11px}.cp:not(.land) .top{gap:5px}.pl{bottom:1px!important}.g4 .ttl .hit br{display:none}.g4 .un.dw .ttl .hit{font-size:10px!important;letter-spacing:-.04em}.cd.sel{transform:translateY(-5px)!important}.raid{margin-top:8px}.cp:not(.land) .say{left:64px!important;right:78px!important;padding-left:8px}.cp:not(.land) .g4 .ttl .hit{font-size:13px!important;gap:1px}.raid>div{height:32px}.cp .rail{height:20px}.cp .rail img{height:16px}.cp .foe{padding-top:2px;padding-bottom:3px}.cp:not(.land) .act{padding:2px 8px 4px}.cp:not(.land) .act .go{height:46px}.cp .B .int,.cp.B .int{margin-bottom:8px}.cp .sumrow{gap:5px}.cp:not(.land) .sumrow .sum{padding:0 7px;font-size:0;gap:4px}.cp:not(.land) .sumrow .sum b{font-size:18px}.cp:not(.land) .sumrow .sum b::after{content:'▼';font-size:11px;margin-left:3px}.cp:not(.land) .cg{padding:0 8px;font-size:12px;gap:2px}.cp:not(.land) .sumrow{left:62px;right:74px}.pb{width:66px;padding:0!important}.act .tb{min-width:64px}.act .go{height:48px}.sumrow{position:absolute;left:66px;right:80px;bottom:8px;display:flex;gap:6px;justify-content:center;z-index:4}.sumrow .sum{position:static;transform:none;height:44px;padding:0 10px}.cg{height:44px;border-radius:9px;padding:0 12px;font-size:13px;display:flex;align-items:center;gap:5px;white-space:nowrap;background:linear-gradient(#f3e3bd,#b89a5e);color:#2a1a06;box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #4a3412}
+.F .cd .strip{position:absolute;left:1px;right:1px;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;z-index:3}.strip i{font-style:normal;display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:34px;border-radius:9px;background:linear-gradient(#f3e3bd,#b89a5e);color:#2a1a06;font-size:12px;box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #4a3412;white-space:nowrap}
+.F .cd .knd{position:absolute;left:0;right:0;font-size:11px;text-align:center;text-shadow:0 0 3px #000,0 1px 2px #000;color:#ffe9b8}.F.v1 .cd .nm{top:var(--nt);height:var(--nh)}.F.v1 .cd .knd{top:var(--kt)}.F.v2 .cd .ft{font-size:12px}
+.say u{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0!important}.stg.moo>.ei{top:3px;transform:translateX(-50%);height:auto;width:98%;max-width:430px}.cp .stg.moo>.ei{width:auto;height:150%}.cp .stg>.ei{height:92%}.int .nx{font-size:15px!important;color:#ffe2a8!important;background:#0006;border-radius:7px;padding:6px 10px}
+</style>""")
+r("width:${w}px" if "width:${w}px" in s else "class=\"scr ${p} F","width:${w}px" if "width:${w}px" in s else "class=\"scr ${p} F v${V2}")
+# ---- 札の足
+r("${why}</div>`:`<div class=\"cd","${why}</div>`:`<div class=\"cd")
+r("const ft=off?'':","const ft=off?'':V2==='1'&&k.sw?`<div class=\"knd\" data-k=\"札の種類\">${k.kind}</div><div class=\"strip\" data-tap=\"技を変える\"><i data-k=\"技を変える印\">技変更 ⇄</i></div>`:")
+r("${k.sw?`${k.kind}<span class=\"chg\">技⇄</span>`:k.kind+(k.scope?'・'+k.scope:'')}","${k.kind+(k.scope?'・'+k.scope:'')}")
+s=s.replace('<div class="cd ${off','<div data-tap="札" class="cd ${off').replace('<span class="cs">','<span class="cs" data-k="札のガッツ">').replace('<div class="nm">','<div class="nm" data-k="札の名前">').replace('<div class="why">','<div class="why" data-k="使えない理由">')
+s=s.replace('<div class="ft ${k.sw','<div data-k="札の種類" class="ft ${k.sw')
+# ---- 上
+r('<div class="top"><span class="tb">','<div class="top"><span class="tb" data-tap="WAVEの窓">')
+r('<span class="tb">×1</span><span class="tb" style="width:36px;padding:0','<span class="tb" data-tap="速さ">×1</span><span class="tb" data-tap="設定" style="width:44px;padding:0')
+r('<span class="tn">ターン','<span class="tn" data-k="ターン">ターン')
+r("const r1=`<div class=\"r1\">","const r1=`<div class=\"nmr\" data-tap=\"敵の効果(名前とライフの所)\"><div class=\"r1\">")
+r("linear-gradient(#ff8a70,#d0361f)\"></i></div>`;","linear-gradient(#ff8a70,#d0361f)\"></i></div></div>`;")
+r('<span class="fx">','<span class="fx" data-k="敵の効果">')
+r('<div class="raid"><div>','<div class="raid"><div data-tap="レイドの強化">')
+r('<div class="int ${','<div data-tap="敵の予告" class="int ${');r("<b>${it.n}</b>","<b data-k=\"敵の技名\">${it.n}</b>");r("<small>${it.k}","<small data-k=\"敵の技の種類と相手\">${it.k}")
+r('<small style="font-size:12px;color:#ffe2a8">次に来る</small>','<small class="nx">次に来る</small>')
+r('class="tb inv"','data-tap="調べる" data-k="調べる" class="tb inv"');r('class="tb pb"','data-tap="全員 強化" data-k="全員 強化" class="tb pb"')
+r('<span class="tb">${mk(\'hp\',17)}緊急','<span class="tb" data-tap="緊急">${mk(\'hp\',17)}緊急');r('<span class="tb"><i class="lamp">','<span class="tb" data-tap="AUTO"><i class="lamp">')
+r('<span class="go yes">','<span class="go yes" data-tap="行動する">');r('<span class="go no">','<span class="go no" data-tap="行動する(押せない時)">')
+r("<u>×</u>","<u data-tap=\"ひとことを閉じる\">×</u>")
+# 合計と、案2の大きいボタン
+i=s.index("const tip=");j=s.index(";",s.index(":'';",i)) if False else s.index(":'';",i)+4
+s=s[:i]+"const tip=sel!=null?`<div class=\"sumrow\"><div class=\"sum\" data-tap=\"合計ダメージ\">合計<b>570</b>▼</div>${V2==='2'?'<div class=\"cg\" data-tap=\"技を変える\" data-k=\"技を変える印\">⇄ 技を変える</div>':''}</div>`:'';"+s[j:]
+r("const land=w>h","const land=w>h;unit.land=w>h;const _z=0") if "const land=w>h," not in s else r("const land=w>h,","unit.land=w>h;const land=w>h,")
+r("`<i class=\"ey\"","`<i data-k=\"狙われやすさ\" class=\"ey\"")
+s=s.replace('<span class="${i===E.d?\'on\':\'\'}" style="--c:${RC[i]}">${i===E.d?`<img src="${E.img}">${sel','<span data-k="零近中遠" class="${i===E.d?\'on\':\'\'}" style="--c:${RC[i]}">${i===E.d?`<img src="${E.img}">${sel')
+r("{uh:'172px',ch:'160px',ci:'42px',cn:'14px',ua:'60px'}","{uh:'170px',ch:'159px',ci:'42px',cn:'14px',ua:'60px',nt:'44%',nh:'25%',kt:'34%'}")
+r("{uh:'130px',ch:'112px',ih:'42px',ci:'32px',cn:'12px',ua:'44px'}","{uh:'144px',ch:'108px',ih:'44px',ci:'30px',cn:'12px',ua:'44px',nt:'35%',nh:'25%',kt:'-99px'}")
+r("{uh:'126px',ch:'132px',ih:'42px',ci:'34px',cn:'14px',ua:'60px'}","{uh:'103px',ch:'134px',ih:'44px',ci:'34px',cn:'14px',ua:'60px',nt:'45%',nh:'20%',kt:'33%'}")
+s=s.replace("/mk2/","/mk3/").replace("x/mk2/","x/mk3/").replace("${p}-${nm}","${V2}-${nm}")
+# ---- 測る
+i=s.index("const bad=await pg.evaluate(");j=s.index("await pg.close()",i)
+s=s[:i]+"""const bad=await pg.evaluate(BB=>{document.querySelectorAll('.fit').forEach(e=>{let f=12;const W=e.closest('.un').clientWidth-6;while(e.scrollWidth>W&&f>10){f-=.5;e.style.setProperty('font-size',f+'px','important')}if(e.scrollWidth>W)e.style.letterSpacing='-.08em';});
+  const H=[];document.querySelectorAll('.abox').forEach(b=>{const im=b.querySelector('img'),q=BB[b.dataset.img];const W=b.clientWidth,Hh=b.clientHeight,ar=q[4];const bw=q[2]-q[0],bh=q[3]-q[1];const s=Math.min(W/(bw*ar),Hh/bh);im.style.height=s+'px';im.style.width=s*ar+'px';im.style.left=(W/2-(q[0]+bw/2)*s*ar)+'px';im.style.top=(Hh-q[3]*s-(b.querySelector('.pl')?Math.min(15,Hh-bh*s):0))+'px';H.push(b.dataset.img+' '+Math.round(bw*ar*s)+'×'+Math.round(bh*s))});
+  const T=[...document.querySelectorAll('[data-tap]')].map(e=>{const r=e.getBoundingClientRect();let l=r.left,t=r.top,R=r.right,B=r.bottom;const gx=Math.max(0,44-r.width)/2,gy=Math.max(0,44-r.height)/2;return{n:e.dataset.tap,w:Math.round(r.width),h:Math.round(r.height),l:l-gx,t:t-gy,R:R+gx,B:B+gy,e}});
+  T.forEach(a=>{if(a.n==='札'&&a.e.querySelector('.strip'))a.B-=44});
+  const near={};const over=[];T.forEach((a,i)=>T.forEach((b,k)=>{if(i===k||a.e.contains(b.e)||b.e.contains(a.e))return;const dx=Math.max(a.l,b.l)-Math.min(a.R,b.R),dy=Math.max(a.t,b.t)-Math.min(a.B,b.B);if(dx<-.5&&dy<-.5){if(i<k)over.push(a.n+'×'+b.n+' '+Math.round(-dx)+'×'+Math.round(-dy))}const g=Math.round(Math.max(dx,dy));if(near[i]==null||g<near[i][0])near[i]=[g,b.n]}));
+  const seen={};T.forEach((a,i)=>{const k=a.n;const v=[a.w+'×'+a.h,Math.round(a.R-a.l)+'×'+Math.round(a.B-a.t),near[i]&&near[i][0]+'('+near[i][1]+')'];if(!seen[k]||+v[1].split('×')[1]<+seen[k][1].split('×')[1])seen[k]=v});
+  const F={};document.querySelectorAll('[data-k]').forEach(e=>{if(!e.getBoundingClientRect().width)return;const f=parseFloat(getComputedStyle(e).fontSize);const k=e.dataset.k;F[k]=F[k]==null?f:Math.min(F[k],f)});
+  const cut=[];document.querySelectorAll('.nm,.nn,.tb,.go,.exx,.hit,.strip i,.why,.int b,.rail span,.r1,.act,.top,.cg,.sum,.ft').forEach(e=>{if(e.scrollWidth>e.clientWidth+1)cut.push(e.textContent.slice(0,10)+' '+e.scrollWidth+'>'+e.clientWidth)});
+  const c=q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect();return[Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]};
+  return{stg:Math.round(document.querySelector('.stg').getBoundingClientRect().height),art:H,cut:[...new Set(cut)],over:[...new Set(over)],tap:seen,font:F,pos:{card:[...document.querySelectorAll('.cd')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.left+r.width/2),Math.round(r.top+r.height*.35)]}),ally:[...document.querySelectorAll('.un')].map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]}),go:c('.go')}}},BB);
+  fs.writeFileSync(`${S}/mk3/${V2}-${nm}.json`,JSON.stringify(bad));console.log(V2,nm,'舞台',bad.stg,'絵',bad.art.join(' '),'| 切れ',bad.cut.join(' / '),'| 重なり',bad.over.join(' / '));await pg.waitForTimeout(100);await pg.screenshot({path:`${S}/mk3/${V2}-${nm}.png`});"""+s[j:]
+i=s.index("await pg.screenshot(");j=s.index(";",i)
+s=s[:i]+s[j+1:]
+s=s.replace("'mid-320'],['boss',320","'mid-320'],['mid',844,390,null,'mid-844'],['mid',320,568,0,'pick-320'],['mid',844,390,0,'pick-844'],['boss',320")
+s=s.replace("await b.close();srv.close()","if(V2==='1'){const nm=JSON.parse(fs.readFileSync(S+'/names.json'));for(const [w,h] of [[390,844],[320,568],[844,390]]){const ids=Object.keys(BB);let out='';unit.land=w>h;for(let k=0;k<ids.length;k+=4){const d={...D.mid,u:ids.slice(k,k+4).map((id,z)=>[nm[id]||id,id,964,964,187,187,z%2?2:'on2',1,10+z])};while(d.u.length<4)d.u.push(d.u[0]);d.it={...d.it,t:[],dmg:[]};out+=`<div class=\"bd g4\">${[0,1,2,3].map(i=>unit(d,i,null,1)).join('')}</div>`}const W=w>h?490:w;const html=page('B',D.mid,w,h,null).replace(/<div class=\"scr[\\s\\S]*$/,'')+`<div class=\"scr B F v1 ${w>h?'land cp':w<360?'cp':''}\" style=\"display:block;height:auto;--w:${W}px;--h:auto;--uh:${w>h?103:w<360?144:170}px\">${out}</div>`;const pg=await b.newPage({viewport:{width:W,height:900},deviceScaleFactor:2});fs.writeFileSync(`${S}/mk3/all-${w}.html`,html);await pg.goto(`http://localhost:8999/x/mk3/all-${w}.html`,{waitUntil:'networkidle'});const r=await pg.evaluate(BB=>{const o=[];document.querySelectorAll('.fit').forEach(e=>{let f=12;const W=e.closest('.un').clientWidth-6;while(e.scrollWidth>W&&f>10){f-=.5;e.style.setProperty('font-size',f+'px','important')}if(e.scrollWidth>W)e.style.letterSpacing='-.08em';o.push(['字',e.textContent,f])});document.querySelectorAll('.abox').forEach(b=>{const im=b.querySelector('img'),q=BB[b.dataset.img];const W=b.clientWidth,H=b.clientHeight,ar=q[4],bw=q[2]-q[0],bh=q[3]-q[1],s=Math.min(W/(bw*ar),H/bh);im.style.height=s+'px';im.style.width=s*ar+'px';im.style.left=(W/2-(q[0]+bw/2)*s*ar)+'px';im.style.top=(H-q[3]*s-(b.querySelector('.pl')?Math.min(15,H-bh*s):0))+'px';const p=66*Math.min(1,1/ar)*1;o.push(['絵',b.dataset.img,Math.round(bw*ar*s),Math.round(bh*s)])});return o},BB);fs.writeFileSync(`${S}/mk3/all-${w}.json`,JSON.stringify(r));await pg.waitForTimeout(150);await pg.locator('.scr').screenshot({path:`${S}/mk3/all-${w}.png`})}}await b.close();srv.close()",1)
+open(S+'/mock3.js','w').write(s)

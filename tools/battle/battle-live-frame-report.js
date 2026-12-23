@@ -52,8 +52,8 @@ const LOAD = process.env.LOAD || 'RICH';
       };
       requestAnimationFrame(tick);
       new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push(e.duration))).observe({ type: 'longtask' });
-      // オートバトルを入れる(ボタンの字面は「AUTO OFF」)
-      const b = [...document.querySelectorAll('button')].find((x) => /AUTO/.test(x.textContent) && /OFF/.test(x.textContent));
+      // オートバトルを入れる(分かりやすくした形のボタンは「AUTO」だけで、入切は aria-pressed)
+      const b = document.querySelector('[data-battle-auto-button][aria-pressed="false"]') || [...document.querySelectorAll('button')].find((x) => /AUTO/.test(x.textContent) && /OFF/.test(x.textContent));
       if (b) b.click();
     });
     const c0 = await cpu();

@@ -54,7 +54,7 @@ function MsxR3GameOver({ run, setRun, onPause }) {
     {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="over" title="育成は ここまで…" sub="デビュー戦に 3回 負けた" species={s.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
     {log ? <div className="v-card">{(run.log || []).length ? run.log.slice().reverse().map((l, i) => <div key={i} className="msx-note">{l.turn}ターン目: {l.t}</div>) : <div className="msx-note">まだありません</div>}</div> : null}
   </>);
-  const foot = <div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>育成を終えて モンサクルームへ ▶</button></div>;
+  const foot = <div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}モンサクルームへ ▶</button></div>;
   // 終わりの画面のボタンは行き先が分かる言葉にする(2026-11-19 r1119-025・U-22。前は「← 閉じる」で、どこへ行くか分からなかった)
   // 上は「中断」(この画面のまま閉じる)・下は「育成を終えて モンサクルームへ」(終わらせる)で、行き先の違いを言葉で分ける(育-133・呼び名は r1119-049)
   return <MsxR3Frame run={run} back="中断" onBack={onPause} body={body} foot={foot}/>;
@@ -100,12 +100,12 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     let alive = true;
     (async () => {
       try {
-        if (typeof monsucRankFlush === 'function') await monsucRankFlush();
+        if (typeof monsucRankFlush === 'function') await monsucRankFlush(s.rankBeta);
         if (!alive) return;
-        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id) : null;
+        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id, s.rankBeta) : null;
         if (!alive || st !== 'sent') return; // 送れたのが別の保留だった・まだ送れていないときは「登録待ち」のまま
         let place = null;
-        if (typeof monsucRankRead === 'function') { const d = await monsucRankRead({ beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1 }); if (d && d.mine) place = d.mine.place; }
+        if (typeof monsucRankReadRun === 'function') { const row = await monsucRankReadRun(run.id, s.rankBeta || 1); if (row) place = row.place; }
         if (alive) setRankFix({ ok: true, placeAll: place });
       } catch (_) {}
     })();
@@ -204,7 +204,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
         <button type="button" className="chip msx-ptact" onClick={() => preset('bal')} data-msx-r3-bal>バランス</button></div>
       <div className="v-pa">{MSX_STATS.map((k) => {
         const add = ws.stats[k] - s.stats[k];
-        return (<div key={k}><span className="nm">{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}</span><span className="v0">{s.stats[k]}</span><span className="ad">{add ? `+${add}` : ''}</span>
+        return (<div key={k}><span className="nm" data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : `${MSX_STAT_ICON[k]} `}{MSX_STAT_NAME[k]}</span><span className="v0">{s.stats[k]}</span><span className="ad">{add ? `+${add}` : ''}</span>
           <span className="st"><MsxPtBtn className="chip sym minus pt44" aria-label={`${MSX_STAT_NAME[k]}を戻す`} disabled={!add} onPress={() => undoK(k)} data-msx-r3-ptminus={k}/>{/* 上げた量は値の横の「+6」の1か所だけ(育-82) */}<b aria-hidden="true"/><MsxPtBtn disabled={ws.pts < SUC.ptsCost(ws, k) || ws.stats[k] >= capOf(ws, k)} onPress={() => spend(k)} data-msx-r3-plus={k} className="chip on sym plus pt44" aria-label={`${MSX_STAT_NAME[k]}を上げる`}/></span></div>);
       })}</div>
       </>}
@@ -220,26 +220,26 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   if (step === 'e1') {
     const cupWins = (ws.log && ws.log.wins) || 0; const cupLoss = (ws.log && ws.log.losses) || 0;
     const body = (<>
-      <div className="v-h">🎓 引退 ── {run.nick || msxMonName(ws.species)}の育成が終わった<small>{msxAidName(ws.aid)}編・{ws.over === 'lost' ? 'ヒーローズファイナルで負けた' : '最後まで走り切った'}</small></div>
+      <div className="v-h" data-ki={msxKiOf('🎓')}>{msxKit() ? null : '🎓 '}引退 ── {run.nick || msxMonName(ws.species)}の育成が終わった<small>{msxAidName(ws.aid)}編・{ws.over === 'lost' ? 'ヒーローズファイナルで負けた' : '最後まで走り切った'}</small></div>
       <div className="v-scene r3-mscene" style={{ flex: '1 1 0' }}><img className="bg" src={msxSceneBg(Math.min(s.turn, msxSuc.core.TOTAL_TURNS)).bg} alt=""/><div className="sh"/>
         <div className="gr" style={{ left: '32%', bottom: 'calc(6% - 5px)', width: '40%' }}/><MsxMonArt run={run} className="mon" style={{ left: '32%', bottom: '6%', height: '88%' }} live/>
         <div className="r3-msum"><span className="gd">{grade.label}</span><div className="v-num"><small>総合力</small><b>{msxFmt(ev.power)}</b></div></div></div>
       <MsxStRow who={ws} stats={ws.stats}/>
       <div className="v-rec">
-        <div><small>🏆 大会</small>{cupWins + cupLoss}戦 {cupWins}勝{(ws.crowns || 0) ? `・👑 ${ws.crowns}回` : ''}</div>
-        <div><small>🤝 忠誠 / ⭐ 人気</small>{ev.loyal} / {ws.pop}</div>
-        <div><small>📯 得意(集まりやすいのは1番目)</small>{(ev.top || []).map((k) => `${MSX_STAT_ICON[k]}${MSX_STAT_NAME[k]}`).join('・')}</div>
-        {mem ? <div><small>💥 編成での補正</small>{(mem.top || []).map((k, i) => <React.Fragment key={k}>{i ? '・' : ''}<span className="nw">{`${MSX_STAT_NAME[k]} ${Math.round(mem.bonus[k] || 0)}%`}</span></React.Fragment>)}</div> : null}
-        {mem ? <div><small>🧩 アシストの基本値</small><span className="nw">親密度 {mem.bond0}</span>・<span className="nw">タッグ +{mem.tag}%</span>・<span className="nw">得意率 +{Math.round((mem.fav || 0) * 100)}%</span></div> : null}
-        {mem && mem.startAdd ? <div><small>📈 初めの能力</small>{MSX_STAT_NAME[mem.startAdd.stat]} +{mem.startAdd.v}</div> : null}
+        <div><small data-ki={msxKiOf('🏆')}>{msxKiSplit('🏆 大会').t}</small>{cupWins + cupLoss}戦 {cupWins}勝{(ws.crowns || 0) ? `・👑 ${ws.crowns}回` : ''}</div>
+        <div><small data-ki={msxKiOf('🤝')}>{msxKit() ? '忠誠 / 人気' : '🤝 忠誠 / ⭐ 人気'}</small>{ev.loyal} / {ws.pop}</div>
+        <div><small data-ki={msxKiOf('📯')}>{msxKiSplit('📯 得意(集まりやすいのは1番目)').t}</small>{(ev.top || []).map((k) => `${msxKit() ? '' : MSX_STAT_ICON[k]}${MSX_STAT_NAME[k]}`).join('・')}</div>
+        {mem ? <div><small data-ki={msxKiOf('💥')}>{msxKiSplit('💥 編成での補正').t}</small>{(mem.top || []).map((k, i) => <React.Fragment key={k}>{i ? '・' : ''}<span className="nw">{`${MSX_STAT_NAME[k]} ${Math.round(mem.bonus[k] || 0)}%`}</span></React.Fragment>)}</div> : null}
+        {mem ? <div><small data-ki={msxKiOf('🧩')}>{msxKiSplit('🧩 アシストの基本値').t}</small><span className="nw">親密度 {mem.bond0}</span>・<span className="nw">タッグ +{mem.tag}%</span>・<span className="nw">得意率 +{Math.round((mem.fav || 0) * 100)}%</span></div> : null}
+        {mem && mem.startAdd ? <div><small data-ki={msxKiOf('📈')}>{msxKiSplit('📈 初めの能力').t}</small>{MSX_STAT_NAME[mem.startAdd.stat]} +{mem.startAdd.v}</div> : null}
       </div>
       {(() => { const band = msxR3Band(grade.rank); const l = msxR3Line(`turn.retire.r${band}`, run, {}, `「${run.nick || 'このモンスター'}、まぢでがんばったね! 次の育成の編成に入ったら、${MSX_STAT_NAME[(ev.top || [])[0]] || 'ちから'}のトレーニングがすっごい伸びるよ!」`); return <MsxSay aid={ws.aid} ex={l.e || 'excited'} text={l.t}/>; })()}
-      <div className="v-card"><div className="sub" style={{ color: '#f9a8d4', fontWeight: 900 }}>🏅 この育成で手に入れたもの</div>
+      <div className="v-card"><div className="sub" style={{ color: '#f9a8d4', fontWeight: 900 }} data-ki={msxKiOf('🏅')}>{msxKiSplit('🏅 この育成で手に入れたもの').t}</div>
         <div className="v-kv"><b>賞金</b><span>合計 {msxFmt(ws.fameTotal || 0)}G</span></div>
         <div className="v-kv"><b>称号</b><span>{(ws.titles || []).length ? ws.titles.slice(0, 6).map((t) => `「${msxR3TitleName(t)}」`).join('') : 'なし'}</span></div>
         <div className="v-kv"><b style={{ width: 'auto', whiteSpace: 'nowrap' }}>マスモンボックス</b><span>{box ? `${box.mons.length + 1} / ${box.cap}体 に入る。次の育成の編成・対戦・合体に使える` : '…'}</span></div></div>
     </>);
-    return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e0')} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e2')} data-msx-r3-e1>✨ アシスト効果を取る({msxR3T().assist ? msxR3T().assist.pointsOf(ev.power) : ev.points}ポイント) ▶</button></div>}/>;
+    return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e0')} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e2')} data-msx-r3-e1>{msxKit() ? <>アシスト効果を取る({msxR3T().assist ? msxR3T().assist.pointsOf(ev.power) : ev.points}ポイント) ▶</> : <>✨ アシスト効果を取る({msxR3T().assist ? msxR3T().assist.pointsOf(ev.power) : ev.points}ポイント) ▶</>}</button></div>}/>;
   }
 
   // ---- E2 アシスト能力 ----
@@ -307,7 +307,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     // window.__MSX_SHOT_RANK は撮影の道具(success-r3-shoot.js)だけが入れる(通信せずにランキングの欄の見え方を撮る)
     const rankRes = (typeof window !== 'undefined' && window.__MSX_SHOT_RANK) || rankFix || (res && res.rank) || null;
     const nm = run.nick || msxMonName(ws.species);
-    const sp = msxMonName(ws.species); // 種族は名前と同じでも出す(r1205-007 補足: 名前を付けたときだけ足すと札の形がそろわない)
+    const sp = msxMonName(ws.species); // 種族は名前と同じでも出す(r1205-007 補足)。β4 の公開のあとは、同じ名前なら重複だけ省く
     const plain = grade.label === `${grade.rank}${grade.step}`;
     const rk = rankRes && rankRes.ok ? { v: rankRes.placeAll ? `${msxFmt(rankRes.placeAll)}位` : '登録済み', s: rankRes.placeAll ? '全体' : '' }
       : rankRes && rankRes.pending ? { v: '登録待ち', s: 'つながったら送る', w: true }
@@ -318,11 +318,11 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
         <div className="r3-done-band msx-pop" data-msx-r3-done-band><b>育成完了!</b></div></div>
       {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="retire" title="育成完了!" sub={`${nm}・評価 ${grade.label}`} species={ws.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
       <div className="v-card r3-done" data-msx-r3-done>
-        <div className="nm"><b>{nm}</b>{sp ? <small>{sp}</small> : null}</div>
+        <div className="nm"><b>{nm}</b>{sp && (sp !== nm || !msxBeta4Rel()) ? <small>{sp}</small> : null}</div>
         <div className={`r3-done-t${rk ? '' : ' two'}`}>
           <div className="t gd"><small>評価</small><b>{plain ? grade.rank : grade.label}{plain ? <span className="st">{grade.step}</span> : null}</b></div>
           <div className="t v-num"><small>総合力</small><b>{msxFmt(ev.power)}</b></div>
-          {rk ? <div className={`t rk${rk.w ? ' w' : ''}`} data-msx-r3-done-rank><small>🏆 ランキング</small><b>{rk.v}</b>{rk.s ? <i>{rk.s}</i> : null}</div> : null}
+          {rk ? <div className={`t rk${rk.w ? ' w' : ''}`} data-msx-r3-done-rank><small>{msxBeta4Rel() ? `β${s.rankBeta || 1} ランキング` : '🏆 ランキング'}</small><b>{rk.v}</b>{rk.s ? <i>{rk.s}</i> : null}</div> : null}
         </div>
         <div className="bx">🐾 マスモンボックス <b>{box ? box.mons.length : '…'}</b> / {box ? box.cap : '…'}体</div>
       </div>
@@ -360,15 +360,15 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
           })}</div>
         </div>
         {sa ? <div className={`ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`} style={gStyle(sg)} data-msx-r3-big={selId}>
-          <span className="ic">{cardIconNode(sa.icon, 28)}</span>
+          <span className="ic" data-ki={msxKitAp(selId)}>{msxKitAp(selId) ? null : cardIconNode(sa.icon, 28)}</span>
           <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
           <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
           <div className="ctl">
-            <PlateButton thin className="ap-pm" disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
+            <PlateButton thin className={msxKit() ? 'ap-pm sym' : 'ap-pm'} disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
             <div className="now"><small>いま</small><b>{sn ? AT.valueText(selId, sn) : '—'}</b></div>
             <div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max)); tap(selId, n); }}>
               <i style={{ width: `${sn / sa.max * 100}%` }}/>{sa.max <= 25 ? Array.from({ length: sa.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / sa.max * 100}%` }}/>) : null}</div>
-            <PlateButton tone="orange" className="ap-pm" disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
+            <PlateButton tone="orange" className={msxKit() ? 'ap-pm sym plus' : 'ap-pm'} disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
           </div>
           <div className="cost"><span>1目盛り <b>{sa.pt}pt</b>{sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''}</span><span>{sdim ? `${maxKinds}種類まで` : <>使った <b>{sn ? sa.cost[sn - 1] : 0}pt</b></>}</span></div>
         </div> : null}
@@ -388,7 +388,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
             const a = A[id]; const n = pick[id] || 0; const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
             return (<React.Fragment key={id}>{head ? <div className="ap-sc">{scName(a.scene)}</div> : null}
               <button type="button" className={`ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`} onClick={() => setAsel(id)} data-msx-r3-assist={id}>
-                <span className="ic">{cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
+                <span className="ic" data-ki={msxKitAp(id)}>{msxKitAp(id) ? null : cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
           })}
           {/* 効く長さ(育-195)。升の下の1行 */}
           <div className="ap-when" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>
