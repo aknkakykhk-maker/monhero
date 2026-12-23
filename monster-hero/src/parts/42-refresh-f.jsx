@@ -994,11 +994,10 @@ const refreshBeatListenHandle = (audio, settings) => { if (!homeRefreshOn()) ret
 // 選んだ曲の欄が画面に出た時・消えた時に覚える(流れている途中で開いても、すぐ回る)
 const refreshBeatListenRef = (el) => { RFB_LISTEN.el = el || null; rfbListenApply(); };
 
-// 切り欠きの余白を1回だけにする(2026-12-23)。上下の余白は body が持っている(index.html の body の padding)ので、その中に収まる画面がもう1度取ると、
-//   ホーム画面に追加した iPhone で、見出しの上が47〜59px空き、縦が足りずに難易度選びの「準備完了」や入口の道具の列が画面の下へ押し出された。
-//   全面に重ねる窓(.fixed)は body の外側まで広がるので、今までどおり自分で余白を持つ。左右は body が持っていないので、ランキングと部屋は画面の側で取る(戻る・順位の列が切り欠きに入っていた)。🔄横(data-mh-view-rotation="true")は、回した器がもう0にしている
+// 左右の切り欠きの余白(2026-12-23)。上下は index.html の決まり(body が取った分を引いた残り)が全部のビートの画面で持つので、ここでは決めない。
+//   左右は body が持っていないので、ランキング・部屋・ダンジョンは画面の側で取る(戻る・順位の列が切り欠きに入っていた)。🔄横(data-mh-view-rotation="true")は、回した器がもう0にしている
 const RFB_ROOTS = ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]', 'main[data-rhythm-ranking]', 'main[data-rhythm-multi]', 'main[data-rbto]'];
-const refreshBeatSafeCss = () => { const V = `${RFB_H} [data-mh-view-rotation="false"] `; const LR = '{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}'; return `@media(orientation:landscape){${V}[data-rhythm-mode-ranking-layer]${LR}${V}main[data-rhythm-ranking]${LR}${V}main[data-rhythm-multi]${LR}${V}.mhdg${LR}${rfbOf(`${V}main[data-rhythm-multi] `, ['[data-rhythm-multi-stats]', '[data-rhythm-multi-chat-sheet]', '[data-rhythm-multi-invite-sheet]'])}{padding-left:max(12px,var(--mh-sa-left,0px));padding-right:max(12px,var(--mh-sa-right,0px))}${V}[data-rhythm-mode-ranking-layer]>*{--mh-sa-left:0px;--mh-sa-right:0px}}${rfbOf(V, RFB_ROOTS)}{--mh-sa-top:0px;--mh-sa-bottom:0px}${rfbOf(V, [...RFB_ROOTS.map((r) => `.fixed ${r}`), ...RFB_ROOTS.map((r) => `${r} .fixed`)])}{--mh-sa-top:var(--mh-safe-top,env(safe-area-inset-top));--mh-sa-bottom:var(--mh-safe-bottom,env(safe-area-inset-bottom))}`; };
+const refreshBeatSafeCss = () => { const V = `${RFB_H} [data-mh-view-rotation="false"] `; const LR = '{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}'; return `@media(orientation:landscape){${V}[data-rhythm-mode-ranking-layer]${LR}${V}main[data-rhythm-ranking]${LR}${V}main[data-rhythm-multi]${LR}${V}.mhdg${LR}${rfbOf(`${V}main[data-rhythm-multi] `, ['[data-rhythm-multi-stats]', '[data-rhythm-multi-chat-sheet]', '[data-rhythm-multi-invite-sheet]'])}{padding-left:max(12px,var(--mh-sa-left,0px));padding-right:max(12px,var(--mh-sa-right,0px))}${V}[data-rhythm-mode-ranking-layer]>*{--mh-sa-left:0px;--mh-sa-right:0px}}`; };
 const ensureRefreshBeatCss = () => {
   try {
     if (typeof document === 'undefined' || !homeRefreshOn() || document.getElementById('mh-refresh-beat-css')) return;

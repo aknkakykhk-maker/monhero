@@ -6,9 +6,9 @@
 
 | 枝 | 中身 | 状態 |
 | --- | --- | --- |
-| `claude/beat-refresh-fixes-20261223` | 新しい見た目(公開の印は切): 総点検の4つ・マルチ・切り欠き・SINGULARITY の札の場所・ダンジョンの3場面・マルチの音 | 社長 OK 済み。#10583 が main に入ったので PR にする。入れる順はマージ係に従う |
-| `claude/beat-safe-area-20261223`(PR #10615) | 今の本番の見た目: ホーム画面に追加した iPhone で、上下の余白が2回入るのを1回に。マルチの待ち合わせのボタンを全部見える所へ | CI は緑。社長の OK 待ち。台帳の番号は r1223-028(行は OK の後に窓口が書く) |
-| `claude/beat-check-fixes-20261223`・`claude/beat-room-sounds-20261222`・`claude/beat-dungeon-look-20261223` | 上の1つめの元になった枝 | 役目は終わり。使わない(1つめの枝には #10615 が混ざっているので、main へ入れない) |
+| `claude/beat-safe-area-20261223`(PR #10615) | 今の本番の見た目: ホーム画面に追加した iPhone で、上下の余白が2回入るのを1回に。マルチの待ち合わせのボタンを全部見える所へ | 12/23 13時に最新の main を取り込み、新しい見た目との重なりもそろえた。社長の OK 待ち。台帳の番号は r1223-028(行は OK の後に窓口が書く) |
+| `claude/beat-refresh-fixes-20261223`・`claude/beat-result-hint-20261223` | 新しい見た目(公開の印は切)の社長 OK の物・「▼ 下に…」の札 | 済み。まとめの PR #10627 で main に入った |
+| `claude/beat-check-fixes-20261223`・`claude/beat-room-sounds-20261222`・`claude/beat-dungeon-look-20261223` | 上の元になった枝 | 役目は終わり。使わない(1つめの枝には #10615 が混ざっているので、main へ入れない) |
 
 ## 手で書く所
 
@@ -50,11 +50,7 @@
 ### 次の1手
 
 1. #10615: 社長の OK が出たら、台帳の r1223-028 の行が main にあるのを確かめ、`tools/browser/visual-intended.json` に変わった12画面を書く(下の表)。CI が全部緑なら、順番を取ってマージする
-2. 1つめの枝と #10615 の、後から main に入る方で、重なりをそろえる:
-   - `42-refresh-f.jsx` の `refreshBeatSafeCss` は、上下を0にする決まりを消し、左右の余白だけ残す(上下は `tools/site-source.html` の決まりが全部のビートの画面で持つ)
-   - `rhythm-multi-assist-result-check` は、今の見た目も本物の切り欠き(`setSafeArea`)で測る形にそろえる
-   - 新しい見た目の待ち合わせで、「マスモン・助手を呼ぶ」が実機の高さで全部見えるか、もう1度撮る(両方を合わせた版では、390×797・393×805・375×762 で全部見えた)
-   - 番人の立ち絵は素の `img`。立ち絵の部品の決まり(`monsterArtStyle`)に合わせる
+2. 残っている小さい物: 番人の立ち絵は素の `img`。立ち絵の部品の決まり(`monsterArtStyle`)に合わせる
 3. SINGULARITY が main に入ったら: `29-rhythm-screens.jsx` の `rhythmRankForScore(best.bestScore)` と `rhythmRankForScore(record.bestScore)` を `rhythmBareScore` で挟む(検査 `rhythm-singularity-check`)。順位の画面の難易度の並び(縦は4つずつ2段・横は SINGULARITY だけ76px)を本物で見る
 4. オプションの「大きく見る」から戻った時に、HELL の下書きが残るかを本物で1度見る(コードの上では残る)
 

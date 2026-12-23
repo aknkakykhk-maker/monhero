@@ -796,7 +796,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
      「かくつきが続いたとき自動で画面の軽さを下げる」見張りが働いて、敵の待機の動き(data-tactics-look="rich" のときだけ動く)が止まった。
      バトル中のハロウィンは、色の置き換え(tailwind.css の末尾)だけにする。飾りは選ぶ画面の背景(.mh-app)にだけ出る */
   @supports (height: 100svh) { :root { --mh-vh: 100svh; } }
-  body { height:var(--mh-vh); box-sizing:border-box; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+  /* 上下の切り欠きの余白は body が取る。取った分を --mh-body-sa-* に残し、中の画面はその分を引いて使う(下の --mh-sa-* の所) */
+  body { height:var(--mh-vh); box-sizing:border-box; --mh-body-sa-top:env(safe-area-inset-top); --mh-body-sa-bottom:env(safe-area-inset-bottom); padding-top:var(--mh-body-sa-top); padding-bottom:var(--mh-body-sa-bottom); }
   /* モンヒロビートの画面が使う Safe Area の余白(2026-09-28)。ふだんは env() そのもの。
      縦横ボタンで自前で回しているあいだは、回した器(RHYTHM_VIEW_ROTATION.frameStyle)が向きを入れ替えて
      四方の余白をすでに取っているので、中の画面では0にする。env() のままだと、器の上(=端末の右端)に
@@ -1019,6 +1020,16 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     .mh-multi-select-footer [data-rhythm-multi-ranking] > span { font-size: 16px; }
   }
   [data-mh-view-rotation="true"] { --mh-sa-top: 0px; --mh-sa-bottom: 0px; --mh-sa-left: 0px; --mh-sa-right: 0px; }
+  /* モンヒロビートの画面は、上下の切り欠きの余白を1回だけにする(2026-12-23)。余白は body が取っているのに、その中に収まる画面がもう1度取っていて、
+     ホーム画面に追加した iPhone で、見出しの上が47〜59px・下のボタンの下が34px余分に空いていた(社長の実機の写真でも2回入っている)。
+     0 と決めつけず「body が取った分を引いた残り」にする: body が取っていれば0、取らなくなれば自分で全部取るので、どちらでも時計に重ならない。
+     全面に重ねる窓(.fixed)は body の外側まで広がるので、今までどおり自分で全部取る。演奏中の画面(data-rhythm-tap-test)は変えない。🔄横は、すぐ上の決まりで0のまま */
+  [data-mh-view-rotation="false"] main:is([data-rhythm-info], [data-rhythm-mode-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-rhythm-note-dex], [data-rhythm-demo-help], [data-rhythm-demo-monsters-screen], [data-rhythm-ranking], [data-rhythm-multi], [data-rhythm-result], [data-rhythm-options], [data-rhythm-history], [data-rhythm-calibration-result]) {
+    --mh-sa-top: calc(var(--mh-safe-top, env(safe-area-inset-top)) - var(--mh-body-sa-top, 0px)); --mh-sa-bottom: calc(var(--mh-safe-bottom, env(safe-area-inset-bottom)) - var(--mh-body-sa-bottom, 0px)); }
+  [data-mh-view-rotation="false"] main:is([data-rhythm-info], [data-rhythm-mode-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-rhythm-note-dex], [data-rhythm-demo-help], [data-rhythm-demo-monsters-screen], [data-rhythm-ranking], [data-rhythm-multi], [data-rhythm-result], [data-rhythm-options], [data-rhythm-history], [data-rhythm-calibration-result]) .fixed,
+  [data-mh-view-rotation="false"] .fixed main:is([data-rhythm-info], [data-rhythm-mode-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-rhythm-note-dex], [data-rhythm-demo-help], [data-rhythm-demo-monsters-screen], [data-rhythm-ranking], [data-rhythm-multi], [data-rhythm-result], [data-rhythm-options], [data-rhythm-history], [data-rhythm-calibration-result]) { --mh-sa-top: var(--mh-safe-top, env(safe-area-inset-top)); --mh-sa-bottom: var(--mh-safe-bottom, env(safe-area-inset-bottom)); }
+  /* マルチの曲選びの横は、「この曲で決定」の下を欄の端から12px以上離す(r1123-038)。余白を1回にすると8pxまで寄るので、ホームの棒がある端末だけ足す */
+  @media (orientation: landscape) { [data-mh-view-rotation="false"] main[data-rhythm-multi] [data-rhythm-song-detail] { padding-bottom: max(8px, min(12px, var(--mh-safe-bottom, env(safe-area-inset-bottom)))) !important; } }
   #root { width:100%; height:100%; overflow:hidden; }
   #root > div { width:100%; height:100%; max-width:600px; margin:0 auto; }
   /* 広い画面(幅768px以上)では、HOMEだけコラムを広げて幅を活かす(2026-11-17・あっくん指示「横・タブレット対応フルセット」)。
@@ -1246,6 +1257,12 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-meta] :is([data-rhythm-demo-level],[data-rhythm-demo-ticks]) { display: none !important; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-detail-grid] { row-gap: 2px !important; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="3"],[data-rhythm-song-note-fit="4"]) [data-rhythm-song-act] button { min-height: 46px !important; }
+  /* 横に持ったスマホで欄が細い時(切り欠きのある iPhone など)は、詰める前から同じ並びにする: 曲名で1行、版の札と♡で次の1行。題と版だけで1行が埋まると、♡だけが次の行に落ちた(2026-12-23) */
+  @media (max-height: 500px) { @container (max-width: 320px) {
+    :root:not([data-mh-refresh]) [data-rhythm-song-detail] [data-rhythm-song-title]:has(+ [data-rhythm-song-versions-inline]) { flex-basis: 100% !important; }
+    :root:not([data-mh-refresh]) [data-rhythm-song-detail] [data-rhythm-song-versions-inline] { flex: 1 1 0; min-width: 0; }
+    :root:not([data-mh-refresh]) [data-rhythm-song-detail] [data-rhythm-song-versions-inline] > button { flex: 1 1 0; max-width: none; }
+  } }
   /* 4・5: 曲名を1行ぶんいっぱいに取り、版の札と♡を次の1行に並べる(細い欄で♡だけが3行目に落ちていた) */
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-title] { flex-basis: 100% !important; }
   [data-rhythm-song-detail]:is([data-rhythm-song-note-fit="4"],[data-rhythm-song-note-fit="5"]) [data-rhythm-song-versions-inline] { flex: 1 1 0; min-width: 0; }
