@@ -1,18 +1,18 @@
 # モンヒロ｜いま何をしてる？
 
-17:50 JST 更新 · 12月23日
+18:50 JST 更新 · 12月23日
 
 ## 最新状況（以下の過去の記録より優先）
-- **大型アップデート**：束1 [#10626](https://github.com/aknkakykhk-maker/monhero/pull/10626)、束2 [#10632](https://github.com/aknkakykhk-maker/monhero/pull/10632)、束3 [#10639](https://github.com/aknkakykhk-maker/monhero/pull/10639)、束4 [#10647](https://github.com/aknkakykhk-maker/monhero/pull/10647) がmain入り、[現main配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51288982015)。新機能の公開の印は切のまま。「近日公開」予告 [#10643](https://github.com/aknkakykhk-maker/monhero/pull/10643) は配信済み。イッシンくん5・マージ係10が続きと公開準備。公開時刻・実機は未確認。
-- **モンビー**：束4の先端9d60962eは #10641 99aeae7a を取り込んだ版。刃HUD・光・見やすい視点・坂・軽量化を含む。CI全体成功、配信成功。刃・光などの公開の印は切。iPhone実機の負荷未確認。従来の月蝕（固定）・視点演出はr1223-042で残す。公開の告知下書きに旧廃止記述が残るため、シラセくんへ修正依頼文を社長に渡した。
+- **大型アップデート**：束1 [#10626](https://github.com/aknkakykhk-maker/monhero/pull/10626)、束2 [#10632](https://github.com/aknkakykhk-maker/monhero/pull/10632)、束3 [#10639](https://github.com/aknkakykhk-maker/monhero/pull/10639)、束4 [#10647](https://github.com/aknkakykhk-maker/monhero/pull/10647)、束5 [#10655](https://github.com/aknkakykhk-maker/monhero/pull/10655) がmain入り、[現main配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51294219622)。新機能の公開の印は切のまま。「近日公開」予告 [#10643](https://github.com/aknkakykhk-maker/monhero/pull/10643) は配信済み。イッシンくん5・マージ係10が続きと公開準備。公開時刻・実機は未確認。
+- **モンビー**：束4の先端9d60962eは #10641 99aeae7a を取り込んだ版。刃HUD・光・見やすい視点・坂・軽量化を含む。CI全体成功、配信成功。刃・光などの公開の印は切。iPhone実機の負荷未確認。従来の月蝕（固定）・視点演出はr1223-042で残す。公開の告知下書きは[公開用の枝で修正確認](https://github.com/aknkakykhk-maker/monhero/blob/2cb56ce1311a763b86b1bb259cd03fbb47966db3/docs/progress/big-update-release/NEWS-DRAFT.md#L76-L83)。実際に公開する告知・ヘルプの表示は最終候補で確認。
 - **難易度**：[#10629](https://github.com/aknkakykhk-maker/monhero/pull/10629) は束4に含まれ配信済み。実プレイ4,158回を用いた方式。HELL118曲のうち50上昇・56低下・12据置、HARD5・MASTER1を含め112譜面変更。DEINOS 81→93は記録なしの式による推定。詳細なスクロール演出の種類・組合せは未反映。譜面・スコア・ランキングは変更しない。ダンジョンの順序は12/28 04:00まで旧Lv。
-- **スタート画面**：[#10633](https://github.com/aknkakykhk-maker/monhero/pull/10633) e64ed168 の[CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51289470891) 検査中。未マージ、実iPhone未確認。
-- **確認用プレビュー**：[#10649](https://github.com/aknkakykhk-maker/monhero/pull/10649) 1ad2d035 の[CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51291651177) 検査中・未マージ。ぽっけが空の隔離ブラウザで、保存の口が差替不能な条件を模擬し、確認用ONのまま直接プロパティ代入が本物の保存に残ることを再現。通常の差替可能な条件では書込みなし。実ゲームで発生すること・iPhone差替不能は未確認。差替不能時の安全な中止、直接代入・削除を含む検査を依頼する文を社長に渡した。実セーブには未接続。ミハリ7のOKが必要。
-- **カードと音**：素材75点が束2に取り込まれ、束4でVS改善など配信（新見た目OFF）。[#10646](https://github.com/aknkakykhk-maker/monhero/pull/10646) KO演出の追加直し・[#10650](https://github.com/aknkakykhk-maker/monhero/pull/10650) 合成音遅延時エラーと残留の直しは未マージ。#10650 検査でエラー・残り34部品→0、iPhone未確認。
-- **ホーム・モンサク・染色**：一新、組4、新助手3人、染色拡張と初回軽量化、敵演出、お知らせ新画面は束1〜4に含まれ配信。公開の印は切。端末の実機確認、新モンサク試合と公開の残りは別途。
+- **スタート画面**：[#10633](https://github.com/aknkakykhk-maker/monhero/pull/10633) e64ed168 の[CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51289470891) は2組不合格（撮り比べ・カード戦の閉じる窓）。束6 [#10659](https://github.com/aknkakykhk-maker/monhero/pull/10659) に重ねた版5c2d80efは[CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51294612342) ビルド・site-compare成功、撮り比べを含む広い検査4組進行中。束7 #10660 は台帳のみの仮PR。ともに未マージ、実iPhone未確認。
+- **確認用プレビュー**：[#10649](https://github.com/aknkakykhk-maker/monhero/pull/10649) 1ad2d035 の[CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51291651177) 成功・未マージ。束6の対象外。ぽっけが空の隔離ブラウザで、保存の口が差替不能な条件を模擬し、確認用ONのまま直接プロパティ代入が本物の保存に残ることを再現。通常の差替可能な条件では書込みなし。実ゲームで発生すること・iPhone差替不能は未確認。差替不能時の安全な中止、直接代入・削除を含む検査の[依頼を窓口の枝へ記録済み](https://github.com/aknkakykhk-maker/monhero/commit/1332ed3bf4686c8125c24ac981ad857390eaa1ba)。返答待ち。実セーブには未接続。ミハリ7のOKが必要。
+- **カードと音**：素材75点が束2に取り込まれ、束4でVS改善など配信（新見た目OFF）。[#10646](https://github.com/aknkakykhk-maker/monhero/pull/10646) KO演出の追加直し・[#10650](https://github.com/aknkakykhk-maker/monhero/pull/10650) 合成音遅延時エラーと残留の直しは束5でmain入り・配信済み。#10650 検査でエラー・残り34部品→0、iPhone未確認。
+- **ホーム・モンサク・染色**：一新、組4、新助手3人、染色拡張と初回軽量化、敵演出、お知らせ新画面は束1〜5に含まれ配信。新モンサク試合も束5で配信、公開の印は切。低メモリ端末向け演出の戻しも含む。端末の実機確認と公開は別途。
 - **ビークエ・フロリエル**：体験版OFF、敵の見た目と名前 #10594 は窓口指示で後回し。音の遅延エラーはビークエ端末の突然終了原因とは別。フロリエルは既に公開済み。
-- **軽量化・助手ライフ・事件簿**：#10495約109MB削減、#10576助手ライフの画面フリーズ対策、#10540事件簿常設化は配信済み。音源移行は別段階。12/31 04:00 JST実際の切替は未確認。
-- 詳細な担当・待ち理由は[担当表](board.json)・[取り込み順](queue/merge.md)。ぽっけの稼働サブエージェント0体（17:50確認時）。新規窓口返信なし。公開・マージは担当の手順に従う。
+- **軽量化・助手ライフ・事件簿**：#10495約109MB削減、#10576助手ライフの画面フリーズ対策、#10540事件簿常設化は配信済み。音源移行は別段階（現mainはPagesから読む設定）。12/31 04:00 JST実際の切替は未確認。
+- 詳細な担当・待ち理由は[担当表](board.json)・[取り込み順](queue/merge.md)。ぽっけの稼働サブエージェント0体（18:50確認時）。新規窓口返信なし。公開・マージは担当の手順に従う。
 
 ---
 
