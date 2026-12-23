@@ -228,7 +228,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <div className="v-rec">
         <div><small data-ki={msxKiOf('🏆')}>{msxKiSplit('🏆 大会').t}</small>{cupWins + cupLoss}戦 {cupWins}勝{(ws.crowns || 0) ? `・👑 ${ws.crowns}回` : ''}</div>
         <div><small data-ki={msxKiOf('🤝')}>{msxKit() ? '忠誠 / 人気' : '🤝 忠誠 / ⭐ 人気'}</small>{ev.loyal} / {ws.pop}</div>
-        <div><small data-ki={msxKiOf('📯')}>{msxKiSplit('📯 集まりやすいトレーニング(上位3つ)').t}</small>{(ev.top || []).map((k) => `${msxKit() ? '' : MSX_STAT_ICON[k]}${MSX_STAT_NAME[k]}`).join('・')}</div>
+        <div><small data-ki={msxKiOf('📯')}>{msxKiSplit('📯 得意(集まりやすいのは1番目)').t}</small>{(ev.top || []).map((k) => `${msxKit() ? '' : MSX_STAT_ICON[k]}${MSX_STAT_NAME[k]}`).join('・')}</div>
         {mem ? <div><small data-ki={msxKiOf('💥')}>{msxKiSplit('💥 編成での補正').t}</small>{(mem.top || []).map((k, i) => <React.Fragment key={k}>{i ? '・' : ''}<span className="nw">{`${MSX_STAT_NAME[k]} ${Math.round(mem.bonus[k] || 0)}%`}</span></React.Fragment>)}</div> : null}
         {mem ? <div><small data-ki={msxKiOf('🧩')}>{msxKiSplit('🧩 アシストの基本値').t}</small><span className="nw">親密度 {mem.bond0}</span>・<span className="nw">タッグ +{mem.tag}%</span>・<span className="nw">得意率 +{Math.round((mem.fav || 0) * 100)}%</span></div> : null}
         {mem && mem.startAdd ? <div><small data-ki={msxKiOf('📈')}>{msxKiSplit('📈 初めの能力').t}</small>{MSX_STAT_NAME[mem.startAdd.stat]} +{mem.startAdd.v}</div> : null}

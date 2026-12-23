@@ -431,6 +431,8 @@ const SCENES = [
   } },
   { id: 'battle-classic', area: 'カードバトル', name: 'クラシック(モード選択)', go: battleSystem('systemClassic') },
   { id: 'battle-quick', area: 'カードバトル', name: 'クイックモード(難易度)', go: battleSystem('systemQuick') },
+  // チャレンジの難易度を選ぶ画面(2026-12-22 全画面の一新の見本)
+  { id: 'battle-diff', area: 'カードバトル', name: 'チャレンジ(難易度)', go: async (s) => (await battleSystem('systemClassic')(s)) && pickMode('challenge')(s) },
   { id: 'battle-ranking', area: 'カードバトル', name: 'ランキング', go: then(homeBtn('モンヒロバトル'), [/ランキング$/]) },
   { id: 'battle-hero', area: 'カードバトル', name: '勇者モンを選ぶ', go: heroSelect },
   { id: 'battle-play', area: 'カードバトル', name: 'クラシックの対戦中', go: (s) => startBattle(s, 'systemClassic') },
