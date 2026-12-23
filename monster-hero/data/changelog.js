@@ -35,7 +35,7 @@
 // 迷ったら「公開初日に遊ぶ人がこれを読んで意味が分かるか」で決める。
 const CHANGELOG = [
   {
-    date: "2026-12-23 11:08", type:'update', group:'rhythm', title:'モンヒロビート：HELL のレベルを見直しました', status:'new',
+    date: "2026-12-23 11:08", type:'update', group:'rhythm', title:'HELL のレベルを見直しました', status:'new',
     items:[
       'みなさんが遊んだ記録をもとに、HELL のレベルを実際の手ごたえに近づけました。',
       '同じ手で空中と地上を行き来する曲は高く、ノーツが多くても行き来の少ない曲は低くなっています。',
