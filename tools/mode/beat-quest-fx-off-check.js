@@ -37,7 +37,9 @@ const run = async (br, on) => {
   });
   await page.waitForSelector('[data-beat-quest-boss-intro]', { timeout: 15000 });
   const intro = await page.evaluate(() => { const e = document.querySelector('[data-beat-quest-boss-intro]'); return [getComputedStyle(e).animationName, getComputedStyle(e.querySelector('img')).animationName, getComputedStyle(e, '::before').content].join('|'); });
-  await page.waitForTimeout(on ? 3500 : 1700);
+  await page.waitForTimeout(1700);
+  // 絵の用意を待つ(混んでいる検査機では、決まった秒数だと間に合わず、今までの場面に戻って出る)
+  if (on) await page.waitForFunction(() => BEAT_QUEST_FX_STAGE.ready(BEAT_QUEST_STORE.get().battle), null, { timeout: 30000 });
   const log = [], seen = [];
   for (let k = 0; k < 5 && !(await page.evaluate(() => BEAT_QUEST_STORE.get().battle?.over)); k++) {
     if (k === 4) await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 1 } } }))); // 最後の1手は、とどめの場面を通す
@@ -53,7 +55,7 @@ const run = async (br, on) => {
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
   const br = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const [off, on] = await Promise.all([run(br, false), run(br, true)]);
+  const off = await run(br, false), on = await run(br, true);
   ok('切: 5手とも、演出の部品・札・印が1つも出ない', off.seen.length === 5 && off.seen.every((x) => !x.bqx && x.extra === 0), JSON.stringify(off.seen));
   ok('切: 描く面(WebGL)を作らず、演出の絵を読まない', off.gl === 0 && off.art.length === 0, `${off.gl} ${off.art.join()}`);
   ok('切: ボスの登場は、うすく消えるだけ', off.intro === 'bqpBossOut|none|none', off.intro);

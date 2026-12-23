@@ -68,16 +68,16 @@ const BEAT_QUEST_FX_STAGE = (() => {
   };
 })();
 // ---- 実機で前と新を比べる(デバッグ設定の「技の演出」を入れた端末だけ。印が切・設定なしの人には何も出ず、数えもしない) ----
-//   pick = いまの場面をどちらで出すか。loop = 直前の場面を 前・新 の順にくり返す残り。見た目と数だけで、戦いの計算・記録・保存には触れない
+//   pick = いまの場面をどれで出すか(old = 前 / new = 新 / lite = 新で、見せ場の背景を出さない)。loop = 直前の場面を 前・新・背景なし の順にくり返す残り。見た目と数だけで、戦いの計算・記録・保存には触れない
 const BEAT_QUEST_FX_TRIAL = (() => {
-  const T = { pick: 'new', loop: 0, rows: { new: [], old: [] }, shot: 0 };
+  const T = { pick: 'new', loop: 0, rows: { new: [], old: [], lite: [] }, shot: 0 };
   return {
     get on() { return typeof BATTLE_FX_BOOST_TRIAL !== 'undefined' && BATTLE_FX_BOOST_TRIAL.mode !== ''; }, get pick() { return T.pick; }, get loop() { return T.loop; }, T,
     // 場面が始まる時に1回だけ
-    choose() { const m = this.on ? BATTLE_FX_BOOST_TRIAL.mode : 'new'; T.pick = T.loop > 0 ? (T.loop % 2 ? 'new' : 'old') : m === 'swap' ? (T.shot++ % 2 ? 'old' : 'new') : m === 'old' ? 'old' : 'new'; return T.pick; },
+    choose() { const m = this.on ? BATTLE_FX_BOOST_TRIAL.mode : 'new'; T.pick = T.loop > 0 ? ['lite', 'old', 'new'][T.loop % 3] : m === 'swap' ? (T.shot++ % 2 ? 'old' : 'new') : m === 'old' ? 'old' : 'new'; return T.pick; },
     add(kind, r) { if (r.n > 5) { const L = T.rows[kind]; L.push(r); if (L.length > 40) L.shift(); } },
     sum(kind) { const L = T.rows[kind]; if (!L.length) return null; const t = (k) => L.reduce((a, x) => a + x[k], 0); return { times: L.length, avg: (t('ms') / t('n')).toFixed(1), late: (t('late') / L.length).toFixed(1), max: Math.round(Math.max(...L.map((x) => x.max))) }; },
-    clear() { T.rows = { new: [], old: [] }; },
+    clear() { T.rows = { new: [], old: [], lite: [] }; },
   };
 })();
 // 演奏から戻った時、面と絵の用意ができるまで、結果の場面の背景だけを出して待つ。0.7秒で間に合わなければ、今までの演出で始める
@@ -90,7 +90,7 @@ const BeatQuestFxGate = ({ b, skip = false, children }) => {
   React.useEffect(() => { if (!BEAT_QUEST_FX_TRIAL.on || skip) return undefined; const r = { n: 0, ms: 0, late: 0, max: 0 }; let last = 0, id = 0; const f = (t) => { if (last) { const d = t - last; if (d < 2000) { r.n += 1; r.ms += d; r.max = Math.max(r.max, d); if (d > 34) r.late += 1; } } last = t; id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { cancelAnimationFrame(id); BEAT_QUEST_FX_TRIAL.add(kind, r); }; }, []);
   return <>{under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
 };
-// 数の札。戦いの画面の左上に出す。「4回ずつ」= 直前の場面を 前・新 の順に8回くり返す(戦いは進まない)
+// 数の札。戦いの画面の左上に出す。「4回ずつ」= 直前の場面を 前・新・背景なし の順に12回くり返す(戦いは進まない)。味方の技は、いつも見せ場の形で比べる
 const BeatQuestFxTrialPanel = ({ canLoop, onLoop }) => {
   const [, draw] = React.useState(0), T = BEAT_QUEST_FX_TRIAL;
   React.useEffect(() => { if (!T.on) return undefined; const t = setTimeout(() => draw((v) => v + 1), 60); return () => clearTimeout(t); }, []); // 最後の1回の数が入ってから描き直す
@@ -99,11 +99,12 @@ const BeatQuestFxTrialPanel = ({ canLoop, onLoop }) => {
   const btn = 'min-h-[44px] rounded border border-white/40 px-2';
   return (
     <div data-bq-fx-trial className="absolute left-1 top-[52px] rounded-lg border border-cyan-300/60 bg-black/85 px-2 py-1 text-[11px] font-bold leading-snug text-cyan-100" style={{ zIndex: 59, maxWidth: 'calc(100% - 8px)' }}>
-      {line('old', '前')}{line('new', '新')}
+      {line('old', '前')}{line('new', '新')}{line('lite', '新・背景なし')}
+      <div className="opacity-75">味方の技のあとに押すと、見せ場の背景も比べられます</div>
       {ok ? null : <div className="text-amber-200">この端末の設定では、新しい演出は出ません</div>}
       <div className="mt-1 flex gap-1">
         <button type="button" className={btn} onClick={() => { BATTLE_FX_BOOST_TRIAL.set({ new: 'old', old: 'swap', swap: 'new' }[mode] || 'new'); draw((v) => v + 1); }}>{{ new: '新', old: '前', swap: '交互' }[mode]} ⇄</button>
-        <button type="button" data-bq-fx-loop className={`${btn} bg-cyan-500 text-slate-900 disabled:opacity-40`} disabled={!canLoop} onClick={() => { T.clear(); T.T.loop = 8; onLoop(); }}>4回ずつ比べる</button>
+        <button type="button" data-bq-fx-loop className={`${btn} bg-cyan-500 text-slate-900 disabled:opacity-40`} disabled={!canLoop} onClick={() => { T.clear(); T.T.loop = 12; onLoop(); }}>4回ずつ比べる</button>
         <button type="button" className={btn} onClick={() => { T.clear(); draw((v) => v + 1); }}>消す</button>
       </div>
     </div>
@@ -118,7 +119,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const set = BATTLE_FX_BOOST_ELEM_SETS[kind.act]; if (!r.hasSet('acts') || (set && !r.hasSet(set))) return null;
   const host = root.querySelector('.bqx-host'), cam = root.querySelector('.shake'), shade = root.querySelector('.bqx-shade'), foeImg = root.querySelector('.shake .foe img.art'), hurt = root.querySelector('.bqp-hurt');
   const me = ally ? root.querySelector('.shake .hero') : foeImg, to = ally ? foeImg : hurt; if (!host || !me || !to) return null;
-  const tier = ally ? beatQuestFxTier(rate, big, ko) : all ? 2 : 1, unique = tier === 3, wantCrit = ally && !!crit;
+  const tier = ally ? (BEAT_QUEST_FX_TRIAL.loop > 0 ? 3 : beatQuestFxTier(rate, big, ko)) : all ? 2 : 1, unique = tier === 3, wantCrit = ally && !!crit;
   // 長さは今の場面まで(ふつう2.05秒・とどめ2.85秒)。当たりは今(0.9秒)と同じころまで
   let time = null, T = 0; for (const t of unique ? [1500, 1700, 1900] : [1250, 1450, 1700]) { T = t; time = battleFxBoostActTime({ act: kind.act, skill: kind.skill, unique, crit: wantCrit }, t); if (time) break; } if (!time) return null;
   // 全体攻撃は、力をためてから波が来るまでを見せる(当たりを 0.4秒ほど後ろへ。前の場面の 0.9秒より早いまま)
@@ -147,11 +148,13 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   const jolt = (n) => [0, 1, -0.85, 0.62, -0.42, 0.24, -0.1, 0].map((v, i) => `${(v * n).toFixed(1)}px, ${((i % 2 ? 1 : -1) * v * n * 0.7).toFixed(1)}px`), amp = (ally ? [2, 5, 9, 16][tier] : (wave ? 13 : 9) * (1.15 - 0.75 * rate)) * (ko ? 1.25 : 1);
   // 見せ場: 溜めで属性の色の背景に替わり、当たる所で敵へ大きく寄る → 一瞬止まる → 揺れる。ふつうの技は、揺れと当たりの絵だけ
   if (unique) {
+    // 背景は当たりの前後だけ(ずっと出すと、画面いっぱいの塗り直しが続いて重い)。lite = 端末の比べで、背景の代わりに暗くするだけ
+    const lite = BEAT_QUEST_FX_TRIAL.pick === 'lite', from = Math.max(0, hit - 320), full2 = Math.max(40, hit - 170), last = Math.min(end - 180, ko ? boom + 460 : hit + 420), o = (t) => Math.max(0, Math.min(1, t / end));
     const L = battleFxBoostScene(el, fx, fy, far), field = root.querySelector('.field-bg'); L.back.classList.add('bqx-ko'); shade.after(L.back);
-    const last = ko ? Math.min(end - 260, boom + 700) : Math.min(end - 200, hit + 620);
-    move(L.back, [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: last / end }, { opacity: 0 }], { duration: end });
-    const ray = (r, z2) => `rotate(${r}deg) scale(${(L.z * z2).toFixed(2)})`; move(L.rays, [{ transform: ray(0, 0.6) }, { transform: ray(5, 0.72), offset: hit / end }, { transform: ray(9, 1.02), offset: Math.min(0.97, (hit + 140) / end) }, { transform: ray(15, 1.12) }], { duration: end });
-    if (field) { const hide = setTimeout(() => { field.style.visibility = 'hidden'; }, end * 0.13), show = setTimeout(() => { field.style.visibility = ''; }, last - 20); own.push({ cancel() { clearTimeout(hide); clearTimeout(show); field.style.visibility = ''; } }); } // 隠れている間は塗らない
+    if (lite) { L.back.remove(); move(shade, [{ opacity: 0 }, { opacity: 0, offset: o(from) }, { opacity: 0.6, offset: o(full2) }, { opacity: 0.6, offset: o(last) }, { opacity: 0, offset: o(last + 160) }, { opacity: 0 }], { duration: end }); }
+    else move(L.back, [{ opacity: 0 }, { opacity: 0, offset: o(from) }, { opacity: 1, offset: o(full2) }, { opacity: 1, offset: o(last) }, { opacity: 0, offset: o(last + 160) }, { opacity: 0 }], { duration: end });
+    const ray = (r, z2) => `rotate(${r}deg) scale(${(L.z * z2).toFixed(2)})`; if (!lite) move(L.rays, [{ transform: ray(0, 0.6) }, { transform: ray(5, 0.72), offset: hit / end }, { transform: ray(9, 1.02), offset: Math.min(0.97, (hit + 140) / end) }, { transform: ray(15, 1.12) }], { duration: end });
+    if (field && !lite) { const hide = setTimeout(() => { field.style.visibility = 'hidden'; }, full2 + 20), show = setTimeout(() => { field.style.visibility = ''; }, last - 20); own.push({ cancel() { clearTimeout(hide); clearTimeout(show); field.style.visibility = ''; } }); } // 隠れている間は塗らない
     cam.style.transformOrigin = `${fx}% ${fy}%`; const z = ko ? 1.42 : 1.3, F = [[0, 1], [hit - 150, 1.07], [hit, z], [hit + 90, z]], J = jolt(amp); J.forEach((p, i) => F.push([hit + 90 + i * 34, z - 0.02 * i, p]));
     if (ko) { F.push([boom, 1.5]); J.forEach((p, i) => F.push([boom + 20 + i * 38, 1.3 - 0.03 * i, p])); } F.push([Math.min(end - 40, (ko ? boom + 640 : hit + 640)), 1]); F.push([end, 1]);
     move(cam, F.map(([t, v, p]) => ({ offset: Math.max(0, Math.min(1, t / end)), transform: `translate(${p || '0px, 0px'}) scale(${v.toFixed(3)})`, easing: t === hit - 150 ? 'cubic-bezier(.6,0,.9,.6)' : 'ease-out' })), { duration: end });
