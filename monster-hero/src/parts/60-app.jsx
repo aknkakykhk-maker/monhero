@@ -27417,13 +27417,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           title={<span style={{color:mode.color,...JA_LABEL_STYLE}}>{jaWrap(`${mode.label}とは？`)}</span>}>
           {mode.tagline&&<p className="text-[11px] font-bold leading-relaxed text-slate-400 text-center" style={JA_LABEL_STYLE}>{jaWrap(mode.tagline)}</p>}
           <ol className="mt-2">
-            {homeRefreshOn()?mode.points.map(([mark,title,text])=><RefreshRulePoint key={title} mark={mark} title={title} text={text}/>):mode.points.map(([,title,text])=>(
+            {homeRefreshOn()?mode.points.map(([mark,title,text])=><RefreshRulePoint key={title} mark={mark} title={title} text={text}/>):<>{mode.points.map(([,title,text])=>(
               <li key={title} data-battle-rule-point className="border-t border-white/10 py-3 first:border-t-0">
                 <div className="flex items-center gap-2 text-[13px] font-black leading-snug" style={{color:mode.color,...JA_LABEL_STYLE}}>
                   <span aria-hidden="true" className="h-4 w-1 shrink-0 rounded-full" style={{backgroundColor:mode.color}}/>{jaWrap(title)}</div>
                 <p className="mt-1 text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{jaWrap(text)}</p>
               </li>
-            ))}
+            ))}</>}
           </ol>
         </ModalSheet>);})()}
       {gameState==='UPGRADE_SKILL'&&(
