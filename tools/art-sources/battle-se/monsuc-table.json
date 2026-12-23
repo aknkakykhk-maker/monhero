@@ -379,7 +379,7 @@
   "ライジングレイヴ": {
    "go": [],
    "land": [
-    ["launch","v-rave-hit-1",0,0],
+    ["hit","v-rave-hit-1",0,0],
     ["dash","v-rave-dash-{m}",0,0],
     ["heel","v-rave-hit-6",0,0],
     ["crash","v-rave-crash",0,0]
@@ -1313,7 +1313,7 @@
   "投げ飛ばし": {
    "go": [],
    "land": [
-    ["grab","v-nage-grab",0,0],
+    ["hit","v-nage-grab",0,0],
     ["swing","v-nage-swing-{n}",0,-2],
     ["release","v-nage-release",0,-4],
     ["crash","v-nage-crash",0,3],
@@ -2630,7 +2630,7 @@
   "フォルターブリッツ": {
    "go": [],
    "land": [
-    ["clamp","v-folter-hit-1",0,1],
+    ["hit","v-folter-hit-1",0,1],
     ["lift","v-folter-lift",0,-1],
     ["shock","v-folter-shock-{m}",0,0],
     ["drop","v-folter-drop",0,-2],

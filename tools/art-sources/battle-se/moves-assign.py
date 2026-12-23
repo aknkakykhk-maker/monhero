@@ -1,4 +1,5 @@
 # 1技ずつ作り込んだ技の行を monsuc-table.json へ入れる(monsuc-assign.py → monsuc-2-assign.py → これ、の順)。瞬間の時刻は moves-marks.json
+#   当たった瞬間の音は、marks に同じ時刻の名前があっても必ず hit(部品の検査がそれを見る)
 #   {m} は音が1〜3の3本そろっている時だけ。2本なら {n}
 #   行 = [合わせる所, 音, ずらすms, 大きさdB]。合わせる所は hit・multi・mid・last のほか、marks の名前(絵の側のファイルに書いてある物。pull-moves.py で読む)。go = 外れ・ガードでも鳴る / land = 当たった時だけ
 import json,re,os
@@ -55,7 +56,7 @@ ROWS={
 'pixie/ヒールレイド':([('fly','v-heel-fly',-3),('raise','v-heel-raise',-2),('drop','v-heel-drop',-4)],[('hit','v-heel-hit',1),('bounce','v-c-fall-3',-6)]),
 'pixie/バン':([('aim','v-ban-aim',1),('trigger','v-ban-shot',-2)],[('hit','v-ban-hit',1),('roll1','v-c-fall-3',-6),('roll2','v-c-fall-1',-8),('blow','v-ban-blow',0)]),
 'pixie/ギガレイ':([('fly','v-heel-fly',-5),('charge','v-giga-charge',-3),('fire','v-giga-fire',-5),('erupt','v-giga-erupt-{n}',-4)],[('multi','v-giga-hit-{m}',-1),('fall','v-c-fall-2',-4)]),
-'pixie/投げ飛ばし':([],[('grab','v-nage-grab',0),('swing','v-nage-swing-{n}',-2),('release','v-nage-release',-4),('crash','v-nage-crash',3),('bounce','v-c-fall-3',-7)]),
+'pixie/投げ飛ばし':([],[('hit','v-nage-grab',0),('swing','v-nage-swing-{n}',-2),('release','v-nage-release',-4),('crash','v-nage-crash',3),('bounce','v-c-fall-3',-7)]),
 'pixie/ギガサンダー':([('clouds','v-gigathunder-clouds',-3),('near','v-gigathunder-step-1',-4),('half','v-gigathunder-step-2',-4),('close','v-gigathunder-step-3',-4)],[('hit','v-gigathunder-hit-1',1),('last','v-gigathunder-hit-2',-2),('pillar','v-gigathunder-pillar',-6),('fall','v-c-fall-2',-5)]),
 'pixie/ビッグバン':([('born','v-bigbang-born',1),('push','v-bigbang-push',-1),('shrink','v-bigbang-shrink',-4)],[('hit','v-bigbang-hit',1),('fall','v-c-fall-4',-5)]),
 'pixie/ギガライトニング':([('fly','v-gigalight-fly',-4),('spear','v-gigalight-spear',-2),('throw','v-gigalight-throw',-4)],[('mid','v-gigalight-hit-{m}',-3),('last','v-gigalight-hit-4',-1),('fall','v-c-fall-4',-5)]),
@@ -88,9 +89,9 @@ ROWS={
 'zan/ソニックナイフ':([('draw','v-knife-draw',-1),('swing','v-knife-swing',-3)],[('mid','v-knife-hit-1',-1),('last','v-knife-hit-2',1)]),
 'zan/スタナーブリッツ':([('charge','v-stunner-charge',-1),('throw','v-stunner-throw',-3)],[('hit','v-stunner-hit',1),('bind','v-stunner-bind',-4),('thump','v-c-fall-2',-4)]),
 'zan/ダブルサマー':([('crouch','v-summer-crouch',-1),('flip','v-summer-flip-{n}',-3)],[('mid','v-summer-hit-1',0),('last','v-summer-hit-2',1),('land','v-c-paws',-3),('fall','v-c-fall-1',-4)]),
-'zan/フォルターブリッツ':([],[('clamp','v-folter-hit-1',1),('lift','v-folter-lift',-1),('shock','v-folter-shock-{m}',0),('drop','v-folter-drop',-2),('thump','v-c-fall-1',-4)]),
+'zan/フォルターブリッツ':([],[('hit','v-folter-hit-1',1),('lift','v-folter-lift',-1),('shock','v-folter-shock-{m}',0),('drop','v-folter-drop',-2),('thump','v-c-fall-1',-4)]),
 'zan/メテオドライブ':([('jump','v-meteor-jump',-4),('gleam','v-meteor-gleam',0),('dive','v-meteor-dive',-5)],[('hit','v-meteor-hit',1),('skid','v-meteor-skid',-4)]),
-'zan/ライジングレイヴ':([],[('launch','v-rave-hit-1',0),('dash','v-rave-dash-{m}',0),('heel','v-rave-hit-6',0),('crash','v-rave-crash',0)]),
+'zan/ライジングレイヴ':([],[('hit','v-rave-hit-1',0),('dash','v-rave-dash-{m}',0),('heel','v-rave-hit-6',0),('crash','v-rave-crash',0)]),
 'zan/アサルトレイド':([('ready','v-assault-ready',-1),('dash','v-assault-dash',-4)],[('hit','v-assault-hit-1',0),('brake','v-assault-brake',-2),('flick','v-assault-flick',-3),('cuts','v-assault-cut-{m}',0),('last','v-assault-hit-5',1),('fall','v-c-fall-1',-6)]),
 'zan/ダークホウスト':([('stab','v-dark-stab',-3),('petals','v-dark-petal-{m}',-3)],[('mid','v-dark-hit-1',0),('last','v-dark-hit-2',1),('fall','v-c-fall-2',-5)]),
 'zan/アクシズバレット':([('ring','v-axis-ring',-1),('aim','v-axis-aim',-1),('shots','v-axis-shot-{m}',-5)],[('mid','v-axis-hit-{m}',0),('last','v-axis-hit-6',1),('final','v-axis-final',-3),('fall','v-c-fall-4',-5)]),
