@@ -117,6 +117,12 @@ async function shootSize(size, server) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
     });
   }
+  // SHOT_LS=<鍵=値,鍵=値> … この端末だけの印(デバッグ設定の「新しいホームを見る」など)を入れて撮る。ボットのまっさらなブラウザの中だけ
+  //   例: SHOT_LS=mh_home_refresh_preview_proto=1 で、公開前の新しい見た目を撮る
+  if (process.env.SHOT_LS) {
+    await s.page.addInitScript((pairs) => { try { pairs.forEach(([k, v]) => localStorage.setItem(k, v)); } catch (e) {} },
+      process.env.SHOT_LS.split(',').map((x) => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; }));
+  }
   const errs = [];
   s.page.on('pageerror', (e) => errs.push({ kind: 'JSエラー', text: String((e && e.message) || e) }));
   s.page.on('console', (m) => { if (m.type() === 'error' && !IGNORE_CONSOLE.test(m.text())) errs.push({ kind: 'コンソールエラー', text: m.text() }); });

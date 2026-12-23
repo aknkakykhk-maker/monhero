@@ -409,6 +409,7 @@ const CardCupDetail = ({ v, now, mine, selfId, profile, onChanged, onReloadMine 
 // onPlayLive(match) … リアルタイム杯の自分の試合を戦う(84 が対戦の画面を開く・④)
 // getAdapters … ごほうび・参加費の持ち物を足し引きする口(84 の cupAdapters。99-card-cup-prize)
 const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange = null, onOpenReplay = null, onPlayLive = null, getAdapters = null }) => {
+  useRefreshCardTint();
   const [tab, setTab] = useState('list');
   const [list, setList] = useState(undefined);
   const [done, setDone] = useState([]); // 終わった公開の杯(終わって30日まで。2026-10-31 社長 案A)
@@ -469,7 +470,7 @@ const CardCup = ({ onBack, onOpenRegister = null, initialCup = null, onCupChange
     <div role="tablist" className="grid grid-cols-4 gap-1.5">
       {tabs.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} data-card-cup-tab={k} onClick={() => { Audio_.fgSe.tap(); setTab(k); setMsg(''); }} className={`min-h-[44px] whitespace-nowrap rounded-xl px-1 text-[11px] font-black ${tab === k ? 'bg-amber-400 text-slate-950' : 'border border-white/10 bg-slate-900 text-slate-400'}`}>{label}</button>)}
     </div>
-    {tab === 'list' && (list.length ? list.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>) : <ScreenEmpty emoji="🏆" lines={['いま募集中の個人杯はありません', '「開く」から自分で開けます']}/>)}
+    {tab === 'list' && (list.length ? list.map((c) => <CardCupRow key={c.id} c={c} now={now} onOpen={setCupId}/>) : homeRefreshOn() ? <RefreshCupEmpty onCreate={() => { Audio_.fgSe.tap(); setTab('create'); setMsg(''); }} onCode={() => { Audio_.fgSe.tap(); setTab('code'); setMsg(''); }}/> : <ScreenEmpty emoji={refreshGEmpty('cup', '🏆')} lines={['いま募集中の個人杯はありません', '「開く」から自分で開けます']}/>)}
     {tab === 'list' && done.length > 0 && (
       <div data-card-cup-done className="space-y-2">
         <b className="block px-1 pt-1 text-[13px] font-black text-amber-200">終わった杯(30日まで結果と見返しが見られます)</b>

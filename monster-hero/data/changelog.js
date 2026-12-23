@@ -100,6 +100,15 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-23 03:51", type:'update', group:'other', title:'読み込みに失敗した画面から、ボタンでやり直せるようになりました', status:'new',
+    items:[
+      'ゲームを開いたときに「読み込みに失敗しました」と出たら、下の「もう1度読み込む」を押すとやり直せます。',
+      '電波が届いていないときは「まだつながりません」と出ます。電波の良い所で、もう1度押してください。',
+      'データの一部が届かなかったときにも、同じ画面が出るようになりました。',
+      'やり直しても、セーブデータは変わりません。',
+    ],
+  },
+  {
     date: "2026-12-23 00:58", seenAliases:['update-18dp5ay'], type:'update', group:'rhythm', title:'モンヒロビートで、助手がお祝いの声をかけてくれるようになりました', status:'new', helpId:'rhythm-score-rank',
     items:[
       'FULL COMBO・ALL EXCELLENT・ALL MARVELOUS で終えると、選んでいる助手の声が流れます。',

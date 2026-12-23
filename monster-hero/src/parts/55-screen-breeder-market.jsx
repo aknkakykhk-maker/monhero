@@ -207,10 +207,13 @@ function BreederMarketScreen({
     const tight=section==='card'||section==='event';
     // ビートP交換所に「家具」が加わって8つになり、1行だと右端が「強化素杉」のように切れて見えた(2026-11-08 窓口)。2段に並べて、全部の名前が見えるようにする
     //   6つでも幅375で右端が切れたので、6つは3列・7つ以上は4列の2段にする
-    if(section==='event'&&items.length>=6) return <div role="tablist" data-market-tabs-grid={section} className={`mb-2 grid w-full min-w-0 max-w-full shrink-0 gap-1 ${items.length<=6?'grid-cols-3':'grid-cols-4'}`}>
+    // 新しい見た目(公開の印の内側): 印を付けて小さくし、縦は6列の2段に(総点検22位。見た目は 42-refresh-f.jsx の refreshBeatShopCss)
+    const shopRfb=section==='event'&&homeRefreshOn();
+    if(section==='event'&&items.length>=6) return <div role="tablist" data-market-tabs-grid={section} data-rbt-shop={shopRfb?'1':undefined} className={`mb-2 grid w-full min-w-0 max-w-full shrink-0 gap-1 ${items.length<=6?'grid-cols-3':'grid-cols-4'}`}>
+      {shopRfb&&<style>{refreshBeatShopCss()}</style>}
       {items.map(tab=>{const on=tab.id===value;return <button key={tab.id} type="button" role="tab" aria-selected={on} onClick={()=>selectSectionTab(section,tab.id)}
         className={`mh-tab relative min-h-[40px] min-w-0 rounded-xl px-0 text-[10.5px] font-black leading-tight whitespace-nowrap active:scale-95 ${on?'text-white':'border border-white/10 bg-slate-900 text-slate-400'}`}
-        style={on?{background:tab.color}:undefined}>{tab.label}</button>;})}
+        style={on?{background:tab.color}:undefined}>{shopRfb&&<RefreshBeatShopMark id={tab.id}/>}{tab.label}</button>;})}
     </div>;
     if(!scroll||items.length<(tight?5:6)) return <ScreenTabs value={value} onChange={(key)=>selectSectionTab(section,key)} items={items}/>;
     return <div role="tablist" data-market-tabs-scroll={section} className={`mb-2 flex shrink-0 overflow-x-auto pb-0.5 ${tight?'gap-1.5':'gap-2'}`}>
@@ -231,7 +234,14 @@ function BreederMarketScreen({
     : currency==='beatPoint' ? safeEventPoints : currency==='cardPoint' ? (cardShop ? cardShop.point : 0) : currency==='breederPoint' ? breederPoints : gold;
   const busy = purchaseProcessing || sheetPending;
 
-  const openSheet = (next) => { setSheetQuantity(1); setSheet(next); };
+  const openSheet = (next) => {
+    setSheetQuantity(1); setSheet(next);
+    // 買えた瞬間の音を、確かめている間に先に読む。円盤石は祭壇の演出の音(43-rite-fx.jsx・ギシキくん)
+    if(typeof rewardFxOn!=='function'||!rewardFxOn()) return;
+    if(!next.rebirth) rewardFxWarm('buy');
+    else if(typeof riteWarmSounds === 'function') riteWarmSounds('MASU_REGENERATION');
+    else rewardFxWarm('special');
+  };
   const closeSheet = () => { if(!sheetPending) setSheet(null); };
   // 「買う」を素早く2回押しても1回だけ通す。state(sheetPending)は次の描画まで変わらないので、
   // 同じ描画のうちに来た2回目は ref で止める(二重に引かれる・二重にもらえるのを防ぐ。まとめ買いで1回の額が大きくなったため)
@@ -245,6 +255,8 @@ function BreederMarketScreen({
       if(result===true||result?.ok){
         // 円盤石なら、買えたあとに「円盤石から再生」を出す(円盤石は1体1回なので、その子を初めて手に入れたときだけ)
         if(sheet.rebirth&&ALL_PLAYER_MONSTERS[sheet.rebirth.monsterId]) setRebirth(sheet.rebirth);
+        // ほかの品は、買えた物と数を石の札で出す(保存が済んだあとだけ。押せばすぐ消える)
+        else if(typeof rewardFxBought==='function') rewardFxBought(sheet,count);
         // 割引き中の品を買えたら、今日の1割引きは使用済み(買えたときだけ。買えなかったら残る)
         if(sheet.item&&sheet.item.perk){ await assistantMarketPerkMarkUsed(); setPerkTick(n=>n+1); }
         setSheet(null);
@@ -330,7 +342,7 @@ function BreederMarketScreen({
           <div data-market-balances data-market-event-balance-line className="mb-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 pl-3 pr-1">
             <span data-market-balance="beatPoint" className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap">
               <span className="text-[11px] font-bold text-slate-400">{MARKET_CURRENCY_META.beatPoint.have}</span>
-              <span aria-hidden="true" className="text-[13px]">{MARKET_CURRENCY_META.beatPoint.emoji}</span>
+              {homeRefreshOn()?<MarketCoin c="beatPoint" size={18}/>:<span aria-hidden="true" className="text-[13px]">{MARKET_CURRENCY_META.beatPoint.emoji}</span>}
               <b className="text-[16px] font-black tabular-nums text-violet-100">{safeEventPoints.toLocaleString()}</b>
             </span>
             {typeof BubbleFoldButton==='function'&&<BubbleFoldButton open={!eventBubbleCollapsed} onToggle={()=>setEventBubbleCollapsed(!eventBubbleCollapsed)} size="sm" data-bubble-collapse={eventBubbleCollapsed?undefined:''}/>}
@@ -355,9 +367,9 @@ function BreederMarketScreen({
     :[{currency:'beatPoint',value:safeEventPoints}]}/> : null;
 
   return (
-    <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+    <div data-mh-screen data-card-shop-page={marketSection==='card'?'':undefined} className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
-        icon={marketSection?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
+        icon={marketSection&&!homeRefreshOn()?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
       {marketSection!=='event'&&assistantBubbleEl}
 
       {/* マーケットの入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は絵文字 + 名前 + 説明 + 所持 + 「›」の同じ札が4つと、
@@ -375,11 +387,19 @@ function BreederMarketScreen({
           {key:'event',label:'ビートP交換所',short:'ビートP',sub:`所持 ${compactCount(safeEventPoints)}`},
           ...(cardShop?[{key:'card',label:'MFバトルカード',short:'MFバトルカード',sub:`ビートP ${compactCount(cardShop.point)}`}]:[]),
         ];
-        const tile=(x,shape,pic=null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
-        return <div data-market-top className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
+        // 新しい見た目では、板にその店の品物を並べる(絵は今ある品物の絵のうち、128〜192px の軽い物。無い店は決まった印)
+        const wares=(list,cls='')=><span className="mhr-shop">{list.filter(Boolean).map((src,i)=><img key={i} src={src} className={cls||undefined} alt="" draggable={false}/>)}</span>;
+        const waresOf={
+          breeder:()=>wares(['images/breeder-icons/mua.png','images/breeder-icons/dra.png'],'round'),
+          exchange:()=><span className="mhr-shop" data-mark><GameMark id="shine" size={34}/><GameMark id="crown" size={34}/></span>,
+          event:()=>wares(['images/song-art-thumbs/almagest.jpg','images/song-art-thumbs/altar-world-tree.jpg'],'jacket'),
+          card:()=>wares(['images/home-refresh/home/card-back.webp','images/card-battle/packs/p1-thumb.webp'],'card'),
+        };
+        const tile=(x,shape,pic=homeRefreshOn()&&waresOf[x.key]?waresOf[x.key]():null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
+        return <div data-market-top data-shops={shops.length} className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
           <div data-market-top-list>
             <PlaceRow cols={1}>
-              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
+              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',homeRefreshOn()?wares([ARK_DISC_ICON,MITARASHI_DISC_ICON,IBLIS_DISC_ICON]):<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
             </PlaceRow>
             <PlaceRow cols={shops.length<=3?shops.length:2}>{shops.map(x=>tile(x,'small'))}</PlaceRow>
           </div>
@@ -414,7 +434,7 @@ function BreederMarketScreen({
       {marketSection==='exchange'&&<>
         {renderSectionTabs('exchange')}
         <div className={SCREEN_LIST_CLASS}>
-        <div className={MARKET_GRID_CLASS}>
+        <div data-market-exchange-list className={MARKET_GRID_CLASS}>
           {exchangeTab==='psyche'&&itemExchangeItems.map(item=>renderMarketItem(item))}
           {exchangeTab==='proof'&&soulRankRespecItem&&renderMarketItem(soulRankRespecItem,{showBase:false,showHeroProofExchange:true})}
           {exchangeTab==='proof'&&(()=>{const shardExchange={...HERO_PROOF_ITEM, type:'item', currency:'heroProofShard', cost:HERO_PROOF_SHARD_PER_PROOF};return <MarketProductCard
@@ -427,6 +447,12 @@ function BreederMarketScreen({
             middle={ownedMiddle(proofHave, HERO_PROOF_ITEM)}
           />;})()}
         </div>
+        {homeRefreshOn()&&(exchangeTab==='psyche'?itemExchangeItems:[soulRankRespecItem,HERO_PROOF_ITEM]).filter(x=>x&&x.desc).slice(0,2).map(x=><p key={x.id} className="mhrc-use mt-2.5"><b>{x.name}</b><span>{helpWrap(x.desc)}</span></p>)}
+        {/* 品が1〜2個で下が空くので、もう片方の交換で手に入る物を案内する(新しい見た目だけ) */}
+        {homeRefreshOn()&&<button type="button" data-market-exchange-more onClick={()=>selectSectionTab('exchange',exchangeTab==='psyche'?'proof':'psyche')}>
+          <ItemSeal id={exchangeTab==='psyche'?HERO_PROOF_ITEM.id:(itemExchangeItems[0]?.id||HERO_PROOF_ITEM.id)} className="is-row"/>
+          <span><b>{exchangeTab==='psyche'?'勇者の証でも交換できます':'プシュケーでも交換できます'}</b><small>{exchangeTab==='psyche'?[soulRankRespecItem?.name,HERO_PROOF_ITEM.name].filter(Boolean).join('・'):itemExchangeItems.map(x=>x.name).slice(0,3).join('・')}</small></span>
+        </button>}
         </div>
       </>}
 
@@ -503,7 +529,7 @@ function BreederMarketScreen({
         {/* ビートPアップキャンペーン中の知らせ(2026-09-28)。開いたときの時刻で数え直す。
             品物の一覧の先頭に置く(上の固まった所に置くと、320×568 で品物が1段の半分しか見えなかった。2026-10-26 ダメダシくん) */}
         {(()=>{const campaign=typeof rhythmEventPointCampaignAt==='function'&&!rhythmLimitedEventAt(Date.now())?rhythmEventPointCampaignAt(Date.now()):null;
-          return campaign?<MarketNotice tone="info" data-event-point-campaign>{jaWrap(`🎟️ ${campaign.name}中：公開曲のビートPが${campaign.boost}倍${Number(campaign.targetBoost)>0?`(イベント曲は${campaign.targetBoost}倍)`:''}${Number(campaign.loopBoost)>0?`・演奏のクイック周回も${campaign.loopBoost}倍`:''}（${rhythmEventJstText(Date.parse(campaign.displayEndAt||campaign.endAt))}まで）`)}</MarketNotice>:null;})()}
+          return campaign?<MarketNotice tone="info" data-event-point-campaign>{homeRefreshOn()?<><GameMark id="beat" size={15} className="mr-1 inline-block align-[-3px]"/>{jaWrap(`${campaign.name}中：公開曲のビートPが${campaign.boost}倍${Number(campaign.targetBoost)>0?`(イベント曲は${campaign.targetBoost}倍)`:''}${Number(campaign.loopBoost)>0?`・演奏のクイック周回も${campaign.loopBoost}倍`:''}`)}<span className="inline-block whitespace-nowrap">{`（${rhythmEventJstText(Date.parse(campaign.displayEndAt||campaign.endAt))}まで）`}</span></>:jaWrap(`🎟️ ${campaign.name}中：公開曲のビートPが${campaign.boost}倍${Number(campaign.targetBoost)>0?`(イベント曲は${campaign.targetBoost}倍)`:''}${Number(campaign.loopBoost)>0?`・演奏のクイック周回も${campaign.loopBoost}倍`:''}（${rhythmEventJstText(Date.parse(campaign.displayEndAt||campaign.endAt))}まで）`)}</MarketNotice>:null;})()}
         {/* レジェンドブリーダー優待パスの手紙(2026-11-05)。Lv1000に届いていて、まだお話を見ていない人だけ。押すとお話が流れ、見たら優待パス還元になる */}
         {legendPassLetterAvailable&&typeof onReadLegendPassLetter==='function'&&(eventTab==='item'||eventTab==='material')&&
           <button type="button" data-legend-pass-letter onClick={onReadLegendPassLetter}

@@ -292,7 +292,7 @@ function RhythmSongShopList({ points = 0, busy = false, disabled = false, openSh
             : <button type="button" data-rhythm-song-buy={song.songId} onClick={() => openSheet({ item, confirm: () => (onExchange ? onExchange(offer, 1) : false) })} disabled={!canBuy}
               aria-label={`${item.name}を${price}ビートPで交換`}
               className={`mh-button mh-button-primary flex min-h-[44px] w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 text-[11px] font-black ${canBuy ? 'bg-violet-500 text-white active:scale-95' : 'bg-slate-800 text-slate-500'}`}>
-              <span aria-hidden="true">🎟️</span><span>{price.toLocaleString()}</span>
+              <MarketCoin c="beatPoint" emoji="🎟️"/><span>{price.toLocaleString()}</span>
             </button>}
         </div>
         </div>

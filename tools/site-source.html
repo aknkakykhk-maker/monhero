@@ -25,6 +25,35 @@
 window.__mhErr = function(msg){ try{ console.error(msg); }catch(_){} };
 window.addEventListener('error', function(ev){ window.__mhErr('[error] ' + (ev.message||'') + ' @ ' + (ev.filename||'') + ':' + (ev.lineno||'')); });
 window.addEventListener('unhandledrejection', function(ev){ window.__mhErr('[promise] ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason)); });
+// 起動で読む JS・CSS が届かなかったとき、1つにつき1回だけ取り直す。それでも届かなければ missed に控え、
+// 下の読み込み処理が本体を始めずに「読み込みに失敗しました」を出す(中身が欠けたまま進ませない・2026-12-23)。
+// ・見るのは届かなかったという知らせ(error)だけ。時間では打ち切らないので、遅い回線を失敗と間違えない
+// ・JS は読む順番が大事なので、同じ場所へ document.write で入れ直す(次の JS はその後に読まれる)
+// ・closed … 起動の JS を読み終えた印。本体(game-system.compiled.js)の取り直しは loadGame がする
+window.__mhBootFiles = { missed: [], closed: false, css: null };
+window.addEventListener('error', function(ev){
+  var t = ev.target, B = window.__mhBootFiles, url, again;
+  if (!t || !t.tagName) return;
+  if (t.tagName === 'LINK' && t.rel === 'stylesheet' && /^tailwind\.css/.test(t.getAttribute('href') || '')) url = t.getAttribute('href');
+  // 自分の起動ファイル(vendor/・data/)だけを見る。拡張機能やアプリ内ブラウザが足した JS は、読む順番と関係ない時に失敗が届き、
+  // そこで document.write するとページ全体が消える
+  else if (t.tagName === 'SCRIPT' && !B.closed && /^(vendor|data)\//.test(t.getAttribute('src') || '')) url = t.getAttribute('src');
+  if (!url) return;
+  if (/[?&]retry=/.test(url)) { if (t.tagName === 'LINK') { B.missed.push(url); if (B.css) B.css(); } return; }
+  // JS は先に「欠けた」と控え、取り直した物が届いたときだけ消す(入れ直しが効かない端末でも、欠けたまま進まない)
+  if (t.tagName === 'SCRIPT') B.missed.push(url);
+  try {
+    again = t.cloneNode(false);
+    url += (url.indexOf('?') < 0 ? '?' : '&') + 'retry=' + Date.now();
+    if (t.tagName === 'LINK') { again.href = url; t.parentNode.insertBefore(again, t.nextSibling); }
+    else { again.setAttribute('src', url); document.write(again.outerHTML); }
+  } catch (e) { if (t.tagName === 'LINK') B.missed.push(url); }
+}, true);
+document.addEventListener('load', function(ev){
+  var t = ev.target, B = window.__mhBootFiles, m, i;
+  if (!t || t.tagName !== 'SCRIPT' || !(m = /^(.*)[?&]retry=\d+$/.exec(t.getAttribute('src') || ''))) return;
+  i = B.missed.indexOf(m[1]); if (i >= 0) B.missed.splice(i, 1);
+}, true);
 </script>
 <script>
 // 起動時のダウンロードの進み具合を1か所で持つ。
@@ -3198,10 +3227,52 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   // 2回とも失敗した場合だけエラーを表示する。
   var GAME_BUILD = window.__mhGameBuild;
   var attempts = 0;
-  function showLoadError(){
-    window.__mhErr && window.__mhErr('game-system.compiled.js load failed after retry');
+  function showLoadError(what){
+    window.__mhErr && window.__mhErr((what || 'game-system.compiled.js') + ' load failed after retry');
     var l = document.getElementById('loading');
     if (l) l.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f88;padding:16px;text-align:center;font-weight:900">読み込みに失敗しました<br>通信環境を確認して再読み込みしてください</div>';
+    // ここから下が動かなくても、上の案内は必ず出たままにする
+    try { if (l) addRetryButton(l.firstChild); } catch (e) {}
+  }
+  // 「もう1度読み込む」(2026-12-23)。ホーム画面から開いた端末には再読み込みのボタンが無く、案内だけでは戻れなかった。
+  // 電波が無いまま開き直すと、ブラウザの「つながりません」の画面になってこのボタンごと消える。
+  // なので先に index.html が取れるかを確かめ、取れたときだけ開き直す(取れなければこの画面のまま、また押せる)。保存データには触れない
+  function addRetryButton(box){
+    var say = document.createElement('div'), btn = document.createElement('button'), note = document.createElement('div');
+    while (box.firstChild) say.appendChild(box.firstChild);
+    // 幅の狭い画面で「くださ/い」のように言葉の途中で折れないよう、最後のひとまとまりを1つにする(字は同じ)
+    say.innerHTML = say.innerHTML.replace('再読み込みしてください', '<span style="display:inline-block">$&</span>');
+    box.style.flexDirection = 'column';
+    btn.type = 'button';
+    btn.className = 'mhg-plate';
+    btn.setAttribute('data-boot-retry', '');
+    btn.style.cssText = 'width:240px;margin-top:20px';
+    btn.textContent = 'もう1度読み込む';
+    note.setAttribute('role', 'status');
+    // 2行ぶんの高さを先に取り、字が出てもボタンが動かないようにする
+    note.style.cssText = 'min-height:40px;margin-top:10px;color:#cbd5f5;font-size:13px;line-height:20px';
+    btn.onclick = function(){
+      if (btn.disabled) return;
+      var over = false, timer = 0;
+      var stop = function(){
+        if (over) return; over = true; clearTimeout(timer);
+        btn.disabled = false;
+        note.innerHTML = 'まだつながりません<br>電波の良い所で、もう1度押してください';
+      };
+      var go = function(){
+        if (over) return; over = true; clearTimeout(timer);
+        setTimeout(function(){ btn.disabled = false; note.textContent = ''; }, 15000); // 開き直せなかったときも、また押せる
+        window.location.reload();
+      };
+      btn.disabled = true;
+      note.textContent = 'つながるか確かめています';
+      if (typeof fetch !== 'function') { go(); return; }
+      timer = setTimeout(stop, 15000);
+      try {
+        fetch(window.location.href, { cache: 'reload' }).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(go, stop);
+      } catch (e) { stop(); }
+    };
+    box.appendChild(say); box.appendChild(btn); box.appendChild(note);
   }
   // 事前ダウンロードの置き場(mh-code-v1・sw.js)にためた本体が壊れていたとき、その本体を置き場から消す。
   // 消さないと、版が変わるまで毎回「壊れた物を読む → 取り直す」になる。取り直し(&retry=)は SW が素通しするので、消し終わるのを待たない
@@ -3219,6 +3290,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     } catch (e) {}
   }
   function loadGame(){
+    // 起動のファイルが1つでも欠けていたら、本体を始めない(中身が欠けたまま進ませない)
+    if (window.__mhBootFiles.missed.length) { showLoadError(window.__mhBootFiles.missed.join(' ')); return; }
     attempts++;
     try { window.__mhBootStartGame(); } catch (e) {}
     window.__mhBoot.say('ゲーム本体を読み込み中');
@@ -3238,6 +3311,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
         if (attempts < 2) loadGame(); else showLoadError();
         return;
       }
+      // 本体が途中で止まったとき(最後の行まで動くと __mhHideStaticLoading ができる)。名前だけは先にできるので、上の確かめでは見つからない。
+      // 同じ本体は2回動かせないので、取り直さずに案内を出す
+      if (typeof window.__mhHideStaticLoading !== 'function') { showLoadError('game-system.compiled.js (stopped)'); return; }
       window.__mhBoot.done('game-system.compiled.js', 'ゲーム本体を組み立て中');
     };
     script.onerror = function(){
@@ -3248,12 +3324,18 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     document.body.appendChild(script);
   }
   // 見た目のCSS(tailwind.css)は起動画面を止めないよう media="print" で読み始めている(2026-12-10 r1210-002)。
-  // 本体が画面を描く前に、CSS が届いていることを確かめる(届かない・失敗したときも 10 秒で進める)
+  // 本体が画面を描く前に、CSS が届いていることを確かめる(遅いだけのときは 10 秒で進める。後から届いた時点で効く)
+  window.__mhBootFiles.closed = true;
   (function whenStyled(go){
-    var l = document.querySelector('link[rel="stylesheet"][href^="tailwind.css"]'), went = false;
-    var fin = function(){ if (went) return; went = true; if (l) l.media = 'all'; go(); };
-    if (!l || l.media !== 'print') { fin(); return; }
-    l.addEventListener('load', fin); l.addEventListener('error', fin); setTimeout(fin, 10000);
+    var went = false;
+    var fin = function(){ if (went) return; went = true; go(); };
+    var links = document.querySelectorAll('link[rel="stylesheet"][href^="tailwind.css"]'), i;
+    // 届くと、link の onload が media を all に替える
+    for (i = 0; i < links.length; i++) if (links[i].media !== 'print') { fin(); return; }
+    if (!links.length || window.__mhBootFiles.missed.length) { fin(); return; }
+    window.__mhBootFiles.css = fin; // 取り直しても届かなかった
+    document.addEventListener('load', function(ev){ if (ev.target && ev.target.tagName === 'LINK' && /^tailwind\.css/.test(ev.target.getAttribute('href') || '')) fin(); }, true);
+    setTimeout(function(){ if (!went) for (i = 0; i < links.length; i++) links[i].media = 'all'; fin(); }, 10000);
   })(loadGame);
 })();
 </script>

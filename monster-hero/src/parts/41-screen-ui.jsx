@@ -218,8 +218,10 @@ const rotationAwarePortalTarget = () => {
   const rotated = typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
   return (rotated && document.querySelector('[data-mh-view-rotation="true"]')) || document.body;
 };
+// 新しい見た目(印が入のとき)を当てる窓の印。モンサクは木のまま(2026-12-22 社長)なので、モンサクを開いている間の窓には付けない
+const refreshWindowClass = () => (homeRefreshOn() && typeof document !== 'undefined' && !document.querySelector('[data-monhero-success]') ? ' rf' : '');
 const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, narrow=false, zIndex=MODAL_Z.dialog }) => (
-  <div onClick={onClose||undefined} className="fixed inset-0 flex items-center justify-center overflow-y-auto px-4" style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
+  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-center justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
     <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
@@ -282,7 +284,7 @@ const ModalSheetButton = ({ kind = '', back = false, className = '', children, .
 const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
-    <div className="mh-msheet" role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
+    <div className={`mh-msheet${refreshWindowClass()}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
       style={{ zIndex }} onClick={onClose || undefined} {...(dataProps || {})}>
       <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined}>
         {title != null && <div className="mh-msheet-hd"><h3>{title}</h3></div>}
@@ -1022,7 +1024,7 @@ const FitNumber = ({ finalText, children, className = '', style = null }) => {
   );
 };
 // 「いくつから いくつへ」の1項目。元の値を小さく、新しい値を大きく(増えたぶんは駆け上がる)、増えた量を「+○○」で出す。
-const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = false }) => {
+const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = false, pace = 1 }) => { // pace … 倍速で全体を縮める時の速さ(44-reward-fx.jsx の useRewardFxPhase)
   const st = TRAINING_FX_STATS[row.key] || TRAINING_FX_STATS.hp;
   const Icon = { Heart, Sword, ShieldCheck, Sparkles }[st.Icon];
   const diff = row.after - row.before;
@@ -1031,7 +1033,7 @@ const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = 
     <div className="mh-ph-cell rounded-lg px-1 py-1.5 text-center font-mono">
       <span className="flex items-center justify-center gap-0.5 text-[8px] font-black text-slate-400 leading-none"><span className={st.tint}><Icon size={9}/></span>{row.label}</span>
       <span className={`mh-train-num block mt-1 font-black leading-tight ${compact ? 'text-[15px]' : 'text-[22px]'} ${st.tint}`} style={{'--d': `${d + countMs}ms`, '--glow': st.glow}}>
-        <TrainingCountUp from={0} to={row.after} delay={d} duration={countMs}/>
+        <TrainingCountUp from={0} to={row.after} delay={d / pace} duration={countMs / pace}/>
       </span>
     </div>
   );
@@ -1040,7 +1042,7 @@ const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = 
       <span className="flex items-center justify-center gap-0.5 text-[8px] font-black text-slate-400 leading-none"><span className={st.tint}><Icon size={9}/></span>{row.label}</span>
       <span className="block text-[9px] font-black text-slate-500 leading-tight mt-0.5">{row.before}<span className="text-slate-600"> →</span></span>
       <span className={`${diff > 0 ? 'mh-train-num ' : ''}block font-black leading-tight ${compact ? 'text-[15px]' : 'text-[22px]'} ${diff > 0 ? st.tint : 'text-slate-300'}`} style={diff > 0 ? {'--d': `${d + countMs}ms`, '--glow': st.glow} : undefined}>
-        {diff > 0 ? <TrainingCountUp from={row.before} to={row.after} delay={d} duration={countMs}/> : row.after}
+        {diff > 0 ? <TrainingCountUp from={row.before} to={row.after} delay={d / pace} duration={countMs / pace}/> : row.after}
       </span>
       {diff > 0
         ? <span className={`mh-train-gain mt-0.5 mx-auto block w-fit rounded-full border border-white/20 bg-black/50 px-2 py-px text-[11px] font-black leading-tight ${st.tint}`} style={{'--d': `${d}ms`}}>+{diff}</span>
@@ -1048,14 +1050,20 @@ const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = 
     </div>
   );
 };
+// 新しい見た目(44-reward-fx.jsx)では、数字の駆け上がりと札の出るずれを短くして、全体を縮めても「そろってから読める時間」を前と同じに保つ
+const rewardFxCountRate = (rate) => (homeRefreshOn() ? 0.25 : rate);
+const rewardFxGapMs = (ms) => (homeRefreshOn() ? 140 : ms);
 const TrainingResultFx = ({ effect }) => {
   const entries = Array.isArray(effect?.entries) ? effect.entries : [];
   const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
+  const countMs = Math.max(250, Math.min(1100, Math.round(total * rewardFxCountRate(0.4))));
   const compact = entries.length >= 3;
+  const gap = rewardFxGapMs(260);
+  const big = homeRefreshOn(); // 新しい見た目: モンスターを大きく出し、数字が上がり切る時に山を付ける
+  const { ref, pace } = useRewardFxPhase(effect, 'train', entries.map((entry, i) => (entry.rows.some((x) => x.after > x.before) ? 350 + i * gap + 800 : 0)).filter(Boolean));
   const gained = entries.reduce((sum, entry) => sum + entry.rows.filter(row => row.after > row.before).length, 0);
   return (
-    <div data-training-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 overflow-hidden" style={{'--ph':'251,191,36'}}>
+    <div ref={ref} data-rf-still={big && rewardFxStill() ? '' : undefined} data-training-result-fx data-n={entries.length} className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 overflow-hidden" style={{'--ph':'251,191,36'}}>
       <div className="shrink-0 flex flex-col items-center gap-1">
         {effect.wave > 0 && <span className="mh-ph-plate">WAVE {effect.wave} CLEAR</span>}
         <div className="mh-ph-heading">
@@ -1065,26 +1073,29 @@ const TrainingResultFx = ({ effect }) => {
       </div>
       <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
         {entries.map((entry, ei) => {
-          const base = 350 + ei * 260;
+          const base = 350 + ei * gap, peak = base + 800;
           return (
-            <div key={entry.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * 260}ms`}}>
+            <React.Fragment key={entry.key}>
+            {big && entries.length === 1 && <RewardFxPeak mon={entry} at={peak} up={gained > 0}/>}
+            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * gap}ms`, '--pk': `${peak}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2 mb-1.5">
                 <span className={`${compact ? 'h-8 w-8' : 'h-14 w-14'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {entry.imgUrl ? <DyedMonsterImage artRoom={1} baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
+                  {big && entries.length > 1 && <RewardFxPeak mon={entry} at={peak} up={entry.rows.some((x) => x.after > x.before)} small/>}{entry.imgUrl ? <DyedMonsterImage artRoom={big ? undefined : 1} baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
                 </span>
                 <b className={`min-w-0 truncate font-black text-white ${compact ? 'text-[12px]' : 'text-[16px]'}`}>{entry.name}</b>
               </div>
               <div className="relative grid grid-cols-4 gap-1.5">
                 {entry.rows.map((row, ri) => (
-                  <PhaseGrowthCell key={row.key} row={row} d={base + ri * 110} countMs={countMs} compact={compact}/>
+                  <PhaseGrowthCell key={row.key} row={row} d={base + ri * 110} countMs={big ? peak - base - ri * 110 : countMs} compact={compact} pace={pace}/>
                 ))}
               </div>
             </div>
+            </React.Fragment>
           );
         })}
       </div>
-      {effect.guard && <div className="mh-train-guard shrink-0 w-full max-w-sm rounded-2xl border border-sky-300/50 bg-sky-950/70 px-3 py-1.5 text-center" style={{'--d': `${350 + entries.length * 260 + 300}ms`}}>
+      {effect.guard && <div className="mh-train-guard shrink-0 w-full max-w-sm rounded-2xl border border-sky-300/50 bg-sky-950/70 px-3 py-1.5 text-center" style={{'--d': `${350 + entries.length * gap + 300}ms`}}>
         <div className="text-[13px] font-black text-sky-200">🛡️ {effect.guard.title}</div>
         <div className="text-[9px] font-bold text-sky-100/80 leading-snug whitespace-pre-line">{helpWrap(effect.guard.text)}</div>
       </div>}
@@ -1095,11 +1106,12 @@ const TrainingResultFx = ({ effect }) => {
 // ==== 供モン合流の演出 ====
 //   effect … { name, imgUrl, baseId, colors, emoji, rows:[{key,label,before,after}], apt, wave, ms }
 const AllyJoinFx = ({ effect }) => {
-  const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
+  const { ref, pace } = useRewardFxPhase(effect);
+  const total = Math.max(600, (Number(effect?.ms) || 2600) * pace);
+  const countMs = Math.max(250, Math.min(1100, Math.round(total * rewardFxCountRate(0.4))));
   const rows = Array.isArray(effect?.rows) ? effect.rows : [];
   return (
-    <div data-ally-join-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden" style={{'--ph':'129,140,248'}}>
+    <div ref={ref} data-ally-join-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden" style={{'--ph':'129,140,248'}}>
       <div className="shrink-0 flex flex-col items-center gap-1">
         <span className="mh-ph-plate">{effect.wave > 0 ? `WAVE ${effect.wave} CLEAR ・ ` : ''}新しい仲間が合流</span>
         <div className="mh-ph-heading"><h2 className="mh-ph-title mh-train-title text-3xl font-black italic uppercase tracking-tighter leading-none">JOIN!</h2></div>
@@ -1116,7 +1128,7 @@ const AllyJoinFx = ({ effect }) => {
         <span aria-hidden="true" className="mh-train-sweep" style={{'--d': '500ms'}}/>
         <div className="relative mb-1 text-left text-[9px] font-black text-[#f3d27a]">{effect.single ? `${effect.name}のステータス` : 'パーティのステータス'}</div>
         <div className="relative grid grid-cols-4 gap-1.5">
-          {rows.map((row, ri) => <PhaseGrowthCell key={row.key} row={row} d={450 + ri * 110} countMs={countMs} single={!!effect.single}/>)}
+          {rows.map((row, ri) => <PhaseGrowthCell key={row.key} row={row} d={450 + ri * 110} countMs={countMs} single={!!effect.single} pace={pace}/>)}
         </div>
         {effect.apt && <div className="mh-train-gain relative mt-1.5 text-center text-[10px] font-black text-cyan-300" style={{'--d': '1000ms'}}>{effect.single ? 'このモンスターの間合い適性' : '間合い適性'} {effect.apt}</div>}
       </div>
@@ -1127,9 +1139,10 @@ const AllyJoinFx = ({ effect }) => {
 // ==== アシストカードを覚えた・強化したときの演出 ====
 //   effect … { name, icon, id, fromLevel(-1=新規), toLevel, maxLevel, desc, ms }
 const TeachingResultFx = ({ effect }) => {
+  const { ref } = useRewardFxPhase(effect);
   const isUpgrade = effect.fromLevel >= 0;
   return (
-    <div data-teaching-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden" style={{'--ph':'192,132,252'}}>
+    <div ref={ref} data-teaching-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden" style={{'--ph':'192,132,252'}}>
       <span className="mh-ph-plate">ASSIST CARD</span>
       <div className="mh-ph-heading"><h2 className="mh-ph-title mh-train-title text-3xl font-black italic uppercase tracking-tighter leading-none">{isUpgrade ? 'POWER UP!' : 'NEW CARD!'}</h2></div>
       <div className="relative shrink-0 flex items-center justify-center" style={{'--ph':'243,210,122'}}>
@@ -1155,23 +1168,27 @@ const TeachingResultFx = ({ effect }) => {
 const SkillResultFx = ({ effect }) => {
   const changes = Array.isArray(effect?.changes) ? effect.changes : [];
   const total = Math.max(600, Number(effect?.ms) || 2200);
-  const countMs = Math.max(250, Math.min(900, Math.round(total * 0.35)));
+  const countMs = Math.max(250, Math.min(900, Math.round(total * rewardFxCountRate(0.35))));
   const compact = changes.length >= 3;
+  const gap = rewardFxGapMs(260), big = homeRefreshOn();
+  const { ref, pace } = useRewardFxPhase(effect, 'skill', changes.map((_, i) => 1000 + i * gap));
   return (
-    <div data-skill-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 overflow-hidden" style={{'--ph':'245,158,11'}}>
+    <div ref={ref} data-rf-still={big && rewardFxStill() ? '' : undefined} data-skill-result-fx data-n={changes.length} className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 overflow-hidden" style={{'--ph':'245,158,11'}}>
       <div className="shrink-0 flex flex-col items-center gap-1">
         <span className="mh-ph-plate">UNIQUE SKILL</span>
         <div className="mh-ph-heading"><h2 className="mh-ph-title mh-train-title text-3xl font-black italic uppercase tracking-tighter leading-none">SKILL UP!</h2></div>
       </div>
-      <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
+      <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`} style={big && changes.length > 4 ? { zoom: 4 / changes.length } : undefined}>{/* 引き継いだ技まで5つ以上上がった時は、縮めて1画面に入れる */}
         {changes.map((c, ci) => {
-          const base = 300 + ci * 260;
+          const base = 300 + ci * gap, peak = base + 700;
           return (
-            <div key={c.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * 260}ms`}}>
+            <React.Fragment key={c.key}>
+            {big && changes.length === 1 && <RewardFxPeak mon={c.hero || {}} at={peak} up/>}
+            <div className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * gap}ms`, '--pk': `${peak}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2.5">
                 <span className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {c.iconUrl ? <img src={c.iconUrl} style={monsterArtStyle(c.iconUrl, undefined, "h-full w-full object-cover")} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
+                  {big && changes.length > 1 && <RewardFxPeak mon={c.hero || {}} at={peak} small/>}{big && c.hero && c.hero.imgUrl ? <DyedMonsterImage artRoom={big ? undefined : 1} baseId={c.hero.baseId} src={c.hero.imgUrl} alt="" masuColors={c.hero.colors} className="h-full w-full object-contain"/> : c.iconUrl ? <img src={c.iconUrl} style={monsterArtStyle(c.iconUrl, undefined, "h-full w-full object-cover")} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
                 </span>
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate text-[9px] font-black text-amber-300 leading-tight">{c.monName}</div>
@@ -1179,7 +1196,7 @@ const SkillResultFx = ({ effect }) => {
                 </div>
                 <div className="shrink-0 text-right font-mono">
                   <div className="text-[9px] font-black text-slate-500 leading-tight">Lv.{c.from} →</div>
-                  <div className="mh-train-num text-[20px] font-black text-amber-300 leading-tight" style={{'--d': `${base + 500}ms`, '--glow': '251,191,36'}}>Lv.{c.to}</div>
+                  <div className="mh-train-num text-[20px] font-black text-amber-300 leading-tight" style={{'--d': `${big ? peak : base + 500}ms`, '--glow': '251,191,36'}}>Lv.{c.to}</div>
                 </div>
               </div>
               <div className="relative mt-1.5 flex items-center gap-[6px] pl-0.5" aria-hidden="true" style={{'--mh-rc': '245,158,11', '--mh-rc2': '255,240,160'}}>
@@ -1191,7 +1208,7 @@ const SkillResultFx = ({ effect }) => {
                 <div className="mh-ph-cell rounded-lg px-1.5 py-1 text-center">
                   <span className="block text-[8px] font-black text-slate-400 leading-none">技威力</span>
                   <span className="block text-[9px] font-black text-slate-500 leading-tight mt-0.5">{c.powerBefore} →</span>
-                  <span className="mh-train-num block text-[17px] font-black text-red-300 leading-tight" style={{'--d': `${base + 300 + countMs}ms`, '--glow': '248,113,113'}}><TrainingCountUp from={c.powerBefore} to={c.powerAfter} delay={base + 300} duration={countMs}/></span>
+                  <span className="mh-train-num block text-[17px] font-black text-red-300 leading-tight" style={{'--d': `${big ? peak : base + 300 + countMs}ms`, '--glow': '248,113,113'}}><TrainingCountUp from={c.powerBefore} to={c.powerAfter} delay={(base + (big ? 150 : 300)) / pace} duration={(big ? 550 : countMs) / pace}/></span>
                 </div>
                 <div className="mh-ph-cell rounded-lg px-1.5 py-1 text-center">
                   <span className="block text-[8px] font-black text-slate-400 leading-none">消費ガッツ</span>
@@ -1200,6 +1217,7 @@ const SkillResultFx = ({ effect }) => {
                 </div>
               </div>
             </div>
+            </React.Fragment>
           );
         })}
       </div>

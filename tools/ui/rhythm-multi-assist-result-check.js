@@ -23,7 +23,8 @@ let chromium;
 try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
 const { quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..', 'boot', 'quiet-boot-seed'));
 const { setSafeArea } = require(path.resolve(__dirname, '..', 'browser', 'stable-shot'));
-const PORT = 8966;
+const REFRESH = process.env.REFRESH_LOOK === '1'; // 全画面の一新(公開の印は切)の見た目で同じ事を確かめる(rhythm-multi-refresh-result-check.js から呼ぶ)
+const PORT = REFRESH ? 8967 : 8966;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 // 要素が、その器(回しているときも、器の中の座標)からはみ出していないか。offset 系は回す前の座標なので、回していても上下左右がそのまま比べられる
 const MEASURE_LIB = () => {
@@ -44,6 +45,14 @@ const measureSelect = (page) => page.evaluate(() => {
   if (!diffs.length) bad.push('難易度の列が無い');
   return bad.join(' / ');
 });
+// 新しい見た目だけ: 難易度えらびで、「準備完了」と難易度の札が、切り欠きを除いた画面の中に全部見え、見出しの上が二重に空いていない(2026-12-23)。
+//   ホーム画面に追加した iPhone では、body と画面の両方が切り欠きの余白を取り、縦が93px足りずに「準備完了」が半分切れていた。--mh-safe-* だけの差し込みでは body が動かず、見つからなかった
+const measureReady = (sa) => { const out = []; const H = innerHeight - sa.bottom;
+  const b = document.querySelector('[data-rhythm-multi-ready]'); const r = b && b.getBoundingClientRect();
+  if (!r || !r.height) out.push('「準備完了」が無い'); else if (r.bottom > H + 1 || r.top < sa.top - 1) out.push(`「準備完了」が画面の下へ ${Math.round(r.bottom - H)}px 出る`);
+  document.querySelectorAll('[data-rhythm-multi-difficulty]').forEach((e) => { const q = e.getBoundingClientRect(); if (q.bottom > H + 1) out.push(`難易度の札「${e.innerText.replace(/\s+/g, ' ').slice(0, 10)}」が画面の下へ出る`); });
+  const h = document.querySelector('main[data-rhythm-multi]>header button'); const t = h && h.getBoundingClientRect().top - sa.top; if (h && t > 24) out.push(`見出しの上が ${Math.round(t)}px 空く`);
+  return out.join(' / '); };
 // 四角 a が四角 b の中に入っているか。回していても、画面上の四角どうしで比べれば向きに関係なく言える
 const measureResult = (page) => page.evaluate(() => {
   const R = (e) => e && e.getBoundingClientRect();
@@ -165,12 +174,14 @@ const measureHead = (wide) => {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       // iPhone の切り欠き(上 59px・ホームバー 34px)を入れて測る。本物の env(safe-area-inset-*) を差し替えて入れる(2026-12-23)。検査用の変数 --mh-safe-* だけだと、実機で画面全体を下げている body の余白が動かず、実機と違う姿を測っていた
       //   端末を横に持ったとき(yoko)は、切り欠きが左右・ホームバーが下に来て、上は0(実機と同じ向きで入れる)
-      if (!(await setSafeArea(page.context(), page, w > h ? { top: 0, bottom: 21, left: 47, right: 47 } : { top: 59, bottom: 34, left: 0, right: 0 }))) throw new Error('このブラウザは切り欠きをまねられません');
+      const sa = w > h ? { top: 0, bottom: 21, left: 47, right: 47 } : { top: 59, bottom: 34, left: 0, right: 0 };
+      if (!(await setSafeArea(page.context(), page, sa))) throw new Error('このブラウザは切り欠きをまねられません');
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
       // 偽の Realtime。本物は自分の送った知らせも返す(self:true)ので、ここでも返す(返さないと部屋主が自分の「ライブ開始」を受け取れず、演奏が始まらない)
       await page.addInitScript(() => { class FakeWS { constructor() { this.readyState = 0; this.topic = null; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen({}); }, 0); } deliver(obj) { const data = JSON.stringify(obj); setTimeout(() => { if (this.readyState === 1 && this.onmessage) this.onmessage({ data }); }, 0); } send(raw) { let m = null; try { m = JSON.parse(raw); } catch (_) { return; } if (m.event === 'phx_join') { this.topic = m.topic; this.deliver({ topic: m.topic, event: 'phx_reply', ref: m.ref, payload: { status: 'ok', response: {} } }); return; } if (m.event !== 'broadcast') return; this.deliver({ topic: this.topic, event: 'broadcast', payload: { type: 'broadcast', event: 'msg', payload: m.payload && m.payload.payload } }); } close() { this.readyState = 3; setTimeout(() => this.onclose && this.onclose({}), 0); } } window.WebSocket = FakeWS; });
       await page.addInitScript(() => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', 'けんさ'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); put('mh_rhythm_tutorial_seen_v1', true); });
       await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed());
+      if (REFRESH) await page.addInitScript(() => { localStorage.setItem('mh_home_refresh_preview_proto', '1'); });
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
@@ -222,6 +233,16 @@ const measureHead = (wide) => {
       });
       check(`${name}: おまかせなら助手の希望の曲になり、「◯◯の希望の曲にしたよ」が曲名の下に出る`, wish.cpu && wish.pickOk && /の希望の曲にしたよ/.test(wish.text) && wish.kind === 'assistant' && wish.inside, JSON.stringify(wish));
       if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `ready-${name}.png`) });
+      // 320×568(初代 SE)に切り欠きは無いので、ここだけ時計の帯 20px で測り、すぐ元へ戻す
+      if (REFRESH && !rot) { const se = w <= 340 ? { top: 20, bottom: 0, left: 0, right: 0 } : null; if (se) { await setSafeArea(page.context(), page, se); await page.waitForTimeout(400); }
+        const bad = await page.evaluate(measureReady, se || sa); if (se) { await setSafeArea(page.context(), page, sa); await page.waitForTimeout(400); } check(`${name}: 難易度えらびの「準備完了」と札が、切り欠きを除いた画面の中に全部見え、見出しの上が二重に空かない`, bad === '', bad); }
+      // 実機の高さ(社長の iPhone の写真では、844px の画面のうち使われるのは上から797px。ひと回り小さい機種は762px)と、いちばん長い曲名でも収まるか(2026-12-23)
+      if (REFRESH && name === 'tate') { for (const [pw, ph, ps] of [[390, 797, { top: 47, bottom: 34 }], [375, 762, { top: 50, bottom: 34 }]]) {
+        await page.setViewportSize({ width: pw, height: ph }); await setSafeArea(page.context(), page, { ...ps, left: 0, right: 0 }); await page.waitForTimeout(500);
+        const bad = await page.evaluate(([src, q]) => { const t = document.querySelector('[data-rhythm-multi-drawn]'), was = t && t.textContent; if (!t) return '曲名が無い';
+          t.textContent = [...RHYTHM_SONGS].map((x) => rhythmSongFullName(x)).sort((a, b) => b.length - a.length)[0]; const out = (0, eval)(`(${src})`)(q); t.textContent = was; return out; }, [String(measureReady), { ...ps, left: 0, right: 0 }]);
+        check(`${name}: 実機の高さ(${pw}×${ph})といちばん長い曲名でも、「準備完了」と難易度の札が全部見える`, bad === '', bad); }
+        await page.setViewportSize({ width: w, height: h }); await setSafeArea(page.context(), page, sa); await page.waitForTimeout(500); }
       await page.locator('[data-rhythm-multi-ready]').click({ force: true, timeout: 15000 });
       // ライブが始まり、演奏の画面へ入ったら、自分の結果を知らせる。助手の結果もそこで出る
       await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]'), null, { timeout: 90000 });
