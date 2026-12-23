@@ -337,6 +337,9 @@ async function beat(side, port, scenes, tags) {
     await page.waitForTimeout(3500); await closeAll();
     // 表示が遅いと固定時刻の連打が演出より先に終わり、結果の代わりに同じ演出を比較してしまう。
     // 経験値の加算を見届け、昇格した時は「押すと閉じる」になってから実際に押す。
+    // 経験値の棒は、見える所に来てから伸び始める(PlayerRankXpBar の seen)。新しい結果の画面では最初の画面より下にあるので、そこまで送る(頭へは、撮る前に戻す)
+    await page.locator('[data-player-rank-xp-bar="beat"]').first().waitFor({ state: 'attached', timeout: 15000 });
+    await page.evaluate(() => { const b = document.querySelector('[data-player-rank-xp-bar="beat"]'); if (b) b.scrollIntoView({ block: 'center' }); });
     await page.locator('[data-player-rank-xp-bar="beat"][data-player-rank-xp-bar-done="true"]')
       .waitFor({ state: 'attached', timeout: 15000 });
     if (await page.locator('[data-player-rank-up="beat"]').count()) {
