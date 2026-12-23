@@ -1113,65 +1113,65 @@
   "where": "モンサクの入口の部屋に立つみゅあ(高さ 170px ほど)"
  },
  "images/enemies/kawazumo.png": {
-  "src": "53e4d6f940799ebd",
+  "src": "2e65871ea3309a02",
   "out": "images/small-art/enemies/kawazumo.png",
   "w": 168,
   "h": 151,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/metalner.png": {
-  "src": "9d1460e9265dc56c",
+  "src": "1744abaf75a57705",
   "out": "images/small-art/enemies/metalner.png",
   "w": 120,
   "h": 168,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/inari.png": {
-  "src": "82992e0c3ce696c0",
+  "src": "9483be92b45fbc43",
   "out": "images/small-art/enemies/inari.png",
   "w": 71,
   "h": 168,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/koinobori.png": {
-  "src": "6d2cfcb1fba1d782",
+  "src": "d5865e068bf803ce",
   "out": "images/small-art/enemies/koinobori.png",
   "w": 168,
   "h": 167,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/delpiero.png": {
-  "src": "a27e30a725f80d80",
+  "src": "e6bed25d54159108",
   "out": "images/small-art/enemies/delpiero.png",
   "w": 116,
   "h": 168,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/dokudoku.png": {
-  "src": "bb484b41f44541d3",
+  "src": "be49e993e53aab3a",
   "out": "images/small-art/enemies/dokudoku.png",
   "w": 168,
   "h": 123,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/lamia.png": {
-  "src": "ba85e460e0714088",
+  "src": "8151f2afa884c7e9",
   "out": "images/small-art/enemies/lamia.png",
   "w": 132,
   "h": 168,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/nyarlathotep.png": {
-  "src": "c48802c8dcdb8eab",
+  "src": "c0fe17115111ea80",
   "out": "images/small-art/enemies/nyarlathotep.png",
   "w": 168,
   "h": 159,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
  "images/enemies/splatter.png": {
-  "src": "1e4888757ff04b1e",
+  "src": "db32cf65054277f7",
   "out": "images/small-art/enemies/splatter.png",
-  "w": 121,
+  "w": 122,
   "h": 168,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
  },
