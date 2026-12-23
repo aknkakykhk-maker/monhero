@@ -20,12 +20,13 @@ def build(bout):
     text(v(13) + .1, 5 * BAR - .15, 'all', 70, 'wipe'); off[0] = -4
     # 20–39 モンヒロサクセス
     shot(v(20), 'mo2/start', .2, tr='disc', trd=.4, zoom=(1.0, 1.04))
-    for i, d in enumerate(('mo2/garden-mua10', 'mo/garden-kyuko', 'mo2/garden-mua16')): shot(v(21, 2 + i * 4 - (i > 1) * 1), d, .4, tr=('zoomin', 'dissolve', 'dissolve')[i], trd=.35, **FW)
+    # 庭は、セリフが1行で、モンスターの全身が見える月だけを使う(社長 r1223-143。特別な力の帯+2行のセリフだと、頭が切れて字が重なる)
+    for i, d in enumerate(('mo2/garden-mua10', 'mo2/garden-mua11', 'mo2/garden-mua14')): shot(v(21, 2 + i * 4 - (i > 1) * 1), d, .4, tr=('zoomin', 'dissolve', 'dissolve')[i], trd=.35, **FW)
     text(v(21, 2) + .15, 10 * BEAT - .2, 'garden', 66, 'open')
     # 助手: まず「選べる」を見せる(前からいる みゅあ・あつ・きき → 新しい3人) → 1人ずつの特別な力
     shot(v(24), 'ms/tour', .2, tr='up', bg='wood', cut=(0, 195, 1080, 1385), cw=1040, cy=560); text(v(24) + .1, 8 * BEAT - .12, 'sel', 190, 'wipe'); text(v(24, 8) + .03, 7 * BEAT - .06, 'new3', 230, 'stamp')
-    for i, (who, st) in enumerate((('sorashido', 2.35), ('kyuko', 2.75), ('erubin', 1.7))):
-        a = v(24, 15 + i * 9); shot(a, f'mo/aid-{who}', st, tr=('slash', 'left', 'down')[i], **FW); text(a + .08, 9 * BEAT - .12, f'p{i + 1}', 20, ('open', 'side', 'rise')[i])
+    for i, (who, st) in enumerate((('sorashido', 1.72), ('kyuko', 2.75), ('erubin', 1.7))):
+        a = v(24, 15 + i * 9); shot(a, f'mo/aid-{who}', st, tr=('slash', 'left', 'down')[i], bg='wood', cw=1000, cut=((0, 184, 1080, 1736), (0, 282, 1080, 1636), (0, 452, 1080, 1474))[i], cy=(385, 400, 450)[i]); text(a + .08, 9 * BEAT - .12, f'p{i + 1}', 20, ('open', 'side', 'rise')[i])
     shot(v(34, 2), 'mo2/fuse', .3, tr='flash', trd=.35); text(v(34, 2) + .5, 3.2, 'fuse', 1450, 'rise')
     if bout:
         # 39–47 差し替え: 試合の新しい技
