@@ -12,7 +12,7 @@
 ## 手で書く所
 
 ### 目的
-大型アップデート(社長の目標は 12/24 20:00 より前)で、モンサクの β4・木の画面・新しい助手3人を出せる形にする。まとめ役はイッシンくん4(session_0113GBaB4rjZCw2xsEm1GC6Z)、お知らせはシラセくん2(session_0113GBaF5kfhFqymtRqX2A2o)、窓口は session_0113GBaCCe57vnmvsZ6f3TFr。**期限は 12/24 9:00。** 印を入れた形の赤が無く、枝が main の上にある所まで。
+大型アップデート(社長の目標は 12/24 20:00 より前)で、モンサクの β4・木の画面・新しい助手3人を出せる形にする。まとめ役はイッシンくん5(session_0113GBaBpJA9k8unW4hTrzDi)、お知らせはシラセくん3(session_0113GBaE2uyj5HAea976HtRW)、窓口は session_0113GBaCCe57vnmvsZ6f3TFr。**期限は 12/24 9:00。** 印を入れた形の赤が無く、枝が main の上にある所まで。
 
 ### 社長の言葉
 この会話では新しい言葉は無い。前からの物は `dev-success-2026-12-23b.md`(ききの伸びは「このまま出す」・新しい絵は作らない・印は社長の合図まで切)。
@@ -24,7 +24,7 @@
 
 ### 残りの仕事(上から・ソダテくん4が 12/23 16時に更新)
 1. 済み: 印を入れた形の success-layout の赤(4本とも全画面で0)。main は束3まで取り込み、印を切った形の `run-checks.js --changed` は470本 OK
-2. 済み: 確定の先端をイッシンくん4とシラセくん3(session_0113GBaE2uyj5HAea976HtRW)へ渡した
+2. 済み: 確定の先端をイッシンくん5(session_0113GBaBpJA9k8unW4hTrzDi・イッシンくん4の続き)とシラセくん3(session_0113GBaE2uyj5HAea976HtRW)へ渡した
 3. 印を入れる PR はまとめ役が作る。要る事は `docs/progress/monsuc-release-2026-12-23/README.md` の3・4・5。窓口の合図まで main に入れない
 
 ### 次の1手
