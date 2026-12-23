@@ -2971,6 +2971,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
   React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
   React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
+  React.useEffect(() => { if (!fxOn) return undefined; let n = 0, t = setTimeout(function go() { if (!BEAT_QUEST_FX_STAGE.warmFoe() && ++n < 12) t = setTimeout(go, 300); }, 500); return () => clearTimeout(t); }, [fxOn, b.foe && (b.foe.look || b.foe.sp)]); // 敵の絵は、選んでいる間に先に送る
   React.useEffect(() => {
     const sprite = new Image();
     sprite.src = 'images/ui/beat-quest-fx/painted-strike.webp';

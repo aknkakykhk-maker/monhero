@@ -38,12 +38,18 @@ const BEAT_QUEST_FX_STAGE = (() => {
     },
     // 戦いの画面が消えた時(演奏へ行く時も)は、必ず手放す。演奏へ WebGL・canvas・タイマーを持ち越さない
     leave() { close(); },
+    // 敵の絵を、当たる前に面へ送っておく(当たった瞬間に初めて送ると、そこで止まる)。送れたら真
+    warmFoe() {
+      const r = BATTLE_FX_BOOST.renderer, im = document.querySelector('[data-beat-quest-battle] .bqp-foe-art img');
+      if (!r || r.dead || !im || !im.complete || !im.naturalWidth) return false;
+      return !!r.actor('enemy', im, 384);
+    },
     waited(ms) { G.waited = ms; },
     // 場面が出る瞬間に仕事が重ならないよう、背景で待つ間に1コマに1つずつ済ませる。残りがあれば真
     prep(b, i) {
       const last = b.log[b.log.length - 1], S = G.S, r = BATTLE_FX_BOOST.renderer; if (!last || !S || !r || r.dead) return false;
       const o = beatQuestFxOf(b, last), kind = beatQuestFxActOf(o.sp, o.tech, o.id, o.el); if (!kind) return false; const what = beatQuestFxWhat(kind.act, o.tech), ally = last.k === 'ally', tier = ally ? beatQuestFxTier((last.rate || 0) / 100, o.big, o.big && !o.crit) : 1;
-      const L = [() => S.kitFor(kind.act), () => { for (const u of [false, true]) for (const T of u ? [1500, 1700, 1900] : [1250, 1450, 1700]) battleFxBoostActTime({ act: kind.act, skill: o.tech, unique: u, crit: ally && o.crit }, T); }, () => { if (tier === 3) battleFxBoostRay(o.el); }, () => { if (['palm', 'fist', 'foot'].includes(what.k)) battleFxBoostShape(r, what.k); else if (what.k === 'spit' || what.k === 'splat') battleFxBoostShape(r, 'splat'); }];
+      const L = [() => BEAT_QUEST_FX_STAGE.warmFoe(), () => S.kitFor(kind.act), () => { for (const u of [false, true]) for (const T of u ? [1500, 1700, 1900] : [1250, 1450, 1700]) battleFxBoostActTime({ act: kind.act, skill: o.tech, unique: u, crit: ally && o.crit }, T); }, () => { if (tier === 3) battleFxBoostRay(o.el); }, () => { if (['palm', 'fist', 'foot'].includes(what.k)) battleFxBoostShape(r, what.k); else if (what.k === 'spit' || what.k === 'splat') battleFxBoostShape(r, 'splat'); }];
       if (i >= L.length) return false; try { L[i](); } catch (e) {} return true;
     },
     ready(b) { const r = BATTLE_FX_BOOST.renderer; return !!(G.S && r && !r.dead && BATTLE_FX_BOOST.shown && beatQuestFxSets(b).every((n) => r.hasSet(n))); },
