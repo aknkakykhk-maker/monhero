@@ -1,7 +1,7 @@
 # 公開の PR(印を全部入れる)の手順 — 下書き
 
 2026-12-23 イッシンくん2。**出すのは窓口の合図の後。** 一緒に出す物の表は [`README.md`](README.md)、総点検の残りは [`OVERALL-LEFT.md`](OVERALL-LEFT.md)。
-目標は 12/24 20:00 より前。CI が1回40〜55分・公開が約10分・赤が1回出ることを見て、**16:30 までに印の PR を出す**。
+目標は 12/24 20:00 より前。CI が1回40〜55分・公開が約10分・赤が1回出ることを見て、**前の物がそろいしだい印の PR を出す**(順番は [`RELEASE-DAY.md`](RELEASE-DAY.md))。
 
 ## 1. 出す前にそろえる物(1つでも欠けたら出さない)
 
@@ -10,8 +10,6 @@
 | 下の「main に入れる物」が全部入っている | `node tools/boot/big-update-release-check.js`(9つの印が「切」・「まだ main に無い」はボタンの音だけ) |
 | 対戦前の VS を軽くする直し(タクジョウくん2)が入っている | 横の重さが、いまの本番以下 |
 | 重さが、いまの本番以下 | 起動の時間・本体の大きさ・主な画面。測った数字を PR に書く |
-| **SINGULARITY と演奏画面の強化を、社長の iPhone で測っている** | 今の本番以下の重さ。印を入れる前に必ず(窓口 12/23) |
-| iPhone の実機で1度見ている | 社長か窓口。デバッグ設定「新しいホームを見る」 |
 
 main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ライフ(#10621)/ 組3 画面の直し / ビートの画面(キョクメンくん)/ 染色(#10593)/ 技の演出(#10580)/ モンサクと新しい助手3人(#10585)/ スタート画面とロード画面 / お知らせの画面(`claude/news-screen-refresh-20261223`。#10620 は書き方の決まりで、別の物)/ ビートの演奏(#10587・#10601・`claude/beat-slide-rise-1223`・`claude/beat-light-polish-1222`)。**c73bcb61 は印の前に必須で、`beat-light-polish-1222` にだけある**
 
@@ -29,8 +27,10 @@ main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ラ
    | `DYE_V2_OPEN` | `data/ally-monsters.js` |
 
    | `RHYTHM_SINGULARITY_RELEASE`・`RHYTHM_CLEAR_VIEW_RELEASE` | `tools/mode/song-files/common.txt`(`data/rhythm-mode.js` は作られる物なので直さない) |
-   | `RHYTHM_HUD_LOOK_RELEASE` | `src/parts/30-rhythm-hud-look.jsx` |
+   | `RHYTHM_HUD_LOOK_RELEASE` | `src/parts/17-release-changelog-login-missions.jsx` |
    | `RHYTHM_LIGHT_RELEASE`・`RHYTHM_SCENE_LIGHT_RELEASE` | `src/parts/17-release-changelog-login-missions.jsx` |
+
+   これに加えて `RELEASE_FLAGS.monsucBoutNew`(同じ17番のファイル)も真にする(社長 r1223-121)。
 
    **触らない印**: `BEAT_QUEST_RELEASE`・`ASSISTANT_COSTUME_PUBLIC_RELEASE`・`TACTICS_MODE_PUBLIC_RELEASE`
 2. 印の無い物を取り込む: ボタンの音 `claude/ui-se-release`(オンガクくんに、main を取り込んだ先端をもらう)と、効果の直し #10553(スミズミくん)
