@@ -2477,7 +2477,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
      songIntroRef は「幕のあいだか」「飛ばされたか」を beginRun の待ちとポーズが読む */
   // 円盤石の輪(新しいホームの印)では、開いた最初のコマから幕を出しておく(key 0)。beginRun がすぐ本物の幕に替える。
   // 前は、空の道と LOADING… が一瞬見えてから幕が重なっていた(2026-12-23 窓口)
-  const introRing=homeRefreshOn()&&!hudLook; // 演奏の表示「刃」の時は、「刃」専用の幕(RhythmHudLookIntro)を出す
+  const introRing=homeRefreshOn(); // 演奏の表示「刃」の時も輪を出す(2026-12-23 社長の選択 r1223-119)。「刃」専用の幕(RhythmHudLookIntro)は、新しいホームの印が切で「刃」だけを試している端末に残る
   const [songIntro,setSongIntro]=useState(()=>introRing&&!tutorial&&!calibrating&&!lineAdjust&&!(dungeon&&dungeon.quest)&&rhythmSongIntroVisible(settings)?{key:0,short:!multi&&rhythmSongIntroLastKey===`${song.songId}|${difficulty.id}`,skippable:!multi}:null);
   const songIntroRef=useRef(null);
   // 曲の音がまだ届かないときの窓(2026-12-22 総点検 5番「音が読めないと演奏画面から出られない」)。読み込みは裏で続け、届けば閉じて始まる
@@ -4746,7 +4746,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   introTitleFont=(()=>{const avail=Math.min((typeof window!=='undefined'?window.innerWidth:844)*.72,560)-16,em=[...String(introTitle)].reduce((n,ch)=>n+(/[\x20-\x7e]/.test(ch)?.6:1),0);return Math.max(13,Math.min(20,Math.floor(avail/Math.max(1,em))));})(),
   // 縦持ちの曲名は2行まで。2行に入らない長い曲名だけ、字を小さくする(24px〜16px)。折り返しで行の終わりが空くぶん、2行の9割で見積もる(320幅で「short ver.」が「sh…」で切れていた・2026-10-27)
   introTitlePortraitFont=(()=>{const avail=Math.min((typeof window!=='undefined'?window.innerWidth:390)-40,400),em=[...String(introTitle)].reduce((n,ch)=>n+(/[\x20-\x7e]/.test(ch)?.6:1),0);return Math.max(16,Math.min(24,Math.floor(avail*2*.9/Math.max(1,em))));})(),
-  introLook=hudLook,introHint=songIntro.skipped?'まもなく はじまります':songIntro.skippable&&!songIntro.short?'タップでとばす':'',introCredit=rhythmSongIntroCredit(song),introLevel=Number(chart?.level),introColor=RHYTHM_SONG_INTRO_DIFFICULTY_COLORS[difficulty.id]||'#64748b';if(introLook)return <RhythmHudLookIntro key={songIntro.key} intro={songIntro} song={song} difficulty={difficulty} level={introLevel} art={hudArtSrc} color={RHYTHM_HUD_LOOK_DIFF_HEX[difficulty.id]||introColor} credit={introCredit} isLandscape={isLandscape} onSkip={skipSongIntro} closeMs={RHYTHM_SONG_INTRO_CLOSE_MS}/>;const introInner=<>
+  introLook=hudLook&&!introRing,introHint=songIntro.skipped?'まもなく はじまります':songIntro.skippable&&!songIntro.short?'タップでとばす':'',introCredit=rhythmSongIntroCredit(song),introLevel=Number(chart?.level),introColor=RHYTHM_SONG_INTRO_DIFFICULTY_COLORS[difficulty.id]||'#64748b';if(introLook)return <RhythmHudLookIntro key={songIntro.key} intro={songIntro} song={song} difficulty={difficulty} level={introLevel} art={hudArtSrc} color={RHYTHM_HUD_LOOK_DIFF_HEX[difficulty.id]||introColor} credit={introCredit} isLandscape={isLandscape} onSkip={skipSongIntro} closeMs={RHYTHM_SONG_INTRO_CLOSE_MS}/>;const introInner=<>
   {/* ジャケットの大きさ(2026-10-11 社長「ジャケット画像が小さかった」)。縦持ちは画面の幅の68%、横持ちは高さの54%を目安に、上限320px。
       ★高さで決めて幅は aspect-ratio で合わせ、縮んでよい(flexShrink:1)ことにする。曲名が長い・紹介文があるなどで下の文字が増えて
         画面に入りきらないときは、文字ではなくジャケットのほうが縮む(下限96px)。

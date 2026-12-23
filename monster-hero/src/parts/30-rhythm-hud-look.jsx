@@ -491,6 +491,9 @@ ${wide} [data-rhythm-combo-status-mark]{font-size:clamp(10px,1.5cqw,12px)${X}}${
 ${M} [data-rhythm-combo-status-mark="AM"]{color:#ffd2f0${X}}
 ${wide} [data-combo-pos="CENTER"] :is([data-rhythm-combo-label],[data-rhythm-combo-status-mark]){margin-top:11px${X}}${wide} [data-combo-pos="LEFT"] :is([data-rhythm-combo-label],[data-rhythm-combo-status-mark]){margin-top:7px${X};font-size:10px${X};width:fit-content;transform:scaleX(.8);transform-origin:0 50%}@container (max-height:340px){${wide} [data-combo-pos="LEFT"] :is([data-rhythm-combo-label],[data-rhythm-combo-status-mark]){display:none${X}}}
 ${M} [data-rhythm-combo-milestone]{display:none}
+/* コンボの節目の輪(設定「コンボの節目」): 「刃」では右上のコンボがポーズボタンのすぐ下に来るので、元の右上と同じに輪の上側を消し、横では中心を8px下げる(見張り: rhythm-small-screen-layout-check) */
+${M} [data-rhythm-combo-box]:is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo-ring]::before{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 45%,#000 62%);mask-image:linear-gradient(to bottom,transparent 0,transparent 45%,#000 62%)}
+${wide} [data-rhythm-combo-box]:is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo-ring]{top:calc(32% + 8px)}
 ${M} [data-hl-cutline]{position:absolute;z-index:31;width:260px;height:9px;margin:-4px 0 0 -130px;background:#fff;clip-path:polygon(0 50%,38% 0,100% 44%,62% 100%);opacity:0;pointer-events:none}
 ${M} [data-rhythm-lucky-banner]{top:15.5%}
 ${M} [data-rhythm-lucky-banner] b,${M} [data-rhythm-lucky-banner][data-kind="rush"] b{background:none;color:#fde047;font-style:italic;font-size:15px;letter-spacing:0;text-shadow:0 2px 0 ${ink},2px 0 0 ${ink},-2px 0 0 ${ink},0 -1px 0 ${ink}}
