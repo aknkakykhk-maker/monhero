@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { // r1223-181・r1223-187(社長「右のコンボ数とかとレーンがかぶって見えなくなる」→「両方入れる」)
+    date: "2026-12-24 07:09", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY で、コンボ数が道にかぶりにくくなりました',
+    items:[
+      'モンヒロビートの SINGULARITY で、右上のコンボ数を小さくして、道やノーツを隠しにくくしました。',
+      '道がコンボ数の所まで動いてきた時は、かぶっている間だけコンボ数が薄くなり、奥が見えます。',
+    ],
+  },
   { // r1223-169・r1223-174(社長「視点が飛ぶように変わる…対応不可能」「確認無しでなおしておけ」)。動きの上限は tools/mode/singularity/jump.js
     date: "2026-12-24 01:22", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY の視点が、急に切り替わらなくなりました',
     items:[
