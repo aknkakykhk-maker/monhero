@@ -121,7 +121,7 @@
 | #10648 モッチーの両わき | a76d7ba6 | そろった(#10638 の上なので束4の後)。入れたら印入りの dye-v2-check |
 | #10650 ファンファーレと bgm-check | eecdba8a | そろった。入れたら印入りの bgm-check |
 | 染色が決まった時の演出(ギシキくん2・claude/dye-done-fx-20261223・束4 9d60962e 入り) | 71e20fa7 | 全体の検査(17:45 ごろ)とミハリ待ち |
-| モンサクの新しい試合(エンシュツくん6・claude/monsuc-bout-lowmem-20261223・PR なしでよい) | **921e2562** | #10642・#10644・#10651・#10653 を全部含む。束5はこれ1つを重ねる。検査(17:45 ごろ)とミハリ待ち。a0dc724a は使わない(monsucBoutNew の行が2つあり、後の行だけが効く)。エンシュツくん6が、ジンくん3の枝を取り込んでパンドラのマスクの重なり3か所(images-ally.js は両方残すと起動しない)を解いた先端を 21:00 までに出す。それ1つを重ねれば技の演出の側も全部入る |
+| モンサクの新しい試合(エンシュツくん6・claude/monsuc-bout-lowmem-20261223・PR なしでよい) | **921e2562** | #10642・#10644・#10651・#10653 を全部含む。束5はこれ1つを重ねる。ミハリ OK・全体の検査待ち(17:45 ごろ)。a0dc724a は使わない(monsucBoutNew の行が2つあり、後の行だけが効く)。エンシュツくん6が、ジンくん3の枝を取り込んでパンドラのマスクの重なり3か所(images-ally.js は両方残すと起動しない)を解いた先端を 21:00 までに出す。それ1つを重ねれば技の演出の側も全部入る |
 | #10653 メモリの少ない端末(ジンくん3・#10651・#10644・#10642 を含む) | 3a853183 | ミハリ OK・検査と CI 待ち |
 | 公開する時の状態で見る(シクミくん3) | 先端待ち | ミハリ必須 |
 | #10651 技の音の0.1秒の遅れ(#10644・#10642 を含む。こちらだけ重ねれば足りる) | 21e57589 | ミハリ OK・CI 待ち |
@@ -132,7 +132,7 @@
 | --- | --- | --- |
 | セイトンくん2 | stack-marks-overlap・sorashido-copy-predict・battle-effects-live・tactics-clear は4本とも検査の側(情報は出ている)。枝 claude/tactics-clear-flagon-checks-1223。battle-effects-live の分は公開の枝の上の別コミットで来る。ai-copy-invariants・ghost は返事待ち | 24:00 まで |
 | マトメくん(claude/beat-flagon-fix-1223) | rhythm-hell-entry(本物の見込み・写真を窓口へ)・webgl-fallback・dungeon-retreat・calibration・song-notice-landscape・event-ranking-landscape。rotated-screens と options-reach は #10641 で直っているはず | 24:00 まで |
-| ソダテくん5 | monsuc-beta・kiki-aid・wear は直して取り込み済み(d1a99ecf)。arena(決着の音 0/0)・success-screen は返事待ち | 24:00 まで |
+| ソダテくん5 | 5本とも検査の側。直して公開の枝へ取り込み済み。取り込んだ後の arena と success-screen は、まだ回していない(印が切なら頭に MSX_B4=1) | |
 | シラセくん4 | type-badge・feature-check・xmas-text-wrap(ヘルプの折れ27件) | 24:00 まで |
 | モデルくん | kenshi-mocchi・dye-edge・dye-v2・dye-recolor-worker・eiki/mia/mocchi/plant/undine/yaobikuni/upcoming の dye-mask。わざと染めない目を塗り残しに数える検査の側の穴(dye-recolor-worker だけ見分け中)。#10648 の上に1本の PR で 21:00、遅くとも 24:00 | 印の PR より前に要る |
 | タクジョウくん4 | card-battle・card-pack-stone は #10652 で直し済み(どちらも検査の側)。card-pack-fx も直し、ほかのカードの検査も印入りで全部回し中(#10652 の上に別の PR・共通の部品 tools/boot/refresh-closed-route.js) | 24:00 まで |
