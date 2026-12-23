@@ -2,8 +2,9 @@
 // 事件簿「綴じた結末」の「初めから通しで見る」(2026-12-23)を実ブラウザで確かめる。
 //   ① 見た結末の頁にボタンが出て、押すとお話の初めから始まる ② 問いの窓で「この道」が光り、触らなくても自動で決まる
 //   ③ 右上の札に今の章と何番目かが出て、押すと道筋の章だけの一覧が出る・章へ飛べる ④ 途中でやめると「通しの続きから」が出て、続きの章から始まる
+//   ⑧ 途中でほかの結末を見始める・事件簿を閉じる・分岐図から飛ぶ、のどれで抜けても、読んでいた所が残る
 //   ⑤ 最後まで見るとその結末に着き、続きは消える ⑥ 通しの間、ほかの保存(mh_xmas_novel_*)は1字も変わらない ⑦ 実行時エラーが無い
-//   SHOT_DIR=<フォルダ> で止め絵(390・320・横)を残す。大きさごと(と、最後まで見る1本)を同時に回す
+//   SHOT_DIR=<フォルダ> で止め絵(390・320・横)を残す。大きさごと(と、最後まで見る1本・途中で抜ける1本)を同時に回す
 // 使い方: node tools/novel/xmas-novel-through-browser-check.js
 'use strict';
 const fs = require('fs');
@@ -40,7 +41,7 @@ const run = async (browser, port, w, h, short) => {
     put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
     put('mh_xmas_novel_v1', seed);
     put('mh_xmas_novel_through_v1', { v: 1, at: seed.__through }); delete seed.__through; put('mh_xmas_novel_v1', seed);
-  }, { v: 1, first: {}, snaps: {}, auto: 0, __through: short ? { [LONG]: { s: 'C4-1', i: 4, c: 'C4' } } : {}, cur: { scene: 'C3-1', idx: 4, flags: { f_A1: 1 }, clues: [], ans: {}, panel: {} }, endings: ENDS, read: READ, endAt: Object.fromEntries(ENDS.map((e) => [e, '2026-12-03T12:15:00.000Z'])) });
+  }, { v: 1, first: {}, snaps: { C2: { scene: 'C2-1', idx: 0, flags: { f_A1: 1 }, clues: [], ans: {}, panel: {} } }, auto: 0, __through: short ? { [LONG]: { s: 'C4-1', i: 4, c: 'C4' } } : {}, cur: { scene: 'C3-1', idx: 4, flags: { f_A1: 1 }, clues: [], ans: {}, panel: {} }, endings: ENDS, read: READ, endAt: Object.fromEntries(ENDS.map((e) => [e, '2026-12-03T12:15:00.000Z'])) });
   for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await page.addInitScript(s);
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
@@ -62,6 +63,31 @@ const run = async (browser, port, w, h, short) => {
   const read = async (until, max = 1500) => { for (let i = 0; i < max; i += 1) { if (await until()) return true; if (!(await has('[data-xmas-novel-sheet]'))) { if (!(await tap('[data-xmas-novel-card]:not([data-xmas-novel-card="ending"])'))) await tap('.mh-nv-stage'); } await page.waitForTimeout(40); } return false; };
   const before = await store();
   const finish = async () => { check(`⑦ ${tag} 実行時エラーが無い`, errors.length === 0, errors[0] || ''); await page.context().close(); };
+  if (short === 'exits') {
+    const cur = async () => page.evaluate(() => { const v = JSON.parse(localStorage.getItem('mh_xmas_novel_v1')).cur; return v ? `${v.scene}:${v.idx}` : ''; });
+    const go = async (n) => { await read(async () => !(await has('[data-xmas-novel-card]')) && has('[data-xmas-novel-box]'), 200); for (let i = 0; i < n; i += 1) { await tap('.mh-nv-stage'); await page.waitForTimeout(100); } await page.waitForTimeout(600); };
+    // 読んでいる途中 → 通し → 途中で別の結末の通し → 閉じる
+    await page.locator('[data-xmas-novel-continue]').click(); await go(0); await page.waitForTimeout(1200);
+    const base = await store(); const here = await cur();
+    await tap('[data-xmas-novel-menu]'); await page.waitForTimeout(250); await tap('[data-xmas-novel-menu-endings]'); await page.waitForTimeout(400);
+    await openFile(LONG); await tap(`[data-xmas-novel-through="${LONG}"]`); await page.waitForTimeout(700); await go(6);
+    await tap('[data-xmas-novel-menu]'); await page.waitForTimeout(250); await tap('[data-xmas-novel-menu-endings]'); await page.waitForTimeout(400);
+    await openFile(SHORT); await tap(`[data-xmas-novel-through="${SHORT}"]`); await page.waitForTimeout(700); await go(6);
+    check(`⑧ ${tag} 別の結末を見始めても、ほかの保存は変わらず、両方の続きが残る`, (await store()) === base && !!(await at(LONG)) && !!(await at(SHORT)), diff(base, await store()));
+    await tap('[data-xmas-novel-menu]'); await page.waitForTimeout(250); await tap('[data-xmas-novel-menu-close]'); await page.waitForTimeout(700);
+    check(`⑧ ${tag} 閉じても、ほかの保存は変わらない`, !(await has('[data-xmas-novel-host]')) && (await store()) === base, diff(base, await store()));
+    // 開き直して「つづきから」は元の所。もう一度通し → 分岐図から第二章へ飛ぶ → 元の続きが「読み直す前の続き」に残る
+    await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' })); await page.locator('[data-xmas-novel-continue]').click({ timeout: 15000 }); await page.waitForTimeout(1500);
+    check(`⑧ ${tag} 開き直した「つづきから」は、読んでいた所`, (await cur()) === here && (await page.getAttribute('[data-xmas-novel="read"]', 'data-scene')) === here.split(':')[0], here);
+    await tap('[data-xmas-novel-menu]'); await page.waitForTimeout(250); await tap('[data-xmas-novel-menu-endings]'); await page.waitForTimeout(400);
+    await openFile(LONG); await tap(`[data-xmas-novel-through="${LONG}"]`); await page.waitForTimeout(700); await go(6);
+    await tap('[data-xmas-novel-open-map]'); await page.waitForTimeout(900); await tap('[data-xmas-novel-map-jump-chapter="C2"]'); await page.waitForTimeout(500);
+    await tap('[data-xmas-novel-map-go]'); await page.waitForTimeout(1500);
+    const kept = await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('mh_xmas_novel_route_v1')); return JSON.stringify(v && v.back); });
+    check(`⑧ ${tag} 分岐図から飛ぶと通しが終わり、ふつうに第二章から読む`, /^C2-/.test(await cur()) && !(await has('[data-xmas-novel-through-on]')), await cur());
+    check(`⑧ ${tag} 元の続きが「読み直す前の続き」に残る`, kept.includes(`"${here.split(':')[0]}"`), kept.slice(0, 160));
+    await finish(); return;
+  }
   if (short) {
     // 短い結末を最後まで(問いは全部自動)
     await page.locator('[data-xmas-novel-endings]').click(); await page.waitForTimeout(400);
@@ -120,7 +146,7 @@ const run = async (browser, port, w, h, short) => {
   const server = await serve(); const port = server.address().port;
   const browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    await Promise.all([[390, 844], [320, 568], [844, 390], [360, 740, true]].map(([w, h, short]) => run(browser, port, w, h, short).catch((e) => check(`[${w}x${h}] 最後まで動く`, false, String(e).split('\n')[0]))));
+    await Promise.all([[390, 844], [320, 568], [844, 390], [360, 740, true], [375, 667, 'exits']].map(([w, h, short]) => run(browser, port, w, h, short).catch((e) => check(`[${w}x${h}] 最後まで動く`, false, String(e).split('\n')[0]))));
   } finally { await browser.close(); server.close(); }
   console.log(bad ? `\n${bad}件のNGがあります` : '\nすべてOK');
   process.exit(bad ? 1 : 0);
