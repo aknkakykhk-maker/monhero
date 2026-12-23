@@ -91,12 +91,17 @@ const serve = () => new Promise(resolve => {
       const pos = (s) => { const e = q(s); return e ? e.getBoundingClientRect().top : null; };
       const records = q('[data-profile-battle-records]');
       // 2026-10-29 案B: モードは1行ずつ(左端が全部そろう=1列)
+      // 新しい見た目(HOME_REFRESH・RefreshModeRecords)は2列の石板。1つのモードに1枚で、相手のいない1枚は横いっぱいに広げて穴を空けない
+      const slabs = records && records.querySelector('.rfb-modes'), slabRows = {};
+      if (slabs) for (const b of slabs.querySelectorAll('[data-profile-mode]')) { const r = b.getBoundingClientRect(); (slabRows[Math.round(r.top)] = slabRows[Math.round(r.top)] || []).push(r.width); }
+      const slabW = slabs ? slabs.getBoundingClientRect().width : 0, slabOk = slabs ? Object.values(slabRows).every((ws) => ws.length <= 2 && ws.reduce((a, w) => a + w, 0) > slabW * .9) : null;
+      const modeIds = records ? [...records.querySelectorAll('[data-profile-mode]')].map((b) => b.dataset.profileMode) : [];
       const modeLefts = records ? [...records.querySelectorAll('[data-profile-mode]')].map(b => Math.round(b.getBoundingClientRect().left)) : [];
       return {
         card: !!q('[data-profile-card]'), tiles: [...document.querySelectorAll('[data-profile-settings] > button')].length,
         icon: !!q('[data-profile-tile=icon]'), frame: !!q('[data-profile-tile=frame]'), message: !!q('[data-profile-message]'), fav: !!q('[data-profile-favorite-masu]'),
         stats: !!q('[data-profile-stats]'), friends: !!q('[data-profile-friends]'), friendsTop: pos('[data-profile-friends]'), vh: window.innerHeight,
-        records: !!records, cols: modeLefts.length ? new Set(modeLefts).size : 0, overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+        slabOk, modeN: modeIds.length, modeOnce: new Set(modeIds).size === modeIds.length, records: !!records, cols: modeLefts.length ? new Set(modeLefts).size : 0, overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
         frameText: (q('[data-profile-tile=frame]') || {}).textContent || '', playtime: !!q('[data-profile-playtime]'),
       };
     });
@@ -105,10 +110,11 @@ const serve = () => new Promise(resolve => {
     const layoutLooks = await snap();
     await goDoor('records');
     const layoutRec = await snap();
-    const layout = { ...layoutTop, tiles: layoutLooks.tiles, icon: layoutLooks.icon, frame: layoutLooks.frame, frameText: layoutLooks.frameText, cols: layoutRec.cols, playtime: layoutRec.playtime, records: layoutRec.records, overflowX: layoutTop.overflowX || layoutLooks.overflowX || layoutRec.overflowX };
+    const layout = { ...layoutTop, tiles: layoutLooks.tiles, icon: layoutLooks.icon, frame: layoutLooks.frame, frameText: layoutLooks.frameText, cols: layoutRec.cols, slabOk: layoutRec.slabOk, modeN: layoutRec.modeN, modeOnce: layoutRec.modeOnce, playtime: layoutRec.playtime, records: layoutRec.records, overflowX: layoutTop.overflowX || layoutLooks.overflowX || layoutRec.overflowX };
     ok('プロフィールのトップに名刺・ひとこと・好きなモンスター・持ちもの・入口が並び、見た目のページに設定タイルが並ぶ', layout.card && layout.tiles >= 2 && layout.icon && layout.frame && layout.message && layout.fav && layout.stats, JSON.stringify(layout));
     ok('フレンドの入口は、開いてすぐ見える位置(画面の中)にある', layout.friends && layout.friendsTop < layout.vh, `${layout.friendsTop} / ${layout.vh}`);
-    ok('バトル記録はモードごとに1行ずつ並ぶ(2026-10-29 案B)', layout.records && layout.cols === 1, `${layout.cols}列`);
+    if (layout.slabOk === null) ok('バトル記録はモードごとに1行ずつ並ぶ(2026-10-29 案B)', layout.records && layout.cols === 1, `${layout.cols}列`);
+    else ok('バトル記録は、モードごとに1枚の石板が2列までで並び、穴が空かない(新しい見た目)', layout.records && layout.modeN >= 5 && layout.modeOnce && layout.cols <= 2 && layout.slabOk, `${layout.modeN}枚・${layout.cols}列`);
     // 2026-10-05 から「フレーム」の見出しの下に名前だけを出す(「フレーム：」の重複をやめ、検査は data-profile-tile で探す)
     ok('フレームのタイルに、いまのフレーム名が出る', /フレーム/.test(layout.frameText) && /フレームなし/.test(layout.frameText), layout.frameText);
     ok('プレイ時間のくわしい記録(今日・遊んだ日・数え始めた日)は残っている', layout.playtime);
