@@ -78,6 +78,8 @@ const PACK = [{ no: '001', rarity: 'normal', slot: 'tech' }, { no: '013', rarity
       await T('[data-card-pack-flip-all]').click();
       await T('[data-card-pack-done]').waitFor({ timeout: 20000 });
       const ms = Date.now() - t0;
+      // 終わりのボタンは、最後の1枚がめくれた時に出る。真ん中の大写しはその約0.4秒後なので、混んでいると見る前に終わっていた。強めは出そろうまで、短めは「出ない」事を見るため同じくらい待つ
+      if (fx === 'on') await page.waitForFunction(() => window.__seen.pillar > 0 && window.__seen.cflash > 0 && window.__seen.confetti >= 190, null, { timeout: 6000 }).catch(() => {}); else await page.waitForTimeout(1500);
       const seen = await page.evaluate(() => ({ ...window.__seen, climb: [...window.__seen.climb].sort(), label: [...window.__seen.label] }));
       const shown = await T('[data-card-pack-card]').evaluateAll((els) => els.map((e) => `${e.getAttribute('data-card-pack-rarity')}:${e.getAttribute('data-card-pack-flipped')}`));
       await page.waitForTimeout(video ? 800 : 0);

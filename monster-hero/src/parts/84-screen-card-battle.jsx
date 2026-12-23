@@ -2240,18 +2240,16 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     b.addEventListener('load', on, true);
     return () => b.removeEventListener('load', on, true);
   }, [!!replay, !!watch]);
-  // ふつうの対戦も、手札の絵が後から出て高さが増え、下のボタンが盤の外へ出た時だけ測り直す(320×568 で下に余白がある時、次に描き直すまで
-  //   「攻撃終わり」のボタンが切れていた。2026-12-23)。入り切っている間は何もしない
+  // 画面の高さや下の余白が変わると、盤の高さは「大きさが変わった」の知らせより1コマ遅れて縮む。先に測って「入り切る」と出たままになり、
+  //   次の描き直しまで(番の帯が消えるまでの約0.6秒)「攻撃終わり」のボタンが切れていた。盤の大きさが変わって、はみ出した時だけ測り直す(2026-12-23)
   useEffect(() => {
     const b = boardRef.current;
-    if (replay || watch || !homeRefreshOn() || !b) return undefined;
-    const on = (e) => {
-      const t = e.target; if (!t || t.tagName !== 'IMG' || !t.closest('[data-card-hand]')) return;
+    if (!homeRefreshOn() || !b || typeof ResizeObserver !== 'function') return undefined;
+    const ro = new ResizeObserver(() => {
       const f = b.querySelector('[data-card-footer]'); if (f && f.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 0.5) setBoardFitTick((n) => n + 1);
-    };
-    b.addEventListener('load', on, true);
-    return () => b.removeEventListener('load', on, true);
-  }, [!!replay, !!watch]);
+    });
+    ro.observe(b); return () => ro.disconnect();
+  }, []);
   React.useLayoutEffect(() => {
     const b = boardRef.current;
     const f = b && b.querySelector('[data-card-footer]');
