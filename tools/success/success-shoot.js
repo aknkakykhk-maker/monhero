@@ -114,7 +114,7 @@ const makeRun = async (kind) => {
     // 叱る・褒める(2026-11-14 場面ごとの選択肢と、選んだあとの札)
     ['R1', 'mid', ['react:great']], ['R1b', 'mid', ['react:great', 'how:praise']], ['R2', 'mid', ['react:fail']], ['R2b', 'mid', ['react:fail', 'how:scold']],
     ['R3', 'mid', ['react:sab']], ['R3b', 'mid', ['react:sab', 'how:scold']], ['R4', 'mid', ['react:shugyo']], ['R4b', 'mid', ['react:shugyo', 'how:praise']],
-    ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', 'next', 'pick', 'next']], // 方針が変わったあとのメイン画面(助手が知らせる)
+    ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', ...(beta4.B4 ? [] : ['next']), 'pick', 'next']], // (β4 は月の替わり目の1枚が無く、「次へ」が1回少ない) 方針が変わったあとのメイン画面(助手が知らせる)
     ['KI', 'ki', ['cont']], ['CAL', 'mid', ['cal']], ['CALC', 'mid', ['calcup']], ['CL', 'yosu', ['cont', 'clinic']], // 章の終わり(数字は真ん中)・通院の結果(何が治ったかを名前で)
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ。見せ場と流れの点検 r1119-033): イベント1つ・トレーニングの1ターン
     ['PD1', 'mid', ['pmoff', 'pday', 'play']], ['PD2', 'mid', ['pmoff', 'pday', 'play', 'next']], ['PD3', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick']], ['PD4', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick', 'next']],

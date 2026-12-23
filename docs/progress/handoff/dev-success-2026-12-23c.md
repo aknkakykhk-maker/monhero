@@ -24,7 +24,7 @@
 
 ### 残りの仕事(上から)
 1. **印を入れた形の success-layout の赤を直す**(イッシンくん4の頼み・4本とも赤)。1枚ずつ見る命令:
-   `MSX_B4=1 SHOT_PORT=19914 SHOT_DIR=<フォルダ> SHOT_SIZES=land667 ONLY=RW1 node tools/success/success-shoot.js`(先に `node tools/build.js`。名札は base・ip・land・land667・s320・big・landbig・s320big)
+   `MSX_B4=1 SHOT_PORT=19914 SHOT_DIR=<フォルダ> SHOT_SIZES=land667 SHOT_ONLY=RW1 node tools/success/success-shoot.js`(先に `node tools/build.js`。名札は base・ip・land・land667・s320・big・landbig・s320big)
    - 済み「ボタンが押せない」のうち rest・stats: 本当は押せる。検査がボタンを絵文字(🛌・📊・💪・🎈)で探していて、木の画面に絵文字が無かった。`success-shoot.js` を、字だけでも探す形に直した(縦390と横667の全画面で確認)
    - A・B 横667と横844の大きい字で、下の段(通院・遊ぶ・修行・大会)が「記録」「メニュー」の帯の下に入って重なる。写真 `docs/progress/monsuc-release-2026-12-23/layout/yoko667.webp` の左。**スマホを横にした時は「縦向きにしてね」が上に出るので、この画面は見えない**(iPhone 13・SE の横で、出る条件に当たる事を確認)。見えるのは、背の低い PC の窓など
    - C・D 幅320と縦390の BI「デビュー期 1年目 8月 残」が枠からはみ出す・「みゅあの力」が上へ4pxずれる(BI は生まれる演出)
@@ -41,7 +41,7 @@
 
 ### 試して駄目だった事
 - メモリの山を3回の中央値で比べない。同じ形でも170〜240MB 振れる。6回ずつでは、木の画面で増えていない(`claude/monsuc-memory-20261223` の `docs/progress/monsuc-memory-2026-12-23/README.md`)
-- `success-shoot.js` は、`ONLY` で名指ししても H・RW・OV・DX などが一緒に回り、2分では終わらない。裏で回す。同時に回す時は `SHOT_PORT` を分ける(`PORT` では替わらない)
+- `success-shoot.js` の名指しは **`SHOT_ONLY`**(`ONLY` は効かず、全部の画面が回る)。5画面なら1つの大きさが約45秒。同時に回す時は `SHOT_PORT` を分ける(`PORT` では替わらない)
 - 絵の撮影は、重い作業と同時に回さない
 
 ### 触るファイルと関数
