@@ -67,3 +67,5 @@
 - 替えてよいのは、結果の場面の音(`beatQuestSceneSe`)と K.O. の2つ(`se-bt-ko`・`se-raid-boom-big`)。撃破を足した時の山を測り直す
 - 検査 `tools/mode/beat-quest-se-check.js`(鳴る回数)・音つきの動画 `tools/mode/beat-quest-polish-battle-shoot.js --video`
 - 技の演出の担当は、12/23 からジンくん2(session_0113GBaBr4KM77Bie2brBBGJ)。前のジンくんと決めた時刻と引き方は、そのまま伝えた
+
+- 会心とガードの音は、OK済みの `se-bt2-crit`・`se-bt2-guard`(枝 claude/ex-se-samples)と同じ物。`se-bt2-` の名前で置くと印が切の間も事前ダウンロードで配られるので、`monsuc/bt2-*.mp3` に置いて `se-mb-bt2-*` で出す(12/23 エンシュツくん5の指摘)

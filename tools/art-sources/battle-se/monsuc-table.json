@@ -5368,14 +5368,14 @@
  },
  "guard": [
   ["hit","guard-hit",0,-2],
-  ["hit","bt2:guard",-20,-5]
+  ["hit","bt2-guard",-20,-5]
  ],
  "evade": [
   ["hit","miss-by",0,-5]
  ],
  "crit": [
   ["hit","crit-boom",0,-3],
-  ["hit","bt2:crit",-20,-6],
+  ["hit","bt2-crit",-20,-6],
   ["hit","crowd-ooh",140,-7]
  ],
  "big": [
