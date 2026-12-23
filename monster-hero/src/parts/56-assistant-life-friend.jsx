@@ -8,6 +8,7 @@
 //   mh_assistant_life_friend_settings_v1  行き来する(入/切)・家を見せる・来てもらう・来ないようにした家
 //   mh_assistant_life_friend_known_v1     顔なじみの回数
 //   mh_assistant_life_friend_intro_v1     はじめての案内を見たか
+//   mh_assistant_life_friend_dot_v1       ホームの赤い点を消した知らせ(助手ライフを開いた時に入れる。迎えた・読んだの記録は上の1つめのまま)
 // 表(Supabase): assistant_life_friend_switch / _houses / _visits(docs/sql/assistant-life/FRIEND_VISIT_APPLY.sql)
 // ★相手の端末・保存には何も書かない。表に残すのは自分がしたことだけ。
 // ★画面に出す文はこの台本だけ。控え(相手が送ったもの)からは id と種類の記号しか使わない。自由な文は無い。
@@ -17,6 +18,7 @@ const ALF_KEY = 'mh_assistant_life_friend_v1';
 const ALF_SETTINGS_KEY = 'mh_assistant_life_friend_settings_v1';
 const ALF_KNOWN_KEY = 'mh_assistant_life_friend_known_v1';
 const ALF_INTRO_KEY = 'mh_assistant_life_friend_intro_v1';
+const ALF_DOT_KEY = 'mh_assistant_life_friend_dot_v1';
 const ALF_TABLE_SWITCH = 'assistant_life_friend_switch';
 const ALF_TABLE_HOUSES = 'assistant_life_friend_houses';
 const ALF_TABLE_VISITS = 'assistant_life_friend_visits';
@@ -319,10 +321,11 @@ const assistantLifeFriendNormalizeHouse = (raw) => {
 // 控えの中で、いま家にいる(会える)助手
 const alfHomeIds = (house) => (house ? house.ids.filter(id => house.r[id] && house.r[id].at === 'home') : []);
 
+const normalizeAlfDot = (raw) => (Array.isArray(raw) ? raw : []).filter(x => typeof x === 'string' && x).slice(-300);
 // ---------- 入れ物 ----------
 const ALF_STORE = {
   state: { loaded: false, st: alfDefaultState(), settings: normalizeAssistantLifeFriendSettings(null), known: {}, intro: false,
-    mode: null, ready: true, selfId: null, roster: [], houses: {}, more: {}, visits: [], busy: false, scene: null },
+    mode: null, ready: true, selfId: null, roster: [], houses: {}, more: {}, visits: [], busy: false, scene: null, dot: [] },
   loading: null,
   listeners: new Set(),
   emit() { for (const fn of this.listeners) { try { fn(this.state); } catch {} } },
@@ -331,8 +334,8 @@ const ALF_STORE = {
     if (this.state.loaded) return Promise.resolve(this.state);
     if (this.loading) return this.loading;
     this.loading = (async () => {
-      const [a, b, c, d] = await Promise.all([ALF_KEY, ALF_SETTINGS_KEY, ALF_KNOWN_KEY, ALF_INTRO_KEY].map(k => storeGet(k, null, false).catch(() => null)));
-      this.set({ loaded: true, st: alfRollDay(normalizeAssistantLifeFriend(a), alfDay()), settings: normalizeAssistantLifeFriendSettings(b), known: normalizeAssistantLifeFriendKnown(c), intro: d === true });
+      const [a, b, c, d, e] = await Promise.all([ALF_KEY, ALF_SETTINGS_KEY, ALF_KNOWN_KEY, ALF_INTRO_KEY, ALF_DOT_KEY].map(k => storeGet(k, null, false).catch(() => null)));
+      this.set({ loaded: true, st: alfRollDay(normalizeAssistantLifeFriend(a), alfDay()), settings: normalizeAssistantLifeFriendSettings(b), known: normalizeAssistantLifeFriendKnown(c), intro: d === true, dot: normalizeAlfDot(e) });
       return this.state;
     })();
     return this.loading;
@@ -786,6 +789,28 @@ const assistantLifeFriendUnseen = (s = ALF_STORE.state) => {
   const notes = assistantLifeFriendNotes(s).filter(n => !seen.has(n.id)).length;
   return notes + s.st.came.filter(c => !c.seen).length + (s.st.back && !s.st.back.seen ? 1 : 0) + (s.st.wait || []).length;
 };
+// ホームの赤い点(2026-12-24 r1223-189。前は 🏘 と数)。まだ見ていない物を1つずつ名前にして、助手ライフを開いた時にあった物を覚える。
+//   点が消えるだけで、迎える・おかえり・置き手紙の「見た」は変えない(中では NEW が残る)。休み中・表が無い時は、中で消しようが無いので数えない
+const assistantLifeFriendDotIds = (s = ALF_STORE.state) => {
+  if (!alfEnabled() || !s.loaded || !s.ready || !s.mode || s.mode === 'off') return [];
+  const seen = new Set(s.st.seen), out = (o) => `b|${o.abs}|${o.host}`;
+  return [...assistantLifeFriendNotes(s).filter(n => !seen.has(n.id)).map(n => `n|${n.id}`), ...s.st.came.filter(c => !c.seen).map(c => `c|${s.st.day}|${c.host}|${c.aid}`),
+    ...(s.st.back && !s.st.back.seen ? [out(s.st.back)] : []), ...(s.st.wait || []).map(out)];
+};
+const assistantLifeFriendDotOn = (s = ALF_STORE.state) => { const done = new Set(s.dot); return assistantLifeFriendDotIds(s).some(id => !done.has(id)); };
+const assistantLifeFriendDotClear = () => {
+  const s = ALF_STORE.state, done = new Set(s.dot), add = assistantLifeFriendDotIds(s).filter(id => !done.has(id));
+  if (!add.length) return;
+  const dot = normalizeAlfDot([...s.dot, ...add]);
+  ALF_STORE.set({ dot }); try { storeSet(ALF_DOT_KEY, dot, false); } catch {}
+};
+// 助手ライフを開いている間は点を消す(開いた後に届いた分も)。返す値 … フレンドのタブに NEW を付けるか
+const useAssistantLifeFriendNew = (open) => {
+  const s = useAssistantLifeFriendState(), dotOn = assistantLifeFriendDotOn(s);
+  React.useEffect(() => { if (open && dotOn) assistantLifeFriendDotClear(); }, [open, dotOn, s.dot, s.visits, s.st]);
+  return assistantLifeFriendDotIds(s).length > 0;
+};
+const AlfNew = ({ style }) => <span data-alf-new className="pointer-events-none rounded-[5px] border border-white font-black text-white" style={{ background: '#e11d48', fontSize: 10, lineHeight: '12px', padding: '0 4px', ...style }}>NEW</span>;
 const assistantLifeFriendMarkSeen = () => {
   const st = alfToday();
   const ids = assistantLifeFriendNotes().map(n => n.id);
@@ -1383,12 +1408,12 @@ function AssistantLifeFriendProfileVisit({ friendId, friendName }) {
     </div>);
 }
 // 置き手紙の一覧と行き来の設定の中身(前のページと段11の型の窓で同じ物を使う)
-function AlfNotesBody({ s, notes }) {
+function AlfNotesBody({ s, notes, fresh = [] }) {
   return (<>
     {notes.length ? notes.slice(0, 12).map(n => (
       <div key={n.id} className="border-b border-slate-700/60 py-1 last:border-0" data-alf-note={n.kind}>
         <p className="text-[11px] leading-snug text-slate-100">
-          <span className="whitespace-nowrap text-slate-400">{alfAgoText(n.at)}</span>{' '}
+          {fresh.includes(n.id) && <><AlfNew/>{' '}</>}<span className="whitespace-nowrap text-slate-400">{alfAgoText(n.at)}</span>{' '}
           {n.dir === 'away' ? <><span className="break-words">［助手］{n.ids.map(assistantLifeName).join('・')}</span>が<span className="break-words">［プレイヤー］{n.name}さんの家へ</span>遊びに行っていた</>
             : n.kind === 'player' ? <><span className="break-words">［プレイヤー］{n.name}さん</span>が{n.noteTo ? <span className="break-words">［助手］{assistantLifeName(n.noteTo)}あてに</span> : '訪ねてくれた'}{alfWordQuote(n.word)}{n.ids.length ? <span className="break-words">・［助手］{n.ids.map(assistantLifeName).join('・')}と話した</span> : null}</>
             : <><span className="break-words">［プレイヤー］{n.name}さんの［助手］{n.ids.map(assistantLifeName).join('・')}</span>が来た{alfWordQuote(n.word)}</>}
@@ -1414,17 +1439,31 @@ function AlfSettingsBody({ s }) {
     {s.settings.muted.length > 0 && <button type="button" className="mt-1 text-[10.5px] text-amber-200 underline" data-alf-unmute onClick={() => assistantLifeFriendSetSettings({ muted: [] })}>来ないようにした家({s.settings.muted.length}軒)を戻す</button>}
   </>);
 }
+// フレンドのページを開いた時の読み込みと、置き手紙の「見た」。返す値 … 開いて初めて見た置き手紙の番号
+const useAlfFreshNotes = (life) => {
+  const s = useAssistantLifeFriendState();
+  const [ready, setReady] = React.useState(false);
+  const [fresh, setFresh] = React.useState([]); // 「見た」を付けたあとも、閉じるまで NEW を出す
+  React.useEffect(() => {
+    let alive = true;
+    (async () => { await ALF_STORE.load(); await assistantLifeFriendOnOpen(life); await alfFetchVisits(); if (alive) setReady(true); })();
+    return () => { alive = false; };
+  }, []);
+  // 開いている間に届いた分も「見た」にする(前は開いた時の1回だけで、あとから届いた分の数が残った)
+  React.useEffect(() => {
+    if (!ready) return;
+    const seen = new Set(ALF_STORE.state.st.seen), add = assistantLifeFriendNotes().map(n => n.id).filter(id => !seen.has(id));
+    if (add.length) { setFresh(f => [...f, ...add]); assistantLifeFriendMarkSeen(); }
+  }, [ready, s.visits, s.roster]);
+  return fresh;
+};
 // 家の画面のアイコン「🏘 フレンド」のページ(②いま・今日の行き来/置き手紙/③行ったことのある家/⑧設定)
 function AssistantLifeFriendPage({ life }) {
   const s = useAssistantLifeFriendState();
   const [scene, setScene] = React.useState(null);
   const [visit, setVisit] = React.useState(null);
   const [menu, setMenu] = React.useState(null);
-  React.useEffect(() => {
-    let alive = true;
-    (async () => { await ALF_STORE.load(); await assistantLifeFriendOnOpen(life); await alfFetchVisits(); if (alive) assistantLifeFriendMarkSeen(); })();
-    return () => { alive = false; };
-  }, []);
+  const fresh = useAlfFreshNotes(life);
   if (!alfEnabled()) return null;
   const st = s.st; const lim = ALF_LIMITS[s.mode === 'on' ? 'on' : 'thin'];
   if (!s.ready || s.mode === 'off') return <div className="px-3 py-6 text-center text-[12px] text-slate-300" data-alf-page="off">🏘 フレンドの家との行き来は、いまお休み中です。</div>;
@@ -1491,8 +1530,9 @@ function AssistantLifeFriendPage({ life }) {
       <p className={sec} style={hideIfEmpty}>🏘 いまの行き来</p>
       <div className={card} data-alf-now style={hideIfEmpty}>
         {st.out && <div className="flex items-center gap-2" data-alf-now-out>{st.out.ids.map(id => <AlfFace key={id} id={id} size={28}/>)}<p className="min-w-0 flex-1 text-[11.5px] text-slate-100"><span className="break-words">［助手］{st.out.ids.map(assistantLifeName).join('・')}</span>が<span className="break-words">［プレイヤー］{st.out.name}さんの家へ</span></p><button type="button" className="shrink-0 rounded-xl bg-amber-300 px-2.5 py-1 text-[11px] font-black text-slate-950" data-alf-act="out" onClick={() => openScene('out')}>▶ 様子</button></div>}
-        {!st.out && st.back && !st.back.seen && <div className="flex items-center gap-2" data-alf-now-back>{st.back.ids.map(id => <AlfFace key={id} id={id} size={28}/>)}<p className="min-w-0 flex-1 text-[11.5px] text-slate-100"><span className="whitespace-nowrap">{st.back.ids.map(assistantLifeName).join('・')}</span>が帰ってきた</p><button type="button" className="shrink-0 rounded-xl bg-amber-300 px-2.5 py-1 text-[11px] font-black text-slate-950" data-alf-act="back" onClick={() => openScene('back')}>おかえり！</button></div>}
-        {st.came.map((c, i) => <div key={i} className="mt-1 flex items-center gap-2" data-alf-now-come><AlfFace id={c.aid} size={28}/><p className="min-w-0 flex-1 text-[11.5px] text-slate-100"><span className="break-words">［プレイヤー］{c.name}さんの［助手］{assistantLifeName(c.aid)}</span>が遊びに来た</p>{!c.seen ? <button type="button" className="shrink-0 rounded-xl bg-sky-300 px-2.5 py-1 text-[11px] font-black text-slate-950" data-alf-act="come" onClick={() => openScene('come', i)}>▶ 迎える</button> : <span className="shrink-0 text-[10px] text-slate-400">迎えた</span>}</div>)}
+        {/* 次の外出の最中でも出す(前は隠れていて、数だけが残り、押して消せなかった・2026-12-24) */}
+        {st.back && !st.back.seen && <div className={`flex items-center gap-2${st.out ? ' mt-2' : ''}`} data-alf-now-back>{st.back.ids.map(id => <AlfFace key={id} id={id} size={28}/>)}<p className="min-w-0 flex-1 text-[11.5px] text-slate-100"><span className="whitespace-nowrap">{st.back.ids.map(assistantLifeName).join('・')}</span>が帰ってきた</p><button type="button" className="shrink-0 rounded-xl bg-amber-300 px-2.5 py-1 text-[11px] font-black text-slate-950 relative" data-alf-act="back" onClick={() => openScene('back')}>おかえり！<AlfNew style={{ position: 'absolute', right: -6, top: -9 }}/></button></div>}
+        {st.came.map((c, i) => <div key={i} className="mt-1 flex items-center gap-2" data-alf-now-come><AlfFace id={c.aid} size={28}/><p className="min-w-0 flex-1 text-[11.5px] text-slate-100"><span className="break-words">［プレイヤー］{c.name}さんの［助手］{assistantLifeName(c.aid)}</span>が遊びに来た</p>{!c.seen ? <button type="button" className="shrink-0 rounded-xl bg-sky-300 px-2.5 py-1 text-[11px] font-black text-slate-950 relative" data-alf-act="come" onClick={() => openScene('come', i)}>▶ 迎える<AlfNew style={{ position: 'absolute', right: -6, top: -9 }}/></button> : <span className="shrink-0 text-[10px] text-slate-400">迎えた</span>}</div>)}
         {!st.out && !(st.back && !st.back.seen) && !st.came.length && <p className="text-[11px] text-slate-400">いまは、みんな家にいます。</p>}
         <p className="mt-1.5 flex flex-wrap gap-x-3 text-[10px] text-slate-300" data-alf-today><span className="whitespace-nowrap">助手が行った {st.go}/{lim.go}</span><span className="whitespace-nowrap">来てくれた {st.come}/{lim.come}</span><span className="whitespace-nowrap">置き手紙 {st.look}通</span><span className="whitespace-nowrap">おみやげ {st.beatP}/{ALF_BEAT_P.dayMax}P</span></p>
       </div>
@@ -1500,7 +1540,7 @@ function AssistantLifeFriendPage({ life }) {
       {!alfEmpty && typeof AlfGuestBook === 'function' && <AlfGuestBook s={s} card={card} sec={sec} onVisit={setVisit}/>}
       <p className={sec} style={hideIfEmpty}>✉️ 置き手紙</p>
       <div className={card} data-alf-notes style={hideIfEmpty}>
-        <AlfNotesBody s={s} notes={notes}/>
+        <AlfNotesBody s={s} notes={notes} fresh={fresh}/>
       </div>
       {!alfEmpty && typeof AlfSentNotes === 'function' && <AlfSentNotes s={s} card={card} sec={sec} onVisit={setVisit}/>}
       {!alfEmpty && typeof AlfFavEditor === 'function' && <AlfFavEditor s={s} card={card} sec={sec}/>}
@@ -1523,12 +1563,8 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
   const [visit, setVisit] = React.useState(null);
   const [sheet, setSheet] = React.useState(null); // 'notes' | 'guests' | 'sent' | 'fav' | 'settings' | 'help'
   const [menu, setMenu] = React.useState(null);
-  React.useEffect(() => {
-    let alive = true;
-    (async () => { await ALF_STORE.load(); await assistantLifeFriendOnOpen(life); await alfFetchVisits(); if (alive) assistantLifeFriendMarkSeen(); })();
-    if (typeof albEnabled === 'function' && albEnabled() && typeof albLoad === 'function') void albLoad();
-    return () => { alive = false; };
-  }, []);
+  const fresh = useAlfFreshNotes(life);
+  React.useEffect(() => { if (typeof albEnabled === 'function' && albEnabled() && typeof albLoad === 'function') void albLoad(); }, []);
   const frame = (children, overlay = null, scene = null) => (
     <AluFrame title="フレンド" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} overlay={overlay} scene={scene} sceneFill={scene && typeof scene !== 'function' ? 0.3 : 0} data-assistant-life-typed-visit="1" data-rfl-full={homeRefreshOn() ? '1' : undefined}>{children}</AluFrame>);
   if (!alfEnabled() || !s.ready || s.mode === 'off') {
@@ -1585,7 +1621,7 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
   const sec = 'mt-3 inline-block rounded-full bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black text-amber-200 shadow';
   const sheetNode = sheet === 'notes' ? (
     <AluSheet title="置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
-      <div data-alf-notes><AlfNotesBody s={s} notes={notes} /></div>
+      <div data-alf-notes><AlfNotesBody s={s} notes={notes} fresh={fresh} /></div>
     </AluSheet>)
     : sheet === 'guests' ? (
       <AluSheet title="お客さん帳(この7日)" gain="おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
@@ -1634,7 +1670,7 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     {news.length ? (
       <div className="alu-card" data-alf-now style={{ borderLeft: '3px solid #f9a8d4' }}>
         {news.slice(0, 2).map(x => <div key={x.k} data-alf-now-item={x.act}><AluRow pic={x.pic} text={homeRefreshOn() ? rfLifeLine(x.text) : nw(x.text)} note={nw(x.note)}
-          action={<PlateButton thin data-alf-act={x.act} style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', minWidth: 72, padding: '0 10px' }} onClick={x.on}>{x.btn}</PlateButton>} /></div>)}
+          action={<PlateButton thin data-alf-act={x.act} style={{ position: 'relative', overflow: 'visible', '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33', minWidth: 72, padding: '0 10px' }} onClick={x.on}>{x.btn}{x.act !== 'out' && <AlfNew style={{ position: 'absolute', right: -7, top: -9 }}/>}</PlateButton>} /></div>)}
       </div>) : null}
     {/* 主ボタン(束7): 桃→橙の丸い帯 + 🚪🏠 をやめ、厚い桃の板1つ。おなじみ度は注で */}
     <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-visit-go disabled={!best} gain={goSub} onClick={() => best && setVisit(best)}>
@@ -1655,7 +1691,7 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
     <div className="alu-card">
       <AluRow text={nw(`置き手紙 ${notes.length}通`)}
         note={nw(lastIn ? `${lastIn.name}さん${lastIn.note && s.settings.noteShow && !s.settings.noteOff.includes(lastIn.who) ? `「${lastIn.note}」` : alfWordQuote(lastIn.word) || ''}` : 'まだ置き手紙はありません')}
-        action={<PlateButton thin data-assistant-life-visit-open="notes" style={{ minWidth: 64, padding: '0 10px', flex: 'none' }} onClick={() => setSheet('notes')}>読む</PlateButton>} />
+        action={<PlateButton thin data-assistant-life-visit-open="notes" style={{ minWidth: 64, padding: '0 10px', flex: 'none', position: 'relative', overflow: 'visible' }} onClick={() => setSheet('notes')}>読む{fresh.length > 0 && <AlfNew style={{ position: 'absolute', right: -7, top: -9 }}/>}</PlateButton>} />
     </div>
     {/* もっと(束7): 📖📮🏆⚙️ の丸枠 + 題 + 説明 + 白い丸の4行を、薄い板の2列に(マスモン・友情のタブと同じ形) */}
     <div className="alu-fv-more">
@@ -1685,6 +1721,7 @@ const assistantLifeFriendDecorateRooms = (rooms) => {
 //   顔の点に重なるときは絵の右上・左上へ逃がす・2026-12-08)。
 //   新しい置き手紙・来ている助手が増えたら、ボタンのすぐ上に1行の帯を3秒(HOME だけ。演奏中・バトル中などには出さない。
 //   画面の上に出すと助手の吹き出しの名前に重なった・2026-11-08 ミハリ)
+const ALF_DOT_SIZE = 13;
 function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   const s = useAssistantLifeFriendState();
   // 帯(トースト・来ていますのお知らせ)の高さの基準: ライフのボタンのすぐ上はドックの上段なので、ドック全体の上に出す(2026-11-17 ホーム一新)
@@ -1707,35 +1744,37 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   }, [n]);
   // 来ている最中の印(迎えるまで出す・56-assistant-life-friend-bond の印が真のときだけ)
   const here = typeof albEnabled === 'function' && albEnabled() && s.loaded && s.mode && s.mode !== 'off' ? (s.st.came || []).find(c => c && !c.seen) : null;
-  // 印の置き場所: 2026-11-17 はボタンの左上(右上は顔バッジ)。いまは顔の点を絵の左右の空いたほうへ出すので(56-assistant-life-house.jsx)、
-  //   左上だと顔の点・となりのボタンに重なることがあった(2026-12-08 夜の全検査)。ボタンの左上 → 絵の右上・左上(上へ出す量 8・4・0px)の順に、
-  //   顔の点・ほかのボタン・画面の端に重ならない所を測って選ぶ(顔の点は 0.7秒ごとに測り直すので、こちらも合わせて測り直す)
-  const badgeRef = React.useRef(null);
-  const [badgeAt, setBadgeAt] = React.useState(null);
+  // 赤い点(2026-12-24 r1223-189「数字がよくわかんないし消せない」。前は「🏘 10」)。助手ライフを開くと消える。
+  //   置き場所: 絵の左どなり(絵を隠さない)→ 絵の左上の角、の順に、顔の丸・ほかのボタン・画面の端に重ならない所を測って選ぶ(顔の丸は 0.7秒ごとに測り直すので、こちらも合わせる)
+  const dot = assistantLifeFriendDotOn(s);
+  const [dotAt, setDotAt] = React.useState(null);
   React.useLayoutEffect(() => {
-    if (!(n > 0) || !rect || typeof document === 'undefined') return undefined;
+    if (!dot || !rect || typeof document === 'undefined') return undefined;
     const place = () => {
-      const el = badgeRef.current; if (!el) return;
-      const bw = el.offsetWidth || 30, bh = el.offsetHeight || 16, W = window.innerWidth, H = window.innerHeight, pic = rect.p;
-      const cands = [{ left: rect.x - 6, top: rect.y - 8 }];
-      // 上の段の札との間は 6px ほどしかないので、角から上へ出す量は 8 → 4 → 0px の順に試す
-      if (pic) for (const dy of [8, 4, 0]) cands.push({ left: pic.right - bw + 6, top: pic.top - dy }, { left: pic.left - 6, top: pic.top - dy });
-      const lifeBtn = document.querySelector('[data-home-fac="life"]');
-      const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success], .mh-home-dock-card, .mh-home-side-btn, .mh-home-event-banner, .mh-home-tour-banner')]
-        .filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(o => o.getBoundingClientRect()).filter(r => r.width > 0);
-      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
-      const ok = (c) => { const r = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh }; return r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H && !obs.some(o => hit(r, o)); };
-      const c = cands.find(ok) || cands[0];
-      const next = { left: Math.max(2, Math.min(W - bw - 2, c.left)), top: Math.max(2, c.top) };
-      setBadgeAt(prev => (prev && prev.left === next.left && prev.top === next.top ? prev : next));
+      // 画面を回して描いている時(🔄横)は、置き場所と同じ、器の中の座標で比べる
+      const rot = typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION.active(), box = (o) => (rot ? RHYTHM_VIEW_ROTATION.rectOf(o) : o.getBoundingClientRect());
+      const lifeBtn = document.querySelector('[data-home-fac="life"]'), img = lifeBtn && lifeBtn.querySelector('img'), p = img ? ((r) => { // 絵は枠の中に縦横比のまま入るので、左右の余白を除いた、見えている幅で測る
+        const w = img.naturalWidth ? Math.min(r.width, r.height * img.naturalWidth / img.naturalHeight) : r.width;
+        return { left: r.left + (r.width - w) / 2, top: r.top, width: w, height: r.height };
+      })(box(img)) : null;
+      const D = ALF_DOT_SIZE, W = rot ? window.innerHeight : window.innerWidth;
+      const cands = [];
+      if (p && p.width) for (const dy of [2, 8, 14]) cands.push({ left: p.left - D - 1, top: p.top + dy });
+      cands.push({ left: rect.x + 2, top: rect.y + 2 }, { left: rect.x + 2, top: rect.y + 16 });
+      if (p && p.width) cands.push({ left: p.left - D / 2, top: p.top - 2 }, { left: p.left - D / 2, top: p.top + p.height - D });
+      const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success]')]
+        .filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(box).filter(r => r.width > 0);
+      const over = (c) => (c.left < 0 || c.left + D > W ? 1e5 : 0) + obs.reduce((m, o) => { const x = Math.min(c.left + D, o.left + o.width) - Math.max(c.left, o.left), y = Math.min(c.top + D, o.top + o.height) - Math.max(c.top, o.top); return m + (x > 0.5 && y > 0.5 ? x * y : 0); }, 0);
+      const c = cands.find(x => !over(x)) || cands.reduce((a, b) => (over(b) < over(a) ? b : a));
+      setDotAt(prev => (prev && prev.left === c.left && prev.top === c.top ? prev : c));
     };
     place();
     const id = setInterval(place, 700);
     return () => clearInterval(id);
-  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top]);
-  if (!n && !toast && !here) return null;
+  }, [dot, rect && rect.x, rect && rect.y]);
+  if (!dot && !toast && !here) return null;
   return (<>
-    {n > 0 && rect && <span ref={badgeRef} className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: badgeAt ? badgeAt.left : Math.max(2, rect.x - 6), top: badgeAt ? badgeAt.top : rect.y - 8 }}>🏘 {n}</span>}
+    {dot && rect && <span role="img" aria-label="助手ライフに新しい知らせがあります" className="pointer-events-none fixed rounded-full" data-alf-badge data-alf-dot style={{ zIndex: 41, width: ALF_DOT_SIZE, height: ALF_DOT_SIZE, boxSizing: 'border-box', border: '2px solid #fff', background: '#e11d48', boxShadow: '0 1px 4px #0009', left: dotAt ? dotAt.left : rect.x + 2, top: dotAt ? dotAt.top : rect.y + 2 }}/>}
     {toast && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-sky-200/60 bg-slate-950/90 px-2.5 text-[11px] font-black leading-[20px] text-sky-50 shadow-lg" data-alf-toast
       style={{ zIndex: 60, top: Math.max(4, topBase - 28), ...(rect.right ? { right: Math.max(4, (typeof window !== 'undefined' ? window.innerWidth : 390) - rect.x - rect.w) } : { left: Math.max(4, rect.x) }) }}>{toast}</div>}
     {!toast && here && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-100 px-2.5 text-[11px] font-black leading-[20px] text-amber-950 shadow-lg" data-alb-here
