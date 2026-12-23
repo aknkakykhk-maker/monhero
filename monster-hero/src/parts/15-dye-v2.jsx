@@ -73,7 +73,9 @@ const DYE_V2_REGION_DYE = {
   // モッチー: 体とくちばしは、影が「明るさは同じで色だけ濃い」塗りなので、明るさだけを残す染め方では影が消えていた
   // (黒・白で染めると、体の明るさの幅が 11.6 → 0.8 / 0.3)。shade で、元の色が濃い所を暗くして影を残す。
   // from はその部位のいちばん広い所の彩度(体 0.18・くちばし 0.44)より少し上なので、広い面の色は変わらない
-  Mocchi: [{ gloss: 0.19, floor: 0.78, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }, { gloss: 0.19, floor: 0.78, shade: { from: 0.19, k: 1.1, min: 0.7 } }, { gloss: 0.19, floor: 0.78, shade: { from: 0.19, k: 1.1, min: 0.7 } }],
+  // 2026-12-23 社長「両サイドの光での色なのかな？それが染めると違和感でない？」: 元の絵は、両わきの光・首の段の明るさの差が約5%しかない。
+  //   あざやかさで差をつけると約2倍に広がって別の色に見えたので、あざやかさはほぼそろえ(floor)、明るさの差だけを元の絵と同じ割合で残す(shade の luma・k)
+  Mocchi: [{ gloss: 0.19, floor: 0.97, shade: { luma: 0.89, k: 1.2, min: 0.7 } }, { gloss: 0.22 }, { gloss: 0.22, shade: { from: 0.45, k: 1.2, min: 0.75 } }, { gloss: 0.19, floor: 0.97, shade: { luma: 0.89, k: 1.2, min: 0.7 } }, { gloss: 0.19, floor: 0.97, shade: { luma: 0.89, k: 1.2, min: 0.7 } }],
   // ウンディーネ: 髪も尾も影と光がどちらもいっぱいの青で塗られていて、染めると3部位とも影が消えていた。
   // luma はその部位のまんなかの明るさくらい。肌(水色)はこれより明るいので変わらない
   Undine: [{ shade: { luma: 0.38, k: 0.7, min: 0.7 } }, { shade: { luma: 0.44, k: 0.6, min: 0.7 } }, { shade: { luma: 0.94, k: 1.3, min: 0.75 } }, { shade: { luma: 0.72, k: 0.6, min: 0.7 } }, { shade: { luma: 0.8, k: 0.8, min: 0.75 } }],
@@ -159,31 +161,37 @@ const _smoothExactMaskAlphas = async (url, w, h, count, src, put, from = {}) => 
       return { at, near, sum };
     };
     const ax = axis(W, w), ay = axis(H, h), covered = new Uint32Array(w * h), acc = new Uint32Array(w * h), laid = new Uint32Array(w * h), below = new Uint32Array(w * h), lower = new Uint32Array(w * h), alpha = new Uint8ClampedArray(w * h);
-    const splat = (hit, out) => {
-      for (let y = 0; y < H; y++) {
-        const o0 = ay.at[y] * w, wy = ay.near[y];
-        for (let x = 0, i = y * W; x < W; x++, i++) {
-          if (!hit(L[i])) continue;
-          const o = o0 + ax.at[x], wx = ax.near[x];
-          out[o] += wx * wy;
-          if (wx < 16) out[o + 1] += (16 - wx) * wy;
-          if (wy < 16) { out[o + w] += wx * (16 - wy); if (wx < 16) out[o + w + 1] += (16 - wx) * (16 - wy); }
-        }
+    // 部位ごとに画素の番号を並べておき、その部位の画素だけをなぞる(部位の数だけマスク全体をなぞると、最初の1回が部位3つの子の2倍かかった・2026-12-23)
+    const start = new Uint32Array(count + 1);
+    for (let i = 0; i < L.length; i++) if (L[i] >= 0) start[L[i] + 1]++;
+    for (let r = 0; r < count; r++) start[r + 1] += start[r];
+    const order = new Uint32Array(start[count]), fill = start.slice();
+    for (let i = 0; i < L.length; i++) if (L[i] >= 0) order[fill[L[i]]++] = i;
+    const splat = (r, out) => {
+      for (let j = start[r], end = start[r + 1]; j < end; j++) {
+        const i = order[j], y = (i / W) | 0, x = i - y * W;
+        const o = ay.at[y] * w + ax.at[x], wy = ay.near[y], wx = ax.near[x];
+        out[o] += wx * wy;
+        if (wx < 16) out[o + 1] += (16 - wx) * wy;
+        if (wy < 16) { out[o + w] += wx * (16 - wy); if (wx < 16) out[o + w + 1] += (16 - wx) * (16 - wy); }
       }
     };
-    splat((r) => r >= 0, covered);
+    for (let r = 0; r < count; r++) splat(r, covered);
     for (let k = 0; k < count; k++) {
       if (k) for (let i = 0; i < lower.length; i++) lower[i] += acc[i]; // 先に塗った部位の割合の合計
       acc.fill(0);
-      splat((r) => r === k, acc);
+      splat(k, acc);
       const root = (r) => (from[r] === undefined ? r : from[r]);
       const kin = Array.from({ length: count }, (_, r) => r > k && root(r) === root(k));
       const under = kin.some(Boolean);
-      if (under) { laid.set(acc); splat((r) => r >= 0 && kin[r], laid); }
+      if (under) { laid.set(acc); kin.forEach((on, r) => { if (on) splat(r, laid); }); }
       below.fill(0);
-      if (Array.from({ length: k }, (_, r) => r).some((r) => root(r) === root(k))) splat((r) => r >= 0 && r < k && root(r) === root(k), below);
-      for (let i = 0; i < alpha.length; i++) {
-        alpha[i] = 0;
+      for (let r = 0; r < k; r++) if (root(r) === root(k)) splat(r, below);
+      alpha.fill(0);
+      // 画素の番号は上の行から並ぶので、この部位のある行だけを見る(となりの1行ぶん広げる)
+      const none = start[k] === start[k + 1];
+      const from0 = none ? 0 : Math.max(0, ay.at[(order[start[k]] / W) | 0] - 1) * w, to0 = none ? 0 : Math.min(h, ay.at[(order[start[k + 1] - 1] / W) | 0] + 3) * w;
+      for (let i = from0; i < to0; i++) {
         // 下へ敷くのは、自分の画素のとなり1つ先まで(絵を引き伸ばして描いたときにも、すき間が出ないように)
         if (!(acc[i] || (under && (acc[i - 1] || acc[i + 1] || acc[i - w] || acc[i + w]))) || src[i * 4 + 3] < 20) continue;
         // 絵の外との境は、絵の透明度のほうでなめらかになっているので、染まる部位だけで割合を出す

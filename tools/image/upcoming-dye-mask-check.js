@@ -11,6 +11,8 @@
 //      ユーザーが決めた部位の分け方(イチゴ=1 / 服と傘=2 / フリルと白い線=3 / ケーキとホイップ=4 / 髪と目=5)
 //   ③ 部位ごとの染め方(MASU_COLOR_REGION_DYE)が部位の数だけある。白に近い部位に gloss を
 //      付けると色が乗らなくなるので、メルホイップの③④には付けない
+// 前の染め方(印 DYE_V2_OPEN が切)のマスクを見る検査。印がファイルで入っていても、前の形で見る。新しい染め方のマスクは dye-v2-mask-match-check.js が全員分を見る
+process.env.MH_CLOSE_FLAGS = 'DYE_V2_OPEN';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

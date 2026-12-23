@@ -622,7 +622,7 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
           const r = Math.floor(i / cols), c = i % cols;
           return <AssistantLifeRoom key={id} id={id} idx={i + r} met={metSet.has(id)} look={look} x={wall + c * (rw + wall)} y={wall + r * (rh + wall)} w={rw} h={rh} state={rooms[id]} onOpen={onOpen} v2={v2 && !other} other={other ? (other[id] || {}) : null} compact={land} typed={typed}/>;
         })}
-        <div className="mhl-liv" data-assistant-life-living style={{ left: wall, top: ly, width: width - 2 * wall, height: lh, filter: night ? 'brightness(.62)' : undefined }}>
+        <div className="mhl-liv" data-assistant-life-living data-flat={lh === 0 ? '1' : undefined} style={{ left: wall, top: ly, width: width - 2 * wall, height: lh, filter: night ? 'brightness(.62)' : undefined }}>
           <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? (width <= 320 ? (rf ? .515 : .575) : .5) : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
             {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
             <b className="flex items-center gap-1">{rf ? <>今日あったこと</> : <>📌 今日あったこと</>}{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
@@ -2074,7 +2074,7 @@ function AssistantLifeHomeFacesV2({ metIds }) {
           <div key={f} data-assistant-life-home-faces={f} data-assistant-life-home-faces-ids={list.join(',')} className="pointer-events-none fixed" style={{ zIndex: 40, left: r.a.x + r.a.w - w, top: r.a.y, width: w, height: h }}>
             <span role="img" data-assistant-life-home-badge={f} aria-label={`${aNames}がいます`} className="pointer-events-none block">
               <span data-assistant-life-home-dot data-assistant-life-home-dot-who={list[0]} data-assistant-life-home-dot-count={list.length} aria-hidden="true" className="block">
-                {few ? <span className="flex">{list.map((id, i) => { const who = assistantById(id); if (!who) return null; return <span key={id} data-assistant-life-home-dot-face={id} className="block shrink-0 overflow-hidden rounded-full border-2 border-white bg-slate-900" style={{ width: 22, height: 22, marginLeft: i ? -8 : 0 }}><AssistantFace who={who} size={18} accent={who.accent}/></span>; })}</span>
+                {few ? <span className="flex">{list.map((id, i) => { const who = assistantById(id); if (!who) return null; const spent = f === 'card' && !!assistantLifeCardSpent(id); return <span key={id} data-assistant-life-home-dot-face={id} data-assistant-life-home-face-spent={spent ? '1' : undefined} className="relative block shrink-0" style={{ width: 22, height: 22, marginLeft: i ? -8 : 0 }}><span className="block overflow-hidden rounded-full border-2 border-white bg-slate-900" style={{ width: 22, height: 22, filter: spent ? 'grayscale(.6) brightness(.8)' : undefined }}><AssistantFace who={who} size={18} accent={who.accent}/></span>{spent && <AssistantLifeSpentMark size={20}/>}</span>; })}</span>
                   : <span data-assistant-life-home-dot-extra={list.length} className="block rounded-full bg-slate-100 text-center font-black text-slate-900" style={{ width: w, height: h, fontSize: 11, lineHeight: '18px' }}>+{list.length}</span>}
               </span>
             </span>

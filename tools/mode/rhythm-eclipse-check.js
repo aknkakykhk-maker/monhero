@@ -118,11 +118,21 @@ delete context.RELEASE_FLAGS;
   const part=f=>fs.readFileSync(path.resolve(__dirname,'../../monster-hero/src/parts',f),'utf8');
   const play=part('30-rhythm-play.jsx'),multi=part('77-screen-rhythm-multi.jsx');
   assert.match(play,/const skyChart=useMemo\(\(\)=>rhythmChartHasSky\(chart\?\.notes\),\[chart\]\);/);
-  // SINGULARITY(singularCam)は専用の視点で動く。それ以外の難易度は、空中ノーツのある譜面だけ
-  assert.match(play,/const eclipseMove=eclipseStage&&\(!!singularCam\|\|skyChart&&rhythmEclipseCanMove\(settingsBase\)\);\s*const eclipseView=eclipseStage&&\(!!singularCam\|\|skyChart&&rhythmEclipseViewOn\(settingsBase\)\);/);
+  // 動かすかどうかは rhythmPlayView の1か所で決める。空中の無い譜面では動かさず、ある譜面では設定のとおり(見やすい視点が効いていても同じ。社長 12/23「傾きと固定の設定は残しとこう」)
+  const device={window:{matchMedia:()=>({matches:false})}};vm.runInNewContext(src,device);
+  const [playView,canMove,viewOn]=['rhythmPlayView','rhythmEclipseCanMove','rhythmEclipseViewOn'].map(name=>vm.runInContext(name,device));
+  for(const laneStyle of ['ECLIPSE','ECLIPSE_STILL','CLASSIC'])for(const eclipseView of [true,false]){
+    const settings={laneStyle,eclipseView},ground=playView({settings,hasSky:false}),sky=playView({settings,hasSky:true});
+    assert.equal(ground.tilt||ground.view||ground.clear,false,'空中の無い譜面では何も動かさない');
+    assert.equal(sky.tilt,canMove(settings));assert.equal(sky.view,viewOn(settings));
+  }
+  assert.match(play,/rhythmPlayView\(\{settings:settingsBase,hasSky:skyChart\}\)/);
+  // SINGULARITY(singularCam)は専用の視点で動く。それ以外の難易度は、rhythmPlayView が決めたとおり
+  assert.match(play,/const eclipseMove=eclipseStage&&\(!!singularCam\|\|playView\.tilt\);\s*const eclipseView=eclipseStage&&\(!!singularCam\|\|playView\.view\);/);
   assert.match(play,/const singular=difficulty\?\.id==='SINGULARITY'&&/);
   assert.match(play,/return eclipseMove\?RHYTHM_VIEW_ROTATION\.bindLaneCamera\(eclipseCam\):eclipseCam\.clear;/);
-  assert.match(multi,/const moving = skyChart && rhythmEclipseCanMove\(settings\);\s*const viewing = skyChart && rhythmEclipseViewOn\(settings\);/);
+  assert.match(multi,/rhythmPlayView\(\{ settings, hasSky: skyChart \}\)/);
+  assert.match(multi,/const moving = playView\.tilt;\s*const viewing = playView\.view;/);
   assert.equal((play.match(/rhythmEclipseCamera\(/g)||[]).length+(multi.match(/rhythmEclipseCamera\(/g)||[]).length,2,'カメラを作る所は演奏と観戦の2か所だけ');
 }
 

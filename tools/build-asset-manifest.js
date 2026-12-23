@@ -98,32 +98,42 @@ function coreFiles() {
 // 刷新したホームの絵は、公開の印(HOME_REFRESH_PUBLIC_RELEASE)を入れるまで一覧に載せない(見えない絵を遊ぶ人に落とさせない・2026-12-22)
 const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
 // 新しい見た目だけで使う絵と音(置き場の名前で見分ける)。印を入れるまでは、絵も音も一覧に載せない(2026-12-23 ミハリ2の指摘)。
-// 音の頭文字: lf=助手ライフ / pk=カードのパック / rt=神殿の儀式と強化 / rw=もらう演出
-const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s(?:-[2-4])?)?\.mp3$)/;
+// 音の頭文字: lf=助手ライフ / pk=カードのパック / rt=神殿の儀式と強化 / rw=もらう演出 / cb=カードの対戦 / bt2=カードの技の属性。images/card-tactics/ は戦術カードのアイコン
+const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room|card-tactics)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw|cb|bt2)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s(?:-[2-4])?)?\.mp3$)/;
+// モンサクの新しい試合の技の音(56-monsuc-bout-se.jsx)は、公開のあとも一覧に載せない。数が多いので、試合を開いた時に、出る技の分だけ読む(2026-12-23 窓口の決め)
+const BOUT_SE_RE = /^audio\/se-mb-/;
 // ただし、常設の事件簿(79-casebook.jsx)は印に関係なく今のホームにも出る。その看板の絵は、印が切の間も載せる(外すと電波の無い所で看板の絵が出ない・ミハリ2の指摘)
 const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '79-casebook.jsx'), 'utf8').match(/images\/home-refresh\/[\w/-]+\.webp/g) || []);
 
 // 染色の大型アップデートの新しいマスク(images/monsters/dye2/)も、公開の印(DYE_V2_OPEN)を入れるまで載せない(2026-12-22 ミハリ2の指摘)
 const dyeV2Public = () => /^var DYE_V2_OPEN\s*=\s*true/m.test(fs.readFileSync(path.join(GAME_DIR, 'data', 'ally-monsters.js'), 'utf8'));
 
-// homeRefresh・dyeV2 … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
-function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public() } = {}) {
+// モンサクの新しい試合の会場の絵は、公開の印(monsucBoutNew)を入れるまで載せない(2026-12-23 ミハリ5の指摘)
+const MONSUC_BOUT_ONLY_RE = /^images\/success\/bout\//;
+const monsucBoutPublic = () => /^\s*monsucBoutNew:\s*true\b/m.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
+// 分かれたパンドラの2人を染めるマスクは、モンヒロバトルの技(BATTLE_FX_BOOST_PUBLIC_RELEASE)とモンサクの新しい試合(monsucBoutNew)の両方で使う。どちらかの印が入なら載せ、両方切なら載せない
+const BOOST_ONLY_RE = /^images\/monsters\/pandora-(?:angel|devil)-dye-mask\.PNG$/;
+const battleBoostPublic = () => /const BATTLE_FX_BOOST_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
+
+// homeRefresh・dyeV2・monsucBout・battleBoost … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
+function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(), monsucBout = monsucBoutPublic(), battleBoost = battleBoostPublic() } = {}) {
   const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
-  const shown = r => homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r);
-  const audio = walk(path.join(GAME_DIR, 'audio')).filter(f => AUDIO_RE.test(f) && shown(rel(f)));
+  const shown = r => (homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r)) && (monsucBout || !MONSUC_BOUT_ONLY_RE.test(r));
+  const audio = walk(path.join(GAME_DIR, 'audio')).filter(f => AUDIO_RE.test(f) && shown(rel(f)) && !BOUT_SE_RE.test(rel(f)));
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
   ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))) // 公開しない絵(画面に出さない全身画の原本)は載せない
     .filter(f => shown(rel(f)))
+    .filter(f => battleBoost || monsucBout || !BOOST_ONLY_RE.test(rel(f)))
     .filter(f => dyeV2 || !rel(f).startsWith('images/monsters/dye2/'));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
     const isBeat = (r.startsWith('rhythm-charts/') || beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/song-art-thumbs/') || r.startsWith('images/rhythm-look/')) || /^audio\/voice-(result2|fx)-/.test(r); // 結果の声(30-rhythm-result-voice.jsx)もモンヒロビートの組へ
-    const isCard = r.startsWith('images/card-battle/');
+    const isCard = r.startsWith('images/card-battle/') || r.startsWith('images/card-tactics/') || /^audio\/se-(?:cb|bt2|pk)-/.test(r); // カードの組だけを落とした人にも、対戦とパックの新しい絵と音がそろうように
     files[r] = { v: hashOf(full), size: fs.statSync(full).size, pack: isCard ? 'card' : isBeat ? 'beat' : 'battle' };
   }
   const packs = { beat: { bytes: 0, count: 0 }, battle: { bytes: 0, count: 0 }, card: { bytes: 0, count: 0 }, all: { bytes: 0, count: 0 }, core: { bytes: 0, count: 0 } };
@@ -180,7 +190,7 @@ function run({ check = false } = {}) {
   return { ok: true, changed, manifest };
 }
 
-module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE };
+module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE, MONSUC_BOUT_ONLY_RE, BOOST_ONLY_RE };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');

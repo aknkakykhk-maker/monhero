@@ -910,6 +910,7 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
 // 絵はキャッシュキー(?v=)を除いて比べる。戦いの盤面・小さい枠の絵(monster-battle/・monster-thumbs/)は変身後の絵から作っているので、変身後のマスク('*')
 // 書いていない種族は EXACT_DYE_MASKS(種族に1つ)
 const EXACT_DYE_MASKS_BY_ART = Object.freeze({
+  Pandora: Object.freeze([[PANDORA_ANGEL_IMG, DYE_V2_ON ? PANDORA_ANGEL_DYE_V2_MASK : PANDORA_ANGEL_DYE_MASK], [PANDORA_DEVIL_IMG, DYE_V2_ON ? PANDORA_DEVIL_DYE_V2_MASK : PANDORA_DEVIL_DYE_MASK], ['*', EXACT_DYE_MASKS.Pandora]]), // 技の中で分かれた2人
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([[FLORIEL_BASE_IMG, FLORIEL_BASE_DYE_MASK], ['*', FLORIEL_DYE_MASK]]) } : {}),
 });
 const exactDyeMaskUrlFor = (baseId, imgUrl) => {
@@ -2353,9 +2354,10 @@ const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥','⑦','⑧'];
 // モンスターが小さく、下の部位まで長く送る必要があった。いまは画面いっぱいに出し、上に全身・下に1部位ぶんの操作を置く。
 // 保存の形(色idの配列)は変えない。濃さ・カスタム・「−」「＋」は DyeRegionColorControls のまま
 // form / onFormChange: 変身前の姿がある子(monsterHasBeforeForm)だけ、上に「変身後/変身前」の切り替えを出す(2026-12-19 フロリエル)。
+// rfc: 新しい見た目の時だけ '' を渡す(refreshCWindow())。石と金の見た目は 42-refresh-c-win.jsx の [data-rfc-dye]。渡さなければ今までの色のまま(ビートクエスト)
 //   どちらの姿を染めているかは呼ぶ側が持ち、src(その姿の絵)と colors(その姿の5色)を替えて渡す。渡さなければ今までどおり
 const DYE_FORM_ITEMS = [{ id: 'after', label: '変身後', attrs: { 'data-dye-form': 'after' } }, { id: 'before', label: '変身前', attrs: { 'data-dye-form': 'before' } }];
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, 'aria-label': ariaLabel }) => {
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, rfc, 'aria-label': ariaLabel }) => {
   const [region, setRegion] = useState(0);
   const regionCount = dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
@@ -2367,12 +2369,12 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
   // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
   return (
-    <div data-dye-sheet className="fixed inset-0 flex flex-col gap-2 bg-slate-950 px-3"
+    <div data-dye-sheet data-rfc-dye={rfc} className="fixed inset-0 flex flex-col gap-2 bg-slate-950 px-3"
       style={{ position:'fixed', inset:0, zIndex:31500, paddingTop:'calc(0.75rem + env(safe-area-inset-top))', paddingBottom:'calc(1rem + env(safe-area-inset-bottom))' }}
       role="dialog" aria-modal="true" aria-label={ariaLabel || title}>
       <div className="w-full max-w-md [@media(orientation:landscape)_and_(max-height:500px)]:max-w-3xl mx-auto flex-1 min-h-0 flex flex-col gap-2">
         <div className="flex items-center justify-between shrink-0">
-          <h3 className="text-sm font-black text-white">{plainTitle ? null : '🎨 '}{title}</h3>
+          <h3 className="text-sm font-black text-white">{plainTitle || rfc !== undefined ? null : '🎨 '}{title}</h3>
         </div>
         {/* 横向きの低い画面では、左に全身・右にタブと色のボタンを並べる(縦に積むと色が1段しか見えない) */}
         <div className="flex-1 min-h-0 flex flex-col gap-2 [@media(orientation:landscape)_and_(max-height:500px)]:flex-row">
