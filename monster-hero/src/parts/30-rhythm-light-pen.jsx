@@ -53,6 +53,7 @@ const rhythmCreateLightPen=(gl,host)=>{
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);// 三角形の番号の入れ物を使うのは筆だけなので、つないだままにする
   // 送る長さに切った窓は、64点・256番号きざみで1回だけ作って使い回す(毎コマ作ると、ごみ集めで止まりやすくなる)
   const cutB=[],cutI=[],sendB=n=>{const k=(n+63)>>6;return cutB[k]||(cutB[k]=B.subarray(0,Math.min(MAX,k*64)*16));},sendI=n=>{const k=(n+255)>>8;return cutI[k]||(cutI[k]=I.subarray(0,Math.min(MAX_INDEX,k*256)));};
+  const under=new Float32Array(7);// 空中の面の下(veil)。[6] が 1 以下なら、何もしない
   let nv=0,ni=0,viewW=0,viewH=0,dpr=1,ink=null,strip=null,ramp=null,rows=0,points=0,area=0,dropped=0;
   // 重ね方が変わる所(三角形の番号の位置と、下を隠すか)。ふつうは光だけなので1つ
   const segAt=new Int32Array(64),segHide=new Uint8Array(64);let ns=1,hides=0;
@@ -175,12 +176,20 @@ const rhythmCreateLightPen=(gl,host)=>{
     // 画面いっぱいなどの四角を、上と下の濃さで塗る
     fill(x0,y0,x1,y1,g0,g1){if(nv+4>MAX){dropped++;return;}const r=ink.ramps[3]||rampOf(ink,3),o=r[RHYTHM_LIGHT_STRIPS[3].n>>1],b=nv;put(x0,y0,o,g0);put(x1,y0,o,g0);put(x0,y1,o,g1);put(x1,y1,o,g1);tri(b,b+1,b+2);tri(b+2,b+1,b+3);},
     get count(){return nv;},
+    // 次に送る光のうち、空中の面の下になる所(手前の線の左右 nl・nr・高さ ny → 奥の左右 fl・fr・高さ fy)を gain 倍に濃くする。面を重ねると暗くなるぶんの補い
+    veil(nl,nr,ny,fl,fr,fy,gain){const v=under;v[0]=nl;v[1]=nr;v[2]=ny+.5;v[3]=(fl-nl)/Math.min(-1,fy-ny);v[4]=(fr-nr)/Math.min(-1,fy-ny);v[5]=fy;v[6]=gain;},
     // 検査・計測用: 直前までに渡した点の数・塗った広さ(CSS の画素)・入りきらずに描かなかった数
     stats(reset){const r={points,area,dropped};if(reset){points=0;area=0;dropped=0;}return r;},
     flush(){
       if(!ni||host.lost()){nv=ni=0;ns=1;segHide[0]=hides;return;}
       points+=nv;if(typeof window!=='undefined'&&window.__mhHitLightArea)for(let i=0;i<ni;i+=3){const a=I[i]*4,b=I[i+1]*4,c=I[i+2]*4;area+=Math.abs((F[b]-F[a])*(F[c+1]-F[a+1])-(F[c]-F[a])*(F[b+1]-F[a+1]))/2;}
-      host.flush();gl.useProgram(prog);
+      host.flush();
+      // 空中の面は、色を置いた所だけに重ね直される(common.txt の coverAdd)。筆で置いた所も教える。教えないと、ノーツのまわりの四角の中だけ面が乗り、光が四角く切れて見える。三角形30枚ずつ囲む
+      if(host.covering&&host.covering()){
+        const v=under,k=v[6];if(k>1)for(let p=0,e=nv*4;p<e;p+=4){const y=F[p+1];if(y<=v[2]&&y>=v[5]){const x=F[p],d=y-v[2];if(x>=v[0]+v[3]*d&&x<=v[1]+v[4]*d){const g=F[p+3]*k;F[p+3]=g>1?1:g;}}}
+        for(let i=0;i<ni;i+=90){let l=1e9,t=1e9,r=-1e9,b=-1e9;for(let k=i,e=Math.min(ni,i+90);k<e;k++){const p=I[k]*4,x=F[p],y=F[p+1];if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y;}host.cover(l*dpr,t*dpr,r*dpr,b*dpr);}}
+      under[6]=0;
+      gl.useProgram(prog);
       gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,sendB(nv),gl.STREAM_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,sendI(ni),gl.STREAM_DRAW);
       host.stencil(false);
       const v=host.view(),w=v[0]/dpr,h=v[1]/dpr;if(w!==viewW||h!==viewH){viewW=w;viewH=h;gl.uniform2f(uView,w,h);}

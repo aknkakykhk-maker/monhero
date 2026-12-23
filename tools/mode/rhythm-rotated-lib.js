@@ -58,6 +58,7 @@ const PAGE_TOOLS = () => {
       V.into(el);
       const r = el.getBoundingClientRect();
       if (r.width * r.height > area * 0.45) return; // 画面いっぱいの幕(押すと閉じる)
+      if (el.closest('[data-rbto] .rbto-live')) return; // 新しいオプションの見本(本物の演奏画面を小さく映した物)。押せないように、わざと幕(.rbto-cover)をかけている
       const pts = [[0.5, 0.5], [0.2, 0.25], [0.8, 0.25], [0.2, 0.75], [0.8, 0.75]].map(([a, b]) => {
         const x = r.left + r.width * a, y = r.top + r.height * b;
         if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return { out: true };

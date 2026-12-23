@@ -81,8 +81,16 @@ const SONG = [
   { id: 'ジャケットの窓', covers: ['win:data-rhythm-song-art-modal'], go: async (t) => { await t.tap('[data-rhythm-sort-close]'); await t.songs(); return t.tap('[data-rhythm-song-art-open],[data-rhythm-song-detail] [aria-label*="ジャケット"]') && t.wait('[data-rhythm-song-art-modal]', 3000); } },
   { id: 'この曲のランキング', covers: [], go: async (t) => { await t.tap('[data-rhythm-song-art-close]'); await t.songs(); return t.tap('[data-rhythm-demo-ranking]', { ms: 1200 }); } },
   ...[['演奏', 'live'], ['表示', 'view'], ['音', 'sound'], ['軽さ・演出', 'fx']].map(([n], i) => ({ id: `オプション(${n})`, covers: i ? [] : ['state:RHYTHM_OPTIONS'],
-    go: async (t) => { if (!i) { await t.mode(); await t.tap('[data-rhythm-mode-options]', { ms: 900 }); } return t.tap('[data-rhythm-options-tab]', { nth: i, ms: 400 }); } })),
-  { id: 'オプション(保存しないで戻る)', covers: ['win:data-rhythm-options-leave'], go: async (t) => { await t.tap('[data-rhythm-options-tab]', { nth: 0 }); await t.tap('[data-rhythm-option-nudge]:not([disabled])', { nth: 1, ms: 200 }); await t.tap('[data-rhythm-options-bar] header button', { nth: 0 }); return t.has('[data-rhythm-options-leave]'); } },
+    go: async (t) => { if (!i) { await t.mode(); await t.tap('[data-rhythm-mode-options]', { ms: 900 }); }
+      if (!(await t.has('[data-rbto]'))) return t.tap('[data-rhythm-options-tab]', { nth: i, ms: 400 });
+      // 新しいオプション(42-refresh-f-options.jsx): 最初の画面 → 棚の一覧 → 1つ目の棚の中 → 2つ目の棚の中。戻るは1つ前へ
+      if (!i) return t.has('[data-rbto="top"]');
+      if (i === 1) return (await t.tap('[data-rbto-more]', { ms: 400 })) && t.has('[data-rbto="shelves"]');
+      if (i === 3) await t.tap('[data-rbto] button[aria-label="戻る"]', { ms: 300 });
+      return (await t.tap('[data-rbto-shelf]', { nth: i - 2, ms: 400 })) && t.has('[data-rbto-row]'); } })),
+  { id: 'オプション(保存しないで戻る)', covers: ['win:data-rhythm-options-leave'], go: async (t) => {
+    if (await t.has('[data-rbto]')) { for (let n = 0; n < 2 && !(await t.has('[data-rbto="top"]')); n++) await t.tap('[data-rbto] button[aria-label="戻る"]', { ms: 300 }); await t.tap('[data-rbto-plus]', { ms: 300 }); await t.tap('[data-rbto] button[aria-label="戻る"]', { ms: 300 }); return t.has('[data-rhythm-options-leave]'); }
+    await t.tap('[data-rhythm-options-tab]', { nth: 0 }); await t.tap('[data-rhythm-option-nudge]:not([disabled])', { nth: 1, ms: 200 }); await t.tap('[data-rhythm-options-bar] header button', { nth: 0 }); return t.has('[data-rhythm-options-leave]'); } },
 ];
 const PLAY = [
   { id: '演奏中', covers: ['state:RHYTHM_PLAY'], exit: false, go: async (t) => { await t.songs(); await t.tap('[data-rhythm-demo-start]', { ms: 200 }); return t.wait('[data-rhythm-play-area]', 20000); } },

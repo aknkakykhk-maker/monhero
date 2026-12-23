@@ -71,6 +71,13 @@ const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.
     const count = async () => {
       for (let i = 0; i < 3; i++) { await cdp.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(300); }
       const dc = await cdp.send('Memory.getDOMCounters');
+      // DOM は「いま画面にある部品」+「画面から外れたのに握られている部品」で数える(2026-12-23)。getDOMCounters の数には、CSS の背景に使う SVG の画像の中身(画像1枚が
+      // 1つの文書。新しい見た目では約25枚・約150個)も入る。1回だけ読む画像で、ビートの漏れではない。上限(+200・+100)は変えない。
+      // 画像の中身を除いただけで、漏れは今までどおり数に出る(--plant で、曲えらびの部品をわざと握ると落ちる)
+      const live = await page.evaluate(() => { let n = 0; const w = document.createTreeWalker(document, NodeFilter.SHOW_ALL); while (w.nextNode()) n++; return n; });
+      await cdp.send('DOM.enable'); const { detachedNodes } = await cdp.send('DOM.getDetachedDomNodes'); await cdp.send('DOM.disable');
+      const size = (n) => 1 + (n.children || []).reduce((a, c) => a + size(c), 0) + (Number(n.childNodeCount) > 0 && !(n.children || []).length ? Number(n.childNodeCount) : 0);
+      dc.nodes = live + detachedNodes.reduce((a, d) => a + size(d.treeNode), 0);
       return { nodes: dc.nodes, listeners: dc.jsEventListeners, media: await page.evaluate(() => document.querySelectorAll('audio,video').length) };
     };
     const show = (c) => `DOM ${c.nodes}・監視 ${c.listeners}・audio/video ${c.media}`;
@@ -103,6 +110,8 @@ const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.
       await page.evaluate(() => document.querySelector('[data-rhythm-event-notice-close]')?.click());
       await page.waitForTimeout(1200);
       const sel = await count();
+      // --plant … 検査そのものの確かめ。曲えらびの画面をわざと握り続けて、落ちるかを見る
+      if (process.argv.includes('--plant')) await page.evaluate(() => { (window.__mhPlant = window.__mhPlant || []).push(document.querySelector('[data-rhythm-demo-start]').closest('main')); });
       // 1曲始めて、数秒流してからやめる(演奏画面・音・背景の片付けも通す)
       await page.evaluate(() => document.querySelector('[data-rhythm-demo-start]')?.click());
       const played = await page.waitForFunction(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 3000, null, { timeout: 60000, polling: 250 }).then(() => true).catch(() => false);

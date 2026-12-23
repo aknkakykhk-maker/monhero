@@ -94,6 +94,11 @@ const VIEWS = [
       if (view.rot) { await page.evaluate((r) => RHYTHM_VIEW_ROTATION.set(r), view.rot); await page.waitForTimeout(800); }
       await page.evaluate(() => document.querySelector('[data-rhythm-mode-options]')?.click()); await page.waitForTimeout(1500);
       if (!check(`[${tag}] オプションが開く`, await page.evaluate(() => !!document.querySelector('[data-rhythm-options]')))) { await page.close(); return; }
+      // 新しいオプション(data-rbto)が公開されると、ここで見る今までの形は開けない。同じ事(戻る・保存が届く/中身が帯に隠れない/安全域)は、新しい形で rhythm-options-refresh-check.js が見る
+      if (await page.evaluate(() => !!document.querySelector('[data-rbto]'))) {
+        check(`[${tag}] 新しいオプションが公開中 → rhythm-options-refresh-check.js が見張る`, fs.existsSync(path.join(__dirname, 'rhythm-options-refresh-check.js')));
+        cases++; await page.close(); return;
+      }
       const shot = async (name) => { if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `${tag}-${name}.png`) }); } };
       const tabOf = (id) => page.evaluate((t) => { document.querySelector(`[data-rhythm-options-tab="${t}"]`)?.click(); }, id);
       // 判定ラインの位置(地上・空中)を端まで動かす。dir=-1 で下端、+1 で上端
