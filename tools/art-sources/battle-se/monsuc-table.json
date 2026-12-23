@@ -883,10 +883,12 @@
   },
   "桜牙": {
    "go": [
-    ["release","smash-dash",0,-6]
+    ["open","v-ouga-open",0,-4]
    ],
    "land": [
-    ["hit","k-teeth-{n}",0,0]
+    ["hit","v-ouga-hit",0,1],
+    ["chew","v-ouga-chew",0,-2],
+    ["melt","v-ouga-melt",0,0]
    ]
   },
   "食う": {
@@ -927,18 +929,24 @@
   },
   "桜閃爪": {
    "go": [
-    ["release","go-swing",0,-5]
+    ["claws","v-sensou-claws",0,-2]
    ],
    "land": [
-    ["hit","k-claw-{n}",0,0]
+    ["mid","v-sensou-hit-1",0,0],
+    ["last","v-sensou-hit-2",0,1],
+    ["petals","v-sensou-petals",0,-1]
    ]
   },
   "桜華絶閃爪": {
    "go": [
-    ["release","go-swing",0,-5]
+    ["gather","v-zessen-gather",0,-3],
+    ["raise","v-zessen-raise",0,-4]
    ],
    "land": [
-    ["hit","k-claw-{n}",0,0]
+    ["hit","v-zessen-hit",0,1],
+    ["last","v-zessen-hit-2",0,0],
+    ["drag","v-zessen-drag",0,-3],
+    ["let","v-c-fall-2",0,-6]
    ]
   },
   "ミラージュクロウ": {
@@ -1026,12 +1034,17 @@
   },
   "スターバースト・ストリーム": {
    "go": [
-    ["draw","v-starburst-draw",0,-2]
+    ["stance","v-starburst-stance",0,-3],
+    ["dash","v-starburst-dash",0,-4]
    ],
    "land": [
-    ["mid","v-starburst-hit-{m}",0,0],
-    ["last","v-starburst-hit-10",0,1],
-    ["stream","v-starburst-stream",0,-5]
+    ["mid","v-starburst-hit-{m}",0,-1],
+    ["last","v-starburst-hit-10",0,0],
+    ["freeze","v-starburst-freeze",0,-2],
+    ["thrust","v-starburst-thrust",0,-4],
+    ["stream","v-starburst-stream",0,-7],
+    ["sheath","v-starburst-sheath",0,-1],
+    ["pop","v-starburst-pop",0,0]
    ]
   },
   "もちき・リープ": {
@@ -1127,94 +1140,97 @@
   },
   "花裂き": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["slide","v-hanasaki-slide",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["hit","v-hanasaki-hit",0,1],
+    ["bloom","v-hanasaki-bloom",0,-3],
+    ["split","v-hanasaki-split",0,-2],
+    ["fall","v-c-fall-3",0,-7]
    ]
   },
   "花霞斬": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["melt","v-kasumi-melt",0,-2],
+    ["drift","v-kasumi-drift",0,-1],
+    ["appear","v-kasumi-appear",0,-2]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["hit","v-kasumi-hit",0,1],
+    ["late","v-kasumi-late",0,-3]
    ]
   },
   "桜月輪": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["draw","v-getsurin-draw",0,-3],
+    ["full","v-getsurin-full",0,0]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["hit","v-getsurin-hit",0,1],
+    ["burst","v-getsurin-burst",0,-2]
    ]
   },
   "千花連刃": {
-   "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
-   ],
+   "go": [],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["mid","v-senka-hit-{m}",0,-1],
+    ["last","v-senka-hit-7",0,0],
+    ["flick","v-senka-flick",0,-3],
+    ["drop","v-senka-drop",0,-1]
    ]
   },
   "華影緋閃": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["shade","v-kaei-shade-{m}",0,-1],
+    ["real","v-kaei-real",0,-4]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["hit","v-kaei-hit",0,1],
+    ["fall","v-c-fall-1",0,-5]
    ]
   },
   "桜月斬華": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["jump","v-gekka-jump",0,-4],
+    ["moon","v-gekka-moon",0,0],
+    ["dive","v-gekka-dive",0,-4]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["hit","v-gekka-hit",0,1],
+    ["flower","v-gekka-flower",0,-3]
    ]
   },
   "緋桜六華閃": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["vanish","v-rikka-vanish",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["mid","v-rikka-hit-{m}",0,0],
+    ["last","v-rikka-hit-7",0,1],
+    ["petal","v-rikka-petal-{m}",0,-1]
    ]
   },
   "絶影桜華乱舞": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["vanish","v-zetsuei-vanish",0,-1],
+    ["dance","v-zetsuei-dance",0,-4]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10],
-    ["hit","w-2",0,-7]
+    ["mid","v-zetsuei-hit-{m}",0,0],
+    ["last","v-zetsuei-hit-9",0,1],
+    ["appear","v-zetsuei-appear",0,-2]
    ]
   },
   "絶華緋閃・零桜": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["fade","v-reiou-fade",0,-3],
+    ["petal","v-reiou-petal",0,2]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10],
-    ["hit","w-2",0,-7]
+    ["mid","v-reiou-hit-1",0,1],
+    ["last","v-reiou-hit-2",0,1],
+    ["suck","v-reiou-suck",0,-3],
+    ["fall","v-c-fall-2",0,-6]
    ]
   },
   "枝垂れクロス": {
@@ -1228,30 +1244,35 @@
   },
   "氷花一閃": {
    "go": [
-    ["release","go-draw",0,-6]
+    ["freeze","v-hyouka-freeze",0,0]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,-1],
-    ["hit","hit-crystal",0,-3]
+    ["mid","v-hyouka-hit-1",0,0],
+    ["last","v-hyouka-hit-2",0,1],
+    ["ice","v-hyouka-ice",0,-3],
+    ["crack","v-hyouka-crack-{n}",0,-2]
    ]
   },
   "花氷双牙": {
    "go": [
-    ["release","go-draw",0,-6]
+    ["stab","v-kahyou-stab",0,-3],
+    ["run","v-kahyou-run",0,-3],
+    ["fangs","v-kahyou-fangs",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,-1],
-    ["hit","hit-crystal",0,-3]
+    ["hit","v-kahyou-hit-1",0,0],
+    ["last","v-kahyou-hit-3",0,1],
+    ["grind","v-kahyou-grind",0,-2]
    ]
   },
   "緋雪乱刃": {
    "go": [
-    ["release","go-draw",0,-6]
+    ["snow","v-hisetsu-snow",0,0]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-cut-{n}",0,1],
-    ["last","hit-mist",0,-11]
+    ["mid","v-hisetsu-hit-{m}",0,0],
+    ["last","v-hisetsu-hit-5",0,1],
+    ["hold","v-hisetsu-hold",0,0]
    ]
   },
   "アイスブレード": {
@@ -1408,6 +1429,7 @@
    "land": [
     ["mid","v-axis-hit-{m}",0,0],
     ["last","v-axis-hit-6",0,1],
+    ["rush","v-axis-rush",0,-4],
     ["final","v-axis-final",0,-3],
     ["fall","v-c-fall-4",0,-5]
    ]
@@ -1530,20 +1552,23 @@
   },
   "桜風刃": {
    "go": [
-    ["release","petal-gust",0,-4]
+    ["swing","v-oufuu-swing",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","bit-leaf",0,-7]
+    ["multi","v-oufuu-hit-{n}",0,0],
+    ["turn","v-oufuu-turn",0,-2],
+    ["back","v-oufuu-back",0,0]
    ]
   },
   "桜嵐刃": {
    "go": [
-    ["release","petal-gust",0,-4]
+    ["float","v-ouran-float",0,0],
+    ["fire","v-ouran-fire",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","bit-leaf",0,-7]
+    ["mid","v-ouran-hit-{m}",0,0],
+    ["last","v-ouran-hit-4",0,1],
+    ["snap","v-ouran-snap",0,-2]
    ]
   },
   "葉っぱブレード": {
@@ -1628,6 +1653,7 @@
    "land": [
     ["mid","v-astral-hit-{m}",0,-2],
     ["last","v-astral-hit-5",0,1],
+    ["ride","v-astral-ride",0,-5],
     ["fall","v-c-fall-4",0,-5]
    ]
   },
@@ -2281,12 +2307,12 @@
   },
   "千華氷嵐": {
    "go": [
-    ["gather","petal-swirl",0,-5],
-    ["release","petal-gust",0,-3],
-    ["sustainEnd","petal-fall",0,-6]
+    ["sweep","v-senkahyou-sweep",0,-4],
+    ["storm","v-senkahyou-storm",0,-5]
    ],
    "land": [
-    ["multi","petal-cut-{m}",0,0]
+    ["mid","v-senkahyou-hit-{m}",0,-1],
+    ["last","v-senkahyou-hit-4",0,1]
    ]
   },
   "黒桜吹雪": {
@@ -2421,6 +2447,7 @@
    "land": [
     ["mid","v-dark-hit-1",0,0],
     ["last","v-dark-hit-2",0,1],
+    ["leap","v-dark-leap",0,-4],
     ["fall","v-c-fall-2",0,-5]
    ]
   },
@@ -2443,6 +2470,7 @@
    "land": [
     ["mid","v-cosmic-hit-{m}",0,-2],
     ["last","v-cosmic-hit-5",0,1],
+    ["dive","v-cosmic-dive",0,-5],
     ["fall","v-c-fall-2",0,-5]
    ]
   },
@@ -2796,6 +2824,7 @@
    "land": [
     ["mid","v-gigalight-hit-{m}",0,-3],
     ["last","v-gigalight-hit-4",0,-1],
+    ["swoop","v-gigalight-swoop",0,-5],
     ["fall","v-c-fall-4",0,-5]
    ]
   },
@@ -3505,6 +3534,24 @@
   "ライジングレイヴ": 0,
   "アサルトレイド": 0,
   "ダークホウスト": -3,
-  "アクシズバレット": 0
+  "アクシズバレット": 0,
+  "桜牙": -2,
+  "花裂き": 0,
+  "桜風刃": 0,
+  "花霞斬": -2,
+  "桜月輪": -5,
+  "桜嵐刃": 0,
+  "千花連刃": 0,
+  "桜閃爪": 0,
+  "桜華絶閃爪": -2,
+  "華影緋閃": -3,
+  "氷花一閃": 0,
+  "桜月斬華": -2,
+  "緋雪乱刃": 0,
+  "花氷双牙": 0,
+  "千華氷嵐": 0,
+  "緋桜六華閃": 0,
+  "絶影桜華乱舞": 0,
+  "絶華緋閃・零桜": 0
  }
 }

@@ -47,7 +47,7 @@
 - 瞬間の名前に `mid`・`last`・`hit`・`multi` は使えない(表の言葉と重なる)
 - 新しい音は `SEED=True` の後ろに書く。音ごとに乱数が決まっているので、`python3 monsuc-moves.py <opengameart> <出す先> <名前の頭>…` でその分だけ作れる。前の家族の音は変わらない
 - 会心の時の下げ方は `measure/fit_crit.py` → `moves-crit.json`(行を直したら、`moves-assign.py` → `fit_crit.py` → `moves-assign.py`)
-- 済み: 剣士モッチー18技・ザン12技・モッチー14技・ピクシー/ミア17技・ライガー16技(動画 docs/progress/battle-se-2026-12-23/tiger-se.mp4)・正拳・大パンチ・ストレート・バックナックル・超バックナックル・クロノキネシス・恨み帳メテオ(動画 docs/progress/battle-se-2026-12-23/seven-moves-se.mp4)
+- 済み: 詠姫18技・剣士モッチー18技・ザン12技・モッチー14技・ピクシー/ミア17技・ライガー16技(動画 docs/progress/battle-se-2026-12-23/tiger-se.mp4)・正拳・大パンチ・ストレート・バックナックル・超バックナックル・クロノキネシス・恨み帳メテオ(動画 docs/progress/battle-se-2026-12-23/seven-moves-se.mp4)
 - まったく同じ音の行を使う技が、まだ 217 ある(62組。`similar.py`)。その技の絵ができた時に、1つずつ分ける
 
 ### 残っている事
