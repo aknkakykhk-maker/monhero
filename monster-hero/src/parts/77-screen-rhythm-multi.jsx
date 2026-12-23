@@ -3333,6 +3333,7 @@ function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle =
 // 舞台のCSSは <head> へ1回だけ入れる。モンヒロビートとモンヒロバトルの入口が同じ札・舞台を使うので、入れる処理も1つにしてある
 function useModeSelectStageCss() {
   React.useEffect(() => {
+    ensureRefreshBeatCss(); // 新しい見た目(公開の印が入の時だけ入る)
     if (typeof document === 'undefined' || document.getElementById('mh-rhythm-mode-select-css')) return;
     const tag = document.createElement('style');
     tag.id = 'mh-rhythm-mode-select-css';
@@ -5676,7 +5677,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     // 横画面の切り欠き(カメラの欠け)に、左の助手の欄・戻る・🔄 が入らないよう、左右に安全な余白(--mh-sa-left/right)を取る(2026-11-28)。
     //   縦・PC・🔄横は 0 なので今までどおり。舞台の飾り(RhythmModeSelectStage)は absolute なので画面いっぱいのまま
     return (
-      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
+      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" data-rbt-hub={homeRefreshOn() && rankHubOpen ? '1' : undefined} className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
         <style data-rhythm-mode-v2-skin>{RHYTHM_MODE_SELECT_V2_CSS}</style>
         <RhythmModeSelectStage />
         <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
@@ -5736,7 +5737,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span className="mhbr-stage" aria-hidden="true">
                     <img className="mhbr-scene" src="images/home-refresh/scenes/beat.webp" alt="" draggable={false}/>
                     {entryArt && <>
-                      <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)} alt="" draggable={false}/>
+                      <EntranceStand data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)}/>
                       <img data-beat-entry-illumine className="mhbr-guest" src={ILLUMINE_IMG} alt="" draggable={false}/>
                       <span className="mhbr-name">{ms.assistant.name}</span>
                     </>}
@@ -6432,10 +6433,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     return { text: '選曲済', cls: 'bg-fuchsia-400 text-slate-950', sub: song ? rhythmSongFullName(song) : 'おまかせ' };
   };
   return (
-    <main data-rhythm-multi data-rhythm-multi-step="select" className={shell}>
+    <main data-rhythm-multi data-rhythm-multi-step="select" data-rbt-songs={homeRefreshOn() ? '1' : undefined} className={shell}>
       {header('楽曲シャッフル ・ 選曲', leaveRoom, { timer: room.deadline ? room.left : null, advance: '締め切る', buddy: true, selectTime: true, exitLabel: 'ルームを出る' })}
       <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} badgeOf={pickLabel} size="strip" />
-      <RhythmSongSelect
+      <RhythmSongSelect roomPanel
         songs={songs}
         difficulties={difficultyList}
         bestRecords={bestRecords}

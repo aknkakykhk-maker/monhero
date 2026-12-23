@@ -625,7 +625,9 @@ function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack,
   const art = (p) => (typeof ASSISTANT_LIFE_MAP_PLACE_ART !== 'undefined' && ASSISTANT_LIFE_MAP_PLACE_ART[p]
     ? <img src={ASSISTANT_LIFE_MAP_PLACE_ART[p]} alt="" draggable={false} style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 10, display: 'block' }} /> : <span aria-hidden="true" />);
   const others = Object.keys(at).filter(p => p !== focus).sort((a, b) => (perks.findIndex(r => r.place === a) + 1 || 99) - (perks.findIndex(r => r.place === b) + 1 || 99) || at[b].length - at[a].length);
-  const scene = (box) => {
+  const rf = homeRefreshOn();
+  const scene = (box0) => {
+    const box = rf && !box0.wide ? { ...box0, w: box0.w + 24 } : box0; // 新しい見た目: 地図を画面の端から端まで
     const homeNow = assistantLifeMapReadHome(); // HOME の大きさを読むだけ(保存値ではない)
     // 横(背の低い 2段組)は箱が低すぎて札が重なる。HOME の札の置き方は画面の向きで決まるので、地図は HOME と同じ大きさ(画面の大きさ)で描き、箱の中で縦横に送る
     const tb = box.wide && box.h < 480 ? { w: homeNow.w, h: homeNow.h, scrollH: box.h, scrollX: true, focus } : box.wide ? { w: box.w, h: box.h, focus } : { w: box.w, h: Math.round(homeNow.h * box.w / Math.max(1, homeNow.w)), scrollH: Math.min(ASSISTANT_LIFE_TOWN_SCROLL_H, Math.round(box.h / 0.42 * 0.47)), focus }; // 縦は画面の半分ほどまで(幅320でも主なボタンが最初から見える)
@@ -634,9 +636,13 @@ function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack,
         onBack={onBack} onPick={onRoom} onView={onRoom} onBeat={onBeat} onCard={onCard} />);
   };
   return (
-    <AluFrame title="町" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} scene={scene} data-assistant-life-typed-town="1">
+    <AluFrame title="町" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} scene={scene} data-assistant-life-typed-town="1" data-rfl-full={rf ? '1' : undefined}>
       <style>{`.alu-town-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
 .alu-town-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}`}</style>
+      {rf ? <>
+        <div className="rfl-base"><PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go onClick={goTop} disabled={!focus} gain={mainGain} data-assistant-life-town-go={focus || ''}>{mainLabel}</PlateButton>{focus ? <RfLifePeople title={`${placeWord(focus)}にいる助手`} ids={at[focus] || []} nameOf={nameOf} doingOf={doingOf} onRoom={onRoom}/> : null}</div>
+        {others.length ? <RfLifePlaces list={others} at={at} word={placeWord} chip={chip} look={typeof assistantLifeTimeLook === 'function' ? assistantLifeTimeLook() : 'noon'} onSee={openSheet}/> : null}
+      </> : <>
       <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go onClick={goTop} disabled={!focus} gain={mainGain} data-assistant-life-town-go={focus || ''}>{mainLabel}</PlateButton>
       {/* 行(束7): 札の中の白い丸ボタンの羅列をやめ、顔 44px + 名前 + 薄い板の行を区切り線で(町の場所の窓と同じ形) */}
       {focus ? (
@@ -662,5 +668,6 @@ function AssistantLifeTownTyped({ life, ids, tabs, tab = 'where', onTab, onBack,
               <PlateButton thin onClick={() => openSheet(p)} data-assistant-life-town-see={p}>見る</PlateButton>
             </div>))}
         </div>) : null}
+      </>}
     </AluFrame>);
 }
