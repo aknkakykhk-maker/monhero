@@ -1952,7 +1952,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   };
   const mA = memberOf('A'); const mB = memberOf('B');
   // 新しい演出(56-monsuc-boutfx-stage.jsx・印 monsucBoutNew)。描き始めたら(boutLive)、場の中(背景・立ち絵・当たり・数字)はそちらが描く
-  const boutFx = bout && !reduce ? msxFxStageOpt() : null; const live = !!boutFx && boutLive === true;
+  const boutFx = bout && !reduce && msxFxTeamsReady(teams) ? msxFxStageOpt() : null; const live = !!boutFx && boutLive === true;
   const beamFx = !reduce && e.ev === 'tech' && motionKindOf === monsucMotionKind && typeof msbBeamOf === 'function' && !!msbBeamOf(e.motionKind); // 口から出す光線(モッチ砲)
   const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
   return (

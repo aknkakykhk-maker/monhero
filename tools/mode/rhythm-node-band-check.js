@@ -23,6 +23,7 @@ const constLine = (src, name) => { const m = src.match(new RegExp(`const ${name}
 
 // ===== 節の時刻 =====
 const tickSrc = ['RHYTHM_COMBO_TICK_EDGE_MS', 'RHYTHM_COMBO_TICK_MIN_GAP_MS', 'RHYTHM_COMBO_TICK_MIN_STEP_MS', 'RHYTHM_COMBO_TICK_FALLBACK_MS', 'RHYTHM_COMBO_TICK_DIVISION'].map(n => constLine(data, n)).join('\n')
+  + '\n' + constLine(data, 'rhythmChartDifficultyId') // SINGULARITY は HELL の刻み
   + '\n' + constLine(data, 'rhythmBeatLineTime') + '\n' + grab(data, 'const rhythmSlideBendTimes=') + '\n' + grab(data, 'const rhythmComboTickTimes=');
 const T = new Function('rhythmBeatCurveAt', 'rhythmSlideHasSky', `${tickSrc}\nreturn rhythmComboTickTimes;`)(() => 0, n => !!n.sky);
 const grid = { beatMs: 500, zeroMs: 0, splices: [], curve: [] };
