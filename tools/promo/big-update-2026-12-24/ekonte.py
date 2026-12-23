@@ -13,7 +13,7 @@ def build(bout):
     def text(at, ln, name, y, how): T.append([at, ln, name, y, how])
     # 0–6 いちばん派手な画 → 題字
     shot(v(0), 'sgw/film', 200.0 - SG0, w=(.58, .5)); shot(v(0, 2), 'nx/ex-eiki', .55, punch=.10, zoom=(1.42, 1.5), c=(.52, .38)); shot(v(1), 'nx/ex-pandora', .75, punch=.10, zoom=(1.08, 1.12), c=(.5, .42)); shot(v(1, 2), 'nb/floriel', 2.1, speed=.6, punch=.08, zoom=(1.5, 1.58), c=(.5, .2))
-    shot(v(2), 'nx/ex-tiger', .5, punch=.10, zoom=(1.42, 1.5), c=(.46, .38)); shot(v(2, 2), 'w-split/film', .55, w=(.72, .54)); shot(v(3), 'cd/pack', 6.9, zoom=(1, 1.08)); shot(v(3, 3.2), 'black', 0)
+    shot(v(2), 'nx/ex-tiger', .5, punch=.10, zoom=(1.42, 1.5), c=(.46, .38)); shot(v(2, 2), 'w-split/film', .78, w=(.72, .54)); shot(v(3), 'cd/pack', 6.9, zoom=(1, 1.08)); shot(v(3, 3.2), 'black', 0)
     shot(v(4), 'coin', 0, speed=0, dim=.2, tr='flash', trd=.4, zoom=(1.04, 1.0)); text(v(4) + .05, 2.72, 'logo', 617, 'stamp'); text(v(4, 2), 2.08, 'big', 1430, 'open')
     # 6–20 新しい見た目
     shot(v(6), 'bt/door', .75, tr='dissolve', trd=.3); text(v(6, 1), 2.0, 'door', 150, 'wipe')
@@ -45,7 +45,7 @@ def build(bout):
                                     (18, 'nx/ex-pandora', .38, .78, 'slash', (1.08, 1.12), (.5, .42)), (22, 'nb/pandora', 1.12, .5, 'cut', (1.2, 1.26), (.5, .3)), (25, 'nb/pandora', 2.36, .45, 'cut', (1.4, 1.6), (.5, .22))):
         shot(v(47, at), d, st, speed=sp, tr=tr, trd=.18, zoom=z, c=c, punch=.10)
     text(v(47) + .25, 2.35, 'battle', 80, 'open')
-    shot(v(54), 'tc/tac-turn', .95, tr='left', trd=.3, **F); text(v(54) + .2, 5 * BAR - .3, 'tac', 66, 'side')
+    shot(v(54), 'tc/tac-turn', 1.3, tr='left', trd=.3, **F); text(v(54) + .2, 5 * BAR - .3, 'tac', 66, 'side')
     # 61–75.5 染色・神殿・助手の部屋・カード
     # 染色: 3体を「元の色 → 染めた色」の1回ずつ。筋が通り抜けて色が替わる所を大きく、最後の3拍は引いて、使った色が並ぶ札まで見せる
     # 決めはエイキ(社長 12/23 確定)。最後に置いて長く見せる: 7拍・7拍・10拍

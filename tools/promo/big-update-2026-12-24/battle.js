@@ -25,7 +25,9 @@ const S = {
     try { await idle();
       if (c.ex) { await s.js((m) => window.__bt.setup({ team: m, hp: 90000 }), four(c.ex)); await s.wait(500); const r = await s.film(k, c.sec, { at: { 0.1: () => s.js(() => { const P = window.__bt.props(); return String(P.activateTacticsEx(0)).slice(0, 40); }) } }); continue; }
       await s.js((x) => { const P = window.__bt.props(); x.team.forEach(({ slot }) => { if (!P.slots[slot]) P.slots[slot] = null; }); window.__bt.setup({ team: x.team, hp: 9000000 }); }, { ...c, team: c.foe || c.full ? c.team : four(c.team[0].mon) }); if (c.foe) console.log(k, JSON.stringify(await s.js((f) => window.__bt.foe(f), c.foe)).slice(0, 200)); await s.wait(500);
-      if (c.natural) { await s.film(k, c.sec, { at: { 1.4: () => s.js(() => { const P = window.__bt.props(), L = P.hand.map((h, i) => [h, i]).filter(([h]) => /atk|unique/.test(h.type)).slice(0, 3); P.processTurn(L.map(([card, handIndex], i) => ({ card, handIndex, slotIdx: card.type === 'unique' ? P.slots.findIndex((x) => x && x.id === card.monId) : i }))); return L.map(([h]) => h.name).join(); }) } }); continue; }
+      // 配られた手札のまま打つ。1体に1枚ずつ・消費は0(ガッツが足りないか、同じ子に2枚だと、ターンが始まらない)
+      if (c.natural) { await s.film(k, c.sec, { at: { 1.4: () => s.js(() => { const P = window.__bt.props(), used = new Set(), L = []; const put = (card, handIndex, slotIdx) => { if (L.length < 3 && slotIdx >= 0 && !used.has(slotIdx)) { used.add(slotIdx); card.guts = 0; card.baseGuts = 0; L.push({ card, handIndex, slotIdx }); } };
+        P.hand.forEach((h, i) => { if (h.type === 'unique') put(h, i, P.slots.findIndex((x) => x && x.id === h.monId)); }); P.hand.forEach((h, i) => { if (/atk/.test(h.type) && h.name !== '零距離撃') put(h, i, [0, 1, 2, 3].find((n) => !used.has(n))); }); P.processTurn(L); return L.map((x) => x.card.name + x.slotIdx).join(); }) } }); continue; }
       await s.js((l) => window.__bt.cards(l), c.list); await s.wait(300);
       await s.film(k, c.sec, { at: { 0.1: () => s.js((l) => { window.__bt.fire(l); return 1; }, c.list) } });
     } catch (e) { console.log('ERR', k, e.message.slice(0, 200)); await s.thaw().catch(() => {}); } }
