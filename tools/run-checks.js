@@ -177,6 +177,9 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(56-monsuc-actfx|56-monhero-success-r3-quest)\.jsx$|^tools\/success\/act-no-peak-check\.js$/, checks: ['success/act-no-peak-check.js'], why: 'トレーニング・修行の演出の場面でピーク中の炎を出さない(r1114-011)' },
   { re: /^monster-hero\/src\/parts\/56-(monsuc-(actfx|actcrew|trainfx|aid2|aidinfo)|monhero-success-(fx|main))\.jsx$|^tools\/success\/monsuc-act-fit-check\.js$/, checks: ['success/monsuc-act-fit-check.js'], why: 'トレーニングの演出と結果で、全種族のモンスター・仲間・題字が切れない・隠れない(社長 2026-12-22)' },
   { re: /^monster-hero\/src\/parts\/56-.*\.jsx$|^monster-hero\/data\/monhero-success-assist\.js$|^tools\/success\/assist-saved-display-check\.js$/, checks: ['success/assist-saved-display-check.js'], why: '保存したアシストの値を画面に出すとき、目盛りを fromSaved で読んでいるか(r1115-097)' },
+  { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/56-(monsuc-(beta|rank|best3|teampick)|monhero-success-(main|start|mm|r3-store|r3-retire))\.jsx$|^tools\/success\/monsuc-(beta4-\w+|rank)-check\.js$|^docs\/sql\/monsuc-rank\/MONSUC_RANK_BETA4|^supabase\/migrations\/\d+_monsuc_rank_beta4(_reopen)?\.sql$/, checks: ['success/monsuc-beta4-engine-check.js', 'success/monsuc-beta4-record-check.js', 'success/monsuc-rank-check.js'], why: 'モンサク β4 の編成と再開、旧版と分けた記録・送信待ち・ランキングの検査' },
+  { re: /^monster-hero\/data\/monhero-success(-events|-arc)?\.js$|^tools\/success\/monsuc-aid2-check\.js$/, checks: ['success/monsuc-aid2-check.js'], why: 'モンサクの新しい助手3人(みんなの予定表・先読み・恩返し)の仕組み。印の無い育成は今までと1点も違わない' },
+  { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/56-(monsuc-(aid2|aidlook)|monhero-success-main)\.jsx$|^tools\/success\/monsuc-aid2-browser-check\.js$/, checks: ['success/monsuc-aid2-browser-check.js'], why: 'モンサクの新しい助手3人の帯・窓・カットイン(印 monsucBeta4 を入れた写しで3つの大きさ)' },
   { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-(fit-check|play-run)\.js$/, checks: ['success/monsuc-fit-check.js'], why: 'モンサクのアシモンの効き方「相性+使い回しの薄れ」(r1126-109 追記7): 切のとき前の芯と1点も違わない・入はデバッグだけ・ランキングへ送らない' },
   { re: /^monster-hero\/data\/monhero-success\.js$|^monster-hero\/src\/parts\/(56-monsuc-rank|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-(ax3-check|play-run)\.js$/, checks: ['success/monsuc-ax3-check.js'], why: 'モンサク β3 の助手の独自の仕組み(みゅあ「キラキラ声援」・きき「一撃入魂」・r1204-008): 切のとき前の芯と1点も違わない・エールのたまり方・声援と一撃の倍率・読み直し・ランキングへ送らない' },
   { re: /^monster-hero\/src\/parts\/(56-monsuc-aidx|56-monhero-success-main)\.jsx$|^tools\/success\/monsuc-ax3-browser-check\.js$/, checks: ['success/monsuc-ax3-browser-check.js'], why: 'モンサク β3 の声援・一撃の画面(幅390): 札・切り替え・カットイン・タップでとばす・結果の倍率の札・ページのエラーなし' },
@@ -239,7 +242,7 @@ const FORCE_CHECKS = [
     checks: ['assistant/assistant-art-scenes-check.js'], why: '助手の絵が使う場面の全部でうまく出ているか' },
   { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.png|monster-hero\/images\/assistant\/fullbody\/.+\.png|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
-  { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
+  { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(17-release-changelog-login-missions|21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
     checks: ['image/home-refresh-manifest-check.js'], why: '新しいホームの絵が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
   // 助手の絵・原本・保管庫・絵を作る道具を触ったら、目録(キャラごとの CATALOG.md)が現行と合っているかを見る(2026-11-23 r1119-124・r1119-128)。
   // 旧版と最新版の取り違えを防ぐ: 絵を替えたのに目録が古い・正本が無い・現行が正本より古い・旧版が元の場所へ戻った、で落ちる
@@ -258,6 +261,7 @@ const FORCE_CHECKS = [
   // カードの中のボタンの文字が横にあふれて切れる(2026-09-21・ユーザー報告)
   { re: /^monster-hero\/src\/parts\/(10-core|60-app)\.jsx$/,
     checks: ['battle/battle-mode-card-fit-check.js'], why: 'モード選択のカードが崩れていないか' },
+  { re: /^monster-hero\/(src\/parts\/56-monhero-success-main\.jsx|data\/monhero-success\.js)$|^tools\/success\/monsuc-tsuika-show-check\.js$/, checks: ['success/monsuc-tsuika-show-check.js'], why: 'トレーニングの演出中に先に上がった数を見せないか・追加トレボーナスの由来が結果に出るか(2026-12-22)' },
   // ヘルプの🆕(2026-10-18)。added を書き忘れても、印の出し方を壊してもエラーは出ない
   { re: /^monster-hero\/(data\/(help|changelog)\.js|src\/parts\/(10-core|17-release-changelog-login-missions|19-difficulties-and-rules|35-raid-xmas|39-rhythm-dungeon|80-screen-rhythm-dungeon|82-card-event-bonus)\.jsx)$|^tools\/help-live-flags-check\.js$/,
     checks: ['help-live-flags-check.js'], why: '公開中の機能のヘルプと更新履歴が、一覧から抜けていないか' },
