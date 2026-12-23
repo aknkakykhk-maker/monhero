@@ -536,7 +536,7 @@ const sbFetchFriendRoster = async (selfIdRaw) => {
 // 端末が自分で計算して、1人1行を上書きする。フレンドの画面で、フレンドにだけ見せる。
 // 表がまだ無い環境(SQL未適用)でもフレンド本体は動く(softMissing を握りつぶすだけ)。
 const FRIEND_PLACE_TEXT = Object.freeze({
-  home: 'ホームにいます', battle: 'バトル中', rhythm: 'モンヒロビートで遊び中', multi: 'みんなで対戦中',
+  home: 'ホームにいます', battle: 'バトル中', rhythm: 'モンヒロビートで遊び中', multi: 'みんなで遊び中',
   masu: 'マスモンのお世話中', market: 'マーケットを見ています', other: 'ログイン中',
   // MFバトルカード(2026-10-27 社長「対戦中だけ分ける」・台帳 #235)。表の place には入れられない値なので、
   //   表へは 'other' を送り、細かい場所は records.pl に載せる(FRIEND_SUB_PLACES・friendsPlaceFromRow)。古い版の人には「ログイン中」と出る

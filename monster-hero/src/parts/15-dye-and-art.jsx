@@ -1952,14 +1952,19 @@ const monsterBattleFormSrc = (baseId, imgUrl, attacking) => {
   return attacking ? monsterAfterArtUrl(baseId, imgUrl) : (monsterBeforeArtUrl(baseId) || imgUrl);
 };
 // formFlash: 姿が切り替わったときに一瞬光らせる(戦いの盤面の変身・切り替わるたびに key を替えて付け直す)
-const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flashlessStyle, draggable, debugMaskPlacement = null, battleArt = false, formFlash = false }) => {
+const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flashlessStyle, draggable, debugMaskPlacement = null, battleArt = false, formFlash = false, artRoom = Infinity }) => {
   const givenStyle = formFlash ? { ...(flashlessStyle || {}), animation: 'mhFormFlash 320ms ease-out' } : flashlessStyle;
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)。マスクの位置合わせ(debugMaskPlacement)の画面では掛けない
   const artScale = debugMaskPlacement ? null : monsterArtScaleOf(baseId, src, className, monsterArtFitStyle(baseId, givenStyle));
   // 戦いの盤面の札(battleArt)だけの倍率(MONSTER_BATTLE_ART_SCALE)があれば、そちらを使う
   const shownScale = (!debugMaskPlacement && battleArt && monsterBattleArtScaleOf(baseId, src)) || artScale;
-  const rawStyle = shownScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(shownScale, givenStyle && givenStyle.transform) } : givenStyle;
-  const style = monsterArtFitStyle(baseId, rawStyle);
+  // 体の真ん中が絵の真ん中に無い子は、倍率も位置も monsterArtPlacementOf にまとめる(中身の四角の真ん中=尻尾込みへ寄せない)
+  const fitStyle = monsterArtFitStyle(baseId, givenStyle);
+  const placement = debugMaskPlacement ? null : monsterArtPlacementOf(src, ((fitStyle && fitStyle.objectFit) || (/(^|\s)object-contain(\s|$)/.test(className || '') ? 'contain' : '')) === 'contain', shownScale, artRoom);
+  const rawStyle = !placement && shownScale ? { ...(givenStyle || {}), transform: monsterArtScaleTransform(shownScale, givenStyle && givenStyle.transform) } : givenStyle;
+  const placedStyle = placement ? monsterArtPlacementStyle(placement, fitStyle, className) : monsterArtFitStyle(baseId, rawStyle);
+  // 待機アニメの型(MonsterIdleArt)は絵と同じ所を切り抜く
+  const style = placement && placedStyle.maskImage ? { ...placedStyle, WebkitMaskPosition: placedStyle.objectPosition, maskPosition: placedStyle.objectPosition } : placedStyle;
   const maskSize = monsterArtMaskSize(className, style);
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const [masks, setMasks] = useState(null);
@@ -2025,8 +2030,8 @@ const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flas
     if (recoloredSrc && alpha < MASU_COLOR_ALPHA_MAX) {
       return (
         <div className={className} style={{...style, position:'relative', overflow:'hidden'}}>
-          <img src={src} alt={alt} draggable={draggable} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit'}}/>
-          <img src={recoloredSrc} alt="" draggable={false} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit', opacity:alpha/100}}/>
+          <img src={src} alt={alt} draggable={draggable} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit', objectPosition:'inherit'}}/>
+          <img src={recoloredSrc} alt="" draggable={false} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit', objectPosition:'inherit', opacity:alpha/100}}/>
         </div>
       );
     }
@@ -2047,13 +2052,13 @@ const DyedMonsterImage = ({ baseId, src, masuColors, alt, className, style: flas
   }
   return (
     <div className={className} style={{...style, position:'relative', overflow:'hidden'}}>
-      <img src={src} alt={alt} draggable={draggable} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit'}}/>
+      <img src={src} alt={alt} draggable={draggable} style={{position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit', objectPosition:'inherit'}}/>
       {hues.map((_, idx) => (colors[idx] && masks[idx] && recolored[_recoloredKey(idx, colors[idx])]) ? (
         <img key={idx} src={recolored[_recoloredKey(idx, colors[idx])]} alt="" draggable={false} style={{
-          position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit',
+          position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'inherit', objectPosition:'inherit',
           WebkitMaskImage:`url(${masks[idx]})`, maskImage:`url(${masks[idx]})`,
           WebkitMaskSize:maskSize, maskSize:maskSize,
-          WebkitMaskPosition:'center', maskPosition:'center',
+          WebkitMaskPosition:(placement && style.objectPosition) || 'center', maskPosition:(placement && style.objectPosition) || 'center',
           WebkitMaskRepeat:'no-repeat', maskRepeat:'no-repeat',
           opacity:colorAlphaOf(colors[idx])/100,
         }}/>
@@ -2206,18 +2211,32 @@ const _drawContain = (ctx, img, size) => {
   ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
 };
 // 焼いた絵にも、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(DOM の contain と同じ見え方。モンスターノーツ)
+// spill で焼いた絵の、もとの正方形に対する広さ(体の真ん中から尻尾の先までの2倍。はみ出さない子は 1)
+const monsterArtBakeSpill = (baseId, src) => {
+  const place = monsterArtPlacementOf(src, true, monsterArtScaleOf(baseId, src, 'object-contain', null));
+  if (!place) return 1;
+  const [x0, , x1, , a] = (typeof ART_CONTENT_BOXES === 'object' && ART_CONTENT_BOXES && ART_CONTENT_BOXES[_artKeyOf(src)]) || [0, 0, 1, 1, 1];
+  return Math.max(1, Math.ceil(2 * Math.max(place.axis - x0, x1 - place.axis) * Math.min(1, a) * place.scale * 100) / 100);
+};
+// spill で焼いた絵を出す <img> の style。箱は前と同じ正方形のまま、広げたぶんだけ大きくして、前と同じ大きさ・場所に見せる
+// max … すぐ横に字がある所の上限(尻尾の先が字にかからない大きさまで)
+const monsterArtBakeStyle = (baseId, src, style = undefined, max = Infinity) => { const f = Math.min(max, monsterArtBakeSpill(baseId, src)); return f > 1 ? { ...(style || {}), scale: String(f) } : style; };
 const bakeDyedMonsterCanvas = async (opts, size) => {
   const out = await _bakeDyedMonsterCanvasRaw(opts, size);
-  const def = out && opts ? monsterArtScaleOf(opts.baseId, opts.src, 'object-contain', null) : null;
+  const lineage = out && opts ? monsterArtScaleOf(opts.baseId, opts.src, 'object-contain', null) : null;
+  // 体の真ん中も DOM と同じ所へ置く。plainPlace … ビートクエスト(出す側で寄せる)は今までの置き方のまま
+  // 正方形の canvas からはみ出すと尻尾が切れるので、room 1 で収める。spill … 大きさは下げず、canvas を正方形のまま広げて描く(出す側は monsterArtBakeStyle で同じだけ大きくして戻す)
+  const spill = opts && opts.spill && !opts.plainPlace ? monsterArtBakeSpill(opts.baseId, opts.src) : 1;
+  const def = (out && opts && !opts.plainPlace && monsterArtPlacementOf(opts.src, true, lineage, spill)) || lineage;
   if (!def || typeof document === 'undefined') return out;
   const scaled = document.createElement('canvas');
-  scaled.width = out.width; scaled.height = out.height;
+  scaled.width = Math.round(out.width * spill); scaled.height = Math.round(out.height * spill);
   const sctx = scaled.getContext('2d');
   if (!sctx) return out;
   sctx.imageSmoothingEnabled = true;
   sctx.imageSmoothingQuality = 'high';
   const w = out.width * def.scale, h = out.height * def.scale;
-  sctx.drawImage(out, (out.width - w) / 2 + def.tx * out.width, (out.height - h) / 2 + def.ty * out.height, w, h);
+  sctx.drawImage(out, (scaled.width - w) / 2 + def.tx * out.width, (scaled.height - h) / 2 + def.ty * out.height, w, h);
   return scaled;
 };
 const _bakeDyedMonsterCanvasRaw = async ({ baseId, src, masuColors, loadedBase }, size) => {
@@ -2312,14 +2331,15 @@ const MonsterArtFrame = ({ baseId, src, alt='', masuColors=null, className='', f
   const fit = { width:'100%', height:'100%', objectFit:'contain', objectPosition:'center' };
   // 素の <img> のときも、同じ血統の立ち絵の大きさをそろえる倍率を掛ける(DyedMonsterImage は中で掛ける)
   const plainScale = Array.isArray(masuColors) ? null : monsterArtScaleOf(baseId, src, '', fit);
+  const plainPlace = Array.isArray(masuColors) ? null : monsterArtPlacementOf(src, true, plainScale, 1); // この枠は切り取るので 1
   return (
     <span
       className={`relative flex items-center justify-center overflow-hidden ${className}`}
       style={{ ...(frameStyle||{}) }}
     >
       {Array.isArray(masuColors)
-        ? <DyedMonsterImage baseId={baseId} src={src} alt={alt} masuColors={masuColors} draggable={false} style={fit}/>
-        : <img src={src} alt={alt} draggable={false} style={plainScale ? { ...fit, transform: monsterArtScaleTransform(plainScale) } : fit}/>}
+        ? <DyedMonsterImage artRoom={1} baseId={baseId} src={src} alt={alt} masuColors={masuColors} draggable={false} style={fit}/>
+        : <img src={src} alt={alt} draggable={false} style={plainPlace ? monsterArtPlacementStyle(plainPlace, fit) : plainScale ? { ...fit, transform: monsterArtScaleTransform(plainScale) } : fit}/>}
       {children}
     </span>
   );
@@ -2517,7 +2537,7 @@ const MasuPatternLayer = ({ baseId, src, settings }) => {
   return <canvas ref={canvasRef} aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',pointerEvents:'none'}}/>;
 };
 const patternLayers = settings => [settings.fullPattern&&{...settings.fullPattern,_key:'full'},...Object.entries(settings.regionPatterns||{}).map(([key,value])=>value&&({...value,_key:`region:${key}`})),...(settings.decals||[]).map(value=>({...value,mode:'point',target:'all',placed:true,_key:`decal:${value.id}`}))].filter(layer=>layer&&layer.visible!==false);
-const PatternedMasuImage = ({ masu, base, colors, settings, className='' }) => <div className={className} style={{position:'relative',overflow:'hidden'}}><DyedMonsterImage baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt={masu.name} masuColors={colors} className="w-full h-full object-contain"/>{patternLayers(settings).map(layer=><MasuPatternLayer key={layer._key} baseId={masu.baseId} src={masuDisplayImageUrl(base)} settings={layer}/>)}</div>;
+const PatternedMasuImage = ({ masu, base, colors, settings, className='' }) => <div className={className} style={{position:'relative',overflow:'hidden'}}><DyedMonsterImage artRoom={1} baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt={masu.name} masuColors={colors} className="w-full h-full object-contain"/>{patternLayers(settings).map(layer=><MasuPatternLayer key={layer._key} baseId={masu.baseId} src={masuDisplayImageUrl(base)} settings={layer}/>)}</div>;
 const PatternPlacementPreview = ({ masu, base, colors, settings, selectedDecal, onSelectDecal, onChangeDecal, onAddDecal, className='' }) => {
   const pointers=useRef(new Map()),gesture=useRef(null);
   const point=e=>{const r=e.currentTarget.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
@@ -2540,7 +2560,7 @@ const ASSIST_CARD_ICON_STYLES = Object.freeze({
   kiki: KIKI_FACE_ICON_ADJUSTMENT,
 });
 const AssistCardIcon = ({ icon, cardId, className='', style }) => (
-  <span aria-hidden="true" style={style} className={`relative overflow-hidden rounded-full inline-block shrink-0 align-middle ${className}`}><img src={icon} alt="" draggable={false} style={{WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none',...iconAdjustmentTransformStyle(ASSIST_CARD_ICON_STYLES[cardId])}} className="absolute inset-0 w-full h-full object-contain"/></span>
+  <span aria-hidden="true" style={style} className={`relative overflow-hidden rounded-full inline-block shrink-0 align-middle ${className}`}><img src={icon} alt="" draggable={false} style={monsterArtStyle(icon, {WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none',...iconAdjustmentTransformStyle(ASSIST_CARD_ICON_STYLES[cardId])}, "absolute inset-0 w-full h-full object-contain", 1)} className="absolute inset-0 w-full h-full object-contain"/></span>
 );
 // 全画面演出(effect)の見た目。種類ごとの大きさ・光り方・色をここ1か所にまとめる。
 // 以前は表示側のJSXへ `effect.type==='unique'?…:(effect.type==='enhance'?…:…)` を
@@ -2599,5 +2619,5 @@ const cardIconDrawUrl = (icon, sizePx) => {
 const cardIconNode = (icon, sizePx, cardId) => isImageIconValue(icon)
   ? (ASSIST_CARD_ICON_STYLES[cardId]
     ? <AssistCardIcon icon={icon} cardId={cardId} style={{width:sizePx,height:sizePx}}/>
-    : <img src={cardIconDrawUrl(icon, sizePx)} alt="" draggable={false} style={{width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'}} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>)
+    : <img src={cardIconDrawUrl(icon, sizePx)} alt="" draggable={false} style={monsterArtStyle(cardIconDrawUrl(icon, sizePx), {width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'})} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>)
   : icon;

@@ -5,6 +5,18 @@
 // ★会話の中身は端末にだけ置く(新しいキー。既存のキーは触らない)。サーバーへ送るのは直近3往復と今回だけ。
 // ★電話番号・住所・メールらしい文字は送る前に止める(回数も使わない)。
 const ASSISTANT_CHAT_URL = `${SUPABASE_URL}/functions/v1/assistant-chat`;
+// 中継役へ送って返事の中身を読む。ms を過ぎたら打ち切る(返事が来ないまま「考え中…」で次を送れなくなるのを防ぐ)。
+//   読めたら中身・エラーの返事なら null。打ち切りと通信の失敗は投げる(呼ぶ側の catch で受ける)
+const ASSISTANT_CHAT_TIMEOUT_MS = 30000;
+const ASSISTANT_CHAT_MAKE_TIMEOUT_MS = 45000; // ひとこと・掛け合いを裏で作るとき(画面は待たない)
+const assistantChatPost = async (body, ms = ASSISTANT_CHAT_TIMEOUT_MS) => {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), ms) : null;
+  try {
+    const r = await fetch(ASSISTANT_CHAT_URL, { method: 'POST', headers: SB_HEADERS, body: JSON.stringify(body), signal: ac ? ac.signal : undefined });
+    return r.ok ? await r.json() : null;
+  } finally { if (timer) clearTimeout(timer); }
+};
 const ASSISTANT_CHAT_LOG_KEY = 'mh_assistant_chat_log_v1';   // { [助手id]: [{ role:'user'|'assistant', text, e? }] }
 const ASSISTANT_CHAT_MEMO_KEY = 'mh_assistant_chat_memo_v1'; // 前の形 { [助手id]: '120字までの文' }。読むだけで書かない
 // 思い出メモを5つの欄に広げた(2026-10-14)。新しいキーに書く。前のキーの文は「前に話した話題」として引き継ぐ(CLAUDE.md ⑦)
@@ -454,20 +466,15 @@ function AssistantChatWindow({ assistant, playerName, callName, bondLevel, bondT
     let res = null;
     try {
       const breederId = await ensureBreederId();
-      const r = await fetch(ASSISTANT_CHAT_URL, {
-        method: 'POST',
-        headers: SB_HEADERS,
-        body: JSON.stringify({
-          breederId: breederId || 'unknown',
-          assistantId: id,
-          messages: assistantChatSendWindow(withUser).map(m => ({ role: m.role, text: m.text })),
-          ctx: { playerName, callName, bondLevel, bondTitle, bondTone, memo: memos[id] || null, peerMemos: assistantPeerMemosFor(id, memos, lastDays),
-            ...(callnameCtx ? { callname: callnameCtx } : {}), ...(tastes ? { tastes } : {}) },
-          // ランキングの話題のときだけ、読むランキングの計画を付ける(それ以外は付けない)
-          ...(rankingPlan ? { ranking: rankingPlan } : {}),
-        }),
+      res = await assistantChatPost({
+        breederId: breederId || 'unknown',
+        assistantId: id,
+        messages: assistantChatSendWindow(withUser).map(m => ({ role: m.role, text: m.text })),
+        ctx: { playerName, callName, bondLevel, bondTitle, bondTone, memo: memos[id] || null, peerMemos: assistantPeerMemosFor(id, memos, lastDays),
+          ...(callnameCtx ? { callname: callnameCtx } : {}), ...(tastes ? { tastes } : {}) },
+        // ランキングの話題のときだけ、読むランキングの計画を付ける(それ以外は付けない)
+        ...(rankingPlan ? { ranking: rankingPlan } : {}),
       });
-      if (r.ok) res = await r.json();
     } catch {}
     setSending(false);
     let reply = res && typeof res.reply === 'string' && res.reply ? res.reply : ASSISTANT_CHAT_LINES.sorry;
@@ -568,7 +575,7 @@ function AssistantChatWindow({ assistant, playerName, callName, bondLevel, bondT
                 <span data-assistant-chat-monsters className="mt-2 flex flex-wrap gap-1.5 whitespace-normal">
                   {assistantChatMonsterIds(m.text, (log.slice(0, i).reverse().find(x => x.role === 'user') || {}).text).map(id => { const mon = ALL_PLAYER_MONSTERS[id]; return (
                     <span key={id} data-assistant-chat-monster={id} className="flex w-[72px] flex-col items-center gap-0.5 rounded-lg bg-black/40 px-1 py-1">
-                      <img src={mon.imgUrl || mon.faceIconUrl} alt={mon.name} loading="lazy" decoding="async" className="h-16 w-16 object-contain"/>
+                      <img src={mon.imgUrl || mon.faceIconUrl} style={monsterArtStyle(mon.imgUrl || mon.faceIconUrl, undefined, "h-16 w-16 object-contain")} alt={mon.name} loading="lazy" decoding="async" className="h-16 w-16 object-contain"/>
                       <span className="w-full truncate text-center text-[9px] font-bold leading-none text-slate-300">{mon.name}</span>
                     </span>); })}
                 </span>)}</p>
@@ -731,11 +738,7 @@ const fetchAssistantDailyLines = async ({ assistantId, ctx, stats, force = false
   if (!force && saved && saved.assistantId === assistantId) return 'cached';
   try {
     const breederId = await ensureBreederId();
-    const r = await fetch(ASSISTANT_CHAT_URL, {
-      method: 'POST', headers: SB_HEADERS,
-      body: JSON.stringify({ kind: 'daily_lines', breederId: breederId || 'unknown', assistantId, scenes: ASSISTANT_DAILY_SCENES, ctx, stats }),
-    });
-    const res = r.ok ? await r.json() : null;
+    const res = await assistantChatPost({ kind: 'daily_lines', breederId: breederId || 'unknown', assistantId, scenes: ASSISTANT_DAILY_SCENES, ctx, stats }, ASSISTANT_CHAT_MAKE_TIMEOUT_MS);
     const next = res && res.ok === true ? normalizeAssistantDailyLines({ day, assistantId, lines: res.lines }) : null;
     if (!next || !Object.keys(next.lines).length) return 'failed';
     assistantDailyLinesState = next;

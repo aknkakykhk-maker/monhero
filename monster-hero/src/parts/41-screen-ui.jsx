@@ -84,7 +84,7 @@ const ScreenHead = ({ title, icon = null, accent = 'text-white', accentStyle = n
     )}
     <div className="min-w-0 flex-1">
       {/* 折り返す見出しは言葉の切れ目で折る(「マスモン一覧(モンヒロ／ビート)」と名前の途中で折れていた・2026-10-26) */}
-      <h2 className={`flex items-center gap-1.5 ${wrapTitle ? 'break-words' : 'truncate'} text-xl font-black italic leading-tight ${accent}`} style={accentStyle || undefined}>{icon}{wrapTitle && typeof title === 'string' ? <span className="min-w-0" style={JA_WRAP_STYLE}>{jaWrap(title)}</span> : title}</h2>
+      <h2 className={`flex items-center gap-1.5 ${wrapTitle ? 'break-words' : 'truncate'} text-xl font-black italic leading-tight ${accent}`} style={accentStyle || undefined}>{icon}{typeof title === 'string' ? <span data-screen-title className={`min-w-0 ${wrapTitle ? '' : 'truncate'}`} style={wrapTitle ? JA_WRAP_STYLE : undefined}>{jaWrap(title)}</span> : title}</h2>
       {/* 注記は文字のときだけ言葉の切れ目で折る(2026-10-24。M/B管理「アシストカードは／ここ」と2字だけ落ちていた) */}
       {note && <p className="mh-screen-note mt-0.5 text-[10px] font-bold leading-snug text-slate-400" style={typeof note === 'string' ? JA_LABEL_STYLE : undefined}>{typeof note === 'string' ? jaWrap(note) : note}</p>}
     </div>
@@ -218,8 +218,10 @@ const rotationAwarePortalTarget = () => {
   const rotated = typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
   return (rotated && document.querySelector('[data-mh-view-rotation="true"]')) || document.body;
 };
+// 新しい見た目(印が入のとき)を当てる窓の印。モンサクは木のまま(2026-12-22 社長)なので、モンサクを開いている間の窓には付けない
+const refreshWindowClass = () => (homeRefreshOn() && typeof document !== 'undefined' && !document.querySelector('[data-monhero-success]') ? ' rf' : '');
 const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, narrow=false, zIndex=MODAL_Z.dialog }) => (
-  <div onClick={onClose||undefined} className="fixed inset-0 flex items-center justify-center overflow-y-auto px-4" style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
+  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-center justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
     <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
@@ -246,6 +248,7 @@ const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
 //   rim      … 枠の色(CSS の色)。その画面の識別色を使うとき
 //   dataProps… 窓の根に付ける data-* (検査の目印)
 // ★閉じる手段は1つにする(M-7「✕ と ← 戻る の2つ」)。見出しの右上の ✕ は出さない
+// 下の max-width の2段は「🔄横」で絵を回したとき用(回した画面の高さ = 端末の幅)。max-height の2段と同じ中身(2026-12-22)
 const MODAL_SHEET_CSS = `
 .mh-msheet{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:rgba(2,6,23,.84);overscroll-behavior:contain}
 .mh-msheet-box{display:flex;flex-direction:column;width:100%;max-width:400px;max-height:100%;min-height:0;border:2px solid var(--mh-msheet-rim,#8b7cf6aa);border-radius:22px;background:#0f172a;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden}
@@ -262,6 +265,8 @@ const MODAL_SHEET_CSS = `
 .mh-msheet-btn:disabled{opacity:.4}
 @media (max-height:460px){.mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}.mh-msheet-box{max-width:min(640px,100%)}.mh-msheet-box.narrow{max-width:360px}.mh-msheet-hd{min-height:36px;padding:5px 16px}.mh-msheet-bd{padding:8px 14px}.mh-msheet-ft{padding:6px 14px 8px}}
 @media (max-height:340px){.mh-msheet{padding:0}.mh-msheet-box,.mh-msheet-box.wide,.mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}.mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
+@media (max-width:460px){[data-mh-view-rotation="true"] .mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}[data-mh-view-rotation="true"] .mh-msheet-box{max-width:min(640px,100%)}[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:360px}[data-mh-view-rotation="true"] .mh-msheet-hd{min-height:36px;padding:5px 16px}[data-mh-view-rotation="true"] .mh-msheet-bd{padding:8px 14px}[data-mh-view-rotation="true"] .mh-msheet-ft{padding:6px 14px 8px}}
+@media (max-width:340px){[data-mh-view-rotation="true"] .mh-msheet{padding:0}[data-mh-view-rotation="true"] .mh-msheet-box,[data-mh-view-rotation="true"] .mh-msheet-box.wide,[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}[data-mh-view-rotation="true"] .mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
 `;
 const ensureModalSheetCss = () => {
   try {
@@ -279,7 +284,7 @@ const ModalSheetButton = ({ kind = '', back = false, className = '', children, .
 const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
-    <div className="mh-msheet" role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
+    <div className={`mh-msheet${refreshWindowClass()}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
       style={{ zIndex }} onClick={onClose || undefined} {...(dataProps || {})}>
       <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined}>
         {title != null && <div className="mh-msheet-hd"><h3>{title}</h3></div>}
@@ -1045,11 +1050,15 @@ const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = 
     </div>
   );
 };
+// 新しい見た目(44-reward-fx.jsx)では、数字の駆け上がりと札の出るずれを短くして、全体を縮めても「そろってから読める時間」を前と同じに保つ
+const rewardFxCountRate = (rate) => (homeRefreshOn() ? 0.25 : rate);
+const rewardFxGapMs = (ms) => (homeRefreshOn() ? 140 : ms);
 const TrainingResultFx = ({ effect }) => {
   const entries = Array.isArray(effect?.entries) ? effect.entries : [];
   const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
+  const countMs = Math.max(250, Math.min(1100, Math.round(total * rewardFxCountRate(0.4))));
   const compact = entries.length >= 3;
+  const gap = rewardFxGapMs(260);
   const gained = entries.reduce((sum, entry) => sum + entry.rows.filter(row => row.after > row.before).length, 0);
   return (
     <div data-training-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 overflow-hidden" style={{'--ph':'251,191,36'}}>
@@ -1062,13 +1071,13 @@ const TrainingResultFx = ({ effect }) => {
       </div>
       <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
         {entries.map((entry, ei) => {
-          const base = 350 + ei * 260;
+          const base = 350 + ei * gap;
           return (
-            <div key={entry.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * 260}ms`}}>
+            <div key={entry.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * gap}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2 mb-1.5">
                 <span className={`${compact ? 'h-8 w-8' : 'h-14 w-14'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {entry.imgUrl ? <DyedMonsterImage baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
+                  {entry.imgUrl ? <DyedMonsterImage artRoom={1} baseId={entry.baseId} src={entry.imgUrl} alt="" masuColors={entry.colors} className="h-full w-full object-contain"/> : <span className="text-xl">{entry.emoji}</span>}
                 </span>
                 <b className={`min-w-0 truncate font-black text-white ${compact ? 'text-[12px]' : 'text-[16px]'}`}>{entry.name}</b>
               </div>
@@ -1081,7 +1090,7 @@ const TrainingResultFx = ({ effect }) => {
           );
         })}
       </div>
-      {effect.guard && <div className="mh-train-guard shrink-0 w-full max-w-sm rounded-2xl border border-sky-300/50 bg-sky-950/70 px-3 py-1.5 text-center" style={{'--d': `${350 + entries.length * 260 + 300}ms`}}>
+      {effect.guard && <div className="mh-train-guard shrink-0 w-full max-w-sm rounded-2xl border border-sky-300/50 bg-sky-950/70 px-3 py-1.5 text-center" style={{'--d': `${350 + entries.length * gap + 300}ms`}}>
         <div className="text-[13px] font-black text-sky-200">🛡️ {effect.guard.title}</div>
         <div className="text-[9px] font-bold text-sky-100/80 leading-snug whitespace-pre-line">{helpWrap(effect.guard.text)}</div>
       </div>}
@@ -1093,7 +1102,7 @@ const TrainingResultFx = ({ effect }) => {
 //   effect … { name, imgUrl, baseId, colors, emoji, rows:[{key,label,before,after}], apt, wave, ms }
 const AllyJoinFx = ({ effect }) => {
   const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
+  const countMs = Math.max(250, Math.min(1100, Math.round(total * rewardFxCountRate(0.4))));
   const rows = Array.isArray(effect?.rows) ? effect.rows : [];
   return (
     <div data-ally-join-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden" style={{'--ph':'129,140,248'}}>
@@ -1152,8 +1161,9 @@ const TeachingResultFx = ({ effect }) => {
 const SkillResultFx = ({ effect }) => {
   const changes = Array.isArray(effect?.changes) ? effect.changes : [];
   const total = Math.max(600, Number(effect?.ms) || 2200);
-  const countMs = Math.max(250, Math.min(900, Math.round(total * 0.35)));
+  const countMs = Math.max(250, Math.min(900, Math.round(total * rewardFxCountRate(0.35))));
   const compact = changes.length >= 3;
+  const gap = rewardFxGapMs(260);
   return (
     <div data-skill-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 overflow-hidden" style={{'--ph':'245,158,11'}}>
       <div className="shrink-0 flex flex-col items-center gap-1">
@@ -1162,13 +1172,13 @@ const SkillResultFx = ({ effect }) => {
       </div>
       <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
         {changes.map((c, ci) => {
-          const base = 300 + ci * 260;
+          const base = 300 + ci * gap;
           return (
-            <div key={c.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * 260}ms`}}>
+            <div key={c.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * gap}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2.5">
                 <span className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
-                  {c.iconUrl ? <img src={c.iconUrl} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
+                  {c.iconUrl ? <img src={c.iconUrl} style={monsterArtStyle(c.iconUrl, undefined, "h-full w-full object-cover")} alt="" className="h-full w-full object-cover"/> : <span className="text-xl">{c.emoji || '⚡'}</span>}
                 </span>
                 <div className="min-w-0 flex-1 text-left">
                   <div className="truncate text-[9px] font-black text-amber-300 leading-tight">{c.monName}</div>

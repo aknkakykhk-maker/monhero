@@ -336,6 +336,24 @@ node tools/mode/song-files/author.js collect <songId>
 node tools/build.js
 ```
 
+### 6-0. 新しい作り方で譜面を作る(新曲は基本これ・2026-12-22 社長「この方向で仕上げる」)
+
+場面(Aメロ・盛り上がる前・サビなど)と曲調に合わせて譜面の顔を変える作り方。上の `rhythm-chart-v3-pipeline.js --release` の行だけを、次に置きかえる。ほかの行は同じ。
+
+```bash
+bash tools/programs/install.sh stems                            # その環境で1回だけ(約1.3GB。リポジトリの外に入る)
+# 曲の一覧(rhythm-song-registry.json)のその曲に "stemsV4": true と、いつもの "chainSlide": true, "chainShapes": true, "flowPlacement": true を書く
+node tools/mode/chart-make-v2.js --track <track_id> --work <作業フォルダ> --install
+node tools/mode/rhythm-chart-v3-pipeline.js --track <track_id> --release --from-authoring
+```
+
+- 先に §5 の解析を済ませる(テンポは今までどおり候補を比べる)。解析は作業フォルダの `plain/` に控えが残る
+- 出てきた**場面の並びと曲調を、曲を聴いて確かめる**。「自信なし」の所は特に。曲調が違えば `--style rock|electro|ballad|folk|cute|pop` を付けて `--from merge` でやり直す
+- HELL は今までどおり 6-2(`rhythm-hell-mix.js`)。書き足した解析を読むので、同じ場面の顔が付く
+- 直しの言い方とつまみの表は [`docs/progress/beat/chart-gen-v2-20261222/README.md`](../../../docs/progress/beat/chart-gen-v2-20261222/README.md)。難易度は今までどおり §7 で社長に聞く
+- 楽器を分ける道具が入らない環境では、今までの作り方(`--release`)で作ってよい。その場合は `stemsV4` を書かない
+- 分けた音・学習済みの重みは、コミットしない・外へ送らない
+
 全曲版にほかの曲の変更が混じったときは `collect` が止まる。正本の差分を先に調べ、既存曲の中身は変えない。
 
 **通したら必ず点検する**(2026-11-11・MHB CHART ENGINE Rev.37):

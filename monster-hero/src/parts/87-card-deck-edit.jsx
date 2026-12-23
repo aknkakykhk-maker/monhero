@@ -109,7 +109,9 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
   // 背の低い画面(SE・320幅)では上の枠を小さくして、カードの一覧を広く見せる(2026-10-24 改善部の点検 V5)。縦の画面のときだけ
   const short = typeof window !== 'undefined' && window.innerHeight < 760 && window.innerHeight > window.innerWidth;
   // 横の画面か(保存のボタンを左の列に置くか、下に置くか。ボタンは1つだけ描く)
-  const [land, setLand] = useState(() => typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
+  const [landDevice, setLand] = useState(() => typeof window !== 'undefined' && window.innerWidth > window.innerHeight);
+  // 縦横ボタンで回した横も、新しい見た目では横の並べ方にする(保存のボタンが下に広がっていた)
+  const land = landDevice || (homeRefreshOn() && typeof RHYTHM_VIEW_ROTATION === 'object' && RHYTHM_VIEW_ROTATION.active());
   useEffect(() => { const on = () => setLand(window.innerWidth > window.innerHeight); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
   const col = collection || {};
   const changed = JSON.stringify(deck) !== JSON.stringify(deck0);
@@ -168,6 +170,7 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
     return <CardDeckPickTile key={no} db={db} no={no} inDeck={inDeck} limit={limit} canAdd={!cardDeckAddReason(db, deck, no, col)} press={press} onAdd={() => add(no)} onRemove={() => removeOne(no)} onDetail={() => setDetail(no)} unusable={countOf(no) > 0 && unusableIn(no)}/>;
   };
   const chip = (on) => `shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ${on ? 'bg-amber-300 text-slate-950' : 'border border-white/20 bg-slate-900 text-slate-300'}`;
+  const barFold = !land || homeRefreshOn(); // 新しい見た目は、横の画面でも名前と3体を畳んで、絞り込みを見せる
   const footer = (
     <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2 ${land ? 'shrink-0' : ''}`}>
       <button type="button" data-card-deck-save className={`mh-button mh-button-primary ${land ? 'min-h-[44px]' : 'min-h-[52px]'} rounded-2xl font-black active:scale-[.98]`} onClick={() => { Audio_.fgSe.tap(); onSave({ ...deck, name: (deck.name || '').trim() || 'デッキ' }); }}>保存する</button>
@@ -192,7 +195,7 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
           {/* 横の画面は、名前〜絞り込みだけを動かし(スクロール)、「保存する」「やめる」は列の下に止めておく(667×375 で保存が画面の外に出ていた。2026-10-29 見回り) */}
           <div className="contents landscape:flex landscape:min-h-0 landscape:flex-1 landscape:flex-col landscape:overflow-y-auto">
           <div className={`${SCREEN_PANEL_FLAT_CLASS} shrink-0 space-y-1.5`}>
-            {!land && (
+            {barFold && (
               <button type="button" data-card-deck-bar={boxOpen ? 'open' : 'closed'} onClick={() => { Audio_.fgSe.tap(); setBoxOpen((v) => !v); }} aria-expanded={boxOpen}
                 className="flex w-full items-center gap-1.5 text-left active:scale-[.99]">
                 <span className="min-w-0 flex-1 truncate text-[14px] font-black text-white">{boxOpen ? <span className="text-[12px] text-slate-300">名前と3体をなおす</span> : <>{(deck.name || '').trim() || 'デッキ'} <span className="text-[11px] text-slate-400">✎</span></>}</span>
@@ -201,7 +204,7 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
                 <span aria-hidden="true" className="shrink-0 text-[12px] text-slate-400">{boxOpen ? '▴' : '▾'}</span>
               </button>
             )}
-            <div className={!land && !boxOpen ? 'hidden' : 'space-y-1.5'}>
+            <div className={barFold && !boxOpen ? 'hidden' : 'space-y-1.5'}>
             <input data-card-deck-name value={deck.name} maxLength={20} onChange={(e) => setDeck((d) => ({ ...d, name: e.target.value }))} className="w-full rounded-lg border border-white/20 bg-slate-950 px-2 py-1.5 text-[14px] font-black text-white landscape:py-1 landscape:text-[13px]" aria-label="デッキの名前"/>
             <div className="flex items-end gap-1.5">
               {[0, 1, 2].map((i) => {
@@ -231,7 +234,7 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
             <button type="button" data-card-deck-usable onClick={() => setUsableOnly((v) => !v)} className={chip(usableOnly)}>{usableOnly ? '✓ ' : ''}使えるカードだけ</button>
             <button type="button" data-card-deck-sort={sort} onClick={() => setSort((s) => CARD_DECK_SORTS[(CARD_DECK_SORTS.findIndex((x) => x.id === s) + 1) % CARD_DECK_SORTS.length].id)} className={chip(false)}>並び: {sortLabel} ▾</button>
             {CARD_DECK_VIEWS.map((f) => <button key={f.id} type="button" data-card-deck-filter={f.id} onClick={() => { setView(f.id); setNotice(''); }} className={chip(view === f.id)}>{f.id === 'mon' ? `モンスター ${deck.monsters.length}/3` : f.id === 'deck' ? `デッキ ${deck.cards.length}枚+${deck.monsters.length}体` : f.label}</button>)}
-            {canAsk && <button type="button" data-card-deck-ask onClick={() => { void consult(); }} className={chip(false)}>💬 {advisor.name}に相談</button>}
+            {canAsk && <button type="button" data-card-deck-ask onClick={() => { void consult(); }} className={chip(false)}>{homeRefreshOn() ? '' : '💬 '}{advisor.name}に相談</button>}
           </div>
           </div>
           {land && footer}
@@ -495,7 +498,7 @@ const CardDex = ({ db, collection, onBack }) => {
                   {c && !c.ready && <span className="absolute left-0.5 top-0.5 rounded-md bg-slate-600 px-1 text-[9px] font-black text-white">準備中</span>}
                   {rare && <span data-card-dex-rare className="absolute left-0.5 top-0.5 rounded-md bg-amber-400 px-1 text-[9px] font-black text-slate-950">{rare}</span>}
                   <CardNameFit name={name} className={`mt-0.5 font-bold leading-tight ${have ? 'text-slate-100' : 'text-slate-500'}`}/>
-                  <span className="text-[9px] font-bold text-slate-500">No.{(c && c.dispNo) || (m && m.dispNo) || no}</span>
+                  <span data-card-dex-no className="text-[9px] font-bold text-slate-500">No.{(c && c.dispNo) || (m && m.dispNo) || no}</span>
                   {mode === 'sub' && m && String(m.wave) === 'hybrid' && m.main && <span data-card-dex-main={m.main} className="text-[9px] font-bold text-indigo-200">主 {spName[m.main] || m.main}</span>}
                 </button>
               );
@@ -596,7 +599,7 @@ const CardPackArt = ({ db, pack, kit = null, width = 200, torn = false, classNam
       {order.map((m, k) => {
         const sl = slots[k]; const src = cardMonArt(m);
         return <img key={m.no} src={src} alt="" aria-hidden="true" draggable={false} className="absolute object-contain object-bottom drop-shadow-[0_4px_6px_rgba(0,0,0,.6)]"
-          style={{ width: sl.w, height: sl.h, bottom: sl.b, zIndex: sl.z, opacity: sl.o, ...(sl.center ? { left: sl.left, transform: 'translateX(-50%)' } : sl.left ? { left: sl.left } : { right: sl.right }) }}/>;
+          style={monsterArtStyle(src, { width: sl.w, height: sl.h, bottom: sl.b, zIndex: sl.z, opacity: sl.o, ...(sl.center ? { left: sl.left, transform: 'translateX(-50%)' } : sl.left ? { left: sl.left } : { right: sl.right }) }, "absolute object-contain object-bottom drop-shadow-[0_4px_6px_rgba(0,0,0,.6)]")}/>;
       })}
       <div className="absolute inset-x-0 top-[9%] z-[5] text-center">
         <div className="font-black leading-none text-white" style={{ fontSize: Math.round(width * (kit ? 0.078 : 0.2)), whiteSpace: kit ? 'nowrap' : undefined, WebkitTextStroke: `${Math.max(2, Math.round(width / (kit ? 80 : 50)))}px #111`, paintOrder: 'stroke fill', textShadow: '0 4px 0 rgba(0,0,0,.45)' }}>{label}</div>
@@ -656,7 +659,9 @@ const CardPackConfetti = ({ n, again = 0 }) => {
   })));
   return <div aria-hidden="true" data-card-pack-confetti={bits.length} className="mh-pack-confetti">{bits.map((b, i) => <i key={i} style={{ left: `${b.x}%`, background: b.c, animationDelay: `${b.d}s`, width: b.w, transform: `rotate(${b.r}deg)` }}/>)}</div>;
 };
-const CardPackOpen = ({ db, result, onDone }) => {
+// 全画面の一新の印(homeRefreshOn())が入の端末では、袋を切る新しい画面(87-card-pack-stone.jsx)を出す
+const CardPackOpen = (props) => (cardPackStoneOn() ? <CardPackOpenStone {...props}/> : <CardPackOpenClassic {...props}/>);
+const CardPackOpenClassic = ({ db, result, onDone }) => {
   const [pi, setPi] = useState(0);
   const [phase, setPhase] = useState('closed'); // closed → tearing → open
   const [flipped, setFlipped] = useState([]);
@@ -1038,6 +1043,12 @@ const CardGachaPanel = ({ point = 0, gacha = 0, catalogs = 0, busy, onExchange, 
   const ready = Math.floor(g / CARD_CATALOG_COST);   // いま交換できる冊数
   const rest = CARD_CATALOG_COST - prog;             // 次の1冊(交換できる分のその次)まで
   const [help, setHelp] = useState(false);
+  if (cardPackStoneOn()) return (
+    <CardPackPurse data-card-gacha cells={[{ label: '所持ビートP', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString(), more: { 'data-card-gacha-beatp': '' } }, { label: 'ガチャP', value: g.toLocaleString(), on: ready > 0, note: ready > 0 ? `カタログ ${ready}冊ぶん` : `次の1冊まで あと${rest}`, more: { 'data-card-gacha-point': g } }]}>
+      <PlateButton thin data-card-gacha-exchange disabled={busy || g < CARD_CATALOG_COST} onClick={onExchange}>カタログと交換</PlateButton>
+      <PlateButton thin data-card-gacha-catalog disabled={busy || catalogs < 1} onClick={onOpenCatalog}>カタログを使う({catalogs})</PlateButton>
+    </CardPackPurse>
+  );
   return (
     <div data-card-gacha className="mb-2 shrink-0 rounded-2xl border-2 border-amber-300/70 px-2.5 py-1.5 text-white" style={{ background: 'linear-gradient(135deg,#2e1065ee,#1e1b4bee)' }}>
       <div data-card-gacha-beatp className="flex items-baseline gap-1 border-b border-white/15 pb-1 text-[12px] font-black text-violet-200">
@@ -1142,7 +1153,8 @@ const CardCatalogSheet = ({ db, catalogs, collection, busy, onUse, onClose }) =>
     </>
   );
 };
-const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
+const CardShopPacks = (props) => (cardPackStoneOn() ? <CardShopPacksStone {...props}/> : <CardShopPacksClassic {...props}/>);
+const CardShopPacksClassic = ({ db, point, busy, collection = null, onBuyPack }) => {
   const [sheet, setSheet] = useState(null);   // { kind:'contents'|'rates', pack }
   const [confirm, setConfirm] = useState(null);
   // カードパック券(96 の tickets。カードランクのごほうび)。1枚でどの弾も1パック。開けて戻ると読み直す(この部品は作り直される)
@@ -1192,7 +1204,8 @@ const CardShopPacks = ({ db, point, busy, collection = null, onBuyPack }) => {
     </div>
   );
 };
-const CardShopStarters = ({ db, point, busy, starter, shop, collection = null, onBuyStarter }) => {
+const CardShopStarters = (props) => (cardPackStoneOn() ? <CardShopStartersStone {...props}/> : <CardShopStartersClassic {...props}/>);
+const CardShopStartersClassic = ({ db, point, busy, starter, shop, collection = null, onBuyStarter }) => {
   const [confirm, setConfirm] = useState(null);
   const [done, setDone] = useState('');
   const [view, setView] = useState(null);
