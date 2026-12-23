@@ -6,7 +6,8 @@
 //   (.claude/skills/changelog-help-update/SKILL.md の「同じ日・同じジャンルは1件にまとめる」)。
 //   見るのは、前の版(origin/main との分かれ目)に無い項目がある日とジャンルだけ。出してある過去の日は見ない。
 //   数えないもの: 助手の告知付き(新曲・新難易度など大きい追加)・イベント・不具合(fix/issue)・dev・
-//   公開の印(releaseFlag)や helpId が違う物(まとめられない)
+//   公開の印(releaseFlag)や helpId が違う物(まとめられない)・まとめ待ちの演出(releaseFlag:'fxBundle'。画面に出ない)
+//   細かい直し(minor:true)は、改善も不具合も、同じ日・同じジャンルで1件まで(2026-12-23 社長「細かい直しは1日1行にまとめる」)
 // 使い方: node tools/changelog/same-day-genre-check.js [--base <ref>] [--max N(既定 2。長くなりすぎたときだけ2件に分けてよい)]
 'use strict';
 const fs = require('fs');
@@ -35,8 +36,9 @@ const groupOf = (e) => {
   const hit = (t) => { const g = GROUPS.find((x) => x.match && x.match.test(t)); return g ? g.id : null; };
   return hit(String(e.title || '')) || hit((Array.isArray(e.items) ? e.items.join(' ') : '').slice(0, 200)) || 'other';
 };
-const counted = (e) => e.type === 'update' && !e.assistantNotice && !e.dev && typeof e.date === 'string';
-const keyOf = (e) => `${e.date.slice(0, 10)} ${groupOf(e)} ${e.releaseFlag || '-'} ${e.helpId || '-'}`;
+const counted = (e) => (e.type === 'update' || e.minor === true) && !e.assistantNotice && !e.dev && e.releaseFlag !== 'fxBundle' && typeof e.date === 'string';
+const keyOf = (e) => `${e.date.slice(0, 10)} ${groupOf(e)} ${e.releaseFlag || '-'} ${e.minor === true ? `細かい直し(${e.type === 'update' ? '改善' : '不具合'})` : e.helpId || '-'}`;
+const maxOf = (k) => (k.includes(' 細かい直し(') ? 1 : MAX);
 
 let base = args.includes('--base') ? args[args.indexOf('--base') + 1] : null;
 if (!base) {
@@ -67,13 +69,14 @@ if (baseSrc) {
 
 const byKey = new Map();
 now.filter(counted).forEach((e) => { const k = keyOf(e); if (touched.has(k)) byKey.set(k, [...(byKey.get(k) || []), e]); });
-const over = [...byKey].filter(([, list]) => list.length > MAX);
+const over = [...byKey].filter(([k, list]) => list.length > maxOf(k));
 if (!over.length) { console.log(`OK: 同じ日・同じジャンルの改善の項目は ${MAX} 件以内(足した・直した ${touched.size} か所)`); process.exit(0); }
-console.log(`NG: 同じ日・同じジャンルの改善の項目が ${MAX} 件を超えている(未読の数字が増える)。1件にまとめる:`);
+console.log(`NG: 同じ日・同じジャンルの項目が多い(改善は ${MAX} 件・細かい直しは 1 件まで):`);
 over.slice(0, 10).forEach(([k, list]) => {
   const [day, g] = k.split(' ');
   console.log(`  - ${day} ${g} ${list.length}件: ${list.map((e) => `「${String(e.title).slice(0, 24)}」`).join(' ')}`);
 });
-console.log('  直し方: その日のまとめた項目の items へ「■元の題」と箇条を足し、題を包む形(「〜を見やすくしました」など)にする。');
+console.log('  先に見る: 演出をよくしただけなら releaseFlag:\'fxBundle\'・見た目の小さい直しなら minor:true・誰も気づかない物なら書かない(スキル §0)。関係のない話は混ぜず、窓口へ。');
+console.log('  直し方: 同じ話なら、その日のまとめた項目の items へ「■元の題」と箇条を足し、題を包む形(「〜を見やすくしました」など)にする。');
 console.log('          出してある項目をまとめるときは、元の項目の既読の印を seenAliases へ全部入れる(changelog-id-stable-check.js --fix)。');
 process.exit(1);
