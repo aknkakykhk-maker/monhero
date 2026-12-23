@@ -1294,7 +1294,7 @@ const BattleStackMarks = ({ counts, side, full = 0, className = '' }) => {
 //   いままでの「マーク×数」(BattleStackMarks)もこの札にまとめる(タクティクス/レイドだけ。二重に出さない)。動きは無いので軽め・最軽量でもそのまま出す
 const exEffectIconOf = (e) => {
   if (e && e.icon) return e.icon;
-  const kind = e && typeof e.key === 'string' && e.key.startsWith('stack:') ? e.key.slice(6) : null;
+  const kind = e && typeof e.key === 'string' && e.key.startsWith('stack:') ? e.key.slice(6) : ((e && e.mark) || null);
   const m = kind && typeof BATTLE_STACK_MARKS !== 'undefined' ? BATTLE_STACK_MARKS[kind] : null;
   return m && m.img ? <img src={m.img} alt="" className="inline h-3 w-3 object-contain align-[-2px]" draggable={false}/> : '';
 };
@@ -2117,7 +2117,7 @@ function BattleScreen({
                 glow:trait.kind==='cookie'&&count>=SWEET_STACK_MAX?'mh-cookie-full':''});
             });
             // 花開く意志(フロリエル)。花の数と、味方全員に効いている支援。0輪のときは出さない
-            if(florielSupport&&florielSupport.flowers>0) chip('floriel',<i aria-hidden="true" className="not-italic">🌸</i>,'花',
+            if(florielSupport&&florielSupport.flowers>0) chip('floriel',<img src={BATTLE_STACK_MARKS.flower.img} alt="" draggable={false} className="h-3 w-3 shrink-0"/>,'花',
               `${florielSupport.flowers}/${FLORIEL_FLOWER_MAX} ${florielSupportText(florielSupport.flowers)}`,'text-sky-200 border-sky-300/50',
               {short:`${florielSupport.flowers}/${FLORIEL_FLOWER_MAX}`,owner:florielSupport.slot,count:florielSupport.flowers});
             // メロディ・ボゥの旋律(クロミーの固有技)で積んだ与ダメ。使った子の枠ごと。ランが終わるまで残る

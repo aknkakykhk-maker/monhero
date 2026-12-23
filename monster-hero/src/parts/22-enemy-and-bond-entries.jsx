@@ -493,7 +493,7 @@ const BATTLE_STACK_MARKS = Object.freeze({
   trickRegen: Object.freeze({ mark:'💚', img:'', label:'トリック(回復)' }),
   fateCombo:  Object.freeze({ mark:'🎲', img:'', label:'運命(連撃)' }),        // 運命のコイン・運命の輪
   fateAtk:    Object.freeze({ mark:'🪙', img:'', label:'運命(ちから)' }),
-  flower:     Object.freeze({ mark:'🌸', img:'', label:'花' }),                // フロリエル(花開く意志)。0輪のときは出さない
+  flower:     Object.freeze({ mark:'', img:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23fbcfe8' stroke='%23db2777' stroke-width='.8'%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(0 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.9' ry='5' transform='rotate(288 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%23facc15'/%3E%3C/svg%3E", label:'花' }), // 絵文字を足さない決まりなので小さい線画。 フロリエル(花開く意志)。0輪のときは出さない
   // 残りターン・残り回数(2026-10-12 社長の追加依頼)。unit:'T' は「⏳2T」のように残りターンで出し、1になったら目立たせる
   exTurns:    Object.freeze({ mark:'⏳', img:'', label:'EXの残りターン', unit:'T' }),   // タクティクスのEX(ターンで切れるもの)
   avoid:      Object.freeze({ mark:'👻', img:'', label:'完全回避の残り' }),            // ゴースト(オフリィアボイド)
@@ -621,7 +621,7 @@ const florielBloom = (buffs, turn) => (buffs && buffs.florielTurn === turn ? buf
 const florielSupportOf = (flowers) => ({ flowers, gutsRegen: FLORIEL_GUTS_REGEN[flowers] || 0, critMult: FLORIEL_CRIT_MULT[flowers] || 1 });
 const florielSupportText = (flowers) => {
   const s = florielSupportOf(flowers);
-  return `全員 毎Tガッツ+${Math.round(s.gutsRegen * 100)}%・会心×${s.critMult.toFixed(1)}`;
+  return `全員 毎Tガッツ+${Math.round(s.gutsRegen * 100)}% 会心率×${s.critMult.toFixed(1)}`;
 };
 // 黒音符の効き目(クロミー自身の攻撃)。{ dmgMult, critAdd, combo }
 const blackNoteEffectOf = (n) => {

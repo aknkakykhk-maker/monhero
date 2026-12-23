@@ -16,7 +16,7 @@ const SIZES = [['390tate', 390, 844], ['320tate', 320, 568], ['390yoko', 844, 39
   const { page } = b;
   const shots = async (name) => { for (const [k, width, height] of SIZES) { await page.setViewportSize({ width, height }); await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, `${name}-${k}.png`) }); } await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400); };
   const state = () => page.evaluate(() => ({ turn: (document.body.innerText.match(/TURN\s*(\d+)/) || [])[1],
-    marks: [...document.querySelectorAll('[data-ex-effect*="lower"],[data-ex-effect="chip:floriel"],[data-stack-mark="flower"]')].map((e) => e.textContent.trim()),
+    marks: [...document.querySelectorAll('[data-ex-effect*="lower"],[data-ex-effect="chip:floriel"],[data-stack-mark="flower"]')].map((e) => (e.querySelector('img') ? '[絵]' : '') + e.textContent.trim()),
     chips: [...document.querySelectorAll('[data-battle-buffs] [aria-label]')].map((e) => e.getAttribute('aria-label')).filter((t) => t.includes('花')),
     guts: (document.body.innerText.match(/\d+\s*\/\s*\d+/g) || []).slice(0, 8) }));
   try {

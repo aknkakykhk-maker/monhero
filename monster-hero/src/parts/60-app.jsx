@@ -16429,7 +16429,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         else { flowerGuts=Math.floor(liveEffectiveMaxGuts()*rate); if (flowerGuts>0) gainGuts(flowerGuts); }
       }
       if (flowerGuts>0) {
-        if (!isTacticsMode(runMode)) addPopup(`🌸 花開く意志 ガッツ +${flowerGuts}`,'guts','text-sky-200 font-black text-lg italic drop-shadow-md');
+        if (!isTacticsMode(runMode)) addPopup(`花開く意志 ガッツ +${flowerGuts}`,'guts','text-sky-200 font-black text-lg italic drop-shadow-md');
         didRegen=true;
       }
     }
@@ -17539,7 +17539,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     if(flowerGuard){
       setWaveBuffs(p=>florielBloom(p,turnCount));
       const bloomed=florielFlowersOf(florielBloom(waveBuffs,turnCount));
-      if(bloomed>florielFlowersOf(waveBuffs)) addPopup(`🌸 花 ${bloomed}/${FLORIEL_FLOWER_MAX}`,'hero','text-sky-100 text-base font-bold drop-shadow-md',undefined,florielOwnerSlot());
+      if(bloomed>florielFlowersOf(waveBuffs)) addPopup(`花 ${bloomed}/${FLORIEL_FLOWER_MAX}`,'hero','text-sky-100 text-base font-bold drop-shadow-md',undefined,florielOwnerSlot());
     }
     if(rondo?.flowers===3){
       const dmg=florielFollow(flowerHits,rondo.allies,getWaveBuff('florielFollowUsed'));
@@ -28080,7 +28080,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
               <div data-tactics-card-why className="rounded-lg border border-rose-400/70 bg-rose-950/70 px-1.5 py-1 text-[9px] font-black leading-snug text-rose-100"><span className="text-rose-300">いま使えない:</span> {b.why}</div>
             ):null;})()}
             {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>技威力:</span><span className="text-red-400 font-black">{focusedCard.type==='range_atk'?`${Math.floor(focusedCard.mult*100)} / ${Math.floor(focusedCard.mult*0.4*100)}`:Math.floor((focusedCard.type==='unique'?(focusedCard.baseMult+(focusedCard.evoLevel||0)*0.5+((focusedCard.monId==='Ark'||focusedCard.monId==='Iblis')?0.1*getPermaBuff('chuuniUniqueStack'):0)):(focusedCard.mult||focusedCard.baseMult||1.0))*100)}</span></div>)}
-            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(Math.min(1,((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*florielSupportNow().critMult)*100)}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>}{florielSupportNow().critMult>1&&<span className="text-sky-200 text-[9px]"> 🌸×{florielSupportNow().critMult.toFixed(1)}</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
+            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(Math.min(1,((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*florielSupportNow().critMult)*100)}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>}{florielSupportNow().critMult>1&&<span className="text-sky-200 text-[9px]"> 花×{florielSupportNow().critMult.toFixed(1)}</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
             {focusedCard.type==='guard'&&(()=>{
               // 2枚目以降で使うガードは軽減量が半分になる。実際に効く値をそのまま出す。
               const raw=(focusedCard.flat||0)+def*(focusedCard.mult||0);
