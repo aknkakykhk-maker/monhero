@@ -7,7 +7,7 @@ const MSX_FX_VS = 'attribute vec2 p,u;attribute vec4 k,c;varying vec2 vu;varying
 const MSX_FX_FS = 'precision mediump float;varying vec2 vu;varying vec4 vk,vc;uniform sampler2D t;void main(){vec4 x=texture2D(t,vu);gl_FragColor=x*vk+x.a*vc;}';
 const MSX_FX_FS0 = 'precision mediump float;varying vec2 vu;uniform sampler2D t;uniform lowp vec4 d;void main(){gl_FragColor=texture2D(t,vu)*d.a+vec4(d.rgb,0.);}'; // 会場(透けない)。d = 場を暗くする分(暗い幕を上から重ねずに済む)
 const MSX_FX_ATLAS = 2048;
-const MSX_FX_QUADS = 5200;     // 1コマに置ける四角の数。超えた分は描かない
+const MSX_FX_QUADS = 1600;     // 1コマに置ける四角の数。超えた分は描かない
 const MSX_FX_TINTS = new Map(); // '#rrggbb'(掛ける)・'!#rrggbb'(塗りつぶす)→ 4バイトの値
 const msxFxTint = (v) => {
   if (!v) return 0;
@@ -53,8 +53,10 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
         gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h) });
         if (im.getContext) { im.width = 1; im.height = 1; } // 元の絵は手放す
       }
-      return ok;
+      gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
     },
+    // 本番の前に、2つの描き方を1画素だけ使っておく(はじめて使う時の準備が、最初の1コマに重ならないように)
+    warm() { if (dead) return; gl.viewport(0, 0, 1, 1); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([0, 0, 0, 0, 0, 0, W, 0, 0, 0, 0, 0, 0, H, 0, 0, 0, 0])); gl.useProgram(p0.q); gl.uniform4f(ud0, 0, 0, 0, 1); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.useProgram(pr.q); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); },
     save() { this.st.push([...this.M, this.a]); }, restore() { const s = this.st.pop(); this.a = s.pop(); this.M = s; },
     translate(x, y) { const m = this.M; m[4] += m[0] * x + m[2] * y; m[5] += m[1] * x + m[3] * y; },
     rotate(r) { const [a, b, c1, d] = this.M, C = Math.cos(r), S = Math.sin(r); this.M[0] = a * C + c1 * S; this.M[1] = b * C + d * S; this.M[2] = c1 * C - a * S; this.M[3] = d * C - b * S; },

@@ -89,6 +89,7 @@ function DebugTrialsPanel({ onChange, bare = false }) {
     <section data-debug-trials className={bare ? '' : 'rounded-2xl border-2 border-lime-400/60 bg-lime-950/30 p-3'}>
       {!bare && <h3 className="text-[12px] font-black text-lime-200">🧪 確認待ちの試作<small className="ml-1 text-[9px] font-bold text-lime-100/70">({list.length})</small></h3>}
       <p className="mt-0.5 text-[9px] font-bold leading-relaxed text-lime-100/75">iPhone で確かめてほしい試作です。「入」にして遊び、気になる所があれば「切」で元に戻せます。新しいものほど上に出ます。</p>
+      {typeof MsxBoutPerfPanel === 'function' && <MsxBoutPerfPanel/>}
       <div className="mt-2 space-y-2">
         {list.map((trial) => {
           const on = debugTrialRead(trial);
