@@ -107,7 +107,7 @@ const seed = () => {
     // ---- ① まだ周回していないとき ----
     // モンビーはデバッグ設定から開ける(公開前のため)。ここでは周回していない状態を見たいだけ
     await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || ''));
+      const b = document.querySelector('[data-home-fac="rhythm"]') || [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || '')); // 新しいホームは名前が絵の中にあるので、施設の名札で探す
       b?.click();
     });
     // 入るとまずモードえらび(2026-10-03)。ソロライブで曲えらびへ

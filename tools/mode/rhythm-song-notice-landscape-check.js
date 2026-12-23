@@ -31,19 +31,24 @@ await page.evaluate(()=>{try{localStorage.setItem('mh_rhythm_select_view_v1',JSO
 await page.locator('button[data-home-fac="rhythm"]').click();
 await page.locator('[data-rhythm-mode-solo]').click();
 await page.waitForSelector('[data-rhythm-song-detail]',{timeout:20000});await page.waitForTimeout(1500);
-for(const [w,h,rot,lab] of [[844,390,false,'横画面'],[667,375,false,'小さい横画面'],[390,844,true,'回転(横)']]){
+// 新しい見た目(印 homeRefresh)は、低い横画面では吹き出しを出さない。曲の欄と「決定」の段を、送らずに全部見せるため(42-refresh-f.jsx)。背の高い横画面(パソコン)では出す
+const fresh=await page.evaluate(()=>typeof homeRefreshOn==='function'&&homeRefreshOn());
+for(const [w,h,rot,lab] of [[844,390,false,'横画面'],[667,375,false,'小さい横画面'],[390,844,true,'回転(横)'],...(fresh?[[1280,800,false,'背の高い横画面']]:[])]){
   await page.setViewportSize({width:w,height:h});await page.evaluate(on=>RHYTHM_VIEW_ROTATION.set(on?90:0),rot);await page.waitForTimeout(rot?1300:800);
   if(process.env.MH_SHOT_DIR)await page.screenshot({path:path.join(process.env.MH_SHOT_DIR,`song-notice-${lab}.png`)});
   const r=await page.evaluate((rot)=>{
     const n=[...document.querySelectorAll('[data-rhythm-song-notice-landscape]')].filter((e)=>e.getBoundingClientRect().width>0)[0];
-    if(!n)return {err:'吹き出しが無い'};
-    const b=n.getBoundingClientRect(),a=document.querySelector('[data-rhythm-song-detail]').getBoundingClientRect();
+    const a=document.querySelector('[data-rhythm-song-detail]').getBoundingClientRect(),q=document.querySelector('[data-rhythm-song-act]')?.getBoundingClientRect();
+    const actIn=!!q&&q.width>0&&q.left>=a.left-1&&q.right<=a.right+1&&q.top>=a.top-1&&q.bottom<=a.bottom+1&&q.left>=-1&&q.right<=innerWidth+1&&q.top>=-1&&q.bottom<=innerHeight+1;
+    if(!n)return {err:'吹き出しが無い',actIn};
+    const b=n.getBoundingClientRect();
     // 回したときは、見た目の下が端末の左になる
     const out=rot?(b.left<-1||b.right>innerWidth+1):(b.bottom>innerHeight+1||b.top<-1);
     const inAside=b.left>=a.left-1&&b.right<=a.right+1&&b.top>=a.top-1&&b.bottom<=a.bottom+1;
     const one=!!n.querySelector('[data-bubble-one-line]');
     return {box:[b.left,b.top,b.right,b.bottom].map(Math.round),aside:[a.left,a.top,a.right,a.bottom].map(Math.round),out,inAside,one};
   },!!rot);
+  if(fresh&&Math.min(w,h)<540){check(`曲えらび(${lab}): 吹き出しは出さず、「決定」の段まで最初から全部見える`,!!r.err&&r.actIn===true,JSON.stringify(r));continue;}
   check(`曲えらび(${lab}): 横の助手の吹き出しが画面の外へはみ出さず、右の欄に収まる`,!r.err&&!r.out&&r.inAside,JSON.stringify(r));
   check(`曲えらび(${lab}): 横の吹き出しは1行の形(oneLine)`,!!r.one,JSON.stringify(r));
 }
@@ -69,11 +74,11 @@ for(const [w,h,rot,safe,tall,lab] of [[844,390,false,LAND,0,'iPhone横・切り�
       song:(document.querySelector('[data-rhythm-song-detail] [data-rhythm-song-title]')||{}).textContent||''};});
   check(`曲えらび(${lab}): 一言が決定の段・難易度の列と重ならない`,!r.overAct&&!r.overDiff,JSON.stringify(r));
   check(`曲えらび(${lab}): 右の欄があふれない(決定の段が上にかぶさらない)`,r.overflow!==null&&r.overflow<=1,JSON.stringify(r));
-  if(w>=844||rot&&h>=844)check(`曲えらび(${lab}): iPhone の大きさでは一言が出ている`,r.shown,JSON.stringify(r));
+  if(w>=844||rot&&h>=844)check(`曲えらび(${lab}): iPhone の大きさでは一言が${fresh?'出ない(新しい見た目)':'出ている'}`,r.shown!==fresh,JSON.stringify(r));
 }
 await page.evaluate(()=>{const st=document.getElementById('__tall');if(st)st.remove();});await setSafe(NO);
 // 押すと説明が開く(1行にしても、全文は「詳しく」で読める)
-await page.setViewportSize({width:844,height:390});await page.evaluate(()=>RHYTHM_VIEW_ROTATION.set(0));await page.waitForTimeout(800);
+await page.setViewportSize(fresh?{width:1280,height:800}:{width:844,height:390});await page.evaluate(()=>RHYTHM_VIEW_ROTATION.set(0));await page.waitForTimeout(800); // 新しい見た目で吹き出しが出る、背の高い横画面で押す
 // 起動の窓を自動で閉じる仕掛けを止めてから押す(開いた説明まで閉じてしまうため)
 const opened=await page.evaluate(async()=>{window.__noAutoClose=true;await new Promise((r)=>setTimeout(r,300));const n=[...document.querySelectorAll('[data-rhythm-song-notice-landscape] [aria-label$="の説明を開く"]')].filter((e)=>e.getBoundingClientRect().width>0)[0];if(!n)return '押すところが無い';n.click();await new Promise((r)=>setTimeout(r,400));return document.querySelector('[role="dialog"][aria-label$="の説明"]')?'':'開かない';});
 // ↑開いた印は「○○の説明」という名前のダイアログ(role=dialog)で見る。以前見ていた閉じるボタンの
