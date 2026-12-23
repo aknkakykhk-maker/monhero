@@ -117,7 +117,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-soul-trait-screen]').waitFor({ timeout: 20000 });
     const text = await page.locator('[data-soul-trait-screen]').innerText();
     check('魂格特性の画面に結晶の所持が出る(12個)', /魂格の結晶/.test(text) && /所持 12個/.test(text), text.replace(/\s+/g, ' ').slice(0, 200));
-    const before = Number((await page.locator('[data-soul-trait-screen]').innerText()).match(/総獲得\s*(\d+)/)?.[1]);
+    const before = Number((await page.locator('[data-soul-trait-screen]').innerText()).match(/(?:総獲得|もらった)\s*(\d+)/)?.[1]);
     check('総獲得の魂格Pは導出分(520-500=20)', before === 20, String(before));
     await page.locator('[data-soul-crystal-open]').dispatchEvent('click');
     await page.locator('[data-soul-crystal-sheet]').waitFor({ timeout: 10000 });
@@ -125,7 +125,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-soul-crystal-use-10]').dispatchEvent('click');
     await page.waitForTimeout(800);
     const after = await page.locator('[data-soul-trait-screen]').innerText();
-    check('10個使うと総獲得が30になり、所持が2個になる', /総獲得\s*30/.test(after.replace(/\n/g, ' ')) && /所持 2個/.test(after) && /使った分 \+10P/.test(after), after.replace(/\s+/g, ' ').slice(0, 220));
+    check('10個使うと総獲得が30になり、所持が2個になる', /(?:総獲得|もらった)\s*30/.test(after.replace(/\n/g, ' ')) && /所持 2個/.test(after) && /使った分 \+10P/.test(after), after.replace(/\s+/g, ' ').slice(0, 220));
     const saved = await page.evaluate(() => ({ items: JSON.parse(localStorage.getItem('mh_owned_items') || '{}'), mons: JSON.parse(localStorage.getItem('mh_masu_mons') || '[]') }));
     check('保存: 結晶の所持が2・個体のボーナスが10', saved.items.soul_crystal === 2 && saved.mons.find((m) => m.id === 'rj-m1').soulBonusPoints === 10, JSON.stringify(saved.items) + ' ' + saved.mons.map((m) => m.soulBonusPoints));
     check('使っていない個体にはボーナス項目を書かない', !('soulBonusPoints' in saved.mons.find((m) => m.id === 'rj-m2')));
@@ -149,7 +149,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     const m1 = saved2.mons.find((m) => m.id === 'rj-m1');
     check('保存: 結晶が2→12・書が2→1・この子のボーナス項目は消える', saved2.items.soul_crystal === 12 && saved2.items.soul_rank_respec_scroll === 1 && !('soulBonusPoints' in m1), JSON.stringify(saved2.items) + ' ' + m1.soulBonusPoints);
     const after2 = (await page.locator('[data-soul-trait-screen]').innerText()).replace(/\s+/g, ' ');
-    check('画面: 総獲得が20に戻り、結晶の所持が12個', /総獲得\s*20/.test(after2) && /所持 12個/.test(after2), after2.slice(0, 220));
+    check('画面: 総獲得が20に戻り、結晶の所持が12個', /(?:総獲得|もらった)\s*20/.test(after2) && /所持 12個/.test(after2), after2.slice(0, 220));
     check('二重に戻らない: 戻すものが無いので「全リセット」は押せない', await page.locator('[data-soul-trait-respec-open]').isDisabled());
     check('ほかの個体には触れない', !('soulBonusPoints' in saved2.mons.find((m) => m.id === 'rj-m2')) && JSON.stringify(saved2.mons.find((m) => m.id === 'rj-m2')) === JSON.stringify(saved.mons.find((m) => m.id === 'rj-m2')));
     check('実行時エラーが出ない', errors.length === 0, errors.join(' / '));
