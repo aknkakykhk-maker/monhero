@@ -151,7 +151,7 @@ const HERO = process.env.HERO || 'ゴーレム';
       await page.locator('[data-battle-log-button]').first().dispatchEvent('click').catch(() => {});
       await page.waitForTimeout(400);
       const t = await page.evaluate(() => document.body.innerText);
-      await page.getByRole('button', { name: /閉じる/ }).first().dispatchEvent('click').catch(() => {});
+      await page.getByRole('dialog', { name: 'バトルの記録' }).getByRole('button', { name: '閉じる' }).dispatchEvent('click').catch(() => {}); // ほかの案内の「閉じる」を押さない
       await page.waitForTimeout(300);
       if (process.env.DEBUG) console.log('LOG', (t.match(/[^\n]*(コピー|🤖)[^\n]*/g) || []).slice(-6).join(' | '));
       return [...t.matchAll(/のコピー(?:の [^\n→]*)? → 敵に ([\d,]+) ダメージ/g)].map((m) => Number(m[1].replace(/,/g, '')));
