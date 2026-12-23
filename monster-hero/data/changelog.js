@@ -47,6 +47,12 @@ const CHANGELOG = [
       'MFバトルカードの「ルール」で、iPhone だけ見出しの番号が全部0になっていたのを直しました。',
     ],
   },
+  {
+    date: "2026-12-24 00:22", type:'fix', group:'rhythm', status:'new', title:'モンヒロビートで、iPhone が重くなりにくくしました',
+    items:[
+      'ほかの画面で使った絵を、モンヒロビートに入った時に片づけるようにしました。iPhone・iPad が対象です。',
+    ],
+  },
   // ▼ 大型アップデート(2026-12-24)
   {
     date: "2026-12-23 21:07", type:'content', group:'ui', status:'new', title:'大型アップデート! ゲームが新しい見た目に',
