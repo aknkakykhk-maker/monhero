@@ -30,6 +30,9 @@ def stone(kind):
     im = Image.open(os.path.join(ROOT, f'{kind}.jpg')).convert('RGB').resize((W, H), Image.LANCZOS)
     return im
 
+@functools.lru_cache(None)
+def small_tint(d, i):   # 演奏の背景の色。前後約1.5秒でならして使う(1コマずつだと、道の傾きでちらつく)
+    import stagescene; return stagescene.tint(load.__wrapped__(d, i))
 def crop(im, z, cx=.5, cy=.5):
     if z <= 1.0005: return im
     w, h = W / z, H / z; x = min(W - w, max(0, W * cx - w / 2)); y = min(H - h, max(0, H * cy - h / 2))
@@ -54,6 +57,8 @@ def wide(im, f, cx=.5, cy=.5, y=930, dim=.2):
 
 def shot_image(s, t):
     st, ln, src, at, o = s; u = (t - st) / ln
+    if src == 'py:titleseq':
+        import titlescene; titlescene.ROOT = ROOT; return titlescene.title(at + t - st)
     if src.startswith('py:'):
         import sgscene; sgscene.ROOT = ROOT; return getattr(sgscene, src[3:])((at + t - st) / o.get('unit', 1))
     for a, b in o.get('hold', ()):   # 止め絵: a〜b の間は a のコマのまま(そのあとは元の時刻へ戻るので、音とずれない)
@@ -63,7 +68,8 @@ def shot_image(s, t):
     z0, z1 = o.get('zoom', (1, 1)); z = z0 + (z1 - z0) * (smooth(u) if o.get('zs') else min(1, max(0, u)));
     if 'punch' in o: z *= 1 + o['punch'] * math.exp(-max(0, t - st) * 9)
     c = o.get('c', (.5, .5))
-    if o.get('rot'): im = im.transpose(Image.ROTATE_270); im = im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)   # 横画面(16:9)の全部を、右へ90度回して縦いっぱいに。スマホを左へ倒すと、ちょうど横画面で見える
+    if o.get('stage'):   # 横長の演奏を端まで全部、幅いっぱいで(stagescene.py)
+        import stagescene as G; G.ROOT = ROOT; t0, kb, ks = o['stage']; c = sum(w * small_tint(src, min(n - 1, max(0, j * 12))) for j, w in [(i // 12 + q, max(0, 1 - abs(i / 12 - i // 12 - q) / 4)) for q in range(-3, 5)]) / sum(max(0, 1 - abs(i / 12 - i // 12 - q) / 4) for q in range(-3, 5)); im = G.stage(im, t, (t - t0) / kb, sum(a * math.exp(-(t - q) * 3.2) for q, a in ks if t >= q), math.exp(-(t - st) * 2.6), c)
     elif im.width > im.height: a, b = o.get('w', (1, 1)); k = ease((t - st) / o.get('wd', .35)); f = a + (b - a) * k; im = wide(im, f / z, c[0], o.get('wy', .5), o.get('y', 930))
     else: im = crop(im, z, *c)
     if o.get('frame'):
@@ -102,8 +108,6 @@ def render(fi):
         elif tr == 'zoomin': im = Image.blend(crop(prev, 1 + .5 * p), crop(im, 1.25 - .25 * ease(p)), smooth(p * 1.3))
     for st, ln, name, y, how in TL['texts']:
         if not (st <= t < st + ln): continue
-        side = how.startswith('rot:'); how = how[4:] if side else how   # rot: … 回した演奏に合わせて字も回す(y は横画面での上端)
-        if side: im = im.transpose(Image.ROTATE_90)
         a = still(f'text/{name}.png'); q = t - st; e = st + ln - t; out = min(1, e / .16); al = out; dx = dy = 0; g = a
         if how == 'wipe': w = int(a.width * ease(q / .32)); g = a.crop((0, 0, max(1, w), a.height))
         elif how == 'rise': al = min(out, q / .18); dy = int(46 * (1 - ease(q / .3)))
@@ -113,8 +117,7 @@ def render(fi):
         elif how == 'open': h = max(1, int(a.height * ease(q / .28))); g = a.crop((0, (a.height - h) // 2, a.width, (a.height - h) // 2 + h)); dy = (a.height - h) // 2
         elif how == 'keep': al = min(1, q / .25)
         if al < .999: g = g.copy(); g.putalpha(g.getchannel('A').point(lambda v, al=al: int(v * al)))
-        im.paste(g, ((im.width - a.width) // 2 + dx, y + dy), g)
-        if side: im = im.transpose(Image.ROTATE_270)
+        im.paste(g, ((W - a.width) // 2 + dx, y + dy), g)
     return im.tobytes()
 
 def init(cfg, root, bout):

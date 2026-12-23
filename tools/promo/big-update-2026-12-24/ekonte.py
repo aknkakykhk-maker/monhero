@@ -11,8 +11,8 @@ def build(bout):
     v0 = lambda bar, beat=0: bar * BAR + beat * BEAT
     def shot(at, src, frm, **o): S.append([at, 0, src, frm, o])
     def text(at, ln, name, y, how): T.append([at, ln, name, y, how])
-    # 0–11 ゲームのタイトル画面から、普通に始める(社長 12/23)。曲も頭から。5小節目の頭で「TAP TO START」を押し、扉が開いてホームへ
-    shot(0, 'bt/door', 0); text(v(0, 2), 13 * BEAT - .1, 'big1', 60, 'stamp'); text(v(4, 2), 2.2, 'door', 440, 'wipe'); off[0] = -2
+    # 0–11 ゲームのタイトル画面を見せ場に(社長 12/23): 光が走る → ロゴ → 「大型」「アップデート」 → 円盤石が光を溜める → 5小節目の頭で扉が割れてホームへ(titlescene.py)
+    shot(0, 'py:titleseq', 0); text(v(5, 2), 2.2, 'door', 440, 'wipe'); off[0] = -2
     for i, h in enumerate((12, 17, 20)): shot(v(10 + i), f'hm/home{h}', .5 + i, tr=('left', 'dissolve', 'dissolve')[i], trd=(.3, .55, .55)[i], **F)
     text(v(10, 1), 3.75, 'home', 66, 'rise')
     for i, (at, d, y) in enumerate(((0, 'shop', 'up'), (4, 'market', 'left'), (8, 'dex', 'slash'), (12, 'master', 'down'), (16, 'settings', 'slashr'))):
@@ -60,10 +60,12 @@ def build(bout):
     # SINGULARITY。無音 → 札が下から積み上がる → 割れて現れる → 題字 → 曲名 → 何がすごいか → 止め絵 → いちばん開く所から演奏
     T0 = m1 + .65; k = lambda n, b=0: T0 + (n - 111) * KBAR + b * KB; sg = lambda t: KZ + 111 * KBAR + (t - T0) - SG0
     shot(m1, 'black', 0); shot(T0, 'py:ladder', 0, unit=KB); shot(k(114), 'pick/pick', 3.45, tr='slash', zoom=(1.0, 1.05))
-    # 演奏は、横画面の全部を90度回して縦いっぱいに出す(社長 12/23)。切らない・寄らない
-    for i, (d, st) in enumerate((('fw-spin', .5), ('fw-split', .4), ('fw-flip', .3))): shot(k(115 + i), d + '/film', st, rot=1, tr=('flash', 'cut', 'slashr')[i], trd=.2); text(k(115 + i) + .04, KBAR - .04, f'w{i + 1}', 850, 'rot:' + ('stamp', 'open', 'stamp')[i])
+    # 演奏は横長のまま、端まで全部を幅いっぱいに(社長 12/23)。上下は演奏の背景の絵を、演奏の色で染めて敷く
+    ST = lambda *q: (T0, KB, q)
+    for i, (d, st) in enumerate((('fw-spin', .5), ('fw-split', .4), ('fw-flip', .3))): shot(k(115 + i), d + '/film', st, stage=ST((k(115 + i), .9), (k(115 + i, 2), .5)), tr=('flash', 'cut', 'slashr')[i], trd=.2); text(k(115 + i) + .04, KBAR - .04, f'w{i + 1}', 1400, ('stamp', 'open', 'stamp')[i])
     shot(k(118), 'py:warptitle', 0)   # 題字 → 中心へ吸いこまれる → 真っ暗な一瞬 → 割れて演奏へ
-    g0 = k(120); g1 = k(131); shot(g0, 'fsg/film', sg(g0), rot=1, breakin=.75); text(g0 + 1.0, 4 * KBAR - 1.0, 'line', 930, 'rot:fade')
+    g0 = k(120); g1 = k(131); shot(g0, 'fsg/film', sg(g0), breakin=.75, stage=ST(*[(k(n), a) for n, a in ((120, 1), (122, .5), (124, 1), (126, .6), (128, 1.1), (129, .7), (130, 1.2))]))
+    text(g0 + .3, g1 - g0 - .3, 'sgt', 190, 'keep'); text(g0 + .3, g1 - g0 - .3, 'psong', 410, 'keep'); text(k(121), 7 * KBAR - .05, 'l1', 1390, 'stamp'); text(k(122), 6 * KBAR - .05, 'l2', 1580, 'stamp'); text(k(128), g1 - k(128), 'l1', 1390, 'stamp'); text(k(128), g1 - k(128), 'l2', 1580, 'stamp')
     # 締め(日付を重ねられる空き: y 110〜380)
     shot(g1, 'coin', 0, speed=0, dim=.2, tr='flash', trd=.55, zoom=(1.04, 1.0)); end = g1 + 6.9
     text(g1 + .02, 6.88, 'logo', 617, 'stamp'); text(g1 + 1.0, 5.9, 'e1', 1430, 'keep'); text(g1 + 1.7, 5.2, 'url', 1680, 'keep')
@@ -74,6 +76,8 @@ def build(bout):
     A = [dict(src=th, ss=HEAD, len=m1, at=0, fin=.01, fout=.06),   # 主題曲は頭から SINGULARITY の直前まで、つなぎなし
          dict(src='mhw2-taps.wav', ss=song(m0) - 86.0, len=m1 - m0, at=m0, fin=.3, gain=-5), dict(src='rev.wav', len=1.3, at=m1 - 1.3, gain=-7), dict(src='rev.wav', len=1.3, at=g0 - .16 - 1.3, gain=-6),
          dict(src='kk.wav', len=min(45.9, end - T0), at=T0, fout=5.0, gain=1.0), dict(src='fsg-taps.wav', ss=sg(g0) + SG0 - 185.0, len=g1 - g0, at=g0, fin=.02, fout=.1, gain=-3)]
+    # タイトルの見せ場の音(曲は切らずに重ねる)
+    A += [dict(src=f + '.mp3', len=n, at=v0(0, q) + e, gain=g, fout=.3) for q, f, n, g, e in ((4, 'se-ms-big-boom', 2, -9, -.01), (6, 'se-pk-cut', 1, -6, -.02), (8, 'se-pk-cut', 1, -4, -.02), (8, 'se-ms-big-boom', 1.5, -13, -.01), (11.7, 'se-pk-kira-charge', 1.35, -8, 0), (14.2, 'se-ms-slash-l', 1.2, -9, 0), (16, 'se-pk-kira-open', 2.2, -5, -.02), (16, 'se-ms-big-boom', 2, -8, -.01))]
     for at, f, g in [(T0, 'se-ms-big-boom', -10)] + [(k(111, b), 'se-bt-card-play', -9) for b in (0, 2, 4, 5, 6, 7)] + [(k(111, 8), 'se-pk-cut', -6), (k(111, 9), 'se-pk-cut', -4), (k(111, 10), 'se-pk-kira-open', -7), (k(118), 'se-ms-slash-l', -5), (g0, 'se-pk-kira-open', -9), (g0, 'se-ms-big-boom', -8), (g1, 'se-ms-big-boom', -7)]: A.append(dict(src=f + '.mp3', len=2.2, at=at, gain=g, fout=.3))
     # ゲームの効果音(カードの VS と、キラが割れて出る所)
     vs, pk = v(71, 2), v(73, 1); A += [dict(src='se-cb-vs.mp3', len=2.4, at=vs + .1, gain=-7, fout=.4), dict(src='se-pk-kira-charge.mp3', len=1.35, at=pk + .05, gain=-8, fin=.05, fout=.1), dict(src='se-pk-kira-open.mp3', len=2.2, at=pk + 1.36, gain=-6, fout=.6)]

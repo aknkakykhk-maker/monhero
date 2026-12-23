@@ -13,6 +13,8 @@
 | `ui.js`・`card.js`・`scenes/*.js` | マーケットなどの画面・カード・スタート画面・ホーム・染色・神殿・助手の部屋 |
 | 試合の技 | 枝 `claude/monsuc-boutfx-waza-mi`・`-waza-o` の `tools/success/bout-fx/bout-shoot.js --pick … --at …`(名前を日本語に、体力の数字を隠した写しで撮る) |
 | `logo.py`(本物のロゴと円盤石)・`plates.js`(難易度の札)・`sgscene.py`(札が割れる場面と題字)・`sound.py`(曲のつなぎの音)・`text.js`・`ekonte.py`・`compose.py`・`finish.sh`・`sheet.sh` | 字 → 絵コンテ → 組み立て → 60MB 以下に仕上げ → 1秒ごとの一覧 |
+| `titlescene.py` | 始まりのタイトルの見せ場(動きと光だけを足す)。材料は `scenes/title-layers.js` の `tl/`(控え `keep/tl/`)と `scenes/boot-home.js boot` の `bt/door` |
+| `stagescene.py` | SINGULARITY の演奏を、横長のまま幅いっぱいに組む。背景は、ゲームの演奏の背景の絵 `images/rhythm-look/eclipse.webp` を素材のフォルダへ写して使う。演奏は `VIEW=768x432` で撮る |
 | `glitch.py` | 撮った素材の、1〜2コマだけのちらつきを探す(当たりの光・揺れも拾うので、絵を見て決める) |
 
 撮る版は、公開の印を手元だけで真にして組む(**コミットしない**)。使った枝: 束2 `claude/bundle-21-1223`(画面・モンサク・神殿・助手の部屋)/ `claude/beat-big-update-rest-1223`(演奏)/ `claude/tactics-clear-20261222`(バトルとタクティクス。ダイスキライライは `claude/battle-fx-daisuki-20261223` の技の部品5つを手元で重ねた)/ `claude/dye-done-fx-20261223`(染色)/ `claude/card-vs-light-20261223` / `claude/boot-door-20261223`。

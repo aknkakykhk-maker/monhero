@@ -99,15 +99,15 @@
  },
  "w1": {
   "h": "音が、",
-  "size": 170
+  "size": 250
  },
  "w2": {
   "h": "世界を",
-  "size": 170
+  "size": 250
  },
  "w3": {
   "h": "歪める。",
-  "size": 170
+  "size": 250
  },
  "psong": {
   "h": "綺季一閃",
@@ -132,8 +132,23 @@
   "h": "音が、世界を歪める。",
   "size": 88
  },
- "big1": {
-  "h": "大型アップデート",
-  "size": 112
+ "t1": {
+  "h": "大型",
+  "size": 215
+ },
+ "t2": {
+  "h": "アップデート",
+  "size": 162
+ },
+ "l1": {
+  "h": "音が、世界を",
+  "size": 158
+ },
+ "l2": {
+  "h": "歪める。",
+  "size": 190
+ },
+ "sgt": {
+  "html": "<div class='h gold' style='font-size:120px;letter-spacing:-.01em;filter:drop-shadow(0 6px 10px rgba(0,0,0,.85))'>SINGULARITY</div>"
  }
 }
