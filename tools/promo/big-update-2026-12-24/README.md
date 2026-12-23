@@ -13,6 +13,7 @@
 | `ui.js`・`card.js`・`scenes/*.js` | マーケットなどの画面・カード・スタート画面・ホーム・染色・神殿・助手の部屋 |
 | 試合の技 | 枝 `claude/monsuc-boutfx-waza-mi`・`-waza-o` の `tools/success/bout-fx/bout-shoot.js --pick … --at …`(名前を日本語に、体力の数字を隠した写しで撮る) |
 | `logo.py`(本物のロゴと円盤石)・`plates.js`(難易度の札)・`sgscene.py`(札が割れる場面と題字)・`sound.py`(曲のつなぎの音)・`text.js`・`ekonte.py`・`compose.py`・`finish.sh`・`sheet.sh` | 字 → 絵コンテ → 組み立て → 60MB 以下に仕上げ → 1秒ごとの一覧 |
+| `glitch.py` | 撮った素材の、1〜2コマだけのちらつきを探す。EXスキルのカットイン(`nx/ex-*`)は16コマ目で毎回抜けるので、撮り直したら `glitch.py <素材> --fix --only nx/ex-tiger,nx/ex-eiki,nx/ex-pandora` |
 
 撮る版は、公開の印を手元だけで真にして組む(**コミットしない**)。使った枝: 束2 `claude/bundle-21-1223`(画面・モンサク・神殿・助手の部屋)/ `claude/beat-big-update-rest-1223`(演奏)/ `claude/tactics-clear-20261222`(バトルとタクティクス。ダイスキライライは `claude/battle-fx-daisuki-20261223` の技の部品5つを手元で重ねた)/ `claude/dye-done-fx-20261223`(染色)/ `claude/card-vs-light-20261223` / `claude/boot-door-20261223`。
 
