@@ -46,6 +46,7 @@
 
 - モンヒロサクセスに、新しい助手が3人
 - モンヒロサクセスの画面と音が新しく
+- 次に始める育成から変わること（β4）(窓口 OK 12/23)
 
 ### モンヒロバトル(`group:'battle'`)
 
@@ -192,7 +193,7 @@
 | タップ音のセット | 束4(`claude/beat-tap-se-2`) | なし |
 | ボタンを押したときの音(`settings`) | `claude/ui-se-release` | なし |
 | ソラシドの自動化・オリヒメ | `claude/sumizumi-battle-moves` | なし |
-| モンヒロサクセスの頁(`success-*`) | 文は `RELEASE-TEXT.md` の3と4 | `help.js` にはまだ入っていない |
+| モンヒロサクセスの頁(`success-*`) | `claude/monsuc-release-prep-20261223`(印 `monsucBeta4`) | 束2 が main に入ったら、`claude/news-help-20261223` へまとめる |
 
 ## 4. 入れる前に決める・確かめる事
 
