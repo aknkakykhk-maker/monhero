@@ -1,6 +1,6 @@
 // MFバトルカードの対戦前の画面(83 の CardVsIntro)を、助手・マルチ・レイドのボス・練習試合で撮る。画面の部品だけを画面いっぱいに出す(保存・通信には触れない)。
 //
-//   node tools/card/card-vs-shoot.js <出力フォルダ> [--off(今の本番の見た目)] [--only mua,kyuko,long,pvp,raid,tutorial,faces(助手8人の顔に3体がかからないか)] [--sizes tate,s320,yoko,s568] [--x2]
+//   node tools/card/card-vs-shoot.js <出力フォルダ> [--off(今の本番の見た目)] [--only mua,kyuko,long,pvp,raid,tutorial,faces(助手8人の顔に3体がかからないか)] [--sizes tate,s320,yoko,s568,rot] [--x2]
 //   node tools/card/card-vs-shoot.js <出力フォルダ> --movie [--sizes tate]   2.6秒の動きを、コマを時刻つきで集めて mp4 に(音なし)
 //   node tools/card/card-vs-shoot.js <出力フォルダ> --weight [--sizes tate,yoko]  今の本番の見た目と交互に5回ずつ開き直し、VS の2.6秒の重さを中央値で比べる
 //   node tools/card/card-vs-shoot.js <出力フォルダ> --names                  全モンスターの「名前と立ち絵」の組を書き出し、名前の違う絵が無いかを見る
@@ -12,7 +12,7 @@ const http = require('http'); const path = require('path'); const fs = require('
 const ROOT = path.resolve(__dirname, '..', '..'); const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
 const OUT = path.resolve(argv[0] || '.'); const OFF = argv.includes('--off'); const MOVIE = argv.includes('--movie');
-const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390], s568: [568, 320] };
+const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390], s568: [568, 320], rot: [390, 844] }; // rot = 端末は縦のまま、縦横ボタンで回した横
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const FOE = {
   mua: { who: 'mua', name: 'みゅあ', line: { t: '《やさしく》いくからね〜♪ いっしょに楽しもう！', e: 'happy' }, deckName: 'みゅあのモッチーまっしぐら隊', styleName: 'のんびり長期戦・守り', styleId: 'guard', monsters: ['モッチー', 'ゴーレム', 'ハム'] },
@@ -38,6 +38,7 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
     if (!off) await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof CardVsIntro === 'function' && typeof ReactDOM !== 'undefined' && document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 });
+    if (size === 'rot') { await page.evaluate(() => { applyForcedRotation(true); if (!document.querySelector('[data-mh-view-rotation="true"]')) { const b = document.createElement('div'); b.setAttribute('data-mh-view-rotation', 'true'); b.style.cssText = `position:fixed;z-index:99999;left:${innerWidth}px;top:0;width:${innerHeight}px;height:${innerWidth}px;transform:rotate(90deg);transform-origin:0 0`; document.body.appendChild(b); } }); await page.waitForTimeout(600); /* タイトルでは回らないので、カードの画面と同じ「回した器」を作る */ }
     return page;
   };
   // ランクアップのお祝い。もらう物は本体の計算(97 の cardRankFxGains)で作る
@@ -53,7 +54,7 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
     const intro = { mode: kind === 'pvp' ? 'pvp' : kind === 'tutorial' ? 'tutorial' : 'assistant', foe: { ...foe, monsters: foe.monsters.map(no) }, me: kind === 'tutorial' ? { name: '練習試合', monsters: ['ディノ', 'ピクシー', 'ゴーレム'].map(no) } : { name: 'モンヒロ太郎', deckName: 'はじまりのデッキ', monsters: ['モッチー', 'バロン', 'ライガー'].map(no) } };
     if (foe.styleId) intro.foe.styleId = Object.keys(CARD_DECK_STYLE_LABEL)[0];
     await cardArtPreload(db, [...intro.foe.monsters, ...intro.me.monsters]); window.__vsRoot?.unmount(); document.getElementById('__vs')?.remove(); if (homeRefreshOn()) document.documentElement.setAttribute('data-mh-card', '');
-    const d = document.createElement('div'); d.id = '__vs'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#000'; document.body.appendChild(d);
+    const d = document.createElement('div'); d.id = '__vs'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#000'; rotationAwarePortalTarget().appendChild(d);
     window.__vsRoot = ReactDOM.createRoot(d); window.__vsRoot.render(React.createElement(CardVsIntro, { db, intro, meIcon: kind === 'tutorial' ? null : React.createElement(CardPvpAvatar, { icon: 'Mocchi', className: 'h-full w-full' }), onDone: () => { window.__vsDone = performance.now(); } }));
   }, [kind, foe]);
   const measure = (page) => page.evaluate(() => { const root = document.querySelector('[data-card-vs],[data-player-rank-up-fx]'), out = []; if (!root) return ['画面なし']; const R = root.getBoundingClientRect(); const texts = [];
@@ -98,7 +99,7 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(dir, 'l.txt'), '-vf', 'fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-pix_fmt', 'yuv420p', '-crf', '20', path.join(OUT, `vs-${kind}-${size}.mp4`)]); fs.rmSync(dir, { recursive: true }); console.log(`動画 ${kind}-${size} ${frames.length}コマ`); continue;
       }
       await mount(page, kind, FOE[kind]); await page.waitForTimeout(/^rank/.test(kind) ? 5000 : kind === 'tutorial' ? 1200 : 2300); await page.screenshot({ path: path.join(OUT, `${kind}-${size}.png`) });
-      const bad = await measure(page); console.log(`${kind}-${size}: ${bad.length ? [...new Set(bad)].slice(0, 8).join(' / ') : 'よし'}`);
+      if (size === 'rot') { console.log(`${kind}-rot: 撮った(向きが違うので測らない。目で見る)`); continue; } const bad = await measure(page); console.log(`${kind}-${size}: ${bad.length ? [...new Set(bad)].slice(0, 8).join(' / ') : 'よし'}`);
     }
   }));
   await browser.close(); server.close();
