@@ -205,7 +205,7 @@ const TacticsClearActions = ({ used, limit, act, autoBattle, autoRepeat, onEmerg
 // 舞台の下の段: 調べる / 合計 / 全員の強化。押すと出る窓は TacticsClearSheet
 const TacticsClearTotals = ({ dmg, dmgPending, guard, guardPending, rows, open, onToggle, slots }) => (
   <div data-battle-total-preview data-tactics-preview-band="clear" className="tc-sum">
-    {open && rows.length > 0 && <div data-battle-total-detail className="tc-sum-rows">{rows.map((r) => { const mon = slots[r.slotIdx]; return <div key={r.idx} data-battle-total-row={r.slotIdx}>{mon && mon.imgUrl ? <img src={mon.imgUrl} alt=""/> : <i/>}<span>{r.name}</span><b>{tcNum(r.dmg)}</b></div>; })}</div>}
+    {open && rows.length > 0 && <div data-battle-total-detail className="tc-sum-rows">{rows.map((r) => { const mon = slots[r.slotIdx]; return <div key={r.idx} data-battle-total-row={r.slotIdx}>{mon && mon.imgUrl ? <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, 'object-contain')} alt=""/> : <i/>}<span>{r.name}</span><b>{tcNum(r.dmg)}</b></div>; })}</div>}
     {dmg > 0 && <button type="button" data-battle-total-toggle={rows.length ? (open ? 'close' : 'open') : undefined} disabled={!rows.length} aria-label={`合計ダメージ ${dmg}${rows.length ? '。内訳を見る' : ''}`} onClick={onToggle} className={`tc-total${dmgPending ? ' is-pending' : ''}`}><span>合計</span><b>{tcNum(dmg)}</b>{rows.length > 0 && <i aria-hidden="true">{open ? '▲' : '▼'}</i>}</button>}
     {guard > 0 && <span className={`tc-total is-guard${guardPending ? ' is-pending' : ''}`} aria-label={`合計の軽減 ${guard}`}><GameMark id="guard" size={14}/><b>{tcNum(guard)}</b></span>}
   </div>);
