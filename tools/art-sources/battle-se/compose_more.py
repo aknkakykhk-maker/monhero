@@ -167,7 +167,7 @@ fam('kyubi','''
 煉獄九尾陣 = tails:fire-s*.9@-1 fire-s@-1>120 fire-s*1.1@-1>220 fire-s*1.2@-1>300 | ring:fire-s*1^1.06@-3 | hit:fire*1.2@-1 | mid#1-6:hit-s*1^1.03@-5 | cage:fire*.9@-1 | out:suck*2.2@-1 | spark:spark*1.8@-4 light-on@0 | last:x-kyu-inferno | land:thud-l@-6
 ''')
 fam('kuromy','''
-恨み帳メテオ = write:v-urami-write@-1 | throw:paper throw@-1 | drop:drop-in*1.6 | hit:crash paper@-3 | shut:lid*.65 slap*.6@-2 | open:paper*.8@1 | paper:paper*1.1@1 | pop:pop
+恨み帳メテオ = write:write*.95^1.08@0 | stroke:write*.75@3 | dark:heart*.7@-1 dark-in*1.3@-8 | shut:lid*.8@-2 | fly:swing-s*1.1@-5 | glare:eye*.75@2 | drop:drop-in*2@4 swing-xl*2.2@0 | hit:x-kur-book | open:paper*.75@2 swing-m*1.3@-4 | mid#1-3:cut-s*1.05^1.06@0 | mid#1-3:paper*1.2^1.06@-4 | mid#1-3:hit-s*1.05@-5 | last:x-kur-pages | land:thud-l@-5 | page:paper*1.3@1 paper*1.5@-1>150
 ''')
 fam('pandora','''
 ルミナスレイ = turn:spin | fan:feather@2 glint@-2 | gather:gather*2 | hit:ray-thin@4 needle@-2 | pillars#0-2:light-on*.95^1.1@2 ripple*1.2^1.1@-2 | last:pillar burst@-2 | back:v-c-paws@-4
