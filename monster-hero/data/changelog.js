@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2026-12-24 07:03", type:'fix', group:'rhythm', status:'new', minor:true, title:'難易度 SINGULARITY の札を見やすくしました',
+    items:[
+      'モンヒロビートの曲選びで、SINGULARITY の札が背景に沈んで見えにくかったので、色を明るくし、名前と数字を大きくしました。',
+    ],
+  },
   { // r1223-169・r1223-174(社長「視点が飛ぶように変わる…対応不可能」「確認無しでなおしておけ」)。動きの上限は tools/mode/singularity/jump.js
     date: "2026-12-24 01:22", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY の視点が、急に切り替わらなくなりました',
     items:[
