@@ -185,7 +185,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     if (!r.told && ((r.sh && q >= 0) || e.ev === 'ko' || r.ended)) { r.told = true; cheer = r.ended ? [4, now + 2600] : e.ev === 'ko' ? [4, now + 1400] : [!e.hit ? 1 : r.big || r.fin ? 3 : e.crit || r.tier >= 3 ? 2 : 1, now + 900]; }
   };
   return {
-    load, has: (k) => !!c && c.has(k), ok: () => ready && !dead && c && !c.lost(), times: () => (R && R.sh ? { ...R.sh.times, name: String(R.e.name || ''), fin: R.fin, crit: !!R.e.crit, big: R.big, body: MSX_BOUT_ROCK(F[R.ids[R.od]].sp) ? 'rock' : 'soft', res: R.sh.S.res } : null), row0: () => (R && I ? { pos: I.pos, e: R.e, at: I.at, ended: !!R.ended, win: R.win, rock: { A: MSX_BOUT_ROCK(F[R.ids.A].sp), B: MSX_BOUT_ROCK(F[R.ids.B].sp) } } : null), quads: () => (c ? c.quads() : 0), used: () => (c ? c.used() : 0), missed: () => (c ? c.missed() : 0),
+    load, has: (k) => !!c && c.has(k), ok: () => ready && !dead && c && !c.lost(), times: () => (R && R.sh ? { ...R.sh.times, hit: R.hit /* 技の瞬間の名前が hit でも、当たりの時刻は変えない */, name: String(R.e.name || ''), fin: R.fin, crit: !!R.e.crit, big: R.big, body: MSX_BOUT_ROCK(F[R.ids[R.od]].sp) ? 'rock' : 'soft', res: R.sh.S.res } : null), row0: () => (R && I ? { pos: I.pos, e: R.e, at: I.at, ended: !!R.ended, win: R.win, rock: { A: MSX_BOUT_ROCK(F[R.ids.A].sp), B: MSX_BOUT_ROCK(F[R.ids.B].sp) } } : null), quads: () => (c ? c.quads() : 0), used: () => (c ? c.used() : 0), missed: () => (c ? c.missed() : 0),
     row(i) { I = i; }, resize(w, h) { if (w === W && h === H) return; W = w; H = h; fit(); size(); if (c) c.resize(W, H); LY = null; key = `${key}*`; },
     draw(T) {
       if (!ready || dead || !I) return; now = T; const k = `${I.pos}-${I.ended ? 1 : 0}`; const nw = k !== key;

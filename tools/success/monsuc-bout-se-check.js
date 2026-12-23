@@ -81,6 +81,7 @@ const Q = (name, o = {}) => ({ name, gather: 60, release: 540, hit: 690, multi: 
   { const b = fs.readdirSync(path.join(G, 'audio')).filter((f) => /^se-mb-/.test(f)).reduce((n, f) => n + fs.statSync(path.join(G, 'audio', f)).size, 0); ok(b <= 8 * 1048576, `音は全部で 8MB まで(いま ${(b / 1048576).toFixed(1)}MB)`); }
   { const ar = fs.readFileSync(path.join(G, 'src/parts/56-monhero-success-arena.jsx'), 'utf8'), call = (ar.match(/^  useMsaSfx\(log, pos.*$/m) || [''])[0], stage = (ar.match(/const boutFx = .*$/m) || [''])[0];
     ok(/msxFxTeamsReady\(teams\)/.test(call) && /msxFxTeamsReady\(teams\)/.test(stage) && /boutLive !== false/.test(call), '作り込みの終わっていない子が出る試合(舞台が出ない)では、前からの音を休ませない'); }
+  ok(/times: \(\) => \(R && R\.sh \? \{ \.\.\.R\.sh\.times, hit: R\.hit\b/.test(fs.readFileSync(path.join(G, 'src/parts/56-monsuc-boutfx-stage.jsx'), 'utf8')), '技の瞬間の名前が hit でも(ゴーストの体当たり)、音に渡す当たりの時刻が変わらない');
   B.S.crowd(true); await B.run(21000); const beds = B.st.plays.filter((p) => /crowd-bed/.test(p.src)).length; B.S.move(Q('もちき', { crit: true })); B.S.close(); const n1 = B.st.plays.length; await B.run(30000);
   ok(beds === 3, `観客のざわめきが切れずに続く(21秒で ${beds} 回)`); ok(B.st.plays.length === n1 && B.S.live() === 0, '閉じたら、ざわめきも予約も残らない');
   console.log(bad ? `NG ${bad} 件` : 'すべてOK'); process.exitCode = bad ? 1 : 0;
