@@ -1612,7 +1612,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
 // ---- 場の中のライフ・ガッツの棒(2026-11-13 社長「片側が攻撃してから相手がすぐ動き出すから、もう少しなんかほしい。ライフ、ガッツの変動演出とか」) ----
 //   減るとき: 減った分が淡く残り、少し遅れて追いかけて縮む(二段)。数字はカウントダウン。大きく減ると棒が揺れる。残りが少ないと赤く点滅
 //   増えるとき: 光って伸びる。delay … 変わり始めるまで(当たる瞬間)/sf … 見せる速さ(×2 なら 0.55。遅れも縮める)
-function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false }) {
+function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false, every = 0 }) { // every … 数字を書きかえる間(ms)。0 = 毎コマ
   const v = Math.max(0, Number(value) || 0); const mx = Math.max(1, Number(max) || 1);
   const [shown, setShown] = useState(v); const [lag, setLag] = useState(v); const [num, setNum] = useState(v);
   const [fx, setFx] = useState(''); const [fk, setFk] = useState(0);
@@ -1628,8 +1628,8 @@ function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false }) {
       else { setLag(to); setFx('gain'); }
       setFk((x) => x + 1);
       const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now()); const dur = Math.max(150, Math.round(600 * sf));
-      const tick = (t) => { const p = Math.min(1, (t - t0) / dur); setNum(Math.round(from + (to - from) * p)); if (p < 1) raf = requestAnimationFrame(tick); };
-      raf = requestAnimationFrame(tick);
+      const tick = (t) => { const p = Math.min(1, (t - t0) / dur); setNum(Math.round(from + (to - from) * p)); if (p < 1) again(); };
+      const again = () => { if (every) timers.push(setTimeout(() => tick(typeof performance !== 'undefined' ? performance.now() : Date.now()), every)); else raf = requestAnimationFrame(tick); }; again();
     }, Math.max(0, Math.round(delay))));
     return () => { timers.forEach(clearTimeout); if (raf) cancelAnimationFrame(raf); setShown(to); setLag(to); setNum(to); };
   }, [v]);
@@ -1939,7 +1939,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     const tags = lvUp > 0 ? [...tags0, { t: `ガッツ +${lvUp}(回復)`, cls: 'up', delay: 0 }] : tags0; // 自動回復の分
     const tagEls = tags.map((t, j) => <span key={`${pos}-${j}`} className={`msa-gt ${t.cls}`} data-msa-gtag={t.t} style={{ animationDelay: `${t.delay}ms` }}>{t.t}</span>);
     const gMax = typeof window !== 'undefined' && window.ASSISTANT_MASMON_BATTLE && window.ASSISTANT_MASMON_BATTLE.GUTS_MAX ? window.ASSISTANT_MASMON_BATTLE.GUTS_MAX : 99;
-    if (bout) return <MsxBoutHud key={sd} side={sd} member={m} hp={hpOf(sd)} maxHp={maxHpOf(sd)} guts={gutsOf(sd)} gutsMax={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce} tags={tagEls} low={e.ev === 'tech'}/>;
+    if (bout) return <MsxBoutHud key={sd} side={sd} member={m} hp={hpOf(sd)} maxHp={maxHpOf(sd)} guts={gutsOf(sd)} gutsMax={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce} tags={tagEls} low={e.ev === 'tech' ? (e.side === sd ? 'own' : 'foe') : ''}/>;
     return (
       <div key={sd} className={`msa-hud ${sd}`} data-msa-hud={sd}>
         <div className="nm">{m ? m.name : ''}</div>
