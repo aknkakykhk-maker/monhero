@@ -21,6 +21,10 @@
       "pure": true
     },
     {
+      "file": "13-asset-source.jsx",
+      "role": "音源などの読み先(MH_ASSET_NET)。Supabase の置き場 game-assets を先に読み、だめなら GitHub Pages。読み先の切り替えは MH_ASSET_SOURCE.mode の1か所。資料 docs/spec/ASSET_STORAGE.md"
+    },
+    {
       "file": "14-audio.jsx",
       "role": "Audio_(BGM・ジングル・SE・AudioContext の復帰。音の唯一の入口)"
     },
@@ -825,6 +829,10 @@
     {
       "file": "56-assistant-life-masmon-cheer.jsx",
       "role": "部品: 助手がモンヒロバトルにいるときの 👀 修行を見る(練習試合・保存しない)・📣 応援する(1回 熟練+1・💗+5・合わせて1日3回)・一人修行の伸び。口 assistantMasmonTrainRowInfo・assistantMasmonCheer・assistantMasmonTrainWatchOpen と入れ物 AssistantMasmonTrainWatchHost(地図に置く)。公開の印 assistantMasmonCheer の後ろ。保存は新しいキー mh_assistant_masmon_cheer_v1。観戦は 56-assistant-masmon-battle-view.jsx・beta の部品を使い回す。案 docs/progress/assistant-peer/masmon-train/cheer/PLAN.md"
+    },
+    {
+      "file": "56-assistant-life-masmon-place.jsx",
+      "role": "助手が中庭・図書室で過ごした回の、マスモンへの効き目(中庭=全員のストレス−5・図書室=1体の技の熟練+1・どちらも助手1人1日2回)。口 assistantLifePlaceFxOnSlot(56-assistant-life.jsx の assistantLifeNow から)。保存は新しいキー mh_assistant_life_place_fx_v1 だけ(2026-12-22 社長)"
     },
     {
       "file": "56-assistant-life-masmon-ranch.jsx",
