@@ -37,13 +37,12 @@ def build(bout):
     else: off[0] = -8
     # 47–61 モンヒロバトル・タクティクスバトル
     # 戦いの画面は、公開の印で新しい見た目になるタクティクスバトルで撮る(クラシックの戦いの画面は、一新の対象外)
-    shot(v(47), 'nb/floriel', .6, tr='slash', zoom=(1, 1.05), c=(.4, .5)); shot(v(47, 7), 'nb/golem', .9, zoom=(1, 1.1), c=(.5, .25)); shot(v(47, 13), 'nx/ex-tiger', .1, punch=.08)
-    shot(v(47, 19), 'nb/eiki', .8, zoom=(1.02, 1.12), c=(.5, .3)); shot(v(47, 25), 'nx/ex-pandora', .3, punch=.08); shot(v(47, 30), 'nx/ex-eiki', .1, punch=.08)
+    shot(v(47), 'nb/floriel', .6, tr='slash', zoom=(1, 1.05), c=(.4, .5)); shot(v(47, 7), 'nb/golem', .95, zoom=(1, 1.1), c=(.5, .25)); shot(v(47, 12), 'nx/ex-tiger', .2, punch=.08)
+    shot(v(47, 17), 'nb/pandora', .6, tr='slashr', zoom=(1, 1.08), c=(.5, .25)); shot(v(47, 24), 'nb/eiki', .8, zoom=(1.02, 1.12), c=(.5, .3)); shot(v(47, 30), 'nx/ex-eiki', .1, punch=.08)
     text(v(47) + .3, 3.0, 'battle', 1545, 'open')
     shot(v(56), 'tc/tac-turn', .95, tr='left', trd=.3, **F); text(v(56) + .2, 5 * BAR - .3, 'tac', 66, 'side')
     # 61–75.5 染色・神殿・助手の部屋・カード
-    Y = dict(cut=(30, 100, 1050, 756), cw=1000, cy=760)
-    shot(v(61), 'dy/floriel', .5, tr='up', **Y); shot(v(63, 2), 'dy/tiger', .5, tr='slashr', **Y); text(v(61) + .2, 4 * BAR - .3, 'dye', 360, 'wipe')
+    shot(v(61), 'dd/floriel', .34, tr='up'); shot(v(63), 'dd/tiger', .34, tr='slashr'); text(v(61) + .2, 4 * BAR - .3, 'dye', 70, 'wipe')
     shot(v(65), 'ex/soul', 1.12, tr='flash', trd=.4); text(v(65) + .4, 2.9, 'temple', 1500, 'fade')
     for i, (at, d) in enumerate(((0, 'sorashido'), (3, 'dra'), (6, 'mua'))): shot(v(69, at), 'rm/' + d, .4, tr=('down', 'left', 'dissolve')[i], **F)
     text(v(69) + .15, 10 * BEAT - .2, 'room', 66, 'rise')
