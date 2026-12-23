@@ -46,6 +46,13 @@ const CHANGELOG = [
       '道がコンボ数の所まで動いてきた時は、かぶっている間だけコンボ数が薄くなり、奥が見えます。',
     ],
   },
+  {
+    date: "2026-12-24 06:37", type:'update', title:'SINGULARITY でも、曲のジャケットを表示', status:'new', group:'rhythm',
+    items:[
+      '難易度 SINGULARITY の演奏画面にも、曲のジャケットが出ます。曲が始まる前に画面の端へ飛んで、棒に吊られます。',
+      'ジャケットは道の後ろにあるので、道が大きく動いてもノーツを隠しません。',
+    ],
+  },
   { // r1223-169・r1223-174(社長「視点が飛ぶように変わる…対応不可能」「確認無しでなおしておけ」)。動きの上限は tools/mode/singularity/jump.js
     date: "2026-12-24 01:22", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY の視点が、急に切り替わらなくなりました',
     items:[
@@ -281,10 +288,10 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:03", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'演奏画面が見やすく、派手に',
+    date: "2026-12-23 21:03", seenAliases:['update-1sdfmwr'], type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'演奏画面が見やすく、派手に',
     items:[
       'スコア・ライフ・コンボ・残り時間の表示が新しくなりました。マスモンは、道の左右に立ちます。能力の残り時間は、そのマスモンのそばに出ます。',
-      '遊んでいる曲のジャケットが出ます。長い曲名も省かずに出ます（SINGULARITY ではジャケットは出ません）。',
+      '遊んでいる曲のジャケットが出ます。長い曲名も省かずに出ます。',
       '叩いたときの光が派手になり、サビと曲の終わりに演出が付きました。',
       'タップ音に「スパーク」と「ポップ」を足しました。',
       '鑑賞・練習・タイミング合わせの画面は、前の表示のままです。',
