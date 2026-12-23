@@ -5,6 +5,7 @@
 //   ③ 窓は押した顔の近くに出て、下の入口(ドック)にかぶらず、画面の中にある
 // 会話はふだんは4割の確率でしか始まらないので、Math.random を小さい値に固定して必ず始まるようにする(撮り方で💬が出ない回を除くため)
 //   node tools/browser/home-peer-mark-check.js
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -48,7 +49,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 8; i++) {
         const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

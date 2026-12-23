@@ -7,6 +7,7 @@
 //   ② はじめから → タップで送る → 手がかりを手に入れる → 行動の選択・突きつけ(1回まちがえてから正解)・人を選ぶ → エンディングまで
 //   ③ エンディングの記録に1つ増え、保存(mh_xmas_novel_v1)に見たエンディング・一発目の記録・読んだ印が残る。ほかのキーを書いていない
 //   ④ とじると画面が片づく・実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -56,7 +57,7 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       say(`${vp.label}: 読み込み`);
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       const shot = async (name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(SHOT_DIR, `${vp.shot}-${name}.jpg`), type: 'jpeg', quality: 80 }); };
       say(`${vp.label}: HOME に着いた`);
@@ -201,7 +202,7 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(4000);
       for (let i = 0; i < 8; i++) {
         const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

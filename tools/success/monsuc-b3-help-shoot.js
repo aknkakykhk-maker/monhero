@@ -7,6 +7,7 @@
 //   --preview <フォルダ> … ヘルプのページそのもの(印を一時的に真にして開く)も撮って、そのフォルダへ置く(確かめる用・リポジトリへは入れない)
 // 使い方: node tools/build.js のあと node tools/success/monsuc-b3-help-shoot.js [--preview <フォルダ>]
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -63,7 +64,7 @@ const toJpeg = async (buf, name) => {
   const toHome = async () => {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

@@ -7,6 +7,7 @@
 //   ・横: 置き場所は今までどおり(上のボタンは出さず、ジャケットの右の3つ並び)
 // Playwright が無い環境では SKIP。
 //   node tools/mode/rhythm-portrait-play-modes-check.js
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path'),http=require('http'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=Number(process.env.PORTRAIT_PLAY_MODES_PORT)||9253;
 let failed=0;const check=(name,ok,detail='')=>{console.log(`${ok?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!ok)failed++;};
@@ -29,7 +30,7 @@ try{for(const [w,h] of [[390,844],[320,568],[844,390]]){const portrait=h>w;
  const clickText=(p)=>page.evaluate((s)=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find((b)=>rx.test((b.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
  await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
  await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:60000});
- await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+ await passTitle(page, {timeout:30000});
  await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:40000});
  for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK')))break;await page.waitForTimeout(250);}
  await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

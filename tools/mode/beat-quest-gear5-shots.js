@@ -7,6 +7,7 @@
 // 見本: 今の装備(古いキー → 共通のキーへ写る)+ 専用武器3本(モッチーにメイン1本・サブ2本)。付け替え(5枠)が共通のキーへ入るかも確かめる
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(通信は止める)。画面の中の崩れ(はみ出す字・小さい字)も数える
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), http = require('http'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -158,7 +159,7 @@ const MEASURE = () => {
     const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); x.click(); }, sel);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
     await closeOverlays();
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
@@ -175,7 +176,7 @@ const MEASURE = () => {
       await click('[data-beat-quest-gear-uid="kk3"]'); await page.waitForSelector('[data-beat-quest-gear-detail]'); await shot('kiki-02-quest-detail');
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeOverlays();
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
       await page.waitForSelector('[data-rhythm-mode-dungeon]', { timeout: 30000 }); await closeOverlays();

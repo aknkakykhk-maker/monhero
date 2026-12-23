@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // モード選択のカード(BATTLE_MODE_SELECT)が、いちばん小さい端末でも崩れずに読めるかを実ブラウザで測る。
 //
@@ -86,7 +87,7 @@ const openHome = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await pointerDown({ aria: 'トップ画面へ進む' });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
   // お知らせが重なっていたら、ダイアログの中だけを押して閉じる
   for (let i = 0; i < 8; i++) {

@@ -8,6 +8,7 @@
 //   ④ 合った端末(mh_debug_unlocked_v1='1')では聞かずにデバッグ設定が開く
 //   ⑤ 自動操作のブラウザ(検査・手順書)は、これまでどおり「💊」でそのまま開く
 //   合言葉そのものはここにも書かない(社長が決めて差し替えるため)
+const { passTitle } = require('./pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { quietBootSeed } = require('./quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8959;
@@ -47,7 +48,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     for (let i = 0; i < 14; i++) {
       const did = await page.evaluate(() => { const inOverlay = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.position === 'fixed' || (s.position === 'absolute' && Number(s.zIndex) >= 40)) return true; } return false; };

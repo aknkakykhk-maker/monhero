@@ -18,6 +18,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //
 // ★裏に回ったことは visibilityState でしか見ていないので、getter を差し替えて
 //   visibilitychange を飛ばせば、実際のアプリ切り替えと同じ道を通る。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -101,8 +102,7 @@ const setHidden = (page, hidden) => page.evaluate((h) => {
         ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     });
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')
-      ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 

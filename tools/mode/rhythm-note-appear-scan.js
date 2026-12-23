@@ -12,6 +12,7 @@
 // START=listen で、曲の鑑賞(自動演奏)で撮る(動画の素材用)。
 // 縦持ちと比べるときは W=390 H=844。
 // 演奏は記録しない(ランキング・自己ベストは測るブラウザの中だけ。本物の保存データには触らない)。
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path'),http=require('http'),fs=require('fs'),os=require('os');
 const ROOT=path.resolve(__dirname,'../..');
 const PORT=Number(process.env.PORT||9231);
@@ -76,7 +77,7 @@ const skyLiftPatched=src=>{
  const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
  await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:90000});
  await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});
- await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+ await passTitle(page, {timeout:30000});
  await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:40000});
  for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK')))break;await page.waitForTimeout(250);}
  await page.evaluate(()=>document.querySelector('[data-home-fac="rhythm"]')?.click());

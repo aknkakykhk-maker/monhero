@@ -10,6 +10,7 @@
 //   ★「音など(partition_alloc)」には、Playwright が必ず入れる開発者ツールの通信の記録が、取った中身を控える分が入る(上限まで約150MB・実機には無い)。
 //     曲のファイルを取り直すたびに増えて見えるが、上限で止まる。増え続けを見るときは buffer 区画の大きな塊の数で見る(docs/progress/crash-hunt-2026-12-08/REPORT.md)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -125,7 +126,7 @@ const runOnce = async (playwright, on, variant = '') => {
   await page.route('**/rest/v1/**', (route) => route.fulfill({ status: route.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).first().waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /閉じる|あとで|OK/ }).first();

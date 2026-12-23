@@ -18,6 +18,7 @@
 //   79-screen-xmas-event.jsx・79-screen-xmas-novel.jsx・79-xmas-novel-script.jsx・35-raid-xmas.jsx・21-assistant.jsx・41-screen-ui.jsx
 const DATA_FILES = ['monster-hero/data/assistants.js', 'monster-hero/data/changelog.js', 'monster-hero/data/help.js'];
 void DATA_FILES;
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -186,7 +187,7 @@ const SCAN = () => {
       await page.addInitScript(SCAN);
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       await page.waitForTimeout(1500);
       const scan = async (sel, screen) => {
@@ -346,7 +347,7 @@ const SCAN = () => {
         await p2.addInitScript(SCAN);
         await p2.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
         await p2.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-        await p2.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+        await passTitle(p2, { timeout: 30000 });
         await p2.locator('[data-home-update-guide]').first().waitFor({ timeout: 20000 }).catch(() => {});
         let seen = 0;
         for (let k = 0; k < 12; k++) {

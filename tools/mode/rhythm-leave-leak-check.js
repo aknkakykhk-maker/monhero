@@ -15,6 +15,7 @@
 //   node tools/mode/rhythm-leave-leak-check.js [--loops 2]
 // 本物の Supabase へは送らない(偽の Supabase)。保存は新しいセーブの中だけ。
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
@@ -86,8 +87,8 @@ const mime = (f) => ({ '.js': 'application/javascript', '.html': 'text/html', '.
     await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 120000 });
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 120000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 60000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 60000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
     await page.waitForTimeout(3000); await closeDialogs(12);
     // HOME を一度ビートへ入る前と同じ形にそろえる(最初の数は起動直後の揺れを含むので、少し置く)

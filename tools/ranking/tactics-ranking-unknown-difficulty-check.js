@@ -7,6 +7,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //     → 落ちず、その画面の中に「この難易度のランキングはありません」を出す
 // 止め絵: SHOT_DIR を渡すとそこへ撮る(docs/progress/ へ置く用)
 //   node tools/ranking/tactics-ranking-unknown-difficulty-check.js
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const path = require('path');
 
@@ -74,8 +75,8 @@ const setHookState = (page, current, next, nth) => page.evaluate(({ current, nex
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await down({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await down({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(3000);
   for (let i = 0; i < 8; i++) {
     const closed = await page.evaluate(() => {

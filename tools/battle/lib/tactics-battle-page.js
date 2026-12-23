@@ -1,6 +1,7 @@
 // タクティクスバトル(プロ・新画面)を実際のブラウザで開くところまでを1つにまとめたもの。
 // battle-perf-budget-check.js と battle-live-frame-report.js が使う(同じ道筋で開けば、数字を比べられる)。
 // 道筋は card-drag-perf.js と同じ(ふだんの入口 → タクティクス → プロ → 難易度 → 編成 → WAVE 1/10)。
+const { passTitle } = require('../../boot/pass-boot');
 const { pickProParty } = require('./pro-party-pick');
 const http = require('http');
 const path = require('path');
@@ -57,7 +58,7 @@ async function openTacticsBattle({ root, port, storage = {}, mobile = true, view
   try {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i += 1) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

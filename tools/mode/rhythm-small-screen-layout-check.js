@@ -9,6 +9,7 @@
 //   ・コンボの節目の輪が、ポーズボタンにかからない。
 //     「右上」と縦持ちの「おすすめ」は輪の上側を消している(中心から上へ「輪の幅の5%」より先は描かない)ので、
 //     その位置ではコンボの中心とボタンの下端の間がそれより広いことを見る。ほかの位置は輪の半径ぶん離れていること
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const path = require('path');
 const http = require('http');
@@ -52,7 +53,7 @@ const seed = (lookIntroSeen) => {
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText('受け取る|閉じる|OK|閉じる'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

@@ -16,6 +16,7 @@
 //   ⑤ 既読は試し用のキーに付き、本番のキー(mh_rhythm_hell_story_seen_v1)には付かない
 //   ⑥ もう一度 MASTER を初めてクリアした形にしても(記録の MASTER のクリアを外す)、お話は2回目は出ない
 // 本物の Supabase へは送らない(lib/session.js のにせの Supabase が受け止める)。
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -94,7 +95,7 @@ async function backFromResult(s) {
 // 起動して HOME まで進む。★s.boot は途中の窓を閉じてしまうので、お話を見るときは自分で進める
 async function bootKeepStory(s) {
   await s.boot({ toHome: false });
-  await s.tapLabel(/トップ画面へ進む/, 2200);
+  await passTitle(s.page); await s.wait(2200);
 }
 const storyShown = (s) => s.page.evaluate(() => !!document.querySelector('[role="dialog"][aria-label^="イベント回想: 空まで届くビート"]'));
 // ほかのお話(タクティクスの導入など)が先に流れたら、人と同じく「スキップ」で進めてから HELL のお話を待つ

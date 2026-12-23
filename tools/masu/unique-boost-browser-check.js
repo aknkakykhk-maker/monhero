@@ -8,6 +8,7 @@
 //   ③ +1・MAX で下書きし、「強化を確定」で保存(固有技Pが減り、uniqueSkillBoosts に入る)。行に要約が出る
 //   ④ 総合力の札を押すと内わけが開き、オリジナル強化の行が出る
 //   ⑤ 縦・横で横にはみ出さず、実行時エラーが出ない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -75,7 +76,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.route('**/rest/v1/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 8; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|あとで/ }).first();

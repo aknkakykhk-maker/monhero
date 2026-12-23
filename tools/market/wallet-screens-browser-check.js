@@ -7,6 +7,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //   ・続けて素早く押したとき(2回同時に呼ぶ) ・ほかの入口で数が変わったあとに、前の画面が持っていた処理が走ったとき
 // を混ぜ、画面の数・保存の数・開き直したあとの数の3つを比べる。
 // 配る JS に1行だけ足し(配信の途中で差し込む。ファイルは変えない)、画面の中の処理を名前で呼べるようにしている。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path');
 const { chromium } = require('playwright');
 const { eventStorySeed } = require('../boot/quiet-boot-seed');
@@ -44,8 +45,8 @@ const SEED = { gold: 50000000, xp: 5000, items: { rainbow_psyche: 200000, hero_p
   const boot = async () => {
     await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') && window.__APP('gameState') === 'HOME', null, { timeout: 40000 });
     await page.waitForTimeout(1500);
   };

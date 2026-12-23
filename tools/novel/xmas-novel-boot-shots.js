@@ -3,6 +3,7 @@
 // 使い方: node tools/novel/xmas-novel-boot-shots.js <出力ディレクトリ> [--only <語>]
 //   保存(mh_xmas_novel_v1)の endings と first だけを入れて開く(続きは無し)。縦 390×844・横 844×390・横小 667×375、2倍
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -68,7 +69,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
       await page.locator('[data-xmas-novel-title]').waitFor({ timeout: 8000 });

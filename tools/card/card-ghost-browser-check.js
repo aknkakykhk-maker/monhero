@@ -10,6 +10,7 @@
 //   ③ 第4弾のパックの袋の絵が出る(社長の1枚の絵・#4405)・売り場の種族の名前にゴーストが入る(4種族)
 //   ④ 320×568 でも窓のボタンが画面の中
 //   ⑤ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
@@ -64,7 +65,7 @@ const openBattle = async (browser, cfg, errors) => {
   await page.addInitScript(sceneScript, cfg);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

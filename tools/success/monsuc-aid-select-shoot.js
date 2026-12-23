@@ -10,6 +10,7 @@
 //   ⑦ 詳細ページの左上に「← 戻る」があり隠れていない・本文の最後が下の固定のボタンより上まで送れる・iPhone 13 を真似て指のタップで戻れ、選んだ助手は変わらない(r1205-060)
 // 使い方: node tools/success/monsuc-aid-select-shoot.js(SHOT_DIR=<フォルダ> で撮影)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -64,7 +65,7 @@ const run = async (browser, port, vw, vh, device) => {
   const clickText = (re) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('.msx button')].find((x) => r.test(x.innerText) && !x.disabled); if (b) b.click(); return !!b; }, re.source);
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

@@ -14,6 +14,7 @@
 // そこで、画面から測った寸法(判定ラインの位置・ノーツの高さ・プレイエリアの高さ)と、
 // ノーツが流れる時間から、帯の上下が来るべき位置を**この検査の中で独立に計算**して突き合わせる。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs'),os=require('os');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=8993;
 let failed=0;
@@ -73,7 +74,7 @@ const GOOD_MS=judgmentWindow('GOOD'),MARVELOUS_MS=judgmentWindow('MARVELOUS');
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     // 配布のお知らせ(「確認」)を閉じずに測ると、画面ぜんぶを覆う 96% の暗い幕ごしに
     // 撮ることになり、色の差が20分の1以下に潰れる(2026-09-06にここで実際に外した)。

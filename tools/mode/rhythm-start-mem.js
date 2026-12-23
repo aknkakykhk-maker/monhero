@@ -18,6 +18,7 @@
 //   層 … 合成の層の面積×倍率²×4(iPhone も層ごとに面を持つので、比べの目安になる)
 // iPhone と同じ道: UA を iPhone に・音は区切って鳴らす道・ノーツは WebGL。本物の Supabase へは送らない。
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d; };
@@ -131,8 +132,8 @@ async function run(target, warm) {
     await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 120000 });
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 120000 }).catch(() => {});
     await down({ text: 'TAP TO START' }); await page.waitForTimeout(2000);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 60000 });
-    await down({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2000); await closeDialogs(12);
+    await waitTitle(page, { timeout: 60000 });
+    await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2000); await closeDialogs(12);
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2000); await closeDialogs(6);
     await clickText('ソロライブ'); await page.waitForTimeout(2000); await closeDialogs(3);
     // 曲と難しさを選ぶ(決定は押さない)

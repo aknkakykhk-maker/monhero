@@ -8,6 +8,7 @@
 //   ・「判定の演出」の印を演奏エリアではなくリザルト画面に付け、文字の大きな弾みが効いていなかった(本番に出た)
 // ここでは設定ごとに演奏画面を開き、エラーが無いこと・設定どおりの部品が出ていることを確かめる。
 // 演出の自動調整(重いと演出を下げる)は、この環境ではすぐ働いてしまうので切って確かめる。
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),http=require('http');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9185;
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'};
@@ -71,7 +72,7 @@ const EXPECT={
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
         await page.waitForFunction(()=>document.body&&document.body.innerText.includes('TAP TO START'),{timeout:60000});
         await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-        await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+        await passTitle(page, {timeout:30000});
         await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
         for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
         check('起動時に通信したのは一覧1回だけ',listOnly(transfers)&&listOnly(songFiles)&&!prefetched.length&&

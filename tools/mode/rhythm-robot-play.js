@@ -30,6 +30,7 @@
 // 曲が終わったら、ロボットが押したノーツごとにゲームが付けた判定(note._rhythmFinalJudgment)を集め、MARVELOUS でなかったものを並べる。
 // ゲームの自己ベストなどはロボット用のブラウザの中だけ(本物のプレイヤーのデータには触らない)。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path');
 const {chromium}=require('playwright');
 
@@ -165,7 +166,7 @@ const playOne=async(browser,songIds,songId,difficulty)=>{
     await page.goto(PAGE_URL,{waitUntil:'load',timeout:90000});
     await page.waitForFunction(()=>document.body&&document.body.innerText.includes('TAP TO START'),undefined,{timeout:90000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),undefined,{timeout:40000});
     for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

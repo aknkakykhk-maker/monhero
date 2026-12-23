@@ -3,6 +3,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 // 公開の印が偽なので、見る印(mh_rhythm_dungeon_v2_preview_proto・mh_rhythm_dungeon_hs_preview_proto)を入れて開く。
 //   node tools/mode/rhythm-dungeon-hs-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -42,7 +43,7 @@ const openModeSelect = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')); b?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForTimeout(2200);
-  await page.evaluate(() => { document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2200);
   await closeOverlays(page);
   await page.evaluate(() => document.querySelector('button[aria-label="モンヒロビート"]')?.click());

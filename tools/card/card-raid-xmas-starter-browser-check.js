@@ -8,6 +8,7 @@
 //   ② スターター選びの「戻る」でレイド画面へ戻る
 //   ③ もう一度押してスターターを受け取ると、練習試合ではなく「ボスに挑む」→ ボス戦のデッキえらびへ進む
 //   ④ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -53,7 +54,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     // 決めた場面: 自分の番・攻撃の段。自分の先頭の子の、文の無いちから技と影縛り。相手は緊急回避だけ
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

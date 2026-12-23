@@ -25,6 +25,7 @@
 //     そのときは「含む時間」(関数ごとの JS の時間)で比べる
 //   ・曲えらびからのときは、ゲームを sky.test というホスト名に見せかけて開く(localhost だとプレイの記録の送信を止める作りのため。
 //     送り先は偽の Supabase で、プレイの記録・タッチの診断は「断られた」扱いで返す)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT_DEFAULT = path.resolve(__dirname, '../..');
 const arg = (name, fallback = null) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback; };
@@ -86,8 +87,8 @@ const mime = f => ({ '.js': 'application/javascript', '.html': 'text/html', '.cs
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   let started = false;
   if (ENTRY === 'select') {

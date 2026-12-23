@@ -9,6 +9,7 @@
 //   ⑤ 助手ごとの見た目(#8714)が入のとき: 札・切り替えの代わりに枠のゲージ(ききは「いけまつ」)と切り札のボタン。下の列の押す物は2つまで
 //   ⑥ 幅320×568 でも横にはみ出さない・札が場面からはみ出さない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -69,7 +70,7 @@ const one = async (browser, port, aid, look = false, w = 390, h = 844) => {
   const clickText = (re) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('.msx button')].find((x) => r.test(x.innerText) && !x.disabled); if (b) b.click(); return !!b; }, re.source);
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

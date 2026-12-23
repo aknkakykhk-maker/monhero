@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // バトル周りの仕様を実ブラウザで確認する。
 //
@@ -117,7 +118,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2200);
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2200);
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2200);
   await dismissOverlays();
 
   // --- ランを開始して、近距離にマスモンを配置する ---

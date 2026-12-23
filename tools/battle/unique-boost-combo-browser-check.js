@@ -3,6 +3,7 @@
 //   マスモンのザン(固有技 Lv.8)で、強化なしと「連撃数+3本」の2回、クラシックの WAVE1 で固有技を1回撃ち、
 //   ① 予測「攻N」と実際の記録が合う ② 連撃数+3本では、元のダメージの10%の連撃が3本ぶん増える ことを見る。
 //   node tools/battle/unique-boost-combo-browser-check.js   (SHOT_DIR=<フォルダ> で予測の画面を撮る / DEBUG=1 で記録を出す)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..');
 const http = require('http');
 const path = require('path');
@@ -67,7 +68,7 @@ const runOnce = async (browser, label, boosts) => {
   });
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 8; i += 1) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();

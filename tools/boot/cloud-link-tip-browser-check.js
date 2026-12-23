@@ -11,6 +11,7 @@
 //  ⑥ 印が壊れた値(JSON でない)のとき: 落ちずに「まだ」と読んで1回だけ出し、正しい印に書き直す。その次の起動では出ない
 // 配信 serve.py はこの検査が自分で立てる。Supabase へは出ない(通信は止める)
 'use strict';
+const { passTitle } = require('./pass-boot');
 const path = require('path');
 const { spawn } = require('child_process');
 const { chromium } = require('playwright');
@@ -49,7 +50,7 @@ const boot = async (page, { reload = false } = {}) => {
   else await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 }).catch(() => {});
+  await passTitle(page, { timeout: 30000 }).catch(() => {});
 };
 // 窓が出るまで(最大 ms)待つ。closeOthers なら、おすすめ以外の窓の閉じるボタンを押しながら待つ
 const waitTips = async (page, ms, { closeOthers = true } = {}) => {

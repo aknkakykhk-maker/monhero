@@ -1463,7 +1463,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
      ・絵は、題字が円盤石に隠れない所まで上へずらす。押すと円盤石が大きくなりながら回り、真ん中が開いて HOME が見える */
   .mhb.is-door { --sh:190px; --d:150px; --gy:18px; --room:74px; --ar:1.7768; --logo:.85; --more:0px; --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh,100vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
   .mhb.is-door[data-door-art="halloween"] { --logo:.93; --more:26px; }
-  .mhb.is-door[data-door-art="classic"] { --logo:.66; }
+  /* クラシックは縦長の絵だけ。横や四角い画面では、題字が入る幅までにして、左右は絵のぼかし(--bd-thumb)で受ける */
+  .mhb.is-door[data-door-art="classic"] { --logo:.66; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
+  .is-door[data-door-art="classic"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; }
   @media(max-height:619px){ .mhb.is-door { --sh:164px; --d:122px; --gy:12px; --room:66px; } }
   .bd-art { position:absolute; left:0; right:0; top:0; height:var(--box); overflow:hidden; background:#0a1512; }
   .bd-art .mhb-art, .bd-art .mhb-thumb { left:50%; right:auto; bottom:auto; width:var(--iw); height:var(--ih); max-width:none; margin-left:calc(var(--iw) / -2); top:calc(-1 * clamp(0px, calc(var(--ih) * var(--logo) - var(--box) + var(--room)), calc(var(--ih) - var(--box) + var(--more)))); object-fit:fill!important; }
@@ -1506,6 +1508,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   }
   @media(min-aspect-ratio:81/100) and (max-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="square"] { --ar:.8582; --logo:.96; } }
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; } }
+  @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
+  @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-art="classic"] { --logo:.625; --iw:calc((var(--box) - var(--room)) / .42); } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
   .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
@@ -1874,6 +1878,56 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @keyframes mhSongIntroShine{to{transform:translateX(120%)}}
   [data-rhythm-effect="LIGHT"] [data-rhythm-song-intro-shine]{display:none}
   @media (prefers-reduced-motion:reduce){[data-rhythm-song-intro-art],[data-rhythm-song-intro-text]{animation:none}[data-rhythm-song-intro-shine]{display:none}}
+  /* ===== ロード画面「円盤石の輪」(21-ring-load.jsx。2026-12-23)=====
+     大きさは入れ物(cqw・cqh)で決める。🔄横ボタンで回した時も同じ形になる。動くのは輪(--p)だけ */
+  .rl { --k:#c9a5ff; --c:#3a2a63; --c2:#1a1033; --slab:132px; --ring:92px; position:absolute; inset:0; overflow:hidden; container-type:size; background:linear-gradient(var(--c),var(--c2)); color:#fff6dc; font-weight:900; }
+  .rl-card { --k:#7fc4ff; --c:#1f466e; --c2:#0c1d33; }
+  .rl-in { position:absolute; inset:0; display:flex; flex-direction:column; animation:rlIn .18s ease-out both; }
+  @keyframes rlIn { from { opacity:0; } }
+  .rl-bg { position:absolute; inset:0; background-size:cover; background-position:78% 50%; }
+  .rl-card .rl-bg { background-position:50% 50%; }
+  .rl-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(color-mix(in srgb,var(--c2) 70%,#0000),#0000 26%,#0000 48%,var(--c2) 88%),#0003; }
+  .rl-mode { position:absolute; z-index:1; left:calc(16px + var(--mh-sa-left,0px)); top:calc(14px + var(--mh-sa-top,0px)); color:var(--k); font-size:20px; line-height:1.1; -webkit-text-stroke:5px #140a1f; paint-order:stroke fill; }
+  .rl-hero { position:relative; flex:1 1 0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:calc(40px + var(--mh-sa-top,0px)) 16px 4px; }
+  .rl-hero [data-rhythm-song-intro-art] { height:min(64cqw,31cqh,320px)!important; border:4px solid #e0ad45; box-shadow:0 0 0 1.5px #0a0d0c,0 12px 26px #000b; }
+  .rl-hero [data-rhythm-song-intro-text] { max-width:min(88cqw,560px)!important; }
+  .rl-talk { position:relative; flex:0 0 24cqh; min-height:0; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:0 0 0 calc(14px + var(--mh-sa-left,0px)); }
+  .rl-say { flex:0 1 auto; min-width:0; max-width:270px; margin:0 0 16px; padding:8px 12px 9px; border:2px solid var(--k); border-radius:14px; background:#0b1512ee; font-size:14px; font-weight:800; line-height:1.55; }
+  .rl-say b { display:block; color:var(--k); font-size:12px; }
+  .rl-who { flex:0 0 auto; height:124%; width:auto; max-width:52cqw; object-fit:contain; object-position:50% 100%; margin:0 calc(-10px + var(--mh-sa-right,0px)) -4px 0; }
+  .rl-slab { position:relative; flex:0 0 calc(var(--slab) + var(--mh-sa-bottom,0px)); display:grid; grid-template-columns:auto 1fr; grid-template-rows:1fr auto auto 1fr; column-gap:16px; padding:0 calc(16px + var(--mh-sa-right,0px)) var(--mh-sa-bottom,0px) calc(18px + var(--mh-sa-left,0px)); border-top:3px solid #e0ad45; background:linear-gradient(#ffffff2e,#0000 9%,#0000 55%,#0006),var(--bd-stone,none) 0 0/240px,linear-gradient(var(--c),var(--c2)); background-blend-mode:normal,soft-light,normal; box-shadow:0 -1px 0 #6b430f,0 -14px 26px #000a; }
+  .rl-ring { grid-row:1/5; align-self:center; position:relative; width:var(--ring); height:var(--ring); border-radius:50%; background:conic-gradient(var(--k) calc(var(--p,0) * 360deg),#0a0d0c 0); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18; }
+  .rl-ring::before, .rl-ring i { content:""; position:absolute; inset:9px; border-radius:50%; }
+  .rl-ring::before { background:#6f6248 var(--bd-disc,none) 50% 50%/102% no-repeat; box-shadow:0 0 0 2px #0a0d0c; }
+  .rl-ring i { background:var(--k); opacity:calc(.25 + var(--p,0) * .6); -webkit-mask:var(--bd-carve,none) 50% 50%/100% no-repeat; mask:var(--bd-carve,none) 50% 50%/100% no-repeat; }
+  .rl-tip { grid-column:2; grid-row:2; margin:0; color:#f6efda; font-size:13px; font-weight:800; line-height:1.6; text-shadow:0 1px 2px #000; }
+  .rl-tip b { display:inline-block; margin-right:8px; padding:0 8px; border-radius:6px; background:var(--k); color:#1b1206; font-size:11px; text-shadow:none; }
+  .rl-pct { grid-column:2; grid-row:3; margin-top:4px; color:#ffd96a; font-size:24px; line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 2px 2px #000; }
+  .rl-cards { position:relative; display:block; width:min(56cqw,30cqh); aspect-ratio:1; }
+  .rl-cards i { position:absolute; left:20%; top:8%; width:60%; height:84%; background:url(images/home-refresh/home/card-back.webp) 0 0/100% 100%; filter:drop-shadow(0 6px 8px #000a); }
+  .rl-cards i:nth-child(1) { transform:translate(-50%,6%) rotate(-9deg); } .rl-cards i:nth-child(2) { transform:translate(50%,6%) rotate(9deg); }
+  @container (max-height:640px) {
+    .rl-in { --slab:104px; --ring:76px; }
+    .rl-mode { font-size:16px; top:calc(8px + var(--mh-sa-top,0px)); }
+    .rl-hero { gap:6px; padding-top:calc(30px + var(--mh-sa-top,0px)); }
+    .rl-hero [data-rhythm-song-intro-art] { height:25cqh!important; }
+    .rl-talk { flex-basis:21cqh; }
+    .rl-say { margin-bottom:10px; padding:6px 10px 7px; font-size:12px; }
+    .rl-tip { font-size:12px; }
+  }
+  @container (min-aspect-ratio:1/1) and (max-height:640px) {
+    .rl-in { --slab:72px; --ring:58px; }
+    .rl-hero { padding:4px 16px; }
+    .rl-hero [data-rhythm-song-intro-art] { height:min(44cqh,320px)!important; }
+    .rl-talk { position:absolute; left:0; right:0; bottom:calc(var(--slab) + 3px + var(--mh-sa-bottom,0px)); height:50cqh; pointer-events:none; }
+    .rl-say { max-width:21cqw; }
+    .rl-who { height:100%; max-width:23cqw; margin-right:var(--mh-sa-right,0px); }
+    .rl-slab { grid-template-columns:auto 1fr auto; grid-template-rows:1fr; align-items:center; }
+    .rl-ring { grid-row:1; } .rl-ring::before, .rl-ring i { inset:6px; }
+    .rl-tip { grid-row:1; } .rl-pct { grid-column:3; grid-row:1; margin:0; }
+    .rl-cards { width:44cqh; }
+  }
+  @media(prefers-reduced-motion:reduce){ .rl-in { animation:none; } }
   /* ===== ライブ背景(2026-09-24・ユーザー指示「全体的に地味だから設定ありきで派手な感じにしたい」) =====
      オプション「ライブ背景」(派手/控えめ/シンプル)で出し入れする。シンプルと軽量モードでは要素ごと出さない。
      ★いちばん奥(z-index:-1)。プレイエリアは isolation:isolate なので、この外へは漏れない。
@@ -3259,6 +3313,7 @@ if (window.__mhBootDoor) try {
     var l = document.getElementById('loading');
     l.innerHTML = '<div class="bd-art"><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="bd-veil"></i></div><div class="bd-slab"><i class="bd-seat"></i><i class="bd-ring" data-boot-gauge></i><span class="bd-disc" data-boot-art><i></i></span><p class="bd-label" data-boot-label>ゲームシステムを起動中</p><strong class="bd-pct" data-boot-pct>0%</strong><p class="bd-tip"><b>豆知識</b><span data-boot-tip></span></p><small class="bd-ver" id="mhb-ver"></small></div>';
     l.className = 'mhb is-door is-loading-door'; l.setAttribute('data-door-art', window.__mhBootArt.id); l.setAttribute('data-door-shape', window.__mhBootArt.shape);
+    if (window.__mhBootArt.thumb) document.documentElement.style.setProperty('--bd-thumb', 'url("' + window.__mhBootArt.thumb + '")');
     window.__mhBootTip(); window.__mhBootTipTimer = setInterval(window.__mhBootTip, 500);
   })();
 } catch (e) { window.__mhBootDoor = false; }

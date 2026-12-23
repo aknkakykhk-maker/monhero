@@ -14,6 +14,7 @@
 //   ④ 敵を押すと、敵のライフ・攻撃力・かかっている効果が出る。ライフは画面上の帯と同じ値
 //   ⑤ クラシックのチャレンジ(タクティクス以外)でも、味方の枠を押すと同じ詳細が開く
 //   ⑥ どの窓も幅390で文字がはみ出さない
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const { pickProParty } = require('./lib/pro-party-pick');
@@ -93,7 +94,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     };
     await boot();

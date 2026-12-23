@@ -6,6 +6,7 @@
 // 見ているもの(合言葉の端末 = デバッグの欄がある、いちばん縦に長い形で)
 //   ① 844×390・667×375・844×340・740×320・568×320 で、トップのボタンが全部画面の中にある(右の列を送らなくても押せる)
 //   ② どの大きさでも「対戦」がいちばん上から見えている(右の列は、はみ出すとき上から並べる。真ん中ぞろえで上が見えない所へ出ない)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -73,7 +74,7 @@ const seed = (withAuto) => `(() => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('TAP TO START'))?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     return { context, page };
   };

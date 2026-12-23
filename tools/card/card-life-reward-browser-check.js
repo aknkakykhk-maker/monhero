@@ -15,6 +15,7 @@
 //   ⑤ すぐ投了(もらえる数 0): 帯を出さない
 //   ⑥ カード部屋にだれもいないとき: 相手えらびに印も帯も出ない
 //   ⑦ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
@@ -109,7 +110,7 @@ const run = async (browser, mode, errors) => {
   const boot = async () => {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 40000 });
+    await passTitle(page, { timeout: 40000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 40000 });
     await page.waitForTimeout(2500); await dismiss();
   };

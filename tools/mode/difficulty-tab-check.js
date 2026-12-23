@@ -1,3 +1,4 @@
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 難易度選択の「通常 / 極限」タブを確かめる(2026-09-19 ユーザー指示)。
 //
@@ -141,7 +142,7 @@ const serve = () => new Promise((resolve) => {
       .snap-mandatory > article { flex:0 0 82%; scroll-snap-align:center; }
     ` });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

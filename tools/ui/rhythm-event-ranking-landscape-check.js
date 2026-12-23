@@ -4,6 +4,7 @@
 //   node tools/ui/rhythm-event-ranking-landscape-check.js
 //   ONLY=<姿勢> SHOT_DIR=<フォルダ> で1つだけ・止め絵つき
 // ランキングの取得は本番へ行かせず、空の返事で受ける(順位の行は出ないので、「記録はありません」の欄の位置で見る)。
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -57,7 +58,7 @@ const allowOf = (rot, w, h, safe) => (rot ? { left: safe.top, top: 0, right: 0, 
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 12; i++) { const hit = await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim())); if (x) { x.click(); return true; } return false; }); if (!hit) break; await page.waitForTimeout(500); }
       // ホームの入口は施設ボタン(data-home-fac="rhythm")を直接押す。言葉で探すと、イベントの札

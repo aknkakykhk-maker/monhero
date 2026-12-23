@@ -4,6 +4,7 @@
 //   起動画面 →「見取り図」→ 見たエンドの札 →「ここから読み直す」で、そのエンドへ分かれる選択の直前に着くか、手数と一緒に確かめる
 // 使い方: node tools/novel/xmas-novel-map-jump-shots.js <出力ディレクトリ> [--v2](分かれ道の保存を軽くした形 v2 で入れて開く)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -74,7 +75,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
       await page.locator('[data-xmas-novel-title]').waitFor({ timeout: 8000 });

@@ -36,6 +36,7 @@
 //   WebGL の塗りの量(機種ごとの fps の目安)は rhythm-gpu-estimate.js が受け持つ。こちらは既定で Canvas で測り、
 //   JavaScript・レイアウト・塗り直し・層・DOM を見る。
 // ★譜面・判定・音には触らない(読むだけ・叩くだけ)。
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),os=require('os');
 const {execFileSync}=require('child_process');
 const ROOT=path.resolve(__dirname,'..','..');
@@ -82,7 +83,7 @@ const measure=async(playwright,port,scene)=>{
     await page.goto(`http://localhost:${port}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body&&document.body.innerText.includes('TAP TO START'),{timeout:60000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

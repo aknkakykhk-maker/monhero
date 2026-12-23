@@ -10,6 +10,7 @@
 //      落ちた記録の足あとの最後に end …、裏の作業(Worker)が見た固まっていた秒 wk<秒> が付く。裏へ回ったら Worker は書かない(電池)
 //   node tools/battle/crash-watch-check.js   最後の行に OK/NG
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 8945;
@@ -50,7 +51,7 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
     const toHome = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).first().waitFor({ timeout: 30000 });
       await page.waitForTimeout(2500);
     };

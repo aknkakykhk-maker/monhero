@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 新難易度(Grand Master / Hell / Legend)と、トレーニングチケット・重トレーニングチケットのまとめ使いを確認する。
 //
@@ -56,7 +57,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 40000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   // ログインボーナスなどの重なりを閉じてHOMEを出す
   for (let i = 0; i < 6; i++) {

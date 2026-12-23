@@ -1,3 +1,4 @@
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 // EXの通し検査(2026-10-06): 全24体(2026-10-06 ゴースト・スプーキーを足した)で「EXを使う→カードを切る→ターンが進む(または敵を倒してWAVEクリア)」を実際のブラウザで通し、
@@ -83,7 +84,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     };
     await boot();

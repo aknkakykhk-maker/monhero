@@ -7,6 +7,7 @@
 //   ⑤ ききの育成はランキングの送る中身を作らない(monsucRankRowOf が null)。みゅあの育成は今までどおり作る
 // 使い方: node tools/success/monsuc-kiki-aid-browser-check.js(SHOT_DIR=<フォルダ> で撮影)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -65,7 +66,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
   const enter = async () => {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

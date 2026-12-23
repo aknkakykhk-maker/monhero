@@ -8,6 +8,7 @@
 //   SHOT_DIR=<フォルダ> で幅390・320の止め絵を残す
 // 使い方: node tools/novel/xmas-novel-replay-browser-check.js
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -50,7 +51,7 @@ const check = (label, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
     await page.waitForTimeout(1200);

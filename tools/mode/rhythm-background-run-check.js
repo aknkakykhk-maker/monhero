@@ -16,6 +16,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 「演奏中は止まる」「曲が終わると再開する」は、演奏を最後まで通す必要があり
 // この環境では時間がかかりすぎるので、battle/run-stage-check.js の静的検査で押さえている
 // (RHYTHM_PLAY を裏回しの対象へ入れていないこと・進行が止まること)。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -138,7 +139,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2200);
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 

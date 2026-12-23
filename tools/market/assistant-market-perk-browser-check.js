@@ -8,6 +8,7 @@
 //   ③ 買うと、割引きの値段だけダイヤが減り、品が1つ増える。保存キー mh_assistant_market_perk_v1 に { day, used:true } が足される(ほかのキーは壊れない)
 //   ④ 使ったあとは、助手がいても札が出ず、元の値段で買える(1日1回)
 //   ⑤ おすすめ品は日付で決まる(同じ日は同じ品)・ダイヤで買う道具・100〜5,000ダイヤ・魂格再編の書でない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8958;
 let failed = 0;
@@ -38,7 +39,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     const dismiss = async () => { for (let i = 0; i < 14; i++) {
       const did = await page.evaluate(() => { const inOverlay = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.position === 'fixed' || (s.position === 'absolute' && Number(s.zIndex) >= 40)) return true; } return false; };
@@ -118,7 +119,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     await dismiss();
     await page.evaluate(() => { window.assistantLifeMarketWho = () => 'mua'; });

@@ -13,6 +13,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ④ プロフィール表に居ない人           → 記録に写した値のまま
 //
 // あわせて「フレームを変えたその場で送っているか」も見る(遊ばなくても変わること)。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -102,8 +103,8 @@ async function run() {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await down({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await down({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(3000);
   await closeModals();
 

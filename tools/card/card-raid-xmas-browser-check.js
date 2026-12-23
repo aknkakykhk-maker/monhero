@@ -8,6 +8,7 @@
 //   ② 押すと MFバトルカードのデッキえらび(レイドの説明)→ 対戦。相手の帯はボス(レイドバトル)
 //   ③ 投了すると、カードの「レイドバトルの結果」(デバッグの試しではないので送る側の文)
 //   ④ 「レイドへ戻る」で、レイドの結果画面(バトルカードの挑み方)が出る / ⑤ もう一度 MFバトルカードを開いても、ボス戦が勝手に始まらない / ⑥ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -53,7 +54,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     // 決めた場面: 自分の番・攻撃の段。自分の先頭の子の、文の無いちから技と影縛り。相手は緊急回避だけ
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

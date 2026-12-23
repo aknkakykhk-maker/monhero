@@ -5,6 +5,7 @@
 // ja-wrap-beat-result-check.js と同じ早送りで1曲を流してリザルトまで来る(叩かないので全部 MISS・ライフの減りだけ0にする)。
 // 横(スマホ)は高さが400px足らずなので、ランクアップの窓が画面を埋めて、点数・評価・判定の数が下へ送らないと見えなくなっていた。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8975;
@@ -56,7 +57,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), null, { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
       await page.waitForTimeout(1200); await closeAll();
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

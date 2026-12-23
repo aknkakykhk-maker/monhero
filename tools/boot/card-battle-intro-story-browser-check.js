@@ -12,6 +12,7 @@
 //   ② 解放していない子は一度も出ない(名前・セリフのどこにも)。その子の代わりの行が出る
 //   ③ 解放した子のセリフが出て、代わりの行は出ない
 //   ④ 再生しても保存は何も変わらない(デバッグから見ても見た印を立てない・入口の印 mh_story_card_battle_seen_v1 も書かない)・実行時エラーが無い
+const { passTitle } = require('./pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -75,7 +76,7 @@ const CARD_CUP_STORY = 'card_cup_2026_10_31';
         ['atsu', 'kyuko'].filter((k) => cs[k]).map((k) => JOIN[k]), [...Object.values(JOIN), CARD_CUP_STORY]]);
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 8; i++) {
         const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();

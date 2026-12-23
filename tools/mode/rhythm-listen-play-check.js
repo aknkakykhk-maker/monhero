@@ -7,6 +7,7 @@
 //   --from/--to … 曲の途中から(鑑賞の「+10秒」と同じ移り方で跳んで)その区間だけ見る
 // 全曲・全難易度を速く見るのは tools/mode/rhythm-listen-hands-scan.js(ブラウザを使わない)。
 // 本物の Supabase へは1件も送らない(偽の Supabase)。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 const argv = process.argv.slice(2);
@@ -66,8 +67,8 @@ const seed = (songId) => `(() => {
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
   await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);

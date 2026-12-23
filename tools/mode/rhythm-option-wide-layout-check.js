@@ -8,6 +8,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 【なぜ要るか】社長「モンビーの画面ひどくなってる」。横向きの「演奏」タブで「判定ラインの位置」の欄が縦に長く(700px ほど)、
 // 同じ行の「ノーツの出る位置」「レーンカバー」が同じ高さまで引き伸ばされて、中身のない背の高い枠が並んでいた。
 // 判定ラインの欄は横のとき行いっぱいに広げ、左に道の見本・右に数字の欄を並べる形に直した(29-rhythm-screens.jsx の wideFull)。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 let failed = 0;
@@ -20,7 +21,7 @@ const openOptions = async (page, rotate) => {
   await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), undefined, { timeout: 40000 });
   for (let i = 0; i < 8; i++) { if (!(await clickText('受け取る|閉じる|OK|スキップ'))) break; await page.waitForTimeout(250); }
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

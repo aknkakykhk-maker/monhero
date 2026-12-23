@@ -8,6 +8,7 @@
 //                            正本にまだ載っていない人は rankings の集計で補われる
 //   ② テーブルが無い場合  … 404(PGRST205)を返しても画面が壊れず、
 //                            今までどおり rankings の集計だけで一覧が出る
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -81,8 +82,8 @@ async function openBondRanking(page, { bondTableExists }) {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await down({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await down({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   console.log('STEP0', (await page.evaluate(() => document.body.innerText.replace(/\s+/g,' ').slice(0,300))));
   console.log('STEP0btn', await page.evaluate(() => [...document.querySelectorAll('button[aria-label]')].map(b=>b.getAttribute('aria-label')).slice(0,30).join('|')));
   await page.waitForTimeout(3000);

@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 「超越強化を開いたのに詳細が出る」「閉じると暗い画面が残る」という形で現れ、
 // JSの実行時エラーも出ないため render-error-check.js では拾えない。
 // ここでは実際に開いて「画面いっぱいの不透明なレイヤーが同時に2枚無いか」を測る。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const { quietBootSeed } = require(require('path').resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 
@@ -88,8 +89,8 @@ const fullScreenLayers = () => [...document.querySelectorAll('body *')].filter((
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     // ログインボーナス・助手の案内・お詫びなど、重なっているものを順に閉じる。
     // 「すべて受け取る」のような画面を移動するボタンを踏まないよう、閉じる系だけを押す

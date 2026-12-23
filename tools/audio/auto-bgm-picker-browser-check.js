@@ -14,6 +14,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ・「超省エネでBGM選択中にオートが止まる」→ いちど進行も止めたが、放置で回すのに邪魔なので戻した
 // 静的検査(audio/auto-bgm-runtime-picker-check.js)は条件式しか見られないので、
 // 「開いたまま進み、しかも閉じない」の両立はここで実際に動かして確かめる。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 // 進んだかどうかを見る時間。×1速でもWAVEかターンのどちらかは必ず動く長さ
@@ -66,7 +67,7 @@ const seed = () => {
     await page.waitForFunction(() => document.getElementById('root')?.children.length>0, { timeout:60000 });
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout:40000 }).catch(()=>{});
     await pointerDown({ text:'TAP TO START' }); await page.waitForTimeout(2200);
-    await pointerDown({ aria:'トップ画面へ進む' }); await page.waitForTimeout(2200);
+    await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2200);
     await dismiss();
     await page.evaluate(() => document.querySelector('button[aria-label="モンヒロバトル"]')?.click());
     await page.waitForTimeout(600);

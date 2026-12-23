@@ -5,6 +5,7 @@
 // 「どの画面のどの押す所から、どのコンテンツへ入れるか」を一覧にする。止め絵も画面ごとに残す。
 //   SHOT_DIR=<置き場> [AT=2026-11-28T10:05:00+09:00] node tools/browser/home-entry-inventory.js
 //   置き場に <画面>.jpg と inventory.json を残す
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -78,7 +79,7 @@ const CONTENT = [
     try {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 8; i++) {
         const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

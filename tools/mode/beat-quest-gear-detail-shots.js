@@ -4,6 +4,7 @@
 //   --flow pct … 刻印つきの品の「装備の詳細」と、防具の見比べ(重い盾 +10)を撮る / weapon … 武器の枠を押した窓と、別の武器を選んだ見比べを撮る
 // 見本の持ち物は beat-quest-gear5-shots.js と同じ。保存データ(mh_*)は撮るブラウザの中だけ。Supabase へは送らない(通信は止める)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), http = require('http'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -107,7 +108,7 @@ const MEASURE = () => {
     const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); x.click(); }, sel);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForTimeout(1500); await closeOverlays();
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
     await page.waitForTimeout(1500); await closeOverlays();

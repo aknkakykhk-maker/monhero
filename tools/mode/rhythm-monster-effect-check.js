@@ -14,6 +14,7 @@
 // そこで NONE を足し、**絵の要素そのものを作らない**ようにした。
 //
 // 見るのは「段を下げるほど、モンスターノーツのために増える要素が減る」こと。
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..','..');
 let failed=0;
@@ -157,7 +158,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
       for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|閉じる|確認)$')))break;await page.waitForTimeout(250);}
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());await page.waitForTimeout(1200);

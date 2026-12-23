@@ -7,6 +7,7 @@
 //  顔・名前と項目は「その人の台詞を1行でも読んだ」ときだけ開く(r1126-115 追記9③)。なので保存の read に、
 //  進めた章の場面の行の印(場面ID:行ID)を、起動後に台本(XMAS_NOVEL_SCRIPT)から作って入れる(readTo = 読んだことにする章)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -52,7 +53,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       if (st.readTo) {
         await page.evaluate((readTo) => {

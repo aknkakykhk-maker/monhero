@@ -7,6 +7,7 @@
 //   ・下の操作のボタン(-10秒・止める・+10秒・判定・コンボ・隠す)が画面に収まり、重ならない
 //   ・操作を隠したとき、残り時間(経過時間の箱)が両わきのマスモン・スコア・ライフ・コンボ数に重ならない(2026-12-22)。
 //   ・「操作を隠す」で操作・✕・鑑賞の札が消え、上の表示がふつうに遊ぶ時と同じ形(スコア・ライフ・ポーズ)になる。画面を叩くと操作が戻る
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 // 月蝕の傾きは、空中ノーツのある譜面だけで動く(#10564)。画面の並びは空中のある曲で見て、空中の無い曲では傾かないことも確かめる
@@ -57,8 +58,8 @@ const seed = (songId) => `(() => {
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
   await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);

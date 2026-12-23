@@ -14,6 +14,7 @@
 //   ⑥ 手札を運ぶ操作「使わない」: 指で運ぼうとしても、運ぶカードが出ない
 //   ⑦ 対戦中のひとこと「出さない」: 吹き出しが1回も出ない / ダメージの数字「出さない」: 大きな数字が1回も出ない
 //   ⑧ どこでも実行時エラーが出ない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -67,7 +68,7 @@ const EXTREME = { motion: 'OFF', shake: 'OFF', damageNum: 'OFF', think: 'FAST2',
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('TAP TO START'))?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     for (let i = 0; i < 20; i++) {
       const clicked = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(確認|受け取る|閉じる|OK|スキップ)$/.test((x.innerText || '').trim())); if (b) { b.click(); return true; } return false; });

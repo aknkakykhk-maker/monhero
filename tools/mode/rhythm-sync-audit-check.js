@@ -10,6 +10,7 @@
 //   ③ 自分の離しの合図で消えた指の番号が、あとで別の合図の中に見えたら、今までどおり入力にする(戻った扱いにしない)
 //   ④ 曲の時計の止まりは、直し方 smoothSongClock を入れていても、元の時計で数えている
 //   ⑤ 足した数が、1曲ぶんの診断の行(stats)に入る大きさである
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
@@ -63,7 +64,7 @@ const run = async () => {
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText('受け取る|閉じる|OK|閉じる'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

@@ -11,6 +11,7 @@
 // ③ 長さ: 最短(RHYTHM_SONG_INTRO_MS)より早く閉じない。閉じてからカウントダウンが始まる
 // ④ 準備の待ち(rhythmSongIntroHold): 渡した Promise が済むまで閉じない。タップで飛ばしても、済むまでは閉じない。
 //    最長(RHYTHM_SONG_INTRO_MAX_MS)に達したら、済んでいなくても閉じる
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9047;
@@ -61,7 +62,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
       for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|確認)$')))break;await page.waitForTimeout(250);}
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

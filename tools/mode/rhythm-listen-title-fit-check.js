@@ -4,6 +4,7 @@
 //   node tools/mode/rhythm-listen-title-fit-check.js
 // 1曲だけ本当に鑑賞を始め、画面の大きさを替えながら置き場所の重なりを測る。全曲の曲名は、その大きさで実際に取れた曲名の幅に
 // 同じ部品(RhythmListenSongTitle)を描いて、字の大きさ・行数を測る(「…」(clip)が0件・2行まで)。本物の Supabase へは送らない。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SONG = 'zenbu_hissatsuwaza', DIFF = 'HELL', GPU = false, SHOT = null;
@@ -50,8 +51,8 @@ const seed = (songId) => `(() => {
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
   await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);

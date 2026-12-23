@@ -12,6 +12,7 @@
 //   ③ 一覧の枠は小さい版(srcSmall)の絵を使う
 // Supabase への通信は偽サーバー(fake-friends-server.js)へ差し替える。本物にはつながない。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),http=require('http');
 const {createFakeFriendsServer}=require('./fake-friends-server');
 const ROOT=path.resolve(__dirname,'../..'),PORT=9191;
@@ -55,7 +56,7 @@ const runAt=async(playwright,width)=>{
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     for(let i=0;i<14;i++){if(!(await clickText('^(受け取る|閉じる|OK|確認|あとで|次へ|はじめる|決定|スキップ)$')))break;await page.waitForTimeout(250);}
     // 公開中のフレーム(画像は全種類・色の輪は1つ)と、枠の無い人を1人ずつフレンドにする。アイコンはふつうのブリーダーアイコン

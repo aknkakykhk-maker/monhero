@@ -1,3 +1,4 @@
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // タクティクスの敵の作戦AI(試作・2026-11-11 社長の材料「タクティクス・NPCの戦術AI強化」)を見張る。
 //
@@ -88,8 +89,8 @@ const seed = () => {
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await pointerDown({ text: 'TAP TO START' });
       await page.waitForTimeout(2500);
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-      await pointerDown({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 });
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 8; i++) {
         const closed = await clickText('受け取|閉じる|あとで|スキップ');

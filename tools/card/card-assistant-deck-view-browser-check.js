@@ -14,6 +14,7 @@
 //      その型・名前が VS・結果と同じ(ルールが先に決める cardAiDeckNextStyle。見せた型と戦う型がずれない)
 //   ⑨ 札のデッキの名前が途中で折れない(8人×3つの既定の名前と12字の名前を、200px の箱で。入らないときは見出しと名前の間で行が分かれる)
 //   ⑥ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -176,7 +177,7 @@ const ICON = '(⚔️|🛡️|⚖️|💖|⭐|🎭)';
       try {
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 120000 });
-        await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+        await passTitle(page, { timeout: 30000 });
         await page.locator('[data-home-card-battle]').waitFor({ timeout: 30000 });
         for (let i = 0; i < 8; i++) { const c = await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((y) => y.offsetParent && /^(受け取る|閉じる|OK|(?:分|わ)かった！?|あとで)$/.test((y.innerText || '').trim())); if (x) { x.click(); return true; } return false; }); if (!c) break; await page.waitForTimeout(400); }
         await page.locator('[data-home-card-battle]').dispatchEvent('click');

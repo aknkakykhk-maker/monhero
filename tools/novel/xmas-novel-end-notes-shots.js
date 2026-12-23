@@ -2,6 +2,7 @@
 // 事件簿「綴じた結末」の解説(2026-11-30)の止め絵を撮る。縦・横・PC で、見た結末の窓 →「解説を読む」→ 閉じたあと。
 //   真エンドの前(追記は伏せる)と、真エンドのあと(追記が出る)の2通り。名前はネタバレになるので窓の名前だけ仮の文にする
 // 使い方: NODE_PATH=$(npm root -g) node tools/novel/xmas-novel-end-notes-shots.js <出力ディレクトリ>
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),http=require('http'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..','..');const seeds=require(ROOT+'/tools/boot/quiet-boot-seed');
 const OUT=process.argv[2];fs.mkdirSync(OUT,{recursive:true});const PORT=8000+Math.floor(Math.random()*900);
@@ -20,7 +21,7 @@ await page.route(/supabase\.co/,(route)=>route.fulfill({status:200,contentType:'
 await page.addInitScript(([seed,rt])=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));put('mh_breeder_name','検査ブリーダー');put('mh_breeder_icon','🐣');put('mh_onboarded',true);put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);put('mh_masu_migrated',true);put('mh_inherited_unique_level_compensation_v1',true);put('mh_inherited_unique_level_compensation_pending_v1',false);put('mh_first_battle_done_v1',true);put('mh_xmas_novel_v1',seed);put('mh_xmas_novel_route_v1',rt);},[{cur,endings:seen,endAt:Object.fromEntries(seen.map(e=>[e,'2026-12-03T12:15:00.000Z']))},route]);
 await page.addInitScript(seeds.eventStorySeed());await page.addInitScript(seeds.updateNoticeSeed());await page.addInitScript(seeds.loginBonusDoneSeed());await page.addInitScript(seeds.oneTimeNoticeSeed());
 await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'domcontentloaded'});
-await page.getByRole('button',{name:'TAP TO START'}).click({timeout:60000});await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+await page.getByRole('button',{name:'TAP TO START'}).click({timeout:60000});await passTitle(page, {timeout:30000});
 await page.getByRole('button',{name:'モンヒロバトル',exact:true}).waitFor({timeout:30000});
 await page.evaluate(()=>openXmasNovel({force:true,playerName:'テスト'}));await page.waitForTimeout(1500);return {page,errors};};
 const shot=async(page,n)=>{await page.waitForTimeout(700);await page.screenshot({path:`${OUT}/${n}.jpg`,type:'jpeg',quality:84});console.log('撮った',n);};

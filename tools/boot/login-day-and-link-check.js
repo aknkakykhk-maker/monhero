@@ -4,6 +4,7 @@
 //   ① HOME を開いたまま朝4時を過ぎると、ログインボーナスと「ログイン」のミッションが1回だけ届く
 //   ② はじめての人は、お話が並んでいても、招待リンクのフレンド申請の画面がすぐ出る。案内の途中で開き直しても失わない
 require('../shared-serve');
+const { passTitle, waitTitle } = require('./pass-boot');
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { eventStorySeed } = require('./quiet-boot-seed');
@@ -31,8 +32,8 @@ const URL_BASE = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/in
   const open = async (page, url) => {
     await page.goto(url, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') === true && window.__APP('bootPhase') === 'GAME', null, { timeout: 60000 });
   };
   const partLogin = async () => {

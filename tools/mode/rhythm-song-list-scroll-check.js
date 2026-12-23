@@ -10,6 +10,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //
 // 一覧は「同じ並びを3つ重ねて輪にする」作りで、開くたびに"まん中の先頭"へ立たせる。
 // そのため画面を離れて戻ると必ず先頭に見えていた。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -73,7 +74,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2200);
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 

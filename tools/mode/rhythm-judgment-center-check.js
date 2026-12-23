@@ -9,6 +9,7 @@
 // 標準(.8)で右へ 8.8%・小(.65)で右へ 15.4%・大(1.1)で左へ 4.4% ずれていた(12-05 に大きさを変えてから 12-22 まで)。
 // 見るもの: 演奏の地上・空中とマルチの観戦の3か所 × 大きさ3つ × 縦・端末を横・縦横ボタンで回した横。
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 const arg = (n, d = '') => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
@@ -64,7 +65,7 @@ async function run(browser, view) {
   const shut = async (n) => { for (let i = 0; i < n; i++) { if (!(await click('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(250); } };
   await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }); await down({ text: 'TAP TO START' });
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 60000 }); await down({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 60000 }); await passTitle(page, { by: 'pointerdown' });
   await page.waitForSelector('[data-home-fac="rhythm"]', { timeout: 40000 }); await page.waitForTimeout(1200); await shut(12);
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(1500); await shut(6);
   await click('ソロライブ'); await page.waitForTimeout(1500); await shut(3);

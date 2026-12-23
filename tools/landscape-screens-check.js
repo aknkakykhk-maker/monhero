@@ -21,6 +21,7 @@
 //
 // Tailwind は 2026-09-12 に静的CSS(monster-hero/tailwind.css)へ切り替えたので、
 // ここで配っている index.html がそのまま本物のCSSを読む。差し込む細工は要らなくなった。
+const { passTitle } = require('./boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..'),PORT=8957;
 let failed=0;
@@ -64,7 +65,7 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
     ok('Tailwind のCSSが効いている(測った数字に意味がある)',twOn);
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     await dismiss(page);
     return page;

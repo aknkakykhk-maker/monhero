@@ -5,6 +5,7 @@
 //  ② 札と同じ見出しにある題が、文字の途中で切れていない(scrollWidth > clientWidth にならない)
 //  ③ 札の中身が日本時間になっている。HOMEでは押すと24時間 / AM・PMをその場で切り替えられ、保存される
 // 配信 serve.py はこの検査が自分で立てる。SMOKE_URL で本番を見ることもできる
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const { spawn } = require('child_process');
 const { chromium } = require('playwright');
@@ -67,7 +68,7 @@ const MEASURE = () => {
       await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.mh-home-background.is-ready'), { timeout: 60000 });
       for (let i = 0; i < 16; i++) {
         const did = await page.evaluate(() => { const inO = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const st = getComputedStyle(e); if (st.position === 'fixed' || (st.position === 'absolute' && Number(st.zIndex) >= 40)) return true; } return false; };

@@ -17,6 +17,7 @@
 //   ⑤ 帯の「⚔ バトルへ」でバトルへ戻れ、そのあいだに周回が進んでいる。戻ったあとも進み続ける
 //   ⑥ 「HOMEへ戻る」で周回を締めて HOME へ抜ける(バトルの段階が残らない)
 //   ⑦ どこでも実行時エラーが出ない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -143,7 +144,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await pointerDown('TAP TO START');
     await page.waitForTimeout(2200);
-    await pointerDown('トップ画面へ進む');
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 

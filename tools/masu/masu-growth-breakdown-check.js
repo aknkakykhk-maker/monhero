@@ -13,6 +13,7 @@
 //
 // 数値は仕込んだ保存データから本体の既存計算(mergeMasuIntoMon)が出したものを読むだけで、
 // 検査側で計算式を持たない。桁あふれの確認のため、わざと大きな値の個体も入れてある。
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const { quietBootSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -101,7 +102,7 @@ const MASU_FIXTURES = [
       check(`${width}px: Tailwind のCSSが効いている(測った数字に意味がある)`, twOn);
 
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i++) {
         const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

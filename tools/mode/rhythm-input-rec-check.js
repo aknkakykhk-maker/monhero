@@ -3,6 +3,7 @@
 //   ① 部品: 切のときは記録しない・入のときは指と判定の出来事を残す・途中でやめた演奏も閉じて残す・名前を入れない
 //   ② 演奏画面: 入にして実際に叩くと、曲・難易度・指の動きが記録に入る(ランキング・保存キーには何も足さない)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
@@ -111,7 +112,7 @@ const seed = () => {
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText('受け取る|閉じる|OK|あとで読む'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

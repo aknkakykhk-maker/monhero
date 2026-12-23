@@ -13,6 +13,7 @@
 //   B 助手が付けた技を受ける: 手札の緊急回避(0ガッツ)は押しても守れない・光の盾(1ガッツ)は出せてダメージが1減る
 //   C 全体カード「ホリィの声援」(ガッツ−1)の場: 光の盾も0ガッツになるので、集中を付けた技には出せない(2026-10-27 案A・そのとき払うガッツで数える)
 //   どれも実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -83,7 +84,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     }, mode);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

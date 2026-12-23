@@ -6,6 +6,7 @@
 //   ④ 170 相手の投了のあと、確かめが終わる前に「部屋を出る」を押しても、ごほうびが入ってから出る
 //   ⑤ 169 電波が黙って切れた側には「電波切れ・つなぎ直し中」が出て(幅390・320で切れない)、2台とも勝ちにはならない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -141,7 +142,7 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i++) {
         const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();

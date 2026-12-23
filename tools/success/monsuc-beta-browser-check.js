@@ -5,6 +5,7 @@
 //   育成の記念日(ジュニア期8月)が出来事の表にあり、体力 +30(r1119-042 で +50 から)・ストレス −10 で一度きり(芯を node で回す)
 // 使い方: node tools/success/monsuc-beta-browser-check.js
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -67,7 +68,7 @@ const prepare = async (page, errors, consoleErrors) => {
 const toHome = async (page, port) => {
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) { // ログインボーナス・お知らせ
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

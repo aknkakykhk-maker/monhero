@@ -6,6 +6,7 @@
 //   ② 正解を突きつけると、正解の返しの行き先(4段目)へ進む
 //   ③ 拾っていない手がかりは窓に出ない。外れを突きつけると、やり直しなしで外れの行き先(言い切れない)へ進み、結末に着く
 //   ④ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -74,7 +75,7 @@ const SCRIPT = (() => { const b = require('./xmas-novel-build.js'); return b.par
       say(`${vp.label}: 読み込み`);
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       const shot = async (name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(SHOT_DIR, `${vp.shot}-${name}.jpg`), type: 'jpeg', quality: 80 }); };
       say(`${vp.label}: HOME に着いた`);

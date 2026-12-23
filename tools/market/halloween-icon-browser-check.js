@@ -12,6 +12,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ③ 終わったあと(11/1 4:00) … ビートP交換所には並ばず、ダイヤショップの「着替え」タブに100000ダイヤで並ぶ
 //
 // 実行: node tools/market/assistant-costume-browser-check.js(配信は tools/serve.py を :8899 で)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path');
 const { chromium } = require('playwright');
 const { eventStorySeed } = require(path.join(__dirname, '..', 'boot', 'quiet-boot-seed'));
@@ -56,8 +57,8 @@ const seed = ({ conditions }) => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await down({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await down({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(3000);
     let quiet = 0;
     for (let i = 0; i < 40 && quiet < 2; i++) {

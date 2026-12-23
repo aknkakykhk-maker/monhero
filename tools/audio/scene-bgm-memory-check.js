@@ -10,6 +10,7 @@
 //   3. 大きい曲の1回目の解きをわざと失敗させても(メモリ不足のまね)、読み直して鳴る
 //      ── モンサクの場面の曲(data/success-sounds.js の曲すべて)と、HOME・バトル・モンヒロビートの曲えらび・事件簿の場面の曲
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'); const path = require('path'); const http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..');
 let chromium;
@@ -75,7 +76,7 @@ const successKeys = [...new Set(scenes.flatMap((s) => (s.bgmBySeason ? Object.va
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
     await seeScreen('タイトル');
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) { const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (await b.count() === 0 || !(await b.isVisible().catch(() => false))) break; await b.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
     await seeScreen('HOME');

@@ -5,6 +5,7 @@
 // 直さない・見つけて記録するだけ。1周 = 育てるモンスターを選ぶ → 46ターン → 終わり(引退・完走・ゲームオーバー)。
 // 周ごとに 育てる子・育て方(STYLE)・編成(TEAM)・選択肢の選び方(PICK)・戦い方 が変わる。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2);
@@ -59,7 +60,7 @@ const isolate = async (page) => {
 const toHome = async (page, port) => {
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) { const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (await btn.count() === 0 || !(await btn.isVisible().catch(() => false))) break; await btn.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
 };

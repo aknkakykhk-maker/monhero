@@ -90,6 +90,10 @@
       "role": "起動の画面(円盤石の扉)"
     },
     {
+      "file": "21-ring-load.jsx",
+      "role": "ロード画面「円盤石の輪」(曲の前の幕・カードの対戦の前)。印は homeRefreshOn"
+    },
+    {
       "file": "22-enemy-and-bond-entries.jsx",
       "role": "難易度の見た目、敵の行動選択と生成、絆ランキングの集計、教えの演出スタイル",
       "pure": true

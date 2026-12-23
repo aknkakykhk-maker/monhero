@@ -12,6 +12,7 @@
 //   imgs … 読み込んだ画像の数と大きさ(resource の数・ユニークな URL・合計の転送量)・<img> の数・decode 済みの大きさ
 //   longtask … 前の回からの長いタスク(50ms 超)の数と合計 ms・最大 ms
 // 増え続ける(回数に比べて右肩上がり)ものは「持ちっぱなしの疑い」。最後に、はじめの3回の平均と終わりの3回の平均の差と、傾き(1回あたり)を出す
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -223,7 +224,7 @@ function summary(name, rows) {
   try {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 120000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.locator('[data-home-card-battle]').waitFor({ timeout: 30000 });
     await page.waitForTimeout(800); await closePops();
     await page.locator('[data-home-card-battle]').first().dispatchEvent('click');

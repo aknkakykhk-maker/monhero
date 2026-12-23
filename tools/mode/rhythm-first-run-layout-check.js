@@ -18,6 +18,7 @@
 // (2026-09-12に静的CSSへ切り替えたので、落とす相手がCDNからこのファイルへ変わった)。
 //   ① 組み上がる前のあいだ、ライフが減らないこと(見えないノーツで減点しない)
 //   ② 組み上がったあとは、ノーツがちゃんと画面に出て遊べること
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=8996;
 let failed=0;
@@ -69,7 +70,7 @@ html,body{height:100%;margin:0}
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

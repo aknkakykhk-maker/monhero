@@ -7,6 +7,7 @@
 // 数える物(叩く0.4秒前〜1.8秒後): 新しくできた層・大きさが変わった層(部品の名前つき)・塗った広さ(Paint の面積)・塗った回数。
 // ★Chromium の数え方で、iPhone(WebKit)とは層の決まりが違う。前と後・設定どうしの比べに使う。実機で直ったかは stats.mon を見る。合格・不合格の検査ではない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs'); const ROOT = path.resolve(__dirname, '../..');
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : d; };
 const SONG = arg('song', 'almagest'), DIFF = arg('diff', 'HARD'), EFFECT = arg('effect', ''), CUTIN = arg('cutin', ''), HITS = Number(arg('hits', 1)) || 1, REF = arg('ref', ''), LY = arg('ly', ''), STEADY = arg('steady', ''), SHOT = arg('shot', '');
@@ -32,7 +33,7 @@ const seed = `(() => { const put = (k, v) => { if (localStorage.getItem(k) === n
     const text = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re), click = (q) => page.evaluate((s) => document.querySelector(s)?.click(), q);
     const close = async () => { for (let i = 0; i < 8; i++) { if (!(await text('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(300); } };
     await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
-    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 40000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await passTitle(page, { timeout: 40000 });
     await page.waitForFunction(() => !!document.querySelector('[data-home-fac="rhythm"]'), null, { timeout: 40000 }); await page.waitForTimeout(1200); await close();
     await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-solo]', { timeout: 15000 }); await page.waitForTimeout(500); await close(); await click('[data-rhythm-mode-solo]'); await page.waitForSelector('[data-rhythm-song-row]', { timeout: 15000 }); await page.waitForTimeout(600); await close();
     const nm = await page.evaluate((id) => (RHYTHM_SONGS.find((s) => s.songId === id) || {}).displayName, SONG);

@@ -6,6 +6,7 @@
 //   ・ボットが自分で使った時間を数え、内訳から外せるようにする
 // 本物の Supabase へは送らない。保存は新しいセーブの中だけ。
 'use strict';
+const { passTitle, waitTitle } = require('../../boot/pass-boot');
 const path = require('path'), fs = require('fs'), os = require('os');
 const ROOT = path.resolve(__dirname, '../../..');
 const req = (m) => { try { return require(path.join(ROOT, 'tools/node_modules', m)); } catch { return require(m); } };
@@ -171,8 +172,8 @@ async function openPlay(o) {
     const closeDialogs = async n => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(350); } };
     await until(() => document.body.innerText.includes('TAP TO START'), null, 120000);
     await down({ text: 'TAP TO START' });
-    await until(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'));
-    await page.waitForTimeout(700); await down({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 60000 });
+    await page.waitForTimeout(700); await passTitle(page, { by: 'pointerdown' });
     await until(() => !!document.querySelector('[data-home-fac="rhythm"]')); await page.waitForTimeout(1500); await closeDialogs(12);
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click());
     await until(() => [...document.querySelectorAll('button')].some(b => /ソロライブ/.test(b.textContent))); await page.waitForTimeout(700); await closeDialogs(6);

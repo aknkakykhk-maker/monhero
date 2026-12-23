@@ -14,6 +14,7 @@
 //   ⑥ 紹介欄の立ち絵が、透明な余白を除いて欄の高さに合う(2026-10-26 社長「みゅあの立ち絵だけ小さい」)。
 //      助手の標準の服は測ってある輪郭を使う(canvas の getImageData が失敗しても小さくならない)・きき→みゅあの切り替え・
 //      狭い縦画面・大きさの変更・横向き→縦向きに戻したあとも合う・着替えの服には標準の服の輪郭を当てない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -90,7 +91,7 @@ const seed = (withAuto) => `(() => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('TAP TO START'))?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     return { context, page };
   };

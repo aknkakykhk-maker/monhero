@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //      → クイックの難易度えらびの案内 →「AUTO設定を見に行く」で AUTO設定 の案内。光らせた所が窓で隠れない
 // 使い方: node tools/build.js のあと、:8899 でリポジトリを配信して node tools/assistant/quick-guide-check.js
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -178,8 +179,8 @@ const browser = async () => {
       await page.goto('http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await down({ text: 'TAP TO START' });
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 }).catch(() => {});
-      await down({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 }).catch(() => {});
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(3500);
       // ログインボーナスなど、起動直後の窓を閉じる(案内の窓のボタンは押さない。案内はそれらが閉じるまで出ない決まり)
       for (let i = 0; i < 8; i++) {

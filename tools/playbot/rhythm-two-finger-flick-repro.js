@@ -3,6 +3,7 @@
 //   FORM=keep node tools/playbot/rhythm-two-finger-flick-repro.js --song crazy_party_night_full --diff MASTER   指を上げずに払う
 //   FORM=lift …                                                                                             一度上げてから払う
 // 目安(直したあと): どちらでも 791 が取れる(直す前は keep で 791 が MISS)。難易度の選び直しが外れて EASY で始まることがあるので、そのときは回し直す
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT_DEFAULT = path.resolve(__dirname, '../..');
 const arg = (name, fallback = null) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback; };
@@ -61,8 +62,8 @@ const mime = f => ({ '.js': 'application/javascript', '.html': 'text/html', '.cs
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   let started = false;
   if (ENTRY === 'select') {

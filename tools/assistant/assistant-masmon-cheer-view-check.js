@@ -2,6 +2,7 @@
 //   node tools/assistant/assistant-masmon-cheer-view-check.js [--shots]   止め絵: docs/progress/masmon-battle/cheer-view/
 // 見るもの: 上が相手・下が自分(名前と顔)・「奥」「手前」の字が無い・名前が切れない・「今日の修行」・場が大きい(モンサクの試合と同じ MsaStage)・ねらいが最初に出る・結果が最後に出る
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -40,8 +41,8 @@ const seed = () => {
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await pointerDown({ text: 'TAP TO START' });
       await page.waitForTimeout(2500);
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-      await pointerDown({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 });
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 8; i++) { const closed = await clickText('受け取|閉じる|あとで|スキップ'); await page.waitForTimeout(700); if (!closed && !(await page.evaluate(() => !!document.querySelector('[role="dialog"]')))) break; }
       const prepared = await page.evaluate(async () => {

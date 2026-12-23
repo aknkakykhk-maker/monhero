@@ -280,6 +280,15 @@ const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const [ready, setReady] = useState(() => typeof cardArtReady !== 'function' || cardArtReady(db, nos));
   useEffect(() => { if (ready) return undefined; let alive = true; void cardArtPreload(db, nos).then(() => { if (alive) setReady(true); }); return () => { alive = false; }; }, []);
   useEffect(() => { if (!ready) return undefined; const t = setTimeout(finish, ms); return () => clearTimeout(t); }, [ready]);
+  // 新しいホームの印が入の時は、円盤石の輪(21-ring-load.jsx)。進み具合は、読み終えた絵の数
+  if (!ready && homeRefreshOn()) {
+    const urls = cardArtUrlsOf(db, nos);
+    return <div data-mh-screen data-card-vs-loading className="relative flex h-full min-h-0 flex-1 flex-col text-white">
+      <RingLoad scene="card" delay={400} progress={() => urls.length ? urls.filter((u) => CARD_ART_STATE.get(u) === 'ok' || CARD_ART_STATE.get(u) === 'ng').length / urls.length : 1}>
+        <span className="rl-cards" aria-label="対戦の準備中"><i></i><i></i><i></i></span>
+      </RingLoad>
+    </div>;
+  }
   if (!ready) {
     return (
       <div data-mh-screen data-card-vs-loading className="relative flex h-full min-h-0 flex-1 flex-col items-center justify-center text-white" style={{ background: 'linear-gradient(170deg, #4c0519 0%, #1e1b4b 48%, #0c4a6e 100%)' }}>

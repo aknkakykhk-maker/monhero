@@ -11,6 +11,7 @@
 //
 // あわせて「実際の音ゲー画面でやり方や各ノーツの操作方法などまで作って」への対応
 // (あそびかた練習)も、案内を最後まで読んだら始まるところまで通して見る。
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http');
 const path=require('path');
 const fs=require('fs');
@@ -72,7 +73,7 @@ const serve=()=>new Promise(resolve=>{
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>!!document.body&&document.body.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     // ログインボーナスなどが重なっていたら閉じる
     for(let i=0;i<6;i++){

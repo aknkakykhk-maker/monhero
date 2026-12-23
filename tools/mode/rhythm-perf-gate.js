@@ -28,6 +28,7 @@
 //   または重いコマが 元の中央値×(1+HEAVY_RATIO) と 元+HEAVY_MIN の両方を超えた → NG(終了コード 1)。測れなかったら 2
 // 本物の Supabase へは送らない(偽の Supabase)。保存は新しいセーブの中だけ。ゲームの中身は変えない。
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs'), os = require('os');
 const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '../..');
@@ -196,8 +197,8 @@ async function measure({ song, diff, overlay, cpu, burn }) {
     const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 120000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 60000 });
-    await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+    await waitTitle(page, { timeout: 60000 });
+    await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
     await closeDialogs(12);
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
     await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);

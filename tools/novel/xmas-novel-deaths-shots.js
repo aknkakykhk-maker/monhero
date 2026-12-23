@@ -5,6 +5,7 @@
 //  確かめる: 何も見ていないと目次の項目が押せない / 見た死の数が保存どおり / まだの人・まだの枠・全体の件数が出ない / 1頁を開ける / 画面のエラーが無い /
 //            全部の数が台本の〔死:〕の印の数(主役の a・s は1件)と同じ / 「新」の印が2回目に消える
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -52,7 +53,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       const info = await page.evaluate(({ readTo, endAll }) => {
         const sv = JSON.parse(localStorage.getItem('mh_xmas_novel_v1') || '{}');

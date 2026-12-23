@@ -11,6 +11,7 @@
 //   ③ おわりの札に「🌱 モンヒロサクセスへ」。押すとモンサクが開く。見た印が付き、開き直しても二度は流れない
 //   ④ 飛ばした人: 見た印が付き、飛ばした印(mh_monsuc_story_skip_seen_v1)が付く。HOME でみゅあが1回だけ知らせ、閉じると二度と出ない
 //   ⑤ 実行時エラーが無い
+const { passTitle } = require('./pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -62,7 +63,7 @@ const CLIMAX = 'ヒーローズファイナルで、ヒーローになる';
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
     };
     return { ctx, page, errors, boot };
   };

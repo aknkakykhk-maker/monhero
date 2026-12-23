@@ -1,5 +1,6 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
 // Supabaseをスタブし、複数ブリーダーLv記録が実際のDOMへ描画・保持されることを確認する。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 // イベントの「閉幕とお礼」は終了の時刻に自動で流れる。既読にしておかないと会話で止まる
 const { quietBootSeed } = require(require('path').resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -84,8 +85,8 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
   await page.waitForFunction(()=>document.getElementById('root')?.children.length>0,{timeout:60000});
   await page.waitForFunction(()=>document.body.innerText.includes('TAP TO START'),{timeout:40000}).catch(()=>{});
   await down({text:'TAP TO START'});
-  await page.waitForFunction(()=>!!document.querySelector('button[aria-label="トップ画面へ進む"]'),{timeout:40000});
-  await down({aria:'トップ画面へ進む'});
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
   // ログインボーナス・お知らせなど、HOMEに重なるものを閉じる
   // ★押すのは「重なりの中のボタン」だけにする。本文で探すとHOMEのギフトなどを

@@ -15,6 +15,7 @@
 //     音の展開(生きている AudioBuffer の MB と buffer 区画)・部品・画像の枚数(<img> と JS が握る new Image)
 // 通信は全部止める(本物の Supabase へ書かない)。保存データ(mh_*)は測るブラウザの中だけ
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.join(__dirname, '..', 'boot', 'quiet-boot-seed'));
 const REPO = path.resolve(__dirname, '..', '..');
@@ -246,7 +247,7 @@ const screenOf = () => {
 
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000, force: true });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
   await page.waitForTimeout(2500); await closeOverlays();
   if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });

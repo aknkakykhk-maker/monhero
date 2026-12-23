@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 社長が本番の iPhone で「ノーツの色」の4つ並びが「標準|パステ|ネオン|見分け」と切れているのを見つけた。
 // 4つ並びで長い名前は 2×2 に並べる決まり(29-rhythm-screens.jsx の segments)にしたので、
 // オプションの全部のタブ・全部の組を開いて、字が箱からはみ出している選択肢が1つも無いことを確かめる。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 let failed = 0;
@@ -27,7 +28,7 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? 'OK' : 'NG'}: ${
     await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 90000 });
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), undefined, { timeout: 40000 });
     for (let i = 0; i < 8; i++) { if (!(await clickText('受け取る|閉じる|OK|スキップ'))) break; await page.waitForTimeout(300); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

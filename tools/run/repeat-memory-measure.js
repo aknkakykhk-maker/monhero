@@ -26,6 +26,7 @@
 //     JS が握っている new Image() の数
 // 合格・不合格の検査ではなく、数字を出す道具。通信は全部差し替える(本物へ書かない)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -395,7 +396,7 @@ const infra = async (browser) => {
 
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000, force: true });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
   await page.waitForTimeout(2500); await closeAll();
   if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
@@ -431,7 +432,7 @@ const infra = async (browser) => {
     await seedPage(pageB); await pageB.addInitScript(() => { localStorage.setItem('mh_breeder_name', JSON.stringify('相手ブリーダー')); }); await pageB.addInitScript(eventStorySeed()); await pageB.addInitScript(FAKE_WS); await stubNet(pageB);
     await pageB.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded', timeout: 90000 });
     await pageB.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000, force: true });
-    await pageB.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(pageB, { timeout: 30000 });
     await pageB.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     await pageB.waitForTimeout(2500);
     await keepClosing(page); await keepClosing(pageB);

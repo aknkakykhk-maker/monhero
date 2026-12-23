@@ -16,6 +16,7 @@
 //   ・ホームで見回り(1分おき)をまたいで待っても、お知らせ系の会話が1つも流れない
 //   ・開催中のイベントの会話は流れてよい(いまの話なので)。ここでは数えない
 //   ・例外が出ない
+const { passTitle } = require('./pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -54,7 +55,7 @@ const NEWS_IDS = /^(tactics_intro|kiki_intro|momosuke_intro|beat_point_always_.*
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000, force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForTimeout(2000);
     const clickText = async (re) => page.evaluate((s) => {
       const rx = new RegExp(s);

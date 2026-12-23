@@ -8,6 +8,7 @@
 //
 // 見るもの: 画面を開いたあとに、ほかの画面が「EXPERT まで開いた・5勝・ドラに勝った」を書く → NORMAL で1回勝つ →
 //   解放は EXPERT まで残り、記録は 6勝・ドラの勝ちの印・HARD の勝ち数が残る
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = Number(process.env.CARD_PORT) || 8993;
@@ -47,7 +48,7 @@ const serve = () => new Promise((resolve) => {
   });
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 8; i++) { const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (!(await btn.count()) || !(await btn.isVisible().catch(() => false))) break; await btn.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
   await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');

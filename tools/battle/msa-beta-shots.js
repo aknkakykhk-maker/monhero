@@ -4,6 +4,7 @@
 //   VIDEO_OUT=<出力.mp4|.webm> node tools/battle/msa-beta-shots.js  … 動画(準備で設定を選ぶ所から観戦の途中まで・音なし・ffmpeg で起動の分を切る)
 // 撮影のブラウザの中だけで助手のマスモンを用意して開く(本物の保存には触れない)
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -64,8 +65,8 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     for (let i = 0; i < 8; i++) {
       const closed = await clickText('受け取|閉じる|あとで|スキップ');

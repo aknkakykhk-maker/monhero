@@ -22,6 +22,7 @@
 //   (縦の離れ = 着く位置のずれ、横の離れ = 押した点と粒の真ん中のずれ)
 // 判定の窓・スコア・譜面には何も触らない(見るだけ・ロボット用のブラウザの中だけ)。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path');
 const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));
 
@@ -182,7 +183,7 @@ const playOne=async(browser,songIds,chart,height,mode)=>{
     await page.goto(PAGE_URL,{waitUntil:'load',timeout:90000});
     await page.waitForFunction(()=>document.body&&document.body.innerText.includes('TAP TO START'),undefined,{timeout:90000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),undefined,{timeout:40000});
     for(let i=0;i<8;i++){if(!(await clickText('受け取る|閉じる|OK|スキップ')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

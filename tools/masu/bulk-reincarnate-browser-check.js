@@ -9,6 +9,7 @@
 //   ④ 「転生する」を素早く2回押しても、選んだ子が選んだ回数だけ転生し、ダイヤは合計ぶんだけ減る。選ばなかった子は変わらない
 //   ⑤ 1体あたりの回数(−/＋)と「最大」(2026-10-18)。確認の窓に子ごとの回数と、合計の回数での得られる物・失う物が出る
 //   計算が1体ずつと同じかは bulk-reincarnate-check.js
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8958;
 let failed = 0;
@@ -44,7 +45,7 @@ const GOLD = 100000000;
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     const dismiss = async () => { for (let i = 0; i < 14; i++) {
       const did = await page.evaluate(() => { const inOverlay = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.position === 'fixed' || (s.position === 'absolute' && Number(s.zIndex) >= 40)) return true; } return false; };

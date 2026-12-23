@@ -11,6 +11,7 @@
 //   ② 解放なしの人には、あつが一度も出ない(名前・顔の列・セリフのどこにも)。差し替えの行が出る
 //   ③ 解放ありの人には、あつのセリフが出て、差し替えの行は出ない
 //   ④ 再生しても保存は何も変わらない(デバッグの一覧は見ただけにしない)・実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -62,7 +63,7 @@ const STORIES = [
       }, [(fs.readFileSync(path.join(ROOT, 'monster-hero/src/game-system.jsx'), 'utf8').match(/const RHYTHM_EVENT_STORY_KEY = '([^']+)'/) || [])[1], atsu === 'with']);
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 8; i++) {
         // 個人杯のお話(card_cup_2026_10_31)は飛ばさない。飛ばすと「見た」になり、あつに会ったことになって「解放なし」が確かめられない。

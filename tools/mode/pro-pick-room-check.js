@@ -9,6 +9,7 @@
 //   ② 下の詳しいパネルで「枠に入れる」のボタンが押せる(画面に収まっている)
 //   ③ ページが横にはみ出さない・実行時エラーが無い
 //   ④ 詳しいパネルをたたむと一覧が広がり、「枠に入れる」は残る
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 8931;
@@ -40,7 +41,7 @@ const SIZES = [[390, 844, 3], [390, 740, 2.5], [390, 667, 2], [320, 568, 2]];
       });
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i += 1) {
         const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

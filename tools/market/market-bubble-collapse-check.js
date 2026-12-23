@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //      (固まりを見張る診断の mh_crash_watch_v1 は操作と関係なく時間で書き直すので比べない)
 //
 // 実行: node tools/market/market-bubble-collapse-check.js(配信は tools/serve.py を :8899 で)
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const { chromium } = require('playwright');
 const { createFakeSupabase } = require(path.join(__dirname, '..', 'playbot', 'lib', 'fake-supabase.js'));
@@ -48,7 +49,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')); b?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b?.click(); });
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     for (let i = 0; i < 12; i++) { if (!(await click(/^(確認|受け取る|閉じる|OK|スキップ|あとで)$/))) break; await page.waitForTimeout(500); }
   };

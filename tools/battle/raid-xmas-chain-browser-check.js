@@ -4,6 +4,7 @@
 //   ② オートで進めると段が動き、札の段と倍率がそろう
 //   ③ 降参すると、与ダメージがデバッグのイベントid(raid_xmas_debug)で1回だけ届き、ほかの表へ書かない
 //   ④ 実行時エラー・横のはみ出しが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -86,7 +87,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /閉じる|あとで|OK/ }).first();

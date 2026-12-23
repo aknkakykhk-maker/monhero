@@ -4,6 +4,7 @@
 // 【撮る物】 wpn-drop(武器の落とし物)・gear-slots / gear-sub / wpn-up(装備の画面)・forge(鍛冶)・tech-wpn(技セットの窓)
 //   古い案内は見たことにする。武器・持ち物・熟練の進化(wup)は撮るブラウザの中だけで置く。本物の Supabase へは送らない(通信は止める)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), http = require('http'), fs = require('fs'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -57,7 +58,7 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
       const closeOverlays = () => closeOverlaysOf(page);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
       for (let i = 0; i < 8; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await page.waitForTimeout(300); }
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click() || document.querySelector('button[aria-label="モンヒロビート"]')?.click());

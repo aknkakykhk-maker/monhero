@@ -4,6 +4,7 @@
 // --done N … 第N話までクリアした保存で始める / --look … 修行の場・もう一度・まだの話・章の終わりの止め絵
 // 既定は、次の話へ進む → 戦い(すぐ勝つ)→ 結果 → 色と音が戻る → 次の場所。保存は撮るブラウザの中だけ
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
 const ROOT = process.env.BQ_ROOT || path.resolve(__dirname, '..', '..');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
@@ -42,7 +43,7 @@ const INIT = (o) => {
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
     for (let i = 0; i < 8; i++) { if (!(await txt('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

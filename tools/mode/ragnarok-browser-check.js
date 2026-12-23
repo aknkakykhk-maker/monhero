@@ -7,6 +7,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //
 // このサンドボックスはTailwindのCDNへ出られないため、見た目(px)は再現できない。
 // ここで見るのは「操作できるか」「出る中身が正しいか」だけで、実機確認の代わりにはならない。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const path = require('path');
 // イベントの「閉幕とお礼」は終了の時刻に自動で流れる。既読にしておかないと会話で止まる
@@ -41,7 +42,7 @@ const openDifficultySelect = async (page, extremeClears) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await tap({ text: 'TAP TO START' });
   await page.waitForTimeout(2200);
-  await tap({ aria: 'トップ画面へ進む' });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2200);
   for (let i = 0; i < 40; i++) {
     const closed = await page.evaluate(() => {

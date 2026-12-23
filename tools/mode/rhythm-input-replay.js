@@ -19,6 +19,7 @@
 //     その数msで「付いた」⇔「空押し+MISS」が入れ替わることがある。違いが出たら dt を見て、端の1件だけなら作りの差ではない
 //   ・ほかの Chromium(検査など)と同時に回すと処理が詰まって指が遅れることがある。1本ずつ回す
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 9204;
@@ -142,7 +143,7 @@ if (require.main !== module) { module.exports = { readRecord, songStartAt, occur
     const clickText = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button,summary')].find((x) => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForTimeout(2000);
     for (let i = 0, q = 0; i < 80 && q < 6; i++) { if (await clickText('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|次へ)$')) { q = 0; await page.waitForTimeout(300); } else { q++; await page.waitForTimeout(400); } }
     await page.evaluate(() => document.querySelector('button[aria-label="設定"]')?.click()); await page.waitForTimeout(900);

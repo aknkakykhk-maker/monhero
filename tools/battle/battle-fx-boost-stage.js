@@ -2,6 +2,7 @@
 //   openBoostBattle … プロモードの戦いまで進めた本物の画面。setup で使う子・技・敵のライフを差し替え、fire で1ターン打つ
 //   ★差し替えるのは、この検査用のブラウザの中だけ。ゲームのファイル・保存・通信には触れない(Supabase は空の返事)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const { serve, loadPlaywright } = require('./lib/tactics-battle-page');
 const { pickProParty } = require('./lib/pro-party-pick');
@@ -47,7 +48,7 @@ async function openBoostBattle({ port, boost = true, viewport = { width: 390, he
   try {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     await page.waitForTimeout(400);
     await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click');

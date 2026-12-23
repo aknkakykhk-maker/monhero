@@ -3,6 +3,7 @@
 //   指で上から下まで送れる・見えるボタンが全部押せる(画面の外・札の下に隠れない)・戻れる を確かめる。
 //   node tools/mode/beat-quest-orient-check.js [--out <dir>] [--cases 390x844,844x390,390x844r] [--only 地図,装備,戦い] [--scale 1]   末尾の r が、縦横ボタンで回した横
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const OUT = opt('--out', ''), CASES = opt('--cases', '390x844,320x568,844x390,568x320,390x844r,320x568r').split(','), PORT = 9950 + Math.floor(Math.random() * 40);
@@ -75,7 +76,7 @@ let ng = 0; const lines = {};
         }
       };
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
-      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await passTitle(page, { timeout: 30000 });
       await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
       for (let i = 0; i < 8; i++) { if (!(await txt('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await wait(250); }
       await cl('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await cl('[data-rhythm-mode-hub]'); await wait(1200); await cl('[data-rhythm-hub-intro-ok]'); await wait(300); await cl('[data-rhythm-hub-quest]');

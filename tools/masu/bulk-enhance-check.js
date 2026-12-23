@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // マスモンの「まとめて強化」が正しく動くかを実ブラウザで確認する。
 //
@@ -62,8 +63,8 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 30000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 30000 });
-  await pointerDown({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 30000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
 
   const click = (text) => page.evaluate((t) => {

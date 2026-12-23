@@ -8,6 +8,7 @@
 // 地上のノーツが続くあいだ空中の文字が残っていた(直す前: Sheriruth HELL 最長2.6秒・Grievous Lady HELL 最長4.7秒)。
 // デバッグの試作の枠から HELL の2曲を流し、何も押さずに(全部 MISS)、最後の空中の判定から 450ms+250ms を過ぎても
 // 空中の文字が出ていたら NG。
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9061;
 const {loadSongCharts}=require('./load-song-charts');
@@ -30,7 +31,7 @@ const SECONDS=Number(process.argv[2]||30);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForTimeout(2000);
     for(let i=0,q=0;i<80&&q<6;i++){if(await clickText('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|次へ)$')){q=0;await page.waitForTimeout(300);}else{q++;await page.waitForTimeout(400);}}
     await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());await page.waitForTimeout(900);

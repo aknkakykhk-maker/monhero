@@ -5,6 +5,7 @@
 //   ② 裏で眠っていて合図が届かなかったときも、戻ったときに気づく。1つだけで遊んでいるときは出ない
 //   ③ 連携が外れたら HOME で1回だけ知らせる。ほかの画面が先に鍵を取り直していたときは、外れた扱いにしない
 require('../shared-serve');
+const { passTitle, waitTitle } = require('./pass-boot');
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { eventStorySeed } = require('./quiet-boot-seed');
@@ -32,8 +33,8 @@ const mon = { id: 'm1', baseId: 'Mocchi', name: 'モッチー', bondXp: 100, col
     const page = await context.newPage();
     await page.goto(process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') === true && window.__APP('bootPhase') === 'GAME', null, { timeout: 60000 });
     await page.waitForTimeout(1500);
     await page.evaluate(() => window.__APP('setLoginBonusPopup(null);setDailyMasuAdvice(null);setUpdateGuideQueue([])'));

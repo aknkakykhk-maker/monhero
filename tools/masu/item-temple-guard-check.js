@@ -4,6 +4,7 @@
 //   ① 計算: チケットは上限に届く枚数まで / 合体の端数 / リセットで戻る数 / お布施の近道が1周ずつの計算と同じ
 //   ② 本物のゲーム: チケット・お布施・転生・合体・アイテム・交換所・個人杯
 require('../shared-serve');
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { chromium } = require('playwright');
 const { loadDyeModule } = require('../harness');
@@ -65,8 +66,8 @@ console.log('① 計算');
     const page = await context.newPage();
     await page.goto(process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') === true && window.__APP('bootPhase') === 'GAME', null, { timeout: 60000 });
     await page.waitForTimeout(1500);
     const run = async (code) => { await page.evaluate((c) => { window.__APP(`setLoginBonusPopup(null);setDailyMasuAdvice(null);setUpdateGuideQueue([]);${c}`); }, code); await page.waitForTimeout(450); };

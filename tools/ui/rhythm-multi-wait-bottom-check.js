@@ -9,6 +9,7 @@
 //   ① 下の欄を中で送りきったとき、「ルームを出る」が画面(アプリの枠)の中に入る
 //   ② 助手(CPU)の名前は1行で、札の幅からはみ出さない(「助手」の札は名前の上の行)
 // 実際のブラウザで、Realtime を作り物にして部屋を作り、助手を3人呼んで確かめる
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -39,7 +40,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 12; i++) { const hit = await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim())); if (x) { x.click(); return true; } return false; }); if (!hit) break; await page.waitForTimeout(300); }
       // 更新履歴などの窓が少し遅れて開くので、閉じては押すを入れるまで繰り返す。上の「本オープン記念」の札ではなく HOME の入口(「音ゲー」)を押す(2026-11-22)
