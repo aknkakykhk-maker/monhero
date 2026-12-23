@@ -9,7 +9,8 @@
 //
 // 見るもの(機種 SE 375×667 / 14 390×844 安全域つき / 小さい 320×568 × 縦・横・🔄横90°・🔄横270°):
 //   ① どの画面でも「戻る」と「保存」の真ん中を押すと届き、「戻る」は状態表示・ホームバーの下に入っていない
-//   ② 最初の画面の8つの石・「−」「＋」・数字・「詳しい設定」が全部届き、44px 以上ある
+//   ② 最初の画面の8つの石・「−」「＋」・数字・「詳しい設定」が全部届き、44px 以上ある。判定ラインを下端・上端まで動かしても届く
+//   ②-2 棚では「最初の設定に戻す」も届き、上下の帯の上に中身が出てこない(今までの形の rhythm-options-reach-check.js と同じ見方)
 //   ③ 棚の行はいちばん下まで送れて、下のボタンに隠れない。いまの項目が1つも欠けない(「そのほか」の棚が空)
 //   ④ 「＋」は、押すと1つ・押し続けると速く変わる。前の名前(レーンカバー・ノーツサイズ)でも探せる
 //   ④-2 細かい板を開いても、見本の叩く線が板に隠れない
@@ -106,6 +107,12 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
         return out;
       }, { list, min, sf: safe, rot: view.rot });
       const BACK = [['戻る', 'main[data-rbto] .rbto-back'], ['保存', '[data-rhythm-options-save]']];
+      // 棚の画面は「最初の設定に戻す」も。上下の帯の上を細かく押して、送る中身が1か所も出てこないかも見る(今までの形の rhythm-options-reach-check.js の①②と同じ見方)
+      const SHELF = [...BACK, ['最初の設定に戻す', '[data-rhythm-options-actions] .rbto-more']];
+      const bands = () => page.evaluate(() => { const out = [], m = document.querySelector('main[data-rbto]');
+        for (const [name, el] of [['見出しの帯', m.querySelector(':scope>header')], ['下のボタンの帯', m.querySelector('[data-rhythm-options-actions]')]]) { const q = el.getBoundingClientRect(); let bad = '';
+          for (let i = 1; i < 12 && !bad; i++) for (let j = 1; j < 5 && !bad; j++) { const e = document.elementFromPoint(q.left + (q.width * i) / 12, q.top + (q.height * j) / 5); if (e && e.closest('[data-rhythm-options-scroll]')) bad = `${name}: 中身が出ている(${e.tagName}.${String(e.className).slice(0, 40)})`; }
+          if (bad) out.push(bad); } return out; });
       const click = (sel) => page.evaluate((s) => { const b = document.querySelector(s); if (b) b.click(); return !!b; }, sel);
       const value = () => page.evaluate(() => document.querySelector('.rbto-value').textContent);
       // ② 最初の画面
@@ -134,6 +141,13 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
         await click('main[data-rbto] .rbto-back'); await wait(120);
         check(`[${tag}・細かい板 ${id}] 戻るで板だけ閉じる`, await page.evaluate(() => !document.querySelector('.rbto-sheet') && document.querySelector('main[data-rbto]')?.getAttribute('data-rbto') === 'top'));
       }
+      // 判定ラインの高さを端まで動かしても、最初の画面の全部が押せる(今までの形で、線を動かしたあとに「戻る」がかぶった・台帳 r1119-147)
+      await click('[data-rbto-stone="line"]'); await wait(120);
+      for (const [dir, sel] of [['下端', '[data-rbto-minus]'], ['上端', '[data-rbto-plus]']]) {
+        for (let i = 0; i < 6 && !(await page.evaluate((x) => document.querySelector(x).disabled, sel)); i++) await press(sel, 1600);
+        const end = await page.evaluate((x) => document.querySelector(x).disabled, sel), out = await reach([...BACK, ...stones.map((id) => [`石 ${id}`, `[data-rbto-stone="${id}"]`]), ['詳しい設定', '[data-rbto-more]']]);
+        check(`[${tag}] 判定ラインを${dir}まで動かしても、全部押せる`, end && out.length === 0, `${end ? '' : `端まで動かない(${await value()}) `}${out.join(' / ')}`);
+      }
       // 「大きく見る」から戻ると、選んでいた石のまま・見本もまた流れる(2026-12-22)
       await click('[data-rbto-stone="size"]'); await click('[data-rhythm-option-preview-open]'); await wait(1600);
       const big = await page.evaluate(() => ({ opt: !!document.querySelector('main[data-rbto]'), n: document.querySelectorAll('[data-rhythm-tap-test]').length }));
@@ -144,7 +158,7 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
       await click('[data-rbto-more]'); await wait(200);
       const shelfIds = await page.evaluate(() => [...document.querySelectorAll('[data-rbto-shelf]')].map((b) => b.dataset.rbtoShelf));
       check(`[${tag}] 棚に入っていない項目が無い`, shelfIds.length >= 7 && !shelfIds.includes('other'), shelfIds.join(','));
-      const back1 = await reach(BACK); check(`[${tag}・詳しい設定] 戻る・保存が押せる`, back1.length === 0, back1.join(' / ')); await shot('棚');
+      const back1 = [...await reach(SHELF), ...await bands()]; check(`[${tag}・詳しい設定] 戻る・保存・最初の設定に戻すが押せる`, back1.length === 0, back1.join(' / ')); await shot('棚');
       let rows = 0;
       for (const id of shelfIds) {
         await click(`[data-rbto-shelf="${id}"]`); await wait(160);
@@ -153,7 +167,7 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
         for (const pos of ['上', '下']) {
           const last = await page.evaluate((p) => { const s = document.querySelector('[data-rhythm-options-scroll]'); s.scrollTop = p === '下' ? s.scrollHeight : 0; const li = [...document.querySelectorAll('[data-rbto-row]')].pop(), q = li.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!(t && li.contains(t)); }, pos);
           if (pos === '下') check(`[${tag}・${id}] いちばん下の行まで送れる`, last);
-          const out = await reach(BACK); check(`[${tag}・${id}・${pos}] 戻る・保存が押せる`, out.length === 0, out.join(' / '));
+          const out = [...await reach(SHELF), ...await bands()]; check(`[${tag}・${id}・${pos}] 戻る・保存・最初の設定に戻すが押せる`, out.length === 0, out.join(' / '));
         }
         if (id === 'judge') await shot('棚の中');
         await click('main[data-rbto] .rbto-back'); await wait(120);
