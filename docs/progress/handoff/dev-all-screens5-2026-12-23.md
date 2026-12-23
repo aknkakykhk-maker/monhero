@@ -95,7 +95,7 @@
 
 ### 触るファイルと関数
 
-- 公開の枝 `claude/big-update-release-20261224`(PR なし・印は切)。束3まで・ボタンの音・モンサク e77c2bff・ヘルプ 47e023c7・起動の音・検査の直し・見た目の折れの直し(42-refresh-b.jsx / 42-refresh-h.jsx)入り
+- 公開の枝 `claude/big-update-release-20261224`(c21da497a・PR なし・印は切。全体の検査は 7064259b が最後で、その後の分は回していない。big-update-release-check は、ボタンの音だけが入った形なので束4の後まで落ちるのが正しい)。束3まで・ボタンの音・モンサク 89b24e65・ヘルプ 47e023c7・起動の音・検査の直し・見た目の折れの直し(42-refresh-b.jsx / 42-refresh-h.jsx)入り
 - 印を入れた検査用の枝 `claude/big-update-flagon-check`(マージしない)。上に束4+ビート 99aeae7a を重ね、印9つ入り
 - 社長に見せる一覧を作る道具 `docs/progress/big-update-release/sheet.py`(使い方は頭に)。画面と台帳の番号の対応もこの中
 - 作り方 `docs/progress/big-update-release/RELEASE-STEPS.md`・当日 `RELEASE-DAY.md`・お知らせを貼る道具 `paste.js`(枝 claude/news-draft-20261223)
@@ -137,12 +137,18 @@
 | モデルくん | kenshi-mocchi・dye-edge・dye-v2・dye-recolor-worker・eiki/mia/mocchi/plant/undine/yaobikuni/upcoming の dye-mask。わざと染めない目を塗り残しに数える検査の側の穴(dye-recolor-worker だけ見分け中)。#10648 の上に1本の PR で 21:00、遅くとも 24:00 | 印の PR より前に要る |
 | タクジョウくん4 | card-battle・card-pack-stone は #10652 で直し済み(どちらも検査の側)。card-pack-fx も直し、ほかのカードの検査も印入りで全部回し中(#10652 の上に別の PR・共通の部品 tools/boot/refresh-closed-route.js) | 24:00 まで |
 | オンガクくん3 | bgm-check | #10650 で直し済み |
-| まとめ役 | landscape-screens・transcend-debug・auto-enhance・page-zoom-guard は直し済み。fusion-animation は @@FUSION@@ | |
+| まとめ役 | landscape-screens・transcend-debug・auto-enhance・page-zoom-guard は直し済み。fusion-animation も直し済み(5本とも印の切・入の両方で通った)。撮り比べと同時に回した時に1度だけ、儀式が控えの形(data-ready=plain)に落ちた。単独では2回とも出ず、原因は不明 | |
 | 公開の PR で | monsuc-aid2-check の1行の向き(RELEASE-STEPS の4) | |
 
 page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた(原因は不明。重くして5回くり返しても出ず)。
 
-**撮り比べ**: 単独でも1回目 13分+撮り直し約11分で、上限の20分を超える(印9つ入りで違い89画面)。画面を減らさず、大きさか画面の組で分けて回す形が要る。@@VC@@
+**撮り比べ**: 単独でも1回目 13分+撮り直し約11分で、上限の20分を超える(印9つ入りで違い89画面)。画面を減らさず、大きさか画面の組で分けて回す形が要る。印9つ入り bdb253f3 の結果(17:16): 違い89画面・撮れなかった12・更新履歴の崩れ44・切り欠き1・1458秒
+  - 写真の一覧: before-after-1223/(01〜06 が番号の無い12画面。社長の OK を窓口に頼んだ)。違いの割合は同じ場所の rates.json。番号の対応は sheet.py の OK の表。battle-play と life-profile は一覧に出ていない(違いが無いか、rates.json で確かめる)
+  - 撮れなかった12 = モンヒロビートの結果3種類 × 4つの大きさ。本当に出るかをマトメくんが確かめ中
+  - 更新履歴の崩れ44 = tools/browser/changelog-fit.js が前の窓を探している。シラセくん4が直す(24:00)
+  - 切り欠き1 = 曲えらび(版がある曲・🔄横)の「-Another-」。マトメくんが直す(24:00)
+  - 時間が上限を超える。だれにも頼んでいないので、次のまとめ役が決める(案: tools/ci/parts.js の仕組みで大きさごとに分ける)
+  - 控えの maxRate は、最後の版で撮り直した割合から付ける(緩すぎても落ちる)
 - 注意: 控え(visual-intended.json)は、main の控えに同じ ok 番号があると効かない(tools/browser/visual-intended.js の effective)。#10647 も控えを足している。公開の PR で使う番号が main の控えに残っていないかを先に見る
 
 **重さ**(今夜 24:00 に1枚の表にして窓口へ。条件は「いまの本番以下」)
