@@ -143,10 +143,10 @@ const RbtoLive = React.memo(({ settings, entries, breederName, width, height, sc
 
 // 選んでいた石。「実際の画面で合わせる」「大きく見る」で別の画面へ行って戻った時だけ、同じ石から続ける(「戻る」で閉じたら最初の石へ)
 const RBTO_KEEP = { pick: 'speed' };
-const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive }) => {
+const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive, openPick = '' }) => {
   ensureRefreshBeatCss();
   const rootRef = useRef(null), listRef = useRef(null);
-  const [pick, setPickNow] = useState(RBTO_KEEP.pick), setPick = (id) => { RBTO_KEEP.pick = id; setPickNow(id); }, [page, setPage] = useState('top'), [sheet, setSheet] = useState(false);
+  const [pick, setPickNow] = useState(() => { if (openPick) RBTO_KEEP.pick = openPick; return RBTO_KEEP.pick; }), setPick = (id) => { RBTO_KEEP.pick = id; setPickNow(id); }, [page, setPage] = useState('top'), [sheet, setSheet] = useState(!!openPick); // openPick … タイミング合わせから戻った時に、「○ms にしました」の知らせがある板を開いておく
   const [openRow, setOpenRow] = useState(''), [helpRow, setHelpRow] = useState(''), [query, setQuery] = useState(''), [changedOnly, setChangedOnly] = useState(false);
   // 数の幅・刻みは、いまの行から1回だけ受け取る(数字をここへ書き写さない)
   const [steps] = useState(() => { collectRows(); return { ...rowSink.step }; });

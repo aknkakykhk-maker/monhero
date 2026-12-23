@@ -10,6 +10,7 @@
 //   ③ 「イベント」タブに札が並び、開催中が上・開催予定が下
 //   ④ まだ開いていない札に「NEW」が付き、イベントタブの印の数と必ず合う。札を開いたらその札の「NEW」が消え、印が1つ減る(開き直しても)。
 //      タブを見ただけでは消えない(2026-11-27 r1126-068 社長「イベントにびっくりついてるけどどれかわからない」)
+// 新しいお知らせの画面(公開の印 homeRefresh)は札の作りが違う(題は折り返してよい・開く所は summary でなくボタン)。同じ事を [data-news-board] の時の見方で見る
 //   ⑤ 札の題は1行。期間のある札は期間と残り(「あと◯日」「開幕まであと◯分」)を出す。開催中は終わりが近い順(r1126-068)
 //   姿勢: 縦 390×844 / 横 844×390 / 小さい横 568×320 / 切り欠きあり(縦の上47・横の左右47)
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -65,7 +66,9 @@ const POSTURES = [
       ok(`[${name}] ① タブの高さ44px以上`, tabs.every(t => t.h >= 44), tabs.map(t => Math.round(t.h)).join(','));
       ok(`[${name}] ① タブの文字が切れていない`, tabs.every(t => !t.clipped));
       ok(`[${name}] ① タブが画面と切り欠きの内側`, tabs.every(t => t.left >= inset.left - 0.5 && t.right <= w - inset.right + 0.5 && t.top >= inset.top - 0.5 && t.bottom <= h - inset.bottom + 0.5));
-      const top = await page.evaluate(() => { const list = document.querySelector('[data-changelog-list]'); const first = list?.firstElementChild;
+      const top = await page.evaluate(() => { const list = document.querySelector('[data-changelog-list]'); const board = list?.querySelector('[data-news-board]'), sec = board?.querySelector(':scope > section');
+        // 新しい画面の一番上は、日付ごとのまとまりか、その上に集めた「新しいお知らせ」
+        const first = board ? (sec?.matches('[data-news-fresh]') ? sec.nextElementSibling : sec)?.firstElementChild : list?.firstElementChild;
         return { pinned: list ? list.querySelectorAll('[data-changelog-pinned]').length : -1, first: first ? (first.matches('h4[data-changelog-day]') ? 'day' : first.tagName) : '' }; });
       ok(`[${name}] ② 更新情報タブに札が出ない`, top.pinned === 0, `${top.pinned}件`);
       ok(`[${name}] ② 更新情報タブの一番上は日付ごとの更新内容`, top.first === 'day', top.first);
@@ -74,7 +77,7 @@ const POSTURES = [
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-1-update.png`) });
       await page.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')][1].click());
       await page.waitForTimeout(400);
-      const ev = await page.evaluate(() => [...document.querySelectorAll('[data-changelog-list] [data-changelog-pinned-badge]')].map(b => b.textContent.trim()));
+      const ev = await page.evaluate(() => [...document.querySelectorAll('[data-changelog-list] [data-changelog-pinned-badge],[data-changelog-list] [data-news-board="event"] [data-changelog-pinned] .mhn-words > .mhn-meta:first-child')].map(b => b.textContent.trim()));
       const firstUpcoming = ev.findIndex(t => /開催予定/.test(t));
       const lastLive = ev.map(t => /開催中/.test(t)).lastIndexOf(true);
       const empty = await page.evaluate(() => !!document.querySelector('[data-changelog-event-empty]'));
@@ -85,8 +88,8 @@ const POSTURES = [
         const tab = [...document.querySelectorAll('.mh-changelog-tabs button')][1]?.querySelector('[data-changelog-event-unread]');
         return { tabCount: tab ? Number(tab.getAttribute('data-changelog-event-unread')) : 0, tabText: tab ? tab.textContent.trim() : '',
           list: [...document.querySelectorAll('[data-changelog-list] [data-changelog-pinned]')].map(d => {
-            const t = d.querySelector('[data-changelog-pinned-title]');
-            return { title: t?.textContent.trim() || '', oneLine: t ? t.scrollHeight <= t.clientHeight + 2 && getComputedStyle(t).whiteSpace === 'nowrap' : false,
+            const board = !!d.closest('[data-news-board]'), t = d.querySelector(board ? '.mhn-words > b' : '[data-changelog-pinned-title]');
+            return { title: t?.textContent.trim() || '', oneLine: t ? t.scrollHeight <= t.clientHeight + 2 && (board ? t.scrollWidth <= t.clientWidth + 1 : getComputedStyle(t).whiteSpace === 'nowrap') : false,
               isNew: d.getAttribute('data-changelog-event-new') === '1', mark: !!d.querySelector('[data-changelog-event-new-mark]'),
               period: d.querySelector('[data-changelog-event-period]')?.textContent.trim() || '', remain: d.querySelector('[data-changelog-event-remain]')?.textContent.trim() || '',
               banner: !!d.querySelector('[data-changelog-pinned-banner]') };
@@ -98,13 +101,13 @@ const POSTURES = [
         console.log(`  [${name}] 札: ${c0.list.map(x => `${x.isNew ? '[NEW]' : ''}${x.title}｜${x.period}｜${x.remain}`).join(' / ')}`);
         ok(`[${name}] ④ タブの印の数と札の「NEW」の数が合う`, c0.tabCount === marks && (marks === 0 || c0.tabText === String(marks)), `タブ${c0.tabCount}・札${marks}`);
         ok(`[${name}] ④ まだ開いていない札があるときはイベントタブに印`, hadBadge === (marks > 0));
-        ok(`[${name}] ⑤ 札の題は1行`, c0.list.every(x => x.oneLine), c0.list.filter(x => !x.oneLine).map(x => x.title).join(' / '));
+        ok(`[${name}] ⑤ 札の題は1行(新しい画面では、切れずに全部出る)`, c0.list.every(x => x.oneLine), c0.list.filter(x => !x.oneLine).map(x => x.title).join(' / '));
         ok(`[${name}] ⑤ 題に「がはじまりました」「を開催します」を出さない`, c0.list.every(x => !/(はじまりました|始まりました|開催します)/.test(x.title)));
         ok(`[${name}] ⑤ 期間の書式「11/28(土) 10:00 〜 12/31(木) 3:59」`, c0.list.every(x => !x.period || /^\d{1,2}\/\d{1,2}\(.\) \d{1,2}:\d{2} 〜 \d{1,2}\/\d{1,2}\(.\) \d{1,2}:\d{2}$/.test(x.period)));
         ok(`[${name}] ⑤ 残りは「あと◯日/時間/分」「開幕まであと◯…」`, c0.list.every(x => !x.remain || /^(開幕まで)?あと\d+(日|時間|分)$/.test(x.remain)));
         // 1枚目を開く → その札の NEW が消え、タブの数が1つ減る
         if (c0.list[0]?.isNew) {
-          await page.evaluate(() => { const s = document.querySelector('[data-changelog-list] [data-changelog-pinned] summary'); s && s.click(); });
+          await page.evaluate(() => { const s = document.querySelector('[data-changelog-list] [data-changelog-pinned] summary,[data-changelog-list] [data-news-board] [data-changelog-pinned] [data-changelog-toggle]'); s && s.click(); });
           await page.waitForTimeout(400);
           const c1 = await cards();
           ok(`[${name}] ④ 札を開いたらその札の「NEW」が消え、タブの数が1つ減る`, !c1.list[0].isNew && c1.tabCount === c0.tabCount - 1 && c1.list.filter(x => x.mark).length === c1.tabCount, `${c0.tabCount}→${c1.tabCount}`);

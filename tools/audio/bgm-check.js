@@ -130,6 +130,19 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await page.waitForFunction(() => document.getElementById('root') && document.getElementById('root').children.length > 0, { timeout: 60000 });
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 30000 }).catch(() => {});
   const startBtn = page.getByRole('button', { name: 'TAP TO START' });
+  // 起動の扉(21-boot-door.jsx)の形: 始める前でも「設定」を開ける。まだ音が切れている時でも、試聴が鳴ること(2026-12-23「読み込めませんでした」になっていた)
+  const door = await page.evaluate(() => typeof bootDoorOn === 'function' && bootDoorOn());
+  if (door) {
+    await page.locator('.bd-btn.is-set').click(); await page.waitForTimeout(600);
+    await clickByText(page, 'BGMアレンジ'); await page.waitForTimeout(800);
+    await page.locator('[data-bgm-scene="clear"]').click(); await page.locator('[data-bgm-track="ichika_home"]').click();
+    const heard = await page.waitForSelector('[data-bgm-trial-state="play"]', { timeout: 10000 }).then(() => true, () => false);
+    const rang = await page.evaluate((f) => window.__bgm.events.filter((e) => e.t === 'start' && e.url === f && e.ctxState === 'running').length, ICHIKA[0]);
+    check('扉の画面で、始める前に開いた設定でも、試聴が鳴る', heard && rang === 1, `鳴り始め ${rang}回`);
+    await closeDialog(page); await page.waitForTimeout(500);
+    for (let i = 0; i < 3 && await page.locator('.mh-title-dialog').count(); i++) { await closeOldDialog(page); await page.waitForTimeout(400); }
+    await page.evaluate(() => { window.__bgm.events.length = 0; });
+  }
   if (await startBtn.count()) await startBtn.click();
   await page.waitForTimeout(2500);
 
@@ -150,6 +163,37 @@ const clickByText = (page, text) => page.evaluate((t) => {
     title.map((e) => e.ctxState).join(',') || '—');
   check('BGMはループ再生になっている', title.length >= 1 && (chunked || title.every((e) => e.loop)), chunked ? '区切って鳴らす曲(輪は区切りの予約でつなぐ)' : '');
   check('HTMLAudioElementを1つも作っていない', (await page.evaluate(() => document.querySelectorAll('audio').length)) === 0);
+
+  const toHome = async () => {
+    // 初回はログインボーナス・助手えらびを通ってからHOMEへ着く。
+    // HOMEに着いたら、それ以上は触らない(案内を開いて別の画面へ行ってしまわないように)
+    for (let i = 0; i < 8; i++) {
+      const done = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('button')];
+        if (all.some((x) => /バトル/.test(x.textContent) && !/れんしゅう/.test(x.textContent))) return 'home';
+        const b = all.find((x) => x.textContent.includes('この助手にする'))
+          || all.find((x) => ['確認', '閉じる', 'OK'].includes(x.textContent.trim()));
+        if (b) { b.click(); return 'clicked'; }
+        return 'none';
+      });
+      await page.waitForTimeout(1500);
+      if (done !== 'clicked') break;
+    }
+  };
+  // 扉の形では、始めるとすぐ助手えらびか HOME へ着く(タイトルの画面を通らない)。タイトルの曲と設定は、HOME から「タイトルへ戻る」と出る扉の画面で見る
+  if (door) {
+    // はじめての人の案内(助手えらび)には設定が無いので、もう遊んでいる人として開き直す
+    const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require('../boot/quiet-boot-seed');
+    await page.addInitScript(() => { for (const [k, v] of [['mh_onboarded', true], ['mh_breeder_icon', 'Mocchi'], ['mh_tutorial_seen_v1', true], ['mh_battle_tutorial_seen_v1', true]]) if (localStorage.getItem(k) !== JSON.stringify(v)) localStorage.setItem(k, JSON.stringify(v)); });
+    await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
+    await page.reload({ waitUntil: 'load' }); await startBtn.waitFor({ timeout: 30000 }); await page.waitForTimeout(500); await startBtn.click(); await page.waitForTimeout(3500);
+    await toHome(); await page.waitForTimeout(1500);
+    await clickByText(page, '設定'); await page.waitForTimeout(800); await clickByText(page, 'タイトルへ戻る'); await page.waitForTimeout(800);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => /^(タイトルへ戻る|戻る|はい|OK)$/.test(x.textContent.trim())).pop(); if (b) b.click(); });
+    await page.waitForSelector('.bd-btn.is-set', { timeout: 10000 }).catch(() => {}); await page.waitForTimeout(2000);
+    const now = await page.evaluate(() => ((window.__mhAudioDiagnose && window.__mhAudioDiagnose().playing) || []).filter((p) => p.kind === 'bgm').map((p) => p.src));
+    check('タイトルへ戻ると、扉の画面でタイトルの曲だけが鳴る', now.length === 1 && now[0] === MONSTER_HERO_ALT, now.join(','));
+  }
 
   // --- ② いちか4曲とパンドラ専用曲のdecodeAudioDataが成功する ---
   //     BGMアレンジ画面を開き、5曲を順に試聴して本体の経路でデコードさせる
@@ -300,22 +344,9 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await page.waitForTimeout(800);
   const beforeScene = (await dump()).events.length;
   // タイトルを触るとゲームへ入る。ログインボーナスなどのダイアログは閉じて進む
-  await page.mouse.click(195, 500);
+  if (door) await page.getByRole('button', { name: 'TAP TO START' }).click(); else await page.mouse.click(195, 500);
   await page.waitForTimeout(3500);
-  // 初回はログインボーナス・助手えらびを通ってからHOMEへ着く。
-  // HOMEに着いたら、それ以上は触らない(案内を開いて別の画面へ行ってしまわないように)
-  for (let i = 0; i < 8; i++) {
-    const done = await page.evaluate(() => {
-      const all = [...document.querySelectorAll('button')];
-      if (all.some((x) => /バトル/.test(x.textContent) && !/れんしゅう/.test(x.textContent))) return 'home';
-      const b = all.find((x) => x.textContent.includes('この助手にする'))
-        || all.find((x) => ['確認', '閉じる', 'OK'].includes(x.textContent.trim()));
-      if (b) { b.click(); return 'clicked'; }
-      return 'none';
-    });
-    await page.waitForTimeout(1500);
-    if (done !== 'clicked') break;
-  }
+  await toHome();
   await page.waitForTimeout(2500);
   const scene = (await dump()).events.slice(beforeScene).filter((e) => e.t === 'start');
   check('アレンジで選んだ曲がHOMEで実際に鳴る', scene.some((e) => e.url === ICHIKA[0]),

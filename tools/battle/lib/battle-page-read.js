@@ -1,0 +1,31 @@
+// 戦いの画面を読む検査の共通部品。いまの画面と、新しいタクティクスの画面(71-tactics-clear.jsx・全画面の一新の印が入)のどちらでも同じように読む(2026-12-23)
+'use strict';
+// 「TURN 3/20」(いまの画面)・「ターン 3/20」(新しい画面)から、いまのターンを読む。無ければ null
+const TURN_RE = /(?:TURN|ターン) ?(\d+)\/\d+/;
+const turnOf = (text) => { const m = String(text).replace(/\s+/g, ' ').match(TURN_RE); return m ? Number(m[1]) : null; };
+// バトルの記録を開く。新しい画面では「調べる」の中にある
+const openBattleLog = async (page) => {
+  const viaLook = await page.evaluate(() => { const b = document.querySelector('[data-battle-log-button]') || document.querySelector('[data-tactics-clear-look]'); if (b) b.click(); return !!b && b.hasAttribute('data-tactics-clear-look'); });
+  if (viaLook) await page.locator('[data-tc-look="log"]').click({ timeout: 3000 }).catch(() => {});
+};
+// CLEAR=1 を付けて回すと、公開の印が切でも新しい画面で確かめられる(印を入れた端末と同じ)。page.goto の前に呼ぶ
+const useClearIfAsked = async (page) => { if (process.env.CLEAR === '1') await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1')); };
+// 新しいタクティクスの画面か
+const isClear = (page) => page.evaluate(() => !!document.querySelector('[data-tactics-clear]'));
+// 新しい画面の、味方の枠の印を読む。kind … cookie・note(溜まる物の数)/ exTurns(その子のEXの残りターン)。{ count, inSlot, last } か null。読むのは画面に見えている物だけ
+const clearSlotMark = (page, slot, kind) => page.evaluate(([i, k]) => {
+  const box = document.querySelector(`button[data-slot-index="${i}"]`), a = box && box.getBoundingClientRect();
+  const inside = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.left >= a.left - 0.5 && b.right <= a.right + 0.5 && b.top >= a.top - 0.5 && b.bottom <= a.bottom + 0.5; };
+  if (!box) return null;
+  if (k === 'exTurns') { const e = box.querySelector('[data-tactics-ex-mark]'), m = e && e.textContent.match(/^EX中 (\d+)$/); return m ? { count: Number(m[1]), inSlot: inside(e), last: e.getAttribute('data-ex-last') === 'true' } : null; }
+  const fx = box.querySelector('[data-tactics-clear-fx]'), m = fx && (fx.getAttribute('aria-label') || '').match(new RegExp(`${{ cookie: 'クッキー', note: '黒音符' }[k]}[^、]*×(\\d+)`));
+  return m ? { count: Number(m[1]), inSlot: [...fx.children].every(inside) } : null;
+}, [slot, kind]);
+// 新しい画面の「全員の強化」を開いて、並んでいる文を読んで閉じる(「🍪6/10」などの札は、ここに移った)
+const clearTeamText = async (page) => {
+  await page.evaluate(() => document.querySelector('[data-battle-buff-toggle]')?.click()); await page.waitForTimeout(400);
+  const t = await page.evaluate(() => (document.querySelector('[data-tactics-clear-sheet="buffs"]')?.innerText || '').replace(/\s+/g, ' '));
+  await page.evaluate(() => [...document.querySelectorAll('[data-tactics-clear-sheet] button')].find((b) => /閉じる/.test(b.textContent))?.click()); await page.waitForTimeout(300);
+  return t;
+};
+module.exports = { TURN_RE, turnOf, openBattleLog, useClearIfAsked, isClear, clearSlotMark, clearTeamText };

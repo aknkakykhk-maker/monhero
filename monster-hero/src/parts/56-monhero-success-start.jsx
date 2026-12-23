@@ -483,7 +483,7 @@ const MSX_AID_FEAT = Object.freeze({
       `声援のトレーニングは、伸びが${msxAidNum(A.gain, 1.5)}倍・ストレスが増えない・失敗しにくい`,
       '休む・遊ぶが無駄にならない。気持ちを整えてから、ここぞで使おう',
     ]; },
-    pics: [['images/guide/monsuc-aid-mua-use-v3.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-aid-mua-cut-v3.jpg', '声援のトレーニング']],
+    pics: [['images/guide/monsuc-aid-mua-use-v4.jpg', 'トレーニングを選ぶ画面で声援の判子を押す'], ['images/guide/monsuc-aid-mua-cut-v4.jpg', '声援のトレーニング']],
   }),
   atsu: Object.freeze({
     short: (SUC) => `上がる能力を好きな3つに入れ替え(1育成で${msxArrMax(SUC)}回)`,
@@ -494,7 +494,7 @@ const MSX_AID_FEAT = Object.freeze({
       'モンスターがたくさん集まったトレーニングで使うと、大きな伸びを狙いの能力へまとめて回せる',
       'お話の3話で約束を選ぶと、最後の1回だけ、来ていない編成のモンスターを1人呼べる',
     ],
-    pics: [['images/guide/monsuc-aid-atsu-use-v3.jpg', 'あつ流アレンジの窓で、伸ばしたい能力を順に3つ押す'], ['images/guide/monsuc-aid-atsu-cut-v3.jpg', 'あつ流アレンジのトレーニング']],
+    pics: [['images/guide/monsuc-aid-atsu-use-v4.jpg', 'あつ流アレンジの窓で、伸ばしたい能力を順に3つ押す'], ['images/guide/monsuc-aid-atsu-cut-v4.jpg', 'あつ流アレンジのトレーニング']],
   }),
   kiki: Object.freeze({
     short: (SUC) => `体力${msxAidNum(msxAidAx(SUC, 'kiki').hpNeed, 90)}以上のとき、そのトレーニングの伸びが大きく`,
@@ -504,7 +504,7 @@ const MSX_AID_FEAT = Object.freeze({
       '体力の最大を上げたモンスターほど、何度も使える。体力の減りを抑える・回復するアシスト効果も効く',
       '休んで体力をためてから一気に伸ばす、メリハリのある育て方',
     ]; },
-    pics: [['images/guide/monsuc-aid-kiki-use-v3.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-aid-kiki-cut-v3.jpg', '一撃入魂のトレーニング']],
+    pics: [['images/guide/monsuc-aid-kiki-use-v4.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-aid-kiki-cut-v4.jpg', '一撃入魂のトレーニング']],
   }),
   sorashido: Object.freeze({
     short: (SUC) => `${SUC.AID2.sorashido.every}ターンごとに${SUC.AID2.sorashido.max}体まで、来る日を決められる`,
@@ -514,7 +514,7 @@ const MSX_AID_FEAT = Object.freeze({
       `約束の日のトレーニングは、伸びが${Math.round(A.gain * 100)}%増える`,
       '大会や休みで会えなかった予定は消える。体力を残して約束の日を迎えよう',
     ]; },
-    pics: [['images/guide/monsuc-aid-sorashido-use-v3.jpg', '予定表の窓で、仲間と日とトレーニングを選ぶ'], ['images/guide/monsuc-aid-sorashido-cut-v3.jpg', '約束の日のトレーニング']],
+    pics: [['images/guide/monsuc-aid-sorashido-use-v4.jpg', '予定表の窓で、仲間と日とトレーニングを選ぶ'], ['images/guide/monsuc-aid-sorashido-cut-v4.jpg', '約束の日のトレーニング']],
   }),
   kyuko: Object.freeze({
     short: (SUC) => `期ごとに1回、${SUC.AID2.kyuko.ahead}ターン先までの集まりが見える`,
@@ -524,7 +524,7 @@ const MSX_AID_FEAT = Object.freeze({
       `勝負の日のトレーニングは、伸びが${A.gain}倍になり、さらに${A.add}上乗せされる`,
       '仲間がたくさん集まる日に、体力を残しておくのがコツ',
     ]; },
-    pics: [['images/guide/monsuc-aid-kyuko-use-v3.jpg', '先読みの窓で、勝負の日を決める'], ['images/guide/monsuc-aid-kyuko-cut-v3.jpg', '勝負の日のトレーニング']],
+    pics: [['images/guide/monsuc-aid-kyuko-use-v4.jpg', '先読みの窓で、勝負の日を決める'], ['images/guide/monsuc-aid-kyuko-cut-v4.jpg', '勝負の日のトレーニング']],
   }),
   erubin: Object.freeze({
     short: (SUC) => `${SUC.AID2.erubin.every}ターンごとに、困っている仲間を助けられる`,
@@ -534,7 +534,7 @@ const MSX_AID_FEAT = Object.freeze({
       '助けた仲間は、トレーニングに失敗したとき1回だけ駆けつけて、成功に変えてくれる',
       `全員を助けると1回だけ、仲のいい${A.big}体が次のトレーニングにそろう`,
     ]; },
-    pics: [['images/guide/monsuc-aid-erubin-use-v3.jpg', '困っている仲間を助ける'], ['images/guide/monsuc-aid-erubin-cut-v3.jpg', 'みんなの恩返し']],
+    pics: [['images/guide/monsuc-aid-erubin-use-v4.jpg', '困っている仲間を助ける'], ['images/guide/monsuc-aid-erubin-cut-v4.jpg', 'みんなの恩返し']],
   }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す

@@ -7,6 +7,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 // 配る JS に1行だけ足し(配信の途中で差し込む。ファイルは変えない)、画面の中の処理を名前で呼べるようにしている(wallet-screens-browser-check.js と同じ)。
 //   ・天河の契りの分け合い ・九尾幻灯の狐火の盾 ・スエゾーの眼力 ・供モンのオリヒメのEX ・あつの挑発でたまる黒音符
 const { chromium } = require('playwright');
+const { passTitle } = require('../boot/pass-boot');
 const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 let failed = 0;
@@ -45,7 +46,7 @@ const PARTY_A = ['Orihime', 'Suezo', 'Kyubi', 'Golem'], PARTY_B = ['Suezo', 'Ori
   try {
     await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 40000 });
+    await passTitle(page, { timeout: 40000 });
     await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') && window.__APP('gameState') === 'HOME', null, { timeout: 40000 });
     await start(PARTY_A);
     const lost = (r, i) => r.from[i] - r.low[i];

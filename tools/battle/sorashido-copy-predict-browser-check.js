@@ -13,6 +13,7 @@
 //   ④ 実行時エラーが出ない
 // 土台(起動・始め方・1ターンの流し方)は ai-copy-invariants-browser-check.js から写した。
 const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, turnOf, openBattleLog } = require('./lib/battle-page-read');
 const { pickProParty } = require('./lib/pro-party-pick');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const TOOLS_DIR = require('path').join(__dirname, '..');
@@ -63,6 +64,7 @@ const HERO = process.env.HERO || 'ゴーレム';
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', deviceScaleFactor: SHOT ? 2 : 1 });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       // 乱数は 0.30〜0.45 に寄せる。会心(当たる率は低い)が出ず、コピーはいちばんよい札を選ぶ(32-sorashido-copy.jsx の aiCopyPickOne は乱数が pick より小さいとき1番を選ぶ)。
@@ -146,13 +148,13 @@ const HERO = process.env.HERO || 'ゴーレム';
 
     if (process.env.DEBUG) console.log('DOM', await page.evaluate(() => ({ hand: [...document.querySelectorAll('[data-hand-card]')].map((c) => [c.getAttribute('data-card-usable'), c.getAttribute('data-card-type'), c.textContent.slice(0, 10)]).slice(0, 6), slots: [...document.querySelectorAll('[data-slot-index]')].map((e) => e.tagName + ':' + e.getAttribute('data-slot-index') + ':' + !!e.querySelector('img')).join(','), action: document.querySelector('[data-battle-action]')?.outerHTML.slice(0, 160) })));
     const heroSlot = await page.evaluate(() => { const b = [...document.querySelectorAll('button[data-slot-index]')].find((x) => x.querySelector('img')); return b ? Number(b.getAttribute('data-slot-index')) : null; });
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\//); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     // バトルの記録から、コピーが敵へ当てたダメージの行を全部取る(「〜のコピーの 技 → 敵に N ダメージ」)
     const copyHits = async () => {
-      await page.locator('[data-battle-log-button]').first().dispatchEvent('click').catch(() => {});
+      await openBattleLog(page);
       await page.waitForTimeout(400);
       const t = await page.evaluate(() => document.body.innerText);
-      await page.getByRole('button', { name: /閉じる/ }).first().dispatchEvent('click').catch(() => {});
+      await page.getByRole('dialog', { name: 'バトルの記録' }).getByRole('button', { name: '閉じる' }).dispatchEvent('click').catch(() => {}); // ほかの案内の「閉じる」を押さない
       await page.waitForTimeout(300);
       if (process.env.DEBUG) console.log('LOG', (t.match(/[^\n]*(コピー|🤖)[^\n]*/g) || []).slice(-6).join(' | '));
       return [...t.matchAll(/のコピー(?:の [^\n→]*)? → 敵に ([\d,]+) ダメージ/g)].map((m) => Number(m[1].replace(/,/g, '')));
@@ -228,7 +230,7 @@ const HERO = process.env.HERO || 'ゴーレム';
         const look = pv.length ? await page.evaluate(() => {
           const e = [...document.querySelectorAll('[data-ai-copy-damage-preview]')].find((x) => x.getClientRects().length);
           const s = e && getComputedStyle(e);
-          return s ? { fs: s.fontSize, bg: s.backgroundColor, color: s.color } : null;
+          return s ? { fs: s.fontSize, bg: s.backgroundColor, color: s.color, clear: !!document.querySelector('[data-tactics-clear]') } : null;
         }) : null;
         return { pv, look };
       });
@@ -245,7 +247,9 @@ const HERO = process.env.HERO || 'ゴーレム';
     check('② 予測が出ていないターンは、コピーの攻撃も無い', rows.filter((r) => r.pv == null).every((r) => r.dealt === 0), rows.filter((r) => r.pv == null).map((r) => r.dealt).join(','));
     const ally = fs.readFileSync(path.join(root, 'monster-hero/src/parts/71-screen-battle.jsx'), 'utf8');
     check('③ 味方とコピーが同じ部品(DamagePreviewChip)で出している', /<DamagePreviewChip[^>]*data-tactics-damage-preview/.test(ally) && /<DamagePreviewChip[^>]*data-ai-copy-damage-preview/.test(ally));
-    check('③ 字の大きさ8px・赤い札(味方の「攻N」と同じ)', shown.length > 0 && shown.every((r) => r.look && r.look.fs === '8px' && /^rgb\(220, 38, 38\)$/.test(r.look.bg)), JSON.stringify(shown[0] && shown[0].look));
+    // 新しいタクティクスの画面では、味方の与えるダメージが金(.tc-chip.go)。コピーも同じ金で、字は10px以上
+    const sameLook = (l) => (l.clear ? parseFloat(l.fs) >= 10 && (l.bg === 'rgb(240, 192, 74)' || l.color === 'rgb(255, 217, 106)') : l.fs === '8px' && /^rgb\(220, 38, 38\)$/.test(l.bg));
+    check('③ 味方の与えるダメージと同じ色で、読める大きさ(今の画面は8pxの赤い札・新しい画面は10px以上の金)', shown.length > 0 && shown.every((r) => r.look && sameLook(r.look)), JSON.stringify(shown[0] && shown[0].look));
     check('④ 実行時エラーが出ていない', errors.length === 0, errors[0] || '');
   } catch (e) {
     check('通しで動く', false, String(e).slice(0, 300));
