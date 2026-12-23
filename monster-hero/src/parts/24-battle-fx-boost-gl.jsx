@@ -308,7 +308,7 @@ const battleFxBoostTint = (hex, mix = 1) => {
 
 // 戦いの画面に1つだけの入れ物。画面の部品が open(canvas) で作り、画面を出るときに close() で手放す
 const BATTLE_FX_BOOST = (() => {
-  let r = null, broken = false, run = 0, canvas = null, parked = 0;
+  let r = null, broken = false, run = 0, canvas = null, parked = 0, dropNow = null;
   const quality = battleFxBoostQuality(); // 弱へ下げたら、アプリを開いているあいだは弱のまま(保存はしない)
   const loading = new Map();
   const reduced = () => { try { return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -330,7 +330,7 @@ const BATTLE_FX_BOOST = (() => {
     },
     // 戦いの画面へ入る: canvas を host の before の手前に置いて返す。預かっている面があれば、作り直さずに使う
     enter(host, before) {
-      clearTimeout(parked); parked = 0;
+      clearTimeout(parked); parked = 0; dropNow = null;
       if (!api.renderer || !canvas || !battleFxBoostOn()) {
         canvas = document.createElement('canvas'); canvas.className = 'absolute left-0 top-0 h-full w-full'; canvas.style.visibility = 'hidden'; canvas.style.display = 'none';
         if (!api.open(canvas)) { canvas = null; return null; }
@@ -343,12 +343,12 @@ const BATTLE_FX_BOOST = (() => {
     leave(drop) {
       if (canvas) canvas.remove();
       if (r && !r.dead) r.dropFoes();
-      clearTimeout(parked); parked = setTimeout(() => { if (drop) drop(); api.close(); }, 12000);
+      clearTimeout(parked); dropNow = () => { dropNow = null; if (drop) drop(); api.close(); }; parked = setTimeout(dropNow, 12000);
     },
     // 映像を流す間は、当たりに使わない組の絵を手放す(手札が配られた時に読み直す)
     slimmed: false, // 手放した後、まだ読み直していない
     slim(keep) { if (api.renderer) { api.renderer.trim(new Set(keep), 0); api.slimmed = true; } },
-    close() { clearTimeout(parked); parked = 0; run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
+    close() { clearTimeout(parked); parked = 0; dropNow = null; run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
     // 組の絵を読む。読めたら true。戦いを出たあとに届いた絵は捨てる
     load(name, src, sprites, mesh = null, size = null) {
       if (!api.renderer) return Promise.resolve(false);
@@ -371,6 +371,7 @@ const BATTLE_FX_BOOST = (() => {
       return job;
     },
   };
-  try { MEM_HELD.add('技の演出の絵', () => (r ? r.bytes() : 0)); } catch (e) { /* 数えられなくても遊べる */ }
+  // モンヒロビートへ移った時は、12秒待たずに手放す(周回を回したままでも、戦いの画面へ戻った時に作り直す)。演奏の面と重ねて持たないため(2026-12-24 iPhone で落ちる)
+  try { MEM_HELD.add('技の演出の絵', () => (r ? r.bytes() : 0), { on: '*', release: (screen) => { if (dropNow && /^RHYTHM/.test(screen)) dropNow(); } }); } catch (e) { /* 数えられなくても遊べる */ }
   return api;
 })();
