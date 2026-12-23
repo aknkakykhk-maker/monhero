@@ -8,6 +8,7 @@
 //   ・表示どうし・表示とマスモンの絵が重ならない・画面の外へ出ない
 //   ・表示とマスモンが、道(空中のある譜面では、空中の面のふち)に入り込まない … 叩く邪魔をしない。コンボは、数と下の字を別々に、色の付いている所で測る
 //   ・空中と地上の判定の字が、重ならない・判定線にかからない・道の真ん中にある
+//   ・コンボの段が上がる・桁が増える瞬間に、数字をその場で焼かない(先に少しずつ焼いてある)
 //   ・ページのエラーが無い
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -114,6 +115,13 @@ async function run(browser, view) {
     }, [NAMES, name === '取った瞬間', TEXT, SET.comboPosition === 'CENTER' /* 設定「中央」は、道の上に出す選び */, /^弾んだ所|^100コンボ$/.test(name) /* 数がいちばん大きい一瞬(0.1秒ほど) */]);   // 体(絵のまわりの余白を除いた形)は、取った瞬間の0.4秒だけ幅の6%まで道へ出てよい(いまの本番のカットインは、道の上へ半分かかる)
     await page.evaluate(() => { for (const a of [...(document.querySelector('[data-hl-rankup]')?.getAnimations() || []), ...(window.__pops || [])]) a.cancel(); window.__pops = []; });
     if (bad.length) { failed++; console.log(`✗ ${label} ${name}: ${bad.join(' / ')}`); } else console.log(`✓ ${label} ${name}`);
+  }
+  // 段が上がる・桁が増える瞬間に、数字をその場でまとめて焼かない(1コマ止まる)。1つ手前の数でしばらく遊んでいれば、もう焼けているはず
+  if (view === '縦' && !SET.comboPosition) {
+    const late = await page.evaluate(async () => { const out = [], frames = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); }, h = RHYTHM_PLAY_WATCH.hud;
+      const go = async (from, to) => { h._mhSet({ combo: from }); await frames(90); const b = RHYTHM_HUD_INK.baked().late; h._mhSet({ combo: to }); await frames(3); const n = RHYTHM_HUD_INK.baked().late - b; if (n) out.push(`${from}→${to} で ${n}字`); };
+      for (const v of [10, 30, 50, 100, 200, 300, 500, 1000]) await go(v - 1, v); await go(0, 1); return out; });
+    if (late.length) { failed++; console.log(`✗ ${label} 数字の先焼き: その場で焼いた(${late.join(' / ')})`); } else console.log(`✓ ${label} 数字の先焼き`);
   }
   if (errors.length) { failed++; console.log(`✗ ${label}: ${errors.slice(0, 2).join(' / ')}`); }
   await context.close();

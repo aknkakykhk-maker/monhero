@@ -609,7 +609,8 @@ const RHYTHM_STAGE_HUD=(()=>{
     tick(weak){if(ink()){RHYTHM_HUD_INK.tick(weak);return;}const C=st.combo;C.tickAt=nowMs();C.tickWeak=!!weak;},
     // layer: 'under' … ノーツより先(真ん中のコンボ。前の描き方でもノーツの下)/ 'over' … ノーツの後(判定の字・端のコンボ)
     draw(frameNowMs,layer,rect){
-      if(!active||!sp||!rect||ink())return;
+      if(ink()){if(layer==='under')RHYTHM_HUD_INK.step();return;}
+      if(!active||!sp||!rect)return;
       if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&!RHYTHM_STAGE_CANVAS.on){const lost=onLost;deactivate();if(lost)try{lost();}catch(e){}return;}
       const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null,stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
       if(!stage||!stage.ctx)return;

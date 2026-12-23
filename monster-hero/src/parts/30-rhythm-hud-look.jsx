@@ -48,13 +48,13 @@ const RHYTHM_HUD_INK=(()=>{
   });
   const W_W=340;   // 字を焼いておく紙の幅(板へは真ん中だけを写す)
   const RAINBOW=['#ff9db0','#ffe08a','#b8f5a0','#8be9ff','#d3b4ff','#ffb0e4'];
-  // コンボの段の色(10・50・100・200・300・500・1000 で上がる。段の決め方は rhythmComboTier のまま)
+  // コンボの段の色(10・30・50・100・200・300・500 で上がる。段の決め方は rhythmComboTier のまま。いちばん上は虹色)
   const TIERS=[['#ffffff','#dfe8ff'],['#ffffff','#bfe6ff'],['#e9fdff','#7de3ff'],['#fffbe8','#ffe08a'],['#fff6d2','#ffd152'],['#fff0b8','#ffbd2e'],['#ffffff','#ffc07a'],null];
   // ★板は、画面の点(デバイスの画素)と1対1になる大きさ・場所に置く。縮めて見せる・小数の位置に置くと、毎コマ引き伸ばしの計算が要って重い(12/22 に測って約0.8ms/コマ)
   // 板は字がちょうど入る大きさ(毎コマ重ねる面積になる)。J_CY=字の真ん中が板の上から何 px か・J_UP=置き場所の箱の下から何 px か。
   // FAST/SLOW は字の下(SMALL_Y)。空中の字と、背の低い画面の地上の字は、字の横(beside。上や下に置くと判定線に触れる)
   const J_UP=44,J_CY=24,SMALL_Y=57,C_W=210,C_H=84;
-  let active=false,opts=null,family='system-ui,sans-serif',words=new Map(),digits=null,jk=.8,areaW=0,textW=250;
+  let active=false,opts=null,family='system-ui,sans-serif',words=new Map(),jk=.8,areaW=0,textW=250;
   const lane=beside=>({cv:null,key:null,small:null,kind:'',shown:false,beside}),widthOf=beside=>Math.min(W_W,Math.ceil((textW+18+(beside?96:0))/2)*2),st={ground:lane(false),sky:lane(true),combo:{cv:null,value:-1,tier:-1,fs:0,align:'right',room:0,cap:C_H*.74}};
   const density=k=>Math.max(1,Math.min(3,Number(typeof window!=='undefined'&&window.devicePixelRatio)||1))*k;
   const make=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
@@ -85,23 +85,46 @@ const RHYTHM_HUD_INK=(()=>{
       let x=J_W/2,y=SMALL_Y;if(L.beside){let half=g.measureText(L.small).width/2;const room=(J_W-s.w)/2-14;if(half*2>room){const k=Math.max(.7,room/half/2);g.font=`italic 900 ${(14*k).toFixed(1)}px ${family}`;half*=k;}x=Math.min(J_W/2+s.w/2+10+half,J_W-4-half);y=J_CY+3;}g.strokeText(L.small,x,y);g.fillText(L.small,x,y);}
   };
   const show=(L,on)=>{if(L.shown===on||!L.cv)return;L.shown=on;L.cv.style.opacity=on?'1':'0';};
-  const digitSet=(tier,fs,d)=>{
-    const key=`${tier}|${fs}|${d}`;if(digits&&digits.key===key)return digits;
-    const g0=make(1,1).getContext('2d');g0.font=`italic 900 ${fs}px ${family}`;const adv=g0.measureText('0').width-fs*.035,cw=adv+fs*.34,ch=fs*1.24+8,rows=TIERS[tier]?1:4;
-    const c=make(cw*10*d,ch*rows*d),g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.font=g0.font;g.textAlign='center';g.textBaseline='alphabetic';const base=4+fs*.92;
-    for(let r=0;r<rows;r++)for(let i=0;i<10;i++){const x=cw*i+cw/2,y=ch*r;g.save();g.beginPath();g.rect(cw*i,y,cw,ch);g.clip();
-      stamp(g,String(i),x,y+base,fs,TIERS[tier]?face(g,y+base-fs*.74,fs*.76,TIERS[tier]):rainbow(g,x-cw/2-adv*r,adv*4),'#050417',Math.max(2.2,fs*.062),Math.max(3,fs*.075));g.restore();}
-    return digits={key,c,adv,cw,ch,cy:base-fs*.36,rows,fs};
+  // ===== コンボの数字を焼く =====
+  // 段が上がる・桁が増えると、0〜9 を新しい色と大きさで焼き直す(虹色は桁の位置で色が違うので40字)。届いた瞬間にまとめて焼くと、その1コマで止まる
+  // (電話に近い遅さで、500コンボ 約25ms・1000コンボ 約30ms。2026-12-23 に測った)。だから、次に替わる分を、演奏の1コマに1字ずつ先に焼いておく(step)。
+  // 持っているのは3つまで: いま使っている組・次の組・途切れて「1」に戻る時の組。ほかは大きさを0にして、その場で手放す
+  const sets=new Map();let early=null,plan=true,ruler=null,bakedEarly=0,bakedLate=0;
+  const drop=s=>{for(const c of s.cs)c.width=c.height=0;},clearSets=()=>{for(const s of sets.values())drop(s);sets.clear();if(early)drop(early.set);early=null;plan=true;};
+  // step を呼ぶたびに1つだけ進める(その列の板を作る か 1字焼く)。全部焼けたら true。板は列ごとに分ける(虹色の4列を1枚で作ると、作るだけで1コマ重くなる)
+  const digitJob=(key,tier,fs,d)=>{
+    if(!ruler)ruler=make(1,1).getContext('2d');const font=`italic 900 ${fs}px ${family}`;ruler.font=font;
+    const adv=ruler.measureText('0').width-fs*.035,cw=adv+fs*.34,ch=fs*1.24+8,rows=TIERS[tier]?1:4,base=4+fs*.92,cs=[];let n=0,g=null;
+    return {key,set:{key,cs,adv,cw,ch,cy:base-fs*.36,rows,fs},step(){const r=Math.floor(n/10),i=n%10,x=cw*i+cw/2;
+      if(!cs[r]){const c=cs[r]=make(cw*10*d,ch*d);g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.font=font;g.textAlign='center';g.textBaseline='alphabetic';return false;}
+      g.save();g.beginPath();g.rect(cw*i,0,cw,ch);g.clip();
+      stamp(g,String(i),x,base,fs,TIERS[tier]?face(g,base-fs*.74,fs*.76,TIERS[tier]):rainbow(g,x-cw/2-adv*r,adv*4),'#050417',Math.max(2.2,fs*.062),Math.max(3,fs*.075));g.restore();return ++n>=rows*10;}};
+  };
+  // その数を出す時の組: 段・字の大きさ・桁
+  const digitSpec=value=>{const C=st.combo,n=String(value).length,tier=Math.max(0,Math.min(7,value===C.value?C.tier:rhythmComboTier(value))),
+    fs=Math.round(Math.min(C.fs*(opts.comboScaleOf?opts.comboScaleOf(tier):1),C.cap,(C.room||C_W-16)/(n*.63+.1))*2)/2,d=density(1);return {n,tier,fs,d,key:`${tier}|${fs}|${d}`};};
+  const digitSet=({key,tier,fs,d})=>{
+    let s=sets.get(key);if(s)return s;
+    const job=early&&early.key===key?early:digitJob(key,tier,fs,d);do bakedLate++;while(!job.step());   // 間に合わなかった時は、残りをその場で焼く
+    if(job===early)early=null;s=job.set;sets.set(key,s);return s;
+  };
+  // 次に組が替わる数(段の区切りか、桁の増える所)
+  const nextChange=value=>{const now=digitSpec(value).key;for(const v of [...RHYTHM_COMBO_TIER_STEPS,1000,10000])if(v>value&&digitSpec(v).key!==now)return digitSpec(v);return null;};
+  const step=()=>{
+    if(!active||!opts||!st.combo.cv)return;
+    if(early){bakedEarly++;if(early.step()){sets.set(early.key,early.set);early=null;}return;}
+    if(!plan)return;const v=Math.max(0,st.combo.value),want=[v>0?digitSpec(v):null,digitSpec(1),nextChange(Math.max(1,v))].filter(Boolean);
+    for(const [key,s] of sets)if(!want.some(w=>w.key===key)){drop(s);sets.delete(key);}
+    const w=want.find(w=>!sets.has(w.key));if(w)early=digitJob(w.key,w.tier,w.fs,w.d);else plan=false;
   };
   const paintCombo=()=>{
-    const C=st.combo,cv=C.cv;if(!cv||!(C.value>0)||!opts)return;const text=String(C.value),n=text.length,tier=Math.max(0,Math.min(7,C.tier)),d=density(1);
-    const fs=Math.min(C.fs*(opts.comboScaleOf?opts.comboScaleOf(tier):1),C.cap,(C.room||C_W-16)/(n*.63+.1)),s=digitSet(tier,Math.round(fs*2)/2,d);
+    const C=st.combo,cv=C.cv;if(!cv||!(C.value>0)||!opts)return;const text=String(C.value),spec=digitSpec(C.value),{n,d}=spec,s=digitSet(spec);if(C.key!==spec.key){C.key=spec.key;plan=true;}
     const dh=Math.round(Math.min(C.fs,s.fs)),w0=Math.ceil(s.adv*n+(s.cw-s.adv)+8),w=C.align==='center'&&w0&1?w0+1:w0,h0=Math.ceil(s.fs*.9+14),h=(h0^dh)&1?h0+1:h0,W=Math.ceil(w*d),H=Math.ceil(h*d);
     if(C.dh!==dh){C.dh=dh;if(cv.parentElement)cv.parentElement.style.height=`${dh}px`;}
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;cv.style.width=`${w}px`;cv.style.height=`${h}px`;cv.style.marginTop=`${-h/2}px`;cv.style.marginLeft=C.align==='center'?`${-w/2}px`:'';}
     const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
     let x=(C.align==='right'?w-6-s.adv*n:C.align==='left'?6:w/2-s.adv*n/2)-(s.cw-s.adv)/2;
-    for(let i=0;i<n;i++){const k=text.charCodeAt(i)-48,row=s.rows>1?i%s.rows:0;g.drawImage(s.c,Math.round(s.cw*k*d),Math.round(s.ch*row*d),Math.round(s.cw*d),Math.round(s.ch*d),Math.round(x*d),Math.round((h/2-s.cy)*d),Math.round(s.cw*d),Math.round(s.ch*d));x+=s.adv;}
+    for(let i=0;i<n;i++){const k=text.charCodeAt(i)-48,row=s.rows>1?i%s.rows:0;g.drawImage(s.cs[row],Math.round(s.cw*k*d),0,Math.round(s.cw*d),Math.round(s.ch*d),Math.round(x*d),Math.round((h/2-s.cy)*d),Math.round(s.cw*d),Math.round(s.ch*d));x+=s.adv;}
   };
   const bakeAll=()=>{let most=0;for(const id of ['MARVELOUS|1','MARVELOUS','EXCELLENT','GREAT','GOOD','BAD','MISS'])most=Math.max(most,word(id).w);textW=most;};
   const pop=(cv,frames,ms)=>{if(!cv||!opts||typeof cv.animate!=='function')return;try{if(cv._mhPop)cv._mhPop.cancel();cv._mhPop=cv.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.8,.3,1)'});}catch(e){}};
@@ -113,15 +136,17 @@ const RHYTHM_HUD_INK=(()=>{
     get active(){return active;},
     // 横に FAST/SLOW を付けたときの板の幅(大きさの設定を掛ける前)
     judgeWidth(){return widthOf(true);},
-    start(o){opts=o;words=new Map();digits=null;try{family=getComputedStyle(o.root).fontFamily||family;}catch(e){}
+    start(o){opts=o;words=new Map();clearSets();bakedEarly=bakedLate=0;try{family=getComputedStyle(o.root).fontFamily||family;}catch(e){}
       active=true;if(!areaW)jk=Number(o.judgeScale)||.8;bakeAll();
       for(const L of [st.ground,st.sky]){L.key=null;L.small=null;}},
-    stop(){active=false;opts=null;words=new Map();digits=null;},
+    stop(){active=false;opts=null;words=new Map();clearSets();},
+    // 毎コマ1回: 次に替わる数字を1字だけ先に焼く(30-rhythm-stage-canvas.jsx の draw から)。baked … 検査用: 先に焼いた字の数 / その場で焼いた字の数
+    step,baked(){return {early:bakedEarly,late:bakedLate};},
     // ground・sky=FAST/SLOW を字の横に置くか。scale=字の大きさ(設定)。width=置き場所の幅
     place(ground,sky,scale,width){const w=Math.round(width)||0;if(st.ground.beside===ground&&st.sky.beside===sky&&jk===scale&&areaW===w)return;const bake=jk!==scale;st.ground.beside=ground;st.sky.beside=sky;jk=scale;areaW=w;if(opts&&bake){words=new Map();bakeAll();}for(const L of [st.ground,st.sky]){L.box='';if(L.key)paintJudge(L);}},
     // 板が画面に出た・外れた(部品から呼ぶ)
     judgeCanvas(sky,cv){const L=sky?st.sky:st.ground;L.cv=cv;L.key=null;L.small=null;L.shown=true;L.box='';if(cv)show(L,false);},
-    comboCanvas(cv){const C=st.combo;C.cv=cv;C.value=-1;C.tier=-1;C.dh=0;if(cv){const b=cv.parentElement&&cv.parentElement.querySelector('[data-rhythm-combo]'),box=cv.closest('[data-rhythm-combo-box]'),pos=box?box.dataset.comboPos:'AUTO',main=cv.closest('main');C.fs=b?parseFloat(getComputedStyle(b).fontSize)||40:40;
+    comboCanvas(cv){const C=st.combo;C.cv=cv;C.value=-1;C.tier=-1;C.dh=0;C.key='';plan=true;if(cv){const b=cv.parentElement&&cv.parentElement.querySelector('[data-rhythm-combo]'),box=cv.closest('[data-rhythm-combo-box]'),pos=box?box.dataset.comboPos:'AUTO',main=cv.closest('main');C.fs=b?parseFloat(getComputedStyle(b).fontSize)||40:40;
       // 背の低い横画面(CSS の max-height:340px と同じ線)では、ライフの線から「COMBO」の字までが45pxしか無い。数がその間に収まる大きさまで
       C.cap=main&&main.getAttribute('data-hl-wide')&&main.clientHeight<=340?46:C_H*.74;
       C.align=pos==='CENTER'?'center':pos==='LEFT'?'left':'right';C.room=pos==='CENTER'||!main||!box?0:rhythmHudLookRoom(main,box,C.fs*.5+Math.min(C.cap,C.fs*1.25)*.45+4,pos==='LEFT');}},
@@ -130,7 +155,7 @@ const RHYTHM_HUD_INK=(()=>{
       if(L.key!==key||L.small!==small||L.kind!==kind){L.key=key;L.small=small;L.kind=kind;paintJudge(L);}
       show(L,true);},
     pop(sky){if(opts&&opts.judgePops)pop((sky?st.sky:st.ground).cv,CUT_IN,170);},
-    combo(value,tier){const C=st.combo;if(C.value===value&&C.tier===tier)return;C.value=value;C.tier=tier;paintCombo();},
+    combo(value,tier){const C=st.combo;if(C.value===value&&C.tier===tier)return;if(!(value>0))plan=true;C.value=value;C.tier=tier;paintCombo();},
     comboPop(){if(mayPop())pop(st.combo.cv,wide()?COUNT_UP_WIDE:COUNT_UP,150);},
     tick(weak){if(mayPop())pop(st.combo.cv,[{transform:'scale(1)'},{transform:`scale(${weak||wide()?1.08:1.16})`,offset:.25},{transform:'scale(1)'}],weak?160:240);},
     // 100コンボごとのふくらみの間、数の弾みを止める
