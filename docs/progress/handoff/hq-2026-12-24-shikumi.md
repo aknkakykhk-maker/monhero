@@ -86,8 +86,11 @@
 ### 次の1手
 
 <!-- 次の会話が最初に打つ物・直す所を1つ -->
-1. **#10670**(20:00 のリセットの後): #10479 が main に入ったか見る → 最新の main を取り込む → CI → アイフォくん(session_0113GBaCEi5sX6Gri1XNPMDm)に、枝 `claude/no-prod-webkit-20261224` で `node tools/repo/no-production-webkit-check.js` を1回打ってもらう(窓口が頼んである。枝と打つ物はまだ本人に送っていない)→「OK: webkit は…」が出たらミハリくん9(session_0113GBaAkRibirqT8bSYwoBM)→ 番号と先端を窓口へ
-   - 0:33 に始まった #10670 の CI の結果は、まだ見ていない
+1. **#10670**(20:00 のリセットの後): #10479 が main に入ったか見る → 最新の main を取り込む → CI → アイフォくん(session_0113GBaCEi5sX6Gri1XNPMDm)に、枝 `claude/no-prod-webkit-20261224` で `node tools/repo/no-production-webkit-check.js` を1回打ってもらう(1回目は済み・NG。下)→「OK: webkit は…」が出たらミハリくん9(session_0113GBaAkRibirqT8bSYwoBM)→ 番号と先端を窓口へ
+   - 先端 b2f31620 の CI: wide-checks=success / wide-checks-shard (1)=success / wide-checks-shard (4)=success / wide-checks-shard (2)=success / site-compare=success / wide-checks-shard (3)=success / build=success
+   - **先に直す所(12/24 1:06 アイフォくんが本物の WebKit 26.5 で回した結果 = NG)**: 開いた直後の確かめ `mustNotReach` が「つながる」と判定して、WebKit が必ず開いた所で止まる。外の網を切った囲いの中でも同じなので、本番へ届いたのではなく、見分けの取り違えと見ている(アイフォくんの見立て)
+   - 疑い(未確認): 中継が CONNECT を断る時に返す 403 を、WebKit が `fetch(no-cors)` の成功として扱っている。試す案: `startRelay` の connect で、403 を返さずに `socket.destroy()` で切る。見分けは「中継が断った記録があるか」も合わせて見る。Service Worker・画面の判定(`ask`)も同じ見分けなので一緒に見る
+   - 直したら、アイフォくんがもう1回回してくれる(20:00 以降)
    - 効くのは node の playwright で開いた時だけ。python などには効かない
 2. #10479 が入った後に始めた会話で `node -p "process.env.NODE_OPTIONS"` を打ち、`monhero-no-production` が出るか見る(フックが本物の会話で動くところは未確認)
 3. **build を短くする**: 案1 = CI の台が配信物の組み立てを待つ約100秒の間に、組み立ての要らない検査を回す(見込み最大1分・未測定) / 案2 = build の仕事で1本ずつ回している約40本を4組で同時に回す(見込み約15秒)。窓口の合図で始める
