@@ -5,7 +5,7 @@ solo dra place=home mood=happy line=scene | dra happy せんべいとお茶。�
 solo dra place=home mood=happy line=scene | dra happy 座布団を2枚重ねたら、膝がよろこんでるわ
 solo dra place=home mood=happy line=scene | dra wink 今日のギャグ、3つも思いついたぞ。……全部膝の話だけどな
 solo dra place=home mood=happy line=scene | dra normal 窓をあけたら、いい風が入ってくるな
-solo dra place=home mood=happy line=scene | dra happy カードの山、きれいに並べなおしたぞ。見てるだけで楽しいわ
+solo dra place=home mood=happy line=scene | dra happy カードの山、きれいに並べなおしたぞ。見てるだけで楽しいぞ
 solo dra place=home mood=happy line=scene | dra normal グジラの図鑑を読み返してる。やっぱりかっこいいな
 solo dra place=home mood=happy line=scene | dra happy プリン、冷やしといてよかった。ひとくち目がいちばんうまい
 solo dra place=home mood=happy line=feel | dra happy なんか今日は、いい日になりそうな気がするわ
@@ -114,12 +114,12 @@ solo mua mood=sulky line=feel | mua normal …帽子かぶればバレないよ�
 
 ## ひとりごと きき
 solo kiki place=library mood=happy line=scene | kiki normal 窓ぎわの席が空いていました。今日はついていまつ
-solo kiki place=library mood=happy line=feel | kiki happy 読み終わったら、だれかにおすすめしたいですね♪♪
+solo kiki place=library mood=happy line=feel | kiki happy 読み終わったら、だれかにおすすめしたいでつね♪♪
 solo kiki place=home mood=happy line=scene | kiki happy 窓ぎわでお茶をいれました。いい香りでつ♪♪
 solo kiki place=home mood=happy line=scene | kiki normal ゴーレムの図鑑を、最初から読み返していまつ
 solo kiki place=home mood=happy line=scene | kiki happy 今日のおやつは、あたたかいスープにしました
 solo kiki place=home mood=happy line=feel | kiki happy こういう静かな時間が、いちばん落ち着きまつ
-solo kiki place=home mood=happy line=feel | kiki wink あとで、だれかにもお茶を出してあげたいですね
+solo kiki place=home mood=happy line=feel | kiki wink あとで、だれかにもお茶を出してあげたいでつね
 solo kiki place=home mood=sleepy line=scene | kiki normal ひざかけがあたたかくて、目がとろんとしてきました
 solo kiki place=home mood=sleepy line=scene | kiki troubled 本を読みながら、同じ行を3回読んでいました…
 solo kiki place=home mood=sleepy line=feel | kiki happy 少しだけ、目を閉じてもいいでつか…
@@ -130,11 +130,11 @@ solo kiki place=home mood=eager line=feel | kiki wink 今日の私は、いつ�
 solo kiki place=home mood=eager line=feel | kiki happy 迷ったら、攻めでつね
 solo kiki place=home mood=lonely why=lonely line=scene | kiki normal お茶を2つ入れてしまいました。…どうしましょう
 solo kiki place=home mood=lonely why=lonely line=feel | kiki troubled 少しだけ、だれかの声が聞きたいでつ
-solo kiki place=home mood=restless line=scene | kiki surprise 強い相手が出たと聞いて、落ち着かないんです
+solo kiki place=home mood=restless line=scene | kiki surprise 強い相手が出たと聞いて、落ち着かないんでつ
 solo kiki place=home mood=restless line=feel | kiki normal 静かに、でも確実に燃えてきました
-solo kiki place=home mood=sulky line=scene | kiki normal …そうですか。べつに、かまいません
+solo kiki place=home mood=sulky line=scene | kiki normal …そうでつか。べつに、かまいません
 solo kiki place=home mood=sulky line=feel | kiki troubled ……でも、少しだけ、気にしてほしかったでつ
-solo kiki place=library mood=happy line=scene | kiki happy {place}は、今日も静かでいいですね
+solo kiki place=library mood=happy line=scene | kiki happy {place}は、今日も静かでいいでつね
 solo kiki place=library mood=happy line=scene | kiki normal 育成の本を3冊、借りてきました♪♪
 solo kiki place=library mood=happy line=feel | kiki happy 本のにおいって、ほっとしまつね
 solo kiki place=library mood=happy line=feel | kiki wink 次はどの棚にしましょう。わくわくしまつ
@@ -143,12 +143,12 @@ solo kiki place=library mood=eager line=feel | kiki happy 全部覚えて、次�
 solo kiki place=library mood=eager line=feel | kiki normal 守りの本は…あとで読みまつ。たぶん
 solo kiki place=library mood=sleepy line=scene | kiki normal 窓からの光が、ちょうどいい暖かさで…
 solo kiki place=library mood=sleepy line=scene | kiki troubled ページをめくる手が、止まりがちでつ
-solo kiki place=library mood=sleepy line=feel | kiki happy ここで眠ったら、怒られますよね…
+solo kiki place=library mood=sleepy line=feel | kiki happy ここで眠ったら、怒られまつよね…
 solo kiki place=library mood=lonely why=lonely line=scene | kiki normal 向かいの席が、ずっと空いたままでつ
 solo kiki place=library mood=lonely why=lonely line=feel | kiki troubled だれか、となりで本を読んでくれたらいいのに
 solo kiki place=library mood=restless line=scene | kiki surprise 新しい本が入ったみたいでつ。早く読みたい…
 solo kiki place=library mood=restless line=feel | kiki normal 図書室なのに、そわそわが止まりません
-solo kiki place=library mood=sulky line=scene | kiki normal 本で顔をかくしています。いまは話しかけないでください
+solo kiki place=library mood=sulky line=scene | kiki normal 本で顔をかくしていまつ。いまは話しかけないでください
 solo kiki place=library mood=sulky line=feel | kiki troubled …と言いつつ、だれか気づいてくれないかと待っていまつ
 solo kiki mood=happy line=scene | kiki happy 朝の散歩で、きれいな花を見つけました
 solo kiki mood=happy line=scene | kiki normal おやつ屋さんの新しいお茶、おいしかったでつ
@@ -165,9 +165,9 @@ solo kiki mood=sleepy line=scene | kiki normal 歩きながら、小さくあく
 solo kiki mood=sleepy line=feel | kiki happy 帰ったら、ひざかけをかけてお昼寝でつ
 solo kiki mood=sleepy line=feel | kiki troubled 今日は少し、早めに休みましょうか
 solo kiki mood=lonely why=lonely line=scene | kiki normal おやつ屋さんの席、私ひとりでした
-solo kiki mood=lonely why=lonely line=feel | kiki troubled こういう日もありまつね。…少しだけ、さみしいです
+solo kiki mood=lonely why=lonely line=feel | kiki troubled こういう日もありまつね。…少しだけ、さみしいでつ
 solo kiki mood=restless line=scene | kiki surprise あれま、新しいモンスターの話を聞きました
-solo kiki mood=restless line=feel | kiki normal 早く育ててみたくて、足が速くなってしまいます
+solo kiki mood=restless line=feel | kiki normal 早く育ててみたくて、足が速くなってしまいまつ
 solo kiki mood=sulky line=scene | kiki normal 石をひとつ、そっとけりました
 solo kiki mood=sulky line=feel | kiki troubled ……もう少ししたら、元にもどりまつ
 
@@ -528,27 +528,27 @@ pair atsu sorashido lv=7-10 air=makeup | sorashido normal もめないための�
 pair atsu sorashido doing=practice lv=1-3 | sorashido excited {c}の打ち方、録画して研究してもいいですか？ | atsu surprise いいけど、恥ずかしいって笑 | sorashido happy 分析したら、自分も同じくらいになれるはずです
 
 ## 2人 きき × ソラシド(21本)
-pair kiki sorashido doing=snack lv=1-3 | sorashido normal {c}、ここのお茶、何種類あるか知ってますか？ | kiki happy いいえ。数えてみたんですか？ | sorashido happy 12種類でした笑 全部の味も表にしました・・・！
-pair kiki sorashido doing=snack lv=4-6 | kiki normal {c}、おやつのときくらい、計算はお休みしましょう | sorashido troubled ・・・ばれてました？ 頭の中でちょっとだけ | kiki wink ちょっとだけ、ですよ？ ふふっと笑ってしまいまつ
-pair kiki sorashido doing=snack lv=7-10 | sorashido happy {c}がいれてくれるお茶、いちばん落ち着くんですよね | kiki happy うれしいです。おかわりもありますよ | sorashido wink じゃあ、表を作るのはそのあとにします笑
-pair kiki sorashido doing=practice lv=1-3 | kiki normal {c}、この曲の速いところ、どう数えていますか？ | sorashido excited 4つずつ区切ると、計算上いちばん楽なんです！ | kiki happy なるほど。今度ためしてみます
+pair kiki sorashido doing=snack lv=1-3 | sorashido normal {c}、ここのお茶、何種類あるか知ってますか？ | kiki happy いいえ。数えてみたんでつか？ | sorashido happy 12種類でした笑 全部の味も表にしました・・・！
+pair kiki sorashido doing=snack lv=4-6 | kiki normal {c}、おやつのときくらい、計算はお休みしましょう | sorashido troubled ・・・ばれてました？ 頭の中でちょっとだけ | kiki wink ちょっとだけ、でつよ？ ふふっと笑ってしまいまつ
+pair kiki sorashido doing=snack lv=7-10 | sorashido happy {c}がいれてくれるお茶、いちばん落ち着くんですよね | kiki happy うれしいでつ。おかわりもありまつよ | sorashido wink じゃあ、表を作るのはそのあとにします笑
+pair kiki sorashido doing=practice lv=1-3 | kiki normal {c}、この曲の速いところ、どう数えていまつか？ | sorashido excited 4つずつ区切ると、計算上いちばん楽なんです！ | kiki happy なるほど。今度ためしてみまつ
 pair kiki sorashido doing=practice lv=4-6 | sorashido surprise {c}、今の連打、記録より速かったですよ！ | kiki wink 押し切りました ( ˘ω˘)9グッ! | sorashido happy 記録、書きかえておきます笑
-pair kiki sorashido doing=practice lv=7-10 | kiki troubled 最後のところで、いつもつまずいてしまいます | sorashido normal 表を見たら、つまずくのは疲れたあとだけなんです。最初にやれば大丈夫ですよ | kiki happy …本当ですね。{c}の表は、私の地図みたいです
+pair kiki sorashido doing=practice lv=7-10 | kiki troubled 最後のところで、いつもつまずいてしまいまつ | sorashido normal 表を見たら、つまずくのは疲れたあとだけなんです。最初にやれば大丈夫ですよ | kiki happy …本当でつね。{c}の表は、私の地図みたいでつ
 pair kiki sorashido doing=training lv=1-3 | sorashido excited ゴーレムのちから、また上がってますね！ | kiki happy 今日も全部、ちからに振りました | sorashido troubled ・・・ほかの数字、ほぼ動いてないんですけど笑
 pair kiki sorashido doing=training lv=4-6 | kiki normal 守りも少し上げたほうがいいでしょうか | sorashido surprise えっ！？ {c}から守りの話が出るなんて！ | kiki wink …やっぱり、ちからにしまつ
 pair kiki sorashido doing=training lv=7-10 | sorashido normal {c}の育て方、まねしてみたらニャーも強くなりました笑 | kiki surprise 全部ちからに？ | sorashido happy 半分だけです笑 半分でもでーじ効きました
-pair kiki sorashido doing=cards lv=1-3 | kiki normal 攻撃のカードは、何枚入れるのがいいんでしょう | sorashido excited 計算だと14枚です・・・！ | kiki happy では、20枚にします
-pair kiki sorashido doing=cards lv=4-6 | sorashido troubled {c}、20枚はさすがに多くないですか？ | kiki happy 勝てたので、正解です♪ | sorashido surprise ・・・勝率、上がってる。計算がまちがってたのか！？
-pair kiki sorashido doing=cards lv=7-10 | kiki happy {c}のおかげで、守りのカードも1枚だけ入れるようになりました | sorashido excited 1枚でも大きな進歩です・・・！ | kiki wink 1枚だけ、ですけどね
-pair kiki sorashido doing=walk lv=1-3 | sorashido normal {place}、散歩するとちょうど1,000歩なんですよ | kiki surprise 数えていたんですか？ | sorashido happy 数えちゃうんですよ笑
+pair kiki sorashido doing=cards lv=1-3 | kiki normal 攻撃のカードは、何枚入れるのがいいんでしょう | sorashido excited 計算だと14枚です・・・！ | kiki happy では、20枚にしまつ
+pair kiki sorashido doing=cards lv=4-6 | sorashido troubled {c}、20枚はさすがに多くないですか？ | kiki happy 勝てたので、正解でつ♪ | sorashido surprise ・・・勝率、上がってる。計算がまちがってたのか！？
+pair kiki sorashido doing=cards lv=7-10 | kiki happy {c}のおかげで、守りのカードも1枚だけ入れるようになりました | sorashido excited 1枚でも大きな進歩です・・・！ | kiki wink 1枚だけ、でつけどね
+pair kiki sorashido doing=walk lv=1-3 | sorashido normal {place}、散歩するとちょうど1,000歩なんですよ | kiki surprise 数えていたんでつか？ | sorashido happy 数えちゃうんですよ笑
 pair kiki sorashido doing=walk lv=4-6 | kiki normal 今日は、数えないで歩いてみませんか | sorashido troubled ・・・むずかしいですね。でもやってみます | kiki happy 景色のほうを見てくださいね♪
-pair kiki sorashido doing=walk lv=7-10 | sorashido happy {c}と歩くと、数えるのを忘れるんですよね | kiki happy それは、よかったです | sorashido normal 景色を見る楽しさ、{c}に教わりました
-pair kiki sorashido lv=1-3 | kiki happy {c}の表、きのうのも読みました | sorashido excited ほんとですか！ どうでした？ | kiki normal 字が小さかったです。でも、とても分かりやすかったですよ
+pair kiki sorashido doing=walk lv=7-10 | sorashido happy {c}と歩くと、数えるのを忘れるんですよね | kiki happy それは、よかったでつ | sorashido normal 景色を見る楽しさ、{c}に教わりました
+pair kiki sorashido lv=1-3 | kiki happy {c}の表、きのうのも読みました | sorashido excited ほんとですか！ どうでした？ | kiki normal 字が小さかったでつ。でも、とても分かりやすかったでつよ
 pair kiki sorashido lv=4-6 | sorashido normal {c}って、静かなのに大胆ですよね | kiki wink よく言われまつ | sorashido happy その差を表にしたいくらいです笑
-pair kiki sorashido lv=7-10 | kiki normal {c}が作る表、いつか全部集めて本にしたいです | sorashido surprise 本に！？ | kiki happy はい。いちばん前の席に置いておきたいので
-pair kiki sorashido lv=4-6 air=after | kiki normal …さっきのことは、まだ少し気にしています | sorashido troubled ・・・そうですよね。自分の言い方が悪かったです | kiki normal 少しだけ、時間をください
-pair kiki sorashido lv=4-6 air=makeup | sorashido normal {c}、さっきはすみません。仲直りの表、作ってきました | kiki happy …仲直りの表、ですか。ありがとうございます | sorashido happy 中身は「ごめんなさい」の1行だけなんですけど笑
-pair kiki sorashido lv=7-10 air=makeup | kiki happy 仲直りのお茶、いれました | sorashido happy ありがとうございます。・・・これ、何杯目か数えないでおきます | kiki wink 今日だけは、ですね
+pair kiki sorashido lv=7-10 | kiki normal {c}が作る表、いつか全部集めて本にしたいでつ | sorashido surprise 本に！？ | kiki happy はい。いちばん前の席に置いておきたいので
+pair kiki sorashido lv=4-6 air=after | kiki normal …さっきのことは、まだ少し気にしていまつ | sorashido troubled ・・・そうですよね。自分の言い方が悪かったです | kiki normal 少しだけ、時間をください
+pair kiki sorashido lv=4-6 air=makeup | sorashido normal {c}、さっきはすみません。仲直りの表、作ってきました | kiki happy …仲直りの表、でつか。ありがとうございまつ | sorashido happy 中身は「ごめんなさい」の1行だけなんですけど笑
+pair kiki sorashido lv=7-10 air=makeup | kiki happy 仲直りのお茶、いれました | sorashido happy ありがとうございます。・・・これ、何杯目か数えないでおきます | kiki wink 今日だけは、でつね
 
 ## 2人 えるびん × ソラシド(20本)
 pair erubin sorashido doing=snack lv=1-3 | sorashido excited {c}、新作の数、もう数えました・・・！ | erubin happy さすがだね。どれがおすすめかな？ | sorashido happy 甘さの表だと、これがまん中ですね笑
@@ -574,25 +574,25 @@ pair erubin sorashido lv=4-6 air=makeup | sorashido happy {c}、さっきのこ�
 
 ## 2人 きき × もも(20本)
 pair kiki momosuke doing=snack lv=1-3 | momosuke excited {c}！ いちごのケーキ、半分こしよ！！ | kiki happy はい。いちごは、{c}のほうへ | momosuke wink やった！！ {c}、やさしい♡
-pair kiki momosuke doing=snack lv=4-6 | kiki normal {c}、口のはしにクリームがついていますよ | momosuke surprise え、うそ！？ アイドルなのに！！ | kiki happy 取ってあげまつね。……はい、もう大丈夫です
-pair kiki momosuke doing=snack lv=7-10 | momosuke happy {c}とおやつ食べると、なんか落ち着くんだよね | kiki happy 私もです。にぎやかなのに、ほっとします | momosuke excited それって、ももがえらいってこと！？w
-pair kiki momosuke doing=practice lv=1-3 | kiki surprise {c}の歌、遠くまで聞こえていましたよ | momosuke excited ほんと！？ もっと大きい声出せるよ！！ | kiki happy 図書室まで届かない程度で、お願いします
-pair kiki momosuke doing=practice lv=4-6 | momosuke troubled {c}、さっきの振り、どうだった？ | kiki normal 最後のポーズが、少しだけ早かったです | momosuke excited ほんとだ！！ さすが{c}、よく見てる！！
-pair kiki momosuke doing=practice lv=7-10 | kiki normal {c}が練習している音、聞こえると安心するんです | momosuke surprise え、うるさくないの？ | kiki happy 元気な音ですから。今日も聞こえてよかったです
+pair kiki momosuke doing=snack lv=4-6 | kiki normal {c}、口のはしにクリームがついていまつよ | momosuke surprise え、うそ！？ アイドルなのに！！ | kiki happy 取ってあげまつね。……はい、もう大丈夫でつ
+pair kiki momosuke doing=snack lv=7-10 | momosuke happy {c}とおやつ食べると、なんか落ち着くんだよね | kiki happy 私もでつ。にぎやかなのに、ほっとしまつ | momosuke excited それって、ももがえらいってこと！？w
+pair kiki momosuke doing=practice lv=1-3 | kiki surprise {c}の歌、遠くまで聞こえていましたよ | momosuke excited ほんと！？ もっと大きい声出せるよ！！ | kiki happy 図書室まで届かない程度で、お願いしまつ
+pair kiki momosuke doing=practice lv=4-6 | momosuke troubled {c}、さっきの振り、どうだった？ | kiki normal 最後のポーズが、少しだけ早かったでつ | momosuke excited ほんとだ！！ さすが{c}、よく見てる！！
+pair kiki momosuke doing=practice lv=7-10 | kiki normal {c}が練習している音、聞こえると安心するんでつ | momosuke surprise え、うるさくないの？ | kiki happy 元気な音でつから。今日も聞こえてよかったでつ
 pair kiki momosuke doing=training lv=1-3 | momosuke normal ゴーレムって、ピカピカにしないの？ | kiki happy みがくより、ちからを上げたいでつ | momosuke wink {c}らしいw でもピカピカもいいよ♡
-pair kiki momosuke doing=training lv=4-6 | kiki normal {c}、メタルナーのみがき方、教えてくれますか？ | momosuke excited もちろん！！ ゴーレムもピカピカにしよ！！ | kiki happy ……光ると、少し強そうに見えますね
-pair kiki momosuke doing=training lv=7-10 | momosuke happy {c}のゴーレム、ももが毎日みがいてあげる！！ | kiki surprise 毎日ですか？ | momosuke wink ゴーレムも、{c}も、ピカピカにしたいの♡
-pair kiki momosuke doing=cards lv=1-3 | kiki normal {c}は、どんなカードが好きですか？ | momosuke excited キラキラのやつ！！ 強さはあとで考える！！ | kiki happy 私は、強いものからでつ
+pair kiki momosuke doing=training lv=4-6 | kiki normal {c}、メタルナーのみがき方、教えてくれまつか？ | momosuke excited もちろん！！ ゴーレムもピカピカにしよ！！ | kiki happy ……光ると、少し強そうに見えまつね
+pair kiki momosuke doing=training lv=7-10 | momosuke happy {c}のゴーレム、ももが毎日みがいてあげる！！ | kiki surprise 毎日でつか？ | momosuke wink ゴーレムも、{c}も、ピカピカにしたいの♡
+pair kiki momosuke doing=cards lv=1-3 | kiki normal {c}は、どんなカードが好きでつか？ | momosuke excited キラキラのやつ！！ 強さはあとで考える！！ | kiki happy 私は、強いものからでつ
 pair kiki momosuke doing=cards lv=4-6 | momosuke troubled {c}のデッキ、攻撃ばっかでこわいw | kiki wink 倒されなければ、こわくありませんよ | momosuke surprise 言ってることもこわいw
-pair kiki momosuke doing=cards lv=7-10 | kiki happy {c}が選んだキラキラのカード、入れてみました | momosuke excited えっ！！ 使ってくれるの！？ | kiki normal 強かったです。見た目も、大事ですね
+pair kiki momosuke doing=cards lv=7-10 | kiki happy {c}が選んだキラキラのカード、入れてみました | momosuke excited えっ！！ 使ってくれるの！？ | kiki normal 強かったでつ。見た目も、大事でつね
 pair kiki momosuke doing=walk lv=1-3 | momosuke excited {c}、並んで歩こ！！ | kiki happy はい。{place}まで、ゆっくり行きましょう | momosuke wink ももが前を歩くね！！
-pair kiki momosuke doing=walk lv=4-6 | kiki normal {c}、さっきから何回も振り返っていますね | momosuke troubled {c}がちゃんとついてきてるか、気になるんだもん | kiki happy 大丈夫ですよ。ちゃんと後ろにいまつ
-pair kiki momosuke doing=walk lv=7-10 | momosuke normal ねぇ{c}、今日はももが静かにしてみる | kiki surprise …どうしたんですか？ | momosuke wink {c}がいつも見てる景色、ももも見てみたいの
-pair kiki momosuke lv=1-3 | momosuke excited {c}、聞いて！！ 今日ね、ほめられたの！！ | kiki happy あれま、よかったですね | momosuke wink {c}にもほめてほしいな〜♡
-pair kiki momosuke lv=4-6 | kiki normal {c}、今日は少し元気がないですね | momosuke surprise え、なんで分かったの！？ | kiki happy 声が、いつもより半音低いので
-pair kiki momosuke lv=7-10 | momosuke happy {c}のとなりって、なんか落ち着くんだよね！！ | kiki happy 私も、{c}のとなりはにぎやかで楽しいですよ | momosuke excited じゃあ、おたがいさまだ！！w
-pair kiki momosuke lv=4-6 air=after | kiki troubled …さっきのことで、まだ少し胸がちくっとしています | momosuke troubled ……ごめん。ももが悪かった | kiki normal …少しだけ、時間をください
-pair kiki momosuke lv=4-6 air=makeup | momosuke normal {c}、仲直りのしるしに、ピカピカのしおり作ってきた！！ | kiki happy …きれいですね。大事に使います | momosuke excited ゆるしてくれる！？ やったー！！
+pair kiki momosuke doing=walk lv=4-6 | kiki normal {c}、さっきから何回も振り返っていまつね | momosuke troubled {c}がちゃんとついてきてるか、気になるんだもん | kiki happy 大丈夫でつよ。ちゃんと後ろにいまつ
+pair kiki momosuke doing=walk lv=7-10 | momosuke normal ねぇ{c}、今日はももが静かにしてみる | kiki surprise …どうしたんでつか？ | momosuke wink {c}がいつも見てる景色、ももも見てみたいの
+pair kiki momosuke lv=1-3 | momosuke excited {c}、聞いて！！ 今日ね、ほめられたの！！ | kiki happy あれま、よかったでつね | momosuke wink {c}にもほめてほしいな〜♡
+pair kiki momosuke lv=4-6 | kiki normal {c}、今日は少し元気がないでつね | momosuke surprise え、なんで分かったの！？ | kiki happy 声が、いつもより半音低いので
+pair kiki momosuke lv=7-10 | momosuke happy {c}のとなりって、なんか落ち着くんだよね！！ | kiki happy 私も、{c}のとなりはにぎやかで楽しいでつよ | momosuke excited じゃあ、おたがいさまだ！！w
+pair kiki momosuke lv=4-6 air=after | kiki troubled …さっきのことで、まだ少し胸がちくっとしていまつ | momosuke troubled ……ごめん。ももが悪かった | kiki normal …少しだけ、時間をください
+pair kiki momosuke lv=4-6 air=makeup | momosuke normal {c}、仲直りのしるしに、ピカピカのしおり作ってきた！！ | kiki happy …きれいでつね。大事に使いまつ | momosuke excited ゆるしてくれる！？ やったー！！
 
 ## 2人 きゅうこ × みゅあ(19本)
 pair kyuko mua doing=snack lv=1-3 | mua excited {c}、甘いのと辛いの、どっちにする？ | kyuko happy どっちもいけるよぉ。{c}が選んでいいよ笑 | mua wink ぢゃあ両方！ 半分こね♪
@@ -637,43 +637,43 @@ pair dra momosuke lv=4-6 air=makeup | momosuke normal {c}、新しいギャグ�
 pair dra momosuke lv=7-10 | dra normal {c}がいると、おでのギャグもちょっとだけ光るんだよな | momosuke wink ちょっとだけねw | dra happy それで十分だ。えへへ
 
 ## 2人 きき × きゅうこ(19本)
-pair kiki kyuko doing=snack lv=1-3 | kyuko normal {c}、ここのお茶、何がおすすめ？ | kiki happy ほうじ茶がおすすめです。落ち着きますよ | kyuko happy ほい！ それにする笑
-pair kiki kyuko doing=snack lv=4-6 | kiki normal {c}は、甘いものと辛いもの、どちらが好きですか？ | kyuko happy どっちもいける笑 お腹すいてればなんでも | kiki wink では、両方たのみましょう
+pair kiki kyuko doing=snack lv=1-3 | kyuko normal {c}、ここのお茶、何がおすすめ？ | kiki happy ほうじ茶がおすすめでつ。落ち着きまつよ | kyuko happy ほい！ それにする笑
+pair kiki kyuko doing=snack lv=4-6 | kiki normal {c}は、甘いものと辛いもの、どちらが好きでつか？ | kyuko happy どっちもいける笑 お腹すいてればなんでも | kiki wink では、両方たのみましょう
 pair kiki kyuko doing=snack lv=7-10 | kyuko normal {c}とおやつ食べてると、時間がゆっくり進む気がするよぉ | kiki happy 私もそう思っていました | kyuko happy じゃあ今日は、ゆっくりいこ
-pair kiki kyuko doing=practice lv=1-3 | kiki normal {c}、この曲、どこで手を入れかえますか？ | kyuko happy ここ。理由は、次の連打が楽になるからだよ | kiki happy なるほど。分かりやすいです
+pair kiki kyuko doing=practice lv=1-3 | kiki normal {c}、この曲、どこで手を入れかえまつか？ | kyuko happy ここ。理由は、次の連打が楽になるからだよ | kiki happy なるほど。分かりやすいでつ
 pair kiki kyuko doing=practice lv=4-6 | kyuko surprise {c}、連打だけ急に強いよね笑 | kiki wink 押し切るのは得意でつ | kyuko happy 押し切りすぎて、スコアがはみ出てるよぉ
-pair kiki kyuko doing=practice lv=7-10 | kiki happy {c}が考えた順番で練習したら、ミスが半分になりました | kyuko excited ほんと！？ やったねぇ | kiki normal 考えるのは{c}、叩くのは私。いつもの形ですね
+pair kiki kyuko doing=practice lv=7-10 | kiki happy {c}が考えた順番で練習したら、ミスが半分になりました | kyuko excited ほんと！？ やったねぇ | kiki normal 考えるのは{c}、叩くのは私。いつもの形でつね
 pair kiki kyuko doing=training lv=1-3 | kyuko normal ゴーレム、ちからだけすごい伸びてるねぇ | kiki happy ちからだけ上げましたから | kyuko troubled …ほかも少し上げると、もっと強いかもよぉ
 pair kiki kyuko doing=training lv=4-6 | kiki normal {c}、ニャーとゴーレム、どちらが速いでしょう | kyuko happy ニャーかな笑 でもゴーレムに追いつかれたら終わりだね | kiki wink 追いつく前に、倒しまつ
 pair kiki kyuko doing=training lv=7-10 | kyuko happy {c}、ちからの振り方、ちょっと変えた？ | kiki surprise 気づきましたか。{c}の表を見て、少しだけ | kyuko excited うれしいなぁ。数字もちゃんと伸びてるよぉ
-pair kiki kyuko doing=cards lv=1-3 | kiki normal {c}のデッキ、守りのカードが多いですね | kyuko happy ゆっくり勝つのが好きなんだよねぇ | kiki happy 私とは反対ですね。おもしろいです
+pair kiki kyuko doing=cards lv=1-3 | kiki normal {c}のデッキ、守りのカードが多いでつね | kyuko happy ゆっくり勝つのが好きなんだよねぇ | kiki happy 私とは反対でつね。おもしろいでつ
 pair kiki kyuko doing=cards lv=4-6 | kyuko wink {c}、今日は俺のデッキで攻めてみる？ | kiki surprise 私が守りのデッキを？ | kyuko happy うん。{c}が使ったら、たぶん守りでも押し切りそう笑
-pair kiki kyuko doing=cards lv=7-10 | kiki happy {c}と組んで出た大会、楽しかったです | kyuko happy 俺も笑 また出よっか | kiki wink 次は、優勝しまつよ
-pair kiki kyuko doing=walk lv=1-3 | kyuko normal {c}と歩くと、静かでいいねぇ | kiki happy はい。話さなくても、落ち着きます | kyuko happy それ、すごく分かる笑
-pair kiki kyuko doing=walk lv=4-6 | kiki normal {c}、さっきから何を考えているんですか？ | kyuko happy 晩ごはんのこと笑 編成じゃなくてごめんね | kiki wink それも大事な作戦ですね
-pair kiki kyuko doing=walk lv=7-10 | kyuko normal {c}のとなりだと、考えごとがうまくまとまるんだよねぇ | kiki happy 私は、{c}のとなりだと安心して歩けます | kyuko wink おたがい、いい席だね笑
+pair kiki kyuko doing=cards lv=7-10 | kiki happy {c}と組んで出た大会、楽しかったでつ | kyuko happy 俺も笑 また出よっか | kiki wink 次は、優勝しまつよ
+pair kiki kyuko doing=walk lv=1-3 | kyuko normal {c}と歩くと、静かでいいねぇ | kiki happy はい。話さなくても、落ち着きまつ | kyuko happy それ、すごく分かる笑
+pair kiki kyuko doing=walk lv=4-6 | kiki normal {c}、さっきから何を考えているんでつか？ | kyuko happy 晩ごはんのこと笑 編成じゃなくてごめんね | kiki wink それも大事な作戦でつね
+pair kiki kyuko doing=walk lv=7-10 | kyuko normal {c}のとなりだと、考えごとがうまくまとまるんだよねぇ | kiki happy 私は、{c}のとなりだと安心して歩けまつ | kyuko wink おたがい、いい席だね笑
 pair kiki kyuko lv=1-3 | kiki normal {c}、きのうも夜ふかししましたね | kyuko troubled ……ばれてる笑 | kiki happy 目の下が、少しだけ眠そうなので
-pair kiki kyuko lv=4-6 air=after | kiki normal {c}、さっきのことは、まだ少し気になっています | kyuko troubled ……ごめん。俺がちゃんとしてなかった | kiki normal 少し、ひとりで考えます
-pair kiki kyuko lv=4-6 air=makeup | kyuko normal {c}、さっきはごめんね。ちゃんと考え直してきたよ | kiki happy ……ありがとうございます。もう大丈夫です | kyuko happy {c}にそう言ってもらえると、ほっとするよぉ笑
+pair kiki kyuko lv=4-6 air=after | kiki normal {c}、さっきのことは、まだ少し気になっていまつ | kyuko troubled ……ごめん。俺がちゃんとしてなかった | kiki normal 少し、ひとりで考えまつ
+pair kiki kyuko lv=4-6 air=makeup | kyuko normal {c}、さっきはごめんね。ちゃんと考え直してきたよ | kiki happy ……ありがとうございまつ。もう大丈夫でつ | kyuko happy {c}にそう言ってもらえると、ほっとするよぉ笑
 pair kiki kyuko lv=7-10 | kyuko happy {c}ってさ、静かなのに一番たよりになるよねぇ | kiki surprise そうでしょうか | kyuko wink うん。俺が迷ったら、{c}が押してくれるもん
 
 ## 2人 きき × みゅあ(18本)
-pair kiki mua doing=snack lv=1-3 | mua excited {c}、いちごタルト、最後の1個だよ！ | kiki happy どうぞ、みゅあちんに。私はお茶だけで大丈夫です | mua wink ぢゃあ半分こ！ それがいちばんおいしいの♪
-pair kiki mua doing=snack lv=4-6 | kiki normal {c}、ほっぺたにクリームがついていますよ | mua surprise うそ！？ どこどこ！？ | kiki happy ここです。……はい、取れました
+pair kiki mua doing=snack lv=1-3 | mua excited {c}、いちごタルト、最後の1個だよ！ | kiki happy どうぞ、みゅあちんに。私はお茶だけで大丈夫でつ | mua wink ぢゃあ半分こ！ それがいちばんおいしいの♪
+pair kiki mua doing=snack lv=4-6 | kiki normal {c}、ほっぺたにクリームがついていまつよ | mua surprise うそ！？ どこどこ！？ | kiki happy ここでつ。……はい、取れました
 pair kiki mua doing=snack lv=7-10 | mua happy {c}がいれるお茶、なんでこんなにおいしいんだろ | kiki wink 秘けつは、ゆっくりいれることでつ | mua excited あたしせっかちだから、ずっと{c}にいれてもらお！
-pair kiki mua doing=practice lv=1-3 | kiki surprise {c}、今のリズム、とても楽しそうでした | mua excited でしょ！ 楽しくやるのが一番ぢゃん♪ | kiki happy 見ているだけで、元気が出ます
-pair kiki mua doing=practice lv=4-6 | mua troubled {c}、ここの連打どうやってるの？ | kiki normal 力を抜いて、最後だけ押し切ります | mua surprise 最後だけ！？ {c}らしいｗ
-pair kiki mua doing=practice lv=7-10 | kiki normal {c}が隣で歌ってくれると、私の手も軽くなるんです | mua happy ほんと！？ ぢゃあ毎回歌う！ | kiki happy 小さめの声で、お願いしまつ
+pair kiki mua doing=practice lv=1-3 | kiki surprise {c}、今のリズム、とても楽しそうでした | mua excited でしょ！ 楽しくやるのが一番ぢゃん♪ | kiki happy 見ているだけで、元気が出まつ
+pair kiki mua doing=practice lv=4-6 | mua troubled {c}、ここの連打どうやってるの？ | kiki normal 力を抜いて、最後だけ押し切りまつ | mua surprise 最後だけ！？ {c}らしいｗ
+pair kiki mua doing=practice lv=7-10 | kiki normal {c}が隣で歌ってくれると、私の手も軽くなるんでつ | mua happy ほんと！？ ぢゃあ毎回歌う！ | kiki happy 小さめの声で、お願いしまつ
 pair kiki mua doing=training lv=1-3 | mua normal ゴーレムって、近くで見ると大きいね！ | kiki happy ちからを上げたら、また大きく見えるようになりました | mua wink 気のせいぢゃなくて？ｗ
-pair kiki mua doing=training lv=4-6 | kiki normal {c}のモッチー、楽しそうに動きますね | mua excited でしょ！ 毎日ほめてるからかも♪ | kiki happy ほめる育て方、私も試してみまつ
+pair kiki mua doing=training lv=4-6 | kiki normal {c}のモッチー、楽しそうに動きまつね | mua excited でしょ！ 毎日ほめてるからかも♪ | kiki happy ほめる育て方、私も試してみまつ
 pair kiki mua doing=training lv=7-10 | mua happy {c}がゴーレム育ててるの見ると、落ち着くんだよね | kiki surprise 静かすぎて、退屈ではありませんか？ | mua wink ぜんぜん！ たまに急に全部ちからに振るのが見どころｗ
-pair kiki mua doing=cards lv=1-3 | kiki normal {c}、このカードは、攻撃に使うと強いですよ | mua surprise え、守るやつぢゃないの？ | kiki happy 攻撃に使います。だいたいのものは、攻撃に使いまつ
-pair kiki mua doing=cards lv=4-6 | mua excited {c}と組んだら、攻撃しかしないデッキになりそうｗ | kiki wink それで勝てるなら、いいと思います | mua happy たしかに！ ぢゃあそれでいこ！
-pair kiki mua doing=cards lv=7-10 | kiki happy {c}と組むと、私も迷わず攻められます | mua excited あたしも！ {c}がいると安心して突っこめる！ | kiki wink 突っこむのは、私のほうですけどね
-pair kiki mua doing=walk lv=1-3 | mua excited {c}、{place}まで散歩しよ！ | kiki happy はい。ゆっくりでもいいですか？ | mua wink もちろん！ {c}に合わせる♪
-pair kiki mua doing=walk lv=4-6 | kiki normal {c}、さっきから3回もお店をのぞいていますね | mua troubled ばれた？ かわいい服が多すぎるの！ | kiki happy では、帰りにいっしょに見ましょう
+pair kiki mua doing=cards lv=1-3 | kiki normal {c}、このカードは、攻撃に使うと強いでつよ | mua surprise え、守るやつぢゃないの？ | kiki happy 攻撃に使いまつ。だいたいのものは、攻撃に使いまつ
+pair kiki mua doing=cards lv=4-6 | mua excited {c}と組んだら、攻撃しかしないデッキになりそうｗ | kiki wink それで勝てるなら、いいと思いまつ | mua happy たしかに！ ぢゃあそれでいこ！
+pair kiki mua doing=cards lv=7-10 | kiki happy {c}と組むと、私も迷わず攻められまつ | mua excited あたしも！ {c}がいると安心して突っこめる！ | kiki wink 突っこむのは、私のほうでつけどね
+pair kiki mua doing=walk lv=1-3 | mua excited {c}、{place}まで散歩しよ！ | kiki happy はい。ゆっくりでもいいでつか？ | mua wink もちろん！ {c}に合わせる♪
+pair kiki mua doing=walk lv=4-6 | kiki normal {c}、さっきから3回もお店をのぞいていまつね | mua troubled ばれた？ かわいい服が多すぎるの！ | kiki happy では、帰りにいっしょに見ましょう
 pair kiki mua doing=walk lv=7-10 | mua normal {c}って、あたしが元気ないとき、いつも隣を歩いてくれるよね | kiki happy 気づいていましたか | mua happy うん。何も言わなくても分かるの、すごいよね
-pair kiki mua lv=1-3 | kiki normal {c}、今日の服、すてきですね | mua excited ほんと！？ {c}にほめられると、まぢでうれしい！ | kiki happy 本当のことを言っただけですよ
+pair kiki mua lv=1-3 | kiki normal {c}、今日の服、すてきでつね | mua excited ほんと！？ {c}にほめられると、まぢでうれしい！ | kiki happy 本当のことを言っただけでつよ
 pair kiki mua lv=4-6 air=after | kiki troubled …まだ少し、すねていてもいいでしょうか | mua troubled ……うん。あたしが悪かったもん | kiki normal では、もう少しだけ
 pair kiki mua lv=4-6 air=makeup | mua normal {c}、仲直りのおやつ買ってきた！ 今度は{c}が先に選んで！ | kiki happy …では、いちばん大きいのを | mua surprise ちゃんと食べるんだｗ よかった〜
 
@@ -744,7 +744,7 @@ pair dra kyuko doing=practice lv=4-6 | kyuko surprise {c}、意外とリズム�
 pair dra kyuko doing=practice lv=7-10 | dra normal {c}、前に教えた叩き方、もうおでより上手いな | kyuko happy {c}の教え方がよかったんだよぉ | dra happy えへへ。教えたかいがあったわ
 pair dra kyuko doing=training lv=1-3 | kyuko normal グジラって、どのくらい寝てるの？ | dra happy 1日の半分は寝てるな。おでといっしょだ | kyuko happy 似た者同士だぁ笑
 pair dra kyuko doing=training lv=4-6 | dra normal {c}、ドリーミィの育て方、おでにも教えてくれ | kyuko surprise え、{c}が？ うれしいなぁ | dra wink 教わる側も、たまにはいいもんだな
-pair dra kyuko doing=training lv=7-10 | kyuko happy {c}のグジラ、前よりずっとたくましいね | dra happy {c}に言われると、うれしいわ | kyuko wink よく寝ると育つ、ってほんとなんだね笑
+pair dra kyuko doing=training lv=7-10 | kyuko happy {c}のグジラ、前よりずっとたくましいね | dra happy {c}に言われると、うれしいな | kyuko wink よく寝ると育つ、ってほんとなんだね笑
 pair dra kyuko doing=cards lv=1-3 | dra normal {c}、山札、おでがチェックしてやる | kyuko happy ほい！ お願いしまーす | dra happy ……ふむ。いい形だ。1枚だけ入れかえるか
 pair dra kyuko doing=cards lv=4-6 | kyuko normal {c}が教えてくれた形、ちょっと変えてみたんだぁ | dra surprise おお……おでのより強いな | kyuko wink もとは{c}のだよ笑
 pair dra kyuko doing=cards lv=7-10 | dra happy {c}と組んだデッキ、きのう3連勝したぞ | kyuko excited ほんと！？ やったねぇ | dra wink 教えて、教わって、ちょうどいい形だな
@@ -759,8 +759,8 @@ invite kiki mua answer=glad | mua excited {c}、{place}でおやつしよ！ | k
 invite mua kiki answer=glad | kiki normal {c}、少しお散歩しませんか？ | mua excited するする！ {c}から誘ってくれるの、うれしい♪
 invite kiki mua answer=decline | mua happy {c}、マーケット行かない？ | kiki troubled ごめんなさい、今は本の続きが気になっていて… | mua wink おけ！ 読み終わったら教えてね
 invite mua kiki answer=decline | kiki normal {c}、図書室でいっしょに本を読みませんか？ | mua troubled ごめん、静かにできる自信ないｗ また今度！
-invite kiki mua answer=shy | mua excited {c}、おそろいのリボンつけて歩こ！ | kiki surprise おそろい、でつか…？ | kiki happy ……少しだけなら。恥ずかしいですけど
-invite mua kiki answer=shy | kiki happy {c}のコーデ、今日もすてきですね。いっしょに歩きたいです | mua surprise え、急にほめるのずるい…！ | mua wink …しょうがないなぁ、行こ！
+invite kiki mua answer=shy | mua excited {c}、おそろいのリボンつけて歩こ！ | kiki surprise おそろい、でつか…？ | kiki happy ……少しだけなら。恥ずかしいでつけど
+invite mua kiki answer=shy | kiki happy {c}のコーデ、今日もすてきでつね。いっしょに歩きたいでつ | mua surprise え、急にほめるのずるい…！ | mua wink …しょうがないなぁ、行こ！
 invite momosuke mua answer=glad | mua excited {c}、いっしょに練習しよ！ | momosuke excited するする！！ ももが振り付け教えてあげる♡
 invite mua momosuke answer=glad | momosuke wink {c}〜、マーケットで服見よ！！ | mua excited 行く行く！ ちょうど見たかったの！
 invite momosuke mua answer=decline | mua happy {c}、今からおやつ行かない？ | momosuke troubled ごめん、今メタルナーみがいてる途中なの！！ あとで！！
@@ -799,24 +799,24 @@ invite erubin mua answer=shy | mua normal {c}、こっち来たころのこと�
 invite mua erubin answer=shy | erubin happy {c}、さっきはごめんね。お詫びにお茶でもどうかな | mua troubled …べつに怒ってないし | mua happy …いちごのケーキも付けてくれるなら行く！
 
 ## 声をかける → こたえる(ききのペア)
-invite momosuke kiki answer=glad | kiki happy {c}、おやつ屋さんの新作、いっしょにどうですか？ | momosuke excited 行く！！ {c}から誘ってくれるの、うれしい♡
-invite kiki momosuke answer=glad | momosuke excited {c}！ 練習見に来て！！ | kiki happy はい。いちばん後ろの席で、静かに見ていますね
+invite momosuke kiki answer=glad | kiki happy {c}、おやつ屋さんの新作、いっしょにどうでつか？ | momosuke excited 行く！！ {c}から誘ってくれるの、うれしい♡
+invite kiki momosuke answer=glad | momosuke excited {c}！ 練習見に来て！！ | kiki happy はい。いちばん後ろの席で、静かに見ていまつね
 invite momosuke kiki answer=decline | kiki normal {c}、図書室で本を読みませんか？ | momosuke troubled ごめん、静かにしてると眠くなっちゃうの！！ また誘って！！
-invite kiki momosuke answer=decline | momosuke wink {c}も、ももといっしょに踊ってみない！？ | kiki troubled 踊るのは、少し…。見ているほうが好きです
+invite kiki momosuke answer=decline | momosuke wink {c}も、ももといっしょに踊ってみない！？ | kiki troubled 踊るのは、少し…。見ているほうが好きでつ
 invite momosuke kiki answer=shy | kiki normal {c}、さっきは少し言いすぎました。お茶にしませんか | momosuke troubled …べつに、ももは気にしてないし | momosuke happy …いちごのケーキもあるなら行く！！
-invite kiki momosuke answer=shy | momosuke happy {c}のこと、ももが案内してあげる！！ 新しいお店見つけたの！！ | kiki surprise 私でいいんですか？ | kiki happy …では、お願いしまつ
-invite dra kiki answer=glad | kiki normal {c}、カードの説明をお願いしてもいいですか？ | dra happy おう、まかせとけ。今日はギャグ少なめでいくわ
-invite kiki dra answer=glad | dra normal {c}、いいお茶が入ったんだ。飲みに来るか？ | kiki happy ありがとうございます。すぐ行きまつ
+invite kiki momosuke answer=shy | momosuke happy {c}のこと、ももが案内してあげる！！ 新しいお店見つけたの！！ | kiki surprise 私でいいんでつか？ | kiki happy …では、お願いしまつ
+invite dra kiki answer=glad | kiki normal {c}、カードの説明をお願いしてもいいでつか？ | dra happy おう、まかせとけ。今日はギャグ少なめでいくわ
+invite kiki dra answer=glad | dra normal {c}、いいお茶が入ったんだ。飲みに来るか？ | kiki happy ありがとうございまつ。すぐ行きまつ
 invite dra kiki answer=decline | kiki normal {c}、朝のお散歩、ごいっしょしませんか？ | dra troubled 朝は膝がまだ寝てるんだよ…昼からなら行くわ
-invite kiki dra answer=decline | dra wink {c}、新しいギャグ、3つ聞いてくか？ | kiki normal 今日は、1つまでにしておきます
-invite dra kiki answer=shy | kiki happy {c}の説明、いつも助かっています。お礼に、お茶をいれさせてください | dra surprise お、おう…急にどうしたんだよ | dra happy ……えへへ。ありがたくいただくわ
+invite kiki dra answer=decline | dra wink {c}、新しいギャグ、3つ聞いてくか？ | kiki normal 今日は、1つまでにしておきまつ
+invite dra kiki answer=shy | kiki happy {c}の説明、いつも助かっていまつ。お礼に、お茶をいれさせてください | dra surprise お、おう…急にどうしたんだよ | dra happy ……えへへ。ありがたくいただくわ
 invite kiki dra answer=shy | dra normal {c}、さっきはギャグがしつこかったな。すまん | kiki normal …少し、すねていました | kiki happy でも、お散歩なら行きまつ
 invite atsu kiki answer=glad | kiki normal {c}、次のボス、いっしょに行きませんか？ | atsu excited いいね！ 二人で一気にいこ笑
 invite kiki atsu answer=glad | atsu happy {c}、ちから全開で練習しよ笑 | kiki happy はい。今日も押し切りまつ ( ˘ω˘)9グッ!
 invite atsu kiki answer=decline | kiki happy {c}、図書室で静かに作戦を立てませんか？ | atsu troubled 静かにするの、苦手なんだよね笑 練習スタジオならいける！
-invite kiki atsu answer=decline | atsu excited {c}、HELLいこ！ | kiki troubled 今日は少し、手が疲れていて…。明日にしてもいいですか？
-invite atsu kiki answer=shy | kiki normal {c}、いつも引っぱってくれて、ありがとうございます | atsu surprise え、急にどうしたの？笑 | atsu happy …照れるじゃん！ ま、おやつでも行こ笑
-invite kiki atsu answer=shy | atsu wink {c}、さっき前に出すぎた？ ごめん笑 | kiki normal …少しだけ、ゆずってほしかったです | kiki happy 次は、交代でいきましょう
+invite kiki atsu answer=decline | atsu excited {c}、HELLいこ！ | kiki troubled 今日は少し、手が疲れていて…。明日にしてもいいでつか？
+invite atsu kiki answer=shy | kiki normal {c}、いつも引っぱってくれて、ありがとうございまつ | atsu surprise え、急にどうしたの？笑 | atsu happy …照れるじゃん！ ま、おやつでも行こ笑
+invite kiki atsu answer=shy | atsu wink {c}、さっき前に出すぎた？ ごめん笑 | kiki normal …少しだけ、ゆずってほしかったでつ | kiki happy 次は、交代でいきましょう
 invite kyuko kiki answer=glad | kiki normal {c}、図書室の窓ぎわ、空いていましたよ | kyuko happy ほい！ すぐ行くねぇ
 invite kiki kyuko answer=glad | kyuko normal {c}、作戦考えたから、見てもらえる？ | kiki happy はい、ぜひ。攻撃のところから見せてください
 invite kyuko kiki answer=decline | kiki happy {c}、朝のお散歩に行きませんか？ | kyuko troubled 朝は無理ぃ…昨日も夜ふかししたぁ😭
@@ -828,13 +828,13 @@ invite sorashido kiki answer=glad | kiki normal {c}、いっしょにお茶に�
 invite kiki sorashido answer=decline | sorashido normal {c}、守りの数字の表、いっしょに見ませんか？ | kiki troubled …守りの表は、また今度にしまつ
 invite sorashido kiki answer=decline | kiki normal {c}、朝のお散歩に行きませんか？ | sorashido troubled 朝方まで計算してたので、今ちょっと・・・昼なら行きます！
 invite kiki sorashido answer=shy | sorashido normal {c}、表に「守りが弱い」と書いてすみません | kiki normal …気にしていません。少しだけしか | kiki happy では、お茶にしましょう
-invite sorashido kiki answer=shy | kiki happy {c}の表、全部とってあるんです | sorashido surprise 全部！？ ・・・でーじうれしいんですけど | sorashido happy じゃあ次のも、いちばんに見せますね
+invite sorashido kiki answer=shy | kiki happy {c}の表、全部とってあるんでつ | sorashido surprise 全部！？ ・・・でーじうれしいんですけど | sorashido happy じゃあ次のも、いちばんに見せますね
 invite erubin kiki answer=glad | kiki normal {c}、ベンチで少し見守りませんか？ | erubin happy いいね。見守り係の時間だね☺️
-invite kiki erubin answer=glad | erubin normal {c}、お茶をいれたんだ。いっしょにどうかな | kiki happy ありがとうございます。いただきまつ
-invite erubin kiki answer=decline | kiki happy {c}、朝のお散歩はいかがですか？ | erubin troubled ごめんね、今カードを考えてて…あとで行くね
-invite kiki erubin answer=decline | erubin normal {c}、デュラハンのデッキで対戦してみない？ | kiki normal 守りのデッキは、少し苦手で…。見ているだけでもいいですか？
+invite kiki erubin answer=glad | erubin normal {c}、お茶をいれたんだ。いっしょにどうかな | kiki happy ありがとうございまつ。いただきまつ
+invite erubin kiki answer=decline | kiki happy {c}、朝のお散歩はいかがでつか？ | erubin troubled ごめんね、今カードを考えてて…あとで行くね
+invite kiki erubin answer=decline | erubin normal {c}、デュラハンのデッキで対戦してみない？ | kiki normal 守りのデッキは、少し苦手で…。見ているだけでもいいでつか？
 invite erubin kiki answer=shy | kiki happy {c}が見守ってくれると、安心して戦えまつ | erubin surprise 俺が？ そう言ってもらえるとうれしいな | erubin happy じゃあ、今日もそばにいるね
-invite kiki erubin answer=shy | erubin happy {c}、いつも静かに支えてくれてありがとう | kiki surprise …気づいていたんですか | kiki happy 少し照れまつ。お散歩、行きましょうか
+invite kiki erubin answer=shy | erubin happy {c}、いつも静かに支えてくれてありがとう | kiki surprise …気づいていたんでつか | kiki happy 少し照れまつ。お散歩、行きましょうか
 
 ## 声をかける → こたえる(ももすけのペア)
 invite dra momosuke answer=glad | momosuke excited {c}、前説やって！！ | dra happy おう、すべる準備はできてるぞ
@@ -940,19 +940,19 @@ trio atsu mua sorashido doing=snack | mua excited 3人でおやつって、め�
 trio atsu mua sorashido | sorashido crying また{c:atsu}に2点差で負けました・・・ | mua happy 2点なら、ほぼ勝ちぢゃん！ | atsu happy それね笑 次は3人で協力しよ！
 trio atsu kiki sorashido doing=training | kiki normal 今日も、ちからに振りまつ | sorashido troubled {c:kiki}、ほかの数字がずっと止まってますよ・・・ | atsu happy でも強いからいいじゃん笑
 trio atsu kiki sorashido doing=cards | atsu excited {c:kiki}が攻めて、俺が続く！ | kiki wink 押し切りましょう ( ˘ω˘)9グッ! | sorashido happy 勝率、計算しなくても分かります笑
-trio atsu kiki sorashido | sorashido normal 3人の勝ち数、表にしてもいいですか？ | kiki happy はい。いちばん上は、私たちですね | atsu wink 上の段は俺らのものだね笑
+trio atsu kiki sorashido | sorashido normal 3人の勝ち数、表にしてもいいですか？ | kiki happy はい。いちばん上は、私たちでつね | atsu wink 上の段は俺らのものだね笑
 trio kiki kyuko mua doing=snack | mua excited ねぇねぇ、今日はなに食べる？ | kiki happy 私はお茶だけで。{c:kyuko}は？ | kyuko happy 甘いのと辛いの両方笑 {c:mua}と半分こする
-trio kiki kyuko mua | mua excited 図書室、3人だとちょっと楽しいね！ | kiki normal {c:mua}、声が少し大きいですよ | kyuko happy 小声のつもりなんだよね笑 分かる分かる
-trio kiki kyuko mua doing=training | kyuko normal {c:mua}のモッチー、{c:kiki}のゴーレムと練習させよっか | kiki happy いいですね。押し切りの練習でつ | mua surprise え、モッチー押し切られちゃう！？ｗ
+trio kiki kyuko mua | mua excited 図書室、3人だとちょっと楽しいね！ | kiki normal {c:mua}、声が少し大きいでつよ | kyuko happy 小声のつもりなんだよね笑 分かる分かる
+trio kiki kyuko mua doing=training | kyuko normal {c:mua}のモッチー、{c:kiki}のゴーレムと練習させよっか | kiki happy いいでつね。押し切りの練習でつ | mua surprise え、モッチー押し切られちゃう！？ｗ
 trio momosuke mua sorashido doing=practice | momosuke excited 今のポーズ、おそろいにしよ！！ | mua wink いいね！ {c:sorashido}、写真お願い！ | sorashido happy 角度、計算して撮りますね笑
 trio momosuke mua sorashido | sorashido normal {c:momosuke}、今日のミスは2つでしたよ | momosuke wink 大きい声で言わないでw | mua happy でも減ったぢゃん！ えらいえらい！
 trio momosuke mua sorashido doing=snack | mua excited いちごタルト、最後の1個！ | momosuke excited ももの！！ | sorashido normal ・・・あみだくじ、作っておきました・・・！
-trio kiki mua sorashido doing=snack | sorashido excited おやつ屋さんの新作、全部で6つです！ | mua happy ぢゃあ2個ずつ分けよ♪ | kiki wink では、甘さの表も作っていただけますか？
+trio kiki mua sorashido doing=snack | sorashido excited おやつ屋さんの新作、全部で6つです！ | mua happy ぢゃあ2個ずつ分けよ♪ | kiki wink では、甘さの表も作っていただけまつか？
 trio kiki mua sorashido doing=walk | mua happy {place}、気持ちいいね！ | kiki normal {c:sorashido}、今日は歩数を数えないでくださいね | sorashido troubled ・・・もう1,000歩数えちゃいました笑
-trio kiki mua sorashido | kiki happy 3人そろうと、にぎやかでいいですね | mua excited {c:kiki}が笑ってると、あたしもうれしい！ | sorashido happy 笑った回数も表にしたら、怒られますかね笑
+trio kiki mua sorashido | kiki happy 3人そろうと、にぎやかでいいでつね | mua excited {c:kiki}が笑ってると、あたしもうれしい！ | sorashido happy 笑った回数も表にしたら、怒られますかね笑
 trio dra kiki sorashido doing=cards | dra normal この組み方、勝率はどうだ？ | sorashido excited 6割です！ でも{c:kiki}が使うと8割になります | kiki wink 攻撃の枚数を増やしましたので
-trio dra kiki sorashido | kiki normal {c:dra}のギャグ、今日は何回目ですか？ | sorashido happy 数えたら7回目です笑 | dra troubled 2人して数えるなよ……
-trio dra kiki sorashido doing=snack | dra happy せんべい、3枚あるぞ | kiki happy ありがとうございます。お茶もいれまつね | sorashido normal 割れ方、表にしていいですか？笑
+trio dra kiki sorashido | kiki normal {c:dra}のギャグ、今日は何回目でつか？ | sorashido happy 数えたら7回目です笑 | dra troubled 2人して数えるなよ……
+trio dra kiki sorashido doing=snack | dra happy せんべい、3枚あるぞ | kiki happy ありがとうございまつ。お茶もいれまつね | sorashido normal 割れ方、表にしていいですか？笑
 trio dra erubin sorashido doing=cards | erubin normal デュラハンの新しい形、2人に見てほしいんだ | dra happy おう、説明はおでがする | sorashido excited 数字は任せてください！
 trio dra erubin sorashido doing=walk | dra troubled ちょっと休けいだ。膝が限界だ | sorashido normal 計算どおり、ちょうどベンチの前です笑 | erubin happy じゃあ、3人で少し休もうね
 trio dra erubin sorashido | sorashido happy {c:dra}と{c:erubin}がいると、表が人に届く気がするんですよね | erubin happy 俺はいつも読むだけだけどね | dra wink 読む人がいないと、表もさみしいからな
@@ -994,8 +994,8 @@ trio atsu kiki kyuko doing=cards | atsu excited 攻めは{c:kiki}と俺！ | kyu
 trio atsu kiki kyuko | kyuko happy この3人、気づくといつも勝ってるよねぇ | kiki happy 迷わないので、強いんでしょうか | atsu wink それね笑 次もいこ！
 
 ## 言い合い → 距離をおく → 仲直り(前半14ペア)
-quarrel kiki mua seed=snack | kiki troubled 私のいちご、なくなっています… | mua troubled ご、ごめん！ おいしそうで、つい！ || kiki normal 少しだけ、ひとりでお茶をいただきます || mua normal {c}、新しいいちご買ってきた！ ごめんね | kiki happy …では、半分こにしましょう
-quarrel kiki mua seed=noise | kiki normal {c}、図書室では静かにお願いします | mua angry 静かにしてたもん！ ちょっと笑っただけ！ || mua troubled …広場でひとりで遊んでよっかな || kiki happy さっきは、少しきつく言いすぎました | mua happy ううん、あたしも声大きかった！ 小声で話そ
+quarrel kiki mua seed=snack | kiki troubled 私のいちご、なくなっていまつ… | mua troubled ご、ごめん！ おいしそうで、つい！ || kiki normal 少しだけ、ひとりでお茶をいただきまつ || mua normal {c}、新しいいちご買ってきた！ ごめんね | kiki happy …では、半分こにしましょう
+quarrel kiki mua seed=noise | kiki normal {c}、図書室では静かにお願いしまつ | mua angry 静かにしてたもん！ ちょっと笑っただけ！ || mua troubled …広場でひとりで遊んでよっかな || kiki happy さっきは、少しきつく言いすぎました | mua happy ううん、あたしも声大きかった！ 小声で話そ
 quarrel momosuke mua seed=order | momosuke angry {c}、鏡の前ずっと使ってる！！ | mua angry だってまだ前髪決まってないもん！ || momosuke troubled ……ふーん、べつにいいもん || mua happy さっきはごめんね。いっしょに鏡使お！ | momosuke wink …しょうがないなぁ。ももが前髪やってあげる♡
 quarrel momosuke mua seed=look | mua surprise え、その服、あたしと同じ！？ | momosuke angry ももが先に買ったんだもん！！ || mua troubled ……今日は別のとこで遊ぼっかな || momosuke normal {c}、おそろいって思えば、悪くないかも | mua excited それ！ おそろいで写真とろ！
 quarrel dra mua seed=noise | mua angry {c}、ギャグしつこい！ もう5回目！ | dra troubled 5回目がいちばんおもしろいんだぞ… || dra normal ……家で、ひとりでギャグの練習するわ || mua normal {c}、さっきは言いすぎた。6回目、聞いたげる | dra happy ほんとか！ えへへ、とっておきだぞ
@@ -1008,18 +1008,18 @@ quarrel mua sorashido seed=peek | mua angry 表に「ミスの数」って書い
 quarrel mua sorashido seed=late | sorashido angry 待ち合わせ、計算より20分遅れてますよ！ | mua troubled だって服が決まらなかったの！ || sorashido normal ・・・先に行って表を作っておきます || mua normal {c}、待たせてごめん！ おやつ買ってきた | sorashido happy ・・・20分ぶんのおやつですね笑 許します
 quarrel erubin mua seed=look | mua angry {c}、あたしが選んだ服、着てないぢゃん！ | erubin troubled ごめん、今日は石油王の服の気分で… || mua troubled ……べつにいいけど || erubin normal {c}、着替えてきたよ。やっぱりこっちが落ち着くね | mua happy でしょ！ 似合ってるよ♪
 quarrel erubin mua seed=noise | erubin normal {c}、夜遅くまで騒ぐと、みんな寝られないよ | mua angry ちょっとはしゃいだだけだもん！ || mua troubled ……もう寝る || erubin happy さっきは言いすぎたかな。明日の朝、いっしょに騒ごうか笑 | mua excited 朝なら騒いでいいの！？ やった！
-quarrel kiki momosuke seed=peek | kiki troubled 本のしおりが、ちがうページにはさまっていました | momosuke troubled ……ごめん、もも、さわっちゃった || kiki normal …少しだけ、時間をください || momosuke normal {c}、新しいしおり作ってきた！！ ピカピカのやつ！！ | kiki happy …きれいですね。大事に使いまつ
-quarrel kiki momosuke seed=noise | kiki normal {c}、もう少し小さい声で歌えますか？ | momosuke angry ももの歌、うるさいってこと！？ || momosuke troubled ……ふーん。もう歌わないもん || kiki happy さっきは言い方がよくなかったです。{c}の歌、好きですよ | momosuke excited ほんと！？ じゃあ小さめに歌う！！
-quarrel dra kiki seed=noise | kiki normal おやじギャグ、今日はもう4回目でつ | dra troubled 3回までって決まりだったか…… || dra normal ……今日はもう、ギャグは封印だ || kiki happy {c}、1回だけなら、もう聞きますよ | dra excited ほんとか！ じゃあ、とっておきのやつ！
+quarrel kiki momosuke seed=peek | kiki troubled 本のしおりが、ちがうページにはさまっていました | momosuke troubled ……ごめん、もも、さわっちゃった || kiki normal …少しだけ、時間をください || momosuke normal {c}、新しいしおり作ってきた！！ ピカピカのやつ！！ | kiki happy …きれいでつね。大事に使いまつ
+quarrel kiki momosuke seed=noise | kiki normal {c}、もう少し小さい声で歌えまつか？ | momosuke angry ももの歌、うるさいってこと！？ || momosuke troubled ……ふーん。もう歌わないもん || kiki happy さっきは言い方がよくなかったでつ。{c}の歌、好きでつよ | momosuke excited ほんと！？ じゃあ小さめに歌う！！
+quarrel dra kiki seed=noise | kiki normal おやじギャグ、今日はもう4回目でつ | dra troubled 3回までって決まりだったか…… || dra normal ……今日はもう、ギャグは封印だ || kiki happy {c}、1回だけなら、もう聞きまつよ | dra excited ほんとか！ じゃあ、とっておきのやつ！
 quarrel dra kiki seed=plan | dra normal {c}、たまには守りも考えろって | kiki angry 守るより、倒したほうが早いでつ || kiki normal ……少し、ひとりで考えまつ || dra happy 悪かった。{c}の攻め、おでが説明できる形にするわ | kiki happy …お願いしまつ。攻めのままで
-quarrel atsu kiki seed=order | atsu excited 前は俺が出るって！ | kiki angry 前は私です。押し切りまつ || atsu troubled …まぁ〜、しゃあない！ ちょっと休む… || kiki normal {c}、交代で前に出ませんか | atsu happy いいね！ それが一番強いじゃん笑
+quarrel atsu kiki seed=order | atsu excited 前は俺が出るって！ | kiki angry 前は私でつ。押し切りまつ || atsu troubled …まぁ〜、しゃあない！ ちょっと休む… || kiki normal {c}、交代で前に出ませんか | atsu happy いいね！ それが一番強いじゃん笑
 quarrel atsu kiki seed=plan | kiki normal {c}、今回は攻めすぎでした | atsu angry いや、{c}だって全部ちからに振ってたじゃん！ || kiki troubled ……そうでした || atsu happy ごめん、言いすぎた！ 2人とも攻めすぎだったね笑 | kiki happy では次は、少しだけ守りましょう
-quarrel kiki kyuko seed=plan | kiki normal {c}、また「だいたい」で組みましたね | kyuko troubled ……今回はちょっとだけだよぉ || kiki normal 少し、ひとりで考えまつ || kyuko normal {c}、今回はちゃんと全部数えて組んだよ | kiki happy ……本当ですね。きれいな形です
+quarrel kiki kyuko seed=plan | kiki normal {c}、また「だいたい」で組みましたね | kyuko troubled ……今回はちょっとだけだよぉ || kiki normal 少し、ひとりで考えまつ || kyuko normal {c}、今回はちゃんと全部数えて組んだよ | kiki happy ……本当でつね。きれいな形でつ
 quarrel kiki kyuko seed=late | kyuko troubled {c}、朝の待ち合わせ、早すぎない？ | kiki angry 約束は朝の6時でしたよ || kyuko normal ……昼まで寝てから考えるね || kiki happy さっきは怒ってすみません。お昼の約束にしましょう | kyuko happy ありがとん笑 昼なら絶対行く
-quarrel kiki sorashido seed=peek | kiki normal …表に「守りが弱い」と書かれていました | sorashido troubled いや、事実を書いただけで・・・ || kiki normal 事実でも、少し傷つきました || sorashido normal {c}、「攻撃がとても強い」に書き直しました | kiki happy …ありがとうございます。そちらのほうがうれしいです
-quarrel kiki sorashido seed=score | sorashido angry 今の対戦、計算だと自分が勝ってたはずです！ | kiki wink 計算より、押し切るほうが速かったです || sorashido troubled ・・・計算、やり直してきます || kiki happy {c}、さっきの表、いっしょに見ませんか | sorashido happy ・・・はい。{c}が強いって分かりました笑
+quarrel kiki sorashido seed=peek | kiki normal …表に「守りが弱い」と書かれていました | sorashido troubled いや、事実を書いただけで・・・ || kiki normal 事実でも、少し傷つきました || sorashido normal {c}、「攻撃がとても強い」に書き直しました | kiki happy …ありがとうございまつ。そちらのほうがうれしいでつ
+quarrel kiki sorashido seed=score | sorashido angry 今の対戦、計算だと自分が勝ってたはずです！ | kiki wink 計算より、押し切るほうが速かったでつ || sorashido troubled ・・・計算、やり直してきます || kiki happy {c}、さっきの表、いっしょに見ませんか | sorashido happy ・・・はい。{c}が強いって分かりました笑
 quarrel erubin kiki seed=order | erubin normal ベンチ、{c}が座っていいよ | kiki normal いえ、{c}がどうぞ || erubin troubled ……そっかぁ。じゃあ俺は立ってるね || kiki happy では、2人で半分ずつ座りましょう | erubin happy いいね。それがいちばんだね
-quarrel erubin kiki seed=late | kiki troubled お茶、冷めてしまいました | erubin troubled ごめんね、カードの研究に夢中で… || kiki normal …少し、ひとりで飲みまつ || erubin normal {c}、いれなおしたよ。今度は俺がいれたんだ | kiki happy …あたたかいですね。ありがとうございます
+quarrel erubin kiki seed=late | kiki troubled お茶、冷めてしまいました | erubin troubled ごめんね、カードの研究に夢中で… || kiki normal …少し、ひとりで飲みまつ || erubin normal {c}、いれなおしたよ。今度は俺がいれたんだ | kiki happy …あたたかいでつね。ありがとうございまつ
 
 ## 言い合い → 距離をおく → 仲直り(後半15ペア)
 quarrel dra momosuke seed=peek | dra troubled {c}、おでのとっておきのギャグ、先に言っただろ | momosuke troubled ……ちょっと言いたくなっちゃって || dra normal ……今日は家で、新しいの考えるわ || momosuke normal {c}、新しいギャグ、いっしょに考えよ！！ | dra happy ……おう。2人で考えたら、すべっても半分だな
@@ -1067,17 +1067,17 @@ breeder mua mood=sleepy | mua normal ふぁ〜…{name}？ ちょっとうとう
 breeder mua mood=sulky | mua angry ……べつにすねてないし。…でも来てくれてうれしい
 breeder mua mood=sleepy | mua troubled 寝ぐせ見ないで〜！ 今直すから！
 breeder kiki place=library mood=happy | kiki happy {name}、静かにどうぞ。今いいところなんでつ♪♪
-breeder kiki place=library mood=happy | kiki normal この本、おすすめですよ。育成の話がたくさんあります
-breeder kiki place=library mood=happy | kiki wink 窓ぎわの席、空いていますよ。いっしょにどうですか
-breeder kiki mood=lonely why=lonely | kiki surprise あれま、{name}。来てくださったんですね
-breeder kiki mood=lonely why=lonely | kiki happy 少しだけ、だれかと話したかったんです。ちょうどよかったでつ
-breeder kiki mood=lonely why=lonely | kiki normal お茶、ちょうど2つ入れていたんです。どうぞ
+breeder kiki place=library mood=happy | kiki normal この本、おすすめでつよ。育成の話がたくさんありまつ
+breeder kiki place=library mood=happy | kiki wink 窓ぎわの席、空いていまつよ。いっしょにどうでつか
+breeder kiki mood=lonely why=lonely | kiki surprise あれま、{name}。来てくださったんでつね
+breeder kiki mood=lonely why=lonely | kiki happy 少しだけ、だれかと話したかったんでつ。ちょうどよかったでつ
+breeder kiki mood=lonely why=lonely | kiki normal お茶、ちょうど2つ入れていたんでつ。どうぞ
 breeder kiki doing=training | kiki happy ゴーレム、今日もちからを上げました。見てくださいね
 breeder kiki doing=snack | kiki normal {name}の分のおやつも、とってありまつよ
-breeder kiki doing=cards | kiki wink 今日のデッキも、攻撃のカードばかりです ( ˘ω˘)9グッ!
+breeder kiki doing=cards | kiki wink 今日のデッキも、攻撃のカードばかりでつ ( ˘ω˘)9グッ!
 breeder kiki mood=sleepy | kiki troubled あ、少しうとうとしていました…見なかったことにしてください
-breeder kiki mood=sulky | kiki normal …今は、少しひとりにしてほしいです。…でも、来てくれてありがとう
-breeder kiki mood=eager | kiki excited {name}、次のバトルはいつですか。準備はできていまつ
+breeder kiki mood=sulky | kiki normal …今は、少しひとりにしてほしいでつ。…でも、来てくれてありがとう
+breeder kiki mood=eager | kiki excited {name}、次のバトルはいつでつか。準備はできていまつ
 breeder momosuke place=studio mood=happy | momosuke excited {name}！！ ももの練習、見に来てくれたの！？
 breeder momosuke place=studio mood=happy | momosuke wink 今のステップ、ちゃんと見てた？ 見てたよね！？w
 breeder momosuke place=studio mood=happy | momosuke happy いちばん前の席、{name}のために空けといたよ♡

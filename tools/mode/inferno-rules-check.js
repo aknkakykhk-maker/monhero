@@ -65,7 +65,7 @@ check('連撃はデュラハン4枚目で2・ムー4枚目で2・5枚目で3、�
   &&rush('INFERNO',3,3)===1&&rush('INFERNO',7,3)===1&&rush('ETERNAL',10,5)===1);
 check('見た目が読む状態',(()=>{const v=view(afterHit(boss(),500));return v.total===3&&v.broken===1&&v.left===2&&v.current===190&&v.currentMax===390&&v.breakSeq===1
   &&v.layers.map(l=>l.now).join()==='0,190,480'&&v.layers.map(l=>l.max).join()==='300,390,480';})()&&view({hp:10,shell:5,maxShell:9}).total===0&&view(null).total===0);
-check('本体: ボスのWAVEは層を作る・ヒットの見積もりは層の合計',source.includes('extremeShieldLayerPlan(specialRuleDifficulty,w,newEnemy.maxHp,')
+check('本体: ボスのWAVEは層を作る・ヒットの見積もりは層の合計',source.includes('if (!raidRun&&!scenario) applyExtremeEnemyShield(newEnemy,specialRuleDifficulty,w);')
   &&source.includes('markShellAbsorbedHits(attackHits,enemyShellPool(enemy))')&&source.includes('markShellAbsorbedHits(ca.hits, enemyShellPool(enemy))'));
 check('本体: 本編の必殺技の連撃はタクティクスの連撃と同じ受け方',source.includes('resolveTacticsGuardedHit(incomingBeforeTurnReduction,rushHits,guardValue,guardCards>=TACTICS_RUSH_GUARD_CARDS?rushHits:1)'));
 check('本体: 通常UIへ公開しETERNALクリアで解放',source.includes("setting.id==='INFERNO'?infernoUnlocked:")&&source.includes("'ETERNALクリアで解放'"));

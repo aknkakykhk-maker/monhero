@@ -89,7 +89,7 @@ const MSA_CSS = `
 .msa-f{position:absolute;bottom:30px;width:96px;margin-left:-48px;height:120px;display:flex;align-items:flex-end;justify-content:center;z-index:3;transition:left .64s cubic-bezier(.45,.05,.35,1)}
 .msa-f.act{z-index:6}
 .msa-f img.msa-img{max-width:96px;max-height:112px;object-fit:contain;filter:drop-shadow(0 6px 5px rgba(0,0,0,.55))}
-.msa-f .msa-flip{transform:scaleX(-1)}
+.msa-f .msa-flip{transform:scaleX(-1);--mh-art-flip:-1}
 .msa-f .msa-shadow{position:absolute;bottom:-5px;left:50%;width:62px;height:11px;margin-left:-31px;border-radius:50%;background:#0008;z-index:-1}
 .msa-f.down img.msa-img{filter:grayscale(1) brightness(.6)}
 .msa-dmgwrap{position:absolute;bottom:30px;width:96px;margin-left:-48px;height:120px;z-index:9;pointer-events:none}
@@ -263,7 +263,7 @@ const MSA_CSS = `
 .msa-intro .pa,.msa-intro .pb{position:absolute;bottom:8%;width:40%;display:flex;flex-direction:column;align-items:center}
 .msa-intro .pa{left:3%;animation:msaInL .45s .2s ease-out both}.msa-intro .pb{right:3%;animation:msaInR .45s .2s ease-out both}
 .msa-intro .pa img,.msa-intro .pb img{height:min(110px,34vh);max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 6px #000a)}
-.msa-intro .pa img{transform:scaleX(-1)}
+.msa-intro .pa img{transform:scaleX(-1);--mh-art-flip:-1}
 .msa-intro .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900;color:#fff;background:#0f172acc;border-radius:99px;padding:1px 10px;margin-top:3px}
 .msa-intro .pa .nm{border:1.5px solid #93c5fd}.msa-intro .pb .nm{border:1.5px solid #fca5a5}
 .msa-intro .vs{--msa-tx:-50%;position:absolute;left:50%;bottom:30%;transform:translateX(-50%);font-size:42px;font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #b91c1c;text-shadow:0 3px 0 #7f1d1d,0 0 16px #ef4444aa;animation:msaStamp .4s .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -462,7 +462,7 @@ const MSA_CSS = `
 .msa-cut .ca{position:relative;flex:0 0 40%;height:118%;align-self:flex-end;display:flex;align-items:flex-end;justify-content:center;transform:skewY(8deg);animation:msaCutArt var(--cut,1000ms) cubic-bezier(.2,.9,.3,1) both}
 .msa-cut.band .ca{flex-basis:30%;height:100%;align-self:center}
 .msa-cut .ca img,.msa-cut .ca canvas{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 0 6px #fff) drop-shadow(0 4px 0 #0006)}
-.msa-cut .ca .msa-flip{transform:scaleX(-1)}
+.msa-cut .ca .msa-flip{transform:scaleX(-1);--mh-art-flip:-1}
 .msa-cut .ct{position:relative;flex:1 1 auto;min-width:0;transform:skewY(8deg);color:#fff;line-height:1.05}
 .msa-cut .ct small{display:block;font-size:11px;font-weight:900;color:var(--k3);letter-spacing:.06em;white-space:nowrap}
 .msa-cut .ct .st{margin-left:6px;color:#fde047;letter-spacing:0;text-shadow:0 0 4px #f59e0b}
@@ -597,18 +597,19 @@ const MONSUC_MOCCHI_MOTIONS = Object.freeze({
   'sk-0400': skm('roll', { c:'mocchi', over:'wave', ms:640, burst:'dust' }), // ローリンモッチ
   'sk-0401': 'Mocchi-n1', // もちき
   'sk-0402': skm('hop', { c:'mocchi', over:'fist', ms:520 }), // もんた
-  'sk-0403': skm('cast', { c:'mocchi', line:'ray', fx:skmFx('shot', 'spark', 1), over:'boom' }), // モッチ砲
+  // モッチ砲の3つは口から出す光線(56-monsuc-btfx.jsx の MSB_BEAMS)。ここは体の動きと時刻だけ(hit・ms は光線にする前と同じ値)
+  'sk-0403': skm('cast', { c:'gold', hit:440, ms:980 }), // モッチ砲
   'sk-0404': 'Mocchi-n5', // さくら吹雪
   'sk-0405': skm('lick', { c:'pink', line:'tongue', burst:'heart' }), // ぺろりん
   'sk-0406': 'Mocchi-n2', // ガッチョ
   'sk-0407': skm('roll', { c:'gold', line:'arc', over:'wave', burst:'dust', hit2:true }), // 超ローリンモッチ
   'sk-0408': 'Mocchi-n3', // もっちゃん
   'sk-0409': 'Mocchi-n4', // ガッチャー
-  'sk-0410': skm('gather', { c:'mocchi', hit:610, ms:1020, line:'ray', fx:skmFx('shot', 'spark', 3, { start:310, step:38 }), over:'wave', burst:'star' }), // 大モッチ砲
+  'sk-0410': skm('gather', { c:'sky', hit:610, ms:1020 }), // 大モッチ砲
   'sk-0411': 'Mocchi-n7', // 枝垂ざくら
   'sk-0412': 'Mocchi-n8', // もっさま
   'sk-0413': skm('dive', { c:'mocchi', over:'boom', burst:'dust', hit2:true }), // 超ガッチョ
-  'sk-0414': skm('cast', { c:'gold', line:'ray', fx:skmFx('shot', 'spark', 5, { start:420, step:35, s:1.4 }), over:'pillar', burst:'star', hit2:true }), // 超モッチ砲
+  'sk-0414': skm('cast', { c:'red', hit:720, ms:1180 }), // 超モッチ砲
   'sk-0415': skm('float', { c:'dark', hit:375, ms:980, fx:skmFx('rise', 'sakura', 12, { start:300, h:[315,335] }), over:'bloom', burst:'petal' }), // 宵闇ざくら
   'sk-0416': skm('flip', { c:'gold', line:'arc', over:'pillar', burst:'star', hit2:true }), // もっさまん
 });
@@ -853,18 +854,18 @@ const MONSUC_SPECIES_MOTIONS = {
     'sk-0401': 'Mitarashi-n1', // もちき
     'sk-0405': MONSUC_MOCCHI_MOTIONS['sk-0405'], // ぺろりん
     'sk-0406': 'Mitarashi-n2', // ガッチョ
-    'sk-0403': skm('cast', { c:'fire', line:'ray', fx:skmFx('shot', 'fire', 1), over:'boom' }), // モッチ砲
+    'sk-0403': skm('cast', { c:'fire', hit:440, ms:980 }), // モッチ砲(口から出す光線)
     'sk-0404': 'Mitarashi-n5', // さくら吹雪
     'sk-0409': 'Mitarashi-n4', // ガッチャー
     'sk-0408': 'Mitarashi-n3', // もっちゃん
     'sk-0407': MONSUC_MOCCHI_MOTIONS['sk-0407'], // 超ローリンモッチ
     'sk-0413': MONSUC_MOCCHI_MOTIONS['sk-0413'], // 超ガッチョ
-    'sk-0410': 'Mitarashi-u1', // 大モッチ砲
+    'sk-0410': skm('cast', { c:'fire', hit:660, ms:1200 }), // 大モッチ砲(口から出す光線)
     'sk-0411': 'Mitarashi-n7', // 枝垂ざくら
     'sk-0412': 'Mitarashi-n8', // もっさま
     'sk-0416': MONSUC_MOCCHI_MOTIONS['sk-0416'], // もっさまん
     'sk-0415': 'Mitarashi-u5', // 宵闇ざくら
-    'sk-0414': 'Mitarashi-u2', // 超モッチ砲
+    'sk-0414': skm('cast', { c:'fire', hit:782, ms:1200 }), // 超モッチ砲(口から出す光線)
   },
   Ark: {
     'sk-0125': 'Ark-n2', // 神剣よ断罪を下せ
@@ -1299,7 +1300,7 @@ const msaFxImg = (member, cls) => {
   const src = typeof monsterAfterArtUrl === 'function' ? monsterAfterArtUrl(member.species, mscMonImg(member.species)) : mscMonImg(member.species);
   return Array.isArray(member.colors) && member.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
     ? <DyedMonsterImage baseId={member.species} src={src} masuColors={member.colors} alt="" draggable={false} className={cls}/>
-    : <img className={cls} src={src} alt="" draggable={false}/>;
+    : <img className={cls} src={src} style={monsterArtStyle(src)} alt="" draggable={false}/>;
 };
 // 撃つ前のカットイン。band(ランク4)= 横の帯に顔と技名/full(ランク5)= 暗転・集中線・斜めの大きな帯に立ち絵と技名
 function MsaCutin({ e, rank, member, ms }) {
@@ -1457,7 +1458,7 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
   const dyedNow = member && typeof DyedMonsterImage === 'function' && (typeof _dyeColorsForArt === 'function' ? _dyeColorsForArt(sp, src, member.colors) : member.colors);
   const img = Array.isArray(dyedNow) && dyedNow.some(Boolean)
     ? <DyedMonsterImage key={src} baseId={sp} src={src} masuColors={member.colors} alt={member.name || ''} draggable={false} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`}/>
-    : <img key={src} data-form={hasForms ? (formAttack ? 'after' : 'before') : undefined} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} alt={member ? member.name : ''} draggable={false}/>;
+    : <img key={src} data-form={hasForms ? (formAttack ? 'after' : 'before') : undefined} className={`msa-img ${side === 'A' ? 'msa-flip' : ''}`} src={src} style={monsterArtStyle(src)} alt={member ? member.name : ''} draggable={false}/>;
   const down = hpNow <= 0;
   const me = e && e.side === side;
   const foe = e && e.side && e.side !== side;
@@ -1869,7 +1870,13 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       const s1 = cap(fx.big ? 1.34 : 1.2); const ax = sx(e1.side); const dx = sx(e1.side === 'A' ? 'B' : 'A');
       const sw = cap(fx.big ? 1.5 : 1.36); // 構えの一拍は攻め手にぐっと寄る
       const mid = ax * 0.55 + dx * 0.45;
-      kf = msaCamFrames([
+      // 口から出す光線(モッチ砲): 溜めは攻め手へ寄り、撃つ瞬間に引いて、口から相手まで1本の光線が全部見えるようにする
+      const beam = motionKindOf === monsucMotionKind && typeof msbBeamOf === 'function' && msbBeamOf(e1.motionKind || motionKindOf((((teams[e1.side] || {}).members || [])[e1.i] || {}).species, msaTechInfo(log, e1)));
+      const both = (sx('A') + sx('B')) / 2; const bs = Math.max(1, Math.min(1.12, spanPx > 0 ? w / spanPx : 1));
+      kf = beam ? msaCamFrames([
+        [Math.max(110, fx.pre * 0.5), msaCamAt(ax, sw, w, extAt(ax))], [Math.max(120, hitMs - 270), msaCamAt(ax, sw, w, extAt(ax))],
+        [Math.max(130, hitMs - 120), msaCamAt(both, bs, w, extAt(both))], [total - 280, msaCamAt(both, bs, w, extAt(both))],
+      ], total) : msaCamFrames([
         ...(fx.pre > 0 ? [[Math.max(110, fx.pre * 0.5), msaCamAt(ax, sw, w, extAt(ax))], [fx.pre, msaCamAt(ax, sw, w, extAt(ax))]] : []),
         [fx.pre > 0 ? fx.pre + 90 : Math.min(280, Math.max(120, hitMs * 0.45)), msaCamAt(ax, s1, w, extAt(ax))],
         [hitMs - 60, msaCamAt(mid, s1, w, extAt(mid))],
@@ -1936,6 +1943,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     );
   };
   const mA = memberOf('A'); const mB = memberOf('B');
+  const beamFx = !reduce && e.ev === 'tech' && motionKindOf === monsucMotionKind && typeof msbBeamOf === 'function' && !!msbBeamOf(e.motionKind); // 口から出す光線(モッチ砲)
   const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
   return (
     <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage data-msa-floriel={florielFx ? e.motionKind : undefined} style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
@@ -1952,11 +1960,12 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       <MsaFighter side="A" lean={e0.side === 'A' ? walkLean : 0} member={mA} x={xA} prevX={xAPf} sf={sf} e={e} foeX={{ x: xB, w: stageW }} fwPx={wide ? bigFw : fill ? 140 : 96} hpNow={hpOf('A')} reduce={reduce} idleOk gd={null} fx={fx} motionOn={!fx.pre || preAt === pos} maxHp={maxHpOf('A')} gutsNow={gutsOf('A')}/>
       <MsaFighter side="B" lean={e0.side === 'B' ? walkLean : 0} member={mB} x={xB} prevX={xBPf} sf={sf} e={e} foeX={{ x: xA, w: stageW }} fwPx={wide ? bigFw : fill ? 140 : 96} hpNow={hpOf('B')} reduce={reduce} idleOk gd={null} fx={fx} motionOn={!fx.pre || preAt === pos} maxHp={maxHpOf('B')} gutsNow={gutsOf('B')}/>
       {e.ev === 'tech' && !reduce && fx.rank >= 3 && fx.pre > fx.cut && preAt !== pos && <MsaSpeedLines key={`sl-${pos}`} x={e.side === 'A' ? xA : xB} kind={e.kind} pre={fx.pre - fx.cut} at={fx.cut} rank={fx.rank}/>}
-      {e.ev === 'tech' && !reduce && fx.rank >= 2 && pf && pf.d >= 2 && <MsaTrail key={`tr-${pos}`} x0={e.side === 'A' ? xA : xB} x1={e.side === 'A' ? xB : xA} kind={e.kind} rank={fx.rank} delay={Math.max(fx.pre, hitMs - 240)} dur={Math.min(300, Math.max(140, hitMs - fx.pre))}/>}
-      {e.ev === 'tech' && msbNow && fx.rank >= 4 && fx.pre > fx.cut && preAt !== pos && <MsbCharge key={`mc-${pos}`} e={e} x={e.side === 'A' ? xA : xB} motionKind={e.motionKind} rank={fx.rank} at={fx.cut} dur={fx.pre - fx.cut}/>}
+      {e.ev === 'tech' && !reduce && !beamFx && fx.rank >= 2 && pf && pf.d >= 2 && <MsaTrail key={`tr-${pos}`} x0={e.side === 'A' ? xA : xB} x1={e.side === 'A' ? xB : xA} kind={e.kind} rank={fx.rank} delay={Math.max(fx.pre, hitMs - 240)} dur={Math.min(300, Math.max(140, hitMs - fx.pre))}/>}
+      {beamFx && <MsbMouthBeam key={`mb-${pos}`} e={e} motionKind={e.motionKind} at={hitMs} cut={fx.cut || 0} fw={wide ? bigFw : fill ? 140 : 96}/>}
+      {e.ev === 'tech' && msbNow && !beamFx && fx.rank >= 4 && fx.pre > fx.cut && preAt !== pos && <MsbCharge key={`mc-${pos}`} e={e} x={e.side === 'A' ? xA : xB} motionKind={e.motionKind} rank={fx.rank} at={fx.cut} dur={fx.pre - fx.cut}/>}
       {florielFx && <MsaFlorielHit key={`flr-${pos}`} recipe={florielFx} x={e.side === 'A' ? xB : xA} width={stageW} height={stageH}
         fw={wide ? bigFw : fill ? 140 : 96} fh={wide ? bigFh : fill ? 176 : 120} fill={wide} pre={fx.pre} hit={e.hit}/>}
-      {e.ev === 'tech' && !reduce && !florielFx && (msbNow
+      {e.ev === 'tech' && !reduce && !florielFx && !beamFx && (msbNow
         ? <MsbHit key={`mh-${pos}`} e={e} x={e.side === 'A' ? xB : xA} motionKind={e.motionKind} rank={fx.rank || 1} at={hitMs} fin={fx.fin}/>
         : <MsaHitFx key={`hx-${pos}`} x={e.side === 'A' ? xB : xA} kind={e.kind} lv={rkFx.hit} delay={hitMs} hit={!!e.hit}/>)}
       {e.ev === 'ko' && msbNow && (e.side === 'A' || e.side === 'B') && <MsbKo key={`mk-${pos}`} x={e.side === 'A' ? xA : xB}/>}
@@ -1982,8 +1991,8 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
         <div className="msa-intro" data-msa-intro aria-hidden="true">
           <div className="ph1">
             <div className="ttl">{introTitle || '試合開始'}</div>
-            <div className="pa">{mA ? (Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={msaStandSrc(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mA.species)} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
-            <div className="pb">{mB ? (Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={msaStandSrc(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mB.species)} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
+            <div className="pa">{mA ? (Array.isArray(_dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors)) && _dyeColorsForArt(mA.species, msaStandSrc(mA.species), mA.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mA.species} src={msaStandSrc(mA.species)} masuColors={mA.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mA.species)} style={monsterArtStyle(msaStandSrc(mA.species))} alt=""/>) : null}<span className="nm">{mA ? mA.name : ''}</span></div>
+            <div className="pb">{mB ? (Array.isArray(_dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors)) && _dyeColorsForArt(mB.species, msaStandSrc(mB.species), mB.colors).some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={mB.species} src={msaStandSrc(mB.species)} masuColors={mB.colors} alt="" draggable={false}/> : <img src={msaStandSrc(mB.species)} style={monsterArtStyle(msaStandSrc(mB.species))} alt=""/>) : null}<span className="nm">{mB ? mB.name : ''}</span></div>
             <div className="vs">VS</div>
           </div>
           <div className="msa-word">READY</div>
@@ -2398,7 +2407,7 @@ function MsaFinish({ win, hero, rounds, reason, coach, venueImg, onGo }) {
       {k === 'w' && <i className="msa-final-rays" aria-hidden="true"/>}
       <div className="msa-final-big">{k === 'w' ? 'WIN!' : k === 'd' ? 'DRAW' : 'LOSE…'}</div>
       <div className="msa-final-sub">{k === 'w' ? '勝利!' : k === 'd' ? '引き分け' : '敗北'}・{rounds} ラウンド・{reason === 'judge' ? '判定' : '全滅で決着'}</div>
-      {hero && <div className="msa-final-hero"><img src={mscMonImg(hero.species)} alt=""/><em>{k === 'w' ? 'MVP' : '勝者'} {hero.name}</em></div>}
+      {hero && <div className="msa-final-hero"><img src={mscMonImg(hero.species)} style={monsterArtStyle(mscMonImg(hero.species))} alt=""/><em>{k === 'w' ? 'MVP' : '勝者'} {hero.name}</em></div>}
       {coach && coach.line ? <div className="msa-final-talk">{coach.face ? <img src={coach.face} alt=""/> : null}<p>{coach.name ? <b>{coach.name}</b> : null}{coach.line}</p></div> : null}
       <div className="msa-tap">タップで結果へ ▶</div>
     </div>

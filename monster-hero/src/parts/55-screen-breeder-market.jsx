@@ -39,13 +39,14 @@ function BreederMarketScreen({
   onExchangeHeroProof, eventPoints=0, onExchangeEventPoints, legendPassActive=false, legendPassLetterAvailable=false, onReadLegendPassLetter=null, onOpenUpcomingDetail, frameConditionOf=null,
   // MFバトルカードの「MFバトルカード」の売り場(区切り2)。いまはMFバトルカードのトップの「マーケットへ」から入ったときだけ渡す(デバッグ専用のあいだ)。
   // { point, starter, shop, busy, onBuyPack(packId,count), onBuyStarter(kit), onExchange(offer) }。initialSection … 最初に開く売り場
-  cardShop=null, initialSection=null,
+  // startSection … 最初に開くだけの売り場(「戻る」はマーケットの入口へ。initialSection は来た画面へ戻る)
+  cardShop=null, initialSection=null, startSection=null,
   // initialTab … 最初に開く売り場のタブ(助手ライフの「🛒 交換所で手に入れる」から: 'item' 道具の棚 / 'furniture' 家具の棚)
   initialTab=null,
 }) {
   // 2026-09-14・マーケットのタブ乱立を避けるため、最初に用途別の入口を選ぶ。
   // 入口だけこの画面のローカル状態で持ち、購入・交換・商品タブの既存stateは親側をそのまま使う。
-  const [marketSection,setMarketSection]=useState(initialSection);
+  const [marketSection,setMarketSection]=useState(initialSection||startSection);
   // MFバトルカードの売り場の、みゅあのひとこと(開いたときに1本選ぶ。台詞は data/assistants.js の MUA_CARD_SHOP_LINES)
   const [cardShopLine]=useState(()=>typeof MUA_CARD_SHOP_LINES!=='undefined'&&MUA_CARD_SHOP_LINES.length?MUA_CARD_SHOP_LINES[Math.floor(Math.random()*MUA_CARD_SHOP_LINES.length)]:{e:'normal',t:''});
   // 開いている購入/交換の確認窓。{ item, balance, stackable, countUnit, grantAmount, grantUnit, confirm(count) }
@@ -73,7 +74,7 @@ function BreederMarketScreen({
   // ダイヤショップ以外の売り場のタブ(2026-10-01 ユーザー指示「ビートPの商品をタブわけして / マーケット全体的に統一させて」)。
   // ダイヤショップのタブは本体の marketTab のまま。ほかはこの画面の中だけで持つ(マーケットを出たら最初のタブへ戻る)
   // 開ける画面から戻ったときは、買ったときのタブで開く(cardShopScrollMemo)
-  const [sectionTabs,setSectionTabs]=useState(()=>initialSection==='card'&&cardShopScrollMemo.pending&&cardShopScrollMemo.tab?{card:cardShopScrollMemo.tab}:(initialSection&&initialTab?{[initialSection]:initialTab}:{}));
+  const [sectionTabs,setSectionTabs]=useState(()=>(initialSection==='card'||startSection==='card')&&cardShopScrollMemo.pending&&cardShopScrollMemo.tab?{card:cardShopScrollMemo.tab}:(initialSection&&initialTab?{[initialSection]:initialTab}:{}));
   const cardListRef = React.useRef(null);
   // 助手ライフの「🛒 交換所で手に入れる」から「アイテム」タブで開いたときは、2人に贈る道具の所まで送る(1回だけ)
   React.useEffect(()=>{
@@ -92,7 +93,7 @@ function BreederMarketScreen({
   // 戻ったとき: 位置を戻す。戦術カードなどは中身が後から出るので、行が出るまで数コマ待つ(scrollIntoView は使わない)
   React.useLayoutEffect(()=>{
     const memo=cardShopScrollMemo;
-    if (!(initialSection==='card'&&memo.pending)) return;
+    if (!((initialSection==='card'||startSection==='card')&&memo.pending)) return;
     memo.pending=false;
     let tries=0, raf=0;
     const apply=()=>{
@@ -230,7 +231,14 @@ function BreederMarketScreen({
     : currency==='beatPoint' ? safeEventPoints : currency==='cardPoint' ? (cardShop ? cardShop.point : 0) : currency==='breederPoint' ? breederPoints : gold;
   const busy = purchaseProcessing || sheetPending;
 
-  const openSheet = (next) => { setSheetQuantity(1); setSheet(next); };
+  const openSheet = (next) => {
+    setSheetQuantity(1); setSheet(next);
+    // 買えた瞬間の音を、確かめている間に先に読む。円盤石は祭壇の演出の音(43-rite-fx.jsx・ギシキくん)
+    if(typeof rewardFxOn!=='function'||!rewardFxOn()) return;
+    if(!next.rebirth) rewardFxWarm('buy');
+    else if(typeof riteWarmSounds === 'function') riteWarmSounds('MASU_REGENERATION');
+    else rewardFxWarm('special');
+  };
   const closeSheet = () => { if(!sheetPending) setSheet(null); };
   // 「買う」を素早く2回押しても1回だけ通す。state(sheetPending)は次の描画まで変わらないので、
   // 同じ描画のうちに来た2回目は ref で止める(二重に引かれる・二重にもらえるのを防ぐ。まとめ買いで1回の額が大きくなったため)
@@ -244,6 +252,8 @@ function BreederMarketScreen({
       if(result===true||result?.ok){
         // 円盤石なら、買えたあとに「円盤石から再生」を出す(円盤石は1体1回なので、その子を初めて手に入れたときだけ)
         if(sheet.rebirth&&ALL_PLAYER_MONSTERS[sheet.rebirth.monsterId]) setRebirth(sheet.rebirth);
+        // ほかの品は、買えた物と数を石の札で出す(保存が済んだあとだけ。押せばすぐ消える)
+        else if(typeof rewardFxBought==='function') rewardFxBought(sheet,count);
         // 割引き中の品を買えたら、今日の1割引きは使用済み(買えたときだけ。買えなかったら残る)
         if(sheet.item&&sheet.item.perk){ await assistantMarketPerkMarkUsed(); setPerkTick(n=>n+1); }
         setSheet(null);
@@ -329,7 +339,7 @@ function BreederMarketScreen({
           <div data-market-balances data-market-event-balance-line className="mb-1 flex min-h-[44px] w-full items-center gap-2 rounded-xl border border-white/10 bg-slate-900/70 pl-3 pr-1">
             <span data-market-balance="beatPoint" className="flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap">
               <span className="text-[11px] font-bold text-slate-400">{MARKET_CURRENCY_META.beatPoint.have}</span>
-              <span aria-hidden="true" className="text-[13px]">{MARKET_CURRENCY_META.beatPoint.emoji}</span>
+              {homeRefreshOn()?<MarketCoin c="beatPoint" size={18}/>:<span aria-hidden="true" className="text-[13px]">{MARKET_CURRENCY_META.beatPoint.emoji}</span>}
               <b className="text-[16px] font-black tabular-nums text-violet-100">{safeEventPoints.toLocaleString()}</b>
             </span>
             {typeof BubbleFoldButton==='function'&&<BubbleFoldButton open={!eventBubbleCollapsed} onToggle={()=>setEventBubbleCollapsed(!eventBubbleCollapsed)} size="sm" data-bubble-collapse={eventBubbleCollapsed?undefined:''}/>}
@@ -354,9 +364,9 @@ function BreederMarketScreen({
     :[{currency:'beatPoint',value:safeEventPoints}]}/> : null;
 
   return (
-    <div data-mh-screen className={SCREEN_SHELL_CLASS}>
+    <div data-mh-screen data-card-shop-page={marketSection==='card'?'':undefined} className={SCREEN_SHELL_CLASS}>
       <ScreenHead title={headerTitle} accent="text-amber-400" onBack={handleBack}
-        icon={marketSection?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
+        icon={marketSection&&!homeRefreshOn()?<span aria-hidden="true">{sectionMeta[marketSection].emoji}</span>:null}/>
       {marketSection!=='event'&&assistantBubbleEl}
 
       {/* マーケットの入口(2026-12-05 r1205-045・神殿の手本に当てはめた)。前は絵文字 + 名前 + 説明 + 所持 + 「›」の同じ札が4つと、
@@ -374,11 +384,18 @@ function BreederMarketScreen({
           {key:'event',label:'ビートP交換所',short:'ビートP',sub:`所持 ${compactCount(safeEventPoints)}`},
           ...(cardShop?[{key:'card',label:'MFバトルカード',short:'MFバトルカード',sub:`ビートP ${compactCount(cardShop.point)}`}]:[]),
         ];
-        const tile=(x,shape,pic=null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
+        // 新しい見た目では、板にその店の品物を並べる(絵は今ある品物の絵のうち、128〜192px の軽い物。無い店は決まった印)
+        const wares=(list,cls='')=><span className="mhr-shop">{list.filter(Boolean).map((src,i)=><img key={i} src={src} className={cls||undefined} alt="" draggable={false}/>)}</span>;
+        const waresOf={
+          breeder:()=>wares(['images/breeder-icons/mua.png','images/breeder-icons/dra.png'],'round'),
+          exchange:()=><span className="mhr-shop" data-mark><GameMark id="shine" size={34}/><GameMark id="crown" size={34}/></span>,
+          event:()=>wares(['images/song-art-thumbs/almagest.jpg','images/song-art-thumbs/altar-world-tree.jpg'],'jacket'),
+        };
+        const tile=(x,shape,pic=homeRefreshOn()&&waresOf[x.key]?waresOf[x.key]():null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
         return <div data-market-top className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
           <div data-market-top-list>
             <PlaceRow cols={1}>
-              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
+              {tile({key:'diamond',label:'ダイヤショップ',short:'ダイヤショップ',sub:`所持 ${compactCount(gold)}`},'big',homeRefreshOn()?wares([ARK_DISC_ICON,MITARASHI_DISC_ICON,IBLIS_DISC_ICON]):<span aria-hidden="true" style={{fontSize:'clamp(26px,9vw,34px)',lineHeight:1}}>{MARKET_CURRENCY_META.diamond.emoji}</span>)}
             </PlaceRow>
             <PlaceRow cols={shops.length<=3?shops.length:2}>{shops.map(x=>tile(x,'small'))}</PlaceRow>
           </div>

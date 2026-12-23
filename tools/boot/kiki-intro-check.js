@@ -63,11 +63,11 @@ check('画面側も呼び方の置き換えを通さない', (() => {
 })());
 check('初対面ではなく再会の空気になっている',
   script.some(l => /久しぶり|なんでここに|また|再会/.test(l.t)));
-// ききらしさは出しつつ、毎文を「でつ/まつ」にはしない(幼児語キャラにしないため)
-check('ききの話し方が崩しすぎになっていない', (() => {
+// 2026-12-22 社長「です、ますは絶対にでつ、まつになるよ」。前の決め「毎文にはしない」はやめた(赤ちゃん言葉は kiki-tone-check.js が見る)
+check('ききの話し方が「でつ・まつ」になっている(「です・ます」が残っていない)', (() => {
   const k = script.filter(l => l.who === 'kiki');
   const soft = k.filter(l => /でつ|まつ|おはゆ/.test(l.t)).length;
-  return soft >= 2 && soft < k.length;
+  return soft >= 2 && !k.some(l => /です|ます(?!ぐ)/.test(l.t));
 })(), (() => { const k = script.filter(l => l.who === 'kiki'); return `崩しあり ${k.filter(l => /でつ|まつ|おはゆ/.test(l.t)).length} / ${k.length}件`; })());
 check('助手の変え方を会話の中で案内している',
   script.some(l => /プロフィール/.test(l.t)));

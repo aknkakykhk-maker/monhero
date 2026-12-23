@@ -267,6 +267,7 @@ const SOUL_RANK_AURA_TONES = { 1:'blue', 2:'yellow', 3:'green', 4:'red', 5:'rain
 const SoulRankAura = ({ soulRankStage = 0, className = '' }) => {
   const stage = normalizeSoulRankStage(soulRankStage);
   if (!stage) return null;
+  if (homeRefreshOn()) return <RefreshSoulAura stage={stage} className={className}/>;
   const tone = SOUL_RANK_AURA_TONES[stage];
   const src = SOUL_RANK_AURA_IMAGES[stage];
   return <span className={`mh-reincarnate-aura is-${tone} ${className}`} aria-hidden="true">
@@ -575,7 +576,7 @@ const AudioTroubleshootPanel = ({ info, peak, muted, onTest, onRepair, repairing
   );
   return (
     <div data-audio-troubleshoot className="mt-2 rounded-2xl border border-white/10 bg-slate-950/70 p-3 text-left">
-      {muted && <p className="mb-2 rounded-xl border border-amber-400/40 bg-amber-950/40 px-2 py-1.5 text-[10px] font-black text-amber-200">いまゲームの音はオフです。上の「🔇 音がオフです」を押してオンにしてください。</p>}
+      {muted && <p className="mb-2 rounded-xl border border-amber-400/40 bg-amber-950/40 px-2 py-1.5 text-[10px] font-black text-amber-200">いまゲームの音はオフです。上の「音を出す」を押してオンにしてください。</p>}
       {lowVolume && <p data-audio-low-volume className="mb-2 rounded-xl border border-amber-400/40 bg-amber-950/40 px-2 py-1.5 text-[10px] font-black leading-relaxed text-amber-200">音量がとても小さいままです（BGM {info.bgmVolumePct} ／ SE {info.seVolumePct}）。初めて遊ぶときは音量1から始まるので、上のスライダーを右へ動かしてください。</p>}
       {row('音の出口', stateView.label, stateView.tone)}
       {row('効果音エンジン', seView.label, seView.tone)}

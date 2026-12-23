@@ -28,11 +28,11 @@ const MSX_CREW_CSS = `
 .msx .msx-act .tagcut{position:absolute;left:-6%;right:-6%;top:4cqh;z-index:7;pointer-events:none;height:min(96px,19cqh);transform:rotate(-2deg);background:repeating-linear-gradient(115deg,#ffffff00 0 16px,#ffffff17 16px 30px),linear-gradient(90deg,#78350fee,#f59e0bf2 30%,#fde047f5 50%,#f59e0bf2 70%,#78350fee);border-top:3px solid #fff7c2;border-bottom:3px solid #fff7c2;box-shadow:0 0 34px #fde047cc,0 6px 18px #0008;display:flex;align-items:center;justify-content:center;gap:.6cqw;padding:0 9%;animation:msxTagCut 1.5s cubic-bezier(.2,.9,.3,1) .05s both}
 .msx .msx-act .tagcut .fc{width:min(52px,calc(36cqw / var(--n,3)),14cqh);height:min(52px,calc(36cqw / var(--n,3)),14cqh);flex:none;border-radius:50%;background:#fff;border:3px solid #fff7c2;box-shadow:0 0 0 2px #b45309,0 3px 0 #0006;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .msx .msx-act .tagcut .fc img{width:100%;height:100%;object-fit:cover}
-.msx .msx-act .tagcut .x{font-size:min(15px,2.6cqw);font-weight:900;color:#7c2d12}
+.msx .msx-act .tagcut .x{font-size:max(11px,min(15px,2.6cqw));font-weight:900;color:#7c2d12}
 .msx .msx-act .tagcut b{margin-left:1cqw;flex:none;font-size:min(34px,6.6cqw,9cqh);font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #7c2d12;paint-order:stroke fill;text-shadow:0 3px 0 #7c2d12;white-space:nowrap;animation:msxTagCutPunch .5s cubic-bezier(.2,1.6,.4,1) .3s both}
 .msx .msx-act .tagcut b small{display:block;font-size:max(10px,min(12px,3cqw));-webkit-text-stroke:0;text-shadow:none;color:#7c2d12;font-style:normal}
 @keyframes msxCrewJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-12%) scale(1.03)}70%{transform:translateY(0) scaleY(.92)}}
-@keyframes msxCrewJumpMe{0%,100%{translate:0 0}40%{translate:0 -18%}70%{translate:0 0}}
+@keyframes msxCrewJumpMe{0%,100%{translate:var(--mh-art-tx,0%) var(--mh-art-ty,0%)}40%{translate:var(--mh-art-tx,0%) calc(var(--mh-art-ty,0%) - 18%)}70%{translate:var(--mh-art-tx,0%) var(--mh-art-ty,0%)}}
 @keyframes msxTagGlow{from{opacity:.2}to{opacity:1}}
 @keyframes msxTagStar{0%{opacity:0;transform:scale(.3) rotate(0)}40%{opacity:1;transform:scale(1.2) rotate(90deg)}100%{opacity:0;transform:scale(.6) translateY(-30px) rotate(180deg)}}
 @keyframes msxTagCut{0%{opacity:0;transform:rotate(-2deg) translateX(-110%)}14%{opacity:1;transform:rotate(-2deg) translateX(0)}84%{opacity:1;transform:rotate(-2deg) translateX(0) scale(1)}100%{opacity:0;transform:rotate(-2deg) translateX(30%) scale(.96)}}
@@ -87,8 +87,8 @@ function MsxActCrew({ run, o }) {
   if (typeof msxUseTimedSe === 'function') msxUseTimedSe(tagged ? [['actTag', 60], ['actTag', 330], ['actTagSpark', 620]] : [], []);
   const thumb = (sp) => (typeof msxMonThumb === 'function' ? msxMonThumb(sp) : typeof msxMonImg === 'function' ? msxMonImg(sp) : '');
   // 編成の子の絵(染色があれば染め絵で出す)
-  const monImg = (m) => { const img = typeof msxMonImg === 'function' ? msxMonImg(m.species) : ''; if (!img) return null; return Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={m.species} src={img} masuColors={m.colors} alt="" draggable={false}/> : <img src={img} alt=""/>; };
-  const faceImg = (sp, colors) => (typeof MsxMonFace === 'function' ? <MsxMonFace species={sp} colors={colors}/> : (Array.isArray(colors) && colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={sp} src={typeof msxMonImg === 'function' ? msxMonImg(sp) : ''} masuColors={colors} alt="" draggable={false}/> : <img src={thumb(sp)} alt=""/>));
+  const monImg = (m) => { const img = typeof msxMonImg === 'function' ? msxMonImg(m.species) : ''; if (!img) return null; return Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={m.species} src={img} masuColors={m.colors} alt="" draggable={false}/> : <img src={img} style={monsterArtStyle(img)} alt=""/>; };
+  const faceImg = (sp, colors) => (typeof MsxMonFace === 'function' ? <MsxMonFace species={sp} colors={colors}/> : (Array.isArray(colors) && colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={sp} src={typeof msxMonImg === 'function' ? msxMonImg(sp) : ''} masuColors={colors} alt="" draggable={false}/> : <img src={thumb(sp)} style={monsterArtStyle(thumb(sp))} alt=""/>));
   if (!ms.length && !aidImg) return null;
   const meSp = run && run.s ? run.s.species : '';
   return (
@@ -123,7 +123,7 @@ function MsxBondChips({ s, card, add }) {
   return (
     <div className="v-bchips" data-msx-bond-chips={ms.length + (aid ? 1 : 0)}>
       {ms.map((i) => { const tag = tags.includes(i); const m = team[i]; return (
-        <span key={i} className={`v-bchip${tag ? ' tag' : ''}`} data-msx-bond-chip={tag ? 'tag' : 'm'}>{typeof MsxMonFace === 'function' ? <MsxMonFace species={m.species} colors={m.colors}/> : (Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={m.species} src={typeof msxMonImg === 'function' ? msxMonImg(m.species) : ''} masuColors={m.colors} alt="" draggable={false}/> : <img src={thumb(m)} alt=""/>)}{tag ? <i className="bc-tg">🤝</i> : null}<span className="bc-nm">{nameOf(m)}</span><span className="bc-up">親密度 +{add}</span></span>); })}
+        <span key={i} className={`v-bchip${tag ? ' tag' : ''}`} data-msx-bond-chip={tag ? 'tag' : 'm'}>{typeof MsxMonFace === 'function' ? <MsxMonFace species={m.species} colors={m.colors}/> : (Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={m.species} src={typeof msxMonImg === 'function' ? msxMonImg(m.species) : ''} masuColors={m.colors} alt="" draggable={false}/> : <img src={thumb(m)} style={monsterArtStyle(thumb(m))} alt=""/>)}{tag ? <i className="bc-tg">🤝</i> : null}<span className="bc-nm">{nameOf(m)}</span><span className="bc-up">親密度 +{add}</span></span>); })}
       {aid ? <span className={`v-bchip${tags.includes('aid') ? ' tag' : ''}`} data-msx-bond-chip="aid"><img src={typeof msxFace === 'function' ? msxFace(s.aid, 'happy') : ''} alt=""/>{tags.includes('aid') ? <i className="bc-tg">🤝</i> : null}<span className="bc-nm">{typeof msxAidName === 'function' ? msxAidName(s.aid) : ''}</span><span className="bc-up">親密度 +{add}</span></span> : null}
     </div>
   );

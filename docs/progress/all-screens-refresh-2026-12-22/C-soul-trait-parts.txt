@@ -1,0 +1,39 @@
+魂格特性の「2列の石板」の部品(ズカンくん → ギシキくん。2026-12-22 窓口の決め: 頭と強化の光はギシキくん、特性の一覧はこの2列)
+
+[1] 63-screen-masu-soul-traits.jsx に足す目印
+  一覧の入れ物   <div data-soul-trait-list={soulTraitTab} className={`${SCREEN_LIST_CLASS} space-y-2 pb-3`}>
+  札             data-lv={traitLevel>0?'':undefined}   … 習得済みだけ明るい石 + 金の縁
+[2] 決まり(refreshDCss の中へ。[data-soul-points] の行は、頭を替えるので要らない)
+
+/* ==== 魂格特性: そのモンスターと魂格Pを頭に。特性は、印を彫った石板が2列に並ぶ ==== */
+${RF_H} [data-soul-points]{grid-template-columns:80px 1.35fr 1fr 1fr;align-items:center;gap:6px}
+${RF_H} [data-soul-points]>div>div:first-child{white-space:nowrap;letter-spacing:-.05em}
+${RF_H} [data-soul-points]>div{border:0;border-radius:9px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
+${RF_H} [data-soul-points]>div>div:last-child{font-size:22px;line-height:1.25;color:#ffd96a}
+${RF_H} [data-soul-points]>div:nth-child(2){padding-block:12px;box-shadow:inset 0 1px 3px #000,0 0 0 2px #e0ad45}${RF_H} [data-soul-points]>div:nth-child(2)>div:last-child{font-size:28px}
+${RF_H} [data-soul-trait-screen]>[role="tablist"]>button{border:0;border-radius:9px;color:#9fb0a6;font-size:13px;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f!important}
+${RF_H} [data-soul-trait-screen]>[role="tablist"]>button[aria-selected="true"]{border:3px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12!important;text-shadow:0 0 7px #ffb52e,0 -1px 1px #000}
+${RF_H} [data-soul-trait-list]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 8px;padding:3px 3px 12px}
+${RF_H} [data-soul-trait-list]>*{margin:0!important}${RF_H} [data-soul-trait-list]>div{grid-column:1/-1}
+${RF_H} [data-soul-trait-card].mh-panel{display:flex;flex-direction:column;justify-content:space-between;min-height:112px;padding:8px 9px 7px;border:2px solid transparent;border-radius:12px;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621}
+${[['attack', 'attack', '#ff9a6a'], ['defense', 'guard', '#86c9f2'], ['support', 'shine', '#ffd96a']].map(([k, m, c]) => `${RF_H} [data-soul-trait-list="${k}"]{--seal:${rfSeal(m, c)}}`).join('\n')}
+${RF_H} [data-soul-trait-list]>[data-soul-trait-card].mh-panel{background:linear-gradient(#0b151260,#0b151299) padding-box,var(--seal) calc(100% + 14px) calc(100% + 14px)/74px 74px no-repeat padding-box,${RF_DISC} calc(100% + 14px) calc(100% + 14px)/74px 74px no-repeat padding-box,var(--rf-st) 40px 90px/240px padding-box,linear-gradient(#30483f,#30483f) padding-box,${RF_IRON}}
+${RF_H} [data-soul-trait-list]>[data-soul-trait-card][data-lv].mh-panel{background:linear-gradient(#0b151230,#0b151270) padding-box,var(--seal) calc(100% + 14px) calc(100% + 14px)/74px 74px no-repeat padding-box,${RF_DISC} calc(100% + 14px) calc(100% + 14px)/74px 74px no-repeat padding-box,var(--rf-st) 40px 90px/240px padding-box,linear-gradient(#4a665b,#4a665b) padding-box,var(--st-gold) border-box}
+${RF_H} [data-soul-trait-card].mh-panel:active{transform:translateY(3px);box-shadow:0 0 0 1.5px #0a0d0c}
+${RF_H} [data-soul-trait-card]>div:first-child{flex-direction:column;align-items:stretch;gap:2px}
+${RF_H} [data-soul-trait-card]>div:first-child>div:first-child>div:first-child{font-size:14px;color:#fff3cf;${RF_CARVE}}
+${RF_H} [data-soul-trait-card]>div:first-child>div:last-child{display:flex;gap:6px;text-align:left}
+${RF_H} [data-soul-trait-card] .text-slate-400{color:#d5ded4}
+${RF_H} [data-soul-trait-card]>div:last-child{justify-content:flex-start;margin-top:5px}${RF_H} [data-soul-trait-card]>div:last-child>span:first-child{padding:2px 7px;border-radius:6px;white-space:nowrap;background:#0b1512;color:#ffd96a;box-shadow:0 0 0 1px #6f857a}
+${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]){border:2px solid transparent;color:#fff6dc;opacity:1;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} [data-soul-trait-screen] :is([data-soul-crystal-open],[data-soul-trait-respec-open]):disabled{border-color:transparent;color:#99a39e;background:#2b302e;box-shadow:inset 0 2px 3px #0008,inset 0 0 0 1.5px #4a524e;text-shadow:none}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div{gap:6px;margin:0}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div>div{padding:2px 0;border:0;background:none!important}
+${RF_H} [data-soul-trait-screen] [role="dialog"]>div{border-radius:16px}${RF_H} [data-soul-trait-screen] [role="dialog"] button.rounded-full{border-radius:9px;color:#fff6dc;background:#0b1512;box-shadow:0 0 0 1px #8ea59a}${RF_H} [data-soul-trait-screen] [role="dialog"] .rounded-xl.border{border-color:#6f857a;background:#0b1512}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer button{min-height:44px;padding:0 9px}
+@media(max-width:359px){${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div>div>div:first-child{letter-spacing:-.08em}${RF_H} [data-soul-trait-screen]>.mh-screen-footer button{padding:0 5px;letter-spacing:-.06em}${RF_H} [data-soul-points]{grid-template-columns:64px 1.35fr 1fr 1fr}${RF_H} [data-soul-points]>.mhrc-stand{width:64px;height:64px}${RF_H} [data-soul-trait-card].mh-panel{min-height:128px}}
+
+[3] 横の低い画面(rfLand の中へ)
+
+R [data-soul-points]>.mhrc-stand{width:60px;height:60px}R [data-soul-points]{grid-template-columns:62px 1.35fr 1fr 1fr;margin-bottom:5px}R [data-soul-points]>div,R [data-soul-points]>div:nth-child(2){padding-block:3px}R [data-soul-trait-party-preview-empty],R [data-soul-trait-locked]{margin-bottom:5px;padding-block:3px}R [data-soul-trait-screen]>.mh-screen-footer>div{flex-direction:column;align-items:stretch;gap:2px}R [data-soul-trait-screen]>.mh-screen-footer>div>div{display:flex;justify-content:space-between;padding:0 2px}

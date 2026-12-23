@@ -236,8 +236,8 @@ function AssistantMasmonTrainWatch({ assistantId, onClose }) {
       const tch = battle.techs[Math.min(pos, battle.techs.length - 1)] || {};
       return (
         <div className="ambw-ring" data-amgc-solo>
-          <div className="ambw-stage"><div key={`a-${pos}`} className="ambw-f ambw-lungeA"><img className="ambw-flip" src={ALL_PLAYER_MONSTERS[row.monster].imgUrl} alt=""/><em>{row.nick}</em></div><div className="ambw-gap" style={{ width: 44 }}/>
-            <div className="ambw-f" data-amgc-shadow><img src={ALL_PLAYER_MONSTERS[row.monster].imgUrl} alt="" style={{ filter: 'brightness(.15) drop-shadow(0 0 6px #a78bfa)' }}/><em>かげ</em></div></div>
+          <div className="ambw-stage"><div key={`a-${pos}`} className="ambw-f ambw-lungeA"><img className="ambw-flip" src={ALL_PLAYER_MONSTERS[row.monster].imgUrl} style={monsterArtStyle(ALL_PLAYER_MONSTERS[row.monster].imgUrl)} alt=""/><em>{row.nick}</em></div><div className="ambw-gap" style={{ width: 44 }}/>
+            <div className="ambw-f" data-amgc-shadow><img src={ALL_PLAYER_MONSTERS[row.monster].imgUrl} alt="" style={monsterArtStyle(ALL_PLAYER_MONSTERS[row.monster].imgUrl, { filter: 'brightness(.15) drop-shadow(0 0 6px #a78bfa)' })}/><em>かげ</em></div></div>
           {tch.name && <div key={`s-${pos}`} className={`ambw-cut ${tch.kind || 'pow'}`}><small>ひとりで型の稽古</small><b>{tch.name}</b></div>}
         </div>);
     }
