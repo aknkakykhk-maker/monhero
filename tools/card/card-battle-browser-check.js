@@ -702,6 +702,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     for (let i = 0; i < 8; i++) { await page.locator(`[data-card-pack-card="${i}"]`).dispatchEvent('click'); await page.waitForTimeout(120); }
     const spotAlt = await spotSeen('alt');
     await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.evaluate(() => window.__packSpots.clear()); // 2パック目のキラは、1パック目の控えと分けて見る
     await page.locator('[data-card-pack-next]').dispatchEvent('click');
     await page.locator('[data-card-pack-tear]').dispatchEvent('click');
     await packTable();
