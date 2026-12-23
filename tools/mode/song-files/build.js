@@ -90,16 +90,34 @@ function metadata(full) {
 
 const hash = s => createHash('sha256').update(s).digest('hex');
 
+// SINGULARITY の視点(data/rhythm-singularity.js・tools/mode/rhythm-singularity-script.js が書く)。
+// 起動用の一覧に入れるのは、曲ごとの「見失いやすいノーツの割合」(表示の Lv. に使う)と、ファイルの版だけ。中身は選んだ時に読む
+const singularityFile = path.join(game, 'data/rhythm-singularity.js');
+function singularity() {
+  if (!fs.existsSync(singularityFile)) return { sway:{}, version:null };
+  const text = read(singularityFile), digest = createHash('sha256').update(text).digest();
+  let songs = {};
+  vm.runInNewContext(text, { mhRegisterSingularity(view) { songs = view.SONGS; } }, { filename:'rhythm-singularity.js', timeout:3000 });
+  return { sway:Object.fromEntries(Object.entries(songs).map(([id,row]) => [id,row.up])),
+    version:[digest.toString('hex').slice(0,12),digest.toString('base64')] };
+}
+const withSway = (common, sway) => {
+  const mark = 'const RHYTHM_SINGULARITY_SWAY=Object.freeze({/*singularity-sway*/});';
+  if (!common.includes(mark)) throw Error('common.txt に SINGULARITY の割合の置き場所がありません');
+  return common.replace(mark, () => 'const RHYTHM_SINGULARITY_SWAY=Object.freeze(' + JSON.stringify(sway) + ');');
+};
+
 // 1曲ずつ行を分け、変更のあった曲だけが差分になるようにする。
 const rows = table => '{\n' + Object.entries(table)
   .map(([id,value]) => JSON.stringify(id)+':'+JSON.stringify(value)).join(',\n') + '\n}';
 
-function catalog(common, versions, full) {
+function catalog(common, versions, full, view = singularity()) {
   const { effects, counts } = metadata(full);
   const loader = read(path.join(__dirname,'loader.js'));
   const head = '// tools/mode/song-files/build.js で生成。編集元は common.txt と rhythm-charts/。\n' +
     '// 全曲版 sha256 ' + hash(full) + '\n' + toName.toString() + '\n' +
     'const mhSongVersions=' + rows(versions) + ';\n' +
+    'const mhSingularityVersion=' + JSON.stringify(view.version) + ';\n' +
     'const mhSongCounts=' + rows(counts) + ';\n' +
     'const mhSongEffects=' + rows(effects) + ';\n' + loader;
   const body = common
@@ -128,9 +146,10 @@ function catalog(common, versions, full) {
 
 function run({check=false}={}) {
   const { versions, parts, additions } = readSongs();
-  const common = require('../../image/stamp-host')(extend(read(sourceFile), additions), sourceFile);
+  const view = singularity();
+  const common = withSway(require('../../image/stamp-host')(extend(read(sourceFile), additions), sourceFile), view.sway);
   const full = assemble(common, parts);
-  const list = catalog(common, versions, full);
+  const list = catalog(common, versions, full, view);
   // 旧道具で直接書き換えた全曲版や、別の枝から来た譜面を上書きしない。
   if (fs.existsSync(fullFile)) {
     const saved = read(fullFile);
@@ -145,5 +164,5 @@ function run({check=false}={}) {
   }
   return {full,list};
 }
-module.exports={run,readSongs,assemble,catalog,sourceFile};
+module.exports={run,readSongs,assemble,catalog,singularity,withSway,sourceFile};
 if(require.main===module)run({check:process.argv.includes('--check')});
