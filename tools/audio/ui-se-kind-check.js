@@ -23,7 +23,11 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
   await page.route('**/rest/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.goto('http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
-  await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START'))?.click());
+  // 起動画面のボタンは、押した瞬間(pointerdown)に「押せない」印が付く。続く click でその印を見て「押せない」音を鳴らしていた(2026-12-23)。本物の指の動きで1回押し、ボタンの音が鳴らないことを見る(起動の音は unlock が自分で鳴らす)
+  await page.evaluate(() => { window.__boot = []; const o = Audio_.uiTap; Audio_.uiTap = (...a) => { window.__boot.push(a[0]); return o(...a); }; window.__bootBack = () => { Audio_.uiTap = o; }; });
+  await page.getByRole('button', { name: 'TAP TO START' }).click({ delay: 70 });
+  await page.waitForTimeout(400);
+  check('起動画面の TAP TO START を1回押しても、「押せない」音が鳴らない', !(await page.evaluate(() => { window.__bootBack(); return window.__boot; })).length, JSON.stringify(await page.evaluate(() => window.__boot)));
   await page.waitForFunction(() => typeof Audio_ !== 'undefined' && Audio_.uiSeState && Audio_.uiSeState().ready === 11, undefined, { timeout: 60000 }).catch(() => {});
   check('11本の音が、起動のあとで先に広がっている', await page.evaluate(() => Audio_.uiSeState().ready) === 11, JSON.stringify(await page.evaluate(() => Audio_.uiSeState())));
 

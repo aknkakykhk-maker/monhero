@@ -102,6 +102,38 @@ const run = async (browser, scenario) => {
   const action = scenario.breakthrough ? /限界突破 .*して合体/ : scenario.name === 'normal' ? /合体する|通常合体/ : /通常合体/;
   await clickButton(action);
 
+  // 新しい見た目(公開の印が入)では、儀式の部品(43-rite-fx.jsx の RefreshRite・data-mh-rite="fusion")が、コマごとに位置と濃さを書いて動かす。
+  // CSS の動きの名前が無いので、同じ事(2体が出る・染めた絵が両方に出る・2体が重なって1つになる・光る)を、毎コマの値で見る
+  await page.waitForFunction(() => document.querySelector('[data-mh-rite="fusion"]') || [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionSlideInLeft'));
+  let phase1, merge, flash;
+  if (await page.evaluate(() => !!document.querySelector('[data-mh-rite="fusion"]'))) {
+    const seen = await page.evaluate(() => new Promise((resolve) => {
+      const host = document.querySelector('[data-mh-rite="fusion"]'), at = (n) => host.querySelector(`[data-rite="${n}"]`), t0 = performance.now();
+      const o = { left: false, right: false, dyed: [0, 0], apart: 0, near: 1e9, subGone: false, flash: 0, ready: '' };
+      const dyed = (el) => [...el.querySelectorAll('img')].filter((img) => /^(data|blob):/.test(img.getAttribute('src') || '')).length;
+      const step = () => {
+        const mon = at('mon'), sub = at('sub'), f = at('flash');
+        if (mon && sub && f) {
+          const a = mon.getBoundingClientRect(), b = sub.getBoundingClientRect(), oa = Number(getComputedStyle(mon).opacity), ob = Number(getComputedStyle(sub).opacity);
+          const gap = Math.hypot(a.left + a.width / 2 - b.left - b.width / 2, a.top + a.height / 2 - b.top - b.height / 2);
+          if (oa > .5 && a.width > 20) o.left = true;
+          if (ob > .5 && b.width > 20) o.right = true;
+          if (oa > .5 && ob > .5) { o.apart = Math.max(o.apart, gap); o.near = Math.min(o.near, gap); }
+          if (o.right && ob < .05) o.subGone = true;
+          o.dyed = [Math.max(o.dyed[0], dyed(mon)), Math.max(o.dyed[1], dyed(sub))];
+          o.flash = Math.max(o.flash, Number(getComputedStyle(f).opacity) || 0);
+        }
+        o.ready = host.getAttribute('data-ready') || '';
+        if (document.body.innerText.includes('合体完了！') && o.subGone || performance.now() - t0 > 20000) resolve(o); else requestAnimationFrame(step);
+      };
+      step();
+    }));
+    console.log(`INFO 新しい儀式 ${JSON.stringify(seen)}`);
+    phase1 = { left: seen.left, right: seen.right, dyedImages: seen.dyed[0] + seen.dyed[1], dyedPerSide: seen.dyed };
+    merge = seen.ready === '1' && seen.apart > 30 && seen.near < seen.apart * .6 && seen.subGone;
+    flash = seen.flash > .3;
+    await page.screenshot({ path: path.join(outDir, `fusion-${scenario.name}-flash.png`) });
+  } else {
   await page.waitForFunction(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionSlideInLeft'));
   // 左右からのスライドは、染めた絵を待つ前に測る(待っているあいだに次の「揺れ」の段へ進むため)
   const slideSeen = await page.evaluate(() => ({
@@ -117,7 +149,7 @@ const run = async (browser, scenario) => {
     return sides.length >= 2 && sides.every(node => [...node.querySelectorAll('img')].some(img => /^(data|blob):/.test(img.getAttribute('src') || '')));
   }, null, { timeout: 4000 }).then(() => true).catch(() => false);
   console.log(`INFO 染めた層が両方に届くまで ${Date.now() - dyeWaitStart}ms (${dyeArrived ? '届いた' : '4秒で届かない'})`);
-  const phase1 = await page.evaluate((slide) => ({
+  phase1 = await page.evaluate((slide) => ({
     ...slide,
     // ★染めた絵の数え方。以前は DOM の <canvas> を数えていたが、DyedMonsterImage は
     //   canvas を画面に出さず、染め直した層を data URL の <img> にして元絵へ重ねる作り
@@ -135,10 +167,11 @@ const run = async (browser, scenario) => {
   }), slideSeen);
   await page.screenshot({ path: path.join(outDir, `fusion-${scenario.name}-slide.png`) });
   await page.waitForFunction(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionMergeShake'));
-  const merge = await page.evaluate(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionMergeShake'));
+  merge = await page.evaluate(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionMergeShake'));
   await page.waitForFunction(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionFlashBurst'));
-  const flash = await page.evaluate(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionFlashBurst'));
+  flash = await page.evaluate(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionFlashBurst'));
   await page.screenshot({ path: path.join(outDir, `fusion-${scenario.name}-flash.png`) });
+  }
   await page.waitForFunction(() => document.body.innerText.includes('合体完了！'), { timeout: 5000 });
   const result = await page.evaluate(() => document.body.innerText.includes('合体完了！'));
   // 結果の「閉じる」は、結果の画面が出た直後は効かないことがある(押しても画面が変わらず止まった)。変わるまで押し直す

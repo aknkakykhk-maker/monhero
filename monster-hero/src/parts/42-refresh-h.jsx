@@ -432,7 +432,7 @@ ${RF_H} .alu .alu-tabs button{height:46px;margin-top:5px;border:2px solid transp
 ${RF_H} .alu .alu-tabs button.on{border:3px solid transparent;color:#fff1f6;background:${rfStone('#d0678f', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #5a3d12;text-shadow:0 0 7px #ff9cc4,0 1px 2px #000}
 ${''/* 札: 桃の石の縁 + 磨いた面(小さい字は石にじかに置かない) */}
 ${RF_H} .alu-card{border:3px solid transparent;border-radius:14px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#a37686,#6b4756) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #2c1a22}
-${RF_H} .alu .alu-n{color:#e6cfd7}
+${RF_H} .alu .alu-n{color:#e6cfd7}${RF_H} .alu [data-assistant-life-visit-why]{margin-top:5px!important}
 ${RF_H} .alu .alu-btn{border:2px solid transparent;border-radius:10px;color:#fff6ec!important;background:${rfStone('#a06a80', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12;${RF_CARVE}}
 ${RF_H} .alu .mhg-plate.thin:enabled{background:${rfStone('#a06a80', 150, 40)}}
 ${RF_H} .alu .mhg-plate.pink:enabled{background:${rfStone('#ee86b1', 20, 70)};color:#360a1f}
