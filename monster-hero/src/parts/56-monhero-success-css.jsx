@@ -1711,6 +1711,8 @@ const MSX_CSS = `
 .msx .msx-md-art .pw.ov b{font-size:13px}
 .msx .msx-md-art .pw.ov:has(.msx-md-grade){display:flex;align-items:center;justify-content:center;gap:2px;padding:1px 3px;white-space:nowrap}
 .msx .msx-md-art .pw.ov .msx-md-grade{flex:none;font-style:normal;font-size:10px;font-weight:900;line-height:14px;color:#fff;background:#7c3aed;border:1.5px solid #fde047;border-radius:8px;padding:0 4px;margin:0}
+/* 幅の狭い画面: 評価だけが次の行に落ちないよう、「総合力 S」の下に数字を置く */
+@media (max-width:359.98px){.msx .msx-md-art .pw.ov:has(.msx-md-grade){flex-wrap:wrap;gap:0 4px}.msx .msx-md-art .pw.ov:has(.msx-md-grade) b{order:3;flex:0 0 100%;text-align:center;margin:0}}
 .msx .msx-md-art:has(>.pw.ov) img,.msx .msx-md-art:has(>.pw.ov)>span{margin-bottom:16px}
 .msx-md-tcap{flex:none;margin-top:3px;padding:0 2px 0 4px;background:#0f172a;border-radius:8px;min-height:30px}
 .msx .msx-md-tcap .msx-md-legb{min-height:28px;padding:0 6px;font-size:10.5px;white-space:nowrap}

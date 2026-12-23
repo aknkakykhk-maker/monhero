@@ -276,7 +276,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
           <div className="msx-md-top">
             <div className="msx-md-art">
               {/* 名前を付けていない子は「スネグーラチカ / Lv.3・スネグーラチカ」と同じ名前が2行になっていたので、下の行の種の名前を落とす(2026-11-20 r1119-033 育-41) */}
-              <div className="nm">{head ? <span className="msx-md-head">{head}</span> : null}{(() => { const nm0 = name || msxMonName(species); const sb = sub && typeof sub === 'string' && sub.endsWith(`・${nm0}`) ? sub.slice(0, -(nm0.length + 1)) : sub; return sb ? <small>{typeof sb === 'string' ? sb.split('・').map((x, i) => <span key={i} style={{ display: 'inline-block', maxWidth: '100%' }}>{i ? '・' : ''}{x}</span>) : sb}</small> : null; })()}</div>
+              <div className="nm">{head ? <span className="msx-md-head">{head}</span> : null}{(() => { const nm0 = name || msxMonName(species); const sb = sub && typeof sub === 'string' && sub.endsWith(`・${nm0}`) ? sub.slice(0, -(nm0.length + 1)) : sub; return sb ? <small>{typeof sb === 'string' ? sb.split('・').map((x, i, all) => <span key={i} style={{ display: 'inline-block', maxWidth: '100%' }}>{x}{i < all.length - 1 ? '・' : ''}</span>) : sb}</small> : null; })()}</div>
               {art || <img src={msxMonImg(species)} style={monsterArtStyle(msxMonImg(species))} alt=""/>}
               {/* 総合力は絵の下端に重ねる(左の列の背を足さない。2026-12-04 社長の配置案) */}{power != null ? <div className="pw ov" data-msx-md-power><small>総合力</small><b>{msxFmt(power)}</b>{rank ? <i className={msxRankCls(rank)}>{rank}</i> : null}{gradeLabel ? <i className="msx-md-grade">{gradeLabel}</i> : null}</div> : null}
             </div>
