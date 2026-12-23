@@ -623,7 +623,7 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
           return <AssistantLifeRoom key={id} id={id} idx={i + r} met={metSet.has(id)} look={look} x={wall + c * (rw + wall)} y={wall + r * (rh + wall)} w={rw} h={rh} state={rooms[id]} onOpen={onOpen} v2={v2 && !other} other={other ? (other[id] || {}) : null} compact={land} typed={typed}/>;
         })}
         <div className="mhl-liv" data-assistant-life-living style={{ left: wall, top: ly, width: width - 2 * wall, height: lh, filter: night ? 'brightness(.62)' : undefined }}>
-          <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? (width <= 320 ? .575 : .5) : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
+          <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? (width <= 320 ? (rf ? .515 : .575) : .5) : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
             {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
             <b className="flex items-center gap-1">{rf ? <>今日あったこと</> : <>📌 今日あったこと</>}{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
             {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${noTime ? '' : `${x.t} `}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
@@ -1225,6 +1225,7 @@ function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft =
   const placeName = scene.place === 'home' ? `${assistantLifeName(host)}の部屋` : assistantLifePlaceShow(scene.place);
   return (
     <div className="mhl-scene" data-assistant-life-scene={scene.place || 'home'}>
+      {homeRefreshOn() ? <RfLifeSceneStage ids={ids} sleepIds={scene.sleep || []} place={scene.place || 'home'} look={look} host={host}/> : <>
       {bg ? <div className="bg" style={{ backgroundImage: `url(${bg.src})`, backgroundPosition: bg.pos || 'center', backgroundSize: bg.zoom ? '260%' : 'cover', filter: bg.zoom ? 'blur(2px)' : undefined }}/>
         : <div className="bg" style={{ background: room ? `linear-gradient(${room.wall[0]},${room.wall[1]})` : '#1e1b4b' }}>
             <div className="absolute inset-x-0 bottom-0 h-[24%]" style={{ background: 'repeating-linear-gradient(90deg,#b07a4a 0 46px,#9a6a3e 46px 50px)' }}/>
@@ -1238,6 +1239,7 @@ function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft =
       {!bg && look === 'night' && <div className="absolute inset-0" style={{ background: 'rgba(10,15,50,.35)' }}/>}
       <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,transparent 45%,rgba(10,6,30,.7) 85%)' }}/>
       <AssistantLifeStands ids={ids} sleepIds={scene.sleep || []}/>
+      </>}
       <div className="mhl-hdr absolute inset-x-0 top-0" style={{ paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
         <div className="flex items-start gap-2">
           <button type="button" data-assistant-life-scene-back onClick={() => { if (peer && peer.talking && typeof ASSISTANT_PEER_STORE !== 'undefined') ASSISTANT_PEER_STORE.set({ stopTalkAt: Date.now() }); onClose(); }} aria-label="戻る" className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-black/45 px-2.5 text-[12px] font-black text-slate-100">← 戻る</button>
@@ -1256,7 +1258,7 @@ function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft =
               <p className="mt-0.5 text-[12px] font-bold text-slate-200" style={JA_WRAP_STYLE} data-assistant-life-scene-next>{jaWrap(`次は: ${watchLeft > 0 ? `ほかの組も見守れます(あと${watchLeft}組)` : nextSlot ? `${nextSlot}に、また別の組を見守れます` : '次の時間帯に、また別の組を見守れます'}`)}</p>
             </div>; })()}
           <div className="flex gap-1.5">
-          {ids.length >= 2 && <button type="button" className="mhl-btn mhl-give flex-1" disabled={!canGive} onClick={() => onGive(ids)}>🎁 贈る</button>}
+          {ids.length >= 2 && (homeRefreshOn() ? <PlateButton tone="pink" wide disabled={!canGive} onClick={() => onGive(ids)}>贈る</PlateButton> : <button type="button" className="mhl-btn mhl-give flex-1" disabled={!canGive} onClick={() => onGive(ids)}>🎁 贈る</button>)}
           {/* 戻るのは上の「← 戻る」だけ(前は上と下に「家へ戻る」が2つ・総点検 F-3) */}
           </div>
         </div>)}
@@ -1365,6 +1367,8 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   //   この部品はゲームの起動時から置かれていて、閉じているあいだは何も描かない。開くたびに決める(起動時に1回だけ決めていたので、
   //   開いたときには演出が終わっていて出なかった・2026-11-08 オクリモノ3が見つけた assistant-life-browser-check ⑩)
   const openNow = !!(st.open && st.loaded);
+  // 扉の音だけは、開く前に読んでおく(開いてから読むと、その日の最初の扉に間に合わず音なしになる)。ゲームを開いて落ち着いてから1回
+  React.useEffect(() => { if (!rfLifeSeOn()) return undefined; const t = setTimeout(() => SeKit.load(['lf-door', 'lf-door-s']), 5000); return () => clearTimeout(t); }, []);
   React.useEffect(() => {
     if (!openNow) { setIntro(null); return undefined; }
     if (rfLifeSeOn()) SeKit.load(RFL_SE); // 助手ライフの音を先に読む
@@ -1374,11 +1378,12 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
       const day = assistantLifeDayKey();
       if (!alive) return;
       const kind = last === day ? 'short' : 'long';
-      setIntro(kind); rfLifeSeDoor(kind);
+      setIntro(kind);
       if (kind === 'long') { try { storeSet(ASSISTANT_LIFE_INTRO_KEY, day, false); } catch {} }
-      setTimeout(() => { if (alive) setIntro(null); }, kind === 'long' ? 1200 : 400);
+      if (!rfLifeSeOn()) setTimeout(() => { if (alive) setIntro(null); }, kind === 'long' ? 1200 : 400); // 新しい見た目では、扉が開き終わった時に消す(RfLifeDoor)
     })();
-    return () => { alive = false; rfLifeSeStop(); }; // 助手ライフを閉じたら、鳴っている音も止める
+    const late = setTimeout(() => rfLifeDoorDone(true), 2500); // 扉が出なかった時も、必ず先へ進む
+    return () => { alive = false; clearTimeout(late); rfLifeDoorDone(false); rfLifeSeStop(); }; // 助手ライフを閉じたら、鳴っている音も止める
   }, [openNow]);
   React.useEffect(() => { if (typeof assistantLifeRelTick === 'function') { try { void assistantLifeRelTick(); } catch {} } if (typeof ASSISTANT_LIFE_REL_STORE !== 'undefined') void ASSISTANT_LIFE_REL_STORE.load().then(() => { try { ASSISTANT_LIFE_STORE.emit(); } catch {} }); }, []); // 前の日からのけんかは朝4時までに仲直り(rel.jsx)
   React.useEffect(() => { if (roomId) setNote(''); }, [roomId]); // 別の部屋を開いたら前の一言を消す(ミハリ L13)
@@ -1829,7 +1834,8 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
         {scene && <AssistantLifeScene key={scene.key} scene={scene} look={look} watchLeft={unwatched.length} nextSlot={(() => { try { return `${assistantLifeSlotAt().to % 24}:00`; } catch (_) { return ''; } })()} canGive={canGive && itemsLeft > 0} noResult={typedHouse || typedFriends} onClose={() => { const sc = scene; setScene(null); const following = !!followAfterRef.current; showFollow(); if ((typedHouse || typedFriends || (uiV2 && roomId)) && sc && sc.before && !following) setAluResult({ ids: sc.ids, before: sc.before, title: sc.resultTitle }); }} onGive={openGive}/>}
         {dailyScene && typeof AssistantLifeDailySceneView === 'function' && <AssistantLifeDailySceneView plan={dailyScene.plan} place={dailyScene.place} look={look} slotId={dailyScene.slotId} slotLabel={dailyScene.slotLabel} onClose={() => { setDailyScene(null); setDailyKey(k => k + 1); }}/>}
         {intro && (
-          <button type="button" className="mhl-intro" data-assistant-life-intro={intro} data-ui-se={rfLifeSeOwn()} onClick={() => { setIntro(null); rfLifeSeStop(); }} aria-label="とばす">
+          <button type="button" className="mhl-intro" data-assistant-life-intro={intro} data-ui-se={rfLifeSeOwn()} onClick={() => { setIntro(null); rfLifeDoorDone(true); rfLifeSeStop(); }} aria-label="とばす">
+            <RfLifeDoor kind={intro} onDone={() => { setIntro(null); rfLifeDoorDone(true); }}/>
             {intro === 'long' && <div className="absolute inset-0 grid place-items-center" style={{ animation: 'mhlFade .3s ease-in .9s both' }}>
               <div className="text-center" style={{ animation: 'mhlIntroTitle .5s ease-out both' }}><p className="mhl-en">ASSISTANT LIFE</p><p className="mhl-ti" style={{ fontSize: 30 }}>助手ライフ</p></div></div>}
             <div className="door" style={{ left: 0, animation: `mhlDoorL ${intro === 'long' ? '.5s' : '.35s'} ease-in ${intro === 'long' ? '.35s' : '0s'} both` }}/>

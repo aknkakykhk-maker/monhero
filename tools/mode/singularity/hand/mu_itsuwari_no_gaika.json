@@ -1,0 +1,24 @@
+{
+  "idea": "鐘が鳴り、天へ昇る金の凱歌が、サビの途中で赤黒い空に崩れる",
+  "looks": [[76,"mad",1300]],
+  "bars": [
+    [11.3,2.6,"top:bell"],
+    [60.1,2.2,"top:heaven"],
+    [63,1,"in:rise"],
+    [66,1,"part:gaze",1],
+    [67,1,"part:sway",1.1],
+    [68,1,"part:climb",1],
+    [69,1,"part:orbit",1],
+    [70,1,"rest"],
+    [71,1,"part:highlow",1],
+    [72,1,"part:sway2",1.1],
+    [73,1,"part:gaze",1],
+    [76,1,"in:warp"],
+    [77,3,"big:frenzy",1.1],
+    [80,1,"part:shake",1.1],
+    [83,1,"part:drop",1],
+    [84.7,1.9,"top:tease"],
+    [87.45,1.9,"top:split"]
+  ],
+  "end": "twist"
+}

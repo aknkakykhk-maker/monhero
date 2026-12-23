@@ -590,11 +590,11 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
       {people.length > 0 && !asleep && minis.length > 0 && !(hero && rflRoomArt(id)) && <div aria-hidden="true" data-assistant-life-roomview-floorlight className="pointer-events-none absolute inset-x-0" style={{ top: floorY, height: Math.max(60, H - dockH - floorY), background: night ? 'linear-gradient(#ffd99a88,#ffd99a50 55%,transparent)' : 'linear-gradient(#fff3d052,#fff3d022 55%,transparent)' }}/>}
       {/* マスモン(全部・歩く)。押すとくわしい画面 */}
       {team.map((t, i) => {
-        const g = rvSlot(i + miniN), s = g.s, y = g.y, d = g.d;
+        const g = rvSlot(i + miniN), s = g.s, rfAway = hero && away && homeRefreshOn(), y = g.y - (rfAway ? Math.round(Math.max(8, (land ? 42 : 58) - s * 0.15)) : 0), d = g.d; // 留守の窓では、行き先の字の板の後ろを歩く(板から上だけ見える・総点検10位)
         const mt = { monster: t.monster, nick: t.nick, dye: { colors: t.colors || [] } };
         return (
           <button key={`${t.monster}-${i}`} type="button" data-assistant-life-roomview-masmon={i} aria-label={t.nick || 'マスモン'} onClick={() => (onMasmon ? onMasmon(i) : setTip(t.nick))} className="absolute"
-            style={{ left: g.left, top: y, width: s, height: s, pointerEvents: layoutOn && layoutEdit ? 'none' : undefined, '--d': `${d}px`, animation: calm ? 'none' : `mhlRvWalk ${7 + (i % 3) * 2}s ease-in-out ${i * 0.7}s infinite` }}>
+            style={{ left: rfAway && mN === 1 ? Math.round(W * 0.2 - s / 2) : g.left, top: y, width: s, height: s, pointerEvents: layoutOn && layoutEdit ? 'none' : undefined, '--d': `${d}px`, animation: calm ? 'none' : `mhlRvWalk ${7 + (i % 3) * 2}s ease-in-out ${i * 0.7}s infinite` }}>
             <span aria-hidden="true" style={{ position: 'absolute', left: 6, right: 6, bottom: -3, height: 10, borderRadius: '50%', background: 'radial-gradient(#0006,transparent 70%)' }}/>
             {hero && homeRefreshOn() ? <RfLifeMon t={mt} size={s}/> : typeof AssistantMasmonPic === 'function' ? <AssistantMasmonPic t={mt} size={s}/> : null}
           </button>); })}
