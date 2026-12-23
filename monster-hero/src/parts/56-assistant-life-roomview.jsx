@@ -465,7 +465,11 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
   const topH = hero ? 12 : land ? 46 : 64;
   // 床の線: 部屋の高さ(帯と札の段を除く)の 55% あたり
   const usable = Math.max(200, H - dockH - topH);
-  const floorY = topH + Math.round(usable * (hero ? 0.6 : land ? 0.58 : 0.56)); // hero は主役が大きいぶん、床の線を少し下げて頭の上に空きを取る
+  const floorBase = topH + Math.round(usable * (hero ? 0.6 : land ? 0.58 : 0.56)); // hero は主役が大きいぶん、床の線を少し下げて頭の上に空きを取る
+  // みんな寝ている部屋で、ベッドの下の床がせまいとき(「もっと見る」を開いて部屋が低くなった時など)は、床の線ごとベッドを上げて、マスモンの立つ床を空ける。
+  //   前は空きが無いぶんマスモンを 24px まで縮めていた(2026-12-23 社長「ますもんめちゃちいさいね」r1223-159)。寝ている頭と Z が切れない高さ(上から 100px)までしか上げない
+  const bedNeed = team.length ? 58 + 78 + 8 : 0; // ベッドの脚まで + マスモンの立つ所 + 手前の空き
+  const floorY = bedNeed && !layoutEdit && people.length > 0 && people.every(x => sleepIds.includes(x)) ? Math.min(floorBase, Math.max(topH + 100, H - dockH - bedNeed)) : floorBase;
   const night = look === 'night', evening = look === 'evening';
   const n = Math.max(1, Math.min(4, people.length));
   const deskTop = floorY - Math.round(usable * 0.05);
@@ -488,26 +492,32 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
   // ミニキャラ(2026-11-12 社長「今のアップも残しつつ、ミニキャラでモンスターと一緒に出す」): 起きている助手の全身画を、マスモンと同じ床の列に並べる。全身画が無い助手(ドラなど)は出さない
   const minis = !asleep ? people.slice(0, 4).filter(pid => !sleepIds.includes(pid)).map(pid => { const a = assistantById(pid); const ex = assistantLifeMiniExpr(pid); const src = a && typeof assistantFullBodyImage === 'function' ? assistantFullBodyImage(a, ex) : null; return src ? { pid, who: a, src } : null; }).filter(Boolean) : [];
   const miniN = minis.length, mN = team.length + miniN, rows = mN > 4 ? 2 : 1, perRow = Math.ceil(mN / rows);
-  // 寝ているときはベッド(床の線の 64px 下まで)より下に収める。前は部屋が高くなった分マスモンが大きくなり、ベッドの脚や互いに重なっていた(2026-12-05 社長「表示なんか変じゃない？」)
-  const bedLow = floorY + 66;
-  const mBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15),
-    asleep ? Math.max(24, (H - dockH - bedLow - 6) / (rows === 2 ? 1.62 : 1)) : 999));
   const calm = assistantLifeRoomCalm();
-  // 床の列の j 番目の置き場所(ミニキャラもマスモンも同じ計算。足もとの高さは y + s)
+  // 床の列の j 番目の置き場所(ミニキャラもマスモンも同じ計算。足もとの高さは y + s)。3体からは手前と奥に互いちがいに立たせる(横に重ならず、大きく置ける)。
+  //   手前の足もとは部屋の下の端(前の家具やベッドの脚の上に乗って見えない)。奥の子は少し小さく、手前の子どうしの間から見える。
+  //   寝ている部屋は、頭がベッドの脚に少しかかる所まで(2026-12-05 社長「表示なんか変じゃない？」の重なりを戻さない)
+  const footF = H - dockH - 8, zig = mN >= 3, pitch = (W - 24) / Math.max(1, mN), crowd = mN >= 6;
+  const backUp = zig ? (crowd ? 0.6 : 0.3) : 0, backK = zig ? 0.84 : 1; // 奥の子を上げる高さ(手前の子の大きさに対する割合)と、奥の子の大きさ
+  const mBig = Math.round(Math.max(Math.min(46, W * 0.14), Math.min(100, W * 0.25, pitch * (zig ? 2 : 1) * (crowd ? 0.88 : 0.95),
+    (footF - (asleep ? floorY + 58 - 14 : floorY + (hero ? 20 : 6))) / Math.max(1, backUp + backK))));
+  const oldBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15))); // 留守の窓の前(行き先の板の後ろを歩く)
   const rvSlot = (j) => {
+    if (!away) {
+      const back = zig && j % 2 === 1, s = back ? Math.round(mBig * backK) : mBig;
+      const x = 12 + pitch * (j + 0.5) - s / 2;
+      return { s, y: Math.round(footF - s - (back ? mBig * backUp : 0)), d: Math.round((back ? -1 : 1) * Math.min(28, pitch / 3)), left: Math.max(4, Math.min(W - s - 4, x)), back };
+    }
     const row = rows === 2 && j < perRow ? 0 : 1, k = rows === 2 && j >= perRow ? j - perRow : j, cnt = rows === 2 ? (row === 0 ? perRow : mN - perRow) : mN;
-    const s = row === 0 && rows === 2 ? Math.round(mBig * 0.8) : mBig;
+    const s = row === 0 && rows === 2 ? Math.round(oldBig * 0.8) : oldBig;
     const span = W - 24, x = 12 + (span / cnt) * (k + 0.5) - s / 2 + (row === 1 && rows === 2 ? span / cnt / 4 : 0);
-    const yTop = asleep ? floorY + 70 : floorY + 18; // ベッドは床の手前まで出るので、マスモンはその下
-    // hero(主役を大きく置く部屋)は前の家具も大きいので、床の列をいちばん手前(部屋の下の端)へ寄せる(机やソファの上に乗って見えない)
-    const y = hero && !asleep ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0)
-      : asleep ? (rows === 2 && row === 0 ? Math.max(bedLow, H - dockH - 6 - mBig - Math.round(s * 0.78)) : Math.max(bedLow, H - dockH - 6 - s - (rows === 2 ? 0 : Math.max(0, Math.round((H - dockH - bedLow - s - 6) * 0.35)))))
+    const yTop = floorY + 18;
+    const y = hero ? H - dockH - s - 8 - (row === 0 && rows === 2 ? Math.round(s * 1.05) : 0)
       : Math.min(H - dockH - s - 6, row === 0 && rows === 2 ? yTop : yTop + (rows === 2 ? s * 0.85 : Math.max(6, (H - dockH - yTop - s) * 0.4))); // 部屋の下にはみ出さない
     const d = Math.round(((j % 2) ? -1 : 1) * Math.min(28, span / cnt / 3));
-    return { s, y, d, left: Math.max(4, Math.min(W - s - 4, x)) };
+    return { s, y, d, left: Math.max(4, Math.min(W - s - 4, x)), back: rows === 2 && row === 0 };
   };
   // ミニキャラの歩く幅(マスモンより小さく・となりにぶつからない幅まで。助手は立ち止まる間が長い)
-  const miniWalk = (j) => { const g = rvSlot(j), row = rows === 2 && j < perRow ? 0 : 1, cnt = rows === 2 ? (row === 0 ? perRow : mN - perRow) : mN; const room = (W - 24) / cnt - g.s * 0.85; return Math.round(Math.max(6, Math.min(26, room))) * (j % 2 ? -1 : 1); };
+  const miniWalk = (j) => { const g = rvSlot(j), room = pitch * (zig ? 2 : 1) - g.s * 0.85; return Math.round(Math.max(6, Math.min(26, room))) * (j % 2 ? -1 : 1); };
   // 灯りになる家具(星のランタン・ペンダントライト): 夜でも部屋にあれば灯る。みんな寝ているときは消灯
   const LIGHT_KEYS = ['lantern', 'pendant'];
   const lightSt = typeof useAssistantLifeLayoutState === 'function' ? useAssistantLifeLayoutState() : null;
@@ -589,13 +599,15 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
       {/* 床の列(マスモンとミニキャラが立つ所)は明るく: 夜の暗さの上に、あたたかい灯りの帯を重ねる(2026-11-12 社長「床の列を明るくしてから」) */}
       {people.length > 0 && !asleep && minis.length > 0 && !(hero && rflRoomArt(id)) && <div aria-hidden="true" data-assistant-life-roomview-floorlight className="pointer-events-none absolute inset-x-0" style={{ top: floorY, height: Math.max(60, H - dockH - floorY), background: night ? 'linear-gradient(#ffd99a88,#ffd99a50 55%,transparent)' : 'linear-gradient(#fff3d052,#fff3d022 55%,transparent)' }}/>}
       {/* マスモン(全部・歩く)。押すとくわしい画面 */}
-      {team.map((t, i) => {
+      {team.map((t, i) => ({ t, i })).sort((a, b) => (rvSlot(b.i + miniN).back ? 1 : 0) - (rvSlot(a.i + miniN).back ? 1 : 0)).map(({ t, i }) => {
         const g = rvSlot(i + miniN), s = g.s, rfAway = hero && away && homeRefreshOn(), y = g.y - (rfAway ? Math.round(Math.max(8, (land ? 42 : 58) - s * 0.15)) : 0), d = g.d; // 留守の窓では、行き先の字の板の後ろを歩く(板から上だけ見える・総点検10位)
         const mt = { monster: t.monster, nick: t.nick, dye: { colors: t.colors || [] } };
         return (
           <button key={`${t.monster}-${i}`} type="button" data-assistant-life-roomview-masmon={i} aria-label={t.nick || 'マスモン'} onClick={() => (onMasmon ? onMasmon(i) : setTip(t.nick))} className="absolute"
             style={{ left: rfAway && mN === 1 ? Math.round(W * 0.2 - s / 2) : g.left, top: y, width: s, height: s, pointerEvents: layoutOn && layoutEdit ? 'none' : undefined, '--d': `${d}px`, animation: calm ? 'none' : `mhlRvWalk ${7 + (i % 3) * 2}s ease-in-out ${i * 0.7}s infinite` }}>
-            <span aria-hidden="true" style={{ position: 'absolute', left: 6, right: 6, bottom: -3, height: 10, borderRadius: '50%', background: 'radial-gradient(#0006,transparent 70%)' }}/>
+            {/* 暗い部屋でも黒い体(モノリスなど)の形が見えるよう、体の後ろにうすい灯りを敷く */}
+            {night && !away && <span aria-hidden="true" data-assistant-life-roomview-masmon-light style={{ position: 'absolute', left: '-14%', right: '-14%', top: '-8%', bottom: '-10%', background: 'radial-gradient(closest-side,#ffdc9c6b,#ffdc9c38 55%,transparent)' }}/>}
+            <span aria-hidden="true" style={{ position: 'absolute', left: '8%', right: '8%', bottom: away ? -3 : -Math.round(s * 0.05), height: away ? 10 : Math.round(s * 0.15), borderRadius: '50%', background: `radial-gradient(closest-side,${away ? '#0006' : '#0009'},transparent)` }}/>
             {hero && homeRefreshOn() ? <RfLifeMon t={mt} size={s}/> : typeof AssistantMasmonPic === 'function' ? <AssistantMasmonPic t={mt} size={s}/> : null}
           </button>); })}
       {/* ミニキャラ(夜の暗さの上=暗くしない) */}
