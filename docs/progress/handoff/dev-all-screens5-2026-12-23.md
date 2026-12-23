@@ -158,7 +158,8 @@ page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた
 **公開の PR で忘れない物**: 更新履歴の「ボタンや育成の音が、新しくなりました」の時刻 / オンガクくんの README の3行を本文へ / #10553 の更新履歴の1件目を消す / お知らせは paste.js で貼る(--monsuc は試合の技を出す時だけ) / 助手の絵の撮り直し / visual-intended.json / iPhone の一覧 `docs/progress/big-update-release/IPHONE-CHECK.md`(下書き)を仕上げる
 
 - 朝の最後の先端が決まったら、オンガクくん3へ番号を送る(音の通しの2回目)
-- 社長・窓口の返事待ち: 番号の無い画面の写真の OK / 「本番以下」をメモリにも厳しく当てはめるか(案1: 動きは本番以下・メモリは iPhone で落ちないのを見て数%を受け入れる=推し / 案2: メモリも本番以下=明日の昼に間に合わない見込み。17:05 に窓口へ聞いた) / 新しい試合の技を入れるか
+- 社長・窓口の返事待ち: 番号の無い画面の写真の OK / 「本番以下」をメモリにも厳しく当てはめるか(案1: 動きは本番以下・メモリは iPhone で落ちないのを見て数%を受け入れる=推し / 案2: メモリも本番以下=明日の昼に間に合わない見込み。17:05 に窓口へ聞き、窓口が案1を元に社長へ聞いている)
+- 窓口の案(17:05): 端末のメモリ(navigator.deviceMemory)が 4GB 以下なら、技の演出とモンサクの新しい試合を自動で今までの形にする。教えてくれない端末は新しい形・自分で選んだ人は優先・保存の項目は増やさない。ジンくん3(#10651 の上に別の PR)とエンシュツくん6(a0dc724a の上)に、できるかを聞いている。できれば 24:00 まで、難しければ公開の後 / 新しい試合の技を入れるか
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: 公開の約30分前のモンサク β4 の SQL・公開の後の assistant-chat の配り直し
 
 **会話**: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリくん7 session_0113GBaD58A6Q2voDbKYksJ4 / マトメくん session_0113GBaFDmcv4uhGHobMz5nF / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / ソダテくん5 session_0113GBaEQ9gVXtisA3MDGENA / シラセくん4 session_0113GBaD9gzvgKVckqMKZiaG / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ギシキくん2 session_0113GBaEsJowt9itAjeKNSeG / タクジョウくん4 session_0113GBaEKqy3wTRKftFA4ict / オンガクくん3 session_0113GBaBSYwwFaLVTBjwJbpe / エンシュツくん6 session_0113GBaAsKCNGPNeujwVy1KR / ジンくん3 session_0113GBaBxXkZBZwAroMNwFvq / ハデヤくん session_0113GBaBQp31S7irC1MQCJ4r / シツライくん3 session_0113GBaB1ruGEob2ftxAXLds / シクミくん3 session_0113GBaE7q9q6oYEY8Lz2uc1 / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ / ハナサキくん session_0113GBaCkxGB8wB2RK3hPizJ。仕事の札は 88番
