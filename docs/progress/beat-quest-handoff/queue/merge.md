@@ -219,6 +219,7 @@
 | webkit-sweep-1224 | アイフォくん | claude/webkit-sweep-fix-1224 | 98f8d57f3fbc0180def3376e00d229d0df5b121c | 2026-12-24 01:02 | 2026-12-24 01:02 | 準備済み | 未作成 | iPhoneだけの崩れ3つ・今夜の急ぎ(窓口の許可) |
 | r1223-179 | シラセくん5 | claude/news-unread-marks-20261224 | ac69032ba78b5ba7a1364b643e1b7607705b2ada | 2026-12-24 06:58 | 2026-12-24 07:37 | マージ済み | [#10682](https://github.com/aknkakykhk-maker/monhero/pull/10682) | マージ済み main 3c9a11017edb94089b504dd369f1dd58cb2adda4 |
 | r1223-192 | シラセくん5 | claude/door-no-slab-20261224 | 810256c177ef9ed80bf386485f09c86de5f17ce0 | 2026-12-24 07:40 | 2026-12-24 07:42 | 処理中 | [#10684](https://github.com/aknkakykhk-maker/monhero/pull/10684) | スタート画面の板なし。写真・文・WebKit OK 済み【急ぎ・窓口の許可で先に進める】 |
+| r1223-189 | ヘヤくん4 | claude/home-talk-mark-1224 | 4d340364605eb05d8a658ece64e7ee77b736a485 | 2026-12-24 07:47 | 2026-12-24 07:47 | 準備済み | 未作成 | ホームの会話の印と助手ライフの赤い点。マージ前にミハリの確認と写真のOKが要る |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
