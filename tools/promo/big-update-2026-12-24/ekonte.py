@@ -49,7 +49,7 @@ def build(bout):
         shot(v(59, at), 'dp/' + k, .36, tr=('up', 'slash', 'slashr')[i], trd=.22, zoom=(1.42, 1.48), c=(.5, .39)); shot(v(59, at + big), 'dp/' + k, .36 + big * BEAT, zoom=(1.09, 1.09), c=(.5, .455), punch=.12)
     text(v(59) + .2, 6 * BAR - .3, 'dye', 60, 'wipe')
     shot(v(65), 'ex/soul', 1.12, tr='flash', trd=.4); text(v(65) + .4, 2.9, 'temple', 1500, 'fade')
-    for i, (at, d) in enumerate(((0, 'sorashido'), (3, 'dra'), (6, 'mua'))): shot(v(69, at), 'rm/' + d, .4, tr=('down', 'left', 'dissolve')[i], **F)
+    for i, (at, d) in enumerate(((0, 'sorashido'), (3, 'dra'), (6, 'kyuko'))): shot(v(69, at), 'rm/' + d, .4, tr=('down', 'left', 'dissolve')[i], **F)
     text(v(69) + .15, 10 * BEAT - .2, 'room', 66, 'rise')
     shot(v(71, 2), 'cd/vs', .42, tr='slash', **F); text(v(71, 2) + .12, 7 * BEAT - .15, 'card', 66, 'stamp'); shot(v(73, 1), 'cd/pack', 5.55, speed=1.06, tr='zoomin', trd=.3)
     # モンヒロビート(横画面)。主題曲そのものの演奏。動画の曲と、演奏の曲の位置を合わせる
