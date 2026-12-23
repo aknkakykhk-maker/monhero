@@ -2117,9 +2117,9 @@ function BattleScreen({
                 glow:trait.kind==='cookie'&&count>=SWEET_STACK_MAX?'mh-cookie-full':''});
             });
             // 花開く意志(フロリエル)。花の数と、味方全員に効いている支援。0輪のときは出さない
-            if(florielSupport&&florielSupport.flowers>0) chip('floriel',<Sparkles size={9}/>,'花',
-              `🌸${florielSupport.flowers}/${FLORIEL_FLOWER_MAX} ${florielSupportText(florielSupport.flowers)}`,'text-sky-200 border-sky-300/50',
-              {short:`🌸${florielSupport.flowers}/${FLORIEL_FLOWER_MAX}`,owner:florielSupport.slot,count:florielSupport.flowers});
+            if(florielSupport&&florielSupport.flowers>0) chip('floriel',<i aria-hidden="true" className="not-italic">🌸</i>,'花',
+              `${florielSupport.flowers}/${FLORIEL_FLOWER_MAX} ${florielSupportText(florielSupport.flowers)}`,'text-sky-200 border-sky-300/50',
+              {short:`${florielSupport.flowers}/${FLORIEL_FLOWER_MAX}`,owner:florielSupport.slot,count:florielSupport.flowers});
             // メロディ・ボゥの旋律(クロミーの固有技)で積んだ与ダメ。使った子の枠ごと。ランが終わるまで残る
             Object.entries(bowStackView||{}).forEach(([key,n])=>{
               const c=Math.max(0,Math.floor(Number(n)||0));

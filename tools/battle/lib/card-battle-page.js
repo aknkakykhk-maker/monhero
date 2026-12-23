@@ -4,7 +4,8 @@
 const { serve, loadPlaywright } = require('./tactics-battle-page');
 
 // viewport … 画面の大きさ(縦持ち 390x844 / 横持ち 844x390)。storage … 最初から入れておく保存値
-async function openCardBattle({ root, port, storage = {}, viewport = { width: 390, height: 844 } } = {}) {
+// hero … 勇者モンにする子の名前
+async function openCardBattle({ root, port, storage = {}, hero = 'スエゾー', viewport = { width: 390, height: 844 } } = {}) {
   const playwright = loadPlaywright();
   if (!playwright) return { skip: 'playwright が入っていないので確かめられません' };
   const server = await serve(root, port);
@@ -55,7 +56,7 @@ async function openCardBattle({ root, port, storage = {}, viewport = { width: 39
     await page.waitForTimeout(1300);
     await clickMatching('この難易度で挑戦');
     await page.waitForTimeout(1500);
-    await page.evaluate(() => { [...document.querySelectorAll('article,button')].find((x) => /スエゾー/.test(x.textContent))?.click(); });
+    await page.evaluate((name) => { [...document.querySelectorAll('article,button')].find((x) => x.textContent.includes(name))?.click(); }, hero);
     await page.waitForTimeout(900);
     await clickMatching('勇者モンに選ぶ');
     await page.waitForTimeout(900);
