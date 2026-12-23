@@ -1285,7 +1285,7 @@ const msaStepMs = (e, team, reduce, log, sf = 1, motionKindOf = msaMotionKind) =
     const f = Number(sf) || 1; const m = (team && team.members && team.members[e.i]) || {}; const fx = msaFxOf(log, e, reduce, f); const mm = msaMotionMs(motionKindOf(m.species, msaTechInfo(log, e)));
     // ×4(早送り): 技の動きの終わりを待たず、当たって数字が見えたらすぐ次へ(main の 1.3倍以内。窓口 2026-11-13)
     const real = f <= MSA_FAST_F ? fx.pre + mm.hit + (e.hit ? 90 : 60) + (fx.fin ? 150 : 0)
-      : fx.pre + Math.max((mm.ms + 300) * Math.max(f, 0.6), mm.hit + (e.hit ? MSA_AFTER_HIT : MSA_AFTER_MISS) * f) + fx.stop + (fx.fin ? 450 * f : 0);
+      : fx.pre + Math.max((mm.ms + 300) * Math.max(f, 0.6), mm.hit + (e.hit ? MSA_AFTER_HIT : MSA_AFTER_MISS) * f) + fx.stop + (fx.fin ? 450 * f : 0) + msxFxAfterOf(e) * f; // msxFxAfterOf = 新しい演出の、余韻の長い大技だけ
     return real / f;
   }
   if (e.ev === 'charge' && e.why === 'sulk') return 1700; // 意味不明な行動の番は読める長さ見せる

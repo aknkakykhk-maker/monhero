@@ -475,7 +475,8 @@ function PlayerRankRow({ kind = 'beat', place = null, icon = null, name = '', ra
 //   fetchTop() → [{ breederId, name, icon, profileFrame, rank, xp }] | null(表がまだ無い)
 //   fetchMine() → { …同じ, place } | null
 // renderIcon(entry) は行のアイコン(全国ランキングと同じ rankingBreederIcon)。reloadKey が変わると読み直す
-function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null, selfBreederId = '', selfXp = 0, reloadKey = 0 }) {
+// onPlay … 新しい見た目のビートランクで、だれも載っていない時に出す「ソロライブへ」
+function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null, selfBreederId = '', selfXp = 0, reloadKey = 0, onPlay = null }) {
   const [board, setBoard] = React.useState({ status: 'loading', top: [], mine: null });
   const [retry, setRetry] = React.useState(0);
   React.useEffect(() => {
@@ -494,6 +495,10 @@ function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null
   const label = playerRankKind(kind).label;
   const iconOf = (e) => (renderIcon ? renderIcon({ icon: e.icon, profileFrame: e.profileFrame, userName: e.name, breederId: e.breederId }) : null);
   if (board.status === 'loading') return <p data-player-rank-board="loading" className="px-3 py-6 text-center text-xs font-black text-slate-400">読み込んでいます…</p>;
+  const rfb = kind === 'beat' && homeRefreshOn();
+  if (board.status === 'closed' && rfb) return <RefreshBeatEmpty data-player-rank-board="closed" mon="golem" dim title={`${label}のランキングは準備中です`} note="もうしばらくお待ちください"/>;
+  if (board.status === 'error' && rfb) return <RefreshBeatEmpty data-player-rank-board="error" mon="suezo" dim title="読み込めませんでした" note="電波の良い場所でお試しください" act="もう1度読み込む" onAct={() => setRetry((n) => n + 1)}/>;
+  if (board.status === 'ready' && rfb && board.top.length === 0) return <RefreshBeatEmpty data-player-rank-board="empty" mon="pixie" title="まだだれも載っていません" note="曲を遊ぶと、ここに載ります" act="ソロライブへ" onAct={onPlay}/>;
   if (board.status === 'closed') return <p data-player-rank-board="closed" className="px-3 py-6 text-center text-xs font-black text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(`${label}のランキングは準備中です。`)}</p>;
   if (board.status === 'error') return (
     <div data-player-rank-board="error" className="px-3 py-6 text-center text-xs font-black text-rose-300" style={JA_WRAP_STYLE}>
@@ -648,6 +653,8 @@ function PlayerRankUpFx({ kind = 'beat', from = 1, to = 1, gains = [], onClose =
   // 押すと先へ: 演出中 → 最後の状態 → 閉じる
   const next = () => { if (stage === 'play') setStage('done'); else if (onClose) onClose(); };
   const k = playerRankKind(kind);
+  // 新しい見た目(公開の印の内側)のビートランクは、円盤石の舞台で見せる。時刻・音・押した時の進み方は、この部品のまま
+  if (kind === 'beat' && homeRefreshOn()) return refreshBeatRankUp({ stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label: k.label });
   const shield = (rank, cls = '') => (
     <span className={`mh-prb mh-prfx-big mh-prb-t${playerRankTier(rank).t} ${cls}`}>
       <span className="mh-prb-shield"><span className="mh-prb-gloss"/><b className={`mh-prb-num${String(rank).length >= 3 ? ' mh-prb-w3' : ''}`}><span className="mh-prb-digits">{rank}</span></b></span>
