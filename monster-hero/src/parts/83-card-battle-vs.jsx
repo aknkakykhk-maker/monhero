@@ -43,8 +43,8 @@ const CARD_VS_LINES = Object.freeze({
   kiki: {
     easy: { e: 'happy', t: 'のんびりいきまつね。大技はちょっとだけ♪' },
     normal: { e: 'happy', t: 'じっくりためて、大きいのを当てまつ！' },
-    hard: { e: 'excited', t: 'ガッツ、たっぷりためてきまちた。どっかんいきまつよ(˘ω˘)9' },
-    expert: { e: 'excited', t: '全部の弾から大技を集めまちた。覚悟してくだちゃい！' },
+    hard: { e: 'excited', t: 'ガッツ、たっぷりためてきました。どっかんいきまつよ(˘ω˘)9' },
+    expert: { e: 'excited', t: '全部の弾から大技を集めました。覚悟してください！' },
     master: { e: 'wink', t: 'いちばん強いききで、《お相手》しまつね。' },
   },
   kyuko: {
@@ -220,12 +220,15 @@ const CardVsArt = ({ src, alt, aspect, spread = 1, className = '', style = {}, k
     return kira ? <div className="relative w-full" style={{ isolation: 'isolate', ...style }} {...rest}><span data-card-kira={kira} className={`${cardKiraRimClass(kira)} block`}>{img}</span></div> : img;
   }
   const [x0, y0, x1, y1, a] = box;
-  const fw = Math.max(0.01, x1 - x0), fh = Math.max(0.01, y1 - y0);
+  // 体の真ん中が絵の真ん中に無い子は、体の真ん中を枠の真ん中へ(15 の monsterArtAxisOf)。幅は体の真ん中から長いほうの2倍で見る
+  const axis = typeof monsterArtAxisOf === 'function' ? monsterArtAxisOf(src) : null;
+  const mid = axis === null ? (x0 + x1) / 2 : axis;
+  const fw = Math.max(0.01, axis === null ? x1 - x0 : 2 * Math.max(axis - x0, x1 - axis)), fh = Math.max(0.01, y1 - y0);
   const ca = (fw * a) / fh; // 中身の 横÷縦
   // 絵の幅(枠の幅に対する%): 横長の中身は幅で、それ以外は高さで合わせる
   const wP = ca >= aspect * spread ? (100 * spread) / fw : (100 * a) / (fh * aspect);
   const hP = (wP * aspect) / a; // 絵の高さ(枠の高さに対する%)
-  const pos = { width: `${wP}%`, height: `${hP}%`, left: `${50 - refreshCardArtMid(src, x0, x1) * wP}%`, top: `${100 - y1 * hP}%` };
+  const pos = { width: `${wP}%`, height: `${hP}%`, left: `${50 - mid * wP}%`, top: `${100 - y1 * hP}%` };
   return (
     <div className="relative w-full" style={{ aspectRatio: `${aspect}`, ...(kira ? { isolation: 'isolate' } : null), ...style }} {...rest}>
       {kira && <CardKiraAura kind={kira} src={src} layer="back" style={pos}/>}

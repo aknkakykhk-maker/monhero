@@ -583,8 +583,6 @@ const refreshCardHitSe = (db, hits, { no = null, kind = '', at = 0, last = false
   }
   names.forEach((t, n) => se(`cb-${n}`, t));
 };
-// カードの場と VS の立ち絵の、横の真ん中。新しい見た目では体の真ん中(表に無い絵は、今までどおり中身の四角の真ん中)
-const refreshCardArtMid = (src, x0, x1) => { const axis = homeRefreshOn() ? monsterArtAxisOf(src) : null; return axis === null ? (x0 + x1) / 2 : axis; };
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
 // 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)
 const RefreshCardBoardScene = ({ wide }) => {

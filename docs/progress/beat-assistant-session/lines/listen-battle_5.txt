@@ -1,5 +1,5 @@
 listen:battle_5 | mua excited 3:12からいちばん強いの来るぢゃん！ そこから最後までアガりっぱなし♪
-listen:battle_5 | kiki normal 最初の19秒は静かで、音が少しずつ入ってくる所がきれいです♪
+listen:battle_5 | kiki normal 最初の19秒は静かで、音が少しずつ入ってくる所がきれいでつ♪
 listen:battle_5 | momosuke excited 1:04も2:53も強め！ 何度も盛り上がるの、ももは大好き♡
 listen:battle_5 | dra normal 4分12秒の長い戦いだな。BPM170で一気に駆け抜けるぞ
 listen:battle_5 | atsu happy 4:00までいちばん強いまま押して、4:06で静かに締めるのいいよね笑

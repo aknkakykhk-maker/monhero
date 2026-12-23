@@ -323,7 +323,7 @@ const AMBB_CSS = `
 .ambb-op-mons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
 .ambb-op-mons>div{text-align:center;animation:ambbPop .4s cubic-bezier(.2,1.6,.4,1) both;min-width:0}
 .ambb-op-mons img{display:block;width:100%;height:64px;object-fit:contain;filter:drop-shadow(0 4px 6px #0008)}
-.ambb-op-side.A .ambb-op-mons img{transform:scaleX(-1)}
+.ambb-op-side.A .ambb-op-mons img{transform:scaleX(-1);--mh-art-flip:-1}
 .ambb-op-mons em{display:block;font-style:normal;font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ambb-op-mons i{display:block;font-style:normal;font-size:9.5px;color:#a5b4fc}
 .ambb-op-say{margin:6px 0 0;font-size:12px;line-height:1.45;color:#fff;background:#ffffff14;border-radius:10px;padding:5px 8px;animation:ambbFade .4s 1s both}
@@ -421,7 +421,7 @@ function AmbbOpening({ teams, title, sub, plan, nameA, nameB, quick, onGo }) {
       <div className={`ambb-op-side ${sd}`}>
         <div className="ambb-op-who"><img src={ambbFace(aid, 'normal')} alt=""/><div><b>{sd === 'A' ? nameA : nameB}</b>{sd === 'A' && plan ? <small>作戦: {plan}</small> : <small>{t.members.length}体</small>}</div></div>
         <div className="ambb-op-mons">{t.members.map((m, i) => (
-          <div key={i} style={{ animationDelay: `${(sd === 'B' ? 0.25 : 0.65) + i * 0.12}s` }}><img src={ambbMonImg(m.species)} alt=""/><em>{m.name}</em><i>{i === 0 ? '先頭' : `${i + 1}番手`}</i></div>
+          <div key={i} style={{ animationDelay: `${(sd === 'B' ? 0.25 : 0.65) + i * 0.12}s` }}><img src={ambbMonImg(m.species)} style={monsterArtStyle(ambbMonImg(m.species))} alt=""/><em>{m.name}</em><i>{i === 0 ? '先頭' : `${i + 1}番手`}</i></div>
         ))}</div>
         <p className="ambb-op-say">{ambbTalk(aid, 'in')}</p>
       </div>
@@ -684,7 +684,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
   const benchOf = (side, fr) => {
     const t = side === 'A' ? battle.teamA : battle.teamB; const ms = (t && t.members) || []; if (ms.length < 2) return null;
     return <span className="ambw-bench" data-ambb-bench={side}>{ms.map((m, j) => (j === fr.act[side] ? null : (
-      <span key={j} className={`ambw-bn ${fr.hp[side][j] <= 0 ? 'dead' : ''}`}><img src={(ALL_PLAYER_MONSTERS[m.species] || {}).imgUrl} alt=""/><i style={{ width: `${Math.max(0, Math.round(fr.hp[side][j] / ((battle.maxHp[side] || [])[j] || 1) * 100))}%` }}/></span>
+      <span key={j} className={`ambw-bn ${fr.hp[side][j] <= 0 ? 'dead' : ''}`}><img src={(ALL_PLAYER_MONSTERS[m.species] || {}).imgUrl} style={monsterArtStyle((ALL_PLAYER_MONSTERS[m.species] || {}).imgUrl)} alt=""/><i style={{ width: `${Math.max(0, Math.round(fr.hp[side][j] / ((battle.maxHp[side] || [])[j] || 1) * 100))}%` }}/></span>
     )))}</span>;
   };
   // 技名は各列・手番の帯・一覧で調整済み。親から同じ札を再計測しない。
@@ -748,7 +748,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
               return (
                 <button key={k} data-ambb-mon={k} className={`ambb-mon ${at >= 0 ? 'on' : ''}`} onClick={() => toggleOrder(k)}>
                   {at >= 0 && <i>{at + 1}</i>}
-                  <img src={ALL_PLAYER_MONSTERS[u.row.monster].imgUrl} alt=""/>
+                  <img src={ALL_PLAYER_MONSTERS[u.row.monster].imgUrl} style={monsterArtStyle(ALL_PLAYER_MONSTERS[u.row.monster].imgUrl)} alt=""/>
                   <b>{u.row.nick || ALL_PLAYER_MONSTERS[u.row.monster].name}</b>
                   <small>Lv{(u.entry && u.entry.lv) || 1}・{u.total}</small>
                 </button>
@@ -765,7 +765,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
           <div className="ambw-card">
             <div className="ambw-small">{me.name}が選んだ {size} 体(この順に出ます)</div>
             <div className="ambb-mons" style={{ marginTop: 6 }}>{chosen.map((u, j) => (
-              <div key={ambbRowKey(u.row)} className="ambb-mon on"><i>{j + 1}</i><img src={ALL_PLAYER_MONSTERS[u.row.monster].imgUrl} alt=""/><b>{u.row.nick || ALL_PLAYER_MONSTERS[u.row.monster].name}</b><small>Lv{(u.entry && u.entry.lv) || 1}</small></div>
+              <div key={ambbRowKey(u.row)} className="ambb-mon on"><i>{j + 1}</i><img src={ALL_PLAYER_MONSTERS[u.row.monster].imgUrl} style={monsterArtStyle(ALL_PLAYER_MONSTERS[u.row.monster].imgUrl)} alt=""/><b>{u.row.nick || ALL_PLAYER_MONSTERS[u.row.monster].name}</b><small>Lv{(u.entry && u.entry.lv) || 1}</small></div>
             ))}</div>
           </div>
         )}
@@ -864,7 +864,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
               <div className="ambw-res"><b>{draw ? '引き分け' : won ? `${me.name} の勝ち!` : `${foeName} の勝ち`}</b><span>{battle.r.rounds} ラウンド・{battle.r.reason === 'judge' ? '判定' : '全滅で決着'}</span></div>
               {mvpM && (
                 <div className="ambb-mvp" data-ambb-mvp>
-                  <img src={ambbMonImg(mvpM.species)} alt=""/>
+                  <img src={ambbMonImg(mvpM.species)} style={monsterArtStyle(ambbMonImg(mvpM.species))} alt=""/>
                   <div style={{ minWidth: 0 }}><span className="ambb-mvp-badge">MVP</span><b>{mvpM.name}</b><small>与えたダメージ {stars[mvp].dmg}・たおした数 {stars[mvp].ko}・命中 {stars[mvp].hit}/{stars[mvp].n}</small></div>
                 </div>
               )}
@@ -874,7 +874,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
               <div className="ambw-small">マスモンごとの活躍</div>
               {battle.teamA.members.map((m, i) => (
                 <div key={i} className={`ambb-star ${i === mvp ? 'mvp' : ''}`}>
-                  <img src={ambbMonImg(m.species)} alt=""/>
+                  <img src={ambbMonImg(m.species)} style={monsterArtStyle(ambbMonImg(m.species))} alt=""/>
                   <div style={{ minWidth: 0 }}><b>{m.name}</b><div className="ambw-small">命中 {stars[i].hit}/{stars[i].n}{stars[i].crit ? `・会心 ${stars[i].crit}` : ''}・たおした数 {stars[i].ko}</div></div>
                   <em>{stars[i].dmg}<small>ダメージ</small></em>
                 </div>
@@ -903,7 +903,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
               <div className="ambw-small">関わって伸びた分(見に来た・自分で決めた・相談・M/B管理)</div>
               {gains.map(({ u, g }) => (
                 <div key={ambbRowKey(u.row)} className="ambb-gain">
-                  <img src={ALL_PLAYER_MONSTERS[u.row.monster].imgUrl} alt=""/>
+                  <img src={ALL_PLAYER_MONSTERS[u.row.monster].imgUrl} style={monsterArtStyle(ALL_PLAYER_MONSTERS[u.row.monster].imgUrl)} alt=""/>
                   <div style={{ flex: 1, minWidth: 0 }}><b style={{ color: '#fff' }}>{u.row.nick || ALL_PLAYER_MONSTERS[u.row.monster].name}</b>
                     <div className="ambw-small">{g.total ? Object.keys(AMBB_CARE_JP).filter(k => g[k]).map(k => `${AMBB_CARE_JP[k]} +${g[k]}`).join('・') : 'まだありません。様子を見に行くと伸びます'}</div></div>
                   <b>+{g.total || 0}</b>
@@ -1079,9 +1079,9 @@ function AmbbCompare({ engine, catalog, mine, foes, meName, foeName }) {
       <div className="ambw-small" style={{ textAlign: 'center' }}>試合前の比べっこ</div>
       {n > 1 && <div className="ambb-tabs" style={{ marginTop: 6 }}>{Array.from({ length: n }, (_, j) => <button key={j} data-ambb-cmp-pair={j} className={j === i ? 'on' : ''} onClick={() => setAt(j)}>{j + 1}番手</button>)}</div>}
       <div className="ambb-cmp-head" style={{ marginTop: 6 }}>
-        <div><img className="ambw-flip" src={img(ua)} alt=""/><span style={{ minWidth: 0 }}><b>{nm(a)}</b><small>{meName}・Lv{ua.lv || 1}</small></span></div>
+        <div><img className="ambw-flip" src={img(ua)} style={monsterArtStyle(img(ua))} alt=""/><span style={{ minWidth: 0 }}><b>{nm(a)}</b><small>{meName}・Lv{ua.lv || 1}</small></span></div>
         <em>VS</em>
-        <div><img src={img(ub)} alt=""/><span style={{ minWidth: 0 }}><b>{nm(b)}</b><small>{foeName}・Lv{ub.lv || 1}</small></span></div>
+        <div><img src={img(ub)} style={monsterArtStyle(img(ub))} alt=""/><span style={{ minWidth: 0 }}><b>{nm(b)}</b><small>{foeName}・Lv{ub.lv || 1}</small></span></div>
       </div>
       <div className="ambb-cmp-sec">能力</div>
       {keys.map(k => row(AMBW_STAT_JP[k] || k, sv(ua, k), sv(ub, k), sv(ua, k) / top, sv(ub, k) / top, sv(ua, k), sv(ub, k), k))}
@@ -1160,7 +1160,7 @@ function AmbbFriendPanel({ me, meId, units, size, plan, swap, tactics, reg, pres
     (async () => {
       let r = null;
       try { r = await masmonPvpFriends(); } catch (_) { r = { ok: false, reason: 'network', friends: [], remaining: 0 }; }
-      if (alive) setData({ loading: false, friends: (r && r.friends) || [], remaining: (r && r.remaining) || 0, reason: r && !r.ok ? r.reason : '' });
+      if (alive) setData({ loading: false, friends: (r && r.friends) || [], remaining: r && Number.isFinite(r.remaining) ? r.remaining : null, reason: r && !r.ok ? r.reason : '' });
     })();
     return () => { alive = false; };
   }, []);
@@ -1202,10 +1202,10 @@ function AmbbFriendPanel({ me, meId, units, size, plan, swap, tactics, reg, pres
         {preset && !hit && !data.loading && !data.reason && pickF === preset && opts.length > 0 ? <p className="ambw-small" data-ambb-preset-none style={{ marginTop: 6 }}><span style={{ whiteSpace: 'nowrap' }}>この助手はまだ編成を登録していません。</span> <span style={{ whiteSpace: 'nowrap' }}>ほかの相手を選べます。</span></p> : null}
         <div className="ambw-small" style={{ marginTop: 10 }}>ランキングの区分</div>
         <div className="ambb-tabs">{AMBB_KINDS.map(k => <button key={k.id} data-ambb-kind={k.id} className={kind === k.id ? 'on' : ''} onClick={() => setKind(k.id)}>{k.label}<small>{k.note}</small></button>)}</div>
-        <p className="ambw-small" style={{ marginTop: 6 }}><span style={{ whiteSpace: 'nowrap' }}>ランキングに数えるのは 3対3 だけです。</span>{!data.loading && !data.reason ? <> <span style={{ whiteSpace: 'nowrap' }}>{`今日あと ${data.remaining} 回 挑めます。`}</span></> : ''}</p>
+        <p className="ambw-small" style={{ marginTop: 6 }}><span style={{ whiteSpace: 'nowrap' }}>ランキングに数えるのは 3対3 だけです。</span>{!data.loading && !data.reason && Number.isFinite(data.remaining) ? <> <span style={{ whiteSpace: 'nowrap' }}>{`今日あと ${data.remaining} 回 挑めます。`}</span></> : ''}</p>
       </div>
       <div className="ambw-ctl">
-        <button className="ambw-btn" data-ambb-challenge disabled={!cur || !!busy || (!data.loading && data.remaining <= 0)} onClick={doChallenge}>{busy === 'go' ? '対戦しています…' : '⚔ 挑む'}</button>
+        <button className="ambw-btn" data-ambb-challenge disabled={!cur || !!busy || (!data.loading && Number.isFinite(data.remaining) && data.remaining <= 0)} onClick={doChallenge}>{busy === 'go' ? '対戦しています…' : '⚔ 挑む'}</button>
         <button className="ambw-btn2" data-ambb-register disabled={!!busy} onClick={doRegister}>{busy === 'reg' ? '登録しています…' : '📮 この編成を登録'}</button>
       </div>
       <p className="ambw-small" style={{ textAlign: 'center' }}>{msg || (reg ? `${me.name}の編成はフレンドに見えています(挑むときに、いまの育ち方で登録し直します)` : '登録すると、フレンドもあなたの助手に挑めるようになります')}</p>
