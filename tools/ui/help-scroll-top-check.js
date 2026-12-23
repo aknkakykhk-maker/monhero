@@ -62,12 +62,19 @@ const seed = () => {
       // 一覧の高さは、上に出る助手のひとことの長さで少し変わる。行1つ分(52px)までは同じ所とみなす
       check(`${name}: 一覧へ戻ると、開く前に見ていた所に戻る`, Math.abs(r.after - r.at) < 52, `${Math.round(r.at)} → ${Math.round(r.after)}`);
     };
-    await press('モンヒロビート'); await wait(2000); await tidy(); await press('遊びかた'); await wait(900);
-    judge('モンヒロビートの遊びかた', await walk('[data-rhythm-demo-help-scroll]', '[data-rhythm-demo-help-open]', () => page.evaluate(() => document.querySelector('[data-rhythm-demo-help-back]').click())));
-    await page.evaluate(() => document.querySelector('[data-rhythm-demo-help-back]').click()); await wait(700); await press('^戻る|\\|戻る|HOMEへ戻る'); await wait(1500); await tidy();
-    if (!(await press('^設定|\\|設定$'))) { await press('メニュー'); await wait(600); await press('設定'); } await wait(900); if (!(await has('[data-help-scroll]'))) { await press('ヘルプ'); await wait(900); }
-    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-help-scroll] button')].find((x) => /基本ルール/.test(x.innerText)); if (b) b.click(); }); await wait(500);
-    judge('本編のヘルプ', await has('[data-help-scroll]') ? await walk('[data-help-scroll]', '[data-help-topic]', () => page.evaluate(() => document.querySelector('[data-mh-help-back]').click())) : null);
+    // 押して、次の画面の目印が出るまで待つ(決まった秒数で待つと、機械が重い時に間に合わない)。出なければ、案内の窓を閉じてもう1度押す
+    const go = async (act, sel) => { for (let i = 0; i < 12; i++) { await act(); if (await page.waitForSelector(sel, { state: 'attached', timeout: 1500 }).then(() => true, () => false)) return true; await tidy(); } return false; };
+    const click = (sel) => page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); }, sel);
+    // モンヒロビートの遊びかた
+    await go(() => press('モンヒロビート'), '[data-rhythm-mode-options]'); await tidy();
+    const beat = await go(() => press('遊びかた'), '[data-rhythm-demo-help-open]');
+    judge('モンヒロビートの遊びかた', beat ? await walk('[data-rhythm-demo-help-scroll]', '[data-rhythm-demo-help-open]', () => click('[data-rhythm-demo-help-back]')) : null);
+    // ホームへ戻って、設定 → ヘルプ → 基本ルール(前のホームではメニューの中に設定がある)
+    await click('[data-rhythm-demo-help-back]'); await page.waitForSelector('[data-rhythm-mode-options]', { state: 'attached', timeout: 15000 }).catch(() => {});
+    await press('^戻る|\\|戻る|HOMEへ戻る'); for (let i = 0; i < 40 && await has('[data-rhythm-mode-options]'); i++) await wait(250); await wait(400); await tidy();
+    const opened = await go(async () => { if (!(await press('ヘルプ'))) { if (!(await press('^設定|\\|設定$'))) await press('メニュー'); } }, '[data-help-scroll]');
+    if (opened) await go(() => page.evaluate(() => { const b = [...document.querySelectorAll('[data-help-scroll] button')].find((x) => /基本ルール/.test(x.innerText)); if (b) b.click(); }), '[data-help-topic]');
+    judge('本編のヘルプ', opened ? await walk('[data-help-scroll]', '[data-help-topic]', () => click('[data-mh-help-back]')) : null);
     check('実行時エラーが出ない', fatal.length === 0, fatal.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\nNG ${failed}件` : '\nすべてOK'); process.exit(failed ? 1 : 0);

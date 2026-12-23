@@ -3727,12 +3727,13 @@ function MonsterHeroGame() {
   // (2026-12-23 一覧を下へ送ってから開くと、頁の途中から始まっていた)
   const helpListTopRef = useRef({});
   React.useLayoutEffect(() => {
-    const box = showHelp ? document.querySelector('[data-help-scroll]') : null; if (!box) return undefined;
+    if (!showHelp) { helpListTopRef.current = {}; return undefined; } // 閉じたら忘れる(次に開いた時は、いつもどおり分類の一覧の頭から)
+    const box = document.querySelector('[data-help-scroll]'); if (!box) return undefined;
     const key = helpCatId || ''; box.scrollTop = helpTopicId ? 0 : (helpListTopRef.current[key] || 0); if (helpTopicId) return undefined;
     const keep = () => { helpListTopRef.current[key] = box.scrollTop; };
     box.addEventListener('scroll', keep, { passive: true }); return () => box.removeEventListener('scroll', keep);
   }, [showHelp, helpCatId, helpTopicId]);
-  const openHelp = () => { helpListTopRef.current = {}; setHelpCatId(null); setHelpTopicId(null); setShowHelp(true); };
+  const openHelp = () => { setHelpCatId(null); setHelpTopicId(null); setShowHelp(true); };
   // トレーニングで選んだ項目。選んだ順のオプションid配列で、同じidを2つ入れてよい。
   // 決定するまでは何も反映せず、「選び直す」でいつでも空に戻せる
   const [trainingPicks, setTrainingPicks] = useState([]);
@@ -27588,7 +27589,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {/* PC など広い画面では札と吹き出しが横いっぱいに伸び、題名と「›」が離れていた(API 総点検③)。中身の幅を48remで止める */}
-          <div data-help-scroll className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'}}>
+          <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" data-help-scroll style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'}}>
             {!cat&&(
               <div className="space-y-3">
                 {tt&&(
