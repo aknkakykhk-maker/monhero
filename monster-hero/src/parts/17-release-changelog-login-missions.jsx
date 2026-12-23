@@ -32,7 +32,7 @@ const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
 const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の強化(24-battle-fx-boost-gl.jsx・台帳 r1222-007)。ぽっけの絵の部品を重ねた、炎・雷・フロリエルの変身と技など。
 //   false のあいだは今までの演出のまま(本番は変わらない)。まとまりごとに社長が動画を見て OK を出してから true にする
-const BATTLE_FX_BOOST_PUBLIC_RELEASE = false;
+const BATTLE_FX_BOOST_PUBLIC_RELEASE = true;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
 //   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
@@ -122,7 +122,7 @@ const RHYTHM_GRAND_OPEN_TEASER_RELEASE = true;
 const QUICK_RUN_ANYWHERE_RELEASE = true;
 // 新しいホームと全部の画面(大型アップデート)。真にすると全員に出る。使う所は 21-home-refresh-nav.jsx の homeRefreshOn。
 //   前は 21 に置いていたが、ヘルプの一覧を作る時にまだ読めず、印を入れても新しいヘルプが出なかった(2026-12-23 help-live-flags-check)
-const HOME_REFRESH_PUBLIC_RELEASE = false;
+const HOME_REFRESH_PUBLIC_RELEASE = true;
 // ★tacticsBattle は「β公開のあいだも開く枠」。ヘルプは、β版で遊べる人にも要る
 //   (tactics は本公開だけ。両方を1つのフラグにすると、本公開前の告知まで出てしまう)
 // ★rhythmHell … 難易度 HELL(空中のノーツ SKY TAP・SKY SLIDE)。社長の OK まで偽(HISTORY 10/11 02:05「HELL はデバッグで色々見てから」)。
@@ -133,9 +133,9 @@ const HOME_REFRESH_PUBLIC_RELEASE = false;
 // 叩いた時の光(RHYTHM_LIGHT_RELEASE)と、サビ・曲の終わり(RHYTHM_SCENE_LIGHT_RELEASE)の新しい見せ方。社長の合図まで偽。真にすると全員に出て、ヘルプの説明も一緒に入れ替わる
 // ★使うのは 30-rhythm-light-pen.jsx だが、ヘルプの一覧は RELEASE_FLAGS を読み込みの時に1回だけ見るので、RELEASE_FLAGS より前のここに置く
 // 演奏中の表示「刃」(30-rhythm-hud-look.jsx)。真にすると、ヘルプ・設定の説明・タップ音の「スパーク」「ポップ」も一緒に出る
-const RHYTHM_HUD_LOOK_RELEASE = false;
-const RHYTHM_LIGHT_RELEASE = false;
-const RHYTHM_SCENE_LIGHT_RELEASE = false;
+const RHYTHM_HUD_LOOK_RELEASE = true;
+const RHYTHM_LIGHT_RELEASE = true;
+const RHYTHM_SCENE_LIGHT_RELEASE = true;
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
   // ★rhythmSingularity … 難易度 SINGULARITY(HELL と同じ譜面を、激しく動く視点で遊ぶ段・2026-12-22)。印の本体は data/rhythm-mode.js の RHYTHM_SINGULARITY_RELEASE(社長の合図まで偽)。
@@ -282,11 +282,11 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンサクの描画の質(56-monsuc-polish.jsx・2026-12-22)。並びはそのままで、炎・光・影・枠と、横・背の低い縦の切れを直す。真にするのは社長の OK のあと
   monsucTrainPolish: false,
   // モンサクの1ターンの送りを軽くする(56-monsuc-flow.jsx・2026-12-22)。真にするのは社長の OK のあと
-  monsucBeta4: false, // モンサクの大型アップデート(新しい見た目・ライバルとお願い・β4・新しい助手)をまとめて入れる印。下の monsuc* は、これが入なら入。
+  monsucBeta4: true, // モンサクの大型アップデート(新しい見た目・ライバルとお願い・β4・新しい助手)をまとめて入れる印。下の monsuc* は、これが入なら入。
   // 真にすると monsucRivalOne・monsucWish が偽でもライバルとお願い(保存・能力ポイント)が入るので、真にする PR もマージの前にミハリの確認が要る
   monsucTurnFlow: false,
   // モンサクの試合の新しい画面・会場・動き(56-monsuc-boutview.jsx・2026-12-23 社長「この形で進める」「この形で広げる」)。monsucBeta4 には入れない(間に合わなければ後から出す・社長)。真にするのは、重さが今以下になり、社長が通しで見たあと
-  monsucBoutNew: false,
+  monsucBoutNew: true,
   monsucKit: false, // 立体から描き出した素材(メイン画面の見本・56-monsuc-kit.jsx)。'a' | 'b'
   // モンサクの「この育成のライバル」を1人に決める・「助手からのお願い」(56-monsuc-rivalwish.jsx・2026-12-22 社長の決め)。真にすると、そのあと始めた育成から効く。ランキングに関わるので、真にする前にミハリの確認が要る
   monsucRivalOne: false,
