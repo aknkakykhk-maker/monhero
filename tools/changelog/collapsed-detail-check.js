@@ -11,6 +11,7 @@
 //   ④ もう一度押すと閉じる
 //   ⑤ 見出し(b)と種類の札は折りたたんでいても出ている(他の検査もここを見る)
 // 新しいお知らせの画面(公開の印 homeRefresh)は article と種類の札を使わないので、項目は [data-news-id]、札は「どの遊びの話か」の字で同じ事を見る
+const { reachNews } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8953;
 let failed=0;
@@ -31,8 +32,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     browser=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
-    await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
-    await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
+    await reachNews(page, { timeout: 40000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
     await page.waitForTimeout(800);
     const opened=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));if(!b)return false;b.click();return true;});
     ok('更新履歴を開ける',opened);
