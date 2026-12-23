@@ -210,7 +210,7 @@ node tools/run-checks.js --refresh-known-fail --from <結果.json>  # main で -
 ```
 node tools/browser/visual-compare-check.js            主な画面を main と今の枝で撮って比べる(約6分・4つ同時)
 node tools/browser/visual-compare-check.js --intended "<理由>"   止め絵を見て、意図した違いとして控える
-node tools/browser/visual-compare-check.js --part yoko   大きさ1つだけ(tate・yoko・pc・rot。CI は自動でこの4つに分け、全部回す)
+node tools/browser/visual-compare-check.js --part yoko-1 大きさ1つの半分(tate・yoko・pc は -1 と -2・rot はそのまま。CI は自動でこの7つに分け、全部回す)
 node tools/browser/visual-compare-check.js --self     両方とも今の枝で撮る(違い0件になるかの確かめ)
 ```
 
