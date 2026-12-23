@@ -21,9 +21,9 @@ const RHYTHM_HUD_LOOK_MILESTONE_MS=820;
 const rhythmHudLookMilestone=root=>{const r=RHYTHM_VIEW_ROTATION.rectOf(root),k=r.width<360?1:r.height<700?1.06:1.1;return [{transform:'scale(1)'},{transform:`scale(${k})`,offset:.14},{transform:`scale(${(1+(k-1)*.75).toFixed(3)})`,offset:.6},{transform:'scale(1)'}];};
 // 曲の残りがこれだけになったら、時間を強く見せる
 const RHYTHM_HUD_LOOK_LAST_MS=15000;
-// ランクの色(RHYTHM_RANK_COLORS の Tailwind の色と同じ値)と、難易度の札の色(始まりの幕の色 RHYTHM_SONG_INTRO_DIFFICULTY_COLORS。HELL だけ、暗い地で沈まない赤にする)
+// ランクの色(RHYTHM_RANK_COLORS の Tailwind の色と同じ値)と、難易度の札の色(始まりの幕の色 RHYTHM_SONG_INTRO_DIFFICULTY_COLORS。HELL だけ、暗い地で沈まない赤にする。SINGULARITY は黒い札に金の字)
 const RHYTHM_HUD_LOOK_RANK_HEX=Object.freeze({G:'#94a3b8',F:'#d8b4fe',E:'#67e8f9',D:'#5eead4',C:'#86efac',B:'#f9a8d4',A:'#f87171',S:'#facc15',SS:'#fef08a',M:'#f0abfc',MF:'#fdba74'});
-const RHYTHM_HUD_LOOK_DIFF_HEX=Object.freeze({EASY:'#059669',NORMAL:'#0284c7',HARD:'#d97706',EXPERT:'#e11d48',MASTER:'#a21caf',HELL:'#b3122f'});
+const RHYTHM_HUD_LOOK_DIFF_HEX=Object.freeze({EASY:'#059669',NORMAL:'#0284c7',HARD:'#d97706',EXPERT:'#e11d48',MASTER:'#a21caf',HELL:'#b3122f',SINGULARITY:'#0b0714'});
 // マスモンの足もとの色(枠の順)
 const RHYTHM_HUD_LOOK_MON_COLORS=Object.freeze(['#ff9ecb','#ffd23f','#8fe3ff','#b79bff']);
 
@@ -369,7 +369,7 @@ ${M} [data-rhythm-hud-row2]{position:relative;margin-top:7px${X};max-width:none$
 ${M} [data-rhythm-hud-songline]{position:absolute;left:0;top:calc(100% + 3px);overflow:hidden;height:calc(var(--hl-nl,1)*13px)}
 ${M} [data-hl-song]{display:inline-block;transform-origin:0 0;white-space:nowrap;font-size:11px;font-weight:900;font-style:italic;line-height:13px;letter-spacing:-.01em;word-break:auto-phrase}${M} [data-hl-song]:not([data-free]) i{white-space:nowrap}
 ${M} [data-rhythm-hud-row2]>span:first-child{border-radius:0;box-shadow:none;font-size:11px;font-style:italic;padding:3px 9px 3px 7px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);background:var(--hl-dc,#b3122f);color:#fff}
-${Object.entries(RHYTHM_HUD_LOOK_DIFF_HEX).map(([id,c])=>`${M} [data-hl-diff="${id}"]{--hl-dc:${c}}`).join('')}
+${Object.entries(RHYTHM_HUD_LOOK_DIFF_HEX).map(([id,c])=>`${M} [data-hl-diff="${id}"]{--hl-dc:${c}}`).join('')}${M} [data-hl-diff="SINGULARITY"] [data-rhythm-hud-row2]>span:first-child{color:#fde68a}
 ${M} [data-rhythm-mode-label]{font-size:12px${X};font-style:italic;letter-spacing:0${X}}
 /* ラッキー: 吊り棒そのものが緑のゲージになる。棒の先に pt */
 ${M} [data-rhythm-luck]{position:absolute;z-index:31;left:0;top:calc(var(--hl-rt) - 1px);height:11px;gap:5px;align-items:flex-start}
