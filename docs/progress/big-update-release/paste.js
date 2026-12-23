@@ -14,4 +14,7 @@ body=body.replace(/date: "([^"]+)"/g,(_,d)=>`date: "${fmt(now-(base-jst(d)))}"`)
 const f=path.join(root,'monster-hero/data/changelog.js');let c=fs.readFileSync(f,'utf8');const A='  // ▼ 大型アップデート(2026-12-24)\n',Z='  // ▲ 大型アップデート(2026-12-24)\n',H='const CHANGELOG = [\n';
 if(c.includes(A))c=c.slice(0,c.indexOf(A))+c.slice(c.indexOf(Z)+Z.length);
 if(!c.includes(H))throw Error('CHANGELOG の先頭が見つからない');
-fs.writeFileSync(f,c.replace(H,()=>H+A+body+Z));console.log(`${(body.match(/date: "/g)||[]).length}件を貼った(先頭 ${fmt(now)})`);
+// 「ボタンや育成の音が、新しくなりました」(同じ日に出る)は、公開の時刻に直して、貼った項目のすぐ下へ移す(ミハリくん7 12/23)
+const oldest=Math.min(...[...body.matchAll(/date: "([^"]+)"/g)].map(m=>jst(m[1])));let sound='なし';
+{const t=c.indexOf("title:'ボタンや育成の音が、新しくなりました'");if(t>=0){const a=c.lastIndexOf('\n  {\n',t)+1,b=c.indexOf('\n  },\n',t)+6;const e=c.slice(a,b).replace(/date: "[^"]+"/,`date: "${fmt(oldest-6e4)}"`);c=c.slice(0,a)+c.slice(b);c=c.replace(H,()=>H+e);sound=fmt(oldest-6e4);}}
+fs.writeFileSync(f,c.replace(H,()=>H+A+body+Z));console.log(`${(body.match(/date: "/g)||[]).length}件を貼った(先頭 ${fmt(now)}・ボタンの音 ${sound})`);
