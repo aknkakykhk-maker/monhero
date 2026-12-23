@@ -37,6 +37,8 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 <RewardFxSpecial small="上の1行" big="大きな題" art={<img src="…" alt="…"/>} opens={[{ label: '開いた', name: '名前', color: '#ff9f90', mark: 'fire' }]} onClose={…}/>
 ```
 
+バトルの合間の結果の並びの直し(総点検・写真の OK 待ち。どれも左か上が前): アシストカード [`phase-teach.webp`](phase-teach.webp)・仲間の合流 [`phase-ally.webp`](phase-ally.webp)・成長 [`phase-train.webp`](phase-train.webp)。円盤石の置き場所を円盤と同じ大きさで取り、横の形は左に円盤石・右に中身。見張りは `reward-fx-check.js`
+
 説明文の折れの直し(窓口 OK 2026-12-22): 円盤石を買った時の説明文が「編成/に入れると」で折れる所。左が前・右が後、上が縦390・下が縦320: [`disc-note-wrap.webp`](disc-note-wrap.webp)
 
 ## 音(2026-12-22 社長「全部入れる」・作ったのはオンガクくん)
@@ -55,6 +57,8 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 
 - 「特別」を割れる前にとばすと、音も割れた所へ飛ぶ。割れた後なら続ける。閉じると 0.2秒で小さくして止める
 - 読み込みが遅れた時、「うれしい」「特別」は遅れた分だけ先から鳴らして動きに合わせる。札の音は 1.5秒より遅れたら鳴らさない
+- どの音も「今すぐ鳴らす」(`now: true`)で鳴らす。付けないと 0.1秒遅れる。「特別」は、絵が動き出した瞬間に鳴らす
+- 絵と音の差(3回の真ん中・+ は音が遅い・前 → 後): ギフト 102 → -2 / 買った 96 → 0 / 登録 100 → -3 / 小さいごほうび 96 → 0 / Lvアップ 100 → -1 / 特別の着地 130 → 28・割れる 132 → 30・とばした時 111 → 8ミリ秒。測る道具: `node tools/ui/reward-fx-sync.js`
 - 録って確かめる道具: `node tools/ui/reward-fx-sound.js <出すフォルダ>`
 
 ## 重さ(CPU を4分の1に絞り、押してから5秒間の CPU 時間・本番と交互に2回ずつ・縦390)
@@ -142,3 +146,10 @@ if (typeof rewardFxCard === 'function') rewardFxCard({ title: '受け取りま�
 ## 続きから始める時
 
 [`docs/progress/handoff/dev-reward-fx-2026-12-22.md`](../handoff/dev-reward-fx-2026-12-22.md)(まとめの枝へ渡した版は 400d25a6)
+
+## CHAMPION と成長・固有技アップを本物にした分(2026-12-23・社長「この形で進める」)
+
+- 前後の写真 [`champion.webp`](champion.webp)(対戦が別なので点は違う)/ 倍速の見本 [`speed.mp4`](speed.mp4)(ふつうの速さで2回、4分の1の速さで1回・音なし)・上がり切った瞬間 [`speed.webp`](speed.webp)
+- 倍速: 画面の長さはそのまま、動きを全体に縮める(`useRewardFxPhase`)。等速は1体ずつ音が鳴り、速い時は、縮めた山に合わせて1回だけ
+- 重さ(CPU を4分の1に絞り、5秒間の CPU 時間・本番と交互・平均): 成長1体 1.58 → 1.39秒 / 成長4体 2.45 → 2.40秒 / 固有技4つ 2.29 → 2.08秒(各3回)。CHAMPION の出そろった後 1.47 → 0.09秒(2回)
+- 検査: `tools/ui/battle-result-fx-check.js`(`PART=parts` と `PART=battle` に分けて同時に回せる)

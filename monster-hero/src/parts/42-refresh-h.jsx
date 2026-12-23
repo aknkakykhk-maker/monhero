@@ -45,9 +45,9 @@ const rflPic = (src, px, cut = null) => { // cut … [上, 下] 使う縦の範�
   }));
   return RFL_PICS.get(key);
 };
-function RfLifePic({ src, px, ...rest }) {
+function RfLifePic({ src, px, cut = null, ...rest }) { // cut … [上, 下] 使う縦の範囲(rflPic と同じ)。出す高さは呼ぶ側が合わせる
   const [url, setUrl] = React.useState(null);
-  React.useEffect(() => { let live = true; if (src) rflPic(src, px).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px]);
+  React.useEffect(() => { let live = true; if (src) rflPic(src, px, cut).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px, cut && cut[1]]);
   return <img alt="" draggable={false} decoding="async" {...rest} src={url || undefined} style={{ ...(rest.style || {}), ...(url ? {} : { opacity: 0 }) }}/>;
 }
 const rflDpr = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
@@ -80,8 +80,13 @@ function RfLifeMon({ t, size }) {
   React.useEffect(() => { if (!key) return undefined; let live = true; setUrl(null); assistantMasmonPetBake(t.monster, m.imgUrl, colors, px).then(u => { if (live) setUrl(u || ''); }); return () => { live = false; }; }, [key]);
   if (!m) return null;
   if (key && url === '') return <AssistantMasmonPic t={t} size={size}/>; // 焼けなかったときは今までの出し方
-  const style = { width: size, height: size, objectFit: 'contain', display: 'block' };
-  return key ? (url ? <img src={url} alt="" draggable={false} style={style}/> : null) : <RfLifePic src={m.imgUrl} px={px} style={style}/>;
+  // 体の真ん中と同じ血統の大きさは、共通の部品(DyedMonsterImage)と同じ決め方でそろえる。向きの反転や影は外の箱に掛かるので、中の置き方とぶつからない
+  const fit = { width: '100%', height: '100%', objectFit: 'contain', display: 'block' };
+  const same = monsterArtScaleOf(t.monster, m.imgUrl, '', fit), place = monsterArtPlacementOf(m.imgUrl, true, same);
+  const style = key ? monsterArtBakeStyle(t.monster, m.imgUrl, fit) : place ? monsterArtPlacementStyle(place, fit) : same ? { ...fit, transform: monsterArtScaleTransform(same) } : fit;
+  return (<div style={{ width: size, height: size }}>
+    {!key ? <RfLifePic src={m.imgUrl} px={Math.ceil(px * Math.max(1, same ? same.scale : 1) / 32) * 32} style={style}/> : url ? <img src={url} alt="" draggable={false} style={style}/> : null}
+  </div>);
 }
 // 立体で組んで焼いた部屋(tools/ui/room-models/rooms.py)。絵がある助手だけ。無い助手は下の RfLifeRoomShell
 //   tate / yoko = 背景(床と壁の境目は上から fl)・win = 窓の穴(この下に時間帯の景色を敷く)。見ている部屋の、その時間の1枚だけ読む
@@ -169,13 +174,48 @@ const rfLifeLine = (t) => <span className="rfl-line">{String(t).split(/(?<=さ�
 //   新しい見た目の端末だけで鳴らす。鳴らしたら true(前の音を続けて鳴らすかを、呼ぶ側が見る)
 const RFL_SE = ['lf-door', 'lf-door-s', 'lf-makeup', 'lf-grab', 'lf-put', 'lf-poke', 'lf-hush', 'lf-gift', 'lf-love', 'lf-like', 'lf-soso'];
 const rfLifeSeOn = () => homeRefreshOn() && typeof SeKit !== 'undefined';
-const rfLifeSe = (name, at = 0) => { if (!rfLifeSeOn()) return false; SeKit.play(name, { scope: 'life', at }); return true; };
+const rfLifeSe = (name, at = 0, ok) => { if (!rfLifeSeOn()) return false; SeKit.play(name, { scope: 'life', at, now: true, ok }); return true; };
 const rfLifeSeOwn = () => (rfLifeSeOn() ? 'none' : undefined); // 自分の音を持つボタンの data-ui-se。共通のボタンの音と重ねない
 // 贈れた時(保存が済んでから): 渡した音 → 0.8秒後に好みの反応。2人に贈った時は、1人でも好きなら「好き」、そうでなく1人でも苦手なら「苦手」。
 //   仲良し度・友情Lvが上がった時の音は、Lvの演出の側で鳴らす(あとで出ることがあるので、ここには置かない)
 const rfLifeSeGift = (likes) => { if (rfLifeSe('lf-gift')) rfLifeSe(likes.includes('like') ? 'lf-love' : likes.includes('bad') ? 'lf-soso' : 'lf-like', 800); };
 let rflDoorEnd = 0; // 扉が開き終わる時刻。仲直りの音は扉のあとに
-const rfLifeSeDoor = (kind) => { if (!rfLifeSeOn() || assistantMasmonReducedMotion()) return; rflDoorEnd = Date.now() + (kind === 'long' ? 1200 : 400); rfLifeSe(kind === 'long' ? 'lf-door' : 'lf-door-s'); };
+// 扉が開き終わったか。8部屋のマスモンの染色(1秒以上かかる計算)は、扉のあとに始める(同時だと扉の絵も音も止まる)。前の見た目ではいつも true
+const rflDoorGate = { done: false, subs: new Set() };
+const rfLifeDoorDone = (v) => { if (rflDoorGate.done === v) return; rflDoorGate.done = v; rflDoorGate.subs.forEach(f => f(v)); };
+const useRfLifeDoorDone = () => {
+  const [v, set] = React.useState(rflDoorGate.done);
+  React.useEffect(() => { set(rflDoorGate.done); rflDoorGate.subs.add(set); return () => { rflDoorGate.subs.delete(set); }; }, []);
+  return v || !rfLifeSeOn();
+};
+// 扉(2026-12-22 窓口の決め): 閉じたまま少し待ち、画面が落ち着いたら(描き直しが2回続けて50ms以内で来たら)絵と音を同時に始める。待つのは長くても0.3秒。
+//   間に合わない時は、音なしで開けて先へ進む(途中から鳴らして追いつかない)。終わったら onDone。動きを減らす設定では扉が出ないので、待たず・鳴らさない
+const RFL_DOOR = { long: 1200, short: 400, wait: 300, late: 50 };
+const RfLifeDoor = ({ kind, onDone }) => {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    if (!rfLifeSeOn()) return undefined;
+    const box = ref.current && ref.current.parentElement, anims = box && box.getAnimations && !assistantMasmonReducedMotion() ? box.getAnimations({ subtree: true }) : [];
+    const door = anims.find(a => a.effect && a.effect.target && a.effect.target.classList.contains('door')), dur = RFL_DOOR[kind];
+    let live = true, raf = 0, done = null, from = 0, cap = null, last = 0, calm = 0, gone = false;
+    const end = () => { done = setTimeout(() => { if (live) onDone(); }, dur); };
+    if (!door) { end(); return () => { live = false; clearTimeout(done); }; }
+    anims.forEach(a => a.pause());
+    rflDoorEnd = Date.now() + RFL_DOOR.wait + dur;
+    const open = () => {
+      if (!live || gone) return; gone = true; cancelAnimationFrame(raf); clearTimeout(cap); clearTimeout(stuck);
+      const inTime = calm >= 2 && performance.now() - from <= RFL_DOOR.wait;
+      anims.forEach(a => a.play()); rflDoorEnd = Date.now() + dur; end();
+      if (inTime) door.ready.then(() => { if (live) rfLifeSe(kind === 'long' ? 'lf-door' : 'lf-door-s', 0, () => performance.now() - door.startTime <= RFL_DOOR.late); }).catch(() => {});
+    };
+    const stuck = setTimeout(open, 1500); // 描き直しが来ない時も、必ず開ける
+    const step = (t) => { if (!live || gone) return; if (!from) { from = performance.now(); cap = setTimeout(open, RFL_DOOR.wait); } // 扉が画面に出た時から数える
+      calm = last && t - last <= 50 ? calm + 1 : 0; last = t; if (calm >= 2) open(); else raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => { live = false; cancelAnimationFrame(raf); clearTimeout(cap); clearTimeout(stuck); clearTimeout(done); };
+  }, [kind]);
+  return <i ref={ref} hidden/>;
+};
 const rfLifeSeStop = () => { rflDoorEnd = 0; if (typeof SeKit !== 'undefined') SeKit.stop('life'); };
 // 仲直りの札が出た時。同じ時間帯の同じ2人では1回だけ(家へ戻るたびに鳴らさない)
 const rflMendSaid = new Set();
@@ -185,12 +225,117 @@ const RfLifeMendSe = ({ k }) => {
     let h = null;
     const t = setTimeout(() => { // 扉の時刻は、開いてから少し遅れて決まる
       if (rflMendSaid.has(k)) return;
-      rflMendSaid.add(k); h = SeKit.play('lf-makeup', { scope: 'life', at: Math.max(0, rflDoorEnd - Date.now()) });
+      rflMendSaid.add(k); h = SeKit.play('lf-makeup', { scope: 'life', at: Math.max(0, rflDoorEnd - Date.now()), now: true });
     }, 60);
     return () => { clearTimeout(t); if (h) h.stop(); };
   }, [k]);
   return null;
 };
+// ---- 「見る」「贈る」「できごと」の場面(総点検7位・2026-12-23) ----
+// 胸から上の絵だと、体が途中で消えて町に浮いて見えた。全身の絵(着ている服・笑顔)を、前と同じ顔の大きさの決まりで立たせ、足もとは手前の木の台と会話の窓の後ろに隠す
+//   h … 全身画の高さが顔の長さ F の何倍か・top 頭のてっぺん・eye 目・chin 顎(絵の高さに対する割合)・x 顔の真ん中(幅に対する割合)。出し方: tools/assistant/life-fullbody-face.py
+const RFL_FULL_FACE = Object.freeze({
+  mua: { h: 19.99, top: 0.1093, eye: 0.2185, chin: 0.252, x: 0.5069 },
+  momosuke: { h: 14.0, top: 0.0479, eye: 0.1939, chin: 0.2524, x: 0.4537 },
+  kiki: { h: 11.76, top: 0.0604, eye: 0.2026, chin: 0.2568, x: 0.5448 },
+  atsu: { h: 22.79, top: 0.0388, eye: 0.1286, chin: 0.1646, x: 0.4292 },
+  kyuko: { h: 15.98, top: 0.0255, eye: 0.1294, chin: 0.1748, x: 0.5385 },
+  sorashido: { h: 13.38, top: 0.0107, eye: 0.116, chin: 0.1773, x: 0.4361 },
+  erubin: { h: 13.45, top: 0.0208, eye: 0.1044, chin: 0.1654, x: 0.4345 },
+  erubin_sekiyuou: { h: 17.8, top: 0.0011, eye: 0.0906, chin: 0.1366, x: 0.4609 },
+  sorashido_hosei: { h: 17.16, top: 0.0079, eye: 0.099, chin: 0.1447, x: 0.4402 },
+  mua_halloween: { h: 19.43, top: 0.1081, eye: 0.219, chin: 0.2528, x: 0.4888 },
+  momosuke_halloween: { h: 13.11, top: 0.0444, eye: 0.1769, chin: 0.2394, x: 0.4962 },
+  kiki_halloween: { h: 16.38, top: 0.1093, eye: 0.2069, chin: 0.2569, x: 0.5056 },
+  "mua_card-master": { h: 12.73, top: 0.0572, eye: 0.1544, chin: 0.2061, x: 0.5116 },
+  kyuko_winter: { h: 18.86, top: 0.0099, eye: 0.1495, chin: 0.193, x: 0.5094 },
+  kiki_twintail: { h: 15.34, top: 0.1477, eye: 0.2425, chin: 0.296, x: 0.4923 },
+  mua_santa: { h: 15.96, top: 0.0949, eye: 0.2009, chin: 0.2523, x: 0.4599 },
+  kiki_santa: { h: 14.64, top: 0.0962, eye: 0.1869, chin: 0.2429, x: 0.5485 },
+  momosuke_santa: { h: 16.59, top: 0.0742, eye: 0.1839, chin: 0.2334, x: 0.6008 },
+  sorashido_santa: { h: 14.71, top: 0.0036, eye: 0.1145, chin: 0.1702, x: 0.459 },
+  atsu_santa: { h: 17.96, top: 0.0224, eye: 0.1131, chin: 0.1587, x: 0.4348 },
+  erubin_santa: { h: 15.94, top: 0.0577, eye: 0.1038, chin: 0.1553, x: 0.5672 },
+  kyuko_santa: { h: 12.47, top: 0.0755, eye: 0.1619, chin: 0.2276, x: 0.4616 },
+});
+// 場面だけの景色(人物なしの、描いた絵)。無い場所は行き先の絵の元の大きさ
+const RFL_SCENE_ART = Object.freeze({ ...RFL_PLACE_ART, cafe: 'images/story-bg/bq3_bg_bell_town.jpg' });
+const rflSceneArt = (place, look) => { if (RFL_SCENE_ART[place]) return RFL_SCENE_ART[place]; const v = ASSISTANT_LIFE_VIEW[look] || ASSISTANT_LIFE_VIEW.noon; return place === 'hill' || place === 'garden' ? v[1] : v[0]; };
+// 1人ぶんの絵: 起きていて全身画と顔の点があれば全身。無ければ(ドラ=顔だけの絵・寝ている人)今までの立ち絵
+const rflSceneItem = (pid, sleep) => {
+  const who = assistantById(pid); if (!who) return null;
+  const out = assistantWornOutfitName(who), name = ASSISTANT_FULLBODY_ART[out ? `${who.id}:${out}` : who.id], face = name && RFL_FULL_FACE[name];
+  if (face && !sleep) return { pid, who, full: face, src: assistantFullBodyImage(who, 'happy') };
+  const s = assistantFullImage(who, sleep ? 'normal' : 'happy'), src = sleep ? assistantLifeSleepSrc(pid, s) : s;
+  return { pid, who, sleep, src, face: assistantLifeStandFace(pid, src) };
+};
+// 置き場所(px)。W×H=場面・G=台の上の線・top=上の帯の下。顔の大きさ F は全員同じ。頭のてっぺんは同じ高さにそろえ(背の高い人だけ少し上)、足もと(絵の下の端)は必ず台より下
+const rflSceneLay = (items, W, H, G, top) => {
+  const n = items.length, land = W > H;
+  const box = items.map(x => x.full ? { h: x.full.h, up: x.full.top * x.full.h, w: x.full.h * x.ar, x: x.full.x }
+    : (() => { const vh = assistantLifeStandVisH(x.face, 1), ih = vh / (x.box.b - x.box.t); return { h: x.box.b * ih, up: (x.box.t + (x.face.top || 0) * (x.box.b - x.box.t)) * ih, w: ih * x.box.ar, x: (x.box.l + x.box.r) / 2, l: x.box.l, r: x.box.r }; })());
+  const vis = box.map(b => b.w * ((b.r ?? 1) - (b.l ?? 0))), ov = 0.3; // となりと重なってよい割合(細いほうの幅に対して)
+  let need = vis.reduce((a, w) => a + w, 0); for (let i = 1; i < n; i++) need -= ov * Math.min(vis[i - 1], vis[i]);
+  const up = Math.max(...box.map(b => b.up)), cap = land ? (G - top - 6) / (up + 5.2) : H * ({ 1: 0.062, 2: 0.05, 3: 0.044, 4: 0.038 }[Math.min(4, n)]);
+  const F = Math.max(12, Math.min(cap, (W - 12) / need)), U = F * ASSISTANT_LIFE_STAND_FACE_LEN;
+  const down = items.map((x, i) => (x.face && x.face.head ? null : (box[i].h - box[i].up) * F)).filter(v => v != null);
+  const low = down.length ? Math.min(...down) : 0; // 頭のてっぺんから足もとまでが、いちばん短い人
+  const T = Math.max(top + 6 + up * F, G + 10 - low, land ? 0 : Math.min(G - low + 10, H * 0.42));
+  // 横: 端から順に、重なりを細いほうの ov 倍まで許して並べ、真ん中へ寄せる
+  const gap = n > 1 ? Math.min(W * 0.05, Math.max(0, (W - 12 - need * F) / (n - 1))) : 0; let x = 0; const lefts = [];
+  for (let i = 0; i < n; i++) { if (i) x += gap - ov * Math.min(vis[i - 1], vis[i]) * F; lefts.push(x); x += vis[i] * F; }
+  const off = (W - x) / 2;
+  return items.map((it, i) => {
+    const b = box[i], h = b.h * F, dn = h - b.up * F, tall = Math.min(U * 0.5, Math.max(0, (dn - low) * 0.12)); // 背の高い人は少しだけ頭が上
+    const head = it.face && it.face.head, y = head ? G - 10 - (it.box.b * (h / it.box.b)) : Math.max(top + 4, T - tall - b.up * F);
+    return { left: off + lefts[i] - (b.l ?? 0) * b.w * F, top: y, width: b.w * F, height: it.full ? h : h / it.box.b, F, z: head ? 2 : 1 };
+  });
+};
+function RfLifeSceneStage({ ids, sleepIds = [], place = 'home', look = 'noon', host = null, tall = false }) { // tall … 会話が下へ積み重なる場面(できごと)。台を高くして、窓に隠れないようにする
+  const ref = React.useRef(null), [size, setSize] = React.useState({ w: 0, h: 0 }), [boxes, setBoxes] = React.useState({});
+  React.useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const f = () => setSize(p => (p.w === el.clientWidth && p.h === el.clientHeight ? p : { w: el.clientWidth, h: el.clientHeight })); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
+  // 会話の窓(56-assistant-peer.jsx)を、場面のあいだだけ台の上へ置く
+  React.useEffect(() => { const d = document.documentElement; d.setAttribute('data-rfl-scene', ''); return () => d.removeAttribute('data-rfl-scene'); }, []);
+  const items = ids.slice(0, 4).map(pid => rflSceneItem(pid, sleepIds.includes(pid))).filter(x => x && x.src), key = items.map(x => x.src).join('|');
+  React.useEffect(() => { let live = true; Promise.all(items.map(x => (x.full ? new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth / i.naturalHeight); i.onerror = () => r(0.4); i.src = x.src; }) : assistantLifeStandBox(x.src)))).then(v => { if (live) setBoxes(Object.fromEntries(items.map((x, i) => [x.src, v[i] || { t: 0, b: 1, l: 0, r: 1, ar: 0.7 }]))); }); return () => { live = false; }; }, [key]);
+  const { w: W, h: H } = size, land = W > H, B = land ? (tall ? 150 : 126) : tall ? Math.round(Math.min(214, H * 0.27)) : 134, G = H - B, ready = W > 0 && items.every(x => boxes[x.src]);
+  const lay = ready ? rflSceneLay(items.map(x => (x.full ? { ...x, ar: boxes[x.src] } : { ...x, box: boxes[x.src] })), W, H, G, land ? 50 : 88) : null;
+  const room = place === 'home' && host && rflRoomArt(host);
+  return (<div ref={ref} className="rfl-scene" data-rfl-scene-place={place}>
+    {W > 0 && (room ? <RfLifeRoomArt id={host} W={W} H={H} floorY={Math.round(G * (land ? 0.8 : 0.72))} look={look} asleep={items.length > 0 && items.every(x => x.sleep)}/> : <><img className="bg" src={rflSceneArt(place, look)} alt="" draggable={false}/><i className={`tint t-${look}`}/></>)}
+    {lay && items.map((x, i) => { const p = lay[i], c = Math.max(0.1, Math.min(1, Math.ceil((G + 20 - p.top) / p.height * 50) / 50)); /* 台に隠れる所は持たない */ return (<React.Fragment key={x.pid}>
+      <i className="sh" style={{ left: p.left + p.width * 0.1, width: p.width * 0.8, top: G - 12 }}/>
+      <span className="who" data-assistant-life-scene-stand={x.pid} data-assistant-life-scene-sleep={x.sleep ? '1' : '0'} data-assistant-life-scene-face={Math.round(p.F)} style={{ left: p.left, top: p.top, width: p.width, height: p.height, zIndex: p.z, filter: x.sleep ? 'brightness(.5) saturate(.6)' : undefined }}>
+        <RfLifePic src={x.src} px={Math.ceil(p.height * c * rflDpr() / 64) * 64} cut={[0, c]} style={{ width: '100%', height: `${c * 100}%` }}/>
+        {x.sleep && <AssistantLifeSleepEyes pid={x.pid} src={x.src} w={p.width} h={p.height} style={{ left: 0, top: 0 }}/>}
+      </span></React.Fragment>); })}
+    <i className="counter" style={{ height: B }}/>
+  </div>);
+}
+// ---- 「修行を見る」(総点検14位・2026-12-23) ----
+// ひとりで稽古: 牧場の石の円盤に、マスモンと稽古の相手(影)を大きく向かい合わせる。型を出すたびに踏みこみ、相手がのけぞる
+function RfLifeSpar({ t, tech, k, solo = true }) {
+  const ref = React.useRef(null), [size, setSize] = React.useState({ w: 0, h: 0 });
+  React.useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const f = () => setSize(p => (p.w === el.clientWidth && p.h === el.clientHeight ? p : { w: el.clientWidth, h: el.clientHeight })); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
+  const m = assistantMasmonMon(t.monster), wide = m ? monsterArtBakeSpill(t.monster, m.imgUrl) : 1; // 尻尾の先までの幅。体の真ん中を円盤に合わせても、先が画面の端で切れない大きさまで
+  const s = Math.round(Math.max(96, Math.min(size.w * 0.47, size.w * 0.52 / wide, (size.h - (size.h < 360 ? 84 : 110)) / 1.1, 260)));
+  return (<div ref={ref} className={`rfl-spar${size.h && size.h < 360 ? ' low' : ''}`} data-amgc-solo style={{ '--s': `${s}px` }}>
+    <RfLifePic className="bg" src={mhSmallArt('images/story-bg/monsuc_farm.webp')} px={420}/>
+    {size.w > 0 && <><i className="dk a"/><i className="dk b"/>
+      <span className={`mon a go${k % 2}`}><RfLifeMon t={t} size={s}/></span>
+      <span className={`mon b go${k % 2}`} data-amgc-shadow><RfLifeMon t={{ ...t, dye: null }} size={s}/></span>{/* 影は色が見えないので、染めを待たずに出す */}
+      <b className="nm a">{t.nick}</b><b className="nm b">稽古の相手</b></>}
+    {tech && tech.name ? <div key={k} className="tech"><small>ひとりで型の稽古</small><b>{tech.name}</b></div> : null}
+  </div>);
+}
+// 全体の枠: 上の石の帯 → 狙い → 舞台(残りの高さいっぱい)→ 木の台(操作・知らせ・結果)
+const RfLifeTrain = ({ title, right, foe, aim, stage, ctl, note, result, onClose, match }) => (
+  <div className="rfl-train" data-rfl-train={match ? 'match' : 'solo'}>
+    <div className="top"><button type="button" data-amgc-close data-mh-back onClick={onClose}>← 戻る</button><b>{title}</b><small data-amgc-foe={foe}>{right}</small></div>
+    <div className="aim" data-amgc-aim><small>狙い</small><p>{aim}</p></div>
+    <div className="stg">{stage}</div>
+    <div className="base">{ctl}{note ? <p className="note">{note}</p> : null}{result}</div>
+  </div>);
 // 友情: もうすぐ上がる2人。顔を大きく、あいだに点のゲージ
 const RfLifePair = ({ s, nameOf, go, disabled, onGo, watch }) => (
   <div className="rfl-pair" data-assistant-life-friends-pair={s.pk}>
@@ -295,6 +440,7 @@ ${RF_H} .alu .alu-btn:disabled{color:#a99aa0!important;background:#352a2f;box-sh
 ${RF_H} .alu-row .pic{background:#4a303b}
 ${RF_H} .alu-sheet{border:3px solid transparent;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD}}
 ${RF_H} .alu-sheet .sh{border-bottom:2px solid #e0ad45}
+${RF_H} [data-assistant-life-diary]>.mhl-sheet{border:3px solid #0000;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD}}${RF_H} [data-assistant-life-diary-close]{border:2px solid #0000;color:#fff6ec;background:${rfStone('#7a4a5e', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
 
 ${''/* ==== 部屋 ==== */}
 ${RF_H} [data-assistant-life-typed-room]:not([data-alu-wide]) .alu-main{padding:0;gap:0;background:none}
@@ -377,7 +523,7 @@ ${RF_H} .alu .rfl-lintel.reward .mhg-plate{flex:none;min-width:52px;padding:0 8p
 ${RF_H} .alu-scene:has([data-look="night"]){background:linear-gradient(#12142e,#2c2a55 60%,#5a3f63)}${RF_H} .alu-scene:has([data-look="evening"]){background:linear-gradient(#6b3a63,#ef8f6d 60%,#ffc79a)}
 [data-rfl-house] .mhl-liv{border-radius:7px;background:repeating-linear-gradient(90deg,#0000 0 30px,#b98a5b2e 30px 32px),linear-gradient(#fbe6d3,#e5bfa6);box-shadow:0 0 0 1.5px #3a222c}
 [data-rfl-house] .mhl-liv>span[aria-hidden]{display:none}[data-rfl-house] [data-assistant-life-living-name]{font-size:11px!important;color:#6b2f45!important}
-[data-rfl-house] .mhl-board{border:3px solid transparent;border-radius:9px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,#a37f8b border-box}[data-rfl-house] .mhl-board b{font-size:12px;color:#ffd977}[data-rfl-house] .mhl-board p{padding:0;background:none;color:#fff;font-size:11px;font-weight:700}
+[data-rfl-house] .mhl-board{border:3px solid transparent;border-radius:9px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,#a37f8b border-box}[data-rfl-house] .mhl-board b{font-size:12px;color:#ffd977}[data-rfl-house] .mhl-board p{padding:0;background:none;color:#fff;font-size:11px;font-weight:700}@media(max-width:350px){.mhl-house[data-rfl-house="tate"][data-assistant-life-house-typed] .mhl-board{padding-top:1px;padding-bottom:1px}.mhl-house[data-rfl-house="tate"][data-assistant-life-house-typed] .mhl-board b{line-height:1.15}.mhl-house[data-rfl-house="tate"][data-assistant-life-house-typed] .mhl-board p{margin-top:0;padding:0;line-height:1.2}}
 [data-rfl-house] .mhl-door{border-color:#3a222c;background:radial-gradient(3px 3px at 80% 58%,#ffd977 95%,#0000),repeating-linear-gradient(90deg,#8b5a2b 0 9px,#6b4423 9px 10px);box-shadow:0 0 0 3px #c3a3a9,0 0 0 4.5px #3a222c}
 .rfl-base{flex:none;display:grid;gap:12px;padding:12px 12px 10px;border-top:3px solid #e0ad45;background:${RFL_WOOD}}
 ${RF_H} .alu .rfl-base .mhg-plate{min-height:56px}
@@ -415,6 +561,41 @@ ${RF_H} [data-rfl-graph]{background:radial-gradient(closest-side,#0000 99%,#0000
 @keyframes rflPoke{0%{opacity:0;transform:translateY(5px) scale(.9)}100%{opacity:1;transform:none}}
 @keyframes rflHop0{0%,100%{transform:none}35%{transform:translateY(-9px)}70%{transform:translateY(1px)}}@keyframes rflHop1{0%,100%{transform:none}35%{transform:translateY(-9px)}70%{transform:translateY(1px)}}
 .rfl-hop0{animation:rflHop0 .34s ease-out}.rfl-hop1{animation:rflHop1 .34s ease-out}@media(prefers-reduced-motion:reduce){.rfl-poke,.rfl-hop0,.rfl-hop1{animation:none}}
+.rfl-scene{position:absolute;inset:0;overflow:hidden;background:#1d1119}.rfl-scene>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}.rfl-scene>.tint{position:absolute;inset:0}.rfl-scene>.tint.t-morning{background:linear-gradient(#ffd3a83d,#0000 60%)}.rfl-scene>.tint.t-evening{background:linear-gradient(#ff78503d,#6e325a47)}.rfl-scene>.tint.t-night{background:linear-gradient(#0a0f3299,#0a0f3280)}
+.rfl-scene>.who{position:absolute}.rfl-scene>.who>img{display:block;max-width:none;filter:drop-shadow(0 0 1px #2a1414cc)}.rfl-scene>.sh{position:absolute;height:26px;border-radius:50%;background:radial-gradient(#0008,#0000 70%)}
+.rfl-scene>.counter{position:absolute;z-index:3;left:0;right:0;bottom:0;border-top:3px solid #e0ad45;box-shadow:0 -1.5px 0 #0a0d0c,0 -10px 14px #0005;background:${RFL_WOOD}}
+${RF_H}[data-rfl-scene] .fixed:has(>div>[data-assistant-peer-talk]){bottom:calc(9px + env(safe-area-inset-bottom))!important}
+${RF_H}[data-rfl-scene] [data-assistant-peer-talk]{border:3px solid #0000!important;border-radius:14px;padding:9px 11px;background:linear-gradient(#2c1b25,#1d1119) padding-box,${RF_GOLD}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 8px #0008}
+${RF_H}[data-rfl-scene] [data-assistant-peer-line]{font-size:13px;font-weight:800}${RF_H}[data-rfl-scene] [data-assistant-peer-talk] p.leading-none{font-size:11px}${RF_H}[data-rfl-scene] [data-assistant-peer-talk] .text-slate-500{font-size:11px;color:#cdb8c1}
+${RF_H}[data-rfl-scene] [data-assistant-peer-close]{min-height:44px;margin-top:-6px;padding-inline:14px;border:2px solid #0000;border-radius:9px;color:#fff6ec;background:${rfStone('#7a4a5e', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #3b2a12}
+${RF_H} .mhl-scene:has(.rfl-scene) .mhl-hdr{padding-bottom:0;background:linear-gradient(#1d1119e6,#1d111999 60%,#1d111900);padding-bottom:12px}${RF_H} .mhl-scene:has(.rfl-scene) .mhl-hdr :is([data-assistant-life-scene-icon]){display:none}${RF_H} .mhl-scene:has(.rfl-scene) .mhl-ti{font-size:20px;line-height:44px;background:none;color:#fff;text-shadow:0 2px 0 #0a0d0c}
+${RF_H} .mhl-scene:has(.rfl-scene) :is([data-assistant-life-scene-back],[data-assistant-life-daily-scene-back]){border:2px solid #0000;border-radius:10px;padding-inline:14px;font-size:13px;color:#fff6ec;background:${rfStone('#7a4a5e', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+${RF_H} .mhl-scene:has(.rfl-scene) [data-assistant-life-scene-result],${RF_H} .mhl-scene:has(.rfl-scene) [data-assistant-life-daily-talk]{border:3px solid #0000;background:linear-gradient(#2c1b25,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}
+${RF_H} .mhl-scene:has(.rfl-scene) :is([data-assistant-life-daily-choice],[data-assistant-life-daily-scene-close]){border:3px solid #0000;border-radius:11px;font-size:13px;color:#360a1f;background:${rfStone('#ee86b1', 20, 70)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #6b430f}
+${RF_H} .mhl-scene:has(.rfl-scene) :is([data-assistant-life-scene-done],[data-assistant-life-daily-talk]){z-index:5}
+.amgc-root:has(>.rfl-train){padding:0!important;background:#1d1119!important;overflow:hidden!important}.amgc-root>.rfl-train{flex:1;min-height:0}
+.rfl-train{display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);color:#fff;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.rfl-train>.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:calc(4px + env(safe-area-inset-top)) 10px 4px;border-bottom:3px solid #e0ad45;background:${rfStone('#8d5269', 60, 30)}}.rfl-train>.top>b{text-align:center;font-size:16px;font-weight:900;text-shadow:0 1px 0 #0a0d0c}.rfl-train>.top>small{min-width:62px;text-align:right;font-size:11px;font-weight:800}
+.rfl-train>.top button{min-height:44px;padding:0 14px;border:2px solid #0000;border-radius:10px;font-size:13px;font-weight:900;color:#fff6ec;background:${rfStone('#7a4a5e', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
+.rfl-train>.aim{display:flex;align-items:center;gap:9px;padding:7px 12px;background:${RFL_WOOD}}.rfl-train>.aim small{flex:none;padding:2px 8px;border-radius:7px;font-size:11px;font-weight:900;color:#3a1a06;background:linear-gradient(#ffe39a,#d99a36)}.rfl-train>.aim p{margin:0;font-size:13px;font-weight:800;line-height:1.4;word-break:auto-phrase}
+.rfl-train>.stg{position:relative;min-height:0;overflow:hidden;border-top:3px solid #e0ad45}.rfl-train>.base{display:grid;gap:9px;max-height:46vh;overflow-y:auto;padding:11px 12px calc(12px + env(safe-area-inset-bottom));border-top:3px solid #e0ad45;background:${RFL_WOOD}}
+.rfl-train>.base .ctl{display:grid;grid-template-columns:50px 50px minmax(0,1fr) minmax(0,1fr);gap:8px}.rfl-train>.base .ctl button{min-height:46px;padding:0 4px;border:2px solid #0000;border-radius:11px;font-size:13px;font-weight:900;white-space:nowrap;color:#fff6ec;background:${rfStone('#7a4a5e', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}.rfl-train>.base .ctl button:active{transform:translateY(2px)}.rfl-train>.base .ctl button.on{color:#360a1f;background:${rfStone('#ee86b1', 20, 70)}}
+.rfl-train>.base .note{margin:0;padding:7px 10px;border-radius:9px;background:#21141ccc;font-size:11px;font-weight:700;line-height:1.5;color:#f0dde4;word-break:auto-phrase}
+.rfl-train .ambw-card{margin:0;padding:9px 12px;border:3px solid #0000;border-radius:12px;background:linear-gradient(#2c1b25,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}
+.rfl-spar{position:absolute;inset:0;isolation:isolate}.rfl-spar>.bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 78%}
+.rfl-spar>.dk{position:absolute;bottom:34px;width:calc(var(--s)*.98);height:calc(var(--s)*.27);translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,#0000 84%,#6d555c 85%),${RF_DISC} 50% 50%/102% 102% no-repeat,#8a6a72;box-shadow:0 0 0 3px #e0ad45,0 0 0 4.5px #3a222c,0 8px 0 2px #5b4650,0 12px 12px 3px #0007}
+.rfl-spar>.a{left:26%}.rfl-spar>.b{left:74%}.rfl-spar>.mon{position:absolute;bottom:calc(34px + var(--s)*.1);width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2)}.rfl-spar>.mon.a>*{transform:scaleX(-1)}.rfl-spar>.mon.b>*{filter:brightness(.16) drop-shadow(0 0 5px #c9a4ff)}
+.rfl-spar>.nm{position:absolute;bottom:7px;translate:-50% 0;padding:3px 12px;border:2px solid #0000;border-radius:9px;font-size:13px;white-space:nowrap;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}
+.rfl-spar>.tech{position:absolute;left:0;top:14px;padding:5px 34px 6px 16px;color:#fff;background:linear-gradient(90deg,#7c2f50f2 70%,#7c2f5000);border-block:2px solid #e0ad45;animation:rflTech .22s ease-out both}.rfl-spar>.tech small{display:block;font-size:11px;font-weight:800;color:#ffd9e8}.rfl-spar>.tech b{font-size:20px;font-weight:900;text-shadow:0 2px 0 #0a0d0c}
+.rfl-spar.low>.tech{top:6px;display:flex;align-items:baseline;gap:8px;padding:3px 30px 4px 12px}.rfl-spar.low>.tech b{font-size:16px}
+.rfl-train .rfl-match{position:absolute;inset:0;display:block;height:auto}.rfl-train .rfl-match>.msa-stage{height:100%!important;width:100%;min-height:0!important;max-height:none;border-radius:0}@media(max-height:640px){.rfl-match>.vs{display:none!important}}.rfl-train .rfl-match .msa-f img.msa-img{scale:var(--rfs,1);transform-origin:50% 100%;transition:scale .5s}@media(max-height:500px){.rfl-train .rfl-match .msa-f img.msa-img{scale:calc(var(--rfs,1)*.84)}}
+.rfl-match>.vs{position:absolute;z-index:8;left:8px;right:8px;bottom:36px;display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0;pointer-events:none}.rfl-match>.vs span{padding:3px 10px;border:2px solid #0000;border-radius:9px;font-size:11px;font-weight:900;color:#fff;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}.rfl-match>.vs i{font-style:normal;font-size:11px;font-weight:900;color:#ffd977;text-shadow:0 1px 2px #000}
+.rfl-match>.say{position:absolute;z-index:8;left:0;right:0;bottom:0;min-height:30px;display:flex;align-items:center;justify-content:center;padding:3px 10px;font-size:13px;font-weight:800;text-align:center;color:#fff;background:#1d1119e0;overflow:hidden}.rfl-match>.say *{margin:0;background:none!important;color:inherit;white-space:nowrap}
+.rfl-train>.base .foes{display:block;height:auto}.rfl-train>.base .ctl.five{grid-template-columns:44px 44px minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.9fr);gap:6px}.rfl-train>.base .ctl.five button{font-size:12px}.rfl-train>.base .ctl .msa-bgsw{display:grid;align-content:center;justify-items:center;line-height:1.15}.rfl-train>.base .ctl .msa-bgsw small{font-size:10px}
+@keyframes rflTech{from{opacity:0;transform:translateX(-30px)}}@keyframes rflGoA0{0%,100%{transform:none}35%{transform:translateX(26%) rotate(3deg)}}@keyframes rflGoA1{0%,100%{transform:none}35%{transform:translateX(26%) rotate(3deg)}}@keyframes rflGoB0{0%,30%,100%{transform:none}48%{transform:translateX(12%) rotate(5deg)}}@keyframes rflGoB1{0%,30%,100%{transform:none}48%{transform:translateX(12%) rotate(5deg)}}
+.rfl-spar>.mon.a.go0{animation:rflGoA0 .5s ease-out}.rfl-spar>.mon.a.go1{animation:rflGoA1 .5s ease-out}.rfl-spar>.mon.b.go0{animation:rflGoB0 .5s ease-out}.rfl-spar>.mon.b.go1{animation:rflGoB1 .5s ease-out}@media(prefers-reduced-motion:reduce){.rfl-spar>:is(.mon,.tech){animation:none!important}}
+${rfLand('R .rfl-train{grid-template:auto auto minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr)}R .rfl-train>.top{grid-column:1/3}R .rfl-train>.aim{grid-column:2;grid-row:2}R .rfl-train>.stg{grid-column:1;grid-row:2/4;border-top:0;border-right:3px solid #e0ad45}R .rfl-train>.base{grid-column:2;grid-row:3;max-height:none;align-content:start;border-top:0}R .rfl-train[data-rfl-train="match"]{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}')}
+.rfl-sign{z-index:2;pointer-events:none}
 .rfl-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rfl-pair{display:grid;justify-items:center;align-content:start;gap:5px;padding:10px 8px;border:3px solid transparent;border-radius:14px;color:#fff;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#a37686,#6b4756) border-box;box-shadow:0 0 0 1.5px #0a0d0c}
 .rfl-pair .fc{display:flex}.rfl-pair .fc>*+*{margin-left:-8px}.rfl-pair .nm{display:flex;flex-wrap:wrap;justify-content:center;font-size:13px;line-height:1.3}.rfl-pair>i{width:100%;height:9px;border-radius:5px;background:#0d070a;box-shadow:inset 0 1px 2px #000,0 0 0 1px #7d5867;overflow:hidden}.rfl-pair>i::before{content:"";display:block;width:calc(var(--v)*100%);height:100%;background:linear-gradient(#ffa9cb 45%,#e0568f 45%)}.rfl-pair small{display:flex;flex-wrap:wrap;justify-content:center;font-size:11px;line-height:1.35;color:#f0dde4}.rfl-pair .mhg-plate{margin-top:auto;min-height:44px}
@@ -427,6 +608,8 @@ ${''/* マスモン */}
 .rfl-stage>.tag{position:absolute;left:12px;right:12px;bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 9px;padding:5px 10px;border:3px solid transparent;border-radius:12px;color:#fff;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c;line-height:1.35}
 .rfl-stage>.tag :is(small,span,em){font-size:11px;font-style:normal;color:#f0dde4}.rfl-stage>.tag small{color:#ffb3d1}.rfl-stage>.tag b{font-size:20px;font-weight:900}.rfl-stage>.tag em{color:#ffd977}
 .rfl-stage.low>.mon{bottom:58px}.rfl-stage.low::before{bottom:46px;height:52px;width:56%}.rfl-stage.low>.tag b{font-size:16px}
+/* 低い縦(320×568)は名札が2行で高い。横のままの高さだと足元と台を隠すので、2行ぶん上げる */
+@media(orientation:portrait){.rfl-stage.low>.mon{bottom:74px}.rfl-stage.low::before{bottom:60px}}
 ${RF_H} .alu .alu-mm-who button{background:#21141c;border-color:#a37686;box-shadow:0 0 0 1.5px #21141c}${RF_H} .alu .alu-mm-who button[aria-pressed="true"]{border:3px solid #ffe28a;box-shadow:0 0 0 1.5px #21141c,0 0 9px 3px #ffb52e99}
 .rfl-lintel.who{padding:6px 10px 5px;min-height:0}.rfl-lintel.who .alu-mm-who{flex:1;min-width:0;margin:0;padding:3px 3px 4px}
 .rfl-base .alu-mm-bars{margin:0;padding:8px 10px;border-radius:9px;background:#20131b;box-shadow:inset 0 1px 3px #000}${RF_H} .alu-mm-bars>div{color:#fff}${RF_H} .alu-mm-bars i{height:9px;border-radius:5px;background:#0d070a;box-shadow:inset 0 1px 2px #000,0 0 0 1px #7d5867}${RF_H} .alu-mm-bars b{background:linear-gradient(#ffd98a 45%,#e59a2e 45%)}

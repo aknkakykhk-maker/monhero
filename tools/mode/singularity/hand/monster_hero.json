@@ -1,0 +1,33 @@
+{
+  "idea": "道が細く暗くなり、サビで一気に開く。最後のサビの直前で時間が止まり、赤い空が金に変わる",
+  "looks": [[85,"divine",420]],
+  "bars": [
+    [75,4,"pose",[[0,{"roll":0,"zoom":1,"pitch":0,"thin":1,"dark":0}],[2,{"roll":6,"zoom":1.03,"pitch":0.4,"thin":0.93,"dark":0.15}],[4,{"roll":-7}],[6,{"roll":8,"zoom":1.07,"pitch":0.8,"thin":0.84,"dark":0.35}],[8,{"roll":-9}],[10,{"roll":10,"zoom":1.11,"pitch":1.15,"thin":0.75,"dark":0.55}],[12,{"roll":-11}],[14,{"roll":12,"zoom":1.15,"pitch":1.45,"thin":0.66,"dark":0.75}],[15.6,{"roll":0,"zoom":1.18,"pitch":1.5,"thin":0.6,"dark":0.88}]]],
+    [79,1,"pose",[[0.1,{"zoom":1.18,"pitch":1.5,"thin":0.6,"dark":0.88,"roll":0}],[1.1,{"zoom":0.66,"pitch":-1,"thin":1.07,"dark":0}],[2.2,{"zoom":0.72,"roll":9,"pan":0.18}],[4,{"zoom":0.88,"pitch":-0.4,"thin":1,"roll":15,"pan":0.2}]]],
+    [80,1,"part:sway2",1.1],
+    [81,1,"part:step",1.1],
+    [82,1,"part:highlow",1],
+    [83,1,"part:rush",1],
+    [84,1,"pose",[[0.35,{"roll":11,"zoom":0.72,"pitch":-1,"pan":-0.12,"dark":0.82}],[1.02,{"zoom":0.72}],[1.25,{"zoom":0.77}],[1.8,{"zoom":0.72}],[2.02,{"zoom":0.72}],[2.25,{"zoom":0.78}],[2.8,{"zoom":0.72}],[3,{"roll":11,"pitch":-1,"pan":-0.12,"dark":0.82}],[3.55,{"roll":0,"zoom":1.24,"pitch":1.5,"pan":0,"dark":0.4,"tall":0.8}]]],
+    [85,1,"pose",[[0.9,{"zoom":0.6,"pitch":-1,"tall":1.03,"dark":0,"roll":0,"thin":1.05}],[2,{"zoom":0.62,"roll":-6}],[4,{"zoom":0.84,"pitch":-0.5,"tall":1,"thin":1,"roll":-16,"pan":-0.2}]]],
+    [86,1,"part:sway2",1.15],
+    [87,1,"part:cut",1],
+    [88,1,"part:step",1.15],
+    [89,1,"part:rush",1.1],
+    [90,1,"rest"],
+    [91,1,"part:highlow",1],
+    [92,1,"part:sway",1.1],
+    [93,1,"pose",[[1,{"roll":0,"zoom":1.02,"pitch":0.6,"thin":0.92}],[2.5,{"zoom":1.14,"pitch":1.3,"thin":0.74,"dark":0.35}],[3.6,{"zoom":1.24,"pitch":1.5,"thin":0.66,"dark":0.5}]]],
+    [94,3,"big:swing",1.1],
+    [97,1,"rest"],
+    [98,1,"part:step",1.1],
+    [99,1,"part:sway2",1.1],
+    [100,1,"part:highlow",1],
+    [101,1,"part:gaze",1],
+    [102,1,"part:orbit",1],
+    [103,1,"rest"],
+    [104,3,"big:parade",1.1],
+    [107,1,"part:squeeze",1]
+  ],
+  "end": "heaven"
+}

@@ -392,6 +392,8 @@ check('プロの説明に編成の特殊制約が書いてある',
     && pointOf('pro', '供モンの加入').includes('5体') && pointOf('pro', '供モンの加入').includes('3体'));
 // 2026-12-06 束4: 項目の頭の絵文字はやめた(飾りの絵文字・ui-rules §0b-5)。見出しはモードの色の線で区切る
 check('説明の見出しは「とは？」で、項目に飾りの絵文字を出さない', has('{mode.points.map(([,title,text])=>(') && has('${mode.label}とは？'));
+// 新しい見た目(印が入)の行は、項目の絵文字を文字で出さず、彫った印に置き換える(2026-12-23)
+check('新しい見た目の説明の項目も、絵文字を文字で出さない', has("<RefreshMbSeal id={REFRESH_RULE_MARK[mark] || 'star'}/>") && !/data-battle-rule-point className="mhrc-rule">[^\n]*>\s*\{mark\}/.test(source));
 check('モードを変えても選択中の難易度は変えない', !/setBattleMode\(mode\.id\);[^}]*setDifficulty/.test(source));
 check('横スライドの難易度選択を維持している', has('snap-x snap-mandatory') && has("touchAction:'pan-x pinch-zoom'") && has('前の難易度') && has('次の難易度'));
 check('難易度カードからWAVE1の敵情報を外した', !has('createBattleEnemy(1,key)') && !has('<small className="text-amber-300 font-black">WAVE 1</small>'));

@@ -103,7 +103,7 @@ function MsxHd({ back, onBack, title = '🌱 モンヒロサクセス', sub, rig
       {/* 育成中などシナリオ名(sub)があるときは、題は「みゅあ編」だけにする(2026-11-15 社長。字の大きい設定でも切れない) */}
       {sub && title === '🌱 モンヒロサクセス' ? <span className="ti" data-msx-hd-sc>{sub}</span>
         : <span className="ti" data-ki={msxKiSplit(title).ki}>{msxKiSplit(title).t}{title === '🌱 モンヒロサクセス' && typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}{sub ? <small>{sub}</small> : null}</span>}
-      {right != null && <span className="rt" data-ki={typeof msxKiSplit === 'function' ? msxKiSplit(right).ki : undefined}>{typeof msxKiSplit === 'function' && typeof right === 'string' ? msxKiSplit(right).t : right}</span>}
+      {right != null && right !== '' && <span className="rt" data-ki={typeof msxKiSplit === 'function' ? msxKiSplit(right).ki : undefined}>{typeof msxKiSplit === 'function' && typeof right === 'string' ? msxKiSplit(right).t : right}</span>}
     </div>
   );
 }
@@ -276,7 +276,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
           <div className="msx-md-top">
             <div className="msx-md-art">
               {/* 名前を付けていない子は「スネグーラチカ / Lv.3・スネグーラチカ」と同じ名前が2行になっていたので、下の行の種の名前を落とす(2026-11-20 r1119-033 育-41) */}
-              <div className="nm">{head ? <span className="msx-md-head">{head}</span> : null}{(() => { const nm0 = name || msxMonName(species); const sb = sub && typeof sub === 'string' && sub.endsWith(`・${nm0}`) ? sub.slice(0, -(nm0.length + 1)) : sub; return sb ? <small>{sb}</small> : null; })()}</div>
+              <div className="nm">{head ? <span className="msx-md-head">{head}</span> : null}{(() => { const nm0 = name || msxMonName(species); const sb = sub && typeof sub === 'string' && sub.endsWith(`・${nm0}`) ? sub.slice(0, -(nm0.length + 1)) : sub; return sb ? <small>{typeof sb === 'string' ? sb.split('・').map((x, i, all) => <span key={i} style={{ display: 'inline-block', maxWidth: '100%' }}>{x}{i < all.length - 1 ? '・' : ''}</span>) : sb}</small> : null; })()}</div>
               {art || <img src={msxMonImg(species)} style={monsterArtStyle(msxMonImg(species))} alt=""/>}
               {/* 総合力は絵の下端に重ねる(左の列の背を足さない。2026-12-04 社長の配置案) */}{power != null ? <div className="pw ov" data-msx-md-power><small>総合力</small><b>{msxFmt(power)}</b>{rank ? <i className={msxRankCls(rank)}>{rank}</i> : null}{gradeLabel ? <i className="msx-md-grade">{gradeLabel}</i> : null}</div> : null}
             </div>

@@ -191,7 +191,7 @@ ${RG} [data-card-gain-count]{margin:2px 0 8px;padding:9px 6px;border-radius:10px
    上半分 = 相手(赤み・赤い縁)/ 下半分 = 自分(金の光・金の縁)。番は data-rg-phase(me 金・foe 赤・guard 水色)で画面ごと光る */
 ${RG} [data-card-battle]{--foe:#ff7d69;--me:#f0c24e;--tray:linear-gradient(#24120a,#43250f);background:#143a2d!important}
 .rg-scene-bd,.rg-scene-tint{position:absolute;z-index:-10;inset:0;overflow:hidden;pointer-events:none}
-.rg-scene-bd>canvas{position:absolute;inset:0;width:100%;height:100%}
+.rg-scene-bd{background:url('images/home-refresh/scenes/card-tate.webp') 47% 0/cover no-repeat}.rg-scene-bd.wide{background:url('images/home-refresh/scenes/card-yoko.webp') 50% 35%/cover no-repeat}
 .rg-scene-tint::before,.rg-scene-tint::after{content:"";position:absolute;inset:0;transition:opacity .25s}
 .rg-scene-tint::before{background:linear-gradient(#0a0808c7 0,#5a120c8f 12%,#7a1a1059 36%,#0000 50%,#0000 56%,#c98a1a33 72%,#0d1712b8 92%)}
 ${RG} [data-rg-phase="foe"] .rg-scene-tint::after{background:linear-gradient(#ff43308c 0,#ff433040 34%,#0000 48%,#02060499 66%,#020604b3)}
@@ -246,6 +246,11 @@ ${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-turn-summary-chip]{p
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]){gap:2px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log]{padding-top:1px;padding-bottom:1px}
 ${RG} [data-card-stage][data-card-stage-fit="3"]:has([data-card-turn-summary-chip]) [data-card-log] .line-clamp-2{-webkit-line-clamp:1}
+/* 縮むと、中の字だけが下の札の上へはみ出し、入り切らないことも測れない(2026-12-22) */
+${RG} [data-card-stage]>:is([data-card-log],[data-card-bubble][data-card-bubble-cut],[data-card-turn-summary-chip]){flex-shrink:0}
+/* 1番小さい画面(320×568・568×320)の、3行になる長い台詞 */
+@media(max-width:359px){${RG} [data-card-stage][data-card-stage-fit="3"] [data-card-bubble][data-card-bubble-cut]{padding-block:0!important;font-size:10.5px!important;line-height:1.12!important}}
+${rgTiny('R [data-card-stage][data-card-stage-fit="3"] [data-card-bubble][data-card-bubble-cut]{padding-block:0!important;font-size:10.5px!important;line-height:1.12!important}R [data-card-back-attack].mh-button{padding-inline:6px;font-size:12px;letter-spacing:-.05em}')}
 ${RG} [data-card-log]{background:#0d0f12f2;box-shadow:0 0 0 1px #8a5a2c}
 /* 手札: 使える札 = 番の色の縁で一段前へ / 使えない札 = 灰色。理由は絵(札の上半分)を避けて下半分へ */
 ${RG} [data-rg-phase="me"] [data-card-hand-card][data-rg-on="1"]>img:not(.outline){box-shadow:0 0 0 2px #ffd257,0 0 0 3.5px #0a0d0c,0 0 12px 3px #ffb52ea6}
@@ -267,10 +272,20 @@ ${RG} [data-card-battle] .fixed.inset-0>.bg-slate-900 button:not(.mh-button):is(
 /* ==== カードランクアップの演出(部品はモンヒロビートと同じ。カードの時だけ石にする) ==== */
 ${RG} [data-player-rank-up="card"]{border:2px solid transparent;border-radius:12px;background:${rfStone('#41607f', 60, 90)};box-shadow:0 0 0 1.5px #0a0d0c}
 ${RG} [data-player-rank-up="card"]>small{color:#ffe08a}
-${RG} [data-player-rank-up-fx="card"]{--prfx-ray:#ffd96a3d;--prfx-band:#8a5a18;background:radial-gradient(70% 46% at 50% 34%,#4b77a2cc,#0000 72%),linear-gradient(#0b1522d9,#070d17f2),var(--rf-st,none) 0 0/240px,#1a2c42}
-${RG} [data-player-rank-up-fx="card"] .mh-prfx-title{color:#ffe08a;text-shadow:0 -1px 0 #6b430f,0 3px 0 #6b430f,0 5px 6px #000}
-${RG} [data-player-rank-up-fx="card"] .mh-prfx-gain{border:2px solid transparent;background:${rfStone('#2c4663', 60, 20)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
-${RG} [data-player-rank-up-fx="card"] .mh-prfx-gain.bonus{background:${rfStone('#4f7699', 60, 90)}}
+/* 画面いっぱいのお祝いは、モンヒロビートの新しい形(42-refresh-f.jsx の refreshBeatRankUp)のまま。地と石を藍色にする */
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"]{background:#070d17}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"]::before{background:radial-gradient(70cqmax 46cqmax at 50% var(--cy),color-mix(in srgb,var(--ray) 34%,#2b5580b3),#1b3856b3 46%,#070d17e6 100%),var(--rf-st,none) 0 0/240px,#1a2c42}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-kind{color:#d3e2f2;background:#0b1624}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain{${rfbPlate('#2f4d6d', 60, 20, 'gold')}}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain.bonus{background:${rfbStone('#4f7699', 60, 90)}!important}
+${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain small{color:#e6f0fa}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain u{color:#c3d5e8}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain small{white-space:nowrap;letter-spacing:-.05em}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain em{white-space:nowrap;letter-spacing:-.04em}
+@container (orientation:portrait) and (max-width:350px){${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain small{font-size:11px;letter-spacing:-.08em}}
+/* 横: 円盤石を上で切らない・角の札(5ランクごと)を絵に重ねない */
+@container (orientation:landscape) and (max-height:520px){${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n],${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n][data-n="4"],${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n][data-n="5"]{--cy:29.5cqh}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-stage{--h:clamp(76px,24cqh,132px)}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n] .rbu-gain:has(em){padding-top:18px}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n]:has(.rbu-gain em) .rbu-gain{--pic:36px}}
+@container (orientation:landscape) and (max-height:345px){${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n],${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n][data-n="4"],${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n][data-n="5"]{--cy:24cqh}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-stage{--h:72px}${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"][data-n]:has(.rbu-gain em) .rbu-gain{--pic:26px}}
+/* セットできる枚数が増えた時の絵: 実物のカードの裏を、その枚数だけ扇に */
+.rg-fan{position:relative;display:block;width:100%;height:100%}
+.rg-fan>img.rg-fan-c{position:absolute;left:50%;bottom:17%;width:48%!important;height:auto!important;margin-left:-24%;border-radius:3px;transform:rotate(var(--r))!important;transform-origin:50% 130%;box-shadow:0 0 0 1px #0a0d0c,0 2px 4px #000a}
 
 /* ==== 図鑑・ルール・記録・オプション・ランキング・マルチの部屋・デッキ登録 ==== */
 /* 選ぶボタン(図鑑・ランキング・オプション): 沈んだ暗い石 / 選んでいる = 明るい石 + 金の縁。44px */
@@ -324,8 +339,15 @@ ${RG} [data-card-kit]>div:last-child{text-align:center;color:#d3e2f2}
 ${RG} [data-card-kit-contents]{top:9px;right:10px;min-height:44px;border:2px solid transparent;border-radius:9px;color:#fff6dc;background:${rfStone('#41607f', 150, 40)}}
 ${rfLand('R [data-card-kit]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:12px}R [data-card-kit]>div:nth-child(2){grid-area:1/1/3/2;align-items:flex-start;justify-content:flex-start;gap:6px;margin:0}R [data-card-kit]>div:nth-child(2)>img{width:min(31.5%,84px)!important;height:auto}R [data-card-kit]>div:first-child{grid-area:1/2;min-height:0!important;padding:3px 0 2px!important;word-break:auto-phrase}R [data-card-kit]>div:last-child{grid-area:2/2;padding-bottom:46px;font-size:11px;text-align:left!important;word-break:auto-phrase}R [data-card-kit-contents]{top:auto!important;bottom:9px}')}
 ${rgTiny('R [data-card-kit]>div:first-child{font-size:12px!important;letter-spacing:-.05em}R [data-card-top="starter"]>.mh-screen-head h2{font-size:16px;letter-spacing:-.04em}R [data-card-top="starter"] .mh-button-primary{padding-inline:4px;font-size:13px;letter-spacing:-.05em}')}
+/* 戦術カードの一覧: 送った時に上に残る種類の札の地 */
+${RG}{--ct-bar:#0f1a2a}
+${rgTiny('R [data-card-tactics]>.mh-screen-head h2{font-size:13px;letter-spacing:-.05em}R [data-card-reg]>.mh-screen-head{flex-wrap:wrap}R [data-card-reg]>.mh-screen-head>div:first-of-type{flex-basis:108px}R [data-card-reg]>.mh-screen-head h2{font-size:16px}')}
+${RG} .tcd-side{border-color:#3a516b;background:#0f1a2a}
+${RG} [data-card-reg-row] .tcr b{letter-spacing:-.07em}
+@media(max-width:359px){${RG} [data-card-reg-row] .tcr b{font-size:10px;letter-spacing:-.1em}${RG} [data-card-reg-row] button:not(.tcr){min-width:34px}}
 /* デッキ登録の「戦い方」「登録」 */
-${RG} [data-card-reg]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-pvp="over"]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-reg-mon-copy].mh-button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-wrap:balance}
+${RG} [data-card-reg]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary):not(.mh-screen-head .mh-button),${RG} [data-card-pvp="over"]>:not(.mh-screen-head) .mh-button:not(.mh-button-primary),${RG} [data-card-reg-mon-copy].mh-button{border:2px solid transparent;color:#fff6dc;background:${rfStone('#41607f', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #131f2e;text-wrap:balance}
+${RG} [data-card-reg] .mh-button-primary{word-break:auto-phrase;text-wrap:balance}
 ${RG} [data-card-reg-row] button{min-width:38px;min-height:32px}
 ${RG} :is([data-card-reg-edit],[data-card-reg-aces-toggle]){min-height:44px;margin-block:-8px;padding-inline:6px}
 ${RG} [data-card-reg-smart]>div:first-child{flex-wrap:wrap;white-space:nowrap}
@@ -397,6 +419,57 @@ ${RF_H} [data-card-deck-edit] [data-card-deck-pick].ring-2 [data-card-deck-in]{c
 ${RF_H} [data-card-deck-edit] [data-card-deck-pick].ring-2 [data-card-deck-in]>span{color:#fff}
 ${RF_H} [data-card-deck-edit] [data-card-deck-pick].ring-2>[data-card-deck-tile]{border-radius:6px;box-shadow:0 0 0 2.5px #ffd257}
 ${RF_H} [data-card-deck-info]{position:relative;width:22px;height:22px;border-color:#e0ad45}${RF_H} [data-card-deck-info]::after{content:"";position:absolute;inset:-6px -4px}
+/* 相手を選ぶ画面の「デッキ」の選び口: 1行44px以上。背の低い画面や、昔のデッキが増えた時は、一覧の中だけを送る */
+${RG} :is([data-card-foe-deck-picker-open],[data-card-foe-deck-choice]){min-height:44px;font-size:13px}
+${RG} [data-card-foe-deck-picker-list]{max-height:300px;overflow-y:auto;scrollbar-width:thin}
+@media(orientation:portrait) and (max-height:700px){${RG} [data-card-foe-deck-picker-list]{max-height:206px}}
+${rfLand('R [data-card-foe-deck-picker-list]{max-height:264px}')}
+${rgTiny('R [data-card-foe-deck-picker-list]{max-height:164px}')}
+/* ==== 対戦前の「VS」: 部屋の卓をはさんで、向こうに相手・手前に自分。名前の石は外の端、3体は真ん中の円盤石へ向けて寄せる ==== */
+.rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;cursor:pointer;user-select:none;color:#fff;background:#143a2d}
+.rg-vs-half{position:relative;display:flex;min-width:0;min-height:0;flex:1 1 0;flex-direction:column;--sub:.6;--big:min(44*var(--cw),46*var(--ch),230px)}
+.rg-vs-half.stand{--sub:.55;--big:min(29*var(--cw),44*var(--ch),180px)}.rg-vs-half.me{--big:min(44*var(--cw),56*var(--ch),260px)}
+.rg-vs-half::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#0a0808b3,#7a1a1080 45%,#7a1a1000)}
+.rg-vs-half.me::before{background:linear-gradient(#c98a1a00,#c98a1a40 45%,#0d1712cc)}
+.rg-vs-name{position:relative;z-index:3;display:flex;flex:none;min-height:54px;align-items:center;gap:10px;padding:5px 14px;background:${rfStone('#7c2c24', 40, 10, '#0000')};box-shadow:0 2px 0 #e0ad45,0 5px 7px #0007}
+.rg-vs-half.me .rg-vs-name{order:9;background:${rfStone('#28425f', 40, 30, '#0000')};box-shadow:0 -2px 0 #e0ad45,0 -5px 7px #0007}
+.rg-vs-name>div{min-width:0;flex:1}
+.rg-vs-name:has(.rg-vs-style)>div:first-child{flex:1 0 auto}
+.rg-vs-name b{display:block;overflow:hidden;font-size:20px;font-weight:900;line-height:1.25;text-overflow:ellipsis;white-space:nowrap;${RF_CARVE}}
+.rg-vs-name b.long{font-size:16px}
+.rg-vs-name small{display:block;overflow:hidden;font-size:12px;font-weight:700;line-height:1.35;color:#ffe9b0;text-overflow:ellipsis;white-space:nowrap}
+${RF_H} .rg-vs-name>.rg-vs-style{display:flex;flex:0 1 auto;max-width:74%;flex-direction:column;align-items:flex-end;gap:2px}${RF_H} .rg-vs-style>div{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;justify-content:flex-end;gap:5px;font-size:11px;line-height:1.3;color:#ffe9b0;text-align:right}${RF_H} .rg-vs-style>div:last-child{font-size:13px;color:#fff}
+${RF_H} .rg-vs-style small{padding:0 5px;border-radius:4px;font-size:10px;line-height:1.4;color:#ffe9b0;background:#0b1420a6}${RF_H} .rg-vs-style [data-card-foe-deck-chip-name]>[aria-hidden]{display:none}
+.rg-vs-icon{position:relative;flex:none;width:76px;height:76px;margin:-34px 0 0;filter:drop-shadow(0 3px 4px #000a)}
+.rg-vs-half.foe .rg-vs-icon{margin:0 0 -34px}
+.rg-vs-stage{position:relative;display:flex;min-height:0;flex:1;align-items:flex-end;justify-content:center;padding:0 6px 56px}
+.rg-vs-half.me .rg-vs-stage{align-items:center;padding:40px 6px 6px}
+.rg-vs-stand{--f:min(15.4*var(--cw),15.2*var(--ch));--fx:calc(var(--f)*1.2);position:absolute;z-index:0;inset:0 0 -17px}
+.rg-vs-stand>div{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 36px),0 100%);-webkit-mask:linear-gradient(90deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3));mask:linear-gradient(90deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3))}
+.rg-vs-stand img{position:absolute;max-width:none}
+.rg-vs-half.stand .rg-vs-mons{margin-left:auto}
+.rg-vs-say{position:absolute;z-index:2;top:12px;right:10px;width:52%;padding:7px 11px;border:2px solid #e0ad45;border-radius:12px 12px 12px 3px;background:#0b1420;font-size:13px;font-weight:700;line-height:1.4}
+.rg-vs-mons{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center}
+.rg-vs-mon{position:relative;display:flex;flex:none;flex-direction:column;align-items:center;width:calc(var(--big)*var(--sub));margin:0 0 19px;z-index:2}
+.rg-vs-mon.big{z-index:1;margin-bottom:0;width:var(--big)}
+.rg-vs-mon::before{content:"";position:absolute;z-index:-1;bottom:14px;left:50%;width:86%;height:18px;transform:translateX(-50%);background:radial-gradient(closest-side,#000b,#0000)}
+.rg-vs-mon>span:last-child{max-width:100%;padding:0 6px;border-radius:5px;background:#0b1420d9;font-size:11px;font-weight:900;line-height:17px;white-space:nowrap}
+.rg-vs-mon.big>span:last-child{font-size:13px;line-height:20px}
+.rg-vs-mon>span.long:last-child{max-width:none;padding:0 3px;font-size:10px;letter-spacing:-.04em}.rg-vs-mon.big>span.long:last-child{font-size:12px}.rg-vs-mon:last-child>span.long{position:relative;left:-14px}
+.rg-vs-half.stand .rg-vs-stage{padding-right:2px}.rg-vs-half.stand .rg-vs-mon:first-child>span.long{position:relative;left:9px}
+.rg-vs-cut{position:absolute;z-index:2;top:50%;left:-4%;width:108%;height:5px;margin-top:-2.5px;transform:rotate(-5deg);background:linear-gradient(#fff3c0,#e0ad45 45%,#8a5a18);box-shadow:0 0 0 1.5px #0a0d0c,0 4px 7px #000a}
+.rg-vs-disc{position:absolute;z-index:4;top:50%;left:50%;width:96px;height:96px;margin:-48px 0 0 -48px}
+.rg-vs-disc .face{position:absolute;inset:0;border-radius:50%;background:${RF_DISC} 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 5px #0a0d0c,0 6px 10px 4px #000a;animation:rgVsTurn 1.1s cubic-bezier(.1,.7,.2,1) both}
+.rg-vs-disc .face::after{content:"";position:absolute;inset:0;border-radius:50%;background:#1c100466}
+${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{position:absolute;inset:0;display:grid;width:auto;height:auto;place-items:center;border-radius:0;background:none;box-shadow:none;font-size:36px;font-weight:900;font-style:normal;line-height:1;color:#ffe9b0;text-shadow:0 -1px 0 #000,0 3px 0 #0a0d0c,0 0 6px #000}
+.rg-vs-go{flex:none;font-size:20px;color:#ffd96a;text-shadow:0 2px 2px #000}
+/* 大きい札・字の札・石は、動き終わったら重ねたままにしない(終わりの形は動きの無い時と同じ)。全部で解くと、その度の描き直しがかえって重い */
+.rg-vs :is(.mh-vs-foe,.mh-vs-fade,.face){animation-fill-mode:backwards!important}
+@keyframes rgVsTurn{from{transform:rotate(-300deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.rg-vs-disc .face{animation:none}}
+@media(max-width:359px){${RF_H} .rg-vs-name>.rg-vs-style{max-width:none}${RF_H} .rg-vs-style>div{flex-wrap:nowrap;font-size:10px;letter-spacing:-.04em;white-space:nowrap}${RF_H} .rg-vs-style>div:last-child{font-size:12px}.rg-vs-name:has(.rg-vs-style){gap:6px}.rg-vs-name{min-height:46px;padding:3px 10px}.rg-vs-name b{font-size:16px}.rg-vs-name small{font-size:11px}.rg-vs-icon{width:60px;height:60px}.rg-vs-say{top:8px;padding:4px 8px;font-size:12px}.rg-vs-disc{width:72px;height:72px;margin:-36px 0 0 -36px}${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{font-size:27px}.rg-vs-stage{padding-bottom:42px}.rg-vs-half.me .rg-vs-stage{padding-top:34px}.rg-vs-half.me{--big:min(44*var(--cw),50*var(--ch))}}
+${rfLand('R .rg-vs{flex-direction:row-reverse}R .rg-vs-half.rg-vs-half{--big:min(38*var(--cw),50*var(--ch),190px)}R .rg-vs-half.rg-vs-half.stand{--big:min(28*var(--cw),44*var(--ch),170px)}R .rg-vs-name{order:9;min-height:50px;box-shadow:0 -2px 0 #e0ad45,0 -5px 7px #0007}R .rg-vs-half .rg-vs-icon.rg-vs-icon{width:60px;height:60px;margin:-18px 0 0}R .rg-vs-half.foe:not(.stand) .rg-vs-name{flex-direction:row-reverse;text-align:right}R .rg-vs-half .rg-vs-stage.rg-vs-stage{align-items:flex-end;padding:8px 6px 16px}R .rg-vs-half.foe .rg-vs-stage.rg-vs-stage{padding-left:40px}R .rg-vs-half.me .rg-vs-stage.rg-vs-stage{padding-right:40px}R .rg-vs-half.foe.stand .rg-vs-stage.rg-vs-stage{padding-left:14px}R .rg-vs-half.stand .rg-vs-mons{margin:0 auto 0 0}R .rg-vs-stand{--f:min(15*var(--cw),15*var(--ch));--fx:calc(100% - var(--f)*1.2);inset:0}R .rg-vs-stand>div{clip-path:none;-webkit-mask:linear-gradient(270deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3));mask:linear-gradient(270deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3))}R .rg-vs-say{right:auto;left:62px;top:14px;width:50%;border-radius:12px 12px 3px 12px}R .rg-vs-cut{top:-4%;left:50%;width:5px;height:108%;margin:0 0 0 -2.5px;transform:rotate(5deg);background:linear-gradient(90deg,#fff3c0,#e0ad45 45%,#8a5a18)}R .rg-vs-disc{top:29%}R .rg-vs-half::before{background:linear-gradient(90deg,#7a1a1026,#7a1a1099)}R .rg-vs-half.me::before{background:linear-gradient(90deg,#0d171299,#c98a1a26)}')}
+${rgTiny('R .rg-vs-name>.rg-vs-style{max-width:none}R .rg-vs-style>div{flex-wrap:nowrap;font-size:10px;letter-spacing:-.05em;white-space:nowrap}R .rg-vs-style>div:last-child{gap:3px;font-size:11px}R .rg-vs-style>div:last-child>small{padding:0 3px}R .rg-vs-style>div:first-child>small{display:none}R .rg-vs-name{min-height:42px;padding:2px 10px}R .rg-vs-name b{font-size:16px}R .rg-vs-name b.long{font-size:13px}R .rg-vs-name small{font-size:11px}R .rg-vs-half .rg-vs-icon.rg-vs-icon{width:50px;height:50px;margin:-14px 0 0}R .rg-vs-disc{width:72px;height:72px;margin:-36px 0 0 -36px}R .rg-vs-disc [data-card-vs-mark].rg-vs-mark{font-size:27px}R .rg-vs-half.stand .rg-vs-mon:last-child>span.long{left:-24px}R .rg-vs-say{left:46px;top:8px;width:54%;padding:4px 8px;font-size:12px}')}
 `; };
 
 // ---- トップ: 卓と、いまのデッキの3体 ----
@@ -509,26 +582,132 @@ const RefreshCardPickShelf = ({ db, rows, sel, usable, onPick, attrs = null }) =
   </button>; })}
 </div>;
 // 画面いっぱいの演出を、送る箱の外(画面の根)へ出す。横の画面では、送る箱のぼかし(mask)が中の fixed まで切るため
+// ==== 対戦の音(2026-12-22 社長「この音で入れる」)。新しい見た目の時だけ。場面と名前の表: docs/progress/se-renewal-2026-12-22/README.md ====
+const REFRESH_CARD_SE_FIRST = ['vs', 'vs-s', 'win', 'lose', 'deal'];
+const REFRESH_CARD_SE = ['draw', 'pick', 'play', 'foe', 'hit1', 'hit2', 'hit3', 'finish', 'sw1', 'sw2', 'sw3', 'cutin', 'guard', 'dodge', 'reflect', 'zero', 'heal', 'guts', 'cant', 'down', 'turn', 'foeturn', 'defturn'];
+// 先に読む。VS では初めと終わりの音、対戦に入ったら残りと、2人のデッキにある技の属性の分だけ(効果音の控えは16MBまでなので、使わない属性は読まない)
+const refreshCardSeLoad = (db = null, st = null) => {
+  if (!homeRefreshOn()) return;
+  if (!st) { SeKit.load(REFRESH_CARD_SE_FIRST.map((n) => `cb-${n}`)); return; }
+  const kinds = new Set(); st.players.forEach((p) => new Set([...(p.hand || []), ...(p.deck || [])]).forEach((no) => { const k = cardOf(db, no) ? cardMotionKindOf(db, no, null) : null; if (k) kinds.add(k); }));
+  const elements = [...new Set([...kinds].map(refreshCardSeElement).filter(Boolean))];
+  SeKit.load([...REFRESH_CARD_SE.map((n) => `cb-${n}`), ...elements.flatMap((e) => ['c', 'h', 'b'].map((k) => `bt2-${k}-${e}`))]);
+};
+// name … 新しい音 / old … 今の見た目の時に鳴らす、今までの音
+const refreshCardSe = (name, { old = null, ...opts } = {}) => { if (homeRefreshOn()) { if (name) SeKit.play(`cb-${name}`, { scope: 'card', now: true, ...opts }); } else if (old) old(); };
+const refreshCardSeStop = (scope = 'card') => { if (homeRefreshOn()) SeKit.stop(scope); };
+// 攻撃の動きが始まってから、絵が当たる瞬間まで(ms)。当たりの音・数字・受ける動きをここにそろえる(今の見た目は、動きの長さの半分のまま)
+const refreshCardLead = (kind) => { const half = Math.round(cardMotionMs(kind) * 0.5); if (!homeRefreshOn()) return half; const sp = skillFxSpecOf(kind); return sp && Number.isFinite(sp.hit) ? Math.round(sp.hit) : half; };
+// 技の種類 → 属性(振りかぶりの代わりに溜めの音・当たりに重ねる音 audio/se-bt2-*.mp3 を選ぶ)。ここに無い種類は属性なし
+const REFRESH_CARD_SE_KIND = Object.freeze({
+  fire: ['cardFire', 'cardBreath', 'cardAreaFire'], ice: ['cardIce', 'cardAreaIce'], bolt: ['cardThunder'], water: ['cardWater'], dark: ['cardDark'],
+  holy: ['cardLight', 'cardBeam', 'cardAreaStar', 'cardSpeRing'], magic: ['cardOrb', 'cardSong', 'cardKiss', 'cardSpeSong', 'cardSpeEye'], plant: ['cardLeaf', 'cardGas'],
+  slash: ['cardSword', 'cardBlade', 'cardClaw', 'cardDrill', 'cardTail', 'cardSpin', 'cardAreaWind'],
+});
+// モンヒロの技の動き・キュービの技は、名前でなく動きの色で引く
+const REFRESH_CARD_SE_COLOR = Object.freeze({ fire: 'fire', ice: 'ice', thunder: 'bolt', blue: 'water', dark: 'dark', holy: 'holy', cosmic: 'magic', plant: 'plant' });
+const refreshCardSeElement = (kind) => {
+  const head = String(kind || '').split('@')[0];
+  const byName = Object.keys(REFRESH_CARD_SE_KIND).find((e) => REFRESH_CARD_SE_KIND[e].includes(head)); if (byName) return byName;
+  if (/^card(?!Kyubi|Orihime)/.test(head)) return '';
+  const sp = head ? skillFxSpecOf(head) : null; if (!sp) return '';
+  const color = Object.keys(SKM_COLOR).find((c) => SKM_COLOR[c][0] === sp.c1 && SKM_COLOR[c][1] === sp.c2);
+  return REFRESH_CARD_SE_COLOR[color] || '';
+};
+// now … 先読み(Tone の既定は100ms)をせず、指示の時刻にそのまま鳴らす。付けないと、絵より100ms遅れて耳に届く
+// 1つの攻撃の音: ①大技・とどめはカットイン ②属性があれば溜め・無ければ振りかぶり ③当たり ④属性の重ね。
+//   hits … この手の当たりと回復 / no・kind … 攻めた技のカードと動きの種類(動きを流さない手は null・空)/ at … 絵が当たる時刻(動きの始まりから)/ last … 相手の最後の1体を倒した / cut … カットインが出た
+const refreshCardHitSe = (db, hits, { no = null, kind = '', at = 0, last = false, cut = false } = {}) => {
+  const se = (name, t, db0 = 0) => SeKit.play(name, { scope: 'card', now: true, max: 6, at: Math.max(0, t), db: db0 });
+  const names = new Map(); const put = (n, t) => { if (!names.has(n)) names.set(n, t); };
+  const tiers = [];
+  hits.forEach((h) => {
+    if (h.heal) { put('heal', at); return; }
+    if (h.reflect) { put('reflect', at + 260); return; }
+    if (h.evaded && !h.dmg) { put('dodge', at); return; }
+    if (h.guarded && !last) { put('guard', at); return; }
+    if (!(h.dmg > 0)) { put('zero', at); return; }
+    const c = no && !h.self ? cardOf(db, no) : null;
+    tiers.push(c ? CARD_MOTION_TIER_OF(c) : h.dmg >= 6 ? 'L' : h.dmg >= 3 ? 'M' : 'S');
+  });
+  const tier = last ? 'F' : tiers.includes('L') ? 'L' : tiers.includes('M') ? 'M' : tiers.length ? 'S' : '';
+  const element = refreshCardSeElement(kind);
+  if (cut || last) se('cb-cutin', at > 0 ? -20 : 0, -5);
+  if (kind && at > 0) { // 動きを流す手だけ
+    if (element) se(`bt2-c-${element}`, at - 460, -1);
+    else if (at < 330) se('cb-sw1', at - 165); else if (at < 700) se('cb-sw2', at - 345); else se('cb-sw3', at - 735);
+  }
+  if (tier) {
+    if (tier === 'F') se('cb-finish', at, -1); else if (tier === 'L') se('cb-hit3', at, -1); else se(tier === 'M' ? 'cb-hit2' : 'cb-hit1', at);
+    if (element) se(`bt2-${tier === 'S' ? 'h' : 'b'}-${element}`, at - 15, { S: -5, M: -4, L: -7, F: -4 }[tier]);
+    else if (tier === 'L' && /^cardBite/.test(kind)) se('bt2-b-strike', at - 15, -7);
+  }
+  names.forEach((t, n) => se(`cb-${n}`, t));
+};
 const refreshGPortal = (node) => { const to = homeRefreshOn() ? rotationAwarePortalTarget() : null; return to ? ReactDOM.createPortal(node, to) : node; };
-// 対戦中の部屋の景色。元の絵(1024×683)から、見える所だけを、出す大きさに合わせて切り出す(絵の量は最大 約0.6MB)
-const RefreshCardBoardScene = ({ wide }) => {
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    let live = true; let image = new Image();
-    const draw = () => {
-      const cv = ref.current; if (!live || !cv || !image || !image.naturalWidth) return;
-      const w = cv.clientWidth || 1, h = cv.clientHeight || 1, iw = image.naturalWidth, ih = image.naturalHeight;
-      // 縦は、部屋と卓のふちが相手側・緑の布が自分側に来る切り方。横は画面いっぱい
-      const sh = wide ? Math.min(ih, iw * h / w) : ih * 0.78, sw = Math.min(iw, sh * w / h);
-      const k = Math.min(1, Math.sqrt(150000 / Math.max(1, sw * sh)));
-      cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
-      const ctx = cv.getContext('2d'); if (!ctx) return;
-      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(image, (iw - sw) * (wide ? 0.5 : 0.47), wide ? (ih - sh) * 0.35 : 0, sw, sh, 0, 0, cv.width, cv.height);
-    };
-    image.onload = draw; image.src = 'images/home-refresh/scenes/card.webp';
-    return () => { live = false; image.onload = null; image = null; };
-  }, [wide]);
-  return <div className="rg-scene-bd" aria-hidden="true"><canvas ref={ref} width="1" height="1"/></div>;
+// 対戦中と対戦前の部屋の景色。元の絵 scenes/card.webp(1024×683)から見える所だけを切り出しておいた小さい画像(縦 300×500・横 560×329)を敷く。
+//   縦は、部屋と卓のふちが相手側・緑の布が自分側に来る切り方。画面の中で canvas に切り出すのは止めた(置いてある間ずっと毎コマ描き直しが走り、切り出す時も重い。2026-12-23 実測)
+const RefreshCardBoardScene = ({ wide }) => <div className={`rg-scene-bd${wide ? ' wide' : ''}`} aria-hidden="true"/>;
+// カードランクのお祝いの「セットできる枚数」の札(97 の cardRankFxGains から)。何ランクも一度に上がった時は、最後の枚数だけを1枚ずつ
+const RefreshCardFan = ({ n }) => { const c = Math.max(1, Math.min(5, n)); return <span className="rg-fan">{Array.from({ length: c }, (_, i) => <img key={i} className="rg-fan-c" src={CARD_BACK_IMG()} alt="" draggable={false} style={{ '--r': `${(i - (c - 1) / 2) * (c > 3 ? 13 : 17)}deg` }}/>)}</span>; };
+const refreshCardFrameGains = (frames) => [['base', '基本カード'], ['breeder', 'ブリーダー'], ['mon', 'モンスターごと']].flatMap(([key, name]) => { const n = Math.max(0, ...frames.map((f) => f[key] || 0)); return n ? [{ pic: <RefreshCardFan n={n}/>, tag: 'セットできる数', text: `${name} ${n}枚まで`, note: '戦術カード' }] : []; });
+// 対戦前の「VS」(83 の CardVsIntro から)。3体の並びは盤・トップと同じ順で、まんなかの1体を大きく。動きの始まる時刻(mh-vs-*)は今までと同じ
+const RefreshCardVsMons = ({ db, monsters, side, start, step }) => (
+  <div className="rg-vs-mons">{(monsters || []).slice(0, 3).map((no, i, all) => {
+    const m = cardMonsterOf(db, no); if (!m) return null;
+    const art = cardMonArtOk(m); const big = i === (all.length > 1 ? 1 : 0);
+    return <div key={`${no}-${i}`} data-card-vs-mon={no} className={`${side === 'foe' ? 'mh-vs-mon-foe' : 'mh-vs-mon-me'} rg-vs-mon${big ? ' big' : ''}`} style={{ animationDelay: `${start + i * step}ms` }}>
+      {art ? <CardVsArt src={art} alt={m.name} aspect={1} spread={1.1} kira={cardKiraOf(db, no)} onImgError={cardArtOnError(art, CARD_IMG(m.img))}/>
+        : <img src={CARD_IMG(m.img)} alt={m.name} draggable={false} className="rounded-md object-cover" style={{ width: '70%', aspectRatio: '63 / 88' }}/>}
+      <span data-card-vs-mon-name className={String(m.name).length > 5 ? 'long' : undefined}>{m.name}</span>
+    </div>;
+  })}</div>
+);
+// 相手の助手の立ち絵。助手ライフの「顔の点の表」で、8人とも顔を同じ大きさ・同じ場所(縦は左の端・横は右の端)に置く。3体が顔にかからない。
+//   --f … 顔の大きさの元(m=1 の人の「目から顎」)/ --fx … 顔の横の真ん中。顔だけの絵(ドラ)は少し小さくして、下の端に置く
+const RefreshCardVsStand = ({ src, alt }) => {
+  const f = cardArtFaceBySrc(src), b = cardVsBoxOf(src);
+  if (!f || !b) return <CardAssistantArt src={src} alt={alt} style={{ width: '50%', height: '100%' }}/>;
+  const [x0, y0, x1, y1, a] = b, h = assistantLifeStandVisH(f, f.head ? 0.65 : 1) / (y1 - y0), w = h * a, n = (v) => `var(--f) * ${v.toFixed(3)}`;
+  const top = f.head ? `calc(100% - 26px - ${n(y1 * h)})` : `max(6px + ${n(Math.min(0.75, f.above || 0.2) * ASSISTANT_LIFE_STAND_FACE_LEN - (y0 + f.top * (y1 - y0)) * h)}, 100% - ${n(y1 * h)})`; // 丈の短い絵は、体の下が浮かないように下げる
+  return <img src={src} alt={alt} draggable={false} style={{ width: `calc(${n(w)})`, height: `calc(${n(h)})`, left: `calc(var(--fx) - ${n((x0 + (Number.isFinite(f.cx) ? f.cx : 0.5) * (x1 - x0)) * w)})`, top }}/>;
+};
+const refreshCardVsSize = () => { const t = rotationAwarePortalTarget(), turned = !!t && t !== document.body; return turned ? { w: window.innerHeight, h: window.innerWidth } : { w: window.innerWidth, h: window.innerHeight }; };
+const RefreshCardVs = ({ db, intro, who, short, step, meIcon, onTap }) => {
+  useRefreshCardTint();
+  const foe = intro.foe || {}, me = intro.me || {};
+  // 画面の半分(縦は上下・横は左右)の大きさ。--cw・--ch はその 1%。🔄で回している時は、縦と横を入れ替えて見る
+  const [size, setSize] = React.useState(() => refreshCardVsSize());
+  React.useEffect(() => { const f = () => setSize(refreshCardVsSize()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  const wide = size.w > size.h;
+  const long = (t) => (String(t || '').length > 11 ? 'long' : undefined);
+  return <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={onTap} className="rg-vs" style={{ '--cw': `${size.w / (wide ? 200 : 100)}px`, '--ch': `${size.h / (wide ? 100 : 200)}px` }}>
+    <style>{CARD_VS_CSS}</style>
+    <RefreshCardBoardScene wide={wide}/>
+    <div data-card-vs-side="foe" className={`rg-vs-half foe${who ? ' stand' : ''}`}>
+      <div className="rg-vs-name mh-vs-fade">
+        {!who && <span className="rg-vs-icon" data-card-vs-foe-icon data-card-vs-raid-boss={foe.raidBoss ? '' : undefined}>
+          {foe.raidBoss ? <CardRaidBossFace className="h-full w-full overflow-hidden rounded-full"/> : <CardPvpAvatar icon={foe.icon} frame={foe.frame} className="h-full w-full"/>}</span>}
+        <div><b className={long(foe.name)}>{foe.name || 'あいて'}</b>{foe.deckName && !foe.styleName && <small data-card-vs-deck-name>{foe.deckName}</small>}</div>
+        {foe.styleName && <div className="rg-vs-style" data-card-vs-style><CardFoeTeamName text={foe.deckName}/><CardFoeDeckChip name={foe.styleName} styleId={foe.styleId} kind="vs"/></div>}
+      </div>
+      <div className="rg-vs-stage">
+        {who && <div className="rg-vs-stand mh-vs-foe" data-card-vs-foe-art><div><RefreshCardVsStand src={assistantFullImage(who, (foe.line && foe.line.e) || 'happy')} alt={who.name}/></div></div>}
+        {foe.line && foe.line.t && <p data-card-vs-line className="rg-vs-say mh-vs-fade" style={{ ...JA_WRAP_STYLE, animationDelay: '250ms' }}>{cardRuleLine(foe.line.t)}</p>}
+        <RefreshCardVsMons db={db} monsters={foe.monsters} side="foe" start={short ? 200 : 500} step={step}/>
+      </div>
+    </div>
+    <i className="rg-vs-cut" aria-hidden="true"/>
+    <div className="rg-vs-disc mh-vs-pop" aria-hidden="true" style={{ animationDelay: short ? '400ms' : '1000ms' }}><span className="face" style={{ animationDelay: short ? '400ms' : '1000ms' }}/><span data-card-vs-mark className="rg-vs-mark">VS</span></div>
+    <div data-card-vs-side="me" className="rg-vs-half me">
+      <div className="rg-vs-stage"><RefreshCardVsMons db={db} monsters={me.monsters} side="me" start={short ? 500 : 1100} step={step}/></div>
+      <div className="rg-vs-name mh-vs-fade" style={{ animationDelay: short ? '600ms' : '1200ms' }}>
+        {meIcon && <span data-card-vs-me-icon aria-hidden="true" className="rg-vs-icon">{meIcon}</span>}
+        <div><b className={long(me.name)}>{me.name || 'あなた'}</b>{me.deckName && <small data-card-vs-deck-name>{me.deckName}</small>}</div>
+        <span className="rg-vs-go" aria-hidden="true">▶</span>
+      </div>
+    </div>
+  </div>;
 };
 // 使えない理由の字。小さい手札(縦320)は、1行4字までで言葉の切れ目に折り、隣の札と重ねない
 const refreshGWhy = (text, small) => {
@@ -537,5 +716,7 @@ const refreshGWhy = (text, small) => {
   const lines = guts ? ['ガッツ', `あと${guts[1]}`] : t === '守りに使う' ? ['守り用'] : /専用$/.test(t) && t.length > 4 ? [t.slice(0, -2), '専用'] : null;
   return lines ? lines.map((x, i) => <span key={i} className="block whitespace-nowrap">{x}</span>) : jaWrap(t);
 };
+// ビートPの印。新しい見た目では、どの画面も同じ「音符の玉」(2026-12-23 窓口)。emoji … 今の見た目の印
+const refreshCardBeat = (emoji, size = '1.1em') => (homeRefreshOn() ? <GameMark id="beat" size={size} className="inline-block align-[-.18em]"/> : emoji);
 // 一覧が空のときの印(ScreenEmpty の emoji へ渡す)。今の見た目では絵文字のまま
 const refreshGEmpty = (id, emoji) => (homeRefreshOn() ? <span className="rg-empty"><GameMark id={id} size={44}/></span> : emoji);
