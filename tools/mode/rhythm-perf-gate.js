@@ -144,6 +144,8 @@ const NORASTER = `(() => {
   const p2 = CanvasRenderingContext2D.prototype;
   ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'fillText', 'strokeText'].forEach(k => { const o = p2[k]; p2[k] = function () { C.n++; if (this.canvas && this.canvas.isConnected) return; return o.apply(this, arguments); }; });
   [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(G => { if (!G) return; ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced'].forEach(k => { const o = G.prototype[k]; if (o) G.prototype[k] = function () { C.n++; }; }); });
+  // WebGL1 の「まとめて置く」命令は拡張の側にあるので、同じように空にする(2026-12-22。数え漏れると、その版だけ実際に描いてしまう)
+  if (window.WebGLRenderingContext) { const p = WebGLRenderingContext.prototype, get = p.getExtension; p.getExtension = function (n) { const e = get.call(this, n); if (e && n === 'ANGLE_instanced_arrays' && !e.__counted) { e.__counted = true; ['drawArraysInstancedANGLE', 'drawElementsInstancedANGLE'].forEach(k => { const o = e[k]; e[k] = function () { C.n++; }; }); } return e; }; }
 })()`;
 
 // 機械が混んでいる(ほかの検査・撮影が同時に回っている)と数が乱れて誤って止まる(2026-12-05 に同じ版どうしで +22% が出た)。
@@ -154,7 +156,11 @@ async function waitQuiet() {
   console.log(`  ※5分待っても混んだまま(${os.loadavg()[0].toFixed(1)})。数が乱れているかもしれない`);
 }
 
-async function measure({ song, diff, overlay, cpu, burn }) {
+// css/init … 作業用(tools/mode/rhythm-layer-ablation.js が層を1つずつ消した版を測る)。ふだんの比べでは渡さない
+// shot … 測り終わりに写真を残す(消した層が本当に消えているかの確かめ用)
+// profile … { from, ms } を渡すと、その間のメインの関数ごとの時間も返す(調べもの用。渡さなければ何も変わらない)
+// view … 縦(既定)/ 横(端末を横)/ 回(縦横ボタンで回した横)
+async function measure({ song, diff, overlay, cpu, burn, css, init, shot, view, profile }) {
   await waitQuiet();
   const { chromium } = req('playwright');
   const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
@@ -163,7 +169,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
   const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required', `--mh-perf-gate=${process.pid}-${Date.now()}`, ...(GPU ? GPU_ARGS : [])] });
   const bpid = browserPid();
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+    const context = await browser.newContext({ viewport: view === '横' ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const sb = createFakeSupabase();
     await context.route('**/*', async (route) => {
       const r = route.request(), u = r.url();
@@ -183,10 +189,11 @@ async function measure({ song, diff, overlay, cpu, burn }) {
       return route.abort();
     });
     await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
-    await context.addInitScript(RASTER ? NORASTER.replace("if (this.canvas && this.canvas.isConnected) return; ", '').replace('function () { C.n++; }', 'function () { C.n++; return o.apply(this, arguments); }') : NORASTER);
+    await context.addInitScript(RASTER ? NORASTER.replace("if (this.canvas && this.canvas.isConnected) return; ", '').split('function () { C.n++; }').join('function () { C.n++; return o.apply(this, arguments); }') : NORASTER);
     await context.addInitScript(seed(song));
     await context.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed()); // 手で書いた既読のあとに共通の種(新しいお話が先に流れない)
     if (burn > 0) await context.addInitScript(`(() => { const loop = () => { const t = performance.now(); while (performance.now() - t < ${burn}) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop); })()`);
+    if (init) await context.addInitScript(init);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
@@ -201,6 +208,10 @@ async function measure({ song, diff, overlay, cpu, burn }) {
     await closeDialogs(12);
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
     await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);
+    if (view === '回') {
+      await page.evaluate(() => document.querySelector('[data-rhythm-orientation-toggle]')?.click()); await page.waitForTimeout(1500);
+      if (!(await page.evaluate(() => !!document.querySelector('[data-mh-view-rotation="true"]')))) throw new Error('縦横ボタンで回せなかった');
+    }
     const name = await page.evaluate((id) => (RHYTHM_SONGS.find(s => s.songId === id) || {}).displayName || id, song);
     const picked = await page.evaluate((nm) => { const rows = [...document.querySelectorAll('[data-rhythm-song-row]')]; const r = rows.find(x => (x.querySelector('[data-rhythm-song-row-title]')?.textContent || '').trim().startsWith(nm)); if (r) { r.scrollIntoView(); r.click(); } return { rows: rows.length, ok: !!r }; }, name);
     if (!picked.ok) throw new Error(`曲の行が見つからない(${name}・行${picked.rows})`);
@@ -210,6 +221,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
     if (!(await clickText('^(▶\\s*)?決定$'))) throw new Error(`曲を始められなかった(${song} ${diff})`);
     await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks?.rhythmNotes?.(), null, { timeout: 60000, polling: 100 });
     const notes = await page.evaluate(() => window.__mhTestHooks.rhythmNotes().length);
+    if (css) await page.addStyleTag({ content: css });
     // 1コマごとの間隔(曲の時刻が進んでいる間だけ)
     await page.evaluate(() => {
       window.__ft = []; let last = performance.now();
@@ -228,7 +240,12 @@ async function measure({ song, diff, overlay, cpu, burn }) {
     const metric = async () => { const { metrics } = await cdp.send('Performance.getMetrics'); const m = Object.fromEntries(metrics.map(x => [x.name, x.value])); return { task: m.TaskDuration || 0, script: m.ScriptDuration || 0, style: m.RecalcStyleDuration || 0, layout: m.LayoutDuration || 0, t: performance.now() / 1000 }; };
     await page.evaluate(() => { if (window.__dc) window.__dc.n = 0; });
     const m0 = await metric(), p0 = procCpu(bpid);
-    let lastS = -1, still = 0;
+    let lastS = -1, still = 0, profiled = null;
+    if (profile) {
+      await page.waitForFunction(v => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) >= v, profile.from, { timeout: 120000, polling: 100 });
+      await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start');
+      await page.waitForTimeout(profile.ms); profiled = (await cdp.send('Profiler.stop')).profile;
+    }
     for (;;) {
       await page.waitForTimeout(1000);
       const s = await page.evaluate(() => window.__mhTestHooks?.rhythmSongMs?.() ?? -1);
@@ -237,6 +254,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
       lastS = s;
     }
     const m1 = await metric(), p1 = procCpu(bpid);
+    if (shot) await page.screenshot({ path: shot });
     const drawCalls = await page.evaluate(() => (window.__dc || {}).n || 0);
     const backend = await page.evaluate(() => document.querySelector('[data-rhythm-note-backend]')?.dataset.rhythmNoteBackend || '?');
     if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -252,7 +270,7 @@ async function measure({ song, diff, overlay, cpu, burn }) {
       mainMsPerSec: (m1.task - m0.task) * 1000 / wall, mainMsPerFrame: ft.length ? (m1.task - m0.task) * 1000 / ft.length : 0, scriptMsPerSec: (m1.script - m0.script) * 1000 / wall,
       lookMsPerSec: ((m1.style - m0.style) + (m1.layout - m0.layout)) * 1000 / wall,
       rendererCpuMsPerSec: (p1.renderer - p0.renderer) / wall, gpuMsPerFrame: ft.length ? (p1.gpu - p0.gpu) / ft.length : 0, browserPid: bpid, gpuCpuMsPerSec: (p1.gpu - p0.gpu) / wall,
-      miss: results.filter(r => r.judgment === 'MISS').length, errors: errors.slice(0, 3),
+      miss: results.filter(r => r.judgment === 'MISS').length, errors: errors.slice(0, 3), ...(profiled ? { profile: profiled } : {}),
     };
   } finally { await browser.close(); }
 }

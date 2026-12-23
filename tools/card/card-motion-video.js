@@ -1,5 +1,6 @@
 // MFバトルカードの「技の動きの見本」(デバッグ設定 → MFバトルカード → 技の動きの見本を流す)を、実際のブラウザで動画に撮る(社長に見せる用)。
-//   node tools/card/card-motion-video.js <出力.mp4>   iPhone 13(390×844)の大きさ。ffmpeg で mp4 にする
+//   node tools/card/card-motion-video.js <出力.mp4>   iPhone 13(390×844)の大きさ。ffmpeg で mp4 にする(CARD_VIEWPORT=844x390 で横)
+//   … <出力.mp4> --refresh   公開前の新しい見た目で撮る / --sheet   0.1秒ごとのコマを並べた写真(<出力>-1.png …)も書き出す(帯・字の重なりを目で見る用)
 // 撮るもの: 同じ名前の技(スエゾーのかみつき)・名前から決めた技(ガリの雷)・全体攻撃(ゴーレムの竜巻アタック)・跳んでよける・防ぐ(−3)・KO(カードが裏返る)・
 //   ブリーダーのカード(加勢)・はね返す(魔法反射の光線)・特殊技(偵察)
 // ※ここから下の起動の手順は card-battle-browser-check.js と同じ(写して使う)。
@@ -45,8 +46,9 @@ const serve = () => new Promise((resolve) => {
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'card-video-'));
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, recordVideo: { dir: tmp, size: { width: 390, height: 844 } } });
+    const context = await browser.newContext({ viewport: { width: VW, height: VH }, recordVideo: { dir: tmp, size: { width: VW, height: VH } } });
     const page = await context.newPage();
+    if (process.argv.includes('--refresh')) await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__cardSeeded')) return;
       sessionStorage.setItem('__cardSeeded', '1');
@@ -107,6 +109,7 @@ const serve = () => new Promise((resolve) => {
     const dur = Number(require('child_process').execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(tmp, webm)]).toString().trim()) || 0;
     const start = Math.max(0, dur - demoSec - 0.3);
     require('child_process').execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start), '-i', path.join(tmp, webm), '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast', '-an', outFile]);
+    if (process.argv.includes('--sheet')) require('child_process').execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', outFile, '-vf', `fps=10,scale=${VW > VH ? 420 : 230}:-2,tile=${VW > VH ? '5x10' : '10x5'}`, outFile.replace(/\.mp4$/, '-%d.png')]);
     console.log(`書き出し: ${outFile}(${(fs.statSync(outFile).size / 1024).toFixed(0)}KB)`);
   } finally {
     await browser.close();

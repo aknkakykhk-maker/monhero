@@ -76,12 +76,13 @@ const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve-leg > span { display: flex; align-items: center; gap: 5px; }
 .mh-nve-leg .mh-nve-p { width: 14px; height: 19px; transform: none; }
 .mh-nve-leg .mh-nve-p .seal, .mh-nve-leg .mh-nve-p .th, .mh-nve-leg .mh-nve-p .ln { display: none; }
-.mh-nve-sheet { position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,.74); display: flex; align-items: center; justify-content: center; padding: 16px; animation: mh-nv-fade .15s ease both; }
-.mh-nve-file { position: relative; width: 100%; max-width: 360px; padding: 22px 18px 14px 30px; color: #e2d9c4;
+.mh-nve-sheet { position: absolute; inset: 0; z-index: 5; background: rgba(0,0,0,.74); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; animation: mh-nv-fade .15s ease both; }
+.mh-nve-file { position: relative; margin: auto; width: 100%; max-width: 360px; padding: 22px 18px 14px 30px; color: #e2d9c4;
   background: linear-gradient(170deg, rgba(255,255,255,.04), transparent 35%), linear-gradient(180deg,#221913,#0e0a08); box-shadow: 0 0 0 1px rgba(109,11,18,.7), 0 24px 50px rgba(0,0,0,.75); }
 .mh-nve-file::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: linear-gradient(90deg, var(--kd), var(--k)); }
 .mh-nve-file .k { font-size: 12px; font-weight: 900; letter-spacing: .3em; color: var(--k); }
 .mh-nve-file .nm { margin: 6px 0 4px; padding-right: 44px; font-size: 22px; font-weight: 900; line-height: 1.35; }
+@media (max-width: 359px) { .mh-nve-file .nm { font-size: 16px; } } /* 長い題が枠の外へ出ていた */
 .mh-nve-file .at { font-size: 11px; color: #a59c87; }
 .mh-nve-file .seal { position: absolute; right: 16px; top: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 900; color: rgba(255,245,230,.92); transform: rotate(-10deg);
   background: radial-gradient(circle at 35% 30%, var(--kl), var(--k) 45%, var(--kd)); box-shadow: 0 2px 4px rgba(0,0,0,.75); }
@@ -105,6 +106,7 @@ const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve-note .af { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(165,156,135,.35); }
 .mh-nve-note .af b { display: block; margin-bottom: 2px; font-size: 11px; letter-spacing: .2em; color: #c9a24a; }
 .mh-nve-note .lock { margin-top: 8px; font-size: 11px; color: #8a8170; }
+.mh-nve-two { display: flex; gap: 8px; } .mh-nve-two .mh-nve-btn { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 13px; line-height: 1.3; }
 .mh-nve-btn[data-lite] { margin-top: 4px; min-height: 40px; background: none; box-shadow: none; color: #a59c87; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .mh-nve, .mh-nve-sheet { animation: none; } .mh-nve-p[data-seen] { transform: none; } }
 `;
@@ -563,7 +565,7 @@ const xmasNovelEndNoteOf = (id) => {
   return n && typeof n.t === 'string' && n.t ? n : null;
 };
 
-const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJump }) => {
+const XmasNovelEndShelf = ({ script, save, route, through, inRead, onBack, onReplay, onJump }) => {
   const [pick, setPick] = useState(null);
   const [noteOpen, setNoteOpen] = useState(false); // 綴じた結末の窓の中で、解説を開いているか
   const [more, setMore] = useState(false); // まだの頁の窓で、2段目のヒントを開いているか
@@ -723,6 +725,20 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                 </>
               ) : (
                 <>
+                  {/* 初めから通しで見る(2026-12-23)。途中でやめた結末は、続きからも */}
+                  {canBranch && (() => {
+                    const id = pick.e.id;
+                    const go = (how) => { setPick(null); onReplay && onReplay(id, how); };
+                    const rest = through && through.at ? through.at[id] : null;
+                    if (!rest) return <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-through={id} onClick={() => go('through')}>初めから通しで見る</button>;
+                    const nm = xmasNovelEndsChName(xmasNovelChapters(script).find((c) => c.id === rest.c));
+                    return (
+                      <div className="mh-nve-two">
+                        <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-through-resume={id} onClick={() => go('resume')}>通しの続きから{nm ? <small style={{ display: 'block', fontSize: 11 }}>{nm}</small> : null}</button>
+                        <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-through={id} onClick={() => go('through')}>通しで初めから</button>
+                      </div>
+                    );
+                  })()}
                   {splitBlock(pick.e.id)}
                   {jump ? (
                     <div className="fork" data-xmas-novel-ending-fork>
@@ -737,7 +753,7 @@ const XmasNovelEndShelf = ({ script, save, route, inRead, onBack, onReplay, onJu
                   {/* 見返し(r1204-043): 分かれ道の少し手前から、その結末まで読み返す。続き・見取り図・綴じた結末の記録は変わらない */}
                   {canBranch && <button type="button" className="mh-nv-serif mh-nve-btn" data-sub="" data-xmas-novel-replay-branch={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id, 'branch'); }}>分かれ道の手前から見返す</button>}
                   <button type="button" className="mh-nve-btn" data-sub="" data-xmas-novel-replay={pick.e.id} onClick={() => { const id = pick.e.id; setPick(null); onReplay && onReplay(id); }}>結末だけ見返す</button>
-                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。この結末へ続く選択だけを選べます。続きの場所・分岐図・綴じた結末の記録は変わりません')}</small></div>}
+                  {canBranch && <div className="fork" data-xmas-novel-replay-note><small>{xmasNovelWrap('見返しは読み返すだけです。通しで見るときは、答えと選択が自動で進みます。この結末へ続く選択だけを選べます。続きの場所・分岐図・綴じた結末の記録は変わりません')}</small></div>}
                   <button type="button" className="mh-nve-btn" data-lite="" onClick={() => setPick(null)}>やめる</button>
                 </>
               )}
