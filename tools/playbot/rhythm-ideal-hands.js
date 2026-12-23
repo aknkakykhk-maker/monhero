@@ -24,6 +24,7 @@
 //   --list           MISS・BAD のノーツを1件ずつ出す
 //   --rejudge <結果の JSON>  ブラウザを使わず、前の結果の MISS・BAD を --root の判定の関数で見分け直す(下の「見分け」)
 // 本物の Supabase へは1件も送らない(偽の Supabase)。保存も新しいセーブの中だけ。重いので同時に何本も回さない。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT_DEFAULT = path.resolve(__dirname, '../..');
 const argv = process.argv.slice(2);
@@ -206,8 +207,8 @@ const launch = async () => {
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   let started = false;
   if (ENTRY === 'select') {

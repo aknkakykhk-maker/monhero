@@ -8,6 +8,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 【なぜ要るか】社長「モンビーの画面ひどくなってる」。横向きの「演奏」タブで「判定ラインの位置」の欄が縦に長く(700px ほど)、
 // 同じ行の「ノーツの出る位置」「レーンカバー」が同じ高さまで引き伸ばされて、中身のない背の高い枠が並んでいた。
 // 判定ラインの欄は横のとき行いっぱいに広げ、左に道の見本・右に数字の欄を並べる形に直した(29-rhythm-screens.jsx の wideFull)。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 let failed = 0;
@@ -20,7 +21,7 @@ const openOptions = async (page, rotate) => {
   await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), undefined, { timeout: 40000 });
   for (let i = 0; i < 8; i++) { if (!(await clickText('受け取る|閉じる|OK|スキップ'))) break; await page.waitForTimeout(250); }
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
@@ -49,6 +50,31 @@ const inspect = () => {
   return { fields, nudges };
 };
 
+// 新しい設定の画面(印 homeRefresh)の見方。最初の画面の8つは、数字を押して出る引き出しを、ほかは棚の行を1つずつ開いて、前の画面と同じ事を測る
+const inspectFresh = async (page) => {
+  const press = (sel) => page.evaluate((s) => { const b = document.querySelector(s); if (b) b.click(); return !!b; }, sel);
+  const cutNow = () => page.evaluate(() => [...document.querySelectorAll('[data-rhythm-option-nudge]')].filter((b) => b.offsetParent && b.scrollWidth > b.clientWidth + 1).map((b) => b.getAttribute('data-rhythm-option-nudge')));
+  const out = { fields: [], cut: [], line: null }, add = (list) => list.forEach((id) => { if (!out.cut.includes(id)) out.cut.push(id); });
+  for (const id of await page.evaluate(() => [...document.querySelectorAll('[data-rbto-stone]')].map((b) => b.dataset.rbtoStone))) {
+    await press(`[data-rbto-stone="${id}"]`); await page.waitForTimeout(150); await press('[data-rbto] .rbto-value'); await page.waitForTimeout(300); add(await cutNow());
+    const sheet = await page.evaluate(() => { const s = document.querySelector('.rbto-sheet'); return s ? s.offsetHeight : 0; });
+    out.fields.push({ title: id, height: sheet, content: sheet }); if (id === 'line') out.line = { height: sheet };
+    await press('.rbto-sheethead button'); await page.waitForTimeout(150);
+  }
+  await press('[data-rbto-more]'); await page.waitForTimeout(300);
+  for (const shelf of await page.evaluate(() => [...document.querySelectorAll('[data-rbto-shelf]')].map((b) => b.dataset.rbtoShelf))) {
+    await press(`[data-rbto-shelf="${shelf}"]`); await page.waitForTimeout(250);
+    for (const row of await page.evaluate(() => [...document.querySelectorAll('[data-rbto-row]')].map((li) => li.dataset.rbtoRow))) {
+      out.fields.push(await page.evaluate(async (id) => { const li = () => [...document.querySelectorAll('[data-rbto-row]')].find((x) => x.dataset.rbtoRow === id); if (li().dataset.kind !== 'lamp') li().querySelector('.rbto-name')?.click(); await new Promise((r) => setTimeout(r, 160));
+        const box = li(), kids = [...box.children].filter((c) => c.offsetParent), top = Math.min(...kids.map((c) => c.offsetTop)), bottom = Math.max(...kids.map((c) => c.offsetTop + c.offsetHeight)), cs = getComputedStyle(box);
+        return { title: id, height: box.offsetHeight, content: Math.round(bottom - top + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) }; }, row));
+      add(await cutNow());
+    }
+    await press('.rbto-back'); await page.waitForTimeout(250);
+  }
+  return out;
+};
+
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const modes = [['端末ごと横', { width: 844, height: 390 }, 0], ['🔄 横画面ボタン', { width: 390, height: 844 }, 90]];
@@ -63,7 +89,12 @@ const inspect = () => {
       try {
         const clickText = await openOptions(page, rotate);
         const stretched = [], cut = []; let fieldCount = 0, lineField = null;
-        for (const tab of ['演奏', '表示', '音', '軽さ']) {
+        const fresh = await page.evaluate(() => !!document.querySelector('[data-rbto]'));
+        if (fresh) {
+          const r = await inspectFresh(page); fieldCount = r.fields.length; lineField = r.line; cut.push(...r.cut);
+          r.fields.forEach((f) => { if (f.height - f.content > MAX_SLACK_PX) stretched.push(`${f.title}(${f.height}px・中身${f.content}px)`); });
+        }
+        for (const tab of fresh ? [] : ['演奏', '表示', '音', '軽さ']) {
           await clickText(`^${tab}`); await page.waitForTimeout(600);
           // 演出の組は1つずつ選んで見る(組の無いタブは1回だけ)
           const groups = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-fx-group-tab]')].filter((b) => b.offsetParent).map((b) => b.getAttribute('data-rhythm-fx-group-tab')));

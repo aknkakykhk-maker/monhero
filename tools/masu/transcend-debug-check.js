@@ -13,6 +13,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //
 // あわせて「デバッグ専用なので更新履歴とヘルプには載せない」という運用ルール
 // (CLAUDE.md)も、ここで機械的に見張る。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -112,8 +113,8 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     for (let i = 0; i < 8; i++) {
       const closed = await clickText('受け取|閉じる|あとで|スキップ');
@@ -174,7 +175,8 @@ const seed = () => {
     await openTab('transcend');
     await clickText('超越演出を再生');
     await page.waitForTimeout(1200);
-    check('超越演出が再生される', await page.evaluate(() => !!document.querySelector('.mh-transcend-animation')));
+    // 新しいホームの印が入の時は、儀式の新しい部品(43-rite-fx.jsx の RefreshRite・data-mh-rite="transcend")で出る
+    check('超越演出が再生される', await page.evaluate(() => !!document.querySelector('.mh-transcend-animation, [data-mh-rite="transcend"]')));
     check('演出だけではセーブが変わらない',
       before === await page.evaluate(() => localStorage.getItem('mh_masu_mons')));
 

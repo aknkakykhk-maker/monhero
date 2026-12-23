@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ⑦ 同じ画面で場面が変わるもの(ミッション・バトルのモード・結果)は1つの名前。HOME・一度きりの案内・ビートの曲えらびは畳まない
 //   ⑧ 壊れた値が入っていても落ちず、開いたまま
 // 実行: node tools/assistant/bubble-fold-all-check.js
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const { chromium } = require('playwright');
 const { createFakeSupabase } = require(path.join(__dirname, '..', 'playbot', 'lib', 'fake-supabase.js'));
@@ -50,7 +51,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')); b?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b?.click(); });
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     for (let i = 0; i < 12; i++) { if (!(await click(/^(確認|受け取る|閉じる|OK|スキップ|あとで)$/))) break; await page.waitForTimeout(500); }
   };

@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // バトル周りの仕様を実ブラウザで確認する。
 //
@@ -117,13 +118,15 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2200);
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2200);
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2200);
   await dismissOverlays();
 
   // --- ランを開始して、近距離にマスモンを配置する ---
   // ★「召喚開始」でいきなり始まる作りは無くなり、
   //   HOME →「バトル」→ モード選択 → 難易度 → 勇者モン → 距離、の順になった
-  await clickText('^モンヒロバトル( 挑戦)?$'); await page.waitForTimeout(1600); await dismissOverlays();
+  // 新しい HOME の看板は、題字が1字ずつの部品。読み上げの名前(aria-label)で押す
+  if (!(await page.evaluate(() => { const b = document.querySelector('button[aria-label^="モンヒロバトル"]'); if (b) b.click(); return !!b; }))) await clickText('^モンヒロバトル( 挑戦)?$');
+  await page.waitForTimeout(1600); await dismissOverlays();
   // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた。
   //   HOME → 入口(クラシック) → モード選択 と1段ずつ降りる
   await page.evaluate(() => document.querySelector('[data-battle-system="systemClassic"]')?.click());

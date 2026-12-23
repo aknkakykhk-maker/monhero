@@ -4,9 +4,10 @@
 //   ・縦: 題名の行にアシスト・ミラー、決定の右にランキングがあり、どれも44px前後で押せる。下の3つ並びの段は出ていない
 //   ・縦: 題名「曲選び」が切れていない・横にはみ出してスクロールしない
 //   ・縦: 上のボタンでアシストを入れると ON になり、今までと同じ mh_rhythm_settings_v1 に保存される
-//   ・横: 置き場所は今までどおり(上のボタンは出さず、ジャケットの右の3つ並び)
+//   ・横: 置き場所は今までどおり(上のボタンは出さず、ジャケットの右の3つ並び)。新しい見た目(印 homeRefresh)の横は、縦と同じ置き場所(上の題名の行と、決定の右)
 // Playwright が無い環境では SKIP。
 //   node tools/mode/rhythm-portrait-play-modes-check.js
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path'),http=require('http'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=Number(process.env.PORTRAIT_PLAY_MODES_PORT)||9253;
 let failed=0;const check=(name,ok,detail='')=>{console.log(`${ok?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!ok)failed++;};
@@ -29,7 +30,7 @@ try{for(const [w,h] of [[390,844],[320,568],[844,390]]){const portrait=h>w;
  const clickText=(p)=>page.evaluate((s)=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find((b)=>rx.test((b.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
  await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
  await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:60000});
- await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+ await passTitle(page, {timeout:30000});
  await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:40000});
  for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK')))break;await page.waitForTimeout(250);}
  await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
@@ -61,6 +62,12 @@ try{for(const [w,h] of [[390,844],[320,568],[844,390]]){const portrait=h>w;
   check(`${tag} 縦: 今までと同じ設定(mh_rhythm_settings_v1)に保存される`,after.saved===true);
   check(`${tag} 縦: アシストONの説明は今までどおり出る`,after.note);
  }else{
+  if(await page.evaluate(()=>typeof homeRefreshOn==='function'&&homeRefreshOn())){
+   check(`${tag} 横: 上の題名の行にアシスト・ミラーがあり、44px前後で押せる`,r.head&&r.headKeys.join(',')==='assistMode,mirrorChart'&&r.headSizes.length===2&&r.headSizes.every(([bw,bh])=>bw>=44&&bh>=44),JSON.stringify([r.headKeys,r.headSizes]));
+   check(`${tag} 横: 同じボタンの3つ並びは、ジャケットの右に出さない(2か所に出ない)`,!r.row,`${r.rowCount}個`);
+   check(`${tag} 横: 順位は決定の右にあり、押せる大きさ`,r.act&&r.actSize[0]>=44&&r.actSize[1]>=44,JSON.stringify(r.actSize));
+   await page.close();continue;
+  }
   check(`${tag} 横: 上のボタンは出さない`,!r.head);
   check(`${tag} 横: 置き場所は今までどおり(ジャケットの右の3つ並び)`,r.row&&r.rowCount===3,`${r.rowCount}個`);
   check(`${tag} 横: 決定の右のランキングは出さない`,!r.act);

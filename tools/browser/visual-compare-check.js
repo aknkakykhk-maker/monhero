@@ -7,6 +7,7 @@
 //   node tools/browser/visual-compare-check.js                    main(origin/main との分かれ目)と今の作業ツリーを撮り比べる
 //   node tools/browser/visual-compare-check.js --base <版>        比べる相手の版を名指しする
 //   node tools/browser/visual-compare-check.js --only home,beat-result --sizes tate,rot   画面・大きさを絞る
+//   node tools/browser/visual-compare-check.js --part yoko        大きさ1つだけ(CI は大きさごとに分け、全部の大きさを台に割り振る。1回では上限の20分を超えるため・2026-12-23)
 //   node tools/browser/visual-compare-check.js --list             画面の組を出す
 //   node tools/browser/visual-compare-check.js --self             両方とも今の作業ツリーで撮る(何も変えないとき違い0件になるかの確かめ)
 //   node tools/browser/visual-compare-check.js --head-only        今の作業ツリーだけ撮る(比べない。画面の組が撮れるかの確かめ)
@@ -41,14 +42,18 @@ const INTENDED = require('./visual-intended');
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? (argv[i + 1] || '') : ''; };
 const has = (name) => argv.includes(name);
-const OUT = path.join(ROOT, 'tools', 'out', 'visual-compare');
+// CI の小分け(tools/ci/parts.js)。結果の置き場とポートは分ごとに分け、同じ台で同時に回っても混ざらないようにする
+const PARTS = require('../ci/parts').pick(['tate', 'yoko', 'pc', 'rot']);
+const PART = has('--part') ? PARTS[0] : '';
+{ const all = SIZES.map((z) => z.tag); if (!PART && (PARTS.length !== all.length || all.some((t) => !PARTS.includes(t)))) { console.log(`NG: 小分けの大きさ(${PARTS.join('・')})が compare-scenes.js の SIZES(${all.join('・')})とそろっていない`); process.exit(1); } }
+const OUT = path.join(ROOT, 'tools', 'out', PART ? `visual-compare-${PART}` : 'visual-compare');
 const RESULT = path.join(OUT, 'result.json');
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 
 // ---- 比べ方の物差し ----
 const MIN_PIXELS = 40;        // 違う画素がこれ以下なら数えない(字のふちのにじみ)
 const MIN_RATE = 0.0002;      // 違う画素の割合がこれ以下なら数えない(0.02%)
-const PORT_BASE = Number(process.env.VC_PORT) || 9461; // 9461=main・9462=枝・9463/9464=モンサクの道具
+const PORT_BASE = (Number(process.env.VC_PORT) || 9461) + (PART ? 10 * (1 + SIZES.findIndex((z) => z.tag === PART)) : 0); // 9461=main・9462=枝・9463/9464=モンサクの道具
 const POOL = Number(process.env.VC_POOL) || 4;
 
 const git = (args, o = {}) => execFileSync('git', args, { cwd: ROOT, maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'ignore'], ...o });
@@ -337,6 +342,9 @@ async function beat(side, port, scenes, tags) {
     await page.waitForTimeout(3500); await closeAll();
     // 表示が遅いと固定時刻の連打が演出より先に終わり、結果の代わりに同じ演出を比較してしまう。
     // 経験値の加算を見届け、昇格した時は「押すと閉じる」になってから実際に押す。
+    // 経験値の棒は、見える所に来てから伸び始める(PlayerRankXpBar の seen)。新しい結果の画面では最初の画面より下にあるので、そこまで送る(頭へは、撮る前に戻す)
+    await page.locator('[data-player-rank-xp-bar="beat"]').first().waitFor({ state: 'attached', timeout: 15000 });
+    await page.evaluate(() => { const b = document.querySelector('[data-player-rank-xp-bar="beat"]'); if (b) b.scrollIntoView({ block: 'center' }); });
     await page.locator('[data-player-rank-xp-bar="beat"][data-player-rank-xp-bar-done="true"]')
       .waitFor({ state: 'attached', timeout: 15000 });
     if (await page.locator('[data-player-rank-up="beat"]').count()) {
@@ -437,7 +445,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const base = baseRev();
   const files = servedDiff(base);
   const fp = fingerprint(base, files);
-  const only = opt('--only').split(',').filter(Boolean), sizeTags = opt('--sizes').split(',').filter(Boolean);
+  const only = opt('--only').split(',').filter(Boolean), sizeTags = PART ? [PART] : opt('--sizes').split(',').filter(Boolean);
   const partial = only.length > 0 || sizeTags.length > 0 || self || headOnly;
   const scenes = SCENES.filter((sc) => !only.length || only.includes(sc.id));
   const tags = SIZES.map((z) => z.tag).filter((t) => !sizeTags.length || sizeTags.includes(t));
@@ -504,13 +512,13 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   diffs.sort((x, y) => y.rate - x.rate);
   // 足した・直した更新履歴の項目を窓で開いて測る(はみ出し・切れ・折れ・絵の欠け)
   let fit = { measured: 0, skipped: [], issues: [] };
-  if (logEntries.length && (!only.length || only.includes('home-changelog'))) {
+  if (logEntries.length && PART !== 'rot' && (!only.length || only.includes('home-changelog'))) {
     const go = (WALK_SCENES.find((w) => w.id === 'home-changelog') || {}).go;
     const server = await makeServer('head', null, PORT_BASE + 1);
     try {
       fit = await FIT.measure({
         entries: logEntries,
-        sizes: [...SIZES.filter((z) => !z.rot && (!sizeTags.length || sizeTags.includes(z.tag))), FIT.NARROW],
+        sizes: [...SIZES.filter((z) => !z.rot && (!sizeTags.length || sizeTags.includes(z.tag))), ...(PART && PART !== 'tate' ? [] : [FIT.NARROW])],
         session: (size) => newSession('head', PORT_BASE + 1, size, `fit-${size.tag}`, FIT.clockFor(logEntries, FIXED_NOW)),
         open: async (s) => { await prepareVeteran(s); await s.boot(); await s.backHome(); await s.dismissOverlays(10); return go(s); },
       });

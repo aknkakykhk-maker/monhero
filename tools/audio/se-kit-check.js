@@ -5,14 +5,15 @@ const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/1
 let ng = 0;
 const ok = (name, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: ${name}${v || !more ? '' : ' — ' + more}`); if (!v) ng++; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const make = ({ delay = 0, silent = false } = {}) => {
+const make = ({ delay = 0, silent = false, quiet = false } = {}) => {
   const log = [];
   const Audio_ = {
+    isBackgroundSeQuiet: () => quiet,
     preloadSE: (s) => log.push(['load', s]),
     fgPlaySeFile: async (s, o) => {
       if (delay) await wait(delay);
       if (silent || (o.wanted && !o.wanted())) return null;
-      log.push(['play', s, o.db, o.now]);
+      log.push(['play', s, o.db, o.back, o.now]);
       return { stop: (sec) => log.push(['stop', s, sec]) };
     },
   };
@@ -28,7 +29,6 @@ const make = ({ delay = 0, silent = false } = {}) => {
   ok('同じ音を続けて鳴らすと1回だけ', t.n('play', 'cb-play') === 1);
   await wait(140); t.K.play('cb-play'); await wait(5);
   ok('間が空けば、また鳴る', t.n('play', 'cb-play') === 2);
-  t = make(); t.K.play('cb-hit1', { now: true }); t.K.play('cb-play'); await wait(5); { const p = t.log.filter((x) => x[0] === 'play'); ok('now を付けた音だけ、先読み無しで鳴らす', p.length === 2 && p[0][3] === true && p[1][3] === false); }
   t = make({ delay: 20 }); t.K.play('door', { ok: () => false }); t.K.play('ok', { ok: () => true }); await wait(50);
   ok('ok が false なら鳴らさない(絵に間に合わない音)', t.n('play', 'door') === 0 && t.n('play', 'ok') === 1);
   t = make();
@@ -45,6 +45,13 @@ const make = ({ delay = 0, silent = false } = {}) => {
   t = make();
   const h = t.K.play('win'); await wait(1400); h.stop(0.2);
   ok('長い音は、1秒より後でも止められる', t.log.some((x) => x[0] === 'stop' && x[1] === 'audio/se-win.mp3' && x[2] === 0.2));
+  t = make(); t.K.home('su-step'); await wait(5);
+  ok('HOME まわりの音が鳴る', t.n('play', 'su-step') === 1);
+  ok('homeSe は裏の周回でも呼ばれるので、裏の印(back)を付けて鳴らす。play は付けない', t.log.some((x) => x[0] === 'play' && x[3] === true));
+  t = make(); t.K.play('su-step'); await wait(5); ok('play に裏の印は付かない', t.log.some((x) => x[0] === 'play' && x[3] === false));
+  t = make(); t.K.play('cb-hit1', { now: true }); t.K.play('cb-play'); await wait(5); { const p = t.log.filter((x) => x[0] === 'play'); ok('now を付けた音だけ、先読み無しで鳴らす', p.length === 2 && p[0][4] === true && p[1][4] === false); }
+  t = make({ quiet: true }); t.K.home('su-step'); await wait(5);
+  ok('裏の周回のあいだは、HOME まわりの音を鳴らさない', t.n('play') === 0);
   t = make({ silent: true });
   t.K.play('x'); await wait(5); t.K.stop();
   ok('消音などで鳴らない時も、控えが残らない', t.K.live().length === 0);

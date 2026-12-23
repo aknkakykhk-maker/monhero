@@ -46,7 +46,7 @@ vm.runInContext(
   // 終わりは「ジャックの定義(35)」の手前まで。そのあとの 37-raid-jack-aura.jsx は JSX なので、素の vm では読めない(2026-10)
   slice('const TACTICS_START_GUTS_RATE', '// ===== イベント・レイドボス「ジャック」の定義')
     + ';globalThis.api={TACTICS_START_GUTS_RATE,'
-    + 'createTacticsUnit,normalizeTacticsUnit,applyTacticsDamage,healTacticsUnit,reviveTacticsUnit,'
+    + 'createTacticsUnit,normalizeTacticsUnit,tacticsTurnSe,applyTacticsDamage,healTacticsUnit,reviveTacticsUnit,'
     + 'payTacticsGuts,recoverTacticsGuts,tacticsAliveSlots,tacticsDownedSlots,isTacticsWipedOut,'
     + 'canTacticsSlotAct,chooseTacticsTarget,withTacticsTarget,tacticsIntentTargets,'
     + 'isTacticsSweepOnSpot,tacticsSweepIntent,'
@@ -209,6 +209,12 @@ check('全快の手前ではライフがあっても倒れたまま',
   api.normalizeTacticsUnit({ hp: 50, maxHp: 100, downed: true }).downed === true);
 check('全快なら必ず立っている',
   api.normalizeTacticsUnit({ hp: 100, maxHp: 100, downed: true }).downed === false);
+{ // 倒れた・起き上がった時の音
+  const up = { hp: 100, maxHp: 100 }, hurt = { hp: 40, maxHp: 100 }, dn = { hp: 0, maxHp: 100 }, half = { hp: 60, maxHp: 100, downed: true }, se = api.tacticsTurnSe;
+  check('倒れた時は su-fail・起き上がった時は su-levelup-s(何体でも1つ)', se([up, up, up, null], [up, dn, dn, null]) === 'su-fail' && se([up, dn, half, null], [up, up, up, null]) === 'su-levelup-s');
+  check('同時に倒れて起き上がったら、倒れた方だけ', se([up, dn, up, null], [dn, up, up, null]) === 'su-fail');
+  check('傷ついただけ・回復の途中・全員倒れた・次のランの始まり・空の盤面では鳴らさない', se([up, up], [hurt, up]) === '' && se([up, dn], [up, half]) === '' && se([up, dn], [dn, dn]) === '' && se([dn, dn], [up, up]) === '' && se([null, null], [up, up]) === '' && se(null, null) === '');
+}
 check('unitでないものは null', api.normalizeTacticsUnit(null) === null && api.normalizeTacticsUnit('x') === null);
 check('盤面が配列でなくても落ちない',
   api.tacticsAliveSlots(null).length === 0 && api.isTacticsWipedOut(undefined) === false);
@@ -657,14 +663,14 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
       && hasScreen('const hit = plannedHitFor(slotIdx);')
       && hasScreen('const plannedDamageFor = (slotIdx) => plannedHitWithCover(slotIdx).taken;')
       && hasScreen('const plannedHit=plannedHitWithCover(aimedSlot);')
-      && hasScreen('const slotAimHit=slotAimed?plannedHitWithCover(i):null;'));
+      && hasScreen('const slotAimHit=slotAimed?plannedHitWithCover(i):(s&&aimedSlots.length>0?plannedSharedHit(i):null);'));
   check('予定ダメージは本番と同じ受け方を通る',
     hasScreen('const hit = resolveTacticsGuardedHit(raw, hits, guard, guardHits);')
       && hasScreen('guardHits = tacticsGuardHits(own.cards, hits);'));
   // ★連撃の予定は「1発ずつ」出す(2026-09-22 ユーザー指示)。合計だけだと、1発いくつ来るのか、
   //   ガードで何発止まるのかが読めない。受けたあとの表示と同じ関数で割る
   check('連撃の予定は発ごとの量をそのまま出す',
-    hasScreen('parts: hits > 1 ? scaleTacticsHitAmounts((hit.amounts || []).filter(value => value > 0), taken) : [taken] };'));
+    hasScreen('parts: hits > 1 ? scaleTacticsHitAmounts((hit.amounts || []).filter(value => value > 0), taken) : [taken], share };'));
   // ★止まった発(0)は数字を出さない。数字の数＝これから食らう回数
   check('止まった発は数に入れない', hasScreen('.filter(value => value > 0), taken)'));
   // ★間合いをずらされた技は威力が落ちる。枠ごとの計算がどこか1つでも元の intent を
@@ -703,7 +709,7 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
   //   いちばん知りたいのは「結局いくつ食らうか」なので、合計を先に読ませる
   check('狙われている枠にその子の予定ダメージを出す',
     hasScreen('data-tactics-aimed-damage={slotAimHit.taken}')
-      && hasScreen("<span>🎯{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>")
+      && hasScreen("<span>{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>")
       && hasScreen("{slotAimHit.parts.length>1&&<span className=\"text-[7px] font-bold text-red-200/90\">{slotAimHit.parts.join('・')}</span>}"));
   // ★枠の中に出すものは**1本の縦積み**に入れる(2026-09-23 ユーザー指摘「表示が被ってて見えない」)。
   //   それまでは札ごとに top-0 / top-[18px] / top-[21px] と上からの距離で避けていて、
@@ -1406,15 +1412,15 @@ check('ピクシー/ミーアの消費0は使った子だけ',
 check('タイガーの会心確定は使った子だけ',
   has("if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'guaranteedCrit',true); else setNextTurnBuff('guaranteedCrit',true);"));
 check('アーク/イブリースの贖罪は、利点と欠点をまとめて使った子だけ',
-  has("if(isTacticsMode(runMode)){ setTacticsNextSlotBuff(slotIdx,'takenDamageMult',0.5); setTacticsNextSlotBuff(slotIdx,'gutsCostMult',1.15); }")
-    && has("else { setNextTurnBuff('takenDamageMult',0.5); setNextTurnBuff('gutsCostMult',1.15); }"));
+  has("if(isTacticsMode(runMode)){ if(atoneFirst) writeNextTurnBuffs(p=>({...p, bySlot:withTacticsSlotBuff(p.bySlot,slotIdx,'takenDamageMult',tacticsSlotRate(p.bySlot,slotIdx,'takenDamageMult',1.0)*0.5)})); setTacticsNextSlotBuff(slotIdx,'gutsCostMult',1.15); }")
+    && has("else { if(atoneFirst) multiplyNextTakenMult(0.5); setNextTurnBuff('gutsCostMult',1.15); }"));
 check('パンドラの共鳴は使った子だけ',
   // 2026-11-07: オリジナル強化「効果の長さ」で 2+N ターン(resonanceTurns)
   has("if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'pandoraResonanceTurns',2);") || has("if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'pandoraResonanceTurns',resonanceTurns);"));
 check('モノリスの反射は味方全体のまま',
   has("setNextTurnBuff('reflect',true)") && !has("setTacticsNextSlotBuff(slotIdx,'reflect'"));
 check('メロソの被ダメ減も味方全体のまま',
-  has("setNextTurnBuff('takenDamageMult',1-0.5*effMul)") && !has("setTacticsNextSlotBuff(slotIdx,'takenDamageMult',1-"));
+  has("multiplyNextTakenMult(1-0.5*effMul)") && !has("setTacticsNextSlotBuff(slotIdx,'takenDamageMult',1-"));
 // 効き先。全体のぶん(メロソ)と枠ごとのぶんは掛け合わせる
 check('消費ガッツは枠ごとのぶんも見る',
   has("tacticsSlotFlag(slotBuffs, slotIdx, 'zeroGuts')")
@@ -1466,7 +1472,7 @@ check('固有技の効果も枠の印に出る',
     && ['#### ① カードは誰に効くか', '#### ② 次のターンへ残る効果', '#### ③ 勇者特性は誰のものか',
       '#### ④ ガードの置き方'].every(heading => plan.includes(heading)));
   // ★本体が書き込んでいる「枠ごとのバフ」の鍵を全部拾い、早見表に載っているかを見る
-  const keys = [...new Set([...source.matchAll(/setTacticsNextSlotBuff\(slotIdx,'([A-Za-z]+)'/g)].map(m => m[1]))];
+  const keys = [...new Set([...source.matchAll(/(?:setTacticsNextSlotBuff\(|withTacticsSlotBuff\(p\.bySlot,)slotIdx,'([A-Za-z]+)'/g)].map(m => m[1]))];
   check('枠ごとのバフを本体から拾える', keys.length >= 6, keys.join(','));
   // ★探すのは §4.0 の中だけ。ほかの節に出てくるだけでは「1枚にまとめた」ことにならない
   const quickRef = plan.slice(plan.indexOf('### 4.0 効き先の早見表'), plan.indexOf('### 4.1 '));

@@ -8,6 +8,7 @@
 //   ③ 見返しがサーバの結果と合う(版がちがう、が出ない)・この端末の戦績は増えない
 //   ④ ランキング: 区分2つ×ポイント/今週・自分の行が分かる・locked のときサポートへの案内
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -101,8 +102,8 @@ const routeServer = async (page) => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     for (let i = 0; i < 8; i++) {
       const closed = await clickText('受け取|閉じる|あとで|スキップ');

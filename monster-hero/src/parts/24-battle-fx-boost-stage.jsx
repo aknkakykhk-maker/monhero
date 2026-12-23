@@ -88,9 +88,10 @@ const battleFxBoostBake = async (mon, src, size) => {
   const def = monsterBattleArtScaleOf(mon.id, src), opts = { baseId: mon.id, src, masuColors: mon.colors };
   if (!def) return bakeDyedMonsterCanvas(opts, size);
   const raw = await _bakeDyedMonsterCanvasRaw(opts, size); if (!raw) return null;
-  const k = document.createElement('canvas'); k.width = k.height = size;
-  const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; const z = size * def.scale;
-  x.drawImage(raw, (size - z) / 2 + def.tx * size, (size - z) / 2 + def.ty * size, z, z); raw.width = raw.height = 1; return k;
+  // 拡大した絵は札の四角からはみ出す。四角のまま描くと端が切れるので(2026-12-23 フロリエルの輪と足)、はみ出す分だけ canvas を広げ、出す時に同じだけ大きく置く(pad)
+  const pad = Math.max(1, def.scale + 2 * Math.max(Math.abs(def.tx), Math.abs(def.ty))), k = document.createElement('canvas'); k.width = k.height = Math.ceil(size * pad); k.pad = k.width / size;
+  const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; const z = size * def.scale, o = (k.width - z) / 2;
+  x.drawImage(raw, o + def.tx * size, o + def.ty * size, z, z); raw.width = raw.height = 1; return k;
 };
 
 // 数字と CRITICAL! を、技の絵より手前に出す。敵の舞台(main)は大きさの入れ物なので、中の物は外の canvas より前へ出られない。
@@ -304,7 +305,7 @@ const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = 
         names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); battleFxBoostSetsOf(info).forEach((s) => { any = true; if (!r.hasSet(s.name)) BATTLE_FX_BOOST.load(s.name, s.src, s.sprites, s.mesh, s.size).then((ok) => { if (ok) warm(); }); }); });
         if (!any && !foeSets.length) return;
         const forms = monsterHasBeforeForm(m.id) ? [[me, monsterBattleFormSrc(m.id, m.imgUrl, false), 320], [`${me}|after`, monsterBattleFormSrc(m.id, m.imgUrl, true), 320]] : [[me, m.imgUrl, 192]];
-        forms.forEach(([key, src, size]) => { if (!src || S.baking.has(key) || r.actorOf(key)) return; S.baking.add(key); battleFxBoostBake(m, src, size).then((k) => { if (k && S.alive && !r.dead) r.actor(key, k, size); if (k) { k.width = 1; k.height = 1; } }).catch(() => {}); });
+        forms.forEach(([key, src, size]) => { if (!src || S.baking.has(key) || r.actorOf(key)) return; S.baking.add(key); battleFxBoostBake(m, src, size).then((k) => { if (k && S.alive && !r.dead) { const sp = r.actor(key, k, k.width); if (sp) sp.pad = k.pad || 1; } if (k) { k.width = 1; k.height = 1; } }).catch(() => {}); });
       });
       const keep = new Set(['acts', ...foeSets]); mons.forEach((m) => { if (m) names.forEach(([name, unique]) => battleFxBoostSetsOf(battleFxBoostKindOf(m.id, name, unique)).forEach((s) => keep.add(s.name))); });
       if (!S.plays.length && !S.act) r.trim(keep, BATTLE_FX_BOOST_TEX_EASY); // 技の途中では手放さない(次に手札が替わった時に)

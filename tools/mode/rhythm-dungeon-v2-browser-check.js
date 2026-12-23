@@ -3,6 +3,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 // 演奏が始まる → 越える(ビートP ×1.5)→ 休憩所 → 番人の前室(強化の取り替え)。違う遊びの公開の印が偽なので、見る印(mh_rhythm_dungeon_v2_preview_proto)を入れて開く。
 //   node tools/mode/rhythm-dungeon-v2-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る(大きさは SHOT_W・SHOT_H)
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -53,7 +54,7 @@ const openModeSelect = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')); b?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForTimeout(2200);
-  await page.evaluate(() => { document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2200);
   await closeOverlays(page);
   await page.evaluate(() => document.querySelector('button[aria-label="モンヒロビート"]')?.click());
@@ -252,7 +253,8 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   await screenIs(page, 'map');
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => { const { total, ...r } = s.run; return { run: { ...r, floor: 5, cleared: 4, room: null, doors: [] } }; }); /* 前の形の回(total なし)で B5 のボス */ });
   await dive(page);
-  check('ボスの階をめくると番人の仕掛けと、難易度に合った撃破の点が出る', await screenIs(page, 'reveal') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-bossfx]') && (() => { const hp = rhythmDungeonGuardHp(RHYTHM_DUNGEON_STORE.get().run.next.diffId); return hp >= 810000 && hp <= 900000 && (document.querySelector('[data-rhythm-dungeon="reveal"]')?.innerText || '').replace(/,/g, '').includes(`${hp}点で撃破`); })()));
+  check('ボスの階をめくると番人の仕掛けと、難易度に合った撃破の点が出る', await screenIs(page, 'reveal') && await page.evaluate(() => (() => { // 新しい見た目のボスの階は部品が替わり、名札の代わりに番人の力の名前と説明が並ぶ
+    if (document.querySelector('[data-rhythm-dungeon-bossfx]')) return true; const box = document.querySelector('[data-rhythm-dungeon="reveal"][data-rfd-boss]'), fx = RHYTHM_DUNGEON_BOSS_FX_BY_ID[(RHYTHM_DUNGEON_STORE.get().run.room || {}).fx], text = (box?.innerText || '').replace(/[\u200b\s]/g, ''); return !!fx && text.includes(fx.name.replace(/\s/g, '')) && text.includes(fx.desc.replace(/\s/g, '')); })() && (() => { const hp = rhythmDungeonGuardHp(RHYTHM_DUNGEON_STORE.get().run.next.diffId); return hp >= 810000 && hp <= 900000 && (document.querySelector('[data-rhythm-dungeon="reveal"]')?.innerText || '').replace(/,/g, '').includes(`${hp}点で撃破`); })()));
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, room: { kind: 'boss', fx: 'dark', curses: [] } } })); });
   await page.waitForTimeout(300);
   await shot(page, 'v2-13-reveal-boss');

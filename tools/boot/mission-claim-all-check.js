@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle, waitTitle } = require('./pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // ミッション画面の「すべて受け取る」と、受け取ったあとの「手に入れたもの」の窓を、実ブラウザで確かめる(2026-10-10・社長の選択)。
 //
@@ -67,8 +68,8 @@ const seed = () => {
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await pointerDown({ text: 'TAP TO START' });
       await page.waitForTimeout(2500);
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-      await pointerDown({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 });
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 30; i++) {
         const closed = await page.evaluate(() => {
@@ -128,14 +129,23 @@ const seed = () => {
     check('受け取れる件数がボタンに出る', /\d+件まとめて受け取る/.test(label), label);
     check('以前の作りで送ったままのものは「ギフトボックスに届いています」と出る', await page.evaluate(() => /ギフトボックスに届いています/.test(document.body.innerText)));
 
+    // 「手に入れたもの」は、今の見た目では閉じるまで残る窓、新しい見た目(HOME_REFRESH)ではひとりでに消える石の札(44-reward-fx.jsx)。
+    //   消える前に中身を控える。出ている間に2枚以上重なっていないかも見る
+    const RECEIPT = '[data-reward-receipt],[data-reward-fx="small"]';
+    const receipt = async () => {
+      if (!(await page.waitForSelector(RECEIPT, { timeout: 8000 }).catch(() => null))) return { max: 0, rows: [] };
+      return page.evaluate(async (s) => { let max = 0, rows = []; for (let i = 0; i < 12; i++) { const n = document.querySelectorAll(s).length; max = Math.max(max, n); if (n) rows = [...document.querySelectorAll('[data-reward-receipt-row],[data-reward-fx-row]')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()); await new Promise((r) => setTimeout(r, 100)); } return { max, rows }; }, RECEIPT);
+    };
+
     // ---- 二度押ししても1回分だけ ----
     const goldBefore = await read('mh_gold');
     await page.evaluate(() => { const b = document.querySelector('[data-mission-claim-all]'); b.click(); b.click(); });
+    const got = await receipt();
     await page.waitForTimeout(2500);
     const goldAfter = await read('mh_gold');
     check('ダイヤが受け取った分だけ増える(二度押ししても1回分)', goldAfter - goldBefore === expectedDiamond, `増えた量 ${goldAfter - goldBefore} / 期待 ${expectedDiamond}`);
-    check('「手に入れたもの」の窓が1つだけ出る', await page.locator('[data-reward-receipt]').count() === 1);
-    const rows = await page.locator('[data-reward-receipt-row]').allInnerTexts();
+    check('「手に入れたもの」の窓が1つだけ出る', got.max === 1, `${got.max}枚`);
+    const rows = got.rows;
     check('何をいくつ手に入れたかが並ぶ(ダイヤを含む)', rows.length > 0 && rows.some((t) => /ダイヤ/.test(t)), rows.join(' / '));
     const missionsAfter = await read('mh_missions');
     check('受取履歴(sentDaily など)に入る', expectedIds.every((x) => { const [t, id] = x.split(':'); return missionsAfter[t === 'daily' ? 'sentDaily' : t === 'weekly' ? 'sentWeekly' : 'sentMonthly'].includes(id); }));
@@ -147,7 +157,8 @@ const seed = () => {
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /閉じる/.test(x.textContent)); b && b.click(); });
     await page.waitForTimeout(500);
     check('受け取ったあとは「全て受け取る」が押せない', await page.locator('[data-mission-claim-all]').isDisabled());
-    check('窓を閉じられる', await page.locator('[data-reward-receipt]').count() === 0);
+    // 新しい見た目の札は、閉じるまで待たせず、ひとりでに消える(長くても 4.9秒)
+    check('窓を閉じられる', await page.waitForFunction((s) => !document.querySelector(s), RECEIPT, { timeout: 8000 }).then(() => true, () => false));
 
     // ---- 読み込み直しても二重に受け取れない ----
     await open();
@@ -165,10 +176,10 @@ const seed = () => {
     await page.waitForTimeout(1200);
     const goldGift = await read('mh_gold');
     await page.evaluate(() => { const art = [...document.querySelectorAll('article')].find(a => a.textContent.includes('確認用')); const b = art && [...art.querySelectorAll('button')].find(x => /^受け取る$/.test(x.textContent.trim())); b && b.click(); });
+    const gotGift = await receipt();
     await page.waitForTimeout(2000);
     check('ギフトを受け取ると、ダイヤが増える', (await read('mh_gold')) - goldGift === 777);
-    check('ギフトでも「手に入れたもの」の窓が出る', await page.locator('[data-reward-receipt]').count() === 1
-      && (await page.locator('[data-reward-receipt-row]').allInnerTexts()).some((t) => /ダイヤ\s*×\s*777/.test(t)));
+    check('ギフトでも「手に入れたもの」の窓が出る', gotGift.max === 1 && gotGift.rows.some((t) => /ダイヤ\s*×\s*777/.test(t)), gotGift.rows.join(' / '));
 
     check('画面でエラーが出ていない', errors.length === 0, errors.join(' / ').slice(0, 200));
   } catch (e) {

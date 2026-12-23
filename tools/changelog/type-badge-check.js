@@ -9,6 +9,7 @@
 // データには前から type(fix/feature/update/market/issue)があったのに、画面へは
 // 日付とタイトルと本文しか出しておらず、読んでも種類が分からなかった。
 // ここでは実際にタイトル画面の更新履歴を開き、各項目に種類の札が付いていることを見る。
+const { reachNews } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=8997;
 let failed=0;
@@ -46,9 +47,7 @@ ok('不具合修正と新機能がどちらも記録されている',(counts.fix
     browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
-    await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
-    // TAP TO START を抜けたところに更新履歴の入口がある
-    await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
+    await reachNews(page, { timeout: 40000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
     await page.waitForTimeout(1200);
     const opened=await page.evaluate(()=>{
       const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));
@@ -57,7 +56,23 @@ ok('不具合修正と新機能がどちらも記録されている',(counts.fix
       opened?'':await page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>(x.innerText||'').trim()).filter(Boolean).slice(0,12).join(' / ')));
     if(opened){
       await page.waitForTimeout(800);
-      const view=await page.evaluate(()=>{
+      // 新しいお知らせの画面(公開の印 homeRefresh)は article と種類の札を使わず、遊びごとの行に畳んで並べる。
+      // 同じ物を見るために、畳んだ行を全部開き、出ている項目を元のデータと突き合わせて種類を読む(題も本物と同じか見る)。
+      // 札の代わりに、どの遊びの話か(行の見出しか、大きい札の上の字)が全部の項目に付いていることを見る
+      const board=await page.evaluate(()=>!!document.querySelector('[data-changelog-list] [data-news-board]'));
+      const readBoard=async()=>{
+        await page.evaluate(()=>document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach(b=>b.click()));
+        await page.waitForTimeout(500);
+        return page.evaluate(()=>{
+          const all=new Map([...changelogEntriesOfTab('update'),...changelogEntriesOfTab('issue')].map(e=>[e.id,e]));
+          return [...document.querySelectorAll('[data-changelog-list] [data-news-id]')].map(el=>{
+            const entry=all.get(el.dataset.newsId),panel=el.closest('.mhn-panel');
+            const label=(el.querySelector('.mhn-meta')||(panel&&panel.querySelector('header b,[data-news-fold] b'))||{}).textContent||'';
+            const real=!!entry&&el.getBoundingClientRect().height>0&&(el.innerText||'').replace(/\s/g,'').includes(entry.title.replace(/\s/g,''));
+            return {kind:real&&label.trim()?entry.type:'(札なし)',tone:real?entry.type:''};});});
+      };
+      const boardView=board?await readBoard():null;
+      const view=boardView?{articles:boardView.length,withKind:boardView.filter(a=>a.kind!=='(札なし)').length,all:boardView}:await page.evaluate(()=>{
         const list=document.querySelector('[data-changelog-list]');
         const articles=[...(list?list.querySelectorAll('article'):[])];
         return {
@@ -73,7 +88,7 @@ ok('不具合修正と新機能がどちらも記録されている',(counts.fix
         };
       });
       ok('更新履歴に項目が並んでいる',view.articles>0,`${view.articles}件`);
-      ok('すべての項目に種類の札が付いている',view.articles>0&&view.withKind===view.articles,
+      ok(board?'すべての項目に題と、どの遊びの話かが出ている':'すべての項目に種類の札が付いている',view.articles>0&&view.withKind===view.articles,
         `${view.withKind}/${view.articles}件`);
       // 2026-09-05: 以前は「直近5件に2種類以上あること」を見ていたが、
       // 不具合修正を別タブへ移したあとは、たまたま同じ種類が続くと落ちる。
@@ -84,7 +99,7 @@ ok('不具合修正と新機能がどちらも記録されている',(counts.fix
       // 上にタブがあるのに不具合修正が「更新情報」に並んでいて、分かれている意味が
       // なかったため(ユーザー指摘)。ここでは「左に混ざっていないこと」と
       // 「右に出ていること」を両方見る。片方だけだと、全部を片側へ寄せても通ってしまう
-      const tones=(sel)=>page.evaluate(()=>[...document.querySelectorAll('[data-changelog-list] article')]
+      const tones=async()=>board?(await readBoard()).map(a=>a.tone):page.evaluate(()=>[...document.querySelectorAll('[data-changelog-list] article')]
         .map(a=>(a.querySelector('.mh-changelog-kind')||{}).dataset?.kind||''));
       const updateTones=await tones();
       ok('更新情報タブに不具合修正・調査中が混ざっていない',

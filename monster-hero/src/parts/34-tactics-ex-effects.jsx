@@ -127,6 +127,7 @@ const tacticsStackMaxOf = (kind) => {
     rengoku: typeof KYUBI_RENGOKU_MAX !== 'undefined' ? KYUBI_RENGOKU_MAX : null,
     kitsunebi: typeof KITSUNEBI_MAX !== 'undefined' ? KITSUNEBI_MAX : null,
     roar: typeof TACTICS_ROAR_MAX_STACKS !== 'undefined' ? TACTICS_ROAR_MAX_STACKS : null,
+    flower: typeof FLORIEL_FLOWER_MAX !== 'undefined' ? FLORIEL_FLOWER_MAX : n('FLORIEL_FLOWER_MAX'),
     kagero: 1, konjo: 1, avoid: 2, counter: 3, thunder: 5, voltage: 10, chuuniCut: 2,
   };
   return Number.isFinite(table[kind]) ? table[kind] : null;
@@ -161,6 +162,8 @@ const CLASSIC_CHIP_VIEW = Object.freeze({
   autoHp:       { icon: '💚', turns: 'run' },  autoGuts:   { icon: '⚡', turns: 'run' },  poltz:      { icon: '🌿', turns: 'run' },
   trick:        { icon: '🎃', turns: 'wave', stack: ['trickAtk', 'trickDef', 'trickRegen'] }, sweet: { icon: '🍪', turns: 'run', stack: ['cookie', 'note'] },
   bow:          { icon: '🎀', turns: 'run', stack: 'bow' }, fate: { icon: '🪙', turns: 'run', stack: ['fateCombo', 'fateAtk'] },
+  // 花開く意志(フロリエル)。枠の札にも「2/3」と数を出すので、溜まる物として並べる
+  floriel:      { icon: '', turns: 'wave', stack: 'flower', kind: 'stack' },
   fateCoinGuts: { icon: '🪙', turns: 'run', kind: 'debuff' },
   meloso:       { icon: '💖', turns: 'next' }, boost:      { icon: '✨', turns: 'now' },  critFix:    { icon: '🎯', turns: 'now' },
   zeroGuts:     { icon: '⭐', turns: 'now' },  reflectNext:{ icon: '🔁', turns: 'next' }, reflectNow: { icon: '🔁', turns: 'now' },
@@ -198,6 +201,7 @@ const classicEffectsFromChips = (chips, slot = null, stackCounts = null) => {
     const text = [c.value, c.short].filter(Boolean).join(' ');
     out.push({ key: `chip:${c.key}`, name: c.label || '', icon: v.icon, kind: v.kind || 'buff', pct: classicPctOf(c.value),
       fromName: '', fromSlot: owner, turnsLeft: classicTurnsLeftOf(text, v.turns), allAllies: owner == null,
+      ...(v.kind === 'stack' ? { mark: v.stack, count: c.count, max: tacticsStackMaxOf(v.stack) } : {}),
       note: `${c.value || ''}${v.turns === 'next' ? '(次のターン)' : v.turns === 'now' ? '(このターン)' : v.turns === 'run' ? '(このランのあいだ)' : ''}` });
   });
   const counts = Object.fromEntries(Object.entries(stackCounts && typeof stackCounts === 'object' ? stackCounts : {}).filter(([k]) => !covered.has(k)));

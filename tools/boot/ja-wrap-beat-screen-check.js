@@ -22,6 +22,7 @@
 //   わざと「…」にしている所(長い曲名など)は CLIP_ALLOW に書く。切れの数は BEAT_SCREEN_CLIP_LIMIT 以下
 //   node tools/boot/ja-wrap-beat-screen-check.js --list   # 切れた所も全部出す
 'use strict';
+const { passTitle } = require('./pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -64,6 +65,12 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 
+// 設定の画面は、新しい見た目(公開の印 HOME_REFRESH_PUBLIC_RELEASE が真)では4つのタブが無く、最初の画面と8つの棚になる(42-refresh-f-options.jsx)。どちらでも全部の画面を開いて見る
+const FRESH = /const HOME_REFRESH_PUBLIC_RELEASE *= *true/.test(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8'));
+const OPTIONS = FRESH
+  ? [['オプション・最初の画面', ['!オプション']], ...[['road', 'ノーツと道'], ['judge', '判定とコンボ'], ['back', '背景・曲名・歌詞'], ['sound', '音'], ['play', '遊び方・みんなで'], ['light', '軽さと熱さ'], ['sky', '空のノーツ'], ['masmon', 'マスモン']]
+    .map(([id, name]) => [`オプション・${name}`, ['!オプション', '#[data-rbto-more]', `#[data-rbto-shelf="${id}"]`]])]
+  : [['オプション・演奏', ['!オプション']], ['オプション・表示', ['!オプション', '!表示']], ['オプション・音', ['!オプション', '=音']], ['オプション・軽さ', ['!オプション', '!軽さ']]];
 // モードえらびから押していく道筋(「!」で始まる字は、見えているボタンの字)
 const SCREENS = [
   ['モード選び', []],
@@ -71,10 +78,7 @@ const SCREENS = [
   ['マスモン設定', ['!👾']],
   ['遊びかた', ['!遊びかた']],
   ['ビートLv', ['!ビートLv']],
-  ['オプション・演奏', ['!オプション']],
-  ['オプション・表示', ['!オプション', '!表示']],
-  ['オプション・音', ['!オプション', '=音']],
-  ['オプション・軽さ', ['!オプション', '!軽さ']],
+  ...OPTIONS,
   ['ランキング', ['!ランキング']],
   ['記録', ['!記録']],
 ];
@@ -229,7 +233,7 @@ const runMulti = async (browser, W, H) => {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), null, { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     // 助手のワンポイントアドバイスの窓は、モードえらびの上にときどき出てボタンを覆う(2026-10-27 カード部パックくんが撮った画面で見つけた)。「閉じる」で閉じる
     await page.evaluate(() => { setInterval(() => { const d = document.querySelector('[role=dialog]'); if (!d || d.closest('[data-rhythm-multi],[data-rhythm-mode-private-sheet],[data-rhythm-buddy-picker],[data-rhythm-buddy-sheet],[data-rhythm-buddy-list-sheet]')) return; const tip = /ワンポイントアドバイス/.test(d.getAttribute('aria-label') || ''); const b = [...d.querySelectorAll('button')].find((x) => (tip ? /^(閉じる)$/ : /^(受け取る|OK|確認|スキップ|あとで読む)$/).test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); }, 400); });
@@ -328,7 +332,7 @@ const runTutorial = async (browser, W, H) => {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), null, { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     await page.waitForTimeout(1200);
     for (let i = 0; i < 10; i++) { const ok = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(受け取る|閉じる|OK|確認|あとで読む)$/.test((x.innerText || '').trim()) && x.getClientRects().length && !x.closest('[aria-label="初めての案内"]')); if (b) b.click(); return !!b; }); if (!ok) break; await page.waitForTimeout(500); }
@@ -379,7 +383,7 @@ if (require.main === module) (async () => {
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
         await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), null, { timeout: 40000 });
         await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-        await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+        await passTitle(page, { timeout: 30000 });
         await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
         await page.waitForTimeout(1200); await closeAll();
         if (stayHome) return;

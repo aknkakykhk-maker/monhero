@@ -6,7 +6,7 @@
 // 測ること: ① 押せる物は 44px 以上(見た目が低い物は ::after で広げた範囲)・となりの押せる物と重ならない
 //   ② 戦いの字は 10px 以上 ③ 字が枠の外へ出ない(味方の枠・予告・見出し) ④ 見出し・枠・手札・行動のボタンが画面の中
 //   ⑤ 味方の絵がいまの箱(58px)以上で、頭が枠の上へ出ない ⑥ 舞台の低い画面(縦320・横)で、合計ダメージが敵の絵の真ん中に乗らない
-//   ⑦ 印が切の端末には、新しい形の物が1つも出ない
+//   ⑦ 端末の印が無い時は、公開の印のとおり(切なら新しい形の物が1つも出ない・入なら新しい形が出る)
 const fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..', '..');
 const { openTacticsBattle } = require('./lib/tactics-battle-page');
@@ -87,11 +87,19 @@ const run = async ([w, h], k) => {
       if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `clear-${w}x${h}-${sheet}.png`) });
       await p.evaluate(() => [...document.querySelectorAll('[data-tactics-clear-sheet] button')].find((b) => /閉じる/.test(b.textContent))?.click()); await p.waitForTimeout(200);
     }
+    // WAVE 10 の敵の名前の赤・低い画面の「BOSS」の札(いまの画面にある知らせ)。最初の WAVE では出ないので、印と札だけ足して見た目を測る
+    const lastWave = () => p.evaluate(() => { const row = document.querySelector('.tc-foe-row'), n = row.querySelector('b'); const was = n.hasAttribute('data-last-wave'); n.setAttribute('data-last-wave', 'true'); const t = document.createElement('i'); t.className = 'tc-boss'; t.textContent = 'BOSS'; n.after(t);
+      const c = getComputedStyle(n), out = { was, color: c.color, move: c.animationName, boss: t.getBoundingClientRect().width > 0, fit: row.scrollWidth <= row.clientWidth + 1 && n.scrollWidth <= n.clientWidth + 1 }; t.remove(); if (!was) n.removeAttribute('data-last-wave'); return out; });
+    const lw = await lastWave(); await p.emulateMedia({ reducedMotion: 'reduce' }); const still = await lastWave(); await p.emulateMedia({ reducedMotion: 'no-preference' });
+    check(`${at}: WAVE 10 の敵の名前は赤く点滅し、動きを減らす端末では赤のまま止まる`, !lw.was && lw.color === 'rgb(255, 133, 112)' && lw.move === 'tcLastWave' && still.move === 'none' && still.color === lw.color, JSON.stringify({ lw, still }));
+    check(`${at}: 「BOSS」の札は層のゲージが出ない低い画面だけに出て、名前が切れない`, lw.boss === (h <= 640 || (w > h && h <= 520)) && lw.fit, JSON.stringify(lw));
     const errs = (r.errors || []).filter((e) => !/ResizeObserver/.test(e)); check(`${at}: 画面のエラーが出ない`, !errs.length, errs.slice(0, 2).join(' / '));
   } finally { await r.close(); }
 };
+{ const src = require('fs').readFileSync(path.join(__dirname, '../../monster-hero/src/parts/71-screen-battle.jsx'), 'utf8'); check('敵の名前へ「WAVE 10」と「層のあるボス」を渡している', /<TacticsClearFoeHead[^>]*last=\{wave===10\} bossTag=\{!!infernoShellView\?\.boss\}/.test(src)); }
 (async () => {
-  const off = async () => { const r = await open(390, 844, 9119, false); if (r.skip) return; try { check('印が切の端末には、新しい形の物が出ない', r.inBattle && await r.page.evaluate(() => !document.querySelector('[data-tactics-clear],[class^="tc-"],[class*=" tc-"]'))); } finally { await r.close(); } };
+  const off = async () => { const r = await open(390, 844, 9119, false); if (r.skip) return; try { const s = await r.page.evaluate(() => ({ on: homeRefreshOn(), base: !!document.querySelector('[data-tactics-clear]'), parts: document.querySelectorAll('[class^="tc-"],[class*=" tc-"]').length }));
+    check(s.on ? '公開の印が入: 端末の印が無くても、新しい形が出る' : '公開の印が切: 端末の印が無ければ、新しい形の物が1つも出ない', r.inBattle && (s.on ? s.base && s.parts > 20 : !s.base && !s.parts), JSON.stringify(s)); } finally { await r.close(); } };
   await Promise.all([off(), ...SIZES.map(run)]);
   console.log(failed ? `\n${failed} 件 NG` : '\nすべて OK'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

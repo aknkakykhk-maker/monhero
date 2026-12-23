@@ -1,10 +1,12 @@
 // カードバトル(クイックモード・いちばん下の難易度)を実際のブラウザで開くところまでをまとめたもの。
 // battle-feel-perf.js が使う。道筋は auto-run-browser-check.js と同じ
 // (ふだんの入口 → モンヒロバトル → クイック → 難易度 → 勇者モン → 距離 → カードを覚える → バトル)。
+const { passTitle } = require('../../boot/pass-boot');
 const { serve, loadPlaywright } = require('./tactics-battle-page');
 
 // viewport … 画面の大きさ(縦持ち 390x844 / 横持ち 844x390)。storage … 最初から入れておく保存値
-async function openCardBattle({ root, port, storage = {}, viewport = { width: 390, height: 844 } } = {}) {
+// hero … 勇者モンにする子の名前
+async function openCardBattle({ root, port, storage = {}, hero = 'スエゾー', viewport = { width: 390, height: 844 } } = {}) {
   const playwright = loadPlaywright();
   if (!playwright) return { skip: 'playwright が入っていないので確かめられません' };
   const server = await serve(root, port);
@@ -46,7 +48,7 @@ async function openCardBattle({ root, port, storage = {}, viewport = { width: 39
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 });
     await pointerDown(null, 'TAP TO START');
     await page.waitForTimeout(2200);
-    await pointerDown('button[aria-label="トップ画面へ進む"]');
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismiss();
     await page.evaluate(() => document.querySelector('button[aria-label="モンヒロバトル"]')?.click());
@@ -55,7 +57,7 @@ async function openCardBattle({ root, port, storage = {}, viewport = { width: 39
     await page.waitForTimeout(1300);
     await clickMatching('この難易度で挑戦');
     await page.waitForTimeout(1500);
-    await page.evaluate(() => { [...document.querySelectorAll('article,button')].find((x) => /スエゾー/.test(x.textContent))?.click(); });
+    await page.evaluate((name) => { [...document.querySelectorAll('article,button')].find((x) => x.textContent.includes(name))?.click(); }, hero);
     await page.waitForTimeout(900);
     await clickMatching('勇者モンに選ぶ');
     await page.waitForTimeout(900);

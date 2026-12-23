@@ -10,6 +10,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ② 印が真で、仲良し度が足りない … お話は流れない。一覧には鍵つきの「？？？」
 //   ③ 印が真で、みゅあ・きき・ももすけ がそろって Lv5 以上 … HOME でお話が流れる。見終わると一覧で選べる。選ぶと HOME の吹き出しがあつになる
 // 印を真・偽にするのは、このページの中だけ(読み込み直後に RELEASE_FLAGS を書き換える)。ファイルの印は変えない
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const path = require('path');
@@ -71,9 +72,8 @@ const boot = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent.includes('TAP TO START'))
     ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 }).catch(() => {});
-  await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')
-    ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await waitTitle(page, { timeout: 40000 }).catch(() => {});
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(3000);
   for (let i = 0; i < 12; i++) {
     if (await storyOn(page)) return;
@@ -108,11 +108,14 @@ const openAssistantList = async (page) => {
   // 2026-11-23 プロフィール案B: 名刺のページから扉「助手」を押して進む
   await page.evaluate(() => document.querySelector('[data-profile-door="assistant"]')?.click());
   await page.waitForTimeout(700);
-  await page.evaluate(() => document.querySelector('button[aria-pressed="false"][class*="min-h-[52px]"]')?.click());
+  // 新しい見た目(印 HOME_REFRESH_PUBLIC_RELEASE)では、顔の札を押すと同じ選ぶ窓が開く。札はページの「いっしょに遊ぶ助手」の並びにある
+  await page.evaluate(() => (document.querySelector('button[aria-pressed="false"][class*="min-h-[52px]"]')
+    || [...document.querySelectorAll('button[aria-pressed="false"]')].find((b) => b.querySelector('img') && /きき/.test(b.innerText || '')))?.click());
   await page.waitForTimeout(1000);
 };
 const pickerText = (page) => page.evaluate(() => {
-  const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手'));
+  // 選ぶ窓(「いつでも変えられます」が中にある)だけを見る。ページにも同じ題の並びがある
+  const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手') && /いつでも変えられます/.test(x.parentElement.innerText || ''));
   return h ? (h.parentElement.innerText || '').replace(/\s+/g, ' ') : '';
 });
 
@@ -186,7 +189,7 @@ const pickerText = (page) => page.evaluate(() => {
       await openAssistantList(page);
       await shot(page, '08-select-unlocked');
       const picked = await page.evaluate(() => {
-        const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手'));
+        const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手') && /いつでも変えられます/.test(x.parentElement.innerText || ''));
         const b = h && [...h.parentElement.querySelectorAll('button')].find(x => /あつ/.test(x.innerText || ''));
         if (b) b.click();
         return !!b;

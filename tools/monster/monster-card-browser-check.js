@@ -14,6 +14,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   grid-cols-3 が効かないのでカードは縦に積まれて画面いっぱいに広がってしまう
 //   (実際に測ったら 216〜1262px とばらけた。実装ではなく環境の都合)。
 //   そのかわり「同じ部品を通っているか」は確実に分かるので、そちらで見る。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -103,7 +104,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2200);
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 

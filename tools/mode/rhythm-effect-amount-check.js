@@ -17,6 +17,8 @@
 //
 // 数えるのは animation-name が none でない要素の本数。
 // 段が軽くなるほど減る(増えたり同じになったら段になっていない)。
+const { passTitle } = require('../boot/pass-boot');
+const { openCalibrator } = require('./lib/rhythm-options-open');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9163;
 let failed=0;
@@ -87,14 +89,14 @@ ok('「最大」ではどれも止まっていない',
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|閉じる|確認)$')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());await page.waitForTimeout(1200);
     // 入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
     await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
     await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(700);
-    await page.evaluate(()=>document.querySelector('[data-rhythm-calibrator-open]')?.click());
+    await openCalibrator(page);
     await page.waitForTimeout(2000);
     // 実際に描かれている要素へ段を差し替えて、CSSがどう効くかをその場で測る。
     // (判定文字は判定が出ている状態を作るために data-judgment を入れてから測る)
