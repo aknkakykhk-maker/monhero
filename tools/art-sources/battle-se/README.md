@@ -39,8 +39,9 @@
 
 ### 絵を1技ずつ作り込んだ技(エンシュツくん2 から順に届く)
 
-- 音 `monsuc-moves.py`(`v-<技>-<瞬間>`)・瞬間の時刻 `moves-marks.json`・表の行 `moves-assign.py`。技が届いたら、この3つの**後ろに**足す → `final.py` → `similar.py` → `export-game.py`
-- 瞬間は、部品へ `move(q)` の `marks: { 名前: ms }` で渡る(当たりを 0 とした、画面の速さを掛けた後の ms。`multi` と同じ数え方)。列なら何回も鳴る。`◯◯End` があれば、そこで音を止める
+- 音 `monsuc-moves.py`(`v-<技>-<瞬間>`)・瞬間の時刻 `moves-marks.json`・表の行 `moves-assign.py`
+- 技が届いたら: `python3 pull-moves.py <届いた枝>`(絵の側の `monster-hero/data/bout-moves/*.js` から marks・止め・続けて当たる所を読む)→ 音と行を**後ろに**足す → `moves-assign.py` → `final.py` → `similar.py` → `export-game.py`
+- 瞬間は、部品へ `move(q)` の1行に「名前: 時刻」でそのまま渡る(絵の側の `56-monsuc-boutfx-show.jsx` の times。行の始まりからの ms)。当たりの瞬間は止めが入るので、当たりより後は 絵の時刻 + 止め×0.9 になる
 - 済み: 正拳・大パンチ・ストレート・バックナックル・超バックナックル・クロノキネシス・恨み帳メテオ(動画 docs/progress/battle-se-2026-12-23/seven-moves-se.mp4)
 - まったく同じ音の行を使う技が、まだ 217 ある(62組。`similar.py`)。その技の絵ができた時に、1つずつ分ける
 

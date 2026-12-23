@@ -97,8 +97,10 @@
     ["deflate","v-daipunch-deflate",0,-8]
    ],
    "land": [
-    ["hit","v-daipunch-hit",0,1],
-    ["roll","v-daipunch-roll-{m}",0,-5]
+    ["hit","v-daipunch-hit",0,2],
+    ["roll1","v-daipunch-roll-1",0,-5],
+    ["roll2","v-daipunch-roll-2",0,-5],
+    ["roll3","v-daipunch-roll-3",0,-5]
    ]
   },
   "ストレート": {
@@ -126,7 +128,7 @@
    ],
    "land": [
     ["mid","v-superback-hit-1",0,-1],
-    ["last","v-superback-hit-2",0,0],
+    ["last","v-superback-hit-2",0,1],
     ["slam","v-superback-slam",0,-1],
     ["bound","v-superback-bound",0,-7]
    ]
@@ -1975,7 +1977,7 @@
     ["drop","v-urami-drop",0,-5]
    ],
    "land": [
-    ["hit","v-urami-hit",0,-1],
+    ["hit","v-urami-hit",0,1],
     ["shut","v-urami-shut",0,-1],
     ["open","v-urami-open",0,-5],
     ["paper","v-urami-paper",0,-3],
@@ -2728,11 +2730,14 @@
   "クロノキネシス": {
    "go": [
     ["tick","v-chrono-tick",0,0],
-    ["stop","v-chrono-stop",0,-5],
-    ["mark","v-chrono-mark-{m}",0,3]
+    ["clockstop","v-chrono-stop",0,-5],
+    ["mark1","v-chrono-mark-1",0,3],
+    ["mark2","v-chrono-mark-2",0,3],
+    ["mark3","v-chrono-mark-3",0,3],
+    ["mark4","v-chrono-mark-1",0,3]
    ],
    "land": [
-    ["multi","v-chrono-hit-{m}",0,-1],
+    ["multi","v-chrono-hit-{m}",0,0],
     ["shatter","v-chrono-shatter",0,-4],
     ["fall","v-chrono-fall",0,-6]
    ]
