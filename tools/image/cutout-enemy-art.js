@@ -1,6 +1,6 @@
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 届いたスクリーンショットから背景を抜いて、既存の敵の絵と同じ形
-// (長辺480pxの透過PNG)にそろえる道具。
+// (長辺640pxの透過PNG)にそろえる道具。
 //
 // ⚠ **まずこれを使わない。** 2026-09-21にユーザーから「透過精度が悪すぎる」と言われ、
 //   モンスターの絵は**透過済みで受け取る**ことにした。下の4段を重ねても、白い体・薄い色・
@@ -43,10 +43,10 @@ const TINT = Number(process.env.TINT || 10);     // 色みの差(R-B)。白い�
 // 体のあいだに背景が見えていない絵(イナリのように顔と体がくっついている)では、
 // 囲まれた抜けを色を問わず全部埋める
 const FILL_ALL = process.env.FILL_ALL === '1';
-// 長辺の大きさ。ふだんは480px(バトルの枠は最大142×132pxで、スマホは画素が3倍なので426pxぶん要る。2026-12-22)。
+// 長辺の大きさ。ふだんは640px(わけは prepare-enemy-art.js の【なぜ640pxか】。2026-12-22)。
 // ボスだけは大きく拡大して表示するので、粗くならないよう高い解像度のまま置く
 // (クラシックのムーが 1536x971 で入っているのと同じ考え方)。
-const LONG_SIDE = Number(process.env.LONG || 480);
+const LONG_SIDE = Number(process.env.LONG || 640);
 
 const cutout = async (src, dest) => {
   const img = sharp(src);
