@@ -157,8 +157,8 @@ fam('kenshi','''
 ブラック・チェイン = draw:draw draw*1.15@-1>60 | chain:chain*.85 throw*.9@-1 | wrap:chain*1.1 swing-l*1.3@-1 | hit:chain*.8@0 hit-m@-2 | mid#1:whip*.8 chain@0 | last:cut-l | scatter:jingle*.8@0 crack@-3 | catch:grab*1.2@-2 | sheath:sheath*1^1.05
 ブラック・テンペスト = draw:draw draw*1.15@-1>60 | whirl:whirl*.9 | cast:throw*.9 | wind:storm*.95 | hit:cut-m*.95@-1 hit-m*.9@-3 | mid#1-3:cut-m*1.02^1.06@-1 | catch:sheath*1.3@-3 | last:crater*1.1 cut-l@-2 | sheath:sheath*1^1.05
 ナイトメア・レイド = draw:draw draw*1.15@-1>60 | plant:cut-s*.8@-3 stomp*1.2@-6 | sink:shadow*.9 | creep:shadow*1.4@-1 | rise:appear*.8^1.08 | hit:cut-m*.95 | mid#1-2:cut-m*1.02^1.07 | mid#3:swing-l@-1 cut-s@-2 | last:cut-l*.8 crash@-1 | sheath:sheath*1^1.05
-ジ・エクリプス = sun:ripple*.7 bell-low*.9@-6 | cover:dark-in*.9@1 | total:shrink | multi#0-5:cut-s*1.02^1.04 | ring:glint*.9@3 | last:x-ken-ring
-スターバースト・ストリーム = draw:draw draw*1.12@-1>50 | stance:clash*1.3@-4 | dash:dash*1.2 | multi#0-5:cut-m*.95^1.04@-2 | multi#6-15:cut-s*1.05^1.025@-2 | multi#0-7:swing-m*1.3^1.04@-6 | freeze:gather*3@-1 | multi#16:needle*.7 cut-l*.9 | last:x-ken-star | sheath:sheath | pop:x-ken-pop@4
+ジ・エクリプス = draw:draw draw*1.15@-1>60 | cross:clash*1.3@-4 | rise:soar*1.1@-1 | wide:ripple*.65@1 | sun:bell-low*.9@-7 | cover:dark-in*.75@1 | total:shrink*1.1 | ring:glint*.9@3 | dive:drop-in*1.8@1 | hit:x-ken-ring | mid#1:hit-xl@-5 | last:burst-l*.9@-3 | wave:gust-l@-6 | back:v-c-paws@-6 | sheath:sheath*1^1.05 | land:thud-l@-6
+スターバースト・ストリーム = draw:draw draw*1.12@-1>50 | stance:clash*1.3@-4 | dash:dash*1.2 | multi#0-5:cut-m*.95^1.04@-2 | multi#6-23:cut-s*1.02^1.014@-2 | multi#0-7:swing-m*1.3^1.04@-6 | freeze:gather*3@-1 | multi#24:needle*.7 cut-l*.9 | last:x-ken-star | sheath:sheath | pop:x-ken-pop@4
 黒桜吹雪 = draw:draw draw*1.15@-1>60 | swing:swing-l*.9 | tide:gust-l*1.1@-2 petals@2 | hit:hit-m@-3 gust@-3 | cling:petals*1.2@1 | close:swing-l*.8@-2 cloth*.7 | dash:dash*1.5@-1 | mid#1-2:cut-m*1.1^1.06 | last:cut-l*.8 | sheath:sheath@3 bloom-l*.95@-1
 ''')
 fam('kyubi','''

@@ -42,7 +42,7 @@
 1技ずつ全部別の音を作るのをやめ、**部品196個(`parts.py`・`p-*`)を、鳴らす高さ・大きさ・重ね方を変えて組む**。看板の大技だけ専用の音(`parts_big.py`・`x-*`)を足す。前の `v-*` 559本は外した(作り方は `monsuc-moves.py` に残る)。
 
 - 組み方の表: `compose.py`(書き方はファイルの頭)と `compose_more.py`。1技1行、絵の瞬間の名前に部品を並べる
-- 技が届いたら: `python3 pull-moves.py <枝>:<種類,種類> …`(枝の後ろに種類を書くと、その人の受け持ちだけ読む)→ `compose_more.py` に行を足す → `python3 compose.py` → `WORK=… python3 measure/compose_check.py --fit` → `python3 compose.py` → `python3 export-game.py <WORK>/ex-se <monster-hero>` → 根で `node tools/build.js`・`node tools/success/monsuc-bout-se-check.js`
+- 技が届いたら: `node pull-real.js <部品の枝の作業場> <枝>:<種類,種類> …`(本物の画面に読ませて取り出す。前の pull-moves.py は使わない)→ `compose_more.py` に行を足す → `python3 compose.py` → `WORK=… python3 measure/compose_check.py --fit` → `python3 compose.py` → `python3 export-game.py <WORK>/ex-se <monster-hero>` → 根で `node tools/build.js`・`node tools/success/monsuc-bout-se-check.js`
 - 部品を足す: `python3 parts.py <opengameart> <出す先> <名前の頭>` → mp3 を `monsuc/` へ・`sources.json` へ出どころ(名前の頭に p- を付ける)
 - 測る: `measure/compose_check.py` が、部品と同じ決まりで計算して、当たりの強さ・山(×2・会心・とどめ)・同時に鳴る数・音の無い瞬間・子ごとに読む量を出す。前の `final.py` などは、高さの付いた行を読めない
 - 本物の画面で鳴らす: 部品の枝の `tools/success/bout-fx/bout-se-play.js --sp Ham:Tiger`(絵とのずれ・遅れ・同時に鳴った数)
