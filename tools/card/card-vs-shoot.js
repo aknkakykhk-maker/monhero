@@ -71,11 +71,12 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
   if (argv.includes('--weight')) {
     const once = async (size, kind, off) => {
       const page = await open(size, off); const cdp = await page.context().newCDPSession(page); let layers = []; cdp.on('LayerTree.layerTreeDidChange', (e) => { if (e.layers) layers = e.layers; });
+      await page.evaluate(() => { [...document.body.children].forEach((e) => { if (!/^(SCRIPT|STYLE)$/.test(e.tagName)) e.style.display = 'none'; }); }); // 裏のタイトルの動きを数えない(ゲームの中では、VS の裏に別の画面は無い)
       await mount(page, kind, FOE[kind]); await page.waitForTimeout(3000); await page.evaluate(() => { window.__vsRoot.unmount(); document.getElementById('__vs').remove(); }); await page.waitForTimeout(700); // 1回目で絵を読み終えておく
       await cdp.send('Performance.enable'); const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
       await cdp.send('HeapProfiler.collectGarbage'); const a = await m();
       await page.evaluate(() => { window.__fr = []; let last = performance.now(); const t0 = last; const f = (t) => { window.__fr.push(t - last); last = t; if (t - t0 < 2600) requestAnimationFrame(f); }; requestAnimationFrame(f); }); await mount(page, kind, FOE[kind]); await cdp.send('LayerTree.enable'); await page.waitForTimeout(2300);
-      const img = await page.evaluate(() => { const seen = new Map(); document.querySelectorAll('[data-card-vs] img,[data-card-vs] canvas').forEach((i) => seen.set(i.currentSrc || i, (i.naturalWidth || i.width) * (i.naturalHeight || i.height) * 4)); return [...seen.values()].reduce((x, y) => x + y, 0) / 1048576; });
+      const img = await page.evaluate(() => { const seen = new Map(); document.querySelectorAll('[data-card-vs] img,[data-card-vs] canvas').forEach((i) => seen.set(i.currentSrc || i, (i.naturalWidth || i.width) * (i.naturalHeight || i.height) * 4)); if (homeRefreshOn()) { seen.set('disc', 264 * 264 * 4); seen.set('stone', 320 * 160 * 4); seen.set('scene', innerWidth > innerHeight ? 560 * 329 * 4 : 300 * 500 * 4); } /* 背景に敷く絵 */ return [...seen.values()].reduce((x, y) => x + y, 0) / 1048576; });
       const b = await m(); const fr = await page.evaluate(() => window.__fr.slice(1)); await cdp.send('HeapProfiler.collectGarbage'); const c = await m(); await page.context().close();
       return { 'CPU ms(2.3秒の合計)': (b.TaskDuration - a.TaskDuration) * 1000, 'JS ms': (b.ScriptDuration - a.ScriptDuration) * 1000, '並べる・決まり引き ms': (b.LayoutDuration - a.LayoutDuration + b.RecalcStyleDuration - a.RecalcStyleDuration) * 1000, 'JS の増え MB': (c.JSHeapUsedSize - a.JSHeapUsedSize) / 1048576, '絵 MB': img, '層': layers.length, '33msを超えたコマ': fr.filter((x) => x > 33.4).length };
     };
