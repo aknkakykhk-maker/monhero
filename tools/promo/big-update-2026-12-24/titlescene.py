@@ -81,9 +81,9 @@ def title(t):
             sx = -300 + 1700 * clamp((b - 5) / 1.3)
             if 5 < b < 6.3: g = beam(sx, 60, (255, 250, 230), .8); m = Image.new('L', (W, H)); m.paste(logo().getchannel('A').resize((round(700 * z), round(337 * z))), (round(541 - 350 * z), round(ly - 168 * z))); im = Image.composite(C.screen(im, g), im, m)
             im = lit(im, radial(541, 1114, 900, (255, 236, 190)), 1.15 * hit(b, 4, 2.0))
-        for n, at, y, z0 in (('t1', 6, 1555, 1), ('t2', 8, 1768, 1)):   # 石の台へ打ち込む
+        for n, at, y, z0 in (('t1', 6, 1572, .94), ('t2', 8, 1776, 1)):   # 石の台へ打ち込む
             if b >= at and b < 12.1:
-                e = clamp((b - 11.5) / .6); q = 1 + 1.1 * (1 - ease((b - at) / .5)); put(im, word(n), q * (1 - .8 * e), 540, y + (CY - y) * e * e, min(1, (b - at) / .14) * (1 - e))
+                e = clamp((b - 11.5) / .6); q = z0 * (1 + 1.1 * (1 - ease((b - at) / .5))); put(im, word(n), q * (1 - .8 * e), 540, y + (CY - y) * e * e, min(1, (b - at) / .14) * (1 - e))
                 im = lit(im, radial(540, y, 760, (255, 214, 130)), .75 * hit(b, at, 2.4))
         if b > 11.7:
             u = ease((b - 11.7) / .8); k = clamp((b - 12.2) / (TAP - 12.2)); im = lit(im, rays(b * .16, .35 + .65 * k, CX, CY), u)
