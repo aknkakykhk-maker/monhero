@@ -129,6 +129,11 @@ ok('動きを読めない時は、動かないまま始めずに「戻る」へ�
 const room=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印が切のあいだは、試しに開いていてもレイドでは選べない(ダメージを本番へ送らない)',/filter\(d=>!raidChallenge\|\|d\.id!=='SINGULARITY'\|\|rhythmSingularityReleased\(\)\)/.test(read('monster-hero/src/parts/58-screen-rhythm.jsx')));
 ok('曲えらびでも部屋でも、SINGULARITY を選んだ時に先に読む',/singularityPicked&&typeof mhSingularityLoad==='function'\)mhSingularityLoad\(true\)/.test(read('monster-hero/src/parts/29-rhythm-screens.jsx'))&&/myDiffId === 'SINGULARITY' && typeof mhSingularityLoad === 'function'\) mhSingularityLoad\(true\)/.test(room));
+// 絵の細かさ: SINGULARITY のあいだだけ「高」を「標準」で描く。ほかの難易度と、「高」でない人には触らない
+{const src=read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'),line=(src.match(/^const rhythmSingularRenderQuality = .*$/m)||[''])[0],q=line?vm.runInNewContext(line+';rhythmSingularRenderQuality'):()=>'';
+  const got=['HIGH','STANDARD','SAVE'].map(x=>[q(x,true),q(x,false)].join('/')).join(' ');
+  ok('絵の細かさは、SINGULARITY のあいだだけ「高」を「標準」で描く',got==='STANDARD/HIGH STANDARD/STANDARD SAVE/SAVE',got);
+  ok('絵の細かさの手当てが、演奏の2か所(曲の途中・曲の始め)に効く',(read('monster-hero/src/parts/30-rhythm-play.jsx').match(/=rhythmSingularRenderQuality\(rhythmEffectiveRenderQuality\(/g)||[]).length===2);}
 // ⑦ 設定。見やすい視点(RHYTHM_CLEAR_VIEW_RELEASE)が一緒に入っても、選べる物と効き方は変えない
 {const screens=read('monster-hero/src/parts/29-rhythm-screens.jsx'),from=settings.indexOf('const RHYTHM_LANE_STYLE_CHOICES = '),top=settings.slice(from,settings.indexOf('// 本オープン記念だけは',from));
   const look=open=>vm.runInNewContext(`const RHYTHM_CLEAR_VIEW_RELEASE=${open},RELEASE_FLAGS={rhythmSingularity:${open}},rhythmClearViewActive=()=>${open},rhythmSingularityOpen=()=>${open};${top};({note:rhythmSingularityOptionNote(),list:(typeof rhythmLaneStyleView==='function'?rhythmLaneStyleView('ECLIPSE_STILL').choices:RHYTHM_LANE_STYLE_CHOICES).map(c=>c[0]).join('・')})`,{Object});

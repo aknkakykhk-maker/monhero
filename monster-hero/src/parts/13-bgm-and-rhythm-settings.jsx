@@ -665,6 +665,9 @@ const RHYTHM_AUTO_QUALITY_SLOW_RATIO = .08;
 const rhythmEffectiveRenderQuality = (quality, autoLevel) => (quality==='AUTO' ? (RHYTHM_RENDER_QUALITY_STEPS.includes(autoLevel) ? autoLevel : 'HIGH') : quality);
 // 画素密度の上限。highCap は「高」のときの上限(描くものごとに違う)。標準は1.5倍まで、省電力は1倍
 const rhythmRenderQualityCap = (quality, highCap) => (quality==='SAVE' ? 1 : quality==='STANDARD' ? Math.min(highCap, 1.5) : highCap);
+// SINGULARITY のあいだだけ、「高」でも「標準」の細かさで描く(塗る画素が 44% 減る。道が動き続けるので、見比べても違いはほとんど分からない)。
+//   保存した設定は変えない。ほかの難易度は、選んだ細かさのまま
+const rhythmSingularRenderQuality = (quality, singular) => (singular && quality==='HIGH' ? 'STANDARD' : quality);
 // 演奏中の背景の演出(2026-09-24・ユーザー指示「全体的に地味だから設定ありきで派手な感じにしたい」)。
 // VIVID  … 曲のジャケットをぼかして敷き、ノーツのタイミングで背景が光り、光の粒とサーチライトが動く
 // CALM   … ジャケットとノーツのタイミングの光だけ(動き続けるものは出さない)

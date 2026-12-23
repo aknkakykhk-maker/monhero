@@ -2180,8 +2180,8 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [autoQuality,setAutoQuality]=useState(()=>rhythmAutoQualityMemory.level);
   const autoQualityAtStart=useState(()=>rhythmAutoQualityMemory.level)[0];
   const autoQualityLevelRef=useRef(autoQuality);autoQualityLevelRef.current=autoQuality;
-  const renderQualityNow=rhythmEffectiveRenderQuality(settings.renderQuality,autoQuality);
-  const renderQualityStill=rhythmEffectiveRenderQuality(settings.renderQuality,autoQualityAtStart);
+  const renderQualityNow=rhythmSingularRenderQuality(rhythmEffectiveRenderQuality(settings.renderQuality,autoQuality),singular);
+  const renderQualityStill=rhythmSingularRenderQuality(rhythmEffectiveRenderQuality(settings.renderQuality,autoQualityAtStart),singular);
   const stepAutoQualityRef=useRef(null);
   stepAutoQualityRef.current=()=>setAutoQuality(level=>{const index=RHYTHM_RENDER_QUALITY_STEPS.indexOf(level);const next=RHYTHM_RENDER_QUALITY_STEPS[Math.min(RHYTHM_RENDER_QUALITY_STEPS.length-1,Math.max(0,index)+1)];rhythmAutoQualityMemory.level=next;return next;});
   // 熱の手当て(①-3)で下げた段。曲の途中で切り替えるのはノーツの板だけ(画質「自動」と同じ道を通る)
