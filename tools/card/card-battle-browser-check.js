@@ -107,8 +107,6 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     if (process.env.CARD_SLOW) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CARD_SLOW) }); }
     lastPage = page;
     page.on('pageerror', (e) => errors.push(`${String(e)} @ ${String(e.stack || '').split('\n').slice(1, 7).map((x) => x.trim().replace(/https?:\/\/[^/]+/, '')).join(' < ')}`));
-    // サーバーの返事は空にする。本物のランキングを読むと、返事が遅い回だけ控え(mh_ranking_cache)が対戦中に書かれて ⑧ が落ちていた(2026-12-23・#10608 から移した)
-    await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__cardSeeded')) return;
       sessionStorage.setItem('__cardSeeded', '1');
@@ -535,8 +533,6 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           const use = page.getByRole('button', { name: '使う' });
           if (await use.count()) { await use.click(); acted = true; break; }
           await page.locator(`[data-card-hand-card="${i}"]`).click().catch(() => {});
-          // 選びを外すために同じ札をもう一度押すと、2回タップで詳しい画面が開くことがある(本体の決まりどおり)。閉じないと、次の札が下になって押せない(2026-12-23・#10608 から移した)
-          if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForFunction(() => !document.querySelector('[data-card-detail]'), null, { timeout: 5000 }).catch(() => {}); }
         }
         if (acted) { myActions += 1; await page.waitForTimeout(400); continue; }
         // 使えない札を2回続けて押すと、2回タップで詳しい画面が開く(本体の決まりどおり)。開いていたら閉じてから「攻撃おわり」を押す(2026-11-11)
