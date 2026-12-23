@@ -44,7 +44,7 @@ const layoutProblems = (page) => page.evaluate(() => {
     const r = c.getBoundingClientRect();
     if (r.left - pr.left < 6 || pr.right - r.right < 6) ng.push(`カードが枠の端にくっつく(左${Math.round(r.left - pr.left)}・右${Math.round(pr.right - r.right)})`);
   }
-  for (const t of panel.querySelectorAll('.truncate')) if (t.scrollWidth > t.clientWidth + 1) ng.push(`文字が切れる: ${t.textContent.slice(0, 18)}`);
+  for (const t of panel.querySelectorAll('.truncate')) if (t.scrollWidth > t.clientWidth + 1) ng.push(`文字が切れる: ${t.textContent.slice(0, 18)}(${t.scrollWidth - t.clientWidth}px)`);
   for (const t of panel.querySelectorAll('.mhm-tab')) if (t.scrollWidth > t.clientWidth + 1) ng.push(`タブの文字が切れる: ${t.textContent}`);
   for (const im of panel.querySelectorAll('img')) if (im.complete && im.naturalWidth === 0) ng.push(`絵が出ない: ${im.getAttribute('src') ? im.getAttribute('src').slice(0, 40) : im.alt}`);
   return [...new Set(ng)];
@@ -203,6 +203,43 @@ const layoutProblems = (page) => page.evaluate(() => {
         }
         await page.waitForTimeout(1500);
         check(`${T}迎え終わったら、もう場面は出ない`, (await page.locator('[data-assistant-masmon-welcome]').count()) === 0);
+        { // いちばん長い名前: 名前はプレイヤーごとに乱数で決まるので、ふつうの一周だけでは切れるのを見落とす(2026-12-23)。
+          // 種類の名前でいちばん長い物と、付けられるいちばん長い名前(全角8文字)を全員に入れて、毎回見る。見たら元へ戻す
+          const names = await page.evaluate(() => [Object.keys(ALL_PLAYER_MONSTERS).map(k => ALL_PLAYER_MONSTERS[k].name).sort((x, y) => y.length - x.length)[0], 'スネグーラチカン']);
+          for (const nm of names) {
+            await page.evaluate(({ id, nm }) => {
+              const S = ASSISTANT_MASMON_STORE, st = S.state; if (!window.__mhNames) window.__mhNames = { draw: st.draw, pick: st.pick };
+              // 種類も「名前の長さ+染める枠の数」の多い順に決め打ち(種類名・Lv・枠を1行に並べる所があるため)
+              const kinds = Object.keys(ALL_PLAYER_MONSTERS).filter(k => assistantMasmonMon(k)).sort((x, y) => (ALL_PLAYER_MONSTERS[y].name.length + assistantMasmonRegions(y)) - (ALL_PLAYER_MONSTERS[x].name.length + assistantMasmonRegions(x)));
+              const base = window.__mhNames, w = (base.draw.welcomed || {})[id] || {}, w2 = {};
+              const re = (t) => { const k = kinds[t.slot - 1]; if (w[t.monster]) w2[k] = w[t.monster]; return { ...t, monster: k, nick: nm, lv: 99, colors: Array(assistantMasmonRegions(k)).fill('pink@60') }; };
+              const made = (base.draw.made[id] || []).map(re), pick = { ...(base.pick || {}) };
+              if (pick[id]) pick[id] = Object.fromEntries(Object.entries(pick[id]).map(([k, t]) => [k, re(t)]));
+              S.set({ draw: { ...base.draw, made: { ...base.draw.made, [id]: made }, welcomed: { ...base.draw.welcomed, [id]: w2 } }, pick });
+            }, { id: WHO, nm });
+            for (const tab of ['mons', 'team', 'taste']) {
+              await page.locator(`[data-assistant-masmon-tab-btn="${tab}"]`).click({ timeout: 3000 }).catch(() => {});
+              await page.waitForTimeout(400);
+              const seen = await page.evaluate((nm) => (document.querySelector('.mhm-body') || document.body).textContent.includes(nm), nm);
+              const ng = await layoutProblems(page);
+              check(`${T}「${tab}」: いちばん長い名前「${nm}」でも切れない・はみ出さない`, seen && !ng.length, seen ? ng.slice(0, 4).join(' / ') : '名前が画面に無い');
+              if (SHOTS && tab === 'team') await page.screenshot({ path: path.join(shotDir, `masmon-long-${v.id}-${nm.length}.jpg`), type: 'jpeg', quality: 88 });
+            }
+            // もっと狭い画面(縦は 360・320、横は 568)も、大きさを変えて同じ画面で見る
+            for (const [w, h] of v.id === 'p' ? [[360, 740], [320, 568]] : v.id === 's' ? [[568, 320]] : []) {
+              await page.setViewportSize({ width: w, height: h });
+              for (const tab of ['mons', 'team', 'taste']) {
+                await page.locator(`[data-assistant-masmon-tab-btn="${tab}"]`).click({ timeout: 3000 }).catch(() => {});
+                await page.waitForTimeout(400);
+                const ng = await layoutProblems(page);
+                check(`${T}幅${w}「${tab}」: いちばん長い名前「${nm}」でも切れない・はみ出さない`, !ng.length, ng.slice(0, 4).join(' / '));
+                if (SHOTS && tab === 'team') await page.screenshot({ path: path.join(shotDir, `masmon-long-${w}-${nm.length}.jpg`), type: 'jpeg', quality: 88 });
+              }
+              await page.setViewportSize({ width: v.w, height: v.h }); await page.waitForTimeout(300);
+            }
+          }
+          await page.evaluate(() => { ASSISTANT_MASMON_STORE.set(window.__mhNames); delete window.__mhNames; });
+        }
         for (const tab of TABS) {
           await page.locator(`[data-assistant-masmon-tab-btn="${tab}"]`).click({ timeout: 3000 }).catch(() => {});
           await page.waitForTimeout(tab === 'mons' || tab === 'team' ? 1500 : 500); // 染めた絵ができるのを待つ

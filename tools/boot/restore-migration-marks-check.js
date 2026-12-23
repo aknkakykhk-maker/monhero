@@ -44,7 +44,7 @@ const SHRINK = 'mh_battle_score_shrink_migrated_v1', LEFT = 'mh_restore_score_le
   const other = { mh_onboarded: 'true', mh_sorashido_gift_v1: 'true', mh_rhythm_grand_open_gift_v1: 'true', mh_other: '5' };
   // 移し替える元のキーを全部持った古いバックアップ
   const SOURCES = ['mh_rhythm_best_v1', 'mh_extreme_clears_INFERNO', 'mh_monster_roster', 'mh_se_volume', 'mh_bgm_volume', 'mh_bgm_arrangement', 'mh_rhythm_settings_v1', 'mh_battle_fx_v1', 'mh_rhythm_dungeon_gear_v1', 'mh_assistant_life_daily_v1',
-    'mh_assistant_life_room_v1', 'mh_assistant_life_ui_v2', 'mh_card_pack_pity_v1', 'mh_card_point_v1', 'mh_rhythm_event_points_v1', 'mh_bond_xp', 'mh_masu_mons', 'mh_gold', 'mh_breeder_points', 'mh_breeder_xp', 'mh_hs_Normal'];
+    'mh_assistant_life_room_v1', 'mh_assistant_life_ui_v2', 'mh_assistant_masmon_train_v1', 'mh_card_pack_pity_v1', 'mh_card_point_v1', 'mh_rhythm_event_points_v1', 'mh_bond_xp', 'mh_masu_mons', 'mh_gold', 'mh_breeder_points', 'mh_breeder_xp', 'mh_hs_Normal'];
   const full = device({ ...had, ...other });
   full.apply({ ...veteran, ...Object.fromEntries(SOURCES.map((k) => [k, '1'])), mh_volume_curve_migrated_v1: 'true' });
   const stayed = LIST.filter((k) => full.store.has(k));

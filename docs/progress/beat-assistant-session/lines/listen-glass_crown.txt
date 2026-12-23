@@ -1,5 +1,5 @@
 listen:glass_crown | mua excited 2:56からいちばん強いとこ来るの！ そこまで待つのがアガるぢゃん♪
-listen:glass_crown | kiki normal 0:00から0:42までの静かな始まり、透きとおるようできれいです♪
+listen:glass_crown | kiki normal 0:00から0:42までの静かな始まり、透きとおるようできれいでつ♪
 listen:glass_crown | momosuke excited 0:42で強めに入って、2:56でいちばん強い！ ももはこの盛り上がりが大好き♡
 listen:glass_crown | dra normal 3分半の冒険だな。BPM138でじっくり進んでいくからな
 listen:glass_crown | atsu happy 2:56からいちばん強いところを越えて、3:29で締めに入るのいいよね笑
