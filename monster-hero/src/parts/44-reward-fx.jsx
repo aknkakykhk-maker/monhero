@@ -33,15 +33,19 @@ const rewardFxCardMs = (n) => 1900 + Math.min(10, n) * 300;
 const REWARD_FX_CARD_MAX = 10;
 // 音は場面ごとに1本で、場面の始まりに鳴らす(山の時刻は音の中に入っている。動きの時刻を変えたら音も作り直す・オンガクくん)
 //   gift ギフト・ミッション / buy 買った・交換した / regist 登録・フレンド・自己ベスト / small そのほかの報酬(札の既定) / happy Lvアップ / special 初クリア / lifeBond 助手ライフの中で仲良し度Lv・友情Lvが上がった時(happy の代わり・窓口 2026-12-22)
-const REWARD_FX_SE = Object.freeze({ gift: 'audio/se-rw-gift.mp3', buy: 'audio/se-rw-buy.mp3', regist: 'audio/se-rw-regist.mp3', small: 'audio/se-rw-small.mp3', happy: 'audio/se-rw-happy.mp3', special: 'audio/se-rw-special.mp3', lifeBond: 'audio/se-lf-bond.mp3' });
+const REWARD_FX_SE = Object.freeze({ gift: 'audio/se-rw-gift.mp3', buy: 'audio/se-rw-buy.mp3', regist: 'audio/se-rw-regist.mp3', small: 'audio/se-rw-small.mp3', happy: 'audio/se-rw-happy.mp3', special: 'audio/se-rw-special.mp3', lifeBond: 'audio/se-lf-bond.mp3',
+  train: 'audio/se-su-levelup-s.mp3', train2: 'audio/se-su-levelup-s-2.mp3', train3: 'audio/se-su-levelup-s-3.mp3', train4: 'audio/se-su-levelup-s-4.mp3',
+  skill: 'audio/se-rt-enh-line.mp3', skill2: 'audio/se-rt-enh-line-2.mp3', skill3: 'audio/se-rt-enh-line-3.mp3', skill4: 'audio/se-rt-enh-line-4.mp3' });
 const rewardFxWarm = (kind) => { if (rewardFxOn() && typeof Audio_ !== 'undefined' && Audio_.preloadSE) Audio_.preloadSE(REWARD_FX_SE[kind]); };
 // fromMs … 音の何ミリ秒目から鳴らすか。scene … 動きに合わせる音(読み込みが遅れたら、遅れた分だけ先から鳴らす)。返り値 stop(秒) で小さくして止める
-const rewardFxSe = (kind, fromMs = 0, scene = false) => {
+const rewardFxSe = (kind, fromMs = 0, scene = false, { db = 0, lateMs = 1500 } = {}) => {
   const t0 = performance.now(), late = () => performance.now() - t0;
   let off = false, live = null;
   try {
     if (typeof Audio_ !== 'undefined' && Audio_.fgPlaySeFile) Promise.resolve(Audio_.fgPlaySeFile(REWARD_FX_SE[kind], {
-      wanted: () => !off && (scene || late() < 1500), // 札の音は、遅れすぎたら鳴らさない
+      now: true, // 付けないと 0.1秒遅れて、絵の山とずれる
+      db,
+      wanted: () => !off && (scene || late() < lateMs), // 札の音は、遅れすぎたら鳴らさない
       at: () => (fromMs + (scene && late() > 60 ? late() : 0)) / 1000,
     })).then((h) => { if (h && off) h.stop(0); else live = h; }).catch(() => {});
   } catch { /* 音が出なくても演出は続ける */ }
@@ -104,7 +108,7 @@ const rewardFxCss = () => `
 .rwf-rows.few b{flex:none;font-size:22px}
 .rwf-row .pic>*{max-width:100%}
 .rwf-row .pic.item>*{max-width:none;transform:scale(1.45)}
-.rwf-row .pic.item>img{width:64px;height:64px;object-fit:contain;transform:none}.rwf-rows.few .pic.item:has(>img){width:64px}
+.rwf-row .pic.item>.rwf-monpic{display:block;width:64px;height:64px;transform:none}.rwf-rows.few .pic.item:has(>.rwf-monpic){width:64px}
 /* 円盤石 */
 .rwf-veil{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 42%,#10251fd9,#050b09f2);animation:rwfOn .18s both}
 .rwf-disc{position:relative;flex:none;width:var(--s);height:var(--s)}
@@ -163,7 +167,7 @@ const rewardFxCss = () => `
 .rwf.special .beam{inset:auto;left:50%;top:50%;width:calc(var(--s)*2.9);height:calc(var(--s)*2.9);margin:calc(var(--s)*-1.45);border-radius:50%;animation:rwfOn .4s 1.36s both}
 .rwf.special .beam i{position:absolute;inset:0;border-radius:50%;background:${rewardFxRays(16, 8, '#ffe2a3', 0.42)} 50% 50%/100% no-repeat;animation:rwfSpin 26s linear infinite}
 .rwf.special .beam i+i{background-image:${rewardFxRays(12, 4, '#fff3c0', 0.24)};animation-duration:38s;animation-direction:reverse}
-.rwf.special .mon{inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
+.rwf.special .mon{--mh-art-py:100%;inset:auto;left:50%;bottom:-3%;width:calc(var(--s)*1.5);height:calc(var(--s)*1.38);margin-left:calc(var(--s)*-.75);animation:rwfStand .36s 1.46s cubic-bezier(.2,.8,.3,1) both}
 .rwf.special .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 .rwf.special .base{inset:auto;left:-14%;bottom:-17%;width:128%;height:34%;animation:rwfStand .3s 1.4s ease-out both}
 .rwf.special .base>i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#0000 44%,#000a),url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% 102% no-repeat;box-shadow:0 calc(var(--s)*.055) 0 #4a3329,0 calc(var(--s)*.062) 0 2px #0a0d0c,0 calc(var(--s)*.1) 16px 4px #000b,inset 0 3px 0 #ffe49a8c}
@@ -194,12 +198,13 @@ ${RF_X}:has([data-reward-first-clear]) [data-champion-screen]{visibility:hidden}
 @media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:21px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
 /* バトルの合間の結果(41-screen-ui.jsx の トレーニング・供モンの加入・アシストカード・固有技)。選ぶ画面の枠には当てない */
 ${RF_P}.mh-ph-bg.mh-ph-bg{background:radial-gradient(90% 50% at 50% 34%,#2c5145b8,#0a1512cc 88%),var(--rf-st,none) 0 0/300px,#14271f!important}
-${RF_P} .relative:has(>.mh-ph-rune){margin:34px 0 30px}
+/* 円盤石は、置き場所も円盤と同じ大きさで取る(小さく取ると、上の題と下の名前に円盤がかぶる) */
+${RF_P} .relative:has(>.mh-ph-rune){width:214px;height:214px}
 ${RF_P}.mh-ph-bg.mh-ph-bg::before,${RF_P}.mh-ph-bg.mh-ph-bg::after{display:none}
 ${RF_P} .mh-ph-panel.mh-ph-panel{border:3px solid transparent!important;background:${rfStone('#35554a', 60, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12,0 10px 14px #0009!important}
 ${RF_P} .mh-ph-cell.mh-ph-cell{border:0;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e!important}
 ${RF_P} .mh-ph-plate.mh-ph-plate{border:2px solid transparent;border-radius:9px;color:#fff3cf;font-size:13px;letter-spacing:.04em;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c}
-${RF_P} .mh-ph-rune.mh-ph-rune{width:214px;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
+${RF_P} .mh-ph-rune.mh-ph-rune{width:100%;height:100%;margin:0;transform:translate(-50%,-50%);border:0;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;opacity:1;filter:drop-shadow(0 8px 8px #000b);animation:rwfOn .16s both!important}
 ${RF_P} .mh-ph-rune.mh-ph-rune::before,${RF_P} .mh-ph-rune.mh-ph-rune::after{display:none}
 ${RF_P} .mh-ph-floor.mh-ph-floor{display:none}
 ${RF_P} .mh-ph-cell :is(.text-\\[8px\\],.text-\\[9px\\]){font-size:11px;line-height:1.35;color:#cfe0d6}
@@ -208,9 +213,65 @@ ${RF_P} .mh-ph-cell .mh-train-gain{font-size:13px}
 ${RF_P} .mh-ph-panel :is(.text-\\[9px\\],.text-\\[10px\\]){font-size:12px}
 ${RF_P} .mh-ph-panel .h-14.w-14{width:84px;height:84px;border:0;border-radius:12px;background:${RF_POLISH};box-shadow:inset 0 2px 4px #000}
 ${RF_P} .mh-train-sub.text-\\[10px\\]{font-size:13px}
-${RF_X} [data-ally-join-fx] .mh-phase-pop.h-32{width:200px;height:200px;margin:-22px 0 -4px}
-${RF_X} [data-ally-join-fx] .mh-train-sub{margin-top:8px}
-${rfLand(`R [data-ally-join-fx] .mh-phase-pop.h-32{width:128px;height:128px;margin:0}`, 520)}
+${RF_X} [data-ally-join-fx] .mh-phase-pop.h-32{width:200px;height:200px;margin-bottom:18px}
+${RF_X} [data-teaching-result-fx] .mh-ph-medal>*{width:128px!important;height:128px!important}
+${RF_P} .mh-ph-title{white-space:nowrap}
+@media(max-width:359px){${RF_X} [data-training-result-fx] .mh-ph-heading::before,${RF_X} [data-training-result-fx] .mh-ph-heading::after{display:none}}
+/* 横の形は、左に円盤石・右に題と中身(縦に積むと、能力や説明の札が画面に入りきらない) */
+${rfLand(`R :is([data-ally-join-fx],[data-teaching-result-fx]).mh-ph-bg{display:grid;grid-template-columns:214px minmax(0,340px);gap:10px 40px;place-content:center;place-items:center}R :is([data-ally-join-fx],[data-teaching-result-fx])>*{grid-column:2}R [data-ally-join-fx]>.relative:has(>.mh-ph-rune){grid-area:1/1/4/2}R [data-teaching-result-fx]>.relative:has(>.mh-ph-rune){grid-area:1/1/7/2}`, 520)}
+/* 上がった結果の主役と山(RewardFxPeak) */
+@keyframes rwfHop{0%{transform:none}30%{transform:translateY(-14px)}60%{transform:translateY(0)}78%{transform:translateY(-5px)}100%{transform:none}}
+@keyframes rwfFlash{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.25)}}
+.rwf-peak{position:relative;display:block;flex:none;width:200px;height:200px;margin:12px auto 0}
+.rwf-peak>*{position:absolute;inset:0;display:block}
+.rwf-peak .face{border-radius:50%;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;filter:drop-shadow(0 8px 8px #000b)}
+.rwf-peak .flash{inset:-30%;border-radius:50%;background:radial-gradient(closest-side,#fff3c0cc,#ffc64a88 45%,#0000);opacity:0;animation:rwfFlash .7s var(--pk) ease-out both}
+.rwf-peak .r{border-radius:50%;border:7px solid #ffe49a;--to:1.75;opacity:0;animation:rwfRing .7s var(--pk) ease-out both}.rwf-peak .r.b{border-width:3px;--to:2.3;animation-delay:calc(var(--pk) + .12s)}
+.rwf-peak .mon{--mh-art-py:100%;inset:-8px -10px 4px;animation:rwfStand .3s .12s ease-out both}
+.rwf-peak .mon>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 5px #000a)}
+.rwf-peak.up .mon>*{animation:rwfHop .55s var(--pk) cubic-bezier(.3,.6,.4,1) both}
+.rwf-peak .bit{inset:auto;left:calc(50% - var(--z)/2);top:calc(50% - var(--z)/2);width:var(--z);height:calc(var(--z)*1.3);clip-path:polygon(30% 0,100% 22%,78% 100%,0 70%);background:linear-gradient(#fff3c0,#c98a22);--f:-60px;--r:-168px;animation:rwfBit var(--t) var(--pk) cubic-bezier(.1,.7,.4,1) both}
+.rwf-peak.small{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px 0 0 -35px}.rwf-peak.small .bit{--f:-26px;--r:-84px}.rwf-peak.small .r{border-width:4px}
+/* 2体以上: 札の左に大きく立つ */
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel{padding-left:94px;min-height:104px}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type{position:static}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type>.shrink-0.overflow-hidden{--mh-art-py:100%;position:absolute;left:6px;top:6px;bottom:6px;width:84px;height:auto;overflow:visible;border:0;border-radius:0;box-shadow:none;background:url("images/home-refresh/ui/disc-large.webp") 50% 100%/84px 84px no-repeat}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type>.shrink-0.overflow-hidden>:not(.rwf-peak){position:relative;width:100%;height:100%;object-position:50% 100%;filter:drop-shadow(0 4px 3px #000a);animation:rwfHop .55s var(--pk) cubic-bezier(.3,.6,.4,1) both}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell{padding-inline:2px}
+@media(max-width:359px){${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell svg{display:none}${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell .rounded-full{padding-inline:4px;font-size:12px}${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel{padding-left:84px}${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel>.flex:first-of-type>.shrink-0.overflow-hidden{width:74px;background-size:74px 74px}}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"]) .mh-ph-panel .mh-ph-cell .text-\\[22px\\]{font-size:19px}
+${RF_X} [data-training-result-fx][data-n="1"] .mh-ph-panel>.mb-1\\.5>.h-14,${RF_X} [data-skill-result-fx][data-n="1"] .mh-ph-panel .h-12.w-12{display:none}
+${RF_X} [data-training-result-fx][data-n="1"] .mh-ph-panel>.mb-1\\.5{justify-content:center}
+${RF_X} :is([data-training-result-fx],[data-skill-result-fx])[data-n="1"] .mh-ph-panel{z-index:1}
+${RF_X} [data-skill-result-fx] .mh-ph-panel .text-\\[20px\\]{font-size:32px;transform-origin:100% 60%}${RF_X} [data-skill-result-fx] .mh-ph-panel .text-\\[14px\\]{font-size:18px}
+${rfLand(`R :is([data-training-result-fx],[data-skill-result-fx])[data-n="1"]>.max-w-sm{display:grid;grid-template-columns:200px minmax(0,360px);max-width:none;gap:0 40px;place-content:center;align-items:center}R :is([data-training-result-fx],[data-skill-result-fx]):not([data-n="1"])>.max-w-sm{display:grid;grid-template-columns:repeat(2,minmax(0,366px));max-width:none;justify-content:center;gap:10px 14px}`, 520)}
+/* 横幅320の2体以上は升が細い。4桁・5桁になっても切れない大きさにする */
+@media(max-width:359px){${RF_X} [data-training-result-fx]:not([data-n="1"]) .mh-ph-panel .mh-ph-cell>span:not(:first-child){padding-inline:0;letter-spacing:-.06em;font-size:12px}${RF_X} [data-training-result-fx]:not([data-n="1"]) .mh-ph-panel .mh-ph-cell>span:nth-child(3){font-size:15px}}
+/* 固有技: 横幅320で4つ上がった時も、1画面に入れる */
+@media(max-width:359px){${RF_X} [data-skill-result-fx]:not([data-n="1"]):not([data-n="2"]) .mh-ph-panel{padding-block:3px;min-height:0}${RF_X} [data-skill-result-fx]:not([data-n="1"]):not([data-n="2"]) .mh-ph-panel .text-\\[20px\\]{font-size:24px}${RF_X} [data-skill-result-fx]:not([data-n="1"]):not([data-n="2"]) .mh-ph-panel .mt-1\\.5{margin-top:3px}}
+/* 動きを減らす設定(端末・軽い演出の「最小」)では、はじめから最後の形 */
+${RF_P}[data-rf-still] .mh-ph-panel *,${RF_P}[data-rf-still] .rwf-peak *,.rwf-win.still *{animation:none!important}
+/* 最後に勝った画面(RewardFxWinners) */
+${RF_X} [data-champion-screen]{padding-inline:16px;padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:max(14px,env(safe-area-inset-bottom))!important}
+.rwf-win{--s:clamp(118px,calc(var(--mh-vh)*.27),250px);position:relative;width:var(--s);height:calc(var(--s)*1.08);margin-top:14px}
+.rwf-win>*{position:absolute}
+.rwf-win .beam{inset:-46%;border-radius:50%;background:${rewardFxRays(16, 8, '#ffe2a3', 0.42)} 50% 50%/100% no-repeat}
+.rwf-win .face{left:4%;top:0;width:92%;aspect-ratio:1;border-radius:50%;background:url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% no-repeat;box-shadow:0 0 26px 6px #ffb52e88}
+.rwf-win .base{left:-8%;bottom:-3%;width:116%;height:30%;border-radius:50%;background:linear-gradient(#0000 44%,#000a),url("images/home-refresh/ui/disc-large.webp") 50% 50%/102% 102% no-repeat;box-shadow:0 calc(var(--s)*.05) 0 #4a3329,0 calc(var(--s)*.057) 0 2px #0a0d0c,inset 0 3px 0 #ffe49a8c}
+.rwf-win .hero{left:0;bottom:9%;width:100%;height:94%;animation:rwfStand .36s .1s cubic-bezier(.2,.8,.3,1) both}
+.rwf-win .ally{bottom:12%;width:50%;height:56%;animation:rwfStand .3s .3s ease-out both}.rwf-win .a0{left:-27%}.rwf-win .a1{right:-27%}.rwf-win .a2{left:-25%;bottom:56%;width:42%;height:42%}
+.rwf-win :is(.hero,.ally){--mh-art-py:100%}.rwf-win :is(.hero,.ally)>*{width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 5px #000a)}
+${RF_X} [data-champion-screen]:has(.rwf-win) .mh-end-crown{display:none}
+${RF_X} [data-champion-screen] .mh-end-title{position:relative;z-index:2;margin-top:4px;padding:3px 26px 5px;border:3px solid transparent;border-radius:12px;color:#2f1b02;font-size:26px;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f;text-shadow:0 1px 0 #fff6}
+${RF_X} [data-champion-screen] .mh-end-score.mh-end-score{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px;padding:6px 16px}
+${RF_X} [data-champion-screen] .mh-end-score::before{content:"スコア";flex:none;color:#f6e3c3;font-size:16px;font-weight:900}
+${RF_X} [data-champion-screen] .mh-end-score>div{flex:1;min-width:0;font-size:34px;line-height:1.25;text-align:right}
+/* マスモンの登録の案内: 桃色はハートと印だけ。箱は石の板 */
+${RF_X} [data-champion-screen] [data-masu-register-call]{border:3px solid transparent!important;border-radius:14px;background:${rfStone('#3a5a4e', 60, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;margin-bottom:8px;animation:none!important}
+${RF_X} [data-masu-register-call] .text-pink-200{font-size:15px;color:#fff6dc}${RF_X} [data-masu-register-call] .text-white.rounded-full{font-size:11px;animation:none!important}
+${RF_X} [data-masu-register-call]>button{min-height:44px;border:2px solid transparent;border-radius:10px;color:#fff6dc;font-size:15px;background:${rfStone('#587568', 150, 40)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}${RF_X} [data-masu-register-call]>button svg{color:#ff8fc0;fill:#ff8fc0}
+@media(max-height:700px) and (orientation:portrait){${RF_X} [data-champion-screen] .mh-end-title{font-size:20px;margin-top:0}${RF_X} [data-champion-screen] .mh-end-score>div{font-size:26px}.rwf-win{--s:calc(var(--mh-vh)*.22)}}
+${rfLand(`R .rwf-win{--s:min(210px,calc(var(--mh-vh)*.33));margin-top:4px}R [data-champion-screen] .mh-end-title{font-size:20px;margin-top:0}R [data-champion-screen] .mh-end-score.mh-end-score{margin:10px 0 0;padding:2px 16px}R [data-champion-screen] .mh-end-score>div{font-size:28px}`, 520)}
 /* 助手ライフの結果の1枚(56-assistant-life-ui.jsx の AluResult)。色は桃のまま、上がった物が順に出るだけ */
 ${RF_X} [data-alu-result-gains]>div{animation:rwfSet .16s .16s ease-out both}${RF_X} [data-alu-result-gains]>div+div{animation-delay:.24s}${RF_X} [data-alu-result-gains]>div+div+div{animation-delay:.32s}
 @media(prefers-reduced-motion:reduce){${RF_X} [data-alu-result-gains]>div{animation:none!important}}
@@ -337,10 +398,16 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
   const still = rewardFxStill(), calm = rewardFxCalm();
   const [done, setDone] = useState(still);
   const [bye, setBye] = useState(false);
+  const stage = useRef(null);
   const sound = useRef({ at: 0, skipped: false, stop: () => {} });
   useEffect(() => {
-    sound.current = { at: performance.now(), skipped: false, stop: rewardFxSe('special', still ? REWARD_FX_BURST_MS : 0, true) };
-    return () => sound.current.stop();
+    const now = sound.current = { at: performance.now(), skipped: false, stop: () => {} };
+    let gone = false;
+    // 絵は、描く用意ができてから動き出す。音も同じ瞬間に鳴らす(先に鳴らすと、割れる音だけ約0.05秒早い)
+    const moving = !still && stage.current && stage.current.getAnimations ? stage.current.getAnimations()[0] : null;
+    const begin = () => { if (gone || now.skipped) return; now.at = performance.now(); now.stop = rewardFxSe('special', still ? REWARD_FX_BURST_MS : 0, true); };
+    if (moving) moving.ready.then(begin, () => {}); else begin();
+    return () => { gone = true; now.stop(); };
   }, []);
   // とばしたら、音も割れた所へ飛ばす(もう過ぎていれば、そのまま続ける)
   const skip = () => {
@@ -351,7 +418,7 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
     sound.current.stop(0.05);
     sound.current.stop = rewardFxSe('special', REWARD_FX_BURST_MS, true);
   };
-  useEffect(() => { if (!bye) return undefined; sound.current.stop(); const t = setTimeout(() => { if (onClose) onClose(); }, 200); return () => clearTimeout(t); }, [bye]);
+  useEffect(() => { if (!bye) return undefined; sound.current.skipped = true; sound.current.stop(); const t = setTimeout(() => { if (onClose) onClose(); }, 200); return () => clearTimeout(t); }, [bye]);
   const faceStyle = face ? { backgroundImage: `url("${face}")`, backgroundSize: '100%' } : undefined;
   const bit = (i, st) => {
     const land = st && i < 5; // はじめの5つは降りて当たった時、残りは割れた時に飛ぶ。大きさは不ぞろい
@@ -362,7 +429,7 @@ const RewardFxSpecial = ({ small, big, art, face = '', opens = [], note = '', bu
   return rewardFxPortal(
     <div {...rest} className={`rwf special${opens.length > 1 ? ' two' : ''}${done ? ' done' : ''}${calm ? ' calm' : ''}${bye ? ' bye' : ''}`} data-reward-fx="special" role="dialog" aria-modal="true" aria-label={label || `${small} ${big}`} onClick={skip}>
       <div className="rwf-veil"/>
-      <div className="stage"><div className="rwf-disc">
+      <div ref={stage} className="stage"><div className="rwf-disc">
         <div className="beam" aria-hidden="true"><i/><i/></div><div className="glow"/><div className="r1"/><div className="core"/>
         <div className="drop"><div className="whole"><div className="rwf-disc" style={{ margin: 0 }}><div className="face" style={faceStyle}/><RewardFxTicks start={0.56} step={0.024}/><svg className="crack" viewBox="0 0 100 100" aria-hidden="true">{REWARD_FX_CRACKS.map((d, i) => <path key={i} d={d} style={{ '--d': `${(1.06 + i * 0.045).toFixed(3)}s` }}/>)}</svg></div></div></div>
         {!done && REWARD_FX_WEDGES.map((w, i) => <div key={i} className="wedge" aria-hidden="true" style={{ '--p': w.p, '--x': w.x, '--y': w.y, '--w': w.w, '--t': w.t }}/>)}
@@ -386,7 +453,54 @@ const RewardFxFirstClear = ({ info, hero }) => {
   const [closed, setClosed] = useState(false);
   if (closed || !info || !rewardFxOn()) return null;
   return <RewardFxSpecial data-reward-first-clear small={info.mode} big={`${info.title} 初クリア`} opens={info.opens} onClose={() => setClosed(true)}
-    art={hero && hero.imgUrl ? <DyedMonsterImage baseId={hero.id} src={hero.imgUrl} alt={hero.masuName || hero.name || ''} masuColors={hero.colors}/> : <span className="flex items-center justify-center text-7xl">{hero && hero.emoji}</span>}/>;
+    art={hero && hero.imgUrl ? <DyedMonsterImage baseId={hero.id} src={hero.imgUrl} alt={hero.masuName || hero.name || ''} masuColors={hero.colors} className="object-contain"/> : <span className="flex items-center justify-center text-7xl">{hero && hero.emoji}</span>}/>;
+};
+// ---------- バトルの合間の結果4つ(41-screen-ui.jsx)に共通の、速さと音 ----------
+// 倍速・「短く」の設定では、結果の画面が等速の動きより先に終わる。画面の長さは延ばさず、動きのほうを全体に縮めて、上がり切る所(山)を必ず見せる(窓口 2026-12-23)
+//   effect.full … 等速の時の長さ / effect.ms … 今の長さ。返り値 pace … 何倍の速さで動かすか(1 = そのまま)。CSS の動きはここで速め、数字の駆け上がりは部品の側が pace で割る
+const rewardFxPaceOf = (effect) => { const full = Number(effect?.full), ms = Number(effect?.ms); return rewardFxOn() && full > ms && ms > 0 ? full / ms : 1; };
+// peaks … 等速での山の時刻(ミリ秒)。上がらなかった子は入れない。音の頭は絵の山の40ミリ秒後(ヒビキくんが測って決めた)
+//   等速 … 1体ずつ、少し高く・小さく / 速めている時 … 続けて鳴らすと団子になるので、はじめの山で1回だけ
+const REWARD_FX_RISE_DB = [0, -3, -6, -9];
+const useRewardFxPhase = (effect, kind = '', peaks = []) => {
+  const ref = useRef(null), pace = rewardFxPaceOf(effect);
+  React.useLayoutEffect(() => {
+    if (pace === 1 || !ref.current || !ref.current.getAnimations) return;
+    try { ref.current.getAnimations({ subtree: true }).forEach((a) => { a.playbackRate = pace; }); } catch { /* 速められない端末では、今までの速さのまま */ }
+  }, []);
+  useEffect(() => {
+    if (!kind || !rewardFxOn()) return undefined;
+    const list = (pace > 1 ? peaks.slice(0, 1) : peaks).slice(0, 4), stops = [];
+    list.forEach((_, i) => rewardFxWarm(i ? `${kind}${i + 1}` : kind));
+    const atOnce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); // 数字が、はじめから最後の値で出る端末
+    const timers = list.map((at, i) => setTimeout(() => {
+      if (Audio_.isBackgroundSeQuiet && Audio_.isBackgroundSeQuiet()) return; // 裏の周回の音を表へ出さない
+      stops.push(rewardFxSe(i ? `${kind}${i + 1}` : kind, 0, false, { db: REWARD_FX_RISE_DB[i], lateMs: 200 }));
+    }, (atOnce ? i * 140 : at / pace) + 40));
+    return () => { timers.forEach(clearTimeout); stops.forEach((stop) => stop(0.12)); }; // 押して次へ進んだら、小さくして止める
+  }, []);
+  return { ref, pace };
+};
+// 上がった結果の主役。円盤石の前に立ち、at(ミリ秒)= 数字が上がり切る時に、跳ねて光の輪とかけらが散る。small … 2体以上の時の、札の中の小さい形
+const RewardFxPeak = ({ mon, at, up: rose = true, small = false }) => { const up = rose && !rewardFxStill(); return (
+  <span className={`rwf-peak${small ? ' small' : ''}${up ? ' up' : ''}`} data-reward-fx-peak={at} aria-hidden="true" style={{ '--pk': `${at}ms` }}>
+    {!small && <i className="face"/>}{up && <><i className="flash"/><i className="r"/><i className="r b"/></>}
+    {!small && <span className="mon">{mon.imgUrl ? <DyedMonsterImage baseId={mon.baseId} src={mon.imgUrl} alt="" masuColors={mon.colors} className="object-contain"/> : null}</span>}
+    {up && !rewardFxCalm() && Array.from({ length: small ? 8 : 14 }, (_, i) => <i key={i} className="bit" style={{ '--a': `${i * (small ? 45 : 26) + (i % 3) * 7}deg`, '--z': `${(small ? 5 : 8) + (i % 4) * 3}px`, '--t': `${(0.6 + (i % 4) * 0.1).toFixed(2)}s`, '--w': `${(i % 2 ? 1 : -1) * (160 + i * 11)}deg` }}/>)}
+  </span>
+); };
+// 最後に勝った画面の主役。割れた円盤石の台に、勇者モンが大きく立つ(後ろの左右に供モン)。はじめてのクリアの最後の形と同じ作り
+const RewardFxWinners = ({ team }) => {
+  const list = (Array.isArray(team) ? team : []).filter((m) => m && m.imgUrl).slice(0, 4);
+  if (!list.length) return null;
+  const img = (m) => <DyedMonsterImage baseId={m.id} src={m.imgUrl} alt={m.masuName || m.name || ''} masuColors={m.colors} className="object-contain"/>;
+  return (
+    <div className={`rwf-win${rewardFxStill() ? ' still' : ''}`} data-run-winners={list.length}>
+      <div className="beam" aria-hidden="true"/><div className="face" aria-hidden="true"/>
+      {list.slice(1).map((m, i) => <div key={i} className={`ally a${i}`}>{img(m)}</div>)}
+      <div className="base" aria-hidden="true"/><div className="hero">{img(list[0])}</div>
+    </div>
+  );
 };
 // 自己ベスト。スコアの数字が駆け上がり終わるころ(約2秒後)に、石の札を1枚
 const RewardFxRecord = ({ score }) => {
