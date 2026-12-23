@@ -13,7 +13,7 @@
 - 縦320のゴーレムのでこぴんで、受けた子の顔が実況の札の後ろへ入る(カメラの決まりなので、公開の後の直し。エンシュツくん5)。技が今の演出で出る試合でゴーレムの腕が右端で切れるのは、今の画面でも同じ
 - 10試合続ける: 要素・受け口・WebGL の面・JS のメモリは増えない。仕事全体のメモリは1試合に約8MBずつ増えるが(今の画面も約7MB)、「メモリが足りない」の合図で 273〜289MB まで戻る(今の画面は 300MB)= 漏れではない
 - 途中で閉じる10通り・裏に6秒回す(描く合図を止めて隠れた印を出す形)・描く面を失う: 問題なし。**実機では見ていない**
-- 道具: `node tools/success/monsuc-bout-through.js <出す先> --size 320x568 --case base,flip,small,big,dye,long,draft --speed x1|x2|x4|hl --shots`(1本 約17秒)/ `node tools/success/monsuc-bout-life.js`(約1分)
+- 道具: `node tools/success/monsuc-bout-through.js <出す先> --size 320x568 --case base,flip,small,big,dye,long,draft --speed x1|x2|x4|hl --calm reduce|minimal --shots`(1本 約17秒)/ `node tools/success/monsuc-bout-life.js`(約1分)
 
 ## 続きから始める人へ(12/23 11:25 JST・ミガキくん2)— ひとつ前
 
