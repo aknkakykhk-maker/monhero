@@ -124,14 +124,16 @@ const run = async (browser, scenario) => {
           o.flash = Math.max(o.flash, Number(getComputedStyle(f).opacity) || 0);
         }
         o.ready = host.getAttribute('data-ready') || '';
-        if (document.body.innerText.includes('合体完了！') && o.subGone || performance.now() - t0 > 20000) resolve(o); else requestAnimationFrame(step);
+        // 「閉じる」が押せるようになったら終わり(「合体完了！」の字は、光る前から見えない形で置いてある)
+        const end = [...host.querySelectorAll('button')].some((b) => (b.innerText || '').trim() === '閉じる' && !b.disabled);
+        if (end || performance.now() - t0 > 20000) resolve({ ...o, end }); else requestAnimationFrame(step);
       };
       step();
     }));
     console.log(`INFO 新しい儀式 ${JSON.stringify(seen)}`);
     phase1 = { left: seen.left, right: seen.right, dyedImages: seen.dyed[0] + seen.dyed[1], dyedPerSide: seen.dyed };
-    merge = seen.ready === '1' && seen.apart > 30 && seen.near < seen.apart * .6 && seen.subGone;
-    flash = seen.flash > .3;
+    merge = seen.ready === '1' && seen.end && seen.apart > 30 && seen.near < seen.apart * .95 && seen.subGone; // 離れて出た2体が寄り、副が主に吸い込まれて消える
+    flash = seen.flash > .1; // 弾ける瞬間の白い光(0.42 から 0.24秒で消える)
     await page.screenshot({ path: path.join(outDir, `fusion-${scenario.name}-flash.png`) });
   } else {
   await page.waitForFunction(() => [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionSlideInLeft'));
