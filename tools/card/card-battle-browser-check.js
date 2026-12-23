@@ -1,6 +1,7 @@
 // MFバトルカード(CARD_TOP / CARD_BATTLE。いまはデバッグ設定からだけ入れる)を、実際のブラウザで通して確かめる。
 //
 //   node tools/card/card-battle-browser-check.js            確かめる
+//   CARD_SLOW=6 node tools/card/card-battle-browser-check.js   画面の処理を6倍遅くして回す(たまにしか出ない「押せない」を出やすくする)
 //   CARD_SHOT_DIR=<フォルダ> node tools/card/card-battle-browser-check.js   画面の写真も撮る(社長に見せる用)
 //
 // 見るもの
@@ -80,10 +81,29 @@ const closeRankUp = async (page) => {
     await page.waitForTimeout(500);
   }
 };
+// 結果の画面の最初のボタン(戻る)。ランクが上がった時のお祝いは少し遅れて上に出るので、閉じてから押し直す
+const leaveResult = async (page) => {
+  let err = null;
+  for (let i = 0; i < 5; i++) { await closeRankUp(page); try { await page.locator('[data-card-top="result"] button').first().click({ timeout: 4000 }); return; } catch (e) { err = e; } }
+  throw err;
+};
+// 対戦中のボタン・手札を押す。読んだ場面(mode)から対戦が自分で進んで、押す物が無くなった時だけ false(次の場面を読み直す)。
+//   場面がそのままなのに押せない時は、上にかぶさっている物の名前を付けて落とす(前は、消えたボタンを30秒待って「最後まで動く」で落ち、何が起きたか分からなかった。2026-12-23)
+const tapIn = async (page, loc, mode) => {
+  let err = null;
+  for (let i = 0; i < 2; i++) {
+    try { await loc.click({ timeout: 6000 }); return true; } catch (e) { err = e; }
+    const now = await page.locator('[data-card-battle]').getAttribute('data-card-mode', { timeout: 1000 }).catch(() => null);
+    if (now !== mode || (await loc.count()) === 0) return false;
+  }
+  const top = await loc.first().evaluate((el) => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !t ? '画面の外' : el.contains(t) ? '(かぶさる物なし)' : t.outerHTML.slice(0, 160); }).catch(() => '不明');
+  throw new Error(`場面「${mode}」で押せない。上にある物: ${top} / ${String(err).slice(0, 80)}`);
+};
 const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await page.screenshot({ path: path.join(SHOT, `${name}.png`), style: 'div[style*="2147483647"] > span { display: none !important; }' }).catch(() => {}); } };
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: VW, height: VH } });
+    if (process.env.CARD_SLOW) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CARD_SLOW) }); }
     lastPage = page;
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
@@ -374,9 +394,11 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const fitShots = new Set();
     let sumChip = null;   // 相手の番のまとめの1行(出たときだけ見る)
     const deadline = Date.now() + 150000;
-    while (Date.now() < deadline && (gutsTurns < 6 || (dragAttack === null && gutsTurns < 12))) {
+    while (Date.now() < deadline && (gutsTurns < 6 || ((dragAttack === null || stageBubbleSamples === 0) && gutsTurns < 12)) /* 台詞が1回も出ないと⑲が測れないので、出るまで(長くて12ターン)続ける */) {
       const mode = await page.locator('[data-card-battle]').getAttribute('data-card-mode').catch(() => null);
       if (mode === null) break;
+      // どちらかが残り1体になったら切り上げる(続けると勝負がついて結果の画面になり、このあとの捨て札・投了を見られない)
+      if (gutsTurns >= 3 && await page.evaluate(() => ['0-', '1-'].some((p) => document.querySelectorAll(`[data-card-art^="${p}"] [data-card-pose="ko"]`).length >= 2))) break;
       await measureStage();
       // 案C: ターンごとの記録を1回開いて測る
       if (!logSheetOpened && mode === 'attack' && gutsTurns >= 2 && (await page.locator('[data-card-log-open]').count())) {
@@ -406,8 +428,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       if (mode === 'wait') { await page.waitForTimeout(150); continue; }
       // カードの大写し(2026-10-26)が出ているあいだは、画面のタップが「先へ進む」になる。消えるのを待ってから次の手
       if (await page.locator('[data-card-big]').count()) { await page.waitForFunction(() => !document.querySelector('[data-card-big]'), null, { timeout: 5000 }).catch(() => {}); continue; }
-      if (mode === 'setup') { await page.getByRole('button', { name: /始める$/ }).click(); continue; }
-      if (mode === 'discard') { const n = await page.locator('[data-card-hand-card]').count(); for (let i = 0; i < n; i++) await page.locator(`[data-card-hand-card="${i}"]`).click(); await page.getByRole('button', { name: /捨てる$/ }).click().catch(() => {}); continue; }
+      if (mode === 'setup') { await tapIn(page, page.getByRole('button', { name: /始める$/ }), mode); continue; }
+      if (mode === 'discard') { const n = await page.locator('[data-card-hand-card]').count(); for (let i = 0; i < n; i++) if (!(await tapIn(page, page.locator(`[data-card-hand-card="${i}"]`), mode))) break; await page.getByRole('button', { name: /捨てる$/ }).click().catch(() => {}); continue; }
       if (mode === 'guard') {
         if (!shotGuard) {
           await shot(page, '07-guard'); layoutSeen.push(...(await layoutIssues(page)).map((x) => `守りの番: ${x}`)); shotGuard = true;
@@ -427,8 +449,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
             if (guardAtk.detail) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(200); guardAtk.closed = !(await page.locator('[data-card-detail]').count()); }
           }
         }
-        guards += 1;
-        await page.getByRole('button', { name: '守らない' }).click();
+        if (await tapIn(page, page.getByRole('button', { name: '守らない' }), mode)) guards += 1;
         continue;
       }
       if (mode === 'guts' && dragGuts === null) {
@@ -437,15 +458,13 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
         const glow = await carry(from, to);
         await page.waitForTimeout(150);
         dragGuts = glow > 0 && /-translate-y-[23]/.test(await card.getAttribute('class'));
-        await page.getByRole('button', { name: /ターン終了$/ }).click();
-        gutsTurns += 1;
+        if (await tapIn(page, page.getByRole('button', { name: /ターン終了$/ }), mode)) gutsTurns += 1;
         continue;
       }
       if (mode === 'guts') {
         const n = await page.locator('[data-card-hand-card]').count();
-        if (n > 2) await page.locator('[data-card-hand-card="0"]').click();
-        await page.getByRole('button', { name: /ターン終了$/ }).click();
-        gutsTurns += 1;
+        if (n > 2) await tapIn(page, page.locator('[data-card-hand-card="0"]'), mode);
+        if (await tapIn(page, page.getByRole('button', { name: /ターン終了$/ }), mode)) gutsTurns += 1;
         continue;
       }
       if (mode === 'attack') {
@@ -488,7 +507,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           continue;
         }
         for (const i of usable) {
-          await page.locator(`[data-card-hand-card="${i}"]`).click();
+          if (!(await tapIn(page, page.locator(`[data-card-hand-card="${i}"]`), mode))) break;
           await page.waitForTimeout(150);
           // 使う子を選ぶ必要があれば最初の子
           const user = page.locator('[data-card-mon].ring-amber-300').first();
@@ -511,7 +530,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
         if (acted) { myActions += 1; await page.waitForTimeout(400); continue; }
         // 使えない札を2回続けて押すと、2回タップで詳しい画面が開く(本体の決まりどおり)。開いていたら閉じてから「攻撃おわり」を押す(2026-11-11)
         if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(250); }
-        await page.getByRole('button', { name: '攻撃終わり → ガッツへ' }).click();
+        await tapIn(page, page.getByRole('button', { name: '攻撃終わり → ガッツへ' }), mode);
         continue;
       }
       await page.waitForTimeout(300);
@@ -616,7 +635,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const added = Object.keys(after.all).filter((k) => !(k in before) && !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k));
     check('⑧ 新しく増えた保存キーは mh_card_* とビートPの残高だけ', added.length === 0, added.join(', '));
     // ⑬ 結果の画面の「クイック周回 ◯周ぶん」(デバッグの見本。NORMAL の勝ち = 16周ぶん・保存しない)
-    await closeRankUp(page); await page.locator('[data-card-top="result"] button').first().click();
+    await leaveResult(page);
     await page.waitForTimeout(300);
     const demoTxt = {};
     for (const k of ['in', 'out']) {
@@ -624,7 +643,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       await page.waitForTimeout(300);
       demoTxt[k] = (await page.locator('[data-card-quick-loops]').count()) ? await page.locator('[data-card-quick-loops]').innerText() : '';
       await shot(page, `16-result-loops-${k}`);
-      await closeRankUp(page); await page.locator('[data-card-top="result"] button').first().click();
+      await leaveResult(page);
       await page.waitForTimeout(300);
     }
     // ⑬ 助手の絵は、どの子も同じ大きさ・足元を枠の下にそろえる(描かれている所の高さが枠の高さ、または幅いっぱい)
@@ -647,11 +666,17 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       const filled = m && (m.h >= m.boxH - 2 || m.w >= m.boxW - 2);
       const faceOk = m && m.byFace && m.h >= m.boxH * 0.92 && m.imgBottom >= -2;
       if (!filled && !faceOk) artBad.push(`${id}:${JSON.stringify(m)}`);
-      await closeRankUp(page); await page.locator('[data-card-top="result"] button').first().click();
+      await leaveResult(page);
       await page.waitForTimeout(250);
     }
     check(`⑬ 結果の画面の助手の絵が、${whoIds.length}人とも同じ大きさで足元が枠の下にそろう`, whoIds.length >= 6 && artBad.length === 0, artBad.join(' / ') || whoIds.join('・'));
     check('⑬ 結果の画面に「クイック周回 ◯周ぶん」が出る(周回中だけ。していないときは何も出さない。2026-10-26 カゲあつくんの点検)', /クイック周回 16周ぶん/.test(demoTxt.in) && /16周ぶん進みました/.test(demoTxt.in) && demoTxt.out === '', JSON.stringify(demoTxt).slice(0, 200));
+    // 買う確かめの窓も2つの形がある。新しい見た目 … 袋の絵・いまのビートP・使う・残りが並ぶ石の窓(ボタンはどれも「買って開ける」)
+    const buyOk = async (label) => {
+      await page.locator('[data-confirm-sheet],[data-card-pack-confirm]').first().waitFor({ timeout: 10000 });
+      if (await page.locator('[data-card-pack-confirm]').count()) { await page.locator('[data-card-pack-confirm-ok]').filter({ hasText: '買って開ける' }).click(); return; }
+      await page.locator('[data-confirm-sheet]').locator('xpath=..').getByRole('button', { name: label }).click();
+    };
     // パックを開ける画面は2つの形がある。今の見た目 … tearing → open(最後は同じ画面に「閉じる」)/ 新しい見た目(data-card-pack-look=stone・公開の印の内側) … cut → table → result(全部めくると、自分で結果へ進む)
     const packStone = async () => (await page.locator('[data-card-pack-look="stone"]').count()) > 0;
     const packTable = () => page.locator('[data-card-pack-open]:is([data-card-pack-phase="open"],[data-card-pack-phase="table"])').waitFor({ timeout: 10000 });
@@ -752,6 +777,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     check('⑭ デッキ編成: 新しいデッキにモンスター3体・50枚を入れて保存できる', monCount === 3 && deckReady === 'ok' && savedDecks && savedDecks.decks.length === 2 && newDeck.monsters.length === 3 && newDeck.cards.length === 50, JSON.stringify({ monCount, deckReady, n: savedDecks && savedDecks.decks.length, cards: newDeck && newDeck.cards.length }));
     check('⑭ 50枚に足りないデッキは「まだ対戦に使えません」と、あと何枚かが出る', /あと\d+枚/.test(shortProblems), shortProblems);
     check('⑭ 同じ名前4枚目・持っている枚数を超える分は入らない(理由が出る)', /3枚まで|持っているのは/.test(sameNameStop), sameNameStop);
+    // 新しい見た目は棚の形: デッキを選ぶと、上に「使う」が出る
+    if (!(await page.locator(`[data-card-deck-use="${newDeck.id}"]`).count())) await page.locator(`[data-card-deck-row="${newDeck.id}"]`).click();
     await page.locator(`[data-card-deck-use="${newDeck.id}"]`).click();
     await page.waitForTimeout(300);
     const act = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_card_decks_v1') || 'null').active);
@@ -859,7 +886,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const near = (x) => Math.abs(x - 100) < 0.05;
     check('⑯ パックの「提供割合」: レア度ごと(通常・キラ・別絵キラ)とカード1枚ずつの表がそれぞれ100%になり、天井の決まりが書いてあり、押すと詳しい画面', rates.rarRows === 3 && near(rates.rar) && near(rates.mon) && near(rates.tech) && /天井/.test(rateText) && /だぶった/.test(rateText) && ratesDetail && brokenShop.length === 0, JSON.stringify({ rar: rates.rar, mon: rates.mon, tech: rates.tech, rarRows: rates.rarRows, ratesDetail, brokenShop }));
     await page.locator('[data-card-shop-buy="p1-5"]').click();
-    await page.locator('[data-confirm-sheet]').locator('xpath=..').getByRole('button', { name: '買って開ける' }).click();
+    await buyOk('買って開ける');
     await page.locator('[data-card-pack-open]').waitFor({ timeout: 10000 });
     if (SHOT) await shot(page, '26-pack-closed');
     let packsOpened = 0;
@@ -867,6 +894,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     for (let k = 0; k < 5; k++) {
       // パックは揺れ続けている・カードは配られる動きがあるので、押すのは dispatchEvent(演出の途中でも押せる)
       await page.locator('[data-card-pack-tear]').dispatchEvent('click');
+      if (k === 0 && stoneShop) await page.locator('[data-card-pack-open][data-card-pack-phase="cut"]').waitFor({ timeout: 5000 }).catch(() => {}); // 切り終わってから cut になる
       if (k === 0) tearPhase = await page.locator('[data-card-pack-open]').getAttribute('data-card-pack-phase');
       await packTable();
       await page.locator('[data-card-pack-card="0"]').dispatchEvent('click');
@@ -907,7 +935,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const buyKit = page.locator('[data-card-shop-starter]:not([data-card-shop-starter-owned])').first();
     const buyKitId = await buyKit.getAttribute('data-card-shop-starter');
     await buyKit.locator('[data-card-shop-starter-buy]').click();
-    await page.locator('[data-confirm-sheet]').locator('xpath=..').getByRole('button', { name: '買う' }).click();
+    await buyOk('買う');
     // 買うと、パックと同じ画面で開ける(2026-10-27 社長)。最後に入っていたカードの一覧が出て、閉じると売り場へ戻る
     const kitOpened = await page.locator('[data-card-pack-open]').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     let kitList = null;
@@ -994,8 +1022,14 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
         line: (document.querySelector('[data-card-top="top"] [data-rhythm-mode-assistant-line]') || {}).textContent || '',
         toggles: document.querySelectorAll('[data-card-top="top"] [data-rhythm-mode-assistant-toggles] button').length,
         point: !!document.querySelector('[data-card-top="top"] [data-card-point]'),
+        // 新しい見た目(公開の印の内側)のトップ: 部屋の卓に、助手の立ち絵と、いまのデッキの3体(社長 12/22「この形で進める」)
+        table: !!document.querySelector('[data-card-top="top"] [data-card-refresh-table]'),
+        stand: !!document.querySelector('[data-card-top="top"] [data-card-refresh-assistant]'),
+        deck: [...document.querySelectorAll('[data-card-top="top"] [data-card-active-deck] .rg-cards img')].filter((i) => i.complete && i.naturalWidth > 0).length,
+        battle: document.querySelectorAll('[data-card-top-cards] .rg-battle').length,
       }));
-      check('⑱ トップ: 助手の立ち絵とひとこと・立ち絵/コメントの札・大きい札4つ・小さいボタン4つ・カードポイント', topShape.big === 4 && topShape.small === 4 && topShape.art && topShape.line.length > 3 && topShape.toggles === 2 && topShape.point, JSON.stringify(topShape));
+      if (topShape.table) check('⑱ トップ(新しい見た目): 助手の立ち絵とひとこと・立ち絵/コメントの札・いまのデッキの3体・対戦の大きいボタンと札2つ・小さいボタン5つ・ビートP', topShape.stand && topShape.line.length > 3 && topShape.toggles === 2 && topShape.deck === 3 && topShape.battle === 1 && topShape.big === 2 && topShape.small === 5 && topShape.point, JSON.stringify(topShape));
+      else check('⑱ トップ: 助手の立ち絵とひとこと・立ち絵/コメントの札・大きい札4つ・小さいボタン4つ・カードポイント', topShape.big === 4 && topShape.small === 4 && topShape.art && topShape.line.length > 3 && topShape.toggles === 2 && topShape.point, JSON.stringify(topShape));
       // 戦績は「記録」の画面へ移した
       await page.locator('[data-card-record-open]').click();
       await page.locator('[data-card-record-view]').waitFor({ timeout: 10000 });
