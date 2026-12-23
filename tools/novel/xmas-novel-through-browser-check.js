@@ -74,6 +74,9 @@ const run = async (browser, port, w, h, short) => {
     await tap('[data-xmas-novel-menu]'); await page.waitForTimeout(250); await tap('[data-xmas-novel-menu-endings]'); await page.waitForTimeout(400);
     await openFile(SHORT); await tap(`[data-xmas-novel-through="${SHORT}"]`); await page.waitForTimeout(700); await go(6);
     check(`⑧ ${tag} 別の結末を見始めても、ほかの保存は変わらず、両方の続きが残る`, (await store()) === base && !!(await at(LONG)) && !!(await at(SHORT)), diff(base, await store()));
+    await tap('[data-xmas-novel-menu]'); await page.waitForTimeout(250); await tap('[data-xmas-novel-menu-title]'); await page.waitForTimeout(700);
+    check(`⑧ ${tag} 別の結末を見始めてからタイトルへ戻っても、ほかの保存は変わらない`, (await store()) === base, diff(base, await store()));
+    await page.locator('[data-xmas-novel-endings]').click(); await page.waitForTimeout(400); await openFile(LONG); await tap(`[data-xmas-novel-through-resume="${LONG}"]`); await page.waitForTimeout(700); await go(4);
     await tap('[data-xmas-novel-menu]'); await page.waitForTimeout(250); await tap('[data-xmas-novel-menu-close]'); await page.waitForTimeout(700);
     check(`⑧ ${tag} 閉じても、ほかの保存は変わらない`, !(await has('[data-xmas-novel-host]')) && (await store()) === base, diff(base, await store()));
     // 開き直して「つづきから」は元の所。もう一度通し → 分岐図から第二章へ飛ぶ → 元の続きが「読み直す前の続き」に残る
