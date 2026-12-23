@@ -16,6 +16,8 @@
 //   ② 300コンボから500コンボへ進む間、1コマに焼く数字は1字まで。届いた瞬間には焼かない(4桁の1000コンボも同じ)
 //   ③ 演奏をやめたら、置いていた小さい字の絵を全部消す
 //   ④ 数え方が空振りしていない(いきなり500コンボにすると、1コマで30字焼くのが見える)
+//   ⑤ いまの版のふだんの表示のまま、本物の演奏を10秒進めても、叩くたびに canvas を作らない
+// ①〜④は判定の字を板(RHYTHM_STAGE_HUD)へ描く表示の話。演奏中の表示「刃」を公開した後の版では、その印を切にして開いて見る。「刃」の側は⑤で見る
 // Playwright が無い環境では SKIP。
 'use strict';
 const path = require('path');
@@ -43,7 +45,16 @@ const COUNT = `(() => {
 (async () => {
   try { require(path.join(ROOT, 'tools/node_modules/playwright')); } catch { try { require('playwright'); } catch { console.log('SKIP: playwright が無い'); process.exit(0); } }
   const { openPlay } = require('./lib/rhythm-play-session');
-  const p = await openPlay({ song: 'almagest', diff: 'HELL', view: '縦', from: 33000, lead: 700, raster: false, step: true, root: SITE, init: COUNT, settings: { laneStyle: 'ECLIPSE_STILL', timingDisplay: 'MS' } });
+  const PLAY = { song: 'almagest', diff: 'HELL', view: '縦', from: 33000, lead: 700, raster: false, step: true, root: SITE, init: COUNT, settings: { laneStyle: 'ECLIPSE_STILL', timingDisplay: 'MS' } };
+  { // ⑤ 印に触らず、ふだんの表示のまま
+    const q = await openPlay(PLAY);
+    try {
+      await q.page.evaluate(() => window.__mhStep.start(33000));
+      const r = await q.page.evaluate(async () => { const V = window.__mhStep, L = window.__reuse, run = window.__mhTestHooks.__mhPerfRun(), hits = () => Object.values(run.counts).reduce((a, b) => a + (Number(b) || 0), 0); for (let i = 0; i < 120; i++) await V.frame(1000 / 60); const c = L.canvas, h = hits(), w = { ...L.who }; for (let i = 0; i < 600; i++) await V.frame(1000 / 60); return { canvas: L.canvas - c, hits: hits() - h, who: Object.entries(L.who).filter(([k, v]) => v > (w[k] || 0)).map(([k, v]) => `${v - (w[k] || 0)}枚 ${k}`) }; });
+      check('⑤ ふだんの表示のまま10秒演奏しても、叩くたびに canvas を作らない(10枚まで)', r.hits >= 60 && r.canvas <= 10 && !q.errors.length, `判定 ${r.hits}回・新しい canvas ${r.canvas}枚 ${r.who.slice(0, 3).join(' / ')}${q.errors.length ? ` エラー ${q.errors[0]}` : ''}`);
+    } finally { await q.browser.close(); }
+  }
+  const p = await openPlay({ ...PLAY, flags: { RHYTHM_HUD_LOOK_RELEASE: false } });
   try {
     await p.page.evaluate(() => window.__mhStep.start(33000));
     const r = await p.page.evaluate(async () => {
