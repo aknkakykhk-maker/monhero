@@ -51,11 +51,13 @@ const Q = (name, o = {}) => ({ name, gather: 60, release: 540, hit: 690, multi: 
   ok(!wrong.length, `外れとガードでは、当たりの音を出さない${wrong.length ? ' — ' + wrong.slice(0, 6).join('・') : ''}`);
   ok(!noNow.length, `絵に合わせて今すぐ鳴らす(now)・大きさが読める範囲${noNow.length ? ' — ' + noNow.slice(0, 6).join('・') : ''}`);
 
-  const B = make(true); await B.S.open(['もちき', 'さくら吹雪']); B.S.move(Q('もちき')); await B.run(3000);
-  const g = B.st.plays.find((p) => /mochiki-gather/.test(p.src)), l = B.st.plays.find((p) => /mochiki-hit/.test(p.src)), s = B.st.stops.find((p) => /mochiki-gather/.test(p.src));
-  ok(g && g.at === 60 && l && l.at === 690 && s && s.at === 540, 'もちき: 溜め 60 → 放つ 540 で溜めを止める → 当たり 690');
+  // 溜めのある技は、絵を作り込むたびに入れ替わるので、いまの表から1つ選ぶ(溜め → 当たり だけの、名前だけで引く行)
+  const gt = Object.keys(table.tech).find((n) => { const [go, land] = table.rows[table.tech[n][0]]; return !n.includes('/') && go.length === 1 && go[0][0] === 'gather' && go[0][2] === 0 && land[0][0] === 'hit' && land[0][2] === 0 && !/\{/.test(go[0][1] + land[0][1]); });
+  const B = make(true); await B.S.open([gt, 'もちき', 'さくら吹雪']); B.S.move(Q(gt)); await B.run(3000);
+  const [[gr], [lr]] = table.rows[table.tech[gt][0]], g = B.st.plays.find((p) => p.src === B.S.src(gr[1])), l = B.st.plays.find((p) => p.src === B.S.src(lr[1])), s = B.st.stops.find((p) => p.src === B.S.src(gr[1]));
+  ok(g && g.at === 60 && l && l.at === 690 && s && s.at === 540, gt + ': 溜め 60 → 放つ 540 で溜めを止める → 当たり 690');
   B.st.plays.length = 0; let t = B.st.t; B.S.move(Q('さくら吹雪')); await B.run(3000);
-  ok(B.st.plays.filter((p) => /petal-cut/.test(p.src)).map((p) => p.at - t).join() === '690,800,910', 'さくら吹雪: 3回の斬れが3回の当たりに合う');
+  ok(B.st.plays.filter((p) => /fubuki-hit/.test(p.src)).map((p) => p.at - t).join() === '690,800,910', 'さくら吹雪: 3回の斬れが3回の当たりに合う');
   B.st.plays.length = 0; const h = B.S.move(Q('もちき')); await B.run(300); h.stop(); const n0 = B.st.plays.length; await B.run(3000); ok(B.st.plays.length === n0, '止めたあとに鳴り出さない');
   await B.S.open(['大パンチ', '正拳']); B.st.plays.length = 0; B.st.stops.length = 0; t = B.st.t; B.S.move(Q('大パンチ', { hit: 1000, multi: [0], swell: 440, swellEnd: 770, roll1: 1560, roll2: 1760, marks: { roll3: 900, deflate: 330, deflateEnd: 700 } })); await B.run(4000);
   const when = (re) => B.st.plays.filter((p) => re.test(p.src)).map((p) => p.at - t).join(), cut = (re) => B.st.stops.filter((p) => re.test(p.src)).map((p) => p.at - t).join();
