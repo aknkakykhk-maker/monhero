@@ -505,6 +505,8 @@ ${TL}[data-mode-v2-solo-stage]{grid-area:auto/1/span 4/auto!important}${TL}[data
 ${TL}[data-mode-v2-dock]{align-self:end;padding-top:0!important;margin:0!important}${TL}[data-rhythm-mode-session]{margin:0!important}
 ${GL}.mhms-card{min-height:62px!important}
 ${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-mode-v2-group]>h2{display:none!important}${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-mode-v2-group]{grid-template-rows:1fr!important}${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-rhythm-multi-free]>[data-rhythm-multi-lobby-count]{top:-4px!important}${TL}[data-mode-v2-group] [data-rhythm-multi-free].mhms-card:has([data-rhythm-free-people]){padding-top:10px!important;row-gap:3px!important}`)}
+/* 背の高い横長(PC・タブレットの横)は、ゲームの器が細いまま札が縦長になる。絵の右に字を置くと題字が右で切れるので、絵の下に字を置く(2026-12-23)。道具の列は字の長さで幅を分ける */
+@media(orientation:landscape) and (min-height:600px){${G}.mhms-card{flex-direction:column!important;align-items:center!important;justify-content:center!important;row-gap:8px!important;text-align:center!important}${G}.mhms-card>span.min-w-0{flex:0 0 auto!important;max-width:100%}${T} [data-mode-v2-dock]{display:flex!important}${T} [data-mode-v2-dock]>button{flex:1 1 auto!important;width:auto!important;min-width:0!important;padding-inline:3px!important;font-size:10px!important}}
 /* 背の低い横(568×320): 見出しを省く */
 @media(orientation:landscape) and (max-height:359px){${rfbTopLow(RFB_H + ' ')}}@media(orientation:portrait) and (max-width:359px){${rfbTopLow(RFB_H + ' [data-mh-view-rotation="true"] ')}}
 `; };
