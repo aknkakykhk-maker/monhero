@@ -22,9 +22,9 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
   await page.route('**/rest/v1/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.goto('http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
-  await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 90000 });
+  await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
   await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START'))?.click());
-  await page.waitForFunction(() => typeof Audio_ !== 'undefined' && Audio_.uiSeState && Audio_.uiSeState().ready === 11, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction(() => typeof Audio_ !== 'undefined' && Audio_.uiSeState && Audio_.uiSeState().ready === 11, undefined, { timeout: 60000 }).catch(() => {});
   check('11本の音が、起動のあとで先に広がっている', await page.evaluate(() => Audio_.uiSeState().ready) === 11, JSON.stringify(await page.evaluate(() => Audio_.uiSeState())));
 
   const CASES = [
