@@ -1,0 +1,12 @@
+// 全部の技で、表の行どおりの時刻に、置いた音が本当に鳴るか・すぐ止められないか(音の部品をそのまま動かす)。node measure/rings.js <部品の枝の作業場> moves-marks.json new → 「0技」が合格
+const fs=require('fs'),vm=require('vm'),[,,G,MM,NEW]=process.argv,code=fs.readFileSync(G+'/monster-hero/src/parts/56-monsuc-bout-se.jsx','utf8'),T=JSON.parse(fs.readFileSync(G+'/monster-hero/data/monsuc-bout-se.json')),M=JSON.parse(fs.readFileSync(MM));
+const st={t:0,q:[],id:0,p:[],s:[]};const c={console,RELEASE_FLAGS:{monsucBoutNew:true},fetch:()=>Promise.resolve({ok:true,json:()=>Promise.resolve(T)}),setTimeout:(f,ms)=>{st.q.push({id:++st.id,at:st.t+Math.max(0,ms||0),f});return st.id},clearTimeout:i=>{st.q=st.q.filter(x=>x.id!==i)},performance:{now:()=>st.t},SuccessSound:{preloadFiles(){},seFileHandle:(src,o)=>{if(!o.wanted())return Promise.resolve(null);const r={src,at:st.t};st.p.push(r);return Promise.resolve({stop:()=>{r.end=st.t}})}}};
+vm.createContext(c);vm.runInContext(code+';globalThis.S=MonsucBoutSe',c);
+const run=async ms=>{const e=st.t+ms;for(;;){await new Promise(r=>setImmediate(r));st.q.sort((a,b)=>a.at-b.at||a.id-b.id);if(!st.q.length||st.q[0].at>e)break;const x=st.q.shift();st.t=x.at;x.f()}st.t=e};
+(async()=>{await c.S.open([]);const bad={};for(const [k,m] of Object.entries(M)){if(!m||!m.marks)continue;const [fam,name]=k.split('/'),x=T.tech[k]||T.tech[name];if(!x)continue;
+ const hit=3000,abs=v=>Array.isArray(v)?v.map(z=>hit+z):hit+v,q={fam,gather:hit-900,release:hit-60,multi:m.multi,...Object.fromEntries(Object.entries(m.marks).map(([a,v])=>[a,abs(v)])),...(NEW?{marks:m.marks}:{}),sustainEnd:null,blast:null,down:null,stick:[],hit,name,res:'hit'};
+ st.p=[];const t0=st.t;c.S.move(q);await run(9000);
+ const [go,land]=T.rows[x[0]];for(const [key,n,off] of [...go,...land]){const [at,pick]=key.split('#');let l=at==='hit'?[0]:at==='multi'?m.multi:at==='mid'?m.multi.slice(0,-1):at==='last'?m.multi.slice(-1):[].concat(m.marks[at]??[]);if(pick){const [a,b]=pick.split('-');l=l.slice(+a,(pick.includes('-')?(b===''?99:+b):+a)+1)}
+  for(const v of l){const w=hit+v+off,f=st.p.filter(p=>p.src.includes('-'+n.replace(/\{.\}/,''))&&Math.abs(p.at-t0-w)<3);if(!f.length)(bad[k]=bad[k]||[]).push(key+':'+n+' 鳴らない');else if(f.every(p=>p.end!=null&&p.end-p.at<60))(bad[k]=bad[k]||[]).push(key+':'+n+' すぐ止まる')
+   else if(at==='gather'&&f.every(p=>p.end-t0===hit-60))(bad[k]=bad[k]||[]).push(key+':'+n+' 放つ時に切れる')}}}
+ console.log(Object.keys(bad).length+'技');for(const k in bad)console.log(k,[...new Set(bad[k])].join(' / '))})();
