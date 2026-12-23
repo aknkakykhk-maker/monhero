@@ -22,8 +22,10 @@ const casebook = new Set(src.match(/images\/home-refresh\/[\w/-]+\.webp/g) || []
 check('印が切の間は、まだ使わない新しい絵と音が一覧に載らない', off.filter(f => REFRESH_ONLY_RE.test(f) && !casebook.has(f)));
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.relative(GAME, path.join(d, e.name)).split(path.sep).join('/')]);
 const files = [...walk(path.join(GAME, 'images')), ...walk(path.join(GAME, 'audio'))].filter(f => REFRESH_ONLY_RE.test(f) && /\.(?:webp|png|jpe?g|mp3)$/i.test(f));
-check('見分ける相手が、絵も音も置いてある(名前が変わって空振りしない)', ['images/home-refresh/', 'images/life-room/', 'audio/se-lf-', 'audio/se-pk-', 'audio/se-rt-', 'audio/se-rw-'].filter(h => !files.some(f => f.startsWith(h))));
+check('見分ける相手が、絵も音も置いてある(名前が変わって空振りしない)', ['images/home-refresh/', 'images/life-room/', 'audio/se-lf-', 'audio/se-pk-', 'audio/se-rt-', 'audio/se-rw-', 'audio/se-cb-', 'audio/se-bt2-', 'images/card-tactics/'].filter(h => !files.some(f => f.startsWith(h))));
 check('印が入の時は、置いてある新しい絵と音が全部一覧に載る', files.filter(f => !all.includes(f)));
+const card = buildManifest({ homeRefresh: true }).manifest.files;
+check('カードの対戦・パックの音と戦術カードの絵は、カードの組に入る', Object.keys(card).filter(f => /^(?:audio\/se-(?:cb|bt2|pk)-|images\/card-tactics\/)/.test(f) && card[f].pack !== 'card'));
 console.log(`数: 切 ${off.filter(f => REFRESH_ONLY_RE.test(f)).length}件 / 入 ${all.filter(f => REFRESH_ONLY_RE.test(f)).length}件`);
 console.log(ng ? `NG ${ng}件` : 'すべてOK');
 process.exit(ng ? 1 : 0);
