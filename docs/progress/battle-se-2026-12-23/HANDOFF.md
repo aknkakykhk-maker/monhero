@@ -7,7 +7,7 @@
 | 物 | 場所 | 状態 |
 | --- | --- | --- |
 | 音・表・作る道具・測る道具 | 枝 claude/battle-se-layers の tools/art-sources/battle-se/ | 正本。main には入れない(材料と資料) |
-| ゲームの部品 MonsucBoutSe | 枝 claude/monsuc-bout-se(8703d613・main e03048b8 から) | PR なし。印 RELEASE_FLAGS.monsucBoutNew=false。**窓口の決め(12/23): 絵がそろうまで枝のまま置き、PR は出さない。** 入れる直前に最新の main を取り込み、ビルドしてから広い検査を1回回す(まだ1度も通していない。通したのは新しい検査・構文・モンサクの音の割り当て・部品の純粋さの4つ) |
+| ゲームの部品 MonsucBoutSe | 枝 claude/monsuc-bout-se(main e03048b8 から) | PR なし。印 RELEASE_FLAGS.monsucBoutNew=false。**窓口の決め(12/23): 絵がそろうまで枝のまま置き、PR は出さない。** 入れる直前に最新の main を取り込み、ビルドしてから広い検査を1回回す(まだ1度も通していない。通したのは新しい検査・構文・モンサクの音の割り当て・部品の純粋さの4つ) |
 | 社長に見せた動画 | 枝 claude/battle-se-layers-media | 出し終えた |
 
 - 部品の音と表は、`export-game.py` で正本から書き出す(手で直さない)。検査: `tools/success/monsuc-bout-se-check.js`
@@ -34,6 +34,8 @@
 - タクティクスの技の音の見本: まだ。演出の担当はジンくん2(session_0113GBaBr4KM77Bie2brBBGJ)。窓口の指示を待つ
 
 ## はまった所
+
+- 音を足す・替えると、`node tools/build.js` が `14-audio.jsx` に合い札(ファイルごとの番号)を書く。**部品の枝にはその変更もコミットする**。ui-se-release と同じ所でぶつかったら、手で直さず、取り込んだ後にビルドし直す
 
 - 検査は、先に `node tools/build.js` をしてから回す(配信物が古いと、関係ない検査が20本以上落ちる)
 - 枝の切り替えは、画像と曲の取り寄せで止まる。`git worktree add --no-checkout` と `git sparse-checkout` で要る所だけ出す。tools/node_modules はリンクする
