@@ -5816,7 +5816,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
                   {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? `最大${RHYTHM_MULTI_ROOM_MAX}人で協力` : jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small>{!homeRefreshOn() && <RhythmMultiLobbyCount />}</span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? jaWrap(`最大${RHYTHM_MULTI_ROOM_MAX}人で協力`) : jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small>{!homeRefreshOn() && <RhythmMultiLobbyCount />}</span>
                   {homeRefreshOn() && <RhythmMultiLobbyCount />}
                   {/* いまモンヒロビートにいる人(フレンド・立ち絵を出していないときは練習中の助手も)。札の幅いっぱいの行に、顔と名前の札で(2026-12-20 社長「もっと見やすく」) */}
                   <RhythmFreeCardPeople assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3}
@@ -5827,7 +5827,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
                   <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? 'フレンドと遊ぶ' : jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? jaWrap('フレンドと遊ぶ') : jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
                 </button>}
               </section>}
               {ms.multi && <section data-mode-v2-group="solo-side" aria-label="挑戦と順位">
@@ -5843,7 +5843,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card rank mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.24s' }}>
                   <span aria-hidden="true" className="mhms-mark">RANKING</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🏆</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? '全国とマスモン' : jaWrap('全国とマスモンの順位')}</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? jaWrap('全国とマスモン') : jaWrap('全国とマスモンの順位')}</small></span>
                 </button>}
               </section>}
             </div>
