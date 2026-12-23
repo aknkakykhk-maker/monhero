@@ -110,6 +110,29 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     check('「特別」を早くとばすと、鳴っていた音は止まり、割れた所(1360ミリ秒)から1本だけ鳴る', names(early.skipped) === 'special,special' && early.skipped[0].stop === 0.05 && early.skipped[1].at >= 1360 && early.skipped[1].at < 1500 && early.skipped[1].stop === null, JSON.stringify(early.skipped));
     check('割れた後にとばしたら、音はそのまま続く', names(late.skipped) === 'special' && late.skipped[0].stop === null, JSON.stringify(late.skipped));
     check('「特別」を閉じると、0.2秒で小さくして止まる', [early, late].every((x) => x.closed[x.closed.length - 1].stop === 0.2), JSON.stringify([early.closed, late.closed]));
+    // バトルの合間の結果: 円盤石が題・名前・札にかぶらず、全部が画面に入っている(2026-12-22 総点検: アシストカードの結果で、題と名前が円盤石に隠れていた)
+    for (const [w, h] of [[390, 844], [320, 640], [844, 390]]) {
+      await s.page.setViewportSize({ width: w, height: h }); await s.wait(300);
+      const bad = await s.page.evaluate(async () => {
+        const out = [], m = ALL_PLAYER_MONSTERS.Mocchi, a = ALL_PLAYER_MONSTERS.Suezo, t = TEACHING_CARDS[0];
+        const rows = [['hp', 'ライフ'], ['atk', 'ちから'], ['def', '丈夫さ'], ['guts', 'ガッツ']].map(([key, label]) => ({ key, label, before: 720, after: 1864 }));
+        for (const [name, C, effect] of [
+          ['アシストカード', TeachingResultFx, { id: t.id, name: BREEDER_EVO_NAMES[t.id][1], icon: t.icon, fromLevel: 0, toLevel: 1, maxLevel: 2, desc: 'バトル中、味方全員のちからが20%上がり、WAVEが進むたびにさらに2%ずつ上がる', ms: 1900 }],
+          ['仲間の合流', AllyJoinFx, { wave: 3, ms: 2600, name: a.name, imgUrl: a.imgUrl, baseId: 'Suezo', rows, apt: '零A 近B 中C 遠A' }],
+          ['成長', TrainingResultFx, { wave: 3, ms: 2800, entries: [{ key: 'a', name: m.name, imgUrl: m.imgUrl, baseId: 'Mocchi', rows }] }],
+          ['固有技', SkillResultFx, { ms: 2200, changes: [{ key: 'a', monName: m.name, skillName: 'モッチ砲', iconUrl: m.iconUrl, from: 2, to: 4, powerBefore: 120, powerAfter: 156, gutsBefore: 44, gutsAfter: 44 }] }]]) {
+          const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:95000'; document.body.appendChild(el);
+          const root = ReactDOM.createRoot(el); root.render(React.createElement(C, { effect })); await new Promise((r) => setTimeout(r, 1700));
+          const box = (x) => x.getBoundingClientRect(), disc = el.querySelector('.mh-ph-rune'), d = disc && box(disc);
+          for (const x of el.querySelectorAll('.mh-ph-plate,.mh-ph-title,.mh-train-sub,.mh-ph-panel')) { const r = box(x);
+            if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight || x.scrollHeight > x.clientHeight + 6) out.push(`${name}: 「${x.textContent.slice(0, 10)}」が入りきらない`);
+            if (d && r.left < d.right && r.right > d.left && r.top < d.bottom - 1 && r.bottom > d.top + 1) out.push(`${name}: 円盤石が「${x.textContent.slice(0, 10)}」にかぶる`); }
+          root.unmount(); el.remove();
+        }
+        return out;
+      });
+      check(`バトルの合間の結果で、円盤石が字にかぶらず、全部入っている(${w}×${h})`, bad.length === 0, bad.join(' / '));
+    }
     check('JavaScript のエラーが出ない', errs.length === 0, errs.join(' / '));
   } finally { await s.close(); server.close(); }
   console.log(errors.length ? `NG ${errors.length} 件` : 'すべてOK');

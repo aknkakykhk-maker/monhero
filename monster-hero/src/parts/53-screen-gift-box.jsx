@@ -54,7 +54,7 @@ function GiftBoxScreen({ gifts, giftTab, onSelectTab, onBack, onClaim, onOpenLog
 }
 // 新しい見た目(全画面の一新 B組・2026-12-22)。1枚 = 届いた荷物1つ。中身は円い石の台に載せて見せ、字の羅列にしない。決まりは 42-refresh-b.jsx の .rfb-*
 function RefreshGiftBoxScreen({ now, shown, history, claimable, giftTab, onSelectTab, onBack, onClaim, onOpenLoginBonusList }) {
-  const waiting = giftTab === 'unclaimed';
+  const waiting = giftTab === 'unclaimed', cardShowing = useRewardCardShowing();
   return (
     <div data-mh-screen data-rfb="gift" className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="ギフトボックス" onBack={onBack} backLabel="ホームへ戻る"/>
@@ -65,7 +65,7 @@ function RefreshGiftBoxScreen({ now, shown, history, claimable, giftTab, onSelec
         <PlateButton thin onClick={onOpenLoginBonusList}>ログインボーナス</PlateButton>
       </RfbStage>
       <div className={SCREEN_LIST_CLASS}><div className="rfb-list">
-        {shown.length === 0 ? <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={waiting ? ['未受取のギフトはありません', 'ミッションやログインボーナスを達成すると、ここに届きます'] : ['受取済みのギフトはありません', '受け取ったギフトは、ここに残ります']}/>
+        {shown.length === 0 ? !cardShowing && <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={waiting ? ['未受取のギフトはありません', 'ミッションやログインボーナスを達成すると、ここに届きます'] : ['受取済みのギフトはありません', '受け取ったギフトは、ここに残ります']}/>
           : shown.map((g) => {
             const expired = giftIsExpired(g, now), valid = !!normalizeGiftRewards(g), display = giftTitleDisplay(g), rewards = Array.isArray(g.rewards) ? g.rewards.filter(Boolean) : [];
             // 期限が3日を切った時だけ「あと◯日」を赤で出す(前と同じ)

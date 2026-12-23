@@ -695,7 +695,7 @@ const assistantPeerLineText = (line, talk) => {
 // 返事を選ぶ掛け合い(choice)は、最後の行のあとに3つの返事を出す。選ぶと2人の反応が続く(選ぶまでは自動で進まない)
 // replay … 関係図・アルバムから見返すときの台本(1日の数に入れず、仲良し度も上げない。返事は選び直せる)
 // today … その日の遊び方 { battles, clears, enhances }(その日の出来事の掛け合いを選ぶのに使う)
-function AssistantPeerTalk({ scene, metIds, selectedId, replay = null, onReplayEnd = null, today = null }) {
+function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = null, onReplayEnd = null, today = null }) {
   // 💬▲▼ で畳む・開く(2026-11-23 台帳 r1119-135)。画面ごとに覚える(今の mh_bubble_collapsed_v1 に peer:<画面> を足す。無ければ開いている)。
   //   畳んでいる間も掛け合いは始まり、右下に「💬▼」だけ出る(押すと開いて続きから読める)。見返しは畳まない
   const [peerFolded, setPeerFolded] = useBubbleCollapse(scene ? `peer:${scene}` : null);
@@ -938,7 +938,9 @@ function AssistantPeerTalk({ scene, metIds, selectedId, replay = null, onReplayE
           className="min-h-[28px] shrink-0 whitespace-nowrap rounded-full border border-slate-600 px-2.5 text-[11px] font-black text-slate-300 active:scale-95">閉じる</button>
         </span>
       </div>
-    </div>);
+    </div>,
+    // 演奏帰りの会話をモードえらびで出す時の目印(横画面の置き場は 77-screen-rhythm-multi.jsx の CSS)
+    screen === 'RHYTHM_MODE_SELECT' && String(talk.id).startsWith('react-play-') ? { 'data-assistant-peer-place': 'beat-top' } : undefined);
 }
 
 // ---------- 思い出アルバム(ペアごと) ----------
