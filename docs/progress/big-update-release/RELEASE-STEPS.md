@@ -23,7 +23,7 @@ main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ラ
 
    | 印 | 場所 |
    | --- | --- |
-   | `HOME_REFRESH_PUBLIC_RELEASE` | `src/parts/17-release-changelog-login-missions.jsx` |
+   | `HOME_REFRESH_PUBLIC_RELEASE` | `src/parts/21-home-refresh-nav.jsx` |
    | `RELEASE_FLAGS.monsucBeta4` | `src/parts/17-release-changelog-login-missions.jsx` |
    | `BATTLE_FX_BOOST_PUBLIC_RELEASE` | `src/parts/17-release-changelog-login-missions.jsx` |
    | `DYE_V2_OPEN` | `data/ally-monsters.js` |

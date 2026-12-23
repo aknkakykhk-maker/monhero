@@ -120,9 +120,6 @@ const RHYTHM_GRAND_OPEN_TEASER_RELEASE = true;
 //   偽にすると、今までどおり モンヒロビート・MFバトルカード・助手ライフ の上でだけ回る(HOME へ戻ると周回は終わる)。
 //   方針と決めごとは docs/progress/quick-run-anywhere/PLAN.md
 const QUICK_RUN_ANYWHERE_RELEASE = true;
-// ★大型アップデートの公開の印: 真にすると、新しいホームと各画面が全員に出る。偽のあいだは今までの画面のまま(一度に出す・社長 2026-12-22)。
-//   ヘルプの一覧は読み込みの途中(19-difficulties-and-rules)で1回だけ作るので、印はそれより前のここに置く。後ろの部品へ戻すと、公開してもヘルプが古い文のままになる
-const HOME_REFRESH_PUBLIC_RELEASE = false;
 // ★tacticsBattle は「β公開のあいだも開く枠」。ヘルプは、β版で遊べる人にも要る
 //   (tactics は本公開だけ。両方を1つのフラグにすると、本公開前の告知まで出てしまう)
 // ★rhythmHell … 難易度 HELL(空中のノーツ SKY TAP・SKY SLIDE)。社長の OK まで偽(HISTORY 10/11 02:05「HELL はデバッグで色々見てから」)。
@@ -132,8 +129,8 @@ const HOME_REFRESH_PUBLIC_RELEASE = false;
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
-  // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は、この上の HOME_REFRESH_PUBLIC_RELEASE
-  homeRefresh: HOME_REFRESH_PUBLIC_RELEASE === true,
+  // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は 21-home-refresh-nav.jsx の HOME_REFRESH_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに読む)
+  get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがある(try で包む。typeof だけでは止まる)。その時は前の部品の印 RHYTHM_DUNGEON_NOTICE_RELEASE(10-core)で決める
   get rhythmDungeon() { try { if (typeof rhythmDungeonOpen === 'function') return rhythmDungeonOpen(); } catch (_) { /* まだ読めない */ } return RHYTHM_DUNGEON_NOTICE_RELEASE; },

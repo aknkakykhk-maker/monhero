@@ -73,6 +73,6 @@
 - MFバトルカードの対戦前の VS・タクティクスの戦いの画面・モンヒロビートの演奏画面
 - 難易度 HELL・難易度の読み方: SINGULARITY の頁への案内を1文(印 `rhythmSingularity` が main に入ってから)
 
-## 一緒に直した不具合
+## 公開の印の場所
 
-ヘルプの一覧は、読み込みの途中で1回だけ作る。印 `HOME_REFRESH_PUBLIC_RELEASE` がそれより後の部品にあったので、公開しても前の文が出続けた。印を `17-release-changelog-login-missions.jsx` へ移した。印を真にして `node tools/help-live-flags-check.js` が通ることを確かめ、切へ戻した。
+ヘルプの一覧は、読み込みの途中で1回だけ作る。印 `HOME_REFRESH_PUBLIC_RELEASE` が 21 番の部品にあるままだと、公開しても前の文が出続ける。印を 17 番の部品へ移す直しは、組4(#10628)に入っている。この文が替わるには #10628 が要る。印を真にしたあと `node tools/help-live-flags-check.js` で確かめる。

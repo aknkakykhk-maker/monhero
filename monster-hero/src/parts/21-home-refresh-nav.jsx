@@ -1,7 +1,8 @@
 // 広場と各入口の共通5タブ。画面移動の可否と既存処理はAppに委ねる。
 // この部品では遷移先を保管せず、周回、所持、セーブに触れない。
-// ★公開の印 HOME_REFRESH_PUBLIC_RELEASE は 17-release-changelog-login-missions.jsx(ヘルプの一覧がこの部品より先に作られるため・2026-12-23)。
+// ★公開の印: 真にすると、新しいホームと各入口が全員に出る。偽のあいだは今までの画面のまま(大型アップデートで一度に出す・社長 2026-12-22)。
 //   公開前に見るときは、デバッグ設定の「新しいホームを見る」(この端末だけの印)。途中で画面が混ざらないよう、読み込みのときに1回だけ読む
+const HOME_REFRESH_PUBLIC_RELEASE = false;
 const HOME_REFRESH_PREVIEW_KEY = 'mh_home_refresh_preview_proto';
 const homeRefreshPreviewSaved = () => { try { return typeof localStorage !== 'undefined' && localStorage.getItem(HOME_REFRESH_PREVIEW_KEY) === '1'; } catch (_) { return false; } };
 const HOME_REFRESH_PREVIEW_AT_LOAD = homeRefreshPreviewSaved();
