@@ -1,0 +1,17 @@
+{
+  "idea": "音が落ちた所で、道が暗い底へ沈む。最後のサビで底から突き上げる",
+  "looks": [[43,"eerie",900],[47,"heavy",900],[99,"rage",500]],
+  "bars": [
+    [35,4,"pose",[[0,{"zoom":1,"pitch":0,"lift":0,"dark":0}],[6,{"zoom":1.05,"pitch":0.7,"lift":0.012,"roll":6}],[11,{"zoom":1.1,"pitch":1.2,"lift":0.02,"roll":-6,"dark":0.25}],[15.5,{"zoom":1.16,"pitch":1.5,"lift":0.028,"roll":0,"dark":0.45}]]],
+    [40,1,"part:stomp",1.1],
+    [42,1,"part:pendulum",1.1],
+    [43,4,"pose",[[1.2,{"zoom":0.62,"pitch":-1,"dark":0.88,"lift":0,"roll":0}],[15,{"zoom":0.58,"pitch":-1,"dark":0.88}]]],
+    [47,1,"pose",[[2.4,{"zoom":0.95,"pitch":0,"dark":0}],[4,{"zoom":1}]]],
+    [95,3,"pose",[[0,{"zoom":1,"pitch":0,"lift":0,"dark":0}],[6,{"zoom":1.08,"pitch":1,"lift":0.016,"roll":8}],[11.5,{"zoom":1.16,"pitch":1.5,"lift":0.028,"roll":0,"dark":0.5}]]],
+    [100,3,"big:quake",1.2],
+    [103,1,"part:stomp",1.15],
+    [104,1,"part:pendulum",1.15],
+    [105,1,"part:stomp",1.2]
+  ],
+  "end": "charge"
+}
