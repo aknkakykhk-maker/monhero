@@ -40,15 +40,20 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
 
   // Tone.Player を包んで、同時に鳴っている数と、鳴り始めの予約を数える
   await page.evaluate(() => {
-    window.__ui = { live: 0, max: 0, starts: [], kinds: [] };
+    window.__ui = { live: 0, starts: [], kinds: [], spans: [] };
     const tap = Audio_.uiTap, P = Tone.Player.prototype, start = P.start, dispose = P.dispose;
-    P.start = function (t, ...r) { if (!this.__ui) { this.__ui = true; __ui.live++; __ui.max = Math.max(__ui.max, __ui.live); __ui.starts.push(Number(t) - Tone.immediate()); } return start.call(this, t, ...r); };
-    P.dispose = function () { if (this.__ui) { this.__ui = false; __ui.live--; } return dispose.call(this); };
+    P.start = function (t, ...r) { if (!this.__ui) { this.__ui = true; __ui.live++; __ui.starts.push(Number(t) - Tone.immediate()); this.__span = { from: Number(t), to: Number(t) + this.buffer.duration }; __ui.spans.push(this.__span); } return start.call(this, t, ...r); };
+    // 音の時計で見た「鳴っている間」。画面が重くて片づけが遅れても、実際に重なって聞こえる長さは変わらない
+    const stopAt = P.stop; P.stop = function (t, ...r) { if (this.__span) this.__span.to = Math.min(this.__span.to, t === undefined ? Tone.now() : Number(t)); return stopAt.call(this, t, ...r); };
+    P.dispose = function () { if (this.__span) this.__span.to = Math.min(this.__span.to, Tone.immediate()); if (this.__ui) { this.__ui = false; __ui.live--; } return dispose.call(this); };
     Audio_.uiTap = (k) => { __ui.kinds.push(k); return tap(k); };
   });
   await page.evaluate(() => Audio_.setEnabled(true));
-  const burst = await page.evaluate(async () => { for (let i = 0; i < 20; i++) { Audio_.uiTap(i % 2 ? 'tab' : 'go'); await new Promise((r) => setTimeout(r, 50)); } const max = __ui.max; await new Promise((r) => setTimeout(r, 1200)); return { max, live: __ui.live, late: Math.max(...__ui.starts), n: __ui.starts.length }; });
-  check('1秒に20回押しても、重なるのは前の音の消え際(0.04秒)だけ', burst.n >= 15 && burst.max <= 2, JSON.stringify(burst));
+  const burst = await page.evaluate(async () => { __ui.spans.length = 0; for (let i = 0; i < 20; i++) { Audio_.uiTap(i % 2 ? 'tab' : 'go'); await new Promise((r) => setTimeout(r, 50)); } await new Promise((r) => setTimeout(r, 1200));
+    // その音が鳴り始めた時に、まだ鳴っている前の音の数(max)と、重なる長さのいちばん大きい物(over・秒)
+    const old = (s, i) => __ui.spans.slice(0, i).filter((q) => q.to > s.from + 0.001), max = 1 + Math.max(...__ui.spans.map((s, i) => old(s, i).length)), over = Math.max(0, ...__ui.spans.flatMap((s, i) => old(s, i).map((q) => q.to - s.from)));
+    return { max, over: Math.round(over * 1000) / 1000, live: __ui.live, late: Math.max(...__ui.starts), n: __ui.starts.length }; });
+  check('1秒に20回押しても、重なるのは前の音の消え際(0.02秒)だけ', burst.n >= 15 && burst.max <= 2 && burst.over <= 0.025, JSON.stringify(burst));
   check('鳴り終わったら全部手放す', burst.n > 0 && burst.live === 0, `残り ${burst.live}`);
   check('押したその場で鳴り始める(先に予約しない)', burst.n > 0 && burst.late < 0.02, `${(burst.late * 1000).toFixed(1)}ms`);
   const quiet = await page.evaluate(async () => { const n = () => __ui.starts.length; const a = n(); await Audio_.setEnabled(false); await Audio_.uiTap('tap'); const muted = n() - a; await Audio_.setEnabled(true); await new Promise((r) => setTimeout(r, 60)); await Audio_.uiTap('tap'); const back = n() - a; const v = Audio_.uiSeVolume(); return { muted, back, v }; });
