@@ -52,6 +52,7 @@ const rhythmDungeonShowPop = (el, text, tone = 'heal') => {
   try {
     el.textContent = text;
     el.setAttribute('data-tone', tone);
+    if (typeof rhythmHudLookPop === 'function') rhythmHudLookPop(el, text); // 演奏中の表示「刃」では2段に分ける(30-rhythm-hud-look.jsx)
     el.classList.remove('mh-dg-pop-on');
     void el.offsetWidth; // 続けて出たときも動きを最初から
     el.classList.add('mh-dg-pop-on');
