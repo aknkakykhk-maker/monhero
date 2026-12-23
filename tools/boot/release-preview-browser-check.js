@@ -155,6 +155,21 @@ const same = (a, b) => { const d = [...diff(a.local, b.local), ...diff(a.session
       const clickSel = (sel) => page.evaluate((q) => { const b = [...document.querySelectorAll(q)].find((x) => !x.disabled && x.getClientRects().length); if (b) b.click(); return !!b; }, sel);
       await step('ギフトの受け取り', () => taps(/^ギフト/, /全て受け取る/), /^mh_(gold|gifts|owned_items)$/);
       await step('買い物', () => taps(/^マーケット$/, /^ダイヤショップ/, /を150000ダイヤ/, /^(購入する|買う|はい|購入|交換する)/), /^mh_(gold|unlocked_monsters|owned_discs)$/);
+      { // バックアップの書き出しと復元は、確認用の間はできない(写しの中身が、後で本物のデータに混ざらないように)
+        let out2 = 0; const count = () => { out2++; }; page.on('download', count); page.on('filechooser', count);
+        const was = await mine(), said = [], push = async (re) => { if (!(await page.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((e) => !e.disabled && e.getClientRects().length && new RegExp(src).test((e.innerText || '').replace(/\s+/g, ' ').trim())); if (b) b.click(); return !!b; }, re.source))) throw new Error(`押す物が無い ${re}`); await s.wait(1000); }, press = async (re) => { await push(re); said.push(await page.evaluate(() => (document.querySelector('.mhs-message') || {}).textContent || '')); };
+        let why = '';
+        try {
+          await taps(/^設定$/); await push(/データ引き継ぎ/);
+          await press(/^ファイルを保存$/); await push(/^復元$/); await press(/^ファイルから復元$/); await press(/^このコードで復元する$/); await push(/^バックアップ$/); await press(/^バックアップコードを作成$/);
+        } catch (e) { why = String(e.message).slice(0, 300); }
+        await shot('バックアップ');
+        const direct = await page.evaluate(() => { try { window.mhApplyBackupRestore({ mh_gold: '1' }, ['mh_gold']); return '復元できた'; } catch (e) { return window.mhRestoreFailText(e, 'ほかの文'); } });
+        const code = await page.evaluate(() => !!document.querySelector('textarea[aria-label="バックアップコード"]'));
+        const now = await mine();
+        ok('③ 確認用の間は、バックアップの書き出しと復元が止まり、「使えません」と出る', said.length === 4 && said.every((t) => t === '確認用の間は使えません') && direct === '確認用の間は使えません' && out2 === 0 && !code && was.mh_gold === now.mh_gold, why || JSON.stringify({ said, direct, out2, code }));
+        page.off('download', count); page.off('filechooser', count); await home();
+      }
       await step('設定の変更', () => taps(/^設定$/, /^音量設定/, /^BGMの音量を下げる$/), /^mh_bgm_volume/);
       await step('戦い', async () => {
         if (!(await scene('battle-play'))) return false;
@@ -234,9 +249,11 @@ const same = (a, b) => { const d = [...diff(a.local, b.local), ...diff(a.session
     { // 入口(window.localStorage・indexedDB)を差し替えられない端末のまね。口の中身の側で止まり、確認用になる
       const p = await context.newPage(); listen(p);
       await p.addInitScript(() => { if (!sessionStorage.getItem('mh_release_preview_once')) return; for (const k of ['localStorage', 'sessionStorage', 'indexedDB']) { const v = window[k]; Object.defineProperty(window, k, { get: () => v, configurable: false }); } });
+      await p.addInitScript(() => Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2, configurable: true }));
       await p.goto(url); await title(p); let loads = 0; p.on('load', () => loads++);
       await p.evaluate((f) => { sessionStorage.setItem(f, JSON.stringify({ at: Date.now() })); location.reload(); }, FLAG);
       for (let i = 0; i < 300 && loads < 1; i++) await p.waitForTimeout(100); await title(p);
+      ok('② 技の演出は、メモリの少ない端末では公開した時と同じ見分けに従う', await p.evaluate(() => battleFxBoostOn() === !(typeof fxLowMemoryDevice === 'function'))); // eslint-disable-line no-undef
       const was = await all(p); await p.evaluate(() => { localStorage.setItem('mh_gold', '1'); sessionStorage.setItem('mhx', '1'); try { indexedDB.open('mhx'); } catch (e) {} }); await p.waitForTimeout(6000);
       const leak = same(was, await all(p)); ok('⑦ 入口を差し替えられない端末でも、確認用になり、端末の保存は変わらない', (await isOn(p)) && leak.length === 0, leak.join(' ')); await p.close();
     }

@@ -139,7 +139,8 @@
   // 端末だけの印がある物は、それを写しの中で入れる。無い物は、名前を渡して 17-release-changelog-login-missions.jsx で入れる
   [['mh_home_refresh_preview_proto', '1', 1], ['mh_rhythm_singularity_preview_v1', '1', 1], ['mh_rhythm_easy_view_proto_v1', 'on', 1],
     ['mh_rhythm_hud_look_v1', '1', 0], ['mh_rhythm_light_v1', 'on', 0]].forEach(function (s) { if (s[2] || !local.has(s[0])) local.set(s[0], s[1]); }); // 0 = 自分で選んであれば、公開の後もそちらが優先
-  w.__mhBattleFxBoostPreview = true;
+  // 技の演出: メモリの少ない端末を外す見分け(10-core.jsx の fxLowMemoryDevice)があれば、公開した時と同じにそれに従う
+  Object.defineProperty(w, '__mhBattleFxBoostPreview', { get: function () { try { return !(typeof fxLowMemoryDevice === 'function' && fxLowMemoryDevice()); } catch (e) { return true; } }, configurable: true });
   Object.defineProperty(w, 'DYE_V2_OPEN', { get: function () { return true; }, set: function () {}, configurable: false });
   w.__mhReleasePreview = { bout: !!order.bout, end: end,
     flags: ['homeRefresh', 'monsucBeta4', 'rhythmSingularity', 'rhythmClearView', 'rhythmHudLook', 'rhythmLight', 'rhythmSceneLight'].concat(order.bout ? ['monsucBoutNew'] : []) };

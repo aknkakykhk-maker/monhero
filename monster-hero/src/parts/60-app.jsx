@@ -9114,7 +9114,9 @@ function MonsterHeroGame() {
 
   // 端末のlocalStorageに保存された進行状況(mh_で始まる全キー)をひとつの文字列コードに書き出す。
   // ホーム画面アイコンを作り直すとiOSではデータが引き継がれないため、その手動バックアップ手段として使う
+  // 確認用(公開する時の状態で見る)の間は、書き出しと復元をしない。写しの中身が本物のデータと混ざるため
   const generateBackupCode = () => {
+    if (RELEASE_PREVIEW) { setRestoreMsg(BACKUP_PREVIEW_TEXT); return; }
     try {
       if (!hasLocalStorage()) { setBackupCode(''); return; }
       const data = {};
@@ -9133,6 +9135,7 @@ function MonsterHeroGame() {
     try { await navigator.clipboard.writeText(backupCode); setBackupCopied(true); setTimeout(()=>setBackupCopied(false), 2000); } catch {}
   };
   const restoreFromBackupCode = () => {
+    if (RELEASE_PREVIEW) { setRestoreMsg(BACKUP_PREVIEW_TEXT); return; }
     setRestoreMsg('');
     try {
       const json = decodeURIComponent(escape(atob(restoreInput.trim())));
@@ -9165,6 +9168,7 @@ function MonsterHeroGame() {
     return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes());
   };
   const saveBackupFile = async () => {
+    if (RELEASE_PREVIEW) { setRestoreMsg(BACKUP_PREVIEW_TEXT); return; }
     setRestoreMsg('');
     try {
       const code = buildBackupCodeForFile();
@@ -9197,6 +9201,7 @@ function MonsterHeroGame() {
     } catch { setRestoreMsg('バックアップファイルを保存できませんでした'); }
   };
   const restoreFromBackupFile = () => {
+    if (RELEASE_PREVIEW) { setRestoreMsg(BACKUP_PREVIEW_TEXT); return; }
     setRestoreMsg('');
     try {
       const input = document.createElement('input');

@@ -17,7 +17,12 @@
   window.MH_EXTRA_BACKUP_KEYS = EXTRA_BACKUP_KEYS;
   window.mhAddExtraBackupKeys = addExtraBackupKeys;
 
+  // 確認用(公開する時の状態で見る)の間は、書き出しと復元をしない。写しの中身が本物のデータと混ざるため
+  const PREVIEW_TEXT = '確認用の間は使えません';
+  const inPreview = () => !!window.__mhReleasePreview;
+
   function collectBackupCode(){
+    if (inPreview()) return '';
     try {
       const data = {};
       for (let i = 0; i < window.localStorage.length; i++) {
@@ -136,7 +141,7 @@
     }
   }
   // 復元できなかったときの文。空きが足りないときは、コードやファイルのせいにしない
-  const restoreFailText = (error, fallback) => (error && error.code === 'storage-full' ? '端末の空きが足りないので、復元できませんでした。データは変わっていません' : fallback);
+  const restoreFailText = (error, fallback) => (error && error.code === 'preview' ? PREVIEW_TEXT : error && error.code === 'storage-full' ? '端末の空きが足りないので、復元できませんでした。データは変わっていません' : fallback);
   window.mhRestoreFailText = restoreFailText;
   function parseStored(raw){
     if (typeof raw !== 'string') return undefined;
@@ -153,6 +158,7 @@
     return typeof name === 'string' && !!name.trim() && name !== '名無しのブリーダー' && typeof icon === 'string' && icon.length > 0;
   }
   function applyBackupRestore(data, keys){
+    if (inPreview()) { const error = new Error('release-preview'); error.code = 'preview'; throw error; }
     const storage = window.localStorage;
     let freshDevice = false;
     try { freshDevice = parseStored(storage.getItem('mh_story_one_at_a_time_v1')) === true; } catch (_) { freshDevice = false; }
@@ -198,6 +204,7 @@
   }
 
   function saveFile(modal){
+    if (inPreview()) { setMessage(modal, PREVIEW_TEXT, true); return; }
     const code = collectBackupCode();
     if (!code) { setMessage(modal, 'バックアップを作成できませんでした', true); return; }
     try {
@@ -224,6 +231,7 @@
   }
 
   function chooseFile(modal){
+    if (inPreview()) { setMessage(modal, PREVIEW_TEXT, true); return; }
     try {
       const input = document.createElement('input');
       input.type = 'file';
