@@ -218,6 +218,7 @@
 | r1223-148 | シラセくん5 | claude/news-pin-top-20261223 | ee5dabdac253b63e0864f10a257711d225f154a0 | 2026-12-23 23:59 | 2026-12-24 07:00 | マージ済み | [#10663](https://github.com/aknkakykhk-maker/monhero/pull/10663) | マージ済み(マージ係10・12/24 01:07) main efa60bd7ac067290ead1292465b03d33065e83f0 |
 | webkit-sweep-1224 | アイフォくん | claude/webkit-sweep-fix-1224 | 98f8d57f3fbc0180def3376e00d229d0df5b121c | 2026-12-24 01:02 | 2026-12-24 01:02 | 準備済み | 未作成 | iPhoneだけの崩れ3つ・今夜の急ぎ(窓口の許可) |
 | r1223-179 | シラセくん5 | claude/news-unread-marks-20261224 | ac69032ba78b5ba7a1364b643e1b7607705b2ada | 2026-12-24 06:58 | 2026-12-24 07:37 | マージ済み | [#10682](https://github.com/aknkakykhk-maker/monhero/pull/10682) | マージ済み main 3c9a11017edb94089b504dd369f1dd58cb2adda4 |
+| r1223-192 | シラセくん5 | claude/door-no-slab-20261224 | 6f7e1f87997b85dcca621fdedeec5130a57de676 | 2026-12-24 07:40 | 2026-12-24 07:40 | 準備済み | 未作成 | スタート画面の板なし。写真・文・WebKit OK 済み |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
