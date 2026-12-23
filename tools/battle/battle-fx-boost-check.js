@@ -95,6 +95,10 @@ const SRC = path.join(ROOT, 'monster-hero/src/parts/24-battle-fx-boost-gl.jsx');
   } finally { await br.close(); }
   const bad = out.filter((x) => !x.pass);
   for (const x of out) console.log(`${x.pass ? 'OK' : 'NG'} ${x.name}${x.pass ? '' : ` … ${x.note}`}`);
+  { // 分かれたパンドラのマスク: 印が切の間は、事前ダウンロードの一覧に載せない
+    const { buildManifest, BOOST_ONLY_RE } = require('../build-asset-manifest.js'), n = (battleBoost) => Object.keys(buildManifest({ battleBoost }).manifest.files).filter((f) => BOOST_ONLY_RE.test(f)).length, a = n(false), b = n(true);
+    console.log(`${a === 0 && b === 2 ? 'OK' : 'NG'} 分かれたパンドラのマスクは、印が切なら一覧に0枚・入なら2枚(${a}/${b})`); if (a !== 0 || b !== 2) bad.push('pandora-mask');
+  }
   errors.forEach((e) => console.log('NG ページのエラー', e));
   if (bad.length || errors.length) process.exit(1);
   console.log(`技の演出の強化の共通の部品: ${out.length} 件すべて OK`);
