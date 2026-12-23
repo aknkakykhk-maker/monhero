@@ -227,7 +227,9 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
     // 新しい色の絵は、ひとまわり大きい箱(wet)に入れて、箱ごと下からぼかして見せる(しっぽなど、枠から出る所も切らない)
     const mw = mh * 1.3, wh = mh * 1.18, wl = X - mw / 2, wt = feet - mh * 1.12; put(wet, wl, wt, mw, wh); put(oldMon, X - mh / 2, feet - mh, mh, mh); put(newMon, X - mh / 2 - wl, feet - mh - wt, mh, mh);
     put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13); shade.style.opacity = .6; q('foot').style.opacity = wide ? 1 : .85;
-    const ch = Math.min(H, feet + mh * .6); for (const c of [back, front]) { c.width = W * DP; c.height = ch * DP; c.style.height = `${ch}px`; } const xb = back.getContext('2d'), xf = front.getContext('2d'), rx = mh * .52, ry = rx * .24, head = feet - mh * 1.04;
+    const ch = Math.min(H, feet + mh * .6); for (const c of [back, front]) { c.width = W * DP; c.height = ch * DP; c.style.height = `${ch}px`; }
+    // 最後に広がる光は、画面いっぱいのぼけた色なので、粗い面(縦横4分の1)に描いて引き伸ばす
+    const haze = q('haze'), HD = .25; haze.width = W * HD; haze.height = ch * HD; haze.style.height = `${ch}px`; const xh = haze.getContext('2d'); let misty = false; const xb = back.getContext('2d'), xf = front.getContext('2d'), rx = mh * .52, ry = rx * .24, head = feet - mh * 1.04;
     // 光のにじみの判子。1色につき1枚だけ作り、押して並べて筋にする(毎コマ、ぼかしを計算しない)
     const blot = (color, hard) => { const c = riteCanvas(64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(hard, '#ffffffb8'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, 64, 64); return c; };
     const paint = inks.map((c) => blot(c, .42)), white = blot('#fff', .3), ink0 = blot('#000', .5), dab = (c, img, x, y, w, h, a, turn = 0) => { if (a <= .01 || w < .3) return; c.globalAlpha = Math.min(1, a); if (turn) { c.save(); c.translate(x, y); c.rotate(turn); c.drawImage(img, -w / 2, -h / 2, w, h); c.restore(); } else c.drawImage(img, x - w / 2, y - h / 2, w, h); };
@@ -241,7 +243,7 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
     const streak = (k, t, power) => { const N = 34, long = 430, ink = paint[k % inks.length], color = inks[k % inks.length], dots = [];
       for (let i = 0; i <= N; i += 1) { const u = i / N, at = t - u * long; if (at < 110) break; const [x, y, z] = tip(k, at); dots.push([x, y, z > 0 ? xf : xb, u, mh * power * (Math.pow(Math.min(1, u / .26), .8) * Math.pow(1 - u, 1.05) + .05 * (1 - u)) * (.9 + .2 * Math.sin(u * 13 + k * 2 + t * .008)) * (z > 0 ? 1 : .74) * (.32 + .68 * Math.sqrt(Math.abs(z)))]); } // 横で折り返す所は細くする
       dots.forEach((d, i) => { const [ax, ay] = dots[Math.max(0, i - 1)], [bx, by] = dots[Math.min(dots.length - 1, i + 1)], n = Math.hypot(bx - ax, by - ay) || 1; d.push(-(by - ay) / n, (bx - ax) / n); }); // 進む向きに直角(太さはこの向きに取る)
-      for (let i = dots.length - 1; i >= 0; i -= 1) { const [x, y, c, u, w] = dots[i]; if (i % 2 === 0) dab(c, ink, x, y, w * .52, w * .44, .34 * (1 - u * .6)); else dab(c, ink, x, y, w * .27, w * .25, .62 * (1 - u * .8)); } // 外へにじむ色
+      for (let i = dots.length - 1; i >= 0; i -= 1) { const [x, y, c, u, w] = dots[i]; if (i % 3 === 0) dab(c, ink, x, y, w * .52, w * .44, .46 * (1 - u * .6)); else dab(c, ink, x, y, w * .27, w * .25, .5 * (1 - u * .8)); } // 外へにじむ色
       // 切れ目の無い筋を重ねる: はけの筋(上下に少しずれた細い線)→ 色の芯 → まん中の白い光。shift = 上下のずれ・wide = 太さ
       const line = (shift, wide, st, al, till = 1) => { for (const c of [xb, xf]) { c.fillStyle = st; c.globalAlpha = al * Math.min(1, power * 1.7); let run = []; const flush = () => { if (run.length > 2) { c.beginPath(); run.forEach(([x, y, h, nx, ny], i) => (i ? c.lineTo(x - nx * h, y - ny * h) : c.moveTo(x - nx * h, y - ny * h))); for (let i = run.length - 1; i >= 0; i -= 1) { const [x, y, h, nx, ny] = run[i]; c.lineTo(x + nx * h, y + ny * h); } c.fill(); } run = []; };
         for (const [x, y, own, u, w, nx, ny] of dots) { if (u > till) break; const off = w * shift * (1 + .5 * Math.sin(u * 17 + shift * 40)), pt = [x + nx * off, y + ny * off, Math.max(0, w * wide * (1 - Math.pow(u / till, 3))), nx, ny]; run.push(pt); if (own !== c) { if (run.length > 1) flush(); run = [pt]; } } flush(); } };
@@ -260,8 +262,9 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
         for (let i = 0; i < 42; i += 1) { const st = 170 + i / 42 * (T.top - 170), l = riteSeg(t, st, st + 260 + 220 * riteRnd(i)); if (l <= 0 || l >= 1) continue; const k = i % lanes, [x0, y0, z, a] = tip(k, st), v = mh * (.07 + .17 * riteRnd(i + 5)), px = x0 + (Math.cos(a) * .9 - Math.sin(a) * .5) * v * riteOut(l), up = .5 + riteRnd(i + 8), py = y0 - v * up * riteOut(l) + l * l * mh * .12, c = z > -.2 ? xf : xb, r = mh * (.01 + .02 * riteRnd(i + 2)) * (1 - l * .5);
           if (i % 3) dab(c, paint[k % inks.length], px, py, r * 2.1, r * 3.4, 2.2 * (1 - l), Math.atan2(-up + l * 2, Math.cos(a)) + Math.PI / 2); else { dab(c, paint[k % inks.length], px, py, r * 5, r * 5, .5 * (1 - l)); dab(c, white, px, py, r * 1.9, r * 1.9, 1 - l); } }
       }
+      if (misty || tb > -60) { xh.setTransform(HD, 0, 0, HD, 0, 0); xh.globalAlpha = 1; xh.clearRect(0, 0, W, ch); misty = tb > -60 && tb < 780; }
       if (tb > -60) { // 選んだ色の光が、体から外へふわっと広がって消える
-        const cy = feet - mh * .5; inks.forEach((_, k) => { const l = riteSeg(tb, -60 + k * 70, 560 + k * 70); if (l <= 0 || l >= 1) return; const o = riteOut(l), a = k * RITE_TAU / inks.length - 1.3, far = inks.length > 1 ? mh * .16 * o : 0, w = mh * (.9 + 1.25 * o); dab(xb, paint[k], X + Math.cos(a) * far, cy + Math.sin(a) * far, Math.min(w, W * 1.5), w, .8 * Math.sin(Math.min(1, l * 3.2) * Math.PI / 2) * (1 - l)); });
+        const cy = feet - mh * .5; inks.forEach((_, k) => { const l = riteSeg(tb, -60 + k * 70, 560 + k * 70); if (l <= 0 || l >= 1) return; const o = riteOut(l), a = k * RITE_TAU / inks.length - 1.3, far = inks.length > 1 ? mh * .16 * o : 0, w = mh * (.9 + 1.25 * o); dab(xh, paint[k], X + Math.cos(a) * far, cy + Math.sin(a) * far, w, w, .8 * Math.sin(Math.min(1, l * 3.2) * Math.PI / 2) * (1 - l)); });
         const g = riteSeg(tb, -60, 300); if (g < 1) dab(xf, white, X, cy, mh * (1.5 + .8 * g), mh * (1.7 + .8 * g), .42 * Math.sin(Math.min(1, g * 4) * Math.PI / 2) * (1 - g));
         for (let i = 0; i < 26; i += 1) { const l = riteSeg(tb, riteRnd(i) * 160, 420 + riteRnd(i + 1) * 340); if (l <= 0 || l >= 1) continue; const a = riteRnd(i + 13) * RITE_TAU, o = riteOut(l), d = mh * (.28 + .5 * riteRnd(i + 6) * o + .12 * o), r = mh * (.012 + .022 * riteRnd(i + 2)), px = X + Math.cos(a) * d, py = cy + Math.sin(a) * d * 1.05 - l * mh * .07; dab(xf, paint[i % inks.length], px, py, r * 2.6, r * 2.6, .85 * (1 - l)); if (i % 2) dab(xf, white, px, py, r, r, 1 - l); }
       }
@@ -276,13 +279,13 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
       live = true; render(0); el.setAttribute('data-ready', '1'); if (jump) { end(); return; }
       const step = (now) => { if (!start) start = now; const t = Math.min(T.end, now - start); render(t); if (t >= T.ready) finish(); if (t < T.end) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
     wait();
-    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); for (const c of [back, front, ...paint, white, ink0]) { c.width = 0; c.height = 0; } };
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); for (const c of [back, front, haze, ...paint, white, ink0]) { c.width = 0; c.height = 0; } };
   }, []);
   const mon = (key, colors) => <div key={key} data-rite="mon" aria-hidden="true"><DyedMonsterImage baseId={baseId} src={src} alt="" masuColors={art(colors)} className="w-full h-full object-contain" draggable={false}/></div>;
   return (
     <div ref={host} data-mh-rite="dye" className="mh-rite" role="dialog" aria-modal="true" aria-label={`${name}の色が変わりました`} onClick={() => { if (done) onClose(); else skip.current(); }}>
       <img data-rite="place" src={RITE_DISC.src} alt="" draggable={false}/><div data-rite="foot"/>
-      <canvas data-rite="back" aria-hidden="true"/><div data-rite="shade"/>
+      <canvas data-rite="haze" aria-hidden="true"/><canvas data-rite="back" aria-hidden="true"/><div data-rite="shade"/>
       {mon('old', before)}<div data-rite="wet">{mon('new', after)}</div>
       <canvas data-rite="front" aria-hidden="true"/>
       <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
