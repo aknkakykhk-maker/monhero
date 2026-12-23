@@ -108,14 +108,14 @@
 - 枝 `claude/monsuc-boutfx-20261223`(PR なし)。技の枝: waza-mi・waza-o・waza-to・waza-ru・waza-ri(どれも取り込み済み)/ 音 `claude/monsuc-bout-se`(4cc264340 まで)/ 画面 `claude/success-bout-view-20261223`(592856d18 まで)
 - `56-monsuc-boutfx-moves.jsx` = `MSX_FX_DRAFT_FAMS`・`msxFxTeamsReady`・`msxFxExtOf`(lead・after)・`msxFxDyeSrc` / `-stage.jsx` = `msxFxArena`・`msxFxLoadBlob`・`needTech`・`draw` の `cutOn`
 - `tools/build-asset-manifest.js` = `MONSUC_BOUT_ONLY_RE`(印が切の間は配らない)・`BOUT_SE_RE`(技の音はいつも配らない)
-- 道具 `tools/success/bout-fx/`: `bout-area.js --all --part 1/4`(4つ並べて約20秒)・`--who`(内訳)/ `bout-perf.js old|new --teams Ghost,Suezo --log tools/success/bout-fx/heavy-log.js` / `bout-techs-check.js --show --todo` / `bout-dye-check.js`
+- 道具 `tools/success/bout-fx/`: `bout-area.js --all --part 1/4`(4つ並べて約20秒)・`--who`(内訳)/ `bout-perf.js old|new --match ghost` / `bout-techs-check.js --show --todo` / `bout-dye-check.js`
 - 通し: `tools/success/monsuc-bout-through.js`・`monsuc-bout-life.js`(1つだけで回す)
 
 ### 次の1手
 
 1. `node tools/run-checks.js --changed` を1回(約10分)。a2cf50e29 の形では全体をまだ回していない(その前の 08f59f274 で 484/485・赤1本は染色の検査で、直して通した)。`node tools/masu/rite-press-check.js` も1回
 2. 音のモノリス13技(ヒビキくん4から先端が届く)を取り込む
-3. `origin/main` から新しい枝を切り、`git checkout claude/monsuc-boutfx-20261223 -- .` のあと docs/progress の動画・写真を外して1コミット。`heavy-log.js` は `tools/success/bout-fx/` へ移す。`node tools/ctx.js gate` → `ship "題" --no-merge`(印は切)
+3. `origin/main` から新しい枝を切り、`git checkout claude/monsuc-boutfx-20261223 -- .` のあと docs/progress の動画・写真を外して1コミット。`node tools/ctx.js gate` → `ship "題" --no-merge`(印は切)
 4. ミハリ5へ、450d22480 からの差と検査の結果を送る。イッシンくん4へ先端を知らせる
 5. 窓口へ、iPhone の見比べの手順を送る。いまのデバッグの「重さ比べ」が流すのは見本の試合(もちまる 対 ゴウリキ)だけなので、重い試合を5回続けて見る口が要る(`56-monsuc-boutperf.jsx` の `msxBoutSampleLog`)
 6. メモリの山を減らす。どこに山が来るかは測ってある: 試合を開いて約0.4秒で +130MB、約4秒後に +60MB へ下がる。面を手放す所(`free`)と下書きを手放す所(`put`)は、もうある。見る所は、試合の前に全部の技の絵を作る `load` の `needTech` と、会場の焼き直し
