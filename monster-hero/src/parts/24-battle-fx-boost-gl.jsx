@@ -9,7 +9,8 @@ const BATTLE_FX_BOOST_TEX_EASY = 8 * 1024 * 1024; // これを超えたら、手
 const BATTLE_FX_BOOST_QUADS = 8000;               // 1コマに置ける四角の数。超えた分は描かない
 const BATTLE_FX_BOOST_FLOATS = 11;                // 1頂点 = 場所2・絵の位置2・色の濃さと下を隠す濃さ2・角度で見せる4・色1(4バイト)
 
-const battleFxBoostOn = () => (typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true)
+// 公開の印が入でも、メモリの少ない端末では切(描く面も絵も用意せず、技も数字も今までの演出のまま進む)。デバッグ画面と撮る道具で選んだ時は、どの端末でも見られる
+const battleFxBoostOn = () => (typeof BATTLE_FX_BOOST_PUBLIC_RELEASE !== 'undefined' && BATTLE_FX_BOOST_PUBLIC_RELEASE === true && !(typeof fxLowMemoryDevice === 'function' && fxLowMemoryDevice()))
   || (typeof BATTLE_FX_BOOST_TRIAL !== 'undefined' && BATTLE_FX_BOOST_TRIAL.mode !== '') // デバッグ画面で選んだ端末だけ
   || (typeof window !== 'undefined' && window.__mhBattleFxBoostPreview === true);
 
@@ -172,6 +173,7 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     translate(x, y) { M[4] += M[0] * x + M[2] * y; M[5] += M[1] * x + M[3] * y; },
     rotate(r) { const C = Math.cos(r), S = Math.sin(r), a = M[0], b = M[1], c = M[2], d = M[3]; M[0] = a * C + c * S; M[1] = b * C + d * S; M[2] = c * C - a * S; M[3] = d * C - b * S; },
     scale(x, y) { M[0] *= x; M[1] *= x; M[2] *= y; M[3] *= y; },
+    matrix(p, q, u, v) { const a = M[0], b = M[1], c = M[2], d = M[3]; M[0] = a * p + c * q; M[1] = b * p + d * q; M[2] = a * u + c * v; M[3] = b * u + d * v; }, // CSS の matrix(p,q,u,v) と同じ変形
     // 絵を1枚置く。sp = sprite() か actor() の返し。sx〜sh を渡すと絵の一部だけ。fade = 上のふちの濃さの割合(下から当たる光)
     draw(sp, x, y, w, h, sx = 0, sy = 0, sw = sp ? sp.w : 0, sh = sp ? sp.h : 0, fade = 1) {
       const al = Math.min(1, api.alpha) * api.gain;
@@ -280,6 +282,8 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     },
     actorOf: (key) => { const a = actors.get(key); return a ? a.sp : null; },
     dropActor(key) { const a = actors.get(key); if (!a) return; actors.delete(key); if (!dead) gl.deleteTexture(a.sp.set.tex); a.sp.set.tex = null; },
+    dropFoes() { for (const k of [...actors.keys()]) if (k === 'enemy' || k.startsWith('boss:')) api.dropActor(k); },
+    warmed: new Set(), // 1回使って慣らし終えた組(面を使い回すあいだは、もうやらない)
     // 握っているバイト数の目安(24-crash-watch の足あと用)
     // いまの手札と敵に要らない組を、合計が limit を超えている間だけ、古い順に手放す
     trim(keep, limit) { let total = 0; for (const s of sets.values()) total += s.bytes; for (const [k, s] of [...sets].sort((a, b) => a[1].used - b[1].used)) { if (total <= limit) break; if (keep.has(k)) continue; total -= s.bytes; api.dropSet(k); } },
@@ -302,7 +306,7 @@ const battleFxBoostTint = (hex, mix = 1) => {
 
 // 戦いの画面に1つだけの入れ物。画面の部品が open(canvas) で作り、画面を出るときに close() で手放す
 const BATTLE_FX_BOOST = (() => {
-  let r = null, broken = false, run = 0;
+  let r = null, broken = false, run = 0, canvas = null, parked = 0;
   const quality = battleFxBoostQuality(); // 弱へ下げたら、アプリを開いているあいだは弱のまま(保存はしない)
   const loading = new Map();
   const reduced = () => { try { return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -322,10 +326,27 @@ const BATTLE_FX_BOOST = (() => {
       if (!r) broken = true;
       return r;
     },
+    // 戦いの画面へ入る: canvas を host の before の手前に置いて返す。預かっている面があれば、作り直さずに使う
+    enter(host, before) {
+      clearTimeout(parked); parked = 0;
+      if (!api.renderer || !canvas || !battleFxBoostOn()) {
+        canvas = document.createElement('canvas'); canvas.className = 'absolute left-0 top-0 h-full w-full'; canvas.style.visibility = 'hidden'; canvas.style.display = 'none';
+        if (!api.open(canvas)) { canvas = null; return null; }
+      }
+      host.insertBefore(canvas, before);
+      return canvas;
+    },
+    // 戦いの画面を出る: WAVE の替わり目はすぐ戻ってくるので、12秒だけ預かる(毎回 捨てて作り直すと、替わり目のたびに 0.1秒以上止まる)。戻らなければ手放す
+    //   敵の絵は次の WAVE で変わるので、ここで手放す(預かるたびに増えないように)
+    leave(drop) {
+      if (canvas) canvas.remove();
+      if (r && !r.dead) r.dropFoes();
+      clearTimeout(parked); parked = setTimeout(() => { if (drop) drop(); api.close(); }, 12000);
+    },
     // 映像を流す間は、当たりに使わない組の絵を手放す(手札が配られた時に読み直す)
     slimmed: false, // 手放した後、まだ読み直していない
     slim(keep) { if (api.renderer) { api.renderer.trim(new Set(keep), 0); api.slimmed = true; } },
-    close() { run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
+    close() { clearTimeout(parked); parked = 0; run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
     // 組の絵を読む。読めたら true。戦いを出たあとに届いた絵は捨てる
     load(name, src, sprites, mesh = null, size = null) {
       if (!api.renderer) return Promise.resolve(false);

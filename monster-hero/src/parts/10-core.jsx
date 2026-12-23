@@ -405,6 +405,11 @@ const BATTLE_SCREEN_STYLE_LABELS = Object.freeze([
 // 見た目だけに効き、戦闘の計算・進行・ランキングには触れない。保存は新しいキー1つに項目をまとめる。
 // ★読むときは必ず normalizeBattleFxSettings を通す。項目を足しても、足す前に保存した人は既定値で補われる
 const BATTLE_FX_SETTINGS_KEY = 'mh_battle_fx_v1';
+// メモリの少ない端末か。ブラウザが教える大きさ(GB・Android の Chrome など。丸めた値)が 4 以下なら真。メモリを多く使う新しい演出を、落ちないように今までの演出のままにする時に見る
+//   ★教えてくれない端末(iPhone など)・数字が読めない時は偽(新しい演出のまま)。保存はしない・設定も書き換えない
+//   「画面の軽さ」を豪華・標準にしていても効く(自分で選んだのか初めのままなのかは、保存の形では見分けられないため)。軽め・最軽量は、もともと新しい演出を使わない
+const FX_LOW_MEMORY_GB = 4;
+const fxLowMemoryDevice = () => { try { const gb = typeof navigator !== 'undefined' ? navigator.deviceMemory : undefined; return typeof gb === 'number' && Number.isFinite(gb) && gb > 0 && gb <= FX_LOW_MEMORY_GB; } catch (e) { return false; } };
 // 画面の軽さの段階。軽いほど動きと飾りを減らす(見た目だけ。戦闘の計算・進行・ランキングには触れない)
 //   RICH     … 豪華。すべての飾りと演出(いままでの見た目)
 //   STANDARD … 標準。枠・カード・輪の飾りの動き(光の筋・またたき・回転)を止める。飾りの見た目・モンスターの待機・攻撃の演出は残す

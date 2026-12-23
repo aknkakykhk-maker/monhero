@@ -366,18 +366,18 @@ const MSA_CSS = `
 /* 縦は部品どうしのすき間を 8→5px に詰め、手動でも下の道具の段まで1画面に入れる(2026-11-20 API の点検 r3-MA1: 札の字を上げた分) */
 @media (orientation:portrait){.msa.msa-mv{gap:5px}}
 /* 2026-11-20 再点検 バ-24・32・35・44: 縦 390×844・PC 1280×800 で下のボタン列が画面の外に出ていた → 場の高さは MonsucArena が画面に残る高さを測って決める(上限 420px・下限 260px。インラインの height) */
-.msa-stage.fill.big .msa-f,.msa-stage.fill.big .msa-dmgwrap{width:var(--msa-fw);margin-left:calc(var(--msa-fw) / -2);height:var(--msa-fh);bottom:25%}
+.msa-stage.fill.big .msa-f,.msa-stage.fill.big .msa-dmgwrap{width:var(--msa-fw);margin-left:calc(var(--msa-fw) / -2);height:var(--msa-fh);bottom:var(--msa-gb,25%)}
 .msa-stage.fill.big .msa-f img.msa-img{max-width:var(--msa-fw);max-height:calc(var(--msa-fh) - 10px)}
 /* 並んで立つ場面の大きさ(r1119-074): 1体ずつの見た目の大きさで描く(MsaFighter が --msa-iw/ih/ib/ix を決める・16-monster-stage-size.jsx) */
 .msa-stage.big .msa-f[data-msa-sz] img.msa-img{width:var(--msa-iw);height:var(--msa-ih);max-width:none;max-height:none;margin-bottom:var(--msa-ib);position:relative;left:var(--msa-ix);object-fit:fill;flex:none}
 .msa-stage.fill.big .msa-f .msa-shadow{width:calc(var(--msa-fw) * .56);margin-left:calc(var(--msa-fw) * -.28)}
-.msa-stage.big .msa-floor{bottom:25%}
-.msa-stage.big .msa-spot{bottom:calc(25% - 7px)}
-.msa-stage.big .msa-aim{bottom:calc(25% + 28px)}
+.msa-stage.big .msa-floor{bottom:var(--msa-gb,25%)}
+.msa-stage.big .msa-spot{bottom:calc(var(--msa-gb,25%) - 7px)}
+.msa-stage.big .msa-aim{bottom:calc(var(--msa-gb,25%) + 28px)}
 /* 大きな場では、ダメージの数字を場の上端(体力の棒)にかからない高さへ下げる(r1115-157 ミハリの気づき) */
 .msa-stage.big .msa-dmg{top:24%}
-.msa-stage.big .msa-hx{bottom:calc(25% + var(--msa-fh,170px) * .5);transform:scale(1.15)}
-.msa-stage.big .msa-tr{bottom:calc(25% + var(--msa-fh,170px) * .5)}
+.msa-stage.big .msa-hx{bottom:calc(var(--msa-gb,25%) + var(--msa-fh,170px) * .5);transform:scale(1.15)}
+.msa-stage.big .msa-tr{bottom:calc(var(--msa-gb,25%) + var(--msa-fh,170px) * .5)}
 .msa-topline{flex-wrap:wrap;row-gap:2px}
 .msa-topline b.msc-ttl{flex:0 1 auto;font-size:13px;padding:2px 12px} /* バ-42: 見出しは組み合わせ表・受付と同じ形 */
 .msa-topline .msc-buff{font-style:normal;font-size:10.5px}
@@ -1260,7 +1260,7 @@ const msaFxOf = (log, e, reduce, sf = 1) => {
   const f = Number(sf) || 1;
   // カットイン(ランク4・5)は構えの前。pre はカットイン+構えの長さ
   const cut = msaCutMs(rank, f, reduce);
-  const pre = cut + (big ? Math.round(MSA_WIND_BIG_MS * f) : f <= 0.35 ? 0 : Math.round(MSA_WIND_MS * f));
+  const pre = cut + (big ? Math.round(MSA_WIND_BIG_MS * f) : f <= 0.35 ? 0 : Math.round(MSA_WIND_MS * f)) + (f <= MSA_FAST_F ? 0 : Math.round(msxFxLeadOf(e) * f)); // msxFxLeadOf = 新しい演出の、溜めの長い大技だけ
   return { pre, stop, fin, big, rank, cut };
 };
 // ダメージの数字の大きさ(1〜4)。威力 = 相手のはじめの体力に対する割合。会心・大技・とどめはいちばん大きく
@@ -1285,7 +1285,7 @@ const msaStepMs = (e, team, reduce, log, sf = 1, motionKindOf = msaMotionKind) =
     const f = Number(sf) || 1; const m = (team && team.members && team.members[e.i]) || {}; const fx = msaFxOf(log, e, reduce, f); const mm = msaMotionMs(motionKindOf(m.species, msaTechInfo(log, e)));
     // ×4(早送り): 技の動きの終わりを待たず、当たって数字が見えたらすぐ次へ(main の 1.3倍以内。窓口 2026-11-13)
     const real = f <= MSA_FAST_F ? fx.pre + mm.hit + (e.hit ? 90 : 60) + (fx.fin ? 150 : 0)
-      : fx.pre + Math.max((mm.ms + 300) * Math.max(f, 0.6), mm.hit + (e.hit ? MSA_AFTER_HIT : MSA_AFTER_MISS) * f) + fx.stop + (fx.fin ? 450 * f : 0);
+      : fx.pre + Math.max((mm.ms + 300) * Math.max(f, 0.6), mm.hit + (e.hit ? MSA_AFTER_HIT : MSA_AFTER_MISS) * f) + fx.stop + (fx.fin ? 450 * f : 0) + msxFxAfterOf(e) * f; // msxFxAfterOf = 新しい演出の、余韻の長い大技だけ
     return real / f;
   }
   if (e.ev === 'charge' && e.why === 'sulk') return 1700; // 意味不明な行動の番は読める長さ見せる
@@ -1546,7 +1546,7 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
 }
 
 // 1行ぶんの効果音。pos が前へ進んだときだけ鳴らす(見返しで戻した・止めているときは鳴らさない)
-function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotionKind, pauseSkillSe = false) {
+function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotionKind, pauseSkillSe = false, boutSe = false) {
   const lastRef = useRef(-1);
   const timers = useRef([]);
   useEffect(() => () => { timers.current.forEach(clearTimeout); timers.current = []; }, []);
@@ -1554,6 +1554,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
     const prev = lastRef.current; lastRef.current = pos;
     if (!on || pos <= prev) return;
     const e = log[pos]; if (!e) return;
+    if (boutSe && typeof MonsucBoutSe !== 'undefined' && MonsucBoutSe.takes(e)) return;   // 新しい試合の演出が描いている間は、その音(56-monsuc-bout-se.jsx)だけ
     const later = (ms, k) => { if (ms <= 0) { msaSe(k); return; } timers.current.push(setTimeout(() => msaSe(k), ms)); };
     // 一新(56-monsuc-btfx.jsx)が出ているときは、技の構え・当たり・ガード・KO を録音の音にする(はずれ・会心の決めの音・ほかの行は今のまま)
     const rnw = typeof msbActive === 'function' && typeof msbRowSe === 'function' && msbActive(reduce);
@@ -1612,7 +1613,7 @@ function useMsaSfx(log, pos, teams, reduce, on, sf = 1, motionKindOf = msaMotion
 // ---- 場の中のライフ・ガッツの棒(2026-11-13 社長「片側が攻撃してから相手がすぐ動き出すから、もう少しなんかほしい。ライフ、ガッツの変動演出とか」) ----
 //   減るとき: 減った分が淡く残り、少し遅れて追いかけて縮む(二段)。数字はカウントダウン。大きく減ると棒が揺れる。残りが少ないと赤く点滅
 //   増えるとき: 光って伸びる。delay … 変わり始めるまで(当たる瞬間)/sf … 見せる速さ(×2 なら 0.55。遅れも縮める)
-function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false }) {
+function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false, every = 0 }) { // every … 数字を書きかえる間(ms)。0 = 毎コマ
   const v = Math.max(0, Number(value) || 0); const mx = Math.max(1, Number(max) || 1);
   const [shown, setShown] = useState(v); const [lag, setLag] = useState(v); const [num, setNum] = useState(v);
   const [fx, setFx] = useState(''); const [fk, setFk] = useState(0);
@@ -1628,8 +1629,8 @@ function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false }) {
       else { setLag(to); setFx('gain'); }
       setFk((x) => x + 1);
       const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now()); const dur = Math.max(150, Math.round(600 * sf));
-      const tick = (t) => { const p = Math.min(1, (t - t0) / dur); setNum(Math.round(from + (to - from) * p)); if (p < 1) raf = requestAnimationFrame(tick); };
-      raf = requestAnimationFrame(tick);
+      const tick = (t) => { const p = Math.min(1, (t - t0) / dur); setNum(Math.round(from + (to - from) * p)); if (p < 1) again(); };
+      const again = () => { if (every) timers.push(setTimeout(() => tick(typeof performance !== 'undefined' ? performance.now() : Date.now()), every)); else raf = requestAnimationFrame(tick); }; again();
     }, Math.max(0, Math.round(delay))));
     return () => { timers.forEach(clearTimeout); if (raf) cancelAnimationFrame(raf); setShown(to); setLag(to); setNum(to); };
   }, [v]);
@@ -1738,7 +1739,7 @@ const msaCamFrames = (pts, total) => {
 //   sound … 効果音を鳴らすか(止めて見返しているときなどは false)
 //   introTitle … 試合の入りの題字(無ければ「試合開始」) / speedF … 見せる速さ(1行の長さに掛ける。×2 は 0.55)
 // fill … 親の高さいっぱいに広げる(助手マスモン対戦 β の観戦・2026-11-13 段2「場を画面いっぱいに」)/ lite … 演出を少なめ(端末の動きを減らす設定と同じ扱い)
-function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null, endSub = '', sound = true, pauseSkillSe = false, introTitle = '', speedF = 1, fill = false, lite = false, wide = false, liveGuts = null, motionKindOf = msaMotionKind, onEndGo = null, roundMax = 0 }) {
+function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null, endSub = '', sound = true, pauseSkillSe = false, introTitle = '', speedF = 1, fill = false, lite = false, wide = false, liveGuts = null, motionKindOf = msaMotionKind, onEndGo = null, roundMax = 0, bout = '' }) {
   const reduce = useMemo(() => !!lite || msaReduce(), [lite]);
   const [stageW, setStageW] = useState(340);
   const [stageH, setStageH] = useState(300);
@@ -1746,10 +1747,11 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
   //   間合い4段の幅を絵の幅に合わせて取り直す(零でも2体の顔と体が見分けられる)
   // 2026-11-19 r1119-008: 絵の幅は距離ごとに場の幅の割合(MSA_FIG_W)。以前は場の幅の51%まで1つの大きさで、2体で場の8〜9割を占めていた。
   //   低い場(横・小さい横)で零の絵が上の帯にかかるときだけ、4段とも同じ割合で小さくする(距離による大きさの比は保つ)
-  const figK = Math.min(1, (Math.max(60, Math.min(stageH * 0.5, stageH * 0.75 - 72)) * 0.82) / Math.max(1, stageW * MSA_FIG_W[0]));
+  const figK = Math.min(1, (Math.max(60, Math.min(stageH * 0.5, stageH * (bout ? MSX_BOUT_GROUND : 0.75) - 72)) * 0.82) / Math.max(1, stageW * MSA_FIG_W[0]));
   const fwOfD = (d) => Math.max(24, Math.round(stageW * MSA_FIG_W[Math.max(0, Math.min(3, Number.isFinite(d) ? d : 1))] * figK));
   const stageRef = useRef(null);
   const camRef = useRef(null);
+  const [boutLive, setBoutLive] = useState(null); // null = 準備中 / true = 新しい演出が描いている / false = 使えない(今までの画面)
   useEffect(() => {
     const el = stageRef.current; if (!el) return undefined;
     const fit = () => { setStageW(el.clientWidth || 340); setStageH(el.clientHeight || 300); };
@@ -1757,12 +1759,12 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }
     const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect();
   }, []);
-  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf, pauseSkillSe || ended);
+  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf, pauseSkillSe || ended, bout && !reduce && msxFxTeamsReady(teams) && !!msxFxStageOpt() && boutLive !== false);   // 作り込みの終わっていない子が出る試合は、今の音のまま
   const endSaid = useRef(false);
   useEffect(() => {
     if (!ended || endSaid.current) return;
     endSaid.current = true;
-    if (sound) msaSe(win === 'A' ? 'winSolo' : 'loseSolo');
+    if (sound && !(boutLive === true && win === 'A')) msaSe(win === 'A' ? 'winSolo' : 'loseSolo');
   }, [ended]);
   // 大技のため: ため終わるまで技の動きを出さない(pos ごとに数え直す)
   const [preAt, setPreAt] = useState(-1);
@@ -1857,10 +1859,10 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     const hwPx = fwPx2 / 2 + MSA_SAFE;
     const spanPx = Math.abs(sx('B') - sx('A')) * w + hwPx * 2;
     let sCap = spanPx > 0 ? w / spanPx : 1;
-    if (wide && stageH > 0) { const topF = 0.75 - bigFh / stageH; if (topF < 0.7) sCap = Math.min(sCap, 0.78 / Math.max(0.2, 0.78 - topF)); }
+    if (wide && stageH > 0) { const topF = (bout ? MSX_BOUT_GROUND : 0.75) - bigFh / stageH; if (topF < 0.7) sCap = Math.min(sCap, 0.78 / Math.max(0.2, 0.78 - topF)); }
     // 大きな場(r1119-008): 技の演出では使った子に寄る(参考の対戦動画の見せ方)。絵が小さいので2体を画面に入れる上限はかけず、
     //   寄せた先の子(絵の半分+安全域)と頭の上(上の topF)だけが場に収まるようにする
-    if (wide) { let tCap = 1.6; if (stageH > 0) { const topF = 0.75 - bigFh / stageH; if (topF < 0.7) tCap = Math.min(tCap, 0.78 / Math.max(0.2, 0.78 - topF)); } sCap = Math.max(1, tCap); }
+    if (wide) { let tCap = 1.6; if (stageH > 0) { const topF = (bout ? MSX_BOUT_GROUND : 0.75) - bigFh / stageH; if (topF < 0.7) tCap = Math.min(tCap, 0.78 / Math.max(0.2, 0.78 - topF)); } sCap = Math.max(1, tCap); }
     else sCap = Math.max(0.85, Math.min(1.6, sCap));
     const cap = (v) => Math.min(v, sCap);
     const extAt = (x) => (wide ? { l: hwPx, r: hwPx } : { l: (x - Math.min(sx('A'), sx('B'))) * w + hwPx, r: (Math.max(sx('A'), sx('B')) - x) * w + hwPx });
@@ -1893,6 +1895,9 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     return () => { try { if (a) a.cancel(); } catch (_) {} };
   }, [pos, ended]);
   const regen = useMemo(() => msaRegenOf(log, frames), [log, frames]);
+  // 始まりの幕のあいだは、下の実況を隠す。目印は CSS の :has で見ると幕が消えた後も残ることがあったので、クラスで渡す
+  const introOn = pos === 0 && !!log[0] && log[0].ev === 'start' && !reduce && !ended && (Number(speedF) || 1) > MSA_FAST_F;
+  useEffect(() => { const el = bout && stageRef.current && stageRef.current.closest('.mbv-main'); if (el) el.classList.toggle('mbv-intro', introOn); }, [bout, introOn]);
   if (!f) return null;
   const spots = MSA_GAP.map((_, d) => { const g = gapOf(d); return [cNow - g / 2, cNow + g / 2]; });
   const hpOf = (side) => (f.hp[side] || [])[f.act[side]];
@@ -1933,24 +1938,30 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     const tags0 = msaGutsTagsOf(log, frames, Math.min(pos, frames.length - 1), sd, regen, hitMs);
     const lv = liveOf(sd); const lvUp = lv != null && f.g && Number.isFinite(Number(f.g[sd])) ? Math.round(lv - Number(f.g[sd])) : 0;
     const tags = lvUp > 0 ? [...tags0, { t: `ガッツ +${lvUp}(回復)`, cls: 'up', delay: 0 }] : tags0; // 自動回復の分
+    const tagEls = tags.map((t, j) => <span key={`${pos}-${j}`} className={`msa-gt ${t.cls}`} data-msa-gtag={t.t} style={{ animationDelay: `${t.delay}ms` }}>{t.t}</span>);
+    const gMax = typeof window !== 'undefined' && window.ASSISTANT_MASMON_BATTLE && window.ASSISTANT_MASMON_BATTLE.GUTS_MAX ? window.ASSISTANT_MASMON_BATTLE.GUTS_MAX : 99;
+    if (bout) return <MsxBoutHud key={sd} side={sd} member={m} hp={hpOf(sd)} maxHp={maxHpOf(sd)} guts={gutsOf(sd)} gutsMax={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce} tags={tagEls} low={e.ev === 'tech' ? (e.side === sd ? 'own' : 'foe') : ''} crit={e.ev === 'tech' && e.hit && e.crit && !reduce ? hitMs : 0}/>;
     return (
       <div key={sd} className={`msa-hud ${sd}`} data-msa-hud={sd}>
         <div className="nm">{m ? m.name : ''}</div>
         <MsaGauge kind="hp" value={hpOf(sd)} max={maxHpOf(sd)} delay={foe ? hitMs : 0} sf={sf} reduce={reduce}/>
-        <MsaGauge kind="gt" value={gutsOf(sd)} max={typeof window !== 'undefined' && window.ASSISTANT_MASMON_BATTLE && window.ASSISTANT_MASMON_BATTLE.GUTS_MAX ? window.ASSISTANT_MASMON_BATTLE.GUTS_MAX : 99} delay={foe ? hitMs : 0} sf={sf} reduce={reduce}/>
-        <div className="msa-gtags">{tags.map((t, j) => <span key={`${pos}-${j}`} className={`msa-gt ${t.cls}`} data-msa-gtag={t.t} style={{ animationDelay: `${t.delay}ms` }}>{t.t}</span>)}</div>
+        <MsaGauge kind="gt" value={gutsOf(sd)} max={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce}/>
+        <div className="msa-gtags">{tagEls}</div>
       </div>
     );
   };
   const mA = memberOf('A'); const mB = memberOf('B');
+  // 新しい演出(56-monsuc-boutfx-stage.jsx・印 monsucBoutNew)。描き始めたら(boutLive)、場の中(背景・立ち絵・当たり・数字)はそちらが描く
+  const boutFx = bout && !reduce && msxFxTeamsReady(teams) ? msxFxStageOpt() : null; const live = !!boutFx && boutLive === true;
   const beamFx = !reduce && e.ev === 'tech' && motionKindOf === monsucMotionKind && typeof msbBeamOf === 'function' && !!msbBeamOf(e.motionKind); // 口から出す光線(モッチ砲)
   const florielFx = !ended && msbNow && motionKindOf === monsucMotionKind && msaFlorielFx(e.motionKind);
   return (
     <div className={`msa-stage${fill ? ' fill' : ''}${wide ? ' big' : ''}${msbNow ? ' msb-on' : ''}`} ref={stageRef} data-msa-stage data-msa-floriel={florielFx ? e.motionKind : undefined} style={wide ? { '--msa-fw': `${bigFw}px`, '--msa-fh': `${bigFh}px`, '--msa-ab': `${Math.min(150, Math.round(bigFw * 1.15))}px`, '--msa-aw': `${Math.min(130, Math.round(bigFw * 1.05))}px` } : undefined}>
-     <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
+     {boutFx && <MsxBoutStage venue={bout} log={log} frames={frames} pos={Math.min(pos, frames.length - 1)} teams={teams} e={e} fx={fx} hitMs={hitMs} total={Math.round(msaStepMs(e0, teams[e0.side], reduce, log, sf, motionKindOf) * sf)} tier={tier || 1} w={stageW} h={stageH} ended={ended} win={win} light={boutFx.light} shake={boutFx.shake} sound={sound} onLive={setBoutLive}/>}
+     {live ? null : <div className={`msa-shk ${shake && !msbNow ? `shake s${shakeLv}` : ''} ${msbShk}`} key={shake ? `sh-${pos}` : 'st'} style={shake ? { animationDelay: `${hitMs}ms` } : undefined}>
       <div className="msa-cam" ref={camRef} data-msa-cam>
       <div className="msa-pan" style={{ transform: `translateX(${Math.round(panX)}px)` }} data-msa-pan>
-      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}/>
+      <div className="msa-bg" aria-hidden="true" data-msa-bgzoom={wide ? bgZoom.toFixed(2) : undefined} style={{ backgroundImage: venueImg ? `linear-gradient(180deg,rgba(20,16,38,.05),rgba(20,16,38,.5)),url(${venueImg})` : undefined, ...(wide && !bout ? { transform: `scale(${bgZoom.toFixed(3)})` } : null) }}>{bout && !(boutFx && boutLive === null) ? <MsxBoutScene venue={bout} still={reduce} zoom={bgZoom}/> : null}</div>
       {e.ev === 'tech' && !reduce && rkFx.bg && fx.cut > 0 && <MsaRankBg key={`rb-${pos}`} kind={e.kind} at={fx.cut}/>}
       <div className="msa-floor" aria-hidden="true"/>
       {spots.map(([a, b], d) => <React.Fragment key={d}><i className={`msa-spot ${d === f.d ? 'on' : ''}`} style={{ left: `${a * 100}%` }}/><i className={`msa-spot ${d === f.d ? 'on lb' : ''}`} data-n={AMBW_DIST[d]} style={{ left: `${b * 100}%` }}/></React.Fragment>)}
@@ -1973,20 +1984,21 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       {e.ev === 'tech' && fx.fin && !reduce && <i key={`fin-${pos}`} className="msa-fin" aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
       </div>
       </div>
-     </div>
+     </div>}
       {/* ここから上の層(カメラ・揺れの外。字が読めるように動かさない) */}
       {!intro && !ended && ['A', 'B'].map(hud)}
-      {!intro && (() => { const rn = liveGuts && Number.isFinite(Number(liveGuts.r)) && Number(liveGuts.r) > 0 ? Number(liveGuts.r) : (f.r || 0); return <div className="msa-rnd" data-msa-round={rn}><small>ラウンド</small><b>{rn || 1}{roundMax ? <small className="mx">/{roundMax}</small> : null}</b></div>; })()}
+      {!intro && (() => { const rn = liveGuts && Number.isFinite(Number(liveGuts.r)) && Number(liveGuts.r) > 0 ? Number(liveGuts.r) : (f.r || 0); if (bout) return <MsxBoutRound r={rn} max={roundMax}/>; return <div className="msa-rnd" data-msa-round={rn}><small>ラウンド</small><b>{rn || 1}{roundMax ? <small className="mx">/{roundMax}</small> : null}</b></div>; })()}
       {['A', 'B'].map((sd) => (bands[sd].length ? <div key={sd} className={`msa-bands ${sd}`}>{bands[sd].map((b, j) => <span key={`${b.k}-${b.j}`} className={`msa-band ${j ? 'old' : ''}`} data-msa-band={sd}>{b.t}</span>)}</div> : null))}
       {e.ev === 'charge' && e.why === 'sulk' && !intro && !ended && <div key={`sk-${pos}`} className={`msa-sulkstamp ${e.side === 'B' ? 'B' : 'A'}`} data-msa-sulk={e.side}><b>💢 意味不明!</b><small>{e.side === 'A' ? '' : '相手は'}言うことを聞かず、<wbr/>何もしなかった</small><small className="why">忠誠度が100より低いと、<wbr/>ときどき命令を聞きません</small></div>}
-      <div className={`msa-dist ${e.ev === 'tech' && (e.side === 'A' || e.side === 'B') ? `s${e.side}` : ''}`} data-msa-dist>{AMBW_DIST.map((n, d) => <span key={d} className={d === f.d ? 'cur' : ''}>{n}</span>)}</div>
+      {bout ? (!intro && !ended && !live && e.ev !== 'ko' ? <MsxBoutDist d={f.d} x={(xA + xB) / 2}/> : null) : <div className={`msa-dist ${e.ev === 'tech' && (e.side === 'A' || e.side === 'B') ? `s${e.side}` : ''}`} data-msa-dist>{AMBW_DIST.map((n, d) => <span key={d} className={d === f.d ? 'cur' : ''}>{n}</span>)}</div>}
       {e.ev === 'tech' && fx.cut > 0 && <MsaCutin key={`ci-${pos}`} e={e} rank={fx.rank} member={memberOf(e.side, e.i)} ms={fx.cut}/>}
-      {e.ev === 'tech' && <div key={`c-${pos}`} className={`msa-plate ${e.side === 'B' ? 'B' : 'A'} ${e.kind} ${big ? 'big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={fx.rank || 1} style={fx.cut ? { animationDelay: `${fx.cut}ms` } : undefined}>
+      {e.ev === 'tech' && bout ? <MsxBoutPlate key={`c-${pos}`} side={e.side === 'B' ? 'B' : 'A'} kind={e.kind} p={p} guts={e.tech.guts} name={e.name} big={big} rank={fx.rank || 1} at={fx.cut || 0}/> : null}
+      {e.ev === 'tech' && !bout && <div key={`c-${pos}`} className={`msa-plate ${e.side === 'B' ? 'B' : 'A'} ${e.kind} ${big ? 'big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={fx.rank || 1} style={fx.cut ? { animationDelay: `${fx.cut}ms` } : undefined}>
         <div><small>{e.kind === 'pow' ? '🏋️ ちから技' : '📖 かしこさ技'}{p != null ? `・命中 ${p}%` : ''}{e.tech.guts ? `・ガッツ −${e.tech.guts}` : ''}</small>
           <b>{big && e.side === 'B' ? <span className="msa-bigtag">大技</span> : null}{e.name}{big && e.side !== 'B' ? <span className="msa-bigtag">大技</span> : null}</b></div></div>}
-      {e.ev === 'tech' && e.hit && !reduce && !msbNow && rkFx.flash > 0 && <MsaRankFlash key={`rf-${pos}`} kind={e.kind} a={rkFx.flash} delay={hitMs}/>}
-      {e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && !msbNow && <i key={`fl-${pos}`} className={`msa-flash ${e.crit ? 'big' : 'fin'}`} aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
-      {e.ev === 'tech' && e.hit && e.crit && !reduce && <div key={`cc-${pos}`} className="msa-critcut" data-msa-critcut style={{ animationDelay: `${hitMs + fx.stop}ms` }}><b>会心の一撃!</b></div>}
+      {e.ev === 'tech' && e.hit && !reduce && !live && !msbNow && rkFx.flash > 0 && <MsaRankFlash key={`rf-${pos}`} kind={e.kind} a={rkFx.flash} delay={hitMs}/>}
+      {e.ev === 'tech' && e.hit && (e.crit || fx.fin) && !reduce && !live && !msbNow && <i key={`fl-${pos}`} className={`msa-flash ${e.crit ? 'big' : 'fin'}`} aria-hidden="true" style={{ animationDelay: `${hitMs}ms` }}/>}
+      {e.ev === 'tech' && e.hit && e.crit && !reduce && !live && <div key={`cc-${pos}`} className="msa-critcut" data-msa-critcut style={{ animationDelay: `${hitMs + fx.stop}ms` }}><b>会心の一撃!</b></div>}
       {intro && (
         <div className="msa-intro" data-msa-intro aria-hidden="true">
           <div className="ph1">
@@ -2033,7 +2045,8 @@ function MsaDistRow({ side, row, title, note }) {
     </div>
   );
 }
-function MsaMatchView({ className = '', mode = 'watch', attrs = null, head = null, foe = null, stage = null, say = null, why = null, mine = null, controls = null, tools = null, after = null, overlay = null, fit = true, fitMin = 260 }) {
+function MsaMatchView({ bout = false, ...props }) { return bout ? <MsxBoutView {...props}/> : <MsaMatchRows {...props}/>; } // bout = モンサクの新しい画面(56-monsuc-boutview.jsx・印 monsucBoutNew)
+function MsaMatchRows({ className = '', mode = 'watch', attrs = null, head = null, foe = null, stage = null, say = null, why = null, mine = null, controls = null, tools = null, after = null, overlay = null, fit = true, fitMin = 260 }) {
   // 場の高さを、下のボタン列まで1画面に収まる高さにする(2026-11-20 再点検 バ-24・32・35・44)。上限は決めた 420px(r1119-007)・下限 260px。
   //   入れ物の下端(スクロールする箱か画面の下)からはみ出た分だけ場を縮め、余れば 420px まで戻す。横向きの低い画面(2列)は今までどおり CSS
   const wrapRef = useRef(null);
@@ -2075,6 +2088,12 @@ function MsaMatchView({ className = '', mode = 'watch', attrs = null, head = nul
   );
 }
 
+// 当たるまで before、当たったら中身を出す
+function MsxBoutSay({ wait, before, children }) {
+  const [on, setOn] = useState(!(wait > 0));
+  useEffect(() => { if (!(wait > 0)) return undefined; const t = setTimeout(() => setOn(true), wait); return () => clearTimeout(t); }, []);
+  return on ? children : before;
+}
 function MonsucArena({ s, info, engine, input, watch, onEnd }) {
   const reduce = useMemo(() => msaReduce(), []);
   const manual = Boolean(input && engine && typeof engine.createMatch === 'function');
@@ -2090,6 +2109,8 @@ function MonsucArena({ s, info, engine, input, watch, onEnd }) {
   const [endTap, setEndTap] = useState(0); // 決着の「次へ」を押した(待たずに進む。2026-11-20 再点検 バ-46)
   const [judgeOk, setJudgeOk] = useState(false);   // 判定の画面(MsaJudge)を見終えた
   const judgeIdx = useMemo(() => log.findIndex(x => x && x.ev === 'judge' && x.mode === 'three'), [log.length]);
+  const bout = msxBoutOn();                      // 新しい試合の画面(56-monsuc-boutview.jsx・印 monsucBoutNew)
+  const [boutSheet, setBoutSheet] = useState(null); // 新しい画面の、手番の技の一覧(0〜3 か 'all')
   const [paused, setPaused] = useState(false);   // ⏸ 試合を止める(段C 2026-11-14: 助手マスモン対戦と同じ操作)
   const [techSheet, setTechSheet] = useState(null); // 技の札を押して開く、いまの間合いの一覧(見るだけ)
   const [foeSheet, setFoeSheet] = useState(null); // 相手の技の枠を押して開く、その間合いの相手の技の一覧(見るだけ。2026-11-19 段2)
@@ -2218,20 +2239,35 @@ function MonsucArena({ s, info, engine, input, watch, onEnd }) {
       {!manual ? <MsaBgToggle bg={bg} onChange={setBg}/> : null}
     </>
   ), manual ? <>{ctlSw}<MsaBgToggle bg={bg} onChange={setBg}/></> : null];
+  const boutTools = !bout || ended ? null : (() => {
+    const spd = (x) => <button key={x.id} type="button" className={speed === x.id ? 'on' : ''} aria-label={`見せる速さ ${x.label}`} onClick={() => { setSpeed(x.id); }}>{x.label}</button>;
+    const pause = <button type="button" className={paused ? 'on' : ''} data-msc-pause aria-label={paused ? 'つづける' : '一時停止'} onClick={() => { setPaused(v => !v); }}>{paused ? '▶' : 'Ⅱ'}</button>;
+    const bgNow = msaBgNorm(bg); const bgNext = bgNow === 'arena' ? 'stadium' : 'arena';
+    const bgSw = <MsxBoutSwitch kind="bg" label="背景" now={bgNow} aria={`背景を${bgNext === 'arena' ? '闘技場' : 'スタジアム'}にする`} onClick={() => { msaBgWrite(bgNext); setBg(bgNext); }}/>;
+    const autoSw = manual ? <MsxBoutSwitch kind="ctl" label="オート" on={auto} now={auto ? 'auto' : 'manual'} aria={auto ? '手動にする' : 'オートにする'} onClick={() => { const v = auto ? 'manual' : 'auto'; msaCtlRunWrite(s && s.id, v); setCtl(v); }}/> : null;
+    if (manual && !auto) return [<>{pause}{MSA_SPEEDS.slice(0, 2).map(spd)}<button type="button" className="w2" data-msxm-all disabled={!showBar || (mm.pending || {}).kind !== 'act'} onClick={() => setBoutSheet('all')}>技一覧</button>{autoSw}{bgSw}</>];
+    return [<>{pause}{MSA_SPEEDS.map(spd)}</>, <><button type="button" data-msc-hl className={`w2${speed === 'hl' ? ' on' : ''}`} aria-label="見せ場(技・ダウン)だけを見る" onClick={() => { setSpeed(v => (v === 'hl' ? 'x1' : 'hl')); }}>見せ場だけ</button><button type="button" data-msc-skip onClick={skip}>飛ばす</button>{autoSw}{bgSw}</>];
+  })();
   return (
-    <MsaMatchView className="msc-wrap" mode={manual ? (auto ? 'auto' : 'manual') : 'watch'} attrs={{ 'data-msc-match': '', 'data-msa-pos': pos }}
+    <MsaMatchView bout={bout} ended={ended} className="msc-wrap" mode={manual ? (auto ? 'auto' : 'manual') : 'watch'} attrs={{ 'data-msc-match': '', 'data-msa-pos': pos }}
       head={<><b className="msc-ttl">{info.title} {MSC_STARS(info.star)}</b>{info.buffs ? <i className="msc-buff">✨ 特別な1話</i> : null}</>}
       foe={foeOn ? { list: itemsB, rep: msaRepIds(itemsB, null), dist: f.d, guts: f.g.B, lastMove: lastTechOf('B'), hitAt: hitAtB, danger: foeDanger, onOpen: (d) => setFoeSheet(d) } : null}
-      stage={<MsaStage log={log} frames={frames} pos={pos} teams={stageTeams} venueImg={msaVenueBg(info.venue, bg)} ended={ended} win={result ? result.winner : null} introTitle={info.title} speedF={(MSA_SPEEDS.find(x => x.id === speed) || MSA_SPEEDS[0]).f} fill wide liveGuts={liveGuts} pauseSkillSe={paused} motionKindOf={monsucMotionKind} onEndGo={ended ? () => setEndTap(1) : null} roundMax={rLimit} endSub={judgeIdx >= 0 ? `${(log[judgeIdx] || {}).limit || rLimit}ラウンドで決着つかず・判定${won ? '勝ち' : '負け'}` : ''}/>}
-      say={call ? <div key={`call-${call.at}`} className={`msa-call ${call.k}`} data-msa-call={call.k}>🎙 {call.t}</div> : sayNow}
+      stage={<MsaStage log={log} frames={frames} pos={pos} teams={stageTeams} venueImg={msaVenueBg(info.venue, bg)} ended={ended} win={result ? result.winner : null} introTitle={info.title} speedF={(MSA_SPEEDS.find(x => x.id === speed) || MSA_SPEEDS[0]).f} fill wide bout={bout ? msxBoutVenue(info.venue, bg) : ''} liveGuts={liveGuts} pauseSkillSe={paused} motionKindOf={monsucMotionKind} onEndGo={ended ? () => setEndTap(1) : null} roundMax={rLimit} endSub={judgeIdx >= 0 ? `${(log[judgeIdx] || {}).limit || rLimit}ラウンドで決着つかず・判定${won ? '勝ち' : '負け'}` : ''}/>}
+      say={(() => {
+        const now = call ? <div key={`call-${call.at}`} className={`msa-call ${call.k}`} data-msa-call={call.k}>{bout ? '' : '🎙 '}{call.t}</div> : sayNow; const r = log[pos];
+        if (!bout || !r || r.ev !== 'tech' || msaReduce()) return now;
+        // 新しい画面: 当たるまでは技の名前だけ。結果(ダメージ・会心・よけられた・逆転)は当たった時に出す(窓口 12/23)。文の中身は変えない
+        const m = ((stageTeams[r.side] || {}).members || [])[r.i] || {}; const fv = (MSA_SPEEDS.find((x) => x.id === speed) || MSA_SPEEDS[0]).f;
+        return <MsxBoutSay key={`say-${pos}`} wait={msaFxOf(log, r, false, fv).pre + msaMotionMs(monsucMotionKind(m.species, msaTechInfo(log, r))).hit} before={`${nm(r.side, r.i)}の ${r.name}!`}>{now}</MsxBoutSay>;
+      })()}
       mine={cardsOn ? { list: itemsA, rep: msaRepIds(itemsA, null), dist: f.d, guts: f.g.A, lastMove: lastTechOf('A'), hitAt: hitAtA, note: '命中はガッツで上下(▲▼)', onOpen: (d) => setTechSheet(d) } : null}
-      controls={<><div ref={barRef}>{showBar ? <MsxManualBar opt={mm.pending} onPick={pick} onAuto={goAuto} busy={busy} look="c"/> : null}</div>
+      controls={bout ? <MsxBoutBar opt={showBar ? mm.pending : null} onPick={pick} busy={busy} sheet={boutSheet} setSheet={setBoutSheet}/> : <><div ref={barRef}>{showBar ? <MsxManualBar opt={mm.pending} onPick={pick} onAuto={goAuto} busy={busy} look="c"/> : null}</div>
         {manual && !auto && busy && !ended && !showBar ? <div className="msa-wait">{e.side === 'B' ? '相手の番…' : ' '}</div> : null}</>}
-      tools={tools}
+      tools={bout ? boutTools : tools}
       overlay={<>
-        {judgeIdx >= 0 && pos >= judgeIdx && !judgeOk ? <MsaJudge row={log[judgeIdx]} names={{ A: nm('A'), B: nm('B') }} onGo={() => setJudgeOk(true)}/> : null}
-        {foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={`${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`} list={itemsB} d={foeSheet} dist={f.d} rep={msaRepIds(itemsB, null)} hitAt={hitAtB} onClose={() => setFoeSheet(null)}/> : null}
-        {techSheet != null && itemsA && typeof MsaTechSheet === 'function' ? <MsaTechSheet title={`${nm('A')} の${AMBW_DIST[techSheet]}の技`} list={itemsA} d={techSheet} dist={f.d} rep={msaRepIds(itemsA, null)} hitAt={hitAtA} onClose={() => setTechSheet(null)}/> : null}
+        {judgeIdx >= 0 && pos >= judgeIdx && !judgeOk ? <MsaJudge plain={bout} row={log[judgeIdx]} names={{ A: nm('A'), B: nm('B') }} onGo={() => setJudgeOk(true)}/> : null}
+        {foeSheet != null && itemsB && typeof MsaTechSheet === 'function' ? <MsaTechSheet wood={bout} title={`${nm('B')}(相手)の${AMBW_DIST[foeSheet]}の技`} list={itemsB} d={foeSheet} dist={f.d} rep={msaRepIds(itemsB, null)} hitAt={hitAtB} onClose={() => setFoeSheet(null)}/> : null}
+        {techSheet != null && itemsA && typeof MsaTechSheet === 'function' ? <MsaTechSheet wood={bout} title={`${nm('A')} の${AMBW_DIST[techSheet]}の技`} list={itemsA} d={techSheet} dist={f.d} rep={msaRepIds(itemsA, null)} hitAt={hitAtA} onClose={() => setTechSheet(null)}/> : null}
       </>}/>
   );
 }
@@ -2357,7 +2393,7 @@ const MSA_JUDGE_CSS = `
 @media (max-height:440px){.msa-judge{gap:4px;padding-top:6px;padding-bottom:6px}.msa-judge-big{font-size:26px}.msa-judge-sub{font-size:10.5px}.msa-judge-row{min-height:36px;padding:3px 8px}.msa-judge-res{padding:4px}.msa-judge-res b{font-size:16px}.msa-judge-res small{font-size:10.5px;line-height:1.35}.msa-judge-go{min-height:40px}}
 @media (min-width:700px) and (max-height:440px){.msa-judge{padding-left:64px;padding-right:64px}}
 `;
-function MsaJudge({ row, names, onGo }) {
+function MsaJudge({ row, names, onGo, plain = false }) {
   const done = useRef(false);
   const go = () => { if (done.current) return; done.current = true; onGo(); };
   useEffect(() => { msaSe('decide'); const t = setTimeout(go, 9000); return () => clearTimeout(t); }, []);
@@ -2375,7 +2411,7 @@ function MsaJudge({ row, names, onGo }) {
         const lb = MSA_JUDGE_LABEL[r.key] || ['', r.key];
         return (
           <div key={r.key} className="msa-judge-row" data-msa-judge-row={r.key}>
-            <span className="nm">{lb[0]}{lb[1]}</span>
+            <span className="nm">{plain ? '' : lb[0]}{lb[1]}</span>
             <span className={`v ${r.win === 'A' ? 'w' : ''}`}>{fmt(r.key, r.a)}{r.key === 'pct' && row.mxA ? <small>{row.hpA}/{row.mxA}</small> : null}</span>
             <span className={`v ${r.win === 'B' ? 'w' : ''}`}>{fmt(r.key, r.b)}{r.key === 'pct' && row.mxB ? <small>{row.hpB}/{row.mxB}</small> : null}</span>
             <span className={`r ${r.win || ''}`}>{r.win === 'A' ? '自分' : r.win === 'B' ? '相手' : '同じ'}</span>
