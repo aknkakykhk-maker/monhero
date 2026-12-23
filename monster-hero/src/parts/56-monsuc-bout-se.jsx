@@ -7,7 +7,7 @@
 //
 //   MonsucBoutSe.open(['もちき', …]).then(…)   試合を開いた時。出る技の分だけ音を先に読む
 //   const h = MonsucBoutSe.move(q)              1行の始まりに1回。q は sound-times.json の1行と同じ形(行の始まりからの ms・画面の速さを掛けた後の値)
-//       { name, gather, release, hit, multi:[…], sustainEnd, blast, down, stick:[…], cut, res:'hit'|'guard'|'evade', crit, fin, big, body:'rock'|'soft'(とどめで落ちる側の体), marks:{ 瞬間の名前: ms }(作り込んだ技だけ。当たりを 0 とした、画面の速さを掛けた後の ms) }
+//       { name, gather, release, hit, multi:[…], sustainEnd, blast, down, stick:[…], cut, res:'hit'|'guard'|'evade', crit, fin, big, body:'rock'|'soft'(とどめで落ちる側の体), 作り込んだ技はその瞬間の名前も(stance: 170 など) }
 //     h.stop() … 押してとばした・画面を離れた時。鳴っている音と、これから鳴る音を止める
 //   MonsucBoutSe.etc('hop')                     技のほかの音(step-mochi step-rock fight hop land guardSet blow fall charge ko win …。表の etc の名前)
 //   MonsucBoutSe.crowd(true / false)            観客のざわめきを敷く / 止める
@@ -50,13 +50,13 @@ const MonsucBoutSe = (() => {
   // 表の行を、この1手の時刻へ置く
   const lay = (h, q, rows, db) => (rows || []).forEach(([at, name, off, d]) => {
     const hit = num(q.hit), multi = hit == null ? [] : (Array.isArray(q.multi) && q.multi.length ? q.multi : [0]).map((v) => hit + v);
-    // 作り込んだ技の瞬間(marks: { stance: -470, roll: [560, 760], skid: 130, skidEnd: 600 })。当たりを 0 とした ms。列なら何回も、◯◯End があればそこで止める
-    const marks = hit != null && q.marks && typeof q.marks === 'object' ? q.marks : {}, own = [].concat(marks[at] == null ? [] : marks[at]).filter((v) => Number.isFinite(v)).map((v) => hit + v), end = num(marks[`${at}End`]);
+    // 作り込んだ技の瞬間は、1手の行に「名前: 時刻」でそのまま入ってくる(stance: 170, roll1: 1264)。marks: { 名前: 当たりを 0 とした ms } でもよい。◯◯End があれば、そこで音を止める
+    const marks = hit != null && q.marks && typeof q.marks === 'object' ? q.marks : {}, own = [].concat(marks[at] == null ? [] : marks[at]).filter((v) => Number.isFinite(v)).map((v) => hit + v), end = num(marks[`${at}End`]) != null ? hit + marks[`${at}End`] : num(q[`${at}End`]);
     const times = own.length ? own : at === 'multi' ? multi : at === 'mid' ? multi.slice(0, -1) : at === 'last' ? multi.slice(-1)
       : at === 'stick' ? (q.stick || []).filter((_, i) => i === 0 || i === 2)
       : at === 'down' && num(q.down) == null ? (hit == null ? [] : [hit + 800]) : [num(q[at])].filter((v) => v != null);
     times.forEach((t, i) => {
-      const until = own.length ? (end == null ? null : hit + end) : at === 'gather' ? num(q.release) : name.startsWith('cannon-fire') && num(q.sustainEnd) != null ? q.sustainEnd + 60 : null;
+      const until = at === 'gather' ? num(q.release) : name.startsWith('cannon-fire') && num(q.sustainEnd) != null ? q.sustainEnd + 60 : end;
       one(h, named(name, i), t + off, db + d - (at === 'stick' ? 5 * i : 0), until);
     });
   });
