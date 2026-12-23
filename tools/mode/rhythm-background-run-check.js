@@ -302,12 +302,13 @@ const seed = () => {
     await page.waitForFunction(() => !document.querySelector('[data-rhythm-mode-select]') && !document.querySelector('[data-rhythm-demo-home]'), { timeout: 25000 }).catch(() => {});
     const exitMs = Date.now() - exitStartedAt;
     check('押したらすぐHOMEへ抜ける(待たされない)', exitMs < 2000, `${exitMs}ms`);
-    await page.waitForFunction(() => (document.body.innerText || '').includes('モンヒロビート'), { timeout: 15000 }).catch(() => {});
+    // 新しいホームは名前が絵の中にあり、字では出ない。施設の名札(data-home-fac)でも見る
+    await page.waitForFunction(() => !!document.querySelector('[data-home-fac="rhythm"]') || (document.body.innerText || '').includes('モンヒロビート'), { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(1200);
     check('周回中でもそのままHOMEへ戻れる',
       await page.evaluate(() => !document.querySelector('[data-rhythm-demo-home]')
         && !document.querySelector('[data-rhythm-mode-select]')
-        && (document.body.innerText || '').includes('モンヒロビート')),
+        && (!!document.querySelector('[data-home-fac="rhythm"]') || (document.body.innerText || '').includes('モンヒロビート'))),
       await page.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 60)));
     if (QUICK_ANYWHERE) {
       check('どこでも回すときは、HOME へ戻っても周回は続く(左下の帯)', await page.evaluate(() => { const el = document.querySelector('[data-quick-anywhere]'); return !!el && el.getAttribute('data-quick-anywhere') !== 'finished'; }));
