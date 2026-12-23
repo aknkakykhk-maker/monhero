@@ -17,7 +17,7 @@ const val = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const OLD = args.includes('--old'), SHOTS = val('--shots', ''), OUT = path.resolve(SHOTS || path.join(ROOT, 'tools/out/news-board'));
 process.env.SHOT_DSF = val('--dsf', '1');
 const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], minor: [390, 844] };
-// 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない)。3つは新しい所、1つは過去の日
+// 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない。本物に付いている印は、この回だけ外して数をそろえる)。3つは新しい所、1つは過去の日
 const MINOR_TITLES = ['タクティクスバトルの敵の絵が、くっきり見えるようになりました', 'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', 'まとめてダウンロードする量が、約104MB少なくなりました', '図鑑・曲の鑑賞画面・音の動作を軽くしました'];
 const LAST_SEEN = '2026-12-19 23:10', LAST_SEEN_FEW = '2026-12-23 00:30'; // たまった人(34件) / 少ない人(3件)。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
@@ -30,7 +30,7 @@ async function run(tag, port) {
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `news-${tag}`, report, viewport: { width: 390, height: 844 } });
   const p = s.page, errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
-  if (tag === 'minor') await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { if (${JSON.stringify(MINOR_TITLES)}.includes(e.title)) e.minor = true; });` }));
+  if (tag === 'minor') await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { e.minor = ${JSON.stringify(MINOR_TITLES)}.includes(e.title); });` }));
   await p.addInitScript(([old, seen]) => { try {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)
     if (!old) localStorage.setItem('mh_home_refresh_preview_proto', '1');

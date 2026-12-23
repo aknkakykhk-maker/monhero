@@ -51,6 +51,13 @@ const CHANGELOG = [
     unreleasedFlag:'homeRefresh',
   },
   {
+    date: "2026-12-23 14:04", type:'fix', group:'battle', minor:true, status:'new',
+    title:'敵の移動の予告が隠れないように',
+    items:[
+      'タクティクスバトルで、「このあと◯距離へ」の予告が助手の案内の裏に隠れることがありました。案内のすぐ上に出ます。',
+    ],
+  },
+  {
     date: "2026-12-23 11:20", type:'fix', group:'success', status:'new',
     title:'モンヒロサクセスの引退とランキングで、字の並びがそろいました',
     items:[
