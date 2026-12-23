@@ -1451,7 +1451,8 @@ const RHYTHM_MULTI = (() => {
       if (!me || !round) return;
       if (me.res && me.res.startId === round) return;
       me.res = rhythmMultiCleanResult({
-        startId: round, score: result && result.score, maxCombo: result && result.maxCombo,
+        // 部屋の順位と組のランクは、コンボボーナス(SINGULARITY)を抜いた点で比べる(人によって難易度が違うため)
+        startId: round, score: result && rhythmBareScore(result.score, result), maxCombo: result && result.maxCombo,
         cleared: result ? result.cleared !== false : false, quit: quit === true, diffId: opts && opts.diffId,
         fc: result && result.cleared !== false ? (result.allMarvelous ? 3 : result.allExcellent ? 2 : result.fullCombo ? 1 : 0) : 0,
         j: result && result.judgments ? RHYTHM_MULTI_JUDGMENT_IDS.map((id) => result.judgments[id]) : null,
@@ -3043,7 +3044,8 @@ function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badge
               <span data-rhythm-multi-member-name className={`block font-black leading-tight ${tall ? (m.cpu ? 'whitespace-nowrap text-[11px] max-[359px]:text-[9.5px] max-[359px]:tracking-[-0.04em] landscape:text-sm' : `truncate whitespace-nowrap ${[...String(m.name || '')].length + (self ? 1 : 0) > 7 ? 'text-[9px] tracking-[-0.04em]' : [...String(m.name || '')].length + (self ? 1 : 0) > 5 ? 'text-[10px]' : 'text-[11px]'} landscape:text-sm`) : 'truncate text-[10px]'}`}>{m.cpu && !tall && (m.as
                 ? <b data-rhythm-multi-cpu-mark data-rhythm-multi-assist-mark className="mr-0.5 rounded bg-pink-300 px-0.5 text-[8px] font-black text-slate-950">助手</b>
                 : <b data-rhythm-multi-cpu-mark className="mr-0.5 rounded bg-lime-300 px-0.5 text-[8px] font-black text-slate-950">CPU</b>)}{m.name}{self ? '*' : ''}</span>
-              {badge.sub && <small className={`block truncate font-bold leading-tight text-slate-400 ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{badge.sub}</small>}
+              {/* 長い難易度の名前(SINGULARITY)は、細い札でも「…」にせず、字の幅だけを詰めて出す */}
+              {badge.sub && <small className={`block font-bold leading-tight text-slate-400 ${String(badge.sub).length > 8 ? 'whitespace-nowrap' : 'truncate'} ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{String(badge.sub).length > 8 ? <span className="flex justify-center"><span className="origin-center scale-x-[.8] max-[359px]:scale-x-[.62] landscape:scale-x-100">{badge.sub}</span></span> : badge.sub}</small>}
             </span>
           </li>
         );
@@ -3696,7 +3698,7 @@ const RHYTHM_WATCH_NOTE_H = 20;
 const rhythmWatchSettings = () => {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(RHYTHM_SETTINGS_KEY) : null;
-    return normalizeRhythmSettings(raw ? JSON.parse(raw) : null);
+    return normalizeRhythmSettings(raw ? JSON.parse(raw) : rhythmUnsavedSettingsNow());
   } catch (_) { return normalizeRhythmSettings(null); }
 };
 const rhythmWatchUseFlat = () => typeof rhythmBuildCanvasRenderer !== 'function' || typeof rhythmNoteCanvasGeometry !== 'function';
@@ -3764,13 +3766,18 @@ const useRhythmWatchAudio = (trackId, round) => {
     return () => { alive = false; clearInterval(timer); if (handle) handle.stop(); handle = null; RHYTHM_WATCH_AUDIO.set(false); };
   }, [trackId, round]);
 };
-function RhythmWatchLane({ chart, song = null, wide = false, onWaiting = null, onMode = null }) {
+function RhythmWatchLane({ chart, song = null, diffId = '', wide = false, onWaiting = null, onMode = null }) {
   const [flat, setFlat] = React.useState(() => rhythmWatchUseFlat());
   React.useEffect(() => { if (onMode) onMode(!flat); return () => { if (onMode) onMode(false); }; }, [flat]);
   if (flat) return <RhythmWatchLaneFlat chart={chart} />;
-  return <RhythmWatchLaneRoad chart={chart} song={song} wide={wide} onWaiting={onWaiting} onFail={() => setFlat(true)} />;
+  return <RhythmWatchLaneRoad chart={chart} song={song} diffId={diffId} wide={wide} onWaiting={onWaiting} onFail={() => setFlat(true)} />;
 }
-function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFail }) {
+// 観戦でも、SINGULARITY の人の道は同じ動きで見せる。視点を読めない時は、動かない道のまま見せる(観戦では記録を残さないので、止めない)
+const rhythmWatchSingularView = (on) => {
+  if (!on || typeof mhSingularityView !== 'function') return null;
+  try { return mhSingularityView(); } catch (e) { if (e && typeof e.then === 'function') throw e; return null; }
+};
+function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, onWaiting, onFail }) {
   const hostRef = React.useRef(null);
   const noteRef = React.useRef(null);
   const fxRef = React.useRef(null);
@@ -3779,15 +3786,18 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   const judgeRef = React.useRef(null);
   const artRef = React.useRef(null);
   const waitingRef = React.useRef(false);
-  const settings = React.useMemo(() => rhythmWatchSettings(), []);
+  const singularView = rhythmWatchSingularView(diffId === 'SINGULARITY');
+  const settings = React.useMemo(() => singularView ? { ...rhythmWatchSettings(), laneStyle: 'ECLIPSE', stageTheme: 'MOONLIGHT' } : rhythmWatchSettings(), [singularView]);
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
   const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
   // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす
   const moving = skyChart && rhythmEclipseCanMove(settings);
   const viewing = skyChart && rhythmEclipseViewOn(settings);
-  const camera = React.useMemo(() => moving || viewing
-    ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing]);
+  const camera = React.useMemo(() => singularView ? singularView.camera(song?.songId) : moving || viewing
+    ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing, singularView, song?.songId]);
+  const singular = !!camera?.singular;
+  const rigs = useRhythmRigs(singular, hostRef);
   const [skyPlane, setSkyPlane] = React.useState(null);
   // 道・判定ライン・判定の帯・背景・コンボ・判定の文字・ライフは、プレイ画面と同じ部品・同じ CSS。見る側の値(hud)だけ観戦の知らせから入れる
   const hud = React.useMemo(() => rhythmCreateHud(), []);
@@ -4013,7 +4023,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   const light = settings.lightweightMode || settings.effectAmount === 'MINIMAL';
   return (
     <div ref={hostRef} data-rhythm-watch-lane data-rhythm-watch-lane-road data-rhythm-play-area
-      data-rhythm-eclipse={eclipse ? '1' : undefined} data-eclipse-move={moving ? '1' : undefined} data-eclipse-view={camera?.hasView ? '1' : undefined}
+      data-rhythm-eclipse={eclipse ? '1' : undefined} data-eclipse-move={moving ? '1' : undefined} data-eclipse-view={camera?.hasView ? '1' : undefined} data-eclipse-singular={singular ? '1' : undefined}
       data-rhythm-watch-stars={settings.stageTheme === 'STARS' ? '1' : undefined} data-rhythm-lightweight={settings.lightweightMode ? 'true' : 'false'} data-rhythm-effect={settings.effectAmount}
       data-rhythm-judgment-fx={settings.judgmentFx === true && !light ? '1' : undefined} {...rhythmFxAttrs(settings)}
       className="absolute inset-0" style={{ position: 'absolute', overflow: 'hidden', touchAction: 'none', '--rhythm-note-size-scale': settings.noteSize / 100, '--mh-judgment-line-bottom': lineBottom, filter: settings.effectAmount === 'MINIMAL' ? 'saturate(.78)' : settings.effectAmount === 'LOW' ? 'saturate(.92)' : 'none' }}>
@@ -4021,18 +4031,18 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
         {Array.from({ length: RHYTHM_LANE_COUNT }, (_, lane) => <div key={lane} data-rhythm-lane={lane} data-pressed="false" aria-hidden="true" className="relative border-r border-white/20 bg-slate-900/40" style={{ borderBottom: '3px solid transparent', boxSizing: 'border-box' }} />)}
       </div>
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">{Array.from({ length: RHYTHM_LANE_COUNT }, (_, index) => <i key={index} data-rhythm-sublane-boundary="" />)}</div>
-      {rhythmMoonBackdrop(settings) && <RhythmMoonBackdrop />}
+      {rhythmMoonBackdrop(settings) && <RhythmMoonBackdrop looks={singular ? camera.looks : null} />}
       {stageLevel !== 'SIMPLE' && <div data-rhythm-stage={stageLevel} data-stage-tier="0" aria-hidden="true" style={rhythmFxStageStyle(settings)}>{artSrc && <canvas ref={artRef} data-rhythm-stage-art width={artSize} height={artSize} />}</div>}
       {rhythmStageThemeActive(settings) && <RhythmGrandStage settings={settings} />}
-      {skyChart && skyPlane && <RhythmSkyStage plane={skyPlane} still={light} />}
+      {skyChart && skyPlane && rhythmInRig(rigs, 0, <RhythmSkyStage plane={skyPlane} still={light} />)}
       <RhythmHudCombo hud={hud} settings={settings} assistOn={false} comboPosition={RHYTHM_COMBO_POSITIONS.includes(settings.comboPosition) ? settings.comboPosition : 'CENTER'} isLandscape={wide} comboRef={null} comboRingRef={null} />
-      <div ref={bandRef} data-rhythm-judgment-band aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 0, opacity: 0, pointerEvents: 'none', zIndex: 2 }}>
+      {rhythmInRig(rigs, 0, <div ref={bandRef} data-rhythm-judgment-band aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 0, opacity: 0, pointerEvents: 'none', zIndex: 2 }}>
         <i data-rhythm-judgment-core aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 0, background: 'linear-gradient(180deg,rgba(250,232,255,0),rgba(250,232,255,.26),rgba(250,232,255,0))' }} />
         <i data-rhythm-judgment-edge data-edge="top" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '1px', background: 'linear-gradient(90deg,rgba(103,232,249,0),rgba(103,232,249,.55),rgba(103,232,249,0))' }} />
         <i data-rhythm-judgment-edge data-edge="bottom" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '1px', background: 'linear-gradient(90deg,rgba(103,232,249,0),rgba(103,232,249,.55),rgba(103,232,249,0))' }} />
-      </div>
-      <div ref={lineRef} data-rhythm-judgment-line style={{ position: 'absolute', left: 0, right: 0, bottom: 'var(--mh-judgment-line-bottom,12%)', height: '3px', background: 'linear-gradient(90deg,#f0abfc,#cffafe,#f0abfc)', boxShadow: light ? 'none' : settings.effectAmount === 'LOW' ? '0 0 8px #67e8f9' : '0 0 18px #67e8f9,0 0 30px #c084fc' }} />
-      <canvas ref={noteRef} data-rhythm-note-canvas aria-hidden="true" />
+      </div>)}
+      {rhythmInRig(rigs, 1, <div ref={lineRef} data-rhythm-judgment-line style={{ position: 'absolute', left: 0, right: 0, bottom: 'var(--mh-judgment-line-bottom,12%)', height: '3px', background: 'linear-gradient(90deg,#f0abfc,#cffafe,#f0abfc)', boxShadow: light ? 'none' : settings.effectAmount === 'LOW' ? '0 0 8px #67e8f9' : '0 0 18px #67e8f9,0 0 30px #c084fc' }} />)}
+      {rhythmInRig(rigs, 1, <canvas ref={noteRef} data-rhythm-note-canvas aria-hidden="true" />)}
       <div data-rhythm-judgment-display className="pointer-events-none absolute z-10 text-center" style={{ ...rhythmJudgeScaleStyle(settings), bottom: 'calc(var(--mh-judgment-line-bottom,12%) + 38px)' }}>
         <RhythmHudJudgment hud={hud} settings={settings} status="" haloKeys={null} timingDisplay="STANDARD" judgmentTextRef={judgeRef} />
       </div>
@@ -4178,7 +4188,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
         <div className={`flex min-h-0 flex-1 gap-2 px-3 pb-1 ${wide ? 'flex-row' : 'flex-col'}`}>
           <section data-rhythm-watch-detail className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5">
             <div data-rhythm-watch-stage className="relative min-h-[120px] flex-1 overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
-              {chartOf && !lite && <RhythmWatchLane chart={chartOf} song={song} wide={wide} onWaiting={setWaiting} onMode={setRoadMode} />}
+              {chartOf && !lite && <RhythmWatchLane chart={chartOf} song={song} diffId={(v.people.find((x) => x.id === v.focus) || {}).diff || ''} wide={wide} onWaiting={setWaiting} onMode={setRoadMode} />}
               <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1.5 px-1.5 pt-1">
                 {icon(who, 22)}
                 <b className="min-w-0 flex-1 truncate text-[11px] font-black text-cyan-200" style={{ textShadow: '0 1px 3px #000' }}>{who ? `${who.name} さん` : ''}{who && who.diff ? ` ・ ${who.diff}` : ''}</b>
@@ -5063,12 +5073,16 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 選んだ曲は覚えておき、次の曲を選ぶとき(画面を開き直したときも)その曲を選んだ状態・その位置で開く(2026-11-15 r1115-165)
   const setSelSongId = (id) => { setSelSongIdRaw(id); rhythmMultiRememberSong(id); };
   const [selectView, setSelectView] = React.useState(null);
+  // SINGULARITY を初めて選んだ時の一言(ひとりの曲えらびと同じ・RhythmSingularityNotice)
+  const [singularityAsk, setSingularityAsk] = React.useState(false);
   const songById = (songId) => songs.find((song) => song.songId === songId) || null;
   const defaultDiff = difficultyIds.includes('NORMAL') ? 'NORMAL' : difficultyIds[0] || '';
   const me = mine;
   const isHost = !!view && view.hostId === view.selfId;
   const room = view ? view.room : null;
   const myDiffId = me && me.diff ? me.diff : defaultDiff;
+  // SINGULARITY の視点の動きは、選んだ時に先に読んでおく(始まる時に、ほかの人を待たせない)
+  React.useEffect(() => { if (myDiffId === 'SINGULARITY' && typeof mhSingularityLoad === 'function') mhSingularityLoad(true); }, [myDiffId]);
   // 抽選された曲で、自分が遊べる難易度(ソロと同じく、鍵の掛かった難易度は選べない)
   const drawnSong = room && room.songId ? songById(room.songId) : null;
   const drawnDiffs = drawnSong ? difficultiesOf(drawnSong) : [];
@@ -6370,6 +6384,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
       <main data-rhythm-multi data-rhythm-multi-step="ready" className={shell}>
         {/* 部屋主の「すぐ開始」は下の準備完了のボタンへまとめた(2026-11-22 r1119-094・点検 N36「次に押す物が2つ」) */}
         {header('難易度選択', leaveRoom, { timer: room.left })}
+        {singularityAsk && !iAmReady && <RhythmSingularityNotice onClose={() => setSingularityAsk(false)} onPick={() => { setSingularityAsk(false); RHYTHM_MULTI.setDiff('SINGULARITY'); }} />}
         <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} size="tall"
           badgeOf={(m) => (m.readyRound === room.round ? { text: '準備完了', cls: 'bg-emerald-400 text-slate-950', sub: m.diff } : { text: '準備中', cls: 'bg-slate-600 text-white', sub: m.diff })} />
         <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-white/10 bg-slate-950/95 p-2 landscape:min-h-[72px] landscape:shrink landscape:flex-row landscape:items-center landscape:gap-3" style={{ paddingBottom: 'calc(.5rem + var(--mh-sa-bottom))' }}>
@@ -6404,12 +6419,15 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             </div>
           )}
           {/* 難易度のボタン。HELL のある曲は6つ並ぶ(2026-10-13 社長「マルチも通常と同じ仕様にして」)。鍵つきは、ひとりのときと同じく「◯◯で解放」を出す */}
-          <div data-rhythm-multi-difficulties={drawnDiffs.length} className="grid gap-1.5 landscape:flex-1" style={{ gridTemplateColumns: `repeat(${Math.max(1, drawnDiffs.length)},minmax(0,1fr))` }}>
+          <div data-rhythm-multi-difficulties={drawnDiffs.length} className={`grid gap-1.5 landscape:flex-1${drawnDiffs.some((d) => d.id === 'SINGULARITY') ? ' [@media(max-height:340px)]:self-start' : ''}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, drawnDiffs.filter((d) => d.id !== 'SINGULARITY').length)},minmax(0,1fr))` }}>
             {drawnDiffs.map((d) => {
               const open = drawnOpenDiffs.some((x) => x.id === d.id);
               const need = open ? null : rhythmDifficultyUnlockRequirement(d.id, drawnSong ? drawnSong.songId : '');
               const level = drawnSong && drawnSong.difficulties && drawnSong.difficulties[d.id] ? Number(drawnSong.difficulties[d.id].level) || 0 : 0;
               const active = shownDiffId === d.id;
+              // SINGULARITY はほかの札の下に、横いっぱいの1段(ひとりの曲えらびと同じ札)。初めての時は「視点が激しく動く」の一言をはさむ
+              if (d.id === 'SINGULARITY') return <RhythmSingularityPlate key={d.id} attrs={{ 'data-rhythm-multi-difficulty': d.id, 'data-rhythm-multi-difficulty-locked': open ? '0' : '1' }} level={level || '-'} on={active} open={open} disabled={iAmReady} need={need || ''}
+                onPick={() => { if (rhythmSingularityNoticeNeeded()) setSingularityAsk(true); else RHYTHM_MULTI.setDiff(d.id); }} />;
               return (
                 <button key={d.id} type="button" data-rhythm-multi-difficulty={d.id} data-rhythm-multi-difficulty-locked={open ? '0' : '1'} disabled={!open || iAmReady} onClick={() => RHYTHM_MULTI.setDiff(d.id)} title={need ? `${need}をクリアすると挑めます` : undefined}
                   className={`flex min-h-[52px] flex-col items-center justify-center rounded-full border-2 text-[9px] font-black disabled:opacity-40 ${active ? 'border-fuchsia-300 bg-fuchsia-600 text-white' : 'border-white/20 bg-slate-800 text-slate-200'}`}>
