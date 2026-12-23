@@ -132,7 +132,8 @@ const HOME_REFRESH_PUBLIC_RELEASE = false;
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
-  homeRefresh: HOME_REFRESH_PUBLIC_RELEASE, // 新しいホームと各入口(2026-12-22 ホーム刷新)
+  // 新しいホームと各入口(2026-12-22 ホーム刷新)。try で包むのは、この表だけを切り出して読む検査のため
+  get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがある(try で包む。typeof だけでは止まる)。その時は前の部品の印 RHYTHM_DUNGEON_NOTICE_RELEASE(10-core)で決める
   get rhythmDungeon() { try { if (typeof rhythmDungeonOpen === 'function') return rhythmDungeonOpen(); } catch (_) { /* まだ読めない */ } return RHYTHM_DUNGEON_NOTICE_RELEASE; },
