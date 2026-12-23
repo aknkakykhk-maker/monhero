@@ -167,6 +167,10 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
  .mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant .mh-home-peer-mark{top:82px;left:7px;width:34px;height:34px;font-size:15px}
  .mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{left:calc(100% - var(--mh-sa-right,0px) - 140px)!important;top:calc((100% - 50px - var(--hr-row) + 48px)/2)!important;transform:translate(-50%,-50%) scale(.86)!important}
 }
+/* 幅の狭い横(667×375・切り欠きのある 812×375 など): 1番長い台詞でも入口を押し下げないよう、「?」を小さくして字を右端まで使う */
+@container(min-aspect-ratio:1.2) and (min-height:351px) and (max-height:600px) and (max-width:820px){.mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant [data-bubble-text]{margin-right:-20px;text-wrap:wrap!important}.mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant [data-bubble-help-q]{width:24px;height:24px;font-size:12px}}
+/* もっと狭い横(667×375): 敵を少し縮めて右へ寄せ、その分だけ吹き出しを広げる */
+@container(min-aspect-ratio:1.2) and (min-height:351px) and (max-height:600px) and (max-width:700px){.mh-home-refresh:has(>[data-home-raid-jack-wrap]) .mh-hr-news:has(>.mh-home-band)>.mh-home-assistant{max-width:calc(100cqw - var(--mh-sa-left,0px) - var(--mh-sa-right,0px) - var(--hr-band) - 218px)}.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{left:calc(100% - var(--mh-sa-right,0px) - 126px)!important;transform:translate(-50%,-50%) scale(.72)!important}}
 /* 高さ351〜370の横(740×360 など): 共有HPの字がサクセスの札に隠れないよう、敵を少し縮める */
 @container(min-aspect-ratio:1.2) and (min-height:351px) and (max-height:370px){.mh-home-refresh [data-home-raid-jack-wrap],.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{transform:translate(-50%,-50%) scale(.76)!important}}
 @container(min-aspect-ratio:1.2) and (max-height:350px){
