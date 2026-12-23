@@ -68,7 +68,7 @@ def build(bout):
     for i, s in enumerate(S): s[1] = (S[i + 1][0] if i + 1 < len(S) else end) - s[0]
     S[-1][4]['fadeout'] = .5
     th = 'wt/beat/monster-hero/audio/bgm-monster-hero-theme.mp3'; q = v0(3, 3.2); t4 = v0(4)
-    A = [dict(src=th, ss=HEAD, len=q, at=0, fout=.05), dict(src='rev.wav', len=1.3, at=q - 1.3, gain=-5), dict(src='se-ms-big-boom.mp3', len=2.2, at=t4, gain=-9, fout=.5), dict(src=th, ss=song(t4) - .008, len=152.76 - song(t4), at=t4 - .008, fin=.008),
+    A = [dict(src=th, ss=HEAD, len=q, at=0, fout=.05), dict(src='rev.wav', len=1.3, at=q - 1.3, gain=-5), dict(src='se-ms-big-boom.mp3', ss=.03, len=2.2, at=t4 - .01, gain=-3, fout=.5), dict(src=th, ss=song(t4) - .008, len=152.76 - song(t4), at=t4 - .008, fin=.008),
          dict(src='mhw-taps.wav', ss=song(m0) - 137.5, len=152.4 - song(m0), at=m0, fin=.3, gain=-5), dict(src='rev.wav', len=1.3, at=m1 - 1.3, gain=-7),
          dict(src='kk.wav', len=min(45.9, end - T0), at=T0, fout=5.0, gain=1.0), dict(src='sgw-taps.wav', ss=sg(g0) + 176 - 185.0, len=g1 - g0, at=g0, fin=.02, fout=.1, gain=-3)]
     for at, f, g in [(T0, 'se-ms-big-boom', -10)] + [(k(111, b), 'se-bt-card-play', -9) for b in (0, 2, 4, 5, 6, 7)] + [(k(111, 8), 'se-pk-cut', -6), (k(111, 9), 'se-pk-cut', -4), (k(111, 10), 'se-pk-kira-open', -7), (k(114), 'se-ms-slash-l', -6), (g0, 'se-ms-big-boom', -8), (g1, 'se-ms-big-boom', -7)]: A.append(dict(src=f + '.mp3', len=2.2, at=at, gain=g, fout=.3))
