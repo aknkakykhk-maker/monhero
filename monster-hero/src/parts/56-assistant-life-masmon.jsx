@@ -326,6 +326,7 @@ const ASSISTANT_MASMON_DYE_PARTS = Object.freeze({
   Orihime: [['髪・耳', '', 22], ['しっぽ・羽衣', 'wide white', 45], ['上の着物', '', 8], ['外の羽織', 'dark', 23], ['手袋・靴下', '', 11]],
   // フロリエルは変身後の7部位(r1219-003)。広さは変身後のマスクから数えた
   Floriel: [['髪', '', 21], ['翼・耳', 'white', 34], ['長い裾', '', 13], ['ドレスの表地', 'white', 5], ['ピンクの花びら', '', 3], ['花束の包み紙', 'white', 1], ['腰と靴のリボン', '', 3]],
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? DYE_V2_PARTS : {}), // 染色の大型アップデートの部位(15-dye-v2.jsx)
 });
 // ❷ 部位ごとの決まり: assistantMasmonPartRule(下の ASSISTANT_MASMON_DYE_PARTS の印から)
 //   face=顔・肌・目まわり → 染めない / white=白い部位 → 60%まで・暗い版と黒は使わない(灰色ににごる)
@@ -2040,7 +2041,8 @@ function AssistantMasmonRoomPet({ id, h, life }) {
   const petMonH = t ? assistantMasmonMon(t.monster) : null;
   const petColorsH = t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean) ? t.dye.colors : null;
   const petPx = Math.max(16, Math.round(size * Math.min(2, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
-  const petBakeKey = petColorsH && petMonH && plan ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
+  const doorDone = useRfLifeDoorDone();
+  const petBakeKey = petColorsH && petMonH && plan && doorDone ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
   const [petBakedUrl, setPetBakedUrl] = React.useState(null);
   React.useEffect(() => {
     if (!petBakeKey) return undefined;

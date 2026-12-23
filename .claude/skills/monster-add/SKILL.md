@@ -230,6 +230,9 @@ node tools/image/monster-image-quality-check.js
 - 正解見本と画素単位で比べる検査を1本足す(`tools/image/<id>-dye-mask-check.js`。
   ミーア・永輝・モッチー・プラント・ウンディーネ・ヤオビクニに前例がある)
 
+> **濃さ100%では、どの部位も選んだ色がいちばん濃く出るようにする**(2026-12-22 社長)。マスクや `sat` で薄めない。薄くしたい人はつまみで下げる。
+> 影や模様が消える部位は `shade` で残す。`node tools/image/dye-density-check.js` が見張る
+
 ## 5. 攻撃モーションと、特性・固有技の実効果
 
 **表示テキストを足しただけでは何も起きない。** `trait` / `unique.effectDesc` は説明文であって、

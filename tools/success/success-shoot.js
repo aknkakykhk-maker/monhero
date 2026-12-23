@@ -273,7 +273,7 @@ const makeRun = async (kind) => {
             if (st === 'stats') return click(/^📊/);
             if (st.startsWith('ptsup:')) { const [k, n] = st.slice(6).split('x'); const b = document.querySelector(`[data-msx-pts-row="${k}"] button[aria-label$="を上げる"]`); for (let i = 0; i < Number(n || 1); i++) if (b && !b.disabled) b.click(); return !!b; } // 能力ポイントの仮振り(r1115-044)
             if (st === 'ptsauto') return click(/おまかせで振る/);
-            if (st === 'train') return click(/^💪 トレーニング/);
+            if (st === 'train') return click(/^(?:💪 )?トレーニング/);
             if (st === 'go') return click(/(?:をする|\S ▶)$/); // 2026-11-14 トレーニングのボタンは「丸太割りをする」のようにトレーニングの名前になった。12/05 の板のボタン(r1205-065)で「丸太割り ▶」に
             if (st === 'praise') { const b = document.querySelector('[data-msx-react-how="praise"]'); if (b) { b.click(); return true; } return !document.querySelector('[data-msx-react]'); } // 2026-11-14 成功のあとは叱る・褒めるの段が出ない
             if (st === 'clinic') { if (!click(/通院/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 2026-11-18 Issue #6807 UI-2: 通院は選ぶ画面で見込みを見てから実行ボタンで確定(結果の撮影が目的のまま)

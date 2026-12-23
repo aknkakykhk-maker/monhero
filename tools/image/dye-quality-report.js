@@ -21,7 +21,7 @@ const root = path.resolve(TOOLS_DIR, '..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const source = read('monster-hero/src/game-system.jsx');
 
-const from = source.indexOf('const MASU_COLOR_TARGET = {');
+const from = source.indexOf('const DYE_V2_ON = ');
 const to = source.indexOf('const DyedMonsterImage =');
 if (from < 0 || to < 0) { console.log('NG: 染色処理を切り出せませんでした'); process.exit(1); }
 const dyeSource = source.slice(from, to);

@@ -574,8 +574,9 @@ const BOSS_MOVIE_EXTRAS = Object.freeze({
 });
 const bossMovieExtras = (src) => BOSS_MOVIE_EXTRAS[String(src || '').split('?')[0]] || null;
 const bossMovieStore = { el: null, src: '', show: null };
-const preloadBossMovie = (src) => {
+const preloadBossMovie = (src, plain = false) => {
   if (!src || typeof document === 'undefined') return;
+  if (!plain && typeof battleFxBoostMoviePreload === 'function' && battleFxBoostMoviePreload(src)) return; // 強化した映像を流せる端末は、動画を読まない
   if (bossMovieStore.el && bossMovieStore.src === src) return;
   const el = document.createElement('video');
   // ★音なし・画面の中で再生(playsinline)にしておかないと、iPhone は自動で再生させてくれない
@@ -592,11 +593,14 @@ const preloadBossMovie = (src) => {
 // 流し終えたら true、流せなかったら false で終わる
 const playBossMovie = (src, info = {}) => new Promise((resolve) => {
   if (!src || typeof bossMovieStore.show !== 'function') { resolve(false); return; }
-  preloadBossMovie(src);
+  const boost = !info.plain && typeof battleFxBoostMoviePlay === 'function' ? battleFxBoostMoviePlay(src, { shake: bossMovieStore.shake !== false }) : null;
+  if (boost) { boost.then((ok) => resolve(ok || playBossMovie(src, { ...info, plain: true })), () => resolve(playBossMovie(src, { ...info, plain: true }))); return; }
+  preloadBossMovie(src, true);
   bossMovieStore.show({ src, info, done: resolve });
 });
 const BossMovieLayer = ({ shake = true }) => {
   const [req, setReq] = useState(null);
+  bossMovieStore.shake = shake;
   const [shakeKey, setShakeKey] = useState(0);
   const [canSkip, setCanSkip] = useState(false);
   const holderRef = useRef(null);
@@ -2009,8 +2013,8 @@ function BattleScreen({
   battleTutorialStep, cardAssignments, cardDragActiveRef, cardEffectMultiplier, cardLimit, makeCardHalveCounter,
   cardNeedsMonster, cycleActiveUniqueForSlot, cycleBattleAuto, cycleBattleSpeed, cycleEcoMode,
   debugBattle, difficulty, dismissQuickRhythmIntro, distTotalBonus, dragOverSlot, dragState,
-  ecoBattleView, ecoMode, effectiveMaxGuts, effectiveMaxHp, enemy, enemyAttackAnim,
-  enemyAttackFx, enemyDist, enemyIntent, enemyNextIntent, enemyRevivalUsed, enemySkillName,
+  ecoBattleView, ecoMode, effectiveMaxGuts, effectiveMaxHp, enemy, enemyAttackAnim: enemyAttackAnimRaw,
+  enemyAttackFx: enemyAttackFxRaw, enemyDist, enemyIntent, enemyNextIntent, enemyRevivalUsed, enemySkillName,
   extremeDifficulty, extremeRun, extremeRunRef, focusedCard, getAttackPredictedDmg,
   getAvailableUniquesForSlot, getCardGuts, getDmg, getIncomingDamageBeforeTurnReduction,
   getMasuMon, getNextTurnBuff, getPermaBuff, getTurnBuff, getWaveBuff, guardCardWeight, guardFx, guardImpact,
@@ -2329,6 +2333,13 @@ function BattleScreen({
     setInfernoShellFx({ id:`${key}:${seq}`, kind, broken, left:view.left, total:view.total, hits:hitsNow, name:enemy?.name||'', atkPct:Math.round(gain*broken*100) });
   },[infernoShellView?.breakSeq,wave,enemy?.id]);
   // 敵の攻撃(ためるを含む)を絵だけで動かす場面。移動とムーは今までどおり丸枠ごと
+  // 強化した敵の攻撃の演出が出ている間は、今までの敵の動きと技の絵を止める(敵の番の間だという事だけは残す)
+  const foeBoostNow = enemyAttackFxRaw && enemyAttackFxRaw.boost ? enemyAttackFxRaw.boost : null;
+  const enemyAttackFx = foeBoostNow ? BATTLE_FX_BOOST_FOE_QUIET : enemyAttackFxRaw;
+  const enemyAttackAnim = foeBoostNow ? false : enemyAttackAnimRaw;
+  // 強化した演出で技名を出したら、その番が終わるまで、上の技名の札は出さない(同じ名前が2か所に出る)
+  const foeNameDoneRef = useRef(false);
+  if (!enemySkillName) foeNameDoneRef.current = false; else if (foeBoostNow) foeNameDoneRef.current = true;
   const enemyImageOnlyAttack = tacticsNewLayout && !!enemyAttackAnim && !ecoBattleView && enemyAttackFx?.kind !== 'move' && !isMooBoss(enemy?.id);
   // 敵ごとの動き方(2026-09-24 ユーザー指示「敵のグラフィックを攻撃時にアニメーション化」「待機時間も動いてるように」
   // 「まずはカワズモーで」「タクティクスだけ」)。絵は1枚のまま、待機・攻撃・ためる・やられの動きを CSS で付ける。
@@ -2466,7 +2477,9 @@ function BattleScreen({
   }, [mooBossNow, enemy?.id, tacticsNewLayout]);
   // 横向きのときの位置と大きさは CSS の変数で渡し、[data-moo-land] の CSS が上書きする(70-bootstrap.jsx)
   const mooLandVars = mooLand ? { '--moo-land-x': `${mooLand.x}px`, '--moo-land-y': `${mooLand.y}px`, '--moo-land-size': `${mooLand.size}px` } : null;
-  const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
+  // 腕のある絵を先に読んでおく(替わる瞬間に、前の絵が新しい大きさで映らないように。強化した演出のときだけ)
+  React.useEffect(() => { if (!enemy?.poseImgUrl || typeof battleFxBoostOn !== 'function' || !battleFxBoostOn()) return undefined; const im = new Image(); im.src = enemy.poseImgUrl; return () => { im.src = ''; }; }, [enemy?.poseImgUrl]);
+  const enemyBossImgSrc = (enemy?.id === 'Jack' && enemy.poseImgUrl && ['normal', 'roar', 'special'].includes(foeBoostNow ? foeBoostNow.act : enemySkillNow)) ? enemy.poseImgUrl : enemy?.imgUrl;
   // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、敵の丸枠に絵文字を重ねず、エフェクトの絵をはじけさせる
   const renewEnemyFx = typeof battleFxRenewOn === 'function' && battleFxRenewOn();
   const emFxStyle = emSpec && emSpec[2] && !renewEnemyFx ? { '--em-e': JSON.stringify(emSpec[2]) } : undefined;
@@ -3033,7 +3046,7 @@ function BattleScreen({
             強化の札が増えて舞台が絵より低くなったときは、safe が上そろえへ戻してくれる
             (中央のままだと上へスクロールできず、頭の「!」や技名が読めなくなる)。
             safe を知らないブラウザは宣言ごと捨てるので、クラスの justify-start が残る */}
-        <main data-battle-stage className={`flex-1 relative flex flex-col items-center justify-start${tacticsNewLayout?' [container-type:size] pt-1':' pt-3'} [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-visible overflow-y-auto min-h-0`} style={{justifyContent:'safe center',...(enemyImageOnlyAttack?{overflow:'visible',zIndex:70}:{})}}>
+        <main data-battle-stage className={`flex-1 relative flex flex-col items-center justify-start${tacticsNewLayout?' [container-type:size] pt-1':' pt-3'} [@media(orientation:landscape)_and_(max-height:520px)]:pt-0.5 pb-1 px-2 overflow-x-visible overflow-y-auto min-h-0`} style={{justifyContent:'safe center',...(enemyImageOnlyAttack||foeBoostNow?{overflow:'visible',zIndex:70}:{})}}>
           {/* 敵のまわりのボタンは左の1列にまとめる(2026-09-22 ユーザー指示
               「敵周りのボタンを整理したほうがいい。添付イメージ画像のように左にきれいに並べるなど」)。
               ★もとは左(ステータス・緊急)と右(解析・ログ・魂格効果)に分かれていて、敵の絵を両側から
@@ -3109,7 +3122,7 @@ function BattleScreen({
             <BossMovieLayer shake={battleFx.shake!=='OFF'}/>
             {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'} raidFxOff={fxLoad==='LIGHT'||fxLoad==='MINIMAL'}/>}
             {/* ★覚醒ムーのカットインが出ている技は、上の小さな技名の札を出さない(同じ名前が2か所に出る) */}
-            {enemySkillName&&!(enemyIsMoo&&emSet&&enemyAttackFx?.skill&&TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill))&&ReactDOM.createPortal(
+            {enemySkillName&&!foeNameDoneRef.current&&!(enemyIsMoo&&emSet&&enemyAttackFx?.skill&&TACTICS_MOO_CUTIN_SKILLS.includes(enemyAttackFx.skill))&&ReactDOM.createPortal(
               <div data-battle-float data-enemy-skill-pill className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
                 <div className="px-4 py-1.5 rounded-xl font-black text-[13px] bg-red-700 border-2 border-red-200 text-white shadow-[0_2px_16px_rgba(0,0,0,0.9)] flex items-center gap-2"><span>{cardIconNode(enemySkillName.icon,16)}</span>{enemySkillName.label}</div>
               </div>,document.body
@@ -3194,7 +3207,7 @@ function BattleScreen({
                 {jackAuraTier>0&&<JackAuraLayer tier={jackAuraTier}/>}
                 {/* ★ふちをぼかすマスクは外した(2026-09-28 battle-fx-lint-check)。絵はもともと切り抜きで、マスクで薄くなっていたのは
                     翼の先など2%ほど。大きな絵のマスクはメモリが足りないと外れ、そのたびに描き直しで固まる原因になる */}
-                <img src={enemyBossImgSrc} alt={enemy?.name||"ムー"} style={{width:'100%',height:'100%',...(enemy?.id==='Jack'?enemyJackArtStyle:null),animation:(liteBattleView||emSpec||enemyHurtNow||(emSet&&!enemyAttackAnim))?undefined:(enemyAttackAnim?(enemyAttackFx?.kind==='move'?'mooMoveSlide 1000ms ease-in-out forwards':enemyAttackFx?.kind==='charge'?'mooChargeGather 1100ms ease-in-out forwards':'mooAttackLunge 900ms ease-in-out forwards'):'mooFloat 3000ms ease-in-out infinite'),imageRendering:'auto'}} className={`relative z-[1] object-contain drop-shadow-[0_0_55px_rgba(168,85,247,0.95)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>
+                <img key={enemy?.id==='Jack'&&typeof battleFxBoostOn==='function'&&battleFxBoostOn()?enemyBossImgSrc:'boss'} src={enemyBossImgSrc} decoding={enemy?.id==='Jack'&&typeof battleFxBoostOn==='function'&&battleFxBoostOn()?'sync':undefined} alt={enemy?.name||"ムー"} style={{width:'100%',height:'100%',...(enemy?.id==='Jack'?enemyJackArtStyle:null),animation:(liteBattleView||emSpec||enemyHurtNow||(emSet&&!enemyAttackAnim))?undefined:(enemyAttackAnim?(enemyAttackFx?.kind==='move'?'mooMoveSlide 1000ms ease-in-out forwards':enemyAttackFx?.kind==='charge'?'mooChargeGather 1100ms ease-in-out forwards':'mooAttackLunge 900ms ease-in-out forwards'):'mooFloat 3000ms ease-in-out infinite'),imageRendering:'auto'}} className={`relative z-[1] object-contain drop-shadow-[0_0_55px_rgba(168,85,247,0.95)]${extremeRun?(extremeDifficulty===NIGHTMARE_SETTING.id?' mh-nightmare-enemy-image':' mh-extreme-enemy-image'):''}`}/>
                 {emSet&&enemyFlashNode}
                 </div>
               </div>
@@ -3381,7 +3394,8 @@ function BattleScreen({
     //   大きさは「敵の段の高さ ÷ 段の数」まで縮める(cqh)。1段目は敵の円の上の札(通常攻撃!など)の下から始める
     // 会心の「CRITICAL!」(技の演出の強化・公開の印が入のときだけ)。数字が1列のとき、いちばん新しい会心の数字のすぐ上へ出す
     const boostCritPops=typeof battleFxBoostOn==='function'&&battleFxBoostOn()&&!liteBattleView&&!enemyNoticeShown?enemyPopups.filter(p=>battleFeelTierOf(p.text)==='crit'):[];
-    const boostCritical=boostCritPops.length>0?boostCritPops[boostCritPops.length-1].id:null;
+    const boostLow=typeof window!=='undefined'&&window.innerHeight<=(window.innerWidth>window.innerHeight?520:640); // 低い画面の連撃では、数字の大きさを優先して CRITICAL! を出さない
+    const boostCritical=boostCritPops.length>0&&!(boostLow&&enemyPopups.length>1)?boostCritPops[boostCritPops.length-1].id:null;
     const isSumPopup=(p)=>/^合計/.test(String(p.text||''));
     const hitPopups=enemyPopups.filter(p=>!isSumPopup(p));
     const popupCols=!liteBattleView&&hitPopups.length>=4?2:1;
@@ -3424,7 +3438,7 @@ function BattleScreen({
         </main>
         {/* 強化した技の演出(24-battle-fx-boost-stage.jsx)。公開の印が切のあいだは何も置かない */}
         <BattleFxBoostTrialPanel anim={attackAnim}/>
-        <BattleFxBoostStage anim={attackAnim} slots={slots} enemyArt={enemy?.imgUrl||''} hand={hand} load={fxLoad} eco={!!(ecoBattleView||liteBattleView)}/>
+        <BattleFxBoostStage foe={foeBoostNow} foeId={tacticsEnemyMotionKey(enemy)} anim={attackAnim} slots={slots} enemyArt={enemy?.imgUrl||''} hand={hand} load={fxLoad} eco={!!(ecoBattleView||liteBattleView)}/>
         {/* 間合いバー(2026-09-22 ユーザー依頼「タクティクスバトルのUIレイアウトを良くしたい」)。
             ★このモードの核は「敵と自分がどの間合いにいるか」なのに、敵の間合いは名前の横のバッジ、
               味方の間合いは枠の下のラベルと、離れた2か所を見比べないと分からなかった。
