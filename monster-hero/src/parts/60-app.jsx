@@ -14250,11 +14250,12 @@ function MonsterHeroGame() {
     if (!homeRefreshEnabled || homeRefreshRoutingRef.current || xmasNovelOpen || (runStageRef.current != null && !quickAnywhereKeepsRun())) return;
     if (!['manage', 'market', 'home', 'temple', 'life'].includes(id)) return;
     const from = gameStateNowRef.current;
-    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX'].includes(from)) return;
+    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX', 'RAID_JACK'].includes(from)) return;
     if ((from === 'CARD_TOP' && (cardOrigin !== 'home' || cardRaidChallenge))
         || (from === 'BREEDER_MARKET' && (cardMarketEntryRef.current || lifeShopEntry))
         || (from === 'BATTLE_SYSTEM_SELECT' && (battleTutorial || systemRankTab || debugBattle))
-        || (from === 'RHYTHM_MODE_SELECT' && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))) return;
+        || (from === 'RHYTHM_MODE_SELECT' && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))
+        || (from === 'RAID_JACK' && (raidEvRef.current !== 'xmas' || raidJackDebugForce || eventReplay))) return;
     if (id === 'life' && (typeof assistantLifeEnabled !== 'function' || !assistantLifeEnabled())) return;
     homeRefreshRoutingRef.current = true;
     try {
@@ -14262,6 +14263,7 @@ function MonsterHeroGame() {
       if (from === 'CARD_TOP') await exitCardBattle();
       else if (from === 'RHYTHM_MODE_SELECT') await exitRhythmSongSelect();
       else if (from === 'BATTLE_SYSTEM_SELECT') returnToHome();
+      else if (from === 'RAID_JACK') raidJackReturnTierRef.current = 0; // 「戻る」と同じく、選んでいた段階を持ち越さない
       if (id === 'manage') openHomeManagement();
       else if (id === 'market') await openHomeMarket();
       else if (id === 'temple') openHomeTemple();
@@ -24259,7 +24261,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>
         )}
 
-        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen onSpecialBgm={selectXmasSpecialBgm} tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
+        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen onHomeRefreshNavigate={raidJackDebugForce||xmasNovelOpen||eventReplay?null:onHomeRefreshNavigate} onSpecialBgm={selectXmasSpecialBgm} tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
           onBack={()=>{raidJackReturnTierRef.current=0;setGameState(raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?'RAID_JACK_DEBUG':'HOME');}}
           /* ボーナスの札から、その遊び・画面へ(総点検 AT-2611E-313・393)。HOME の入口と同じ開き方。MFバトルカードは HOME に入口が出る人だけ */
           bonusGoable={['rhythm','battle','costume','art',...(((EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome)?['card']:[])]}

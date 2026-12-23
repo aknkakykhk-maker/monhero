@@ -341,7 +341,7 @@ const RAID_WAY_BUTTONS = Object.freeze({
   rhythm: { label: 'モンヒロビートで', data: 'data-raid-jack-challenge-rhythm', img: 'images/home/facility-beat.webp', pos: '45% 30%' },
   card: { label: 'バトルカードで', data: 'data-raid-challenge-card', img: 'images/home/facility-card.webp', pos: '50% 30%' },
 });
-const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, onBack, onChallenge, onPurchase, onClaimRewards, beatPoints = 0, eventId, forced = false, unlimited = false, guideVisible = false, onDismissGuide, renderPlace, renderIcon, cardClass, head = null, shellClass = '' }) => {
+const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, onBack, onChallenge, onPurchase, onClaimRewards, beatPoints = 0, eventId, forced = false, unlimited = false, guideVisible = false, onDismissGuide, renderPlace, renderIcon, cardClass, head = null, shellClass = '', onCover = null }) => {
   const [tab, setTab] = useState('a');
   const [sel, setSel] = useState(() => ({ a: Math.min(Math.max(Math.floor(Number(initialTier) || 0), 0), ev.aTiers.length - 1), b: 0 }));   // モンヒロビート挑戦から戻ったときは、挑んでいた段階を選んだまま
   const [state, setState] = useState(() => raidJackDefaultState());
@@ -380,6 +380,13 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
   const [tick, setTick] = useState(0);
   const [showRewards, setShowRewards] = useState(false);
   const [showRanking, setShowRanking] = useState(false);
+  // ランキング・報酬一覧の窓を出しているあいだだけ知らせる(イベントページが下の共通メニューを引っこめる。ジャックは渡さない)
+  const covered = showRewards || showRanking;
+  React.useLayoutEffect(() => {
+    if (!covered || typeof onCover !== 'function') return undefined;
+    onCover(true);
+    return () => onCover(false);
+  }, [covered, onCover]);
   // 大王を倒したあと、レイドバトルのランキングを「大王への貢献」から「累計ダメージ(全段階の合計)」へ切り替えられる
   const [aAll, setAAll] = useState(false);
   // 詰めた形: クリスマスのイベントページ(head を渡す)だけ。ボスの一覧を広く見せる(台帳 r1126-097)。ジャックは今までどおり
