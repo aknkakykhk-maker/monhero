@@ -59,6 +59,12 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
   await page.evaluate(() => Audio_.fgPlaySeFile('audio/se-su-levelup.mp3').then((h) => h && h.stop(0)));
   check('「買う」を押してすぐ買えた音が鳴る時は、買えた音の1つだけ(続く「窓が開く」も鳴らさない)', (await notice('buy', 20, true)) === 1);
   check('買えなかった時は、ボタンの音が鳴る', (await notice('buy', 20, false)) === 1);
+  // 神殿の儀式の音は、別の口(playSeFile)から鳴る。そこでも同じ決まりが効くこと・裏の周回で鳴らさない時は、ボタンの音を消さないこと(2026-12-23)
+  const rite = (quietBg) => page.evaluate(async (q) => { await new Promise((r) => setTimeout(r, 700)); Audio_.setBackgroundSeQuiet(q); const a = __ui.starts.length; void Audio_.uiTap('decide'); await new Promise((r) => setTimeout(r, 20)); const h = await Audio_.playSeFile('audio/se-rt-enh.mp3'); await new Promise((r) => setTimeout(r, 250)); const n = __ui.starts.length - a; if (h) h.stop(0); Audio_.setBackgroundSeQuiet(false); return { n, rite: !!h }; }, quietBg);
+  await page.evaluate(() => Audio_.playSeFile('audio/se-rt-enh.mp3').then((h) => h && h.stop(0)));
+  const riteOn = await rite(false), riteOff = await rite(true);
+  check('「決定」を押して儀式の音が鳴る時は、儀式の音の1つだけ', riteOn.rite && riteOn.n === 1, JSON.stringify(riteOn));
+  check('裏の周回で儀式の音を鳴らさない時は、ボタンの音が鳴る', !riteOff.rite && riteOff.n === 1, JSON.stringify(riteOff));
   check('ふつうのボタンは待たずに鳴る', (await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 300)); const a = __ui.starts.length; await Audio_.uiTap('tap'); return __ui.starts.length - a; })) === 1);
   // 裏のバトルの音を消す画面(効果音の口が 0: モンヒロビート・裏の周回中の助手ライフ)。ゲームにある音のファイルを全部鳴らし、表にある音だけがボタンの口から出るのを見る
   const seFiles = require('fs').readdirSync(require('path').join(__dirname, '../../monster-hero/audio')).filter((f) => /^se-.*\.mp3$/.test(f)).map((f) => `audio/${f}`);

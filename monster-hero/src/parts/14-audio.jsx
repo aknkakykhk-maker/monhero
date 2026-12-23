@@ -1632,7 +1632,9 @@ const Audio_ = (() => {
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
   // opts.at … 何秒目から鳴らすか(鳴り始める直前に呼ぶ関数)。もらう演出で、読み込みが遅れた分と、とばした先に音を合わせる
   const playSeFileOn = async (src, fg, opts) => {
-    if (fg && enabled && UI_NOTICE_RE.test(String(src))) uiNotice();
+    // お知らせの音か。神殿の儀式(43-rite-fx.jsx)は fg を付けずに鳴らすので、裏の周回で鳴らさない時だけ除く
+    const notice = UI_NOTICE_RE.test(String(src)) && (fg || !backgroundSeQuiet);
+    if (notice && enabled) uiNotice();
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
     await ensure(); if (!Tone || !seBus) return null;
@@ -1651,7 +1653,7 @@ const Audio_ = (() => {
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
-      if (fg && UI_NOTICE_RE.test(String(src))) uiNotice();   // 読み込みに時間がかかった時のために、鳴る瞬間にももう1度
+      if (notice) uiNotice();   // 読み込みに時間がかかった時のために、鳴る瞬間にももう1度
       // now … 今すぐ鳴らす(2026-12-22)。何も渡さないと Tone の先読みのぶん 0.1秒あとに鳴り、絵に時刻を合わせても音だけ遅れる。前からの音は、その遅れのまま
       const when = opts && opts.now && typeof Tone.immediate === 'function' ? Tone.immediate() : undefined;
       if (from > 0) player.start(when, from); else if (when !== undefined) player.start(when); else player.start();
