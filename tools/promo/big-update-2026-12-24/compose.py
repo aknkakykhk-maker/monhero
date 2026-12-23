@@ -6,6 +6,7 @@
 import sys, os, subprocess, math, importlib.util, functools
 from multiprocessing import Pool
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter
 W, H, FPS = 1080, 1920, 30
 arg = lambda n, d: (sys.argv[sys.argv.index('--' + n) + 1] if '--' + n in sys.argv else d)
@@ -19,7 +20,7 @@ def count(d): return len([f for f in os.listdir(os.path.join(ROOT, d)) if f.star
 @functools.lru_cache(maxsize=8)
 def load(d, i):
     im = Image.open(os.path.join(ROOT, d, f'f{i:05d}.jpg')).convert('RGB')
-    return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
+    return im if im.size == (W, H) or im.width > im.height else im.resize((W, H), Image.LANCZOS)
 @functools.lru_cache(maxsize=16)
 def still(p): return Image.open(os.path.join(ROOT, p)).convert('RGBA')
 
@@ -44,13 +45,26 @@ def frame_base(kind):
 @functools.lru_cache(maxsize=2)
 def round_mask(w, h, r): m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), r, fill=255); return m
 
+def wide(im, f, cx=.5, cy=.5, y=930, dim=.2):
+    # 横画面の絵を、縦の画面の真ん中に幅いっぱいで置く。f … 絵の幅のうち見せる割合(1=全部・小さいほど寄る)。上下は、同じ絵を大きくぼかして広げる
+    w, h = im.size; tp = h * .165 * min(1, max(0, (1 - f) / .43)); im = im.crop((0, round(tp), w, h)); h = im.height; cw = w * f; ch = min(h, cw * 1.0);   # 寄るほど、上の表示の段(点数・残り時間)を外す
+    x0 = min(w - cw, max(0, w * cx - cw / 2)); y0 = min(h - ch, max(0, h * cy - ch / 2)); ph = round(W * ch / cw)
+    band = im.resize((W, ph), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch)); bw = h * W / H; bx = (w - bw) / 2; bg = im.resize((68, 120), Image.BILINEAR, box=(bx, 0, bx + bw, h)).filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BICUBIC); bg = Image.blend(bg, Image.new('RGB', (W, H), (4, 4, 10)), dim)
+    top = int(y - ph / 2); sh = Image.new('L', (W // 4, H // 4), 0); ImageDraw.Draw(sh).rectangle((0, top // 4 - 6, W // 4, (top + ph) // 4 + 6), fill=200); bg.paste((0, 0, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BILINEAR)); d = ImageDraw.Draw(bg); d.rectangle((0, top - 5, W, top + ph + 4), fill=(236, 200, 118)); bg.paste(band, (0, top)); return bg
+
 def shot_image(s, t):
     st, ln, src, at, o = s; u = (t - st) / ln
+    if src.startswith('py:'):
+        import sgscene; sgscene.ROOT = ROOT; return getattr(sgscene, src[3:])((at + t - st) / o.get('unit', 1))
+    for a, b in o.get('hold', ()):   # 止め絵: a〜b の間は a のコマのまま(そのあとは元の時刻へ戻るので、音とずれない)
+        if a <= t < b: t = a
     if src == 'black': return Image.new('RGB', (W, H), o.get('color', (0, 0, 0)))
     n = count(src); i = int(round((at + max(0, t - st) * o.get('speed', 1)) * FPS)); i = min(n - 1, max(0, i)); im = load(src, i)
     z0, z1 = o.get('zoom', (1, 1)); z = z0 + (z1 - z0) * (smooth(u) if o.get('zs') else min(1, max(0, u)));
     if 'punch' in o: z *= 1 + o['punch'] * math.exp(-max(0, t - st) * 9)
-    c = o.get('c', (.5, .5)); im = crop(im, z, *c)
+    c = o.get('c', (.5, .5))
+    if im.width > im.height: a, b = o.get('w', (1, 1)); k = ease((t - st) / o.get('wd', .35)); f = a + (b - a) * k; im = wide(im, f / z, c[0], o.get('wy', .5), o.get('y', 930))
+    else: im = crop(im, z, *c)
     if o.get('frame'):
         b = frame_base('stone').copy(); w, h = FR['w'], FR['h']; b.paste(im.resize((w, h), Image.LANCZOS), (FR['x'], FR['y']), round_mask(w, h, 26)); im = b
     if o.get('cut'):

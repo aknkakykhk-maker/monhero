@@ -1,5 +1,5 @@
 #!/bin/bash
-# (枝の keep/ には、重い sg_film・mh_film・bo_* を置いていない。無い物は load でとばすので、README の順に撮り直す)
+# (枝の keep/ には、重い sgw_film・mhw_film・bo_* を置いていない。無い物は load でとばすので、README の順に撮り直す)
 # 絵コンテで使っているコマの控えを、短い動画にして置く / 戻す。 keep.sh save|load <素材のフォルダ> <控えのフォルダ>
 D=$(cd "$(dirname "$0")" && pwd); M=$1; R=$2; K=$3; L=$(python3 -c "
 import sys;sys.path.insert(0,'$D');import ekonte

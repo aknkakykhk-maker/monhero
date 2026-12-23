@@ -5,7 +5,8 @@
 const fs = require('fs'), path = require('path'); const { open } = require('./cap'), seed = require('./seed');
 const [root, out, song, diff, mode, a, b, c] = process.argv.slice(2); const SETTINGS = { noteSpeed: Number(process.env.SPEED || 10), autoEffectDown: false, ...JSON.parse(process.env.SET || '{}') };
 (async () => {
-  const s = await open({ root, out, heroes: seed.heroes, storage: seed.storage({ mh_rhythm_settings_v1: SETTINGS, mh_rhythm_owned_songs_v1: [song], mh_rhythm_best_v1: { [song]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map((d) => [d, { bestScore: 930000, maxCombo: 10, played: true, clear: true }])) } }) });
+  const [VW, VH] = (process.env.VIEW || '432x768').split('x').map(Number);
+  const s = await open({ root, out, w: VW, h: VH, heroes: seed.heroes, storage: seed.storage({ mh_rhythm_settings_v1: SETTINGS, mh_rhythm_owned_songs_v1: [song], mh_rhythm_best_v1: { [song]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map((d) => [d, { bestScore: 930000, maxCombo: 10, played: true, clear: true }])) } }) });
   await s.page.addInitScript(() => localStorage.setItem('mh_rhythm_singularity_notice_v1', '1'));
   // HIDE_RANK=1 … 途中の評価の文字(D・C など)だけを隠す(窓口 12/23)。点数・コンボ・判定はそのまま
   if (process.env.HIDE_RANK) await s.page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '[data-rhythm-rank-badge],[data-hl-rankup]{visibility:hidden!important}'; document.head.append(e); }));
