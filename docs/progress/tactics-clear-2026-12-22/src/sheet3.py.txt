@@ -1,0 +1,35 @@
+import json,math
+exec(open('sheet.py').read().split("N=['いま'")[0])
+D=lambda a,b:math.dist(a,b)
+rows=[]
+for w in(390,320,844):
+    p=json.load(open(f'rect/mid-{w}-rect.json'))['btn'];cen=lambda r,k=.35:(r[0]+r[2]/2,r[1]+r[3]*k)
+    pc=[cen(b['r']) for b in p if 'data-hand-card' in b['d']];pa=[cen(b['r'],.5) for b in p if b['n'] in('零距離','近距離','中距離','遠距離')];pg=cen([b for b in p if b['n']=='カードを選ぶ'][0]['r'],.5)
+    m=json.load(open(f'mk3/1-mid-{w}.json'))['pos']
+    f=lambda c,a,g:(sum(D(x,y) for x in c for y in a)/len(c)/len(a),sum(D(x,g) for x in c)/len(c),sum(D(y,g) for y in a)/len(a))
+    A=f(pc,pa,pg);B=f(m['card'],m['ally'],m['go']);rows.append((w,A,B,len(pc),len(pa)));print(w,[round(x) for x in A],[round(x) for x in B],len(pc),len(pa))
+json.dump(rows,open('dist.json','w'))
+fin=''.join(f'<tr><td>{ {390:"縦390",320:"縦320",844:"横844"}[w]}</td><td>{a[0]:.0f} → {b[0]:.0f}</td><td>{a[2]:.0f} → {b[2]:.0f}</td><td>{a[1]:.0f} → {b[1]:.0f}</td><td>{a[0]*3+a[0]*2+a[2]:.0f} → {b[0]*3+b[0]*2+b[2]:.0f}</td></tr>' for w,a,b,*_ in rows)
+fin=f'<table><tr><th>指の動き(px・平均) いま → 新しい</th><th>札 → 味方</th><th>味方 → 行動</th><th>札 → 行動</th><th>3枚置いて行動するまで</th></tr>{fin}</table>'
+T={w:json.load(open(f'mk3/1-pick-{w}.json')) for w in(390,320,844)};T2={w:json.load(open(f'mk3/2-pick-{w}.json')) for w in(390,320,844)};R=json.load(open('mk3/1-raid-390.json'));Fi=json.load(open('mk3/1-first-320.json'))
+now={'WAVEの窓':('押せない',)*3,'速さ':('42×28(押せる範囲58×44)',)*3,'設定':('28×28(44×44)',)*3,'敵の効果(名前とライフの所)':('83×16(99×32)','83×16(99×32)','94×16(110×32)'),'調べる':('62×43(ログほか3つ)','28×28(3つ)','28×28(3つ)'),'全員 強化':('50×28(66×44)',)*3,'味方':('184×95','149×81','114×112'),'札':('81×102(技変更をのぞく)','65×62(技変更をのぞく)','118×79(技変更をのぞく)'),'技を変える':('67×33','54×33','99×33'),'緊急':('44×32',)*3,'AUTO':('44×32',)*3,'行動する':('105×44','105×44','141×44')}
+def cell(d,k): return '<br>'.join([d['tap'][k][1],f'<small>となりまで {d["tap"][k][2]}</small>']) if k in d['tap'] else '—'
+tr=''
+for k in ['札','技を変える','味方','行動する','緊急','AUTO','調べる','全員 強化','合計ダメージ','敵の予告','敵の効果(名前とライフの所)','WAVEの窓','速さ','設定']:
+    n=now.get(k,('押せない' if k=='敵の予告' else '110×26ほど',)*3)
+    if k=='合計ダメージ': n=('あり(未計測)',)*3
+    tr+=f'<tr><td><b>{k}</b></td>'+''.join(f'<td>{n[i]}</td><td class="w3">{cell(T[w],k)}</td>' for i,w in enumerate((390,320,844)))+'</tr>'
+tap=f'<table><tr><th rowspan=2>押せる所</th><th colspan=2>縦390</th><th colspan=2>縦320</th><th colspan=2>横844</th></tr><tr>'+'<th>いま</th><th>新しい(案1)</th>'*3+f'</tr>{tr}<tr><td><b>案2の「技を変える」</b></td>'+''.join(f'<td></td><td class="w3">{cell(T2[w],"技を変える")}</td>' for w in(390,320,844))+f'</tr><tr><td><b>レイドの強化</b></td><td></td><td class="w3">{cell(R,"レイドの強化")}</td><td></td><td></td><td></td><td></td></tr><tr><td><b>ひとことを閉じる</b></td><td></td><td></td><td></td><td class="w3">{cell(Fi,"ひとことを閉じる")}</td><td></td><td></td></tr></table>'
+fo=[('狙われやすさ',(10,10,10)),('EX',(11,11,9)),('零近中遠',(10,10,10)),('味方の名前',('12','9.4〜12','4.1〜7.4')),('ライフ',(13,13,11)),('ライフの上限',(10,'切れて見えない','切れて見えない')),('ガッツ',(13,13,11)),('ガッツの上限',(10,'切れて見えない','切れて見えない')),('受けるダメージ',(10,10,10)),('敵の技名',(13,13,13)),('敵の技の種類と相手',(11,11,11)),('札の名前',('10〜11',)*3),('札のガッツ',(11,11,11)),('札の種類',(10,10,10)),('技を変える印',(10,10,10)),('使えない理由',(10,10,10)),('全員 強化',(11,11,11)),('敵の効果',(10,10,10)),('ターン',(10,10,10))]
+mx={'狙われやすさ':0}
+nm={390:'11〜12',320:'10〜12',844:'12'}
+def fc(w,k):
+    if k=='味方の名前': return nm[w]
+    v=T[w]['font'].get(k); 
+    if v is None: v=json.load(open(f'mk3/1-mid-{w}.json'))['font'].get(k)
+    return '押した窓で' if v is None else (f'{v:g}')
+ft='<table><tr><th rowspan=2>字(px)</th><th colspan=2>縦390</th><th colspan=2>縦320</th><th colspan=2>横844</th></tr><tr>'+'<th>いま</th><th>新しい</th>'*3+'</tr>'+''.join(f'<tr><td>{k}</td>'+''.join(f'<td>{v[i]}</td><td class="w3">{fc(w,k)}</td>' for i,w in enumerate((390,320,844)))+'</tr>' for k,v in fo)+'</table>'
+def c2(t,p,w):return c(t,p,w)
+open(S+'/sh-6.html','w').write(base+'<h1>測って直した見本 ① 画面</h1><h2>「技を変える」の2案(札を1枚選んだ時)</h2><div class="row">'+c('いま','pick/mid-390-pick.png',330)+c('案1(おすすめ): 札の下をまるごとボタンに','mk3/1-pick-390.png',330)+c('案2: 選んだ時だけ大きいボタン','mk3/2-pick-390.png',330)+c('案1(縦320)','mk3/1-pick-320.png',271)+c('案2(縦320)','mk3/2-pick-320.png',271)+'</div><h2>ほかの場面(案1)</h2><div class="row">'+c('敵が攻撃してくる番','mk3/1-mid-390.png',330)+c('ボス','mk3/1-boss-390.png',330)+c('レイド','mk3/1-raid-390.png',330)+c('ボス(縦320)','mk3/1-boss-320.png',271)+c('初めて開いた時(縦320)','mk3/1-first-320.png',271)+'</div><h2>横844</h2><div class="row">'+c('いま','rect/mid-844.png',760)+c('新しい(案1)','mk3/1-boss-844.png',760)+'</div>')
+open(S+'/sh-7.html','w').write(base+'<h1>測って直した見本 ② 数字</h1><div class="row"><div><h2>押せる所の大きさ(px・指で押せる範囲)</h2>'+tap+'</div><div><h2>字の大きさ</h2>'+ft+'<h2>指の動き</h2>'+fin+'<h2>押す回数(1ターン)</h2><table><tr><th></th><th>いま</th><th>案1</th><th>案2</th></tr><tr><td>札を1枚置いて行動</td><td>3回</td><td>3回</td><td>3回</td></tr><tr><td>札を3枚置いて行動</td><td>7回</td><td>7回</td><td>7回</td></tr><tr><td>自分の固有技(置く子が決まっている札)</td><td>置く1回が要らない</td><td>同じ</td><td>同じ</td></tr><tr><td>技を変える窓を開くまで</td><td>1回</td><td>1回</td><td>2回(札を選ぶ→ボタン)</td></tr></table></div></div>')
+open(S+'/sh-8.html','w').write(base+'<h1>測って直した見本 ③ 味方32種類の絵</h1><div class="row">'+c('縦390','mk3/all-390.png',390)+c('縦320','mk3/all-320.png',390)+c('横844','mk3/all-844.png',735)+'</div>')
