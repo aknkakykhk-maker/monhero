@@ -269,7 +269,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
       }
       for (const p of S.plays) {
         r.gain = 1 - BFB.prog(p.o.t, p.fx.len - 200, 200);
-        within(p, () => { const shown = p.cut && !p.fx.where ? false : p.fx.ally(p.o); if (shown && !p.cut) css += `[data-boost-ally="${p.plan.slotIndex}"]{visibility:hidden!important}`; });
+        within(p, () => { const shown = p.cut && !p.fx.where ? false : p.fx.ally(p.o); if (shown && !p.cut) css += `${battleFxBoostAllySel(p.plan.copy ? 'copy' : p.plan.slotIndex)}{visibility:hidden!important}`; });
         r.gain = 1 - BFB.prog(p.o.t, p.fx.len - 200, 200); within(p, () => p.fx.front(p.o));
       }
       if (S.act && S.act.isFoe) { r.save(); act.draw(r, ta, S.kit, act.kids); r.restore(); r.gain = 1; }
@@ -308,7 +308,8 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
   const mons = usable && Array.isArray(slots) ? slots : [], cards = usable && Array.isArray(hand) ? hand : [];
   const names = [...new Map(cards.filter((x) => x && (x.name || x.baseName)).map((x) => [`${x.name || x.baseName}|${x.type === 'unique'}`, [x.name || x.baseName, x.type === 'unique']])).values()];
   const key = `${foeId || ''}#${enemyArt}#${mons.map(battleFxBoostActorKey).join('/')}#${names.join('/')}`;
-  React.useEffect(() => { if (live.current) live.current.prepare(mons, names, foeId); }, [key, usable]);
+  // 手札・隊・敵が替わった時に用意する。映像で絵を手放した後は、配られた手札が前と同じ並びでも用意し直す
+  React.useEffect(() => { const S = live.current; if (!S || (S.prepared === key && !BATTLE_FX_BOOST.slimmed)) return; S.prepared = key; BATTLE_FX_BOOST.slimmed = false; S.prepare(mons, names, foeId); }, [key, usable, hand]);
   const boost = anim && anim.boost;
   React.useLayoutEffect(() => { if (boost && live.current) live.current.start(boost); }, [boost && boost.id]);
   React.useLayoutEffect(() => { if (foe && live.current) live.current.startFoe(foe); }, [foe && foe.id]);

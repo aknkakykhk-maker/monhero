@@ -323,7 +323,8 @@ const BATTLE_FX_BOOST = (() => {
       return r;
     },
     // 映像を流す間は、当たりに使わない組の絵を手放す(手札が配られた時に読み直す)
-    slim(keep) { if (api.renderer) api.renderer.trim(new Set(keep), 0); },
+    slimmed: false, // 手放した後、まだ読み直していない
+    slim(keep) { if (api.renderer) { api.renderer.trim(new Set(keep), 0); api.slimmed = true; } },
     close() { run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
     // 組の絵を読む。読めたら true。戦いを出たあとに届いた絵は捨てる
     load(name, src, sprites, mesh = null, size = null) {
