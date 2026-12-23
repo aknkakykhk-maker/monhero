@@ -3723,7 +3723,11 @@ function MonsterHeroGame() {
   const [helpBubbleOpenShort, setHelpBubbleOpenShort] = useState(false);
   const helpShort = typeof window !== 'undefined' && window.innerHeight <= 520 && window.innerWidth > window.innerHeight;
   const helpAssistantOpen = helpShort ? helpBubbleOpenShort : !helpBubbleFolded;
-  const openHelp = () => { setHelpCatId(null); setHelpTopicId(null); setShowHelp(true); };
+  // 一覧と項目は同じ入れ物を送る。項目を開いたら頭から、一覧へ戻ったら開く前に見ていた所から出す
+  // (2026-12-23 一覧を下へ送ってから開くと、頁の途中から始まっていた)
+  const helpScrollRef = useRef(null), helpListTopRef = useRef({});
+  React.useLayoutEffect(() => { if (showHelp && helpScrollRef.current) helpScrollRef.current.scrollTop = helpTopicId ? 0 : (helpListTopRef.current[helpCatId || ''] || 0); }, [showHelp, helpCatId, helpTopicId]);
+  const openHelp = () => { helpListTopRef.current = {}; setHelpCatId(null); setHelpTopicId(null); setShowHelp(true); };
   // トレーニングで選んだ項目。選んだ順のオプションid配列で、同じidを2つ入れてよい。
   // 決定するまでは何も反映せず、「選び直す」でいつでも空に戻せる
   const [trainingPicks, setTrainingPicks] = useState([]);
@@ -27579,7 +27583,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {/* PC など広い画面では札と吹き出しが横いっぱいに伸び、題名と「›」が離れていた(API 総点検③)。中身の幅を48remで止める */}
-          <div className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'}}>
+          <div ref={helpScrollRef} data-help-scroll onScroll={(e)=>{if(!helpTopicId)helpListTopRef.current[helpCatId||'']=e.currentTarget.scrollTop;}} className="flex-1 min-h-0 overflow-y-auto mh-scroll p-4 bg-black" style={{backgroundColor:'#000000',paddingLeft:'max(1rem, calc(env(safe-area-inset-left) + 0.5rem), calc((100% - 48rem) / 2))',paddingRight:'max(1rem, calc(env(safe-area-inset-right) + 0.5rem), calc((100% - 48rem) / 2))'}}>
             {!cat&&(
               <div className="space-y-3">
                 {tt&&(
