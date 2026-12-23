@@ -14,7 +14,7 @@ const SKIP_TICKETS = (typeof SKIP_TICKET_BY_DIFFICULTY !== 'undefined' && SKIP_T
 // 助手のひとことは1項目に1つなので、公開後に替える文は topic.afterRelease = { flag, assistant, assistantBy } に書く(2026-12-23)
 const releasedHelpTopic = (topic) => {
   const after = topic.afterRelease;
-  const next = after && RELEASE_FLAGS[after.flag] === true ? { ...topic, assistant: after.assistant, assistantBy: after.assistantBy } : topic;
+  const next = after && releasedForPlayers({ releaseFlag: after.flag }) ? { ...topic, assistant: after.assistant, assistantBy: after.assistantBy } : topic;
   return Array.isArray(next.blocks) && next.blocks.some(block => !releasedForPlayers(block)) ? { ...next, blocks: next.blocks.filter(releasedForPlayers) } : next;
 };
 const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HELP_CATEGORIES)) ? HELP_CATEGORIES : [])
