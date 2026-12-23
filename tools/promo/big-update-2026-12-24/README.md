@@ -17,3 +17,12 @@
 撮る版は、公開の印を手元だけで真にして組む(**コミットしない**)。使った枝: 束2 `claude/bundle-21-1223`(画面・モンサク・神殿・助手の部屋)/ `claude/beat-big-update-rest-1223`(演奏)/ `claude/tactics-clear-20261222`(バトルとタクティクス。ダイスキライライは `claude/battle-fx-daisuki-20261223` の技の部品5つを手元で重ねた)/ `claude/dye-done-fx-20261223`(染色)/ `claude/card-vs-light-20261223` / `claude/boot-door-20261223`。
 
 曲: 主題曲「Monster Hero」(冒頭6小節 → 33小節目(技なしは41小節目)へ、小節の頭でつなぐ。終わりは曲の終わりそのまま)→「綺季一閃 ～花雪に舞う詠姫～」の 183.0〜217.9秒。
+
+## 素材の控え
+
+`keep/` に、撮ったコマを短い動画にして置いてある(約17MB。演奏と試合の技は重いので外した)。作業のフォルダが消えた時の戻し方:
+
+1. `keep.sh load <作業のフォルダ> tools/promo/big-update-2026-12-24/keep`
+2. 演奏を撮り直す: `HIDE_RANK=1 node beat.js <版> <作業>/sg kiki_issen SINGULARITY film 176000 217000` と `node beat.js <版> <作業>/mh monster_hero HELL film 137000 152700`。叩く音は `../beat-stage-taps.js`(`sg-taps.wav` は 182000 から34秒・`mh-taps.wav` は 137500 から15秒)
+3. 試合の技を撮り直し、`link-bout.py <作業のフォルダ>` で並べる
+4. `text.js` → `logo.py`(石の下地 `stone.jpg` は `images/home-refresh/ui/stone.webp` を緑の石の色に重ねた物)→ `finish.sh`
