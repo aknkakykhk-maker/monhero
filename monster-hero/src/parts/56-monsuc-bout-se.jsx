@@ -69,14 +69,14 @@ const MonsucBoutSe = (() => {
     const [at, pick] = String(key).split('#');
     const hit = num(q.hit), multi = hit == null ? [] : (Array.isArray(q.multi) && q.multi.length ? q.multi : [0]).map((v) => hit + v);
     // 作り込んだ技の瞬間は、1手の行に「名前: 時刻」でそのまま入ってくる(stance: 170, roll1: 1264)。marks: { 名前: 当たりを 0 とした ms } でもよい。◯◯End があれば、そこで音を止める
-    const marks = hit != null && q.marks && typeof q.marks === 'object' ? q.marks : {}, own = ['hit', 'multi', 'mid', 'last'].includes(at) ? [] : [].concat(marks[at] == null ? [] : marks[at]).filter((v) => Number.isFinite(v)).map((v) => hit + v), end = num(marks[`${at}End`]) != null ? hit + marks[`${at}End`] : num(q[`${at}End`]);
+    const marks = hit != null && q.marks && typeof q.marks === 'object' ? q.marks : {}, own = !quiet || ['hit', 'multi', 'mid', 'last'].includes(at) ? [] : [].concat(marks[at] == null ? [] : marks[at]).filter((v) => Number.isFinite(v)).map((v) => hit + v), end = quiet && num(marks[`${at}End`]) != null ? hit + marks[`${at}End`] : num(q[`${at}End`]);
     const times = own.length ? own : at === 'multi' ? multi : at === 'mid' ? multi.slice(0, -1) : at === 'last' ? multi.slice(-1)
       : at === 'stick' ? (q.stick || []).filter((_, i) => i === 0 || i === 2)
       : at === 'down' && num(q.down) == null ? (hit == null ? [] : [hit + 800]) : [].concat(q[at]).filter((v) => Number.isFinite(v));
     const hush = !quiet || at === 'hush' ? null : hit != null && num(marks.hush) != null ? hit + marks.hush : num([].concat(q.hush)[0]);
     const [from, to] = pick == null ? [0, 99] : pick.includes('-') ? pick.split('-').map((v, i) => (v === '' ? 99 * i : Number(v))) : [Number(pick), Number(pick)];
     times.slice(from, to + 1).forEach((t, i) => {
-      const until = at === 'gather' ? num(q.release) : name.startsWith('cannon-fire') && num(q.sustainEnd) != null ? q.sustainEnd + 60 : end;
+      const until = at === 'gather' && !own.length ? num(q.release) : name.startsWith('cannon-fire') && num(q.sustainEnd) != null ? q.sustainEnd + 60 : end;
       if (late > 0 && t + off - late < -LATE_MS) return;
       const still = hush != null && t + off < hush - 120 && (until == null || until > hush), stop = still ? hush : until;
       one(h, named(name, i), t + off - late, db + d - (at === 'stick' ? 5 * i : 0), stop == null ? null : stop - late, (rate || 1) * (step ? Math.pow(step, i) : 1), still ? 0.09 : 0.03);
