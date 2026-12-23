@@ -269,11 +269,13 @@ const RHYTHM_HUD_LOOK_FLY_FROM='[data-hl-intro-art],[data-intro-ring] [data-rhyt
 const RHYTHM_HUD_LOOK_FLY_MS=1350,RHYTHM_HUD_LOOK_FLY_LIFT=70,RHYTHM_HUD_LOOK_FLY_LAND=500;
 // 棒に掛かったあとの沈み(px)
 const rhythmHudLookFlyDip=ms=>{const t=ms-RHYTHM_HUD_LOOK_FLY_LAND;return t<=0?0:5*Math.exp(-t/150)*Math.sin(t/260*Math.PI*2)*(1-Math.pow(t/(RHYTHM_HUD_LOOK_FLY_MS-RHYTHM_HUD_LOOK_FLY_LAND),4));};
-// 飛ぶ絵は、幕のジャケットと同じ大きさ(size)で置き、縮めながら吊り画面の形(幅 w・perspective(300px) rotateY(24deg) skewY(-3deg))へ合わせる。小さい絵を引き伸ばさないので、出だしがぼけない
-const rhythmHudLookFlyAt=(ms,{dx,dy,size,w,right})=>{
+// 飛ぶ絵は size の大きさで置き、start 倍(幕のジャケットの見た目)から、縮めながら吊り画面の形(幅 w・perspective(300px) rotateY(24deg) skewY(-3deg))へ合わせる。
+// size は、絵の細かさ(元の絵は512px)が落ちない所まで小さくして、飛んでいる間の画面のメモリを抑える(RHYTHM_HUD_LOOK_FLY_DENSITY = 見た目の1pxに使う点の数の上限)
+const RHYTHM_HUD_LOOK_FLY_DENSITY=2;
+const rhythmHudLookFlyAt=(ms,{dx,dy,size,start,w,right})=>{
   const end=w/size,side=right?-1:1,p=Math.max(0,Math.min(1,(ms-RHYTHM_HUD_LOOK_FLY_LIFT)/(RHYTHM_HUD_LOOK_FLY_LAND-RHYTHM_HUD_LOOK_FLY_LIFT))),ex=p*p*(1.7-.7*p),ey=1-Math.pow(1-p,2.2),t=Math.max(0,ms-RHYTHM_HUD_LOOK_FLY_LAND),u=t/(RHYTHM_HUD_LOOK_FLY_MS-RHYTHM_HUD_LOOK_FLY_LAND);
   const lean=(p<1?-11*Math.sin(Math.PI*p):12*Math.exp(-t/270)*Math.sin(t/430*Math.PI*2)*(1-Math.pow(u,4)))*side,puff=1+.05*Math.sin(Math.PI*Math.min(1,ms/(RHYTHM_HUD_LOOK_FLY_LIFT*2.4))),px=.41*size*side,py=-(size/2+9/end),n=v=>v.toFixed(3);
-  return `translate(${n(dx*ex)}px,${n(dy*ey+rhythmHudLookFlyDip(ms))}px) scale(${(Math.pow(end,ex)*puff).toFixed(5)}) translate(${n(px)}px,${n(py)}px) rotate(${n(lean)}deg) translate(${n(-px)}px,${n(-py)}px) perspective(${n(300/end)}px) rotateY(${n(24*side*ex+lean*.9)}deg) skewY(${n(-3*side*ex)}deg)`;};
+  return `translate(${n(dx*ex)}px,${n(dy*ey+rhythmHudLookFlyDip(ms))}px) scale(${(start*Math.pow(end/start,ex)*puff).toFixed(5)}) translate(${n(px)}px,${n(py)}px) rotate(${n(lean)}deg) translate(${n(-px)}px,${n(-py)}px) perspective(${n(300/end)}px) rotateY(${n(24*side*ex+lean*.9)}deg) skewY(${n(-3*side*ex)}deg)`;};
 const rhythmHudLookFlyFrames=fn=>{const n=54,out=[];for(let i=0;i<=n;i++)out.push({transform:fn(RHYTHM_HUD_LOOK_FLY_MS*i/n)});return out;};
 // 画面を斜めに切った2枚の幕と、切れ目の光。縦は上下に・横は左右に分かれる
 const RhythmHudLookHalves=({art})=>{const url=useRhythmHudLookBackdrop(art),bg=url?{backgroundImage:`linear-gradient(rgba(5,4,23,.5),rgba(5,4,23,.72)),url(${url})`}:undefined;
@@ -349,15 +351,15 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
     const ease='cubic-bezier(.16,.9,.24,1)',go=(sel,from,delay)=>{const el=root.querySelector(sel);if(el&&typeof el.animate==='function')el.animate([{transform:from,opacity:0},{transform:'none',opacity:1}],{duration:420,delay,easing:ease,fill:'backwards'});};
     go('[data-rhythm-hud-left]','translateX(-105%)',120);go('[data-rhythm-hud-right]','translateX(105%)',120);go('[data-rhythm-song-clock]','translateY(-26px)',200);
     root.querySelectorAll('[data-rhythm-side-monster]').forEach((el,i)=>{if(typeof el.animate==='function')el.animate([{transform:`translateX(${i%2===0?'-':''}130%)`},{transform:'none'}],{duration:460,delay:220+i*60,easing:ease,fill:'backwards'});});
-    const jacket=jacketRef.current,flyer=flyRef.current,from=root.querySelector(RHYTHM_HUD_LOOK_FLY_FROM),box=from&&RHYTHM_VIEW_ROTATION.rectOf(from),edge=from?from.clientLeft:0,size=box?box.width-edge*2:0;
-    if(jacket&&flyer&&size>0&&jacket.offsetWidth>0&&typeof flyer.animate==='function'){
-      const m=RHYTHM_VIEW_ROTATION.rectOf(root),cs=getComputedStyle(jacket),[x,y,w,h]=[cs.left,cs.top,cs.width,cs.height].map(parseFloat),look=getComputedStyle(from),right=root.getAttribute('data-hl-hang')==='right',left=box.left-m.left+edge,top=box.top-m.top+edge,k=size/w,[gold,neon]=[flyer.querySelector('[data-hl-fly-rim="from"]'),flyer.querySelector('[data-hl-fly-rim="to"]')];
+    const jacket=jacketRef.current,flyer=flyRef.current,from=root.querySelector(RHYTHM_HUD_LOOK_FLY_FROM),box=from&&RHYTHM_VIEW_ROTATION.rectOf(from),edge=from?from.clientLeft:0,wide=box?box.width-edge*2:0;
+    if(jacket&&flyer&&wide>0&&jacket.offsetWidth>0&&typeof flyer.animate==='function'){
+      const m=RHYTHM_VIEW_ROTATION.rectOf(root),cs=getComputedStyle(jacket),[x,y,w,h]=[cs.left,cs.top,cs.width,cs.height].map(parseFloat),look=getComputedStyle(from),right=root.getAttribute('data-hl-hang')==='right',q=Math.min(1,RHYTHM_HUD_LOOK_FLY_DENSITY/(Number(window.devicePixelRatio)||1)),size=wide*q,left=box.left-m.left+edge+(right?wide-size:0),top=box.top-m.top+edge+(wide-size)/2,k=size/w,[gold,neon]=[flyer.querySelector('[data-hl-fly-rim="from"]'),flyer.querySelector('[data-hl-fly-rim="to"]')];
       Object.assign(flyer.style,{left:`${left}px`,top:`${top}px`,width:`${size}px`,height:`${size}px`,transformOrigin:right?'100% 50%':'0 50%'});
       // ふちは、幕の形と吊り画面の形を重ねて置き、透け具合だけで入れ替える
-      Object.assign(gold.style,{inset:`${-edge}px`,border:edge?`${edge}px solid ${look.borderTopColor}`:'0',borderRadius:look.borderTopLeftRadius,boxShadow:look.boxShadow});
+      Object.assign(gold.style,{inset:`${-edge*q}px`,border:edge?`${edge*q}px solid ${look.borderTopColor}`:'0',borderRadius:`${(parseFloat(look.borderTopLeftRadius)||0)*q}px`,boxShadow:look.boxShadow.replace(/(-?[\d.]+)px/g,(_,v)=>`${v*q}px`)});
       neon.style.boxShadow=`0 0 0 ${2*k}px #0b0a22,0 0 0 ${3.5*k}px rgba(103,232,249,.75),${(right?-7:7)*k}px ${7*k}px 0 rgba(5,4,23,.55)`;
       root.removeAttribute('data-hl-baked');root.setAttribute('data-hl-flying','1');from.style.visibility='hidden';
-      const way={dx:right?x+w-left-size:x-left,dy:y+h/2-top-size/2,size,w,right},time={duration:RHYTHM_HUD_LOOK_FLY_MS,fill:'both'},rail=root.querySelector('[data-hl-rail]'),flip=right?' scaleX(-1)':'';
+      const way={dx:right?x+w-left-size:x-left,dy:y+h/2-top-size/2,size,start:1/q,w,right},time={duration:RHYTHM_HUD_LOOK_FLY_MS,fill:'both'},rail=root.querySelector('[data-hl-rail]'),flip=right?' scaleX(-1)':'';
       const list=[flyer.animate(rhythmHudLookFlyFrames(ms=>rhythmHudLookFlyAt(ms,way)),time),gold.animate([{opacity:1},{opacity:1,offset:.12},{opacity:0,offset:.33},{opacity:0}],time),neon.animate([{opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.33},{opacity:1}],time)];
       if(rail)list.push(rail.animate(rhythmHudLookFlyFrames(ms=>{const q=Math.max(0,Math.min(1,(ms-100)/300));return `translate(${((right?105:-105)*Math.pow(1-q,3)).toFixed(3)}%,${rhythmHudLookFlyDip(ms).toFixed(3)}px)${flip}`;}),time));
       const end=()=>{if(flyStop.current!==end)return;flyStop.current=null;hangNow.current();root.removeAttribute('data-hl-flying');list.forEach(a=>{try{a.cancel();}catch(e){}});};
