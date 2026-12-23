@@ -1675,13 +1675,13 @@
    "go": [
     ["white","p-ripple",0,0,0.8],
     ["white","p-hover",0,0],
-    ["leap","p-leap-l",0,-1,1.1],
-    ["draw","p-bow-draw",0,1,0.75],
-    ["draw","p-gather-l",0,-3,0.9],
+    ["leap","p-leap-l",0,-5,1.1],
+    ["draw","p-bow-draw",0,-1,0.75],
+    ["draw","p-gather-l",0,-6,0.9],
     ["draw","p-birds",60,-5,1.2],
-    ["pulse","p-heart",0,2,0.95,0.93],
-    ["pulse","p-suck",0,-3,2,0.93],
-    ["pulse#2","p-stretch",0,-1,0.7]
+    ["pulse","p-heart",0,-1,0.95,0.93],
+    ["pulse","p-suck",0,-7,2,0.93],
+    ["pulse#2","p-stretch",0,-5,0.7]
    ],
    "land": [
     ["hit","x-ill-arrow",0,0],
