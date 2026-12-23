@@ -135,9 +135,10 @@ const BattleFxBoostName = ({ text, place, foe = false }) => {
   return <div ref={ref} data-boost-name className="absolute whitespace-nowrap font-black text-white" style={{ transform: 'translateX(-50%)', padding: `0 ${V.pad}px`, letterSpacing: '.04em', WebkitTextStroke: `.28em ${V.edge}`, paintOrder: 'stroke', background: `linear-gradient(90deg,transparent,${V.ground} 22%,${V.ground} 78%,transparent)` }}>{text}</div>;
 };
 
-const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemyArt = '', load = 'RICH', eco = false }) => {
+// tactics = タクティクス系の戦いか。敵の攻撃の強化・必殺技の映像・EXスキルのカットインはタクティクス系だけなので、ほかの戦いではその用意(絵・音・染めた立ち絵)をしない
+const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = null, slots, hand, enemyArt = '', load = 'RICH', eco = false }) => {
   const boxRef = React.useRef(null), shadeRef = React.useRef(null), underRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
-  const usable = BATTLE_FX_BOOST.usable({ load, eco });
+  const usable = BATTLE_FX_BOOST.usable({ load, eco }), foeId = tactics ? foeKey : null;
 
 
   // 開く・手放す。軽さの設定を途中で変えたときも、ここで手放す
@@ -291,7 +292,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     const warmed = r.warmed; // 1組につき1回だけ(手札が替わるたびに全部の組をやり直さない)
     const warm = () => { if (!S.alive || r.dead || S.plays.length) return; size(H() * 0.72); const img = enemyImg(); if (img) r.actor('enemy', img, 384); let drew = false; ['fire', 'bolt', 'floriel', 'acts', ...Object.values(BATTLE_FX_BOOST_ELEM_SETS)].forEach((n) => { const s = r.sprite(n, 'g#000000'); if (!s) { warmed.delete(n); return; } if (warmed.has(n)) return; warmed.add(n); drew = true; for (const turn of n === 'floriel' ? [null, [0, 0, 0, 3]] : [null]) { r.begin(); r.alpha = 0.02; r.draw(s, 0, 0, 40, 40); r.tint = battleFxBoostTint('#000000', 0.5); r.draw(s, 0, 0, 40, 40); r.tint = 0; r.add = 1; r.draw(s, 0, 0, 40, 40); r.reveal = turn; r.draw(s, 0, 0, 40, 40); r.flush(0.2); } }); if (drew) r.clear(); };
     S.prepare = (mons, names, foe) => {
-      S.mons = mons; battleFxBoostExPreload(mons); battleFxBoostBossPreload(foe); const foeSets = battleFxBoostFoeSets(foe); foeSets.forEach((n) => { if (!r.hasSet(n)) BATTLE_FX_BOOST.load(n, BATTLE_FX_BOOST_SHEETS[n].src, BATTLE_FX_BOOST_SHEETS[n].sprites, BATTLE_FX_BOOST_SHEETS[n].mesh, BATTLE_FX_BOOST_SHEETS[n].size).then((ok) => { if (ok) warm(); }); });
+      S.mons = mons; if (tactics) battleFxBoostExPreload(mons); battleFxBoostBossPreload(foe); const foeSets = battleFxBoostFoeSets(foe); foeSets.forEach((n) => { if (!r.hasSet(n)) BATTLE_FX_BOOST.load(n, BATTLE_FX_BOOST_SHEETS[n].src, BATTLE_FX_BOOST_SHEETS[n].sprites, BATTLE_FX_BOOST_SHEETS[n].mesh, BATTLE_FX_BOOST_SHEETS[n].size).then((ok) => { if (ok) warm(); }); });
       S.queue = []; mons.forEach((m, slot) => { if (m) names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); if (info && info.kind === 'act') for (const crit of [false, true]) { const p = { act: info.act, skill: name, unique, crit }; p.time = battleFxBoostActTime(p, (unique ? 650 : 0) + battleFxBoostMotionMs(m, name, unique) + 550); if (p.time) S.queue.push([slot, p]); } }); }); if (!S.simTimer) S.simTimer = setTimeout(simNext, 200);
       mons.forEach((m) => { if (!m) return; const me = battleFxBoostActorKey(m); let any = false;
         names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); battleFxBoostSetsOf(info).forEach((s) => { any = true; if (!r.hasSet(s.name)) BATTLE_FX_BOOST.load(s.name, s.src, s.sprites, s.mesh, s.size).then((ok) => { if (ok) warm(); }); }); });
@@ -306,7 +307,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     const onHide = () => { if (document.visibilityState === 'hidden') stop(); }; // 画面を離れたら、途中の演出は捨てる(戻ったとき敵と使う子が必ず見える)
     document.addEventListener('visibilitychange', onHide);
     return () => { S.alive = false; clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; live.current = null; BATTLE_FX_BOOST.leave(() => { battleFxBoostMovieDrop(); battleFxBoostExDrop(); }); };
-  }, [usable]);
+  }, [usable, tactics]);
 
   const mons = usable && Array.isArray(slots) ? slots : [], cards = usable && Array.isArray(hand) ? hand : [];
   const names = [...new Map(cards.filter((x) => x && (x.name || x.baseName)).map((x) => [`${x.name || x.baseName}|${x.type === 'unique'}`, [x.name || x.baseName, x.type === 'unique']])).values()];

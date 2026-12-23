@@ -3438,7 +3438,7 @@ function BattleScreen({
         </main>
         {/* 強化した技の演出(24-battle-fx-boost-stage.jsx)。公開の印が切のあいだは何も置かない */}
         <BattleFxBoostTrialPanel anim={attackAnim}/>
-        <BattleFxBoostStage foe={foeBoostNow} foeId={tacticsEnemyMotionKey(enemy)} anim={attackAnim} slots={slots} enemyArt={enemy?.imgUrl||''} hand={hand} load={fxLoad} eco={!!(ecoBattleView||liteBattleView)}/>
+        <BattleFxBoostStage tactics={Array.isArray(tacticsUnits)} foe={foeBoostNow} foeId={tacticsEnemyMotionKey(enemy)} anim={attackAnim} slots={slots} enemyArt={enemy?.imgUrl||''} hand={hand} load={fxLoad} eco={!!(ecoBattleView||liteBattleView)}/>
         {/* 間合いバー(2026-09-22 ユーザー依頼「タクティクスバトルのUIレイアウトを良くしたい」)。
             ★このモードの核は「敵と自分がどの間合いにいるか」なのに、敵の間合いは名前の横のバッジ、
               味方の間合いは枠の下のラベルと、離れた2か所を見比べないと分からなかった。
