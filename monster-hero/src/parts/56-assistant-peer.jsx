@@ -245,6 +245,8 @@ const normalizeAssistantPeerHomeWait = (raw) => {
 };
 const assistantPeerHomeWaitSave = (homeWait) => { ASSISTANT_PEER_STORE.set({ homeWait }); try { storeSet(ASSISTANT_PEER_HOME_WAIT_KEY, homeWait, false); } catch {} };
 // 遊びのあとのひとことは新しい物に入れ替える。会話は、待っている物があるうちは次を選ばない(呼ぶ側で見る)
+// 見終わった会話を待ちから外す。返事を選んだ会話は、その時に外す(返事の点はその場で入るので、残すと2回入る)
+const assistantPeerHomeWaitDrop = (id) => { const now = ASSISTANT_PEER_STORE.state.homeWait || [], next = now.filter(x => x.talk.id !== id); if (next.length !== now.length) assistantPeerHomeWaitSave(next); };
 const assistantPeerHomeWaitAdd = (entry) => assistantPeerHomeWaitSave(normalizeAssistantPeerHomeWait([entry, ...(ASSISTANT_PEER_STORE.state.homeWait || [])]));
 
 // ---------- 置き場(どの画面からも同じものを見る) ----------
@@ -738,9 +740,8 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     const at = st.homeOpenAt || 0;
     if (at === homeOpenRef.current) return;
     homeOpenRef.current = at;
-    const [next, ...rest] = ASSISTANT_PEER_STORE.state.homeWait || [];
-    if (!homeHold || cur || !next) return;
-    assistantPeerHomeWaitSave(rest);
+    const next = (ASSISTANT_PEER_STORE.state.homeWait || [])[0];
+    if (!homeHold || cur || !next) return; // 待ちから外すのは見終わった時(finish)。途中で離れても、次にまた印から見られる
     setCur({ talk: next.talk, special: next.special, step: 0, phase: 'lines', pick: null, ...(next.reaction ? { replay: true, reaction: true } : {}) });
   }, [st.homeOpenAt]);
   // HOME で窓を開いたら、押した顔の近くに出す(2026-11-28 台帳 r1126-073 追記3。前は画面の下のまん中に出て、入口の札にかぶった)。
@@ -807,6 +808,7 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
   const setToast = React.useCallback((t) => { if (t && t.kind === 'level' && assistantPeerLifeOn() && typeof growthFxPeerLevel === 'function') return; setToast0(t); }, []);
   const finish = React.useCallback(async (c) => {
     setCur(null);
+    if (!replay) assistantPeerHomeWaitDrop(c.talk.id); // 点を足す前に外す(同じ会話で2回足さない)
     // 見返し・ひとこと(reaction)は何も増やさない。遊びのあとのひとこと(replay を渡されていないとき)は onReplayEnd を呼ばない
     if (c.replay) { if ((!c.reaction || replay) && typeof onReplayEnd === 'function') onReplayEnd(); return; }
     const t = c.talk;
@@ -846,6 +848,7 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     const c = cur;
     if (!c || c.phase !== 'choice') return;
     if (!c.replay) {
+      assistantPeerHomeWaitDrop(c.talk.id);
       assistantPeerSaveChoice(c.talk.id, index);
       // ミニイベントの判定は、見終えたときの「ミニイベント」で増やす(返事のぶんは重ねない)
       if (c.talk.kind !== 'event') {

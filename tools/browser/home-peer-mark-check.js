@@ -89,6 +89,29 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
         check(`③ ${vp.tag}: 窓はイベントの帯の下に出て、台詞が切れない`, r.inBox && r.area.t >= r.face.b && r.area.t - r.face.b <= 90 && !r.cut, `窓 ${JSON.stringify(r.area)} / 帯 ${JSON.stringify(r.face)} / 切れ ${r.cut}`);
         check(`③ ${vp.tag}: 窓は画面の中にある${low ? '' : '・下の入口にかぶらない'}`, r.dock && (low || r.area.b <= r.dock.t + 1) && r.area.l >= 0 && r.area.r <= r.W && r.area.t >= 0 && r.area.b <= r.H, `窓 ${JSON.stringify(r.area)} / 入口の上端 ${r.dock && r.dock.t}`);
       }
+      // ⑤ 開いて途中で離れても残る・見終えると外れて点は1回だけ・返事を選んだら、その時に外れる
+      const g = await page.evaluate(async () => {
+        const S = ASSISTANT_PEER_STORE, wait = (ms) => new Promise(r => setTimeout(r, ms)), q = (x) => document.querySelector(x);
+        const ids = () => normalizeAssistantPeerHomeWait(JSON.parse(localStorage.getItem('mh_assistant_peer_home_wait_v1') || '[]')).map(x => x.talk.id);
+        const open = async () => { S.set({ homeOpenAt: Date.now() + Math.random() }); await wait(250); };
+        const away = async () => { ASSISTANT_LIFE_STORE.set({ open: true }); await wait(500); ASSISTANT_LIFE_STORE.set({ open: false }); await wait(700); };
+        if (q('[data-assistant-peer-close]')) { q('[data-assistant-peer-close]').click(); await wait(250); }
+        const t = { ...assistantPeerTalkList().find(x => x.pair && !x.choice && !x.special), choice: undefined };
+        assistantPeerHomeWaitSave([{ talk: t, special: false, reaction: false }]); await wait(200);
+        await open(); const opened = ids().join(); await away();
+        const kept = ids().join() === t.id && !q('[data-assistant-peer-talk]') && !!q('[data-home-talk-sign]');
+        const bond = () => JSON.stringify(S.state.bond), b0 = bond();
+        await open(); q('[data-assistant-peer-close]').click(); await wait(300);
+        const b1 = bond(), gone = !ids().includes(t.id); S.set({ homeOpenAt: Date.now() + 9 }); await wait(250);
+        const again = !!q('[data-assistant-peer-talk="' + t.id + '"]') || bond() !== b1;
+        if (q('[data-assistant-peer-close]')) { q('[data-assistant-peer-close]').click(); await wait(200); }
+        const c0 = [...assistantPeerExtraTalks().events, ...assistantPeerTalkList()].find(x => x.choice && x.choice.length), c = { ...c0, lines: c0.lines.slice(-1) };
+        assistantPeerHomeWaitSave([{ talk: c, special: false, reaction: false }]); await wait(200); await open();
+        q('[data-assistant-peer-talk]').click(); await wait(200); const before = ids().includes(c.id);
+        q('[data-assistant-peer-choice]').click(); await wait(250); const after = ids().includes(c.id);
+        return { opened: opened === t.id, kept, gone, again, changed: b0 !== b1, before, after };
+      });
+      check(`⑤ ${vp.tag}: 途中で離れても会話は残り、見終えると外れて2回は見られない。返事を選んだ会話は、選んだ時に外れる`, g.opened && g.kept && g.gone && !g.again && g.before && !g.after, JSON.stringify(g));
     } catch (e) { check(`${vp.tag}: 最後まで確かめられる`, false, String(e).split('\n')[0]); }
     await ctx.close();
   }
