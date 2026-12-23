@@ -319,7 +319,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       // 3ターンのあいだに敵が殴ってきていれば、完全回避でかわしている(殴られた回数ぶん、2回まで)
       const log = await page.evaluate(() => document.body.innerText);
       const avoided = p.filter(t => /👻 完全回避！/.test(t)).length;
-      check('狙われた攻撃を完全回避でかわす(1回ごとに1つ減る)', avoided >= 1 && avoided <= 2 && p.some(t => /完全回避！ (のこり1回|これで最後)/.test(t)),
+      check('狙われた攻撃を完全回避でかわす(1回ごとに1つ減る)', avoided >= 1 && avoided <= 2 && p.some(t => /完全回避！ (残り1回|これで最後)/.test(t)),
         `${avoided}回 / ${p.filter(t => /完全回避/.test(t)).join(' / ')}`);
       // 固有技「運命のコイン」: 使うたびに表か裏のどちらかが出る(手札に無いうちはふつうの攻撃)。
       // ★敵を倒すとWAVEの結果画面で止まるので、固有技を先に使う

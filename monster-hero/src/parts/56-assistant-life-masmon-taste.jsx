@@ -63,7 +63,16 @@ const amtBase = (raw, m) => {
   if (lin && some(raw.dislikeMon, x => x.monster && x.monster !== m && amtLin(x.monster) === lin)) s -= 18;
   return s;
 };
-const amtCoreLin = (aid) => { try { const mat = typeof assistantLifeCardMaterial === 'function' ? assistantLifeCardMaterial(aid) : null; return mat && mat.core ? mat.core : null; } catch (_) { return null; } };
+// 推しの血統。遊んで変わる前の表(amtRawPlan)の先頭の行から引く。
+//   assistantLifeCardMaterial(いまの好みを使う)から引くと「いまの好み → 推しの血統 → いまの好み …」と呼び合って戻らず、
+//   好みが動くたびに1人 0.1秒、点が大きく動くと画面が固まった(2026-12-23)。先頭の行は、下の amtEff が好きの段から下げないので、表でもいまの好みでも同じ
+const amtCoreLin = (aid) => {
+  try {
+    if (typeof assistantLifeEnabled === 'function' && !assistantLifeEnabled()) return null;
+    const raw = amtRawPlan(aid), first = raw && Array.isArray(raw.likeMon) ? raw.likeMon[0] : null;
+    return (first && (first.lineage || (first.monster ? amtLin(first.monster) : null))) || null;
+  } catch (_) { return null; }
+};
 const amtIsCore = (aid, m) => { const c = amtCoreLin(aid); return !!c && amtLin(m) === c; };
 // いまの点(はじめ + 差分)。推しの血統で、はじめが好きなら、好きの段より下がらない
 const amtEff = (aid, raw, rec, m) => {
@@ -152,7 +161,7 @@ const assistantLifeTasteBump = (aid, monsterId, kind, now = Date.now()) => {
       try {
         if (typeof assistantLifeDiaryAdd === 'function') {
           const who = typeof assistantLifeName === 'function' ? assistantLifeName(aid) : aid, n = amtMonName(c.target);
-          const txt = c.to === 'like' ? `${who}が ${n}を 好きになってきたみたい` : c.to === 'dislike' ? `${who}は ${n}が 苦手になってきたみたい` : c.from === 'dislike' ? `${who}は ${n}が 前ほど苦手じゃ なくなってきたみたい` : `${who}は ${n}に 前ほど夢中じゃ なくなったみたい`; // 掲示板の小さな札で言葉の途中で切れないよう、言葉の切れ目に空白(AssistantLifeChunks が空白で区切る)
+          const txt = c.to === 'like' ? `${who}が ${n}を 好きになってきたみたい` : c.to === 'dislike' ? `${who}は ${n}が 苦手になってきたみたい` : c.from === 'dislike' ? `${who}は ${n}が 前ほど苦手じゃないみたい` : `${who}は ${n}に 前ほど夢中じゃないみたい`; // 掲示板の小さな札で言葉の途中で切れないよう、言葉の切れ目に空白(AssistantLifeChunks が空白で区切る)
           void assistantLifeDiaryAdd(txt, [aid], { kind: 'note' });
         }
       } catch (_) {}
