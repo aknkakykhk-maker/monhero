@@ -2075,6 +2075,12 @@ function MsaMatchRows({ className = '', mode = 'watch', attrs = null, head = nul
   );
 }
 
+// 当たるまで before、当たったら中身を出す
+function MsxBoutSay({ wait, before, children }) {
+  const [on, setOn] = useState(!(wait > 0));
+  useEffect(() => { if (!(wait > 0)) return undefined; const t = setTimeout(() => setOn(true), wait); return () => clearTimeout(t); }, []);
+  return on ? children : before;
+}
 function MonsucArena({ s, info, engine, input, watch, onEnd }) {
   const reduce = useMemo(() => msaReduce(), []);
   const manual = Boolean(input && engine && typeof engine.createMatch === 'function');
@@ -2234,7 +2240,13 @@ function MonsucArena({ s, info, engine, input, watch, onEnd }) {
       head={<><b className="msc-ttl">{info.title} {MSC_STARS(info.star)}</b>{info.buffs ? <i className="msc-buff">✨ 特別な1話</i> : null}</>}
       foe={foeOn ? { list: itemsB, rep: msaRepIds(itemsB, null), dist: f.d, guts: f.g.B, lastMove: lastTechOf('B'), hitAt: hitAtB, danger: foeDanger, onOpen: (d) => setFoeSheet(d) } : null}
       stage={<MsaStage log={log} frames={frames} pos={pos} teams={stageTeams} venueImg={msaVenueBg(info.venue, bg)} ended={ended} win={result ? result.winner : null} introTitle={info.title} speedF={(MSA_SPEEDS.find(x => x.id === speed) || MSA_SPEEDS[0]).f} fill wide bout={bout ? msxBoutVenue(info.venue, bg) : ''} liveGuts={liveGuts} pauseSkillSe={paused} motionKindOf={monsucMotionKind} onEndGo={ended ? () => setEndTap(1) : null} roundMax={rLimit} endSub={judgeIdx >= 0 ? `${(log[judgeIdx] || {}).limit || rLimit}ラウンドで決着つかず・判定${won ? '勝ち' : '負け'}` : ''}/>}
-      say={call ? <div key={`call-${call.at}`} className={`msa-call ${call.k}`} data-msa-call={call.k}>{bout ? '' : '🎙 '}{call.t}</div> : sayNow}
+      say={(() => {
+        const now = call ? <div key={`call-${call.at}`} className={`msa-call ${call.k}`} data-msa-call={call.k}>{bout ? '' : '🎙 '}{call.t}</div> : sayNow; const r = log[pos];
+        if (!bout || !r || r.ev !== 'tech' || msaReduce()) return now;
+        // 新しい画面: 当たるまでは技の名前だけ。結果(ダメージ・会心・よけられた・逆転)は当たった時に出す(窓口 12/23)。文の中身は変えない
+        const m = ((stageTeams[r.side] || {}).members || [])[r.i] || {}; const fv = (MSA_SPEEDS.find((x) => x.id === speed) || MSA_SPEEDS[0]).f;
+        return <MsxBoutSay key={`say-${pos}`} wait={msaFxOf(log, r, false, fv).pre + msaMotionMs(monsucMotionKind(m.species, msaTechInfo(log, r))).hit} before={`${nm(r.side, r.i)}の ${r.name}!`}>{now}</MsxBoutSay>;
+      })()}
       mine={cardsOn ? { list: itemsA, rep: msaRepIds(itemsA, null), dist: f.d, guts: f.g.A, lastMove: lastTechOf('A'), hitAt: hitAtA, note: '命中はガッツで上下(▲▼)', onOpen: (d) => setTechSheet(d) } : null}
       controls={bout ? <MsxBoutBar opt={showBar ? mm.pending : null} onPick={pick} busy={busy} sheet={boutSheet} setSheet={setBoutSheet}/> : <><div ref={barRef}>{showBar ? <MsxManualBar opt={mm.pending} onPick={pick} onAuto={goAuto} busy={busy} look="c"/> : null}</div>
         {manual && !auto && busy && !ended && !showBar ? <div className="msa-wait">{e.side === 'B' ? '相手の番…' : ' '}</div> : null}</>}
