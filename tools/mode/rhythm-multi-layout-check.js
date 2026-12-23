@@ -645,7 +645,9 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         bs.forEach((b) => {
           const box = b.firstElementChild.getBoundingClientRect();
           const text = b.innerText.trim();
-          if (box.width < 20 || box.height < 12) bad.push(`${text}: 小さすぎる`);
+          // 回した画面では、端末から見た幅と高さが入れ替わる。見た目の幅・高さに直してから比べる
+          const bw = rot ? box.height : box.width, bh = rot ? box.width : box.height;
+          if (bw < 20 || bh < 12) bad.push(`${text}: 小さすぎる`);
           // カードの「上」= 回転していないときは上、回転中は見た目の上が画面の右
           const outside = rows.some((r) => (rot ? box.left >= r.right - 2 : box.bottom <= r.top + 2));
           if (!outside) bad.push(`${text}: カードの中に重なっている`);
