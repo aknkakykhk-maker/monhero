@@ -707,6 +707,7 @@ const Audio_ = (() => {
     "audio/se-mb-x-ham-shun.mp3": "c42199a582f6",
     "audio/se-mb-x-ham-star.mp3": "fd986dee1ddb",
     "audio/se-mb-x-ham-taihou.mp3": "a02dd8cb1b86",
+    "audio/se-mb-x-ill-arrow.mp3": "27569f7f3264",
     "audio/se-mb-x-ill-claw.mp3": "34fb91acd55c",
     "audio/se-mb-x-ill-gold.mp3": "102efdcf8e4f",
     "audio/se-mb-x-ill-great.mp3": "0368a49e697f",
