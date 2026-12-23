@@ -51,3 +51,6 @@
 - 外した: beat-play-polish-off-wip(#10587。30-rhythm-play で #10601 と衝突・リッタイくん2が解く)、beat-check-fixes(役目終わり)
 - 結果: 527本中525本OK。残り success-sound-check(se-su-levelup-s-* を reward-fx が使う)と big-update-release-check(ビートの枝待ち)
 - まとめ役: イッシンくん3 session_0113GBaCgqUDXThEnVuTQvgh
+
+## 追記(12/23 午後): 重さ
+- カードバトル縦と モンサク育成が本番超え(BATTLE_FX_BOOST / monsucBeta4 の分)。ビートはマトメくんが測る。数字と測り方は scratchpad の r3/perf と窓口への知らせ
