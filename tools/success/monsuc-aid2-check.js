@@ -114,5 +114,5 @@ for (const aid of ['atsu', 'kiki', 'mua', 'sorashido', 'kyuko', 'erubin']) for (
 { const dir = path.join(ROOT, 'monster-hero', 'src', 'parts'); const all = fs.readdirSync(dir).filter(f => f.endsWith('.jsx')).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   const n = (all.match(/aidSkill2/g) || []).length; ok(n === 1 && all.includes('...(b4 ? { rankBeta4: true, aidSkill2: true } : {})'), `aidSkill2 を渡すのは b4 の後ろの1か所だけ(いま ${n})`);
   ok(/const b4 = typeof msxBeta4Rel === 'function' && msxBeta4Rel\(\);/.test(all) && /const msxBeta4Rel = \(\) => \{ try \{ return msxBeta3Rel\(\) && RELEASE_FLAGS\.monsucBeta4 === true;/.test(all), 'b4 は印 monsucBeta4 だけで決まる');
-  ok(!/^\s*monsucBeta4:\s*true/m.test(all), '印 monsucBeta4 が入っている(公開の日まで切)'); }
+  ok(/^\s*monsucBeta4:\s*true/m.test(all), '印 monsucBeta4 が入っている(大型アップデートで公開した)'); }
 console.log(ng ? `NG monsuc-aid2-check: ${ng} 件(${n} 件中)` : `OK monsuc-aid2-check: ${n} 件`); process.exit(ng ? 1 : 0);
