@@ -292,14 +292,15 @@ const MSX_BOUT_CSS = `
 @media (max-width:359.98px),(max-height:350px){.mbv .mbv-foe .msa-tn{letter-spacing:-.08em;line-height:1}.mbv-foe button{padding:0 1px;line-height:1.15}.mbv-foe button:has(em){padding-top:4px}}
 @media (max-width:359.98px){.mbv-cards .s .ht>i:first-child{display:none}.mbv-hud .nm{font-size:13px;padding:0 3px 0 6px}.mbv-hud .nm.ln{font-size:11px}.mbv-desk .mbv-tools button.sw small{font-size:10px;letter-spacing:-.1em}.mbv-hud.B .nm{padding:0 6px 0 3px}.mbv-desk .mbv-tools{gap:3px}.mbv-desk .mbv-tools button:is(.w2,.sw){flex-grow:1.4}.mbv-hud{padding-left:34px}.mbv-hud.B{padding-right:34px}.mbv-hud .fc{width:42px;height:42px;top:9px}.mbv-cards .s{font-size:11px;gap:2px;letter-spacing:-.06em}.mbv-cards .s .ht b{font-size:15px}.mbv-desk .mbv-tools button{font-size:12px;border-width:6px}.mbv-desk .mbv-ops button{font-size:14px;border-width:7px}.mbv-desk .mbv-ops button.lg{font-size:12px}}
 .mbv .msa-stage.big .msa-dmg{margin-top:-16px}
-/* 大技の帯(MsaCutin)。毎コマの塗り直し(切り抜き・背景の位置・ぼかしの影・くり抜き)をやめ、焼いた面を動かすだけにする。白い光は、いつも攻め手の子の後ろ */
-.mbv .msa-cut .cr{width:150%;padding-top:150%;margin:-75% 0 0 -75%;-webkit-mask:none;mask:none;background:radial-gradient(circle,#0b0718 13%,#0b071800 24%),repeating-conic-gradient(from 0deg,#fff0 0 5deg,var(--k1) 5deg 6.5deg,#fff0 6.5deg 11deg);will-change:transform,opacity}
+/* 大技の帯(MsaCutin)。毎コマの塗り直し(切り抜き・背景の位置・ぼかしの影・くり抜き・光の筋の回転)をやめ、焼いた面を動かすだけにする(帯の間の計算 755 → 538ms/秒)。白い光は、いつも攻め手の子の後ろ */
+.mbv .msa-cut .cr{width:150%;padding-top:150%;margin:-75% 0 0 -75%;-webkit-mask:none;mask:none;background:radial-gradient(circle,#0b0718 13%,#0b071800 24%),repeating-conic-gradient(from 0deg,#fff0 0 5deg,var(--k1) 5deg 6.5deg,#fff0 6.5deg 11deg);opacity:.5;animation:mbvCutR .16s ease-out both}
 .mbv .msa-cut .cb{box-shadow:0 0 0 3px #fff;will-change:transform;animation-name:mbvCutA}.mbv .msa-cut.B .cb{animation-name:mbvCutB}.mbv .msa-cut.band .cb{--sk:-6deg}
 .mbv .msa-stage.mbx-on .msa-cut.B .cb{background:radial-gradient(60% 120% at 74% 60%,#fff,var(--k1) 42%,var(--k2))}
 .mbv .msa-cut .cl{inset:0 0 0 -20px;will-change:transform;animation-name:mbvCutL}.mbv .msa-cut .ca{will-change:transform,opacity}.mbv .msa-cut .ca :is(img,canvas){filter:none}
 @keyframes mbvCutA{0%{transform:skewY(var(--sk,-8deg)) translateX(-100%)}14%,86%{transform:skewY(var(--sk,-8deg))}100%{transform:skewY(var(--sk,-8deg)) translateX(100%)}}
 @keyframes mbvCutB{0%{transform:skewY(var(--sk,-8deg)) translateX(100%)}14%,86%{transform:skewY(var(--sk,-8deg))}100%{transform:skewY(var(--sk,-8deg)) translateX(-100%)}}
 @keyframes mbvTagOff{to{opacity:0}}
+@keyframes mbvCutR{from{opacity:0}}
 @keyframes mbvCutL{to{transform:translateX(20px)}}
 /* 場の低い縦: 技の番は、間合いの石を消し(間合いは相手の札の赤い枠でも分かる)、増減の札は受けた側だけ1列で出し(使ったガッツは技名の札にある)、ダメージの数字をよける */
 @media (orientation:portrait) and (max-height:620px){.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-hud.low .msa-gtags{flex-wrap:nowrap;white-space:nowrap;margin-top:42px}.mbv .msa-bands{top:calc(112px + var(--safe))}
