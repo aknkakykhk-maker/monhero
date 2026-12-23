@@ -80,6 +80,7 @@
 - monsucBoutNew は別の印のまま。12/24 12:00 に窓口が入れるか決める。そろわなければこの印だけ切で出す
 - card-battle-browser-check を新しい見た目に合わせるのは 12/24 11:00 まで(公開の後へは回さない)
 - 当日の SQL はモンサクの β4 の1つだけ。SINGULARITY の分は済み
+- ダイスキライライの約19MBの増加は、社長 OK でこのまま認める
 - BEAT_QUEST_RELEASE は入れない
 
 ### 試して駄目だった事
@@ -118,7 +119,6 @@
 
 まだ答えの無い事
 - モッチーの染色が2体目から遅くなる事を、社長が受け入れるか(窓口が聞く)
-- ダイスキライライの約19MBの増加を認めるか(窓口に聞いた)
 - 染色の画面だけ新しい見た目になっていない(窓口からモデルくんへ確かめ中)
 - カードの「手札を押せずに止まる」の原因(タクジョウくん3が調べ中)
 - 印を入れる条件「重さが今の本番以下」と、SINGULARITY を社長の iPhone で測る事は、まだ
@@ -127,7 +127,7 @@
 
 公開の後でよい物: rite-press-check に「見た回数」を出す(ミハリ5の指摘)・card-ai-grow-style-check を短くする。
 
-会話: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリくん6 session_0113GBaEVRSGUxR7hVAHWiGr / シラセくん3 session_0113GBaE2uyj5HAea976HtRW / ソダテくん4 session_0113GBaBPEXZmMZPUzh4f2Nz / オンガクくん2 session_0113GBaCHqMy9SYY6u9GMd1B / ダン session_0113GBaB9HdCUBQHNDwwi3Wm / エンシュツくん6 session_0113GBaAsKCNGPNeujwVy1KR / ハデヤくん session_0113GBaBQp31S7irC1MQCJ4r / タクジョウくん3 session_0113GBaEYAt3ewkcKDJgV6ey / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ハナサキ session_0113GBaCkxGB8wB2RK3hPizJ / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ。仕事の札は 88番。
+会話: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリくん6 session_0113GBaEVRSGUxR7hVAHWiGr / シラセくん3 session_0113GBaE2uyj5HAea976HtRW / ソダテくん4 session_0113GBaBPEXZmMZPUzh4f2Nz / オンガクくん2 session_0113GBaCHqMy9SYY6u9GMd1B / ダン session_0113GBaB9HdCUBQHNDwwi3Wm / エンシュツくん6 session_0113GBaAsKCNGPNeujwVy1KR / ハデヤくん session_0113GBaBQp31S7irC1MQCJ4r / ギシキくん2 session_0113GBaEsJowt9itAjeKNSeG / タクジョウくん3 session_0113GBaEYAt3ewkcKDJgV6ey / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ハナサキ session_0113GBaCkxGB8wB2RK3hPizJ / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ。仕事の札は 88番。
 
 ## 社長の決めごと(2026-12-18 から・この部に関わる分)
 
