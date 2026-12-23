@@ -11,7 +11,8 @@ const ROOT = path.resolve(__dirname, '../..'), SQL_DIR = path.join(ROOT, 'docs/s
 const NEW = 'RHYTHM_RANK_ALL_APPLY.sql', N = Number(process.argv[2]) || 5000;
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const body = fs.readFileSync(path.join(SQL_DIR, NEW), 'utf8').replace(/--[^\n]*/g, '');
-check('SQL の本文に、記録や既存の物を消す・書き換える文が無い', !/\b(delete|update|truncate|alter|insert|drop)\b/i.test(body));
+check('SQL の本文に、記録や既存の物を消す・書き換える文が無い', !/\b(delete|update|truncate|alter|insert|drop)\b/i.test(body.replace(/alter table rhythm_private\.mark_secret enable row level security/, '').replace(/insert into rhythm_private\.mark_secret/, '')));
+check('秘密の値は本文に無く、流した時に作る', /gen_random_uuid\(\)/.test(body) && !/'[0-9a-f]{16,}'|\\x[0-9a-f]{8,}/i.test(body));
 const has = (c) => spawnSync('sh', ['-c', `command -v ${c}`]).status === 0;
 if (!has('psql') || !has('pg_ctlcluster') || (process.getuid && process.getuid() !== 0)) { console.log('SKIP: PostgreSQL を動かせないので、本文だけ見ました'); process.exit(failed ? 1 : 0); }
 const sh = (c) => spawnSync('sh', ['-c', c], { encoding: 'utf8' }); if (!/online/.test(sh('pg_lsclusters').stdout || '')) sh('pg_ctlcluster 16 main start');
@@ -91,10 +92,16 @@ try {
   check('自分の順位が全部の譜面に付く', S.filter((x) => x.myPlace).length === mine.length && mine.every((g) => S.some((x) => x.song === g[0] && x.diff === g[1] && x.myPlace === g[2])), `${mine.length}譜面`);
   const P = JSON.parse(query(`select public.rhythm_rank_all_people('${me.id}','x')`)); check('人の一覧で、自分の印は1人だけ', P.filter((x) => x.me).length === 1 && P.length === new Set(got.map((g) => g[6])).size, `${P.length}人`);
   const R = JSON.parse(query('select public.rhythm_rank_all_recent()')); check('最近の記録は新しい順・60件・1人1譜面1件', R.length === 60 && R.every((x, i) => !i || R[i - 1].at >= x.at) && new Set(R.map((x) => x.person + x.song + x.diff)).size === 60);
-  const one = JSON.parse(query(`select public.rhythm_rank_all_person('${P[1].person}','${me.id}','x')`)); check('人から見る: 譜面の数が一覧と同じ', one.rows.length === P[1].charts, `${one.rows.length}譜面`);
+  const one = JSON.parse(query(`select public.rhythm_rank_all_person('${P[1].person}','${me.id}','x')`)); check('人から見る: 難易度ごとの曲数・1位の数が人の一覧と同じ', DIFFS.concat('ALL').every((d) => one.rows.filter((x) => x.diff === d).length === ((P[1].by[d] || [0])[0]) && one.rows.filter((x) => x.diff === d && x.place === 1).length === ((P[1].by[d] || [0, 0])[1])) && one.rows.filter((x) => x.diff === 'ALL').every((x) => one.rows.some((y) => y.song === x.song && y.diff === x.made && y.score === x.score)), `${one.rows.length}行`);
   check('知らない人の目印では空が返る', query("select public.rhythm_rank_all_person('zzz') is null") === 't');
   check('答えに内部の id が無い', !/breeder-\d|identity|breeder_id/.test(JSON.stringify([S, P, R, one])));
   const an = psql(`-tA -v ON_ERROR_STOP=1 -d ${DB}`, `set role anon; select jsonb_array_length(public.rhythm_rank_all_songs());`); check('anon が呼べる', an.status === 0, an.stderr.slice(0, 200));
+  const deny = (q2) => psql(`-tA -v ON_ERROR_STOP=1 -d ${DB}`, `set role anon; ${q2};`).status !== 0;
+  check('anon は秘密の値も、中の関数も読めない', deny('select * from rhythm_private.mark_secret') && deny("select rhythm_private.person_mark('a')") && deny('select count(*) from rhythm_private.chart_places()') && deny('select count(*) from rhythm_private.people()'));
+  check('anon が呼べる新しい関数は4つだけ・全部に search_path と3秒の打ち切り', query("select count(*) filter (where has_function_privilege('anon', p.oid, 'execute') and has_schema_privilege('anon', n.oid, 'usage')) || '/' || count(*) filter (where p.proconfig::text like '%search_path=%') || '/' || count(*) filter (where p.proconfig::text like '%statement_timeout=3s%') || '/' || count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'rhythm_private' or p.proname like 'rhythm_rank_all_%'") === '4/7/4/7');
+  check('目印は秘密の値を知らないと作れない・流し直しても変わらない', P.every((x) => !people.some((y) => ['', 'mh-rhythm-person:'].some((h) => require('crypto').createHash('md5').update(h + y.id).digest('hex').startsWith(x.person)))) && run(sql).status === 0 && JSON.parse(query('select public.rhythm_rank_all_people()')).map((x) => x.person).join() === P.map((x) => x.person).join());
+  check('最近の記録は、いくつ頼まれても200行まで', JSON.parse(query('select public.rhythm_rank_all_recent(null, 99999)')).length === 200);
+  const cnt = query(fs.readFileSync(path.join(SQL_DIR, 'RHYTHM_RANK_ALL_RENAMED_COUNT.sql'), 'utf8')).split('|').map(Number); check('2行に分かれている表を数える SQL が、突き合わせの数と同じ', cnt[0] === lists && cnt[1] === merged, `${cnt.join('/')} と ${merged}`);
   run("insert into public.rhythm_ranking_song_exclusions(song_id) values ('song_3')"); check('除外の曲は出ない', !JSON.parse(query('select public.rhythm_rank_all_songs()')).some((x) => x.song === 'song_3'));
   const ms = (f) => Number((query(`explain (analyze, format text) select ${f}`).match(/Execution Time: ([\d.]+)/) || [])[1]);
   const times = ['rhythm_rank_all_songs()', 'rhythm_rank_all_recent()', 'rhythm_rank_all_people()', `rhythm_rank_all_person('${P[1].person}')`].map((f) => `${f.split('(')[0].slice(16)} ${Math.round(ms(`public.${f}`))}ms`);
