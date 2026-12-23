@@ -19,13 +19,14 @@ process.env.SHOT_DSF = val('--dsf', '1');
 const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], minor: [390, 844] };
 // 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない)。3つは新しい所、1つは過去の日
 const MINOR_TITLES = ['タクティクスバトルの敵の絵が、くっきり見えるようになりました', 'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', 'まとめてダウンロードする量が、約104MB少なくなりました', '図鑑・曲の鑑賞画面・音の動作を軽くしました'];
-const LAST_SEEN = '2026-12-19 23:10', LAST_SEEN_FEW = '2026-12-23 00:30'; // たまった人(34件) / 少ない人(3件)。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
+const LAST_SEEN = '2026-12-19 23:10', FEW_COUNT = 3; // たまった人の時刻 / 少ない人(few)に残す新しいお知らせの数。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)。
+// few の時刻は決め打ちにしない: お知らせは毎日増えるので、その時のデータの新しい方から数えて決める(12/23 00:30 に固定していて、同じ日の項目が7件になった日に落ちた)
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
 let bad = 0;
 const check = (name, ok, note = '') => { if (!ok) bad += 1; console.log(`${ok ? 'OK' : 'NG'} ${name}${note ? ` … ${note}` : ''}`); };
 
 async function run(tag, port) {
-  const [w, h] = SIZE[tag], FEW = tag === 'few', SEEN = FEW ? LAST_SEEN_FEW : LAST_SEEN;
+  const [w, h] = SIZE[tag], FEW = tag === 'few', SEEN_FIRST = LAST_SEEN; let SEEN = SEEN_FIRST;
   fs.mkdirSync(path.join(OUT, '_bot', tag), { recursive: true });
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `news-${tag}`, report, viewport: { width: 390, height: 844 } });
@@ -35,7 +36,7 @@ async function run(tag, port) {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)
     if (!old) localStorage.setItem('mh_home_refresh_preview_proto', '1');
     if (!localStorage.getItem('__news_seeded')) for (const t of ['update', 'issue']) { localStorage.removeItem(`mh_changelog_seen_ids_${t}`); localStorage.setItem(`mh_changelog_seen_${t}`, JSON.stringify(seen)); localStorage.setItem('__news_seeded', '1'); }
-  } catch (_) { /* 中の空の枠では保存が使えない */ } }, [OLD, SEEN]);
+  } catch (_) { /* 中の空の枠では保存が使えない */ } }, [OLD, SEEN_FIRST]);
   const shot = async (name) => { if (!SHOTS) return; await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, `${OLD ? 'old' : 'new'}-${name}-${tag}.png`) }); };
   const measure = async (name) => {
     const r = await p.evaluate(() => {
@@ -50,6 +51,18 @@ async function run(tag, port) {
   const tab = async (label) => { await p.locator('.mh-changelog-tabs button', { hasText: label }).click(); await p.waitForTimeout(400); };
   try {
     await prepareVeteran(s); await s.backHome(); await s.dismissOverlays(10);
+    if (FEW) { // 新しい方から FEW_COUNT 件(同じ時刻の物・1行の項目が無い時は、6件までで足す)だけを未読にして、開き直す
+      SEEN = await p.evaluate(([n, max]) => {
+        const pinned = new Set(changelogPinnedEntries().map(e => e.id)), all = changelogEntriesOfTab('update').filter(e => !changelogIsMinor(e) && !pinned.has(e.id));
+        const days = [...new Set(all.map(e => e.date))].sort().reverse();
+        const fit = days.slice(1).find(d => { const left = all.filter(e => e.date > d); return left.length >= n && left.length <= max && left.some(e => !newsIsBig(e)); });
+        if (!fit) return '';
+        for (const t of ['update', 'issue']) { localStorage.removeItem(`mh_changelog_seen_ids_${t}`); localStorage.setItem(`mh_changelog_seen_${t}`, JSON.stringify(fit)); }
+        return fit;
+      }, [FEW_COUNT, 6]);
+      check('few 未読を少しだけ残す時刻が決まる', !!SEEN, SEEN || `新しい方から${FEW_COUNT}〜6件に、1行の項目が無い`); if (!SEEN) return;
+      await p.reload(); await s.backHome(); await s.dismissOverlays(10);
+    }
     const open = SCENES.find(x => x.id === 'home-changelog').go;
     const shown = () => p.locator('[data-changelog-list]').count();
     for (let i = 0; i < 4 && !(await shown()); i++) { await p.waitForTimeout(500); await s.dismissOverlays(10); await open(s).catch(() => {}); }
@@ -87,7 +100,7 @@ async function run(tag, port) {
       return { first: !!f && document.querySelector('[data-news-board]').firstElementChild === f, n: f && +f.dataset.newsFresh, tops: [...f.querySelectorAll('[data-news-top] [data-news-id]')].map(e => ({ id: e.dataset.newsId, seen: seen(e) })), folds: [...f.querySelectorAll('[data-news-fold]')].map(e => ({ n: +e.dataset.newsCount, seen: seen(e) })), rows: f.querySelectorAll('[data-news-row]').length }; });
     check(`${tag} 前に見た時より新しい物が一番上にある`, head.first && head.n === want.length, `${head.n}/${want.length}件`);
     check(`${tag} はじめに描くのは一部だけ`, first.nodes < 1500, `${first.nodes}個`);
-    if (FEW) check('few 6件までは畳まない', want.length <= 6 && !head.folds.length && head.rows > 0);
+    if (FEW) check('few 6件までは畳まない', want.length >= FEW_COUNT && want.length <= 6 && !head.folds.length && head.rows > 0);
     else {
       check(`${tag} 大きい3つと、遊びごとの行に畳む`, head.tops.length === 3 && head.folds.length > 0 && !head.rows && 3 + head.folds.reduce((a, f) => a + f.n, 0) === want.length, `行 ${head.folds.length}本`);
       const groups = head.tops.map(t => want.find(x => x.id === t.id).group); check(`${tag} 3つの順: イベント → 新モンスター → 新曲`, groups.join() === 'event,monster,rhythm', groups.join());
