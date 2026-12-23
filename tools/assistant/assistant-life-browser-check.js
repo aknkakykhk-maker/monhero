@@ -88,7 +88,10 @@ const standProblems = async (page, combos, label) => {
   for (const ids of combos) {
     const key = await page.evaluate((ids) => {
       const l = ASSISTANT_LIFE_STORE.state.life; const solo = { ...l.solo }; for (const k of Object.keys(solo)) if (ids.includes(k)) delete solo[k];
-      const groups = (l.groups || []).map(g => ({ ...g, ids: g.ids.filter(x => !ids.includes(x)) })).filter(g => g.ids.length >= 2);
+      const rest = (l.groups || []).map(g => ({ ...g, ids: g.ids.filter(x => !ids.includes(x)) })), groups = rest.filter(g => g.ids.length >= 2);
+      // 相手がいなくなった1人は「ひとり」へ移す。消すと住人の数が合わず、60秒ごとの見直し(assistantLifeNow)が「顔ぶれが変わった」と見て様子を作り直し、
+      //   押す前に、ここで作った組が消えることがあった(CI で「場面が開かない」・2026-12-23)
+      for (const g of rest) if (g.ids.length === 1) solo[g.ids[0]] = { doing: g.doing, place: g.place };
       const g = { ids, doing: 'cards', place: 'cardroom' }; const pl = ASSISTANT_LIFE_STORE.state.play || {};
       ASSISTANT_LIFE_STORE.set({ play: { ...pl, counts: { ...(pl.counts || {}), watch: 0 } }, life: { ...l, solo, watched: [], groups: [...groups, g] } });
       return assistantLifeGroupKey(g);

@@ -1218,9 +1218,7 @@ const assistantPeerRequestGen = async ({ metIds, stats }) => {
     const [rawMemo, rawMemoV2, rawLast] = await Promise.all([storeGet(ASSISTANT_CHAT_MEMO_KEY, {}, false), storeGet(ASSISTANT_CHAT_MEMO_V2_KEY, {}, false), storeGet(ASSISTANT_CHAT_LAST_KEY, {}, false)]);
     const peerMemos = assistantPeerMemosFor(null, normalizeAssistantChatMemo(rawMemoV2, rawMemo), normalizeAssistantChatLast(rawLast));
     const breederId = await ensureBreederId();
-    const r = await fetch(ASSISTANT_CHAT_URL, { method: 'POST', headers: SB_HEADERS,
-      body: JSON.stringify({ kind: 'peer_talks', breederId: breederId || 'unknown', pairs, peerMemos, stats }) });
-    const res = r.ok ? await r.json() : null;
+    const res = await assistantChatPost({ kind: 'peer_talks', breederId: breederId || 'unknown', pairs, peerMemos, stats }, ASSISTANT_CHAT_MAKE_TIMEOUT_MS);
     if (!res || res.ok !== true || !Array.isArray(res.talks)) return 'failed';
     const stamp = `${day.replace(/-/g, '')}-${asked.asked}`;
     const next = normalizeAssistantPeerGen({ day, asked: asked.asked, talks: [...asked.talks, ...res.talks.map((t, i) => ({ ...t, id: `gen-${stamp}-${i + 1}` }))] });
