@@ -3428,5 +3428,28 @@
    "license": "CC0",
    "page": "https://opengameart.org/content/thwack-sounds"
   }
+ ],
+ "mochi-stick": [
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_02.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_08.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  },
+  {
+   "file": "40-cc0-water-splash-slime-sfx/slime_16.ogg",
+   "pack": "40 CC0 water / splash / slime SFX",
+   "author": "rubberduck",
+   "license": "CC0",
+   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx"
+  }
  ]
 }

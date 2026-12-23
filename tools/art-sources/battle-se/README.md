@@ -12,7 +12,7 @@
 
 決まり: 社長「属性関係ないのに属性ぽくしないで。もっと技に合わせたエフェクトで」。火・雷・氷の音は、名前がはっきりそう言う技だけ(OK済みの `se-bt2-*` を使う)。見本で OK をもらった9つの技の音は変えない。
 
-- 音: `monsuc/` 163本(計 約1.7MB。いちばん重い観客のざわめきで約70KB)。作る道具は `monsuc.py`(見本の分と3段階のビーム)・`monsuc-more.py`(広げた分)・`beatquest.py`(k- と bit- と w-)。出どころは `monsuc/sources.json`(無い物は録音を使わない合成)
+- 音: `monsuc/` 164本(計 約1.7MB。いちばん重い観客のざわめきで約70KB)。作る道具は `monsuc.py`(見本の分と3段階のビーム)・`monsuc-more.py`(広げた分)・`beatquest.py`(k- と bit- と w-)。出どころは `monsuc/sources.json`(無い物は録音を使わない合成)
 - 表: `monsuc-table.json`。349の技を名前で引く。技の一覧から作り直す: `python3 monsuc-assign.py <bout-techs.js の LIST を JSON にした物>`(`fin`・`techDb` などの大きさは作り直されないので、技を足したら測り直す)
 - 大きさ: 表の `_dB` のとおり。349の技すべてを、×1・×2・会心・とどめで計算し、山が 1.0 を超えないことを確かめた
 - 観客の声: `crowd/`(freesound の CC0 が4本。各ページの許可の欄を 2026-12-22 に確かめた。取ったのは会員でなくても聞ける試聴用の mp3)。ざわめき `crowd-bed` はくり返して敷く
@@ -24,7 +24,7 @@
 
 - `cannon-charge-m1〜3` 溜め / `cannon-fire-m1〜3` 光線 / `ray-hit-m1〜3` 当たり / `ray-tick-1〜3` 続けて当たる1発ずつ / `ray-fade` 光が消える / `ray-burst` とどめの光のはじけ
 - 当たる・続けて当たる・消える・はじける は別々の音なので、画面の速さ(×2)でも絵に合う。外れとガードでは光線だけが鳴る
-- 前の `cannon-burst`・`mochi-swell`・`final-blast`・`mochi-stick` は消した(`monsuc.py` を回し直すと出てくるので、写さない)。`cannon-charge`・`cannon-fire`(印なし・-mid・-big)はメガレイなどが使っている
+- 前の `cannon-burst`・`mochi-swell`・`final-blast` は消した(`mochi-stick` はぺろりんが使う)(`monsuc.py` を回し直すと出てくるので、写さない)。`cannon-charge`・`cannon-fire`(印なし・-mid・-big)はメガレイなどが使っている
 - 短い動画に音を付ける: `measure/clip_mix.py`(部品と同じ決まりで混ぜる)
 
 ### 残っている事
