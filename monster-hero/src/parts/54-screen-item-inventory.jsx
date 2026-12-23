@@ -94,6 +94,7 @@ function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
 const RFB_ITEM_PLACES = Object.freeze({ use: ['ここで使う', 'gift'], battle: ['バトルのスキップで使う', 'attack'], temple: ['神殿で使う', 'shine'], masu: ['マスモン詳細で使う', 'paw'], market: ['マーケットで使う', 'gem'], beat: ['モンヒロビートで使う', 'note'], life: ['助手に使う', 'bond'] });
 const rfbItemPlace = (item) => {
   const life = typeof assistantLifeEnabled === 'function' && assistantLifeEnabled();
+  if (item.id === 'buddy_trait_seed') return ['masu', 'マスモン一覧'];
   switch (item.usage) {
     case 'battleSkip': return ['battle', DIFFICULTY_SETTINGS[item.skipDifficulty]?.label || ''];
     case 'breakthrough': return ['temple', '限界突破'];
@@ -103,6 +104,7 @@ const rfbItemPlace = (item) => {
     case 'soulRankRespec': case 'soulCrystal': return ['masu', '魂格特性'];
     case 'heroProofShard': return ['market', `${HERO_PROOF_SHARD_PER_PROOF}個 → 勇者の証1個`];
     case 'rhythmBuddy': return ['beat', 'マルチでマスモンを呼ぶ'];
+    case 'assistantLife': return ['life', life ? null : '助手ライフ']; // 家具と特別な治療。前は抜けていて、助手ライフを開かない「使う」が出ていた
     case 'assistantPeer': return ['life', life ? null : 'プロフィールの関係図'];
     default: return ['use', null];
   }

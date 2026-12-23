@@ -27,7 +27,14 @@ const MSX_SCENARIOS = Object.freeze([
   { aid: 'kiki', no: 4, title: '静かな特訓と、火力の見せどころ', lead: 'おとなしい口調で火力を信じる助手と、静かな特訓を重ねて一撃で押し切る物語', tag: 'ふつう',
     perk: 'トレーニングの疲れが15%少ない。静かな一撃の大会で優勝すると、1番得意な能力が+12', eps: ['静かな特訓', '守りを忘れる', 'ためらいの一撃'],
     hello: 'あの岩に、一撃だけ。全部のちからを、一本にのせてみましょ' },
+  { aid: 'sorashido', no: 5, title: 'みんなの予定表', lead: '計算と検証が大好きな助手と、仲間の予定を合わせてヒーローズファイナルを目指す物語', tag: 'ふつう',
+    perk: 'けが・病気になりにくい', eps: ['攻略まとめ', '寝る間も惜しんで', '計算外'], hello: 'ほほー！ 育てがいがありますね。まずは予定を立てましょうか笑' },
+  { aid: 'kyuko', no: 6, title: '読み切った先の一手', lead: 'ゆるく見えて誰よりくわしい助手と、先を読んで勝負の日に賭ける物語', tag: '難しい',
+    perk: '伸びどき(ピーク)に、専用の大会が開かれる', eps: ['曲線を読む', '数字ばっか見てた', '最後は勘'], hello: 'ほい！ まあ、なんとかなるっしょ笑' },
+  { aid: 'erubin', no: 7, title: '助けて、助けられて', lead: 'やさしい助手と、困っている仲間を助けながら歩いていく物語', tag: 'やさしい',
+    perk: 'けが・病気が1ターン早く治る。通院で治りやすい', eps: ['いただきます', '叱るのは苦手', '光の向こう'], hello: '無理しないで、ゆっくりいこうね。ごはんもちゃんと食べよっか☺️' },
 ]);
+// β4(印 monsucBeta4)で選べるようになる3人は MSX_SCENARIOS の後ろに足してある。準備中の札の並びは下の順のまま
 const MSX_SOON_AIDS = Object.freeze(['momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']);
 const MSX_STAT_ICON = Object.freeze({ life: '❤️', pow: '🏋️', wise: '📖', hit: '🎯', eva: '👣', tough: '🛡️' });
 const MSX_STAT_NAME = Object.freeze({ life: 'ライフ', pow: 'ちから', wise: 'かしこさ', hit: '命中', eva: '回避', tough: '丈夫さ' });
@@ -138,7 +145,7 @@ const msxRunOverMerge = (raw, ov) => {
 // 続きから戻す画面。知らない名前は毎ターンの画面(main)へ。
 //   ★行動が済んだターン(acted)で main に戻すと、何を押しても断られて先へ進めない(2026-12-22 総点検6番: あつの弟子のイベント中に閉じた育成)。
 //     その形の保存は、弟子のイベントの段(dsev)へ戻す。選ぶ前なら選ぶ所から・選んだあとなら結果から・どちらでもなければ「次へ」でターンを閉じる。もう止まっている育成もこれで動く
-const MSX_RUN_PHASES = Object.freeze(['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro', 'dsev']); // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
+const MSX_RUN_PHASES = Object.freeze(['main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'begin', 'intro', 'dsev', 'wish', 'wishres', 'rv1']); // begin・intro(育成の始まりの場面)も戻す(r1115-171 c: 再読み込みで導入と初回の処理が飛ばない)
 const msxResumePhase = (phase, s) => {
   const p = MSX_RUN_PHASES.includes(phase) ? phase : 'main';
   return p === 'main' && s.acted === true && !s.battle && !s.over ? 'dsev' : p;
@@ -588,7 +595,8 @@ const msxSceneBg = (turn = 1) => {
   const [time, label] = MSX_TIMES[(t - 1) % 3];
   const cal = msxCalendar(t);
   const pick = typeof window !== 'undefined' && typeof window.successHomeScene === 'function' ? window.successHomeScene(cal.season, time) : null;
-  return { bg: pick && pick.image ? pick.image : MSX_OLD_BG[time], time: label, season: cal.season };
+  const bg = pick && pick.image ? pick.image : MSX_OLD_BG[time];
+  return { bg: typeof msxPolBg === 'function' ? msxPolBg(bg) : bg, time: label, season: cal.season };
 };
 // 大会の会場(debut / cup / hero / summit)
 const msxVenueBg = (venue) => { const f = typeof window !== 'undefined' && typeof window.successSceneById === 'function' ? window.successSceneById(`venue-${venue}`) : null; return f && f.image ? f.image : 'images/story-bg/monhero_town.jpg'; };

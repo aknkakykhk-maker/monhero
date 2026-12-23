@@ -270,6 +270,11 @@
     {"id":"turn.awake.fire.momosuke1","who":"momosuke","e":"surprise","t":"わわわっ！！ {mon}がピカーってなってる！！"},
     {"id":"turn.awake.fire2.momosuke1","who":"momosuke","e":"excited","t":"すごいすごい！！ 虹色がとまらないよ♡"},
     {"id":"turn.peak.soon.momosuke1","who":"momosuke","e":"excited","t":"もうすぐ伸びどきだよ！！ わくわくするね♡"},
+    {"id":"ev.rv1.first.momosuke1","who":"momosuke","e":"surprise","t":"え、{rival}がめっちゃ見てくる w これ、ライバルってやつじゃん！！"},
+    {"id":"ev.rv1.none.momosuke1","who":"momosuke","e":"normal","t":"{rival}とまだ当たってないね。早く{mon}のこと、見せつけてやりたい w"},
+    {"id":"ev.rv1.up.momosuke1","who":"momosuke","e":"excited","t":"{rival}、また来た w {mon}の追っかけになってるじゃん♡"},
+    {"id":"ev.rv1.down.momosuke1","who":"momosuke","e":"troubled","t":"{rival}に負けっぱなしは、ももがイヤ！！ 次は{mon}が主役だからね"},
+    {"id":"ev.rv1.even.momosuke1","who":"momosuke","e":"happy","t":"{rival}と五分じゃん！！ 次で決めたら、いちばん目立てるよ♡"},
     {"id":"scn.momosuke.wear.oct.a.momosuke1","who":"momosuke","e":"excited","t":"小悪魔もも、登場！！ つのもしっぽもついてるの、かわいくない？ w"},
     {"id":"scn.momosuke.wear.oct.a.narr1","who":"narr","t":"{mon}は、ゆれるしっぽを追いかけて、くるくる回りはじめた。"},
     {"id":"scn.momosuke.wear.oct.a.momosuke2","who":"momosuke","e":"happy","t":"{mon}、つかまえられるもんなら、つかまえてみ？ w"},
@@ -280,6 +285,13 @@
     {"id":"scn.momosuke.wear.xmas.a.momosuke2","who":"momosuke","e":"happy","t":"{mon}、見とれちゃった？ まあ、ももだししょうがないよね w"},
     {"id":"scn.momosuke.wear.xmas.b.momosuke1","who":"momosuke","e":"happy","t":"サンタももだよ！！ 帽子のひいらぎ、かわいいでしょ w"},
     {"id":"scn.momosuke.wear.xmas.b.momosuke2","who":"momosuke","e":"wink","t":"{mon}、ほしい物ある？ 聞くだけ聞いてあげる w"},
+    {"id":"ev.wish.ask.train.momosuke1","who":"momosuke","e":"wink","t":"お願いあるんだけど♡ {mon}の{stat}、続けて鍛えてみてよ。絶対もっと映えるって！！"},
+    {"id":"ev.wish.ask.shugyo.momosuke1","who":"momosuke","e":"excited","t":"修行行こ！！ {mon}の新しい技、ももがいちばんに見たい♡"},
+    {"id":"ev.wish.ask.cup.momosuke1","who":"momosuke","e":"excited","t":"大会で1回勝つとこ見せて！！ 最前列、もう空けてあるから w"},
+    {"id":"ev.wish.a.momosuke1","who":"momosuke","e":"happy","c":"a","t":"やった！！ さすが{name}、話がはやい♡"},
+    {"id":"ev.wish.b.momosuke1","who":"momosuke","e":"normal","c":"b","t":"そっか、おっけー w また今度おねだりするね♡"},
+    {"id":"ev.wish.done.momosuke1","who":"momosuke","e":"excited","t":"ほんとにやってくれたじゃん！！ {mon}も{name}も、今日はもも公認の主役♡"},
+    {"id":"ev.wish.miss.momosuke1","who":"momosuke","e":"happy","t":"いいって w がんばってるの、ももはちゃんと見てたし♡"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });

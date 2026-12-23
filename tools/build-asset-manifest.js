@@ -96,7 +96,7 @@ function coreFiles() {
 }
 
 // 刷新したホームの絵は、公開の印(HOME_REFRESH_PUBLIC_RELEASE)を入れるまで一覧に載せない(見えない絵を遊ぶ人に落とさせない・2026-12-22)
-const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '21-home-refresh-nav.jsx'), 'utf8'));
+const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
 // 新しい見た目だけで使う絵と音(置き場の名前で見分ける)。印を入れるまでは、絵も音も一覧に載せない(2026-12-23 ミハリ2の指摘)。
 // 音の頭文字: lf=助手ライフ / pk=カードのパック / rt=神殿の儀式と強化 / rw=もらう演出 / cb=カードの対戦 / bt2=カードの技の属性。images/card-tactics/ は戦術カードのアイコン
 const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room|card-tactics)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw|cb|bt2)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s(?:-[2-4])?)?\.mp3$)/;
