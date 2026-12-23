@@ -48,8 +48,9 @@ def build(bout):
     shot(v(54), 'tc/tac-turn', .95, tr='left', trd=.3, **F); text(v(54) + .2, 5 * BAR - .3, 'tac', 66, 'side')
     # 61–75.5 染色・神殿・助手の部屋・カード
     # 染色: 3体を「元の色 → 染めた色」の1回ずつ。筋が通り抜けて色が替わる所を大きく、最後の3拍は引いて、使った色が並ぶ札まで見せる
-    for i, k in enumerate(('pandora', 'undine', 'eiki')):
-        shot(v(59, i * 8), 'dp/' + k, .36, tr=('up', 'slash', 'slashr')[i], trd=.22, zoom=(1.42, 1.48), c=(.5, .39)); shot(v(59, i * 8 + 5), 'dp/' + k, .36 + 5 * BEAT, zoom=(1.09, 1.09), c=(.5, .455), punch=.12)
+    # 決めはエイキ(社長 12/23 確定)。最後に置いて長く見せる: 7拍・7拍・10拍
+    for i, (k, at, big) in enumerate((('pandora', 0, 5), ('undine', 7, 5), ('eiki', 14, 6))):
+        shot(v(59, at), 'dp/' + k, .36, tr=('up', 'slash', 'slashr')[i], trd=.22, zoom=(1.42, 1.48), c=(.5, .39)); shot(v(59, at + big), 'dp/' + k, .36 + big * BEAT, zoom=(1.09, 1.09), c=(.5, .455), punch=.12)
     text(v(59) + .2, 6 * BAR - .3, 'dye', 60, 'wipe')
     shot(v(65), 'ex/soul', 1.12, tr='flash', trd=.4); text(v(65) + .4, 2.9, 'temple', 1500, 'fade')
     for i, (at, d) in enumerate(((0, 'sorashido'), (3, 'dra'), (6, 'mua'))): shot(v(69, at), 'rm/' + d, .4, tr=('down', 'left', 'dissolve')[i], **F)
