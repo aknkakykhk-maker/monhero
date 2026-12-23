@@ -76,7 +76,7 @@
 
 ### 決まった事
 
-- main へ入れるのはマージ係10だけ。順は 束3 #10639 → 束4(ビート・#10637・#10638)→ スタート画面 #10633(18時台)
+- main へ入れるのはマージ係10だけ。順は 束3 #10639 → 束4(ビート・#10637・#10638)→ スタート画面 #10633(18時台)→ 束5(今夜: ダイスキライライの作り直し・染色が決まった時の演出。先端の締め切り 21:00。過ぎたら 12/24 9:00 までにそろった物だけ公開の枝へ、それも過ぎたら公開の後)
 - monsucBoutNew は別の印のまま。12/24 12:00 に窓口が入れるか決める。そろわなければこの印だけ切で出す
 - card-battle-browser-check を新しい見た目に合わせるのは 12/24 11:00 まで(公開の後へは回さない)
 - 当日の SQL はモンサクの β4 の1つだけ。SINGULARITY の分は済み
@@ -95,13 +95,13 @@
 
 ### 次の1手
 
-束3 #10639 の CI を見る。main に入ったら公開の枝に取り込み、`node tools/battle/floriel-support-check.js` を回し、先端をハナサキとミハリ5へ送る。
+束3 #10639 の CI を見る。main に入ったら公開の枝に取り込み、`node tools/battle/floriel-support-check.js` を回し、先端をハナサキとミハリくん6へ送る。
 
 ### そのほか
 
 12/23 15:30 の時点。
 
-公開の枝に入っている物: 束2まで・#10553・フロリエル 29559378・ヘルプ 71cb9f49(モンサクの準備 138eb8b1 入り)・小さい横の札の字10px。手元517本 OK。ミハリ5の OK は 9b124f05 まで(ヘルプ入り b61f5d697 はまだ頼んでいない)。
+公開の枝に入っている物: 束2まで・#10553・フロリエル 29559378・ヘルプ 71cb9f49(モンサクの準備 138eb8b1 入り)・小さい横の札の字10px。手元517本 OK。ミハリ5の OK は 9b124f05 まで(ヘルプ入り b61f5d697 はミハリくん6が最初に見る。結果は今日中)。
 
 これから重ねる物
 
@@ -118,6 +118,7 @@
 
 まだ答えの無い事
 - モッチーの染色が2体目から遅くなる事を、社長が受け入れるか(窓口が聞く)
+- ダイスキライライの約19MBの増加を認めるか(窓口に聞いた)
 - 染色の画面だけ新しい見た目になっていない(窓口からモデルくんへ確かめ中)
 - カードの「手札を押せずに止まる」の原因(タクジョウくん3が調べ中)
 - 印を入れる条件「重さが今の本番以下」と、SINGULARITY を社長の iPhone で測る事は、まだ
@@ -126,7 +127,7 @@
 
 公開の後でよい物: rite-press-check に「見た回数」を出す(ミハリ5の指摘)・card-ai-grow-style-check を短くする。
 
-会話: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリ5 session_0113GBaEmfygHNraz91PGxYb / シラセくん3 session_0113GBaE2uyj5HAea976HtRW / ソダテくん4 session_0113GBaBPEXZmMZPUzh4f2Nz / オンガクくん2 session_0113GBaCHqMy9SYY6u9GMd1B / ダン session_0113GBaB9HdCUBQHNDwwi3Wm / エンシュツくん5 session_0113GBaEbL8HDdn67EpKiNij / タクジョウくん3 session_0113GBaEYAt3ewkcKDJgV6ey / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ハナサキ session_0113GBaCkxGB8wB2RK3hPizJ / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ。仕事の札は 88番。
+会話: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリくん6 session_0113GBaEVRSGUxR7hVAHWiGr / シラセくん3 session_0113GBaE2uyj5HAea976HtRW / ソダテくん4 session_0113GBaBPEXZmMZPUzh4f2Nz / オンガクくん2 session_0113GBaCHqMy9SYY6u9GMd1B / ダン session_0113GBaB9HdCUBQHNDwwi3Wm / エンシュツくん6 session_0113GBaAsKCNGPNeujwVy1KR / ハデヤくん session_0113GBaBQp31S7irC1MQCJ4r / タクジョウくん3 session_0113GBaEYAt3ewkcKDJgV6ey / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ハナサキ session_0113GBaCkxGB8wB2RK3hPizJ / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ。仕事の札は 88番。
 
 ## 社長の決めごと(2026-12-18 から・この部に関わる分)
 
