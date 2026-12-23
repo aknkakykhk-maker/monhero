@@ -1505,21 +1505,25 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb.is-calm.is-entering .mhb-band { transform:none; opacity:0; }
   /* ── 起動の画面「円盤石の扉」(2026-12-23 社長「A 円盤石の扉」)。新しいホーム(HOME_REFRESH_PUBLIC_RELEASE)と一緒に出す。切の間は上の .mhb-* のまま。
      静的な画面(#loading)と React の画面(21-boot-door.jsx)が同じ形を使う。進み具合は同じ --p の1つの値。
-     ・--sh 石の板の高さ / --d 円盤石の直径 / --gy 板の上のふちから円盤石の中心まで / --ar 絵の縦÷横 / --logo 絵の中の題字の下端 / --room 題字と板のあいだ
+     ・石の板は無い(2026-12-24 r1223-192 社長「縦も横も板なし」)。絵を画面の下まで見せ、下だけ暗くして字を読ませる。.bd-slab は、円盤石・ボタン・字を置く見えない枠
+     ・--sh 下の枠の高さ / --d 円盤石の直径 / --gy 枠の上のふちから円盤石の中心まで / --ar 絵の縦÷横 / --logo 絵の中の題字の下端 / --room 題字と枠のあいだ
+     ・縦の画面では、題字を円盤石に隠さない所へ絵を置くと、下に絵の無い所ができる。そこは絵の下の端のぼかし(--bd-thumb。もう届いている小さい絵)を折り返して、暗がりに溶かす。
+       --end は絵を見せる下の端(1=全部)。クラシックは絵に描かれた「TAP TO START」と飾りが下にあるので、その手前まで
      ・絵は、題字が円盤石に隠れない所まで上へずらす。押すと円盤石が大きくなりながら回り、真ん中が開いて HOME が見える */
-  .mhb.is-door { --sh:190px; --d:150px; --gy:18px; --room:74px; --ar:1.7768; --logo:.85; --more:0px; --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
+  .mhb.is-door { --sh:190px; --d:150px; --gy:18px; --room:74px; --ar:1.7768; --logo:.85; --more:0px; --end:1; --up:calc(-1 * clamp(0px, calc(var(--ih) * var(--logo) - var(--box) + var(--room)), calc(var(--ih) - var(--box) + var(--more)))); --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
   .mhb.is-door[data-door-art="halloween"] { --logo:.93; --more:26px; }
   /* クラシックは縦長の絵だけ。横や四角い画面では、題字が入る幅までにして、左右は絵のぼかし(--bd-thumb)で受ける */
-  .mhb.is-door[data-door-art="classic"] { --logo:.66; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
-  .is-door[data-door-art="classic"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; }
+  .mhb.is-door[data-door-art="classic"] { --logo:.66; --end:.87; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
   @media(max-height:619px){ .mhb.is-door { --sh:164px; --d:122px; --gy:12px; --room:66px; } }
-  .bd-art { position:absolute; left:0; right:0; top:0; height:var(--box); overflow:hidden; background:#0a1512; }
-  .bd-art .mhb-art, .bd-art .mhb-thumb { left:50%; right:auto; bottom:auto; width:var(--iw); height:var(--ih); max-width:none; margin-left:calc(var(--iw) / -2); top:calc(-1 * clamp(0px, calc(var(--ih) * var(--logo) - var(--box) + var(--room)), calc(var(--ih) - var(--box) + var(--more)))); object-fit:fill!important; }
+  .bd-art { position:absolute; inset:0; z-index:0; overflow:hidden; background:#0a1512 var(--bd-thumb,none) 50% var(--up)/var(--iw) var(--ih) no-repeat; }
+  .bd-art .mhb-art, .bd-art .mhb-thumb { left:50%; right:auto; bottom:auto; width:var(--iw); height:var(--ih); max-width:none; margin-left:calc(var(--iw) / -2); top:var(--up); object-fit:fill!important; }
+  .bd-art::before { content:""; position:absolute; left:50%; top:calc(var(--up) + var(--ih) * var(--end) - 1px); width:var(--iw); height:calc(var(--ih) * .13); margin-left:calc(var(--iw) / -2); background:var(--bd-thumb,none) 0 calc(var(--ih) * (.13 - var(--end)))/var(--iw) var(--ih) no-repeat; transform:scaleY(-1); -webkit-mask-image:linear-gradient(#0000,#000 80%); mask-image:linear-gradient(#0000,#000 80%); }
+  .bd-art::after { content:""; position:absolute; z-index:1; left:0; right:0; bottom:0; height:calc(var(--sh) + var(--sb) + 40px); background:linear-gradient(#0a151200,#0a151299 42%,#0a1512f2 70%,#0a1512 84%); }
   .bd-art .mhb-thumb { transform:none; }
-  /* ハロウィンは題字が絵の下のふちに近いので、絵を少し余分に上げ、下にできる空きを暗がりに溶かす */
-  .is-door[data-door-art="halloween"] .bd-art::after { content:""; position:absolute; left:0; right:0; bottom:0; height:84px; background:linear-gradient(#0a151200,#0a1512 62%); }
+  /* 絵の下のふちは、うしろの同じ絵のぼかしへ溶かす(境目の線を出さない) */
+  @media(max-aspect-ratio:81/100){ .bd-art .mhb-art, .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(#000 calc(100% * (var(--end) - .1)),#0000 calc(100% * var(--end))); mask-image:linear-gradient(#000 calc(100% * (var(--end) - .1)),#0000 calc(100% * var(--end))); } }
   .bd-veil { position:absolute; inset:0; background:#070d1c; opacity:calc(.42 - var(--p) * .21); transition:opacity .3s linear; }
-  .bd-slab { position:absolute; left:0; right:0; bottom:0; height:calc(var(--sh) + var(--sb)); border-top:3px solid #e0ad45; background:linear-gradient(#ffffff2e,#0000 9%,#0000 55%,#0006),var(--bd-stone,none) 0 0/240px,linear-gradient(#2f5247,#14271f); box-shadow:0 -1px 0 #6b430f,0 -14px 26px #000a; }
+  .bd-slab { position:absolute; left:0; right:0; bottom:0; height:calc(var(--sh) + var(--sb)); box-sizing:border-box; border-top:3px solid #0000; }
   .bd-seat, .bd-ring, .bd-disc { position:absolute; left:50%; border-radius:50%; }
   .bd-seat { width:calc(var(--d) + 34px); height:calc(var(--d) + 34px); margin-left:calc(var(--d) / -2 - 17px); top:calc(var(--gy) - var(--d) / 2 - 17px); background:radial-gradient(#050b09 60%,#0b1512); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18,inset 0 3px 8px #000; }
   /* 進み具合の輪。半円2枚を回すだけで描く(塗り直しが要らないので、本体の組み立てで画面の処理が詰まっている間も動く)。角度は window.__mhDoorGauge が決める */
@@ -1531,14 +1535,14 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-disc { width:var(--d); height:var(--d); margin-left:calc(var(--d) / -2); top:calc(var(--gy) - var(--d) / 2); background:#6f6248 var(--bd-disc,none) 50% 50%/102% no-repeat; box-shadow:0 0 0 1px #3b2f1c; }
   .bd-disc::before { content:""; position:absolute; inset:0; border-radius:50%; background:#0a0d0c; opacity:calc(.3 - var(--p) * .15); transition:opacity .4s; }
   .bd-disc > i { position:absolute; inset:0; border-radius:50%; background:#ffd65c; opacity:0; transition:opacity .4s; -webkit-mask:var(--bd-carve,none) 50% 50%/100% no-repeat; mask:var(--bd-carve,none) 50% 50%/100% no-repeat; }
-  .bd-label, .bd-pct { position:absolute; top:28px; margin:0; text-shadow:0 1px 2px #000; }
+  .bd-label, .bd-pct { position:absolute; top:28px; margin:0; text-shadow:0 0 3px #000,0 1px 2px #000; }
   /* 見出しは「を」のうしろだけで折る(字の側に折れ目を入れる)。word-break:auto-phrase は、起動の最中に言葉の辞書を読んで遅くなるので使わない(2026-12-23 計測) */
-  .bd-label { left:10px; width:calc(50% - var(--d) / 2 - 27px); color:#e9dfc4; font-size:11px; font-weight:800; line-height:16px; word-break:keep-all; overflow-wrap:anywhere; }
+  .bd-label { left:10px; width:calc(50% - var(--d) / 2 - 27px); color:#fff6dc; font-size:11px; font-weight:800; line-height:16px; word-break:keep-all; overflow-wrap:anywhere; }
   .bd-pct { right:14px; color:#ffd96a; font-size:28px; line-height:1; font-variant-numeric:tabular-nums; }
-  .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 1px 2px #000; }
+  .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 0 3px #000,0 1px 2px #000; }
   .bd-tip b { display:inline-block; margin-right:6px; padding:0 7px; border-radius:6px; background:#e0ad45; color:#1b1206; font-size:11px; text-shadow:none; }
-  .bd-ver { position:absolute; left:0; right:0; bottom:calc(7px + var(--sb)); color:#b9c7bb; font:700 10px/12px monospace; letter-spacing:.04em; text-align:center; white-space:nowrap; }
-  .bd-btn { position:absolute; width:58px; height:58px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:10px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .bd-ver { position:absolute; left:0; right:0; bottom:calc(7px + var(--sb)); color:#fff6dc; text-shadow:0 0 3px #000,0 1px 2px #000; font:700 10px/12px monospace; letter-spacing:.04em; text-align:center; white-space:nowrap; }
+  .bd-btn { position:absolute; width:70px; height:70px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:13px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   .bd-btn.is-news { left:16px; } .bd-btn.is-set { right:16px; }
   .bd-btn:active { transform:translateY(3px); box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12; }
   .bd-btn em { position:absolute; right:-8px; top:-9px; min-width:22px; padding:0 5px; border-radius:11px; background:#dc2626; color:#fff; font-size:11px; font-style:normal; line-height:20px; text-align:center; text-shadow:none; }
@@ -1548,23 +1552,24 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb.is-door.is-ready .bd-disc > i { opacity:.7; animation:bdBreathe 2s ease-in-out infinite; }
   .mhb.is-door [data-atsutool-entry] { top:calc(8px + env(safe-area-inset-top)); bottom:auto!important; }
   @keyframes bdBreathe { 50%{ opacity:.95; } }
-  @media(max-height:619px){ .bd-pct { right:8px; font-size:24px; } .bd-start.mhg-plate { left:calc(50% - 105px); width:210px; } .bd-btn { top:14px; } .bd-btn.is-news { left:12px; } .bd-btn.is-set { right:12px; } }
+  @media(max-height:619px){ .bd-pct { right:8px; font-size:24px; } .bd-start.mhg-plate { left:calc(50% - 105px); width:210px; } .bd-btn { top:-8px; } .bd-btn.is-news { left:6px; } .bd-btn.is-set { right:6px; } .bd-btn em { right:-4px; } }
   @media(orientation:landscape) and (max-height:619px){
     /* 横は絵の下がすぐ板なので、円盤石を小さくして板の側へ下げ、キャラの顔にかけない */
     .mhb.is-door { --sh:104px; --d:104px; --gy:26px; --room:62px; }
+    .bd-art::after { background:linear-gradient(#0a151200,#0a1512a6 45%,#0a1512d9); }
     .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; }
-    .bd-label { left:calc(50% - 290px); width:190px; top:20px; } .bd-pct { right:calc(50% - 200px); top:24px; }
+    .bd-label { left:max(10px,calc(50% - 290px)); width:190px; top:20px; } .bd-pct { right:calc(50% - 200px); top:24px; }
     .bd-tip { bottom:calc(8px + var(--sb)); font-size:11px; } .bd-ver { left:auto; right:14px; bottom:calc(8px + var(--sb)); }
     .mhb.is-loading-door .bd-tip { right:calc(50% + 90px); left:14px; text-align:left; }
-    .bd-btn { top:20px; } .bd-btn.is-news { left:calc(50% - 250px); } .bd-btn.is-set { right:calc(50% - 250px); }
+    .bd-btn { top:6px; } .bd-btn.is-news { left:calc(50% - 250px); } .bd-btn.is-set { right:calc(50% - 250px); }
     .bd-start.mhg-plate { bottom:calc(6px + var(--sb)); left:calc(50% - 110px); width:220px; min-height:44px; }
     .mhb.is-ready .bd-ver { max-width:calc(50% - 124px); white-space:normal; text-align:right; }
   }
   @media(min-aspect-ratio:81/100) and (max-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="square"] { --ar:.8582; --logo:.96; } }
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; } }
-  @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
+  @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; } .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-art="classic"] { --logo:.625; --iw:calc((var(--box) - var(--room)) / .42); } }
-  @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:10px; height:54px; } .bd-ver > span { white-space:nowrap; } }
+  @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:-6px; } .bd-ver > span { white-space:nowrap; } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
   .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }

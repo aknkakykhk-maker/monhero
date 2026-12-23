@@ -94,7 +94,13 @@ async function run(tag, port) {
     const pinState = () => p.evaluate((ids) => { const b = document.querySelector('[data-news-board="update"]'), cards = [...b.querySelectorAll('[data-news-id]')].map(e => e.dataset.newsId); return { head: cards.slice(0, ids.length).join() === ids.join(), dup: ids.some(id => cards.filter(x => x === id).length !== 1), apart: b.firstElementChild.hasAttribute('data-news-pin'), n: document.querySelectorAll('[data-news-pin] [data-news-id]').length, box: b.closest('[data-changelog-list]').scrollTop }; }, pins);
     if (tag === 'many') {
       const q = await pinState(), n = await p.evaluate(() => +document.querySelector('[data-news-fresh]').dataset.newsFresh);
-      check('many 未読が100件を超えても、留める物が先頭の大きい3つに出る', n === 100 && (!pins.length || (q.head && !q.dup && !q.apart)), `${n}件・留める物 ${pins.length}件`); await shot('1-many'); return;
+      check('many 未読が100件を超えても、留める物が先頭の大きい3つに出る', n === 100 && (!pins.length || (q.head && !q.dup && !q.apart)), `${n}件・留める物 ${pins.length}件`); await shot('1-many');
+      // 開催中のイベントの札は、更新情報の一覧で開いても NEW が消え、イベントのタブの数も減る
+      const ev = await p.evaluate(async () => { const c = changelogPinnedEntries().find(e => changelogEntriesOfTab('update').some(x => x.id === e.id)); if (!c) return null; const l = document.querySelector('[data-changelog-list]'), wait = (n) => new Promise(r => setTimeout(r, n)), q = () => l.querySelector(`[data-news-id="${CSS.escape(c.id)}"]`), num = () => +(document.querySelector('[data-changelog-event-unread]')?.dataset.changelogEventUnread || 0);
+        for (let i = 0; i < 300 && !q(); i++) { document.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach(b => b.click()); await wait(30); if (!q()) l.scrollTop = 1e7; await wait(30); }
+        if (!q()) return { found: false }; const a = [!!q().querySelector('.mhn-new'), num()]; q().querySelector('[data-changelog-toggle]').click(); await wait(300); const z = [!!q().querySelector('.mhn-new'), num()]; q().querySelector('[data-changelog-toggle]').click(); await wait(100); document.querySelectorAll('[data-news-fold][aria-expanded="true"]').forEach(b => b.click()); l.scrollTop = 0; await wait(300); return { found: true, a, z }; });
+      if (ev) check('many イベントの札を更新情報の一覧で開いても、NEW が消えて数が減る', ev.found && ev.a[0] && !ev.z[0] && ev.z[1] === ev.a[1] - 1, JSON.stringify(ev));
+      return;
     }
     if (FEW) SEEN = await p.evaluate(() => window.__newsFewSeen);
     const want = await p.evaluate((seen) => { const pinned = new Set(changelogPinnedEntries().map(e => e.id)); return changelogEntriesOfTab('update').filter(e => e.date > seen && !changelogIsMinor(e) && !pinned.has(e.id)).map(e => ({ id: e.id, group: changelogGroupIdOf(e), big: newsIsBig(e) })); }, SEEN);
@@ -125,6 +131,16 @@ async function run(tag, port) {
       const f = p.locator('[data-news-fresh] [data-changelog-group="rhythm"]'); await f.locator('[data-news-fold]').click(); await p.waitForTimeout(200);
       await f.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - 60; }); await shot('2-unfold'); await measure('行を開いた所');
       check(`${tag} 3つに入らなかった大きい札は、開いた中の先頭にある`, await f.evaluate(e => { const all = [...e.querySelectorAll('[data-news-id]')]; const n = all.filter(x => x.hasAttribute('data-news-big')).length; return n > 0 && all.slice(0, n).every(x => x.hasAttribute('data-news-big')); }));
+    }
+    { // 新しいお知らせの中でも、まだ開いていない物に NEW が付く。開いた物だけ消え、タブの数が1つ減り、並びは動かない(r1223-179)
+      await unfoldAll('[data-news-fresh]'); await p.waitForTimeout(200);
+      const look = () => p.evaluate(() => { const f = document.querySelector('[data-news-fresh]'), items = [...f.querySelectorAll('[data-news-id]')].filter(e => !e.closest('[data-news-minor]')); const t = document.querySelector('[data-changelog-tab-unread]');
+        return { ids: items.map(e => e.dataset.newsId).join(), marks: items.filter(e => e.querySelector('[data-changelog-toggle] .mhn-new')).length, n: items.length, tab: t ? +t.dataset.changelogTabUnread : 0 }; });
+      const a = await look(); await p.locator('[data-news-fresh] [data-news-id] [data-changelog-toggle]').first().click(); await p.waitForTimeout(300); const z = await look();
+      const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mh_changelog_seen_ids_update')).includes(document.querySelector('[data-news-fresh] [data-changelog-open="1"]').dataset.newsId));
+      check(`${tag} 未読の全部に NEW・タブの数も同じ`, a.n > 0 && a.marks === a.n && a.tab === a.n, `NEW ${a.marks}/${a.n}・タブ ${a.tab}`);
+      check(`${tag} 開いた物だけ NEW が消えて数が1つ減る・並びは動かない・既読に残る`, z.marks === a.n - 1 && z.tab === a.n - 1 && z.ids === a.ids && kept, `NEW ${z.marks}・タブ ${z.tab}`);
+      await p.locator('[data-news-fresh] [data-changelog-open="1"] [data-changelog-toggle]').click(); await p.evaluate(() => document.querySelectorAll('[data-news-fresh] [data-news-fold][aria-expanded="true"]').forEach(b => b.click())); await p.waitForTimeout(200); await list.evaluate(e => { e.scrollTop = 0; });
     }
     const row = p.locator('[data-news-row] [data-changelog-toggle]').first(); await row.scrollIntoViewIfNeeded(); await row.click(); await p.waitForTimeout(200);
     check(`${tag} 題を押すと説明が開く`, await p.locator('[data-news-row] [data-changelog-detail] p').count() > 0); await shot('2c-detail'); await measure('説明を開いた所');
