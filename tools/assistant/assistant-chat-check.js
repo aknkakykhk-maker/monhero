@@ -422,11 +422,25 @@ const unit = async (core) => {
   check('⑬ 公開済みの印のヘルプ(HELL・マルチ・モンヒロビート)が材料に入っている', ['rhythm/rhythm-hell', 'rhythm/rhythm-multi', 'rhythm/rhythm-mode'].every(id => ids.has(id)));
   // まだ出ていない印(値が偽)のヘルプは材料に入らない。印の値はビルドの時点の RELEASE_FLAGS から読む
   {
-    const { loadReleaseFlags } = require(path.join(root, 'tools', 'build-assistant-chat-digest.js'));
+    const { loadReleaseFlags, buildDigest } = require(path.join(root, 'tools', 'build-assistant-chat-digest.js'));
     const flags = loadReleaseFlags();
     const helpSrc = fs.readFileSync(path.join(root, 'monster-hero', 'data', 'help.js'), 'utf8');
     const offTopics = [...helpSrc.matchAll(/id:\s*'([\w-]+)'[^\n]*releaseFlag:\s*'(\w+)'/g)].filter(m => flags[m[2]] !== true).map(m => m[1]);
     check('⑬ 印が偽のヘルプの項目は材料に入っていない', offTopics.every(id => !ids.has(id) && ![...ids].some(x => x.endsWith(`/${id}`))), offTopics.join(','));
+    // 印の元が部品(src/parts)の外にある物(SINGULARITY・見やすい視点 = 曲のファイルの共通部分、染色の新しい部位 = data/ally-monsters.js)も、公開したら材料へ入ること。
+    //   読めない印は「まだ」と読むので、公開しても助手が前の説明のまま答える(2026-12-23 公開の前に、染色25か所・SINGULARITY 3か所で見つかった)
+    const flagSrc = fs.readFileSync(path.join(root, 'monster-hero', 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8');
+    const flagBody = flagSrc.slice(flagSrc.indexOf('const RELEASE_FLAGS = {'), flagSrc.indexOf('};', flagSrc.indexOf('const RELEASE_FLAGS = {'))).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+    const flagNames = [...new Set([...flagBody.matchAll(/\b([A-Z][A-Z0-9_]*_(?:RELEASE|OPEN|ON))\b/g)].map(m => m[1]))];
+    const unread = flagNames.filter(name => !(name in loadReleaseFlags.constants()));
+    check(`⑬ 公開の印の元 ${flagNames.length} 個を、材料を作る道具が全部読める`, unread.length === 0, unread.length ? `${unread.join(",")} が読めない(tools/build-assistant-chat-digest.js の OUTSIDE_FLAGS へ、置いてあるファイルを足す)` : "");
+    // 公開した形(印を真に替えて読む)で作った材料に SINGULARITY の頁があり、カタカナで聞いても選ばれる
+    const opened = loadReleaseFlags(file => fs.readFileSync(file, 'utf8').replace(/^((?:const RHYTHM_SINGULARITY_RELEASE|var DYE_V2_OPEN)\s*=\s*)false/gm, '$1true'));
+    check('⑬ 部品の外の印(SINGULARITY・染色の新しい部位)も、真にすると真と読む', opened.rhythmSingularity === true && opened.dyeV2 === true, JSON.stringify({ rhythmSingularity: opened.rhythmSingularity, dyeV2: opened.dyeV2 }));
+    const after = buildDigest(opened);
+    const asked = ['SINGULARITYってなに？', 'シンギュラリティってどうやったら遊べるの?'].filter(q => !core.selectHelpTopics(after, q).some(t => t.id === 'rhythm/rhythm-singularity'));
+    check('⑬ SINGULARITY を公開した形では、その頁が材料に入り、聞くと選ばれる', asked.length === 0, asked.join(' 、 '));
+    check('⑬ 決まりの「モンヒロビートの難易度」に、SINGULARITY も入っている', /EASY〜MASTER・HELL・SINGULARITY/.test(fs.readFileSync(path.join(root, 'supabase', 'functions', 'assistant-chat', 'core.js'), 'utf8')));
     check('⑬ 公開した助手とおしゃべりのヘルプは材料に入っている', flags.assistantChat !== true || JSON.stringify(DIGEST).includes('助手とおしゃべりできます'));
   }
   const CASES = [

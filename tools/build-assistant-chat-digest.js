@@ -9,7 +9,7 @@
 //   basics … いちばん最初のカテゴリ(基本ルール)の本文。毎回渡し、キャッシュする
 //   topics … 全項目の見出しと本文。中継役が質問の言葉で上位の数項目を選んで足す(キャッシュの区切りの後ろ)
 // ★公開の印(releaseFlag / unreleasedFlag)は、ビルドの時点の RELEASE_FLAGS の値で決める
-//   (src/parts/17-release-changelog-login-missions.jsx の RELEASE_FLAGS を、parts にある定数で評価する)。
+//   (src/parts/17-release-changelog-login-missions.jsx の RELEASE_FLAGS を、parts にある定数と、下の OUTSIDE_FLAGS で評価する)。
 //   値が分からない印は、まだ出ていないものとしてはぶく。
 // ★毎回渡す部分(目次・基本・人柄)に上限を置く(CACHED_MAX_CHARS)。超えたらビルドを止める。
 //
@@ -36,6 +36,7 @@ const EXPLAIN_WORDS = /難易度|編成|ボタン|画面|設定|タブ|一覧|�
 // 答えの中身ではなく「その項目を選ぶための言葉」なので、ここに説明は書かない
 const TOPIC_ALIASES = {
   'rhythm/rhythm-multi': 'マルチ マルチプレイ 協力 部屋 フリーマッチ プライベート',
+  'rhythm/rhythm-singularity': 'シンギュラリティ シンギュラ',
   // 2026-10-22 社長「タンクが90のときほかの子は何%？」(ゲームの中の名前は🔥・狙われやすさ。プレイヤーは「ヘイト」とも呼ぶ)
   'basics/tactics-hate': 'ヘイト 狙われ 狙われる 狙われやすさ タゲ',
   'basics/tactics-hate-numbers': 'ヘイト 狙われ 確率 何% 何パーセント 増え方 タンク 数字 目安',
@@ -91,13 +92,28 @@ const loadScript = (file, names) => {
 const clean = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 const cut = (s, n) => (s.length > n ? `${s.slice(0, n)}…` : s);
 
-// ビルドの時点の RELEASE_FLAGS を読む。parts にある `const NAME = true/false/'文字';` を定数として与えて評価する
-const loadReleaseFlags = () => {
+// 公開の印の元のうち、部品(parts)の外にある物。ここに無いと、公開しても「まだ出ていない」と読み違えて、材料から抜ける
+//   (2026-12-23 SINGULARITY・見やすい視点・染色の新しい部位で見つかった。見張りは assistant-chat-check.js の ⑬)
+const OUTSIDE_FLAGS = [
+  [path.join(ROOT, 'tools', 'mode', 'song-files', 'common.txt'), /^const (RHYTHM_[A-Z0-9_]*_RELEASE)\s*=\s*(true|false)\s*;/gm],
+  [path.join(DATA, 'ally-monsters.js'), /^var ([A-Z0-9_]+_OPEN)\s*=\s*(true|false)\s*;/gm],
+];
+const readText = (file) => fs.readFileSync(file, 'utf8');
+// 印の元の値。{ 名前: 'true' など }。外の印をそのまま見るだけの定数(const X = typeof Y !== 'undefined' && Y === true;)は、Y の値にする
+const flagConstants = (read = readText) => {
   const consts = {};
+  for (const [file, re] of OUTSIDE_FLAGS) for (const m of read(file).matchAll(re)) consts[m[1]] = m[2];
+  const parts = fs.readdirSync(PARTS).filter(n => n.endsWith('.jsx')).map(f => read(path.join(PARTS, f)));
+  for (const src of parts) for (const m of src.matchAll(/^const ([A-Z][A-Z0-9_]*)\s*=\s*(true|false|'[^'\n]*'|"[^"\n]*")\s*;/gm)) consts[m[1]] = m[2];
+  for (const src of parts) for (const m of src.matchAll(/^const ([A-Z][A-Z0-9_]*) = typeof ([A-Z][A-Z0-9_]*) !== 'undefined' && \2 === true;/gm)) if (m[2] in consts) consts[m[1]] = consts[m[2]];
+  return consts;
+};
+// ビルドの時点の RELEASE_FLAGS を読む。上の値を定数として与えて評価する。read … ファイルの読み方(検査で、公開した形を試す時に替える)
+const loadReleaseFlags = (read = readText) => {
+  const consts = flagConstants(read);
   let flagsSrc = '';
   for (const f of fs.readdirSync(PARTS).filter(n => n.endsWith('.jsx'))) {
-    const src = fs.readFileSync(path.join(PARTS, f), 'utf8');
-    for (const m of src.matchAll(/^const ([A-Z][A-Z0-9_]*)\s*=\s*(true|false|'[^'\n]*'|"[^"\n]*")\s*;/gm)) consts[m[1]] = m[2];
+    const src = read(path.join(PARTS, f));
     const i = src.indexOf('const RELEASE_FLAGS = {');
     if (i >= 0) flagsSrc = src.slice(i + 'const RELEASE_FLAGS = '.length, src.indexOf('};', i) + 1);
   }
@@ -108,6 +124,7 @@ const loadReleaseFlags = () => {
   for (const k of Object.keys(flags)) { try { out[k] = flags[k] === true; } catch { out[k] = false; } }
   return out;
 };
+loadReleaseFlags.constants = flagConstants;
 
 // 実データから作る表(t:'data')のうち、ブラウザなしで作れるものは行を本文に入れる(2026-10-22 社長「こういう質問とかにもおしゃべりで答えられたらいいね」)。
 // 行を作るのはゲームと同じ関数(32-tactics-units.jsx の tacticsHateHelpRows)。ほかの表は今までどおり入れない
@@ -136,8 +153,7 @@ const dataBlockText = (id) => {
   return rows.map(r => `${r[0]}: ${r[1]}`).join('\n');
 };
 
-const buildDigest = () => {
-  const flags = loadReleaseFlags();
+const buildDigest = (flags = loadReleaseFlags()) => {
   // playerFlag(端末の進み具合で、届いた人だけに見せる本文・2026-11-05)は、だれにでも話す助手の要約へ入れない
   const released = (x) => !x || (!x.playerFlag && (!x.releaseFlag || flags[x.releaseFlag] === true) && (!x.unreleasedFlag || flags[x.unreleasedFlag] === false));
   const help = loadScript('help.js', ['HELP_CATEGORIES', 'helpBlockPlainText']);
