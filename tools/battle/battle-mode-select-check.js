@@ -1,3 +1,4 @@
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 新しいバトルの入口(バトルモード選択 → 難易度選択 → モード別スコアランキング)を
 // 実際のブラウザで開いて、押して進めることを確かめる。
@@ -76,7 +77,7 @@ const check = (name, ok, detail = '') => {
 
     // LOADING → TITLE → GAME
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     // 起動直後のモーダル(補償・案内)は片付けてから進む
     for (let i = 0; i < 6; i++) {

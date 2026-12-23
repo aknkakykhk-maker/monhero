@@ -7,6 +7,7 @@
 //   BFLICK=1 で指2のタップも払う動きにする(指2が動くときに指1の空中スライドへ入り込まないかを見る)
 //   --root <前の版の worktree> で直す前と比べる。LAG=80 で空中の指を遅らせる。SHOT=40500 SHOTDIR=<フォルダ> で画面写し
 // 目安(直したあと): Sheriruth の TAPDX=0.9 で空中スライドも地上の6つも取れる(直す前は地上が6つとも MISS)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT_DEFAULT = path.resolve(__dirname, '../..');
 const arg = (name, fallback = null) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback; };
@@ -65,8 +66,8 @@ const mime = f => ({ '.js': 'application/javascript', '.html': 'text/html', '.cs
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   let started = false;
   if (ENTRY === 'select') {

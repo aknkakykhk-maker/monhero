@@ -10,6 +10,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ② 印が真で、仲良し度が足りない … お話は流れない。一覧には鍵つきの「？？？」
 //   ③ 印が真で、みゅあ・きき・ももすけ がそろって Lv5 以上 … HOME でお話が流れる。見終わると一覧で選べる。選ぶと HOME の吹き出しがあつになる
 // 印を真・偽にするのは、このページの中だけ(読み込み直後に RELEASE_FLAGS を書き換える)。ファイルの印は変えない
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const path = require('path');
@@ -71,9 +72,8 @@ const boot = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.textContent.includes('TAP TO START'))
     ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 }).catch(() => {});
-  await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')
-    ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await waitTitle(page, { timeout: 40000 }).catch(() => {});
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(3000);
   for (let i = 0; i < 12; i++) {
     if (await storyOn(page)) return;

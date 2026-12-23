@@ -8,6 +8,7 @@
 //   ② 交換: ビートPを1,500払うとモンスターが解放され(mh_unlocked_monsters)、カードが「所持済み」になる。
 //      ビートPが足りない円盤石は交換できない。すでに持っている子は交換できない
 //   ③ ダイヤショップ: 近日追加の円盤石も、札を押すとモンスターの詳細が開く(2026-11-24 r1119-155 案B で「詳細」のボタンを札そのものに)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8961;
 let failed = 0;
@@ -35,7 +36,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     const dismiss = async () => { for (let i = 0; i < 14; i++) {
       const did = await page.evaluate(() => { const inOverlay = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.position === 'fixed' || (s.position === 'absolute' && Number(s.zIndex) >= 40)) return true; } return false; };
@@ -120,7 +121,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     await dismiss();
     await page.evaluate(() => { const b = [...document.querySelectorAll('[data-home-fac]')].find(b => (b.innerText || '').replace(/\s+/g, ' ').trim().startsWith('マーケット')); b && b.click(); });

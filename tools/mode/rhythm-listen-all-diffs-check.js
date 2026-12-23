@@ -6,6 +6,7 @@
 //   ・演奏の難易度の札は今のまま鍵(EXPERT・MASTER・HELL が押せない)。HELL を鑑賞しても演奏の難易度は鍵の難易度にならない
 //   ・鑑賞の HELL を選んで始めると、本当に HELL の譜面が流れる(鑑賞中の札が HELL)
 //   ・鑑賞のあと、自己ベスト・クリアの記録(mh_rhythm_best_v1)が増えない
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 let failed = 0;
@@ -50,8 +51,8 @@ const run = async (browser, w, h, lab) => {
   const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
   await closeDialogs(12);
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2500); await closeDialogs(6);
   await clickText('ソロライブ'); await page.waitForTimeout(2500); await closeDialogs(3);

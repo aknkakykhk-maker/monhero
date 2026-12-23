@@ -9,6 +9,7 @@
 //      手の並びは { kind: 'pvp', order: a 側は ab / b 側は ba, seeds: [自分, 相手], first, acts }
 //   ③ 結果の画面に「結果を杯に送りました」が出て、「もう1戦」は出ない・ビートPは増えない・強さの点数へは送らない
 //   ④ 「部屋を出る」で杯の画面へ戻る / ⑤ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -139,7 +140,7 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i++) {
         const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();

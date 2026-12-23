@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-polish-battle-shoot.js --out <dir> [--sizes 390x844,320x568,844x390] [--old | --mode keep|new] [--ep 12] [--video] [--solo] [--scale 2]
 // 戦いは物語の第 ep 話の1戦目を、撮るブラウザの中だけで始める。技の成績は 90%(演奏は通さない)。保存・Supabase には触れない。
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs'), { execFileSync } = require('child_process');
 const ROOT = process.env.BQ_ROOT || path.resolve(__dirname, '..', '..');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
@@ -40,7 +41,7 @@ const INIT = (o) => {
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
     for (let i = 0; i < 8; i++) { if (!(await txt('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

@@ -8,6 +8,7 @@
 // 使い方: node tools/build.js のあと node tools/success/monsuc-b3-help-shoot.js [--preview <フォルダ>]
 //   MSX_B4=1 を付けると、印 monsucBeta4 を入れた写しで撮る(2026-12-23)。--preview の時は、ヘルプも印を入れた文で出る
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -65,7 +66,7 @@ const toJpeg = async (buf, name) => {
   const toHome = async () => {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

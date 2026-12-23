@@ -13,6 +13,7 @@
 //   B 助手が付けた技を受ける: 手札の緊急回避(0ガッツ)は押しても守れない・光の盾(1ガッツ)は出せてダメージが1減る
 //   C 全体カード「ホリィの声援」(ガッツ−1)の場: 光の盾も0ガッツになるので、集中を付けた技には出せない(2026-10-27 案A・そのとき払うガッツで数える)
 //   どれも実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -60,8 +61,12 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
         const db = CARD_BATTLE_DATA; // eslint-disable-line no-undef
         const atkP = m === 'attack' ? 0 : 1; // guard・holy は助手が攻める
         const a = st.players[atkP], d = st.players[1 - atkP];
-        const mon = a.mons[0];
-        const atk = Object.values(db.cards).filter((c) => c.ready && c.user === mon.species && c.kind === 'pow' && !(c.effects || []).length && c.guts > 0).sort((x, y) => x.guts - y.guts)[0];
+        const plainPow = (mon) => Object.values(db.cards).filter((c) => c.ready && c.user === mon.species && c.kind === 'pow' && !(c.effects || []).length && c.guts > 0).sort((x, y) => x.guts - y.guts)[0];
+        // 助手のデッキは毎回変わる。合体モンスター(hybrid:…)は自分だけの技カードが無く、先頭に来た回は場面を作れずに落ちていた。
+        // 文の無いちから技を持つ子を先頭に置いてから始める(2026-12-23)
+        const lead = a.mons.findIndex((x) => plainPow(x));
+        if (lead > 0) [a.mons[0], a.mons[lead]] = [a.mons[lead], a.mons[0]];
+        const atk = plainPow(a.mons[0]);
         window.__mhFocusAtk = atk ? { no: atk.no, name: atk.name, damage: atk.damage } : null;
         a.hand = [atk.no, '274', '100', '100', '100'];
         a.guts = Array(9).fill('100');
@@ -83,7 +88,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     }, mode);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
