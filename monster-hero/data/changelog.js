@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-24 07:18", type:'update', group:'ui', status:'new', title:'スタート画面の絵を大きく見せるようにしました',
+    date: "2026-12-24 07:41", type:'update', group:'ui', status:'new', title:'スタート画面の絵を大きく見せるようにしました',
     items:[
       '下にあった石の板をなくし、タイトルの絵が下まで広がるようにしました。縦でも横でも同じです。',
     ],
