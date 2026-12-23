@@ -1,0 +1,14 @@
+const fs=require('fs'),path=require('path'),http=require('http');const ROOT=process.cwd(),OUT=process.env.OUT;fs.mkdirSync(OUT,{recursive:true});const playwright=require('playwright');
+const {openSession}=require(ROOT+'/tools/playbot/lib/session');
+const M={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const c=(h,s,v)=>`custom:${h}:${s}:${v}`;
+// [靴下, 黒い服, 白い服, 紫の髪, 白い髪, 悪魔の翼, 天使の翼, 金の飾り] と、フロリエル
+const SETS={red:[c(0,90,85),c(0,0,12),c(355,85,80),c(355,90,88),c(0,0,16),c(0,0,12),c(355,85,85),c(45,80,100)],blue:[c(200,40,100),c(215,85,75),c(0,0,100),c(205,80,100),c(195,20,100),c(210,85,85),c(190,35,100),c(200,50,100)],gold:[c(275,70,70),c(275,75,55),c(48,75,100),c(47,80,100),c(280,60,85),c(275,75,65),c(48,65,100),c(48,85,100)],pink:[c(340,40,100),c(345,60,95),c(0,0,100),c(340,45,100),c(345,20,100),c(335,60,95),c(340,35,100),c(45,70,100)],green:[c(150,60,70),c(160,85,38),c(90,50,95),c(145,75,75),c(85,55,95),c(160,85,42),c(110,45,95),c(48,75,100)]};
+(async()=>{const sv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});await new Promise(o=>sv.listen(0,o));const port=sv.address().port;
+const report={headed:false,shotNo:0,issues:[],issueKeys:new Set(),steps:[],screens:new Map()};const s=await openSession({playwright,pageUrl:`http://localhost:${port}/monster-hero/index.html`,port,out:OUT+'/_b',rand:()=>.4,persona:'dye',report,viewport:{width:390,height:844}});const p=s.page;
+await p.route(/data\/ally-monsters\.js/,r=>r.fulfill({status:200,contentType:'text/javascript',body:fs.readFileSync(ROOT+'/monster-hero/data/ally-monsters.js','utf8').replace('var DYE_V2_OPEN = false','var DYE_V2_OPEN = true')}));
+await p.goto(`http://localhost:${port}/monster-hero/index.html`).catch(()=>{});
+await p.waitForFunction(()=>{try{return typeof bakeDyedMonsterCanvas==='function'&&!!ALL_PLAYER_MONSTERS.Pandora}catch(_){return false}},null,{timeout:60000});
+console.log(await p.evaluate(()=>[DYE_V2_ON,dyeRegionCount('Pandora'),ALL_PLAYER_MONSTERS.Pandora.imgUrl]));
+for(const [k,v] of Object.entries(SETS)){const u=await p.evaluate(async v=>{const c=await _bakeDyedMonsterCanvasRaw({baseId:'Pandora',src:ALL_PLAYER_MONSTERS.Pandora.imgUrl,masuColors:v},1000);return c&&c.toDataURL('image/png')},v);if(u)fs.writeFileSync(`${OUT}/pan-${k}.png`,Buffer.from(u.split(',')[1],'base64'));console.log(k,!!u);}
+await(s.close?s.close():p.context().browser().close());sv.close();process.exit(0)})().catch(e=>{console.log('ERR',String(e.stack).slice(0,600));process.exit(1)});
