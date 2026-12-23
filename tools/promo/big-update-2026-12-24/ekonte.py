@@ -2,16 +2,17 @@
 #   曲は、冒頭の6小節のあとで小節の頭からつなぎ、曲の終わりがモンヒロビートの場面の終わりに来る。差し替え(試合の技・8小節)が無い版は、つなぐ先を8小節うしろにするだけ
 BEAT = .346515; BAR = BEAT * 4; HEAD = .206
 SG = 183.0      # SINGULARITY の始まり(曲の秒)。撮った film は 176.0 秒から
-FULL = {}; F = dict(frame=True)
+F = dict(frame=True)
+UP = {}   # SINGULARITY は、評価の文字だけを隠して撮った film を使う(beat.js の HIDE_RANK)
 def build(bout):
     S, T, off = [], [], [0]
     v = lambda bar, beat=0: (bar + off[0]) * BAR + beat * BEAT
     def shot(at, src, frm, **o): S.append([at, 0, src, frm, o])
     def text(at, ln, name, y, how): T.append([at, ln, name, y, how])
     # 0–6 いちばん派手な画 → 題字
-    shot(v(0), 'sg/film', 24.0, zoom=(1, 1.05)); shot(v(0, 2), 'b3/ex-eiki', .55, punch=.10); shot(v(1), 'b1/golem', 1.35, zoom=(1, 1.1), c=(.5, .25)); shot(v(1, 2), 'b1/floriel', 1.15, zoom=(1, 1.06), c=(.3, .5))
-    shot(v(2), 'b2/ex-tiger', .5, punch=.10); shot(v(2, 2), 'sg/film', 9.8); shot(v(3), 'sg/film', 14.0); shot(v(3, 2), 'cd/pack', 6.9, zoom=(1, 1.08))
-    shot(v(4), 'bt/door', 2.42, speed=0, dim=.42, tr='flash', trd=.4, zoom=(1.12, 1.0)); text(v(4) + .05, 2.72, 'logo', 640, 'open'); text(v(4, 2), 2.08, 'big', 770, 'stamp')
+    shot(v(0), 'sg/film', 24.0, **UP); shot(v(0, 2), 'nx/ex-eiki', .55, punch=.10); shot(v(1), 'nb/golem', 1.4, zoom=(1, 1.1), c=(.5, .25)); shot(v(1, 2), 'nb/floriel', 1.05, zoom=(1, 1.06), c=(.3, .5))
+    shot(v(2), 'nx/ex-tiger', .5, punch=.10); shot(v(2, 2), 'sg/film', 9.8, **UP); shot(v(3), 'sg/film', 14.0, **UP); shot(v(3, 2), 'cd/pack', 6.9, zoom=(1, 1.08))
+    shot(v(4), 'coin', 0, speed=0, dim=.2, tr='flash', trd=.4, zoom=(1.04, 1.0)); text(v(4) + .05, 2.72, 'logo', 617, 'stamp'); text(v(4, 2), 2.08, 'big', 1430, 'open')
     # 6–20 新しい見た目
     shot(v(6), 'bt/door', .75, tr='dissolve', trd=.3); text(v(6, 1), 2.0, 'door', 150, 'wipe')
     for i, h in enumerate((12, 17, 20)): shot(v(10 + i), f'hm/home{h}', .5 + i, tr=('left', 'dissolve', 'dissolve')[i], trd=(.3, .55, .55)[i], **F)
@@ -35,8 +36,9 @@ def build(bout):
         text(v(39) + .15, 8 * BAR - .3, 'bout', 150, 'stamp')
     else: off[0] = -8
     # 47–61 モンヒロバトル・タクティクスバトル
-    shot(v(47), 'b1/floriel', .75, tr='slash', zoom=(1, 1.05), c=(.4, .5)); shot(v(47, 8), 'b1/golem', .95, zoom=(1, 1.1), c=(.5, .25)); shot(v(47, 14), 'b2/ex-tiger', .2, punch=.08)
-    shot(v(47, 19), 'b1/eiki', .8, zoom=(1.02, 1.12), c=(.5, .3)); shot(v(47, 26), 'b5/ex-pandora', .3, punch=.08); shot(v(47, 31), 'b3/ex-eiki', .2, punch=.08)
+    # 戦いの画面は、公開の印で新しい見た目になるタクティクスバトルで撮る(クラシックの戦いの画面は、一新の対象外)
+    shot(v(47), 'nb/floriel', .6, tr='slash', zoom=(1, 1.05), c=(.4, .5)); shot(v(47, 7), 'nb/golem', .9, zoom=(1, 1.1), c=(.5, .25)); shot(v(47, 13), 'nx/ex-tiger', .1, punch=.08)
+    shot(v(47, 19), 'nb/eiki', .8, zoom=(1.02, 1.12), c=(.5, .3)); shot(v(47, 25), 'nx/ex-pandora', .3, punch=.08); shot(v(47, 30), 'nx/ex-eiki', .1, punch=.08)
     text(v(47) + .3, 3.0, 'battle', 1545, 'open')
     shot(v(56), 'tc/tac-turn', .95, tr='left', trd=.3, **F); text(v(56) + .2, 5 * BAR - .3, 'tac', 66, 'side')
     # 61–75.5 染色・神殿・助手の部屋・カード
@@ -52,11 +54,11 @@ def build(bout):
     m1 = v(83) - .1; S[-1][4]['fadeout'] = .35
     # 真っ暗で一拍 → 曲えらび → SINGULARITY
     shot(m1, 'black', 0); p0 = m1 + .95; shot(p0, 'pick/pick', .55, tr='dissolve', trd=.3, cut=(0, 1100, 1080, 1850), cw=1040, cy=720); text(p0 + .15, 2.5, 'diff', 400, 'stamp')
-    j0 = p0 + 2.75; shot(j0, 'pick/pick', 3.32, zoom=(1, 1.04)); g0 = j0 + 1.6; shot(g0, 'sg/film', SG - 176.0, tr='flash', trd=.3)
+    j0 = p0 + 2.75; shot(j0, 'pick/pick', 3.32, zoom=(1, 1.04)); g0 = j0 + 1.6; shot(g0, 'sg/film', SG - 176.0, tr='flash', trd=.3, **UP)
     text(g0 + .25, 2.5, 'sg', 1600, 'stamp'); text(g0 + 3.1, 2.4, 'sg2', 1610, 'wipe'); text(g0 + 6.0, 2.6, 'sg3', 1650, 'fade'); g1 = g0 + 27.7
-    # 締め(日付を重ねられる空き: y 860〜1180)
-    shot(g1, 'bt/door', 2.42, speed=0, dim=.5, tr='dissolve', trd=.7, zoom=(1.0, 1.06)); end = g1 + 7.2
-    text(g1 + .5, 6.7, 'logo', 620, 'keep'); text(g1 + 1.2, 6.0, 'e1', 1230, 'keep'); text(g1 + 2.0, 5.2, 'url', 1480, 'keep')
+    # 締め(日付を重ねられる空き: y 110〜380)
+    shot(g1, 'coin', 0, speed=0, dim=.2, tr='dissolve', trd=.7, zoom=(1.0, 1.04)); end = g1 + 7.2
+    text(g1 + .5, 6.7, 'logo', 617, 'keep'); text(g1 + 1.2, 6.0, 'e1', 1430, 'keep'); text(g1 + 2.0, 5.2, 'url', 1680, 'keep')
     S.sort(key=lambda s: s[0])
     for i, s in enumerate(S): s[1] = (S[i + 1][0] if i + 1 < len(S) else end) - s[0]
     S[-1][4]['fadeout'] = .5

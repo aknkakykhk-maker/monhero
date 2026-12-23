@@ -3,7 +3,7 @@
 場面の一覧は [`SCENES.md`](SCENES.md)。できあがりは `tools/art-sources/promo/monster-hero-big-update-20261224-*.mp4`(full = 試合の技あり / nobout = 技なし)。
 
 **1コマずつ撮る**: この作業環境には GPU が無いので、ページの中の時計を止め、1/30秒ずつ進めては1枚撮る(`cap.js`)。ゲームの描き方・動き・計算は本物のまま。1コマ約0.05秒で撮れる。
-通信は手元のにせの Supabase だけ。保存データはまっさらなブラウザに `seed.js` で作る。版の日付と番号・敵の体力と攻撃の数字・催しの日付は、字だけを隠す。
+通信は手元のにせの Supabase だけ。保存データはまっさらなブラウザに `seed.js` で作る。版の日付と番号・敵の体力と攻撃の数字・催しの日付・SINGULARITY の途中の評価の文字は、字だけを隠す。
 
 | 道具 | 撮る物 |
 | --- | --- |
@@ -12,8 +12,8 @@
 | `monsuc.js` | モンヒロサクセスの庭・助手・特別な力・合体 |
 | `ui.js`・`card.js`・`scenes/*.js` | マーケットなどの画面・カード・スタート画面・ホーム・染色・神殿・助手の部屋 |
 | 試合の技 | 枝 `claude/monsuc-boutfx-waza-mi`・`-waza-o` の `tools/success/bout-fx/bout-shoot.js --pick … --at …`(名前を日本語に、体力の数字を隠した写しで撮る) |
-| `text.js`・`ekonte.py`・`compose.py`・`finish.sh`・`sheet.sh` | 字 → 絵コンテ → 組み立て → 60MB 以下に仕上げ → 1秒ごとの一覧 |
+| `logo.py`(本物のロゴと円盤石)・`text.js`・`ekonte.py`・`compose.py`・`finish.sh`・`sheet.sh` | 字 → 絵コンテ → 組み立て → 60MB 以下に仕上げ → 1秒ごとの一覧 |
 
-撮る版は、公開の印を手元だけで真にして組む(**コミットしない**)。使った枝: 束2 `claude/bundle-21-1223`(画面・モンサク・神殿・助手の部屋)/ `claude/beat-big-update-rest-1223`(演奏)/ `claude/battle-fx-boost-7-low`(技)/ `claude/tactics-clear-20261222` / `claude/card-vs-light-20261223` / `claude/boot-door-20261223`。
+撮る版は、公開の印を手元だけで真にして組む(**コミットしない**)。使った枝: 束2 `claude/bundle-21-1223`(画面・モンサク・神殿・助手の部屋)/ `claude/beat-big-update-rest-1223`(演奏)/ `claude/tactics-clear-20261222`(バトルとタクティクス)/ `claude/card-vs-light-20261223` / `claude/boot-door-20261223`。
 
 曲: 主題曲「Monster Hero」(冒頭6小節 → 33小節目(技なしは41小節目)へ、小節の頭でつなぐ。終わりは曲の終わりそのまま)→「綺季一閃 ～花雪に舞う詠姫～」の 183.0〜217.9秒。

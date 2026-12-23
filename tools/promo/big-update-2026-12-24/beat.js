@@ -7,6 +7,8 @@ const [root, out, song, diff, mode, a, b, c] = process.argv.slice(2); const SETT
 (async () => {
   const s = await open({ root, out, heroes: seed.heroes, storage: seed.storage({ mh_rhythm_settings_v1: SETTINGS, mh_rhythm_owned_songs_v1: [song], mh_rhythm_best_v1: { [song]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map((d) => [d, { bestScore: 930000, maxCombo: 10, played: true, clear: true }])) } }) });
   await s.page.addInitScript(() => localStorage.setItem('mh_rhythm_singularity_notice_v1', '1'));
+  // HIDE_RANK=1 … 途中の評価の文字(D・C など)だけを隠す(窓口 12/23)。点数・コンボ・判定はそのまま
+  if (process.env.HIDE_RANK) await s.page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '[data-rhythm-rank-badge],[data-hl-rankup]{visibility:hidden!important}'; document.head.append(e); }));
   await s.boot(); await s.dismissOverlays(8); await s.click('[data-home-fac="rhythm"]'); await s.wait(1500); await s.dismissOverlays(6); await s.clickText(/^ソロライブ/); await s.wait(1800); await s.dismissOverlays(6);
   await s.click(`[data-rhythm-song-row="${song}"]`); await s.wait(1200);
   if (mode === 'pick') { await s.click('[data-rhythm-difficulty="HELL"]'); await s.wait(1200); await s.film('pick', 5, { at: { 1.2: () => s.click(`[data-rhythm-difficulty="${diff}"]`), 3.2: () => s.clickText(/^(▶\s*)?決定$/) } }); await s.close(); process.exit(0); }
