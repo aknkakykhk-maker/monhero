@@ -23,9 +23,7 @@ const READY = [
       '育てたモンスターと、これまでの記録は、そのまま残ります。',
     ],
   },
-];
-// 上の2件に入らない「数字が変わる話」。窓口が OK なら READY と一緒に貼る(編成の仲間の数え方は弱くなる変更なので、書かないと気づけない)
-const NUMBERS = [
+  // 編成の仲間の数え方は弱くなる変更なので、前→後で書く(窓口 12/23「足す」)
   {
     date: "2026-12-24 19:58", type:'update', group:'success', status:'new', helpId:'success-wish', title:'次に始める育成から変わること（β4）',
     items:[
@@ -44,4 +42,4 @@ const NUMBERS = [
     ],
   },
 ];
-module.exports = { READY, NUMBERS };
+module.exports = { READY };
