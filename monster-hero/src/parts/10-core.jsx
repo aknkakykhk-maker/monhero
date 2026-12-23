@@ -88,8 +88,19 @@ const MH_SMALL_ART_NOVEL=[
 ];
 const MH_SMALL_ART=Object.freeze({
   ...Object.fromEntries(MH_SMALL_ART_NOVEL.map((v)=>[v.split('?')[0].replace(/^images\/small-art\//,'images/'),v])),
+  ...Object.fromEntries(['images/small-art/breeder-icons/kiki.PNG','images/small-art/breeder-icons/poltz.PNG'].map((v)=>[v.replace('small-art/',''),v])), // 元の絵の場所は data/breeder.js の1か所だけに書く
   'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
+  // タクティクスの敵9体(元は長辺480px)。全WAVE詳細の56pxの枠と、戦闘中の小さい顔(14〜16px)だけ(2026-12-22)
+  'images/enemies/kawazumo.png':'images/small-art/enemies/kawazumo.png',
+  'images/enemies/metalner.png':'images/small-art/enemies/metalner.png',
+  'images/enemies/inari.png':'images/small-art/enemies/inari.png',
+  'images/enemies/koinobori.png':'images/small-art/enemies/koinobori.png',
+  'images/enemies/delpiero.png':'images/small-art/enemies/delpiero.png',
+  'images/enemies/dokudoku.png':'images/small-art/enemies/dokudoku.png',
+  'images/enemies/lamia.png':'images/small-art/enemies/lamia.png',
+  'images/enemies/nyarlathotep.png':'images/small-art/enemies/nyarlathotep.png',
+  'images/enemies/splatter.png':'images/small-art/enemies/splatter.png',
   'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
   'images/story-bg/monhero_plaza_evening.jpg':'images/small-art/story-bg/monhero_plaza_evening.jpg',
   'images/story-bg/monhero_night.jpg':'images/small-art/story-bg/monhero_night.jpg',
@@ -924,7 +935,7 @@ const TACTICS_SPECIES_MODE = Object.freeze({
     ['⚔️','編成','勇者モン1体と供モン最大3体で挑みます。選べるのは、その種族の解放済みベースモンと所持マスモンだけです。同じモンスターは1体までですが、同じ種族の別のモンスターなら一緒に連れていけます。'],
     ['❤️','ステータスの持ち方','ライフ・ちから・丈夫さ・ガッツを1体ずつ持ちます(クラシックバトルはパーティ全員ぶんの合計)。倒れたモンスターはその場では戦えなくなり、ライフが満タンまで戻ると立ち上がります。全員が倒れたときだけ負けです。'],
     ['🤝','供モンの加入','事前に選んだ供モンは、WAVE2・4・6をクリアしたときに1体ずつ加わります。加わるとそのぶん敵も強くなります。'],
-    ['👹','難しさ','難易度は14段階です。最初の5段階は最初から挑めます。その先は、同じ種族で1つ前の難易度をクリアすると順に解放されます。'],
+    ['👹','難しさ','難易度は22段階です。最初の4段階(Hardまで)は最初から挑めます。その先は、同じ種族で1つ前の難易度をクリアすると順に解放されます。'],
     ['💎','もらえるもの','経験値・ダイヤは難易度の設定どおりです。加えて、種族と難易度の組み合わせごとに初回クリア報酬があります。'],
     ['🏅','記録','自己ベストスコア・最短クリアターン・クリア回数は、種族と難易度の組み合わせごとに別々に残ります。クラシックバトルの種族チャレンジの記録は書き換わりません。'],
     ['⭐','マスモン登録','勇者モンにしたモンスターは、プレイが終わったあとマスモンとして登録できます。'],

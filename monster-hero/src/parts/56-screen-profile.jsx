@@ -217,6 +217,10 @@ function ProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFrien
   );
 }
 
+const profileFullNumber = (value) => {
+  const n = Number(value);
+  return (Number.isFinite(n) ? Math.floor(n) : 0).toLocaleString('ja-JP');
+};
 function ProfileScreen({
   onCardShareGo = null, // 見せる札の「バトルカードのデッキ」(95 の CardShareDeckTile)を押したとき → デッキ登録の画面へ(60-app)
   activeAssistant, assistantBond, assistantBondLevelNow, assistantBonds, assistantCallStyle, attemptCounts,
@@ -227,7 +231,7 @@ function ProfileScreen({
   // タクティクスバトルの記録(モードidごとに {hs,clears,waves})と、その種族チャレンジの進み具合
   tacticsRecordsOf, speciesChallengeProgressOf,
   costumeEnabled=false, wornCostume=null, onOpenCostumePicker=null,
-  onBack, onOpenNameEdit, onOpenIconPicker, onOpenFramePicker, onOpenDex, onOpenItems, onOpenCallStylePicker, onOpenAssistantPicker, talkedCallname = null,
+  onBack, onOpenNameEdit, onOpenIconPicker, onOpenFramePicker, onOpenDex, onOpenItems, onOpenCallStylePicker, onOpenAssistantPicker, moreAssistants = false, talkedCallname = null,
   onSelectBattleMode, onOpenEventReplayList, onOpenSpeciesRecords,
   rhythmHistoryCount, onOpenRhythmHistory,
   // フレンド画面への入口。公開前(friendsEnabled=false)は出さない
@@ -268,11 +272,37 @@ function ProfileScreen({
   }, []);
   const assistantChoices = Array.isArray(unlockedAssistants) && unlockedAssistants.length
     ? unlockedAssistants : ASSISTANT_LIST.filter(a => typeof assistantReleased !== 'function' || assistantReleased(a.id));
+  // 全画面の一新(印が入の時だけ)。はじめての設定の間は、今までの画面のまま
+  const fresh = homeRefreshOn() && onboarded && !onboardingPreview, refreshTop = fresh && page === 'top';
+  const expText = `${breederLevel.xpIntoLevel.toLocaleString()} / ${breederLevel.xpForNext.toLocaleString()} XP`;
+  const exactAmount = (type, amount) => {
+    if (!refreshTop) return <CompactCount value={amount} className="text-[13px] font-black text-white tabular-nums"/>;
+    const text = profileFullNumber(amount); // 新しい見た目の上のページは、いつも正確な数を全部出す
+    return <b data-profile-amount={type} className={text.length >= 12 ? 'long' : undefined}>{text}</b>;
+  };
+  const amounts = { gold: exactAmount('diamonds', gold), points: exactAmount('breeder-points', breederPoints) };
+  const profileStats = (
+        <div className="mb-3 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900" data-profile-stats>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Gem size={11}/>ダイヤ</span>
+            {amounts.gold}
+          </div>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Coins size={11}/>ブリーダーP</span>
+            {amounts.points}
+          </div>
+          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
+            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Timer size={11}/>プレイ時間</span>
+            {/* ほかの端末でも遊んでいれば、その合計を出す(2026-10-06。この端末のぶんだけだと、端末を替えたときに減って見えた) */}
+            <span className="text-[13px] font-black text-white tabular-nums">{formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))}</span>
+          </div>
+        </div>
+);
   // 根で safe-area を足さない(index.html の body が env(safe-area-inset-*) を持っており、
   // ここで足すとノッチぶんを二重に取る)。デバッグのプレビュー中だけ、画面の上に重なる
   // 固定の帯(60-app.jsx の data-onboarding-preview-bar)ぶんだけ下げる。
   return (
-      <div data-mh-screen className={SCREEN_SHELL_CLASS} style={onboardingPreview?{paddingTop:'3.25rem'}:undefined}>
+      <div data-mh-screen data-rfb={fresh ? 'profile' : undefined} className={SCREEN_SHELL_CLASS} style={onboardingPreview?{paddingTop:'3.25rem'}:undefined}>
         {/* はじめての設定が終わるまでは、まだ帰る場所(HOME)が無いので戻るボタンを出さない */}
         <ScreenHead title={subPage?subPage.title:'プロフィール'} accent={subPage?subPage.accent:'text-indigo-400'} accentStyle={PROFILE_HEAD_STYLE} wrapTitle right={typeof TimeOfDayClock==='function'?<TimeOfDayClock/>:null}
           onBack={(onboarded&&!onboardingPreview)?(subPage?()=>setPage('top'):()=>{ profilePageMemo.page='top'; onBack(); }):null} backLabel={subPage?'プロフィールへ戻る':'ホームへ戻る'}/>
@@ -298,12 +328,13 @@ function ProfileScreen({
             <div className="text-[10px] text-slate-400 text-center mt-1.5">名前もアイコンも、あとからこの画面でいつでも変えられます</div>
           </div>);
         })()}
-        {page==='top'&&<div data-profile-top><div className="min-w-0">
+        {page==='top'&&fresh&&<RefreshProfileTop {...{ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, setPage, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }} playMs={Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0)}/>}
+        {page==='top'&&!fresh&&<div data-profile-top><div className="min-w-0">
         {/* ① 名刺: アイコン・名前・Lv・XP を横に並べて、画面の高さを食わないようにする。
             アイコンを押すと選択画面、名前を押すと書き換え。フレームを選んでいるときだけ、もとから付いている紫の縁を消して二重に見せない */}
         <div className={`${SCREEN_PANEL_CLASS} mb-3`} data-profile-card>
           <div className="flex items-center gap-3">
-            <button onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える" className={`relative h-20 w-20 shrink-0 rounded-full bg-slate-800 border-2 flex items-center justify-center active:scale-95 ${hasProfileFrame(profileFrameId)?'border-transparent':'border-indigo-400/50'}`}>
+            <button onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える" className={`relative shrink-0 rounded-full bg-slate-800 border-2 flex items-center justify-center active:scale-95 h-20 w-20 ${hasProfileFrame(profileFrameId)?'border-transparent':'border-indigo-400/50'}`}>
               <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="icon" className="w-full h-full"
                 fallback={<User size={36} className="text-indigo-400"/>}
                 badge={<span className="absolute bottom-0 inset-x-0 bg-black/60 py-0.5 flex items-center justify-center"><Edit3 size={12} className="text-white"/></span>}/>
@@ -313,10 +344,10 @@ function ProfileScreen({
                 <span data-profile-name className="min-w-0 break-words text-left text-lg font-black leading-tight text-white max-[359px]:text-base" style={JA_LABEL_STYLE}>{jaWrap(breederName)}</span><Edit3 size={13} className="shrink-0 text-slate-400"/>
               </button>
               <div className="flex items-center gap-1.5"><Crown size={14} className="text-amber-300"/><span className="text-base font-black text-indigo-200">LV.{breederLevel.level}</span></div>
-              <div className="mt-1.5">
-                <div className="h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><div className="h-full bg-gradient-to-r from-indigo-500 to-purple-400" style={{width:`${Math.min(100,(breederLevel.xpIntoLevel/breederLevel.xpForNext)*100)}%`}}></div></div>
-                <div className="mt-0.5 text-[10px] text-slate-400 font-mono">{breederLevel.xpIntoLevel.toLocaleString()} / {breederLevel.xpForNext.toLocaleString()} XP</div>
-              </div>
+                <div className="mt-1.5">
+                  <div className="h-2 rounded-full border border-white/5 bg-black/40 overflow-hidden"><div className="h-full bg-gradient-to-r from-indigo-500 to-purple-400" style={{width:`${Math.min(100,(breederLevel.xpIntoLevel/breederLevel.xpForNext)*100)}%`}}></div></div>
+                  <div className="mt-0.5 text-[10px] text-slate-400 font-mono">{expText}</div>
+                </div>
             </div>
           </div>
           <ProfileTitleChip/>
@@ -357,21 +388,7 @@ function ProfileScreen({
           onOpenFriends={onOpenFriends} onOpenItems={onOpenItems} ownedItems={ownedItems} onOpenEventReplayList={onOpenEventReplayList} isEventReplayUnlocked={isEventReplayUnlocked} activeAssistant={activeAssistant}/>}
         {/* ③ 持ちもの。ダイヤ・ブリーダーP・プレイ時間を1行に。プレイ時間は下の「くわしい記録」を開くと、今日・遊んだ日・いちばん長かった日・数え始めた日が出る
             (これまで数えていなかったので、既存のプレイヤーは0から始まる。いつからの記録かが分からないと短すぎると誤解される) */}
-        <div className="mb-3 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-slate-900" data-profile-stats>
-          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Gem size={11}/>ダイヤ</span>
-            <CompactCount value={gold} className="text-[13px] font-black text-white tabular-nums"/>
-          </div>
-          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Coins size={11}/>ブリーダーP</span>
-            <CompactCount value={breederPoints} className="text-[13px] font-black text-white tabular-nums"/>
-          </div>
-          <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
-            <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Timer size={11}/>プレイ時間</span>
-            {/* ほかの端末でも遊んでいれば、その合計を出す(2026-10-06。この端末のぶんだけだと、端末を替えたときに減って見えた) */}
-            <span className="text-[13px] font-black text-white tabular-nums">{formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))}</span>
-          </div>
-        </div>
+        {profileStats}
         </div></div>}
         {/* 見た目(案B の扉): 性別・アイコン・フレーム・図鑑・着替え */}
         {page==='looks'&&(
@@ -416,7 +433,7 @@ function ProfileScreen({
               {/* アイコン・フレーム図鑑(2026-10-25)。集めたもの・まだのものを一覧で見る */}
               {onboarded&&!onboardingPreview&&onOpenDex&&(
                 <TapCard data-profile-tile="dex" onClick={onOpenDex} className={tile}>
-                  <span className="flex items-center gap-2">{body('図鑑',<>アイコン・<wbr/>フレーム</>)}</span>
+                  <span className="flex items-center gap-2">{fresh&&<span className={art}><GameMark id="picture" size={34}/></span>}{body('図鑑',<>アイコン・<wbr/>フレーム</>)}</span>
                 </TapCard>
               )}
               {costumeEnabled&&onOpenCostumePicker&&(
@@ -453,6 +470,12 @@ function ProfileScreen({
           const from=stage?stage.need:0;
           const width=next?Math.max(0,Math.min(100,((assistantBond.points-from)/Math.max(1,next.need-from))*100)):100;
           const accent=activeAssistant.accent||'#f472b6';
+          const canCall=assistantBondLevelNow>=((typeof ASSISTANT_CALL_STYLE_UNLOCK_LEVEL!=='undefined'&&ASSISTANT_CALL_STYLE_UNLOCK_LEVEL)||6)||!!talkedCallname;
+          const callText=jaWrap(assistantSpeakText('{name}',breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId));
+          if(fresh) return <RefreshProfileAssistant {...{ who:activeAssistant, accent, level:assistantBondLevelNow, stage, next, width, canCall, callText, assistantChoices, assistantBonds, selectedAssistantId, ownedProfileFrames, breederIcon, resolveIconUrl, onOpenCallStylePicker, onOpenFramePicker, onOpenAssistantPicker }} onOpenRewards={()=>setBondRewardListOpen(true)}>
+            {bondRewardListOpen&&<AssistantBondRewardList who={activeAssistant} level={assistantBondLevelNow} breederIcon={breederIcon} resolveIconUrl={resolveIconUrl} onClose={()=>setBondRewardListOpen(false)}/>}
+            {assistantChoices.length>1&&typeof AssistantPeerMap==='function'&&assistantPeerEnabled()&&<AssistantPeerMap metIds={assistantChoices.map(w=>w.id)} onReplay={onReplayPeerTalk} peerItems={peerItems} onUseItem={onUsePeerItem}/>}
+          </RefreshProfileAssistant>;
           return(
             <div className="mb-4 rounded-2xl bg-slate-900/70 p-3" style={{border:`1px solid ${accent}66`}}>
               <div className="flex items-center gap-2">
@@ -496,7 +519,7 @@ function ProfileScreen({
                 );
               })()}
               {/* 助手の切り替え。もう片方の仲良し度Lvもここで確認できる */}
-              {assistantChoices.length>1&&(
+              {(assistantChoices.length>1||moreAssistants)&&(
                 <div className="mt-2.5 pt-2.5 border-t border-white/10">
                   <div className="mb-1.5"><ScreenSectionLabel>いっしょに遊ぶ助手</ScreenSectionLabel></div>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -520,8 +543,10 @@ function ProfileScreen({
                     })}
                   </div>
                   <div className="mt-1 text-[11px] font-bold text-slate-400">仲良し度は助手ごとに貯まります</div>
+                  {/* まだ助手でない助手がいるあいだの入口。押すと、アシストカードを使った回数(あと何回か)が並ぶ窓が開く。助手が1人だけの間も出す */}
+                  {moreAssistants&&<div className="pt-2.5"><PlateButton thin wide data-assistant-more onClick={onOpenAssistantPicker}>助手を増やす ▶</PlateButton></div>}
                   {/* 助手どうしの関係図(2026-11-07)。公開の印 assistantPeer の後ろ。特別なお話の見返しは 60-app が流す */}
-                  {typeof AssistantPeerMap==='function'&&assistantPeerEnabled()&&(
+                  {assistantChoices.length>1&&typeof AssistantPeerMap==='function'&&assistantPeerEnabled()&&(
                     <div className="mt-3">
                       {/* 助手たちの今(公開の印 assistantLife)の入口 */}
                       {typeof assistantLifeEnabled==='function'&&assistantLifeEnabled()&&(
@@ -568,7 +593,7 @@ function ProfileScreen({
           };
           return <><section className="mb-4" data-profile-battle-records>
             <ScreenSectionLabel>バトル記録</ScreenSectionLabel>
-            {!selected?(
+            {!selected&&fresh?<RefreshModeRecords modes={modes} textOf={representativeFor} summaryOf={speciesSummaryOf} bestText={speciesSummary.bestScore>0?`${speciesChallengeSpeciesName(speciesSummary.bestSpeciesId)} / ${speciesDifficultyLabel(speciesSummary.bestDifficultyId)}`:'記録なし'} onOpen={(mode)=>isSpeciesChallengeMode(mode.id)?onOpenSpeciesRecords(mode.id):onSelectBattleMode(mode.id)}/>:!selected?(
               <div className="flex flex-col gap-1.5">
                 {/* 1モード1行(2026-10-29 案B)。押すと今までどおり詳しい記録が開く */}
                 {modes.map(mode=>{const species=isSpeciesChallengeMode(mode.id);return <TapCard key={mode.id} data-profile-mode={mode.id} onClick={()=>species?onOpenSpeciesRecords(mode.id):onSelectBattleMode(mode.id)} className="w-full min-h-[52px] rounded-2xl border border-white/10 bg-slate-900 px-3 py-2 text-left">
@@ -617,4 +642,113 @@ function ProfileScreen({
         </div>
       </div>
   );
+}
+
+// ===== 新しい見た目(全画面の一新 B組・2026-12-22)。決まりは 42-refresh-b.jsx の .rfb-me-* / .rfb-door / .rfb-mode / .rfb-pal =====
+// 頭は「その人の石碑」: 左に顔、右に好きなモンスターが全身で立ち、下の磨いた石に名前・Lv・経験値を彫る
+const RefreshMonsterStand = ({ masu, base }) => {
+  const colors = getMasuColors(masu), src = base.imgUrl || base.iconUrl || '';
+  if (!src) return <span className="text-5xl">{base.emoji}</span>;
+  return colors.some(Boolean) ? <DyedMonsterImage baseId={masu.baseId} src={src} alt="" draggable={false} masuColors={colors} className="mon"/> : <RfbArt src={src} maxHeight={120} className="mon"/>;
+};
+function RefreshProfileTop({ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, playMs, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, ...doors }) {
+  const base = favoriteMasu ? ALL_PLAYER_MONSTERS[favoriteMasu.baseId] : null;
+  const best = highestModeScore(highScores || {}, Object.keys(DIFFICULTY_SETTINGS));
+  const fc = (Array.isArray(rhythmAchRows) ? rhythmAchRows : []).reduce((sum, row) => sum + (Number(row && row.fc) || 0), 0);
+  const top = (Array.isArray(assistantChoices) ? assistantChoices : []).reduce((a, who) => { const lv = assistantBondLevelOf(normalizeAssistantBond((assistantBonds || {})[who.id]).points); return !a || lv > a.lv ? { who, lv } : a; }, null);
+  const medal = (key, art, label, value, none) => <div key={key} data-profile-highlight={key} className={none ? 'none' : undefined}><span className="rfb-disc">{art}</span><small>{label}</small><b>{value}</b></div>;
+  const purse = (art, label, value) => <span><i aria-hidden="true">{art}</i><small>{label}</small>{value}</span>;
+  return <div data-profile-top className="rfb-me">
+    <section className={`rfb-me-card${friendsEnabled ? '' : ' solo'}`} data-profile-card>
+      <img className="bg" src="images/home-refresh/home/profile-card.webp" alt="" draggable={false}/>
+      <div className="rfb-me-stage">
+        <button type="button" onClick={onOpenIconPicker} aria-label="ブリーダーアイコンを変える" className="rfb-me-face">
+          <RfbAvatar px={150} src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="icon" className="h-full w-full" fallback={<User size={56} color="#cfe0d6"/>}/>
+          <span className="pen"><Edit3 size={13}/></span>
+        </button>
+        {friendsEnabled && <button type="button" data-profile-favorite-masu onClick={onOpenFavoritePicker} className={`rfb-me-mon${base ? '' : ' none'}`}>
+          {base ? <RefreshMonsterStand masu={favoriteMasu} base={base}/> : <GameMark id="paw" size={54}/>}
+          <span className="plate"><small>好きなモンスター</small>{base ? <><b>{base.name}</b><em><GameMark id="bond" size={13}/>絆Lv.{masuBondLevelInfo(favoriteMasu).level}</em></> : <b>まだ<wbr/>選んでいません</b>}</span>
+        </button>}
+      </div>
+      <div className="rfb-me-name">
+        <button type="button" onClick={() => onOpenNameEdit(breederName)}><b data-profile-name style={JA_LABEL_STYLE}>{jaWrap(breederName)}</b><Edit3 size={14}/></button>
+        <span className="lv"><small>ブリーダーLv</small><strong data-profile-breeder-level>{profileFullNumber(breederLevel.level)}</strong></span>
+        <span className="rfb-gauge" role="progressbar" aria-label="ブリーダー経験値" aria-valuetext={expText} style={{ '--v': Math.max(0, Math.min(1, breederLevel.xpForNext > 0 ? breederLevel.xpIntoLevel / breederLevel.xpForNext : 1)) }}>{expText}</span>
+        <ProfileTitleChip/>
+      </div>
+      {friendsEnabled && <button type="button" data-profile-message onClick={onOpenMessageEditor} className="rfb-me-say"><GameMark id="talk" size={20}/><span><small>ひとこと</small><b style={JA_LABEL_STYLE}>{profileMessage ? `「${profileMessage}」` : <>まだ<wbr/>書いていません</>}</b></span><Edit3 size={14}/></button>}
+    </section>
+    <div className="rfb-purse" data-profile-stats>
+      {purse(<GameMark id="gem" size={24}/>, 'ダイヤ', amounts.gold)}
+      {purse(<GameMark id="star" size={24}/>, 'ブリーダーP', amounts.points)}
+      {purse(<GameMark id="day" size={24}/>, 'プレイ時間', <b>{formatPlaytime(playMs)}</b>)}
+    </div>
+    <div className="rfb-medals" data-profile-highlights>
+      {medal('challenge', <GameMark id="cup" size={32}/>, 'チャレンジ最高', best > 0 ? best.toLocaleString() : '記録なし', best <= 0)}
+      {medal('beat', <GameMark id="note" size={32}/>, 'フルコンボ', fc > 0 ? `${fc}譜面` : '記録なし', fc <= 0)}
+      {medal('bond', top ? <RfbFace who={top.who} size={50}/> : <GameMark id="bond" size={32}/>, '1番の仲良し', top ? `${top.who.name} Lv.${top.lv}` : '―', !top)}
+    </div>
+    <RefreshProfileDoors {...doors} friendsEnabled={friendsEnabled}/>
+    {friendsEnabled && typeof CardShareDeckTile === 'function' && <section data-profile-showcase className="rfb-deck"><CardShareDeckTile mode="self" onOpen={() => { if (typeof onCardShareGo === 'function') onCardShareGo({ kind: 'register' }); }}/></section>}
+  </div>;
+}
+// 扉: よく開く2つは絵の看板、残りは円い石
+function RefreshProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }) {
+  const replays = typeof eventReplayList === 'function' ? eventReplayList() : [], requests = Number(friendRequestCount) || 0;
+  const items = Object.values(ownedItems || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+  const stand = homeRefreshEntryStandSrc(activeAssistant);
+  const round = [
+    replays.length > 0 && { id: 'memories', art: <GameMark id="picture" size={34}/>, label: '思い出', note: `${replays.filter(isEventReplayUnlocked).length}/${replays.length}`, onClick: onOpenEventReplayList },
+    { id: 'looks', art: <GameMark id="brush" size={34}/>, label: '見た目', note: '', onClick: () => setPage('looks') },
+    friendsEnabled && { id: 'friends', art: <GameMark id="friend" size={36}/>, label: 'フレンド', note: requests > 0 ? `申請${requests}` : '', onClick: onOpenFriends, badge: requests },
+    { id: 'items', art: <img src="images/home-refresh/home/gift.webp" alt="" draggable={false} width={46} height={46}/>, label: 'アイテム', note: `${items.toLocaleString()}個`, onClick: onOpenItems },
+  ].filter(Boolean);
+  return <div className="rfb-doors" data-profile-doors>
+    <button type="button" className="rfb-door" data-profile-door="records" onClick={() => setPage('records')}><img className="bg" src="images/home-refresh/home/door-records.webp" alt="" draggable={false}/><RfItemArt itemId="furn_trophy" size={62} className="art"/><span><b>記録</b><small>遊びごとの記録</small></span></button>
+    <button type="button" className="rfb-door" data-profile-door="assistant" onClick={() => setPage('assistant')}><img className="bg" src="images/home-refresh/home/door-assistant.webp" alt="" draggable={false}/>{stand && <RfbArt src={stand} maxHeight={120} className="stand"/>}<span><b>助手</b><small>仲良し度・関係図</small></span></button>
+    <div className="rounds">{round.map((d) => <button key={d.id} type="button" className="rfb-round" data-profile-door={d.id} onClick={d.onClick} {...(d.id === 'friends' ? { 'data-profile-friends': true, 'data-friend-requests': requests } : {})}>
+      <span className="rfb-disc">{d.art}</span>{d.badge > 0 && <em data-friend-badge aria-hidden="true">{Math.min(99, d.badge)}</em>}<b>{d.label}</b><small {...(d.id === 'friends' ? { 'data-profile-friends-note': true } : {})}>{d.note}</small></button>)}</div>
+  </div>;
+}
+// 記録: 遊びごとの石板。印と、いちばん良い数を大きく
+const RFB_MODE_MARK = (id) => (/species/i.test(id) ? 'paw' : /pro/i.test(id) ? 'crown' : /quick/i.test(id) ? 'bolt' : /extreme/i.test(id) ? 'fire' : /tactics/i.test(id) ? 'hit' : 'attack');
+const RefreshModeRecords = ({ modes, textOf, summaryOf, bestText, onOpen }) => <div className="rfb-modes">{modes.map((mode, i) => {
+  // 2列に並べて、相手のいない1枚(種族チャレンジの前・最後)は横いっぱいに広げ、穴を空けない
+  const small = (m) => m && !isSpeciesChallengeMode(m.id); let run = 0; for (let j = i - 1; small(modes[j]); j--) run++;
+  const alone = small(mode) && run % 2 === 0 && !small(modes[i + 1]);
+  const species = isSpeciesChallengeMode(mode.id), text = textOf(mode), m = /^(.*?)[:： ]+([\d,]+)(?: ?(pt))?$/.exec(text), sum = species ? summaryOf(mode.id) : null;
+  return <button key={mode.id} type="button" data-profile-mode={mode.id} onClick={() => onOpen(mode)} className={`rfb-mode${species || alone ? ' wide' : ''}`} style={{ '--c': mode.color }}>
+    <span className="rfb-disc"><GameMark id={RFB_MODE_MARK(mode.id)} size={26}/></span><b>{mode.label.split(/(?=モード$|チャレンジ$|プロ$)/).map((w) => <span key={w} className="inline-block whitespace-nowrap">{w}</span>)}</b>
+    {m ? <span className="num"><small>{m[1]}</small><strong>{m[2]}</strong>{m[3] && <small>{m[3]}</small>}</span> : <span className="num none">{text.replace(/^最高スコア: /, '')}</span>}
+    {species && <><small className="best">最高記録: {bestText}</small><span className="rfb-gauge" style={{ '--v': sum.totalCount > 0 ? sum.clearedCount / sum.totalCount : 0 }}>クリア {sum.clearedCount} / {sum.totalCount}</span></>}
+  </button>;
+})}</div>;
+// 助手: 選んでいる助手が全身で立つ舞台 → 仲良し度 → いっしょに遊ぶ助手の円い石
+function RefreshProfileAssistant({ who, accent, level, stage, next, width, canCall, callText, assistantChoices, assistantBonds, selectedAssistantId, ownedProfileFrames, breederIcon, resolveIconUrl, onOpenCallStylePicker, onOpenFramePicker, onOpenAssistantPicker, onOpenRewards, children }) {
+  const nextFrame = typeof nextProfileFrameForAssistant === 'function' ? nextProfileFrameForAssistant(selectedAssistantId, level, ownedProfileFrames) : null;
+  const stand = homeRefreshEntryStandSrc(who);
+  const call = <><small>呼び方</small><b style={JA_LABEL_STYLE}>{callText}</b></>;
+  return <div className="rfb-pal" style={{ '--a': accent }}>
+    <section className="rfb-pal-card"><img className="bg" src="images/home-refresh/home/success-scene.webp" alt="" draggable={false}/>
+      {stand && <RfbArt src={stand} maxHeight={167} className="stand"/>}
+      <div className="in">
+        <span className="name"><b>{who.name}</b>{stage && stage.title ? <small>{stage.title}</small> : null}</span>
+        <span className="lv"><GameMark id="bond" size={24}/><small>仲良し度 Lv.</small><strong>{level}</strong></span>
+        <span className="rfb-gauge" style={{ '--v': width / 100 }}>{next ? `あと${next.remain}` : '1番仲良し！'}</span>
+        {canCall ? <button type="button" data-profile-call-style onClick={onOpenCallStylePicker} className="call">{call}<Edit3 size={13}/></button> : <span className="call">{call}</span>}
+        <PlateButton thin data-assistant-bond-reward-open onClick={onOpenRewards}>ごほうび一覧</PlateButton>
+      </div></section>
+    {nextFrame && <button type="button" data-assistant-next-frame={nextFrame.id} onClick={onOpenFramePicker} className="rfb-nextframe"><RfbAvatar px={70} src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={nextFrame.id} alt={nextFrame.name} fit small className="h-14 w-14 shrink-0" fallback={null}/><span><small>Lv.{profileFrameUnlock(nextFrame).bondLevel}でもらえる飾り枠</small><b>{nextFrame.name}</b></span></button>}
+    {assistantChoices.length > 1 && <>
+      <h3 className="rfb-h">いっしょに遊ぶ助手</h3>
+      <div className="rfb-pals">{assistantChoices.map((w) => {
+        const active = w.id === selectedAssistantId, lv = assistantBondLevelOf(normalizeAssistantBond(assistantBonds[w.id]).points), t = typeof assistantBondStageByLevel === 'function' ? assistantBondStageByLevel(lv, w.id) : null;
+        return <button key={w.id} type="button" onClick={() => { if (!active) onOpenAssistantPicker(); }} aria-pressed={active} style={{ '--a': w.accent }}><RfbFace who={w} size={62} expression={active ? 'happy' : 'normal'}/><em>Lv.{lv}</em><b>{w.name}</b><small style={JA_LABEL_STYLE}>{t && t.title ? jaWrap(t.title) : ''}</small></button>;
+      })}</div>
+      <p className="mt-1 text-[11px] font-bold text-slate-400">仲良し度は助手ごとに貯まります</p>
+      {typeof assistantLifeEnabled === 'function' && assistantLifeEnabled() && typeof AssistantPeerMap === 'function' && assistantPeerEnabled() && <PlateButton wide data-assistant-life-open-profile onClick={assistantLifeOpenScreen} className="mt-3">助手ライフを開く ▶</PlateButton>}
+    </>}
+    {children}
+  </div>;
 }

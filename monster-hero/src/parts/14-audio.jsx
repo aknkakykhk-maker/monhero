@@ -159,6 +159,8 @@ const Audio_ = (() => {
     "audio/bgm-battle-5.mp3": "a911ffe142ba",
     "audio/bgm-battle-ichika.mp3": "ca746d1d2ba6",
     "audio/bgm-battle.mp3": "a1e6f8499e9e",
+    "audio/bgm-beyond-the-falling-sky-full.mp3": "91e048c11230",
+    "audio/bgm-beyond-the-falling-sky.mp3": "01700acdc96b",
     "audio/bgm-beyond-the-same-sky-short.mp3": "fc0c43a87755",
     "audio/bgm-beyond-the-same-sky.mp3": "4719843e73e2",
     "audio/bgm-big-bridge-no-shitou.mp3": "a36d408f3389",
@@ -362,6 +364,20 @@ const Audio_ = (() => {
     "audio/se-flower-story-shutter.mp3": "38601aa36007",
     "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
     "audio/se-ho-dice.mp3": "414b55bb8006",
+    "audio/se-ho-reset.mp3": "b98d5e310b4b",
+    "audio/se-lf-bond.mp3": "6a83f7b27050",
+    "audio/se-lf-door-s.mp3": "d1c9e1ec1195",
+    "audio/se-lf-door.mp3": "8d8eaacbece7",
+    "audio/se-lf-dress.mp3": "0c6548c8863a",
+    "audio/se-lf-gift.mp3": "0c32a1b0b862",
+    "audio/se-lf-grab.mp3": "6a471569e670",
+    "audio/se-lf-hush.mp3": "1dd127386da1",
+    "audio/se-lf-like.mp3": "fa1d3fc9d656",
+    "audio/se-lf-love.mp3": "2c786c9f69de",
+    "audio/se-lf-makeup.mp3": "739885020810",
+    "audio/se-lf-poke.mp3": "2dfa19ceda5c",
+    "audio/se-lf-put.mp3": "6e0d112c1dff",
+    "audio/se-lf-soso.mp3": "25acb94daea1",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -381,6 +397,18 @@ const Audio_ = (() => {
     "audio/se-ms-strike-s.mp3": "5323808ea091",
     "audio/se-ms-thunder.mp3": "89d64f5e9f81",
     "audio/se-ms-water.mp3": "4370afbb690f",
+    "audio/se-pk-alt-charge.mp3": "99300655d4fa",
+    "audio/se-pk-alt-open.mp3": "c12e194a667f",
+    "audio/se-pk-cut.mp3": "2efca501a214",
+    "audio/se-pk-deal.mp3": "eea36efb3535",
+    "audio/se-pk-flip.mp3": "3654bb00b253",
+    "audio/se-pk-hold.mp3": "74eabf78a58b",
+    "audio/se-pk-kira-charge.mp3": "71d6ebfedf66",
+    "audio/se-pk-kira-open.mp3": "048a991ffb3b",
+    "audio/se-pk-open.mp3": "f86f48d8821e",
+    "audio/se-pk-result.mp3": "96247c67b2b4",
+    "audio/se-pk-rustle.mp3": "71a866372e8d",
+    "audio/se-pk-shine.mp3": "8adf9048d7b9",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
     "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
@@ -392,6 +420,27 @@ const Audio_ = (() => {
     "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
     "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
     "audio/se-raid-whoosh.mp3": "d741752e2574",
+    "audio/se-rt-disc-rare.mp3": "a88f441f3363",
+    "audio/se-rt-disc.mp3": "4b7cb07a30d5",
+    "audio/se-rt-donation.mp3": "ec5ead0919e0",
+    "audio/se-rt-enh-line.mp3": "2c29d77d9e1b",
+    "audio/se-rt-enh.mp3": "0ff488a5dedb",
+    "audio/se-rt-fusion.mp3": "228abb6d38c8",
+    "audio/se-rt-limit.mp3": "44d04d2c3883",
+    "audio/se-rt-offering.mp3": "d57b568165c7",
+    "audio/se-rt-reincarnate.mp3": "562773ba7dcb",
+    "audio/se-rt-soul1.mp3": "3db45d20b99e",
+    "audio/se-rt-soul2.mp3": "048c15f16984",
+    "audio/se-rt-soul3.mp3": "8c866f9efa33",
+    "audio/se-rt-soul4.mp3": "c32ba552e1eb",
+    "audio/se-rt-soul5.mp3": "af0809e7b949",
+    "audio/se-rt-transcend.mp3": "0cc2e5d73e51",
+    "audio/se-rw-buy.mp3": "437dfd76a1ca",
+    "audio/se-rw-gift.mp3": "3fc6bef555db",
+    "audio/se-rw-happy.mp3": "ea1916fcb6a4",
+    "audio/se-rw-regist.mp3": "596f0c5e9962",
+    "audio/se-rw-small.mp3": "0c090a808e81",
+    "audio/se-rw-special.mp3": "7b1071227781",
     "audio/se-su-fail.mp3": "b233e6edec4a",
     "audio/se-su-gather.mp3": "575e3a51b7e0",
     "audio/se-su-grand.mp3": "62c82143d930",
@@ -446,6 +495,56 @@ const Audio_ = (() => {
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/se-xmas-wind-gust-long.mp3": "616de60bc1ab",
     "audio/se-xmas-wind-whistle.mp3": "9866200bea3e",
+    "audio/voice-fx-ae.mp3": "e62edcf8702a",
+    "audio/voice-fx-am.mp3": "f202faa9a0f7",
+    "audio/voice-result2-atsu_ae_1.mp3": "4efb9cd0dff0",
+    "audio/voice-result2-atsu_ae_2.mp3": "9886ba014ef5",
+    "audio/voice-result2-atsu_am_1.mp3": "22db046521d9",
+    "audio/voice-result2-atsu_am_2.mp3": "d6bd58ac538d",
+    "audio/voice-result2-atsu_fc_1.mp3": "32864575ca6f",
+    "audio/voice-result2-atsu_fc_2.mp3": "b5f354426ccc",
+    "audio/voice-result2-dra_ae_1.mp3": "1c5b00370652",
+    "audio/voice-result2-dra_ae_2.mp3": "547e22995f5c",
+    "audio/voice-result2-dra_am_1.mp3": "e1f12cf1a59a",
+    "audio/voice-result2-dra_am_2.mp3": "f88b6026694a",
+    "audio/voice-result2-dra_fc_1.mp3": "292850542606",
+    "audio/voice-result2-dra_fc_2.mp3": "dd23b4538967",
+    "audio/voice-result2-erubin_ae_1.mp3": "8924bcaaa895",
+    "audio/voice-result2-erubin_ae_2.mp3": "74c335c0107f",
+    "audio/voice-result2-erubin_am_1.mp3": "c8f8e6f84e30",
+    "audio/voice-result2-erubin_am_2.mp3": "67c8210833f6",
+    "audio/voice-result2-erubin_fc_1.mp3": "f2805ff4d565",
+    "audio/voice-result2-erubin_fc_2.mp3": "3833b9ee3203",
+    "audio/voice-result2-kiki_ae_1.mp3": "caead30651c7",
+    "audio/voice-result2-kiki_ae_2.mp3": "2ca7cff209f7",
+    "audio/voice-result2-kiki_am_1.mp3": "31952d2ce09b",
+    "audio/voice-result2-kiki_am_2.mp3": "02e96d41e4eb",
+    "audio/voice-result2-kiki_fc_1.mp3": "29d1ebbc0b9a",
+    "audio/voice-result2-kiki_fc_2.mp3": "29b2ba0ed7e0",
+    "audio/voice-result2-kyuko_ae_1.mp3": "2f9577a25090",
+    "audio/voice-result2-kyuko_ae_2.mp3": "f797d300e05c",
+    "audio/voice-result2-kyuko_am_1.mp3": "7a0c27c0ddf3",
+    "audio/voice-result2-kyuko_am_2.mp3": "6512f277f08b",
+    "audio/voice-result2-kyuko_fc_1.mp3": "0875f4fc7382",
+    "audio/voice-result2-kyuko_fc_2.mp3": "fc4b920a4ae2",
+    "audio/voice-result2-momosuke_ae_1.mp3": "b95a96d1db74",
+    "audio/voice-result2-momosuke_ae_2.mp3": "4512cac41630",
+    "audio/voice-result2-momosuke_am_1.mp3": "35a195aeddac",
+    "audio/voice-result2-momosuke_am_2.mp3": "7b2908091f91",
+    "audio/voice-result2-momosuke_fc_1.mp3": "2c1aa161ccf9",
+    "audio/voice-result2-momosuke_fc_2.mp3": "91ddd2f658f5",
+    "audio/voice-result2-mua_ae_1.mp3": "2d2e4ae4f76a",
+    "audio/voice-result2-mua_ae_2.mp3": "2cc3b1c4235e",
+    "audio/voice-result2-mua_am_1.mp3": "9ece7aea00f9",
+    "audio/voice-result2-mua_am_2.mp3": "5eaa37cfe4c8",
+    "audio/voice-result2-mua_fc_1.mp3": "17cb87627ad9",
+    "audio/voice-result2-mua_fc_2.mp3": "8adef0b89534",
+    "audio/voice-result2-sorashido_ae_1.mp3": "9cef4946ea61",
+    "audio/voice-result2-sorashido_ae_2.mp3": "26593f1b8db1",
+    "audio/voice-result2-sorashido_am_1.mp3": "391140fb8c0b",
+    "audio/voice-result2-sorashido_am_2.mp3": "3e772f35f41e",
+    "audio/voice-result2-sorashido_fc_1.mp3": "1a87df507330",
+    "audio/voice-result2-sorashido_fc_2.mp3": "e8ea0759bd57",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
@@ -629,9 +728,15 @@ const Audio_ = (() => {
   // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
   // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
   const AUDIO_STALL_MS = 20000;
-  const fetchAudioBytes = async (url) => {
+  // 音源の中身を取る口はここだけ。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
+  // signal … 呼ぶ側の取りやめ(場面の曲を替えた時など)
+  const fetchAudioBytes = async (url, signal) => {
+    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
+    if (far) return far;
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
     let timer = 0;
+    const quit = () => { if (ac) ac.abort(); };
+    if (signal) { if (signal.aborted) quit(); else signal.addEventListener('abort', quit, { once: true }); }
     const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
     alive();
     try {
@@ -651,7 +756,7 @@ const Audio_ = (() => {
         buf.set(value, n); n += value.length;
       }
       return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
-    } finally { clearTimeout(timer); }
+    } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
@@ -1027,9 +1132,7 @@ const Audio_ = (() => {
     const play = async () => {
       if (!ctx || !track || !bgmGain || !active()) return;
       try {
-        const res = await fetch(audioUrlWithKey(track.src), { cache: 'force-cache', signal: cancel.signal });
-        if (!res.ok || !active()) return;
-        const bytes = new Uint8Array(await res.arrayBuffer());
+        const bytes = new Uint8Array(await fetchAudioBytes(track.src, cancel.signal));
         if (!active()) return;
         const map = parseMp3Frames(bytes); if (!map) return;
         const from = 17.90, to = 21.73, frameSec = map.spf / map.sr;
@@ -1527,6 +1630,7 @@ const Audio_ = (() => {
   const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
+  // opts.at … 何秒目から鳴らすか(鳴り始める直前に呼ぶ関数)。もらう演出で、読み込みが遅れた分と、とばした先に音を合わせる
   const playSeFileOn = async (src, fg, opts) => {
     if (fg && enabled && UI_NOTICE_RE.test(String(src))) uiNotice();
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
@@ -1538,6 +1642,8 @@ const Audio_ = (() => {
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
     const front = uiBusSe(src, fg, opts);
     if (front && rhythmPlayingNow()) return null;
+    const from = typeof opts?.at === 'function' ? Math.max(0, Number(opts.at()) || 0) : 0;
+    if (from > 0 && from >= buffer.duration) return null;
     try {
       const player = new Tone.Player(buffer).connect(front ? uiBus : seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -1547,7 +1653,8 @@ const Audio_ = (() => {
       player.onstop = dispose;
       if (fg && UI_NOTICE_RE.test(String(src))) uiNotice();   // 読み込みに時間がかかった時のために、鳴る瞬間にももう1度
       // now … 今すぐ鳴らす(2026-12-22)。何も渡さないと Tone の先読みのぶん 0.1秒あとに鳴り、絵に時刻を合わせても音だけ遅れる。前からの音は、その遅れのまま
-      if (opts && opts.now && typeof Tone.immediate === 'function') player.start(Tone.immediate()); else player.start();
+      const when = opts && opts.now && typeof Tone.immediate === 'function' ? Tone.immediate() : undefined;
+      if (from > 0) player.start(when, from); else if (when !== undefined) player.start(when); else player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }
@@ -2183,7 +2290,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

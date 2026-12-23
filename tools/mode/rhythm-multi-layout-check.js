@@ -42,7 +42,19 @@ const serve = () => new Promise((resolve) => {
   server.listen(0, () => resolve(server));
 });
 
-// ページの中の偽の WebSocket。部屋(topic)ごとに BroadcastChannel で同じブラウザのほかのページへ届ける。
+// プレイヤーごとに保存場所(ブラウザの入れ物)を分ける(2026-12-22)。本当のプレイヤーは別々の端末なので。
+// 前は4人が1つの保存場所を使い、1人が書くと「ほかの画面でゲームが進んでいます」の窓がほかの人に出て、ボタンを押せなかった。
+// 入れ物をまたぐと BroadcastChannel は届かないので、同じ名前の口を検査の側で中継する(送った本人には返さない・本物と同じ)
+const RELAY_CHANNEL = () => {
+  const open = new Set();
+  window.__relayDeliver = (name, text) => { for (const ch of [...open]) if (ch.name === name && ch.onmessage) ch.onmessage({ data: JSON.parse(text) }); };
+  window.BroadcastChannel = class {
+    constructor(name) { this.name = name; this.onmessage = null; open.add(this); }
+    postMessage(data) { window.__relaySend(this.name, JSON.stringify(data === undefined ? null : data)); }
+    close() { open.delete(this); }
+  };
+};
+// ページの中の偽の WebSocket。部屋(topic)ごとに BroadcastChannel(上の中継)でほかのプレイヤーのページへ届ける。
 // Realtime は自分が送ったものも返ってくる(self:true)ので、自分にも返す
 const FAKE_WS = () => {
   class FakeWS {
@@ -81,11 +93,13 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
   const server = await serve();
   const PORT = server.address().port;
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
-  await context.addInitScript(FAKE_WS);
+  const players = new Set();
   const errors = [];
   const open = async (name, withMasu = false) => {
-    const page = await context.newPage();
+    const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+    await context.exposeFunction('__relaySend', (ch, text) => { for (const p of players) if (p !== page && !p.isClosed()) p.evaluate(([c, t]) => window.__relayDeliver && window.__relayDeliver(c, t), [ch, text]).catch(() => {}); });
+    await context.addInitScript(RELAY_CHANNEL); await context.addInitScript(FAKE_WS);
+    const page = await context.newPage(); players.add(page); page.on('close', () => { players.delete(page); context.close().catch(() => {}); });
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await page.addInitScript(([nm, masu]) => {
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -257,6 +271,32 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       const apart = overlaps.length ? `${overlaps.length}/${poses.length * 2}通り — ${overlaps.slice(0, 3).join(' / ')}` : '';
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵の顔に重ならない`, apart === '', apart);
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 立ち絵が題と説明の字にかからない`, onText.length === 0, onText.length ? `${onText.length}/${poses.length * 2}通り — ${onText.slice(0, 3).join(' / ')}` : '');
+    }
+    // 回した小さい画面は中身が入りきらず、指で送って下のメニュー(マスモン・遊びかた・オプションなど)を押す。
+    // 中身の箱の横を overflow:hidden にすると、回している間は指で送れず、下のメニューが押せなくなる(2026-12-22)
+    {
+      await A.setViewportSize({ width: 320, height: 568 });
+      await A.evaluate(() => RHYTHM_VIEW_ROTATION.set(90));
+      await A.waitForTimeout(900);
+      await A.evaluate((t) => { const p = document.querySelector('[data-rhythm-mode-assistant-line]'); if (!p) return; const b = p.querySelector('b'); p.textContent = ''; if (b) p.appendChild(b); p.appendChild(document.createTextNode(t)); }, LONGEST_MODE_LINE);
+      await A.waitForTimeout(300);
+      // 入りきらない状態を必ず作る(一言や一度きりの知らせの長さしだいで、たまたま入りきることがある)
+      await A.evaluate(() => { const d = document.createElement('div'); d.id = 'check-spacer'; d.style.cssText = 'height:120px;flex:none'; document.querySelector('[data-mode-v2-body]').appendChild(d); });
+      const cdp = await A.context().newCDPSession(A);
+      const rest = () => A.evaluate(() => { const e = document.querySelector('[data-mode-v2-body]'); return Math.round(e.scrollHeight - e.clientHeight - e.scrollTop); });
+      const before = await rest();
+      for (let n = 0; n < 6 && await rest() > 0; n++) {
+        // 右へ90度回しているので、指を右へ動かすと中身は下へ送られる
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 90, y: 284 }] });
+        for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 90 + i * 14, y: 284 }] }); await A.waitForTimeout(30); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await A.waitForTimeout(500);
+      }
+      const after = await rest();
+      const hidden = await overflowing(A, '[data-mode-v2-dock]');
+      check('モード選び 回転(320×568): 指で送って、下のメニューまで画面に出せる', before > 0 && after <= 0 && hidden.length === 0, `送る前の残り ${before}px・送った後の残り ${after}px・画面の外: ${hidden.join(' / ').replace(/\n/g, ' ') || 'なし'}`);
+      await A.evaluate(() => { document.getElementById('check-spacer')?.remove(); document.querySelector('[data-mode-v2-body]').scrollTop = 0; });
+      await cdp.detach();
     }
     // 回転は、端末が縦の大きさのうちに戻す(横の大きさで戻すと、戻ったことにならないことがある)
     await A.setViewportSize({ width: 390, height: 844 });
@@ -457,6 +497,11 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         await C.waitForTimeout(700);
         const opened = await C.evaluate(() => ({ layer: !!document.querySelector('[data-rhythm-multi-options-layer] [data-rhythm-options]'), room: typeof RHYTHM_MULTI !== 'undefined' && !!RHYTHM_MULTI.view(), calib: !!document.querySelector('[data-rhythm-multi-options-layer] [data-rhythm-line-adjust-open],[data-rhythm-multi-options-layer] [data-rhythm-calibrator-open]') }));
         check(`オプション(${label}): ソロと同じオプションが部屋の上に開き、部屋は抜けない(演奏を始める項目は出さない)`, opened.layer && opened.room && !opened.calib, JSON.stringify(opened));
+        // 横は3列(4列に割れると、1列が細くなって字が切れる・折れる。2026-12-23)
+        if (w > h || rotated) {
+          const cols = await C.evaluate(() => [...document.querySelectorAll('[data-rhythm-multi-options-layer] .grid')].filter((g) => g.querySelector(':scope > [data-rhythm-option-field]')).map((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length));
+          check(`オプション(${label}): 中身が3列に並ぶ`, cols.length > 0 && cols.every((n) => n === 3), JSON.stringify(cols));
+        }
         // オプションは中を上下にすべらせる作りなので、左右のはみ出しと、文字の切れだけを見る
         // オプションは中を上下にすべらせる作りなので、見た目の左右のはみ出しと、文字の切れだけを見る。
         // ★回したときは見た目の上下が端末の左右になる。すべらせた先の中身を「左右へはみ出し」と数えないよう、端末の上下で測る

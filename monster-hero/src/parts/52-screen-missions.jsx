@@ -40,6 +40,8 @@ function MissionsScreen({ gifts, missions, missionTab, onSelectTab, onBack, onCl
   // 以前の作りでギフトボックスへ送ったまま、まだ受け取っていないミッションか
   const periodNow = missionTab === 'daily' ? state.dailyPeriod : missionTab === 'weekly' ? state.weeklyPeriod : state.monthlyPeriod;
   const inGiftBox = (m) => (Array.isArray(gifts) ? gifts : []).some(g => g?.id === `gift_mission_${missionTab}_${periodNow}_${m.id}` && !g.claimedAt);
+  // 全画面の一新(印が入の時だけ): 並べ方は下の RefreshMissionsScreen。数え方・受け取りは同じ物を渡す
+  if (homeRefreshOn()) return <RefreshMissionsScreen {...{ state, defs, missionTab, sent, resetAt, inGiftBox, gifts, onSelectTab, onBack, onClaim, onClaimAll, dailyLine, ownedItems, room }}/>;
   return (
     <div data-mh-screen className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="ミッション" onBack={onBack} backLabel="ホームへ戻る"/>
@@ -53,12 +55,55 @@ function MissionsScreen({ gifts, missions, missionTab, onSelectTab, onBack, onCl
       ]}/>
       {(()=>{const nowMs=Date.now();const backlog=(Array.isArray(gifts)?gifts:[]).filter(g=>g?.source==='mission'&&!g.claimedAt&&giftIsClaimable(g,nowMs)).length;const total=missionClaimableCount(state)+backlog;return <div className="shrink-0 mb-1"><PlateButton wide data-mission-claim-all disabled={!total} onClick={()=>onClaimAll()}>{total>0?`${total}件まとめて受け取る`:'全て受け取る'}</PlateButton></div>;})()}
       <p className="mb-2 shrink-0 text-right text-[11px] font-bold tabular-nums text-slate-400">次回更新 {new Date(resetAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'})}</p>
-      <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>{defs.length===0?<ScreenEmpty emoji="🗒️" lines={['このタブのミッションはありません','ほかのタブに受け取れるものがあるかもしれません']}/>:[...defs].map((m,i)=>({m,i,rank:(missionValue(state,missionTab,m)>=m.target&&!sent.includes(m.id))?0:1})).sort((a,b)=>a.rank-b.rank||a.i-b.i).map(({m})=>{const shownRewards=missionRewardsFor(m.rewards,{ownedItems,room}),swapped=shownRewards.filter(r=>r.swappedFrom),value=missionValue(state,missionTab,m),done=value>=m.target,isSent=sent.includes(m.id),ready=done&&!isSent,pct=Math.min(100,Math.floor(value/m.target*100));return <article key={m.id} data-mission-state={isSent?'sent':ready?'ready':'open'} className={`rounded-2xl p-3 ${ready?'border-2 border-[#fde047] bg-amber-950/40':isSent?'border border-white/5 bg-slate-950/60 opacity-70':'border border-white/10 bg-slate-900'}`}>
+      <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-4`}>
+        {defs.length===0?<ScreenEmpty emoji="🗒️" lines={['このタブのミッションはありません','ほかのタブに受け取れるものがあるかもしれません']}/>:[...defs].map((m,i)=>({m,i,rank:(missionValue(state,missionTab,m)>=m.target&&!sent.includes(m.id))?0:1})).sort((a,b)=>a.rank-b.rank||a.i-b.i).map(({m})=>{const shownRewards=missionRewardsFor(m.rewards,{ownedItems,room}),swapped=shownRewards.filter(r=>r.swappedFrom),value=missionValue(state,missionTab,m),done=value>=m.target,isSent=sent.includes(m.id),ready=done&&!isSent,pct=Math.min(100,Math.floor(value/m.target*100));return <article key={m.id} data-mission-state={isSent?'sent':ready?'ready':'open'} className={`rounded-2xl p-3 ${ready?'border-2 border-[#fde047] bg-amber-950/40':isSent?'border border-white/5 bg-slate-950/60 opacity-70':'border border-white/10 bg-slate-900'}`}>
         <div className="flex items-baseline justify-between gap-2"><h3 className="min-w-0 text-[13px] font-black leading-snug text-white" style={JA_WRAP_STYLE}>{jaWrap(m.name)}</h3><b className={`shrink-0 text-[13px] font-black tabular-nums ${ready?'text-[#fde047]':'text-slate-300'}`}>{Math.min(value,m.target)}<span className="text-[11px] text-slate-500"> / {m.target}</span></b></div>
         <p className="mt-0.5 text-[11px] font-bold leading-snug text-slate-400" style={JA_WRAP_STYLE}>{m.tag&&<span data-mission-tag className="mr-1 whitespace-nowrap text-slate-300">{m.tag}</span>}{jaWrap(m.condition)}</p>
         <div className="my-2 h-1.5 overflow-hidden rounded-full bg-black/50"><div className={`h-full rounded-full transition-[width] ease-out ${done?'bg-[#fde047]':'bg-cyan-500'}`} style={{width:`${pct}%`}}></div></div>
         <div className="flex items-center justify-between gap-2"><div className="min-w-0 flex-1" data-mission-rewards><div className="flex flex-wrap items-center gap-1">{shownRewards.map((r,i)=><span key={i} data-mission-reward-chip className="whitespace-nowrap rounded-lg border border-white/10 bg-black/30 px-2 py-0.5 text-[11px] font-black text-amber-100">{missionRewardChipText(r)}</span>)}</div>{swapped.length>0&&<p data-mission-furniture-swap className="mt-1 text-[10px] font-bold leading-snug text-slate-400">{swapped.map(r=>giftItemRewardInfo(r.swappedFrom)?.name||'家具').join('・')}は持っているので、ビートPに替えて届きます</p>}</div>{isSent?<button type="button" disabled data-mission-sent className="shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-400">{inGiftBox(m)?'ギフトボックスに届いています':'受け取り済み'}</button>:ready?<PlateButton thin className="fit shrink-0" style={{minWidth:96}} onClick={()=>onClaim(missionTab,m)}>受け取る</PlateButton>:null}</div>
       </article>})}</div>
+    </div>
+  );
+}
+// 新しい見た目(全画面の一新 B組・2026-12-22)。1枚の札 = 左に「もらえる物」・右に「やること」。頭の舞台に、達成した数の石と、まとめて受け取るボタン。
+// 決まりは 42-refresh-b.jsx の .rfb-*。もらえる物が2つ以上ある札だけ、下の段に台を並べる
+function RefreshMissionsScreen({ state, defs, missionTab, sent, resetAt, inGiftBox, gifts, onSelectTab, onBack, onClaim, onClaimAll, dailyLine, ownedItems, room }) {
+  const nowMs = Date.now();
+  const claimable = missionClaimableCount(state);
+  const allDone = ['daily', 'weekly', 'monthly'].every((t) => MISSION_DEFS[t].every((m) => missionValue(state, t, m) >= m.target));
+  const total = claimable + (Array.isArray(gifts) ? gifts : []).filter((g) => g?.source === 'mission' && !g.claimedAt && giftIsClaimable(g, nowMs)).length;
+  const rows = defs.map((m, i) => { const value = missionValue(state, missionTab, m), done = value >= m.target, isSent = sent.includes(m.id); return { m, i, value, done, isSent, ready: done && !isSent }; });
+  const tab = (id, name) => ({ id, label: <>{name}{tabCountBadge(missionClaimableList(state, id).length)}</> });
+  return (
+    <div data-mh-screen data-rfb="missions" className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title="ミッション" onBack={onBack} backLabel="ホームへ戻る"/>
+      <div className="shrink-0 w-full max-w-md mx-auto mb-2">{dailyLine && missionTab === 'daily'
+        ? <div data-mission-daily-line><AssistantBubble key={`line-${dailyLine.who}`} assistantId={dailyLine.who} line={dailyLine.text} helpRef="items/missions" expression="happy" compact collapseKey="screen:missions"/></div>
+        : <AssistantBubble key={claimable > 0 ? 'claim' : 'normal'} scene={claimable > 0 ? 'missionsClaimable' : 'missionsNormal'} condition={claimable > 0 && allDone ? 'allDone' : null} compact/>}</div>
+      <ScreenTabs value={missionTab} onChange={onSelectTab} items={[tab('daily', 'デイリー'), tab('weekly', 'ウィークリー'), tab('monthly', 'マンスリー')]}/>
+      <RfbStage scene="images/home-refresh/home/missions-stage.webp" pos="100% 50%" who="images/home-refresh/home/kiki-stage.webp" data-mission-hero>
+        <span className="rfb-big">達成 <b>{rows.filter((r) => r.done).length}</b> / {rows.length}</span>
+        <span className="rfb-dots" aria-hidden="true">{rows.map((r) => <i key={r.m.id} className={`${r.done ? 'on' : ''}${r.m.complete ? ' last' : ''}`}/>)}</span>
+        <PlateButton data-mission-claim-all disabled={!total} onClick={() => onClaimAll()}>{total > 0 ? `${total}件まとめて受け取る` : '全て受け取る'}</PlateButton>
+        <span className="rfb-note">次回更新 {new Date(resetAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+      </RfbStage>
+      <div className={SCREEN_LIST_CLASS}><div className="rfb-list">
+        {rows.sort((a, b) => (a.ready ? 0 : 1) - (b.ready ? 0 : 1) || a.i - b.i).map(({ m, value, isSent, ready }) => {
+          const rewards = missionRewardsFor(m.rewards, { ownedItems, room }), swapped = rewards.filter((r) => r.swappedFrom);
+          return <article key={m.id} data-mission-state={isSent ? 'sent' : ready ? 'ready' : 'open'} className={`rfb-quest${rewards.length > 1 ? ' multi' : ''}`}>
+            <div className="rfb-gets" data-mission-rewards>{rewards.map((r, i) => <RfReward key={i} reward={r} size={rewards.length > 1 ? 36 : 44} data-mission-reward-chip/>)}</div>
+            <div className="min-w-0">
+              <h3 style={JA_WRAP_STYLE}>{jaWrap(m.name)}</h3>
+              <p style={JA_WRAP_STYLE}>{m.tag && <RfbTagMarks tag={m.tag}/>}{jaWrap(m.condition)}</p>
+              {swapped.length > 0 && <p data-mission-furniture-swap>{swapped.map((r) => giftItemRewardInfo(r.swappedFrom)?.name || '家具').join('・')}は持っているので、ビートPに替えて届きます</p>}
+              {isSent ? <button type="button" disabled data-mission-sent className="rfb-done"><GameMark id="done" size={16}/>{inGiftBox(m) ? 'ギフトボックスに届いています' : '受け取り済み'}</button>
+                : <div className="rfb-goal">{ready
+                  ? <><span className="rfb-done ready"><GameMark id="done" size={17}/>{Math.min(value, m.target)} / {m.target}</span><PlateButton onClick={() => onClaim(missionTab, m)}>受け取る</PlateButton></>
+                  : <span className="rfb-gauge" style={{ '--v': Math.min(1, value / m.target) }}>{Math.min(value, m.target)} / {m.target}</span>}</div>}
+            </div>
+          </article>;
+        })}
+      </div></div>
     </div>
   );
 }

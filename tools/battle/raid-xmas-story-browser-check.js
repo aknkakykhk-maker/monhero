@@ -73,7 +73,7 @@ const STORY_KEY = seeds.eventStoryKey();
             return { text: root.textContent || '', imgs };
           });
           if (!st) break;
-          for (const [id, name, part] of [['kuroba', '黒羽', 'story-guests/kuroba_face.png'], ['shirase', '白瀬', 'story-guests/shirase_face.png'], ['ham', 'ハム', 'monsters/ham.png'], ['santa', 'サンタ', 'enemies/santa-red.png']]) {
+          for (const [id, name, part] of [['kuroba', '黒羽', 'story-guests/kuroba_face.webp'], ['shirase', '白瀬', 'story-guests/shirase_face.webp'], ['ham', 'ハム', 'monsters/ham.png'], ['santa', 'サンタ', 'enemies/santa-red.png']]) {
             const im = st.imgs.find((x) => x.src.includes(part));
             if (im) { speakers.add(name); if (im.ok) faceOk[id] = true; if (SHOT_DIR && !shotDone.has(id) && st.text.includes(name)) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `raid-xmas-story-${id}.jpg`), type: 'jpeg', quality: 80 }); shotDone.add(id); } }
           }

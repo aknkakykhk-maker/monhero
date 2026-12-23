@@ -103,7 +103,7 @@ function MasuFusionScreen({
                       {/* 主を選ぶだけの画面なので、絆Lvだけを出す(総合力・強化Pは渡さない)。
                           カードそのものは一覧と同じ共通実装を通すので、染色・限界突破★・
                           転生オーラ・超越マークは他の画面とそろう */}
-                      <button onClick={()=>{setFusionMainId(masu.id); setFusionSubId(null); setFusionSubIds([]); setFusionStep('sub');}} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${TEMPLE_CARD_CLASS}`}>
+                      <button onClick={()=>{setFusionMainId(masu.id); setFusionSubId(null); setFusionSubIds([]); setFusionStep('sub');}} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} ${templeMonCard()}`}>
                         {renderMonsterCardBody({masu,base,mon:null,sub:null})}
                       </button>
                       {/* 24pxの丸のままでは押しにくいので、当たり判定だけ44pxへ広げる(見た目の丸は同じ位置・同じ大きさ) */}
@@ -153,10 +153,11 @@ function MasuFusionScreen({
                 <div className={`${SCREEN_PANEL_FLAT_CLASS} text-slate-300`}>主の予定値<span className="block text-sm text-emerald-300 font-black">Lv.{plannedLevel} / {plannedXp.toLocaleString()} XP</span></div>
               </div>
               {selectedSubs.length>0&&<div className="mt-2 max-h-16 overflow-y-auto mh-scroll space-y-1">{selectedSubs.map(sub=><div key={sub.id} className="flex justify-between gap-2 text-[11px] text-slate-200"><span className="truncate">{sub.name}・絆Lv.{masuBondLevelInfo(sub).level}</span><span className="shrink-0 text-cyan-300">+{cappedBondXp(sub).toLocaleString()} XP</span></div>)}</div>}
-              {selectedSubs.length>1&&<div className="mt-2 rounded-xl border border-violet-500/60 bg-violet-950/40 px-3 py-2 text-[11px] leading-relaxed font-bold text-violet-200">複数副を選択順にまとめて合体します。固有技継承は確認画面で副ごとに選べ、Lv上限を超える場合は「限界突破して合体」も選べます。</div>}
-              <button onClick={continueWithFusionSubs} disabled={selectedSubs.length===0} className="mh-button mh-button-primary mt-2 w-full min-h-[52px] rounded-xl bg-violet-600 text-white text-[13px] font-black disabled:bg-slate-800 disabled:text-slate-400 active:scale-95">{selectedSubs.length>0?`副${selectedSubs.length}体で確認へ`:'合体に使うモンスターを選んでください'}</button>
+              {selectedSubs.length>1&&<div className="mt-2 rounded-xl border border-violet-500/60 bg-violet-950/40 px-3 py-1.5 text-[11px] leading-snug font-bold text-violet-200">選んだ順にまとめて合体。固有技の継承は次の画面で選べます</div>}
             </div>
             {fusionSortBar}
+            {/* 一覧と「確認へ」を1つの箱へ(副を2体選ぶと、低い横画面で「確認へ」が画面の外へ出ていた。2026-12-22 総点検203) */}
+            <div className={SCREEN_LIST_PANE_CLASS}>
             <div className={SCREEN_LIST_CLASS}>
               {candidates.length===0?(
                 <ScreenEmpty emoji="💫" lines={['合体できる他のマスモンがいません。','マスモンが2体以上いると合体できます。']}/>
@@ -169,7 +170,7 @@ function MasuFusionScreen({
                     const selected = !locked && fusionSubIds.includes(masu.id);
                     return (
                       <div key={masu.id} className="relative">
-                        <button aria-pressed={selected} disabled={locked} data-fusion-sub-locked={locked?'1':undefined} onClick={()=>toggleFusionSub(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} relative ${TEMPLE_CARD_CLASS} ${locked?'opacity-60':selected?'is-on ring-2 ring-yellow-300/60':''}`}>
+                        <button aria-pressed={selected} disabled={locked} data-fusion-sub-locked={locked?'1':undefined} onClick={()=>toggleFusionSub(masu.id)} style={MONSTER_CARD_STYLE} className={`${MONSTER_CARD_CLASS} relative ${templeMonCard()} ${locked?'opacity-60':selected?'is-on ring-2 ring-yellow-300/60':''}`}>
                           {renderMonsterCardBody({masu,base,mon:null,sub:null,status:locked?<span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-300/50 text-amber-100">🔒 お気に入り</span>:null})}
                           {selected&&<div className="absolute top-1 left-1 z-10 w-6 h-6 rounded-full bg-violet-500 border-2 border-white flex items-center justify-center shadow-lg"><Check size={13} className="text-white" strokeWidth={4}/></div>}
                         </button>
@@ -179,6 +180,8 @@ function MasuFusionScreen({
                   })}
                 </div>
               )}
+            </div>
+            <div className={SCREEN_FOOTER_CLASS}><button onClick={continueWithFusionSubs} disabled={selectedSubs.length===0} className="mh-button mh-button-primary w-full min-h-[52px] rounded-xl bg-violet-600 text-white text-[13px] font-black disabled:bg-slate-800 disabled:text-slate-400 active:scale-95">{selectedSubs.length>0?`副${selectedSubs.length}体で確認へ`:'合体に使うモンスターを選んでください'}</button></div>
             </div>
           </div>
         );
@@ -308,6 +311,7 @@ function MasuFusionScreen({
                 <div className="flex justify-between text-[11px] font-bold text-amber-300"><span>限界突破のダイヤ</span><span>{breakthroughDiamondCost.toLocaleString()}</span></div>
                 {breakthroughPlan.diamondCosts.length>1&&<div className="text-right text-[10px] text-slate-400">{breakthroughPlan.diamondCosts.map(value=>value.toLocaleString()).join(' + ')}</div>}
                 {!breakthroughPlan.canReceiveAll&&<div className="text-[11px] text-red-300 font-black">最大上限Lv.{MAX_MASU_LEVEL_CAP}でも全XPは受け取れません。</div>}
+                {breakthroughPlan.canReceiveAll&&breakthroughPlan.wastedXp>0&&<div data-fusion-break-wasted className="text-[11px] text-amber-300 font-black" style={JA_WRAP_STYLE}>{jaWrap(`限界突破しても ${breakthroughPlan.wastedXp.toLocaleString()} XP は入りません（上限Lvに届くため）`)}</div>}
                 <div className="text-[10px] leading-relaxed text-slate-400">限界突破分の固有技ポイントは「あとで決める」として保持されます。</div>
               </div>}
               <div className={`${SCREEN_PANEL_CLASS} ${TEMPLE_CARD_CLASS} mb-2 space-y-1.5`}>
@@ -342,7 +346,10 @@ function MasuFusionScreen({
                     setFusionInheritSkillKeys(prev=>({ ...prev, [entry.sub.id]:key }));
                     setFusionInheritUniqueIds(prev=>prev.includes(entry.sub.id)?prev:[...prev,entry.sub.id]);
                   };
-                  const unusedPoints = normalizeMasuProgression(entry.sub).uniqueSkillPoints;
+                  const subNormalized = normalizeMasuProgression(entry.sub);
+                  const unusedPoints = subNormalized.uniqueSkillPoints;
+                  const lostTranscend = subNormalized.transcendPoints + transcendSpentPoints(subNormalized); // 未使用 + 超越強化に使った分
+                  const lostCrystals = normalizeSoulBonusPoints(entry.sub.soulBonusPoints);
                   const radio = (on) => <span className={`shrink-0 mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center ${on?'border-amber-400':'border-slate-500'}`}>{on&&<span className="w-2.5 h-2.5 rounded-full bg-amber-400"/>}</span>;
                   return <div key={entry.sub.id} data-fusion-inherit-pick className={`${TEMPLE_CARD_CLASS} rounded-2xl border p-3 space-y-1.5`}>
                     <div className="text-[12px] font-black text-white">{entry.sub.name} から引き継ぐ技を選ぶ</div>
@@ -370,6 +377,8 @@ function MasuFusionScreen({
                       {selected && !entry.inherited && <div className="rounded-lg bg-slate-800/60 px-2 py-1.5 text-[10px] font-bold text-slate-300">選んだ技は同じ系統の固有技が主または先の副から継承されるため、引き継ぎません(費用もかかりません)</div>}
                     </>}
                     {unusedPoints>0 && <div className="rounded-lg bg-rose-950/40 px-2 py-1.5 text-[11px] font-black text-rose-300">副の未使用固有技P {unusedPoints.toLocaleString()} は消えます</div>}
+                    {lostTranscend>0 && <div data-fusion-lost-transcend className="rounded-lg bg-rose-950/40 px-2 py-1.5 text-[11px] font-black text-rose-300" style={JA_WRAP_STYLE}>{jaWrap(`副の超越P ${lostTranscend.toLocaleString()}（超越強化に使った分も）は消えます`)}</div>}
+                    {lostCrystals>0 && <div data-fusion-lost-crystals className="rounded-lg bg-rose-950/40 px-2 py-1.5 text-[11px] font-black text-rose-300" style={JA_WRAP_STYLE}>{jaWrap(`副に使った魂格の結晶 ${lostCrystals.toLocaleString()}個は消えます`)}<span className="block text-[10px] font-bold text-rose-200/90">{jaWrap('先に「魂格再編の書」を使うと、結晶を持ち物へ戻せます')}</span></div>}
                   </div>;
                 })}
               </div>
@@ -380,7 +389,7 @@ function MasuFusionScreen({
               if (diamondShortage || soulProofShortage || !breakthroughPlan.canAfford) return;
               const result = await executeMasuFusion(true);
               if (!result) return;
-              setFusionResultData(result); setFusionStep('anim'); Audio_.se.fusion();
+              setFusionResultData(result); setFusionStep('anim'); if (!homeRefreshOn()) Audio_.se.fusion();
             }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mhg-plate wide w-full min-h-[52px] py-2 leading-tight"><span>限界突破 ×{breakthroughPlan.count} して合体<span className="block text-[10px] font-bold opacity-80">{totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
             <button onClick={async()=>{
               if (!canAfford) return;
@@ -388,12 +397,15 @@ function MasuFusionScreen({
               if (!result) return;
               setFusionResultData(result);
               setFusionStep('anim');
-              Audio_.se.fusion();
+              if (!homeRefreshOn()) Audio_.se.fusion(); // 新しい演出は、自分で音を重ねる(43-rite-fx.jsx の RITE_SOUNDS)
             }} disabled={!canAfford||fusionProcessingRef.current} className={`mhg-plate wide${breakthroughPlan.count>0?' thin':''} w-full min-h-[52px] py-2 leading-tight`}><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="block text-[10px] font-bold opacity-80">{normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
             </div>
           </div>
         );
       }
+
+      // 新しい見た目(印 homeRefreshOn): 演出と結果を1つの画面で続けて出す。どちらの段でも同じ部品なので、途中で作り直されない
+      if ((fusionStep==='anim'||fusionStep==='result') && fusionResultData && homeRefreshOn()) return <RefreshFusionRite d={fusionResultData} onClose={continueFusionFlow}/>;
 
       if (fusionStep==='anim') {
         const d = fusionResultData;

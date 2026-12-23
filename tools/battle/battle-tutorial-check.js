@@ -429,7 +429,7 @@ check('練習中はその台本のモード以外の「難易度を選ぶ」を�
 check('新しい難易度選択でも練習中はビギナーだけ',
   has("disabled={!!battleTutorial&&key!=='Beginner'}"));
 check('練習中の難易度選択はビギナーから始まる',
-  has("const start=battleTutorialStep!=null?'Beginner':BATTLE_DEFAULT_DIFFICULTY;"));
+  has("const start=battleTutorialStep!=null?'Beginner':(difficultyStartOnceRef.current||BATTLE_DEFAULT_DIFFICULTY);"));
 const INTRO_V2_SPOTS = ['systemCards', 'systemClassic', 'systemTactics', 'systemQuick',
   'modeCards', 'modeRankTabs', 'modeStart', 'difficulty', 'battleStart'];
 check('新しい画面でも押してほしい場所だけ光らせる',

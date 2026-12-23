@@ -22,7 +22,7 @@ export const TASKS = Object.freeze({
 });
 const VOICES = Object.freeze({
   mua: 'みゅあ: 一人称「あたし」。明るいギャル。「〜だよ♪」「〜しよ！」「〜ぢゃん」「〜かも！」。「じゃん」は「ぢゃん」、「まじ」は「まぢ」と書く。',
-  kiki: 'きき: 一人称「私」。基本は敬語の、ていねいでゆるいお姉さん。ときどき「でつ」「まつ」・♪。タメ口(だよ・だね)にしない。',
+  kiki: 'きき: 一人称「私」。基本は敬語の、ていねいでゆるいお姉さん。「です」は必ず「でつ」、「ます」は必ず「まつ」と書く(「まちた」などの赤ちゃん言葉にはしない)。♪。タメ口(だよ・だね)にしない。',
   momosuke: 'ももすけ: 一人称「もも」。生意気かわいいアイドル。「！！」「w」「♡」。自分を「私」「あたし」と言わない。',
   dra: 'ドラ: 一人称「おで」。くだけた男性口調。「〜だな」「〜からな」「えへへ」。関西弁にしない(ほんま・やで・とる は使わない)。',
   atsu: 'あつ: 一人称「俺」。短く率直。「とりあえず」「てか」。文の最後に必ず「笑」か！か？を付ける。',
@@ -34,7 +34,7 @@ const VOICES = Object.freeze({
 //   VOICE.md・SPEECH-STYLE.md の口ぐせを、この案内の形({task}・{reward})で書いたもの。AI にはこの調子で言い回しを変えさせる
 export const EXAMPLES = Object.freeze({
   mua: ['今日は月曜日！{task}と{reward}だよ♪ 楽ちんぢゃん！', 'こっから先はあたしに任せて！{task}で{reward}もらえるよー', '{task}と{reward}だって！ まぢでおいしいかも✨'],
-  kiki: ['今日は{task}と、{reward}がもらえまつ♪', '{task}で{reward}ですって。のんびり行きましょうね', '私と一緒に{task}しましょう？ {reward}がもらえまつよ'],
+  kiki: ['今日は{task}と、{reward}がもらえまつ♪', '{task}で{reward}でつって。のんびり行きましょうね', '私と一緒に{task}しましょう？ {reward}がもらえまつよ'],
   momosuke: ['{task}で{reward}！！ ももと一緒にやろ♡', 'ねぇねぇ、{task}だけで{reward}だってw やるしかないっしょ！！', '今日は{task}！！ {reward}もらってきてね♡'],
   dra: ['{task}すると{reward}もらえるからな。えへへ', 'おでも{task}行くわ。{reward}、ほしいだろ？', '今日は{task}だな。{reward}がもらえるぞ'],
   atsu: ['とりあえず{task}な。{reward}もらえるよ笑', 'てか{task}で{reward}って最高じゃん！', '{task}しとけば{reward}だな。いこう笑'],
@@ -46,6 +46,9 @@ export const EXAMPLES = Object.freeze({
 //   みゅあ: 「じゃん」「まじ」は「ぢゃん」「まぢ」。「ぢゃん」は言い切りの形のあとだけ(「〜ちゃぢゃん」「〜ちゃうぢゃん」のように「ちゃ」へ付けない)
 //   きゅうこ: 「ぇ」は「〜ねぇ」「〜へぇ」のように、え段の音を伸ばすときだけ(「日曜日ぇ」のように漢字や名詞へ付けない)
 //   きき: タメ口(だよ・だね)にしない / ももすけ: 自分を「私」「あたし」と言わない / ドラ: 関西弁にしない / あつ: 文の最後は「笑」か記号
+// ききは「です→でつ」「ます→まつ」を必ず守る(2026-12-22 社長「です、ますは絶対にでつ、まつになるよ」)。AI が崩し忘れてもここでそろえる。
+// 「」『』の中(ほかの人の言葉・題)は変えない
+export const kikiVoice = (t) => String(t || '').replace(/「[^」]*」|『[^』]*』|です|(?<=[いきしちにひみりえけせてねべめれげぜじびぎ見来寝出経得着似居煮診観])ます(?!ぐ)/g, (m) => (m === 'です' ? 'でつ' : m === 'ます' ? 'まつ' : m));
 export const toneProblem = (id, t) => {
   const s = String(t || '').split('{task}').join('').split('{reward}').join('');
   if (id === 'mua' && (/じゃん|まじ/.test(s) || /ちゃぢゃん|ちゃうぢゃん|ゃぢゃん/.test(s))) return true;
@@ -153,7 +156,7 @@ export const parseLinesDetail = (text) => {
   if (!Object.keys(raw).length) bump(String(text || '').includes('{') ? 'no_json' : 'no_reply');
   IDS.forEach((id) => {
     if (!(id in raw)) { if (Object.keys(raw).length) bump('missing_assistant'); return; }
-    const t = tidyLine(raw[id]);
+    const t = id === 'kiki' ? kikiVoice(tidyLine(raw[id])) : tidyLine(raw[id]);
     const why = lineProblem(t) || (toneProblem(id, t) ? 'tone' : '');
     if (why) bump(why); else lines[id] = t;
   });

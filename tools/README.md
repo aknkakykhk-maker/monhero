@@ -96,6 +96,8 @@ node tools/build.js --check
 | `node mode/rhythm-slowmo-shot.js` | **演奏画面を「コマ送り」で撮る。** ブラウザの仮想の時間で、遅い環境でも本来の速さで遊んだときの 0.083秒ごとの画面を撮る(自動で叩く・叩いたときの光も写る)。参考動画と同じ間隔で並べて見比べるときに使う。 |
 | `node run-checks.js --changed` | **変更したファイルから、要る検査だけを選んで回す。** `--plan` で選んだ検査と理由だけ出す。上限は既定60本で(名指しで読む検査は上限の外)、切ったぶんは本数を必ず出す(`--limit` / `--wide` で広げる)。 |
 | `run-checks-deps.js` | `--changed` の索引(2026-11-11)。検査のソースから「何を読むか」を決める。名指しで読む検査は上限の外で必ず選ぶ。選んだ検査はふつう組に分けて同時に回す(`--serial` で1本ずつ) |
+| `run-checks-protect.js` | 保存データ・ランキングなどを守る検査を名前で見分ける(`run-checks.js` と `wide-checks-merge.js` が使う) |
+| `run-checks-common-window.js` | どの画面にも出る窓・共通の部品を変えたかを見分け、画面の種類ごとの代表の検査を足す(`run-checks.js --changed` が使う) |
 | `node run-checks.js --changed --plan` | 手元の直近14日の実測（最近3回の中央値）を時間の見積もりに使う。毎回の検査で5秒以上の物やブラウザを使う物はPRにも全件残し、手元では必須・錠・直接変更等を優先。新曲は追加IDごとの譜面と音量を手元で、全曲検査と重さの比較をPRで実行。手元ですべて実行するには `--full`。 |
 | `node ci-always.js 4` | CI の build で `run-checks.js --area always --no-server` を同じ機械で分担。どの組の失敗・検査の漏れも NG。単独実行の指定があるときは全件を直列で実行。 |
 | `wide-checks-merge.js` | CI の広い検査を4台に分けて回した結果(`run-checks.js --shard i/4 --json`)を1つの `wide-checks.json` にまとめ、台の欠け・漏れ・重複・失敗を NG にする(2026-12-07 r1207-018)。 |
@@ -363,11 +365,16 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 
 `node mode/rhythm-achievement-check.js` は、モンヒロビートの実績の仕組み(フルコンボ・オールエクセレント・オールマーベラスの台帳と、後から足す報酬の受け口。2026-10-05)の実装を取り出して、偽の保存で動かして確かめる。称号の数え方・壊れた保存値・BESTとの同期・報酬ルールの検証と一度だけ渡すこと・順番待ち・画面側の配線を見る。`node mode/rhythm-achievement-browser-check.js` は、本物のゲームを開いて、開いたときの取り込みと、BESTの保存値が書き換わらないことを見る。
 
+`node tools/mode/beat-options-back-browser-check.js` は、オプションの「最初の設定に戻す」「見てみる」「実際の画面で合わせる」と、曲選びでスマホの「戻る」を押したときを本物の画面で確かめる(2026-12-22 総点検 25・73・104番)。`--ref 版` で前の版でも動く。
+
 `node tools/mode/rhythm-monster-hit-layers.js [--song almagest --diff HARD] [--effect MINIMAL --cutin 0] [--steady off]` は、モンスターノーツを叩いた瞬間に合成の層がいくつ新しくでき・何が塗り直されるかを数える(2026-12-22 のかくつき調べ)。Chromium の数で、前後の比べに使う。合格・不合格の検査ではない。
 
 `node tools/mode/rhythm-ability-badge-replay-browser-check.js` は、能力の残り時間(右上)と能力名の札が、リザルトから「もう1度プレイ」したあとも出ることを本物の画面で確かめる(2026-12-22)。`--ref 版` で前の版でも動く。
 `node tools/battle/raid-result-offline-browser-check.js` は、電波が悪くてもクリスマスのレイドの戦いが終わったらすぐ結果が出て、記録が残り、送れたら中身が変わることを本物の画面で確かめる(2026-12-22 総点検123番)。`node tools/mode/rhythm-multi-lobby-reconnect-check.js` は、マルチの待っている人・部屋の一覧が、切れたあとつなぎ直すことを確かめる(147番)。
 `node tools/mode/rhythm-dungeon-retreat-browser-check.js` は、ビートダンジョンの帰還を1回確かめる窓(端末の戻る・演奏中・回した横)、鍛えられない装備、週をまたいだ回の文、ビートランクの読み直しを本物の画面で確かめる(2026-12-22 総点検)。
+
+`node tools/mode/rhythm-dungeon-endless-restart-browser-check.js` は、無限回廊の一時停止に「リスタート」が出ず、ふつうのダンジョンには出ることを本物の画面で確かめる(2026-12-22 総点検666番)。
+`node tools/mode/rhythm-eclipse-sky-only-browser-check.js` は、描画方式「月蝕」の道の傾きと視点演出が、空中ノーツのある譜面だけで動くことを本物の画面で確かめる(2026-12-22)。`--ref 版`・`--size 844x390`。
 
 `node mode/rhythm-monster-slots-check.js` は、モンスターノーツ用のマスモン設定(最大4体)を実際にNode上で動かして確かめる。最大4体・1〜3体でも成立すること・1〜4枠の並び順がそのまま登場順になること・同じベースモンスターは別個体でも重ねられないこと(ミーア＋ミーアは不可／ミーア＋パンドラは可／ハム＋ザンは可)を固定する。とくに重視するのは**保存を壊さないこと**で、保存値の正規化は形だけを整え所持確認をしない(マスモン一覧を読む前でも設定が消えない)こと、手放した個体や重複は使うときにだけ落として保存値を書き換えないことを検証する。あわせて新しい保存キー `mh_rhythm_monsters_v1` へ分けていること、マスモン本体(`mh_masu_mons`)へ書き込まないこと、判定窓・スコア式・ライフを変えていないことも確認する。
 
@@ -394,6 +401,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 `node mode/rhythm-failed-hold-trail-check.js` は、MISSになったHOLD／SLIDEを譜面上の終端まで薄いグレーで流し続け、TAP／FLICKは従来どおり消えること、判定・コンボ・スコアへ影響していないことを確認する。
 `node mode/rhythm-screen-layout-check.js` は、音ゲーのデバッグ／オプション／プレイの各画面が「固定ヘッダー＋スクロール1つ（＋固定フッター）」で閉じ、座標校正などのデバッグUIが `document.body` 直下の固定レイヤーとしてプレイ画面へ重ならないことを確認する。あわせて実ブラウザで座標校正スクリプトを動かし、トグルがデバッグ画面とポーズメニューの中へ入ること、プレイ中に画面へ浮かないこと、ON/OFFが画面をまたいで保持されることを実測する。
 `node mode/rhythm-mode-tap-width-input-check.js` は、可変幅TAPの10サブレーン入力、幅1の最小タッチ許容、左右端・範囲外、隣接同時押し、旧5レーン互換、描画projectionの逆変換、WIDTH TESTと既存ジェスチャーの回帰を確認する。
+`node mode/rhythm-sky-hold-glow-check.js` は、空中のスライドを押さえている間、その下の床のレーンが光らないかを、本物の鑑賞の画面で確かめる(2026-12-23)。指を床の高さに置いたまま押さえた時と、空中の高さで押さえている間は床の光を止めないことも見る。
 `node mode/rhythm-mode-hold-width-check.js` は、可変幅HOLDの幅1〜4の始点・帯・ENDバー投影、10サブレーン開始入力、幅1許容、旧HOLD互換、1指と1ノーツ、2指同時HOLD、HOLD中TAP、終端判定とSLIDE描画軽量化の回帰を確認する。
 `node mode/rhythm-mode-end-bar-check.js` は、HOLD／SLIDE終端バーがruntimeで延期された値ではなく元のendTimeMsを使い、終点レーンと共通projectionへ揃い、帯と接続して入力を遮らないことを確認する。
 `node mode/rhythm-mode-slide-path-check.js` は、SLIDE帯が判定と同じslidePointsの各区間を一定幅のSVG polygonとして描き、共通projection、通過済み区間の除去、終端バーとの一致、TAP／HOLD／FLICKと判定ロジックの回帰を確認する。あわせて、polygon DOM・slidePoints・frame内レイアウト計測の再利用と表示外更新のスキップも確認する。`node mode/rhythm-mode-slide-sublane-check.js` は、位置・幅補間と幅2の±0.82互換に加え、WIDTH TEST MASTERのS字・ジグザグ・0.5レーン往復・幅1→4→1・多数point・別TAP/HOLD、および多数pointでも1区間1polygonとなることを確認する。
@@ -668,7 +676,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 | `node browser/perf-check.js` | 読み込みにかかる時間と転送量を実ブラウザで計測する。 |
 | `node browser/smoke.js` | 実ブラウザ(Chromium)で `data/*.js` を読み込み、画像の変数がすべて解決されるか確認する。事前にリポジトリのルートをHTTPで配信しておくこと(`python3 tools/serve.py`)。 |
 | `node browser/visual-shoot.js` | 見た目の点検(r1119-014)。モンヒロ全体の場面(`browser/visual-scenes.js`・`--list` で一覧)を縦390×844・横844×390・小さい横568×320・PC1280×800で撮り、機械の見つけ方(画面の文の undefined・NaN・null・`${`・字と字/字と絵の重なり・読みにくい色・横はみ出し・文字の折れ・コンソールのエラー・前の版との差)をかける。HOME から人と同じボタンで開き、デバッグの合言葉は使わない。にせの Supabase なので本番の保存・ランキングへは送らない。結果は `tools/out/visual/<日時>/summary.md`。モンサクは `--with-monsuc`(入口)・`--monsuc-deep`(既存の撮影の道具) |
-| `node browser/visual-api-send.js <結果>` | 上の止め絵を分析の入り口(Edge Function)経由で Claude API(claude-opus-5-5)に見てもらう送る口。既定は量と費用の見込みだけ出す(`--flagged` で機械が見つけた絵だけ・`--write-payload` で中身を書く・`--send` は `VISUAL_API_URL`/`VISUAL_API_PASS` があるときだけ)。1回 $20 を超える見込みなら送らない |
+| `node browser/visual-api-send.js <結果>` | 上の止め絵を分析の入り口(Edge Function)経由で Claude API(claude-opus-5-6)に見てもらう送る口。既定は量と費用の見込みだけ出す(`--flagged` で機械が見つけた絵だけ・`--write-payload` で中身を書く・`--send` は `VISUAL_API_URL`/`VISUAL_API_PASS` があるときだけ)。1回 $20 を超える見込みなら送らない |
 
 `dye-baseline.json` は「現在正しいとされている染色結果」の記録なので、
 染色を意図的に変更したときだけ `--save-baseline` で更新すること。

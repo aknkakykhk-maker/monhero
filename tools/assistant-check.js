@@ -237,8 +237,8 @@ check('ききの一人称は「私」', (() => {
 check('ききらしい言葉の崩し方が入っている', (() => {
   const k = linesOf('kiki');
   const soft = k.filter(l => /でつ|まつ|おはゆ/.test(l.t)).length;
-  // 全部を崩すと幼児語になってしまう。ほどよく混ざっている状態を保つ
-  return soft >= 20 && soft < k.length;
+  // 「です・ます」は必ず「でつ・まつ」(2026-12-22 社長)。残りと赤ちゃん言葉は kiki-tone-check.js が見る
+  return soft >= 20;
 })(), (() => { const k = linesOf('kiki'); return `${k.filter(l => /でつ|まつ|おはゆ/.test(l.t)).length} / ${k.length}件`; })());
 check('ききのセリフはみゅあの語尾変換ではない', (() => {
   // みゅあの本文の「です/ます」を置換しただけの文が混ざっていないか
@@ -332,6 +332,12 @@ check('施設以外(ミッション・ギフト・みゅあ・設定)も光る',
   has('.mh-home-mission.is-tutorial-spot,.mh-home-gift.is-tutorial-spot,.mh-home-assistant.is-tutorial-spot,.mh-home-settings.is-tutorial-spot{')
     // 2026-11-27 r1126-073: 設定はメニュー☰の中の行(mh-home-side-btn mh-home-settings)。案内が指すときはメニューを開いておく
     && has('mh-home-settings${spotClass(\'settings\')}`}') && has('React.useEffect(()=>{if(homeMenuSpot)setHomeMenuOpen(true);},[homeMenuSpot]);'));
+// 新しいホーム(公開の印 homeRefresh・69-home-refresh.jsx)。メニュー☰が無く、設定は右上にいつも出ている。入口・ミッション・ギフト・下の共通タブも光り、入っている段ごと暗幕より前に出す
+check('新しいホームでも、案内が指す所が光る',
+  has('className={`mh-hr-tool mh-home-settings${spotClass(\'settings\')}`}')
+    && has('mh-hr-reward${spotClass(\'reward\')}`}') && has('spot={spotClass(\'battle\')}') && has('homeSpotClass={spotClass}')
+    && has('.mh-home-refresh :is(.mh-hr-header,.mh-hr-news,.mh-hr-board,.mh-hr-nav):has(.is-tutorial-spot){z-index:90001;')
+    && has('.mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{'));
 check('場所を指すページでは暗幕を薄くする',
   has("backgroundColor:page.spot?'rgba(2,6,23,0.74)':'rgba(2,6,23,0.92)'"));
 check('光らせる場所もデータで持つ', (() => {
