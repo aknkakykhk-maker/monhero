@@ -864,9 +864,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     const combo = typeof SUC.trainComboOf === 'function' ? SUC.trainComboOf(aid, aidB3) : (SUC.TRAIN_COMBO && SUC.TRAIN_COMBO[aid]);
     const aidTr = msxAidTraits(aid, SUC, aidB3);
     body = (<>
-      <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>
-      <div className="v-faces">
-        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFaceSm(msxFace(x.aid))} alt={msxAidName(x.aid)}/></button>)}
+      {typeof msxKit === 'function' && msxKit() ? <div className="v-h">助手を1人選ぼう<small>顔を押すと替わる。助手ごとに、特別な力とお話が違う</small></div> : <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>}
+      <div className="v-faces" data-msx-aid-faces>
+        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFaceSm(msxFace(x.aid))} alt={msxAidName(x.aid)}/>{typeof msxKit === 'function' && msxKit() ? <b className="nm" aria-hidden="true">{msxAidName(x.aid)}</b> : null}</button>)}
         {/* 準備中の助手は7人の黒い影を並べず、1枚にまとめる(Q-3-8)。押すとみゅあの一言(tut.lock) */}
         {(() => { const soon = [...MSX_SCENARIOS.filter((x) => !msxAidOpen(x.aid) && !MSX_SOON_AIDS.includes(x.aid)).map((x) => x.aid), ...MSX_SOON_AIDS.filter((a) => !msxAidOpen(a))]; return soon.length ? (
           <span className="lk soon v-soon1" role="button" tabIndex={0} aria-label="ほかの助手は準備中" data-msx-soon={soon[0]} onClick={() => setLockTalk((n) => n + 1)}>
