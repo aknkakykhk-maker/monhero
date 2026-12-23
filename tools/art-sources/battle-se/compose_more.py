@@ -332,3 +332,19 @@ fam('monol','''
 オーロラゲート = lift:ripple*.65@1 hover*.7@1 | leaf:swing-s*.9^1.06@1 light-on*.8^1.1@-3 | hit:dash*1.3 hit-m@-2 | mid#1-3:dash*1.36^1.05@-1 | mid#1-3:hit-m*1.05^1.05@-3 | last:x-mon-gate | land:thud-l@-5
 クリムゾンブレイク = light:reel-stop*.7@-2 light-on*.7@0 | rise:soar*.7 | wide:ripple*.55@1 | box:box-put*.65^.93 light-on*.7^1.08@-3 | fall:drop-in*1.6@1 | hit:x-mon-sky | crack:crack*.85^1.12@0 | last:x-mon-break | wave:gust-l*.8@-5 | land:thud-l*.85@-3 | home:box-put*.6@-5
 ''')
+fam('yggdrasil','''
+スターボム = pop:pop*1.1 glint@0 | poke:poke*1.3@-1 leap*1.4@-3 | fall:drop-in*1.8 | hit:bonk*1.1 glint*.9@-2 | sit:boing*1.3@-3 | burst:pop-s*1.1@-4 | last:burst*1.2 sparkle@2 hit-m*1.1@-3
+グリーンライト = wrap:leaf*.95@1 whirl*1.2@-1 | throw:throw*.9 | hit:palm*1.15@-1 leaf@0 | peel:leaf*1.2^1.08@0 | last:burst*1.1@-1 light-on*.9 petals@1
+ワンダーブレイズ = cast:fire-s*1.25@-2 | hop:boing*1.25^1.08@-3 fire-s*1.4^1.05@-5 | hit:fire*1.1 hit-m@-2 | whistle:soar*1.4@0 | mid:firework*1.1^1.1@-1 | last:firework*.85 | last:hit-l@-4
+メニーウィング = swarm:birds*1.5@-2 sparkle@1 | multi#0-5:wing*1.35^1.05@1 | multi#0-5:hit-s*1.2^.97@-6 | flap:birds*1.1 gust*1.1@-1 | drop:swing-m@-1 | last:thud-l*.95
+メニーウィング・翠 = twirl:spin*1.1 cloth*1.1@-3 | ribbon:birds*1.35@-2 | multi#0-4:swing-s*1.05^1.07@1 | multi#0-4:hit-s*1.1^1.04@-4 | last:burst*1.15@-1 birds*1.4@-1 | land:thud@-2
+ライスシャワー = raise:cloth*1.1 glint@-1 | patter:seed*1.4@1 seed*1.5@1>130 seed*1.45@1>230 | hit:pour*1.3 hit-s@-3 | mid:pour*1.35^1.03@-1 | mid:hit-s*1.1^.97@-5 | last:x-ygg-rice | pop:pop*.9
+メテオストーム = call:light-on*.9 ripple*.8 | streak:swing-m*1.3^1.05@-1 | hit:hit-m*1.1 glint@-4 | mid#1-4:hit-m*1.1^1.04@-1 | mid#1-4:glint*1.1^1.06@-4 | comet:drop-in*1.3@2 | last:x-ygg-comet | land:thud-l@-5
+キャンディボム = candy:pop*.8 paper*1.2@-1 | toss:throw*.95 | roll:ball-roll*1.4@-6 | flip:dark-in*1.3@-2 | hit:hit-m*.9 | suck:suck*.9@2 | mid#1-4:squeeze*1^.95@-1 | mid#1-4:hit-s*.95^.96@-4 | last:burst pop*.8@-1 pop*1@-1>70 pop*1.2@-2>140 pop*1.4@-3>210 | land:thud@-2
+苺大噴 = swell:stretch*.75^.85 squash*.8@-9 | hit:stomp*.7 crash*1.05@-3 | geyser:pillar*.9@-2 water-l*.85@0 | soar:soar*.9@-2 | swell2:stretch*.6 | mid#1:squash*.65 hit-l*.85@-2 | last:x-ygg-fruit thud-l*.8@-4 | land:thud@-4
+ヘビーレイン = swirl:whirl*.7 water-in*.8@-1 | drop:drip*.95^1.1@1 | hit:pour*.8@1 water*.9@-1 hit-m@-3 | mid:pour*.78^.98@0 | mid:hit-m*.95^.97@-4 | last:pillar*.85 water-l*.8@-1 beam-hit@-4 | land:thud-l@-5
+ケーキ入刀 = cast:glint sparkle@1 | rumble:hum-quake*1.1@1 | hit:x-mel-cake*1.1 leap-l*1.1@-4 | knife:draw*.9@0 glint@-1 | mid#1:cut-thin*.85@1 cut-l*1.15@-3 | slide:sticky*.7@1 | last:squash*.6 thud-l*.8@-1 | land:thud@-4
+オーロラハック = rise:ripple*.6@1 hover*.7@1 | swing:swing-m*1.1 | hit:cloth*.75@1 swing-l*1.1@-1 hit-m@-2 | mid#1-4:ripple*.85^1.07@1 | mid#1-4:hit-s*.95^1.04@-4 | flip:warp*1.1@-1 | squeeze:squeeze*.8 stretch*.8@-2 | last:pillar*.95 burst-l*1.15@-2 sparkle@2 | land:thud-l@-5
+コスモフルーツ = charge:pop*.9@-2 pop*1.05@-3>120 | rise:soar*1.05@-1 | wide:ripple*.7@1 sparkle@1 | gather:swing-l*1.2@-2 gather-l*1.1@-1>60 | fruits:pop*.75@-3 pop*.85@-3>150 pop*.95@-3>300 | dive:drop-in*1.8@1 | hit:x-ygg-fruit*.95 | mid#1:burst*.9@-5 | last:burst-l*1.05@-3 | wave:gust-l*.95@-6 | land:thud-l@-5
+シャドウレギオン = spread:shadow*.7@1 dark-in*.9@-3 | rise:shadow*1.1^1.06@-1 | charge:dash*.95@-1 | multi#0-4:stomp*1.15^1.03@-2 | multi#0-4:dark-hit*1.3^1.03@-5 | merge:suck*1.4@0 | glare:eye*.6@2 | last:dark-hit*.75 pillar*.75@-1 | land:thud-l@-5
+''')
