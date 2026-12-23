@@ -32,8 +32,14 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
   const A = MSX_FX_ATLAS, tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, A, A, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
-  const map = new Map(); let n = 0, dead = false, area = 0, miss = 0, cut = 0; const free = [[0, 0, A, A]]; // 面の空いている四角 [左, 上, 幅, 高さ]
-  const place = (w, h) => { let b = -1, m = 1e9; free.forEach(([, , fw, fh], i) => { if (fw >= w && fh >= h) { const q = Math.min(fw - w, fh - h); if (q < m) { m = q; b = i; } } }); if (b < 0) return null; const [x, y, fw, fh] = free.splice(b, 1)[0]; if (fw - w > fh - h) free.push([x + w, y, fw - w, fh], [x, y + h, w, fh - h]); else free.push([x + w, y, fw - w, h], [x, y + h, fw, fh - h]); return [x, y]; };
+  const map = new Map(); let n = 0, dead = false, area = 0, miss = 0, cut = 0, base = null; const free = [[0, 0, A, A]]; // 面の空いている四角 [左, 上, 幅, 高さ]
+  // 空きは、重なりを許した「入る限り大きい四角」で覚える(置いた四角にかかる空きを、上下左右の4つに割り直す)。細切れになりにくい
+  const place = (w, h) => {
+    let b = -1, m = 1e9; free.forEach(([, , fw, fh], i) => { if (fw >= w && fh >= h) { const q = Math.min(fw - w, fh - h); if (q < m) { m = q; b = i; } } }); if (b < 0) return null; const [x, y] = free[b], out = [];
+    for (const f of free) { const [a, t, fw, fh] = f; if (x >= a + fw || x + w <= a || y >= t + fh || y + h <= t) { out.push(f); continue; } if (x > a) out.push([a, t, x - a, fh]); if (x + w < a + fw) out.push([x + w, t, a + fw - x - w, fh]); if (y > t) out.push([a, t, fw, y - t]); if (y + h < t + fh) out.push([a, y + h, fw, t + fh - y - h]); }
+    const has = (p, q) => q[0] >= p[0] && q[1] >= p[1] && q[0] + q[2] <= p[0] + p[2] && q[1] + q[3] <= p[1] + p[3]; free.length = 0; out.forEach((q, i) => { if (!out.some((p, k) => k !== i && has(p, q) && (k < i || !has(q, p)))) free.push(q); });
+    return [x, y];
+  };
   // 大きな絵の、何も描いていない升は塗らない(8分の1に縮めて調べる)
   const tilesOf = (im, w, h) => {
     if (w < 160 || h < 160) return null;
@@ -49,15 +55,18 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     W, H, a: 1, add: 0, tint: 0, M: [1, 0, 0, 1, 0, 0], st: [],
     has: (k) => map.has(k), size: (k) => at(k),
     // 絵を面へ置く。list = [[名前, canvas]…]。置けなければ false(その絵は描かれないだけ)
-    put(list) {
+    put(list, wide = false) { // wide = 縦の長さではなく、縦横の長い方の順に置く(片づけた後の置き直し)
       let ok = true; if (dead) return false; gl.bindTexture(gl.TEXTURE_2D, tx);
-      for (const [k, im] of list.filter(([k, im]) => im && !map.has(k)).sort((a, b) => b[1].height - a[1].height)) {
+      for (const [k, im] of list.filter(([k, im]) => im && !map.has(k)).sort((a, b) => (wide ? Math.max(b[1].width, b[1].height) - Math.max(a[1].width, a[1].height) : b[1].height - a[1].height))) {
         const w = im.width, h = im.height, at = place(w + 2, h + 2); if (!at) { ok = false; miss++; continue; } const [px, py] = at; area += (w + 2) * (h + 2);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h) });
         if (im.getContext) { im.width = 1; im.height = 1; } // 元の絵は手放す
       }
       gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
     },
+    // 面がいっぱいの時の片づけ。mark = ここまで置いた絵(会場・2体・共通)は残す、の印。wipe = 印の後に置いた技の絵を全部外して、空きを印の時に戻す
+    mark() { base = { free: free.map((q) => [...q]), keys: new Set(map.keys()), area }; },
+    wipe() { if (dead || !base) return false; for (const k of [...map.keys()]) if (!base.keys.has(k)) map.delete(k); free.splice(0, free.length, ...base.free.map((q) => [...q])); area = base.area; return true; },
     // 本番の前に、2つの描き方を1画素だけ使っておく(はじめて使う時の準備が、最初の1コマに重ならないように)
     warm() { if (dead) return; gl.viewport(0, 0, 1, 1); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([0, 0, 0, 0, 0, 0, W, 0, 0, 0, 0, 0, 0, H, 0, 0, 0, 0])); gl.useProgram(p0.q); gl.uniform4f(ud0, 0, 0, 0, 1); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.useProgram(pr.q); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); },
     save() { this.st.push([...this.M, this.a]); }, restore() { const s = this.st.pop(); this.a = s.pop(); this.M = s; },
