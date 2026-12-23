@@ -14,6 +14,7 @@ const SIZES = { tate: [390, 844], w320: [320, 568], yoko: [844, 390], small: [56
 const SCENES = {
   pick: { state: 'rival', bg: 'stadium' }, sheet: { state: 'rival', bg: 'arena', click: '[data-msa-dc="manual"] .now:not([disabled])', after: 300 },
   foe: { state: 'summit', bg: 'arena', click: '.mbv-ops button:nth-child(2),.msxm-row.r2 button', after: 1500 }, auto: { state: 'champ', bg: 'arena', ctl: 'auto', wait: 7000 },
+  intro: { state: 'champ', bg: 'stadium', wait: 700, now: true }, win: { state: 'strong', bg: 'stadium', ctl: 'auto', skip: true }, lose: { state: 'weak', bg: 'arena', ctl: 'auto', skip: true },
   end: { state: 'rival', bg: 'arena', ctl: 'auto', skip: true },
 };
 const pick = (o, k) => String(opt(k, Object.keys(o).join(','))).split(',').filter((x) => o[x]);
@@ -28,6 +29,7 @@ const mount = ({ sc, old }) => {
   if (sc.state === 'rival') s.battle = { kind: 'cup', id: 'middle:4:spring:3', sys: 'spring', star: 3, rival: { name: 'こんこ' }, round: 0 };
   if (sc.state === 'champ') s.battle = { kind: 'cup', id: 'middle:4:str:2', sys: 'str', star: 2, rival: null, round: 0 };
   if (sc.state === 'summit') { s.turn = 44; s.special = true; s.battle = { kind: 'summit', round: 0 }; s.stats = { life: 812, pow: 906, wise: 433, hit: 780, eva: 598, tough: 841 }; }
+  if (sc.state === 'strong' || sc.state === 'weak') { s.battle = { kind: 'cup', id: 'middle:4:str:2', sys: 'str', star: 2, rival: null, round: 0 }; const k = sc.state === 'strong' ? 900 : 60; s.stats = { life: k, pow: k, wise: k, hit: k, eva: k, tough: k }; }
   localStorage.setItem('mh_monsuc_arena_ctl_run_v1', JSON.stringify({ id: s.id, ctl: sc.ctl || 'manual' })); localStorage.setItem('mh_monsuc_arena_bg_v1', sc.bg);
   const div = document.createElement('div'); document.body.appendChild(div);
   ReactDOM.createRoot(div).render(React.createElement(MonsucCupShow, { suc: SUC, s, me: { name: sc.state === 'champ' ? 'けんしもちまる' : 'もちまる', colors: sc.state === 'champ' ? null : ['custom:210:70:85', 'custom:120:60:70', null] }, startAt: 'match', opp: { loy: 60, pop: 38 }, title: '春の大会', previewOut: { prize: 0, tickets: 0, rows: [] }, settle: () => ({}), onRematch() {}, onNext() {}, onClose() {} }));
@@ -38,13 +40,14 @@ const measure = () => {
   const W = innerWidth; const H = innerHeight; const t = (e) => e.textContent.trim().slice(0, 16);
   R.querySelectorAll('img').forEach((im) => { if (im.complete && !im.naturalWidth) out.add(`読めない絵 ${im.getAttribute('src')}`); });
   const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+  const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }; // 折れた字は1行ずつ比べる
   R.querySelectorAll('.mbv-desk button').forEach((b) => {
     const r = b.getBoundingClientRect(); if (!r.width) return; if (r.height < 38 || r.width < 38) out.add(`小さい押す場所「${t(b)}」 ${Math.round(r.width)}×${Math.round(r.height)}`);
     if (r.right > W + 1 || r.left < -1 || r.bottom > H + 1) out.add(`画面の外「${t(b)}」`);
     const L = [...b.querySelectorAll('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).concat([...b.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) ? [b] : []);
     const B = L.map((e) => [e, box(e)]);
     B.forEach(([e, q]) => { if (q.height && q.bottom > r.bottom + 1) out.add(`ボタンの下へ出る字「${t(e)}」 ${Math.round(q.bottom - r.bottom)}px`); if (q.width && (q.left < r.left - 1 || q.right > r.right + 1)) out.add(`ボタンの外の字「${t(e)}」 ${Math.round(Math.max(r.left - q.left, q.right - r.right))}px`); });
-    B.forEach(([e, p], i) => B.slice(i + 1).forEach(([f, q]) => { if (e.contains(f) || f.contains(e)) return; const w = Math.min(p.right, q.right) - Math.max(p.left, q.left); const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); if (w > 1.5 && h > 7) out.add(`字の重なり「${t(e)}」と「${t(f)}」 ${Math.round(w)}×${Math.round(h)}px`); }));
+    B.forEach(([e], i) => B.slice(i + 1).forEach(([f]) => { if (e.contains(f) || f.contains(e)) return; for (const a of lines(e)) for (const c of lines(f)) { const w = Math.min(a.right, c.right) - Math.max(a.left, c.left); const h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 1.5 && h > 7) out.add(`字の重なり「${t(e)}」と「${t(f)}」 ${Math.round(w)}×${Math.round(h)}px`); } }));
   });
   R.querySelectorAll('.mbv-say,.mbv-plate,.mbv-hud .nm').forEach((e) => { const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > W + 1 || e.scrollWidth > e.clientWidth + 1) out.add(`場の字がはみ出す「${t(e)}」`); });
   const d = R.querySelector('.mbv-desk'); if (d && d.scrollHeight > d.clientHeight + 1) out.add(`下の段が収まらない ${d.scrollHeight - d.clientHeight}px`);
@@ -59,7 +62,7 @@ const measure = () => {
     await pg.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => typeof MonsucCupShow === 'function' && typeof React !== 'undefined', null, { timeout: 60000 });
     for (const f of ['monhero-success-regulars', 'monhero-success']) await pg.addScriptTag({ url: `/monster-hero/data/${f}.js` });
     await pg.waitForTimeout(1200); await pg.evaluate(mount, { sc, old: OLD });
-    if (sc.ctl !== 'auto') { await pg.waitForFunction(() => document.querySelector('[data-msxm="act"]:not(.busy)'), null, { timeout: 25000 }).catch(() => bad.push('手番が来ない')); await pg.waitForTimeout(900); } else await pg.waitForTimeout(sc.wait || 3500);
+    if (sc.now) await pg.waitForTimeout(sc.wait); else if (sc.ctl !== 'auto') { await pg.waitForFunction(() => document.querySelector('[data-msxm="act"]:not(.busy)'), null, { timeout: 25000 }).catch(() => bad.push('手番が来ない')); await pg.waitForTimeout(900); } else await pg.waitForTimeout(sc.wait || 3500);
     if (sc.click) { const ok = await pg.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); return !!b; }, sc.click); if (!ok) bad.push('押す所が無い'); await pg.waitForTimeout(sc.after); }
     if (sc.skip) { await pg.evaluate(() => { const b = document.querySelector('[data-msc-skip]'); if (b) b.click(); }); await pg.waitForFunction(() => document.querySelector('[data-msc-end],[data-msa-judge]'), null, { timeout: 15000 }).catch(() => bad.push('決着が出ない')); await pg.waitForTimeout(700); }
     if (!OLD) bad.push(...await pg.evaluate(measure)); if (OUT) await pg.screenshot({ path: path.join(OUT, `${z}-${k}.png`) });
