@@ -26392,7 +26392,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           getFullEvolutionDetails={getFullEvolutionDetails} ownedTeachings={ownedTeachings}
           scenarioPicksTeaching={scenarioPicksTeaching} selectedTeachingCard={selectedTeachingCard}
           setSelectedTeachingCard={setSelectedTeachingCard} teachingPool={teachingPool}
-          phasePlan={enemy?phasePlan:null} wave={wave}
+          phasePlan={enemy?phasePlan:null} wave={wave} slots={slots}
         />
       )}
 
