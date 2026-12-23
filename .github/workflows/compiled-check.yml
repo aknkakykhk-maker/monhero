@@ -356,7 +356,7 @@ jobs:
           MH_PRODUCTION_LOG: ${{ runner.temp }}/stopped-production.log
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/${{ steps.size.outputs.total }} --json wide-checks-shard-${{ matrix.shard }}.json --judge-later
       - name: 本番へ出る前に止めた通信の数
-        if: always()
+        if: always() && steps.size.outputs.run == 'yes'
         run: node tools/ci/stopped-summary.js "$RUNNER_TEMP/stopped-production.log"
       # 上の段は結果を書き出すだけ。この台の合否はここで決める(2026-12-23 社長「止めずに通す」):
       # main の夜の検査と同じ落ち方・ほかの PR 3本以上と同じ所の赤だけなら緑、新しい赤が1つでもあれば赤。撮り比べはいつも止める
