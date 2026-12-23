@@ -280,6 +280,8 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     },
     actorOf: (key) => { const a = actors.get(key); return a ? a.sp : null; },
     dropActor(key) { const a = actors.get(key); if (!a) return; actors.delete(key); if (!dead) gl.deleteTexture(a.sp.set.tex); a.sp.set.tex = null; },
+    dropFoes() { for (const k of [...actors.keys()]) if (k === 'enemy' || k.startsWith('boss:')) api.dropActor(k); },
+    warmed: new Set(), // 1回使って慣らし終えた組(面を使い回すあいだは、もうやらない)
     // 握っているバイト数の目安(24-crash-watch の足あと用)
     // いまの手札と敵に要らない組を、合計が limit を超えている間だけ、古い順に手放す
     trim(keep, limit) { let total = 0; for (const s of sets.values()) total += s.bytes; for (const [k, s] of [...sets].sort((a, b) => a[1].used - b[1].used)) { if (total <= limit) break; if (keep.has(k)) continue; total -= s.bytes; api.dropSet(k); } },
@@ -302,7 +304,7 @@ const battleFxBoostTint = (hex, mix = 1) => {
 
 // 戦いの画面に1つだけの入れ物。画面の部品が open(canvas) で作り、画面を出るときに close() で手放す
 const BATTLE_FX_BOOST = (() => {
-  let r = null, broken = false, run = 0;
+  let r = null, broken = false, run = 0, canvas = null, parked = 0;
   const quality = battleFxBoostQuality(); // 弱へ下げたら、アプリを開いているあいだは弱のまま(保存はしない)
   const loading = new Map();
   const reduced = () => { try { return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -322,10 +324,27 @@ const BATTLE_FX_BOOST = (() => {
       if (!r) broken = true;
       return r;
     },
+    // 戦いの画面へ入る: canvas を host の before の手前に置いて返す。預かっている面があれば、作り直さずに使う
+    enter(host, before) {
+      clearTimeout(parked); parked = 0;
+      if (!api.renderer || !canvas || !battleFxBoostOn()) {
+        canvas = document.createElement('canvas'); canvas.className = 'absolute left-0 top-0 h-full w-full'; canvas.style.visibility = 'hidden'; canvas.style.display = 'none';
+        if (!api.open(canvas)) { canvas = null; return null; }
+      }
+      host.insertBefore(canvas, before);
+      return canvas;
+    },
+    // 戦いの画面を出る: WAVE の替わり目はすぐ戻ってくるので、12秒だけ預かる(毎回 捨てて作り直すと、替わり目のたびに 0.1秒以上止まる)。戻らなければ手放す
+    //   敵の絵は次の WAVE で変わるので、ここで手放す(預かるたびに増えないように)
+    leave(drop) {
+      if (canvas) canvas.remove();
+      if (r && !r.dead) r.dropFoes();
+      clearTimeout(parked); parked = setTimeout(() => { if (drop) drop(); api.close(); }, 12000);
+    },
     // 映像を流す間は、当たりに使わない組の絵を手放す(手札が配られた時に読み直す)
     slimmed: false, // 手放した後、まだ読み直していない
     slim(keep) { if (api.renderer) { api.renderer.trim(new Set(keep), 0); api.slimmed = true; } },
-    close() { run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
+    close() { clearTimeout(parked); parked = 0; run += 1; loading.clear(); if (r) { r.dispose(); r = null; } },
     // 組の絵を読む。読めたら true。戦いを出たあとに届いた絵は捨てる
     load(name, src, sprites, mesh = null, size = null) {
       if (!api.renderer) return Promise.resolve(false);

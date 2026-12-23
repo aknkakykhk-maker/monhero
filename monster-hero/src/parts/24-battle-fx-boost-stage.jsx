@@ -105,7 +105,7 @@ const BattleFxBoostOverHost = () => {
   React.useLayoutEffect(() => {
     const el = ref.current, main = el && el.parentElement && el.parentElement.querySelector('[data-battle-stage]'); if (!main) return undefined;
     const fit = () => Object.assign(el.style, { left: `${main.offsetLeft}px`, top: `${main.offsetTop}px`, width: `${main.offsetWidth}px`, height: `${main.offsetHeight}px` });
-    fit(); if (typeof ResizeObserver !== 'function') return undefined;
+    if (typeof ResizeObserver !== 'function') { fit(); return undefined; } // 見張り始めると、同じコマの描く前に1回呼ばれる(ここで測ると、画面の配置の計算を余分に1回させる)
     const ro = new ResizeObserver(fit); ro.observe(main); ro.observe(el.parentElement); return () => ro.disconnect();
   }, []);
   return <div ref={ref} data-boost-over className="absolute pointer-events-none" style={{ zIndex: 6460 }}/>;
@@ -136,14 +136,14 @@ const BattleFxBoostName = ({ text, place, foe = false }) => {
 };
 
 const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemyArt = '', load = 'RICH', eco = false }) => {
-  const cvRef = React.useRef(null), shadeRef = React.useRef(null), underRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
+  const boxRef = React.useRef(null), shadeRef = React.useRef(null), underRef = React.useRef(null), hideRef = React.useRef(null), live = React.useRef(null);
   const usable = BATTLE_FX_BOOST.usable({ load, eco });
 
 
   // 開く・手放す。軽さの設定を途中で変えたときも、ここで手放す
   React.useLayoutEffect(() => {
-    const cv = cvRef.current; if (!usable || !cv) return undefined;
-    const r = BATTLE_FX_BOOST.open(cv); if (!r) return undefined;
+    const shadeEl = shadeRef.current; if (!usable || !shadeEl) return undefined;
+    const cv = BATTLE_FX_BOOST.enter(boxRef.current, shadeEl.nextSibling), r = BATTLE_FX_BOOST.renderer; if (!cv || !r) return undefined; // 暗くする面のすぐ手前に置く
     const Q = BATTLE_FX_BOOST.quality, S = live.current = { plays: [], raf: 0, last: 0, h: 0, hidden: '', baking: new Set(), alive: true };
     BATTLE_FX_BOOST.shown = true;
     const fine = () => (typeof window.__mhBattleFxBoostDensity === 'number' ? window.__mhBattleFxBoostDensity : BATTLE_FX_BOOST_DENSITY[Q.level]); // 測る道具だけが上書きする
@@ -288,7 +288,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
 
     // 手札に入った技の分だけ、絵を読み、使う子を焼いておく
     // 最初の1発でつまずかないよう、面・絵・シェーダーを先に1回使っておく(画面には出さない)
-    const warmed = new Set(); // 1組につき1回だけ(手札が替わるたびに全部の組をやり直さない)
+    const warmed = r.warmed; // 1組につき1回だけ(手札が替わるたびに全部の組をやり直さない)
     const warm = () => { if (!S.alive || r.dead || S.plays.length) return; size(H() * 0.72); const img = enemyImg(); if (img) r.actor('enemy', img, 384); let drew = false; ['fire', 'bolt', 'floriel', 'acts', ...Object.values(BATTLE_FX_BOOST_ELEM_SETS)].forEach((n) => { const s = r.sprite(n, 'g#000000'); if (!s) { warmed.delete(n); return; } if (warmed.has(n)) return; warmed.add(n); drew = true; for (const turn of n === 'floriel' ? [null, [0, 0, 0, 3]] : [null]) { r.begin(); r.alpha = 0.02; r.draw(s, 0, 0, 40, 40); r.tint = battleFxBoostTint('#000000', 0.5); r.draw(s, 0, 0, 40, 40); r.tint = 0; r.add = 1; r.draw(s, 0, 0, 40, 40); r.reveal = turn; r.draw(s, 0, 0, 40, 40); r.flush(0.2); } }); if (drew) r.clear(); };
     S.prepare = (mons, names, foe) => {
       S.mons = mons; battleFxBoostExPreload(mons); battleFxBoostBossPreload(foe); const foeSets = battleFxBoostFoeSets(foe); foeSets.forEach((n) => { if (!r.hasSet(n)) BATTLE_FX_BOOST.load(n, BATTLE_FX_BOOST_SHEETS[n].src, BATTLE_FX_BOOST_SHEETS[n].sprites, BATTLE_FX_BOOST_SHEETS[n].mesh, BATTLE_FX_BOOST_SHEETS[n].size).then((ok) => { if (ok) warm(); }); });
@@ -297,7 +297,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
         names.forEach(([name, unique]) => { const info = battleFxBoostKindOf(m.id, name, unique); battleFxBoostSetsOf(info).forEach((s) => { any = true; if (!r.hasSet(s.name)) BATTLE_FX_BOOST.load(s.name, s.src, s.sprites, s.mesh, s.size).then((ok) => { if (ok) warm(); }); }); });
         if (!any && !foeSets.length) return;
         const forms = monsterHasBeforeForm(m.id) ? [[me, monsterBattleFormSrc(m.id, m.imgUrl, false), 320], [`${me}|after`, monsterBattleFormSrc(m.id, m.imgUrl, true), 320]] : [[me, m.imgUrl, 192]];
-        forms.forEach(([key, src, size]) => { if (!src || S.baking.has(key)) return; S.baking.add(key); battleFxBoostBake(m, src, size).then((k) => { if (k && S.alive && !r.dead) r.actor(key, k, size); if (k) { k.width = 1; k.height = 1; } }).catch(() => {}); });
+        forms.forEach(([key, src, size]) => { if (!src || S.baking.has(key) || r.actorOf(key)) return; S.baking.add(key); battleFxBoostBake(m, src, size).then((k) => { if (k && S.alive && !r.dead) r.actor(key, k, size); if (k) { k.width = 1; k.height = 1; } }).catch(() => {}); });
       });
       const keep = new Set(['acts', ...foeSets]); mons.forEach((m) => { if (m) names.forEach(([name, unique]) => battleFxBoostSetsOf(battleFxBoostKindOf(m.id, name, unique)).forEach((s) => keep.add(s.name))); });
       if (!S.plays.length && !S.act) r.trim(keep, BATTLE_FX_BOOST_TEX_EASY); // 技の途中では手放さない(次に手札が替わった時に)
@@ -305,7 +305,7 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
     };
     const onHide = () => { if (document.visibilityState === 'hidden') stop(); }; // 画面を離れたら、途中の演出は捨てる(戻ったとき敵と使う子が必ず見える)
     document.addEventListener('visibilitychange', onHide);
-    return () => { S.alive = false; clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; battleFxBoostMovieDrop(); battleFxBoostExDrop(); live.current = null; BATTLE_FX_BOOST.close(); };
+    return () => { S.alive = false; clearTimeout(S.simTimer); document.removeEventListener('visibilitychange', onHide); stop(); BATTLE_FX_BOOST.shown = false; live.current = null; BATTLE_FX_BOOST.leave(() => { battleFxBoostMovieDrop(); battleFxBoostExDrop(); }); };
   }, [usable]);
 
   const mons = usable && Array.isArray(slots) ? slots : [], cards = usable && Array.isArray(hand) ? hand : [];
@@ -319,12 +319,11 @@ const BattleFxBoostStage = ({ anim, foe = null, foeId = null, slots, hand, enemy
   if (!usable) return null;
   return (<>
     <BattleFxBoostOverHost/>
-    <div data-battle-fx-boost aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: BATTLE_FX_BOOST_Z }}>
+    <div ref={boxRef} data-battle-fx-boost aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none" style={{ zIndex: BATTLE_FX_BOOST_Z }}>
       <style>{'[data-boost-hold],[data-boost-hold]::before,[data-boost-hold]::after{animation-play-state:paused!important}'}</style>
       <style ref={hideRef}/>
       <div ref={underRef} className="absolute inset-0"/>
       <div ref={shadeRef} className="absolute inset-0" style={{ display: 'none', opacity: 0, willChange: 'opacity', background: '#040410' }}/>
-      <canvas ref={cvRef} className="absolute left-0 top-0 h-full w-full" style={{ visibility: 'hidden', display: 'none' }}/>
       {boost && !boost.unique && boost.skill ? <BattleFxBoostName key={boost.id} text={boost.skill} place={() => live.current && live.current.place()}/> : null}
       {foe && foe.name ? <BattleFxBoostName key={`foe${foe.id}`} foe text={foe.name} place={() => live.current && live.current.placeFoe(foe)}/> : null}
     </div>
