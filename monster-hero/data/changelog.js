@@ -46,9 +46,12 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-24 07:03", type:'fix', group:'rhythm', status:'new', minor:true, title:'難易度 SINGULARITY の札を見やすくしました',
+    date: "2026-12-24 07:03", seenAliases:['fix-meb4j5'], type:'fix', group:'rhythm', status:'new', minor:true, title:'曲選びの画面を見やすくしました',
     items:[
       'モンヒロビートの曲選びで、SINGULARITY の札が背景に沈んで見えにくかったので、色を明るくし、名前と数字を大きくしました。',
+      'iPhone で、曲の一覧の曲名が途中で切れていたのを直しました。',
+      '小さい横画面で、「500ビートPで買う」の字の両端が切れていたのを直しました。',
+      'マルチの選曲で、小さい縦画面だと曲の一覧が下の欄と重なっていたのを直しました。',
     ],
   },
   {
