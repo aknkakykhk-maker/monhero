@@ -46,6 +46,19 @@ const CHANGELOG = [
       'フルコンボの数は、EXPERT 543→548、MASTER 614→628、HELL と SINGULARITY 630→647 になります。これまでの記録は、そのまま残ります。',
     ],
   },
+  {
+    date: "2026-12-24 00:40", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY のコンボボーナスが10倍に',
+    items:[
+      'SINGULARITY をクリアした時に足される点が、最大コンボ×10点 → 最大コンボ×100点 になりました。',
+      'ランクは、これまでどおり足す前の点で決まります。これまでの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
+    date: "2026-12-24 00:22", type:'fix', group:'rhythm', status:'new', title:'モンヒロビートで、iPhone が重くなりにくくしました',
+    items:[
+      'ほかの画面で使った絵を、モンヒロビートに入った時に片づけるようにしました。iPhone・iPad が対象です。',
+    ],
+  },
   // ▼ 大型アップデート(2026-12-24)
   {
     date: "2026-12-23 21:07", type:'content', group:'ui', status:'new', title:'大型アップデート! ゲームが新しい見た目に',
@@ -74,13 +87,13 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-23 21:06", type:'mode', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'新しい難易度「SINGULARITY」',
+    date: "2026-12-23 21:06", seenAliases:['mode-1yi26o0'], type:'mode', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'新しい難易度「SINGULARITY」',
     image:'images/events/big-update-singularity.webp?v=f463a96b5743', bannerPos:'100% 50%', // 予告の渦と題字(社長の決め言葉)。tools/art-sources/big-update-news/ から写す
     items:[
       '音が、世界を歪める。HELL と同じ譜面を、曲に合わせて大きく動く道で遊びます。道の動きは曲ごとに違い、背景の色も曲に合わせて変わります。',
       '遊ぶには: HELL がある曲で MASTER をクリアすると、その曲で選べます（選べない曲もあります）。',
-      '満点は 1,050,000点。クリアすると、最大コンボ×10点が足されます。',
-      '自己ベストとランキングは、HELL とは別に残ります。',
+      '満点は 1,050,000点。クリアすると、最大コンボ×100点が足されます。',
+      '自己ベストと曲ごとの全国ランキングは、HELL とは別に残ります。全曲の合算と週間は、HELL などほかの難易度と同じランキングに入ります。',
       '酔いやすい方は、先に「鑑賞」で動きを見られます。演奏中は、一時停止から HELL に変えてやり直せます。',
     ],
   },
