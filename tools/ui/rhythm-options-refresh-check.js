@@ -14,6 +14,7 @@
 //   ③ 棚の行はいちばん下まで送れて、下のボタンに隠れない。いまの項目が1つも欠けない(「そのほか」の棚が空)
 //   ④ 「＋」は、押すと1つ・押し続けると速く変わる。前の名前(レーンカバー・ノーツサイズ)でも探せる
 //   ④-2 細かい板を開いても、見本の叩く線が板に隠れない
+//   ④-3 どの行の説明(「?」・一言・選んだ物の一言)にも、この画面に無い前の名前(演出量・描画方式など)が出てこない
 //   ⑤ 見本(本物の演奏画面)が動いていて、閉じた時・裏へ回した時は必ず外れる。座標の部品も元へ戻る
 //   ⑥ 保存しても、保存される項目の名前は増えも減りもしない。スライダーにフォーカスを残したままページがずれても、保存で戻る
 //   ⑦ 実行時エラーが出ない
@@ -57,6 +58,8 @@ const DEVICES = [
   { name: '14', w: 390, h: 844, safe: { top: 47, bottom: 34 } },
   { name: '小さい', w: 320, h: 568, safe: { top: 20, bottom: 0 } },
 ];
+// 前の設定の画面にだけある名前・書き方。新しい画面の説明に出たら、読む人がどの項目か分からない
+const OLD_WORDS = ['描画方式', '視点演出', '道の演出', '盛り上がりの光', '押したときの光', 'コンボの節目', '判定の演出', 'ライブ背景', 'タップ音量', 'BGM音量', '軽量モード', '演出量', 'レーンカバー', '自己ベスト比', 'フルコンボ表示', 'ノーツサイズ', 'タイミング調整', '判定文字表示', 'タップ時の振動', '見た目のおまかせ', '両サイドのマスモン｜', 'FAST/SLOW表示', '画質', '「ON」', '「OFF」', '既定はON', '既定はOFF', 'ONに', 'OFFに', 'ONの', 'OFF の', 'OFF に'];
 const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, rot: 0 }, { name: '🔄横90', land: false, rot: 90 }, { name: '🔄横270', land: false, rot: 270 }];
 
 (async () => {
@@ -175,6 +178,26 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
         await click('main[data-rbto] .rbto-back'); await wait(120);
       }
       check(`[${tag}] 詳しい設定の項目が揃っている`, rows >= 76, `${rows}個`);
+      // ④-3 説明の文は前の画面と同じ物を使い、名前だけ RBTO_WORDS(42-refresh-f-options.jsx)で替えている。文は大きさで変わらないので、1つの大きさだけで全部開いて読む
+      if (dev === DEVICES[0] && view === VIEWS[0]) {
+        const left = [];
+        for (const id of shelfIds) {
+          await click(`[data-rbto-shelf="${id}"]`); await wait(160);
+          left.push(...await page.evaluate(async (old) => {
+            const out = [], next = () => new Promise((r) => setTimeout(r, 0)), row = (i) => document.querySelectorAll('[data-rbto-row]')[i];
+            for (let i = 0; row(i); i++) {
+              const lamp = row(i).dataset.kind === 'lamp';
+              if (!lamp && !row(i).dataset.open) { row(i).querySelector('.rbto-name').click(); await next(); }
+              const q = row(i).querySelector('.rbto-q'); if (q && q.getAttribute('aria-expanded') !== 'true') { q.click(); await next(); }
+              const text = row(i).textContent; for (const w of old) if (text.includes(w)) out.push(`${row(i).querySelector('.rbto-name b').textContent}に「${w}」`);
+              if (!lamp) { row(i).querySelector('.rbto-name').click(); await next(); }
+            }
+            return out;
+          }, OLD_WORDS));
+          await click('main[data-rbto] .rbto-back'); await wait(120);
+        }
+        check(`[${tag}] 説明に、この画面に無い前の名前が出てこない`, left.length === 0, left.slice(0, 8).join(' / '));
+      }
       // ④ 前の名前でも探せる
       for (const [word, want] of [['レーンカバー', '奥をかくす'], ['ノーツサイズ', 'ノーツの大きさ'], ['れーんかばー', '奥をかくす']]) {
         const got = await page.evaluate((v) => { const i = document.querySelector('.rbto-find>input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, v); i.dispatchEvent(new Event('input', { bubbles: true })); return new Promise((r) => setTimeout(() => r([...document.querySelectorAll('[data-rbto-row] b')].map((b) => b.textContent)), 160)); }, word);

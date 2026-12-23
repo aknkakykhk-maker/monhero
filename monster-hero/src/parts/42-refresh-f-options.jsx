@@ -51,6 +51,31 @@ const rbtoNumber = (value, info) => `${info && info.decimals > 0 ? Number(value)
 // 探す字をそろえる(ひらがな・カタカナ・全角・大文字の違いを無くす)
 const rbtoPlain = (text) => String(text || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s・｜|()（）「」、。]/g, '');
 
+// 説明(「?」・項目の下の一言・選んだ物の一言)は、前の画面と同じ文(29-rhythm-screens.jsx・13-bgm-and-rhythm-settings.jsx)を使う。
+// その中に出てくる前の名前を、この画面の名前に替えて出す(前の画面の文は変えない)。上から順に当てるので、長い物を先に書く。
+// 説明に前の名前を書き足したら、ここにも足す(tools/ui/rhythm-options-refresh-check.js の④-3 が見張る)
+const RBTO_LOW = '「光と動きの量」が「最小」のとき', RBTO_LITE = '「1番軽くする」が入のとき';
+const RBTO_WORDS = Object.freeze([
+  ['演出量が「最小」のときと軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`], ['演出量「最小」と軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`],
+  ['軽量モードと演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`], ['「軽量モード」と演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`],
+  ['演出量「最小」や軽量モードでも', `${RBTO_LOW}や、${RBTO_LITE}も`], ['軽量モードや演出の自動調整でも', `${RBTO_LITE}や、演出を自動で減らしたときも`],
+  ['演出量「最小」では', `${RBTO_LOW}は`], ['軽量モードのときは', `${RBTO_LITE}は`], ['軽量モードでは', `${RBTO_LITE}は`], ['軽量モードでも', `${RBTO_LITE}も`],
+  ['演出量「標準」でも', '「光と動きの量」が「標準」でも'], ['演出量「最小」', '「光と動きの量」の「最小」'],
+  ['専用の「両サイドのマスモン｜動き」で決めます', '「マスモン」の「動き」で決めます'],
+  ['ライブ背景に敷く', '背景に敷く'], ['ライブ背景の明るさ', '背景の明るさ'], ['ライブ背景も GPU', '背景も GPU'], ['ライブ背景「ライブ」を', '背景の派手さ「ライブ」を'],
+  ['道の演出・ノーツの動き', '道が曲に合わせて動く・ノーツの動き'], ['判定の演出・コンボの節目', '判定の光・100コンボの光の輪'],
+  ['変えた描画方式は', '変えた描き方は'], ['描画方式が「WebGL」', '「描き方」が「WebGL」'], ['描画方式に合わせる', '道の形に合わせる'],
+  ['FAST/SLOW表示をOFFにしているときは', '「早い・遅いを出す」を切っているときは'],
+  ['画質を「自動」に', '「絵の細かさ」を「自動」に'], ['先に画質を下げ', '先に絵の細かさを下げ'], ['下げた画質は', '下げた細かさは'],
+  ['能力が出たら絵が差し込まれる', '能力が出たら名前が足もとに出る'], ['フルコンボ中はコンボの上に出す', 'フルコンボ中はコンボのそばに出す'],
+  ['既定は「OFF」です', '最初は切です'], ['既定は「ON」です', '最初は入です'], ['既定はOFFです', '最初は切です'], ['既定はONです', '最初は入です'],
+  ['「OFF」にすると、', '切ると、'], ['ときは OFF にしてください', 'ときは切ってください'], ['ときは OFF のままにしてください', 'ときは切ったままにしてください'],
+  ['ONのときは、', '入れると、'], ['ONにすると、', '入れると、'],
+  ['「演出量」', '「光と動きの量」'], ['「軽量モード」', '「1番軽くする」'], ['「道の演出」', '「道が曲に合わせて動く」'], ['「押したときの光」', '「押した時の光」'],
+  ['演出量', '「光と動きの量」'], ['軽量モード', '「1番軽くする」'], ['ライブ背景', '「背景の派手さ」'], ['タップ音量', '「叩く音」'], ['視点演出', '「カメラの動き」'],
+]);
+const rbtoWords = (text) => (typeof text === 'string' ? RBTO_WORDS.reduce((t, [from, to]) => t.split(from).join(to), text) : text);
+
 // 押すと1回、押し続けると速く変わるボタン。0.35秒で続けて変わり始め、1秒あまりで大きい刻みになる
 const RbtoHold = ({ label, disabled, onStep, children, ...rest }) => {
   const timer = useRef(null), step = useRef(onStep); step.current = onStep;
@@ -185,7 +210,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
     const lamp = !fx && keys.length === 1 && keys[0].kind === 'onoff' ? keys[0].key : '';
     const value = fx ? (fx.options.find(([v]) => v === fxNow) || ['', ''])[1] : keys.length ? labelOf(keys[0]) : '';
     const changed = fx ? fxNow !== 'AUTO' : keys.some((k) => k.kind !== 'hell' && JSON.stringify(draft[k.key]) !== JSON.stringify(defaults[k.key]));
-    return { id, name, old: fx ? fx.label : id, row, lamp, value, changed, hint: RHYTHM_OPTION_HINTS[id] || '' };
+    return { id, name, old: fx ? fx.label : id, row, lamp, value, changed, hint: rbtoWords(RHYTHM_OPTION_HINTS[id] || '') };
   };
   const shelves = needRows ? [...RBTO_SHELVES.map((x) => ({ ...x, rows: x.items.map(([id, name]) => rowInfo(id, name)).filter(Boolean) })),
     { id: 'other', name: 'そのほか', rows: raw.filter((row) => !taken.has(idOf(row))).map((row) => rowInfo(idOf(row), idOf(row))) }].filter((x) => x.rows.length) : [];
@@ -208,7 +233,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
 
   const drawRow = (r) => {
     const open = openRow === r.id, help = helpRow === r.id, long = r.row.description, where = r.shelf ? <i className="rbto-where">{r.shelf}</i> : null; // 探した時だけ、どの棚の物かを添える
-    const helpText = help && long ? <div className="rbto-help" style={JA_WRAP_STYLE}>{typeof long === 'string' ? jaWrap(long) : long}</div> : null;
+    const helpText = help && long ? <div className="rbto-help" style={JA_WRAP_STYLE}>{typeof long === 'string' ? jaWrap(rbtoWords(long)) : long}</div> : null;
     const helpChip = long ? <button type="button" className="rbto-q" aria-expanded={help} aria-label={`${r.name}の説明`} onClick={() => setHelpRow(help ? '' : r.id)}>{help ? '閉じる' : '?'}</button> : null;
     if (r.lamp) return <li key={r.id} data-rbto-row={r.id} data-kind="lamp" data-changed={r.changed ? '1' : undefined}>
       <div className="rbto-line"><button type="button" role="switch" aria-checked={draft[r.lamp] === true} data-rhythm-option-onoff={r.lamp} className="rbto-name" onClick={() => change(r.lamp, draft[r.lamp] !== true)}><span>{where}<b>{jaWrap(r.name)}</b>{r.hint && <small>{jaWrap(r.hint)}</small>}</span><i className="rbto-lamp" aria-hidden="true"/></button>{helpChip}</div>{r.row.extra}{helpText}</li>;
