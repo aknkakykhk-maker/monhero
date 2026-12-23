@@ -27,7 +27,7 @@ def build(bout):
     for i, d in enumerate(('mo2/garden-mua10', 'mo/garden-kyuko', 'mo2/garden-mua16')): shot(v(21, 2 + i * 4 - (i > 1) * 1), d, .4, tr=('zoomin', 'dissolve', 'dissolve')[i], trd=.35, **FW)
     text(v(21, 2) + .15, 10 * BEAT - .2, 'garden', 66, 'open')
     # 助手: まず「選べる」を見せる(前からいる みゅあ・あつ・きき → 新しい3人) → 1人ずつの特別な力
-    shot(v(24), 'mo2/tour', .2, tr='up', bg='wood', cut=(0, 190, 1080, 1110), cw=1040, cy=560); text(v(24) + .1, 8 * BEAT - .12, 'sel', 190, 'wipe'); text(v(24, 8) + .03, 7 * BEAT - .06, 'new3', 230, 'stamp')
+    shot(v(24), 'ms/tour', .2, tr='up', bg='wood', cut=(0, 195, 1080, 1385), cw=1040, cy=560); text(v(24) + .1, 8 * BEAT - .12, 'sel', 190, 'wipe'); text(v(24, 8) + .03, 7 * BEAT - .06, 'new3', 230, 'stamp')
     for i, (who, st) in enumerate((('sorashido', 2.35), ('kyuko', 2.75), ('erubin', 1.7))):
         a = v(24, 15 + i * 9); shot(a, f'mo/aid-{who}', st, tr=('slash', 'left', 'down')[i], **FW); text(a + .08, 9 * BEAT - .12, f'p{i + 1}', 20, ('open', 'side', 'rise')[i])
     shot(v(34, 2), 'mo2/fuse', .3, tr='flash', trd=.35); text(v(34, 2) + .5, 3.2, 'fuse', 1450, 'rise')
@@ -49,7 +49,7 @@ def build(bout):
     # 61–75.5 染色・神殿・助手の部屋・カード
     # 染色: 3体を「元の色 → 染めた色」の1回ずつ。筋が通り抜けて色が替わる所を大きく、最後の3拍は引いて、使った色が並ぶ札まで見せる
     for i, k in enumerate(('pandora', 'undine', 'eiki')):
-        shot(v(59, i * 8), 'dp/' + k, .36, tr=('up', 'slash', 'slashr')[i], trd=.22, zoom=(1.42, 1.48), c=(.5, .39)); shot(v(59, i * 8 + 5), 'dp/' + k, .36 + 5 * BEAT, zoom=(1.1, 1.1), c=(.5, .455), punch=.12)
+        shot(v(59, i * 8), 'dp/' + k, .36, tr=('up', 'slash', 'slashr')[i], trd=.22, zoom=(1.42, 1.48), c=(.5, .39)); shot(v(59, i * 8 + 5), 'dp/' + k, .36 + 5 * BEAT, zoom=(1.09, 1.09), c=(.5, .455), punch=.12)
     text(v(59) + .2, 6 * BAR - .3, 'dye', 60, 'wipe')
     shot(v(65), 'ex/soul', 1.12, tr='flash', trd=.4); text(v(65) + .4, 2.9, 'temple', 1500, 'fade')
     for i, (at, d) in enumerate(((0, 'sorashido'), (3, 'dra'), (6, 'mua'))): shot(v(69, at), 'rm/' + d, .4, tr=('down', 'left', 'dissolve')[i], **F)
