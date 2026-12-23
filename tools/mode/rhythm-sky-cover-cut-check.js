@@ -12,7 +12,7 @@
 //   ・乱数(種は固定)で作った場面を、切る形と切らない形の2枚の板に同じ順で描き、全部の画素を比べる
 //     (絵の貼り付け・傾けた絵・1色の形・グラデーション・太い線・細い線・足し算の光・GPU の板)
 //   ・切った形で塗る広さが、面の全部より減っているか(効いていなければ意味が無い)
-//   ・真っすぐに並んだ点の太い線は、途中の円を省いても、少しだけ曲げた(省かない)線と同じ絵か
+//   ・真っすぐに並んだ点の太い線は、途中の点を省いても、少しだけ曲げた(省かない)線と同じ絵か。途中の点の数で三角形が増えないか
 // Playwright が無い環境では SKIP。
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -72,9 +72,9 @@ const inPage = () => {
   let bad = 0, worst = 0, ink = 0; const N = 60;
   for (let i = 0; i < N; i++) { const s = scene(), a = paint(A, s), b = paint(B, s), d = compare(a, b); if (d.n) bad++; worst = Math.max(worst, d.max); for (let k = 3; k < a.length; k += 400) if (a[k]) { ink++; break; } }
   // 真っすぐな太い線: 途中の円を省く線と、省かれない程度に曲げた線(0.02画素)を比べる
-  const line = (b, wobble) => { const { g } = b; g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.prepareSkyCover(false); g.clearRect(0, 0, W, H); const gr = g.createLinearGradient(0, 700, 0, 200); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.5, 'rgba(52,211,153,.35)'); gr.addColorStop(1, 'rgba(52,211,153,0)'); g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 80; g.beginPath(); for (let i = 0; i <= 17; i++) { const y = 700 - i * 30, x = 160 + i * 3 + (i % 2 ? wobble : 0); if (i) g.lineTo(x, y); else g.moveTo(x, y); } let verts = 0; const da = b.gl.drawArrays; b.gl.drawArrays = (m, f, n) => { verts += n; da(m, f, n); }; g.stroke(); g.flushPending(); b.gl.drawArrays = da; const px = new Uint8Array(W * D * H * D * 4); b.gl.readPixels(0, 0, W * D, H * D, b.gl.RGBA, b.gl.UNSIGNED_BYTE, px); return { px, verts }; };
-  const straight = line(A, 0), bent = line(B, .02), ld = compare(straight.px, bent.px); let big = 0; for (let i = 0; i < straight.px.length; i++) if (Math.abs(straight.px[i] - bent.px[i]) > 24) big++;
-  return { N, bad, worst, ink, area, line: { n: ld.n, max: ld.max, big, a: straight.verts, b: bent.verts } };
+  const line = (b, wobble, steps = 17) => { const { g } = b; g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.prepareSkyCover(false); g.clearRect(0, 0, W, H); const gr = g.createLinearGradient(0, 700, 0, 200); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.5, 'rgba(52,211,153,.35)'); gr.addColorStop(1, 'rgba(52,211,153,0)'); g.strokeStyle = gr; g.lineCap = 'round'; g.lineWidth = 80; g.beginPath(); for (let i = 0; i <= steps; i++) { const y = 700 - i * 510 / steps, x = 160 + i * 51 / steps + (i % 2 ? wobble : 0); if (i) g.lineTo(x, y); else g.moveTo(x, y); } let verts = 0; const da = b.gl.drawArrays; b.gl.drawArrays = (m, f, n) => { verts += n; da(m, f, n); }; g.stroke(); g.flushPending(); b.gl.drawArrays = da; const px = new Uint8Array(W * D * H * D * 4); b.gl.readPixels(0, 0, W * D, H * D, b.gl.RGBA, b.gl.UNSIGNED_BYTE, px); return { px, verts }; };
+  const straight = line(A, 0), two = line(A, 0, 1), bent = line(B, .02), ld = compare(straight.px, bent.px); let big = 0; for (let i = 0; i < straight.px.length; i++) if (Math.abs(straight.px[i] - bent.px[i]) > 24) big++;
+  return { N, bad, worst, ink, area, line: { n: ld.n, max: ld.max, big, a: straight.verts, two: two.verts, b: bent.verts } };
 };
 
 (async () => {
@@ -88,7 +88,7 @@ const inPage = () => {
     check(`空中の面を切って塗っても、面の全部を塗ったときと同じ絵(乱数の場面 ${r.N}枚)`, r.bad === 0 && r.ink > r.N * .8, `違った場面 ${r.bad}・いちばん大きい差 ${r.worst}/255`);
     check('切った形のほうが、面に塗る広さが少ない', r.area.a < r.area.b * .75, `面の全部の ${(r.area.a / r.area.b * 100).toFixed(0)}%`);
     check('真っすぐな太い線は、途中の円を省いても同じ絵(ふちの丸めを除く)', r.line.big <= 40, `差 ${r.line.n / 4 | 0}画素・大きい差(24超)${r.line.big}`);
-    check('真っすぐな太い線で、途中の円を省いている', r.line.a < r.line.b * .4, `三角形の点 ${r.line.b} → ${r.line.a}`);
+    check('真っすぐな太い線は、途中に点がいくつあっても、両はしの2点だけの線と同じ数の三角形で描く', r.line.a === r.line.two && r.line.two > 0 && r.line.a < r.line.b, `三角形の点: 途中の点16個 ${r.line.a} / 2点だけ ${r.line.two} / 少し曲げた線 ${r.line.b}`);
   } finally { await browser.close(); }
   console.log(failed ? `✗ ${failed}件` : '✓ 空中の面の切り取りと太い線: OK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('✗ 検査を回せなかった:', e && e.message || e); process.exit(1); });
