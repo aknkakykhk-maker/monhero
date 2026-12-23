@@ -180,20 +180,22 @@ function MsxBoutSwitch({ kind, on, label, now, aria, onClick }) { return <button
 
 // 試合の画面の並べ方。縦 = 場 → 相手の技 → 自分の技 → 操作 → 道具 / 横の低い画面 = 左に場・右に下の段
 //   受け口は MsaMatchView と同じ(head・why は場の上に重ねない: 大会名は始まりの幕と実況に出る)。場は残った高さを全部使う
-function MsxBoutView({ mode, attrs, foe, stage, say, mine, controls, tools, overlay }) {
-  const ref = useRef(null);
+function MsxBoutView({ mode, attrs, foe, stage, say, mine, controls, tools, overlay, ended = false }) {
+  const ref = useRef(null); const desk = useRef(null);
   useEffect(() => { if (ref.current) msaFitTechNames(ref.current); });
   const rows = (Array.isArray(tools) ? tools : [tools]).filter(Boolean);
+  // 決着のあとも、下の段は最後の形のまま暗くして残す(消すと場の大きさが急に変わり、とどめの見せ場が跳ねる)
+  if (!ended || !desk.current) desk.current = <>
+    {foe && foe.list && foe.list.length ? <MsxBoutFoeRow row={foe}/> : null}
+    {mine && mine.list && mine.list.length ? <MsxBoutCards row={mine}/> : null}
+    {controls}
+    {rows.map((r, i) => <div key={i} className="mbv-tools" data-msa-tools={i + 1}>{r}</div>)}
+  </>;
   return (
     <div ref={ref} className="mbv" data-msa-mv data-msa-mode={mode} {...(attrs || {})}>
       <style>{MSA_CSS}{MSA_SHOW_CSS}{MSX_BOUT_CSS}</style>
       <div className="mbv-main" data-msa-main><div className="mbv-box" data-msa-stagebox>{stage}</div>{say != null ? <div className="mbv-say" data-msa-say><span>{say}</span></div> : null}</div>
-      <div className="mbv-desk" data-msa-side>
-        {foe && foe.list && foe.list.length ? <MsxBoutFoeRow row={foe}/> : null}
-        {mine && mine.list && mine.list.length ? <MsxBoutCards row={mine}/> : null}
-        {controls}
-        {rows.map((r, i) => <div key={i} className="mbv-tools" data-msa-tools={i + 1}>{r}</div>)}
-      </div>
+      <div className={`mbv-desk${ended ? ' done' : ''}`} data-msa-side inert={ended ? '' : undefined}>{desk.current}</div>
       {overlay}
     </div>
   );
@@ -230,6 +232,8 @@ const MSX_BOUT_CSS = `
 .mbv-desk{flex:none;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#1c120b ${msxBoutKit('desk')} 50% 100%/cover}
 .mbv-desk button{font:inherit;color:inherit;margin:0;padding:0;background:none;border:0;min-width:0;cursor:pointer}.mbv-desk button:disabled{cursor:default}
 .mbv-desk .no{font-size:12px;opacity:.8}
+.mbv-desk.done{filter:brightness(.55) saturate(.7);pointer-events:none}
+.mbv .msa-intro{background:linear-gradient(#2b1708d9,#2b170859 45%,#2b1708b3)}.mbv .msa-stage:has(.msa-intro) .msa-f,.mbv-main:has(.msa-intro) .mbv-say{opacity:0}.mbv .msa-intro .ttl{color:#ffe169;text-shadow:0 3px 0 #7a2506,0 0 4px #2b1708}
 .mbv-foe{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:5px;align-items:center}.mbv-foe .h{font-size:11px;line-height:1.2;color:#ffd9a0}
 .mbv-foe button{height:44px;padding:0 2px;border-radius:8px;background:#1a0f08d9;border:1.5px solid #c9963f55;color:#e6d3bb;font-size:12px;line-height:1.25;overflow:hidden}.mbv-foe button>span{display:block}.mbv-foe button b{margin-right:3px;color:#ffb27a}.mbv .mbv-foe .msa-tn{display:block;font-size:12px;line-height:1.1;overflow:hidden}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk){white-space:nowrap}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk) wbr{display:none}
 .mbv-foe button.now{background:linear-gradient(#8f2a18,#5a140c);border-color:#ff8a5c;color:#fff}.mbv-foe button.now b{color:#ffe169}.mbv-foe[data-msa-danger="3"] button.now{box-shadow:0 0 0 2px #ffe169}
@@ -255,8 +259,8 @@ const MSX_BOUT_CSS = `
 @media (max-width:359.98px){.mbv-hud .nm{font-size:13px;padding:0 3px 0 6px}.mbv-hud.B .nm{padding:0 6px 0 3px}.mbv-desk .mbv-tools{gap:3px}.mbv-desk .mbv-tools button:is(.w2,.sw){flex-grow:1.4}.mbv-hud{padding-left:34px}.mbv-hud.B{padding-right:34px}.mbv-hud .fc{width:42px;height:42px;top:9px}.mbv-cards .s{font-size:11px;gap:2px;letter-spacing:-.06em}.mbv-cards .s .ht b{font-size:15px}.mbv-desk .mbv-tools button{font-size:12px;border-width:6px}.mbv-desk .mbv-ops button{font-size:14px;border-width:7px}.mbv-desk .mbv-ops button.lg{font-size:12px}}
 @media (orientation:portrait) and (max-height:620px){.mbv-desk .mbv-cards button{height:54px;border-width:8px}.mbv-desk .mbv-ops button{height:46px}.mbv-cards{gap:13px 6px}.mbv-foe button{height:40px}}
 @media (orientation:landscape) and (max-height:560px){
-.mbv{flex-direction:row}.mbv-main{flex:1 1 0;min-height:0}.mbv-desk{flex:0 0 clamp(270px,40.5vw,400px);display:flex;flex-direction:column;justify-content:space-evenly;padding:6px calc(8px + env(safe-area-inset-right,0px)) 6px 8px;overflow:hidden auto}
+.mbv .msa-end{padding-top:62px}.mbv .msa-end b{font-size:48px}.mbv .msa-end .msa-endgo{bottom:46px}.mbv{flex-direction:row}.mbv-main{flex:1 1 0;min-height:0}.mbv-desk{flex:0 0 clamp(270px,40.5vw,400px);display:flex;flex-direction:column;justify-content:space-evenly;padding:6px calc(8px + env(safe-area-inset-right,0px)) 6px 8px;overflow:hidden auto}
 .mbv-foe .h{display:none}.mbv-foe{grid-template-columns:repeat(4,minmax(0,1fr))}.mbv-bar{display:contents}.mbv-ops,.mbv-tools{margin-top:0}.mbv-cards{margin-top:18px}.mbv-say{font-size:13px;bottom:5px}.mbv-hud.A{left:calc(8px + env(safe-area-inset-left,0px))}
 .mbv-cards .s{font-size:11px;gap:2px;letter-spacing:-.05em}.mbv-cards .s .ht b{font-size:16px}}
-@media (orientation:landscape) and (max-height:350px){.mbv-desk{flex-basis:50vw}.mbv-cards .s .ht i{display:none}.mbv-tools{gap:3px}.mbv-desk .mbv-tools button:is(.w2,.sw){flex-grow:1.3}.mbv-desk .mbv-cards button{height:50px;border-width:7px}.mbv-cards .msa-tn{font-size:14px;line-height:17px}.mbv-cards .s{line-height:18px}.mbv-foe button{height:38px;line-height:1.15}.mbv-desk .mbv-ops button{height:42px;font-size:12px;border-width:6px}.mbv-ops small{font-size:10.5px}.mbv-desk .mbv-tools button{height:40px;font-size:12px;border-width:6px}.mbv-round{transform:scale(.85);transform-origin:50% 0}.mbv-hud .nm{font-size:12px}.mbv-plate b{font-size:15px}}
+@media (orientation:landscape) and (max-height:350px){.mbv-desk{flex-basis:50vw}.mbv-cards .s .ht i{display:none}.mbv-tools{gap:3px}.mbv-desk .mbv-tools button:is(.w2,.sw){flex-grow:1.3}.mbv-desk .mbv-cards button{height:50px;border-width:7px}.mbv-cards .msa-tn{font-size:14px;line-height:17px}.mbv-cards .s{line-height:18px}.mbv-foe button{height:38px;line-height:1.15}.mbv-desk .mbv-ops button{height:42px;font-size:12px;border-width:6px}.mbv-ops small{font-size:10.5px}.mbv-desk .mbv-tools button{height:40px;font-size:12px;border-width:6px}.mbv-round{transform:scale(.85);transform-origin:50% 0}.mbv-hud .nm,.mbv-hud.B .nm{font-size:12px;padding:0 1px;letter-spacing:-.05em}.mbv-hud{padding-left:34px}.mbv-hud.B{padding:0 34px 0 0}.mbv-hud .fc{width:42px;height:42px;top:9px}.mbv-desk .mbv-tools button small{font-size:10px;letter-spacing:-.12em;margin:1px -6px 0}.mbv-plate b{font-size:15px}}
 `;
