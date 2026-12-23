@@ -71,7 +71,7 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
     return out; });
   if (argv.includes('--weight')) {
     // 開き直さずに、同じ画面で VS を出し直す(1回目は絵の読み込みが入るので数えない)。測る順は毎回入れ替える
-    const RUNS = Number(opt('--runs', 10)), TRY = opt('--try', '').split('@@').filter(Boolean);
+    const RUNS = Number(opt('--runs', 10)), MARKS = [120, 500, 1000, 1400, 1850, 2300], TRY = opt('--try', '').split('@@').filter(Boolean);
     const ready = async (size, kind, off, css) => {
       const page = await open(size, off); if (css) await page.addStyleTag({ content: css }); const cdp = await page.context().newCDPSession(page); let layers = []; cdp.on('LayerTree.layerTreeDidChange', (e) => { if (e.layers) layers = e.layers; });
       await page.evaluate(() => { [...document.body.children].forEach((e) => { if (!/^(SCRIPT|STYLE)$/.test(e.tagName)) e.style.display = 'none'; }); }); // 裏のタイトルの動きを数えない(ゲームの中では、VS の裏に別の画面は無い)
@@ -79,6 +79,7 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
       await cdp.send('Performance.enable'); return { page, cdp, layers: () => layers };
     };
     const once = async ({ page, cdp, layers }, kind) => {
+      await page.evaluate(() => { window.__vsRoot.unmount(); document.getElementById('__vs')?.remove(); }); await page.waitForTimeout(400);
       const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
       await page.evaluate(async () => { if (homeRefreshOn()) document.documentElement.setAttribute('data-mh-card', ''); void document.body.offsetHeight; await new Promise((r) => setTimeout(r, 300)); }); // カードの画面の印は、ゲームでは VS より前に付いている
       await cdp.send('HeapProfiler.collectGarbage'); const a = await m();
@@ -90,9 +91,17 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
     const med = (v) => { const s = v.slice().sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
     const LABEL = { off: '本番', on: '新しい' }; const keys = ['off', 'on', ...TRY.map((_, i) => `try${i}`)]; TRY.forEach((_, i) => { LABEL[`try${i}`] = `試し${i + 1}`; });
     for (const size of opt('--sizes', 'tate,yoko').split(',')) {
-      const all = {}, pages = {}; for (const k of keys) { all[k] = []; pages[k] = await ready(size, 'mua', k === 'off', /^try/.test(k) ? TRY[Number(k.slice(3))] : ''); }
-      for (let i = 0; i < RUNS; i++) for (const k of (i % 2 ? [...keys].reverse() : keys)) all[k].push(await once(pages[k], 'mua'));
-      for (const n of Object.keys(all.on[0])) console.log(`${size} ${n}: ${keys.map((k) => { const v = all[k].map((r) => r[n]); return `${LABEL[k]} ${med(v).toFixed(1)}(${Math.min(...v).toFixed(1)}〜${Math.max(...v).toFixed(1)})`; }).join(' → ')}`);
+      const all = {}, pages = {}, cpu = {}; for (const k of keys) { all[k] = []; cpu[k] = []; pages[k] = await ready(size, 'mua', k === 'off', /^try/.test(k) ? TRY[Number(k.slice(3))] : ''); }
+      // 本体の時間: 出し直すだけを交互に RUNS 回。掃除(GC)と層の数え取りは揺れの元なので、ここには混ぜない
+      for (let i = 0; i < RUNS; i++) for (const k of (i % 2 ? [...keys].reverse() : keys)) {
+        const { page, cdp } = pages[k]; const task = async () => (await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === 'TaskDuration').value * 1000;
+        await page.evaluate(() => { window.__vsRoot.unmount(); document.getElementById('__vs')?.remove(); if (homeRefreshOn()) document.documentElement.setAttribute('data-mh-card', ''); void document.body.offsetHeight; }); await page.waitForTimeout(40);
+        let a = await task(); const t0 = Date.now(), row = []; await mount(page, 'mua', FOE.mua); for (const t of MARKS) { await page.waitForTimeout(Math.max(0, t - (Date.now() - t0))); const b = await task(); row.push(b - a); a = b; } cpu[k].push([row.reduce((x, y) => x + y, 0), ...row]);
+      }
+      console.log(`${size} 本体の時間 ms(${RUNS}回の中央値。合計 / ${MARKS.map((t, i) => `${i ? MARKS[i - 1] : 0}〜${t}ms`).join(' / ')})`);
+      for (const k of keys) { const c = cpu[k], tot = c.map((r) => r[0]); console.log(`   ${LABEL[k]}: ${c[0].map((_, n) => med(c.map((r) => r[n])).toFixed(1)).join(' / ')}  (合計の幅 ${Math.min(...tot).toFixed(1)}〜${Math.max(...tot).toFixed(1)})`); }
+      for (let i = 0; i < 2; i++) for (const k of keys) all[k].push(await once(pages[k], 'mua')); // 絵・層・コマは回数で変わらないので2回だけ
+      for (const n of ['JS の増え MB', '絵 MB', '層', '33msを超えたコマ']) console.log(`${size} ${n}: ${keys.map((k) => `${LABEL[k]} ${med(all[k].map((r) => r[n])).toFixed(1)}`).join(' → ')}`);
       if (argv.includes('--events')) for (const k of keys) { // 何にかかったか(表示のしごとの名前ごとの合計)と、0.1秒ごとの山。同じ条件の1回ぶん
         await browser.startTracing(pages[k].page, { categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink.animations', 'toplevel'] }); await once(pages[k], 'mua'); const raw = await browser.stopTracing(); fs.writeFileSync(path.join(OUT, `trace-${size}-${k}.json`), raw); const ev = JSON.parse(raw.toString()).traceEvents;
         const mains = new Set(ev.filter((e) => e.name === 'thread_name' && e.args.name === 'CrRendererMain').map((e) => `${e.pid}/${e.tid}`)); const load = {}; ev.forEach((e) => { const id = `${e.pid}/${e.tid}`; if (e.ph === 'X' && mains.has(id)) load[id] = (load[id] || 0) + 1; });

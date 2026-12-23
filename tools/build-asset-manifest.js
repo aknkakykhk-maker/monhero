@@ -95,8 +95,8 @@ function coreFiles() {
 // 刷新したホームの絵は、公開の印(HOME_REFRESH_PUBLIC_RELEASE)を入れるまで一覧に載せない(見えない絵を遊ぶ人に落とさせない・2026-12-22)
 const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '21-home-refresh-nav.jsx'), 'utf8'));
 // 新しい見た目だけで使う絵と音(置き場の名前で見分ける)。印を入れるまでは、絵も音も一覧に載せない(2026-12-23 ミハリ2の指摘)。
-// 音の頭文字: lf=助手ライフ / pk=カードのパック / rt=神殿の儀式と強化 / rw=もらう演出
-const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s(?:-[2-4])?)?\.mp3$)/;
+// 音の頭文字: lf=助手ライフ / pk=カードのパック / rt=神殿の儀式と強化 / rw=もらう演出 / cb=カードの対戦 / bt2=カードの技の属性。images/card-tactics/ は戦術カードのアイコン
+const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room|card-tactics)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw|cb|bt2)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s(?:-[2-4])?)?\.mp3$)/;
 // ただし、常設の事件簿(79-casebook.jsx)は印に関係なく今のホームにも出る。その看板の絵は、印が切の間も載せる(外すと電波の無い所で看板の絵が出ない・ミハリ2の指摘)
 const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '79-casebook.jsx'), 'utf8').match(/images\/home-refresh\/[\w/-]+\.webp/g) || []);
 
@@ -116,7 +116,7 @@ function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
     const isBeat = (r.startsWith('rhythm-charts/') || beat.set.has(r) || r.startsWith('images/song-art/') || r.startsWith('images/song-art-thumbs/') || r.startsWith('images/rhythm-look/')) || /^audio\/voice-(result2|fx)-/.test(r); // 結果の声(30-rhythm-result-voice.jsx)もモンヒロビートの組へ
-    const isCard = r.startsWith('images/card-battle/');
+    const isCard = r.startsWith('images/card-battle/') || r.startsWith('images/card-tactics/') || /^audio\/se-(?:cb|bt2|pk)-/.test(r); // カードの組だけを落とした人にも、対戦とパックの新しい絵と音がそろうように
     files[r] = { v: hashOf(full), size: fs.statSync(full).size, pack: isCard ? 'card' : isBeat ? 'beat' : 'battle' };
   }
   const packs = { beat: { bytes: 0, count: 0 }, battle: { bytes: 0, count: 0 }, card: { bytes: 0, count: 0 }, all: { bytes: 0, count: 0 }, core: { bytes: 0, count: 0 } };
