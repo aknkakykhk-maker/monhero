@@ -20927,9 +20927,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
           : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
               openId={changelogOpenId} onOpen={setChangelogOpenId} onEventSeen={markChangelogEventSeen} onZoom={setChangelogZoomImage}
-              onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/>
-            {changelogScrolled&&<div style={{position:'sticky',bottom:8,height:0,display:'flex',justifyContent:'flex-end',pointerEvents:'none'}}><button type="button" className="mh-dialog-close" data-changelog-to-top style={{pointerEvents:'auto',transform:'translateY(-100%)',minHeight:44,minWidth:0,width:'auto',margin:0,padding:'0 14px',fontSize:13}}
-              onClick={()=>{try{changelogListRef.current.scrollTo({top:0,behavior:'smooth'});}catch{}}}>↑ 上へ</button></div>}</>
+              onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{
             // 同じ日の同じ話題を1行にまとめる(2026-09-13・ユーザー指摘
             // 「同じような内容は同じとこにまとめて詳細で詳しく出るようにして /
@@ -21084,7 +21082,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           style={{position:'fixed',inset:0,zIndex:100001,background:'#000000e6',display:'flex',alignItems:'center',justifyContent:'center',padding:'calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))'}}>
           <img src={changelogZoomImage} alt="" style={{maxWidth:'100%',maxHeight:'100%',objectFit:'contain',borderRadius:12}}/>
         </div>}
-        <button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>
+        {homeRefreshOn()
+          ? <div className="mhn-foot"><button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>
+              {changelogScrolled&&<button type="button" className="mh-dialog-close mhn-up" data-changelog-to-top onClick={()=>{try{changelogListRef.current.scrollTo({top:0,behavior:'smooth'});}catch{}}}>↑ 上へ</button>}</div>
+          : <button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>}
         {homeRefreshNotices && !changelogZoomImage && !changelogOpenId && onHomeRefreshNavigate && <HomeRefreshNav className="mh-notice-shared-nav"
           onNavigate={(id)=>{closeChangelog();void onHomeRefreshNavigate(id);}}/>}
       </div>
