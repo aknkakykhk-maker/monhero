@@ -7187,6 +7187,8 @@ function MonsterHeroGame() {
     }
     // ★鳴らさないと決めた画面はここで終わり。下まで落ちて null になるのと結果は同じだが、
     //   「決め忘れて無音」と「決めたうえで無音」をコードの上で見分けられるようにしておく
+    // 円盤石の扉ではタイトル画面を挟まないので、はじめての人は助手を選ぶ画面でタイトルの曲を聴く(挟まないと、名前を決めるまで無音になる)
+    if (state === 'ASSISTANT_SELECT' && bootDoorOn()) return bgmArrangement.title;
     if (BGM_SILENT_STATES.includes(state)) return null;
     // MFバトルカードは画面の部品が曲を決める(対戦は相手の助手の曲。それ以外はHOMEの曲を続ける)
     if (state === 'CARD_TOP' || state === 'CARD_BATTLE') return cardBgm || homeBgm;
@@ -7438,7 +7440,7 @@ function MonsterHeroGame() {
       });
       say('タイトルBGMを準備中');
       // 円盤石の扉はタイトルの曲を流さずに HOME へ進むので、先に取るのは HOME の曲
-      const firstBgm = bootDoorOn() ? ((k) => (k && !String(k).startsWith('__') ? k : bgmArrangement.title))(bgmKeyForState(onboarded ? 'HOME' : 'PROFILE', 0, null, false, false)) : bgmArrangement.title;
+      const firstBgm = bootDoorOn() ? ((k) => (k && !String(k).startsWith('__') ? k : bgmArrangement.title))(bgmKeyForState(onboarded ? 'HOME' : assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT', 0, null, false, false)) : bgmArrangement.title;
       if (!await Audio_.prepareBGM(firstBgm, 5000).catch(() => false)) throw new Error('title BGM unavailable');
       bootLoadDone('audio/bgm-title-theme.mp3');
       await Audio_.prepareSE(5000).catch(() => false);

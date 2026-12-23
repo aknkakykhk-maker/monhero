@@ -1,3 +1,4 @@
+const { waitTitle } = require('./pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 起動時の事前ロード画面と、画面遷移でBGMが重ならないことを確認する。
 //
@@ -107,12 +108,16 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   const titleSrc = await expectedSrc('title');
   const afterTap = await state();
   const playing = afterTap.filter((a) => !a.paused);
-  check('タップ直後にタイトルBGMが鳴る',
-    playing.length === 1 && (!titleSrc || playing[0].src === titleSrc),
+  // 円盤石の扉(21-boot-door.jsx)の形では、1回押すとタイトル画面を挟まずゲームに入る。鳴るのもタイトルでなく、着いた画面の曲
+  const door = await page.evaluate(() => window.__mhBootDoor === true);
+  const isFirstTune = (list) => list.length === 1 && (door || (!titleSrc || list[0].src === titleSrc));
+  check(door ? 'タップ直後に、着いた画面のBGMが鳴る' : 'タップ直後にタイトルBGMが鳴る',
+    isFirstTune(playing),
     `${JSON.stringify(playing)}${titleSrc ? ` / 既定は ${titleSrc}` : ''}`);
   // タイトル画面かどうかは、そこにしか無い表示(PLAYER ID)で見る。
   // ボタンの文言は変わりうるので当てにしない。
-  check('タイトル画面が表示される',
+  if (door) check('扉が開いて、ゲームの最初の画面が出る', await waitTitle(page).catch(() => '') === 'game');
+  else check('タイトル画面が表示される',
     (await page.evaluate(() => (document.body ? document.body.innerText : ''))).includes('PLAYER ID'));
 
   // 画面を素早く行き来しても2曲が重ならないこと
@@ -158,8 +163,8 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   await page.getByRole('button', { name: 'TAP TO START' }).click();
   await page.waitForTimeout(1500);
   const t1 = (await state()).filter((a) => !a.paused);
-  check('タイトルでBGMが鳴っている(ロード後すぐ)',
-    t1.length === 1 && (!titleSrc || t1[0].src === titleSrc),
+  check(door ? '着いた画面でBGMが鳴っている(ロード後すぐ)' : 'タイトルでBGMが鳴っている(ロード後すぐ)',
+    isFirstTune(t1),
     `${JSON.stringify(t1)}${titleSrc ? ` / 既定は ${titleSrc}` : ''}`);
   const profileSrc = await expectedSrc('management');
   if (await canOpen('プロフィール')) {

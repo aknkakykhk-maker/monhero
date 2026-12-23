@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { waitTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // タイトルBGMが「最初のタップだけで」鳴るかを確認する。
 //
@@ -156,6 +157,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
       // 起動画面は押してから動き(約0.76秒)のあとに閉じるので、指を離したときの click は「TAP TO START」自身に届く。
       // これはトップ画面へ届いたのではないので数えない(見たいのは、その下のトップ画面のボタンが押されないこと。2026-12-09 夜の全検査)
       if (btn && btn.classList.contains('mhb-start')) return;
+      // 円盤石の扉の形では、開いている間は扉の写しが全部を覆っていて、指を離した合図はそこで止まる
+      if (e.target && e.target.closest && e.target.closest('[data-boot-door-opening]')) return;
       window.__leaked.push(btn ? (btn.innerText || '').replace(/\s+/g, ' ').slice(0, 20) : '(ボタン以外)');
     });
   });
@@ -165,24 +168,27 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
 
   // タイトルBGMが鳴り出すまで待つ(最大6秒)
   const titleSrc = await expectedSrc('title');
+  // 円盤石の扉(21-boot-door.jsx)の形では、1回押すとタイトル画面を挟まずゲームに入る。鳴るのもタイトルでなく、着いた画面の曲
+  const door = await page.evaluate(() => window.__mhBootDoor === true);
   let titleOk = false;
   for (let i = 0; i < 12; i++) {
     await page.waitForTimeout(500);
     const now = await playing();
-    if (now.length && (!titleSrc || now.some(s => s === titleSrc))) { titleOk = true; break; }
+    if (now.length && (door || (!titleSrc || now.some(s => s === titleSrc)))) { titleOk = true; break; }
   }
   const state = await page.evaluate(() => window.__audio);
   if (process.env.DEBUG_BGM) {
     console.log('  resume() 呼び出し:', JSON.stringify(state.calls));
     console.log('  音の状態:', JSON.stringify(await page.evaluate(() => { try { return window.__mhAudioDebug && window.__mhAudioDebug(); } catch (e) { return null; } })));
   }
-  check('タップだけでタイトルBGMが鳴る(他ページへ移動しなくてよい)', titleOk,
+  check(door ? 'タップだけで、着いた画面のBGMが鳴る' : 'タップだけでタイトルBGMが鳴る(他ページへ移動しなくてよい)', titleOk,
     `${titleSrc ? '既定は ' + titleSrc + ' / ' : ''}効かなかった再開 ${state.rejected}回`);
   // ★タイトル画面かどうかは、そこにしか無い表示(PLAYER ID)で見る。
   //   「Monster Hero」は aria-label と画像のaltにしか無いので innerText には出てこない。
   //   BGMは画面の描き替えより先に鳴り出すので、ここで描き上がりを待つ
-  await page.waitForFunction(() => !!document.querySelector('.mh-title-gate'), { timeout: 20000 }).catch(() => {});
-  check('タイトル画面が表示されている', (await bodyText()).includes('PLAYER ID'));
+  const place = await waitTitle(page, { timeout: 20000 }).catch(() => '');
+  if (door) check('扉が開いて、ゲームの最初の画面が出る', place === 'game');
+  else check('タイトル画面が表示されている', (await bodyText()).includes('PLAYER ID'));
   const leaked = await page.evaluate(() => window.__leaked || []);
   check('起動タップがトップ画面まで届かない(誤ってボタンを押さない)', leaked.length === 0, leaked.join(',') || 'なし');
 
@@ -192,7 +198,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   const homeSrc = await expectedSrc('home');
   // ★このボタンは onClick ではなく onPointerDown で動く(user activation を
   //   逃がさないため)。click() では何も起きないので pointerdown を送る
-  const entered = await page.evaluate(() => {
+  const entered = door || await page.evaluate(() => { // 扉の形では、もう入っている
     const b = document.querySelector('button[aria-label="トップ画面へ進む"]');
     if (!b || b.disabled) return false;
     b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));

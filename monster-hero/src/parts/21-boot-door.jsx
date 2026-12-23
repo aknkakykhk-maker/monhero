@@ -22,7 +22,7 @@ function BootDoorScreen({ ready, pct, label, art, artId, shape, artOn, artInstan
           <button type="button" className={`mhg-plate mhb-start bd-start ${pressed ? 'is-down' : ''}`} aria-disabled={pressed || !!modal} onPointerDown={onStart}>TAP TO START</button>
           <small className="bd-ver">VERSION {BUILD_DATE}{playerId ? `  ID ${playerId}` : ''}</small>
         </> : <>
-          <p className="bd-label" data-boot-label>{label}</p><strong className="bd-pct" data-boot-pct>{pct}%</strong>
+          <p className="bd-label" data-boot-label>{String(label).replace('を', 'を\u200b')}</p><strong className="bd-pct" data-boot-pct>{pct}%</strong>
           <p className="bd-tip"><b>豆知識</b><span data-boot-tip></span></p>
           <small className="bd-ver">VERSION {BUILD_DATE}</small>
         </>}

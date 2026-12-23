@@ -71,6 +71,8 @@ const SIZES = [['縦390', 390, 844], ['縦320', 320, 568], ['横844', 844, 390]]
       await tap(page, /^設定$/); await page.waitForTimeout(500); await tap(page, /^タイトルへ戻る$/); await page.waitForTimeout(500); await tap(page, /^タイトルへ戻る$/, 5);
       const back = await page.locator('.mh-boot-screen.is-door.is-ready').waitFor({ timeout: 10000 }).then(() => true, () => false);
       check('タイトルへ戻ると、扉の画面が出る', back);
+      const tune = await page.waitForFunction(() => Audio_.currentBgmKey() === DEFAULT_BGM_ARRANGEMENT.title, null, { timeout: 8000 }).then(() => true, () => false);
+      check('戻ったあとは、タイトルの曲が鳴る', tune, await page.evaluate(() => [Audio_.currentBgmKey(), DEFAULT_BGM_ARRANGEMENT.title]));
       if (back) { await start(page).click(); await passTitle(page); check('戻ったあとも、1回で入り直せる', await home(page) && await left(page) === 0); }
     }
     check(`${name}: JS のエラーが無い`, !page.errs.length, page.errs); await page.context().close();
@@ -91,7 +93,8 @@ const SIZES = [['縦390', 390, 844], ['縦320', 320, 568], ['横844', 844, 390]]
   };
   const first = async () => {
     const page = await open(390, 844, { fresh: true }); await start(page).click({ timeout: 90000 }); await passTitle(page);
-    check('はじめての人は、助手を選ぶ画面へ進む', await page.getByText('助手を選ぶ').first().waitFor({ timeout: 15000 }).then(() => true, () => false)); await page.context().close();
+    check('はじめての人は、助手を選ぶ画面へ進む', await page.getByText('助手を選ぶ').first().waitFor({ timeout: 15000 }).then(() => true, () => false));
+    check('はじめての人も、助手を選ぶ画面でタイトルの曲が鳴る', await page.waitForFunction(() => Audio_.currentBgmKey() === DEFAULT_BGM_ARRANGEMENT.title, null, { timeout: 8000 }).then(() => true, () => false)); await page.context().close();
   };
   const broken = async ([name, w, h]) => {
     const page = await open(w, h, { broken: true }); const b = page.locator('[data-boot-retry]');

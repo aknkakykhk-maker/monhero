@@ -89,7 +89,7 @@ window.__mhBoot = (function () {
       box.style.setProperty('--p', String(pct / 100));
       if (pct >= 100 && !box.classList.contains('is-full')) box.classList.add('is-full');
       if (num) num.textContent = pct + '%';
-      if (cap) cap.textContent = label;
+      if (cap) cap.textContent = window.__mhBootDoor ? label.replace('を', 'を\u200b') : label;
     }
     for (var i = 0; i < watchers.length; i++) { try { watchers[i](); } catch (e) {} }
   }
@@ -1481,9 +1481,10 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-disc::before { content:""; position:absolute; inset:0; border-radius:50%; background:#0a0d0c; opacity:calc(.3 - var(--p) * .15); transition:opacity .4s; }
   .bd-disc > i { position:absolute; inset:0; border-radius:50%; background:#ffd65c; opacity:0; transition:opacity .4s; -webkit-mask:var(--bd-carve,none) 50% 50%/100% no-repeat; mask:var(--bd-carve,none) 50% 50%/100% no-repeat; }
   .bd-label, .bd-pct { position:absolute; top:28px; margin:0; text-shadow:0 1px 2px #000; }
-  .bd-label { left:10px; width:calc(50% - var(--d) / 2 - 27px); color:#e9dfc4; font-size:11px; font-weight:800; line-height:16px; word-break:auto-phrase; overflow-wrap:anywhere; }
+  /* 見出しは「を」のうしろだけで折る(字の側に折れ目を入れる)。word-break:auto-phrase は、起動の最中に言葉の辞書を読んで遅くなるので使わない(2026-12-23 計測) */
+  .bd-label { left:10px; width:calc(50% - var(--d) / 2 - 27px); color:#e9dfc4; font-size:11px; font-weight:800; line-height:16px; word-break:keep-all; overflow-wrap:anywhere; }
   .bd-pct { right:14px; color:#ffd96a; font-size:28px; line-height:1; font-variant-numeric:tabular-nums; }
-  .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 1px 2px #000; word-break:auto-phrase; }
+  .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 1px 2px #000; }
   .bd-tip b { display:inline-block; margin-right:6px; padding:0 7px; border-radius:6px; background:#e0ad45; color:#1b1206; font-size:11px; text-shadow:none; }
   .bd-ver { position:absolute; left:0; right:0; bottom:calc(7px + var(--sb)); color:#b9c7bb; font:700 10px/12px monospace; letter-spacing:.04em; text-align:center; white-space:nowrap; }
   .bd-btn { position:absolute; width:58px; height:58px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:10px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
@@ -1888,7 +1889,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .rl-card .rl-bg { background-position:50% 50%; }
   .rl-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(color-mix(in srgb,var(--c2) 70%,#0000),#0000 26%,#0000 48%,var(--c2) 88%),#0003; }
   .rl-mode { position:absolute; z-index:1; left:calc(16px + var(--mh-sa-left,0px)); top:calc(14px + var(--mh-sa-top,0px)); color:var(--k); font-size:20px; line-height:1.1; -webkit-text-stroke:5px #140a1f; paint-order:stroke fill; }
-  .rl-hero { position:relative; flex:1 1 0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:calc(40px + var(--mh-sa-top,0px)) 16px 4px; }
+  .rl-hero { position:relative; z-index:1; flex:1 1 0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:calc(40px + var(--mh-sa-top,0px)) 16px 4px; }
   .rl-hero [data-rhythm-song-intro-art] { height:min(64cqw,31cqh,320px)!important; border:4px solid #e0ad45; box-shadow:0 0 0 1.5px #0a0d0c,0 12px 26px #000b; }
   .rl-hero [data-rhythm-song-intro-text] { max-width:min(88cqw,560px)!important; }
   .rl-talk { position:relative; flex:0 0 24cqh; min-height:0; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:0 0 0 calc(14px + var(--mh-sa-left,0px)); }
@@ -1920,7 +1921,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     .rl-hero { padding:4px 16px; }
     .rl-hero [data-rhythm-song-intro-art] { height:min(44cqh,320px)!important; }
     .rl-talk { position:absolute; left:0; right:0; bottom:calc(var(--slab) + 3px + var(--mh-sa-bottom,0px)); height:50cqh; pointer-events:none; }
-    .rl-say { max-width:21cqw; }
+    .rl-say { max-width:21cqw; margin-bottom:82px; } /* 長い曲名は幅いっぱいまで伸びるので、吹き出しは曲名より上(ジャケットの横)に置く */
+    .rl-card .rl-say { margin-bottom:10px; }
     .rl-who { height:100%; max-width:23cqw; margin-right:var(--mh-sa-right,0px); }
     .rl-slab { grid-template-columns:auto 1fr auto; grid-template-rows:1fr; align-items:center; }
     .rl-ring { grid-row:1; } .rl-ring::before, .rl-ring i { inset:6px; }
