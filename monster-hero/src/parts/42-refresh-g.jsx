@@ -467,9 +467,9 @@ ${RF_H} .rg-vs-style small{padding:0 5px;border-radius:4px;font-size:10px;line-h
 .rg-vs-disc .face>i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#1c100466,#1c100466),${RF_DISC} 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 5px #0a0d0c,0 6px 10px 4px #000a}
 ${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{position:absolute;inset:0;display:grid;width:auto;height:auto;place-items:center;border-radius:0;background:none;box-shadow:none;font-size:36px;font-weight:900;font-style:normal;line-height:1;color:#ffe9b0;text-shadow:0 -1px 0 #000,0 3px 0 #0a0d0c,0 0 6px #000}
 .rg-vs-go{flex:none;font-size:20px;color:#ffd96a;text-shadow:0 2px 2px #000}
-/* 足もとの影・石の絵は、動く要素の中の動かない子に描く(動く要素そのものや、その ::before に書くと、毎コマ計算し直す)。石の回転は VS の字が止まる時に一緒に止める(横の重さ・2026-12-23 実測) */
+/* 足もとの影・石の絵は、動く要素の内側の、動かない要素に描く(動く要素そのものや、その ::before に書くと、毎コマ計算し直す)。石の回転は VS の字が止まる時に一緒に止める(横の重さ・2026-12-23 実測) */
 /* 動き終わっても重ねたままにする。1つずつ解いても、最後にまとめて解いても、その描き直しのほうが重い(絵のある層の数は今の本番と同じ15枚・2026-12-23 実測) */
-/* 石(.face)は回りながら、字(VS)はそのまま、同じ大きさの動き(mhVsPop)で飛び出す。飛び出す箱の中で石だけを回すと、動きの入れ子で描き直しが増える */
+/* 石(.face)は回りながら、字(VS)はそのまま、同じ大きさの動き(mhVsPop)で飛び出す。飛び出す箱の中で石だけを回すと、動きが二重になって描き直しが増える */
 @keyframes rgVsTurn{0%{transform:scale(2.4) rotate(-300deg);opacity:0}60%{transform:scale(.9) rotate(-60deg);opacity:1}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.rg-vs-disc .face{animation:none}}
 @media(max-width:359px){${RF_H} .rg-vs-name>.rg-vs-style{max-width:none}${RF_H} .rg-vs-style>div{flex-wrap:nowrap;font-size:10px;letter-spacing:-.04em;white-space:nowrap}${RF_H} .rg-vs-style>div:last-child{font-size:12px}.rg-vs-name.two{gap:6px}.rg-vs-name{min-height:46px;padding:3px 10px}.rg-vs-name b{font-size:16px}.rg-vs-name small{font-size:11px}.rg-vs-icon{width:60px;height:60px}.rg-vs-say{top:8px;padding:4px 8px;font-size:12px}.rg-vs-disc{width:72px;height:72px;margin:-36px 0 0 -36px}${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{font-size:27px}.rg-vs-stage{padding-bottom:42px}.rg-vs-half.me .rg-vs-stage{padding-top:34px}.rg-vs-half.me{--big:min(44*var(--cw),50*var(--ch))}}
