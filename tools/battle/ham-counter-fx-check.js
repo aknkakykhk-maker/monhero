@@ -12,6 +12,7 @@
 //   ④ リベンジはフルより派手(画面全体の白い光・光の輪が多い・技名の字が大きい)
 //   ⑤ 実行時エラーが無い
 const http = require('http'), path = require('path'), fs = require('fs');
+const { eventStorySeed, updateNoticeSeed } = require('../boot/quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 8933;
 const SHOT_DIR = process.env.SHOT_DIR || '';
@@ -39,9 +40,13 @@ const TIERS = [['cross', 'クロスカウンター', 2, 1], ['full', 'フルカ�
         put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
         put('mh_masu_migrated', true); put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
       });
+      // 扉の形の起動では TAP TO START の1回でゲームに入る。お話や告知が演出の上にかぶさらないよう、既読にしておく
+      await page.addInitScript(eventStorySeed()); await page.addInitScript(updateNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
       await page.waitForFunction(() => typeof HamCounterFx === 'function' && typeof HAM_COUNTER_FX_MS === 'object', null, { timeout: 30000 });
+      // 測るのは演出だけ。戦いの外で出しているので、HOME の助手のお話(戦いの中では出ない)が上に来ないよう、ゲームの画面は隠す
+      await page.waitForTimeout(1500); await page.addStyleTag({ content: 'body > :not(#__ham_fx_host):not([data-ham-counter-fx]):not(:has([data-ham-counter-fx])){display:none!important}' });
       const ms = await page.evaluate(() => ({ ...HAM_COUNTER_FX_MS }));
       const sizes = {};
       for (const [tier, name, mult, counter] of TIERS) {

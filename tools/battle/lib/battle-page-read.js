@@ -36,7 +36,12 @@ const clearWaveText = async (page) => {
   return t;
 };
 // 行動回数 { used, limit }。いまの画面は「Action Cards 1/3」、新しい画面は行動のボタンの中の印(読み上げは「カード 1/3」・塗られた印の数)
-const actionCardsOf = (page) => page.evaluate(() => {
+//   カードを出せずに「ターンを進める」になっている時は、印が無い。上限は「WAVE ▼」の窓の「1ターンに使えるカード N枚」で読む
+const actionCardsOf = async (page) => {
+  const got = await actionCardsShown(page); if (got || !(await isClear(page)) || await page.locator('[data-battle-card-count]').count()) return got;
+  const m = (await clearWaveText(page)).match(/1ターンに使えるカード\s*(\d+)枚/); return m ? { used: 0, limit: Number(m[1]) } : null;
+};
+const actionCardsShown = (page) => page.evaluate(() => {
   const c = document.querySelector('[data-tactics-clear] [data-battle-card-count]');
   const m = c ? (c.getAttribute('aria-label') || '').match(/カード (\d+)\/(\d+)/) : document.body.innerText.match(/Action Cards\s*(\d+)\/(\d+)/i);
   if (!m) return null;
@@ -44,4 +49,9 @@ const actionCardsOf = (page) => page.evaluate(() => {
   if (c && (c.children.length !== Number(m[2]) || [...c.children].filter((e) => e.classList.contains('on')).length !== Number(m[1]))) return null;
   return { used: Number(m[1]), limit: Number(m[2]) };
 });
-module.exports = { clearWaveText, actionCardsOf, TURN_RE, turnOf, openBattleLog, useClearIfAsked, isClear, clearSlotMark, clearTeamText };
+// 勇者モンのステータスの窓を開く。新しい画面では「調べる」の中
+const openStatus = async (page) => {
+  if (await isClear(page)) { await page.locator('[data-tactics-clear-look]').dispatchEvent('click'); await page.locator('[data-tc-look="status"]').click({ timeout: 5000 }); }
+  else await page.locator('button[aria-label="勇者モンのステータス"]').dispatchEvent('click');
+};
+module.exports = { openStatus, clearWaveText, actionCardsOf, TURN_RE, turnOf, openBattleLog, useClearIfAsked, isClear, clearSlotMark, clearTeamText };
