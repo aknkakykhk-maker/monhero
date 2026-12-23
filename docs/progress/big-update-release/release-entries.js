@@ -16,6 +16,8 @@ const READY = [
       '染色: 染められる部位が増え、色もはっきり出ます。',
       '育てたマスモン・持ち物・記録は、そのまま残ります。',
     ],
+    // 告知ポスターの横長が届いたら、次の行の頭の // を外す(NEWS-IMAGES.md)
+    // image:'images/events/big-update-poster.webp',
     assistantNotice:{ id:'update_notice_big_update_v1', type:'content' }, // 助手の告知は、この1件だけ
   },
   {
@@ -80,7 +82,8 @@ const READY = [
   },
   {
     date: "2026-12-24 19:57", type:'content', group:'battle', status:'new', title:'技の演出を強化',
-    // image: 代表の絵を1枚(公開の画面から撮る。窓口に頼む)
+    // 絵が決まったら、次の行の頭の // を外すだけ(横2:縦1・1600×800以上。決まりは NEWS-IMAGES.md)
+    // image:'images/events/big-update-battle-fx.webp',
     items:[
       '味方の技が、ひとつずつ違う動きと光になりました。EXスキルのカットインには、染色した色のまま登場します。',
       '敵の攻撃は、敵ごとに違う動きになりました。必殺技の映像は、画面を押すと飛ばせます。',
@@ -196,6 +199,14 @@ const READY = [
 ];
 // 同じ日に main へ入った物だけ、上へ足す(入らなければ、出す日に使う)
 const WAITING = [
+  { // モンサクの新しい試合。12/24 12:00 に出すと決まった時だけ使う。「全部」は、全部の技がそろった時だけ(足りなければ題と1行目を直す)
+    date: "2026-12-24 19:59", type:'content', group:'success', status:'new', title:'モンヒロサクセスの試合の技が、全部新しく',
+    // image:'images/events/big-update-monsuc-battle.webp',
+    items:[
+      '試合の技が、ひとつずつ違う動きと光になりました。',
+      '技の強さと、勝ち負けの決まり方は変わりません。', // 担当に確かめてから使う
+    ],
+  },
   { // フロリエルの勇者特性(枝 claude/floriel-trait-20261223・ハナサキくん)。公開の枝に入ると決まった時だけ使う(12/24 9:00 まで)。ヘルプの文は HELP-WAITING.md
     date: "2026-12-24 19:57", type:'update', group:'battle', status:'new', title:'フロリエルの勇者特性「花開く意志」が、味方全員を支えます',
     items:[

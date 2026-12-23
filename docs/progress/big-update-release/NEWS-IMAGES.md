@@ -1,0 +1,13 @@
+# 大型アップデートのお知らせの絵: 置き場所と大きさ(2026-12-23)
+
+| 絵 | 置き場所(名前は固定) | 載せる項目 |
+| --- | --- | --- |
+| 告知ポスター(横長) | `monster-hero/images/events/big-update-poster.webp` | 「大型アップデート!」 |
+| 技の演出 | `monster-hero/images/events/big-update-battle-fx.webp` | 「技の演出を強化」 |
+| モンサクの新しい技(出す時だけ) | `monster-hero/images/events/big-update-monsuc-battle.webp` | 「モンヒロサクセスの試合の技が、全部新しく」 |
+
+- **形は3枚とも横2:縦1。大きさは 1600×800 以上**(大きい分には 2000×1000 でも 1920×960 でもよい)。正方形はお知らせでは使わない
+- 1番見せたい物は、**真ん中の横8割・縦8割の中**に置く。一覧の小さい札は 124×76 で、左右が約1割ずつ切れる。押して開くと、絵の全体が見える
+- 小さい札では字が読めない。ポスターの字は、開いた時に読めればよい
+- 元の絵は `tools/art-sources/` に残し、見分けのつかない WebP にして置く
+- 差し替える手順: 絵を上の名前で置く → `release-entries.js` の `// image:` の行の `//` を外す → `node tools/build.js` → `node tools/image-asset-check.js`
