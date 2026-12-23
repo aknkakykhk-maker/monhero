@@ -23,9 +23,8 @@ const READY = [
   // 畳んだ画面の「大きい3つ」は、同じ重みなら新しい順の先頭3つ。絵を見せるため、必ず「大型アップデート!」のすぐ下に置く(12/23 シラセ3・画面で確かめた)
   {
     date: "2026-12-24 19:59", type:'content', group:'battle', status:'new', title:'技の演出を強化',
-    // 絵は社長 OK(12/23)。公開の枝で、tools/art-sources/big-update-news/big-update-battle-fx.webp を monster-hero/images/events/ へ写す
-    image:'images/events/big-update-battle-fx.webp',
-    bannerPos:'0% 50%', // 真ん中のままだと、一覧の小さい札でパンドラが2人とも切れる
+    // 絵は3つの技(ライガー・エイキ・フロリエル。社長 12/23「3つの技に替える」)。公開の枝で、tools/art-sources/big-update-news/big-update-battle-fx.webp を monster-hero/images/events/ へ写す
+    image:'images/events/big-update-battle-fx.webp', bannerPos:'50% 50%',
     items:[
       '味方の技が、ひとつずつ違う動きと光になりました。EXスキルのカットインには、染色した色のまま登場します。',
       'パンドラの「ダイスキライライ」は作り直しました。天使と悪魔に分かれ、最後は2人の雷がひとつにねじれて落ちます。',
@@ -148,7 +147,7 @@ const READY = [
     ],
   },
   {
-    date: "2026-12-24 19:56", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'演奏画面を作り直しました',
+    date: "2026-12-24 19:56", type:'update', group:'rhythm', status:'new', helpId:'rhythm-options', title:'演奏画面が見やすく、派手に',
     items:[
       'スコア・ライフ・コンボ・残り時間の表示が新しくなりました。マスモンは、道の左右に立ちます。能力の残り時間は、そのマスモンのそばに出ます。',
       '遊んでいる曲のジャケットが出ます。長い曲名も省かずに出ます（SINGULARITY ではジャケットは出ません）。',
@@ -167,7 +166,7 @@ const READY = [
     ],
   },
   {
-    date: "2026-12-24 19:54", type:'update', group:'rhythm', status:'new', title:'曲選び・結果・設定の画面を作り直しました',
+    date: "2026-12-24 19:54", type:'update', group:'rhythm', status:'new', title:'曲選びと設定が使いやすく',
     items:[
       '曲選び・結果・ランキング・マルチの部屋が、円盤石の見た目になりました。試聴のあいだは、選んだ曲の円盤石が回ります。',
       '設定は、よく使う8つが最初に出て、ほかは「詳しい設定」にまとまりました。名前を分かりやすく変えた項目もあります（前の名前でも探せます）。',
@@ -235,7 +234,7 @@ const READY = [
 ];
 // 同じ日に main へ入った物だけ、上へ足す(入らなければ、出す日に使う)
 const WAITING = [
-  { // モンサクの新しい試合。12/24 12:00 に出すと決まった時だけ、READY の2番目(「大型アップデート!」のすぐ下)へ移す。絵はモンサクの技(窓口 12/23)。「全部」は、全部の技がそろった時だけ(足りなければ題と1行目を直す)
+  { // モンサクの新しい試合。12/24 12:00 に出すと決まった時だけ、READY の「SINGULARITY」のすぐ下へ移す(大きい3件は「大型アップデート!」「技の演出」「SINGULARITY」のまま。モンヒロサクセスの行の一番上に出る。社長 12/23)。絵はモンサクの技(窓口 12/23)。「全部」は、全部の技がそろった時だけ(足りなければ題と1行目を直す)
     date: "2026-12-24 19:59", type:'content', group:'success', status:'new', title:'モンヒロサクセスの試合の技が、全部新しく',
     image:'images/events/big-update-monsuc-battle.webp', bannerPos:'100% 50%', // 絵は tools/art-sources/big-update-news/ から写す(この項目を出す時だけ)。右へ寄せるのは、一覧の小さい札でパンドラが切れないように
     items:[

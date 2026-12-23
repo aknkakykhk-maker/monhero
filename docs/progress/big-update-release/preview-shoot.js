@@ -8,7 +8,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 
 const forms={
  a:({READY})=>{const r=READY.map(e=>({...e}));return r;},
- b:(d)=>{const r=forms.a(d);const w=d.WAITING.map(e=>({...e}));r.splice(1,0,w[0]);return r;},
+ b:(d)=>{const r=forms.a(d);const w=d.WAITING.map(e=>({...e}));r.splice(3,0,w[0]);return r;},
 };
 async function run(tag,port){
  const data=forms[tag](require('./release-entries.js'));const out=path.join(S,'prev');fs.mkdirSync(path.join(out,'_bot',tag),{recursive:true});
