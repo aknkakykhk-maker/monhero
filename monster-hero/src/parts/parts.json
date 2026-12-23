@@ -37,6 +37,10 @@
       "role": "効果音のファイル(audio/se-*.mp3)を鳴らす共通の口 SeKit。重ねすぎない・組ごとに止める・先に読む"
     },
     {
+      "file": "15-dye-v2.jsx",
+      "role": "染色の大型アップデートの表(印 DYE_V2_OPEN が切のあいだは使わない)"
+    },
+    {
       "file": "15-dye-and-art.jsx",
       "role": "染色(色ID・領域マスク解析・再着色・キャッシュ)、模様、モンスターの絵とアイコンの部品"
     },
@@ -138,6 +142,34 @@
     {
       "file": "24-battle-fx-boost-player.jsx",
       "role": "動きの型を画面で動かす部品(その子と敵は画面の絵を CSS で・技の形だけ canvas で)"
+    },
+    {
+      "file": "24-battle-fx-boost-foes.jsx",
+      "role": "敵の攻撃の組み立てと、敵ごとの割り当て表(見本から自動で取り込む)"
+    },
+    {
+      "file": "24-battle-fx-boost-foe.jsx",
+      "role": "敵の攻撃の演出を画面で動かす部品(結果は 60-app が決めた物を受け取って見せ分けるだけ)"
+    },
+    {
+      "file": "24-battle-fx-boost-apoc.jsx",
+      "role": "必殺技「アポカリプス」の映像(見本から自動で取り込む: tools/battle/battle-fx-boost-movie-sync.js)"
+    },
+    {
+      "file": "24-battle-fx-boost-movie.jsx",
+      "role": "強化した必殺技の映像を戦いの画面に重ねて流す部品(音・とばす・手放す。流せない時は今までの動画)"
+    },
+    {
+      "file": "24-battle-fx-boost-sounds.jsx",
+      "role": "EXスキルのカットインとボスの必殺技の映像の音の表(見本の fx-sounds.js から自動で取り込む)"
+    },
+    {
+      "file": "24-battle-fx-boost-excut.jsx",
+      "role": "EXスキルのカットイン32個とボス13体の必殺技の映像の、見せ場と描く部品(見本から自動で取り込む: tools/battle/battle-fx-boost-excut-sync.js)"
+    },
+    {
+      "file": "24-battle-fx-boost-excutin.jsx",
+      "role": "強化したEXスキルのカットインを出す部品(染めた立ち絵の用意・時計・音・手放す。出せない時は今までのカットイン)"
     },
     {
       "file": "24-battle-fx-boost-stage.jsx",

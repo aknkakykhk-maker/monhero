@@ -38,8 +38,8 @@ check('0到達判定の終了時点でスコアを固定',run.lifeDepleted&&run.
 check('DOWN後のMARVELOUSでライフ・スコアが増えない',run.life===0&&afterDown===atDown&&run.score===atDown);
 check('DOWN後も判定数・コンボ処理は継続',run.counts.MARVELOUS===countsAtDown.MARVELOUS+1&&run.combo===comboAtDown+1);
 const resultScore=run.lifeDepleted?run.lockedScore:run.score;
-check('リザルトは再計算せず固定スコアを使う',resultScore===atDown&&game.includes('const score=run.lifeDepleted?run.lockedScore:run.score;'));
-check('スコアランクは固定スコア基準',rhythmRankForScore(resultScore)===rhythmRankForScore(atDown)&&game.includes('rank=rhythmRankForScore(view.score)'));
+check('リザルトは再計算せず固定スコアを使う',resultScore===atDown&&/* SINGULARITY のコンボボーナス(2026-12-22)は、クリアした時だけこの固定した点に足す。DOWN した回には付かない */game.includes('const bareScore=run.lifeDepleted?run.lockedScore:run.score,')&&game.includes('rhythmComboBonusOf(difficulty.id,run.maxCombo,run.lifeDepleted!==true)'));
+check('スコアランクは固定スコア基準',rhythmRankForScore(resultScore)===rhythmRankForScore(atDown)&&game.includes('bareScore=rhythmBareScore(view.score,result),rank=rhythmRankForScore(bareScore)'));
 const previousBest=atDown+1,isNewRecord=resultScore>previousBest;
 // アシストモード(2026-09-2x)では新記録にしない条件が前に付いた(!assistOn&&)。どちらの形でも、比べるのは固定スコアと開始時のBEST
 check('DOWN後の判定ではBESTを更新できない',!isNewRecord&&/const isNewRecord=(?:!assistOn&&|!noBest&&)?score>run\.startBestScore;/.test(game));

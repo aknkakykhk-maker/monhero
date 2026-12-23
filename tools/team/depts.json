@@ -82,7 +82,7 @@
       "部長": "ズカンくん",
       "受け持ち": "モンスターの絵と染色マスク・図鑑・新しい味方モンスターの追加",
       "語": ["モンスター", "図鑑", "染色", "染め", "マスク", "立ち絵", "顔アイコン", "ズカン"],
-      "files": ["P/15-dye-and-art.jsx", "P/57-screen-monster-dex.jsx", "P/74-screen-monster-check-debug.jsx", "D/ally-monsters.js", "D/lineages.js", "D/images/*", "monster-hero/images/*", "tools/monster/*", "tools/image/*"],
+      "files": ["P/15-dye-and-art.jsx", "P/15-dye-v2.jsx", "P/57-screen-monster-dex.jsx", "P/74-screen-monster-check-debug.jsx", "D/ally-monsters.js", "D/lineages.js", "D/images/*", "monster-hero/images/*", "tools/monster/*", "tools/image/*"],
       "入口": ["MonsterDexScreen", "MonsterDexDetailScreen", "DyeTabbedSheet"],
       "検査": ["node tools/build.js のあと node tools/image-asset-check.js(絵を足した・差し替えたとき)", "node tools/run-checks.js --changed(tools/monster・tools/image から選ばれる)"],
       "資料": ["monster-hero/images/CLAUDE.md", "docs/rules/ASSETS.md", "docs/spec/MONSTER_SYSTEM.md"],

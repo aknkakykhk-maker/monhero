@@ -410,7 +410,7 @@ function MonsterHeroGame() {
     storeSet(RHYTHM_SELECT_VIEW_KEY,value,false);
   };
   const openRhythmDemo = async (opts) => {
-    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,DEFAULT_RHYTHM_SETTINGS,false)));
+    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,await rhythmUnsavedSettings(),false)));
     const records=await loadRhythmBestRecordsNow();
     const monsterSlots=sanitizeRhythmMonsterSlotIds(await storeGet(RHYTHM_MONSTER_SLOT_KEY,[],false));
     setRhythmSettings(settings); setRhythmBestRecords(records); setRhythmMonsterSlotIds(monsterSlots);
@@ -429,7 +429,7 @@ function MonsterHeroGame() {
     setGameState(opts&&typeof opts.to==='string'?opts.to:'RHYTHM_MODE_SELECT');
   };
   const openRhythmDebug = async () => {
-    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,DEFAULT_RHYTHM_SETTINGS,false)));
+    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,await rhythmUnsavedSettings(),false)));
     const records=await loadRhythmBestRecordsNow();
     const monsterSlots=sanitizeRhythmMonsterSlotIds(await storeGet(RHYTHM_MONSTER_SLOT_KEY,[],false));
     setRhythmSettings(settings); setRhythmBestRecords(records); setRhythmMonsterSlotIds(monsterSlots);
@@ -2132,14 +2132,18 @@ function MonsterHeroGame() {
   //   ログと数字はコピーの名前。元の子の与ダメの記録(tacticsProLogDamage)には入れない
   const playAiCopyHit = async (h) => {
     setSlotSkill({ slotIndex: h.slotIdx, name: h.skillName, type: h.isUnique ? 'unique' : 'normal', ownerId: h.srcMonsterId, aiCopy: true });
-    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName });
-    if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
-    await battleWait(450);
-    setAttackAnim(null); setSlotSkill(null);
+    // 強化した技の演出(公開の印が入のときだけ)。コピーのいる場所から出す。待ち時間の合計(450+550)は今までと同じ。収まらない技は null(今までの演出)
+    const copyOf = (h.srcMonsterId ? slots.find((s) => s && s.id === h.srcMonsterId) : slots[h.slotIdx]) || null; // タクティクスのコピーは空いたマスにも立つので元の子で探す。5つの遊びは枠の番号が元の子
+    const boost = copyOf && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: copyOf, slotIndex: h.slotIdx, attackerSkill: (h.themeOf || h).skillName, unique: !!h.isUnique, total: 1000, copy: true, msOf: battleMs }) : null;
+    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName, ...(boost ? { boost } : {}) });
+    if (boost) battleFxBoostPlaySe(boost, battleMs); else if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
+    await battleWait(boost ? boost.hit : 450);
+    if (!boost) { setAttackAnim(null); setSlotSkill(null); }
     addPopup(`${h.dmg}`, 'enemy', 'text-sky-200 drop-shadow-[0_0_20px_rgba(125,211,252,0.9)] text-5xl font-black animate-bounce',
       `🤖 ${h.actorName}の ${h.skillName} → 敵に ${h.dmg.toLocaleString()} ダメージ`);
     setEnemy(prev => enemyAfterHit(prev, h.dmg)); // シールド(ETERNAL)があれば先にシールドが受ける
-    await battleWait(550);
+    await battleWait(boost ? boost.rest : 550);
+    if (boost) { setAttackAnim(null); setSlotSkill(null); }
   };
   // カードを使わないターン(「ターンを進める」・緊急回復)のコピーの1手。敵へ当てて、倒したかを返す
   //   返す enemyHp は、敵の番へ渡す「味方の攻撃のあとの敵のライフ」(processTurn の enemyHpAfterOurAttacks と同じ役)
@@ -3754,7 +3758,7 @@ function MonsterHeroGame() {
   // 入口ではこれまでどおり読み直す。読み終わる前に設定を保存していたら、そちらを優先する(初期値のままのときだけ置き換える)
   useEffect(() => { let alive = true; (async () => {
     try {
-      const settings = normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY, DEFAULT_RHYTHM_SETTINGS, false)));
+      const settings = normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY, await rhythmUnsavedSettings(), false)));
       if (alive) setRhythmSettings(prev => prev === DEFAULT_RHYTHM_SETTINGS ? settings : prev);
     } catch (e) {}
   })(); return () => { alive = false; }; }, []);
@@ -4688,6 +4692,8 @@ function MonsterHeroGame() {
       // 白いノーツの無い譜面・それより前の記録には無い(読む側は無ければ judgments だけで出す)
       ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? { nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))])) } : {}),
       fullCombo: !!result.fullCombo, allExcellent: !!result.allExcellent, allMarvelous: !!result.allMarvelous,
+      // 点のうち、コンボボーナスの分(SINGULARITY だけ)。読む側はこれを抜いた点でランクを出す(項目を足すだけ・無い記録はそのまま)
+      ...(Number(result.comboBonus) > 0 ? { comboBonus: Math.floor(Number(result.comboBonus)) } : {}),
     };
     // partyは既存モードと同じ「配列」の形で送る(種族チャレンジ等が常に配列で送っているため、
     // rankingsテーブル側に配列前提のスキーマ制約があっても衝突しないようにする防御)。
@@ -11244,7 +11250,7 @@ function MonsterHeroGame() {
   const useDyeItem = async (masuId, colors, form = 'after') => {
     const beforeItems = ownedItemsRef.current;
     if (ownedItemCount(beforeItems, 'dye_mock') <= 0) return;
-    const cleaned = (colors || []).map(c => (c && _resolveColorTarget(c)) ? c : null);
+    const cleaned = (colors || []).map(c => (c && ((DYE_V2_ON && c === MASU_COLOR_KEEP) || _resolveColorTarget(c))) ? c : null);
     if (!cleaned.some(Boolean)) return;
     const beforeMasuMons = masuMonsRef.current;
     const nextMasuMons = beforeMasuMons.map(m => m.id !== masuId ? m
@@ -13298,10 +13304,10 @@ function MonsterHeroGame() {
   // 鑑賞中に設定を変えて閉じたら、演奏画面を作り直して同じ位置から続ける(ノーツの色・形などは始める時にしか当てないため)
   const [rhythmListenGen, setRhythmListenGen] = useState(0);
   const [rhythmListenResumeMs, setRhythmListenResumeMs] = useState(0);
-  const rhythmViewFromPlay = () => {
+  const rhythmViewFromPlay = (play = rhythmSettings) => {
     const flags = {};
     try { if (typeof rhythmListenFlagRead === 'function') { flags.judge = rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, rhythmSettings); flags.combo = rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, rhythmSettings); } } catch (e) {}
-    return rhythmViewOptionsFromPlay(rhythmSettings, flags);
+    return rhythmViewOptionsFromPlay(play, flags);
   };
   const ensureRhythmViewOptions = async () => {
     if (rhythmViewOptionsRef.current) return rhythmViewOptionsRef.current;
@@ -13309,7 +13315,7 @@ function MonsterHeroGame() {
     try { saved = await storeGet(RHYTHM_VIEW_OPTIONS_KEY, null, false); } catch (e) { saved = null; }
     let value;
     if (rhythmViewOptionsSaved(saved)) value = normalizeRhythmViewOptions(saved);
-    else { value = rhythmViewFromPlay(); try { await saveRhythmViewOptions(value); } catch (e) {} }
+    else { value = rhythmViewFromPlay(rhythmViewFirstFromPlay(rhythmSettings, await rhythmFirstLane())); try { await saveRhythmViewOptions(value); } catch (e) {} }
     rhythmViewOptionsRef.current = value; setRhythmViewOptions(value);
     return value;
   };
@@ -15774,7 +15780,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 新モードの咆哮。このターンはダメージが無く、次のターンから敵の攻撃が上がる。
         // 重ねがけの上限は行動の抽選側(evaluateEnemyActions)が見るので、ここでは数えるだけ
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'roar',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         tacticsRoarStacksRef.current += 1;
         // ★段数は敵にも持たせる(2026-09-20 ユーザー指摘「咆哮の効果が分からない」)。
@@ -15796,7 +15802,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         addPopup(`再生 +${healed}`,'enemy','text-emerald-300 font-black text-2xl drop-shadow-md');
         // ★技ごとの動き(カワズモーの「かえるのうた」など)を出すために、何の技かだけを渡す。
         //   enemyAttackAnim は立てない(立てると丸枠・絵が攻撃の動きをしてしまう)
-        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000)});
+        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'regen',targets:[],results:[],ms:1000,msOf:battleMs}):null});
         await battleWait(1000);
         setEnemyAttackFx(null);
       } else if (intent.type==='WAIT') {
@@ -15806,7 +15812,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 突進モーションと炸裂音は必殺技を撃つターンのものなので、ここでは使わない
         // (使うと「準備しただけなのに殴られた」ように見えてしまう)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100)});
+        if(typeof battleFxBoostBossReady==='function'&&isTacticsMode(runMode)) battleFxBoostBossReady(tacticsEnemyMotionKey(enemy)); // 次のターンの必殺技の映像の用意(公開の印が入のときだけ)
+        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'charge',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("必殺技の準備をしている…！",'enemy','text-amber-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15818,7 +15825,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ガードが効かない技なので、この1ターンで「距離を取る」「回避を用意する」を決めてもらう
         // (2026-09-21 ユーザー指示「貫通は必殺級の技だからこれもためると同じように1ターン経由」)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'pierceCharge',targets:tacticsTargetsNow(intent,enemyDist),results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("貫通撃の構え…！ ガードは効かない",'enemy','text-rose-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15934,16 +15941,40 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           ? enemy.specialMovie : null;
         const movieShown = specialMovieSrc
           ? await playBossMovie(specialMovieSrc, {label: intent.label || enemy?.special || '', enemyName: enemy?.name || ''})
+          // ほかのボスの必殺技の映像(24-battle-fx-boost-movie.jsx・公開の印が入のときだけ)。「流さない」設定・追いつきの間は流さない。戦いの速さに合わせて早める
+          : fxSkill==='special' && motionEnemyId && typeof battleFxBoostBossOn==='function' && battleFxBoostBossOn(motionEnemyId)
+            && battleFxEffective.specialMovie==='ON' && !(catchUpUntilRef.current>Date.now())
+            ? await battleFxBoostBossPlay({ foeId: motionEnemyId, imgUrl: enemy?.imgUrl, name: intent.label || enemy?.special || '', enemyName: enemy?.name || '', mate: Array.isArray(aimedSlots)&&aimedSlots.length===1?slots[aimedSlots[0]]:null, speed: 1000/Math.max(1,battleMs(1000)), shake: battleFxEffective.shake!=='OFF' })
           : false;
-        const fxMs = movieShown ? 1000 : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
+        const fxMs = movieShown ? (Number.isFinite(movieShown) ? movieShown : 1000) : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
         // targets: 狙われた枠(画面が攻撃を味方の枠まで飛ばすのに使う) / ms: 速さの設定を掛けた実際の長さ(動きをこれに合わせる)
         // afterMovie: ムービーを見せ終えたあと。画面は溜め・技名を省いて、すぐ味方の枠へ当てる
-        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{})});
+        // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
+        //   ★読むだけで、戦いの状態は変えない。雷纏の抽選だけは、ここで引いた値を下の受ける処理でそのまま使う(引く回数と使い方は同じ)
+        let foeDodged = null;
+        const foeCopy = EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido&&isAiCopyOut(aiCopyRef.current,turnCount)&&tacticsIntentHitsAiCopy(intent,aiCopyRef.current) ? aiCopyRef.current : null; // AIコピー(5人目)にも当たるか
+        const foeBoost = motionEnemyId && Array.isArray(aimedSlots) && (aimedSlots.length || foeCopy) && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
+          ? (()=>{
+            const rolls={}, avoids={}, results=aimedSlots.map(slotIdx=>{ // 「みんなをかばう」では同じ枠が何度も並ぶので、1回ごとに引いて順に使う
+              if(forcedReflect) return 'reflect';
+              const cx=tacticsExCrossRef.current, liveNow=tacticsExLiveRef.current.now;
+              if(cx.wave===liveNow.wave&&cx.turn===liveNow.turn&&cx.slots[slotIdx]) return 'evade';
+              const roll=Math.random(); (rolls[slotIdx]=rolls[slotIdx]||[]).push(roll);
+              if((isEvasion&&slotIdx===defenseSlot)||tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist)||roll<tacticsExThunderDodgeNow(slotIdx)) return 'evade';
+              if(tacticsExAvoidLeftNow(slotIdx)>(avoids[slotIdx]||0)) { avoids[slotIdx]=(avoids[slotIdx]||0)+1; return 'evade'; }
+              if(slotIdx===defenseSlot&&(isReflect||isAbsorb)) return isReflect?'reflect':'absorb';
+              return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
+            });
+            foeDodged=(slotIdx)=>rolls[slotIdx]?.length?rolls[slotIdx].shift()<tacticsExThunderDodgeNow(slotIdx):undefined;
+            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: foeCopy?[...aimedSlots,'copy']:aimedSlots.slice(), results: foeCopy?[...results,forcedReflect?'reflect':intent.variant!=='pierce'&&(Number(foeCopy.guardNow)||0)>0?'guard':'hit']:results, ms: fxMs, msOf: battleMs, after: !!movieShown });
+          })() : null;
+        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
         // ★ムービーのあとは溜めも爆発もムービーの音で聞かせ終えている。戻ってからの着弾は短い打撃音だけにする
         //   (enemySpecial は「溜め→0.4秒後に爆発」の作りで、すぐ当たる着弾とずれる)
-        if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
+        if(foeBoost) { if(foeBoost.shake) setTimeout(()=>triggerShake(foeBoost.shake==='big'), battleMs(foeBoost.hit)); } // 音は演出の側が、当たる時刻に合わせて鳴らす
+        else if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
         setEnemyAttackAnim(true);
-        if(fxKind==='moo') {
+        if(fxKind==='moo' && !foeBoost) {
           // 動きを持つムーは、技が当たる瞬間に揺らす(はじめに揺らすと、溜めのあいだに揺れが終わってしまう)
           if (movieShown) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*0.12)));
           else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) {
@@ -15956,7 +15987,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ★ムー以外の敵の大技(連撃・貫通・必殺技・全体攻撃)も、当たる瞬間に画面を揺らして音を重ねる
         //   (2026-10-02 ユーザー指示「敵モンスターの攻撃を演出も強化して。これはタクティクスのみ」)。
         //   連撃は小さく、貫通・必殺技・全体攻撃は大きく。見た目だけで待ち時間は足さない
-        if(fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
+        if(!foeBoost && fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
           const hitAt = battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
           const big = fxSkill!=='rush';
           setTimeout(()=>{ triggerShake(big); if(big) Audio_.se.crit(); }, hitAt);
@@ -16076,7 +16107,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               }
               const exDodge=tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist);
               // ★ライガーの雷纏: 雷の数ぶん(1つ5%)、狙われた攻撃を確率で回避する
-              const thunderDodge=Math.random()<tacticsExThunderDodgeNow(slotIdx);
+              const thunderDodge=foeDodged?.(slotIdx)??Math.random()<tacticsExThunderDodgeNow(slotIdx);
               // ★ザンの「血踊」は、回避した数を数える(連撃が1回ずつ増える)
               if(exDodge) commitTacticsExState(recordTacticsExDodge(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now));
               // ★ゴーストの「オフリィアボイド」: 完全回避が残っていれば、狙われた攻撃をかわして1つ使う。
@@ -16890,8 +16921,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const useNote=presentNote||(def.duration==='style'?`戦い方を${tacticsExStyleLabel(def,next,slotIdx,mon.id)}に切り替えた`:def.useNote)||'';
       if(useNote&&!presentNote) pushBattleLog(`　→ ${useNote}`,'ally');
       addPopup(`EX ${def.name}！${toggled}`,'hero','text-fuchsia-300 font-black text-xl drop-shadow-md',undefined,slotIdx);
-      Audio_.se.special();
-      showTacticsExCutin({ slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
+      const boostCutin=typeof battleFxBoostExOn==='function'&&battleFxBoostExOn(mon.id,def.effect); // 強化したカットインは、自分の音を持つ
+      if(!boostCutin) Audio_.se.special();
+      showTacticsExCutin({ ...(boostCutin?{boost:true}:{}), slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
         styleLabel:def.duration==='style'?tacticsExStyleLabel(def,next,slotIdx,mon.id):'', note:useNote });
       if(typeof onUse==='function') onUse({ def, slotIdx, mon, state:next });
     }
@@ -23354,7 +23386,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {raidDamageFx&&((gameState==='RHYTHM_PLAY'&&rhythmPlay&&rhythmPlay.from==='raid')||gameState==='RAID_JACK_DEBUG')&&<RaidJackDamageFx key={raidDamageFx.key} fx={raidDamageFx} onDone={()=>setRaidDamageFx(null)}/>}
         {beatRankFx&&beatRankFx.ready&&gameState==='RHYTHM_PLAY'&&<PlayerRankUpFx kind="beat" from={beatRankFx.from} to={beatRankFx.to} gains={beatRankFx.gains} onClose={()=>setBeatRankFx(null)}/>}
-        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} regularSolo={rhythmPlay.from==='demo'} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} voiceAssistantId={selectedAssistantId} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
+        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} regularSolo={rhythmPlay.from==='demo'} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:rhythmPlay.from==='demo'?`play-${rhythmPlay.difficulty.id}`:undefined} onPlayHell={rhythmPlay.from==='demo'?()=>{const hell=RHYTHM_PLAY_DIFFICULTIES.find(item=>item.id==='HELL');if(hell&&rhythmChartPlayable(rhythmPlay.song,'HELL'))setRhythmPlay(now=>now?{...now,difficulty:hell}:now);}:null} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} voiceAssistantId={selectedAssistantId} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
           onRankBarFull={()=>setBeatRankFx(f=>f&&!f.ready?{...f,ready:true}:f)} onRankBarStart={()=>setBeatRankFx(f=>f&&!f.started?{...f,started:true}:f)} onRankBarDone={()=>setBeatRankBarPlaying(false)} onComplete={async(result,merged)=>{
           // デバッグ画面の試作曲(RHYTHM_PROTO_SONGS)は、何も残さない。周回の報酬・経験値・自己ベスト・クリア回数・
           // 実績・全国ランキングのどれにも入れない(CLAUDE.md ⑦。試作は公開しない曲なので、記録に混ぜない)
@@ -23837,7 +23869,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <RhythmJudgeTextPosSwitch/>
             {/* 難易度 HELL のお話と説明(2026-10-11)。HELL の公開前に社長が確かめるためのもの。見たことにはしない(debug)。
                 デバッグ専用なので更新履歴・ヘルプには載せない */}
-            <section data-debug-rhythm-hell-story className="mb-3 rounded-2xl border border-pink-400/50 bg-pink-950/25 p-3"><h3 className="text-xs font-black text-pink-200">HELL のお話と説明（公開前の確認用）</h3><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" data-debug-rhythm-hell-story-play onClick={()=>setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,debug:true})} className="min-h-[48px] rounded-xl bg-pink-700 px-2 text-xs font-black text-white">お話を見る（→説明）</button><button type="button" data-debug-rhythm-hell-guide-open onClick={()=>setRhythmHellGuide({page:0})} className="min-h-[48px] rounded-xl bg-slate-700 px-2 text-xs font-black text-white">説明だけ見る</button></div><RhythmHellPreviewSwitch onChange={async()=>{try{setRhythmHellStorySeenFlag((await storeGet(rhythmHellStorySeenKey(),false,false))===true);setRhythmHellStorySeenLoaded(true);rhythmEventStoryStartedRef.current=rhythmEventStoryStartedRef.current.filter(id=>id!==RHYTHM_HELL_STORY_ID);}catch{}}}/></section>
+            <section data-debug-rhythm-hell-story className="mb-3 rounded-2xl border border-pink-400/50 bg-pink-950/25 p-3"><h3 className="text-xs font-black text-pink-200">HELL のお話と説明（公開前の確認用）</h3><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" data-debug-rhythm-hell-story-play onClick={()=>setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,debug:true})} className="min-h-[48px] rounded-xl bg-pink-700 px-2 text-xs font-black text-white">お話を見る（→説明）</button><button type="button" data-debug-rhythm-hell-guide-open onClick={()=>setRhythmHellGuide({page:0})} className="min-h-[48px] rounded-xl bg-slate-700 px-2 text-xs font-black text-white">説明だけ見る</button></div><RhythmHellPreviewSwitch onChange={async()=>{try{setRhythmHellStorySeenFlag((await storeGet(rhythmHellStorySeenKey(),false,false))===true);setRhythmHellStorySeenLoaded(true);rhythmEventStoryStartedRef.current=rhythmEventStoryStartedRef.current.filter(id=>id!==RHYTHM_HELL_STORY_ID);}catch{}}}/><RhythmSingularityPreviewSwitch onChange={()=>setRhythmBestRecords(r=>({...r}))}/></section>
             {/* ビートダンジョンを公開の前に見る(端末だけ・2026-12-10) */}
             <HomeRefreshPreviewSwitch/>
             {typeof RhythmDungeonPreviewSwitch==='function'&&<section data-debug-rhythm-dungeon className="mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"><h3 className="text-xs font-black text-violet-200">ビートダンジョン</h3><RhythmDungeonPreviewSwitch/>{typeof RhythmDungeonStoryPreviewSwitch==='function'&&<RhythmDungeonStoryPreviewSwitch/>}</section>}
@@ -25339,7 +25371,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);
           const regionCountOf = (f) => dyeRegionCountForArt(masu.baseId, f==='before' ? monsterBeforeArtUrl(masu.baseId) : (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl));
           const regionLabels = ['①','②','③'];
-          const noChange = Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
+          // 染色の大型アップデートの印が入のときは、選び方が違っても見た目が同じなら(「①と同じ」「元の色」など)、染色もどきを使わせない
+          const shown = (c) => _dyedColorsOf(masu.baseId, c, dyeSrc);
+          const sameLook = DYE_V2_ON && dyeForm!=='before' && (() => { const a = shown(dyePreviewColors), b = shown(curColors); return Array.from({length:regionCount},(_,i)=>(a[i]||null)===(b[i]||null)).every(Boolean); })();
+          const noChange = sameLook || Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
           const hasAnyColor = dyePreviewColors.some(Boolean);
           // 部位ごとのタブで切り替える形(DyeTabbedSheet。2026-10-27 社長が案Cを選んだ)。保存の形はこれまでと同じ
           return (
@@ -27752,7 +27787,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <div className="flex items-center gap-1 mt-1">
                           {m?.slotIndex!=null&&<span className={`text-[8px] font-black px-2 py-0.5 rounded-full border ${RANGE_STYLES[m.slotIndex].bg} ${RANGE_STYLES[m.slotIndex].border}`}>{RANGE_LABELS[m.slotIndex]}距離</span>}
                           {colors.length>0
-                            ? colors.filter(Boolean).map((c,ci)=><span key={ci} className="w-3 h-3 rounded-full border border-white/30 shrink-0" style={{backgroundColor:getColorSwatchHex(c)}}/>)
+                            ? colors.filter((c)=>c&&c!==MASU_COLOR_KEEP).map((c,ci)=><span key={ci} className="w-3 h-3 rounded-full border border-white/30 shrink-0" style={{backgroundColor:getColorSwatchHex(c)}}/>)
                             : <span className="text-[8px] text-slate-500">染色なし</span>}
                         </div>
                       </div>

@@ -98,6 +98,9 @@ const approvedRegion = (p, o) => {
   if (b > 200 && r < 80 && g < 80) return 2;
   if (r > 200 && g > 200 && b < 80) return 3;
   if (r > 200 && g < 80 && b > 200) return 4;
+  if (g > 200 && b > 200 && r < 80) return 5;
+  if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;
+  if (b > 200 && g >= 96 && g <= 160 && r < 80) return 7;
   return -1;
 };
 
@@ -126,9 +129,13 @@ const measure = async (dye, images, baseId) => {
     opaque++;
     const want = approvedRegion(ap, o);
     let act = -1, cover = 0;
-    for (let r = 0; r < mp.length; r++) {
-      const c = mp[r][o + 3] / sa;
-      if (c > cover) { cover = c; act = r; }
+    // 部位は番号の順に重ねて塗るので、あとの部位に隠れた分を引いた「見える割合」で比べる
+    // (同じ部位から分かれた部位どうしは、先に塗るほうを境目の下まで敷いてある。15-dye-v2.jsx の _smoothExactMaskAlphas)
+    let left = 1;
+    for (let r = mp.length - 1; r >= 0; r--) {
+      const c = Math.min(1, mp[r][o + 3] / sa), seen = c * left;
+      left *= 1 - c;
+      if (seen >= cover && seen > 0) { cover = seen; act = r; }
     }
     if (want < 0) { if (cover >= COVER_MIN) bleed++; continue; }
     if (act !== want) { wrong++; continue; }
@@ -148,6 +155,8 @@ const measure = async (dye, images, baseId) => {
 (async () => {
   const only = process.argv.slice(2).filter(a => !a.startsWith('--'));
   const dye = loadDyeModule();
+  // 染色の大型アップデート(印 DYE_V2_OPEN・dye-v2-check.js が入にして回す)のマスクは images/monsters/dye2/ にある
+  for (const [id, u] of Object.entries(dye.EXACT_DYE_MASKS || {})) if (/\/dye2\//.test(u)) APPROVED_MASKS[id] = u.split('?')[0];
   const images = loadEmbeddedImages();
   const ids = Object.keys(APPROVED_MASKS).filter(id => !only.length || only.includes(id));
   // 正式マスクを持つモンスターの一覧が実装とずれていないか(足したのにここへ書き忘れる事故を防ぐ)
