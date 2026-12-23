@@ -646,7 +646,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   /* 文の最後の1〜2字だけが次の行へ落ちないよう、行の長さをならして折る(2026-10-21 社長決定・改善部の見直しの洗い出し)。
      「無理はしないで／ね〜！」「ジャック大王があらわれ／た！」のような落ち方を、文言を変えずに防ぐ。
      演奏中の画面は字が少なく、毎フレーム描き直すので外す。tools/boot/ja-wrap-check.js が見張る */
-  .mh-app { text-wrap: pretty; }
+  /* iPhone の Safari(26〜)の pretty は、幅の狭い所で行の数そのものを増やす(90px の札で 7行→11行。助手ライフの家の札が3行になって切れた・2026-12-24)。
+     auto-phrase に対応するブラウザ(Chromium 系)だけに掛け、iPhone はふつうの折り方にする */
+  @supports (word-break: auto-phrase) { .mh-app { text-wrap: pretty; } }
   /* 助手の吹き出しは文が短く、pretty でも「えら／い♪」と残ることがあるので、行の長さをそろえる(balance) */
   .mh-app [data-bubble-text] { text-wrap: balance; }
   [data-rhythm-play-area], [data-rhythm-play-area] * { text-wrap: wrap; }

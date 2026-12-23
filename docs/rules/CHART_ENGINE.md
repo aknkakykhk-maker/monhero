@@ -391,6 +391,8 @@ opt-in の後処理。SONGS に `levelSettle:true` を書いた曲だけに効�
 - **節**: 生成器は `chainSlide:true` の印だけ付ける。ゲームへ書き出すとき(`rhythm-chart-v3-pipeline.js` の書き出し・HELL の `rhythm-hell-mix.js`)に、
   ゲームの `rhythmChainSlideNodeTimes` をそのまま回して `nodeMs` を書く(`rhythm-chain-slide-nodes.js`)。HELL では空へ上げない。
   配信データの書き戻し(`rhythm-runtime-notes.js` の `runtimeRow`)も `nodeMs` を書くので、あとの直しの道具で節が落ちない
+  節を探し始める拍は、拍の表のずれ(つなぎ目・曲線)の分だけ手前へ戻す。戻さないと、ずれの大きい曲で頭の節が抜ける(2026-12-23 r1223-163・Beyond the Falling Sky short ver. の8本)。
+  `rhythm-chart-chain-slide-check.js` の 8. が、全譜面の「始まり→節→終わり」の間を、ゲームの関数を使わずに測る(16分の2つ分まで)
 - 見張り: `rhythm-chart-chain-slide-check.js`(道具の決まり)・`rhythm-node-band-check.js`(公開する譜面。chainSlide を書いた曲を入れてよい曲に数える)。
   見本: [`docs/progress/chain-slide-generator-2026-12-10/`](../progress/chain-slide-generator-2026-12-10/)
 

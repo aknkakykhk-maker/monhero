@@ -526,9 +526,9 @@ const CardRules = ({ onBack, onTutorial }) => (
   <div data-mh-screen data-card-rules className={SCREEN_SHELL_CLASS}>
     <ScreenHead title="ルール" accent="text-amber-200" onBack={onBack}/>
     <div className={`${SCREEN_LIST_CLASS} space-y-2 pb-2`}>
-      {CARD_RULE_PAGES.map((pg) => (
+      {CARD_RULE_PAGES.map((pg, no) => (
         <div key={pg.id} data-card-rule={pg.id} className={SCREEN_PANEL_CLASS}>
-          <div className="text-[16px] font-black leading-tight text-amber-200">{pg.title}</div>
+          <div data-card-rule-no={no + 1} className="text-[16px] font-black leading-tight text-amber-200">{pg.title}</div>
           <ul className="mt-1 space-y-0.5">
             {pg.lines.map((t, i) => <li key={i} className="flex gap-1 text-[13px] font-bold leading-normal text-slate-100" style={JA_WRAP_STYLE}><span className="shrink-0 text-amber-300">・</span><span>{cardRuleLine(t)}</span></li>)}
           </ul>

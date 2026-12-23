@@ -18,8 +18,13 @@ const matrix=(p,W,H,ground,free=0,lift=RHYTHM_SKY_LIFT.ratio)=>{
   const a0=sx*(p.flip===undefined?1:p.flip),b0=k*sx,d0=z*(p.tall||1),a=ca*a0-sa*b0,b=sa*a0+ca*b0,c=-sa*d0,d=ca*d0;
   return [a,b,c,d,px-a*px-c*py+move+(p.fly||0)*W,py-b*px-d*py+(p.lift||0)*H];
 };
-// 拍に合わせた小さな寄り(サビで大きい)。拍の頭でふくらみ、すぐ戻る
-const pulseAt=(songId,grid,size,t)=>{const phase=(t-rhythmBeatZeroAt(grid,t))/grid.beatMs,since=(phase-Math.floor(phase))*grid.beatMs;return size*rhythmSongClimaxAt(songId,t)*Math.exp(-since/130);};
+// 拍に合わせた小さな寄り(サビで大きい)。拍の少し前からふくらみ始め、拍ちょうどでいちばん寄って、すぐ戻る。
+// (拍の頭で1コマで寄せると、道の奥が毎拍飛んで見えた・r1223-169)
+const pulseAt=(songId,grid,size,t)=>{
+  const phase=(t-rhythmBeatZeroAt(grid,t))/grid.beatMs,since=(phase-Math.floor(phase))*grid.beatMs,left=grid.beatMs-since,rise=Math.min(130,grid.beatMs*.4);
+  const v=rhythmSongClimaxAt(songId,t-since+20)*Math.exp(-since/130);if(left>=rise)return size*v;
+  const u=1-left/rise,s=u*u*(3-2*u);return size*(v*(1-s)+rhythmSongClimaxAt(songId,t+left+20)*s);
+};
 
 // ---- 背景の色 ----
 // 月蝕の1枚の「明るさ」を、この帯の色に置きかえる(絵は増やさない)。s=[明るさ(0〜1),色]… k=もとの色を残す割合

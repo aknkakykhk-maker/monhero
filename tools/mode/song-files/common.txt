@@ -29,10 +29,11 @@ const RHYTHM_EXTRA_DIFFICULTIES = Object.freeze([
   // 判定・刻み・相棒は HELL のまま(rhythmChartDifficultyId)。自己ベストとランキングは HELL と別に残る。公開の印は RHYTHM_SINGULARITY_RELEASE
   Object.freeze({ id:'SINGULARITY', maxScore:1050000 }),
 ]);
-// SINGULARITY のコンボボーナス(2026-12-22・社長の決定): クリアした時だけ、最大コンボ × 10点を足す。
+// SINGULARITY のコンボボーナス(2026-12-22・社長の決定。12/24 に10倍へ・r1223-170): クリアした時だけ、最大コンボ × 100点を足す。
+// 12/24 までの記録は × 10 のまま残す(足した分は記録ごとの comboBonus にあるので、足し直しも引き過ぎも起きない)
 // 自己ベスト・順位・合算は足したあとの点で数え、ランク(MF など)と「満点の何%」は足す前の点で決める。マルチの順位も足す前の点で比べる。
 // 足した分は comboBonus として、結果・自己ベスト・順位の内訳(party)に残す(ほかの難易度では項目ごと無い)
-const RHYTHM_COMBO_BONUS_POINTS = Object.freeze({ SINGULARITY:10 });
+const RHYTHM_COMBO_BONUS_POINTS = Object.freeze({ SINGULARITY:100 });
 const rhythmComboBonusOf = (difficultyId, maxCombo, cleared) => cleared===true
   ? (RHYTHM_COMBO_BONUS_POINTS[difficultyId]||0)*Math.max(0,Math.floor(Number(maxCombo)||0)) : 0;
 // ボーナスを抜いた点。from … comboBonus を持つ物(結果・自己ベスト・順位の内訳)。無ければそのままの点
@@ -929,7 +930,9 @@ const rhythmChainSlideNodeTimes=(note,grid)=>{
   const base=beat?beat/4:125;let step=base;while(step<RHYTHM_CHAIN_SLIDE_NODE_MIN_MS)step*=2;
   // 遅い曲(16分が120ms以上)は32分にして細かく並べる(社長「ノーツが細かい」・60ms より詰めない)
   if(base>=120&&base/2>=60)step=base/2;
-  if(beat){for(let k=Math.floor((from-grid.zeroMs)/step)-4,n=0;n<2000;k++,n++){const t=Math.round(rhythmBeatLineTime(grid,grid.zeroMs+k*step));if(t>=to)break;if(t>from&&(!out.length||t-out[out.length-1]>=RHYTHM_CHAIN_SLIDE_NODE_MIN_MS))out.push(t);}}
+  // 拍の表のずれ(つなぎ目・曲線)が遅いほうへ大きい曲は、その分だけ手前の拍から探す(探し始めが遅いと、帯の頭の節・刻みが抜ける・2026-12-23 r1223-163)
+  const late=[grid?.splices,grid?.curve].reduce((sum,list)=>sum+Math.max(0,...(Array.isArray(list)?list:[]).map(row=>Number(row?.[1])||0)),0);
+  if(beat){for(let k=Math.floor((from-grid.zeroMs-late)/step)-4,n=0;n<2000;k++,n++){const t=Math.round(rhythmBeatLineTime(grid,grid.zeroMs+k*step));if(t>=to)break;if(t>from&&(!out.length||t-out[out.length-1]>=RHYTHM_CHAIN_SLIDE_NODE_MIN_MS))out.push(t);}}
   else for(let t=start+step;t<to;t+=step)if(t>from)out.push(Math.round(t));
   return out;
 };
@@ -2935,7 +2938,8 @@ const rhythmComboTickTimes=(note,grid,difficultyId)=>{
   const kept=[];
   for(const t of rhythmSlideBendTimes(note).filter(t=>t>from&&t<to).sort((a,b)=>a-b))if(!kept.length||t-kept[kept.length-1]>=RHYTHM_COMBO_TICK_MIN_GAP_MS)kept.push(t);
   const beats=[];
-  if(beat){for(let k=Math.floor((from-grid.zeroMs)/step)-4,n=0;n<20000;k++,n++){const t=Math.round(rhythmBeatLineTime(grid,grid.zeroMs+k*step));if(t>=to)break;if(t>from)beats.push(t);}}
+  const late=[grid?.splices,grid?.curve].reduce((sum,list)=>sum+Math.max(0,...(Array.isArray(list)?list:[]).map(row=>Number(row?.[1])||0)),0);
+  if(beat){for(let k=Math.floor((from-grid.zeroMs-late)/step)-4,n=0;n<20000;k++,n++){const t=Math.round(rhythmBeatLineTime(grid,grid.zeroMs+k*step));if(t>=to)break;if(t>from)beats.push(t);}}
   else for(let t=start+step;t<to;t+=step)if(t>from)beats.push(Math.round(t));
   const near=(list,t)=>list.some(v=>Math.abs(v-t)<RHYTHM_COMBO_TICK_MIN_GAP_MS);
   const out=kept.slice();

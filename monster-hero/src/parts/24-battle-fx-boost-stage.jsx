@@ -200,7 +200,7 @@ const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = 
         return;
       }
       const sets = battleFxBoostSetsOf(plan), K = battleFxBoostKit(r, plan.kind);
-      const p = { K, c: r, A, E, W: w, H: h, T: plan.T, big: plan.unique, U: plan.unique, v: plan.v, seed: plan.seed, place: BATTLE_FX_RENEW_FLORIEL[plan.key] || { size: 1.7, y: -0.12 }, art: sets[1] ? [0, 1, 2, 3].map((i) => r.sprite(sets[1].name, String(i))) : null };
+      const p = { K, c: r, A, E, W: w, H: h, boss: kb < 1, T: plan.T, big: plan.unique, U: plan.unique, v: plan.v, seed: plan.seed, place: BATTLE_FX_RENEW_FLORIEL[plan.key] || { size: 1.7, y: -0.12 }, art: sets[1] ? [0, 1, 2, 3].map((i) => r.sprite(sets[1].name, String(i))) : null };
       const fx = plan.kind === 'fire' ? battleFxBoostFire(p) : plan.kind === 'bolt' ? battleFxBoostBolt(p) : plan.key === 'n1' ? battleFxBoostGust(p) : battleFxBoostBloom(p);
       const me = r.actorOf(plan.after ? `${plan.me}|after` : plan.me), now = performance.now();
       const play = { plan, fx, k, w, mirror, K, E, at: now, enemy: null, pose: null, fromPose: null, cut: false };

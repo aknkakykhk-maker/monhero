@@ -9,7 +9,7 @@
 // <曲> は曲の id でも、解析のトラック名でもよい。型がまだ無い曲では、曲の読み取りと14の型の一覧を出して止まる(型は人が決める。音の数字だけでは当たらない)。
 // 材料: 曲の拍・盛り上がり・HELL の譜面(ゲームのデータ) + 型(singularity/song-types.json) + 手で組んだ見せ場(singularity/hand/<曲>.json。作り直しても消えない)
 'use strict';
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),os=require('os'),{Worker,isMainThread,parentPort,workerData}=require('worker_threads');
 const {loadGame,songRow,outText,readOut,OUT}=require('./singularity/game');
 const {compose}=require('./singularity/compose'),{TYPES,PARTS}=require('./singularity/moves'),{measure,similar,levelOf,SIM_MAX}=require('./singularity/measure');
 const TYPE_FILE=path.join(__dirname,'singularity/song-types.json'),HAND=path.join(__dirname,'singularity/hand');
@@ -23,14 +23,15 @@ const typeKeys=(id,row)=>row.map(n=>{const k=keyOf[n];if(!k)throw Error(id+': �
 const partName=p=>{const k=p.replace('…','');return PARTS[k]?(p.endsWith('…')?'〃':PARTS[k].name):p.replace(/^(入|大):(.+)$/,(_,a,b)=>a==='入'?'サビの入り':'大きな動き');};
 
 // 1曲を作って、詰めて、測る
-const build=(game,id,row)=>{
+// kept … いま配っている曲ごとの表。HELL の譜面が同じなら、表示の Lv. の元(up)は配っている値のまま変えない(動きの直しで、公開中の Lv. が揺れないように)
+const build=(game,id,row,kept={})=>{
   const made=compose(game,id,{types:typeKeys(id,row),hand:handOf(id)}),hell=game.hellMark(id),draft=songRow(game,made,{up:0,hell});
-  const songs=game.ctx.__songs;songs[id]=draft;const seen=measure(game,id,game.sg.camera(id),draft,made.bars);draft.up=seen.up;
+  const songs=game.ctx.__songs;songs[id]=draft;const seen=measure(game,id,game.sg.camera(id),draft,made.bars);draft.up=kept[id]&&kept[id].hell===hell?kept[id].up:seen.up;
   return {id,row,made,data:draft,seen};
 };
 const report=(game,r)=>{
   const {made,seen,id}=r,song=game.songOf(id),level=game.hellChart(id).level,used=new Set(made.bars.map(b=>b.part.replace('…','')).filter(p=>PARTS[p]));
-  console.log((song?song.displayName:id)+'('+id+') 型 '+r.row.join('+')+(handOf(id)?' + 手で組んだ見せ場':'')+' | HELL Lv.'+level+' → '+levelOf(level,seen.up)+'(+'+(levelOf(level,seen.up)-level)+')');
+  console.log((song?song.displayName:id)+'('+id+') 型 '+r.row.join('+')+(handOf(id)?' + 手で組んだ見せ場':'')+' | HELL Lv.'+level+' → '+levelOf(level,r.data.up)+'(+'+(levelOf(level,r.data.up)-level)+')');
   console.log('  休み '+Math.round(seen.still*100)+'%・部品 '+used.size+'種・見せ場 '+made.spins.length+'回'+(made.big!==null?'・大きな動き1回':'')+(seen.gap?'(次のノーツまで '+seen.gap+'ミリ秒)':'')+'・叩く直前の動き 縦'+seen.press[0].toFixed(0)+'px 横'+seen.press[1].toFixed(0)+'px・見失いやすいノーツ '+seen.up+'%');
 };
 const printBars=r=>{let line='  ';for(const b of r.made.bars){const s=clock(b.a)+' '+partName(b.part||'');if(line.length+s.length>150){console.log(line);line='  ';}line+=s+' | ';}console.log(line);};
@@ -43,7 +44,15 @@ const saveTypes=(types,id,row)=>{
   fs.writeFileSync(TYPE_FILE,'{\n  "note": '+JSON.stringify(types.note)+',\n  "types": '+JSON.stringify(types.types)+',\n  "songs": {\n'+lines.join(',\n')+'\n  }\n}\n');
 };
 
-const main=()=>{
+// 全曲ぶんを手分けして作る(1曲1秒ほど。時間のかかる曲がかたまらないように、1曲ずつ配る)
+const buildAll=(ids,types)=>new Promise((done,fail)=>{
+  const rows=new Map(),queue=[...ids],n=Math.max(1,Math.min(4,os.cpus().length,ids.length));let open=n;if(!ids.length)return done([]);
+  for(let i=0;i<n;i++){
+    const w=new Worker(__filename,{workerData:'singularity'}),next=()=>{const id=queue.shift();if(id)w.postMessage([id,types.songs[id]]);else{w.terminate();if(!--open)done(ids.map(k=>rows.get(k)));}};
+    w.on('message',m=>{if(m!=='ready')rows.set(m.id,m);next();});w.on('error',fail);
+  }
+});
+const main=async()=>{
   const game=loadGame({songs:{}}),types=readTypes(),ids=game.songIds(),before=readOut();
   const twins=(id,track,rows)=>rows.filter(r=>r.id!==id).map(r=>[similar(track,r.track),r.id]).sort((a,b)=>b[0]-a[0]);
   if(has('--track')){
@@ -62,7 +71,7 @@ const main=()=>{
       }catch{/* 無い時は出さない */}
       console.log('14の型(曲名・歌詞・曲の感じから2つ選び、--type 主,副 を付けて打つ):');printTypes(types);return 2;
     }
-    const r=build(game,id,row);report(game,r);printBars(r);
+    const r=build(game,id,row,before.songs);report(game,r);printBars(r);
     // ほかの曲と似すぎていないか(配る物にある曲と比べる)
     const rest=[];for(const other of Object.keys(before.songs)){if(other===id||!ids.includes(other))continue;game.ctx.__songs[other]=before.songs[other];const bars=compose(game,other,{types:typeKeys(other,types.songs[other]),hand:null}).bars;rest.push({id:other,track:measure(game,other,game.sg.camera(other),before.songs[other],bars).track});if(rest.length>=0&&has('--quick'))break;}
     const near=twins(id,r.seen.track,rest)[0];if(near){console.log('  いちばん似ている曲 '+near[1]+' '+near[0].toFixed(2)+'('+SIM_MAX+' 未満)');if(near[0]>=SIM_MAX)r.seen.bad.push('動きが '+near[1]+' と似すぎている('+near[0].toFixed(2)+')');}
@@ -71,10 +80,10 @@ const main=()=>{
     return 0;
   }
   if(!has('--all')&&!has('--check')){console.log(fs.readFileSync(__filename,'utf8').split('\n').slice(0,12).map(l=>l.replace(/^\/\/ ?/,'')).join('\n'));return 0;}
-  const noType=ids.filter(id=>!types.songs[id]),rows=ids.filter(id=>types.songs[id]).map(id=>build(game,id,types.songs[id])),bad=noType.map(id=>id+': 型が決まっていない(--track '+id+' で、型の一覧が出る)');
+  const noType=ids.filter(id=>!types.songs[id]),rows=await buildAll(ids.filter(id=>types.songs[id]),types),bad=noType.map(id=>id+': 型が決まっていない(--track '+id+' で、型の一覧が出る)');
   for(const r of rows)for(const b of r.seen.bad)bad.push(r.id+': '+b);
   let top=[0,'',''];for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const s=similar(rows[i].seen.track,rows[j].seen.track);if(s>top[0])top=[s,rows[i].id,rows[j].id];if(s>=SIM_MAX)bad.push(rows[i].id+' と '+rows[j].id+' の動きが似すぎている('+s.toFixed(2)+')');}
-  const q=(l,p)=>[...l].sort((a,b)=>a-b)[Math.floor(p*(l.length-1))],pick=f=>rows.map(f),adds=pick(r=>levelOf(game.hellChart(r.id).level,r.seen.up)-game.hellChart(r.id).level);
+  const q=(l,p)=>[...l].sort((a,b)=>a-b)[Math.floor(p*(l.length-1))],pick=f=>rows.map(f),adds=pick(r=>levelOf(game.hellChart(r.id).level,r.data.up)-game.hellChart(r.id).level);
   console.log(rows.length+'曲 | 休み '+[0,.5,1].map(p=>Math.round(q(pick(r=>r.seen.still),p)*100)+'%').join('/')+' | 見せ場 '+pick(r=>r.made.spins.length).reduce((a,b)=>a+b,0)+'回・次のノーツまで最短 '+Math.min(...pick(r=>r.seen.gap||9999))+'ミリ秒 | 叩く直前の動き 最大 縦'+Math.max(...pick(r=>r.seen.press[0])).toFixed(0)+'px 横'+Math.max(...pick(r=>r.seen.press[1])).toFixed(0)+'px | いちばん似ている '+top[0].toFixed(2)+'('+top[1]+'×'+top[2]+') | 足す Lv. +'+[0,.5,1].map(p=>q(adds,p)).join('/+'));
   const text=outText(Object.fromEntries(rows.map(r=>[r.id,r.data])));
   if(has('--check')){
@@ -86,4 +95,5 @@ const main=()=>{
   if(has('--write')){fs.writeFileSync(OUT,text);console.log('書いた: '+path.relative(process.cwd(),OUT)+' '+Math.round(text.length/1024)+'KB');}
   console.log('OK');return 0;
 };
-process.exitCode=main();
+if(isMainThread)main().then(code=>{process.exitCode=code;},e=>{console.error(e);process.exitCode=1;});
+else if(workerData==='singularity'){const game=loadGame({songs:{}}),kept=readOut().songs;parentPort.on('message',([id,row])=>parentPort.postMessage(build(game,id,row,kept)));parentPort.postMessage('ready');}
