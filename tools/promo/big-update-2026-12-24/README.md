@@ -13,6 +13,8 @@
 | `ui.js`・`card.js`・`scenes/*.js` | マーケットなどの画面・カード・スタート画面・ホーム・染色・神殿・助手の部屋 |
 | 試合の技 | 枝 `claude/monsuc-boutfx-waza-mi`・`-waza-o` の `tools/success/bout-fx/bout-shoot.js --pick … --at …`(名前を日本語に、体力の数字を隠した写しで撮る) |
 | `logo.py`(本物のロゴと円盤石)・`plates.js`(難易度の札)・`sgscene.py`(札が割れる場面と題字)・`sound.py`(曲のつなぎの音)・`text.js`・`ekonte.py`・`compose.py`・`finish.sh`・`sheet.sh` | 字 → 絵コンテ → 組み立て → 60MB 以下に仕上げ → 1秒ごとの一覧 |
+| `flip-flags.sh`・`shoot-all.sh` | 公開の枝の作業場の印を手元だけで真にして組む(コミットしない)→ 全場面を4本並べて撮り直す |
+| `bout-shoot-promo.js` | 試合の技を撮る(`tools/success/bout-fx/bout-shoot.js` の写し。名前を日本語に、体力の数字を隠した物) |
 | `titlescene.py` | 始まりのタイトルの見せ場(動きと光だけを足す)。材料は `scenes/title-layers.js` の `tl/`(控え `keep/tl/`)と `scenes/boot-home.js boot` の `bt/door` |
 | `stagescene.py` | SINGULARITY の演奏を、横長のまま幅いっぱいに組む。背景は、ゲームの演奏の背景の絵 `images/rhythm-look/eclipse.webp` を素材のフォルダへ写して使う。演奏は `VIEW=768x432` で撮る |
 | `glitch.py` | 撮った素材の、1〜2コマだけのちらつきを探す(当たりの光・揺れも拾うので、絵を見て決める) |
