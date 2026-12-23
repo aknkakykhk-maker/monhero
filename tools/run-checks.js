@@ -251,6 +251,7 @@ const FORCE_CHECKS = [
   // カードの中のボタンの文字が横にあふれて切れる(2026-09-21・ユーザー報告)
   { re: /^monster-hero\/src\/parts\/(10-core|60-app)\.jsx$/,
     checks: ['battle/battle-mode-card-fit-check.js'], why: 'モード選択のカードが崩れていないか' },
+  { re: /^monster-hero\/(src\/parts\/56-monhero-success-main\.jsx|data\/monhero-success\.js)$|^tools\/success\/monsuc-tsuika-show-check\.js$/, checks: ['success/monsuc-tsuika-show-check.js'], why: 'トレーニングの演出中に先に上がった数を見せないか・追加トレボーナスの由来が結果に出るか(2026-12-22)' },
   // ヘルプの🆕(2026-10-18)。added を書き忘れても、印の出し方を壊してもエラーは出ない
   { re: /^monster-hero\/(data\/(help|changelog)\.js|src\/parts\/(10-core|17-release-changelog-login-missions|19-difficulties-and-rules|35-raid-xmas|39-rhythm-dungeon|80-screen-rhythm-dungeon|82-card-event-bonus)\.jsx)$|^tools\/help-live-flags-check\.js$/,
     checks: ['help-live-flags-check.js'], why: '公開中の機能のヘルプと更新履歴が、一覧から抜けていないか' },
