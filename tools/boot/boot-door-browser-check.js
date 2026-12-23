@@ -3,7 +3,7 @@
 //   node tools/boot/boot-door-browser-check.js
 //
 //  ① 扉の形: TAP TO START を1回押すだけで HOME へ着き、扉の写しが残らない(縦390・縦320・横)
-//  ② 設定の窓が開いている間は、押しても進まない
+//  ② 設定の窓が開いている間は、押しても進まない。お知らせは開いて閉じても扉に残り、閉じた所を続けて押してもゲームが始まらない(r1223-178)
 //  ③ 「タイトルへ戻る」のあとも、1回で入り直せる
 //  ④ はじめての人は、助手を選ぶ画面へ進む
 //  ⑤ 本体が届かない時は、扉の形でも「もう1度読み込む」が画面の中に出る
@@ -61,11 +61,22 @@ const SIZES = [['縦390', 390, 844], ['縦320', 320, 568], ['横844', 844, 390]]
     check(`${name}: 押せる時は、輪が満ちている`, await page.evaluate(() => ['.r > i', '.l > i'].every((s) => { const m = getComputedStyle(document.querySelector('.bd-ring ' + s)).transform.match(/-?[\d.e-]+/g).map(Number); return Math.abs(m[0] - 1) < .01 && Math.abs(m[1]) < .01; })));
     const box = await page.evaluate(() => ['.bd-start', '.bd-disc', '.bd-btn.is-news', '.bd-btn.is-set'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
     check(`${name}: 円盤石とボタンが画面の中にある`, box.every(Boolean), box);
+    // お知らせ・設定は70の大きさ(r1223-188)。円盤石・TAP TO START・版の字に重ならず、未読の数の丸も画面の中
+    const bad = await page.evaluate(() => { const R = (e) => e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.bd-ver')); const others = { 始める: R(document.querySelector('.bd-start')), 版: R(g) }, ring = R(document.querySelector('.bd-ring')), cx = (ring.left + ring.right) / 2, cy = (ring.top + ring.bottom) / 2, out = [];
+      for (const e of document.querySelectorAll('.bd-btn,.bd-btn em')) { const q = R(e), n = e.textContent; if (e.matches('.bd-btn') && (Math.round(q.width) !== 70 || Math.round(q.height) !== 70)) out.push(n + ' 大きさ'); if (q.left < 0 || q.right > innerWidth || q.top < 0) out.push(n + ' 画面の外');
+        if (Math.hypot(Math.max(q.left - cx, 0, cx - q.right), Math.max(q.top - cy, 0, cy - q.bottom)) < ring.width / 2) out.push(n + '×円盤石'); for (const [k, o] of Object.entries(others)) if (q.left < o.right && o.left < q.right && q.top < o.bottom && o.top < q.bottom) out.push(n + '×' + k); } return out; });
+    check(`${name}: お知らせ・設定が70の大きさで、ほかと重ならない`, !bad.length, bad);
     if (w === 390) {
       await page.locator('.bd-btn.is-set').click(); await page.waitForTimeout(400);
       await start(page).first().dispatchEvent('pointerdown'); await page.waitForTimeout(600);
       check('設定の窓が開いている間は、押しても進まない', await page.locator('.mh-boot-screen.is-door').count() === 1 && !await page.locator('[data-boot-door-opening]').count());
       await tap(page, /^閉じる$/);
+      const news = async () => { await page.locator('.bd-btn.is-news').click(); await page.locator('[data-news-board]').waitFor({ timeout: 10000 }); await page.waitForTimeout(300); };
+      const onDoor = async () => await page.locator('.mh-boot-screen.is-door').count() === 1 && !await page.locator('[data-boot-door-opening],.mh-title-dialog--changelog').count();
+      await news(); check('扉のお知らせには、行き先の無い下のメニューを出さない', await page.locator('.mh-notice-shared-nav').count() === 0);
+      await tap(page, /^閉じる$/); await page.waitForTimeout(700); check('お知らせを閉じると、扉に戻る', await onDoor());
+      await news(); await page.evaluate(() => { document.querySelector('.mh-title-dialog--changelog [data-mh-back]').click(); }); await start(page).first().dispatchEvent('pointerdown'); await page.waitForTimeout(700);
+      check('閉じた指が続けて触れても、ゲームは始まらない', await onDoor());
     }
     await start(page).click(); const where = await passTitle(page);
     check(`${name}: 1回押すだけで HOME へ着く`, where === 'game' && await home(page), where);
