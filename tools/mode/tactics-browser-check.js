@@ -19,6 +19,7 @@ const fs = require('fs');
 
 const root = path.resolve(TOOLS_DIR, '..');
 const PORT = 8987;
+const { useClearIfAsked, isClear, clearWaveText } = require('../battle/lib/battle-page-read');
 const src = fs.readFileSync(path.join(root, 'monster-hero/src/game-system.jsx'), 'utf8');
 // 画面に出す名前はあとから変わる可能性があるので、定義から読む(idと表示名は一致していなくてよい)
 // ★定義の1行から拾う。並びを決め打ちすると、あいだに項目を足したときに取れなくなる
@@ -64,6 +65,7 @@ const check = (name, ok, detail = '') => {
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -295,8 +297,10 @@ const check = (name, ok, detail = '') => {
     // --- ④ バトル画面がそのモードのものとして立ち上がっている ---
     // ★バトル画面に出るのは short(短い名前)。label をそのまま探すと、
     //   名前を変えたときに落ちる(2026-09-20 に「戦術モード」→「タクティクスチャレンジ」へ変えた)
-    check('バトル画面にモード名が出る', battleText.includes(`${MODE_SHORT} / `), battleText.slice(0, 80));
-    check('ターン制限は既存モードと同じ20ターン', /TURN 1\/20/.test(battleText), battleText.slice(0, 80));
+    // 新しいタクティクスの画面では、モード名は「WAVE ▼」を押した窓の中
+    const modeText = await isClear(page) ? await clearWaveText(page) : null;
+    check('バトル画面にモード名が出る', modeText != null ? modeText.includes(MODE_SHORT) : battleText.includes(`${MODE_SHORT} / `), (modeText || battleText).slice(0, 80));
+    check('ターン制限は既存モードと同じ20ターン', /(?:TURN|ターン) ?1\/20/.test(battleText), battleText.slice(0, 80));
     // ★予告の中身は抽選なので、画面の文字から「予定:」を探すと
     //   「今回はためるだった」ターンで落ちる。吹き出しそのものを見る
     const intentText = await page.evaluate(() =>
@@ -367,6 +371,26 @@ const check = (name, ok, detail = '') => {
 
     // --- 強化の札(2026-09-20 ユーザー指摘「バフ欄が増えると敵や緊急回復等が見えなくなる」) ---
     // ★この帯はどのモードでも同じものを使う。いくつ付いても高さが変わらないことを実寸で見る
+    // 新しいタクティクスの画面は、札の列の代わりに「全員の強化」のボタン1つ(攻撃と守りの合計か、数)。押すと窓に数値つきで並ぶ
+    const clearBuffs = await isClear(page);
+    if (clearBuffs) {
+      const face = await page.evaluate(() => { const b = document.querySelector('[data-battle-buff-toggle]'), r = b && b.getBoundingClientRect(); return b && { t: b.innerText.replace(/\s+/g, ' '), h: Math.round(r.height), w: Math.round(r.width), n: Number(document.querySelector('[data-battle-buffs]')?.getAttribute('data-battle-buffs')), overlay: getComputedStyle(b.parentElement).position }; });
+      check('強化は「全員の強化」のボタン1つで、中身の合計か数が出る', !!face && /全員の強化/.test(face.t) && (/[+−-]\d+%/.test(face.t) || face.t.replace(/\s/g, '').includes(`${face.n}つ`)), JSON.stringify(face));
+      check('強化のボタンが画面を押し広げない(押せる大きさはある)', !!face && face.h >= 44 && face.h <= 60, JSON.stringify(face));
+      const sheet = await page.evaluate(async () => {
+        document.querySelector('[data-battle-buff-toggle]').click(); await new Promise((r) => setTimeout(r, 400));
+        const list = document.querySelector('[data-tactics-clear-sheet="buffs"] [data-battle-buff-list]'); if (!list) return null;
+        const n = list.children.length, text = list.textContent.slice(0, 40);
+        while (list.children.length < 30) list.appendChild(list.children[0].cloneNode(true));
+        let box = list; while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+        const close = [...document.querySelectorAll('[data-tactics-clear-sheet] button')].find((b) => /閉じる/.test(b.textContent)), c = close.getBoundingClientRect(), b = box && box.getBoundingClientRect();
+        const r = { n, text, scroll: !!box && box.scrollHeight > box.clientHeight + 10, inside: !!b && b.top >= 0 && b.bottom <= innerHeight && c.bottom <= innerHeight };
+        while (list.children.length > n) list.removeChild(list.lastChild); close.click(); await new Promise((q) => setTimeout(q, 300)); return r;
+      });
+      check('詳細を開くと数値つきの一覧になる', !!sheet && sheet.n === face.n && /%/.test(sheet.text), JSON.stringify(sheet));
+      check('札が30に増えても、窓と「閉じる」は画面の中に収まる', !!sheet && sheet.inside, JSON.stringify(sheet));
+      check('入り切らないぶんはスクロールで見られる', !!sheet && sheet.scroll, JSON.stringify(sheet));
+    } else {
     const buffBox = await page.evaluate(() => {
       const el = document.querySelector('[data-battle-buffs]');
       if (!el) return null;
@@ -419,6 +443,7 @@ const check = (name, ok, detail = '') => {
       JSON.stringify(buffOpen && buffOpen.grown));
     await page.evaluate(() => { document.querySelector('[data-battle-buff-toggle]')?.click(); });
     await page.waitForTimeout(300);
+    }
 
     const startLife = await lifeOf();
     check('盤面のライフを読める', startLife.ok && startLife.max > 0, startLife.raw || '見つからない');

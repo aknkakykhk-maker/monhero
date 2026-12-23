@@ -77,8 +77,11 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
   await page.waitForTimeout(1500);
 
   // 起動時の事前ロード画面が出るので、「TAP TO START」を押してゲーム本体へ進む
+  // 円盤石の扉(公開の印 homeRefresh)ではタイトル画面が無く、バージョンは「TAP TO START」と同じ画面に出る。押すと消えるので、先に読む
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 30000 }).catch(() => {});
   const startBtn = page.getByRole('button', { name: 'TAP TO START' });
+  const door = await page.evaluate(() => window.__mhBootDoor === true);
+  const doorBuild = door ? await page.locator('.mh-boot-screen.is-door .bd-ver').first().innerText({ timeout: 10000 }).then(t => t.replace(/\s+/g, ' ').trim(), () => '') : '';
   if (await startBtn.count()) { await startBtn.click(); await page.waitForTimeout(1200); }
 
   check('ゲームが描画される', true);
@@ -91,12 +94,12 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
   //   VERSION と日時は別々の要素なので innerText の連結には頼らず、印で拾う
   //   (以前は 'ver ' + BUILD_DATE をトップ画面の本文から探していたが、その表記はもう無い)
   const build = await page.evaluate(() => (typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''));
-  const titleBuild = await page.evaluate(() => {
+  const titleBuild = door ? doorBuild : await page.evaluate(() => {
     const el = document.querySelector('.mh-title-build');
     return el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
   });
   check('タイトルにバージョンが表示される',
-    !!build && titleBuild.includes('VERSION') && titleBuild.includes(build), titleBuild || '(.mh-title-build が無い)');
+    !!build && titleBuild.includes('VERSION') && titleBuild.includes(build), titleBuild || (door ? '(.bd-ver が無い)' : '(.mh-title-build が無い)'));
 
   // タイトル画面からHOMEへ入る
   const toHome = page.getByRole('button', { name: 'トップ画面へ進む' });
