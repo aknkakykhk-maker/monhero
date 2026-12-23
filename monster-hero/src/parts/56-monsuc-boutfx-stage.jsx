@@ -185,7 +185,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     if (!r.told && ((r.sh && q >= 0) || e.ev === 'ko' || r.ended)) { r.told = true; cheer = r.ended ? [4, now + 2600] : e.ev === 'ko' ? [4, now + 1400] : [!e.hit ? 1 : r.big || r.fin ? 3 : e.crit || r.tier >= 3 ? 2 : 1, now + 900]; }
   };
   return {
-    load, has: (k) => !!c && c.has(k), ok: () => ready && !dead && c && !c.lost(), times: () => (R && R.sh ? { ...R.sh.times, name: String(R.e.name || ''), fin: R.fin, crit: !!R.e.crit, res: R.sh.S.res } : null), quads: () => (c ? c.quads() : 0), used: () => (c ? c.used() : 0), missed: () => (c ? c.missed() : 0),
+    load, has: (k) => !!c && c.has(k), ok: () => ready && !dead && c && !c.lost(), times: () => (R && R.sh ? { ...R.sh.times, name: String(R.e.name || ''), fin: R.fin, crit: !!R.e.crit, big: R.big, body: MSX_BOUT_ROCK(F[R.ids[R.od]].sp) ? 'rock' : 'soft', res: R.sh.S.res } : null), row0: () => (R && I ? { pos: I.pos, e: R.e, at: I.at, ended: !!R.ended, win: R.win, rock: { A: MSX_BOUT_ROCK(F[R.ids.A].sp), B: MSX_BOUT_ROCK(F[R.ids.B].sp) } } : null), quads: () => (c ? c.quads() : 0), used: () => (c ? c.used() : 0), missed: () => (c ? c.missed() : 0),
     row(i) { I = i; }, resize(w, h) { if (w === W && h === H) return; W = w; H = h; fit(); size(); if (c) c.resize(W, H); LY = null; key = `${key}*`; },
     draw(T) {
       if (!ready || dead || !I) return; now = T; const k = `${I.pos}-${I.ended ? 1 : 0}`; const nw = k !== key;
@@ -208,21 +208,26 @@ const MSX_FX_CSS = `.mbx{position:absolute;inset:0;overflow:hidden;pointer-event
 .mbx-band{position:absolute;left:-12%;width:124%;top:36%;height:44px;visibility:hidden;background:linear-gradient(90deg,var(--ns),var(--nb) 50%,var(--ns));border:solid #fff;border-width:3px 0;text-align:center}.mbx-band b{display:inline-block;font:900 33px/38px "Hiragino Sans","Noto Sans CJK JP",sans-serif;font-style:italic;letter-spacing:.06em;color:#fff;-webkit-text-stroke:7px rgba(40,10,24,.95);paint-order:stroke}.mbx-band.low{top:26%;height:32px}.mbx-band.low b{font-size:24px;line-height:26px}
 .mbx-ko{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 min(96px,24vw)/1 "Arial Black","Hiragino Sans",sans-serif;font-style:italic;color:#fff3d0;-webkit-text-stroke:.12em #7f1d1d;paint-order:stroke;visibility:hidden;text-shadow:0 6px 0 #450a0a}.mbx-ko span{display:inline-block}
 .msa-stage.mbx-on .msa-intro :is(.pa,.pb) :is(img,div){visibility:hidden}.msa-stage.mbx-on .msa-cut{--k1:var(--bk1,#ff9fc6);--k2:var(--bk2,#d6457f);--k3:#fff}.msa-stage.mbx-on .msa-cut .cb{background:radial-gradient(60% 120% at 26% 60%,#fff,var(--k1) 42%,var(--k2))}`;
-function MsxBoutStage({ venue, log, frames, pos, teams, e, fx, hitMs, total, tier, w, h, ended = false, win = null, light = false, shake = 1, onLive }) {
+const MSX_BOUT_ROCK = (sp) => ['golem', 'monol'].includes(MSX_FX_FAMILY[sp]);   // 岩の体(足音と、落ちた時の音がちがう)
+function MsxBoutStage({ venue, log, frames, pos, teams, e, fx, hitMs, total, tier, w, h, ended = false, win = null, light = false, shake = 1, sound = false, onLive }) {
   const box = useRef(null), cv = useRef(null), lay = useRef(null), eng = useRef(null), wake = useRef(null), rowRef = useRef(null), at = useRef({ k: '', t: 0 });
   const who = ['A', 'B'].map((s) => ((teams[s] && teams[s].members) || []).map((m) => `${m.species}:${(m.colors || []).join(',')}`).join('/')).join('|'), sized = w > 40 && h > 40;
   const k = `${pos}-${ended ? 1 : 0}`; if (at.current.k !== k) at.current = { k, t: typeof performance !== 'undefined' ? performance.now() : 0 };
   rowRef.current = { log, frames, pos, e, fx, hitMs, total, tier, ended, win, at: at.current.t };
+  const said = useRef(''), snd = useRef(sound); snd.current = sound;
   useEffect(() => { const g = eng.current; if (g) { g.resize(w, h); g.row(rowRef.current); if (wake.current) wake.current(); } });
   useEffect(() => {
     if (!sized || !cv.current) return undefined; let dead = false, raf = 0, nap = 0, live = false; const host = box.current.closest('.msa-stage') || box.current; const g = msxFxEngine(cv.current, lay.current, host, { venue, teams, log, frames, w, h, light, shake });
     const off = () => { if (raf) cancelAnimationFrame(raf); clearTimeout(nap); raf = nap = 0; wake.current = null; if (eng.current === g) eng.current = null; g.free(); if (live) { host.classList.remove('mbx-on'); msxFxLiveN--; } live = false; }, fail = () => { off(); if (!dead && onLive) onLive(false); };
-    const step = (T) => { raf = 0; if (dead) return; if (!g.ok()) { fail(); return; } try { g.draw(T); } catch (err) { if (typeof console !== 'undefined') console.warn('試合の演出を止めました', err); fail(); return; } next(); };
+    const step = (T) => { raf = 0; if (dead) return; if (!g.ok()) { fail(); return; } try { g.draw(T); } catch (err) { if (typeof console !== 'undefined') console.warn('試合の演出を止めました', err); fail(); return; } hear(T); next(); };
+    // 音(56-monsuc-bout-se.jsx): 行が変わった最初の1コマで1回だけ呼ぶ。大きさを変えて描き直しても、もう1度は鳴らさない
+    const se = typeof MonsucBoutSe !== 'undefined' ? MonsucBoutSe : null, hear = (T) => { const r = se && g.row0(), k = r && `${r.pos}-${r.ended ? 1 : 0}`; if (!r || said.current === k) return; said.current = k; if (snd.current) se.row({ ...r, q: r.ended ? null : g.times(), late: Math.max(0, T - r.at) }); };
+    if (se && snd.current) { const s = log[0] || {}, names = new Set(); [['A', s.aMoves], ['B', s.bMoves]].forEach(([sd, l]) => (l || []).forEach((x, i) => (Array.isArray(x) ? x : []).forEach((m) => { const f = MSX_FX_FAMILY[(((teams[sd] || {}).members || [])[i] || {}).species] || ''; if (m && m.name) names.add(f ? `${f}/${m.name}` : m.name); }))); se.open([...names]).then((ok) => { if (ok && !dead) se.crowd(true); }); }
     // 描かないコマで画面を起こさない(毎秒60回起こすだけで、描くのと同じくらい重い)。行が変わった時は wake ですぐ起きる
     const next = () => { const w = g.wait(); if (w > 4) nap = setTimeout(() => { nap = 0; if (!dead) raf = requestAnimationFrame(step); }, w); else raf = requestAnimationFrame(step); };
     wake.current = () => { if (nap) { clearTimeout(nap); nap = 0; raf = requestAnimationFrame(step); } };
     g.load().then((ok) => { if (dead) return; if (!ok) { fail(); return; } eng.current = g; g.row(rowRef.current); live = true; msxFxLiveN++; host.classList.add('mbx-on'); if (onLive) onLive(true); if (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP) window.__msxFx = g; raf = requestAnimationFrame(window.__MSX_BOUT_KEEP ? step : () => { raf = requestAnimationFrame(step); }); /* 画面の組み替えと、最初の1コマを同じ回に重ねない */ }).catch(() => { if (!dead) fail(); });
-    return () => { dead = true; off(); };
+    return () => { dead = true; off(); if (se) se.close(); };
   }, [venue, who, sized]);
   return <div ref={box} className="mbx" aria-hidden="true" data-mbx={venue}><style>{MSX_FX_CSS}</style><canvas ref={cv}/><div ref={lay} className="mbx-lay"/></div>;
 }
