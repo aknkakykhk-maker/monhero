@@ -163,7 +163,8 @@ const run = async (browser, mode, errors) => {
     await force(); await page.waitForTimeout(1500);
   };
   const homeRow = async () => ({ top: (await onTop('[data-home-card-battle]')) === true, ...(await homeRow0()) });
-  const homeRow0 = () => page.evaluate(() => ({ faces: [...document.querySelectorAll('[data-assistant-life-home-faces="card"] [data-assistant-life-home-face]')].map((e) => e.getAttribute('data-assistant-life-home-face')).sort().join(','),
+  // 顔の印は、今までのHOMEが data-assistant-life-home-face・新しいHOMEが data-assistant-life-home-dot-face(どちらも目に見える顔)
+  const homeRow0 = () => page.evaluate(() => ({ faces: [...document.querySelectorAll('[data-assistant-life-home-faces="card"] :is([data-assistant-life-home-face],[data-assistant-life-home-dot-face])')].map((e) => e.getAttribute('data-assistant-life-home-face') || e.getAttribute('data-assistant-life-home-dot-face')).sort().join(','),
     up: !!document.querySelector('[data-assistant-life-home-card-up]'), spent: [...document.querySelectorAll('[data-assistant-life-home-faces="card"] [data-assistant-life-home-face-spent="1"]')].map((e) => e.getAttribute('data-assistant-life-home-face')).sort().join(',') }));
   const winScene = () => page.evaluate(() => { window.__mhCardScene = (st) => { st.turn = 12; st.players[1].mons.forEach((m) => { m.life = 0; }); st.winner = 0; st.reason = '全員KO'; st.phase = 'over'; st.pending = null; return st; }; });
   const toResult = async () => {

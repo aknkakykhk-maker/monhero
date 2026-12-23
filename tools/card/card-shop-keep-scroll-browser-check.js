@@ -113,10 +113,14 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 
     // ① パック
     await enter();
+    // 新しい見た目の売り場は、縦に送る一覧でなく棚から選ぶ形。棚のいちばん後ろの袋を選んで台に出し、あとは同じ事(買って戻ると、その袋のまま)を見る
+    const shelf = page.locator('[data-card-shop-pick]'); const stone = (await shelf.count()) > 0;
+    if (stone) { await shelf.last().click(); await sleep(400); }
     const lastPack = await page.evaluate(() => { const r = [...document.querySelectorAll('[data-card-shop-packs] [data-card-shop-pack]')]; return r.length ? r[r.length - 1].getAttribute('data-card-shop-pack') : null; });
     const packSel = `[data-card-shop-pack="${lastPack}"]`;
-    const before = await scrollTo(packSel);
-    check(`${vp.name}: ① いちばん下のパックまで一覧を送れる(${lastPack})`, !!lastPack && before > 50, `scrollTop=${before}`);
+    const before = stone ? null : await scrollTo(packSel);
+    if (stone) { const pick = await shelf.last().getAttribute('data-card-shop-pick'); const at = await seen(packSel); check(`${vp.name}: ① 棚のいちばん後ろのパックまで選べて、台に出る(${pick})`, !!pick && pick === lastPack && (await shelf.count()) === (await page.evaluate(() => CARD_PACKS.length)) && at.ok, JSON.stringify({ pick, lastPack, ...at })); }
+    else check(`${vp.name}: ① いちばん下のパックまで一覧を送れる(${lastPack})`, !!lastPack && before > 50, `scrollTop=${before}`);
     await page.locator(`[data-card-shop-buy="${lastPack}-1"]`).click(); await sleep(400);
     check(`${vp.name}: ① 確認の窓で買える`, await pressBuy());
     await require(path.join(__dirname, 'lib/starter-open-pass.js'))(page);

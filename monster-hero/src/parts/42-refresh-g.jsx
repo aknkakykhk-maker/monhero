@@ -170,6 +170,8 @@ ${RG} [data-card-level]:disabled{opacity:1;color:#8494a6;background:#1b2735!impo
 ${RG} :is([data-card-foe-intro],[data-card-result-talk])>:first-child{-webkit-mask:linear-gradient(90deg,#000 80%,#0000);mask:linear-gradient(90deg,#000 80%,#0000)}
 @media(orientation:portrait) and (max-height:700px){${RG} [data-card-top="foe"]>.mh-scroll{gap:6px}${RG} [data-card-foe-intro]{--mh-foe-art-h:86px}${RG} [data-card-foe-intro]>div:last-child{padding:4px 0}${RG} [data-card-foe-intro]>div:last-child>div:first-child{display:none}${RG} [data-card-foe]>img{width:38px;height:38px}${RG} [data-card-foe-mydeck]{margin-bottom:0}${RG} [data-card-foe-mydeck]>div:first-child{font-size:11px}${RG} [data-card-top="foe"]>.mh-scroll>div:has(+[data-card-level-hint]){display:none}}
 @media(max-width:359px){${RG} [data-card-level]{padding:0;font-size:10px}}
+/* 568×320: 8人を1段に並べると、いちばん長い名前の字が 7px を切るので、札の間を詰めて幅を足す */
+${rgTiny('R [data-card-foe-grid]{column-gap:2px}')}
 ${rfLand(`R [data-card-foe-intro]{--mh-foe-art-h:clamp(84px,26vh,120px)}R [data-card-foe-grid]{grid-template-columns:repeat(8,minmax(0,1fr))!important}R [data-card-top="foe"]>.mh-scroll{gap:7px}`)}
 /* ==== 使うデッキを選ぶ: 石の棚に立てる ==== */
 ${RG} [data-card-deck-pick].mh-screen-shell .rg-shelf{padding-top:12px}
@@ -201,6 +203,8 @@ ${RG} [data-rg-phase="guard"] .rg-scene-tint::after{background:linear-gradient(#
 ${RG} [data-card-head]{height:44px;background:${rfStone('#28425f', 40, 10, '#0000')};box-shadow:0 2px 0 #e0ad45,0 5px 7px #0007}
 ${RG} [data-card-foe-head]{min-height:44px}
 ${RG} [data-card-me-head]{min-height:44px;padding-top:0;padding-bottom:0}
+/* 320×568 で下に余白がある時など、盤の詰め方(84 の boardFit)が最後の段でも入り切らないと、下のボタンが切れた。最後の段まで来た時だけ、2人の帯を細くする */
+${RG} [data-card-battle][data-rg-tight="1"] :is([data-card-foe-head],[data-card-me-head]){min-height:33px}
 ${RG} [data-card-battle] :is([data-card-head] [data-card-log-open],[data-card-quit]){position:relative;border-color:#0a0d0c;color:#fff6dc;background:linear-gradient(#ffffff38,#fff0 30%,#0005),var(--rf-st,none) 0 0/240px,#41607f;box-shadow:inset 0 0 0 1px #e0ad45,0 2px 0 #131f2e;text-shadow:0 1px 2px #000}
 ${RG} [data-card-battle] [data-card-head] [data-card-quit]:not([data-card-replay-exit]){background:linear-gradient(#ffffff38,#fff0 30%,#0005),var(--rf-st,none) 0 0/240px,#a3362a}
 ${RG} [data-card-head] :is([data-card-log-open],[data-card-quit])::after{content:"";position:absolute;inset:-9px -7px}
@@ -289,6 +293,8 @@ ${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain small{color:#e6f0f
 
 /* ==== 図鑑・ルール・記録・オプション・ランキング・マルチの部屋・デッキ登録 ==== */
 /* 選ぶボタン(図鑑・ランキング・オプション): 沈んだ暗い石 / 選んでいる = 明るい石 + 金の縁。44px */
+/* 図鑑の札の列は横に流すだけ。札が44pxになって高さが出たので、縦には流れないと決めておく(見え方は同じ) */
+${RG} [data-card-dex-tabs]{overflow-y:hidden}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl){min-height:44px;border:2px solid transparent!important;border-radius:9px;color:#b9c9da!important;background:linear-gradient(#0006,#0000 45%),#141f30!important;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3a516b}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl):is([aria-pressed="true"],.bg-amber-300,.border-amber-300,[class*="bg-amber-500/"]){color:#ffe9a0!important;background:${rfStone('#4f7699', 90, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #5a3d12;text-shadow:0 1px 2px #000}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl) span{color:inherit!important}

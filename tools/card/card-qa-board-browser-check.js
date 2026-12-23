@@ -328,10 +328,10 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
         if (!ic || !nm || !head || !hand) return null;
         const a = head.getBoundingClientRect(), b = hand.getBoundingClientRect(), q = ic.getBoundingClientRect();
         const side = a.right <= b.left + 1 || b.right <= a.left + 1;
-        return { name: nm.innerText, cut: nm.scrollWidth > nm.clientWidth + 1, icon: !!ic.querySelector('img, span'), iconPx: Math.round(q.width), headH: Math.round(a.height), over: !side && a.bottom > b.top + 1 };
+        return { name: nm.innerText, cut: nm.scrollWidth > nm.clientWidth + 1, icon: !!ic.querySelector('img, span'), iconPx: Math.round(q.width), headH: Math.round(a.height), over: !side && a.bottom > b.top + 1, max: homeRefreshOn() ? 44 : 32 }; // 帯の高さの上限。新しい見た目は、社長の決めた形(部屋の卓)の44px
       });
       await shot(page, `me-icon-${w}x${h}`);
-      check(`⑪ ${w}×${h}: 自分の帯にアイコンと名前が出る・名前が切れない・手札にかからない`, r && r.icon && r.name === '検査ブリーダー' && !r.cut && !r.over && r.headH <= 32, JSON.stringify(r));
+      check(`⑪ ${w}×${h}: 自分の帯にアイコンと名前が出る・名前が切れない・手札にかからない`, r && r.icon && r.name === '検査ブリーダー' && !r.cut && !r.over && r.headH <= r.max, JSON.stringify(r));
       await page.close();
     });
     check('⑫ 対戦開始の画面(VS)の自分側に、自分のアイコンが出る(320・375・390・横844)', vsSeen.length === 4 && vsSeen.every((x) => x.endsWith(':true')), vsSeen.join(' / '));

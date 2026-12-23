@@ -136,7 +136,7 @@ const run = async (browser, mode, errors) => {
     const ids = await page.evaluate(() => (typeof assistantLifeCardIds === 'function' ? assistantLifeCardIds() : null)); // eslint-disable-line no-undef
     check(`① ${mode.label} 助手ライフの口で、カード部屋にいるのがソラシド・えるびんだと読める`, Array.isArray(ids) && ids.slice().sort().join() === LIFE.slice().sort().join(), JSON.stringify(ids));
     const up = await inView('[data-assistant-life-home-card-up]');
-    const faces = await page.evaluate((ids) => ids.every((id) => !!document.querySelector(`[data-assistant-life-home-faces="card"] [data-assistant-life-home-face="${id}"]`)), LIFE);
+    const faces = await page.evaluate((ids) => ids.every((id) => !!document.querySelector(`[data-assistant-life-home-faces="card"] :is([data-assistant-life-home-face="${id}"],[data-assistant-life-home-dot-face="${id}"])`)), LIFE);
     if (!mode.skipHome) check(`① ${mode.label} HOME: カードのボタンのバッジの顔(ソラシド・えるびん)に「UP」が出て、画面に入っている`, faces && up === true, `顔 ${faces} / UP ${up}`);
     await snap('1-home');
     // ② 部屋の窓

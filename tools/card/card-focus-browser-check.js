@@ -60,6 +60,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
         const db = CARD_BATTLE_DATA; // eslint-disable-line no-undef
         const atkP = m === 'attack' ? 0 : 1; // guard・holy は助手が攻める
         const a = st.players[atkP], d = st.players[1 - atkP];
+        // 助手のデッキは毎回くじで変わり、先頭が「文の無いちから技」を持たないモンスターだと場面を作れない(たまに落ちていた)。助手が攻める場面では、こちらの先頭(スターターで決まっている)と同じモンスターにそろえる
+        if (atkP === 1) a.mons[0] = JSON.parse(JSON.stringify(d.mons[0]));
         const mon = a.mons[0];
         const atk = Object.values(db.cards).filter((c) => c.ready && c.user === mon.species && c.kind === 'pow' && !(c.effects || []).length && c.guts > 0).sort((x, y) => x.guts - y.guts)[0];
         window.__mhFocusAtk = atk ? { no: atk.no, name: atk.name, damage: atk.damage } : null;
