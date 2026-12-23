@@ -1,6 +1,6 @@
 'use strict';
-// 下書き(release-entries.js)を、お知らせの新しい画面へ手元だけで流し込んで撮る。a = モンサクの新しい技を出さない形 / b = 出す形
-// 使い方: 新しい画面の入った枝をビルドし、絵を monster-hero/images/events/big-update-*.webp に置いてから、その枝のルートで OUT=<出力> node <このファイル> a,b
+// 下書き(release-entries.js)を、お知らせの新しい画面へ手元だけで流し込んで撮る。a = 公開する形(12/23 に、モンサクの新しい技も出す形に決まった)
+// 使い方: 新しい画面の入った枝をビルドし、絵を monster-hero/images/events/big-update-*.webp に置いてから、その枝のルートで OUT=<出力> node <このファイル> a
 const fs=require('fs'),path=require('path'),http=require('http');const ROOT=path.resolve(process.env.ROOT||process.cwd()),S=process.env.OUT||path.join(ROOT,'tools/out/news-preview');
 const playwright=require('playwright');const {openSession}=require(ROOT+'/tools/playbot/lib/session');const {prepareVeteran}=require(ROOT+'/tools/playbot/lib/seeds');const {SCENES}=require(ROOT+'/tools/browser/visual-scenes');
 process.env.SHOT_DSF='2';
@@ -8,7 +8,6 @@ const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 
 const forms={
  a:({READY})=>{const r=READY.map(e=>({...e}));return r;},
- b:(d)=>{const r=forms.a(d);const w=d.WAITING.map(e=>({...e}));r.splice(3,0,w[0]);return r;},
 };
 async function run(tag,port){
  const data=forms[tag](require('./release-entries.js'));const out=path.join(S,'prev');fs.mkdirSync(path.join(out,'_bot',tag),{recursive:true});
@@ -27,4 +26,4 @@ async function run(tag,port){
  }catch(e){console.log(tag,'NG',String(e).slice(0,300));await shot('stop').catch(()=>{});}finally{await(s.close?s.close():p.context().browser().close());}
 }
 (async()=>{const sv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});await new Promise(o=>sv.listen(0,o));
- await Promise.all((process.argv[2]||'a,b').split(',').map(t=>run(t,sv.address().port)));sv.close();process.exit(0);})();
+ await Promise.all((process.argv[2]||'a').split(',').map(t=>run(t,sv.address().port)));sv.close();process.exit(0);})();

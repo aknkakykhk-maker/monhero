@@ -43,6 +43,14 @@ const READY = [
       '酔いやすい方は、先に「鑑賞」で動きを見られます。演奏中は、一時停止から HELL に変えてやり直せます。',
     ],
   },
+  { // モンサクの新しい試合の技。12/24 の大型アップデートに入れる(社長 r1223-121)。大きい3件は上の3つのまま、モンヒロサクセスの行の一番上に出る。「全部」は、全部の技がそろった時だけ(足りなければ題と1行目を直す)
+    date: "2026-12-24 19:59", type:'content', group:'success', status:'new', title:'モンヒロサクセスの試合の技が、全部新しく',
+    image:'images/events/big-update-monsuc-battle.webp', bannerPos:'100% 50%', // 絵は tools/art-sources/big-update-news/ から写す。右へ寄せるのは、一覧の小さい札でパンドラが切れないように
+    items:[
+      '試合の技が、ひとつずつ違う動きと光になりました。',
+      '技の強さと、勝ち負けの決まり方は変わりません。',
+    ],
+  },
   // ここから3件はモンヒロサクセス(ソダテくん3・窓口 OK 12/23)。印 monsucBeta4 と同じ PR で貼る
   {
     date: "2026-12-24 19:59", type:'content', group:'success', status:'new', helpId:'success-aid-skills', title:'モンヒロサクセス、選べる助手が6人に',
@@ -234,13 +242,5 @@ const READY = [
 ];
 // 同じ日に main へ入った物だけ、上へ足す(入らなければ、出す日に使う)
 const WAITING = [
-  { // モンサクの新しい試合。12/24 12:00 に出すと決まった時だけ、READY の「SINGULARITY」のすぐ下へ移す(大きい3件は「大型アップデート!」「技の演出」「SINGULARITY」のまま。モンヒロサクセスの行の一番上に出る。社長 12/23)。絵はモンサクの技(窓口 12/23)。「全部」は、全部の技がそろった時だけ(足りなければ題と1行目を直す)
-    date: "2026-12-24 19:59", type:'content', group:'success', status:'new', title:'モンヒロサクセスの試合の技が、全部新しく',
-    image:'images/events/big-update-monsuc-battle.webp', bannerPos:'100% 50%', // 絵は tools/art-sources/big-update-news/ から写す(この項目を出す時だけ)。右へ寄せるのは、一覧の小さい札でパンドラが切れないように
-    items:[
-      '試合の技が、ひとつずつ違う動きと光になりました。',
-      '技の強さと、勝ち負けの決まり方は変わりません。',
-    ],
-  },
 ];
 module.exports = { READY, WAITING };
