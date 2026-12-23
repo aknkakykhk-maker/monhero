@@ -10,9 +10,9 @@ const ROOT = path.resolve(__dirname, '../..'), read = (f) => fs.readFileSync(pat
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !d ? '' : ` — ${d}`}`); if (!ok) failed += 1; };
 
 const look = read('30-rhythm-hud-look.jsx'), play = read('30-rhythm-play.jsx');
-const from = look.indexOf('const RHYTHM_HUD_LOOK_RELEASE='), to = look.indexOf('\n', look.indexOf('const rhythmHudLookNow='));
-const RELEASE = /const RHYTHM_HUD_LOOK_RELEASE=true;/.test(look), store = {}, box = { localStorage: { getItem: (k) => { if (store.fail) throw new Error('読めない'); return k in store ? store[k] : null; }, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } } };
-const api = vm.runInNewContext(`${look.slice(from, to)};({now:rhythmHudLookNow,set:rhythmHudLookSetPreference,key:RHYTHM_HUD_LOOK_KEY})`, box);
+const from = look.indexOf('const RHYTHM_HUD_LOOK_KEY='), to = look.indexOf('\n', look.indexOf('const rhythmHudLookNow='));
+const RELEASE = /const RHYTHM_HUD_LOOK_RELEASE = true;/.test(read('17-release-changelog-login-missions.jsx')), store = {}, box = { localStorage: { getItem: (k) => { if (store.fail) throw new Error('読めない'); return k in store ? store[k] : null; }, setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } } };
+const api = vm.runInNewContext(`const RHYTHM_HUD_LOOK_RELEASE=${RELEASE};${look.slice(from, to)};({now:rhythmHudLookNow,set:rhythmHudLookSetPreference,key:RHYTHM_HUD_LOOK_KEY})`, box);
 const on = (v) => { delete store[api.key]; if (v !== undefined) store[api.key] = v; return !!api.now(); };
 check('端末の印の名前は mh_rhythm_hud_look_v1', api.key === 'mh_rhythm_hud_look_v1');
 check('印が無い・壊れているときは、公開の印のとおり', [undefined, '', 'true', '{}', 'null', '2', ' 1'].every((v) => on(v) === RELEASE), [undefined, '', 'true', '{}', 'null', '2', ' 1'].map((v) => `${v}:${on(v)}`).join(' '));

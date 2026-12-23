@@ -3047,8 +3047,8 @@ const RHYTHM_NOTE_SE_TYPES = Object.freeze([
   Object.freeze({ id:'DRUM',     label:'ドラム',   note:'ドン。太鼓の音(フリックはカッ)' }),
   Object.freeze({ id:'WOOD',     label:'ウッド',   note:'コッ。拍子木の音' }),
   Object.freeze({ id:'BELL',     label:'ベル',     note:'キン。鉄琴の澄んだ音' }),
-  Object.freeze({ id:'SPARK',    label:'スパーク', note:'キンッ。刃が合わさって火花が散る音' }),
-  Object.freeze({ id:'POP',      label:'ポップ',   note:'ポッ。はじける泡の音' }),
+  Object.freeze({ id:'SPARK',    label:'スパーク', note:'キンッ。刃が合わさって火花が散る音', releaseFlag:'rhythmHudLook' }),
+  Object.freeze({ id:'POP',      label:'ポップ',   note:'ポッ。はじける泡の音', releaseFlag:'rhythmHudLook' }),
   Object.freeze({ id:'CLASSIC',  label:'クラシック', note:'ピッ。これまでの標準の音' }),
 ]);
 const RHYTHM_NOTE_SE_TYPE_IDS = Object.freeze(RHYTHM_NOTE_SE_TYPES.map(item => item.id));
