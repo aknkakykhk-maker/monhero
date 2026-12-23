@@ -61,8 +61,12 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
         const db = CARD_BATTLE_DATA; // eslint-disable-line no-undef
         const atkP = m === 'attack' ? 0 : 1; // guard・holy は助手が攻める
         const a = st.players[atkP], d = st.players[1 - atkP];
-        const mon = a.mons[0];
-        const atk = Object.values(db.cards).filter((c) => c.ready && c.user === mon.species && c.kind === 'pow' && !(c.effects || []).length && c.guts > 0).sort((x, y) => x.guts - y.guts)[0];
+        const plainPow = (mon) => Object.values(db.cards).filter((c) => c.ready && c.user === mon.species && c.kind === 'pow' && !(c.effects || []).length && c.guts > 0).sort((x, y) => x.guts - y.guts)[0];
+        // 助手のデッキは毎回変わる。合体モンスター(hybrid:…)は自分だけの技カードが無く、先頭に来た回は場面を作れずに落ちていた。
+        // 文の無いちから技を持つ子を先頭に置いてから始める(2026-12-23)
+        const lead = a.mons.findIndex((x) => plainPow(x));
+        if (lead > 0) [a.mons[0], a.mons[lead]] = [a.mons[lead], a.mons[0]];
+        const atk = plainPow(a.mons[0]);
         window.__mhFocusAtk = atk ? { no: atk.no, name: atk.name, damage: atk.damage } : null;
         a.hand = [atk.no, '274', '100', '100', '100'];
         a.guts = Array(9).fill('100');
