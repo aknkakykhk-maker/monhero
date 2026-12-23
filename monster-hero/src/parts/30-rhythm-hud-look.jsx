@@ -505,7 +505,7 @@ ${M}[data-hl-fw] [data-rhythm-pace]{font-size:calc(12px*var(--hl-fp))}${wide} [d
 /* ── コンボと判定(字は RHYTHM_HUD_INK の板) ── */
 ${M} [data-rhythm-combo-box]{visibility:visible${X}}
 /* 道が大きく動く段では、コンボ数を小さくし、横画面では止めるボタンの下の右端へ寄せる。道とかぶる間だけ薄くする(rhythmHudLookDim が印を付ける) */
-${M}[data-rhythm-view-wild="1"] [data-rhythm-combo-box]{scale:${RHYTHM_HUD_LOOK_WILD_COMBO};transition:opacity .28s ease-out}${M} [data-rhythm-combo-box][data-hl-dim="1"]{opacity:calc(var(--mh-combo-opacity,1)*.6)${X}}
+${M}[data-rhythm-view-wild="1"] [data-rhythm-combo-box]{scale:${RHYTHM_HUD_LOOK_WILD_COMBO};transition:opacity .28s ease-out}${M} [data-rhythm-combo-box][data-hl-dim="1"]{opacity:calc(var(--mh-combo-opacity,1)*.7)${X}}
 ${M} [data-rhythm-combo]{font-style:italic;letter-spacing:-.035em;color:transparent${X};-webkit-text-stroke:0${X};text-shadow:none${X};filter:none${X};background:none${X};animation:none${X};transition:none${X}}
 ${M} [data-hl-ink]{position:absolute;pointer-events:none;will-change:transform,opacity}
 /* 元の字は置き場所と大きさを測るためだけに残し、塗らない(塗ると、板の下に使わない層が残る) */
