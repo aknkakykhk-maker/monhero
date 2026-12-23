@@ -24,7 +24,7 @@ fam('ham','''
 超飛び蹴り = leap:leap-l | star:glint*1.2 | fall:x-ham-star*2.4@-1>-130 | hit:kick*.8 crash@-3 | bounce:soar*1.2@-3 | last:burst-l*1.1@-2 | land:thud-l@-3
 回し蹴り = windup:stance*1.1 | hit:kick*1.15@-4 | mid#1-3:kick*1.2^1.06@-3 | mid:swing-m*1.1^1.1@-4 | last:hit-l | last:storm*1.5@-6 | land:thud
 瞬撃 = focus:stance*.9 | vanish:vanish | multi#0-7:hit-s*.95^1.03@-5 | multi#0-7:swing-s^1.03@-4 | cross:dash*1.4@-2 | appear:appear@-3 | tap:tap | multi#8-12:hit-m*.9^1.06@-5 | last:x-ham-shun | land:thud@-2
-ドラゴンキック = sink:stance*.9 | slide:skid*1.2@-2 | hit:kick*.9 | dragon:x-ham-ryu-up*1.15@-3 | roar:roar*.9@-5 | dive:drop-in*.8 | mid#1:swing-xl*1.2@-3 | last:x-ham-ryu-down | land:thud@-4
+ドラゴンキック = sink:stance*.9 gather-l*1.3@-4>230 breath-in@-2>250 | slide:skid*1.2@-2 | hit:kick*.9 | dragon:x-ham-ryu-up*1.15@-3 | roar:roar*.9@-5 | dive:drop-in*.8 | mid#1:swing-xl*1.2@-3 | last:x-ham-ryu-down | land:thud@-4
 暗けい = walk:step*.9@-3 step*.95@-4>220 | hit:palm*1.2@-8 | bow:cloth@-4 | turn:step@-5 | doubt:heart*.8@-2 | leak:crack*1.3@-4 crumble*1.4@-4 | last:x-ham-ankei | land:thud-l*.9@-3
 ''')
 fam('tiger','''

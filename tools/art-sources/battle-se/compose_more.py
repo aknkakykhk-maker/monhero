@@ -99,7 +99,7 @@ fam('zan','''
 ライジングレイヴ = hit:kick*.95 | dash:dash*1.2^1.06@-3 | mid#1-5:cut-s*1^1.05@-1 | peak:hover*1.2 | mid#6:kick*.8 swing-xl*1.4@-3 | plunge:drop-in*2 | last:crater*1.1 cut-l@-4 | land:v-c-paws@-4
 アサルトレイド = gather:shadow*1.1 dark-in*1.3@-3 | eyes:eye*.8 | hit:claw*1.1 swing-l*1.3@-3 | mid#1-2:claw*1.05^.94 | mid#1-2:dash*1.1^.94@-3 | mid#3:cut-l | brake:skid*1.3@-3 | flick:draw*1.4@-2 | last:x-zan-gold | fall:thud-l@-4
 ダークホウスト = crouch:stance*1.05 | vanish:vanish*.9 | dash:dash*1.1^1.05@-4 | multi#0-6:cut-s*.9^1.045@-1 | stand:appear@-2 | flick:snapf@-2 | multi#7-10:cut-m*1^1.06@-2 | last:dark-hit*.95 cut-l*.8@-1 | fall:thud@-1
-アクシズバレット = sink:stance*.9 | glow:gather*1.6 | shot:dash-l*1.2 | hit:cut-l*.95 hit-l@-3 | turn:skid*1.5@-3 | mid#1:kick*.85 cut-m@-2 | soar:soar | peak:glint@-3 | mid#2:cut-l*.75 swing-xl*1.4@-4 | plunge:drop-in*2.2 | last:x-zan-slam | land:v-c-paws@-4
+アクシズバレット = sink:stance*.9 | glow:gather*1.6 gather-l*1.05@-2>120 fire-in*.9@-6>200 | shot:dash-l*1.2 | hit:cut-l*.95 hit-l@-3 | turn:skid*1.5@-3 | mid#1:kick*.85 cut-m@-2 | soar:soar | peak:glint@-3 | mid#2:cut-l*.75 swing-xl*1.4@-4 | plunge:drop-in*2.2 | last:x-zan-slam | land:v-c-paws@-4
 ''')
 fam('illumine','''
 ストレート = draw:tense*.95 | step:dash*1.1 | hit:hit-m*.95 needle@-3 | last:through*.8 hit-xl@-2 | land:thud-l@-3
@@ -172,7 +172,7 @@ fam('kuromy','''
 fam('pandora','''
 ルミナスレイ = turn:spin | fan:feather@2 glint@-2 | gather:gather*2 | hit:ray-thin@4 needle@-2 | pillars#0-2:light-on*.95^1.1@2 ripple*1.2^1.1@-2 | last:pillar burst@-2 | back:v-c-paws@-4
 エクリプスノヴァ = close:ripple*.6@2 | aura:gather-l*1.2 | push:hum-quake*.8@1 | swirl:storm*1.6@0 | fuse:shrink*1.2@1 suck*2.2 | throw:swing-xl*2 | hit:dark-hit*.9 | mid#1-2:dark-hit*.95^.92@-3 | suck:suck*1.4@1 | mid#3:x-pan-nova | spikes:cut-l*.8@0 | last:x-pan-pillar | fall:thud-l@-6
-ダイスキライライ = pour:gather-l dark-in@-1>200 | burst:burst*.9@-5 | split:x-pan-split@-4 | apart:swing-xl*1.3@-2 | dash:wing*1.2@0 dash-l@-1 | hands:heart*1.05@0 heart*1.1@-1>230 | repel:spark*.8@-6 | multi#0-2:bolt*1.1^.94@-1 | storm:thunder-far*1.5@-1 | multi#3-6:bolt*1.2^.95@-2 | last:x-pan-thunder | fall:thud-l@-6 | reunite:heart@0
+ダイスキライライ = pour:gather-l dark-in@-1>200 | burst:burst*.9@-7 | split:x-pan-split@-6.5 | apart:swing-xl*1.3@-4 | dash:wing*1.2@0 dash-l@-3 | hands:heart*1.05@0 heart*1.1@-1>230 | repel:spark*.8@-6 | multi#0-2:bolt*1.1^.94@-1 | storm:thunder-far*1.5@-1 | multi#3-6:bolt*1.2^.95@-2 | last:x-pan-thunder | fall:thud-l@-6 | reunite:heart@0
 デュアルスラップ = split:vanish vanish*1.2@-2>70 | cross:swing-l*1.4 | hit:slap*.95 cut-m*1.1@-3 | stop:cloth@-3 | mid#1:slap*1.05@-1 cut-s@-3 | last:slap*.8 hit-m@-2 | back:v-c-paws@-5
 ナイトサンダー = turn:cloth*.8@-1 | creep:shadow*.8@1 | blink:spark*1.3@-3 | hit:bolt*1.1 | last:bolt*.95 dark-hit*1.2@-4
 セラフキック = turn:wing*1.2 | rise:wing soar*1.6@-3 | pass:dash-l*1.5 | hit:cut-thin*1.1@2 kick*1.2@-3 | wings:wing*.8@2 feather@2>60 | last:burst*1.15 cut-open@-3
@@ -320,4 +320,15 @@ fam('melody','''
 ''')
 fam('kyubi','''
 天河天翔 = charge:fire-s*1.1 fire-in@-4>80 | rise:soar | wide:sparkle@2 ripple*.8@1 | gather:gather-l*1.2@-3 light-on*1@-2 light-on*1.12@-2>150 light-on*1.25@-2>300 light-on*1.4@-2>450 | dive:drop-in*1.8@1 fire-in*1.9@-4 | hit:x-kyu-fox*.9 | mid#1:burst*1.1@-5 | last:burst-l@-3 | wave:gust-l@-6 | land:thud-l@-6
+''')
+
+fam('ark','''
+神剣よ断罪を下せ = rise:wing soar*1.2@-4 | halo:ring-metal*.8@-2 ripple*1.1@0 | fall:drop-in*2.5@0 | hit:cut-l*1.05 thud-l*.95@-3 | cross:pillar*1.15@-2 glint@0 | land:feather@0 thud@-6
+聖光よ奇跡を灯せ = rise:wing*1.1 | wing:wing*.8@1 feather@-1 | bow:ring-metal*.75@-2 light-on*.9@0 | draw:bow-draw*.85 gather-l*1.2@-4 | loose:bow-shot*1.05 | hit:needle*.9 through*1.1@-3 | tick:glint*1^1.25@1 | last:x-ark-cross | land:wing*.9@-1 thud@-6
+黎明よ終焉を照らせ = pray:breath-in@-2 sparkle@2 | rise:soar*.9 wing*.9@-1 | wide:ripple*.6@1 | light:light-on*.85^1.06@-2 | eclipse:dark-in*.8 | glint:glint*1.2@1 | pour:swing-xl*1.4 | hit:ray-thin*.9 hit-l@-3 | mid#1-4:ray-thin*.95^1.06@-1 | mid#1-4:hit-m*1^1.04@-5 | close:shrink@0 | last:x-ark-dawn | land:wing*.85@-1 thud@-6
+''')
+fam('monol','''
+たおれこみ = slide:skid*.9 | turn:swing-m*.8 | sway:box-put*.7@-3 box-put*.62@-4>90 | fall:swing-l*.95@-1 | hit:stomp*.7 thud-l*.8@-1 palm*.8@-4 | up:boing*.7@-2 | pop:pop*.9@-2 | back:swing-s*.8@0 box-put*.6@-3>130
+オーロラゲート = lift:ripple*.65@1 hover*.7@1 | leaf:swing-s*.9^1.06@1 light-on*.8^1.1@-3 | hit:dash*1.3 hit-m@-2 | mid#1-3:dash*1.36^1.05@-1 | mid#1-3:hit-m*1.05^1.05@-3 | last:x-mon-gate | land:thud-l@-5
+クリムゾンブレイク = light:reel-stop*.7@-2 light-on*.7@0 | rise:soar*.7 | wide:ripple*.55@1 | box:box-put*.65^.93 light-on*.7^1.08@-3 | fall:drop-in*1.6@1 | hit:x-mon-sky | crack:crack*.85^1.12@0 | last:x-mon-break | wave:gust-l*.8@-5 | land:thud-l*.85@-3 | home:box-put*.6@-5
 ''')

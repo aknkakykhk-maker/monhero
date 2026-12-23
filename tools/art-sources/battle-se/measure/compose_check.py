@@ -53,7 +53,7 @@ def work(n):
     a=min(a,20*np.log10(.95/top));a=round(float(a),1);crit=-6;FN=lambda k,d:max(np.abs((g+l*G(d))*k+f).max() for g,l,_,f in pk.values());fd=D['finLandDb']
     while FN(G(a),fd)>.99 and fd>-20:fd-=1   # とどめの時に当たりを下げる量(とどめの音が重なって割れない所まで)
     a0=a
-    while FN(G(a),fd)>1 and a>a0-1.5:a=round(a-.1,1)   # それでも割れる時だけ、技の全体を少し下げる
+    while FN(G(a),fd)>1 and a>a0-2.5:a=round(a-.1,1)   # それでも割れる時だけ、技の全体を少し下げる
     k=G(a)
     for c in(0,-1,-2,-3,-4,-5):
         if max(np.abs((g+l*G(c))*k+cr).max() for g,l,cr,_ in pk.values())<=.98:crit=c;break
