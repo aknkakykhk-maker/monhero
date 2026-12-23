@@ -2,6 +2,7 @@
 // 技の演出の強化の共通の部品(monster-hero/src/parts/24-battle-fx-boost-gl.jsx)を、本物のブラウザの WebGL で確かめる。
 //   ・公開の印が切なら何も作らない / 絵の重ね方(通常・加算・塗り替え)の色が合う / 組の絵の上限を超えたら古い組から手放す
 //   ・戦いを出たら canvas を 1×1 にしてから手放す / 途中で失われたら「使えない」に変わり、次の戦いで作り直す / 重いときの弱
+//   ・映像(EXスキル・ボスの必殺技)が途中で軽い描き方へ替わる時に、1コマも消えない
 //   node tools/battle/battle-fx-boost-check.js
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -110,6 +111,23 @@ const lateSounds = () => fs.readdirSync(path.dirname(SRC)).filter((f) => /^24-ba
       ok('重いコマが続いたときだけ弱へ・戻さない', a === 'full' && b === 'full' && d === 'full' && e === 'lite' && q.level === 'lite', [a, b, d, e]);
       return R;
     }, code);
+    // 映像(EXスキル・ボスの必殺技)が途中で軽い描き方へ替わる時、面が空のまま画面に出ない(2026-12-23 に1コマ消えていた)。
+    //   面は大きさを変えると中身が消えるので、変えてよいのは描く時だけ。画面の更新は、毎秒30回の端末をまねて手で進める
+    out.push(...await pg.evaluate(async (src) => {
+      const real = window.requestAnimationFrame; let q = []; window.requestAnimationFrame = (f) => q.push(f);
+      try {
+        const Film = new Function(`${src};return BattleFxBoostExFilm;`)(), R = [];
+        for (const [name, boss, show] of [['EXスキル', false, 'wings'], ['ボスの必殺技', true, 'wings']]) {
+          Film.weak = false; const box = document.createElement('div'), cv = document.createElement('canvas'), img = document.createElement('canvas'); img.width = img.height = 64; img.getContext('2d').fillRect(8, 8, 48, 48); box.append(cv); document.body.append(box);
+          const film = new Film(cv, 200, 400, { boss, img, name: '検査の技', tag: '検査', c1: '#ff8080', c2: '#802020', show }), c = film.K.cv, g = film.K.g, full = c.width; let hollow = 0;
+          const ink = () => { const n = new Uint8Array(c.width * c.height * 4); g.readPixels(0, 0, c.width, c.height, g.RGBA, g.UNSIGNED_BYTE, n); return n.some((v, i) => i % 4 === 3 && v); };
+          for (let i = 0; i < 30; i++) { film.draw(300 + i * 30); if (!ink()) hollow++; const w2 = c.width, L = q; q = []; L.forEach((f) => f(i * 33.4)); if (c.width !== w2) hollow++; }
+          R.push({ name: `${name}の映像: 軽い描き方へ替わる時に1コマも消えない`, pass: Film.weak === true && c.width === 120 && full > 120 && hollow === 0, note: `空 ${hollow}コマ / 幅 ${full}→${c.width} / 替わった ${Film.weak}` });
+          film.free(); box.remove();
+        }
+        Film.close(); return R;
+      } finally { window.requestAnimationFrame = real; }
+    }, fs.readFileSync(path.join(path.dirname(SRC), '24-battle-fx-boost-excut.jsx'), 'utf8')));
   } finally { await br.close(); }
   const sounds = lateSounds(), late = sounds.filter((x) => !/\bnow: true\b/.test(x.call));
   out.push({ name: `音を絵に合わせて今すぐ鳴らす(now・${sounds.length}か所)`, pass: sounds.length >= 5 && !late.length, note: late.map((x) => `${x.at} ${x.call}`).join(' / ') || '鳴らす所が見つからない' });
