@@ -7,18 +7,18 @@
 
 | 物 | 確かめ方 |
 | --- | --- |
-| 下の「main に入れる物」が全部入っている | `node tools/boot/big-update-release-check.js`(4つの印が「切」・「まだ main に無い」はボタンの音だけ) |
+| 下の「main に入れる物」が全部入っている | `node tools/boot/big-update-release-check.js`(9つの印が「切」・「まだ main に無い」はボタンの音だけ) |
 | 対戦前の VS を軽くする直し(タクジョウくん2)が入っている | 横の重さが、いまの本番以下 |
 | 重さが、いまの本番以下 | 起動の時間・本体の大きさ・主な画面。測った数字を PR に書く |
 | iPhone の実機で1度見ている | 社長か窓口。デバッグ設定「新しいホームを見る」 |
 
-main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ライフ(#10621)/ 組3 画面の直し / ビートの画面(キョクメンくん)/ 染色(#10593)/ 技の演出(#10580)/ モンサクと新しい助手3人(#10585)/ スタート画面とロード画面 / お知らせの画面(#10620)
+main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ライフ(#10621)/ 組3 画面の直し / ビートの画面(キョクメンくん)/ 染色(#10593)/ 技の演出(#10580)/ モンサクと新しい助手3人(#10585)/ スタート画面とロード画面 / お知らせの画面(`claude/news-screen-refresh-20261223`。#10620 は書き方の決まりで、別の物)/ ビートの演奏(#10587・#10601・`claude/beat-slide-rise-1223`・`claude/beat-light-polish-1222`)。**c73bcb61 は印の前に必須で、`beat-light-polish-1222` にだけある**
 
 ## 2. 印の PR を作る
 
 最新の main から枝を切り、この順に。
 
-1. 印を真にする(4つ全部)
+1. 印を真にする(9つ全部。4つの本体の印と、ビートの5つ)
 
    | 印 | 場所 |
    | --- | --- |
@@ -27,7 +27,11 @@ main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ラ
    | `BATTLE_FX_BOOST_PUBLIC_RELEASE` | `src/parts/17-release-changelog-login-missions.jsx` |
    | `DYE_V2_OPEN` | `data/ally-monsters.js` |
 
-   **触らない印**: `BEAT_QUEST_RELEASE`・`ASSISTANT_COSTUME_PUBLIC_RELEASE`・`TACTICS_MODE_PUBLIC_RELEASE`・ビートの演奏画面の強化の印
+   | `RHYTHM_SINGULARITY_RELEASE`・`RHYTHM_CLEAR_VIEW_RELEASE` | `tools/mode/song-files/common.txt`(`data/rhythm-mode.js` は作られる物なので直さない) |
+   | `RHYTHM_HUD_LOOK_RELEASE` | `src/parts/30-rhythm-hud-look.jsx` |
+   | `RHYTHM_LIGHT_RELEASE`・`RHYTHM_SCENE_LIGHT_RELEASE` | `src/parts/17-release-changelog-login-missions.jsx` |
+
+   **触らない印**: `BEAT_QUEST_RELEASE`・`ASSISTANT_COSTUME_PUBLIC_RELEASE`・`TACTICS_MODE_PUBLIC_RELEASE`
 2. 印の無い物を取り込む: ボタンの音 `claude/ui-se-release`(オンガクくんに、main を取り込んだ先端をもらう)と、効果の直し #10553(スミズミくん)
 3. 更新履歴とヘルプを書く。文は窓口へ。時刻は公開の実時刻(`TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'`)。ボタンの音の枝に入っている項目の時刻も直す
 4. 絵を撮り直す: `node tools/success/monsuc-aid-guide-shoot.js`(助手の特別な力のヘルプの絵)
@@ -50,16 +54,17 @@ main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ラ
 | 1 | `docs/sql/monsuc-rank/MONSUC_RANK_BETA4_REOPEN_APPLY.sql` | モンサクのランキングを β4 で開く |
 | 2 | `docs/sql/rankings/RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql` | 難易度 SINGULARITY の記録を受け取る(#10601 の枝にある) |
 
-`MONSUC_RANK_BETA4_REOPEN_APPLY.sql` は、12/23 10:57 の時点で main にも #10585 の枝にも見つからない。**流す前に、置き場所を窓口に確かめる。**
+1 は枝 `claude/monsuc-new-aids-plan` にある(ミハリ3が中身を確認済み。確かめ用の `…_REOPEN_VERIFY.sql` も同じ所)。**前からある `MONSUC_RANK_BETA4_APPLY.sql` とは別の物。取り違えない。**
 
 ## 4. マージと、その後
 
 1. CI が全部緑・ミハリ OK・SQL 済み・社長の合図、の4つがそろったらマージ係10がマージする
 2. 公開は約10分。本番の `version.json` が新しくなったのを見る
 3. 本番で見る所: ホーム → 5つのタブ → モンヒロバトルの始め方 → 神殿の儀式 → モンサク → 染色 → ボタンの音。縦と横の両方
-4. 困った時: 4つの印を偽に戻す PR を出せば、前の見た目に戻る(前の画面の部品は残してある)。ボタンの音と #10553 には印が無いので、この2つだけは戻す時に取り消しが要る
+4. 困った時: 印を全部偽に戻す PR を出せば、前の見た目に戻る(前の画面の部品は残してある)。ボタンの音と #10553 には印が無いので、この2つだけは戻す時に取り消しが要る
 
-## 5. 決まっていない事(窓口に聞く)
+## 5. 窓口の決め(12/23)
 
-- **SINGULARITY と、演奏の初めの設定(r1223-043)を、この PR で一緒に出すか。** r1222-058 ではモンヒロビートは「別に出す」。一方で r1223-043 は「大型アップデートの日から」で、SQL も公開の前に流す物に入っている。一緒なら、印 `RHYTHM_SINGULARITY_RELEASE` を2章の表と `big-update-release-check.js` に足す
-- #10553 を印の PR に入れるか、先に main へ入れるか。印が無いので、入れた時点で公開される
+- モンヒロビート(演奏画面の強化・SINGULARITY・見やすい視点・上がる/下がるスライド・演奏の初めの設定)も、この PR で一緒に出す
+- #10553 は、この PR に一緒に入れる
+- `claude/monsuc-tsuika-show` は単独で入れない(印が無く、すぐ見た目が変わる)
