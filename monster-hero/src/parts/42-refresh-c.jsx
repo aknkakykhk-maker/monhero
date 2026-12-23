@@ -5,7 +5,7 @@ const RefreshMbMon = ({ m, className = '' }) => {
   const colors = m.masu ? getMasuColors(m.masu) : null, small = monsterSmallIconUrl(m.base);
   return <span className={`mhrc-mon ${className}`} aria-hidden="true">{m.masu && Array.isArray(colors) && colors.some(Boolean)
     ? <DyedMonsterImage baseId={m.base.id} src={m.base.iconUrl || m.base.imgUrl} alt="" draggable={false} masuColors={colors} className="w-full h-full object-contain"/>
-    : <img src={small} alt="" draggable={false} style={monsterArtFitStyle(m.base.id)} className="w-full h-full object-contain"/>}</span>;
+    : <img src={small} alt="" draggable={false} style={monsterArtStyle(small, monsterArtFitStyle(m.base.id), "w-full h-full object-contain")} className="w-full h-full object-contain"/>}</span>;
 };
 // 編成の並び(ids)を、絵を出すための { base, masu } に直す。居なくなった個体は飛ばす
 const refreshRosterMons = (ids, masuMons, max) => {

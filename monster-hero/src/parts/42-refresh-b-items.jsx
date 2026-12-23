@@ -3,7 +3,7 @@
 // ・表にまだ無い物は、同じ意味の印(GameMark)、それも無ければ品物の表の絵文字を、同じ大きさの箱に出す。新しい品物が増えても空にならない
 const RF_ITEM_ID = Object.freeze({ diamond: 'diamond_300', dyeMock: 'dye_mock', bondPointReset: 'bond_reset_scroll', uniqueSkillResetTicket: 'unique_skill_reset_ticket', rainbowPsyche: 'rainbow_psyche', rainbowTranscendFruit: 'transcend_fruit_rainbow',
   trainingTicket: 'training_ticket', trainingTicketLarge: 'training_ticket_l', skipTicketJo: 'skip_ticket_jo', skipTicketHa: 'skip_ticket_ha', skipTicketKyu: 'skip_ticket_kyu' });
-const RF_ITEM_MARK = Object.freeze({ beatPoint: 'note', breederPoint: 'star', breederXp: 'grow', cardPackTicket: 'card', soul_crystal: 'gem' });
+const RF_ITEM_MARK = Object.freeze({ beatPoint: 'beat', breederPoint: 'star', breederXp: 'grow', cardPackTicket: 'card', soul_crystal: 'gem' });
 const RfItemArt = ({ type = '', itemId = '', size = 48, className = '' }) => {
   const key = type && type !== 'gameItem' ? type : itemId || '', id = RF_ITEM_ID[key] || key, mark = RF_ITEM_MARK[key] || (String(key).startsWith('transcend_fruit_species_') ? 'shine' : '');
   const box = { width: size, height: size };
