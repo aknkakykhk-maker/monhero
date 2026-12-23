@@ -74,7 +74,7 @@
   `const BATTLE_FX_BOOST_PUBLIC_RELEASE = false;`
   この時は `big-update-release-check.js` が「1つだけ切」を見つけて落ちる。**検査は緩めず**、どう通すかを窓口とミハリ(検査部)で決めてから出す
 - モンサクの新しい試合の技を入れた時: `monsucBoutNew` だけを切に戻せる(ほかの印とは別なので、印の検査は落ちない)
-- 印の無い物(ボタンの音・#10553)は、印では戻らない。取り消しの PR が要る
+- 印の無い物(ボタンの音・#10553・フロリエルの特性)は、印では戻らない。取り消しの PR が要る
 - モンサクの β4 の登録だけを止める(窓口が流す。記録は消えない):
   `revoke execute on function public.monsuc_rank_submit_beta4(text,text,jsonb) from public, anon, authenticated;`
 - SINGULARITY の SQL は戻さない。戻すと、残った記録のせいで失敗する
