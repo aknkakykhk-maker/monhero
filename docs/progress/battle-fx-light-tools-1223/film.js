@@ -1,0 +1,14 @@
+// 止まりの元だけを続けて起こして測る。 node ev.js port [回数]  … 待機中の戦い・CPU 1/4
+const {openBoostBattle}=require('/home/user/monhero/tools/battle/battle-fx-boost-stage');
+(async()=>{const N=+process.argv[3]||6,b=await openBoostBattle({port:+process.argv[2],boost:true,dpr:2}),p=b.page,c=await b.ctx.newCDPSession(p);
+await p.evaluate(()=>window.__bt.setup({team:['Undine','Ark','Golem','Floriel'].map((mon,slot)=>({slot,mon})),hp:9e6}));await p.waitForTimeout(5000);await c.send('Emulation.setCPUThrottlingRate',{rate:4});await p.waitForTimeout(500);
+await p.evaluate(()=>{let l=0;window.__g=[];const f=n=>{if(l)window.__g.push(n-l);l=n;requestAnimationFrame(f)};requestAnimationFrame(f)});
+const run=async(name,prep,act,ms)=>{const G=[],W=[];for(let i=0;i<N;i++){await p.evaluate(prep,i);await p.waitForTimeout(500);await p.evaluate(()=>{window.__g.length=0});W.push(await p.evaluate(async([src,i])=>{const t=performance.now();await (0,eval)('('+src+')')(i);return performance.now()-t},[act.toString(),i]));await p.waitForTimeout(ms);G.push(await p.evaluate(()=>Math.max(...window.__g)))}
+const s=[...G].sort((a,b)=>a-b);console.log(name.padEnd(16),'最長の止まり 中央',s[N>>1].toFixed(0),'最大',s[N-1].toFixed(0),'|',G.map(x=>x.toFixed(0)).join(' '),'| 呼び',W.map(x=>x.toFixed(0)).join(' '))};
+await run('何もしない',()=>{},()=>{},900);
+if(process.argv[4]!=='set')await run('映像の下慣らし',()=>BattleFxBoostExFilm.close(),(i)=>{const L=[...new Set(Object.values(BATTLE_FX_BOOST_EX.BOSS).map(x=>x[1]))];battleFxBoostExReady(L[i%L.length])},1500);
+const SH="[...new Set(Object.values(BATTLE_FX_BOOST_EX.BOSS).map(x=>x[1]))]";
+await p.evaluate(()=>{window.__film=async(show)=>{const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:9999';document.body.append(c);const im=document.querySelector('[data-enemy-art-box] img');const t=performance.now();const f=new BattleFxBoostExFilm(c,390,844,{boss:true,img:im,name:'検査の技',tag:'検査',c1:'#ff8080',c2:'#802020',show,face:[.5,.25]});const a=performance.now();f.draw(0);const z=performance.now();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));f.draw(30);await new Promise(r=>setTimeout(r,300));f.free();c.remove();window.__ms=[a-t,z-a]}});
+await run('用意してから映像',(i)=>{BattleFxBoostExFilm.close();const L=[...new Set(Object.values(BATTLE_FX_BOOST_EX.BOSS).map(x=>x[1]))];battleFxBoostExReady(L[i%L.length]);return new Promise(r=>setTimeout(r,2000))},(i)=>{const L=[...new Set(Object.values(BATTLE_FX_BOOST_EX.BOSS).map(x=>x[1]))];return window.__film(L[i%L.length])},300);
+await run('用意なしで映像',(i)=>BattleFxBoostExFilm.close(),(i)=>{const L=[...new Set(Object.values(BATTLE_FX_BOOST_EX.BOSS).map(x=>x[1]))];return window.__film(L[i%L.length])},300);
+console.log('誤',b.errors.length,b.errors[0]||'');await b.close()})().catch(e=>{console.log('ERR',String(e).slice(0,400));process.exit(1)});

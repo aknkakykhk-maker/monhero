@@ -1,0 +1,12 @@
+// 止まりの元だけを続けて起こして測る。 node ev.js port [回数]  … 待機中の戦い・CPU 1/4
+const {openBoostBattle}=require('/home/user/monhero/tools/battle/battle-fx-boost-stage');
+(async()=>{const N=+process.argv[3]||6,b=await openBoostBattle({port:+process.argv[2],boost:true,dpr:2}),p=b.page,c=await b.ctx.newCDPSession(p);
+await p.evaluate(()=>window.__bt.setup({team:['Undine','Ark','Golem','Floriel'].map((mon,slot)=>({slot,mon})),hp:9e6}));await p.waitForTimeout(5000);await c.send('Emulation.setCPUThrottlingRate',{rate:4});await p.waitForTimeout(500);
+await p.evaluate(()=>{let l=0;window.__g=[];const f=n=>{if(l)window.__g.push(n-l);l=n;requestAnimationFrame(f)};requestAnimationFrame(f)});
+const run=async(name,prep,act,ms)=>{const G=[],W=[];for(let i=0;i<N;i++){await p.evaluate(prep,i);await p.waitForTimeout(500);await p.evaluate(()=>{window.__g.length=0});W.push(await p.evaluate(async([src,i])=>{const t=performance.now();await (0,eval)('('+src+')')(i);return performance.now()-t},[act.toString(),i]));await p.waitForTimeout(ms);G.push(await p.evaluate(()=>Math.max(...window.__g)))}
+const s=[...G].sort((a,b)=>a-b);console.log(name.padEnd(16),'最長の止まり 中央',s[N>>1].toFixed(0),'最大',s[N-1].toFixed(0),'|',G.map(x=>x.toFixed(0)).join(' '),'| 呼び',W.map(x=>x.toFixed(0)).join(' '))};
+await run('何もしない',()=>{},()=>{},900);
+if(process.argv[4]!=='set')await run('映像の下慣らし',()=>BattleFxBoostExFilm.close(),(i)=>{const L=[...new Set(Object.values(BATTLE_FX_BOOST_EX.BOSS).map(x=>x[1]))];battleFxBoostExReady(L[i%L.length])},1500);
+await p.evaluate(()=>{BattleFxBoostExFilm.close();const r=BATTLE_FX_BOOST.renderer;window.__ty={};for(const k of ['addSet','flush','resize','actor']){const f=r[k];r[k]=(...a)=>{const t=performance.now(),v=f(...a),d=performance.now()-t;(window.__ty[k]=window.__ty[k]||[]).push(Math.round(d));return v}}});
+await run('組の絵が届く',()=>{const r=BATTLE_FX_BOOST.renderer;['acts','water','ice','light'].forEach(n=>r.dropSet(n))},(i)=>{const L=i%2?[[2,'大キック'],[0,'ブラッドミスト'],[1,'世界を揺らせ']]:[[2,'大パンチ'],[0,'アクアウェイブ'],[1,'神光よ汚れを祓え']];window.__bt.cards(L.map(([slot,name])=>({slot,name,mon:['Undine','Ark','Golem'][slot]})));return new Promise(r=>setTimeout(r,50))},1500);
+console.log(JSON.stringify(await p.evaluate(()=>Object.fromEntries(Object.entries(window.__ty).map(([k,v])=>[k,[v.length,Math.max(...v),v.reduce((a,b)=>a+b,0)]])))),'[回数,最大,合計] 誤',b.errors.length);await b.close()})().catch(e=>{console.log('ERR',String(e).slice(0,400));process.exit(1)});
