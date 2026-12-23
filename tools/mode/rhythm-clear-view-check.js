@@ -65,8 +65,11 @@ for (const [tag, line, lift] of [['縦', .88, .16], ['横', .795, .39]]) {
 // 4) 演奏画面。時計を止めて同じ瞬間まで進め、月蝕（固定）と突き合わせる
 let P; try { P = require('./lib/rhythm-play-session'); require(path.join(HERE, 'tools/node_modules/playwright')); } catch { console.log('SKIP playwright が無いので、演奏画面は見ない'); process.exit(failed ? 1 : 0); }
 const sharp = require(path.join(HERE, 'tools/node_modules/sharp')), FROM = 45000, STEPS = 60;
+// 両サイドのマスモンは、曲の時計でなく本物の時計で弾む。遅い機械では弾みの途中が写り、左の2体だけがずれた(2026-12-23 CI。手元でも、機械を20倍遅くすると同じ所に出た)。
+// 絵と位置は比べたいので、消さずに、動きだけ「なし」にする
+const STILL = { autoEffectDown: false, laneStyle: 'ECLIPSE_STILL', sideMonsterMotion: 'NONE' };
 async function open(view, diff, clear) {
-  const p = await P.openPlay({ song: 'deinos_phainein', diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: { autoEffectDown: false, laneStyle: 'ECLIPSE_STILL' }, storage: clear ? { [KEY]: 'on' } : {}, ...VIEW(clear) });
+  const p = await P.openPlay({ song: 'deinos_phainein', diff, view, from: FROM, lead: 700, raster: true, step: true, dpr: 2, root: ROOT, settings: STILL, storage: clear ? { [KEY]: 'on' } : {}, ...VIEW(clear) });
   try {
     const { page } = p; await page.evaluate(ms => window.__mhStep.start(ms), FROM);
     // 上の帯(点数・曲の進みのゲージ)は隠す。ゲージの伸びは本物の時計で動くので、同じ設定どうしでも数画素ゆれる
