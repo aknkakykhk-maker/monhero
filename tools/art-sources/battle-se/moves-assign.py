@@ -1,4 +1,5 @@
 # 1技ずつ作り込んだ技の行を monsuc-table.json へ入れる(monsuc-assign.py → monsuc-2-assign.py → これ、の順)。瞬間の時刻は moves-marks.json
+#   {m} は音が1〜3の3本そろっている時だけ。2本なら {n}
 #   行 = [合わせる所, 音, ずらすms, 大きさdB]。合わせる所は hit・multi・mid・last のほか、marks の名前(絵の側のファイルに書いてある物。pull-moves.py で読む)。go = 外れ・ガードでも鳴る / land = 当たった時だけ
 import json,re,os
 H=os.path.dirname(os.path.abspath(__file__))+'/'
@@ -14,7 +15,7 @@ ROWS={
 # ---- ライガー(tiger)。marks のうち、続けて当たる所と同じ時刻の物(two・tail・head・drop・burst・roar など)は、当たりの音が受け持つ ----
 'tiger/かみつき':([('growl','v-kami-growl',-6),('jump','v-kami-jump',-4)],[('hit','v-kami-hit',1),('shake','v-kami-shake-{m}',-1),('letgo','v-kami-letgo',-5)]),
 'tiger/ひっかき':([('hop','v-hikka-hop',-5),('rise','v-hikka-rise',-3)],[('hit','v-hikka-hit',1),('tear','v-hikka-tear',-4)]),
-'tiger/体当たり':([('run','v-taiatari-run-{m}',-2)],[('hit','v-taiatari-hit',1),('skid','v-taiatari-skid',-6)]),
+'tiger/体当たり':([('run','v-taiatari-run-{n}',-2)],[('hit','v-taiatari-hit',1),('skid','v-taiatari-skid',-6)]),
 'tiger/雷撃':([('charge','v-rai-charge',0)],[('hit','v-rai-hit',0),('shock','v-rai-shock',-5),('slump','v-rai-slump',-3)]),
 'tiger/ワンツー':([('stand','v-wantsu-stand',-4)],[('mid','v-wantsu-hit-1',-1),('last','v-wantsu-hit-2',1),('slide','v-wantsu-slide',-1)]),
 'tiger/影撃':([('sink','v-kage-sink',-4),('run','v-kage-run',-5),('burst','v-kage-burst',-6)],[('hit','v-kage-hit',1),('land','v-c-paws',-2)]),
@@ -24,7 +25,7 @@ ROWS={
 'tiger/空中回転アタック':([('jump','v-kaiten-jump',-5),('spin','v-kaiten-spin-{m}',-4)],[('mid','v-kaiten-hit-{m}',-1),('last','v-kaiten-hit-4',0),('grind','v-kaiten-grind',-6),('land','v-c-paws',-2)]),
 'tiger/雷撃コンボ':([('charge','v-raicombo-charge',2)],[('mid','v-raicombo-hit-{m}',-1),('last','v-raicombo-hit-4',0),('push','v-raicombo-push',-3)]),
 'tiger/ブリザード':([('howl','v-blizzard-howl',-4),('wind','v-blizzard-wind',-6)],[('mid','v-blizzard-hit-{m}',-2),('last','v-blizzard-hit-4',1),('bury','v-blizzard-bury',-3)]),
-'tiger/突き刺し':([('scrape','v-tsuki-scrape-{m}',-2),('dash','v-tsuki-dash',-4)],[('hit','v-tsuki-hit',1),('lift','v-tsuki-lift',-1),('toss','v-tsuki-toss',-5),('land','v-c-fall-4',-3)]),
+'tiger/突き刺し':([('scrape','v-tsuki-scrape-{n}',-2),('dash','v-tsuki-dash',-4)],[('hit','v-tsuki-hit',1),('lift','v-tsuki-lift',-1),('toss','v-tsuki-toss',-5),('land','v-c-fall-4',-3)]),
 'tiger/落雷共鳴':([('stomp','v-kyomei-stomp-{m}',-4),('rear','v-kyomei-rear',-4)],[('mid','v-kyomei-hit-{m}',-2),('last','v-kyomei-hit-4',0),('fall','v-c-fall-1',-6)]),
 'tiger/終狼咆哮':([('inhale','v-shuro-inhale',-5),('shadow','v-shuro-shadow',-5)],[('multi','v-shuro-hit-{m}',-1),('fall','v-c-fall-4',-4)]),
 'tiger/ライジングブースト':([('charge','v-rising-charge',-5),('dash','v-rising-dash',-5)],[('hit','v-rising-hit-1',0),('rise','v-rising-rise',-5),('top','v-rising-hit-2',0),('crash','v-rising-hit-3',0)]),

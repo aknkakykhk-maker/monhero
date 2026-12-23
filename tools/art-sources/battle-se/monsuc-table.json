@@ -1216,7 +1216,7 @@
   },
   "突き刺し": {
    "go": [
-    ["scrape","v-tsuki-scrape-{m}",0,-2],
+    ["scrape","v-tsuki-scrape-{n}",0,-2],
     ["dash","v-tsuki-dash",0,-4]
    ],
    "land": [
@@ -3129,7 +3129,7 @@
   },
   "tiger/体当たり": {
    "go": [
-    ["run","v-taiatari-run-{m}",0,-2]
+    ["run","v-taiatari-run-{n}",0,-2]
    ],
    "land": [
     ["hit","v-taiatari-hit",0,1],
