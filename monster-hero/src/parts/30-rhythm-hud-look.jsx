@@ -195,16 +195,20 @@ const rhythmHudLookMonFit=root=>{root.style.removeProperty('--hl-m1');root.style
 
 // ===== 左の刃: 点が伸びて、次のランクの切れ目へ届く =====
 // 押すたびに書くのは切り抜きの形だけ(上の帯の中の小さな塗り直し。点の字と同じ層)。赤い印は「自己ベストを取ったときの、ここまでの点」
-const RhythmHudEdge=({hud,maxScore,bestScore,totalNotes,fx=true})=>{
-  const fillRef=useRef(null),bestRef=useRef(null),stepRef=useRef(0),recordRef=useRef(false),max=Number(maxScore)>0?Number(maxScore):1000000,best=Number(bestScore)||0,total=Number(totalNotes)||0;
+// SINGULARITY の自己ベストには、コンボボーナスが入っている。赤い印は刃(足す前の点)と比べるので、抜いた点(bare)で置く。
+// 「自己ベスト更新」は、いまの点にもボーナスを足して(now)、同じ種類の点どうしで比べる。ほかの難易度では、どちらも点そのまま
+const rhythmHudLookBest=(difficultyId,record,runRef)=>({bare:rhythmBareScore(record?.bestScore,record),now:score=>{const run=runRef.current;return rhythmScoreForBest(difficultyId,score,run?.maxCombo,run?.lifeDepleted!==true);}});
+const RhythmHudEdge=({hud,maxScore,bestScore,compare=null,totalNotes,fx=true})=>{
+  const fillRef=useRef(null),bestRef=useRef(null),stepRef=useRef(0),recordRef=useRef(0),max=Number(maxScore)>0?Number(maxScore):1000000,best=Number(bestScore)||0,bare=compare?compare.bare:best,total=Number(totalNotes)||0,nowRef=useRef(null);nowRef.current=compare?compare.now:null;
   const write=useCallback(()=>{const h=hud.get(),el=fillRef.current;if(!el)return;
     const r=Math.max(0,Math.min(1,(Number(h.score)||0)/max));if(Math.abs(r-(el._mhR??-1))>=.004||r===1){el._mhR=r;el.style.setProperty('--xr',r.toFixed(3));}
     // 10万点ごとに、数字が一度だけ弾む
     const step=Math.floor((Number(h.score)||0)/100000);if(step!==stepRef.current){const up=step>stepRef.current;stepRef.current=step;const num=el.closest('[data-rhythm-hud-left]')?.querySelector('[data-rhythm-score]');if(up&&fx&&num&&typeof num.animate==='function')num.animate([{transform:'scale(1)'},{transform:'scale(1.13)',offset:.2},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});}
     // 自己ベストの点を越えたら、右の列の「ベスト比」が「自己ベスト更新」に替わる
-    const now=Number(h.score)||0,record=recordRef.current?now>0:best>0&&now>best;if(record!==recordRef.current){recordRef.current=record;const root=el.closest('main'),tag=root&&root.querySelector('[data-hl-record]');if(tag){if(record)root.setAttribute('data-hl-recorded','1');else root.removeAttribute('data-hl-recorded');if(record&&fx&&typeof tag.animate==='function')tag.animate([{transform:'translateX(70px)',opacity:0},{transform:'translateX(-6px) scale(1.12)',opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.9,.2,1)'});}}
-    const mark=bestRef.current;if(mark&&best>0&&total>0&&h.counts){let n=0;for(const id of RHYTHM_JUDGMENT_IDS)n+=Number(h.counts[id])||0;const p=Math.min(1,best*n/total/max);if(Math.abs(p-(mark._mhP??-1))>=.004){mark._mhP=p;mark.style.transform=`translateX(calc(var(--hl-w)*${p.toFixed(3)}))`;mark.style.opacity='1';}}
-  },[hud,max,best,total,fx]);
+    // recordRef … 越えた時の自己ベスト(0=まだ)。曲の終わりに記録が新しくなっても、札を引っ込めないように覚えておく。ライフが尽きてボーナスが無くなったら引っ込む
+    const now=Number(h.score)||0,mine=typeof nowRef.current==='function'?nowRef.current(now):now,goal=recordRef.current||best,record=goal>0&&mine>goal;if(record!==(recordRef.current>0)){recordRef.current=record?goal:0;const root=el.closest('main'),tag=root&&root.querySelector('[data-hl-record]');if(tag){if(record)root.setAttribute('data-hl-recorded','1');else root.removeAttribute('data-hl-recorded');if(record&&fx&&typeof tag.animate==='function')tag.animate([{transform:'translateX(70px)',opacity:0},{transform:'translateX(-6px) scale(1.12)',opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.9,.2,1)'});}}
+    const mark=bestRef.current;if(mark&&best>0&&total>0&&h.counts){let n=0;for(const id of RHYTHM_JUDGMENT_IDS)n+=Number(h.counts[id])||0;const p=Math.min(1,bare*n/total/max);if(Math.abs(p-(mark._mhP??-1))>=.004){mark._mhP=p;mark.style.transform=`translateX(calc(var(--hl-w)*${p.toFixed(3)}))`;mark.style.opacity='1';}}
+  },[hud,max,best,bare,total,fx]);
   React.useLayoutEffect(()=>hud.subscribe(write),[hud,write]);React.useLayoutEffect(()=>{write();});
   return <div data-hl-edge aria-hidden="true"><i ref={fillRef} data-hl-edge-fill/>{RHYTHM_RANKS.filter(k=>k.min>=max-200000&&k.min<max).map(k=><i key={k.id} data-hl-mark style={{left:`${(k.min/max*100).toFixed(2)}%`}}/>)}{best>0&&<i ref={bestRef} data-hl-best style={{opacity:0}}/>}</div>;
 };
