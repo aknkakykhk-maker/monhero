@@ -74,7 +74,9 @@ async function one(browser, tk, pk, [W, H]) {
     check(`${T}事件簿が開く`, await page.locator('[data-xmas-novel-host]').waitFor({ state: 'attached', timeout: 10000 }).then(() => true, () => false));
     await page.waitForTimeout(2500); await shot('novel');
     const novel = await page.locator('[data-xmas-novel-host]').innerText();
-    check(`${T}${pk === 'mid' ? '「つづきから」が出る' : '起動画面が出る'}`, pk === 'mid' ? /つづき|続き/.test(novel) : /事件簿/.test(novel.replace(/\u200b/g, '')), novel.replace(/\s+/g, ' ').slice(0, 160));
+    // 事件のページの「続きを読む」は、表紙を通らずに続きの場面から始まる(r1223-158)。イベントページからは今までどおり表紙が出る
+    if (t.ended && pk === 'mid') { const at = await page.evaluate(() => { const e = document.querySelector('[data-xmas-novel-host] [data-xmas-novel="read"]'); return e ? e.dataset.scene : ''; }); check(`${T}「続きを読む」で、読みかけの場面から始まる`, at === c3.id, at); }
+    else check(`${T}${pk === 'mid' ? '「つづきから」が出る' : '起動画面が出る'}`, pk === 'mid' ? /つづき|続き/.test(novel) : /事件簿/.test(novel.replace(/\u200b/g, '')), novel.replace(/\s+/g, ' ').slice(0, 160));
     if (t.ended && pk === 'done') {
       // ためた出来事が残っていても、終わったあとは送らない。順位の画面の言葉も終わった形になる
       const r = await page.evaluate(async () => { xmasNovelRankNote({ k: 'end', id: 'END-G' }); await new Promise((x) => setTimeout(x, 1200)); return { flush: await xmasNovelRankFlush(XMAS_NOVEL_SCRIPT), pending: (await xmasNovelRankLoad()).pending.length }; });
