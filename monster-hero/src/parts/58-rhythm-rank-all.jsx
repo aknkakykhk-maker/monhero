@@ -93,7 +93,7 @@ const RhythmRankAllSort = ({ options, value, onPick }) => {
 };
 
 // refreshKey … 「更新」を押すたびに変わる数。onJump が無い所(マルチの部屋の中)では、行は押せない
-const RhythmRankAllPanel = ({ refreshKey, breederName, breederIcon, settle, onJump, view, setView }) => {
+const RhythmRankAllPanel = ({ refreshKey, onRetry, breederName, breederIcon, settle, onJump, view, setView }) => {
   ensureRhythmRankAllCss();
   // 送れる所(親の data-rhythm-ranking-scroll)。初めて描いた時は親の ref がまだ付いていないので、自分から探す
   const rootRef = React.useRef(null); const boxOf = () => (rootRef.current ? rootRef.current.closest('[data-rhythm-ranking-scroll]') : null);
@@ -161,7 +161,7 @@ const RhythmRankAllPanel = ({ refreshKey, breederName, breederIcon, settle, onJu
     body = p === null ? empty('この人の記録が見つかりません', '「戻る」で一覧へ') : p && (rows.length ? <ol className="rx-list" data-rhythm-rank-all-list="person">{rows.map((r) => { const vs = rhythmRankAllCompare(r), made = r.made || r.diff; return <li key={`${r.song}-${r.diff}`}>{row({ 'data-rhythm-rank-all-row': r.song }, go(r.song, made), <>
       <RhythmRankAllArt song={songOf.get(r.song)}/><span className="rx-mid"><b className="rx-song">{nameOf(songOf.get(r.song))}</b><span className="rx-line">{diffLabel(made)}<b className="rx-pt">{Number(r.score).toLocaleString()}</b>{place(r.place)}</span></span>
       {p.me ? <span className="rx-side"><span className="rx-cnt">{r.players}人</span></span> : <span className={`rx-vs ${vs}`}><small>{{ none: 'あなたは', lose: '負けている', win: '勝っている' }[vs]}</small><b>{vs === 'none' ? 'まだ' : `${vs === 'win' ? '+' : '−'}${Math.abs(Number(r.myScore) - Number(r.score)).toLocaleString()}`}</b></span>}</>)}</li>; })}</ol>
-      : empty(filter === 'all' ? 'この難易度の記録はありません' : 'あてはまる曲はありません', '難易度や上の札を替えてみましょう'));
+      : empty(filter === 'all' ? 'この難易度の記録はありません' : 'あてはまる曲はありません', '難易度か絞り込みを替えてみましょう'));
   } else {
     const isSongs = sub === 'songs', sortKey = isSongs ? 'sortSongs' : 'sortPeople';
     tools = <div className="rx-tools"><div className="rx-seg">{[['songs', '全曲'], ['recent', '最近の記録'], ['people', '人']].map(([id, label]) => <button key={id} type="button" data-rhythm-rank-all-sub={id} data-rhythm-event-phase={id} data-rhythm-event-phase-active={sub === id ? '1' : undefined} aria-pressed={sub === id} onClick={() => openSub(id)}>{label}</button>)}</div>
@@ -180,7 +180,7 @@ const RhythmRankAllPanel = ({ refreshKey, breederName, breederIcon, settle, onJu
   }
   const failed = saved && saved.error;
   return <div ref={rootRef} data-rhythm-rank-all={kind}>{tools}
-    {failed && (failed === 'notReady' ? <RefreshBeatEmpty data-rhythm-rank-all-not-ready mon="golem" dim title="ただいま準備中です" note="もうしばらくお待ちください"/> : !ready ? <RefreshBeatEmpty data-rhythm-rank-all-error mon="suezo" dim title="読み込めませんでした" note="電波の良い場所で「更新」をお試しください"/> : <p className="rx-note" data-rhythm-rank-all-error>新しい記録を読み込めませんでした</p>)}
+    {failed && (failed === 'notReady' ? <RefreshBeatEmpty data-rhythm-rank-all-not-ready mon="golem" dim title="ただいま準備中です" note="もうしばらくお待ちください"/> : !ready ? <RefreshBeatEmpty data-rhythm-rank-all-error mon="suezo" dim title="読み込めませんでした" note="電波の良い場所でお試しください" act="もう1度読み込む" onAct={onRetry}/> : <p className="rx-note" data-rhythm-rank-all-error>新しい記録を読み込めませんでした</p>)}
     {!ready && !failed && <p className="rx-note" data-rhythm-rank-all-loading>読み込み中…</p>}
     {body}</div>;
 };

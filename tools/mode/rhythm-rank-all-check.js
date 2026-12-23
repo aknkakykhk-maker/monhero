@@ -89,7 +89,7 @@ const runSize = async (tag, port) => {
     await tap('main[data-rhythm-ranking] > header > button[aria-label="戻る"]'); await p.waitForTimeout(600); await tap('[data-rhythm-demo-ranking]'); await p.waitForTimeout(500); check('曲選びの「順位」は、今までどおり「この曲」', (await p.getAttribute('[data-rhythm-ranking-tab="song"]', 'data-rbt-on')) === '1' && (await count('[data-rhythm-rank-all]')) === 0);
     // 読めない時
     mode = 'missing'; await tap('[data-rhythm-ranking-tab="all"]'); await p.evaluate(() => RHYTHM_RANK_ALL.cache.clear()); await tap('[data-rhythm-ranking-refresh]'); await p.waitForTimeout(400); check('データベースに関数が無い時は「準備中」', (await count('[data-rhythm-rank-all-not-ready]')) === 1);
-    mode = 'down'; await tap('[data-rhythm-ranking-refresh]'); await p.waitForTimeout(400); check('通信できない時は、読み込めなかった知らせ', (await count('[data-rhythm-rank-all-error]')) === 1); mode = 'ok'; await tap('[data-rhythm-ranking-refresh]'); check('「更新」で読み直せる', await ready('songs'));
+    mode = 'down'; await tap('[data-rhythm-ranking-refresh]'); await p.waitForTimeout(400); check('通信できない時は、読み込めなかった知らせ', (await count('[data-rhythm-rank-all-error]')) === 1); mode = 'ok'; await tap('[data-rhythm-rank-all-error] button'); check('「もう1度読み込む」で読み直せる', await ready('songs'));
     check('内部のIDを画面に出さない・エラーが無い', !errs.length, errs.slice(0, 2).join(' / '));
   } catch (e) { check('途中で止まらない', false, String(e.message || e).slice(0, 200)); } finally { try { await p.context().browser().close(); } catch (_) {} server.close(); }
 };

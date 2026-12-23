@@ -1430,7 +1430,7 @@ function RhythmRankingScreen({
       const [allRefresh,setAllRefresh]=useState(0);
       const scrollBoxRef=React.useRef(null);
       const goBack=()=>{if(allTab&&allView.person)setAllView({...allView,person:null});else onBackToSongSelect();};
-      const songTab=!allTab&&!totalTabOpen&&!boardTab&&!eventTabOpen;
+      const songTab=!totalTabOpen&&!boardTab&&!eventTabOpen&&!allTab;
       const boards=rhythmEventRanking||{};
       const event=(boardKind&&boards[boardKind])||{status:'idle',window:null,event:null,boards:{}};
       const eventDefinition=event.event||null;
@@ -1632,7 +1632,7 @@ function RhythmRankingScreen({
             className="min-h-[44px] shrink-0 rounded-lg border border-amber-300/50 bg-amber-500/20 px-3 text-[10px] font-black text-amber-50 active:scale-[.98]">いま送る</button>
         </div>}
         <div ref={scrollBoxRef} data-rhythm-ranking-scroll className={`flex-1 overflow-y-auto mh-scroll px-3 pb-6 pt-3${allTab?' rx':''}`} style={{paddingBottom:'calc(1.5rem + var(--mh-sa-bottom))'}}>
-          {allTab&&<RhythmRankAllPanel refreshKey={allRefresh} breederName={breederName} breederIcon={rankingBreederIcon} settle={settleRhythmRankingSubmit} onJump={onJumpToSong} view={allView} setView={setAllView}/>}
+          {allTab&&<RhythmRankAllPanel refreshKey={allRefresh} onRetry={refresh} breederName={breederName} breederIcon={rankingBreederIcon} settle={settleRhythmRankingSubmit} onJump={onJumpToSong} view={allView} setView={setAllView}/>}
           {/* ★ここには説明を置かない(2026-09-11・ユーザー指摘
               「ランキングページに余計な説明が多くて見にくい／横画面対応、ページ説明みたいの、
               助手のコメント、これはなくしていいとおもう」)。
