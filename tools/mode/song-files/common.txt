@@ -16017,7 +16017,8 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
   // (Evans・Sheriruth の HELL では、この重ね直しだけで板に塗る広さの45%)。
   // 切り取り(scissor)で同じ四角形を何回かに分けて描くだけなので、塗られる画素の色は1つも変わらない。
   const COVER_ROW=24,COVER_MAX_RECTS=8,COVER_DRAW_PX=7000;
-  let wantCover=false,trackCover=false,coverRows=null,coverCount=0,coverSplit=-1; // coverSplit … 分けた四角の数(-1 はまだ・範囲が増えたら分け直す)
+  let wantCover=false,trackCover=false,coverDone=false,coverRows=null,coverCount=0,coverSplit=-1; // coverDone … このコマで、もう面を重ねたか
+  // coverSplit … 分けた四角の数(-1 はまだ・範囲が増えたら分け直す)
   const coverReset=()=>{
     coverCount=Math.ceil(viewH/COVER_ROW);
     if(!coverRows||coverRows.length<coverCount*2)coverRows=new Float32Array(coverCount*2);
@@ -16124,7 +16125,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
       if(bloomOn&&r.comp==='lighter')bloomList.push({verts:data.slice(from*4,to*4),mode:r.mode,paint:r.paint,texture:r.texture,mm:r.m,aa:r.alpha});
       if(trackCover&&r.comp==='source-atop'){
         // 面(1色)と、その手前のふちの色の帯(グラデーション)は、どちらも色のある所にだけ乗る
-        if(!fillStencil)drawCover(from,to-from,r.m);
+        coverDone=true;if(!fillStencil)drawCover(from,to-from,r.m);
         else gl.drawArrays(gl.TRIANGLES,from,to-from);
       }else{
         if(trackCover)includeRun(r,from,to);
@@ -16467,7 +16468,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
       if(lost||!prog)return;syncView();
       // 全面を消すのがふつう。一部だけのときは、はさみで切った範囲だけ消す
       const full=x<=0&&y<=0&&(x+w)*m[0]>=viewW-1&&(y+h)*m[3]>=viewH-1;
-      trackCover=full&&wantCover&&!foreignEnd;
+      trackCover=full&&wantCover&&!foreignEnd;coverDone=false;
       if(trackCover)coverReset();
       gl.clearColor(0,0,0,0);gl.clearStencil(0);
       // 全面を消すなら、待っている描画は描かずに捨ててよい(どうせ消える)。一部だけ消すときは先に描き切る
@@ -16770,6 +16771,8 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
     createLightPen(factory){
       if(lost||!prog||typeof factory!=='function')return null;
       try{lightPenApi=factory(gl,{flush:()=>{flushPending();releaseForeign();},claim:end=>{foreignEnd=end;},view:()=>{syncView();return [viewW,viewH];},lost:()=>lost,stencil:setStencil,
+        // 筆で色を置いた範囲(画面の画素)。教えないと、空中の面の重ね直しが光に乗らず、ノーツのまわりの四角の中だけ光が暗く見える(2026-12-23)
+        covering:()=>trackCover&&!coverDone,cover:coverAdd,
         // 筆の点の入り口は 5〜7 番で、ここの 0〜4 番とは重ならない。入り口・位置や色の値・絵・ステンシルの番号は前のまま残っているので、戻すのはシェーダーと入れ物と重ね方だけ
         resume:()=>{gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,buf);sentComp='';}});restoreMain();}
       catch(e){lightPenApi=null;restoreMain();}
@@ -19081,6 +19084,8 @@ const rhythmBuildCanvasRenderer=()=>{
   };
   // 道の形: 判定線での左右(0〜1)と高さ(0 地上・1 空中)→ 線の左右と、道の奥の左右。使い回す入れ物を返す
   const lightRoad={nl:0,nr:0,ny:0,fl:0,fr:0,fy:0};
+  // 空中の面の下を通る光は、面を重ねるぶん(約2割4分)暗くなる。そのぶん先に濃く描いておく(2026-12-23)。key … 面の見た目 / gain … 濃くする割合 / x0・x1 … 空中の線の左右の端(0〜1)
+  const veil={key:'',gain:1,x0:0,x1:1};
   const roadAt=(left,right,high)=>{const pts=skyFarColumn(left,right,1,high);if(!pts)return null;const a=pts[0],b=pts[pts.length-1],o=lightRoad;o.nl=a.l;o.nr=a.r;o.ny=a.y;o.fl=b.l;o.fr=b.r;o.fy=b.y;return o;};
   const lightOptions={still:false,full:true};let lightReady=false;
   // 大きさと道の形は、1コマに1回だけ計算する(begin で印を外す)
@@ -20068,7 +20073,9 @@ const rhythmBuildCanvasRenderer=()=>{
         touch();glowBegin();drawTick(tk,t,hitY-cssH*RHYTHM_SKY_LIFT.ratio*tk.skyHeight);glowEnd();count++;
       }
       for(let i=edgeRuns.length-1;i>=0;i--){touch();glowBegin();const on=drawEdgeRun(edgeRuns[i],now,hitY);glowEnd();if(on)count++;else edgeRuns.splice(i,1);}
-      if(light){count+=light.look.draw(now,lateSky);light.pen.flush();if(count){ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);}return count;}
+      if(light){count+=light.look.draw(now,lateSky);
+        if(lateSky&&veil.gain>1){const c=roadAt(veil.x0,veil.x1,1);if(c)light.pen.veil(c.nl,c.nr,c.ny,c.fl,c.fr,c.fy,veil.gain);}
+        light.pen.flush();if(count){ctx.globalAlpha=1;ctx.setTransform(dpr,0,0,dpr,0,0);}return count;}
       for(let slot=0;slot<hitSlots.length;slot++){
         const hit=hitSlots[slot];if(!hit)continue;
         const elapsed=now-hit.start,t=elapsed/hit.ms,end=hit.plume?Math.max(hit.ms,HIT_PLUME_MS):hit.ms;
@@ -20478,6 +20485,7 @@ const rhythmBuildCanvasRenderer=()=>{
     // ノーツの上では「面と線がノーツの手前にある」のと同じ絵になる。先に、面と重なる所の地上のノーツを少し暗くする(cover.dim)。
     // このフレームでまだ何も描いていなければ何もしない(描き直さないフレームはそのまま)。2D と WebGL(rhythmCreateGL2D)で同じに描く
     drawSkyCover(cover){
+      if(cover&&light&&veil.key!==cover.key){const a=cover.poly?Number((/,\s*([\d.]+)\)$/.exec(cover.fill)||[])[1]):0;veil.key=cover.key;veil.gain=a>0&&a<.6?1/(1-a):1;veil.x0=cover.line.x0/100;veil.x1=cover.line.x1/100;}
       if(!ctx||!cover||pendingClear||!(cssW>0&&cssH>0))return;
       if(eclipse&&!faces.length&&groundTop>(cover.line.y+(cover.bottom||cover.depth||0))*cssH/100+3){
         // 面を重ねないコマは、この後の空中ノーツの範囲を集める必要もない。
