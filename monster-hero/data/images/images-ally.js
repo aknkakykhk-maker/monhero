@@ -111,6 +111,9 @@ const PANDORA_DEVIL_IMG = "images/monsters/pandora-devil.PNG?v=5ce010729f00";
 // イベント「鍵の向こう側へ」のお話で、箱のすきまからのぞく影(2026-11-02。立ち絵から作った黒い影の絵)
 const PANDORA_SHADOW_IMG = "images/monsters/pandora-shadow.png?v=3883210975c5";
 const PANDORA_ANGEL_IMG = "images/monsters/pandora-angel.PNG?v=d3dedf0b3d90";
+// 分かれた姿の染色のマスク(2026-12-23)。部位の番号と色は体のマスクと同じで、全身が片側の衣装の部位になる
+const PANDORA_ANGEL_DYE_MASK = "images/monsters/pandora-angel-dye-mask.PNG?v=44d7669e42d8";
+const PANDORA_DEVIL_DYE_MASK = "images/monsters/pandora-devil-dye-mask.PNG?v=0ea01c782175";
 const SUEZO_IMG = "images/monsters/suezo.png?v=979846ef01a1";
 const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
 const GOLEM_IMG = "images/monsters/golem.png?v=01ae04d1dd48";
