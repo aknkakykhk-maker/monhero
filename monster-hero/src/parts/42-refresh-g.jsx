@@ -427,8 +427,8 @@ ${rfLand('R [data-card-foe-deck-picker-list]{max-height:264px}')}
 ${rgTiny('R [data-card-foe-deck-picker-list]{max-height:164px}')}
 /* ==== 対戦前の「VS」: 部屋の卓をはさんで、向こうに相手・手前に自分。名前の石は外の端、3体は真ん中の円盤石へ向けて寄せる ==== */
 .rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;cursor:pointer;user-select:none;color:#fff;background:#143a2d}
-.rg-vs-half{position:relative;display:flex;min-width:0;min-height:0;flex:1 1 0;flex-direction:column;container-type:size;--sub:.6;--big:min(44cqw,46cqh,230px)}
-.rg-vs-half.stand{--sub:.55;--big:min(29cqw,44cqh,180px)}.rg-vs-half.me{--big:min(44cqw,56cqh,260px)}
+.rg-vs-half{position:relative;display:flex;min-width:0;min-height:0;flex:1 1 0;flex-direction:column;--sub:.6;--big:min(44*var(--cw),46*var(--ch),230px)}
+.rg-vs-half.stand{--sub:.55;--big:min(29*var(--cw),44*var(--ch),180px)}.rg-vs-half.me{--big:min(44*var(--cw),56*var(--ch),260px)}
 .rg-vs-half::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#0a0808b3,#7a1a1080 45%,#7a1a1000)}
 .rg-vs-half.me::before{background:linear-gradient(#c98a1a00,#c98a1a40 45%,#0d1712cc)}
 .rg-vs-name{position:relative;z-index:3;display:flex;flex:none;min-height:54px;align-items:center;gap:10px;padding:5px 14px;background:${rfStone('#7c2c24', 40, 10, '#0000')};box-shadow:0 2px 0 #e0ad45,0 5px 7px #0007}
@@ -444,7 +444,7 @@ ${RF_H} .rg-vs-style small{padding:0 5px;border-radius:4px;font-size:10px;line-h
 .rg-vs-half.foe .rg-vs-icon{margin:0 0 -34px}
 .rg-vs-stage{position:relative;display:flex;min-height:0;flex:1;align-items:flex-end;justify-content:center;padding:0 6px 56px}
 .rg-vs-half.me .rg-vs-stage{align-items:center;padding:40px 6px 6px}
-.rg-vs-stand{--f:min(15.4cqw,15.2cqh);--fx:calc(var(--f)*1.2);position:absolute;z-index:0;inset:0 0 -17px}
+.rg-vs-stand{--f:min(15.4*var(--cw),15.2*var(--ch));--fx:calc(var(--f)*1.2);position:absolute;z-index:0;inset:0 0 -17px}
 .rg-vs-stand>div{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 36px),0 100%);-webkit-mask:linear-gradient(90deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3));mask:linear-gradient(90deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3))}
 .rg-vs-stand img{position:absolute;max-width:none}
 .rg-vs-half.stand .rg-vs-mons{margin-left:auto}
@@ -463,12 +463,12 @@ ${RF_H} .rg-vs-style small{padding:0 5px;border-radius:4px;font-size:10px;line-h
 .rg-vs-disc .face::after{content:"";position:absolute;inset:0;border-radius:50%;background:#1c100466}
 ${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{position:absolute;inset:0;display:grid;width:auto;height:auto;place-items:center;border-radius:0;background:none;box-shadow:none;font-size:36px;font-weight:900;font-style:normal;line-height:1;color:#ffe9b0;text-shadow:0 -1px 0 #000,0 3px 0 #0a0d0c,0 0 6px #000}
 .rg-vs-go{flex:none;font-size:20px;color:#ffd96a;text-shadow:0 2px 2px #000}
-/* 動き終わった札は、重ねたままにしない(終わりの形は動きの無い時と同じ) */
-.rg-vs :is(.mh-vs-foe,.mh-vs-mon-foe,.mh-vs-mon-me,.mh-vs-pop,.mh-vs-fade,.face){animation-fill-mode:backwards!important}
+/* 大きい札・字の札・石は、動き終わったら重ねたままにしない(終わりの形は動きの無い時と同じ)。全部で解くと、その度の描き直しがかえって重い */
+.rg-vs :is(.mh-vs-foe,.mh-vs-fade,.face){animation-fill-mode:backwards!important}
 @keyframes rgVsTurn{from{transform:rotate(-300deg)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.rg-vs-disc .face{animation:none}}
-@media(max-width:359px){${RF_H} .rg-vs-name>.rg-vs-style{max-width:none}${RF_H} .rg-vs-style>div{flex-wrap:nowrap;font-size:10px;letter-spacing:-.04em;white-space:nowrap}${RF_H} .rg-vs-style>div:last-child{font-size:12px}.rg-vs-name:has(.rg-vs-style){gap:6px}.rg-vs-name{min-height:46px;padding:3px 10px}.rg-vs-name b{font-size:16px}.rg-vs-name small{font-size:11px}.rg-vs-icon{width:60px;height:60px}.rg-vs-say{top:8px;padding:4px 8px;font-size:12px}.rg-vs-disc{width:72px;height:72px;margin:-36px 0 0 -36px}${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{font-size:27px}.rg-vs-stage{padding-bottom:42px}.rg-vs-half.me .rg-vs-stage{padding-top:34px}.rg-vs-half.me{--big:min(44cqw,50cqh)}}
-${rfLand('R .rg-vs{flex-direction:row-reverse}R .rg-vs-half.rg-vs-half{--big:min(38cqw,50cqh,190px)}R .rg-vs-half.rg-vs-half.stand{--big:min(28cqw,44cqh,170px)}R .rg-vs-name{order:9;min-height:50px;box-shadow:0 -2px 0 #e0ad45,0 -5px 7px #0007}R .rg-vs-half .rg-vs-icon.rg-vs-icon{width:60px;height:60px;margin:-18px 0 0}R .rg-vs-half.foe:not(.stand) .rg-vs-name{flex-direction:row-reverse;text-align:right}R .rg-vs-half .rg-vs-stage.rg-vs-stage{align-items:flex-end;padding:8px 6px 16px}R .rg-vs-half.foe .rg-vs-stage.rg-vs-stage{padding-left:40px}R .rg-vs-half.me .rg-vs-stage.rg-vs-stage{padding-right:40px}R .rg-vs-half.foe.stand .rg-vs-stage.rg-vs-stage{padding-left:14px}R .rg-vs-half.stand .rg-vs-mons{margin:0 auto 0 0}R .rg-vs-stand{--f:min(15cqw,15cqh);--fx:calc(100% - var(--f)*1.2);inset:0}R .rg-vs-stand>div{clip-path:none;-webkit-mask:linear-gradient(270deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3));mask:linear-gradient(270deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3))}R .rg-vs-say{right:auto;left:62px;top:14px;width:50%;border-radius:12px 12px 3px 12px}R .rg-vs-cut{top:-4%;left:50%;width:5px;height:108%;margin:0 0 0 -2.5px;transform:rotate(5deg);background:linear-gradient(90deg,#fff3c0,#e0ad45 45%,#8a5a18)}R .rg-vs-disc{top:29%}R .rg-vs-half::before{background:linear-gradient(90deg,#7a1a1026,#7a1a1099)}R .rg-vs-half.me::before{background:linear-gradient(90deg,#0d171299,#c98a1a26)}')}
+@media(max-width:359px){${RF_H} .rg-vs-name>.rg-vs-style{max-width:none}${RF_H} .rg-vs-style>div{flex-wrap:nowrap;font-size:10px;letter-spacing:-.04em;white-space:nowrap}${RF_H} .rg-vs-style>div:last-child{font-size:12px}.rg-vs-name:has(.rg-vs-style){gap:6px}.rg-vs-name{min-height:46px;padding:3px 10px}.rg-vs-name b{font-size:16px}.rg-vs-name small{font-size:11px}.rg-vs-icon{width:60px;height:60px}.rg-vs-say{top:8px;padding:4px 8px;font-size:12px}.rg-vs-disc{width:72px;height:72px;margin:-36px 0 0 -36px}${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{font-size:27px}.rg-vs-stage{padding-bottom:42px}.rg-vs-half.me .rg-vs-stage{padding-top:34px}.rg-vs-half.me{--big:min(44*var(--cw),50*var(--ch))}}
+${rfLand('R .rg-vs{flex-direction:row-reverse}R .rg-vs-half.rg-vs-half{--big:min(38*var(--cw),50*var(--ch),190px)}R .rg-vs-half.rg-vs-half.stand{--big:min(28*var(--cw),44*var(--ch),170px)}R .rg-vs-name{order:9;min-height:50px;box-shadow:0 -2px 0 #e0ad45,0 -5px 7px #0007}R .rg-vs-half .rg-vs-icon.rg-vs-icon{width:60px;height:60px;margin:-18px 0 0}R .rg-vs-half.foe:not(.stand) .rg-vs-name{flex-direction:row-reverse;text-align:right}R .rg-vs-half .rg-vs-stage.rg-vs-stage{align-items:flex-end;padding:8px 6px 16px}R .rg-vs-half.foe .rg-vs-stage.rg-vs-stage{padding-left:40px}R .rg-vs-half.me .rg-vs-stage.rg-vs-stage{padding-right:40px}R .rg-vs-half.foe.stand .rg-vs-stage.rg-vs-stage{padding-left:14px}R .rg-vs-half.stand .rg-vs-mons{margin:0 auto 0 0}R .rg-vs-stand{--f:min(15*var(--cw),15*var(--ch));--fx:calc(100% - var(--f)*1.2);inset:0}R .rg-vs-stand>div{clip-path:none;-webkit-mask:linear-gradient(270deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3));mask:linear-gradient(270deg,#000 calc(var(--f)*2.4),#0000 calc(var(--f)*3.3))}R .rg-vs-say{right:auto;left:62px;top:14px;width:50%;border-radius:12px 12px 3px 12px}R .rg-vs-cut{top:-4%;left:50%;width:5px;height:108%;margin:0 0 0 -2.5px;transform:rotate(5deg);background:linear-gradient(90deg,#fff3c0,#e0ad45 45%,#8a5a18)}R .rg-vs-disc{top:29%}R .rg-vs-half::before{background:linear-gradient(90deg,#7a1a1026,#7a1a1099)}R .rg-vs-half.me::before{background:linear-gradient(90deg,#0d171299,#c98a1a26)}')}
 ${rgTiny('R .rg-vs-name>.rg-vs-style{max-width:none}R .rg-vs-style>div{flex-wrap:nowrap;font-size:10px;letter-spacing:-.05em;white-space:nowrap}R .rg-vs-style>div:last-child{gap:3px;font-size:11px}R .rg-vs-style>div:last-child>small{padding:0 3px}R .rg-vs-style>div:first-child>small{display:none}R .rg-vs-name{min-height:42px;padding:2px 10px}R .rg-vs-name b{font-size:16px}R .rg-vs-name b.long{font-size:13px}R .rg-vs-name small{font-size:11px}R .rg-vs-half .rg-vs-icon.rg-vs-icon{width:50px;height:50px;margin:-14px 0 0}R .rg-vs-disc{width:72px;height:72px;margin:-36px 0 0 -36px}R .rg-vs-disc [data-card-vs-mark].rg-vs-mark{font-size:27px}R .rg-vs-half.stand .rg-vs-mon:last-child>span.long{left:-24px}R .rg-vs-say{left:46px;top:8px;width:54%;padding:4px 8px;font-size:12px}')}
 `; };
 
@@ -674,12 +674,16 @@ const RefreshCardVsStand = ({ src, alt }) => {
   const top = f.head ? `calc(100% - 26px - ${n(y1 * h)})` : `max(6px + ${n(Math.min(0.75, f.above || 0.2) * ASSISTANT_LIFE_STAND_FACE_LEN - (y0 + f.top * (y1 - y0)) * h)}, 100% - ${n(y1 * h)})`; // 丈の短い絵は、体の下が浮かないように下げる
   return <img src={src} alt={alt} draggable={false} style={{ width: `calc(${n(w)})`, height: `calc(${n(h)})`, left: `calc(var(--fx) - ${n((x0 + (Number.isFinite(f.cx) ? f.cx : 0.5) * (x1 - x0)) * w)})`, top }}/>;
 };
+const refreshCardVsSize = () => { const t = rotationAwarePortalTarget(), turned = !!t && t !== document.body; return turned ? { w: window.innerHeight, h: window.innerWidth } : { w: window.innerWidth, h: window.innerHeight }; };
 const RefreshCardVs = ({ db, intro, who, short, step, meIcon, onTap }) => {
   useRefreshCardTint();
   const foe = intro.foe || {}, me = intro.me || {};
-  const wide = typeof window !== 'undefined' && window.innerWidth > window.innerHeight;
+  // 画面の半分(縦は上下・横は左右)の大きさ。--cw・--ch はその 1%。🔄で回している時は、縦と横を入れ替えて見る
+  const [size, setSize] = React.useState(() => refreshCardVsSize());
+  React.useEffect(() => { const f = () => setSize(refreshCardVsSize()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  const wide = size.w > size.h;
   const long = (t) => (String(t || '').length > 11 ? 'long' : undefined);
-  return <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={onTap} className="rg-vs">
+  return <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={onTap} className="rg-vs" style={{ '--cw': `${size.w / (wide ? 200 : 100)}px`, '--ch': `${size.h / (wide ? 100 : 200)}px` }}>
     <style>{CARD_VS_CSS}</style>
     <RefreshCardBoardScene wide={wide}/>
     <div data-card-vs-side="foe" className={`rg-vs-half foe${who ? ' stand' : ''}`}>
