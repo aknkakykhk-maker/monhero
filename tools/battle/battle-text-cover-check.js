@@ -231,6 +231,26 @@ const OVERLAP_FN = () => {
     // 2枚目(守り)。上限1枚のときは置けないので、置けたときだけ測る
     if (await playCard('守り')) await measure('守りのカードも置いたあと');
 
+    // 敵の移動の予告(🏃このあと◯距離へ)と助手の案内(EXの説明)が同時に出る場面。予告は抽選なので、この検査用のブラウザの中だけ値を差し替えて毎回作る
+    // (2026-12-23: 案内の裏に予告が隠れていた。抽選で3回に1回だけ落ちていた)
+    await page.evaluate(() => {
+      const base = BattleScreen;
+      // eslint-disable-next-line no-global-assign
+      BattleScreen = (p) => React.createElement(base, { ...p, isBusy: false, enemyNextIntent: { type: 'MOVE', targetDist: 3 }, tacticsExIntroVisible: true });
+      window.__mhStackMarksDebug.set({ ally: {}, enemy: {} }); // 描き直させる
+    });
+    for (const [w, h] of [[390, 844], [320, 568], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(900);
+      const shown = await page.evaluate(() => ({
+        note: [...document.querySelectorAll('[data-enemy-intent-move],[data-enemy-intent-move-tip]')].filter((e) => e.getClientRects().length).length,
+        tip: !!document.querySelector('[data-tactics-ex-intro]'),
+      }));
+      check(`${w}×${h}: 移動の予告が1つだけと、助手の案内が出ている`, shown.note === 1 && shown.tip, JSON.stringify(shown));
+      const hits = (await page.evaluate(OVERLAP_FN)).filter((x) => /このあと/.test(x));
+      check(`${w}×${h}: 移動の予告が、助手の案内などの文字と重ならない`, hits.length === 0, hits.slice(0, 4).join(' / '));
+    }
+
     check('実行時エラーが出ていない', errors.length === 0, errors.slice(0, 2).join(' / '));
   } catch (e) {
     check('最後まで測れた', false, String(e).slice(0, 160));
