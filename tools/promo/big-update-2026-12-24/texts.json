@@ -1,0 +1,4 @@
+{
+ "logo": {"html": "<div style=\"text-align:center\"><div class=\"gold\" style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:112px;white-space:nowrap;letter-spacing:.02em;line-height:1.1;filter:drop-shadow(0 5px 0 #2a1a05) drop-shadow(0 10px 16px rgba(0,0,0,.7))\">MONSTER HERO</div></div>"},
+ "big": {"html": "<div style=\"text-align:center\"><div style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:158px;white-space:nowrap;letter-spacing:0;line-height:1.12;color:#fff6dd;-webkit-text-stroke:16px #0c1712;paint-order:stroke;text-shadow:0 10px 22px rgba(0,0,0,.8)\">大型<br>アップデート</div></div>"}
+}

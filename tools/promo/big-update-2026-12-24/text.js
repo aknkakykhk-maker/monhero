@@ -1,0 +1,11 @@
+// 字を透過PNGにする(1場面に見出し1つ+短い1行)。字は 白みの石と金。 node text.js <字体のフォルダ> <出す先> <texts.json>
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); const [, , F, OUT, J] = process.argv; const items = JSON.parse(fs.readFileSync(J, 'utf8'));
+const css = ['shippori-mincho-b1/package/800.css', 'zen-kaku-gothic-new/package/700.css', 'zen-kaku-gothic-new/package/900.css'].map((p) => `<link rel="stylesheet" href="file://${path.resolve(F)}/${p}">`).join('');
+const base = `<style>*{box-sizing:border-box}body{margin:0;background:transparent;-webkit-font-smoothing:antialiased}
+.h{font-family:'Shippori Mincho B1';font-weight:800;color:#fff6dd;letter-spacing:.04em;line-height:1.14;white-space:nowrap}.g{font-family:'Zen Kaku Gothic New';font-weight:700;color:#f4e3b4;letter-spacing:.05em;line-height:1.3;white-space:nowrap}
+.sh{paint-order:stroke;-webkit-text-stroke:14px #0c1712;text-shadow:0 6px 18px rgba(0,0,0,.7)}.sg{paint-order:stroke;-webkit-text-stroke:10px #0c1712;text-shadow:0 3px 10px rgba(0,0,0,.7)}
+.gold{background:linear-gradient(180deg,#fff7d6 0%,#f0cd78 46%,#b98425 54%,#f3d68b 100%);-webkit-background-clip:text;color:transparent}</style>`;
+(async () => { fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), p = await b.newPage({ viewport: { width: 1080, height: 700 } });
+  for (const [k, x] of Object.entries(items)) { fs.writeFileSync(path.join(OUT, '_.html'), `<!doctype html><meta charset="utf-8">${css}${base}<div id="t" style="width:1080px;padding:24px 40px;text-align:${x.align || 'center'}">${x.html || `<div class="h ${x.plain ? '' : 'sh'}" style="font-size:${x.size || 92}px">${x.h}</div>${x.s ? `<div class="g ${x.plain ? '' : 'sg'}" style="font-size:${x.ssize || 40}px;margin-top:12px">${x.s}</div>` : ''}`}</div>`);
+    await p.goto('file://' + path.join(path.resolve(OUT), '_.html')); await p.evaluate(() => document.fonts.ready); const r = await p.evaluate(() => { const t = document.getElementById('t'); return [t.scrollWidth, t.offsetHeight]; }); if (r[0] > 1080) console.log('はみ出し', k, r[0]); await p.locator('#t').screenshot({ path: path.join(OUT, `${k}.png`), omitBackground: true }); }
+  fs.unlinkSync(path.join(OUT, '_.html')); await b.close(); console.log(Object.keys(items).length, '枚'); })();
