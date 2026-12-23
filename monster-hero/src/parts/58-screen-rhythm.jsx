@@ -117,8 +117,8 @@ main[data-rhythm-demo-home] [data-rhythm-song-detail]{
   border-color:#8769b6;
   box-shadow:inset 0 2px #c192ea22;
 }
-main[data-rhythm-demo-home] [data-rhythm-song-detail] [style*="grid-area: title"]{text-shadow:0 2px 4px #09061a,0 2px 10px #09061a;}
-main[data-rhythm-demo-home] [data-rhythm-song-detail] [style*="grid-area: stats"]{
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-song-detail-title]{text-shadow:0 2px 4px #09061a,0 2px 10px #09061a;}
+main[data-rhythm-demo-home] [data-rhythm-song-detail] [data-rhythm-song-stats]{
   background:#1a1334ee;border-color:#7861a3;border-radius:4px;
 }
 main[data-rhythm-demo-home] [data-rhythm-difficulty] {

@@ -35,7 +35,8 @@ const PLAY = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/30-rhythm-p
 ok('練習・タイミング合わせ・鑑賞(lineAdjust)・試作曲・ターン制では鳴らさない', /const on=!tutorial&&!calibrating&&!debugPlay&&!\(dungeon&&dungeon\.quest&&dungeon\.quest\.turn\);/.test(PLAY) && PLAY.indexOf('tutorial=tutorial||!!lineAdjust||rankTrial;') < PLAY.indexOf('const on=!tutorial&&!calibrating'));
 ok('鳴らすのはフルコンボの音と同じ2か所だけ(お祝いに入った時・お祝いが出ない設定で結果に入った時)', (PLAY.match(/resultVoiceRef\.current\.play\(/g) || []).length === 2
   && /playFullCombo\(rhythmCelebrateTierOf\(achievements\)\|\|'fc'\);\}catch\{\}resultVoiceRef\.current\.play\(rhythmCelebrateTierOf\(achievements\)\);\}/.test(PLAY)
-  && /playFullCombo\(rhythmCelebrateTierOf\(view\.result\)\|\|'fc'\);\n {4}resultVoiceRef\.current\.play\(rhythmCelebrateTierOf\(view\.result\)\);/.test(PLAY));
+  /* 曲の終わりの場面(finale。ふつうのクリア・失敗にも付く)は音だけが使う。声には称号だけを渡す(クリア・失敗の声は無い) */
+  && /playFullCombo\(finale\|\|rhythmCelebrateTierOf\(view\.result\)\|\|'fc'\);\n {4}resultVoiceRef\.current\.play\(rhythmCelebrateTierOf\(view\.result\)\);/.test(PLAY) && !/resultVoiceRef\.current\.play\([^)]*finale/.test(PLAY));
 ok('用意は、最後のノーツを取った時の1か所だけ(演奏の中では読まない)', (PLAY.match(/resultVoiceRef\.current\.prepare\(/g) || []).length === 1 && />=chart\.totalNotes\)\{run\.fullComboBandShown=true;\s*const ach=[^\n]*?;resultVoiceRef\.current\.prepare\(rhythmCelebrateTierOf\(ach\)\);/.test(PLAY));
 ok('お祝い・結果を出たら止める', /useEffect\(\(\)=>voiceScene\?\(\)=>RHYTHM_RESULT_VOICE\.stop\(\):undefined,\[voiceScene\]\);/.test(PLAY) && /RHYTHM_RESULT_VOICE\.stopOnSkip\(\)/.test(PLAY) && /useEffect\(\(\)=>\(\)=>RHYTHM_RESULT_VOICE\.stop\(\),\[\]\);/.test(PLAY));
 
