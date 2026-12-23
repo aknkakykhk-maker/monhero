@@ -24,12 +24,13 @@ const app = fs.readFileSync(path.join(PARTS, '60-app.jsx'), 'utf8');
 check('① MonsucArena と β の観戦が同じ場 MsaStage を使う', /<MsaStage /.test(arena.slice(arena.indexOf('function MonsucArena'))) && /<MsaStage /.test(beta));
 check('② 60-app が試合の画面の口を見て、バトルの曲を返す', /useMhBattleBgmOverlay\(\)/.test(app) && /if \(battleBgmOverlay\) return \(typeof battleBgmOverlay === 'string'/.test(app) && /assistantLifeOpenNow, battleBgmOverlay(?:, rhythmWatchAudioOn)?(?:, beatQuestBgmScene)?\]\);/.test(app));
 
-const PORT = 8984;
+const beta4 = require('../success/beta4-copy'); // MSX_B4=1 … 印 monsucBeta4 を入れた写しで見る
+const PORT = Number(process.env.PORT || 8984);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); const on = beta4.body(f); if (on !== null) { res.end(on); return; } fs.createReadStream(f).pipe(res);
 });
 
 const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy = null, seed = null) => {
@@ -52,6 +53,11 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
         if (k) window.__se[k] = (window.__se[k] || 0) + 1;
       };
     }
+    // 印 monsucBeta4(monsucNewSe)が入ると、意味で鳴らす音(SuccessSound.sfx)も録音の音になり、上の口でなく Audio_.fgPlaySeFile へ直に行く。勝ち/負けはここで数える
+    Audio_.fgPlaySeFile = (src) => {
+      const k = /se-su-win\b/.test(String(src || '')) ? 'victory' : /se-su-lose\b/.test(String(src || '')) ? 'trainingFail' : 'otherFile';
+      window.__se[k] = (window.__se[k] || 0) + 1; return Promise.resolve(null);
+    };
     window.__fx = 0;
     window.__acc = {};
     new MutationObserver(() => { if (document.querySelector('[data-skill-fx]')) window.__fx++; ['.msa-dim', '.msa-flash', '.msa-critcut', '.msa-dust', '.msa-fin', '.msa-burst', '[data-msa-tier]', '.msa-ko.big', '[data-msa-judge]'].forEach((q) => { if (document.querySelector(q)) window.__acc[q] = (window.__acc[q] || 0) + 1; }); }).observe(document.body, { subtree: true, childList: true });
