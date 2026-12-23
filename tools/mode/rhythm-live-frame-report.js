@@ -32,6 +32,7 @@
 //
 // 【この環境の数字の読み方】
 // ヘッドレスのChromiumなので、絶対値は実機と違う。**同じ条件で2つを比べるため**の道具。
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),http=require('http'),{execFileSync}=require('child_process');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8993;
 const SECONDS=Number((process.argv.find(a=>a.startsWith('--seconds='))||'').slice(10))||Number(process.argv[process.argv.indexOf('--seconds')+1])||6;
@@ -103,7 +104,7 @@ const run=async(chromium,{css,label})=>{
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

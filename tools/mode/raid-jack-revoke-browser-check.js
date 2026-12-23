@@ -15,6 +15,7 @@
 // 打ち切って起動し、横スライドに必要な最小限のCSSだけ自前で足す。
 // そのため「見た目そのもの」は確認できない。ここで分かるのは
 // 「画面が出るか」「押せるか」「実行時エラーが出ないか」「横スクロール事故が無いか」まで。
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -109,7 +110,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     // お知らせは何枚も続く(ログインボーナス → 新曲などの更新のお知らせ …)。「ギフトを確認」は押さず(ギフトボックスへ移る)、閉じる側だけ押す
     for (let i = 0; i < 14; i++) {

@@ -11,6 +11,7 @@
 //   ・区間ごとにコマを撮り、曲の音源の同じ区間を付けて mp4 にし、つなぐ。GIF は同じコマを3倍ゆっくり・幅320・音なし
 // 保存データ(mh_*)は撮るブラウザの中だけ。本物の Supabase へは送らない(ランキングの送信は撮る区間の途中では起きない)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path'),http=require('http'),fs=require('fs'),{execFileSync}=require('child_process');
 const args0=process.argv.slice(2),rootAt=args0.indexOf('--root');
 // --root … 配るゲームの場所(別の作業場所の枝のゲームで撮るとき。例: CHAIN SLIDE を描ける枝)。既定はこのリポジトリ
@@ -77,7 +78,7 @@ const PORT=Number(argOf('--port',9411));
   const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:90000});
   await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});
-  await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+  await passTitle(page, {timeout:30000});
   await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:60000});
   for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK')))break;await page.waitForTimeout(250);}
   await page.evaluate(()=>document.querySelector('[data-home-fac="rhythm"]')?.click());

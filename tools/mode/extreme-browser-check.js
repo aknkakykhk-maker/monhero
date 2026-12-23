@@ -7,6 +7,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 過去に「EXTREMEを押しても無反応」「powerOverride=null が0扱いで通常バトルの敵が壊れる」を
 // 出しているので、①解放/ロックの出し分け ②EXTREMEを押してバトルが始まる
 // ③敵の強さが×13 ④通常難易度の敵が壊れていない、を実際に遊んで確かめる。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -58,8 +59,8 @@ async function openBattle(page, clears) {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await pointerDown({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
   // ログインボーナス・アップデート案内などの重なりを閉じる
   for (let i = 0; i < 8; i++) {
@@ -306,8 +307,8 @@ const extremeTabInfo = () => {
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await down({ text: 'TAP TO START' });
       await page.waitForTimeout(2500);
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-      await down({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 });
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(3000);
       // ログインボーナスだけ閉じて、アップデート案内は残す
       for (let i = 0; i < 4; i++) {

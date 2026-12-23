@@ -12,6 +12,7 @@
 // 【測り方】本物のブラウザで、縦・ふつうの横・🔄横の3つの姿勢を、iPhone の大きさ(安全域あり)で開き、画面ごとに撮る。
 //   端から内側へ「線ぜんぶがほぼ同じ暗い一色の線」が何本続くかが、そのまま「絵の無い帯の幅」。🔄横は絵を元の向き(横長)に戻してから測る。決まりの幅は、わざと取る安全域だけ(下の ALLOW)+4px。
 //   画面: モードえらび・ソロの曲えらび・オプション・ランキング・マルチ(待ち・曲えらび・準備・演奏・結果)
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -87,7 +88,7 @@ const bandsOf = async (buf, rot) => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 12; i++) { const hit = await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim())); if (x) { x.click(); return true; } return false; }); if (!hit) break; await page.waitForTimeout(500); }
       // ホームの入口は施設ボタン(data-home-fac="rhythm")を直接押す。言葉で探すと、イベントの札

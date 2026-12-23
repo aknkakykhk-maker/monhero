@@ -6,6 +6,7 @@
 //   ④ ダンジョンの中: 中級B5(ボスの階の前)に1行・無限回廊の次が11階(10階に到達)に帯。ふつうの階には出ない。帯をタップすると消える
 //   node tools/mode/rhythm-dungeon-story-browser-check.js
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 SHOT_TAG=s320 を付けると止め絵も撮る
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const { eventStorySeed } = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
@@ -55,7 +56,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
     };
     return { ctx, page, boot, errors };
   };

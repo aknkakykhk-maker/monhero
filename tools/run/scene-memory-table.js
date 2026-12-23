@@ -19,6 +19,7 @@
 //   (名乗りで変わる所: Android の軽い表示・iPhone の曲の区切り鳴らしなど)
 // 通信は全部止める(本物の Supabase へ書かない)。保存データ(mh_*)は測るブラウザの中だけ。合格・不合格の検査ではなく数字を出す道具
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const REPO = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2);
@@ -284,7 +285,7 @@ const measureScene = async (key, server) => {
   try {
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000, force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
     await page.waitForTimeout(2500); await closeAll();
     if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });

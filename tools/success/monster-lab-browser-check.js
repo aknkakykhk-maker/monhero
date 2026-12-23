@@ -8,6 +8,7 @@
 //   ③ ベースモン一覧 → 詳細の特徴・適性(ピクシー: 遠A・中B・近F・零G の並び)。オリジナル5種は「資料待ち」
 //   ④ 真っ白・ページのエラーが出ない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -64,7 +65,7 @@ const prepare = async (page, errors, consoleErrors) => {
 const toHome = async (page, port) => {
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) { // ログインボーナス・お知らせ
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

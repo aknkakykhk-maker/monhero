@@ -11,6 +11,7 @@
 //   ③ 一度も遊んでいない人には、戦績の欄を出さない
 //   ④ フレンドの戦績は、ランキングの表をその人のブリーダーの番号で読んで出す(表に無い人は出さない)。図鑑の分母は自分と同じ数
 //   ⑤ 保存(mh_*)を書き換えない・実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -71,7 +72,7 @@ const boot = async (browser, w, h, fresh, errors) => {
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
   await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
   for (let i = 0; i < 12; i++) { if (!(await clickText('^(受け取る|閉じる|OK|確認|あとで|次へ|はじめる|決定|スキップ)$'))) break; await page.waitForTimeout(250); }
   return page;

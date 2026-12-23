@@ -11,6 +11,7 @@
 //   ④ 施設の押せる範囲は、見えている札とそのまわり8pxだけ(札の外4pxは押せる・札の外14pxは押せない・高さ44px以上)。
 //      以前は建物ぶんの透明な箱が押し場所で、札の外の何もない所でも施設が開いていた
 // 通信はすべて差し替える(Supabaseへは出ない)。
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -85,7 +86,7 @@ const LINES_PER_SIZE = 6;
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

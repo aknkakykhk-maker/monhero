@@ -24,6 +24,7 @@
 // 保存データ・ランキングには触れない: 保存先は毎回まっさら(新しいブラウザ)、Supabase への通信は全部ふさいで空を返す。
 // 最後の1行は OK / NG。NG は「初めての人が進めなくなる気づき([隠れ]・[行止]・画面の例外)」が1つでもあるとき。
 // ★調べものの道具。run-checks には入れない(気づきは直すまで NG のままなので、公開を止める検査にはしない)。
+const { waitTitle } = require('./pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -197,9 +198,7 @@ async function walk(browser, base, orient) {
   const bootMs = await until(() => [...document.querySelectorAll('button')].some((b) => /TAP TO START/.test(b.innerText || '')), 30000, '起動');
   await scene('起動', { bootSec: Number((bootMs / 1000).toFixed(1)) });
   await tap(/^TAP TO START$/);
-  await until(() => [...document.querySelectorAll('button')].some((b) => (b.getAttribute('aria-label') || b.innerText || '').includes('トップ画面へ進む')), 15000, 'タイトル');
-  await scene('タイトル');
-  await tap(/トップ画面へ進む/);
+  if (await waitTitle(page, { timeout: 15000 }) === 'title') { await scene('タイトル'); await tap(/トップ画面へ進む/); }
 
   // ---- 2. 助手えらび ----
   await until(() => /助手を選ぶ/.test(document.body.innerText), 15000, '助手えらび');
@@ -297,7 +296,7 @@ async function walk(browser, base, orient) {
     await until(() => [...document.querySelectorAll('button')].some((b) => /TAP TO START/.test(b.innerText || '')), 30000, '');
     await tap(/^TAP TO START$/, { count: false });
     await wait(1500);
-    await tap(/トップ画面へ進む/, { count: false });
+    if (await waitTitle(page) === 'title') await tap(/トップ画面へ進む/, { count: false });
     await wait(2000);
     return (await state()).home;
   };

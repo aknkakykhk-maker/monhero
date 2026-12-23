@@ -22,6 +22,7 @@
 //   ③ **画面上のその場所を実際に押すと、狙ったサブレーンが光ること**(往復の一致)
 //   ④ 戻したら元どおりになること
 // を確かめる。③が本番で効くかどうかの本体で、ここが合っていれば遊べる。
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=8993;
 let failed=0;
@@ -79,7 +80,7 @@ const VIEW={width:390,height:844};
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     // 配布物のモーダルなどが出ていたら閉じる(押した場所を奪われないように)
     // 「お詫びの配布」などのモーダルは、押す場所を奪うので先に全部閉じる。

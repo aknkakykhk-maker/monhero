@@ -12,6 +12,7 @@
 //   ③ 長押しの吹き出し・文字の選択を止める。入力欄は選べるまま
 //   ④ 箱の中の要素にも touch-action(拡大なし)が付く。touch-action:none の所はそのまま・スクロールは止めない
 //   ⑤ 指の長押しのメニュー(contextmenu)を止める。パソコンの右クリックと入力欄はそのまま
+const { passTitle } = require('./pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const { quietBootSeed, updateNoticeSeed, loginBonusDoneSeed }=require('./quiet-boot-seed');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8971;
@@ -63,7 +64,7 @@ const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>document.querySelector('.mh-home-assistant,.mh-home-assistant-fold'),{timeout:40000});
       for(let i=0;i<14;i++){
         const did=await page.evaluate(()=>{const inO=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const st=getComputedStyle(e);if(st.position==='fixed'||(st.position==='absolute'&&Number(st.zIndex)>=40))return true;}return false;};
