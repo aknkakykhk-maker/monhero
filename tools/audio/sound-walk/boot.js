@@ -1,0 +1,9 @@
+const R='/home/user/monhero/';const {chromium}=require('playwright');const {quietBootSeed,updateNoticeSeed}=require(R+'tools/boot/quiet-boot-seed');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:[]});
+for(const how of ['tap','mouse','double']){const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();
+await p.addInitScript(()=>{const put=(k,v)=>{if(localStorage.getItem(k)===null)localStorage.setItem(k,JSON.stringify(v))};put('mh_breeder_name','テスト');put('mh_breeder_icon','Mocchi');put('mh_onboarded',true);put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);window.__mhSupabaseStubbed=true});
+await p.addInitScript(quietBootSeed());await p.addInitScript(updateNoticeSeed());await p.route('**/functions/v1/**',r=>r.fulfill({status:503,body:'{}'}));await p.route('**/rest/v1/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+await p.goto('http://localhost:8899/monster-hero/index.html',{waitUntil:'load',timeout:60000});await p.waitForFunction(()=>document.body.innerText.includes('TAP TO START'),undefined,{timeout:60000});await p.waitForTimeout(700);
+await p.evaluate(h=>__mark('=='+h),how);const q=await p.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('TAP TO START'));const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,e.disabled]});console.log(how,q);
+const T=()=>how==='mouse'?p.mouse.click(q[0],q[1],{delay:70}):p.touchscreen.tap(q[0],q[1]);await T();if(how==='double'){await p.waitForTimeout(150);await T()}
+await p.waitForTimeout(4500);await p.evaluate(()=>__mark('次'));await (how==='mouse'?p.mouse.click(195,420,{delay:70}):p.touchscreen.tap(195,420));await p.waitForTimeout(3500);await c.close()}await b.close();process.exit(0)})().catch(e=>{console.log(e);process.exit(1)});
