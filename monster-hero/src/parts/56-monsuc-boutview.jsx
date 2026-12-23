@@ -319,7 +319,7 @@ const MSX_BOUT_CSS = `
 @keyframes mbvTagOff{to{opacity:0}}
 @keyframes mbvCutR{from{opacity:0}}
 @keyframes mbvCutL{to{transform:translateX(20px)}}
-/* 結果: 「次へ」は下の段の上に置き、実況をしまって、勝った子を隠さない。ほかは、中くらいの高さの縦(iPhone の Safari で上下の帯が出た時・幅320で背の高い画面): 会心の帯を技名の札の下へ */
+/* 結果: 「次へ」は下の段の上に置き、実況をしまって、勝ったモンスターを隠さない。ほかは、中くらいの高さの縦(iPhone の Safari で上下の帯が出た時・幅320で背の高い画面): 会心の帯を技名の札の下へ */
 @media (orientation:portrait) and (max-height:760px){.mbv-say{border-width:6px;font-size:13px;line-height:1.15}.mbv-ended .mbv-say{visibility:hidden}.mbv .msa-end{padding-top:calc(66px + var(--safe))}.mbv .msa-end>b{font-size:48px}.mbv .msa-end .msa-endgo{position:fixed;bottom:calc(118px + env(safe-area-inset-bottom,0px))}.mbv .mbx-band.low{top:calc(130px + var(--safe))}.mbv-hud.low.crit .msa-gtags{animation:mbvTagOff 1ms var(--hit) both}}
 /* 場の低い縦: 技の番は、間合いの石を消し(間合いは相手の札の赤い枠でも分かる)、増減の札は受けた側だけ1列で出し(使ったガッツは技名の札にある)、ダメージの数字をよける */
 @media (orientation:portrait) and (max-height:620px){.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-hud.low .msa-gt{flex:none}.mbv-hud.low .msa-gtags{gap:6px;flex-wrap:nowrap;white-space:nowrap;margin-top:42px}.mbv .msa-bands{top:calc(112px + var(--safe))}
