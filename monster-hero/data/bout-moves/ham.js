@@ -191,3 +191,28 @@ MSX_FX_MOVES.ham = (() => {
 })();
 // 目を回す星(たおれた頭の所)
 const msxDizzyLow = (c, S, x, y, q, a, b) => { const e = msxEnv(q, a, b, 100, 160); if (e > 0) for (let i = 0; i < 3; i++) { const an = q / 170 + i * MSX_FX_TAU / 3; msxPic(c, 'star', x + Math.cos(an) * S.th * 0.2, y + Math.sin(an) * S.th * 0.06, S.th * 0.11, e, an); } };
+// ---- 看板の大技だけ長く(社長 12/23「1体1〜2技だけ長く」・約3.5秒)----
+// もとの振り付けと絵はそのまま使い、決めた所だけ時間を広げて「止め」を作る。空いた所には、溜めと見せ場の絵を足す
+(() => {
+  // R = もとの技の行 / Z = [[はじめ, 終わり, 足すms]…](もとの時刻。当たり=0)/ add = 広げた後の行に足す物。p は新しい時刻で描く
+  const long = (R, Z, add) => {
+    const sum = (f) => Z.reduce((n, z) => n + f(z), 0), part = (z, t) => msxPr(t, z[0], z[1] - z[0]) * z[2];
+    const to = (t) => (t < 0 ? t - sum((z) => (z[1] <= 0 ? z[2] - part(z, t) : 0)) : t + sum((z) => (z[0] >= 0 ? part(z, t) : 0)));
+    const K = [...new Set([-9000, 0, 9000, ...Z.flatMap((z) => [z[0], z[1]])])].sort((a, b) => a - b).map((t) => [to(t), t]);
+    const back = (q) => { let i = 0; while (i < K.length - 2 && q >= K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return x + (y - x) * (q - a) / (b - a); };
+    const str = (s) => s.split('|').map((g) => g.trim().replace(/^-?[\d.]+/, (v) => String(Math.round(to(Number(v)))))).join(' | '), ms = (v) => (Array.isArray(v) ? v.map((t) => Math.round(to(t))) : Math.round(to(v)));
+    const old = (S) => ({ ...S, multi: R.m || [0], last: R.m ? R.m[R.m.length - 1] : 0, nowQ: back(S.nowQ), pose: (t) => S.pose(S.hit + to(t - S.hit)), rx: (q) => S.rx(to(q)), pt: (t, x, y) => S.pt(S.hit + to(t - S.hit), x, y), at: (t, w) => S.at(S.hit + to(t - S.hit), w) });
+    const w = (p) => ({ ...p, ...(p.f ? { f: (c, S, q) => p.f(c, old(S), back(q)) } : {}), ...(p.b ? { b: (c, S, q) => p.b(c, old(S), back(q)) } : {}) });
+    return { ...R, len: Math.round(to(R.len)), night: Math.round(to(R.night)), k: str(R.k), rx: str(R.rx), cam: str(R.cam), m: R.m.map((t) => Math.round(to(t))), marks: Object.fromEntries(Object.entries(R.marks).map(([k, v]) => [k, ms(v)])), ...add, p: [...R.p.map(w), ...(add.p || [])] };
+  };
+  const K = MSX_KIT, H = msxHs, TAU = MSX_FX_TAU, live = (S) => S.res === 'hit' && !S.fin;
+  // ドラゴンキック: 溜めを3段に(どん、どん、どんと、竜の気が足もとから巻きのぼる)→ 月の前で、しーん → 落ちる
+  const M = MSX_FX_MOVES.ham, G1 = '#ff9a10', G2 = '#ffe08a';
+  M.ドラゴンキック = long(M.ドラゴンキック, [[-520, -260, 460], [730, 800, 300]], { lead: 350, after: 800, p: [{
+    b: (c, S, q) => { const x = S.ax + S.pose(S.hit + q).x, e = msxEnv(q, -960, -245, 120, 30); if (e <= 0) return; const v = msxPr(q, -960, 700); msxPic(c, 'orb', x, S.G - S.ah * 0.4, S.ah * (1.5 + 1.1 * v), e * 0.7, 0, 1, 1, G1); MSX_FX_MOVES.ham.ドラゴンキック.coil(c, S, q, x, e, v, 0); },
+    f: (c, S, q) => { const N = MSX_FX_MOVES.ham.ドラゴンキック, x = S.ax + S.pose(S.hit + q).x, e = msxEnv(q, -960, -245, 120, 30), v = msxPr(q, -960, 700); if (e > 0) N.coil(c, S, q, x, e, v, 1); for (const [i, t] of [-900, -680, -460].entries()) { K.ground(c, { ...S, res: 'hit', fin: 0 }, x, q - t, S.ah * (0.8 + 0.45 * i), i === 2 ? G2 : G1, 380, 1 + (i > 1 ? 1 : 0)); if (q > t && q < t + 200) for (let j = 0; j < 7; j++) { const u = (q - t) / 200, an = -Math.PI / 2 + (j - 3) * 0.34; K.needle(c, x, S.G - S.ah * 0.1, an, S.ah * (0.5 + 1.1 * msxEz(u)), S.ah * (0.7 + (1.0 + 0.3 * i) * msxO3(u)), S.ah * 0.035, 1 - u, j % 2 ? G2 : G1); } }
+      // 月の前の、しーん: 横一文字の光
+      if (!live(S)) return; const h = msxEnv(q, 740, 1105, 70, 40); if (h > 0) { const r = S.rx(q), X = S.tx + r.x, Y = S.G + r.y - S.th * 0.95, L = S.H * 0.62 * msxO3(msxPr(q, 740, 170)); K.blade(c, [[X - L, Y], [X, Y], [X + L, Y]], S.th * 0.055 * h, h, G1); } } }],
+    // 足もとから巻きのぼる竜の気(2すじ)
+    coil: (c, S, q, x, e, v, front) => { for (let j = 0; j < 2; j++) { let P = []; const n = 16, end = () => { if (P.length > 2) K.blade(c, P, S.ah * 0.075 * (0.5 + 0.5 * v), e, j ? G2 : G1); P = []; }; for (let i = 0; i <= n; i++) { const f = i / n, an = f * TAU * 1.15 - q / 105 * S.d + j * Math.PI, s = Math.sin(an) >= 0; if (s !== !!front) { end(); continue; } P.push([x + Math.cos(an) * S.ah * (0.62 - 0.22 * f), S.G - S.ah * (0.04 + 1.25 * f * (0.35 + 0.65 * v)) + Math.sin(an) * S.ah * 0.13]); } end(); } } });
+})();

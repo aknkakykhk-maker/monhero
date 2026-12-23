@@ -106,12 +106,16 @@ const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src
 // 染色の大型アップデートの新しいマスク(images/monsters/dye2/)も、公開の印(DYE_V2_OPEN)を入れるまで載せない(2026-12-22 ミハリ2の指摘)
 const dyeV2Public = () => /^var DYE_V2_OPEN\s*=\s*true/m.test(fs.readFileSync(path.join(GAME_DIR, 'data', 'ally-monsters.js'), 'utf8'));
 
-// homeRefresh・dyeV2 … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
-function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public() } = {}) {
+// モンサクの新しい試合の会場の絵と、その技だけで使うパンドラのマスクも、公開の印(monsucBoutNew)を入れるまで載せない(2026-12-23 ミハリ5の指摘)
+const MONSUC_BOUT_ONLY_RE = /^images\/(?:success\/bout\/|monsters\/pandora-(?:angel|devil)-dye-mask\.PNG$)/;
+const monsucBoutPublic = () => /^\s*monsucBoutNew:\s*true\b/m.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
+
+// homeRefresh・dyeV2・monsucBout … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
+function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(), monsucBout = monsucBoutPublic() } = {}) {
   const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
-  const shown = r => homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r);
+  const shown = r => (homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r)) && (monsucBout || !MONSUC_BOUT_ONLY_RE.test(r));
   const audio = walk(path.join(GAME_DIR, 'audio')).filter(f => AUDIO_RE.test(f) && shown(rel(f)));
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),
@@ -180,7 +184,7 @@ function run({ check = false } = {}) {
   return { ok: true, changed, manifest };
 }
 
-module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE };
+module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE, MONSUC_BOUT_ONLY_RE };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');
