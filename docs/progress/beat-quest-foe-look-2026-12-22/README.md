@@ -33,3 +33,8 @@
 - [決まった名前](boss-names/names.jpg)(案1)。敵の表・話し手の名前・台本106行に入れた(行の id は同じ)
 - 台本の前→後: [1](boss-names/script-1.jpg)・[2](boss-names/script-2.jpg)・[3](boss-names/script-3.jpg)(`lines.json`)。名前が分かる場面を敵ごとに1つ決め、それより前は姿や場所で呼ぶ(`names.js` の ★)
 - 残り: `claude/beat-quest-polish-20261222` が main へ入ったあとに重ねて測り直す・お話の立ち絵4人の見え方・章ごとの写真
+
+## 12/24 今の main に合わせた分
+
+- 札の前後: `next-card-before-after-1224.jpg`(390幅。左が前・右が後)・`next-card-before-after-1224-320.jpg`(320幅)
+- 第1章の10体(札を直す前): `ch01-battle-1224.jpg`
