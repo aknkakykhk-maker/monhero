@@ -2363,6 +2363,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   style={{display:'flex',alignItems:'center',overflow:'hidden',height:'36px'}}>
                   <b className="line-clamp-2 block font-black text-white [@container(max-width:180px)]:[--rhythm-row-title-min:10px]"
                     style={{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',
+                      flex:'1 1 0',minWidth:0, // 幅は列いっぱい(中身の幅で決めると、iPhone は字を列の幅で決める前の小さい字で箱を測り、題の右が切れた)
                       lineHeight:1.2,fontSize:rhythmTitleFitSize(rhythmSongFullName(entry),15,'var(--rhythm-row-title-min, 12px)')}}><RhythmSongName song={entry} clip/></b>
                 </span>
                 <span className={`flex items-center gap-1 [@container(max-width:220px)]:gap-0.5${spot('achievement')}`}>
@@ -2651,7 +2652,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 // ビートPが足りないときは暗くして「あと◯ビートP」と出す(2026-11-22 r1119-094・点検 N9)。押すと今までどおり買う窓(足りないことの説明)が開く
                 return <button type="button" data-rhythm-song-buy={song.songId} data-rhythm-song-buy-short={short>0?'1':'0'} onClick={()=>{setBuyError('');setBuyAsk(song);}}
                 className={`mhg-plate${short>0?' thin':''} min-h-[60px] min-w-0 flex-1 flex-col !gap-1 landscape:min-h-[52px] landscape:[@container(min-height:540px)]:min-h-[64px]`} style={{padding:'0 6px'}}>
-                  <span className="whitespace-nowrap text-[16px]">{price.toLocaleString()}ビートPで買う</span>
+                  <span className="whitespace-nowrap text-[16px]">{price.toLocaleString()}<span data-rhythm-buy-long>ビート</span>Pで買う</span>
                   {short>0&&<span data-rhythm-song-buy-need className="whitespace-nowrap text-[11px] text-amber-200">あと {short.toLocaleString()}ビートP</span>}
                 </button>;})()
               :<button type="button" data-rhythm-demo-start={difficulty.id} disabled={playDisabled}
