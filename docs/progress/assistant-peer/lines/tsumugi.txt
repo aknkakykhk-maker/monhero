@@ -56,19 +56,19 @@ pair dra erubin doing=walk lv=7-10 | erubin normal ドラちゃんにカード�
 
 ## あつ × きき
 pair atsu kiki doing=snack lv=1-3 | atsu happy ききも食べる？ 二個買ったから笑 | kiki happy いいんでつか？ ありがとうございまつ♪ | atsu wink いいのいいの！ 一緒に食べたほうがうまいし！
-pair atsu kiki doing=snack lv=4-6 | kiki normal あっくん、さっきから三つ目でつね | atsu surprise え、数えてた！？ | kiki wink 見てたら分かりまつよ♪ よく食べるのは良いことです
-pair atsu kiki doing=snack lv=7-10 | atsu normal ききといると、なんか落ち着くんだよね笑 | kiki happy そうですか。私も、あっくんがいると安心しまつ | atsu happy じゃあ、もうちょいここにいよ！
-pair atsu kiki doing=practice lv=1-3 | atsu excited 一曲いこ！ 今日はHARD！ | kiki happy いいですね。私は、最初から全力でいきまつ | atsu surprise いきなり全力！？ いいね笑
+pair atsu kiki doing=snack lv=4-6 | kiki normal あっくん、さっきから三つ目でつね | atsu surprise え、数えてた！？ | kiki wink 見てたら分かりまつよ♪ よく食べるのは良いことでつ
+pair atsu kiki doing=snack lv=7-10 | atsu normal ききといると、なんか落ち着くんだよね笑 | kiki happy そうでつか。私も、あっくんがいると安心しまつ | atsu happy じゃあ、もうちょいここにいよ！
+pair atsu kiki doing=practice lv=1-3 | atsu excited 一曲いこ！ 今日はHARD！ | kiki happy いいでつね。私は、最初から全力でいきまつ | atsu surprise いきなり全力！？ いいね笑
 pair atsu kiki doing=practice lv=4-6 | kiki surprise あっくん、今の連打をぜんぶ取りましたね | atsu happy ききに負けたくないからね笑 | kiki wink では、次は私の番でつ。引きませんよ♪
-pair atsu kiki doing=practice lv=7-10 | atsu normal 最近、ききが横で叩いてると安心してミスれる笑 | kiki surprise ミスしてもいいんですか？ | atsu happy うん！ 後でききが取り返してくれるし！ | kiki happy では、どんどん取り返しまつね♪
+pair atsu kiki doing=practice lv=7-10 | atsu normal 最近、ききが横で叩いてると安心してミスれる笑 | kiki surprise ミスしてもいいんでつか？ | atsu happy うん！ 後でききが取り返してくれるし！ | kiki happy では、どんどん取り返しまつね♪
 pair atsu kiki doing=training lv=1-3 | kiki normal ゴーレムには、ちからを全部振りまつ | atsu surprise 全部！？ 守りは？ | kiki happy 先に倒せば、守りはいりませんよ♪ | atsu excited それ、俺のドラゴンでもやってみよ！
 pair atsu kiki doing=training lv=4-6 | atsu happy ききのゴーレムとうちのドラゴン、どっちが先に強くなるか勝負ね笑 | kiki wink 受けて立ちまつ。負けませんよ | atsu excited いいね！ そう来なくちゃ！
-pair atsu kiki doing=training lv=7-10 | kiki normal あっくんのドラゴン、前より落ち着いて動いてますね | atsu surprise そう？ ききのゴーレム見てて、ちょっと真似したんだよね笑 | kiki happy それは、うれしいでつ (´ー`*)
+pair atsu kiki doing=training lv=7-10 | kiki normal あっくんのドラゴン、前より落ち着いて動いてまつね | atsu surprise そう？ ききのゴーレム見てて、ちょっと真似したんだよね笑 | kiki happy それは、うれしいでつ (´ー`*)
 pair atsu kiki doing=cards lv=1-3 | atsu excited きき、一戦やろ！ | kiki happy はい。最初から攻めていきまつね | atsu surprise 開始前から攻める宣言…！ 受けて立つ！
 pair atsu kiki doing=cards lv=4-6 | kiki normal 今のは、守ったほうがよかったでしょうか | atsu happy いや、あそこは攻めで正解！ 引かないのがききのいいとこだし笑 | kiki happy では、次も引きませんね
 pair atsu kiki doing=cards lv=7-10 | atsu normal 次のボス戦、ききと俺で前に出よ！ | kiki happy はい。あっくんの背中は、私が見てまつ | atsu wink じゃあ、ききの背中は俺が見とく笑 | kiki happy おたがいさまでつね♪
 pair atsu kiki doing=walk lv=1-3 | atsu happy {place}、朝は人少なくていいね笑 | kiki normal はい。静かで、空気がおいしいでつ | atsu wink 走りたくなるけど、今日は歩く！
-pair atsu kiki doing=walk lv=4-6 | kiki normal あっくん、歩くのが速いでつよ | atsu surprise あ、ごめん！ つい先に行っちゃう笑 | kiki happy いいんです。追いかけるのも、楽しいので
+pair atsu kiki doing=walk lv=4-6 | kiki normal あっくん、歩くのが速いでつよ | atsu surprise あ、ごめん！ つい先に行っちゃう笑 | kiki happy いいんでつ。追いかけるのも、楽しいので
 pair atsu kiki doing=walk lv=7-10 | atsu normal ききってさ、静かなのに一番頼りになるよね笑 | kiki surprise そうでしょうか | kiki happy あっくんがいつも前にいるから、私も前を向けるんでつよ | atsu happy …なんか照れるな笑
 
 ## もも × ソラシド
@@ -94,12 +94,12 @@ pair dra kiki doing=snack lv=4-6 | kiki normal ドラさん、今日のギャグ
 pair dra kiki doing=snack lv=7-10 | kiki happy ドラさん、私もギャグを考えてみました | dra surprise {c}が！？ 聞かせてくれ | kiki wink 「このプリン、ぷりんぷりんでつ」 | dra excited ……やるな！ 真顔で言うから効くくさ
 pair dra kiki doing=practice lv=1-3 | dra normal {c}、その曲は手が交差するとこが難しいんだ | kiki happy なるほど。では、両手とも全力で叩きまつ | dra surprise 説明、聞いてたか？ えへへ
 pair dra kiki doing=practice lv=4-6 | kiki normal ドラさんの説明、いつも分かりやすいでつ | dra happy そうか？ 膝は弱いけど、口はよく動くからな | kiki wink 今の、ギャグに数えまつね♪
-pair dra kiki doing=practice lv=7-10 | dra troubled 今日は膝が重くて、うまく乗れないんだよな | kiki normal では、私がとなりでゆっくり叩きます。合わせてください | dra happy ……助かる。{c}のテンポ、落ち着くな
+pair dra kiki doing=practice lv=7-10 | dra troubled 今日は膝が重くて、うまく乗れないんだよな | kiki normal では、私がとなりでゆっくり叩きまつ。合わせてください | dra happy ……助かる。{c}のテンポ、落ち着くな
 pair dra kiki doing=training lv=1-3 | dra normal グジラはな、体力に多めに振るのがコツなんだ | kiki surprise 体力でつか。ちからではなく？ | kiki happy …覚えておきまつ。使うかは、わかりませんけど♪ | dra troubled それ、使わないやつだな
 pair dra kiki doing=training lv=4-6 | kiki normal ドラさん、グジラが寝てまつよ | dra happy おでに似て、昼寝が好きなんだ。起こさないでやってくれ | kiki happy では、起きるまでお茶にしましょう
 pair dra kiki doing=training lv=7-10 | dra normal {c}のゴーレム、まっすぐ育ってるな。迷いがない | kiki happy ドラさんに教わったことも、ちょっと入ってまつよ | dra surprise ……体力にも振ったのか！？ | kiki wink ほんの少しだけでつ♪
 pair dra kiki doing=cards lv=1-3 | dra excited このカードはな、置く順番が大事なんだ | kiki normal 順番…では、強いカードから出しまつ | dra troubled それだと最初に全部なくなるからな！？
-pair dra kiki doing=cards lv=4-6 | kiki happy ドラさん、今の説明で、やっと分かりました | dra happy だろ？ おでの説明は、膝よりしっかりしてるからな | kiki wink それで、ギャグ2回目です
+pair dra kiki doing=cards lv=4-6 | kiki happy ドラさん、今の説明で、やっと分かりました | dra happy だろ？ おでの説明は、膝よりしっかりしてるからな | kiki wink それで、ギャグ2回目でつ
 pair dra kiki doing=cards lv=7-10 | dra normal 最近の{c}の攻め方、おでにも読めなくなってきたな | kiki happy ドラさんの説明を、自分なりに使ってまつから | dra happy 教えたことで負けるなら、悪くないくさ
 pair dra kiki doing=walk lv=1-3 | kiki normal {place}、今日はあたたかいでつね | dra happy おう。膝にもやさしい日だな | kiki happy では、少し遠回りしましょうか
 pair dra kiki doing=walk lv=4-6 | dra troubled ちょっと待ってくれ、膝が休憩したいって言ってる | kiki happy はい。膝さんの言うことは聞きましょう♪ | dra wink 話がわかるな、{c}
@@ -210,18 +210,18 @@ pair atsu dra doing=walk lv=7-10 | atsu normal ドラちゃんって、ライバ
 ## えるびん × きき
 pair erubin kiki doing=snack lv=1-3 | kiki happy えるびんさん、お茶をいれました。どうぞ | erubin happy ありがとう。いい香りだね | kiki normal 今日のおやつは、少し甘めでつ
 pair erubin kiki doing=snack lv=4-6 | erubin normal ききさん、最後のひとつ、どうぞ | kiki normal いえ、えるびんさんがどうぞ | erubin troubled じゃあ、半分にしようか笑 | kiki happy はい。それがいちばんでつね♪
-pair erubin kiki doing=snack lv=7-10 | kiki normal えるびんさんといると、時間がゆっくり流れまつね | erubin happy うん。{c}のお茶のおかげかな | kiki wink お茶のおかげだけでは、ないと思いますよ
+pair erubin kiki doing=snack lv=7-10 | kiki normal えるびんさんといると、時間がゆっくり流れまつね | erubin happy うん。{c}のお茶のおかげかな | kiki wink お茶のおかげだけでは、ないと思いまつよ
 pair erubin kiki doing=practice lv=1-3 | erubin troubled ききさん、ビートってどこから練習すればいいかな？ | kiki normal まずは、いちばん速い曲を全力で、でつ | erubin surprise え、いきなりそこから！？🤔
 pair erubin kiki doing=practice lv=4-6 | kiki normal えるびんさん、今の曲、最後まで落ち着いてましたね | erubin happy {c}が横で静かに叩いてくれるからだよ | kiki happy 私も、えるびんさんがいると落ち着きまつ
-pair erubin kiki doing=practice lv=7-10 | erubin normal 今日はききさんの好きな曲にしようか | kiki surprise いいんですか？ | kiki happy では、いちばん激しいのを。…楽しみでつ♪ | erubin happy 意外と攻めるよね笑
+pair erubin kiki doing=practice lv=7-10 | erubin normal 今日はききさんの好きな曲にしようか | kiki surprise いいんでつか？ | kiki happy では、いちばん激しいのを。…楽しみでつ♪ | erubin happy 意外と攻めるよね笑
 pair erubin kiki doing=training lv=1-3 | erubin normal ききさんのゴーレム、すごく力強いね | kiki happy はい。攻撃のことしか考えてませんので♪ | erubin surprise 思い切りがいいね…！
-pair erubin kiki doing=training lv=4-6 | kiki normal えるびんさん、アークの育て方、教えていただけますか | erubin happy もちろん。じっくり、守りから育てるのがいいかな | kiki wink 私とは正反対でつね
+pair erubin kiki doing=training lv=4-6 | kiki normal えるびんさん、アークの育て方、教えていただけまつか | erubin happy もちろん。じっくり、守りから育てるのがいいかな | kiki wink 私とは正反対でつね
 pair erubin kiki doing=training lv=7-10 | kiki normal ゴーレムが、えるびんさんの近くだと静かでつね | erubin happy 落ち着く場所が分かるのかもね | kiki happy 私もでつ。たぶん、同じ理由で♪
 pair erubin kiki doing=cards lv=1-3 | erubin happy デュラハンは、じっくり守るのが合うんだよね | kiki normal なるほど。私は、守るより先に攻めたくなりまつ | erubin happy 対戦したら、おもしろいことになりそうだね笑
 pair erubin kiki doing=cards lv=4-6 | kiki normal えるびんさん、どちらが先に置くか、また譲り合ってまつね | erubin troubled 本当だ。もう三回目だよね笑 | kiki happy では、じゃんけんで決めましょう♪
 pair erubin kiki doing=cards lv=7-10 | erubin normal ききさんと対戦すると、勝っても負けても落ち着くんだ | kiki happy 私もでつ。えるびんさんは、見守ってくれる相手でつから | erubin happy {c}も、俺のこと見守ってくれてるよね
-pair erubin kiki doing=walk lv=1-3 | kiki normal {place}、今日はどのベンチにしましょうか | erubin happy みんなが見える、あそこはどうかな？ | kiki happy いいですね。今日も見守り日和でつ
-pair erubin kiki doing=walk lv=4-6 | erubin normal ききさん、あそこでみゅあちゃんたちが遊んでるね | kiki happy はい。元気そうで、なによりです | erubin happy こうやって並んで見てるの、好きなんだ
+pair erubin kiki doing=walk lv=1-3 | kiki normal {place}、今日はどのベンチにしましょうか | erubin happy みんなが見える、あそこはどうかな？ | kiki happy いいでつね。今日も見守り日和でつ
+pair erubin kiki doing=walk lv=4-6 | erubin normal ききさん、あそこでみゅあちゃんたちが遊んでるね | kiki happy はい。元気そうで、なによりでつ | erubin happy こうやって並んで見てるの、好きなんだ
 pair erubin kiki doing=walk lv=7-10 | kiki normal えるびんさん、たまには見守られる側になってもいいんでつよ | erubin surprise 俺が？ | kiki happy はい。今日は私が、えるびんさんを見守りまつ | erubin happy ……ありがとう。なんだか、ほっとするね☺️
 
 ## あつ × えるびん
@@ -292,14 +292,14 @@ pair atsu kiki doing=cards lv=4-6 air=after | kiki normal ……今日は、あ�
 pair atsu kiki doing=cards lv=7-10 air=makeup | atsu normal さっきはムキになってごめん笑 | kiki happy いえ。私も、引かなさすぎました | atsu happy おたがい引かないもんね！ でも、そこがいいとこだし笑
 pair atsu kiki doing=practice lv=1-3 | kiki normal あっくん、HELLには、どのくらいで慣れましたか | atsu happy 毎日やってたら、いつの間にか！笑 | kiki happy では、私も毎日やってみまつ
 pair atsu kiki doing=snack lv=4-6 | atsu happy きき、そのお茶、いい匂い！ | kiki happy あっくんの分もいれましょうか | atsu excited お願い！ ききのお茶、うまいんだよね笑
-pair atsu kiki doing=walk lv=4-6 | kiki normal あっくん、今日は少し静かですね | atsu troubled バレた？ ちょっと考えごと笑 | kiki happy では、黙って隣を歩きます。話したくなったら、どうぞ
+pair atsu kiki doing=walk lv=4-6 | kiki normal あっくん、今日は少し静かでつね | atsu troubled バレた？ ちょっと考えごと笑 | kiki happy では、黙って隣を歩きまつ。話したくなったら、どうぞ
 
 ## ドラ × きき(+5・計20)
 pair dra kiki doing=snack lv=1-3 | kiki happy ドラさん、お茶をどうぞ | dra happy {c}のお茶は、膝にしみるな | kiki surprise 膝で飲むんでつか？
-pair dra kiki doing=snack lv=4-6 air=after | dra troubled ……靴下さん、まだ怒ってるか？ | kiki normal ……少しだけでつ | dra normal ……おやつ、半分いるか？ | kiki troubled ……半分だけ、いただきます
+pair dra kiki doing=snack lv=4-6 air=after | dra troubled ……靴下さん、まだ怒ってるか？ | kiki normal ……少しだけでつ | dra normal ……おやつ、半分いるか？ | kiki troubled ……半分だけ、いただきまつ
 pair dra kiki doing=snack lv=7-10 air=makeup | kiki normal ドラさん、さっきは言いすぎました | dra happy いや、おでも悪かった。おあいこだ | kiki happy では今日は、ギャグを4回まで聞きまつ♪
 pair dra kiki doing=cards lv=4-6 | dra normal 守りのカードも1枚くらい入れておこう | kiki troubled 1枚でつか… | kiki wink では、攻撃にも使える守りのカードにしまつ | dra surprise そういうのを探すのが早いな
-pair dra kiki doing=practice lv=4-6 | kiki happy ドラさん、さっきの曲、膝でリズムをとってましたね | dra wink ばれたか。膝はおでのメトロノームなんだ | kiki happy それは、ギャグに入りますか？
+pair dra kiki doing=practice lv=4-6 | kiki happy ドラさん、さっきの曲、膝でリズムをとってましたね | dra wink ばれたか。膝はおでのメトロノームなんだ | kiki happy それは、ギャグに入りまつか？
 
 ## もも × みゅあ(+4・計19)
 pair momosuke mua doing=practice lv=4-6 air=after | momosuke normal ……みゅあねぇ、今日も練習する？ | mua troubled ……する。ももが先に踊っていいよ | momosuke troubled ……じゃあ、半分ずつね
@@ -366,7 +366,7 @@ trio erubin sorashido any doing=walk | erubin normal 3人で散歩すると、{c
 trio dra kiki any doing=snack | kiki happy みなさんの分も、お茶をいれましたよ | dra happy 助かるな。おやつは、おでが3人分持ってきたぞ | kiki wink では、ゆっくり3人のお茶会にしましょう♪
 trio dra kiki any doing=walk | dra troubled 3人で歩くと、おでがいつも最後になるな | kiki normal では、私たちが歩くのをゆっくりにしまつ | dra happy ……そういうとこ、優しいよな
 trio kiki momosuke any doing=snack | momosuke excited ケーキ、3人分選んできた！！ どれがいい！？ | kiki happy では、残ったものをいただきまつね♪ | momosuke wink {c:kiki}、いつも最後に選ぶよね！！ 優しいんだから♡
-trio kiki momosuke any doing=practice | kiki normal 3人で練習すると、{c:momosuke}が一番楽しそうですね | momosuke excited だって、見てくれる人が2人もいるんだもん！！ | kiki happy では、二人でしっかり見てまつね♪
+trio kiki momosuke any doing=practice | kiki normal 3人で練習すると、{c:momosuke}が一番楽しそうでつね | momosuke excited だって、見てくれる人が2人もいるんだもん！！ | kiki happy では、二人でしっかり見てまつね♪
 trio momosuke mua any doing=practice | mua excited 3人そろったし、おそろいポーズ撮ろ！ | momosuke happy いいね！！ もう1人にもポーズ教えてあげよ！！ | mua wink せーので決めるよ！ はい、チーズ♪
 trio momosuke mua any doing=walk | momosuke excited 3人で歩いてたら、みんなに見られてる気がする！！ | mua happy あたしたち、目立つもんねｗ | momosuke wink もっと目立っちゃお！！
 trio kyuko mua any doing=cards | kyuko normal 3人で作戦会議すると、意見が3つ出ていいねぇ | mua happy あたしのは「なんかいい」だけどね！ｗ | kyuko happy それがいちばん当たるんだよぉ笑

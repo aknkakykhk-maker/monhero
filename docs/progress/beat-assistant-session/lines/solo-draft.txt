@@ -61,13 +61,13 @@ refuse | mua happy すぅ…{name}…またあとでね…
 
 ## kiki
 join | kiki happy {name}、よろしくお願いしまつ♪
-join | kiki happy 今日も一緒に演奏できてうれしいです♪
-first | kiki excited はじめての曲ですね。どきどきしまつ♪
-first | kiki excited 知らない曲も、{name}となら平気です
-like | kiki happy この曲、私とても好きなんです♪
-dislike | kiki troubled この曲は大きい音でどなられるので、少しびっくりしちゃいます
-combo | kiki excited いい流れでつね♪ このまま全部いけそうです
-combo | kiki excited とってもきれいにつながっていますよ♪
+join | kiki happy 今日も一緒に演奏できてうれしいでつ♪
+first | kiki excited はじめての曲でつね。どきどきしまつ♪
+first | kiki excited 知らない曲も、{name}となら平気でつ
+like | kiki happy この曲、私とても好きなんでつ♪
+dislike | kiki troubled この曲は大きい音でどなられるので、少しびっくりしちゃいまつ
+combo | kiki excited いい流れでつね♪ このまま全部いけそうでつ
+combo | kiki excited とってもきれいにつながっていまつよ♪
 combo | kiki excited {name}、さすがでつ
 miss | kiki normal 大丈夫でつ、落ち着いていきましょう♪
 miss | kiki normal ひと呼吸おけば、また合わせられまつよ
@@ -76,30 +76,30 @@ climax | kiki excited ここは押し切りまつ ( ˘ω˘)9グッ!
 climax | kiki excited 雪が舞うみたいな気持ちになりまつ♪
 last | kiki normal あと少しでつ。最後までていねいに♪
 last | kiki normal 最後のひと押しでつ
-mvp | kiki wink 私がMVPですか？ちょっと照れちゃいまつ♪
+mvp | kiki wink 私がMVPでつか？ちょっと照れちゃいまつ♪
 mvp | kiki wink 今日は指がよく動きました♪
 high | kiki happy とってもいい演奏でした♪
 high | kiki happy 息がぴったりでしたね♪
-mid | kiki happy いい演奏でした。次はもっと合わせられそうです
-mid | kiki happy 楽しかったです♪ もう1曲いかがですか？
-low | kiki troubled 次はきっと、もっと合わせられますよ♪
+mid | kiki happy いい演奏でした。次はもっと合わせられそうでつ
+mid | kiki happy 楽しかったでつ♪ もう1曲いかがでつか？
+low | kiki troubled 次はきっと、もっと合わせられまつよ♪
 low | kiki troubled 何度でもお付き合いしまつ♪
-fc | kiki surprise フルコンボでつ！{name}、すごいです♪
+fc | kiki surprise フルコンボでつ！{name}、すごいでつ♪
 fc | kiki surprise 最後まで1つも落とさないなんて、見とれちゃいました
 levelup | kiki happy セッションLvが上がりました♪ うれしいでつ
-levelup | kiki happy 少しずつ、上手になれている気がします♪
+levelup | kiki happy 少しずつ、上手になれている気がしまつ♪
 likeup | kiki wink この曲、だんだん好きになってきました♪
 overcome | kiki happy 苦手な曲でしたけど、最後までいけました♪
-overcome | kiki happy びっくりしましたけど、楽しかったです
-song:kiki_issen | kiki happy 綺季一閃は、私の曲でつ♪ 雪の舞う感じが好きなんです
-song:tsuki_ga_michiru_mae_ni | kiki happy 月が満ちる前に、しっとりしていて落ち着きます♪
-song:kaze_ga_soyogu | kiki happy 風がそよぐ場所、気持ちがすっと軽くなりますね
+overcome | kiki happy びっくりしましたけど、楽しかったでつ
+song:kiki_issen | kiki happy 綺季一閃は、私の曲でつ♪ 雪の舞う感じが好きなんでつ
+song:tsuki_ga_michiru_mae_ni | kiki happy 月が満ちる前に、しっとりしていて落ち着きまつ♪
+song:kaze_ga_soyogu | kiki happy 風がそよぐ場所、気持ちがすっと軽くなりまつね
 song:black_shout | kiki happy BLACK SHOUT、こわかったけど、最後までがんばれました
 sp50 | kiki happy {name}とのセッション、Lv.50になりました♪
 sp50 | kiki wink 指が覚えてくれている気がしまつ♪
-sp80 | kiki happy Lv.80でつ。目を閉じても合わせられそうです♪
-sp80 | kiki normal {name}の音、ちゃんと聞こえていますよ
-sp100 | kiki excited Lv.100でつ！セッションマスターですね♪
+sp80 | kiki happy Lv.80でつ。目を閉じても合わせられそうでつ♪
+sp80 | kiki normal {name}の音、ちゃんと聞こえていまつよ
+sp100 | kiki excited Lv.100でつ！セッションマスターでつね♪
 sp100 | kiki happy たくさん一緒に演奏してくれて、ありがとうございまつ♪
 woke | kiki troubled …ふぁ。起きまつ。お供しまつね
 woke | kiki wink 眠いでつが、ちから全開でいきまつ♪

@@ -14,7 +14,7 @@ listen:only_my_railgun | sorashido excited BPM143で325ノーツ。1:30しかな
 listen:only_my_railgun | erubin happy 0:25からの静かな所で、ひと息つけるのがいいね
 
 listen:big_bridge_no_shitou | mua excited 0:08でいきなりサビ！？ 始まってすぐ上がるの、まぢ好き♪
-listen:big_bridge_no_shitou | kiki normal 最後の2:15で静かに終わるところ、余韻がありますね
+listen:big_bridge_no_shitou | kiki normal 最後の2:15で静かに終わるところ、余韻がありまつね
 listen:big_bridge_no_shitou | momosuke excited 0:08からもう盛り上がりMAX！！ 最初から全力だよw
 listen:big_bridge_no_shitou | dra excited おでの好きな曲だ。0:08からずっと戦ってる感じで、冒険そのものだな
 listen:big_bridge_no_shitou | atsu happy 1:24でもう1回いちばん強くなるとこ、ここが勝負所だよね笑
@@ -23,7 +23,7 @@ listen:big_bridge_no_shitou | sorashido surprise 768ノーツでLv.34です。2�
 listen:big_bridge_no_shitou | erubin normal 1:08のふつうになる所で、少し落ち着けるかな
 
 listen:rising_hope | mua excited 0:31でいきなり上がるの！ 一気にテンションMAXぢゃんｗ
-listen:rising_hope | kiki normal 0:13の静かな一瞬が、次の盛り上がりを引き立ててますね
+listen:rising_hope | kiki normal 0:13の静かな一瞬が、次の盛り上がりを引き立ててまつね
 listen:rising_hope | momosuke wink サビは0:31から！！ 短いけど、そこがいちばんアガるの♡
 listen:rising_hope | dra normal テンポが190もあるからな。最初から最後まで走りっぱなしの冒険だ
 listen:rising_hope | atsu excited 0:56からの2回目の山、ここで決めにいきたい笑
@@ -50,7 +50,7 @@ listen:crazy_party_night | sorashido normal Lv.23で307ノーツ。はじめて�
 listen:crazy_party_night | erubin troubled にぎやかなのは少し疲れちゃうけど…1:19からは落ち着けるかな
 
 listen:emerald_rush | mua surprise 0:31でいきなり1番強くなるの、ドキッとするぢゃんｗ
-listen:emerald_rush | kiki normal 強い音と軽い音がまざっていて、きらきらした感じですね
+listen:emerald_rush | kiki normal 強い音と軽い音がまざっていて、きらきらした感じでつね
 listen:emerald_rush | momosuke excited サビは1:55から！！ 最後に全部持っていく感じがいいの！！
 listen:emerald_rush | dra normal 2分半近くあるからな。山を2つ越える長い冒険だ
 listen:emerald_rush | atsu excited 1:55からのサビで締めて、2:21で静かに終わる！ かっこいい笑
@@ -68,7 +68,7 @@ listen:wrath_of_the_thorn_king | sorashido normal 229ノーツでLv.22。強い�
 listen:wrath_of_the_thorn_king | erubin happy ここに来たときの曲なんだ。静かな入り、何度聞いても落ち着くね
 
 listen:monster | mua excited サビが2回あるの！ 1:10と3:34、どっちもアガるぢゃん♪
-listen:monster | kiki normal 2:42の静かな所で、長い曲のなかにひと息ありますね
+listen:monster | kiki normal 2:42の静かな所で、長い曲のなかにひと息ありまつね
 listen:monster | momosuke excited 3:34からのラストのサビ！！ ここでもう1回盛り上がるの♡
 listen:monster | dra happy 4分半近くあるからな。山がいくつもある、長旅の冒険だ
 listen:monster | atsu happy 3:34からのサビで締めるとこ、最後まで気が抜けない笑
@@ -77,7 +77,7 @@ listen:monster | sorashido happy 4:25で675ノーツ。長いけど、BPM135な�
 listen:monster | erubin normal 1:45でふつうに戻る所で、1度落ち着けるね
 
 listen:anima | mua excited 0:28からもうサビ！？ 早めに上がるの、テンションまぢ上がる！
-listen:anima | kiki normal 1:51で最後にすっと静かになるのが、きれいですね
+listen:anima | kiki normal 1:51で最後にすっと静かになるのが、きれいでつね
 listen:anima | momosuke excited 1:46でもう1回いちばん強くなるの！！ ラストまで全力！！
 listen:anima | dra troubled Lv.44だぞ。おでの膝には、なかなかの大冒険だな
 listen:anima | atsu excited 1:46からの最後の山で締める、ここ取りきりたい笑
@@ -95,7 +95,7 @@ listen:journey | sorashido surprise BPM128なのに731ノーツ、Lv.36。ゆっ
 listen:journey | erubin happy 1:04からの静かな所、ゆっくり景色を見てる気分になるね
 
 listen:sheriruth | mua excited いちばん強いのは2:03からの5秒だけ！ そこでテンション爆発ぢゃんｗ
-listen:sheriruth | kiki normal 0:36で1度静かになるところ、すっと息をのむ感じです
+listen:sheriruth | kiki normal 0:36で1度静かになるところ、すっと息をのむ感じでつ
 listen:sheriruth | momosuke excited 最後の2:03！！ 一瞬だけど、そこが1番の見せ場なの！！
 listen:sheriruth | dra normal 強めとふつうを行ったり来たりだな。迷路を進む冒険みたいだ
 listen:sheriruth | atsu happy 2:03でいちばん強くなって、すぐ2:08で終わる！ 締めがキレてる笑
@@ -131,7 +131,7 @@ listen:rose | sorashido normal BPM125で533ノーツ、Lv.30。ゆっくりで�
 listen:rose | erubin happy 1:53でふつうに戻る所、やさしい感じで落ち着くね
 
 listen:sad_song | mua excited 2:04からも3:01からも強いの！ 何回もアガれるぢゃん♪
-listen:sad_song | kiki normal 最初の46秒くらい、ずっと静かなのがきれいですね
+listen:sad_song | kiki normal 最初の46秒くらい、ずっと静かなのがきれいでつね
 listen:sad_song | momosuke excited ラストのサビは3:01から！！ 最後にいちばん盛り上がるの！！
 listen:sad_song | dra normal 3分半以上あるからな。何回も山を越える、長い冒険だ
 listen:sad_song | atsu happy これ好きなんだよね笑 3:01からのサビで締めるとこ、何回でも聞ける！
@@ -149,7 +149,7 @@ listen:toward_the_stars_short | sorashido normal BPM143で481ノーツ、Lv.37�
 listen:toward_the_stars_short | erubin happy 0:35からの静かな所、ゆっくり落ち着いて聞けるね
 
 listen:black_shout | mua excited 1:18からのサビ、強い音ばっかりでテンション爆上がりｗ
-listen:black_shout | kiki troubled 大きい音は少しびっくりしまつけど…最初の30秒は静かで安心です
+listen:black_shout | kiki troubled 大きい音は少しびっくりしまつけど…最初の30秒は静かで安心でつ
 listen:black_shout | momosuke excited 1:18から1:41まで、ずっといちばん強いの！！ ここ最高！！
 listen:black_shout | dra excited 強い音が62%もあるからな。勢いで突き進む冒険だな
 listen:black_shout | atsu wink 1:41でふつうに戻って締める、ちょっと余裕ある終わり方笑
@@ -158,7 +158,7 @@ listen:black_shout | sorashido happy 445ノーツでLv.33。強い音が62%、�
 listen:black_shout | erubin normal 0:36からのふつうの所で、少し落ち着けるかな
 
 listen:light_player | mua excited 3:30から4:18まで、長いサビでずっとアガれるの♪
-listen:light_player | kiki normal 2:34と3:15の静かな所、長い曲のなかの大事な休みですね
+listen:light_player | kiki normal 2:34と3:15の静かな所、長い曲のなかの大事な休みでつね
 listen:light_player | momosuke excited 3:30からのサビ！！ 50秒近くずっと盛り上がるんだよ！！
 listen:light_player | dra happy 4分半もあるからな。何度も山を越える、大冒険だ
 listen:light_player | atsu excited 4:13から最後まで、強いまま締めるとこが熱い笑
@@ -167,7 +167,7 @@ listen:light_player | sorashido surprise 1060ノーツです・・・！ 4:29あ
 listen:light_player | erubin happy 2:34からの静かな所、ひと息つける大事な場所だね
 
 listen:tsuki_ga_michiru_mae_ni | mua excited サビが4回もあるの！ 4回アガれるとか最高ぢゃん♪
-listen:tsuki_ga_michiru_mae_ni | kiki happy 好きな曲でつ♪ 0:39や1:51の静かな所が、月夜みたいで美しいんです
+listen:tsuki_ga_michiru_mae_ni | kiki happy 好きな曲でつ♪ 0:39や1:51の静かな所が、月夜みたいで美しいんでつ
 listen:tsuki_ga_michiru_mae_ni | momosuke excited 3:51からのラストのサビ！！ 最後にいちばん盛り上げるの♡
 listen:tsuki_ga_michiru_mae_ni | dra surprise 0:14でいきなりサビだからな。最初から冒険に飛びこむ感じだ
 listen:tsuki_ga_michiru_mae_ni | atsu happy 3:51からの最後のサビで締めて、4:33で静かに終わる笑
@@ -176,7 +176,7 @@ listen:tsuki_ga_michiru_mae_ni | sorashido happy 1210ノーツ、強い音が67%
 listen:tsuki_ga_michiru_mae_ni | erubin happy 4:26から静かに終わっていく所、やさしくて落ち着くね
 
 listen:rebellion | mua excited 1:52と3:14、強い所が何回も来るの！ テンション続くぢゃんｗ
-listen:rebellion | kiki normal 2:42の静かな所が、次の盛り上がりの前の深呼吸みたいです
+listen:rebellion | kiki normal 2:42の静かな所が、次の盛り上がりの前の深呼吸みたいでつ
 listen:rebellion | momosuke excited 3:14からのサビ！！ ここでいちばん盛り上がるの！！
 listen:rebellion | dra troubled 4分以上で1299ノーツだぞ。おでの膝との大冒険だな
 listen:rebellion | atsu excited 好きな曲笑 3:49でもう1回いちばん強くなって締めるの、ずるい！
@@ -194,7 +194,7 @@ listen:altar_world_tree | sorashido normal 6:25で1295ノーツ、でもLv.24。
 listen:altar_world_tree | erubin happy 好きな曲なんだ。4:00の静かな所、何度聞いても落ち着くね
 
 listen:evans | mua surprise 0:59でいきなり強くなるとこ、ドキッとするぢゃんｗ
-listen:evans | kiki normal 0:27で静かになるところ、きれいな間ですね
+listen:evans | kiki normal 0:27で静かになるところ、きれいな間でつね
 listen:evans | momosuke excited 1:33からのサビ！！ 短いけど、ぎゅっと詰まってるの！！
 listen:evans | dra surprise 2分もないのにLv.44だぞ。短くて濃い冒険だな
 listen:evans | atsu happy 1:45ですっと静かに締めるとこ、かっこいい笑

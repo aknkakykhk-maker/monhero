@@ -74,6 +74,17 @@ const ON = { assistantMasmonGrow: true, assistantMasmonPlan: true };
   check('④ 段1では1体だけ選べる', a === true && b === false && T.AMGP_STORE.state.picks.length === 1);
   T.amgpSetCells('kiki:1:Golem', { 0: 'H:pow' }); T.amgpSetPick('kiki', ROW, false);
   check('④ 外しても予定は消さない', T.AMGP_STORE.state.picks.length === 0 && T.AMGP_STORE.state.week['kiki:1:Golem'][0] === 'H:pow');
+  { // 計画の子が入れ替わっていなくなったら、枠をふさがない(すでに残っている保存も・いまの子の計画は外さない)
+    ctx.LIVE = [{ slot: 1, monster: 'Tiger' }, ROW2];
+    vm.runInContext('var ASSISTANT_MASMON_STORE = { loaded: true, state: {} }; var assistantMasmonRowsOf = () => LIVE;', ctx);
+    T.AMGP_STORE.set({ ...T.AMGP_STORE.state, picks: [{ aid: 'kiki', slot: 1, monster: 'Golem', at: 0 }] });
+    const ok1 = T.amgpSetPick('kiki', ROW2, true); const p1 = T.AMGP_STORE.state.picks;
+    const ok2 = T.amgpSetPick('kiki', ctx.LIVE[0], true);
+    check('④ いなくなった子は計画の枠をふさがない・いまの子は数える(段1は1体)', ok1 === true && p1.length === 1 && p1[0].monster === 'Pixie' && ok2 === false && T.AMGP_STORE.state.week['kiki:1:Golem'][0] === 'H:pow');
+    vm.runInContext('ASSISTANT_MASMON_STORE.loaded = false;', ctx); T.AMGP_STORE.set({ ...T.AMGP_STORE.state, picks: [{ aid: 'kiki', slot: 1, monster: 'Golem', at: 0 }] });
+    check('④ 助手のマスモンを読み終える前は、計画を減らさない', T.amgpSetPick('kiki', ROW2, true) === false && T.AMGP_STORE.state.picks.length === 1);
+    T.AMGP_STORE.set({ ...T.AMGP_STORE.state, picks: [] });
+  }
   T.amgpCopyDay('kiki:1:Golem', 0, 'weekday');
   const w = T.AMGP_STORE.state.week['kiki:1:Golem'];
   check('④ かんたん設定: 月を平日ぜんぶへ写す(土日はそのまま)', w[12] === 'H:pow' && w[15] === 'A');
@@ -188,6 +199,8 @@ const planned = (codes, slots, seed = SEED, extra = null) => {
   const S = ctx.S; const T = ctx.T;
   const n = S.normalizeAssistantMasmonSleep({ beds: [{ id: 'b1', aid: 'kiki', slot: 2, row: { monster: 'Tiger', nick: 'x' } }, { id: 'b1', aid: 'kiki', slot: 2, row: { monster: 'Tiger' } }, { id: 'b2', aid: 'kiki', slot: 9, row: { monster: 'Tiger' } }, { id: 'b3', aid: 'kiki', slot: 1, row: { monster: 'Nope' } }] });
   check('⑫ 冬眠の保存: 同じ id・おかしな枠・知らない種類は捨てる', n.beds.length === 1 && n.seq === 1);
+  { const seven = ['red', 'blue', null, 'pink', 'sky', 'lime', 'white']; const m = S.normalizeAssistantMasmonSleep({ beds: [{ id: 'b1', aid: 'kiki', slot: 2, row: { monster: 'Tiger', nick: 'x', colors: seven } }] });
+    check('⑫ 7か所の染め色が、しまっても全部残る', JSON.stringify(m.beds[0].row.colors) === JSON.stringify(seven)); }
   check('⑫ しまえる数は はじめ10・段ごとに+5・最大30', [0, 5, 12, 20, 30].map(S.amgsCapOf).join(',') === '10,15,20,25,30');
   T.AMG_STORE.loaded = true; T.AMGP_STORE.loaded = true; T.AMGP_CSTORE.loaded = true; S.AMGS_STORE.loaded = true;
   T.AMG_STORE.set(T.amgCatchUp(T.normalizeAssistantMasmonGrow(null), 'kiki', [ROW, ROW2], SEED, S0));
