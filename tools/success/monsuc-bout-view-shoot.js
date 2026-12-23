@@ -50,6 +50,7 @@ const measure = () => {
   // ダメージの数字に、増減の札・間合いの石・技名の札・実況が重ならない
   const seen = (e) => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return c.visibility !== 'hidden' && +c.opacity > 0.1 && r.width > 0; };
   R.querySelectorAll('.msa-dmg').forEach((n) => { if (!seen(n)) return; const a = box(n); R.querySelectorAll('.msa-gt,.mbv-dist span,.mbv-plate,.mbv-say').forEach((e) => { if (!seen(e)) return; const c = e.getBoundingClientRect(); const w = Math.min(a.right, c.right) - Math.max(a.left, c.left); const h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 2 && h > 3) out.add(`数字「${t(n)}」に「${t(e)}」が重なる ${Math.round(w)}×${Math.round(h)}px`); }); });
+  const gt = [...R.querySelectorAll('.msa-gt')].filter(seen).map((e) => [e, e.getBoundingClientRect()]); gt.forEach(([e, a], i) => gt.slice(i + 1).forEach(([f, c]) => { const w = Math.min(a.right, c.right) - Math.max(a.left, c.left); const h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top); if (w > 2 && h > 3) out.add(`増減の札の重なり「${t(e)}」と「${t(f)}」`); }));
   const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }; // 折れた字は1行ずつ比べる
   const tops = [...R.querySelectorAll('.mbv-foe em')].map((e) => e.getBoundingClientRect()); const say = R.querySelector('.mbv-say'); if (say && tops.some((r) => { const q = say.getBoundingClientRect(); return r.top < q.bottom && r.bottom > q.top && r.left < q.right; })) out.add('「ほか」の札が実況に重なる');
   R.querySelectorAll('.mbv-desk button').forEach((b) => {
