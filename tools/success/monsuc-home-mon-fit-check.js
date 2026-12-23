@@ -2,12 +2,12 @@
 // モンヒロサクセスの育成の画面で、モンスターの頭から足までがいつも見えるか(2026-12-23 r1223-143。助手のセリフが2行で帯も出ると、頭が体力・ストレスの段の下に入り、「前のターン」の字が顔に重なっていた)
 //   node tools/success/monsuc-home-mon-fit-check.js        SHOT_DIR=<フォルダ> で止め絵も撮る。印 monsucBeta4 が切のあいだは MSX_B4=1 で入れた形を見る
 // 見る物: 縦390(高さ4つ)・375・320と横2つ × 助手 × セリフ1行・2行・3行 × 背の高い子・低い子で、
-//   頭が上の段の字より下・足がセリフより上・場の中に入っている・小さくなりすぎない・下のボタンの字がボタンの中に入っている
+//   頭が上の段の字より下(跳んだ時も)・足がセリフより上・場の中に入っている・小さくなりすぎない・下のボタンの字がボタンの中に入っている
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs');
 const R = path.resolve(__dirname, '..', '..'), OUT = process.env.SHOT_DIR || '';
 let chromium; try { ({ chromium } = require(path.join(R, 'tools', 'node_modules', 'playwright'))); } catch (e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
-const { quietBootSeed, updateNoticeSeed } = require('../boot/quiet-boot-seed'); const beta4 = require('./beta4-copy'); const B4 = beta4.B4;
+const { quietBootSeed, updateNoticeSeed } = require('../boot/quiet-boot-seed'); const beta4 = require('./beta4-copy'); const B4 = beta4.B4; const { homeTop } = require('./monsuc-home-top');
 /* global msxLoad, msxSuc, MSX_KEYS */
 const makeRun = async (aid, lv) => {
   /* global msxLoad, msxSuc */
@@ -53,17 +53,22 @@ const CASES = [...(B4 ? ['mua', 'atsu', 'kiki', 'sorashido', 'kyuko', 'erubin'] 
       for (const ln of lines) {
         await page.evaluate((t) => { const u = document.querySelector('.v-sayrow .bub'); if (!u) return; const k = document.createTreeWalker(u, NodeFilter.SHOW_TEXT), L = []; let x; while ((x = k.nextNode())) L.push(x); L.forEach((e, i) => { e.nodeValue = i ? '' : t; }); }, TXT[ln]); await page.waitForTimeout(250);
         const m = await page.evaluate(() => {
+          // 立っている時の形を測る(跳ねる・歩くの途中をたまたま測らないよう、測る間だけ止める)
+          const st = document.createElement('style'); st.textContent = '.v-scene.home .msx-roam,.v-scene.home .msx-roam *{animation:none!important;transition:none!important}'; document.head.appendChild(st); try {
           const q = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; }; const mon = q('.v-scene.home .mon'), say = q('.v-sayrow .bub'), sc = q('.v-scene.home'); if (!mon || !say || !sc) return null;
           const band = Math.max(0, ...[...document.querySelectorAll('.v-band *')].filter((e) => !e.children.length && e.textContent.trim()).map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.left < mon.right && r.right > mon.left).map((r) => r.bottom));
           const cut = [...document.querySelectorAll('.v-act .v-p')].filter((b) => { const g = document.createRange(); g.selectNodeContents(b); return [...g.getClientRects()].some((r) => r.width && r.bottom > b.getBoundingClientRect().bottom + 1); }).map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 10));
           return { top: Math.round(mon.top), bottom: Math.round(mon.bottom), h: Math.round(mon.height), band: Math.round(band), say: Math.round(say.top), above: say.top < mon.top, sc: [Math.round(sc.top), Math.round(sc.bottom)], cut };
+          } finally { st.remove(); }
         });
+        const up = B4 ? await page.evaluate(homeTop) : null;
         const at = `${w}×${h} ${aid} ${sp} セリフ${ln}行`; n++;
         if (OUT) { fs.mkdirSync(OUT, { recursive: true }); await page.screenshot({ path: path.join(OUT, `${w}x${h}-${aid}-${sp}-${ln}.png`) }); }
         if (!m) { ng.push(`${at}: 場が出ていない`); continue; }
         if (m.top < m.band) ng.push(`${at}: 頭が上の段の字に掛かる(頭 ${m.top}・字の下 ${m.band})`);
         if (!m.above && m.bottom > m.say + 1) ng.push(`${at}: 足がセリフに隠れる(足 ${m.bottom}・セリフ ${m.say})`);
         if (m.top < m.sc[0] || m.bottom > m.sc[1] + 1) ng.push(`${at}: 場の外へ出る`);
+        if (up && up.gap < 0) ng.push(`${at}: ${up.by}と、頭が上の段に入る(${up.gap}px)`);
         if (m.h < 56) ng.push(`${at}: 小さすぎる(${m.h}px)`);
         if (m.cut.length) ng.push(`${at}: ボタンの字が切れる(${m.cut.join('・')})`);
       }
