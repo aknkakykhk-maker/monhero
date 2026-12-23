@@ -1174,5 +1174,19 @@
   "w": 121,
   "h": 168,
   "where": "全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)"
+ },
+ "images/breeder-icons/kiki.PNG": {
+  "src": "d9dd74879ea07d55",
+  "out": "images/small-art/breeder-icons/kiki.PNG",
+  "w": 384,
+  "h": 256,
+  "where": "マーケットのアイコンの札(新しい見た目)"
+ },
+ "images/breeder-icons/poltz.PNG": {
+  "src": "f52d2baf960ba00a",
+  "out": "images/small-art/breeder-icons/poltz.PNG",
+  "w": 384,
+  "h": 384,
+  "where": "マーケットのアイコンの札(新しい見た目)"
  }
 }
