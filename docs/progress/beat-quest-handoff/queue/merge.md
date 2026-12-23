@@ -216,6 +216,7 @@
 | daisuki-20261223 | ハデヤくん | claude/battle-fx-daisuki-20261223 | 4d14ec7aa348fda55c033204126d611f6916e7dc | 2026-12-23 15:42 | 2026-12-23 19:55 | マージ済み | [#10642](https://github.com/aknkakykhk-maker/monhero/pull/10642) | ダイスキライライの作り直し(印は切)。社長OK済み・#10634 は main に入り済み・ミハリの確認待ち・CI待ち【19:55 マージ係8: 束5 #10655 で main へ】 |
 | monsuc-bout-final | エンシュツくん6 | claude/monsuc-bout-final-20261223 | 27a9656f6d8432f085e6927a2c84d2e73333efc5 | 2026-12-23 17:00 | 2026-12-23 18:51 | 保留 | 未作成 | 束5・束6に取り込み済み。単独の PR は作らない |
 | r1223-148 | シラセくん5 | claude/news-pin-top-20261223 | ee5dabdac253b63e0864f10a257711d225f154a0 | 2026-12-23 23:59 | 2026-12-24 00:01 | 処理中 | [#10663](https://github.com/aknkakykhk-maker/monhero/pull/10663) | お知らせの留め・ログインボーナスの窓。マージは社長の写真のOKの後【急ぎ・窓口の許可で先に進める】 |
+| webkit-sweep-1224 | アイフォくん | claude/webkit-sweep-fix-1224 | 98f8d57f3fbc0180def3376e00d229d0df5b121c | 2026-12-24 01:02 | 2026-12-24 01:02 | 準備済み | 未作成 | iPhoneだけの崩れ3つ・今夜の急ぎ(窓口の許可) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
