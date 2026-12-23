@@ -21,8 +21,10 @@ const part = f => fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts', f), 
 
 // 1) 書き方: 同じ値を読んでいるか・描く順
 const stage = play.slice(play.indexOf('function RhythmSkyStage('), play.indexOf('function rhythmSkyLineX('));
-check('奥の空中の面(SVG)が、手前の色を RHYTHM_ECLIPSE_FRONT から読む', ['rim', 'edge', 'lines'].every(k => stage.includes(`RHYTHM_ECLIPSE_FRONT.${k}`)));
-check('重ね直しの形も、同じ RHYTHM_ECLIPSE_FRONT を渡す(見やすい視点は、断面の色だけを差し替える)', /front:(plane\.clear\?\{\.\.\.RHYTHM_ECLIPSE_FRONT,rim:RHYTHM_CLEAR_DECK\.rim\}:)?RHYTHM_ECLIPSE_FRONT,/.test(play.slice(play.indexOf('function rhythmSkyCoverShape('))));
+check('奥の空中の面(SVG)が、線の色と太さを RHYTHM_ECLIPSE_FRONT から読む', stage.includes('RHYTHM_ECLIPSE_FRONT.lines.map('));
+// 2026-12-24 社長「スカイレーンのタップ判定ラインの横線、装飾ありすぎというか太くて邪魔」。断面・ひし形の目盛り・山形の印を戻さない。いちばん濃い所(白い芯)は3px まで
+{ const F = play.slice(play.indexOf('const RHYTHM_ECLIPSE_FRONT='), play.indexOf('});', play.indexOf('const RHYTHM_ECLIPSE_FRONT='))), core = Number((F.match(/\[([\d.]+),'#[0-9a-f]{6}'\]\]/) || [])[1]); check('空中の判定線は、細い線だけ(断面・目盛り・山形が無い)', core > 1 && core <= 3 && !/rim:|edge:|mark:|chevron:/.test(F) && !/data-eclipse-rim|mhEclipseRim/.test(stage), `芯 ${core}px`); }
+check('重ね直しの形も、同じ RHYTHM_ECLIPSE_FRONT を渡す', /front:RHYTHM_ECLIPSE_FRONT,/.test(play.slice(play.indexOf('function rhythmSkyCoverShape('))));
 for (const [name, src] of [['演奏', play], ['観戦', multi]]) check(`${name}: 空中の面と線 → 空中の手元の光 → 空中のノーツ の順に描く`, /lateSkyHits:/.test(src) && /drawSkyCover\(skyCover\);[\s\S]{0,120}drawSkyHits\(/.test(src));
 
 // 2) 画素
@@ -53,7 +55,7 @@ const inPage = ({ webgl, W, H, lift, look }) => {
   const marks = cover.marks || [], free = x => marks.every(m => Math.abs(m * W / 100 - x) > W * .012), xs = []; for (let x = cx - half(lineY) * .7; x <= cx + half(lineY) * .7; x += 1) if (free(x)) xs.push(x);
   const avg = (px, y) => { const s = [0, 0, 0]; let n = 0; for (const x of xs) { const p = px(x, y); if (p[3] < .1) continue; n++; for (let i = 0; i < 3; i++) s[i] += p[i]; } return s.map(v => v / Math.max(1, n)); };
   const bare = frame(false), on = frame(true), y0 = lineY - H * .05, yOut = lineY + H * (clear ? .095 : .07);  // 見やすい視点は、断面が厚く、その下に影がかかる
-  const out = { core: avg(on, lineY), cyan: avg(on, lineY - 1.75), dark: avg(on, lineY - 3.6), under: [avg(bare, y0), avg(on, y0)], outside: [avg(bare, yOut), avg(on, yOut)], n: xs.length };
+  const out = { core: avg(on, lineY), edge: [avg(bare, lineY - 1.75), avg(on, lineY - 1.75)], under: [avg(bare, y0), avg(on, y0)], outside: [avg(bare, yOut), avg(on, yOut)], n: xs.length };
   // 空中を叩いた光(出してから0.04秒)
   if (R.pushHit) {
     R.pushHit({ center: .5, width: .16, color: '#f0abfc', judgment: 'MARVELOUS', precise: false, big: false, sparkScale: 1, flick: '', finish: false, sky: true, skyHeight: 1 });
@@ -69,8 +71,8 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), light 
     const page = await browser.newPage(); await page.setContent('<!doctype html><body style="margin:0"></body>'); await page.addScriptTag({ path: file }); await page.addScriptTag({ content: code });
     for (const webgl of [false, true]) for (const [tag, W, H, lift] of [['縦', 390, 844, .16], ['横', 844, 390, .39]]) for (const [look, name] of [['em', 'はっきり'], ['el', '控えめ'], ['none', 'なし'], ['clear', '見やすい視点']]) {
       const r = await page.evaluate(inPage, { webgl, W, H, lift, look }), who = `${webgl ? 'WebGL' : '2D'}・${tag}・${name}`; if (r.skip) { console.log(`SKIP ${who}: ${r.skip}`); continue; }
-      const c = [dist(r.core, [239, 255, 255]), dist(r.cyan, [0, 191, 223]), dist(r.dark, [3, 17, 44])], dim = light(r.under[1]) / light(r.under[0]), outside = light(r.outside[1]) / light(r.outside[0]);
-      check(`${who}: 地上の帯が横切っても、空中の線の色が変わらない`, r.n > 5 && c.every(v => v < 26), `色のずれ 芯 ${c[0].toFixed(0)}・水色 ${c[1].toFixed(0)}・ふち ${c[2].toFixed(0)}(26 まで)`);
+      const core = dist(r.core, [230, 253, 255]), edge = light(r.edge[1]) / light(r.edge[0]), dim = light(r.under[1]) / light(r.under[0]), outside = light(r.outside[1]) / light(r.outside[0]);
+      check(`${who}: 地上の帯が横切っても、空中の線の芯は白く、すぐ外の縁は暗い`, r.n > 5 && core < 26 && edge < .82, `芯の色のずれ ${core.toFixed(0)}(26 まで)・縁 ${edge.toFixed(2)}倍`);
       check(`${who}: 面の下だけ${look === 'none' ? '暗くしない' : '少し暗い'}`, (look === 'none' ? Math.abs(dim - 1) < .02 : dim > .7 && dim < .92) && Math.abs(outside - 1) < .02, `下 ${dim.toFixed(2)}倍・外 ${outside.toFixed(2)}倍`);
       if (look === 'em' || look === 'clear') check(`${who}: 空中を叩いた光が、線の後ろに隠れない`, r.flash > 330, `明るさ ${Math.round(r.flash)}/765`);
     }
