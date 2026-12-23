@@ -22,8 +22,7 @@
 作る譜面が変わる強化は `CHART_REVISION_CODE_LATEST` を最新リビジョンの次にし、変更前のワークツリーと出力を突き合わせる。
 本文: [`docs/rules/CHART_ENGINE.md`](../../docs/rules/CHART_ENGINE.md)。呼び名は「MHB CHART ENGINE Rev.31」(「版31」とは書かない)。
 
-**HELL の Lv.** は空中の難しさを1ノーツの重さに足して**測って出す**(2026-10-13・`rhythm-chart-level.js`。一律1.2倍はやめた)。
-公開中の HELL の表示は公開したときの値のまま(`LEVEL_OVERRIDES`)。空中の無い譜面の Lv. は変わらない。本文: `docs/rules/CHART_ENGINE.md`
+**HELL の Lv.** は譜面から**測って出す**(`rhythm-chart-level.js`)。公開中の表示は、決めた値のまま変えない。本文: `docs/rules/CHART_ENGINE.md`
 
 **手の決まり**(同じ側で地上⇔空中は **150ms 以上**・空中は地上から250ms以上が目安・押さえている帯と同じ側は反対の手が空いているときだけ・
 同じ側の押し始めは90ms未満にしない)は `rhythm-chart-hand-rules-check.js` が見張る。**公開中の譜面のノーツを動かす・戻すとき**は
@@ -37,6 +36,8 @@
 
 **参考動画がない限り、各難易度は難易度ごとに作る**(2026-10-13)。上の難易度を下の難易度の写し+割増しで作らない。
 HELL は `rhythm-chart-v3-generate.js --difficulty HELL` で曲の解析から骨組みを作り、`rhythm-hell-mix.js` の `source:'audio'` で空中を付ける(新しい HELL は `precision:true`)。本文: `CHART_ENGINE.md`
+
+**HELL を作った・直したら、SINGULARITY の動きも作る**(忘れると検査が止める): `rhythm-song-add` スキル 6-2b
 
 **作ったら点検**: `rhythm-chart-review.js`。新曲の EXPERT・MASTER は交差を減らし山場は残す(曲ごとは `handFinish`)。本文: `CHART_ENGINE.md`「作った譜面の点検と仕上げ」
 
