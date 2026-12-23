@@ -188,7 +188,7 @@ const makeRun = async (kind) => {
             const btn = (re) => [...document.querySelectorAll('.msx button')].find((b) => re.test(b.innerText || '') && !b.disabled);
             const click = (re) => { const b = btn(re); if (b) b.click(); return !!b; };
             if (st === 'new') return click(/新しく育成を(?:始|はじ)める/);
-            if (st === 'next') return click(/▶$/);
+            if (st === 'next') { const f = [...document.querySelectorAll('.msx .v-ft button')].filter((b) => /▶$/.test(b.innerText || '') && !b.disabled).pop(); if (f) { f.click(); return true; } return click(/▶$/); } // 下の帯の「次へ」を先に探す(3段目で、上の「詳しく ▶」を押して窓が開き、4〜6段目を見ていなかった)
             if (st === 'seedfuse') { // 合体で生まれた未育成のモンスターを保存枠に1体置いて開き直す(2026-11-14 合体の能力から始まる)
               localStorage.setItem(MSX_KEYS.box, JSON.stringify({ v: 1, mons: [{ id: 'shot-fz-1', species: 'Mitarashi', nick: 'ミタ', gen: 2, st: { life: 260, pow: 240, wise: 150, hit: 230, eva: 210, tough: 200 }, techs: [], mast: [], gt: 1, lv: 1, raised: false, parents: ['a', 'b'] }] }));
               window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
@@ -580,6 +580,9 @@ const makeRun = async (kind) => {
           if (process.env.SHOT_LOWBTN) warn('見た目が44px未満のボタン', m.lowBtn);
           check(`${L}: 持ち物・くわしくが編成の列や札に重ならず、編成の列が場面に収まる`, !m.partyBag, `${m.partyBag}px`);
         }
+        // 始める6段の場面は、名前どおりの段が開き、窓が重なっていない事を見る(3段目の「詳しく ▶」の窓を、4〜6段目だと思って見ていた・2026-12-23)
+        { const want = { S1: 1, S2: 2, S3: 3, S4: 4, S4E: 4, S5: 5, S6: 6 }[name];
+          if (want) { const at = await page.evaluate(() => ({ step: parseInt((document.querySelector('.msx .v-steps .on') || {}).innerText, 10) || 0, win: !!document.querySelector('.msx .msx-dt, .msx [data-msx-aid-detail]') })); check(`${L}: ${want}段目が開いている`, at.step === want && !at.win, JSON.stringify(at)); } }
         const u = await page.evaluate(msxUiRulesMeasure);
         // 演出の飾り(舞う葉っぱ・炎など、絵文字だけの粒)が画面の外へ出るのは見ない
         const strip = await page.evaluate(msxScrollStripTexts);
@@ -611,7 +614,7 @@ const makeRun = async (kind) => {
               }
               // 横画面の下の帯(.v-ft)は送り箱の中に貼りつけてある(position:sticky)ので、上の送り箱の切り取りでは除けない。
               //   帯の裏に隠れているだけの所も、上と同じく押せる所ではないので数えない(2026-12-21 イッサ博士の札・横667)
-              for (const ft of document.querySelectorAll('.msx .v-ft')) {
+              for (const ft of document.querySelectorAll('.msx .v-ft, .msx .v-lmain>.v-big')) { // 6段目の「育成を始める」も、横では送り箱の下に貼りつく(2026-12-23)
                 if (ft.contains(el) || getComputedStyle(ft).position !== 'sticky') continue;
                 const f = ft.getBoundingClientRect(); if (f.left < r.right && f.right > r.left && f.top < r.bottom && f.top > r.top) r.bottom = Math.min(r.bottom, f.top);
               }

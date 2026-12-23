@@ -43,10 +43,12 @@
 
 印を入れる前に試す時: `MSX_B4=1 node tools/success/monsuc-aid-guide-shoot.js --check --dir <フォルダ>`(ゲームの絵は書き替えない)
 
+助手を選ぶ段は 12/23 に作り直した(社長「この案で入れる」)。上の12枚(助手ごとの使う画面・カットイン)には写らないので、手順は変わらない。写る `monsuc-b4-aids.jpg` は撮り直して入れ済み。前後の写真は [`aid-pick.webp`](../monsuc-aid-pick-2026-12-23/aid-pick.webp)。
+
 ## 5. 印を入れた形で通した結果(12/23・手元だけ。枝には印を切に戻して入れた)
 
 印を入れ、お知らせ3件を貼り、絵を撮り直した形で72本を回した。67本 OK。ヘルプの写真は [`help-after.webp`](help-after.webp)。
 
 - `monsuc-aid2-check.js` … 「印が切のまま」を見る1行だけで落ちる。**印を入れる PR で、その行(`印 monsucBeta4 が入っている`)を「入っている」側へ直す**
-- `success-layout-check.js` と `-ip`・`-land`・`-small` … 4本とも全画面で赤0(12/23 15:41・版 `0dd6a5b9e`・合わせて13,703件 OK)。回し方は `MSX_B4=1 node tools/success/success-layout-check.js`。直した所の前後は [`layout/layout-fix.webp`](layout/layout-fix.webp) と [`layout/bigfont-fix.webp`](layout/bigfont-fix.webp)
+- `success-layout-check.js` と `-ip`・`-land`・`-small` … 4本とも全画面で赤0(12/23 15:41・版 `0dd6a5b9e`)。**ただし、この回は始める4〜6段目を見られていなかった**(検査が3段目の「詳しく ▶」を「次へ」と間違えて押していた)。直した検査で回し直した結果は、引き継ぎメモ `dev-success-2026-12-23c.md` に書く。回し方は `MSX_B4=1 node tools/success/success-layout-check.js`。直した所の前後は [`layout/layout-fix.webp`](layout/layout-fix.webp) と [`layout/bigfont-fix.webp`](layout/bigfont-fix.webp)
 - 名前に browser が付く検査は、印を入れた形では `monsuc-ax3`・`monsuc-atsu-arrange`・`monsuc-aid2` の3本だけ回した(3本とも OK)
