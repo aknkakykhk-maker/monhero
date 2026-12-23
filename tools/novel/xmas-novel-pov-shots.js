@@ -6,6 +6,7 @@
 //   台本にまだ〔白い静寂〕〔主人公:…〕の行が無いときは、そう言って止まる(失敗にしない)
 // 使い方: node tools/novel/xmas-novel-pov-shots.js [出力ディレクトリ](既定: docs/progress/xmas-main-story-review/pov-shots)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -51,7 +52,7 @@ if (!white || !pov) { console.log('台本にまだ〔白い静寂〕〔主人公
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
     await page.locator('[data-xmas-novel-continue]').click({ timeout: 8000 });

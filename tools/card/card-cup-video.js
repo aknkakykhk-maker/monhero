@@ -17,6 +17,7 @@
 //   (c) 公式杯(本物のゲームの画面を通る。card-tour-home-browser-check.js と同じ入り方)
 //       c1-table   HOME の公式杯の札 → 総当たりの順位の表(「大会結果」の演出)
 //       c2-replay  「試合」→「見返す」→ 試合のリプレイ(自動で進める)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { execFileSync } = require('child_process');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -112,7 +113,7 @@ const dismiss = async (page) => { for (let i = 0; i < 16; i++) {
 const boot = async (page) => {
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 40000 });
+  await passTitle(page, { timeout: 40000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 40000 });
   await page.waitForTimeout(2500);
   await dismiss(page);

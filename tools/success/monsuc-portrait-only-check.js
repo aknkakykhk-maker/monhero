@@ -9,6 +9,7 @@
 //   ④ PC(マウス・横長で背の低い窓)では出さない
 //   ⑤ モンサクの外(HOME)には出さない
 //   保存には触らない(案内は CSS だけで出し入れする)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), PORT = 8977;
 let failed = 0;
@@ -50,7 +51,7 @@ const look = (page) => page.evaluate(() => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => document.querySelector('.mh-home-assistant, .mh-home-assistant-fold'), { timeout: 40000 });
       // HOME の窓を閉じる。HOME に着いてから少し遅れて自動で流れるお話(ビートダンジョン第1話など。保存を読んでから流す)もあるので、
       // 何も出なくなってから 4.5 秒待っても出ないことを確かめる(アカウント連携の案内は HOME で3秒待ってから出る)(遅れて出たお話がモンサクの上に重なり、案内を覆っていた 2026-12-19)

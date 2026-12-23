@@ -10,6 +10,7 @@
 // ③ 実際のブラウザで、図鑑を開いて各ノーツを1回ずつ流す: 帯にノーツの名前が出る・判定が出る(叩かないので MISS)・
 //    空のノーツは空の道が出る・結果から図鑑へ戻る。縦390×844 と 横844×390 で一覧がはみ出さない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9053;
@@ -70,7 +71,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
       for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|確認)$')))break;await page.waitForTimeout(250);}
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

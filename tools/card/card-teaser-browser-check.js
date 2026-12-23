@@ -16,6 +16,7 @@
 // (公開したあと。2026-10-26 社長「公開する」で印を立てた)
 //   ①〜④ は公開前だけの見た目なので、印が立っているときは代わりに次を見る
 //   ①' ふつうのプレイヤーの HOME に予告の札が出ず、中へ入れる入口が出る(公開のお話は見たことにして開く)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -66,7 +67,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('TAP TO START'))?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     // 起動直後の助手の告知(この予告の告知も含む)・ログインボーナスなどを閉じる
     // ★助手のお知らせ(まとめ)は、ログインボーナスの窓を閉じたあとに出る。閉じていく途中で、この予告が出ているかを見る(写真を撮るときは「くわしく」も開く)

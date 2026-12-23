@@ -9,6 +9,7 @@
 //   ② 最後まで送れて、行の数が台本どおり(あつを解放した人 46行・まだの人 43行)。まだの人には、あつが一度も出ない
 //   ③ おわりの札に次回予告は出さない(第2話は公開済み・社長の判断 2026-11-19)。モンサクへ行くボタンは無い
 //   ④ 見終えると見た印(mh_rhythm_event_story_v1 に monsuc_beta_ep1)が付き、開き直しても二度は流れない・実行時エラーが無い
+const { passTitle } = require('./pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -73,7 +74,7 @@ const CLIMAX = 'ヒーローズファイナル';
       const boot = async () => {
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-        await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+        await passTitle(page, { timeout: 30000 });
       };
       await boot();
       const story = page.locator(`[data-event-story="${ID}"]`);

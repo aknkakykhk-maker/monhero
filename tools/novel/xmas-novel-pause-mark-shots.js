@@ -4,6 +4,7 @@
 //   ② 第5章 C5-1 の鐘の行(5-1-6〔無音〕〔間〕)の1つ前から進め、一拍の最中と、明けたあとを撮る
 // 使い方: node tools/novel/xmas-novel-pause-mark-shots.js [出力ディレクトリ]
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -45,7 +46,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
     await page.locator('[data-xmas-novel-continue]').click({ timeout: 8000 });

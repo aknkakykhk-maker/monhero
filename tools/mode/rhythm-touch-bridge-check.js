@@ -12,6 +12,7 @@
 //   ⑤ 押さえたままの指を取り戻しても、離したら押した印が消える(押しっぱなしにならない)
 //   ⑥ 1曲終わると、数えたものが端末に残る(mh_rhythm_touch_diag_v1)
 //   ⑦ 部品の突き合わせ(位置・時刻)を、偽の時計で細かく
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
@@ -112,7 +113,7 @@ const seed = () => {
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText('受け取る|閉じる|OK|閉じる'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
@@ -275,7 +276,7 @@ const seed = () => {
     const clickText2 = (p) => page2.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page2.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page2.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page2.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page2, { timeout: 30000 });
     await page2.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText2('受け取る|閉じる|OK|閉じる'))) break; await page2.waitForTimeout(250); }
     await clickText2('モンヒロビート');

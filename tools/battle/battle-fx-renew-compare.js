@@ -11,6 +11,7 @@
 //     still/<場面>.jpg(前と後を左右に並べた止め絵)
 //   ゲームのコード・数字・保存データには触れない(見るだけ。保存値は撮るブラウザの中だけ)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs'), os = require('os');
 const { execFileSync } = require('child_process');
 const { audioTapInit, syncTaps } = require('./lib/audio-tap');
@@ -415,7 +416,7 @@ async function runLive(playwright, tmp, tone, after) {
   try {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i += 1) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

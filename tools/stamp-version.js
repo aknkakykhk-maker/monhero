@@ -132,6 +132,13 @@ if (imageChanged) {
   fs.writeFileSync(indexPath, redone);
 }
 
+// 起動の画面「円盤石の扉」の印。新しいホームの印と同じ値を index.html へ打つ(印を2か所で持たない・2026-12-23)
+{
+  const door = require('./boot/boot-door-flag').readFlag(REPO_ROOT); // 宣言が見つからない時は、ここで組み立てが止まる
+  const html = fs.readFileSync(indexPath, 'utf8'), next = html.replace(/^var BOOT_DOOR_RELEASE = (?:true|false);$/m, `var BOOT_DOOR_RELEASE = ${door};`);
+  if (!/^var BOOT_DOOR_RELEASE = /m.test(html)) throw new Error('index.html に BOOT_DOOR_RELEASE の行がありません');
+  if (next !== html) fs.writeFileSync(indexPath, next);
+}
 console.log(`BUILD_DATE、version.json を ${stamp} に更新しました（CHANGELOGは変更しません）`);
 console.log(`data/*.js のキャッシュキー: ${dataKeys.join(' / ')}`);
 console.log(`tailwind.css のキャッシュキー: ${tailwindKey}`);

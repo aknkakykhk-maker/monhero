@@ -4,7 +4,7 @@
 
 ## いまの状態(機械)
 
-- ブランチ `claude/temple-refresh-d-20261222` / コミット `4985c18e4` / 未コミットの変更 0 件
+- 最後の枝 `claude/dye-done-fx-20261223` / 先端 `71e20fa77`(束5で main へ。12/23 17:50 の時点で未マージ)/ 未コミットの変更 0 件
 
 ## 最近の公開(この部のファイルに触れたコミット・新しい順)
 
@@ -67,8 +67,8 @@
 
 ### 目的
 
-ギシキくん = 神殿の儀式の画面と演出・魂格オーラ・マスモンを育てる場面の見た目の担当。全画面の一新(大型アプデ)で出す。公開の印 `homeRefreshOn()` は切のまま。
-終わりは次の3つ: ①下の「次の PR」を main に入れる ②限界突破の新しい演出を、社長の返事どおりに入れる ③染色が決まった時の演出を作る。
+ギシキくん = 神殿の儀式の画面と演出・魂格オーラ・染色が決まった時の演出・マスモンを育てる場面の見た目の担当。大型アップデートで公開する。公開の印 `homeRefreshOn()` は、社長の合図まで切のまま。
+頼まれた物は全部作り終えた。残りは、束5が main に入るのを見届ける事と、社長の iPhone での確かめ。
 
 ### 社長の言葉
 
@@ -76,46 +76,48 @@
 - 12/22「ほかにも超越とか俺が言ってないやつ全部ね」「強化の画面とか」
 - 12/22 演出の重さ「その時だけならいいよ。影響ないよね？」
 - 12/22 オーラ「こんかくの虹の形がちょっとやだ 超サイヤ人みたいなオーラの感じがいいな」
+- 12/23 限界突破「この形で進める」・音「この音で入れる」/ 染色の演出「この形で進める」・音「いいね」・見本のモッチー「なんか色合いおかしい？」(前の染め方で撮っていたため。新しい染め方の写真は `35-dye-new-parts.webp`)
 
 ### 決まった事
 
-- まとめの枝(PR #10583 を参照)に入った物: 儀式8つ・再生・オーラ(案A 太い炎・冠なし・Ⅰ〜Ⅴ同じ形)・強化・魂格特性・固有技の強化・マスモンの登録・途中の画面・儀式と強化の音16本。どれも社長OK
+- main に入った物(12/23・印は切): 儀式8つ・再生・オーラ・強化・魂格特性・限界突破の新しい演出と音・できるマスモンを一覧の上へ・仲良し度の札を左下へ・立ち絵の真ん中・総点検の残り2件(転生の固有技選択・お布施の名前)
+- 束5で入る物: 染色が決まった時の演出と音。枝 `claude/dye-done-fx-20261223`・先端 `71e20fa77`。手元の622本 OK・ミハリくん7 OK。PR を出すのはイッシンくん6(session_0113GBaCcehD9b18mrszKdoP)、マージはマージ係10(session_0113GBaEwybPkRa48YMz4oZm)
 - 神殿の円盤は祭壇の円盤のまま。ほかの場所はゲームの円盤石(`RF_DISC`)
-- 総点検の17・19・20位とスキップの重なりの直しは、窓口OK。次の PR へ
-- **返事待ち**: 16位 限界突破の見本(12/23 の朝に窓口が社長へ動画を見せる)。枝 `claude/temple-breakthrough-sample-20261223`・`docs/progress/temple-rite-fx-2026-12-22/29-breakthrough-sample.mp4`
-- 素の img の2か所は直した。`DyedMonsterImage` の中が新しい置き方に替わるのはマンナカくん待ち(転生のライガーが少し左に見える)。自分では直さない
-- PR は、イッシンくんから「まとめの PR が main に入った」と知らせが来てから
+- 演出の帯や光は「太いふち・平らな一色・泡に見える弧」にしない(社長が安っぽいと言う形)。細い白い芯・にじむ色・変わる太さで描く
+- お知らせは自分で足さない(大型アップデートの分はシラセくん3がまとめる)
 
 ### 試して駄目だった事
 
-- 検査を `--changed` だけで回す → 一部が CI 任せになり、`breakthrough-star-check` の間違いに気づけなかった。**必ず `--changed --full --base <取り込んだ先端>`**(約25〜30分)
-- 検査と撮影・ビルドを同時にする → 検査がぶつかって落ちる。検査中はソースも枝も動かさない
-- 演出の CSS で `object-position … !important` → 立ち絵の真ん中をそろえる部品を打ち消す。立ち絵の枠は正方形にする(横1.2倍だと置き方がずれる)
+- 検査を `--changed` だけで回す → 一部が CI 任せになる。**必ず `--changed --full --base <取り込んだ先端>`**(約15〜35分)。検査中はソースも枝も動かさない・撮影やビルドを同時にしない
+- 検査の終わりの番号を `echo "$(basename x) $?"` で見る → いつも0になる。先に `c=$?` へ控える
+- 検査で `page.click` を使って演出を押す → 重い台では、押す前に演出が終わって落ちる。画面の中で確かめてすぐ押す(`rite-press-check.js` の `press`)
+- 色の境目を、毎コマ計算するぼかし(radial-gradient のマスク)で動かす → CPU が約1.6倍。1枚だけ作って `mask-position` で動かす。画面いっぱいのぼけた光は、4分の1の粗い面に描く
+- 筋の白い芯を、丸い判子を並べて描く → 玉の首飾りに見える。1本の形につないで塗る
+- 演出の CSS で `object-position … !important` → 立ち絵の真ん中をそろえる部品を打ち消す。立ち絵の枠は正方形にする
 - 1本の音を先読みせず・`now` なしで鳴らす → 絵より約0.1秒遅れる。`riteWarmSounds` と `riteSounds` を通す
 - `python` で1行に書いたコードへ `//` のコメントを足す → 行の残りが消える。`/* */` を使う
 - 高さに `100vh` を書く → `viewport-height-check` で落ちる。`var(--mh-vh)` を使う
 
 ### 触るファイルと関数
 
-- `monster-hero/src/parts/43-rite-engine.jsx`(描く所: `riteDiscMount`・`soulAura*`・`riteTimes`・`riteSpinDiscMount`)/ `43-rite-fx.jsx`(`RefreshDiscRite`・`RefreshRite`・各儀式・`RITE_SOUNDS`・`riteEnhanceSound`・`riteWarmSounds`・`riteChips`)
-- `42-refresh-d.jsx`(神殿の見た目 `refreshDCss`)/ `65-refresh-enhance.jsx`(強化)/ `63-screen-masu-soul-traits.jsx`(魂格特性)/ `62-screen-masu-temple.jsx`・`62-screen-masu-offering.jsx`・`66-screen-masu-fusion.jsx`
-- 検査: `tools/masu/rite-press-check.js`(二重押し・音が1本・後片付け)・`rite-after-check.js`(終わった後の影響)・`disc-rite-check.js`
-- 枝: `claude/temple-refresh-d-20261222`(次の PR。`4985c18e4` で578本すべてOK・PR はまだ無い)/ `claude/temple-breakthrough-sample-20261223`(見本。次の PR の中身も含む)/ `claude/masu-register-once-20261222`(登録の穴の直し。ミハリ2はOK。マージ係8 session_0113GBaEJHhorge9CCBntJPN に PR とマージを頼んだ・12/23 02:45 の時点で main には未反映)
-- 資料: `docs/progress/temple-rite-fx-2026-12-22/README.md`(写真・動画・数字の全部)・`NEXT.md`・撮影と測りの道具 `proto/shoot/`
+- `monster-hero/src/parts/43-rite-engine.jsx`(描く所: `riteDiscMount`・`soulAura*`・`riteTimes`・`riteWhite`)/ `43-rite-fx.jsx`(`RefreshDiscRite`・`RefreshRite`・各儀式・`RefreshDyeRite`(染色)・`riteDyeSoon`・`RITE_SOUNDS`・`riteWarmSounds`)
+- `42-refresh-d.jsx`(神殿と儀式の見た目)/ `44-growth-fx.jsx` の `growthFxRiteHold`(儀式の間は Lvアップの札を待たせる)/ `60-app.jsx` の `useDyeItem`・`dyeDone`
+- `65-refresh-enhance.jsx`(強化・`RefreshTempleHead`)/ `62-screen-masu-temple.jsx`・`62-screen-masu-offering.jsx`・`63-screen-masu-soul-traits.jsx`・`66-screen-masu-fusion.jsx`
+- 検査: `tools/masu/rite-press-check.js`(二重押し・音が1本・Lvがちょうど上がる回)・`rite-after-check.js`(終わった後の影響)・`disc-rite-check.js`・`tools/image/art-body-axis-check.js`
+- 資料: `docs/progress/temple-rite-fx-2026-12-22/README.md`(写真・動画の全部)。撮影の道具は `proto/shoot/shoot.js`。染色は場面 `dye`・`dye3`・`dye8`(`PARTS=5` で部位の数)、`DYE2=1` で染色の新しい染め方、`RITE_CPU=1` で重さ
 
 ### 次の1手
 
-社長の限界突破の返事を窓口から受け取る。「この形で入れる」なら、見本の枝を `claude/temple-refresh-d-20261222` へ取り込み、オンガクくん(session_0113GBaBRp4MhLGSjtfyfdRd)に音を頼む(割れる 820・星が生まれる 1250・座にはまる 2020・結果 2320 ミリ秒。2回目からは結果だけ 1600)。返事が無ければ、まとめの PR が main に入ったかを見て、main の取り込みと検査へ進む。
-
-次の PR の中身: 音を絵の時刻にそろえる(前は約0.1秒遅れ)・お布施の音の二重・総点検の17/19/20位・仲良し度の札を左下へ・立ち絵の真ん中(素の img 2か所)。
+束5が main に入ったかを見る(`git merge-base --is-ancestor 71e20fa77 origin/main`)。CI で儀式か染色の検査が落ちていたら、同じ枝で直してイッシンくん6へ先端を送る。入っていたら、窓口へ「社長の iPhone で、限界突破と染色の引っかかりと音を見てもらう」時機を聞く。
 
 ### そのほか
 
-- 社長・窓口の返事待ち(何を聞いているか): 限界突破の見本の形。公開の前に、社長の iPhone で演出の引っかかりと音を見てもらう約束
-- 染色が決まった時の演出: PR #10523(モデルくん)が main に入ってから。残す印 `data-dye-*` は変えない。時刻と動画ができたら、オンガクくんが音を作る
-- 立ち絵の真ん中(マンナカくん session_0113GBaF54W4Rjy8Cf68dn7q・12/23): `DyedMonsterImage` が替わるのは PR #10581 が main に入った時。取り込んだら `node tools/image/art-body-axis-check.js` を1度回し、転生のライガーを撮って見る。枠で切り取る所は `artRoom={1}`。立ち絵そのものの `translate` を keyframes で動かさない(儀式の演出は `transform` で動かしているので当たらない)
+- iPhone での重さは測っていない(手元の台だけ)。公開の前に、社長の iPhone で演出の引っかかりと音を見てもらう約束
+- 前の限界突破の音 `monster-hero/audio/se-rt-limit.mp3` は、どこからも鳴らなくなったが残してある。消すかは窓口に聞く
+- 変身前の姿がある子(フロリエル)の染色の演出は、撮って見ていない
+- 捨ててよい枝(中身は main に入ったか、使わない見本): `claude/temple-breakthrough-sample-20261223`・`claude/temple-art-align-20261223`・`claude/temple-refresh-d-20261222`・`claude/temple-check-fixes-20261223`
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
-- 神殿の部品を使っている人: オイワイくん(円盤石を買った時 `RefreshDiscRite`)・ミガキくん(モンサクの合体 `riteSpinDiscMount`)・キョクメンくん(ビートの結果 `RefreshSpinDisc`)。名前や渡し方を変えたら知らせる
+- 神殿の部品を使っている人: もらう演出(円盤石を買った時 `RefreshDiscRite`)・モンサクの合体(`riteSpinDiscMount`)・ビートの結果(`RefreshSpinDisc`)。名前や渡し方を変えたら知らせる
 
 ## 社長の決めごと(2026-12-18 から・この部に関わる分)
 

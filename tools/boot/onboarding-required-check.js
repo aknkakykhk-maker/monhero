@@ -1,3 +1,4 @@
+const { passTitle } = require('./pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // はじめて遊ぶ人が「名前とアイコンを決める画面」を必ず通ることを、実際のブラウザで確かめる。
 //
@@ -62,7 +63,7 @@ const check = (name, ok, detail = '') => {
     // このサンドボックスは外部CDN(Tailwind)へ出られないので、横スライドの最低限だけ足す
     await page.addStyleTag({ content: `.snap-mandatory{display:flex;overflow-x:auto;width:100%;}` });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 60000 });
+    await passTitle(page, { timeout: 60000 });
     await page.waitForTimeout(1500);
 
     // 画面の中身と、いま保存されているもの

@@ -95,7 +95,7 @@ const one = async (browser, port, aid, due) => {
   };
   try {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await require('../boot/pass-boot').passTitle(page, { timeout: 30000 });
     await page.locator('[data-home-monhero-success]').waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) { const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (await b.count() === 0 || !(await b.isVisible().catch(() => false))) break; await b.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
     await page.locator('[data-home-monhero-success]').dispatchEvent('click'); await page.waitForSelector('.msx[data-msx-view="home"]', { timeout: 30000 }); await page.waitForTimeout(300);
