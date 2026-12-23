@@ -3901,7 +3901,10 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     const label = String(opt ? xmasNovelFill(opt.x, playerName) : who ? who.name : key).replace(/[「」]/g, '');
     const ms = xmasNovelThroughWait(skip, save && save.auto, String(throughQ.x || '').length + label.length);
     const el = document.querySelector('[data-xmas-novel-sheet] [data-xmas-novel-guide-mark]');
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    // 光る物が下に隠れていたら、窓の中の送れる所だけを動かす(画面ごとずれないように)
+    let box = el && el.parentElement;
+    while (box && box.scrollHeight <= box.clientHeight + 1 && !box.hasAttribute('data-xmas-novel-sheet')) box = box.parentElement;
+    if (el && box) { const e = el.getBoundingClientRect(); const b = box.getBoundingClientRect(); if (e.top < b.top || e.bottom > b.bottom) box.scrollTop += e.top - b.top - Math.max(0, (b.height - e.height) / 2); }
     const a = setTimeout(() => setPick({ qid: throughQ.id, key, label }), ms * 0.6);
     const b = setTimeout(() => answer(throughQ, key), ms);
     return () => { clearTimeout(a); clearTimeout(b); };

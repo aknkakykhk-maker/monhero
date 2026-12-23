@@ -93,6 +93,13 @@ const run = async (browser, port, w, h, short) => {
   await tap('[data-xmas-novel-through-on]'); await page.waitForTimeout(400); await shot('through-chapters');
   const list = await page.evaluate(() => [...document.querySelectorAll('[data-xmas-novel-through-ch]')].map((e) => e.getAttribute('data-xmas-novel-through-ch')));
   check(`③ ${tag} 道筋の章だけの一覧`, list.join('>') === 'C0>OUT>C1>C2>C3>C4>C5>C6>C7>C8>C9>END', list.join('>'));
+  // 手がかりを突きつける問い(長い一覧)でも、光る物が見える所に来る
+  await tap('[data-xmas-novel-through-ch="C6"]'); await page.waitForTimeout(500);
+  const present = await read(() => has('[data-xmas-novel-sheet="present"] [data-xmas-novel-guide-mark]'));
+  const seenMark = await page.evaluate(() => { const e = document.querySelector('[data-xmas-novel-guide-mark]'); if (!e) return false; const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, Math.max(1, r.top + Math.min(20, r.height / 2))); return r.top >= 0 && r.top < innerHeight && !!hit && e.contains(hit); });
+  await shot('through-present');
+  check(`② ${tag} 手がかりの一覧でも、光る物が見える所に来る`, present && seenMark);
+  await tap('[data-xmas-novel-through-on]'); await page.waitForTimeout(300);
   await tap('[data-xmas-novel-through-ch="C4"]'); await page.waitForTimeout(900);
   check(`③ ${tag} 第四章へ飛べる`, /第四章/.test(await badge()), await badge());
   await read(async () => !(await has('[data-xmas-novel-card]')), 60);
