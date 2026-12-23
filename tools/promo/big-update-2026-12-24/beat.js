@@ -12,7 +12,7 @@ const [root, out, song, diff, mode, a, b, c] = process.argv.slice(2); const SETT
   if (process.env.HIDE_RANK) await s.page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '[data-rhythm-rank-badge],[data-hl-rankup]{visibility:hidden!important}'; document.head.append(e); }));
   await s.boot(); await s.dismissOverlays(8); await s.click('[data-home-fac="rhythm"]'); await s.wait(1500); await s.dismissOverlays(6); await s.clickText(/^ソロライブ/); await s.wait(1800); await s.dismissOverlays(6);
   await s.click(`[data-rhythm-song-row="${song}"]`); await s.wait(1200);
-  if (mode === 'pick') { await s.click('[data-rhythm-difficulty="HELL"]'); await s.wait(1200); await s.film('pick', 5, { at: { 1.2: () => s.click(`[data-rhythm-difficulty="${diff}"]`), 3.2: () => s.clickText(/^(▶\s*)?決定$/) } }); await s.close(); process.exit(0); }
+  if (mode === 'pick') { await s.click('[data-rhythm-difficulty="HELL"]'); await s.wait(1200); await s.film('pick', 7, { at: { 1.2: () => s.click(`[data-rhythm-difficulty="${diff}"]`), 3.2: () => s.clickText(/^(▶\s*)?決定$/) } }); await s.close(); process.exit(0); }
   await s.click(`[data-rhythm-difficulty="${diff}"]`); await s.wait(700); await s.shot('0-pick');
   await s.freeze(); if (!(await s.clickText(/^(▶\s*)?決定$/))) throw new Error('始められない');
   let ready = false; for (let i = 0; i < 900 && !ready; i++) { await s.step(33); if (i % 5 === 0) await new Promise((r) => setTimeout(r, 30)); ready = await s.js(() => !!document.querySelector('[data-rhythm-play-area]') && !!window.__mhTestHooks?.rhythmNotes?.()); }

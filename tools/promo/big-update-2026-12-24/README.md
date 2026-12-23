@@ -16,6 +16,7 @@
 | `flip-flags.sh`・`shoot-all.sh` | 公開の枝の作業場の印を手元だけで真にして組む(コミットしない)→ 全場面を4本並べて撮り直す |
 | `bout-shoot-promo.js` | 試合の技を撮る(`tools/success/bout-fx/bout-shoot.js` の写し。名前を日本語に、体力の数字を隠した物) |
 | `titlescene.py` | 始まりのタイトルの見せ場(動きと光だけを足す)。材料は `scenes/title-layers.js` の `tl/`(控え `keep/tl/`)と `scenes/boot-home.js boot` の `bt/door` |
+| `bridge.py`・`revealscene.py` | 主題曲の終わり → 無音 → SINGULARITY が開くまでの、音(`theme.wav`・`bridge.wav`)と絵。絵は社長 OK の渦 `warp.webp`(控え `keep/`。元は予告の画像の `coming-soon/src/warp.py`) |
 | `stagescene.py` | SINGULARITY の演奏を、横長のまま幅いっぱいに組む。背景は、ゲームの演奏の背景の絵 `images/rhythm-look/eclipse.webp` を素材のフォルダへ写して使う。演奏は `VIEW=768x432` で撮る |
 | `glitch.py` | 撮った素材の、1〜2コマだけのちらつきを探す(当たりの光・揺れも拾うので、絵を見て決める) |
 

@@ -59,6 +59,8 @@ def shot_image(s, t):
     st, ln, src, at, o = s; u = (t - st) / ln
     if src == 'py:titleseq':
         import titlescene; titlescene.ROOT = ROOT; return titlescene.title(at + t - st)
+    if src in ('py:climb', 'py:reveal'):
+        import sgscene, revealscene; sgscene.ROOT = revealscene.ROOT = ROOT; return getattr(revealscene, src[3:])(at + t - st)
     if src.startswith('py:'):
         import sgscene; sgscene.ROOT = ROOT; return getattr(sgscene, src[3:])((at + t - st) / o.get('unit', 1))
     for a, b in o.get('hold', ()):   # 止め絵: a〜b の間は a のコマのまま(そのあとは元の時刻へ戻るので、音とずれない)

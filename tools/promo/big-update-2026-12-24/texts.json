@@ -150,5 +150,25 @@
  },
  "sgt": {
   "html": "<div class='h gold' style='font-size:120px;letter-spacing:-.01em;filter:drop-shadow(0 6px 10px rgba(0,0,0,.85))'>SINGULARITY</div>"
+ },
+ "rv1": {
+  "html": "<svg style='overflow:visible;display:block;margin:30px auto' width='985' height='250'><defs><linearGradient id='m1' x1='0' y1='0' x2='0' y2='1'><stop offset='.16' stop-color='#fffdf0'/><stop offset='.46' stop-color='#ffdf7e'/><stop offset='.54' stop-color='#b8780f'/><stop offset='.64' stop-color='#f0b638'/><stop offset='.86' stop-color='#fff2b0'/></linearGradient></defs><text x='492.5' y='200.0' text-anchor='middle' font-family='Shippori Mincho B1' font-weight='800' font-size='200.0' textLength='925.9' lengthAdjust='spacingAndGlyphs' fill='#000' stroke='#000' stroke-linejoin='round' stroke-width='37.5' style='filter:drop-shadow(0 0 30.0px #ffa818)'>SINGULARITY</text><text x='492.5' y='200.0' text-anchor='middle' font-family='Shippori Mincho B1' font-weight='800' font-size='200.0' textLength='925.9' lengthAdjust='spacingAndGlyphs' fill='url(#m1)' stroke='#2a1500' stroke-width='3.0'>SINGULARITY</text></svg>"
+ },
+ "rv2": {
+  "html": "<svg style='overflow:visible;display:block;margin:30px auto' width='560' height='220'><defs><linearGradient id='m2' x1='0' y1='0' x2='0' y2='1'><stop offset='.16' stop-color='#fffdf0'/><stop offset='.46' stop-color='#ffdf7e'/><stop offset='.54' stop-color='#b8780f'/><stop offset='.64' stop-color='#f0b638'/><stop offset='.86' stop-color='#fff2b0'/></linearGradient></defs><text x='280.0' y='176.0' text-anchor='middle' font-family='Shippori Mincho B1' font-weight='800' font-size='176.0' textLength='526.4' lengthAdjust='spacingAndGlyphs' fill='#000' stroke='#000' stroke-linejoin='round' stroke-width='33.0' style='filter:drop-shadow(0 0 26.4px #ffa818)'>Lv. 65</text><text x='280.0' y='176.0' text-anchor='middle' font-family='Shippori Mincho B1' font-weight='800' font-size='176.0' textLength='526.4' lengthAdjust='spacingAndGlyphs' fill='url(#m2)' stroke='#2a1500' stroke-width='2.64'>Lv. 65</text></svg>"
+ },
+ "bt1": {
+  "h": "モンヒロビート",
+  "s": "演奏画面を、作り直し",
+  "size": 124
+ },
+ "bt2": {
+  "h": "Monster Hero",
+  "s": "主題曲のHELL",
+  "size": 112
+ },
+ "bt3": {
+  "h": "横画面でも、<br>縦画面でも。",
+  "size": 138
  }
 }
