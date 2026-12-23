@@ -931,8 +931,8 @@ function RhythmHelpScreen({
       const nextTopic=topicIndex>=0?topics[topicIndex+1]:null;
       // 一覧と頁は同じ入れ物を送る。項目を開いたら頁の頭から出し、一覧へ戻ったら開く前に見ていた所へ戻す
       // (2026-12-23 一覧を下へ送ってから開くと、頁の途中から始まっていた)
-      const scrollRef=React.useRef(null),listTop=React.useRef(0);
-      React.useLayoutEffect(()=>{if(scrollRef.current)scrollRef.current.scrollTop=rhythmHelpTopicId?0:listTop.current;},[rhythmHelpTopicId]);
+      const box=React.useRef(null),listTop=React.useRef(0);
+      const scrollRef=React.useCallback(el=>{box.current=el;if(el)el.scrollTop=rhythmHelpTopicId?0:listTop.current;},[rhythmHelpTopicId]);
       return (
       <main data-rhythm-demo-help className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
         <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
@@ -968,7 +968,7 @@ function RhythmHelpScreen({
                     {x.group&&x.group!==(topics[i-1]||{}).group&&(
                       <div data-rhythm-demo-help-group className="pt-2 pb-0.5 text-[10px] font-black tracking-[0.18em]" style={{color:accent}}>{x.group}</div>
                     )}
-                    <button data-rhythm-demo-help-open={x.id} onClick={()=>{listTop.current=scrollRef.current?scrollRef.current.scrollTop:0;setRhythmHelpTopicId(x.id);}}
+                    <button data-rhythm-demo-help-open={x.id} onClick={()=>{listTop.current=box.current?box.current.scrollTop:0;setRhythmHelpTopicId(x.id);}}
                       className="flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left active:scale-95" style={{borderColor:`${accent}55`,backgroundColor:'rgba(15,23,42,0.7)'}}>
                       <span className="shrink-0 text-base leading-none">{x.emoji}</span>
                       <span className="min-w-0 flex-1 text-[12px] font-black leading-tight text-white" style={JA_WRAP_STYLE}>{jaWrap(x.title)}</span>
