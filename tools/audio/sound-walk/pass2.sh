@@ -13,7 +13,7 @@ j boot 30 90 $S/boot.js
 j door 30 100 $S/door.js
 j rites1 100 200 $S/rites-dye.js 合体,限界突破つき合体,超越,魂格進化,転生
 j rites2 100 200 $S/rites-dye.js 限界突破,お布施,寄付,再生,染色
-j bt1 100 200 $S/bt.js dora,fire,bolt,florielu
+j bt1 100 200 $S/bt.js daisuki,fire,bolt,florielu
 j bt2 100 200 $S/bt.js multi,act,actu,multi-x4
 j bout1 100 120 $S/bout.js --only full
 SP=×4 j bout4 100 120 $S/bout.js --only full
