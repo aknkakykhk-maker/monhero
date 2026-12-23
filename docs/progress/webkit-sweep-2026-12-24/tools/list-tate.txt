@@ -1,0 +1,22 @@
+vsn-aa SHOT_MASU=2 node tools/browser/visual-shoot.js --only home,mission,temple-soul,temple-fusion-confirm,market-event-item,battle-wave-result,life-chat,settings,help-cat,monsuc-rank-b2,xmas-event-bottom --sizes tate --out %O --prev /nonexist
+life1 node tools/browser/visual-life-shoot.js --out %O --sizes tate
+vsn-ab SHOT_MASU=2 node tools/browser/visual-shoot.js --only home-changelog,gift,temple-reincarnate,market,market-event-switch,battle-reward-pick,mb,settings-battle,help-cat-beat,monsuc-rank-b1,xmas-case --sizes tate --out %O --prev /nonexist
+cards1 node tools/card/card-refresh-shoot.js %O --only top,decks,edit,mode,foe,pick --sizes tate
+vsn-ac SHOT_MASU=2 node tools/browser/visual-shoot.js --only home-assistant-menu,reward-receipt,temple-donation,market-diamond,battle-menu,battle-champion,mb-base,settings-sound,help-topic,monsuc-rank-lin,xmas-cast --sizes tate --out %O --prev /nonexist
+cards2 node tools/card/card-refresh-shoot.js %O --only result,dex,rules,record,options,ranking --sizes tate
+vsn-ad SHOT_MASU=2 node tools/browser/visual-shoot.js --only home-assistant-help,login-bonus-list,temple-regen-detail,market-diamond-assist,battle-rule,battle-gave-up,mb-master,settings-bgm,help-topic-table,monsuc-rank-detail,raid-top --sizes tate --out %O --prev /nonexist
+cards3 node tools/card/card-refresh-shoot.js %O --only reg,cup,pvp,board,plus --sizes tate
+vsn-ae SHOT_MASU=2 node tools/browser/visual-shoot.js --only profile,confirm-sheet,temple-offering-detail,market-diamond-item,battle-classic,battle-play-quick,mb-master-beat,settings-title,help-topic-launch,monsuc-help,raid-reward --sizes tate --out %O --prev /nonexist
+cardvs node tools/card/card-vs-shoot.js %O --only mua,long,pvp,raid,rank10 --sizes tate
+vsn-af SHOT_MASU=2 node tools/browser/visual-shoot.js --only profile-records,temple,temple-fusion-sub,market-diamond-costume,battle-quick,tactics-mode,mb-dex,settings-home,monsuc-story,monsuc-help-start,raid-top-bottom --sizes tate --out %O --prev /nonexist
+suc1 SHOT_SIZES=base SHOT_PART=1/4 node tools/success/success-shoot.js
+vsn-ag SHOT_MASU=2 node tools/browser/visual-shoot.js --only profile-assistant,temple-regen,temple-rebirth-skill,market-breeder,battle-diff,tactics-diff,mb-party,settings-theme,monsuc-home,monsuc-help-beta,raid-gs --sizes tate --out %O --prev /nonexist
+suc2 SHOT_SIZES=base SHOT_PART=2/4 node tools/success/success-shoot.js
+vsn-ah SHOT_MASU=2 node tools/browser/visual-shoot.js --only profile-looks,temple-fusion,temple-reincarnate-skill,market-exchange,battle-ranking,tactics-play,mb-ranch,help,monsuc-new,monsuc-assistant-help,life-masmon --sizes tate --out %O --prev /nonexist
+suc3 SHOT_SIZES=base SHOT_PART=3/4 node tools/success/success-shoot.js
+vsn-ai SHOT_MASU=2 node tools/browser/visual-shoot.js --only replay-list,temple-rebirth,temple-transcend-ritual,market-event,battle-hero,card-top,mb-auto,help-bottom,monsuc-basemon,monsuc-box,life-masmon-row --sizes tate --out %O --prev /nonexist
+suc4 SHOT_SIZES=base SHOT_PART=4/4 node tools/success/success-shoot.js
+vsn-aj SHOT_MASU=2 node tools/browser/visual-shoot.js --only replay-end,temple-transcend,temple-soul-ritual,market-event-song,battle-play,life-top,mb-assist,help-topic-launch-bottom,monsuc-dex,xmas-event,raid-rank --sizes tate --out %O --prev /nonexist
+bout node tools/success/monsuc-bout-view-shoot.js %O --size tate --dsf 1
+match VIEWS=390 node tools/battle/monsuc-match-shoot.js %O
+raid node tools/battle/raid-battle-view-shoot.js %O --sizes 390x844

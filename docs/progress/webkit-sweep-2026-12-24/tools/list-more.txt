@@ -1,0 +1,11 @@
+friends FRIENDS_SHOT_DIR=%O node tools/friends/friends-screen-check.js
+first30 node tools/boot/first-30min-walk.js --portrait --out %O
+mission MR_SHOT_DIR=%O node tools/boot/mission-renewal-screens-check.js
+rewardc node tools/ui/reward-fx-cards.js %O
+bootsc SIZES=tate node tools/boot/boot-screen-shots.js
+strip node tools/battle/quick-run-anywhere-strip-overlap-check.js
+homeev SIZES=tate node tools/browser/home-event-restore-shoot.js
+novel node tools/novel/xmas-novel-shots.js %O
+shelf node tools/novel/xmas-novel-end-shelf-shots.js %O
+lifebody node tools/assistant/life-body-shots.js %O
+stage node tools/battle/msa-stage-shoot.js
