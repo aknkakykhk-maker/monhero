@@ -2240,6 +2240,18 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     b.addEventListener('load', on, true);
     return () => b.removeEventListener('load', on, true);
   }, [!!replay, !!watch]);
+  // ふつうの対戦も、手札の絵が後から出て高さが増え、下のボタンが盤の外へ出た時だけ測り直す(320×568 で下に余白がある時、次に描き直すまで
+  //   「攻撃終わり」のボタンが切れていた。2026-12-23)。入り切っている間は何もしない
+  useEffect(() => {
+    const b = boardRef.current;
+    if (replay || watch || !homeRefreshOn() || !b) return undefined;
+    const on = (e) => {
+      const t = e.target; if (!t || t.tagName !== 'IMG' || !t.closest('[data-card-hand]')) return;
+      const f = b.querySelector('[data-card-footer]'); if (f && f.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 0.5) setBoardFitTick((n) => n + 1);
+    };
+    b.addEventListener('load', on, true);
+    return () => b.removeEventListener('load', on, true);
+  }, [!!replay, !!watch]);
   React.useLayoutEffect(() => {
     const b = boardRef.current;
     const f = b && b.querySelector('[data-card-footer]');
@@ -2382,7 +2394,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           );
   })() : null;
   return (
-    <div ref={boardRef} data-mh-screen data-card-battle data-rg-tight={homeRefreshOn() && boardFit >= 2 ? '1' : undefined} data-rg-phase={homeRefreshOn() ? (myTurn && mode === 'guard' ? 'guard' : !turnLive ? 'setup' : turnMe ? 'me' : 'foe') : undefined} data-card-mode={mode} data-card-wide={wide ? 'true' : undefined} className="relative isolate flex h-full min-h-0 flex-1 flex-col overflow-hidden text-white" style={{ background: 'radial-gradient(ellipse at 50% 45%,#3b2a6b 0%,#1b1438 55%,#0d0a1f 100%)' }}>
+    <div ref={boardRef} data-mh-screen data-card-battle data-rg-phase={homeRefreshOn() ? (myTurn && mode === 'guard' ? 'guard' : !turnLive ? 'setup' : turnMe ? 'me' : 'foe') : undefined} data-card-mode={mode} data-card-wide={wide ? 'true' : undefined} className="relative isolate flex h-full min-h-0 flex-1 flex-col overflow-hidden text-white" style={{ background: 'radial-gradient(ellipse at 50% 45%,#3b2a6b 0%,#1b1438 55%,#0d0a1f 100%)' }}>
       {homeRefreshOn() && <RefreshCardBoardScene wide={wide}/>}
       {/* 全体カードが場にあるあいだの背景(盤のいちばん後ろ。別の全体カードが出たら変わり、無くなったら元の紫に戻る) */}
       {st.field && cardOf(db, st.field.no) && (

@@ -203,8 +203,6 @@ ${RG} [data-rg-phase="guard"] .rg-scene-tint::after{background:linear-gradient(#
 ${RG} [data-card-head]{height:44px;background:${rfStone('#28425f', 40, 10, '#0000')};box-shadow:0 2px 0 #e0ad45,0 5px 7px #0007}
 ${RG} [data-card-foe-head]{min-height:44px}
 ${RG} [data-card-me-head]{min-height:44px;padding-top:0;padding-bottom:0}
-/* 320×568 で下に余白がある時など、盤の詰め方(84 の boardFit)が最後の段でも入り切らないと、下のボタンが切れた。最後の段まで来た時だけ、2人の帯を細くする */
-${RG} [data-card-battle][data-rg-tight="1"] :is([data-card-foe-head],[data-card-me-head]){min-height:33px}
 ${RG} [data-card-battle] :is([data-card-head] [data-card-log-open],[data-card-quit]){position:relative;border-color:#0a0d0c;color:#fff6dc;background:linear-gradient(#ffffff38,#fff0 30%,#0005),var(--rf-st,none) 0 0/240px,#41607f;box-shadow:inset 0 0 0 1px #e0ad45,0 2px 0 #131f2e;text-shadow:0 1px 2px #000}
 ${RG} [data-card-battle] [data-card-head] [data-card-quit]:not([data-card-replay-exit]){background:linear-gradient(#ffffff38,#fff0 30%,#0005),var(--rf-st,none) 0 0/240px,#a3362a}
 ${RG} [data-card-head] :is([data-card-log-open],[data-card-quit])::after{content:"";position:absolute;inset:-9px -7px}

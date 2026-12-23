@@ -118,7 +118,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     if (stone) { await shelf.last().click(); await sleep(400); }
     const lastPack = await page.evaluate(() => { const r = [...document.querySelectorAll('[data-card-shop-packs] [data-card-shop-pack]')]; return r.length ? r[r.length - 1].getAttribute('data-card-shop-pack') : null; });
     const packSel = `[data-card-shop-pack="${lastPack}"]`;
-    const before = stone ? null : await scrollTo(packSel);
+    const before = await scrollTo(packSel); await sleep(200); // 棚の形の売り場も、横の画面では台が棚の上にあるので、台まで送ってから買う(人と同じ手順)
     if (stone) { const pick = await shelf.last().getAttribute('data-card-shop-pick'); const at = await seen(packSel); check(`${vp.name}: ① 棚のいちばん後ろのパックまで選べて、台に出る(${pick})`, !!pick && pick === lastPack && (await shelf.count()) === (await page.evaluate(() => CARD_PACKS.length)) && at.ok, JSON.stringify({ pick, lastPack, ...at })); }
     else check(`${vp.name}: ① いちばん下のパックまで一覧を送れる(${lastPack})`, !!lastPack && before > 50, `scrollTop=${before}`);
     await page.locator(`[data-card-shop-buy="${lastPack}-1"]`).click(); await sleep(400);
