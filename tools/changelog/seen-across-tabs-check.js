@@ -13,6 +13,7 @@
 // 「保存はできているのに画面ではNEWになる」も拾える。
 //
 //   node tools/changelog/seen-across-tabs-check.js
+const { reachNews } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),http=require('http');
 const ROOT=path.resolve(__dirname,'../..');const PORT=9011;
 const MIME={'.js':'text/javascript','.html':'text/html','.json':'application/json','.png':'image/png','.PNG':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg'};
@@ -26,8 +27,7 @@ const srv=http.createServer((req,res)=>{
 });
 let failed=0;const ok=(n,c,d='')=>{console.log(`${c?'OK':'NG'}: ${n}${d?` — ${d}`:''}`);if(!c)failed++;};
 const openChangelog=async(page)=>{
-  await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
-  await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
+  await reachNews(page, { timeout: 40000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
   await page.waitForTimeout(1200);
   await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));b&&b.click();});
   await page.waitForTimeout(800);
