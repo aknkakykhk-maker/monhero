@@ -56,6 +56,7 @@ const rbtoPlain = (text) => String(text || '').normalize('NFKC').toLowerCase().r
 // 説明に前の名前を書き足したら、ここにも足す(tools/ui/rhythm-options-refresh-check.js の④-3 が見張る)
 const RBTO_LOW = '「光と動きの量」が「最小」のとき', RBTO_LITE = '「1番軽くする」が入のとき';
 const RBTO_WORDS = Object.freeze([
+  ['演出量「最小」よりさらに止める', '光と動きを1番少なくする'], // 項目の下の一言。名前をそのまま入れると2行に折れる
   ['演出量が「最小」のときと軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`], ['演出量「最小」と軽量モードでは', `${RBTO_LOW}と、${RBTO_LITE}は`],
   ['軽量モードと演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`], ['「軽量モード」と演出量「最小」では', `${RBTO_LOW}と、${RBTO_LITE}は`],
   ['演出量「最小」や軽量モードでも', `${RBTO_LOW}や、${RBTO_LITE}も`], ['軽量モードや演出の自動調整でも', `${RBTO_LITE}や、演出を自動で減らしたときも`],
