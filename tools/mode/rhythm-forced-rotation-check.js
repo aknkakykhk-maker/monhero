@@ -184,11 +184,14 @@ const VIEW={width:390,height:844};
         ok(`  ${angle}度: 曲えらびのヘッダーの上に端末の上端の余白を二重に足さない`,headPad!==null&&headPad<=8,`padding-top=${headPad}px`);
       }
       {
-        // 回していないときは、これまでどおりヘッダーが端末の上端の余白を取る
+        // 回していないときは、端末の上端の余白を1回だけ取る。前の見た目はヘッダーが取り、新しい見た目(印 homeRefresh)は body が取る(42-refresh-f.jsx の refreshBeatSafeCss)
         await page.evaluate(()=>RHYTHM_VIEW_ROTATION.set(0));
         await page.waitForTimeout(300);
         const headPad=await page.evaluate(()=>{const h=document.querySelector('[data-rhythm-song-select-back]')?.closest('header');return h?parseFloat(getComputedStyle(h).paddingTop):null;});
-        ok('  回していないときは曲えらびのヘッダーが端末の上端の余白を取る',headPad!==null&&headPad>=INSET.top,`padding-top=${headPad}px`);
+        const fresh=await page.evaluate(()=>typeof homeRefreshOn==='function'&&homeRefreshOn());
+        const bodyTakes=await page.evaluate(()=>[...document.styleSheets].some(sheet=>{try{return [...sheet.cssRules].some(rule=>rule.selectorText==='body'&&/safe-area-inset-top/.test(rule.style.paddingTop));}catch(_){return false;}}));
+        if(fresh)ok('  回していないときは、端末の上端の余白を body だけが取る(曲えらびのヘッダーは足さない)',headPad!==null&&headPad<=8&&bodyTakes,`padding-top=${headPad}px・body ${bodyTakes?'が取る':'が取っていない'}`);
+        else ok('  回していないときは曲えらびのヘッダーが端末の上端の余白を取る',headPad!==null&&headPad>=INSET.top,`padding-top=${headPad}px`);
       }
       await page.evaluate(()=>{
         const root=document.documentElement.style;

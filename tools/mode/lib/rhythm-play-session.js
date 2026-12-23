@@ -127,7 +127,15 @@ async function waitQuiet(log = console.log) {
   for (let i = 0; i < 24; i++) { if (os.loadavg()[0] < lim) return; if (i === 0) log(`  (機械が混んでいるので待つ: ${os.loadavg()[0].toFixed(1)} / 目安 ${lim.toFixed(1)})`); await new Promise(r => setTimeout(r, 2500)); }
 }
 
-// o: { song, diff, view:'縦'|'横'|'回', raster:true=本当に描く, overlay(rhythm-perf-gate の overlayFor の返り値), init(足すスクリプト), css, settings, storage, draw, from(飛ぶ先の曲の時刻), lead(飛んでから測り始めるまで), args }
+// 配るファイルの中の公開の印(const 名前=true/false)だけを、頼まれた値にして返す。公開した後の版でも「切の画面」と見比べられるようにするため。名前の無いファイルはそのまま
+function withFlags(rel, body, flags) {
+  if (!flags || !/\.js$/.test(rel)) return body;
+  const text = body.toString('utf8'); let out = text;
+  for (const [name, on] of Object.entries(flags)) out = out.replace(new RegExp(`\\b((?:const|let|var)\\s+${name}\\s*=\\s*)(?:true|false)\\b`, 'g'), (m, head) => head + (on ? 'true' : 'false'));
+  return out === text ? body : Buffer.from(out, 'utf8');
+}
+
+// o: { song, diff, view:'縦'|'横'|'回', raster:true=本当に描く, overlay(rhythm-perf-gate の overlayFor の返り値), init(足すスクリプト), css, settings, storage, flags({ 公開の印の名前: true/false } … この演奏だけ、印をその値にして開く), draw, from(飛ぶ先の曲の時刻), lead(飛んでから測り始めるまで), args }
 async function openPlay(o) {
   const { chromium } = req('playwright');
   const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
@@ -148,7 +156,7 @@ async function openPlay(o) {
         if (overlay && (overlay.missing.has(rel) || !overlay.previous.has(rel))) return route.fulfill({ status: 404, body: '' });
         const put = overlay ? path.join(overlay.dir, rel) : null, f = put && fs.existsSync(put) ? put : path.join(root, rel);
         if (!(f.startsWith(root) || (put && f.startsWith(overlay.dir))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
-        return route.fulfill({ status: 200, body: exposeRun(rel, f), headers: { 'content-type': mime(f), 'access-control-allow-origin': '*' } });
+        return route.fulfill({ status: 200, body: withFlags(rel, exposeRun(rel, f), o.flags), headers: { 'content-type': mime(f), 'access-control-allow-origin': '*' } });
       }
       if (/supabase\.co/.test(u)) {
         if (r.method() === 'POST' && /\/rest\/v1\/(rhythm_play_logs|rhythm_touch_diagnostics)/.test(u)) return route.fulfill({ status: 400, headers: { 'content-type': 'application/json' }, body: '{"code":"23514"}' });

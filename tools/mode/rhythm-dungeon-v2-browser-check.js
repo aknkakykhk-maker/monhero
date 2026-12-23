@@ -253,7 +253,8 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   await screenIs(page, 'map');
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => { const { total, ...r } = s.run; return { run: { ...r, floor: 5, cleared: 4, room: null, doors: [] } }; }); /* 前の形の回(total なし)で B5 のボス */ });
   await dive(page);
-  check('ボスの階をめくると番人の仕掛けと、難易度に合った撃破の点が出る', await screenIs(page, 'reveal') && await page.evaluate(() => !!document.querySelector('[data-rhythm-dungeon-bossfx]') && (() => { const hp = rhythmDungeonGuardHp(RHYTHM_DUNGEON_STORE.get().run.next.diffId); return hp >= 810000 && hp <= 900000 && (document.querySelector('[data-rhythm-dungeon="reveal"]')?.innerText || '').replace(/,/g, '').includes(`${hp}点で撃破`); })()));
+  check('ボスの階をめくると番人の仕掛けと、難易度に合った撃破の点が出る', await screenIs(page, 'reveal') && await page.evaluate(() => (() => { // 新しい見た目のボスの階は部品が替わり、名札の代わりに番人の力の名前と説明が並ぶ
+    if (document.querySelector('[data-rhythm-dungeon-bossfx]')) return true; const box = document.querySelector('[data-rhythm-dungeon="reveal"][data-rfd-boss]'), fx = RHYTHM_DUNGEON_BOSS_FX_BY_ID[(RHYTHM_DUNGEON_STORE.get().run.room || {}).fx], text = (box?.innerText || '').replace(/[\u200b\s]/g, ''); return !!fx && text.includes(fx.name.replace(/\s/g, '')) && text.includes(fx.desc.replace(/\s/g, '')); })() && (() => { const hp = rhythmDungeonGuardHp(RHYTHM_DUNGEON_STORE.get().run.next.diffId); return hp >= 810000 && hp <= 900000 && (document.querySelector('[data-rhythm-dungeon="reveal"]')?.innerText || '').replace(/,/g, '').includes(`${hp}点で撃破`); })()));
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...s.run, room: { kind: 'boss', fx: 'dark', curses: [] } } })); });
   await page.waitForTimeout(300);
   await shot(page, 'v2-13-reveal-boss');
