@@ -45,12 +45,12 @@ const msxMmSorted = (mons, sort) => {
 };
 // 子の絵(染色・覚醒のキラも出す)
 // 小さい枠(thumb)も全身絵で出す(2026-11-18 社長): 顔絵は染色の部位マスクが無く染められないので、顔で出すと染色した子だけ全身の染め焼きになり、並んだときの構図がそろわない。thumb は「小さい枠」の印として残し、キラの印(small)にだけ使う
-function MsxMmArt({ m, size, thumb = false }) {
+function MsxMmArt({ m, size, thumb = false, lite = false }) {
   const src = msxMonImg(m.species);
   const dyed = Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function';
   const img = dyed
     ? <DyedMonsterImage baseId={m.species} src={msxMonImg(m.species)} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-    : <img src={src} alt="" draggable={false} style={monsterArtStyle(src, { width: '100%', height: '100%', objectFit: 'contain' })}/>;
+    : <img src={((thumb || lite) && msxBodyS(m.species)) || src} alt="" draggable={false} style={monsterArtStyle(src, { width: '100%', height: '100%', objectFit: 'contain' })}/>; // 小さい写しも絵の置き方は元と同じなので、真ん中合わせは元の絵の値で
   const kira = m.awake && typeof MsxKira === 'function' && typeof msxKiraOf === 'function';
   return <span className="mm-art" style={{ width: size, height: size }}>{kira ? <MsxKira kind={msxKiraOf(m.awake)} small={thumb}>{img}</MsxKira> : img}</span>;
 }
@@ -292,7 +292,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
   else if (page === 'gate' || (page === 'fuse' && fuseEl)) {
     title = boxTitle;
     body = (<div className="mm-gate">
-      <div className="mm-desk"><img className="mm-bg" src="images/story-bg/monhero_town.jpg" alt=""/><img className="mm-aid" src={msxBody(aid, 'happy')} alt=""/>
+      <div className="mm-desk"><img className="mm-bg" src={msxKit() && !fromMb ? 'images/story-bg/bq_inn_room.jpg' : 'images/story-bg/monhero_town.jpg'} alt=""/><img className="mm-aid" src={msxBody(aid, 'happy')} alt=""/>
         {!bubOff && !fuseEl ? <div className="mm-bub" onClick={() => setBubOff(true)} role="button" data-msx-mm-bub>{box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンはいないみたい。育成を最後まで終えると、ここに来るよ!'}</div> : null}</div>
       {/* 入口は町の石畳の色の板(ui-rules §0b-1・r1205-045 神殿の手本と同じ部品)。いちばん使うボックスを大きく・絵つき、合体とメモリアルモンスターは小さい板。
           黄の光るふち・絵文字のアイコンはやめた(黄は選択中の色)。押した先・data-* の目印は前のまま */}

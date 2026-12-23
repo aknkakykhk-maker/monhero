@@ -1,0 +1,21 @@
+.scr{position:relative;width:390px;height:844px;overflow:hidden;background:#07100d;color:#fff3cf;font-family:"Hiragino Sans","Noto Sans CJK JP",sans-serif;contain:layout paint}
+.scr *{box-sizing:border-box}
+.dr-cam{position:absolute}.dr-art{-webkit-mask:linear-gradient(#000 78%,#0000 97%);mask:linear-gradient(#000 78%,#0000 97%);position:absolute;inset:0;width:100%;height:100%}.dr-gl{position:absolute;mix-blend-mode:normal}
+.dr-dim{position:absolute;inset:0;background:#040a10}
+.dr-foot{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(#07100d00,#07100df2 46%);z-index:0;opacity:0}
+.dr-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.dr-mon,.dr-shadow,.dr-front,.dr-flash,.dr-res{z-index:1}
+.dr-mon{position:absolute;object-fit:contain;object-position:50% 100%;transform-origin:50% 60%}.dr-lit{filter:brightness(0) invert(1)}
+.dr-shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#000d,#0000)}
+.dr-flash{position:absolute;inset:0;background:#fff6dc;pointer-events:none}
+.dr-res{position:absolute;left:14px;right:14px;bottom:20px}
+.dr-name{position:relative;z-index:1;width:max-content;max-width:86%;margin:0 auto -12px;padding:7px 22px;border:3px solid transparent;border-radius:12px;font-size:20px;font-weight:900;line-height:1.3;white-space:nowrap;text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d;background:linear-gradient(180deg,#ffffff38,#fff0 24%,#0000 58%,#00000061) padding-box,var(--rf-st,none) 90px 30px/300px padding-box,linear-gradient(#5e8274,#5e8274) padding-box,var(--gold);box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12}
+.dr-name small{margin-left:8px;font-size:13px;color:#ffe9a0}
+.dr-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:22px 10px 12px;border:3px solid transparent;border-radius:14px;background:linear-gradient(180deg,#ffffff24,#fff0 24%,#0000 58%,#00000061) padding-box,var(--rf-st,none) 30px 0/300px padding-box,linear-gradient(#38544a,#38544a) padding-box,var(--gold);box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12}
+.dr-stats>div{display:grid;grid-template-columns:auto 1fr 40px;align-items:baseline;gap:4px;height:40px;padding:0 8px;line-height:40px;border-radius:9px;background:linear-gradient(#0b1512,#16241f);box-shadow:inset 0 1px 3px #000,0 0 0 1px #3b4a43}
+.dr-stats i{font:700 11px/40px sans-serif;color:#b9c8bf}.dr-stats b{font-size:20px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}.dr-stats u{font-size:13px;font-weight:900;text-decoration:none;text-align:right;color:#9fb0a6;font-variant-numeric:tabular-nums}
+.dr-stats .up u{color:#fde047}.dr-stats .dn u{color:#f87171}
+.dr-btn{display:block;width:100%;min-height:52px;margin-top:14px;border:3px solid transparent;border-radius:12px;font-size:16px;font-weight:900;color:#2f1b02;text-shadow:0 1px 0 #fff6;background:linear-gradient(180deg,#ffffff38,#fff0 24%,#0000 58%,#00000061) padding-box,var(--rf-st,none) 20px 70px/300px padding-box,linear-gradient(#e2b048,#e2b048) padding-box,var(--gold);box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f}
+:root{--gold:linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8) border-box}
+.scr.s320{width:320px;height:568px}.s320 .dr-res{bottom:12px;left:10px;right:10px}.s320 .dr-stats>div{height:32px;line-height:32px;grid-template-columns:auto 1fr 34px;padding:0 6px}.s320 .dr-stats i{line-height:32px}.s320 .dr-stats b{font-size:16px}.s320 .dr-btn{min-height:48px;margin-top:10px}.s320 .dr-stats{padding:18px 8px 8px}
+/* いまの画面(本体の CSS のまま。下の指定は tailwind の代わり) */
+.now .mh-regeneration-animation{position:absolute}.now h3,.now p{margin:0}.now .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;text-align:left;margin-top:8px;color:#fff}.now .sub{font-size:10px;font-weight:700;color:#94a3b8;margin-top:4px}.now small{font-size:10px}.now button{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:12px;background:#f59e0b;font-size:14px;font-weight:900;color:#000}.now .ic{width:112px;height:112px;object-fit:contain;display:block;margin:auto}

@@ -94,9 +94,9 @@ function MsxActCrew({ run, o }) {
   return (
     <div className="crew" aria-hidden="true" data-msx-crew={ms.length} data-msx-crew-tag={tagMs.length} data-msx-crew-aid={aidImg ? 1 : 0} data-msx-tagscene={tagged ? 1 : 0}>
       {tagged ? <span className="tagglow"/> : null}
-      {tagged ? Array.from({ length: 8 }, (_, i) => <i key={`st${i}`} className="tagstar" style={{ '--i': i }}>✨</i>) : null}
+      {tagged ? Array.from({ length: 8 }, (_, i) => <i key={`st${i}`} className="tagstar" style={{ '--i': i }} data-ki={msxKiOf('✨')}>{msxKit() ? null : '✨'}</i>) : null}
       {tagMs.map((i, n) => { const img = monImg(team[i]); return img ? (
-        <div key={`t${i}`} className="cm tag duo" style={{ ...(aidImg ? MSX_CREW_SPOT_TAG_AID : MSX_CREW_SPOT_TAG)[n], '--i': n }}>{img}<b className="tg">🤝 タッグ</b></div>) : null; })}
+        <div key={`t${i}`} className="cm tag duo" style={{ ...(aidImg ? MSX_CREW_SPOT_TAG_AID : MSX_CREW_SPOT_TAG)[n], '--i': n }}>{img}<b className="tg" data-ki={msxKiOf('🤝')}>{msxKiSplit('🤝 タッグ').t}</b></div>) : null; })}
       {restMs.map((i, n) => { const img = monImg(team[i]); return img ? (
         <div key={i} className="cm" style={{ ...SPOT[Math.min(SPOT.length - 1, n + (aidImg ? tagMs.length : 0))], '--i': n }}>{img}<i className="ch">📣</i></div>) : null; })}
       {aidImg ? <div className={`aid${tags.includes('aid') ? ' tag' : ''}`}><img src={aidImg} alt=""/><b className="say">{tags.includes('aid') ? '🤝 いっしょに!' : 'がんばれ〜!'}</b></div> : null}

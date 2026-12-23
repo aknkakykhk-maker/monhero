@@ -4,6 +4,7 @@ import numpy as np
 from mathutils import Vector, Matrix
 OUT = os.environ.get('KIT_OUT', os.getcwd())
 rng = np.random.default_rng(7)
+SNOW = [False]
 
 def lin(h, a=True):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
@@ -26,6 +27,7 @@ class Mesh:
         s.v.append(v); s.c.append(np.clip(c, 0, 4)); s.p.append(p+rng.uniform(-50, 50, 3)*(1 if jit or m is not None else 0)); s.nr.append(nr if nr is not None else np.zeros_like(v))
         s.f += [tuple(int(i)+s.n for i in q) for q in f]; s.n += len(v)
     def build(s, name, mat, smooth=False, usen=False, split=None):
+        if not s.n: return None
         me = bpy.data.meshes.new(name); V=np.concatenate(s.v); me.from_pydata(V.tolist(), [], s.f)
         a = me.attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.c_[np.concatenate(s.c), np.ones(len(V))].astype(np.float32).ravel())
         a = me.attributes.new('P', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', np.concatenate(s.p).astype(np.float32).ravel())
@@ -93,7 +95,7 @@ class Nodes:
         return x
     def l(s, a, b): s.t.links.new(a, b)
     def val(s, x, name, v): x.inputs[name].default_value = v
-def material(name, rough=.6, metal=0, coat=0, grain=0, gscale=(1, 7, 7), bump=.25, noise=0, nscale=4, haze=None, trans=0, emit=0, spec=.4, sss=0, tint=None, wear=0, flat=None):
+def material(name, rough=.6, metal=0, coat=0, grain=0, gscale=(1, 7, 7), bump=.25, noise=0, nscale=4, haze=None, trans=0, emit=0, spec=.4, sss=0, tint=None, wear=0, flat=None, snow=0):
     """色は頂点の Col。grain=木目の濃さ / noise=むら / haze=(色,始まり,終わり,強さ) 遠くをかすませる / trans=葉の透け / wear=ふちの擦れ"""
     q = Nodes(name); at = q.n('Attribute', attribute_name='Col'); pt = q.n('Attribute', attribute_name='P'); col = at.outputs['Color']; h = None
     if flat: fl = q.n('RGB'); fl.outputs[0].default_value = lin(flat); col = fl.outputs[0]
@@ -113,6 +115,11 @@ def material(name, rough=.6, metal=0, coat=0, grain=0, gscale=(1, 7, 7), bump=.2
     if wear:
         g = q.n('NewGeometry'); r = q.n('MapRange'); r.inputs['From Min'].default_value = .52; r.inputs['From Max'].default_value = .62; r.inputs['To Max'].default_value = wear; q.l(g.outputs['Pointiness'], r.inputs['Value'])
         mx = q.n('Mix', data_type='RGBA'); q.l(r.outputs[0], mx.inputs[0]); q.l(col, mx.inputs[6]); s2 = q.n('VectorMath', operation='SCALE'); q.l(col, s2.inputs[0]); s2.inputs['Scale'].default_value = 1.9; q.l(s2.outputs[0], mx.inputs[7]); col = mx.outputs[2]
+    if SNOW[0] and snow: # 冬: 上を向いた面に雪
+        g = q.n('NewGeometry'); sx = q.n('SeparateXYZ'); q.l(g.outputs['Normal'], sx.inputs[0]); nz = q.n('TexNoise'); q.val(nz, 'Scale', 5); q.l(pt.outputs['Vector'], nz.inputs['Vector'])
+        ad = q.n('Math', operation='MULTIPLY_ADD'); ad.inputs[1].default_value = .35; q.l(nz.outputs['Fac'], ad.inputs[0]); q.l(sx.outputs['Z'], ad.inputs[2])
+        r = q.n('MapRange'); r.inputs['From Min'].default_value = snow; r.inputs['From Max'].default_value = snow+.08; q.l(ad.outputs[0], r.inputs['Value'])
+        mx = q.n('Mix', data_type='RGBA'); q.l(r.outputs[0], mx.inputs[0]); q.l(col, mx.inputs[6]); mx.inputs[7].default_value = lin('#f4f9ff'); col = mx.outputs[2]
     if emit:
         e = q.n('Emission'); q.l(col, e.inputs[0]); e.inputs[1].default_value = emit; sh = e.outputs[0]
     else:

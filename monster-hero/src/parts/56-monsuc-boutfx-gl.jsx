@@ -1,0 +1,104 @@
+// ===== モンサクの試合の新しい演出: 描く道具(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」) =====
+// 会場・2体・技の絵を、1枚の面(WebGL)へ1回の命令で描く。canvas 2D に近い書き方で受け取る。にじみや小さな面の重ねは使わない(軽さのため)
+//   使えない端末・途中で失った時は null / lost()。呼ぶ側(MsxBoutStage)は今までの画面へ戻る
+//   絵は試合の前に1枚の大きな面へ置き、置いたら元の canvas を手放す(メモリ)
+const MSX_FX_VS = 'attribute vec2 p,u;attribute vec4 k,c;varying vec2 vu;varying vec4 vk,vc;uniform vec2 s;void main(){vu=u;vk=k;vc=c;gl_Position=vec4(p.x/s.x*2.-1.,1.-p.y/s.y*2.,0.,1.);}';
+// 色 = 絵 × k(濃さと、掛ける色)+ 形 × c(塗りつぶす色)。枝分かれをさせず、1画素の計算を最小にする
+const MSX_FX_FS = 'precision mediump float;varying vec2 vu;varying vec4 vk,vc;uniform sampler2D t;void main(){vec4 x=texture2D(t,vu);gl_FragColor=x*vk+x.a*vc;}';
+const MSX_FX_FS0 = 'precision mediump float;varying vec2 vu;uniform sampler2D t;uniform lowp vec4 d;void main(){gl_FragColor=texture2D(t,vu)*d.a+vec4(d.rgb,0.);}'; // 会場(透けない)。d = 場を暗くする分(暗い幕を上から重ねずに済む)
+const MSX_FX_ATLAS = 2048;
+const MSX_FX_QUADS = 1600;     // 1コマに置ける四角の数。超えた分は描かない
+const MSX_FX_TINTS = new Map(); // '#rrggbb'(掛ける)・'!#rrggbb'(塗りつぶす)→ 4バイトの値
+const msxFxTint = (v) => {
+  if (!v) return 0;
+  let n = MSX_FX_TINTS.get(v);
+  if (n === undefined) { const solid = v[0] === '!'; const h = parseInt(v.slice(solid ? 2 : 1), 16) || 0; n = ((h >> 16) | (h & 0xff00) | ((h & 255) << 16) | ((solid ? 255 : 128) << 24)) >>> 0; MSX_FX_TINTS.set(v, n); }
+  return n;
+};
+const msxFxCanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; if (f) f(c.getContext('2d')); return c; };
+
+const msxFxRenderer = (canvas, W, H, keep = false) => {
+  let gl = null;
+  try { gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: keep, powerPreference: 'high-performance' }); } catch (_) { gl = null; }
+  if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const vs = sh(gl.VERTEX_SHADER, MSX_FX_VS), mk = (f) => { const q = gl.createProgram(); gl.attachShader(q, vs); gl.attachShader(q, sh(gl.FRAGMENT_SHADER, f)); ['p', 'u', 'k', 'c'].forEach((n, i) => gl.bindAttribLocation(q, i, n)); gl.linkProgram(q); return gl.getProgramParameter(q, gl.LINK_STATUS) ? { q, s: gl.getUniformLocation(q, 's') } : null; }, pr = mk(MSX_FX_FS), p0 = mk(MSX_FX_FS0);
+  if (!pr || !p0) { battleFxBoostReleaseGL(gl); return null; }
+  const F = 6, buf = new ArrayBuffer(MSX_FX_QUADS * 6 * F * 4), fd = new Float32Array(buf), ud = new Uint32Array(buf);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
+  [[0, 2, gl.FLOAT, false, 0], [1, 2, gl.FLOAT, false, 8], [2, 4, gl.UNSIGNED_BYTE, true, 16], [3, 4, gl.UNSIGNED_BYTE, true, 20]].forEach(([i, n, t, z, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, z, F * 4, o); });
+  const ud0 = gl.getUniformLocation(p0.q, 'd'); const fitS = () => { for (const x of [p0, pr]) { gl.useProgram(x.q); gl.uniform2f(x.s, W, H); } }; fitS(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0.06, 0.04, 0.1, 1);
+  const A = MSX_FX_ATLAS, tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, A, A, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
+  const map = new Map(); let n = 0, dead = false, area = 0, miss = 0, cut = 0; const free = [[0, 0, A, A]]; // 面の空いている四角 [左, 上, 幅, 高さ]
+  const place = (w, h) => { let b = -1, m = 1e9; free.forEach(([, , fw, fh], i) => { if (fw >= w && fh >= h) { const q = Math.min(fw - w, fh - h); if (q < m) { m = q; b = i; } } }); if (b < 0) return null; const [x, y, fw, fh] = free.splice(b, 1)[0]; if (fw - w > fh - h) free.push([x + w, y, fw - w, fh], [x, y + h, w, fh - h]); else free.push([x + w, y, fw - w, h], [x, y + h, fw, fh - h]); return [x, y]; };
+  // 大きな絵の、何も描いていない升は塗らない(8分の1に縮めて調べる)
+  const tilesOf = (im, w, h) => {
+    if (w < 160 || h < 160) return null;
+    const N = 10, sw = Math.max(N, Math.round(w / 8)), shh = Math.max(N, Math.round(h / 8)), k = msxFxCanvas(sw, shh, (x) => x.drawImage(im, 0, 0, sw, shh)); let d = null;
+    try { d = k.getContext('2d').getImageData(0, 0, sw, shh).data; } catch (_) { return null; }
+    const T = []; let area = 0;
+    for (let j = 0; j < N; j++) { const y0 = Math.floor(shh * j / N), y1 = Math.ceil(shh * (j + 1) / N); let st = -1; for (let i = 0; i <= N; i++) { let on = false; if (i < N) { const x0 = Math.max(0, Math.floor(sw * i / N) - 1), x1 = Math.min(sw, Math.ceil(sw * (i + 1) / N) + 1); for (let y = Math.max(0, y0 - 1); y < Math.min(shh, y1 + 1) && !on; y++) for (let x = x0; x < x1; x++) if (d[(y * sw + x) * 4 + 3] > 2) { on = true; break; } } if (on && st < 0) st = i; if (!on && st >= 0) { T.push([st / N, j / N, i / N, (j + 1) / N]); area += (i - st) / N / N; st = -1; } } }
+    k.width = k.height = 1; return area < 0.88 ? T : null;
+  };
+  const at = (k) => (c.suf && map.get(k + c.suf)) || map.get(k);
+  const c = {
+    suf: '', // 染めた子の技の間だけ '@A0' など。同じ名前の絵の、その子の色の版があればそちらを使う
+    W, H, a: 1, add: 0, tint: 0, M: [1, 0, 0, 1, 0, 0], st: [],
+    has: (k) => map.has(k), size: (k) => at(k),
+    // 絵を面へ置く。list = [[名前, canvas]…]。置けなければ false(その絵は描かれないだけ)
+    put(list) {
+      let ok = true; if (dead) return false; gl.bindTexture(gl.TEXTURE_2D, tx);
+      for (const [k, im] of list.filter(([k, im]) => im && !map.has(k)).sort((a, b) => b[1].height - a[1].height)) {
+        const w = im.width, h = im.height, at = place(w + 2, h + 2); if (!at) { ok = false; miss++; continue; } const [px, py] = at; area += (w + 2) * (h + 2);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h) });
+        if (im.getContext) { im.width = 1; im.height = 1; } // 元の絵は手放す
+      }
+      gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
+    },
+    // 本番の前に、2つの描き方を1画素だけ使っておく(はじめて使う時の準備が、最初の1コマに重ならないように)
+    warm() { if (dead) return; gl.viewport(0, 0, 1, 1); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([0, 0, 0, 0, 0, 0, W, 0, 0, 0, 0, 0, 0, H, 0, 0, 0, 0])); gl.useProgram(p0.q); gl.uniform4f(ud0, 0, 0, 0, 1); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.useProgram(pr.q); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); },
+    save() { this.st.push([...this.M, this.a]); }, restore() { const s = this.st.pop(); this.a = s.pop(); this.M = s; },
+    translate(x, y) { const m = this.M; m[4] += m[0] * x + m[2] * y; m[5] += m[1] * x + m[3] * y; },
+    rotate(r) { const [a, b, c1, d] = this.M, C = Math.cos(r), S = Math.sin(r); this.M[0] = a * C + c1 * S; this.M[1] = b * C + d * S; this.M[2] = c1 * C - a * S; this.M[3] = d * C - b * S; },
+    scale(x, y) { const m = this.M; m[0] *= x; m[1] *= x; m[2] *= y; m[3] *= y; },
+    v(x, y, u, v, al) { fd[n] = x; fd[n + 1] = y; fd[n + 2] = u; fd[n + 3] = v; const A8 = al * 255 | 0, w = this.add ? 0 : A8, t = this.tint, m = t >>> 24; if (!m) { ud[n + 4] = (A8 | A8 << 8 | A8 << 16 | w << 24) >>> 0; ud[n + 5] = 0; } else { const q = ((t & 255) * al | 0) | ((t >> 8 & 255) * al | 0) << 8 | ((t >> 16 & 255) * al | 0) << 16; if (m === 255) { ud[n + 4] = (w << 24) >>> 0; ud[n + 5] = q; } else { ud[n + 4] = (q | w << 24) >>> 0; ud[n + 5] = 0; } } n += F; },
+    // 絵 k を (x, y, w, h) へ。s = 絵の中の範囲 [左, 上, 右, 下](0〜1)
+    img(k, x, y, w, h, s) {
+      const R = at(k); if (!R || this.a <= 0.004) return; const m = this.M;
+      const one = (f0, g0, f1, g1) => {
+        if (n + 6 * F > fd.length) return; const xa = x + w * f0, xb = x + w * f1, ya = y + h * g0, yb = y + h * g1;
+        const X0 = m[0] * xa + m[2] * ya + m[4], Y0 = m[1] * xa + m[3] * ya + m[5], X1 = m[0] * xb + m[2] * ya + m[4], Y1 = m[1] * xb + m[3] * ya + m[5], X2 = m[0] * xb + m[2] * yb + m[4], Y2 = m[1] * xb + m[3] * yb + m[5], X3 = m[0] * xa + m[2] * yb + m[4], Y3 = m[1] * xa + m[3] * yb + m[5];
+        if (Math.max(X0, X1, X2, X3) < 0 || Math.min(X0, X1, X2, X3) > W || Math.max(Y0, Y1, Y2, Y3) < 0 || Math.min(Y0, Y1, Y2, Y3) > H) return;
+        const [a0, b0, a1, b1] = s || [0, 0, 1, 1], ux = (q) => (R.x + 0.5 + (R.w - 1) * (a0 + (a1 - a0) * q)) / A, vy = (q) => (R.y + 0.5 + (R.h - 1) * (b0 + (b1 - b0) * q)) / A, u0 = ux(f0), u1 = ux(f1), v0 = vy(g0), v1 = vy(g1), al = Math.min(1, this.a);
+        this.v(X0, Y0, u0, v0, al); this.v(X1, Y1, u1, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X0, Y0, u0, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X3, Y3, u0, v1, al);
+      };
+      if (R.t && !s) for (const t of R.t) one(t[0], t[1], t[2], t[3]); else one(0, 0, 1, 1);
+    },
+    // 折れ線を1本の帯で描く。k = 幅方向の断面の絵(横長)。w0 → w1 = はじめと終わりの太さ。a0・a1 = 濃さ
+    strip(P, w0, w1, k, a0 = 1, a1 = a0) {
+      const R = at(k), N = P.length; if (!R || N < 2 || (a0 <= 0.004 && a1 <= 0.004)) return; const m = this.M, z = Math.hypot(m[0], m[1]), vy = (R.y + R.h / 2) / A, u0 = (R.x + 0.5) / A, u1 = (R.x + R.w - 0.5) / A; let q = null;
+      const Q = P.map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+      for (let i = 0; i < N; i++) {
+        const a = Q[Math.max(0, i - 1)], b = Q[Math.min(N - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = i / (N - 1), w = (w0 + (w1 - w0) * f) / 2 * z, nx = -(b[1] - a[1]) / L * w, ny = (b[0] - a[0]) / L * w, l = [Q[i][0] + nx, Q[i][1] + ny, Q[i][0] - nx, Q[i][1] - ny, Math.max(0, Math.min(1, a0 + (a1 - a0) * f))];
+        if (q && n + 6 * F <= fd.length) { this.v(q[0], q[1], u0, vy, q[4]); this.v(q[2], q[3], u1, vy, q[4]); this.v(l[2], l[3], u1, vy, l[4]); this.v(q[0], q[1], u0, vy, q[4]); this.v(l[2], l[3], u1, vy, l[4]); this.v(l[0], l[1], u0, vy, l[4]); }
+        q = l;
+      }
+    },
+    // 4つの角で置く(めくれるページ・かたむく板)。P = [左上, 右上, 右下, 左下]
+    quad(k, P, s, al = 1) { const R = at(k); if (!R || n + 6 * F > fd.length) return; const m = this.M, [a0, b0, a1, b1] = s || [0, 0, 1, 1], Q = P.map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]), u0 = (R.x + 0.5 + (R.w - 1) * a0) / A, u1 = (R.x + 0.5 + (R.w - 1) * a1) / A, v0 = (R.y + 0.5 + (R.h - 1) * b0) / A, v1 = (R.y + 0.5 + (R.h - 1) * b1) / A, o = Math.min(1, this.a * al); if (o <= 0.004) return; this.v(Q[0][0], Q[0][1], u0, v0, o); this.v(Q[1][0], Q[1][1], u1, v0, o); this.v(Q[2][0], Q[2][1], u1, v1, o); this.v(Q[0][0], Q[0][1], u0, v0, o); this.v(Q[2][0], Q[2][1], u1, v1, o); this.v(Q[3][0], Q[3][1], u0, v1, o); },
+    // 絵を細かい升に分けて、升の角を f(u, v) → [dx, dy] だけずらして描く(体のへこみ・波打ち)
+    mesh(k, x, y, w, h, f, nx = 9, ny = 11) { const G = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, [a, b] = f(u, v); G.push([x + w * u + a, y + h * v + b]); } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; this.quad(k, [G[a], G[a + 1], G[a + nx + 2], G[a + nx + 1]], [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny]); } },
+    // 横長の絵を、折れ線にそって曲げてのばす(腕・尾・舌)。W = 点ごとの太さ / U = 点ごとの絵の位置(0 根もと 〜 1 先)
+    bend(k, P, W2, U, al = 1) { let q = null; const N = P.length; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = W2[i] / 2, nx = (b[1] - a[1]) / L * w, ny = -(b[0] - a[0]) / L * w, e = [[P[i][0] + nx, P[i][1] + ny], [P[i][0] - nx, P[i][1] - ny]]; if (q) this.quad(k, [q[0], e[0], e[1], q[1]], [U[i - 1], 0, U[i], 1], al); q = e; } },
+    resize(w, h) { W = w; H = h; this.W = w; this.H = h; if (!dead) fitS(); },
+    solid() { cut = n; }, // ここまでに描いた物(会場)は透けない。重ね合わせの計算を省く
+    begin() { cut = 0; this.suf = ''; this.dim = 0; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
+    flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return; if (!cut) gl.useProgram(pr.q); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); if (cut) { gl.useProgram(p0.q); { const k = this.dim || 0; gl.uniform4f(ud0, 0.04 * k, 0.024 * k, 0.094 * k, 1 - k); } gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, cut / F); gl.enable(gl.BLEND); gl.useProgram(pr.q); } if (n > cut) gl.drawArrays(gl.TRIANGLES, cut / F, (n - cut) / F); },
+    quads: () => n / F / 6, used: () => Math.round(area / A / A * 100), missed: () => miss,
+    lost: () => dead || gl.isContextLost(),
+    free() { if (dead) return; dead = true; map.clear(); battleFxBoostReleaseGL(gl); try { canvas.width = 1; canvas.height = 1; } catch (_) {} },
+  };
+  return c;
+};

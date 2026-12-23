@@ -55,9 +55,9 @@ const ASSISTANT_LIFE_BODY_LABEL = Object.freeze(Object.fromEntries(['studio', 'r
 const ASSISTANT_LIFE_BODY_PERK = Object.freeze({
   cafe: 'ストレスが大きく下がる・一緒の助手となかよく',
   plaza: 'ほかの助手と会いやすい・なかよく',
-  garden: 'マスモンが遊んでストレスが下がる',
+  garden: 'マスモンが遊んでストレスが下がる', // 効き目は 56-assistant-life-masmon-place.jsx
   hill: 'ごきげんに(次のお願いが通りやすい)',
-  library: 'マスモンの技が少し伸びる',
+  library: 'マスモンの技が少し伸びる', // 同上
   home: '疲れがいちばん取れる(寝ると たくさん)',
   clinic: 'けが・病気を治す(マスモンも)',
 });

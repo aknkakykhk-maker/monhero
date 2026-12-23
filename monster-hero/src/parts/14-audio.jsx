@@ -373,6 +373,20 @@ const Audio_ = (() => {
     "audio/se-flower-story-mic-check.mp3": "fb37ba1ae058",
     "audio/se-flower-story-shutter.mp3": "38601aa36007",
     "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
+    "audio/se-ho-reset.mp3": "b98d5e310b4b",
+    "audio/se-lf-bond.mp3": "6a83f7b27050",
+    "audio/se-lf-door-s.mp3": "d1c9e1ec1195",
+    "audio/se-lf-door.mp3": "8d8eaacbece7",
+    "audio/se-lf-dress.mp3": "0c6548c8863a",
+    "audio/se-lf-gift.mp3": "0c32a1b0b862",
+    "audio/se-lf-grab.mp3": "6a471569e670",
+    "audio/se-lf-hush.mp3": "1dd127386da1",
+    "audio/se-lf-like.mp3": "fa1d3fc9d656",
+    "audio/se-lf-love.mp3": "2c786c9f69de",
+    "audio/se-lf-makeup.mp3": "739885020810",
+    "audio/se-lf-poke.mp3": "2dfa19ceda5c",
+    "audio/se-lf-put.mp3": "6e0d112c1dff",
+    "audio/se-lf-soso.mp3": "25acb94daea1",
     "audio/se-mb-band-cloth.mp3": "589f6a983e02",
     "audio/se-mb-bit-leaf.mp3": "379a4f3a79a6",
     "audio/se-mb-bit-rock.mp3": "6d6316496cf6",
@@ -1184,6 +1198,18 @@ const Audio_ = (() => {
     "audio/se-ms-strike-s.mp3": "5323808ea091",
     "audio/se-ms-thunder.mp3": "89d64f5e9f81",
     "audio/se-ms-water.mp3": "4370afbb690f",
+    "audio/se-pk-alt-charge.mp3": "99300655d4fa",
+    "audio/se-pk-alt-open.mp3": "c12e194a667f",
+    "audio/se-pk-cut.mp3": "2efca501a214",
+    "audio/se-pk-deal.mp3": "eea36efb3535",
+    "audio/se-pk-flip.mp3": "3654bb00b253",
+    "audio/se-pk-hold.mp3": "74eabf78a58b",
+    "audio/se-pk-kira-charge.mp3": "71d6ebfedf66",
+    "audio/se-pk-kira-open.mp3": "048a991ffb3b",
+    "audio/se-pk-open.mp3": "f86f48d8821e",
+    "audio/se-pk-result.mp3": "96247c67b2b4",
+    "audio/se-pk-rustle.mp3": "71a866372e8d",
+    "audio/se-pk-shine.mp3": "8adf9048d7b9",
     "audio/se-raid-bell.mp3": "e8fef734cfde",
     "audio/se-raid-boom-big.mp3": "d5a65b75c30e",
     "audio/se-raid-boom.mp3": "a3fa2d5cfa16",
@@ -1195,8 +1221,52 @@ const Audio_ = (() => {
     "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
     "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
     "audio/se-raid-whoosh.mp3": "d741752e2574",
+    "audio/se-rt-disc-rare.mp3": "a88f441f3363",
+    "audio/se-rt-disc.mp3": "4b7cb07a30d5",
+    "audio/se-rt-donation.mp3": "ec5ead0919e0",
+    "audio/se-rt-enh-line.mp3": "2c29d77d9e1b",
+    "audio/se-rt-enh.mp3": "0ff488a5dedb",
+    "audio/se-rt-fusion.mp3": "228abb6d38c8",
+    "audio/se-rt-limit.mp3": "44d04d2c3883",
+    "audio/se-rt-offering.mp3": "d57b568165c7",
+    "audio/se-rt-reincarnate.mp3": "562773ba7dcb",
+    "audio/se-rt-soul1.mp3": "3db45d20b99e",
+    "audio/se-rt-soul2.mp3": "048c15f16984",
+    "audio/se-rt-soul3.mp3": "8c866f9efa33",
+    "audio/se-rt-soul4.mp3": "c32ba552e1eb",
+    "audio/se-rt-soul5.mp3": "af0809e7b949",
+    "audio/se-rt-transcend.mp3": "0cc2e5d73e51",
+    "audio/se-rw-buy.mp3": "437dfd76a1ca",
+    "audio/se-rw-gift.mp3": "3fc6bef555db",
+    "audio/se-rw-happy.mp3": "ea1916fcb6a4",
+    "audio/se-rw-regist.mp3": "596f0c5e9962",
+    "audio/se-rw-small.mp3": "0c090a808e81",
+    "audio/se-rw-special.mp3": "7b1071227781",
+    "audio/se-su-appear.mp3": "7dde896ebd7f",
+    "audio/se-su-bad.mp3": "566561230028",
+    "audio/se-su-drum.mp3": "65c09bd9b3fa",
+    "audio/se-su-fail.mp3": "b233e6edec4a",
+    "audio/se-su-flash.mp3": "1dde14172fd0",
+    "audio/se-su-fuse-light.mp3": "1cd3ef69adfe",
+    "audio/se-su-fuse-spin.mp3": "44746ccf6171",
+    "audio/se-su-gather.mp3": "575e3a51b7e0",
     "audio/se-su-go.mp3": "388f3803b82d",
+    "audio/se-su-grand.mp3": "62c82143d930",
+    "audio/se-su-great.mp3": "c9589fbd7f19",
+    "audio/se-su-impact.mp3": "c860f99fe23d",
+    "audio/se-su-levelup-s.mp3": "80fd4a572ae9",
+    "audio/se-su-levelup.mp3": "bd831bd481f8",
+    "audio/se-su-lose.mp3": "39a998d6a9e8",
+    "audio/se-su-period.mp3": "df76a3e32b7b",
+    "audio/se-su-place.mp3": "b98f807588cf",
+    "audio/se-su-praise.mp3": "2601336b112f",
     "audio/se-su-qi.mp3": "394f4459cd1d",
+    "audio/se-su-sparkle.mp3": "0b49d33d57f6",
+    "audio/se-su-step.mp3": "46a1734bf938",
+    "audio/se-su-success.mp3": "a499f1d0acd6",
+    "audio/se-su-throw.mp3": "fa662f9c1f9d",
+    "audio/se-su-use.mp3": "36977501f801",
+    "audio/se-su-whoosh.mp3": "395bfd53fae3",
     "audio/se-su-win.mp3": "87c546b283d6",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
@@ -1462,9 +1532,15 @@ const Audio_ = (() => {
   // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
   // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
   const AUDIO_STALL_MS = 20000;
-  const fetchAudioBytes = async (url) => {
+  // 音源の中身を取る口はここだけ。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
+  // signal … 呼ぶ側の取りやめ(場面の曲を替えた時など)
+  const fetchAudioBytes = async (url, signal) => {
+    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
+    if (far) return far;
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
     let timer = 0;
+    const quit = () => { if (ac) ac.abort(); };
+    if (signal) { if (signal.aborted) quit(); else signal.addEventListener('abort', quit, { once: true }); }
     const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
     alive();
     try {
@@ -1484,7 +1560,7 @@ const Audio_ = (() => {
         buf.set(value, n); n += value.length;
       }
       return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
-    } finally { clearTimeout(timer); }
+    } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
@@ -1860,9 +1936,7 @@ const Audio_ = (() => {
     const play = async () => {
       if (!ctx || !track || !bgmGain || !active()) return;
       try {
-        const res = await fetch(audioUrlWithKey(track.src), { cache: 'force-cache', signal: cancel.signal });
-        if (!res.ok || !active()) return;
-        const bytes = new Uint8Array(await res.arrayBuffer());
+        const bytes = new Uint8Array(await fetchAudioBytes(track.src, cancel.signal));
         if (!active()) return;
         const map = parseMp3Frames(bytes); if (!map) return;
         const from = 17.90, to = 21.73, frameSec = map.spf / map.sr;
@@ -2360,6 +2434,7 @@ const Audio_ = (() => {
   const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
+  // opts.at … 何秒目から鳴らすか(鳴り始める直前に呼ぶ関数)。もらう演出で、読み込みが遅れた分と、とばした先に音を合わせる
   const playSeFileOn = async (src, fg, opts) => {
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
@@ -2368,6 +2443,8 @@ const Audio_ = (() => {
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
+    const from = typeof opts?.at === 'function' ? Math.max(0, Number(opts.at()) || 0) : 0;
+    if (from > 0 && from >= buffer.duration) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
@@ -2375,7 +2452,9 @@ const Audio_ = (() => {
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
-      player.start();
+      // now … 今すぐ鳴らす(2026-12-22)。何も渡さないと Tone の先読みのぶん 0.1秒あとに鳴り、絵に時刻を合わせても音だけ遅れる。前からの音は、その遅れのまま
+      const when = opts && opts.now && typeof Tone.immediate === 'function' ? Tone.immediate() : undefined;
+      if (from > 0) player.start(when, from); else if (when !== undefined) player.start(when); else player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }
@@ -2951,5 +3030,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();

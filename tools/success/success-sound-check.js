@@ -188,6 +188,19 @@ for (const f of monsucFiles) {
 const appSrc = read('monster-hero/src/parts/60-app.jsx');
 if (!/quickAnywhereSeQuietRef\.current = [^\n]*successScreenOpen/.test(appSrc)) ng('60-app: モンサクの画面でボタンのタップ音が fgSe で鳴らない(印で消える・点検 Q-1-3)');
 
+// 9: 録音の新しい音(SUCCESS_SFX_FILE・公開の印 monsucNewSe)。意味が表にあり、ファイルがあり、切なら前の音・入ならファイルで鳴る。待たせた分は離れたら捨てる
+for (const [k] of Object.entries(data.SUCCESS_SFX_FILE)) { if (!sfxIds.includes(k)) ng(`録音の音の意味 ${k} が SUCCESS_SFX にない`); if (!fs.existsSync(path.join(root, 'monster-hero', data.successSfxFile(k)))) ng(`録音の音のファイルが無い: ${data.successSfxFile(k)}`); if (!data.successSfxSe(k) && !['judge'].includes(k)) ng(`鳴らさない意味 ${k} に録音の音が付いている`); }
+for (const k of Object.keys(data.SUCCESS_SFX_AHEAD)) if (!data.successSoundScene(k)) ng(`先に読む音の場面 ${k} が表にない`);
+const lifeSe = read('monster-hero/src/parts/56-assistant-life-masmon-ranch.jsx'); // マスモンの部屋(H組)も、モンサクの音を名前で鳴らす
+for (const f of fs.readdirSync(path.join(root, 'monster-hero/audio')).filter((x) => /^se-su-/.test(x))) if (!Object.values(data.SUCCESS_SFX_FILE).includes(f.replace('.mp3', '')) && !read('monster-hero/src/parts/56-monsuc-fusefx.jsx').includes(`audio/${f}`) && !lifeSe.includes(`rfLifeSe('${f.slice(3, -4)}'`)) ng(`使っていない録音の音がある: ${f}`);
+{ const c = []; const tm = []; const fake = { ...fakeAudio, currentBgmKey: () => null, setBackgroundSeQuiet() {}, playBGM() {}, stopBGM() {}, isEnabled: () => true, fgSe: new Proxy({}, { get: (_, n) => () => c.push(`se:${n}`) }), fgPlaySeFile: (f) => { c.push(`file:${f}`); }, preloadSE: (f) => c.push(`先読み:${f}`) };
+  const box = { Audio_: fake, RELEASE_FLAGS: { monsucNewSe: false }, BGM_TRACK_BY_ID: {}, successSoundBgm: () => null, successSoundSe: data.successSoundSe, successSoundScene: data.successSoundScene, successSfxSe: data.successSfxSe, successSfxFile: data.successSfxFile, successSfxAhead: data.successSfxAhead, successSoundMean: data.successSoundMean, setTimeout: (fn) => { tm.push(fn); return tm.length; }, clearTimeout() {}, useEffect() {} };
+  vm.createContext(box); vm.runInContext(partSrc.replace('const SuccessSound =', 'var SuccessSound ='), box); const N = box.SuccessSound; const got = () => c.splice(0);
+  N.scene('issa'); eq('印が切: 前の音・先読みなし', got(), ['se:trainingTool']);
+  box.RELEASE_FLAGS.monsucNewSe = true; N.scene('awakeShow'); eq('印が入: 使う分だけ先に読み、録音の無い意味は前の音', got(), ['先読み:audio/se-su-qi.mp3', '先読み:audio/se-su-flash.mp3', '先読み:audio/se-su-sparkle.mp3', 'se:enemyCharge']);
+  N.se('awQi'); N.sfx('praise'); eq('印が入: 録音で鳴る', got(), ['file:audio/se-su-qi.mp3', 'file:audio/se-su-praise.mp3']);
+  N.se('awFlash', 300); N.leave(); tm.forEach((f) => f()); eq('印が入: 離れたら待たせた録音も捨てる', got(), []); }
+
 if (problems.length) { console.log(`NG: ${problems.length} 件`); problems.slice(0, 20).forEach((p) => console.log('  - ' + p)); process.exit(1); }
 console.log(`OK: 場面 ${ids.length} / 曲 ${new Set(usedBgm).size} 種 / 効果音 ${new Set(data.SUCCESS_SOUND_SCENES.map((s) => data.successSoundSe(s.id)).filter(Boolean)).size} 種 / 動き 12 項目 / 意味 ${sfxIds.length} 種 / 場面の記録 ${flow.length} 項目 / 画面 ${monsucFiles.length} ファイル`);
 if (pending.length) { console.log('待ち(バトルの会話の差し替え後に PENDING から消す):'); pending.forEach((p) => console.log('  - ' + p)); }

@@ -62,9 +62,9 @@ const OFFERS = G('RHYTHM_EVENT_POINT_SHOP_OFFERS');
     basket.itemId === 'peer_gift' && basket.kind === 'gift' && basket.peer === 15 && basket.player === 30 && misanga.itemId === 'peer_token' && misanga.kind === 'token' && misanga.peer === 30 && misanga.player === 25);
   const PA = G('ASSISTANT_PEER_BOND_ACTIONS'), BA = G('ASSISTANT_BOND_ACTIONS');
   check('① 前からの上がり方の表(gift・token・peerGift・peerToken)は変えていない', PA.gift.amount === 15 && PA.token.amount === 30 && BA.peerGift.amount === 30 && BA.peerToken.amount === 25);
-  check('① 好みで変わる量の上限: 友情Lv lifeItem 1回45(30×1.5)・仲良し度 lifeGift 1回60(40×1.5)・1日3回ぶん',
+  check('① 好みで変わる量の上限: 友情Lv lifeItem 1回45(30×1.5)・仲良し度 lifeGift 1回60(40×1.5)・1日6回ぶん(2人に3回+1人に3回)',
     PA.lifeItem && PA.lifeItem.amount >= Math.max(...GIFTS.map(g => g.peer)) * 1.5 && PA.lifeItem.uncapped && PA.lifeItem.dailyMax >= PA.lifeItem.amount * 3
-    && BA.lifeGift && BA.lifeGift.amount >= Math.max(...GIFTS.map(g => g.player)) * 1.5 && BA.lifeGift.dailyMax >= BA.lifeGift.amount * 3 && BA.lifeGift.releaseFlag === 'assistantLife');
+    && BA.lifeGift && BA.lifeGift.amount >= Math.max(...GIFTS.map(g => g.player)) * 1.5 && BA.lifeGift.dailyMax >= BA.lifeGift.amount * 6 && BA.lifeGift.releaseFlag === 'assistantLife');
   const it = (id) => ITEMS.find(x => x.id === id);
   check('① 名前は社長の選んだ新しい名前(おやつバスケット・おそろいのミサンガ)', it('peer_gift').name === 'おやつバスケット' && it('peer_token').name === 'おそろいのミサンガ');
   const missItem = GIFTS.filter(g => !it(g.itemId) || !it(g.itemId).name || !it(g.itemId).emoji || it(g.itemId).shop !== false);
@@ -179,7 +179,7 @@ const OFFERS = G('RHYTHM_EVENT_POINT_SHOP_OFFERS');
       atsu: 'sofa record trophy guitar/heartmirror windowflower', kyuko: 'nyacushion starpic bookshelf fishbowl/mirrorball', sorashido: 'starpic trophy lantern map/bear', erubin: 'plant lantern windbell pendant/mirrorball garland' };
     const dF = IDS.filter(id => `${FL[id].like.join(' ')}/${FL[id].bad.join(' ')}` !== OKF[id]);
     check('⑨ 家具の好みは社長の OK の表と同じ', !dF.length, dF.join(','));
-    check('⑨ 仲良し度: ふつう +27・好き +40・苦手 +14(1回の上限 40・1日 480。r1119-043 ①)', G("assistantLifeFurnAmount('atsu', 'plant')") === 27 && G("assistantLifeFurnAmount('atsu', 'sofa')") === 40 && G("assistantLifeFurnAmount('atsu', 'heartmirror')") === 14 && G('ASSISTANT_BOND_ACTIONS').lifeFurn.amount === 40 && G('ASSISTANT_BOND_ACTIONS').lifeFurn.dailyMax === 480);
+    check('⑨ 仲良し度: ふつう +27・好き +40・苦手 +14(1回の上限 40・1日の上限は全種類ぶん。r1119-043 ①)', G("assistantLifeFurnAmount('atsu', 'plant')") === 27 && G("assistantLifeFurnAmount('atsu', 'sofa')") === 40 && G("assistantLifeFurnAmount('atsu', 'heartmirror')") === 14 && G('ASSISTANT_BOND_ACTIONS').lifeFurn.amount === 40 && G('ASSISTANT_BOND_ACTIONS').lifeFurn.dailyMax >= 40 * G('ASSISTANT_LIFE_FURNITURE').length);
     const giveS = G('assistantLifeFurnGiveState'), moveS = G('assistantLifeFurnMoveState');
     let room = {};
     let r = giveS(room, 'atsu', 'sofa', '2026-11-09'); room = r.room;

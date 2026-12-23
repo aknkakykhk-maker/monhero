@@ -1,0 +1,394 @@
+{
+"times": [
+{
+"at": 3733,
+"total": 1969,
+"kind": "bump",
+"name": "もちき",
+"d": 1,
+"crit": false,
+"big": false,
+"fin": false,
+"res": "hit",
+"lv": 2,
+"cut": null,
+"gather": 60,
+"release": 499,
+"hit": 649,
+"multi": [
+0
+],
+"sustainEnd": null,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 5700,
+"total": 1948,
+"kind": "flick",
+"name": "でこぴん",
+"d": -1,
+"crit": false,
+"big": false,
+"fin": false,
+"res": "hit",
+"lv": 2,
+"cut": null,
+"gather": 60,
+"release": 478,
+"hit": 628,
+"multi": [
+0
+],
+"sustainEnd": null,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 7633,
+"total": 1449,
+"kind": "lick",
+"name": "ぺろりん",
+"d": 1,
+"crit": false,
+"big": false,
+"fin": false,
+"res": "evade",
+"lv": 1,
+"cut": null,
+"gather": 80,
+"release": 529,
+"hit": 649,
+"multi": [],
+"sustainEnd": null,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 9500,
+"total": 2111,
+"kind": "upper",
+"name": "アッパー",
+"d": -1,
+"crit": false,
+"big": false,
+"fin": false,
+"res": "guard",
+"lv": 1,
+"cut": null,
+"gather": 60,
+"release": 671,
+"hit": 821,
+"multi": [],
+"sustainEnd": null,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 13833,
+"total": 2202,
+"kind": "storm",
+"name": "さくら吹雪",
+"d": 1,
+"crit": false,
+"big": false,
+"fin": false,
+"res": "hit",
+"lv": 2,
+"cut": null,
+"gather": 60,
+"release": 622,
+"hit": 882,
+"multi": [
+0,
+110,
+220
+],
+"sustainEnd": 1362,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 16033,
+"total": 1948,
+"kind": "reach",
+"name": "のびーるパンチ",
+"d": -1,
+"crit": false,
+"big": false,
+"fin": false,
+"res": "hit",
+"lv": 2,
+"cut": null,
+"gather": 60,
+"release": 498,
+"hit": 628,
+"multi": [
+0
+],
+"sustainEnd": null,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 18433,
+"total": 2220,
+"kind": "cannon",
+"name": "モッチ砲",
+"d": 1,
+"crit": true,
+"big": false,
+"fin": false,
+"res": "hit",
+"lv": 4,
+"cut": null,
+"gather": 90,
+"release": 730,
+"hit": 820,
+"multi": [
+0,
+130,
+260
+],
+"sustainEnd": 1250,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 20633,
+"total": 1580,
+"kind": "shock",
+"name": "大でこぴん",
+"d": -1,
+"crit": false,
+"big": false,
+"fin": false,
+"res": "evade",
+"lv": 1,
+"cut": null,
+"gather": 60,
+"release": 550,
+"hit": 740,
+"multi": [],
+"sustainEnd": null,
+"blast": null,
+"down": null,
+"stick": []
+},
+{
+"at": 22233,
+"total": 4190,
+"kind": "cannon",
+"name": "超モッチ砲",
+"d": 1,
+"crit": false,
+"big": true,
+"fin": true,
+"res": "hit",
+"lv": 4,
+"cut": 0,
+"gather": 1460,
+"release": 2650,
+"hit": 2740,
+"multi": [
+0,
+130,
+260,
+390
+],
+"sustainEnd": 3360,
+"blast": 2910,
+"down": 3820,
+"stick": []
+},
+{
+"at": 18433,
+"total": 3530,
+"kind": "cannon",
+"name": "大モッチ砲",
+"d": 1,
+"crit": false,
+"big": true,
+"fin": false,
+"res": "hit",
+"lv": 4,
+"cut": 0,
+"gather": 960,
+"release": 2040,
+"hit": 2130,
+"multi": [
+0,
+130,
+260,
+390
+],
+"sustainEnd": 2650,
+"blast": null,
+"down": null,
+"stick": []
+}
+],
+"rows": [
+[
+33,
+"start",
+0,
+"",
+""
+],
+[
+2567,
+"enter",
+0,
+"",
+""
+],
+[
+2900,
+"enter",
+0,
+"",
+""
+],
+[
+3267,
+"move",
+0,
+"",
+""
+],
+[
+3733,
+"tech",
+649,
+"",
+""
+],
+[
+5700,
+"tech",
+628,
+"",
+""
+],
+[
+7633,
+"tech",
+649,
+"",
+""
+],
+[
+9100,
+"guard",
+0,
+"",
+""
+],
+[
+9500,
+"tech",
+821,
+"",
+""
+],
+[
+11600,
+"blow",
+0,
+"",
+""
+],
+[
+12100,
+"move",
+0,
+"",
+""
+],
+[
+12933,
+"charge",
+0,
+"",
+""
+],
+[
+13367,
+"move",
+0,
+"",
+""
+],
+[
+13833,
+"tech",
+882,
+"",
+""
+],
+[
+16033,
+"tech",
+628,
+"",
+""
+],
+[
+17967,
+"move",
+0,
+"",
+""
+],
+[
+18433,
+"tech",
+820,
+"",
+""
+],
+[
+20633,
+"tech",
+740,
+"",
+""
+],
+[
+22233,
+"tech",
+2740,
+"big",
+"fin"
+],
+[
+26900,
+"ko",
+0,
+"",
+""
+],
+[
+28400,
+"end",
+0,
+"",
+""
+],
+[
+29300,
+"end",
+0,
+"",
+""
+]
+]
+}

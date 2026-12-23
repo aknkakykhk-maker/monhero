@@ -41,14 +41,48 @@ const homeRefreshEntryStandSrc = (assistant) => {
   const mood = (/_([a-z]+)\.(?:png|webp)(?:$|[?#])/i.exec(String(assistant.image || '')) || [])[1] || 'happy';
   return (who && who.id === assistant.id && typeof assistantFullBodyImage === 'function' && assistantFullBodyImage(who, mood)) || assistant.image || '';
 };
+// 大きい絵を、画面に出す大きさまで縮めて持つ(全身画は1枚で約4.5MB。縮めた写しだけなら約1MB・2026-12-22 重さは本番以下)。
+//   元の絵は描き写したら手放す。描けない端末・読めない時は、今までどおり <img> で出す
+function ShrunkArt({ src, maxHeight = 720, ...rest }) {
+  const canvasRef = React.useRef(null);
+  const [plain, setPlain] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    setPlain(false);
+    if (!src || typeof Image === 'undefined') return undefined;
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => {
+      const canvas = canvasRef.current;
+      if (!live || !canvas) return;
+      const scale = Math.min(1, maxHeight / Math.max(1, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { setPlain(true); return; }
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    };
+    image.onerror = () => { if (live) setPlain(true); };
+    image.src = src;
+    return () => { live = false; image.onload = null; image.onerror = null; };
+  }, [src, maxHeight]);
+  return plain ? <img {...rest} src={src} alt="" draggable={false}/> : <canvas {...rest} ref={canvasRef} width="1" height="1"/>;
+}
+// 入口の立ち絵。すぐそばに動く物があるので、縮めた写しを <canvas> でなく <img> で出す(毎コマの描き直しを減らす)。縮め方は B組の rfbSmall と同じ
+function EntranceStand({ src, maxHeight = 720, ...rest }) {
+  const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  const url = useRfbSmall(src, maxHeight / dpr);
+  return url ? <img {...rest} src={url} alt="" draggable={false}/> : null;
+}
 function HomeRefreshBattleEntranceArt({ assistant, showArt, showComment, onToggle }) {
   return <div className="mhbr-battle-guide" data-battle-system-art-floor>
     <style>{HOME_REFRESH_BATTLE_CSS}</style>
     <div className="mhbr-battle-guide-art" aria-hidden="true">
-      <img className="mhbr-battle-guide-scene" src="images/home-refresh/scenes/battle.webp" alt="" draggable={false}/>
+      <img className="mhbr-battle-guide-scene" src="images/home-refresh/home/arena.webp" alt="" draggable={false}/>
       {assistant && showArt && <>
         <img className="mhbr-battle-guide-foe" src="images/home-refresh/home/foe.webp" alt="" draggable={false}/>
-        <img className="mhbr-battle-guide-stand" data-home-refresh-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(assistant)} alt="" draggable={false}/>
+        <EntranceStand className="mhbr-battle-guide-stand" data-home-refresh-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(assistant)}/>
         <span className="mhbr-battle-guide-name">{assistant.name}</span>
       </>}
     </div>
