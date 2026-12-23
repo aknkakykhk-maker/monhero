@@ -213,7 +213,7 @@
 | refresh-fix-run | ナフダくん | claude/refresh-fix-run-20261223 | 571611a29967793d7ba16b4a0ca2c77c8bf5100c | 2026-12-23 10:53 | 2026-12-23 11:15 | 準備済み | [#10623](https://github.com/aknkakykhk-maker/monhero/pull/10623) | 総点検の直し(印は切)。検査482本OK・撮り比べ差0・社長の見た目OK済み。CI 待ち |
 | sorashido-check-close-1223 | ジンくん2 | claude/sorashido-check-close-1223 | a3f70ee3e5e6b214112ba6b04f1940cbc21898b5 | 2026-12-23 11:03 | 2026-12-23 11:03 | 準備済み | [#10622](https://github.com/aknkakykhk-maker/monhero/pull/10622) | 検査の1行だけの直し。急がない。ミハリ不要・手元の検査417本OK・CIの成功を待って入れる |
 | no-prod-supabase-1223 | シクミくん2 | claude/no-prod-supabase-1222 | 2ae0bbb9a4546d9f2a4da5d31e610df4d59e2553 | 2026-12-23 06:44 | 2026-12-23 13:07 | 準備済み | [#10479](https://github.com/aknkakykhk-maker/monhero/pull/10479) | main(#10612 入り)を取り込み済み・CI 全部成功 13:07 |
-| daisuki-20261223 | ハデヤくん | claude/battle-fx-daisuki-20261223 | 4d14ec7aa348fda55c033204126d611f6916e7dc | 2026-12-23 15:42 | 2026-12-23 15:55 | 準備済み | [#10642](https://github.com/aknkakykhk-maker/monhero/pull/10642) | ダイスキライライの作り直し(印は切)。社長OK済み・#10634 は main に入り済み・ミハリの確認待ち・CI待ち |
+| daisuki-20261223 | ハデヤくん | claude/battle-fx-daisuki-20261223 | 4d14ec7aa348fda55c033204126d611f6916e7dc | 2026-12-23 15:42 | 2026-12-23 19:55 | マージ済み | [#10642](https://github.com/aknkakykhk-maker/monhero/pull/10642) | ダイスキライライの作り直し(印は切)。社長OK済み・#10634 は main に入り済み・ミハリの確認待ち・CI待ち【19:55 マージ係8: 束5 #10655 で main へ】 |
 | monsuc-bout-final | エンシュツくん6 | claude/monsuc-bout-final-20261223 | 27a9656f6d8432f085e6927a2c84d2e73333efc5 | 2026-12-23 17:00 | 2026-12-23 18:51 | 保留 | 未作成 | 束5・束6に取り込み済み。単独の PR は作らない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
