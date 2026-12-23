@@ -10,7 +10,8 @@ const RHYTHM_RANK_ALL_SORTS = Object.freeze({
 });
 // 見ていた所(タブの中・難易度・並べ替え・送った位置)と、受け取った一覧。画面を行き来しても残す。アプリを閉じると消える(保存はしない)。
 //   back … この一覧から曲選びへ飛んだ印。曲選びの「戻る」で一覧へ帰るために使う(1回だけ) / jumped … 開いた曲選びで、選んだ曲を一覧のまん中へ寄せる印 / stale … 遊んだあとは読み直す印
-const RHYTHM_RANK_ALL = { view: { sub: 'songs', diff: 'ALL', sortSongs: 'players', sortPeople: 'songs', person: null, filter: 'all' }, tops: {}, cache: new Map(), back: false, jumped: false, stale: false };
+//   listeners … 開いている画面の描き直し。答えは、読み始めた画面が閉じて別の画面が開いていても、いま開いている方へ届ける
+const RHYTHM_RANK_ALL = { view: { sub: 'songs', diff: 'ALL', sortSongs: 'players', sortPeople: 'songs', person: null, filter: 'all' }, tops: {}, cache: new Map(), back: false, jumped: false, stale: false, listeners: new Set() };
 
 const sbFetchRhythmRankAll = async (name, body) => {
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), RHYTHM_RANK_ALL_TIMEOUT_MS);
@@ -97,8 +98,8 @@ const RhythmRankAllPanel = ({ refreshKey, onRetry, breederName, breederIcon, set
   ensureRhythmRankAllCss();
   // 送れる所(親の data-rhythm-ranking-scroll)。初めて描いた時は親の ref がまだ付いていないので、自分から探す
   const rootRef = React.useRef(null); const boxOf = () => (rootRef.current ? rootRef.current.closest('[data-rhythm-ranking-scroll]') : null);
-  const [, redraw] = React.useState(0); const alive = React.useRef(true);
-  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const [, redraw] = React.useState(0);
+  React.useLayoutEffect(() => { const wake = () => redraw((n) => n + 1); RHYTHM_RANK_ALL.listeners.add(wake); return () => { RHYTHM_RANK_ALL.listeners.delete(wake); }; }, []);
   const { sub, diff, person, filter } = view;
   const kind = person ? 'person' : sub;
   const key = person ? `person:${person}` : sub === 'recent' ? `recent:${diff}` : sub;
@@ -123,7 +124,7 @@ const RhythmRankAllPanel = ({ refreshKey, onRetry, breederName, breederIcon, set
         next = { data: now ? now.data : undefined, at: 0, loading: null, error: e && e.notReady ? 'notReady' : 'error' };
       }
       const cur = RHYTHM_RANK_ALL.cache.get(key); if (!cur || cur.loading !== ticket) return;
-      RHYTHM_RANK_ALL.cache.set(key, next); if (alive.current) redraw((n) => n + 1);
+      RHYTHM_RANK_ALL.cache.set(key, next); RHYTHM_RANK_ALL.listeners.forEach((wake) => wake());
     })();
   }, [key, refreshKey]);
   // 送った位置は一覧ごとに覚える。難易度・並べ替え・絞り込みを替えたら頭から

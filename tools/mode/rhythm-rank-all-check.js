@@ -38,9 +38,10 @@ const runSize = async (tag, port) => {
   let seed = 12345; const rand = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32;
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(ROOT, 'tools/out/rank-all', tag), rand, persona: `rankall-${tag}`, report: { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() }, viewport: { width: W, height: H } });
   const p = s.page, errs = []; p.on('pageerror', (e) => errs.push(String(e.message || e)));
-  const calls = []; let data = null, mode = 'ok';
+  const calls = []; let data = null, mode = 'ok', slow = 0;
   await p.route(/\/rest\/v1\/rpc\/rhythm_rank_all_/, async (route) => {
     const name = route.request().url().match(/rhythm_rank_all_(\w+)/)[1], b = JSON.parse(route.request().postData() || '{}'); calls.push({ name, b });
+    if (slow) await new Promise((r) => setTimeout(r, slow));
     if (mode === 'missing') return route.fulfill({ status: 404, contentType: 'application/json', body: '{"code":"PGRST202"}' });
     if (mode === 'down') return route.abort();
     const v = name === 'recent' ? data.recent(b.only_difficulty) : name === 'person' ? data.person(b.person) : data[name];
@@ -87,6 +88,9 @@ const runSize = async (tag, port) => {
     await p.evaluate(() => { const b = [...document.querySelectorAll('main[data-rhythm-demo-home] button')].find((x) => /戻る/.test((x.getAttribute('aria-label') || '') + x.innerText)); b.click(); }); await ready('songs'); await p.waitForTimeout(300);
     const back = await p.evaluate(() => (document.querySelector('.rx') || {}).scrollTop); check('曲選びの「戻る」で、一覧の同じ所へ', Math.abs(back - top) < 3, `${top}→${back}`);
     await tap('main[data-rhythm-ranking] > header > button[aria-label="戻る"]'); await p.waitForTimeout(600); await tap('[data-rhythm-demo-ranking]'); await p.waitForTimeout(500); check('曲選びの「順位」は、今までどおり「この曲」', (await p.getAttribute('[data-rhythm-ranking-tab="song"]', 'data-rbt-on')) === '1' && (await count('[data-rhythm-rank-all]')) === 0);
+    // 答えが届く前に閉じて、すぐ開き直す(2026-12-24 ミハリの指摘: 「読み込み中…」のまま止まる形だった)
+    slow = 1500; await tap('[data-rhythm-ranking-tab="all"]'); await p.evaluate(() => RHYTHM_RANK_ALL.cache.clear()); await tap('[data-rhythm-ranking-refresh]'); await tap('[data-rhythm-ranking-tab="song"]'); await tap('[data-rhythm-ranking-tab="all"]');
+    check('読み込みの途中で開き直しても、一覧が出る', (await count('[data-rhythm-rank-all-loading]')) === 1 && await p.waitForSelector('[data-rhythm-rank-all-list]', { timeout: 4000, state: 'attached' }).then(() => true, () => false)); slow = 0; await tap('[data-rhythm-ranking-tab="song"]');
     // 読めない時
     mode = 'missing'; await tap('[data-rhythm-ranking-tab="all"]'); await p.evaluate(() => RHYTHM_RANK_ALL.cache.clear()); await tap('[data-rhythm-ranking-refresh]'); await p.waitForTimeout(400); check('データベースに関数が無い時は「準備中」', (await count('[data-rhythm-rank-all-not-ready]')) === 1);
     mode = 'down'; await tap('[data-rhythm-ranking-refresh]'); await p.waitForTimeout(400); check('通信できない時は、読み込めなかった知らせ', (await count('[data-rhythm-rank-all-error]')) === 1); mode = 'ok'; await tap('[data-rhythm-rank-all-error] button'); check('「もう1度読み込む」で読み直せる', await ready('songs'));
