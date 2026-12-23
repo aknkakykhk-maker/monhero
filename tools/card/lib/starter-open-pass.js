@@ -6,6 +6,13 @@
 module.exports = async (page) => {
   const opened = await page.locator('[data-card-pack-open]').waitFor({ timeout: 8000 }).then(() => true).catch(() => false);
   if (!opened) return false;
+  // 全画面の一新の印が入の端末(87-card-pack-stone.jsx): 「とばす」で結果へ行き、そのまま閉じる
+  if (await page.locator('[data-card-pack-look="stone"]').count()) {
+    await page.locator('[data-card-pack-skip]').dispatchEvent('click');
+    await page.locator('[data-card-pack-result-view]').waitFor({ timeout: 10000 });
+    await page.locator('[data-card-pack-done]').dispatchEvent('click');
+    return true;
+  }
   for (let k = 0; k < 8; k++) {
     if (await page.locator('[data-card-pack-tear]').count()) await page.locator('[data-card-pack-tear]').dispatchEvent('click');
     await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });

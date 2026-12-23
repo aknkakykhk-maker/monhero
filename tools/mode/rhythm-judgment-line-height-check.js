@@ -70,11 +70,17 @@ ok('判定の窓・スコアの数え方には入れていない',
 //   それはデバッグ設定の中だけで、自分の設定(rhythmSettings)をそのまま渡していることを見たうえで、通常の入口の数からは外す
 const rhythmTapTags=[...game.matchAll(/<RhythmTapTest [^>]*?\/?>/g)].map(m=>m[0]);
 const rhythmDebugTaps=rhythmTapTags.filter(t=>/\bdebugPlay\b/.test(t));
+// 2026-12-23: 新しいオプションの「動く見本」(42-refresh-f-options.jsx の RbtoLive)も、別に演奏画面を出す。「見てみる」と同じ見本モードで、
+//   保存前の設定(draft)をそのまま見せるだけ・記録も保存もしない。下の形が1つでも崩れたら(見本モードでない・終わりに何かする・別の設定を渡す)落とす
+const rhythmLiveTaps=rhythmTapTags.filter(t=>t.includes('key={`rbto-${gen}`}'));
+const rhythmLiveTapsOk=rhythmLiveTaps.length<=1&&rhythmLiveTaps.every(t=>['settings={settings}','bestRecord={null}','lineAdjust={adjust}','onComplete={nothing}','onExit={nothing}'].every(x=>t.includes(x)))
+  &&(!rhythmLiveTaps.length||(game.includes("const adjust = useMemo(() => ({ phase: 'try', preview: true, quick: true,")&&game.includes('const nothing = useCallback(() => {}, []);')
+    &&game.includes('const settings = useMemo(() => ({ ...draft, vibrationEnabled: false,')));
 const rhythmDebugTapsOk=rhythmDebugTaps.every(t=>t.includes('settings={settings}'))
   &&(rhythmDebugTaps.length===0||game.includes("{gameState==='DEBUG_SETTINGS'&&bqRankTrialOpen&&<BeatQuestTrialRankScreen settings={rhythmSettings} "));
 ok('演奏画面へ渡す設定は、マルチは自分の設定に見た目の組を重ねたもの・それ以外は自分の設定',
-  (game.match(/<RhythmTapTest /g)||[]).length-rhythmDebugTaps.length===1
-  &&rhythmDebugTapsOk
+  (game.match(/<RhythmTapTest /g)||[]).length-rhythmDebugTaps.length-rhythmLiveTaps.length===1
+  &&rhythmDebugTapsOk&&rhythmLiveTapsOk
   // 2026-11-11: オプションの「▶ 見てみる」(#5279)は保存前の設定(rhythmPreview.draft)で見本を流す。それ以外は今までどおり
   &&(game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmSettings}")
     ||game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings}")

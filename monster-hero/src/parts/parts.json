@@ -33,6 +33,10 @@
       "role": "モンヒロサクセスの音を鳴らす口(SuccessSound・useSuccessSound。割り当て表は data/success-sounds.js)"
     },
     {
+      "file": "14-se-kit.jsx",
+      "role": "効果音のファイル(audio/se-*.mp3)を鳴らす共通の口 SeKit。重ねすぎない・組ごとに止める・先に読む"
+    },
+    {
       "file": "15-dye-and-art.jsx",
       "role": "染色(色ID・領域マスク解析・再着色・キャッシュ)、模様、モンスターの絵とアイコンの部品"
     },
@@ -364,12 +368,80 @@
       "role": "共通部品: ゲームらしいボタンの形(板のボタン・判子/ランプ/表返る切り替え・押せる札・絵のアイコン・小ボタン)。見た目は index.html の .mhg-*。決まりは ui-rules スキル §3"
     },
     {
+      "file": "41-game-marks.jsx",
+      "role": "共通部品: 絵文字に替わる印30個(GameMark)。塗り1色+濃いふちの SVG"
+    },
+    {
+      "file": "41-item-marks.jsx",
+      "role": "共通部品: 絵の無い品物の絵(ItemSeal)。立体で作り込んだ道具の絵を、絵文字の代わりに出す"
+    },
+    {
       "file": "41-place-ui.jsx",
       "role": "共通部品: 場所の絵を主役にする入口(場所の絵 PlaceHero・入口の板 PlaceTile・行 PlaceRow・階段 PlaceSteps・2つの顔 PlacePair)。見た目は index.html の .mhp-*。決まりは ui-rules スキル §0b。手本は神殿"
     },
     {
       "file": "41-home-refresh-battle.jsx",
       "role": "入る前のモンヒロバトルの新しい見せ方。既存の助っ人・操作条件はAppから受け取る"
+    },
+    {
+      "file": "42-refresh-skin.jsx",
+      "role": "全画面の一新の共通の見た目(印 homeRefreshOn が入の端末だけ head へ1枚入れる)。共通部品の名前と渡し方は変えず、色・板・札・窓・難易度の看板を替える"
+    },
+    {
+      "file": "42-refresh-f.jsx",
+      "role": "全画面の一新 F組の見た目(モンヒロビートの演奏のほか: 曲えらび・結果)。円盤石の部品 RefreshBeatDisc。ビートの画面を開いた時に ensureRefreshBeatCss が head へ1回だけ入れる"
+    },
+    {
+      "file": "42-refresh-f-options.jsx",
+      "role": "全画面の一新 F組: モンヒロビートのオプション(真ん中に動く見本・よく使う8つ・8つの棚)。行の中身は 29-rhythm-screens の RhythmOptions の物を使う"
+    },
+    {
+      "file": "42-refresh-a.jsx",
+      "role": "全画面の一新 A組の見た目(窓・設定・ヘルプ・お知らせ・マーケットの残り)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
+      "file": "42-refresh-g.jsx",
+      "role": "全画面の一新 G組(MFバトルカード)の見た目と、トップの卓・入口のボタン・デッキの棚。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる。印が入のときだけ使う"
+    },
+    {
+      "file": "42-refresh-b-items.jsx",
+      "role": "全画面の一新 B組の品物の絵。報酬の種類と品物の id を、共通の品物の絵 ItemSeal へつなぐ(RfItemArt・RfReward)"
+    },
+    {
+      "file": "42-refresh-b.jsx",
+      "role": "全画面の一新 B組の見た目(プロフィール・思い出・ミッション・ギフト・持ち物・フレンド)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
+      "file": "42-refresh-c.jsx",
+      "role": "全画面の一新 C組の見た目と小さな部品(M/B管理の入口・ベースモン・図鑑・編成・放牧・AUTO・アシスト・ビートの一覧・マスモンの詳細の窓)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
+      "file": "42-refresh-d.jsx",
+      "role": "全画面の一新 D組 = 神殿の見た目(儀式の演出・魂格オーラ・入口と中の画面)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
+      "file": "42-refresh-e.jsx",
+      "role": "全画面の一新 E組: 勇者モン選びと、対戦の途中の画面(供モン・位置・強化・教え・WAVE の結果)を石に"
+    },
+    {
+      "file": "42-refresh-h.jsx",
+      "role": "全画面の一新 H組の見た目(助手ライフ)。桃色の石の家: 部屋の作り・留守の石の窓・下の窓台・家の8部屋。印が入の端末だけ"
+    },
+    {
+      "file": "42-refresh-s.jsx",
+      "role": "全画面の一新 S組の見た目(設定のいちばん上・BGMアレンジ・タイトル画像/ホーム画面アレンジ)。42-refresh-stone の終わりで、ほかの決まりとまとめて head へ入れる"
+    },
+    {
+      "file": "42-refresh-stone.jsx",
+      "role": "全画面の一新の素材「円盤石」。石の面・金の縁・光る刻印、マスモン一覧の円盤・店の棚・難しさの絵、石の模様を描く所。42-refresh-skin とまとめて head へ1枚入れる"
+    },
+    {
+      "file": "43-rite-engine.jsx",
+      "role": "神殿の儀式の演出と魂格オーラの描く所(時刻から絵を描くだけ・JSX なし)。円盤石の再生は円盤が回る。保存に触らない"
+    },
+    {
+      "file": "43-rite-fx.jsx",
+      "role": "神殿の儀式の演出と魂格オーラの部品 RefreshSoulAura・RefreshDiscRite(押したら最後の形へ飛ぶ・音・動きを減らす設定)。保存に触らない"
     },
     {
       "file": "41-cloud-backup-ui.jsx",
@@ -396,6 +468,10 @@
       "role": "上がる値の演出(仲良し度・絆Lv・ブリーダーLv など。小=札・中=アイテムのカード・大=Lvアップ)。見た目だけ"
     },
     {
+      "file": "44-reward-fx.jsx",
+      "role": "もらう・達成した・買った瞬間の演出(円盤石の3段階: ふつう=石の札・うれしい=刻みが灯る・特別=割れて主役が立つ)。全画面の一新の印が入の時だけ。見た目だけ"
+    },
+    {
       "file": "45-quick-anywhere-float.jsx",
       "role": "裏クイック(どこでも回す)の小さな帯の置き場所。右下を第一に、画面のボタンにかからない隅を選ぶ。見た目だけ"
     },
@@ -406,6 +482,10 @@
     {
       "file": "51-screen-settings.jsx",
       "role": "画面: 設定(SETTINGS)。MonsterHeroGame から切り出した1画面目"
+    },
+    {
+      "file": "51-settings-stone.jsx",
+      "role": "設定まわりの新しい画面(印 homeRefreshOn が入の端末だけ): 設定のいちばん上・BGMアレンジ(場面の一覧と曲えらび)・絵を選ぶ画面"
     },
     {
       "file": "51-home-install-guide.jsx",
@@ -474,6 +554,10 @@
     {
       "file": "64-screen-masu-transcend-enhance.jsx",
       "role": "画面: 超越強化(MASU_TRANSCEND_ENHANCE)"
+    },
+    {
+      "file": "65-refresh-enhance.jsx",
+      "role": "全画面の一新 D組: 強化の画面の新しい形(祭壇に立つ本人・8項目を1画面・決めたらその場で光る)。計算と保存は 65-screen-masu-enhance.jsx のまま"
     },
     {
       "file": "65-screen-masu-enhance.jsx",
@@ -657,6 +741,10 @@
     {
       "file": "56-assistant-life-success.jsx",
       "role": "助手ライフからモンヒロサクセスへの入口(2026-11-14 社長): 部屋の「できること」と地図のモンヒロバトルにいる助手の札に「🌱 モンヒロサクセス(β)」。押すと MonheroSuccessScreen を開く(HOME の札と同じ渡し方・入れ物 AssistantLifeSuccessHost は 60-app に1つ)。公開の印 monheroSuccess が偽のあいだは何も出さない。何も保存しない"
+    },
+    {
+      "file": "56-assistant-life-poke.jsx",
+      "role": "助手の部屋で助手を押した時の反応(2026-12-22 社長「表情とひとこと」)。8人分の台詞(昼・夜・寝言・続けて押した時)、同じ文を続けない選び方、吹き出し。通信も保存もしない"
     },
     {
       "file": "56-assistant-life-roomview.jsx",
@@ -1056,6 +1144,10 @@
     {
       "file": "87-card-deck-edit.jsx",
       "role": "画面: MFバトルカードのデッキ編成(デッキの一覧・組む画面)・カード図鑑・ルールの画面。決まりは 82 の cardDeckProblems・cardDeckAddReason。保存は 84 の CardBattleScreen が入れる"
+    },
+    {
+      "file": "87-card-pack-stone.jsx",
+      "role": "画面: MFバトルカードのパックの売り場と、パックを開ける画面の新しい見た目(袋を切る・円盤石の紋・結果の一覧)。全画面の一新の印 homeRefreshOn() が入の端末だけ。抽選と保存は 60-app と 89-card-pack のまま"
     },
     {
       "file": "87-card-assistant-deck-view.jsx",
