@@ -72,6 +72,9 @@ const msxAirBack = (c, S, q, y, z, n = 3, sp = 1, tint = '') => { for (let i = 0
 
 // 技の振り付けは、子のなかまごとのファイル data/bout-moves/<なかま>.js に置き、試合を開いた時に、出る子の分だけ読む。名前が同じ技でも、なかまが違えば別に作れる
 const MSX_FX_FAMILY = Object.freeze({ Mocchi: 'mocchi', Mitarashi: 'mocchi', KenshiMocchi: 'kenshi', Suezo: 'suezo', Golem: 'golem', Tiger: 'tiger', Ham: 'ham', Pixie: 'pixie', Mia: 'pixie', Pandora: 'pandora', Monol: 'monol', Oboro: 'plant', Plant: 'plant', Zan: 'zan', Ark: 'ark', Iblis: 'ark', Floriel: 'ark', Snegurochka: 'undine', Undine: 'undine', Yaobikuni: 'undine', Yggdrasil: 'yggdrasil', MelWhip: 'yggdrasil', Ghost: 'ghost', Spooky: 'ghost', Illumine: 'illumine', Dreamy: 'illumine', Kyubi: 'kyubi', Orihime: 'kyubi', Eiki: 'eiki', Melody: 'melody', Kuromy: 'kuromy' });
+// まだ作り込みの終わっていないなかま。この子が1体でも出る試合は、画面は新しいまま、技だけ今の演出で見せる(下書きの絵を出さない)。全部の技がそろったら、ここから消す(消し忘れ・早すぎは bout-techs-check.js が止める)
+const MSX_FX_DRAFT_FAMS = Object.freeze(['melody', 'kuromy', 'kyubi', 'yggdrasil', 'ark', 'monol']);
+const msxFxTeamsReady = (teams) => (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true) || !['A', 'B'].some((sd) => ((teams && teams[sd] && teams[sd].members) || []).some((m) => m && (!MSX_FX_FAMILY[m.species] || MSX_FX_DRAFT_FAMS.includes(MSX_FX_FAMILY[m.species]))));
 const MSX_FX_MOVES = {}; // { なかま: { 技の名前: 振り付け } }
 const MSX_FX_MOVE_LOADS = {};
 // ---- 体の一部・持ち物として描いた絵を、その子の染めた色にそろえる(社長 12/23「染色したらどうなるの」→「それで」)----
@@ -91,7 +94,9 @@ const MSX_FX_WAIT = {};
 // 大技の長さを延ばす: 技の行の lead = 当たりの前(1200 まで)/ after = 当たりの後ろ(1600 まで)。ms・×1 の時の長さ。
 // 新しい演出が描いている間だけ効く(56-monhero-success-arena.jsx の msaFxOf・msaStepMs が足す)。延びるのは見せる時間だけで、試合の記録・点・ラウンドの数え方は変わらない(試合は先に計算が済んでいて、画面はそれを順に見せている)
 let msxFxLiveN = 0;
-const msxFxExtOf = (e, k, max) => { if (!e || !(msxFxLiveN > 0 || (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true))) return 0; let v = 0; for (const f in MSX_FX_MOVES) { const r = Object.prototype.hasOwnProperty.call(MSX_FX_MOVES[f], e.name) ? MSX_FX_MOVES[f][e.name] : null; if (r && r[k] > v) v = r[k]; } return Math.min(max, v); };
+// 後ろを全部延ばすのは、当たった時だけ。守られた時・よけられた時は、余韻の絵が出ないので空きになる。最後の一撃まで見せるのに要る分だけ足す(続けて当たる技が途中で縮まないように)
+const msxFxLastOf = (r) => { const m = r.m && r.m.length ? r.m[r.m.length - 1] : 0, T = r.time; if (!T || !m) return m; let i = 0; while (i < T.length - 2 && m >= T[i + 1][0]) i++; const [a, x] = T[i], [b, y] = T[i + 1]; return x + (m - a) * (y - x) / (b - a); };
+const msxFxExtOf = (e, k, max) => { if (!e || !(msxFxLiveN > 0 || (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true))) return 0; let v = 0; for (const f in MSX_FX_MOVES) { const r = Object.prototype.hasOwnProperty.call(MSX_FX_MOVES[f], e.name) ? MSX_FX_MOVES[f][e.name] : null; if (r && r[k] > 0) v = Math.max(v, k !== 'after' || (e.hit && !e.guarded) ? r[k] : Math.min(r[k], Math.max(0, msxFxLastOf(r) + 700 - (e.hit ? 1400 : 950)))); } return Math.min(max, v); };
 const msxFxLeadOf = (e) => msxFxExtOf(e, 'lead', 1200), msxFxAfterOf = (e) => msxFxExtOf(e, 'after', 1600);
 // 読めなくても試合は続ける(下書きの組み立てで描く)
 const msxFxLoadFile = (f) => { if (!MSX_FX_MOVE_LOADS[f]) MSX_FX_MOVE_LOADS[f] = new Promise((ok) => { const s = document.createElement('script'); s.src = `data/bout-moves/${f}.js`; s.onload = () => ok(true); s.onerror = () => { delete MSX_FX_MOVE_LOADS[f]; ok(false); }; document.head.appendChild(s); }); return MSX_FX_MOVE_LOADS[f]; };
