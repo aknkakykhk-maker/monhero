@@ -521,10 +521,13 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
         await wb.click(); await V.page.waitForTimeout(500);
         await V.page.evaluate(() => { if (window.__mhRandom) Math.random = window.__mhRandom; });
         check('⑨ 見守った掛け合いは言い合いではない(友情Lv が上がる掛け合い)', (await V.page.locator('[data-assistant-peer-kind="quarrel"]').count()) === 0);
+        // 新しい見た目の演出は3秒でひとりでに閉じる。掛け合いを送っている間に出て消えるので、送り始める前から見張る
+        await V.page.evaluate(() => { const w = window.__lvSeen = { fx: '', toast: 0 }; const look = () => { const e = document.querySelector('[data-growth-fx-sheet="level"]'); if (e && !w.fx) w.fx = (e.innerText || '').replace(/\s+/g, ' ').trim() || '(字なし)'; if (document.querySelector('[data-assistant-peer-toast="level"]')) w.toast++; }; look(); new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); });
         await finishTalk(V.page);
-        await V.page.locator('[data-growth-fx-sheet="level"]').waitFor({ timeout: 8000 }).catch(() => {});
-        check('⑨ 見守って友情Lv が上がると、Lv アップの演出が出る', (await V.page.locator('[data-growth-fx-sheet="level"]').count()) > 0);
-        check('⑨ 友情Lv のトーストは重ねて出さない', (await V.page.locator('[data-assistant-peer-toast="level"]').count()) === 0);
+        await V.page.waitForFunction(() => !!window.__lvSeen.fx, null, { timeout: 8000 }).catch(() => {});
+        const lvSeen = await V.page.evaluate(() => window.__lvSeen);
+        check('⑨ 見守って友情Lv が上がると、Lv アップの演出が出る', /友情/.test(lvSeen.fx) && /3/.test(lvSeen.fx), lvSeen.fx.slice(0, 60));
+        check('⑨ 友情Lv のトーストは重ねて出さない', lvSeen.toast === 0 && (await V.page.locator('[data-assistant-peer-toast="level"]').count()) === 0);
         if (SHOTS) await V.page.screenshot({ path: path.join(shotDir, 'life-11-level-fx.png') });
       } else check('⑨ 見守れる組がある', false);
       check('⑨ 演出のあいだもエラーが出ない', V.errors.length === 0, V.errors.slice(0, 2).join(' / '));
@@ -551,7 +554,9 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     // ⑥ 印が偽
     const F = await open({ w: 390, h: 844, life: false });
     await F.page.waitForTimeout(3000);
-    check('⑥ 印が偽なら顔も施設「🏡 助手ライフ」も出ない', (await F.page.locator('[data-assistant-life-home-face], [data-assistant-life-home-dot-face]').count()) === 0 && (await F.page.locator('[data-home-assistant-life]').count()) === 0);
+    // 新しい見た目の下のタブは5つとも決まった並びで残る(助手ライフは公開済み)。そこでも顔とバッジは出さない
+    const tabStays = await F.page.evaluate(() => typeof homeRefreshOn === 'function' && homeRefreshOn());
+    check(`⑥ 印が偽なら顔も${tabStays ? 'バッジ' : '施設「🏡 助手ライフ」'}も出ない`, (await F.page.locator('[data-assistant-life-home-face], [data-assistant-life-home-dot-face]').count()) === 0 && (await F.page.locator(tabStays ? '[data-assistant-life-home-faces]' : '[data-home-assistant-life]').count()) === 0);
     check('⑥ 印が偽なら様子を保存しない', (await ls(F.page, 'mh_assistant_life_v1')) === null);
     await F.page.close();
   } finally {
