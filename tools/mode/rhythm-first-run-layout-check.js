@@ -12,7 +12,7 @@
 // リスタートで直っていたのは、そのとき覚えた値を捨てていたからにすぎない。
 //
 // 【この検査のやり方】
-// 配信しているCSS(monster-hero/tailwind.css)をわざと落とし、
+// 配信しているCSS(monster-hero/tailwind.css)をわざと空にし、
 // スタイルが効かない状態のまま演奏を始めさせて、途中でスタイルを流し込む。
 // 実機で言えば「画面が組み上がるのが遅れている」状態そのもの
 // (2026-09-12に静的CSSへ切り替えたので、落とす相手がCDNからこのファイルへ変わった)。
@@ -56,7 +56,10 @@ html,body{height:100%;margin:0}
     // 配信しているCSSをわざと落として「まだ組み上がっていない」状態を作る。
     // ここを落とさないと、静的CSS(2026-09-12に切り替え)は最初の描画までに間に合うので
     // 崩れた場面そのものが作れず、この検査は何も確かめていないことになる
-    await page.route('**/tailwind.css*',r=>r.abort());
+    // 落とし方は「中身が空の CSS を返す」。通信の失敗(abort)にすると、本体を始めずに「読み込みに失敗しました」を出す
+    // 作りになった(2026-12-23 #10597)ので、演奏まで進めない。その案内の側は tools/boot/load-error-retry-browser-check.js が見張る
+    let emptyCss=0;
+    await page.route('**/tailwind.css*',r=>{emptyCss++;return r.fulfill({status:200,contentType:'text/css',body:''});});
     await page.addInitScript(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
       put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
       put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);
@@ -71,6 +74,9 @@ html,body{height:100%;margin:0}
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
     await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
+    // 空振りの見張り: Tailwind の CSS が本当に効いていないこと(ファイル名や読み方が変わると、ふつうの画面を測ってしまう)
+    const styled=await page.evaluate(()=>{const d=document.createElement('div');d.className='absolute hidden flex';document.body.appendChild(d);const v=getComputedStyle(d).position;d.remove();return v==='absolute';});
+    ok('外部の CSS(Tailwind)が効いていない状態を作れている',emptyCss>0&&!styled,`空で返した回数 ${emptyCss}・Tailwind のクラス ${styled?'効いている':'効いていない'}`);
     for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
     // 入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ

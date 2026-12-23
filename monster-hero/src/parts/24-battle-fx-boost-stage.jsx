@@ -126,7 +126,9 @@ const BattleFxBoostName = ({ text, place, foe = false }) => {
       const top = a.y - a.h / 2, y2 = party ? (b.y - b.h / 2 > a.y + a.h / 2 ? (a.y + a.h / 2 + b.y - b.h / 2) / 2 - h2 / 2 : top - h2 / 2) : top + 7 - h2 / 2;
       Object.assign(el.style, { visibility: '', left: `${x}px`, top: `${y2}px`, height: `${h2}px`, lineHeight: `${h2}px`, fontSize: `${p2}px`, padding: party ? `0 ${V.pad}px` : '0 8px' }); return;
     }
-    const y = Math.min(low - h + 2, bub && bub.y - bub.h / 2 > ring.y - ring.h / 2 ? bub.y - bub.h / 2 - h - 1 : Infinity);
+    // 敵の輪が低い画面(縦320・横)では、ダメージの数字が輪いっぱいに出る。低いぶんだけ、数字の下へ逃がす
+    const drop = Math.min(h, Math.max(0, Math.round((100 - ring.h) * 0.6)));
+    const y = Math.min(low - h + 2 + drop, bub && bub.y - bub.h / 2 > ring.y - ring.h / 2 ? bub.y - bub.h / 2 - h - 1 : Infinity);
     Object.assign(el.style, { visibility: '', left: `${ring.x}px`, top: `${y}px`, height: `${h}px`, lineHeight: `${h}px`, fontSize: `${px}px` });
   }, [text]);
   const V = foe ? { ...BATTLE_FX_BOOST_NAME, ground: 'rgba(58,16,82,.5)', edge: 'rgba(20,6,30,.96)' } : BATTLE_FX_BOOST_NAME;
