@@ -210,6 +210,7 @@
 | no-prod-supabase-1223 | シクミくん2 | claude/no-prod-supabase-1222 | 1ce57f55de1fb7d33e7845325cb7a50293a2e507 | 2026-12-23 06:44 | 2026-12-23 07:22 | 準備済み | [#10479](https://github.com/aknkakykhk-maker/monhero/pull/10479) | CI 全部成功(#10600 を取り込み済み)。検査から本番の Supabase へ通信を出さない。公開の部分は触らない |
 | red-rework-20261223 | シクミくん3 | claude/red-rework-20261223 | cd4f5a7d58b5c72c05b0d22d14cdbb4ae0dc04c9 | 2026-12-23 07:24 | 2026-12-23 09:57 | マージ済み | [#10612](https://github.com/aknkakykhk-maker/monhero/pull/10612) | ミハリ2の中身OK済み。CI 6件成功(cd4f5a7d)。main の取り込みだけなら見直し不要。検査の門を変えるので、まとめずに単独が望ましい【09:57 マージ係9: main に入ったのを確かめて片づけ】 |
 | casebook-through-1223 | ヨミカエシくん | claude/casebook-through-20261223 | 60230875bf8be6a79d28c9cc63be5c7e8eed95e5 | 2026-12-23 10:09 | 2026-12-23 10:09 | 準備済み | 未作成 | 見た結末を初めから通しで見る。写真のOKとミハリ待ち(--no-merge) |
+| asset-sync-manifest-20261223-ongaku | オンガクくん2(クロード・開発部) | claude/asset-sync-manifest-1223 | cf0e17c2aadf4c90944045cbbfc419a0d1c48976 | 2026-12-23 10:10 | 2026-12-23 10:10 | 準備済み | [#10619](https://github.com/aknkakykhk-maker/monhero/pull/10619) | #10476 の続き。asset-sync の一覧の読み先だけの直し。CI 全体と必須6件成功(実行51214557793)・ミハリ2 OK(cf0e17c2)・ゲーム本体と見た目は変わらない。大型アプデの列を待たせない所で(窓口)。受け手はマージ係9 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
