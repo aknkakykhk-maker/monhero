@@ -19,6 +19,7 @@ try { ({ chromium } = require('playwright')); } catch (e) {
   try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e2) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
 }
 const { CORE, loadDeps, depsFor } = require('./load');
+const beta4 = require('./beta4-copy'); const B4 = beta4.B4; // 印 monsucBeta4 が入(または MSX_B4=1)のときは、β4 で始めた育成と β4 の数で見る
 const { eventStorySeed, quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..', 'boot', 'quiet-boot-seed'));
 const SUC = require(CORE).create(depsFor(loadDeps()));
 let failed = 0;
@@ -28,13 +29,13 @@ const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); const b4 = beta4.body(file); if (b4 !== null) { res.end(b4); return; } fs.createReadStream(file).pipe(res);
   });
   server.listen(0, () => resolve(server));
 });
 // 途中の育成(芯の newRun に aidSkill3 を渡す)。e … みゅあのエール
 const runOf = (aid, e) => {
-  const s = SUC.newRun({ id: `axshot-${aid}`, species: 'Mocchi', aid, team: [], aidBondLv: 3, aidSkill3: true });
+  const s = SUC.newRun({ id: `axshot-${aid}`, species: 'Mocchi', aid, team: [], aidBondLv: 3, aidSkill3: true, ...(B4 ? { rankBeta4: true, assistFit: true, hpAssist3: true, uketsugu3: true } : {}) });
   s.turn = 8; s.ax3.e = e; s.hp = s.hpMax; s.stress = 20;
   return { v: 1, id: s.id, s, wear: { aid, c: '' }, scn: 'hero', nick: 'モッチ', colors: [], from: { base: 'Mocchi' }, items: [], used: 0, phase: 'main', out: null, log: [], startAt: Date.now() };
 };
@@ -128,16 +129,17 @@ const one = async (browser, port, aid, look = false, w = 390, h = 844) => {
   check(`${tag}: タップでとばせる`, !(await page.$(`[data-msx-ax-cut="${aid}"]`)));
   await click('[data-msx-act]'); await page.waitForTimeout(500);
   const tg = await page.evaluate(() => (document.querySelector('[data-msx-ax-res]') || {}).innerText || '');
-  check(`${tag}: 結果に倍率の札`, aid === 'mua' ? /×1\.5/.test(tg) : /×1\.95/.test(tg), tg);
+  check(`${tag}: 結果に倍率の札`, tg.includes(`×${SUC.ax3For(aid, B4).gain}`), tg); // β3 は みゅあ×1.5・きき×1.95 / β4 は みゅあ×1.6・きき×1.95
   await shot(page, `ax3-${tag}-04-result`);
   check(`${tag}: ページのエラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
   await ctx.close();
 };
 
+// 助手ごとの見た目が切の形は、β4 で始めた育成には無い(いつも入)。β4 のときは入の形だけを見る
 (async () => {
   const server = await serve(); const port = server.address().port;
   let browser; try { browser = await chromium.launch(); } catch (e) { browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); }
-  try { for (const aid of ['mua', 'kiki']) { await one(browser, port, aid); await one(browser, port, aid, true); await one(browser, port, aid, false, 320, 568); await one(browser, port, aid, true, 320, 568); } } finally { await browser.close(); server.close(); }
+  try { for (const aid of ['mua', 'kiki']) { if (!B4) { await one(browser, port, aid); await one(browser, port, aid, false, 320, 568); } await one(browser, port, aid, true); await one(browser, port, aid, true, 320, 568); } } finally { await browser.close(); server.close(); }
   console.log(failed ? `NG monsuc-ax3-browser-check: ${failed} 件` : 'OK monsuc-ax3-browser-check: すべて');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

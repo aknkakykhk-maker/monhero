@@ -6,6 +6,7 @@
 //   助手の見た目の試し(aidlook)を切った絵を使う。撮り直したら、ヘルプの src のファイル名を変える(キャッシュキーが付かないため)
 //   --preview <フォルダ> … ヘルプのページそのもの(印を一時的に真にして開く)も撮って、そのフォルダへ置く(確かめる用・リポジトリへは入れない)
 // 使い方: node tools/build.js のあと node tools/success/monsuc-b3-help-shoot.js [--preview <フォルダ>]
+//   MSX_B4=1 を付けると、印 monsucBeta4 を入れた写しで撮る(2026-12-23)。--preview の時は、ヘルプも印を入れた文で出る
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -17,13 +18,14 @@ const PREVIEW = pi > 0 ? path.resolve(process.argv[pi + 1] || '') : '';
 let chromium; let sharp;
 try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); }
 try { sharp = require('sharp'); } catch (e) { sharp = require(path.join(ROOT, 'tools', 'node_modules', 'sharp')); }
+const beta4 = require('./beta4-copy'); const B4 = beta4.B4; // MSX_B4=1 か、印 monsucBeta4 が入: 助手6人の絵を monsuc-b4-aids.jpg へ書く(前の3人の絵はさわらない)
 const { eventStorySeed, quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..', 'boot', 'quiet-boot-seed'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); const on = beta4.body(file); if (on !== null) { res.end(on); return; } fs.createReadStream(file).pipe(res);
   });
   server.listen(0, () => resolve(server));
 });
@@ -40,7 +42,7 @@ const SEED = () => {
 };
 // 撮った PNG を幅390の見た目のまま、2倍の細かさの JPEG にする
 const toJpeg = async (buf, name) => {
-  const out = path.join(OUT, `monsuc-b3-${name}.jpg`);
+  const out = path.join(OUT, `monsuc-${B4 ? 'b4' : 'b3'}-${name}.jpg`);
   await sharp(buf).jpeg({ quality: 80, mozjpeg: true }).toFile(out);
   console.log(`書いた: ${path.relative(ROOT, out)} (${Math.round(fs.statSync(out).size / 1024)}KB)`);
 };
@@ -92,7 +94,7 @@ const toJpeg = async (buf, name) => {
     await click('[data-msx-scenario-next]');
     for (let i = 0; i < 6 && !(await page.$('.v-faces')); i++) { await page.waitForTimeout(250); if (!(await click('.msx .v-ft button.go:not([disabled])'))) break; }
     const n = await page.$$eval('.v-faces button', (a) => a.length).catch(() => 0);
-    if (n !== 3) throw new Error(`助手の段に3人が並んでいない(${n}人)`);
+    if (n !== (B4 ? 6 : 3)) throw new Error(`助手の段に${B4 ? 6 : 3}人が並んでいない(${n}人)`);
     await page.evaluate(() => { const b = [...document.querySelectorAll('.v-faces button')].find((x) => x.querySelector('img') && x.querySelector('img').alt === 'みゅあ'); if (b) b.click(); });
     await page.waitForTimeout(900);
     // 段の見出しから顔の並びまで(札の「助手の効き」は作り直し中なので写さない)
@@ -103,7 +105,7 @@ const toJpeg = async (buf, name) => {
       // 確かめる用: ヘルプの一覧は読み込み時に決まるので、配信用JSの印をこの読み込みだけ真にする(ファイルは書き換えない)
       await require('../boot/lib/whole-game').useWholeGame(page); // 本体を切れ端でなく丸ごと読ませる(書き換えを効かせる)
       await page.route(/game-system\.compiled\.js/, async (r) => {
-        const body = fs.readFileSync(path.join(ROOT, 'monster-hero', 'game-system.compiled.js'), 'utf8').replace('monsucBeta3: false', 'monsucBeta3: true');
+        const body = fs.readFileSync(path.join(ROOT, 'monster-hero', 'game-system.compiled.js'), 'utf8').replace('monsucBeta3: false', 'monsucBeta3: true').replace(/monsucBeta4: ?(false|!1)/, B4 ? 'monsucBeta4: true' : '$&');
         await r.fulfill({ status: 200, contentType: 'text/javascript', body });
       });
       await toHome();
