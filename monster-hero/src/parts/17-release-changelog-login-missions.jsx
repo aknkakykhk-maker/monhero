@@ -133,6 +133,10 @@ const RHYTHM_LIGHT_RELEASE = false;
 const RHYTHM_SCENE_LIGHT_RELEASE = false;
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
+  // ★rhythmSingularity … 難易度 SINGULARITY(HELL と同じ譜面を、激しく動く視点で遊ぶ段・2026-12-22)。印の本体は data/rhythm-mode.js の RHYTHM_SINGULARITY_RELEASE(社長の合図まで偽)。
+  //   真にする前に docs/sql/rankings/RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql を流す(先に出すと、遊んだ記録が1行も残らない)。
+  //   ヘルプと更新履歴も同じ回で出す。設定の「月蝕（固定）」と「視点演出」は、出したあとも残す(2026-12-23 社長「傾きと固定の設定は残しとこう」)
+  get rhythmSingularity() { try { return RHYTHM_SINGULARITY_RELEASE === true; } catch (_) { return false; } },
   // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は 21-home-refresh-nav.jsx の HOME_REFRESH_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに読む)
   get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)

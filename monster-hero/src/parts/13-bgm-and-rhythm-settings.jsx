@@ -714,6 +714,11 @@ const RHYTHM_NOTE_SHAPE_CHOICES = Object.freeze([['STANDARD','標準'],['ROUND',
 const RHYTHM_LANE_STYLE_CHOICES = Object.freeze([
   ['ECLIPSE','月蝕'],['ECLIPSE_STILL','月蝕（固定）'],['CLASSIC','クラシック'],
 ]);
+// 「描画方式」の下に添える一言。SINGULARITY を選べる端末だけに出す(演奏と鑑賞の両方のオプションが読む)。
+// ★「月蝕（固定）」と「視点演出」は、SINGULARITY を公開したあとも選べるままにし、HELL までの難易度に効かせる
+//   (2026-12-23 社長「やっぱシンギュラリティ出ても傾きと固定の設定は残しとこう」「もうシンギュラリティがべつものになってるから」)。
+//   SINGULARITY の中だけは専用の視点が優先(30-rhythm-play.jsx の singular)。保存してある値は書き換えない
+const rhythmSingularityOptionNote = () => typeof rhythmSingularityOpen==='function'&&rhythmSingularityOpen()?'SINGULARITY では専用の見た目と動きになります':'';
 // 本オープン記念だけは公開の印が立つまで表示しない。ほかの設定を保存しても記念ステージの選択は残す。
 const RHYTHM_STAGE_THEME_CHOICES = Object.freeze([
   ['NONE','おまかせ'],['MOONLIGHT','月夜の聖堂'],['STARS','星渡りの夜'],['GRAND_OPEN','本オープン記念'],
@@ -973,6 +978,12 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   // ラッキーラッシュ(2026-09-25・アワーノーツのLUCK撃奏を見習ったもの)。操作は変えない見た目とおまけなので既定ON
   luckyRush:true,
 });
+// ===== 演奏の初めの設定(2026-12-23 社長「デフォルトはかえてね 演奏の」) =====
+// SINGULARITY の公開の印が入った版から、初めて演奏する人と「最初の設定に戻す」は「月蝕（固定）」・視点演出は切になる。印が切のあいだは今のまま。
+// ★上の DEFAULT_RHYTHM_SETTINGS は変えない。保存した設定に項目が無い人(描画方式ができる前に保存した人)を補う値なので、変えるとその人たちの道まで止まる。
+//   どの端末が「初めて」かは 25-storage.jsx の rhythmFirstLane が1度だけ決める。鑑賞の初めの値は変えない(rhythmViewFirstFromPlay)
+const RHYTHM_START_STILL = Object.freeze({...DEFAULT_RHYTHM_SETTINGS, laneStyle:'ECLIPSE_STILL', eclipseView:false});
+const rhythmStartSettings = () => typeof rhythmSingularityReleased==='function'&&rhythmSingularityReleased()?RHYTHM_START_STILL:DEFAULT_RHYTHM_SETTINGS;
 const rhythmFiniteInRange = (value,min,max,fallback) => {
   const number=Number(value); return Number.isFinite(number)&&number>=min&&number<=max?number:fallback;
 };
@@ -1078,6 +1089,8 @@ const RHYTHM_OPTION_CHOICE_HINTS = Object.freeze({
   tapLight:{AUTO:'演出量に合わせる',ALWAYS:'軽量モードでもこの光だけ出す'},
   monsterNoteEffect:{NORMAL:'画面全体が金色に光る',LIGHT:'全画面の光をやめる(既定)',OFF:'光と跳ねをふつうのノーツと同じに',NONE:'絵も出さない。1番軽い'},
 });
+// 描画方式の一言だけは、初めの値(rhythmStartSettings)が変わるのに合わせて「標準。」を付け替える
+const rhythmLaneStyleHint = id => (rhythmStartSettings()!==DEFAULT_RHYTHM_SETTINGS&&{ECLIPSE:'空中ノーツのある譜面で道が傾く',ECLIPSE_STILL:'標準。月蝕の立体感のまま道は傾かない'}[id])||RHYTHM_OPTION_CHOICE_HINTS.laneStyle[id];
 const RHYTHM_FX_HELP = Object.freeze({
   stageBlur:'ライブ背景に敷く曲のジャケットを、どれだけぼかすかです。既定は「おまかせ」（これまでどおり「強」）。\n「なし」はジャケットをくっきり出します。判定・スコアは変わりません。',
   stageBright:'ライブ背景の明るさです。既定は「おまかせ」（これまでどおり100%）。ノーツが背景に紛れて見づらいときは下げてください。',
@@ -1275,6 +1288,9 @@ const rhythmViewOptionsFromPlay = (play, flags = {}) => {
   if(typeof flags.combo==='boolean')out.comboDisplay=flags.combo;
   return normalizeRhythmViewOptions(out);
 };
+// 鑑賞の初めの値は今までどおり(2026-12-23 社長「デフォルトはかえてね 演奏の」)。「月蝕（固定）」から始まった端末(first が 'STILL')で、演奏の描画方式が
+// その初めの値のままなら、鑑賞には今までの初めの描画方式を入れる。ほかの物を選んだ人・前から遊んでいる人は、演奏の設定をそのまま写す
+const rhythmViewFirstFromPlay = (play, first) => first==='STILL'&&play&&play.laneStyle===RHYTHM_START_STILL.laneStyle?{...play,laneStyle:DEFAULT_RHYTHM_SETTINGS.laneStyle}:play;
 const emptyRhythmBestRecord = () => ({bestScore:0,maxCombo:0,played:false,clear:false,fullCombo:false,allExcellent:false,allMarvelous:false,judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,0]))});
 const normalizeRhythmBestRecord = value => {
   const source=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
@@ -1289,7 +1305,9 @@ const normalizeRhythmBestRecord = value => {
     judgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.judgments?.[id]??source[id])])),
     // 白いノーツ(CHAIN SLIDE)の判定の数(2026-12-10 に足した項目)。judgments と組で、自己ベストを出した演奏のもの。
     //   無い記録(それより前・白いノーツの無い譜面)は項目ごと無いまま(CLAUDE.md ⑦ 既存の値に項目を足す)
-    ...(source.nodeJudgments&&typeof source.nodeJudgments==='object'&&!Array.isArray(source.nodeJudgments)?{nodeJudgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.nodeJudgments[id])]))}:{}),};
+    ...(source.nodeJudgments&&typeof source.nodeJudgments==='object'&&!Array.isArray(source.nodeJudgments)?{nodeJudgments:Object.fromEntries(RHYTHM_JUDGMENT_IDS.map(id=>[id,count(source.nodeJudgments[id])]))}:{}),
+    // bestScore のうち、コンボボーナスの分(SINGULARITY だけ・2026-12-22 に足した項目)。ランクはこれを抜いた点で決める(rhythmBareScore)
+    ...(count(source.comboBonus)>0?{comboBonus:Math.min(count(source.comboBonus),count(source.bestScore))}:{}),};
 };
 // HELL の満点を 110万→105万にした(2026-10-12 社長の決定)。110万満点のころにデバッグで付いた HELL の自己ベストを、
 // 一度だけ 105/110 に縮める(新しい満点の上を超えないように。割合はそのまま)。5難易度の記録には触らない。
@@ -1382,6 +1400,7 @@ const mergeRhythmBestRecord = (current,result) => {
     bestScore:isNewRecord?score:previous.bestScore,
     judgments:isNewRecord?result?.judgments:previous.judgments,
     nodeJudgments:isNewRecord?result?.nodeJudgments:previous.nodeJudgments,
+    comboBonus:isNewRecord?result?.comboBonus:previous.comboBonus,
     maxCombo:Math.max(previous.maxCombo,Math.max(0,Math.floor(Number(result?.maxCombo)||0))),
     // 最後まで演奏したこと自体は played、ライフを残して終えたことが clear。
     // ★cleared を渡さない古い呼び出し(undefined)は、これまでどおりクリア扱いにする。
