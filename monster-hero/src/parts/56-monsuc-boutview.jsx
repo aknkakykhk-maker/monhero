@@ -140,7 +140,7 @@ function MsxBoutFoeRow({ row }) {
       <span className="h">相手<br/>の技</span>
       {[0, 1, 2, 3].map((d) => { const c = msxBoutTechAt(row, d); return (
         <button key={d} type="button" className={d === row.dist ? 'now' : ''} data-msa-dc-card={d} disabled={!c.t || !row.onOpen} onClick={() => { if (c.t && row.onOpen) row.onOpen(d); }}>
-          <span><b>{MSA_DC_DIST[d]}</b>{c.t ? <>{c.hit != null ? c.hit : '—'}%<MsxBoutDir side="B" d={d} t={c.t} v={c.hit}/></> : ''}</span>{c.t ? <MsaTechName name={c.t.name}/> : <span className="no">なし</span>}
+          {c.n > 1 ? <em>ほか{c.n - 1}</em> : null}<span><b>{MSA_DC_DIST[d]}</b>{c.t ? <>{c.hit != null ? c.hit : '—'}%<MsxBoutDir side="B" d={d} t={c.t} v={c.hit}/></> : ''}</span>{c.t ? <MsaTechName name={c.t.name}/> : <span className="no">なし</span>}
         </button>); })}
     </div>
   );
@@ -265,8 +265,8 @@ const MSX_BOUT_CSS = `
 .mbv-desk .no{font-size:12px;opacity:.8}
 .mbv-desk.done{filter:brightness(.55) saturate(.7);pointer-events:none}
 .mbv .msa-intro{background:linear-gradient(#2b1708d9,#2b170859 45%,#2b1708b3)}.mbv .msa-stage:has(.msa-intro) .msa-f,.mbv-main:has(.msa-intro) .mbv-say{opacity:0}.mbv .msa-intro .ttl{color:#ffe169;text-shadow:0 3px 0 #7a2506,0 0 4px #2b1708}
-.mbv-foe{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:5px;align-items:center}.mbv-foe .h{font-size:11px;line-height:1.2;color:#ffd9a0}
-.mbv-foe button{height:44px;padding:0 2px;border-radius:8px;background:#1a0f08d9;border:1.5px solid #c9963f55;color:#e6d3bb;font-size:12px;line-height:1.25;overflow:hidden}.mbv-foe button>span{display:block}.mbv-foe button b{margin-right:3px;color:#ffb27a}.mbv .mbv-foe .msa-tn{display:block;font-size:12px;line-height:1.1;overflow:hidden}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk){white-space:nowrap}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk) wbr{display:none}
+.mbv-foe{margin-top:7px;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:5px;align-items:center}.mbv-foe .h{font-size:11px;line-height:1.2;color:#ffd9a0}
+.mbv-foe button{height:44px;padding:0 2px;border-radius:8px;background:#1a0f08d9;border:1.5px solid #c9963f55;color:#e6d3bb;font-size:12px;line-height:1.25;position:relative}.mbv-foe em{position:absolute;right:-3px;top:-10px;height:16px;padding:0 5px;border-radius:5px;background:#ffe9b8;color:#4a2408;font-size:11px;font-style:normal;line-height:16px;letter-spacing:-.03em}.mbv-foe button:has(em){padding-top:5px}.mbv-foe button>span{display:block}.mbv-foe button b{margin-right:3px;color:#ffb27a}.mbv .mbv-foe .msa-tn{display:block;font-size:12px;line-height:1.1;overflow:hidden}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk){white-space:nowrap}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk) wbr{display:none}
 .mbv-foe button.now{background:linear-gradient(#8f2a18,#5a140c);border-color:#ff8a5c;color:#fff}.mbv-foe button.now b{color:#ffe169}.mbv-foe[data-msa-danger="3"] button.now{box-shadow:0 0 0 2px #ffe169}
 .mbv-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 6px;margin-top:16px}
 .mbv-desk .mbv-cards button{position:relative;height:62px;border:11px solid;border-image:${msxBoutKit('boardoff')} 40 fill/12px stretch;text-align:left;color:#f4eee2}

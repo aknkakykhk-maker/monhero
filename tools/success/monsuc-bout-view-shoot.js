@@ -16,6 +16,8 @@ const SIZES = { tate: [390, 844], w320: [320, 568], yoko: [844, 390], small: [56
 const SCENES = {
   pick: { state: 'rival', bg: 'stadium' }, sheet: { state: 'rival', bg: 'arena', click: '[data-msa-dc="manual"] .now:not([disabled])', after: 300 },
   dir: { state: 'summit', bg: 'arena', click: '.mbv-ops button:nth-child(2)', after: 9000 }, // 番が進んで、命中の ▲▼ が出た所
+  many: { state: 'many', bg: 'arena', click: '.mbv-ops button:nth-child(2)', after: 9000 }, // 自分も相手も、同じ間合いに技がいくつもある(ほか n・長い技名・▲▼ が一緒に出る)
+  manyfoe: { state: 'many', bg: 'arena', click: '[data-msa-foe] .now:not([disabled])', after: 300 },
   foe: { state: 'summit', bg: 'arena', click: '.mbv-ops button:nth-child(2),.msxm-row.r2 button', after: 1500 }, auto: { state: 'champ', bg: 'arena', ctl: 'auto', wait: 7000 },
   intro: { state: 'champ', bg: 'stadium', wait: 700, now: true }, win: { state: 'strong', bg: 'stadium', ctl: 'auto', skip: true }, lose: { state: 'weak', bg: 'arena', ctl: 'auto', skip: true },
   end: { state: 'rival', bg: 'arena', ctl: 'auto', skip: true },
@@ -33,10 +35,11 @@ const mount = ({ sc, old }) => {
   if (sc.state === 'rival') s.battle = { kind: 'cup', id: 'middle:4:spring:3', sys: 'spring', star: 3, rival: { name: 'こんこ' }, round: 0 };
   if (sc.state === 'champ') s.battle = { kind: 'cup', id: 'middle:4:str:2', sys: 'str', star: 2, rival: null, round: 0 };
   if (sc.state === 'summit') { s.turn = 44; s.special = true; s.battle = { kind: 'summit', round: 0 }; s.stats = { life: 812, pow: 906, wise: 433, hit: 780, eva: 598, tough: 841 }; }
+  let suc = SUC; if (sc.state === 'many') { s.techs = ASSISTANT_MASMON_TECHS.species.Mocchi.map((t) => t.id); s.battle = { kind: 'cup', id: 'middle:4:str:2', sys: 'str', star: 2, rival: null, round: 0 }; suc = { ...SUC, opponents: (q) => SUC.opponents(q).map((o) => ({ ...o, species: 'Golem', name: 'ゴウリキ', techs: 12 })) }; }
   if (sc.state === 'strong' || sc.state === 'weak') { s.battle = { kind: 'cup', id: 'middle:4:str:2', sys: 'str', star: 2, rival: null, round: 0 }; const k = sc.state === 'strong' ? 900 : 60; s.stats = { life: k, pow: k, wise: k, hit: k, eva: k, tough: k }; }
   localStorage.setItem('mh_monsuc_arena_ctl_run_v1', JSON.stringify({ id: s.id, ctl: sc.ctl || 'manual' })); localStorage.setItem('mh_monsuc_arena_bg_v1', sc.bg);
   const div = document.createElement('div'); div.id = 'bv-shoot'; document.body.appendChild(div); div.__root = ReactDOM.createRoot(div);
-  div.__root.render(React.createElement(MonsucCupShow, { suc: SUC, s, me: { name: sc.state === 'champ' ? 'けんしもちまる' : 'もちまる', colors: sc.state === 'champ' ? null : ['custom:210:70:85', 'custom:120:60:70', null] }, startAt: 'match', opp: { loy: 60, pop: 38 }, title: '春の大会', previewOut: { prize: 0, tickets: 0, rows: [] }, settle: () => ({}), onRematch() {}, onNext() {}, onClose() {} }));
+  div.__root.render(React.createElement(MonsucCupShow, { suc, s, me: { name: sc.state === 'champ' ? 'けんしもちまる' : 'もちまる', colors: sc.state === 'champ' ? null : ['custom:210:70:85', 'custom:120:60:70', null] }, startAt: 'match', opp: { loy: 60, pop: 38 }, title: '春の大会', previewOut: { prize: 0, tickets: 0, rows: [] }, settle: () => ({}), onRematch() {}, onNext() {}, onClose() {} }));
 };
 // 字のはみ出し・字の重なり(札の中)・小さい押す場所・読めない絵
 const measure = () => {
@@ -45,6 +48,7 @@ const measure = () => {
   R.querySelectorAll('img').forEach((im) => { if (im.complete && !im.naturalWidth) out.add(`読めない絵 ${im.getAttribute('src')}`); });
   const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
   const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }; // 折れた字は1行ずつ比べる
+  const tops = [...R.querySelectorAll('.mbv-foe em')].map((e) => e.getBoundingClientRect()); const say = R.querySelector('.mbv-say'); if (say && tops.some((r) => r.top < say.getBoundingClientRect().bottom)) out.add('「ほか」の札が実況に重なる');
   R.querySelectorAll('.mbv-desk button').forEach((b) => {
     const r = b.getBoundingClientRect(); if (!r.width) return; if (r.height < 38 || r.width < 38) out.add(`小さい押す場所「${t(b)}」 ${Math.round(r.width)}×${Math.round(r.height)}`);
     if (r.right > W + 1 || r.left < -1 || r.bottom > H + 1) out.add(`画面の外「${t(b)}」`);
