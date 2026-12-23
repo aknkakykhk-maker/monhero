@@ -194,6 +194,20 @@ const check = (name, ok, detail = '') => {
     await beginner.scrollIntoViewIfNeeded();
     check('初回クリア報酬に超越の実が出る', (await beginner.textContent()).includes('超越の実 ×1'));
 
+    // --- ⑤-2 札の「ランキング」も、その種族のランキングを開く(押しても何も起きない、を作らない) ---
+    const cardRanking = beginner.getByRole('button', { name: 'Beginnerのランキング' });
+    if (await cardRanking.count()) {
+      await cardRanking.dispatchEvent('click');
+      const opened = await page.locator('[data-species-rank-tabs]').waitFor({ timeout: 10000 }).then(() => true, () => false);
+      const tab = opened ? String(await page.locator('[data-species-rank-tabs] button.bg-cyan-600').textContent()).trim() : '';
+      check('札の「ランキング」を押すと、その種族のランキングが開く', opened && /種$/.test(tab) && tab !== '全種族', tab || '開かない');
+      if (opened) {
+        await page.getByRole('button', { name: '戻る' }).first().dispatchEvent('click');
+        await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
+        await beginner.scrollIntoViewIfNeeded();
+      }
+    }
+
     // --- ⑥ 種族チャレンジのランキング画面 ---
     await beginner.locator('[data-species-difficulty-record-link]').dispatchEvent('click');
     // 見出しは「種族チャレンジ」の下に小さく「ランキング」を添える形になった(2026-09-22)。見出しと種族のタブが出るのを待つ

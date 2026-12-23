@@ -86,6 +86,8 @@ const CLIMAX = 'ヒーローズファイナル';
         const bs = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ });
         for (let k = 0, n = await bs.count(); k < n; k++) {
           const b = bs.nth(k);
+          // ★お話自身の「スキップ」は押さない。上で「まだ出ていない」と見た直後にお話が出ると、ここで飛ばしてしまい「流れない」と落ちていた(2026-12-22)
+          if (await b.evaluate((el) => !!el.closest('[data-event-story]')).catch(() => true)) continue;
           if (await b.isVisible().catch(() => false)) { await b.dispatchEvent('click').catch(() => {}); break; }
         }
         await page.waitForTimeout(500);
