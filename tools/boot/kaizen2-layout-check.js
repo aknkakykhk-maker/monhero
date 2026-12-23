@@ -82,8 +82,9 @@ check('M5 マルチの部屋: 縦向きは下の欄を枠のすぐ下へ(mt-auto
 check('M5 マルチの部屋: 大きい札の名前は2行まで', /truncate whitespace-nowrap \$\{\[\.\.\.String\(m\.name/.test(multi) || multi.includes("'line-clamp-2 break-all text-[11px] landscape:text-sm') : 'truncate text-[10px]'}") || multi.includes("${tall ? 'line-clamp-2 break-all text-[11px] landscape:text-sm' : 'truncate text-[10px]'}"));
 check('M5 選曲の制限時間の札は狭い画面で詰める(「なし」が次の行へ落ちない)', multi.includes('max-[359px]:min-w-[44px] max-[359px]:px-1.5'));
 
-check('M6 結果に、その難易度の満点に対する出来(満点の◯%)を出す', /data-rhythm-result-achievement[^>]*>満点の\{Math\.min\(100,Math\.floor\(view\.score\/Number\(difficulty\.maxScore\)\*100\)\)\}%/.test(play));
-check('M6 ランクの決め方は変えない(rhythmRankForScore のまま)', play.includes('rank=rhythmRankForScore(view.score)'));
+check('M6 結果に、その難易度の満点に対する出来(満点の◯%)を出す', /data-rhythm-result-achievement[^>]*>満点の\{Math\.min\(100,Math\.floor\(bareScore\/Number\(difficulty\.maxScore\)\*100\)\)\}%/.test(play));
+// 2026-12-22: SINGULARITY のコンボボーナスは、ランクにも満点の%にも入れない(ほかの難易度では bareScore は点そのもの)
+check('M6 ランクの決め方は変えない(rhythmRankForScore のまま・コンボボーナスだけ抜く)', play.includes('bareScore=rhythmBareScore(view.score,result),rank=rhythmRankForScore(bareScore)'));
 
 const html = fs.readFileSync(path.join(ROOT, 'monster-hero/index.html'), 'utf8');
 // 2026-10-21: #3222 のマージで index.html のこの3行が消えていた(生成物と同じく main 側を採ったため)。消えたら止める

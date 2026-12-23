@@ -111,8 +111,37 @@ const PANDORA_DEVIL_IMG = "images/monsters/pandora-devil.PNG?v=5ce010729f00";
 // イベント「鍵の向こう側へ」のお話で、箱のすきまからのぞく影(2026-11-02。立ち絵から作った黒い影の絵)
 const PANDORA_SHADOW_IMG = "images/monsters/pandora-shadow.png?v=3883210975c5";
 const PANDORA_ANGEL_IMG = "images/monsters/pandora-angel.PNG?v=d3dedf0b3d90";
+// 分かれた姿の染色のマスク(2026-12-23)。部位の番号と色は体のマスクと同じで、全身が片側の衣装の部位になる
+const PANDORA_ANGEL_DYE_MASK = "images/monsters/pandora-angel-dye-mask.PNG?v=44d7669e42d8";
+const PANDORA_DEVIL_DYE_MASK = "images/monsters/pandora-devil-dye-mask.PNG?v=0ea01c782175";
 const SUEZO_IMG = "images/monsters/suezo.png?v=979846ef01a1";
 const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
+// 染色の大型アップデート(印 DYE_V2_OPEN・data/ally-monsters.js)のマスク。印が切のあいだは使わない(端末に読ませない)
+const DYE_V2_MASKS = Object.freeze({
+  Dreamy: "images/monsters/dye2/dreamy.PNG?v=5de86e0241a2",
+  Eiki: "images/monsters/dye2/eiki.PNG?v=1e72a3b76556",
+  Iblis: "images/monsters/dye2/iblis.PNG?v=b82113c40ae5",
+  Illumine: "images/monsters/dye2/illumine.PNG?v=00c354691f5c",
+  KenshiMocchi: "images/monsters/dye2/kenshi-mocchi.PNG?v=d3db76ca37c7",
+  Mia: "images/monsters/dye2/mia.PNG?v=20ddc7e5facb",
+  Mocchi: "images/monsters/dye2/mocchi.PNG?v=b2612e38dcb8",
+  Oboro: "images/monsters/dye2/oboro.PNG?v=0038b94e33a5",
+  Pandora: "images/monsters/dye2/pandora.PNG?v=b49b8476fcd7",
+  Pixie: "images/monsters/dye2/pixie.PNG?v=47b195a91197",
+  Snegurochka: "images/monsters/dye2/snegurochka.PNG?v=cbd378770a8b",
+  Suezo: "images/monsters/dye2/suezo.PNG?v=ceb2f0466b30",
+  Plant: "images/monsters/dye2/plant.PNG?v=46d1e9bef128",
+  Ark: "images/monsters/dye2/ark.PNG?v=bbeebc308d6b",
+  Mitarashi: "images/monsters/dye2/mitarashi.PNG?v=fb288934e9f3",
+  Yaobikuni: "images/monsters/dye2/yaobikuni.PNG?v=41386d949a0f",
+  Undine: "images/monsters/dye2/undine.PNG?v=24e570420f5a",
+  Tiger: "images/monsters/dye2/tiger.PNG?v=95dd4b82d099",
+  Ham: "images/monsters/dye2/ham.PNG?v=ad2d85512135",
+  Golem: "images/monsters/dye2/golem.PNG?v=1d059fd00848",
+  Zan: "images/monsters/dye2/zan.PNG?v=c65c8a0be803",
+  MelWhip: "images/monsters/dye2/mel-whip.PNG?v=cc60f56a7b73",
+  Yggdrasil: "images/monsters/dye2/yggdrasil.PNG?v=8652beb9bfc7",
+});
 const GOLEM_IMG = "images/monsters/golem.png?v=01ae04d1dd48";
 const GOLEM_DYE_MASK = "images/monsters/golem-dye-mask.PNG?v=b6b1cf1c4bf0";
 const MONOL_IMG = "images/monsters/monol.png?v=64e141b7fbb1";

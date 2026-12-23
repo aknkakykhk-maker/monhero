@@ -86,6 +86,9 @@ function coreFiles() {
   for (const m of index.matchAll(/(?:src|href)="([a-z0-9][a-z0-9_\/.-]*\.(?:js|css))\?v=([0-9A-Za-z._-]+)"/gi)) add(m[1], m[2]);
   const build = (index.match(/var GAME_BUILD = '([^']+)';/) || [])[1];
   add('game-system.compiled.js', build);
+  // SINGULARITY の視点(選んだ時にだけ読む)。index.html には出てこないので、ここで足す。版は読む側(song-files/build.js の mhSingularityVersion)と同じ、中身のハッシュ
+  const view = path.join(GAME_DIR, 'data', 'rhythm-singularity.js');
+  if (fs.existsSync(view)) add('data/rhythm-singularity.js', crypto.createHash('sha256').update(fs.readFileSync(view)).digest('hex').slice(0, 12));
   // 本体の切れ端(GAME_CHUNKS・tools/game-chunks.js)。[ファイル, 版, 大きさ](2026-12-11 r1211-031)
   const chunks = index.match(/^var GAME_CHUNKS = (.*);$/m);
   if (chunks) { try { for (const [rel, v] of JSON.parse(chunks[1])) add(rel, v); } catch (e) { /* 読めなければ載せない(SW は素通し) */ } }
@@ -96,22 +99,30 @@ function coreFiles() {
 const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '21-home-refresh-nav.jsx'), 'utf8'));
 // 新しい見た目だけで使う絵と音(置き場の名前で見分ける)。印を入れるまでは、絵も音も一覧に載せない(2026-12-23 ミハリ2の指摘)。
 // 音の頭文字: lf=助手ライフ / pk=カードのパック / rt=神殿の儀式と強化 / rw=もらう演出
-const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s)?\.mp3$)/;
+const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s(?:-[2-4])?)?\.mp3$)/;
 // ただし、常設の事件簿(79-casebook.jsx)は印に関係なく今のホームにも出る。その看板の絵は、印が切の間も載せる(外すと電波の無い所で看板の絵が出ない・ミハリ2の指摘)
 const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '79-casebook.jsx'), 'utf8').match(/images\/home-refresh\/[\w/-]+\.webp/g) || []);
 
-// homeRefresh … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
-function buildManifest({ homeRefresh = homeRefreshPublic() } = {}) {
+// 染色の大型アップデートの新しいマスク(images/monsters/dye2/)も、公開の印(DYE_V2_OPEN)を入れるまで載せない(2026-12-22 ミハリ2の指摘)
+const dyeV2Public = () => /^var DYE_V2_OPEN\s*=\s*true/m.test(fs.readFileSync(path.join(GAME_DIR, 'data', 'ally-monsters.js'), 'utf8'));
+
+// モンサクの新しい試合の会場の絵と、その技だけで使うパンドラのマスクも、公開の印(monsucBoutNew)を入れるまで載せない(2026-12-23 ミハリ5の指摘)
+const MONSUC_BOUT_ONLY_RE = /^images\/(?:success\/bout\/|monsters\/pandora-(?:angel|devil)-dye-mask\.PNG$)/;
+const monsucBoutPublic = () => /^\s*monsucBoutNew:\s*true\b/m.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
+
+// homeRefresh・dyeV2・monsucBout … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
+function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(), monsucBout = monsucBoutPublic() } = {}) {
   const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
-  const shown = r => homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r);
+  const shown = r => (homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r)) && (monsucBout || !MONSUC_BOUT_ONLY_RE.test(r));
   const audio = walk(path.join(GAME_DIR, 'audio')).filter(f => AUDIO_RE.test(f) && shown(rel(f)));
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),
     ...walk(path.join(GAME_DIR, 'data', 'images')),
   ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))) // 公開しない絵(画面に出さない全身画の原本)は載せない
-    .filter(f => shown(rel(f)));
+    .filter(f => shown(rel(f)))
+    .filter(f => dyeV2 || !rel(f).startsWith('images/monsters/dye2/'));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
     const r = rel(full);
@@ -173,7 +184,7 @@ function run({ check = false } = {}) {
   return { ok: true, changed, manifest };
 }
 
-module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE };
+module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE, MONSUC_BOUT_ONLY_RE };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');
