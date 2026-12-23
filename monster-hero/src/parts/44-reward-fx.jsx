@@ -264,7 +264,7 @@ ${RF_X} [data-champion-screen]{padding-inline:16px;padding-top:max(8px,env(safe-
 ${RF_X} [data-champion-screen]:has(.rwf-win) .mh-end-crown{display:none}
 ${RF_X} [data-champion-screen] .mh-end-title{position:relative;z-index:2;margin-top:4px;padding:3px 26px 5px;border:3px solid transparent;border-radius:12px;color:#2f1b02;font-size:26px;background:${rfStone('#e2b048', 20, 70)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f;text-shadow:0 1px 0 #fff6}
 ${RF_X} [data-champion-screen] .mh-end-score.mh-end-score{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px;padding:6px 16px}
-[data-champion-score-label]{flex:none;color:#f6e3c3;font-size:16px;font-weight:900}
+[data-champion-score-label]{order:-1;flex:none;color:#f6e3c3;font-size:16px;font-weight:900}
 ${RF_X} [data-champion-screen] .mh-end-score>div{flex:1;min-width:0;font-size:34px;line-height:1.25;text-align:right}
 /* マスモンの登録の案内: 桃色はハートと印だけ。箱は石の板 */
 ${RF_X} [data-champion-screen] [data-masu-register-call]{border:3px solid transparent!important;border-radius:14px;background:${rfStone('#3a5a4e', 60, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;margin-bottom:8px;animation:none!important}
