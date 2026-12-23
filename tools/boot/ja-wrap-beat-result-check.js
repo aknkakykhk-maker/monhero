@@ -13,6 +13,7 @@
 // リザルトは中の箱(data-rhythm-result-scroll)が動くので、箱を少しずつ下へ送りながら、見えている所を数える。
 // 上限は ja-wrap-beat-screen-check.js と同じ BEAT_SCREEN_WRAP_LIMIT・BEAT_SCREEN_CLIP_LIMIT、わざと切っている所も同じ CLIP_ALLOW
 'use strict';
+const { passTitle } = require('./pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { SCAN, CLIP, CLIP_ALLOW } = require('./ja-wrap-beat-screen-check.js');
@@ -68,7 +69,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), null, { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
       await page.waitForTimeout(1200); await closeAll();
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

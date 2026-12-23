@@ -11,6 +11,7 @@
 //   ③ 共通の種は、前からある告知の既読を消さない
 // 時計は開催中の時刻に合わせる(終わったあとの日に回しても同じに見える)。配信は自分で立て、Supabase へは出ない
 'use strict';
+const { passTitle } = require('./pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -42,7 +43,7 @@ const seenIds = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k
 const toHome = async (page) => {
   await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.locator('main.mh-home-scene').waitFor({ timeout: 60000 });
 };
 const open = async (browser, seeds) => {

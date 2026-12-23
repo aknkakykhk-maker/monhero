@@ -8,6 +8,7 @@
 //   曲えらびは、撮るブラウザの保存に、いつものベスト 780,000(MASTER クリア)と素の点 812,345 を全曲ぶん入れてから開く。
 // 保存データ(mh_*)は撮るブラウザの中だけ。ランキング・助手の通信は外へ出さない(空の返事・止める)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), http = require('http'), fs = require('fs'), { execFileSync } = require('child_process');
 const { openDungeon, screenIs, click, setRun, chooseSong, closeOverlays } = require('./rhythm-dungeon-wide-walk');
 const { SEED } = require('./rhythm-dungeon-wide-walk');
@@ -100,7 +101,7 @@ const serve = (variant) => new Promise((r) => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')); b?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
     await page.waitForTimeout(2200);
-    await page.evaluate(() => { document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await closeOverlays(page);
     await page.evaluate(() => document.querySelector('button[aria-label="モンヒロビート"]')?.click());

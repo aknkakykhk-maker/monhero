@@ -4,6 +4,7 @@
 //   ① メニューの「タイトルへ」→ 題の画面は曲なし(silence = 曲を止める)/ ② 題の画面から閉じる → ゲーム側の曲(開く前の曲か、戻った画面の曲)へ /
 //   ③ 開く前に曲が無かった時に閉じる → 事件簿の曲を鳴らしたままにしない / ④ 地図・エンドの一覧を開いて閉じても事件簿の曲が残らない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -29,7 +30,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       // 開く前の曲をそろえる(prevKey が null なら曲を止めてから開く)
       await page.evaluate((k) => { if (k) Audio_.playBGM(k); else Audio_.stopBGM(); }, prevKey);

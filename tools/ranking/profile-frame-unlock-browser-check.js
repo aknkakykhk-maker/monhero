@@ -8,6 +8,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ・低い人 … 鍵が付いて並ぶ。押すと条件と進み具合が出る。選んでも変わらない
 //   ・高い人 … 起動しただけで配られている。選べる
 // を確かめる。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 // HOME で自動で流れるお話は、検査の共通の種(quiet-boot-seed の eventStorySeed)で全部見たことにする。
 // 下の seed でお話の既読を手で書き写していたため、タクティクスの「4人のタイプ」が漏れ、その回想が
@@ -59,9 +60,8 @@ const openProfile = async (page) => {
     if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
   });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')
-    ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(3000);
   for (let i = 0; i < 8; i++) {
     const clicked = await page.evaluate(() => {

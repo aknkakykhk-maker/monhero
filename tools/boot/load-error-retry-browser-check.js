@@ -18,6 +18,7 @@
 //  ⑫ よその画像・フォント・CSS・枠(広告)が消されても、ふつうに始まる
 //     (ゲームの絵そのものが届かないときは、前から本体が「通信を確認して再試行しています」で待つ。この検査では見ない)
 //  ⑩ 本体が途中で止まったときも、99% のままにせず同じ画面を出す
+const { waitTitle } = require('./pass-boot');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -117,7 +118,7 @@ const recover = async (browser) => {
   await start.waitFor({ timeout: 90000 });
   check('③ 電波が戻って押すと、1回だけ開き直して「TAP TO START」が出る', s.navs() === 3, `開き直し ${s.navs() - 1} 回`);
   await start.dispatchEvent('pointerdown');
-  await s.page.waitForSelector('.mh-title-gate', { timeout: 30000 });
+  await waitTitle(s.page, { timeout: 30000 }); // 円盤石の扉の形では、扉が開いてゲームに入った所
   check('③ そのまま押すとタイトルへ進む', true);
   const kept = await s.page.evaluate((keys) => keys.map((k) => localStorage.getItem(k)), Object.keys(SAVED));
   check('③ 保存データは変わっていない', JSON.stringify(kept) === JSON.stringify(Object.values(SAVED)), JSON.stringify(kept));

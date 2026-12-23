@@ -2,6 +2,7 @@
 //   node tools/card/card-motion-video.js <出力.mp4>   iPhone 13(390×844)の大きさ。ffmpeg で mp4 にする
 // 撮るもの: 同じ名前の技(スエゾーのかみつき)・名前から決めた技(ガリの雷)・全体攻撃(ゴーレムの竜巻アタック)・よける・防ぐ・KO
 // ※起動の手順は card-motion-video.js と同じ(写して使う)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -48,7 +49,7 @@ const serve = () => new Promise((resolve) => {
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

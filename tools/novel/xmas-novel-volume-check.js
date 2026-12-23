@@ -5,6 +5,7 @@
 //    ゲーム全体の音量のキー(mh_bgm_volume・mh_se_volume)は書き換えない。閉じると倍率が外れる。開き直すと前の値が戻る。壊れた保存値は既定へ
 // ③ 別枠: ゲーム全体の音量が小さくても、事件簿の 100 で音の出口がゲームの 100 と同じ大きさ。ゲーム側 0 なら鳴らさない。閉じたら元へ
 //    (音そのものの大きさは Tone.js を読めるときだけ。読めない環境では倍率の受け渡しまでを見る)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 require('../repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -82,7 +83,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     const ls = (k) => page.evaluate((key) => localStorage.getItem(key), k);
     const nvol = () => page.evaluate(() => (typeof Audio_ !== 'undefined' && Audio_.novelVolume ? Audio_.novelVolume() : 'なし'));
@@ -199,7 +200,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.evaluate(() => localStorage.setItem('mh_xmas_novel_volume_v1', '{"bgm":"abc","se":-20'));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     await open(); await page.locator('[data-xmas-novel-title]').waitFor({ timeout: 10000 }); await page.waitForTimeout(600);
     check('② 保存値が壊れていても開けて、既定(1倍)になる', JSON.stringify(await nvol()) === JSON.stringify({ bgm: 1, se: 1, amb: 1, clock: 1 }), await nvol());

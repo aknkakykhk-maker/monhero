@@ -12,6 +12,7 @@
 //   ① 作戦の指示(ガリ): 使うと選ぶ窓が出て、捨て札の緊急回避を選ぶと手札に入る
 //   ② 死神の力(ジョーカー): 使うと、相手(コンピューター)が手札を見せて、相手の手札3枚が選ぶ窓に並ぶ。選ぶと相手が捨てる
 //   ③ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -65,7 +66,7 @@ const openBattle = async (browser, cfg, errors) => {
   await page.addInitScript(sceneScript, cfg);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

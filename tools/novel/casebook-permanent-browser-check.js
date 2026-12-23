@@ -8,6 +8,7 @@
 //   ・終わったあとは全国ランキングへ送らない・順位は見られる / 特別編は回想から開けて、しおりが残る
 // run-checks-timeout: 420
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
 const seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
@@ -51,7 +52,7 @@ async function one(browser, tk, pk, [W, H]) {
   try {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.locator('.mh-home-player').waitFor({ timeout: 30000 });
     for (let i = 0; i < 8; i++) { const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (!(await b.count()) || !(await b.isVisible().catch(() => false))) break; await b.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(300); }
     await page.waitForTimeout(700); await shot('home');
@@ -124,7 +125,7 @@ async function raidReward(browser) {
   await page.addInitScript(() => { window.__mhSupabaseStubbed = true; if (localStorage.getItem('__seeded')) return; localStorage.setItem('__seeded', '1'); const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣');
     for (const k of ['mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_masu_migrated', 'mh_inherited_unique_level_compensation_v1', 'mh_first_battle_done_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true); put('mh_inherited_unique_level_compensation_pending_v1', false); });
   for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
-  const visit = async () => { await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 }); await page.locator('.mh-home-player').waitFor({ timeout: 30000 }); await page.waitForTimeout(6000); return page.evaluate(() => (JSON.parse(localStorage.getItem('mh_gifts') || '[]') || []).filter((g) => g && g.source === 'raidXmas').map((g) => g.id).sort()); };
+  const visit = async () => { await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await passTitle(page, { timeout: 30000 }); await page.locator('.mh-home-player').waitFor({ timeout: 30000 }); await page.waitForTimeout(6000); return page.evaluate(() => (JSON.parse(localStorage.getItem('mh_gifts') || '[]') || []).filter((g) => g && g.source === 'raidXmas').map((g) => g.id).sort()); };
   try {
     const a = await visit(), b = await visit();
     check('レイドの取り忘れた報酬が、終わったあとに HOME で届く(参加・討伐・順位)', a.length >= 4 && new Set(a).size === a.length, a.join(' '));

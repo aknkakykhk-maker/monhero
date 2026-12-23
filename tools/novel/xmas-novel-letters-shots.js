@@ -6,6 +6,7 @@
 //         node tools/novel/xmas-novel-letters-shots.js <出力ディレクトリ> --only GH-0  行の番号・場面にその語を含む物だけ
 //         node tools/novel/xmas-novel-letters-shots.js <出力ディレクトリ> --vp port   1つの向きだけ(port / land / low)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -64,7 +65,7 @@ const openAt = async (page, r, v) => {
   const seed = { cur: { scene: r.scene, idx: r.idx, flags: { f_A1: r.side }, clues: [], ans: {}, panel: {} }, endings, endAt: Object.fromEntries(endings.map((e) => [e, '2026-12-03T12:15:00.000Z'])) };
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html?seed=${encodeURIComponent(JSON.stringify(seed))}`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   // 端末の上下の余白(切り欠き・ホームバー)の代わり: env(safe-area-inset-*) と同じだけ帯と文の枠を寄せる
   if (v.safe.top || v.safe.bottom) {

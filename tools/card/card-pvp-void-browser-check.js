@@ -13,6 +13,7 @@
 //   ④ ビートP・強さの点数・マルチの履歴・見返し・ミッションが、どれも増えも減りもしない(端末の保存が変わらない・点数へ何も送らない)
 //   ⑤ 古い版の相手(void を知らない): はねた側には窓が出て、窓のあいだは場が動かない・入口へ戻れる・罰は付かない
 //   ⑥ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -115,7 +116,7 @@ const cardMission = (raw) => { let n = 0; const walk = (v) => { if (!v || typeof
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i++) {
         const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();

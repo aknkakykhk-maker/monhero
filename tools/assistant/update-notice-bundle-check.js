@@ -7,6 +7,7 @@
 // プレイボット(tools/playbot)の道具を借りる。ランキングへは送らない(fake-supabase)。
 //
 //   node tools/assistant/update-notice-bundle-check.js
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -41,7 +42,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
   try {
     await prepareLegacy(s);
     await s.boot({ toHome: false });
-    await s.tapLabel(/トップ画面へ進む/, 2200);
+    await passTitle(s.page); await s.wait(2200);
     const shown = await untilBundle();
     check('未読が2件以上のとき、見出しの一覧が1枚だけ出る', shown);
     if (!shown) throw new Error('まとめが出なかった');
@@ -88,7 +89,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     }
     // 開き直すと、同じお知らせは出ない
     await s.boot({ toHome: false });
-    await s.tapLabel(/トップ画面へ進む/, 2200);
+    await passTitle(s.page); await s.wait(2200);
     for (let i = 0; i < 12; i++) { await s.dismissOverlays(1); await s.wait(200); }
     check('開き直しても、既読のお知らせは出ない', !(await bundle()));
   } catch (e) {

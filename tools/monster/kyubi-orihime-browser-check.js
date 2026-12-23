@@ -7,6 +7,7 @@
 // 下書きのあいだはデバッグの「試す用の写し」で、2026-10-27 の正式公開からは持っている子として実際に戦わせて、
 // 九尾幻灯・煉獄・星合の刻・霊魂が出て、実行時エラーが出ないことを見る。
 // 進め方(難易度→勇者モン→配置→アシスト→バトル)は tools/mode/tactics-ex-skills-browser-check.js から借りた。
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const { pickProParty } = require('../battle/lib/pro-party-pick');
@@ -78,7 +79,7 @@ const check = (name, ok, detail = '') => {
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     };
     await boot();

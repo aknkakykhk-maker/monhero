@@ -8,6 +8,7 @@
 // 撮る物: --out へ 着弾の止め絵(左=今 main・右=直し)を大きさごとに1枚(battle-<幅>x<高>-compare.webp・dex-<幅>x<高>-compare.webp)
 // フロリエルは公開の印(FLORIEL_OPEN)が切なので、撮るブラウザに配る data/ally-monsters.js だけ印を入にする(ゲームのファイルは変えない)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), http = require('http'), fs = require('fs');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -213,7 +214,7 @@ const sharp = require(path.join(__dirname, '..', 'node_modules', 'sharp'));
     const tapText = (re) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll('button')].find((x) => r.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) { b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); } return !!b; }, re.source);
     const closeOverlays = async () => { for (let i = 0; i < 12; i++) { const c = await tapText(/^(確認|受け取る|閉じる|OK|あとで読む|スキップ|とじる)$/); if (!c) break; await page.waitForTimeout(350); } };
     await tapText(/TAP TO START/); await page.waitForTimeout(2200);
-    await page.evaluate(() => { document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200); await closeOverlays();
     for (const re of [/M\/B管理/, /図鑑/]) { await tapText(re); await page.waitForTimeout(1200); await closeOverlays(); }
     const opened = await page.evaluate(() => { const el = [...document.querySelectorAll('button')].find((b) => /フロリエル/.test(b.innerText || b.getAttribute('aria-label') || '')); if (el) el.click(); return !!el; });

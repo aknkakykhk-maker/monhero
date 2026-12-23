@@ -21,8 +21,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => r(s)); });
-// 公開の印(全員に新しい見た目を出す)。入っている版でも⑦の「切の画面」を見られるように、切で開く時だけ、配るファイルの中の印を切に書き換える
-const RELEASE_ON = /const HOME_REFRESH_PUBLIC_RELEASE = true/, RELEASED = RELEASE_ON.test(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8'));
+const { closeHomeRefresh, RELEASED } = require('../boot/refresh-closed-route'); // 公開の印が入った版でも、⑦の「切の画面」を見るための読み替え
 const N = (no, rarity = 'normal', slot = 'tech', point = 0) => ({ no, rarity, slot, fresh: point === 0, point });
 const PACKS = [[N('001'), N('013'), N('F115'), N('025', 'normal', 'tech', 10), N('C-003S', 'kira', 'mon')], [N('002'), N('013'), N('C-001V', 'alt', 'mon')]];
 
@@ -35,12 +34,11 @@ const PACKS = [[N('001'), N('013'), N('F115'), N('025', 'normal', 'tech', 10), N
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
       await ctx.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await ctx.addInitScript(([rf, f]) => { if (rf) localStorage.setItem('mh_home_refresh_preview_proto', '1'); if (f) localStorage.setItem('mh_card_pack_fx_v1', f); }, [refresh, fx]);
-      let rewritten = 0;
-      if (closed && RELEASED) await ctx.route(/\/monster-hero\/(game\/17-release|game-system\.compiled)[^/]*\.js/, async (r) => { const res = await r.fetch(); const body = await res.text(); if (RELEASE_ON.test(body)) rewritten += 1; await r.fulfill({ response: res, body: body.replace(RELEASE_ON, 'const HOME_REFRESH_PUBLIC_RELEASE = false') }); });
+      const off = closed ? await closeHomeRefresh(ctx) : null;
       const page = await ctx.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => typeof CardPackOpen === 'function' && typeof ReactDOM !== 'undefined', null, { timeout: 90000 });
-      if (closed && RELEASED && !rewritten) throw new Error('公開の印を切に書き換えられなかった(印の書き方か、配るファイルの名前が変わった)');
+      if (off) off.confirm();
       const mount = (what, packs) => page.evaluate(([what, packs]) => {
         const old = document.getElementById('__pk'); if (old) old.remove(); const d = document.createElement('div'); d.id = '__pk';
         d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#0f172a;color:#fff'; document.body.appendChild(d); const e = React.createElement;
