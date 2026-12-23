@@ -910,6 +910,7 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
 // 絵はキャッシュキー(?v=)を除いて比べる。戦いの盤面・小さい枠の絵(monster-battle/・monster-thumbs/)は変身後の絵から作っているので、変身後のマスク('*')
 // 書いていない種族は EXACT_DYE_MASKS(種族に1つ)
 const EXACT_DYE_MASKS_BY_ART = Object.freeze({
+  Pandora: Object.freeze([[PANDORA_ANGEL_IMG, DYE_V2_ON ? PANDORA_ANGEL_DYE_V2_MASK : PANDORA_ANGEL_DYE_MASK], [PANDORA_DEVIL_IMG, DYE_V2_ON ? PANDORA_DEVIL_DYE_V2_MASK : PANDORA_DEVIL_DYE_MASK], ['*', EXACT_DYE_MASKS.Pandora]]), // 技の中で分かれた2人
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([[FLORIEL_BASE_IMG, FLORIEL_BASE_DYE_MASK], ['*', FLORIEL_DYE_MASK]]) } : {}),
 });
 const exactDyeMaskUrlFor = (baseId, imgUrl) => {
