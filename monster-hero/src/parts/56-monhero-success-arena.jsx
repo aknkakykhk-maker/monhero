@@ -1939,7 +1939,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     const tags = lvUp > 0 ? [...tags0, { t: `ガッツ +${lvUp}(回復)`, cls: 'up', delay: 0 }] : tags0; // 自動回復の分
     const tagEls = tags.map((t, j) => <span key={`${pos}-${j}`} className={`msa-gt ${t.cls}`} data-msa-gtag={t.t} style={{ animationDelay: `${t.delay}ms` }}>{t.t}</span>);
     const gMax = typeof window !== 'undefined' && window.ASSISTANT_MASMON_BATTLE && window.ASSISTANT_MASMON_BATTLE.GUTS_MAX ? window.ASSISTANT_MASMON_BATTLE.GUTS_MAX : 99;
-    if (bout) return <MsxBoutHud key={sd} side={sd} member={m} hp={hpOf(sd)} maxHp={maxHpOf(sd)} guts={gutsOf(sd)} gutsMax={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce} tags={tagEls} low={e.ev === 'tech'}/>;
+    if (bout) return <MsxBoutHud key={sd} side={sd} member={m} hp={hpOf(sd)} maxHp={maxHpOf(sd)} guts={gutsOf(sd)} gutsMax={gMax} delay={foe ? hitMs : 0} sf={sf} reduce={reduce} tags={tagEls} low={e.ev === 'tech' ? (e.side === sd ? 'own' : 'foe') : ''}/>;
     return (
       <div key={sd} className={`msa-hud ${sd}`} data-msa-hud={sd}>
         <div className="nm">{m ? m.name : ''}</div>

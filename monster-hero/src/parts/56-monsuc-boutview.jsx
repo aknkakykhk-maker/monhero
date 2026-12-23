@@ -95,9 +95,9 @@ function MsxBoutScene({ venue, still = false, zoom = 1 }) {
 const MSX_BOUT_GROUND = 0.8; // 足もとの高さ(場の高さに対する割合)。CSS の --msa-gb(下からの割合)と対
 
 // 上の帯(顔・名前・ライフ・ガッツ)。数字の減り方は今までの MsaGauge のまま
-function MsxBoutHud({ side, member, hp, maxHp, guts, gutsMax, delay, sf, reduce, tags, low }) {
+function MsxBoutHud({ side, member, hp, maxHp, guts, gutsMax, delay, sf, reduce, tags, low = '' }) { // low … 技の番('own' = 技を出した側 / 'foe' = 受けた側)
   return (
-    <div className={`mbv-hud ${side}${low ? ' low' : ''}`} data-msa-hud={side}>
+    <div className={`mbv-hud ${side}${low ? ` low ${low}` : ''}`} data-msa-hud={side}>
       <div className="fc">{member && typeof MsxMonFace === 'function' ? <MsxMonFace species={member.species} colors={member.colors}/> : null}</div>
       <div className="nm" data-msa-tn="">{member ? member.name : ''}</div>
       <MsaGauge kind="hp" value={hp} max={maxHp} delay={delay} sf={sf} reduce={reduce}/>
@@ -289,9 +289,9 @@ const MSX_BOUT_CSS = `
 .msa-sh.wood .msa-sh-use{border:11px solid;border-image:${msxBoutKit('board')} 40 fill/12px stretch;border-radius:0;background:none;box-shadow:none;color:#4a2408;padding:0}.msa-sh.wood .msa-sh-use:disabled{opacity:1;border-image-source:${msxBoutKit('boardoff')};color:#f4eee2}.msa-sh.wood .msa-sh-use :is(small,.msa-tn,.msa-tg,.msa-tg-i,.msa-tg-i b){color:inherit}.msa-sh.wood .msa-tg-i{background:#0002}
 @media (max-width:359.98px),(max-height:350px){.mbv .mbv-foe .msa-tn{letter-spacing:-.08em;line-height:1}.mbv-foe button{padding:0 1px;line-height:1.15}.mbv-foe button:has(em){padding-top:4px}}
 @media (max-width:359.98px){.mbv-cards .s .ht>i:first-child{display:none}.mbv-hud .nm{font-size:13px;padding:0 3px 0 6px}.mbv-hud.B .nm{padding:0 6px 0 3px}.mbv-desk .mbv-tools{gap:3px}.mbv-desk .mbv-tools button:is(.w2,.sw){flex-grow:1.4}.mbv-hud{padding-left:34px}.mbv-hud.B{padding-right:34px}.mbv-hud .fc{width:42px;height:42px;top:9px}.mbv-cards .s{font-size:11px;gap:2px;letter-spacing:-.06em}.mbv-cards .s .ht b{font-size:15px}.mbv-desk .mbv-tools button{font-size:12px;border-width:6px}.mbv-desk .mbv-ops button{font-size:14px;border-width:7px}.mbv-desk .mbv-ops button.lg{font-size:12px}}
-.mbv .msa-stage.big .msa-dmg{top:22%}
+.mbv .msa-stage.big .msa-dmg{margin-top:-16px}
 /* 場の低い縦: 技の番は、間合いの石を消し(間合いは相手の札の赤い枠でも分かる)、増減の札は受けた側だけ1列で出し(使ったガッツは技名の札にある)、ダメージの数字をよける */
-@media (orientation:portrait) and (max-height:620px){.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-hud.low .msa-gtags{flex-wrap:nowrap;white-space:nowrap;margin-top:62px}.mbv .msa-stage:has(.mbv-plate.A) .mbv-hud.A .msa-gtags,.mbv .msa-stage:has(.mbv-plate.B) .mbv-hud.B .msa-gtags{display:none}.mbv .msa-stage.big .msa-dmg{top:27%}.mbv .msa-dmg.t4{font-size:44px}.mbv-desk .mbv-cards button{height:54px;border-width:8px}.mbv-desk .mbv-ops button{height:46px}.mbv-cards{gap:13px 6px}.mbv-foe button{height:40px}}
+@media (orientation:portrait) and (max-height:620px){.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-hud.low .msa-gtags{flex-wrap:nowrap;white-space:nowrap;margin-top:62px}.mbv-hud.low.own .msa-gtags,.mbv .msa-dmg i[data-msa-gd]{display:none}.mbv .msa-stage.big .msa-dmg{top:24%;margin-top:4px}.mbv .msa-dmg.t4{font-size:44px}.mbv-desk .mbv-cards button{height:54px;border-width:8px}.mbv-desk .mbv-ops button{height:46px}.mbv-cards{gap:13px 6px}.mbv-foe button{height:40px}}
 @media (orientation:landscape) and (max-height:560px){
 .mbv .msa-end{padding-top:62px}.mbv .msa-end b{font-size:48px}.mbv .msa-end .msa-endgo{bottom:46px}.mbv{flex-direction:row}.mbv-main{flex:1 1 0;min-height:0}.mbv-desk{flex:0 0 clamp(270px,40.5vw,400px);display:flex;flex-direction:column;justify-content:space-evenly;padding:6px calc(8px + env(safe-area-inset-right,0px)) 6px 8px;overflow:hidden auto}
 .mbv-foe .h{display:none}.mbv-foe{grid-template-columns:repeat(4,minmax(0,1fr))}.mbv-bar{display:contents}.mbv-ops,.mbv-tools{margin-top:0}.mbv-cards{margin-top:18px}.mbv-say{font-size:13px;bottom:5px}.mbv-hud.A{left:calc(8px + env(safe-area-inset-left,0px))}
