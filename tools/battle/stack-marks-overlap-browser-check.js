@@ -58,7 +58,10 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     //   2026-10-27 の #3868 からデータの JS も Service Worker が返すようになり、書き換えが効かず WAVE1 の敵が1手で倒れて落ちていた
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript((on) => { window.__CLEAR = on; }, process.env.CLEAR === '1');
     await page.addInitScript(() => {
+      // CLEAR=1: 全画面の一新の印を入れた端末(新しいタクティクスの画面)で同じ事を確かめる。公開の印が入った後は、付けなくても新しい画面になる
+      if (window.__CLEAR) localStorage.setItem('mh_home_refresh_preview_proto', '1');
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
       localStorage.setItem('mh_breeder_icon', JSON.stringify('🐣'));
       localStorage.setItem('mh_onboarded', JSON.stringify(true));
@@ -236,7 +239,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         await page.waitForTimeout(400);
       }
     };
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\/20/); return m ? Number(m[1]) : null; };
+    const turnNo = async () => { const m = (await text()).match(/(?:TURN|ターン) ?(\d+)\/20/); return m ? Number(m[1]) : null; };
     const playAttackTurn = async (attack = true) => {
       const before = await turnNo();
       const s = await heroSlot();
@@ -321,8 +324,11 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       const box = document.querySelector(`button[data-slot-index="${slot}"]`);
       if (!box) return { marks: 0, hits: ['枠が無い'] };
       // ★2026-10-29: タクティクス/レイドでは溜まる物もEXの効果の札(data-ex-effect・ExEffectChips)にまとめた。どちらの形でも同じように測る
-      const marks = [...box.querySelectorAll('[data-stack-mark], [data-ex-effect]:not([data-ex-effect-hidden]), [data-ex-effect-more]')];
-      const wrap = box.querySelector('[data-stack-marks]') || box.querySelector('[data-ex-effect-chips]');
+      // ★新しいタクティクスの画面(71-tactics-clear.jsx)は、同じ効果を色と形の印(.tc-fxp)で出す。古い札は隠してあるので、出ているほうを測る
+      const clear = box.querySelector('[data-tactics-clear-fx]');
+      const marks = [...(clear ? clear.querySelectorAll('.tc-fxp') : box.querySelectorAll('[data-stack-mark], [data-ex-effect]:not([data-ex-effect-hidden]), [data-ex-effect-more]'))];
+      const wrap = clear || box.querySelector('[data-stack-marks]') || box.querySelector('[data-ex-effect-chips]');
+      const nameOf = (m) => m.getAttribute('data-stack-mark') || m.getAttribute('data-ex-effect') || `印「${m.textContent.trim()}」`;
       const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.opacity !== '0'; };
       const others = [...box.querySelectorAll('*')].filter((el) => el.children.length === 0 && (el.textContent || '').trim()
         && !(wrap && wrap.contains(el)) && !el.closest('[aria-hidden="true"], [data-decoration]') && vis(el));
@@ -331,11 +337,17 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       const br = box.getBoundingClientRect();
       marks.forEach((m) => {
         const r = m.getBoundingClientRect();
-        if (r.left < br.left - 0.5 || r.right > br.right + 0.5 || r.top < br.top - 0.5 || r.bottom > br.bottom + 0.5) hits.push(`${m.getAttribute('data-stack-mark') || m.getAttribute('data-ex-effect')}が枠の外`);
-        others.forEach((o) => { if (hit(r, o.getBoundingClientRect())) hits.push(`${m.getAttribute('data-stack-mark') || m.getAttribute('data-ex-effect')}×「${o.textContent.trim().slice(0, 12)}」`); });
+        if (r.left < br.left - 0.5 || r.right > br.right + 0.5 || r.top < br.top - 0.5 || r.bottom > br.bottom + 0.5) hits.push(`${nameOf(m)}が枠の外`);
+        others.forEach((o) => { if (hit(r, o.getBoundingClientRect())) hits.push(`${nameOf(m)}×「${o.textContent.trim().slice(0, 12)}」`); });
       });
       for (let a = 0; a < marks.length; a += 1) for (let b = a + 1; b < marks.length; b += 1) if (hit(marks[a].getBoundingClientRect(), marks[b].getBoundingClientRect())) hits.push('マークどうし');
-      return { marks: marks.length, preview: !!box.querySelector('[data-tactics-damage-preview]'), hits };
+      if (clear) { // 出ている印と「+N」を足すと、かかっている効果の数と同じ(出しきれない物を黙って落とさない)。4つの名前は全部読み上げの文にある
+        const more = marks.find((m) => m.classList.contains('is-more')), total = Number(clear.getAttribute('data-tactics-clear-fx'));
+        const shown = marks.length - (more ? 1 : 0) + (more ? Number(more.textContent.replace('+', '')) : 0);
+        if (shown !== total || total < 4) hits.push(`出ている印${shown}・効果${total}`);
+        if (marks.some((m) => !vis(m))) hits.push('見えない印がある');
+      }
+      return { clear: !!clear, marks: marks.length, preview: !!box.querySelector('[data-tactics-damage-preview]'), hits };
     }, i);
     // 攻撃カードを1枚その子へ置いて、予測ダメージを出す(置き先を選ぶカードなら枠を押す)
     const placeAttack = async (slot) => {
@@ -359,7 +371,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         await page.waitForTimeout(100);
         const o = await overlaps(slot);
         // 効果の札(2つまで+「+N」=3つ。本編も 2026-10-29 から同じ札)、効果の札が無いときはマーク×数の4つ
-        check(`${label} ${name}: マーク4つと7桁の予測ダメージが重ならない`, (o.marks === 4 || o.marks === 3) && o.preview && o.hits.length === 0, `マーク${o.marks} 予測${o.preview ? 'あり' : 'なし'} ${o.hits.slice(0, 4).join(' / ')}`);
+        check(`${label} ${name}: マーク4つと7桁の予測ダメージが重ならない`, (o.marks === 4 || o.marks === 3) && o.preview && (o.clear || label === 'classic' || !(await page.evaluate(() => !!document.querySelector('[data-tactics-clear]')))) && o.hits.length === 0, `${o.clear ? '新しい画面 ' : ''}マーク${o.marks} 予測${o.preview ? 'あり' : 'なし'} ${o.hits.slice(0, 4).join(' / ')}`);
         if (shotDir && (name === '390' || name === 'fold' || name === 'landscape')) {
           const el = page.locator(`button[data-slot-index="${slot}"]`);
           await el.screenshot({ path: `${shotDir}/${label}-${name}-slot.png` }).catch(() => {});

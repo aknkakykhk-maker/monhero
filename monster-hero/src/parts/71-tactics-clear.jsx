@@ -140,7 +140,7 @@ const TacticsClearSlotInfo = ({ slot, mon, unit, hero, ex, hot, fx, dmg, dmgPend
       </span>
       <span data-slot-head={slot} className={hit && !u.downed ? 'tc-name is-hit' : 'tc-name'}>
         {u.downed ? <span data-tactics-down-mark={slot} data-tactics-revive={String(Math.floor(pct(u.hp, u.maxHp) * 100))} className="tc-down"><i>ダウン </i>復活{Math.floor(pct(u.hp, u.maxHp) * 100)}%</span>
-          : hit ? <span data-tactics-aimed-damage={hit.taken} data-tactics-aimed-parts={hit.parts.length > 1 ? hit.parts.join('/') : undefined} className={`tc-hit${dead ? ' is-dead' : ''}`}>{hit.shared ? <i className="tc-half" aria-label="分け合う分"/> : <GameMark id={dead ? 'warn' : 'hit'} size={12}/>}{hit.taken > 0 ? `−${tcNum(hit.taken)}` : hit.voidedBy ? '無効' : '0'}</span>
+          : hit ? <span data-tactics-aimed-damage={hit.taken} data-tactics-aimed-parts={hit.parts.length > 1 ? hit.parts.join('/') : undefined} className={`tc-hit${dead ? ' is-dead' : ''}`}>{hit.shared ? <i className="tc-half" data-aim-share-mark aria-label="分け合う分"/> : <GameMark id={dead ? 'warn' : 'hit'} size={12}/>}{hit.taken > 0 ? `−${tcNum(hit.taken)}` : hit.voidedBy ? '無効' : '0'}</span>
           : <b style={{ '--n': [...String(mon.name || '')].length + 0.3 }} data-hero={hero ? 'true' : undefined}>{mon.name}</b>}
       </span>
       <span data-tactics-party-slot={slot} data-tactics-hp={`${u.hp}/${u.maxHp}`} data-tactics-guts={`${u.guts}/${u.maxGuts}`} data-tactics-downed={u.downed ? 'true' : 'false'} className={`tc-vital${spot}`}>
