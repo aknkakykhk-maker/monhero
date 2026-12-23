@@ -83,49 +83,52 @@
   },
   "正拳": {
    "go": [
-    ["gather","smash-gather",0,-8],
-    ["release","smash-dash",0,-6]
+    ["stance","v-seiken-stance",0,-3]
    ],
    "land": [
-    ["hit","k-fist-{n}",0,1]
+    ["hit","v-seiken-hit",0,1],
+    ["gust","v-seiken-gust",0,-5],
+    ["skid","v-seiken-skid",0,-6]
    ]
   },
   "大パンチ": {
    "go": [
-    ["gather","smash-gather",0,-8],
-    ["release","smash-dash",0,-6]
+    ["swell","v-daipunch-swell",0,-5],
+    ["deflate","v-daipunch-deflate",0,-8]
    ],
    "land": [
-    ["hit","k-fist-{n}",0,1],
-    ["hit","w-2",0,-9]
+    ["hit","v-daipunch-hit",0,1],
+    ["roll","v-daipunch-roll-{m}",0,-5]
    ]
   },
   "ストレート": {
    "go": [
-    ["gather","smash-gather",0,-8],
-    ["release","smash-dash",0,-6]
+    ["step","v-straight-step",0,-2]
    ],
    "land": [
-    ["hit","k-fist-{n}",0,1]
+    ["hit","v-straight-hit",0,1],
+    ["knee","v-straight-knee",0,-5]
    ]
   },
   "バックナックル": {
    "go": [
-    ["gather","smash-gather",0,-8],
-    ["release","smash-dash",0,-6]
+    ["swing","v-back-swing",0,-5]
    ],
    "land": [
-    ["hit","k-fist-{n}",0,1]
+    ["hit","v-back-hit",0,1],
+    ["spin","v-back-spin",0,-7],
+    ["dizzy","v-back-dizzy",0,-4]
    ]
   },
   "超バックナックル": {
    "go": [
-    ["gather","smash-gather",0,-8],
-    ["release","smash-dash",0,-6]
+    ["whirl","v-superback-whirl",0,-7]
    ],
    "land": [
-    ["hit","k-fist-{n}",0,1],
-    ["hit","w-2",0,-7]
+    ["mid","v-superback-hit-1",0,-1],
+    ["last","v-superback-hit-2",0,0],
+    ["slam","v-superback-slam",0,-1],
+    ["bound","v-superback-bound",0,-7]
    ]
   },
   "ピコピコハンマー": {
@@ -1967,10 +1970,16 @@
   },
   "恨み帳メテオ": {
    "go": [
-    ["release","go-fall",0,-6]
+    ["write","v-urami-write",0,-1],
+    ["throw","v-urami-throw",0,-5],
+    ["drop","v-urami-drop",0,-5]
    ],
    "land": [
-    ["hit","hit-press-{n}",0,-1]
+    ["hit","v-urami-hit",0,-1],
+    ["shut","v-urami-shut",0,-1],
+    ["open","v-urami-open",0,-5],
+    ["paper","v-urami-paper",0,-3],
+    ["pop","v-urami-pop",0,-6]
    ]
   },
   "月面水爆": {
@@ -2718,10 +2727,14 @@
   },
   "クロノキネシス": {
    "go": [
-    ["gather","ga-clock",0,-3]
+    ["tick","v-chrono-tick",0,0],
+    ["stop","v-chrono-stop",0,-5],
+    ["mark","v-chrono-mark-{m}",0,3]
    ],
    "land": [
-    ["hit","hit-clock",0,0]
+    ["multi","v-chrono-hit-{m}",0,-1],
+    ["shatter","v-chrono-shatter",0,-4],
+    ["fall","v-chrono-fall",0,-6]
    ]
   },
   "我が瞳の真理を見よ": {

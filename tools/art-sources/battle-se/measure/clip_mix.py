@@ -1,6 +1,6 @@
 # 技だけの短い動画に、部品(56-monsuc-bout-se.jsx)と同じ決まりで音を付ける。
 #   WORK=… REPO=… python3 measure/clip_mix.py <動画> <出す mp4> '<設定の JSON>'
-#   設定: {"at":{"技の名前":動画の中の行の始まり(秒)}, "drop":[[外すコマの頭,終わり]], "tail":終わりに足す秒, "body":{"技":"rock"}, "gain":全体の上げ(dB・見本は2), "big":帯の行の差し替え}
+#   設定: {"at":{"技の名前":動画の中の行の始まり(秒)}, "drop":[[外すコマの頭,終わり]], "tail":終わりに足す秒, "body":{"技":"rock"}, "q":{"技":{1手の行に足す物}}(作り込んだ技は当たりが行の始まりの1秒後), "gain":全体の上げ(dB・見本は2), "big":帯の行の差し替え}
 #   時刻は WORK/ms/sound-times.json の同じ名前の行。混ぜた音は WORK/ms/clip.wav(曲あり)・clip_se.wav(効果音だけ)
 import os,sys,json,subprocess,re,numpy as np
 W=os.environ['WORK']+'/';R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/';SR=44100
@@ -19,14 +19,16 @@ def put(t,n,db,until=None,f=.03):
 def lay(q,t0,rows,db):
     hit=q['hit'];M=[hit+v for v in(q['multi'] or [0])]
     for a,n,o,d in rows:
-        T=M if a=='multi' else M[:-1] if a=='mid' else M[-1:] if a=='last' else [q[a]] if q.get(a) is not None else []
+        T=M if a=='multi' else M[:-1] if a=='mid' else M[-1:] if a=='last' else [q[a]] if q.get(a) is not None else [hit+v for v in(lambda k:k if isinstance(k,list) else [k])(q['marks'][a])] if a in q.get('marks',{}) else []
         for i,t in enumerate(T):
             s=n.replace('{m}',str(i%3+1))
             if '{n}' in s:c=turn.get(s,0);turn[s]=c+1;s=s.replace('{n}',str(c%2+1))
-            u,f=(q['release'],.03) if a=='gather' else (q['sustainEnd']+60,.03) if n.startswith('cannon-fire') and q.get('sustainEnd') else (None,0)
+            u,f=(q['release'],.03) if a=='gather' else (q['sustainEnd']+60,.03) if n.startswith('cannon-fire') and q.get('sustainEnd') else (hit+q['marks'][a+'End'],.08) if a+'End' in q.get('marks',{}) else (None,0)
             put(t0+(t+o)/1000,s,db+d,None if u is None else t0+u/1000,f)
 mo={'モッチ砲','大モッチ砲','超モッチ砲'};B=D['master']
-for n,t0 in O['at'].items():
+MV=json.load(open(R+'moves-marks.json'))
+for n,t0 in O['at'] if isinstance(O['at'],list) else O['at'].items():   # 同じ技を何回も出す時は [[技, 秒], …]
+    if n in MV:J[n]=dict(dict(gather=0,release=980,hit=1000,sustainEnd=None,blast=1170,down=2080,stick=[],res='hit',crit=False,fin=False,big=False,cut=None),multi=MV[n]['multi'],marks=MV[n]['marks'],**{k:v for k,v in O.get('q',{}).get(n,{}).items()})
     t0=cut(t0);q=J[n];e=D['tech'][n];db=D['techDb'].get(n,0);cr=D['techCritLandDb'].get(n,D['critLandDb']);fin=q['fin'] and('mochi' if n in mo else 'any')
     lay(q,t0,e['go'],B+db)
     if q['big']:lay(q,t0,O.get('big',D['big']),B)

@@ -5,20 +5,24 @@ def ld(p):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac
 F={f[:-4]:R+'monsuc/'+f for f in os.listdir(R+'monsuc') if f.endswith('.mp3')};F.update({'bt2:'+f[:-4]:S+'kit/bt2/'+f for f in os.listdir(S+'kit/bt2')})
 need={a[1].replace('{n}',v).replace('{m}',v) for e in T.values() for a in e['go']+e['land'] for v in'123'}&set(F)
 with ThreadPoolExecutor(4) as ex:C=dict(zip(need,ex.map(lambda n:ld(F[n]),need)))
+MV=json.load(open(R+'moves-marks.json')) if os.path.exists(R+'moves-marks.json') else {}
 def render(e,sp=1,g=.794):   # 見本と同じ全体の下げ -2dB
     k=1/sp;big=any('big' in a[1] for a in e['go']);mid=any('-mid' in a[1] for a in e['go']);can=any(a[1].startswith('cannon-fire') for a in e['go']);w=(1190 if big else 850 if mid else 670) if can else 480
     an=dict(gather=0,release=w*k,hit=(w+(90 if can else 150))*k);an['sustainEnd']=an['hit']+(620 if big else 550 if mid else 430)*(k if not can else 1);an['down']=an['hit']+800*k;an['blast']=an['hit']
     M=[an['hit']+d*k for d in(0,110,220)]
     mb=next((int(a[1][-1]) for a in e['go'] if a[1].startswith('cannon-fire-m') and a[1][-1].isdigit()),0)   # モッチ砲3つ(mochi-beam.py)は決まった時刻で
     if mb:w,z=((640,430),(1080,520),(1190,620))[mb-1];an=dict(gather=0,release=w*k,hit=(w+90)*k);an.update(sustainEnd=an['hit']+z*k,down=an['hit']+1080*k,blast=an['hit']+170*k);M=[an['hit']+d*k for d in((0,130,260) if mb==1 else(0,130,260,390))]
+    mv=next((MV[t] for t in MV if t!='_' and t in T and T[t]['go'][:1]==e['go'][:1] and e['go'] and e['go'][0][0] in MV[t]['marks']),None)   # 作り込んだ技: 瞬間は moves-marks.json
+    if mv:an.update(gather=0,release=980*k,hit=1000*k,blast=1170*k,down=2080*k);M=[an['hit']+d*k for d in mv['multi']];an.update({a:[an['hit']+d*k for d in v] if isinstance(v,list) else an['hit']+v*k for a,v in mv['marks'].items()})
     x=np.zeros(int(4.2*SR));I=int(an['hit']*SR/1000)
     for a,n,o,d in e['go']+e['land']:
-        for i,t in enumerate(M if a=='multi' else M[:-1] if a=='mid' else [M[-1]] if a=='last' else [an[a]]):
+        for i,t in enumerate(M if a=='multi' else M[:-1] if a=='mid' else [M[-1]] if a=='last' else an[a] if isinstance(an[a],list) else [an[a]]):
             y=C[n.replace('{n}',str(i%2+1)).replace('{m}',str(i%3+1))];p=int((t+o)*SR/1000)
             if p<0:y=y[-p:];p=0
             if a=='gather':
                 c=int((an['release']-t)*SR/1000);y=y[:c].copy();r=min(len(y),1323);y[-r:]*=np.linspace(1,0,r)
             if mb and n.startswith('cannon-fire'):c=int((an['sustainEnd']+90-t)*SR/1000);y=y[:c].copy();r=min(len(y),1323);y[-r:]*=np.linspace(1,0,r)   # 部品と同じ止め方
+            if mv and a+'End' in an:y=y[:max(1,int((an[a+'End']+80-t)*SR/1000))].copy();r=min(len(y),3528);y[-r:]*=np.linspace(1,0,r)
             y=y[:len(x)-p];x[p:p+len(y)]+=y*10**(d/20)*g
     return x,I,M,an
 def rms(s):return 20*np.log10(np.sqrt((s[:len(s)//2205*2205].reshape(-1,2205)**2).mean(1)).max()+1e-9)

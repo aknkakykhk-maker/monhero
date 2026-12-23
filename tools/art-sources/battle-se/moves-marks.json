@@ -1,0 +1,10 @@
+{
+ "_": "1技ずつ作り込んだ技の瞬間(エンシュツくん2・枝 claude/monsuc-boutfx-20261223)。当たりを 0 とした ms。列 = 何回も起きる / ◯◯End = そこで止める",
+ "正拳": {"multi": [0], "marks": {"stance": -470, "gust": 120, "skid": 130, "skidEnd": 600}},
+ "大パンチ": {"multi": [0], "marks": {"swell": -560, "swellEnd": -230, "roll": [560, 760, 900], "deflate": 330, "deflateEnd": 700}},
+ "ストレート": {"multi": [0], "marks": {"step": -190, "knee": 640}},
+ "バックナックル": {"multi": [0], "marks": {"swing": -170, "spin": 60, "spinEnd": 700, "dizzy": 640}},
+ "超バックナックル": {"multi": [0, 330], "marks": {"whirl": -330, "whirlEnd": 470, "slam": 430, "bound": 760}},
+ "クロノキネシス": {"multi": [0, 70, 140, 230], "marks": {"tick": -940, "tickEnd": -620, "stop": -620, "mark": [-500, -390, -280, -170], "shatter": 180, "fall": 700}},
+ "恨み帳メテオ": {"multi": [0], "marks": {"write": -960, "writeEnd": -540, "throw": -440, "drop": -240, "dropEnd": 0, "shut": 125, "open": 420, "paper": 480, "paperEnd": 1080, "pop": 1190}}
+}
