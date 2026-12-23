@@ -182,6 +182,8 @@ const XMAS_EVENT_CSS = `
    タブの位置は「物語」「レイド」「ボーナス」で同じ */
 @media (orientation: landscape) and (max-height: 520px) {
   .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) { padding: 8px max(1rem, var(--mh-sa-right, 0px)) 8px max(1rem, var(--mh-sa-left, 0px)); }
+  /* 一覧は自分では送らず、外枠ごと送る。42-refresh-skin.jsx の「横へは動かさない」(overflow-x:hidden)が効くと一覧だけが送る箱に変わり、23px に縮んでいた(横のずれは外枠が止める) */
+  .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) > .mh-scroll { overflow: visible !important; }
   [data-xmas-event-head][data-nav] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
   [data-xmas-event-head][data-nav] > .mh-screen-head { margin: 0 0 6px; padding-bottom: 0; border-bottom: 0; }
   [data-xmas-event-head][data-nav] > [role="tablist"] { grid-column: 2; grid-row: 1; margin-bottom: 6px; }
