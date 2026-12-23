@@ -13,7 +13,7 @@ let bad = 0; const check = (name, ok, note = '') => { if (!ok) bad += 1; console
 const PROTO = 'mh_home_refresh_preview_proto';
 const j = JSON.stringify;
 // 復元する作り物のセーブ
-const FAKE = { mh_onboarded: 'true', mh_breeder_name: j('ためし'), mh_breeder_xp: '123456', mh_bgm_volume: '40', mh_se_volume: '17', mh_owned_items: j({ rainbow_psyche: 321, hero_proof: 7 }), mh_title_art: j('classic'), mh_bgm_arrangement: j({ home: 'senjou_no_shippuu', title: 'original_title' }),
+const FAKE = { mh_onboarded: 'true', mh_breeder_name: j('ためし'), mh_breeder_xp: '123456', mh_volume_curve_migrated_v1: 'true', mh_bgm_volume: '40', mh_se_volume: '17', mh_owned_items: j({ rainbow_psyche: 321, hero_proof: 7 }), mh_title_art: j('classic'), mh_bgm_arrangement: j({ home: 'senjou_no_shippuu', title: 'original_title' }),
   mh_masu_mons: j([{ id: 'fake-1', baseId: 'Mocchi', name: 'ためしモン', bondXp: 5000, colors: [] }]) };
 const CODE = Buffer.from(j(FAKE), 'utf8').toString('base64');
 

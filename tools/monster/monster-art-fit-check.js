@@ -93,16 +93,20 @@ check('DyedMonsterImageがマスクの収め方を絵から求めている',
 
 // --- 実際にDyedMonsterImageが内部で必ず通している(マスモン表示はこれで自動的に対応する) ---
 check('DyedMonsterImageは表示のたびにmonsterArtFitStyleを通す',
-  has('const style = monsterArtFitStyle(baseId, rawStyle);'));
+  // 2026-12-23 から、体の真ん中をそろえる絵は monsterArtPlacementStyle も掛かる。どちらの道でも monsterArtFitStyle を通った style だけが絵へ渡る
+  has('const fitStyle = monsterArtFitStyle(baseId, givenStyle);')
+    && has('const placedStyle = placement ? monsterArtPlacementStyle(placement, fitStyle, className) : monsterArtFitStyle(baseId, rawStyle);')
+    && has('const style = placement && placedStyle.maskImage ? { ...placedStyle, WebkitMaskPosition: placedStyle.objectPosition, maskPosition: placedStyle.objectPosition } : placedStyle;'));
 
 // --- ベース種(マスモン化していない個体)を出す箇所は、DyedMonsterImageを使わないぶん
 //     各所で明示的にmonsterArtFitStyleを呼ぶ必要がある。ここが漏れていた ---
+// 2026-12-23 から外側に monsterArtStyle(体の真ん中をそろえる)が掛かる。中で monsterArtFitStyle を通すことは変わらない
 check('編成/一覧共通カード(renderMonsterCardBody)のベース種分岐がmonsterArtFitStyleを通す(供モンを選択 画面などで頭が切れる不具合の修正箇所)',
   // 2026-10-27 から 48px の枠には小さい版(smallIconSrc・monsterSmallIconUrl)を出す。収め方を通すことは変わらない
-  has('<img src={smallIconSrc} alt={base.name} draggable={false} style={monsterArtFitStyle(base.id, MONSTER_CARD_NO_SELECT)} className="w-full h-full object-cover"/>'));
+  has('<img src={smallIconSrc} alt={base.name} draggable={false} style={monsterArtStyle(smallIconSrc, monsterArtFitStyle(base.id, MONSTER_CARD_NO_SELECT), "w-full h-full object-cover")} className="w-full h-full object-cover"/>'));
 check('教え(固有技の元モンスター)アイコンがmonsterArtFitStyleを通す',
   // 見た目のクラス(大きさ・枠)は作り替えで変わるので、monsterArtFitStyle(ownerMon.id) を通していることだけを見る
-  has('<img src={ownerMon.iconUrl} alt={ownerMon.name} style={monsterArtFitStyle(ownerMon.id)} className='));
+  has('<img src={ownerMon.iconUrl} alt={ownerMon.name} style={monsterArtStyle(ownerMon.iconUrl, monsterArtFitStyle(ownerMon.id), '));
 // モンスター図鑑。血統チップは24pxほどの小さな丸なので、通し忘れると
 // ウンディーネの頭が切れて体だけが写る(実際にそうなった)
 // 図鑑の丸アイコンは、monsterArtFitStyle(ウンディーネ・ヤオビクニだけcontain)では足りない。
@@ -116,7 +120,7 @@ check('モンスター図鑑の血統チップのアイコンが円の内側へ�
 check('図鑑の丸アイコンで object-cover を使っていない（切れる原因）',
   !/data-dex-(?:entry|lineage)-icon[^>]*object-cover/.test(source));
 check('マスモン一覧などのベース種分岐がmonsterArtFitStyleを通す',
-  has('<img src={base.iconUrl} alt={base.name} style={monsterArtFitStyle(base.id)} className="w-full h-full object-cover"/>'));
+  has('<img src={base.iconUrl} alt={base.name} style={monsterArtStyle(base.iconUrl, monsterArtFitStyle(base.id), "w-full h-full object-cover")} className="w-full h-full object-cover"/>'));
 
 // --- プロモードの横長カード(「勇者モンを選択」と「供モンの候補」)の絵を収める箱 ---
 // 立ち絵はほとんどが正方形なので、縦長の箱へcontainで収めると幅で頭打ちになる。

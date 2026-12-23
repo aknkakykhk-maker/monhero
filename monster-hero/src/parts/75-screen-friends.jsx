@@ -642,7 +642,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               return (
                 <div data-friend-recent className={SCREEN_PANEL_CLASS}>
                   <ScreenSectionLabel>最近いっしょに遊んだ人</ScreenSectionLabel>
-                  <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400">みんなで対戦で同じ部屋にいた人です。気が合ったら、申請してみましょう。</p>
+                  <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400">「みんなで遊ぶ」で同じ部屋にいた人です。気が合ったら、申請してみましょう。</p>
                   <div className="mt-2 flex flex-col gap-2">
                     {candidates.map((e) => {
                       const look = profiles[e.id];

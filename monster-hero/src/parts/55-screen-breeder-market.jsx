@@ -39,13 +39,14 @@ function BreederMarketScreen({
   onExchangeHeroProof, eventPoints=0, onExchangeEventPoints, legendPassActive=false, legendPassLetterAvailable=false, onReadLegendPassLetter=null, onOpenUpcomingDetail, frameConditionOf=null,
   // MFバトルカードの「MFバトルカード」の売り場(区切り2)。いまはMFバトルカードのトップの「マーケットへ」から入ったときだけ渡す(デバッグ専用のあいだ)。
   // { point, starter, shop, busy, onBuyPack(packId,count), onBuyStarter(kit), onExchange(offer) }。initialSection … 最初に開く売り場
-  cardShop=null, initialSection=null,
+  // startSection … 最初に開くだけの売り場(「戻る」はマーケットの入口へ。initialSection は来た画面へ戻る)
+  cardShop=null, initialSection=null, startSection=null,
   // initialTab … 最初に開く売り場のタブ(助手ライフの「🛒 交換所で手に入れる」から: 'item' 道具の棚 / 'furniture' 家具の棚)
   initialTab=null,
 }) {
   // 2026-09-14・マーケットのタブ乱立を避けるため、最初に用途別の入口を選ぶ。
   // 入口だけこの画面のローカル状態で持ち、購入・交換・商品タブの既存stateは親側をそのまま使う。
-  const [marketSection,setMarketSection]=useState(initialSection);
+  const [marketSection,setMarketSection]=useState(initialSection||startSection);
   // MFバトルカードの売り場の、みゅあのひとこと(開いたときに1本選ぶ。台詞は data/assistants.js の MUA_CARD_SHOP_LINES)
   const [cardShopLine]=useState(()=>typeof MUA_CARD_SHOP_LINES!=='undefined'&&MUA_CARD_SHOP_LINES.length?MUA_CARD_SHOP_LINES[Math.floor(Math.random()*MUA_CARD_SHOP_LINES.length)]:{e:'normal',t:''});
   // 開いている購入/交換の確認窓。{ item, balance, stackable, countUnit, grantAmount, grantUnit, confirm(count) }
@@ -73,7 +74,7 @@ function BreederMarketScreen({
   // ダイヤショップ以外の売り場のタブ(2026-10-01 ユーザー指示「ビートPの商品をタブわけして / マーケット全体的に統一させて」)。
   // ダイヤショップのタブは本体の marketTab のまま。ほかはこの画面の中だけで持つ(マーケットを出たら最初のタブへ戻る)
   // 開ける画面から戻ったときは、買ったときのタブで開く(cardShopScrollMemo)
-  const [sectionTabs,setSectionTabs]=useState(()=>initialSection==='card'&&cardShopScrollMemo.pending&&cardShopScrollMemo.tab?{card:cardShopScrollMemo.tab}:(initialSection&&initialTab?{[initialSection]:initialTab}:{}));
+  const [sectionTabs,setSectionTabs]=useState(()=>(initialSection==='card'||startSection==='card')&&cardShopScrollMemo.pending&&cardShopScrollMemo.tab?{card:cardShopScrollMemo.tab}:(initialSection&&initialTab?{[initialSection]:initialTab}:{}));
   const cardListRef = React.useRef(null);
   // 助手ライフの「🛒 交換所で手に入れる」から「アイテム」タブで開いたときは、2人に贈る道具の所まで送る(1回だけ)
   React.useEffect(()=>{
@@ -92,7 +93,7 @@ function BreederMarketScreen({
   // 戻ったとき: 位置を戻す。戦術カードなどは中身が後から出るので、行が出るまで数コマ待つ(scrollIntoView は使わない)
   React.useLayoutEffect(()=>{
     const memo=cardShopScrollMemo;
-    if (!(initialSection==='card'&&memo.pending)) return;
+    if (!((initialSection==='card'||startSection==='card')&&memo.pending)) return;
     memo.pending=false;
     let tries=0, raf=0;
     const apply=()=>{
