@@ -11,7 +11,7 @@
 - 助手の告知の台詞(`update_notice_monsuc_beta4_v1`)は使わない。告知は「大型アップデート!」の1件だけ(窓口 12/23)
 
 力の数字は 12/23 に測り直した。`7c67e593` で96組(1組120育成)が、前の測り `core-b4-merged-result.json` と全部同じ値。このあと芯(`data/monhero-success*.js`)が変わったら測り直す:
-`MH_B4=1 node docs/progress/monsuc-new-aids-2026-12-22/core-sim.js <助手> <off|own> <上手|回す> '<設定>' 30 <weak|mid|strong|sharp>`(設定は own の上手だけ `{"easy":1}`、ほかは `{}`。4つ同時で全部が約20分)
+`MH_B4=1 node docs/progress/monsuc-new-aids-2026-12-22/core-sim.js <助手> <off|own> <上手|回す> '<設定>' 30 <weak|mid|strong|sharp>`(設定は own の上手だけ `{"easy":1}`、ほかは `{}`。4つ同時で全部が約15分)
 
 ## 2. ヘルプ
 
@@ -42,3 +42,11 @@
 3. `node tools/build.js` → `node tools/image-asset-check.js` → `node tools/help-guide-check.js`
 
 印を入れる前に試す時: `MSX_B4=1 node tools/success/monsuc-aid-guide-shoot.js --check --dir <フォルダ>`(ゲームの絵は書き替えない)
+
+## 5. 印を入れた形で通した結果(12/23・手元だけ。枝には印を切に戻して入れた)
+
+印を入れ、お知らせ3件を貼り、絵を撮り直した形で72本を回した。67本 OK。ヘルプの写真は [`help-after.webp`](help-after.webp)。
+
+- `monsuc-aid2-check.js` … 「印が切のまま」を見る1行だけで落ちる。**印を入れる PR で、その行(`印 monsucBeta4 が入っている`)を「入っている」側へ直す**
+- `success-layout-check.js` と `-ip`・`-land`・`-small` … 240秒で切ったので、結果はまだ無い(1本に最大900秒かかる検査)。最後の検査で見る
+- 名前に browser が付く検査は、印を入れた形では `monsuc-ax3`・`monsuc-atsu-arrange`・`monsuc-aid2` の3本だけ回した(3本とも OK)
