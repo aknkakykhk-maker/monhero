@@ -15287,7 +15287,7 @@ const rhythmCreateGpuSlideBand=(gl,host)=>{
     // 高さのある帯の見せ方: uWall>0 は、ふちの線の左右の頂点を「帯のふち」と「その下(床へ向かう側面の下の端)」に置く(vWall=0 が上の端・1 が下の端)。
     // uTaper(ミリ秒)は、先頭の板の下に側面の角が出ないよう、いまの位置へ向かって細くする長さ
     'vWall=0.0;if(uWall>0.0){vec2 g=proj(aCur,0.0).xy;float far=length(g-b);float side=sign(aCur.w);vWall=aMisc.x<-0.5?1.0:0.0;vAcross=vec2(side,1.0);g.x+=side*far*uFlare;'+
-    'float k=far>0.5?min(uWall,uWallMax*depth(min(1.0,g.y/uH))/far):0.0;if(uTaper>0.0)k*=clamp((aCur.y-uTnow)/uTaper,0.0,1.0);pos=mix(b,g,vWall*k);vEdge=vec2(0.0,-1.0);vEnd=100.0;}'+
+    'float k=far>0.5?min(uWall,uWallMax*depth(min(1.0,g.y/uH))/far):0.0;if(uTaper>0.0)k*=clamp((aCur.y-uTnow)/uTaper,0.0,1.0);pos=mix(b,g,vWall*k);vEdge=vec2(0.0,-1.0);vEnd=vec3(100.0);}'+
     'vec2 q=vec2(dot(uM0,vec3(pos,1.0)),dot(uM1,vec3(pos,1.0)));vec2 cl=q/uView*2.0-1.0;gl_Position=vec4(cl.x,-cl.y,0.0,1.0);}';
   // 塗り側。画素座標の大きな数は扱わない(GL2D と同じ理由。位置は頂点側で小さな値にしてから渡す)
   const BAND_FS='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+
