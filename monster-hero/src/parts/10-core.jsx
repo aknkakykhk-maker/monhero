@@ -88,6 +88,7 @@ const MH_SMALL_ART_NOVEL=[
 ];
 const MH_SMALL_ART=Object.freeze({
   ...Object.fromEntries(MH_SMALL_ART_NOVEL.map((v)=>[v.split('?')[0].replace(/^images\/small-art\//,'images/'),v])),
+  ...Object.fromEntries(['images/small-art/breeder-icons/kiki.PNG','images/small-art/breeder-icons/poltz.PNG'].map((v)=>[v.replace('small-art/',''),v])), // 元の絵の場所は data/breeder.js の1か所だけに書く
   'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
   // タクティクスの敵9体(元は長辺480px)。全WAVE詳細の56pxの枠と、戦闘中の小さい顔(14〜16px)だけ(2026-12-22)

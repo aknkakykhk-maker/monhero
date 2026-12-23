@@ -218,8 +218,10 @@ const rotationAwarePortalTarget = () => {
   const rotated = typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
   return (rotated && document.querySelector('[data-mh-view-rotation="true"]')) || document.body;
 };
+// 新しい見た目(印が入のとき)を当てる窓の印。モンサクは木のまま(2026-12-22 社長)なので、モンサクを開いている間の窓には付けない
+const refreshWindowClass = () => (homeRefreshOn() && typeof document !== 'undefined' && !document.querySelector('[data-monhero-success]') ? ' rf' : '');
 const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, narrow=false, zIndex=MODAL_Z.dialog }) => (
-  <div onClick={onClose||undefined} className="fixed inset-0 flex items-center justify-center overflow-y-auto px-4" style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
+  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-center justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
     <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
@@ -282,7 +284,7 @@ const ModalSheetButton = ({ kind = '', back = false, className = '', children, .
 const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
-    <div className="mh-msheet" role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
+    <div className={`mh-msheet${refreshWindowClass()}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
       style={{ zIndex }} onClick={onClose || undefined} {...(dataProps || {})}>
       <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined}>
         {title != null && <div className="mh-msheet-hd"><h3>{title}</h3></div>}
@@ -1048,11 +1050,15 @@ const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = 
     </div>
   );
 };
+// 新しい見た目(44-reward-fx.jsx)では、数字の駆け上がりと札の出るずれを短くして、全体を縮めても「そろってから読める時間」を前と同じに保つ
+const rewardFxCountRate = (rate) => (homeRefreshOn() ? 0.25 : rate);
+const rewardFxGapMs = (ms) => (homeRefreshOn() ? 140 : ms);
 const TrainingResultFx = ({ effect }) => {
   const entries = Array.isArray(effect?.entries) ? effect.entries : [];
   const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
+  const countMs = Math.max(250, Math.min(1100, Math.round(total * rewardFxCountRate(0.4))));
   const compact = entries.length >= 3;
+  const gap = rewardFxGapMs(260);
   const gained = entries.reduce((sum, entry) => sum + entry.rows.filter(row => row.after > row.before).length, 0);
   return (
     <div data-training-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 overflow-hidden" style={{'--ph':'251,191,36'}}>
@@ -1065,9 +1071,9 @@ const TrainingResultFx = ({ effect }) => {
       </div>
       <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
         {entries.map((entry, ei) => {
-          const base = 350 + ei * 260;
+          const base = 350 + ei * gap;
           return (
-            <div key={entry.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * 260}ms`}}>
+            <div key={entry.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-2.5 py-2" style={{'--d': `${ei * gap}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2 mb-1.5">
                 <span className={`${compact ? 'h-8 w-8' : 'h-14 w-14'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
@@ -1084,7 +1090,7 @@ const TrainingResultFx = ({ effect }) => {
           );
         })}
       </div>
-      {effect.guard && <div className="mh-train-guard shrink-0 w-full max-w-sm rounded-2xl border border-sky-300/50 bg-sky-950/70 px-3 py-1.5 text-center" style={{'--d': `${350 + entries.length * 260 + 300}ms`}}>
+      {effect.guard && <div className="mh-train-guard shrink-0 w-full max-w-sm rounded-2xl border border-sky-300/50 bg-sky-950/70 px-3 py-1.5 text-center" style={{'--d': `${350 + entries.length * gap + 300}ms`}}>
         <div className="text-[13px] font-black text-sky-200">🛡️ {effect.guard.title}</div>
         <div className="text-[9px] font-bold text-sky-100/80 leading-snug whitespace-pre-line">{helpWrap(effect.guard.text)}</div>
       </div>}
@@ -1096,7 +1102,7 @@ const TrainingResultFx = ({ effect }) => {
 //   effect … { name, imgUrl, baseId, colors, emoji, rows:[{key,label,before,after}], apt, wave, ms }
 const AllyJoinFx = ({ effect }) => {
   const total = Math.max(600, Number(effect?.ms) || 2600);
-  const countMs = Math.max(250, Math.min(1100, Math.round(total * 0.4)));
+  const countMs = Math.max(250, Math.min(1100, Math.round(total * rewardFxCountRate(0.4))));
   const rows = Array.isArray(effect?.rows) ? effect.rows : [];
   return (
     <div data-ally-join-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 overflow-hidden" style={{'--ph':'129,140,248'}}>
@@ -1155,8 +1161,9 @@ const TeachingResultFx = ({ effect }) => {
 const SkillResultFx = ({ effect }) => {
   const changes = Array.isArray(effect?.changes) ? effect.changes : [];
   const total = Math.max(600, Number(effect?.ms) || 2200);
-  const countMs = Math.max(250, Math.min(900, Math.round(total * 0.35)));
+  const countMs = Math.max(250, Math.min(900, Math.round(total * rewardFxCountRate(0.35))));
   const compact = changes.length >= 3;
+  const gap = rewardFxGapMs(260);
   return (
     <div data-skill-result-fx className="mh-phase mh-ph-bg absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 overflow-hidden" style={{'--ph':'245,158,11'}}>
       <div className="shrink-0 flex flex-col items-center gap-1">
@@ -1165,9 +1172,9 @@ const SkillResultFx = ({ effect }) => {
       </div>
       <div className={`w-full max-w-sm min-h-0 flex flex-col ${compact ? 'gap-1.5' : 'gap-2.5'}`}>
         {changes.map((c, ci) => {
-          const base = 300 + ci * 260;
+          const base = 300 + ci * gap;
           return (
-            <div key={c.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * 260}ms`}}>
+            <div key={c.key} className="mh-train-card mh-ph-panel relative overflow-hidden rounded-2xl px-3 py-2" style={{'--d': `${ci * gap}ms`}}>
               <span aria-hidden="true" className="mh-train-sweep" style={{'--d': `${base + 150}ms`}}/>
               <div className="relative flex items-center gap-2.5">
                 <span className={`${compact ? 'h-9 w-9' : 'h-12 w-12'} shrink-0 overflow-hidden rounded-full border border-white/15 bg-black/40 flex items-center justify-center`}>
