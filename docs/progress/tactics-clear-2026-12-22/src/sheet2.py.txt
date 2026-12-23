@@ -1,0 +1,6 @@
+exec(open('sheet.py').read().split("N=['いま'")[0])
+W=390
+rows=[('縦390',[('敵が攻撃してくる番','mk2/B-mid-390.png'),('札を1枚選んだ時(狙われやすさは4体とも出る)','mk2/B-pick-390.png'),('ボス','mk2/B-boss-390.png'),('レイド','mk2/B-raid-390.png'),('初めて開いた時に1回だけ','mk2/B-first-390.png')],W),('縦320',[('敵が攻撃してくる番','mk2/B-mid-320.png'),('ボス','mk2/B-boss-320.png'),('初めて開いた時に1回だけ','mk2/B-first-320.png')],320)]
+h='<h1>決まった形(案Bの並び + いまの札の枠)の見本</h1>'
+h+=''.join(f'<h2>{t}</h2><div class="row">'+''.join(c(a,p,w) for a,p in l)+(f'{c("横844(全体必殺技)","mk2/B-boss-844.png",950)}' if w==320 else '')+'</div>' for t,l,w in rows)
+open(S+'/sh-5.html','w').write(base+h)

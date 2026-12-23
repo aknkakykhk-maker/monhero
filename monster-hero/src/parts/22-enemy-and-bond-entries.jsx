@@ -24,7 +24,7 @@ const isEventBossId = (id) => EVENT_BOSS_IDS.includes(String(id || ''));
 const ENEMY_ART_LAYOUT = {
   default: { scanScale:1, waveDetailScale:1, objectPosition:'center' },
   Moo: { scanScale:2.75, waveDetailScale:2, objectPosition:'center 48%' },
-  // ★タクティクスバトルの敵。絵は長辺480pxにそろえてあるが、鎌・斧・翼のように
+  // ★タクティクスバトルの敵。絵は長辺640pxにそろえてあるが、鎌・斧・翼のように
   //   細長いものが付いていると長辺をそこに取られ、本体が小さく見える。
   //   どれくらい小さく見えるかは node tools/image/enemy-art-size-report.js で測れる
   //   (56pxの枠に色が乗る面積。配信中の敵は13%〜68%・まんなか31%)。
