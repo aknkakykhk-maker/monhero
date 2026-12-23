@@ -32,15 +32,15 @@ const MOO_FULL = MOO_IMG_DATA;
 // ==================== タクティクスバトル専用の敵 ====================
 // クラシック・クイックの敵(上の10体)とは**別の並び**。絵の原本は
 // tools/art-sources/enemies-tactics/ にあり、切り抜きは tools/image/cutout-enemy-art.js が行う。
-const KAWAZUMO_IMG = "images/enemies/kawazumo.png?v=0dac28f4cb86";
-const METALNER_IMG = "images/enemies/metalner.png?v=fe36f7e143a7";
-const INARI_IMG = "images/enemies/inari.png?v=f5c4c3e27cb7";
-const KOINOBORI_IMG = "images/enemies/koinobori.png?v=548f370b3ee8";
-const DELPIERO_IMG = "images/enemies/delpiero.png?v=98082dfa917a";
-const DOKUDOKU_IMG = "images/enemies/dokudoku.png?v=abfb6759c9a5";
-const LAMIA_IMG = "images/enemies/lamia.png?v=c6e36c28eb53";
-const NYARLATHOTEP_IMG = "images/enemies/nyarlathotep.png?v=38af0ba2e7b0";
-const SPLATTER_IMG = "images/enemies/splatter.png?v=5a7c1301459d";
+const KAWAZUMO_IMG = "images/enemies/kawazumo.png?v=4f893714d854";
+const METALNER_IMG = "images/enemies/metalner.png?v=96e00baf6eec";
+const INARI_IMG = "images/enemies/inari.png?v=4a59c1d01010";
+const KOINOBORI_IMG = "images/enemies/koinobori.png?v=3a244607e110";
+const DELPIERO_IMG = "images/enemies/delpiero.png?v=b78580fe171f";
+const DOKUDOKU_IMG = "images/enemies/dokudoku.png?v=4d6cc164e2c0";
+const LAMIA_IMG = "images/enemies/lamia.png?v=b4d2dd181c40";
+const NYARLATHOTEP_IMG = "images/enemies/nyarlathotep.png?v=d784704325b6";
+const SPLATTER_IMG = "images/enemies/splatter.png?v=3989d6369ba2";
 const AWAKENED_MOO_IMG = "images/enemies/awakened-moo.png?v=59ab671d8033";
 // イベント・レイドボス「ジャック」(docs/spec/RAID_BOSS_JACK.md)。バトルの立ち絵2枚と、イベント中の顔アイコン
 const JACK_IMG = "images/enemies/jack.png?v=9814dccba5a2";
