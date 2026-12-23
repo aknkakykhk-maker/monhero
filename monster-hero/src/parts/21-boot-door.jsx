@@ -25,7 +25,8 @@ function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, on
         {ready ? <>
           <button type="button" className="bd-btn is-news" disabled={pressed} onPointerDown={stop} onClick={onNews}><HomeNewsMark/><span>お知らせ</span>{unread > 0 && <em data-changelog-entry-count={unread} aria-label={`未読${unread}件`}>{unread > 99 ? '99+' : unread}</em>}</button>
           <button type="button" className="bd-btn is-set" disabled={pressed} onPointerDown={stop} onClick={onSettings}><Settings size={20} aria-hidden="true"/><span>設定</span></button>
-          <button type="button" className={`mhg-plate mhb-start bd-start ${pressed ? 'is-down' : ''}`} aria-disabled={pressed || !!modal} onPointerDown={onStart}>TAP TO START</button>
+          {/* data-ui-se="none": 押した瞬間に aria-disabled が付くので、共通のボタンの音が「押せない」音を鳴らしてしまうのを防ぐ */}
+          <button type="button" className={`mhg-plate mhb-start bd-start ${pressed ? 'is-down' : ''}`} data-ui-se="none" aria-disabled={pressed || !!modal} onPointerDown={onStart}>TAP TO START</button>
           <small className="bd-ver">VERSION {BUILD_DATE}{playerId && <> <span>ID {playerId}</span></>}</small>
         </> : <>
           <p className="bd-label" data-boot-label>{String(label).replace('を', 'を\u200b')}</p><strong className="bd-pct" data-boot-pct></strong>
