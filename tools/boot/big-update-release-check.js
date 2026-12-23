@@ -17,6 +17,12 @@ const ITEMS = [
   { name: 'モンサクの新しい見た目・β4・新しい助手3人', flag: 'monsucBeta4' },
   { name: 'モンヒロバトルの技の演出', flag: 'BATTLE_FX_BOOST_PUBLIC_RELEASE' },
   { name: '染色の新しい部位と濃さ', flag: 'DYE_V2_OPEN' },
+  // モンヒロビートの5つ(2026-12-23 に同じ日に出すと決定。まだ main に無い物は、担当の PR で入る)。ビートダンジョンの新しい見た目は、印の名前が決まったら足す
+  { name: 'モンヒロビートの演奏中の表示「刃」', flag: 'RHYTHM_HUD_LOOK_RELEASE' },
+  { name: 'モンヒロビートの叩いた光', flag: 'RHYTHM_LIGHT_RELEASE' },
+  { name: 'モンヒロビートのサビと曲の終わり', flag: 'RHYTHM_SCENE_LIGHT_RELEASE' },
+  { name: '難易度 SINGULARITY', flag: 'RHYTHM_SINGULARITY_RELEASE' },
+  { name: 'モンヒロビートの見やすい視点と坂のスライド', flag: 'RHYTHM_CLEAR_VIEW_RELEASE' },
   { name: 'ボタンの音(枝 claude/ui-se-release)', mark: 'ボタンや育成の音が、新しくなりました' },
 ];
 
