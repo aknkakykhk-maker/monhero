@@ -4,7 +4,7 @@
 // 何も保存しない。公開の印 RELEASE_FLAGS.monsucTrainPolish(偽)の後ろ。見本を撮るときだけ window.__MSX_POL = true
 const msxPolOn = () => (typeof msxKit === 'function' && msxKit() !== '') || (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucTrainPolish === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_POL === true);
 // トレーニングの名前を折ってよい所(道具と動作の境目)。狭い列で隣の名前に重ならないように
-const msxPolBreak = (t) => { const m = /^(.{2,}?)(ダッシュ|パズル|的当て|受け止め|かけ登り|ときあかし|くだき|よけ|割り)$/.exec(t || ''); return m ? `${m[1]}\u200b${m[2]}` : t; };
+const msxPolBreak = (t) => { const m = /^(岩|.{2,}?)(ダッシュ|パズル|的当て|受け止め|かけ登り|ときあかし|くだき|よけ|割り)$/.exec(t || ''); return m ? `${m[1]}\u200b${m[2]}` : t; };
 // 庭の景色: 立体から描き出した版(56-monsuc-kit.jsx の MSX_KIT_ART)に替える。会場・修行の景色は今までどおり
 const msxPolBg = (src) => { const m = /scenes\/(home-(?:spring|summer|autumn|winter)-(?:day|evening|night))\.(?:png|webp)/.exec(src || ''); return (m && typeof msxKitBg === 'function' && msxKitBg(m[1])) || src; };
 // 図形で描いた印。能力6つ(stat)とトレーニング6つ(train)。線は太く、左上からの光・右下の陰の2段塗り
