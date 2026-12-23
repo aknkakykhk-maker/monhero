@@ -22,7 +22,7 @@ const grab=(src,from,end='\n};')=>{const i=src.indexOf(from),j=src.indexOf(end,i
 const constLine=(src,name)=>{const m=src.match(new RegExp(`const ${name}=[^\\n]*`));return m?m[0]:'';};
 
 // ===== 刻みの置き方 =====
-const tickSrc=['RHYTHM_COMBO_TICK_EDGE_MS','RHYTHM_COMBO_TICK_MIN_GAP_MS','RHYTHM_COMBO_TICK_MIN_STEP_MS','RHYTHM_COMBO_TICK_FALLBACK_MS','RHYTHM_COMBO_TICK_DIVISION'].map(n=>constLine(data,n)).join('\n')
+const tickSrc=['RHYTHM_COMBO_TICK_EDGE_MS','RHYTHM_COMBO_TICK_MIN_GAP_MS','RHYTHM_COMBO_TICK_MIN_STEP_MS','RHYTHM_COMBO_TICK_FALLBACK_MS','RHYTHM_COMBO_TICK_DIVISION','rhythmChartDifficultyId'].map(n=>constLine(data,n)).join('\n')
   +'\n'+constLine(data,'rhythmBeatLineTime')+'\n'+grab(data,'const rhythmSlideBendTimes=')+'\n'+grab(data,'const rhythmComboTickTimes=');
 const api=new Function('rhythmBeatCurveAt',`${tickSrc}\nreturn {rhythmComboTickTimes};`)(()=>0);
 const T=api.rhythmComboTickTimes;
@@ -80,7 +80,7 @@ check('SQL の新しい見方は4つ区切りの -2 だけを数える',/array_l
 // ===== レイド・マルチ =====
 check('レイドは刻みも判定の数に入れる(取った刻みは JUST MARVELOUS・落とした刻みは MISS)',/MARVELOUS: \(Math\.floor\(Number\(r\.judgments\.MARVELOUS\) \|\| 0\)\) \+ tickJust/.test(raid)&&/const precise = \(Math\.floor\(Number\(r\.precise\) \|\| 0\)\) \+ tickJust;/.test(raid));
 // 2026-10-21 社長の決定で HELL は MASTER の1.5倍(それまでは MASTER と同じ 1.0)
-check('レイドの HELL の補正は MASTER の1.5倍',/MASTER: 1\.0, HELL: 1\.5 \}/.test(raid));
+check('レイドの HELL の補正は MASTER の1.5倍',/MASTER: 1\.0, HELL: 1\.5[ ,]/.test(raid));
 check('マルチは通信路を版で分ける',(multi.match(/rhythmMultiTopicTag\(\)/g)||[]).length>=4);
 
 console.log(failed?`\n${failed}件のNGがあります`:'\nすべてOK');
