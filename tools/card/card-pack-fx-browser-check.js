@@ -10,8 +10,11 @@
 //   ② 短め(mh_card_pack_fx_v1 = 'OFF'): 段を上がらず、すぐめくれる(前の開け方)。札はふつうの大きさ・紙吹雪なし
 //   ③ 出るカードは変わらない(渡した中身のまま並ぶ)
 //   ④ 実行時エラーが無い
+//   ★見るのは、今までのパックの画面(87 の CardPackOpen の元の形)。公開の印が入った版では、印を切に読み替えて開く(2026-12-23)。
+//     新しい見た目のパック(石の袋)の強め・短め・中身は card-pack-stone-browser-check.js が見る
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
+const { closeHomeRefresh } = require('../boot/refresh-closed-route');
 const PORT = 8964;
 const SHOT = process.env.SHOT_DIR || '';
 let failed = 0;
@@ -38,8 +41,9 @@ const PACK = [{ no: '001', rarity: 'normal', slot: 'tech' }, { no: '013', rarity
       const page = await ctx.newPage();
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+      const closed = await closeHomeRefresh(page);
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => typeof CardPackOpen === 'function' && typeof ReactDOM !== 'undefined', null, { timeout: 90000 });
+      await page.waitForFunction(() => typeof CardPackOpen === 'function' && typeof ReactDOM !== 'undefined', null, { timeout: 90000 }); closed.confirm();
       await page.evaluate(([saved, pack]) => {
         if (saved === null) localStorage.removeItem('mh_card_pack_fx_v1'); else localStorage.setItem('mh_card_pack_fx_v1', saved);
         const div = document.createElement('div');

@@ -2240,6 +2240,18 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     b.addEventListener('load', on, true);
     return () => b.removeEventListener('load', on, true);
   }, [!!replay, !!watch]);
+  // ふつうの対戦も、手札の絵が後から出て高さが増え、下のボタンが盤の外へ出た時だけ測り直す(320×568 で下に余白がある時、次に描き直すまで
+  //   「攻撃終わり」のボタンが切れていた。2026-12-23)。入り切っている間は何もしない
+  useEffect(() => {
+    const b = boardRef.current;
+    if (replay || watch || !homeRefreshOn() || !b) return undefined;
+    const on = (e) => {
+      const t = e.target; if (!t || t.tagName !== 'IMG' || !t.closest('[data-card-hand]')) return;
+      const f = b.querySelector('[data-card-footer]'); if (f && f.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom + 0.5) setBoardFitTick((n) => n + 1);
+    };
+    b.addEventListener('load', on, true);
+    return () => b.removeEventListener('load', on, true);
+  }, [!!replay, !!watch]);
   React.useLayoutEffect(() => {
     const b = boardRef.current;
     const f = b && b.querySelector('[data-card-footer]');
