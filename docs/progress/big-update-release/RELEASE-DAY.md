@@ -13,7 +13,7 @@
 | 午後 | 社長が iPhone で見る(下の「社長に見てもらう所」)。SINGULARITY と演奏の重さもここで測る | 社長・窓口 |
 | 16:30 まで | 印の PR を出す。検査に40〜55分 | まとめ役 |
 | 17:30 ごろ | 検査が緑・ミハリ(検査部)の OK がそろう。赤が1回出ても 18:30 ごろ | マージ係10・検査部 |
-| 合図の後 | SQL 2本(マージの約30分前) → マージ → 本番の確かめ(マージから約10〜18分) | 窓口・マージ係10・まとめ役 |
+| 合図の後 | SQL(モンサクの β4・マージの約30分前) → マージ → 本番の確かめ(マージから約10〜18分) | 窓口・マージ係10・まとめ役 |
 
 **19:00 までにマージできなければ、20:00 に間に合わない見込みを窓口へ知らせる**(公開の作業に約10〜18分かかるため)。
 
@@ -24,16 +24,21 @@
 - [ ] 社長が iPhone で見て OK
 - [ ] 更新履歴の時刻が、公開の時刻に合っている
 
-## 2. 窓口が SQL を流す(マージの約30分前・この順)
+## 2. 窓口が SQL を流す(マージの約30分前)
 
-| 順 | ファイル | 流した後の確かめ |
-| --- | --- | --- |
-| 1 | `docs/sql/monsuc-rank/MONSUC_RANK_BETA4_REOPEN_APPLY.sql` | 同じ所の `MONSUC_RANK_BETA4_REOPEN_VERIFY.sql`。4行とも `ok` と `rights_ok` が真 |
-| 2 | `docs/sql/rankings/RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql` | 最後の問い合わせに2行出て、どちらにも `SINGULARITY` がある |
+**流すのは、モンサクの β4 を開く1つだけ。** `docs/sql/monsuc-rank/` の3つを、この順に。
+くわしい手順は [`monsuc-release-2026-12-23/README.md`](../monsuc-release-2026-12-23/README.md)(枝 `claude/monsuc-release-prep-20261223`。公開の PR で一緒に入る)。
 
-- 1 は、名前の似た **`MONSUC_RANK_BETA4_APPLY.sql` と取り違えない**(前の版の物)
-- どちらも記録の行は消さず、書き換えない。先に流しても、今の本番の遊びには響かない
-- 片方でも失敗したら、マージしないでまとめ役へ。2 が無いまま公開すると、SINGULARITY のプレイ記録が残らない
+1. `MONSUC_RANK_BETA4_REOPEN_APPLY_TEST.sql`(試し)
+2. `MONSUC_RANK_BETA4_REOPEN_APPLY.sql`(本番に効く)
+3. `MONSUC_RANK_BETA4_REOPEN_VERIFY.sql`(確かめ。4行とも `ok` と `rights_ok` が真)
+
+- 名前の似た **`MONSUC_RANK_BETA4_APPLY.sql` と取り違えない**(前の版の物)
+- 記録の行は消さず、書き換えない。先に流しても、今の本番の遊びには響かない
+- 失敗したら、マージしないでまとめ役へ
+
+**SINGULARITY の SQL は済み**(`RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql`)。本番の2つの表とも受け付ける形になっているのを、窓口が 12/23 13:30 に確かめた。流し直さない。
+**`RHYTHM_HELL_DIFFICULTY_APPLY.sql` も流し直さない**(前の形に戻り、SINGULARITY の記録を受け付けなくなる)。
 
 ## 3. マージ
 

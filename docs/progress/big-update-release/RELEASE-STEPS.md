@@ -56,12 +56,7 @@ main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ラ
 
 ## 3. 窓口が SQL を流す(マージの前)
 
-| 順 | SQL | 何のため |
-| --- | --- | --- |
-| 1 | `docs/sql/monsuc-rank/MONSUC_RANK_BETA4_REOPEN_APPLY.sql` | モンサクのランキングを β4 で開く |
-| 2 | `docs/sql/rankings/RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql` | 難易度 SINGULARITY の記録を受け取る(#10601 の枝にある) |
-
-1 は枝 `claude/monsuc-new-aids-plan` にある(ミハリ3が中身を確認済み。確かめ用の `…_REOPEN_VERIFY.sql` も同じ所)。**前からある `MONSUC_RANK_BETA4_APPLY.sql` とは別の物。取り違えない。**
+[`RELEASE-DAY.md`](RELEASE-DAY.md) の「2」のとおり。残りはモンサクの β4 を開く1つだけ(SINGULARITY の分は 12/23 に済み)。
 
 ## 4. マージと、その後
 
