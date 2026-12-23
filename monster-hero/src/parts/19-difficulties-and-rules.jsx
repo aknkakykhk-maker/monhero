@@ -11,9 +11,12 @@ const SKIP_TICKETS = (typeof SKIP_TICKET_BY_DIFFICULTY !== 'undefined' && SKIP_T
 // 本文と HELP_SCREEN_COVERAGE は先に書き上げておき、公開フラグ1つで同時に出るようにしてある
 // 隠す単位はカテゴリ・項目・本文のかたまり(blocks)の3つ。
 // 既存の項目へ「公開後だけ出したい1段落」を足せるよう、blocksも同じ名札で絞り込む
-const releasedHelpTopic = (topic) => (Array.isArray(topic.blocks) && topic.blocks.some(block => !releasedForPlayers(block)))
-  ? { ...topic, blocks: topic.blocks.filter(releasedForPlayers) }
-  : topic;
+// 助手のひとことは1項目に1つなので、公開後に替える文は topic.afterRelease = { flag, assistant, assistantBy } に書く(2026-12-23)
+const releasedHelpTopic = (topic) => {
+  const after = topic.afterRelease;
+  const next = after && RELEASE_FLAGS[after.flag] === true ? { ...topic, assistant: after.assistant, assistantBy: after.assistantBy } : topic;
+  return Array.isArray(next.blocks) && next.blocks.some(block => !releasedForPlayers(block)) ? { ...next, blocks: next.blocks.filter(releasedForPlayers) } : next;
+};
 const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HELP_CATEGORIES)) ? HELP_CATEGORIES : [])
   .filter(releasedForPlayers)
   .map(category => (Array.isArray(category.topics)
