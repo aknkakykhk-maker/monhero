@@ -100,8 +100,8 @@ function MsxBoutHud({ side, member, hp, maxHp, guts, gutsMax, delay, sf, reduce,
     <div className={`mbv-hud ${side}${low ? ` low ${low}` : ''}`} data-msa-hud={side}>
       <div className="fc">{member && typeof MsxMonFace === 'function' ? <MsxMonFace species={member.species} colors={member.colors}/> : null}</div>
       <div className="nm" data-msa-tn="">{member ? member.name : ''}</div>
-      <MsaGauge kind="hp" value={hp} max={maxHp} delay={delay} sf={sf} reduce={reduce}/>
-      <MsaGauge kind="gt" value={guts} max={gutsMax} delay={delay} sf={sf} reduce={reduce}/>
+      <MsaGauge kind="hp" value={hp} max={maxHp} delay={delay} sf={sf} reduce={reduce} every={48}/>
+      <MsaGauge kind="gt" value={guts} max={gutsMax} delay={delay} sf={sf} reduce={reduce} every={48}/>
       <div className="msa-gtags">{tags}</div>
     </div>
   );
