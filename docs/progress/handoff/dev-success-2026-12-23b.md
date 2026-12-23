@@ -6,10 +6,10 @@
 
 | 枝(どちらも PR なし・印は切) | 先端 | 中身 |
 |---|---|---|
-| `claude/monsuc-overall4-20261223` | `d4cfacbed` | 総点検の4つ(8・11・12・15位)。#10585 の控えの上 |
+| `claude/monsuc-overall4-20261223` | `8712b7744` | 総点検の4つ(8・11・12・15位)。#10585 の控えの上 |
 | `claude/monsuc-new-aids-plan` | このメモのコミット | 新しい助手3人と β4。上の枝と `claude/monsuc-tsuika-show` を取り込み済み |
 
-- 土台は #10585 の控え `claude/success-wood-rooms-20261222-review`(`863588897`・main は `d715b191` まで)
+- 土台は #10585 の控え `claude/success-wood-rooms-20261222-review`(`e3644ace4`・#10583 の全画面の一新の上に重ね直した版)
 - #10600(友情タッグの「×」)は main に入った
 - アワセくん(session_0113GBaBs5axLmCo8oAN9ibQ)へ2本の枝名を送った。全部を重ねて検査している
 - ミハリ2(session_0113GBaER4FT2ffSzpcp1DZz)へ助手の枝の確認を頼む(頼んだかどうかは、このメモの最後の「頼んだ事」)

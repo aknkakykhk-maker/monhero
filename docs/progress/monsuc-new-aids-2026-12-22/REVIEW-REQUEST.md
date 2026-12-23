@@ -4,7 +4,7 @@
 
 ## 1. 土台
 
-- main は `d715b191f157c37eab107b9d5cf623267923ec9a` まで。その上に #10585 の控え `claude/success-wood-rooms-20261222-review`(`863588897`)、総点検の4つ `claude/monsuc-overall4-20261223`、`claude/monsuc-tsuika-show` を重ねてある
+- main は `d715b191f157c37eab107b9d5cf623267923ec9a` まで。その上に #10585 の控え `claude/success-wood-rooms-20261222-review`(`e3644ace4fa7307fc461d4fee9dcc8965c86c86f`。#10583 の全画面の一新も入っている)、総点検の4つ `claude/monsuc-overall4-20261223`、`claude/monsuc-tsuika-show` を重ねてある
 - この枝だけの差分を見る時: `git diff origin/claude/monsuc-overall4-20261223...origin/claude/monsuc-new-aids-plan`
 
 ## 2. 保存
