@@ -53,7 +53,9 @@ const REGION_SAT_RATIO_MIN = 0.45;
 // ── 染色の大型アップデート(印 DYE_V2_OPEN)を入れた形も見る: MH_OPEN_FLAGS=DYE_V2_OPEN(ゲームのファイルは変えない) ──
 // 印を入れると部位の表が新しい物に替わり、「目は染めない」の範囲(notBbox)が表から消える。
 // そこで範囲は、印が切の時の表から読んで渡す(除く範囲は印が切の時とぴったり同じ)
-const DYE_V2 = String(process.env.MH_OPEN_FLAGS || '').split(',').map((f) => f.trim()).includes('DYE_V2_OPEN');
+// 公開して、ファイルの印そのものが入った時も同じ見方をする(2026-12-23。前は合図だけを見ていて、印を入れると目を塗り残しに数えて落ちた)
+const DYE_V2 = String(process.env.MH_OPEN_FLAGS || '').split(',').map((f) => f.trim()).includes('DYE_V2_OPEN')
+  || /^var DYE_V2_OPEN\s*=\s*true/m.test(fs.readFileSync(path.join(root, 'monster-hero/data/ally-monsters.js'), 'utf8'));
 // 新しい版から目を染めなくなった子は、四角ではなく目の形で持つ(元絵の画素)。四角で除くと、まわりの毛の塗り残しも
 // 目の半分だけが染まった時も見逃す(2026-12-23 ハムで実際にあった)。
 // この形の外は塗り残し0.2%以下、形の中は「染まっていない」ことを両方見る
@@ -81,7 +83,7 @@ const page = `<!doctype html><meta charset="utf-8">
 <script src="/monster-hero/data/images/images-ally.js"></script>
 <script src="/monster-hero/data/ally-monsters.js"></script>
 <script>
-${DYE_V2 ? 'if(!/off/.test(location.search))window.DYE_V2_OPEN = DYE_V2_OPEN = true;' : ''}
+${DYE_V2 ? 'window.DYE_V2_OPEN = DYE_V2_OPEN = !/off/.test(location.search);' : ''}
 ${dyeSource}
 window.__skipBoxes = () => Object.fromEntries(Object.entries(MASU_COLOR_REGION_HUES).map(([id, row]) => [id, (row || []).flatMap((def) => (Array.isArray(def) ? def : [def])
   .flatMap((a) => (a && a.notBbox) ? (Array.isArray(a.notBbox[0]) ? a.notBbox : [a.notBbox]) : []))]));
