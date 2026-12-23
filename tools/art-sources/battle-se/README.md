@@ -27,6 +27,8 @@
 - 前の `cannon-burst`・`mochi-swell`・`final-blast` は消した(`mochi-stick` はぺろりんが使う)(`monsuc.py` を回し直すと出てくるので、写さない)。`cannon-charge`・`cannon-fire`(印なし・-mid・-big)はメガレイなどが使っている
 - 短い動画に音を付ける: `measure/clip_mix.py`(部品と同じ決まりで混ぜる)
 
+社長の答え(12/23)「機械音的だからもっとエフェクトにあった音にしたい」→ 録音を主役にした2案を `mochi-beam-2.py` で作った(A 風と息 / B 水と粒。動画は docs/progress/battle-se-2026-12-23/mochi-beam-A-wind.mp4・mochi-beam-B-water.mp4)。**一定の高さで鳴り続ける合成の音を主役にしない。** 測る道具は `measure/steady.py`。
+
 ### 残っている事
 
 - メガレイ・ギガレイなど、ほかの太い光線の太さの段が決まったら合わせる
