@@ -21,12 +21,18 @@ const MSX_BETA3_AIDS = Object.freeze(['atsu', 'kiki']);
 //   (助手3人・特別な力・得意苦手・助手ごとの見た目・服・体力のアシスト・アシモンの相性・受け継ぐもの・みゅあの褒め 0.5)。
 //   β3 の育成は芯の rankBeta が 3(β3 のランキングへ送る)。公開の前に始めた途中の育成は、記録の印のまま最後まで今までどおり(数を変えない)
 const msxBeta3Rel = () => { try { return typeof RELEASE_FLAGS !== 'undefined' && !!RELEASE_FLAGS && RELEASE_FLAGS.monsucBeta3 === true; } catch (_) { return false; } };
+// β4 は公開中の助手・相性の仕組みを引き継ぐ。新規開始と編成の予告だけが現行版を参照する。
+// 続き・引退・再送は必ず保存された版を使う。従来の非公開テストには適用しない。
+// 印 RELEASE_FLAGS.monsucBeta4 が真になるまで、画面も新しい育成も今のまま(β3)。
+const msxBeta4Rel = () => { try { return msxBeta3Rel() && RELEASE_FLAGS.monsucBeta4 === true; } catch (_) { return false; } };
 // β3 の中身が入るか。公開の印が真なら誰でも。偽のあいだは、デバッグの入口(dbg)で切替が入のときだけ(今までどおり)
 const msxBeta3On = (dbg = false) => msxBeta3Rel() || (dbg === true && msxDbgKikiRead());
-// その育成が β3 の公開のあとに β3 で始めたものか(rankBeta 3)。デバッグの試しで始めた育成(rankBeta 2 で ax3 などを持つ)は含めない(今までどおり切替に従う)
-const msxRunIsB3 = (run) => !!(run && run.s && run.s.rankBeta === 3);
+// β3 で導入した助手別の見た目は β4 でも有効。デバッグで始めた β2 は含めない。
+const msxRunIsB3 = (run) => !!(run && run.s && (run.s.rankBeta === 3 || run.s.rankBeta === 4));
 // dbg … デバッグの入口のときだけ true(β3 の試しの切替を読む)。渡さなければ今までと同じ(β3 の公開の前はみゅあだけ)
-const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg));
+// β4 で選べるようになる助手(印 monsucBeta4 が真になってから)
+const MSX_BETA4_AIDS = Object.freeze(['sorashido', 'kyuko', 'erubin']);
+const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (MSX_BETA4_AIDS.includes(aid) && msxBeta4Rel()) || (MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg));
 
 // ---- 助手の服(2026-12-22 社長「助手の着替えが反映されてたらなしにしたい。モンサクのイベントで季節によって着替えるとかのほうがいい」→ 着替えるのは「イベントの場面だけ」) ----
 // モンサクの画面では、家の着替え(mh_assistant_costume_worn_v1)を使わず、いつもの服で出す。準備・育成・試合・引退・お話まで全部同じ。
@@ -169,10 +175,11 @@ function MsxBetaTalk({ keys, ctx = {}, always = false, onDone }) {
 }
 
 // タイトルの横の「β」
-function MsxBetaMark() { return <span className="msx-beta-mk" data-msx-beta-mark>β</span>; }
+function MsxBetaMark() { return <span className={`msx-beta-mk${msxBeta4Rel() ? ' b4' : ''}`} data-msx-beta-mark>{msxBeta4Rel() ? 'β4' : 'β'}</span>; }
 
 const MSX_BETA_CSS = `
 .msx .msx-beta-mk{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;background:#f472b6;color:#fff;font-size:11px;font-weight:900;line-height:17px;vertical-align:2px;letter-spacing:0}
+.msx .msx-beta-mk.b4{background:#9d174d;font-size:12px;line-height:18px}
 .msx .msx-beta-ov{z-index:60;align-items:flex-end;padding:14px 12px 22px;background:#0b092073}
 /* ストーリー選択の説明は「ストーリー詳細」のボタンを指すので、箱を上に出し、ボタンを光らせる(箱の下に隠れていた。r1119-033 窓-13) */
 .msx .msx-beta-ov[data-msx-beta="scn"]{align-items:flex-start;padding-top:calc(14px + var(--mh-sa-top,0px))}

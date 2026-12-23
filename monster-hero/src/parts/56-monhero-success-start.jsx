@@ -423,13 +423,16 @@ function MsxSlotPicker({ idx, cur, own, unlocked, raised, stock = [], teamBox, t
 //   (中身の値を直す会話の変更がそのまま出る)。β3 の印が切のときは特別な力も偏りも効かないので null(どの助手でも欄ごと出さない)
 const MSX_AID_POWER = Object.freeze({
   mua: Object.freeze({ ico: '✨', line: () => '遊ぶ・休む・褒めるでエールをため、トレーニング1回を大きく伸ばす' }),
-  atsu: Object.freeze({ ico: '🔀', line: (SUC) => `トレーニングで上がる3能力を、好きな3つに入れ替える(育成中${(SUC && SUC.ARRANGE && SUC.ARRANGE.max) || 3}回)` }),
+  atsu: Object.freeze({ ico: '🔀', line: (SUC) => `トレーニングで上がる3能力を、好きな3つに入れ替える(育成中${msxArrMax(SUC)}回)` }),
   kiki: Object.freeze({ ico: '🔥', line: () => '体力が多いときの一発で、主の能力を大きく伸ばす' }),
+  sorashido: Object.freeze({ ico: '📅', line: () => '来てほしい仲間と日を予定に書くと、その日に必ず来る' }),
+  kyuko: Object.freeze({ ico: '👁️', line: () => '先の集まりを読んで、1番いい日に勝負する' }),
+  erubin: Object.freeze({ ico: '🤲', line: () => '困っている仲間を助けると、あとで力になってくれる' }),
 });
 const msxAidTraits = (aid, SUC, on) => {
   if (!on) return null;
   const P = MSX_AID_POWER[aid];
-  const name = aid === 'atsu' ? (typeof MSX_ARR_NAME === 'string' ? MSX_ARR_NAME : 'あつ流アレンジ') : (typeof MSX_AX_NAME !== 'undefined' && MSX_AX_NAME[aid] ? MSX_AX_NAME[aid].name : '');
+  const name = aid === 'atsu' ? (typeof MSX_ARR_NAME === 'string' ? MSX_ARR_NAME : 'あつ流アレンジ') : (typeof MSX_AX_NAME !== 'undefined' && MSX_AX_NAME[aid] ? MSX_AX_NAME[aid].name : typeof MSX_A2_NAME !== 'undefined' && MSX_A2_NAME[aid] ? MSX_A2_NAME[aid] : '');
   const T = SUC && SUC.AX3 && SUC.AX3[aid] && SUC.AX3[aid].train ? SUC.AX3[aid].train : {};
   const v = (k) => (Number.isFinite(Number(T[k])) ? Number(T[k]) : 0);
   const sc = MSX_SCENARIOS.find((x) => x.aid === aid);
@@ -466,9 +469,11 @@ function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
 
 // 助手を選ぶ画面の「特色」の札と詳細ページ(r1205-017・社長「いまいち助手の特色が分かんないからわかりやすく選ぶときに出して。文章多くなるならタップして詳細ページ作って」)。
 //   札は1〜2行の短い言葉だけ。数字は芯(SUC.AX3・SUC.ARRANGE)から読む(中身を直す会話の変更がそのまま出る)。詳しい使い方・条件・性格・組み合わせ・ヘルプの絵は詳細ページへ
-const msxAidAx = (SUC, aid) => (SUC && SUC.AX3 && SUC.AX3[aid] ? SUC.AX3[aid] : {});
+// これから始める育成の数(β4 の公開のあとは β4 の数)
+const msxAidB4 = () => typeof msxBeta4Rel === 'function' && msxBeta4Rel();
+const msxAidAx = (SUC, aid) => (SUC && typeof SUC.ax3For === 'function' ? SUC.ax3For(aid, msxAidB4()) : SUC && SUC.AX3 && SUC.AX3[aid]) || {};
 const msxAidNum = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
-const msxArrMax = (SUC) => msxAidNum(SUC && SUC.ARRANGE && SUC.ARRANGE.max, 3);
+const msxArrMax = (SUC) => msxAidNum(SUC && typeof SUC.arrFor === 'function' ? SUC.arrFor(msxAidB4()).max : SUC && SUC.ARRANGE && SUC.ARRANGE.max, 3);
 const MSX_AID_FEAT = Object.freeze({
   mua: Object.freeze({
     short: (SUC) => `遊ぶ・休む・褒めるでエールをため、ここぞのトレーニングを${msxAidNum(msxAidAx(SUC, 'mua').gain, 1.5)}倍に`,
@@ -501,6 +506,33 @@ const MSX_AID_FEAT = Object.freeze({
     ]; },
     pics: [['images/guide/monsuc-aid-kiki-use-v3.jpg', 'トレーニングを選ぶ画面で入魂の判子を押す'], ['images/guide/monsuc-aid-kiki-cut-v3.jpg', '一撃入魂のトレーニング']],
   }),
+  sorashido: Object.freeze({
+    short: (SUC) => `${SUC.AID2.sorashido.every}ターンごとに${SUC.AID2.sorashido.max}体まで、来る日を決められる`,
+    how: (SUC) => { const A = SUC.AID2.sorashido; return [
+      `${A.every}ターンごとに1回、来てほしい仲間・日・トレーニングを予定に書ける(合わせて${A.max}体まで)`,
+      '書いた仲間は、その日に必ずそのトレーニングへ来る',
+      `約束の日のトレーニングは、伸びが${Math.round(A.gain * 100)}%増える`,
+      '大会や休みで会えなかった予定は消える。体力を残して約束の日を迎えよう',
+    ]; }, pics: [],
+  }),
+  kyuko: Object.freeze({
+    short: (SUC) => `期ごとに1回、${SUC.AID2.kyuko.ahead}ターン先までの集まりが見える`,
+    how: (SUC) => { const A = SUC.AID2.kyuko; return [
+      `期ごとに1回、今日から${A.ahead}ターンの、どのトレーニングにだれが来るかが見える`,
+      '見えた中から、勝負の日とトレーニングを1つ決める。その日が来るまでは決め直せる',
+      `勝負の日のトレーニングは、伸びが${A.gain}倍になり、さらに${A.add}上乗せされる`,
+      '仲間がたくさん集まる日に、体力を残しておくのがコツ',
+    ]; }, pics: [],
+  }),
+  erubin: Object.freeze({
+    short: (SUC) => `${SUC.AID2.erubin.every}ターンごとに、困っている仲間を助けられる`,
+    how: (SUC) => { const A = SUC.AID2.erubin; return [
+      `${A.every}ターンごとに困っている仲間が見つかる。体力を${A.hp}使って助けると、親密度+${A.bond}・能力+${A.gift}`,
+      '助けた仲間は、次のトレーニングに必ずついてくる',
+      '助けた仲間は、トレーニングに失敗したとき1回だけ駆けつけて、成功に変えてくれる',
+      `全員を助けると1回だけ、仲のいい${A.big}体が次のトレーニングにそろう`,
+    ]; }, pics: [],
+  }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す
 function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
@@ -530,7 +562,7 @@ function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
           {pw && F ? (<>
             <div className="msx-dt-cap">特別な力の使い方</div>
             <ul className="v-aiddt-ul">{F.how(SUC).map((t, i) => <li key={i} style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(t) : t}</li>)}</ul>
-            <div className="v-aiddt-pics">{F.pics.map(([src, cap]) => <figure key={src}><img src={src} alt={cap} loading="lazy"/><figcaption>{cap}</figcaption></figure>)}</div>
+            {F.pics.length ? <div className="v-aiddt-pics">{F.pics.map(([src, cap]) => <figure key={src}><img src={src} alt={cap} loading="lazy"/><figcaption>{cap}</figcaption></figure>)}</div> : null}
           </>) : null}
           {tr && (tr.up.length || tr.down.length) ? (<>
             <div className="msx-dt-cap">得意・苦手</div>
@@ -833,7 +865,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       <div className="v-faces">
         {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFaceSm(msxFace(x.aid))} alt={msxAidName(x.aid)}/></button>)}
         {/* 準備中の助手は7人の黒い影を並べず、1枚にまとめる(Q-3-8)。押すとみゅあの一言(tut.lock) */}
-        {(() => { const soon = [...MSX_SCENARIOS.filter((x) => !msxAidOpen(x.aid)).map((x) => x.aid), ...MSX_SOON_AIDS]; return soon.length ? (
+        {(() => { const soon = [...MSX_SCENARIOS.filter((x) => !msxAidOpen(x.aid) && !MSX_SOON_AIDS.includes(x.aid)).map((x) => x.aid), ...MSX_SOON_AIDS.filter((a) => !msxAidOpen(a))]; return soon.length ? (
           <span className="lk soon v-soon1" role="button" tabIndex={0} aria-label="ほかの助手は準備中" data-msx-soon={soon[0]} onClick={() => setLockTalk((n) => n + 1)}>
             <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFaceSm(msxFace(a))} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
           </span>) : null; })()}

@@ -62,7 +62,7 @@ const battleFxBoostActKit = () => {
     K.r = r;
   };
   // 属性の組の絵。上限で手放されて読み直すことがあるので、打つ前に毎回つなぎ直す(十数枚だけ)
-  K.bindSet = (name) => { const N = BATTLE_FX_BOOST_SHEETS[name].sprites; for (const n in N) { const m = wrap(K.r.sprite(name, n)); if (n[1] === '#') K.soft[n] = m; else { X[n] = m; PV[n] = [N[n][4], N[n][5], N[n][6]]; } } };
+  K.bindSet = (name) => { const N = BATTLE_FX_BOOST_SHEETS[name].sprites; for (const n in N) { const m = wrap(K.r.sprite(name, n)); if (n[1] === '#') K.soft[n] = m; else if (/^x-/.test(n)) X[n.slice(2)] = m; else { X[n] = m; PV[n] = [N[n][4], N[n][5], N[n][6]]; } } };
   K.halo = (h) => K.soft['g' + h]; K.dot = (h) => K.soft['d' + h];
   K.spr = (g, m, x, y, w, h, a = 1, r = 0) => { if (!m || a <= 0.004) return; c.save(); c.globalAlpha = Math.min(1, a); c.translate(x, y); if (r) c.rotate(r); c.drawImage(m, -w / 2, -h / 2, w, h); c.restore(); };
   const SMOKE = Object.fromEntries(Object.entries({ dust: '#a58a68', smokeWarm: '#5b4037', smokeCold: '#51609a', smokeStorm: '#2b2350', mist: '#cfeaff' }).map(([k, h]) => [k, battleFxBoostTint(h)]));
@@ -71,11 +71,19 @@ const battleFxBoostActKit = () => {
   K.band = (g, n, z) => { const m = X.gb1, f = z / m.S; c.drawImage(m, -m.width / 2 * f, m.p0 * z, m.width * f, m.height * f); };
   K.glowPass = (f) => { if (K.r) K.r.add = 1; f(c); if (K.r) K.r.add = 0; };
   // その子。はっきり描く1体は画面の絵が動く(姿だけ記録)。薄い残像だけ canvas
+  const homeOf = (p0, X0) => { const H = X0.home; if (!H) return p0; const { lerp } = BFB, u = cl(Math.hypot(p0.x - H.x, p0.y - H.y) / H.d), p = { ...p0, x: p0.x + H.ox * (1 - u), y: p0.y + H.oy * (1 - u), s: H.foe ? lerp((62 + (p0.s - 62) * 0.3) * H.z, p0.s * H.e, u) : p0.s * lerp(H.z, H.e, u) }; if (H.mh) p.y += H.mh * (p.s / (62 * H.z) - 1) * (1 - u); return p; };
   K.body = (im, p, a, mid) => {
+    const X0 = K.xf; if (X0) { p = homeOf(p, X0); const q = { x: X0.x + X0.mir * X0.k * (p.x - X0.x), y: X0.y + X0.k * (p.y - X0.y), s: p.s * X0.k, r: (p.r || 0) * X0.mir, sx: p.sx, sy: p.sy }; if (mid) { const d = q.s / 2, c0 = Math.cos(q.r), s0 = Math.sin(q.r), v = d * (q.sy == null ? 1 : q.sy); q.x -= s0 * v; q.y += c0 * v - d; } if (K.rec) { if (a >= 1) K.rec.foe = q; else K.rec.ink = true; return; } if (a >= 1) return; const r = K.r, m = K.foeIm; if (!m || K.lite) return; const h = p.s, w = h * m.width / m.height; r.save(); r.alpha = a; r.translate(p.x, p.y - (mid ? h / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * X0.mir, p.sy == null ? 1 : p.sy); r.draw(m.sp, -w / 2, mid ? -h / 2 : -h * 0.96, w, h); r.restore(); return; }
     if (K.rec) { if (a >= 1) K.rec.me = { ...p, mid }; else if (!K.lite) K.rec.ink = K.rec.ink || !!K.ghost; return; }
     if (a >= 1 || !K.ghost || K.lite) return;
     const r = K.r, s = p.s * K.fit(p); r.save(); r.alpha = a; r.translate(p.x, p.y - (mid ? s / 2 : 0)); r.rotate(p.r || 0); r.scale((p.sx == null ? 1 : p.sx) * (r.mirror ? -1 : 1), p.sy == null ? 1 : p.sy); r.draw(K.ghost, -s / 2, mid ? -s / 2 : -s * 0.96, s, s); r.restore();
   };
+  // 敵の体(その場で動く技・全体攻撃)。はっきり描く1体は画面の絵、薄い残像と色の影だけ canvas
+  K.foeGhost = (im, p, a) => { if (K.rec) { K.rec.ink = true; return; } if (!im || !im.sp) return; const r = K.r, h = p.s, w = h * im.width / im.height; r.save(); r.alpha = Math.min(1, a); r.tint = im.tint || 0; r.translate(p.x, p.y); r.rotate(p.r || 0); r.scale(p.sx == null ? 1 : p.sx, p.sy == null ? 1 : p.sy); r.draw(im.sp, -w / 2, -h, w, h); r.tint = 0; r.restore(); };
+  K.foeBody = (im, p, a = 1) => { if (a < 1 || (im && im.tint)) { K.foeGhost(im, p, a); return; } if (K.rec) K.rec.foe = p; };
+  K.litOf = (im, col) => (im ? { ...im, tint: battleFxBoostTint(col) } : im);
+  K.cv = (w, h) => { const c1 = document.createElement('canvas'); c1.width = w; c1.height = h; return c1; };
+  K.wrap = wrap;
   K.drawBody = (im, x, y, s, r = 0, a = 1) => K.body(im, { x, y: y + s / 2, s, r }, a, 1); // 属性の組は、体の真ん中で場所を渡す
   // 影は、その子の分(1つ目)だけを画面の部品で出す。敵の影は画面にもうある
   K.shadow = (x, y, w, a) => { if (K.rec && !K.rec.shadow) K.rec.shadow = { x, y, w, a }; };

@@ -313,6 +313,7 @@ const Audio_ = (() => {
     "audio/nv-amb-wall-wind.mp3": "9b51d236e3b2",
     "audio/nv-amb-wind-soft.mp3": "9a3dd5b5665d",
     "audio/nv-amb-wind.mp3": "765781f9e9d8",
+    "audio/se-awakened-moo-apocalypse-2.mp3": "6c5f32a6a789",
     "audio/se-awakened-moo-apocalypse.mp3": "3ed18e30e8e7",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
     "audio/se-bt-blade-2.mp3": "e8e24a090a2a",
@@ -355,6 +356,62 @@ const Audio_ = (() => {
     "audio/se-bt-swing.mp3": "02acee26e429",
     "audio/se-bt-thunder.mp3": "7c223cf459bd",
     "audio/se-bt-water-hit.mp3": "93c70c5f077d",
+    "audio/se-bt2-b-bolt.mp3": "db18b8b22e95",
+    "audio/se-bt2-b-dark.mp3": "9e74a888cec9",
+    "audio/se-bt2-b-fire.mp3": "960420d5893b",
+    "audio/se-bt2-b-holy.mp3": "d91498bd0750",
+    "audio/se-bt2-b-ice.mp3": "3c54fd9dde1d",
+    "audio/se-bt2-b-magic.mp3": "cee90a17452a",
+    "audio/se-bt2-b-plant.mp3": "8be70be30d70",
+    "audio/se-bt2-b-slash.mp3": "9ec54337eb64",
+    "audio/se-bt2-b-strike.mp3": "ae3e8f334c06",
+    "audio/se-bt2-b-water.mp3": "cee6a4b94c6e",
+    "audio/se-bt2-c-bolt.mp3": "d82a831653c0",
+    "audio/se-bt2-c-dark.mp3": "cc4345296e7e",
+    "audio/se-bt2-c-fire.mp3": "991e1a6ed263",
+    "audio/se-bt2-c-holy.mp3": "08efd8e12e71",
+    "audio/se-bt2-c-ice.mp3": "763c5a0027b5",
+    "audio/se-bt2-c-magic.mp3": "79f23275080e",
+    "audio/se-bt2-c-plant.mp3": "3f7000cbe90a",
+    "audio/se-bt2-c-slash.mp3": "35ab246bfbe8",
+    "audio/se-bt2-c-water.mp3": "f7c8f0830444",
+    "audio/se-bt2-h-bolt.mp3": "aba5d1812f86",
+    "audio/se-bt2-h-dark.mp3": "acb6b5a2ca7e",
+    "audio/se-bt2-h-fire.mp3": "b0c24be186df",
+    "audio/se-bt2-h-holy.mp3": "e90a9fd7275a",
+    "audio/se-bt2-h-ice.mp3": "1e261cb795f3",
+    "audio/se-bt2-h-magic.mp3": "69813875edd5",
+    "audio/se-bt2-h-plant.mp3": "df4d167861da",
+    "audio/se-bt2-h-slash.mp3": "6123d97b204f",
+    "audio/se-bt2-h-water.mp3": "e3305fad94f3",
+    "audio/se-cb-cant.mp3": "224e04763c12",
+    "audio/se-cb-cutin.mp3": "b82e217fdc53",
+    "audio/se-cb-deal.mp3": "fc3c329667a7",
+    "audio/se-cb-defturn.mp3": "e65fa4dcf1f3",
+    "audio/se-cb-dodge.mp3": "079b5794d0ba",
+    "audio/se-cb-down.mp3": "87dfd9fa3960",
+    "audio/se-cb-draw.mp3": "6e0482b3ad7e",
+    "audio/se-cb-finish.mp3": "d16bbfcf706a",
+    "audio/se-cb-foe.mp3": "d3f21f194993",
+    "audio/se-cb-foeturn.mp3": "5653f5e8c835",
+    "audio/se-cb-guard.mp3": "9d24fc5f728f",
+    "audio/se-cb-guts.mp3": "545abd908f02",
+    "audio/se-cb-heal.mp3": "e072ba761d7c",
+    "audio/se-cb-hit1.mp3": "470d96a3ccbf",
+    "audio/se-cb-hit2.mp3": "dc59311ffcbe",
+    "audio/se-cb-hit3.mp3": "042d6490bb2e",
+    "audio/se-cb-lose.mp3": "33876bd4d7c5",
+    "audio/se-cb-pick.mp3": "a9b5b1bee08a",
+    "audio/se-cb-play.mp3": "d557b6ee1826",
+    "audio/se-cb-reflect.mp3": "7c556f44b651",
+    "audio/se-cb-sw1.mp3": "52750a1661e1",
+    "audio/se-cb-sw2.mp3": "8c9cf7b04c21",
+    "audio/se-cb-sw3.mp3": "65cbd1facd46",
+    "audio/se-cb-turn.mp3": "a226d8335db8",
+    "audio/se-cb-vs-s.mp3": "0266325c00f3",
+    "audio/se-cb-vs.mp3": "5679a0e12eee",
+    "audio/se-cb-win.mp3": "fd97d364aaa7",
+    "audio/se-cb-zero.mp3": "19ecc9a6cdff",
     "audio/se-flower-story-applause.mp3": "8cbd612de01b",
     "audio/se-flower-story-cheer-claps.mp3": "a1e4b639e7d0",
     "audio/se-flower-story-lab-blast.mp3": "5e1bbc9652a4",
@@ -1647,7 +1704,7 @@ const Audio_ = (() => {
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
-    const from = typeof opts?.at === 'function' ? Math.max(0, Number(opts.at()) || 0) : 0;
+    const from = Math.max(0, Number(typeof opts?.at === 'function' ? opts.at() : opts?.from) || 0); // 途中の秒から鳴らす。at = 鳴らす時に決める / from = 決まった秒
     if (from > 0 && from >= buffer.duration) return null;
     try {
       const player = new Tone.Player(buffer).connect(seBus);
@@ -1669,6 +1726,7 @@ const Audio_ = (() => {
     } catch (e) { return null; }
   };
   const playSeFile = (src) => playSeFileOn(src, false);
+  const playSeFileAt = (src, opts) => playSeFileOn(src, false, opts); // 大きさ(db)と、鳴らし始める秒(from)を選べる口
   const fgPlaySeFile = (src, opts) => playSeFileOn(src, true, opts);
   // 表へ戻ったら、出口の時計が実時間どおり進んでいるかを確かめる(2026-11-15 r1115-205)。0.4秒後に印を付け、さらに0.9秒後に比べる。
   //   止まっていたら作り直して鳴らし直す(演奏中の曲があるときは作り直さず、次のタップまで待つ)。起こせていなければ、次のタップで作り直す
@@ -2234,5 +2292,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();

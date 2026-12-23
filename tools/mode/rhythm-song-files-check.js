@@ -39,6 +39,8 @@ const songs = [...list.RHYTHM_SONGS,...list.RHYTHM_PROTO_SONGS];
 assert.deepEqual(Array.from(songs,x=>x.songId), Array.from(sourceSongs,x=>x.songId));
 // 一覧の表示に要る件数は取得を始めずに出せる。試験用の VM で HELL を含む場合も調べる。
 context.RELEASE_FLAGS=baseline.RELEASE_FLAGS={rhythmHell:true};
+// SINGULARITY(HELL と同じ譜面)の件数も、譜面を取りに行かずに出せる
+if(!context.localStorage)context.localStorage={getItem:k=>k==='mh_rhythm_singularity_preview_v1'?'1':null};if(!baseline.localStorage)baseline.localStorage={getItem:k=>k==='mh_rhythm_singularity_preview_v1'?'1':null};
 let tickCounts=0;
 for (const phase of ['before','after']) {
   context.__MH_RHYTHM_CHART_SWITCH=baseline.__MH_RHYTHM_CHART_SWITCH=phase;

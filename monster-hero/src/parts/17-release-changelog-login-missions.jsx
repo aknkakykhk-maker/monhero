@@ -132,6 +132,12 @@ const HOME_REFRESH_PUBLIC_RELEASE = false;
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
+  // ★rhythmSingularity … 難易度 SINGULARITY(HELL と同じ譜面を、激しく動く視点で遊ぶ段・2026-12-22)。印の本体は data/rhythm-mode.js の RHYTHM_SINGULARITY_RELEASE(社長の合図まで偽)。
+  //   真にする前に docs/sql/rankings/RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql を流す(先に出すと、遊んだ記録が1行も残らない)。
+  //   ヘルプと更新履歴も同じ回で出す。設定の「月蝕（固定）」と「視点演出」は、出したあとも残す(2026-12-23 社長「傾きと固定の設定は残しとこう」)
+  get rhythmSingularity() { try { return RHYTHM_SINGULARITY_RELEASE === true; } catch (_) { return false; } },
+  // 染色の大型アップデート(ヘルプ・更新履歴の出し分け)。印の本体は data/ally-monsters.js の DYE_V2_OPEN
+  dyeV2: (typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON),
   // 新しいホームと各入口(2026-12-22 ホーム刷新)。try で包むのは、この表だけを切り出して読む検査のため
   get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
@@ -1074,6 +1080,15 @@ const COMPENSATION_GIFTS = [
       { type:'dyeMock', amount:5 },
     ],
   },
+  // 2026-12-22 社長「14体とも濃くしてお詫びを配る」。染色の濃さと黒の見直しと同じ印(DYE_V2_OPEN)で出す(切のあいだは配らない)
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? [{
+    id: 'gift_compensation_20261222_dye_density',
+    title: 'お詫びのしるし',
+    description: '染色の濃さを見直し、すでに染めているモンスターの色も前より濃く見えるようになりました。染めなおしにお使いください。急に見た目が変わり、申し訳ありません。',
+    rewards: [
+      { type:'dyeMock', amount:5 },
+    ],
+  }] : []),
 ];
 // 【一度きりの付け替え】ログインボーナス4日目の「100」は、もともとブリーダー経験値の
 // つもりだったのに、報酬の種類をブリーダーポイント(pt)にしていたため使い道のないptが
@@ -1133,6 +1148,8 @@ const NEW_PLAYER_WAIVED_COMPENSATION_IDS = Object.freeze([
   'gift_compensation_20260801_points',
   'gift_compensation_20260823_skip',
   'gift_compensation_20260807_dye',
+  // 染色の濃さのお詫び(2026-12-22 社長「文を分けて配る」): はじめての人は見た目の変化を見ていないので、お詫びではなく記念の贈りものへ5個足す
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? ['gift_compensation_20261222_dye_density'] : []),
 ]);
 const normalizeWaivedCompensationIds = (value) => (Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id))] : []);
 // 配らないと決めたお詫びのうち、まだギフトボックスに無いもの(=控えに足すもの)
