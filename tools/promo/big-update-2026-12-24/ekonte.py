@@ -33,16 +33,14 @@ def build(bout):
         for at, d, st, tr in ((0, 'rising', .45, 'flash'), (8, 'star', 1.45, 'cut'), (14, 'eclipse', 1.35, 'slash'), (20, 'daisuki', 1.15, 'cut'), (26, 'bloom', 1.6, 'cut')): shot(v(39, at), 'bo/' + d, st, tr=tr, **C)
         text(v(39) + .15, 8 * BAR - .3, 'bout', 110, 'stamp')
     else: off[0] = -12
-    # 47–61 モンヒロバトル・タクティクスバトル
-    # 戦いの画面は、公開の印で新しい見た目になるタクティクスバトルで撮る(クラシックの戦いの画面は、一新の対象外)
-    # 必殺技: 子が大きく写るカットインと、技が咲く・落ちる瞬間だけを、寄って短い拍で重ねる(白く飛ぶ所・敵だけの所は使わない)
-    for at, d, st, sp, tr, z, c in ((0, 'nx/ex-tiger', .38, .78, 'slash', (1.42, 1.5), (.46, .38)), (4, 'nx/ex-eiki', .38, .78, 'slashr', (1.42, 1.5), (.52, .38)),
-                                    (8, 'nb/floriel', 1.14, .6, 'cut', (1.65, 1.78), (.5, .53)), (11, 'nb/floriel', 1.96, .55, 'cut', (1.5, 1.62), (.5, .2)), (15, 'nb/undine', 1.14, .68, 'cut', (1.35, 1.5), (.5, .2)),
-                                    (18, 'nx/ex-pandora', .38, .78, 'slash', (1.08, 1.12), (.5, .42)), (22, 'nb/pandora', 1.12, .5, 'cut', (1.2, 1.26), (.5, .3)), (25, 'nb/pandora', 2.36, .45, 'cut', (1.4, 1.6), (.5, .22))):
-        shot(v(47, at), d, st, speed=sp, tr=tr, trd=.18, zoom=z, c=c, punch=.10)
-    text(v(47) + .25, 2.35, 'battle', 80, 'open')
-    shot(v(54), 'tc/tac-turn', 1.3, tr='left', trd=.3, **F); text(v(54) + .2, 5 * BAR - .3, 'tac', 66, 'side')
-    # 61–75.5 染色・神殿・助手の部屋・カード
+    # 47–59 タクティクスバトル(社長 12/23 r1223-142)。相手は覚醒ムー。狙いの予告 → 連続の攻撃 → 必殺技が来る → EXスキルで反撃 → 大技で決める、と右肩上がりに。技の強化もこの流れの中で見せる
+    TB = lambda at, d, st, sp, tr, z, c, trd=.18, pn=.08: shot(v(47, at), 'tb/' + d, st, speed=sp, tr=tr, trd=trd, zoom=z, c=c, punch=pn)
+    TB(0, 'tb-open', .1, 1, 'slash', (1.0, 1.06), (.5, .45), .25, .05); TB(4, 'tb-open', 1.6, 1, 'cut', (1.12, 1.2), (.5, .12))
+    TB(7, 'tb-chain', 2.5, 1, 'cut', (1.6, 1.72), (.5, .345)); TB(10, 'tb-chain', 4.22, 1, 'slashr', (1.6, 1.74), (.5, .345))
+    for at, st, tr in ((13, 4.30, 'flash'), (16, 5.68, 'cut'), (19, 7.72, 'cut'), (21, 8.72, 'cut')): TB(at, 'tb-foe', st, 1, tr, (1.0, 1.07), (.5, .42))
+    for at, d, z0, c in ((23, 'tiger', 1.42, (.46, .38)), (26, 'eiki', 1.42, (.52, .38)), (29, 'pandora', 1.08, (.5, .42))): TB(at, 'ex-' + d, .38, 1, 'slash' if at != 26 else 'slashr', (z0, z0 + .08), c, pn=.10)
+    for at, d, st, sp, z, c in ((32, 'floriel', 1.14, .6, (1.65, 1.78), (.5, .53)), (35, 'floriel', 1.96, .55, (1.5, 1.62), (.5, .2)), (39, 'undine', 1.14, .68, (1.35, 1.5), (.5, .2)), (42, 'pandora', 1.30, .55, (1.2, 1.26), (.5, .3)), (45, 'pandora', 2.05, .5, (1.4, 1.62), (.5, .22))): TB(at, d, st, sp, 'cut', z, c, pn=.10)
+    [q[4].update(shade=(1300, 1440, .88)) for q in S if q[2] == 'tb/tb-open']; text(v(47) + .2, 7 * BEAT - .25, 'tac', 1420, 'stamp'); text(v(47, 23) + .1, 9 * BEAT - .15, 'tacex', 60, 'open'); [q[4].update(shade=(1440, 1620, .8)) for q in S if q[2] in ('tb/undine', 'tb/pandora')]; text(v(47, 39) + .05, 9 * BEAT - .1, 'tacfx', 1610, 'stamp')
     # 染色: 3体を「元の色 → 染めた色」の1回ずつ。筋が通り抜けて色が替わる所を大きく、最後の3拍は引いて、使った色が並ぶ札まで見せる
     # 決めはエイキ(社長 12/23 確定)。最後に置いて長く見せる: 7拍・7拍・10拍
     for i, (k, at, big) in enumerate((('pandora', 0, 5), ('undine', 7, 5), ('eiki', 14, 6))):
@@ -82,6 +80,8 @@ def build(bout):
     A += [dict(src=f + '.mp3', len=n, at=v0(0, q) + e, gain=g, fout=.3) for q, f, n, g, e in ((4, 'se-ms-big-boom', 2, -9, -.01), (6, 'se-pk-cut', 1, -6, -.02), (8, 'se-pk-cut', 1, -4, -.02), (8, 'se-ms-big-boom', 1.5, -13, -.01), (11.7, 'se-pk-kira-charge', 1.35, -8, 0), (14.2, 'se-ms-slash-l', 1.2, -9, 0), (16, 'se-pk-kira-open', 2.2, -5, -.02), (16, 'se-ms-big-boom', 2, -8, -.01))]
     for at, f, g in [(k(112), 'se-ms-big-boom', -6), (k(112), 'se-pk-cut', -4), (k(113, 1) - .05, 'se-ms-slash-l', -7), (k(118), 'se-ms-slash-l', -5), (g0, 'se-pk-kira-open', -9), (g0, 'se-ms-big-boom', -8), (g1, 'se-ms-big-boom', -7)]: A.append(dict(src=f + '.mp3', len=2.2, at=at, gain=g, fout=.3))
     # ゲームの効果音(カードの VS と、キラが割れて出る所)
+    # タクティクスの音: 当たり・必殺技のカットイン・EXスキル・大技(どれもゲームの効果音)
+    A += [dict(src=f + '.mp3', len=n, at=v(47, q) + e, gain=g, fout=.25) for q, f, n, g, e in ((0, 'se-ms-slash-l', 1.2, -9, 0), (7, 'se-ms-thunder', 1.0, -9, .05), (10, 'se-ms-slash-l', 1.0, -8, .05), (13, 'se-raid-dark', 1.4, -5, 0), (16, 'se-raid-charge', 1.2, -7, 0), (19, 'se-ms-big-boom', 1.5, -5, 0), (21, 'se-pk-kira-open', 1.2, -8, 0), (23, 'se-ms-thunder', 1.0, -8, 0), (26, 'se-ms-slash-l', 1.0, -8, 0), (29, 'se-ms-dark', .9, -7, 0), (35, 'se-ms-magic-l', 1.2, -7, 0), (39, 'se-bt-water-hit', 1.0, -7, 0), (45, 'se-ms-thunder', 1.0, -7, .05), (45, 'se-ms-big-boom', 1.6, -7, .25))]
     vs, pk = v(71, 2), v(73, 1); A += [dict(src='se-cb-vs.mp3', len=2.4, at=vs + .1, gain=-7, fout=.4), dict(src='se-pk-kira-charge.mp3', len=1.35, at=pk + .05, gain=-8, fin=.05, fout=.1), dict(src='se-pk-kira-open.mp3', len=2.2, at=pk + 1.36, gain=-6, fout=.6)]
     return dict(shots=S, texts=T, length=end, audio=A)
 if __name__ == '__main__':

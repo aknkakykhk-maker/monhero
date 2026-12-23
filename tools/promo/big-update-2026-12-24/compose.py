@@ -83,6 +83,8 @@ def shot_image(s, t):
         part = im.resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1)); b = stone(o.get('bg', 'stone')).copy(); d = ImageDraw.Draw(b)
         for k, col in ((12, (58, 41, 14)), (10, (214, 170, 84)), (6, (255, 232, 168)), (3, (110, 78, 28))): d.rounded_rectangle((px - k, py - k, px + w + k, py + h + k), 24 + k, fill=col)
         b.paste(part, (px, py), round_mask(w, h, 24)); im = b
+    if o.get('shade'):   # 字を置く所だけ、暗く沈める (上端 y0 から y1 にかけて)
+        y0, y1, k = o['shade']; g = 1 - k * np.clip((np.arange(H) - y0) / (y1 - y0), 0, 1); im = Image.fromarray((np.asarray(im, np.float32) * g[:, None, None]).astype(np.uint8))
     if o.get('dim'): im = Image.blend(im, Image.new('RGB', (W, H), (4, 8, 8)), o['dim'])
     if o.get('fadeout') and st + ln - t < o['fadeout']: im = Image.blend(Image.new('RGB', (W, H)), im, max(0, (st + ln - t) / o['fadeout']))
     return im
