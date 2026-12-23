@@ -186,6 +186,8 @@ const HERO = process.env.HERO || 'ゴーレム';
         await page.waitForTimeout(400);
         await page.evaluate(() => document.querySelector('[data-tactics-ex-close]')?.click());
       }
+      // ガッツが足りず1枚も置けないターンは、遊ぶ人と同じように「緊急回復」を押して進める(使わないと、いつまでも同じターンのまま待っていた・2026-12-23)
+      else if (!useSorashido) await page.locator('button[aria-label="緊急回復"]:not([disabled])').first().click({ timeout: 3000 }).catch(() => {});
       // 開いたままの窓(手札の窓など)を閉じてから、行動のボタンを押す。進まなければ押し直す
       await page.locator('[data-sorashido-hand-close]').click({ timeout: 1000 }).catch(() => {});
       // 予測は、味方の札を置いたあと・流す直前に読む(本編は味方の札の補正がコピーの予測に乗る)

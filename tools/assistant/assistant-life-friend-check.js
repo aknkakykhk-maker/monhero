@@ -152,6 +152,27 @@ const IDS = ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'er
 (async () => {
   const ALF = () => G('ALF_STORE');
   await G('ALF_STORE.load()');
+  // ⑳ 見ていない「おかえり」が、次の外出で消えない(2026-12-22)
+  { const keep = JSON.parse(JSON.stringify(ALF().state.st)); const gifts = []; ctx.__gift = async (g) => { gifts.push(g); return true; };
+    vm.runInContext('assistantLifeFriendSetGiftSender(__gift)', ctx);
+    const out = (abs, host, day) => ({ abs, ids: ['mua'], host, name: host, theirs: ['kiki'], word: 0, day, seen: false, rewarded: false });
+    const today = G('alfDay()'); const before = G(`alfDayShift('${today}', -1)`);
+    let st = { ...G('normalizeAssistantLifeFriend(null)'), day: today, beatP: 0 };
+    const trips = [out(1, 'aoi-0001', before), out(2, 'yuto-0001', before), out(3, 'aoi-0001', today), out(4, 'yuto-0001', today)];
+    for (const o of trips) { ctx.__st = { ...st, out: o }; st = G('alfComeBack(__st)'); }
+    st = G('normalizeAssistantLifeFriend')(JSON.parse(JSON.stringify(st)));
+    check('⑳ 4回ぶんが古い順に並ぶ(保存して読み直しても残る)', st.back.abs === 1 && st.wait.map(o => o.abs).join(',') === '2,3,4' && st.out === null);
+    ctx.__st = st; vm.runInContext('alfSaveSt(__st)', ctx);
+    check('⑳ まだ見ていない数に入る', G('assistantLifeFriendUnseen()') === 4, String(G('assistantLifeFriendUnseen()')));
+    const got = []; for (let i = 0; i < 5; i++) got.push(await G("assistantLifeFriendSeeOuting('back')"));
+    check('⑳ 1つずつ全部もらえる・もらい終えたら増えない', got.slice(0, 4).every(r => r && r.beatP === 100) && got[4] === null && gifts.length === 4 && new Set(gifts.map(g => g.id)).size === 4 && ALF().state.st.wait.length === 0, JSON.stringify(got));
+    check('⑳ きょうの数(1日300Pまで)には、きょう行った分だけ入る', ALF().state.st.beatP === 200, String(ALF().state.st.beatP));
+    ctx.__st = { ...ALF().state.st, beatP: 300, back: out(9, 'aoi-0001', today), wait: [] }; vm.runInContext('alfSaveSt(__st)', ctx);
+    const full = await G("assistantLifeFriendSeeOuting('back')"); check('⑳ きょう行った分は 1日300P で止まる', full && full.beatP === 0);
+    ctx.__st = { ...G('normalizeAssistantLifeFriend(null)'), back: out(1, 'aoi-0001', today), out: { ...out(2, 'yuto-0001', today), seen: true, rewarded: true } };
+    check('⑳ 様子をもう見た外出は並べない', G('alfComeBack(__st)').wait.length === 0);
+    check('⑳ 前の版の保存(待ちの項目が無い)・壊れた値は空', G('normalizeAssistantLifeFriend({ day: "2026-11-08" })').wait.length === 0 && G('normalizeAssistantLifeFriend({ wait: ["x", null, { ids: 1 }] })').wait.length === 0);
+    vm.runInContext('assistantLifeFriendSetGiftSender(null)', ctx); ctx.__st = keep; vm.runInContext('alfSaveSt(__st)', ctx); for (const k of Object.keys(mem)) delete mem[k]; writes.length = 0; calls.length = 0; }
   // 表が無い環境
   fakeServer = () => ({ status: 404, body: '{"code":"PGRST205","message":"Could not find the table"}' });
   calls.length = 0;
