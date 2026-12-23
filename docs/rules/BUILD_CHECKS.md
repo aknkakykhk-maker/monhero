@@ -264,3 +264,14 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
   「同じ sha で一度 NG になった検査が、回し直しや同じ sha の別の run の同じ台で OK になった」ものを、回数の多い順に上位だけ出す
 - **見回り用。CI の必須の検査ではない**(検査を消す・緩める道具でもない)。API は `--max-api`(既定 400)か上限で止まり、そこまでの結果を出す
 - 何度も上位に出る検査は、検査側(待ち方・決め打ちの時間)を直す。上の「検査を書くとき・直すときの決めごと」を見る
+
+### 検査から本番の Supabase へつながない(2026-12-23)
+
+検査のブラウザが本番への問い合わせの9割以上を占めていたので、3か所で止めている。止めるのは本番の Supabase 宛てだけで、検査が自分で決めた見本の返事(`page.route`)は届く。
+
+- `run-checks.js` … 起動する検査に [`tools/ci/no-production.js`](../../tools/ci/no-production.js) を必ず付ける
+- 会話で直接打った node … 会話の始まりのフック [`tools/hooks/no-production-env.js`](../../tools/hooks/no-production-env.js) が付ける。止めた時は「【本番の Supabase への通信を止めました】」と出る(検査の失敗ではない)。効くのは、これが入った後に始めた・開き直した会話から
+- CI … 検査の前に機械ごと止める([`tools/ci/block-production.sh`](../../tools/ci/block-production.sh))。検査を回す仕事を増やしたら、この段も入れる(`repo/no-production-check.js` が見張る)
+
+**わざとつなぐ時**: 命令の頭に `MH_PRODUCTION_OK=1` を付ける(例 `MH_PRODUCTION_OK=1 node tools/xxx.js`)。いつもつなぐ道具は `no-production.js` の `ALLOW` に、名前と理由を書く。
+**止めたら落ちた検査**は、本番の返事に頼っている。検査に見本の返事を持たせて直す(外して通さない)。
