@@ -79,7 +79,7 @@
 
 - #10583(全画面の一新)は main に入った(a8d66f8f)。印は社長の合図まで切
 - `claude/refresh-fix-run-20261223`(先端 571611a299): 総点検の 4・6・9・21・23位と横の供モン選び・配置・固有技の強化。社長と窓口の見た目の OK 済み。#10623 で必須6件が成功したが、イッシンくん2の頼みで閉じた。中身は組3(ズカンくん2の枝と一緒)に入る。自分で PR を出し直さない
-- `claude/refresh-fix-rest-20261223`(上の続き): 残り4つ(320のモード選択・難易度の札・横のリタイアと敗北・横のランキング)。写真は窓口へ送り、**見た目の OK 待ち**。OK が出たらイッシンくん2 `session_0113GBaEXbe9Gj3RcwKycH7P` に知らせて組に入れてもらう
+- `claude/refresh-fix-rest-20261223`(上の続き): 残り4つ(320のモード選択・難易度の札・横のリタイアと敗北・横のランキング)。窓口の見た目の OK 済み。イッシンくん2 `session_0113GBaEXbe9Gj3RcwKycH7P` の組4に渡した。敗北と種族チャレンジの札も写真で確かめ、横の種族チャレンジだけ直した(`6-species-yoko.webp`)
 - 順番の表(queue/merge.md)の `refresh-fix-run` の行は、閉じた PR だと道具で保留にできず「準備済み」のまま。窓口へ伝えた
 - 新しい部品を足したので、マージのあとにミハリの確認が要る(印を切って先にマージ可)
 
@@ -95,15 +95,15 @@
 - `monster-hero/src/parts/42-refresh-run.jsx`: `RefreshRunParty`(横で立っているモンスター)と `refreshRunCss()`(対戦の合間・AUTO の距離・入切・難易度の札・リタイア・ランキングの空き)。`T/C/W/A/L/U` が画面ごとの選び方
 - `42-refresh-b.jsx`: `RfbArt`(縮めた写し。真ん中は元の絵の道で引く)・`useRewardCardShowing`
 - `67-screen-pick.jsx`・`68-screen-run-result.jsx`: `data-screen` の目印と `RefreshRunParty` の差し込みだけ
-- 写真: `docs/progress/overall-fix-2026-12-23/` の5枚
+- 写真: `docs/progress/overall-fix-2026-12-23/` の6枚
 
 ### 次の1手
 
-窓口から、残り4つの写真の返事を受け取る。OK ならイッシンくん2へ先端を知らせる。直しなら `42-refresh-run.jsx` の終わりの「総点検の残り」の節を直し、`node tools/build.js` → `node tools/run-checks.js --changed` → 前後の写真を撮り直す。確かめていない所: 実機・敗北の画面・種族チャレンジの札。
+組4の PR が main に入ったかを見る。窓口から直しが来たら `42-refresh-run.jsx` の終わりの「総点検の残り」の節を直し、`node tools/build.js` → `node tools/run-checks.js --changed` → 前後の写真を撮り直す。確かめていない所: 実機。
 
 ### そのほか
 
-- 社長・窓口の返事待ち(何を聞いているか): 残り4つの写真(4-rest-yoko.webp・5-rest-tate.webp)の見た目の OK。320 でみゅあの吹き出しなどを出さなくした事も含む
+- 社長・窓口の返事待ち(何を聞いているか): なし(残り4つは窓口の OK 済み)
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
 
 ## 社長の決めごと(2026-12-18 から・この部に関わる分)

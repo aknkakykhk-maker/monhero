@@ -216,12 +216,16 @@ ${RF_B} .mhr-diff>.foe{bottom:calc(11px - var(--k)*14px);height:calc(42px + var(
 ${rfLand(`/* 横の難易度の札: 左 = 名前 → 敵 → 記録 → 強さ。数字を下へ寄せて、敵の立つ所を空ける */
 R .mhbs-screen:not([data-extreme-difficulties]) [data-difficulty-card].mhbt-tile.mhbt-tile{padding-top:6px!important;padding-bottom:4px!important}
 R .mhbs-screen [data-difficulty-card]:not(:has([data-species-reward-claimed]))>.mhbt-note{display:none}
-R .mhbs-screen [data-difficulty-card].mhbt-tile:not(:has([data-species-reward-claimed]))>.mhbt-cells{position:absolute;left:12px;bottom:8px;width:calc(50% - 20px);margin:0}
-R .mhbs-screen [data-difficulty-card].mhbt-tile:not(:has([data-species-reward-claimed]))>.mhbt-cells>div{padding:3px 0}
-R .mhbs-screen [data-difficulty-card].mhbt-tile:not(:has([data-species-reward-claimed]))>.mhbt-score{position:absolute;left:6px;bottom:44px;width:calc(50% - 10px);margin:0;padding:1px 4px 2px}
-R .mhbs-screen [data-difficulty-card].mhbt-tile:not(:has([data-species-reward-claimed]))>.mhbt-score b{font-size:20px;line-height:1.15}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-cells{position:absolute;left:12px;bottom:8px;width:calc(50% - 20px);margin:0}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-cells>div{padding:3px 0}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-score{position:absolute;left:6px;bottom:44px;width:calc(50% - 10px);margin:0;padding:1px 4px 2px}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-score b{font-size:20px;line-height:1.15}
 R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhr-pick-art.mhr-diff{opacity:1}
 R .mhbs-screen [data-difficulty-card] .mhr-diff>.foe{left:43%;bottom:calc(82px - var(--k)*8px);width:auto;height:calc(56px + var(--k)*38px)}
+/* 種族チャレンジの補足2行(初回クリアの説明)は消さず、右の報酬の下へ */
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-note:has(~[data-species-reward-claimed]){grid-column:2;grid-row:2;margin:4px 0 0;font-size:10px;line-height:1.35}
+R .mhbs-screen [data-difficulty-card].mhbt-tile:has(>[data-species-reward-claimed])>div:last-child{grid-row:3/span 2!important}
+R .mhbs-screen [data-difficulty-card].mhbt-tile>.mhbt-reward[data-species-reward-claimed]{min-height:44px;padding-block:3px}
 /* 敗北・リタイアの横: 左 = 結果とボタン / 右 = もらった物 */
 R .mh-game-over-screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:18px;justify-items:center}
 R .mh-game-over-head{grid-area:1/1;align-self:center}
