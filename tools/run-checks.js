@@ -141,6 +141,7 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
   { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },

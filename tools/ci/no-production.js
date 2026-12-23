@@ -6,6 +6,7 @@
 //   検査が自分で返事を決めている通信(page.route の fulfill)は、外へ出ないので今までどおり動く。
 // ・CI では、これに加えて機械そのものの名前の表(/etc/hosts)でも止める(compiled-check.yml)。ここを通らない起動も外へ出られない。
 // ・本番とのつながりをわざと確かめる検査は、下の ALLOW に名前と理由を書く。
+// ・会話で直接打つ node にも、会話の始まりのフック(tools/hooks/no-production-env.js)が付ける。わざとつなぐ時の外し方もそこに書いてある。
 // ・MH_PRODUCTION_LOG=<ファイル> で、止めた通信を1行ずつ残す。
 'use strict';
 const fs = require('fs');
@@ -15,11 +16,18 @@ const Module = require('module');
 const parts = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/26-supabase.jsx'), 'utf8');
 const HOST = (/const SUPABASE_URL = 'https:\/\/([a-z0-9]+\.supabase\.co)'/.exec(parts) || [])[1];
 if (!HOST) throw Error('本番の Supabase の名前を 26-supabase.jsx から読めません');
-const ALLOW = {}; // '検査の名前': '理由'
+const ALLOW = { // 'tools からの名前': '理由'
+  'playbot/player-battle-stats.js': '遊んだ記録の集計を本番から読む道具(検査ではない)',
+  'browser/visual-api-send.js': '画面の見直しを本番の Edge Function へ頼む道具(検査ではない)',
+};
 const DEAD = '127.0.0.1:9'; // だれも待っていない口。すぐに「つながらない」になる
 
 const command = path.relative(path.resolve(__dirname, '..'), process.argv[1] || '').split(path.sep).join('/');
-const note = what => { if (process.env.MH_PRODUCTION_LOG) fs.appendFileSync(process.env.MH_PRODUCTION_LOG, JSON.stringify({ command, what }) + '\n'); };
+// 直接打った時(MH_PRODUCTION_SAY=1)は、検査の失敗と見分けられるように、止めたことを画面に出す。最初の1件と、終わりに数だけ
+let stopped = 0;
+const say = text => { try { fs.writeSync(2, `【本番の Supabase への通信を止めました】${text}\n`); } catch { /* 出せなくても止める */ } };
+const count = what => { if (process.env.MH_PRODUCTION_SAY !== '1') return; if (!stopped++) { say(`${what}(検査の失敗ではありません。わざとつなぐ時は、命令の頭に MH_PRODUCTION_OK=1)`); process.on('exit', () => { if (stopped > 1) say(`全部で ${stopped} 件`); }); } };
+const note = what => { count(what); if (process.env.MH_PRODUCTION_LOG) fs.appendFileSync(process.env.MH_PRODUCTION_LOG, JSON.stringify({ command, what }) + '\n'); };
 
 function launchOptions(options = {}) {
   const args = [...(options.args || [])];
@@ -35,7 +43,7 @@ function launchOptions(options = {}) {
   return { ...options, args, env, ...(proxy && { proxy }) };
 }
 function watch(context) {
-  if (process.env.MH_PRODUCTION_LOG) context.on('requestfailed', r => { if (new URL(r.url()).host === HOST && /REFUSED|UNSAFE_PORT/.test(r.failure()?.errorText || '')) note(`${r.method()} ${new URL(r.url()).pathname}`); });
+  if (process.env.MH_PRODUCTION_LOG || process.env.MH_PRODUCTION_SAY === '1') context.on('requestfailed', r => { if (new URL(r.url()).host === HOST && /REFUSED|UNSAFE_PORT/.test(r.failure()?.errorText || '')) note(`${r.method()} ${new URL(r.url()).pathname}`); });
   return context;
 }
 const done = new WeakSet();
