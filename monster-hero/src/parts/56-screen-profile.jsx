@@ -70,7 +70,8 @@ const AssistantBondRewardList = ({ who, level, breederIcon, resolveIconUrl, onCl
     const box = listRef.current, row = nowRef.current;
     if (box && row) box.scrollTop = Math.max(0, row.offsetTop - (box.clientHeight - row.offsetHeight) / 2);
   }, []);
-  return (
+  // 横の画面では、画面の箱の中に出すと左の欄と下のタブが窓の上にかぶる。ModalSheet と同じく、箱の外(body)へ出す(2026-12-24)
+  const target = rotationAwarePortalTarget(), node = (
     <ModalFrame label={`${who.name}との仲良し度のごほうび一覧`} border="border-pink-400/70" onClose={onClose}>
       <div data-assistant-bond-reward-list={who.id}>
         <div className="flex items-center gap-2">
@@ -116,6 +117,7 @@ const AssistantBondRewardList = ({ who, level, breederIcon, resolveIconUrl, onCl
       </div>
     </ModalFrame>
   );
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
 };
 // ── プロフィール 案B(2026-11-23 社長「B．文字列注意ね」・台帳 r1119-028) ──
 // 上のページは「名刺・いちばんの記録・見せる欄・扉・持ちもの」。扉の先は記録・助手・見た目のページと、イベント回想(思い出)の窓。
