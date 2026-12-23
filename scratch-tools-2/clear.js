@@ -1,0 +1,16 @@
+// 新しい戦いの画面 × 技の新しい演出。画面の大きさごとに、味方の技・敵の攻撃・AIコピーの技を、当たりのころに撮る
+const {openBoostBattle,waitReady}=require('/home/user/monhero/tools/battle/battle-fx-boost-stage');const fs=require('fs');const [vp,port]=process.argv.slice(2),[W,H]=vp.split('x').map(Number),O='/tmp/claude-0/s/666295263158/scratchpad/clear/';fs.mkdirSync(O,{recursive:true});
+(async()=>{const b=await openBoostBattle({port:+port,dpr:1.5,viewport:{width:W,height:H},storage:{mh_home_refresh_preview_proto:'1'}}),p=b.page;try{
+const idle=()=>p.waitForFunction(()=>{const q=window.__bt.props();return q&&!q.isBusy&&q.hand.length},null,{timeout:30000});
+const shots=async(tag,go,cond)=>{await p.evaluate(()=>{window.__go=0});await go();await p.waitForFunction(cond,null,{timeout:12000,polling:15}).catch(()=>console.log(vp,tag,'始まりが見えない'));for(const [i,ms] of [[0,120],[1,260],[2,240]]){await p.waitForTimeout(ms);await p.screenshot({path:O+`${vp}-${tag}-${i}.png`})}
+console.log(vp,tag,await p.evaluate(()=>{const R=q=>{const e=document.querySelector(q);if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join()};return JSON.stringify({敵:R('[data-boost-foe]'),輪:R('[data-attack-target]'),枠0:R('[data-boost-ally="0"]'),コピー:R('[data-ai-copy-art]'),技名:R('[data-boost-name]'),数字:R('[data-enemy-popups]')})}))};
+await p.waitForTimeout(1500);const team=['Tiger','Golem','Mocchi','Pixie'].map((mon,slot)=>({slot,mon}));await p.evaluate(t=>{RELEASE_FLAGS.assistantSorashido=true;window.__bt.setup({team:t,hp:90000})},team);
+console.log(vp,'新しい画面か',await p.evaluate(()=>document.querySelectorAll('[data-boost-ally]').length+'枠・横はみ出し'+(document.documentElement.scrollWidth-innerWidth)));
+const N=await p.evaluate(()=>[HERO_ATK_NAMES.Tiger[0],HERO_ATK_NAMES.Golem[0]]);const L=[{slot:1,mon:'Golem',name:N[1],crit:true}];await p.evaluate(l=>window.__bt.cards(l),L);await waitReady(p,L);await p.screenshot({path:O+`${vp}-0idle.png`});
+await shots('1味方',()=>p.evaluate(l=>{window.__bt.fire(l)},L),()=>{const a=window.__bt.props().attackAnim;return a&&a.boost});await p.waitForTimeout(400);await idle();
+await p.evaluate(()=>window.__bt.foe({id:'Kawazumo',act:'normal',slot:2}));await p.evaluate(l=>window.__bt.cards(l),L);await p.waitForTimeout(900);
+await shots('2敵',()=>p.evaluate(l=>{window.__bt.fire(l)},L),()=>{const e=window.__bt.props().enemyAttackFx;return e&&e.boost});await p.waitForTimeout(400);await idle();
+await p.evaluate(()=>{const P=window.__bt.props();window.__bt.cards(P.hand.map((_,i)=>({slot:0,mon:'Tiger',name:HERO_ATK_NAMES.Tiger[i%3]})));const h=P.hand[0],t=TEACHING_CARDS.find(x=>x.id==='sorashido'),uid=h.uid;Object.keys(h).forEach(k=>delete h[k]);Object.assign(h,t,{uid,guts:0,baseGuts:0});P.setCardAssignments(a=>({...a}));P.processTurn([{card:h,handIndex:0,slotIdx:0}])});await p.waitForTimeout(500);await idle();
+await p.evaluate(()=>window.__bt.cards(window.__bt.props().hand.map((_,i)=>({slot:0,mon:'Tiger',name:HERO_ATK_NAMES.Tiger[i%3]}))));await p.waitForTimeout(900);
+await shots('3コピー',()=>p.evaluate(()=>{window.__bt.fire([{slot:1}])}),()=>{const a=window.__bt.props().attackAnim;return a&&a.boost&&a.boost.copy});console.log(vp,'エラー',b.errors.length,b.errors.slice(0,2));
+}finally{await b.close()}})().catch(e=>{console.log(vp,'失敗',String(e).slice(0,300));process.exit(1)});
