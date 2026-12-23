@@ -98,7 +98,7 @@ const PORT=Number(argOf('--port',9411));
   // 曲の頭から撮るとき、題の絵や「3・2・1」の間に時計を止めると、自動演奏だけが先に進んでしまう(2026-12-22 通しの動画の最初が全部 MISS になった)。
   //   ゲームの画面の曲の時間が進み始めるのを待ってから止める
   await page.waitForFunction(([sec,songId])=>{const text=(document.querySelector('[data-rhythm-play-area]')?.closest('body')||document.body).innerText,m=/(\d+):(\d\d)\s*\/\s*\d+:\d\d/.exec(text),left=/残り\s*(\d+):(\d\d)/.exec(text);
-    /* 時間の表示が「残り 0:40」だけの画面では、曲の長さから引いて今の時間にする */const total=(RHYTHM_SONGS.find(s=>s.songId===songId)||{}).durationMs/1000,at=m?Number(m[1])*60+Number(m[2]):left&&total?total-Number(left[1])*60-Number(left[2]):-1;return at>=Math.max(1,Math.floor(sec));},[from,SONG],{timeout:(from+90)*1000,polling:30});
+    /* 時間の表示が「残り 0:40」だけの画面では、曲の長さから引いて今の時間にする */const total=Number(((RHYTHM_SONGS.find(s=>s.songId===songId)||{}).difficulties||{}).EASY?.durationMs)/1000,at=m?Number(m[1])*60+Number(m[2]):left&&total?total-Number(left[1])*60-Number(left[2]):-1;return at>=Math.max(1,Math.floor(sec));},[from,SONG],{timeout:(from+90)*1000,polling:30});
   await page.evaluate(sec=>window.__mhFreezeSong(sec),from);
   await page.addStyleTag({content:'[data-rhythm-life],[data-rhythm-life-down-slam],[data-rhythm-down-vignette]{visibility:hidden!important}'});
   await page.waitForTimeout(800);
