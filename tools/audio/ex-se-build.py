@@ -1104,6 +1104,25 @@ def r_limit2(t, b=820, star=1250, fly=1800, fit=2020):
     ting(t, fit, -5, 24); chord(t, fit + 6, (12, 19, 24), -12, 'b', 0)
 FN['rt-limit2'] = (r_limit2, 3.2, 1.3, .45, 7000); up('rt-limit2', -15.6)
 
+# ---- 染色が決まった時(2026-12-23 社長「この形で進める」)。録音の水とハープだけで作る(1日に何回も聞くので、破裂・金属・式で作った鐘は使わない) ----
+#   0〜260 色の粒が足もとへ / 260〜1120 絵の具と光がらせんに上る(真ん中がいちばん速い)/ 1120 色の光がふわっと広がる(山)/ 1420 結果の札(決めの音は置かない)
+FT = 'fantasy-sound-effects-tinysized-sfx/'
+def swirl(t, ms, dur, tune, db, way, src='loop_water_01.ogg', at=0.0, peak=.55):      # 体のまわりを1回りする水の流れ: 左右へ動きながら、ふくらんで消える
+    x = o(WA + src, ('tape', tune), ('hp', 260), at=at, head=False); n = min(len(x), int(dur / 1000 * SR)); x = x[:n].copy(); u = np.linspace(0, 1, n)
+    e = np.where(u < peak, np.sin(u / peak * np.pi / 2) ** 2, np.cos((u - peak) / (1 - peak) * np.pi / 2) ** 2); q = way * np.cos(u * np.pi) * .75
+    x[:, 0] *= e * np.minimum(1, 1 - q); x[:, 1] *= e * np.minimum(1, 1 + q); t.add(ms, x.astype(np.float32), db, .3)
+def drop(t, ms, n, db, pan): t.add(ms, o(FT + 'water-drop-02.wav', ('tape', n), ('fade', [0, .1]), dur=.3), db, .4, pan)
+def r_dye(t, up=260, b=1120):
+    for ms, n, p in ((20, 5, -.6), (95, 9, .5), (165, 7, -.3), (225, 12, .35)): drop(t, ms, n, -17, p)
+    swirl(t, 60, 420, -3, -17, 1, 'loop_water_03.ogg', .2, .8)                                      # 足もとへ集まる
+    for i, (ms, d, tn, db) in enumerate(((230, 430, -2, -9), (480, 340, 1, -6), (690, 330, 4, -5.5), (880, 300, 7, -7.5))): swirl(t, ms, d, tn, db, (-1) ** i, 'loop_water_01.ogg', .15 + i * .55)
+    for i, (ms, n) in enumerate(((300, 0), (470, 4), (610, 7), (725, 12), (835, 16), (950, 19), (1050, 24))): t.add(ms, harp(n), -23 + i * .7, .5, (-.5 + i * .12) * (-1) ** i)
+    t.add(b - 10, o(WA + 'splash_08.ogg', ('tape', -5), ('lp', 5200), ('fade', [.03, .35]), dur=.7, head=False), -10, .5); swirl(t, b - 60, 760, -5, -2, 1, 'loop_water_01.ogg', 1.2, .12); swirl(t, b - 40, 620, -1, -4, -1, 'loop_water_01.ogg', 2.2, .1)   # 色の光が、水の幕のように外へ広がる
+    for n, p in ((0, -.4), (7, .4), (12, -.15), (16, .25), (24, 0)): t.add(b, harp(n), -9 if n != 24 else -11, .6, p)
+    gut(t, b, -17, 130, 80, .3); t.add(b + 10, o(CU + '6.ogg', ('tape', -3), ('fade', [.08, .5]), dur=1.1), -17, .6)
+    for ms, n, p in ((1250, 12, .5), (1340, 16, -.5), (1460, 19, .3)): drop(t, ms, n, -20, p)        # 光のしずくが散る
+FN['rt-dye'] = (r_dye, 2.5, 1.2, .5, 7500); up('rt-dye', -17.5, core=3)
+
 if __name__ == '__main__':
     out = sys.argv[1]; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else list(ALL)
     if only == ['bt2']: only = [k for k in ALL if k.startswith('bt2:') and not k.startswith(('bt2:ui-', 'bt2:rw-', 'bt2:pk-', 'bt2:pka-', 'bt2:pkb-', 'bt2:rt-', 'bt2:ms-', 'bt2:cb-', 'bt2:lf-', 'bt2:ho-'))]
