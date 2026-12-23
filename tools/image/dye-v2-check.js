@@ -53,7 +53,7 @@ check('「元の色」の印は、印が入のときだけ選べる・保存で�
   check('お詫び: 切のあいだは一覧に無い', !gifts(false).includes(GIFT));
   check('お詫び: 入にすると一覧に1つだけある', gifts(true).filter((x) => x === GIFT).length === 1);
 }
-for (const f of ['image/dye-precision-check.js', 'boot/gift-login-check.js']) {
+for (const f of ['image/dye-precision-check.js', 'image/dye-edge-check.js', 'boot/gift-login-check.js']) {
   let ok = true, out = '';
   try { execFileSync('node', [path.join(ROOT, 'tools', f)], { cwd: ROOT, env: env(true), encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { ok = false; out = String(e.stdout || e); }
   check(`入にした形で ${f} が通る`, ok, out.split('\n').filter((l) => l.startsWith('NG')).slice(0, 4).join(' / '));
