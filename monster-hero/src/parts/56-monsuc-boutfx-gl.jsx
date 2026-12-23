@@ -15,7 +15,8 @@ const msxFxTint = (v) => {
   if (n === undefined) { const solid = v[0] === '!'; const h = parseInt(v.slice(solid ? 2 : 1), 16) || 0; n = ((h >> 16) | (h & 0xff00) | ((h & 255) << 16) | ((solid ? 255 : 128) << 24)) >>> 0; MSX_FX_TINTS.set(v, n); }
   return n;
 };
-const msxFxCanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; if (f) f(c.getContext('2d')); return c; };
+// 下書きの面。中を読む(getImageData)・面へ写す、だけの使い捨てなので、読み書き用として作る。付けないと GPU 側に置かれ、読むたびに描き終わりを待って画面が止まり、面の分のメモリも二重にかかる
+const msxFxCanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); if (f) f(x); return c; };
 
 const msxFxRenderer = (canvas, W, H, keep = false) => {
   let gl = null;
