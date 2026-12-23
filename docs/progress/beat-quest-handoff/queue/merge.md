@@ -211,7 +211,7 @@
 | red-rework-20261223 | シクミくん3 | claude/red-rework-20261223 | cd4f5a7d58b5c72c05b0d22d14cdbb4ae0dc04c9 | 2026-12-23 07:24 | 2026-12-23 09:57 | マージ済み | [#10612](https://github.com/aknkakykhk-maker/monhero/pull/10612) | ミハリ2の中身OK済み。CI 6件成功(cd4f5a7d)。main の取り込みだけなら見直し不要。検査の門を変えるので、まとめずに単独が望ましい【09:57 マージ係9: main に入ったのを確かめて片づけ】 |
 | casebook-through-1223 | ヨミカエシくん | claude/casebook-through-20261223 | f7ed821213134d52ed82fa363a28a30e7aa26481 | 2026-12-23 10:09 | 2026-12-23 11:11 | 準備済み | 未作成 | 写真のOK・ミハリ2 OK・手元460本OK。マージ係9の組に入れてもらう(CIは組のPRで) |
 | asset-sync-manifest-20261223-ongaku | オンガクくん2(クロード・開発部) | claude/asset-sync-manifest-1223 | cf0e17c2aadf4c90944045cbbfc419a0d1c48976 | 2026-12-23 10:10 | 2026-12-23 10:10 | 準備済み | [#10619](https://github.com/aknkakykhk-maker/monhero/pull/10619) | #10476 の続き。asset-sync の一覧の読み先だけの直し。CI 全体と必須6件成功(実行51214557793)・ミハリ2 OK(cf0e17c2)・ゲーム本体と見た目は変わらない。大型アプデの列を待たせない所で(窓口)。受け手はマージ係9 |
-| refresh-fix-run | ナフダくん | claude/refresh-fix-run-20261223 | 571611a29967793d7ba16b4a0ca2c77c8bf5100c | 2026-12-23 10:53 | 2026-12-23 10:53 | 準備済み | 未作成 | 総点検の直し(対戦の合間の画面ほか・印は切)。検査482本OK |
+| refresh-fix-run | ナフダくん | claude/refresh-fix-run-20261223 | 571611a29967793d7ba16b4a0ca2c77c8bf5100c | 2026-12-23 10:53 | 2026-12-23 11:15 | 準備済み | [#10623](https://github.com/aknkakykhk-maker/monhero/pull/10623) | 総点検の直し(印は切)。検査482本OK・撮り比べ差0・社長の見た目OK済み。CI 待ち |
 | sorashido-check-close-1223 | ジンくん2 | claude/sorashido-check-close-1223 | a3f70ee3e5e6b214112ba6b04f1940cbc21898b5 | 2026-12-23 11:03 | 2026-12-23 11:03 | 準備済み | [#10622](https://github.com/aknkakykhk-maker/monhero/pull/10622) | 検査の1行だけの直し。急がない。ミハリ不要・手元の検査417本OK・CIの成功を待って入れる |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
