@@ -328,6 +328,7 @@ jobs:
           trap - EXIT
           wait "$all_files"
       - name: 検査から本番の Supabase への通信を止める
+        if: steps.size.outputs.run == 'yes'
         run: bash tools/ci/block-production.sh
       # 音量検査は新曲以外のPRと夜間でも選ばれる。配分前にすべての台で確かめる。
       - name: 音量検査に使う ffmpeg を確認
