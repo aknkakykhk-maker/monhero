@@ -47,6 +47,9 @@
 2. `https://aknkakykhk-maker.github.io/monhero/monster-hero/version.json` の `build` が、新しい時刻に変わるのを待つ(約10分・長いと18分)
 3. 変わったら、まとめ役が下の「社長に見てもらう所」を本番で1周し、窓口へ知らせる
 
+4. 窓口が、助手のおしゃべりの中身(assistant-chat)を配り直す: `node tools/ctx.js redeploy assistant-chat`。
+   忘れると、助手がおしゃべりで SINGULARITY を難易度に数えない
+
 ## 4. 社長に見てもらう所(縦と横の両方)
 
 1. 起動 → スタート画面 → 新しいホーム → 下のタブ5つ

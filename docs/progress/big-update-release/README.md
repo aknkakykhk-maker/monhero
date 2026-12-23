@@ -11,7 +11,7 @@
 | モンサクの新しい見た目・β4・新しい助手3人(ソラシド・きゅうこ・えるびん) | `RELEASE_FLAGS.monsucBeta4` | `17-release-changelog-login-missions.jsx` | 枝だけ(`claude/success-battle-20261222` ほか)。**ホームの印だけだと、モンサクの中が紫のまま**。印を入れる PR で `node tools/success/monsuc-aid-guide-shoot.js` を1回打ち、ヘルプの「助手ごとの特別な力」の絵を撮り直す(画面が木になり、今の絵は古く見える) |
 | モンヒロバトルの技の演出(味方と敵) | `BATTLE_FX_BOOST_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | 入れ物と印は main(切)。技ごとの分は #10518 ほか |
 | 染色の新しい部位と濃さ | `DYE_V2_OPEN` | `data/ally-monsters.js` | 枝だけ(#10523) |
-| ビート: 難易度 SINGULARITY | `RHYTHM_SINGULARITY_RELEASE` | `tools/mode/song-files/common.txt` | 枝だけ(#10601) |
+| ビート: 難易度 SINGULARITY | `RHYTHM_SINGULARITY_RELEASE` | `tools/mode/song-files/common.txt` | 枝だけ(#10601)。ヘルプの added・おしゃべりの説明(`claude/singularity-release-day-1224`)・公開の後に assistant-chat を配り直し(窓口) |
 | ビート: 見やすい視点と、上がる・下がるスライド | `RHYTHM_CLEAR_VIEW_RELEASE` | `tools/mode/song-files/common.txt` | 枝だけ(`claude/beat-slide-rise-1223`) |
 | ビート: 演奏中の表示「刃」 | `RHYTHM_HUD_LOOK_RELEASE` | `30-rhythm-hud-look.jsx` | 枝だけ(#10587) |
 | ビート: 演奏の光 / サビと曲の終わりの光 | `RHYTHM_LIGHT_RELEASE` / `RHYTHM_SCENE_LIGHT_RELEASE` | `17-release-changelog-login-missions.jsx` | 枝だけ(#10587) |
