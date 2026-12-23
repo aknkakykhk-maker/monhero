@@ -697,8 +697,6 @@ ${rfbOf(`${RFB_H} `, ['.rbt-line[data-rbt-mine]', '.rbt-line[data-rbt-mine].mhg-
 ${W} .rbt-who>p:first-child{font-size:14px;line-height:1.3;color:#fff;text-shadow:0 1px 2px #0009}${W} .rbt-who>p{font-size:11px;line-height:1.3}${W} .rbt-who>.text-slate-400{color:#b9aede}
 /* 順位がまだ無い時。残りの高さのまん中に置く。円盤石の内側の面に、モンスターの顔を入れる */
 ${rfbOf(`${RFB_H}[data-mh-refresh] `, ['[data-rhythm-ranking-scroll]', '[data-rhythm-buddy-ranking]>.overflow-y-auto', '[data-rhythm-beat-rank-ranking]>.overflow-y-auto'], ':has(>.rbt-empty)')}{display:flex!important;flex-direction:column}
-/* 低い横画面のイベント順位は、記録がまだ無い時も「今回/前回・イベント名・詳細」を1行に並べる(index.html の決まり)。上の flex がそれを消して、下の文が切れていた */
-${refreshBeatLand('R [data-rhythm-ranking-scroll]:has([data-rhythm-event-phase-tabs]):has(>.rbt-empty){display:grid!important}', ' and (max-height:520px)')}
 ${E}{--d:clamp(112px,calc(var(--mh-vh)*.21),176px);flex:1 0 auto;grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px 16px 12px!important;text-align:center;background:none!important;box-shadow:none!important;clip-path:none!important}
 ${E} .stand{position:relative;display:block;flex:none;width:var(--d);height:var(--d);margin-bottom:4px}${E} .rbt-disc{--w:var(--d);left:0;top:0;z-index:0}${E} .rbt-base{filter:none!important}
 ${E} .stand>span{position:absolute;z-index:1;left:9.5%;top:8.6%;width:79.6%;height:79.6%;overflow:hidden;border-radius:50%;background:#120a2a8a}${E} .stand img{position:absolute;left:5%;bottom:-4%;width:90%;height:90%;object-fit:contain}

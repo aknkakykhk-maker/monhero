@@ -4,7 +4,7 @@
 //   ・縦: 題名の行にアシスト・ミラー、決定の右にランキングがあり、どれも44px前後で押せる。下の3つ並びの段は出ていない
 //   ・縦: 題名「曲選び」が切れていない・横にはみ出してスクロールしない
 //   ・縦: 上のボタンでアシストを入れると ON になり、今までと同じ mh_rhythm_settings_v1 に保存される
-//   ・横: 置き場所は今までどおり(上のボタンは出さず、ジャケットの右の3つ並び)
+//   ・横: 置き場所は今までどおり(上のボタンは出さず、ジャケットの右の3つ並び)。新しい見た目(印 homeRefresh)の横は、縦と同じ置き場所(上の題名の行と、決定の右)
 // Playwright が無い環境では SKIP。
 //   node tools/mode/rhythm-portrait-play-modes-check.js
 const { passTitle } = require('../boot/pass-boot');
@@ -62,6 +62,12 @@ try{for(const [w,h] of [[390,844],[320,568],[844,390]]){const portrait=h>w;
   check(`${tag} 縦: 今までと同じ設定(mh_rhythm_settings_v1)に保存される`,after.saved===true);
   check(`${tag} 縦: アシストONの説明は今までどおり出る`,after.note);
  }else{
+  if(await page.evaluate(()=>typeof homeRefreshOn==='function'&&homeRefreshOn())){
+   check(`${tag} 横: 上の題名の行にアシスト・ミラーがあり、44px前後で押せる`,r.head&&r.headKeys.join(',')==='assistMode,mirrorChart'&&r.headSizes.length===2&&r.headSizes.every(([bw,bh])=>bw>=44&&bh>=44),JSON.stringify([r.headKeys,r.headSizes]));
+   check(`${tag} 横: 同じボタンの3つ並びは、ジャケットの右に出さない(2か所に出ない)`,!r.row,`${r.rowCount}個`);
+   check(`${tag} 横: 順位は決定の右にあり、押せる大きさ`,r.act&&r.actSize[0]>=44&&r.actSize[1]>=44,JSON.stringify(r.actSize));
+   await page.close();continue;
+  }
   check(`${tag} 横: 上のボタンは出さない`,!r.head);
   check(`${tag} 横: 置き場所は今までどおり(ジャケットの右の3つ並び)`,r.row&&r.rowCount===3,`${r.rowCount}個`);
   check(`${tag} 横: 決定の右のランキングは出さない`,!r.act);
