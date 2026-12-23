@@ -279,6 +279,82 @@ const xmasNovelGuideReplayPlan = (script, seen, endId, branchQs) => {
   return plan;
 };
 
+// ---- 見た結末を、お話の初めから通しで見る(2026-12-23 社長が転送した感想「断片的だと少し分かりにくかった」) ----
+//  見た結末だけ。道は案内・見返しと同じ道探し(推理は正解・行動は今までの道が先)で毎回求める。真エンドのあとの過去編の結末は、過去編の初めから。
+//  道の途中の状態(旗・手がかり・答え)は保存しない。続きは「場面と行の番号」だけを覚え、道を初めからたどり直して状態を作る。
+//  返す物: { e, start, picks, chapters:[{ id, cur }] }(chapters は道の上の章の頭。通る順)か null(道が無い・案内しない頁・まだ見ていない結末)
+const xmasNovelThroughMemo = new Map();
+const xmasNovelThroughWalk = (script, plan, seen, visit) => { // 道をたどる。visit が true を返したら止まる。返す物: 着いた結末 id か null
+  let st = xmasNovelSettle(script, plan.start, seen);
+  for (let k = 0; k < 20000 && st; k += 1) {
+    if (!st.row) return st.ending ? st.ending.id : null;
+    if (visit && visit(st)) return null;
+    if (st.row.t !== 'q') { st = xmasNovelGuideSkip(script, st, seen); continue; }
+    if (!Object.prototype.hasOwnProperty.call(plan.picks, st.row.id)) return null;
+    st = xmasNovelGuideAfter(script, st, st.row, plan.picks[st.row.id], seen);
+  }
+  return null;
+};
+const xmasNovelThroughPlan = (script, seen, endId) => {
+  if (!script || !endId || Object.prototype.hasOwnProperty.call(XMAS_NOVEL_GUIDE_NONE, endId)) return null;
+  const sv = { endings: (seen && Array.isArray(seen.endings)) ? seen.endings : [], read: (seen && Array.isArray(seen.read)) ? seen.read : [] };
+  if (!sv.endings.includes(endId)) return null; // まだ見ていない結末は出さない(ネタバレしない)
+  const key = `${endId}|${sv.endings.slice().sort().join(',')}|${sv.read.length}`;
+  if (xmasNovelThroughMemo.has(key)) return xmasNovelThroughMemo.get(key);
+  let plan = null;
+  try {
+    const found = xmasNovelGuideFind(script, sv, endId);
+    if (found && found.path && found.start) {
+      const p = { e: endId, start: { ...found.start }, picks: {}, chapters: [] };
+      found.path.forEach((x) => { p.picks[x.q] = x.pick; });
+      const end = xmasNovelThroughWalk(script, p, sv, (st) => {
+        const id = st.scene && st.scene.chapter;
+        if (id && !p.chapters.some((c) => c.id === id)) p.chapters.push({ id, cur: st.cur });
+        return false;
+      });
+      if (end === endId) plan = p; // たどり直して本当に着く道だけ
+    }
+  } catch (e) { plan = null; }
+  if (xmasNovelThroughMemo.size > 200) xmasNovelThroughMemo.clear();
+  xmasNovelThroughMemo.set(key, plan);
+  return plan;
+};
+// 覚えた場所(場面と行の番号)の状態を、道をたどって作る。道の上に無ければ null(台本が書き直された時など。呼ぶ側は初めから)
+const xmasNovelThroughAt = (script, plan, seen, at) => {
+  if (!plan || !at || typeof at.s !== 'string' || !Number.isInteger(at.i)) return null;
+  const sc = xmasNovelSceneById(script, at.s);
+  if (!sc || !sc.rows || !sc.rows[at.i]) return null;
+  let last = null; let over = false;
+  xmasNovelThroughWalk(script, plan, seen, (st) => {
+    if (st.cur.scene !== at.s) { over = !!last; return over; }
+    if (st.cur.idx > at.i) { over = true; return true; }
+    last = st;
+    return st.cur.idx === at.i;
+  });
+  if (!last) return null;
+  if (last.cur.idx === at.i) return last.cur;
+  if (last.row.t === 'q') return null; // 問いの先で別の場面へ進む道なら、その行は通らない
+  return { ...xmasNovelApplyRow(last.cur, last.row), idx: at.i }; // 早送りした台詞・地の文の途中
+};
+// 続きの保存: 新しいキー mh_xmas_novel_through_v1 に { v:1, at:{ 結末ID: { s:場面, i:行の番号, c:章 } } } だけ。最後まで見たら、その結末の分を消す
+const XMAS_NOVEL_THROUGH_KEY = 'mh_xmas_novel_through_v1';
+const xmasNovelThroughNormalize = (raw) => {
+  const out = { v: 1, at: {} };
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) && raw.at && typeof raw.at === 'object' && !Array.isArray(raw.at) ? raw.at : {};
+  Object.keys(src).forEach((id) => {
+    const x = src[id];
+    if (!/^END-[A-Za-z0-9-]+$/.test(id) || !x || typeof x.s !== 'string' || !x.s || !Number.isInteger(x.i) || x.i < 0) return;
+    out.at[id] = { s: x.s, i: x.i, c: typeof x.c === 'string' ? x.c : '' };
+  });
+  return out;
+};
+const xmasNovelThroughLoad = async () => {
+  try { return xmasNovelThroughNormalize(typeof storeGet === 'function' ? await storeGet(xmasNovelKeyOf(XMAS_NOVEL_THROUGH_KEY), null, false) : null); } catch (e) { return xmasNovelThroughNormalize(null); }
+};
+const xmasNovelThroughStore = async (v) => { try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_THROUGH_KEY), xmasNovelThroughNormalize(v), false); return true; } catch (e) { return false; } };
+// 問いの窓を出してから、自動で答えを決めるまでの時間(ms)。問いと答えを読める長さにする
+const xmasNovelThroughWait = (skip, auto, len) => (skip ? 700 : Math.min(7000, (auto === 2 ? 1200 : 1800) + (Number(len) || 0) * (auto === 2 ? 35 : 60)));
+
 // ---- 保存(mh_xmas_novel_guide_v1) ----
 const xmasNovelGuideNormalize = (raw) => {
   const out = { v: 1, bought: {} };

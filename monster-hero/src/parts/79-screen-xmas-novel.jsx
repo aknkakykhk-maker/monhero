@@ -1975,6 +1975,8 @@ const xmasNovelChapterLabel = (ch) => {
   if (ch.no === 9 && /終章/.test(ch.label)) return '終章';
   return `第${XMAS_NOVEL_KANJI[ch.no] || ch.no}章`;
 };
+// 通しで見る時の章の名前(外側の場面・結末にも短い名前を付ける)
+const xmasNovelThroughChName = (ch) => (!ch ? '' : ch.id === 'END' ? '結末' : ch.outside ? '幕間' : xmasNovelChapterLabel(ch));
 const xmasNovelNameOf = (row) => {
   if (!row || row.t !== 'line') return '';
   if (row.n) return row.n;
@@ -3406,6 +3408,24 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const guideRef = useRef(null);
   const guideKeepRef = useRef(false); // 案内を始める読み直しの start では、案内を消さない
   const putGuide = (g) => { guideRef.current = g; setGuide(g); };
+  // 見た結末を初めから通しで見る(2026-12-23): guide.through = 道の上の章の並び。続きの場所だけ mh_xmas_novel_through_v1 に書く
+  const [through, setThrough] = useState(null);
+  const throughRef = useRef(null); // 読み込む前は null(既定値で上書きしない)
+  const throughTimer = useRef(null);
+  const flushThrough = () => { if (!throughTimer.current) return; clearTimeout(throughTimer.current); throughTimer.current = null; void xmasNovelThroughStore(throughRef.current); };
+  const markThrough = (id, at) => { // at が無ければ、その結末の続きを消す(最後まで見た)
+    if (!throughRef.current) return;
+    const list = { ...throughRef.current.at };
+    if (at) list[id] = at; else delete list[id];
+    throughRef.current = { ...throughRef.current, at: list }; setThrough(throughRef.current);
+    if (throughTimer.current) clearTimeout(throughTimer.current);
+    throughTimer.current = setTimeout(flushThrough, 400);
+  };
+  useEffect(() => {
+    let alive = true;
+    xmasNovelThroughLoad().then((v) => { if (alive) { throughRef.current = v; setThrough(v); } });
+    return () => { alive = false; flushThrough(); };
+  }, []);
   const [guideOff, setGuideOff] = useState(null); // 案内から外れる選択の確かめ { q, key }
   const [panelIntro, setPanelIntro] = useState(null); // { id, fast, done, at } 人物紹介の行
   // 〔白い静寂〕の行(2026-12-02・亡霊ルート): { id, stage:'quiet'|'sound'|'done', beats, out, n }。白は次の白くない行で out にして、ゆっくり戻す
@@ -3528,12 +3548,24 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (how === 'branch' && typeof xmasNovelGuideReplayPlan === 'function') {
       try { plan = xmasNovelGuideReplayPlan(S, xmasNovelSeenOf(base), id, typeof xmasNovelEndsBranchQs === 'function' ? xmasNovelEndsBranchQs(S, id) : []); } catch (e) { plan = null; }
     }
+    if (how === 'through' || how === 'resume') {
+      const seen = xmasNovelSeenOf(base);
+      const p = xmasNovelThroughPlan(S, seen, id);
+      if (p) {
+        const at = how === 'resume' && throughRef.current ? xmasNovelThroughAt(S, p, seen, throughRef.current.at[id]) : null;
+        startThrough({ e: id, picks: p.picks, replay: true, through: p.chapters }, at || p.start);
+        endsReadRef.current = keep;
+        return;
+      }
+    }
     if (plan) { putGuide({ e: id, at: plan.at, picks: plan.picks, replay: true }); guideKeepRef.current = true; start(plan.start, true); }
     else start({ ...xmasNovelFreshCur(S), scene: id, idx: 0 }, true);
     endsReadRef.current = keep;
   };
+  const startThrough = (g, cur) => { putGuide(g); guideKeepRef.current = true; start(cur, true); }; // 通しで見る(初めから・続きから・章へ飛ぶ)
   // 見返しを抜ける(ほかの所から読む・タイトルへ): 見返す前の保存に戻し、見返しの光を消す
   const leaveReplay = () => {
+    flushThrough();
     if (!replayRef.current) return;
     replayRef.current = false;
     const b = replayBaseRef.current; replayBaseRef.current = null;
@@ -3541,6 +3573,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (guideRef.current && guideRef.current.replay) putGuide(null);
   };
   const close = () => {
+    flushThrough();
     if (storeTimer.current) { clearTimeout(storeTimer.current); void xmasNovelStore(saveRef.current, S); }
     // 開く前の曲へゆっくり戻す。開く前に曲が無かった時も、事件簿の曲(エンドの曲など)を鳴らしたままにしない(r1126-115 追記11④)
     try {
@@ -3582,7 +3615,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (!r) return base;
     let s = base;
     unreadRef.current = !!(r.k && !s.read.includes(r.k));
-    if (r.k && !s.read.includes(r.k)) s = { ...s, read: [...s.read, r.k] };
+    if (r.k && !s.read.includes(r.k) && !(guideRef.current && guideRef.current.through)) s = { ...s, read: [...s.read, r.k] };
     // 〔間〕の札: 曲を切ったあと一拍おいてから、文・効果音・演出を出す(既読スキップ中・章の札の下・返しの行は飛ばす)
     const holdMs = !skip && !opts.quiet && !opts.held && !opts.instant && (r.t === 'line' || r.t === 'band') && Number.isFinite(r.wait) && r.wait > 0 ? Math.min(1500, r.wait) : 0;
     const later = [];
@@ -3688,7 +3721,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       const ending = next.ending;
       // 「選び直す」はエンディングの「次」が問いの行(Q7a)のときだけ。場面(カーテンコール)へは settle が続けて入る
       const after = !replayRef.current && scene && scene.next && !xmasNovelSceneById(S, scene.next) && xmasNovelFindRow(S, scene.next) ? xmasNovelRetryCur(S, next.cur, scene.next, xmasNovelSeenOf(saveRef.current), routeRef.current) : null; // 戻る先の問いに着いた時の状態へ丸ごと戻す(死の分岐の印を残さない・2026-12-01)
-      if (replayRef.current) { if (guideRef.current) putGuide(null); setSt(next); setSkip(false); setSheet(null); setCard({ kind: 'ending', ending, replay: true }); return; }
+      if (replayRef.current) { if (guideRef.current && guideRef.current.through) markThrough(guideRef.current.e, null); if (guideRef.current) putGuide(null); setSt(next); setSkip(false); setSheet(null); setCard({ kind: 'ending', ending, replay: true }); return; }
       const firstTime = !s.endings.includes(ending.id); const marksBefore = xmasNovelBookmarks(s.endings); // 特別なしおり(r1126-115)は見たエンドから数えるだけ(保存は増やさない)
       s = { ...xmasNovelRecordEnding(s, ending.id, new Date().toISOString()), cur: after };
       if (typeof xmasNovelRankNote === 'function') xmasNovelRankNote({ k: 'end', id: ending.id }, { off: rankOff, script: S }); // ランキング(r1126-107)。見返すときは通らない
@@ -3747,6 +3780,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (next.row.t === 'panel') { panelChanged = xmasNovelPanelChanged(xmasNovelCastAt(S, cur, { before: true }), xmasNovelCastAt(S, cur)); if (next.row.stamp) xmasNovelSe('impact'); }
     }
     const settled = { ...next, cur, panelChanged };
+    if (replayRef.current && guideRef.current && guideRef.current.through && scene) markThrough(guideRef.current.e, { s: scene.id, i: next.cur.idx, c: scene.chapter || '' });
     if (next.row.t === 'q' && !replayRef.current && routeRef.current) putRoute(xmasNovelRouteRecord(routeRef.current, S, cur)); // 分かれ道の状態(r1126-102)
     s = arriveRow(next.row, { ...s, cur }, { held: chapterCard });
     setSt(settled);
@@ -3856,6 +3890,22 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     setReply({ list, i: 0, then: res.then, q });
     arriveRow(list[0], saveRef.current, { quiet: true });
   };
+
+  // 通しで見る間は、問いの窓を出して「この道」を光らせ、読める間をおいてから自動で決める(押せばすぐ進む)。ほかの窓を開いている間は止まる
+  const throughQ = guide && guide.through && sheet && typeof sheet === 'object' && sheet.q && !guideOff && !volOpen ? sheet.q : null;
+  useEffect(() => {
+    if (!throughQ || !Object.prototype.hasOwnProperty.call(guide.picks, throughQ.id)) return undefined;
+    const key = guide.picks[throughQ.id];
+    const opt = (throughQ.options || []).find((o) => o.i === key) || (throughQ.extra || []).find((x) => x.key === key);
+    const who = throughQ.kind === 'person' && !opt ? xmasNovelCastOf(key) : null;
+    const label = String(opt ? xmasNovelFill(opt.x, playerName) : who ? who.name : key).replace(/[「」]/g, '');
+    const ms = xmasNovelThroughWait(skip, save && save.auto, String(throughQ.x || '').length + label.length);
+    const el = document.querySelector('[data-xmas-novel-sheet] [data-xmas-novel-guide-mark]');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
+    const a = setTimeout(() => setPick({ qid: throughQ.id, key, label }), ms * 0.6);
+    const b = setTimeout(() => answer(throughQ, key), ms);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [throughQ, skip, save && save.auto]);
 
   // 文字送り
   //  〔ゆっくり〕の行は一字ずつ遅く(r1126-115 追記26 C1)
@@ -4033,7 +4083,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           {mode === 'ranking' && typeof XmasNovelRank === 'function' && <XmasNovelRank script={S} off={rankOff} onBack={() => setMode('title')} />}
           {/* 綴じた結末(台帳 r1126-115 追記23): 種類ごとの頁の束。部品は 79-xmas-novel-ends.jsx。戻るは左上に固定 */}
           {mode === 'endings' && typeof XmasNovelEndShelf === 'function' && (
-            <XmasNovelEndShelf script={S} save={save} route={route} onBack={() => setMode('title')}
+            <XmasNovelEndShelf script={S} save={save} route={route} through={through} onBack={() => setMode('title')}
               onReplay={(id, how) => replayEnding(id, false, how)} onJump={redoFrom} />
           )}
         </div>
@@ -4194,7 +4244,15 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         <button type="button" className="mh-nv-btn tool" data-xmas-novel-open-map onClick={() => setSheet('map')} aria-label="分岐図"><XmasNovelIcon d={XMAS_NOVEL_ICONS.map} /><span className="lbl">分岐図</span></button>
         {volBtn}
       </div>
-      {guide && <span data-xmas-novel-guide-on className="rounded px-1.5 text-[11px] font-black leading-[20px]" style={{ position: 'absolute', top: 'calc(var(--nv-art-top, 64px) + 2px)', right: 10, zIndex: 6, color: '#06231a', background: '#7fe0b8', pointerEvents: 'none' }}>{guide.replay ? '見返し中' : '案内つき'}</span>}
+      {guide && guide.through && (() => {
+        const n = guide.through.findIndex((c) => scene && c.id === scene.chapter);
+        return (
+          <button type="button" data-xmas-novel-through-on onClick={() => setSheet('through')} aria-label="通しで見ている章の一覧" className="flex items-start justify-end" style={{ position: 'absolute', top: 'calc(var(--nv-art-top, 64px) + 2px)', right: 10, zIndex: 6, minWidth: 44, minHeight: 44 }}>
+            <span className="rounded px-1.5 text-[11px] font-black leading-[22px]" style={{ color: '#06231a', background: '#7fe0b8', boxShadow: '0 2px 0 #2f7f61' }}>{n >= 0 ? `${xmasNovelThroughChName(chapter)} ${n + 1}/${guide.through.length}` : '通し'} ▼</span>
+          </button>
+        );
+      })()}
+      {guide && !guide.through && <span data-xmas-novel-guide-on className="rounded px-1.5 text-[11px] font-black leading-[20px]" style={{ position: 'absolute', top: 'calc(var(--nv-art-top, 64px) + 2px)', right: 10, zIndex: 6, color: '#06231a', background: '#7fe0b8', pointerEvents: 'none' }}>{guide.replay ? '見返し中' : '案内つき'}</span>}
       {guideOff && (
         <div className="mh-nv-sheet q" data-xmas-novel-guide-off style={{ zIndex: 40 }} onClick={() => setGuideOff(null)}>
           <div className="mh-nv-panel" onClick={(e) => e.stopPropagation()}>
@@ -4290,7 +4348,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       )}
       {/* 読んでいる途中の「綴じた結末」(≡ から)。閉じると読んでいた行へ。見返しは保存しないので続きの場所は動かない */}
       {sheet === 'endings' && save && typeof XmasNovelEndShelf === 'function' && (
-        <XmasNovelEndShelf script={S} save={save} route={route} inRead onBack={() => setSheet(null)}
+        <XmasNovelEndShelf script={S} save={save} route={route} through={through} inRead onBack={() => setSheet(null)}
           onReplay={(id, how) => replayEnding(id, true, how)} onJump={redoFrom} />
       )}
       {/* 読んでいる途中の「遺された影」(≡ から)。閉じると読んでいた行へ */}
@@ -4307,6 +4365,23 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           onClick={() => { if (typeof sheet === 'string') setSheet(null); }}>
           {/* 選択肢を待つ間は、黒いサンタの影を出さない(危ない選択の飾りにしない・台帳 r1129) */}
           <div className="mh-nv-panel" onClick={(e) => e.stopPropagation()}>
+            {sheet === 'through' && guide && guide.through && (<>
+              <div className="mh-nv-serif mh-nv-gold mb-2 text-center text-[18px] font-black">この結末までの章</div>
+              <div className="mh-nv-scroll flex-1 space-y-2 p-0.5" data-xmas-novel-through-list>
+                {guide.through.map((c) => {
+                  const ch = xmasNovelChapters(S).find((x) => x.id === c.id) || null;
+                  const here = !!(scene && scene.chapter === c.id);
+                  const title = ch && ch.id !== 'END' ? xmasNovelChapterTitle(S, ch, save.read) : '';
+                  return (
+                    <button type="button" key={c.id} className="mh-nv-btn wide mh-nv-serif" style={{ justifyContent: 'flex-start', gap: 10, minHeight: 44, fontSize: 13, textAlign: 'left' }} data-xmas-novel-through-ch={c.id} data-on={here ? '' : undefined} aria-current={here ? 'true' : undefined}
+                      onClick={() => startThrough(guide, c.cur)}>
+                      <span className="shrink-0" style={{ width: 52 }}>{xmasNovelThroughChName(ch)}</span><span className="min-w-0 flex-1">{xmasNovelWrap(title)}</span>{here ? <span className="shrink-0 text-[11px]">いまここ</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+              <button type="button" className="mh-nv-btn wide mt-3" onClick={() => setSheet(null)}>閉じる</button>
+            </>)}
             {sheet === 'log' && (<>
               <div className="mh-nv-serif mh-nv-gold mb-2 text-[18px] font-black">ログ</div>
               <div className="mh-nv-scroll flex-1 space-y-2 pr-1" ref={(el) => { if (el) el.scrollTop = el.scrollHeight; }}>
