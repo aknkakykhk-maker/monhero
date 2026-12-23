@@ -4,6 +4,8 @@
 //
 // ・ブラウザ(playwright)と node の通信のうち、本番の Supabase 宛てだけを「つながらない」にする。
 //   検査が自分で返事を決めている通信(page.route の fulfill)は、外へ出ないので今までどおり動く。
+// ・WebKit(iPhone と同じ仕組み)と Firefox は、下の中継(startRelay)を必ず通し、本番宛てをそこで断る。Service Worker からの通信は page.route をすり抜けるので、
+//   ブラウザの外の網の所で止める。Service Worker は、指定が無ければ止める。開いた直後に、本番へつながらないことを確かめ、つながったら閉じてその場で止まる(2026-12-24)
 // ・CI では、これに加えて機械そのものの名前の表(/etc/hosts)でも止める(compiled-check.yml)。ここを通らない起動も外へ出られない。
 // ・本番とのつながりをわざと確かめる検査は、下の ALLOW に名前と理由を書く。
 // ・会話で直接打つ node にも、会話の始まりのフック(tools/hooks/no-production-env.js)が付ける。わざとつなぐ時の外し方もそこに書いてある。
@@ -46,11 +48,77 @@ function watch(context) {
   if (process.env.MH_PRODUCTION_LOG || process.env.MH_PRODUCTION_SAY === '1') context.on('requestfailed', r => { if (new URL(r.url()).host === HOST && /REFUSED|UNSAFE_PORT/.test(r.failure()?.errorText || '')) note(`${r.method()} ${new URL(r.url()).pathname}`); });
   return context;
 }
+// ---- WebKit・Firefox: 本番宛てだけを断る中継(この node の中で動く。ほかの宛先はそのまま、または今ある代理へ渡す) ----
+const portOf = (name, fallback) => { const m = /^\[?([^\]]*?)\]?(?::(\d+))?$/.exec(String(name || '')) || []; return [String(m[1] || '').toLowerCase().replace(/\.$/, ''), Number(m[2]) || fallback]; };
+function startRelay(upstream) {
+  const http = require('http'), net = require('net');
+  const up = upstream && new URL(/^[a-z]+:\/\//i.test(upstream) ? upstream : `http://${upstream}`);
+  const auth = up && up.username ? { 'proxy-authorization': `Basic ${Buffer.from(`${decodeURIComponent(up.username)}:${decodeURIComponent(up.password)}`).toString('base64')}` } : {};
+  const quiet = s => s.on('error', () => s.destroy());
+  const server = http.createServer((req, res) => {
+    let to; try { to = new URL(req.url); } catch { res.writeHead(400); res.end(); return; }
+    if (to.hostname === HOST) { note(`${req.method} ${to.pathname}`); res.writeHead(403); res.end(); return; }
+    const local = /^(localhost|127\.|\[?::1)/.test(to.hostname), via = up && !local;
+    const out = http.request({ host: via ? up.hostname : to.hostname.replace(/^\[|\]$/g, ''), port: via ? up.port || 80 : to.port || 80, method: req.method, path: via ? req.url : to.pathname + to.search, headers: { ...req.headers, ...(via && auth) } },
+      back => { res.writeHead(back.statusCode, back.rawHeaders); back.pipe(res); });
+    out.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end(); }); req.pipe(out);
+  });
+  server.on('connect', (req, socket, head) => {
+    quiet(socket);
+    const [host, port] = portOf(req.url, 443);
+    if (host === HOST) { note('CONNECT'); socket.end('HTTP/1.1 403 Forbidden\r\n\r\n'); return; }
+    const local = /^(localhost$|127\.|::1$)/.test(host), via = up && !local;
+    const out = net.connect(via ? Number(up.port) || 80 : port, via ? up.hostname : host, () => {
+      if (via) out.write(`CONNECT ${req.url} HTTP/1.1\r\nHost: ${req.url}\r\n${auth['proxy-authorization'] ? `Proxy-Authorization: ${auth['proxy-authorization']}\r\n` : ''}\r\n`);
+      else socket.write('HTTP/1.1 200 OK\r\n\r\n');
+      if (head.length) out.write(head);
+      out.pipe(socket); socket.pipe(out);
+    });
+    quiet(out); out.on('close', () => socket.destroy()); socket.on('close', () => out.destroy()); out.unref(); socket.unref();
+  });
+  server.on('connection', s => s.unref());
+  return new Promise((ok, no) => { server.once('error', no); server.listen(0, '127.0.0.1', () => { server.unref(); ok(`http://127.0.0.1:${server.address().port}`); }); });
+}
+const relays = new Map();
+async function relayOptions(options = {}) {
+  const upstream = options.proxy?.server || process.env.HTTPS_PROXY || process.env.https_proxy || '';
+  if (!relays.has(upstream)) relays.set(upstream, startRelay(upstream));
+  return { ...options, proxy: { server: await relays.get(upstream) } };
+}
+const noWorkers = (options = {}) => { const { proxy, ...rest } = options; return { serviceWorkers: 'block', ...rest }; }; // 中継を外す指定(proxy)は受けない
+// 開いた直後の確かめ。1つでも本番へ届いたら、閉じて止まる(検査や撮影を先へ進ませない)
+async function mustNotReach(context, close) {
+  const page = await context.newPage();
+  const reached = await page.evaluate(u => fetch(u, { mode: 'no-cors' }).then(() => true, () => false), `https://${HOST}/`).catch(() => false);
+  await page.close();
+  if (!reached) return;
+  await close();
+  throw Error('本番の Supabase へつながる状態なので、ブラウザを閉じて止めました(tools/ci/no-production.js)');
+}
+function guardOther(type) {
+  if (!type || done.has(type)) return;
+  done.add(type);
+  const launch = type.launch.bind(type), persistent = type.launchPersistentContext.bind(type), server = type.launchServer.bind(type);
+  type.launch = async options => {
+    const browser = await launch(await relayOptions(options));
+    const make = browser.newContext.bind(browser), makePage = browser.newPage.bind(browser);
+    const probe = await make({ serviceWorkers: 'block' }); await mustNotReach(probe, () => browser.close()); await probe.close();
+    browser.newContext = options => make(noWorkers(options));
+    browser.newPage = options => makePage(noWorkers(options));
+    return browser;
+  };
+  type.launchPersistentContext = async (dir, options) => { const context = await persistent(dir, { serviceWorkers: 'block', ...(await relayOptions(options)) }); await mustNotReach(context, () => context.close()); return context; };
+  type.launchServer = async options => server(await relayOptions(options));
+}
+
 const done = new WeakSet();
 function guard(playwright) {
+  if (playwright) { guardOther(playwright.webkit); guardOther(playwright.firefox); }
   const type = playwright && playwright.chromium;
   if (!type || done.has(type)) return playwright;
+  if (process.env.MH_NO_PRODUCTION_RELAY === '1') { guardOther(type); return playwright; } // 見張りの検査だけ: WebKit と同じ止め方を Chromium で確かめる
   done.add(type);
+  const server = type.launchServer.bind(type); type.launchServer = options => server(launchOptions(options));
   const launch = type.launch.bind(type), persistent = type.launchPersistentContext.bind(type);
   type.launch = async options => {
     const browser = await launch(launchOptions(options));
@@ -84,4 +152,4 @@ function install() {
   }
 }
 if (!ALLOW[command]) install();
-module.exports = { HOST, ALLOW, launchOptions };
+module.exports = { HOST, ALLOW, launchOptions, mustNotReach };
