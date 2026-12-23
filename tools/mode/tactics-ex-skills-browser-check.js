@@ -14,6 +14,7 @@ const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既�
 //    残りが 3/3 から始まる(前のランの回数を持ち越さない) → 使っても同じターンにカードを選べる
 // ③ 本番の入口(デバッグでない)のタクティクスプロでは、距離枠をタップしても何も開かない
 const { pickProParty } = require('../battle/lib/pro-party-pick');
+const { isClear, actionCardsOf, openStatus } = require('../battle/lib/battle-page-read');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -190,10 +191,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       await page.waitForTimeout(400);
     };
     // 手札のカードを1枚タップして、選べたか(選択中の枚数が増えたか)
-    const selectedCount = () => page.evaluate(() => {
-      const m = document.body.innerText.match(/Action Cards\s*(\d+)\/(\d+)/i);
-      return m ? Number(m[1]) : null;
-    });
+    const selectedCount = async () => (await actionCardsOf(page))?.used ?? null;
     // ★手札は抽選なので、先頭のカードがガッツ不足のこともある。「いま使えるカード」を選ぶ
     //   (併用できないEXのターンは全部使えなくなるので、そのときは先頭を押して選べないことを見る)
     let tappedCard = 0;
@@ -235,14 +233,17 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     if (pub === 'ok') {
       const s = await heroSlot();
       const marks = await page.locator('[data-tactics-ex-mark]').count();
-      const intro = await page.locator('[data-tactics-ex-intro]').count();
+      // 新しいタクティクスの画面では、並びの知らせ(order)を閉じたあとに、EXの知らせ(ex)が同じ場所に出る
+      if (await isClear(page)) for (let k = 0; k < 2 && await page.locator('[data-tactics-clear-tip]:not([data-tactics-clear-tip="ex"])').count(); k += 1) { await page.locator('[data-tactics-clear-tip] button').click(); await page.waitForTimeout(400); }
+      const INTRO = '[data-tactics-ex-intro],[data-tactics-clear-tip="ex"]';
+      const intro = await page.locator(INTRO).count();
       if (released) check('公開後は、EXを持つ子がいる最初のバトルで使い方案内が出る', intro === 1);
       else check('公開前は使い方案内も出さない', intro === 0);
       await tapSlot(s);
       const p = await panel();
       if (released) {
         check('公開後は本番でも距離枠からEXを開ける', !!p && marks > 0);
-        check('距離枠から自分で開けたら、使い方案内は閉じる', await page.locator('[data-tactics-ex-intro]').count() === 0);
+        check('距離枠から自分で開けたら、使い方案内は閉じる', await page.locator(INTRO).count() === 0);
       }
       else check('公開前は、本番のタクティクスで距離枠をタップしてもEXが開かず、EXの印も出ない', !p && marks === 0, `枠${s}`);
       await closePanel();
@@ -292,7 +293,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     const nameCut = await page.evaluate((slot) => {
       const b = document.querySelector(`button[data-slot-index="${slot}"]`);
       // 枠の名前は「…」で切らず字を縮めて1行に収める入れ物(container-type:inline-size)。#4107 から .truncate ではなくなった(.truncate だと EX の札そのものを拾ってしまう)
-      const row = b && (b.querySelector('[data-slot-head] span[class*="container-type:inline-size"]') || b.querySelector('.truncate'));
+      const row = b && (b.querySelector('[data-slot-head] span[class*="container-type:inline-size"]') || b.querySelector('.truncate') || b.querySelector('.tc-name > b, .tc-name > .tc-hit'));
       const mark = b && b.querySelector('[data-tactics-ex-mark]');
       if (!row || !mark) return null;
       const r = row.getBoundingClientRect(), m = mark.getBoundingClientRect();
@@ -341,7 +342,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     await closePanel();
     await unselectAll();
     check('カードの選択を外せた', (await selectedCount()) === 0);
-    const cardLimitBefore = await page.evaluate(() => (document.body.innerText.match(/Action Cards\s*\d+\/(\d+)/i) || [])[1]);
+    const cardLimitBefore = (await actionCardsOf(page))?.limit;
     await tapSlot(gSlot);
     p = await panel();
     check('カードを選んでいなければ使用ボタンが押せる', !!p && p.canUse, p && p.why);
@@ -355,7 +356,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     await closePanel();
     check('効いているあいだは枠の札が「WAVE中」になる', await page.locator(`[data-tactics-ex-mark="${gSlot}"]`).getAttribute('data-tactics-ex-state') === 'WAVE中');
     // ステータス画面(HERO SCAN)にも、戦闘で使う値で出る(2026-09-23 ユーザー指示)
-    await page.locator('button[aria-label="勇者モンのステータス"]').dispatchEvent('click');
+    await openStatus(page);
     await page.waitForTimeout(600);
     const scan = await page.evaluate((slot) => {
       const row = document.querySelector(`[data-tactics-status-slot="${slot}"]`);
@@ -371,7 +372,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     p = await panel();
     check('同じターンにもう一度は使えない', !!p && !p.canUse, p && p.why);
     await closePanel();
-    const cardLimitAfter = await page.evaluate(() => (document.body.innerText.match(/Action Cards\s*\d+\/(\d+)/i) || [])[1]);
+    const cardLimitAfter = (await actionCardsOf(page))?.limit;
     check('EXは通常カードの使用枚数を消費しない(上限の数が変わらない)', cardLimitBefore === cardLimitAfter, `${cardLimitBefore}→${cardLimitAfter}`);
     const usableAfterLock = await page.evaluate(() => document.querySelectorAll('[data-hand-card][data-card-usable="true"]').length);
     await tapFirstCard();
@@ -385,10 +386,10 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     check('「ターンを進める」が出る', await pass.count() === 1);
     await pass.click();
     for (let k = 0; k < 30; k += 1) {
-      if (/TURN 2\/20/.test(await text())) break;
+      if (/(?:TURN|ターン) 2\/20/.test(await text())) break;
       await page.waitForTimeout(500);
     }
-    check('「ターンを進める」で敵の番が進み、2ターン目になる', /TURN 2\/20/.test(await text()), (await text()).slice(0, 80));
+    check('「ターンを進める」で敵の番が進み、2ターン目になる', /(?:TURN|ターン) 2\/20/.test(await text()), (await text()).slice(0, 80));
     await tapFirstCard();
     check('次のターンはカードを選べる', (await selectedCount()) > 0);
     await unselectAll();
@@ -504,7 +505,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       if (r !== 'ok') throw new Error(r);
       return heroSlot();
     };
-    const limitOf = () => page.evaluate(() => { const m = document.body.innerText.match(/Action Cards\s*(\d+)\/(\d+)/i); return m ? Number(m[2]) : null; });
+    const limitOf = async () => (await actionCardsOf(page))?.limit ?? null;
     const partyOf = (slot) => page.evaluate((sl) => {
       const el = document.querySelector(`[data-tactics-party-slot="${sl}"]`);
       return el ? { hp: el.getAttribute('data-tactics-hp'), guts: el.getAttribute('data-tactics-guts') } : null;
@@ -670,21 +671,21 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     check('「ターンを進める」が出る', await pdPass.count() === 1);
     await pdPass.click();
     for (let k = 0; k < 30; k += 1) {
-      if (/TURN 2\/20/.test(await text())) break;
+      if (/(?:TURN|ターン) 2\/20/.test(await text())) break;
       await page.waitForTimeout(500);
     }
     await page.waitForTimeout(1500);
     const pdAfter = await partyOf(pdSlot);
     const pdMax = maxOf(pdBefore.hp), pdCost = Math.floor(pdMax * 0.3);
     check('1ターン目の終わりに、最大ライフの30%ぶん(以上)ライフが減っている', !!pdAfter && Number(pdAfter.hp.split('/')[0]) <= pdMax - pdCost, `${JSON.stringify(pdBefore)} → ${JSON.stringify(pdAfter)}(払う ${pdCost})`);
-    check('2ターン目になり、枠の札が「あと2ターン」になる', /TURN 2\/20/.test(await text())
+    check('2ターン目になり、枠の札が「あと2ターン」になる', /(?:TURN|ターン) 2\/20/.test(await text())
       && await page.locator(`[data-tactics-ex-mark="${pdSlot}"]`).getAttribute('data-tactics-ex-state') === 'あと2ターン', (await text()).slice(0, 80));
 
     const ybSlot = await startWith('ヤオビクニ');
     await tapSlot(ybSlot);
     p = await panel();
     check('「悠久の刻」: 2/2・カードと併用できる', !!p && p.name === '悠久の刻' && /2 \/ 2/.test(p.uses) && p.withCards === 'yes', p && p.text.slice(0, 220));
-    check('使う前は TURN 1/20', /TURN 1\/20/.test(await text()), (await text()).slice(0, 80));
+    check('使う前は TURN 1/20', /(?:TURN|ターン) 1\/20/.test(await text()), (await text()).slice(0, 80));
     await page.locator('[data-tactics-ex-use]').click();
     await page.waitForTimeout(900);
     const ybPass = page.locator('[data-tactics-ex-pass]');
@@ -698,7 +699,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     }
     await page.waitForTimeout(2500);
     const ybText = await text();
-    check('時間が止まったターンは数えない(使ったあとも TURN 1/20 のまま)', /TURN 1\/20/.test(ybText) && !/TURN 2\/20/.test(ybText), ybText.slice(0, 80));
+    check('時間が止まったターンは数えない(使ったあとも TURN 1/20 のまま)', /(?:TURN|ターン) 1\/20/.test(ybText) && !/(?:TURN|ターン) 2\/20/.test(ybText), ybText.slice(0, 80));
     await tapSlot(ybSlot);
     p = await panel();
     check('使ったあとは 1 / 2・同じターンの数字ではもう一度使えない', !!p && /1 \/ 2/.test(p.uses) && /このターンはもう使った/.test(p.text), p && p.text.slice(0, 300));

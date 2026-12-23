@@ -124,7 +124,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // --- ランを開始して、近距離にマスモンを配置する ---
   // ★「召喚開始」でいきなり始まる作りは無くなり、
   //   HOME →「バトル」→ モード選択 → 難易度 → 勇者モン → 距離、の順になった
-  await clickText('^モンヒロバトル( 挑戦)?$'); await page.waitForTimeout(1600); await dismissOverlays();
+  // 新しい HOME の看板は、題字が1字ずつの部品。読み上げの名前(aria-label)で押す
+  if (!(await page.evaluate(() => { const b = document.querySelector('button[aria-label^="モンヒロバトル"]'); if (b) b.click(); return !!b; }))) await clickText('^モンヒロバトル( 挑戦)?$');
+  await page.waitForTimeout(1600); await dismissOverlays();
   // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた。
   //   HOME → 入口(クラシック) → モード選択 と1段ずつ降りる
   await page.evaluate(() => document.querySelector('[data-battle-system="systemClassic"]')?.click());
