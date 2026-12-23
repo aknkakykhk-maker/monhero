@@ -120,6 +120,9 @@ const RHYTHM_GRAND_OPEN_TEASER_RELEASE = true;
 //   偽にすると、今までどおり モンヒロビート・MFバトルカード・助手ライフ の上でだけ回る(HOME へ戻ると周回は終わる)。
 //   方針と決めごとは docs/progress/quick-run-anywhere/PLAN.md
 const QUICK_RUN_ANYWHERE_RELEASE = true;
+// 新しいホームと全部の画面(大型アップデート)。真にすると全員に出る。使う所は 21-home-refresh-nav.jsx の homeRefreshOn。
+//   前は 21 に置いていたが、ヘルプの一覧を作る時にまだ読めず、印を入れても新しいヘルプが出なかった(2026-12-23 help-live-flags-check)
+const HOME_REFRESH_PUBLIC_RELEASE = false;
 // ★tacticsBattle は「β公開のあいだも開く枠」。ヘルプは、β版で遊べる人にも要る
 //   (tactics は本公開だけ。両方を1つのフラグにすると、本公開前の告知まで出てしまう)
 // ★rhythmHell … 難易度 HELL(空中のノーツ SKY TAP・SKY SLIDE)。社長の OK まで偽(HISTORY 10/11 02:05「HELL はデバッグで色々見てから」)。
@@ -127,9 +130,23 @@ const QUICK_RUN_ANYWHERE_RELEASE = true;
 //   ヘルプの HELL の項目・更新履歴・お話を流すきっかけ(案A: その曲の MASTER クリアで開く)を同じ回で入れる
 // ★assistantChat … 助手とおしゃべり(2026-10-14 公開。社長が本番のデバッグで試して OK)。
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
+// 叩いた時の光(RHYTHM_LIGHT_RELEASE)と、サビ・曲の終わり(RHYTHM_SCENE_LIGHT_RELEASE)の新しい見せ方。社長の合図まで偽。真にすると全員に出て、ヘルプの説明も一緒に入れ替わる
+// ★使うのは 30-rhythm-light-pen.jsx だが、ヘルプの一覧は RELEASE_FLAGS を読み込みの時に1回だけ見るので、RELEASE_FLAGS より前のここに置く
+// 演奏中の表示「刃」(30-rhythm-hud-look.jsx)。真にすると、ヘルプ・設定の説明・タップ音の「スパーク」「ポップ」も一緒に出る
+const RHYTHM_HUD_LOOK_RELEASE = false;
+const RHYTHM_LIGHT_RELEASE = false;
+const RHYTHM_SCENE_LIGHT_RELEASE = false;
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
-  // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は 21-home-refresh-nav.jsx の HOME_REFRESH_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに読む)
+  // ★rhythmSingularity … 難易度 SINGULARITY(HELL と同じ譜面を、激しく動く視点で遊ぶ段・2026-12-22)。印の本体は data/rhythm-mode.js の RHYTHM_SINGULARITY_RELEASE(社長の合図まで偽)。
+  //   真にする前に docs/sql/rankings/RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql を流す(先に出すと、遊んだ記録が1行も残らない)。
+  //   ヘルプと更新履歴も同じ回で出す。設定の「月蝕（固定）」と「視点演出」は、出したあとも残す(2026-12-23 社長「傾きと固定の設定は残しとこう」)
+  get rhythmSingularity() { try { return RHYTHM_SINGULARITY_RELEASE === true; } catch (_) { return false; } },
+  // 見やすい視点と、上がる・下がるスライドの坂。印の本体は data/rhythm-mode.js の RHYTHM_CLEAR_VIEW_RELEASE(SINGULARITY と同じ時に真にする)
+  get rhythmClearView() { try { return RHYTHM_CLEAR_VIEW_RELEASE === true; } catch (_) { return false; } },
+  // 染色の大型アップデート(ヘルプ・更新履歴の出し分け)。印の本体は data/ally-monsters.js の DYE_V2_OPEN
+  dyeV2: (typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON),
+  // 新しいホームと各入口(2026-12-22 ホーム刷新)。try で包むのは、この表だけを切り出して読む検査のため
   get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがある(try で包む。typeof だけでは止まる)。その時は前の部品の印 RHYTHM_DUNGEON_NOTICE_RELEASE(10-core)で決める
@@ -246,6 +263,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンヒロサクセス 第1話のお話(monsuc_beta_ep1・2026-11-14 社長「β版公開の前に1話」)。monheroSuccess とは切り離した予告のお話。
   //   真のあいだ、公開のあとの最初の HOME で1回だけ流し、回想にも出す(β版の公開のあとも回想に残す)
   monsucStoryEp1: true, // 2026-11-14 社長 OK(窓口経由)
+  // モンサクの効果音を録音の新しい音にする(data/success-sounds.js の SUCCESS_SFX_FILE・2026-12-22 社長「この音で入れる」)。大型アップデートと一緒に出すので、monsucBeta4 が入なら入
+  monsucNewSe: false,
   // モンヒロサクセス β3(助手をみゅあ・あつ・ききから選べる・助手ごとの特別な力など)。
   //   真のあいだ、みんなの新しい育成が β3 の中身で始まり、β3 のランキング(monsuc_rank_*_beta3)へ送る(56-monsuc-beta.jsx の msxBeta3Rel)。
   //   ヘルプの「助手ごとの特別な力」(success-aid-skills)と β3 公開のお知らせもこの印で出る。公開の前に始めた途中の育成は最後まで今までどおり。
@@ -260,6 +279,18 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンサクの編成の子のお話(その1〜その3)を、その子の血統ごとのお話と効果にする(r1209-001 ①・社長「これで作る」)。
   //   偽のあいだは今までの共通のお話。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-store.jsx の linEv)
   monsucLineageEvents: true, // 2026-12-09 社長「これで作る」→ 公開(r1209-001 ①・ミハリの確認のあと)
+  // モンサクの描画の質(56-monsuc-polish.jsx・2026-12-22)。並びはそのままで、炎・光・影・枠と、横・背の低い縦の切れを直す。真にするのは社長の OK のあと
+  monsucTrainPolish: false,
+  // モンサクの1ターンの送りを軽くする(56-monsuc-flow.jsx・2026-12-22)。真にするのは社長の OK のあと
+  monsucBeta4: false, // モンサクの大型アップデート(新しい見た目・ライバルとお願い・β4・新しい助手)をまとめて入れる印。下の monsuc* は、これが入なら入。
+  // 真にすると monsucRivalOne・monsucWish が偽でもライバルとお願い(保存・能力ポイント)が入るので、真にする PR もマージの前にミハリの確認が要る
+  monsucTurnFlow: false,
+  // モンサクの試合の新しい画面・会場・動き(56-monsuc-boutview.jsx・2026-12-23 社長「この形で進める」「この形で広げる」)。monsucBeta4 には入れない(間に合わなければ後から出す・社長)。真にするのは、重さが今以下になり、社長が通しで見たあと
+  monsucBoutNew: false,
+  monsucKit: false, // 立体から描き出した素材(メイン画面の見本・56-monsuc-kit.jsx)。'a' | 'b'
+  // モンサクの「この育成のライバル」を1人に決める・「助手からのお願い」(56-monsuc-rivalwish.jsx・2026-12-22 社長の決め)。真にすると、そのあと始めた育成から効く。ランキングに関わるので、真にする前にミハリの確認が要る
+  monsucRivalOne: false,
+  monsucWish: false,
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
@@ -273,7 +304,9 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   //   数字は 32-tactics-units.jsx の TACTICS_HATE / MONSTER_TYPES。お話「タクティクスバトル ～4人のタイプ～」(tactics_types)もこの印で出る
   tacticsHate: true,
   // タクティクスのEXスキル。遊べる入口(β版を含む)があって、EXの公開フラグも立っているときだけ
-  tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
+  tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE,
+  // 叩いた時の光・サビと曲の終わりの新しい見せ方(すぐ上の印)
+  get rhythmHudLook() { return RHYTHM_HUD_LOOK_RELEASE; }, get rhythmLight() { return RHYTHM_LIGHT_RELEASE; }, get rhythmSceneLight() { return RHYTHM_SCENE_LIGHT_RELEASE; }, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
   // クリスマスイベントのモンヒロビート5倍(data/rhythm-event.js の xmas_2026・台帳 r1119-172 追記・追跡 r1125-044)の期間だけ真。
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
   get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { if (typeof xmasBattleBonusRateAt === 'function') return xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { if (typeof cardEventBonusOn === 'function') return cardEventBonusOn() === true; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
@@ -462,6 +495,9 @@ const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
 // 本文の行が「■」で始まるときは、まとめた項目の中の見出し(元の項目の題)。見出しの字を返す(ほかは null)
 //   (2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」。同じ日・同じジャンルの項目を1件にまとめ、元の題を見出しに残す)
 const changelogItemHeading = (x) => (typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null);
+// 細かい直しの印(2026-12-23 社長「くだらないおしらせがけっこうあるよね」)。新しいお知らせの画面(51-news-board.jsx)では、その日の「細かい直し」1行にまとめ、NEW・赤い印・件数に数えない。
+//   今までの画面では、ふつうの項目と同じに出る。既読の保存も同じ
+const changelogIsMinor = entry => !!entry && entry.minor === true;
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);
@@ -1059,6 +1095,15 @@ const COMPENSATION_GIFTS = [
       { type:'dyeMock', amount:5 },
     ],
   },
+  // 2026-12-22 社長「14体とも濃くしてお詫びを配る」。染色の濃さと黒の見直しと同じ印(DYE_V2_OPEN)で出す(切のあいだは配らない)
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? [{
+    id: 'gift_compensation_20261222_dye_density',
+    title: 'お詫びのしるし',
+    description: '染色の濃さを見直し、すでに染めているモンスターの色も前より濃く見えるようになりました。染めなおしにお使いください。急に見た目が変わり、申し訳ありません。',
+    rewards: [
+      { type:'dyeMock', amount:5 },
+    ],
+  }] : []),
 ];
 // 【一度きりの付け替え】ログインボーナス4日目の「100」は、もともとブリーダー経験値の
 // つもりだったのに、報酬の種類をブリーダーポイント(pt)にしていたため使い道のないptが
@@ -1118,6 +1163,8 @@ const NEW_PLAYER_WAIVED_COMPENSATION_IDS = Object.freeze([
   'gift_compensation_20260801_points',
   'gift_compensation_20260823_skip',
   'gift_compensation_20260807_dye',
+  // 染色の濃さのお詫び(2026-12-22 社長「文を分けて配る」): はじめての人は見た目の変化を見ていないので、お詫びではなく記念の贈りものへ5個足す
+  ...((typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) ? ['gift_compensation_20261222_dye_density'] : []),
 ]);
 const normalizeWaivedCompensationIds = (value) => (Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id))] : []);
 // 配らないと決めたお詫びのうち、まだギフトボックスに無いもの(=控えに足すもの)

@@ -1,13 +1,11 @@
 #!/usr/bin/env node
-// 同じ日・同じジャンルの更新履歴の項目が増えすぎていないかの見張り(2026-12-06 r1206-024)。
-//   社長「更新情報の数が多いから更新情報に出てる数字の数を減らすように似たジャンルはまとめたとこに書いたほうがいい」。
-//   未読の数字は項目1件ごとに1つ増える。同じ日・同じジャンルの「改善」(type:'update')が増えたら、
-//   新しく足すのではなく、その日のまとめた項目へ「■元の題」と箇条を足して1件にまとめる
-//   (.claude/skills/changelog-help-update/SKILL.md の「同じ日・同じジャンルは1件にまとめる」)。
+// 細かい直し(minor:true)が、同じ日・同じジャンルで1件にまとまっているかの見張り(2026-12-23 社長「細かい直しは1日1行にまとめる」)。
+//   細かい直しは、改善(更新情報タブ)と不具合(不具合情報タブ)で別々に、同じ日・同じジャンルで1件まで。2件目は、出ている1件へ足す。
+//   ふつうの項目の件数は数えない。前は「同じ日・同じジャンルの改善は2件まで」で止めていた(2026-12-06 r1206-024)が、
+//   社長の決め(2026-12-23「制限をつける必要はないと思う。細かく更新するときもあるから」)で置き換えて、上限を無くした。
 //   見るのは、前の版(origin/main との分かれ目)に無い項目がある日とジャンルだけ。出してある過去の日は見ない。
-//   数えないもの: 助手の告知付き(新曲・新難易度など大きい追加)・イベント・不具合(fix/issue)・dev・
-//   公開の印(releaseFlag)や helpId が違う物(まとめられない)
-// 使い方: node tools/changelog/same-day-genre-check.js [--base <ref>] [--max N(既定 2。長くなりすぎたときだけ2件に分けてよい)]
+//   出し方の5つと書き方: .claude/skills/changelog-help-update/SKILL.md の §0
+// 使い方: node tools/changelog/same-day-genre-check.js [--base <ref>]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -18,7 +16,6 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const FILE = 'monster-hero/data/changelog.js';
 const PARTS = 'monster-hero/src/parts/17-release-changelog-login-missions.jsx';
 const args = process.argv.slice(2);
-const MAX = args.includes('--max') ? Number(args[args.indexOf('--max') + 1]) : 2;
 // 取り直し(fetch)が CI で止まり、検査ごと時間切れになったことがある(2026-12-06)。上限を付け、聞き返しもさせない
 const tryGit = (...a) => { try { return execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'], timeout: a[0] === 'fetch' ? 15000 : 30000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }).toString().trim(); } catch (e) { return null; } };
 const parse = (src) => { const c = vm.createContext({}); vm.runInContext(`${src}\nthis.C = CHANGELOG;`, c); return c.C.filter((e) => e && typeof e === 'object'); };
@@ -35,8 +32,15 @@ const groupOf = (e) => {
   const hit = (t) => { const g = GROUPS.find((x) => x.match && x.match.test(t)); return g ? g.id : null; };
   return hit(String(e.title || '')) || hit((Array.isArray(e.items) ? e.items.join(' ') : '').slice(0, 200)) || 'other';
 };
-const counted = (e) => e.type === 'update' && !e.assistantNotice && !e.dev && typeof e.date === 'string';
-const keyOf = (e) => `${e.date.slice(0, 10)} ${groupOf(e)} ${e.releaseFlag || '-'} ${e.helpId || '-'}`;
+const counted = (e) => e.minor === true && !e.dev && typeof e.date === 'string';
+const keyOf = (e) => `${e.date.slice(0, 10)} ${groupOf(e)} ${e.type === 'fix' || e.type === 'issue' ? '不具合' : '改善'} ${e.releaseFlag || '-'}`;
+const tooMany = (list) => [...list.reduce((m, e) => m.set(keyOf(e), [...(m.get(keyOf(e)) || []), e]), new Map())].filter(([, same]) => same.length > 1);
+// 見分け方そのものの確かめ: ふつうの項目は何件あっても通り、細かい直しの2件目だけが止まる
+{
+  const one = { date: '2026-12-23 10:00', type: 'update', group: 'rhythm', title: 'x', items: ['y'] }, small = { ...one, type: 'fix', minor: true };
+  const run = (list) => tooMany(list.filter(counted)).length;
+  if (run([one, one, one, one, one]) !== 0 || run([small, { ...small, group: 'ui' }, { ...small, type: 'update' }]) !== 0 || run([small, small]) !== 1) { console.log('NG: この検査の見分け方がこわれている'); process.exit(1); }
+}
 
 let base = args.includes('--base') ? args[args.indexOf('--base') + 1] : null;
 if (!base) {
@@ -65,15 +69,10 @@ if (baseSrc) {
   console.log(`(前の版が読めないので、いちばん新しい日 ${newest || '-'} の項目を見る)`);
 }
 
-const byKey = new Map();
-now.filter(counted).forEach((e) => { const k = keyOf(e); if (touched.has(k)) byKey.set(k, [...(byKey.get(k) || []), e]); });
-const over = [...byKey].filter(([, list]) => list.length > MAX);
-if (!over.length) { console.log(`OK: 同じ日・同じジャンルの改善の項目は ${MAX} 件以内(足した・直した ${touched.size} か所)`); process.exit(0); }
-console.log(`NG: 同じ日・同じジャンルの改善の項目が ${MAX} 件を超えている(未読の数字が増える)。1件にまとめる:`);
-over.slice(0, 10).forEach(([k, list]) => {
-  const [day, g] = k.split(' ');
-  console.log(`  - ${day} ${g} ${list.length}件: ${list.map((e) => `「${String(e.title).slice(0, 24)}」`).join(' ')}`);
-});
-console.log('  直し方: その日のまとめた項目の items へ「■元の題」と箇条を足し、題を包む形(「〜を見やすくしました」など)にする。');
+const over = tooMany(now.filter((e) => counted(e) && touched.has(keyOf(e))));
+if (!over.length) { console.log(`OK: 細かい直しは、同じ日・同じジャンルで1件(足した・直した ${touched.size} か所)`); process.exit(0); }
+console.log('NG: 細かい直し(minor:true)が、同じ日・同じジャンルで2件以上に分かれている。1件にまとめる:');
+over.slice(0, 10).forEach(([k, list]) => console.log(`  - ${k.replace(/ -$/, '')} ${list.length}件: ${list.map((e) => `「${String(e.title).slice(0, 24)}」`).join(' ')}`));
+console.log('  直し方: 出ている1件の items へ足し、題を包む形(「モンヒロビートの横画面の、字の重なり2つ」など)にする。');
 console.log('          出してある項目をまとめるときは、元の項目の既読の印を seenAliases へ全部入れる(changelog-id-stable-check.js --fix)。');
 process.exit(1);

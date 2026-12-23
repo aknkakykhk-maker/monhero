@@ -69,8 +69,8 @@ function RhythmHistoryScreen({
   const rows = Array.isArray(divisionBoard.entries) ? divisionBoard.entries : [];
   const self = divisionBoard.self || null;
   // ランクは素点で決める(回数ボーナス込みの点だと満点を超えてしまうため。ランキング画面と同じ)
-  const rankScore = (entry) => (entry && entry.baseScore !== null && entry.baseScore !== undefined)
-    ? entry.baseScore : ((entry && entry.score) || 0);
+  const rankScore = (entry) => rhythmBareScore((entry && entry.baseScore !== null && entry.baseScore !== undefined)
+    ? entry.baseScore : ((entry && entry.score) || 0), entry && entry.detail);
   const row = (entry, rank, mine) => (
     <div data-rhythm-history-row className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-amber-300/60 bg-amber-500/10':'border-white/10 bg-slate-900/80'}`}>
       <b className="w-8 shrink-0 text-center text-xs font-black text-amber-200">{rank?`${rank}`:'—'}</b>

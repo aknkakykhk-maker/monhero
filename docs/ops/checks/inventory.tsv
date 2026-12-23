@@ -1065,6 +1065,8 @@ novel/xmas-novel-se-check.js	novel	事件簿の効果音の素材庫(台帳 r112
 novel/xmas-novel-se-level-check.js	novel	事件簿の音の素材ごとの大きさの見張り(2026-11-29 社長「音量が1でもでかすぎる」・鐘などの素材そのものが大きい)。		○				1		3	
 novel/xmas-novel-sound-leftover-check.js	novel	事件簿の「場面が変わったのに前の音が残る・鳴りっぱなし・二重に鳴る」の見張り(r1130 社長「柱時計が1回なるとかなのになり続けてる」						1		3	
 novel/xmas-novel-sound-map-check.js	novel	事件簿(モンヒロ事件簿)で鳴る音 → 事件簿の音量のつまみ(曲・効果音・環境音・時計)の対応表を作り、見張る。						1		3	
+novel/xmas-novel-through-browser-check.js	novel	事件簿「綴じた結末」の「初めから通しで見る」(2026-12-23)を実ブラウザで確かめる。	47	○				0		1	
+novel/xmas-novel-through-check.js	novel	事件簿の見た結末を初めから自動の答えで通すと、全部その結末に着くか(79-xmas-novel-guide.jsx の xmasNovelThroughPlan)の見張り。	28					0		4	
 novel/xmas-novel-update-notice-browser-check.js	novel	事件簿を読んでいるあいだに新しいバージョンを検知しても、更新の知らせを事件簿の上に出さないことを確かめる(台帳 r1206-019)。		○				1		0	
 novel/xmas-novel-voice-check.js	novel	事件簿の台本の「人物ごとの口調」の見張り(2026-12-02 社長「新しいストーリーは口調や呼び方がだいぶ手抜きだね」)。						1		1	
 novel/xmas-novel-volume-check.js	novel	事件簿の専用の音量(台帳 r1126-116)の検査。		○				1		3	

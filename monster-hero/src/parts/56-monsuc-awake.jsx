@@ -43,9 +43,9 @@ function MsxOmenFx({ k }) {
 function MsxPeakFx({ layer }) {
   msxAwEnsureCss();
   const calm = msxAwCalm();
-  if (layer === 'back') return <span className={`msx-peakfx back${calm ? ' calm' : ''}`} aria-hidden="true" data-msx-peak="back">{[0, 1, 2, 3, 4].map((i) => <i key={i} className="fl" style={{ '--i': i }}/>)}<i className="base"/></span>;
+  if (layer === 'back') return <span className={`msx-peakfx back${calm ? ' calm' : ''}`} aria-hidden="true" data-msx-peak="back">{(typeof msxPolOn === 'function' && msxPolOn() ? [0, 2, 4] : [0, 1, 2, 3, 4]).map((i) => <i key={i} className="fl" style={{ '--i': i }}/>)}<i className="base"/></span>;
   if (calm) return null;
-  return <span className="msx-peakfx front" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className="em" style={{ '--i': i }}/>)}</span>;
+  return <span className="msx-peakfx front" aria-hidden="true">{(typeof msxPolOn === 'function' && msxPolOn() ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5]).map((i) => <i key={i} className="em" style={{ '--i': i }}/>)}</span>;
 }
 
 // fire = 芯の awakeOpen の out.fire { kind, add, ups, apt:[{ dist, from, to }] }。run.s はもう起きたあと(能力・印)

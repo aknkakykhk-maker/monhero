@@ -30,6 +30,8 @@ const flickConsts=source.match(/const RHYTHM_FLICK_DISTANCE_PX = 24;[\s\S]*?cons
 const slideHelpers=source.match(/const rhythmSlidePoints=[\s\S]*?const rhythmSlideExpectedLane=[\s\S]*?\n\};/)?.[0];
 // 2026-09-12、SLIDEの途中判定がチェックポイント方式になったので、そのしくみも切り出す。
 // bind が rhythmSlideNoteCheckpoints を呼ぶため、無いと runtime がそもそも動かない。
+// SINGULARITY は HELL の決まりで判定する(難易度の読み替え)
+const chartDifficulty=source.match(/const rhythmChartDifficultyId=[^\n]*\n/)?.[0];
 const slideCheckpoints=source.match(/const RHYTHM_SLIDE_CHECKPOINT_BASE_MS=[\s\S]*?const rhythmSlideTrackingFloor=[\s\S]*?\n\};/)?.[0];
 // release() が終端の判定を合成するのに使う道具。最終判定まで通して確かめるために要る。
 const releaseHelpers=source.match(/const rhythmJudgeRelease=deltaMs=>\{[\s\S]*?const rhythmWorseJudgment=[\s\S]*?\n\};/)?.[0];
@@ -39,8 +41,8 @@ const midTrackingConsts=source.match(/const RHYTHM_MID_TRACKING_GRACE_MS=[\s\S]*
 // コマ送り(pump)が例外を捨てるため、チェックポイントが1件も数えられず 0/0 になっていた。既定(広くしない)の値で用意する
 const releaseWait=(source.match(/const RHYTHM_INPUT_AGE_MAX_MS=[^\n]*\n/)?.[0]||'const RHYTHM_INPUT_AGE_MAX_MS=80;\n')+'const rhythmReleaseWaitMs=()=>RHYTHM_INPUT_AGE_MAX_MS;\n';
 const runtimeBody=source.match(/const RHYTHM_GESTURE_RUNTIME=\(\(\)=>\{[\s\S]*?\n\}\)\(\);/)?.[0];
-check('依存ブロックをすべて抽出できる',!!perf&&!!projection&&!!flickConsts&&!!slideHelpers&&!!slideCheckpoints&&!!releaseHelpers&&!!floatingHelpers&&!!midTrackingConsts&&!!runtimeBody);
-if(!(projection&&flickConsts&&slideHelpers&&slideCheckpoints&&releaseHelpers&&floatingHelpers&&midTrackingConsts&&runtimeBody)){console.log(`\n${failed}件のNGがあります`);process.exit(1);}
+check('依存ブロックをすべて抽出できる',!!perf&&!!projection&&!!flickConsts&&!!slideHelpers&&!!chartDifficulty&&!!slideCheckpoints&&!!releaseHelpers&&!!floatingHelpers&&!!midTrackingConsts&&!!runtimeBody);
+if(!(projection&&flickConsts&&slideHelpers&&chartDifficulty&&slideCheckpoints&&releaseHelpers&&floatingHelpers&&midTrackingConsts&&runtimeBody)){console.log(`\n${failed}件のNGがあります`);process.exit(1);}
 
 check('猶予は暫定120ms',/const RHYTHM_MID_TRACKING_GRACE_MS=120;/.test(midTrackingConsts));
 check('HOLD横ズレの余白は暫定0.15レーン(0.3サブレーン)',/const RHYTHM_HOLD_TRACKING_MARGIN_LANES=\.15;/.test(midTrackingConsts));
@@ -64,7 +66,7 @@ const context={
   rhythmInputEdgeMarginSubLanes:()=>1, // 切り出し範囲の外の関数の代役(既定の余白1)
 };
 vm.createContext(context);
-vm.runInContext(`${judgments}\n${perf}\n${projection}\n${flickConsts}\n${slideHelpers}\n${slideCheckpoints}\n${releaseHelpers}\n${floatingHelpers}\n${midTrackingConsts}\n${releaseWait}\n${runtimeBody}\nthis.out=RHYTHM_GESTURE_RUNTIME;this.margin=rhythmHoldTrackingMarginLanes;this.tracked=rhythmHoldTrackedLane;`,context);
+vm.runInContext(`${judgments}\n${perf}\n${projection}\n${flickConsts}\n${slideHelpers}\n${chartDifficulty}\n${slideCheckpoints}\n${releaseHelpers}\n${floatingHelpers}\n${midTrackingConsts}\n${releaseWait}\n${runtimeBody}\nthis.out=RHYTHM_GESTURE_RUNTIME;this.margin=rhythmHoldTrackingMarginLanes;this.tracked=rhythmHoldTrackedLane;`,context);
 const runtime=context.out;
 
 // レーン座標→実座標(クリック位置)への変換。rhythmLaneCoordinateAtPointの逆算。

@@ -37,6 +37,10 @@
       "role": "効果音のファイル(audio/se-*.mp3)を鳴らす共通の口 SeKit。重ねすぎない・組ごとに止める・先に読む"
     },
     {
+      "file": "15-dye-v2.jsx",
+      "role": "染色の大型アップデートの表(印 DYE_V2_OPEN が切のあいだは使わない)"
+    },
+    {
       "file": "15-dye-and-art.jsx",
       "role": "染色(色ID・領域マスク解析・再着色・キャッシュ)、模様、モンスターの絵とアイコンの部品"
     },
@@ -128,8 +132,40 @@
       "role": "技の「動きの型」のうち、属性の絵が主役の組み立て(水・氷・光・闇・炎。見本から自動で取り込む)"
     },
     {
+      "file": "24-battle-fx-boost-daisuki.jsx",
+      "role": "技の演出の強化: パンドラの大技「ダイスキライライ」の組み立て(台帳 r1222-007。印 BATTLE_FX_BOOST_PUBLIC_RELEASE の内側)"
+    },
+    {
       "file": "24-battle-fx-boost-player.jsx",
       "role": "動きの型を画面で動かす部品(その子と敵は画面の絵を CSS で・技の形だけ canvas で)"
+    },
+    {
+      "file": "24-battle-fx-boost-foes.jsx",
+      "role": "敵の攻撃の組み立てと、敵ごとの割り当て表(見本から自動で取り込む)"
+    },
+    {
+      "file": "24-battle-fx-boost-foe.jsx",
+      "role": "敵の攻撃の演出を画面で動かす部品(結果は 60-app が決めた物を受け取って見せ分けるだけ)"
+    },
+    {
+      "file": "24-battle-fx-boost-apoc.jsx",
+      "role": "必殺技「アポカリプス」の映像(見本から自動で取り込む: tools/battle/battle-fx-boost-movie-sync.js)"
+    },
+    {
+      "file": "24-battle-fx-boost-movie.jsx",
+      "role": "強化した必殺技の映像を戦いの画面に重ねて流す部品(音・とばす・手放す。流せない時は今までの動画)"
+    },
+    {
+      "file": "24-battle-fx-boost-sounds.jsx",
+      "role": "EXスキルのカットインとボスの必殺技の映像の音の表(見本の fx-sounds.js から自動で取り込む)"
+    },
+    {
+      "file": "24-battle-fx-boost-excut.jsx",
+      "role": "EXスキルのカットイン32個とボス13体の必殺技の映像の、見せ場と描く部品(見本から自動で取り込む: tools/battle/battle-fx-boost-excut-sync.js)"
+    },
+    {
+      "file": "24-battle-fx-boost-excutin.jsx",
+      "role": "強化したEXスキルのカットインを出す部品(染めた立ち絵の用意・時計・音・手放す。出せない時は今までのカットイン)"
     },
     {
       "file": "24-battle-fx-boost-stage.jsx",
@@ -182,6 +218,26 @@
     {
       "file": "30-rhythm-stage-canvas.jsx",
       "role": "音ゲーの演奏中に動く物を、ノーツと同じ板へまとめて描く試作(RHYTHM_STAGE_CANVAS・地上の押した光)。公開の印 mh_rhythm_stage_canvas_v1(既定は切・デバッグ画面で切り替え・Sheriruth HELL だけ)。資料 docs/progress/beat-canvas-2026-12-05/README.md"
+    },
+    {
+      "file": "30-rhythm-hud-look.jsx",
+      "role": "音ゲーの演奏中の表示「刃」(始まりの幕・点とランク・残り時間・ライフ・コンボ・判定・吊り画面のジャケット・マスモン・節目・曲の終わり)。公開の印 RHYTHM_HUD_LOOK_RELEASE・端末の印 mh_rhythm_hud_look_v1(デバッグ画面)。見張り tools/mode/rhythm-hud-look-shots.js。資料 docs/progress/beat/hud-blade-2026-12-22/README.md"
+    },
+    {
+      "file": "30-rhythm-light-pen.jsx",
+      "role": "演奏の光を、色のついた三角形だけで描く筆(絵を使わない・1コマぶんを1回の命令)と、公開の印 RHYTHM_LIGHT_RELEASE(切)・見比べの保存 mh_rhythm_light_v1。資料 docs/progress/beat/light-polish-2026-12-22/README.md"
+    },
+    {
+      "file": "30-rhythm-hit-light.jsx",
+      "role": "叩いた時の光(柱・虹の棒・炎の羽と舌・空中の柱・長押しの柱・モンスターの金の光)。形は前の光のまま、質を上げて軽くした物。月蝕の舞台・WebGL のときだけ。見た目だけ"
+    },
+    {
+      "file": "30-rhythm-scene-light.jsx",
+      "role": "サビの盛り上がり「月が満ちる」(縁の脈打ちと光の粒)と、曲の終わり「月蝕」。見た目だけ"
+    },
+    {
+      "file": "30-rhythm-light-debug.jsx",
+      "role": "演奏の光・サビ・曲の終わりを、実機で前と見比べる欄(モンヒロビート デバッグ → 設定・記録)。デバッグ専用"
     },
     {
       "file": "30-rhythm-play.jsx",
@@ -444,6 +500,10 @@
       "role": "全画面の一新: 対戦の合間の選ぶ画面(トレーニング・アシストカード)の並べ方。選んだ印の場所・小さい縦の2×2・横向きの左右の割り付け"
     },
     {
+      "file": "71-tactics-clear.jsx",
+      "role": "タクティクスバトルの戦いの画面を分かりやすくした形の部品と CSS(新しい盤面 + 全画面の一新の印のときだけ)。数字は 71-screen-battle が渡す。42-refresh-stone が起動のとき CSS を読むので、その前に置く"
+    },
+    {
       "file": "42-refresh-stone.jsx",
       "role": "全画面の一新の素材「円盤石」。石の面・金の縁・光る刻印、マスモン一覧の円盤・店の棚・難しさの絵、石の模様を描く所。42-refresh-skin とまとめて head へ1枚入れる"
     },
@@ -498,6 +558,10 @@
     {
       "file": "51-settings-stone.jsx",
       "role": "設定まわりの新しい画面(印 homeRefreshOn が入の端末だけ): 設定のいちばん上・BGMアレンジ(場面の一覧と曲えらび)・絵を選ぶ画面"
+    },
+    {
+      "file": "51-news-board.jsx",
+      "role": "お知らせ(更新履歴)の新しい画面(印 homeRefreshOn が入の端末だけ): 絵つきの大きい札・遊びごとの1行の一覧・新しい物を一番上に。窓の枠とタブは 60-app.jsx"
     },
     {
       "file": "51-home-install-guide.jsx",
@@ -927,6 +991,34 @@
       "role": "部品: モンヒロサクセスのトレーニングの演出(MsxTrainAct)に重ねる、いっしょにいた編成の子と助手の絵 MsxActCrew(友情タッグの子は大きく金色に・助手はひとこと)。何も保存しない・公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-rivalwish.jsx",
+      "role": "部品: モンヒロサクセスの「この育成のライバル(1人)」と「助手からのお願い」の場面 MsxRivalWish・メインの札 MsxWishChip・ターンのはじめの差しこみ msxRwNext。計算と保存は芯の rv1・wish(途中の育成 mh_monsuc_run_v1 に項目を足すだけ)。公開の印 monsucRivalOne・monsucWish(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-flow.jsx",
+      "role": "部品: モンヒロサクセスの1ターンの送りを軽くする(結果と「どう声をかける」を1枚にまとめる MsxFlowAsk・ふつうの月の月替わりをメインに重ねる MsxFlowMonth・記録に数字を残す msxFlowActText。押すまで待つのは同じ)。保存の形は変えない・公開の印 monsucTurnFlow(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit.jsx",
+      "role": "部品: モンヒロサクセスの素材(立体から描き出した庭・木の看板・金の縁・印を使う見た目。いまはメイン画面の見本。元の道具は tools/ui/render-kit/)。CSS と印の出し口だけ・何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit-rooms.jsx",
+      "role": "部品: モンヒロサクセスの、育成中のほかの画面(育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑)を木の見た目にする CSS。素材は 56-monsuc-kit.jsx。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit-lists.jsx",
+      "role": "部品: モンヒロサクセスの木の画面の仕上げ(総点検 2026-12-22)。確認の窓・アシスト効果・修行の技の札・大会の札を木にする CSS と、大会の受付の「この先の大会」MsxCupAhead・メモリアルモンスターの助手のひとこと MsxKitMemoNote。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-fusefx.jsx",
+      "role": "部品: モンヒロサクセスの合体の演出の新しい見せ方 MsxFuseFx(向かい合う→円盤石へ集まる→光の柱→白い影から色が付く)。受け口と目印は 56-monsuc-fuse.jsx の MonsucFuseShow と同じ。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-polish.jsx",
+      "role": "部品: モンヒロサクセスの描画の質(炎・光・影・枠・ボタンの仕上げと、横・背の低い縦の切れの直し)。CSS と、トレーニングの名前を折る所だけ。何も保存しない・公開の印 monsucTrainPolish(偽)の後ろ"
+    },
+    {
       "file": "56-monsuc-atsuarr.jsx",
       "role": "部品: モンヒロサクセスの「あつ流アレンジ」(β3・r1204-008)。トレーニングを選ぶ画面の帯 MsxArrBar・上がる能力を3つ選ぶ札 MsxArrSheet・決めたあとのカットイン MsxArrCutin・仮の台詞 MSX_ARR_LINES(台本 scn.atsu.arr.* があれば優先)。計算は芯の ARRANGE。何も保存しない(使った回数は芯の育成の記録 arrN)・公開の印 monheroSuccess の後ろ"
     },
@@ -943,8 +1035,20 @@
       "role": "部品: モンサクのバトルの演出と音の一新(台帳 r1205-056)。試合の場の技ごとの当たり MsbHit・大技の構え MsbCharge・KO MsbKo・設定に従う小さな揺れ useMsbShake・1行の音 msbRowSe・声援と一撃入魂のカットインの絵と音 msbAxFx。見せるだけ・何も保存しない・公開の印 MONSUC_FX_RENEW_PUBLIC_RELEASE の後ろ"
     },
     {
+      "file": "56-monsuc-bout-se.jsx",
+      "role": "モンサクの新しい試合の音 MonsucBoutSe。技の名前で引く表 data/monsuc-bout-se.json(後から読む)と audio/se-mb-*.mp3。公開の印 RELEASE_FLAGS.monsucBoutNew の後ろ"
+    },
+    {
       "file": "56-monsuc-aidx.jsx",
       "role": "部品: モンサク β3 の助手の独自の仕組みの画面(r1204-008)。みゅあ「キラキラ声援」・きき「一撃入魂」の札 MsxAxChip・切り替え MsxAxToggle・トレーニングの直前のカットイン MsxAxCutin・結果の札 MsxAxResTag・お話の一言 MsxAxStory と仮の台本。数は芯の ax3 だけ・何も保存しない・β3 の切替で始めた育成だけ・公開の印 monheroSuccess の後ろ"
+    },
+    {
+      "file": "56-monsuc-aid2.jsx",
+      "role": "部品: モンサク β4 の新しい助手3人の独自の仕組みの画面(ソラシド「みんなの予定表」・きゅうこ「先読み」・えるびん「恩返し」)。帯と窓 MsxA2Host・カットイン MsxA2Cutin・結果の一言と札・お話のあとの一言 MsxA2Story。育成の印 a2 を持つ育成だけ・保存は芯の育成の記録だけ。公開の印 monsucBeta4 の後ろ"
+    },
+    {
+      "file": "56-monsuc-aidinfo.jsx",
+      "role": "部品: モンサク β4 の いまの助手3人の見せ方の改良。帯を押すと開く説明の窓 MsxAidInfo(みゅあ・きき)・あつの帯の弟子 MsxDscMini・あつ流アレンジの窓とカットインを素材の板にそろえる見た目。β4 で始めた育成だけ・何も保存しない。公開の印 monsucBeta4 の後ろ"
     },
     {
       "file": "56-monsuc-itemfx.jsx",
@@ -1072,8 +1176,40 @@
       "role": "モンヒロサクセス: 自分で操作するバトルの手を選ぶ帯 MsxManualBar(⚔攻撃・🛡防御・↔移動・💪ガッツ回復・交代・オートにする)と進め方 useMsxManualMatch・msxManualOpen。計算は芯 ASSISTANT_MASMON_BATTLE.createMatch/replay。試合の画面(MonsucArena)の下に差す。保存なし。公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-boutview.jsx",
+      "role": "部品: モンサクの試合の新しい画面(会場8つを描く MsxBoutScene・上の帯・技名の札・技の札と操作 MsxBoutBar・縦と横の並び MsxBoutView)。MonsucArena だけが使う。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「この形で進める」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-gl.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 描く道具(WebGL の1枚の面・まとめて1回で描く・絵の置き場)。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-tex.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 技に使う小さな絵86種(その場で描く。社長の絵は使わない)。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-techs.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 技の表(349技 → 組み立て166)と、子の色・口や目の場所。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-show.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 技を組む部品62と体の動き・光線・見せ場(時刻だけで絵が決まる)。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
+      "file": "56-monsuc-boutfx-moves.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 1技ずつ作り込んだ振り付け(data/bout-moves/<なかま>.js。試合を開いた時だけ読む)の読み込みと、技が使う小道具。ここに無い技は techs の下書きの組み立てを使う。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-boutfx-stage.jsx",
+      "role": "部品: モンサクの試合の新しい演出: 舞台 MsxBoutStage(会場・2体の動き・カメラ・数字・K.O.)。MsaStage(56-monhero-success-arena.jsx)からの入口。計算・保存は持たない。公開の印 monsucBoutNew(偽)の後ろ(2026-12-23 社長「もんさくばとるもあぶでのなかにいれたい」)"
+    },
+    {
       "file": "56-monhero-success-arena.jsx",
       "role": "モンヒロサクセス: 試合の画面 MonsucArena(距離 零・近・中・遠 の4つの立ち位置で間が開閉・技の動きは 24 の SkillFxMotion・SKILL_MOTION_SETS をそのまま・受ける/防ぐ/よける/倒れるはカードバトルの CSS・待機アニメ)。自分操作は useMsxManualMatch と帯 MsxManualBar を下に差す。記録だけなら再生。入れ物 MonsucCupShow(56-monhero-success-cup.jsx)の試合の段。保存なし。公開の印 monheroSuccess の後ろ"
+    },
+    {
+      "file": "56-monsuc-boutperf.jsx",
+      "role": "部品: モンサクの試合の重さ比べ MsxBoutPerfPanel(デバッグ設定の「確認待ちの試作」だけ)。同じ試合を今の演出と新しい演出で2回ずつ流し、1コマの間隔を数える。結果は新しいキー mh_monsuc_bout_perf_v1 と表 monsuc_bout_perf(docs/sql/monsuc-bout-perf/)。計算・育成の保存・公開の印には触らない(2026-12-23 窓口)"
     },
     {
       "file": "56-monsuc-rank.jsx",
@@ -1091,6 +1227,11 @@
     {
       "file": "82-card-tactics-core.jsx",
       "role": "MFバトルカードの戦術カード(ガンビット型)の中身。246枚の表(CARD_TACTIC_CARDS。条件・基本・ブリーダー・モンスター)・枠(基本メイン1+サブ2・ブリーダー・モンスターごと)・条件を見る・行動の手を選ぶ・枠を順に見る(cardTacticDecide)。82 の cardAiChooseAction が policy.gambit を持つときだけ呼ぶ",
+      "pure": true
+    },
+    {
+      "file": "82-card-tactics-art.jsx",
+      "role": "戦術カード246枚と絵の対応表(CARD_TACTIC_ART・cardTacticArtOf)。tools/card/tactic-art/make.js が作る(手で直さない)",
       "pure": true
     },
     {
@@ -1158,6 +1299,10 @@
       "role": "画面: MFバトルカードのデッキ編成(デッキの一覧・組む画面)・カード図鑑・ルールの画面。決まりは 82 の cardDeckProblems・cardDeckAddReason。保存は 84 の CardBattleScreen が入れる"
     },
     {
+      "file": "87-card-pack-burst.jsx",
+      "role": "演出: MFバトルカードのパックの見せ場で、円盤石の溝に光が満ち、割れ目から漏れ、砕け散るところ(CardPackBurst)。1枚の画布に時刻だけで描く。87-card-pack-stone の見せ場だけが使う"
+    },
+    {
       "file": "87-card-pack-stone.jsx",
       "role": "画面: MFバトルカードのパックの売り場と、パックを開ける画面の新しい見た目(袋を切る・円盤石の紋・結果の一覧)。全画面の一新の印 homeRefreshOn() が入の端末だけ。抽選と保存は 60-app と 89-card-pack のまま"
     },
@@ -1196,6 +1341,10 @@
     {
       "file": "96-card-tactics.jsx",
       "role": "MFバトルカードの戦術カードの持ち物・枠(mh_card_tactics_v1)・MFバトルカードのレベル(mh_card_level_v1。式・強さ別の経験値・枠の開き・引く券)・戦術カードのガチャ(1回300ビートPで8枚・まとめ買い・天井・かけら)。84 の結果の取引に cardLevelEntries を足す"
+    },
+    {
+      "file": "97-card-tactics-look.jsx",
+      "role": "戦術カード1枚の新しい見た目(石板の枠・絵・レア度の縁・段の印・くわしく・セットの行の札)。出すのは全画面の一新の印が入の時だけ"
     },
     {
       "file": "97-card-tactics-screen.jsx",

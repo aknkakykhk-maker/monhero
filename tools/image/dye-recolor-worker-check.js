@@ -69,6 +69,19 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
           _dyeRecolorCache.clear(); _dyeRecolorWorker = keep; _dyeRecolorWorkerBroken = false;
           if (!a || !b) { out.push({ baseId, ok: false, why: `作れなかった worker=${!!a} 画面側=${!!b}` }); continue; }
           const [w1, h1, d1] = await px(a); const [w2, h2, d2] = await px(b);
+          // 新しい染め方(DYE_V2_ON)は、絵を縮めてから染める。縮め方が画面側と裏の作業でわずかに違うので、2つに分けて見る:
+          //   染める計算 = 元の大きさのまま両方で染めて、1画素も違わない / 縮めた絵 = 見えている所の色のずれが平均で1未満(255段階)
+          if (typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON) {
+            const im = new Image(); im.src = src; await im.decode(); const W = im.naturalWidth, H = im.naturalHeight, dye = _regionDyeSettingFor(baseId, idx);
+            const [, , full] = await px(await _recolorInWorker(src, W, H, _resolveColorTarget(color), dye));
+            const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0); const own = cx.getImageData(0, 0, W, H); _recolorImageData(own.data, color, baseId, idx); cx.putImageData(own, 0, 0);
+            const [, , side] = await px(cv.toDataURL());
+            let calc = 0, sum = 0, seen = 0; for (let i = 0; i < full.length; i++) if (full[i] !== side[i]) calc++;
+            if (w1 === w2 && h1 === h2) for (let i = 0; i < d1.length; i += 4) if (d1[i + 3] > 250) { seen += 3; for (let j = 0; j < 3; j++) sum += Math.abs(d1[i + j] - d2[i + j]); }
+            const mean = seen ? sum / seen : 99;
+            out.push({ baseId, ok: calc === 0 && mean < 1, why: `元の大きさ ${W}x${H} で違う値 ${calc}個 / 縮めた ${w1}x${h1} のずれ 平均${mean.toFixed(3)}`, worker: a.startsWith('blob:') });
+            continue;
+          }
           let diff = 0; if (w1 !== w2 || h1 !== h2) diff = -1; else for (let i = 0; i < d1.length; i++) if (d1[i] !== d2[i]) diff++;
           out.push({ baseId, ok: diff === 0, why: `${a.slice(0, 5)} ${w1}x${h1} / 画面側 ${w2}x${h2} 違う値 ${diff}個`, worker: a.startsWith('blob:') });
         }

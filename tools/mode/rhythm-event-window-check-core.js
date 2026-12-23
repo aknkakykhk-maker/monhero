@@ -715,8 +715,8 @@ check('ビートPは既存の後方互換キーへ保存する',
 check('イベント終了でビートPを0へ戻す処理を持たない',!game.includes('storeSet(RHYTHM_EVENT_POINTS_KEY,0'));
 check('正常リザルトのfinishでだけビートP付与を判定する',
   game.includes('const eventPointAward=(!debugPlay&&!tutorial&&!calibrating')
-  // 2026-09-28 から曲の長さ(4つめ)も渡す
-  &&game.includes('rhythmEventPointAwardAt(Date.now(),song.songId,score,Number(song.playDurationMs)||Number(rawChart&&rawChart.durationMs)||0)')
+  // 2026-09-28 から曲の長さ(4つめ)も渡す。2026-12-22 から、点は SINGULARITY のコンボボーナスを抜いた物(bareScore)
+  &&game.includes('rhythmEventPointAwardAt(Date.now(),song.songId,bareScore,Number(song.playDurationMs)||Number(rawChart&&rawChart.durationMs)||0)')
   &&game.includes('void addRhythmEventPoints(eventPointAward.amount)'));
 check('STEP4でビートP公開フラグをONにする',
   /const RHYTHM_EVENT_POINTS_PUBLIC_RELEASE = true;/.test(flags)

@@ -46,7 +46,7 @@ const context={};
 vm.createContext(context);
 vm.runInContext(
   // HELL の公開の印を切り替えて確かめるための代わり(本物は RELEASE_FLAGS.rhythmHell を読む)
-  `var __hellOn=false;const rhythmHellReleased=()=>__hellOn;const RHYTHM_HELL_CHARTS={sheriruth:{}};\n`+
+  `var __hellOn=false;const rhythmHellReleased=()=>__hellOn;const rhythmDifficultyReleased=id=>id==='HELL'?__hellOn:id!=='SINGULARITY';const RHYTHM_HELL_CHARTS={sheriruth:{}};\n`+
   `${frameBlock}\n${difficultiesBlock}\n${demoIdsLine}\n${rankingBlock}\n`+
   `this.out={RHYTHM_RANKING_PREFIX,RHYTHM_RANKING_SEPARATOR,RHYTHM_DEMO_DIFFICULTY_IDS,rhythmRankingDifficultyKey,parseRhythmRankingDifficultyKey,rhythmRankingCombinedMembers,rhythmRankingDedupeByUser,rhythmRankingEntryFromRow,RHYTHM_RANKING_FETCH_LIMIT,RHYTHM_RANKING_DISPLAY_LIMIT};`,
   context
@@ -277,7 +277,7 @@ check('読み込み中・失敗・0件のときの案内をそれぞれ持つ',
 check('一覧の各行に順位・アイコン・名前・難易度・スコア・ランクを出す',
   game.includes('data-rhythm-ranking-row')
   &&game.includes('rankingBreederIcon(entry)')
-  &&/RHYTHM_RANK_COLORS\[rhythmRankForScore\(entry\.score\)\]/.test(game));
+  &&/RHYTHM_RANK_COLORS\[rhythmRankForScore\(rhythmBareScore\(entry\.score,entry\.detail\)\)\]/.test(game));
 check('詳細ボタンから判定内訳・最大コンボ・達成称号を確認できる',
   game.includes('data-rhythm-ranking-detail')
   &&game.includes('data-rhythm-ranking-detail-modal')

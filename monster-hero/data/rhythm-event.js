@@ -864,6 +864,7 @@ const rhythmEventPointExchangePreview = ({ offer, eventPoints=0, gold=0, ownedIt
 // HELL の行は公開の印が真になるまで送られないので、それまでは効かない
 const RHYTHM_EVENT_PLAY_BONUS_RATES = Object.freeze({
   EASY: 0.001, NORMAL: 0.002, HARD: 0.003, EXPERT: 0.005, MASTER: 0.007, HELL: 0.009,
+  SINGULARITY: 0.010, // HELL より少し多く(2026-12-22 社長の決定)
 });
 // そのイベントで回数ボーナスを使うか。使わないイベント(週間など)では null を返し、
 // 呼ぶ側は加点なしの集計へ回る

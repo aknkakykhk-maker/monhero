@@ -1,0 +1,12 @@
+{
+  "idea": "静かな所で空が青く澄み、最後は金の光へ昇って消える",
+  "looks": [[52,"calm",1300],[60,"rage",700],[81,"divine",800]],
+  "bars": [
+    [52,8,"pose",[[4,{"pitch":-1,"zoom":0.74,"roll":4,"dark":0}],[12,{"roll":-5,"pan":0.15}],[20,{"roll":5,"pan":-0.15,"zoom":0.8}],[28,{"roll":0,"pan":0,"pitch":0.8,"zoom":1.05}],[31.4,{"pitch":1.4,"zoom":1.18}]]],
+    [60,1,"in:pull"],
+    [78,3,"pose",[[0,{"pitch":0,"zoom":1}],[4,{"roll":8,"pitch":0.6,"zoom":1.04,"thin":0.9}],[8,{"roll":-9,"pitch":1.1,"zoom":1.1,"thin":0.78,"dark":0.3}],[11.5,{"roll":0,"pitch":1.5,"zoom":1.18,"thin":0.66,"dark":0.6}]]],
+    [81,3,"big:ascend",1.15],
+    [84,2,"pose",[[2,{"pitch":-1,"zoom":0.7,"roll":0,"thin":1,"dark":0}],[7,{"pitch":-1,"zoom":0.68}]]]
+  ],
+  "end": "heaven"
+}

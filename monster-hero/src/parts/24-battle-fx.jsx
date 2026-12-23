@@ -1034,9 +1034,11 @@ const battleCutinThemeOf = (cutin) => (cutin && cutin.theme) || tacticsExCutinTh
 //   variant … 'ex'(EXスキル・1600ms) / 'assist'(細い帯を画面の上のほうに・短い) / 'emergency'(EXと同じ帯・緑)
 //   icon があれば立ち絵の代わりにその絵(アシストカードの顔アイコン・💊)を出す。ms は尺(CSSの --cut-ms)
 const TacticsExCutin = ({ cutin }) => {
+  const [plainKey, setPlainKey] = React.useState(null); // 強化したカットインを出せなかった回は、今までの形で出す
   if (!cutin) return null;
   const t = battleCutinThemeOf(cutin);
   const variant = cutin.variant || 'ex';
+  if (cutin.boost && plainKey !== cutin.key) return <BattleFxBoostExCutin key={cutin.key} cutin={cutin} theme={t} onFail={() => setPlainKey(cutin.key)}/>;
   // 盤面の入れ物(transform を持つことがある)の中だと fixed が画面いっぱいにならないので、body へ出す
   return ReactDOM.createPortal(
     <div key={cutin.key} data-tactics-ex-cutin={cutin.effect || 'default'} data-battle-cutin={variant} className={`ex-cutin ex-cutin--${variant}`}

@@ -171,7 +171,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   const idOf = (row) => (row.title === '描画方式' ? (rbtoKeysOf(row.control).some((k) => k.key === 'laneStyle') ? 'laneStyle' : 'noteDrawMode') : row.title);
   const byId = {}; raw.forEach((row) => { byId[idOf(row)] = row; });
   const taken = new Set([...RBTO_TOP.flatMap((x) => x.rows), ...RBTO_SHELVES.flatMap((x) => x.items.map(([id]) => id))]);
-  const defaults = useMemo(() => normalizeRhythmSettings(DEFAULT_RHYTHM_SETTINGS), []);
+  const defaults = useMemo(() => normalizeRhythmSettings(rhythmStartSettings()), []);
   const rowInfo = (id, name) => {
     const row = byId[id]; if (!row) return null;
     const fx = id.startsWith('fx:') ? RHYTHM_FX_ITEMS.find((x) => `fx:${x.key}` === id) : null, keys = fx ? [] : rbtoKeysOf(row.control);

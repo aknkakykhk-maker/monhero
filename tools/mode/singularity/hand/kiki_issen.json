@@ -1,0 +1,24 @@
+{
+  "idea": "一太刀ごとに道が斜めに切れる。金の空が、花の色に変わる",
+  "looks": [[120,"kawaii",900],[138,"divine",1500]],
+  "bars": [
+    [116,4,"pose",[[0,{"pitch":0,"zoom":1,"thin":1,"dark":0,"roll":0}],[4,{"roll":-5,"pitch":-0.6,"zoom":0.86,"dark":0.2}],[8,{"roll":5,"pitch":-1,"zoom":0.76,"dark":0.4}],[14.4,{"roll":0,"pitch":-1,"zoom":0.7,"dark":0.65}],[15.6,{"zoom":1.1,"pitch":0.8,"dark":0.3}]]],
+    [120,1,"pose",[[0.02,{"dark":0}],["slash",1]]],
+    [121,1,"part:orbit",1],
+    [122,1,"part:sway",1],
+    [123,1,"rest"],
+    [124,1,"pose",[["slash",-1]]],
+    [125,1,"part:highlow",1],
+    [126,1,"part:sway2",1],
+    [127,1,"rest"],
+    [128,1,"pose",[["slash",1,1.05]]],
+    [129,1,"pose",[["slash",-1,1.05]]],
+    [130,1,"pose",[["slash",1,1.1]]],
+    [131,1,"rest"],
+    [132,3,"big:float",1],
+    [135,1,"part:gaze",1],
+    [136,1,"part:orbit",1],
+    [137,1,"rest"]
+  ],
+  "end": "heaven"
+}

@@ -329,6 +329,7 @@ function MonsterHeroGame() {
   const [rhythmPreparePref,setRhythmPreparePref]=useState(()=>rhythmPreparePreference());
   const [rhythmCanvasHitsPref,setRhythmCanvasHitsPref]=useState(()=>rhythmCanvasHitsPreference());
   const [rhythmStageCanvasPref,setRhythmStageCanvasPref]=useState(()=>rhythmStageCanvasPreference());
+  const [rhythmHudLookPref,setRhythmHudLookPref]=useState(()=>rhythmHudLookPreference());
   const [rhythmHitSparkPref,setRhythmHitSparkPref]=useState(()=>rhythmHitSparkPreference());
   const [rhythmJudgmentSnapPref,setRhythmJudgmentSnapPref]=useState(()=>rhythmJudgmentSnapPreference());
   // デバッグ設定を一度でも開いた端末だけ、設定の画面にも入口を出す(2026-10-16 社長「デバッグモードがわかりづらい」)。
@@ -410,7 +411,7 @@ function MonsterHeroGame() {
     storeSet(RHYTHM_SELECT_VIEW_KEY,value,false);
   };
   const openRhythmDemo = async (opts) => {
-    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,DEFAULT_RHYTHM_SETTINGS,false)));
+    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,await rhythmUnsavedSettings(),false)));
     const records=await loadRhythmBestRecordsNow();
     const monsterSlots=sanitizeRhythmMonsterSlotIds(await storeGet(RHYTHM_MONSTER_SLOT_KEY,[],false));
     setRhythmSettings(settings); setRhythmBestRecords(records); setRhythmMonsterSlotIds(monsterSlots);
@@ -429,7 +430,7 @@ function MonsterHeroGame() {
     setGameState(opts&&typeof opts.to==='string'?opts.to:'RHYTHM_MODE_SELECT');
   };
   const openRhythmDebug = async () => {
-    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,DEFAULT_RHYTHM_SETTINGS,false)));
+    const settings=normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY,await rhythmUnsavedSettings(),false)));
     const records=await loadRhythmBestRecordsNow();
     const monsterSlots=sanitizeRhythmMonsterSlotIds(await storeGet(RHYTHM_MONSTER_SLOT_KEY,[],false));
     setRhythmSettings(settings); setRhythmBestRecords(records); setRhythmMonsterSlotIds(monsterSlots);
@@ -2132,14 +2133,18 @@ function MonsterHeroGame() {
   //   ログと数字はコピーの名前。元の子の与ダメの記録(tacticsProLogDamage)には入れない
   const playAiCopyHit = async (h) => {
     setSlotSkill({ slotIndex: h.slotIdx, name: h.skillName, type: h.isUnique ? 'unique' : 'normal', ownerId: h.srcMonsterId, aiCopy: true });
-    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName });
-    if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
-    await battleWait(450);
-    setAttackAnim(null); setSlotSkill(null);
+    // 強化した技の演出(公開の印が入のときだけ)。コピーのいる場所から出す。待ち時間の合計(450+550)は今までと同じ。収まらない技は null(今までの演出)
+    const copyOf = (h.srcMonsterId ? slots.find((s) => s && s.id === h.srcMonsterId) : slots[h.slotIdx]) || null; // タクティクスのコピーは空いたマスにも立つので元の子で探す。5つの遊びは枠の番号が元の子
+    const boost = copyOf && typeof battleFxBoostPlanOf === 'function' ? battleFxBoostPlanOf({ mon: copyOf, slotIndex: h.slotIdx, attackerSkill: (h.themeOf || h).skillName, unique: !!h.isUnique, total: 1000, copy: true, msOf: battleMs }) : null;
+    setAttackAnim({ slotIndex: h.slotIdx, aiCopy: true, motion: 'default', skillName: h.skillName, ...(boost ? { boost } : {}) });
+    if (boost) battleFxBoostPlaySe(boost, battleMs); else if (h.isUnique) Audio_.se.special(); else Audio_.se.attack();
+    await battleWait(boost ? boost.hit : 450);
+    if (!boost) { setAttackAnim(null); setSlotSkill(null); }
     addPopup(`${h.dmg}`, 'enemy', 'text-sky-200 drop-shadow-[0_0_20px_rgba(125,211,252,0.9)] text-5xl font-black animate-bounce',
       `🤖 ${h.actorName}の ${h.skillName} → 敵に ${h.dmg.toLocaleString()} ダメージ`);
     setEnemy(prev => enemyAfterHit(prev, h.dmg)); // シールド(ETERNAL)があれば先にシールドが受ける
-    await battleWait(550);
+    await battleWait(boost ? boost.rest : 550);
+    if (boost) { setAttackAnim(null); setSlotSkill(null); }
   };
   // カードを使わないターン(「ターンを進める」・緊急回復)のコピーの1手。敵へ当てて、倒したかを返す
   //   返す enemyHp は、敵の番へ渡す「味方の攻撃のあとの敵のライフ」(processTurn の enemyHpAfterOurAttacks と同じ役)
@@ -2684,6 +2689,7 @@ function MonsterHeroGame() {
   const [detailTrainingMasuId, setDetailTrainingMasuId] = useState(null); // 詳細から対象を引き継いで使うトレーニングチケット選択
   const [dyeTargetMasuId, setDyeTargetMasuId] = useState(null); // 染色もどき: 対象に選んだマスモンid(色選択モーダル表示のトリガー)
   const [dyePreviewColors, setDyePreviewColors] = useState([]); // 染色もどき: 確定前にプレビュー中の部位別色id配列(染色①②③)
+  const [dyeDone, setDyeDone] = useState(null); // 染色が決まった時の演出(43-rite-fx.jsx の RefreshDyeRite)に渡す物。新しい見た目だけ
   const [dyeTargetForm, setDyeTargetForm] = useState('after'); // 染色もどき: 染める姿(変身前の姿がある子だけ 'before' にできる。2026-12-19 フロリエル)
   const [customColorPicker, setCustomColorPicker] = useState(null); // 染色もどき: カスタム色選択中の{idx,h,s,v}(nullなら非表示)
   // DEBUG「パンドラ実装確認」で手動で試す色。パンドラはまだマスモンでもベースモンでもないため
@@ -3637,15 +3643,19 @@ function MonsterHeroGame() {
   //   (タブを見ただけでは消さない)。タブの印の数と札の「NEW」の数は、どちらもここの changelogUnreadIds.event から作るので必ず合う。
   //   並べる札(changelogEventCards)もここで1回だけ作り、描画はそれを使う(時刻の境目で札の顔ぶれと印がずれないように)。
   //   開催中かは時刻で変わるので、窓を開くたびに数え直す(showChangelog を依存に入れている)
-  const { changelogUnreadIds, changelogUnread, changelogPinnedIds, changelogEventCards } = useMemo(() => {
+  const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => {
     const changelogSeenAnyTab = new Set(CHANGELOG_TYPES.flatMap(type => changelogSeen[type] || []));
     const eventCards = changelogPinnedEntries();
     const pinnedIds = eventCards.map(entry => entry.id);
     const pinnedSet = new Set(pinnedIds);
     const unreadIds = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, CHANGELOG_IDS_BY_TYPE[type].filter(id=>!changelogSeenAnyTab.has(id) && !pinnedSet.has(id))]));
+    // 新しい見た目では、細かい直し(minor)を印と件数に数えない。まだ見ていない物だけ別に渡す
+    const minorIds = new Set(homeRefreshOn() ? CHANGELOG_ENTRIES.filter(changelogIsMinor).map(entry => entry.id) : []);
+    const minorUnread = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, unreadIds[type].filter(id => minorIds.has(id))]));
+    CHANGELOG_TYPES.forEach(type => { unreadIds[type] = unreadIds[type].filter(id => !minorIds.has(id)); });
     unreadIds.event = pinnedIds.filter(id => !changelogSeenAnyTab.has(id));
     const unread = Object.fromEntries(Object.keys(unreadIds).map(type => [type, unreadIds[type].length>0]));
-    return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
+    return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogMinorUnreadIds: minorUnread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
   }, [changelogSeen, showChangelog]);
   const hasUnreadChangelog = changelogUnread.update || changelogUnread.issue || changelogUnread.event;
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
@@ -3675,7 +3685,7 @@ function MonsterHeroGame() {
       return;
     }
     const ids = CHANGELOG_IDS_BY_TYPE[type].filter(id => !changelogPinnedIds.has(id));
-    if (!ids.length || !changelogUnreadIds[type].length) return;
+    if (!ids.length || !(changelogUnreadIds[type].length || changelogMinorUnreadIds[type].length)) return;
     // いま出ているIDで上書きすると、振り分けが変わって別のタブへ移ったIDが消え、
     // 移った先で未読へ戻る。すでに残っているIDへ足す形にする
     // (消えた項目のIDは CHANGELOG_ALL_IDS で落とすので、たまり続けはしない)
@@ -3754,7 +3764,7 @@ function MonsterHeroGame() {
   // 入口ではこれまでどおり読み直す。読み終わる前に設定を保存していたら、そちらを優先する(初期値のままのときだけ置き換える)
   useEffect(() => { let alive = true; (async () => {
     try {
-      const settings = normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY, DEFAULT_RHYTHM_SETTINGS, false)));
+      const settings = normalizeRhythmSettings(await restoreRhythmPlayDefaultsOnce(await storeGet(RHYTHM_SETTINGS_KEY, await rhythmUnsavedSettings(), false)));
       if (alive) setRhythmSettings(prev => prev === DEFAULT_RHYTHM_SETTINGS ? settings : prev);
     } catch (e) {}
   })(); return () => { alive = false; }; }, []);
@@ -4688,6 +4698,8 @@ function MonsterHeroGame() {
       // 白いノーツの無い譜面・それより前の記録には無い(読む側は無ければ judgments だけで出す)
       ...(result.nodeJudgments && typeof result.nodeJudgments === 'object' ? { nodeJudgments: Object.fromEntries(RHYTHM_JUDGMENT_IDS.map((id) => [id, Math.max(0, Math.floor(Number(result.nodeJudgments[id]) || 0))])) } : {}),
       fullCombo: !!result.fullCombo, allExcellent: !!result.allExcellent, allMarvelous: !!result.allMarvelous,
+      // 点のうち、コンボボーナスの分(SINGULARITY だけ)。読む側はこれを抜いた点でランクを出す(項目を足すだけ・無い記録はそのまま)
+      ...(Number(result.comboBonus) > 0 ? { comboBonus: Math.floor(Number(result.comboBonus)) } : {}),
     };
     // partyは既存モードと同じ「配列」の形で送る(種族チャレンジ等が常に配列で送っているため、
     // rankingsテーブル側に配列前提のスキーマ制約があっても衝突しないようにする防御)。
@@ -5287,6 +5299,7 @@ function MonsterHeroGame() {
   const riteSoulNext = gameState==='MASU_SOUL_RANK'&&soulRankSelectedId ? Math.min(5,(normalizeMasuProgression(masuMonsRef.current.find(m=>String(m.id)===String(soulRankSelectedId))||{}).soulRankStage||0)+1) : 0;
   useEffect(()=>{ if (homeRefreshOn()&&riteWarmHere) riteWarmSounds(gameState,riteSoulNext); },[gameState,riteWarmHere,riteSoulNext]); // 儀式の音の先読み
   const enhanceSoundScreen = !homeRefreshOn() ? '' : gameState==='MASU_SOUL_TRAITS' ? gameState : masuMonDetail ? 'MASU_DETAIL' : '';
+  useEffect(()=>{ if (dyeTargetMasuId&&homeRefreshOn()) riteWarmSounds('DYE_SHEET'); },[dyeTargetMasuId]); // 染色の窓を開いたら、決まった時の音を先に読む
   useEffect(()=>{ if (enhanceSoundScreen) riteWarmSounds(enhanceSoundScreen); },[enhanceSoundScreen]); // 固有技・魂格特性の強化の音も先に読む
   const TEMPLE_MON_CARD_STATES = ['MASU_FUSION','MASU_DONATION','MASU_OFFERING','MASU_REBIRTH','MASU_REINCARNATE','MASU_TRANSCENDENCE','MASU_SOUL_RANK'];
   const MASU_ENHANCE_STATES = ['MASU_ENHANCE','MASU_TRANSCEND_ENHANCE','MASU_AUTO_ENHANCE','MASU_SOUL_TRAITS'];
@@ -11213,7 +11226,7 @@ function MonsterHeroGame() {
   const useDyeItem = async (masuId, colors, form = 'after') => {
     const beforeItems = ownedItemsRef.current;
     if (ownedItemCount(beforeItems, 'dye_mock') <= 0) return;
-    const cleaned = (colors || []).map(c => (c && _resolveColorTarget(c)) ? c : null);
+    const cleaned = (colors || []).map(c => (c && ((DYE_V2_ON && c === MASU_COLOR_KEEP) || _resolveColorTarget(c))) ? c : null);
     if (!cleaned.some(Boolean)) return;
     const beforeMasuMons = masuMonsRef.current;
     const nextMasuMons = beforeMasuMons.map(m => m.id !== masuId ? m
@@ -11231,6 +11244,7 @@ function MonsterHeroGame() {
     void saveMissionProgress('itemUse',1);
     addAssistantBond('dye');
     Audio_.se.tap();
+    return true;
   };
   // マスモンの名前を変更する(12文字まで)
   const renameMasuMon = (masuId, newName) => {
@@ -13267,10 +13281,10 @@ function MonsterHeroGame() {
   // 鑑賞中に設定を変えて閉じたら、演奏画面を作り直して同じ位置から続ける(ノーツの色・形などは始める時にしか当てないため)
   const [rhythmListenGen, setRhythmListenGen] = useState(0);
   const [rhythmListenResumeMs, setRhythmListenResumeMs] = useState(0);
-  const rhythmViewFromPlay = () => {
+  const rhythmViewFromPlay = (play = rhythmSettings) => {
     const flags = {};
     try { if (typeof rhythmListenFlagRead === 'function') { flags.judge = rhythmListenFlagRead(RHYTHM_LISTEN_JUDGE_KEY, rhythmSettings); flags.combo = rhythmListenFlagRead(RHYTHM_LISTEN_COMBO_KEY, rhythmSettings); } } catch (e) {}
-    return rhythmViewOptionsFromPlay(rhythmSettings, flags);
+    return rhythmViewOptionsFromPlay(play, flags);
   };
   const ensureRhythmViewOptions = async () => {
     if (rhythmViewOptionsRef.current) return rhythmViewOptionsRef.current;
@@ -13278,7 +13292,7 @@ function MonsterHeroGame() {
     try { saved = await storeGet(RHYTHM_VIEW_OPTIONS_KEY, null, false); } catch (e) { saved = null; }
     let value;
     if (rhythmViewOptionsSaved(saved)) value = normalizeRhythmViewOptions(saved);
-    else { value = rhythmViewFromPlay(); try { await saveRhythmViewOptions(value); } catch (e) {} }
+    else { value = rhythmViewFromPlay(rhythmViewFirstFromPlay(rhythmSettings, await rhythmFirstLane())); try { await saveRhythmViewOptions(value); } catch (e) {} }
     rhythmViewOptionsRef.current = value; setRhythmViewOptions(value);
     return value;
   };
@@ -14037,7 +14051,7 @@ function MonsterHeroGame() {
     setShowDeckInfo(false); setShowEnemyInfo(false); setShowHeroInfo(false); setShowQuitConfirm(false);
     setShowMasuRegisterModal(false); setShowMasuRenameModal(false); setShowIconPicker(false);
     setShowSortFilterModal(false); setShowNameEdit(false);
-    setPendingItemUse(null); setXpTicketUse(null); setDetailTrainingMasuId(null); setDyeTargetMasuId(null); setCustomColorPicker(null); setMasuMonDetail(null);
+    setPendingItemUse(null); setXpTicketUse(null); setDetailTrainingMasuId(null); setDyeTargetMasuId(null); setDyeDone(null); setCustomColorPicker(null); setMasuMonDetail(null);
     setFocusedCard(null); setSkillPicker(null); setRosterDetailMon(null); setRosterDetailTeaching(null); setRosterSkillDetail(null);
     titleStartingRef.current = false; setTitleStarting(false);
     entryAnimatingRef.current = false; setEntryAnimating(false);
@@ -15743,7 +15757,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 新モードの咆哮。このターンはダメージが無く、次のターンから敵の攻撃が上がる。
         // 重ねがけの上限は行動の抽選側(evaluateEnemyActions)が見るので、ここでは数えるだけ
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'roar',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'roar',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         tacticsRoarStacksRef.current += 1;
         // ★段数は敵にも持たせる(2026-09-20 ユーザー指摘「咆哮の効果が分からない」)。
@@ -15765,7 +15779,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         addPopup(`再生 +${healed}`,'enemy','text-emerald-300 font-black text-2xl drop-shadow-md');
         // ★技ごとの動き(カワズモーの「かえるのうた」など)を出すために、何の技かだけを渡す。
         //   enemyAttackAnim は立てない(立てると丸枠・絵が攻撃の動きをしてしまう)
-        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000)});
+        setEnemyAttackFx({kind:'regen',skill:'regen',ms:battleMs(1000),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'regen',targets:[],results:[],ms:1000,msOf:battleMs}):null});
         await battleWait(1000);
         setEnemyAttackFx(null);
       } else if (intent.type==='WAIT') {
@@ -15775,7 +15789,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 突進モーションと炸裂音は必殺技を撃つターンのものなので、ここでは使わない
         // (使うと「準備しただけなのに殴られた」ように見えてしまう)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100)});
+        if(typeof battleFxBoostBossReady==='function'&&isTacticsMode(runMode)) battleFxBoostBossReady(tacticsEnemyMotionKey(enemy)); // 次のターンの必殺技の映像の用意(公開の印が入のときだけ)
+        setEnemyAttackFx({kind:'charge',skill:'charge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'charge',targets:[],results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("必殺技の準備をしている…！",'enemy','text-amber-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15787,7 +15802,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ガードが効かない技なので、この1ターンで「距離を取る」「回避を用意する」を決めてもらう
         // (2026-09-21 ユーザー指示「貫通は必殺級の技だからこれもためると同じように1ターン経由」)
         Audio_.se.enemyCharge();
-        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100)});
+        setEnemyAttackFx({kind:'charge',skill:'pierceCharge',ms:battleMs(1100),boost:typeof battleFxBoostFoePlanOf==='function'&&isTacticsMode(runMode)&&!ecoBattleView&&battleFxBoostFoeOn(tacticsEnemyMotionKey(enemy))?battleFxBoostFoePlanOf({foeId:tacticsEnemyMotionKey(enemy),act:'pierceCharge',targets:tacticsTargetsNow(intent,enemyDist),results:[],ms:1100,msOf:battleMs}):null});
         setEnemyAttackAnim(true);
         addPopup("貫通撃の構え…！ ガードは効かない",'enemy','text-rose-300 font-black text-xl drop-shadow-md');
         await battleWait(1100);
@@ -15903,16 +15918,40 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           ? enemy.specialMovie : null;
         const movieShown = specialMovieSrc
           ? await playBossMovie(specialMovieSrc, {label: intent.label || enemy?.special || '', enemyName: enemy?.name || ''})
+          // ほかのボスの必殺技の映像(24-battle-fx-boost-movie.jsx・公開の印が入のときだけ)。「流さない」設定・追いつきの間は流さない。戦いの速さに合わせて早める
+          : fxSkill==='special' && motionEnemyId && typeof battleFxBoostBossOn==='function' && battleFxBoostBossOn(motionEnemyId)
+            && battleFxEffective.specialMovie==='ON' && !(catchUpUntilRef.current>Date.now())
+            ? await battleFxBoostBossPlay({ foeId: motionEnemyId, imgUrl: enemy?.imgUrl, name: intent.label || enemy?.special || '', enemyName: enemy?.name || '', mate: Array.isArray(aimedSlots)&&aimedSlots.length===1?slots[aimedSlots[0]]:null, speed: 1000/Math.max(1,battleMs(1000)), shake: battleFxEffective.shake!=='OFF' })
           : false;
-        const fxMs = movieShown ? 1000 : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
+        const fxMs = movieShown ? (Number.isFinite(movieShown) ? movieShown : 1000) : tacticsEnemyMotionMs(motionEnemyId, fxSkill, fxKind==='moo' ? 900 : (intent.type==='SPECIAL' ? 1100 : 450));
         // targets: 狙われた枠(画面が攻撃を味方の枠まで飛ばすのに使う) / ms: 速さの設定を掛けた実際の長さ(動きをこれに合わせる)
         // afterMovie: ムービーを見せ終えたあと。画面は溜め・技名を省いて、すぐ味方の枠へ当てる
-        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{})});
+        // 強化した敵の攻撃の演出(24-battle-fx-boost-foe.jsx・公開の印が入のときだけ)。見せるために「だれがどうなるか」を先に読む。
+        //   ★読むだけで、戦いの状態は変えない。雷纏の抽選だけは、ここで引いた値を下の受ける処理でそのまま使う(引く回数と使い方は同じ)
+        let foeDodged = null;
+        const foeCopy = EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido&&isAiCopyOut(aiCopyRef.current,turnCount)&&tacticsIntentHitsAiCopy(intent,aiCopyRef.current) ? aiCopyRef.current : null; // AIコピー(5人目)にも当たるか
+        const foeBoost = motionEnemyId && Array.isArray(aimedSlots) && (aimedSlots.length || foeCopy) && typeof battleFxBoostFoePlanOf === 'function' && battleFxBoostFoeOn(motionEnemyId)
+          ? (()=>{
+            const rolls={}, avoids={}, results=aimedSlots.map(slotIdx=>{ // 「みんなをかばう」では同じ枠が何度も並ぶので、1回ごとに引いて順に使う
+              if(forcedReflect) return 'reflect';
+              const cx=tacticsExCrossRef.current, liveNow=tacticsExLiveRef.current.now;
+              if(cx.wave===liveNow.wave&&cx.turn===liveNow.turn&&cx.slots[slotIdx]) return 'evade';
+              const roll=Math.random(); (rolls[slotIdx]=rolls[slotIdx]||[]).push(roll);
+              if((isEvasion&&slotIdx===defenseSlot)||tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist)||roll<tacticsExThunderDodgeNow(slotIdx)) return 'evade';
+              if(tacticsExAvoidLeftNow(slotIdx)>(avoids[slotIdx]||0)) { avoids[slotIdx]=(avoids[slotIdx]||0)+1; return 'evade'; }
+              if(slotIdx===defenseSlot&&(isReflect||isAbsorb)) return isReflect?'reflect':'absorb';
+              return intent.variant!=='pierce'&&tacticsSlotGuardValue(immediateEffects.guardBySlot||{},slotIdx)>0?'guard':'hit';
+            });
+            foeDodged=(slotIdx)=>rolls[slotIdx]?.length?rolls[slotIdx].shift()<tacticsExThunderDodgeNow(slotIdx):undefined;
+            return battleFxBoostFoePlanOf({ foeId: motionEnemyId, act: fxSkill, targets: foeCopy?[...aimedSlots,'copy']:aimedSlots.slice(), results: foeCopy?[...results,forcedReflect?'reflect':intent.variant!=='pierce'&&(Number(foeCopy.guardNow)||0)>0?'guard':'hit']:results, ms: fxMs, msOf: battleMs, after: !!movieShown });
+          })() : null;
+        setEnemyAttackFx({kind: fxKind, skill: fxSkill, targets: Array.isArray(aimedSlots) ? aimedSlots.slice() : [], ms: battleMs(fxMs), ...(movieShown?{afterMovie:true}:{}), ...(foeBoost?{boost:foeBoost}:{})});
         // ★ムービーのあとは溜めも爆発もムービーの音で聞かせ終えている。戻ってからの着弾は短い打撃音だけにする
         //   (enemySpecial は「溜め→0.4秒後に爆発」の作りで、すぐ当たる着弾とずれる)
-        if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
+        if(foeBoost) { if(foeBoost.shake) setTimeout(()=>triggerShake(foeBoost.shake==='big'), battleMs(foeBoost.hit)); } // 音は演出の側が、当たる時刻に合わせて鳴らす
+        else if(intent.type==='SPECIAL'&&!movieShown) Audio_.se.enemySpecial(); else Audio_.se.enemyAttack();
         setEnemyAttackAnim(true);
-        if(fxKind==='moo') {
+        if(fxKind==='moo' && !foeBoost) {
           // 動きを持つムーは、技が当たる瞬間に揺らす(はじめに揺らすと、溜めのあいだに揺れが終わってしまう)
           if (movieShown) setTimeout(()=>triggerShake(true), battleMs(Math.round(fxMs*0.12)));
           else if (motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId]) {
@@ -15925,7 +15964,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ★ムー以外の敵の大技(連撃・貫通・必殺技・全体攻撃)も、当たる瞬間に画面を揺らして音を重ねる
         //   (2026-10-02 ユーザー指示「敵モンスターの攻撃を演出も強化して。これはタクティクスのみ」)。
         //   連撃は小さく、貫通・必殺技・全体攻撃は大きく。見た目だけで待ち時間は足さない
-        if(fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
+        if(!foeBoost && fxKind!=='moo' && motionEnemyId && TACTICS_ENEMY_MOTIONS[motionEnemyId] && ['rush','pierce','special','allout'].includes(fxSkill)){
           const hitAt = battleMs(Math.round(fxMs*tacticsEnemyHitFrac(motionEnemyId, fxSkill)));
           const big = fxSkill!=='rush';
           setTimeout(()=>{ triggerShake(big); if(big) Audio_.se.crit(); }, hitAt);
@@ -16045,7 +16084,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               }
               const exDodge=tacticsExDistMatchDodges(tacticsExEffectAt(slotIdx),slotIdx,actingEnemyDist);
               // ★ライガーの雷纏: 雷の数ぶん(1つ5%)、狙われた攻撃を確率で回避する
-              const thunderDodge=Math.random()<tacticsExThunderDodgeNow(slotIdx);
+              const thunderDodge=foeDodged?.(slotIdx)??Math.random()<tacticsExThunderDodgeNow(slotIdx);
               // ★ザンの「血踊」は、回避した数を数える(連撃が1回ずつ増える)
               if(exDodge) commitTacticsExState(recordTacticsExDodge(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now));
               // ★ゴーストの「オフリィアボイド」: 完全回避が残っていれば、狙われた攻撃をかわして1つ使う。
@@ -16859,8 +16898,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const useNote=presentNote||(def.duration==='style'?`戦い方を${tacticsExStyleLabel(def,next,slotIdx,mon.id)}に切り替えた`:def.useNote)||'';
       if(useNote&&!presentNote) pushBattleLog(`　→ ${useNote}`,'ally');
       addPopup(`EX ${def.name}！${toggled}`,'hero','text-fuchsia-300 font-black text-xl drop-shadow-md',undefined,slotIdx);
-      Audio_.se.special();
-      showTacticsExCutin({ slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
+      const boostCutin=typeof battleFxBoostExOn==='function'&&battleFxBoostExOn(mon.id,def.effect); // 強化したカットインは、自分の音を持つ
+      if(!boostCutin) Audio_.se.special();
+      showTacticsExCutin({ ...(boostCutin?{boost:true}:{}), slotIndex:slotIdx, effect:def.effect, monId:mon.id, imgUrl:mon.imgUrl, colors:mon.colors, monName:mon.masuName||mon.name, exName:def.name,
         styleLabel:def.duration==='style'?tacticsExStyleLabel(def,next,slotIdx,mon.id):'', note:useNote });
       if(typeof onUse==='function') onUse({ def, slotIdx, mon, state:next });
     }
@@ -18920,7 +18960,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     : battleTutorialVariant === 'tactics'
       ? (typeof ASSISTANT_BATTLE_TUTORIAL_TACTICS !== 'undefined' && ASSISTANT_BATTLE_TUTORIAL_TACTICS)
       : (typeof ASSISTANT_BATTLE_TUTORIAL_V2 !== 'undefined' && ASSISTANT_BATTLE_TUTORIAL_V2)) || [];
-  const battleTutorial = battleTutorialStep != null ? (battleTutorialSteps[battleTutorialStep] || null) : null;
+  const battleTutorialStepNow = battleTutorialStep != null ? (battleTutorialSteps[battleTutorialStep] || null) : null;
+  // 戦いの画面を分かりやすくした形(71-tactics-clear)では、押す所の名前が変わるので文だけ言い換える
+  const battleTutorial = battleTutorialVariant === 'tactics' && homeRefreshOn() && normalizeBattleScreenStyle(battleScreenStyle) === 'TACTICS_NEW' ? tacticsClearTutorialStep(battleTutorialStepNow) : battleTutorialStepNow;
   // れんしゅう中に選べる仕組み・モード。台本のモードから決める(取り違えないように1か所で持つ)
   const battleTutorialMode = battleTutorialModeOf(battleTutorialVariant);
   const battleTutorialSystem = isTacticsMode(battleTutorialMode) ? BATTLE_SYSTEM_TACTICS : BATTLE_SYSTEM_CLASSIC;
@@ -20927,22 +20969,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 更新履歴の窓(2026-11-19 r1119-010 社長「戻るボタンの配置が変わったり、見た目が悪かったりするので、直すついでに改善して」)。
           見た目は .mh-title-dialog--changelog(70-bootstrap.jsx)。見出しの帯・タブ・一覧(ここだけ送る)・閉じるの4段で、閉じるはいつも同じ所。
           横・小さい横は、左の列に見出し・タブ・閉じる、右の列に一覧。お知らせの中身と既読の印は変えていない */}
-      <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴"><div className="mh-dialog-head"><h3>{homeRefreshNotices ? 'お知らせ' : '更新履歴'}</h3></div>
-        {homeRefreshNotices && <div data-home-refresh-notice-art className="relative flex shrink-0 items-center justify-between rounded-xl border border-amber-300/35 bg-[#373e2f] px-3 py-1 text-amber-50 landscape:hidden">
-          <b className="text-[16px]">広場の掲示板</b>
-          <svg className="h-12 w-24 shrink-0" viewBox="0 0 428 315" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-            <defs>
-              <clipPath id="mh-notice-board-only"><path d="M125 0H428V315H199V75H125Z"/></clipPath>
-              <clipPath id="mh-notice-board-post"><rect x="350" y="72" width="43" height="240"/></clipPath>
-            </defs>
-            {/* 掲示板素材には以前の顔と手が含まれるので板だけ使い、顔は実装の正本だけを重ねる。 */}
-            <g transform="translate(-190 0)" clipPath="url(#mh-notice-board-post)">
-              <image href="images/home-refresh/ui/notices-stand.webp" width="428" height="315"/>
-            </g>
-            <image href="images/home-refresh/ui/notices-stand.webp" width="428" height="315" clipPath="url(#mh-notice-board-only)"/>
-            <image href={ASSISTANT_ENTRY_ART.draFace} x="12" y="87" width="162" height="162"/>
-          </svg>
-        </div>}
+      <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴">{homeRefreshOn()&&<style>{NEWS_CSS}</style>}<div className={homeRefreshOn()?'mh-dialog-head mhn-head':'mh-dialog-head'}><h3>{homeRefreshNotices ? 'お知らせ' : '更新履歴'}</h3>{homeRefreshNotices&&<NewsBoardArt/>}</div>
         <div className="mh-changelog-tabs">{[{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{changelogUnread[t.key]&&(t.key==='event'
           // イベントタブの印は、まだ開いていない札の数(札の「NEW」と同じ数。2026-11-27 r1126-068)
           ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogUnreadIds.event.length}</em>
@@ -20951,6 +20978,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             「更新履歴が壊れた」としか分からないので、読み込み直せることをここで伝える */}
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
+          // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
+          : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} minorUnreadIds={changelogMinorUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
+              openId={changelogOpenId} onOpen={setChangelogOpenId} onEventSeen={markChangelogEventSeen} onZoom={setChangelogZoomImage}
+              onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{
             // 同じ日の同じ話題を1行にまとめる(2026-09-13・ユーザー指摘
             // 「同じような内容は同じとこにまとめて詳細で詳しく出るようにして /
@@ -21105,7 +21136,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           style={{position:'fixed',inset:0,zIndex:100001,background:'#000000e6',display:'flex',alignItems:'center',justifyContent:'center',padding:'calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))'}}>
           <img src={changelogZoomImage} alt="" style={{maxWidth:'100%',maxHeight:'100%',objectFit:'contain',borderRadius:12}}/>
         </div>}
-        <button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>
+        {homeRefreshOn()
+          ? <div className="mhn-foot"><button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>
+              {changelogScrolled&&<button type="button" className="mh-dialog-close mhn-up" data-changelog-to-top onClick={()=>{try{changelogListRef.current.scrollTo({top:0,behavior:'smooth'});}catch{}}}>↑ 上へ</button>}</div>
+          : <button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>}
         {homeRefreshNotices && !changelogZoomImage && !changelogOpenId && onHomeRefreshNavigate && <HomeRefreshNav className="mh-notice-shared-nav"
           onNavigate={(id)=>{closeChangelog();void onHomeRefreshNavigate(id);}}/>}
       </div>
@@ -23317,7 +23351,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
         {raidDamageFx&&((gameState==='RHYTHM_PLAY'&&rhythmPlay&&rhythmPlay.from==='raid')||gameState==='RAID_JACK_DEBUG')&&<RaidJackDamageFx key={raidDamageFx.key} fx={raidDamageFx} onDone={()=>setRaidDamageFx(null)}/>}
         {beatRankFx&&beatRankFx.ready&&gameState==='RHYTHM_PLAY'&&<PlayerRankUpFx kind="beat" from={beatRankFx.from} to={beatRankFx.to} gains={beatRankFx.gains} onClose={()=>setBeatRankFx(null)}/>}
-        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} regularSolo={rhythmPlay.from==='demo'} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:undefined} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} voiceAssistantId={selectedAssistantId} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
+        {gameState==='RHYTHM_PLAY'&&rhythmPlay&&<RhythmTapTest dungeon={rhythmPlay.from==='dungeon'||rhythmPlay.from==='quest'?rhythmPlay.dungeon||null:null} regularSolo={rhythmPlay.from==='demo'} key={rhythmPlay.from==='lineAdjust'&&rhythmLineAdjust?`line-adjust-${rhythmLineAdjust.key}`:rhythmPlay.from==='preview'&&rhythmPreview?`option-preview-${rhythmPreview.key}`:rhythmPlay.from==='listen'?`listen-${rhythmListenGen}`:rhythmPlay.from==='demo'?`play-${rhythmPlay.difficulty.id}`:undefined} onPlayHell={rhythmPlay.from==='demo'?()=>{const hell=RHYTHM_PLAY_DIFFICULTIES.find(item=>item.id==='HELL');if(hell&&rhythmChartPlayable(rhythmPlay.song,'HELL'))setRhythmPlay(now=>now?{...now,difficulty:hell}:now);}:null} raidPlay={rhythmPlay.from==='raid'} holdResultCount={rhythmPlay.from==='raid'&&!!raidDamageFx} song={rhythmPlay.song} difficulty={rhythmPlay.difficulty} settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings} monsterEntries={rhythmMonsterNoteEntries} breederName={breederName} voiceAssistantId={selectedAssistantId} multi={rhythmPlay.from==='multi'} multiRewardScale={rhythmPlay.from==='multi'?rhythmMultiTotalScale(rhythmPlay.multiCount,rhythmPlay.multiStreak,rhythmPlay.multiCpus):1} bestRecord={rhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id)} quickRunAward={rhythmPlayRunAward} beatRankAward={beatRankAward}
           onRankBarFull={()=>setBeatRankFx(f=>f&&!f.ready?{...f,ready:true}:f)} onRankBarStart={()=>setBeatRankFx(f=>f&&!f.started?{...f,started:true}:f)} onRankBarDone={()=>setBeatRankBarPlaying(false)} onComplete={async(result,merged)=>{
           // デバッグ画面の試作曲(RHYTHM_PROTO_SONGS)は、何も残さない。周回の報酬・経験値・自己ベスト・クリア回数・
           // 実績・全国ランキングのどれにも入れない(CLAUDE.md ⑦。試作は公開しない曲なので、記録に混ぜない)
@@ -23749,7 +23783,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <div data-rhythm-debug-calibration className="mb-3"/>
             {/* 性能計測(デバッグ限定)。既定OFF・OFFのあいだは計測処理が一切動かない。
                 プレイヤーの通常プレイには出ないので、更新履歴・ヘルプには載せない */}
-            <section data-rhythm-perf-panel className="mb-3 rounded-2xl border border-amber-400/40 bg-amber-950/20 p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-xs font-black text-amber-200">性能計測（デバッグ）</h3><button type="button" data-rhythm-perf-toggle aria-pressed={rhythmPerfOn} onClick={()=>{setRhythmPerfOn(RHYTHM_PERF.setEnabled(!rhythmPerfOn));setRhythmPerfStats(null);}} className={`min-h-[44px] rounded-xl px-3 text-[11px] font-black ${rhythmPerfOn?'bg-amber-500 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{rhythmPerfOn?'計測ON':'計測OFF'}</button></div><p className="mt-1 text-[9px] font-bold leading-relaxed text-amber-100/80">ONにしてからプレイすると、フレーム時間と1フレームあたりの負荷（レイアウト測定・DOM検索・SLIDE帯の更新数）を記録します。OFFのあいだは記録処理そのものが動きません（指の記録の行だけは、OFFでもいつも数えています）。「モンスターノーツ」の行が「ノーツを取る処理」よりはっきり大きければ、踏んだときに固まる原因はそこです。ノーツの動きが滑らかかどうかは「曲の時刻」の3つを見ます。ノーツの位置は曲の再生位置だけで決まるので、これが進まないフレームが多いと、フレームレートが60のままでもノーツは止まって飛ぶ動きになります。</p><div className="mt-2 flex gap-2"><button type="button" className="min-h-[40px] flex-1 rounded-xl border border-white/20 bg-slate-900 text-[11px] font-black text-slate-200" onClick={()=>setRhythmPerfStats(RHYTHM_PERF.snapshot())}>いまの記録を見る</button><button type="button" className="min-h-[40px] flex-1 rounded-xl border border-white/20 bg-slate-900 text-[11px] font-black text-slate-200" onClick={()=>{RHYTHM_PERF.reset();setRhythmPerfStats(null);}}>記録をクリア</button></div>{rhythmPerfStats&&<dl data-rhythm-perf-stats className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[9px]">{[['フレーム数',rhythmPerfStats.frames],['平均fps',rhythmPerfStats.fps.toFixed(1)],['平均フレーム',`${rhythmPerfStats.avgMs.toFixed(1)}ms`],['最悪フレーム',`${rhythmPerfStats.maxMs.toFixed(1)}ms`],...[['GPU(ノーツ)',rhythmPerfStats.gpuNotes],['GPU(背景)',rhythmPerfStats.gpuStage]].map(([label,g])=>[label,!g||g.supported===null?'—':g.supported===false?'この端末は測れない':g.count?`平均${g.avgMs.toFixed(2)}ms 最大${g.maxMs.toFixed(1)}ms`:'まだ届いていない']),['16.7ms超',rhythmPerfStats.over16],['25ms超',rhythmPerfStats.over25],['33ms超',rhythmPerfStats.over33],['50ms以上（自動調整が重いと数える）',rhythmPerfStats.over50??0],['レイアウト測定/frame',rhythmPerfStats.layoutReadsPerFrame.toFixed(2)],['DOM検索/frame',rhythmPerfStats.domQueriesPerFrame.toFixed(2)],['SLIDE帯更新/frame',rhythmPerfStats.slidePolygonsPerFrame.toFixed(2)],['ジェスチャーrAF',rhythmPerfStats.gestureFrames],['ノーツ再検索',rhythmPerfStats.noteRescans],['走査ノーツ/frame',rhythmPerfStats.notesScannedPerFrame.toFixed(1)],['実描画ノーツ/frame',rhythmPerfStats.notesDrawnPerFrame.toFixed(1)],['最悪frameの走査/実描画',`${rhythmPerfStats.worstFrameScanned} / ${rhythmPerfStats.worstFrameDrawn}`],['先頭スキップ/frame',rhythmPerfStats.headSkippedPerFrame.toFixed(1)],['走査の絞り込み',rhythmPerfStats.narrowed===null?'未計測':(rhythmPerfStats.narrowed?'有効':'無効(昇順でない譜面)')],['tick処理/frame',`${rhythmPerfStats.tickMsPerFrame.toFixed(2)}ms`],['最悪frameのtick処理',`${rhythmPerfStats.worstFrameTickMs.toFixed(1)}ms`],['tick処理の最大',`${rhythmPerfStats.maxTickMs.toFixed(1)}ms`],['frame開始→tick開始の遅れ',`${rhythmPerfStats.tickDelayMsPerFrame.toFixed(2)}ms`],['最悪frameの遅れ',`${rhythmPerfStats.worstFrameDelayMs.toFixed(1)}ms`],['遅れの最大',`${rhythmPerfStats.maxDelayMs.toFixed(1)}ms`],['曲の時刻の進み/frame',`${(rhythmPerfStats.songStepMsPerFrame??0).toFixed(2)}ms`],['曲の時刻が進まないframe',`${((rhythmPerfStats.songStallRate??0)*100).toFixed(1)}%`],['曲の時刻の最大の飛び',`${(rhythmPerfStats.songStepMaxMs??0).toFixed(1)}ms`],['ノーツを取る処理/回',`${(rhythmPerfStats.judgeMsAvg??0).toFixed(2)}ms（${rhythmPerfStats.judgeCount??0}回）`],['取る処理の最大',`${(rhythmPerfStats.judgeMsMax??0).toFixed(1)}ms`],['モンスターノーツ/回',`${(rhythmPerfStats.monsterJudgeMsAvg??0).toFixed(2)}ms（${rhythmPerfStats.monsterJudgeCount??0}回）`],['モンスターノーツの最大',`${(rhythmPerfStats.monsterJudgeMsMax??0).toFixed(1)}ms`],['指が触れた数（同時の最大）',`${rhythmPerfStats.touch?.starts??0}回（${rhythmPerfStats.touch?.maxTouches??0}本）`],['端末に指を取り消された',`${rhythmPerfStats.touch?.cancels??0}回（${rhythmPerfStats.touch?.cancelledTouches??0}本）`],['演奏エリアの外に触れた',`${rhythmPerfStats.touch?.outside??0}回`],['道の外で無視した指（押しても音も光も出ない）',`${rhythmPerfStats.touch?.ignored??0}回`],...(()=>{const b=typeof RHYTHM_TOUCH_BRIDGE!=='undefined'?RHYTHM_TOUCH_BRIDGE.snapshot():null;return b?[['ポインタだけ届いた指（取り戻した）',`${b.pointerOnly}回（${b.recovered}回）`],['ポインタとタッチが組になった',`${b.matched}回`],['50ms以上遅れて届いたタッチ',`${b.lateDelivery}回（最大${Math.round(b.maxDelayMs)}ms）`],['別の指のイベントで初めて見えた指',`${b.lateStart}回`]]:[];})(),['二本指ジェスチャー',`${rhythmPerfStats.touch?.gestures??0}回`],['空打ち',`${rhythmPerfStats.touch?.emptyTaps??0}回`],['指の飛び（3サブレーン以上）',`${rhythmPerfStats.touch?.jumps??0}回`]].map(([label,value])=><React.Fragment key={label}><dt className="text-slate-400">{label}</dt><dd className="text-right font-black text-amber-100">{value}</dd></React.Fragment>)}</dl>}{rhythmPerfStats&&Array.isArray(rhythmPerfStats.spikes)&&rhythmPerfStats.spikes.length>0&&<div data-rhythm-perf-spikes className="mt-2 rounded-xl border border-amber-400/30 bg-slate-950/60 p-2"><h4 className="text-[10px] font-black text-amber-200">飛んだフレーム（33ms超）を起きた順に{rhythmPerfStats.spikes.length}件</h4><p className="mt-1 text-[9px] font-bold leading-relaxed text-amber-100/70">「モンスター後」が小さい行が並ぶなら、踏んだあとの演出が原因です。「tick」が0msなら、その飛びはJSではなく描画側です。</p><ol className="mt-1 space-y-0.5 text-[9px] font-mono text-slate-300">{rhythmPerfStats.spikes.map((sp,i)=><li key={i}>{`${(sp.at/1000).toFixed(1)}s  ${sp.dt}ms  tick ${sp.tick}ms  遅れ ${sp.delay}ms  走査${sp.scan}/描画${sp.draw}  モンスター後 ${sp.mon<0?'—':`${sp.mon}ms`}`}</li>)}</ol></div>}{rhythmPerfStats&&Array.isArray(rhythmPerfStats.autoSteps)&&<div data-rhythm-perf-auto-steps className="mt-2 rounded-xl border border-cyan-400/30 bg-slate-950/60 p-2"><h4 className="text-[10px] font-black text-cyan-200">自動で下げた記録（{rhythmPerfStats.autoSteps.length}件）</h4><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/70">画質「自動」と「重いときは演出を自動で控えめに」が働いた時刻です。3秒のうち重いフレームが8%を超えると一段下げます。「重い」は、1番短い間隔の1.8倍か50ms以上のフレームです。下がりすぎる・下がらないと感じたら、この数字を教えてください。</p>{rhythmPerfStats.autoSteps.length?<ol className="mt-1 space-y-0.5 text-[9px] font-mono text-slate-300">{rhythmPerfStats.autoSteps.map((st,i)=><li key={i}>{`${(st.at/1000).toFixed(1)}s  ${st.kind}→${st.label}  重い ${st.slow}/${st.frames}フレーム（約${st.fps}fps）`}</li>)}</ol>:<p className="mt-1 text-[9px] font-bold text-slate-400">まだ1度も下げていません。</p>}</div>}</section><section data-rhythm-strip-panel className="mb-3 rounded-2xl border border-rose-400/40 bg-rose-950/20 p-3"><h3 className="text-xs font-black text-rose-200">装飾を切って切り分ける（デバッグ）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-rose-100/80">演奏画面の重そうな装飾を個別に消します。<b>次の演奏から効きます。</b>ONにして1曲プレイし、性能計測の「33ms超」が減るかを見てください。減ったものが原因です。判定・スコア・譜面には一切関わりません。</p><div className="mt-2 grid grid-cols-2 gap-2">{RHYTHM_STRIP_ITEMS.map(item=><button key={item.id} type="button" data-rhythm-strip-toggle={item.id} aria-pressed={rhythmStrip.split(/\s+/).includes(item.id)} onClick={()=>setRhythmStrip(RHYTHM_STRIP.toggle(item.id))} className={`min-h-[44px] rounded-xl px-2 text-[10px] font-black ${rhythmStrip.split(/\s+/).includes(item.id)?'bg-rose-500 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{item.label}</button>)}</div><button type="button" className="mt-2 min-h-[40px] w-full rounded-xl border border-white/20 bg-slate-900 text-[11px] font-black text-slate-200" onClick={()=>setRhythmStrip(RHYTHM_STRIP.set(''))}>全部元に戻す</button></section>{/* ノーツの描き方(検証用・デバッグ限定)。canvas 1枚に描く方式(発熱対策)と要素で描く方式を、次の演奏から切り替える。
+            <section data-rhythm-perf-panel className="mb-3 rounded-2xl border border-amber-400/40 bg-amber-950/20 p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-xs font-black text-amber-200">性能計測（デバッグ）</h3><button type="button" data-rhythm-perf-toggle aria-pressed={rhythmPerfOn} onClick={()=>{setRhythmPerfOn(RHYTHM_PERF.setEnabled(!rhythmPerfOn));setRhythmPerfStats(null);}} className={`min-h-[44px] rounded-xl px-3 text-[11px] font-black ${rhythmPerfOn?'bg-amber-500 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{rhythmPerfOn?'計測ON':'計測OFF'}</button></div><p className="mt-1 text-[9px] font-bold leading-relaxed text-amber-100/80">ONにしてからプレイすると、フレーム時間と1フレームあたりの負荷（レイアウト測定・DOM検索・SLIDE帯の更新数）を記録します。OFFのあいだは記録処理そのものが動きません（指の記録の行だけは、OFFでもいつも数えています）。「モンスターノーツ」の行が「ノーツを取る処理」よりはっきり大きければ、踏んだときに固まる原因はそこです。ノーツの動きが滑らかかどうかは「曲の時刻」の3つを見ます。ノーツの位置は曲の再生位置だけで決まるので、これが進まないフレームが多いと、フレームレートが60のままでもノーツは止まって飛ぶ動きになります。</p><div className="mt-2 flex gap-2"><button type="button" className="min-h-[40px] flex-1 rounded-xl border border-white/20 bg-slate-900 text-[11px] font-black text-slate-200" onClick={()=>setRhythmPerfStats(RHYTHM_PERF.snapshot())}>いまの記録を見る</button><button type="button" className="min-h-[40px] flex-1 rounded-xl border border-white/20 bg-slate-900 text-[11px] font-black text-slate-200" onClick={()=>{RHYTHM_PERF.reset();setRhythmPerfStats(null);}}>記録をクリア</button></div>{rhythmPerfStats&&<dl data-rhythm-perf-stats className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[9px]">{[['フレーム数',rhythmPerfStats.frames],['平均fps',rhythmPerfStats.fps.toFixed(1)],['平均フレーム',`${rhythmPerfStats.avgMs.toFixed(1)}ms`],['最悪フレーム',`${rhythmPerfStats.maxMs.toFixed(1)}ms`],...[['GPU(ノーツ)',rhythmPerfStats.gpuNotes],['GPU(背景)',rhythmPerfStats.gpuStage]].map(([label,g])=>[label,!g||g.supported===null?'—':g.supported===false?'この端末は測れない':g.count?`平均${g.avgMs.toFixed(2)}ms 最大${g.maxMs.toFixed(1)}ms`:'まだ届いていない']),['16.7ms超',rhythmPerfStats.over16],['25ms超',rhythmPerfStats.over25],['33ms超',rhythmPerfStats.over33],['50ms以上（自動調整が重いと数える）',rhythmPerfStats.over50??0],['レイアウト測定/frame',rhythmPerfStats.layoutReadsPerFrame.toFixed(2)],['DOM検索/frame',rhythmPerfStats.domQueriesPerFrame.toFixed(2)],['SLIDE帯更新/frame',rhythmPerfStats.slidePolygonsPerFrame.toFixed(2)],['ジェスチャーrAF',rhythmPerfStats.gestureFrames],['ノーツ再検索',rhythmPerfStats.noteRescans],['走査ノーツ/frame',rhythmPerfStats.notesScannedPerFrame.toFixed(1)],['実描画ノーツ/frame',rhythmPerfStats.notesDrawnPerFrame.toFixed(1)],['最悪frameの走査/実描画',`${rhythmPerfStats.worstFrameScanned} / ${rhythmPerfStats.worstFrameDrawn}`],['先頭スキップ/frame',rhythmPerfStats.headSkippedPerFrame.toFixed(1)],['走査の絞り込み',rhythmPerfStats.narrowed===null?'未計測':(rhythmPerfStats.narrowed?'有効':'無効(昇順でない譜面)')],['tick処理/frame',`${rhythmPerfStats.tickMsPerFrame.toFixed(2)}ms`],['最悪frameのtick処理',`${rhythmPerfStats.worstFrameTickMs.toFixed(1)}ms`],['tick処理の最大',`${rhythmPerfStats.maxTickMs.toFixed(1)}ms`],['frame開始→tick開始の遅れ',`${rhythmPerfStats.tickDelayMsPerFrame.toFixed(2)}ms`],['最悪frameの遅れ',`${rhythmPerfStats.worstFrameDelayMs.toFixed(1)}ms`],['遅れの最大',`${rhythmPerfStats.maxDelayMs.toFixed(1)}ms`],['曲の時刻の進み/frame',`${(rhythmPerfStats.songStepMsPerFrame??0).toFixed(2)}ms`],['曲の時刻が進まないframe',`${((rhythmPerfStats.songStallRate??0)*100).toFixed(1)}%`],['曲の時刻の最大の飛び',`${(rhythmPerfStats.songStepMaxMs??0).toFixed(1)}ms`],['ノーツを取る処理/回',`${(rhythmPerfStats.judgeMsAvg??0).toFixed(2)}ms（${rhythmPerfStats.judgeCount??0}回）`],['取る処理の最大',`${(rhythmPerfStats.judgeMsMax??0).toFixed(1)}ms`],['モンスターノーツ/回',`${(rhythmPerfStats.monsterJudgeMsAvg??0).toFixed(2)}ms（${rhythmPerfStats.monsterJudgeCount??0}回）`],['モンスターノーツの最大',`${(rhythmPerfStats.monsterJudgeMsMax??0).toFixed(1)}ms`],['指が触れた数（同時の最大）',`${rhythmPerfStats.touch?.starts??0}回（${rhythmPerfStats.touch?.maxTouches??0}本）`],['端末に指を取り消された',`${rhythmPerfStats.touch?.cancels??0}回（${rhythmPerfStats.touch?.cancelledTouches??0}本）`],['演奏エリアの外に触れた',`${rhythmPerfStats.touch?.outside??0}回`],['道の外で無視した指（押しても音も光も出ない）',`${rhythmPerfStats.touch?.ignored??0}回`],...(()=>{const b=typeof RHYTHM_TOUCH_BRIDGE!=='undefined'?RHYTHM_TOUCH_BRIDGE.snapshot():null;return b?[['ポインタだけ届いた指（取り戻した）',`${b.pointerOnly}回（${b.recovered}回）`],['ポインタとタッチが組になった',`${b.matched}回`],['50ms以上遅れて届いたタッチ',`${b.lateDelivery}回（最大${Math.round(b.maxDelayMs)}ms）`],['別の指のイベントで初めて見えた指',`${b.lateStart}回`]]:[];})(),['二本指ジェスチャー',`${rhythmPerfStats.touch?.gestures??0}回`],['空打ち',`${rhythmPerfStats.touch?.emptyTaps??0}回`],['指の飛び（3サブレーン以上）',`${rhythmPerfStats.touch?.jumps??0}回`]].map(([label,value])=><React.Fragment key={label}><dt className="text-slate-400">{label}</dt><dd className="text-right font-black text-amber-100">{value}</dd></React.Fragment>)}</dl>}{rhythmPerfStats&&Array.isArray(rhythmPerfStats.spikes)&&rhythmPerfStats.spikes.length>0&&<div data-rhythm-perf-spikes className="mt-2 rounded-xl border border-amber-400/30 bg-slate-950/60 p-2"><h4 className="text-[10px] font-black text-amber-200">飛んだフレーム（33ms超）を起きた順に{rhythmPerfStats.spikes.length}件</h4><p className="mt-1 text-[9px] font-bold leading-relaxed text-amber-100/70">「モンスター後」が小さい行が並ぶなら、踏んだあとの演出が原因です。「tick」が0msなら、その飛びはJSではなく描画側です。</p><ol className="mt-1 space-y-0.5 text-[9px] font-mono text-slate-300">{rhythmPerfStats.spikes.map((sp,i)=><li key={i}>{`${(sp.at/1000).toFixed(1)}s  ${sp.dt}ms  tick ${sp.tick}ms  遅れ ${sp.delay}ms  走査${sp.scan}/描画${sp.draw}  モンスター後 ${sp.mon<0?'—':`${sp.mon}ms`}`}</li>)}</ol></div>}{rhythmPerfStats&&Array.isArray(rhythmPerfStats.autoSteps)&&<div data-rhythm-perf-auto-steps className="mt-2 rounded-xl border border-cyan-400/30 bg-slate-950/60 p-2"><h4 className="text-[10px] font-black text-cyan-200">自動で下げた記録（{rhythmPerfStats.autoSteps.length}件）</h4><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/70">画質「自動」と「重いときは演出を自動で控えめに」が働いた時刻です。3秒のうち重いフレームが8%を超えると一段下げます。「重い」は、1番短い間隔の1.8倍か50ms以上のフレームです。下がりすぎる・下がらないと感じたら、この数字を教えてください。</p>{rhythmPerfStats.autoSteps.length?<ol className="mt-1 space-y-0.5 text-[9px] font-mono text-slate-300">{rhythmPerfStats.autoSteps.map((st,i)=><li key={i}>{`${(st.at/1000).toFixed(1)}s  ${st.kind}→${st.label}  重い ${st.slow}/${st.frames}フレーム（約${st.fps}fps）`}</li>)}</ol>:<p className="mt-1 text-[9px] font-bold text-slate-400">まだ1度も下げていません。</p>}</div>}</section><section data-rhythm-strip-panel className="mb-3 rounded-2xl border border-rose-400/40 bg-rose-950/20 p-3"><h3 className="text-xs font-black text-rose-200">装飾を切って切り分ける（デバッグ）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-rose-100/80">演奏画面の重そうな装飾を個別に消します。<b>次の演奏から効きます。</b>ONにして1曲プレイし、性能計測の「33ms超」が減るかを見てください。減ったものが原因です。判定・スコア・譜面には一切関わりません。</p><div className="mt-2 grid grid-cols-2 gap-2">{RHYTHM_STRIP_ITEMS.map(item=><button key={item.id} type="button" data-rhythm-strip-toggle={item.id} aria-pressed={rhythmStrip.split(/\s+/).includes(item.id)} onClick={()=>setRhythmStrip(RHYTHM_STRIP.toggle(item.id))} className={`min-h-[44px] rounded-xl px-2 text-[10px] font-black ${rhythmStrip.split(/\s+/).includes(item.id)?'bg-rose-500 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{item.label}</button>)}</div><button type="button" className="mt-2 min-h-[40px] w-full rounded-xl border border-white/20 bg-slate-900 text-[11px] font-black text-slate-200" onClick={()=>setRhythmStrip(RHYTHM_STRIP.set(''))}>全部元に戻す</button></section>
+            <section data-rhythm-hud-look-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">演奏中の表示「刃」</h3><p className="mt-1 text-[10px] font-bold leading-relaxed text-cyan-100/80">始まりの幕・点・ライフ・残り時間・コンボ・判定の字・ジャケット・マスモンの見た目だけを替えます(判定・点は同じ)。次の演奏から効きます。</p><div className="mt-2 flex gap-2">{[['',`既定（${RHYTHM_HUD_LOOK_RELEASE?'刃':'前の表示'}）`],['1','刃'],['0','前の表示']].map(([value,label])=><button key={value||'default'} type="button" data-rhythm-hud-look-pref={value||'default'} aria-pressed={rhythmHudLookPref===value} onClick={()=>setRhythmHudLookPref(rhythmHudLookSetPreference(value))} className={`min-h-[44px] flex-1 rounded-xl text-[11px] font-black ${rhythmHudLookPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
+            <RhythmLightDebugPanel/>
+            {/* ノーツの描き方(検証用・デバッグ限定)。canvas 1枚に描く方式(発熱対策)と要素で描く方式を、次の演奏から切り替える。
                 プレイヤーの通常プレイには出ないので更新履歴・ヘルプには載せない */}
             <section data-rhythm-canvas-panel className="mb-3 rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3"><h3 className="text-xs font-black text-cyan-200">ノーツの描き方（検証用）</h3><p className="mt-1 text-[9px] font-bold leading-relaxed text-cyan-100/80">canvas 1枚に描く方式（発熱対策）と、これまでの要素ごとに描く方式を切り替えます。次の演奏から効きます。「自動」は公開設定（いまは{RELEASE_FLAGS.rhythmCanvasNotes?'canvas':'要素'}）に従います。「WebGL」は canvas と同じ描き方を GPU で描く試作です（重さ・発熱を「性能計測」で canvas と比べるためのもの）。</p><div className="mt-2 flex gap-2">{[['','自動'],['dom','要素'],['canvas','canvas'],['webgl','WebGL']].map(([value,label])=><button key={value||'auto'} type="button" data-rhythm-canvas-pref={value||'auto'} aria-pressed={rhythmCanvasPref===value} onClick={()=>setRhythmCanvasPref(rhythmCanvasNotesSetPreference(value))} className={`min-h-[40px] flex-1 rounded-xl text-[11px] font-black ${rhythmCanvasPref===value?'bg-cyan-400 text-slate-900':'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>)}</div></section>
             {/* スライドの帯を GPU に一度だけ置いて描くかの切り替え(2026-10-11・作り替え B の S1)。社長の iPhone で今の描き方と比べてから既定にする(S3)。
@@ -23800,7 +23837,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <RhythmJudgeTextPosSwitch/>
             {/* 難易度 HELL のお話と説明(2026-10-11)。HELL の公開前に社長が確かめるためのもの。見たことにはしない(debug)。
                 デバッグ専用なので更新履歴・ヘルプには載せない */}
-            <section data-debug-rhythm-hell-story className="mb-3 rounded-2xl border border-pink-400/50 bg-pink-950/25 p-3"><h3 className="text-xs font-black text-pink-200">HELL のお話と説明（公開前の確認用）</h3><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" data-debug-rhythm-hell-story-play onClick={()=>setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,debug:true})} className="min-h-[48px] rounded-xl bg-pink-700 px-2 text-xs font-black text-white">お話を見る（→説明）</button><button type="button" data-debug-rhythm-hell-guide-open onClick={()=>setRhythmHellGuide({page:0})} className="min-h-[48px] rounded-xl bg-slate-700 px-2 text-xs font-black text-white">説明だけ見る</button></div><RhythmHellPreviewSwitch onChange={async()=>{try{setRhythmHellStorySeenFlag((await storeGet(rhythmHellStorySeenKey(),false,false))===true);setRhythmHellStorySeenLoaded(true);rhythmEventStoryStartedRef.current=rhythmEventStoryStartedRef.current.filter(id=>id!==RHYTHM_HELL_STORY_ID);}catch{}}}/></section>
+            <section data-debug-rhythm-hell-story className="mb-3 rounded-2xl border border-pink-400/50 bg-pink-950/25 p-3"><h3 className="text-xs font-black text-pink-200">HELL のお話と説明（公開前の確認用）</h3><div className="mt-2 grid grid-cols-2 gap-2"><button type="button" data-debug-rhythm-hell-story-play onClick={()=>setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,debug:true})} className="min-h-[48px] rounded-xl bg-pink-700 px-2 text-xs font-black text-white">お話を見る（→説明）</button><button type="button" data-debug-rhythm-hell-guide-open onClick={()=>setRhythmHellGuide({page:0})} className="min-h-[48px] rounded-xl bg-slate-700 px-2 text-xs font-black text-white">説明だけ見る</button></div><RhythmHellPreviewSwitch onChange={async()=>{try{setRhythmHellStorySeenFlag((await storeGet(rhythmHellStorySeenKey(),false,false))===true);setRhythmHellStorySeenLoaded(true);rhythmEventStoryStartedRef.current=rhythmEventStoryStartedRef.current.filter(id=>id!==RHYTHM_HELL_STORY_ID);}catch{}}}/><RhythmSingularityPreviewSwitch onChange={()=>setRhythmBestRecords(r=>({...r}))}/></section>
             {/* ビートダンジョンを公開の前に見る(端末だけ・2026-12-10) */}
             <HomeRefreshPreviewSwitch/>
             {typeof RhythmDungeonPreviewSwitch==='function'&&<section data-debug-rhythm-dungeon className="mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"><h3 className="text-xs font-black text-violet-200">ビートダンジョン</h3><RhythmDungeonPreviewSwitch/>{typeof RhythmDungeonStoryPreviewSwitch==='function'&&<RhythmDungeonStoryPreviewSwitch/>}</section>}
@@ -25302,11 +25339,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);
           const regionCountOf = (f) => dyeRegionCountForArt(masu.baseId, f==='before' ? monsterBeforeArtUrl(masu.baseId) : (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl));
           const regionLabels = ['①','②','③'];
-          const noChange = Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
+          // 染色の大型アップデートの印が入のときは、選び方が違っても見た目が同じなら(「①と同じ」「元の色」など)、染色もどきを使わせない
+          const shown = (c) => _dyedColorsOf(masu.baseId, c, dyeSrc);
+          const sameLook = DYE_V2_ON && dyeForm!=='before' && (() => { const a = shown(dyePreviewColors), b = shown(curColors); return Array.from({length:regionCount},(_,i)=>(a[i]||null)===(b[i]||null)).every(Boolean); })();
+          const noChange = sameLook || Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
           const hasAnyColor = dyePreviewColors.some(Boolean);
           // 部位ごとのタブで切り替える形(DyeTabbedSheet。2026-10-27 社長が案Cを選んだ)。保存の形はこれまでと同じ
           return (
-            <DyeTabbedSheet aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={dyeSrc} name={masu.name} colors={dyePreviewColors}
+            <DyeTabbedSheet rfc={refreshCWindow()} aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={dyeSrc} name={masu.name} colors={dyePreviewColors}
               form={dyeForm} onFormChange={(f)=>{ if (f===dyeForm) return; const cur=colorsOfForm(f); setDyeTargetForm(f); setCustomColorPicker(null); setDyePreviewColors(Array.from({length:regionCountOf(f)},(_,i)=>cur[i]||null)); }}
               title={`${masu.name}を染める`} onClose={closeDyePicker}
               onChange={(idx,colorId)=>setDyePreviewColors(prev=>{const next=[...prev];next[idx]=colorId;return next;})}
@@ -25317,10 +25357,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>}
               footer={<div className="flex gap-2 shrink-0">
                 <button onClick={closeDyePicker} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
-                <button onClick={()=>{ useDyeItem(masu.id, dyePreviewColors, dyeForm); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
+                <button onClick={()=>{ const look = { baseId:masu.baseId, src:dyeSrc, name:masu.name, before:curColors, after:dyePreviewColors }; if (homeRefreshOn()) riteDyeSoon.until = Date.now() + 5000; useDyeItem(masu.id, dyePreviewColors, dyeForm).then(ok=>{ if (ok && homeRefreshOn()) setDyeDone(look); else riteDyeSoon.until = 0; }); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
               </div>}/>
           );
         })()}
+
+        {dyeDone&&<RefreshDyeRite {...dyeDone} onClose={()=>setDyeDone(null)}/>}
 
         {/* 染色もどき: カスタム色選択(色相バー+彩度・明度パッドのスペクトラムピッカー) */}
         {customColorPicker&&(()=>{
@@ -25351,9 +25393,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl) : base.iconUrl;
           return (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:32000}}>
-              <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
+              <div data-rfc-dyepick={refreshCWindow()} className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
                 <div className="flex items-center justify-between shrink-0">
-                  <h3 className="text-sm font-black text-white">🎨 カスタムカラー</h3>
+                  <h3 className="text-sm font-black text-white">{refreshCWindow()!==undefined?'カスタムカラー':'🎨 カスタムカラー'}</h3>
                 </div>
                 {masu&&base&&(
                   <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-fuchsia-400/40 mx-auto shrink-0"><DyedMonsterImage baseId={masu.baseId} src={pickerSrc} alt={masu.name} masuColors={isMonsterBeforeArt(masu.baseId, pickerSrc) ? withMonsterBeforeColors([], previewColors) : previewColors} className="w-full h-full object-cover"/></div>
@@ -27715,7 +27757,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <div className="flex items-center gap-1 mt-1">
                           {m?.slotIndex!=null&&<span className={`text-[8px] font-black px-2 py-0.5 rounded-full border ${RANGE_STYLES[m.slotIndex].bg} ${RANGE_STYLES[m.slotIndex].border}`}>{RANGE_LABELS[m.slotIndex]}距離</span>}
                           {colors.length>0
-                            ? colors.filter(Boolean).map((c,ci)=><span key={ci} className="w-3 h-3 rounded-full border border-white/30 shrink-0" style={{backgroundColor:getColorSwatchHex(c)}}/>)
+                            ? colors.filter((c)=>c&&c!==MASU_COLOR_KEEP).map((c,ci)=><span key={ci} className="w-3 h-3 rounded-full border border-white/30 shrink-0" style={{backgroundColor:getColorSwatchHex(c)}}/>)
                             : <span className="text-[8px] text-slate-500">染色なし</span>}
                         </div>
                       </div>

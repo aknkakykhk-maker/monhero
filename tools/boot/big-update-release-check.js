@@ -39,7 +39,7 @@ function stateOf(item, texts) {
   if (item.mark) return texts.some((t) => t.includes(item.mark)) ? 'on' : 'none';
   const re = new RegExp(`(?:^|[^A-Za-z0-9_$])${item.flag}\\s*[:=]\\s*(true|false)\\b`);
   for (const t of texts) { if (!t.includes(item.flag)) continue; const m = re.exec(strip(t)); if (m) return m[1] === 'true' ? 'on' : 'off'; }
-  return texts.some((t) => t.includes(item.flag)) ? 'unknown' : 'none';
+  return texts.some((t) => t.includes(item.flag) && strip(t).includes(item.flag)) ? 'unknown' : 'none'; // 注釈に名前があるだけなら、まだ入っていない
 }
 function judge(states) {
   const bad = states.filter((s) => s.state === 'unknown').map((s) => `${s.name}: 印 ${s.flag} の真偽が読めない(書き方が変わったら、この検査の読み方を直す)`);
@@ -59,6 +59,8 @@ if (require.main === module) {
   check('印の真偽を読める(注釈の中の真偽は拾わない)', stateOf(flag, ['// AAA_ON = true にすると出る\nconst AAA_ON = false;']) === 'off'
     && stateOf(flag, ['const F = { AAA_ON: true };']) === 'on' && stateOf(flag, ['']) === 'none'
     && stateOf(flag, ["const a = 'x/*y';\nconst AAA_ON = false;\nconst b = '*/';"]) === 'off');
+  check('注釈に名前があるだけなら「まだ無い」・コードにあって読めないなら「読めない」', stateOf(flag, ['// AAA_ON と同じ時に入れる']) === 'none'
+    && stateOf(flag, ['const AAA_ON = pick();']) === 'unknown' && stateOf(flag, ['if (AAA_ON) go();']) === 'unknown');
   check('1つだけ入れると落ちる・全部切と全部入は通る', judge([{ name: 'a', flag: 'a', state: 'on' }, { name: 'b', flag: 'b', state: 'off' }]).length === 1
     && judge([{ name: 'a', state: 'on' }, { name: 'b', state: 'none' }]).length === 1
     && !judge([{ name: 'a', state: 'off' }, { name: 'b', state: 'none' }]).length && !judge([{ name: 'a', state: 'on' }, { name: 'b', state: 'on' }]).length);

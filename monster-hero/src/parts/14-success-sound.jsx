@@ -86,12 +86,15 @@ const SuccessSound = (() => {
 
   // 効果音を1回鳴らす(fgSe の名前)。delayMs で待たせたあと、画面を離れていたら鳴らさない
   //   needActive … モンサクの画面に入っているときだけ鳴らす(場面の音)。sfx はモンサクの外(助手マスモン対戦の試合の部品)からも呼ぶので偽
-  const fireSe = (name, delayMs, needActive) => {
+  //   file … 録音の新しい音(公開の印 monsucNewSe)。あればそちらを鳴らし、無ければ fgSe
+  const newSe = () => (typeof RELEASE_FLAGS !== 'undefined' && (RELEASE_FLAGS.monsucNewSe === true || RELEASE_FLAGS.monsucBeta4 === true)) || (typeof window !== 'undefined' && window.__MSX_NEWSE === true);
+  const fileOf = (meaning) => (meaning && newSe() && typeof successSfxFile === 'function' ? successSfxFile(meaning) : null);
+  const fireSe = (name, delayMs, needActive, file = null) => {
     const a = audio(); if (!a) return null;
     if (needActive && !active) return null;
     if (!name || !a.fgSe || typeof a.fgSe[name] !== 'function') return null;
     const my = epoch; const wasActive = active;
-    const fire = () => { if ((wasActive || needActive) && (!active || my !== epoch)) return; try { a.fgSe[name](); } catch (e) {} };
+    const fire = () => { if ((wasActive || needActive) && (!active || my !== epoch)) return; if (file) { seFile(file, { now: true }); return; } try { a.fgSe[name](); } catch (e) {} };
     const wait = Number(delayMs);
     if (Number.isFinite(wait) && wait > 0) { setTimeout(fire, Math.min(wait, 10000)); } else { fire(); }
     return name;
@@ -99,12 +102,12 @@ const SuccessSound = (() => {
   // 場面の効果音を1回鳴らす(場面の表の mean を意味の表で引く)
   const se = (sceneId, delayMs = 0) => {
     if (!tableOk()) return null;
-    return fireSe(successSoundSe(sceneId), delayMs, true);
+    return fireSe(successSoundSe(sceneId), delayMs, true, typeof successSoundMean === 'function' ? fileOf(successSoundMean(sceneId)) : null);
   };
   // 意味で効果音を1回鳴らす(SUCCESS_SFX の id)。モンサクの画面・部品はこれを使い、fgSe の名前を書かない
   const sfx = (meaning, delayMs = 0) => {
     if (typeof successSfxSe !== 'function') return null;
-    return fireSe(successSfxSe(meaning), delayMs, false);
+    return fireSe(successSfxSe(meaning), delayMs, false, fileOf(meaning));
   };
 
   // 勝ち負けのジングルが鳴っている途中なら、鳴り終わってから場面に入る(エンディングの曲。r1115-091)。鳴っていなければすぐ入る
@@ -137,19 +140,20 @@ const SuccessSound = (() => {
     if (!active) enter();
     clearLater();
     const season = opts && opts.season;
+    if (newSe() && typeof successSfxAhead === 'function') { const ahead = successSfxAhead(sceneId); if (ahead.length) preloadFiles(ahead); }
     bgm(sceneId, season);
     if (withSe) se(sceneId, opts && opts.delayMs);
   };
 
   // 録音の効果音ファイルを表の画面の音で鳴らす(モンサクのバトルの一新 56-monsuc-btfx.jsx・r1205-056)。音量・消音は Audio_ 側がそのまま効く
-  const seFile = (src) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src); } catch (_) { return; } }; // 鳴らせなくても続ける
+  const seFile = (src, opts) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(src, opts); } catch (_) { return; } }; // 鳴らせなくても続ける
   // 止められる録音の効果音(止める手が要る演出 56-monsuc-aidx.jsx 用)。取り手 h は Promise で返る。鳴らせなければ null
   const seFileHandle = (src, opts) => { try { if (src && typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') return Promise.resolve(Audio_.fgPlaySeFile(src, opts)); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
   // 溜めの音などを自作する出口(ctx と out)。鳴らせなければ null
   const synthOut = () => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.nvSynthOut === 'function') return Promise.resolve(Audio_.nvSynthOut('se')); } catch (_) { return Promise.resolve(null); } return Promise.resolve(null); };
   // 録音の効果音を先に読んでおく。読めたら true(音が入っているとき)
   const preloadFiles = (srcs) => { try { if (typeof Audio_ !== 'undefined' && Audio_ && typeof Audio_.preloadSE === 'function' && Audio_.isEnabled && Audio_.isEnabled()) { srcs.forEach((f) => Audio_.preloadSE(f)); return true; } } catch (_) { return false; } return false; };
-  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, seFileHandle, synthOut, preloadFiles, isActive: () => active };
+  return { enter, leave, scene, sceneAfterOnce, bgm, keep, se, sfx, seFile, seFileHandle, synthOut, preloadFiles, newSe, isActive: () => active };
 })();
 
 // モンサクの画面の内側(育成中・修行・大会・引退など)で使う入り口。sceneId が替わるたびに場面の曲と効果音を鳴らすだけで、

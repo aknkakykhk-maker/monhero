@@ -256,6 +256,36 @@ const restoreRhythmPlayDefaultsOnce = async raw => {
   await storeSet(RHYTHM_PLAY_DEFAULTS_RESTORED_KEY,true,false);
   return next;
 };
+// ===== 演奏の設定の保存が無い時に、どちらの初めの値を使う端末か(2026-12-23 社長「デフォルトはかえてね 演奏の」・もう遊んでいる人は「そのまま」) =====
+//   'STILL' … SINGULARITY の公開の印が入った版で初めて演奏する端末。「月蝕（固定）」から始まる(13-bgm-and-rhythm-settings.jsx の rhythmStartSettings)
+//   'MOVE'  … その前から遊んでいる端末。設定を1度も保存していなくても、今までどおり「月蝕」
+// 1曲遊ぶと記録ができて、次に開いた時に見分けが付かなくなるので、1度だけ決めて新しいキーに覚える。
+// ★保存してある設定には触らない。公開の印が切のあいだは、決めず・書かない。決められない時は、今までの値('MOVE')
+const RHYTHM_FIRST_LANE_KEY = 'mh_rhythm_first_lane_v1';
+const rhythmPlayedBefore = async () => {
+  if(normalizeBeatRank(await storeGet(BEAT_RANK_KEY,null,false)).xp>0)return true;
+  const records=await loadRhythmBestRecordsNow();
+  return Object.values(records).some(song=>Object.values(song||{}).some(r=>!!r&&(r.played===true||Number(r.bestScore)>0)));
+};
+const rhythmFirstLane = async () => {
+  if(rhythmStartSettings()===DEFAULT_RHYTHM_SETTINGS)return 'MOVE';
+  try {
+    const kept=await storeGet(RHYTHM_FIRST_LANE_KEY,null,false);
+    if(kept==='STILL'||kept==='MOVE')return kept;
+    // 保存があるかどうかだけを見る。壊れていて読めない時も「保存がある人」
+    let saved=true;
+    try { saved=await storeGet(RHYTHM_SETTINGS_KEY,null,false,true)!==null; } catch {}
+    const first=saved||await rhythmPlayedBefore()?'MOVE':'STILL';
+    await storeSet(RHYTHM_FIRST_LANE_KEY,first,false);
+    return first;
+  } catch { return 'MOVE'; }
+};
+// 演奏の設定の保存が無い時に使う値。演奏の設定を読む所は、どれも DEFAULT_RHYTHM_SETTINGS の代わりにこれを渡す
+const rhythmUnsavedSettings = async () => await rhythmFirstLane()==='STILL'?rhythmStartSettings():DEFAULT_RHYTHM_SETTINGS;
+// もう決めた物を、その場で読むだけの口(観戦の道は、保存した設定を待たずに読む)。まだ決めていない・読めない時は今までの値
+const rhythmUnsavedSettingsNow = () => {
+  try { return JSON.parse(window.localStorage.getItem(RHYTHM_FIRST_LANE_KEY))==='STILL'?rhythmStartSettings():DEFAULT_RHYTHM_SETTINGS; } catch { return DEFAULT_RHYTHM_SETTINGS; }
+};
 const saveRhythmSettings = async value => {
   const normalized=normalizeRhythmSettings(value); await storeSet(RHYTHM_SETTINGS_KEY,normalized,false); return normalized;
 };

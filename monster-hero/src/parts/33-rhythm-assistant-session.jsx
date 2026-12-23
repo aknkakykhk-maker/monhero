@@ -200,7 +200,7 @@ const rhythmAssistSessionDuoBonus = (duos) => (Array.isArray(duos) ? duos : []).
 const RHYTHM_ASSIST_SESSION_CHEER_LEVEL = 25;
 const rhythmAssistSessionCheer = (assistantId, { level = 1, fc = false, marvRate = 0, ratio = 0, cleared = true, firstSong = false, diffId = '' } = {}) => {
   if (level < RHYTHM_ASSIST_SESSION_CHEER_LEVEL || !cleared) return null;
-  const hard = RHYTHM_BUDDY_DIFF_IDS.indexOf(diffId) >= RHYTHM_BUDDY_DIFF_IDS.indexOf('HARD');
+  const hard = RHYTHM_BUDDY_DIFF_IDS.indexOf(rhythmBuddyDiffOf(diffId)) >= RHYTHM_BUDDY_DIFF_IDS.indexOf('HARD');
   switch (assistantId) {
     case 'mua': return fc ? { exp: 0, points: 3, label: 'フルコンの応援 ビートP+3' } : null;
     case 'kiki': return marvRate >= 0.9 ? { exp: 0.1, points: 0, label: '正確さの応援 経験値+10%' } : null;

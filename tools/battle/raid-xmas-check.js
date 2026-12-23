@@ -332,8 +332,9 @@ const totalsBody = (a1) => JSON.stringify([{ kind: 'a', tier: 1, total_damage: a
       app3.includes("if(raidJackRunRef.current.ev==='xmas'&&raidJackRunRef.current.kind==='a'&&nextTurn!==turnCount) advanceRaidXmasChain();")
       && app3.includes('setRaidXmasChain({ ...raidXmasChainInitial(), pulse: 0, change: null });'));
     check('組み込み: 戦闘画面に連携の札(data-raid-xmas-chain)を出す', scr3.includes('data-raid-xmas-chain={raidXmasChain.stage}') && app3.includes('raidXmasChain={raidXmasIsChainEnemy(enemy)?'));
+    // 2026-12-22: SINGULARITY の 1.7 を足した(社長の決定)。前からある6つの倍率は元のまま
     check('組み込み: ハロウィン(ジャック)の式は変えない(換算・段階の表は元のまま)',
-      read(P + '35-raid-jack.jsx').includes("const RAID_JACK_RHYTHM_DIFFICULTY_FACTORS = Object.freeze({ EASY: 0.25, NORMAL: 0.40, HARD: 0.55, EXPERT: 0.75, MASTER: 1.0, HELL: 1.5 });")
+      read(P + '35-raid-jack.jsx').includes("const RAID_JACK_RHYTHM_DIFFICULTY_FACTORS = Object.freeze({ EASY: 0.25, NORMAL: 0.40, HARD: 0.55, EXPERT: 0.75, MASTER: 1.0, HELL: 1.5, SINGULARITY: 1.7 });")
       && !read(P + '35-raid-jack.jsx').includes('raidXmasChain'));
   }
   // 2026-12-22 総点検82番: 報酬を確かめている間に使った回数・買い足し・再送待ちを巻き戻さない(保存する直前に読み直し、受け取りの印だけを足す)

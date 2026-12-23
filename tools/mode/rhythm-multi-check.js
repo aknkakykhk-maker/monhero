@@ -91,6 +91,7 @@ const makeClient = (name) => {
     WebSocket: class extends FakeSocket { constructor(url) { FakeSocket.owner = tag; super(url); } },
     storeGet: async (k, d) => (k in saved ? saved[k] : d), storeSet: async (k, v) => { saved[k] = v; },
     rhythmRankForScore: (score) => (RANKS.find(([, min]) => score >= min) || ['D'])[0],
+    rhythmBareScore: (score, from) => Math.max(0, (Number(score) || 0) - (Number(from && from.comboBonus) || 0)), // data/rhythm-mode.js と同じ(コンボボーナスを抜いた点)
     RHYTHM_LOOK_PRESETS: [{ id: 'LIGHT', values: { effectAmount: 'MINIMAL' } }],
   };
   vm.createContext(sandbox);

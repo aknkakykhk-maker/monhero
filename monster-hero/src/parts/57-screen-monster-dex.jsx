@@ -79,7 +79,7 @@ const dexColorLabel = (masuMons, monId, colorKey) => {
   return masu?.name || 'マスモン';
 };
 const DexColorSwatches = ({ colors }) => dexHasColors(colors)
-  ? <span className="flex -space-x-1 shrink-0" aria-hidden="true">{colors.filter(Boolean).slice(0, 7).map((c, i) => <span key={i} className="w-3.5 h-3.5 rounded-full border border-black/40" style={{ background: getColorSwatchHex(c) }}/>)}</span>
+  ? <span className="flex -space-x-1 shrink-0" aria-hidden="true">{colors.filter((c) => c && c !== MASU_COLOR_KEEP).slice(0, 8).map((c, i) => <span key={i} className="w-3.5 h-3.5 rounded-full border border-black/40" style={{ background: getColorSwatchHex(c) }}/>)}</span>
   : <span className="w-3.5 h-3.5 rounded-full border border-white/40 bg-gradient-to-br from-white/70 to-slate-500 shrink-0" aria-hidden="true"/>;
 // 立ち絵の左右の列のボタンの文字。列の幅が狭い(スマホで90px前後)ので、記号と名前を2段に分け、
 // 名前は折り返さない(「動きを止/める」のような切れ方をさせない)。text は「記号 名前」の形
