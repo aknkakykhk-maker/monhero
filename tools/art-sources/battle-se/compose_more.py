@@ -1,0 +1,240 @@
+fam('ghost','''
+大パンチ = gather:gather*.9 stretch*.7@-3 | uppercut:swing-l*1.1 | hit:hit-l*.85 | mid#1:drop-in*.7>-330 | last:hit-xl*.95 | last:swing-xl*1.3@-5>-300 | melt:onara-s*.6@-6
+ソウルビーム = gather:glint*.9 | shot:ray-thin | hit:needle*1.1@-2 | pull:ghost*1.1 | back:suck*2.2@-3 | last:push*1.1
+ピコピコハンマー = raise:hover*.9 cloth@-3 | swing:swing-m*1.2@-2 | hit:piko | multi#1-3:ripple*1.2^1.12 | multi#1-3:squash*1.15^.93@-5 | spring:boing*.95 | land:thud*1.1@-2
+ハトのおとしもの = fly:wing*1.2 wing*1.25@-3>260 | drop:drop-in*1.7@-6>150 | hit:poke*1.3@-5 drip*1.1@-3 | last:birds burst*1.1@-3 | land:thud
+びっくり = dark:shadow*1.1 | eyes:eye^.9 | hit:boo | hit:burst*.9@-4 | land:thud*.95
+体当たり = fade:ghost*1.4@-2 | pass:swing-l*1.3^1.1@-3 | hit:ghost*1.7@-1 | mid#1:ghost*1.9@-2 | appear:appear pop@-4 | last:hit-l*.95 cloth*.8@-6 | land:roll@-1
+カード = show:card-flip*1.1@-3 | throw:card*1.1 | hit:needle*1.2@-3 | stop:card-flip*1.4@-5 | ting:ring-metal*1.7 | last:cut-open*1.05 | kneel:thud*1.1@-5
+すてきステッキ = twirl:spin*1.1 | tap:tap*.9 | run:leaf*1.2@-3 petals@-3>120 | hit:vine*1.1 bloom-s@-1 | last:bloom*.95 gust*1.3@-4 | land:thud
+連続カード = fan:card-fan | throw:card^1.05@-1 | mid:card-stick^1.05 | bow:cloth@-2 | snap:snapf | last:burst*1.15 cut-open*1.2@-4
+ドクロビーム = skull:dark-in | laugh:teeth*.8 | gather:gather*.7 | beam:beam-l*.8 | hit:beam-hit*.75 | mid#1-2:beam-hit*.8@-7 | last:dark-hit*1.1@-2 | laugh2:teeth*.9@-3
+大きなおとしもの = shadow:x-gho-shadowbird | star:glint*1.2 | fall:drop-in*2.2@-1 | hit:crash*.9 | mid#1:stomp*.85@-1 | last:stomp*.75 pillar*.9@-5 | rain:feather*.9 sparkle@-2 | up:step@-4
+びっくりドクロ = place:box-put | rattle:rattle*1.05^1.04 | pop:lid | hit:x-gho-skullbite | through:swing-xl*1.1@-3 | land:thud-l@-3
+スリーセブン = spin:reel reel@-1>520 | stop1:reel-stop | stop2:reel-stop*1.06 | tease:reel*.7@-1 | stop3:reel-stop*1.12@-1 | jackpot:bell*1.5@-5 jingle@-3 | hit:cut-m*1.1 bell*1.33@-7 | mid#1-2:cut-m*1.2^1.08@-1 | last:x-gho-jackpot | land:thud-l@-3
+コンビネーション = split:pop*1.1 pop*1.25@-2>80 | mid:hit-m*1.02^1.04@-3 | mid:swing-s*1.1^1.05@-4 | sink:shadow*1.2 | rise:drop-in*2.2@-3 | last:hit-xl*1.1 | last:soar@-4 | land:thud-l@-3
+Woフォーチュン = wheel:x-gho-wheel*.78 | tick:tick*.8^.93 | stop:clock*1.1 | hit:light-on burst*1.3@-4 | multi#1-7:light-on*1.06^1.06@-1 | multi#1-7:hit-s*1.1^1.03@-6 | down:ripple*.8 | last:x-gho-rainbow | land:thud-l@-4
+RSF = deal:card*1.05^1.05@-2 | light:light-on*.94^1.09@-2 | hit:cut-thin*.9 burst*1.2@-4 | flip:card-flip*.7 | last:x-gho-star | land:thud-l@-4
+運命のコイン = flip:coin-flip | rise:hover*1.4@-3 | spin:coin-spin@-1 | aim:glint*1.4@-3 | fall:drop-in*2.4 | hit:gong hit-xl*.9@-4 | wobble:gong*1.7^1.12@-9 | snap:snapf | last:burst*1.05 coins | land:thud@-2
+カード・クラブ = throw:card | change:card-flip light-on@-3 | orbit:swing-s*1.1 swing-s*1.2>130 swing-s*1.3>260 | hit:needle*1.1@-1 cut-s@-3 | mid#1-2:needle*1.18^1.07@-2 | last:burst*1.1 leaf@-4 | land:thud*1.05
+グリンネーション = vanish:ghost*1.2 | grins:eye*.9^.94 giggle*1^.94@-3 | hit:bite@-3 | mid#1-3:bite*1.05^.95@-3 | multi#4-7:cut-s*.95^.94@-2 | big:suck*2.5@-1 dark-in*2.5 | last:x-gho-gulp
+''')
+fam('golem','''
+でこぴん = aim:tense*.7 | hit:flick*.75 | hit:poke*.6@-6 | blast:push*.8 swing-l@-3 | thud:thud-l*.9@-2
+キック = lift:stance*.7 | hit:hit-rock*.8 stomp*.8@-3 | blast:push*.9@-3 | skid:skid-l*1.2@-2 | step:v-c-paws@-4
+のびーるパンチ = load:squeeze*.7 | hit:hit-rock*.75 hit-l*.9@-3 | back:chain*.6@-6 crumble*1.2@-2 | clack:poke*.6^1.1@-2
+ビンタ = swing:swing-l*1.1@-1 | hit:palm*.75 | swing2:swing-l*1.2@-1 | last:palm*.68 hit-rock@-5
+地震 = jump:leap-l*.7 | land:crash*.8@-2 | slabs:crack*.8^.93 | hit:x-gol-quake | mid#1:x-gol-quake*.92@-3 | last:x-gol-quake*.8
+大ビンタ = step:stomp*.85^.92@-4 | swing:swing-xl*1.4@-1 | hit:palm*.6 hit-xl*.9@-2 | skid:skid-l*.9@-2
+アッパー = dig:dig*.75 | hit:hit-rock*.7 hit-l*.8@-1 | soar:soar*.75@-1 | wind:swing-xl@-2 | mid#1:hit-rock*.6 hit-xl@-3 | last:crater*.95 | land:stomp*.7@-2
+ハエたたき = raise:swing-l*.7@-3 | swat:swing-m*.8 | hit:slap*.6 squash*.7@-3 | pop:pop*.8
+合掌 = spread:swing-l*.7@-2 | hit:palm*.6 slap*.65@-2 | slip:squeak*.7 pop*1.1@-3 | land:thud-l*.9@-2
+フライングプレス = step:stomp*.8^.95@-3 | jump:leap-l*.65 | hit:crater*.9 | off:crumble@-1
+大でこぴん = charge:squeeze*.6 hum-quake@-2>120 | flick:flick*.65 swing-l@-2>40 | hit:push*.8 hit-rock*.9@-2 | roll:roll*.85^.94
+竜巻アタック = spin:x-gol-twister*1.2@-2 | howl:storm*.7@-3 | hit:hit-rock*.9@-3 | mid#1-3:swing-xl*1.2^1.08@-3 | mid#1-3:hit-rock*.95^1.05@-5 | last:hit-rock*.85@-1 | throw:swing-xl*1.1 | land:crash*.85@-3
+大ハエタタキ = raise:hum-quake*.7 | grow:dark-in*.8@-2 | fall:drop-in*1.6@1 | hit:x-gol-hand | crumble:crumble*.8 | pop:pop*.9@-2
+大キック = step:stomp*.85^.94@-3 | swing:swing-xl*1.5 | hit:hit-rock*.65 hit-xl@-2 | wall:crash*.95@-3 | land:thud-l*.85@-4
+ぐるぐるアタック = curl:squeeze*.7 | grind:ball-roll*.6 grind*.6@-5 | hit:hit-rock*.8@-2 | mid#1-2:hit-rock*.85^1.08@-2 | mid:ball-roll*.75^1.05@-3 | last:crash*.8
+掌打 = breath:breath-in*.7 | touch:poke*.6@-4 | hit:push*.6 | through:crash*.9@-1 through*.7@-3 | crumble:crumble*.85@-1
+''')
+fam('suezo','''
+クロノキネシス = tick:clock clock*.9@-1>190 | clockstop:clock*.65@2 shrink@-4 | mark1:eye | mark2:eye*1.07 | mark3:eye*1.14 | mark4:eye*1.2 | mark5:eye*1.28 | hit:ray-thin*1.1 hit-m@-2 | mid#1-4:ray-thin*1.15^1.06@-1 | fly:swing-l@-2 | rewind:x-sue-rewind*1.05 | last:burst-l*.95 | land:thud-l@-3
+ツバはき = shut:stretch*1.1@-1 | spit:spit | float:bubble*1.1@-3 | hit:water-s*.9 hit-s@-2 | puddle:drip@-1 | last:squeak*1.1 swing-s@-3 | land:thud*.95 water-s*1.2@-6
+しっぽアタック = spin:whirl*1.5 | dash:skid*1.3@-2 | hit:whip*.85 kick@-3 | hang:hover*1.2@-1 | last:thud-l
+テレポート = line:warp*1.2 | eyes:eye^1.1 | above:eye*.7@2 | fall:drop-in*2.2@-1 | hit:hit-xl*1.05 squash*.9@-4 | line2:warp*1.35@-3 | back:warp*.95@-5
+テレパシー = wave:ripple*1.1 ripple*1@-2>200 | open:eye*.9 | hit:push*1.3@-4 ripple*1.2@-3 | mid#1-3:ripple*1.25^1.1 | mid#1-3:cloth^1.06@-5 | blink:blink | last:string-cut*.9 push@-4 | land:thud
+かみつき = gleam:glint*.9 | dash:dash*1.1 | hit:bite*1.1@-3 swing-m@-4 | munch:munch^1.05@-1 | fang:shrink@-4 | last:bite-l*.95 | hopBack:leap@-3
+キッス = glance:glint*1.2@-2 | hit:kiss*.95 | beat:heart*1.1^1.05@-1 | last:heart-pop | land:thud*1.05@-1
+なめる = out:lick*1.2 | hit:lick*.95 | mid#1-2:lick*1.05^1.1 | flick:whip*1.4@-5 pop-s | shine:sparkle*.9 | last:squeak*1.2 hit-s*1.1 | land:thud@-1
+サイコキネシス = glow:gather*.7 hum-quake@-4 | lift:hover*.8 | hit:push*1.1@-5 | hold:ripple*.7@-2 | drop:drop-in*2.4 | mid#1:x-sue-slam | last:crumble@-4 | up:step@-4
+熱視線 = stare:gather*.65 | line:ray-thin*1.3@-2 | trace:fuse*1.1 | hit:spark*1.2@-4 | shut:blink@-2 | tear:crack*1.2@-1 | last:fire-l*.95 | land:thud@-2
+ベロビンタ = wind:lick*.8 | hit:slap*.95 lick*1.6@-5 | mid#1-2:slap*1.02^1.08 | mid#1-2:whip*1.1^1.08@-5 | coil:stretch*.8 | last:slap*.7 hit-l@-1 | land:thud-l@-3
+歌う = staff:ripple*1.2@-1 | notes:pluck*1^1.19 | hit:pluck*1.5 hit-s*1.1@-4 | mid#1-3:pluck*1.68^1.12 | mid#1-3:hit-s*1.1^1.04@-7 | breath:breath-in*1.9 | loud:gust-l*2@-6 | last:x-sue-song | land:thud-l@-4
+ラブインパクト = beat:heart^.9 | squeeze:shrink*1.6 | hit:x-sue-love | land:thud@-1
+食う = dark:dark-in*1.2 | fangs:cut-thin*.7 | hit:x-gho-gulp*1.15 | mid#1-3:munch*.65^1.04 | urp:gulp*.8 | last:spit*.6 burst*.95@-2 | land:thud-l@-3
+超熱視線 = gather:gather-l*2 | blink:blink*.7 | open:eye*.6 | line:ray-thin | hit:beam-l*.75@1 hit-xl@-4 | mid#1-2:beam-hit*.7@-6 | scar:fuse*.8@-1 | tear:fire-s*.95^1.06@-1 | last:x-sue-erupt | land:thud-l@-4
+''')
+fam('plant','''
+つっつき = bend:vine*1.3 | stretch:stretch*1.8 | hit:bonk*1.15 | last:bloom-s*.95 pop@-2 | back:boing*1.1@-3
+乱れ咲き = root:dig*1.1 | bloom:bloom-s*1^1.06 | hit:bloom*1.1 hit-m*1.1@-3 | mid#1-4:pop*1.05^1.06@-1 | mid#1-4:bloom-s*1.1^1.06@-3 | spin:swing-m*1.1@-3 | last:hit-m@-1 bloom@-1 | storm:x-pla-tornado@-1 | land:thud@-2
+デスブルーム = root:dig*.9 | crawl:hum-quake*1.2 | hit:root*.85 | squeeze:squeeze*1^.93 | mid#1-3:hit-s*.8^.95@-5 | petal:bloom*.8@-4 | close:swing-l*.8@-2 cloth*.6@-1 | pulse:heart*.9^1.06@-1 | last:x-pla-death | land:thud-l@-3
+根っこ = stab:dig*1.2 | rumble:hum-quake*1.8@-1 | hit:root | land:thud@-1
+連続根っこ = stab:dig*1.25 | hit:root*1.05@-1 | mid#1-2:root*1.12^1.07@-1 | last:root*.85 whip*.8@-4 | land:thud*1.05
+種ガン = swell:stretch*.8 | shot:seed*.8@-2 pop@-5 | hit:bonk*1.05 hit-s@-3 | sprout:sprout | last:bloom-s pop*1.1 | last:hit-s*1.2@-3
+種マシンガン = spin:spin*1.2 | shot:seed*1.1^1.02@-1 | hit:hit-s*1.25@-2 | mid#1-4:poke*1.1^1.04 | mid#1-4:hit-s*1.3^1.03@-5 | sprout:sprout sprout*1.15>30 sprout*1.3>60 | last:bloom*.9 hit-l*1.1@-2 | land:thud
+ミツ = pour:pour*1.1 | hit:sticky*.85 water-s*.7@-3 | stretch:stretch*.8@-1 | last:slap*1.05@-1 hit-m*1.1@-1 boing*1.2@-3
+葉っぱブレード = twist:vine*1.2@-2 | throw:leaf*.95 swing-m*1.2@-3 | hit:cut-m*1.1 leaf*1.2@-5 | mid#1:cut-m*1.2@-1 | mid#2:cut-m*.95 | last:cut-m*1.05 leaf@-4 | catch:grab*1.2@-2
+連続つっつき = rear:vine*1.2 | hit:bonk*1.2@-3 | mid#1-3:bonk*1.25^1.06@-3 | multi#4:bonk*1.5@-3 | rise:stretch*.7 | last:hit-xl bonk*.7@-2
+花吹雪 = spin:whirl*1.3 | gust:gust-l*1.1 petals@0>80 | hit:hit-m@-4 | mid#1-3:gust*1.05^1.06@-3 | puff:breath-in*4@-2 | last:gust-l hit-m@-3 | land:roll
+フラワービーム = sun:sparkle light-on*.9@-1 | charge:gather | beam:beam-l | hit:beam-hit | mid#1-3:beam-hit*1.05^1.04@-7 | last:petals@2 hit-m@-3 | land:thud
+蒼花爆散 = puff:bloom-s*.8 | hit:gust*1.2 poke@-3 | bud:pop-s | bloom:bloom-s*.9^1.09@-1 | mid#1-3:burst*1.2^.94@-2 | last:x-pla-blue | land:thud-l@-3
+コンビネーション = hit:whip*.95 | mid#1:whip*1.08 | mid#2:root*.95 | grab:bite*.9@-2 vine@-4 | swing:swing-xl*1.4 | last:crater*1.05
+捕食 = grow:stretch*.6 vine*.7@-3 | rise:swing-l*.8@-2 | hit:bite-l*.7 squash*.7@-3 | mid#1-3:munch*.7^1.05 | mid#1-3:hit-s*.75@-8 | last:spit*.7 burst*.9@-3 | land:thud-l@-3
+''')
+fam('mocchi','''
+もんた = gather:breath-in*1.1 stretch@-4 | hit:squash*.8 hit-l*.95@-2 | hit:ripple@-5 | bounce:boing*1.05^1.15@-2
+もちき = leap:leap*1.1 | hit:squash sticky@-2 | last:slap*.9 stretch*1.5@-3 | last:hit-m@-3 | land:thud@-1
+ガッチョ = step:dash*1.1 | hit:palm | through:through*1.1 | skid:skid-l*1.2@-1
+ローリンモッチ = curl:squash*1.3@-7 | roll:ball-roll*1.1 | hit:hit-m*.95 squash*1.1@-3 | flip:swing-m@-2 | land:boing@-2 thud@-4
+ぺろりん = glint:glint*1.2 | hit:lick*.75 lick*1.2@-3>150 | last:pop-s hit-s*1.2@-3 | shiver:squeak*1.1 squeak*1.25>70 | seat:thud*1.05
+ガッチャー = stance:stance*1.1 | hit:palm*1.12@-2 | duck:cloth*1.1@-1 | last:palm*.85 hit-l@-3 | seat:thud | seat2:thud*1.2@-5
+もっちゃん = jump:leap | hit:squash*.85 thud-l@-3 | last:squash*.65 crash@-1 | off:boing | pop:pop-s@-2 | land:thud@-3
+超ローリンモッチ = spin:ball-roll*1.4 whirl*1.6@-3 | dash:dash*.9 | hit:hit-m@-2 squash*1.1@-4 | mid#1-3:hit-m*1.05^1.06@-2 | mid#1-3:ball-roll*1.3^1.1@-3 | last:hit-xl squash*.6@-3 | land:thud@-3
+超ガッチョ = stance:stance breath-in*.9@-3 | multi#0-9:palm*1.12^1.02@-5 | multi#0-9:slap*1.05^1.025@-6 | pull:tense*.8 | multi#10:palm*.75 hit-xl*1.1@-2 | fly:soar*1.1@-2 | last:x-moc-palm | crash:thud-l@-3
+もっさま = curl:squeeze | jump:leap-l*1.2 | swell:stretch*.75 | hit:x-moc-giant*1.35 | mid#1:squash*.6 thud-l@-1 | last:crash*.85@-1 | off:boing*.8@-2 | pop:pop@-2 | land:thud@-3
+もっさまん = curl:squeeze*.9 stretch*.7@-3 | takeoff:leap-l*1.1 | shade:dark-in*1.2@-2 | whistle:drop-in*1.7@1 | hit:x-moc-giant | last:squash*.55 stomp@-2 | off:boing*.75@-2 | pop:pop@-2 | land:thud@-3
+さくら吹雪 = twirl:spin*1.15 petals@-1 | gust:gust-l*1.3@-3 | hit:cut-s cut-thin@-4 | mid#1-2:cut-s*1.06^1.07 | last:bloom petals@3 | last:cut-open@-3
+枝垂ざくら = grow:vine*1.2 petals@0>200 sparkle@-2 | hit:whip*.9 vine*.9@-2 | mid#1:soar*1.3@-1 hit-m@-5 | drop:drop-in*5@-2 | last:crash*.95 petals@2
+宵闇ざくら = night:dark-in | moon:bell-low*1.1@-9 | vanish:vanish*.8 | hit:cut-m*.8 cut-thin*.8@-2 | mid#1:bloom*.7 | mid#1:suck*1.7@-2>70 | last:x-moc-yozakura | fall:thud-l@-4
+''')
+fam('zan','''
+シングルショット = aim:tense*1.2@-2 | lock:glint*1.5@-2 | shot:gun*1.1 | hit:needle | flip:flip | last:cut-open push@-3 | land:v-c-paws@-4
+ミラージュシフト = shift:vanish*1^1.05 appear*1^1.05@-3>70 | behind:appear*.9 | hit:cut-m*1.05 | last:cut-l*1.05 needle@-2 | last:needle*1.1@-3>40 | land:thud@-2
+レッグアーク = crouch:stance*1.15 | sweep:swing-l*1.3 | hit:cut-thin*.9@2 | heel:tap*1.1 | last:cut-l*1.15 swing-l@-4 | fall:thud
+ソニックナイフ = draw:draw*1.2 | swing:swing-s*1.3@-2 | hit:cut-thin*1.2@2 | turn:step@-4 | last:x-zan-boom | land:thud@-3
+スタナーブリッツ = charge:charge-e | bolt:spark*1.05^1.06@-2 | hit:zap*1.1 | mid:zap-run*1.1@-4 | last:bolt-l | stiff:spark*.8@-3 | thump:thud-l@-3
+ダブルサマー = crouch:stance*1.1 | flip:flip*1.05^1.1 swing-m*1.2^1.1@-3 | hit:kick*1.1 cut-s@-4 | mid#1:kick*1.18 cut-s*1.1@-4 | land:v-c-paws@-3 | snap:snapf | last:cut-l burst@-3 | fall:thud@-1
+フォルターブリッツ = lances:charge-e*1.2 spark@-2>300 | float:hover | hit:needle*.9 zap*1.3@-4 | mid#1-5:needle*.95^1.05@-1 | mid#1-5:spark*1.05^1.05@-3 | dive:drop-in*4.5 | last:bolt-l*1.05 hit-xl@-3 | thump:thud-l@-3
+メテオドライブ = jump:leap-l | gleam:glint | dive:x-ham-star*2.1 fire-in*1.6@-3 | hit:crash fire@-3 | skid:skid-l*.9 | last:x-zan-meteor | erupt#1-3:fire*1^.94@-4 | land:thud@-3
+ライジングレイヴ = hit:kick*.95 | dash:dash*1.2^1.06@-3 | mid#1-5:cut-s*1^1.05@-1 | peak:hover*1.2 | mid#6:kick*.8 swing-xl*1.4@-3 | plunge:drop-in*2 | last:crater*1.1 cut-l@-4 | land:v-c-paws@-4
+アサルトレイド = gather:shadow*1.1 dark-in*1.3@-3 | eyes:eye*.8 | hit:claw*1.1 swing-l*1.3@-3 | mid#1-2:claw*1.05^.94 | mid#1-2:dash*1.1^.94@-3 | mid#3:cut-l | brake:skid*1.3@-3 | flick:draw*1.4@-2 | last:x-zan-gold | fall:thud-l@-4
+ダークホウスト = crouch:stance*1.05 | vanish:vanish*.9 | dash:dash*1.1^1.05@-4 | multi#0-6:cut-s*.9^1.045@-1 | stand:appear@-2 | flick:snapf@-2 | multi#7-10:cut-m*1^1.06@-2 | last:dark-hit*.95 cut-l*.8@-1 | fall:thud@-1
+アクシズバレット = sink:stance*.9 | glow:gather*1.6 | shot:dash-l*1.2 | hit:cut-l*.95 hit-l@-3 | turn:skid*1.5@-3 | mid#1:kick*.85 cut-m@-2 | soar:soar | peak:glint@-3 | mid#2:cut-l*.75 swing-xl*1.4@-4 | plunge:drop-in*2.2 | last:x-zan-slam | land:v-c-paws@-4
+''')
+fam('illumine','''
+ストレート = draw:tense*.95 | step:dash*1.1 | hit:hit-m*.95 needle@-3 | last:through*.8 hit-xl@-2 | land:thud-l@-3
+プラズマ = palm:hover*1.3 spark*1.5@-6 | hit:poke*1.2@-2 light-on@0 spark*1.4@-4 | flip:flip@-1 | taut:stretch*2@-2 | tug:whip*1.3@-6 | last:zap*.9 bolt@-3 | land:v-c-paws@-4
+ヴェノムエッジ = gleam:draw*1.15@-2 | loosen:vanish vanish*1.12@-2>60 vanish*1.25@-3>120 swing-m*1.2@-3>190 | hit:cut-thin@2 cut-s@-3 | last:cut-open steam@-1 | gather:appear*.9
+グレネード = throw:throw*.9 fuse@-3 | turn:step*1.1@-3 | bounce:poke*.9 | settle:poke*1.3@-3 | hit:boom | last:firework*1.1 hit-m@-3 | small#1-2:firework*1.2^1.1@-1 | land:thud@-3
+シールドバッシュ = weave:light-on glint@-2>140 | run:dash-l*1.2 | hit:clang | press:grind*1.2@-3 | last:hit-xl*1.05 clang*.75@-4 | land:thud-l@-3
+エーテルアイス = skate:grind*1.5@-5 swing-l*1.2@-2 | circle:swing-l*1.3 ice-in@-1 | hit:ice-hit*1.1@-2 | last:ice-break*.95 ice-spike*.9@-1 | crumble:ice-late@1 | land:thud@-3
+モーニングスター = whirl:swing-l*1.1^1.1 chain^1.06@-2 | toss:throw chain@-1 | gleam:glint*1.2 | pull:chain*1.2 drop-in*2.6@-1 | hit:crash clang*.8@-2 | last:burst*1.05 | land:thud@-2
+アサシンクロウ = dark:shadow | eyes:eye*1^1.1 swing-s^1.08@-4>60 | hit:claw*1.15 | mid#1-2:claw*1.08^.92 | stand:v-c-paws@-4 | last:cut-open*.9 fire-s@-3 | knees:thud*1.2@-5 | fall:thud@-1
+アルカナフレア = fan:card-fan hover@-2 | light:fire-s*1.1^1.06@-4 | fly:card*.95 card*1.1@-2>60 | hit:fire*1.1 cut-thin@-4 | shrink:shrink | last:fire-l | pillar:pillar*.9@-3 | land:thud-l@-4
+アサルトアロー = leap:flip leap@-1 | split:appear*1.1 appear*1.25@-2>70 | draw:bow-draw | shot:bow-shot*1.05^1.05@-1 | hit:needle*.95 | mid#1-3:needle*1^1.06 | last:cut-l*1.05 through@-2 | land:thud
+アルスマグナ = run:dash*1.2 dash*1.3>150 | circle:cut-thin*.7 sparkle@0 grind*1.5@-7 | seal:ripple | hit:poke*1.3@-3 coin-s@0 light-on@1 | gold:ring-metal*.8 | snap:snapf*.95 | last:x-ill-gold | dust:sparkle^.94 | fall:thud-l@-4
+ノクターン = moon:bell-low@-5 dark-in*.9@-2 | strings:pluck*.75^1.12@-3 | glide:swing-l@-2 | hit:cut-m*.9 cut-thin@-2 | notes:pluck*1^.944@-1 | mid#1-4:string-cut*1.05^.944@-4 | last:x-ill-moon | fall:thud-l@-5
+ブレードダンス = fan:draw*1.1 draw*1.25@-2>90 glint@-1 | step:spin*1.5^1.05@-3 | multi#0-6:cut-m*1.02^1.04@-2 | soar:soar*1.2@-2 | ring:cut-thin*.8@1 | last:x-ill-swords | land:v-c-paws@-4 | curtsy:cloth@-3
+バスターソード = call:light-on gather@0>60 | grow:hum-quake*1.4 | drag:grind*.8 dash-l@-3 | hit:cut-l*.8 swing-xl*1.3@-3 | soar:soar*.85 | peak:glint*.9 | mid#1:swing-xl*.9 cut-l*.65 | plunge:drop-in*2.2 | last:x-ill-great | land:v-c-paws@-5
+クリムゾンノヴァ = cradle:heart fire-in@-2>60 | release:hover@0 fire-s@-3 | feed:gather-l*1.1 | hit:fire*.9 hum-quake@-2 | mid#1:fire*.8 quake@-3 | dive:drop-in*3.4 | collapse:shrink*2.2 suck*2.2@-2 | last:x-ill-nova | fall:thud-l@-5
+おもちゃの爆弾 = wind:windup^1.06 | walk:squeak*.85^1.06 tick@-3 | look:squeak*1.4 | hit:pop*.7 boom*1.3@-3 | last:firework*1.1 pop@-1 | spark#1-2:firework*1.2^1.1 | land:thud*1.1@-2
+ミラージュクロウ = split:vanish vanish*1.15@-2>90 vanish*1.3@-2>180 | ring:swing-l@-2 petals@1 | hit:claw*1.12 | mid#1-5:claw*1.06^.97@-1 | vanish:petals@2 vanish@-1 | shadow:dark-in*.9@1 | sweep:swing-xl*2@1 | last:x-ill-claw | fall:thud-l@-5
+レクイエムエンド = white:ripple*.8 hover@0 | walk:step*.8^.96@-1 | pass:swing-s | hit:cut-thin*.7@2 cut-m*.7@-3 | bell:bell-low*1^.92 | close:suck*2.4@-1 | last:x-ill-requiem | bow:cloth@-5 | fall:thud-l@-6
+''')
+fam('eiki','''
+桜牙 = twirl:flip petals@0 | dive:dash*1.4 | hit:cut-m*1.15 | last:bite*.95 cut-open@-1 | melt:petals@2
+花裂き = slide:skid*1.4@-1 | hit:cut-m*1.2 swing-m*1.3@-4 | bloom:cut-thin*1.1@-1 | last:cut-open bloom@-1 | fall:petals
+桜風刃 = swing:cloth*1.1 leaf*1.1@-1 | hit:cut-s*1.1 cut-s*1.2@-2>40 | turn:swing-m*1.3@-1 | last:cut-m*1.1 cut-s*1.2@-2>40 | back:petals
+花霞斬 = melt:vanish petals@0 | drift:hover*1.2@0 | appear:appear@-2 | hit:cut-thin*1.05@1 cut-m*1.1@-2 | last:cut-open*1.1 petals@2
+桜月輪 = draw:cut-thin*.8 draw*1.2@-3 | full:glint | push:swing-s@-2 | hit:cut-m cut-s*.85@-2 | last:bloom*1.1 cut-open@-3
+桜嵐刃 = float:petals@1 hover@-1 | fire:swing-s | hit:needle*1.15 | mid#1-2:needle*1.2^1.07 | snap:snapf | last:burst*1.15 bloom@-2
+千花連刃 = multi#0-6:needle*1.1^1.03@-1 | multi#0-6:swing-s*1.2^1.03@-4 | flick:draw*1.3@-1 | last:bloom cut-open*1.1@-1
+桜閃爪 = claws:cloth sheath*1.2@-2 | hit:claw*1.15 | mid#1:claw*1.02 | last:cut-open*1.05 petals@2
+桜華絶閃爪 = gather:gather | raise:draw@-1 | hit:claw-l*1.15 | drag:soar*1.15@-1 | mid#1:claw-l*.85 crash@-3 | last:cut-open bloom@-2
+華影緋閃 = shade:dash*1.2^1.06@-1 vanish^1.06@-3 | real:dash*1.45 | hit:cut-m*1.05 | last:cut-open*1.05 cut-s@-2>40 | fall:thud*1.1@-3
+氷花一閃 = freeze:ice-in | hit:cut-m*1.2 ice-late@2 | ice:ice-spike*1.15@-3 | crack:crack*1.6^1.15@-2 | last:x-eik-ice
+桜月斬華 = jump:leap | moon:bell-low*1.2@-8 glint@-1 | dive:drop-in*2.6 | hit:cut-l*1.1 | last:bloom*.95 burst@-2 | last:petals@3
+緋雪乱刃 = snow:snow@2 hover@-1 | dance:dash*1.3 | hit:cut-m*1.1@-1 | mid#1-3:cut-m*1.05^1.06@-1 | mid#1-3:dash*1.35^1.05@-4 | last:cut-open*1.05 bloom@-1 | open:cut-s@-2>50
+花氷双牙 = stab:cut-s*.9 crack@-2 | run:ice-in*1.8 | hit:ice-spike*.95 bite@-3 | mid#1:squeeze*1.3 ice-hit@-2 | last:x-eik-ice*1.1
+千華氷嵐 = sweep:cloth swing-l@-1 | storm:frost-wind*1.3 petals@2>100 | hit:ice-hit*1.15@-2 | mid#1-2:ice-hit*1.08^.94@-2 | crush:shrink*1.6 | last:x-eik-ice*.9
+緋桜六華閃 = vanish:vanish | multi#0-5:cut-s*1^1.05 | multi#0-5:dash*1.3^1.04@-4 | petal:light-on*1^1.1@0 cut-s*1.2^1.05@-6 | last:x-eik-mankai
+絶影桜華乱舞 = twirl:spin petals@1 | vanish:vanish | multi#0-9:cut-s*1^1.035@-1 | multi#0-9:swing-s*1.1^1.03@-4 | multi#10:cut-open*1.2@-3 glint@-2 | multi#11:hit-m@-2 | tornado:x-eik-storm | last:x-eik-mankai*.95 | slam:crash@-3 | alight:v-c-paws@-4
+絶華緋閃・零桜 = fade:suck*1.2@-3 | petal:petals | steps:step*.85^.96@-1 | hit:cut-l*.9 cut-thin*.8 | split:x-eik-split | multi#1-7:cut-s*1.05^.97@-1 | bloom:bloom-s*1^.95@-2 | flick:draw*1.4 | last:x-eik-mankai*.85 | fall:thud-l@-5
+''')
+fam('kenshi','''
+エッジもんた = draw:draw | hit:clash | scrape:grind | last:clash*1.15 cut-m@-2
+もちき・リープ = leap:dash-l*1.2 | hit:cut-m*1.05 | last:cut-open flip@-2 | kneel:thud*1.1@-3
+ガッチョスラント = draw:draw draw*1.15@-1>70 | hit:hit-l squash@-4 | mid#1:cut-l*.95 cut-m*.85@-1 | slide:grind*.8@-4 | sheath:sheath | last:cut-open*.95 burst@-2
+ガッチャー・クロス = draw:draw | clash:clash*1.2@-4 | hit:cut-l cut-m*1.1@-1 | last:burst*1.05 cut-open@-1
+エアリアルもっちゃん = jump:leap-l*1.1 | hit:squash*.75 crash@-2 cut-m@-5 | off:boing | pop:pop@-3 | land:thud@-3
+ソニック・リープ = leap:dash*1.5 | hit:cut-thin@2 cut-s@-2 | mid#1:boom*1.3@-2 | mid#2:boom*1.15@-2 | last:x-zan-boom*1.15 | land:thud-l@-4
+もっさんスピン = curl:squash*1.3@-6 | spin:whirl*1.1 grind*1.2@-6 | hit:cut-m squash@-3 | mid#1-3:cut-m*1.06^1.05@-2 | mid#1-3:grind*1.2^1.05@-4 | last:crash cut-m@-3 | off:boing@-1 | pop:pop@-3 | land:thud@-4
+枝垂れクロス = swing:cut-thin*.9^1.1@1 swing-m^1.1@-2 | hit:cut-l*1.1 | droop:petals@1 vine*1.3@-4 | last:cut-open*.95 bloom@-3
+バーストもっさま = jump:leap-l*1.15 | swell:stretch*.75 | hit:squash*.65 crash@-1 | charge:stretch*.9 gather*2.3@-1 | last:burst-l hit-xl@-3 | off:boing*.85@-2 | pop:pop@-3 | land:thud@-4
+ホリゾンタル・スクエア = hit:cut-m | mid#1-3:cut-m*1.05^1.06 | mid:dash*1.3^1.05@-4 | last:burst*1.1 cut-m*.9@-1
+ヴォーパル・ストライク = charge:gather-l*2 ring-metal*1.1@0 | thrust:dash-l | hit:needle*.75 cut-l*.8 through@-1 | hit:whirl*1.2@-6>120
+デュアル・サーキュラー = ring1:swing-l*1.1 | hit:cut-m*.95 | ring2:swing-l*1.25 | mid#1:cut-m*1.1 | mid#1:spin*1.1@-1>80 | last:crash cut-m*.9@-2
+ブラック・チェイン = chain:chain*.85 swing-l@-3 | wrap:chain*1.1 | hit:chain*.8@0 hit-m@-2 | mid#1:whip*.8 chain@0 | last:cut-l | scatter:jingle*.8@0 crack@-3
+ブラック・テンペスト = whirl:whirl*.9 | wind:storm*.95 | hit:hit-m*.9@-2 cut-s@-4 | mid#1-2:cut-m*1.05^1.08@-2 | lift:soar@-3 | last:crater*1.1 cut-l@-2
+ナイトメア・レイド = sink:shadow*.9 | creep:shadow*1.4@-1 | rise:appear*.8^1.08 | hit:cut-m*.95 | mid#1-2:cut-m*1.02^1.07 | mid#3:swing-l@-1 hit-m@-3 | last:cut-l*.8 crash@-1
+ジ・エクリプス = sun:ripple*.7 bell-low*.9@-6 | cover:dark-in*.9@1 | total:shrink | multi#0-5:cut-s*1.02^1.04 | ring:glint*.9@3 | last:x-ken-ring
+スターバースト・ストリーム = draw:draw draw*1.12@-1>50 | stance:clash*1.3@-4 | dash:dash*1.2 | multi#0-5:cut-m*.95^1.04@-2 | multi#6-15:cut-s*1.05^1.025@-2 | multi#0-7:swing-m*1.3^1.04@-6 | freeze:gather*3@-1 | multi#16:needle*.7 cut-l*.9 | last:x-ken-star | sheath:sheath | pop:x-ken-pop@4
+黒桜吹雪 = swing:swing-l*.9 | tide:gust-l*1.1@-2 petals@2 | hit:hit-m@-3 gust@-3 | close:swing-l*.8@-2 cloth*.7 | sheath:sheath@2 | mid#1-2:cut-m*1.1^1.06 | last:cut-l*.8 bloom-l@-1
+''')
+fam('kyubi','''
+提灯落とし = float:hover fire-s*1.3@-6 | pop:pop*.8 steam@-1 | drop:drop-in*3.2 | hit:crash*.9 squash@-4 | pop2:pop*1.05 steam@-3 | home:swing-s@-5
+神狐蒼火 = light:fire-s*1.2@-3 fire-s*1.35@-3>110 | rise:fire-in*.9 growl*1.2@-2>200 | run:dash-l fire-s@-3 | hit:fire hit-l@-2 | climb:soar fire-in@-2 | dive:drop-in*2.2 | last:x-kyu-fox | land:thud-l@-5
+煉獄九尾陣 = tails:fire-s*.9@-1 fire-s@-1>120 fire-s*1.1@-1>220 fire-s*1.2@-1>300 | ring:fire-s*1^1.06@-3 | hit:fire*1.2@-1 | mid#1-6:hit-s*1^1.03@-5 | cage:fire*.9@-1 | out:suck*2.2@-1 | spark:spark*1.8@-4 light-on@0 | last:x-kyu-inferno | land:thud-l@-6
+''')
+fam('kuromy','''
+恨み帳メテオ = write:v-urami-write@-1 | throw:paper throw@-1 | drop:drop-in*1.6 | hit:crash paper@-3 | shut:lid*.65 slap*.6@-2 | open:paper*.8@1 | paper:paper*1.1@1 | pop:pop
+''')
+fam('pandora','''
+デュアルスラップ = swing:swing-m*1.2 | hit:slap*1.05 | back:swing-m*1.3@-2 | last:slap*.85 hit-m@-3
+ルミナスレイ = turn:spin | fan:feather@2 glint@-2 | gather:gather*2 | hit:ray-thin@4 needle@-2 | pillars#0-2:light-on*.95^1.1@2 ripple*1.2^1.1@-2 | last:pillar burst@-2 | back:v-c-paws@-4
+ナイトサンダー = night:dark-in*1.7@-3 | toss:throw | sneak:spark*.9@-4 | hit:bolt*.95
+セラフキック = float:wing*1.1 | thrust:dash-l*1.3 | hit:kick*1.1 feather@3 | glide:swing-l*.9@-3
+アビスレイド = wrap:cloth*.7@2 wing*.8@-1 | rush:dash-l*.85 | hit:hit-l*.95 wing*.7@2 | hit:dark-hit*1.2@-4 | land:thud-l@-3
+ホーリーライトニング = pray:hover*1.1 sparkle@1 | down:spark*1.3@-3 | hit:bolt*1.2 | across:dash*1.4@-3 | last:bolt*1.05 sparkle@3
+カオスメガレイ = white:light-on*1.1 gather@-1 | black:dark-in*1.6@-1 | clap:palm*1.2@-8 | fire:beam-l*.95 | hit:beam-hit*.9 | hit:dark-hit*1.15@-4>60
+エクリプスキッス = kiss:kiss*.9 | blow:hover | hit:shadow@1 push*1.2@-4 | last:kiss-l*.8 dark-hit*1.1@-3 | faint:thud@-2
+デュアルキッス = kiss:kiss^.8 | chase:swing-l*1.2@-1 | hit:squash*1.1 kiss*.85@-1 | last:heart-pop*.85 burst@-3 | fall:thud@-2
+デュアルバン = aim:tense*1.2@-2 | first:gun*1.2@-3 | hit:hit-m*1.1 | second:gun*.95@-3 | last:hit-m*.9 flick@-2
+セイクリッドレイ = ring:ripple*1.1@1 bell*1.2@-8 | rays:light-on*.9^1.09 ray-thin*.9^1.05@-4 | hit:burst beam-hit*.9@-1 | focus:pillar*1.4@-5
+アビスサンダー = tap:tap*.95^1.05 | hole:shadow*.8@1 dark-in@-1 | sink:sticky*.6@-2 gulp*.7@-6>160 | hit:bolt*.85 | last:bolt soar@-3 | fall:thud-l@-3
+ツインビッグバン = hold:gather | release:throw*.9 swing-l@-2 | hit:burst hit-l@-2 | hit:x-pan-dome@-2>100 | fall:thud-l@-4
+ダークライトニング = fly:wing*.8 soar*1.2@-2 | branch:zap-run*.7@0 thunder-far@0 | bend:charge-e*2.4@-1 | hit:zap*.9 | mid#1-2:zap*.95^1.07 | last:bolt-l*.85 | fall:thud-l@-4
+カオスコズミック = join:gather dark-in*1.2@-2 | spread:whirl | hit:water*.7@-3 hit-m@-1 | swirl:storm*1.5@0 | mid#1-2:hit-m*1.05^1.06@-3 | last:pop*.7 burst@-1 | fall:thud@-1
+アストラルクロスレイ = fly:wing soar@-1 | white:beam*1.15@0 | hit:beam-hit*1.1 | shift:vanish | mid#1:beam-hit*.8 | black:beam*.8@0 | mid#2:burst*1.2@-4 | dive:dash-l*1.4 | last:burst-l cut-l@-2 | fall:thud-l@-5
+エクリプスノヴァ = close:ripple*.6@2 | aura:gather-l*1.2 | push:hum-quake*.8@1 | swirl:storm*1.6@0 | fuse:shrink*1.2@1 suck*2.2 | throw:swing-xl*2 | hit:dark-hit*.9 | mid#1-2:dark-hit*.95^.92@-3 | suck:suck*1.4@1 | mid#3:x-pan-nova | spikes:cut-l*.8@0 | last:x-pan-pillar | fall:thud-l@-6
+ダイスキライライ = pour:gather-l dark-in@-1>200 | burst:burst*.9@-5 | split:x-pan-split@-4 | apart:swing-xl*1.3@-2 | dash:wing*1.2@0 dash-l@-1 | hands:heart*1.05@1 heart*1.1@1>260 | repel:spark*.8 | multi#0-2:bolt*1.1^.94@-1 | storm:thunder-far*1.5@-1 | multi#3-6:bolt*1.2^.95@-2 | last:x-pan-thunder | fall:thud-l@-6 | reunite:heart@0
+ダブルはり手 = squat:stance*.95 | push:swing-l*1.4@-1 | hit:palm*.85 palm*1.05@-2 | through:through
+アビスヒールレイド = fly:wing*.9 leap@-1 | wrap:cloth*.75@2 | drill:whirl*2.4 | hit:kick*.85 | mid#1-2:hit-l*1.05^.93@-2 | last:crash*.9 | popout:pop@-2
+セラフ投げ飛ばし = hit:grab hit-s@-2 | soar:soar wing@0>100 wing*1.05@0>330 | turn:flip*.9 | throw:throw*.7 drop-in*2@0 | last:crater*1.05 | settle:feather@2
+カオスファイトクラウド = jump:leap*1.1 | hit:hit-m gust*1.3@-4 | roll:ball-roll steam*.7@-2 | mid#1-4:hit-m*1^1.05@-2 | mid#1-4:slap*1.1^1.05@-6 | popup:pop | last:squash*.8 hit-xl@-1 | fall:thud-l@-4
+セラフハイキック = spin:spin*1.1 wing@0 | hit:kick*.95 swing-m*1.1@-2 feather@2 | cart:whirl*1.3@-2
+ルミナスバン = spin:spin*1.4 | shot:gun*1.15@-2 | bounce:ring-metal*1.3^1.12@1 | hit:needle hit-m@-3 | mid#1:needle*1.08 hit-m@-3 | last:needle*.9 burst@-2 | fall:thud@-1
+カオスビッグバン = grow:gather-l*1.8 hum-quake@-1 | leap:leap-l*2 | hit:x-pan-dome*.95 crash@-3 | fall:thud-l@-5
+ノヴァコズミックバン = dash:dash*1.1^1.06@-1 | hit:light-on hit-m*1.1@-3 | mid#1-4:light-on*1.08^1.09@2 | mid#1-4:hit-s*1.05^1.05@-3 | star:ripple@1 glint@1 | leap:leap*1.6 | dive:drop-in*3.4 | last:x-pix-astral*.95 | fall:thud-l@-5
+''')
+fam('pixie','''
+はり手 = swing:swing-m*1.3@-1 | hit:slap*1.1 hit-s@-4 | print:squeak@-4
+サンダー = point:glint*1.2 | cloud:bloom-s*.8@0 thunder-far*1.6@-2 | spark:spark@-4 | hit:bolt*1.3
+レイ = aim:tense*1.3@-2 | charge:gather*1.5 | hit:ray-thin@4 needle@-2
+ハイキック = step:step*1.1 dash*1.3@-4 | whip:swing-m*1.2 | hit:kick*1.15 slap@-6 | hop1:step*1.1 | hop2:step*1.15@-2 | hop3:step*1.2@-4
+ライトニング = gather:charge-e*1.4 | sweep:swing-m*1.3@-3 zap-run*1.5@-1 | hit:zap*1.05 bolt*1.2@-3 | ground:crack@-3
+メガレイ = charge:gather*1.1 | fire:beam*.95@2 | hit:beam-hit | puff:steam
+なげキッス = kiss:kiss | throw:hover*1.3@1 swing-s@-4 | hit:heart-pop*1.15@-1 kiss@-3 | melt:giggle*.7@-1 | sit:thud*1.15@-2
+ヒールレイド = fly:wing*1.2 soar*1.4@-3 | raise:swing-m@-3 | drop:drop-in*4 | hit:kick*.85 crash@-2 | bounce:thud*1.1@-3
+バン = aim:tense*1.4@-3 | trigger:gun | hit:hit-m*1.05 burst*1.4@-6 | roll1:roll | roll2:roll*1.1@-3 | blow:breath-in*2@-5
+ギガレイ = fly:wing soar*1.2@-2 | charge:gather*1.2 | fire:beam-l*.9@1 | erupt#0-2:crack*.9^.95@0 fire-s*.9@-2 | hit:beam-hit*.85 hit-l@-3 | mid#1:boom*1.2@-4 | last:burst*.9 crumble@-2 | fall:thud@-1
+投げ飛ばし = hit:grab*1.1 hit-s@-3 | swing:swing-l*1.05^1.15@1 | release:throw*.9@1 swing-l*1.3@0 | crash:crash@0 | bounce:roll@-3
+ギガサンダー = clouds:thunder-far@2 storm*1.6@-3 | near:bolt*1.3@-5 | half:bolt*1.2@-4 | close:bolt*1.1@-3 | hit:bolt-l*.9 | last:bolt*.8@-3 crumble@-2 | fall:thud-l@-5
+ビッグバン = born:light-on glint@0 | push:hover@2 swing-m@-4 | shrink:shrink*1.9 | hit:x-pix-bang | fall:thud-l@-6
+ギガライトニング = fly:wing*1.1 soar@-2 | spear:charge-e*1.1 | throw:dash-l*1.3 | hit:needle*.8 zap@-2 | bolts:thunder-far*1.6@-2 | mid#1-2:bolt*1.1^.93@-2 | swoop:drop-in*2.4 | last:bolt-l*.95 kick*.8@-3 | fall:thud-l@-5
+ファイトクラウド = jump:leap*1.2 | hit:hit-m gust*1.3@-4 | brawl:ball-roll*1.1@-3 | mid#1-4:hit-m*1.05^1.05@-2 | mid#1-4:slap*1.15^1.06@-5 | last:hit-l bonk@-3 | clear:gust@-1 | dust:slap*1.3@-9
+コズミックバン = open:ripple@2 sparkle@2 wing@-1 | stars:swing-xl*1.2@-3 sparkle@2 | hit:light-on@2 hit-m@-2 | mid#1-3:hit-m*1.05^1.06@-2 | mid#1-3:light-on*1.08^1.1@1 | dive:drop-in*5 | last:x-pix-astral*1.08 | fall:thud-l@-5
+アストラルレイ = star:light-on*1^1.12@1 flip^1.05@-4 | link:cut-thin@1 ripple*1.2@0 | fire:beam-l*.85@1 | hit:beam-hit*.85 | mid#1-3:beam-hit*.92^1.04@-6 | ride:dash-l*1.2@0 | last:x-pix-astral | fall:thud-l@-6
+''')
+fam('undine','''
+アイスブレード = breath:breath-in*1.2 | grow:ice-in*1.5 sheath*1.3@-3>180 | slash:swing-m*1.2 | hit:cut-s ice-hit@-1 | crack:ice-late@1
+アクアウェイブ = stroke:cloth*1.1 | wave:wave*1.1 | hit:water hit-s@-6 | land:thud*1.05 water-s@-5
+アクアウィップ = flow:water-in*1.2 | snap:swing-m*1.3 | hit:whip water-s*1.2@-2 | crackle:drip*1.2@-1
+スプラッシュ = turn:cloth*1.1 | slap:slap*.95@-5 | hit:water*.9 | gush:stream*.95@-1 | seat:thud water-s@-4
+ダブルバレッド = spin:water-in | first:bubble-pop*.9 | hit:water-s*.85 hit-s@-2 | second:bubble-pop | last:water-s*.95 hit-s*.9@-2 | slip:squeak*1.1@1 | seat:thud
+プレゼントキッス = give:box-put*1.1@-2 paper@-2 | toss:throw | rattle:rattle*1^1.05 | hit:lid kiss-l*.9@-1 | seat:thud*1.05
+アイスアロー = form:ice-in | poke:bow-shot*1.2@-3 | hit:ice-hit*1.1 needle@-2 | bloom:ice-spike*1.3@-3 | shatter:ice-break*1.2@-3
+アクアキッス = blow:kiss*.9 bubble@0>80 | float:bubble*.8@0 | hit:bubble*.6@2 squash*1.2@-4 | last:bubble-pop*.75@2 water@-1
+ドルフィンブロー = dive:water-s | swim:stream*1.2@-3 | jump:water*1.2@-3 soar*2@-2 | hit:slap*.75 water*.9@-1 | bounce:thud@-2
+アイスコフィン = rise:ice-spike*.95^.94@-1 | hit:lid*.7 ice-hit*.8@-1 | tilt:swing-l*.7@0 | last:ice-break*.85 thud-l@-1
+ブラッドミスト = breathe:steam*.8@1 ghost@-1 | hit:push*1.2@-4 steam@2 | circle:swing-l@0 | drain:suck*.85@0 | mid#1:heart*.9@0 push@-6 | last:heart*.8@1 push*1.1@-4 | sip:gulp*1.2
+ジングルベル = call:jingle@0 | drop:drop-in*1.6@0 | hit:bell-low*.9@2 clang*.7@-2 | mid#1:bell*.95@3 clang*1@-3 | last:bell*.8@3 clang*.9@-2 | lift:swing-l@-3 | dizzy:step@-2 squeak*.8@-3>160
+クリスタルレイン = throw:water-s*1.1 throw@-2 | freeze:ice-in*1.3 | hit:ice-hit*1.1 | rain:swing-l*1.3@-2 | mid#1-3:ice-hit*1.14^1.06@-1 | last:ice-hit*.85 glass-break@-3 | burst:ice-late@2
+アクアブラスト = whirl:whirl*1.1 water-in@0 | twist:swing-l*1.2@-2 | blast:stream*.9@2 | hit:water*.85 | mid#1-2:water-s*.8^1.05@-1 | last:water-l | surge:wave@-2 | fall:thud@-1
+ホワイトストーム = spin:whirl snow@1 | slide:frost-wind*1.2@0 | hit:hit-m@-1 gust@-2 | mid#1-3:gust*1.05^1.07@0 | mid#1-3:hit-s@-5 | lift:soar*1.1@0 | fall:thud-l@-1 snow@1
+クリスタルアロー = plant:ice-spike*.8@-2 stomp@-5 | draw:bow-draw*.9 | shot:bow-shot*.75 | hit:needle*.75 ice-hit*.9@-1 | grow:ice-spike*1.1@-3 ice-spike*1.2@-4>120 | last:x-eik-ice*.85 | fall:thud@-2
+アクアウォール = spread:water-in*.9 | rise:wave*.8@1 | clap:palm*1.2@-6 | hit:x-und-wall | last:water-l*.9@-1 | geyser:pillar*.9@-6 | fall:thud-l@-5
+メリークリスマス = bells:jingle@0 bell*1.5@-6 | tree:vine*.8@0 | hit:root*.95 | mid#1:burst*1.2 bell*1.33@-3 jingle@0 | mid#2-3:pop*.9^1.1@0 hit-m@-5 | last:hit-l*1.05 pop@-3 | fall:thud@-1
+アクアドーム = snap:snapf@1 | dome:wave*.7@2 bubble@0>200 | dash:stream*1.8^1.05@-5 bubble*1.2^1.08@-2 | hit:hit-m*.85 water-s*.8@-3 | mid#1-4:hit-m*.88^1.04@-1 | mid#1-4:bubble^1.06@-1 | sink:suck*2.5@0 | last:x-und-dome | rain:drip@0 | fall:thud@-3
+ホワイトエレジー = ice:ice-in@1 snow@1 | glide:grind*1.6^1.04@-7 swing-l*1.3^1.04@-3 | hit:ice-hit@-1 | leap:leap@1 | last:poke*1.5@-2 ice-hit@-3 | burst:x-und-white | fall:thud-l@-6
+''')

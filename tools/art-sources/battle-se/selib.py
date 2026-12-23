@@ -5,8 +5,9 @@ IDX={v['file'].split('opengameart/',1)[1]:v for v in json.load(open(LIB+'/index.
 # 観客の声(freesound の CC0。会員でなくても聞ける試聴用の mp3)
 CROWD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'crowd')
 for k,v in json.load(open(CROWD+'/index.json')).items():IDX['crowd/'+k]=v
-USED={};C={}
+USED={};C={};STEM={k.rsplit('.',1)[0]:k for k in IDX}
 def src(f):
+    if f not in IDX:f=STEM[f.rsplit('.',1)[0]]   # 形式(wav・ogg)だけの違いは、置いてある方を使う
     if f not in C:
         assert IDX[f]['license']=='CC0',f
         x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',(CROWD+f[5:] if f.startswith('crowd/') else LIB+'/'+f),'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)
