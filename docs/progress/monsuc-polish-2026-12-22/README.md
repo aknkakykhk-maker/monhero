@@ -6,10 +6,8 @@
 
 仕事は3つ。どれも公開の印は切のまま。窓口 = session_0113GBaCCe57vnmvsZ6f3TFr。
 
-1. **#10585(モンサクの画面を木に)**: 先端 dc4385b6f(main a8d66f8f9 入り)。手元 479本 OK・ミハリ2の「マージの OK」はこの先端で出ている。
-   CI は広い検査(4)の `assistant-masmon-battle-beta-check.js` の1件だけ赤(検査が本番の Supabase と通信し、裏のフレンドの控えが確かめの最中に書かれたと見ている。直しは #10479・PR にも書いた)。**回し直しは1回だけ**済ませる。
-   緑になったら、束2(まとめ役 イッシンくん2 session_0113GBaEXbe9Gj3RcwKycH7P・マージ係10)へ知らせる。もう一度赤なら、回し直さずに調べる。
-   main に入ったら ソダテくん2(session_0113GBaC5vkGQ1Y2xzNLZKPt)へ知らせ、順番の表 `monsuc-wood-rooms`(担当名は「ミガキくん」のまま)を done に、`ctx.js done 47`
+1. **#10585(モンサクの画面を木に)**: 先端 dc4385b6f。**CI は全部成功**(12/23 11:38。広い検査(4)の1本を1回だけ回し直して緑)・手元 479本 OK・ミハリ2の「マージの OK」あり・社長 OK 済み。束2(まとめ役 イッシンくん2 session_0113GBaEXbe9Gj3RcwKycH7P・マージ係10)が入れるのを待つだけ。
+   main に入ったら ソダテくん2(session_0113GBaC5vkGQ1Y2xzNLZKPt)へ知らせ、順番の表 `monsuc-wood-rooms`(担当名は「ミガキくん」のまま)を done に、`ctx.js done 47`。main が進んでぶつかったら取り込み直し、手で解いた所だけミハリ3(session_0113GBaF1oYLnb2dTF8s8t1X)へ
 2. **総点検の残り4つ**: 済み。枝 `claude/monsuc-checkup4-20261223`(ebdd6a822・454本 OK・社長 OK・更新履歴も入り)を、束3のまとめ役 イッシンくん2 へ枝のまま渡した。単独の PR は出さない。CI の広い検査は束3で初めて回るので、落ちたら直す
 3. **試合の新しい画面**: この枝 `claude/success-bout-view-20261223`。下の節。演出は エンシュツくん3(session_0113GBaDHsNVQYjPaL3czFke・枝 `claude/monsuc-boutfx-20261223`)。
    受け持ち: こちら = `56-monsuc-boutview.jsx` / 向こう = `MsaStage` と `56-monsuc-boutfx-*.jsx`。先に向こうの新しい先端を取り込む。
