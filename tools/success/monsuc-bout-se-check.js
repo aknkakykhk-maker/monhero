@@ -79,6 +79,8 @@ const Q = (name, o = {}) => ({ name, gather: 60, release: 540, hit: 690, multi: 
     ok(S.S.takes({ ev: 'tech' }) && !S.S.takes({ ev: 'swap' }) && !S.S.takes({ ev: 'charge', why: 'sulk' }) && !make(false).S.takes({ ev: 'tech' }), '受け持つ行の時だけ前からの音を休ませる(印が偽なら、前からの音のまま)'); }
   { const M = require('../build-asset-manifest.js'), files = M.buildManifest().manifest.files, au = Object.keys(files).filter((f) => f.startsWith('audio/')); ok(au.length > 100 && !au.some((f) => /^audio\/se-mb-/.test(f)) && fs.readdirSync(path.join(G, 'audio')).filter((f) => /^se-bt-.*\.mp3$/.test(f)).every((f) => files['audio/' + f]), '事前ダウンロードの一覧に入れない(ほかの戦いの音は、今までどおり入っている)'); }
   { const b = fs.readdirSync(path.join(G, 'audio')).filter((f) => /^se-mb-/.test(f)).reduce((n, f) => n + fs.statSync(path.join(G, 'audio', f)).size, 0); ok(b <= 8 * 1048576, `音は全部で 8MB まで(いま ${(b / 1048576).toFixed(1)}MB)`); }
+  { const ar = fs.readFileSync(path.join(G, 'src/parts/56-monhero-success-arena.jsx'), 'utf8'), call = (ar.match(/^  useMsaSfx\(log, pos.*$/m) || [''])[0], stage = (ar.match(/const boutFx = .*$/m) || [''])[0];
+    ok(/msxFxTeamsReady\(teams\)/.test(call) && /msxFxTeamsReady\(teams\)/.test(stage) && /boutLive !== false/.test(call), '作り込みの終わっていない子が出る試合(舞台が出ない)では、前からの音を休ませない'); }
   B.S.crowd(true); await B.run(21000); const beds = B.st.plays.filter((p) => /crowd-bed/.test(p.src)).length; B.S.move(Q('もちき', { crit: true })); B.S.close(); const n1 = B.st.plays.length; await B.run(30000);
   ok(beds === 3, `観客のざわめきが切れずに続く(21秒で ${beds} 回)`); ok(B.st.plays.length === n1 && B.S.live() === 0, '閉じたら、ざわめきも予約も残らない');
   console.log(bad ? `NG ${bad} 件` : 'すべてOK'); process.exitCode = bad ? 1 : 0;

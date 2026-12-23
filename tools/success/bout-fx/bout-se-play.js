@@ -12,6 +12,7 @@
   await pg.addScriptTag({ path: path.join(__dirname, 'bout-log.js') });
   const info = await pg.evaluate(async ([sp, from, mute]) => {
     window.__MSX_BOUT = true; document.querySelector('#root').style.display = 'none'; const h = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#1a1530;overflow:hidden'; document.body.append(h);
+    window.__old = 0; { const f = SuccessSound.sfx; SuccessSound.sfx = (...x) => { window.__old++; return f(...x); }; const g = SuccessSound.seFile; SuccessSound.seFile = (...x) => { window.__old++; return g(...x); }; }
     await Audio_.setEnabled(!mute); const S = window.__S = { ask: [], ok: [], late: 0, peak: 0, q: [] }, org = SuccessSound.seFileHandle;
     // 部品は SuccessSound を名前で引くので、口を包んで数える
     SuccessSound.seFileHandle = (src, o) => { const a = performance.now(), w = o.wanted; let yes = null; S.ask.push([src, a]); return org(src, { ...o, wanted: () => { yes = w(); return yes; } }).then((p) => { if (p) { S.ok.push([src, a, performance.now(), o.rate || 1]); S.peak = Math.max(S.peak, MonsucBoutSe.voices()); } else if (yes === false) S.late++; else S.none = (S.none || 0) + 1; return p; }); };
@@ -24,13 +25,14 @@
   }, [opt('--sp'), +(opt('--from') || 0), process.argv.includes('--mute')]); console.log(JSON.stringify(info));
   const cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable'); const met = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])), m0 = await met();
   await pg.waitForTimeout(1000 * +(opt('--sec') || 40));
-  const r = await pg.evaluate(() => { const S = window.__S; return { ...S, live: MonsucBoutSe.live(), ctx: typeof Tone !== 'undefined' && Tone.getContext ? Tone.getContext().state : '無い' }; }), med = (a, q) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))] : null;
+  const r = await pg.evaluate(() => { const S = window.__S; return { ...S, live: MonsucBoutSe.live(), old: window.__old, ctx: typeof Tone !== 'undefined' && Tone.getContext ? Tone.getContext().state : '無い' }; }), med = (a, q) => a.length ? a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))] : null;
   // 当たりの瞬間に頼んだ音が、絵の時刻(行の始まり + hit)からどれだけずれたか
   const hits = r.q.filter((q) => q.hit != null).map((q) => { const t = q.at + q.hit, near = r.ok.filter((o) => Math.abs(o[1] - t) < 150).map((o) => o[2] - t); return near.length ? near.reduce((a, b) => (Math.abs(a) < Math.abs(b) ? a : b)) : null; }), got = hits.filter((v) => v != null);
   const lag = r.ok.map((o) => o[2] - o[1]);
   console.log(`技 ${hits.length} 行 ${r.q.length}(描き始めの遅れ 中央 ${med(r.q.map((q) => q.late), 0.5)}ms 最大 ${med(r.q.map((q) => q.late), 1)}ms)・音の世界 ${r.ctx}`);
   console.log(`鳴った ${r.ok.length} / 頼んだ ${r.ask.length}・遅れて鳴らさない ${r.late}・鳴らせない ${r.none || 0}・同時に鳴った数 最大 ${r.peak}`);
   console.log(`頼んでから鳴るまで 中央 ${med(lag, 0.5)?.toFixed(1)}ms 95% ${med(lag, 0.95)?.toFixed(1)}ms 最大 ${med(lag, 1)?.toFixed(1)}ms / 当たりの絵とのずれ 中央 ${med(got, 0.5)?.toFixed(1)}ms 幅 ${med(got, 0)?.toFixed(0)}〜${med(got, 1)?.toFixed(0)}ms・当たりに音の無い技 ${r.q.filter((q) => q.hit != null).filter((_, i) => hits[i] == null).map((q) => q.name).join('・') || '無し'}`);
+  console.log(`前からの音を鳴らした回数 ${r.old}(作り込みの終わっていない子が出る試合だけ、こちらが鳴る)`);
   const m1 = await met(); console.log(`計算の時間 ${Math.round((m1.ScriptDuration - m0.ScriptDuration) * 1000 / +(opt('--sec') || 40))}ms/秒(--mute と比べると、音の分が分かる)`);
   if (opt('--out')) fs.writeFileSync(opt('--out'), JSON.stringify(r));
   await br.close(); process.exit(bad ? 1 : 0);
