@@ -118,7 +118,7 @@
 | #10645 染色の画面 | 8c4c65cf | そろった |
 | #10646 カードの直し | 58bb6d22 | そろった |
 | #10652 カードの検査2本の直し(#10646 を含む。こちらだけ重ねれば足りる) | 50dd7954 | ミハリ OK・CI 待ち |
-| #10648 モッチーの両わき | a76d7ba6 | ミハリ OK・CI 待ち。入れたら印入りの dye-v2-check |
+| #10648 モッチーの両わき | a76d7ba6 | そろった(#10638 の上なので束4の後)。入れたら印入りの dye-v2-check |
 | #10650 ファンファーレと bgm-check | eecdba8a | ミハリ OK・CI 待ち。入れたら印入りの bgm-check |
 | 染色が決まった時の演出(ギシキくん2) | 2af1c11a → 束4の後に出し直し | ミハリ OK・全体の検査待ち |
 | モンサクの新しい試合(エンシュツくん6) | claude/monsuc-bout-final-20261223 | 先端待ち |
@@ -133,7 +133,7 @@
 | マトメくん(claude/beat-flagon-fix-1223) | rhythm-hell-entry(本物の見込み・写真を窓口へ)・webgl-fallback・dungeon-retreat・calibration・song-notice-landscape・event-ranking-landscape。rotated-screens と options-reach は #10641 で直っているはず | 24:00 まで |
 | ソダテくん5 | monsuc-beta・kiki-aid・wear は直して取り込み済み(d1a99ecf)。arena(決着の音 0/0)・success-screen は返事待ち | 24:00 まで |
 | シラセくん4 | type-badge・feature-check・xmas-text-wrap(ヘルプの折れ27件) | 24:00 まで |
-| モデルくん | kenshi-mocchi(5/8)・dye-edge と dye-v2 の塗り残し(#10648 で入るか) | 24:00 まで |
+| モデルくん | kenshi-mocchi・dye-edge・dye-v2・dye-recolor-worker・eiki/mia/mocchi/plant/undine/yaobikuni/upcoming の dye-mask。わざと染めない目を塗り残しに数える検査の側の穴(dye-recolor-worker だけ見分け中)。#10648 の上に1本の PR で 21:00、遅くとも 24:00 | 印の PR より前に要る |
 | タクジョウくん4 | card-battle・card-pack-stone は #10652 で直し済み(どちらも検査の側) | |
 | オンガクくん3 | bgm-check | #10650 で直し済み |
 | まとめ役 | landscape-screens・transcend-debug・auto-enhance・page-zoom-guard は直し済み。fusion-animation は @@FUSION@@ | |
