@@ -289,6 +289,8 @@ ${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain small{color:#e6f0f
 
 /* ==== 図鑑・ルール・記録・オプション・ランキング・マルチの部屋・デッキ登録 ==== */
 /* 選ぶボタン(図鑑・ランキング・オプション): 沈んだ暗い石 / 選んでいる = 明るい石 + 金の縁。44px */
+/* 図鑑の札の列は横に流すだけ。札が44pxになって高さが出たので、縦には流れないと決めておく(見え方は同じ) */
+${RG} [data-card-dex-tabs]{overflow-y:hidden}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl){min-height:44px;border:2px solid transparent!important;border-radius:9px;color:#b9c9da!important;background:linear-gradient(#0006,#0000 45%),#141f30!important;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3a516b}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl):is([aria-pressed="true"],.bg-amber-300,.border-amber-300,[class*="bg-amber-500/"]){color:#ffe9a0!important;background:${rfStone('#4f7699', 90, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #5a3d12;text-shadow:0 1px 2px #000}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl) span{color:inherit!important}
