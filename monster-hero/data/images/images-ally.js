@@ -116,6 +116,9 @@ const PANDORA_ANGEL_DYE_MASK = "images/monsters/pandora-angel-dye-mask.PNG?v=44d
 const PANDORA_DEVIL_DYE_MASK = "images/monsters/pandora-devil-dye-mask.PNG?v=0ea01c782175";
 const SUEZO_IMG = "images/monsters/suezo.png?v=979846ef01a1";
 const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
+// 技の中で分かれたパンドラ(天使・悪魔)の、8部位のマスク。印 DYE_V2_OPEN が入のときだけ使う
+const PANDORA_ANGEL_DYE_V2_MASK = "images/monsters/dye2/pandora-angel.PNG?v=3b2c8bfb67fd";
+const PANDORA_DEVIL_DYE_V2_MASK = "images/monsters/dye2/pandora-devil.PNG?v=6a670674b497";
 // 染色の大型アップデート(印 DYE_V2_OPEN・data/ally-monsters.js)のマスク。印が切のあいだは使わない(端末に読ませない)
 const DYE_V2_MASKS = Object.freeze({
   Dreamy: "images/monsters/dye2/dreamy.PNG?v=5de86e0241a2",
