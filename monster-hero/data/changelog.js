@@ -51,14 +51,14 @@ const CHANGELOG = [
       '育てたマスモン・持ち物・記録は、そのまま残ります。',
     ],
     // 帯は「公開中」(社長 12/23)。公開の枝で、tools/art-sources/big-update-news/big-update-poster.webp を monster-hero/images/events/ へ写す
-    image:'images/events/big-update-poster.webp',
+    image:'images/events/big-update-poster.webp?v=88ff0f3add58',
     assistantNotice:{ id:'update_notice_big_update_v1', type:'content' }, // 助手の告知は、この1件だけ
   },
   // 畳んだ画面の「大きい3つ」は、同じ重みなら新しい順の先頭3つ。絵を見せるため、必ず「大型アップデート!」のすぐ下に置く(12/23 シラセ3・画面で確かめた)
   {
     date: "2026-12-23 18:18", type:'content', group:'battle', status:'new', title:'技の演出を強化',
     // 絵は3つの技(ライガー・エイキ・フロリエル。社長 12/23「3つの技に替える」)。公開の枝で、tools/art-sources/big-update-news/big-update-battle-fx.webp を monster-hero/images/events/ へ写す
-    image:'images/events/big-update-battle-fx.webp', bannerPos:'50% 50%',
+    image:'images/events/big-update-battle-fx.webp?v=3d38f079b8f6', bannerPos:'50% 50%',
     items:[
       '味方の技が、ひとつずつ違う動きと光になりました。EXスキルのカットインには、染色した色のまま登場します。',
       'パンドラの「ダイスキライライ」は作り直しました。天使と悪魔に分かれ、最後は2人の雷がひとつにねじれて落ちます。',
@@ -68,7 +68,7 @@ const CHANGELOG = [
   },
   {
     date: "2026-12-23 18:18", type:'mode', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'新しい難易度「SINGULARITY」',
-    image:'images/events/big-update-singularity.webp', bannerPos:'100% 50%', // 予告の渦と題字(社長の決め言葉)。tools/art-sources/big-update-news/ から写す
+    image:'images/events/big-update-singularity.webp?v=f463a96b5743', bannerPos:'100% 50%', // 予告の渦と題字(社長の決め言葉)。tools/art-sources/big-update-news/ から写す
     items:[
       '音が、世界を歪める。HELL と同じ譜面を、曲に合わせて大きく動く道で遊びます。道の動きは曲ごとに違い、背景の色も曲に合わせて変わります。',
       '遊ぶには: HELL がある曲で MASTER をクリアすると、その曲で選べます（選べない曲もあります）。',
@@ -79,7 +79,7 @@ const CHANGELOG = [
   },
   { // モンサクの新しい試合の技。12/24 の大型アップデートに入れる(社長 r1223-121)。大きい3件は上の3つのまま、モンヒロサクセスの行の一番上に出る。「全部」は、全部の技がそろった時だけ(足りなければ題と1行目を直す)
     date: "2026-12-23 18:18", type:'content', group:'success', status:'new', releaseFlag:'monsucBoutNew', title:'モンヒロサクセスの試合の技が、全部新しく',
-    image:'images/events/big-update-monsuc-battle.webp', bannerPos:'100% 50%', // 絵は tools/art-sources/big-update-news/ から写す。右へ寄せるのは、一覧の小さい札でパンドラが切れないように
+    image:'images/events/big-update-monsuc-battle.webp?v=847aedf90ed0', bannerPos:'100% 50%', // 絵は tools/art-sources/big-update-news/ から写す。右へ寄せるのは、一覧の小さい札でパンドラが切れないように
     items:[
       '大会の試合の技が、ひとつずつ違う動きと光、音になりました。',
       '会場と、試合の画面も新しくなりました。技の名前・命中・ガッツが、大きい札で見られます。',
