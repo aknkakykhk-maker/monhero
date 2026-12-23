@@ -324,6 +324,8 @@ const ASSISTANT_MASMON_DYE_PARTS = Object.freeze({
   Ham: [['体の毛', 'wide', 59], ['おなかの白', 'white', 34], ['耳の内側', '', 14]],
   Kyubi: [['髪', '', 25], ['しっぽ・耳の毛', 'white', 42], ['服の白・襟', 'white', 30], ['胸の紫・下駄', '', 16], ['手袋・脚', '', 19]],
   Orihime: [['髪・耳', '', 22], ['しっぽ・羽衣', 'wide white', 45], ['上の着物', '', 8], ['外の羽織', 'dark', 23], ['手袋・靴下', '', 11]],
+  // フロリエルは変身後の7部位(r1219-003)。広さは変身後のマスクから数えた
+  Floriel: [['髪', '', 21], ['翼・耳', 'white', 34], ['長い裾', '', 13], ['ドレスの表地', 'white', 5], ['ピンクの花びら', '', 3], ['花束の包み紙', 'white', 1], ['腰と靴のリボン', '', 3]],
 });
 // ❷ 部位ごとの決まり: assistantMasmonPartRule(下の ASSISTANT_MASMON_DYE_PARTS の印から)
 //   face=顔・肌・目まわり → 染めない / white=白い部位 → 60%まで・暗い版と黒は使わない(灰色ににごる)
@@ -832,7 +834,7 @@ const assistantMasmonAskNameOk = (n) => {
 // AI の返事が足りない種類だけ使う、助手ごとの用意した台詞(受ける/少し変える/断る/ふつうの返事)。ほかの種類の文は使い回さない
 const ASSISTANT_MASMON_ASK_LINES = Object.freeze({
   mua: { yes: 'いいね♪ そうしてみる！まぢありがと〜', some: 'ちょっとだけ取り入れてみた！まぢいい感じかも', no: 'ん〜、それはちょっと違うかも…ごめんね！', talk: 'ん？どうしたいか、もうちょい教えて！', ng: 'その名前はちょっと付けられないかも…別の名前にしよ！', think: 'ん〜、ちょっと考えとくね！' },
-  kiki: { yes: 'はい、そうしてみますね。ありがとうございます', some: '少しだけ取り入れてみました', no: '申し訳ありません、それは少し…ごめんなさい', talk: 'どうしたいか、もう少し教えていただけますか？', ng: 'その言葉は名前には使えないんです…別の名前はいかがですか？', think: '少し考えてみますね' },
+  kiki: { yes: 'はい、そうしてみまつね。ありがとうございまつ', some: '少しだけ取り入れてみました', no: '申し訳ありません、それは少し…ごめんなさい', talk: 'どうしたいか、もう少し教えていただけまつか？', ng: 'その言葉は名前には使えないんでつ…別の名前はいかがでつか？', think: '少し考えてみまつね' },
   momosuke: { yes: 'いいね〜！ももがそうしちゃうよ♡', some: 'ちょっとだけ変えてみたよ〜♡', no: 'ん〜、それはももの好みじゃないかも〜ごめんね', talk: 'ん〜？どうしたいか、もうちょっと教えて♡', ng: 'その名前はつけられないの〜ごめんね、別のにしよ♡', think: 'ん〜、ちょっと考えとくね♡' },
   dra: { yes: 'おう、そうしてみるぞ。えへへ', some: 'ちょっとだけ変えてみたぞ', no: 'それはちょっとなあ…ごめんな', talk: 'ん？どうしたいのか、もうちょい教えてくれ', ng: 'その言葉は名前にできないぞ…別のにしてくれ', think: 'ちょっと考えとくぞ' },
   atsu: { yes: 'いいね、そうしてみるわ笑', some: 'ちょっとだけ取り入れてみたわ笑', no: 'それはちょっと違うかな笑 ごめんね(｡-人-｡)', talk: 'ん？どうしたいか教えて笑', ng: 'その名前は付けられないんだわ笑 別のにしよ', think: 'ちょっと考えとくわ笑' },
@@ -1018,6 +1020,7 @@ const assistantMasmonAskApply = (aid, r, outcome, t) => {
     const nu = { slot: t.slot, monster: r.monster, nick: (r.name && assistantMasmonAskNameOk(r.name) ? r.name : '') || monName(r.monster), lv: row.lv, grow: row.grow, why: 'あなたの提案で迎えた', role, welcome: row.welcome || t.slot * 2 - 1, colors: assistantMasmonDyeMake2(aid, p, r.monster, role, rnd), ai: !!(r.name && assistantMasmonAskNameOk(r.name)), reason: 'ask', at: day };
     const hist = [...((st.dyes && st.dyes[aid]) || []), { v: ASSISTANT_MASMON_DYE_V, d: ASSISTANT_MASMON_DRAW_V, why: 'ask', at: day, season: assistantMasmonSeasonKey(day), fav: assistantMasmonFavSig(p), roles: {}, slots: { [t.slot]: nu.colors } }];
     assistantMasmonSave(withMine({ ...st, pick: { ...(st.pick || {}), [aid]: { ...((st.pick && st.pick[aid]) || {}), [t.slot]: nu } }, dyes: { ...(st.dyes || {}), [aid]: hist.slice(-40) } }));
+    try { if (typeof amgpSetPick === 'function') amgpSetPick(aid, row, false); } catch (_) {} // いなくなった子が育成ノートの計画の枠をふさがないように外す(予定は消さない)
     if (!r.name) void assistantMasmonAskNames();
     try { if (typeof amgTick === 'function') void amgTick(aid); } catch (_) {} // 入れ替えた子の育成(6能力)もその場で作る
     return { changed: true, what: `${row.nick}を${monName(r.monster)}に入れ替え` };
@@ -1940,7 +1943,7 @@ const ASSISTANT_MASMON_PET_MARK = Object.freeze({ position: 'absolute', right: -
 const assistantMasmonPetSize = (h) => Math.round(Math.min(40, h * .44, h - 37 - 9 - 3));
 const ASSISTANT_MASMON_PET_FLOOR = 9;      // 床の板の高さ(.fl と同じ)
 const ASSISTANT_MASMON_PET_MW = 2, ASSISTANT_MASMON_PET_MH = 3; // 印が絵からはみ出すぶん(右・上)
-const ASSISTANT_MASMON_PET_HIT = '.tag,.pp,.bb,.pl,.lv,.lock,[data-assistant-life-rel-door],[data-assistant-life-rel-mend],[data-assistant-life-rel-sit]';
+const ASSISTANT_MASMON_PET_HIT = '.rfl-face,.tag,.pp,.bb,.pl,.lv,.lock,[data-assistant-life-rel-door],[data-assistant-life-rel-mend],[data-assistant-life-rel-sit]';
 const assistantMasmonReducedMotion = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } };
 // 部屋の床の帯で、重なってはいけない物に当たらない x の区間(歩ける所)と、その中の止まってよい所(家具の上を除く)を測る
 const assistantMasmonFloorPlan = (room, size) => {
@@ -2037,7 +2040,8 @@ function AssistantMasmonRoomPet({ id, h, life }) {
   const petMonH = t ? assistantMasmonMon(t.monster) : null;
   const petColorsH = t && t.dye && Array.isArray(t.dye.colors) && t.dye.colors.some(Boolean) ? t.dye.colors : null;
   const petPx = Math.max(16, Math.round(size * Math.min(2, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
-  const petBakeKey = petColorsH && petMonH && plan ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
+  const doorDone = useRfLifeDoorDone();
+  const petBakeKey = petColorsH && petMonH && plan && doorDone ? `${t.monster}|${petColorsH.join(',')}|${petPx}` : '';
   const [petBakedUrl, setPetBakedUrl] = React.useState(null);
   React.useEffect(() => {
     if (!petBakeKey) return undefined;
@@ -2112,7 +2116,7 @@ function AssistantMasmonDeckTab({ id, land = false }) {
   return (<>
     <div data-assistant-masmon-deck-styles className="grid grid-cols-3 gap-1.5">
       {tabs.map(([s, label]) => (
-        <button key={s} type="button" data-assistant-masmon-deck-style={s} aria-pressed={sid === s} onClick={() => { if (typeof Audio_ !== 'undefined') Audio_.fgSe.tap(); setSid(s); }}
+        <button key={s} type="button" data-assistant-masmon-deck-style={s} aria-pressed={sid === s} onClick={() => { setSid(s); }}
           className={`flex min-h-[40px] items-center justify-center gap-1 rounded-xl border px-1 py-1 text-[13px] font-black ${sid === s ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-white/15 bg-slate-800 text-slate-200'}`}>
           {label}{s === fav && <em data-assistant-masmon-deck-fav className="whitespace-nowrap rounded-full bg-emerald-400 px-1.5 py-px text-[9px] font-black not-italic text-emerald-950">よく使う</em>}
         </button>))}
@@ -2127,7 +2131,7 @@ function AssistantMasmonDeckTab({ id, land = false }) {
           <p className="text-[10.5px] font-black text-slate-400">これまでのデッキ</p>
           <div className="mt-1 flex flex-wrap gap-1">
             {past.map(c => (
-              <button key={c.id} type="button" data-assistant-masmon-deck-past-item={c.id} aria-pressed={sid === c.id} onClick={() => { if (typeof Audio_ !== 'undefined') Audio_.fgSe.tap(); setSid(c.id); }}
+              <button key={c.id} type="button" data-assistant-masmon-deck-past-item={c.id} aria-pressed={sid === c.id} onClick={() => { setSid(c.id); }}
                 className={`rounded-lg border px-2 py-1 text-[11px] font-black ${sid === c.id ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-white/15 bg-slate-800 text-slate-200'}`}>
                 {c.name}{typeof cardAiDeckPeriodText === 'function' && <small className="ml-1 text-[9.5px] font-bold opacity-80">{cardAiDeckPeriodText(c.from, c.to)}</small>}
               </button>))}

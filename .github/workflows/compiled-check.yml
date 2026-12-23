@@ -353,10 +353,17 @@ jobs:
           MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
           MH_CHECK_TIMES_DIR: ${{ runner.temp }}/check-times
           MH_PRODUCTION_LOG: ${{ runner.temp }}/stopped-production.log
-        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/${{ steps.size.outputs.total }} --json wide-checks-shard-${{ matrix.shard }}.json
+        run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/${{ steps.size.outputs.total }} --json wide-checks-shard-${{ matrix.shard }}.json --judge-later
       - name: 本番へ出る前に止めた通信の数
         if: always()
         run: node tools/ci/stopped-summary.js "$RUNNER_TEMP/stopped-production.log"
+      # 上の段は結果を書き出すだけ。この台の合否はここで決める(2026-12-23 社長「止めずに通す」):
+      # main の夜の検査と同じ落ち方・ほかの PR 3本以上と同じ所の赤だけなら緑、新しい赤が1つでもあれば赤。撮り比べはいつも止める
+      - name: Judge this shard
+        if: steps.size.outputs.run == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/wide-checks-merge.js --judge wide-checks-shard-${{ matrix.shard }}.json
       - name: Keep the shard results
         if: always()
         uses: actions/upload-artifact@v4
@@ -442,12 +449,13 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-        # 集計はこの4本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
+        # 集計はこの5本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /tools/wide-checks-history.js
             /tools/wide-checks-merge.js
+            /tools/run-checks-protect.js
             /tools/site-shards.js
             /tools/run-checks-always.json
       - uses: actions/setup-node@v4
@@ -468,6 +476,9 @@ jobs:
         run: node tools/wide-checks-history.js history.json
         continue-on-error: true
       - name: Merge and verify
+        # 積んだ枝を別々に数えないよう、「不安定」の候補が出た時だけコミットの一覧を読む
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json --strict-always
       - name: 配信物の照合表を4台分突き合わせる
         if: always()

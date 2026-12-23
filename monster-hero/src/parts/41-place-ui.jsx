@@ -77,14 +77,18 @@ const TempleStage = ({ mon = null, pair = null, plate = null, tall = false, xl =
     {plate ? <div className="mhp-hero-plate">{plate}</div> : null}
   </PlaceHero>
 );
+// 新しい見た目では、いまできるマスモンを一覧の上へ集める(rank が小さいほど上)。同じ rank の中は、選んだ並べ替えの順のまま
+const templeReadyFirst = (entries, rank) => (homeRefreshOn() ? entries.map((e, i) => [rank(e.masu), i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]) : entries);
 // 神殿の中の一覧の札のふち(石の色)。中身は共通のモンスターの札(renderMonsterCardBody)のまま。見た目は index.html の .mh-temple-card
 const TEMPLE_CARD_CLASS = 'mh-temple-card';
+// 神殿の一覧で、マスモン1体を出す札。新しい見た目(印 homeRefreshOn)では、マスモン一覧と同じ「自分の円盤石の前に立つ」札にする
+const templeMonCard = () => (homeRefreshOn() ? 'mh-temple-card mh-mb-card is-temple' : TEMPLE_CARD_CLASS);
 
 // M/B管理の中の画面(2026-12-06 r1206-006 束3): 頭に牧場の絵の帯(plate = 木の札の1行)・一覧の札は木のふち(.mh-mb-card)。
 // 神殿の TempleBand・TEMPLE_CARD_CLASS と同じ形で、素材だけ木(M/B管理の入口の板と同じ色)
 const MB_SCENE_SRC = 'images/home/management-scene.webp';
 const MbBand = ({ plate = null }) => (
-  <PlaceHero src={MB_SCENE_SRC} pos="50% 14%" className="band w-full max-w-md mx-auto" data-mb-hero>
+  <PlaceHero src={homeRefreshOn() ? 'images/home-refresh/scenes/management.webp' : MB_SCENE_SRC} pos="50% 14%" className="band w-full max-w-md mx-auto" data-mb-hero>
     {plate ? <div className="mhp-hero-plate wood">{plate}</div> : null}
   </PlaceHero>
 );

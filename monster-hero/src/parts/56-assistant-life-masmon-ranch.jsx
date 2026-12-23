@@ -240,7 +240,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
   const use = () => {
     if (!row) return;
     const r = assistantMasmonRanchUse(aid, amgMonKey(row.slot, row.monster), kind, k);
-    if (r.ok) { setRes(r); setErr(''); try { if (typeof Audio_ !== 'undefined' && Audio_.se && Audio_.se.levelUp) Audio_.se.levelUp(); } catch (_) {} }
+    if (r.ok) { setRes(r); setErr(''); try { if (!rfLifeSe('su-levelup-s') && typeof Audio_ !== 'undefined' && Audio_.se && Audio_.se.levelUp) Audio_.se.levelUp(); } catch (_) {} }
     else setErr(r.why === 'off' ? '' : r.why);
   };
   const btn = 'min-h-[44px] rounded-xl px-3 py-1 text-[12.5px] font-black text-white active:scale-95';
@@ -284,14 +284,14 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
           {!err && !block && lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>{amgrLifeOverText(row)}</p>}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} bg-slate-700`}>キャンセル</button>
-            <button type="button" disabled={!!block} onClick={use} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>
+            <button type="button" disabled={!!block} onClick={use} data-ui-se={rfLifeSeOwn()} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>
           </div>
         </>)}
       </div>
     </div>);
 }
 // 帯の1行目。名前の途中・「来てい／ます」で折らない(名前は1人ずつ、「が来ています」は最後の名前とひとまとめ。2026-12-22)
-const AmgrBandGuests = ({ names }) => <p data-amgr-band-guests className="text-[12px] font-black">🥚 {names.map((n, i) => <React.Fragment key={n}>{i > 0 && <wbr/>}<span className="inline-block whitespace-nowrap">{n}{i < names.length - 1 ? '・' : 'が来ています'}</span></React.Fragment>)}</p>;
+const AmgrBandGuests = ({ names }) => <p data-amgr-band-guests className="text-[12px] font-black">{homeRefreshOn()?'':'🥚 '}{names.map((n, i) => <React.Fragment key={n}>{i > 0 && <wbr/>}<span className="inline-block whitespace-nowrap">{n}{i < names.length - 1 ? '・' : 'が来ています'}</span></React.Fragment>)}</p>;
 // 帯のひとこと。言葉の切れ目で折り、最後の1〜2字だけ次の行へ落とさない(2026-12-22「育てたい／でつ」)。
 // 助手・時間・マスモンの名前で文が変わるので、検査(tools/boot/ja-wrap-check.js)は全部の組み合わせをこの部品で描いて見る
 const AmgrBandAsk = ({ name, text }) => <p data-amgr-band-ask className="text-[11.5px] font-bold text-emerald-100" style={JA_LABEL_STYLE}>{jaWrap(`${name}「${text}」`)}</p>;
@@ -309,7 +309,7 @@ function AssistantMasmonRanchBand() {
       <AmgrBandGuests names={ids.map(nm)}/>
       {first && <AmgrBandAsk name={nm(open[0])} text={assistantMasmonRanchAskText(open[0], first.ask, first.abs)}/>}
       {first && typeof AmgbLifeChip === 'function' && (() => { const r = amgrRowsOf(open[0]).find(x => amgMonKey(x.slot, x.monster) === first.ask.key); return r ? <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-100" data-amgr-band-life><span className="min-w-0 truncate">{first.ask.nick}</span><AmgbLifeChip aid={open[0]} row={r}/></p> : null; })()}
-      {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95" style={JA_LABEL_STYLE}>{jaWrap(`🎫 助手マスモンにチケットを使う(あと${open.length}人)`)}</button>
+      {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95" style={JA_LABEL_STYLE}>{homeRefreshOn()?'チケットを使う':jaWrap(`🎫 助手マスモンにチケットを使う(あと${open.length}人)`)}</button>
         : <p className="mt-1 text-[11px] font-bold text-slate-300">この時間帯はみんなに使いました</p>}
     </div>
     <AssistantMasmonRanchHost/>

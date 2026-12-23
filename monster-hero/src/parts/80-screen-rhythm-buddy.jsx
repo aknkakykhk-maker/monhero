@@ -800,10 +800,11 @@ function RhythmBuddyList({ masuMons, state, dayKey, onOpen, onPick = null, busy 
               <span className="min-w-0 flex-1">
                 <b className="block truncate text-[13px] font-black">{rhythmBuddyMasuName(masu)}</b>
                 <small className="block truncate text-[11px] font-bold text-slate-400">
-                  {mon ? `ビートLv.${level}` : 'まだ一緒に遊んでいない'}{trait ? ` ・ ${trait.label}` : ''}
+                  {homeRefreshOn() && !onPick ? (mon ? (trait ? trait.label : '性格はまだ') : '未プレイ') : <>{mon ? `ビートLv.${level}` : 'まだ一緒に遊んでいない'}{trait ? ` ・ ${trait.label}` : ''}</>}
                 </small>
                 <small className="block truncate text-[10px] font-bold text-cyan-200/80">譜面Lv.{rhythmBuddyComfortLevelOf(mon)}まで</small>
               </span>
+              {homeRefreshOn() && !onPick && <span className="mhrc-beatlv"><small>ビートLv</small><b>{mon ? level : '—'}</b></span>}
               <span aria-label={`今日の調子 ${mood.label}`} className="shrink-0 text-center"><span className="flex justify-center"><RhythmBuddyMoodFace moodId={mood.id} size={24} /></span><small className="block text-[10px] font-black text-slate-400">{mood.label}</small></span>
             </button>
             {onPick && (calledIds.includes(masu.id)
@@ -1194,7 +1195,8 @@ function RhythmBuddyRankDetail({ entry, onClose, renderBreederIcon = null, songN
     </div>
   );
 }
-function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onClose = null, friendIds = null }) {
+// onGoRoom … 新しい見た目で、だれも載っていない時に出す「マルチの部屋へ」(総点検18位)
+function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onClose = null, friendIds = null, onGoRoom = null }) {
   const [kind, setKind] = React.useState('level');
   const [diffId, setDiffId] = React.useState('MASTER');
   const [state, setState] = React.useState({ status: 'loading', entries: [] });
@@ -1223,7 +1225,8 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
   const friendSet = new Set(Array.isArray(friendIds) ? friendIds : []);
   const shown = (friendOnly ? state.entries.filter((e) => (e.breederId && (friendSet.has(e.breederId) || e.breederId === selfId)) || (!e.breederId && e.userName === selfName)) : state.entries).slice(0, RHYTHM_BUDDY_RANK_SHOW_LIMIT);
   const chip = (on) => `min-h-[36px] shrink-0 rounded-full border px-3 text-[11px] font-black ${on ? 'border-lime-300 bg-lime-500/25 text-lime-100' : 'border-white/10 bg-slate-900 text-slate-400'}`;
-  const medal = (i) => (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1));
+  const rfb = homeRefreshOn(); // 新しい見た目(公開の印が入の時だけ)。順位は円盤石に数字を刻む
+  const medal = (i) => (rfb ? String(i + 1) : i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1));
   return (
     <div data-rhythm-buddy-ranking className="relative flex min-h-0 flex-1 flex-col gap-2 p-3">
       <div className="flex items-center gap-2">
@@ -1234,8 +1237,8 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
         </div>
       </div>
       <div className="flex gap-1.5 overflow-x-auto">
-        <button type="button" data-rhythm-buddy-ranking-tab="level" onClick={() => setKind('level')} className={chip(kind === 'level')}>ビートLv</button>
-        <button type="button" data-rhythm-buddy-ranking-tab="score" onClick={() => setKind('score')} className={chip(kind === 'score')}>最高スコア</button>
+        <button type="button" data-rhythm-buddy-ranking-tab="level" data-rbt-on={rfb && kind === 'level' ? '1' : undefined} onClick={() => setKind('level')} className={chip(kind === 'level')}>ビートLv</button>
+        <button type="button" data-rhythm-buddy-ranking-tab="score" data-rbt-on={rfb && kind === 'score' ? '1' : undefined} onClick={() => setKind('score')} className={chip(kind === 'score')}>最高スコア</button>
       </div>
       {Array.isArray(friendIds) && friendIds.length > 0 && (
         <div className="flex gap-1.5">
@@ -1244,19 +1247,23 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
       )}
       {kind === 'score' && (
         <div data-rhythm-buddy-ranking-diffs className="flex gap-1.5 overflow-x-auto">
-          {rhythmBuddyShownDiffIds().map((id) => <button key={id} type="button" onClick={() => setDiffId(id)} className={chip(diffId === id)}>{rhythmBuddyDiffShort[id]}</button>)}
+          {rhythmBuddyShownDiffIds().map((id) => <button key={id} type="button" data-rbt-diff={rfb ? id : undefined} data-rbt-on={rfb && diffId === id ? '1' : undefined} onClick={() => setDiffId(id)} className={chip(diffId === id)}>{rhythmBuddyDiffShort[id]}</button>)}
         </div>
       )}
       <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto">
         {state.status === 'loading' && <p className="py-8 text-center text-sm font-bold text-slate-400">読み込み中…</p>}
-        {state.status === 'missing' && <p data-rhythm-buddy-ranking-missing className="py-8 text-center text-sm font-bold text-amber-200">マスモンランキングは準備中です</p>}
-        {state.status === 'error' && (
+        {state.status === 'missing' && (rfb ? <RefreshBeatEmpty data-rhythm-buddy-ranking-missing mon="golem" dim title="マスモンランキングは準備中です" note="もうしばらくお待ちください"/> : <p data-rhythm-buddy-ranking-missing className="py-8 text-center text-sm font-bold text-amber-200">マスモンランキングは準備中です</p>)}
+        {state.status === 'error' && rfb && <RefreshBeatEmpty mon="suezo" dim title="読み込めませんでした" note="電波の良い場所でお試しください" act="もう1度読み込む" onAct={() => { rhythmBuddyRankCache.delete(cacheKey); setRetry((n) => n + 1); }}/>}
+        {state.status === 'error' && !rfb && (
           <div className="py-8 text-center">
             <p className="text-sm font-bold text-amber-200">ランキングを読み込めませんでした</p>
             <button type="button" onClick={() => { rhythmBuddyRankCache.delete(cacheKey); setRetry((n) => n + 1); }} className="mt-2 min-h-[44px] rounded-xl bg-slate-800 px-4 text-sm font-black">もう1度読み込む</button>
           </div>
         )}
-        {state.status === 'ready' && shown.length === 0 && <p className="py-8 text-center text-sm font-bold text-slate-400">{helpWrap(friendOnly ? 'フレンドのマスモンは、まだ載っていません' : 'まだ記録がありません。マルチの部屋でマスモンを呼んで、育ててみましょう')}</p>}
+        {state.status === 'ready' && shown.length === 0 && rfb && (friendOnly
+          ? <RefreshBeatEmpty data-rhythm-buddy-ranking-empty mon="ham" title="フレンドのマスモンは、まだ載っていません" act="全員の順位を見る" onAct={() => setFriendOnly(false)}/>
+          : <RefreshBeatEmpty data-rhythm-buddy-ranking-empty mon="ham" title="まだ記録がありません" note="マルチの部屋でマスモンを呼んで、育ててみましょう" act="マルチの部屋へ" onAct={onGoRoom}/>)}
+        {state.status === 'ready' && shown.length === 0 && !rfb && <p className="py-8 text-center text-sm font-bold text-slate-400">{helpWrap(friendOnly ? 'フレンドのマスモンは、まだ載っていません' : 'まだ記録がありません。マルチの部屋でマスモンを呼んで、育ててみましょう')}</p>}
         {state.status === 'ready' && shown.map((e, i) => {
           const base = ALL_PLAYER_MONSTERS[e.monsterId];
           const mine = (selfId && e.breederId === selfId) || (!e.breederId && !!selfName && e.userName === selfName);
@@ -1266,19 +1273,19 @@ function RhythmBuddyRankingBoard({ renderBreederIcon = null, selfName = '', onCl
             <article key={`${e.breederId || e.userName}-${e.individualId}`} data-rhythm-buddy-ranking-row={i + 1} data-mine={mine ? '1' : undefined}
               role="button" tabIndex={0} aria-label={`${e.monName}の詳しい画面を開く`} onClick={() => setDetail(e)}
               onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setDetail(e); } }}
-              className={`grid cursor-pointer grid-cols-[28px_32px_44px_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-2 active:scale-[.99] ${mine ? 'border-lime-300/70 bg-lime-500/10' : i === 0 ? 'border-amber-500/50 bg-amber-500/10' : 'border-white/5 bg-slate-900'}`}>
-              <b className="text-center text-sm font-black text-slate-200">{medal(i)}</b>
+              className={`grid cursor-pointer grid-cols-[28px_32px_44px_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border p-2 active:scale-[.99] ${mine ? 'border-lime-300/70 bg-lime-500/10' : i === 0 ? 'border-amber-500/50 bg-amber-500/10' : 'border-white/5 bg-slate-900'}${rfb ? ' rbt-line rbt-buddy' : ''}`} data-rbt-mine={rfb && mine ? '1' : undefined} data-rbt-kind={rfb ? kind : undefined}>
+              <b className={`text-center text-sm font-black text-slate-200${rfb ? ' rbt-no' : ''}`}>{medal(i)}</b>
               {renderBreederIcon ? renderBreederIcon({ userName: e.userName, icon: e.icon, profileFrame: e.profileFrame, breederId: e.breederId }) : <span aria-hidden="true" className="text-lg">👤</span>}
               <span className="relative block h-11 w-11 overflow-hidden rounded-lg bg-slate-800">
                 <DyedMonsterImage artRoom={1} baseId={e.monsterId} src={masuDisplayImageUrl(base)} alt="" masuColors={e.colors} draggable={false} className="h-full w-full object-contain" />
               </span>
               <span className="min-w-0 leading-tight">
-                <b className="block truncate text-[13px] font-black text-white">{e.monName}</b>
-                <small className="block truncate text-[10px] font-bold text-slate-400">{e.userName}{mine ? '(あなた)' : ''}</small>
+                <b className="block truncate text-[13px] font-black text-white">{rfb ? <RbtFit>{e.monName}</RbtFit> : e.monName}</b>
+                <small className="block truncate text-[10px] font-bold text-slate-400">{rfb ? <RbtFit>{`${e.userName}${mine ? '(あなた)' : ''}`}</RbtFit> : <>{e.userName}{mine ? '(あなた)' : ''}</>}</small>
                 {sub && <small className="block truncate text-[10px] font-bold text-slate-500">{sub}</small>}
               </span>
               <b className="text-right text-base font-black leading-tight text-lime-200">
-                {kind === 'score' ? <>{score.toLocaleString()}<small className="block text-[9px] font-bold text-slate-400">点</small></> : <>Lv.{e.beatLevel}<small className="block text-[9px] font-bold text-slate-400">{e.beatExp.toLocaleString()}EXP</small></>}
+                {kind === 'score' ? <>{rfb ? <span>{score.toLocaleString()}</span> : score.toLocaleString()}<small className="block text-[9px] font-bold text-slate-400">点</small></> : <>{rfb ? <span>Lv.{e.beatLevel}</span> : <>Lv.{e.beatLevel}</>}<small className="block text-[9px] font-bold text-slate-400">{e.beatExp.toLocaleString()}EXP</small></>}
               </b>
             </article>
           );

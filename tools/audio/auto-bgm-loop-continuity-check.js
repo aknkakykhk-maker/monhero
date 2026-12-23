@@ -12,6 +12,6 @@ check(f+': 下部BGMボタン',s.includes('data-auto-bgm-button'));
 check(f+': AUTO∞次周の中間フェーズでBGM継続',s.includes("if (allowKeep && autoRepeatRef.current && !wavesDone) return '__keep_battle_bgm__';"));
 check(f+': モンビーから戻った直後だけ維持しない',s.includes("key === '__keep_battle_bgm__' && bgmSuspendedByRhythmRef.current"));}
 const help=fs.readFileSync(path.join(ROOT,'monster-hero/data/help.js'),'utf8');const log=fs.readFileSync(path.join(ROOT,'monster-hero/data/changelog.js'),'utf8');
-check('ヘルプに配置変更と次周継続を掲載',help.includes('VIEW／AUTO付近')&&help.includes('曲頭へ戻りません'));
+check('ヘルプに配置変更と次周継続を掲載',help.includes('省エネ「超」のあいだは、画面の下に🎵BGMのボタンが出ます')&&help.includes('曲頭へ戻りません'));
 check('更新履歴に修正を掲載',log.includes('AUTO∞のBGM操作と周回継続を改善しました'));
 if(failed)process.exit(1);console.log('OK: AUTO BGM layout/loop continuity checks passed');
