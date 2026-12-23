@@ -1,0 +1,16 @@
+evans evans HELL 33000 縦 22 10
+alm-yoko almagest HELL 33500 横 22 10
+sheri sheriruth HELL 100000 縦 22 10
+sky-flick deinos_phainein HELL 102333 縦 20 10
+width six_eternel_beat MASTER 50482 縦 20 10
+endflick midnight_studio HELL 88369 縦 20 10
+kai nnrt HELL 74505 回 22 10
+monster kaze_ga_soyogu HARD 20300 縦 10 12
+view lamia HELL 29324 横 22 10 --set {"eclipseView":true}
+classic mf_ichika_mix HELL 125953 縦 20 10 --set {"laneStyle":"CLASSIC"}
+classic2 deinos_phainein HELL 102333 横 20 10 --set {"laneStyle":"CLASSIC"}
+light sheriruth HELL 100000 縦 22 8 --set {"lightweightMode":true}
+min evans HELL 33000 縦 22 8 --set {"effectAmount":"MINIMAL"}
+full sheriruth HELL 100000 縦 22 8 --set {"effectAmount":"NORMAL","stageEffect":"LIVE","roadFx":true,"judgmentFx":true,"noteMotionFx":true,"comboMilestoneFx":true,"noteBloom":true,"climaxFx":true}
+miss evans HELL 33000 縦 22 10
+miss-yoko almagest HELL 33500 横 22 10

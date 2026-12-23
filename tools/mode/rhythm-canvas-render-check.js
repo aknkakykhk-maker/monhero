@@ -153,26 +153,31 @@ const NOTES=[
         const base=draw(true,null,true);
         const same=base.every((v,i)=>v===ground[i]);
         const classicShadow=lower(draw(false,air,true))&&lower(draw(false,slide,true));
-        // 地上の板が空中の判定線を横切る瞬間。線の白一色に置き換わると、板が一瞬消えて見える。
+        // 地上の板が空中の判定線を横切る瞬間。社長の決め(2026-11-24 r1119-165 案J・2026-12-22「先に公開する」)のとおり、地上の板は線の下を通る。
+        // 線の芯は、板の上でも線の色のまま。線の上下には板の色が残る(板ごと消えて見えない)。板の無い所には何も足さない。
+        // (12/22 の朝までは、線を薄くして板の色を半分残す条件だった。それだと板が「線の上」に見える)
+        const front={rim:[[0,'#68eeff',1],[1,'#70dcff',.46]],edge:[[0,'#79faff',.52],[1,'#86e8ff',.5]],lines:[[9,'#03112c'],[5,'#00bfdf'],[2,'#efffff']],
+          mark:{x:.55,y:1.5,fill:'#91ffff',edge:'#021736',px:1.4},chevron:{x:.72,top:1.26,tip:1.93,color:'#bffbff',px:1.35}};
         r.begin(rect,{nowMs:1000,dpr:1,hasSky:true,lightweight:light,effect:light?'MINIMAL':'FULL'});
         const cross=rhythmNoteCanvasGeometry(note,154,note.lane,rect,20,null,travel);
         r.drawNote(note,cross,{});
-        const sample=()=>g.getImageData(0,163,720,2).data;
-        const raw=sample();
-        r.drawSkyCover({line:{x0:5,x1:95,y:41,band:'#00ccdd',bandPx:5,core:'#efffff',corePx:2},dividers:[],edges:[]});
-        const covered=sample();
+        const sample=y=>g.getImageData(0,y,720,1).data;
+        const rows=[158,163,164,169],raw=rows.map(sample);
+        r.drawSkyCover({key:'check',line:{x0:5,x1:95,y:41},front,rim:0,depth:0,marks:[],dividers:[],edges:[]});
+        const covered=rows.map(sample);
         r.end();
-        let visiblePixels=0,changedPixels=0,kept=true;
-        for(let i=0;i<raw.length;i+=4){
-          if(raw[i+3]<250)continue;
-          visiblePixels++;
-          if(covered[i]!==raw[i])changedPixels++;
-          // 元の色が半分近く残る。線が無くなっても、線がすべてを塗り潰しても失敗にする。
-          if(covered[i+3]<248||Math.abs(covered[i]-raw[i])>140)kept=false;
-        }
-        const crossing=visiblePixels>20&&changedPixels>10&&kept;
+        let onLine=0,onPlate=0,lineKept=true,plateKept=true,nothingAdded=true;
+        rows.forEach((y,k)=>{for(let i=0;i<raw[k].length;i+=4){
+          const a=raw[k],b=covered[k];
+          if(!a[i+3]){if(b[i+3])nothingAdded=false;continue;}
+          if(a[i+3]<250)continue;
+          if(y===163||y===164){onLine++;if(Math.abs(b[i]-239)+Math.abs(b[i+1]-255)+Math.abs(b[i+2]-255)>60)lineKept=false;}
+          else{onPlate++;if(b[i+3]<248||Math.abs(b[i]-a[i])+Math.abs(b[i+1]-a[i+1])+Math.abs(b[i+2]-a[i+2])>60)plateKept=false;}
+        }});
+        const crossing=onLine>20&&onPlate>20&&lineKept&&plateKept&&nothingAdded;
+        const crossNote=`線の上 ${onLine}・線の外 ${onPlate}・線の色${lineKept?'のまま':'が変わる'}・板の色${plateKept?'が残る':'が消える'}・板の無い所${nothingAdded?'は空のまま':'に線が出る'}`;
         r.release();
-        return {empty,behind,missed,restore,same,visible:lower(ground),classicShadow,crossing};
+        return {empty,behind,missed,restore,same,visible:lower(ground),classicShadow,crossing,crossNote};
       };
       try{
         const clean=r=>r.empty&&r.behind&&r.missed&&r.restore&&r.same&&r.visible&&!r.classicShadow;
