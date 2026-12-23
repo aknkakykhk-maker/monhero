@@ -64,7 +64,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     for (let i = 0; i < tries; i++) {
       if (await story.count() > 0) return story;
       const bs = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ });
-      for (let k = 0, n = await bs.count(); k < n; k++) { const b = bs.nth(k); if (await b.isVisible().catch(() => false)) { await b.dispatchEvent('click').catch(() => {}); break; } }
+      for (let k = 0, n = await bs.count(); k < n; k++) { const b = bs.nth(k); if (await b.evaluate((el) => !!el.closest('[data-event-story]')).catch(() => true)) continue; /* 待っているお話自身の「スキップ」は押さない(出た直後に飛ばして「流れない」と落ちるため・2026-12-22) */ if (await b.isVisible().catch(() => false)) { await b.dispatchEvent('click').catch(() => {}); break; } }
       await page.waitForTimeout(500);
     }
     return null;

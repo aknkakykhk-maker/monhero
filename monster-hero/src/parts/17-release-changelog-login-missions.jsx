@@ -30,6 +30,9 @@ const BATTLE_FX_RENEW_PUBLIC_RELEASE = true;
 // モンヒロバトルの技の演出の一新を全部の技へ広げる(24-battle-fx-renew.jsx の属性ごとの絵と音・台帳 r1205-056 追記7)。
 //   false のあいだは、一新した5つの技のほかは今までの演出と合成音のまま。2026-12-07 社長が動画を見て「このまま公開」(追記8)→ true
 const BATTLE_FX_RENEW_ALL_PUBLIC_RELEASE = true;
+// モンヒロバトルの技の演出の強化(24-battle-fx-boost-gl.jsx・台帳 r1222-007)。ぽっけの絵の部品を重ねた、炎・雷・フロリエルの変身と技など。
+//   false のあいだは今までの演出のまま(本番は変わらない)。まとまりごとに社長が動画を見て OK を出してから true にする
+const BATTLE_FX_BOOST_PUBLIC_RELEASE = false;
 // モンサクのバトルの演出と音の一新(56-monsuc-btfx.jsx・台帳 r1205-056)。技ごとの当たり・弱めた光・設定に従う揺れ・声援と一撃入魂のカットイン。
 //   2026-12-05 社長が動画(v2)で OK(問い1 A・問い2 B)→ ミハリの確認のあとで true
 const MONSUC_FX_RENEW_PUBLIC_RELEASE = true;
@@ -60,6 +63,8 @@ const XMAS_COSTUME_START_AT = '2026-11-28T10:00:00+09:00';
 const RAID_XMAS_START_AT = '2026-11-28T10:00:00+09:00';
 // クリスマスイベントの終わり(12/31 3:59 まで・4:00 から終了)。RELEASE_FLAGS.xmasEnded が見る。ヘルプのクリスマスの説明は、この時刻から自動で隠す(本文は消さない・台帳 r1206-031 追記1)
 const RAID_XMAS_END_AT = '2026-12-31T04:00:00+09:00';
+// いまクリスマスイベントの期間中か。1.5倍の部品(35-raid-xmas・82-card-event-bonus)はあとから読み込まれるので、ヘルプの一覧を作る時はこちらで決める
+const xmasEventPeriodNow = () => Date.now() >= Date.parse(RAID_XMAS_START_AT) && Date.now() < Date.parse(RAID_XMAS_END_AT);
 // 新曲「Battle #5」の解禁の時刻(2026-11-27 社長の決定・台帳 r1126-064。クリスマスイベントの開幕と同じ)。RELEASE_FLAGS.battle5 が見る。
 // 曲の公開(data/rhythm-mode.js の RHYTHM_SONG_RELEASE_AT)・BGM の一覧(13-bgm の BGM_TRACK_LISTED_FROM)も同じ時刻
 const BATTLE5_RELEASE_AT = '2026-11-28T10:00:00+09:00';
@@ -124,13 +129,15 @@ const QUICK_RUN_ANYWHERE_RELEASE = true;
 //   HOMEの「おしゃべり」・仲良し度の行動 chat のヘルプ表示・更新履歴・お話「話せるようになった日」がこの印で一緒に出る
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
+  // 新しいホームと各入口(2026-12-22 ホーム刷新)。印の本体は 21-home-refresh-nav.jsx の HOME_REFRESH_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに読む)
+  get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
-  // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがあるので、読めなければ偽(try で包む。typeof だけでは止まる)
-  get rhythmDungeon() { try { return typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen(); } catch (_) { return false; } },
+  // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがある(try で包む。typeof だけでは止まる)。その時は前の部品の印 RHYTHM_DUNGEON_NOTICE_RELEASE(10-core)で決める
+  get rhythmDungeon() { try { if (typeof rhythmDungeonOpen === 'function') return rhythmDungeonOpen(); } catch (_) { /* まだ読めない */ } return RHYTHM_DUNGEON_NOTICE_RELEASE; },
   // ビートダンジョンのお話(HOME で流れる5話・ダンジョンの中のひとこと・2026-12-10 r1210-091)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_STORY_PUBLIC_RELEASE(偽のあいだは端末のデバッグの印だけ)
   // ビートダンジョンの違う遊び(分かれ道・呪い・落とし物・装備・店 r1210-102)。12/14 4:00 から時刻で(39-rhythm-dungeon.jsx の rhythmDungeonV2Released)
-  get rhythmDungeonV2() { try { return typeof rhythmDungeonV2On === 'function' && rhythmDungeonV2On(); } catch (_) { return false; } },
-  get rhythmDungeonStory() { try { return typeof rhythmDungeonStoryOpen === 'function' && rhythmDungeonStoryOpen(); } catch (_) { return false; } },
+  get rhythmDungeonV2() { try { if (typeof rhythmDungeonV2On === 'function') return rhythmDungeonV2On(); } catch (_) { /* まだ読めない */ } return RHYTHM_DUNGEON_NOTICE_RELEASE; },
+  get rhythmDungeonStory() { try { if (typeof rhythmDungeonStoryOpen === 'function') return rhythmDungeonStoryOpen(); } catch (_) { /* まだ読めない */ } return RHYTHM_DUNGEON_NOTICE_RELEASE; },
   // ビートクエスト第1章のお話(2026-12-12 r1212-002)。ビートクエスト本体の印(80-screen-rhythm-quest.jsx の beatQuestOpen・公開の印か見る印)と同じ時に出る
   get beatQuestStory() { try { return typeof beatQuestOpen === 'function' && beatQuestOpen(); } catch (_) { return false; } },
   // ビートクエスト体験版のヘルプの節(2026-12-15・告知は印なしで先に出す)。お知らせの印(10-core の BEAT_QUEST_TRIAL_NOTICE_RELEASE)と
@@ -239,6 +246,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンヒロサクセス 第1話のお話(monsuc_beta_ep1・2026-11-14 社長「β版公開の前に1話」)。monheroSuccess とは切り離した予告のお話。
   //   真のあいだ、公開のあとの最初の HOME で1回だけ流し、回想にも出す(β版の公開のあとも回想に残す)
   monsucStoryEp1: true, // 2026-11-14 社長 OK(窓口経由)
+  // モンサクの効果音を録音の新しい音にする(data/success-sounds.js の SUCCESS_SFX_FILE・2026-12-22 社長「この音で入れる」)。大型アップデートと一緒に出すので、monsucBeta4 が入なら入
+  monsucNewSe: false,
   // モンヒロサクセス β3(助手をみゅあ・あつ・ききから選べる・助手ごとの特別な力など)。
   //   真のあいだ、みんなの新しい育成が β3 の中身で始まり、β3 のランキング(monsuc_rank_*_beta3)へ送る(56-monsuc-beta.jsx の msxBeta3Rel)。
   //   ヘルプの「助手ごとの特別な力」(success-aid-skills)と β3 公開のお知らせもこの印で出る。公開の前に始めた途中の育成は最後まで今までどおり。
@@ -253,6 +262,16 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // モンサクの編成の子のお話(その1〜その3)を、その子の血統ごとのお話と効果にする(r1209-001 ①・社長「これで作る」)。
   //   偽のあいだは今までの共通のお話。デバッグ設定の入口から開いたときは偽でも試せる(56-monhero-success-store.jsx の linEv)
   monsucLineageEvents: true, // 2026-12-09 社長「これで作る」→ 公開(r1209-001 ①・ミハリの確認のあと)
+  // モンサクの描画の質(56-monsuc-polish.jsx・2026-12-22)。並びはそのままで、炎・光・影・枠と、横・背の低い縦の切れを直す。真にするのは社長の OK のあと
+  monsucTrainPolish: false,
+  // モンサクの1ターンの送りを軽くする(56-monsuc-flow.jsx・2026-12-22)。真にするのは社長の OK のあと
+  monsucBeta4: false, // モンサクの大型アップデート(新しい見た目・ライバルとお願い・β4・新しい助手)をまとめて入れる印。下の monsuc* は、これが入なら入。
+  // 真にすると monsucRivalOne・monsucWish が偽でもライバルとお願い(保存・能力ポイント)が入るので、真にする PR もマージの前にミハリの確認が要る
+  monsucTurnFlow: false,
+  monsucKit: false, // 立体から描き出した素材(メイン画面の見本・56-monsuc-kit.jsx)。'a' | 'b'
+  // モンサクの「この育成のライバル」を1人に決める・「助手からのお願い」(56-monsuc-rivalwish.jsx・2026-12-22 社長の決め)。真にすると、そのあと始めた育成から効く。ランキングに関わるので、真にする前にミハリの確認が要る
+  monsucRivalOne: false,
+  monsucWish: false,
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
   //   偽のあいだは、デバッグ端末だけが呼べる(83-card-battle-talk-ai.jsx の cardTalkOpen)。オプションの入/切もデバッグ端末だけに出る
   cardAssistantTalk: true, // 2026-10-26 社長「公開する」
@@ -269,7 +288,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   tacticsExSkills: (TACTICS_MODE_PUBLIC_RELEASE || TACTICS_BETA_PRO_RELEASE) && TACTICS_EX_SKILLS_RELEASE, rhythmMode:RHYTHM_MODE_PUBLIC_RELEASE, get rhythmGrandOpen() { try { return RHYTHM_GRAND_OPEN_RELEASE === true && Date.now() >= Date.parse(RHYTHM_GRAND_OPEN_START_AT); } catch (e) { return false; } },
   // クリスマスイベントのモンヒロビート5倍(data/rhythm-event.js の xmas_2026・台帳 r1119-172 追記・追跡 r1125-044)の期間だけ真。
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
-  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { return typeof xmasBattleBonusRateAt === 'function' && xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { return false; } }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { return typeof cardEventBonusOn === 'function' && cardEventBonusOn() === true; } catch (e) { return false; } }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
+  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { if (typeof xmasBattleBonusRateAt === 'function') return xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { if (typeof cardEventBonusOn === 'function') return cardEventBonusOn() === true; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
 // releaseFlag = そのフラグが立つまで出さない。unreleasedFlag = そのフラグが立ったら出さない。
 // 逆向きの名札が要るのは「準備中です」の案内で、公開したあとも残っていると
 // 遊べているのに準備中の項目が並ぶ(ヘルプのモンヒロビートで実際にそうなっていた・2026-09-06)。

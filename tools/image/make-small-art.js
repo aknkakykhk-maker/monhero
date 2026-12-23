@@ -22,8 +22,16 @@ const CHECK = process.argv.includes('--check');
 
 // src … 元の絵(monster-hero/ から) / max … 長い辺の上限(px) / where … 使う所
 const LIST = [
+  // モンサクの編成の列・吹き出しの助手の顔(28〜34px で出す)
+  ...fs.readdirSync(path.join(__dirname, '..', '..', 'monster-hero', 'images', 'assistant', 'face')).filter((f) => /\.png$/i.test(f)).sort()
+    .map((f) => ({ src: `images/assistant/face/${f}`, max: 120, where: 'モンサクの編成の列・吹き出しの助手の顔(28〜34px)' })),
+  // モンサクの入口の部屋に立つみゅあ(高さ 170px ほどで出す)
+  { src: 'images/assistant/fullbody-view/mua__happy.webp', max: 640, where: 'モンサクの入口の部屋に立つみゅあ(高さ 170px ほど)' },
   { src: 'images/enemies/santa-black.png', max: 480, where: 'HOME のレイドボスの札(約 90×120 で出す)' },
   { src: 'images/enemies/santa-red.png', max: 480, where: 'HOME のレイドボスの札(倒したあと)' },
+  // 56px の枠 × 画素3倍 = 168px
+  ...['kawazumo', 'metalner', 'inari', 'koinobori', 'delpiero', 'dokudoku', 'lamia', 'nyarlathotep', 'splatter']
+    .map((n) => ({ src: `images/enemies/${n}.png`, max: 168, where: '全WAVE詳細の敵の一覧(56px で出す)と、戦闘中の小さい顔(14〜16px)' })),
   ...['monhero_plaza', 'monhero_plaza_evening', 'monhero_night', 'forest_morning', 'forest_deep', 'forest_evening', 'forest_night']
     .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: '助手ライフの家の部屋の窓(約 17×28 で出す)' })),
   ...['market-scene', 'temple-scene', 'management-scene', 'temple-altar']

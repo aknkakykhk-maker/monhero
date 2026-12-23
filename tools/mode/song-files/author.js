@@ -43,6 +43,13 @@ function collect(id, source, songs) {
   return format(id,next,parts);
 }
 
+// 判定(スライドの間隔)と相棒の上手さは、表示の Lv. とは別の控え judgeLevels で動く。無ければいまの Lv. を控えにする。
+// 公開したあとは変えない(点が変わる)。公開前に譜面を作り直して Lv. が変わったら、曲ファイルの judgeLevels を消してから collect し直す
+function withJudgeLevels(id,text) {
+  const songs=readSongs({[id+'.js']:text}), meta=songs.additions.get(id);
+  return meta.judgeLevels ? text : format(id,{...meta,judgeLevels:{...meta.levels}},songs.parts);
+}
+
 function main([op,id,metadata]) {
   if (!/^[a-z0-9_]+$/.test(id||'') || id in Object.prototype) throw Error('曲IDを指定してください');
   const file=path.join(game,'rhythm-charts',id+'.js');
@@ -55,11 +62,11 @@ function main([op,id,metadata]) {
     const songs=readSongs(), meta=songs.additions.get(id);
     if (!meta || read(file)!==format(id,meta,songs.parts)) throw Error('自動で戻せる新曲の形式ではありません '+id);
     const full=read(path.join(game,'data/rhythm-mode.js'));
-    const text=collect(id,full,songs);
+    const text=withJudgeLevels(id,collect(id,full,songs));
     if (text!==read(file)) fs.writeFileSync(file,text);
   } else throw Error('使い方: new <曲ID> <曲情報のJSON> または collect <曲ID>');
   run();
   console.log('曲別の正本と全曲版が一致しました '+id);
 }
-module.exports={format,collect,render};
+module.exports={format,collect,render,withJudgeLevels};
 if (require.main===module) main(process.argv.slice(2));

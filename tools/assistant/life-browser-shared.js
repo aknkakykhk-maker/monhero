@@ -137,7 +137,8 @@ const homeBadgeCounts = (page) => page.evaluate(() => {
     const faces = [...el.querySelectorAll('[data-assistant-life-home-dot-face]')].map(e => e.getAttribute('data-assistant-life-home-dot-face'));
     const ex = el.querySelector('[data-assistant-life-home-dot-extra], [data-assistant-life-home-faces-extra]');
     const extra = ex ? Number(ex.getAttribute('data-assistant-life-home-dot-extra') || ex.getAttribute('data-assistant-life-home-faces-extra')) : 0;
-    const wantFaces = ids.length <= 3 ? ids.length : 2;
+    // 3人までは顔で全員。4人以上は、HOME の入口(絵の外の小さい印・2026-12-22 窓口)では人数だけ「+N」= 全員の数。前の形は顔2つ+残りの数
+    const wantFaces = ids.length <= 3 ? ids.length : faces.length ? 2 : 0;
     out.ids.push(...ids); out.faces += faces.length; out.extras += extra; out.by[f] = { ids, faces, extra };
     if (faces.length !== wantFaces || extra !== ids.length - wantFaces || faces.some(id => !ids.includes(id))) out.bad.push(`${f}: ${ids.length}人 → 顔 ${faces.length}・+${extra}`);
   }

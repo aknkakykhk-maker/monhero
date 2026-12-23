@@ -7,7 +7,7 @@
 ## 最初に打つもの
 
 ```
-node tools/ctx.js decisions battle     社長の決めごと(進め方 + この部に関わる行だけ)
+node tools/ctx.js decisions battle     いま効いている進め方の決めと、この部に関わる行
 node tools/ctx.js brief               いまの状態
 ```
 
@@ -32,6 +32,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/79-screen-raid-jack.jsx`
 - `monster-hero/src/parts/79-screen-xmas-event.jsx`
 - `monster-hero/src/parts/79-xmas-special.jsx`
+- `monster-hero/src/parts/79-casebook.jsx`
 - `monster-hero/src/parts/79-screen-xmas-novel.jsx`(開かない)
 - `monster-hero/src/parts/79-xmas-novel-engine.jsx`
 - `monster-hero/src/parts/79-xmas-novel-script.jsx`(開かない)
@@ -83,4 +84,4 @@ node tools/ctx.js brief               いまの状態
 - [`docs/progress/battle-board.md`](../../docs/progress/battle-board.md)
 - [`docs/progress/battle-backlog.md`](../../docs/progress/battle-backlog.md)
 
-会話が長くなったら: `node tools/ctx.js handoff battle --write`(引き継ぎメモ → 新しい会話。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))
+会話が長くなったら: `node tools/ctx.js handoff battle --write`(引き継ぎメモ → 窓口へ。[`SESSION_HANDOFF.md`](../rules/SESSION_HANDOFF.md))

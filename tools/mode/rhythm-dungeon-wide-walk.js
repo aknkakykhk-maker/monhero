@@ -72,7 +72,8 @@ const openDungeon = async (page, url, rotate) => {
 };
 
 // 画面を順に開く。visit(name) の name は写真の名前にもなる(番号の順に並ぶ)
-const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
+// part … 'dungeon'(ダンジョンと装備)/ 'endless'(無限回廊)。渡さなければ両方
+const walk = async (page, { url, rotate = false, visit, log = () => {}, part = '' }) => {
   const at = async (id, name) => {
     if (!(await screenIs(page, id))) { log(`画面 ${id} が開けなかった(${name})`); return false; }
     if (rotate) await turnWide(page);
@@ -82,6 +83,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   };
   const go = () => openDungeon(page, url, rotate);
 
+  if (part !== 'endless') {
   // ── ダンジョン ──
   await go();
   await click(page, '[data-rhythm-dungeon-course="middle"]');
@@ -139,13 +141,15 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   // 帰還(結果)
   await setRun(page, { next: null });
   await go();
-  await click(page, '[data-rhythm-dungeon-retreat]');
+  await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   await at('result', '10-result');
 
   // ── 装備(違う遊び) ──
   await go();
   if (await click(page, '[data-rhythm-dungeon-gear-open]')) await at('gear', '11-gear');
 
+  }
+  if (part === 'dungeon') return;
   // ── 無限回廊 ──
   await go();
   await click(page, '[data-rhythm-dungeon-course="endless"]');
@@ -158,7 +162,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await at('reveal', '14-endless-reveal');
   await setRun(page, { next: null, picksLeft: 0, offer: [], found: null });
   await go();
-  await click(page, '[data-rhythm-dungeon-retreat]');
+  await click(page, '[data-rhythm-dungeon-retreat]'); await page.getByRole('button', { name: '帰還する', exact: true }).click({ timeout: 8000 }); // 1回確かめる窓(2026-12-22)
   await at('result', '15-endless-result');
 };
 

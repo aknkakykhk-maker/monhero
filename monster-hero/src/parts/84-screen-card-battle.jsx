@@ -248,7 +248,9 @@ const cardKiraOf = (db, no) => { const v = String(((db && cardMonsterOf(db, no))
 const CARD_KIRA_SPARKS = Object.freeze([[-0.08, 0.3, 0], [1.06, 0.16, 1.3], [1.04, 0.72, 2.5], [-0.06, 0.78, 0.7], [0.5, -0.1, 1.9]]); // 体の範囲の外寄り(絵の上に乗らない)
 const CARD_RARE_MOTES = Object.freeze([[-0.12, 0], [0.02, 1.1], [0.5, 0.5], [0.98, 1.7], [1.12, 2.3], [0.62, 2.9], [0.38, 1.5], [1.05, 0.8], [-0.05, 2.6], [0.85, 2]]); // 体の後ろ・左右から舞い上がる
 // 体の範囲 [中心の横, 中心の縦, 左, 上, 右, 下](絵に対する割合)。表に無い絵は、下寄りの真ん中
-const cardKiraBodyOf = (src) => (typeof ART_BODY_CENTERS !== 'undefined' && src ? ART_BODY_CENTERS[String(src).split('?')[0].replace(/^images\//, '')] : null) || [0.5, 0.56, 0.18, 0.12, 0.82, 1];
+// 中心の横は、立ち絵をそろえるのと同じ「体の真ん中」(monsterArtAxisOf)。表に無い絵は測った重心のまま
+const cardKiraBodyOf = (src) => { const v = _cardKiraRangeOf(src); const ax = typeof monsterArtAxisOf === 'function' ? monsterArtAxisOf(src) : null; return ax === null ? v : [ax, ...v.slice(1)]; };
+const _cardKiraRangeOf = (src) => (typeof ART_BODY_CENTERS !== 'undefined' && src ? ART_BODY_CENTERS[String(src).split('?')[0].replace(/^images\//, '')] : null) || [0.5, 0.56, 0.18, 0.12, 0.82, 1];
 // 体を囲む円の大きさ(絵の幅に対する割合)。絵の横÷縦は ART_CONTENT_BOXES の5番目(無ければ正方形)
 const cardKiraBodySize = (src) => {
   const [, , x0, y0, x1, y1] = cardKiraBodyOf(src);
@@ -321,10 +323,14 @@ const cardFieldArtTransform = (src, flip) => {
   const box = typeof cardVsBoxOf === 'function' ? cardVsBoxOf(src) : null;
   if (!box) return null;
   const [x0, y0, x1, y1] = box;
-  const fw = Math.max(0.01, x1 - x0), fh = Math.max(0.01, y1 - y0);
-  const k = Math.min(CARD_FIELD_ART_SPREAD / fw, 1 / fh);
-  if (!(k > 1.02)) return null;
-  const tx = (flip ? 1 : -1) * k * ((x0 + x1) / 2 - 0.5) * 100;
+  // 体の真ん中が絵の真ん中に無い子は、体の真ん中を要素の真ん中へ(15 の monsterArtAxisOf)。幅は体の真ん中から長いほうの2倍で見る(尻尾が枠から出ない)
+  const axis = typeof monsterArtAxisOf === 'function' ? monsterArtAxisOf(src) : null;
+  const mid = axis === null ? (x0 + x1) / 2 : axis;
+  const fw = Math.max(0.01, axis === null ? x1 - x0 : 2 * Math.max(axis - x0, x1 - axis)), fh = Math.max(0.01, y1 - y0);
+  // 縦長の絵は要素も縦長なので、枠の幅に対する上限は 縦÷横 のぶん広い
+  const k = Math.min(CARD_FIELD_ART_SPREAD / (axis === null ? fw : fw * Math.min(1, box[4] || 1)), 1 / fh);
+  if (axis === null && !(k > 1.02)) return null;
+  const tx = (flip ? 1 : -1) * k * (mid - 0.5) * 100;
   const ty = (1 - (0.5 + k * (y1 - 0.5))) * 100;
   return `translate(${tx.toFixed(1)}%, ${ty.toFixed(1)}%) scale(${(flip ? -k : k).toFixed(3)}, ${k.toFixed(3)})`;
 };
@@ -341,7 +347,7 @@ const cardMonStatuses = (st, p, m) => {
   const left = (until) => (until > T ? `あと${until - T + 1}` : '今'); // 札は短く(「次」「あと2」とそろえる)。窓の説明は「このターン」
   const out = [];
   const kindsJa = (ks) => (ks || []).map((k) => (k === 'pow' ? 'ちから' : k === 'int' ? 'かしこさ' : k)).join('・');
-  if (mon.mult && Number.isFinite(mon.mult.turn) && mon.mult.turn >= T) out.push({ key: 'mult', short: `技×${mon.mult.n}`, left: mon.mult.turn > T ? '次' : '今', text: `${mon.mult.turn > T ? '次のターン' : 'このターン'}の${kindsJa(mon.mult.kinds)}技のダメージが${mon.mult.n}倍`, tone: 'up', pill: true });
+  [['multNow', mon.multNow], ['mult', mon.mult]].forEach(([key, m]) => { if (m && Number.isFinite(m.turn) && m.turn >= T) out.push({ key, short: `技×${m.n}`, left: m.turn > T ? '次' : '今', text: `${m.turn > T ? '次のターン' : 'このターン'}の${kindsJa(m.kinds)}技のダメージが${m.n}倍`, tone: 'up', pill: true }); });
   if (mon.charge) out.push({ key: 'charge', short: `ため×${mon.charge.n}`, left: '', text: `次の${kindsJa(mon.charge.kinds)}技のダメージが${mon.charge.n}倍(ダメージを受けると消える)`, tone: 'up', pill: true });
   if (Number.isFinite(mon.safeUntil) && mon.safeUntil >= T) out.push({ key: 'safe', short: '無敵', left: left(mon.safeUntil), text: 'ダメージを受けない', tone: 'guard', pill: true });
   if (Number.isFinite(mon.noGuardUntil) && mon.noGuardUntil >= T) out.push({ key: 'noGuard', short: '守れない', left: left(mon.noGuardUntil), text: '回避・防御のカードを出せない', tone: 'down', pill: true });
@@ -403,6 +409,7 @@ const cardGuardShort = (c) => {
   if (e.some((x) => x.t === 'endure')) return '根性';
   return c.name;
 };
+const CARD_GUTS_TAP_GUARD_MS = 400; // 「攻撃終わり」をさわってから、この間は「ターン終了」を受け付けない
 // 守りの番の「受けるダメージ 前 → 後」と「◯◯(防御 −3)を使った」(対戦・観戦・マルチで同じ部品。pv は 82 の cardGuardPreview)
 //   tight … まんなかが狭いとき(320×568 の守りの番・stageFit が上がったとき)は1行にまとめる(2行だと記録の下が切れた)
 const CardGuardPreview = ({ db, pv, compact = false, tight = false }) => {
@@ -966,7 +973,10 @@ const CardTurnLogSheet = ({ st, meName, foeName, onClose, tac = [] }) => {
 // 「！w」「？♡」のような記号のかたまりは、手前の2字といっしょに包む(負けの結果で「！w」だけが次の行に落ちた。最後の見回り)。
 //   あとに続く「。」「、」も入れる(「なんくるないさ〜。」で「。」だけが次の行の頭に来た。2026-10-30)
 const CARD_KEEP_WORDS = /(「[^「」\s]{1,8}」|ひととおり[だ。]*|[^\s、。「」『』（）()]{2,3}[！？!?…‥〜～♡♪]+[wｗ笑]*[。、]*|[^\s、。「」『』（）()]{2}[wｗ]+(?![A-Za-zＡ-Ｚａ-ｚ]))/;
-const cardJaWrap = (text) => String(text ?? '').split(CARD_KEEP_WORDS).map((t, i) => (i % 2 === 1
+// 折れ目の無いかたまりが吹き出し(320で112px・8字ぶん)より長いと、「。」だけが次の行の頭に来る。折ってよい場所を言葉ごとに足す
+//   (ドラの「いい／勝負だったよ。」「取り柄／ないからな。」。見た目は変わらず、折れる位置だけが決まる)
+const CARD_BREAK_HINTS = /いい(?=勝負だった)|取り柄(?=ないから)/g;
+const cardJaWrap = (text) => String(text ?? '').replace(CARD_BREAK_HINTS, '$&\u200B').split(CARD_KEEP_WORDS).map((t, i) => (i % 2 === 1
   ? <span key={i} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>
   : <React.Fragment key={i}>{jaWrap(t)}</React.Fragment>));
 // 場のモンスターの名前。「…」で切らずに収める(320で「メタル…」と切れていた。QA 8)。
@@ -1200,7 +1210,8 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
   const watch = game.watch || null;
   // 大会の試合の見返し(93 の cardReplayFromTour): 2人ともブリーダーなので、上の人はマルチと同じ見せ方。下の人は名前で呼ぶ
   const tourReplay = replay && replay.tour ? replay.tour : null;
-  const pvp = game.pvp || (replay && (replay.kind === 'pvp' || tourReplay) ? replay.foe : null) || (watch ? watch.top : null);
+  // 見返しの相手が助手でないとき(マルチ・大会・みんなのデッキ)は、その人の名前とアイコン(前は助手を探して、いなければみゅあになっていた)
+  const pvp = game.pvp || (replay && (replay.kind === 'pvp' || tourReplay || !ASSISTANTS.some((a) => a.id === game.who)) ? replay.foe : null) || (watch ? watch.top : null);
   const pvpLive = pvp && !replay && !watch;
   // 下の人の呼び名(ふだんは「あなた」。観戦では下の人の名前)
   const meName = watch ? watch.bottom.name : tourReplay ? tourReplay.me.name : 'あなた';
@@ -1466,6 +1477,9 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       const cards = cardsOfAct(st, CARD_ME, act);
       if (cards.length && cardApplyAction(db, st, act)) { showBigCard(cards, 'あなた', bigMs, 'me', () => step(act, null, true)); return true; }
     }
+    // マルチ: もう進んだ場から、同じ手をもう1度打たない(2026-12-22)。端末が止まって戻ると、たまっていた時計が画面の描き直しより先に続けて動き、
+    //   「守らない」を2回送って相手にはねられ、2台とも無効試合になっていた
+    if (!forced && pvpLive && !cardPvpSameSpot(st, stRef.current)) return false;
     const next = forced || cardApplyAction(db, st, act);
     if (!next) return false;
     if (onActLog && !forced && !replay) onActLog(cardDeciderOf(st), act);
@@ -1856,7 +1870,10 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     const tm = o.target ? st.players[o.target.p].mons[o.target.m] : null;
     setConfirm({ kind: 'use', act: o, label: `「${c ? c.name : ''}」を${tm ? `${tm.name}に` : ''}使いますか？` });
   };
+  // 「攻撃終わり」を2回続けてさわったとき、2回目が同じ場所の「ガッツにしないでターン終了」に当たって、ガッツを置けずに終わっていた(2026-12-22 総点検167番)
+  const gutsAtRef = useRef(0);
   const askEnd = (act) => {
+    if (!(act.hand && act.hand.length) && Date.now() - gutsAtRef.current < CARD_GUTS_TAP_GUARD_MS) return; // 札を選んでいれば押し間違いではない
     if (!confirmOn('confirmEnd')) { step(act); return; }
     setConfirm({ kind: 'end', act, label: act.hand && act.hand.length ? `${act.hand.length}枚をガッツにして、ターンを終わりますか？` : 'ガッツにしないで、ターンを終わりますか？' });
   };
@@ -2235,7 +2252,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
       return { hand: sel ? [] : hand.filter((i) => attackOpts.some((o) => o.hand.includes(i))), button: null };
     }
     if (mode === 'guts') {
-      if (tutStage.id === 'guts') return { hand: picks.length >= 2 ? [] : hand, button: picks.length ? 'turn' : null };
+      if (tutStage.id === 'guts') return { hand: picks.length >= CARD_TUTORIAL_GUTS_MIN ? [] : hand, button: picks.length >= CARD_TUTORIAL_GUTS_MIN ? 'turn' : null };
       return { hand: [], button: 'turn' };
     }
     if (mode === 'guard') return st.pending && st.pending.evaded ? { hand: [], button: 'pass' } : { hand: hand.filter((i) => guardOpts.some((o) => o.hand === i)), button: null };
@@ -2273,7 +2290,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
     if (mode === 'pray') return <div className="flex-1 text-center text-[13px] font-bold text-amber-200">{prayUse ? 'おいのりを使うか選んでください' : '相手が全体カードを出しました'}</div>;
     if (mode === 'choose') return <div className="flex-1 text-center text-[13px] font-bold text-amber-200">カードを1枚選んでください</div>;
     if (mode === 'discard') return <button type="button" disabled={picks.length !== st.pendingDiscard.n} className={`${btn} mh-button-danger`} onClick={() => step({ type: 'discard', hand: picks })}><CardFitLabel>{`${st.pendingDiscard.n}枚選んで捨てる`}</CardFitLabel></button>;
-    if (mode === 'guard') return <button type="button" disabled={tutOff('pass')} className={`${btn} border border-white/20 bg-slate-800${tutBtn('pass')}`} onClick={() => step({ type: 'pass' })}><CardFitLabel>{tutorial && st.pending && st.pending.evaded ? 'これで守る' : guardUsed ? (guardPv.after !== null ? `これで受ける(${guardPv.after}ダメージ)` : 'これで受ける') : guardPv && guardPv.before !== null && !tutorial ? <span data-card-pass-dmg className="block leading-tight">守らない<span className="block text-[11px] font-bold text-rose-200">{`${guardPv.before}ダメージを受ける`}</span></span> : '守らない'}</CardFitLabel></button>;
+    if (mode === 'guard') return <button type="button" disabled={tutOff('pass')} className={`${btn} border border-white/20 bg-slate-800${tutBtn('pass')}`} onClick={() => step({ type: 'pass' })}><CardFitLabel>{tutorial && st.pending && st.pending.evaded ? 'これで守る' : guardUsed ? (guardPv.after !== null ? `これで受ける(${guardPv.after}ダメージ)` : 'これで受ける') : guardPv && guardPv.before !== null && !tutorial ? <span data-card-pass-dmg className="block leading-tight">守らない<span className="block text-[11px] font-bold text-rose-200">{guardPv.by !== null && guardPv.by !== undefined && pd && pd.targets[pd.ti] ? `${st.players[pd.targets[pd.ti].p].mons[guardPv.by].name}が${guardPv.before}ダメージを受ける` : `${guardPv.before}ダメージを受ける`}</span></span> : '守らない'}</CardFitLabel></button>;
     // ガッツの段から攻撃に戻る(出せるときだけ。灼熱の地でダメージが出た番などは cardCanBackToAttack が false。社長の答え 2026-10-27)
     //   練習試合(手順どおりに進める)と見返しでは出さない
     if (mode === 'guts') return (<>
@@ -2298,7 +2315,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
         : useBtn ? <button type="button" className={`${btn} mh-button-primary`} onClick={() => askUse(finalOpts[0])}><CardFitLabel>{useLabel}</CardFitLabel></button>
         // まだ出せる形になっていない(候補を足す前)は、押せない「使う」を見せる(見本1。そろったら押せるようになる)
         : setPending ? <button type="button" data-card-use-wait disabled className={`${btn} mh-button-primary`}><CardFitLabel>使う</CardFitLabel></button> : null}
-      <button type="button" disabled={tutOff('end')} className={`${btn} border border-violet-300/60 bg-violet-900${tutBtn('end')}`} onClick={() => step({ type: 'endAttacks' })}><CardFitLabel>攻撃終わり → ガッツへ</CardFitLabel></button>
+      <button type="button" disabled={tutOff('end')} className={`${btn} border border-violet-300/60 bg-violet-900${tutBtn('end')}`} onClick={() => { gutsAtRef.current = Date.now(); step({ type: 'endAttacks' }); }}><CardFitLabel>攻撃終わり → ガッツへ</CardFitLabel></button>
     </>);
   })();
   // 黄色の案内は1行に収まる短い文に(長くて2行になり、手札を押し下げていた。2026-10-26 改良の案 E・カゲあつくん 8)。運ぶ操作の話はヘルプへ
@@ -2363,7 +2380,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
           return (
             <span data-card-head-turn data-card-head-turn-me={headMe ? '1' : undefined} data-card-pvp-clock={pvpLive && !sig ? (pvpClock.mine ? 'mine' : 'foe') : undefined} data-card-pvp-signal={sig ? '' : undefined}
               className={`mx-auto min-w-0 max-w-[440px] flex-1 truncate whitespace-nowrap rounded-full px-2 py-1 text-center ${sig ? 'text-[11px]' : tiny ? 'text-[12px]' : 'text-[13px]'} font-black leading-tight tabular-nums ${tone}`}>
-              {sig ? (pvpClock.offline ? '電波が途切れています。つなぎ直しています…' : `相手の電波が途切れています(あと${pvpClock.foeQuietSec}秒)`) : <>
+              {sig ? (pvpClock.offline ? '電波切れ・つなぎ直し中' : `相手が電波切れ(あと${pvpClock.foeQuietSec}秒)`) : <>
                 {!(headSt.phase === 'setup' && replay) && !(pvpLive && (tiny || headSt.active !== cardDeciderOf(headSt))) && <span className="mr-1 text-[11px] font-bold opacity-75">ターン{Math.max(1, headSt.turn)}</span>}
                 {autoGame && autoOn && !wide && <span aria-label="オートで戦っています" className="mr-0.5">🤖</span>}
                 {turnTxt}
@@ -2392,7 +2409,7 @@ const CardBattleBoard = ({ db, game, onFinish, onProgress = null, quickRun = nul
         {raid ? <span data-card-raid-foe aria-hidden="true" className={`block ${tiny ? 'h-[34px] w-[34px]' : 'h-[42px] w-[42px]'} shrink-0 overflow-hidden rounded-xl border-2 border-red-500 bg-slate-950`}><CardRaidBossFace className="h-full w-full"/></span>
           : (pvp || share) ? <span data-card-pvp-foe className={`block ${tiny ? 'h-[34px] w-[34px]' : 'h-[42px] w-[42px]'} shrink-0`}><CardPvpAvatar icon={(pvp || share).icon} frame={(pvp || share).frame} className="h-full w-full"/></span>
           : <img src={assistantFaceImage(who, face)} alt={who.name} className={`${tiny ? 'h-[34px] w-[34px]' : 'h-[42px] w-[42px]'} rounded-xl border-2 bg-black object-cover object-top`} style={{ borderColor: who.accent }}/>}
-        <div className={`min-w-0 text-[13px] font-black leading-tight ${pvp ? 'max-w-[34%] truncate whitespace-nowrap' : 'shrink-0 whitespace-nowrap'}`}>{who.name}<small className="block text-[10px] font-bold text-rose-200">{pvp ? 'マルチ対戦' : raid ? 'レイドバトル' : cardBattleLevelLabel(game.level, game.share) || 'フリー対戦'}</small></div>
+        <div className={`min-w-0 text-[13px] font-black leading-tight ${pvp ? 'max-w-[34%] truncate whitespace-nowrap' : 'shrink-0 whitespace-nowrap'}`}>{who.name}<small className="block text-[10px] font-bold text-rose-200">{replay && replay.kind !== 'pvp' && !tourReplay && pvp ? '登録デッキ' : pvp ? 'マルチ対戦' : raid ? 'レイドバトル' : cardBattleLevelLabel(game.level, game.share) || 'フリー対戦'}</small></div>
         <div className="ml-auto">{strip(CARD_CPU)}</div>
       </div>
       {/* リプレイでは相手の手札も表で見せる(終わったあとなので。2026-10-27 社長)。押すと詳しい画面 */}
@@ -3287,7 +3304,35 @@ const CardAutoTicketSheet = ({ info, tickets, busy = false, onUse, onClose }) =>
     </ModalFrame>
   );
 };
-const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', seenStoryIds = [], debug = false, cupItems = null, onBgm, onQuickLoops, onOpenMarket, topAssistant = null, rank = null, bgmPreview = null, quickRun = null, quickAutoReady = false, onSettings = null, sessionTickets = null, onUseSessionTicket = null, onRefundSessionTicket = null, raidChallenge = null }) => {
+// 広場の刷新から入ったときだけ使うカード卓の見せ方。公式カード裏をそのまま利用する。
+const CARD_REFRESH_ENTRY_CSS = `
+[data-card-refresh]{background:#17312b;color:#f3e8c9}
+[data-card-refresh] header{background:#142923}
+.mh-cr-table{position:relative;isolation:isolate;flex:none;min-height:160px;height:clamp(168px,33dvh,330px);overflow:hidden;margin:0;background:#254338 url('images/home-refresh/scenes/card.webp') 55% 56%/cover no-repeat;border-bottom:1px solid #a28c55}
+.mh-cr-table::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:32%;background:linear-gradient(transparent,#142923cf)}
+.mh-cr-table figcaption{position:absolute;z-index:3;left:12px;top:12px;padding:4px 8px;background:#19362c;color:#f3e8c9;border:1px solid #a28c55;border-radius:8px;font-size:11px;font-weight:800}
+.mh-cr-backs{position:absolute;z-index:2;left:5%;bottom:12%;height:64%;width:39%;display:flex;align-items:flex-end}
+.mh-cr-backs img{display:block;position:absolute;left:12%;bottom:0;width:auto;height:100%;max-width:85%;aspect-ratio:5 / 7;object-fit:contain;transform:rotate(8deg);border-radius:4.5%/3%;box-shadow:0 1px 1px #0c171460,1px 2px 3px #0c17143d}
+.mh-cr-backs img:last-child{left:0;transform:rotate(-5deg)}
+.mh-cr-person{position:absolute;z-index:1;right:6%;width:40%;top:8%;bottom:6%;isolation:isolate}
+.mh-cr-person::before{position:absolute;z-index:-1;content:"";bottom:-2px;left:22%;right:22%;height:9px;background:radial-gradient(ellipse,#0a1515b0,transparent 72%)}
+.mh-cr-person img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 2px 1px #13262179)}
+[data-card-refresh] .mh-cr-main-button,[data-card-refresh] .mh-cr-sub-button{border:1px solid #a59363;border-radius:12px;box-shadow:0 2px #102921}
+[data-card-refresh] .mh-cr-main-button{background:#844b37;color:#fff2d0}
+[data-card-refresh] .mh-cr-sub-button{background:#28463a;color:#f3e8c9}
+[data-card-refresh] .mh-cr-main-button:active,[data-card-refresh] .mh-cr-sub-button:active{transform:translateY(1px);box-shadow:none}
+@media(orientation:landscape){.mh-cr-table{width:44%;height:auto;min-height:0;flex:0 0 44%;align-self:stretch}.mh-cr-backs{max-height:155px}}
+`;
+const CardRefreshTable = ({ showArt }) => {
+  const person = ASSISTANT_ENTRY_ART.sorashido;
+  return <figure className="mh-cr-table" data-card-refresh-table aria-label="カード対戦卓">
+    <figcaption>カード対戦卓</figcaption>
+    <span className="mh-cr-backs" aria-hidden="true"><img src={CARD_BACK_IMG('l')} alt="" width="480" height="672" draggable={false}/><img src={CARD_BACK_IMG('l')} alt="" width="480" height="672" draggable={false}/></span>
+    {showArt && <div className="mh-cr-person"><img data-card-refresh-assistant src={person} alt="普段着のソラシド" draggable={false}/></div>}
+  </figure>;
+};
+
+const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = null, exitLabel = '戻る', seenStoryIds = [], debug = false, cupItems = null, onBgm, onQuickLoops, onOpenMarket, topAssistant = null, rank = null, bgmPreview = null, quickRun = null, quickAutoReady = false, onSettings = null, sessionTickets = null, onUseSessionTicket = null, onRefundSessionTicket = null, raidChallenge = null }) => {
   const db = typeof CARD_BATTLE_DATA !== 'undefined' ? CARD_BATTLE_DATA : null;
   const [save, setSave] = useState(null);
   const [view, setView] = useState('top');
@@ -3592,6 +3637,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
   };
   // 途中で閉じた助手との対戦を、投了として数える(印 mh_card_cpu_open_v1。上の CARD_CPU_OPEN_KEY の説明)。
   // force … この画面で対戦を抜けたとき(beat を待たずに数える)。数えたら { reward, loops } を返す
+  const cupLiveMatchRef = useRef(null); // リアルタイム杯の「試合へ」を押した試合(相手が来ないとき、相手の登録デッキとの試合へ進むため)
   const openIdRef = useRef(null); // この画面で書いた印の試合の鍵(書けなかったら null。そのときは終わりに印を見ない)
   const settleOpenCpu = async ({ force = false, skipId = null } = {}) => {
     let raw = null;
@@ -4336,6 +4382,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     // リアルタイム杯の自分の試合(④): 材料(種・先攻・両方の写し)を読み、相手が来ていなければ相手の登録デッキの写しと戦う(2人で戦う部屋は 91・区切り3b)
     const playCupLive = async (m) => {
       if (!db || typeof cardTourRpc !== 'function' || typeof cardShareOwnerKey !== 'function') return;
+      cupLiveMatchRef.current = { m, play: playCupLive };
       const selfId = typeof ensureBreederId === 'function' ? await ensureBreederId().catch(() => null) : null;
       const key = await cardShareOwnerKey(false);
       const r = selfId && key ? await cardTourRpc('card_cup_live_match', { p_match: m.id, p_owner: selfId, p_key: key }) : null;
@@ -4351,7 +4398,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
         if (typeof CARD_PVP === 'undefined' || !r.room || !mine || !mine.deck) { setNotice('部屋に入れませんでした'); return; }
         const me = rank && rank.profile ? rank.profile : {};
         const ok = CARD_PVP.cup(r.room, { name: me.name || myName, icon: me.icon || '🙂', frame: me.frame || null }, { ...mine.deck, name: (mine.tactics && mine.tactics.name) || '' },
-          { matchId: r.id, cupId: r.cup_id, side: r.side, selfId });
+          { matchId: r.id, cupId: r.cup_id, side: r.side, selfId, readyAt });
         if (!ok) { setNotice('部屋に入れませんでした'); return; }
         setView('pvp');
         return;
@@ -4473,7 +4520,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     };
     // 個人杯の試合(④・CARD_PVP.cup)から来たときは、戻る先は杯の画面
     const pvpBackTo = () => (typeof CARD_PVP !== 'undefined' && CARD_PVP.get().cup ? 'cup' : 'mode');
-    return <CardPvpLobby onOpenReplay={(id) => { void openReplay(id, 'pvp'); }} replayHas={cardReplayHas} meIcon={rank && typeof rank.renderMeIcon === 'function' ? rank.renderMeIcon() : null} meFrame={(rank && rank.profile && rank.profile.frame) || null} deck={activeDeck} deckIssues={deckIssues} onBack={(wasCup) => setView(wasCup === true ? 'cup' : pvpBackTo())} onStepAway={() => setView(pvpBackTo())} onPickDeck={() => { setDeckPick({ next: 'pvp' }); setView('deckPick'); }} onReward={pvpReward} assistant={topAssistant} point={save.point} onAssistant={() => setView('foe')} rankSend={!!(rank && rank.send) && !debug} onStart={(g) => {
+    return <CardPvpLobby onCupFallback={() => { const x = cupLiveMatchRef.current; if (!x) return; CARD_PVP.leave(); setView('cup'); void x.play(x.m); }} onOpenReplay={(id) => { void openReplay(id, 'pvp'); }} replayHas={cardReplayHas} meIcon={rank && typeof rank.renderMeIcon === 'function' ? rank.renderMeIcon() : null} meFrame={(rank && rank.profile && rank.profile.frame) || null} deck={activeDeck} deckIssues={deckIssues} onBack={(wasCup) => setView(wasCup === true ? 'cup' : pvpBackTo())} onStepAway={() => setView(pvpBackTo())} onPickDeck={() => { setDeckPick({ next: 'pvp' }); setView('deckPick'); }} onReward={pvpReward} assistant={topAssistant} point={save.point} onAssistant={() => setView('foe')} rankSend={!!(rank && rank.send) && !debug} onStart={(g) => {
       setResult(null);
       // 対戦開始の画面: 相手の名前・アイコン・相手がデッキ編成で付けたデッキ名(古い版の相手は送ってこないので出さない)
       const pv = g.pvp || {};
@@ -4948,6 +4995,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
   //   上: 英字の小見出しと題 / まんなか: 助手の大きい立ち絵と吹き出し / その下: 色つきの大きい札 2×2 / いちばん下: 小さいボタンの列
   // 吹き出しの文は言葉の切れ目で折る(「どこまでいく/かな」のように折れないように)
   // 台詞は文字のまま渡す(入口の吹き出し ModeSelectAssistantPanel が jaWrap で折る。前は折った部品を渡し、「[object Object]」と出た。2026-10-27)
+  const refreshCardTop = !debug && screen === 'CARD_TOP' && typeof onHomeRefreshNavigate === 'function';
   const topAssistantShown = topAssistant;
   const assistShown = !!topAssistant && (assist.modeSelectArt || assist.modeSelectComment);
   const go = (v) => () => { Audio_.fgSe.tap(); setNotice(''); setView(v); };
@@ -4965,8 +5013,8 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
     { key: 'options', attr: { 'data-card-options-open': '' }, label: 'オプション', sub: 'BGM・演出', ico: '⚙️', tone: 'text-fuchsia-100', onClick: go('options') },
   ];
   return (
-    <div data-mh-screen data-card-top="top" className="mhms-stage relative flex h-full min-h-0 flex-1 flex-col overflow-hidden text-white">
-      <RhythmModeSelectStage notes={false}/>
+    <div data-mh-screen data-card-top="top" data-card-refresh={refreshCardTop ? '' : undefined} className="mhms-stage relative flex h-full min-h-0 flex-1 flex-col overflow-hidden text-white">
+      {refreshCardTop ? <style>{CARD_REFRESH_ENTRY_CSS}</style> : <RhythmModeSelectStage notes={false}/>}
       {rankOpen && rankXp !== null && <CardRankDetail xp={rankXp} onClose={() => setRankOpen(false)}/>}
       <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm">
         <button type="button" aria-label={exitLabel} onClick={onExit} className="min-h-[44px] min-w-[44px] shrink-0 rounded-xl text-lg font-black text-slate-300 active:scale-90">←</button>
@@ -4979,12 +5027,15 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
         <span data-card-point-pill className="shrink-0 rounded-full border border-amber-300/50 bg-slate-950/70 px-2.5 py-1 text-[11px] font-black text-amber-100"><span aria-hidden="true">🎟️</span> <span data-card-point>{save.point}</span></span>
       </header>
       <div className={`relative z-[1] flex min-h-0 flex-1 flex-col overflow-y-auto landscape:flex-row landscape:overflow-hidden ${assistShown && assist.modeSelectArt ? '' : 'portrait:justify-center'}`}>
-        <ModeSelectAssistantPanel assistant={topAssistantShown} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist}/>
+        {refreshCardTop
+          ? <CardRefreshTable showArt={assist.modeSelectArt}/>
+          : <ModeSelectAssistantPanel assistant={topAssistantShown} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist}/>}
         {/* カードランクの札(2026-10-29 社長「立ち絵を小さくしない」→ 立ち絵の箱の右上の空いている所に重ねるだけ)。
             縦の画面で立ち絵が出ているときだけここ。横の画面・立ち絵なしのときは上の帯(題の横)に出す */}
-        {rankXp !== null && assistShown && assist.modeSelectArt && <CardRankChip xp={rankXp} onOpen={() => setRankOpen(true)} cls="absolute right-4 top-3 z-10 landscape:hidden"/>}
+        {rankXp !== null && assistShown && assist.modeSelectArt && <CardRankChip xp={rankXp} onOpen={() => setRankOpen(true)} cls={`absolute z-10 landscape:hidden ${refreshCardTop ? 'left-[106px] top-2' : 'right-4 top-3'}`}/>}
         <div data-card-top-menu className="shrink-0 space-y-2 p-3 landscape:flex landscape:min-h-0 landscape:flex-1 landscape:shrink landscape:flex-col landscape:overflow-y-auto landscape:py-2 landscape:[&>*:first-child]:mt-auto landscape:[&>*:last-child]:mb-auto [@media(orientation:landscape)_and_(max-height:360px)]:space-y-1.5">
-          {!assistShown && topAssistant && <ModeSelectAssistToggles assistant={topAssistant} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist} cls="justify-end" withLabel/>}
+          {refreshCardTop && topAssistant && <ModeSelectAssistToggles assistant={topAssistant} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist} cls="justify-end" withLabel/>}
+          {!refreshCardTop && !assistShown && topAssistant && <ModeSelectAssistToggles assistant={topAssistant} showArt={assist.modeSelectArt} showComment={assist.modeSelectComment} onToggle={toggleAssist} cls="justify-end" withLabel/>}
           {/* 横の画面は、はみ出すときは上から並べる(justify-center だと上の段が送っても見えない所へ出た。2026-10-25 ダメダシくん)。背の低い横画面ではボタンを詰める */}
           {/* いまのデッキ(小さく。押すとデッキ編成へ) */}
           {activeDeck && (
@@ -5007,22 +5058,32 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
           {notice && <p data-card-top-notice className={`text-[12px] font-bold text-amber-200 [@media(orientation:landscape)_and_(max-height:420px)]:truncate [@media(orientation:landscape)_and_(max-height:420px)]:text-[11px] [@media(orientation:landscape)_and_(max-height:420px)]:leading-snug`} style={JA_LABEL_STYLE} title={notice}>{jaWrap(notice)}</p>}
           {firstGlow && <p data-card-first-glow-note className="text-center text-[12px] font-black text-yellow-200" style={JA_LABEL_STYLE}>まずはここ！コンピューターと対戦してみよう ▼</p>}
           <div data-card-top-cards className="grid grid-cols-2 gap-2">
-            {bigCards.map((c, idx) => { const glow = firstGlow && c.key === 'cpu'; const btn = (
+            {(refreshCardTop ? bigCards.slice(0, 2) : bigCards).map((c, idx) => { const glow = firstGlow && c.key === 'cpu'; const btn = (
               <button type="button" {...c.attr} {...(glow ? { 'data-card-first-glow': '' } : {})} disabled={!!c.disabled} onClick={c.onClick}
-                className={`${glow ? 'w-full ' : ''}mhms-card mhms-in flex min-h-[84px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br ${c.grad} px-3 text-left text-slate-950 active:scale-[.97] disabled:opacity-50 landscape:min-h-[76px] [@media(orientation:landscape)_and_(max-height:360px)]:min-h-[58px] [@media(orientation:landscape)_and_(max-height:330px)]:min-h-[46px] [@media(orientation:landscape)_and_(max-height:360px)]:gap-0`} style={{ animationDelay: `${0.05 + idx * 0.06}s` }}>
-                <span aria-hidden="true" className="mhms-mark">{c.mark}</span>
-                <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none [@media(orientation:landscape)_and_(max-height:330px)]:hidden">{c.ico}</span>
-                <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">{c.label}</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">{c.sub}</small></span>
+                className={refreshCardTop ? `${glow ? 'w-full ' : ''}${c.key === 'cpu' ? 'mh-cr-main-button' : 'mh-cr-sub-button'} min-h-[48px] min-w-0 px-2 py-1 text-[16px] font-black disabled:opacity-50` : `${glow ? 'w-full ' : ''}mhms-card mhms-in flex min-h-[84px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br ${c.grad} px-3 text-left text-slate-950 active:scale-[.97] disabled:opacity-50 landscape:min-h-[76px] [@media(orientation:landscape)_and_(max-height:360px)]:min-h-[58px] [@media(orientation:landscape)_and_(max-height:330px)]:min-h-[46px] [@media(orientation:landscape)_and_(max-height:360px)]:gap-0`} style={{ animationDelay: `${0.05 + idx * 0.06}s` }}>
+                {refreshCardTop ? <b className="whitespace-nowrap">{c.label}</b> : <>
+                  <span aria-hidden="true" className="mhms-mark">{c.mark}</span>
+                  <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none [@media(orientation:landscape)_and_(max-height:330px)]:hidden">{c.ico}</span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">{c.label}</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">{c.sub}</small></span>
+                </>}
               </button>
             ); return glow ? <div key={c.key} className="mhcard-first-glow flex">{btn}</div> : <React.Fragment key={c.key}>{btn}</React.Fragment>; })}
           </div>
-          <div data-card-top-shortcuts className="mhms-in grid grid-cols-4 gap-1.5" style={{ animationDelay: '.28s' }}>
-            {smallButtons.map((b) => (
+          <div data-card-top-shortcuts className={refreshCardTop ? "grid grid-cols-3 gap-2" : "mhms-in grid grid-cols-4 gap-1.5"} style={{ animationDelay: '.28s' }}>
+            {refreshCardTop && [bigCards[2], smallButtons[0], bigCards[3], smallButtons[2], smallButtons[1], smallButtons[3]].map((b) => (
+              <button key={b.key} type="button" {...b.attr} onClick={b.onClick} className="mh-cr-sub-button min-h-[44px] min-w-0 whitespace-nowrap px-1 text-[11px] font-black">{b.label}</button>
+            ))}
+            {!refreshCardTop && smallButtons.map((b) => (
               <button key={b.key} type="button" {...b.attr} onClick={b.onClick} className={`mhms-glass flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 leading-none active:scale-95 [@media(orientation:landscape)_and_(max-height:360px)]:min-h-[40px] [@media(orientation:landscape)_and_(max-height:360px)]:flex-row [@media(orientation:landscape)_and_(max-height:360px)]:gap-1 ${b.tone}`}>
                 <span aria-hidden="true" className="text-lg">{b.ico}</span><b className="text-[11px] font-black">{b.label}</b>{b.sub && <small className="text-[9px] font-black text-slate-300/90 [@media(orientation:landscape)_and_(max-height:360px)]:hidden">{b.sub}</small>}
               </button>
             ))}
           </div>
+          {refreshCardTop && topAssistant && assist.modeSelectComment && <p data-rhythm-mode-assistant-line
+            className="rounded-xl border border-white/20 bg-black/30 px-3 py-2 text-[13px] leading-snug"
+            style={{ ...JA_WRAP_STYLE, borderColor: topAssistant.accent }}>
+            <b className="mr-1.5 text-[11px]" style={{ color: topAssistant.accent }}>{topAssistant.name}</b>{jaWrap(topAssistant.text)}
+          </p>}
         {debug && (
           <div className={`${SCREEN_PANEL_FLAT_CLASS} space-y-1`}>
             {/* 結果の画面の見本(NORMAL の勝ち・自分の番8回・2体倒した)。クイック周回が入るとき/入らないとき。保存は何もしない */}
@@ -5086,6 +5147,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, exitLabel = '戻る', se
         )}
         </div>
       </div>
+      {refreshCardTop && !rankOpen && !detail && <HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
       {detail && <CardDetailModal db={db} no={detail} onClose={() => setDetail(null)}/>}
       {confirmReset && <ConfirmSheet title="MFバトルカードの記録を消しますか？" message={'持っているカード・デッキ・ビートP・戦績・スターターの印を消します。\nほかのモードの保存データには触れません。'} confirmLabel="消す" danger onCancel={() => setConfirmReset(false)} onConfirm={async () => {
         setConfirmReset(false);

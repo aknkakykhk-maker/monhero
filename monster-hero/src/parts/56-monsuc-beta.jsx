@@ -34,10 +34,10 @@ const msxRunIsB3 = (run) => !!(run && run.s && (run.s.rankBeta === 3 || run.s.ra
 const MSX_BETA4_AIDS = Object.freeze(['sorashido', 'kyuko', 'erubin']);
 const msxBetaAidOk = (aid, dbg = false) => MSX_BETA_AIDS.includes(aid) || (MSX_BETA4_AIDS.includes(aid) && msxBeta4Rel()) || (MSX_BETA3_AIDS.includes(aid) && msxBeta3On(dbg));
 
-// ---- 助手の着替え(r1204-003 追記2 (B)・追記6・r1204-009。β3 の切替の中) ----
-// 育成を始めたときに着ていた服(mh_assistant_costume_worn_v1 を読むだけ・書かない)を、育成の記録の wear へ1つ足して固定する。
-//   wear = { aid: 助手id, c: 服id('' はふだんの服) }。β3 の切替が入で始めた育成だけが持つ(無い育成は今までどおり)。
-//   wear を持つ育成は、家で着替えても その育成が終わるまで服を変えない。wear が壊れている・無い古い育成で切替が入なら、ふだんの服。
+// ---- 助手の服(2026-12-22 社長「助手の着替えが反映されてたらなしにしたい。モンサクのイベントで季節によって着替えるとかのほうがいい」→ 着替えるのは「イベントの場面だけ」) ----
+// モンサクの画面では、家の着替え(mh_assistant_costume_worn_v1)を使わず、いつもの服で出す。準備・育成・試合・引退・お話まで全部同じ。
+//   季節の出来事(10月のハロウィン・12月のクリスマス)の場面だけ、その助手に季節の服があれば着替える。終わればいつもの服へ戻る。年の瀬・雪の日の出来事は着替えない。
+//   前の版で育成の記録に付けた wear({ aid, c })は消さず、読まないだけ(この育成が始まったときの服の控えとして残る)。家の着替えそのものは変えない。
 // 服に絵が無い表情は、ふだんの服へ戻さず 同じ服の近い表情(無ければ同じ服の normal)で出す(場面の途中で服が変わらない)
 //   服ごとに絵が無い表情は、服の絵のフォルダを見て書いた(tools/success/monsuc-wear-browser-check.js が絵と食い違わないか見張る)
 const MSX_WEAR_LACK = Object.freeze({ sorashido_hosei_v1: Object.freeze(['sleep']), erubin_sekiyuou_v1: Object.freeze(['sleep']) });
@@ -59,15 +59,23 @@ const msxWearLiveOf = (aid) => {
 };
 // 育成を始めるときに記録へ足す形
 const msxWearAtStart = (aid) => ({ aid: String(aid || ''), c: msxWearLiveOf(aid) });
-// 画面が描く瞬間の「モンサクで出す服」。null … 今までどおり(何もしない)/ { live:true } … 始める前の準備(いまの服を固定する前の見せ方)/ { aid, c } … 育成の服
+// 季節の出来事 → 季節の服。表に無い助手は、いつもの服のまま。絵は今ある着替えの絵だけ(持っていなくても出る。家の着替えには足さない)
+const MSX_SEASON_WEAR = Object.freeze({
+  halloween: Object.freeze(['mua', 'kiki', 'momosuke']),
+  santa: Object.freeze(['mua', 'atsu', 'kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']),
+});
+// ふだんの出来事 oct1〜3・xmas1〜3 と、その月に遊ぶ日の出来事 poct1〜3・pdec2(クリスマスの前の日)。pdec1・pdec3 は雪とスケートの日なので着替えない
+const msxSeasonOfEvent = (evId) => { const t = String(evId || ''); return /^ev\.season\.p?oct[123]$/.test(t) ? 'halloween' : /^ev\.season\.(?:xmas[123]|pdec2)$/.test(t) ? 'santa' : ''; };
+// 画面が描く瞬間の服の決まり。null … モンサクの外(何もしない)/ { season } … モンサクの中('' ならいつもの服)
 let msxWearNow = null;
 const msxWearSet = (w) => { msxWearNow = w && typeof w === 'object' ? w : null; };
-// その助手に出す服の id('' ふだん)。undefined … 何もしない
+// その育成の、いまの場面の季節(出来事の場面が終わるまで同じ。選んだあとの結果も同じ場面)
+const msxWearSeason = (run) => (run && run.phase === 'event' && run.out && run.out.ev ? msxSeasonOfEvent(run.out.ev.id) : '');
+// その助手に出す服の id('' いつもの服)。undefined … 何もしない
 const msxWearFor = (aid) => {
   const w = msxWearNow;
   if (!w || !aid) return undefined;
-  if (w.live === true) return msxWearLiveOf(aid);
-  return w.aid === aid ? (typeof w.c === 'string' ? w.c : '') : undefined;
+  return w.season && MSX_SEASON_WEAR[w.season] && MSX_SEASON_WEAR[w.season].includes(aid) ? `${aid}_${w.season}_2026` : '';
 };
 // 服に絵が無い表情を、同じ服の近い表情へ
 const msxWearEx = (cid, ex) => {

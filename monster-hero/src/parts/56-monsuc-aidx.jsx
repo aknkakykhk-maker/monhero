@@ -373,7 +373,7 @@ function MsxAxAtsuCut({ s, o, ctx, first, short, sm, kdMs, finish }) {
   if (d && typeof msxDscBelt === 'function') {
     [[1, d.i, d.lv, d.tk], ...(d.d2 ? [[2, d.d2.i, d.d2.lv, d.d2.tk]] : [])].forEach(([w, i, lv, tk]) => {
       if (lv < 3 || !s.team[i]) return; const b = msxDscBelt(w, lv);
-      side.push(<span key={`d${w}`} data-msx-ax-dsc={w}><img src={msxMonImg(s.team[i].species)} alt=""/>{s.rankBeta === 4 ? `${b.title} Lv.${lv}` : <><i style={{ '--bc': b.c }} aria-hidden="true"/>{b.star ? '★' : ''}{b.title}</>}</span>);
+      side.push(<span key={`d${w}`} data-msx-ax-dsc={w}><img src={msxMonImg(s.team[i].species)} style={monsterArtStyle(msxMonImg(s.team[i].species))} alt=""/>{s.rankBeta === 4 ? `${b.title} Lv.${lv}` : <><i style={{ '--bc': b.c }} aria-hidden="true"/>{b.star ? '★' : ''}{b.title}</>}</span>);
       const key = Array.isArray(s.team[i].top) ? s.team[i].top[0] : null;
       if (tk > 0 && typeof MSX_DSC_TECH !== 'undefined' && MSX_DSC_TECH[key]) side.push(<span key={`t${w}`} data-msx-ax-tech={key}>🥋 {MSX_DSC_TECH[key].n}</span>);
     });
@@ -385,7 +385,7 @@ function MsxAxAtsuCut({ s, o, ctx, first, short, sm, kdMs, finish }) {
     <div className="bub">{kime}<small>上がる能力を組み替え</small></div>
     <div className="pips" aria-label={`残り${left}回`}>{Array.from({ length: A.max }, (_, j) => <span key={j} className={j < left ? '' : j === left ? 'gone' : 'off'}>★</span>)}</div>
     {side.length ? <div className="side">{side}</div> : null}
-    {call ? <div className="call" data-msx-ax-call><img src={msxMonImg(call.species)} alt=""/></div> : null}
+    {call ? <div className="call" data-msx-ax-call><img src={msxMonImg(call.species)} style={monsterArtStyle(msxMonImg(call.species))} alt=""/></div> : null}
     <div className="cards">{st.map((k, j) => <div key={k} className="cd" style={{ '--cd': cd(j) }} data-msx-ax-card={k}><i>{j + 1}</i><span className="ic" aria-hidden="true">{ic(k)}</span><b>{nm(k)}</b><small>×{A.shares[j]}</small></div>)}</div>
   </div>);
 }

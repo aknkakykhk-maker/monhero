@@ -260,7 +260,8 @@
       const pkey = periodOf(s.turn).key; if (pkey === 'debut' || pkey === 'final') return null;
       const f = (s.turn - 1) / TOTAL_TURNS; const f0 = (s.turn - 2) / TOTAL_TURNS;
       if (f >= pk.from && f0 < pk.from && f < pk.to) return 'in';
-      if (f >= pk.to && f0 < pk.to) return 'out';
+      // 山の終わりは、目標を決める出来事などと重なって見送られても、3ターンのうちに必ず1度出す(早熟だけ1度も出なかった・2026-12-22)
+      if (f >= pk.to && f - 3 / TOTAL_TURNS < pk.to && !evOf(s).seen.includes('ev.self.peakout')) return 'out';
       return null;
     };
     const favCand = (s) => { const k = KEYS.find(k => num(s.trainXp && s.trainXp[`train:${k}`]) >= 4); return evOf(s).fav ? null : (k || null); };

@@ -99,11 +99,11 @@ function MsxHd({ back, onBack, title = '🌱 モンヒロサクセス', sub, rig
       {/* 「中断」は1つ前へ戻るのではなく、育成をいったんやめる(続きから遊べる)ボタンなので、戻るの矢印を付けない(2026-11-20 r1119-013 ⑥ API 点検) */}
       {/* 中断は戻ると同じ場所・同じ形だと、戻るつもりで育成を中断しそうになる。赤い別の形にする(r1119-033 窓-22・31・34・46・47)。
           back が空のとき(お話・結果の流れの中)は左上に何も出さず、下の「次へ」だけで進める(窓-29・30・43) */}
-      {back ? <button type="button" className={`bk${back === '中断' ? ' pause' : ''}`} data-mh-back onClick={onBack} data-msx-hd-pause={back === '中断' ? '' : undefined}>{back === '中断' ? '⏸ 中断' : `← ${back}`}</button> : null}
+      {back ? <button type="button" className={`bk${back === '中断' ? ' pause' : ''}`} data-mh-back onClick={onBack} data-msx-hd-pause={back === '中断' ? '' : undefined} data-ki={back === '中断' ? 'pause' : undefined}>{back === '中断' ? (typeof msxKit === 'function' && msxKit() ? '中断' : '⏸ 中断') : `← ${back}`}</button> : null}
       {/* 育成中などシナリオ名(sub)があるときは、題は「みゅあ編」だけにする(2026-11-15 社長。字の大きい設定でも切れない) */}
       {sub && title === '🌱 モンヒロサクセス' ? <span className="ti" data-msx-hd-sc>{sub}</span>
-        : <span className="ti">{title}{title === '🌱 モンヒロサクセス' && typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}{sub ? <small>{sub}</small> : null}</span>}
-      {right != null && <span className="rt">{right}</span>}
+        : <span className="ti" data-ki={msxKiSplit(title).ki}>{msxKiSplit(title).t}{title === '🌱 モンヒロサクセス' && typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}{sub ? <small>{sub}</small> : null}</span>}
+      {right != null && <span className="rt" data-ki={typeof msxKiSplit === 'function' ? msxKiSplit(right).ki : undefined}>{typeof msxKiSplit === 'function' && typeof right === 'string' ? msxKiSplit(right).t : right}</span>}
     </div>
   );
 }
@@ -277,14 +277,14 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
             <div className="msx-md-art">
               {/* 名前を付けていない子は「スネグーラチカ / Lv.3・スネグーラチカ」と同じ名前が2行になっていたので、下の行の種の名前を落とす(2026-11-20 r1119-033 育-41) */}
               <div className="nm">{head ? <span className="msx-md-head">{head}</span> : null}{(() => { const nm0 = name || msxMonName(species); const sb = sub && typeof sub === 'string' && sub.endsWith(`・${nm0}`) ? sub.slice(0, -(nm0.length + 1)) : sub; return sb ? <small>{sb}</small> : null; })()}</div>
-              {art || <img src={msxMonImg(species)} alt=""/>}
+              {art || <img src={msxMonImg(species)} style={monsterArtStyle(msxMonImg(species))} alt=""/>}
               {/* 総合力は絵の下端に重ねる(左の列の背を足さない。2026-12-04 社長の配置案) */}{power != null ? <div className="pw ov" data-msx-md-power><small>総合力</small><b>{msxFmt(power)}</b>{rank ? <i className={msxRankCls(rank)}>{rank}</i> : null}{gradeLabel ? <i className="msx-md-grade">{gradeLabel}</i> : null}</div> : null}
             </div>
             <div className="msx-md-panel">
               <div className="msx-md-tabs">{TOP.map(([k, n]) => <button type="button" key={k} className={tab === k ? 'on' : ''} data-msx-detail-tab={k} onClick={() => setTab(k)}>{n}</button>)}</div>
               {tab === 'base' ? (<div className="msx-md-box"><div className="cap">能力<span>素質</span></div>
                 {MSX_STATS.map((k, i) => { const v = Number(st[k]) || 0; const cp = capK(k); const over = Math.max(0, v - cp); return (
-                  <div key={k} className="msx-md-st"><span className="n">{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</span>
+                  <div key={k} className="msx-md-st"><span className="n" data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKiOf(MSX_STAT_ICON[k]) ? null : MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</span>
                     <span className="v"><b>{st[k]}<small data-msx-stat-cap={k} style={{ fontSize: 10, fontWeight: 700, color: '#94a3b8', marginLeft: 2 }}>/{cp}</small></b><span className={`g${over ? ' ov' : ''}`}><i style={{ width: `${Math.max(2, Math.min(100, v / cp * 100))}%`, background: MSX_STAT_COLOR[k] }}/>{over ? <b className="ov" data-msx-stat-over={over} style={{ width: `${Math.min(100, over / cp * 100)}%` }}/> : null}</span></span>
                     <span className={`a msx-ap${apt[i]}`}>{apt[i]}</span></div>
                 ); })}</div>) : null}
@@ -442,7 +442,7 @@ const msxAidTraits = (aid, SUC, on) => {
 // 能力の札(絵は決まった幅の箱に入れ、字との並びを3人・6能力でそろえる)
 const MsxStatTag = ({ k, pre, main, mark }) => (
   <span className={`v-ctag${main ? ' main' : ''}`} style={main ? { borderColor: MSX_STAT_COLOR[k], color: MSX_STAT_COLOR[k], background: `${MSX_STAT_COLOR[k]}1f` } : { color: MSX_STAT_COLOR[k] }}>
-    {pre ? <span className="v-cpre">{pre}</span> : null}<i className="v-ci" aria-hidden="true">{MSX_STAT_ICON[k]}</i><span className="v-cn">{MSX_STAT_NAME[k]}</span>{mark ? <span className="v-cmk">{mark}</span> : null}
+    {pre ? <span className="v-cpre">{pre}</span> : null}<i className="v-ci" aria-hidden="true" data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : MSX_STAT_ICON[k]}</i><span className="v-cn">{MSX_STAT_NAME[k]}</span>{mark ? <span className="v-cmk">{mark}</span> : null}
   </span>);
 // 3人を横に並べて比べる表。顔を押すとその助手を選んで閉じる
 function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
@@ -455,7 +455,7 @@ function MsxAidCompare({ aids, cur, SUC, on, onPick, onClose }) {
         <div className="msx-note">顔を押すと、その助手を選べます</div>
         <div className="v-cmp-grid" style={{ gridTemplateColumns: `4.2em repeat(${rows.length}, minmax(0, 1fr))` }}>
           <span/>
-          {rows.map(({ a }) => <button type="button" key={a} className={`v-cmp-face${a === cur ? ' on' : ''}`} onClick={() => onPick(a)} data-msx-aid-compare-pick={a}><img src={msxFace(a)} alt=""/><b>{msxAidName(a)}</b></button>)}
+          {rows.map(({ a }) => <button type="button" key={a} className={`v-cmp-face${a === cur ? ' on' : ''}`} onClick={() => onPick(a)} data-msx-aid-compare-pick={a}><img src={msxFaceSm(msxFace(a))} alt=""/><b>{msxAidName(a)}</b></button>)}
           <b className="v-cmp-h">難しさ</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c"><span className="chip on">{t.tag}</span></span>)}
           {on ? <><b className="v-cmp-h">特別な力</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-pw">{t.power ? <><i aria-hidden="true">{t.power.ico}</i>{t.power.name}</> : '—'}</span>)}
             <b className="v-cmp-h">得意</b>{rows.map(({ a, t }) => <span key={a} className="v-cmp-c v-cmp-st">{tags(t.up, '↑')}</span>)}
@@ -540,7 +540,7 @@ function MsxAidFeat({ aid, SUC, tr, sc, onOpen }) {
   const pw = tr && tr.power;
   return (
     <button type="button" className="v-aidfeat" onClick={onOpen} data-msx-aid-feat={aid} aria-label={`${msxAidName(aid)}の特色を詳しく見る`}>
-      <span className="ic" aria-hidden="true">{pw ? pw.ico : '💡'}</span>
+      <span className="ic" aria-hidden="true" data-ki={msxKiOf(pw ? pw.ico : '')}>{msxKiOf(pw ? pw.ico : '') ? null : pw ? pw.ico : '💡'}</span>
       <span className="tx"><b>{pw ? pw.name : `${msxAidName(aid)}の特色`}</b><small>{(() => { const t = pw && F ? F.short(SUC) : (sc && sc.perk) || ''; return typeof jaWrap === 'function' ? jaWrap(t) : t; })()}</small></span>
       <span className="go">詳しく<i aria-hidden="true">▶</i></span>
     </button>);
@@ -557,7 +557,7 @@ function MsxAidDetail({ aid, SUC, tr, sc, combo, onClose }) {
         <div className="v-aiddt-hd">{typeof PlateButton === 'function'
           ? <PlateButton thin className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</PlateButton>
           : <button type="button" className="v-aiddt-back" data-mh-back data-msx-aid-detail-close onClick={onClose}>← 戻る</button>}
-          <img src={msxFace(aid, 'happy')} alt=""/><div className="v-aiddt-tt"><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
+          <img src={msxFaceSm(msxFace(aid, 'happy'))} alt=""/><div className="v-aiddt-tt"><small>{msxAidName(aid)}編</small><h3>{pw ? <><i aria-hidden="true">{pw.ico}</i>{pw.name}</> : `${msxAidName(aid)}の特色`}</h3></div></div>
         <div className="msx-dt-body">
           {pw && F ? (<>
             <div className="msx-dt-cap">特別な力の使い方</div>
@@ -594,7 +594,7 @@ function MsxGatherTable({ members, SUC, onClose }) {
             return (
               <div key={k} className="msx-gt-row" data-msx-gather-row={k}>
                 {/* 見出しは下の欄と同じ能力名を主にし、トレーニング名を添える(名前のそろえ・育-125) */}
-                <div className="hd"><span className="ic">{msxTrainIcon(k, 1)}</span><b>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</b><span className="st">{msxTrainName(k, 1)}</span><span className="n">{rows.length}体</span></div>
+                <div className="hd"><span className="ic" data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : msxTrainIcon(k, 1)}</span><b>{msxKit() ? null : MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</b><span className="st">{msxTrainName(k, 1)}</span><span className="n">{rows.length}体</span></div>
                 {/* 「得意・来やすさ・伸び」は列の見出しに1回だけ出し、行には数字だけを並べる(同じ文のくり返しをやめた・育-243) */}
                 {rows.length ? <div className="msx-gt-cols" aria-hidden="true"><span/><span/><span>得意</span><span>来やすさ</span><span>伸び</span></div> : null}
                 {rows.length ? rows.map(({ m, j }, i) => { const ch = typeof SUC.gatherChanceOf === 'function' ? SUC.gatherChanceOf(m)[k] : null; return (
@@ -747,7 +747,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       {/* 名前と染色の画面だけで使う。染めるのは変身後の色なので、変身前の姿がある子(フロリエル)も変身後の絵で見せる */}
       {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
         ? <span className="mon" style={{ bottom: style.mb, height: style.h }}><DyedMonsterImage baseId={species} src={msxDyeImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-        : <img className="mon" src={msxDyeImg(species)} alt="" style={{ bottom: style.mb, height: style.h }}/>}
+        : <img className="mon" src={msxDyeImg(species)} alt="" style={monsterArtStyle(msxDyeImg(species), { bottom: style.mb, height: style.h })}/>}
       {inner}
     </div>
   );
@@ -767,8 +767,8 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       <div className="v-h">だれを育てる?<small>ベースモンか、合体で生まれた未育成のモンスターから1体</small></div>
       <div className="v-p1bar">
       <div className="v-tabs">
-        <button type="button" className={tab === 'base' ? 'on' : ''} onClick={() => { setTab('base'); if (pick.box && unlocked.length) setPick({ base: unlocked.includes(lastBase.current) ? lastBase.current : unlocked[0] }); }}>🌱 ベースモン {unlocked.length}</button>
-        <button type="button" className={tab === 'fuse' ? 'on' : ''} data-msx-tab-fuse onClick={() => { setTab('fuse'); if (!pick.box && unraised.length) { lastBase.current = pick.base || lastBase.current; setPick({ box: unraised[0].id }); } }}>🧬 合体<i className="v-p1lg">で生まれたモンスター</i> {unraised.length}</button>
+        <button type="button" className={tab === 'base' ? 'on' : ''} onClick={() => { setTab('base'); if (pick.box && unlocked.length) setPick({ base: unlocked.includes(lastBase.current) ? lastBase.current : unlocked[0] }); }} data-ki={msxKiOf('🌱')}>{msxKiSplit('🌱 ベースモン').t} {unlocked.length}</button>
+        <button type="button" className={tab === 'fuse' ? 'on' : ''} data-msx-tab-fuse onClick={() => { setTab('fuse'); if (!pick.box && unraised.length) { lastBase.current = pick.base || lastBase.current; setPick({ box: unraised[0].id }); } }} data-ki={msxKiOf('🧬')}>{msxKiSplit('🧬 合体').t}<i className="v-p1lg">で生まれたモンスター</i> {unraised.length}</button>
       </div>
       {typeof MsxPickTools === 'function' && !few ? <MsxPickTools compact q={pickQ} onQ={setPickQ} sorts={[['std', '標準'], ['name', '名前'], ['species', '種族']]} sort={pickSort} onSort={setPickSort} rev={pickRev} onRev={setPickRev} count={list.length} total={listAll.length}/> : null}
       </div>
@@ -788,10 +788,10 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
           <img className="bg" src={msxSceneBg(1).bg} alt=""/>
           {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
             ? <span className="mon"><DyedMonsterImage baseId={species} src={msxMonImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-            : <img className="mon" src={msxMonImg(species)} alt=""/>}
+            : <img className="mon" src={msxMonImg(species)} style={monsterArtStyle(msxMonImg(species))} alt=""/>}
         </div>
         <div className="v-p1info">
-          <div className="v-p1hd"><b className="nm">{fromMon && fromMon.nick ? fromMon.nick : msxMonName(species)}</b><button type="button" className="msx-dt-more" data-msx-detail-open onClick={() => setDetail(true)}>🔍 詳しく</button></div>
+          <div className="v-p1hd"><b className="nm">{fromMon && fromMon.nick ? fromMon.nick : msxMonName(species)}</b><button type="button" className="msx-dt-more" data-msx-detail-open onClick={() => setDetail(true)} data-ki={msxKiOf('🔍')}>{msxKiSplit('🔍 詳しく').t}</button></div>
           <div className="v-p1grow" data-msx-start-type><span className="k">成長の型</span><b className="yel">{growName}</b>{peakText ? <span className="v">{msxPeakWords(peakText).map((w, i) => <span key={i} className="w">{w}</span>)}</span> : null}</div>
           <div className="v-p1st" data-msx-start-stats>{MSX_STATS.map((k, i) => { const v = Number(startSt[k]) || 0; const top = Math.max(300, ...MSX_STATS.map((q) => Number(startSt[q]) || 0)); return (
             <div key={k} className="r"><span className="n">{MSX_STAT_NAME[k]}</span><b>{v}</b><i className={`g g${msxAptCls(apt[i])}`} title="伸びやすさ">{apt[i]}</i><span className="bar"><span style={{ width: `${Math.max(4, Math.min(100, (v / top) * 100))}%`, background: MSX_STAT_COLOR && MSX_STAT_COLOR[k] ? MSX_STAT_COLOR[k] : '#94a3b8' }}/></span></div>); })}</div>
@@ -838,7 +838,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       <button type="button" className="v-card msx-heat-btn" data-msx-gather-open onClick={() => setGatherOpen(true)}><div className="sub" style={{ color: '#f9a8d4', fontWeight: 900 }}>この編成が集まりやすいトレーニング<span className="msx-dt-sm"> 押すと内訳を見る ▶</span></div>
         {/* 色の意味を見出しの下に小さく添える。能力の絵はカードと同じ ❤️🏋️📖🎯👣🛡️ にそろえる(育-241・242) */}
         <div className="msx-dt-sm" style={{ color: '#cbd5e1', marginTop: 1 }} data-msx-heat-legend>集まる体数。色は <span style={{ background: '#7c2d5e', color: '#fff', borderRadius: 6, padding: '0 5px' }}>2体</span> <span style={{ background: '#be185d', color: '#fff', borderRadius: 6, padding: '0 5px' }}>3体以上</span></div>
-        <div className="v-heat">{MSX_STATS.map((k, i) => <div key={k} className={heat[i] >= 3 ? 'x3' : heat[i] === 2 ? 'x2' : ''}><span className="hi" aria-hidden="true">{MSX_STAT_ICON[k]}</span>{MSX_STAT_NAME[k]}<b>{heat[i]}体</b></div>)}</div></button>
+        <div className="v-heat">{MSX_STATS.map((k, i) => <div key={k} className={heat[i] >= 3 ? 'x3' : heat[i] === 2 ? 'x2' : ''}><span className="hi" aria-hidden="true" data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : MSX_STAT_ICON[k]}</span>{MSX_STAT_NAME[k]}<b>{heat[i]}体</b></div>)}</div></button>
     </>);
     ftPre = (<>
       <button type="button" disabled={!(raised.length || stock.length) || typeof msxTeamAuto !== 'function'} onClick={() => setTeamSlotsSt((cur) => msxTeamAuto(cur, raised, stock, SUC, box, species, data.assist, friend ? friendAt : null))} data-msx-team-auto>おまかせ</button>
@@ -863,11 +863,11 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     body = (<>
       <div className="v-h">どの助手と育てる?<small>助手ごとに、筋書き・出来事・トレーニングの組み合わせが変わる</small></div>
       <div className="v-faces">
-        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFace(x.aid)} alt={msxAidName(x.aid)}/></button>)}
+        {MSX_SCENARIOS.filter((x) => msxAidOpen(x.aid)).map((x) => <button type="button" key={x.aid} className={aid === x.aid ? 'on' : ''} onClick={() => { setAid(x.aid); if (aidBoxRef.current) aidBoxRef.current.scrollTop = 0; }}><img src={msxFaceSm(msxFace(x.aid))} alt={msxAidName(x.aid)}/></button>)}
         {/* 準備中の助手は7人の黒い影を並べず、1枚にまとめる(Q-3-8)。押すとみゅあの一言(tut.lock) */}
         {(() => { const soon = [...MSX_SCENARIOS.filter((x) => !msxAidOpen(x.aid) && !MSX_SOON_AIDS.includes(x.aid)).map((x) => x.aid), ...MSX_SOON_AIDS.filter((a) => !msxAidOpen(a))]; return soon.length ? (
           <span className="lk soon v-soon1" role="button" tabIndex={0} aria-label="ほかの助手は準備中" data-msx-soon={soon[0]} onClick={() => setLockTalk((n) => n + 1)}>
-            <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFace(a)} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
+            <span className="fs">{soon.slice(0, 3).map((a) => <img key={a} src={msxFaceSm(msxFace(a))} alt=""/>)}</span><b>ほかの助手 {soon.length}人は準備中</b>
           </span>) : null; })()}
       </div>
       {/* 特色は枠の外の上に置き、送らなくても見える。押すと詳細ページ(r1205-017) */}
@@ -887,7 +887,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{combo[k].map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div></div>}
         <div className="v-kv v-kvst"><b>初めの親密度</b><span><b className="v-kvnum">{Math.min((SUC.BOND && SUC.BOND.aidStartMax) || 40, aidLv * ((SUC.BOND && SUC.BOND.aidPerLv) || 4))}</b> / {(SUC.BOND && SUC.BOND.max) || 100}<small className="v-kvsub">{`ふだんの${msxAidName(aid)}との仲良し度 Lv${aidLv} × ${(SUC.BOND && SUC.BOND.aidPerLv) || 4} で決まる(最大${(SUC.BOND && SUC.BOND.aidStartMax) || 40})。助手もトレーニングに来て、タッグになる`}</small></span></div>{/* 仲良し度は上の札から消し、ここ1か所で親密度との関係を言う(開-39) */}
         <div className="v-eps">{sc.eps.map((t, i) => <div key={i}><b>{i + 1}話</b>{t}</div>)}<div className="lk"><b>4話</b>🔒 ？？？</div></div>
-        <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFace(aid, 'wink')} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
+        <div className="row" style={{ marginTop: 'auto' }}><img className="fc" src={msxFaceSm(msxFace(aid, 'wink'))} alt=""/><div className="bub f1">「{sc.hello || (aid === 'atsu' ? 'よし、いっちょ仕上げてくか。よろしくな笑' : 'いっしょに ヒーローズファイナル めざそ! まぢで楽しいから!')}」</div></div>
       </div>
     </>);
     if (aidDt) body = (<>{body}<MsxAidDetail aid={aid} SUC={SUC} tr={aidTr} sc={sc} combo={combo} onClose={() => setAidDt(false)}/></>);
@@ -962,7 +962,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <div className="gr" style={{ left: '36%', bottom: 'calc(16% - 5px)' }}/>
         {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
           ? <span className="mon" style={{ left: '36%', bottom: '16%', height: '62%' }}><DyedMonsterImage baseId={species} src={msxMonImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-          : <img className="mon" src={msxMonImg(species)} alt="" style={{ left: '36%', bottom: '16%', height: '62%' }}/>}
+          : <img className="mon" src={msxMonImg(species)} alt="" style={monsterArtStyle(msxMonImg(species), { left: '36%', bottom: '16%', height: '62%' })}/>}
         <span className="v-nm" style={{ left: '36%', bottom: 6 }}>{name}{name !== msxMonName(species) ? <small>{msxMonName(species)}</small> : null}</span>
         <img src={msxBody(aid, 'happy')} alt="" style={{ position: 'absolute', right: '-4%', bottom: 0, width: '50%', height: '78%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
       </div>

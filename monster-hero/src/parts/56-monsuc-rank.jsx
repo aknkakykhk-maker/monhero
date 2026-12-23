@@ -384,10 +384,10 @@ const MONSUC_RANK_COLS = 'run_id,user_name,child_name,species,lineage,dye,stats,
 const MONSUC_RANK_COLS_V5 = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place,loyal,pop,techs,tech_detail';
 const MONSUC_RANK_COLS_LEGACY = 'run_id,user_name,child_name,species,lineage,dye,stats,tech_count,lv,power,grade,place';
 const MONSUC_RANK_COLS_TRY = [MONSUC_RANK_COLS_V7, MONSUC_RANK_COLS, MONSUC_RANK_COLS_V5, MONSUC_RANK_COLS_LEGACY]; // 新しい列から順に試す
-const monsucRankGet = async (path, withCount) => {
+const monsucRankGet = async (path, withCount, signal) => {
   try {
     const headers = withCount ? { ...SB_HEADERS, Prefer: 'count=exact' } : SB_HEADERS;
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers, cache: 'no-store' });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers, cache: 'no-store', signal });
     if (!r.ok) return null;
     const rows = await r.json();
     if (!Array.isArray(rows)) return null;
@@ -395,6 +395,15 @@ const monsucRankGet = async (path, withCount) => {
     if (withCount) { const m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); total = m ? Number(m[1]) : null; }
     return { rows, total };
   } catch (_) { return null; }
+};
+// 列を新しい順に変えて読む。返事が来ないときは、全部合わせて MONSUC_RANK_TIMEOUT_MS で打ち切る(前は打ち切りが無く「読みこみ中…」のままだった・2026-12-22)
+const monsucRankGetTry = async (pathOf, withCount) => {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), MONSUC_RANK_TIMEOUT_MS) : null;
+  try {
+    for (const cols of MONSUC_RANK_COLS_TRY) { const x = await monsucRankGet(pathOf(cols), withCount, ac ? ac.signal : undefined); if (x) return x; if (ac && ac.signal.aborted) return null; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
+    return null;
+  } finally { if (timer) clearTimeout(timer); }
 };
 // lineage を渡すと血統別。上位の一覧と自分の順位は分けて読む(2026-11-16 UI改修: 一覧が届き次第出し、自分の順位は後から足す)
 const monsucRankViewOf = (lineage, beta) => {
@@ -404,8 +413,7 @@ const monsucRankViewOf = (lineage, beta) => {
 // 上位の一覧 { rows, total, sent }(失敗は null)
 const monsucRankReadTop = async ({ beta = monsucRankBetaNow(), lineage = null } = {}) => {
   const { view, where, limit } = monsucRankViewOf(lineage, beta);
-  let top = null;
-  for (const cols of MONSUC_RANK_COLS_TRY) { top = await monsucRankGet(`${view}?select=${cols}${where}&order=place.asc,run_id.asc&limit=${limit}`, true); if (top) break; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
+  const top = await monsucRankGetTry((cols) => `${view}?select=${cols}${where}&order=place.asc,run_id.asc&limit=${limit}`, true);
   if (!top) return null;
   const sent = (await monsucRankSentList(beta)).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   return { rows: top.rows, total: top.total, sent };
@@ -415,8 +423,7 @@ const monsucRankReadMine = async ({ beta = monsucRankBetaNow(), lineage = null, 
   const ids = (Array.isArray(sent) ? sent : []).filter(id => /^[A-Za-z0-9_-]{1,64}-[A-Za-z0-9]{6,32}$/.test(id));
   if (ids.length === 0) return null;
   const { view, where } = monsucRankViewOf(lineage, beta);
-  let m = null;
-  for (const cols of MONSUC_RANK_COLS_TRY) { m = await monsucRankGet(`${view}?select=${cols}${where}&run_id=in.(${ids.map(encodeURIComponent).join(',')})&order=place.asc&limit=1`, false); if (m) break; } // v6 未適用なら v5 の列、v5 も未適用なら今までの列で読み直す
+  const m = await monsucRankGetTry((cols) => `${view}?select=${cols}${where}&run_id=in.(${ids.map(encodeURIComponent).join(',')})&order=place.asc&limit=1`, false);
   return m && m.rows[0] ? m.rows[0] : null;
 };
 // 引退時の再送後は、自分の最高順位ではなく今終えた育成の順位を読む。
@@ -534,7 +541,7 @@ function MonsucRankDetail({ row, pinned, onBack }) {
       // なるとコンテナ判定で上の段が縦積みに切り替わってしまう。一覧・簡易表示と同じ fixed の全面の殻に入れ、
       // .msx-wrap と同じ組み立て(中央寄せ・安全領域の余白)で .msx を1つだけ置く
       return <div data-monsuc-rank-detail style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', justifyContent: 'center', background: '#0b0920', padding: 'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)' }}>
-        <div className="msx"><MsxMonDetail species={row.species} name={row.child_name || mon.name || '？？？'} art={art} st={row.stats || {}} cap={capDetail} apt={apt} type={type} peak={peak} grades={grades}
+        <div className={typeof msxKit === 'function' && msxKit() ? 'msx pol kit kit-b kit-w' : 'msx'} data-msx-wood={typeof msxKit === 'function' && msxKit() ? '' : undefined}><MsxMonDetail species={row.species} name={row.child_name || mon.name || '？？？'} art={art} st={row.stats || {}} cap={capDetail} apt={apt} type={type} peak={peak} grades={grades}
         known={known} mastery={mastery} power={Math.round(monsucRankNum(row.power))} grade={row.grade || null}
         sub={`${mon.name || row.species}・${monsucRankLineageName(row.lineage)}系・Lv ${Math.round(monsucRankNum(row.lv))}`} info={info} onClose={onBack} SUC={SUC} /></div>
       </div>;
@@ -720,7 +727,7 @@ function MonsucRankScreen({ onBack }) {
       {on && !loading && failed && !data && <div className="text-center text-slate-300 text-[13px] py-8"><span className="block">つながりませんでした。</span><span className="block">少し待ってからもう1度開いてね</span><button type="button" onClick={() => setRetryN(n => n + 1)} className="mt-3 rounded-full bg-yellow-300 text-slate-900 px-4 py-2 text-[13px] font-black">もう1度読む</button></div>}
       {/* 0件のときも絵を出す(字だけで下が全部空いていた・ui-rules §0b-10) */}
       {on && !loading && data && rows.length === 0 && <div className="flex min-h-full flex-col items-center justify-center gap-2 py-4 text-center" data-monsuc-rank-empty>
-        {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={{ maxHeight: '26vh' }} /> : null}
+        {typeof msxMonImg === 'function' ? <img src={msxMonImg('Mocchi')} alt="" draggable={false} className="h-[180px] w-[180px] object-contain" style={monsterArtStyle(msxMonImg('Mocchi'), { maxHeight: '26vh' }, 'object-contain')} /> : null}
         <span className="block text-[16px] font-black text-white">まだだれも載っていません</span>
         <span className="block text-[13px] font-bold text-slate-300">{monsucRankBetaNow() !== 4 || beta === 4 ? '育て終えると、ここに載ります' : `β${beta}で始めた育成の記録です`}</span>
       </div>}

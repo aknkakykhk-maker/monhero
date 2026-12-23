@@ -138,6 +138,9 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
   const usableS = typeof msxMmSorted === 'function' ? msxMmSorted(usableF, fsort) : usableF; // 並び替えはボックス一覧と同じ処理(写しだけ。元の並び・保存データは変えない)
   const main = mons.find(m => m.id === mainId) || null; const mat = mons.find(m => m.id === matId) || null;
   const plan = SUC && main && mat ? SUC.fusePlan(main, mat) : null;
+  const fzChild = msxKit() && plan && plan.ok && plan.child ? plan.child.species : ''; // 新しい合体の演出の用意(56-monsuc-fusefx.jsx)。2体を選んだ時に先に作り、画面を閉じたら手放す
+  React.useEffect(() => { if (fzChild) msxFzPrepare(fzChild); }, [fzChild]);
+  React.useEffect(() => () => msxFzDrop(), []);
   // ---- 選ぶ段の部品(r1120 ④の型にそろえる。保存の形は変えない) ----
   const cardM = (m) => ({ species: m.species, nick: monsucFuseNick(m), colors: Array.isArray(m.colors) ? m.colors : [], awake: m.awake, lv: m.lv, grade: m.grade || m.rank || '', fav: Array.isArray(m.fav) ? m.fav : [] });
   const other = main || null; // いま選んでいない側でもう決まっている親(候補から外す)
@@ -188,7 +191,7 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/80" data-monsuc-fuse>
       <div className="w-full max-w-md rounded-t-3xl border-t-2 border-fuchsia-300/70 bg-slate-900 p-3 pb-6 text-white shadow-[0_-10px_36px_rgba(0,0,0,.55)]" style={{ maxHeight: '92dvh', display: 'flex', flexDirection: 'column', overflow: 'hidden', paddingBottom: 'max(24px, var(--mh-sa-bottom))' }}>{/* 下のボタンがホームバーに近づかないよう safe-area を見る(2026-11-16)。選ぶ段は検索を上に固定し、一覧だけをスクロールさせる(選ぶ画面の統一) */}
         <p className="text-[16px] font-black">合体する</p>
-        {show ? <MonsucFuseShow a={show.a} b={show.b} child={show.child} childName={show.name} onDone={() => setShow(null)}/> : null}
+        {show && msxKit() ? <MsxFuseFx a={show.a} b={show.b} child={show.child} childName={show.name} onDone={() => setShow(null)}/> : show ? <MonsucFuseShow a={show.a} b={show.b} child={show.child} childName={show.name} onDone={() => setShow(null)}/> : null}
         {!SUC ? <p className="mt-2 text-[11px] font-bold text-slate-400">まだ使えません</p>
         : done ? (<div style={{ overflowY: 'auto', minHeight: 0, flex: '1 1 auto' }}>
           <div className="mt-2 rounded-xl bg-fuchsia-950 p-3" data-monsuc-fuse-done>
@@ -317,9 +320,9 @@ function MonsucFuseShow({ a, b, child, childName, onDone }) {
       <div className="mf-head"><small>合体</small><span style={{ display: 'block', whiteSpace: 'nowrap' }}>{st >= 3 ? `${childName}が生まれた!` : st >= 1 ? '2体の力が円盤石に集まっていく…' : '2体が1つになっていく…'}</span></div>
       
       <div className="mf-stage">
-        <img className="mf-mon a" src={monsucFuseImg(a)} alt=""/><img className="mf-mon b" src={monsucFuseImg(b)} alt=""/>
+        <img className="mf-mon a" src={monsucFuseImg(a)} style={monsterArtStyle(monsucFuseImg(a))} alt=""/><img className="mf-mon b" src={monsucFuseImg(b)} style={monsterArtStyle(monsucFuseImg(b))} alt=""/>
         {st === 1 || st === 2 ? <span className="mf-stone" aria-hidden="true"><img src={stone} alt=""/><i/></span> : null}
-        {st >= 3 ? <img className="mf-child" src={monsucFuseImg(child)} alt=""/> : null}
+        {st >= 3 ? <img className="mf-child" src={monsucFuseImg(child)} style={monsterArtStyle(monsucFuseImg(child))} alt=""/> : null}
       </div>
       {st === 2 ? <span className="mf-flash" aria-hidden="true"/> : null}{/* 光は画面ぜんぶに(窓-09: 場の帯だけが白くなっていた) */}
       {st >= 3 ? <button type="button" className="mf-next" onClick={(e) => { e.stopPropagation(); onDone(); }} data-monsuc-fuse-show-next>次へ ▶</button>

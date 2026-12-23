@@ -306,7 +306,7 @@
     {"id":"ev.season.dec1.erubin1","who":"erubin","e":"normal","t":"大そうじだね。高いところは俺がやるよ"},
     {"id":"ev.season.dec2.erubin1","who":"erubin","e":"happy","t":"いい1年だったね。来年もよろしくね☺️"},
     {"id":"ev.season.dec3.erubin1","who":"erubin","e":"excited","t":"来年で最後だね。悔いのないようにいこうね"},
-    {"id":"ev.season.xmas1.erubin1","who":"erubin","e":"happy","t":"サンタさんの服、似合うかな？ 飾りつけ、楽しもうね☺️"},
+    {"id":"ev.season.xmas1.erubin1","who":"erubin","e":"happy","t":"飾りつけ、楽しもうね。高いところは任せて☺️"},
     {"id":"ev.season.xmas2.erubin1","who":"erubin","e":"normal","t":"プレゼント配りかぁ。雪道、気をつけてね"},
     {"id":"ev.season.xmas3.erubin1","who":"erubin","e":"happy","t":"メリークリスマス。今夜は、ゆっくり休もうね☺️"},
     {"id":"ev.season.pfeb1.erubin1","who":"erubin","e":"excited","t":"チョコ作り、いっしょにがんばろうね☺️"},
@@ -407,6 +407,13 @@
     {"id":"ev.wish.b.erubin1","who":"erubin","e":"normal","c":"b","t":"おけ！ 大丈夫だよ。{name}が考えて決めたことだもんね"},
     {"id":"ev.wish.done.erubin1","who":"erubin","e":"excited","t":"かなえてくれたんだね！ ありがとう、{name}。{mon}も、ほんとによくがんばったね☺️"},
     {"id":"ev.wish.miss.erubin1","who":"erubin","e":"happy","t":"いいんだよ、気にしないで。気にかけてくれただけで、うれしかったからね笑"},
+    {"id":"scn.erubin.wear.oct.a.erubin1","who":"erubin","e":"happy","t":"ハロウィンだね。{mon}、今夜は楽しもうね☺️"},
+    {"id":"scn.erubin.wear.oct.b.erubin1","who":"erubin","e":"normal","t":"町じゅう、かぼちゃでいっぱいだね。{mon}、はぐれないように歩こうね"},
+    {"id":"scn.erubin.wear.xmas.a.erubin1","who":"erubin","e":"happy","t":"クリスマスだから、赤いマントにしてみたよ☺️"},
+    {"id":"scn.erubin.wear.xmas.a.narr1","who":"narr","t":"{mon}は、白いファーに顔をうずめた。"},
+    {"id":"scn.erubin.wear.xmas.a.erubin2","who":"erubin","e":"wink","t":"ふわふわでしょ。{mon}、寒かったら入っておいで☺️"},
+    {"id":"scn.erubin.wear.xmas.b.erubin1","who":"erubin","e":"wink","t":"サンタさんの赤いマントだよ。ちょっと照れるね☺️"},
+    {"id":"scn.erubin.wear.xmas.b.erubin2","who":"erubin","e":"happy","t":"{mon}、今年もよくがんばったね。今日は、いっぱいほめるね"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });

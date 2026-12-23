@@ -39,13 +39,14 @@ function BreederMarketScreen({
   onExchangeHeroProof, eventPoints=0, onExchangeEventPoints, legendPassActive=false, legendPassLetterAvailable=false, onReadLegendPassLetter=null, onOpenUpcomingDetail, frameConditionOf=null,
   // MFバトルカードの「MFバトルカード」の売り場(区切り2)。いまはMFバトルカードのトップの「マーケットへ」から入ったときだけ渡す(デバッグ専用のあいだ)。
   // { point, starter, shop, busy, onBuyPack(packId,count), onBuyStarter(kit), onExchange(offer) }。initialSection … 最初に開く売り場
-  cardShop=null, initialSection=null,
+  // startSection … 最初に開くだけの売り場(「戻る」はマーケットの入口へ。initialSection は来た画面へ戻る)
+  cardShop=null, initialSection=null, startSection=null,
   // initialTab … 最初に開く売り場のタブ(助手ライフの「🛒 交換所で手に入れる」から: 'item' 道具の棚 / 'furniture' 家具の棚)
   initialTab=null,
 }) {
   // 2026-09-14・マーケットのタブ乱立を避けるため、最初に用途別の入口を選ぶ。
   // 入口だけこの画面のローカル状態で持ち、購入・交換・商品タブの既存stateは親側をそのまま使う。
-  const [marketSection,setMarketSection]=useState(initialSection);
+  const [marketSection,setMarketSection]=useState(initialSection||startSection);
   // MFバトルカードの売り場の、みゅあのひとこと(開いたときに1本選ぶ。台詞は data/assistants.js の MUA_CARD_SHOP_LINES)
   const [cardShopLine]=useState(()=>typeof MUA_CARD_SHOP_LINES!=='undefined'&&MUA_CARD_SHOP_LINES.length?MUA_CARD_SHOP_LINES[Math.floor(Math.random()*MUA_CARD_SHOP_LINES.length)]:{e:'normal',t:''});
   // 開いている購入/交換の確認窓。{ item, balance, stackable, countUnit, grantAmount, grantUnit, confirm(count) }
@@ -73,7 +74,7 @@ function BreederMarketScreen({
   // ダイヤショップ以外の売り場のタブ(2026-10-01 ユーザー指示「ビートPの商品をタブわけして / マーケット全体的に統一させて」)。
   // ダイヤショップのタブは本体の marketTab のまま。ほかはこの画面の中だけで持つ(マーケットを出たら最初のタブへ戻る)
   // 開ける画面から戻ったときは、買ったときのタブで開く(cardShopScrollMemo)
-  const [sectionTabs,setSectionTabs]=useState(()=>initialSection==='card'&&cardShopScrollMemo.pending&&cardShopScrollMemo.tab?{card:cardShopScrollMemo.tab}:(initialSection&&initialTab?{[initialSection]:initialTab}:{}));
+  const [sectionTabs,setSectionTabs]=useState(()=>(initialSection==='card'||startSection==='card')&&cardShopScrollMemo.pending&&cardShopScrollMemo.tab?{card:cardShopScrollMemo.tab}:(initialSection&&initialTab?{[initialSection]:initialTab}:{}));
   const cardListRef = React.useRef(null);
   // 助手ライフの「🛒 交換所で手に入れる」から「アイテム」タブで開いたときは、2人に贈る道具の所まで送る(1回だけ)
   React.useEffect(()=>{
@@ -92,7 +93,7 @@ function BreederMarketScreen({
   // 戻ったとき: 位置を戻す。戦術カードなどは中身が後から出るので、行が出るまで数コマ待つ(scrollIntoView は使わない)
   React.useLayoutEffect(()=>{
     const memo=cardShopScrollMemo;
-    if (!(initialSection==='card'&&memo.pending)) return;
+    if (!((initialSection==='card'||startSection==='card')&&memo.pending)) return;
     memo.pending=false;
     let tries=0, raf=0;
     const apply=()=>{
@@ -364,7 +365,8 @@ function BreederMarketScreen({
           いちばん使うダイヤショップ(大きい板・ダイヤの印)→ 交換所(小さい板)。
           ダイヤショップの板の絵は、ゲームでダイヤを表す決まった印 💎(所持ダイヤと同じ)。円盤石は中の品の絵なので板には使わない(2026-12-06 社長 r1206-003 追記1)。所持は板の一言に1行で出す。
           板の字は短くし、正式な名前は aria-label に渡す(読み上げ・検査・撮る道具はそれで探す)。押した先は前と同じ。部品は 41-place-ui.jsx */}
-      {!marketSection&&<PlaceHero src="images/home/market-scene.webp" pos="50% 42%" className="short w-full max-w-md mx-auto" data-market-hero/>}
+      {!marketSection&&homeRefreshOn()&&<PlaceHero src="images/home-refresh/scenes/market.webp" pos="59% 70%" className="short w-full max-w-md mx-auto" style={{minHeight:'clamp(128px, 43vw, 164px)'}} data-market-hero/>}
+      {!marketSection&&!homeRefreshOn()&&<PlaceHero src="images/home/market-scene.webp" pos="50% 42%" className="short w-full max-w-md mx-auto" data-market-hero/>}
       {!marketSection&&(()=>{
         // 所持数は9桁(1億)から縮めて出す(N5)。細かい数は各ショップの中の大きな欄で見られる
         const shops=[
@@ -657,6 +659,7 @@ function BreederMarketScreen({
         countUnit={sheet.countUnit||'個'}
         grantAmount={sheet.grantAmount||0}
         grantUnit={sheet.grantUnit||''}
+        maxCount={sheet.maxCount}
         quantity={sheetQuantity}
         onQuantity={setSheetQuantity}
         pending={sheetPending||purchaseProcessing}

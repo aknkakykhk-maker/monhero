@@ -66,7 +66,7 @@ const msxTpBonusText = (mem) => {
   // 3つとも出す(前は2つ+「ほか◯つ」で、2つだけだと思われていた・2026-12-02 プレイヤーの声)。
   // 3つ以上のときは能力の名前を省いて絵と数だけにし、1〜2行に収める。名前は押したときの title と「効果・詳細」の窓で見られる
   const ic = mem.top.length > 2;
-  return mem.top.map((k, i) => <React.Fragment key={k}>{i ? ' ' : null}<span className={ic ? 'msx-tp-bn ic' : 'msx-tp-bn'} title={`${MSX_STAT_NAME[k]}+${Math.round((mem.bonus && mem.bonus[k]) || 0)}%`} data-msx-tp-bn={k}>{MSX_STAT_ICON[k]}<span className="n">{MSX_STAT_NAME[k]}</span>+{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></React.Fragment>);
+  return mem.top.map((k, i) => <React.Fragment key={k}>{i ? ' ' : null}<span className={ic ? 'msx-tp-bn ic' : 'msx-tp-bn'} title={`${MSX_STAT_NAME[k]}+${Math.round((mem.bonus && mem.bonus[k]) || 0)}%`} data-msx-tp-bn={k} data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : MSX_STAT_ICON[k]}<span className="n">{MSX_STAT_NAME[k]}</span>+{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></React.Fragment>);
 };
 
 // おまかせ: 総合力の高い順に、空いている枠(フレンドのいる枠 skip を除く6枠)を埋める。足りない枠は空き(ベースモン)。返り値は新しい枠の並び
@@ -88,9 +88,9 @@ function msxTpSupport(mem, SUC) {
     <div className="cap">サポート情報<span>基本値</span></div>
     <div className="msx-md-kv"><b>親密度(はじめ)</b><span>{mem.bond0}</span></div>
     <div className="msx-md-kv"><b>友情タッグの強さ</b><span>+{Math.round(Number(mem.tag) || 0)}%</span></div>
-    <div className="msx-md-kv"><b>得意率</b><span>+{Math.round((Number(mem.fav) || 0) * 100)}%{Array.isArray(mem.top) && mem.top[0] ? `(${MSX_STAT_ICON[mem.top[0]] || ''}${MSX_STAT_NAME[mem.top[0]] || ''})` : ''}</span></div>
+    <div className="msx-md-kv"><b>得意率</b><span>+{Math.round((Number(mem.fav) || 0) * 100)}%{Array.isArray(mem.top) && mem.top[0] ? `(${msxKit() ? '' : MSX_STAT_ICON[mem.top[0]] || ''}${MSX_STAT_NAME[mem.top[0]] || ''})` : ''}</span></div>
     {(Array.isArray(mem.top) ? mem.top : []).slice(0, 3).map((k) => (
-      <div key={k} className="msx-md-kv"><b>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</b><span>{ch[k] != null ? `来やすさ ${Math.round(ch[k] * 100)}%・` : ''}伸び +{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></div>
+      <div key={k} className="msx-md-kv"><b data-ki={msxKiOf(MSX_STAT_ICON[k])}>{msxKit() ? null : MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</b><span>{ch[k] != null ? `来やすさ ${Math.round(ch[k] * 100)}%・` : ''}伸び +{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span></div>
     ))}
     <div className="msx-note">基本値です。実際の効果は発動条件などで変わります</div>
   </>);
@@ -305,7 +305,7 @@ function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, mem
 //   上に「編成の合計」の表: 効果ごとに1行(アイコン・名前・合計と上限のゲージ・効いている子の顔)。行を押すと説明と1体ずつの値が開く。
 //   「効果ごと/モンスターごと」の切り替え。合計の数え方は芯と同じ: 1つだけ効く効果(msxTpOneOnly)はいちばん大きい1体、それ以外は足し合わせ。
 //   上限は表(CAP)の v。組(group)の上限は、同じ組の効果を合わせた合計で見る。言葉は画面の用語(型の名前・「重複」は出さない)
-const msxEfNum = (AT, id, x) => { const a = AT.BY_ID[id]; return a && a.k === 'mul' && a.u === '倍' ? (x - 1) * 100 : x; };
+const msxEfNum = (AT, id, x) => { const a = AT.BY_ID[id]; return a && a.k === 'mul' && a.u === '倍' ? (x - 1) * 100 : typeof AT.showOf === 'function' ? AT.showOf(id, x) : x; }; // showOf … 体力の2つは本当に効く数にする
 const msxEfText = (AT, id, x) => {
   const a = AT.BY_ID[id]; if (!a) return '';
   if (a.k === 'on') return 'あり';
@@ -340,7 +340,7 @@ function MsxTeamEffects({ members, onClose }) {
     const total = one ? msxEfNum(AT, id, best) : rows.reduce((t, r) => t + msxEfNum(AT, id, r.v), 0);
     return { id, d: g.d, one, rows, total };
   }).sort((x, y) => y.rows.length - x.rows.length || String(x.d.name).localeCompare(String(y.d.name), 'ja'));
-  const capOf = (id) => { const c = AT && AT.CAP ? AT.CAP[id] : null; return c && Number.isFinite(c.v) ? c : null; };
+  const capOf = (id) => { const c = AT && AT.CAP ? AT.CAP[id] : null; return c && Number.isFinite(c.v) && !(AT.SHOW_MUL && AT.SHOW_MUL[id]) ? c : null; }; // 体力の2つは上限で止まらない
   const groupTotal = (grp) => list.filter((e) => { const c = capOf(e.id); return c && c.group === grp; }).reduce((t, e) => t + e.total, 0);
   const face = (mi, dim) => { const m = members[mi]; return <span key={mi} className={`msx-ef-fc${dim ? ' dim' : ''}`}><MsxMonFace species={m.species} colors={m.colors}/></span>; };
   return (

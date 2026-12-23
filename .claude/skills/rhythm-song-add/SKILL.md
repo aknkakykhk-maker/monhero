@@ -14,9 +14,8 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 ## 守ること(ルートの CLAUDE.md ⑥-3 から移した本文。ここが正本)
 
 **「新曲実装」と動画・画像だけが投げられたら、それ以上聞き返さずに最後まで通す。**
-曲名は動画のファイル名から取る。手順はスキルにしてある。**`rhythm-song-add` スキルを開いてから
-始める**(`.claude/skills/rhythm-song-add/SKILL.md`)。落とし穴と経緯:
-[`docs/rules/RHYTHM_SONG.md`](../../../docs/rules/RHYTHM_SONG.md)、仕組みの正本:
+曲名は動画のファイル名から取る(UTF-8 を16進で綴った名前ならデコードする)。
+経緯の記録(読まなくてよい): [`docs/history/rules/RHYTHM_SONG.md`](../../../docs/history/rules/RHYTHM_SONG.md)、仕組みの正本:
 [`docs/spec/RHYTHM_MODE.md`](../../../docs/spec/RHYTHM_MODE.md)
 
 > ⚠️ **例外はひとつだけ。難易度は、こちらで決めずに聞く**(2026-09-12の指示)。
@@ -108,6 +107,7 @@ FF="$SCRATCH/ffwork/node_modules/ffmpeg-static/ffmpeg"
 > ⚠️ **Playwright の Chromium は AAC も Opus も読めない。** `rhythm-audio-reencode.js` へ
 > mp4 / m4a を直接渡すと `EncodingError: Unable to decode audio data` で止まる。
 > ffmpeg で WAV にしてから渡す。mp3 は Chromium が読めるのでそのまま渡せる。
+> 解析は読み込みの経路で結果が変わるので、既定の Chromium のまま使う(2026-10-01 社長。`MHB_AUDIO_DECODE` で変えない)。
 
 ---
 
@@ -335,6 +335,24 @@ node tools/mode/rhythm-chart-level.js --write
 node tools/mode/song-files/author.js collect <songId>
 node tools/build.js
 ```
+
+### 6-0. 新しい作り方で譜面を作る(新曲は基本これ・2026-12-22 社長「この方向で仕上げる」)
+
+場面(Aメロ・盛り上がる前・サビなど)と曲調に合わせて譜面の顔を変える作り方。上の `rhythm-chart-v3-pipeline.js --release` の行だけを、次に置きかえる。ほかの行は同じ。
+
+```bash
+bash tools/programs/install.sh stems                            # その環境で1回だけ(約1.3GB。リポジトリの外に入る)
+# 曲の一覧(rhythm-song-registry.json)のその曲に "stemsV4": true と、いつもの "chainSlide": true, "chainShapes": true, "flowPlacement": true を書く
+node tools/mode/chart-make-v2.js --track <track_id> --work <作業フォルダ> --install
+node tools/mode/rhythm-chart-v3-pipeline.js --track <track_id> --release --from-authoring
+```
+
+- 先に §5 の解析を済ませる(テンポは今までどおり候補を比べる)。解析は作業フォルダの `plain/` に控えが残る
+- 出てきた**場面の並びと曲調を、曲を聴いて確かめる**。「自信なし」の所は特に。曲調が違えば `--style rock|electro|ballad|folk|cute|pop` を付けて `--from merge` でやり直す
+- HELL は今までどおり 6-2(`rhythm-hell-mix.js`)。書き足した解析を読むので、同じ場面の顔が付く
+- 直しの言い方とつまみの表は [`docs/progress/beat/chart-gen-v2-20261222/README.md`](../../../docs/progress/beat/chart-gen-v2-20261222/README.md)。難易度は今までどおり §7 で社長に聞く
+- 楽器を分ける道具が入らない環境では、今までの作り方(`--release`)で作ってよい。その場合は `stemsV4` を書かない
+- 分けた音・学習済みの重みは、コミットしない・外へ送らない
 
 全曲版にほかの曲の変更が混じったときは `collect` が止まる。正本の差分を先に調べ、既存曲の中身は変えない。
 
@@ -656,13 +674,8 @@ ln -sfn "$PWD/tools/node_modules" "$SCRATCH/pre/tools/node_modules"
 
 ```bash
 git add -A && git commit    # ②③のとおり確認は取らない
-node tools/merge-main.js    # ★PRを作る直前に必ず(main を取り込み、生成物のぶつかりは道具が作り直して解く)
-git push -u origin <ブランチ>
-# PR作成 → squash merge → git reset --hard origin/main → push
+# PR とマージは AGENTS.md「PR とマージ」の順番で(node tools/ctx.js ship)
 ```
-
-マージ後にリモートのブランチが消えていることがある。`--force-with-lease` は失敗するので
-`git push -u origin <ブランチ>`（新規作成）でよい。
 
 ---
 

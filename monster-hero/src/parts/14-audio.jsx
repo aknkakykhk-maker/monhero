@@ -158,6 +158,8 @@ const Audio_ = (() => {
     "audio/bgm-battle-5.mp3": "a911ffe142ba",
     "audio/bgm-battle-ichika.mp3": "ca746d1d2ba6",
     "audio/bgm-battle.mp3": "a1e6f8499e9e",
+    "audio/bgm-beyond-the-falling-sky-full.mp3": "91e048c11230",
+    "audio/bgm-beyond-the-falling-sky.mp3": "01700acdc96b",
     "audio/bgm-beyond-the-same-sky-short.mp3": "fc0c43a87755",
     "audio/bgm-beyond-the-same-sky.mp3": "4719843e73e2",
     "audio/bgm-big-bridge-no-shitou.mp3": "a36d408f3389",
@@ -390,6 +392,31 @@ const Audio_ = (() => {
     "audio/se-raid-punch.mp3": "8b1e7fc8c8aa",
     "audio/se-raid-slash.mp3": "5c7a5a1dc9b3",
     "audio/se-raid-whoosh.mp3": "d741752e2574",
+    "audio/se-su-appear.mp3": "7dde896ebd7f",
+    "audio/se-su-bad.mp3": "566561230028",
+    "audio/se-su-drum.mp3": "65c09bd9b3fa",
+    "audio/se-su-fail.mp3": "b233e6edec4a",
+    "audio/se-su-flash.mp3": "1dde14172fd0",
+    "audio/se-su-fuse-light.mp3": "1cd3ef69adfe",
+    "audio/se-su-fuse-spin.mp3": "44746ccf6171",
+    "audio/se-su-gather.mp3": "575e3a51b7e0",
+    "audio/se-su-go.mp3": "388f3803b82d",
+    "audio/se-su-grand.mp3": "62c82143d930",
+    "audio/se-su-great.mp3": "c9589fbd7f19",
+    "audio/se-su-impact.mp3": "c860f99fe23d",
+    "audio/se-su-levelup.mp3": "bd831bd481f8",
+    "audio/se-su-lose.mp3": "39a998d6a9e8",
+    "audio/se-su-period.mp3": "df76a3e32b7b",
+    "audio/se-su-place.mp3": "b98f807588cf",
+    "audio/se-su-praise.mp3": "2601336b112f",
+    "audio/se-su-qi.mp3": "394f4459cd1d",
+    "audio/se-su-sparkle.mp3": "0b49d33d57f6",
+    "audio/se-su-step.mp3": "46a1734bf938",
+    "audio/se-su-success.mp3": "a499f1d0acd6",
+    "audio/se-su-throw.mp3": "fa662f9c1f9d",
+    "audio/se-su-use.mp3": "36977501f801",
+    "audio/se-su-whoosh.mp3": "395bfd53fae3",
+    "audio/se-su-win.mp3": "87c546b283d6",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -421,6 +448,56 @@ const Audio_ = (() => {
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/se-xmas-wind-gust-long.mp3": "616de60bc1ab",
     "audio/se-xmas-wind-whistle.mp3": "9866200bea3e",
+    "audio/voice-fx-ae.mp3": "e62edcf8702a",
+    "audio/voice-fx-am.mp3": "f202faa9a0f7",
+    "audio/voice-result2-atsu_ae_1.mp3": "4efb9cd0dff0",
+    "audio/voice-result2-atsu_ae_2.mp3": "9886ba014ef5",
+    "audio/voice-result2-atsu_am_1.mp3": "22db046521d9",
+    "audio/voice-result2-atsu_am_2.mp3": "d6bd58ac538d",
+    "audio/voice-result2-atsu_fc_1.mp3": "32864575ca6f",
+    "audio/voice-result2-atsu_fc_2.mp3": "b5f354426ccc",
+    "audio/voice-result2-dra_ae_1.mp3": "1c5b00370652",
+    "audio/voice-result2-dra_ae_2.mp3": "547e22995f5c",
+    "audio/voice-result2-dra_am_1.mp3": "e1f12cf1a59a",
+    "audio/voice-result2-dra_am_2.mp3": "f88b6026694a",
+    "audio/voice-result2-dra_fc_1.mp3": "292850542606",
+    "audio/voice-result2-dra_fc_2.mp3": "dd23b4538967",
+    "audio/voice-result2-erubin_ae_1.mp3": "8924bcaaa895",
+    "audio/voice-result2-erubin_ae_2.mp3": "74c335c0107f",
+    "audio/voice-result2-erubin_am_1.mp3": "c8f8e6f84e30",
+    "audio/voice-result2-erubin_am_2.mp3": "67c8210833f6",
+    "audio/voice-result2-erubin_fc_1.mp3": "f2805ff4d565",
+    "audio/voice-result2-erubin_fc_2.mp3": "3833b9ee3203",
+    "audio/voice-result2-kiki_ae_1.mp3": "caead30651c7",
+    "audio/voice-result2-kiki_ae_2.mp3": "2ca7cff209f7",
+    "audio/voice-result2-kiki_am_1.mp3": "31952d2ce09b",
+    "audio/voice-result2-kiki_am_2.mp3": "02e96d41e4eb",
+    "audio/voice-result2-kiki_fc_1.mp3": "29d1ebbc0b9a",
+    "audio/voice-result2-kiki_fc_2.mp3": "29b2ba0ed7e0",
+    "audio/voice-result2-kyuko_ae_1.mp3": "2f9577a25090",
+    "audio/voice-result2-kyuko_ae_2.mp3": "f797d300e05c",
+    "audio/voice-result2-kyuko_am_1.mp3": "7a0c27c0ddf3",
+    "audio/voice-result2-kyuko_am_2.mp3": "6512f277f08b",
+    "audio/voice-result2-kyuko_fc_1.mp3": "0875f4fc7382",
+    "audio/voice-result2-kyuko_fc_2.mp3": "fc4b920a4ae2",
+    "audio/voice-result2-momosuke_ae_1.mp3": "b95a96d1db74",
+    "audio/voice-result2-momosuke_ae_2.mp3": "4512cac41630",
+    "audio/voice-result2-momosuke_am_1.mp3": "35a195aeddac",
+    "audio/voice-result2-momosuke_am_2.mp3": "7b2908091f91",
+    "audio/voice-result2-momosuke_fc_1.mp3": "2c1aa161ccf9",
+    "audio/voice-result2-momosuke_fc_2.mp3": "91ddd2f658f5",
+    "audio/voice-result2-mua_ae_1.mp3": "2d2e4ae4f76a",
+    "audio/voice-result2-mua_ae_2.mp3": "2cc3b1c4235e",
+    "audio/voice-result2-mua_am_1.mp3": "9ece7aea00f9",
+    "audio/voice-result2-mua_am_2.mp3": "5eaa37cfe4c8",
+    "audio/voice-result2-mua_fc_1.mp3": "17cb87627ad9",
+    "audio/voice-result2-mua_fc_2.mp3": "8adef0b89534",
+    "audio/voice-result2-sorashido_ae_1.mp3": "9cef4946ea61",
+    "audio/voice-result2-sorashido_ae_2.mp3": "26593f1b8db1",
+    "audio/voice-result2-sorashido_am_1.mp3": "391140fb8c0b",
+    "audio/voice-result2-sorashido_am_2.mp3": "3e772f35f41e",
+    "audio/voice-result2-sorashido_fc_1.mp3": "1a87df507330",
+    "audio/voice-result2-sorashido_fc_2.mp3": "e8ea0759bd57",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
@@ -601,6 +678,33 @@ const Audio_ = (() => {
   // data … 取ってきた中身(ArrayBuffer)が手元にあれば渡す(長い曲かどうかを先に見るため、モンヒロビートが先に取る)。無ければ取りに行く
   // sceneBgm … 場面の曲として読む(BGM_LONG_SEC より長ければ丸ごと広げず、区切って鳴らす側へ回す)
   // rhythm … モンヒロビートの試聴として読む(メモリの少ない端末では短めの曲も区切る・rhythmLongSec)
+  // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
+  // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
+  const AUDIO_STALL_MS = 20000;
+  const fetchAudioBytes = async (url) => {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = 0;
+    const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
+    alive();
+    try {
+      const res = await fetch(audioUrlWithKey(url), ac ? { cache: 'force-cache', signal: ac.signal } : { cache: 'force-cache' });
+      if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
+      const reader = ac && res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
+      // 届き方を見られない端末では、中身が届き終わるまで切らずに待つ(8秒の窓から戻れる)
+      if (!reader) { clearTimeout(timer); return await res.arrayBuffer(); }
+      // 置き場は1つだけ作り、届いた分を書き足す(細切れをためてからつなぐと、終わりに2曲ぶんのメモリが要る)
+      const size = Number(res.headers && res.headers.get && res.headers.get('content-length'));
+      let buf = new Uint8Array(size > 0 ? size : 1048576), n = 0;
+      for (;;) {
+        alive();
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
+        buf.set(value, n); n += value.length;
+      }
+      return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
+    } finally { clearTimeout(timer); }
+  };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
     if (loadingBuffers.has(key)) return loadingBuffers.get(key);
@@ -613,10 +717,7 @@ const Audio_ = (() => {
     // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げない(スマホのメモリで広げ切れない)。
     // 中身を取ってきた時点で見分けて断り、区切って鳴らす側(演奏は startRhythmTrack、BGM は startBgmLong)へ回す。
     // 先読み(preloadBGM・prepareBGM)が長い曲を丸ごと広げてしまうこともこれで無くなる(2026-11-23 r1119-134)
-    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetch(audioUrlWithKey(url), { cache: 'force-cache' }).then((res) => {
-      if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-      return res.arrayBuffer();
-    }))).then((bytes) => {
+    const request = (data ? Promise.resolve(data) : ((longSongBytes.has(url) || (sceneBgm && bgmLongBytes.has(url))) ? Promise.resolve(null) : fetchAudioBytes(url))).then((bytes) => {
       const known = longSongBytes.get(url) || (sceneBgm ? bgmLongBytes.get(url) : null);
       if (known) throw longSongError(known);
       // MP3 の最小ビットレートは 8 kbps。フレームごとの切り捨てを含めても秒に 900 バイト以上。
@@ -1033,9 +1134,7 @@ const Audio_ = (() => {
   const fetchSongBytes = async (url, longSec = rhythmLongSec()) => {
     const hit = longSongBytes.get(url) || (longSec < rhythmLongSec() ? forcedSongBytes.get(url) : null); if (hit) return hit;
     const scene = reuseSceneLong(url, longSec); if (scene) return scene;
-    const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache' });
-    if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-    return longEntryOf(url, new Uint8Array(await res.arrayBuffer()), longSec);
+    return longEntryOf(url, new Uint8Array(await fetchAudioBytes(url)), longSec);
   };
   // 2つの音の波形を突き合わせ、b[j] が a[j+L] に当たる L(サンプル・小数)を探す。L0 の前後 R だけ見る
   // 作業用の配列は使い回す(2026-11-28 r1126-100「ワルキューレの原曲がかくつく」)。演奏中も約20秒ごとにつなぎ目を合わせるので、
@@ -1495,7 +1594,8 @@ const Audio_ = (() => {
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
-      player.start();
+      // now … 今すぐ鳴らす(2026-12-22)。何も渡さないと Tone の先読みのぶん 0.1秒あとに鳴り、絵に時刻を合わせても音だけ遅れる。前からの音は、その遅れのまま
+      if (opts && opts.now && typeof Tone.immediate === 'function') player.start(Tone.immediate()); else player.start();
       const stop = (fadeSec = 0.25) => {
         if (done) return;
         if (fadeSec === 0) { try { player.stop(); } catch (e) {} dispose(); return; }
@@ -2071,5 +2171,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();

@@ -24,7 +24,7 @@ const isEventBossId = (id) => EVENT_BOSS_IDS.includes(String(id || ''));
 const ENEMY_ART_LAYOUT = {
   default: { scanScale:1, waveDetailScale:1, objectPosition:'center' },
   Moo: { scanScale:2.75, waveDetailScale:2, objectPosition:'center 48%' },
-  // ★タクティクスバトルの敵。絵は長辺160pxにそろえてあるが、鎌・斧・翼のように
+  // ★タクティクスバトルの敵。絵は長辺480pxにそろえてあるが、鎌・斧・翼のように
   //   細長いものが付いていると長辺をそこに取られ、本体が小さく見える。
   //   どれくらい小さく見えるかは node tools/image/enemy-art-size-report.js で測れる
   //   (56pxの枠に色が乗る面積。配信中の敵は13%〜68%・まんなか31%)。
@@ -892,7 +892,10 @@ const createBattleEnemy = (wave, difficulty, forcedEnemyKey=null, powerOverride=
     id:enemyKey || `missing-wave-${wave}`,
     // ★難易度を敵そのものに持たせる。タクティクスは難易度で使える技の本数が変わるので、
     //   行動表を引くたびに「いまの難易度」を別経路で探すと、実戦とSCANでずれる
-    difficulty:safeDifficulty,
+    // タクティクスの極限は、選んだ段(極限の表にある難易度)を options.actionDifficulty で渡す。
+    //   ランの難易度は 'Normal' のまま動くので、渡さないと使う技が Normal の本数になる。強さ(power)には効かない
+    difficulty:tacticsEnemies && options && typeof TACTICS_DIFFICULTY_ACTION_DELTA !== 'undefined'
+      && Object.prototype.hasOwnProperty.call(TACTICS_DIFFICULTY_ACTION_DELTA, options.actionDifficulty) ? options.actionDifficulty : safeDifficulty,
     name:base?.name || '敵データ未設定',
     imgUrl:base?.imgUrl || '',
     emoji:base?.emoji || '❓',

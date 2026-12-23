@@ -88,8 +88,20 @@ const MH_SMALL_ART_NOVEL=[
 ];
 const MH_SMALL_ART=Object.freeze({
   ...Object.fromEntries(MH_SMALL_ART_NOVEL.map((v)=>[v.split('?')[0].replace(/^images\/small-art\//,'images/'),v])),
+  // モンサクの編成の列・吹き出しの助手の顔(28〜34px)と、入口の部屋に立つみゅあ(高さ 170px ほど)
+  ...Object.fromEntries(['images/small-art/assistant/fullbody-view/mua__happy.webp','images/small-art/assistant/face/atsu_angry.PNG','images/small-art/assistant/face/atsu_crying.PNG','images/small-art/assistant/face/atsu_excited.PNG','images/small-art/assistant/face/atsu_happy.PNG','images/small-art/assistant/face/atsu_normal.PNG','images/small-art/assistant/face/atsu_sleep.PNG','images/small-art/assistant/face/atsu_surprise.PNG','images/small-art/assistant/face/atsu_troubled.PNG','images/small-art/assistant/face/atsu_wink.PNG','images/small-art/assistant/face/dra_angry.PNG','images/small-art/assistant/face/dra_crying.PNG','images/small-art/assistant/face/dra_excited.PNG','images/small-art/assistant/face/dra_happy.PNG','images/small-art/assistant/face/dra_normal.PNG','images/small-art/assistant/face/dra_surprise.PNG','images/small-art/assistant/face/dra_troubled.PNG','images/small-art/assistant/face/dra_wink.PNG','images/small-art/assistant/face/erubin_angry.PNG','images/small-art/assistant/face/erubin_crying.PNG','images/small-art/assistant/face/erubin_excited.PNG','images/small-art/assistant/face/erubin_happy.PNG','images/small-art/assistant/face/erubin_normal.PNG','images/small-art/assistant/face/erubin_surprise.PNG','images/small-art/assistant/face/erubin_troubled.PNG','images/small-art/assistant/face/erubin_wink.PNG','images/small-art/assistant/face/kiki_angry.PNG','images/small-art/assistant/face/kiki_crying.PNG','images/small-art/assistant/face/kiki_excited.PNG','images/small-art/assistant/face/kiki_happy.PNG','images/small-art/assistant/face/kiki_normal.PNG','images/small-art/assistant/face/kiki_sleep.PNG','images/small-art/assistant/face/kiki_surprise.PNG','images/small-art/assistant/face/kiki_troubled.PNG','images/small-art/assistant/face/kiki_wink.PNG','images/small-art/assistant/face/kyuko_angry.PNG','images/small-art/assistant/face/kyuko_crying.PNG','images/small-art/assistant/face/kyuko_excited.PNG','images/small-art/assistant/face/kyuko_happy.PNG','images/small-art/assistant/face/kyuko_normal.PNG','images/small-art/assistant/face/kyuko_sleep.PNG','images/small-art/assistant/face/kyuko_surprise.PNG','images/small-art/assistant/face/kyuko_troubled.PNG','images/small-art/assistant/face/kyuko_wink.PNG','images/small-art/assistant/face/momosuke_angry.PNG','images/small-art/assistant/face/momosuke_crying.PNG','images/small-art/assistant/face/momosuke_excited.PNG','images/small-art/assistant/face/momosuke_happy.PNG','images/small-art/assistant/face/momosuke_normal.PNG','images/small-art/assistant/face/momosuke_sleep.PNG','images/small-art/assistant/face/momosuke_surprise.PNG','images/small-art/assistant/face/momosuke_troubled.PNG','images/small-art/assistant/face/momosuke_wink.PNG','images/small-art/assistant/face/myua_angry.PNG','images/small-art/assistant/face/myua_crying.PNG','images/small-art/assistant/face/myua_excited.PNG','images/small-art/assistant/face/myua_happy.PNG','images/small-art/assistant/face/myua_normal.PNG','images/small-art/assistant/face/myua_sleep.PNG','images/small-art/assistant/face/myua_surprise.PNG','images/small-art/assistant/face/myua_troubled.PNG','images/small-art/assistant/face/myua_wink.PNG','images/small-art/assistant/face/sorashido_angry.PNG','images/small-art/assistant/face/sorashido_crying.PNG','images/small-art/assistant/face/sorashido_excited.PNG','images/small-art/assistant/face/sorashido_happy.PNG','images/small-art/assistant/face/sorashido_normal.PNG','images/small-art/assistant/face/sorashido_sleep.PNG','images/small-art/assistant/face/sorashido_surprise.PNG','images/small-art/assistant/face/sorashido_troubled.PNG','images/small-art/assistant/face/sorashido_wink.PNG'].map((v)=>[v.replace('/small-art/','/'),v])),
   'images/enemies/santa-black.png':'images/small-art/enemies/santa-black.png',
   'images/enemies/santa-red.png':'images/small-art/enemies/santa-red.png',
+  // タクティクスの敵9体(元は長辺480px)。全WAVE詳細の56pxの枠と、戦闘中の小さい顔(14〜16px)だけ(2026-12-22)
+  'images/enemies/kawazumo.png':'images/small-art/enemies/kawazumo.png',
+  'images/enemies/metalner.png':'images/small-art/enemies/metalner.png',
+  'images/enemies/inari.png':'images/small-art/enemies/inari.png',
+  'images/enemies/koinobori.png':'images/small-art/enemies/koinobori.png',
+  'images/enemies/delpiero.png':'images/small-art/enemies/delpiero.png',
+  'images/enemies/dokudoku.png':'images/small-art/enemies/dokudoku.png',
+  'images/enemies/lamia.png':'images/small-art/enemies/lamia.png',
+  'images/enemies/nyarlathotep.png':'images/small-art/enemies/nyarlathotep.png',
+  'images/enemies/splatter.png':'images/small-art/enemies/splatter.png',
   'images/story-bg/monhero_plaza.jpg':'images/small-art/story-bg/monhero_plaza.jpg',
   'images/story-bg/monhero_plaza_evening.jpg':'images/small-art/story-bg/monhero_plaza_evening.jpg',
   'images/story-bg/monhero_night.jpg':'images/small-art/story-bg/monhero_night.jpg',
@@ -581,6 +593,10 @@ const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-02
 //   ヘルプの一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。そのため印をここ(前の部品)に置く。
 //   ★15時に BEAT_QUEST_RELEASE を真にするとき、これも一緒に真にする(両方が真のときだけ出る・17-release の RELEASE_FLAGS.beatQuestTrial)
 const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false; // 2026-12-16 体験版のお休み中は偽(お知らせの一覧を作る時は BEAT_QUEST_RELEASE が読めず、こちらだけで決まって「戻ってきました」が出てしまった)
+// ビートダンジョン・無限回廊(本体・違う遊び・お話)のヘルプと更新履歴を出す印。ヘルプと更新履歴の一覧は読み込みの時に1回だけ作るので、
+//   あとの部品の印(39・80 の rhythmDungeonOpen ほか)はその時まだ読めず、公開しているのに頁が出なかった(2026-12-22 総点検22番)。そのため印をここ(前の部品)に置く。
+//   ★39-rhythm-dungeon.jsx の公開の印を下ろすときは、これも一緒に下ろす(食い違いは tools/help-live-flags-check.js が見張る)
+const RHYTHM_DUNGEON_NOTICE_RELEASE = true;
 // タクティクスバトルの公開は2段階。β版では**タクティクスプロだけ**遊べるようにする
 // (2026-09-20 ユーザー指示「公開の前にβ版としてプロモードだけ出来るようにして」)。
 // true のあいだは
@@ -642,6 +658,8 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   get rhythmDungeonStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.rhythmDungeonStory === true; },
   // ビートクエスト第1章のお話(bq_ch1_ep1〜10・2026-12-12 r1212-002)。公開の印は 17-release の RELEASE_FLAGS.beatQuestStory(ビートクエスト本体の印と同じ)
   get beatQuestStory() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.beatQuestStory === true; },
+  // クリスマスのイベントが終わったあと(特別編が過去イベントに並ぶ)
+  get xmasEnded() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.xmasEnded === true; },
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
@@ -657,7 +675,7 @@ const EVENT_STORY_CLOSING_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 const EVENT_STORY_PERIODS = Object.freeze([
   Object.freeze({ id:'halloween_night_2026', name:'ハロウィン・ナイト／カボチャの大王ジャック', story:/^(halloween_night_2026_|raid_jack_)/, endAt:'2026-11-01T04:00:00+09:00',
     closing:Object.freeze(['raid_jack_ending_cleared', 'raid_jack_ending_notcleared']), replayAll:true }),
-  Object.freeze({ id:'xmas_2026', name:'聖夜の名探偵', story:/^(xmas_story_|raid_xmas_)/, endAt:'2026-12-31T04:00:00+09:00',
+  Object.freeze({ id:'xmas_2026', name:'聖夜の名探偵', story:/^(xmas_story_|raid_xmas_|xmas_special_)/, endAt:'2026-12-31T04:00:00+09:00',
     closing:Object.freeze(['raid_xmas_ending_cleared', 'raid_xmas_ending_notcleared']), replayAll:true }),
   Object.freeze({ id:'symphony_2026_09_17', name:'異世界交響祭', story:/^symphony_2026_09_17/, endAt:'2026-09-21T04:00:00+09:00',
     closing:Object.freeze(['symphony_2026_09_17_thanks']), replayAll:true }),
@@ -707,7 +725,12 @@ const eventReplayDateText = (event) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof event?.date === 'string' ? event.date : '');
   return m ? `${m[1]}/${m[2]}/${m[3]}` : '';
 };
-const eventReplaySorted = (keep) => ((typeof EVENT_REPLAYS !== 'undefined' && EVENT_REPLAYS) || [])
+// 会話の台本(EVENT_REPLAYS)ではなく、専用の読む画面で開くお話。一覧・まとまり・数え方はほかのお話と同じに並べ、押すと 60-app.jsx が reader の画面を開く。
+//   しおりと既読は、その画面の今までの保存をそのまま使う(ここでは何も保存しない)
+const EVENT_REPLAY_READERS = Object.freeze([
+  Object.freeze({ id:'xmas_special_2026', reader:'xmas_special', date:'2026-12-19 23:33', title:'クリスマス特別編 ～光の輪に花が咲くまで～', script:Object.freeze([]), unlockedKey:'xmasSpecialSeen', releaseFlag:'xmasEnded', group:'xmas' }),
+]);
+const eventReplaySorted = (keep) => [...((typeof EVENT_REPLAYS !== 'undefined' && EVENT_REPLAYS) || []), ...EVENT_REPLAY_READERS]
   .filter(keep)
   .map((event, index) => ({ event, index, ms: eventReplayDateMs(event) }))
   .sort((a, b) => (a.ms == null ? 1 : 0) - (b.ms == null ? 1 : 0) || (b.ms || 0) - (a.ms || 0) || a.index - b.index)
@@ -913,7 +936,7 @@ const TACTICS_SPECIES_MODE = Object.freeze({
     ['⚔️','編成','勇者モン1体と供モン最大3体で挑みます。選べるのは、その種族の解放済みベースモンと所持マスモンだけです。同じモンスターは1体までですが、同じ種族の別のモンスターなら一緒に連れていけます。'],
     ['❤️','ステータスの持ち方','ライフ・ちから・丈夫さ・ガッツを1体ずつ持ちます(クラシックバトルはパーティ全員ぶんの合計)。倒れたモンスターはその場では戦えなくなり、ライフが満タンまで戻ると立ち上がります。全員が倒れたときだけ負けです。'],
     ['🤝','供モンの加入','事前に選んだ供モンは、WAVE2・4・6をクリアしたときに1体ずつ加わります。加わるとそのぶん敵も強くなります。'],
-    ['👹','難しさ','難易度は14段階です。最初の5段階は最初から挑めます。その先は、同じ種族で1つ前の難易度をクリアすると順に解放されます。'],
+    ['👹','難しさ','難易度は22段階です。最初の4段階(Hardまで)は最初から挑めます。その先は、同じ種族で1つ前の難易度をクリアすると順に解放されます。'],
     ['💎','もらえるもの','経験値・ダイヤは難易度の設定どおりです。加えて、種族と難易度の組み合わせごとに初回クリア報酬があります。'],
     ['🏅','記録','自己ベストスコア・最短クリアターン・クリア回数は、種族と難易度の組み合わせごとに別々に残ります。クラシックバトルの種族チャレンジの記録は書き換わりません。'],
     ['⭐','マスモン登録','勇者モンにしたモンスターは、プレイが終わったあとマスモンとして登録できます。'],

@@ -188,6 +188,9 @@ const HomeProfileIcon = ({ src, id, adjustment, frameId=null }) => {
 // 血統の札の小さい顔(lineage)には掛けない
 const dexIconArtScale = (src, lineage, idsByPath) => {
   const def = !lineage && typeof monsterArtScaleBySrc === 'function' ? monsterArtScaleBySrc(src, idsByPath) : null;
+  // 体の真ん中が絵の真ん中に無い子は、体の真ん中を丸の真ん中へ(monsterArtPlacementOf)
+  const place = !lineage && typeof monsterArtPlacementOf === 'function' ? monsterArtPlacementOf(src, true, def, 1.2) : null; // 1.2 … 絵は丸の8割の箱に出すので、丸の中に収まる幅
+  if (place) return monsterArtPlacementStyle(place, null, 'object-contain', 0.8); // 0.8 … 絵のまわりに 10% ずつの余白(padding)
   return def ? { transform: monsterArtScaleTransform(def) } : null;
 };
 const DexMonsterIcon = ({ src, alt='', hidden=false, lineage=false, faceMon=null, idsByPath=null }) => (
@@ -574,7 +577,7 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
       </span>
       <div className="mh-disc-rebirth-body">
         <span className="mh-disc-rebirth-plate">円盤石から再生</span>
-        <div className="mh-disc-rebirth-art">{mon.imgUrl ? <img src={mon.imgUrl} alt={mon.name}/> : <span className="text-7xl">{mon.emoji}</span>}</div>
+        <div className="mh-disc-rebirth-art">{mon.imgUrl ? <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl)} alt={mon.name}/> : <span className="text-7xl">{mon.emoji}</span>}</div>
         <h3 className="mh-disc-rebirth-name">{mon.name}<span>が生まれた！</span></h3>
         <p className="mh-disc-rebirth-note">新しいモンスターが仲間になりました。M/B管理の編成に入れると、バトルで使えます。</p>
         <div className="mh-disc-rebirth-close" onClick={e => e.stopPropagation()}><ModalCloseButton onClick={onClose}/></div>
@@ -583,12 +586,13 @@ const DiscRebirthFx = ({ mon, discIcon, onClose }) => {
   );
 };
 
-const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', grantAmount=0, grantUnit='', quantity=1, onQuantity, pending=false, error='', onConfirm, onCancel }) => {
+const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', grantAmount=0, grantUnit='', maxCount=Infinity, quantity=1, onQuantity, pending=false, error='', onConfirm, onCancel }) => {
   const meta=MARKET_CURRENCY_META[marketCurrencyOf(item)];
   const unitCost=Math.max(0, Math.floor(Number(item.cost)||0));
   const safeBalance=Math.max(0, Math.floor(Number(balance)||0));
   const affordable=unitCost>0?Math.floor(safeBalance/unitCost):0;
-  const maxQuantity=stackable?affordable:Math.min(1, affordable);
+  // maxCount … 持てる数の上限までの残り(渡さなければ上限なし)。上限を超えて選べると、選んだ数と買えた数が食い違う
+  const maxQuantity=stackable?Math.min(affordable, Math.max(0, maxCount)):Math.min(1, affordable);
   const count=stackable?Math.min(Math.max(1, Math.floor(Number(quantity)||1)), Math.max(1, maxQuantity)):1;
   const total=unitCost*count;
   const canConfirm=maxQuantity>0&&!pending;

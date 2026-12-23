@@ -265,7 +265,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
           {rows.length > 1 && <div className="mt-2 flex flex-wrap gap-1.5" data-amgr-mons>
             {rows.map(r => { const kk = amgMonKey(r.slot, r.monster); const m = ALL_PLAYER_MONSTERS[r.monster]; return (
               <button key={kk} type="button" onClick={() => setKey(kk)} className={`flex min-h-[44px] items-center gap-1 rounded-xl border px-2 text-[11.5px] font-black ${kk === (row && amgMonKey(row.slot, row.monster)) ? 'border-emerald-300 bg-emerald-900' : 'border-white/15 bg-slate-800'}`}>
-                {m && m.iconUrl && <img src={m.iconUrl} alt="" className="h-7 w-7 object-contain"/>}{r.nick || (m && m.name) || ''}{info && kk === info.ask.key && <span className="rounded bg-amber-300 px-1 text-[9.5px] text-slate-900">頼み</span>}
+                {m && m.iconUrl && <img src={m.iconUrl} style={monsterArtStyle(m.iconUrl, undefined, "h-7 w-7 object-contain")} alt="" className="h-7 w-7 object-contain"/>}{r.nick || (m && m.name) || ''}{info && kk === info.ask.key && <span className="rounded bg-amber-300 px-1 text-[9.5px] text-slate-900">頼み</span>}
               </button>); })}
           </div>}
           <div className="mt-2 grid grid-cols-2 gap-1.5">
@@ -290,6 +290,11 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
       </div>
     </div>);
 }
+// 帯の1行目。名前の途中・「来てい／ます」で折らない(名前は1人ずつ、「が来ています」は最後の名前とひとまとめ。2026-12-22)
+const AmgrBandGuests = ({ names }) => <p data-amgr-band-guests className="text-[12px] font-black">🥚 {names.map((n, i) => <React.Fragment key={n}>{i > 0 && <wbr/>}<span className="inline-block whitespace-nowrap">{n}{i < names.length - 1 ? '・' : 'が来ています'}</span></React.Fragment>)}</p>;
+// 帯のひとこと。言葉の切れ目で折り、最後の1〜2字だけ次の行へ落とさない(2026-12-22「育てたい／でつ」)。
+// 助手・時間・マスモンの名前で文が変わるので、検査(tools/boot/ja-wrap-check.js)は全部の組み合わせをこの部品で描いて見る
+const AmgrBandAsk = ({ name, text }) => <p data-amgr-band-ask className="text-[11.5px] font-bold text-emerald-100" style={JA_LABEL_STYLE}>{jaWrap(`${name}「${text}」`)}</p>;
 // M/B管理の画面の帯(助手が来ているときだけ)
 function AssistantMasmonRanchBand() {
   amgrUseStores();
@@ -301,10 +306,10 @@ function AssistantMasmonRanchBand() {
   const first = open[0] ? assistantMasmonRanchRowInfo(open[0]) : null;
   return (<>
     <div className="w-full max-w-md mx-auto mb-2 rounded-2xl border border-emerald-300/70 bg-emerald-950/90 p-2.5 text-white" data-amgr-band>
-      <p className="text-[12px] font-black">🥚 {ids.map(nm).join('・')}が来ています</p>
-      {first && <p className="text-[11.5px] font-bold text-emerald-100">{nm(open[0])}「{assistantMasmonRanchAskText(open[0], first.ask, first.abs)}」</p>}
+      <AmgrBandGuests names={ids.map(nm)}/>
+      {first && <AmgrBandAsk name={nm(open[0])} text={assistantMasmonRanchAskText(open[0], first.ask, first.abs)}/>}
       {first && typeof AmgbLifeChip === 'function' && (() => { const r = amgrRowsOf(open[0]).find(x => amgMonKey(x.slot, x.monster) === first.ask.key); return r ? <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-emerald-100" data-amgr-band-life><span className="min-w-0 truncate">{first.ask.nick}</span><AmgbLifeChip aid={open[0]} row={r}/></p> : null; })()}
-      {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95">🎫 助手マスモンにチケットを使う(あと{open.length}人)</button>
+      {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95" style={JA_LABEL_STYLE}>{jaWrap(`🎫 助手マスモンにチケットを使う(あと${open.length}人)`)}</button>
         : <p className="mt-1 text-[11px] font-bold text-slate-300">この時間帯はみんなに使いました</p>}
     </div>
     <AssistantMasmonRanchHost/>

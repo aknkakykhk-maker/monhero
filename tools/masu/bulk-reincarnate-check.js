@@ -135,9 +135,9 @@ const body = (app.split('const executeMasuReincarnationBulk = async')[1] || '').
 check('本体: まとめて転生の処理がある', body.length > 0 && app.includes('executeMasuReincarnationBulk={executeMasuReincarnationBulk}'));
 check('本体: 処理中なら最初に断る', /^ \(ids, times=1\) => \{\n\s*if \(reincarnateProcessingRef\.current\) return/.test(body));
 check('本体: 処理中の印を、保存を待つ前に立てる', body.indexOf('reincarnateProcessingRef.current = true') > 0 && body.indexOf('reincarnateProcessingRef.current = true') < body.indexOf('await '));
-check('本体: 画面と同じ計算(buildMasuReincarnationMulti)を使う', body.includes('buildMasuReincarnationMulti({ masuMons:before, ids, gold, lockedIds:rebirthLockedMasuIds, times })'));
+check('本体: 画面と同じ計算(buildMasuReincarnationMulti)を使う', body.includes('buildMasuReincarnationMulti({ masuMons:before, ids, gold:goldRef.current, lockedIds:rebirthLockedMasuIds, times })'));
 check('本体: 個体とダイヤを1回の取引で保存する(失敗したらどちらも戻る)',
-  /saveStoredValuesOrRollback\(\[\s*\{ key:'mh_masu_mons', before, next:result\.nextMasuMons \},\s*\{ key:'mh_gold', before:gold, next:result\.nextGold \},\s*\], storeGet, storeSet\)/.test(body)
+  /saveStoredValuesOrRollback\(\[\s*\{ key:'mh_masu_mons', before, next:result\.nextMasuMons \},\s*\{ key:'mh_gold', before:goldRef\.current, next:result\.nextGold \},\s*\], storeGet, storeSet\)/.test(body)
   && /if \(!saved\) throw/.test(body));
 check('本体: 保存できてから画面の値を変える', body.indexOf('if (!saved) throw') < body.indexOf('setMasuMons(result.nextMasuMons)'));
 check('本体: 仲良し度は1体ずつ転生したときと同じく、1体ごとに足す', body.includes("result.done.forEach(() => addAssistantBond('reincarnate'))"));
