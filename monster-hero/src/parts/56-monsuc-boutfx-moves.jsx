@@ -73,7 +73,7 @@ const msxAirBack = (c, S, q, y, z, n = 3, sp = 1, tint = '') => { for (let i = 0
 // 技の振り付けは、子のなかまごとのファイル data/bout-moves/<なかま>.js に置き、試合を開いた時に、出る子の分だけ読む。名前が同じ技でも、なかまが違えば別に作れる
 const MSX_FX_FAMILY = Object.freeze({ Mocchi: 'mocchi', Mitarashi: 'mocchi', KenshiMocchi: 'kenshi', Suezo: 'suezo', Golem: 'golem', Tiger: 'tiger', Ham: 'ham', Pixie: 'pixie', Mia: 'pixie', Pandora: 'pandora', Monol: 'monol', Oboro: 'plant', Plant: 'plant', Zan: 'zan', Ark: 'ark', Iblis: 'ark', Floriel: 'ark', Snegurochka: 'undine', Undine: 'undine', Yaobikuni: 'undine', Yggdrasil: 'yggdrasil', MelWhip: 'yggdrasil', Ghost: 'ghost', Spooky: 'ghost', Illumine: 'illumine', Dreamy: 'illumine', Kyubi: 'kyubi', Orihime: 'kyubi', Eiki: 'eiki', Melody: 'melody', Kuromy: 'kuromy' });
 // まだ作り込みの終わっていないなかま。この子が1体でも出る試合は、画面は新しいまま、技だけ今の演出で見せる(下書きの絵を出さない)。全部の技がそろったら、ここから消す(消し忘れ・早すぎは bout-techs-check.js が止める)
-const MSX_FX_DRAFT_FAMS = Object.freeze(['yggdrasil', 'monol']);
+const MSX_FX_DRAFT_FAMS = Object.freeze(['yggdrasil']);
 const msxFxTeamsReady = (teams) => (typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true) || !['A', 'B'].some((sd) => ((teams && teams[sd] && teams[sd].members) || []).some((m) => m && (!MSX_FX_FAMILY[m.species] || MSX_FX_DRAFT_FAMS.includes(MSX_FX_FAMILY[m.species]))));
 const MSX_FX_MOVES = {}; // { なかま: { 技の名前: 振り付け } }
 const MSX_FX_MOVE_LOADS = {};
