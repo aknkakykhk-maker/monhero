@@ -106,8 +106,12 @@ const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src
 // 染色の大型アップデートの新しいマスク(images/monsters/dye2/)も、公開の印(DYE_V2_OPEN)を入れるまで載せない(2026-12-22 ミハリ2の指摘)
 const dyeV2Public = () => /^var DYE_V2_OPEN\s*=\s*true/m.test(fs.readFileSync(path.join(GAME_DIR, 'data', 'ally-monsters.js'), 'utf8'));
 
-// homeRefresh・dyeV2 … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
-function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public() } = {}) {
+// 技「ダイスキライライ」で分かれた2人を染めるマスクは、技の演出の印(BATTLE_FX_BOOST_PUBLIC_RELEASE)を入れるまで載せない(印が切の間は、どこからも読まない)
+const BOOST_ONLY_RE = /^images\/monsters\/pandora-(?:angel|devil)-dye-mask\.PNG$/;
+const battleBoostPublic = () => /const BATTLE_FX_BOOST_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
+
+// homeRefresh・dyeV2・battleBoost … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
+function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(), battleBoost = battleBoostPublic() } = {}) {
   const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
@@ -118,6 +122,7 @@ function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(
     ...walk(path.join(GAME_DIR, 'data', 'images')),
   ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))) // 公開しない絵(画面に出さない全身画の原本)は載せない
     .filter(f => shown(rel(f)))
+    .filter(f => battleBoost || !BOOST_ONLY_RE.test(rel(f)))
     .filter(f => dyeV2 || !rel(f).startsWith('images/monsters/dye2/'));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
   for (const full of [...audio, ...images, ...charts].sort()) {
@@ -180,7 +185,7 @@ function run({ check = false } = {}) {
   return { ok: true, changed, manifest };
 }
 
-module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE };
+module.exports = { run, buildManifest, coreFiles, OUT_FILE, REFRESH_ONLY_RE, BOOST_ONLY_RE };
 
 if (require.main === module) {
   const check = process.argv.includes('--check');
