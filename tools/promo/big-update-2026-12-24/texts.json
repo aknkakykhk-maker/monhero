@@ -98,20 +98,16 @@
   "html": "<div class='gold' style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:118px;white-space:nowrap;letter-spacing:-.01em;line-height:1.3;text-align:center\">SINGULARITY</div>"
  },
  "w1": {
-  "h": "回る。",
+  "h": "音が、",
   "size": 230
  },
  "w2": {
-  "h": "割れる。",
+  "h": "世界を",
   "size": 230
  },
  "w3": {
-  "h": "裏返る。",
+  "h": "歪める。",
   "size": 230
- },
- "come": {
-  "h": "道が、襲ってくる。",
-  "size": 108
  },
  "psong": {
   "h": "綺季一閃",
@@ -122,10 +118,6 @@
  "plv": {
   "html": "<div style='text-align:center'><span class='gold' style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:92px;white-space:nowrap;letter-spacing:0;line-height:1.2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.95))\">SINGULARITY</span></div>"
  },
- "same": {
-  "h": "HELL と同じ譜面を、激しく動く道で。",
-  "size": 54
- },
  "both": {
   "h": "横画面でも、縦画面でも。",
   "size": 72
@@ -135,5 +127,9 @@
  },
  "new3": {
   "html": "<div style='text-align:center'><div class='g sg' style='font-size:42px;color:#ffd98a'>モンヒロサクセスの</div><div class='h sh' style='font-size:104px;margin-top:4px'>新しい助手が、3人</div></div>"
+ },
+ "line": {
+  "h": "音が、世界を歪める。",
+  "size": 88
  }
 }

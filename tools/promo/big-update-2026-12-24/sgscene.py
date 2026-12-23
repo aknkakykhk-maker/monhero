@@ -79,3 +79,21 @@ def title(t):
     if f > 0:
         g = Image.new('RGB', (W, H)); L = 1250; ImageDraw.Draw(g).line([(W / 2 - ux * L, H / 2 - uy * L), (W / 2 - ux * L + 2 * ux * L * e, H / 2 - uy * L + 2 * uy * L * e)], fill=(255, 250, 230), width=max(1, int(22 * f))); s = g.resize((W // 8, H // 8)).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC); im = add(add(im, s, f), g, 1)
     return im
+
+import numpy as np
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32); RX, RY = XX - W / 2, YY - H / 2; RR = np.hypot(RX, RY) + 1e-3; TH = np.arctan2(RY, RX)
+def suck(im, u):   # 画面を中心へ吸いこむ(u 0→1)。中心に近いほど大きくねじれる
+    a = np.asarray(im); r = RR * (1 + 12 * u ** 4.4) + 260 * u ** 2 * np.exp(-RR / 420); th = TH + 5.2 * u ** 2 * np.exp(-RR / (520 - 260 * u)); x = (W / 2 + r * np.cos(th)); y = (H / 2 + r * np.sin(th)); ok = (x >= 0) & (x < W - 1) & (y >= 0) & (y < H - 1); xi = np.clip(x, 0, W - 2); yi = np.clip(y, 0, H - 2); x0 = xi.astype(np.int32); y0 = yi.astype(np.int32); fx = (xi - x0)[..., None]; fy = (yi - y0)[..., None]
+    o = (a[y0, x0] * (1 - fx) + a[y0, x0 + 1] * fx) * (1 - fy) + (a[y0 + 1, x0] * (1 - fx) + a[y0 + 1, x0 + 1] * fx) * fy; return Image.fromarray((o * ok[..., None]).astype(np.uint8))
+def warptitle(t, a=1.35, b=2.93):   # 題字 → a 秒から吸いこまれ、b 秒で点になって真っ暗
+    if t >= b: return Image.new('RGB', (W, H))
+    im = title(t)
+    if t <= a: return im
+    u = (t - a) / (b - a); im = suck(im, u); g = Image.new('RGB', (W // 4, H // 4)); r = max(2, (1500 * (1 - u) ** 1.05) / 4); w = 1 + 3 * u; ImageDraw.Draw(g).ellipse((W / 8 - r, H / 8 - r, W / 8 + r, H / 8 + r), outline=(255, 226, 160), width=round(w)); g = g.filter(ImageFilter.GaussianBlur(1.5 + 2 * (1 - u))).resize((W, H), Image.BICUBIC); return add(im, g, min(1, u * 1.5))
+def breakin(im, q):   # 割れた暗い面が、手前へ飛び散る(q 0→1)。下に見えているのが演奏の絵
+    lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay); e = q ** .8
+    for pts, sp, ro in SH:
+        cx = sum(x for x, _ in pts) / 4; cy = sum(y for _, y in pts) / 4; dx, dy = cx - CX, cy - CY; r0 = math.hypot(dx, dy) + 1; f = e * (700 + r0 * 1.4) * sp; a = ro * e; c, s = math.cos(a), math.sin(a); z = 1 + e * .5
+        p = [(cx + dx / r0 * f + ((x - cx) * c - (y - cy) * s) * z, cy + dy / r0 * f + ((x - cx) * s + (y - cy) * c) * z) for x, y in pts]
+        d.polygon(p, fill=(6, 5, 12, int(255 * (1 - e) ** .5)), outline=(255, 226, 160, int(255 * (1 - e) ** .5)), width=3)
+    im = im.convert('RGB'); im.paste(lay, (0, 0), lay); return im

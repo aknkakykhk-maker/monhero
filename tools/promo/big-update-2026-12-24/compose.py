@@ -67,6 +67,8 @@ def shot_image(s, t):
     else: im = crop(im, z, *c)
     if o.get('frame'):
         b = frame_base(o['frame']).copy(); w, h = FR['w'], FR['h']; b.paste(im.resize((w, h), Image.LANCZOS), (FR['x'], FR['y']), round_mask(w, h, 26)); im = b
+    if o.get('breakin') and t - st < o['breakin']:
+        import sgscene; im = sgscene.breakin(im, (t - st) / o['breakin'])
     if o.get('cut'):
         x0, y0, x1, y1 = o['cut']; w = o.get('cw', 1000); h = round((y1 - y0) * w / (x1 - x0)); px, py = (W - w) // 2, o.get('cy', 700)
         part = im.resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1)); b = stone(o.get('bg', 'stone')).copy(); d = ImageDraw.Draw(b)
