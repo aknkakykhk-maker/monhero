@@ -1034,9 +1034,11 @@ const battleCutinThemeOf = (cutin) => (cutin && cutin.theme) || tacticsExCutinTh
 //   variant … 'ex'(EXスキル・1600ms) / 'assist'(細い帯を画面の上のほうに・短い) / 'emergency'(EXと同じ帯・緑)
 //   icon があれば立ち絵の代わりにその絵(アシストカードの顔アイコン・💊)を出す。ms は尺(CSSの --cut-ms)
 const TacticsExCutin = ({ cutin }) => {
+  const [plainKey, setPlainKey] = React.useState(null); // 強化したカットインを出せなかった回は、今までの形で出す
   if (!cutin) return null;
   const t = battleCutinThemeOf(cutin);
   const variant = cutin.variant || 'ex';
+  if (cutin.boost && plainKey !== cutin.key) return <BattleFxBoostExCutin key={cutin.key} cutin={cutin} theme={t} onFail={() => setPlainKey(cutin.key)}/>;
   // 盤面の入れ物(transform を持つことがある)の中だと fixed が画面いっぱいにならないので、body へ出す
   return ReactDOM.createPortal(
     <div key={cutin.key} data-tactics-ex-cutin={cutin.effect || 'default'} data-battle-cutin={variant} className={`ex-cutin ex-cutin--${variant}`}
@@ -1453,7 +1455,10 @@ const MonsterIdleArt = ({baseId, image, fill = false, own = false}) => {
     style:{ ...(image.props.style||{}), ...MONSTER_IDLE_MASK_STYLE(url), ...(extra||{}) } });
   // 同じ血統の立ち絵の大きさをそろえる倍率(monsterArtScaleTable)は、各層の絵(DyedMonsterImage)が同じだけ掛ける。
   // 部品の回す軸(origin)は「倍率を掛ける前の絵」での位置なので、絵と同じ式で動かす(そうしないと部品が体から浮く)
-  const artScale = typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(baseId, image.props.src, image.props.className, monsterArtFitStyle(baseId, image.props.style)) : null;
+  const idleFit = monsterArtFitStyle(baseId, image.props.style);
+  const lineageScale = typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(baseId, image.props.src, image.props.className, idleFit) : null;
+  // 体の真ん中へ寄せる子は、軸も同じ量だけ動かす(monsterArtPlacementOf)
+  const artScale = (typeof monsterArtPlacementOf === 'function' && monsterArtPlacementOf(image.props.src, ((idleFit && idleFit.objectFit) || (/(^|\s)object-contain(\s|$)/.test(image.props.className || '') ? 'contain' : '')) === 'contain', lineageScale, image.props.artRoom || Infinity)) || lineageScale;
   const originOf = (origin) => {
     if (!artScale) return origin;
     const m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(String(origin || ''));

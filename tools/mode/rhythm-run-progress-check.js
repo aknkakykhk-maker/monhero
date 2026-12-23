@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ③ 帯をタップすると詳細(周回数・難易度・経験値・ダイヤ・勇者モン)が開く
 //   ④ 詳細の「⚔ バトルへ戻る」でバトルへ戻れる
 //   ⑤ 周回をやめると帯が「周回が終わりました」に変わり、全画面の敗北画面は出ない
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -83,6 +84,8 @@ const seed = () => {
     const el = document.querySelector('[data-quick-run-progress]');
     return el ? (el.innerText || '').replace(/\s+/g, ' ').trim() : '';
   });
+  // 画面の切り替わりは、混んだ台では決まった秒数で終わらない。出る物を待ってから読む(出なければ、その後の確認が NG になる)
+  const waitFor = (fn) => page.waitForFunction(fn, null, { timeout: 30000 }).catch(() => {});
   const openRhythm = async () => {
     await page.evaluate(() => document.querySelector('[data-quick-to-rhythm]')?.click());
     // モンヒロビートは入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
@@ -97,14 +100,14 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2200);
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 
     // ---- ① まだ周回していないとき ----
     // モンビーはデバッグ設定から開ける(公開前のため)。ここでは周回していない状態を見たいだけ
     await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || ''));
+      const b = document.querySelector('[data-home-fac="rhythm"]') || [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || '')); // 新しいホームは名前が絵の中にあるので、施設の名札で探す
       b?.click();
     });
     // 入るとまずモードえらび(2026-10-03)。ソロライブで曲えらびへ
@@ -161,6 +164,7 @@ const seed = () => {
 
     // ---- ② 帯が出て、進む ----
     await openRhythm();
+    await waitFor(() => (document.querySelector('[data-quick-run-progress]')?.innerText || '').trim().length > 0);
     check('モンビーに周回の帯が出る', (await bandText()).length > 0, await bandText());
     const before = await bandText();
     await page.waitForTimeout(WATCH_MS);
@@ -182,6 +186,7 @@ const seed = () => {
     // ---- ④ バトルへ戻れる ----
     await page.evaluate(() => document.querySelector('[data-quick-run-progress-back]')?.click());
     await page.waitForTimeout(1500);
+    await waitFor(() => !document.querySelector('[data-quick-run-progress-detail]') && !!document.querySelector('button[aria-label^="AUTO"]'));
     check('詳細からバトルへ戻れる', await page.evaluate(() => !!document.querySelector('button[aria-label^="AUTO"]')));
     // ★戻ったときに∞周回が切れていないこと
     //   (2026-09-07・ユーザー報告「バトルへで戻るとオートが切れる」)
@@ -195,8 +200,10 @@ const seed = () => {
     // 曲えらびの「←」はモードえらびへ戻るだけ(2026-10-03)。その左上のボタンが以前の曲えらびの戻ると同じ役目
     await page.evaluate(() => document.querySelector('[data-rhythm-song-select-back]')?.click());
     await page.waitForTimeout(800);
+    await waitFor(() => !!document.querySelector('[data-rhythm-back]'));
     await page.evaluate(() => document.querySelector('[data-rhythm-back]')?.click());
     await page.waitForTimeout(1200);
+    await waitFor(() => !!document.querySelector('button[aria-label^="AUTO"]'));
     await page.evaluate(() => document.querySelector('button[aria-label^="AUTO"]')?.click());
     await page.waitForTimeout(1200);
     check('∞周回を切れる', (await autoLabel()) !== 'AUTO ∞', await autoLabel());

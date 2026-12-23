@@ -168,7 +168,7 @@ const n = T.normalizeAssistantMasmonGrow({ mons: { kiki: { '1:Golem': { st: { li
 const ne = n.mons.kiki['1:Golem'];
 check('⑦ 正規化: 範囲に収め、知らないものは捨てる', ne.st.life === 999 && ne.st.pow === 0 && ne.st.wise === 0 && ne.fat === 100 && ne.ind.life === 1 && !n.mons.kiki['bad key'] && !n.mons['BAD!'] && !n.done.kiki && !n.focus.kiki[1]);
 check('⑦ 正規化して保存し直しても同じ', JSON.stringify(T.normalizeAssistantMasmonGrow(JSON.parse(JSON.stringify(st)))) === JSON.stringify(T.normalizeAssistantMasmonGrow(st)));
-check('⑦ 30種族すべてに適性がある', Object.keys(T.AMG_APT).length === 30 && Object.values(T.AMG_APT).every(s => /^[A-E]{6}$/.test(s)));
+check('⑦ 31種族すべてに適性がある', Object.keys(T.AMG_APT).length === 31 && Object.values(T.AMG_APT).every(s => /^[A-E]{6}$/.test(s)));
 
 // ⑧ 回の区切り: 朝4:00・昼12:00・夜18:00(日本時間)
 const at = (h, m = 0) => Date.UTC(2026, 10, 11, h - 9, m);

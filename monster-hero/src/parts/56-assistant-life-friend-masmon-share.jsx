@@ -38,7 +38,7 @@ const alfMsPackMon = (t) => {
   const st = t.stats && typeof t.stats === 'object' ? t.stats : null;
   return {
     mo: t.monster, n: alfMsWord(t.nick, 16),
-    c: (Array.isArray(t.colors) ? t.colors : []).slice(0, 5).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null)),
+    c: (Array.isArray(t.colors) ? t.colors : []).slice(0, 8).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null)),
     ...(t.lead ? { l: 1 } : {}),
     ...(Number.isFinite(Number(t.slot)) ? { s: alfInt(t.slot, 0, 99) } : {}),
     ...(Number.isFinite(Number(t.lv)) ? { lv: alfInt(t.lv, 1, 999) } : {}),
@@ -93,7 +93,7 @@ const alfMsNormalize = (raw) => {
     if (!t || typeof t !== 'object' || !alfMsMonOk(t.mo)) return null;
     const st = Array.isArray(t.st) && t.st.length === ALF_MS_STATS.length ? Object.fromEntries(ALF_MS_STATS.map((k, i) => [k, alfInt(t.st[i], 0, 9999)])) : null;
     return {
-      monster: t.mo, nick: alfMsWord(t.n, 16), colors: (Array.isArray(t.c) ? t.c : []).slice(0, 5).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null)),
+      monster: t.mo, nick: alfMsWord(t.n, 16), colors: (Array.isArray(t.c) ? t.c : []).slice(0, 8).map(x => (typeof x === 'string' && ALF_COLOR_RE.test(x) ? x : null)),
       lead: t.l === 1, slot: Number.isFinite(Number(t.s)) ? alfInt(t.s, 0, 99) : null, lv: Number.isFinite(Number(t.lv)) ? alfInt(t.lv, 1, 999) : null,
       grow: alfMsKind(t.g), growMine: alfMsKind(t.gm), stats: st, why: alfMsWord(t.w, 40),
     };

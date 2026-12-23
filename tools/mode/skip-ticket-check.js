@@ -95,8 +95,29 @@ const skipBlock = grab(source, 'const executeBattleSkip', 'const openBattleSkip'
 check('チケットが無ければ実行しない', skipBlock.includes("const ticketsHave = ownedItemCount(ownedItemsRef.current, item.id);") && skipBlock.includes("if (ticketsHave <= 0) return;"));
 check('連打しても1枚しか消費しない', skipBlock.includes('if (skipProcessingRef.current) return;') && skipBlock.includes('skipProcessingRef.current = true;'));
 check('使った枚数だけチケットを減らして保存する', skipBlock.includes("{ ...ownedItemsRef.current, [item.id]: ticketsHave - count }") && skipBlock.includes("storeSet('mh_owned_items', nextItems, false)"));
-check('経験値の計算は通常クリアと同じ式', skipBlock.includes('xpForWavesCleared(SKIP_WAVES, scoreMult)') && skipBlock.includes('goldForWavesCleared(SKIP_WAVES, goldMult)'));
-check('WAVE10まで到達した扱いにする', has('const SKIP_WAVES = 10;'));
+// 量は、クイックの1周クリア(awardRunRewards)と同じ。クリアの式を本番のソースからそのまま取り出して動かし、チケット1枚ぶんと突き合わせる
+{
+  const run = grab(source, 'const awardRunRewards = async', 'const executeBattleSkip');
+  const expr = (name) => { const m = run.match(new RegExp(`const ${name} = applyQuick(?:Xp|Diamond)Policy\\(([\\s\\S]+?), runMode, quickRewardPolicyRunRef\\.current\\);`)); return m ? m[1] : null; };
+  const parts = { breederXp: expr('breederXpGain'), gold: expr('goldGain'), bondXp: expr('gain') };
+  const multBlock = grab(source, 'const runRewardMultipliers = () => {', '// ===== プロのランぶんを');
+  check('クリアの式を取り出せる', Object.values(parts).every(Boolean) && multBlock.length > 100 && run.includes('const xpMult = xpMultBase * xmasBonus;') && run.includes('const goldMult = goldMultBase * xmasBonus;'));
+  const c = { extremeRunRef: { current: false }, extremeDifficulty: 'EXTREME', runMode: 'quick', Math, Number, Object };
+  vm.createContext(c);
+  vm.runInContext([
+    grab(source, 'const WAVE_XP_TABLE =', 'const xpForLevel ='),
+    grab(source, 'const DIFFICULTY_SETTINGS = {', 'const normalizeBattleDifficulty'), // 難易度の表・quickDifficultySetting・quickClearRewards(本番のまま)
+    `globalThis.clearOf=(difficulty,xmasBonus)=>{${multBlock};const {goldMult:gb,xpMult:xb}=runRewardMultipliers();const xpMult=xb*xmasBonus,goldMult=gb*xmasBonus,wavesCleared=10;return {breederXp:${parts.breederXp},bondXp:${parts.bondXp},gold:${parts.gold}};};globalThis.ticketOf=quickClearRewards;`,
+  ].join('\n'), c);
+  for (const diff of Object.keys(byDiff)) for (const bonus of [1, 1.5]) {
+    const a = c.clearOf(diff, bonus), b = c.ticketOf(diff, bonus);
+    check(`${diff}(期間の倍率 ${bonus}): クリアとチケットの経験値・ダイヤが同じ`, JSON.stringify(a) === JSON.stringify(b) && b.gold > 0 && b.breederXp > 0, JSON.stringify(b));
+  }
+  check('チケットはその部品と、その時の期間の倍率を使い、枚数ぶん掛ける',
+    skipBlock.includes('quickClearRewards(flow.difficulty, xmasBattleBonusRateAt(Date.now()))')
+    && ['oneTicket.breederXp * count', 'oneTicket.bondXp * count', 'oneTicket.gold * count'].every((t) => skipBlock.includes(t)));
+  check('クリアも同じ期間の倍率を使う', run.includes('const xmasBonus = xmasBattleBonusRateAt(Date.now());'));
+}
 check('絆経験値の配り方も通常と同じ(勇者=満額・供モン1/2・控え1/4)', skipBlock.includes('buildRunBondAwards({'));
 // バトル・合体と同じ共通処理を通す。ここだけ「1レベル=1ポイント」で数えていたため、
 // 限界突破34回以上の倍率がスキップチケットにだけ効いていなかった
@@ -147,9 +168,8 @@ check('実行時にも枚数を丸めてから消費する',
   skipBlock.includes('const count = Math.min(ticketsHave, clampSkipCount(flow.count, item.id));')
     && skipBlock.includes('[item.id]: ticketsHave - count'));
 check('経験値・ダイヤ・絆経験値がすべて枚数ぶんになる',
-  skipBlock.includes('xpForWavesCleared(SKIP_WAVES, scoreMult) * count;\n      const breederLevelBefore')
-    && skipBlock.includes('goldForWavesCleared(SKIP_WAVES, goldMult) * count;')
-    && skipBlock.includes('const gain = xpForWavesCleared(SKIP_WAVES, scoreMult) * count;'));
+  skipBlock.includes('const breederXpGain = oneTicket.breederXp * count;') && skipBlock.includes('const goldGain = oneTicket.gold * count;')
+  && skipBlock.includes('const gain = oneTicket.bondXp * count;'));
 
 // --- 報酬方針との組み合わせ ---
 // 「プシュケー優先」「ダイヤ優先」は経験値を0にする代わりに虹・ダイヤを2倍にする方針だが、

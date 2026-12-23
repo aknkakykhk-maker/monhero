@@ -6,6 +6,7 @@
 'use strict';
 
 // 撮るブラウザの最初の保存データ(チュートリアル・案内は見たことにする)
+const { passTitle } = require('../boot/pass-boot');
 const SEED = `(() => {
   const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); };
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_intro_done', true);
@@ -59,7 +60,7 @@ const openDungeon = async (page, url, rotate) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')); b?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForTimeout(2200);
-  await page.evaluate(() => { document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2200);
   await closeOverlays(page);
   await page.evaluate(() => document.querySelector('button[aria-label="モンヒロビート"]')?.click());
@@ -72,7 +73,8 @@ const openDungeon = async (page, url, rotate) => {
 };
 
 // 画面を順に開く。visit(name) の name は写真の名前にもなる(番号の順に並ぶ)
-const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
+// part … 'dungeon'(ダンジョンと装備)/ 'endless'(無限回廊)。渡さなければ両方
+const walk = async (page, { url, rotate = false, visit, log = () => {}, part = '' }) => {
   const at = async (id, name) => {
     if (!(await screenIs(page, id))) { log(`画面 ${id} が開けなかった(${name})`); return false; }
     if (rotate) await turnWide(page);
@@ -82,6 +84,7 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   };
   const go = () => openDungeon(page, url, rotate);
 
+  if (part !== 'endless') {
   // ── ダンジョン ──
   await go();
   await click(page, '[data-rhythm-dungeon-course="middle"]');
@@ -146,6 +149,8 @@ const walk = async (page, { url, rotate = false, visit, log = () => {} }) => {
   await go();
   if (await click(page, '[data-rhythm-dungeon-gear-open]')) await at('gear', '11-gear');
 
+  }
+  if (part === 'dungeon') return;
   // ── 無限回廊 ──
   await go();
   await click(page, '[data-rhythm-dungeon-course="endless"]');

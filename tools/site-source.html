@@ -25,6 +25,35 @@
 window.__mhErr = function(msg){ try{ console.error(msg); }catch(_){} };
 window.addEventListener('error', function(ev){ window.__mhErr('[error] ' + (ev.message||'') + ' @ ' + (ev.filename||'') + ':' + (ev.lineno||'')); });
 window.addEventListener('unhandledrejection', function(ev){ window.__mhErr('[promise] ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason)); });
+// 起動で読む JS・CSS が届かなかったとき、1つにつき1回だけ取り直す。それでも届かなければ missed に控え、
+// 下の読み込み処理が本体を始めずに「読み込みに失敗しました」を出す(中身が欠けたまま進ませない・2026-12-23)。
+// ・見るのは届かなかったという知らせ(error)だけ。時間では打ち切らないので、遅い回線を失敗と間違えない
+// ・JS は読む順番が大事なので、同じ場所へ document.write で入れ直す(次の JS はその後に読まれる)
+// ・closed … 起動の JS を読み終えた印。本体(game-system.compiled.js)の取り直しは loadGame がする
+window.__mhBootFiles = { missed: [], closed: false, css: null };
+window.addEventListener('error', function(ev){
+  var t = ev.target, B = window.__mhBootFiles, url, again;
+  if (!t || !t.tagName) return;
+  if (t.tagName === 'LINK' && t.rel === 'stylesheet' && /^tailwind\.css/.test(t.getAttribute('href') || '')) url = t.getAttribute('href');
+  // 自分の起動ファイル(vendor/・data/)だけを見る。拡張機能やアプリ内ブラウザが足した JS は、読む順番と関係ない時に失敗が届き、
+  // そこで document.write するとページ全体が消える
+  else if (t.tagName === 'SCRIPT' && !B.closed && /^(vendor|data)\//.test(t.getAttribute('src') || '')) url = t.getAttribute('src');
+  if (!url) return;
+  if (/[?&]retry=/.test(url)) { if (t.tagName === 'LINK') { B.missed.push(url); if (B.css) B.css(); } return; }
+  // JS は先に「欠けた」と控え、取り直した物が届いたときだけ消す(入れ直しが効かない端末でも、欠けたまま進まない)
+  if (t.tagName === 'SCRIPT') B.missed.push(url);
+  try {
+    again = t.cloneNode(false);
+    url += (url.indexOf('?') < 0 ? '?' : '&') + 'retry=' + Date.now();
+    if (t.tagName === 'LINK') { again.href = url; t.parentNode.insertBefore(again, t.nextSibling); }
+    else { again.setAttribute('src', url); document.write(again.outerHTML); }
+  } catch (e) { if (t.tagName === 'LINK') B.missed.push(url); }
+}, true);
+document.addEventListener('load', function(ev){
+  var t = ev.target, B = window.__mhBootFiles, m, i;
+  if (!t || t.tagName !== 'SCRIPT' || !(m = /^(.*)[?&]retry=\d+$/.exec(t.getAttribute('src') || ''))) return;
+  i = B.missed.indexOf(m[1]); if (i >= 0) B.missed.splice(i, 1);
+}, true);
 </script>
 <script>
 // 起動時のダウンロードの進み具合を1か所で持つ。
@@ -57,10 +86,11 @@ window.__mhBoot = (function () {
       var pct = percent();
       var num = box.querySelector('[data-boot-pct]');
       var cap = box.querySelector('[data-boot-label]');
-      box.style.setProperty('--p', String(pct / 100));
+      if (window.__mhDoorGauge) { window.__mhDoorGauge.update(); num = null; }
+      else box.style.setProperty('--p', String(pct / 100));
       if (pct >= 100 && !box.classList.contains('is-full')) box.classList.add('is-full');
       if (num) num.textContent = pct + '%';
-      if (cap) cap.textContent = label;
+      if (cap) cap.textContent = window.__mhBootDoor ? label.replace('を', 'を\u200b') : label;
     }
     for (var i = 0; i < watchers.length; i++) { try { watchers[i](); } catch (e) {} }
   }
@@ -71,7 +101,7 @@ window.__mhBoot = (function () {
   // 読めなかったファイルでゲージが止まらないよう、失敗しても済んだものとして数える
   function fail(name) { done(name); }
   // 起動が終わったときに呼ぶ。数え漏れが残っていても必ず右端(100%)まで伸ばす
-  function finish() { for (var key in SIZES) got[key] = SIZES[key]; paint(); }
+  function finish() { for (var key in SIZES) got[key] = SIZES[key]; if (window.__mhDoorGauge) window.__mhDoorGauge.step('all'); paint(); }
   function watch(fn) { watchers.push(fn); return function () { var i = watchers.indexOf(fn); if (i >= 0) watchers.splice(i, 1); }; }
 
   // 大きいファイルは受け取ったバイト数をそのまま出す。
@@ -158,10 +188,69 @@ window.__mhBootStartGame = (function () {
     } catch (e) { decide(false); }
   };
 })();
+// 起動の画面「円盤石の扉」(2026-12-23)。新しいホームの印(HOME_REFRESH_PUBLIC_RELEASE)と同じ値を、ビルド(tools/stamp-version.js)がここへ打つ。
+// 公開の前に見るときは、デバッグ設定の「新しいホームを見る」(この端末だけの印)。扉ではモッチーの絵を読まず、円盤石と石の板を読む
+var BOOT_DOOR_RELEASE = false;
+window.__mhBootDoor = BOOT_DOOR_RELEASE;
+try { if (window.localStorage.getItem('mh_home_refresh_preview_proto') === '1') window.__mhBootDoor = true; } catch (e) {}
+var BOOT_DOOR_DISC = "images/home-refresh/ui/disc.webp?v=accf625dd70f";
+var BOOT_DOOR_CARVE = "images/home-refresh/ui/disc-carve.webp?v=85cab6c7d036";
+var BOOT_DOOR_STONE = "images/home-refresh/ui/stone.webp?v=061c4af8bdac";
+var BOOT_DOOR_TIPS = ['MFバトルカードで勝つとビートPがたまる', 'BGMアレンジで場面ごとの曲を選べる', 'クイックモードは育成のためのモード', 'フリーマッチは最大5人で協力ライブ'];
+if (window.__mhBootDoor) {
+  // 扉の輪の進み具合(2026-12-23 社長「滑らかにゲージ動く？」)。届いた量を 0〜80%、届いたあとの組み立てを、済んだ段ごとに 80〜100% にする
+  // (届いた量だけを数えると、99% のまま3秒ほど止まって見えていた)。
+  // 輪と数字は、実際に済んだ所(to)までを滑らかに追いかける。追い越さない・戻らない。100% までの最後の追いかけは 0.15 秒で(そのあと 0.1 秒ほど満ちた輪を見せる)、押せるようになるのを待たせない
+  window.__mhDoorGauge = (function () {
+    var STEPS = { put: 2, half: 3, run: 3, react: 3, data: 3, art: 2, bgm: 2, se: 2 }, ok = {};
+    var from = 0, to = 0, t0 = 0, span = 1, last = 0, ticking = false;
+    var now = function () { return performance.now(); };
+    var shown = function (t) { return from + (to - from) * Math.min(1, Math.max(0, (t - t0) / span)); };
+    // 右の半円が前半(0〜50%)、左の半円が後半(50〜100%)
+    var angle = function (p, left) { return 'rotate(' + ((left ? Math.max(0, p - .5) : Math.min(.5, p)) * 360 - 180).toFixed(2) + 'deg)'; };
+    function draw() {
+      var a = from, rings = document.querySelectorAll('.mhb.is-door:not([data-boot-door-opening]) .bd-ring'), boxes = document.querySelectorAll('.mhb.is-door:not([data-boot-door-opening])');
+      for (var b = 0; b < boxes.length; b++) boxes[b].style.setProperty('--p', to.toFixed(3));
+      for (var i = 0; i < rings.length; i++) for (var side = 0; side < 2; side++) {
+        var el = rings[i].querySelector(side ? '.l > i' : '.r > i'), frames = [{ transform: angle(a, side) }]; if (!el) continue;
+        if (a < .5 && to > .5) frames.push({ transform: angle(.5, side), offset: (.5 - a) / (to - a) });
+        frames.push({ transform: angle(to, side) });
+        el.style.transform = angle(to, side);
+        // 始まりの時刻を t0 に固定する。画面が替わっても、処理が詰まって始まりが遅れても、どの輪も同じ所を指す(替わり目で戻らない)
+        try { if (el.__mhTurn) el.__mhTurn.cancel(); el.__mhTurn = el.animate(frames, { duration: span, easing: 'linear', fill: 'backwards' }); el.__mhTurn.startTime = t0; } catch (e) {}
+      }
+      if (!ticking) { ticking = true; number(); }
+    }
+    function number() {
+      var p = shown(now()), text = Math.floor(p * 100 + .001) + '%', els = document.querySelectorAll('.bd-pct');
+      for (var i = 0; i < els.length; i++) if (els[i].textContent !== text) els[i].textContent = text;
+      if (p < to) requestAnimationFrame(number); else ticking = false;
+    }
+    function update() {
+      var n = 0, k, t = now(); for (k in ok) n += STEPS[k] || 0;
+      var v = ok.all ? 1 : Math.min(.99, .8 * window.__mhBoot.ratio() + n / 100);
+      if (v < to + (v >= 1 ? .0001 : .004)) return;
+      // 次の知らせが来るまでの間を、前の間隔から見積もって埋める。届き終わったところと組み立ての段は、次まで長いのでゆっくり
+      var dur = v >= 1 ? 150 : (n || window.__mhBoot.ratio() > .985) ? 1000 : Math.min(1000, Math.max(300, (t - last) * 1.25));
+      from = shown(t); to = v; t0 = last = t; span = dur; draw();
+    }
+    return { update: update, draw: draw, step: function (name) { if (!ok[name]) { ok[name] = 1; update(); } } };
+  })();
+  (function () {
+    var st = document.documentElement.style, abs = function (u) { return 'url("' + new URL(u, document.baseURI).href + '")'; };
+    st.setProperty('--bd-disc', abs(BOOT_DOOR_DISC)); st.setProperty('--bd-carve', abs(BOOT_DOOR_CARVE)); st.setProperty('--bd-stone', abs(BOOT_DOOR_STONE));
+  })();
+  // 豆知識は、静的な画面と React の画面のどちらにも同じ時計で出す(切り替わりで文が変わらない)。画面が消えたら止める
+  window.__mhBootTip = function () {
+    var text = BOOT_DOOR_TIPS[Math.floor(Date.now() / 3500) % BOOT_DOOR_TIPS.length], els = document.querySelectorAll('[data-boot-tip]');
+    for (var i = 0; i < els.length; i++) if (els[i].textContent !== text) els[i].textContent = text;
+    if (!document.querySelector('.mhb')) clearInterval(window.__mhBootTipTimer);
+  };
+}
 window.__mhBootArtWait = 2;
 window.__mhBootArtGot = function () { if (--window.__mhBootArtWait <= 0) window.__mhBootStartGame(); };
 setTimeout(window.__mhBootStartGame, 2500);
-try { var mhbWalk = new Image(); mhbWalk.fetchPriority = 'high'; mhbWalk.onload = mhbWalk.onerror = window.__mhBootArtGot; mhbWalk.src = BOOT_MOCCHI_WALK; window.__mhBootWalkImg = mhbWalk; } catch (e) { window.__mhBootArtGot(); }
+try { var mhbWalk = new Image(); mhbWalk.fetchPriority = 'high'; mhbWalk.onload = mhbWalk.onerror = window.__mhBootArtGot; mhbWalk.src = window.__mhBootDoor ? BOOT_DOOR_DISC : BOOT_MOCCHI_WALK; window.__mhBootWalkImg = mhbWalk; } catch (e) { window.__mhBootArtGot(); }
 // タイトル画像も起動が終わるまでに必ず要るので、続けて取りはじめる。
 // 設定の「タイトル画像アレンジ」で選んだ絵(mh_title_art)を取る。ゲージの重みは既定の絵で数える
 // 背景の絵のぼかし版(1枚 1KB ほど)。本物の絵が届くまで、最初の描画からこれを星空の代わりに出す(2026-12-10 r1210-002)。
@@ -183,7 +272,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   try { var ratio = window.innerWidth / window.innerHeight; if (ratio >= 1.44 && TITLE_ARTS_WIDE[id]) url = TITLE_ARTS_WIDE[id]; else if (ratio >= 0.81 && ratio < 1.44 && TITLE_ARTS_SQUARE[id]) url = TITLE_ARTS_SQUARE[id]; } catch (e) {}
   // 取り終えた絵は、起動の画面の背景にも出す(夜の幕ごしに見え、読み込みが進むほど明るくなる)。
   // 取り終えてから <img> に渡すので、同じ絵を2回取りに行かない。取れなかったときは星空のまま
-  window.__mhBootArt = { url: url, ready: false, thumb: TITLE_THUMBS[id] || '' };
+  window.__mhBootArt = { url: url, ready: false, thumb: TITLE_THUMBS[id] || '', id: id, shape: /-wide\./.test(url) ? 'wide' : /-square\./.test(url) ? 'square' : 'portrait' };
   window.__mhBootShowArt = function () {
     try {
       var im = document.getElementById('mhb-art');
@@ -557,7 +646,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   /* 文の最後の1〜2字だけが次の行へ落ちないよう、行の長さをならして折る(2026-10-21 社長決定・改善部の見直しの洗い出し)。
      「無理はしないで／ね〜！」「ジャック大王があらわれ／た！」のような落ち方を、文言を変えずに防ぐ。
      演奏中の画面は字が少なく、毎フレーム描き直すので外す。tools/boot/ja-wrap-check.js が見張る */
-  .mh-app { text-wrap: pretty; }
+  /* iPhone の Safari(26〜)の pretty は、幅の狭い所で行の数そのものを増やす(90px の札で 7行→11行。助手ライフの家の札が3行になって切れた・2026-12-24)。
+     auto-phrase に対応するブラウザ(Chromium 系)だけに掛け、iPhone はふつうの折り方にする */
+  @supports (word-break: auto-phrase) { .mh-app { text-wrap: pretty; } }
   /* 助手の吹き出しは文が短く、pretty でも「えら／い♪」と残ることがあるので、行の長さをそろえる(balance) */
   .mh-app [data-bubble-text] { text-wrap: balance; }
   [data-rhythm-play-area], [data-rhythm-play-area] * { text-wrap: wrap; }
@@ -1031,12 +1122,28 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     [data-mh-screen]:has(> .mh-scroll) {
       display: grid;
       grid-template-columns: minmax(0, calc(36% + (var(--mh-sa-left, 0px) + var(--mh-sa-right, 0px)) * 0.36)) minmax(0, 1fr);
-      grid-template-rows: repeat(8, auto) 1fr;
+      grid-template-rows: repeat(8, max-content) 1fr; /* auto だと、左の列が画面より高いとき、中身を隠す札が押しつぶされる(2026-12-22) */
       column-gap: 14px;
       align-content: start;
     }
     [data-mh-screen]:has(> .mh-scroll) > * { min-width: 0; }
+    /* 左の列は幅が狭いので、画面の題は切らずに言葉の切れ目で折る(「モンスター編成」「合体・副を選ぶ」が途中で切れていた・2026-12-22) */
+    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
+    @media (max-width: 700px) { [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 17px; } } /* 667 などの狭い横だけ。「モンスター編／成」と折れるため */
+    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) { flex-wrap: wrap; }
+    [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) > .flex-1 { flex: 1 1 88px; }
+    [data-mh-screen]:has(> .mh-scroll) > .mhp-hero .mhp-hero-plate { white-space: normal; text-align: center; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
+    /* 左の列が画面より高いときは、画面全体を縦に送れるようにして、右の箱は画面の高さで止める(2026-12-22 総点検201)。
+       それまでは右の箱も左の列と一緒に伸び、下の「決定」が画面の外へ出て、送ることもできなかった(667×375 の編成・放牧) */
+    [data-mh-screen]:has(> .mh-scroll) { overflow-x: hidden; overflow-y: auto; }
+    [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { position: sticky; top: 0; max-height: calc(var(--mh-vh) - 32px - var(--mh-sa-top, 0px) - var(--mh-sa-bottom, 0px)); }
+    /* 選ぶ窓(42-picker-sheet.jsx): 低い横画面では左に題・検索・閉じる、右に一覧(2026-12-22 総点検197。前は一覧が28〜42pxしか無かった) */
+    [data-picker-box] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; max-width: 860px; height: 94%; }
+    [data-picker-head] { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; }
+    [data-picker-extra] { grid-column: 1; grid-row: 2; }
+    [data-picker-foot] { grid-column: 1; grid-row: 3; }
+    [data-picker-body] { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding-top: 12px; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll[class*="overflow-y-auto"],
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll-pane > .mh-scroll[class*="overflow-y-auto"] {
       padding-bottom: 28px;
@@ -1070,12 +1177,24 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) {
     display: grid;
     grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-    grid-template-rows: repeat(8, auto) 1fr;
+    grid-template-rows: repeat(8, max-content) 1fr; /* auto だと、左の列が画面より高いとき、中身を隠す札が押しつぶされる(2026-12-22) */
     column-gap: 14px;
     align-content: start;
   }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > * { min-width: 0; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
+  @media (max-height: 700px) { [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 17px; } } /* 回した画面の幅 = 端末の高さ */
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) { flex-wrap: wrap; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) > .flex-1 { flex: 1 1 88px; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mhp-hero .mhp-hero-plate { white-space: normal; text-align: center; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) { overflow: auto; }
+  [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { position: sticky; top: 0; max-height: calc(var(--mh-vh) - 32px - var(--mh-sa-top, 0px) - var(--mh-sa-bottom, 0px)); }
+  [data-mh-view-rotation="true"] [data-picker-box] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; max-width: 860px; height: 94%; }
+  [data-mh-view-rotation="true"] [data-picker-head] { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; }
+  [data-mh-view-rotation="true"] [data-picker-extra] { grid-column: 1; grid-row: 2; }
+  [data-mh-view-rotation="true"] [data-picker-foot] { grid-column: 1; grid-row: 3; }
+  [data-mh-view-rotation="true"] [data-picker-body] { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding-top: 12px; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll[class*="overflow-y-auto"],
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll-pane > .mh-scroll[class*="overflow-y-auto"] {
     padding-bottom: 28px;
@@ -1099,6 +1218,13 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     overflow-y: auto;
   }
   [data-mh-view-rotation="true"] [data-rhythm-song-list] { min-height: 0; }
+  /* 回しているあいだ、「横は隠す(overflow-x:hidden)・縦は送る(overflow-y:auto)」の箱は、指で縦に送れない(2026-12-22)。
+     ブラウザが「横へは送れない箱」を端末の向きのまま見るので、回した箱では縦の送りまで止まる。横も送れる形にすると、縦に送れる。
+     同じ形の箱を足したら、ここへ並べる(検査: tools/mode/rhythm-rotated-screens-check.js)。
+     モード選びの箱は 77 の画面の中で同じ直しをしている。マルチの結果の欄は、横では送らない作り(吹き出しが上で切れるため)なので外す */
+  [data-mh-view-rotation="true"] :is(.overflow-y-auto.overflow-x-hidden:not([data-rhythm-multi-result-body]), [data-rhythm-ranking-scroll], .mhdg-body, .bqv-scroll) { overflow-x: auto !important; }
+  /* 横に送る列(縦は隠す)も同じ理由で送れない。touch-action も端末の向きで見られるので、両方の向きを許す */
+  [data-mh-view-rotation="true"] :is([data-rhythm-multi-chat-quick], [data-rhythm-song-art-pager]) { overflow-y: auto !important; touch-action: pan-x pan-y !important; }
   /* クイック∞周回の進捗の帯。縦持ちはヘッダーの下、横持ちはヘッダーの空きへ入れる
      (2026-09-07・ユーザー提案「横画面の場合、上側タブに空きがあるからその辺を利用できないか」)。
      ★Tailwind の landscape: に頼らず素のCSSで出し分ける。CDNが届かない状況でも
@@ -1189,6 +1315,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   /* 5: 曲名の字を縮めて行を減らす(RhythmFitTitle・「…」にはしない)。難易度と決定をもう少し低く */
   /* 曲の長さ・BPM の行を残した分(約14px)は、5 の札と決定を 36px にして取り返す(2026-11-29) */
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-difficulty-row] > button { height: 36px !important; }
+  /* SINGULARITY の段(24px)が増える曲だけ、いちばん小さい横では BPM・曲の長さの行を畳んで場所を作る(2026-12-22) */
+  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"]:has(.mh-sg-plate) [data-rhythm-song-meta] { display: none !important; }
+  [data-rhythm-song-detail][data-rhythm-song-note-fit="5"]:has(.mh-sg-plate) { padding-top: 2px !important; padding-bottom: 4px !important; }
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-act] button { min-height: 36px !important; }
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-stats] { padding-top: 2px !important; padding-bottom: 2px !important; }
   [data-rhythm-song-detail][data-rhythm-song-note-fit="5"] [data-rhythm-song-meta] { line-height: 1.15; }
@@ -1317,7 +1446,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb-run { position:absolute; left:34px; right:34px; top:0; bottom:0; transform:translateX(calc(var(--p) * 100%)); transition:transform .3s linear; }
   .mhb-mon { position:absolute; left:-44px; bottom:-4px; width:88px; height:88px; }
   .mhb-walk { position:absolute; left:50%; bottom:5px; width:54px; height:80px; margin-left:-27px; background:no-repeat 0 0/400% 100%; transform-origin:50% 96%; animation:mhbStep .73s infinite; }
-  .mhb-walk:not([style]) { visibility:hidden; }
+  /* 絵が決まるまで隠す。★ style 属性の中身を見る書き方([style]・[style*=…])をCSSに1つも置かない: 1つでもあると、ブラウザは「位置だけ動かす」軽い近道を
+     どの画面のどの部品でも使えず、動くたびに全部の決まりを照らし直す(2026-12-23・rhythm-has-recalc-check.js が見張る) */
+  .mhb-walk.is-bare { visibility:hidden; }
   .mhb-front { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; transform-origin:50% 88%; opacity:0; }
   .mhb.is-full .mhb-walk,.mhb.is-ready .mhb-walk,.mhb.is-entering .mhb-walk { opacity:0; animation:none; }
   .mhb.is-full .mhb-front[src],.mhb.is-ready .mhb-front[src],.mhb.is-entering .mhb-front[src] { opacity:1; }
@@ -1372,6 +1503,78 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb.is-calm .mhb-sky::before,.mhb.is-calm .mhb-sky::after,.mhb.is-calm .mhb-walk,.mhb.is-calm .mhb-front,.mhb.is-calm .mhb-mon i,.mhb.is-calm .mhb-gauge::after,.mhb.is-calm .mhb-gauge > span::after,.mhb.is-calm .mhb-row strong,.mhb.is-calm .mhb-start.mhg-plate { animation:none!important; }
   .mhb.is-calm .mhb-band,.mhb.is-calm .mhb-run,.mhb.is-calm .mhb-art { transition:none!important; }
   .mhb.is-calm.is-entering .mhb-band { transform:none; opacity:0; }
+  /* ── 起動の画面「円盤石の扉」(2026-12-23 社長「A 円盤石の扉」)。新しいホーム(HOME_REFRESH_PUBLIC_RELEASE)と一緒に出す。切の間は上の .mhb-* のまま。
+     静的な画面(#loading)と React の画面(21-boot-door.jsx)が同じ形を使う。進み具合は同じ --p の1つの値。
+     ・--sh 石の板の高さ / --d 円盤石の直径 / --gy 板の上のふちから円盤石の中心まで / --ar 絵の縦÷横 / --logo 絵の中の題字の下端 / --room 題字と板のあいだ
+     ・絵は、題字が円盤石に隠れない所まで上へずらす。押すと円盤石が大きくなりながら回り、真ん中が開いて HOME が見える */
+  .mhb.is-door { --sh:190px; --d:150px; --gy:18px; --room:74px; --ar:1.7768; --logo:.85; --more:0px; --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
+  .mhb.is-door[data-door-art="halloween"] { --logo:.93; --more:26px; }
+  /* クラシックは縦長の絵だけ。横や四角い画面では、題字が入る幅までにして、左右は絵のぼかし(--bd-thumb)で受ける */
+  .mhb.is-door[data-door-art="classic"] { --logo:.66; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
+  .is-door[data-door-art="classic"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; }
+  @media(max-height:619px){ .mhb.is-door { --sh:164px; --d:122px; --gy:12px; --room:66px; } }
+  .bd-art { position:absolute; left:0; right:0; top:0; height:var(--box); overflow:hidden; background:#0a1512; }
+  .bd-art .mhb-art, .bd-art .mhb-thumb { left:50%; right:auto; bottom:auto; width:var(--iw); height:var(--ih); max-width:none; margin-left:calc(var(--iw) / -2); top:calc(-1 * clamp(0px, calc(var(--ih) * var(--logo) - var(--box) + var(--room)), calc(var(--ih) - var(--box) + var(--more)))); object-fit:fill!important; }
+  .bd-art .mhb-thumb { transform:none; }
+  /* ハロウィンは題字が絵の下のふちに近いので、絵を少し余分に上げ、下にできる空きを暗がりに溶かす */
+  .is-door[data-door-art="halloween"] .bd-art::after { content:""; position:absolute; left:0; right:0; bottom:0; height:84px; background:linear-gradient(#0a151200,#0a1512 62%); }
+  .bd-veil { position:absolute; inset:0; background:#070d1c; opacity:calc(.42 - var(--p) * .21); transition:opacity .3s linear; }
+  .bd-slab { position:absolute; left:0; right:0; bottom:0; height:calc(var(--sh) + var(--sb)); border-top:3px solid #e0ad45; background:linear-gradient(#ffffff2e,#0000 9%,#0000 55%,#0006),var(--bd-stone,none) 0 0/240px,linear-gradient(#2f5247,#14271f); box-shadow:0 -1px 0 #6b430f,0 -14px 26px #000a; }
+  .bd-seat, .bd-ring, .bd-disc { position:absolute; left:50%; border-radius:50%; }
+  .bd-seat { width:calc(var(--d) + 34px); height:calc(var(--d) + 34px); margin-left:calc(var(--d) / -2 - 17px); top:calc(var(--gy) - var(--d) / 2 - 17px); background:radial-gradient(#050b09 60%,#0b1512); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18,inset 0 3px 8px #000; }
+  /* 進み具合の輪。半円2枚を回すだけで描く(塗り直しが要らないので、本体の組み立てで画面の処理が詰まっている間も動く)。角度は window.__mhDoorGauge が決める */
+  .bd-ring { width:calc(var(--d) + 28px); height:calc(var(--d) + 28px); margin-left:calc(var(--d) / -2 - 14px); top:calc(var(--gy) - var(--d) / 2 - 14px); background:#2b3a34; overflow:hidden; }
+  .bd-ring > span { position:absolute; top:0; width:50%; height:100%; overflow:hidden; } .bd-ring > .r { left:50%; } .bd-ring > .l { left:0; }
+  .bd-ring > span > i { position:absolute; inset:0; background:#ffd65c; will-change:transform; }
+  .bd-ring > .r > i { border-radius:0 999px 999px 0; transform-origin:0 50%; transform:rotate(-180deg); } .bd-ring > .l > i { border-radius:999px 0 0 999px; transform-origin:100% 50%; transform:rotate(-180deg); }
+  .bd-ring::after { content:""; position:absolute; inset:9px; border-radius:50%; background:#0b1512; }
+  .bd-disc { width:var(--d); height:var(--d); margin-left:calc(var(--d) / -2); top:calc(var(--gy) - var(--d) / 2); background:#6f6248 var(--bd-disc,none) 50% 50%/102% no-repeat; box-shadow:0 0 0 1px #3b2f1c; }
+  .bd-disc::before { content:""; position:absolute; inset:0; border-radius:50%; background:#0a0d0c; opacity:calc(.3 - var(--p) * .15); transition:opacity .4s; }
+  .bd-disc > i { position:absolute; inset:0; border-radius:50%; background:#ffd65c; opacity:0; transition:opacity .4s; -webkit-mask:var(--bd-carve,none) 50% 50%/100% no-repeat; mask:var(--bd-carve,none) 50% 50%/100% no-repeat; }
+  .bd-label, .bd-pct { position:absolute; top:28px; margin:0; text-shadow:0 1px 2px #000; }
+  /* 見出しは「を」のうしろだけで折る(字の側に折れ目を入れる)。word-break:auto-phrase は、起動の最中に言葉の辞書を読んで遅くなるので使わない(2026-12-23 計測) */
+  .bd-label { left:10px; width:calc(50% - var(--d) / 2 - 27px); color:#e9dfc4; font-size:11px; font-weight:800; line-height:16px; word-break:keep-all; overflow-wrap:anywhere; }
+  .bd-pct { right:14px; color:#ffd96a; font-size:28px; line-height:1; font-variant-numeric:tabular-nums; }
+  .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 1px 2px #000; }
+  .bd-tip b { display:inline-block; margin-right:6px; padding:0 7px; border-radius:6px; background:#e0ad45; color:#1b1206; font-size:11px; text-shadow:none; }
+  .bd-ver { position:absolute; left:0; right:0; bottom:calc(7px + var(--sb)); color:#b9c7bb; font:700 10px/12px monospace; letter-spacing:.04em; text-align:center; white-space:nowrap; }
+  .bd-btn { position:absolute; width:58px; height:58px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:10px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .bd-btn.is-news { left:16px; } .bd-btn.is-set { right:16px; }
+  .bd-btn:active { transform:translateY(3px); box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12; }
+  .bd-btn em { position:absolute; right:-8px; top:-9px; min-width:22px; padding:0 5px; border-radius:11px; background:#dc2626; color:#fff; font-size:11px; font-style:normal; line-height:20px; text-align:center; text-shadow:none; }
+  .bd-start.mhg-plate { position:absolute; left:calc(50% - 120px); bottom:calc(30px + var(--sb)); width:240px; margin:0; animation:none; min-height:46px; letter-spacing:.08em; padding:0 8px; }
+  .mhb.is-door.is-ready .bd-veil { opacity:0; }
+  .mhb.is-door.is-ready .bd-ring { filter:drop-shadow(0 0 5px #ffb52e); }
+  .mhb.is-door.is-ready .bd-disc > i { opacity:.7; animation:bdBreathe 2s ease-in-out infinite; }
+  .mhb.is-door [data-atsutool-entry] { top:calc(8px + env(safe-area-inset-top)); bottom:auto!important; }
+  @keyframes bdBreathe { 50%{ opacity:.95; } }
+  @media(max-height:619px){ .bd-pct { right:8px; font-size:24px; } .bd-start.mhg-plate { left:calc(50% - 105px); width:210px; } .bd-btn { top:14px; } .bd-btn.is-news { left:12px; } .bd-btn.is-set { right:12px; } }
+  @media(orientation:landscape) and (max-height:619px){
+    /* 横は絵の下がすぐ板なので、円盤石を小さくして板の側へ下げ、キャラの顔にかけない */
+    .mhb.is-door { --sh:104px; --d:104px; --gy:26px; --room:62px; }
+    .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; }
+    .bd-label { left:calc(50% - 290px); width:190px; top:20px; } .bd-pct { right:calc(50% - 200px); top:24px; }
+    .bd-tip { bottom:calc(8px + var(--sb)); font-size:11px; } .bd-ver { left:auto; right:14px; bottom:calc(8px + var(--sb)); }
+    .mhb.is-loading-door .bd-tip { right:calc(50% + 90px); left:14px; text-align:left; }
+    .bd-btn { top:20px; } .bd-btn.is-news { left:calc(50% - 250px); } .bd-btn.is-set { right:calc(50% - 250px); }
+    .bd-start.mhg-plate { bottom:calc(6px + var(--sb)); left:calc(50% - 110px); width:220px; min-height:44px; }
+    .mhb.is-ready .bd-ver { max-width:calc(50% - 124px); white-space:normal; text-align:right; }
+  }
+  @media(min-aspect-ratio:81/100) and (max-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="square"] { --ar:.8582; --logo:.96; } }
+  @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; } }
+  @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
+  @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-art="classic"] { --logo:.625; --iw:calc((var(--box) - var(--room)) / .42); } }
+  @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:10px; height:54px; } .bd-ver > span { white-space:nowrap; } }
+  /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
+  .bd-opening { z-index:99998!important; }
+  .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
+  .bd-opening .bd-start { visibility:hidden; }
+  .bd-opening .bd-disc { will-change:transform; box-shadow:none; }
+  .bd-opening .bd-disc > i { animation:none!important; opacity:.8!important; }
+  .bd-opening .bd-wait { position:absolute; left:0; right:0; bottom:calc(40px + var(--sb)); z-index:3; color:#fff6dc; font-size:13px; text-align:center; text-shadow:0 1px 3px #000,0 0 8px #000; }
+  .bd-rim { position:fixed; left:0; top:0; z-index:99999; border-radius:50%; box-shadow:inset 0 0 0 6px #ffd65c; pointer-events:none; }
+  @media(prefers-reduced-motion:reduce){ .bd-disc > i { animation:none!important; } .bd-veil, .bd-disc::before { transition:none; } }
+  .mhb.is-calm .bd-disc > i { animation:none!important; }
 
   /* 種族チャレンジの種族選択だけを、スマホで比較しやすい2列カードへ整える。
      React側の選択・記録ロジックは触らず、既存data属性をレイアウトのフックにする。 */
@@ -1710,6 +1913,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     animation:mhSongIntroIn .22s ease-out both;
   }
   @keyframes mhSongIntroIn{from{opacity:0}to{opacity:1}}
+  /* 円盤石の輪の幕は、開いた瞬間から全部を覆う(下の道を透かして見せない) */
+  [data-rhythm-song-intro][data-intro-ring]{animation:none}
   [data-rhythm-song-intro][data-intro-closing="1"]{animation:mhSongIntroOut var(--intro-close-ms,240ms) ease-in both}
   @keyframes mhSongIntroOut{from{opacity:1}to{opacity:0}}
   [data-rhythm-song-intro-art]{
@@ -1730,6 +1935,58 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @keyframes mhSongIntroShine{to{transform:translateX(120%)}}
   [data-rhythm-effect="LIGHT"] [data-rhythm-song-intro-shine]{display:none}
   @media (prefers-reduced-motion:reduce){[data-rhythm-song-intro-art],[data-rhythm-song-intro-text]{animation:none}[data-rhythm-song-intro-shine]{display:none}}
+  /* ===== ロード画面「円盤石の輪」(21-ring-load.jsx。2026-12-23)=====
+     大きさは入れ物(cqw・cqh)で決める。🔄横ボタンで回した時も同じ形になる。動くのは輪(--p)だけ */
+  .rl { --k:#c9a5ff; --c:#3a2a63; --c2:#1a1033; --slab:132px; --ring:92px; position:absolute; inset:0; overflow:hidden; container-type:size; background:linear-gradient(var(--c),var(--c2)); color:#fff6dc; font-weight:900; }
+  .rl-card { --k:#7fc4ff; --c:#1f466e; --c2:#0c1d33; }
+  .rl-in { position:absolute; inset:0; display:flex; flex-direction:column; animation:rlIn .18s ease-out both; }
+  .rl-beat .rl-in { animation:none; }
+  @keyframes rlIn { from { opacity:0; } }
+  .rl-bg { position:absolute; inset:0; background-size:cover; background-position:78% 50%; }
+  .rl-card .rl-bg { background-position:50% 50%; }
+  .rl-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(color-mix(in srgb,var(--c2) 70%,#0000),#0000 26%,#0000 48%,var(--c2) 88%),#0003; }
+  .rl-mode { position:absolute; z-index:1; left:calc(16px + var(--mh-sa-left,0px)); top:calc(14px + var(--mh-sa-top,0px)); color:var(--k); font-size:20px; line-height:1.1; -webkit-text-stroke:5px #140a1f; paint-order:stroke fill; }
+  .rl-hero { position:relative; z-index:1; flex:1 1 0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:calc(40px + var(--mh-sa-top,0px)) 16px 4px; }
+  .rl-hero [data-rhythm-song-intro-art] { height:min(64cqw,31cqh,320px)!important; border:4px solid #e0ad45; box-shadow:0 0 0 1.5px #0a0d0c,0 12px 26px #000b; }
+  .rl-hero [data-rhythm-song-intro-text] { max-width:min(88cqw,560px)!important; }
+  .rl-talk { position:relative; flex:0 0 24cqh; min-height:0; display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:0 0 0 calc(14px + var(--mh-sa-left,0px)); }
+  .rl-say { flex:0 1 auto; min-width:0; max-width:270px; margin:0 0 16px; padding:8px 12px 9px; border:2px solid var(--k); border-radius:14px; background:#0b1512ee; font-size:14px; font-weight:800; line-height:1.55; }
+  .rl-say b { display:block; color:var(--k); font-size:12px; }
+  .rl-who { flex:0 0 auto; height:124%; width:auto; max-width:52cqw; object-fit:contain; object-position:50% 100%; margin:0 calc(-10px + var(--mh-sa-right,0px)) -4px 0; }
+  .rl-slab { position:relative; flex:0 0 calc(var(--slab) + var(--mh-sa-bottom,0px)); display:grid; grid-template-columns:auto 1fr; grid-template-rows:1fr auto auto 1fr; column-gap:16px; padding:0 calc(16px + var(--mh-sa-right,0px)) var(--mh-sa-bottom,0px) calc(18px + var(--mh-sa-left,0px)); border-top:3px solid #e0ad45; background:linear-gradient(#ffffff2e,#0000 9%,#0000 55%,#0006),var(--bd-stone,none) 0 0/240px,linear-gradient(var(--c),var(--c2)); background-blend-mode:normal,soft-light,normal; box-shadow:0 -1px 0 #6b430f,0 -14px 26px #000a; }
+  .rl-ring { grid-row:1/5; align-self:center; position:relative; width:var(--ring); height:var(--ring); border-radius:50%; background:conic-gradient(var(--k) calc(var(--p,0) * 360deg),#0a0d0c 0); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18; }
+  .rl-ring::before, .rl-ring i { content:""; position:absolute; inset:9px; border-radius:50%; }
+  .rl-ring::before { background:#6f6248 var(--bd-disc,none) 50% 50%/102% no-repeat; box-shadow:0 0 0 2px #0a0d0c; }
+  .rl-ring i { background:var(--k); opacity:calc(.25 + var(--p,0) * .6); -webkit-mask:var(--bd-carve,none) 50% 50%/100% no-repeat; mask:var(--bd-carve,none) 50% 50%/100% no-repeat; }
+  .rl-tip { grid-column:2; grid-row:2; margin:0; color:#f6efda; font-size:13px; font-weight:800; line-height:1.6; text-shadow:0 1px 2px #000; }
+  .rl-tip b { display:inline-block; margin-right:8px; padding:0 8px; border-radius:6px; background:var(--k); color:#1b1206; font-size:11px; text-shadow:none; }
+  .rl-pct { grid-column:2; grid-row:3; margin-top:4px; color:#ffd96a; font-size:24px; line-height:1; font-variant-numeric:tabular-nums; text-shadow:0 2px 2px #000; }
+  .rl-cards { position:relative; display:block; width:min(56cqw,30cqh); aspect-ratio:1; }
+  .rl-cards i { position:absolute; left:20%; top:8%; width:60%; height:84%; background:url(images/home-refresh/home/card-back.webp) 0 0/100% 100%; filter:drop-shadow(0 6px 8px #000a); }
+  .rl-cards i:nth-child(1) { transform:translate(-50%,6%) rotate(-9deg); } .rl-cards i:nth-child(2) { transform:translate(50%,6%) rotate(9deg); }
+  @container (max-height:640px) {
+    .rl-in { --slab:104px; --ring:76px; }
+    .rl-mode { font-size:16px; top:calc(8px + var(--mh-sa-top,0px)); }
+    .rl-hero { gap:6px; padding-top:calc(30px + var(--mh-sa-top,0px)); }
+    .rl-hero [data-rhythm-song-intro-art] { height:25cqh!important; }
+    .rl-talk { flex-basis:21cqh; }
+    .rl-say { margin-bottom:10px; padding:6px 10px 7px; font-size:12px; }
+    .rl-tip { font-size:12px; }
+  }
+  @container (min-aspect-ratio:1/1) and (max-height:640px) {
+    .rl-in { --slab:72px; --ring:58px; }
+    .rl-hero { padding:4px 16px; }
+    .rl-hero [data-rhythm-song-intro-art] { height:min(44cqh,320px)!important; }
+    .rl-talk { position:absolute; left:0; right:0; bottom:calc(var(--slab) + 3px + var(--mh-sa-bottom,0px)); height:50cqh; pointer-events:none; }
+    .rl-say { max-width:21cqw; margin-bottom:82px; } /* 長い曲名は幅いっぱいまで伸びるので、吹き出しは曲名より上(ジャケットの横)に置く */
+    .rl-card .rl-say { margin-bottom:10px; }
+    .rl-who { height:100%; max-width:23cqw; margin-right:var(--mh-sa-right,0px); }
+    .rl-slab { grid-template-columns:auto 1fr auto; grid-template-rows:1fr; align-items:center; }
+    .rl-ring { grid-row:1; } .rl-ring::before, .rl-ring i { inset:6px; }
+    .rl-tip { grid-row:1; } .rl-pct { grid-column:3; grid-row:1; margin:0; }
+    .rl-cards { width:44cqh; }
+  }
+  @media(prefers-reduced-motion:reduce){ .rl-in { animation:none; } }
   /* ===== ライブ背景(2026-09-24・ユーザー指示「全体的に地味だから設定ありきで派手な感じにしたい」) =====
      オプション「ライブ背景」(派手/控えめ/シンプル)で出し入れする。シンプルと軽量モードでは要素ごと出さない。
      ★いちばん奥(z-index:-1)。プレイエリアは isolation:isolate なので、この外へは漏れない。
@@ -2752,6 +3009,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-rhythm-effect-cap-notice]{animation:mhRhythmEffectCapNotice 2.5s ease-out both}
   @keyframes mhRhythmEffectCapNotice{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
   [data-rhythm-hud-songline][data-hud-song-dim="1"]{opacity:.3}
+  /* SINGULARITY は難易度の字が長いので、幅の狭い画面(縦・いちばん小さい横)では演奏中の曲名を出さない(数文字と「…」だけになるため) */
+  @container (max-width: 620px) { [data-rhythm-view-wild="1"]:not([data-rhythm-hud-look]) [data-rhythm-hud-song] { display: none; } }
   /* ===== 判定の演出(オプション「判定の演出」・2026-09-27) =====
      GREAT 以上で、判定の文字の後ろに光がはじける(十字の光の筋＋判定の色の光)。ぴったりの MARVELOUS は虹の筋。
      ★形と色は動かない背景の模様。動かすのは transform と opacity だけ(合成だけで済む)。色の印は演奏画面の処理が直接付ける
@@ -3107,13 +3366,25 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
 </style>
 </head>
 <body>
-<div id="loading" class="mhb"><i class="mhb-sky"></i><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="mhb-veil"></i><div class="mhb-band"><div class="mhb-in"><div class="mhb-lane"><div class="mhb-run"><span class="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b class="mhb-walk" id="mhb-mon-image"></b><img class="mhb-front" id="mhb-mon-front" alt=""><i></i></span></div><b class="mhb-flag"></b></div><div class="mhb-foot"><div class="mhb-gauge" data-boot-gauge><span></span></div><div class="mhb-row"><p data-boot-label>ゲームシステムを起動中</p><strong data-boot-pct>0%</strong></div></div><small class="mhb-ver" id="mhb-ver"></small></div></div></div>
-<script>try{if(window.__mhBootCalm)document.getElementById('loading').classList.add('is-calm');document.getElementById('mhb-ver').textContent='VERSION '+window.__mhBuildDate;window.__mhBootShowArt();if(window.__mhBootArt.thumb)document.getElementById('mhb-thumb').src=window.__mhBootArt.thumb;document.getElementById('mhb-mon-image').style.backgroundImage='url('+BOOT_MOCCHI_WALK+')'}catch(e){}</script>
+<div id="loading" class="mhb"><i class="mhb-sky"></i><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="mhb-veil"></i><div class="mhb-band"><div class="mhb-in"><div class="mhb-lane"><div class="mhb-run"><span class="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b class="mhb-walk is-bare" id="mhb-mon-image"></b><img class="mhb-front" id="mhb-mon-front" alt=""><i></i></span></div><b class="mhb-flag"></b></div><div class="mhb-foot"><div class="mhb-gauge" data-boot-gauge><span></span></div><div class="mhb-row"><p data-boot-label>ゲームシステムを起動中</p><strong data-boot-pct>0%</strong></div></div><small class="mhb-ver" id="mhb-ver"></small></div></div></div>
+<script>
+// 円盤石の扉の形へ組み替える(最初に描く前)。組み替えられなければ、上の今までの画面のまま進む
+if (window.__mhBootDoor) try {
+  (function () {
+    var l = document.getElementById('loading');
+    l.innerHTML = '<div class="bd-art"><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="bd-veil"></i></div><div class="bd-slab"><i class="bd-seat"></i><i class="bd-ring" data-boot-gauge><span class="r"><i></i></span><span class="l"><i></i></span></i><span class="bd-disc" data-boot-art><i></i></span><p class="bd-label" data-boot-label>ゲームシステムを起動中</p><strong class="bd-pct" data-boot-pct>0%</strong><p class="bd-tip"><b>豆知識</b><span data-boot-tip></span></p><small class="bd-ver" id="mhb-ver"></small></div>';
+    l.className = 'mhb is-door is-loading-door'; l.setAttribute('data-door-art', window.__mhBootArt.id); l.setAttribute('data-door-shape', window.__mhBootArt.shape);
+    if (window.__mhBootArt.thumb) document.documentElement.style.setProperty('--bd-thumb', 'url("' + window.__mhBootArt.thumb + '")');
+    window.__mhBootTip(); window.__mhBootTipTimer = setInterval(window.__mhBootTip, 500);
+  })();
+} catch (e) { window.__mhBootDoor = false; }
+</script>
+<script>try{if(window.__mhBootCalm)document.getElementById('loading').classList.add('is-calm');document.getElementById('mhb-ver').textContent='VERSION '+window.__mhBuildDate;window.__mhBootShowArt();if(window.__mhBootArt.thumb)document.getElementById('mhb-thumb').src=window.__mhBootArt.thumb;if(!window.__mhBootDoor)(function(w){w.style.backgroundImage='url('+BOOT_MOCCHI_WALK+')';w.classList.remove('is-bare')})(document.getElementById('mhb-mon-image'))}catch(e){}</script>
 <script src="vendor/react.production.min.js?v=18" onload="__mhBoot.done('vendor/react.production.min.js','画面の土台を読み込み中')" onerror="__mhBoot.fail('vendor/react.production.min.js')"></script>
 <script src="vendor/react-dom.production.min.js?v=18" onload="__mhBoot.done('vendor/react-dom.production.min.js','画面の土台を読み込み中')" onerror="__mhBoot.fail('vendor/react-dom.production.min.js')"></script>
 <div id="root"></div>
 <script src="data/images/images-ally.js?v=000000000000" onload="__mhBoot.done('data/images/images-ally.js','モンスターの絵を読み込み中')" onerror="__mhBoot.fail('data/images/images-ally.js')"></script>
-<script>try{document.getElementById('mhb-mon-image').style.backgroundImage='url('+MOCCHI_WALK_SHEET+')';document.getElementById('mhb-mon-front').src=MOCCHI_IMG}catch(e){}</script>
+<script>try{(function(w){w.style.backgroundImage='url('+MOCCHI_WALK_SHEET+')';w.classList.remove('is-bare')})(document.getElementById('mhb-mon-image'));document.getElementById('mhb-mon-front').src=MOCCHI_IMG}catch(e){}</script>
 <script src="data/images/images-enemy.js?v=000000000000" onload="__mhBoot.done('data/images/images-enemy.js','敵モンスターの絵を読み込み中')" onerror="__mhBoot.fail('data/images/images-enemy.js')"></script>
 <script src="data/ally-monsters.js?v=000000000000" onload="__mhBoot.done('data/ally-monsters.js','モンスターデータを読み込み中')" onerror="__mhBoot.fail('data/ally-monsters.js')"></script>
 <script src="data/lineages.js?v=000000000000" onload="__mhBoot.done('data/lineages.js','血統データを読み込み中')" onerror="__mhBoot.fail('data/lineages.js')"></script>
@@ -3146,10 +3417,52 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   // 2回とも失敗した場合だけエラーを表示する。
   var GAME_BUILD = window.__mhGameBuild;
   var attempts = 0;
-  function showLoadError(){
-    window.__mhErr && window.__mhErr('game-system.compiled.js load failed after retry');
+  function showLoadError(what){
+    window.__mhErr && window.__mhErr((what || 'game-system.compiled.js') + ' load failed after retry');
     var l = document.getElementById('loading');
     if (l) l.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f88;padding:16px;text-align:center;font-weight:900">読み込みに失敗しました<br>通信環境を確認して再読み込みしてください</div>';
+    // ここから下が動かなくても、上の案内は必ず出たままにする
+    try { if (l) addRetryButton(l.firstChild); } catch (e) {}
+  }
+  // 「もう1度読み込む」(2026-12-23)。ホーム画面から開いた端末には再読み込みのボタンが無く、案内だけでは戻れなかった。
+  // 電波が無いまま開き直すと、ブラウザの「つながりません」の画面になってこのボタンごと消える。
+  // なので先に index.html が取れるかを確かめ、取れたときだけ開き直す(取れなければこの画面のまま、また押せる)。保存データには触れない
+  function addRetryButton(box){
+    var say = document.createElement('div'), btn = document.createElement('button'), note = document.createElement('div');
+    while (box.firstChild) say.appendChild(box.firstChild);
+    // 幅の狭い画面で「くださ/い」のように言葉の途中で折れないよう、最後のひとまとまりを1つにする(字は同じ)
+    say.innerHTML = say.innerHTML.replace('再読み込みしてください', '<span style="display:inline-block">$&</span>');
+    box.style.flexDirection = 'column';
+    btn.type = 'button';
+    btn.className = 'mhg-plate';
+    btn.setAttribute('data-boot-retry', '');
+    btn.style.cssText = 'width:240px;margin-top:20px';
+    btn.textContent = 'もう1度読み込む';
+    note.setAttribute('role', 'status');
+    // 2行ぶんの高さを先に取り、字が出てもボタンが動かないようにする
+    note.style.cssText = 'min-height:40px;margin-top:10px;color:#cbd5f5;font-size:13px;line-height:20px';
+    btn.onclick = function(){
+      if (btn.disabled) return;
+      var over = false, timer = 0;
+      var stop = function(){
+        if (over) return; over = true; clearTimeout(timer);
+        btn.disabled = false;
+        note.innerHTML = 'まだつながりません<br>電波の良い所で、もう1度押してください';
+      };
+      var go = function(){
+        if (over) return; over = true; clearTimeout(timer);
+        setTimeout(function(){ btn.disabled = false; note.textContent = ''; }, 15000); // 開き直せなかったときも、また押せる
+        window.location.reload();
+      };
+      btn.disabled = true;
+      note.textContent = 'つながるか確かめています';
+      if (typeof fetch !== 'function') { go(); return; }
+      timer = setTimeout(stop, 15000);
+      try {
+        fetch(window.location.href, { cache: 'reload' }).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(go, stop);
+      } catch (e) { stop(); }
+    };
+    box.appendChild(say); box.appendChild(btn); box.appendChild(note);
   }
   // 事前ダウンロードの置き場(mh-code-v1・sw.js)にためた本体が壊れていたとき、その本体を置き場から消す。
   // 消さないと、版が変わるまで毎回「壊れた物を読む → 取り直す」になる。取り直し(&retry=)は SW が素通しするので、消し終わるのを待たない
@@ -3167,6 +3480,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     } catch (e) {}
   }
   function loadGame(){
+    // 起動のファイルが1つでも欠けていたら、本体を始めない(中身が欠けたまま進ませない)
+    if (window.__mhBootFiles.missed.length) { showLoadError(window.__mhBootFiles.missed.join(' ')); return; }
     attempts++;
     try { window.__mhBootStartGame(); } catch (e) {}
     window.__mhBoot.say('ゲーム本体を読み込み中');
@@ -3179,6 +3494,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   }
   function runGame(src){
     var script = document.createElement('script');
+    if (window.__mhDoorGauge) window.__mhDoorGauge.step('put');
     script.src = src;
     script.onload = function(){
       if (typeof MonsterHeroGame === 'undefined') {
@@ -3186,7 +3502,11 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
         if (attempts < 2) loadGame(); else showLoadError();
         return;
       }
+      // 本体が途中で止まったとき(最後の行まで動くと __mhHideStaticLoading ができる)。名前だけは先にできるので、上の確かめでは見つからない。
+      // 同じ本体は2回動かせないので、取り直さずに案内を出す
+      if (typeof window.__mhHideStaticLoading !== 'function') { showLoadError('game-system.compiled.js (stopped)'); return; }
       window.__mhBoot.done('game-system.compiled.js', 'ゲーム本体を組み立て中');
+      if (window.__mhDoorGauge) window.__mhDoorGauge.step('run');
     };
     script.onerror = function(){
       script.remove();
@@ -3196,12 +3516,18 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     document.body.appendChild(script);
   }
   // 見た目のCSS(tailwind.css)は起動画面を止めないよう media="print" で読み始めている(2026-12-10 r1210-002)。
-  // 本体が画面を描く前に、CSS が届いていることを確かめる(届かない・失敗したときも 10 秒で進める)
+  // 本体が画面を描く前に、CSS が届いていることを確かめる(遅いだけのときは 10 秒で進める。後から届いた時点で効く)
+  window.__mhBootFiles.closed = true;
   (function whenStyled(go){
-    var l = document.querySelector('link[rel="stylesheet"][href^="tailwind.css"]'), went = false;
-    var fin = function(){ if (went) return; went = true; if (l) l.media = 'all'; go(); };
-    if (!l || l.media !== 'print') { fin(); return; }
-    l.addEventListener('load', fin); l.addEventListener('error', fin); setTimeout(fin, 10000);
+    var went = false;
+    var fin = function(){ if (went) return; went = true; go(); };
+    var links = document.querySelectorAll('link[rel="stylesheet"][href^="tailwind.css"]'), i;
+    // 届くと、link の onload が media を all に替える
+    for (i = 0; i < links.length; i++) if (links[i].media !== 'print') { fin(); return; }
+    if (!links.length || window.__mhBootFiles.missed.length) { fin(); return; }
+    window.__mhBootFiles.css = fin; // 取り直しても届かなかった
+    document.addEventListener('load', function(ev){ if (ev.target && ev.target.tagName === 'LINK' && /^tailwind\.css/.test(ev.target.getAttribute('href') || '')) fin(); }, true);
+    setTimeout(function(){ if (!went) for (i = 0; i < links.length; i++) links[i].media = 'all'; fin(); }, 10000);
   })(loadGame);
 })();
 </script>

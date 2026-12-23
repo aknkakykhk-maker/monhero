@@ -34,12 +34,15 @@ const ASSISTANT_LIFE_DOINGS = Object.freeze({
   sleep:    { label: 'おやすみ',     te: '寝て',           group: false, places: ['home'] },
   read:     { label: '読書',       te: '本を読んで',     group: false, places: ['library'] },
   battle:   { label: 'バトル',     te: 'バトルして',     group: true,  places: ['battle'] }, // モンヒロバトル(2026-11-11 社長「MB管理とモンバトは別」。助手のマスモンの修行はここで行う)
+  // 神殿・マーケット(2026-12-22 社長: 行く多さは「ふつう」=1人1日0.4回ほど。予定表では選べない=たまたま会える得)。得は 56-assistant-life-ux.jsx
+  visit:    { label: 'お参り',     te: 'お参りして',     group: true,  places: ['temple'] },
+  shop:     { label: '買い物',     te: '買い物して',     group: true,  places: ['market'] },
   checkup:  { label: '診察',       te: '診てもらって',   group: false, places: ['clinic'] }, // 病院(56-assistant-life-body.jsx)。8人の好みの重みは0なので、ふだんは選ばれない
 });
 // 場所。台本の {place} に入る言葉(穴の言葉の一覧は docs/progress/assistant-peer/LIFE-WORDS.md)
 const ASSISTANT_LIFE_PLACES = Object.freeze({
   home: '家', plaza: '広場', cafe: 'おやつ屋さん', studio: '練習スタジオ', ranch: '育成場',
-  cardroom: 'カード部屋', library: '図書室', market: 'マーケット', hill: 'ひなたの丘', garden: '中庭', battle: 'モンヒロバトル',
+  cardroom: 'カード部屋', library: '図書室', market: 'マーケット', hill: 'ひなたの丘', garden: '中庭', battle: 'モンヒロバトル', temple: '神殿',
   clinic: '病院', // 2026-11-12 助手の病院(56-assistant-life-body.jsx・印 assistantLifeBody)。ふだんの決め方では選ばれない(けが・病気・予定のときだけ)
 });
 // 1人ずつの好み(したいことの好みの表。コトバの気持ちの紙・3人組の案もこの表を元にする)
@@ -47,21 +50,21 @@ const ASSISTANT_LIFE_PLACES = Object.freeze({
 //   w … したいことの重み / slot … 時間ごとに重みへ掛ける数 / solo … ひとりが好きな時間 / caring … さみしそうな助手のそばへ行きやすい
 //   clingy … ごろごろ・昼寝をしていても、だれかに来てほしい(来ないとさみしくなる)
 const ASSISTANT_LIFE_PREFS = Object.freeze({
-  mua:       { social: 0.85, fav: 'plaza',   w: { snack: 4, practice: 2, training: 2, cards: 1, walk: 3, idle: 1, sleep: 1, read: 0, battle: 3, checkup: 0 },
+  mua:       { social: 0.85, fav: 'plaza',   w: { snack: 4, practice: 2, training: 2, cards: 1, walk: 3, idle: 1, sleep: 1, read: 0, battle: 3, visit: 0.9, shop: 2, checkup: 0 },
                slot: { noon: { snack: 1.5 }, evening: { walk: 1.5 } }, note: 'にぎやかなのが好き。人が集まる広場。おやつと散歩、マーケットをのぞくのも好き' },
-  kiki:      { social: 0.65, fav: 'library',     w: { snack: 3, practice: 1, training: 3, cards: 1, walk: 2, idle: 2, sleep: 1, read: 1, battle: 4.5, checkup: 0 },
+  kiki:      { social: 0.65, fav: 'library',     w: { snack: 3, practice: 1, training: 3, cards: 1, walk: 2, idle: 2, sleep: 1, read: 1, battle: 4.5, visit: 1.6, shop: 1.2, checkup: 0 },
                slot: { morning: { walk: 1.5 }, afternoon: { snack: 1.5 } }, note: '静かな図書室が好き。朝の散歩とおやつ。ゴーレムの育成はしっかり' },
-  momosuke:  { social: 0.8,  fav: 'studio',   w: { snack: 2, practice: 4, training: 2, cards: 1, walk: 2, idle: 1, sleep: 1, read: 0, battle: 4.5, checkup: 0 },
+  momosuke:  { social: 0.8,  fav: 'studio',   w: { snack: 2, practice: 4, training: 2, cards: 1, walk: 2, idle: 1, sleep: 1, read: 0, battle: 4.5, visit: 1, shop: 1.8, checkup: 0 },
                slot: { evening: { practice: 2 }, night: { practice: 1.3 } }, note: '夕方から夜はモンヒロビートでレッスン。見てほしいのでだれかと' },
-  dra:       { social: 0.6,  fav: 'home',     w: { snack: 3, practice: 1, training: 1, cards: 1, walk: 1, idle: 2, sleep: 4, read: 0, battle: 1.5, checkup: 0 },
+  dra:       { social: 0.6,  fav: 'home',     w: { snack: 3, practice: 1, training: 1, cards: 1, walk: 1, idle: 2, sleep: 4, read: 0, battle: 1.5, visit: 1, shop: 1, checkup: 0 },
                slot: { noon: { sleep: 2 }, afternoon: { sleep: 2 } }, clingy: true, note: '昼寝が好き。だれか来てほしいのに家でごろごろしがち(さみしくなりやすい)' },
-  atsu:      { social: 0.6,  fav: 'studio',    w: { snack: 1, practice: 3, training: 4, cards: 2, walk: 1, idle: 1, sleep: 1, read: 0, battle: 9, checkup: 0 },
+  atsu:      { social: 0.6,  fav: 'studio',    w: { snack: 1, practice: 3, training: 4, cards: 2, walk: 1, idle: 1, sleep: 1, read: 0, battle: 9, visit: 1.2, shop: 1.2, checkup: 0 },
                slot: { morning: { training: 1.5 }, afternoon: { practice: 1.3 } }, note: 'ビートの練習(HELL)とドラゴンの育成。カードも強い' },
-  kyuko:     { social: 0.5,  fav: 'library',  w: { snack: 2, practice: 1, training: 2, cards: 3, walk: 1, idle: 1, sleep: 1, read: 3, battle: 3, checkup: 0 },
+  kyuko:     { social: 0.5,  fav: 'library',  w: { snack: 2, practice: 1, training: 2, cards: 3, walk: 1, idle: 1, sleep: 1, read: 3, battle: 3, visit: 1.6, shop: 1, checkup: 0 },
                slot: { afternoon: { read: 3, cards: 1.5 } }, solo: ['afternoon'], note: '午後は図書室でひとりの時間。カードの研究も好き' },
-  sorashido: { social: 0.8,  fav: 'cardroom', w: { snack: 1, practice: 3, training: 1, cards: 4, walk: 1, idle: 1, sleep: 1, read: 1, battle: 6, checkup: 0 },
+  sorashido: { social: 0.8,  fav: 'cardroom', w: { snack: 1, practice: 3, training: 1, cards: 4, walk: 1, idle: 1, sleep: 1, read: 1, battle: 6, visit: 1.1, shop: 1.4, checkup: 0 },
                slot: { night: { cards: 2, battle: 0.5 }, evening: { cards: 1.3 } }, note: '夜はMFバトルカードで研究と計算。だれかを巻きこみたい' },
-  erubin:    { social: 0.7,  fav: 'cardroom',   w: { snack: 2, practice: 1, training: 2, cards: 3, walk: 3, idle: 1, sleep: 1, read: 1, battle: 9, checkup: 0 },
+  erubin:    { social: 0.7,  fav: 'cardroom',   w: { snack: 2, practice: 1, training: 2, cards: 3, walk: 3, idle: 1, sleep: 1, read: 1, battle: 9, visit: 1.6, shop: 1.2, checkup: 0 },
                slot: { morning: { walk: 1.3 }, evening: { cards: 1.3 } }, caring: true, note: 'MFバトルカード(デュラハン)と広場の散歩。さみしそうな助手のそばへ行く' },
 });
 // 1人ずつの生活のリズム(2026-11-07 社長「夜は家に帰る人が増えたり夜ふかしとか性格によって変えてもいい」)。
@@ -132,12 +135,12 @@ const assistantLifeRhythmMod = (shift, slotId, d) => {
 };
 // 時間ごとにみんなの重みへ掛ける数(夜は家に帰る助手が増える)
 const ASSISTANT_LIFE_SLOT_MOD = Object.freeze({
-  late:      { sleep: 8, idle: 1.5, snack: 0.3, practice: 0.2, training: 0.2, walk: 0.2 },
+  late:      { visit: 0.01, shop: 0.01, sleep: 8, idle: 1.5, snack: 0.3, practice: 0.2, training: 0.2, walk: 0.2 },
   morning:   { walk: 2, sleep: 1.2, snack: 0.8 },
   noon:      { snack: 2 },
   afternoon: { practice: 1.5, training: 1.5 },
   evening:   { snack: 1.3, cards: 1.3 },
-  night:     { cards: 1.5, idle: 1.5, sleep: 2, walk: 0.5, practice: 0.6, training: 0.5, snack: 0.7 },
+  night:     { visit: 0.5, shop: 0.5, cards: 1.5, idle: 1.5, sleep: 2, walk: 0.5, practice: 0.6, training: 0.5, snack: 0.7 },
 });
 // 気分ごとにしたいことへ掛ける数・だれかといたい気持ちへ掛ける数
 const ASSISTANT_LIFE_MOOD_MOD = Object.freeze({
@@ -525,6 +528,8 @@ const assistantLifeNow = async ({ members, now = Date.now() } = {}) => {
   if (typeof assistantLifeDiaryOnSlot === 'function') { try { assistantLifeDiaryOnSlot(life, slot, now); } catch {} }
   // その回の場所で疲れ・ストレスを動かし、けが・病気を決める(56-assistant-life-body.jsx。印が偽なら何もしない)
   if (typeof assistantLifeBodyOnSlot === 'function') { try { assistantLifeBodyOnSlot(life, slot); } catch {} }
+  // その時間、中庭・図書室にいた助手のマスモンへの効き目(56-assistant-life-masmon-place.jsx・2026-12-22 社長)
+  if (typeof assistantLifePlaceFxOnSlot === 'function') { try { void assistantLifePlaceFxOnSlot(life, slot, now); } catch {} }
   // その時間モンヒロバトルにいた助手のマスモンが修行する(シュギョウ。印 assistantMasmonTrain が偽なら何もしない・2026-11-11)
   if (typeof amgtOnLifeSlot === 'function') { try { amgtOnLifeSlot(life, slot, now); } catch {} }
   // フレンドの家との行き来(控えを送る・ときどき助手が自分で遊びに行く。56-assistant-life-friend.jsx。印が偽なら何もしない)
@@ -632,7 +637,7 @@ const assistantLifeMarkSeen = (talk, now = Date.now()) => {
 let assistantLifeTalkCache = null;
 // 台本が「どこで言う台詞か」(2026-11-07 ミハリ L 残り④: 練習スタジオのソラシドが「広場、だれもいないな笑」)。
 //   鍵の place があればそれ。無ければ台詞に出てくる場所の名前(家は「家に帰ろ」のように出先でも言うので見ない)。どこでも言えるなら null
-const ASSISTANT_LIFE_TALK_PLACE_WORDS = Object.freeze([['練習スタジオ', 'studio'], ['おやつ屋', 'cafe'], ['カード部屋', 'cardroom'], ['育成場', 'ranch'], ['図書室', 'library'], ['マーケット', 'market'], ['ひなたの丘', 'hill'], ['中庭', 'garden'], ['広場', 'plaza']]);
+const ASSISTANT_LIFE_TALK_PLACE_WORDS = Object.freeze([['練習スタジオ', 'studio'], ['おやつ屋', 'cafe'], ['カード部屋', 'cardroom'], ['育成場', 'ranch'], ['図書室', 'library'], ['マーケット', 'market'], ['神殿', 'temple'], ['ひなたの丘', 'hill'], ['中庭', 'garden'], ['広場', 'plaza']]);
 const assistantLifeTalkAt = (t, keys = (t && t.keys) || {}) => {
   if (keys.place && ASSISTANT_LIFE_PLACES[keys.place]) return keys.place;
   const txt = ((t && t.lines) || []).map(l => (l && l.t) || '').join('\n');

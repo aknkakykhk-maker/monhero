@@ -43,8 +43,8 @@ const CARD_VS_LINES = Object.freeze({
   kiki: {
     easy: { e: 'happy', t: 'のんびりいきまつね。大技はちょっとだけ♪' },
     normal: { e: 'happy', t: 'じっくりためて、大きいのを当てまつ！' },
-    hard: { e: 'excited', t: 'ガッツ、たっぷりためてきまちた。どっかんいきまつよ(˘ω˘)9' },
-    expert: { e: 'excited', t: '全部の弾から大技を集めまちた。覚悟してくだちゃい！' },
+    hard: { e: 'excited', t: 'ガッツ、たっぷりためてきました。どっかんいきまつよ(˘ω˘)9' },
+    expert: { e: 'excited', t: '全部の弾から大技を集めました。覚悟してください！' },
     master: { e: 'wink', t: 'いちばん強いききで、《お相手》しまつね。' },
   },
   kyuko: {
@@ -220,12 +220,15 @@ const CardVsArt = ({ src, alt, aspect, spread = 1, className = '', style = {}, k
     return kira ? <div className="relative w-full" style={{ isolation: 'isolate', ...style }} {...rest}><span data-card-kira={kira} className={`${cardKiraRimClass(kira)} block`}>{img}</span></div> : img;
   }
   const [x0, y0, x1, y1, a] = box;
-  const fw = Math.max(0.01, x1 - x0), fh = Math.max(0.01, y1 - y0);
+  // 体の真ん中が絵の真ん中に無い子は、体の真ん中を枠の真ん中へ(15 の monsterArtAxisOf)。幅は体の真ん中から長いほうの2倍で見る
+  const axis = typeof monsterArtAxisOf === 'function' ? monsterArtAxisOf(src) : null;
+  const mid = axis === null ? (x0 + x1) / 2 : axis;
+  const fw = Math.max(0.01, axis === null ? x1 - x0 : 2 * Math.max(axis - x0, x1 - axis)), fh = Math.max(0.01, y1 - y0);
   const ca = (fw * a) / fh; // 中身の 横÷縦
   // 絵の幅(枠の幅に対する%): 横長の中身は幅で、それ以外は高さで合わせる
   const wP = ca >= aspect * spread ? (100 * spread) / fw : (100 * a) / (fh * aspect);
   const hP = (wP * aspect) / a; // 絵の高さ(枠の高さに対する%)
-  const pos = { width: `${wP}%`, height: `${hP}%`, left: `${50 - (x0 + fw / 2) * wP}%`, top: `${100 - y1 * hP}%` };
+  const pos = { width: `${wP}%`, height: `${hP}%`, left: `${50 - mid * wP}%`, top: `${100 - y1 * hP}%` };
   return (
     <div className="relative w-full" style={{ aspectRatio: `${aspect}`, ...(kira ? { isolation: 'isolate' } : null), ...style }} {...rest}>
       {kira && <CardKiraAura kind={kira} src={src} layer="back" style={pos}/>}
@@ -269,6 +272,7 @@ const CardVsDeckName = ({ text, tone }) => text ? (
 const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const done = useRef(false);
   const finish = () => { if (done.current) return; done.current = true; onDone && onDone(); };
+  useEffect(() => { refreshCardSeLoad(); }, []);
   const ms = CARD_VS_MS[intro.mode] || CARD_VS_MS.assistant;
   const foe = intro.foe || {};
   const me = intro.me || {};
@@ -276,7 +280,16 @@ const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const nos = [...(foe.monsters || []), ...(me.monsters || [])];
   const [ready, setReady] = useState(() => typeof cardArtReady !== 'function' || cardArtReady(db, nos));
   useEffect(() => { if (ready) return undefined; let alive = true; void cardArtPreload(db, nos).then(() => { if (alive) setReady(true); }); return () => { alive = false; }; }, []);
-  useEffect(() => { if (!ready) return undefined; const t = setTimeout(finish, ms); return () => clearTimeout(t); }, [ready]);
+  useEffect(() => { if (!ready) return undefined; refreshCardSe(intro.mode === 'tutorial' ? 'vs-s' : 'vs', { scope: 'card-vs' }); const t = setTimeout(finish, ms); return () => clearTimeout(t); }, [ready]);
+  // 新しいホームの印が入の時は、円盤石の輪(21-ring-load.jsx)。進み具合は、読み終えた絵の数
+  if (!ready && homeRefreshOn()) {
+    const urls = cardArtUrlsOf(db, nos);
+    return <div data-mh-screen data-card-vs-loading className="relative flex h-full min-h-0 flex-1 flex-col text-white">
+      <RingLoad place="card" delay={400} progress={() => urls.length ? urls.filter((u) => CARD_ART_STATE.get(u) === 'ok' || CARD_ART_STATE.get(u) === 'ng').length / urls.length : 1}>
+        <span className="rl-cards" aria-label="対戦の準備中"><i></i><i></i><i></i></span>
+      </RingLoad>
+    </div>;
+  }
   if (!ready) {
     return (
       <div data-mh-screen data-card-vs-loading className="relative flex h-full min-h-0 flex-1 flex-col items-center justify-center text-white" style={{ background: 'linear-gradient(170deg, #4c0519 0%, #1e1b4b 48%, #0c4a6e 100%)' }}>
@@ -287,8 +300,10 @@ const CardVsIntro = ({ db, intro, onDone, meIcon = null }) => {
   const who = foe.who && typeof ASSISTANTS !== 'undefined' ? ASSISTANTS.find((x) => x.id === foe.who) : null;
   const short = intro.mode === 'tutorial';
   const step = short ? 90 : 170;
+  // 公開前の新しい見た目(42-refresh-g.jsx)。動きの始まり・押した時・長さは同じ
+  if (homeRefreshOn()) return <RefreshCardVs db={db} intro={intro} who={who} short={short} step={step} meIcon={meIcon} onTap={() => { Audio_.fgSe.tap(); refreshCardSeStop('card-vs'); finish(); }}/>;
   return (
-    <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={() => { Audio_.fgSe.tap(); finish(); }}
+    <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={() => { Audio_.fgSe.tap(); refreshCardSeStop('card-vs'); finish(); }}
       className="relative flex h-full min-h-0 flex-1 cursor-pointer select-none flex-col overflow-hidden text-white"
       style={{ background: 'linear-gradient(170deg, #4c0519 0%, #1e1b4b 48%, #0c4a6e 100%)' }}>
       <style>{CARD_VS_CSS}</style>

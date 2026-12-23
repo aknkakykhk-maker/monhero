@@ -536,7 +536,7 @@ const sbFetchFriendRoster = async (selfIdRaw) => {
 // 端末が自分で計算して、1人1行を上書きする。フレンドの画面で、フレンドにだけ見せる。
 // 表がまだ無い環境(SQL未適用)でもフレンド本体は動く(softMissing を握りつぶすだけ)。
 const FRIEND_PLACE_TEXT = Object.freeze({
-  home: 'ホームにいます', battle: 'バトル中', rhythm: 'モンヒロビートで遊び中', multi: 'みんなで対戦中',
+  home: 'ホームにいます', battle: 'バトル中', rhythm: 'モンヒロビートで遊び中', multi: 'みんなで遊び中',
   masu: 'マスモンのお世話中', market: 'マーケットを見ています', other: 'ログイン中',
   // MFバトルカード(2026-10-27 社長「対戦中だけ分ける」・台帳 #235)。表の place には入れられない値なので、
   //   表へは 'other' を送り、細かい場所は records.pl に載せる(FRIEND_SUB_PLACES・friendsPlaceFromRow)。古い版の人には「ログイン中」と出る
@@ -742,8 +742,8 @@ const friendsRhythmSummary = (bestRecords) => {
     const byDifficulty = bestRecords && bestRecords[song.songId];
     if (!byDifficulty) return;
     let pick = null;
-    // HELL は公開の印が真になってから(2026-10-12)
-    (typeof rhythmScoredDifficultyIds==='function'?rhythmScoredDifficultyIds():RHYTHM_DIFFICULTIES.map((d)=>d.id)).forEach((id, index) => {
+    // HELL は公開の印が真になってから(2026-10-12)。SINGULARITY は選ばない(いちばん上の難易度だけを出す作りなので、低い点の SINGULARITY が良い HELL を隠す・2026-12-22)
+    (typeof rhythmScoredDifficultyIds==='function'?rhythmScoredDifficultyIds():RHYTHM_DIFFICULTIES.map((d)=>d.id)).filter((id)=>id!=='SINGULARITY').forEach((id, index) => {
       const rec = byDifficulty[id];
       if (rec && rec.played) pick = { s: song.songId, d: id, sc: friendsInt(rec.bestScore), f: rec.allMarvelous ? 3 : rec.allExcellent ? 2 : rec.fullCombo ? 1 : 0, order: index };
     });

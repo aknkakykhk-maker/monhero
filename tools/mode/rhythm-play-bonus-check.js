@@ -133,7 +133,7 @@ check('加点があった行は一覧にも加点と回数を添える',
 
 // ⑤ ランクは素点で決める
 check('ランクは素点で決める',
-  /const eventRankScore=\(entry\)=>entry&&entry\.baseScore!==null/.test(screen)
+  /const eventRankScore=\(entry\)=>rhythmBareScore\(entry&&entry\.baseScore!==null/.test(screen)
   &&/RHYTHM_RANK_COLORS\[rhythmRankForScore\(eventRankScore\(entry\)\)\]/.test(screen));
 
 // ⑥ 順位の出し方は画面と報酬で同じ

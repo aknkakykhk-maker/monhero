@@ -173,6 +173,35 @@ const XMAS_EVENT_CSS = `
 .mh-xmas-pip { display: grid; place-items: center; height: 22px; border-radius: 3px; font-size: 11px; font-weight: 900; color: #5b5048; background: #17110f; box-shadow: inset 0 0 0 1px rgba(226,217,196,.12); }
 .mh-xmas-pip[data-on] { color: #fff1e6; background: linear-gradient(180deg, #8f1520, #4a070d); box-shadow: inset 0 0 0 1px rgba(240,180,160,.35), 0 0 6px rgba(200,30,40,.45); }
 @media (prefers-reduced-motion: reduce) { .mh-xmas-case-glow { animation: none !important; } }
+/* 下に共通メニューがある縦画面: メニューのぶん狭くなるので、下の余白を詰める。背の低い縦(Safari の帯があるとき・小さい端末)は、看板も細い帯にして
+   ボスの一覧を前と同じだけ見せる(3枚ぶん・r1126-097)。どのタブでも同じ大きさ・同じ位置のまま */
+@media (orientation: portrait) {
+  .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) { padding-bottom: 8px; }
+}
+/* 横の低い画面: メニューのぶんでボスの一覧が見えなくなるので、題とタブを1段に並べ、挑戦のボタンは右の縦の列へ寄せる(送っても付いてくる)。
+   タブの位置は「物語」「レイド」「ボーナス」で同じ */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) { padding: 8px max(1rem, var(--mh-sa-right, 0px)) 8px max(1rem, var(--mh-sa-left, 0px)); }
+  /* 一覧は自分では送らず、外枠ごと送る。42-refresh-skin.jsx の「横へは動かさない」(overflow-x:hidden)が効くと一覧だけが送る箱に変わり、23px に縮んでいた(横のずれは外枠が止める) */
+  .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) > .mh-scroll { overflow: visible !important; }
+  [data-xmas-event-head][data-nav] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  [data-xmas-event-head][data-nav] > .mh-screen-head { margin: 0 0 6px; padding-bottom: 0; border-bottom: 0; }
+  [data-xmas-event-head][data-nav] > [role="tablist"] { grid-column: 2; grid-row: 1; margin-bottom: 6px; }
+  [data-xmas-event-head][data-nav] > [data-xmas-event-period] { grid-column: 1 / -1; grid-row: 2; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) { display: grid; grid-template-columns: minmax(0, 1fr) 148px; column-gap: 12px; align-content: start; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) > * { grid-column: 1; min-width: 0; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) > [data-xmas-event-head] { grid-column: 1 / -1; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) > [data-raid-jack-footer] { grid-column: 2; grid-row: 2 / span 5; position: sticky; top: 0; bottom: auto; align-self: start; margin: 0; padding: 0 0 8px; border-top: 0; background: none; box-shadow: none; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) [data-raid-ways] { grid-template-columns: minmax(0, 1fr); }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) [data-raid-jack-challenge] { white-space: normal; line-height: 1.35; font-size: 13px; }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  [data-xmas-event-head][data-nav] [data-xmas-event-poster] { width: 100%; }
+  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] { width: 100% !important; height: 42px; aspect-ratio: auto !important; }
+  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] > span { flex-direction: row; gap: 8px; }
+  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] > span > span:first-child { display: none; }
+  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] b { font-size: 16px; }
+}
 `;
 const useXmasEventCss = () => {
   useEffect(() => {
@@ -348,10 +377,20 @@ function XmasSpecialEntryCard({ bookmark, newPart, onOpen }) {
   </button>;
 }
 
-const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = [], onRead, onFight }) => {
+// 画面を覆う物(窓・お話)を出しているあいだだけ onCover(true)。描く前に知らせて、共通メニューが窓の上に一瞬も出ないようにする
+const useXmasCover = (covered, onCover) => {
+  React.useLayoutEffect(() => {
+    if (!covered || typeof onCover !== 'function') return undefined;
+    onCover(true);
+    return () => onCover(false);
+  }, [covered, onCover]);
+};
+const XmasStoryTab = ({ onSpecialBgm, version = 0, allOpen = false, fightWays = [], onRead, onFight, onCover = null }) => {
   const [progress, setProgress] = useState(null);
   const [sel, setSel] = useState(null);
   const [special,setSpecial] = useState(false);
+  // 話の窓・特別編を出しているあいだは、下の共通メニューを引っこめてもらう
+  useXmasCover(!!sel || special, onCover);
   const [specialBookmark, setSpecialBookmark] = useState(null);
   const [specialNew, setSpecialNew] = useState(null);
   const previousBookmark = useRef(null);
@@ -553,8 +592,10 @@ const xmasCardStarterReady = async () => {
   if (typeof CARD_SAVE_KEYS === 'undefined' || typeof cardNormalizeStarter !== 'function') return true;
   try { return !!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null)); } catch (e) { return true; }
 };
-const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [] }) => {
+const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = false, preOpen = false, raid = null, storyVersion = 0, fightWays = [], onReadChapter, onFightChapter, onGoBonus = null, bonusGoable = [], onHomeRefreshNavigate = null }) => {
   useXmasEventCss();
+  // 下の共通メニュー(新しいホームの時だけ App が渡す)。窓・お話で覆っているあいだは出さない
+  const [covered, setCovered] = useState(false);
   // レイドの中身を出しているか(開幕の前は「11/28 10:00 から」の札だけ)
   const raidShown = tab === 'raid' && !!raid && !preOpen;
   // 開催中(またはデバッグの強制表示)は、予告の絵の代わりに題字の帯を出す
@@ -586,10 +627,12 @@ const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = 
       </div>
     </div>
   ) : null;
+  const sharedNav = !covered && !notice && typeof HomeRefreshNav === 'function' && typeof onHomeRefreshNavigate === 'function'
+    ? <HomeRefreshNav onNavigate={onHomeRefreshNavigate}/> : null;
   const head = (
     // 看板・期間の帯・タブの段は、どのタブでも同じ大きさ・同じ位置(台帳 r1126-097 追記1・社長「タブごとに位置が変わるのやだ」)。
     //  高さは前のレイドのタブくらいにそろえ、ボスの一覧を広く見せる(r1126-097)。背の低い横画面では、どのタブでも看板を出さない
-    <div data-xmas-event-head className="mx-auto w-full shrink-0">
+    <div data-xmas-event-head data-nav={typeof onHomeRefreshNavigate === 'function' ? '' : undefined} className="mx-auto w-full shrink-0">
       <ScreenHead title={<span className="mh-xmas-title whitespace-nowrap">聖夜の名探偵</span>}
         onBack={onBack} compact note={forced ? '(デバッグ表示・開始前でも見えます)' : ''} />
       <div data-xmas-event-poster className="mh-xmas-frame mx-auto mb-1.5 w-fit max-w-full overflow-hidden rounded-xl bg-slate-950 [@media(orientation:landscape)_and_(max-height:520px)]:hidden">
@@ -614,8 +657,8 @@ const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = 
       <ScreenTabs items={XMAS_EVENT_TABS} value={tab} onChange={(id) => onTab && onTab(id)} />
     </div>
   );
-  if (raidShown) return <><RaidJackScreen key="raid-xmas" {...raid} onChallenge={onChallenge} head={head} shellClass="mh-xmas-shell" />{noticeSheet}</>;
-  return (
+  if (raidShown) return <><RaidJackScreen key="raid-xmas" {...raid} onChallenge={onChallenge} head={head} shellClass="mh-xmas-shell" onCover={setCovered} />{noticeSheet}{sharedNav}</>;
+  return (<>
     <div className={`${SCREEN_SHELL_CLASS} mh-xmas-shell overflow-hidden [@media(orientation:landscape)_and_(max-height:520px)]:overflow-y-auto mh-scroll`} data-xmas-event={tab}>
       {head}
       <div className={`${SCREEN_LIST_CLASS} [@media(orientation:landscape)_and_(max-height:520px)]:flex-none [@media(orientation:landscape)_and_(max-height:520px)]:overflow-visible`}>
@@ -627,11 +670,12 @@ const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = 
               <p className="mt-2 text-[12px] font-bold leading-relaxed text-slate-200" style={JA_LABEL_STYLE}>{jaWrap(tab === 'raid' ? 'レイドはイベントの開幕と同時に始まります。いまは「物語」の序章が読めます' : '期間中のボーナスは、イベントの開幕と同時にかかります(モンヒロビートの5倍は 11/30(月) 0:00 から)')}</p>
             </div>
           ) : tab === 'bonus' ? <XmasBonusTab onGo={onGoBonus} goable={bonusGoable} />
-            : <XmasStoryTab onSpecialBgm={onSpecialBgm} version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} />}
+            : <XmasStoryTab onSpecialBgm={onSpecialBgm} version={storyVersion} allOpen={forced} fightWays={fightWays} onRead={onReadChapter} onFight={onFightChapter} onCover={setCovered} />}
         </div>
       </div>
     </div>
-  );
+    {sharedNav}
+  </>);
 };
 
 // ---- HOME の入口(台帳 r1126-014・社長「目立つように作ったほうがいい」) ----
@@ -733,10 +777,10 @@ const HomeXmasEventEntry = ({ onOpen, preOpen = false }) => {
     <button type="button" data-home-xmas-entry="banner" className="mh-xmas-entry w-full" onClick={onOpen} aria-label={label} style={{ height: 80 }}>
       {/* 告知用ポスター(台帳 r1126-057)の題字は上にあるので、題字の下(時計・人物・黒いサンタの影)を切り抜く。入口の文字と題字が重ならないように */}
       <img className="mh-xmas-entry-art" src={XMAS_EVENT_POSTER_IMG} alt="" style={{ objectPosition: '70% 50%' }} />
-      <span aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0b1733f2 0%, #0b1733cc 42%, transparent 72%)' }} />
+      <span data-xmas-entry-shade aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0b1733f2 0%, #0b1733cc 42%, transparent 72%)' }} />
       <XmasHolly size={24} className="absolute -left-1 -top-1" />
       {sparks.map(([x, y, d], i) => <span key={i} aria-hidden="true" className="mh-xmas-entry-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
-      <span style={{ position: 'absolute', left: 14, top: 6, right: 8, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+      <span data-xmas-entry-text style={{ position: 'absolute', left: 14, top: 6, right: 8, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
         <span data-xmas-entry-kicker className="block text-[10px] font-black text-amber-100" style={{ textShadow: '0 1px 2px #000' }}>クリスマスイベント</span>
         <b className="mh-xmas-entry-title block whitespace-nowrap text-[22px] leading-none">聖夜の名探偵</b>
         {/* 日付と時刻のあいだの空白は小さい字だと潰れて「12/313:59」と読めた(#7857 点検の3)。改行されない空白に字の幅の間を足す */}

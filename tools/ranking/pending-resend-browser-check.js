@@ -1,3 +1,4 @@
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 送れなかった記録の「送り直し」を、実際のブラウザで通して確かめる検査。
 //
@@ -97,7 +98,7 @@ const localRows = (extra = {}) => ([
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.addStyleTag({ content: `.snap-mandatory{display:flex;overflow-x:auto;width:100%;}` });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 60000 });
+      await passTitle(page, { timeout: 60000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
       // 送り直しは HOME へ着いて少し待ってから始まる(RANKING_RESEND_DELAY_MS)
       await page.waitForTimeout(9000);

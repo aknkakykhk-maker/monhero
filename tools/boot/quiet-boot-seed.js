@@ -120,8 +120,10 @@ const homeWindowScript = (except = []) => {
 //   oneTimeNoticeSeed にも同じ印がある(#9661)が、eventStorySeed だけを使う検査が多く、そちらで HOME のボタンに重なって止まっていた
 //   (2026-12-11 raid-jack-screen-browser-check・raid-jack-home-say-tap-check)。その窓を確かめる検査は except に 'cloud_link_tip' を入れる
 //   助手からのおすすめ(CloudLinkAssistantTip・mh_cloud_link_assistant_tip_seen_v1)も同じ。確かめる検査は except に 'cloud_link_assistant_tip'
+// MH_REFRESH=1 を付けて検査を回すと、公開前の新しい見た目(全画面の一新)で動かす。ふだんは何も変わらない
+const REFRESH_SEED = process.env.MH_REFRESH ? "localStorage.setItem('mh_home_refresh_preview_proto', '1'); " : '';
 const eventStorySeed = ({ except = [] } = {}) => ({
-  content: `${homeNoticeScript(except)} ${homeWindowScript(except)} (() => { try { localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} ${except.includes('cloud_link_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} ${except.includes('cloud_link_assistant_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_assistant_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_assistant_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} } catch (e) {} })();`,
+  content: `${homeNoticeScript(except)} ${homeWindowScript(except)} (() => { try { ${REFRESH_SEED}localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} ${except.includes('cloud_link_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} ${except.includes('cloud_link_assistant_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_assistant_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_assistant_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} } catch (e) {} })();`,
 });
 
 // 起動直後に画面いっぱいへ出る「一度きりの案内」。押さずに進めないので、検査では出さない。

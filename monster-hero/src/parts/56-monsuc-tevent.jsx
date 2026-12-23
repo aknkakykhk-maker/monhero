@@ -154,6 +154,8 @@ const msxTevNextText = (run, o) => {
   const ST = msxSuc && msxSuc.SUC && msxSuc.SUC.STORY;
   if (!e.story || e.story >= 3 || !ST || !ST[e.story]) return '';
   const name = typeof msxMemberName === 'function' ? msxMemberName(m) : '編成のモンスター';
+  // 「受け継ぐもの」β3 の育成のその3は条件が違う(data/monhero-success.js の UK3・uk3Gate と同じ)
+  if (s.uk3 === 1 && e.story === 2) return `その3は、${name}の親密度が100、助手の親密度が\n80以上になって、友情タッグが起きたとき`;
   return s.bond[e.who] >= ST[e.story].need ? `その${e.story + 1}は、${name}の顔が出ている\nトレーニングをまた選んだとき` : `その${e.story + 1}は、${name}との\n親密度が ${ST[e.story].need} になったら`;
 };
 
@@ -216,7 +218,7 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
   const aidWho = talk && talk.who !== 'narr' && talk.who !== 'mon' ? talk.who : null;
   const palImg = m ? (m.colors && m.colors.some && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function'
     ? <DyedMonsterImage baseId={m.species} src={msxMonImg(m.species)} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-    : <img src={msxMonImg(m.species)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>) : null;
+    : <img src={msxMonImg(m.species)} alt="" style={monsterArtStyle(msxMonImg(m.species), { width: '100%', height: '100%', objectFit: 'contain' })}/>) : null;
   return (<>
     <div className={`v-scene msx-tev s-${style} tb${b}${bk ? ' bondb' : ''}${surprise ? ' wow' : ''}${calm ? ' calm' : ''}`} style={{ flex: '1 1 0' }} data-msx-tev={style} data-msx-tev-beat={sum ? 'sum' : b} onClick={sum ? undefined : next}>
       <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
@@ -242,7 +244,7 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
         {bondUp ? <div className="r bd">💗 {name}との親密度{bondNow >= 100 ? ' MAX!' : ` +${bondNow - bondFrom}`}<small style={{ display: 'block' }}>{bondFrom} → {bondNow}{bondNow >= 100 ? '(これ以上は上がりません)' : ''}</small></div> : null}
         {pops.map((p, k) => <div key={k} className={`r ${p.k}`}>{p.t}{p.sub ? <small> {p.sub}</small> : p.k === 'st' && ups && !linUps ? <small> ({s.stats[e.d.stat] - e.d.up} → {s.stats[e.d.stat]})</small> : null}</div>)}
         {nx ? <div className="nx"><b>つづく</b><span style={JA_WRAP_STYLE}>{nx.split('\n').map((t, k) => <React.Fragment key={k}>{k ? <br/> : null}{jaWrap(t)}</React.Fragment>)}</span></div> : null}</div> : null}
-      {style === 'b' && b === 1 ? <div className="tev-in-b" aria-hidden="true"><div className="band">{typeof MsxMonFace === 'function' ? <MsxMonFace species={s.species} colors={run.colors}/> : <img src={msxMonThumb(s.species)} alt=""/>}<b>{title}!</b>{m && typeof MsxMonFace === 'function' ? <MsxMonFace species={m.species} colors={m.colors}/> : <img src={m ? msxMonThumb(m.species) : ''} alt=""/>}</div></div> : null}
+      {style === 'b' && b === 1 ? <div className="tev-in-b" aria-hidden="true"><div className="band">{typeof MsxMonFace === 'function' ? <MsxMonFace species={s.species} colors={run.colors}/> : <img src={msxMonThumb(s.species)} style={monsterArtStyle(msxMonThumb(s.species))} alt=""/>}<b>{title}!</b>{m && typeof MsxMonFace === 'function' ? <MsxMonFace species={m.species} colors={m.colors}/> : <img src={m ? msxMonThumb(m.species) : ''} style={monsterArtStyle(m ? msxMonThumb(m.species) : '')} alt=""/>}</div></div> : null}
     </div>
     {ups ? <MsxStRow who={s} stats={shown} ups={b >= 5 && !sum ? ups : null}/> : null}
   </>);

@@ -497,11 +497,11 @@
          境目と同じ形の光る線を、手前から奥へ描き出してから消す。1回だけ・約1秒。終わったら要素ごと外す。
          描き出し(stroke-dashoffset)は塗り直しを伴うが、演奏が始まる前の一度きりなので発熱には効かない */
       [data-rhythm-lane-intro] polyline{fill:none;stroke:#e0f2fe;stroke-width:3.2;stroke-linecap:round;
-        stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+        stroke-dasharray:1;stroke-dashoffset:1;stroke-opacity:0}
       /* 走らせるのはカウントダウン(READY→3→2→1)が始まってから。読み込み中に流れて見えないのを防ぐ。
          印(data-rhythm-counting)はプレイ画面がカウントダウン中だけ付ける */
       [data-rhythm-play-area][data-rhythm-counting="1"] [data-rhythm-lane-intro] polyline{animation:mhRhythmLaneIntro 1000ms cubic-bezier(.3,.7,.3,1) 1 forwards}
-      @keyframes mhRhythmLaneIntro{0%{stroke-dashoffset:1;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+      @keyframes mhRhythmLaneIntro{0%{stroke-dashoffset:1;stroke-opacity:1}60%{stroke-dashoffset:0;stroke-opacity:1}100%{stroke-dashoffset:0;stroke-opacity:0}}
       [data-rhythm-play-area][data-rhythm-lightweight="true"] [data-rhythm-lane-intro],
       [data-rhythm-play-area][data-rhythm-effect="MINIMAL"] [data-rhythm-lane-intro]{display:none}
       /* 月蝕。奥の空と手前の道は別々に動かす。 */
@@ -527,9 +527,9 @@
       [data-rhythm-eclipse] [data-eclipse-backdrop]::after{background-size:100% 110%;background-position:center;background-repeat:no-repeat}
       [data-rhythm-eclipse] [data-rhythm-lane-svg],[data-rhythm-eclipse] [data-eclipse-air]{
         -webkit-mask-image:linear-gradient(transparent,#0007 13%,#000 28%);mask-image:linear-gradient(transparent,#0007 13%,#000 28%)}
-      [data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
+      [data-eclipse-move] :is([data-rhythm-lane-svg],[data-clear-floor],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
         transform-origin:50% 50%}
-      [data-eclipse-view] :is([data-eclipse-air],[data-rhythm-lane-press-layer],[data-rhythm-lane-cover]){transform-origin:0 0}
+      [data-eclipse-view] :is([data-clear-floor],[data-eclipse-air],[data-rhythm-lane-press-layer],[data-rhythm-lane-cover]){transform-origin:0 0}
       [data-eclipse-view] :is([data-rhythm-lane-svg],[data-eclipse-air]){will-change:transform}
       [data-eclipse-move] [data-eclipse-scene],[data-eclipse-move] :is([data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas]){will-change:transform}
       /* 動く月蝕だけ、判定線の光と目盛りを描き直さずに傾けられるようにする。
@@ -551,6 +551,14 @@
       header[data-eclipse-hud] [data-rhythm-hud-songline][data-hud-song-dim="1"]{opacity:.8}
       header[data-rhythm-hud][data-eclipse-hud]{text-shadow:0 1px 3px #030213,0 0 6px #060421}
       [data-rhythm-eclipse] [data-rhythm-hit-layer]{opacity:.84}
+      /* SINGULARITY: 道と一緒に動く物は2つの箱(30-rhythm-play.jsx の rigs)に入れ、箱だけを動かす。back=道・判定の帯・空中・押した光 / front=叩いた光・ノーツ・判定線 */
+      [data-eclipse-rig]{position:absolute;inset:0;pointer-events:none;transform-origin:0 0;will-change:transform}
+      [data-eclipse-rig="back"]{z-index:2}[data-eclipse-rig="front"]{z-index:5}
+      [data-eclipse-singular] :is([data-rhythm-judgment-band],[data-rhythm-lane-press-layer]){will-change:transform}
+      /* 引いた時に、判定線のまわりの光が左右で縦に切れて見えないように */
+      [data-eclipse-singular] [data-rhythm-judgment-band]{-webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%);mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%)}
+      /* 上下の幕と星は、色を塗り替えた絵に焼いてある */
+      [data-eclipse-singular] [data-eclipse-backdrop]::before,[data-eclipse-singular] [data-eclipse-backdrop]::after{display:none}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]{background:transparent!important;box-shadow:none!important;animation:none!important}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]::before{
         position:absolute;inset:0;content:"";height:100%;filter:none;transform:var(--mh-eclipse-bank,none);
@@ -626,9 +634,12 @@
   };
   const sameRoad = (area,svg) => svg.dataset.roadFactor===String(roadFactor())&&
     svg.hasAttribute('data-eclipse-extended')===area.hasAttribute('data-eclipse-view');
+  // SINGULARITY は、道を箱ごと動かす(30-rhythm-play.jsx の rigs)。箱があれば、箱の中に作る
+  const laneHost = area => area.querySelector(':scope > [data-eclipse-rig="back"]') || area;
+  const laneSvgIn = area => laneHost(area).querySelector(':scope > [data-rhythm-lane-svg]');
   const mount = area => {
     if (!area) return;
-    const existing = area.querySelector(':scope > [data-rhythm-lane-svg]');
+    const host = laneHost(area), existing = laneSvgIn(area);
     // 道の幅の倍率(横向きの道の幅)が作ったときと違えば、作り直す(古い幅のレーンが残らないように)
     if (existing && !sameRoad(area,existing)) existing.remove();
     else if (existing) {
@@ -645,7 +656,9 @@
       const pad=(end-1)/2+.06,width=1+pad*2;
       svg.dataset.eclipseExtended='';
       svg.setAttribute('viewBox',[-pad*1000,0,width*1000,end*1000].join(' '));
-      const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%)';
+      // SINGULARITY は引いた時・回った時に手前の端が見えるので、道の手前も闇へ消していく
+      const near=area.hasAttribute('data-eclipse-singular')?',#000 70%,#0008 84%,transparent 97%':'';
+      const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%'+near+')';
       Object.assign(svg.style,{left:(-100*pad)+'%',width:(100*width)+'%',height:(100*end)+'%',
         transformOrigin:(100*pad/width)+'% 0',maskImage:fade,webkitMaskImage:fade});
     }
@@ -726,7 +739,7 @@
     // (以前プレイ画面側の数字を消したときに、こちらのSVGが残っていて実機に出ていた)
 
     clearNight();
-    area.insertBefore(svg, area.firstChild);
+    host.insertBefore(svg, host.firstChild);
     mountNight(area,svg);
     currentArea = area;
     currentSvg = svg;
@@ -745,7 +758,7 @@
     if (currentArea && currentArea.isConnected && currentSvg && currentSvg.isConnected) return;
     clearNight();
     currentArea = document.querySelector('[data-rhythm-play-area]');
-    currentSvg = currentArea?.querySelector(':scope > [data-rhythm-lane-svg]') || null;
+    currentSvg = currentArea ? laneSvgIn(currentArea) : null;
     // 同じ値なら書かない(書くたびに属性の変化として、ほかの見張りやスタイルの計算を起こすため)
     const active = currentArea ? 'true' : 'false';
     if (document.documentElement.dataset.rhythmPlayActive !== active) document.documentElement.dataset.rhythmPlayActive = active;

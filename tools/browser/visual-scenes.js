@@ -24,7 +24,8 @@ const openHomeFolds = (s, re) => s.page.evaluate((src) => {
   if (/のメニューを開く|詳しく/.test(src) && document.querySelector('[data-home-assistant-toggle="show"]') && typeof HOME_ASSISTANT_COMMENT_STORE !== 'undefined') { HOME_ASSISTANT_COMMENT_STORE.setOn(true); did = true; }
   return did;
 }, re.source).catch(() => false);
-const showHomeComment = async (s) => { const b = s.page.locator('button[aria-label$="のコメントを出す"]'); if (await b.count()) { await b.first().click({ force: true }).catch(() => {}); await s.wait(600); } };
+// 助手どうしの会話が待っている時間は、同じボタンの名前が「助手どうしの会話を見る」に変わり、押すと先に会話が開く(12/24 の15時がそうで、この日の撮り比べが全部止まった)。名前でなくボタンの印で押し、会話を閉じて、一言が出るまでくり返す
+const showHomeComment = async (s) => { for (let i = 0; i < 4 && !(await s.page.locator('.mh-home-assistant').count()); i++) { const b = s.page.locator('button.mh-home-assistant-show'); if (!(await b.count())) return; await b.first().click({ force: true }).catch(() => {}); await s.wait(700); await s.dismissOverlays(10); await s.wait(300); } };
 const tapAny = async (s, re) => {
   if (await openHomeFolds(s, re)) await s.wait(600);
   if (await s.tapLabel(re, 1500)) return true;
@@ -431,6 +432,8 @@ const SCENES = [
   } },
   { id: 'battle-classic', area: 'カードバトル', name: 'クラシック(モード選択)', go: battleSystem('systemClassic') },
   { id: 'battle-quick', area: 'カードバトル', name: 'クイックモード(難易度)', go: battleSystem('systemQuick') },
+  // チャレンジの難易度を選ぶ画面(2026-12-22 全画面の一新の見本)
+  { id: 'battle-diff', area: 'カードバトル', name: 'チャレンジ(難易度)', go: async (s) => (await battleSystem('systemClassic')(s)) && pickMode('challenge')(s) },
   { id: 'battle-ranking', area: 'カードバトル', name: 'ランキング', go: then(homeBtn('モンヒロバトル'), [/ランキング$/]) },
   { id: 'battle-hero', area: 'カードバトル', name: '勇者モンを選ぶ', go: heroSelect },
   { id: 'battle-play', area: 'カードバトル', name: 'クラシックの対戦中', go: (s) => startBattle(s, 'systemClassic') },
@@ -587,7 +590,7 @@ const SCENES = [
   { id: 'settings', area: '設定', name: '設定', go: via([/^設定$/]) },
   { id: 'settings-battle', area: '設定', name: 'バトル設定', go: via([/^設定$/, /^バトル設定/]) },
   { id: 'settings-sound', area: '設定', name: '音量設定', go: via([/^設定$/, /^音量設定/], { keepLast: true }) },
-  { id: 'settings-bgm', area: '設定', name: 'BGMアレンジ', go: via([/^設定$/, /^BGMアレンジ/], { keepLast: true }) },
+  { id: 'settings-bgm', area: '設定', name: 'BGMアレンジ', go: via([/^設定$/, /BGMアレンジ/], { keepLast: true }) },
   { id: 'settings-title', area: '設定', name: 'タイトル画像アレンジ', go: via([/^設定$/, /^タイトル画像アレンジ/]) },
   { id: 'settings-home', area: '設定', name: 'ホーム画面アレンジ', go: via([/^設定$/, /^ホーム画面アレンジ/]) },
   { id: 'settings-theme', area: '設定', name: '画面テーマ', go: via([/^設定$/, /^画面テーマ/]) },

@@ -1,0 +1,15 @@
+// 写真を並べて説明の字を付けた1枚を作る(ゲームには入らない道具)。
+//   node docs/progress/beat/clear-view-2026-12-22/sheet.js <並べ方.json> <出力.jpg>
+// 並べ方: { title, width, cols, items:[{ img, crop:[左,上,右,下], cap, big, box:[左,上,右,下](切り出した中の%で赤い枠) }] }
+'use strict';
+const fs = require('fs'), path = require('path');
+const { chromium } = require(path.resolve(__dirname, '../../../../tools/node_modules/playwright'));
+const [, , spec, out] = process.argv, S = JSON.parse(fs.readFileSync(spec, 'utf8'));
+const size = f => { const b = fs.readFileSync(f); if (b[0] === 0x89) return [b.readUInt32BE(16), b.readUInt32BE(20)]; let i = 2; while (i < b.length) { const m = b[i + 1], l = b.readUInt16BE(i + 2); if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + l; } };
+const uri = f => `data:image/${/png$/.test(f) ? 'png' : 'jpeg'};base64,${fs.readFileSync(f).toString('base64')}`;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const W = S.width || 1600, gap = 20, colW = (n => (W - gap * (n + 1)) / n)(S.cols || 2);
+const cell = it => { const [iw, ih] = size(it.img), [a, b, c, d] = it.crop || [0, 0, iw, ih], w = it.w || colW, k = w / (c - a), h = (d - b) * k;
+  return `<figure style="width:${w}px"><div class="p" style="width:${w}px;height:${h}px"><img src="${uri(it.img)}" style="width:${iw * k}px;height:${ih * k}px;left:${-a * k}px;top:${-b * k}px">${(it.boxes || (it.box ? [it.box] : [])).map(([x0, y0, x1, y1]) => `<i style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></i>`).join('')}${it.tag ? `<b>${esc(it.tag)}</b>` : ''}</div>${it.cap ? `<figcaption>${esc(it.cap)}</figcaption>` : ''}</figure>`; };
+const html = `<meta charset="utf-8"><style>*{box-sizing:border-box;margin:0}body{width:${W}px;background:#0d0f1a;color:#fff;font-family:"IPAPGothic","Noto Sans CJK JP",sans-serif;padding-bottom:${gap}px}h1{font-size:${S.titleSize || 34}px;padding:18px ${gap}px 4px;line-height:1.35}p.sub{padding:0 ${gap}px;color:#b9c2e0;font-size:${S.subSize || 22}px;line-height:1.45}main{display:flex;flex-wrap:wrap;gap:${gap}px;padding:${gap}px}.p{position:relative;overflow:hidden;border-radius:10px;background:#000}img{position:absolute;max-width:none}i{position:absolute;border:4px solid #ffe14d;border-radius:10px;box-shadow:0 0 0 2px #0008}b{position:absolute;left:8px;top:8px;background:#000c;padding:4px 12px;border-radius:8px;font-size:${S.tagSize || 24}px}figcaption{font-size:${S.capSize || 25}px;line-height:1.45;padding:8px 4px 0}</style><h1>${esc(S.title)}</h1>${S.sub ? `<p class="sub">${esc(S.sub)}</p>` : ''}<main>${S.items.map(cell).join('')}</main>`;
+(async () => { const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), p = await b.newPage({ viewport: { width: W, height: 400 } }); await p.setContent(html); await p.waitForTimeout(200); await p.screenshot({ path: out, type: 'jpeg', quality: S.quality || 86, fullPage: true }); await b.close(); console.log(out, (fs.statSync(out).size / 1024).toFixed(0) + 'KB'); })();

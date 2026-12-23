@@ -8,6 +8,8 @@
 //   props で受け取る
 // ・並べ替えや絞り込みの状態は持たない(それらは詳細モーダル側の話)
 // ・この画面にタイマーは無い
+// 新しい見た目で、円盤石の縁の光を育ち具合に合わせる(0 = 育て始め / 1 = 上限31〜 / 2 = 101〜 / 3 = 201〜 / 4 = 超越 / 5 = 魂格進化)
+const refreshGrowStage = (masu) => { const p = normalizeMasuProgression(masu); return p.soulRankStage > 0 ? 5 : p.transcended ? 4 : p.levelCap > 200 ? 3 : p.levelCap > 100 ? 2 : p.levelCap > 30 ? 1 : 0; };
 function MasuMonsScreen({
   masuMons, monsterDisplayFlags, unifiedMonsterEntriesSingleType,
   MONSTER_CARD_CLASS, MONSTER_CARD_STYLE, renderMonsterCardBody, renderMonsterSortFilterBar,
@@ -37,7 +39,7 @@ function MasuMonsScreen({
                 {entries.map(e=>{
                   const masu = e.masu, base = e.base;
                   return (
-                    <button key={e.key} type="button" onClick={()=>onOpenDetail(masu)} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap is-masu`}>
+                    <button key={e.key} type="button" data-grow={homeRefreshOn()?refreshGrowStage(masu):undefined} onClick={()=>onOpenDetail(masu)} style={MONSTER_CARD_STYLE} className={`${MB_CARD_CLASS} is-tap is-masu`}>
                       {renderMonsterCardBody({
                         masu, base, nameBand:true, listEntry:e, big:true,
                         status: anyActive?<span className={`text-[11px] font-black leading-none ${e.active?'text-indigo-200':'invisible'}`}>編成中</span>:null,

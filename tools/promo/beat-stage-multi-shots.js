@@ -6,6 +6,7 @@
 // 縦 390×844 を deviceScaleFactor 3(1170×2532)で撮る(見本の冒頭は低い細かさの画面を引き伸ばしていた)。
 // 流れは tools/ui/rhythm-multi-assist-result-check.js(偽の Realtime でフリーマッチの部屋を作り、助手を呼んで1曲終える)を写した。
 // 名前は架空(自分=モンヒロ太郎)。本物の Supabase・Realtime へは送らない(ページの外へは出ない)。検査の判定(OK/NG)は写した名残で、撮影には関係しない
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -119,7 +120,7 @@ const measureResult = (page) => page.evaluate(() => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 12; i++) { const hit = await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim())); if (x) { x.click(); return true; } return false; }); if (!hit) break; await page.waitForTimeout(300); }
       // 更新履歴などの窓が少し遅れて開くことがあるので、閉じては押すを入れるまで繰り返す(2026-11-22 窓が開いたまま押して止まっていた)

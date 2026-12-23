@@ -272,6 +272,32 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 助手のコメントが立ち絵の顔に重ならない`, apart === '', apart);
       check(`モード選び ${rotated ? `回転(${w}×${h})` : `${w}×${h}`}: 立ち絵が題と説明の字にかからない`, onText.length === 0, onText.length ? `${onText.length}/${poses.length * 2}通り — ${onText.slice(0, 3).join(' / ')}` : '');
     }
+    // 回した小さい画面は中身が入りきらず、指で送って下のメニュー(マスモン・遊びかた・オプションなど)を押す。
+    // 中身の箱の横を overflow:hidden にすると、回している間は指で送れず、下のメニューが押せなくなる(2026-12-22)
+    {
+      await A.setViewportSize({ width: 320, height: 568 });
+      await A.evaluate(() => RHYTHM_VIEW_ROTATION.set(90));
+      await A.waitForTimeout(900);
+      await A.evaluate((t) => { const p = document.querySelector('[data-rhythm-mode-assistant-line]'); if (!p) return; const b = p.querySelector('b'); p.textContent = ''; if (b) p.appendChild(b); p.appendChild(document.createTextNode(t)); }, LONGEST_MODE_LINE);
+      await A.waitForTimeout(300);
+      // 入りきらない状態を必ず作る(一言や一度きりの知らせの長さしだいで、たまたま入りきることがある)
+      await A.evaluate(() => { const d = document.createElement('div'); d.id = 'check-spacer'; d.style.cssText = 'height:120px;flex:none'; document.querySelector('[data-mode-v2-body]').appendChild(d); });
+      const cdp = await A.context().newCDPSession(A);
+      const rest = () => A.evaluate(() => { const e = document.querySelector('[data-mode-v2-body]'); return Math.round(e.scrollHeight - e.clientHeight - e.scrollTop); });
+      const before = await rest();
+      for (let n = 0; n < 6 && await rest() > 0; n++) {
+        // 右へ90度回しているので、指を右へ動かすと中身は下へ送られる
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 90, y: 284 }] });
+        for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 90 + i * 14, y: 284 }] }); await A.waitForTimeout(30); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await A.waitForTimeout(500);
+      }
+      const after = await rest();
+      const hidden = await overflowing(A, '[data-mode-v2-dock]');
+      check('モード選び 回転(320×568): 指で送って、下のメニューまで画面に出せる', before > 0 && after <= 0 && hidden.length === 0, `送る前の残り ${before}px・送った後の残り ${after}px・画面の外: ${hidden.join(' / ').replace(/\n/g, ' ') || 'なし'}`);
+      await A.evaluate(() => { document.getElementById('check-spacer')?.remove(); document.querySelector('[data-mode-v2-body]').scrollTop = 0; });
+      await cdp.detach();
+    }
     // 回転は、端末が縦の大きさのうちに戻す(横の大きさで戻すと、戻ったことにならないことがある)
     await A.setViewportSize({ width: 390, height: 844 });
     await A.evaluate(() => RHYTHM_VIEW_ROTATION.set(0));
@@ -288,7 +314,9 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
     // 2026-12-10 社長(台帳 r1211-008): 立ち絵の枠は400px以上。
     // 2026-12-21(窓口の判断・社長に朝確かめる): #10280 で立ち絵の枠は無くなり、ソロライブの板の中の全身絵に替わった。
     //   古い枠への 400px の決まりは役目を終えたが、消さずに「全身絵が #10280 の今の大きさより小さくならない」形で測り続ける(今の実測を下限にする)
-    const ART_MIN = 352; // 2026-12-21 の main(#10280 の後)で縦390×844を測った値
+    //   新しい見た目(印 homeRefresh・全画面の一新 F組)は、舞台の絵の前に助手とマスモンが並んで立つ形。ここも、その形の実測(216px)を下限にする
+    const FRESH = await A.evaluate(() => typeof homeRefreshOn === 'function' && homeRefreshOn());
+    const ART_MIN = FRESH ? 216 : 352; // 352 は 2026-12-21 の main(#10280 の後)で縦390×844を測った値
     check(`縦画面(390×844)で、ソロライブの板の中の全身絵が ${ART_MIN}px 以上ある(台帳 r1211-008 を #10280 の形へ)`, artH >= ART_MIN, `${artH}px / 画面844px`);
     // 助手のオン・オフ(立ち絵とコメントを別々に。両方オフで枠ごと消える。2026-10-04・ユーザー指示)
     await A.waitForTimeout(100);
@@ -311,7 +339,9 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       const head = document.querySelector('[data-rhythm-mode-select] header');
       if (!first || !last || !head) return null;
       const top = first.getBoundingClientRect().top - head.getBoundingClientRect().bottom;
-      const bottom = window.innerHeight - last.getBoundingClientRect().bottom;
+      // 新しい見た目では、画面のいちばん下に下のメニュー(data-home-refresh-nav)がある。その上の端までを空きとして数える
+      const nav = [...document.querySelectorAll('[data-home-refresh-nav]')].find((e) => e.getClientRects().length > 0);
+      const bottom = (nav ? nav.getBoundingClientRect().top : window.innerHeight) - last.getBoundingClientRect().bottom;
       return { top: Math.round(top), bottom: Math.round(bottom) };
     });
     // #10280 は1画面いっぱいに並べる作りなので、上下のあきの差(60px以内)と、下に大きな空きを残さないこと(60px以内)で見る
@@ -337,7 +367,9 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       return { face: img.hasAttribute('data-rhythm-mode-assistant-art-face') || img.hasAttribute('data-mode-v2-hero-stand'), src: img.getAttribute('src') || '', style: img.getAttribute('style') || '', top: Math.round(r.top - b.top), inkTop, w: Math.round(r.width), boxW: Math.round(b.width) };
     });
     // 顔に合わせて置く作りでは、見えている画素の上端(耳の先)が枠の上で切れないこと(前の作りと同じく8pxまでの差は許す)。前の作り(枠の幅いっぱい)では今までどおり箱で見る
-    check('モード選び: ももすけの立ち絵は、耳まで枠に入る(広げすぎない・上で切れない)', !!art && /momosuke_/.test(art.src)
+    // 新しい見た目では、絵を縮めた写し(blob:)で出すので、だれの絵かは枠の名札で見る
+    const whose = !!art && (/momosuke_/.test(art.src) || (/^blob:/.test(art.src) && await A.evaluate(() => /ももすけ/.test(document.querySelector('[data-mode-v2-solo-stage]')?.innerText || ''))));
+    check('モード選び: ももすけの立ち絵は、耳まで枠に入る(広げすぎない・上で切れない)', whose
       && (art.face ? (art.inkTop != null && art.inkTop >= -8) : (art.top >= -8 && art.w <= art.boxW + 2 && /(?:^|[ ;])--mhms-w: 100%/.test(art.style))),
       art ? `${art.src.split('/').pop()} ${art.face ? `顔に合わせた置き方・見えている上端 ${art.inkTop}px` : art.style.slice(0, 60)}` : '絵が無い');
 
@@ -471,6 +503,14 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         await C.waitForTimeout(700);
         const opened = await C.evaluate(() => ({ layer: !!document.querySelector('[data-rhythm-multi-options-layer] [data-rhythm-options]'), room: typeof RHYTHM_MULTI !== 'undefined' && !!RHYTHM_MULTI.view(), calib: !!document.querySelector('[data-rhythm-multi-options-layer] [data-rhythm-line-adjust-open],[data-rhythm-multi-options-layer] [data-rhythm-calibrator-open]') }));
         check(`オプション(${label}): ソロと同じオプションが部屋の上に開き、部屋は抜けない(演奏を始める項目は出さない)`, opened.layer && opened.room && !opened.calib, JSON.stringify(opened));
+        // 横は3列(4列に割れると、1列が細くなって字が切れる・折れる。2026-12-23)
+        if (w > h || rotated) {
+          // 新しい設定の画面(data-rbto)は列に並べず、見本の横に8つの石を出す。横の並べ方で開き、石が全部画面の中にあることを見る
+          const rbto = await C.evaluate(() => { const m = document.querySelector('[data-rhythm-multi-options-layer] [data-rbto]'); if (!m) return null; const stones = [...m.querySelectorAll('[data-rbto-stone]')].map((b) => b.getBoundingClientRect()); return { wide: m.hasAttribute('data-wide'), stones: stones.length, out: stones.filter((r) => r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1).length }; });
+          if (rbto) check(`オプション(${label}): 新しい設定の画面が横の並べ方で開き、8つの石が全部見える`, rbto.wide && rbto.stones === 8 && rbto.out === 0, JSON.stringify(rbto));
+          const cols = rbto ? [] : await C.evaluate(() => [...document.querySelectorAll('[data-rhythm-multi-options-layer] .grid')].filter((g) => g.querySelector(':scope > [data-rhythm-option-field]')).map((g) => getComputedStyle(g).gridTemplateColumns.split(' ').length));
+          if (!rbto) check(`オプション(${label}): 中身が3列に並ぶ`, cols.length > 0 && cols.every((n) => n === 3), JSON.stringify(cols));
+        }
         // オプションは中を上下にすべらせる作りなので、左右のはみ出しと、文字の切れだけを見る
         // オプションは中を上下にすべらせる作りなので、見た目の左右のはみ出しと、文字の切れだけを見る。
         // ★回したときは見た目の上下が端末の左右になる。すべらせた先の中身を「左右へはみ出し」と数えないよう、端末の上下で測る
@@ -605,7 +645,9 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
         bs.forEach((b) => {
           const box = b.firstElementChild.getBoundingClientRect();
           const text = b.innerText.trim();
-          if (box.width < 20 || box.height < 12) bad.push(`${text}: 小さすぎる`);
+          // 回した画面では、端末から見た幅と高さが入れ替わる。見た目の幅・高さに直してから比べる
+          const bw = rot ? box.height : box.width, bh = rot ? box.width : box.height;
+          if (bw < 20 || bh < 12) bad.push(`${text}: 小さすぎる`);
           // カードの「上」= 回転していないときは上、回転中は見た目の上が画面の右
           const outside = rows.some((r) => (rot ? box.left >= r.right - 2 : box.bottom <= r.top + 2));
           if (!outside) bad.push(`${text}: カードの中に重なっている`);

@@ -23,7 +23,7 @@
 //   ⑦ 段階3: 見守ると組の中の人だけが話す様子の台本が流れる(穴が残らない)/ひとりの助手の「ようすを見る」で、その人のひとりごとが流れる
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
-const root = path.resolve(__dirname, '..', '..'), PORT = 9231;
+const root = path.resolve(__dirname, '..', '..'), PORT = Number(process.env.LIFE_PORT || 9231);
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/shots');
@@ -88,16 +88,31 @@ const standProblems = async (page, combos, label) => {
   for (const ids of combos) {
     const key = await page.evaluate((ids) => {
       const l = ASSISTANT_LIFE_STORE.state.life; const solo = { ...l.solo }; for (const k of Object.keys(solo)) if (ids.includes(k)) delete solo[k];
-      const groups = (l.groups || []).map(g => ({ ...g, ids: g.ids.filter(x => !ids.includes(x)) })).filter(g => g.ids.length >= 2);
+      const rest = (l.groups || []).map(g => ({ ...g, ids: g.ids.filter(x => !ids.includes(x)) })), groups = rest.filter(g => g.ids.length >= 2);
+      // 相手がいなくなった1人は「ひとり」へ移す。消すと住人の数が合わず、60秒ごとの見直し(assistantLifeNow)が「顔ぶれが変わった」と見て様子を作り直し、
+      //   押す前に、ここで作った組が消えることがあった(CI で「場面が開かない」・2026-12-23)
+      for (const g of rest) if (g.ids.length === 1) solo[g.ids[0]] = { doing: g.doing, place: g.place };
       const g = { ids, doing: 'cards', place: 'cardroom' }; const pl = ASSISTANT_LIFE_STORE.state.play || {};
       ASSISTANT_LIFE_STORE.set({ play: { ...pl, counts: { ...(pl.counts || {}), watch: 0 } }, life: { ...l, solo, watched: [], groups: [...groups, g] } });
       return assistantLifeGroupKey(g);
     }, ids);
     await page.waitForTimeout(150);
-    await page.locator(`[data-assistant-life-watch="${key}"]`).click({ timeout: 3000 }).catch(() => {});
+    // 場面が出るまで待ってから測る(決まった 0.7秒だけだと、混んだ CI の台で開く前に測って「開かない」になった・2026-12-23)。10秒待っても出なければ、本当に開かないとして落とす
+    await page.locator(`[data-assistant-life-watch="${key}"]`).click({ timeout: 10000 }).catch(() => {});
+    await page.waitForSelector('[data-assistant-life-scene]', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(700);
     const m = await page.evaluate(() => {
       const sc = document.querySelector('[data-assistant-life-scene]'); if (!sc) return null; const H = sc.getBoundingClientRect().height;
+      // 新しい見た目(RfLifeSceneStage): 顔の大きさは全員同じ F で置き、背の高い人だけ少し頭が上。見出しのアイコンは出さず、場所の名前だけ
+      if (sc.querySelector('.rfl-scene')) {
+        const tw = document.querySelector('[data-assistant-peer-talk]'), twTop = tw ? tw.getBoundingClientRect().top : Infinity;
+        const st = [...sc.querySelectorAll('.rfl-scene [data-assistant-life-scene-stand]')].map((e) => { const id = e.getAttribute('data-assistant-life-scene-stand'), it = rflSceneItem(id, e.getAttribute('data-assistant-life-scene-sleep') === '1'), q = e.getBoundingClientRect(), pic = e.querySelector('img,canvas');
+          const b = it && !it.full ? ASSISTANT_LIFE_STAND_BOX.get(it.src) : null; if (!it || !(it.full || b) || !pic || !(pic.getBoundingClientRect().height > 20)) return null;
+          const at = (v) => q.top + (it.full ? v : b.t + v * (b.b - b.t)) * q.height, f = it.full || it.face;
+          return { id, head: !!(it.face && it.face.head), top: at(f.top || 0), eye: at(f.eye || 0.4), F: Number(e.getAttribute('data-assistant-life-scene-face')), in: q.left + q.width / 2 > 0 && q.left + q.width / 2 < innerWidth }; });
+        const ti = sc.querySelector('.mhl-ti');
+        return { rf: true, H, lim: (Math.max(0, ...st.map((x) => (x ? x.F : 0))) * ASSISTANT_LIFE_STAND_FACE_LEN * 0.5 + 2) / H /* 背の高い人の頭が上に出てよい分(rflSceneLay の決まりと同じ・顔の長さの半分) */, st, hidden: st.filter((x) => x && (x.eye > twTop || x.eye < 0 || !x.in)).map((x) => x.id), icon: !!ti && !!ti.textContent.trim() && ti.getBoundingClientRect().width > 4 };
+      }
       const faceOf = (e) => (typeof assistantLifeStandFace === 'function' ? assistantLifeStandFace(e.getAttribute('data-assistant-life-scene-stand'), e.getAttribute('src')) : { top: 0, eye: 0.4, m: 1 });
       const EC = typeof ASSISTANT_LIFE_STAND_EC !== 'undefined' ? ASSISTANT_LIFE_STAND_EC : 1;
       const st = [...sc.querySelectorAll('[data-assistant-life-scene-stand]')].map(e => { const r = e.getBoundingClientRect(), b = ASSISTANT_LIFE_STAND_BOX.get(e.getAttribute('src')), f = faceOf(e); if (!b) return null;
@@ -111,6 +126,7 @@ const standProblems = async (page, combos, label) => {
     if (!m) { ng.push(`${ids.join('・')}: 場面が開かない`); continue; }
     n++;
     if (m.st.length !== ids.length || m.st.some(x => !x)) ng.push(`${ids.join('・')}: 立ち絵が測れない`);
+    else if (m.rf) { const t = m.st.filter((x) => !x.head).map((x) => x.top), f = m.st.map((x) => x.F), d = t.length ? (Math.max(...t) - Math.min(...t)) / m.H : 0; if (d > m.lim || !f.every((v) => v > 0 && v === f[0])) ng.push(`${ids.join('・')}: 頭の高さの差 ${(d * 100).toFixed(1)}%・顔の大きさ ${f.join('/')}`); }
     else { const t = m.st.map(x => x.top), f = m.st.map(x => x.fh); const d = (Math.max(...t) - Math.min(...t)) / m.H, r = Math.max(...f) / Math.min(...f); if (d > 0.03 || r > 1.08) ng.push(`${ids.join('・')}: 頭の高さの差 ${(d * 100).toFixed(1)}%・大きさの比 ${r.toFixed(2)}`); }
     if (!m.icon) ng.push(`${ids.join('・')}: 見出しのアイコンが出ていない`);
     if (m.hidden && m.hidden.length) ng.push(`${ids.join('・')}: 顔が台詞の窓に隠れる(${m.hidden.join(',')})`);
@@ -158,7 +174,9 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     const bc = await homeBadgeCounts(page);
     check('① HOME の施設のボタンの顔バッジに、会った助手8人が全部出る(顔は3人まで全員・4人以上は顔2つ+「+n」。居場所の記録は全員ぶん)', bc.ids.length === 8 && new Set(bc.ids).size === 8 && bc.faces + bc.extras === 8 && bc.bad.length === 0, `記録 ${bc.ids.join(',')} / 顔 ${bc.faces}枚 / +n ${bc.extras}人${bc.bad.length ? ' / ' + bc.bad.join(' / ') : ''}`);
     check('① 練習中の助手はモンヒロビート、カード研究の組は MFバトルカードのバッジ', JSON.stringify((bc.by.rhythm || {}).faces) === '["momosuke"]' && ((bc.by.card || {}).faces || []).length === 3, JSON.stringify(bc.by));
-    check('① 家と町にいる助手は施設「ライフ」のバッジ(4人は顔2人+「+2」)', ((bc.by.life || {}).ids || []).length === 4 && ((bc.by.life || {}).faces || []).length === 2 && (bc.by.life || {}).extra === 2, JSON.stringify(bc.by.life || null));
+    // 新しい見た目の下のタブは、4人以上なら人数だけ(「+4」)
+    const newHome = await page.evaluate(() => typeof homeRefreshOn === 'function' && homeRefreshOn());
+    check(`① 家と町にいる助手は施設「ライフ」のバッジ(4人は${newHome ? '「+4」' : '顔2人+「+2」'})`, ((bc.by.life || {}).ids || []).length === 4 && ((bc.by.life || {}).faces || []).length === (newHome ? 0 : 2) && (bc.by.life || {}).extra === (newHome ? 4 : 2), JSON.stringify(bc.by.life || null));
     check('① 帯は出ない', (await page.locator('[data-assistant-life-band]').count()) === 0);
     { const ng = await homeFacesProblems(page); check('① 顔バッジは、どのボタンでも右上にあり、何にも重ならない(縦 390×844)', ng.length === 0, ng.join(' / ')); }
     check('① 顔バッジははみ出さない(縦 390)', await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-home-faces]')].every(el => { const r = el.getBoundingClientRect(); return r.left >= -10 && r.right <= window.innerWidth + 10; })));
@@ -232,7 +250,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     {
       const info = await talkInfo(page);
       const speakers = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-peer-face]')].map(e => e.getAttribute('data-assistant-peer-face')));
-      const stands = await page.locator('[data-assistant-life-scene] img.st').count();
+      const stands = await page.locator('[data-assistant-life-scene] :is(img.st, .rfl-scene .who)').count();
       check('⑪ 声をかけると、選んだ助手だけがプレイヤーへ話す(ほかの助手の顔・台詞が出ない)', !!info && info.faces.every(id => id === 'atsu') && speakers.every(id => id === 'atsu') && /^life-breeder-atsu/.test(info.id), info ? `${info.id}・${info.faces.join(',')}` : 'なし');
       check('⑪ ひとりの助手の場面には、その助手の立ち絵だけ', stands === 1, `${stands}`);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, 'life-15-call.png') });
@@ -503,10 +521,13 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
         await wb.click(); await V.page.waitForTimeout(500);
         await V.page.evaluate(() => { if (window.__mhRandom) Math.random = window.__mhRandom; });
         check('⑨ 見守った掛け合いは言い合いではない(友情Lv が上がる掛け合い)', (await V.page.locator('[data-assistant-peer-kind="quarrel"]').count()) === 0);
+        // 新しい見た目の演出は3秒でひとりでに閉じる。掛け合いを送っている間に出て消えるので、送り始める前から見張る
+        await V.page.evaluate(() => { const w = window.__lvSeen = { fx: '', toast: 0 }; const look = () => { const e = document.querySelector('[data-growth-fx-sheet="level"]'); if (e && !w.fx) w.fx = (e.innerText || '').replace(/\s+/g, ' ').trim() || '(字なし)'; if (document.querySelector('[data-assistant-peer-toast="level"]')) w.toast++; }; look(); new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); });
         await finishTalk(V.page);
-        await V.page.locator('[data-growth-fx-sheet="level"]').waitFor({ timeout: 8000 }).catch(() => {});
-        check('⑨ 見守って友情Lv が上がると、Lv アップの演出が出る', (await V.page.locator('[data-growth-fx-sheet="level"]').count()) > 0);
-        check('⑨ 友情Lv のトーストは重ねて出さない', (await V.page.locator('[data-assistant-peer-toast="level"]').count()) === 0);
+        await V.page.waitForFunction(() => !!window.__lvSeen.fx, null, { timeout: 8000 }).catch(() => {});
+        const lvSeen = await V.page.evaluate(() => window.__lvSeen);
+        check('⑨ 見守って友情Lv が上がると、Lv アップの演出が出る', /友情/.test(lvSeen.fx) && /3/.test(lvSeen.fx), lvSeen.fx.slice(0, 60));
+        check('⑨ 友情Lv のトーストは重ねて出さない', lvSeen.toast === 0 && (await V.page.locator('[data-assistant-peer-toast="level"]').count()) === 0);
         if (SHOTS) await V.page.screenshot({ path: path.join(shotDir, 'life-11-level-fx.png') });
       } else check('⑨ 見守れる組がある', false);
       check('⑨ 演出のあいだもエラーが出ない', V.errors.length === 0, V.errors.slice(0, 2).join(' / '));
@@ -533,7 +554,9 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     // ⑥ 印が偽
     const F = await open({ w: 390, h: 844, life: false });
     await F.page.waitForTimeout(3000);
-    check('⑥ 印が偽なら顔も施設「🏡 助手ライフ」も出ない', (await F.page.locator('[data-assistant-life-home-face], [data-assistant-life-home-dot-face]').count()) === 0 && (await F.page.locator('[data-home-assistant-life]').count()) === 0);
+    // 新しい見た目の下のタブは5つとも決まった並びで残る(助手ライフは公開済み)。そこでも顔とバッジは出さない
+    const tabStays = await F.page.evaluate(() => typeof homeRefreshOn === 'function' && homeRefreshOn());
+    check(`⑥ 印が偽なら顔も${tabStays ? 'バッジ' : '施設「🏡 助手ライフ」'}も出ない`, (await F.page.locator('[data-assistant-life-home-face], [data-assistant-life-home-dot-face]').count()) === 0 && (await F.page.locator(tabStays ? '[data-assistant-life-home-faces]' : '[data-home-assistant-life]').count()) === 0);
     check('⑥ 印が偽なら様子を保存しない', (await ls(F.page, 'mh_assistant_life_v1')) === null);
     await F.page.close();
   } finally {

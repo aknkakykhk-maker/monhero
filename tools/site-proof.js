@@ -24,7 +24,9 @@ const generated = name => chunks.test(name) || fixed.includes(name);
 // 公開しない物(ゲームが読まない・2026-12-21 公開物が GitHub Pages の上限 1GB を超えていた)。
 // monster-hero/src/ は編集元(配るのは変換済みの JS)。debug/ の JSON はデバッグの道具が読む3件だけを配る(rhythm-chart-authoring-ui.js・rhythm-review-mode.js)
 const DEBUG_PUBLISHED = new Set(['atsu-cup-theme-easy-draft.json','atsu-cup-theme-easy-formal-candidate-v1.json','atsu-cup-theme-easy-formal-candidate-v2-review.json'].map(f=>game+'debug/'+f));
-const unpublished = name => name.startsWith(game+'src/') ||
+// 助手の全身画の原本のうち、画面には縮小版を出す服の分も配らない(決まりは tools/image/unpublished-art.js・2026-12-22)
+const {isUnpublishedArt} = require('./image/unpublished-art');
+const unpublished = name => name.startsWith(game+'src/') || (name.startsWith(game) && isUnpublishedArt(name.slice(game.length))) ||
   (name.startsWith(game+'debug/') && name.endsWith('.json') && !DEBUG_PUBLISHED.has(name));
 function source(input) {
   return normalize(input,true);
@@ -48,6 +50,8 @@ function normalize(input,counts) {
   text = replaceOne(text, /^var GAME_BUILD = '[a-f0-9]{12}';$/gm, "var GAME_BUILD = '000000000000';");
   text = replaceOne(text, /^window\.__mhBuildDate = '\d{4}-\d\d-\d\d \d\d:\d\d';$/gm,
     "window.__mhBuildDate = '0000-00-00 00:00';");
+  // 起動の扉の印(新しいホームの印から打つ)。印の無い古い版もあるので、有るときだけ戻す
+  text = text.replace(/^var BOOT_DOOR_RELEASE = (?:true|false);$/gm, 'var BOOT_DOOR_RELEASE = false;');
   if (counts) text = replaceOne(text, /\n<script id="mh-rhythm-counts">[\s\S]*?<\/script>/g, '');
   text = text.replace(/(<script src="data\/[^"?]+\.js\?v=|<link rel="stylesheet" href="tailwind\.css\?v=)[0-9a-f]{12}"/g,
     (_, prefix) => prefix + '000000000000"');

@@ -4,6 +4,7 @@
 //   読んでいる途中の選択の窓(2回目の推理の名指し・終章のオルゴールの選択)を、幅390と320で撮る。画面のエラーが出たら 1 で終わる
 // 使い方: node tools/novel/xmas-novel-split-shots.js <出力ディレクトリ>
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -40,7 +41,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));
     await page.locator('[data-xmas-novel-title]').waitFor({ timeout: 8000 });

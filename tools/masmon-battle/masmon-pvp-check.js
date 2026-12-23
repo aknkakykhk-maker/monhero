@@ -295,6 +295,24 @@ const check = (name, ok, extra) => {
     check('H 持ち主の鍵はデータ引き継ぎで運ばれる(mh_ で始まり・引き継ぎは mh_ を全部写し・storeSet はキーの名前のまま書く)',
       /^mh_/.test(keyName) && /const generateBackupCode[\s\S]{0,600}startsWith\('mh_'\)/.test(app)
       && /window\.localStorage\.setItem\(key, raw\)/.test(storage) && /storeSet\(MASMON_PVP_KEY/.test(part), keyName);
+    // 読めないとき: 登録が無いのと分ける・返事が来なくても打ち切る(打ち切りの長さだけ短くして動かす)
+    const run = async (answer) => {
+      const vm = require('vm');
+      const cx = vm.createContext({ console, Promise, AbortController, setTimeout, clearTimeout, SUPABASE_URL: 'https://x', SB_HEADERS: {}, RELEASE_FLAGS: { assistantMasmonBattlePvp: true },
+        ensureBreederId: async () => 'self-1', sbFetchFriendRoster: () => (answer.roster === 'hang' ? new Promise(() => {}) : Promise.resolve([{ otherId: 'f-1', userName: 'あおい' }])),
+        fetch: (url, init) => { const a = answer[/masmon_pvp_(\w+?)\?/.exec(url)[1]]; if (a === 'hang') return new Promise((_, no) => init.signal.addEventListener('abort', () => no(new Error('abort')))); if (a === 'ng') return Promise.resolve({ ok: false, status: 500 }); return Promise.resolve({ ok: true, json: async () => a || [] }); } });
+      vm.runInContext(`${part.replace(/MASMON_PVP_READ_TIMEOUT_MS = \d+/, 'MASMON_PVP_READ_TIMEOUT_MS = 30')}\n;this.P = { masmonPvpFriends, masmonPvpRatings, masmonPvpChallenge };`, cx);
+      return cx.P;
+    };
+    const entry = [{ owner_id: 'f-1', assistant_id: 'mua', team: { members: [] }, updated_at: '2026-12-01' }];
+    const none = await (await run({})).masmonPvpFriends();
+    check('H 登録が無いときは、読めたうえで空', none.ok === true && none.friends.length === 1 && !none.friends[0].registered && none.remaining === 20);
+    const ngs = []; for (const a of [{ entries: 'ng' }, { entries: 'hang' }, { roster: 'hang' }]) ngs.push(await (await run(a)).masmonPvpFriends());
+    check('H 編成・フレンドが読めない/返事が来ないときは「つながりませんでした」', ngs.every((r) => r.ok === false && r.reason === 'network'), JSON.stringify(ngs));
+    const half = await (await run({ entries: entry, matches: 'ng' })).masmonPvpFriends();
+    check('H 残りの回数だけ読めないときは、挑めて・満タンの数を出さない', half.ok === true && half.friends[0].registered && half.remaining === null);
+    const rk = await (await run({ ratings: 'hang' })).masmonPvpRatings();
+    check('H ランキングも返事が来なければ打ち切る', rk.ok === false && rk.reason === 'network');
     check('H 端末の口は表へ書かない(読むだけ)', !/method:\s*'(PATCH|DELETE|PUT)'/.test(part) && !/rest\/v1\/rpc/.test(part));
   }
 

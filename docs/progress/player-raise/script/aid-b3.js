@@ -121,24 +121,24 @@ const MONSUC_SCRIPT_AID_B3 = Object.freeze([
   // ═══════════ きき「一撃入魂」 ═══════════
   // 紹介(1話のあと・初回だけ)
   { id:'turn.aid.kiki.intro.narr1', who:'narr', t:'岩場からの帰り道。ききは、ひびの入った岩を何度もふり返っていた。' },
-  { id:'turn.aid.kiki.intro.kiki1', who:'kiki', e:'normal', t:'{name}。さっきの一撃、トレーニングでもやってみましょ' },
+  { id:'turn.aid.kiki.intro.kiki1', who:'kiki', e:'normal', t:'{name}。さっきの一撃、トレーニングでもやってみましょう' },
   { id:'turn.aid.kiki.intro.kiki2', who:'kiki', e:'excited', t:'体力がたっぷりある日だけ、1回のトレーニングに全部のせまつ。名づけて「一撃入魂」でつ ( ˘ω˘)9グッ!' },
   { id:'turn.aid.kiki.intro.kiki3', who:'kiki', e:'happy', t:'そのぶん、すごく疲れまつ。休んで、のせて、また休む。それが私たちのやり方でつ♪♪' },
   // 札で選んだとき
   { id:'turn.aid.kiki.pick.kiki1', who:'kiki', e:'normal', t:'体力、じゅうぶんでつ。……のせましょうか' },
-  { id:'turn.aid.kiki.pick.kiki2', who:'kiki', e:'excited', t:'今日は打ちこむ日でつね。考えるのは、あとにしましょ' },
+  { id:'turn.aid.kiki.pick.kiki2', who:'kiki', e:'excited', t:'今日は打ちこむ日でつね。考えるのは、あとにしましょう' },
   { id:'turn.aid.kiki.pick.kiki3', who:'kiki', e:'happy', t:'いい目をしてまつ、{mon}。全部、この1回に' },
   // カットイン
   { id:'turn.aid.kiki.cut.kiki1', who:'kiki', e:'normal', t:'……一撃だけ、でつ' },
   { id:'turn.aid.kiki.cut.kiki2', who:'kiki', e:'excited', t:'えんりょはいりません。全部のせまつ' },
   { id:'turn.aid.kiki.cut.kiki3', who:'kiki', e:'normal', t:'倒される前に、倒す。……いきまつ' },
   // 体力が足りない
-  { id:'turn.aid.kiki.lowhp.kiki1', who:'kiki', e:'troubled', t:'あれま……体力が足りません。のせる前に、まず休みましょ' },
+  { id:'turn.aid.kiki.lowhp.kiki1', who:'kiki', e:'troubled', t:'あれま……体力が足りません。のせる前に、まず休みましょう' },
   { id:'turn.aid.kiki.lowhp.kiki2', who:'kiki', e:'normal', t:'いまの{mon}では、一撃が軽くなりまつ。ためてから、でつ' },
   { id:'turn.aid.kiki.lowhp.kiki3', who:'kiki', e:'troubled', t:'そなのか……打ちたいのは分かりまつ。でも、今日はがまんでつ' },
   // 一撃のあと休むをすすめる
   { id:'turn.aid.kiki.rest.kiki1', who:'kiki', e:'happy', t:'おつかれさまでつ。全部のせたあとは、しっかり休むのも特訓でつ (´ー`*)ウンウン' },
-  { id:'turn.aid.kiki.rest.kiki2', who:'kiki', e:'normal', t:'次の一撃のために、今日は休みましょ。火力は、ためるものでつ' },
+  { id:'turn.aid.kiki.rest.kiki2', who:'kiki', e:'normal', t:'次の一撃のために、今日は休みましょう。火力は、ためるものでつ' },
   // ═══════════ お話の結果の一言(2話・3話。選び方ごと)と4話のいい結末の追加 ═══════════
   // 場面 id は 56-monsuc-aidx.jsx の MsxAxStory が引く ax3.<助手>.ep<話>.<a|b> / ax3.<助手>.end4(say)
   //  みゅあ 2話 a 今日は休もう / b もう1本   3話 a 深呼吸 / b お守り   4話 エールをためて入ったいい結末(声が届いた)
@@ -156,11 +156,11 @@ const MONSUC_SCRIPT_AID_B3 = Object.freeze([
   { id:'ax3.mua.end4.mua2b', who:'mua', e:'happy', bond:[1,2], t:'最後の声援、ぜったい届いていました！ {mon}、ありがとう。本当に世界一です' },
   //  きき 2話 a 守りも練習 / b 攻めを磨く   3話 a 迷わず押し切る / b 無理しない   4話 一撃入魂を使っていたいい結末(あの岩の続き)
   { id:'ax3.kiki.ep2.a.kiki1', who:'kiki', e:'normal', t:'守りにも、一撃はのせられまつ。受けきるのも、立派な一本でつ' },
-  { id:'ax3.kiki.ep2.b.kiki1', who:'kiki', e:'excited', t:'一本のあとは、体がまだ熱いでつ。その熱のまま、ちからを打ちこみましょ ( ˘ω˘)9グッ!' },
+  { id:'ax3.kiki.ep2.b.kiki1', who:'kiki', e:'excited', t:'一本のあとは、体がまだ熱いでつ。その熱のまま、ちからを打ちこみましょう ( ˘ω˘)9グッ!' },
   { id:'ax3.kiki.ep3.a.kiki1', who:'kiki', e:'excited', t:'少しくらい疲れていても、もうためらいません。のせると決めたら、のせまつ' },
   { id:'ax3.kiki.ep3.b.kiki1', who:'kiki', e:'happy', t:'無理はしません。全部のせても、心は静かなままでいられそうでつ♪♪' },
-  { id:'ax3.kiki.end4.kiki1', who:'kiki', e:'happy', t:'あの岩の続き……今度は、ちゃんと割れまつた' },
-  { id:'ax3.kiki.end4.kiki2', who:'kiki', e:'excited', t:'考えるより先に、体が動いてまつた。……一撃、届きまつたね ( ˘ω˘)9グッ!' },
+  { id:'ax3.kiki.end4.kiki1', who:'kiki', e:'happy', t:'あの岩の続き……今度は、ちゃんと割れました' },
+  { id:'ax3.kiki.end4.kiki2', who:'kiki', e:'excited', t:'考えるより先に、体が動いてました。……一撃、届きましたね ( ˘ω˘)9グッ!' },
 ]);
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { MONSUC_SCRIPT_AID_B3 };

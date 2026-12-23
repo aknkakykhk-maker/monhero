@@ -11,9 +11,14 @@ const SKIP_TICKETS = (typeof SKIP_TICKET_BY_DIFFICULTY !== 'undefined' && SKIP_T
 // 本文と HELP_SCREEN_COVERAGE は先に書き上げておき、公開フラグ1つで同時に出るようにしてある
 // 隠す単位はカテゴリ・項目・本文のかたまり(blocks)の3つ。
 // 既存の項目へ「公開後だけ出したい1段落」を足せるよう、blocksも同じ名札で絞り込む
-const releasedHelpTopic = (topic) => (Array.isArray(topic.blocks) && topic.blocks.some(block => !releasedForPlayers(block)))
-  ? { ...topic, blocks: topic.blocks.filter(releasedForPlayers) }
-  : topic;
+// 助手のひとことも、印が入ったあとだけ替えられる(assistantAfter: { releaseFlag, assistant, assistantBy })
+const releasedHelpTopic = (topic) => {
+  const say = topic.assistantAfter;
+  const t = say && say.releaseFlag && releasedForPlayers(say) ? { ...topic, assistant: say.assistant, assistantBy: say.assistantBy } : topic;
+  return (Array.isArray(t.blocks) && t.blocks.some(block => !releasedForPlayers(block)))
+    ? { ...t, blocks: t.blocks.filter(releasedForPlayers) }
+    : t;
+};
 const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HELP_CATEGORIES)) ? HELP_CATEGORIES : [])
   .filter(releasedForPlayers)
   .map(category => (Array.isArray(category.topics)
@@ -475,7 +480,7 @@ const ACHERON_SETTING = Object.freeze({ id:'ACHERON', label:'ACHERON', japanese:
 // 敵のライフの上乗せは 10倍→50倍(2026-11-01 社長「ライフをさらに5倍ぐらいに」。1枚目は最大ライフ×3.0/3.8/4.4 のままなのでシールドも同じだけ厚くなる)。
 // デュラハンは1回・ムーは2回、本体を倒すと全回復+最大ライフ1.5倍(掛け算)で蘇る(シールドは張り直さない)。蘇るたびに攻撃も+20%(層1枚ぶんと同じ)。
 // ふつうの敵も層のシールドをまとい(WAVEのはじめの50%は層に置き換え)、層は厚く・枚数は多い。層の決まりは cocytusStageRules
-const COCYTUS_SETTING = Object.freeze({ id:'COCYTUS', label:'COCYTUS', japanese:'コキュートス', tab:'underworld', available:true, debugAvailable:true, power:500, score:20, xp:160, gold:140, psyche:250, waveCount:10, unlockRequirement:'ACHERON', rankingId:'ExtremeCOCYTUS', recordId:'COCYTUS', description:'どの敵も何枚もの厚いシールドをまとって現れる。1枚割るごとに敵は強くなり、デュラハンとムーは倒しても大きくなって蘇る、極限チャレンジの最奥の難易度。', cardDescription:'どの敵も4〜5枚の厚いシールドをまとい、割るたびに攻撃が上がる。デュラハンは1回・ムーは2回、全回復して大きくなって蘇る。冥府・貫き・敵ライフ10倍はインフェルノのまま。', specialRules:Object.freeze({ assistCardEffect:0.30, positiveModifier:0.30, negativeModifier:3.0, distanceEnhancement:0.10, gutsCost:2.0, enemyTurnRate:0.0125, allyJoinPenaltyRate:0.0125, minimumAllyJoinBonus:0.03, damageTurnRate:0.0175, minimumDamageDealt:0.15, awakeningPenaltyRate:0.01, awakeningZeroTurns:12, awakeningPenaltyExcludes:Object.freeze(['distance']), distanceBreak:Object.freeze({ interval:12, damageDealtPerLevel:0.5, safeDistanceCount:0, persistsForRun:true }), revival:Object.freeze({ waves:Object.freeze({ 9:1, 10:2 }), hpRate:1, maxHpRatePerRevival:1.5, atkStepsWithLayers:true, reveal:Object.freeze({ 9:Object.freeze([Object.freeze({ stage:'durahan', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' })]), 10:Object.freeze([Object.freeze({ stage:'moo1', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' }),Object.freeze({ stage:'moo2', name:'凍土の再起', desc:'ライフ全回復・最大ライフ2.25倍で復活' })]) }) }), enemyAdjust:Object.freeze({ lifeRate:50, byEnemy:Object.freeze({ Durahan:Object.freeze({ lifeRate:1.3, atkRate:1.3 }) }) }) }) });
+const COCYTUS_SETTING = Object.freeze({ id:'COCYTUS', label:'COCYTUS', japanese:'コキュートス', tab:'underworld', available:true, debugAvailable:true, power:500, score:20, xp:160, gold:140, psyche:250, waveCount:10, unlockRequirement:'ACHERON', rankingId:'ExtremeCOCYTUS', recordId:'COCYTUS', description:'どの敵も何枚もの厚いシールドをまとって現れる。1枚割るごとに敵は強くなり、デュラハンとムーは倒しても大きくなって蘇る、極限チャレンジの最奥の難易度。', cardDescription:'どの敵も4〜5枚の厚いシールドをまとい、割るたびに攻撃が上がる。デュラハンは1回・ムーは2回、全回復して大きくなって蘇る。冥府・貫きはインフェルノのまま、敵ライフは50倍になる。', specialRules:Object.freeze({ assistCardEffect:0.30, positiveModifier:0.30, negativeModifier:3.0, distanceEnhancement:0.10, gutsCost:2.0, enemyTurnRate:0.0125, allyJoinPenaltyRate:0.0125, minimumAllyJoinBonus:0.03, damageTurnRate:0.0175, minimumDamageDealt:0.15, awakeningPenaltyRate:0.01, awakeningZeroTurns:12, awakeningPenaltyExcludes:Object.freeze(['distance']), distanceBreak:Object.freeze({ interval:12, damageDealtPerLevel:0.5, safeDistanceCount:0, persistsForRun:true }), revival:Object.freeze({ waves:Object.freeze({ 9:1, 10:2 }), hpRate:1, maxHpRatePerRevival:1.5, atkStepsWithLayers:true, reveal:Object.freeze({ 9:Object.freeze([Object.freeze({ stage:'durahan', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' })]), 10:Object.freeze([Object.freeze({ stage:'moo1', name:'凍土の再起', desc:'ライフ全回復・最大ライフ1.5倍で復活' }),Object.freeze({ stage:'moo2', name:'凍土の再起', desc:'ライフ全回復・最大ライフ2.25倍で復活' })]) }) }), enemyAdjust:Object.freeze({ lifeRate:50, byEnemy:Object.freeze({ Durahan:Object.freeze({ lifeRate:1.3, atkRate:1.3 }) }) }) }) });
 const ALL_EXTREME_DIFFICULTIES = Object.freeze([...EXTREME_DIFFICULTIES,GOD_SETTING,RAGNAROK_SETTING,HELHEIM_SETTING,ETERNAL_SETTING,INFERNO_SETTING,EREBUS_SETTING,ACHERON_SETTING,COCYTUS_SETTING]);
 // 極限チャレンジの難易度カラー。カード構造は共通のまま、上位ほど発光を少しずつ強める。
 // 常時アニメーションは使わず、iPhone縦画面でも視認性と軽さを優先する。
@@ -683,6 +688,9 @@ const extremeWaveStageRules = (difficultyId,waveNumber=1) => extremeWaveStage(di
 const extremeWaveStageLabel = (difficultyId) => extremeWaveStage(difficultyId)?.label || '';
 // 段階ぶんの敵倍率。段階を持たない難易度では1倍(既存の挙動のまま)。
 const extremeWaveEnemyMultiplier = (difficultyId,waveNumber=1) => extremeWaveStageRules(difficultyId,waveNumber)?.enemyMultiplier ?? 1;
+// 距離ごとの与ダメージ補正の倍率(WAVEの強化 + 間合い適性)。適性がどんなに悪くても、ふつうの10%は必ず通す(0より下だと敵のライフが増えてしまう)
+const DIST_BONUS_MULT_MIN = 0.1;
+const distBonusMultOf = (distBonus, aptPct) => Math.max(DIST_BONUS_MULT_MIN, 1 + (Number(distBonus)||0) + (Number(aptPct)||0));
 const extremeRuleSetting = (difficultyId) => ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===difficultyId)||null;
 // その難易度が極限側か。通常の9段階(DIFFICULTY_SETTINGS)に無いものを極限として扱う。
 // 難易度選択とランキングのタブを「通常 / 極限」で分けるのに使う(2026-09-19 ユーザー指示)。
@@ -720,6 +728,18 @@ const QUICK_DIFFICULTY_SETTINGS = Object.freeze({
 });
 const quickDifficultySetting = (difficultyId) => difficultyId===ULTIMATE_SETTING.id
   ? QUICK_ULTIMATE_SETTING : QUICK_DIFFICULTY_SETTINGS[difficultyId];
+// クイックをボスまで倒した1周ぶんの、ブリーダー経験値・絆経験値・ダイヤ(報酬の方針は「育成」)。スキップチケット1枚ぶんはこの量。
+// 式は1周クリア(60-app.jsx の runRewardMultipliers と awardRunRewards)と同じ。bonusRate はその時にクリアへ付く期間の倍率(クリスマスなど)
+const quickClearRewards = (difficultyId, bonusRate=1) => {
+  const setting=quickDifficultySetting(difficultyId), base=DIFFICULTY_SETTINGS[difficultyId];
+  const rate=Number.isFinite(bonusRate)&&bonusRate>0?bonusRate:1;
+  const xpMult=(setting?.xp||base?.score||1)*rate, goldMult=(setting?.gold||base?.gold||1)*rate;
+  return {
+    breederXp:xpForWavesClearedInMode(10,xpMult,BATTLE_MODE_QUICK),
+    bondXp:bondXpForWavesClearedInMode(10,xpMult,BATTLE_MODE_QUICK),
+    gold:goldForWavesClearedInMode(10,goldMult,BATTLE_MODE_QUICK),
+  };
+};
 const extremeDifficultySetting = (difficultyId) => extremeRuleSetting(difficultyId);
 const extremeSpecialRule = (difficultyId, rule) =>
   extremeDifficultySetting(difficultyId)?.specialRules?.[rule] ?? 1;
@@ -873,6 +893,31 @@ const extremeEnemyStatAdjust = (difficultyId,enemyKey=null) => {
   const own=enemyKey&&rule.byEnemy?rule.byEnemy[enemyKey]:null;
   return {lifeRate:num(rule.lifeRate)*num(own?.lifeRate),atkRate:num(rule.atkRate)*num(own?.atkRate)};
 };
+// 上の2つ(ライフ・攻撃力の上乗せ、シールド)を、作ったばかりの敵へ入れる。実戦(spawnEnemy)と難易度えらびの「全WAVE詳細」が同じ部品を通る。
+// どちらも渡した敵を書き換えて返す。上乗せ・シールドを持たない難易度(null を含む)では何も変わらない
+const applyExtremeEnemyAdjust = (enemy,difficultyId) => {
+  const adjust=extremeEnemyStatAdjust(difficultyId,enemy.id);
+  if (adjust.lifeRate!==1||adjust.atkRate!==1) {
+    enemy.maxHp=Math.floor(enemy.maxHp*adjust.lifeRate); enemy.hp=enemy.maxHp;
+    enemy.atk=Math.floor(enemy.atk*adjust.atkRate);
+  }
+  return enemy;
+};
+const applyExtremeEnemyShield = (enemy,difficultyId,waveNumber) => {
+  const plan=extremeShieldLayerPlan(difficultyId,waveNumber,enemy.maxHp,extremeDifficultySetting(difficultyId)?.power);
+  if (plan) {
+    enemy.maxHp=Math.max(1,Math.floor(enemy.maxHp*plan.bodyRate)); enemy.hp=enemy.maxHp;
+    enemy.shell=plan.layers[0]; enemy.maxShell=plan.layers[0];
+    enemy.shellLayers=plan.layers.slice(1); enemy.shellLayerMaxes=plan.layers;
+    enemy.shellLayerTotal=plan.layers.length; enemy.shellBroken=0; enemy.shellBreakSeq=0;
+    enemy.layerAtkBase=enemy.atk; enemy.layerAtkGain=plan.atkGain; enemy.shellBoss=plan.boss;
+  } else {
+    const shell=extremeEnemyShellAmount(enemy.maxHp,difficultyId,waveNumber);
+    if (shell>0) { enemy.shell=shell; enemy.maxShell=shell; }
+  }
+  return enemy;
+};
+const applyExtremeEnemyRules = (enemy,difficultyId,waveNumber) => applyExtremeEnemyShield(applyExtremeEnemyAdjust(enemy,difficultyId),difficultyId,waveNumber);
 // 不死(死者の再起)。倒したWAVEごとに何回まで起き上がるかを持つ難易度だけが対象で、
 // 持たない難易度ではnullが返り、撃破処理はこれまでどおり一度で確定する。
 const extremeRevivalRule = (difficultyId) => {
@@ -975,6 +1020,9 @@ const extremeRuleDetailGroups = (difficultyId, quick=false) => {
   if(difficultyId===GOD_SETTING.id)push('神威',[
     ['進行','2WAVEごとにLv上昇（WAVE1-2でLv1 ～ WAVE9-10でLv5）'],
     ['敵ライフ/攻撃力','神威Lvごと +15% / +30% / +45% / +60% / +75%'],
+    ['Lv2','消費ガッツ 150%→175%'],
+    ['Lv3','距離強化 50%→35%'],
+    ['Lv4','＋補正 50%→35%・−補正 200%→250%'],
     ['Lv5','与ダメ低下 -1.5pt/T・最低20%、次のBREAKから安全距離なし'],
   ]);
   if(difficultyId===RAGNAROK_SETTING.id)push('黄昏',[

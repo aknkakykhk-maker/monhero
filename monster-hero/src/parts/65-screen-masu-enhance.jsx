@@ -80,22 +80,44 @@ function MasuEnhanceScreen({
         if(kind==='apt')q.apt[target]=next;else q.stat[target]=next;
         return q;
       });
-      const applyPlan = () => {
+      const applyPlan = (quiet) => {
         const updated = spendPointsBulk(masu.id, plan);
-        if (!updated) return;
+        if (!updated) return false;
         setMasuMonDetail(updated);
         saveMissionProgress('enhance');
         addAssistantBond('enhance');
         setBulkPlan(null);
+        if (quiet === true) return true; // 新しい見た目(65-refresh-enhance.jsx)は、その場で光らせるので札を出さない
         const lines = [];
         plan.apt.forEach((n,i)=>{ if(n>0) lines.push(`${RANGE_LABELS[i]}間合い適性 +${n}`); });
         Object.entries(plan.stat).forEach(([k,n])=>{ if(n>0) lines.push(`${STAT_POINT_KEYS[k]} +${n*(STAT_POINT_GAIN[k]||1)}`); });
         setEffect({type:'enhance',label:'まとめて強化！',icon:'💪',monEmoji:base.emoji,imgUrl:base.iconUrl,baseId:masu.baseId,colors:getMasuColors(updated),subLabel:lines.join('\n')});
         setTimeout(()=>setEffect(null),1200);
+        return true;
       };
+      const head = <ScreenHead title="マスモン強化" accent="text-amber-400" onBack={backToDetail} backLabel="マスモン詳細へ戻る"/>;
+      if (homeRefreshOn()) {
+        const draft = points>0 ? buildMasuAutoEnhancePlan({...masu, autoEnhance:{...autoEnhance, enabled:true}}, base) : null, last = DIST_APTITUDE_GRADES.length-1;
+        const aptRows = RANGE_LABELS.map((label,idx)=>{ const before=resolvedDistAptitude[idx]||'C', at=DIST_APTITUDE_GRADES.indexOf(before), added=plan.apt[idx], to=Math.min(last,at+added);
+          return { id:`apt${idx}`, inputId:'normal-apt', label:`${label}距離`, name:`${label}間合い適性`, before, after:plannedGrade(idx), added, canAdd:canPlanApt(idx), locked:points<=0, pips:DIST_APTITUDE_GRADES.map((_,i)=>i<=at?'on':i<=to?'add':''), onUp:()=>addPlanApt(idx,1), onDown:()=>addPlanApt(idx,-1), onExact:(v)=>setPlanExact('apt',idx,v) }; });
+        const statRows = Object.entries(STAT_POINT_KEYS).map(([key,label])=>{ const added=plan.stat[key]||0, before=currentStatValue(key);
+          return { id:key, inputId:'normal-stat', label, name:label, before:before.toLocaleString(), after:(before+added*(STAT_POINT_GAIN[key]||1)).toLocaleString(), added, canAdd:planLeft>0, locked:points<=0, onUp:()=>addPlanStat(key,1), onDown:()=>addPlanStat(key,-1), onExact:(v)=>setPlanExact('stat',key,v) }; });
+        const join = [['ライフ',ps.hp],['ちから',ps.atk],['丈夫さ',ps.def],['ガッツ',ps.guts]].filter(([,v])=>v>0).map(([k,v])=>`${k}+${v}`).join(' ') || 'なし';
+        const restore = restoreDraft&&restoreDraft.requested>0 ? { text:'リセット前に戻す', off:restoreDraft.restored<=0, note:restoreDraft.omitted>0?`いまの上限と残りに合わせ、${restoreDraft.restored}ptだけ戻します(戻せない分 ${restoreDraft.omitted}pt)`:'' } : null;
+        const tools = points>0 ? [{ key:'auto', 'data-enhance-auto-draft':draft?'fill':'setup', text:draft?`おまかせで${draft.used}P振る`:'振り方を決めておく', onClick:()=>draft?setBulkPlan({apt:[...draft.plan.apt],stat:{...draft.plan.stat}}):onOpenAutoEnhance() }, ...(restore?[{ key:'back', text:restore.text, disabled:restore.off, onClick:restoreResetAllocation }]:[])] : [];
+        return <div data-mh-screen data-mh-enh className={`absolute inset-0 overflow-hidden ${SCREEN_SHELL_CLASS}`} style={{position:'absolute',inset:0,zIndex:30000}}>
+          {head}
+          <EnhanceModeTabs current="normal" onTranscend={onOpenTranscendEnhance} onAuto={onOpenAutoEnhance} autoOn={autoEnhance.enabled}/>
+          <RefreshEnhanceBody key={masu.id} masu={masu} base={base} points={points} planLeft={planLeft} planUsed={planUsed} apt={aptRows} stats={statRows} unit={bulkEnhanceUnit} onUnit={setBulkEnhanceUnit}
+            power={currentPower} nextPower={planUsed>0?plannedMasuPowerOf(masu, plan):currentPower} pointProps={{'data-enhance-points':true}} tools={tools}
+            notes={[restore&&points>0&&restore.note?<span key="r">{restore.note}</span>:null, <React.Fragment key="j"><span>供モンで合流した時に加わる値</span><b>{join}</b></React.Fragment>]}
+            intro={autoEnhanceIntroVisible?<RefreshEnhanceIntro onDismiss={onDismissAutoEnhanceIntro} onAuto={()=>{onDismissAutoEnhanceIntro();onOpenAutoEnhance();}}/>:null}
+            emptyNote="絆レベルが上がると、強化ポイントが増えます" commitText={`${planUsed.toLocaleString()}ptを使って強化する`} onApply={()=>applyPlan(true)} onClear={()=>setBulkPlan(null)}/>
+        </div>;
+      }
       return (
         <div data-mh-screen style={{position:"absolute",inset:0,backgroundColor:"#020617",zIndex:30000}} className={`absolute inset-0 overflow-hidden ${SCREEN_SHELL_CLASS}`}>
-          <ScreenHead title="マスモン強化" accent="text-amber-400" onBack={backToDetail} backLabel="マスモン詳細へ戻る"/>
+          {head}
           {/* どのマスモンでも通常強化・超越強化・オート強化を切り替えられる。
               超越強化が使えるかどうかと、神殿で正式に超越したかどうかは別の話 */}
           <EnhanceModeTabs current="normal" onTranscend={onOpenTranscendEnhance} onAuto={onOpenAutoEnhance} autoOn={autoEnhance.enabled}/>

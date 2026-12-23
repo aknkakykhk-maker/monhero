@@ -149,7 +149,7 @@ const AMBW_CSS = `
 .ambw-f{position:relative;text-align:center;width:92px}.ambw-f img{width:88px;height:88px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 6px 4px #0008)}
 .ambw-f em{font-style:normal;font-size:10.5px;font-weight:900;background:#0009;border-radius:6px;padding:0 6px;white-space:nowrap}
 .ambw-f.down img{filter:grayscale(1) brightness(.5);transform:rotate(80deg) translateY(10px)}
-.ambw-flip{transform:scaleX(-1)}
+.ambw-flip{transform:scaleX(-1);--mh-art-flip:-1}
 @keyframes ambwLungeA{0%{transform:translateX(0)}35%{transform:translateX(26px)}100%{transform:translateX(0)}}
 @keyframes ambwLungeB{0%{transform:translateX(0)}35%{transform:translateX(-26px)}100%{transform:translateX(0)}}
 @keyframes ambwShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-5deg)}45%{transform:translateX(7px) rotate(5deg)}70%{transform:translateX(-4px)}}
@@ -224,7 +224,7 @@ function AmbwPanel({ side, team, frame, maxHp, moves, lastMove, mine, catalog = 
         <img className="ambw-face" src={assistantFaceSrc(who, 'normal')} alt=""/>
         <div style={{ flex: 1, minWidth: 0 }}><div className="ambw-small">{mine ? '手前' : '奥'}</div><b style={{ fontSize: 14 }}>{who.name} <small style={{ fontSize: 10.5, color: '#cbd5e1' }}>{style}</small></b></div>
         <div className="ambw-bench">{team.members.map((m, j) => j === i ? null : (
-          <div key={j} className={`ambw-bn ${frame.hp[side][j] <= 0 ? 'dead' : ''}`}><img src={ALL_PLAYER_MONSTERS[m.species].imgUrl} alt=""/><i style={{ width: `${Math.max(0, Math.round(frame.hp[side][j] / (maxHp[side][j] || 1) * 100))}%` }}/></div>
+          <div key={j} className={`ambw-bn ${frame.hp[side][j] <= 0 ? 'dead' : ''}`}><img src={ALL_PLAYER_MONSTERS[m.species].imgUrl} style={monsterArtStyle(ALL_PLAYER_MONSTERS[m.species].imgUrl)} alt=""/><i style={{ width: `${Math.max(0, Math.round(frame.hp[side][j] / (maxHp[side][j] || 1) * 100))}%` }}/></div>
         ))}</div>
       </div>
       <div className="ambw-row" style={{ marginTop: 6 }}>

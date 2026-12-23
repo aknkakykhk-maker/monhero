@@ -1,0 +1,24 @@
+{
+  "idea": "電源が落ちて、再起動する。冷たい色が、途中で街の灯りの色に変わる",
+  "looks": [[49,"city",1200]],
+  "bars": [
+    [36,1,"pose",[[0.5,{"thin":0.95,"dark":0.15,"roll":0,"pitch":0}],[2,{"thin":0.8,"dark":0.6,"zoom":0.96}],[3.6,{"thin":0.6,"dark":0.96,"zoom":0.92}]]],
+    [37,1,"in:boot"],
+    [38,3,"big:stairs",1.1],
+    [41,1,"part:glitch",1.1],
+    [42,1,"part:cut",1],
+    [43,1,"part:glitch",1.1],
+    [44,1,"pose",[[1,{"thin":0.8,"dark":0.6,"roll":0}],[3.6,{"thin":0.6,"dark":0.95,"zoom":0.92}]]],
+    [45,1,"in:boot"],
+    [46,1,"part:step",1.1],
+    [47,1,"part:glitch",1.1],
+    [48,1,"rest"],
+    [49,1,"in:glide"],
+    [50,1,"part:neon",1],
+    [51,1,"part:orbit",1],
+    [52,3,"big:cruise",1],
+    [55,1,"part:gaze",1],
+    [56,1,"rest"]
+  ],
+  "end": [[0.3,{"thin":1,"dark":0,"zoom":1}],[1.6,{"thin":0.03,"dark":0.95,"zoom":1.05}],[8,{"thin":0.02,"dark":1}]]
+}

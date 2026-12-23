@@ -153,17 +153,18 @@ function MasuAutoEnhanceScreen({
         <div data-mh-screen style={{position:"absolute",inset:0,backgroundColor:"#020617",zIndex:30000}} className={`absolute inset-0 overflow-hidden ${SCREEN_SHELL_CLASS}`} data-auto-enhance={masu.id}>
           <ScreenHead title="オート強化" accent="text-lime-300" onBack={()=>leave(onBack)} backLabel="マスモン詳細へ戻る"/>
           <EnhanceModeTabs current="auto" onNormal={()=>leave(onOpenNormalEnhance)} onTranscend={()=>leave(onOpenTranscendEnhance)} autoOn={settings.enabled}/>
+          {homeRefreshOn()&&<RefreshTempleHead masu={masu} base={base} sub={settings.enabled?'自動で振っています':'自動では振りません'} bigLabel="総合力" big={masuPowerOf(masu)} chips={[['強化P',points]]}/>}
           <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="masuAutoEnhance" compact/></div>
           <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3`}>
 
-            <div className="flex items-center gap-3 bg-slate-900 border border-lime-500/40 rounded-2xl p-3">
+            {!homeRefreshOn()&&<div className="flex items-center gap-3 bg-slate-900 border border-lime-500/40 rounded-2xl p-3">
               <div className="w-16 h-16 shrink-0 rounded-full overflow-hidden border border-lime-400/40"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-cover"/></div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-base font-black text-white truncate">{masu.name}</h3>
                 <div className="text-[10px] text-lime-300 font-black flex items-center gap-1"><Sparkles size={10}/>未使用の強化P {points}</div>
                 <div className="mt-1">{renderPowerBadge(masuPowerOf(masu), {dense:true, size:'sm'})}</div>
               </div>
-            </div>
+            </div>}
 
             {/* 確定前の案。設定を変えただけでは保存も強化もしない */}
             {dirty&&(

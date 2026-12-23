@@ -143,7 +143,9 @@ function collect() {
   // C 追跡表
   try { out.todo = require('./requests').summary() || ''; } catch (e) { /* 表が読めなくても続ける */ }
   const rc = spawnSync(process.execPath, [require('path').join(__dirname, 'requests-check.js')], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
-  if (rc.status !== 0) out.sync = cut(((rc.stdout || '') + (rc.stderr || '')).trim().split('\n').filter(l => /NG/.test(l))[0] || 'requests-check が NG', 140);
+  // 台帳と表のずれは「知らせ:」だけで、合否には出ない(2026-12-23)
+  const told = ((rc.stdout || '') + (rc.stderr || '')).trim().split('\n').filter(l => /NG|^知らせ: /.test(l));
+  if (rc.status !== 0 || told.length) out.sync = cut(told[0] || 'requests-check が NG', 140);
 
   // D 今日(JST)の PR の内訳
   const day = new Date(now + 9 * 3600000).toISOString().slice(0, 10);

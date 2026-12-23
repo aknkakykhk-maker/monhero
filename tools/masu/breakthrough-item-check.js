@@ -145,7 +145,7 @@ for (const [label, code] of [['ソース', source], ['配信用JS', compiled]]) 
   check(`${label}: スキップチケットでは配らない`, skipBody.length > 0 && !/awardClearPsyche|recordClearOnce/.test(skipBody));
   // 報酬を配る awardRunRewards は敗北・リタイアでも走るので、そこには入れない
   const awardFrom = code.indexOf('const awardRunRewards');
-  const awardBody = awardFrom > 0 ? code.slice(awardFrom, code.indexOf('const SKIP_WAVES', awardFrom)) : '';
+  const awardBody = awardFrom > 0 ? code.slice(awardFrom, code.indexOf('const skipMaxCount', awardFrom)) : '';
   check(`${label}: 敗北でも走る報酬付与には入れない`, awardBody.length > 0 && !/awardClearPsyche|rainbow_psyche|BREAKTHROUGH_ITEM_ID/.test(awardBody));
 
   // 消費するのは限界突破が成立したときだけ

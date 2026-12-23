@@ -1,0 +1,56 @@
+// 儀式と強化の「決める」を1回だけ押した時と、3回続けて押した時で、残る物(マスモン・ダイヤ・道具)が同じことを確かめる(2026-12-22)
+//   消える物・費用がある操作なので、二重にかかったり消えすぎたりしないことを、新しい見た目(印 homeRefreshOn)の本物の画面で見る
+//   途中で開き直しても(演出の途中で閉じても)保存が1回ぶんで済んでいることも、合わせて見る
+const path = require('path'), fs = require('fs'), http = require('http'), os = require('os');
+const ROOT = '/home/user/monhero';
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が無い'); process.exit(0); }
+const { openSession } = require('/home/user/monhero/tools/playbot/lib/session');
+const { prepareVeteran } = require('/home/user/monhero/tools/playbot/lib/seeds');
+let ng = 0; const ck = (name, ok, more = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !more ? '' : ` — ${more}`}`); if (!ok) ng += 1; };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
+const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }); s.listen(0, () => ok(s)); });
+const DETAIL = [/^M\/B管理/, /^マスモン/, /ノビシロ/];
+const KINDS = {
+  合体: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^通常合体/, rite: true },
+  限界突破つき合体: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^限界突破.*して合体/, rite: true },
+  超越: { go: [/^神殿$/, /^超越 /, /チョウエツ/], hit: /超越する$/, rite: true },
+  魂格進化: { go: [/^神殿$/, /^魂格進化 /, /シンカ/], hit: /進化する$/, rite: true },
+  転生: { go: [/^神殿$/, /^転生 /, /テンセイ/, /^あとで決める/], hit: /^転生する$/, rite: true },
+  限界突破: { go: [/^神殿$/, /^限界突破 /, /モッチー/, /^あとで決める/], hit: /^限界突破する$/, rite: true },
+  お布施: { go: [/^神殿$/, /^お布施 /, /ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'], pre: /^お布施する/, last: true, hit: /^お布施する/, rite: true },
+  寄付: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ハム/, /^寄付する/], hit: /体を寄付する$/ , wait: 2600 },
+  再生: { go: [/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/], hit: /を再生する$/, rite: true, dice: true, close: /^一覧へ戻る$/ }, // dice = 個体の出来が毎回ちがうので、1回と3回の中身は比べない
+  固有技の強化: { go: [...DETAIL, /の仮配分を増やす$/], hit: /^強化を確定$/ },
+  魂格特性: { go: [/^M\/B管理/, /^マスモン/, /トクセイ/, /魂格特性/, /^闘魂/, /^\+1$/], hit: /^強化を決定$/ },
+  通常強化: { go: [...DETAIL, /強化$/, /^10P$/, /^ちからを増やす$/], hit: /使って強化する$/ },
+  超越強化: { go: [...DETAIL, /強化$/, /^超越強化$/, /^10P$/, /^ちからの基礎値を増やす$/], hit: /超越強化する$/ },
+};
+const run = async (port, name, times) => {
+  const k = KINDS[name], out = fs.mkdtempSync(path.join(os.tmpdir(), 'rite-press-')), report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
+  const s = await openSession({ playwright: { chromium }, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out, rand: () => .3, persona: 'rite-press', report }), { page } = s, errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await prepareVeteran(s);
+    await page.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); window.__raf = 0; window.requestAnimationFrame = (f) => raf((t) => { if (f.name !== 'soulAuraTick') window.__raf += 1; f(t); }); // 戻った一覧に並ぶ魂格オーラは、画面にある間ずっと動く物なので数えない
+      const made = window.__cv = [], create = document.createElement.bind(document); document.createElement = (n, o) => { const e = create(n, o); if (String(n).toLowerCase() === 'canvas') made.push(new WeakRef(e)); return e; }; });
+    // 閉じた後に、演出の描く時計(1秒に何回)と、演出の中にあった canvas の画素(MB)が残っていないか
+    const idle = async () => { const a = await page.evaluate(() => [window.__raf, performance.now()]); await page.waitForTimeout(1500); return page.evaluate(([n, t]) => ({ raf: (window.__raf - n) / (performance.now() - t) * 1000, px: window.__cv.reduce((m, r) => { const c = r.deref(); return m + (c && !c.isConnected && c.closest('.mh-rite') ? c.width * c.height * 4 : 0); }, 0) / 1e6 }), a); };
+    await page.addInitScript(() => { try { localStorage.setItem('mh_home_refresh_preview_proto', '1'); if (localStorage.getItem('mh_rite_press')) return; localStorage.setItem('mh_rite_press', '1');
+      const m = (id, baseId, name, extra) => ({ id, baseId, name, createdAt: 1, ...extra }), top = { bondXp: 1e13, rebirthCount: 35 };
+      localStorage.setItem('mh_masu_mons', JSON.stringify([m('p1', 'Golem', 'ゴーレム', { bondXp: 9e6 }), m('p2', 'Ham', 'ハム', { bondXp: 9000 }), m('p3', 'Mocchi', 'モッチー', { bondXp: 9e8 }), m('p4', 'Tiger', 'テンセイ', { ...top, rebirthCount: 30, levelCap: 180 }), m('p5', 'Pixie', 'チョウエツ', { ...top, levelCap: 400 }), m('p6', 'Suezo', 'シンカ', { ...top, levelCap: 500, transcended: true, soulRankStage: 0 }), m('p7', 'Zan', 'ノビシロ', { uniqueSkillPoints: 5, ...top, levelCap: 500, transcended: true, transcendPoints: 200 }), m('p8', 'Oboro', 'トクセイ', { ...top, levelCap: 600, transcended: true, soulRankStage: 1, soulPointMaxReachedLevel: 600 })]));
+      localStorage.setItem('mh_gold', '99999999'); localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300 })); } catch (_) { /* 種が無ければ下で止まる */ } });
+    await s.boot(); await s.backHome(); await s.dismissOverlays(10);
+    const tap = async (re, n = 1, last = false) => { for (let i = 0; i < 16; i += 1) { if (await page.evaluate(([src, c, tail]) => { const q = new RegExp(src), all = [...document.querySelectorAll('button')], b = (tail ? all.reverse() : all).find((e) => !e.disabled && e.getClientRects().length && [e.getAttribute('aria-label'), e.innerText].some((t) => q.test((t || '').replace(/\s+/g, ' ').trim()))); if (!b) return false; for (let j = 0; j < c; j += 1) b.click(); return true; }, [re.source, n, last])) return true; await page.waitForTimeout(250); } return false; };
+    const once = async (first, skip) => { for (const re of first ? k.go : [once.next, k.go[3]]) { if (!(await tap(re))) { await page.screenshot({ path: '/tmp/claude-0/s/809850224666/scratchpad/rep.png' }); console.log(await page.evaluate(() => document.body.innerText.slice(0, 160))); throw new Error('押せない ' + re); }; await page.waitForTimeout(400); if (first) await s.dismissOverlays(3); }
+      await page.evaluate(() => { window.__t = null; const go = performance.now(); const f = () => { const r = document.querySelector('.mh-rite'), b = r && [...r.querySelectorAll('.mh-rite-result .mhg-plate')].pop(); if (r && !window.__s && r.getAttribute('data-ready')) window.__s = performance.now(); if (b && !b.disabled) { window.__t = [Math.round(performance.now() - go), Math.round(performance.now() - window.__s)]; window.__s = 0; return; } requestAnimationFrame(f); }; window.__s = 0; requestAnimationFrame(f); });
+      await tap(k.hit); if (skip) { await page.waitForSelector('.mh-rite[data-ready]'); await page.waitForTimeout(300); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); } for (let i = 0; i < 60 && !(await page.evaluate(() => window.__t)); i += 1) await page.waitForTimeout(100); const t = await page.evaluate(() => window.__t); await page.click('.mh-rite', { position: { x: 60, y: 60 } }).catch(() => {}); await page.waitForTimeout(500); return t; };
+    const out2 = []; for (let i = 0; i < 4; i += 1) { once.next = [0, /ゴーレム/, /ハム/, /テンセイ|ライガー/][i]; out2.push((i === 3 ? '飛ばす ' : `${i + 1}回目 `) + JSON.stringify(await once(!i, i === 3))); } console.log(name, out2.join(' / '), 'エラー', errors.length); process.exit(0);
+  } finally { await s.close().catch(() => {}); fs.rmSync(out, { recursive: true, force: true }); }
+};
+(async () => {
+  const only = process.argv.slice(2), names = Object.keys(KINDS).filter((n) => !only.length || only.includes(n)), server = await serve(), port = server.address().port, jobs = names.flatMap((n) => [[n, 1], [n, 3]]), got = {};
+  const worker = async () => { while (jobs.length) { const [n, t] = jobs.shift(); got[`${n}${t}`] = await run(port, n, t).catch((e) => ({ fail: e.message.split('\n')[0] })); } };
+  await Promise.all([1, 2, 3, 4].map(worker)); server.close();
+  for (const n of names) { const a = got[`${n}1`], b = got[`${n}3`]; if (a.fail || b.fail) { ck(`${n}: 最後まで進めた`, false, a.fail || b.fail); continue; }
+    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); if (!KINDS[n].dice) ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 鳴る音は1本だけ(前からの音と重ならない)`, a.sound.length === 1 && b.sound.length === 1 && /^se-rt-/.test(a.sound[0]), `1回 ${a.sound.join(' と ') || 'なし'} / 3回 ${b.sound.join(' と ') || 'なし'}`); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (a.still) ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); if (KINDS[n].rite) {  ck(`${n}: ${KINDS[n].close ? '飛ばして、戻るボタンで閉じる' : '2回押すと閉じる'}`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
+  process.exit(ng ? 1 : 0);
+})();

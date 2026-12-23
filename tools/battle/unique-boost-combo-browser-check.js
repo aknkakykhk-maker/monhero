@@ -3,6 +3,8 @@
 //   マスモンのザン(固有技 Lv.8)で、強化なしと「連撃数+3本」の2回、クラシックの WAVE1 で固有技を1回撃ち、
 //   ① 予測「攻N」と実際の記録が合う ② 連撃数+3本では、元のダメージの10%の連撃が3本ぶん増える ことを見る。
 //   node tools/battle/unique-boost-combo-browser-check.js   (SHOT_DIR=<フォルダ> で予測の画面を撮る / DEBUG=1 で記録を出す)
+const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, turnOf, openBattleLog } = require('./lib/battle-page-read');
 const TOOLS_DIR = require('path').join(__dirname, '..');
 const http = require('http');
 const path = require('path');
@@ -37,6 +39,7 @@ const { quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..'
 const runOnce = async (browser, label, boosts) => {
   const errors = [];
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', deviceScaleFactor: SHOT ? 2 : 1 });
+  await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.addInitScript((boosts) => {
     // 乱数は 0.5〜1.0 に寄せる(固有技 Lv.8 の会心率50%以上なので、乱数の会心は出ない。予測と実際を比べられる)
@@ -67,7 +70,7 @@ const runOnce = async (browser, label, boosts) => {
   });
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 8; i += 1) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();
@@ -103,9 +106,9 @@ const runOnce = async (browser, label, boosts) => {
   }
   const reached = /WAVE 1\/10/.test(await text());
   const heroSlot = await page.evaluate(() => { const b = [...document.querySelectorAll('button[data-slot-index]')].find((x) => x.querySelector('img')); return b ? Number(b.getAttribute('data-slot-index')) : null; });
-  const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\//); return m ? Number(m[1]) : null; };
+  const turnNo = async () => turnOf(await text());
   const logText = async () => {
-    await page.locator('[data-battle-log-button]').first().dispatchEvent('click').catch(() => {});
+    await openBattleLog(page);
     await page.waitForTimeout(400);
     const t = await page.evaluate(() => document.body.innerText);
     for (let c = 0; c < 3 && /BATTLE LOG/.test(await text()); c += 1) { await page.getByRole('button', { name: /^閉じる$/ }).last().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(300); }

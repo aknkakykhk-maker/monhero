@@ -17,6 +17,7 @@
 //     ⑩ 仲良し度(chat)が +2、思い出メモと会話が新しいキーに残る。既存のキーは消えない
 //     ⑪ 送ったのは直近の会話だけで、呼び方・仲良し度が入っている
 //     ⑫ 個人情報らしい文字は中継役へ送られない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -70,6 +71,14 @@ const lastSystem = (p) => { const m = (p.messages || [])[p.messages.length - 1];
 const textOf = (m) => (typeof m.content === 'string' ? m.content : (m.content || []).filter(b => !/^<system-reminder>/.test(b.text || '')).map(b => b.text).join(''));
 
 const unit = async (core) => {
+  // 中継役を待つ通信には、どれも打ち切りがある(無いと「考え中…」のまま次を送れない)
+  { const dir = path.join(root, 'monster-hero', 'src', 'parts'); const bad = []; let n = 0;
+    for (const f of fs.readdirSync(dir)) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/fetch\(ASSISTANT_CHAT_URL,[^\n]*/g)) { n++; if (!/signal:/.test(m[0])) bad.push(f); }
+    check('中継役への通信には、どれも打ち切り(signal)がある', n >= 3 && !bad.length, `${n}か所 ${bad.join(',')}`);
+    const src = fs.readFileSync(path.join(dir, '56-assistant-chat.jsx'), 'utf8'); const i = src.indexOf('const assistantChatPost = '); const code = src.slice(i, src.indexOf('\n};', i) + 3);
+    const post = Function('fetch', 'ASSISTANT_CHAT_URL', 'SB_HEADERS', 'ASSISTANT_CHAT_TIMEOUT_MS', `${code}\nreturn assistantChatPost;`)((u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('abort')))), 'x', {}, 20);
+    let cut = false; try { await post({}); } catch { cut = true; }
+    check('返事が来なければ打ち切る', cut); }
   // ①②③
   {
     const client = fakeClient(() => okResponse({ reply: 'WAVEごとに報酬を選ぶのがコツだよ！', expression: 'excited', memo: MEMO({ likes: 'モッチー', topics: 'バトルのコツを知りたがっていた' }) }));
@@ -201,7 +210,7 @@ const unit = async (core) => {
     const kikiSys = core.buildSystem(DIGEST, 'kiki')[2].text;
     const momoSys = core.buildSystem(DIGEST, 'momosuke')[2].text;
     check('⑲ ドラの話し方は標準語のくだけた口調で、関西弁はほとんど使わない', /話し方[^\n]*標準語[^\n]*関西弁[^\n]*ほとんど使わない/.test(draSys));
-    check('⑲ ききの一人称は「私」で、ときどき「でつ」「まつ」に崩す', /一人称: 「私」/.test(kikiSys) && /でつ/.test(kikiSys) && /まつ/.test(kikiSys));
+    check('⑲ ききの一人称は「私」で、「です・ます」を必ず「でつ・まつ」にする', /一人称: 「私」/.test(kikiSys) && /でつ/.test(kikiSys) && /まつ/.test(kikiSys));
     check('⑲ みゅあ・ももすけの一人称(「あたし」「もも」)と話し方も書いてある', /一人称: 「あたし」/.test(muaSys) && /話し方/.test(muaSys) && /一人称: 「もも」/.test(momoSys) && /話し方/.test(momoSys));
     // ⑳ キャラのくせ(2026-10-15 社長「キャラごとの喋り方の特徴がちゃんと反映されてない気がする」)
     for (const id of ['mua', 'kiki', 'momosuke', 'dra']) {
@@ -414,11 +423,25 @@ const unit = async (core) => {
   check('⑬ 公開済みの印のヘルプ(HELL・マルチ・モンヒロビート)が材料に入っている', ['rhythm/rhythm-hell', 'rhythm/rhythm-multi', 'rhythm/rhythm-mode'].every(id => ids.has(id)));
   // まだ出ていない印(値が偽)のヘルプは材料に入らない。印の値はビルドの時点の RELEASE_FLAGS から読む
   {
-    const { loadReleaseFlags } = require(path.join(root, 'tools', 'build-assistant-chat-digest.js'));
+    const { loadReleaseFlags, buildDigest } = require(path.join(root, 'tools', 'build-assistant-chat-digest.js'));
     const flags = loadReleaseFlags();
     const helpSrc = fs.readFileSync(path.join(root, 'monster-hero', 'data', 'help.js'), 'utf8');
     const offTopics = [...helpSrc.matchAll(/id:\s*'([\w-]+)'[^\n]*releaseFlag:\s*'(\w+)'/g)].filter(m => flags[m[2]] !== true).map(m => m[1]);
     check('⑬ 印が偽のヘルプの項目は材料に入っていない', offTopics.every(id => !ids.has(id) && ![...ids].some(x => x.endsWith(`/${id}`))), offTopics.join(','));
+    // 印の元が部品(src/parts)の外にある物(SINGULARITY・見やすい視点 = 曲のファイルの共通部分、染色の新しい部位 = data/ally-monsters.js)も、公開したら材料へ入ること。
+    //   読めない印は「まだ」と読むので、公開しても助手が前の説明のまま答える(2026-12-23 公開の前に、染色25か所・SINGULARITY 3か所で見つかった)
+    const flagSrc = fs.readFileSync(path.join(root, 'monster-hero', 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8');
+    const flagBody = flagSrc.slice(flagSrc.indexOf('const RELEASE_FLAGS = {'), flagSrc.indexOf('};', flagSrc.indexOf('const RELEASE_FLAGS = {'))).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+    const flagNames = [...new Set([...flagBody.matchAll(/\b([A-Z][A-Z0-9_]*_(?:RELEASE|OPEN|ON))\b/g)].map(m => m[1]))];
+    const unread = flagNames.filter(name => !(name in loadReleaseFlags.constants()));
+    check(`⑬ 公開の印の元 ${flagNames.length} 個を、材料を作る道具が全部読める`, unread.length === 0, unread.length ? `${unread.join(",")} が読めない(tools/build-assistant-chat-digest.js の OUTSIDE_FLAGS へ、置いてあるファイルを足す)` : "");
+    // 公開した形(印を真に替えて読む)で作った材料に SINGULARITY の頁があり、カタカナで聞いても選ばれる
+    const opened = loadReleaseFlags(file => fs.readFileSync(file, 'utf8').replace(/^((?:const RHYTHM_SINGULARITY_RELEASE|var DYE_V2_OPEN)\s*=\s*)false/gm, '$1true'));
+    check('⑬ 部品の外の印(SINGULARITY・染色の新しい部位)も、真にすると真と読む', opened.rhythmSingularity === true && opened.dyeV2 === true, JSON.stringify({ rhythmSingularity: opened.rhythmSingularity, dyeV2: opened.dyeV2 }));
+    const after = buildDigest(opened);
+    const asked = ['SINGULARITYってなに？', 'シンギュラリティってどうやったら遊べるの?'].filter(q => !core.selectHelpTopics(after, q).some(t => t.id === 'rhythm/rhythm-singularity'));
+    check('⑬ SINGULARITY を公開した形では、その頁が材料に入り、聞くと選ばれる', asked.length === 0, asked.join(' 、 '));
+    check('⑬ 決まりの「モンヒロビートの難易度」に、SINGULARITY も入っている', /EASY〜MASTER・HELL・SINGULARITY/.test(fs.readFileSync(path.join(root, 'supabase', 'functions', 'assistant-chat', 'core.js'), 'utf8')));
     check('⑬ 公開した助手とおしゃべりのヘルプは材料に入っている', flags.assistantChat !== true || JSON.stringify(DIGEST).includes('助手とおしゃべりできます'));
   }
   const CASES = [
@@ -489,6 +512,7 @@ const browser = async (core) => {
   const sent = [];
   const dailySent = [];
   const peerSent = [];
+  const otherSent = []; // マスモンの名づけ・提案、フレンドの家の場面(おしゃべりとは別の依頼)
   let dailyFail = false;
   const client = fakeClient((params) => {
     const isDaily = !!(params.output_config && params.output_config.format && params.output_config.format.schema.properties.lines);
@@ -543,13 +567,16 @@ const browser = async (core) => {
       const body = JSON.parse(route.request().postData() || '{}');
       // 助手どうしの掛け合い(peer_talks)は HOME に入ると別に頼まれる。おしゃべりとは数えず、上限扱いで返す(ゲームは台本版で流れる)
       if (body.kind === 'peer_talks') { peerSent.push(body); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, kind: 'tired' }) }); return; }
-      if (body.kind === 'daily_lines') dailySent.push(body); else sent.push(body);
+      // マスモンの名づけ・提案、フレンドの家の場面も HOME が別に頼む(出る時刻は端末の速さで変わる)。おしゃべりとは分けて数え、中に個人情報が無いことは ⑫ で見る
+      if (body.kind === 'daily_lines') dailySent.push(body);
+      else if (['masmon_names', 'masmon_suggest', 'friend_scenes'].includes(body.kind)) otherSent.push(body);
+      else sent.push(body);
       const r = await core.handleRequest({ body, digest: DIGEST, client, take: c.take, refund: c.refund });
       await route.fulfill({ status: r.status, contentType: 'application/json', body: JSON.stringify(r.json) });
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     // ⑭ 公開(2026-10-14)のあとの最初の HOME で、お話「話せるようになった日」が1回流れる
     // 先に出る受け取り(ログインボーナスなど)を閉じてから待つ。お話はほかの会話・案内が終わってから流れる
@@ -590,7 +617,7 @@ const browser = async (core) => {
     await page.locator('[data-assistant-chat-input]').fill('電話は090-1234-5678');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.waitForTimeout(300);
-    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
+    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && !/090-?1234/.test(JSON.stringify([peerSent, dailySent, otherSent])) && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
     await page.locator('[data-assistant-chat-input]').fill('こんにちは！');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.getByText('テストちん、やっほー！ 今日もがんばろ♪').waitFor({ timeout: 10000 });

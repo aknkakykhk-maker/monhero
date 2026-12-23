@@ -139,12 +139,12 @@ const AluTabBar = ({ tab, onTab, tabs = ALU_TABS }) => (
 //   2段組(PC・横): 左に場面の絵、右に head → 中身
 //   scene に関数を渡すと、枠の大きさ { wide, w, h }(縦の h は使ってよい高さの上限=画面の4割)を受け取って絵を返す(家の絵の幅を高さから決める)
 //   sceneFill … 縦のとき、場面の絵を残りの高さいっぱいに伸ばす(下に空きを残さない・主役を大きく)。もらった物の札が下に出たときだけ、札のぶん絵が縮む(下のボタンを押せる所に残す・2026-12-05)。値は画面の高さに対するいちばん小さい割合(部屋は 0.46・2026-12-05 r1205-028)
-const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene, sceneH = 300, sceneFill = 0, children, overlay, ...rest }) => {
+const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene, sceneH = 300, sceneFill = 0, sceneMax = 0.3, children, overlay, ...rest }) => {
   const [ref, wide, frameH, frameW] = useAluWide();
   // もらった物の札は、下のタブのすぐ上に場所を取って置く(重ねるとボタンを覆う・56-assistant-life-finds.jsx)
   const findFrameId = typeof useAssistantLifeFindFrame === 'function' ? useAssistantLifeFindFrame() : 0; // eslint-disable-line react-hooks/rules-of-hooks
   const fit = typeof scene === 'function';
-  const sceneHeight = frameH ? Math.max(140, Math.min(sceneH, Math.round(frameH * 0.3))) : sceneH;
+  const sceneHeight = frameH ? Math.max(140, Math.min(sceneH, Math.round(frameH * sceneMax))) : sceneH;
   // 2段組の左の枠: 中身は 1:1.35 で幅 560px まで(ALU_CSS と同じ数)
   const avail = Math.max(0, frameW - 36), mainW = Math.min(560, avail / 2.35);
   const sceneNode = !scene ? null : !fit ? scene

@@ -8,6 +8,7 @@
 // 【確かめること】
 //   A 表の形: id が重ならない・状態と部が決まった物・完了には PR かメモ(確かめずに完了にしない)
 //   B 取り込み忘れ: 台帳の「追跡の始まり」からの行(と、さかのぼった分)が、全部表に入っている(無ければ todo sync)
+//   (B と C は合否に数えず「知らせ:」を出すだけ・2026-12-23)
 //   C 古い印: 表の「台帳」の印が、台帳の行にいまもある(台帳の行を直したら todo sync が付け替える)
 //   D 自動で出る: 完了でない頼みが newsession の依頼文・handoff のメモ・brief に出る
 //   F 聞く前に引く: node tools/ctx.js asked <語> が台帳の決めごとを出し、窓口の手引きに打ち方がある
@@ -43,10 +44,12 @@ check('A 表の形', bad.length === 0, bad.slice(0, 5).join(' / ') + (bad.length
 // B・C
 const led = R.ledgerRows();
 const miss = R.missing(j, led);
-check('B 台帳の行が表に入っている', miss.length === 0, `${miss.length} 件が未取り込み(node tools/ctx.js todo sync)。例: ${miss.slice(0, 2).map(l => l.date + ' ' + l.text.slice(0, 30)).join(' / ')}`);
+// B・C のずれは止めずに知らせる(2026-12-23 社長「知らせるだけ」)。表の形(A)は今までどおり止める
+const tell = (name, ok, detail) => { if (!ok) console.log(`知らせ: ${name} — ${detail}`); };
+tell('B 台帳の行が表に入っている', miss.length === 0, `${miss.length} 件が未取り込み(node tools/ctx.js todo sync)。例: ${miss.slice(0, 2).map(l => l.date + ' ' + l.text.slice(0, 30)).join(' / ')}`);
 const live = new Set(led.map(l => l.hash));
 const orphan = rows.filter(r => r['台帳'] && !live.has(r['台帳']));
-check('C 表の印が台帳にある', orphan.length === 0, `${orphan.length} 件(台帳の行が直された。node tools/ctx.js todo sync で付け替える): ${orphan.slice(0, 5).map(r => r.id).join(' ')}`);
+tell('C 表の印が台帳にある', orphan.length === 0, `${orphan.length} 件(台帳の行が直された。node tools/ctx.js todo sync で付け替える): ${orphan.slice(0, 5).map(r => r.id).join(' ')}`);
 
 // D(完了でない頼みがある部で確かめる。無ければ道具がつながっていることだけ見る)
 const open = R.openFor().filter(r => r['部'] !== 'hq');
@@ -98,4 +101,4 @@ check('E 窓口の手引きに todo がある', hq.includes('node tools/ctx.js t
 }
 
 if (failed) { console.log(`\nNG: 追跡表の見張りで ${failed} 件(docs/rules/REQUEST_TRACKING.md)`); process.exit(1); }
-console.log(`OK: 追跡表(全 ${rows.length} 件・完了でない物 ${R.openFor().length} 件)は台帳とそろっていて、依頼文・メモ・brief に出る`);
+console.log(`OK: 追跡表(全 ${rows.length} 件・完了でない物 ${R.openFor().length} 件)は${miss.length || orphan.length ? '台帳とのずれを知らせた(上の「知らせ:」)。' : '台帳とそろっていて、'}依頼文・メモ・brief に出る`);

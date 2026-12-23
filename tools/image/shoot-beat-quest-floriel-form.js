@@ -7,6 +7,7 @@
 //         plain … 染めていない子
 // 保存データは撮るブラウザの中だけ。Supabase へは送らない。戦いの計算は通さず、記録の1行だけ作る
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), http = require('http'), fs = require('fs'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -53,7 +54,7 @@ const INIT = ([from, before]) => {
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 });
     for (let i = 0; i < 8; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await page.waitForTimeout(300); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click() || document.querySelector('button[aria-label="モンヒロビート"]')?.click());

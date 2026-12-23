@@ -18,7 +18,8 @@ const EXPR = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'cryin
 const src = fs.readFileSync(DATA, 'utf8');
 const ctx = vm.createContext({});
 vm.runInContext(src.slice(src.indexOf('const ASSISTANT_LIFE_GIFTS = '), src.indexOf('// 好みで変わる量')), ctx);
-vm.runInContext(src.slice(src.indexOf('const ASSISTANT_LIFE_FURNITURE = '), src.indexOf('const ASSISTANT_LIFE_FURN_PLAYER')), ctx);
+{ const i = src.indexOf('const ASSISTANT_LIFE_FURNITURE = '); vm.runInContext(src.slice(i, src.indexOf('\n]);', i) + 4), ctx); } // 家具の一覧は仲良し度の表の前にある
+vm.runInContext(src.slice(src.indexOf('const ASSISTANT_LIFE_FURN_LIKES = '), src.indexOf('const ASSISTANT_LIFE_FURN_PLAYER')), ctx);
 vm.runInContext(src.slice(src.indexOf('const ASSISTANT_LIFE_SOLO_GIFTS = '), src.indexOf('// 1人に贈れる回数')), ctx);
 const GIFTS = vm.runInContext('ASSISTANT_LIFE_GIFTS', ctx), LIKES = vm.runInContext('ASSISTANT_LIFE_GIFT_LIKES', ctx);
 const SOLOS = vm.runInContext('ASSISTANT_LIFE_SOLO_GIFTS', ctx), SLIKES = vm.runInContext('ASSISTANT_LIFE_SOLO_LIKES', ctx);

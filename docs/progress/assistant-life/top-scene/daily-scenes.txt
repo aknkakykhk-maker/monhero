@@ -181,7 +181,7 @@ night-1 r1 mua excited あ、あれ流れ星かも！ …気のせいだった�
 night-1 r2 mua wink はーい、寝よ寝よ。おやすみ、また明日ね🌙
 night-1 open kiki happy 星がたくさんでつ。きれいでつね♪
 night-1 back kiki normal 静かで、心が落ち着きまつね
-night-1 r1 kiki excited あっ、いま光ったでつ！ 流れ星でつか？
+night-1 r1 kiki excited あっ、いま光りました！ 流れ星でつか？
 night-1 r2 kiki normal はい、そろそろ寝まつ。おやすみなさいでつ
 night-1 open momosuke happy 星がいっぱい！！ ステージのライトみたい♡
 night-1 back momosuke normal 夜空っていい雰囲気だよね…！！
@@ -217,8 +217,8 @@ rare cat noon ねこが遊びに来た
 
 shootingstar open mua surprise あっ流れ星！ まぢ見えたぢゃん！
 shootingstar back mua excited 見た見た！ 願いごと間に合わなかったー
-shootingstar open kiki surprise あっ、流れ星でつ！ 見えましたでつ♪
-shootingstar back kiki happy 見えましたでつ。願いごとは間に合わなかったでつ
+shootingstar open kiki surprise あっ、流れ星でつ！ 見えました♪
+shootingstar back kiki happy 見えました。願いごとは間に合わなかったでつ
 shootingstar open momosuke excited 流れ星だ！！ お願いごと、お願いごと！！
 shootingstar back momosuke happy 見た！！ キラッて光ったよ♡
 shootingstar open dra surprise おっ、流れ星だな。おで、初めて見たかもな

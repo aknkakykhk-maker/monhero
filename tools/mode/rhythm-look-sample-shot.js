@@ -9,6 +9,7 @@
 //   既定は Monster Hero の HARD の 0:44.8(ホールドとフリックが判定ラインの手前にそろう瞬間)。
 // 撮ったら、HUD(上の150px)を外して幅240の JPEG(quality 80・mozjpeg)に縮める。1枚8〜13KB。
 // ★撮り直したら 13-bgm-and-rhythm-settings.jsx の RHYTHM_LOOK_PRESETS の image を新しい名前へ直し、node tools/build.js を通す
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path'),http=require('http'),fs=require('fs');const ROOT='/home/user/monhero';const PORT=9198;
 const OUT=process.env.OUT||path.join(ROOT,'monster-hero/images/rhythm-look'),VER=process.env.VER||'v2',SONG=process.env.SONG||'Monster Hero';
 const os=require('os'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'mh-look-'));
@@ -39,7 +40,7 @@ fs.mkdirSync(OUT,{recursive:true});
   const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
   await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:60000});
-  await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+  await passTitle(page, {timeout:30000});
   await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:40000});
   for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());await page.waitForSelector('[data-rhythm-demo-start]',{timeout:30000});

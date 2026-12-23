@@ -110,6 +110,22 @@ function MasuTranscendEnhanceScreen({
         const applied = await commitTranscendExchange(masu, exchangeWant);
         if (applied) { setTranscendExchangeOpen(false); setTranscendExchangeWant(1); }
       };
+      // 新しい見た目(印 homeRefreshOn): 通常強化と同じ部品 RefreshEnhanceBody に、超越の値を渡すだけ。窓(変換・実・リセット)は下の物をそのまま使う
+      const refreshBody = () => {
+        const last = DIST_APTITUDE_GRADES.length-1;
+        const aptRows = RANGE_LABELS.map((label,idx)=>{ const before=transcendGrade(idx), at=DIST_APTITUDE_GRADES.indexOf(before), added=plan.apt[idx], to=Math.min(last,at+added);
+          return { id:`apt${idx}`, inputId:'transcend-apt', label:`${label}距離`, name:`${label}の基礎適性`, before, after:transcendGrade(idx,added), added, canAdd:planLeft>0&&!aptAtMax(idx), locked:points<=0, pips:DIST_APTITUDE_GRADES.map((_,i)=>i<=at?'on':i<=to?'add':''), onUp:()=>addApt(idx,1), onDown:()=>addApt(idx,-1), onExact:(v)=>setTranscendPlanExact('apt',idx,v) }; });
+        const statRows = Object.entries(STAT_POINT_KEYS).map(([key,label])=>{ const added=plan.stat[key]||0, before=actualStatOf(key);
+          return { id:key, inputId:'transcend-stat', label, name:`${label}の基礎値`, before:before.toLocaleString(), after:(before+added*(STAT_POINT_GAIN[key]||1)).toLocaleString(), added, canAdd:planLeft>0, locked:points<=0, onUp:()=>addStat(key,1), onDown:()=>addStat(key,-1), onExact:(v)=>setTranscendPlanExact('stat',key,v) }; });
+        const raised = Object.entries(STAT_POINT_KEYS).map(([key,label])=>[label,normalized.transcendStatPoints[key]||0]).filter(([,v])=>v>0).map(([k,v])=>`${k}+${v}`).join(' ');
+        const tools = [{ key:'exchange', 'data-transcend-exchange-open':true, text:'プシュケーを変換', sub:`所持 ${psycheHave.toLocaleString()}`, onClick:openExchange },
+          ...(hasTranscendFruit?[{ key:'fruit', 'data-transcend-fruit-open':true, text:'実を使う', sub:`種族${speciesFruitHave}・虹${rainbowFruitHave}`, onClick:openFruit }]:[]),
+          { key:'reset', 'data-transcend-reset-open':true, text:'振り直す', sub:`書 ${resetScrollHave}`, disabled:spentPoints<=0||resetScrollHave<=0, onClick:openReset }];
+        return <RefreshEnhanceBody key={masu.id} masu={masu} base={base} points={points} planLeft={planLeft} planUsed={planUsed} apt={aptRows} stats={statRows} unit={transcendBulkUnit} onUnit={setTranscendBulkUnit} unitProps={(u)=>({'data-transcend-unit':u})}
+          power={currentPower} nextPower={previewPower} pointLabel="超越P" tone={0} pointProps={{'data-transcend-points':true}} tools={tools} scene={normalized.transcended?'transcendence':'masuEnhance'}
+          notes={[<React.Fragment key="b"><span>超越で上げた基礎値</span><b>{raised||'まだ無し'}</b></React.Fragment>, <span key="k">基礎値なので、絆ポイントリセット・転生・限界突破をしても残ります</span>, !normalized.transcended&&<span key="n" data-transcend-not-yet>神殿で超越する前でも使えます。上げた分は、超越したあともそのままです</span>]}
+          emptyNote="虹のプシュケーを変換すると、超越Pが増えます" commitText={`${planUsed.toLocaleString()}Pで超越強化する`} commitProps={{'data-transcend-commit':true}} onApply={()=>commitTranscendPlan(masu, plan)} onClear={()=>setTranscendPlan(null)}/>;
+      };
       return (
         <div data-mh-screen style={{position:"absolute",inset:0,backgroundColor:"#020617",zIndex:30000}} className={`absolute inset-0 overflow-hidden ${SCREEN_SHELL_CLASS}`} data-transcend-enhance={masu.id}>
           <ScreenHead title="超越強化" accent="text-sky-300" note={masu.name} onBack={onBack} backLabel="通常強化へ戻る"
@@ -118,6 +134,7 @@ function MasuTranscendEnhanceScreen({
               <TranscendenceBadge transcended={normalized.transcended} soulRankStage={normalized.soulRankStage} small/>
             </span>}/>
           <EnhanceModeTabs current="transcend" onNormal={onBack} onAuto={onOpenAutoEnhance} autoOn={normalizeMasuAutoEnhance(masu.autoEnhance).enabled}/>
+          {homeRefreshOn()?refreshBody():<>
           {/* 超越の話をするセリフは、正式に超越した個体のときだけにする */}
           <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene={normalized.transcended?'transcendence':'masuEnhance'} compact/></div>
           <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3`}>
@@ -196,6 +213,7 @@ function MasuTranscendEnhanceScreen({
             <button type="button" onClick={()=>setTranscendPlan(null)} disabled={planUsed<=0} className="mh-button mh-button-secondary min-h-[52px] rounded-xl bg-slate-800 text-slate-200 font-black text-[12px] disabled:opacity-30 active:scale-95">キャンセル</button>
             <button type="button" data-transcend-commit disabled={planUsed<=0} onClick={()=>commitTranscendPlan(masu, plan)} className="mh-button mh-button-primary min-h-[52px] rounded-xl bg-sky-500 text-slate-950 font-black text-[13px] disabled:opacity-30 active:scale-95">この配分で確定（{planUsed}P）</button>
           </div>
+          </>}
           {/* 超越ポイントのリセット。何が何点戻るのかを出してから確定させる */}
           {transcendResetOpen&&(
             <div data-transcend-reset-sheet role="dialog" aria-modal="true" aria-label="超越ポイントをリセット" className="absolute inset-0 flex items-end justify-center" style={{zIndex:30500,backgroundColor:'rgba(2,6,23,0.86)'}} onClick={()=>setTranscendResetOpen(false)}>

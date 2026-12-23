@@ -19,7 +19,8 @@ const playerRankInfo = (xp) => {
 // ---- ビートランク ----
 const BEAT_RANK_KEY = 'mh_rhythm_rank_v1';
 // 1曲の経験値(2026-10-29 社長。HELL は「劇的に上げる」で 60)。最後まで遊んだときの値
-const BEAT_RANK_XP = Object.freeze({ EASY: 6, NORMAL: 8, HARD: 10, EXPERT: 14, MASTER: 18, HELL: 60 });
+// SINGULARITY は HELL より少し多く(2026-12-22 社長の決定)
+const BEAT_RANK_XP = Object.freeze({ EASY: 6, NORMAL: 8, HARD: 10, EXPERT: 14, MASTER: 18, HELL: 60, SINGULARITY: 75 });
 // 途中でライフが尽きた(失敗)ときは1割(端数は四捨五入・最低1。2026-10-31 社長「失敗でも入りすぎてる」で3分の1から下げた)。
 // フルコンボ +4、全部 MARVELOUS は +8(フルコンボの +4 と重ねない)。
 // みんなで対戦は1曲ぶん(上乗せ込み)を1.5倍(端数は四捨五入)。その日はじめての1曲は、そのあとに +30(成功したときだけ。失敗は数えず、その日の +30 も残す)
@@ -87,7 +88,7 @@ const beatRankPlayXp = ({ difficultyId, cleared = true, fullCombo = false, allMa
   parts.push({ label: `${difficultyId}${len ? `・${len}` : ''}${cleared ? '' : '(ライフが尽きた)'}`, xp });
   if (cleared && allMarvelous) { xp += BEAT_RANK_BONUS.allMarvelous; parts.push({ label: '全部 MARVELOUS', xp: BEAT_RANK_BONUS.allMarvelous }); }
   else if (cleared && fullCombo) { xp += BEAT_RANK_BONUS.fullCombo; parts.push({ label: 'フルコンボ', xp: BEAT_RANK_BONUS.fullCombo }); }
-  if (multi) { const scaled = Math.round(xp * BEAT_RANK_BONUS.multiScale); parts.push({ label: 'みんなで対戦 ×1.5', xp: scaled - xp }); xp = scaled; }
+  if (multi) { const scaled = Math.round(xp * BEAT_RANK_BONUS.multiScale); parts.push({ label: 'みんなで遊ぶ ×1.5', xp: scaled - xp }); xp = scaled; }
   return { xp, parts };
 };
 

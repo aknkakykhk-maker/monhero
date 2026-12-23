@@ -7,6 +7,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //   ・続けて素早く押したとき(2回同時に呼ぶ) ・ほかの入口で数が変わったあとに、前の画面が持っていた処理が走ったとき
 // を混ぜ、画面の数・保存の数・開き直したあとの数の3つを比べる。
 // 配る JS に1行だけ足し(配信の途中で差し込む。ファイルは変えない)、画面の中の処理を名前で呼べるようにしている。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const path = require('path');
 const { chromium } = require('playwright');
 const { eventStorySeed } = require('../boot/quiet-boot-seed');
@@ -44,8 +45,8 @@ const SEED = { gold: 50000000, xp: 5000, items: { rainbow_psyche: 200000, hero_p
   const boot = async () => {
     await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') && window.__APP('gameState') === 'HOME', null, { timeout: 40000 });
     await page.waitForTimeout(1500);
   };
@@ -91,7 +92,7 @@ const SEED = { gold: 50000000, xp: 5000, items: { rainbow_psyche: 200000, hero_p
     await flow('カード1戦・1曲ぶんの周回: 前の画面の処理が、ギフトの分のあとに走る', `${LOOP}const late=g('awardRhythmPlayRunLoops');await g('cardCupMainItems')([{item:'diamond',amount:5000}]);await wait(200);const a=await loops(late);const b=await loops(late);const it={};if(a.psyche)it.rainbow_psyche=a.psyche+b.psyche;if(a.shard)it.hero_proof_shard=a.shard+b.shard;return {gold:5000+a.gold+b.gold,xp:a.xp+b.xp,items:it};`);
     await flow('プロの結果: ランの分とクイックの分が両方入る', `g('setGameState')('HOME');g('setRunMode')('pro');g('setWave')(6);g('setQuickClearCounts')(Object.fromEntries(Object.keys(DIFFICULTY_SETTINGS).map(k=>[k,9])));g('setAutoSettings')({...g('autoSettings'),quickRun:{heroRosterEntry:'masu:a',distance:0,difficulty:'Normal',autoStart:false}});g('setDifficulty')('Hard');await wait(400);g('rewardsAwardedRef').current=false;const f=g('awardRunRewards');await g('cardCupMainItems')([{item:'diamond',amount:900}]);await wait(200);await f(5);await wait(400);const s=g('finalRewardSummary'),q=s.proQuickAward;window.__pro=!!q;const it={};if(q&&q.psyche)it.rainbow_psyche=q.psyche;if(q&&q.shard)it.hero_proof_shard=q.shard;return {gold:900+(s.goldAfter-s.goldBefore)+(q?q.gold:0),xp:s.breederXpGain+(q?q.xp:0),items:it};`);
     check('プロの結果に、クイックの分が実際に付いた', await page.evaluate(() => window.__pro));
-    await flow('スキップチケット2枚(続けて2回押す)', `g('setRunMode')('quick');g('setBattleMode')('quick');g('setQuickRewardPolicy')&&0;const id='skip_ticket_jo';const d=Object.keys(SKIP_TICKETS).find(k=>SKIP_TICKETS[k]===id);g('setSkipFlow')({difficulty:d,itemId:id,hero:ALL_PLAYER_MONSTERS.Mocchi,allies:[],count:2});await wait(300);const f=g('executeBattleSkip');await Promise.all([f(),f()]);await wait(300);const x=DIFFICULTY_SETTINGS[d];return {gold:goldForWavesCleared(10,x.gold||1)*2,xp:xpForWavesCleared(10,x.score||1)*2,items:{[id]:-2}};`);
+    await flow('スキップチケット2枚(続けて2回押す)', `g('setRunMode')('quick');g('setBattleMode')('quick');g('setQuickRewardPolicy')&&0;const id='skip_ticket_jo';const d=Object.keys(SKIP_TICKETS).find(k=>SKIP_TICKETS[k]===id);g('setSkipFlow')({difficulty:d,itemId:id,hero:ALL_PLAYER_MONSTERS.Mocchi,allies:[],count:2});await wait(300);const f=g('executeBattleSkip');await Promise.all([f(),f()]);await wait(300);const x=quickClearRewards(d,xmasBattleBonusRateAt(Date.now()));return {gold:x.gold*2,xp:x.breederXp*2,items:{[id]:-2}};`);
 
     const last = await wallet();
     check('最後に、画面の数と保存の数が同じ', same(last), `ダイヤ ${last.saved.gold.toLocaleString()}`);

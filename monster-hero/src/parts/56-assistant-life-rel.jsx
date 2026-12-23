@@ -383,6 +383,7 @@ function AssistantLifeRelRoomLayer({ state, h }) {
   if (!state) return null;
   return (<>
     {state.door && <div className="mhl-rel-shut" data-assistant-life-rel-door style={{ height: Math.max(30, Math.min(64, h - 13 - 26)) }}/>}
+    {state.mend && state.in && <RfLifeMendSe k={`${assistantLifeDayKey()}:${[...new Set([...state.in, state.mend])].sort().join('+')}`}/>}
     {state.mend && state.in && <span className="mhl-rel-mend" data-assistant-life-rel-mend aria-hidden="true">{[[18, 30, 0], [46, 18, .2], [70, 34, .4], [30, 60, .6], [62, 58, .3]].map(([x, y, d], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }}>✦</i>)}</span>}
   </>);
 }

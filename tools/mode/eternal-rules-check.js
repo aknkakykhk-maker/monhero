@@ -58,7 +58,7 @@ check('シールドが先に削れて残りがライフへ通る',(()=>{const s=
 check('シールドの無い敵はこれまでどおり',(()=>{const x=afterHit({hp:100},150);return x.hp===0&&x.shell===undefined;})()&&afterHit(null,5)===null);
 check('1ターンのヒットへシールドが受けたぶんを書き込む',(()=>{const hits=[{dmg:200},{dmg:200},{dmg:200}];const t=mark(hits,300);return t===300&&hits[0].shellAbsorbed===200&&hits[1].shellAbsorbed===100&&hits[2].shellAbsorbed===0;})()
   &&mark([{dmg:50}],undefined)===0);
-check('本体: WAVEのはじめにシールドをまとい、ヒットはシールドから削る',source.includes('extremeEnemyShellAmount(newEnemy.maxHp,specialRuleDifficulty,w)')
+check('本体: WAVEのはじめにシールドをまとい、ヒットはシールドから削る',source.includes('applyExtremeEnemyShield(newEnemy,specialRuleDifficulty,w)')&&source.includes('extremeEnemyShellAmount(enemy.maxHp,difficultyId,waveNumber)')
   &&!source.includes('hp:Math.max(0,prev.hp-h.dmg)')&&!source.includes('hp:Math.max(0,prev.hp-hit.dmg)')&&!source.includes('hp: Math.max(0, prev.hp - h.dmg)'));
 check('本体: シールドが受けたぶんは距離強化に入れない',source.includes('turnDistDmg[si]+=h.dmg-(h.shellAbsorbed||0)')&&source.includes('attackDistDamage[si]+=h.dmg-(h.shellAbsorbed||0)')
   &&source.includes('(enemy?.hp??0)-(totalDmg-shellAbsorbedTotal)'));

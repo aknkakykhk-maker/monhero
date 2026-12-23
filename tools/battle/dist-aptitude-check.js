@@ -78,7 +78,7 @@ for (const [label, code] of [['ソース', source], ['配信用JS', compiled]]) 
   // ★新モード(tactics)だけ「その子の適性」が入り、既存モードは今までどおり
   //   編成全員ぶんの合算(distAptPct)が入る
   check(`${label}: ダメージ計算は距離枠の合計補正を使う`,
-    flat.includes('distBonusMult=1.0+(distDmgBonus[slotIdx]||0)+(aptForSlot[slotIdx]||0)')
+    flat.includes('distBonusMult=distBonusMultOf(distDmgBonus[slotIdx],aptForSlot[slotIdx])')
       && flat.includes(':distAptPct;'));
   check(`${label}: 既存モードの適性は編成全員ぶんの合算のまま`,
     flat.includes('aptOverride||(isTacticsMode(runMode)?tacticsSlotApt(dist):distAptPct)'));

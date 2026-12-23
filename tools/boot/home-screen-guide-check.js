@@ -11,6 +11,7 @@
 //   ⑤ ヘルプ(homescreen)に同じ手順・設定から開ける
 //   ⑥ 2026-11-12 社長の選択: X・LINE などのアプリ内ブラウザには「ブラウザ(Safari)で開く」案内(手順の絵つき)。バックアップを先に・回数の決まりは同じ。
 //      手順の「戻す」の頭は「遊び始める前に、タイトルの設定から」(案内とヘルプ)。絵は配信用に縮めたもの・よその会社のアイコンは消してある
+const { passTitle } = require('./pass-boot');
 const fs=require('fs'),path=require('path'),vm=require('vm'),http=require('http');
 const ROOT=path.resolve(__dirname,'../..'),PORT=8976;
 let failed=0;
@@ -106,7 +107,7 @@ const seed=(guide)=>{ if (sessionStorage.getItem('s')) return; sessionStorage.se
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>document.querySelector('.mh-home-assistant,.mh-home-assistant-fold'),{timeout:40000});
       for(let i=0;i<14;i++){const did=await page.evaluate(()=>{const l=[...document.querySelectorAll('button')].filter(b=>!b.closest('[data-home-screen-guide]')&&/^(確認|閉じる|OK|受け取る|次へ|(?:分|わ)かった|はい|スキップ|あとで読む)$/.test((b.innerText||'').trim()));if(!l.length)return false;l[0].click();return true;});if(!did)break;await page.waitForTimeout(300);}
       return {ctx,page};
@@ -118,14 +119,15 @@ const seed=(guide)=>{ if (sessionStorage.getItem('s')) return; sessionStorage.se
       const st=await page.evaluate(()=>JSON.parse(localStorage.getItem('mh_home_screen_guide_v1')||'{}'));
       ok('実物: 出したときに回数と時刻を覚える',st.autoCount===1&&st.lastShownAt>0,JSON.stringify(st));
       await page.click('[data-home-screen-guide-backup]');
-      const backup=await page.waitForFunction(()=>[...document.querySelectorAll('h3')].some(h=>/データ引き継ぎ|データのバックアップ/.test(h.textContent||'')),{timeout:8000}).then(()=>true).catch(()=>false);
+      const backup=await page.waitForFunction(()=>[...document.querySelectorAll('h2,h3')].some(h=>/データ引き継ぎ|データのバックアップ/.test(h.textContent||'')),{timeout:8000}).then(()=>true).catch(()=>false);
       ok('実物: 「データ引き継ぎを開く」でデータ引き継ぎの窓が開く',backup);
       await page.keyboard.press('Escape').catch(()=>{});
       // データ引き継ぎの窓の閉じるは絵(×)だけで字が無い。名前(aria-label)で押し、窓が消えるまで待つ(Escape だけだと、たまに窓が残って次が押せなかった)
       await page.locator('.mh-title-dialog .mh-dialog-head button[aria-label="閉じる"]').first().click({timeout:3000}).catch(()=>{});
+      // 新しい見た目では、見出しが h2・閉じるのは左上の「戻る」(2026-12-23)
       // いまのデータ引き継ぎの窓は、右上の×ではなく下の「閉じる」で閉じる(2026-12-09 夜の全検査)。見出しのある窓の中の「閉じる」を押す
-      await page.evaluate(()=>{const h=[...document.querySelectorAll('h3')].find(x=>/データ引き継ぎ|データのバックアップ/.test(x.textContent||''));let box=h;while(box&&box!==document.body&&![...box.querySelectorAll('button')].some(b=>(b.textContent||'').trim()==='閉じる'||b.getAttribute('aria-label')==='閉じる'))box=box.parentElement;const b=box&&box!==document.body&&[...box.querySelectorAll('button')].find(b=>(b.textContent||'').trim()==='閉じる'||b.getAttribute('aria-label')==='閉じる');if(b)b.click();});
-      await page.waitForFunction(()=>![...document.querySelectorAll('h3')].some(h=>/データ引き継ぎ|データのバックアップ/.test(h.textContent||'')),{timeout:8000}).catch(()=>{});
+      await page.evaluate(()=>{const h=[...document.querySelectorAll('h2,h3')].find(x=>/データ引き継ぎ|データのバックアップ/.test(x.textContent||''));let box=h;while(box&&box!==document.body&&![...box.querySelectorAll('button')].some(b=>/^(閉じる|戻る)$/.test((b.textContent||'').trim())||/^(閉じる|戻る)$/.test(b.getAttribute('aria-label')||'')))box=box.parentElement;const b=box&&box!==document.body&&[...box.querySelectorAll('button')].find(b=>/^(閉じる|戻る)$/.test((b.textContent||'').trim())||/^(閉じる|戻る)$/.test(b.getAttribute('aria-label')||''));if(b)b.click();});
+      await page.waitForFunction(()=>![...document.querySelectorAll('h2,h3')].some(h=>/データ引き継ぎ|データのバックアップ/.test(h.textContent||'')),{timeout:8000}).catch(()=>{});
       await page.waitForTimeout(400);
       await page.click('[data-home-screen-guide-never]');
       const st2=await page.evaluate(()=>JSON.parse(localStorage.getItem('mh_home_screen_guide_v1')||'{}'));

@@ -1,7 +1,9 @@
 // 助手ライフ「👀 ◯◯の修行」(練習試合の観戦。56-assistant-life-masmon-cheer.jsx)を、本物の画面で確かめる。2026-11-14 社長「ここも文字とか見直して。修行の演出がいまいちわからない」
+// 新しい見た目(homeRefreshOn)では、場(MsaStage)を画面いっぱいに置き、名札は「自分 対 相手」の1行(顔の絵は無い。2体は場に大きく出る)。印の切・入のどちらでも、その形に合わせて見る
 //   node tools/assistant/assistant-masmon-cheer-view-check.js [--shots]   止め絵: docs/progress/masmon-battle/cheer-view/
 // 見るもの: 上が相手・下が自分(名前と顔)・「奥」「手前」の字が無い・名前が切れない・「今日の修行」・場が大きい(モンサクの試合と同じ MsaStage)・ねらいが最初に出る・結果が最後に出る
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -40,8 +42,8 @@ const seed = () => {
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await pointerDown({ text: 'TAP TO START' });
       await page.waitForTimeout(2500);
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-      await pointerDown({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 });
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 8; i++) { const closed = await clickText('受け取|閉じる|あとで|スキップ'); await page.waitForTimeout(700); if (!closed && !(await page.evaluate(() => !!document.querySelector('[role="dialog"]')))) break; }
       const prepared = await page.evaluate(async () => {
@@ -72,14 +74,24 @@ const seed = () => {
       const m = await page.evaluate(() => {
         const r = document.querySelector('.amgc-root'); const t = r ? r.innerText : '';
         const side = (k) => { const e = document.querySelector(`[data-amgc-side="${k}"]`); return e ? { text: e.innerText.replace(/\s+/g, ' '), face: !!e.querySelector('img'), cut: [...e.querySelectorAll('b')].some(b => b.scrollWidth > b.clientWidth + 1) } : null; };
-        const sb = document.querySelector('[data-msa-stagebox]');
-        return { match: !!document.querySelector('[data-amgc-match]'), solo: !!document.querySelector('[data-amgc-solo]'), foe: side('foe'), me: side('me'), aim: (document.querySelector('[data-amgc-aim]') || {}).innerText || '', stageH: sb ? Math.round(sb.getBoundingClientRect().height) : 0,
-          okuTemae: /奥|手前/.test(t), kyou: /きょうの/.test(t), hasStage: !!document.querySelector('[data-msa-stagebox] .msa-stage'), over: r ? r.scrollWidth > r.clientWidth + 1 : false };
+        const rf = typeof homeRefreshOn === 'function' && homeRefreshOn();
+        const sb = document.querySelector(rf ? '.rfl-match .msa-stage' : '[data-msa-stagebox]');
+        // 新しい見た目: 名札が場の中にあり、自分が左・相手が右。2体の絵が、読めていて・場の中に見える大きさで出ている
+        const box = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top, b: q.bottom, w: q.width, h: q.height }; };
+        const tag = (k) => { const e = document.querySelector(`.rfl-match .vs [data-amgc-side="${k}"]`); return e ? { ...box(e), full: e.scrollWidth <= e.clientWidth + 1 } : null; };
+        const S = rf && sb ? box(sb) : null, tA = tag('me'), tB = tag('foe');
+        const figs = S ? [...sb.querySelectorAll('[data-msa-fighter]')].map((f) => { const i = f.querySelector('img'); if (!i) return false; const q = box(i); return i.complete && i.naturalWidth > 0 && q.w >= 40 && q.h >= 40 && q.l >= S.l - 2 && q.r <= S.r + 2 && q.t >= S.t - 2 && q.b <= S.b + 2; }) : [];
+        const inWin = (q) => !!q && q.w > 0 && q.l >= -1 && q.r <= innerWidth + 1 && q.t >= 0 && q.b <= innerHeight;
+        return { rf, tags: inWin(tA) && inWin(tB) && tA.r <= tB.l + 1, tagFull: !!tA && !!tB && tA.full && tB.full, figs, match: !!document.querySelector('[data-amgc-match]'), solo: !!document.querySelector('[data-amgc-solo]'), foe: side('foe'), me: side('me'), aim: (document.querySelector('[data-amgc-aim]') || {}).innerText || '', stageH: sb ? Math.round(sb.getBoundingClientRect().height) : 0,
+          okuTemae: /奥|手前/.test(t), kyou: /きょうの/.test(t), hasStage: rf ? !!sb : !!document.querySelector('[data-msa-stagebox] .msa-stage'), over: r ? r.scrollWidth > r.clientWidth + 1 : false };
       });
       if (m.solo) check(`(幅${width}) ひとりで稽古の場面が出る(相手がいない形)`, true);
       else {
-        check(`(幅${width}) 上が相手・下が自分の名前と顔`, !!m.foe && !!m.me && /練習相手/.test(m.foe.text) && /修行中/.test(m.me.text) && m.foe.face && m.me.face && m.foe.text !== m.me.text, JSON.stringify({ foe: m.foe, me: m.me }));
-        check(`(幅${width}) 名前が切れない`, !!m.foe && !m.foe.cut && !m.me.cut);
+        if (m.rf) {
+          check(`(幅${width}) 新しい見た目: 左が自分・右が相手の名札`, !!m.foe && !!m.me && m.tags && m.foe.text.length > 1 && m.me.text.length > 1 && m.foe.text !== m.me.text, JSON.stringify({ foe: m.foe, me: m.me }));
+          check(`(幅${width}) 新しい見た目: 2体の絵が場の中に出ている`, m.figs.length === 2 && m.figs.every(Boolean), JSON.stringify(m.figs));
+        } else check(`(幅${width}) 上が相手・下が自分の名前と顔`, !!m.foe && !!m.me && /練習相手/.test(m.foe.text) && /修行中/.test(m.me.text) && m.foe.face && m.me.face && m.foe.text !== m.me.text, JSON.stringify({ foe: m.foe, me: m.me }));
+        check(`(幅${width}) 名前が切れない`, m.rf ? m.tagFull : !!m.foe && !m.foe.cut && !m.me.cut);
         check(`(幅${width}) 「奥」「手前」の字が無い・「きょうの」ではなく「今日」`, !m.okuTemae && !m.kyou, JSON.stringify({ oku: m.okuTemae, kyou: m.kyou }));
         check(`(幅${width}) 場がモンサクの試合と同じ部品で、高さがある`, m.hasStage && m.stageH >= (width < 360 ? 220 : 300), `${m.stageH}px`);
         check(`(幅${width}) 最初に「狙い」が出る`, /狙い/.test(m.aim) && /練習試合/.test(m.aim), m.aim);
@@ -98,12 +110,13 @@ const seed = () => {
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `cheer-end-${width}.png`) });
       // 操作の段(⏸・×2・見せ場だけ・結果へ)が、ほかの札・実況の帯に重ならない(幅320でも)。結果欄の見出しは言葉の途中で折れない
       const ov = await page.evaluate(() => {
-        const ctl = document.querySelector('.amgc-root .msa-tools') || document.querySelector('.amgc-root .ambw-ctl'); if (!ctl) return null; const C = ctl.getBoundingClientRect();
+        const ctl = document.querySelector('.amgc-root .msa-tools') || document.querySelector('.amgc-root .ambw-ctl') || document.querySelector('.amgc-root .ctl'); if (!ctl) return null; const C = ctl.getBoundingClientRect();
         const others = [...document.querySelectorAll('.amgc-root [data-amgc-side], .amgc-root [data-msa-say]')].map((e) => e.getBoundingClientRect());
         const hit = others.filter((r) => r.height > 0 && !(r.bottom <= C.top + 1 || r.top >= C.bottom - 1)).length;
         const bs = [...ctl.querySelectorAll('button')].map((b) => b.getBoundingClientRect()); const bov = bs.some((a, i) => bs.some((b, j) => j > i && !(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1)));
         return { hit, bov };
       });
+      if (m.rf && !ov) check(`(幅${width}) 操作の段が出ている`, false);
       if (ov) check(`(幅${width}) 操作の段が札・実況の帯・ボタンどうしで重ならない`, ov.hit === 0 && !ov.bov, JSON.stringify(ov));
       // 倒れた子・勝った子が、場の左右の端から切れない(2026-11-14 社長)
       const clip = await page.evaluate(() => { const st = document.querySelector('[data-msa-stage]'); if (!st) return null; const R = st.getBoundingClientRect(); return [...st.querySelectorAll('[data-msa-fighter] img')].map((i) => { const r = i.getBoundingClientRect(); return { l: Math.round(r.left - R.left), r: Math.round(R.right - r.right) }; }); });

@@ -128,7 +128,8 @@ const NAMES = ['ねこまる', 'ハム次郎', 'もちお', 'ゆうき', 'こん
     S.st = 'running'; S.ready = true;
     await mount();
     await T('[data-card-cup-live-next]').waitFor({ timeout: 15000 });
-    s = await text();
+    // 出し直した直後は、混んでいると「読み込んでいます」へもう一度戻る一瞬がある。次の試合の字が出そろうまで待ってから読む(出なければ、下の確かめで落ちる)
+    for (let i = 0; i < 60; i++) { s = await text(); if (/あなたの次の試合/.test(s) && !/読み込んでいます/.test(s)) break; await page.waitForTimeout(250); }
     check('⑤ 開催中: 次の試合・相手の名前・「来ていません」・相手の登録デッキと戦う', /あなたの次の試合: 準決勝|あなたの次の試合: 1回戦/.test(s) && /相手: ハム次郎/.test(s) && /来ていません/.test(s) && /相手の登録デッキと戦います/.test(s), s.slice(0, 260));
     check('⑤ 試合の画面ができるまで「試合へ」は押せない', !(await T('[data-card-cup-live-play]').isEnabled()));
     check('⑤ 開催中の山の表が出る', await T('[data-card-cup-bracket]').count() === 1);

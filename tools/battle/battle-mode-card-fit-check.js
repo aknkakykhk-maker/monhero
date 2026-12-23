@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // モード選択のカード(BATTLE_MODE_SELECT)が、いちばん小さい端末でも崩れずに読めるかを実ブラウザで測る。
 //
@@ -56,6 +57,8 @@ const measureCards = () => {
     const head = card.querySelector('h3');
     const headRect = head ? head.getBoundingClientRect() : null;
     const lineHeight = head ? parseFloat(getComputedStyle(head).lineHeight) : 0;
+    // 見出しの帯の余白とふちは字の高さではないので引く(新しい見た目は帯に余白がある。2026-12-23)
+    const headPad = head ? ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + (parseFloat(getComputedStyle(head)[k]) || 0), 0) : 0;
     const cut = [...card.querySelectorAll('button')].map((b) => {
       // 文字は中の span が持っていることがある(whitespace-nowrap で横へあふれる)
       const inner = b.querySelector('span') || b;
@@ -69,7 +72,7 @@ const measureCards = () => {
     return {
       id,
       title: head ? head.innerText.replace(/\s+/g, ' ').trim() : '',
-      lines: headRect && lineHeight ? Math.round(headRect.height / lineHeight) : 0,
+      lines: headRect && lineHeight ? Math.round((headRect.height - headPad) / lineHeight) : 0,
       cut,
     };
   });
@@ -86,7 +89,7 @@ const openHome = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await pointerDown({ aria: 'トップ画面へ進む' });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
   // お知らせが重なっていたら、ダイアログの中だけを押して閉じる
   for (let i = 0; i < 8; i++) {

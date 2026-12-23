@@ -15,6 +15,7 @@
 // 打ち切って起動し、横スライドに必要な最小限のCSSだけ自前で足す。
 // そのため「見た目そのもの」は確認できない。ここで分かるのは
 // 「画面が出るか」「押せるか」「実行時エラーが出ないか」「横スクロール事故が無いか」まで。
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -86,7 +87,7 @@ const check = (name, ok, detail = '') => {
     ` });
 
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -194,6 +195,20 @@ const check = (name, ok, detail = '') => {
     await beginner.scrollIntoViewIfNeeded();
     check('初回クリア報酬に超越の実が出る', (await beginner.textContent()).includes('超越の実 ×1'));
 
+    // --- ⑤-2 札の「ランキング」も、その種族のランキングを開く(押しても何も起きない、を作らない) ---
+    const cardRanking = beginner.getByRole('button', { name: 'Beginnerのランキング' });
+    if (await cardRanking.count()) {
+      await cardRanking.dispatchEvent('click');
+      const opened = await page.locator('[data-species-rank-tabs]').waitFor({ timeout: 10000 }).then(() => true, () => false);
+      const tab = opened ? String(await page.locator('[data-species-rank-tabs] button.bg-cyan-600').textContent()).trim() : '';
+      check('札の「ランキング」を押すと、その種族のランキングが開く', opened && /種$/.test(tab) && tab !== '全種族', tab || '開かない');
+      if (opened) {
+        await page.getByRole('button', { name: '戻る' }).first().dispatchEvent('click');
+        await page.locator('[data-difficulty-card]').first().waitFor({ timeout: 20000 });
+        await beginner.scrollIntoViewIfNeeded();
+      }
+    }
+
     // --- ⑥ 種族チャレンジのランキング画面 ---
     await beginner.locator('[data-species-difficulty-record-link]').dispatchEvent('click');
     // 見出しは「種族チャレンジ」の下に小さく「ランキング」を添える形になった(2026-09-22)。見出しと種族のタブが出るのを待つ
@@ -219,7 +234,7 @@ const check = (name, ok, detail = '') => {
       !nationalText.includes('全国ランキングはモードの公開後に始まります'));
     // 通信が届く環境で記録があれば、本物の順位(「◯◯ pt」)が並ぶ。それも「無反応ではない」に入れる
     check('通信できないときも案内が出て無反応にならない(届くときは順位が並ぶ)',
-      /Loading|再[試読]|取得|まだ|ありません|エラー|失敗/.test(nationalText) || /\d[\d,]*\s*pt/.test(nationalText), nationalText.slice(0, 60).replace(/\s+/g, ' '));
+      /Loading|再[試読]|取得|まだ|ありません|エラー|失敗|読み込めませんでした/.test(nationalText) || /\d[\d,]*\s*pt/.test(nationalText), nationalText.slice(0, 60).replace(/\s+/g, ' '));
     // 「全種族」タブ(種族を問わない全国ランキング)へ切り替えられる。
     // 通信できない環境なので、自分の記録ではなく全国ランキングとして扱われていること
     // (＝自己ベストの行ではなく取得の案内が出ること)まで見る
@@ -231,7 +246,7 @@ const check = (name, ok, detail = '') => {
     check('「全種族」も全国ランキングとして扱う(自己ベストの案内を出さない)',
       // 通信が届く環境では本物の順位(「◯◯ pt」)が並ぶ。届かない環境では読み込み中・取得できない案内が出る。どちらも全国ランキングの形
       !/ここは自分の種族別ベストの比較です/.test(allSpeciesText)
-      && (/Loading|再[試読]|取得|まだ|ありません|エラー|失敗/.test(allSpeciesText) || /\d[\d,]*\s*pt/.test(allSpeciesText)),
+      && (/Loading|再[試読]|取得|まだ|ありません|エラー|失敗|読み込めませんでした/.test(allSpeciesText) || /\d[\d,]*\s*pt/.test(allSpeciesText)),
       allSpeciesText.slice(0, 60).replace(/\s+/g, ' '));
     check('「全種族」でも難易度タブを切り替えられる',
       await rankDiffTabs.nth(2).isEnabled());

@@ -7,6 +7,8 @@
 // ここは「本当に遊べるか」を見る。タクティクスプロでゴーストを勇者モンにして、攻撃カードでターンを進める。
 //   ① 勇者特性「トリックスタート」: 1ターン目と4ターン目に抽選が出る / 攻撃が当たるとガッツが戻る
 // 土台は tools/mode/tactics-ex-skills-browser-check.js(起動・難易度・勇者えらび・配置の進め方)をそのまま写した
+const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, turnOf } = require('../battle/lib/battle-page-read');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 // タクティクス専用 EXスキル(STEP1: 共通基盤)を、実際のブラウザで操作して確かめる。
@@ -66,6 +68,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     // ★Service Worker を止める。下の page.route(data/enemy-monsters.js の敵ライフの書き換え)は、Service Worker が返した読み込みには掛からない。
     //   2026-10-27 の #3868 からデータの JS も Service Worker が返すようになり、書き換えが効かず WAVE1 の敵が1手で倒れて落ちていた
     const page = await browser.newPage({ viewport: { width: 375, height: 667 }, serviceWorkers: 'block' });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -87,7 +90,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       document.addEventListener('DOMContentLoaded', () => {
         window.__pops = [];
         // 運しだいの結果は画面上の帯(data-battle-luck-banner)に出る。「帯:見出し 結果」の形でためる(2026-10-06)
-        new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1) n.querySelectorAll?.('[data-battle-luck-banner]').forEach(b => { if (!b.__seen) { b.__seen = true; window.__pops.push(`帯:${b.querySelector('[data-battle-luck-title]')?.textContent} ${b.querySelector('[data-battle-luck-result]')?.textContent}`); window.__bannerGeo = window.__bannerGeo || []; const r = b.getBoundingClientRect(), res = b.querySelector('[data-battle-luck-result]'); window.__bannerGeo.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: innerWidth, vh: innerHeight, cut: !!res && res.scrollWidth > res.clientWidth + 1 }); } }); if (n.nodeType === 1 && n.matches?.('[data-battle-luck-banner]') && !n.__seen) { n.__seen = true; window.__pops.push(`帯:${n.querySelector('[data-battle-luck-title]')?.textContent} ${n.querySelector('[data-battle-luck-result]')?.textContent}`); window.__bannerGeo = window.__bannerGeo || []; const r = n.getBoundingClientRect(), res = n.querySelector('[data-battle-luck-result]'); window.__bannerGeo.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: innerWidth, vh: innerHeight, cut: !!res && res.scrollWidth > res.clientWidth + 1 }); } const t = (n.textContent || '').trim(); if (t && t.length < 120 && /🎩|トリックスタート|コイン|運命の輪|乱心|オフリィアボイド|トリックコンフューズ|完全回避|意味不明/.test(t)) window.__pops.push(t); } })
+        new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType === 1) n.querySelectorAll?.('[data-battle-luck-banner]').forEach(b => { if (!b.__seen) { b.__seen = true; window.__pops.push(`帯:${b.querySelector('[data-battle-luck-title]')?.textContent} ${b.querySelector('[data-battle-luck-result]')?.textContent}`); window.__bannerGeo = window.__bannerGeo || []; const r = b.getBoundingClientRect(), res = b.querySelector('[data-battle-luck-result]'); window.__bannerGeo.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: innerWidth, vh: innerHeight, cut: !!res && res.scrollWidth > res.clientWidth + 1 }); } }); if (n.nodeType === 1 && n.matches?.('[data-battle-luck-banner]') && !n.__seen) { n.__seen = true; window.__pops.push(`帯:${n.querySelector('[data-battle-luck-title]')?.textContent} ${n.querySelector('[data-battle-luck-result]')?.textContent}`); window.__bannerGeo = window.__bannerGeo || []; const r = n.getBoundingClientRect(), res = n.querySelector('[data-battle-luck-result]'); window.__bannerGeo.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: innerWidth, vh: innerHeight, cut: !!res && res.scrollWidth > res.clientWidth + 1 }); } const t = (n.querySelector?.('[data-tactics-popup-short]')?.title || n.textContent || '').trim(); if (t && t.length < 120 && /🎩|トリックスタート|コイン|運命の輪|乱心|オフリィアボイド|トリックコンフューズ|完全回避|意味不明/.test(t)) window.__pops.push(t); } })
           .observe(document.documentElement, { childList: true, subtree: true });
       });
     });
@@ -101,7 +104,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     };
     await boot();
@@ -248,7 +251,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         await page.waitForTimeout(400);
       }
     };
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\/20/); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     const playAttackTurn = async (attack = true) => {
       const before = await turnNo();
       const s = await heroSlot();
@@ -319,7 +322,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       // 3ターンのあいだに敵が殴ってきていれば、完全回避でかわしている(殴られた回数ぶん、2回まで)
       const log = await page.evaluate(() => document.body.innerText);
       const avoided = p.filter(t => /👻 完全回避！/.test(t)).length;
-      check('狙われた攻撃を完全回避でかわす(1回ごとに1つ減る)', avoided >= 1 && avoided <= 2 && p.some(t => /完全回避！ (のこり1回|これで最後)/.test(t)),
+      check('狙われた攻撃を完全回避でかわす(1回ごとに1つ減る)', avoided >= 1 && avoided <= 2 && p.some(t => /完全回避！ (残り1回|これで最後)/.test(t)),
         `${avoided}回 / ${p.filter(t => /完全回避/.test(t)).join(' / ')}`);
       // 固有技「運命のコイン」: 使うたびに表か裏のどちらかが出る(手札に無いうちはふつうの攻撃)。
       // ★敵を倒すとWAVEの結果画面で止まるので、固有技を先に使う
@@ -372,7 +375,9 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         const confusedShown = await page.evaluate(() => !!document.querySelector('[data-enemy-confused]'));
         // 札はアイコン表示だと文字が短いので、名前は title(aria-label)で見る
         // 2026-10-06 から、乱心の残りターンは敵の名前の横の簡易表示「敵の状態」に出る(味方の強化の札とは別)
-        const chip = await page.evaluate(() => { const el = document.querySelector('[data-enemy-debuff="confuse"]'); return !!el && /残り\d+T/.test(el.getAttribute('aria-label') || ''); });
+        const chip = await page.evaluate(() => { const el = document.querySelector('[data-enemy-debuff="confuse"]'); if (el) return /残り\d+T/.test(el.getAttribute('aria-label') || '');
+          // 新しいタクティクスの画面は、敵の名前の横の印。名前と残りターンは読み上げの文に全部入る
+          return /乱心[^、]* \d+/.test(document.querySelector('[data-tactics-clear-foe] [data-tactics-clear-fx]')?.getAttribute('aria-label') || ''); });
         check('乱心の残りターンが敵の状態の列に出る', chip || confusedShown);
         if (!confusedShown) {
           await page.evaluate(() => { window.__realRandom = Math.random; Math.random = () => 0.1; });

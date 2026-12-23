@@ -97,8 +97,8 @@ check('複合特殊ルールありと出す',G('extremeRuleSummaryText')('HELHEI
 
 // 本体側の接続
 // ジャックの専用戦(raidRun)は、極限の特殊ルールの上乗せを受けない(率1のまま)ので、その分岐の中に extremeEnemyStatAdjust が入った(2026-10)
-check('敵生成のあとで上乗せを1か所で掛ける',source.includes('const enemyAdjust=raidRun?{lifeRate:1,atkRate:1}:extremeEnemyStatAdjust(specialRuleDifficulty,newEnemy.id);')
-  &&source.includes('newEnemy.maxHp=Math.floor(newEnemy.maxHp*enemyAdjust.lifeRate);')
+check('敵生成のあとで上乗せを1か所で掛ける',source.includes('if (!raidRun) applyExtremeEnemyAdjust(newEnemy,specialRuleDifficulty);')
+  &&source.includes('enemy.maxHp=Math.floor(enemy.maxHp*adjust.lifeRate);')
   &&(source.match(/createBattleEnemy\(w,difficulty,forcedEnemyKey/g)||[]).length===1);
 check('実効最大ライフへ冥府の率を掛ける(表示用・ターン中の両方)',source.includes('const allyMaxHpRate = extremeAllyMaxHpRate(specialRuleDifficultyForRun(runMode,difficulty,extremeRun,extremeDifficulty), wave);')
   &&source.includes("applyAllyMaxHpRate(resolveEffectiveMaxStat(maxHp, getPermaBuff('muaHpPct')), allyMaxHpRate)")

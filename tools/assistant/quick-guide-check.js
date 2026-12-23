@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //      → クイックの難易度えらびの案内 →「AUTO設定を見に行く」で AUTO設定 の案内。光らせた所が窓で隠れない
 // 使い方: node tools/build.js のあと、:8899 でリポジトリを配信して node tools/assistant/quick-guide-check.js
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -126,7 +127,8 @@ check('村の案内: 建物「バトル」の最後のページのすぐあと�
 check('村の案内: 台詞の無い助手はみゅあの文', tourOut[3].t === (L.kiki['tour.autoQuick'] || L.mua['tour.autoQuick']).t);
 check('れんしゅうの終わり: 「いつでも選べる」を直した', !assistantsSrc.includes('いつでも選べるからね♪') && assistantsSrc.includes('チャレンジでクリアした難易度から、クイックでも遊べるようになるよ♪'));
 check('ヘルプに「クイックのAUTO設定と裏周回」と見返すボタン', /id: 'quick-auto-guide'[^\n]*launch: 'quickGuides'/.test(help) && /topic\.launch==='quickGuides'/.test(app) && /setQuickGuideReplay\(id\)/.test(app) && /data-quick-guide-replay=\{id\}/.test(app));
-check('ヘルプの「⏹ 終了」の場所を直した(曲えらびではなくモードえらびの左上)', !help.includes('曲えらびの左上の「⏹ 終了」') && help.includes('モード選び(モンヒロビートの入口)の左上の「⏹ 終了」'));
+// 裏クイックをどこでも回すいまは、モードえらびの左上は「←」で、戻っても周回は続く(下の実画面の g3c の見張りと同じ。2026-12-22 総点検191番)
+check('ヘルプの、裏の周回の止め方がいまの画面と同じ(「⏹ 終了」ではなく「←」。止めるのは周回の帯)', !help.includes('左上の「⏹ 終了」') && help.includes('モード選び(モンヒロビートの入口)の左上の「←」で HOME へ戻っても、周回はそのまま続きます'));
 check('案内は画面を切り替えない(setGameState を使わない。AUTO設定へは押したときだけ)', !/setGameState|openAutoSettings\(/.test(guideSrc) && /onClick=\{\(\) => \{ onDone\(true\); onGoAutoSettings\(\); \}\}/.test(guideSrc));
 const busy = (app.match(/const quickGuideBusy = ([\s\S]*?);\n/) || [])[1] || '';
 const needBusy = ['tutorialStep != null', 'battleTutorialStep != null', '!!eventReplay', 'assistantChatOpen', 'kikiIntroStep != null', 'momosukeIntroStep != null', '!!rhythmPlay', 'updateNoticeVisible', '!!loginBonusPopup', '!!dailyMasuAdvice', '!!peerReplay'];
@@ -177,8 +179,8 @@ const browser = async () => {
       await page.goto('http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await down({ text: 'TAP TO START' });
-      await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 }).catch(() => {});
-      await down({ aria: 'トップ画面へ進む' });
+      await waitTitle(page, { timeout: 40000 }).catch(() => {});
+      await passTitle(page, { by: 'pointerdown' });
       await page.waitForTimeout(3500);
       // ログインボーナスなど、起動直後の窓を閉じる(案内の窓のボタンは押さない。案内はそれらが閉じるまで出ない決まり)
       for (let i = 0; i < 8; i++) {

@@ -337,7 +337,7 @@ const battleFxBoostBloom = (P0) => {
       const { t, q } = o, ga = env(t, fly + 60, I + stop + hold + 700, 200, 500);
       if (ga > 0) { K.floor('g#06102a', E.x, base, 330 * G, 0.9 * ga, 0.27); K.glow(() => K.floor('g#66c7ff', E.x, base, 400 * G, 0.8 * ga, 0.27)); }
       if (q > -60) { const a = env(q, -60, hold + 260, 130, 260); K.haze('g#2f7bff', FC.x, FC.y, 560 * G, 560 * G, 0.5 * a); for (let i = 0; i < 9; i++) { const r = i * TAU / 9 + t / 5200, L = (190 + 46 * Math.sin(i * 2.7 + t / 330)) * G; K.haze('g#dff4ff', FC.x + Math.cos(r) * (30 + L / 2), FC.y + Math.sin(r) * (30 + L / 2), L, 30, 0.2 * a * (0.6 + 0.4 * Math.sin(i * 1.9 + t / 210)), r); } }
-      wind1(t - fly, false);
+      if (!P0.boss) wind1(t - fly, false);
     },
     ally(o) { return M.ally(o, o.from(where(o.t)), RV, wind - 50); },
     front(o) {
@@ -352,6 +352,7 @@ const battleFxBoostBloom = (P0) => {
       if (art) { bloomArt(o); K.glow(() => K.spr('d#bfeaff', ax, ay, 190 * G, 190 * G, q < 0 ? 0 : 0.7 * Math.exp(-q / 75))); } else flower(o);
       // 金の輪: 走って閉じ、逆に回る
       if (U && q > 60 && b < 260) { const u = out3(cl((q - 60) / 340)), a = 1 - prog(b, 0, 260), s = 1.04 + 0.35 * out3(cl(b / 260)), m = K.get('ring'); if (m) { const one = (al) => { c.reveal = u >= 1 ? null : [m.px, m.py, -1.57, TAU * u + 0.3]; K.at(m, FC.x, FC.y + 13, k0 * s, al, -q / 2600); if (u >= 1) K.at(m, FC.x, FC.y + 13, k0 * s, al * 0.8, 0.62 - q / 2600); c.reveal = null; }; K.hot(0.16, () => one(a)); K.glow(() => { if (u < 1) { const e = -1.57 + TAU * u - q / 2600; K.spr('d#fff0c0', FC.x + Math.cos(e) * 130, FC.y + 13 + Math.sin(e) * 130, 40, 40, 0.9); } }); } }
+      if (P0.boss) wind1(t - fly, false); // 体の大きいボスは、奥の半分が体に隠れて、渦がまっすぐ途切れて見える(2026-12-23 覚醒ムー)。輪を丸ごと手前に描く
       wind1(t - fly, true); if (t > fly && t < fly + 600) K.glow(() => { const a = 2.65 + out3(cl((t - fly) / 300)) * (TAU + 0.5); K.spr('d#9fe0ff', FC.x + Math.cos(a) * 130 * G, FC.y + Math.sin(a) * 92 * G, 46, 46, 1 - (t - fly) / 600); });
       // 砕ける: 花びらの板が飛び、本物の花びらが舞い落ちる
       if (b >= 0) {

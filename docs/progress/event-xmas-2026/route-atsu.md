@@ -269,7 +269,7 @@
 | 2-4-1 | <img src="../../../monster-hero/images/assistant/santa/face/atsu_angry.PNG" width="40"> | あつ(むくれ顔) | 鍵をかけて朝まで出ないって言ってたのに！ |
 | 2-4-2 | <img src="../../../monster-hero/images/assistant/santa/face/sorashido_normal.PNG" width="40"> | ソラシド(ふつう) | 窓は、内側から閉まっていました。……部屋からは、扉を通って出ています |
 | 2-4-2b |  | 帯 | 黒羽の部屋の床に、折った紙が1枚。『楽譜を返す。0時の鐘で、裏口へ』 |
-| 2-4-3 | <img src="../../../monster-hero/images/assistant/santa/face/kiki_troubled.PNG" width="40"> | きき(困り顔) | 停電の前から、玄関は私が見てまちた。誰も通ってないでつ |
+| 2-4-3 | <img src="../../../monster-hero/images/assistant/santa/face/kiki_troubled.PNG" width="40"> | きき(困り顔) | 停電の前から、玄関は私が見てました。誰も通ってないでつ |
 | 2-4-4 | <img src="../../../monster-hero/images/monster-icons/face/mocchi.png" width="40"> | もちまる | ……あれ？ ろうそくを取りに行った帰りに、台所をのぞいたら、裏口のかんぬきが閉まってたっちー。ぼく、開けておいたのに…… |
 | 2-4-4c |  | 手がかり | もちまるが開けておいた裏口のかんぬきが、停電の後、閉まっていた |
 | 2-4-5 | <img src="../../../monster-hero/images/assistant/santa/face/myua_surprise.PNG" width="40"> | みゅあ(驚き) | あつくん、早く！ どこを探す！？ |
@@ -701,7 +701,7 @@
 | 8-3-3 | <img src="../../../monster-hero/images/assistant/santa/face/kyuko_normal.PNG" width="40"> | きゅうこ(ふつう) | ずっと、忘れてたんだ。このペンションの名前も。……でも、ラジオで『聖夜のロンド』が流れた時、分かった。お母さんの子守歌だって |
 | 8-3-4 | <img src="../../../monster-hero/images/assistant/santa/face/kyuko_normal.PNG" width="40"> | きゅうこ(ふつう) | 調べたら、全部分かった。あの夜、鐘を進めた人。扉を閉めた人。お母さんの曲を、自分の物にした人 |
 | 8-3-5a | <img src="../../../monster-hero/images/assistant/santa/face/atsu_troubled.PNG" width="40"> | あつ(困り顔) | ……黒羽のおっちゃんは、もう、何も答えられない |
-| 8-3-6 | <img src="../../../monster-hero/images/assistant/santa/face/kiki_crying.PNG" width="40"> | きき(泣き顔) | 白瀬さんは……手紙に、ごめんなさいって、書いてまちた…… |
+| 8-3-6 | <img src="../../../monster-hero/images/assistant/santa/face/kiki_crying.PNG" width="40"> | きき(泣き顔) | 白瀬さんは……手紙に、ごめんなさいって、書いてました…… |
 | 8-3-7 | <img src="../../../monster-hero/images/assistant/santa/face/kyuko_normal.PNG" width="40"> | きゅうこ(ふつう) | だから、同じ夜を、もう1度作った。同じ鐘。同じ扉。同じ寒さ。……そうしたら、お母さんの寒さが、少しは分かってもらえると思った |
 | 8-3-7b | <img src="../../../monster-hero/images/assistant/santa/face/kyuko_troubled.PNG" width="40"> | きゅうこ(困り顔) | 探偵さんの部屋の手紙も、俺。……0時の鐘で、1人帰ってこない。あの夜のお母さんと、同じに。……本当は、誰かに止めてほしかったのかもしれない |
 | 8-3-8 | <img src="../../../monster-hero/images/assistant/santa/face/erubin_troubled.PNG" width="40"> | えるびん(困り顔) | ……『同じ夜』って。あの夜、ほかにも、誰かが……？ |

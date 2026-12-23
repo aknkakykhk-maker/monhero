@@ -34,9 +34,10 @@ globalThis.__a = {
   ASSISTANT_LINE_PACKS, ASSISTANTS, assistantBondLevelsOf, assistantBondStageByLevel,
   assistantCallStylesOf, ASSISTANT_CALL_STYLE_UNLOCK_LEVEL,
   ASSISTANT_UNLOCK_NOTICES, assistantUnlockNoticeFor, normalizeAssistantUnlockSeen,
-  ASSISTANT_UNLOCK_NOTICE_SEEN_KEY,
+  ASSISTANT_UNLOCK_NOTICE_SEEN_KEY, ASSISTANT_LIFE_FURNITURE,
 };`, ctx);
 const A = ctx.__a;
+const FURN_KINDS = A.ASSISTANT_LIFE_FURNITURE.length;
 
 // --- 段階の定義 ---
 check('親密度の段階がデータで定義されている', Array.isArray(A.ASSISTANT_BOND_LEVELS) && A.ASSISTANT_BOND_LEVELS.length >= 5,
@@ -174,10 +175,10 @@ const WANT_AMOUNTS = {
   peerGift: [30, 30], peerToken: [25, 25], peerPlay: [6, 24],
   // ③ 3人の掛け合い・ミニイベント・仲直り(2026-11-07 社長)
   peerTrio: [3, 6], peerEvent: [8, 16], peerMakeup: [8, 8],
-  // 助手ライフで2人に道具を贈る(2026-11-08 社長 GIFT-PLAN.md)。1回ぶんは道具と好みで呼ぶ側が決める(いちばん多くて 40×1.5=60・1日3回)。公開の印 assistantLife
-  lifeGift: [60, 180],
-  // 助手ライフで家具を贈る(2026-11-08 段階B)。1つの家具は1人に1回・好みで量が変わる(いちばん多くて 40。2026-11-20 r1119-043 ①で 120・1,440 から下げた)。1日12個ぶん
-  lifeFurn: [40, 480],
+  // 助手ライフで2人に道具を贈る(2026-11-08 社長 GIFT-PLAN.md)。1回ぶんは道具と好みで呼ぶ側が決める(いちばん多くて 40×1.5=60)。1日の上限は6回ぶん(2人に3回+1人に3回・2026-12-22 社長)。公開の印 assistantLife
+  lifeGift: [60, 360],
+  // 助手ライフで家具を贈る(2026-11-08 段階B)。1つの家具は1人に1回・好みで量が変わる(いちばん多くて 40。2026-11-20 r1119-043 ①で 120・1,440 から下げた)。1日の上限は家具20種類ぶん(全部贈っても止まらない)
+  lifeFurn: [40, 40 * FURN_KINDS],
   // 助手ライフのフレンドの家との行き来(2026-11-08 社長。公開の印 assistantLifeFriend)
   friendGo: [10, 30], friendWelcome: [6, 12],
   // 助手ライフ STEP2(2026-11-11 社長): 神殿にいる助手との仲良し度。合体・転生などを終えたとき1日1回
@@ -264,7 +265,7 @@ check('一部の行動だけでは全体の頭打ちまで届かない', (() => 
   const wantedSum = WANTED_ACTIONS.reduce((a, k) => a + actions[k].dailyMax, 0);
   return s.points === wantedSum && wantedSum < A.ASSISTANT_BOND_DAILY_MAX;
 })());
-// 家具の数を下げた(2026-11-20 r1119-043 ①・120/1,440 → 40/480)。前の数で今日すでに家具を贈った保存でも、点は減らず・今日はもう家具で入らない
+// 家具の数を下げた(2026-11-20 r1119-043 ①・120/1,440 → 40。1日の上限は全種類ぶんの 800)。前の数で今日すでに家具を贈った保存でも、点は減らず・今日はもう家具で入らない
 check('家具: 前の数(1回 120)で貯めた保存は点が減らず、今日の家具の数が新しい上限を超えていればもう入らない', (() => {
   const day = G.loginBonusPeriodKey(day1);
   const old = { points: 5000, day, daily: { lifeFurn: 1440 }, dailyTotal: 1440 };
@@ -272,11 +273,13 @@ check('家具: 前の数(1回 120)で貯めた保存は点が減らず、今日�
   const n = G.normalizeAssistantBond(old);
   return n.points === 5000 && r.gained === 0 && r.state.points === 5000 && r.state.daily.lifeFurn === 1440;
 })());
-check('家具: 1回は 40 で止まり、1日 480(12個ぶん)で止まる', (() => {
+check('家具: 1回は 40 で止まり、1日の上限は家具の全種類ぶんある(全部贈っても途中で0にならない)', (() => {
   let s = G.ASSISTANT_BOND_EMPTY;
   const first = G.gainAssistantBond(s, 'lifeFurn', day1, 120);
-  for (let i = 0; i < 20; i++) s = G.gainAssistantBond(s, 'lifeFurn', day1, 40).state;
-  return first.gained === 40 && s.daily.lifeFurn === 480 && s.points === 480;
+  const kinds = FURN_KINDS;
+  let zero = 0;
+  for (let i = 0; i < kinds; i++) { const r = G.gainAssistantBond(s, 'lifeFurn', day1, 40); if (r.gained !== 40) zero++; s = r.state; }
+  return first.gained === 40 && kinds >= 20 && zero === 0 && s.points === kinds * 40;
 })());
 // 日付が変われば、その日の集計だけ戻る(貯めた量は減らない)
 check('日付が変わると、その日ぶんだけ戻る', (() => {

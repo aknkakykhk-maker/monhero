@@ -1,8 +1,10 @@
 {
-  "ver": 3,
+  "ver": 4,
   "parts": {
-    "monster-hero/src/parts/56-monsuc-aidx.jsx": "34f208921728",
-    "monster-hero/src/parts/56-monsuc-atsuarr.jsx": "ad38de67e321",
-    "monster-hero/src/parts/56-monsuc-aidlook.jsx": "109d65c4a076"
+    "monster-hero/src/parts/56-monsuc-aidx.jsx": "4f5309f11fd2",
+    "monster-hero/src/parts/56-monsuc-atsuarr.jsx": "94d674e05586",
+    "monster-hero/src/parts/56-monsuc-aidlook.jsx": "4118054e43f9",
+    "monster-hero/src/parts/56-monsuc-aid2.jsx": "99fe9f5963ed",
+    "monster-hero/src/parts/56-monsuc-aidinfo.jsx": "9cc2366596d1"
   }
 }

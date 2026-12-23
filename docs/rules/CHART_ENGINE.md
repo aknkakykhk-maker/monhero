@@ -391,6 +391,8 @@ opt-in の後処理。SONGS に `levelSettle:true` を書いた曲だけに効�
 - **節**: 生成器は `chainSlide:true` の印だけ付ける。ゲームへ書き出すとき(`rhythm-chart-v3-pipeline.js` の書き出し・HELL の `rhythm-hell-mix.js`)に、
   ゲームの `rhythmChainSlideNodeTimes` をそのまま回して `nodeMs` を書く(`rhythm-chain-slide-nodes.js`)。HELL では空へ上げない。
   配信データの書き戻し(`rhythm-runtime-notes.js` の `runtimeRow`)も `nodeMs` を書くので、あとの直しの道具で節が落ちない
+  節を探し始める拍は、拍の表のずれ(つなぎ目・曲線)の分だけ手前へ戻す。戻さないと、ずれの大きい曲で頭の節が抜ける(2026-12-23 r1223-163・Beyond the Falling Sky short ver. の8本)。
+  `rhythm-chart-chain-slide-check.js` の 8. が、全譜面の「始まり→節→終わり」の間を、ゲームの関数を使わずに測る(16分の2つ分まで)
 - 見張り: `rhythm-chart-chain-slide-check.js`(道具の決まり)・`rhythm-node-band-check.js`(公開する譜面。chainSlide を書いた曲を入れてよい曲に数える)。
   見本: [`docs/progress/chain-slide-generator-2026-12-10/`](../progress/chain-slide-generator-2026-12-10/)
 
@@ -408,3 +410,18 @@ Rev.47 の CHAIN SLIDE は1本の斜め(3本に1本少し曲がる)だけだっ�
   (片手の半分で動く鏡だけ7割から・速い曲は幅1レーンの帯)・1区間の短さの下限(EXPERT 170ms・MASTER 120ms・HELL 105ms)・点は半レーン刻み・道の中。
   2本の手を使う形は左右の受け持ちを分け、帯どうし・ノーツと重ならない。量は Rev.47 と同じ上限
 - 見張り: `rhythm-chart-chain-slide-check.js` の 7.(形の決まり・散らす・手の決まり・既定は切・入り切り)
+
+## 分けた音・場面の顔・句の動き(新しい作り方・2026-12-22・社長「この方向で仕上げる」)
+
+曲の一覧に `stemsV4:true` を書いた**新曲だけ**に効く。書いていない曲(公開中の曲すべて)は1音も変わらない(`rhythm-chart-make-v2-check.js` が見張る)。
+1つの命令 `tools/mode/chart-make-v2.js` で、分ける → 書き足す → 4通り作る → 難易度ごとに選ぶ → 点検 まで通る。使い方と数字: [`docs/progress/beat/chart-gen-v2-20261222/`](../progress/beat/chart-gen-v2-20261222/README.md)
+
+- **音**(`tools/mode/stems/`): ドラム・ベース・歌・そのほかに分けて拾い、いつもの解析と同じ形のファイルに書き足す。量の目安・テンポ・区切りは変えない
+- **場面と曲調**(`rhythm-chart-scenes.js`): 小節ごとに場面を見分け、量・種類の割り振り・主役の形・動きの大きさを変える。見分けの境目に近い所は「自信なし」と出す。
+  新しい種類のノーツ・判定は足さない。足すノーツは鳴っている音の上だけ
+- **曲の読み取り**(`rhythm-song-map.js`): 拍・小節の盛り上がり・場面・落差・静かな所を1つの形で返す(読むだけ)。SINGULARITY の視点の動きなど、
+  曲の場面を知りたい道具はここから取り、同じ読み取りを作らない。公開中の曲は分けた音が無いので、場面の見分けは粗い(`source:'plain'`)
+- **句の動き**(`rhythm-chart-phrase-lanes.js`): 左右の手・音の上下・前と同じフレーズの動き・道幅の使い方をまとめて比べて、横の位置を決める。動きの大きさは曲と場面で自動(`--move 0〜2` で人が決められる)
+- **下限**: EASY〜HARD は、今までの作り方の Lv. より2つ以上は下げない
+- **押せない所**は、点検の表(横持ちの親指)と、本番の関門(両手のシミュレート)の両方で0にしてから渡す
+- **楽器を分ける仕組み**: Demucs は本体が MIT だが、学習済みの重みには作者が条件をはっきり書いていない。社長「使っていい」(2026-12-22・新曲)。重みと分けた音は、リポジトリにもゲームにも入れない・配らない・外へ送らない

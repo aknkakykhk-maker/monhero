@@ -103,7 +103,7 @@ check('ランク色マップを持つ',
 check('HUDのSCORE横にライブランクを表示',
   game.includes('data-rhythm-rank')&&game.includes('RHYTHM_RANK_COLORS[rank]')&&/const rank=useRhythmHudPick\(hud,h=>rhythmRankForScore\(h\.score\)\)/.test(game));  // スコアの札の部品(RhythmHudScore)が hud のスコアから出す(2026-09-27)。2026-12-06 案B からランクが変わったときだけ描き直す
 check('リザルト画面にも大きくランクを表示',
-  game.includes('data-rhythm-result-rank')&&game.includes('rank=rhythmRankForScore(view.score)'));
+  game.includes('data-rhythm-result-rank')&&game.includes('rank=rhythmRankForScore(bareScore)'));
 check('ランクはスコアから毎回計算するだけで、保存形式(BEST)を増やしていない',
   !/normalizeRhythmBestRecord[\s\S]{0,600}rank/.test(data)&&!/mergeRhythmBestRecord[\s\S]{0,400}rank/.test(data)
   &&game.includes("const RHYTHM_BEST_RECORDS_KEY = 'mh_rhythm_best_v1';"));

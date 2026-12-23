@@ -111,8 +111,39 @@ const PANDORA_DEVIL_IMG = "images/monsters/pandora-devil.PNG?v=5ce010729f00";
 // イベント「鍵の向こう側へ」のお話で、箱のすきまからのぞく影(2026-11-02。立ち絵から作った黒い影の絵)
 const PANDORA_SHADOW_IMG = "images/monsters/pandora-shadow.png?v=3883210975c5";
 const PANDORA_ANGEL_IMG = "images/monsters/pandora-angel.PNG?v=d3dedf0b3d90";
+// 天使・悪魔の姿のマスク(モンヒロバトルとモンサクの技で、染めた子が分かれる時だけ読む)。2つ目は染色の大型アップデート(DYE_V2_OPEN)の分け方
+const PANDORA_ANGEL_DYE_MASK = "images/monsters/pandora-angel-dye-mask.PNG?v=44d7669e42d8";
+const PANDORA_DEVIL_DYE_MASK = "images/monsters/pandora-devil-dye-mask.PNG?v=0ea01c782175";
+const PANDORA_ANGEL_DYE_V2_MASK = "images/monsters/dye2/pandora-angel.PNG?v=3b2c8bfb67fd";
+const PANDORA_DEVIL_DYE_V2_MASK = "images/monsters/dye2/pandora-devil.PNG?v=6a670674b497";
 const SUEZO_IMG = "images/monsters/suezo.png?v=979846ef01a1";
 const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
+// 染色の大型アップデート(印 DYE_V2_OPEN・data/ally-monsters.js)のマスク。印が切のあいだは使わない(端末に読ませない)
+const DYE_V2_MASKS = Object.freeze({
+  Dreamy: "images/monsters/dye2/dreamy.PNG?v=5de86e0241a2",
+  Eiki: "images/monsters/dye2/eiki.PNG?v=1e72a3b76556",
+  Iblis: "images/monsters/dye2/iblis.PNG?v=b82113c40ae5",
+  Illumine: "images/monsters/dye2/illumine.PNG?v=00c354691f5c",
+  KenshiMocchi: "images/monsters/dye2/kenshi-mocchi.PNG?v=d3db76ca37c7",
+  Mia: "images/monsters/dye2/mia.PNG?v=20ddc7e5facb",
+  Mocchi: "images/monsters/dye2/mocchi.PNG?v=b2612e38dcb8",
+  Oboro: "images/monsters/dye2/oboro.PNG?v=0038b94e33a5",
+  Pandora: "images/monsters/dye2/pandora.PNG?v=b49b8476fcd7",
+  Pixie: "images/monsters/dye2/pixie.PNG?v=47b195a91197",
+  Snegurochka: "images/monsters/dye2/snegurochka.PNG?v=cbd378770a8b",
+  Suezo: "images/monsters/dye2/suezo.PNG?v=ceb2f0466b30",
+  Plant: "images/monsters/dye2/plant.PNG?v=46d1e9bef128",
+  Ark: "images/monsters/dye2/ark.PNG?v=bbeebc308d6b",
+  Mitarashi: "images/monsters/dye2/mitarashi.PNG?v=fb288934e9f3",
+  Yaobikuni: "images/monsters/dye2/yaobikuni.PNG?v=41386d949a0f",
+  Undine: "images/monsters/dye2/undine.PNG?v=24e570420f5a",
+  Tiger: "images/monsters/dye2/tiger.PNG?v=95dd4b82d099",
+  Ham: "images/monsters/dye2/ham.PNG?v=e94a0ce031cc",
+  Golem: "images/monsters/dye2/golem.PNG?v=1d059fd00848",
+  Zan: "images/monsters/dye2/zan.PNG?v=c65c8a0be803",
+  MelWhip: "images/monsters/dye2/mel-whip.PNG?v=cc60f56a7b73",
+  Yggdrasil: "images/monsters/dye2/yggdrasil.PNG?v=8652beb9bfc7",
+});
 const GOLEM_IMG = "images/monsters/golem.png?v=01ae04d1dd48";
 const GOLEM_DYE_MASK = "images/monsters/golem-dye-mask.PNG?v=b6b1cf1c4bf0";
 const MONOL_IMG = "images/monsters/monol.png?v=64e141b7fbb1";
@@ -839,7 +870,9 @@ const ART_CONTENT_BOXES = {
   "monsters/oboro.png": [0.045, 0.082, 0.955, 0.918, 1],
   "monsters/orihime-dye-mask.PNG": [0.174, 0, 1, 1, 0.868],
   "monsters/orihime.png": [0, 0, 1, 1, 0.868],
+  "monsters/pandora-angel-dye-mask.PNG": [0.23, 0.005, 0.953, 0.962, 0.667],
   "monsters/pandora-angel.PNG": [0.172, 0.005, 0.953, 0.962, 0.667],
+  "monsters/pandora-devil-dye-mask.PNG": [0.025, 0.009, 0.785, 0.96, 0.667],
   "monsters/pandora-devil.PNG": [0.025, 0.009, 0.854, 0.96, 0.667],
   "monsters/pandora-dye-mask.PNG": [0.035, 0.012, 0.948, 0.961, 0.667],
   "monsters/pandora-shadow.png": [0.025, 0.005, 0.949, 0.961, 0.667],
@@ -1736,7 +1769,9 @@ const ART_BODY_CENTERS = {
   "monsters/oboro.png": [0.508, 0.614, 0.072, 0.109, 0.941, 0.887],
   "monsters/orihime-dye-mask.PNG": [0.6, 0.506, 0.192, 0.083, 0.981, 0.921],
   "monsters/orihime.png": [0.571, 0.48, 0.223, 0.077, 0.94, 0.894],
+  "monsters/pandora-angel-dye-mask.PNG": [0.659, 0.367, 0.305, 0.045, 0.951, 0.963],
   "monsters/pandora-angel.PNG": [0.532, 0.351, 0.3, 0.046, 0.95, 0.958],
+  "monsters/pandora-devil-dye-mask.PNG": [0.446, 0.403, 0.072, 0.052, 0.74, 0.964],
   "monsters/pandora-devil.PNG": [0.502, 0.353, 0.11, 0.061, 0.734, 0.96],
   "monsters/pandora-dye-mask.PNG": [0.549, 0.385, 0.094, 0.063, 0.95, 0.966],
   "monsters/pandora-shadow.png": [0.506, 0.34, 0.101, 0.059, 0.937, 0.666],
@@ -1769,7 +1804,7 @@ const ART_BODY_CENTERS = {
 // <art-body-axis>
 // 立ち絵の「体の真ん中」の横の位置(絵の幅に対する割合)。1枚1行。2026-12-22 社長「ライガーが尻尾をみてセンターライン決めてる」
 // 尻尾・片側の提灯や武器を数えず、顔・胴・足の軸を目で決めた値(上の ART_BODY_CENTERS は太い尻尾に引っぱられるので、位置合わせには使わない)。
-// ここに無い絵は 0.5(絵の真ん中がそのまま体の真ん中)。使う所: 15-dye-and-art.jsx の monsterArtPlacementOf
+// ここに無い絵は 0.5(絵の真ん中がそのまま体の真ん中)。使う所: 15-dye-and-art.jsx の monsterArtPlacementOf・ビートクエストの BEAT_QUEST_BODY_ANCHORS
 // 絵を足した・差し替えたら node tools/image/art-body-axis-check.js --sheet <png> で目盛りつきの一覧を見て決める
 const ART_BODY_AXIS = Object.freeze({
   "monsters/tiger.PNG": 0.49,      // ライガー(胸と前足)

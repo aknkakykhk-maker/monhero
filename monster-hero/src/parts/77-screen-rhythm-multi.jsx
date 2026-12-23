@@ -1451,7 +1451,8 @@ const RHYTHM_MULTI = (() => {
       if (!me || !round) return;
       if (me.res && me.res.startId === round) return;
       me.res = rhythmMultiCleanResult({
-        startId: round, score: result && result.score, maxCombo: result && result.maxCombo,
+        // 部屋の順位と組のランクは、コンボボーナス(SINGULARITY)を抜いた点で比べる(人によって難易度が違うため)
+        startId: round, score: result && rhythmBareScore(result.score, result), maxCombo: result && result.maxCombo,
         cleared: result ? result.cleared !== false : false, quit: quit === true, diffId: opts && opts.diffId,
         fc: result && result.cleared !== false ? (result.allMarvelous ? 3 : result.allExcellent ? 2 : result.fullCombo ? 1 : 0) : 0,
         j: result && result.judgments ? RHYTHM_MULTI_JUDGMENT_IDS.map((id) => result.judgments[id]) : null,
@@ -1990,7 +1991,7 @@ function RhythmMultiChatBubble({ text: raw, strip = false }) {
   return (
     <span data-rhythm-multi-chat-bubble className="pointer-events-none absolute inset-x-0.5 bottom-0.5 top-3 z-40 flex items-start justify-center overflow-hidden landscape:top-0.5 [[data-mh-view-rotation=true]_&]:top-0.5">
       {/* 席のカードが低い横(高さ38px)でも2行が白い箱に入るよう、箱の上の余白を詰める。字は言葉の切れ目(jaWrap)で折り、2行を超える分は「…」で省く(2026-11-14 社長の止め絵: 2行目が箱の下へはみ出して切れていた) */}
-      <span className="line-clamp-2 max-h-full max-w-full overflow-hidden rounded-xl bg-white px-1.5 py-0.5 text-center text-[10px] font-black leading-tight text-slate-900 shadow-lg" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : { wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{typeof jaWrap === 'function' ? jaWrap(text) : text}</span>
+      <span className="line-clamp-2 max-h-full max-w-full overflow-hidden rounded-xl bg-white px-1.5 py-0.5 text-center text-[10px] font-black leading-tight text-slate-900 shadow-lg" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : { wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{homeRefreshOn() ? rfbSay(text) : typeof jaWrap === 'function' ? jaWrap(text) : text}</span>
     </span>
   );
 }
@@ -2015,7 +2016,7 @@ function RhythmMultiResultBubble({ text: raw }) {
     <span data-rhythm-multi-chat-bubble data-rhythm-multi-result-bubble className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
       <span className="relative max-w-full rounded-xl border-2 border-sky-300 bg-white px-1.5 py-0.5 text-center text-[11px] font-black leading-tight text-slate-900 shadow-[0_2px_10px_rgba(0,0,0,.5)] landscape:text-xs" style={JA_WRAP_STYLE}>
         {/* 言葉の切れ目で折る(「セッションL / vが上が…」と途中で折れていた・2026-11-08 ミハリ) */}
-        <span className="line-clamp-2 [@media(orientation:portrait)_and_(min-height:700px)]:line-clamp-3">{jaWrap(text)}</span>
+        <span className="line-clamp-2 [@media(orientation:portrait)_and_(min-height:700px)]:line-clamp-3">{homeRefreshOn() ? rfbSay(text) : jaWrap(text)}</span>
         <i aria-hidden="true" className="absolute -bottom-[6px] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-sky-300 bg-white" />
       </span>
     </span>
@@ -2055,7 +2056,7 @@ function RhythmBeatPresenceStrip({ assistants = [], friends = [], onPick, resolv
   // 助手は丸い枠(ここの face)。フレンド(プレイヤー)はほかの画面と同じ ProfileAvatar
   const face = (src, color, label, who) => (
     <span data-rhythm-beat-presence-face={who} className={`relative block h-11 w-11 overflow-hidden border-2 bg-slate-900 ${who === 'assistant' ? 'rounded-full' : 'rounded-lg'}`} style={{ borderColor: color }}>
-      {src ? <img src={src} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-lg" aria-hidden="true">{label}</span>}
+      {src ? <img src={src} style={monsterArtStyle(src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-lg" aria-hidden="true">{label}</span>}
     </span>
   );
   return (
@@ -2138,7 +2139,7 @@ function RhythmBeatVisitorFaces({ assistants = [], friends = [], max = 3, size =
             </span>
           ) : (
             <span data-rhythm-beat-presence-face={it.kind} className={`block h-full w-full overflow-hidden border-2 bg-slate-900 shadow ${it.kind === 'assistant' ? 'rounded-full' : 'rounded-md'}`} style={{ borderColor: it.color }}>
-              {it.src ? <img src={it.src} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xs" aria-hidden="true">🙂</span>}
+              {it.src ? <img src={it.src} style={monsterArtStyle(it.src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xs" aria-hidden="true">🙂</span>}
             </span>
           )}
           </span>
@@ -2183,7 +2184,7 @@ function RhythmFreeCardPeople({ assistants = [], friends = [], max = 3, onPick, 
                 </span>
               ) : (
                 <span data-rhythm-beat-presence-face={it.kind} className={`block h-full w-full overflow-hidden border bg-slate-900 ${it.kind === 'assistant' ? 'rounded-full' : 'rounded-md'}`} style={{ borderColor: it.color }}>
-                  {it.src ? <img src={it.src} alt="" draggable={false} className="h-full w-full object-cover" /> : null}
+                  {it.src ? <img src={it.src} style={monsterArtStyle(it.src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : null}
                 </span>
               )}
             </span>
@@ -2243,7 +2244,7 @@ function RhythmBeatPresenceSheet({ pick, friend = null, onClose, onCallAssistant
             </span>
           ) : (
             <span className="block h-[52px] w-[52px] shrink-0 overflow-hidden rounded-full border-2 bg-slate-950" style={{ borderColor: accent }}>
-              {src ? <img src={src} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xl" aria-hidden="true">🙂</span>}
+              {src ? <img src={src} style={monsterArtStyle(src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" /> : <span className="grid h-full w-full place-items-center text-xl" aria-hidden="true">🙂</span>}
             </span>
           )}
           <span className="min-w-0 flex-1 leading-tight">
@@ -2266,6 +2267,8 @@ function RhythmBeatPresenceSheet({ pick, friend = null, onClose, onCallAssistant
 function RhythmMultiLobbyCount() {
   const [count, setCount] = React.useState(null);
   React.useEffect(() => RHYTHM_MULTI.watchLobby('free', (people) => setCount(people)), []);
+  // 新しい見た目(公開の印の内側): 札の上の縁にかかる小さな印「待ち 3人」。数えている間も同じ形で、数の所だけ「–」(総点検5位)
+  if (homeRefreshOn()) return <small data-rhythm-multi-lobby-count data-on={count > 0 ? '1' : undefined}>待ち<b>{count == null ? '–' : count}</b>人</small>;
   return (
     // 320幅では札の右の斜めの角に字がかかっていた(2026-10-26 ダメダシ)。札は3行目が入らない高さなので、細い端末では字を少し小さくして
     // 角の手前で1行に収める(折ると札の下で切れた)
@@ -2712,7 +2715,7 @@ function RhythmMultiRecordSheet({ songName, onClose }) {
       <button type="button" aria-label="記録を閉じる" className="absolute inset-0 bg-slate-950/60" onClick={onClose} />
       <div data-rhythm-multi-record className="absolute inset-x-0 bottom-0 flex h-[82%] flex-col rounded-t-2xl border-t border-cyan-400/40 bg-slate-900 p-3 shadow-2xl landscape:inset-y-0 landscape:left-auto landscape:right-0 landscape:h-full landscape:w-[55%] landscape:rounded-none landscape:rounded-l-2xl" style={{ paddingBottom: 'calc(.6rem + var(--mh-sa-bottom))' }}>
         <div className="flex shrink-0 items-center gap-2">
-          <h3 className="min-w-0 flex-1 text-sm font-black text-cyan-100">📜 みんなで対戦の記録</h3>
+          <h3 className="min-w-0 flex-1 text-sm font-black text-cyan-100">📜 みんなで遊んだ記録</h3>
           <button type="button" onClick={onClose} className="min-h-[40px] shrink-0 whitespace-nowrap rounded-xl bg-slate-800 px-3 text-[12px] font-black">閉じる</button>
         </div>
         {!rec ? <p className="mt-3 text-xs font-bold text-slate-400">読み込んでいます…</p> : <>
@@ -2722,7 +2725,7 @@ function RhythmMultiRecordSheet({ songName, onClose }) {
             ))}
           </div>
           <ul className="mt-2 min-h-0 flex-1 space-y-1 overflow-y-auto">
-            {rec.recent.length === 0 && <li className="text-[12px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('まだ記録はありません。みんなで対戦を遊ぶと、ここに残ります')}</li>}
+            {rec.recent.length === 0 && <li className="text-[12px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('まだ記録はありません。「みんなで遊ぶ」で遊ぶと、ここに残ります')}</li>}
             {rec.recent.map((x) => (
               <li key={x.round} data-rhythm-multi-record-row className="rounded-xl bg-slate-800/70 px-2 py-1.5 text-[11px] font-bold leading-snug">
                 <div className="flex items-center gap-2">
@@ -2820,7 +2823,7 @@ function RhythmMultiAvatar({ m, resolveIconUrl, sizeClass = 'h-10 w-10', small =
     return (
       <span data-rhythm-multi-cpu-avatar data-rhythm-multi-assist-avatar={m.as} className={`relative block shrink-0 overflow-hidden rounded-full border-2 border-pink-300/90 bg-slate-800 ${sizeClass}`}>
         {src
-          ? <img src={src} alt="" draggable={false} className="h-full w-full object-cover" />
+          ? <img src={src} style={monsterArtStyle(src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" />
           : <span aria-hidden="true" className="flex h-full w-full items-center justify-center text-lg">{asWho.emoji || '🎤'}</span>}
       </span>
     );
@@ -2832,7 +2835,7 @@ function RhythmMultiAvatar({ m, resolveIconUrl, sizeClass = 'h-10 w-10', small =
     return (
       <span data-rhythm-multi-cpu-avatar className={`relative block shrink-0 overflow-hidden rounded-full border-2 border-lime-300/80 bg-slate-800 ${sizeClass}`}>
         {src
-          ? <DyedMonsterImage baseId={m.mb} src={src} alt="" masuColors={Array.isArray(m.mc) ? m.mc.map((c) => c || null) : []} draggable={false} className="h-full w-full object-contain p-0.5" />
+          ? <DyedMonsterImage artRoom={1} baseId={m.mb} src={src} alt="" masuColors={Array.isArray(m.mc) ? m.mc.map((c) => c || null) : []} draggable={false} className="h-full w-full object-contain p-0.5" />
           : <span aria-hidden="true" className="flex h-full w-full items-center justify-center text-lg">🐾</span>}
       </span>
     );
@@ -3041,7 +3044,8 @@ function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badge
               <span data-rhythm-multi-member-name className={`block font-black leading-tight ${tall ? (m.cpu ? 'whitespace-nowrap text-[11px] max-[359px]:text-[9.5px] max-[359px]:tracking-[-0.04em] landscape:text-sm' : `truncate whitespace-nowrap ${[...String(m.name || '')].length + (self ? 1 : 0) > 7 ? 'text-[9px] tracking-[-0.04em]' : [...String(m.name || '')].length + (self ? 1 : 0) > 5 ? 'text-[10px]' : 'text-[11px]'} landscape:text-sm`) : 'truncate text-[10px]'}`}>{m.cpu && !tall && (m.as
                 ? <b data-rhythm-multi-cpu-mark data-rhythm-multi-assist-mark className="mr-0.5 rounded bg-pink-300 px-0.5 text-[8px] font-black text-slate-950">助手</b>
                 : <b data-rhythm-multi-cpu-mark className="mr-0.5 rounded bg-lime-300 px-0.5 text-[8px] font-black text-slate-950">CPU</b>)}{m.name}{self ? '*' : ''}</span>
-              {badge.sub && <small className={`block truncate font-bold leading-tight text-slate-400 ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{badge.sub}</small>}
+              {/* 長い難易度の名前(SINGULARITY)は、細い札でも「…」にせず、字の幅だけを詰めて出す */}
+              {badge.sub && <small className={`block font-bold leading-tight text-slate-400 ${String(badge.sub).length > 8 ? 'whitespace-nowrap' : 'truncate'} ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{String(badge.sub).length > 8 ? <span className="flex justify-center"><span className="origin-center scale-x-[.8] max-[359px]:scale-x-[.62] landscape:scale-x-100">{badge.sub}</span></span> : badge.sub}</small>}
             </span>
           </li>
         );
@@ -3333,6 +3337,7 @@ function BattleScreenHead({ eyebrow, title, accent = 'text-white', accentStyle =
 // 舞台のCSSは <head> へ1回だけ入れる。モンヒロビートとモンヒロバトルの入口が同じ札・舞台を使うので、入れる処理も1つにしてある
 function useModeSelectStageCss() {
   React.useEffect(() => {
+    ensureRefreshBeatCss(); // 新しい見た目(公開の印が入の時だけ入る)
     if (typeof document === 'undefined' || document.getElementById('mh-rhythm-mode-select-css')) return;
     const tag = document.createElement('style');
     tag.id = 'mh-rhythm-mode-select-css';
@@ -3580,7 +3585,7 @@ function RhythmQuickRunPill({ info, onRestart = null, onResume = null, widthClas
     );
   }
   return (
-    <small data-rhythm-multi-quick-run className={`${widthClass} shrink truncate rounded-full border px-2 py-1 text-[10px] font-black ${info.finished ? 'border-amber-300/50 text-amber-200' : 'border-fuchsia-400/40 text-fuchsia-100'}`}>
+    <small data-rhythm-multi-quick-run data-long={info.finished || info.catchingUp ? '1' : undefined} className={`${widthClass} shrink truncate rounded-full border px-2 py-1 text-[10px] font-black ${info.finished ? 'border-amber-300/50 text-amber-200' : 'border-fuchsia-400/40 text-fuchsia-100'}`}>
       {info.finished ? info.reason : `🔁 WAVE ${info.wave}/10・${info.loops}周目${info.catchingUp ? '・追いつき中' : ''}`}
     </small>
   );
@@ -3693,7 +3698,7 @@ const RHYTHM_WATCH_NOTE_H = 20;
 const rhythmWatchSettings = () => {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(RHYTHM_SETTINGS_KEY) : null;
-    return normalizeRhythmSettings(raw ? JSON.parse(raw) : null);
+    return normalizeRhythmSettings(raw ? JSON.parse(raw) : rhythmUnsavedSettingsNow());
   } catch (_) { return normalizeRhythmSettings(null); }
 };
 const rhythmWatchUseFlat = () => typeof rhythmBuildCanvasRenderer !== 'function' || typeof rhythmNoteCanvasGeometry !== 'function';
@@ -3761,13 +3766,18 @@ const useRhythmWatchAudio = (trackId, round) => {
     return () => { alive = false; clearInterval(timer); if (handle) handle.stop(); handle = null; RHYTHM_WATCH_AUDIO.set(false); };
   }, [trackId, round]);
 };
-function RhythmWatchLane({ chart, song = null, wide = false, onWaiting = null, onMode = null }) {
+function RhythmWatchLane({ chart, song = null, diffId = '', wide = false, onWaiting = null, onMode = null }) {
   const [flat, setFlat] = React.useState(() => rhythmWatchUseFlat());
   React.useEffect(() => { if (onMode) onMode(!flat); return () => { if (onMode) onMode(false); }; }, [flat]);
   if (flat) return <RhythmWatchLaneFlat chart={chart} />;
-  return <RhythmWatchLaneRoad chart={chart} song={song} wide={wide} onWaiting={onWaiting} onFail={() => setFlat(true)} />;
+  return <RhythmWatchLaneRoad chart={chart} song={song} diffId={diffId} wide={wide} onWaiting={onWaiting} onFail={() => setFlat(true)} />;
 }
-function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFail }) {
+// 観戦でも、SINGULARITY の人の道は同じ動きで見せる。視点を読めない時は、動かない道のまま見せる(観戦では記録を残さないので、止めない)
+const rhythmWatchSingularView = (on) => {
+  if (!on || typeof mhSingularityView !== 'function') return null;
+  try { return mhSingularityView(); } catch (e) { if (e && typeof e.then === 'function') throw e; return null; }
+};
+function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, onWaiting, onFail }) {
   const hostRef = React.useRef(null);
   const noteRef = React.useRef(null);
   const fxRef = React.useRef(null);
@@ -3776,15 +3786,20 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   const judgeRef = React.useRef(null);
   const artRef = React.useRef(null);
   const waitingRef = React.useRef(false);
-  const settings = React.useMemo(() => rhythmWatchSettings(), []);
+  const singularView = rhythmWatchSingularView(diffId === 'SINGULARITY');
+  const settings = React.useMemo(() => singularView ? { ...rhythmWatchSettings(), laneStyle: 'ECLIPSE', stageTheme: 'MOONLIGHT' } : rhythmWatchSettings(), [singularView]);
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
   const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
-  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす
-  const moving = skyChart && rhythmEclipseCanMove(settings);
-  const viewing = skyChart && rhythmEclipseViewOn(settings);
-  const camera = React.useMemo(() => moving || viewing
-    ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing]);
+  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす。見やすい視点も含めて、演奏画面と同じ rhythmPlayView が決める
+  const playView = React.useMemo(() => rhythmPlayView({ settings, hasSky: skyChart }), [settings, skyChart]);
+  const clearView = playView.clear;
+  const moving = playView.tilt;
+  const viewing = playView.view;
+  const camera = React.useMemo(() => singularView ? singularView.camera(song?.songId) : moving || viewing
+    ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing, singularView, song?.songId]);
+  const singular = !!camera?.singular;
+  const rigs = useRhythmRigs(singular, hostRef);
   const [skyPlane, setSkyPlane] = React.useState(null);
   // 道・判定ライン・判定の帯・背景・コンボ・判定の文字・ライフは、プレイ画面と同じ部品・同じ CSS。見る側の値(hud)だけ観戦の知らせから入れる
   const hud = React.useMemo(() => rhythmCreateHud(), []);
@@ -3809,7 +3824,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       if (typeof rhythmApplyNotePalette === 'function') rhythmApplyNotePalette(settings.notePalette);
       if (typeof rhythmApplyNoteShape === 'function') rhythmApplyNoteShape(settings.noteShape);
       renderer = rhythmBuildCanvasRenderer();
-      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse });
+      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse, clearView });
       if (renderer.ready === false || !noteCv.getContext) throw new Error('no-renderer');
     } catch (_) { try { if (renderer) renderer.release(); } catch (__) { /* 何もしない */ } onFail(); return undefined; }
     const notes = chart.notes;
@@ -3874,7 +3889,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
         travel = { spawnY, judgmentY, travelPx: judgmentY - spawnY, playAreaHeight: areaRect.height, rect: { left: 0, top: 0, width: w, height: h }, noteHeight: noteH, hitY: lineRect.top + lineRect.height - areaRect.top };
         RHYTHM_JUDGMENT_LINE_Y.set((lineRect.top - areaRect.top + lineRect.height / 2) / areaRect.height);
         if (skyChart) {
-          const plane = rhythmSkyPlane(eclipse);
+          const plane = rhythmSkyPlane(eclipse, clearView);
           setSkyPlane(plane);
           skyCover = rhythmSkyCoverShape(plane);
         }
@@ -3896,7 +3911,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
       const eclipseProjection = camera?.projection;
-      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
+      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, lateSkyHits: !!skyCover, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
       let shown = null;
       if (ready && pos.known) {
         const horizon = vis + travelMs * (hasTable ? 4 : 1.2);
@@ -3958,18 +3973,23 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
             alpha: miss || failedTrail ? 0.34 : passedUnknown ? 0.5 : 1,
             pop: clearing ? Math.min(1, (vis - clearAt) / RHYTHM_CLEAR_FLASH_MS) : null, depthScale, brightness,
           };
-          if (skyCover && rhythmNoteIsSky(n)) skyNotes.push(n, geo, options);
-          else if (canvasHits && allowHits) groundNotes.push(n, geo, options);
+          if (skyCover && rhythmNoteIsSky(n)) {
+            // 高さの変わるスライドの、床に着いている所は、地上のノーツと同じ段で描く(見やすい視点。演奏の輪と同じ順番)
+            if (renderer.splitsSlide(n)) groundNotes.push(n, geo, { ...options, slidePart: 1 });
+            skyNotes.push(n, geo, options);
+          } else if (skyCover || (canvasHits && allowHits)) groundNotes.push(n, geo, options);
           else renderer.drawNote(n, geo, options);
         }
-        // そのコマに届いた光を奥へ敷き、地上の板 → ガラス → 空中の板の順で重ねる。
-        if (canvasHits && allowHits) {
-          renderer.drawHits(travel.hitY);
-          for (let i = 0; i < groundNotes.length; i += 3) renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
-          groundNotes.length = 0;
+        // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
+        if (canvasHits && allowHits) renderer.drawHits(travel.hitY);
+        for (let i = 0; i < groundNotes.length; i += 3) {
+          if (groundNotes[i + 2].slidePart) renderer.drawSlideLow(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
+          else renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
         }
+        groundNotes.length = 0;
         if (skyCover) {
           renderer.drawSkyCover(skyCover);
+          if (canvasHits && allowHits) renderer.drawSkyHits(travel.hitY);
           for (let i = 0; i < skyNotes.length; i += 3) renderer.drawNote(skyNotes[i], skyNotes[i + 1], skyNotes[i + 2]);
           skyNotes.length = 0;
         }
@@ -4010,7 +4030,7 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
   const light = settings.lightweightMode || settings.effectAmount === 'MINIMAL';
   return (
     <div ref={hostRef} data-rhythm-watch-lane data-rhythm-watch-lane-road data-rhythm-play-area
-      data-rhythm-eclipse={eclipse ? '1' : undefined} data-eclipse-move={moving ? '1' : undefined} data-eclipse-view={camera?.hasView ? '1' : undefined}
+      data-rhythm-eclipse={eclipse ? '1' : undefined} data-eclipse-move={moving ? '1' : undefined} data-eclipse-view={camera?.hasView ? '1' : undefined} data-eclipse-singular={singular ? '1' : undefined}
       data-rhythm-watch-stars={settings.stageTheme === 'STARS' ? '1' : undefined} data-rhythm-lightweight={settings.lightweightMode ? 'true' : 'false'} data-rhythm-effect={settings.effectAmount}
       data-rhythm-judgment-fx={settings.judgmentFx === true && !light ? '1' : undefined} {...rhythmFxAttrs(settings)}
       className="absolute inset-0" style={{ position: 'absolute', overflow: 'hidden', touchAction: 'none', '--rhythm-note-size-scale': settings.noteSize / 100, '--mh-judgment-line-bottom': lineBottom, filter: settings.effectAmount === 'MINIMAL' ? 'saturate(.78)' : settings.effectAmount === 'LOW' ? 'saturate(.92)' : 'none' }}>
@@ -4018,18 +4038,18 @@ function RhythmWatchLaneRoad({ chart, song = null, wide = false, onWaiting, onFa
         {Array.from({ length: RHYTHM_LANE_COUNT }, (_, lane) => <div key={lane} data-rhythm-lane={lane} data-pressed="false" aria-hidden="true" className="relative border-r border-white/20 bg-slate-900/40" style={{ borderBottom: '3px solid transparent', boxSizing: 'border-box' }} />)}
       </div>
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">{Array.from({ length: RHYTHM_LANE_COUNT }, (_, index) => <i key={index} data-rhythm-sublane-boundary="" />)}</div>
-      {rhythmMoonBackdrop(settings) && <RhythmMoonBackdrop />}
+      {rhythmMoonBackdrop(settings) && <RhythmMoonBackdrop looks={singular ? camera.looks : null} />}
       {stageLevel !== 'SIMPLE' && <div data-rhythm-stage={stageLevel} data-stage-tier="0" aria-hidden="true" style={rhythmFxStageStyle(settings)}>{artSrc && <canvas ref={artRef} data-rhythm-stage-art width={artSize} height={artSize} />}</div>}
       {rhythmStageThemeActive(settings) && <RhythmGrandStage settings={settings} />}
-      {skyChart && skyPlane && <RhythmSkyStage plane={skyPlane} still={light} />}
+      {skyChart && skyPlane && rhythmInRig(rigs, 0, <RhythmSkyStage plane={skyPlane} still={light} />)}
       <RhythmHudCombo hud={hud} settings={settings} assistOn={false} comboPosition={RHYTHM_COMBO_POSITIONS.includes(settings.comboPosition) ? settings.comboPosition : 'CENTER'} isLandscape={wide} comboRef={null} comboRingRef={null} />
-      <div ref={bandRef} data-rhythm-judgment-band aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 0, opacity: 0, pointerEvents: 'none', zIndex: 2 }}>
+      {rhythmInRig(rigs, 0, <div ref={bandRef} data-rhythm-judgment-band aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 0, opacity: 0, pointerEvents: 'none', zIndex: 2 }}>
         <i data-rhythm-judgment-core aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 0, background: 'linear-gradient(180deg,rgba(250,232,255,0),rgba(250,232,255,.26),rgba(250,232,255,0))' }} />
         <i data-rhythm-judgment-edge data-edge="top" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '1px', background: 'linear-gradient(90deg,rgba(103,232,249,0),rgba(103,232,249,.55),rgba(103,232,249,0))' }} />
         <i data-rhythm-judgment-edge data-edge="bottom" aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '1px', background: 'linear-gradient(90deg,rgba(103,232,249,0),rgba(103,232,249,.55),rgba(103,232,249,0))' }} />
-      </div>
-      <div ref={lineRef} data-rhythm-judgment-line style={{ position: 'absolute', left: 0, right: 0, bottom: 'var(--mh-judgment-line-bottom,12%)', height: '3px', background: 'linear-gradient(90deg,#f0abfc,#cffafe,#f0abfc)', boxShadow: light ? 'none' : settings.effectAmount === 'LOW' ? '0 0 8px #67e8f9' : '0 0 18px #67e8f9,0 0 30px #c084fc' }} />
-      <canvas ref={noteRef} data-rhythm-note-canvas aria-hidden="true" />
+      </div>)}
+      {rhythmInRig(rigs, 1, <div ref={lineRef} data-rhythm-judgment-line style={{ position: 'absolute', left: 0, right: 0, bottom: 'var(--mh-judgment-line-bottom,12%)', height: '3px', background: 'linear-gradient(90deg,#f0abfc,#cffafe,#f0abfc)', boxShadow: light ? 'none' : settings.effectAmount === 'LOW' ? '0 0 8px #67e8f9' : '0 0 18px #67e8f9,0 0 30px #c084fc' }} />)}
+      {rhythmInRig(rigs, 1, <canvas ref={noteRef} data-rhythm-note-canvas aria-hidden="true" />)}
       <div data-rhythm-judgment-display className="pointer-events-none absolute z-10 text-center" style={{ ...rhythmJudgeScaleStyle(settings), bottom: 'calc(var(--mh-judgment-line-bottom,12%) + 38px)' }}>
         <RhythmHudJudgment hud={hud} settings={settings} status="" haloKeys={null} timingDisplay="STANDARD" judgmentTextRef={judgeRef} />
       </div>
@@ -4175,7 +4195,7 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
         <div className={`flex min-h-0 flex-1 gap-2 px-3 pb-1 ${wide ? 'flex-row' : 'flex-col'}`}>
           <section data-rhythm-watch-detail className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5">
             <div data-rhythm-watch-stage className="relative min-h-[120px] flex-1 overflow-hidden rounded-xl border border-slate-700 bg-slate-950">
-              {chartOf && !lite && <RhythmWatchLane chart={chartOf} song={song} wide={wide} onWaiting={setWaiting} onMode={setRoadMode} />}
+              {chartOf && !lite && <RhythmWatchLane chart={chartOf} song={song} diffId={(v.people.find((x) => x.id === v.focus) || {}).diff || ''} wide={wide} onWaiting={setWaiting} onMode={setRoadMode} />}
               <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1.5 px-1.5 pt-1">
                 {icon(who, 22)}
                 <b className="min-w-0 flex-1 truncate text-[11px] font-black text-cyan-200" style={{ textShadow: '0 1px 3px #000' }}>{who ? `${who.name} さん` : ''}{who && who.diff ? ` ・ ${who.diff}` : ''}</b>
@@ -4573,6 +4593,8 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 }
 /* ソロライブの看板に助手を戻す。絵と操作は同じ板、ソロと助手操作は別々の対象。 */
 [data-rhythm-mode-select] [data-mode-v2-body]{overflow-x:hidden;overflow-y:auto}
+/* 画面を回している間は、指の向きで送れるかが決まるので、横を hidden にすると縦に送れない(下のメニューが押せなくなる) */
+[data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-body]{overflow-x:auto}
 [data-rhythm-mode-select] [data-mode-v2-board]{width:100%}
 [data-rhythm-mode-select] [data-mode-v2-solo-stage]{
   position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;
@@ -4740,32 +4762,34 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 [data-mh-view-rotation="true"] [data-rhythm-mode-select]>header small:has(+.mhms-title){display:none}
 /* 演奏帰りの会話はモード選びの横だけ、右のボタンと下のナビを覆わない。 */
 @media (orientation:landscape){
-  body:has([data-rhythm-mode-select]) .fixed:has(>div>[data-assistant-peer-talk^="react-play-"]){
+  .fixed[data-assistant-peer-place="beat-top"]{
     justify-content:flex-start;padding-left:calc(12px + var(--mh-sa-left,0px));bottom:calc(70px + var(--mh-sa-bottom,0px))!important;
   }
-  body:has([data-rhythm-mode-select]) .fixed>div:has(>[data-assistant-peer-talk^="react-play-"]){width:min(340px,40%);min-width:0}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"]{padding:5px 6px;border-radius:9px}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
-  body:has([data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-close]{min-width:44px;min-height:44px}
+  .fixed[data-assistant-peer-place="beat-top"]>div{width:min(340px,40%);min-width:0}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk]{padding:5px 6px;border-radius:9px}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
+  .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-close]{min-width:44px;min-height:44px}
 }
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) .fixed:has(>div>[data-assistant-peer-talk^="react-play-"]){
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"]{
     justify-content:flex-start;padding-left:calc(12px + var(--mh-sa-left,0px));bottom:calc(70px + var(--mh-sa-bottom,0px))!important;
   }
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) .fixed>div:has(>[data-assistant-peer-talk^="react-play-"]){width:min(340px,40%);min-width:0}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"]{padding:5px 6px;border-radius:9px}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
-  body:has([data-mh-view-rotation="true"] [data-rhythm-mode-select]) [data-assistant-peer-talk^="react-play-"] [data-assistant-peer-close]{min-width:44px;min-height:44px}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"]>div{width:min(340px,40%);min-width:0}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk]{padding:5px 6px;border-radius:9px}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-line]{font-size:12px;line-height:1.35;margin-top:2px}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-face]>div{width:34px!important;height:34px!important}
+  [data-mh-view-rotation="true"] .fixed[data-assistant-peer-place="beat-top"] [data-assistant-peer-talk] [data-assistant-peer-close]{min-width:44px;min-height:44px}
 
 /* 縦(ゲーム内の横を除く): ソロライブの板は固定の高さで取らず、画面の残りの高さに合わせて伸び縮みする。
    見出し・みんなで遊ぶ・挑戦と順位・セッションの行・下の5つの段が、スクロールなしで1画面に収まるように(社長 12/19 14:23 iPhone の実機)。
    全身絵は板の中で縮む。残りが下限より狭い端末だけ、本文を送れる */
 @media (orientation:portrait){
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-board]{flex:1 0 auto}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-grid]{flex:1 1 auto;min-height:0}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
+  /* 縦向き(画面を回していないとき)。body:not(:has(…)) と書くと、Chrome は BODY の中が変わるたびに全体を調べ直す印を付け、演奏画面に移っても残る
+     (判定の文字が出る・消えるたびに、縦向きだけ画面全体の見た目を計算し直していた。2026-12-22)。先祖に回した枠が無いことを、この要素の側で見る */
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-board]{flex:1 0 auto}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-grid]{flex:1 1 auto;min-height:0}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
 }
 
 /* 入口刷新: 土台の画像と全身絵を分離し、操作/顔/字を重ねない。 */
@@ -4784,7 +4808,9 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{
   position:relative;inset:auto;width:100%;height:auto;min-height:0!important;display:block!important;
   padding:0!important;overflow:hidden;border:2px solid #cdb384;border-radius:14px;
-  color:#171a2c!important;background:#eadaae!important;box-shadow:0 3px 0 #604d36!important
+  color:#171a2c!important;background:#eadaae!important;box-shadow:0 3px 0 #604d36!important;
+  /* iPhone の Safari は、block の button でも align-items を中身に使う。上の古い決まり(左寄せ・縦並び)が残っていて、絵と「ソロライブ」が札の左半分に縮んだ(2026-12-23 社長の実機。Chromium では出ない) */
+  align-items:stretch!important
 }
 [data-rhythm-mode-select].mhbr-refit [data-rhythm-mode-solo]::before{content:none}
 .mhbr-refit .mhbr-stage{position:relative;display:block;width:100%;height:clamp(130px,27dvh,239px);overflow:hidden;background:#191729}
@@ -5058,12 +5084,16 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 選んだ曲は覚えておき、次の曲を選ぶとき(画面を開き直したときも)その曲を選んだ状態・その位置で開く(2026-11-15 r1115-165)
   const setSelSongId = (id) => { setSelSongIdRaw(id); rhythmMultiRememberSong(id); };
   const [selectView, setSelectView] = React.useState(null);
+  // SINGULARITY を初めて選んだ時の一言(ひとりの曲えらびと同じ・RhythmSingularityNotice)
+  const [singularityAsk, setSingularityAsk] = React.useState(false);
   const songById = (songId) => songs.find((song) => song.songId === songId) || null;
   const defaultDiff = difficultyIds.includes('NORMAL') ? 'NORMAL' : difficultyIds[0] || '';
   const me = mine;
   const isHost = !!view && view.hostId === view.selfId;
   const room = view ? view.room : null;
   const myDiffId = me && me.diff ? me.diff : defaultDiff;
+  // SINGULARITY の視点の動きは、選んだ時に先に読んでおく(始まる時に、ほかの人を待たせない)
+  React.useEffect(() => { if (myDiffId === 'SINGULARITY' && typeof mhSingularityLoad === 'function') mhSingularityLoad(true); }, [myDiffId]);
   // 抽選された曲で、自分が遊べる難易度(ソロと同じく、鍵の掛かった難易度は選べない)
   const drawnSong = room && room.songId ? songById(room.songId) : null;
   const drawnDiffs = drawnSong ? difficultiesOf(drawnSong) : [];
@@ -5153,6 +5183,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   React.useEffect(() => {
     if (!countdown) return undefined;
     if (countdown.left <= 0) {
+      refreshRoomSeStop(0.1); // 演奏へ移る前に、数え下げの音を残さない
       const song = songById(countdown.info.songId);
       const diffs = song ? difficultiesOf(song) : [];
       const open = song ? diffs.filter((d) => rhythmDifficultyUnlocked(song.songId, d.id, bestRecords)) : [];
@@ -5162,6 +5193,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
       else RHYTHM_MULTI.reportResult(countdown.info.round, null, true, { noPenalty: true });
       return undefined;
     }
+    refreshRoomCountSe(countdown.left);
     const timer = setTimeout(() => setCountdown((c) => (c ? { ...c, left: c.left - 1 } : c)), 1000);
     return () => clearTimeout(timer);
   }, [countdown]);
@@ -5173,10 +5205,12 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   React.useEffect(() => {
     if (!shuffleRound) return undefined;
     setShuffleStopped(false);
+    let over = false;
+    refreshRoomShuffleSe(RHYTHM_MULTI_SHUFFLE_MS - 800);
     const tick = setInterval(() => setShuffleIndex((n) => n + 1), 110);
     const stop = setTimeout(() => { clearInterval(tick); setShuffleStopped(true); }, RHYTHM_MULTI_SHUFFLE_MS - 800);
-    const done = setTimeout(() => RHYTHM_MULTI.markShuffleShown(shuffleRound), RHYTHM_MULTI_SHUFFLE_MS);
-    return () => { clearInterval(tick); clearTimeout(stop); clearTimeout(done); };
+    const done = setTimeout(() => { over = true; RHYTHM_MULTI.markShuffleShown(shuffleRound); }, RHYTHM_MULTI_SHUFFLE_MS);
+    return () => { clearInterval(tick); clearTimeout(stop); clearTimeout(done); if (!over) refreshRoomSeStop(); }; // 途中で部屋を出たら、残りの音も止める
   }, [shuffleRound]);
 
   // 曲の試聴(本体が鳴らす)へ、いま鳴らしたい曲を知らせる。
@@ -5353,7 +5387,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     });
     return () => { alive = false; };
   }, [searching]);
-  const leaveRoom = () => { RHYTHM_MULTI.leave(); setCountdown(null); setChatOpen(false); setRankingOpen(false); setSearching(null); };
+  React.useEffect(() => { if (view && view.code) refreshRoomSeLoad(); }, [view && view.code]); // 抽選と数え下げの音を、部屋に入った時に先に読んでおく
+  const leaveRoom = () => { RHYTHM_MULTI.leave(); refreshRoomSeStop(); setCountdown(null); setChatOpen(false); setRankingOpen(false); setSearching(null); };
   // 「マスモンを呼ぶ」を閉じた直後の「ルームを出る」は受け付けない(2026-10-07・モンヒロくんの反応の点検で見つけた)。
   // 呼ぶ画面の「呼ぶ」(右下)のちょうど真下に「ルームを出る」(横いっぱい)があり、「呼ぶ」を二度押しすると
   // 2回目が「ルームを出る」に当たって、呼んだマスモンごと部屋から出てしまっていた。閉じてから少しのあいだだけ無視する
@@ -5402,7 +5437,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   const shareCode = async () => {
     if (!view) return;
     const url = mhRoomLinkUrl('beat', view.code);
-    const text = `モンヒロビートの「みんなでライブ」で一緒に遊ぼう! 部屋コード: ${view.code}${url ? `\n下のリンクを押すと、この部屋に入れるよ\n${url}` : ''}`;
+    const text = `モンヒロビートの「みんなで遊ぶ」で一緒に遊ぼう! 部屋コード: ${view.code}${url ? `\n下のリンクを押すと、この部屋に入れるよ\n${url}` : ''}`;
     try {
       if (navigator.share) await navigator.share({ text });
       else if (navigator.clipboard) await navigator.clipboard.writeText(text);
@@ -5439,7 +5474,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         if (!masuSrc && !whoSrc) return <span aria-hidden="true" className="text-base">🎵</span>;
         return (
           <span data-rhythm-buddy-header-faces aria-hidden="true" className="relative flex h-[18px] items-center">
-            {masuSrc && <span className="block h-[18px] w-[18px] overflow-hidden rounded-full border border-white/80 bg-slate-800"><img src={masuSrc} alt="" draggable={false} className="h-full w-full object-contain" /></span>}
+            {masuSrc && <span className="block h-[18px] w-[18px] overflow-hidden rounded-full border border-white/80 bg-slate-800"><img src={masuSrc} style={monsterArtStyle(masuSrc, undefined, "h-full w-full object-contain", 1)} alt="" draggable={false} className="h-full w-full object-contain" /></span>}
             {whoSrc && <span className={`block h-[18px] w-[18px] overflow-hidden rounded-full border border-white/80 bg-slate-800 ${masuSrc ? '-ml-1.5' : ''}`}><img src={whoSrc} alt="" draggable={false} className="h-full w-full object-cover" /></span>}
           </span>
         );
@@ -5674,7 +5709,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     // 横画面の切り欠き(カメラの欠け)に、左の助手の欄・戻る・🔄 が入らないよう、左右に安全な余白(--mh-sa-left/right)を取る(2026-11-28)。
     //   縦・PC・🔄横は 0 なので今までどおり。舞台の飾り(RhythmModeSelectStage)は absolute なので画面いっぱいのまま
     return (
-      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
+      <main data-rhythm-mode-select data-rhythm-multi-step="rooms" data-rbt-hub={homeRefreshOn() && rankHubOpen ? '1' : undefined} className={`${shell} mhms-stage${homeRefreshOn() ? ' mhbr-refit' : ''}`} style={{ paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
         <style data-rhythm-mode-v2-skin>{RHYTHM_MODE_SELECT_V2_CSS}</style>
         <RhythmModeSelectStage />
         <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/70 px-2 py-1" style={{ paddingTop: 'calc(0.25rem + var(--mh-sa-top))' }}>
@@ -5734,7 +5769,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span className="mhbr-stage" aria-hidden="true">
                     <img className="mhbr-scene" src="images/home-refresh/scenes/beat.webp" alt="" draggable={false}/>
                     {entryArt && <>
-                      <img data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)} alt="" draggable={false}/>
+                      <EntranceStand data-mode-v2-hero-stand data-rhythm-mode-assistant-art src={homeRefreshEntryStandSrc(ms.assistant)}/>
                       <img data-beat-entry-illumine className="mhbr-guest" src={ILLUMINE_IMG} alt="" draggable={false}/>
                       <span className="mhbr-name">{ms.assistant.name}</span>
                     </>}
@@ -5781,7 +5816,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span aria-hidden="true" className="mhms-mark">FREE MATCH</span>
                   {/* 320幅では3行(題・説明・待ち人数)が札の下の端で切れていた。細い端末だけ絵文字を小さくし、間を詰める(2026-10-26 カゲあつ) */}
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🎮</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small><RhythmMultiLobbyCount /></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">フリーマッチ</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? jaWrap(`最大${RHYTHM_MULTI_ROOM_MAX}人で協力`) : jaWrap(`だれとでも最大${RHYTHM_MULTI_ROOM_MAX}人で協力`)}</small>{!homeRefreshOn() && <RhythmMultiLobbyCount />}</span>
+                  {homeRefreshOn() && <RhythmMultiLobbyCount />}
                   {/* いまモンヒロビートにいる人(フレンド・立ち絵を出していないときは練習中の助手も)。札の幅いっぱいの行に、顔と名前の札で(2026-12-20 社長「もっと見やすく」) */}
                   <RhythmFreeCardPeople assistants={ms.assistant && ms.showArt ? [] : beatAssistants} friends={beatFriends} max={3}
                     onPick={setBeatPick} onMore={() => setBeatListOpen(true)} resolveIconUrl={resolveIconUrl} />
@@ -5791,7 +5827,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card private mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.2s' }}>
                   <span aria-hidden="true" className="mhms-mark">PRIVATE</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🔑</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">プライベート</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? jaWrap('フレンドと遊ぶ') : jaWrap('合言葉でフレンドと遊ぶ')}</small></span>
                 </button>}
               </section>}
               {ms.multi && <section data-mode-v2-group="solo-side" aria-label="挑戦と順位">
@@ -5807,7 +5843,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   className="mhms-card rank mhms-in flex min-h-[58px] min-w-0 flex-col items-start justify-center gap-1 bg-gradient-to-br from-lime-200 via-emerald-300 to-teal-500 px-3 text-left text-slate-950 active:scale-[.97] landscape:min-h-[76px] landscape:flex-row landscape:items-center landscape:gap-2" style={{ animationDelay: '.24s' }}>
                   <span aria-hidden="true" className="mhms-mark">RANKING</span>
                   <span aria-hidden="true" className="mhms-ico relative text-3xl leading-none portrait:text-2xl">🏆</span>
-                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80">全国とマスモンの順位</small></span>
+                  <span className="relative min-w-0"><b className="block text-[18px] font-black italic leading-tight">ランキング</b><small className="block text-[10px] font-black leading-tight text-slate-900/80" style={JA_LABEL_STYLE}>{homeRefreshOn() ? jaWrap('全国とマスモン') : jaWrap('全国とマスモンの順位')}</small></span>
                 </button>}
               </section>}
             </div>
@@ -5843,7 +5879,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             <div data-mode-v2-dock aria-label="メニュー" className={`mhms-in grid gap-2 ${ms.multi ? 'grid-cols-5 gap-1.5' : 'grid-cols-3'}`} style={{ animationDelay: '.28s' }}>
               <button data-rhythm-demo-monsters type="button" aria-label={`マスモン設定(${ms.monsterCount}/${ms.monsterMax}体)`} onClick={ms.onMonsters} className={`${tile} mhms-glass min-w-0 text-fuchsia-100`}>
                 <span data-rhythm-demo-monsters-faces aria-hidden="true" className="flex h-6 items-center">{ms.monsterFaces.length
-                  ? ms.monsterFaces.map((face, i) => <span key={face.id} className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-fuchsia-200/70 bg-slate-950" style={i ? { marginLeft: '-7px' } : undefined}>{face.src && <img src={face.src} alt="" draggable={false} className="h-full w-full object-cover" />}</span>)
+                  ? ms.monsterFaces.map((face, i) => <span key={face.id} className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-fuchsia-200/70 bg-slate-950" style={i ? { marginLeft: '-7px' } : undefined}>{face.src && <img src={face.src} style={monsterArtStyle(face.src, undefined, "h-full w-full object-cover")} alt="" draggable={false} className="h-full w-full object-cover" />}</span>)
                   : <span className="text-lg leading-none">👾</span>}</span>
                 <span className="whitespace-nowrap text-[10px] font-black">マスモン {ms.monsterCount}/{ms.monsterMax}</span>
               </button>
@@ -5975,11 +6011,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                     </div>
                     <div className="min-h-0 flex-1 overflow-y-auto">
                       <PlayerRankBoard kind="beat" fetchTop={sbFetchBeatRanks} fetchMine={async () => sbFetchBeatRankMine(await ensureBreederId())}
-                        renderIcon={rankingSupport && rankingSupport.breederIcon} selfXp={Number(ms.beatRankXp) || 0} />
+                        renderIcon={rankingSupport && rankingSupport.breederIcon} selfXp={Number(ms.beatRankXp) || 0} onPlay={ms.onSolo ? () => { setRankHubOpen(false); ms.onSolo(); } : null} />
                     </div>
                   </div>
                 )
-                : <RhythmBuddyRankingBoard renderBreederIcon={rankingSupport && rankingSupport.breederIcon} selfName={myProfile().name} onClose={() => setRankHubOpen(false)} friendIds={friendsOn ? (roster || []).map((f) => f.otherId) : null} />}
+                : <RhythmBuddyRankingBoard renderBreederIcon={rankingSupport && rankingSupport.breederIcon} selfName={myProfile().name} onClose={() => setRankHubOpen(false)} friendIds={friendsOn ? (roster || []).map((f) => f.otherId) : null} onGoRoom={() => { setRankHubOpen(false); setMessage(''); setFreeList(false); setFreeOpen(true); }} />}
             </div>
             <div data-rhythm-mode-ranking-tabs className="flex shrink-0 gap-2 border-t border-white/10 bg-slate-900 px-3 pt-2" style={{ paddingBottom: 'calc(0.5rem + var(--mh-sa-bottom))' }}>
               {/* 320幅で「マスモンランキ／ング」と言葉の途中で折れていた。細い端末では字を11pxにして1行に収める(2026-10-26)。
@@ -6043,7 +6079,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   <span className="mhg-tag-text"><b>観戦を許す</b><small>演奏中、ほかの人が見られます</small></span></button>}
                 {/* 選曲の制限時間。部屋主が決める(ほかの人には、決まった時間だけ見せる)。2026-10-07・ユーザー指示 */}
                 {view && room && <div data-rhythm-multi-select-time-row className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <small className="shrink-0 text-[10px] font-black text-slate-400">選曲の制限時間</small>
+                  <small className="shrink-0 text-[10px] font-black text-slate-400">選曲の<wbr/>制限時間</small>
                   {isHost
                     ? <div className="mhg-seg" role="group">{RHYTHM_MULTI_SELECT_SEC_OPTIONS.map((sec) => (
                       <button key={sec} type="button" data-rhythm-multi-select-sec={sec} aria-pressed={rhythmMultiNormalizeSelectSec(room.selectSec) === sec} onClick={() => RHYTHM_MULTI.setSelectSeconds(sec)}
@@ -6180,8 +6216,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 {isMvp && <b data-rhythm-multi-mvp className="mhmv-badge absolute left-1/2 top-1 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-amber-300 via-yellow-100 to-amber-400 px-2.5 py-0.5 text-[11px] font-black tracking-wider text-slate-950 shadow-[0_0_12px_rgba(252,211,77,.9)] landscape:text-[13px]">👑 MVP</b>}
                 <span className={`relative z-10 shrink-0 rounded-full ${isMvp ? 'mhmv-ring' : ''}`}>
                   <RhythmMultiAvatar m={r.m} resolveIconUrl={resolveIconUrl} sizeClass="h-12 w-12 landscape:h-16 landscape:w-16 [@media(max-height:440px)]:h-11 [[data-mh-view-rotation=true]_&]:h-11 [@media(max-height:440px)]:w-11 [[data-mh-view-rotation=true]_&]:w-11" />
+                  {/* 新しい見た目: 名前の後ろの「(あなた)」は細い札で名前ごと切れたので、顔の下の縁の札にする(2026-12-23) */}
+                  {r.m.id === view.selfId && homeRefreshOn() && <b data-rhythm-multi-self-mark>あなた</b>}
                 </span>
-                <span className={`relative z-20 mt-1 w-full shrink-0 truncate text-[10px] font-black landscape:text-xs ${isMvp ? 'text-amber-100' : ''}`}>{r.m.name}{r.m.id === view.selfId ? '(あなた)' : ''}</span>
+                <span className={`relative z-20 mt-1 w-full shrink-0 truncate text-[10px] font-black landscape:text-xs ${isMvp ? 'text-amber-100' : ''}`}>{r.m.name}{r.m.id === view.selfId && !homeRefreshOn() ? '(あなた)' : ''}</span>
                 <RhythmMultiFcLabel text={r.res && !r.res.quit && r.res.cleared && r.res.fc > 0 ? RHYTHM_MULTI_FC_LABELS[r.res.fc].replace('!', '') : ''} />
                 <b data-rhythm-multi-score className={`block w-full shrink-0 text-[10px] font-black leading-tight tracking-tighter tabular-nums landscape:text-base landscape:tracking-normal [@media(max-height:440px)]:text-sm [[data-mh-view-rotation=true]_&]:text-sm ${isMvp ? 'text-amber-200' : ''}`}>{r.res ? (r.res.quit ? 'リタイア' : (Number(r.res.score) || 0).toLocaleString()) : r.m.gone ? '—' : 'ライブ中…'}</b>
                 {r.res && !r.res.quit && <>
@@ -6357,12 +6395,14 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
       <main data-rhythm-multi data-rhythm-multi-step="ready" className={shell}>
         {/* 部屋主の「すぐ開始」は下の準備完了のボタンへまとめた(2026-11-22 r1119-094・点検 N36「次に押す物が2つ」) */}
         {header('難易度選択', leaveRoom, { timer: room.left })}
+        {singularityAsk && !iAmReady && <RhythmSingularityNotice onClose={() => setSingularityAsk(false)} onPick={() => { setSingularityAsk(false); RHYTHM_MULTI.setDiff('SINGULARITY'); }} />}
         <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} size="tall"
           badgeOf={(m) => (m.readyRound === room.round ? { text: '準備完了', cls: 'bg-emerald-400 text-slate-950', sub: m.diff } : { text: '準備中', cls: 'bg-slate-600 text-white', sub: m.diff })} />
-        <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-white/10 bg-slate-950/95 p-2 landscape:flex-row landscape:items-center landscape:gap-3" style={{ paddingBottom: 'calc(.5rem + var(--mh-sa-bottom))' }}>
+        <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-white/10 bg-slate-950/95 p-2 landscape:min-h-[72px] landscape:shrink landscape:flex-row landscape:items-center landscape:gap-3" style={{ paddingBottom: 'calc(.5rem + var(--mh-sa-bottom))' }}>
           {drawnSong && (
             // 縦は札の下が約250px空いていたので、これから遊ぶ曲を大きく出す(ジャケット120px・2026-11-22 r1119-094・点検 N34)。横・🔄横は今までの大きさ。高さの低い縦(SE)は少し小さく
-            <div data-rhythm-multi-drawn-box className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-900/90 p-2 [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:p-1.5 landscape:gap-2 landscape:p-1.5 landscape:w-[32%]">
+            // 低い横画面(320 の高さ)では札が欄より高くなり、演出と「みんなのスコア」が画面の外で押せなかった。札の中で送る(2026-12-22)
+            <div data-rhythm-multi-drawn-box className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-900/90 p-2 [@media(max-height:620px)]:gap-2 [@media(max-height:620px)]:p-1.5 landscape:gap-2 landscape:p-1.5 landscape:w-[32%] landscape:max-h-full landscape:items-start landscape:overflow-y-auto">
               <span className="h-[120px] w-[120px] shrink-0 [@media(max-height:760px)]:h-20 [@media(max-height:760px)]:w-20 [@media(max-height:620px)]:!h-12 [@media(max-height:620px)]:!w-12 landscape:!h-12 landscape:!w-12"><RhythmSongArt song={drawnSong} large marked={false} /></span>
               <div className="min-w-0 flex-1">
                 <small className="block text-[10px] font-black text-slate-400 landscape:text-[9px]">ライブする曲</small>
@@ -6390,17 +6430,20 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
             </div>
           )}
           {/* 難易度のボタン。HELL のある曲は6つ並ぶ(2026-10-13 社長「マルチも通常と同じ仕様にして」)。鍵つきは、ひとりのときと同じく「◯◯で解放」を出す */}
-          <div data-rhythm-multi-difficulties={drawnDiffs.length} className="grid gap-1.5 landscape:flex-1" style={{ gridTemplateColumns: `repeat(${Math.max(1, drawnDiffs.length)},minmax(0,1fr))` }}>
+          <div data-rhythm-multi-difficulties={drawnDiffs.length} className={`grid gap-1.5 landscape:flex-1${drawnDiffs.some((d) => d.id === 'SINGULARITY') ? ' [@media(max-height:340px)]:self-start' : ''}`} style={{ gridTemplateColumns: `repeat(${Math.max(1, drawnDiffs.filter((d) => d.id !== 'SINGULARITY').length)},minmax(0,1fr))` }}>
             {drawnDiffs.map((d) => {
               const open = drawnOpenDiffs.some((x) => x.id === d.id);
               const need = open ? null : rhythmDifficultyUnlockRequirement(d.id, drawnSong ? drawnSong.songId : '');
               const level = drawnSong && drawnSong.difficulties && drawnSong.difficulties[d.id] ? Number(drawnSong.difficulties[d.id].level) || 0 : 0;
               const active = shownDiffId === d.id;
+              // SINGULARITY はほかの札の下に、横いっぱいの1段(ひとりの曲えらびと同じ札)。初めての時は「視点が激しく動く」の一言をはさむ
+              if (d.id === 'SINGULARITY') return <RhythmSingularityPlate key={d.id} attrs={{ 'data-rhythm-multi-difficulty': d.id, 'data-rhythm-multi-difficulty-locked': open ? '0' : '1' }} level={level || '-'} on={active} open={open} disabled={iAmReady} need={need || ''}
+                onPick={() => { if (rhythmSingularityNoticeNeeded()) setSingularityAsk(true); else RHYTHM_MULTI.setDiff(d.id); }} />;
               return (
                 <button key={d.id} type="button" data-rhythm-multi-difficulty={d.id} data-rhythm-multi-difficulty-locked={open ? '0' : '1'} disabled={!open || iAmReady} onClick={() => RHYTHM_MULTI.setDiff(d.id)} title={need ? `${need}をクリアすると挑めます` : undefined}
                   className={`flex min-h-[52px] flex-col items-center justify-center rounded-full border-2 text-[9px] font-black disabled:opacity-40 ${active ? 'border-fuchsia-300 bg-fuchsia-600 text-white' : 'border-white/20 bg-slate-800 text-slate-200'}`}>
                   <span className="text-base leading-none">{level || '-'}</span>
-                  <span className="leading-tight">{open ? d.id : `🔒${d.id}`}</span>
+                  <span className="leading-tight">{open || homeRefreshOn() ? d.id : `🔒${d.id}`}</span>
                   {need && <small data-rhythm-multi-difficulty-need={d.id} className="block max-w-full whitespace-normal text-center text-[7px] leading-[1.05] opacity-80 [word-break:keep-all]">{need}で<wbr />解放</small>}
                 </button>
               );
@@ -6429,10 +6472,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     return { text: '選曲済', cls: 'bg-fuchsia-400 text-slate-950', sub: song ? rhythmSongFullName(song) : 'おまかせ' };
   };
   return (
-    <main data-rhythm-multi data-rhythm-multi-step="select" className={shell}>
+    <main data-rhythm-multi data-rhythm-multi-step="select" data-rbt-songs={homeRefreshOn() ? '1' : undefined} className={shell}>
       {header('楽曲シャッフル ・ 選曲', leaveRoom, { timer: room.deadline ? room.left : null, advance: '締め切る', buddy: true, selectTime: true, exitLabel: 'ルームを出る' })}
       <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} badgeOf={pickLabel} size="strip" />
-      <RhythmSongSelect
+      <RhythmSongSelect roomPanel
         songs={songs}
         difficulties={difficultyList}
         bestRecords={bestRecords}

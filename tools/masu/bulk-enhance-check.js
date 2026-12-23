@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // マスモンの「まとめて強化」が正しく動くかを実ブラウザで確認する。
 //
@@ -62,8 +63,8 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 30000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 30000 });
-  await pointerDown({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 30000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
 
   const click = (text) => page.evaluate((t) => {
@@ -110,8 +111,11 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   check('詳細の育成・カスタムから強化の画面を開ける', opened);
 
   const text = () => page.evaluate(() => (document.body ? document.body.innerText : '').replace(/\s+/g, ' '));
-  check('まとめて強化の枠が出ている', (await text()).includes('まとめて強化'));
-  check('リセット済みの同じ個体にだけ復元ボタンを表示する', (await text()).includes('リセット前の配分を復元'));
+  // 新しい見た目(65-refresh-enhance.jsx)は、画面ぜんぶが「まとめて強化」で、枠の題は無い。振る行と単位の並びがある事を見る
+  const NEW = await page.locator('.mh-enh-list').count() > 0;
+  const RESTORE = NEW ? 'リセット前に戻す' : 'リセット前の配分を復元', CLEAR = NEW ? '取り消す' : '配分を全て取消';
+  check('まとめて強化の枠が出ている', NEW ? await page.locator('.mh-enh-rows').count() === 2 && await page.locator('.mh-enh-units button').count() === 5 : (await text()).includes('まとめて強化'));
+  check('リセット済みの同じ個体にだけ復元ボタンを表示する', (await text()).includes(RESTORE));
 
   const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_masu_mons'))[0]);
   const before = await stored();
@@ -122,15 +126,17 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   const clickControl = (aria) => page.locator(`button[aria-label="${aria}"]`).click();
   const shownAllocation = () => page.evaluate(() => {
     const area = document.querySelector('[aria-label="強化の確定操作"]');
+    const pts = document.querySelector('.mh-enh-points'); // 新しい見た目: 残りは上の絵の札「強化P 12 / 34」。まだ振っていない時は残りだけ
+    if (pts) { const n = (pts.innerText.match(/[\d,]+/g) || []).map((x) => Number(x.replace(/,/g, ''))); return n.length ? { left:n[0], total:n.length > 1 ? n[1] : n[0], text:`${pts.innerText} ${area ? area.innerText : ''}`.replace(/\s+/g, ' ') } : null; }
     const match = area?.innerText.match(/残りpt\s*(\d+)\s*\/\s*(\d+) pt/);
     return match ? { left:Number(match[1]), total:Number(match[2]), text:area.innerText } : null;
   });
 
-  await click('リセット前の配分を復元');
+  await click(RESTORE);
   let allocation = await shownAllocation();
   check('復元すると以前の4距離・4能力構成を仮配分する', allocation && allocation.total-allocation.left === 10, allocation?.text);
   check('復元しただけではセーブ値が変わらない', JSON.stringify(await stored()) === JSON.stringify(before));
-  await click('配分を全て取消');
+  await click(CLEAR);
 
   check('1P・5P・10P・100P・MAXの共通切替がある', await page.locator('[aria-label="振り分け単位"] button').count() === 5);
 
@@ -151,7 +157,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   allocation = await shownAllocation();
   check('−で選択単位ぶん仮配分が戻る', allocation && allocation.total-allocation.left === 6, allocation?.text);
 
-  await click('配分を全て取消');
+  await click(CLEAR);
   allocation = await shownAllocation();
   check('配分を全て取消で下書きだけ0になる', allocation && allocation.left === allocation.total, allocation?.text);
   check('配分全取消でもセーブ値が変わらない', JSON.stringify(await stored()) === JSON.stringify(before));
@@ -166,13 +172,13 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   const stopped = await shownAllocation();
   check('長押しで連続配分できる', held && held.total-held.left >= 2, held?.text);
   check('指を離すと長押しtimerが停止する', held && stopped && held.left === stopped.left, stopped?.text);
-  await click('配分を全て取消');
+  await click(CLEAR);
 
   // Cから現行の最大段階までだけ上がり、余ったポイントは残る。
   await clickExact('MAX'); await clickControl('零間合い適性を増やす');
   allocation = await shownAllocation();
   const maxDraftText = await text();
-  check('MAX配分で距離適性が現行上限を超えない', /C\s*→\s*M/.test(maxDraftText), maxDraftText.match(/C\s*→\s*\S+/)?.[0]);
+  check('MAX配分で距離適性が現行上限を超えない', /C\s*[→▶]\s*M(?![A-Z])/.test(maxDraftText), maxDraftText.match(/C\s*[→▶]\s*\S+/)?.[0]);
   check('距離適性上限で配分が止まりポイントが残る', allocation && allocation.left > 0, allocation?.text);
   await clickControl('零間合い適性を減らす');
   allocation = await shownAllocation();
@@ -183,7 +189,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   allocation = await shownAllocation();
   check('MAX配分は残りpt不足時に残量までで止まる', allocation && allocation.left === 0, allocation?.text);
   check('MAX下書き中もセーブ値が変わらない', JSON.stringify(await stored()) === JSON.stringify(before));
-  await click('配分を全て取消');
+  await click(CLEAR);
 
   // 最後は5Pを確定し、保存される量を検証する。
   await clickExact('5P'); await clickControl('零間合い適性を増やす'); await clickControl('ライフを増やす');
@@ -198,10 +204,11 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   check('ライフが5ポイント分上がる', after.statPoints.hp === 50, `+${after.statPoints.hp}`);
 
   // 強化を終えたら、入口だったマスモン詳細へ戻る(一覧まで戻されると染色などを続けられない)
-  await click('完了');
+  // 新しい見た目に「完了」は無く、見出しの「マスモン詳細へ戻る」で戻る
+  if (NEW) await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /マスモン詳細へ戻る/.test(b.innerText || b.getAttribute('aria-label') || ''))?.click()); else await click('完了');
   await page.waitForTimeout(1200);
   const back = await text();
-  check('強化から戻ると詳細へ戻る', back.includes('育成・カスタム') && back.includes('テストスエゾー'), back.slice(0, 60));
+  check('強化から戻ると詳細へ戻る', (NEW ? /この個体の強さ/.test(back) && !(await page.locator('.mh-enh-list').count()) : back.includes('育成・カスタム')) && back.includes('テストスエゾー'), back.slice(0, 60));
 
   check('操作中に致命的なJSエラーが出ない', fatal.length === 0, fatal.slice(0, 2).join(' / '));
 

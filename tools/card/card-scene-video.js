@@ -19,6 +19,7 @@
 // 撮り方: 場面の所だけ、ブラウザの画面配信(CDP の Page.startScreencast)でコマを時刻つきで集め、ffmpeg で 30コマ/秒の mp4 に組む。
 //   Playwright の recordVideo は deviceScaleFactor 2 でも 390幅のまま描く(780幅の枠の左半分に入るだけ)ので使わない。
 //   起動・スターター選びなどの準備の所は集めないので、動画に残らない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -51,7 +52,7 @@ const serve = () => new Promise((resolve) => {
 const bootToCardTop = async (page) => {
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 120000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.locator('[data-home-card-battle]').waitFor({ timeout: 30000 });
   await page.waitForTimeout(1500);
   for (let i = 0; i < 8; i++) {

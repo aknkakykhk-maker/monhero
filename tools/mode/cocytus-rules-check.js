@@ -33,6 +33,24 @@ const waveEnemy=G('extremeWaveEnemyMultiplier'),damage=G('extremeDamageTurnMulti
 const C=G('COCYTUS_SETTING'),rules=G('cocytusStageRules'),plan=G('extremeShieldLayerPlan'),afterHit=G('enemyAfterHit');
 const rush=G('extremeLayerRushHits'),view=G('enemyShellView');
 
+// 難易度えらびの「全WAVE詳細」は、実戦と同じ部品(applyExtremeEnemyRules)を通す。段階の倍率・ライフの上乗せ・シールドを手で掛けた値と同じになる
+{
+  const apply=G('applyExtremeEnemyRules'),pool=G('enemyShellPool');
+  const bad=[];
+  for(const s of G('ALL_EXTREME_DIFFICULTIES')) for(let w=1;w<=10;w++){
+    const id=w===9?'Durahan':w===10?'Moo':'Mocchi';
+    const base=Math.floor(1000*s.power*waveEnemy(s.id,w)),a=adjust(s.id,id);
+    const got=apply({id,hp:base,maxHp:base,atk:base},s.id,w);
+    let hp=a.lifeRate===1&&a.atkRate===1?base:Math.floor(base*a.lifeRate),shield=0;
+    const p=plan(s.id,w,hp,s.power);
+    if(p){hp=Math.max(1,Math.floor(hp*p.bodyRate));shield=p.layers.reduce((x,y)=>x+y,0);} else shield=G('extremeEnemyShellAmount')(hp,s.id,w);
+    if(got.maxHp!==hp||got.hp!==hp||pool(got)!==shield) bad.push(`${s.id}/W${w}`);
+  }
+  check('実戦と全WAVE詳細の敵の数字を作る部品が、段階・上乗せ・シールドを全部入れる',bad.length===0,bad.slice(0,5).join('・'));
+  const plain=apply({id:'Moo',hp:100,maxHp:100,atk:10},null,10);
+  check('特殊ルールの無い難易度では何も変わらない',plain.maxHp===100&&plain.atk===10&&pool(plain)===0);
+  check('全WAVE詳細がその部品を通し、シールドも出す',source.includes('applyExtremeEnemyRules(createBattleEnemy(index+1,waveDifficulty')&&source.includes('data-wave-shield'));
+}
 check('基本設定',C.id==='COCYTUS'&&C.japanese==='コキュートス'&&C.available&&C.debugAvailable&&C.power===500
   &&C.score===20&&C.xp===160&&C.gold===140&&C.psyche===250&&C.unlockRequirement==='ACHERON'); // 2026-12-06 ACHERON を足して EREBUS → ACHERON
 check('IDと動的キー',C.recordId==='COCYTUS'&&C.rankingId==='ExtremeCOCYTUS'
@@ -68,7 +86,7 @@ const foe=()=>({hp:1000,maxHp:1000,atk:100,shell:3000,maxShell:3000,shellLayers:
 check('1枚割るごとに攻撃+20%(足し算)',(()=>{const a=afterHit(foe(),3000);const b=afterHit(foe(),3000+3900+4800+5700);return a.atk===120&&b.atk===180&&b.shellBroken===4&&b.hp===1000;})());
 check('連撃はINFERNOと同じ(デュラハン4枚目で2・ムー4枚目で2・5枚目で3)、ほかは1',rush('COCYTUS',9,3)===1&&rush('COCYTUS',9,4)===2&&rush('COCYTUS',9,5)===2&&rush('COCYTUS',10,3)===1&&rush('COCYTUS',10,4)===2&&rush('COCYTUS',10,5)===3&&rush('COCYTUS',3,5)===1&&rush('COCYTUS',8,5)===1);
 check('見た目が読む状態にボスの印',view({...foe(),shellBoss:true}).boss===true&&view(foe()).boss===false&&view(foe()).total===4&&view(null).boss===false);
-check('本体: 層の敵にボスの印を付ける・解放の連鎖',source.includes('newEnemy.shellBoss=layerPlan.boss;')&&source.includes("setting.id==='COCYTUS'?cocytusUnlocked:false")&&source.includes("'INFERNOクリアで解放'"));
+check('本体: 層の敵にボスの印を付ける・解放の連鎖',source.includes('enemy.shellBoss=plan.boss;')&&source.includes("setting.id==='COCYTUS'?cocytusUnlocked:false")&&source.includes("'INFERNOクリアで解放'"));
 check('勇者の証はCOCYTUSで6個',/speciesChallenge:Object\.freeze\(\{ GOD:1, RAGNAROK:2, HELHEIM:3, ETERNAL:4, INFERNO:5, EREBUS:5, ACHERON:5, COCYTUS:6 \}\)/.test(source));
 
 const boss=(over)=>({hp:0,maxHp:1000,atk:200,layerAtkBase:100,layerAtkGain:0.2,shellBroken:5,shellLayerTotal:5,...over});

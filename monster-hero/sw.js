@@ -188,9 +188,25 @@ async function chartMatches(res, version) {
   return Array.from(new Uint8Array(digest, 0, 6), b => b.toString(16).padStart(2, '0')).join('') === version;
 }
 
+// もう配っていない絵の、いまの置き場所(2026-12-22 公開物を軽くした)。
+//   公開の前からゲームを開いたままの人は、前の道筋で取りに来る。絵が欠けないよう、同じ絵へ回す
+//   ・助手の全身画の原本 fullbody/ → 画面に出す版 fullbody-view/(tools/image/unpublished-art.js)
+//   ・png → 劣化なしの webp(tools/image/png-to-webp.js)
+function movedArt(path) {
+  const m = /^images\/assistant\/fullbody\/([a-z0-9_-]+)\.(?:png|webp)$/i.exec(path);
+  if (m) return `images/assistant/fullbody-view/${m[1]}.webp`;
+  return /^images\/.+\.png$/i.test(path) ? path.replace(/\.png$/i, '.webp') : null;
+}
+
 // 版違いを取得済みにせず、次も配信元に取りに行く。
 async function fetchAsset(req, chart, version) {
-  if (!chart) return fetch(req);
+  if (!chart) {
+    const res = await fetch(req);
+    if (res.status !== 404) return res;
+    const path = relPath(new URL(req.url)), to = path && movedArt(path);
+    if (!to) return res;
+    try { const moved = await fetch(`${SCOPE}${encodeURI(to)}`, { credentials: 'same-origin' }); return moved.ok ? moved : res; } catch (e) { return res; }
+  }
   const res = await fetch(req, { cache: 'no-store' });
   if (res.ok && !await chartMatches(res, version)) return Response.error();
   return res;

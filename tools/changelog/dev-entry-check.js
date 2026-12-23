@@ -195,5 +195,31 @@ if (!successOpen) {
   check('releaseFlag:monheroSuccess の項は、公開前のあいだ一覧に出ない', leaked.length === 0, leaked.map(e => e.title).join(' / '));
 }
 
+// ---- ⑧ 出し方の印(2026-12-23 社長が決めた5つ。changelog-help-update スキル §0) ----
+// 印の綴りを間違えると、画面はふつうに動いたまま「1行にまとまらない」「いつまでも出ない」になるので、ここで止める。
+// 新しいキーを作ったときは、スキルの表と ENTRY_KEYS の両方へ足す
+const ENTRY_KEYS = new Set(['date', 'type', 'group', 'status', 'title', 'items', 'seenAliases', 'helpId', 'image', 'assistantNotice', 'releaseFlag', 'unreleasedFlag', 'visibleFrom', 'gallery', 'pinUntil', 'pinEmoji', 'pinTop', 'pinTitle', 'idTitle', 'fixedId', 'id', 'video', 'videoPoster', 'listTitle', 'bannerPos', 'eventStartAt', 'eventEndAt', 'dev', 'link', 'minor', 'newsPin']);
+const FX_BUNDLE = 'fxBundle'; // まとめ待ちの演出の置き場。RELEASE_FLAGS には登録しない(登録の無い印はいつも切)
+const markNG = (list) => list.flatMap((e) => {
+  const at = `${e.date} ${String(e.title || '').slice(0, 24)}`;
+  const bad = Object.keys(e).filter((k) => !ENTRY_KEYS.has(k)).map((k) => `知らないキー「${k}」: ${at}`);
+  if ('minor' in e && e.minor !== true) bad.push(`minor は true だけ: ${at}`);
+  if (e.minor === true && (e.assistantNotice || e.image || e.gallery)) bad.push(`細かい直しに絵や助手の告知が付いている: ${at}`);
+  // 期限の書き間違いは、画面では黙って「留まらない」になる。長く居座らせないよう、出した日から31日までにする
+  if ('newsPin' in e) { const until = Date.parse(e.newsPin), from = Date.parse(`${String(e.date).replace(' ', 'T')}:00+09:00`); if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(String(e.newsPin)) || !(until > from && until - from <= 31 * 864e5)) bad.push(`newsPin の期限が読めない・長すぎる: ${at}`); }
+  for (const k of ['releaseFlag', 'unreleasedFlag']) if (k in e && !(e[k] in RELEASE_FLAGS) && !(k === 'releaseFlag' && e[k] === FX_BUNDLE)) bad.push(`知らない公開の印「${e[k]}」: ${at}`);
+  return bad;
+});
+const marks = markNG(CHANGELOG);
+check('項目のキー名と印に、綴りの間違いが無い', marks.length === 0, marks.slice(0, 6).join(' / '));
+check('まとめ待ちの印 fxBundle を、公開の印の一覧へ登録していない', !(FX_BUNDLE in RELEASE_FLAGS));
+{
+  const base = { date:'2026-12-23 10:00', type:'fix', title:'x', items:['y'] };
+  check('細かい直しは、今の画面でも消えずに出る', changelogForPlayers({ ...base, minor:true }, Date.now()) === true);
+  check('まとめ待ちの演出は、画面に出ない', changelogForPlayers({ ...base, releaseFlag:FX_BUNDLE }, Date.now()) === false);
+  const caught = [{ ...base, minar:true }, { ...base, minor:'true' }, { ...base, releaseFlag:'fxBandle' }, { ...base, minor:true, image:'a.jpg' }, { ...base, newsPin:'2027/1/6' }, { ...base, newsPin:'2027-12-31T00:00:00+09:00' }].filter((e) => markNG([e]).length === 1).length;
+  check('綴りの間違いを、この検査が本当に見つける', caught === 6 && markNG([{ ...base, minor:true }, { ...base, releaseFlag:FX_BUNDLE }]).length === 0, `${caught}/6`);
+}
+
 console.log(failed === 0 ? '\nすべてOK' : `\n${failed}件のNGがあります`);
 process.exit(failed === 0 ? 0 : 1);

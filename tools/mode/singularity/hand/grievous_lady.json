@@ -1,0 +1,31 @@
+{
+  "idea": "光の空と影の空が、道がぐにゃりと裏返るたびに入れ替わる",
+  "looks": [[86,"march",350],[94,"mad",350],[102,"march",350],[110,"mad",350]],
+  "bars": [
+    [86,1,"in:warp"],
+    [87,1,"part:sway2",1.1],
+    [88,1,"part:highlow",1],
+    [89,1,"part:gaze",1],
+    [90,1,"part:sway",1.1],
+    [91,1,"part:climb",1],
+    [92,2,"rest"],
+    [94,1,"in:warp"],
+    [95,1,"part:shake",1.1],
+    [96,1,"part:cut",1],
+    [97,1,"part:drop",1],
+    [98,1,"part:shake",1.1],
+    [99,1,"part:squeeze",1],
+    [100,2,"rest"],
+    [102,1,"in:warp"],
+    [103,1,"part:climb",1],
+    [104,1,"part:sway2",1.1],
+    [105,1,"part:gaze",1],
+    [106,1,"part:highlow",1],
+    [107,1,"part:sway",1.1],
+    [108,2,"rest"],
+    [110,1,"in:warp"],
+    [111,3,"big:frenzy",1.15],
+    [114,1,"part:shake",1.1]
+  ],
+  "end": "twist"
+}

@@ -200,11 +200,63 @@ const amgtBackupBeforeTech2 = async (trainRaw) => {
     await storeSet(AMGT_TECH2_FLAG, true, false);
   } catch (_) { /* 写せなかったときは印を付けない(次に開いたときもう1度やる) */ }
 };
+// 技を1つも覚えていない記録に、その種類が初めから覚えている技だけを1回足す(2026-12-23 社長「足す」)。
+//   触るのは「覚えた技」が空の一覧だと確かに読めた物だけ。1つでもある・読めない・知らない種類の記録は、そのまま残す
+//   足すのは技の id と、その技の熟練が無いときの初めの値だけ。初めの値は、同じ値から始まって下がらない3つ(ガード・間合い・交代)のいちばん小さい値
+const AMGT_FILL_FLAG = 'mh_assistant_masmon_learn_fill_v1';
+const AMGT_FILL_PRE_KEY = 'mh_assistant_masmon_train_v1_pre_learn_fill';
+const AMGT_FILL_SLEEP_PRE_KEY = 'mh_assistant_masmon_sleep_v1_pre_learn_fill';
+const amgtIsObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const amgtFillEntry = (e, monster) => {
+  if (!amgtIsObj(e) || !amgtIsObj(e.m) || !Array.isArray(e.learn) || e.learn.length) return e;
+  const ids = amgtTechsOf(monster).filter(t => t.learn && t.learn.start).map(t => t.id); if (!ids.length) return e;
+  const sense = AMGT_SENSE_KEYS.map(k => e.m[k]); const base = sense.every(Number.isFinite) ? amgtNum(Math.min(...sense), 0, 0, 100) : 0;
+  const m = { ...e.m }; for (const id of ids) if (!Number.isFinite(m[id])) m[id] = base;
+  return { ...e, m, learn: ids };
+};
+// 保存の形のまま(正規化を通さずに)直す。直す物が無ければ、渡された物をそのまま返す
+const amgtFillTrain = (raw) => {
+  if (!amgtIsObj(raw) || !amgtIsObj(raw.mons)) return raw;
+  let hit = false; const mons = { ...raw.mons };
+  for (const [aid, ms] of Object.entries(raw.mons)) {
+    if (!amgtOkAid(aid) || !amgtIsObj(ms)) continue;
+    const one = { ...ms };
+    for (const [key, e] of Object.entries(ms)) { const k = /^[1-8]:(\w{2,40})$/.exec(key); const x = k ? amgtFillEntry(e, k[1]) : e; if (x !== e) { one[key] = x; hit = true; } }
+    mons[aid] = one;
+  }
+  return hit ? { ...raw, mons } : raw;
+};
+const amgtFillSleep = (raw) => { // 冬眠中のマスモンが持つ修行の写し(beds[].t)
+  if (!amgtIsObj(raw) || !Array.isArray(raw.beds)) return raw;
+  let hit = false;
+  const beds = raw.beds.map(b => { if (!amgtIsObj(b) || !amgtIsObj(b.row) || typeof b.row.monster !== 'string') return b; const t = amgtFillEntry(b.t, b.row.monster); if (t === b.t) return b; hit = true; return { ...b, t }; });
+  return hit ? { ...raw, beds } : raw;
+};
+// 起動ごとに1回だけ動く(修行と冬眠の両方の読み込みが、これを待ってから読む)。元の記録を別のキーへ写してから書き、全部書けたときだけ印を付ける
+let amgtFillJob = null;
+const amgtFillOnce = () => {
+  amgtFillJob = amgtFillJob || (async () => {
+    try {
+      if (!amgtOn() || typeof storeGet !== 'function' || typeof storeSet !== 'function') return;
+      if (typeof ASSISTANT_MASMON_TECHS === 'undefined' || !ASSISTANT_MASMON_TECHS || !(ASSISTANT_MASMON_TECHS.version >= 2)) return; // 技の表が無いときは何もしない(印も付けない)
+      if (await storeGet(AMGT_FILL_FLAG, false, false)) return;
+      for (const [key, pre, fill] of [[ASSISTANT_MASMON_TRAIN_KEY, AMGT_FILL_PRE_KEY, amgtFillTrain], ['mh_assistant_masmon_sleep_v1', AMGT_FILL_SLEEP_PRE_KEY, amgtFillSleep]]) {
+        const raw = await storeGet(key, null, false); const next = fill(raw);
+        if (next === raw) continue;
+        if (await storeGet(pre, null, false) == null && await storeSet(pre, raw, false) === false) return; // 写しを残せないときは直さない
+        if (await storeSet(key, next, false) === false) return;
+      }
+      await storeSet(AMGT_FILL_FLAG, true, false);
+    } catch (_) { /* 印を付けないので、次に開いたときもう1度やる */ }
+  })();
+  return amgtFillJob;
+};
 const AMGT_STORE = { state: normalizeAssistantMasmonTrain(null), loaded: false, subs: new Set(), dirty: false,
   set(next) { this.state = next; this.subs.forEach(f => { try { f(next); } catch (_) {} }); },
   load() { // 読み込みは1回だけ(同時に呼ばれても、あとから終わった方が古い値で戻さない・ミハリ 11-11)
     if (this.loaded) return Promise.resolve(this.state);
     this._p = this._p || (async () => {
+      await amgtFillOnce();
       let raw = null; try { raw = typeof storeGet === 'function' ? await storeGet(ASSISTANT_MASMON_TRAIN_KEY, null, false) : null; } catch (_) {}
       await amgtBackupBeforeTech2(raw);
       this.loaded = true; this.set(normalizeAssistantMasmonTrain(raw)); return this.state;

@@ -52,7 +52,7 @@ assert(source.includes("disabled={!previewable} onClick={()=>setShowWaveDetails(
   && source.includes("const extreme=gameState==='EXTREME_DIFFICULTY_SELECT'")
   && source.includes("const powerOverride=extreme?extremePreviewSetting.power:null")
   // 2026-09-21 にタクティクス専用の敵が入り、どちらの並びを使うかを options.mode で渡すようになった
-  && source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,1,{mode:battleMode})'), 'EXTREME must open the shared WAVE details with its battle power override');
+  && source.includes('createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode})'), 'EXTREME must open the shared WAVE details with its battle power override');
 assert(source.includes("{previewable?'全WAVE詳細':'まだ見られません'}"), 'only unlocked previewable tiers may open WAVE details');
 
 // --- ③ EXTREME固有ルール ---
@@ -92,7 +92,7 @@ assert(source.includes('const battleSetting=extremeRunRef.current?extremeRuleSet
   // 2026-09-20 にタクティクスの敵の強さ(供モンの総合力に応じた倍率)が、
   // 2026-09-21 にタクティクス専用の敵の並び(options.mode)が足された。
   // どちらもクラシックでは1倍・既存の並びのままなので、極限の×13の渡し方は変わっていない
-  && source.includes('createBattleEnemy(w,difficulty,forcedEnemyKey,battleSetting?.power??null,enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode})'), 'only an extreme run may override enemy power and apply its turn multiplier');
+  && source.includes('createBattleEnemy(w,difficulty,forcedEnemyKey,battleSetting?.power??null,enemyTurnMultiplier*stagedEnemyMultiplier*tacticsEnemyBoost,{mode:runMode,actionDifficulty:extremeRunRef.current?extremeDifficulty:null})'), 'only an extreme run may override enemy power and apply its turn multiplier');
 assert(source.includes('const hasPowerOverride = powerOverride !== null && powerOverride !== undefined && Number.isFinite(Number(powerOverride));')
   && source.includes('const mod = hasPowerOverride ? Number(powerOverride) : QUICK_DIFFICULTY_SETTINGS[safeDifficulty].power;'), 'a null override must fall back to the difficulty power');
 // デバッグから入った周回は debugBattleRef が true のままなので、報酬・記録・ランキングをすべて通らない

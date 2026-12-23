@@ -82,6 +82,11 @@ try { setTimeout(() => { try { if (amgpOn()) void amgpLoad(); } catch (_) {} }, 
 // 段(1〜5)・計画できる数・次の段までの日数
 const amgpStageOf = (days) => { const d = Number.isFinite(days) ? days : 0; const lv = AMGP_STAGE_DAYS.filter(x => d >= x).length; return { lv, cap: lv, next: lv < AMGP_MAX ? AMGP_STAGE_DAYS[lv] : null }; };
 const amgpPickIndex = (aid, row, st = AMGP_STORE.state) => (row ? st.picks.findIndex(p => p.aid === aid && p.slot === row.slot && p.monster === row.monster) : -1);
+// いま枠にいる子の計画だけ(入れ替えでいなくなった子は数えない)。助手のマスモンを読み終える前は、そのまま返す
+const amgpLivePicks = (st = AMGP_STORE.state) => {
+  if (typeof ASSISTANT_MASMON_STORE === 'undefined' || !ASSISTANT_MASMON_STORE.loaded || typeof assistantMasmonRowsOf !== 'function') return st.picks;
+  return st.picks.filter(p => { const rows = assistantMasmonRowsOf(ASSISTANT_MASMON_STORE.state, p.aid); return !rows.length || rows.some(r => r.slot === p.slot && r.monster === p.monster); });
+};
 const amgpCodeAt = (key, slot, st = AMGP_STORE.state) => (st.once[key] && st.once[key].s === slot ? st.once[key].c : ((st.week[key] || [])[amgpCellOf(slot)] || 'A'));
 const amgpCondAt = (key, slot, cs = AMGP_CSTORE.state) => { const c = cs.mons[key]; return c && c.from < slot && slot <= c.until ? c : null; };
 // 回の始めの値でサボるか(疲れ60以上 または ストレス50以上)
@@ -198,8 +203,9 @@ const amgpSetPick = (aid, row, on, now = Date.now()) => {
   if (!amgpOn() || !AMGP_STORE.loaded || !row) return false;
   const st = AMGP_STORE.state; const i = amgpPickIndex(aid, row, st); const key = amgpKey(aid, row.slot, row.monster);
   if (!on) { if (i < 0) return false; return AMGP_STORE.save({ ...st, picks: st.picks.filter((_, j) => j !== i) }); }
-  if (i >= 0 || st.picks.length >= amgpStageOf(st.days).cap || !amgpKeyOk(key)) return false;
-  return AMGP_STORE.save({ ...st, picks: [...st.picks, { aid, slot: row.slot, monster: row.monster, at: amgSlotOf(now) }], week: st.week[key] ? st.week : { ...st.week, [key]: amgpBlankWeek() } });
+  const live = amgpLivePicks(st);
+  if (i >= 0 || live.length >= amgpStageOf(st.days).cap || !amgpKeyOk(key)) return false;
+  return AMGP_STORE.save({ ...st, picks: [...live, { aid, slot: row.slot, monster: row.monster, at: amgSlotOf(now) }], week: st.week[key] ? st.week : { ...st.week, [key]: amgpBlankWeek() } });
 };
 const amgpSetCells = (key, cells) => { // cells = { [マスの番号]: code }
   if (!AMGP_STORE.loaded || !amgpKeyOk(key)) return false;
@@ -232,8 +238,9 @@ const amgpMigrate = (now = Date.now()) => {
     const code = x.a === 'rest' ? 'R' : x.a === 'play' ? 'P' : (x.a === 'light' || x.a === 'heavy') && AMG_KEYS.includes(x.k) ? `${x.a === 'heavy' ? 'H' : 'L'}:${x.k}` : '';
     if (!code || !amgpKeyOk(key)) continue;
     if (!st.picks.some(q => amgpKey(q.aid, q.slot, q.monster) === key)) {
-      if (st.picks.length >= amgpStageOf(st.days).cap) continue;
-      st = { ...st, picks: [...st.picks, { aid, slot: row.slot, monster: row.monster, at: nowSlot }], week: st.week[key] ? st.week : { ...st.week, [key]: amgpBlankWeek() } };
+      const live = amgpLivePicks(st);
+      if (live.length >= amgpStageOf(st.days).cap) continue;
+      st = { ...st, picks: [...live, { aid, slot: row.slot, monster: row.monster, at: nowSlot }], week: st.week[key] ? st.week : { ...st.week, [key]: amgpBlankWeek() } };
     }
     st = { ...st, once: { ...st.once, [key]: { s: x.s, c: code } } };
   }
@@ -313,7 +320,7 @@ function AssistantMasmonNoteBand({ land = false }) {
     <button type="button" onClick={() => assistantMasmonNoteOpen()} data-amgp-band className={`mx-3 ${land ? 'mb-1' : 'mb-2'} flex min-h-[44px] w-[calc(100%-24px)] items-center gap-2 rounded-2xl border border-emerald-300/60 bg-slate-950/85 px-3 py-1.5 text-left text-white active:scale-[.98]`}>
       <span className="text-[20px]" aria-hidden="true">📒</span>
       <span className="min-w-0 flex-1"><b className="block text-[13px] font-black text-emerald-200">育成ノート</b>
-        <span className="block text-[11px] font-bold text-slate-200">計画中 {st.picks.length}/{sg.cap}体{hurt ? ` ・ 休んでいるマスモン ${hurt}体` : ''}</span></span>
+        <span className="block text-[11px] font-bold text-slate-200">計画中 {amgpLivePicks(st).length}/{sg.cap}体{hurt ? ` ・ 休んでいるマスモン ${hurt}体` : ''}</span></span>
       <span className="text-[11px] font-black text-emerald-200" aria-hidden="true">▶</span>
     </button>);
 }
@@ -331,7 +338,7 @@ const amgpUseStores = () => {
     return () => { ss.forEach(s => s.subs.delete(f)); };
   }, []);
 };
-const amgpMonIcon = (monster) => { const m = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[monster] : null; return m && m.iconUrl ? <img src={m.iconUrl} alt="" className="h-9 w-9 shrink-0 object-contain"/> : <span className="w-9 shrink-0 text-center text-[22px]">🐾</span>; };
+const amgpMonIcon = (monster) => { const m = typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS[monster] : null; return m && m.iconUrl ? <img src={m.iconUrl} style={monsterArtStyle(m.iconUrl, undefined, "h-9 w-9 shrink-0 object-contain")} alt="" className="h-9 w-9 shrink-0 object-contain"/> : <span className="w-9 shrink-0 text-center text-[22px]">🐾</span>; };
 const amgpWhoName = (aid) => (typeof assistantLifeName === 'function' ? assistantLifeName(aid) : aid);
 const amgpPct = (p) => `${Math.round(p * 100)}%`;
 const AMGP_TABS = Object.freeze([['list', '一覧'], ['plan', '計画'], ['log', '記録'], ['train', '修行'], ['ticket', 'チケット']]);
@@ -525,7 +532,7 @@ function AmgpMine({ onClose, aid = null, land = false }) {
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {isPick && <button type="button" onClick={() => { setSel(x.key); setTab('plan'); }} data-amgp-go-plan className="min-h-[40px] rounded-xl bg-emerald-600 px-3 text-[11.5px] font-black">🗓 予定を組む</button>}
           {isPick && <button type="button" onClick={() => amgpSetPick(x.aid, x.row, false)} data-amgp-unpick className="min-h-[40px] rounded-xl bg-slate-700 px-3 text-[11.5px] font-black">計画から外す</button>}
-          {!isPick && <button type="button" disabled={st.picks.length >= sg.cap} onClick={() => amgpSetPick(x.aid, x.row, true)} data-amgp-pick className="min-h-[40px] rounded-xl bg-emerald-700 px-3 text-[11.5px] font-black disabled:bg-slate-700 disabled:text-slate-400">📌 計画して育てる</button>}
+          {!isPick && <button type="button" disabled={amgpLivePicks(st).length >= sg.cap} onClick={() => amgpSetPick(x.aid, x.row, true)} data-amgp-pick className="min-h-[40px] rounded-xl bg-emerald-700 px-3 text-[11.5px] font-black disabled:bg-slate-700 disabled:text-slate-400">📌 計画して育てる</button>}
           {typeof AmgsSleepButton === 'function' && <AmgsSleepButton aid={x.aid} row={x.row}/>}{/* 💤 冬眠(56-assistant-life-masmon-sleep.jsx・印が偽なら出ない) */}
           {c && c.k !== 'away' && <button type="button" disabled={c.care === today} onClick={() => amgpCare(x.key)} data-amgp-care className="min-h-[40px] rounded-xl bg-pink-700 px-3 text-[11.5px] font-black disabled:bg-slate-700 disabled:text-slate-400">{c.care === today ? '🩹 今日は看病した' : `🩹 ${amgpWhoName(x.aid)}に看病してもらう`}</button>}
           {c && c.k === 'away' && <button type="button" disabled={c.find === today} onClick={() => amgpFind(x.key)} data-amgp-find className="min-h-[40px] rounded-xl bg-sky-700 px-3 text-[11.5px] font-black disabled:bg-slate-700">🔎 {amgpWhoName(x.aid)}にさがしに行ってもらう</button>}

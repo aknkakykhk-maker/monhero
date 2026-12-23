@@ -7,20 +7,20 @@
 // ---- ピンクの栞の話「影だけの夜」: 2人の絵 ----
 //   src … 絵のパス(検査 image-asset-check が字のままのパスで使っているかを見るので、つなげて作らない) / who … 絵に描かれている人(この人が話す行は、この絵のまま)
 const XMAS_NOVEL_PINK_ART = Object.freeze({
-  mask: { src: 'images/story-sil/pink_01_erubin_shirase_mask.png', who: ['erubin', 'shirase'], tone: true }, // 仮面ごしに見つめる
-  kiss: { src: 'images/story-sil/pink_02_erubin_shirase_kiss.png', who: ['erubin', 'shirase'], tone: true }, // 仮面を下げて、口づけ
-  lean: { src: 'images/story-sil/pink_03_erubin_shirase_lean.png', who: ['erubin', 'shirase'], tone: true }, // 胸に額を寄せる
-  shoulder: { src: 'images/story-sil/pink_04_dra_kuroba_shoulder.png', who: ['dra', 'kuroba'], tone: true }, // 毛布を分けて、肩を寄せて座る
-  cheek: { src: 'images/story-sil/pink_05_dra_kuroba_cheek.png', who: ['dra', 'kuroba'], tone: true }, // 丸い頬へかがむ
-  topple: { src: 'images/story-sil/pink_06_dra_kuroba_topple.png', who: ['dra', 'kuroba'], tone: true }, // 支えをなくして横に倒れる
-  candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.png', who: ['haitani', 'ichika'], tone: true }, // ろうそくで鍵盤を照らす
-  hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.png', who: ['haitani', 'ichika'], tone: true }, // 手袋を外して、指先へ
-  tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.png', who: ['haitani', 'ichika'], tone: true }, // 背伸びして頬へ
+  mask: { src: 'images/story-sil/pink_01_erubin_shirase_mask.webp', who: ['erubin', 'shirase'], tone: true }, // 仮面ごしに見つめる
+  kiss: { src: 'images/story-sil/pink_02_erubin_shirase_kiss.webp', who: ['erubin', 'shirase'], tone: true }, // 仮面を下げて、口づけ
+  lean: { src: 'images/story-sil/pink_03_erubin_shirase_lean.webp', who: ['erubin', 'shirase'], tone: true }, // 胸に額を寄せる
+  shoulder: { src: 'images/story-sil/pink_04_dra_kuroba_shoulder.webp', who: ['dra', 'kuroba'], tone: true }, // 毛布を分けて、肩を寄せて座る
+  cheek: { src: 'images/story-sil/pink_05_dra_kuroba_cheek.webp', who: ['dra', 'kuroba'], tone: true }, // 丸い頬へかがむ
+  topple: { src: 'images/story-sil/pink_06_dra_kuroba_topple.webp', who: ['dra', 'kuroba'], tone: true }, // 支えをなくして横に倒れる
+  candle: { src: 'images/story-sil/pink_07_haitani_ichika_candle.webp', who: ['haitani', 'ichika'], tone: true }, // ろうそくで鍵盤を照らす
+  hand: { src: 'images/story-sil/pink_08_haitani_ichika_hand.webp', who: ['haitani', 'ichika'], tone: true }, // 手袋を外して、指先へ
+  tiptoe: { src: 'images/story-sil/pink_09_haitani_ichika_cheek.webp', who: ['haitani', 'ichika'], tone: true }, // 背伸びして頬へ
   // ももすけ×もちまるの3枚は、もちまるの正しい形で描き直した版(_v2・2026-12-01 社長)。抱く絵と毛布の絵は1色だと人どうしがくっつくので、
   //   濃淡の絵(tone: 元絵の線を濃く・もちまるの甲羅とくちばしを白く・tools/art/sil-cutout.py --lines)にして、画面で桃色の濃淡に置き換える
-  hug: { src: 'images/story-sil/pink_10_momosuke_mochimaru_hug_v2.png', who: ['momosuke', 'mochimaru'], tone: true }, // 毛布にくるまって、ぎゅっと抱える
-  pile: { src: 'images/story-sil/pink_11_momosuke_mochimaru_pile_v2.png', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'], tone: true }, // 毛布のかたまり
-  kagami: { src: 'images/story-sil/pink_12_mochimaru_kagami_v2.png', who: ['mochimaru'] }, // 鏡もちにされる
+  hug: { src: 'images/story-sil/pink_10_momosuke_mochimaru_hug_v2.webp', who: ['momosuke', 'mochimaru'], tone: true }, // 毛布にくるまって、ぎゅっと抱える
+  pile: { src: 'images/story-sil/pink_11_momosuke_mochimaru_pile_v2.webp', who: ['momosuke', 'mochimaru', 'kiki', 'atsu', 'myua'], tone: true }, // 毛布のかたまり
+  kagami: { src: 'images/story-sil/pink_12_mochimaru_kagami_v2.webp', who: ['mochimaru'] }, // 鏡もちにされる
 });
 //   場面ごとに、地の文の言葉 → 出す絵(3つめが 'close' なら寄り: 上半身を画面いっぱいに大きく。口づけの直前など盛り上がる所。2人が縦に寄り添う絵だけ。横長の絵・離れて立つ絵は寄ると顔が切れるので引きのまま)。その地の文から次に当たる地の文までこの絵(null で消す)。上から順に1つめに当たった物
 const XMAS_NOVEL_PINK_CUES = Object.freeze({
@@ -115,34 +115,34 @@ const XmasNovelPinkTitle = () => (
 //   src … 絵 / w・h … 絵の大きさ(置く箱の縦横比) / up … 座る・机に伏せる・うずくまる(立てて置く)。ほかは横たわる絵
 //   flip … 頭が右にある絵は左右を返し、頭を左(血だまりの側)にそろえる
 const XMAS_NOVEL_DEATH_ART = Object.freeze({
-  atsu_reach: { src: 'images/story-sil/deaths_01_atsu_reach.png', w: 1988, h: 561, flip: true },
-  sorashido_reach: { src: 'images/story-sil/deaths_02_sorashido_reach.png', w: 1829, h: 896 },
-  atsu_sit: { src: 'images/story-sil/deaths_03_atsu_sit.png', w: 1548, h: 1040, up: true },
-  sorashido_sit: { src: 'images/story-sil/deaths_04_sorashido_sit.png', w: 1357, h: 921, up: true },
-  atsu_desk: { src: 'images/story-sil/deaths_05_atsu_desk.png', w: 1202, h: 1045, up: true },
-  sorashido_desk: { src: 'images/story-sil/deaths_06_sorashido_desk.png', w: 1264, h: 985, up: true },
-  kuroba: { src: 'images/story-sil/deaths_07_kuroba_prone.png', w: 1546, h: 1041, flip: true },
-  shirase: { src: 'images/story-sil/deaths_08_shirase_sit.png', w: 1147, h: 1027, up: true },
-  erubin: { src: 'images/story-sil/deaths_09_erubin_reach.png', w: 1553, h: 963 },
-  momosuke: { src: 'images/story-sil/deaths_10_momosuke_supine.png', w: 1714, h: 932, flip: true },
-  mochimaru: { src: 'images/story-sil/deaths_11_mochimaru_reach_v2.png', w: 1751, h: 650 },
-  kiki: { src: 'images/story-sil/deaths_12_kiki_supine.png', w: 1693, h: 984, flip: true },
-  kyuko: { src: 'images/story-sil/deaths_13_kyuko_side.png', w: 1408, h: 1017 },
-  myua: { src: 'images/story-sil/deaths_14_myua_curl.png', w: 1486, h: 1048, up: true },
-  kanon: { src: 'images/story-sil/deaths_15_kanon_prone.png', w: 1700, h: 721 },
-  atsu_kyuko: { src: 'images/story-sil/deaths_16_atsu_kyuko_pile.png', w: 1588, h: 849, pair: ['atsu', 'kyuko'] },
-  atsu_supine: { src: 'images/story-sil/deaths_17_atsu_supine.png', w: 1717, h: 695 },
-  sorashido_supine: { src: 'images/story-sil/deaths_18_sorashido_supine.png', w: 1718, h: 891, flip: true },
-  ichika: { src: 'images/story-sil/deaths_19_ichika_prone.png', w: 1503, h: 875 },
-  dra: { src: 'images/story-sil/deaths_20_dra_slump.png', w: 1056, h: 858, up: true },
-  issa: { src: 'images/story-sil/deaths_21_issa_supine.png', w: 1682, h: 798, flip: true },
+  atsu_reach: { src: 'images/story-sil/deaths_01_atsu_reach.webp', w: 1988, h: 561, flip: true },
+  sorashido_reach: { src: 'images/story-sil/deaths_02_sorashido_reach.webp', w: 1829, h: 896 },
+  atsu_sit: { src: 'images/story-sil/deaths_03_atsu_sit.webp', w: 1548, h: 1040, up: true },
+  sorashido_sit: { src: 'images/story-sil/deaths_04_sorashido_sit.webp', w: 1357, h: 921, up: true },
+  atsu_desk: { src: 'images/story-sil/deaths_05_atsu_desk.webp', w: 1202, h: 1045, up: true },
+  sorashido_desk: { src: 'images/story-sil/deaths_06_sorashido_desk.webp', w: 1264, h: 985, up: true },
+  kuroba: { src: 'images/story-sil/deaths_07_kuroba_prone.webp', w: 1546, h: 1041, flip: true },
+  shirase: { src: 'images/story-sil/deaths_08_shirase_sit.webp', w: 1147, h: 1027, up: true },
+  erubin: { src: 'images/story-sil/deaths_09_erubin_reach.webp', w: 1553, h: 963 },
+  momosuke: { src: 'images/story-sil/deaths_10_momosuke_supine.webp', w: 1714, h: 932, flip: true },
+  mochimaru: { src: 'images/story-sil/deaths_11_mochimaru_reach_v2.webp', w: 1751, h: 650 },
+  kiki: { src: 'images/story-sil/deaths_12_kiki_supine.webp', w: 1693, h: 984, flip: true },
+  kyuko: { src: 'images/story-sil/deaths_13_kyuko_side.webp', w: 1408, h: 1017 },
+  myua: { src: 'images/story-sil/deaths_14_myua_curl.webp', w: 1486, h: 1048, up: true },
+  kanon: { src: 'images/story-sil/deaths_15_kanon_prone.webp', w: 1700, h: 721 },
+  atsu_kyuko: { src: 'images/story-sil/deaths_16_atsu_kyuko_pile.webp', w: 1588, h: 849, pair: ['atsu', 'kyuko'] },
+  atsu_supine: { src: 'images/story-sil/deaths_17_atsu_supine.webp', w: 1717, h: 695 },
+  sorashido_supine: { src: 'images/story-sil/deaths_18_sorashido_supine.webp', w: 1718, h: 891, flip: true },
+  ichika: { src: 'images/story-sil/deaths_19_ichika_prone.webp', w: 1503, h: 875 },
+  dra: { src: 'images/story-sil/deaths_20_dra_slump.webp', w: 1056, h: 858, up: true },
+  issa: { src: 'images/story-sil/deaths_21_issa_supine.webp', w: 1682, h: 798, flip: true },
   // 追加の6枚(2026-12-01): ねじれた姿(社長が選んだ高い所から見た別案)・横向き・玄関の外でうずくまる
-  atsu_twisted: { src: 'images/story-sil/deaths_22_atsu_twisted_alt_high_angle.png', w: 1713, h: 939 },
-  sorashido_twisted: { src: 'images/story-sil/deaths_23_sorashido_twisted_alt_high_angle.png', w: 1681, h: 946 },
-  atsu_side: { src: 'images/story-sil/deaths_24_atsu_side.png', w: 1670, h: 556 },
-  sorashido_side: { src: 'images/story-sil/deaths_25_sorashido_side.png', w: 1667, h: 516 },
-  atsu_crouch: { src: 'images/story-sil/deaths_26_atsu_crouch.png', w: 1547, h: 1055, up: true },
-  sorashido_crouch: { src: 'images/story-sil/deaths_27_sorashido_crouch.png', w: 1204, h: 1234, up: true },
+  atsu_twisted: { src: 'images/story-sil/deaths_22_atsu_twisted_alt_high_angle.webp', w: 1713, h: 939 },
+  sorashido_twisted: { src: 'images/story-sil/deaths_23_sorashido_twisted_alt_high_angle.webp', w: 1681, h: 946 },
+  atsu_side: { src: 'images/story-sil/deaths_24_atsu_side.webp', w: 1670, h: 556 },
+  sorashido_side: { src: 'images/story-sil/deaths_25_sorashido_side.webp', w: 1667, h: 516 },
+  atsu_crouch: { src: 'images/story-sil/deaths_26_atsu_crouch.webp', w: 1547, h: 1055, up: true },
+  sorashido_crouch: { src: 'images/story-sil/deaths_27_sorashido_crouch.webp', w: 1204, h: 1234, up: true },
 });
 // 遺体の行の文から、その人の姿勢を選ぶ(先に当たった言葉)
 const XMAS_NOVEL_DEATH_POSE_WORDS = Object.freeze([
@@ -174,8 +174,8 @@ const xmasNovelDeathArtFor = (who, rows, flags, others = []) => {
 //   元絵: tools/art-sources/promo/xmas-2026/received/silhouette/(頼み文 docs/progress/xmas-main-story-review/GHOST-ART-PROMPTS.md の A)
 //   白く塗るのは filter(mh-nv-sil-ghost)。黒いサンタの影とは別(亡霊は白い影)。選択肢を待つ間・結末の一枚絵の上には出さない
 const XMAS_NOVEL_GHOST_ART = Object.freeze({
-  window: { src: 'images/story-sil/ghost_01_kanon_window.png', mark: 'ghostwin', frame: 'far' },
-  kneel: { src: 'images/story-sil/ghost_02_kanon_kneel.png', mark: 'ghostkneel', frame: 'pair' },
+  window: { src: 'images/story-sil/ghost_01_kanon_window.webp', mark: 'ghostwin', frame: 'far' },
+  kneel: { src: 'images/story-sil/ghost_02_kanon_kneel.webp', mark: 'ghostkneel', frame: 'pair' },
 });
 // 行ID → 出す影(場面の頭からその行まで、表の行が続く所だけ)
 const XMAS_NOVEL_GHOST_ROWS = Object.freeze({

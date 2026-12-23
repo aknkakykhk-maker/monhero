@@ -23,6 +23,9 @@ const stableInit = (fixedNow) => {
   let seed = 20261122;
   window.__vcReseed = (n) => { seed = (20261122 + (n | 0) * 7919) >>> 0; };
   Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // ブリーダーIDは crypto.randomUUID で作るので、上の Math.random の固定が効かない。助手のマスモンの育ち・修行のくじの種がこのIDなので、
+  //   撮るたびに「今日は回避修行」の1行が出たり出なかったりして、同じ版でも 2.3% と 7.5% に分かれた(2026-12-23)。まだ無い時だけ決まったIDを入れる
+  try { if (localStorage.getItem('mh_breeder_id_v1') === null) localStorage.setItem('mh_breeder_id_v1', JSON.stringify('visual-compare-20261223')); } catch {}
   // 助手のひとこと: 同じ場面・条件・仲良し度・助手なら、いつも同じせりふにする(2026-12-23)。
   // 乱数の種を決めても、ほかの部品が乱数を引いた回数と「直前に出した物を避ける」記録で、main と枝のせりふが変わっていた(曲えらび(PC) 0.07〜0.08%)
   const lines = new Map();

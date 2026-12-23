@@ -6,6 +6,7 @@
 //   ・ボットが自分で使った時間を数え、内訳から外せるようにする
 // 本物の Supabase へは送らない。保存は新しいセーブの中だけ。
 'use strict';
+const { passTitle, waitTitle } = require('../../boot/pass-boot');
 const path = require('path'), fs = require('fs'), os = require('os');
 const ROOT = path.resolve(__dirname, '../../..');
 const req = (m) => { try { return require(path.join(ROOT, 'tools/node_modules', m)); } catch { return require(m); } };
@@ -126,7 +127,15 @@ async function waitQuiet(log = console.log) {
   for (let i = 0; i < 24; i++) { if (os.loadavg()[0] < lim) return; if (i === 0) log(`  (機械が混んでいるので待つ: ${os.loadavg()[0].toFixed(1)} / 目安 ${lim.toFixed(1)})`); await new Promise(r => setTimeout(r, 2500)); }
 }
 
-// o: { song, diff, view:'縦'|'横'|'回', raster:true=本当に描く, overlay(rhythm-perf-gate の overlayFor の返り値), init(足すスクリプト), css, settings, storage, draw, from(飛ぶ先の曲の時刻), lead(飛んでから測り始めるまで), args }
+// 配るファイルの中の公開の印(const 名前=true/false)だけを、頼まれた値にして返す。公開した後の版でも「切の画面」と見比べられるようにするため。名前の無いファイルはそのまま
+function withFlags(rel, body, flags) {
+  if (!flags || !/\.js$/.test(rel)) return body;
+  const text = body.toString('utf8'); let out = text;
+  for (const [name, on] of Object.entries(flags)) out = out.replace(new RegExp(`\\b((?:const|let|var)\\s+${name}\\s*=\\s*)(?:true|false)\\b`, 'g'), (m, head) => head + (on ? 'true' : 'false'));
+  return out === text ? body : Buffer.from(out, 'utf8');
+}
+
+// o: { song, diff, view:'縦'|'横'|'回', raster:true=本当に描く, overlay(rhythm-perf-gate の overlayFor の返り値), init(足すスクリプト), css, settings, storage, flags({ 公開の印の名前: true/false } … この演奏だけ、印をその値にして開く), draw, from(飛ぶ先の曲の時刻), lead(飛んでから測り始めるまで), args }
 async function openPlay(o) {
   const { chromium } = req('playwright');
   const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
@@ -147,7 +156,7 @@ async function openPlay(o) {
         if (overlay && (overlay.missing.has(rel) || !overlay.previous.has(rel))) return route.fulfill({ status: 404, body: '' });
         const put = overlay ? path.join(overlay.dir, rel) : null, f = put && fs.existsSync(put) ? put : path.join(root, rel);
         if (!(f.startsWith(root) || (put && f.startsWith(overlay.dir))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return route.fulfill({ status: 404, body: '' });
-        return route.fulfill({ status: 200, body: exposeRun(rel, f), headers: { 'content-type': mime(f), 'access-control-allow-origin': '*' } });
+        return route.fulfill({ status: 200, body: withFlags(rel, exposeRun(rel, f), o.flags), headers: { 'content-type': mime(f), 'access-control-allow-origin': '*' } });
       }
       if (/supabase\.co/.test(u)) {
         if (r.method() === 'POST' && /\/rest\/v1\/(rhythm_play_logs|rhythm_touch_diagnostics)/.test(u)) return route.fulfill({ status: 400, headers: { 'content-type': 'application/json' }, body: '{"code":"23514"}' });
@@ -171,8 +180,8 @@ async function openPlay(o) {
     const closeDialogs = async n => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(350); } };
     await until(() => document.body.innerText.includes('TAP TO START'), null, 120000);
     await down({ text: 'TAP TO START' });
-    await until(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'));
-    await page.waitForTimeout(700); await down({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 60000 });
+    await page.waitForTimeout(700); await passTitle(page, { by: 'pointerdown' });
     await until(() => !!document.querySelector('[data-home-fac="rhythm"]')); await page.waitForTimeout(1500); await closeDialogs(12);
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click());
     await until(() => [...document.querySelectorAll('button')].some(b => /ソロライブ/.test(b.textContent))); await page.waitForTimeout(700); await closeDialogs(6);
@@ -182,8 +191,15 @@ async function openPlay(o) {
     const ok = await page.evaluate(nm => { const r = [...document.querySelectorAll('[data-rhythm-song-row]')].find(x => (x.querySelector('[data-rhythm-song-row-title]')?.textContent || '').trim().startsWith(nm)); if (r) { r.scrollIntoView(); r.click(); } return !!r; }, name);
     if (!ok) throw new Error(`曲の行が見つからない(${name})`);
     await page.waitForTimeout(900); await page.evaluate(id => document.querySelector(`[data-rhythm-song-version="${id}"]`)?.click(), o.song); await page.waitForTimeout(500);
+    // o.listen … 本物の鑑賞(ゲームの中の自動の指)で開く。検査用のボットは使わない
+    if (o.listen) {
+      await page.evaluate(() => document.querySelector('[data-rhythm-song-art-zoom]')?.click()); await until(() => !!document.querySelector('[data-rhythm-listen-diff]')); await page.waitForTimeout(300);
+      if (!(await page.evaluate(d => { const b = document.querySelector(`[data-rhythm-listen-diff="${d}"]`); if (b) b.click(); return !!b; }, o.diff))) throw new Error(`鑑賞で選べない難易度(${o.diff})`);
+      await page.waitForTimeout(300); await page.evaluate(() => document.querySelector('[data-rhythm-listen-start]')?.click());
+    } else {
     await page.evaluate(d => { const b = document.querySelector(`[data-rhythm-difficulty="${d}"]`) || [...document.querySelectorAll('button')].find(x => x.textContent.trim().startsWith(d)); b?.click(); }, o.diff); await page.waitForTimeout(600);
     if (!(await clickText('^(▶\\s*)?決定$'))) throw new Error(`曲を始められなかった(${o.song} ${o.diff})`);
+    }
     await until(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks?.rhythmNotes?.());
     if (o.css) await page.addStyleTag({ content: o.css });
     await until(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 60, null, 90000);
@@ -197,14 +213,20 @@ async function openPlay(o) {
         await run.audio.seek(target);
       }, from - lead);
     }
+    // o.bot … ボットの叩き方の上書き(例 { missRate: .4, sigma: 45 } で、取りこぼしと GOOD・BAD も出す)
     // ボット(空中のノーツは空中の高さを押す・演奏エリアの位置は1回だけ測る=測る側の重さを混ぜない)。飛ばしたノーツは叩かない
     const aim = 'const p = fingerAt(c, hab, null, now);';
     let src = installPlayer.toString();
     if (!src.includes(aim)) throw new Error('ボットの形が変わっている(空中の高さへの直しを当てられない)');
-    src = src.replace(aim, 'const p = (() => { const q = fingerAt(c, hab, null, now); const sh = Number(n.skyHeight) > 0 ? Number(n.skyHeight) : 0; if (!sh || typeof RHYTHM_SKY_LIFT === "undefined") return q; const rr = area.getBoundingClientRect(); return { x: q.x, y: q.y - rr.height * RHYTHM_SKY_LIFT.ratio * sh }; })();');
+    src = src.replace(aim, 'const p = (() => { const q = fingerAt(c, hab, null, now); const sh = window.__botSky(n, now); if (!sh || typeof RHYTHM_SKY_LIFT === "undefined") return q; const rr = area.getBoundingClientRect(); return { x: q.x, y: q.y - rr.height * RHYTHM_SKY_LIFT.ratio * sh }; })();');
+    // 押さえている間も同じ。前は空中のスライドを床の高さで押さえていて、床のレーンが光って見えた(社長 2026-12-23「押したタイミングが下のレーンのタップ判定から出てない？」)
+    const hold = 'const pos = fingerAt(laneOfHold(a.n, now), a.hab, a.drift, now);';
+    if (!src.includes(hold)) throw new Error('ボットの形が変わっている(押さえている指の高さの直しを当てられない)');
+    src = src.replace(hold, `${hold} { const sh = window.__botSky(a.n, now); if (sh && typeof RHYTHM_SKY_LIFT !== 'undefined') pos.y -= area.getBoundingClientRect().height * RHYTHM_SKY_LIFT.ratio * sh; }`);
+    await page.evaluate(() => { window.__botSky = (n, now) => { const note = window.__mhTestHooks.__mhPerfRun().notes[n.index]; return note && rhythmNoteIsSlide(note) && rhythmSlideHasSky(note) ? rhythmSlideSkyAt(note, Math.max(now, note.timeMs)) : Number(n.skyHeight) > 0 ? Number(n.skyHeight) : 0; }; });
     src = src.split('area.getBoundingClientRect()').join('(window.__botRect || (window.__botRect = area.getBoundingClientRect()))');
     src = src.replace('hooks.rhythmNotes ? hooks.rhythmNotes() : null', 'hooks.rhythmNotes ? hooks.rhythmNotes().filter(n => !n.done) : null');
-    await page.evaluate(`(${src})(${JSON.stringify({ sigma: 0, missRate: 0, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, touchSrc: touchInputSource })})`);
+    if (!o.listen) await page.evaluate(`(${src})(${JSON.stringify({ sigma: 0, missRate: 0, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, ...(o.bot || {}), touchSrc: touchInputSource })})`);
     const songMs = () => page.evaluate(() => window.__mhTestHooks?.rhythmSongMs?.() ?? -1);
     return { browser, context, page, cdp, pid, errors, songMs, until, name };
   } catch (e) { await browser.close(); throw e; }

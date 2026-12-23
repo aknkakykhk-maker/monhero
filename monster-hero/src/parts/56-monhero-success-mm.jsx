@@ -45,12 +45,12 @@ const msxMmSorted = (mons, sort) => {
 };
 // 子の絵(染色・覚醒のキラも出す)
 // 小さい枠(thumb)も全身絵で出す(2026-11-18 社長): 顔絵は染色の部位マスクが無く染められないので、顔で出すと染色した子だけ全身の染め焼きになり、並んだときの構図がそろわない。thumb は「小さい枠」の印として残し、キラの印(small)にだけ使う
-function MsxMmArt({ m, size, thumb = false }) {
+function MsxMmArt({ m, size, thumb = false, lite = false }) {
   const src = msxMonImg(m.species);
   const dyed = Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function';
   const img = dyed
     ? <DyedMonsterImage baseId={m.species} src={msxMonImg(m.species)} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-    : <img src={src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>;
+    : <img src={((thumb || lite) && msxBodyS(m.species)) || src} alt="" draggable={false} style={monsterArtStyle(src, { width: '100%', height: '100%', objectFit: 'contain' })}/>; // 小さい写しも絵の置き方は元と同じなので、真ん中合わせは元の絵の値で
   const kira = m.awake && typeof MsxKira === 'function' && typeof msxKiraOf === 'function';
   return <span className="mm-art" style={{ width: size, height: size }}>{kira ? <MsxKira kind={msxKiraOf(m.awake)} small={thumb}>{img}</MsxKira> : img}</span>;
 }
@@ -292,7 +292,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
   else if (page === 'gate' || (page === 'fuse' && fuseEl)) {
     title = boxTitle;
     body = (<div className="mm-gate">
-      <div className="mm-desk"><img className="mm-bg" src="images/story-bg/monhero_town.jpg" alt=""/><img className="mm-aid" src={msxBody(aid, 'happy')} alt=""/>
+      <div className="mm-desk"><img className="mm-bg" src={msxKit() && !fromMb ? 'images/story-bg/bq_inn_room.jpg' : 'images/story-bg/monhero_town.jpg'} alt=""/><img className="mm-aid" src={msxBody(aid, 'happy')} alt=""/>
         {!bubOff && !fuseEl ? <div className="mm-bub" onClick={() => setBubOff(true)} role="button" data-msx-mm-bub>{box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンはいないみたい。育成を最後まで終えると、ここに来るよ!'}</div> : null}</div>
       {/* 入口は町の石畳の色の板(ui-rules §0b-1・r1205-045 神殿の手本と同じ部品)。いちばん使うボックスを大きく・絵つき、合体とメモリアルモンスターは小さい板。
           黄の光るふち・絵文字のアイコンはやめた(黄は選択中の色)。押した先・data-* の目印は前のまま */}
@@ -334,7 +334,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       <div className="mm-gridw">{stockList.length ? <MsxMmGrid mons={stockList} label={view.label} isOn={(m) => atab === 'rm' && apick.includes(m.id)}
         attrs={(m) => ({ 'data-msx-assist-mon': m.id })}
         onPick={(m) => { if (atab === 'rm') setApick(apick.includes(m.id) ? apick.filter((x) => x !== m.id) : [...apick, m.id]); else { setAsel(m.id); setMsg(''); } }}/>
-        : <div className="msx-note" style={{ padding: 8 }}>{stock.length ? '検索に当てはまるモンスターがいません' : 'まだいません。合体の親にしたモンスター・お別れしたモンスターが、ここに残ります'}</div>}</div>
+        : <div className="msx-note" style={{ padding: 8 }}>{stock.length ? '検索に当てはまるモンスターがいません' : 'まだいません。合体の親にしたモンスター・お別れしたモンスターが、ここに残ります'}</div>}{atab === 'list' && !aq.trim() ? <MsxKitMemoNote aid={aid} count={stock.length}/> : null}</div>
       <div className="mm-bar"><span className="cnt">メモリアルモンスター <b>{stock.length}</b>/{MSX_ASSIST_CAP}体</span></div>
       {acur && atab === 'list' && typeof MsxMonDetail === 'function' ? (() => {
         const kp = acur.keep && typeof acur.keep === 'object' ? acur.keep : null;
@@ -349,7 +349,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         <div className="msx-kp" style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>{aName(apick)}を{'\u200b'}メモリアルモンスターから{'\u200b'}外しますか?{'\u200b'}外したモンスターは{'\u200b'}元に戻せません</div>
         {/* 何体かまとめて外すときも、どの子かを名前で出す(お別れの確認と同じ形・育-170) */}
         {apick.length > 1 ? <div className="mm-byelist">{apick.map((id) => { const m = stock.find((x) => x.id === id); return m ? <span key={id}>{msxMmName(m)}</span> : null; })}</div> : null}
-        <button type="button" className="msx-btn go" data-msx-assist-remove-yes onClick={async () => { const nm = aName(apick); try { const a = await msxAssistRemove(apick); setAssist(a); setMsg(`${nm}を外しました`); } catch (e) { setMsg('外せませんでした'); } setApick([]); setAAsk(false); setAsel(null); setAtab('list'); }}>外す</button>
+        <button type="button" className="msx-btn go quiet" data-msx-assist-remove-yes onClick={async () => { const nm = aName(apick); try { const a = await msxAssistRemove(apick); setAssist(a); setMsg(`${nm}を外しました`); } catch (e) { setMsg('外せませんでした'); } setApick([]); setAAsk(false); setAsel(null); setAtab('list'); }}>外す</button>
         <button type="button" className="msx-btn sub" onClick={() => { setAAsk(false); if (atab !== 'rm') setApick([]); }}>やめる</button></div></div> : null}
       {whyOpen ? <div className="msx-ov msx-fade" onClick={() => setWhyOpen(false)}><div className="msx-sheet" onClick={(e) => e.stopPropagation()} data-msx-assist-why-sheet>
         <div className="msx-kp" style={{ fontSize: 16, fontWeight: 900 }}>メモリアルモンスターの使い道</div>
@@ -357,7 +357,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
         <button type="button" className="msx-btn sub" onClick={() => setWhyOpen(false)}>閉じる</button></div></div> : null}
     </>);
     // 戻るは左上の1つ(B-3)。外すのタブで選んでいるときだけ、下の帯にその画面の主な操作「外す(n体)」を出す(お別れのタブと同じ形・B-9・B-10)
-    foot = atab === 'rm' ? <div className="v-ft"><button type="button" className="go" disabled={!apick.length} onClick={() => setAAsk(true)} data-msx-assist-remove>外す({apick.length}体)</button></div> : null;
+    foot = atab === 'rm' ? <div className="v-ft"><button type="button" className="go" disabled={!apick.length} onClick={() => setAAsk(true)} data-msx-assist-remove>{`外す(${apick.length}体)`}</button></div> : null;
   }
   // ---- 一覧(mm-03) ----
   else if (page === 'list' || (page === 'detail' && cur)) {
@@ -397,7 +397,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
           return `マスモンボックスからはいなくなります。\u200b${n}体のうち${room}体は、\u200bメモリアルモンスターとして残ります。\u200bメモリアルモンスターがいっぱいなので、\u200b残りは残りません(思い出に名前とランクだけ残ります)`; })()}</div>
         {/* 1体のときは上の問いに名前が出ているので、下の名前の札は出さない(育-10) */}
         {byeAsk.ids.length > 1 ? <div className="mm-byelist">{byeAsk.ids.map((id) => { const m = box.mons.find((x) => x.id === id); return m ? <span key={id}>{msxMmName(m)}</span> : null; })}</div> : null}
-        <button type="button" className="msx-btn go" onClick={() => farewell(byeAsk.ids)} data-msx-mm-bye-yes>お別れする</button>
+        <button type="button" className="msx-btn go quiet" onClick={() => farewell(byeAsk.ids)} data-msx-mm-bye-yes>お別れする</button>
         <button type="button" className="msx-btn sub" onClick={() => setByeAsk(null)}>やめる</button></div></div> : null}
       {page === 'detail' && cur && typeof MsxMonDetail === 'function' ? (() => {
         // 詳細は、はじめる画面・育成中の「くわしく」と同じ部品 MsxMonDetail(社長の手本 monster-detail-basic・r1114-039/046)。マスモンボックスの分だけ差し込む
@@ -419,7 +419,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       })() : null}
     </>);
     foot = tab === 'bye'
-      ? <div className="v-ft">{/* お別れを選んでいる間は、やめるのは左上の「← 戻る」(B-9・窓-17) */}<button type="button" className="go" disabled={!pick.length} onClick={() => setByeAsk({ ids: pick.slice() })} data-msx-mm-bye>お別れする({pick.length}体)</button></div>
+      ? <div className="v-ft">{/* お別れを選んでいる間は、やめるのは左上の「← 戻る」(B-9・窓-17) */}<button type="button" className="go" disabled={!pick.length} onClick={() => setByeAsk({ ids: pick.slice() })} data-msx-mm-bye>{`お別れする(${pick.length}体)`}</button></div>
       : null; // 戻るは左上の1つ(B-3)
   }
   // ---- 名前と染色を変える ----

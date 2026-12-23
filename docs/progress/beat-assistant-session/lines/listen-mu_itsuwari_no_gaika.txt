@@ -1,5 +1,5 @@
 listen:mu_itsuwari_no_gaika | mua excited 1:20からいちばん強いのがずっと続くの！ 最後まで全力でいこっ♪
-listen:mu_itsuwari_no_gaika | kiki normal はじまりの18秒は静かなんでつ。そこからいきなり強くなるでつ、気をつけるでつ
+listen:mu_itsuwari_no_gaika | kiki normal はじまりの18秒は静かなんでつ。そこからいきなり強くなりまつから、気をつけてくださいね
 listen:mu_itsuwari_no_gaika | momosuke excited 0:18から一気に強くなるんだよ♡ そこからはずっと上げていこうね♡
 listen:mu_itsuwari_no_gaika | dra happy BPM189のボス曲だ。山は1:20から、気を抜いたら一気に持ってかれるぞ
 listen:mu_itsuwari_no_gaika | atsu happy 1:48で静かになって終わるから、最後の一打まで落ち着いていけばいいよね笑

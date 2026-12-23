@@ -224,6 +224,8 @@ const audioDraft=(trackId,variant=0,drawersOn=true,hellDensity=null,extraArgs=[]
   if(r.status!==0)throw new Error('HELL の骨組みを作れなかった: '+String(r.stderr||r.stdout).slice(-400));
   const chart=JSON.parse(fs.readFileSync(path.join(dir,`${dashed}-v3-chart-hell.json`),'utf8'));
   const audio=JSON.parse(fs.readFileSync(path.join(__dirname,'authoring',`${dashed}-v3-audio.json`),'utf8'));
+  // 楽器ごとに分けた音を書き足した解析(tools/mode/stems/merge.js・新曲だけ)のときは、空中を付ける前に、場面の顔(種類の割り振り)と句の動き(横の位置)を通す。ほかの曲は今までと1音も同じ
+  if(audio.stems){if(audio.scenes)require('./rhythm-chart-scenes.js').applyFaces(chart,audio);const lf=path.join(__dirname,'authoring',`${dashed}-v3-layers.json`);require('./rhythm-chart-phrase-lanes.js').relane(chart,audio,fs.existsSync(lf)?JSON.parse(fs.readFileSync(lf,'utf8')):null);}
   const timing=audio.timing,gridMs=timing.gridMs||timing.beatMs/timing.subdivisionsPerBeat,warp=tempoWarpForChart(chart,audio);
   const T=g=>Math.round(timing.beatZeroMs+g*gridMs+warp.at(g));
   const notes=[];

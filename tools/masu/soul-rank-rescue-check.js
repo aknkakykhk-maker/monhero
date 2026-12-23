@@ -2,6 +2,7 @@ require('../shared-serve');
 // 魂格を持つのに超越していないマスモンの救済(11-masu-progression.jsx の buildSoulRankRescue・60-app.jsx の起動時)を見張る。
 //   ① 計算: 対象だけを直す・ほかの個体は1文字も変えない・確かな経験値だけ足す・もう一度通しても変わらない
 //   ② 本物のゲーム: 起動で1回だけ直り、写しが残り、お知らせが1回だけ出て、続きを育てられる・書けないときは何も変えない
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { loadDyeModule } = require('../harness');
@@ -44,8 +45,8 @@ console.log('① 計算');
     const page = await context.newPage();
     await page.goto(process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') && window.__APP('gameState') === 'HOME', null, { timeout: 40000 });
     await page.waitForTimeout(1200);
     return page;

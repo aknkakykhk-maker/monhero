@@ -28,7 +28,7 @@ function RhythmHistoryBanner({ event }) {
     <>
       <button type="button" data-rhythm-history-banner onClick={() => setZoom(true)} aria-label={`${name}の画像を大きく見る`}
         className="relative mb-2 block w-full overflow-hidden rounded-2xl border border-fuchsia-300/30 active:scale-[.98]">
-        <img src={src} alt={`${name}の告知`} onError={() => setFailed(true)} loading="lazy" decoding="async" className="block w-full landscape:max-h-[45vh] landscape:object-contain landscape:bg-black/40"/>
+        <img src={src} alt={`${name}の告知`} onError={() => setFailed(true)} loading="lazy" decoding="async" className="block w-full landscape:max-h-[calc(var(--mh-vh)*.45)] landscape:object-contain landscape:bg-black/40"/>
         <span aria-hidden="true" className="absolute bottom-1 right-1 rounded-lg bg-black/60 px-1.5 py-0.5 text-[9px] font-black text-white">🔍 大きく見る</span>
       </button>
       {zoom && (
@@ -69,8 +69,8 @@ function RhythmHistoryScreen({
   const rows = Array.isArray(divisionBoard.entries) ? divisionBoard.entries : [];
   const self = divisionBoard.self || null;
   // ランクは素点で決める(回数ボーナス込みの点だと満点を超えてしまうため。ランキング画面と同じ)
-  const rankScore = (entry) => (entry && entry.baseScore !== null && entry.baseScore !== undefined)
-    ? entry.baseScore : ((entry && entry.score) || 0);
+  const rankScore = (entry) => rhythmBareScore((entry && entry.baseScore !== null && entry.baseScore !== undefined)
+    ? entry.baseScore : ((entry && entry.score) || 0), entry && entry.detail);
   const row = (entry, rank, mine) => (
     <div data-rhythm-history-row className={`flex items-center gap-2 rounded-2xl border p-2 ${mine?'border-amber-300/60 bg-amber-500/10':'border-white/10 bg-slate-900/80'}`}>
       <b className="w-8 shrink-0 text-center text-xs font-black text-amber-200">{rank?`${rank}`:'—'}</b>

@@ -1,0 +1,31 @@
+from PIL import Image, ImageDraw, ImageFont
+import glob
+S='/tmp/claude-0/s/028030752026/scratchpad/'
+FN='/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'
+F=lambda n:ImageFont.truetype(FN,n)
+def sheet(out,title,rows):
+    cols=[]; H=0
+    pad=28; y=100; W=0; parts=[]
+    for r in rows:
+        x=pad; h=0
+        for lab,p in r:
+            im=Image.open(S+p).convert('RGB'); parts.append((lab,im,x,y)); x+=im.width+pad; h=max(h,im.height)
+        W=max(W,x); y+=h+80
+    o=Image.new('RGB',(W,y),'#f3ecd9'); d=ImageDraw.Draw(o); d.text((pad,18),title,font=F(44),fill='#222')
+    for lab,im,x,yy in parts: d.text((x,yy-2),lab,font=F(30),fill='#8a3b00' if '新しい' in lab else '#333'); o.paste(im,(x,yy+44))
+    k=min(1,3600/o.width); o=o.resize((int(o.width*k),int(o.height*k))); o.save(out,quality=86); print(out,o.size)
+D='/home/user/monhero/docs/progress/tactics-clear-2026-12-22/'
+sheet(D+'9-real-tate390.webp','本体に入れた画面(縦390)',[[('いま 中盤','now/mid-390.png'),('新しい 中盤','fin/new/mid-390.png'),('いま カードを選ぶ','now/mid-390-pick.png'),('新しい カードを選ぶ','fin/new/mid-390-pick.png')],[('いま ボス','now/boss-390.png'),('新しい ボス','fin/new2/boss-390.png'),('いま レイド','rnow/raid-390x844-after.png'),('新しい レイド','raid2/raid-390x844-after.png')]])
+sheet(D+'10-real-tate320.webp','本体に入れた画面(縦320)',[[('いま 中盤','now/mid-320.png'),('新しい 中盤','fin/new/mid-320.png'),('いま カードを選ぶ','now/mid-320-pick.png'),('新しい カードを選ぶ','fin/new/mid-320-pick.png')],[('いま ボス','now/boss-320.png'),('新しい ボス','fin/new2/boss-320.png'),('いま レイド','rnow/raid-320x568-after.png'),('新しい レイド','raid2/raid-320x568-after.png')]])
+sheet(D+'11-real-yoko.webp','本体に入れた画面(横844・横568)',[[('いま 横844','now/mid-844-pick.png'),('新しい 横844','fin/new/mid-844-pick.png')],[('いま ボス','now/boss-844.png'),('新しい ボス','fin/new2/boss-844.png')],[('いま 横568','now/mid-568.png'),('新しい 横568','fin/new/mid-568.png')],[('新しい 横568 カードを選ぶ','fin/new/mid-568-pick.png'),('新しい 横568 ボス','fin/new2/boss-568.png')]])
+
+C=lambda n,w,k:('fin/copy/copy-%s-%s-%s.png'%(n,w,k))
+sheet(D+'12-copy-tate.webp','ソラシドのAIコピー 縦390(上=枠が埋まっている時 / 下=空きがある時)',[[('カードを使う',C('full','390x844','0-use')),('出る',C('full','390x844','1-appear')),('考えた(次のカードと予測)',C('full','390x844','2-out')),('押すと手札の窓',C('full','390x844','3-sheet')),('技を打つ',C('full','390x844','5-hit1')),('消える',C('full','390x844','6-vanish'))],[('出る',C('open','390x844','1-appear')),('考えた',C('open','390x844','2-out')),('カードを置いた時',C('open','390x844','4-pick')),('技を打つ',C('open','390x844','5-hit1')),('消える',C('open','390x844','6-vanish')),('消えたあと',C('open','390x844','7-gone'))]])
+sheet(D+'13-copy-small.webp','ソラシドのAIコピー 縦320・横844・横568',[[('埋まっている 縦320',C('full','320x568','2-out')),('カードを置いた時',C('full','320x568','4-pick')),('空きがある',C('open','320x568','2-out')),('ボス 縦320',C('boss4','320x568','2-out')),('ボス 縦390',C('boss4','390x844','2-out'))],[('埋まっている 横844',C('full','844x390','2-out')),('空きがある 横844',C('open','844x390','2-out'))],[('埋まっている 横568',C('full','568x320','2-out')),('カードを置いた時 横568',C('full','568x320','4-pick'))]])
+
+T=lambda b,f,w:('fin/%s/mid-%d.png'%(f,w) if b=='new' else 'tri/%s-%s/mid-%d.png'%(b,f,w))
+V=[('いま','off'),('前の案','prev'),('新しい案','new')]
+for f,t,n in (('nor','ふつう(効果が2〜3個)','14-fx-normal'),('max','いちばん多い時(味方に各5つ・全員6つ・敵6つ)','15-fx-max')):
+    sheet(D+n+'.webp','効果の見せ方 '+t,[[(a+' 縦390',T(b,f,390)) for a,b in V]+[(a+' 縦320',T(b,f,320)) for a,b in V],[(a+' 横844',T(b,f,844)) for a,b in V]])
+
+sheet(D+'17-scenes.webp','ほかの場面(縦390)',[[('シールド','fin/ov-shield/mid-390.png'),('BREAK','fin/ov-brk/mid-390.png'),('固有技の切り替え(左上の技1/2)','fin/ov-unique/mid-390.png'),('1つの枠に5枚','fin/ov-many/mid-390.png')],[('パンドラ','fin/pan/pandora-390.png'),('ボス カードを選ぶ','fin/new2/boss-390-pick.png'),('れんしゅう 技変更のあと','tut/tut-390-11.png')]])

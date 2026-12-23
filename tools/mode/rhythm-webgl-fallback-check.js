@@ -13,6 +13,7 @@
 //   ③ 例外が出ていない
 // あわせて、失敗させないときは WebGL で描けていること(この検査の前提)も見る。
 // 直す前のコードに当てると、②で落ちる(描き込み先が無く、画素が0のまま)ことを確かめてある。
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9181;
 let failed=0;
@@ -60,7 +61,7 @@ ok('取れなかったときは canvas を作り直して 2D へ戻す',
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
       for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|閉じる|確認)$')))break;await page.waitForTimeout(250);}
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());await page.waitForTimeout(1200);
@@ -68,6 +69,8 @@ ok('取れなかったときは canvas を作り直して 2D へ戻す',
       await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
       // タイミング合わせは、決まった譜面がすぐ流れはじめる(曲えらびを通らなくてよい)
       await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
+      // 新しいオプション(42-refresh-f-options.jsx)では、「タイミング」の石を選び、値を押して開く板の中に「実際の画面で合わせる」がある
+      if(await page.evaluate(()=>!!document.querySelector('[data-rbto]'))){await page.evaluate(()=>document.querySelector('[data-rbto-stone="timing"]')?.click());await page.waitForTimeout(200);await page.evaluate(()=>document.querySelector('.rbto-value')?.click());await page.waitForTimeout(400);}
       const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
       ok(`[${label}] 演奏画面を開ける`,opened);
       if(!opened){await page.close();continue;}

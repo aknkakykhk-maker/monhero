@@ -54,7 +54,7 @@ const PROTECTED_DIRS = ['images/profile-frames/', 'images/breeder-icons/'];
 // 読まない物(生成物・全ファイルの一覧・外部の部品)
 const SKIP_FILES = new Set(['monster-hero/src/game-system.jsx', 'monster-hero/game-system.compiled.js',
   'monster-hero/asset-manifest.json', 'monster-hero/tailwind.css']);
-const SKIP_DIRS = new Set(['node_modules', '.git', 'vendor', 'audio', 'movies', 'icons', 'art-sources']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'vendor', 'audio', 'movies', 'icons', 'art-sources', 'out', 'authoring', 'ocr']); // out・authoring(譜面の資料)は道具の注記にしか使わず580MB、ocr は1行が数MBの外部の部品。読むと30分で終わらない(2026-12-22)
 const SKIP_PATHS = new Set(['monster-hero/images']); // 画像そのものの置き場(data/images の絵の表は読む)
 
 function walk(dir, exts, out = []) {
@@ -314,8 +314,11 @@ function analyze(fakeFiles) { // fakeFiles: 自己点検用(実在しない道�
     if (liveConst) { f.verdict = 'used'; f.how = 'A'; f.reason = `絵の表の定数 ${liveConst} が使われている`; continue; }
     // B 名前を組み立てる型
     let bestFail = null; let usedBy = null; let numBy = null;
+    // webp の絵は、コードに png の名前で書いてあることがある(読むときに assistantArtFile が webp へ読み替える)
+    const asWritten = /\.webp$/.test(f.rel) ? [f.rel, f.rel.replace(/\.webp$/, '.png'), f.rel.replace(/\.webp$/, '.PNG')] : [f.rel];
+    const targets = asWritten.flatMap((r) => [r, r.slice('images/'.length)]);
     for (const p of patternList) {
-      for (const target of [f.rel, f.rel.slice('images/'.length)]) {
+      for (const target of targets) {
         const r = matchPattern(p.segs, target, tokens);
         if (!r) continue;
         if (r.bad.length === 0 && !r.num) { usedBy = p; break; }

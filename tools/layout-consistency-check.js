@@ -257,6 +257,19 @@ const sharedComponentSource = (component) => {
 // = 'flex-1 min-h-0 overflow-y-auto mh-scroll')。画面のソースに overflow-y-auto の文字が
 // 出てこなくなるので、共通の一覧クラスを使っていればスクロールできるものとして数える。
 const hasScroll = (text) => text.includes('overflow-y-auto') || text.includes('SCREEN_LIST_CLASS');
+// 新旧の見た目を振り分けるだけの部品(`(props) => (印 ? <新 {...props}/> : <旧 {...props}/>)`)は、
+// 本体にスクロールが出てこない。振り分け先の「両方」を見て、片方でも無ければ落とす(2026-12-22)。
+// 振り分け先がさらに中の部品へスクロールを持たせているときは、持ち主をここに名指しする。
+const SCROLL_OWNER = { CardPackOpenStone: 'CardPackResult' };
+const sharedHasScroll = (text) => {
+  const split = text.match(/^const \w+ = \(props\) => \(\w+\(\) \? <(\w+) \{\.\.\.props\}\/> : <(\w+) \{\.\.\.props\}\/>\);/);
+  if (!split) return hasScroll(text);
+  return [split[1], split[2]].every((target) => {
+    const body = sharedComponentSource(target);
+    const owner = SCROLL_OWNER[target];
+    return owner ? body.includes(`<${owner} `) && hasScroll(sharedComponentSource(owner)) : hasScroll(body);
+  });
+};
 const noScroll = screens.filter(name => {
   if (ABSOLUTE_LAYOUT_SCREENS.includes(name) || OUT_OF_SCOPE_SCREENS(name)) return false;
   if (COMPONENT_OWNED_SCREENS[name]) return false;
@@ -277,7 +290,7 @@ const noScroll = screens.filter(name => {
     // (2026-09-11。ここが空振りすると、呼び出しの数行だけを見て「スクロールが無い」と
     //  誤って言う。実際 QUICK_GROWTH / QUICK_JOIN がそうなっていた)
     const shared = sharedComponentSource(called);
-    if (shared) return !hasScroll(shared);
+    if (shared) return !sharedHasScroll(shared);
   }
   const at = screenStart(name);
   if (at < 0) return false;

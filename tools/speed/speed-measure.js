@@ -19,6 +19,7 @@
 //   モンヒロビートの演奏中は tools/playbot/rhythm-frame-perf.js で測る(同じ CPU 倍率を渡す)
 //
 // 本物の Supabase へは1件も送らない。手元(localhost)以外は名前を引けなくして、通信をすべて止める。
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs'), zlib = require('zlib');
 const arg = (name, fallback = null) => { const i = process.argv.indexOf(`--${name}`); return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : fallback; };
 const TOOLS = path.resolve(__dirname, '..');
@@ -138,7 +139,7 @@ async function measureBoot(browser) {
   const bootBytes = done.slice();
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 30000 });
   const t1 = Date.now();
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 60000 }).catch(() => {});
+  await passTitle(page, { timeout: 60000 }).catch(() => {});
   await page.waitForSelector('.mh-home-scene', { timeout: 120000 });
   const homeMs = Date.now() - t1;
   await page.waitForTimeout(SETTLE * 1000);
@@ -166,7 +167,7 @@ const MODES = [
 async function toHome(page) {
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'commit', timeout: 120000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 180000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 60000 }).catch(() => {});
+  await passTitle(page, { timeout: 60000 }).catch(() => {});
   await page.waitForSelector('.mh-home-scene', { timeout: 120000 });
   await page.waitForTimeout(2500); await closeOverlays(page); await page.waitForTimeout(1500);
 }

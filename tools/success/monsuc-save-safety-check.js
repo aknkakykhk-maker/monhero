@@ -200,7 +200,7 @@ const checkResumeText = () => {
   // 本物の msxResumePhase を動かす(msxNormRun がこれで phase を決める)
   ok(/phase: msxResumePhase\(raw\.phase, s\)/.test(STORE), 'c: 途中の育成の正規化が msxResumePhase で画面を決める');
   const resume = new Function(`${cut(STORE, 'const MSX_RUN_PHASES', 'const msxNormRun')}; return msxResumePhase;`)();
-  ['begin', 'intro', 'main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'dsev'].forEach((p) => ok(resume(p, { acted: false }) === p, `c: 途中の育成の正規化が ${p} を戻す`));
+  ['begin', 'intro', 'main', 'result', 'react', 'issa', 'battle', 'turn', 'over', 'event', 'story', 'awake', 'tevent', 'birth', 'dsev', 'wish', 'wishres', 'rv1'].forEach((p) => ok(resume(p, { acted: false }) === p, `c: 途中の育成の正規化が ${p} を戻す`));
   ['知らない名前', undefined, null].forEach((p) => ok(resume(p, { acted: false }) === 'main', `c: 知らない画面(${p})は毎ターンの画面へ`));
   ok(resume('main', { acted: true }) === 'dsev' && resume('知らない名前', { acted: true }) === 'dsev', 'c: 行動が済んだターンの main は、先へ進める段へ戻す(総点検6番)');
   ok(resume('main', { acted: true, battle: {} }) === 'main' && resume('main', { acted: true, over: 'done' }) === 'main', 'c: 試合の途中・終わった育成は変えない');

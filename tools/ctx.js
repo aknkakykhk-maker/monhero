@@ -587,6 +587,7 @@ function nightlyLine(verbose) {
     const repair = findOpen('nightly');
     if (repair) console.log(`  main の修正依頼 ${repair.state.failures.length} 本${repair.state.perf ? '＋演奏の重さ' : ''} https://github.com/aknkakykhk-maker/monhero/issues/${repair.number}`);
   } catch { /* ネットに出られなくても検査の結果は伝える */ }
+  try { const l = require('./ci/passed-reds').line(api); if (l) console.log(l); } catch { /* 読めなくても夜の結果は伝える */ }
   if (ng.length) console.log(`  ⚠ 落ちた: ${run.html_url}  (結果の json は Artifacts の nightly-checks / nightly-perf。担当の部へ知らせる)`);
 }
 

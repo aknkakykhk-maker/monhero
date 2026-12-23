@@ -845,12 +845,14 @@ const rhythmDungeonFloorDepth = (courseId, floor, total = 0) => {
   return Math.min(1, (f - 1) / Math.max(1, (t > 0 ? t : c.floors) - 1));
 };
 
-// 曲を並べる Lv.(2026-12-10 社長の決定 r1210-090): 表示の Lv. を刻みとスライドの動きも数える測り方に付け直した。
-//   週の途中で並びが変わらないよう、次の週の区切り(2026-12-14 月曜4時・日本時間 = rhythmDungeonWeekKey の切り替わり)までは付け直す前の Lv.(控え)で並べる
-const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-13T19:00:00Z');
-const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => (
-  Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof rhythmChartJudgeLevel === 'function'
-    ? rhythmChartJudgeLevel(songId, diffId, chart) : Number(chart && chart.level));
+// 曲を並べる Lv.: 表示の Lv. を付け直したとき(2026-12-10 r1210-090・2026-12-22)、週の途中で並びが変わらないよう、
+//   次の週の区切り(2026-12-28 月曜4時・日本時間 = rhythmDungeonWeekKey の切り替わり)までは付け直す前の Lv. で並べる
+const RHYTHM_DUNGEON_NEW_LEVEL_AT = Date.parse('2026-12-27T19:00:00Z');
+const rhythmDungeonOrderLevel = (songId, diffId, chart, nowMs = Date.now()) => {
+  const before = Number(nowMs) < RHYTHM_DUNGEON_NEW_LEVEL_AT && typeof RHYTHM_CHART_LEVELS_BEFORE_20261228 !== 'undefined'
+    ? RHYTHM_CHART_LEVELS_BEFORE_20261228[songId] : null;
+  return before && Number.isFinite(before[diffId]) ? before[diffId] : Number(chart && chart.level);
+};
 // 選べる曲の札: [{ songId, owner, diffId, level, durationMs }]。songs は RHYTHM_SONGS の形、pickable は持っている・無料の曲の id
 const rhythmDungeonPool = (songs, pickableIds, diffIds, unlocked = null) => {
   const allow = new Set(Array.isArray(pickableIds) ? pickableIds : []);
@@ -1350,21 +1352,21 @@ const RHYTHM_DUNGEON_STORY_ENDLESS_BOSS_LINES = Object.freeze([
 // ④ 無限回廊の10階ごとの帯(10・20・30・40・50 は決まった文。60 以降は みゅあ→きき→もも→あつ の順にくり返し、100階ごとは4人そろえる)
 const RHYTHM_DUNGEON_STORY_MILESTONE_LINES = Object.freeze({
   10: { who: 'kiki', t: 'もう10階でつ……。部屋が、あとから増えているようでつ' },
-  20: { who: 'mua', t: '20階！ まぢどこまで続くぢゃん！ ……でも曲、ずっと聞こえる！' },
-  30: { who: 'momosuke', t: '30階だって w 部屋、わたしたちが降りるたびに増えてない？' },
+  20: { who: 'mua', t: '20階！ まぢどこまで続くのこれ！ ……でも曲、ずっと聞こえる！' },
+  30: { who: 'momosuke', t: '30階だって w 部屋、ももたちが降りるたびに増えてない？' },
   40: { who: 'atsu', t: '40階か笑 ここまで来たら、もう住めそうだよね笑' },
   50: { who: 'mua', t: '50階……！ 緑の子も、どこかで聞いててくれてるかな' },
 });
 const RHYTHM_DUNGEON_STORY_MILESTONE_POOL = Object.freeze({
-  kiki: Object.freeze(['{f}階でつ……。曲は、ずっとやさしいままでつね', '部屋の数を、数えるのをやめまちた。……でも、曲は数えられまつ', 'ここまで潜ったことを、ちゃんと覚えておきたいでつ']),
-  momosuke: Object.freeze(['{f}階って w もうただの旅じゃん', 'ねえ、緑の子、どこかで聞いてるかな。聞こえてたらうれしいんだけど', '部屋、増えるの早くない？ w わたしたちが追いつけないじゃん']),
+  kiki: Object.freeze(['{f}階でつ……。曲は、ずっとやさしいままでつね', '部屋の数を、数えるのをやめました。……でも、曲は数えられまつ', 'ここまで潜ったことを、ちゃんと覚えておきたいでつ']),
+  momosuke: Object.freeze(['{f}階って w もうただの旅じゃん', 'ねえ、緑の子、どこかで聞いてるかな。聞こえてたらうれしいんだけど', '部屋、増えるの早くない？ w ももたちが追いつけないじゃん']),
   atsu: Object.freeze(['{f}階笑 ここまで来たら、もう家だね笑', '曲が鳴ってるかぎり、まだ行けるよね笑', '疲れたら帰ればいいしね笑 でも、あと1階だけ笑']),
   mua: Object.freeze(['{f}階！ まぢすごいぢゃん、あたしたち！', 'どこまで続くか分かんないけど、この曲があれば怖くないぢゃん！', '曲、さっきよりちょっと嬉しそうぢゃん？ 気のせいかな']),
 });
 const RHYTHM_DUNGEON_STORY_MILESTONE_ORDER = Object.freeze(['kiki', 'momosuke', 'atsu', 'mua']); // 60 階から。50 の みゅあ の次は きき
 const RHYTHM_DUNGEON_STORY_HUNDRED = Object.freeze([
   { who: 'kiki', t: '{f}階でつ……。みなさんのおかげでつ' },
-  { who: 'momosuke', t: '{f}階だって w ここ、もうわたしたちの部屋じゃん' },
+  { who: 'momosuke', t: '{f}階だって w ここ、もうももたちの部屋じゃん' },
   { who: 'atsu', t: '{f}階笑 おつかれ笑' },
   { who: 'mua', t: '全員そろって{f}階ぢゃん！ いえーい！' },
 ]);

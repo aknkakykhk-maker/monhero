@@ -83,7 +83,16 @@ const INSTRUMENT = () => {
 };
 
 // ダイアログの「×」で閉じる(BGMアレンジ画面に「閉じる」という文字のボタンは無い)
-const closeDialog = (page) => page.evaluate(() => {
+//   新しい見た目(石の画面・data-bgm-studio)では、左上の「戻る」を、画面が閉じるまで押す(曲えらび → 場面の一覧 → 閉じる)
+const closeDialog = async (page) => {
+  for (let i = 0; i < 3 && await page.locator('[data-bgm-studio]').count(); i++) {
+    await page.evaluate(() => { const e = [...document.querySelectorAll('[data-bgm-studio]')].pop(); const b = e && e.querySelector('button[aria-label^="戻る"],button[aria-label="場面へ戻る"]'); if (b) b.click(); });
+    await page.waitForTimeout(300);
+    if (!(await page.locator('[data-bgm-studio]').count())) return true;
+  }
+  return closeOldDialog(page);
+};
+const closeOldDialog = (page) => page.evaluate(() => {
   // 閉じるは見出しの中、または窓の下の固い帯(data-bgm-close-band・2026-11-23 API 総点検③ settings-bgm で見出しから移した)
   const dialog = [...document.querySelectorAll('.mh-title-dialog')].pop();
   const head = [...document.querySelectorAll('.mh-dialog-head')].pop();
@@ -121,6 +130,19 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await page.waitForFunction(() => document.getElementById('root') && document.getElementById('root').children.length > 0, { timeout: 60000 });
   await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 30000 }).catch(() => {});
   const startBtn = page.getByRole('button', { name: 'TAP TO START' });
+  // 起動の扉(21-boot-door.jsx)の形: 始める前でも「設定」を開ける。まだ音が切れている時でも、試聴が鳴ること(2026-12-23「読み込めませんでした」になっていた)
+  const door = await page.evaluate(() => typeof bootDoorOn === 'function' && bootDoorOn());
+  if (door) {
+    await page.locator('.bd-btn.is-set').click(); await page.waitForTimeout(600);
+    await clickByText(page, 'BGMアレンジ'); await page.waitForTimeout(800);
+    await page.locator('[data-bgm-scene="clear"]').click(); await page.locator('[data-bgm-track="ichika_home"]').click();
+    const heard = await page.waitForSelector('[data-bgm-trial-state="play"]', { timeout: 10000 }).then(() => true, () => false);
+    const rang = await page.evaluate((f) => window.__bgm.events.filter((e) => e.t === 'start' && e.url === f && e.ctxState === 'running').length, ICHIKA[0]);
+    check('扉の画面で、始める前に開いた設定でも、試聴が鳴る', heard && rang === 1, `鳴り始め ${rang}回`);
+    await closeDialog(page); await page.waitForTimeout(500);
+    for (let i = 0; i < 3 && await page.locator('.mh-title-dialog').count(); i++) { await closeOldDialog(page); await page.waitForTimeout(400); }
+    await page.evaluate(() => { window.__bgm.events.length = 0; });
+  }
   if (await startBtn.count()) await startBtn.click();
   await page.waitForTimeout(2500);
 
@@ -142,6 +164,37 @@ const clickByText = (page, text) => page.evaluate((t) => {
   check('BGMはループ再生になっている', title.length >= 1 && (chunked || title.every((e) => e.loop)), chunked ? '区切って鳴らす曲(輪は区切りの予約でつなぐ)' : '');
   check('HTMLAudioElementを1つも作っていない', (await page.evaluate(() => document.querySelectorAll('audio').length)) === 0);
 
+  const toHome = async () => {
+    // 初回はログインボーナス・助手えらびを通ってからHOMEへ着く。
+    // HOMEに着いたら、それ以上は触らない(案内を開いて別の画面へ行ってしまわないように)
+    for (let i = 0; i < 8; i++) {
+      const done = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('button')];
+        if (all.some((x) => /バトル/.test(x.textContent) && !/れんしゅう/.test(x.textContent))) return 'home';
+        const b = all.find((x) => x.textContent.includes('この助手にする'))
+          || all.find((x) => ['確認', '閉じる', 'OK'].includes(x.textContent.trim()));
+        if (b) { b.click(); return 'clicked'; }
+        return 'none';
+      });
+      await page.waitForTimeout(1500);
+      if (done !== 'clicked') break;
+    }
+  };
+  // 扉の形では、始めるとすぐ助手えらびか HOME へ着く(タイトルの画面を通らない)。タイトルの曲と設定は、HOME から「タイトルへ戻る」と出る扉の画面で見る
+  if (door) {
+    // はじめての人の案内(助手えらび)には設定が無いので、もう遊んでいる人として開き直す
+    const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require('../boot/quiet-boot-seed');
+    await page.addInitScript(() => { for (const [k, v] of [['mh_onboarded', true], ['mh_breeder_icon', 'Mocchi'], ['mh_tutorial_seen_v1', true], ['mh_battle_tutorial_seen_v1', true]]) if (localStorage.getItem(k) !== JSON.stringify(v)) localStorage.setItem(k, JSON.stringify(v)); });
+    await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
+    await page.reload({ waitUntil: 'load' }); await startBtn.waitFor({ timeout: 30000 }); await page.waitForTimeout(500); await startBtn.click(); await page.waitForTimeout(3500);
+    await toHome(); await page.waitForTimeout(1500);
+    await clickByText(page, '設定'); await page.waitForTimeout(800); await clickByText(page, 'タイトルへ戻る'); await page.waitForTimeout(800);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => /^(タイトルへ戻る|戻る|はい|OK)$/.test(x.textContent.trim())).pop(); if (b) b.click(); });
+    await page.waitForSelector('.bd-btn.is-set', { timeout: 10000 }).catch(() => {}); await page.waitForTimeout(2000);
+    const now = await page.evaluate(() => ((window.__mhAudioDiagnose && window.__mhAudioDiagnose().playing) || []).filter((p) => p.kind === 'bgm').map((p) => p.src));
+    check('タイトルへ戻ると、扉の画面でタイトルの曲だけが鳴る', now.length === 1 && now[0] === MONSTER_HERO_ALT, now.join(','));
+  }
+
   // --- ② いちか4曲とパンドラ専用曲のdecodeAudioDataが成功する ---
   //     BGMアレンジ画面を開き、5曲を順に試聴して本体の経路でデコードさせる
   const openArrangement = async () => {
@@ -154,27 +207,34 @@ const clickByText = (page, text) => page.evaluate((t) => {
   check('タイトルからBGMアレンジ画面を開ける', await openArrangement());
 
   // 「ホーム」の欄をいちかへ切り替えて試聴する
-  const selectTrack = async (trackId) => page.evaluate((id) => {
+  //   新しい見た目では、HOME の場面を開いて、棚の曲を押す(押した時に試し聴きも始まる)
+  const selectTrack = async (trackId) => {
+    if (!(await page.locator('[data-bgm-studio]').count())) return selectOld(trackId);
+    if (!(await page.locator('[data-bgm-picker="home"]').count())) { await page.evaluate(() => document.querySelector('[data-bgm-scene="home"]')?.click()); await page.waitForSelector('[data-bgm-picker="home"]', { timeout: 5000 }); }
+    return page.evaluate((id) => { const b = document.querySelector(`[data-bgm-track="${id}"]`); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return !!b; }, trackId);
+  };
+  const selectOld = async (trackId) => page.evaluate((id) => {
     const sel = document.querySelector('select');
     if (!sel) return false;
     sel.value = id;
     sel.dispatchEvent(new Event('change', { bubbles: true }));
     return sel.value === id;
   }, trackId);
-  const tapPreview = async () => page.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === '試聴' || x.textContent.trim() === '停止');
-    if (b) b.click();
+  // 試聴を始める(on = true)・止める(false)。もうその状態なら押さない
+  const preview = async (on) => page.evaluate((want) => {
+    const b = document.querySelector('[data-bgm-trial]') || [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === '試聴' || x.textContent.trim() === '停止');
+    if (b && /停止|止める/.test(b.textContent) !== want) b.click();
     return b ? b.textContent.trim() : null;
-  });
+  }, on);
 
   // decodeAudioDataはファイルの長さ・サイズに比例して時間がかかる(パンドラ曲は4:34・6MBで
   // 実測3秒前後)。固定の待ち時間だと長い曲だけ試聴イベントを取りこぼすため、
   // 実際に鳴り始める(またはタイムアウトする)まで短い間隔でポーリングする
   const previewOnce = async (trackId, file, maxWaitMs = 8000) => {
+    const before = (await dump()).events.length;
     await selectTrack(trackId);
     await page.waitForTimeout(200);
-    const before = (await dump()).events.length;
-    await tapPreview();
+    await preview(true);
     const deadline = Date.now() + maxWaitMs;
     let after = await dump();
     while (Date.now() < deadline) {
@@ -192,7 +252,7 @@ const clickByText = (page, text) => page.evaluate((t) => {
   // 既定曲と同じだと、戻ったのか止めずに鳴り続けているだけなのか区別が付かなくなる)
   for (const [trackId, file] of [['ichika_home', ICHIKA[0]], ['ichika_battle', ICHIKA[1]], ['ichika_boss', ICHIKA[2]], ['ichika_clear', ICHIKA[3]], ['monster_hero_theme', MONSTER_HERO], ['monster_hero_theme_alt', MONSTER_HERO_ALT], ['pandora_boss', PANDORA]]) {
     previews.push(await previewOnce(trackId, file));
-    await tapPreview(); // 停止して次へ
+    await preview(false); // 停止して次へ
     await page.waitForTimeout(700);
   }
   log = await dump();
@@ -223,9 +283,9 @@ const clickByText = (page, text) => page.evaluate((t) => {
   const beforeBack = (await dump()).events.length;
   await selectTrack('ichika_home');
   await page.waitForTimeout(200);
-  await tapPreview();
+  await preview(true);
   await page.waitForTimeout(2000);
-  await tapPreview(); // 停止
+  await preview(false); // 停止
   await page.waitForTimeout(2000);
   const back = (await dump()).events.slice(beforeBack);
   check('試聴を止めると元のBGMへ戻る',
@@ -236,8 +296,8 @@ const clickByText = (page, text) => page.evaluate((t) => {
   // --- ⑤ 何度試聴しても無音・二重再生にならない ---
   const beforeRepeat = (await dump()).events.length;
   for (let i = 0; i < 3; i++) {
-    await tapPreview(); await page.waitForTimeout(1200);
-    await tapPreview(); await page.waitForTimeout(900);
+    await preview(true); await page.waitForTimeout(1200);
+    await preview(false); await page.waitForTimeout(900);
   }
   const rep = (await dump()).events.slice(beforeRepeat);
   const repStarts = rep.filter((e) => e.t === 'start' && e.url === ICHIKA[0]);
@@ -278,26 +338,15 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await openArrangement();
   await selectTrack('ichika_home'); // 先頭の欄は「ホーム」
   await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector('[data-bgm-decide]:not([disabled])')?.click()); // 新しい見た目は「この曲にする」で決まる
+  await page.waitForTimeout(300);
   await closeDialog(page);
   await page.waitForTimeout(800);
   const beforeScene = (await dump()).events.length;
   // タイトルを触るとゲームへ入る。ログインボーナスなどのダイアログは閉じて進む
-  await page.mouse.click(195, 500);
+  if (door) await page.getByRole('button', { name: 'TAP TO START' }).click(); else await page.mouse.click(195, 500);
   await page.waitForTimeout(3500);
-  // 初回はログインボーナス・助手えらびを通ってからHOMEへ着く。
-  // HOMEに着いたら、それ以上は触らない(案内を開いて別の画面へ行ってしまわないように)
-  for (let i = 0; i < 8; i++) {
-    const done = await page.evaluate(() => {
-      const all = [...document.querySelectorAll('button')];
-      if (all.some((x) => /バトル/.test(x.textContent) && !/れんしゅう/.test(x.textContent))) return 'home';
-      const b = all.find((x) => x.textContent.includes('この助手にする'))
-        || all.find((x) => ['確認', '閉じる', 'OK'].includes(x.textContent.trim()));
-      if (b) { b.click(); return 'clicked'; }
-      return 'none';
-    });
-    await page.waitForTimeout(1500);
-    if (done !== 'clicked') break;
-  }
+  await toHome();
   await page.waitForTimeout(2500);
   const scene = (await dump()).events.slice(beforeScene).filter((e) => e.t === 'start');
   check('アレンジで選んだ曲がHOMEで実際に鳴る', scene.some((e) => e.url === ICHIKA[0]),

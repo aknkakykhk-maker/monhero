@@ -323,13 +323,23 @@ export const parsePlan = (j, req) => {
   const line = clean(j.line, PLAN_LINE_MAX);
   return { name: name && wordGuard(name, 'name') ? name : null, line: line && wordGuard(line, 'line') ? line : null, prefer, field, habit };
 };
+// ききは「です→でつ」「ます→まつ」を必ず守る(2026-12-22 社長「です、ますは絶対にでつ、まつになるよ」)。AI が崩し忘れてもここでそろえる。
+// 「」『』の中(ほかの人の言葉・題)は変えない
+export const kikiVoice = (t) => String(t || '').replace(/「[^」]*」|『[^』]*』|です|(?<=[いきしちにひみりえけせてねべめれげぜじびぎ見来寝出経得着似居煮診観])ます(?!ぐ)/g, (m) => (m === 'です' ? 'でつ' : m === 'ます' ? 'まつ' : m));
+const kikiReply = (out, req) => {
+  if (!out || req.assistantId !== 'kiki') return out;
+  if (out.text) out.text = kikiVoice(out.text);
+  if (out.line) out.line = kikiVoice(out.line);
+  if (out.picks) out.picks.forEach((p) => { p.reason = kikiVoice(p.reason); });
+  return out;
+};
 export const parseReply = (response, req) => {
   if (!response || response.stop_reason === 'refusal') return null;
   const raw = (response.content || []).filter((b) => b && b.type === 'text').map((b) => b.text).join('');
   if (!raw) return null;
   try {
     const j = JSON.parse(raw);
-    if (req.kind === 'deckPlan') return j && typeof j === 'object' ? parsePlan(j, req) : null;
+    if (req.kind === 'deckPlan') return j && typeof j === 'object' ? kikiReply(parsePlan(j, req), req) : null;
     const text = clean(j.text, req.kind === 'deck' ? DECK_TEXT_MAX_CHARS : TALK_MAX_CHARS);
     if (!text) return null;
     const out = { text, expression: EXPRESSIONS.includes(j.expression) ? j.expression : 'normal' };
@@ -340,7 +350,7 @@ export const parseReply = (response, req) => {
       out.picks = (Array.isArray(j.picks) ? j.picks : []).filter((p) => p && room.has(String(p.no)) && !seen.has(String(p.no)) && seen.add(String(p.no)))
         .slice(0, DECK_PICK_MAX).map((p) => ({ no: String(p.no), reason: clean(p.reason, DECK_PICK_REASON_MAX) }));
     }
-    return out;
+    return kikiReply(out, req);
   } catch { return null; }
 };
 

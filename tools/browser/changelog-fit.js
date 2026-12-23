@@ -35,7 +35,10 @@ const imagesOf = (entries) => [...new Set((JSON.stringify(entries).match(/images
 const inPage = async (title) => {
   const plain = (t) => String(t).replace(/[\u200B-\u200D\u2060]/g, ''); // 折り位置の見えない字は比べない
   const list = document.querySelector('[data-changelog-list]');
-  const item = [...document.querySelectorAll('[data-changelog-detail] .mh-changelog-item')].find((s) => { const b = s.querySelector('b'); return b && plain(b.textContent) === plain(title); });
+  // 新しいお知らせの画面(公開の印 homeRefresh)は、開いた1件の札か行([data-news-id])がまるごと項目になる
+  const item = document.querySelector('[data-changelog-list] [data-news-board]')
+    ? [...document.querySelectorAll('[data-changelog-list] [data-news-id][data-changelog-open="1"]')].find((s) => s.querySelector('[data-changelog-detail]') && [...s.querySelectorAll('[data-changelog-toggle] b')].some((b) => plain(b.textContent) === plain(title)))
+    : [...document.querySelectorAll('[data-changelog-detail] .mh-changelog-item')].find((s) => { const b = s.querySelector('b'); return b && plain(b.textContent) === plain(title); });
   if (!list || !item) return null;
   const issues = [];
   const label = (el) => `${el.tagName.toLowerCase()}「${(el.textContent || el.getAttribute('alt') || '').trim().slice(0, 30)}」`;
@@ -79,12 +82,29 @@ const inPage = async (title) => {
   return [...new Set(issues)].slice(0, 8);
 };
 
+// 新しいお知らせの画面で、題の項目を開く。畳んだ行を開きながら、下まで送って続きを出して探す
+const openNews = async (title) => {
+  const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const list = document.querySelector('[data-changelog-list]');
+  for (let turn = 0; turn < 200; turn++) {
+    list.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach((b) => b.click());
+    await wait(60);
+    const item = [...list.querySelectorAll('[data-news-id]')].find((el) => [...el.querySelectorAll('[data-changelog-toggle] b')].some((b) => plain(b.textContent) === plain(title)));
+    if (item) { if (item.dataset.changelogOpen !== '1') item.querySelector('[data-changelog-toggle]').click(); return true; }
+    const more = list.querySelector('[data-news-more]');
+    if (!more) return false;
+    more.scrollIntoView(); await wait(120);
+  }
+  return false;
+};
 // 更新履歴の窓で、題の入っている行を開く。どのタブにも無ければ false
 const openRow = async (s, title) => {
   for (const tab of ['更新情報', 'イベント', '不具合情報']) {
     await s.page.locator('.mh-changelog-tabs button', { hasText: tab }).first().click({ timeout: 8000 });
     await s.wait(400);
-    const found = await s.page.evaluate((t) => {
+    const board = await s.page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-news-board]'));
+    const found = board ? await s.page.evaluate(openNews, title) : await s.page.evaluate((t) => {
       const row = [...document.querySelectorAll('[data-changelog-list] article[data-changelog-group]')].find((a) => {
         const peek = a.querySelector('[data-changelog-peek]');
         const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');

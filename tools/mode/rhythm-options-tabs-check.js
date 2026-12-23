@@ -64,7 +64,8 @@ check('横向きでは見出しとタブを1行に並べる',
 check('横向きでは中身を3列に並べる',
   // 2026-11 に横の列を上そろえ(items-start)にした。3列のままであることを見る
   // 2026-12-06 縦は1列の一覧(行の間に細い線)に替えた。横の3列は同じ
-  /const grid=wide\?'grid grid-cols-3 items-start gap-2':'grid grid-cols-1 divide-y divide-white\/10';/.test(options));
+  // 2026-12-23 多くて3列・1列が195pxに足りない小さい画面だけ2列。画面に出た列の数は rhythm-multi-layout-check.js が測る
+  options.includes("const grid=wide?'grid grid-cols-[repeat(auto-fit,minmax(max(195px,33%_-_5px),1fr))] items-start gap-2':'grid grid-cols-1 divide-y divide-white/10';"));
 // 横向きは高さが390pxしかない。高さを食うものは出さない・詰める
 check('横向きでは高さを食うものを省く(説明・スライダー・外枠・見出し)',
   // 2026-12-06 説明は「?」で開く形になった。横は一言(hint)を出さない

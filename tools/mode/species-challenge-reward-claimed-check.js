@@ -15,6 +15,7 @@
 //   ・クリア済みの難易度 … 見出しに ✅ が付く
 //   ・出撃確認          … 受取済みならその旨を出す
 // を、実際の描画から確かめる。
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -88,7 +89,7 @@ const UNCLAIMED_DIFFICULTY = 'Easy';
     ` });
 
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

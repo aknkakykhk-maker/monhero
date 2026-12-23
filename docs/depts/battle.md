@@ -28,6 +28,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/67-screen-pick.jsx`
 - `monster-hero/src/parts/68-screen-run-result.jsx`
 - `monster-hero/src/parts/71-screen-battle.jsx`(開かない)
+- `monster-hero/src/parts/71-tactics-clear.jsx`
 - `monster-hero/src/parts/78-screen-raid-jack-debug.jsx`
 - `monster-hero/src/parts/79-screen-raid-jack.jsx`
 - `monster-hero/src/parts/79-screen-xmas-event.jsx`
@@ -69,8 +70,8 @@ node tools/ctx.js brief               いまの状態
 - 敵の数字・まだ出ていない敵は更新履歴・ヘルプに書かない(ネタバレ)
 - ランキング対象外の遊び方(スキップチケット・クイック)は、送信しないだけでなく自己ベストも上書きしない(CLAUDE.md ⑦)
 - 数字の釣り合いは自分で決めず、案を窓口へ
-- モンサクの画面を作る・直す前に docs/reference/line-mf/REF-MAP.md でその画面の行を引き、参考の実物(画像・動画のコマ)を自分の目で見てから作る(要約のメモだけで作らない)
-- モンサクの画面は docs/spec/MONSUC_UI.md の決まり(画面の使い方・数字のそろえ方・結果の出し方・札の形)にそろえる
+- モンサクの画面を作る・直す前に docs/reference/line-mf/REF-MAP.md でその画面の行を引き、実物(画像・動画のコマ)を自分の目で見る(要約だけで作らない)
+- モンサクの画面は docs/spec/MONSUC_UI.md の決まり(使い方・数字のそろえ方・結果の出し方・札の形)にそろえる
 
 ## 資料(要る節だけ `node tools/ctx.js doc <ファイル> <見出し>`)
 

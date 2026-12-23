@@ -12,6 +12,7 @@
 // ⑧ 「⏩ 結果だけ見る」: 対戦の画面を出さずに一瞬で結果。ごほうびの扱いはふつうのオートと同じ。結果の「この対戦を見る」で1手ずつ見られ、とじると結果へ戻る
 // ⑨ 対戦中の「⏩ 結果へ」: 確かめの窓のあと、その場から最後まで一瞬で打って結果へ
 // ⑦ 画面でエラーが出ない
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -59,7 +60,7 @@ const browser = async () => {
     const get = (k) => page.evaluate((key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return 'こわれ'; } }, k);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) { const x = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (!(await x.count()) || !(await x.isVisible().catch(() => false))) break; await x.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
     await page.waitForTimeout(800);

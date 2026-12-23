@@ -175,14 +175,14 @@ const MASMON = (() => {
   }
   // ---- G ----
   {
-    const reply = (body) => { const no = body.facts.cards.map((c) => c.no); return ok200({ ok: true, kind: 'plan', name: 'ゴーレム大暴れ', line: '組んでみまちた( ˘ω˘)', prefer: no.slice(0, 6), field: [body.facts.fields[0]], habit: { big: body.facts.habit.big[1] } }); };
+    const reply = (body) => { const no = body.facts.cards.map((c) => c.no); return ok200({ ok: true, kind: 'plan', name: 'ゴーレム大暴れ', line: '組んでみました( ˘ω˘)', prefer: no.slice(0, 6), field: [body.facts.fields[0]], habit: { big: body.facts.habit.big[1] } }); };
     const b = makeBox({ fetchImpl: reply });
     await b.E.cardLoadAiRecipe();
     await b.E.cardAiDeckMarkMet('kiki');
     await new Promise((r) => setTimeout(r, 30));
     const s = JSON.parse(b.store.get(KEY2));
     const e = s.perWho.kiki.decks.oshi;
-    check('G 会った助手は裏で推しから1つ組む(AI の返事の方針・ひとこと。1つ目の名前は既定=保存は null)', !!e && e.ai === true && e.name === null && e.line === '組んでみまちた( ˘ω˘)' && e.plan && e.plan.prefer.length > 0, J(e));
+    check('G 会った助手は裏で推しから1つ組む(AI の返事の方針・ひとこと。1つ目の名前は既定=保存は null)', !!e && e.ai === true && e.name === null && e.line === '組んでみました( ˘ω˘)' && e.plan && e.plan.prefer.length > 0, J(e));
     check('G 中継役へは deckPlan で聞く(顔・主役つき)', b.calls.length === 1 && b.calls[0].kind === 'deckPlan' && b.calls[0].assistantId === 'kiki' && b.calls[0].facts.face === 'oshi' && b.calls[0].facts.lead === 'ゴーレム', J(b.calls[0] && b.calls[0].facts && { face: b.calls[0].facts.face, lead: b.calls[0].facts.lead }));
     // 名前の見張り(AI の名前・自動で作る名前にかける)
     const others = E.cardAiFaceOtherNames({ decks: {} }, 'kiki', 'oshi');

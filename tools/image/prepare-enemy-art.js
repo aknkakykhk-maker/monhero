@@ -1,14 +1,15 @@
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
-// **すでに透過してある**敵の絵を、長辺480pxの透過PNG(40〜90KB)へそろえる道具。
+// **すでに透過してある**敵の絵を、長辺640pxの透過PNG(60〜150KB)へそろえる道具。
 // 背景は抜かない。抜くのは cutout-enemy-art.js。
 //
 //   node tools/image/prepare-enemy-art.js <入力> <出力> [<入力> <出力> …]
 //   LONG=1024 node tools/image/prepare-enemy-art.js …   ボスなど、大きく拡大して出す絵のとき
 //   PAD=2 node tools/image/prepare-enemy-art.js …       まわりに余白を残す(既定0)
 //
-// 【なぜ480pxか】(2026-12-22 社長「敵モンスターがしつあらいね」)
-// バトルの枠は最大142×132pxで、スマホは画素が3倍なので426pxぶん要る。
-// 前は160pxにしていて、3倍近く引き伸ばされて粗く見えていた。
+// 【なぜ640pxか】(2026-12-22 社長「敵モンスターがしつあらいね」)
+// 新しいタクティクスの画面は敵を最大268×216pxで出す。スマホは画素が3倍なので、縦長の絵で648pxぶん要る。
+// 640pxなら引き伸ばしは最大1.26倍(いちばん横長のドクドク)で、目安の1.3倍に収まる(480pxだと1.35〜1.68倍)。
+// その前は160pxで、いまの枠(最大142×132px)でも3倍近く引き伸ばされて粗く見えていた。
 // 小さく出す所(全WAVE詳細・戦闘中の小さい顔)は、小さい版を使う(tools/image/make-small-art.js の LIST と 10-core.jsx の MH_SMALL_ART に足す)
 //
 // 【なぜ道具を分けるか】
@@ -31,7 +32,7 @@ const path = require('path');
 const fs = require('fs');
 const sharp = require(path.join(TOOLS_DIR, 'node_modules/sharp'));
 
-const LONG_SIDE = Number(process.env.LONG || 480); // 長辺。ふだんは480px(上の【なぜ480pxか】)
+const LONG_SIDE = Number(process.env.LONG || 640); // 長辺。ふだんは640px(上の【なぜ640pxか】)
 const PAD = Number(process.env.PAD || 0);          // トリムのあとに残す余白
 const BOX = 56;          // バトル画面・全WAVE詳細で敵の絵を収めている枠(w-14 h-14)
 const ON = 40;           // ここより濃ければ「絵がある」とみなす(enemy-art-size-report.js と同じ)
@@ -89,7 +90,7 @@ const islands = (raw, width, height) => {
 };
 
 // 透過の質。縁のなめらかさ・切れ端の数・縁の明るさ
-// ★切れ端は「縮小したあとに残るもの」だけ数える。長辺480pxへ縮めるので元の1〜2pxは消えてしまい、
+// ★切れ端は「縮小したあとに残るもの」だけ数える。長辺640pxへ縮めるので元の1〜2pxは消えてしまい、
 //   そこまで拾うと実害のない孤立点に警告が出る(2026-09-21、スプラッターと覚醒ムーがそうだった)
 const quality = (raw, width, height) => {
   let opaque = 0, clear = 0, soft = 0;

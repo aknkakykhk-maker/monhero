@@ -9,6 +9,7 @@
 const MASMON_PVP_URL = `${typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : ''}/functions/v1/masmon-pvp`;
 const MASMON_PVP_KEY = 'mh_masmon_pvp_owner_key_v1';
 const MASMON_PVP_TIMEOUT_MS = 12000;
+const MASMON_PVP_READ_TIMEOUT_MS = 8000;   // 表を読むときの打ち切り(返事が来ないまま「読み込んでいます…」で止まらないように)
 const MASMON_PVP_CHALLENGE_DAILY = 20;      // サーバの CHALLENGE_DAILY_LIMIT と同じ(残りの目安に使う。決めるのはサーバ)
 const MASMON_PVP_REASON_TEXT = Object.freeze({
   off: 'フレンド対戦は準備中です',
@@ -69,12 +70,21 @@ const masmonPvpPost = async (body) => {
 };
 // 表を読む(読むだけ)。失敗は null
 const masmonPvpRead = async (path) => {
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ac ? setTimeout(() => ac.abort(), MASMON_PVP_READ_TIMEOUT_MS) : null;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: SB_HEADERS, cache: 'no-store' });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: SB_HEADERS, cache: 'no-store', signal: ac ? ac.signal : undefined });
     if (!r.ok) return null;
     const j = await r.json();
     return Array.isArray(j) ? j : null;
-  } catch (_) { return null; }
+  } catch (_) { return null; } finally { if (timer) clearTimeout(timer); }
+};
+// フレンドの一覧を読む。返事が来ないときも打ち切る(失敗は null)
+const masmonPvpRoster = async (self) => {
+  let timer = null;
+  try {
+    return await Promise.race([sbFetchFriendRoster(self), new Promise((_, no) => { timer = setTimeout(() => no(new Error('timeout')), MASMON_PVP_READ_TIMEOUT_MS); })]);
+  } catch (_) { return null; } finally { if (timer) clearTimeout(timer); }
 };
 
 // 自分の助手の編成を登録する(登録し直しも同じ)。members は出る順。1体 = { slot, species, name, lv(育成の Lv・1〜99), stats, techs?, mastery? }
@@ -102,12 +112,12 @@ const masmonPvpUnregister = async ({ assistantId } = {}) => {
   return r.ok ? { ok: true } : { ok: false, reason: r.reason };
 };
 
-// フレンドの登録している編成(助手ごと)。新しく登録し直した順
+// フレンドの登録している編成(助手ごと)。新しく登録し直した順。読めなかったときは null(登録が無い [] と分ける)
 const masmonPvpEntriesOf = async (ownerIds) => {
   const ids = (Array.isArray(ownerIds) ? ownerIds : []).map(masmonPvpSafeId).filter(Boolean).slice(0, 100);
   if (!ids.length) return [];
   const rows = await masmonPvpRead(`masmon_pvp_entries?select=owner_id,assistant_id,user_name,icon,team,team_total,updated_at&active=eq.true&owner_id=in.(${ids.join(',')})&order=updated_at.desc`);
-  return rows || [];
+  return rows;
 };
 
 // フレンドに挑む。friendAssistantId が無ければ、そのフレンドがいちばん新しく登録した助手。kind は 'raw'(育成値そのまま)|'fair'(公平)
@@ -121,6 +131,7 @@ const masmonPvpChallenge = async ({ assistantId, friendId, friendAssistantId, ki
   let oppAssistant = typeof friendAssistantId === 'string' ? friendAssistantId : null;
   if (!oppAssistant) {
     const rows = await masmonPvpEntriesOf([fid]);
+    if (!rows) return { ok: false, reason: 'network' };
     if (!rows.length) return { ok: false, reason: 'no_opponent' };
     oppAssistant = rows[0].assistant_id;
   }
@@ -146,7 +157,9 @@ const masmonPvpRatings = async ({ kind = 'raw', limit = 50, week = null } = {}) 
     : await masmonPvpRead(`masmon_pvp_ratings?select=owner_id,assistant_id,user_name,icon,rating,wins,losses,draws&division=eq.${div}&order=rating.desc,matches.desc&limit=${lim}`);
   if (!rows) return { ok: false, reason: 'network', rows: [], mine: null };
   const self = masmonPvpSafeId(typeof ensureBreederId === 'function' ? await ensureBreederId() : null);
-  const entries = await masmonPvpEntriesOf(rows.map((r) => r.owner_id));
+  const got = await masmonPvpEntriesOf(rows.map((r) => r.owner_id));
+  if (!got && weekly) return { ok: false, reason: 'network', rows: [], mine: null }; // 週ごとの表には名前が無いので、編成が読めないと全員「名無し」になる
+  const entries = got || [];
   const teamOf = (o, a) => {
     const e = entries.find((x) => x.owner_id === o && x.assistant_id === a);
     return e && e.team && Array.isArray(e.team.members) ? e.team.members.map((u) => u.species) : [];
@@ -165,13 +178,16 @@ const masmonPvpFriends = async () => {
   if (!masmonPvpOn()) return { ok: false, reason: 'off', friends: [], remaining: 0 };
   const self = masmonPvpSafeId(typeof ensureBreederId === 'function' ? await ensureBreederId() : null);
   if (!self || typeof sbFetchFriendRoster !== 'function') return { ok: false, reason: 'no_id', friends: [], remaining: 0 };
-  let roster = [];
-  try { roster = await sbFetchFriendRoster(self); } catch (_) { return { ok: false, reason: 'network', friends: [], remaining: 0 }; }
-  const entries = await masmonPvpEntriesOf(roster.map((f) => f.otherId));
+  const roster = await masmonPvpRoster(self);
+  if (!roster) return { ok: false, reason: 'network', friends: [], remaining: 0 };
   // 今日あと何回(対戦記録から数える。朝4:00 区切り。決めるのはサーバ)
   const day = new Date(Date.now() + 9 * 3600000 - 4 * 3600000).toISOString().slice(0, 10);
-  const mine = await masmonPvpRead(`masmon_pvp_matches?select=id&a_owner=eq.${self}&day=eq.${day}&limit=100`);
-  const remaining = Math.max(0, MASMON_PVP_CHALLENGE_DAILY - (mine ? mine.length : 0));
+  const [entries, mine] = await Promise.all([
+    masmonPvpEntriesOf(roster.map((f) => f.otherId)),
+    masmonPvpRead(`masmon_pvp_matches?select=id&a_owner=eq.${self}&day=eq.${day}&limit=100`),
+  ]);
+  if (!entries) return { ok: false, reason: 'network', friends: [], remaining: 0 };
+  const remaining = mine ? Math.max(0, MASMON_PVP_CHALLENGE_DAILY - mine.length) : null; // 読めなかったら null(満タンの数を出さない)
   const friends = roster.map((f) => ({
     friendId: f.otherId, name: f.userName, icon: f.icon ?? null, profileFrame: f.profileFrame || null,
     assistants: entries.filter((e) => e.owner_id === f.otherId).map((e) => ({

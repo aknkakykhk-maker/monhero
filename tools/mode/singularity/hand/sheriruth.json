@@ -1,0 +1,22 @@
+{
+  "idea": "道が縮むたびに傾きが裏返る。最後は左右に割れて終わる",
+  "looks": [[72,"eerie",700],[90,"mad",700]],
+  "bars": [
+    [72,1,"in:warp"],
+    [73,1,"part:squeeze",1],
+    [74,1,"part:shake",1],
+    [75,1,"rest"],
+    [76,1,"part:squeeze",1],
+    [77,1,"in:warp"],
+    [78,1,"part:shake",1.1],
+    [79,1,"part:cut",1],
+    [80,1,"rest"],
+    [90,1,"part:squeeze",1],
+    [91,1,"part:shake",0.9],
+    [92,1,"part:squeeze",1.1],
+    [93,1,"pose",[[0.6,{"roll":10,"zoom":0.74,"pitch":-1,"dark":0.7}],[3.1,{"roll":10,"zoom":0.74,"pitch":-1,"dark":0.7}],[3.8,{"roll":0,"zoom":1.15,"pitch":1.2,"dark":0.2}]]],
+    [94,3,"big:frenzy",1.1],
+    [97,1,"part:shake",1.1]
+  ],
+  "end": "split"
+}

@@ -608,11 +608,13 @@ function AssistantLifeDailySceneView({ plan, place, look, slotLabel, slotId, onC
   const placeName = !place || place === 'home' ? '家' : assistantLifePlaceShow(place);
   return (
     <div className="mhl-scene" data-assistant-life-daily-scene={plan.kind} data-assistant-life-daily-scene-id={plan.id} data-assistant-life-daily-phase={phase}>
+      {homeRefreshOn() ? <RfLifeSceneStage tall ids={plan.ids} place={place || 'home'} look={look} host={typeof assistantLifeHostOf === 'function' ? assistantLifeHostOf(plan.ids) : null}/> : <>
       {bg ? <div className="bg" style={{ backgroundImage: `url(${bg.src})`, backgroundPosition: bg.pos || 'center', backgroundSize: bg.zoom ? '260%' : 'cover', filter: bg.zoom ? 'blur(2px)' : undefined }}/>
         : <div className="bg" style={{ background: 'linear-gradient(#3b2a5a,#a0584a)' }}/>}
       {bg && bg.tint && typeof ASSISTANT_LIFE_TINT !== 'undefined' && <div className="absolute inset-0" style={{ background: ASSISTANT_LIFE_TINT[bg.tint] }}/>}
       <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,transparent 35%,rgba(10,6,30,.85) 78%)' }}/>
       {typeof AssistantLifeStands === 'function' && <AssistantLifeStands ids={plan.ids}/>}
+      </>}
       <div className="absolute inset-x-0 top-0 flex items-center gap-2 px-3" style={{ paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
         <button type="button" data-assistant-life-daily-scene-back onClick={onClose} aria-label="戻る" className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-black/50 px-3 text-[12px] font-black text-white">← 戻る</button>
         <p className="rounded-full bg-black/60 px-3 py-1 text-[12px] font-black text-amber-100">{plan.kind === 'rare' ? `✨ めずらしいできごと「${plan.title}」` : `${slotLabel}のできごと ・ ${placeName}`}</p>

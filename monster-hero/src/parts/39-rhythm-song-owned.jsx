@@ -196,7 +196,7 @@ function RhythmSongShopList({ points = 0, busy = false, disabled = false, openSh
     <p data-rhythm-song-shop-note className="col-span-full -mt-1 text-[11px] font-bold leading-snug text-slate-300" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
       <span className="inline-block">買うと、その曲を全部の難易度で遊べます。</span>{' '}
       {anyBundle && [...new Set(songs.flatMap((song) => rhythmSongBundleLabels(song.songId)))].map((label, i, arr) => <span key={label} className="inline-block">{i < arr.length - 1 ? `${label}、` : `${label} も一緒に遊べます。`}</span>)}{' '}
-      <span className="inline-block">みんなで対戦なら、</span><span className="inline-block">持っていなくてもその回だけ遊べます</span>
+      <span className="inline-block">「みんなで遊ぶ」なら、</span><span className="inline-block">持っていなくてもその回だけ遊べます</span>
     </p>
     {songs.map((song) => {
       const price = rhythmSongPrice(song.songId);
@@ -292,7 +292,7 @@ function RhythmSongShopList({ points = 0, busy = false, disabled = false, openSh
             : <button type="button" data-rhythm-song-buy={song.songId} onClick={() => openSheet({ item, confirm: () => (onExchange ? onExchange(offer, 1) : false) })} disabled={!canBuy}
               aria-label={`${item.name}を${price}ビートPで交換`}
               className={`mh-button mh-button-primary flex min-h-[44px] w-full max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 text-[11px] font-black ${canBuy ? 'bg-violet-500 text-white active:scale-95' : 'bg-slate-800 text-slate-500'}`}>
-              <span aria-hidden="true">🎟️</span><span>{price.toLocaleString()}</span>
+              <MarketCoin c="beatPoint" emoji="🎟️"/><span>{price.toLocaleString()}</span>
             </button>}
         </div>
         </div>

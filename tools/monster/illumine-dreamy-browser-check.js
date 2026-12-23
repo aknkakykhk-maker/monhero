@@ -6,6 +6,8 @@
 // 【なぜ道具にするか】2026-11-01 のタクティクスの点検(docs/progress/tactics-check/system.md)で、手で確かめた
 // 楔(影潜)・EX ジエンド(楔が1回で2つ・上限12)・EX ミルフィーシールドを、毎回見張れるようにした(社長 OK の改良案4)。
 // 作りは tools/monster/kyubi-orihime-browser-check.js から借りた(難易度→勇者モン→配置→アシスト→バトル)。
+const { passTitle } = require('../boot/pass-boot');
+const { useClearIfAsked, TURN_RE } = require('../battle/lib/battle-page-read');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上 // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const { pickProParty } = require('../battle/lib/pro-party-pick');
@@ -49,6 +51,7 @@ const check = (name, ok, detail = '') => {
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -77,7 +80,7 @@ const check = (name, ok, detail = '') => {
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     };
     await boot();
@@ -200,10 +203,10 @@ const check = (name, ok, detail = '') => {
     };
     const log = () => page.evaluate(() => document.body.innerText.replace(/\s+/g,' '));
     const pass = async (n) => {
-      const before = (await text()).match(/TURN (\d+)\/20/); const t0 = before ? Number(before[1]) : 0;
+      const before = (await text()).match(TURN_RE); const t0 = before ? Number(before[1]) : 0;
       const b = page.locator('[data-tactics-ex-pass]');
       if (await b.count()) await b.click(); else return false;
-      for (let k = 0; k < 40; k += 1) { const m = (await text()).match(/TURN (\d+)\/20/); if (m && Number(m[1]) > t0) break; await page.waitForTimeout(500); }
+      for (let k = 0; k < 40; k += 1) { const m = (await text()).match(TURN_RE); if (m && Number(m[1]) > t0) break; await page.waitForTimeout(500); }
       await page.waitForTimeout(1200); return true;
     };
 
@@ -239,7 +242,8 @@ const check = (name, ok, detail = '') => {
     check('ドリーミィのEXは「ミルフィーシールド」', !!p && p.name === 'ミルフィーシールド', p && p.text.slice(0, 200));
     if (p && p.canUse) { await page.locator('[data-tactics-ex-use]').click(); await page.waitForTimeout(1500); } else await closePanel();
     await grab();
-    const shieldText = await page.evaluate(() => [...document.querySelectorAll('[data-tactics-party-slot]')].map(x => x.innerText.replace(/\s+/g, ' ')).join(' | '));
+    const shieldText = await page.evaluate(() => [...document.querySelectorAll('[data-tactics-party-slot]')].map(x => { const s = x.querySelector('em[data-tactics-shield]'); // 新しい画面は、盾の印と水色の数字
+      return (s && s.getClientRects().length && Number(s.textContent) > 0 ? '🛡' : '') + x.innerText.replace(/\s+/g, ' '); }).join(' | '));
     check('ミルフィーシールドを使うと、帯が出て枠にシールド(🛡)が付く', [...seen].some(x => /ミルフィーシールド/.test(x)) && /🛡/.test(shieldText), shieldText.slice(0, 200));
     await shot('dreamy-1-ex');
     await autoFor(60000);

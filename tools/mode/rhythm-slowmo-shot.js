@@ -14,6 +14,7 @@
 // こうすると、どんなに遅い環境でも「本来の速さで遊んだときの、0.083秒ごとの画面」が撮れる。
 // ★撮るときだけ requestAnimationFrame の時刻を performance.now にそろえる(仮想の時間では2つがずれ、叩いた光がすぐ消えた扱いになる)。
 // ★止める位置(T)より前のノーツは叩かないのでライフが減る。ライフの表示と赤い縁は隠して撮る
+const { passTitle } = require('../boot/pass-boot');
 const path=require('path'),http=require('http'),fs=require('fs');const ROOT=process.env.ROOT||path.resolve(__dirname,'..','..');const PORT=Number(process.env.PORT||9398);
 const SONG=process.env.SONG||'Monster Hero';
 const os=require('os'),OUT=process.env.OUT||fs.mkdtempSync(path.join(os.tmpdir(),'mh-slowmo-'));
@@ -48,7 +49,7 @@ fs.mkdirSync(OUT,{recursive:true});
   const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
   await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:60000});
-  await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+  await passTitle(page, {timeout:30000});
   await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:40000});
   for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
   // 入るとまずモードえらびが出る(2026-10-03〜)ので、曲えらびの印かモードえらびの印のどちらかを待つ(2026-10-11 直し)

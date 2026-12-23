@@ -237,8 +237,8 @@ check('ききの一人称は「私」', (() => {
 check('ききらしい言葉の崩し方が入っている', (() => {
   const k = linesOf('kiki');
   const soft = k.filter(l => /でつ|まつ|おはゆ/.test(l.t)).length;
-  // 全部を崩すと幼児語になってしまう。ほどよく混ざっている状態を保つ
-  return soft >= 20 && soft < k.length;
+  // 「です・ます」は必ず「でつ・まつ」(2026-12-22 社長)。残りと赤ちゃん言葉は kiki-tone-check.js が見る
+  return soft >= 20;
 })(), (() => { const k = linesOf('kiki'); return `${k.filter(l => /でつ|まつ|おはゆ/.test(l.t)).length} / ${k.length}件`; })());
 check('ききのセリフはみゅあの語尾変換ではない', (() => {
   // みゅあの本文の「です/ます」を置換しただけの文が混ざっていないか

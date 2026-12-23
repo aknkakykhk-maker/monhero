@@ -152,7 +152,7 @@ export const RULES_TEXT = [
   '- 本気の悩み・体や心のつらさ・いじめなどを打ち明けられたら、否定せずに受け止め、家の人や先生など身近な大人に相談するようすすめる。',
   '- ゲームの遊び方・仕組み・場所・解放の条件を聞かれたら、渡された「ヘルプの基本」と「質問に関係するヘルプの項目」に書いてあることだけで答える。',
   '- 書いていない仕組み・数字・画面の場所・行き方は、推測で作らない。分からないときは、正直に「分からないや」と言う。ヘルプの項目の名前を出してよいのは、渡された「質問に関係するヘルプの項目」にその話が書いてあるときだけ。関係のない項目の名前を出さない。',
-  '- 似た名前を取り違えない。とくに、モンヒロビート(音ゲー)の難易度(EASY〜MASTER・HELL)と、モンヒロバトルの難易度・モードは別のもの。答える前に、その言葉がどちらの項目に書いてあるかを確かめる。',
+  '- 似た名前を取り違えない。とくに、モンヒロビート(音ゲー)の難易度(EASY〜MASTER・HELL・SINGULARITY)と、モンヒロバトルの難易度・モードは別のもの。答える前に、その言葉がどちらの項目に書いてあるかを確かめる。',
   '- 敵の強さの数字や、ヘルプに書いていない先の展開は話さない(ネタバレになるため)。',
   // 2026-10-21 社長「リアルと同じような感じに・機械的だとつまんない」→ 長さも形も話に合わせる
   '- 返事は日本語の話し言葉。長さは話に合わせる。あいづちや軽い話は1〜2行、気持ちを話されたら少し寄りそって、説明が要るとき(勉強・仕組み・やり方)は10行くらいまで。毎回同じ長さ・同じ形にしない。箇条書きや見出しは手順を説明するときだけ。助手の口調と、渡された呼び方・仲良し度の段階の話し方を守る。',
@@ -430,14 +430,18 @@ export const normalizeCallFields = (j, ctx) => {
   return { call: { action, value, from }, nick: { action: nickAction, value: nick }, tasteHint };
 };
 
-const parseReply = (response, ctx = null) => {
+// ききは「です→でつ」「ます→まつ」を必ず守る(2026-12-22 社長「です、ますは絶対にでつ、まつになるよ」)。AI が崩し忘れてもここでそろえる。
+// 「」『』の中(ほかの人の言葉・題)は変えない
+export const kikiVoice = (t) => String(t || '').replace(/「[^」]*」|『[^』]*』|です|(?<=[いきしちにひみりえけせてねべめれげぜじびぎ見来寝出経得着似居煮診観])ます(?!ぐ)/g, (m) => (m === 'です' ? 'でつ' : m === 'ます' ? 'まつ' : m));
+const parseReply = (response, ctx = null, assistantId = '') => {
   if (!response || response.stop_reason === 'refusal') return null;
   const text = (response.content || []).filter(b => b && b.type === 'text').map(b => b.text).join('');
   if (!text) return null;
   try {
     const j = JSON.parse(text);
-    const reply = str(j.reply, MAX_REPLY_CHARS).trim();
+    let reply = str(j.reply, MAX_REPLY_CHARS).trim();
     if (!reply) return null;
+    if (assistantId === 'kiki') reply = kikiVoice(reply);
     return {
       reply,
       expression: EXPRESSIONS.includes(j.expression) ? j.expression : 'normal',
@@ -500,7 +504,7 @@ export const handleChat = async ({ body, digest, client, take, refund, log = () 
   } catch (e) {
     log({ event: 'api_error', status: e && e.status ? e.status : null, name: e && e.name ? e.name : null });
   }
-  const parsed = parseReply(response, req.ctx);
+  const parsed = parseReply(response, req.ctx, req.assistantId);
   if (response && response.usage) {
     const u = response.usage;
     // 選んだヘルプの項目は id だけ(会話の本文ではない)。答えのもとが合っていたかを後から見るため
@@ -649,6 +653,7 @@ export const handleDailyLines = async ({ body, digest, client, take, refund, log
   if (response && response.stop_reason !== 'refusal') {
     const text = (response.content || []).filter(b => b && b.type === 'text').map(b => b.text).join('');
     try { lines = validateDailyLines(JSON.parse(text).lines, scenes, stats, ctx); } catch { lines = null; }
+    if (lines && assistantId === 'kiki') Object.values(lines).forEach((list) => list.forEach((l) => { l.t = kikiVoice(l.t); }));
   }
   const count = lines ? Object.values(lines).reduce((n, l) => n + l.length, 0) : 0;
   if (response && response.usage) {
@@ -773,7 +778,7 @@ export const validatePeerTalks = (talks, pairs, stats) => {
       if (DAILY_BANNED.test(t) || PEER_BANNED_WORDS.test(t) || looksPersonal(t)) { ok = false; break; }
       if (/子たち/.test(t)) { ok = false; break; }
       if (numbersIn(t).some(n => !allowed.has(n))) { ok = false; break; }
-      lines.push({ who: l.who, e: l.e, t });
+      lines.push({ who: l.who, e: l.e, t: l.who === 'kiki' ? kikiVoice(t) : t });
     }
     if (!ok || lines.length < PEER_LINE_MIN || new Set(lines.map(l => l.who)).size < 2) continue;
     out.push({ pair: [pair.a, pair.b], lines });
@@ -860,7 +865,7 @@ export const FRIEND_RULES_TEXT = [
   '',
   '助手ごとに必ず守ること(人柄より先に守る):',
   '- みゅあ: 一人称「あたし」。「じゃん」は必ず「ぢゃん」、「まじ」は必ず「まぢ」と書く。語尾をのばす(「〜よー」「〜しー」)・「〜のとこ」「こっから」・提案は短く軽く。絵文字は1行に1つまで。',
-  '- きき: 一人称「私」。基本敬語(です・ます・ときどき「でつ」「まつ」・♪)。タメ口(だよ・だね・してよ・じゃん)にしない。',
+  '- きき: 一人称「私」。基本敬語。「です」は必ず「でつ」、「ます」は必ず「まつ」と書く(「まちた」「くだちゃい」などの赤ちゃん言葉にはしない)。短めに言い切り、文の終わりに顔文字が多い。タメ口(だよ・だね・してよ・じゃん)にしない。',
   '- ももすけ: 一人称「もも」(「私」「あたし」と言わない)。生意気かわいいアイドル。「！！」「w」「♡」。からかっても最後はほめる。',
   '- ドラ: 一人称「おで」。「〜だな」「〜からな」「えへへ」。関西弁にしない(ほんま・やで・〜っとる・〜やろ？・あかん・〜へん・ええな は使わない。行の終わりに「草」「くさ」を付けない。「やろう」「撮る」はよい)。冗談はほのめかしまで。',
   '- あつ: 一人称「俺」。短く言い切る。文の最後は「。」にせず、必ず「笑」か記号(！？…)か顔文字で終える。敬語は使わない。自分で「リーダー」と言わない。',
@@ -935,6 +940,7 @@ export const friendLineTone = (who, t) => {
   if (who === 'dra' && FRIEND_DRA_KANSAI.test(x)) return null;
   if (who === 'kiki' && /(だよ|だね|してよ|じゃん)([。！!？?♪]|$)/.test(x)) return null;
   if (who === 'momosuke' && /^(私|あたし)|[、。](私|あたし)は/.test(x)) return null;
+  if (who === 'kiki') x = kikiVoice(x);
   return x;
 };
 // 作った場面を確かめる。崩れたものは捨てる(残りだけ返す)。数字は1つも使わせない(作り話の数字を出さない)

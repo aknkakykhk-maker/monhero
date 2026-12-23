@@ -141,7 +141,7 @@ function PlayerRankRewards({ kind = 'beat', rank = 1, rewardsOf, cls = '' }) {
   const rows = [];
   for (let r = 2; r <= last; r++) rows.push(r);
   return (
-    <div ref={boxRef} data-player-rank-rewards={kind} onScroll={onScroll} className={`relative max-h-[min(46vh,360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`}>
+    <div ref={boxRef} data-player-rank-rewards={kind} onScroll={onScroll} className={`relative max-h-[min(calc(var(--mh-vh)*.46),360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`}>
       <ul className="space-y-1">
         {rows.map((r) => {
           const got = r <= cur, next = r === cur + 1, items = (typeof rewardsOf === 'function' ? rewardsOf(r, got) : []) || [];
@@ -294,6 +294,10 @@ const PLAYER_RANK_XP_COLORS = ['#fde047', '#f0abfc', '#22d3ee', '#fff', '#a3e635
 // 数え上げの音(2026-11-20 音の点検 F4): ボタンの音を0.03秒おきに連打していた → 専用の xpTick を、前の音から PLAYER_RANK_XP_TICK_GAP_MS 以上空けて鳴らす
 const PLAYER_RANK_XP_TICK_GAP_MS = 90;
 const playerRankXpTickDue = (run, now) => { if (!run || !Number.isFinite(now)) return false; if (Number.isFinite(run.lastTickAt) && now - run.lastTickAt < PLAYER_RANK_XP_TICK_GAP_MS) return false; run.lastTickAt = now; return true; };
+// ランクの演出の音を、作り直した音のファイルで鳴らす(2026-12-22 社長「この音で入れる」)。鳴らす時刻は今までのまま。数え上げの xpTick は小さい合成音のまま
+//   割れる音 / ファンファーレ(ふつうは短く・帯が変わる時は豪華に。2026-10-29 社長)/ ごほうび / 棒が満ちた時
+const PLAYER_RANK_SE = Object.freeze({ crit: 'su-impact', rankFanfare: 'su-great', rankFanfareGrand: 'su-grand', trainingReward: 'su-use', levelUp: 'su-levelup-s' });
+const playerRankSeFile = (name) => { if (!PLAYER_RANK_SE[name] || typeof SeKit === 'undefined') return false; SeKit.play(PLAYER_RANK_SE[name], { scope: 'rank', now: true }); return true; };
 // 伸び終わりに trainingReward を鳴らすか(ランクが上がって演出を出す側 onFull があるときは、演出のごほうびの音に任せる)
 const playerRankXpFinalSe = (rankUp, hasFullFx) => !(rankUp && hasFullFx);
 // hold … true のあいだは動き出さない(モンヒロビートの結果で、スコアの数え上げが終わるまで待つ・2026-11-24 r1119-166。
@@ -324,7 +328,7 @@ function PlayerRankXpBar({ kind = 'beat', award, onFull = null, onDone = null, o
     io.observe(el);
     return () => io.disconnect();
   }, [seen]);
-  const se = (name) => { try { const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても続ける */ } };
+  const se = (name) => { try { if (playerRankSeFile(name)) return; const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても続ける */ } };
   const later = (fn, ms) => { const id = setTimeout(fn, ms); runRef.current.timers.push(id); return id; };
   const spawn = (host, cls, style, ms) => { if (!host) return; const e = document.createElement('i'); e.className = cls; Object.entries(style).forEach(([kk, v]) => e.style.setProperty(kk, v)); host.appendChild(e); setTimeout(() => e.remove(), ms); return e; };
   const pct = (rank, into) => Math.min(100, (into / playerRankNeed(rank)) * 100);
@@ -461,7 +465,7 @@ function PlayerRankRow({ kind = 'beat', place = null, icon = null, name = '', ra
       className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 ${mine ? `border-2 ${k.border} bg-cyan-950/50` : 'border-white/10 bg-slate-900/80'}`}>
       <b className={`w-9 shrink-0 text-center text-sm font-black tabular-nums ${place === 1 ? 'text-amber-300' : 'text-slate-200'}`}>{place ? place.toLocaleString() : '—'}</b>
       {icon}
-      <span className="min-w-0 flex-1 truncate text-xs font-black text-white">{name}{mine ? '(あなた)' : ''}</span>
+      <span className="min-w-0 flex-1 truncate text-xs font-black text-white">{kind === 'beat' && homeRefreshOn() ? <RbtFit>{`${name}${mine ? '(あなた)' : ''}`}</RbtFit> : <>{name}{mine ? '(あなた)' : ''}</>}</span>
       <span className="flex shrink-0 flex-col items-end gap-0.5">
         <PlayerRankBadge kind={kind} rank={rank} size="sm" showName={false}/>
         <small className="block text-[9px] font-bold text-slate-400 tabular-nums">{`経験値 ${playerRankSafeXp(xp).toLocaleString()}`}</small>
@@ -475,7 +479,8 @@ function PlayerRankRow({ kind = 'beat', place = null, icon = null, name = '', ra
 //   fetchTop() → [{ breederId, name, icon, profileFrame, rank, xp }] | null(表がまだ無い)
 //   fetchMine() → { …同じ, place } | null
 // renderIcon(entry) は行のアイコン(全国ランキングと同じ rankingBreederIcon)。reloadKey が変わると読み直す
-function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null, selfBreederId = '', selfXp = 0, reloadKey = 0 }) {
+// onPlay … 新しい見た目のビートランクで、だれも載っていない時に出す「ソロライブへ」
+function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null, selfBreederId = '', selfXp = 0, reloadKey = 0, onPlay = null }) {
   const [board, setBoard] = React.useState({ status: 'loading', top: [], mine: null });
   const [retry, setRetry] = React.useState(0);
   React.useEffect(() => {
@@ -494,6 +499,10 @@ function PlayerRankBoard({ kind = 'beat', fetchTop, fetchMine, renderIcon = null
   const label = playerRankKind(kind).label;
   const iconOf = (e) => (renderIcon ? renderIcon({ icon: e.icon, profileFrame: e.profileFrame, userName: e.name, breederId: e.breederId }) : null);
   if (board.status === 'loading') return <p data-player-rank-board="loading" className="px-3 py-6 text-center text-xs font-black text-slate-400">読み込んでいます…</p>;
+  const rfb = kind === 'beat' && homeRefreshOn();
+  if (board.status === 'closed' && rfb) return <RefreshBeatEmpty data-player-rank-board="closed" mon="golem" dim title={`${label}のランキングは準備中です`} note="もうしばらくお待ちください"/>;
+  if (board.status === 'error' && rfb) return <RefreshBeatEmpty data-player-rank-board="error" mon="suezo" dim title="読み込めませんでした" note="電波の良い場所でお試しください" act="もう1度読み込む" onAct={() => setRetry((n) => n + 1)}/>;
+  if (board.status === 'ready' && rfb && board.top.length === 0) return <RefreshBeatEmpty data-player-rank-board="empty" mon="pixie" title="まだだれも載っていません" note="曲を遊ぶと、ここに載ります" act="ソロライブへ" onAct={onPlay}/>;
   if (board.status === 'closed') return <p data-player-rank-board="closed" className="px-3 py-6 text-center text-xs font-black text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(`${label}のランキングは準備中です。`)}</p>;
   if (board.status === 'error') return (
     <div data-player-rank-board="error" className="px-3 py-6 text-center text-xs font-black text-rose-300" style={JA_WRAP_STYLE}>
@@ -635,7 +644,7 @@ function PlayerRankUpFx({ kind = 'beat', from = 1, to = 1, gains = [], onClose =
   React.useEffect(() => {
     // 音は「画面の前の効果音」(fgSe)で鳴らす。Audio_.se はカードの画面にいる間、裏の周回の音を止める印で黙るため(カードランクの演出が無音になる)。
     // 音量は効果音の音量設定に従う(モンヒロビートの画面は効果音の音量を0にしているが、この演出を出している間は戻す: 60 の setSeVolume)
-    const se = (name) => { try { const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても演出は続ける */ } };
+    const se = (name) => { try { if (playerRankSeFile(name)) return; const bank = typeof Audio_ !== 'undefined' ? (Audio_.fgSe || Audio_.se) : null; if (bank && typeof bank[name] === 'function') bank[name](); } catch (_) { /* 音が出なくても演出は続ける */ } };
     const timers = [
       setTimeout(() => se('crit'), 500),
       // 2026-10-29 社長「毎回ファンファーレを鳴らす」。ふつうは短く、帯が変わるとき(10・20・30・50)は豪華に。曲は止めない
@@ -643,11 +652,13 @@ function PlayerRankUpFx({ kind = 'beat', from = 1, to = 1, gains = [], onClose =
       ...list.map((_, i) => setTimeout(() => se('trainingReward'), (gainStart + i * 0.35) * 1000 + 150)),
       setTimeout(() => setStage((s) => (s === 'play' ? 'done' : s)), (gainStart + list.length * 0.35 + 0.6) * 1000),
     ];
-    return () => timers.forEach(clearTimeout);
+    return () => { timers.forEach(clearTimeout); if (typeof SeKit !== 'undefined') SeKit.stop('rank', 0.2); };   // 閉じたら、長いファンファーレも小さくして止める
   }, []);
   // 押すと先へ: 演出中 → 最後の状態 → 閉じる
   const next = () => { if (stage === 'play') setStage('done'); else if (onClose) onClose(); };
   const k = playerRankKind(kind);
+  // 新しい見た目(公開の印の内側)のビートランクとカードランクは、円盤石の舞台で見せる。時刻・音・押した時の進み方は、この部品のまま
+  if (homeRefreshOn()) return refreshBeatRankUp({ kind, stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label: k.label });
   const shield = (rank, cls = '') => (
     <span className={`mh-prb mh-prfx-big mh-prb-t${playerRankTier(rank).t} ${cls}`}>
       <span className="mh-prb-shield"><span className="mh-prb-gloss"/><b className={`mh-prb-num${String(rank).length >= 3 ? ' mh-prb-w3' : ''}`}><span className="mh-prb-digits">{rank}</span></b></span>

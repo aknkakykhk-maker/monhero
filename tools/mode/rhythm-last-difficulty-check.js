@@ -10,6 +10,7 @@
 //   ・曲えらびで NORMAL を押すと "NORMAL" が保存され、開き直すと NORMAL で開く
 //   (デバッグの全解放の曲えらびは別の入れ物 rhythmDebugSelectDifficultyId を使い、この保存値へは書かない)
 //   ・関数だけの確かめ: normalizeRhythmLastDifficulty
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9068;
@@ -41,7 +42,7 @@ const gotoSelect=async(page)=>{
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
   await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-  await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+  await passTitle(page, {timeout:30000});
   await page.waitForTimeout(2000);
   for(let i=0,q=0;i<80&&q<6;i++){if(await clickText('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|次へ)$')){q=0;await page.waitForTimeout(300);}else{q++;await page.waitForTimeout(400);}}
   await page.evaluate(()=>document.querySelector('button[aria-label="モンヒロビート"]')?.click());

@@ -22,6 +22,7 @@
 //   ④ リザルトで「この値にする」を押すと、設定(mh_rhythm_settings_v1)へ実際に入る
 //   ⑤ 案内がチュートリアルの流用ではない(専用の文言・進み具合が出る)
 //   ⑥ 案内がHUD(スコア・ライフ)に重ならない。縦持ち・横持ち(自前回転)の両方で
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9141;
 let failed=0;
@@ -80,7 +81,7 @@ ok('測った値をその場で設定へ入れる口がある',
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
       for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|閉じる|確認)$')))break;await page.waitForTimeout(250);}
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());await page.waitForTimeout(1200);
@@ -91,6 +92,8 @@ ok('測った値をその場で設定へ入れる口がある',
       const rotated=await page.evaluate(()=>!!document.querySelector('[data-rhythm-rotate-frame],[data-rhythm-rotated]')
         ||/rotate\(90deg\)/.test(document.body.innerHTML));
       await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
+      // 新しいオプション(42-refresh-f-options.jsx)では、「タイミング」の石を選び、値を押して開く板の中に「実際の画面で合わせる」がある
+      if(await page.evaluate(()=>!!document.querySelector('[data-rbto]'))){await page.evaluate(()=>document.querySelector('[data-rbto-stone="timing"]')?.click());await page.waitForTimeout(200);await page.evaluate(()=>document.querySelector('.rbto-value')?.click());await page.waitForTimeout(400);}
       const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
       ok(`[${mode}] オプションから「実際の画面で合わせる」を開ける`,opened);
       if(!opened){await page.close();continue;}

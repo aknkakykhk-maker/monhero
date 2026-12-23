@@ -41,6 +41,7 @@ const AMG_APT = Object.freeze({
   Dreamy: 'CBEAAC',
   Kyubi: 'CCAACD',
   Orihime: 'CDAACC',
+  Floriel: 'CCCDCB', // 血統が同じアークの値(モンサクの r1220-004 と同じ考え方)
 });
 const AMG_INIT = Object.freeze({
   Mocchi: [110, 100, 120, 140, 150, 130],
@@ -73,6 +74,7 @@ const AMG_INIT = Object.freeze({
   Dreamy: [85, 120, 45, 150, 150, 85],
   Kyubi: [110, 110, 160, 160, 110, 85],
   Orihime: [110, 85, 160, 160, 110, 110],
+  Floriel: [110, 110, 110, 85, 110, 135], // 血統が同じアークの値
 });
 const AMG_APT_MULT = Object.freeze({ A: 1.3, B: 1.15, C: 1, D: 0.85, E: 0.7 });
 const amgAptOf = (monster) => { const s = AMG_APT[monster] || 'CCCCCC'; const o = {}; AMG_KEYS.forEach((k, i) => { o[k] = AMG_APT_MULT[s[i]] ? s[i] : 'C'; }); return o; };

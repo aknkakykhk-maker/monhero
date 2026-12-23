@@ -155,7 +155,7 @@ const RAID_JACK_RHYTHM_JUDGMENT_RATES = Object.freeze({ JUST: 1.0, MARVELOUS: 0.
 const RAID_JACK_RHYTHM_BASE = 1000;   // MASTER のジャスト1個
 // HELL は 2026-10-17 に足した(それまでは表に無く、HELL で遊ぶとダメージが0だった)。はじめは MASTER と同じ 1.0。
 // 2026-10-21 社長の決定で、レイドの曲えらびに HELL を出し、重みを 1.5 に上げた
-const RAID_JACK_RHYTHM_DIFFICULTY_FACTORS = Object.freeze({ EASY: 0.25, NORMAL: 0.40, HARD: 0.55, EXPERT: 0.75, MASTER: 1.0, HELL: 1.5 });
+const RAID_JACK_RHYTHM_DIFFICULTY_FACTORS = Object.freeze({ EASY: 0.25, NORMAL: 0.40, HARD: 0.55, EXPERT: 0.75, MASTER: 1.0, HELL: 1.5, SINGULARITY: 1.7 }); // SINGULARITY は 2026-12-22 社長の決定(表に無いとダメージが0になる)
 const RAID_JACK_RHYTHM_COMBO_PER_COMBO = 0.0005;   // 1コンボあたりの上乗せ(100コンボで +5%)
 // 達成の補正: ふつうの演奏は基準の0.35倍(半分からさらに30%下げた)。オールマーベラス=1.0(従来どおり)・オールエクセレント=0.9・フルコンボ=0.7(いずれも従来比)
 const RAID_JACK_RHYTHM_ACHIEVE_FACTORS = Object.freeze({ NONE: 0.35, FULL_COMBO: 0.7, ALL_EXCELLENT: 0.9, ALL_MARVELOUS: 1.0 });

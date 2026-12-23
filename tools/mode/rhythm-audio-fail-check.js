@@ -12,6 +12,7 @@
 //   ⑤ ふつうの電波では窓が出ない
 //   ⑥ 取り寄せの打ち切りは「何も届かないまま」の時間だけ。遅くても届き続けていれば切らない(本物の関数を、遅い・止まる・返事なしのサーバーで試す)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が入っていないので確認できません'); process.exit(0); }
@@ -67,7 +68,7 @@ const stallCheck = () => new Promise((resolve) => {
     const playing = (ms) => page.waitForFunction(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 300, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
     const atSelect = () => page.waitForFunction(() => !document.querySelector('[data-rhythm-play-area]') && !!document.querySelector('[data-rhythm-song-row]'), null, { timeout: 8000 }).then(() => true, () => false);
     await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
-    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 40000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await passTitle(page, { timeout: 40000 });
     await page.waitForFunction(() => !!document.querySelector('[data-home-fac="rhythm"]'), null, { timeout: 40000 }); await page.waitForTimeout(1200); await close();
     net = 'fail';   // 曲えらびの試聴で音が手元に入らないように、先に切る
     await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-solo]', { timeout: 15000 }); await page.waitForTimeout(500); await close();

@@ -1,3 +1,4 @@
+const { passTitle } = require('../boot/pass-boot');
 const { pickProParty } = require('./lib/pro-party-pick');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // バトル画面で「文字が文字の上に乗っていないか」を、実際のブラウザで測る。
@@ -119,7 +120,7 @@ const OVERLAP_FN = () => {
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i += 1) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -230,6 +231,33 @@ const OVERLAP_FN = () => {
     await measure('攻撃カードを1枚置いたあと');
     // 2枚目(守り)。上限1枚のときは置けないので、置けたときだけ測る
     if (await playCard('守り')) await measure('守りのカードも置いたあと');
+
+    // 敵の移動の予告(🏃このあと◯距離へ)と助手の案内(EXの説明)が同時に出る場面。予告は抽選なので、この検査用のブラウザの中だけ値を差し替えて毎回作る
+    // (2026-12-23: 案内の裏に予告が隠れていた。抽選で3回に1回だけ落ちていた)
+    await page.evaluate(() => {
+      const base = BattleScreen;
+      // eslint-disable-next-line no-global-assign
+      BattleScreen = (p) => React.createElement(base, { ...p, isBusy: false, selectedCards: [], pendingCard: null, enemyNextIntent: { type: 'MOVE', targetDist: 3 }, tacticsExIntroVisible: true });
+      window.__mhStackMarksDebug.set({ ally: {}, enemy: {} }); // 描き直させる
+    });
+    for (const [w, h] of [[390, 844], [320, 568], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(900);
+      const shown = await page.evaluate(() => ({
+        note: [...document.querySelectorAll('[data-enemy-intent-move],[data-enemy-intent-move-tip]')].filter((e) => e.getClientRects().length).length,
+        tip: !!document.querySelector('[data-tactics-ex-intro],[data-tactics-clear-tip]'),
+        // 新しいタクティクスの画面(全画面の一新の印が入)では札を出さず、列の見出しの「→遠」で知らせる
+        clear: !!document.querySelector('[data-tactics-clear]'), rail: (document.querySelector('.tc-rail')?.textContent || '').includes('→遠') || !!document.querySelector('.tc-rail > :nth-child(4).is-here'),
+      }));
+      if (shown.clear) {
+        check(`${w}×${h}: 新しい画面では札を出さず、移動先が列の見出しに出て、助手の知らせも出ている`, shown.note === 0 && shown.rail && shown.tip, JSON.stringify(shown));
+        const over = await page.evaluate(() => { const a = document.querySelector('.tc-rail').getBoundingClientRect(), b = document.querySelector('[data-tactics-clear-tip]').getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5; });
+        check(`${w}×${h}: 助手の知らせが、列の見出しに重ならない`, !over); continue;
+      }
+      check(`${w}×${h}: 移動の予告が1つだけと、助手の案内が出ている`, shown.note === 1 && shown.tip, JSON.stringify(shown));
+      const hits = (await page.evaluate(OVERLAP_FN)).filter((x) => /このあと/.test(x));
+      check(`${w}×${h}: 移動の予告が、助手の案内などの文字と重ならない`, hits.length === 0, hits.slice(0, 4).join(' / '));
+    }
 
     check('実行時エラーが出ていない', errors.length === 0, errors.slice(0, 2).join(' / '));
   } catch (e) {

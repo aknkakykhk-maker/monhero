@@ -27,21 +27,21 @@ gift mua item=flower like=mid | normal {name}、ありがと！ いい香りす�
 gift kiki item=basket like=mid | happy まあ、おやつがたくさん。{c}、いっしょにいただきましょう
 gift kiki item=basket like=mid | normal {name}、ありがとうございまつ。選ぶのが楽しいでつね
 gift kiki item=misanga like=mid | happy おそろいのミサンガでつか。{c}、手首を出してくださいな
-gift kiki item=misanga like=mid | normal {name}、ありがとうございます。大事につけまつね
+gift kiki item=misanga like=mid | normal {name}、ありがとうございまつ。大事につけまつね
 gift kiki item=cake like=mid | happy はんぶんこケーキ…{c}、きれいに切り分けまつね♪
-gift kiki item=cake like=mid | normal {name}、ありがとうございます。甘い香りがしますね
+gift kiki item=cake like=mid | normal {name}、ありがとうございまつ。甘い香りがしまつね
 gift kiki item=onigiri like=bad | troubled まあ、おにぎり…。{c}、具の多いほうをどうぞ
 gift kiki item=onigiri like=bad | normal {name}のお気持ち、うれしいでつ。少しずつ、いただきまつね
 gift kiki item=tea like=like | excited まあ、ティーセット…！ {c}、さっそくお茶をいれまつね♪
 gift kiki item=tea like=like | happy {name}、なんてすてきな…。いちばんうれしい贈り物でつ
-gift kiki item=earphone like=bad | troubled かたみみイヤホン…。{c}、つけ方を教えていただけますか？
-gift kiki item=earphone like=bad | normal {name}、ありがとうございます。音楽は、少しだけ聞いてみまつね
+gift kiki item=earphone like=bad | troubled かたみみイヤホン…。{c}、つけ方を教えていただけまつか？
+gift kiki item=earphone like=bad | normal {name}、ありがとうございまつ。音楽は、少しだけ聞いてみまつね
 gift kiki item=puzzle like=like | excited ふたりで解くパズル…！ {c}、角から埋めていきましょう♪
-gift kiki item=puzzle like=like | happy {name}、うれしいでつ。じっくり考えるのは好きなんです
+gift kiki item=puzzle like=like | happy {name}、うれしいでつ。じっくり考えるのは好きなんでつ
 gift kiki item=sleeve like=mid | wink おそろいのスリーブでつか。{c}、攻撃のカードに付けましょう
-gift kiki item=sleeve like=mid | normal {name}、ありがとうございます。カードがきれいになりますね
+gift kiki item=sleeve like=mid | normal {name}、ありがとうございまつ。カードがきれいになりまつね
 gift kiki item=cheki like=mid | happy 思い出チェキでつか。{c}、少し近くに寄ってくださいな
-gift kiki item=cheki like=mid | normal {name}、ありがとうございます。写真、大切にしまつ
+gift kiki item=cheki like=mid | normal {name}、ありがとうございまつ。写真、大切にしまつ
 gift kiki item=flower like=like | excited まあ、花束…！ {c}、いちばん日の当たる窓に飾りましょう
 gift kiki item=flower like=like | happy {name}、ありがとうございまつ。お花は、心が整いまつね♪
 gift momosuke item=basket like=mid | excited おやつバスケット！！ {c}、ももが先に選ぶね！！
@@ -155,7 +155,7 @@ furn kiki item=bear like=mid | happy まあ、くまのぬいぐるみ。棚の�
 furn kiki item=plant like=like | excited まあ、観葉植物…！ 部屋に緑があるのは、うれしいでつ | happy 毎日、お水をあげまつね♪
 furn kiki item=record like=mid | normal レコードプレーヤーでつか。静かな曲を、かけてみまつね
 furn kiki item=nyacushion like=mid | happy ニャーさんのクッション、やわらかいでつね
-furn kiki item=starpic like=mid | happy 星空の絵…静かな気持ちになりますね
+furn kiki item=starpic like=mid | happy 星空の絵…静かな気持ちになりまつね
 furn kiki item=trophy like=mid | wink トロフィー棚でつか。火力の記録を、並べましょう♪
 furn kiki item=bookshelf like=like | excited 小さな本棚…！ ちょうど本の置き場所に困っていたんでつ | happy {name}、ありがとうございまつ。大切に使いまつ
 furn kiki item=heartmirror like=mid | normal ハートの鏡でつか。身だしなみを整えるのに、よさそうでつ

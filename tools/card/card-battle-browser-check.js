@@ -1,6 +1,7 @@
 // MFバトルカード(CARD_TOP / CARD_BATTLE。いまはデバッグ設定からだけ入れる)を、実際のブラウザで通して確かめる。
 //
 //   node tools/card/card-battle-browser-check.js            確かめる
+//   CARD_SLOW=6 node tools/card/card-battle-browser-check.js   画面の処理を6倍遅くして回す(たまにしか出ない「押せない」を出やすくする)
 //   CARD_SHOT_DIR=<フォルダ> node tools/card/card-battle-browser-check.js   画面の写真も撮る(社長に見せる用)
 //
 // 見るもの
@@ -14,6 +15,7 @@
 //   ⑧ 既存の保存キー(mh_card_ 以外)を1つも書き換えていない
 //   ⑲ まんなかの吹き出しと記録が、行の高い字(iPhone のつもり)でも切れない(2026-10-25 社長の実機)
 //   ㉑ 過去の対戦を見る: 投了で終わった助手と対戦も、結果の画面の「この対戦を見る」から最後まで見られて、戻っても何も増えない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -80,12 +82,31 @@ const closeRankUp = async (page) => {
     await page.waitForTimeout(500);
   }
 };
+// 結果の画面の最初のボタン(戻る)。ランクが上がった時のお祝いは少し遅れて上に出るので、閉じてから押し直す
+const leaveResult = async (page) => {
+  let err = null;
+  for (let i = 0; i < 5; i++) { await closeRankUp(page); try { await page.locator('[data-card-top="result"] button').first().click({ timeout: 4000 }); return; } catch (e) { err = e; } }
+  throw err;
+};
+// 対戦中のボタン・手札を押す。読んだ場面(mode)から対戦が自分で進んで、押す物が無くなった時だけ false(次の場面を読み直す)。
+//   場面がそのままなのに押せない時は、上にかぶさっている物の名前を付けて落とす(前は、消えたボタンを30秒待って「最後まで動く」で落ち、何が起きたか分からなかった。2026-12-23)
+const tapIn = async (page, loc, mode) => {
+  let err = null;
+  for (let i = 0; i < 2; i++) {
+    try { await loc.click({ timeout: 6000 }); return true; } catch (e) { err = e; }
+    const now = await page.locator('[data-card-battle]').getAttribute('data-card-mode', { timeout: 1000 }).catch(() => null);
+    if (now !== mode || (await loc.count()) === 0) return false;
+  }
+  const top = await loc.first().evaluate((el) => { const r = el.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !t ? '画面の外' : el.contains(t) ? '(かぶさる物なし)' : t.outerHTML.slice(0, 160); }).catch(() => '不明');
+  throw new Error(`場面「${mode}」で押せない。上にある物: ${top} / ${String(err).slice(0, 80)}`);
+};
 const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await page.screenshot({ path: path.join(SHOT, `${name}.png`), style: 'div[style*="2147483647"] > span { display: none !important; }' }).catch(() => {}); } };
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: VW, height: VH } });
+    if (process.env.CARD_SLOW) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CARD_SLOW) }); }
     lastPage = page;
-    page.on('pageerror', (e) => errors.push(String(e)));
+    page.on('pageerror', (e) => errors.push(`${String(e)} @ ${String(e.stack || '').split('\n').slice(1, 7).map((x) => x.trim().replace(/https?:\/\/[^/]+/, '')).join(' < ')}`));
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__cardSeeded')) return;
       sessionStorage.setItem('__cardSeeded', '1');
@@ -101,7 +122,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await page.addInitScript(eventStorySeed()); await page.addInitScript(require('../boot/quiet-boot-seed').updateNoticeSeed()); await page.addInitScript(require('../boot/quiet-boot-seed').loginBonusDoneSeed()); await page.addInitScript(require('../boot/quiet-boot-seed').oneTimeNoticeSeed()); // みゅあの今日の助言などの一度きりの案内も済んだことにする // ログインボーナスの窓も同じく割りこむので受け取ったことにする // 更新履歴の告知の窓が後から割りこんで押せなくなるので、見たことにする(2026-11-11)
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -115,7 +136,13 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     if (RELEASED) check('⑰ 公開後: ふつうのプレイヤーの HOME にも MFバトルカードの入口が出る', (await page.locator('[data-home-card-battle]').count()) === 1, String(await page.locator('[data-home-card-battle]').count()));
     else check('⑰ ふつうのプレイヤーの HOME には MFバトルカードの入口が出ない', (await page.locator('[data-home-card-battle]').count()) === 0);
     // ここまでの保存(既存のキー)を控える。カードバトルが書くのは mh_card_* だけのはず
-    await page.waitForTimeout(1500);
+    //   起動の時の先読み(ランキングの控え mh_ranking_cache など)は、遅い時に後から書かれる。ホームの分が書き終わって落ち着くまで待ってから控える(2026-12-23)
+    {
+      const print = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mh_')).sort().map((k) => `${k}:${localStorage.getItem(k).length}:${k === 'mh_ranking_cache' ? localStorage.getItem(k).slice(-40) : ''}`).join('|'));
+      await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+      let prev = await print(), still = 0;
+      for (let i = 0; i < 60 && still < 3; i++) { await page.waitForTimeout(1000); const now = await print(); still = now === prev ? still + 1 : 0; prev = now; }
+    }
     const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_')).map((k) => [k, localStorage.getItem(k)])));
     const openCard = async () => {
       await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
@@ -373,10 +400,13 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     };
     const fitShots = new Set();
     let sumChip = null;   // 相手の番のまとめの1行(出たときだけ見る)
+    let sumWaited = 0;    // まとめの札を待った番(1つの番で1回だけ待つ)
     const deadline = Date.now() + 150000;
-    while (Date.now() < deadline && (gutsTurns < 6 || (dragAttack === null && gutsTurns < 12))) {
+    while (Date.now() < deadline && (gutsTurns < 6 || ((dragAttack === null || stageBubbleSamples === 0 || !fitSeen.has('まとめ')) && gutsTurns < 12)) /* 台詞や相手の番のまとめが1回も出ないと⑲が測れないので、出るまで(長くて12ターン)続ける */) {
       const mode = await page.locator('[data-card-battle]').getAttribute('data-card-mode').catch(() => null);
       if (mode === null) break;
+      // どちらかが残り1体になったら切り上げる(続けると勝負がついて結果の画面になり、このあとの捨て札・投了を見られない)
+      if (gutsTurns >= 3 && await page.evaluate(() => ['0-', '1-'].some((p) => document.querySelectorAll(`[data-card-art^="${p}"] [data-card-pose="ko"]`).length >= 2))) break;
       await measureStage();
       // 案C: ターンごとの記録を1回開いて測る
       if (!logSheetOpened && mode === 'attack' && gutsTurns >= 2 && (await page.locator('[data-card-log-open]').count())) {
@@ -387,18 +417,23 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       }
       if (SHOT && !fitShots.has('banner') && await page.locator('[data-card-turn-banner]').count()) { fitShots.add('banner'); await page.waitForTimeout(300); await shot(page, '42-turn-banner'); }
       if (SHOT && !fitShots.has('big') && await page.locator('[data-card-big]').count()) { fitShots.add('big'); await page.waitForTimeout(300); await shot(page, '43-big-card'); }
+      // まとめの札は、自分の番が始まって約1秒後に出て、手札に触るか3.5秒たつと消える。先に手を打つと出ないので、まだ見ていない間は、番の始めに出るのを待つ
+      if (!fitShots.has('sum') && mode === 'attack' && gutsTurns > sumWaited) { sumWaited = gutsTurns; await page.locator('[data-card-turn-summary-chip]').waitFor({ timeout: 3000 }).catch(() => {}); }
       if (!fitShots.has('sum') && await page.locator('[data-card-turn-summary-chip]').count()) {
         // 相手の番のまとめは、まず小さな1行(相手と自分のモンスターにかぶらない)。押すと窓が開く(2026-10-26 カゲあつくんの通しの点検)
-        fitShots.add('sum');
-        sumChip = await page.evaluate(() => {
-          const c = document.querySelector('[data-card-turn-summary-chip]').getBoundingClientRect();
+        //   混んでいて、測る・押す前に時間切れで消えた時は、見なかったことにして次の番の札で見る(前は「見た」ことにして、二度と見なかった)
+        const chip = await page.evaluate(() => {
+          const c0 = document.querySelector('[data-card-turn-summary-chip]'); if (!c0) return null; const c = c0.getBoundingClientRect();
           const over = [...document.querySelectorAll('[data-card-mon]')].filter((x) => { const q = x.getBoundingClientRect(); return q.height > 0 && c.bottom > q.top + 1 && c.top < q.bottom - 1 && c.right > q.left + 1 && c.left < q.right - 1; }).map((x) => x.getAttribute('data-card-mon'));
           return { h: Math.round(c.height), over };
         });
+        if (!chip) continue;
         if (SHOT) await shot(page, '44a-turn-summary-chip');
-        await page.locator('[data-card-turn-summary-chip]').click().catch(() => {});
+        const tapped = await page.locator('[data-card-turn-summary-chip]').click({ timeout: 3000 }).then(() => true).catch(() => false);
+        if (!tapped && !(await page.locator('[data-card-turn-summary-chip]').count())) continue;
+        fitShots.add('sum'); sumChip = chip; // 押せたのに開かない・札が残っているのに押せない時は、ここで opened が 0 になって落ちる
         await page.waitForTimeout(300);
-        sumChip.opened = await page.locator('[data-card-turn-summary]').count();
+        sumChip.opened = await page.locator('[data-card-turn-summary]').count(); await measureStage();
         if (SHOT) await shot(page, '44-turn-summary');
       }
       (await page.locator('[data-card-pose]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card-pose')))).forEach((x) => poseSeen.add(x));
@@ -406,8 +441,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       if (mode === 'wait') { await page.waitForTimeout(150); continue; }
       // カードの大写し(2026-10-26)が出ているあいだは、画面のタップが「先へ進む」になる。消えるのを待ってから次の手
       if (await page.locator('[data-card-big]').count()) { await page.waitForFunction(() => !document.querySelector('[data-card-big]'), null, { timeout: 5000 }).catch(() => {}); continue; }
-      if (mode === 'setup') { await page.getByRole('button', { name: /始める$/ }).click(); continue; }
-      if (mode === 'discard') { const n = await page.locator('[data-card-hand-card]').count(); for (let i = 0; i < n; i++) await page.locator(`[data-card-hand-card="${i}"]`).click(); await page.getByRole('button', { name: /捨てる$/ }).click().catch(() => {}); continue; }
+      if (mode === 'setup') { await tapIn(page, page.getByRole('button', { name: /始める$/ }), mode); continue; }
+      if (mode === 'discard') { const n = await page.locator('[data-card-hand-card]').count(); for (let i = 0; i < n; i++) if (!(await tapIn(page, page.locator(`[data-card-hand-card="${i}"]`), mode))) break; await page.getByRole('button', { name: /捨てる$/ }).click().catch(() => {}); continue; }
       if (mode === 'guard') {
         if (!shotGuard) {
           await shot(page, '07-guard'); layoutSeen.push(...(await layoutIssues(page)).map((x) => `守りの番: ${x}`)); shotGuard = true;
@@ -421,14 +456,13 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
             return { shown: true, fit, no: el.getAttribute('data-card-guard-attack'), img: fit >= 3 || (!!img && img.complete && img.naturalWidth > 0), text: el.innerText.replace(/\s+/g, ' ').slice(0, 60), dmg: /ダメージ\d+/.test(el.innerText), inView: r.top >= 0 && r.bottom <= innerHeight + 1, bubbleShown: !!document.querySelector('[data-card-bubble]:not(.invisible)'), actionBand: !!document.querySelector('[data-card-action]'), logZ: Number(getComputedStyle(document.querySelector('[data-card-log]')).zIndex) || 0, logBgA: (() => { const m = getComputedStyle(document.querySelector('[data-card-log]')).backgroundColor.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : []; return v.length === 4 ? v[3] : 1; })(), inStage: (() => { const g = document.querySelector('[data-card-stage]').getBoundingClientRect(); return r.top >= g.top - 1 && r.bottom <= g.bottom + 1; })(), over };
           });
           if (guardAtk.shown) {
-            await page.locator('[data-card-guard-attack]').click();
+            if (!(await tapIn(page, page.locator('[data-card-guard-attack]'), mode))) { guardAtk = null; shotGuard = false; continue; } // 押す前に守りの番が終わった。次の守りの番で見る
             guardAtk.detail = await page.locator('[data-card-detail]').waitFor({ timeout: 2000 }).then(() => true).catch(() => false);
             if (SHOT) await shot(page, '07b-guard-attack-detail');
             if (guardAtk.detail) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(200); guardAtk.closed = !(await page.locator('[data-card-detail]').count()); }
           }
         }
-        guards += 1;
-        await page.getByRole('button', { name: '守らない' }).click();
+        if (await tapIn(page, page.getByRole('button', { name: '守らない' }), mode)) guards += 1;
         continue;
       }
       if (mode === 'guts' && dragGuts === null) {
@@ -437,15 +471,13 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
         const glow = await carry(from, to);
         await page.waitForTimeout(150);
         dragGuts = glow > 0 && /-translate-y-[23]/.test(await card.getAttribute('class'));
-        await page.getByRole('button', { name: /ターン終了$/ }).click();
-        gutsTurns += 1;
+        if (await tapIn(page, page.getByRole('button', { name: /ターン終了$/ }), mode)) gutsTurns += 1;
         continue;
       }
       if (mode === 'guts') {
         const n = await page.locator('[data-card-hand-card]').count();
-        if (n > 2) await page.locator('[data-card-hand-card="0"]').click();
-        await page.getByRole('button', { name: /ターン終了$/ }).click();
-        gutsTurns += 1;
+        if (n > 2) await tapIn(page, page.locator('[data-card-hand-card="0"]'), mode);
+        if (await tapIn(page, page.getByRole('button', { name: /ターン終了$/ }), mode)) gutsTurns += 1;
         continue;
       }
       if (mode === 'attack') {
@@ -488,7 +520,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           continue;
         }
         for (const i of usable) {
-          await page.locator(`[data-card-hand-card="${i}"]`).click();
+          if (!(await tapIn(page, page.locator(`[data-card-hand-card="${i}"]`), mode))) break;
           await page.waitForTimeout(150);
           // 使う子を選ぶ必要があれば最初の子
           const user = page.locator('[data-card-mon].ring-amber-300').first();
@@ -507,11 +539,14 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           const use = page.getByRole('button', { name: '使う' });
           if (await use.count()) { await use.click(); acted = true; break; }
           await page.locator(`[data-card-hand-card="${i}"]`).click().catch(() => {});
+          // 選んだ札を戻すための2回目のタップが「2回タップで詳しい画面」に当たることがある(本体の決まりどおり)。閉じないと次の札を押せずに止まる
+          //   (たまに「手札を押せない」で落ちていた原因。2026-12-23)。閉じるのはこの直後だけ。ほかの時に開いていたら、tapIn が名前を出して落とす
+          await page.waitForTimeout(150); if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(250); }
         }
         if (acted) { myActions += 1; await page.waitForTimeout(400); continue; }
         // 使えない札を2回続けて押すと、2回タップで詳しい画面が開く(本体の決まりどおり)。開いていたら閉じてから「攻撃おわり」を押す(2026-11-11)
         if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(250); }
-        await page.getByRole('button', { name: '攻撃終わり → ガッツへ' }).click();
+        await tapIn(page, page.getByRole('button', { name: '攻撃終わり → ガッツへ' }), mode);
         continue;
       }
       await page.waitForTimeout(300);
@@ -610,13 +645,14 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     //   mh_assistant_life_rhythm_v1 … 生活のリズム(誘って遊んだ) / mh_assistant_peer_talk_log_v1・mh_assistant_peer_seen14_v1・mh_assistant_peer_talk_day_v1 … カード中の助手の掛け合いの記録
     // 助手ライフ・助手どうしの掛け合いは、時間帯が変わる時刻などに自分で mh_assistant_* を書く(日記・生活のリズム・掛け合いの記録)。カードの保存とは関係ないので数えない(2026-11-11 部長ソランド)
     const OWN_WRITERS = /^mh_assistant_/;
-    const OTHER_OK = new Set(['mh_screen_trail_v1']);
+    //   mh_alf_masmon_share_sent_v1 … 助手ライフ(56-assistant-life-friend-masmon-share.jsx の ALF_MS_SENT_KEY)が、フレンドへ見せる中身を前に送った時刻の印を自分で書く。カードの対戦が書いた物ではない(2026-12-23 窓口の決め)
+    const OTHER_OK = new Set(['mh_screen_trail_v1', 'mh_alf_masmon_share_sent_v1']);
     const changed = Object.keys(before).filter((k) => !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k) && before[k] !== after.all[k]);
     check('⑧ カードバトル以外の保存キーを書き換えていない(ビートPの残高を除く)', changed.length === 0, changed.join(', '));
     const added = Object.keys(after.all).filter((k) => !(k in before) && !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k));
     check('⑧ 新しく増えた保存キーは mh_card_* とビートPの残高だけ', added.length === 0, added.join(', '));
     // ⑬ 結果の画面の「クイック周回 ◯周ぶん」(デバッグの見本。NORMAL の勝ち = 16周ぶん・保存しない)
-    await closeRankUp(page); await page.locator('[data-card-top="result"] button').first().click();
+    await leaveResult(page);
     await page.waitForTimeout(300);
     const demoTxt = {};
     for (const k of ['in', 'out']) {
@@ -624,7 +660,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       await page.waitForTimeout(300);
       demoTxt[k] = (await page.locator('[data-card-quick-loops]').count()) ? await page.locator('[data-card-quick-loops]').innerText() : '';
       await shot(page, `16-result-loops-${k}`);
-      await closeRankUp(page); await page.locator('[data-card-top="result"] button').first().click();
+      await leaveResult(page);
       await page.waitForTimeout(300);
     }
     // ⑬ 助手の絵は、どの子も同じ大きさ・足元を枠の下にそろえる(描かれている所の高さが枠の高さ、または幅いっぱい)
@@ -647,29 +683,47 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       const filled = m && (m.h >= m.boxH - 2 || m.w >= m.boxW - 2);
       const faceOk = m && m.byFace && m.h >= m.boxH * 0.92 && m.imgBottom >= -2;
       if (!filled && !faceOk) artBad.push(`${id}:${JSON.stringify(m)}`);
-      await closeRankUp(page); await page.locator('[data-card-top="result"] button').first().click();
+      await leaveResult(page);
       await page.waitForTimeout(250);
     }
     check(`⑬ 結果の画面の助手の絵が、${whoIds.length}人とも同じ大きさで足元が枠の下にそろう`, whoIds.length >= 6 && artBad.length === 0, artBad.join(' / ') || whoIds.join('・'));
     check('⑬ 結果の画面に「クイック周回 ◯周ぶん」が出る(周回中だけ。していないときは何も出さない。2026-10-26 カゲあつくんの点検)', /クイック周回 16周ぶん/.test(demoTxt.in) && /16周ぶん進みました/.test(demoTxt.in) && demoTxt.out === '', JSON.stringify(demoTxt).slice(0, 200));
+    // 買う確かめの窓も2つの形がある。新しい見た目 … 袋の絵・いまのビートP・使う・残りが並ぶ石の窓(ボタンはどれも「買って開ける」)
+    const buyOk = async (label) => {
+      await page.locator('[data-confirm-sheet],[data-card-pack-confirm]').first().waitFor({ timeout: 10000 });
+      if (await page.locator('[data-card-pack-confirm]').count()) { await page.locator('[data-card-pack-confirm-ok]').filter({ hasText: '買って開ける' }).click(); return; }
+      await page.locator('[data-confirm-sheet]').locator('xpath=..').getByRole('button', { name: label }).click();
+    };
+    // パックを開ける画面は2つの形がある。今の見た目 … tearing → open(最後は同じ画面に「閉じる」)/ 新しい見た目(data-card-pack-look=stone・公開の印の内側) … cut → table → result(全部めくると、自分で結果へ進む)
+    const packStone = async () => (await page.locator('[data-card-pack-look="stone"]').count()) > 0;
+    const packTable = () => page.locator('[data-card-pack-open]:is([data-card-pack-phase="open"],[data-card-pack-phase="table"])').waitFor({ timeout: 10000 });
+    // 新しい見た目は音の控え(data-card-pack-se)を持たないので、鳴らした音のファイル名を画面の側で控える
+    await page.evaluate(() => { if (window.__packSe) return; window.__packSe = []; const f = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = function (src, ...a) { window.__packSe.push(String(src)); return f.call(this, src, ...a); }; });
     // ⑬ パックを開ける見本(デバッグ・保存しない。1パック目の最後は別絵キラ・2パック目の最後はキラ)
     //   2パック目からは、ふつうのカードが自動で一気にめくれる(早送り・2026-11-11)ので、めくる音は1枚ずつ16回ではなく10回以上
     //   キラ以上は真ん中に大きく出る(data-card-pack-spot)。鳴らした効果音(data-card-pack-se)に、破る音・めくる音・キラの音(crit＋levelUp)・別絵キラの音(crit＋fusion)がそろう
+    //   大写しは数秒で消えるので、外から見に行くと、混んでいる時に出て消えた後になる。画面の側で、出た時に控える(大きさのある物だけ)
+    await page.evaluate(() => { const seen = window.__packSpots = new Set(); const look = () => document.querySelectorAll('[data-card-pack-spot]').forEach((e) => { const b = e.getBoundingClientRect(); if (b.width > innerWidth * 0.9 && b.height > innerHeight * 0.9) seen.add(e.getAttribute('data-card-pack-spot')); }); new MutationObserver(look).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-card-pack-spot'] }); });
+    const spotSeen = (kind) => page.waitForFunction((k) => window.__packSpots.has(k), kind, { timeout: 15000 }).then(() => true).catch(() => false);
     await page.locator('[data-card-pack-open-demo]').dispatchEvent('click');
     await page.locator('[data-card-pack-tear]').waitFor({ timeout: 10000 });
     await page.locator('[data-card-pack-tear]').dispatchEvent('click');
-    await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+    await packTable();
     for (let i = 0; i < 8; i++) { await page.locator(`[data-card-pack-card="${i}"]`).dispatchEvent('click'); await page.waitForTimeout(120); }
-    const spotAlt = await page.locator('[data-card-pack-spot="alt"]').waitFor({ timeout: 3000 }).then(() => true).catch(() => false);
-    await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+    const spotAlt = await spotSeen('alt');
+    await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+    await page.evaluate(() => window.__packSpots.clear()); // 2パック目のキラは、1パック目の控えと分けて見る
     await page.locator('[data-card-pack-next]').dispatchEvent('click');
     await page.locator('[data-card-pack-tear]').dispatchEvent('click');
-    await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+    await packTable();
     await page.locator('[data-card-pack-flip-all]').dispatchEvent('click');
-    const spotKira = await page.locator('[data-card-pack-spot="kira"]').waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+    const spotKira = await spotSeen('kira');
+    const stoneDemo = await packStone();
+    if (stoneDemo) { await page.locator('[data-card-pack-open][data-card-pack-phase="result"]').waitFor({ timeout: 20000 }); const seen = await page.evaluate(() => window.__packSe.map((x) => (x.match(/se-pk-([\w-]+)\.mp3/) || [])[1]).filter(Boolean)); const n = (x) => seen.filter((y) => y === x).length;
+      check('⑬ パックを開ける見本(新しい見た目): 別絵キラ・キラが真ん中に大きく出て、切る音・めくる音・キラと別絵キラの音を鳴らし、結果へ進む', spotAlt && spotKira && n('open') === 2 && n('deal') === 2 && n('flip') >= 10 && n('kira-open') >= 1 && n('alt-open') === 1 && n('result') === 1, JSON.stringify({ spotAlt, spotKira, seen: [...new Set(seen)].map((x) => `${x}:${n(x)}`).join(' ') })); }
     const packSe = ((await page.locator('[data-card-pack-open]').getAttribute('data-card-pack-se')) || '').split(',');
     const seCount = (n) => packSe.filter((x) => x === n).length;
-    check('⑬ パックを開ける見本: 別絵キラ・キラが真ん中に大きく出て、破る音・めくる音・キラの音・別絵キラの音を鳴らす',
+    if (!stoneDemo) check('⑬ パックを開ける見本: 別絵キラ・キラが真ん中に大きく出て、破る音・めくる音・キラの音・別絵キラの音を鳴らす',
       spotAlt && spotKira && seCount('special') === 2 && seCount('card') >= 10 && seCount('crit') >= 4 && seCount('fusion') === 1 && seCount('levelUp') === 1,
       JSON.stringify({ spotAlt, spotKira, se: ['special', 'card', 'crit', 'fusion', 'levelUp'].map((n) => `${n}:${seCount(n)}`).join(' ') }));
     await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
@@ -744,6 +798,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     check('⑭ デッキ編成: 新しいデッキにモンスター3体・50枚を入れて保存できる', monCount === 3 && deckReady === 'ok' && savedDecks && savedDecks.decks.length === 2 && newDeck.monsters.length === 3 && newDeck.cards.length === 50, JSON.stringify({ monCount, deckReady, n: savedDecks && savedDecks.decks.length, cards: newDeck && newDeck.cards.length }));
     check('⑭ 50枚に足りないデッキは「まだ対戦に使えません」と、あと何枚かが出る', /あと\d+枚/.test(shortProblems), shortProblems);
     check('⑭ 同じ名前4枚目・持っている枚数を超える分は入らない(理由が出る)', /3枚まで|持っているのは/.test(sameNameStop), sameNameStop);
+    // 新しい見た目は棚の形: デッキを選ぶと、上に「使う」が出る
+    if (!(await page.locator(`[data-card-deck-use="${newDeck.id}"]`).count())) await page.locator(`[data-card-deck-row="${newDeck.id}"]`).click();
     await page.locator(`[data-card-deck-use="${newDeck.id}"]`).click();
     await page.waitForTimeout(300);
     const act = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_card_decks_v1') || 'null').active);
@@ -851,35 +907,39 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const near = (x) => Math.abs(x - 100) < 0.05;
     check('⑯ パックの「提供割合」: レア度ごと(通常・キラ・別絵キラ)とカード1枚ずつの表がそれぞれ100%になり、天井の決まりが書いてあり、押すと詳しい画面', rates.rarRows === 3 && near(rates.rar) && near(rates.mon) && near(rates.tech) && /天井/.test(rateText) && /だぶった/.test(rateText) && ratesDetail && brokenShop.length === 0, JSON.stringify({ rar: rates.rar, mon: rates.mon, tech: rates.tech, rarRows: rates.rarRows, ratesDetail, brokenShop }));
     await page.locator('[data-card-shop-buy="p1-5"]').click();
-    await page.locator('[data-confirm-sheet]').locator('xpath=..').getByRole('button', { name: '買って開ける' }).click();
+    await buyOk('買って開ける');
     await page.locator('[data-card-pack-open]').waitFor({ timeout: 10000 });
     if (SHOT) await shot(page, '26-pack-closed');
     let packsOpened = 0;
-    let tearPhase = '';
+    let tearPhase = '', stoneFlipped = 0; const stoneShop = await packStone();
     for (let k = 0; k < 5; k++) {
       // パックは揺れ続けている・カードは配られる動きがあるので、押すのは dispatchEvent(演出の途中でも押せる)
       await page.locator('[data-card-pack-tear]').dispatchEvent('click');
+      if (k === 0 && stoneShop) await page.locator('[data-card-pack-open][data-card-pack-phase="cut"]').waitFor({ timeout: 5000 }).catch(() => {}); // 切り終わってから cut になる
       if (k === 0) tearPhase = await page.locator('[data-card-pack-open]').getAttribute('data-card-pack-phase');
-      await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+      await packTable();
       await page.locator('[data-card-pack-card="0"]').dispatchEvent('click');
       await page.waitForTimeout(600);
       if (k === 0 && SHOT) await shot(page, '27-pack-one');
       // 2パック目からは、ふつうのカードが自動でめくれて全部開いていることがある(早送り・2026-11-11)ので、「全部めくる」が無くてもよい
       await page.locator('[data-card-pack-flip-all]').dispatchEvent('click', { timeout: 2000 }).catch(() => {});
       // 全部めくるは1枚ずつ順にめくる(キラ以上は光る分だけ長い)
-      await page.waitForFunction(() => document.querySelectorAll('[data-card-pack-card][data-card-pack-flipped="0"]').length === 0, null, { timeout: 10000 });
+      await page.waitForFunction(() => document.querySelectorAll('[data-card-pack-card][data-card-pack-flipped="0"]').length === 0, null, { timeout: stoneShop ? 25000 : 10000 });
+      if (stoneShop) stoneFlipped = Math.max(stoneFlipped, await page.locator('[data-card-pack-card][data-card-pack-flipped="1"]').count());
       await page.waitForTimeout(900);
       if (k === 0 && SHOT) await shot(page, '28-pack-all');
       packsOpened += 1;
       if (await page.locator('[data-card-pack-next]').count()) await page.locator('[data-card-pack-next]').dispatchEvent('click');
     }
-    const flippedAll = await page.locator('[data-card-pack-card][data-card-pack-flipped="1"]').count();
+    // 新しい見た目は、最後のパックを全部めくると、開けた物の一覧(結果)へ自分で進む
+    const packResult = stoneShop ? await page.locator('[data-card-pack-result-view]').waitFor({ timeout: 10000 }).then(() => true).catch(() => false) : true;
+    const flippedAll = stoneShop ? stoneFlipped : await page.locator('[data-card-pack-card][data-card-pack-flipped="1"]').count();
     await page.locator('[data-card-pack-done]').dispatchEvent('click');
     await page.locator('[data-card-shop]').waitFor({ timeout: 10000 });
     const afterPack = await page.evaluate(() => ({ point: JSON.parse(localStorage.getItem('mh_rhythm_event_points_v1') || '0'), pity: JSON.parse(localStorage.getItem('mh_card_pack_pity_v1') || 'null'), col: Object.values(JSON.parse(localStorage.getItem('mh_card_collection_v1') || '{}')).reduce((a, n) => a + n, 0) }));
     const split = await page.evaluate(() => ({ flag: JSON.parse(localStorage.getItem('mh_card_pack_pity_split_v1') || 'null'), pity: JSON.parse(localStorage.getItem('mh_card_pack_pity_v1') || 'null') }));
     check('⑯ 以前の天井の数(w1・w3)は消えずに残り、新しい弾へ1回だけ写る(w1→第2・3弾は 4、w3→第6弾は 2)・写した印が付く', split.flag === true && split.pity && split.pity.w1 === 4 && split.pity.w3 === 2 && split.pity.p2 === 4 && split.pity.p3 === 4 && split.pity.p6 === 2, JSON.stringify(split));
-    check('⑯ 第1弾パックを5つ(1,350)買って開けると、カードが増え、カードポイントが減り、天井の数が残る(新しい弾 p1 で数える)', packsOpened === 5 && flippedAll === 8 && tearPhase === 'tearing' && afterPack.point <= 5000 - 1350 + 40 * 5 * 5 && afterPack.point >= 3650 && afterPack.col > colBefore && afterPack.pity && typeof afterPack.pity.p1 === 'number' && /技などの枠/.test(rateText), JSON.stringify({ packsOpened, flippedAll, tearPhase, afterPack, colBefore }));
+    check('⑯ 第1弾パックを5つ(1,350)買って開けると、カードが増え、カードポイントが減り、天井の数が残る(新しい弾 p1 で数える)', packsOpened === 5 && flippedAll === 8 && packResult && tearPhase === (stoneShop ? 'cut' : 'tearing') && afterPack.point <= 5000 - 1350 + 40 * 5 * 5 && afterPack.point >= 3650 && afterPack.col > colBefore && afterPack.pity && typeof afterPack.pity.p1 === 'number' && /技などの枠/.test(rateText), JSON.stringify({ packsOpened, flippedAll, tearPhase, afterPack, colBefore }));
     await page.getByRole('tab', { name: 'スターター' }).click();
     await page.waitForTimeout(300);
     if (SHOT) await shot(page, '29-shop-starters');
@@ -896,21 +956,22 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     const buyKit = page.locator('[data-card-shop-starter]:not([data-card-shop-starter-owned])').first();
     const buyKitId = await buyKit.getAttribute('data-card-shop-starter');
     await buyKit.locator('[data-card-shop-starter-buy]').click();
-    await page.locator('[data-confirm-sheet]').locator('xpath=..').getByRole('button', { name: '買う' }).click();
+    await buyOk('買う');
     // 買うと、パックと同じ画面で開ける(2026-10-27 社長)。最後に入っていたカードの一覧が出て、閉じると売り場へ戻る
     const kitOpened = await page.locator('[data-card-pack-open]').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
     let kitList = null;
     if (kitOpened) {
       for (let k = 0; k < 8; k++) {
         if (await page.locator('[data-card-pack-tear]').count()) await page.locator('[data-card-pack-tear]').dispatchEvent('click');
-        await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+        await packTable();
         await page.locator('[data-card-pack-flip-all]').dispatchEvent('click').catch(() => {});
         await page.waitForFunction(() => !document.querySelectorAll('[data-card-pack-card][data-card-pack-flipped="0"]').length, null, { timeout: 20000 });
         if (await page.locator('[data-card-pack-next]').count()) { await page.locator('[data-card-pack-next]').dispatchEvent('click'); continue; }
         break;
       }
-      await page.locator('[data-card-pack-list-open]').dispatchEvent('click');
-      kitList = await page.evaluate(() => [...document.querySelectorAll('[data-card-pack-starter-list] [data-card-shop-item]')].reduce((a, b) => a + (Number((b.innerText.match(/×(\d+)/) || [])[1]) || 1), 0));
+      const kitStone = await packStone();
+      if (kitStone) await page.locator('[data-card-pack-result-view]').waitFor({ timeout: 20000 }); else await page.locator('[data-card-pack-list-open]').dispatchEvent('click');
+      kitList = await page.evaluate(() => [...document.querySelectorAll('[data-card-pack-starter-list] [data-card-shop-item],[data-card-pack-result-view] [data-card-pack-result]')].reduce((a, b) => a + (Number((b.innerText.match(/×(\d+)/) || [])[1]) || 1), 0));
       await page.locator('[data-card-pack-done]').dispatchEvent('click');
       await page.locator('[data-card-shop]').waitFor({ timeout: 10000 });
       await page.getByRole('tab', { name: 'スターター' }).click();
@@ -948,7 +1009,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await page.evaluate(() => { localStorage.setItem('mh_debug_unlocked_v1', '1'); });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -982,8 +1043,14 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
         line: (document.querySelector('[data-card-top="top"] [data-rhythm-mode-assistant-line]') || {}).textContent || '',
         toggles: document.querySelectorAll('[data-card-top="top"] [data-rhythm-mode-assistant-toggles] button').length,
         point: !!document.querySelector('[data-card-top="top"] [data-card-point]'),
+        // 新しい見た目(公開の印の内側)のトップ: 部屋の卓に、助手の立ち絵と、いまのデッキの3体(社長 12/22「この形で進める」)
+        table: !!document.querySelector('[data-card-top="top"] [data-card-refresh-table]'),
+        stand: !!document.querySelector('[data-card-top="top"] [data-card-refresh-assistant]'),
+        deck: [...document.querySelectorAll('[data-card-top="top"] [data-card-active-deck] .rg-cards img')].filter((i) => i.complete && i.naturalWidth > 0).length,
+        battle: document.querySelectorAll('[data-card-top-cards] .rg-battle').length,
       }));
-      check('⑱ トップ: 助手の立ち絵とひとこと・立ち絵/コメントの札・大きい札4つ・小さいボタン4つ・カードポイント', topShape.big === 4 && topShape.small === 4 && topShape.art && topShape.line.length > 3 && topShape.toggles === 2 && topShape.point, JSON.stringify(topShape));
+      if (topShape.table) check('⑱ トップ(新しい見た目): 助手の立ち絵とひとこと・立ち絵/コメントの札・いまのデッキの3体・対戦の大きいボタンと札2つ・小さいボタン5つ・ビートP', topShape.stand && topShape.line.length > 3 && topShape.toggles === 2 && topShape.deck === 3 && topShape.battle === 1 && topShape.big === 2 && topShape.small === 5 && topShape.point, JSON.stringify(topShape));
+      else check('⑱ トップ: 助手の立ち絵とひとこと・立ち絵/コメントの札・大きい札4つ・小さいボタン4つ・カードポイント', topShape.big === 4 && topShape.small === 4 && topShape.art && topShape.line.length > 3 && topShape.toggles === 2 && topShape.point, JSON.stringify(topShape));
       // 戦績は「記録」の画面へ移した
       await page.locator('[data-card-record-open]').click();
       await page.locator('[data-card-record-view]').waitFor({ timeout: 10000 });
@@ -991,6 +1058,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       const recText = await page.locator('[data-card-record]').innerText().catch(() => '');
       await page.locator('[data-card-record-view] header button').first().click();
       // ⑱ ランキング: 5つのタブ(勝ち数・連勝・図鑑・マルチ＋カードランク。カードランクのタブは 2026-10-30 の ae4cb5314 から)。マルチは準備中の札。表が無い/空でも壊れない。公開前は「見本です」と出る
+      // 記録がまだ無いときの見本を返す(前は本番のランキングが答えていて、本番の調子で変わった・2026-12-23)
+      await page.route(/\/rest\/v1\//, (r) => (r.request().method() === 'GET' || /\/rpc\//.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort()));
       await page.locator('[data-card-ranking-open]').click();
       await page.locator('[data-card-ranking="wins"]').waitFor({ timeout: 10000 });
       await page.waitForFunction(() => !/読み込み中/.test((document.querySelector('[data-card-ranking]') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
@@ -1001,6 +1070,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       if (SHOT) await shot(page, '37-ranking-multi');
       check('⑱ ランキング: 勝ち数(今週・通算×5難易度)・連勝・図鑑・マルチ(公開前は準備中・公開後は札なし)。公開前は見本の案内が出て、公開後は合言葉の端末でも HOME から入れば送るので出ない。表が無くても壊れない', rankWins.tabs === 5 && rankWins.levels === 5 && rankWins.periods === 2 && rankWins.mine && (RELEASED ? !rankWins.preview : rankWins.preview) && rankWins.state !== 'other' && (RELEASED ? !multiSoon : multiSoon), JSON.stringify({ ...rankWins, multiSoon }));
       await page.locator('[data-card-ranking] header button').first().click();
+      await page.unroute(/\/rest\/v1\//);
       await page.locator('[data-card-options-open]').click();
       await page.locator('[data-card-options]').waitFor({ timeout: 10000 });
       // ⑱ オプション: BGM(トップ画面の曲えらび)・対戦の進む速さ・自動パスが、新しいキーだけに保存される

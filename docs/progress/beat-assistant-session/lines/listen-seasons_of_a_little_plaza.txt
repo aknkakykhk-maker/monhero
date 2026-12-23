@@ -1,5 +1,5 @@
 listen:seasons_of_a_little_plaza | mua excited 1:47からのサビ、いちばん強いのが長く続くぢゃん！ テンション上がるよ♪
-listen:seasons_of_a_little_plaza | kiki normal 0:24の静かなところ、音がすっと引いて、とてもきれいです♪
+listen:seasons_of_a_little_plaza | kiki normal 0:24の静かなところ、音がすっと引いて、とてもきれいでつ♪
 listen:seasons_of_a_little_plaza | momosuke excited 1:31でいちばん強くなって、1:47からまたサビ！！ ももはここが大好き♡
 listen:seasons_of_a_little_plaza | dra happy 0:00は静かでも0:47から強めになるぞ。旅立ちの合図みたいだな
 listen:seasons_of_a_little_plaza | atsu happy 2:26で静かに終わるの、締めがきれいだね笑

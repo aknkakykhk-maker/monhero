@@ -1,5 +1,5 @@
 listen:dear_santa | mua excited 1:24でいちばん強いとこ来るの！ 後半は何回もアガるぢゃん♪
-listen:dear_santa | kiki normal 最初の静かな所から始まって、1:29でまたすっと引くのがきれいです♪
+listen:dear_santa | kiki normal 最初の静かな所から始まって、1:29でまたすっと引くのがきれいでつ♪
 listen:dear_santa | momosuke excited 2:30も2:58も3:16もいちばん強い！ ももはこの勢いが大好き♡
 listen:dear_santa | dra normal BPM200で駆け抜けるからな。3分半の短い冒険だ
 listen:dear_santa | atsu happy 3:16でいちばん強いところを決めて、最後に静かに締めるのいいよね笑
