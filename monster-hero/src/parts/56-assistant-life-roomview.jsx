@@ -498,7 +498,7 @@ function AssistantLifeRoomScene({ id, look = 'noon', land = false, people = [], 
   //   寝ている部屋は、頭がベッドの脚に少しかかる所まで(2026-12-05 社長「表示なんか変じゃない？」の重なりを戻さない)
   const footF = H - dockH - 8, zig = mN >= 3, pitch = (W - 24) / Math.max(1, mN), crowd = mN >= 6;
   const backUp = zig ? (crowd ? 0.6 : 0.3) : 0, backK = zig ? 0.84 : 1; // 奥の子を上げる高さ(手前の子の大きさに対する割合)と、奥の子の大きさ
-  const mBig = Math.round(Math.max(Math.min(46, W * 0.14), Math.min(100, W * 0.25, pitch * (zig ? 2 : 1) * (crowd ? 0.88 : 0.95),
+  const mBig = Math.round(Math.max(Math.min(46, W * 0.14, H * 0.2), Math.min(100, W * 0.25, pitch * (zig ? 2 : 1) * (crowd ? 0.88 : 0.95),
     (footF - (asleep ? floorY + 58 - 14 : floorY + (hero ? 20 : 6))) / Math.max(1, backUp + backK))));
   const oldBig = Math.round(Math.min(78, (W - 24) / Math.max(4, perRow) * 0.9, (H - dockH - floorY - 40) / (rows === 2 ? 1.9 : 1.15))); // 留守の窓の前(行き先の板の後ろを歩く)
   const rvSlot = (j) => {
