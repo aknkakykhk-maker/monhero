@@ -10,6 +10,8 @@ const msxFxStance = (t, side, g, hp) => { const ph = side === 'A' ? 0 : 870, tir
 const msxFxLoadImg = (src) => new Promise((ok) => { if (!src) { ok(null); return; } const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
 // 面へ写す間だけ広げ、写したらすぐ手放す(<img> から直に写すと、広げた絵の控えがブラウザに残り続ける)。使えない端末では <img> のまま。立ち絵には使わない(縮め方が変わり、輪郭が少し粗くなる)
 const msxFxOpen = async (im) => { if (!im || typeof window.createImageBitmap !== 'function') return im; try { return await window.createImageBitmap(im); } catch (_) { return im; } };
+// 会場の絵: <img> を通すと、広げた中身がブラウザの控えに数秒残り、試合の始まりだけメモリの山ができる。ファイルのまま受け取り、写す時に広げて、すぐ手放す。だめなら <img>
+const msxFxLoadBlob = async (src) => { if (typeof window.createImageBitmap === 'function' && typeof window.fetch === 'function') { try { const a = await window.fetch(src); if (a.ok) return { blob: await a.blob(), src }; } catch (_) { /* 下の <img> で読む */ } } return msxFxLoadImg(src); };
 const msxFxDrop = (im) => { if (im && im.close) im.close(); };
 // 染めた立ち絵(DyedMonsterImage と同じ材料・同じ控え)。染めていない・作れない時は元の絵
 const msxFxDyedImg = async (sp, src, colors) => {
@@ -31,10 +33,10 @@ const msxFxTrim = (im, max = 420) => {
 };
 // 会場: 空・奥・客席の暗さを1枚に焼く(ミガキくんの MsxBoutScene と同じ絵・同じ重ね)
 const msxFxArena = async (venue) => {
-  const V = MSX_BOUT_VENUES[venue] || MSX_BOUT_VENUES.cup, G = {}; await Promise.all(MSX_BOUT_ART.layers.map(async (n) => { G[n] = await msxFxLoadImg(`${MSX_BOUT_ART.imageDir}/${venue}/${n}.webp`); })); if (!G.sky || !G.floor || !G.back) return null;
+  const V = MSX_BOUT_VENUES[venue] || MSX_BOUT_VENUES.cup, G = {}; await Promise.all(MSX_BOUT_ART.layers.map(async (n) => { G[n] = await msxFxLoadBlob(`${MSX_BOUT_ART.imageDir}/${venue}/${n}.webp`); })); if (!G.sky || !G.floor || !G.back) return null;
   const Z = 1022, K = 1080 / 1.12 * Z / 1080, [bt, bh] = V.back, list = [];
   // 1枚ずつ広げて、写して、手放す(何枚も同時に広げない)
-  const use = async (n, f) => { const im = G[n]; if (!im) return; if (window.__MSX_BOUT_KEEP !== true) await new Promise((ok) => setTimeout(ok, 0)); /* 広げる処理は、待っても同じ回の中で続けて走ることがある。1枚ごとに回を分ける */ const b = await msxFxOpen(im); f(b, b.width || im.naturalWidth, b.height || im.naturalHeight); msxFxDrop(b); im.src = ''; G[n] = null; }, fit = (im, iw, ih, sy = 0) => msxFxCanvas(Z, Math.round((ih - sy) * Z / iw), (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, sy, iw, ih - sy, 0, 0, Z, Math.round((ih - sy) * Z / iw)); });
+  const use = async (n, f) => { const im = G[n]; if (!im) return; if (window.__MSX_BOUT_KEEP !== true) await new Promise((ok) => setTimeout(ok, 0)); /* 広げる処理は、待っても同じ回の中で続けて走ることがある。1枚ごとに回を分ける */ let b = im.blob ? null : await msxFxOpen(im); if (im.blob) { try { b = await window.createImageBitmap(im.blob); } catch (_) { b = await msxFxLoadImg(im.src); } if (!b) { G[n] = null; return; } } f(b, b.width || im.naturalWidth, b.height || im.naturalHeight); msxFxDrop(b); if (!im.blob) im.src = ''; G[n] = null; }, fit = (im, iw, ih, sy = 0) => msxFxCanvas(Z, Math.round((ih - sy) * Z / iw), (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, sy, iw, ih - sy, 0, 0, Z, Math.round((ih - sy) * Z / iw)); });
   const far = msxFxCanvas(Z, 799), x = far.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(K, K); x.translate(0.06, 0.05);
   await use('sky', (im) => { x.drawImage(im, -0.15, -0.12, 1.3, 0.65); x.fillStyle = `rgb(${V.shade})`; x.fillRect(-0.1, 0.5, 1.3, 0.16); });
   await use('back', (im, iw, ih) => { const e = Math.round(iw * 40 / 1080); x.drawImage(im, 0, bt, 1, bh); x.drawImage(im, 0, 0, e, ih, -0.06, bt, 0.062, bh); x.drawImage(im, iw - e, 0, e, ih, 0.998, bt, 0.064, bh); const g = x.createLinearGradient(0, bt, 0, 0.75); [[0, 0], [0.3, V.a], [0.8, V.a * 0.9], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(${V.shade},${a})`)); x.fillStyle = g; x.fillRect(-0.1, bt, 1.3, Math.max(0.01, 0.75 - bt)); });
