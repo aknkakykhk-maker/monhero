@@ -11,7 +11,7 @@
 //    2026-09-12に静的CSS(monster-hero/tailwind.css)へ切り替えたので、
 //    「あとから届く」状況そのものは無くなったが、**CSSが読めなかったいちばん悪い場合**の
 //    備えとしてこの検査は残す。判定ラインは音ゲーでいちばん大事な目印なので、
-//    外部のCSSに依存させない。そのため下で tailwind.css をわざと落として測る。
+//    外部のCSSに依存させない。そのため下で tailwind.css をわざと空にして測る。
 //
 // ② 曲がいきなり鳴らず、カウントダウンを挟む
 //    「入ってすぐ音楽なるのも良くない？ 3秒から5秒ぐらいしてから演奏がいい」
@@ -55,7 +55,10 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     const page=await browser.newPage({viewport:{width:390,height:844}});
     // 配信しているCSSをわざと落とす。ここを落とさないと「Tailwindが無くても」の検査にならない
     // (2026-09-12の静的化まではCDNを落としていた。落とす相手が変わっただけで意図は同じ)
-    await page.route('**/tailwind.css*',r=>r.abort());
+    // 落とし方は「中身が空の CSS を返す」。通信の失敗(abort)にすると、本体を始めずに「読み込みに失敗しました」を出す
+    // 作りになった(2026-12-23 #10597)ので、演奏まで進めない。その案内の側は tools/boot/load-error-retry-browser-check.js が見張る
+    let emptyCss=0;
+    await page.route('**/tailwind.css*',r=>{emptyCss++;return r.fulfill({status:200,contentType:'text/css',body:''});});
     await page.addInitScript(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
       put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
       put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);
@@ -70,6 +73,9 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
     await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
+    // 空振りの見張り: Tailwind の CSS が本当に効いていないこと(ファイル名や読み方が変わると、ふつうの画面を測ってしまう)
+    const styled=await page.evaluate(()=>{const d=document.createElement('div');d.className='absolute hidden flex';document.body.appendChild(d);const v=getComputedStyle(d).position;d.remove();return v==='absolute';});
+    ok('外部の CSS(Tailwind)が効いていない状態を作れている',emptyCss>0&&!styled,`空で返した回数 ${emptyCss}・Tailwind のクラス ${styled?'効いている':'効いていない'}`);
     for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|閉じる|確認)$')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
     // 入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
