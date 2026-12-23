@@ -156,8 +156,9 @@ const msxBest3Norm = (raw) => (Array.isArray(raw) ? raw : []).filter((e) => msxR
   .filter((e, i, a) => a.findIndex((x) => x.id === e.id) === i).sort((a, b) => (b.power - a.power) || (a.at - b.at)).slice(0, 3);
 const msxBest3Add = (list, e) => msxBest3Norm([...msxBest3Norm(list).filter((x) => x.id !== e.id), e]);
 // β1〜3 の種ごとの最高・上位3件はそのまま。β4 は別枠。引退数・重複防止・優勝済み大会と称号は全版で共有。
+//   β4 の置き場は beta4v11(計算の版11から)。前の beta4 には、2026-12-21 に取り下げた最初のβ4(版10)の記録が残っている端末があるので、読まず・消さずに控えとして残す
 const msxR3BestOf = (meta, beta4) => {
-  const group = beta4 ? meta && meta.beta4 : meta;
+  const group = beta4 ? meta && meta.beta4v11 : meta;
   return { best: msxR3Obj(group && group.best) ? group.best : {}, best3: msxBest3Norm(group && group.best3) };
 };
 // 引退した子を保存枠へ。{ ok, full, box, meta }。同じ id がもうあれば足さない(二度押し・中断のあとでも1回)
@@ -186,7 +187,7 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
     if (!msxR3Obj(best) || !(best.power >= ev.power)) group.best = { ...group.best, [s.species]: { power: ev.power, rank: ev.rank, id: run.id } };
     const prev = group.best3;
     group.best3 = msxBest3Add(prev, { id: run.id, power: ev.power, rank: ev.rank, species: s.species, nick: run.nick || '', at: Date.now() });
-    if (beta4) meta.beta4 = { ...(msxR3Obj(meta.beta4) ? meta.beta4 : {}), ...group };
+    if (beta4) meta.beta4v11 = { ...(msxR3Obj(meta.beta4v11) ? meta.beta4v11 : {}), ...group };
     else Object.assign(meta, group);
     best3 = { prev, next: group.best3, place: group.best3.findIndex((e) => e.id === run.id), power: ev.power };
     }
@@ -276,7 +277,9 @@ const msxR3T = () => ({
 const msxR3TitleName = (t) => { const T = msxR3T().titles; try { return T ? T.nameOf(t) : t; } catch (e) { return t; } };
 // 育成の記録帳に1件(同じ id は2度入らない)
 // 新旧それぞれで新しい200件を持つ。β4 で遊んでも旧版の200件目を押し出さない。
-const msxR3RecordKey = (R, beta4) => beta4 ? 'mh_monsuc_record_beta4_v1' : R.KEY;
+// β4 は v2。v1 は取り下げた最初のβ4(版10)の控えで、画面では読まない・消さない。版10の続きを引退させた分だけ、今までどおり v1 へ足す(old10)
+const msxR3Old10 = (s) => s.rankBeta === 4 && (s.v === 10 || s.rankInvalid === 1);
+const msxR3RecordKey = (R, beta4, old10) => !beta4 ? R.KEY : old10 ? 'mh_monsuc_record_beta4_v1' : 'mh_monsuc_record_beta4_v2';
 const msxR3ReadBook = async (beta4) => {
   const R = msxR3T().record;
   if (!R) return null;
@@ -285,7 +288,7 @@ const msxR3ReadBook = async (beta4) => {
 };
 const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   const R = msxR3T().record; if (!R) return false;
-  const key = msxR3RecordKey(R, s.rankBeta === 4);
+  const key = msxR3RecordKey(R, s.rankBeta === 4, msxR3Old10(s));
   // 読み書きの例外は 'fail'(r1115-200 2c: 引退を ok にしない → 同じ育成IDで再試行して補う)。
   //   中身が壊れていて形にできない(parse・add の例外)は今までどおり飛ばす(記録帳が壊れていても引退はできる)
   let raw = null;
