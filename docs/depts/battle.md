@@ -28,6 +28,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/67-screen-pick.jsx`
 - `monster-hero/src/parts/68-screen-run-result.jsx`
 - `monster-hero/src/parts/71-screen-battle.jsx`(開かない)
+- `monster-hero/src/parts/71-tactics-clear.jsx`
 - `monster-hero/src/parts/78-screen-raid-jack-debug.jsx`
 - `monster-hero/src/parts/79-screen-raid-jack.jsx`
 - `monster-hero/src/parts/79-screen-xmas-event.jsx`

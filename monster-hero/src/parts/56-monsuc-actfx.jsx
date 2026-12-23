@@ -87,7 +87,7 @@ function MsxTrainAct({ run, o, onDone }) {
       {front ? prop : null}
       {lv === 5 ? <span className="flash5" aria-hidden="true"/> : null}
       {typeof MsxTrainFinish === 'function' ? <MsxTrainFinish run={run} o={o}/> : null}
-      <div className="ban"><small>{MSX_STAT_NAME[k]}のトレーニング <b>Lv.{lv}</b></small>{msxTrainIcon(k, lv)} {msxTrainName(k, lv)}!</div>
+      <div className="ban" data-ki={msxKiOf(MSX_STAT_ICON[k])}><small>{MSX_STAT_NAME[k]}のトレーニング <b>Lv.{lv}</b></small>{msxKit() ? null : `${msxTrainIcon(k, lv)} `}{msxTrainName(k, lv)}!</div>
     </div>
   );
 }

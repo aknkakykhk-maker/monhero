@@ -271,6 +271,11 @@
     {"id":"turn.awake.fire.dra1","who":"dra","e":"surprise","t":"なんだ、この光は……！？ {mon}、大丈夫か！"},
     {"id":"turn.awake.fire2.dra1","who":"dra","e":"excited","t":"まだ強くなるのか……！ 見届けるぞ、{mon}"},
     {"id":"turn.peak.soon.dra1","who":"dra","e":"normal","t":"そろそろ伸びどきが来るぞ。体をととのえておけ"},
+    {"id":"ev.rv1.first.dra1","who":"dra","e":"normal","t":"あれが{rival}か。……いい目をしてるな。{mon}、覚えられたぞ"},
+    {"id":"ev.rv1.none.dra1","who":"dra","e":"normal","t":"{rival}とは、まだ一度もやってないな。あわてるな、その日は来る"},
+    {"id":"ev.rv1.up.dra1","who":"dra","e":"happy","t":"{rival}に勝ち越してるな。向こうも研究してくるぞ。気は抜くなよ"},
+    {"id":"ev.rv1.down.dra1","who":"dra","e":"troubled","t":"{rival}には借りがあるな。負けた試合は全部覚えてる。おでと返しにいこう"},
+    {"id":"ev.rv1.even.dra1","who":"dra","e":"happy","t":"{rival}と五分か。こういう相手がいると伸びるんだよな。おでにもいたよ"},
     {"id":"scn.dra.wear.oct.a.dra1","who":"dra","e":"happy","t":"ハロウィンだな。おで、かぼちゃのにおいで腹がへってきた。えへへ"},
     {"id":"scn.dra.wear.oct.b.dra1","who":"dra","e":"excited","t":"{mon}、今夜はお菓子がいっぱいだぞ。おでと回ろうな"},
     {"id":"scn.dra.wear.xmas.a.dra1","who":"dra","e":"happy","t":"緑の帽子に、星のめがねだ。どうだ、えへへ"},
@@ -278,6 +283,13 @@
     {"id":"scn.dra.wear.xmas.a.dra2","who":"dra","e":"wink","t":"{mon}、この鼻、暗い夜でも見つけやすいぞ"},
     {"id":"scn.dra.wear.xmas.b.dra1","who":"dra","e":"excited","t":"おで、今日はサンタだぞ。ひげもつけてみた。えへへ"},
     {"id":"scn.dra.wear.xmas.b.dra2","who":"dra","e":"happy","t":"{mon}、寒くないか。おでのうしろを歩くと、風がよけられるぞ"},
+    {"id":"ev.wish.ask.train.dra1","who":"dra","e":"normal","t":"頼みがある。{mon}の{stat}を、しばらく続けて鍛えてくれないか。今が効くんだ"},
+    {"id":"ev.wish.ask.shugyo.dra1","who":"dra","e":"happy","t":"修行に行ってみないか。技は、体が動くうちに覚えるのがいちばんだ。おでが言うんだから間違いない"},
+    {"id":"ev.wish.ask.cup.dra1","who":"dra","e":"excited","t":"大会でひとつ、勝ってこないか。{mon}なら届く。おでが保証する"},
+    {"id":"ev.wish.a.dra1","who":"dra","e":"happy","c":"a","t":"ありがとな。じゃあ、ひとつずつ積んでいこう"},
+    {"id":"ev.wish.b.dra1","who":"dra","e":"normal","c":"b","t":"わかった。{name}の見立てを信じるよ"},
+    {"id":"ev.wish.done.dra1","who":"dra","e":"excited","t":"やりきったな。……いかん、目から汗が。えへへ"},
+    {"id":"ev.wish.miss.dra1","who":"dra","e":"happy","t":"気にするな。積んだ分は消えないからな。また頼むよ"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });

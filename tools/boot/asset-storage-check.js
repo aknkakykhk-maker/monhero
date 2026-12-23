@@ -4,6 +4,7 @@
 //      もう持っている人は取り直さない・404/返事なし/途中で止まる/印が違う ときは同じ場所(GitHub Pages)へ戻る・どちらもだめでも固まらない
 'use strict';
 const fs = require('fs');
+const { execFileSync } = require('child_process');
 const path = require('path');
 const http = require('http');
 const { createHash, webcrypto } = require('crypto');
@@ -27,12 +28,16 @@ async function syncSide() {
   check('一覧の音源が全部、写す対象に入る', new Set(all.map((p) => manifest.files[p].v)).size === files.length, `${all.length}本`);
   check('形の合わない道筋・大きさは使わない', core.assetFiles({ files: { 'audio/../x.mp3': { v: 'a'.repeat(12), size: 1 }, 'images/a.png': { v: 'a'.repeat(12), size: 1 }, 'audio/a.mp3': { v: '../../etc', size: 1 }, 'audio/b.mp3': { v: 'b'.repeat(12), size: 1e9 } } }).length === 0);
   check('ゲームと写す側で、試しの1曲が同じ', core.TRIAL === TRIAL && fs.readFileSync(path.join(GAME, 'src/parts/13-asset-source.jsx'), 'utf8').includes(`trial: Object.freeze(['${TRIAL}'])`));
+  const tracked = new Set(execFileSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z', '--', 'monster-hero/audio', 'monster-hero/asset-manifest.json'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0'));
+  check('写す音源は、全部 git に入っている(main から読める)', files.every((f) => tracked.has(`monster-hero/${f.path}`)));
   const store = new Map(), asked = [];
   let broken = null;
   const fetchImpl = async (url) => {
     asked.push(url);
-    if (url.endsWith('asset-manifest.json')) return new Response(JSON.stringify(manifest));
-    const p = decodeURI(url.slice(core.RAW.length));
+    if (url === core.MANIFEST) return new Response(JSON.stringify(manifest));
+    // main から読めるのは git に入っている物だけ(本物と同じ)。前はどの場所の一覧でも返していて、main に無い一覧を読む間違いを見逃した(2026-12-23)
+    const p = url.startsWith(core.RAW) ? decodeURI(url.slice(core.RAW.length)) : null;
+    if (p === null || !tracked.has(`monster-hero/${p}`)) return new Response('404: Not Found', { status: 404 });
     return new Response(broken === p ? Buffer.from('broken') : bytesOf(p));
   };
   const deps = { fetchImpl, publicBase: 'https://example.invalid/', list: async (o, n) => [...store].slice(o, o + n).map(([name, size]) => ({ name, size })), upload: async (f, b) => { store.set(f.name, b.byteLength); } };
@@ -51,7 +56,7 @@ async function syncSide() {
   check('all を何回か呼ぶと全部そろい、1回の量は上限まで', left === 0 && store.size === files.length && biggest <= core.BATCH_BYTES, `${calls}回・最大 ${(biggest / 1048576).toFixed(1)}MB`);
   const before = asked.length; await run('all');
   check('そろったあとは一覧を見るだけ(写し直さない)', asked.length === before + 1);
-  check('取りに行く先は、このリポジトリの main の monster-hero/ だけ', asked.every((u) => u.startsWith('https://raw.githubusercontent.com/aknkakykhk-maker/monhero/main/monster-hero/')));
+  check('取りに行く先は、このリポジトリの main の monster-hero/ と、公開先のゲームの一覧だけ', asked.every((u) => u.startsWith('https://raw.githubusercontent.com/aknkakykhk-maker/monhero/main/monster-hero/audio/') || u === 'https://aknkakykhk-maker.github.io/monhero/monster-hero/asset-manifest.json'));
   const serve = fs.readFileSync(path.join(ROOT, 'supabase/functions/asset-sync/serve.js'), 'utf8');
   check('入口: 合言葉を照らしてから写す・本文から読むのは mode だけ', serve.indexOf('asset_sync_token_ok') < serve.indexOf('runSync({') && [...serve.matchAll(/body\.(\w+)/g)].every((m) => m[1] === 'mode'));
 }
