@@ -228,4 +228,201 @@ def f(m):m.click(0,1,1700,16).rec(TH+'04.wav',0,0,.95).rec(B+'hit_01.ogg',0,-1,.
 snd('rising-hit-2',.95,f,-2,1.8,.7,.18)
 def f(m):fall(m,0,.68,1);body(m,.6,1);m.rec(B+'rock_breaking_01.ogg',0,-1,.55).rec(S+'slam_03.ogg',0,-1,.6,dur=.5,r=.3);gust(m,0,.9,-5,.7,2000,1,120)
 snd('rising-hit-3',1.4,f,-1.5,2,.7,.17)
+# ==== モッチー(mocchi)14技: もちの体。ぺたっ・ぽよーん・びよーんは、水っぽいもちの録音と革のきしみ・布で ====
+SL=lambda i:W+f'slime_{i:02d}.ogg';BOOK=RP+'bookFlip1.ogg';FEA=[FW+'arrow-feathers-02.wav',FW+'arrow-feathers-03.wav',TN+'arrow-feathers-01.wav'];LEAF=[ST+'leaves01.ogg',ST+'leaves02.ogg'];CRK=['100-cc0-metal-and-wood-sfx/wood_cracking_0%d.ogg'%i for i in(1,2,3)]
+def pon(m,t,p,db=0):return m.rec(S+'plop_01.ogg',t,db,.8*p,dur=.2).rec(CL,t,db-2,.8*p,align='pk',dur=.25).rec(SL(16),t,db-3,.9*p,dur=.2).rec(B+'hit_08.ogg',t,db-4,.8*p,dur=.2).sub(t,db-1,215*p,66*p,.2)
+def nobi(m,t,dur,db,p0,p1):   # もち・ゴムがのびる: きしみが、のびるほど高く細かく
+    flow(m,LEATHER.format(3),t,dur,db,.1,((0,p0),(dur,p1)),((0,250),),((0,3000),(dur,6000)),((0,.4),(dur*.9,1),(dur,.6)),.2,.55,14);return flow(m,SL(9),t,dur,db-4,.1,((0,.5*p0),(dur,.8*p1)),((0,200),),((0,2500),),((0,.3),(dur,1)),.25,.5,9)
+def buru(m,t,n,gap,db,p):     # ぷるぷる・びよよん: 行ったり来たりが、だんだん小さく
+    for i in range(n):m.rec(LEATHER.format(7),t,db-2*i,p*(1.25 if i%2 else .95),dur=gap*.8,r=gap*.4).rec(CL2,t+gap*.3,db-4-2*i,1.3*p,align='pk',dur=gap);t+=gap*(1-.03*i)
+    return m
+def suu(m,dur,db,p=1):return m.rec(K+'breath.ogg',0,db,1.1*p,rev=True,dur=dur,r=.04) and flow(m,AIR,0,dur,db-3,.05,((0,.8*p),(dur,1.6*p)),((0,700),),((0,2500),(dur,6500)),((0,.1),(dur,1)))
+def kaze(m,t,dur,db,p=1,up=1):return flow(m,WV.format(3),t,dur,db,.3,((0,1*p),(dur*.5,1.8*p),(dur,(2.2 if up else .9)*p)),((0,300),),((0,1500),(dur*.6,5200),(dur,6000 if up else 1300)),((0,.1),(dur*.5,1),(dur,.7 if up else 0)),.12,.25)
+def hana(m,t,dur,n,db,p=1):return grains(m,PAP+FEA[:1]+LEAF[:1],t,dur,n,db,(1.4*p,2.6*p),1.1,.07,5)
+# もんた: 息をすう → おなかでぽよーん → 2回はずむ
+snd('monta-inhale',.45,lambda m:(suu(m,.4,-1,1.1),nobi(m,.12,.28,-8,.7,1.2)),-9,1.4,.12,.04)
+snd('monta-hit',.85,lambda m:(pon(m,0,.72,1),heavy(m,.85,.08,1),puff(m,0,-3,.8),buru(m,.09,4,.09,-7,.85)),-1.8,1.8,.25,.08)
+for i,p in enumerate((1,1.18)):snd(f'monta-bounce-{i+1}',.4,lambda m:(pon(m,0,1.05*p,-2*i),m.rec(B+'rock_hit_01.ogg',0,-6-2*i,.8*p),grains(m,PEB,.01,.15,3,-13,(1,1.6),1,.07)),-6-2*i,1.5,.2,.06)
+# もちき: 飛びこむ → ぺたっ → 糸を引いてのびる → ぱちんとはがれる → 着地
+snd('mochiki-jump',.32,lambda m:kaze(m,0,.26,0,1.05),-9,1.4,.12,.04)
+snd('mochiki-hit',.7,lambda m:(body(m,.9,-2),m.rec(SL(4),0,1,.75).rec(SL(16),0,0,.8).rec(SL(2),.01,-3,.9),pon(m,0,.85,-2),heavy(m,.95,.065,1)),-1.8,1.8,.2,.06)
+snd('mochiki-peel',.22,lambda m:(nobi(m,0,.16,0,.6,1.5),m.rec(SL(5),0,-4,.8,dur=.16)),-9,1.4,.1,.03)
+snd('mochiki-snap',.45,lambda m:(m.click(0,-2).rec(TH+'07.wav',0,-2,1.4,dur=.1).rec(S+'plop_02.ogg',0,0,1.2).rec(SL(12),0,-2,1),buru(m,.03,4,.07,-6,1.15)),-6,1.5,.2,.06)
+# ガッチョ: 後ろへしなる → がっちん → 頭がくわんくわん
+snd('gaccho-bend',.5,lambda m:nobi(m,0,.42,0,.55,1.35),-9,1.4,.12,.04)
+snd('gaccho-hit',.8,lambda m:(body(m,.95,-1),heavy(m,.95,.085,1),m.rec(B+'rock_hit_01.ogg',0,1,.7).rec(B+'wood_hit_03.ogg',0,0,.85).rec('100-cc0-metal-and-wood-sfx/wood_hit_02.ogg',0,-1,.9)),-1.5,1.9,.25,.08)
+snd('gaccho-boing',.6,lambda m:buru(m,0,6,.085,0,.95),-10,1.4,.15,.05)
+snd('gaccho-bump',.25,lambda m:(m.rec(S+'plop_02.ogg',0,0,.95),nobi(m,0,.1,-6,1,1.6)),-10,1.4,.15,.05)
+# ローリンモッチ: 丸まる → ごろごろ → 足をすくう → ほどける
+def goro(m,dur,p,r0,r1,db=0):   # もちの玉が地面を転がる: 1回転ごとに、ぽて・ざり
+    t=0;i=0
+    while t<dur-.03:
+        g=1/(r0+(r1-r0)*t/dur);m.rec(B+'hit_08.ogg',t,db-2,.85*p*(1+.05*(i%3)),dur=.1).rec(SL(16),t,db-5,1.1*p,dur=.1).rec(ST+'gravel.ogg',t+g*.45,db-4,1.1*p+.1*(i%2),dur=.08);t+=g;i+=1
+    return flow(m,B+'rock_falling_09.ogg',0,dur,db-4,.05,((0,.5*p),(dur,.8*p)),((0,150),),((0,1800),(dur,3200)),((0,.4),(dur*.8,1),(dur,.6)),.15,.4,11)
+snd('rolling-curl',.2,lambda m:(m.rec(CL,.05,-1,1.2,align='pk',dur=.14).rec(SL(6),0,-3,1.1,dur=.15)),-10,1.4,.1,.03)
+snd('rolling-roll',.5,lambda m:goro(m,.43,1,8,14),-7,1.5,.15,.05)
+snd('rolling-hit',.65,lambda m:(body(m,1,-1),pon(m,0,1,-1),heavy(m,1,.055,1),m.rec(ST+'gravel.ogg',0,-3,.9)),-2,1.8,.2,.07)
+snd('rolling-uncurl',.3,lambda m:(m.rec(S+'plop_02.ogg',.02,0,.9).rec(CL2,.03,-3,1.1,align='pk')),-10,1.4,.12,.04)
+# ぺろりん: 下から上へ、ゆっくりなめ上げる → よだれの糸がぷつん → ぞぞぞっ
+snd('perorin-lick',.25,lambda m:(m.rec(SL(5),0,0,1.1,dur=.2),flow(m,SL(9),0,.19,-3,.1,((0,.8),(.19,1.4)),((0,300),),((0,3500),),((0,.3),(.19,1)))),-9,1.4,.1,.03)
+snd('perorin-hit',.75,lambda m:(m.rec(SL(4),0,-1,1).rec(W+'splash_14.ogg',0,-4,1.1).rec(B+'hit_08.ogg',0,-3,1).sub(0,-3,230,84,.16),flow(m,SL(7),0,.38,0,.1,((0,.6),(.38,1.25)),((0,250),),((0,3000),(.38,6000)),((0,.7),(.3,1),(.38,.5)),.2,.4,10),flow(m,SL(8),.02,.36,-2,.1,((0,.55),(.36,1.1)),((0,350),),((0,4500),),((0,.5),(.36,1)),.2,.4)),-2.5,1.7,.15,.05)
+snd('perorin-snap',.25,lambda m:(m.rec(SL(12),0,0,1.3).rec(TN+'water-drop-02.wav',.03,-4,1.2)),-9,1.4,.15,.05)
+snd('perorin-shiver',.55,lambda m:(grains(m,[B+'rock_hit_01.ogg',B+'rock_falling_04.ogg'],0,.42,17,-3,(1.1,1.7),1,.04,6),flow(m,ST+'gravel.ogg',0,.42,-6,.1,((0,1.2),),((0,500),),((0,5000),),((0,1),(.42,0)),.2,.8,20)),-11,1.4,.15,.05)
+# ガッチャー: ぺたんこ → 真上へぎゅーん → しりもち
+snd('gaccha-flat',.35,lambda m:(m.rec(SL(4),0,0,.9,dur=.25).rec(CL,.03,-3,.9,align='pk',dur=.2),nobi(m,.06,.24,-6,1.2,.6)),-8,1.4,.12,.04)
+snd('gaccha-spring',.2,lambda m:(nobi(m,0,.11,-1,.8,2),kaze(m,0,.12,-1,1.3)),-8,1.4,.08,.03)
+snd('gaccha-hit',.85,lambda m:(body(m,.8,0),heavy(m,.88,.095,2),m.rec(B+'wood_hit_03.ogg',0,-1,.75).rec(TH+'04.wav',0,-2,.9),kaze(m,.05,.45,-6,.9,0)),-1.5,1.9,.25,.08)
+# もっちゃん: ぽん・ぽーん → ぼよーん → しゅるしゅる
+for i,p in enumerate((1.15,.92)):snd(f'mocchan-hop-{i+1}',.4,lambda m:(pon(m,0,p,0),nobi(m,.03,.16,-8,.8,1.4)),-8+2*i,1.5,.15,.05)
+snd('mocchan-hit',1,lambda m:(pon(m,0,.55,2),body(m,.62,0),heavy(m,.75,.09,3),puff(m,0,-1,.6),buru(m,.1,5,.1,-6,.7)),-1.5,1.9,.3,.09)
+snd('mocchan-shrink',.6,lambda m:(flow(m,STM.format(3),0,.5,-1,.1,((0,1.1),(.5,.5)),((0,450),),((0,5500),(.5,1200)),((0,1),(.35,.7),(.5,0)),.18,.5,13),buru(m,.05,6,.07,-7,1.2)),-10,1.4,.12,.04)
+# 超ローリンモッチ: 空回り → 飛び出す → 体を駆け上がる3回 → 空から、ぺしゃんこ → ぽんっともどる
+snd('chororin-rev',.52,lambda m:(goro(m,.43,1.05,14,26),flow(m,ST+'gravel.ogg',0,.43,-1,.1,((0,.9),(.43,1.6)),((0,400),),((0,4500),(.43,7500)),((0,.2),(.43,1)),.15,.7,19)),-7,1.5,.1,.03)
+snd('chororin-dash',.28,lambda m:(kaze(m,0,.21,0,1.2),grains(m,PEB,0,.12,5,-6,(1.1,1.8),1,.07)),-7,1.4,.1,.03)
+for i,p in enumerate((.95,1.08,1.22)):snd(f'chororin-hit-{i+1}',.35,lambda m:(body(m,p,-1),pon(m,0,p,-1),m.rec(B+'rock_breaking_03.ogg',0,-5,1.2*p,dur=.12)),-3.2,1.7,.15,.05)
+snd('chororin-hit-4',1.05,lambda m:(pon(m,0,.52,1),body(m,.6,1),heavy(m,.7,.055,3),m.rec(SL(4),0,-1,.55).rec(B+'rock_breaking_01.ogg',0,-3,.65),puff(m,0,-1,.6),gust(m,0,.7,-6,.75,2000,1,130)),-1.5,1.9,.4,.11)
+snd('chororin-pop',.35,lambda m:(m.rec(S+'plop_01.ogg',0,0,1.25).rec(CL2,0,-3,1.1,align='pk'),buru(m,.03,3,.06,-7,1.3)),-7,1.4,.15,.05)
+# 超ガッチョ: どこまでものびる → ぶるぶるこらえる → ばちーん → びよよよん
+snd('chogaccho-stretch',.42,lambda m:nobi(m,0,.34,0,.4,1.1),-9,1.4,.12,.04)
+snd('chogaccho-strain',.38,lambda m:([m.rec(LEATHER.format(8),.024*i,-1-2*RNG.random(),1.1+.05*i,dur=.03,r=.015) for i in range(13)],nobi(m,0,.31,-3,1.1,1.9)),-9,1.4,.08,.02)
+snd('chogaccho-hit',1,lambda m:(body(m,.75,1),heavy(m,.8,.11,3),m.rec(TH+'04.wav',0,1,.65).rec(B+'rock_hit_01.ogg',0,0,.55).rec(B+'wood_hit_03.ogg',0,-1,.65),puff(m,0,-1,.65),kaze(m,.1,.5,-6,.8,0)),-1.2,2,.35,.1)
+for i,p in enumerate((.8,.95,1.12)):snd(f'chogaccho-boing-{i+1}',.35,lambda m:(m.rec(LEATHER.format(3),0,-1,.8*p,dur=.1).rec(LEATHER.format(3),.08,-3,1.1*p,dur=.1).rec(CL2,.05,-3,p,align='pk',dur=.14).rec(SL(6),.02,-6,p)),-9-1.5*i,1.4,.12,.04)
+# もっさま: 四股をふむ → ぶちかまし → 寄り切り
+for i,p in enumerate((.72,.66)):snd(f'mossama-stomp-{i+1}',.6,lambda m:(m.rec(B+'hit_06.ogg',0,0,p,dur=.35).rec(S+'slam_03.ogg',0,-3,.8*p,dur=.3,r=.2).rec(B+'rock_hit_01.ogg',0,-4,.8).sub(0,1,170*p,50,.3),grains(m,PEB,.02,.3,8,-9,(.8,1.6),1.2,.09)),-3.5+i,1.7,.3,.09)
+snd('mossama-hit',1,lambda m:(body(m,.6,1),heavy(m,.7,.11,3),m.rec(CL,0,-1,.55,align='pk',dur=.4).rec(TH+'10.wav',0,-1,.65).rec(SL(16),0,-4,.7),puff(m,0,-2,.6)),-1.3,2,.3,.09)
+def f(m):
+    flow(m,B+'rock_falling_01.ogg',0,.44,0,.05,((0,.5),(.44,.42)),((0,110),),((0,2400),),((0,.5),(.1,1),(.44,.4)),.12,.4,9)
+    for i in range(5):m.rec(ST+'gravel.ogg',.088*i,-2,.8+.04*i,dur=.09).rec(B+'hit_08.ogg',.088*i,-6,.65,dur=.09)
+snd('mossama-push',.52,f,-6,1.5,.15,.05)
+# もっさまん: 飛び立つ → 突っこむ → かかえて上る → 頭からずぼっ → ぽんっと抜ける → きめる
+snd('mossaman-takeoff',.5,lambda m:(cloth:=m.rec(CL,.04,0,.9,align='pk',dur=.3).rec(CL2,.12,-3,1,align='pk'),kaze(m,.02,.42,-1,.9)),-7,1.5,.15,.05)
+snd('mossaman-dive',.37,lambda m:(kaze(m,0,.3,0,1.25),flow(m,CL,0,.3,-4,.1,((0,.9),(.3,1.6)),((0,300),),((0,4500),),((0,.3),(.3,1)),.2,.6,14)),-6,1.5,.1,.03)
+snd('mossaman-hit',.9,lambda m:(body(m,.72,0),heavy(m,.8,.1,2),m.rec(CL,0,-1,.6,align='pk',dur=.4).rec(TH+'10.wav',0,-1,.75),puff(m,0,-2,.75)),-1.6,1.9,.25,.08)
+snd('mossaman-lift',.5,lambda m:(kaze(m,0,.42,0,.85),flow(m,CL,0,.42,-5,.1,((0,.8),(.42,1.2)),((0,250),),((0,3500),),((0,.8),(.42,.2)),.2,.6,12)),-8,1.4,.12,.04)
+snd('mossaman-stick',.95,lambda m:(fall(m,0,.72,1),m.rec(ST+'mud02.ogg',0,-1,.6).rec(B+'rock_breaking_01.ogg',0,-2,.6).rec(SL(4),0,-5,.6)),-2.5,1.8,.35,.1)
+snd('mossaman-pose',.4,lambda m:(m.rec(CL,.05,0,1,align='pk',dur=.25).rec(CL2,.16,-5,.95,align='pk')),-10,1.4,.15,.05)
+snd('mossaman-pop',.4,lambda m:(m.rec(S+'plop_01.ogg',0,0,.85).rec(ST+'mud02.ogg',0,-3,1.1),grains(m,PEB,.02,.25,5,-8,(1,1.7),1,.08)),-8,1.4,.15,.05)
+# さくら吹雪: くるり → 花びらの帯 → 3回斬る → はらはら
+snd('fubuki-spin',.35,lambda m:(kaze(m,0,.27,-1,1,0),hana(m,.03,.25,9,-5)),-10,1.4,.15,.05)
+snd('fubuki-flow',.4,lambda m:(kaze(m,0,.31,-2,1.1),hana(m,0,.3,16,-3)),-8,1.4,.15,.05)
+for i,p in enumerate((1.1,1.22,.95)):snd(f'fubuki-hit-{i+1}',(.45,.45,.7)[i],lambda m:(slash(m,0,p,1),m.rec(R+f'blade_0{i+1}.ogg',0,-4,p,dur=.2),body(m,1.05*p,-4),hana(m,.02,.3,8,-7),heavy(m,1,.04,1) if i==2 else 0),(-3.2,-3.2,-2)[i],1.7,.2,.07)
+snd('fubuki-scatter',1,lambda m:(hana(m,0,.9,24,-2,.9),gust(m,0,.8,-7,.9,2600)),-13,1.4,.4,.12)
+# 枝垂ざくら: 枝がめきめきのびる → たれる → しばる → 3回しめる → 落とす
+snd('shidare-sprout',.45,lambda m:([m.rec(CRK[i%3],.06*i,-1-.5*(i%2),.8+.09*i,dur=.09) for i in range(6)],flow(m,ST+'leaves01.ogg',0,.38,-4,.05,((0,.6),(.38,1.1)),((0,400),),((0,5000),),((0,.2),(.38,1)))),-8,1.4,.15,.05)
+snd('shidare-droop',.45,lambda m:(grains(m,LEAF,0,.38,14,-1,(.9,1.7),1,.09,4),hana(m,0,.38,10,-6)),-10,1.4,.15,.05)
+snd('shidare-bind',.16,lambda m:(m.rec(LEATHER.format(2),0,-1,1.5,dur=.09).rec(SW+'9.wav',.03,0,1.2,align='pk',dur=.08)),-9,1.4,.08,.02)
+for i,p in enumerate((1,1.1,.92)):snd(f'shidare-hit-{i+1}',.5,lambda m:(body(m,p,-2),m.rec(LEATHER.format(4),0,0,.9*p,dur=.2).rec(CRK[i],0,-1,.8*p).rec(B+'wood_breaking_04.ogg',0,-2,.95*p,dur=.2),heavy(m,p,.06,1) if i==0 else 0,hana(m,.02,.3,7,-9)),-2.6,1.7,.2,.06)
+snd('shidare-release',.35,lambda m:(m.rec(SW+'9.wav',.04,-1,.95,align='pk'),grains(m,LEAF,0,.25,8,-3,(1,1.8),1,.08)),-10,1.4,.12,.04)
+# 宵闇ざくら: 夜のとばり → 満月 → 闇に消える → 音もなく一筋 → 大輪がひらく
+snd('yoiyami-night',.6,lambda m:(cloth:=m.rec(CL,.12,-1,.45,align='pk',dur=.4,r=.2),flow(m,WV.format(1),0,.5,-2,.4,((0,.8),(.5,.35)),((0,70),),((0,1300),(.5,300)),((0,.3),(.15,1),(.5,0)))),-9,1.4,.5,.16)
+snd('yoiyami-moon',.5,lambda m:flow(m,WV.format(2),0,.42,0,.3,((0,.5),(.42,.9)),((0,200),),((0,900),(.42,2200)),((0,.05),(.3,1),(.42,0)),.12,.2),-14,1.3,.5,.18)
+snd('yoiyami-vanish',.4,lambda m:(flow(m,AIR,0,.28,0,.1,((0,1.3),(.28,.6)),((0,900),),((0,6500),(.28,1200)),((0,1),(.28,0))),hana(m,0,.2,5,-8)),-13,1.3,.3,.1)
+snd('yoiyami-hit-1',.5,lambda m:(m.click(0,-3,3500,6).rec(R+'blade_01.ogg',0,0,1.25,dur=.25,r=.18).rec(SW+'9.wav',0,-3,1.7,align='pk').sub(0,-6,240,110,.1)),-4.5,1.5,.5,.16)
+snd('yoiyami-hit-2',1.4,lambda m:(body(m,.8,0),heavy(m,.85,.0,2),m.rec(CL,0,0,.6,align='pk',dur=.5,r=.3).rec(R+'blade_02.ogg',0,-4,.7),puff(m,0,0,.75),gust(m,0,1,-2,1.1,5500,3,300),hana(m,.02,1.1,30,-5,.9)),-1.5,1.9,.6,.16)
+# ==== ピクシー・ミア(pixie)17技: 小さくて軽い体。羽・指先・細い息。稲妻は名前がそう言う技だけ ====
+def hane(m,t,db,p=1):return m.rec(FEA[int(RNG.integers(3))],t,db,1.2*p,align='pk',dur=.14,r=.08).rec(CL2,t,db-3,1.35*p,align='pk',dur=.12)
+def beamgo(m,dur,p,db=0,st=1,thick=0):   # 光線: 細く強い息が前へ。thick で太い風を足す。終わりの 0.12 秒で細くなる
+    e=max(.05,dur-.12);flow(m,STM.format(st),0,dur,db,.12,((0,1.5*p),(.06,1.15*p),(dur,.85*p)),((0,800*p),(.1,1300*p),(dur,900*p)),((0,8000),(dur,4200)),((0,1),(.08,.75),(e,.7),(dur,0)),.13,.42,13);puff(m,0,db-2,1.2*p)
+    if thick:flow(m,WV.format(3 if thick<2 else 1),0,dur,db-3+thick,.4,((0,1*p),(.15,1.7*p),(dur,1*p)),((0,160),),((0,1500),(.15,3200),(dur,900)),((0,.4),(.14,1),(e,.9),(dur,0)),.18,.4,8)
+    return m
+def tama(m,dur,db,p,f1=5500):   # 光の玉が育つ: まわりの空気が細かく集まる
+    return flow(m,AIR,0,dur,db,.05,((0,.6*p),(dur,1.5*p)),((0,500),(dur,1500)),((0,1800),(dur,f1)),((0,.05),(dur*.6,.5),(dur,1)),.18,.5,11) is not None and grains(m,PAP+PEB[:2],.02,dur*.9,int(9+dur*14),db-7,(1.6,2.8),.6,.04,6)
+snd('harite-swing',.18,lambda m:m.rec(SW+'9.wav',.06,0,1.3,align='pk').rec(CL2,.05,-5,1.5,align='pk',dur=.08),-9,1.4,.08,.02)
+snd('harite-hit',.55,lambda m:(m.click(0,1,2200,9).rec(TH+'04.wav',0,1,1.25).rec(TH+'07.wav',0,-1,1.35).rec(B+'hit_10.ogg',0,-1,1.2),body(m,1.2,-4),heavy(m,1.2,.063,0)),-1.8,1.8,.35,.12)
+# サンダー(小さな雨雲から、ちょんと1本)
+snd('thunder-cloud',.42,lambda m:(m.rec(S+'plop_02.ogg',0,-3,.6),flow(m,THU,0,.34,0,.03,((0,1),(.34,1.4)),((0,150),),((0,1500),),((0,.3),(.2,1),(.34,.5)),.15,.4)),-11,1.4,.2,.06)
+snd('thunder-spark',.2,lambda m:zap(m,0,.15,0,1.5,1500),-13,1.3,.08,.02)
+snd('thunder-hit',.8,lambda m:(strike(m,0,1.4,0),body(m,1.1,-3),heavy(m,1.1,.055,0)),-2.2,1.7,.3,.1)
+# レイ(1本だけ、まっすぐ)
+snd('ray1-charge',.42,lambda m:tama(m,.36,0,1.2),-12,1.3,.1,.03)
+snd('ray1-hit',.6,lambda m:(m.click(0,0,3000,7).rec(TH+'07.wav',0,-1,1.4),body(m,1.15,-3),beamgo(m,.26,1.45,-1,2),heavy(m,1.2,.05,0),grains(m,PAP,.03,.3,6,-11,(1.6,2.6),1.2,.05)),-2,1.7,.25,.08)
+# ハイキック → けんけん3回
+snd('highkick-step',.25,lambda m:(m.rec(FW+'boots-leather-step-02.wav',0,0,1.4,dur=.13).rec(ST+'gravel.ogg',0,-5,1.5,dur=.09),hane(m,.08,-4)),-10,1.4,.1,.03)
+snd('highkick-whip',.18,lambda m:m.rec(SW+'9.wav',.08,0,1,align='pk').rec(CL,.07,-5,1.4,align='pk',dur=.1),-8,1.4,.08,.02)
+snd('highkick-hit',.75,lambda m:(body(m,1,-1),heavy(m,1.05,.08,1),m.rec(TH+'10.wav',0,0,1.05).rec(B+'hit_05.ogg',0,-2,.9).rec(SW+'3.wav',.03,-5,1.1,align='pk')),-1.6,1.8,.25,.08)
+for i,p in enumerate((1,1.1,1.2)):snd(f'highkick-hop-{i+1}',.3,lambda m:m.rec(B+'rock_hit_01.ogg',0,-1-i,.7*p).rec(B+'hit_08.ogg',0,-2-i,.7*p,dur=.13).rec(ST+'gravel.ogg',0,-4-i,p,dur=.1).sub(0,-4-i,170*p,62,.12),-7-1.5*i,1.5,.15,.05)
+# ライトニング(手から飛ぶ稲妻)
+snd('light-gather',.45,lambda m:zap(m,0,.38,0,1.25,1000),-13,1.3,.1,.03)
+snd('light-sweep',.24,lambda m:(m.rec(SW+'9.wav',.06,0,1.1,align='pk'),zap(m,.04,.13,-2,1.4)),-8,1.4,.1,.03)
+snd('light-hit',.9,lambda m:(strike(m,0,1.2,1),body(m,1.05,-2),heavy(m,1.05,.068,1)),-1.8,1.8,.35,.11)
+snd('light-ground',.45,lambda m:(m.rec(B+'rock_breaking_03.ogg',0,-1,1),zap(m,0,.25,-2,1),grains(m,PEB,.02,.25,5,-8,(.9,1.6),1,.09)),-9,1.4,.15,.05)
+# メガレイ(太い光線で、ずるずる押す)
+snd('mega-charge',.52,lambda m:(tama(m,.47,0,1),flow(m,WV.format(3),0,.47,-4,.2,((0,.6),(.47,1.4)),((0,180),),((0,1000),(.47,3000)),((0,.05),(.47,1)))),-9,1.4,.1,.03)
+snd('mega-fire',.68,lambda m:beamgo(m,.6,1,0,1,1),-5,1.6,.12,.04)
+snd('mega-hit',.85,lambda m:(body(m,.9,0),heavy(m,.95,.036,1),puff(m,0,-1,.9),flow(m,ST+'gravel.ogg',.04,.42,-6,.1,((0,.8),(.42,.6)),((0,250),),((0,3800),(.42,1500)),((0,1),(.42,0)),.2,.45,11)),-1.8,1.8,.25,.08)
+snd('mega-puff',.4,lambda m:(puff(m,0,0,1.3),hane(m,.05,-7)),-13,1.3,.15,.05)
+# なげキッス
+snd('nagekiss-kiss',.25,lambda m:m.rec(SL(12),0,-2,1.7,hp=900,dur=.07,r=.03).rec(K+'spit_03.ogg',.012,-5,2.0,hp=1200,dur=.07,r=.04).rec(S+'plop_02.ogg',.05,-1,2,dur=.08,r=.05),-10,1.4,.15,.05)
+snd('nagekiss-throw',.4,lambda m:(flow(m,AIR,0,.31,0,.1,((0,1.2),(.31,.8)),((0,700),),((0,4500),(.31,2000)),((0,.2),(.08,1),(.31,.2)),.25,.4,6),hana(m,.03,.26,7,-8,1.1)),-12,1.3,.15,.05)
+snd('nagekiss-hit',.75,lambda m:(m.rec(SL(16),0,0,1.2).rec(S+'plop_01.ogg',0,0,1.05).rec(CL,0,-3,1.1,align='pk',dur=.2).rec(B+'hit_08.ogg',0,-3,1).sub(0,-2,235,88,.18),m.rec(B+'hit_08.ogg',.18,-5,.55,lp=900).sub(.18,-5,130,62,.15).rec(B+'hit_08.ogg',.32,-9,.5,lp=700).sub(.32,-9,115,58,.15),hana(m,.03,.5,12,-9,1.1)),-2.4,1.6,.25,.08)
+snd('nagekiss-melt',.6,lambda m:(nobi(m,0,.46,-1,1.2,.8),hana(m,.05,.4,6,-9)),-14,1.3,.15,.05)
+# ヒールレイド: 羽ばたく → 足を振り上げる → かかと落とし
+snd('heel-fly',.32,lambda m:(hane(m,.05,-1,.9),hane(m,.16,0,1),kaze(m,0,.26,-3,1.1)),-9,1.4,.1,.03)
+snd('heel-raise',.24,lambda m:(m.rec(CL2,.07,-1,1.1,align='pk'),flow(m,AIR,0,.19,-3,.1,((0,.8),(.19,1.5)),((0,700),),((0,5000),),((0,.1),(.19,1)))),-11,1.3,.08,.02)
+snd('heel-drop',.13,lambda m:m.rec(SW+'9.wav',.07,0,.85,align='pk'),-8,1.4,.06,.02)
+snd('heel-hit',.95,lambda m:(body(m,.82,0),heavy(m,.88,.09,3),m.rec(FW+'boots-leather-step-04.wav',0,-2,.8,dur=.12).rec(TH+'07.wav',0,0,.95).rec(B+'rock_breaking_01.ogg',0,-3,.85)),-1.5,1.9,.3,.09)
+# バン(指の鉄砲)
+snd('ban-aim',.3,lambda m:(m.rec(CL2,.04,-2,1.4,align='pk',dur=.1).rec(LEATHER.format(7),.1,-3,1.8,dur=.06)),-14,1.3,.08,.02)
+snd('ban-shot',.35,lambda m:(m.click(0,1,1600,14).rec(TH+'04.wav',0,0,1.4).rec(B+'hit_05.ogg',0,-1,1.1),puff(m,0,-1,1.5),m.rec(SW+'9.wav',.02,-3,1.7,align='pk')),-4,1.6,.35,.13)
+snd('ban-hit',.75,lambda m:(body(m,1,0),heavy(m,1,.108,2),m.rec(TH+'07.wav',0,0,1.15).rec(B+'rock_breaking_03.ogg',0,-2,1.1)),-1.6,1.8,.25,.08)
+snd('ban-blow',.35,lambda m:m.rec(AIR2,.03,0,1.7,align='pk',dur=.25,r=.2),-15,1.3,.1,.03)
+# ギガレイ: 浮かぶ → 玉をかかげる → 光線が地面をなめる → 次々ふき上がる
+snd('giga-charge',.52,lambda m:(tama(m,.43,-1,.9),flow(m,WV.format(1),0,.43,-1,.2,((0,.6),(.43,1.3)),((0,110),),((0,900),(.43,3000)),((0,.05),(.43,1))),hane(m,.06,-6),hane(m,.2,-6)),-8,1.4,.1,.03)
+snd('giga-fire',.95,lambda m:beamgo(m,.86,.85,0,5,2),-5,1.7,.15,.05)
+snd('giga-erupt-1',.4,lambda m:(m.rec(B+'rock_breaking_03.ogg',0,-1,.9).rec(B+'hit_08.ogg',0,-2,.7),puff(m,0,-2,1),grains(m,PEB,.01,.25,6,-6,(.8,1.6),1.1,.09)),-6,1.5,.15,.05)
+snd('giga-erupt-2',.4,lambda m:(m.rec(B+'rock_breaking_02.ogg',0,-1,1.1,dur=.25).rec(B+'hit_06.ogg',0,-3,.8,dur=.2),puff(m,0,-2,.9),grains(m,PEB,.01,.25,6,-6,(.7,1.4),1.1,.09)),-5,1.5,.15,.05)
+for i,p in enumerate((.85,.95,.75)):snd(f'giga-hit-{i+1}',(.5,.45,.95)[i],lambda m:(body(m,p,0),puff(m,0,-1,p),m.rec(B+'rock_breaking_03.ogg',0,-3,p),heavy(m,.85*p,.054,1+(i==2)*2) if i!=1 else 0),(-2.4,-2.8,-1.7)[i],1.8,.25,.08)
+# 投げ飛ばし: つかむ → ぶんぶん2周 → 手をはなす → 頭から
+snd('nage-grab',.35,lambda m:(m.rec(TH+'07.wav',0,-2,1.1,dur=.12).rec(CL,0,0,1,align='pk',dur=.2).rec(LEATHER.format(2),.02,-3,1,dur=.2),body(m,1.1,-3)),-3.5,1.6,.15,.05)
+for i,p in enumerate((.95,1.15)):snd(f'nage-swing-{i+1}',.34,lambda m:(flow(m,WV.format(2),0,.27,0,.25,((0,.9*p),(.14,1.7*p),(.27,1*p)),((0,220),),((0,1000),(.14,4300*p),(.27,900)),((0,.1),(.14,1),(.27,.1)),.08,.2),m.rec(CL,.13,-4,.8*p,align='pk',dur=.2)),-7+i,1.4,.12,.04)
+snd('nage-release',.4,lambda m:(m.rec(SW+'9.wav',.04,0,.75,align='pk'),kaze(m,0,.32,-2,1,0)),-7,1.4,.12,.04)
+snd('nage-crash',1.1,lambda m:(fall(m,0,.75,1),body(m,.7,0),m.rec(B+'rock_breaking_01.ogg',0,0,.65).rec(S+'slam_03.ogg',0,-2,.7,dur=.4,r=.3)),-1.6,1.9,.45,.13)
+# ギガサンダー: 雲を呼ぶ → 1歩ずつ近づく → 柱
+snd('gigathunder-clouds',.65,lambda m:(flow(m,THU,0,.55,0,.02,((0,.7),(.55,1)),((0,70),),((0,700),(.55,1800)),((0,.1),(.55,1)),.15,.4,7),flow(m,WV.format(4),0,.55,-5,.2,((0,.6),(.55,1.1)),((0,200),),((0,1500),),((0,.1),(.55,1)))),-8,1.5,.2,.07)
+for i,p in enumerate((1.45,1.3,1.15)):snd(f'gigathunder-step-{i+1}',.42,lambda m:(m.click(0,0,1700,14).rec(E_+'hit.ogg',0,-2,1.2*p,dur=.2,r=.15).rec(B+'breaking_02.ogg',0,-1,p,dur=.18).rec(B+'rock_breaking_03.ogg',0,-4,p),zap(m,0,.14,-3,1.2*p),m.sub(0,-3,200*p,60,.15)),-7+1.5*i,1.6,.2,.07)
+snd('gigathunder-hit-1',1.1,lambda m:(body(m,.75,0),strike(m,0,.8,2),heavy(m,.8,.07,2)),-1.5,2,.5,.15)
+snd('gigathunder-hit-2',.7,lambda m:(body(m,.9,-1),strike(m,0,1.02,0)),-3.5,1.8,.3,.1)
+snd('gigathunder-pillar',.55,lambda m:(zap(m,0,.43,0,.9,400),flow(m,WV.format(3),0,.43,-2,.3,((0,1.6),(.43,1)),((0,300),),((0,6000),(.43,2000)),((0,1),(.43,0)))),-8,1.5,.15,.05)
+# ビッグバン: 小さな光 → 押し出す → 針の先に縮む → しずまる → まんまるくふくらむ
+snd('bigbang-born',.4,lambda m:tama(m,.33,0,1.5,7000),-15,1.3,.15,.05)
+snd('bigbang-push',.42,lambda m:flow(m,WV.format(2),0,.34,0,.3,((0,.7),(.34,.95)),((0,250),),((0,1600),(.34,2600)),((0,.1),(.15,1),(.34,.4)),.15,.3,5),-12,1.3,.2,.07)
+snd('bigbang-shrink',.13,lambda m:flow(m,AIR,0,.09,0,.1,((0,.9),(.09,2.2)),((0,600),(.09,2500)),((0,5000),(.09,9000)),((0,.4),(.085,1),(.09,.2)),.05,.2),-8,1.4,.04,.01)
+def f(m):body(m,.55,1);heavy(m,.65,.1,3);m.rec(CL,0,0,.38,align='pk',dur=.7,r=.45).rec(TH+'04.wav',0,-1,.6);puff(m,0,1,.45);flow(m,WV.format(1),0,1.2,1,.42,((0,1.7),(.4,1),(1.2,.5)),((0,90),),((0,5500),(.35,2200),(1.2,500)),((0,.9),(.12,1),(.5,.5),(1.2,0)),.15,.35,6);grains(m,PEB,.12,1,16,-9,(.6,1.4),1.2,.14)
+snd('bigbang-hit',1.8,f,-1,2.1,.9,.2)
+# ギガライトニング: 天へのぼる → 稲妻をにぎって槍に → 投げ下ろす → 立つ → 空じゅうの稲妻が落ちる
+snd('gigalight-fly',.32,lambda m:(hane(m,.04,-2,.85),hane(m,.14,-1,.95),kaze(m,0,.27,-1,1)),-9,1.4,.1,.03)
+snd('gigalight-spear',.65,lambda m:(zap(m,0,.58,0,1.1,800),flow(m,WV.format(3),0,.58,-5,.2,((0,.6),(.58,1.5)),((0,250),),((0,1500),(.58,5000)),((0,.05),(.58,1)))),-9,1.5,.1,.03)
+snd('gigalight-throw',.22,lambda m:(kaze(m,0,.14,0,1.5),zap(m,0,.14,-4,1.4)),-6,1.5,.06,.02)
+snd('gigalight-hit-1',.75,lambda m:(body(m,.85,0),heavy(m,.88,.08,2),m.rec(R+'blade_03.ogg',0,-3,.7,dur=.2).rec(B+'rock_breaking_01.ogg',0,-2,.8),zap(m,0,.3,-3,1)),-1.8,1.9,.25,.08)
+for i,p in enumerate((1.2,1.05)):snd(f'gigalight-hit-{i+2}',.65,lambda m:(strike(m,0,p,1),body(m,p,-3)),-3,1.8,.25,.08)
+snd('gigalight-hit-4',1.6,lambda m:(body(m,.65,0),strike(m,0,.68,2),strike(m,.03,.9,-3),heavy(m,.7,.05,3),zap(m,.05,.5,-6,.9)),-1.2,2.1,.7,.17)
+# ファイトクラウド: 飛びかかる → もうもうの中で6発 → 晴れる → 手をぱんぱん
+snd('fight-jump',.32,lambda m:(hane(m,.05,-3),kaze(m,0,.26,0,1.3)),-9,1.4,.08,.02)
+for i in range(6):
+    p=(1.1,.95,1.2,1.02,1.28,.85)[i];snd(f'fight-hit-{i+1}',.35 if i<5 else .7,lambda m:(body(m,p,-2),m.rec((TH+'07.wav',TH+'10.wav',B+'hit_10.ogg',B+'wood_hit_03.ogg',TH+'04.wav',TH+'10.wav')[i],0,0,p).rec((CL2,ST+'gravel.ogg',S+'plop_02.ogg',B+'rock_hit_01.ogg',CL2,CL)[i],0,-3,1.1*p,dur=.18),heavy(m,.9,.04,2) if i==5 else 0),-3.2 if i<5 else -2,1.7,.12,.04)
+def f(m):
+    flow(m,WV.format(4),0,.8,-1,.1,((0,1.1),(.8,.9)),((0,180),),((0,2200),),((0,.5),(.1,1),(.6,.9),(.8,0)),.25,.6,7)
+    for i in range(14):t=.055*i+.02*RNG.random();m.rec([CL2,ST+'gravel.ogg',CL,LEATHER.format(7),B+'rock_falling_04.ogg'][i%5],t,-4-3*RNG.random(),.9+.6*RNG.random(),dur=.1)
+snd('fight-brawl',.92,f,-8,1.5,.15,.05)
+snd('fight-clear',.45,lambda m:gust(m,0,.38,0,1.1,3500),-14,1.3,.15,.05)
+for i,p in enumerate((1.3,1.42)):snd(f'fight-dust-{i+1}',.2,lambda m:m.rec(TH+'04.wav',0,0,p,dur=.09).rec(B+'hit_10.ogg',0,-4,1.2*p,dur=.07),-11,1.4,.2,.08)
+# コズミックバン: 星の海がひらく → 星が吸いこまれる → 輪になってはじける
+STAR=[B+'rock_hit_01.ogg','100-cc0-metal-and-wood-sfx/wood_hit_02.ogg',B+'glass_hit_02.ogg']
+snd('cosmic-open',.65,lambda m:(flow(m,WV.format(1),0,.55,0,.3,((0,.4),(.55,.9)),((0,90),),((0,900),(.55,3500)),((0,.05),(.4,1),(.55,.4)),.1,.25,4),grains(m,STAR[1:],.1,.42,9,-16,(1.4,2.2),1,.05)),-10,1.4,.5,.17)
+def f(m):
+    for i in range(7):t=.12*i;flow(m,WV.format(3),t,.22,-3+.3*i,.15+.1*i,((0,1.4),(.22,2+.1*i)),((0,500),),((0,2500),(.22,6500)),((0,.05),(.19,1),(.22,0)),.08,.2)
+    flow(m,WV.format(1),0,.92,-4,.3,((0,.6),(.92,1.3)),((0,100),),((0,900),(.92,2500)),((0,.2),(.8,1),(.92,0)))
+snd('cosmic-stars',1,f,-8,1.5,.25,.08)
+for i,p in enumerate((1.05,1.15,.95)):snd(f'cosmic-hit-{i+1}',.45,lambda m:(body(m,p,-1),m.rec(B+'rock_breaking_03.ogg',0,-1,1.15*p,dur=.2).rec(TH+'07.wav',0,-2,1.1*p),puff(m,0,-3,1.1*p),grains(m,STAR,.02,.25,5,-11,(1.1,1.9),1.1,.05)),-3,1.7,.2,.07)
+snd('cosmic-hit-4',.9,lambda m:(body(m,.88,-1),m.rec(B+'rock_breaking_03.ogg',0,-2,.9),puff(m,0,-2,.9)),-3,1.7,.2,.07)
+def f(m):body(m,.62,1);heavy(m,.72,.045,3);m.rec(TH+'04.wav',0,0,.7).rec(CL,0,-2,.5,align='pk',dur=.5,r=.3);puff(m,0,0,.6);gust(m,0,1,0,1.2,6000,2,200);[m.rec(SW+'9.wav',.05+.045*i,-6-i,1.5-.13*i,align='pk') for i in range(6)];grains(m,STAR+PEB,.05,.9,18,-9,(.9,1.9),1.2,.09)
+snd('cosmic-hit-5',1.5,f,-1.2,2,.8,.19)
+# アストラルレイ: 星を5つ置く → 線で結ぶ → いちばん太い光
+for i,p in enumerate((1,1.08,1.17)):snd(f'astral-star-{i+1}',.22,lambda m:(m.rec('100-cc0-metal-and-wood-sfx/wood_hit_02.ogg',0,-1,2*p,dur=.05).rec(B+'rock_hit_01.ogg',0,-3,1.4*p),m.rec(B+'glass_hit_02.ogg',0,-13,.85*p,dur=.06),flow(m,AIR,0,.12,-9,.1,((0,1.5),),((0,1500),),((0,8000),),((0,1),(.12,0)))),-12,1.3,.35,.12)
+snd('astral-link',.45,lambda m:([m.rec(SW+'9.wav',.03+.062*i,-4+i,1.4+.09*i,align='pk') for i in range(5)],flow(m,WV.format(1),0,.36,-1,.3,((0,.6),(.36,1.5)),((0,120),),((0,900),(.36,4000)),((0,.05),(.36,1)))),-7,1.5,.2,.07)
+snd('astral-fire',.95,lambda m:(beamgo(m,.85,.72,0,1,2),flow(m,WV.format(4),0,.85,0,.2,((0,1),(.2,1.5),(.85,.9)),((0,80),),((0,900),(.2,1900),(.85,600)),((0,.4),(.2,1),(.73,.9),(.85,0)),.18,.4,6),grains(m,STAR+PAP,.05,.75,16,-13,(1.3,2.3),1,.05)),-4,1.8,.2,.07)
+for i,p in enumerate((.82,.92,.75)):snd(f'astral-hit-{i+1}',.45,lambda m:(body(m,p,0),puff(m,0,-1,p),heavy(m,.85*p,.05,1)),-2.8,1.8,.2,.06)
+snd('astral-hit-4',.45,lambda m:(body(m,.86,0),puff(m,0,-1,.8),m.rec(TH+'10.wav',0,-2,.85)),-3,1.8,.2,.06)
+def f(m):body(m,.52,1);heavy(m,.62,.04,3);m.rec(TH+'04.wav',0,0,.6).rec(B+'rock_breaking_01.ogg',0,-3,.55);puff(m,0,1,.45);gust(m,0,1.1,1,.95,6000,1,120);[m.rec(SW+'9.wav',.05+.05*i,-5-i,1.35-.12*i,align='pk') for i in range(6)];grains(m,STAR+PEB,.05,1,18,-9,(.8,1.8),1.2,.1)
+snd('astral-hit-5',1.7,f,-1,2.1,.9,.2)
 save_sources()

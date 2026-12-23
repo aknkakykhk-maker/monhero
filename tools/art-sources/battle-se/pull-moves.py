@@ -2,6 +2,7 @@
 #   python3 pull-moves.py <枝 か コミット> … (例: origin/claude/monsuc-boutfx-20261223)。何本渡してもよい。同じ技は後ろが勝つ
 #   絵の時刻 m を、×1 の時の本当の ms に直す: 当たりより後は m + 止め×0.9(56-monsuc-boutfx-show.jsx の inv と同じ)。止めが書いていない技は、強さで決まる70〜125の真ん中 90 とみなす
 import subprocess,re,json,sys,os
+RES={'mid':'half','last':'final','hit':'hit0','multi':'multi0'}   # 表の言葉と重なる瞬間の名前は、絵の側でこう直してもらう
 H=os.path.dirname(os.path.abspath(__file__))+'/';P=H+'moves-marks.json';O=json.load(open(P)) if os.path.exists(P) else {};git=lambda *a:subprocess.run(['git',*a],capture_output=True,text=True,check=True,cwd=H+'../../..').stdout
 O={k:v for k,v in O.items() if v and k!='_'};new=[];chg=[]
 for r in sys.argv[1:]:
@@ -12,7 +13,7 @@ for r in sys.argv[1:]:
             if c and not m:cm=c[1] if ': ' in c[1] else cm;continue
             if not m:continue
             h=l.split(" k: '")[0];N=lambda k,d:float(x[1]) if(x:=re.search(rf'\b{k}: (-?[\d.]+)',h)) else d;mk=re.search(r'marks: \{([^}]*)\}',h);st=N('stop',90);iv=lambda v:round(v if v<=0 else v+st*.9)
-            mu=re.search(r'\bm: \[([^\]]*)\]',h);e={'sp':sp,'what':cm,'len':N('len',1050),'stop':st,'multi':[iv(float(v)) for v in mu[1].split(',')] if mu else [0],'marks':{a:[iv(float(v)) for v in b[1:-1].split(',')] if b[0]=='[' else iv(float(b)) for a,b in re.findall(r"(\w+): (\[[^\]]*\]|-?[\d.]+)",mk[1])} if mk else {}};n=f'{sp}/{m[1]}'
+            mu=re.search(r'\bm: \[([^\]]*)\]',h);e={'sp':sp,'what':cm,'len':N('len',1050),'stop':st,'multi':[iv(float(v)) for v in mu[1].split(',')] if mu else [0],'marks':{RES.get(a,a):[iv(float(v)) for v in b[1:-1].split(',')] if b[0]=='[' else iv(float(b)) for a,b in re.findall(r"(\w+): (\[[^\]]*\]|-?[\d.]+)",mk[1])} if mk else {}};n=f'{sp}/{m[1]}'
             if n not in O:new.append(n)
             elif O[n]!=e:chg.append(n)
             O[n]=e;cm=''
