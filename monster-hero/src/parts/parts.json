@@ -959,6 +959,34 @@
       "role": "部品: モンヒロサクセスのトレーニングの演出(MsxTrainAct)に重ねる、いっしょにいた編成の子と助手の絵 MsxActCrew(友情タッグの子は大きく金色に・助手はひとこと)。何も保存しない・公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-rivalwish.jsx",
+      "role": "部品: モンヒロサクセスの「この育成のライバル(1人)」と「助手からのお願い」の場面 MsxRivalWish・メインの札 MsxWishChip・ターンのはじめの差しこみ msxRwNext。計算と保存は芯の rv1・wish(途中の育成 mh_monsuc_run_v1 に項目を足すだけ)。公開の印 monsucRivalOne・monsucWish(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-flow.jsx",
+      "role": "部品: モンヒロサクセスの1ターンの送りを軽くする(結果と「どう声をかける」を1枚にまとめる MsxFlowAsk・ふつうの月の月替わりをメインに重ねる MsxFlowMonth・記録に数字を残す msxFlowActText。押すまで待つのは同じ)。保存の形は変えない・公開の印 monsucTurnFlow(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit.jsx",
+      "role": "部品: モンヒロサクセスの素材(立体から描き出した庭・木の看板・金の縁・印を使う見た目。いまはメイン画面の見本。元の道具は tools/ui/render-kit/)。CSS と印の出し口だけ・何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit-rooms.jsx",
+      "role": "部品: モンヒロサクセスの、育成中のほかの画面(育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑)を木の見た目にする CSS。素材は 56-monsuc-kit.jsx。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-kit-lists.jsx",
+      "role": "部品: モンヒロサクセスの木の画面の仕上げ(総点検 2026-12-22)。確認の窓・アシスト効果・修行の技の札・大会の札を木にする CSS と、大会の受付の「この先の大会」MsxCupAhead・メモリアルモンスターの助手のひとこと MsxKitMemoNote。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-fusefx.jsx",
+      "role": "部品: モンヒロサクセスの合体の演出の新しい見せ方 MsxFuseFx(向かい合う→円盤石へ集まる→光の柱→白い影から色が付く)。受け口と目印は 56-monsuc-fuse.jsx の MonsucFuseShow と同じ。何も保存しない・公開の印 monsucKit(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-polish.jsx",
+      "role": "部品: モンヒロサクセスの描画の質(炎・光・影・枠・ボタンの仕上げと、横・背の低い縦の切れの直し)。CSS と、トレーニングの名前を折る所だけ。何も保存しない・公開の印 monsucTrainPolish(偽)の後ろ"
+    },
+    {
       "file": "56-monsuc-atsuarr.jsx",
       "role": "部品: モンヒロサクセスの「あつ流アレンジ」(β3・r1204-008)。トレーニングを選ぶ画面の帯 MsxArrBar・上がる能力を3つ選ぶ札 MsxArrSheet・決めたあとのカットイン MsxArrCutin・仮の台詞 MSX_ARR_LINES(台本 scn.atsu.arr.* があれば優先)。計算は芯の ARRANGE。何も保存しない(使った回数は芯の育成の記録 arrN)・公開の印 monheroSuccess の後ろ"
     },
@@ -977,6 +1005,14 @@
     {
       "file": "56-monsuc-aidx.jsx",
       "role": "部品: モンサク β3 の助手の独自の仕組みの画面(r1204-008)。みゅあ「キラキラ声援」・きき「一撃入魂」の札 MsxAxChip・切り替え MsxAxToggle・トレーニングの直前のカットイン MsxAxCutin・結果の札 MsxAxResTag・お話の一言 MsxAxStory と仮の台本。数は芯の ax3 だけ・何も保存しない・β3 の切替で始めた育成だけ・公開の印 monheroSuccess の後ろ"
+    },
+    {
+      "file": "56-monsuc-aid2.jsx",
+      "role": "部品: モンサク β4 の新しい助手3人の独自の仕組みの画面(ソラシド「みんなの予定表」・きゅうこ「先読み」・えるびん「恩返し」)。帯と窓 MsxA2Host・カットイン MsxA2Cutin・結果の一言と札・お話のあとの一言 MsxA2Story。育成の印 a2 を持つ育成だけ・保存は芯の育成の記録だけ。公開の印 monsucBeta4 の後ろ"
+    },
+    {
+      "file": "56-monsuc-aidinfo.jsx",
+      "role": "部品: モンサク β4 の いまの助手3人の見せ方の改良。帯を押すと開く説明の窓 MsxAidInfo(みゅあ・きき)・あつの帯の弟子 MsxDscMini・あつ流アレンジの窓とカットインを素材の板にそろえる見た目。β4 で始めた育成だけ・何も保存しない。公開の印 monsucBeta4 の後ろ"
     },
     {
       "file": "56-monsuc-itemfx.jsx",
@@ -1126,6 +1162,11 @@
       "pure": true
     },
     {
+      "file": "82-card-tactics-art.jsx",
+      "role": "戦術カード246枚と絵の対応表(CARD_TACTIC_ART・cardTacticArtOf)。tools/card/tactic-art/make.js が作る(手で直さない)",
+      "pure": true
+    },
+    {
       "file": "82-card-share-core.jsx",
       "role": "MFバトルカードの登録デッキの戦い方(7つの向き・戦い方をきれいにする・賢さ・打ち方 cardSharePolicy)。95 から画面と保存を触らない部分を移した。大会の試合をサーバでも同じ打ち方で回すため",
       "pure": true
@@ -1190,6 +1231,10 @@
       "role": "画面: MFバトルカードのデッキ編成(デッキの一覧・組む画面)・カード図鑑・ルールの画面。決まりは 82 の cardDeckProblems・cardDeckAddReason。保存は 84 の CardBattleScreen が入れる"
     },
     {
+      "file": "87-card-pack-burst.jsx",
+      "role": "演出: MFバトルカードのパックの見せ場で、円盤石の溝に光が満ち、割れ目から漏れ、砕け散るところ(CardPackBurst)。1枚の画布に時刻だけで描く。87-card-pack-stone の見せ場だけが使う"
+    },
+    {
       "file": "87-card-pack-stone.jsx",
       "role": "画面: MFバトルカードのパックの売り場と、パックを開ける画面の新しい見た目(袋を切る・円盤石の紋・結果の一覧)。全画面の一新の印 homeRefreshOn() が入の端末だけ。抽選と保存は 60-app と 89-card-pack のまま"
     },
@@ -1228,6 +1273,10 @@
     {
       "file": "96-card-tactics.jsx",
       "role": "MFバトルカードの戦術カードの持ち物・枠(mh_card_tactics_v1)・MFバトルカードのレベル(mh_card_level_v1。式・強さ別の経験値・枠の開き・引く券)・戦術カードのガチャ(1回300ビートPで8枚・まとめ買い・天井・かけら)。84 の結果の取引に cardLevelEntries を足す"
+    },
+    {
+      "file": "97-card-tactics-look.jsx",
+      "role": "戦術カード1枚の新しい見た目(石板の枠・絵・レア度の縁・段の印・くわしく・セットの行の札)。出すのは全画面の一新の印が入の時だけ"
     },
     {
       "file": "97-card-tactics-screen.jsx",
