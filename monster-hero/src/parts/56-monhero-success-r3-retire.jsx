@@ -54,7 +54,7 @@ function MsxR3GameOver({ run, setRun, onPause }) {
     {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="over" title="育成は ここまで…" sub="デビュー戦に 3回 負けた" species={s.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
     {log ? <div className="v-card">{(run.log || []).length ? run.log.slice().reverse().map((l, i) => <div key={i} className="msx-note">{l.turn}ターン目: {l.t}</div>) : <div className="msx-note">まだありません</div>}</div> : null}
   </>);
-  const foot = <div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>育成を終えて モンサクルームへ ▶</button></div>;
+  const foot = <div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}モンサクルームへ ▶</button></div>;
   // 終わりの画面のボタンは行き先が分かる言葉にする(2026-11-19 r1119-025・U-22。前は「← 閉じる」で、どこへ行くか分からなかった)
   // 上は「中断」(この画面のまま閉じる)・下は「育成を終えて モンサクルームへ」(終わらせる)で、行き先の違いを言葉で分ける(育-133・呼び名は r1119-049)
   return <MsxR3Frame run={run} back="中断" onBack={onPause} body={body} foot={foot}/>;
@@ -100,12 +100,12 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     let alive = true;
     (async () => {
       try {
-        if (typeof monsucRankFlush === 'function') await monsucRankFlush();
+        if (typeof monsucRankFlush === 'function') await monsucRankFlush(s.rankBeta);
         if (!alive) return;
-        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id) : null;
+        const st = typeof monsucRankStatusOf === 'function' ? await monsucRankStatusOf(run.id, s.rankBeta) : null;
         if (!alive || st !== 'sent') return; // 送れたのが別の保留だった・まだ送れていないときは「登録待ち」のまま
         let place = null;
-        if (typeof monsucRankRead === 'function') { const d = await monsucRankRead({ beta: s.rankBeta === 3 ? 3 : s.rankBeta === 2 ? 2 : 1 }); if (d && d.mine) place = d.mine.place; }
+        if (typeof monsucRankReadRun === 'function') { const row = await monsucRankReadRun(run.id, s.rankBeta || 1); if (row) place = row.place; }
         if (alive) setRankFix({ ok: true, placeAll: place });
       } catch (_) {}
     })();
@@ -307,7 +307,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     // window.__MSX_SHOT_RANK は撮影の道具(success-r3-shoot.js)だけが入れる(通信せずにランキングの欄の見え方を撮る)
     const rankRes = (typeof window !== 'undefined' && window.__MSX_SHOT_RANK) || rankFix || (res && res.rank) || null;
     const nm = run.nick || msxMonName(ws.species);
-    const sp = msxMonName(ws.species); // 種族は名前と同じでも出す(r1205-007 補足: 名前を付けたときだけ足すと札の形がそろわない)
+    const sp = msxMonName(ws.species); // 種族は名前と同じでも出す(r1205-007 補足)。β4 の公開のあとは、同じ名前なら重複だけ省く
     const plain = grade.label === `${grade.rank}${grade.step}`;
     const rk = rankRes && rankRes.ok ? { v: rankRes.placeAll ? `${msxFmt(rankRes.placeAll)}位` : '登録済み', s: rankRes.placeAll ? '全体' : '' }
       : rankRes && rankRes.pending ? { v: '登録待ち', s: 'つながったら送る', w: true }
@@ -318,11 +318,11 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
         <div className="r3-done-band msx-pop" data-msx-r3-done-band><b>育成完了!</b></div></div>
       {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="retire" title="育成完了!" sub={`${nm}・評価 ${grade.label}`} species={ws.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
       <div className="v-card r3-done" data-msx-r3-done>
-        <div className="nm"><b>{nm}</b>{sp ? <small>{sp}</small> : null}</div>
+        <div className="nm"><b>{nm}</b>{sp && (sp !== nm || !msxBeta4Rel()) ? <small>{sp}</small> : null}</div>
         <div className={`r3-done-t${rk ? '' : ' two'}`}>
           <div className="t gd"><small>評価</small><b>{plain ? grade.rank : grade.label}{plain ? <span className="st">{grade.step}</span> : null}</b></div>
           <div className="t v-num"><small>総合力</small><b>{msxFmt(ev.power)}</b></div>
-          {rk ? <div className={`t rk${rk.w ? ' w' : ''}`} data-msx-r3-done-rank><small>🏆 ランキング</small><b>{rk.v}</b>{rk.s ? <i>{rk.s}</i> : null}</div> : null}
+          {rk ? <div className={`t rk${rk.w ? ' w' : ''}`} data-msx-r3-done-rank><small>{msxBeta4Rel() ? `β${s.rankBeta || 1} ランキング` : '🏆 ランキング'}</small><b>{rk.v}</b>{rk.s ? <i>{rk.s}</i> : null}</div> : null}
         </div>
         <div className="bx">🐾 マスモンボックス <b>{box ? box.mons.length : '…'}</b> / {box ? box.cap : '…'}体</div>
       </div>
@@ -364,11 +364,11 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
           <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
           <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
           <div className="ctl">
-            <PlateButton thin className="ap-pm" disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
+            <PlateButton thin className={msxKit() ? 'ap-pm sym' : 'ap-pm'} disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
             <div className="now"><small>いま</small><b>{sn ? AT.valueText(selId, sn) : '—'}</b></div>
             <div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max)); tap(selId, n); }}>
               <i style={{ width: `${sn / sa.max * 100}%` }}/>{sa.max <= 25 ? Array.from({ length: sa.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / sa.max * 100}%` }}/>) : null}</div>
-            <PlateButton tone="orange" className="ap-pm" disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
+            <PlateButton tone="orange" className={msxKit() ? 'ap-pm sym plus' : 'ap-pm'} disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
           </div>
           <div className="cost"><span>1目盛り <b>{sa.pt}pt</b>{sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''}</span><span>{sdim ? `${maxKinds}種類まで` : <>使った <b>{sn ? sa.cost[sn - 1] : 0}pt</b></>}</span></div>
         </div> : null}

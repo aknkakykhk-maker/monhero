@@ -22,7 +22,8 @@
 (function (root) {
   'use strict';
 
-  const VERSION = 9;   // 計算を変えたら上げる(ランキングの行に残る)。9 = 覚醒・超覚醒(2026-11-13)/8 = 修行の作り直し(技のランク1〜5・仕上がりで率・技ごとの外した回数・超修行。2026-11-13)/7 = 間合い適性を育成中に上げる(修行のくじ・間合いの自慢の大会・出来事。2026-11-13)/6 = 助手1人分のストーリー(固有イベント・相手えらび・エンディングとお祝い・2026-11-13)/2 = アシスト能力を第2版の表(段1〜5・数字)で効かせる(2026-11-12)/3 = 第2版のトレーニングに効く11種を足す/4 = いるだけ型(体力・ようす・編成の7つ)を足す/5 = いるだけ型(大会・出来事の8つ)を足す(2026-11-12)
+  const VERSION = 11; // β4 から編成の上積みを調整。10 は 2026-12-21 に約95分だけ出た β4(取り下げ)。再開した β4 は 11(10 の育成・送信待ちは順位に混ぜない・社長 2026-12-22)。計算を変えたら上げる(ランキングの行に残る)。
+  const LEGACY_VERSION = 9; // β1〜3 は従来の計算。9 = 覚醒・超覚醒(2026-11-13)/8 = 修行の作り直し(技のランク1〜5・仕上がりで率・技ごとの外した回数・超修行。2026-11-13)/7 = 間合い適性を育成中に上げる(修行のくじ・間合いの自慢の大会・出来事。2026-11-13)/6 = 助手1人分のストーリー(固有イベント・相手えらび・エンディングとお祝い・2026-11-13)/2 = アシスト能力を第2版の表(段1〜5・数字)で効かせる(2026-11-12)/3 = 第2版のトレーニングに効く11種を足す/4 = いるだけ型(体力・ようす・編成の7つ)を足す/5 = いるだけ型(大会・出来事の8つ)を足す(2026-11-12)
   const KEYS = ['life', 'pow', 'wise', 'hit', 'eva', 'tough'];
   const STAT_NAMES = Object.freeze({ life: 'ライフ', pow: 'ちから', wise: 'かしこさ', hit: '命中', eva: '回避', tough: '丈夫さ' });
   const STAT_MAX = 999;
@@ -243,14 +244,9 @@
   const LIN_APT_STAT = Object.freeze(['pow', 'hit', 'eva', 'wise']); // 距離適性を上げられないときに代わりに中アップする能力(零・近・中・遠)
   const LOTTERY = Object.freeze([{ key: 'self', p: 0.4 }, { key: 'rest', p: 0.25 }, { key: 'talk', p: 0.15 }, { key: 'tip', p: 0.1 }, { key: 'pal', p: 0.1 }]);
   const START_STAT_DIV = 25; // はじめの能力 = 1位の値 ÷ 25
-  // アシモン(編成の子)の効き方「相性(厳しめ)+ 合ったときの効き ×0.75」(r1126-109 追記4・6・7・8・10。β3 へ向けたバランス調整の試し・2026-11-29 クラフト)
-  //   編成の子の能力が次の子へ効く ①上限アップ ②トレーニングの能力の補正 ③はじめに受け継ぐ能力 の3か所で、
-  //   999 までは今のまま。999 を超えた分は「育てる子の得意な3能力(種の素質の上位3つ)」のときだけ ×0.85 で効く(ほかの能力は 999 で数える)。
-  //   6体すべてが得意と合う編成だけ1代の掛け算が 6×20%×0.85≈1.02 で伸び続け、回すだけはゆるやかに伸びる。天井・薄れは付けない(追記6・8)。
-  //   子の能力・表示・記録はそのまま(数え方だけ)。保存は増やさない。
-  //   ★既定は切: newRun に assistFit: true を渡したときだけ入り、そのときだけ育成に afit を持たせる。
-  //     渡さなければ育成の中身は今と1点も違わない(tools/success/monsuc-fit-check.js が前の芯と同じ種で突き合わせる)。
-  //     いまはデバッグの入口(デバッグ設定)からだけ入る。afit を持つ育成はランキングへ送らない(56-monsuc-rank.jsx)
+  // アシモンの相性。β3 は 999 を超える分を育てる種の得意3能力だけ 75% で数える(r1204-030)。
+  // β4 はその後、250 を超える分だけ半分にする(r1220-008)。元の子の能力・段・アシストは共通。
+  const FIT4_AT = 250;
   const FIT_AT = 999;
   // 体力のアシスト β3 の試し(2026-12-04 社長「効果を弱めた全てある状態で8とか12にするのは？」→ ②実際の育成の平均で −8 の版):
   //   回復を6体そろえると休まずに回り続けた(1回 −0.4・休み 0.1回)ので、💧トレ後回復・🩹体力消費ダウンの効き目そのものを ×0.28 にする
@@ -281,6 +277,34 @@
     //   2026-12-05 弟子入りを足したので、経験 +1 は「その種類の3回目から」にした(from = それまでに済んだ回数がこれを超えたら)
     atsu: Object.freeze({ train: Object.freeze({ tough: 0.08, wise: 0.08, pow: -0.08, eva: -0.08 }), xp: 1, from: 1 }),
   });
+  // ---- 助手の独自の仕組み(ソラシド・きゅうこ・えるびん。2026-12-22 サクセス部・社長が決めた形と数・資料 docs/progress/monsuc-new-aids-2026-12-22) ----
+  //   ソラシド「みんなの予定表」: every ターンごとに max 体まで、来てほしい日(次のターンから every − 1 ターン先まで)とトレーニングを書くと、その日そこへ必ず来る。その日の伸び +gain(20%・社長 2026-12-22)
+  //   きゅうこ「先読み」: 各期に1回、いまを入れて ahead ターンの集まりが見える。そのうち1日を「勝負」に決めると、その日のそのトレーニングの伸び ×gain・主の能力 +add
+  //   えるびん「恩返し」: every ターンごとに仲間1体が困りごと。助けると体力 −hp・その子の親密度 +bond・その子の得意な能力 +gift・次のトレーニングに必ず来る。
+  //     失敗しそこねたとき、助けた子が来て成功に変える(1体につき1回)。6体みんなを助けると1回だけ、次のトレーニングに仲のいい big 体がそろう
+  //   1〜3話の選び方で少し変わる効き方(今の3人の AX3 と同じ考え。数は試算で合わせた・docs/progress/monsuc-new-aids-2026-12-22 §5):
+  //     ソラシド 1a 呼んだ日の伸び +20% → +28% / 1b 会えなかった予定は1ターンだけ後ろへずれる / 2a 呼んだ日の体力の減り −5 / 2b 呼んだ日の大成功 +10% / 3a 呼んだ日にたまたま来た子の親密度 +5 / 3b 呼んだ日は失敗・サボりなし
+  //     きゅうこ 1a 勝負 ×1.5 / 1b 勝負の日はストレスが増えない / 2a 先読みを使うとストレス −10 / 2b 勝負の足し算 +25 / 3a 勝負のあと、いっしょにいた子の親密度 +10 / 3b 勝負の日は失敗・サボりなし
+  //     えるびん 1a お礼の能力 +12 / 1b 助ける体力 −7 / 2a 助けると甘えと恐れが +1 ずつ / 2b 助けるとストレス −5 / 3a そろった日に来た子の親密度 +5 / 3b 助けた子の親密度 +15
+  //   ★既定は切: newRun に aidSkill2: true を渡したときだけ、この3人の育成に a2 を持たせる。切の育成・ほかの助手には項目そのものが無い
+  //   a2 = { n: 使った回数, c: 1〜3話の選び方, ソラシド: w: [{ t, k, m }]・st: 予定を書いたターン / きゅうこ: p: 使った期・l: { t, b, k } / えるびん: h: 今の回で助けた子・f: 恩のある子・g: 次についてくる子・b: そろう回・d: そろった回数・u: 助けたターン }
+  const AID2 = Object.freeze({
+    sorashido: Object.freeze({ every: 5, max: 2, gain: 0.2, gain1a: 0.28, great2b: 0.10, hp2a: 5, bond3a: 5 }),
+    kyuko: Object.freeze({ ahead: 3, gain: 1.4, add: 15, gain1a: 1.5, stress2a: -10, add2b: 25, bond3a: 10 }),
+    erubin: Object.freeze({ every: 4, hp: 10, hpMin: 15, bond: 10, gift: 8, big: 3, gift1a: 12, hp1b: 7, loyal2a: 1, stress2b: -5, allBond3a: 5, bond3b: 15, kinds: Object.freeze(['hungry', 'sleepy', 'lost', 'lonely', 'scared', 'stuck']) }),
+  });
+  const a2Of = (s) => (s && s.a2 && typeof s.a2 === 'object' && AID2[s.aid] ? s.a2 : null);
+  const a2Pick = (s, ep) => { const a = a2Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; };
+  // β4 で始めた育成だけの強さ(社長 2026-12-22「見た目も強さも」・測った数 docs/progress/monsuc-new-aids-2026-12-22/OLD-AIDS.md)。β1〜3 の育成は上の AX3・ARRANGE のまま1点も変えない
+  const AX3_B4 = Object.freeze({
+    mua: Object.freeze({ ...AX3.mua, need: 4, need3a: 3, gain: 1.6, gain1a: 1.7 }),
+    kiki: Object.freeze({ ...AX3.kiki, hpAdd: 40, hpAdd1b: 35 }),
+    atsu: AX3.atsu,
+  });
+  const ARRANGE_B4 = Object.freeze({ max: 4, shares: Object.freeze([1, 0.5, 0.3]) });
+  const ax3For = (aid, b4) => (b4 === true ? AX3_B4 : AX3)[aid] || null; // 画面用も同じ口。育成があるときは b4 = 育成の rankBeta が 4
+  const arrFor = (b4) => (b4 === true ? ARRANGE_B4 : ARRANGE);
+  const isB4 = (s) => !!s && s.rankBeta === 4;
   const ax3Of = (s) => (s && s.ax3 && typeof s.ax3 === 'object' && AX3[s.aid] && s.aid !== 'atsu' ? s.ax3 : null);
   const atsuT = (s) => (s && s.aid === 'atsu' && s.ar3 === 1 ? AX3.atsu : null); // あつの特色(ar3 の育成だけ。切・ar3 の無い育成は null)
   // 1回のトレーニングの組み合わせ(主 → [ほか1, ほか2])。β3 の印はあつだけ ar3、ほかは ax3
@@ -302,10 +326,14 @@
   const dscTech = (s, key) => { const d = dscOf(s); if (!d) return 0; return (dscTechKey(s, d.i) === key ? d.tk : 0) + (d.d2 && dscTechKey(s, d.d2.i) === key ? d.d2.tk : 0); };
   const dscMate = (s, i) => { const d = dscOf(s); if (!d || i === d.i) return 0; const t = dscTech(s, 'tough'); return t ? t * DSC_TECH.tough.mate : 0; };
   const ax3Pick = (s, ep) => { const a = ax3Of(s); return a && typeof a.c === 'string' ? a.c.charAt(ep - 1) : ''; }; // その話で選んだ 'a' / 'b'(見ていない・切 → '')
-  const FIT_MUL = 0.75; // 得意と合ったときの 999 超えの効き(r1126-109 追記10 で 0.85 → r1204-030 追記1 社長が 0.75 に。β3 の育成 afit の中だけで効く)
-  // fit … null(切)か { apt: 育てる子の得意な3能力 }
+  const FIT_MUL = 0.75;
+  // fit は相性なしなら null。編成の予測と実際の開始・練習・上限・修行で同じ値を渡す。
   const fitOf = (f) => (f && typeof f === 'object' && Array.isArray(f.apt) ? f : null);
-  const fitEff = (v, k, fit) => (fit === null || !(v > FIT_AT) ? v : FIT_AT + (fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0));
+  const fitEff = (v, k, fit) => {
+    if (!fit) return v;
+    const x = v > FIT_AT ? FIT_AT + (fit.apt.includes(k) ? (v - FIT_AT) * FIT_MUL : 0) : v;
+    return fit.rankBeta === 4 && x > FIT4_AT ? FIT4_AT + (x - FIT4_AT) / 2 : x;
+  };
 
   // ---- アシスト能力(ASSIST §1・§3) ----
   // 第1版(9種類・3段)+ 試合型5つ。create に第2版の表(deps.assist = MONHERO_SUCCESS_ASSIST)が渡されたら、
@@ -1026,8 +1054,10 @@
       // 空いた枠はベースモン。育てる子と同じ種は避ける(育てる子自身が編成にいるように見え、自分との出来事が起きていた・2026-11-14)。途中の育成は team が6体そろっているので変わらない
       const fill = speciesList.filter(x => x !== species); let fi = 0;
       while (raw.length < TEAM_SIZE) { raw.push({ kind: 'base', species: fill.length ? fill[fi % fill.length] : species }); fi += 1; }
-      const afit = src.assistFit === true; // アシモンの効き方「相性(厳しめ)」(既定は切。入のときだけ育成に afit を残す)
-      const fit = afit ? { apt: aptTop3(species) } : null;
+      // 計算とランキングは育成を始めた版に固定する。既存の相性の試しは β4 にしない。
+      const rankBeta = src.rankBeta4 === true ? 4 : src.rankBeta3 === true ? 3 : 2;
+      const afit = rankBeta === 4 || src.assistFit === true;
+      const fit = afit ? { apt: aptTop3(species), rankBeta } : null;
       const team = raw.map(m => memberOf(m, fit));
       const typeIdx = Number.isInteger(src.type) ? clamp(src.type, 0, 5) : speciesType(species); // 種族の決まった型(くじはやめた・2026-11-14)
       // 合体で生まれたモンスターから始めるときは、合体で受け継いだ上乗せ込みの能力(保存枠の st)から始める(2026-11-14 社長・台帳 #6108)。無い・壊れているときは種族のはじめの値
@@ -1047,9 +1077,8 @@
       const hn = stayLv(team, 'hitonatsu');
       const stayT = (id) => stayNumT(team, id);
       const sk = stayT('shoki'); if (sk) KEYS.forEach(k => { stats[k] = clamp(stats[k] + sk, 0, cap[k]); }); // 🌅初期ステータスアップ
-      // rankBeta … ランキングの枠(1=β1・2=β2・3=β3)。β3 の公開(RELEASE_FLAGS.monsucBeta3・r1204-044)のあとに β3 の中身で始めた育成だけ、画面が rankBeta3: true を渡して 3 になる
       return {
-        v: VERSION, rankBeta: src.rankBeta3 === true ? 3 : 2, id, species, aid, type: typeIdx, turn: 1, stats, cap, hpMax, hp: hpMax, stress: 0, carry, bag, good, issaForce, issaSure: false, itemTurn: 0,
+        v: rankBeta === 4 ? VERSION : LEGACY_VERSION, rankBeta, id, species, aid, type: typeIdx, turn: 1, stats, cap, hpMax, hp: hpMax, stress: 0, carry, bag, good, issaForce, issaSure: false, itemTurn: 0,
         ama: LOYAL.start[0], fear: LOYAL.start[1], pol: polOfBond(LOYAL.start[0], LOYAL.start[1]), pp: 0, pop: 0, pts: 0, ptsLost: 0, lv: 1, xp: 0,
         team, bond: team.map(m => m.bond0), story: team.map(() => 0), aidBond: clamp(aidLv * BOND.aidPerLv + (hn ? aOf('hitonatsu', 'start', hn) : 0), 0, BOND.aidStartMax), // 途中の育成は restore が保存の aidBond で上書きするので変わらない
         ...(src.techPick && typeof src.techPick === 'object' ? { techPick: techPickNorm(src.techPick, species) } : {}),
@@ -1057,6 +1086,7 @@
         ...(src.muaHalf === true ? { mh05: 1, amaHalf: 0 } : {}), // みゅあの褒め「甘えと恐れが0.5ずつ」β3 の試し(r1204-003・既定は切。入のときだけ印と端数を持つ。切の育成には項目そのものが無い)
         ...(src.hpAssist3 === true ? { hp3: 1 } : {}), // 体力のアシスト β3 の試し(既定は切。入のときだけ印を持つ)
         ...(src.aidSkill3 === true && AX3[aid] && aid !== 'atsu' ? { ax3: { e: 0, n: 0, c: '' } } : {}), // 助手の独自の仕組み β3 の試し(既定は切。みゅあ・ききの育成で入のときだけ持つ)
+        ...(src.aidSkill2 === true && AID2[aid] ? { a2: { n: 0, c: '' } } : {}), // ソラシド・きゅうこ・えるびんの独自の仕組み(既定は切。入のときだけ持つ)
         ...(src.uketsugu3 === true ? { uk3: 1 } : {}), // 「受け継ぐもの」β3 の試し(r1119-005・既定は切。入のときだけ印を持つ。切の育成には項目そのものが無い)
         ...(src.wish === true ? { wish: { cur: null, log: [] } } : {}), // 助手からのお願い(始めるときの印が入のときだけ。切・古い育成には項目そのものが無い)
         ...(src.atsuArrange3 === true && aid === 'atsu' ? { ar3: 1, arrN: 0, ds: { i: dscPick(team, species, src.disciple), lv: 0 } } : {}), // あつ流アレンジ・弟子(β3 の印の中・既定は切。あつの育成だけ)
@@ -1087,6 +1117,23 @@
       if (m.top[0]) out[m.top[0]] = r2(come * fav);
       return out;
     };
+    // ソラシド・えるびんの独自の仕組みで動く集まり(a2 の無い育成は cards をそのまま返す)。乱数は引かない
+    const a2Gather = (s, cards) => {
+      const a = a2Of(s); if (!a) return cards;
+      const put = (c, i) => { if (!c.members.includes(i)) { c.members.push(i); c.members.sort((p, q) => p - q); } };
+      if (s.aid === 'sorashido') a2Today(s).forEach(w => w.m.forEach(i => { Object.values(cards).forEach(c => { c.members = c.members.filter(x => x !== i); }); put(cards[cardKey('train', w.k)], i); }));
+      if (s.aid === 'erubin') a2Guests(s).forEach(i => Object.values(cards).forEach(c => put(c, i))); // どのトレーニングを選んでもついてくる
+      return cards;
+    };
+    // その日に来る予定(ソラシド)。1話 b「1か所だけ空けておく」: 大会・休みなどで会えなかった予定は、1ターンだけ後ろへずれる(late)
+    const a2Today = (s) => { const a = a2Of(s); return a && s.aid === 'sorashido' && Array.isArray(a.w) ? a.w.filter(w => w.t === s.turn) : []; };
+    // 次のトレーニングについてくる仲間(えるびん)
+    const a2Guests = (s) => {
+      const a = a2Of(s); if (!a || s.aid !== 'erubin') return [];
+      const out = Number.isInteger(a.g) ? [a.g] : [];
+      if (a.b === 1) s.team.map((_, i) => i).sort((x, y) => s.bond[y] - s.bond[x] || x - y).slice(0, AID2.erubin.big).forEach(i => { if (!out.includes(i)) out.push(i); });
+      return out;
+    };
     const gatherOf = (s) => {
       const rng = rngOf(s.id, s.turn, 'gather');
       const cards = {}; for (const k of KEYS) cards[cardKey('train', k)] = { kind: 'train', stat: k, members: [], aid: false };
@@ -1111,7 +1158,7 @@
         }
       }
       if (rng() < GATHER.aidRate + stayNum(s, 'aidcome') / 100) { const all = Object.keys(cards); cards[all[Math.floor(rng() * all.length)]].aid = true; } // 🙋助手の出現率アップ
-      return cards;
+      return a2Gather(s, cards);
     };
     // その札の「足し算」と「タッグ」(ASSIST §4)
     const cardMult = (s, card) => {
@@ -1269,9 +1316,7 @@
     const learnable = (s, course) => techsOf(s.species).filter(t => canLearn(s, t)).map(t => ({ id: t.id, name: t.name, role: t.role, power: t.power, rank: techRank(t), miss: techMissOf(s, t.id), rate: r2(techRate(s, t, { course })), superRate: r2(techRate(s, t, { course, super: true })) }));
     const learnTech = (s, id, from) => { s.techs.push(id); s.mastery[id] = 0; if (from && !techById(s.species, id) && techById(from, id)) s.techFrom = { ...(s.techFrom && typeof s.techFrom === 'object' ? s.techFrom : {}), [id]: from }; };
     // 修行で上がる決まった数値(①行き先の基礎 + ②編成の得意。③の倍率はかける前)。画面の見通しにも使う
-    // β3 の育成(afit)では、修行の「編成の得意」の分も アシモンの効き方「相性(厳しめ)×0.75」と同じ数え方にする(r1204-003 案1・社長が選択)。
-    //   切の育成(afit が無い)は fit = null で、今と1点も違わない
-    const shugyoFitOf = (s) => (s && s.afit === 1 ? { apt: aptTop3(s.species) } : null);
+    const shugyoFitOf = (s) => (s && s.afit === 1 ? { apt: aptTop3(s.species), rankBeta: s.rankBeta } : null);
     const shugyoGainOf = (s, course) => {
       const F = SHUGYO.fixed; const o = Object.fromEntries(KEYS.map(k => [k, 0])); const fit = shugyoFitOf(s);
       ((SHUGYO.courses[course] || SHUGYO.courses.fire).stages || []).forEach(pair => pair.forEach(k => { o[k] += F.base; }));
@@ -1500,8 +1545,87 @@
       return null;
     };
 
+    // ---- ソラシド・きゅうこ・えるびんの独自の仕組み(AID2・既定は切。a2 を持つ育成だけ) ----
+    // そのトレーニングにかかる分(a2 の無い育成は全部 1・0)
+    const A2_NONE = Object.freeze({ mul: 1, add: 0, great: 0, hp: 0, sure: false, calm: false, kind: null });
+    const a2Mul = (s, stat) => {
+      const a = a2Of(s); if (!a) return A2_NONE;
+      const T = AID2[s.aid];
+      if (s.aid === 'sorashido' && a2Today(s).some(w => w.k === stat)) return { ...A2_NONE, kind: 'day', mul: 1 + (a2Pick(s, 1) === 'a' ? T.gain1a : T.gain), great: a2Pick(s, 2) === 'b' ? T.great2b : 0, hp: a2Pick(s, 2) === 'a' ? T.hp2a : 0, sure: a2Pick(s, 3) === 'b' };
+      if (s.aid === 'kyuko' && a2BetOn(s, stat)) return { ...A2_NONE, kind: 'bet', mul: a2Pick(s, 1) === 'a' ? T.gain1a : T.gain, add: a2Pick(s, 2) === 'b' ? T.add2b : T.add, sure: a2Pick(s, 3) === 'b', calm: a2Pick(s, 1) === 'b' };
+      return A2_NONE;
+    };
+    const a2BetOn = (s, stat) => { const a = a2Of(s); return !!(a && s.aid === 'kyuko' && a.l && a.l.b === s.turn && a.l.k === stat); };
+    const a2Free = (s) => !s.over && !s.battle && !s.acted;
+    // えるびん: 駆けつける子(恩のある子の、いちばん前)。いなければ null
+    const a2Rescue = (s) => { const a = a2Of(s); if (!a || s.aid !== 'erubin' || !Array.isArray(a.f) || !a.f.length) return null; return a.f.shift(); };
+    const a2AfterTrain = (s, stat, res, card, out) => {
+      const a = a2Of(s); if (!a) return;
+      if (s.aid === 'sorashido' && a2Today(s).some(w => w.k === stat)) { a.n = Math.min(99, num(a.n) + 1); out.a2 = { kind: 'day' }; if (a2Pick(s, 3) === 'a') { const asked = [].concat(...a2Today(s).map(w => w.m)); card.members.filter(i => !asked.includes(i)).forEach(i => { s.bond[i] = clamp(s.bond[i] + AID2.sorashido.bond3a, 0, BOND.max); }); } a.w = a.w.filter(w => w.t !== s.turn); }
+      if (s.aid === 'kyuko' && a2BetOn(s, stat)) { a.n = Math.min(99, num(a.n) + 1); a.l.b = null; a.l.done = 1; out.a2 = { kind: 'bet', ok: res === 'ok' || res === 'great' }; if (a2Pick(s, 3) === 'a') card.members.forEach(i => { s.bond[i] = clamp(s.bond[i] + AID2.kyuko.bond3a, 0, BOND.max); }); }
+      if (s.aid === 'erubin' && (Number.isInteger(a.g) || a.b === 1)) { const who = a2Guests(s); out.a2 = { kind: a.b === 1 ? 'all' : 'follow', who }; if (a.b === 1 && a2Pick(s, 3) === 'a') who.forEach(i => { s.bond[i] = clamp(s.bond[i] + AID2.erubin.allBond3a, 0, BOND.max); }); a.b = 0; a.g = null; }
+    };
+    // ソラシド: いま予定を書けるか。{ ok, days: [書けるターン], max, next: 次に書けるターン, list: 残っている予定 }
+    const a2Plan = (s) => {
+      const a = a2Of(s); if (!a || s.aid !== 'sorashido') return null; const T = AID2.sorashido;
+      const next = Number.isInteger(a.st) ? a.st + T.every : 1; const days = [];
+      for (let t = s.turn + 1; t < s.turn + T.every && t <= TOTAL_TURNS; t++) days.push(t);
+      return { ok: a2Free(s) && s.turn >= next && days.length > 0, days, max: T.max, next, list: (Array.isArray(a.w) ? a.w : []).filter(w => w.t >= s.turn).map(w => ({ t: w.t, k: w.k, m: w.m.slice() })) };
+    };
+    // 予定を書く。list = [{ t, k, m: [編成の番号] }]。合わせて max 体まで・同じ子は1回だけ・1日に1つのトレーニング
+    const a2Write = (s0, list) => {
+      const p = a2Plan(s0); if (!p || !p.ok) return { state: s0, out: { ok: false, why: 'no-plan' } };
+      const rows = (Array.isArray(list) ? list : []).map(w => ({ t: w && w.t, k: w && w.k, m: w && Array.isArray(w.m) ? w.m.slice() : [] })).filter(w => w.m.length);
+      const all = [].concat(...rows.map(w => w.m));
+      const bad = !rows.length || all.length > p.max || new Set(all).size !== all.length || new Set(rows.map(w => w.t)).size !== rows.length
+        || rows.some(w => !p.days.includes(w.t) || !KEYS.includes(w.k)) || all.some(i => !Number.isInteger(i) || i < 0 || i >= s0.team.length);
+      if (bad) return { state: s0, out: { ok: false, why: 'bad-plan' } };
+      const s = clone(s0); s.a2.w = rows.sort((x, y) => x.t - y.t); s.a2.st = s.turn;
+      return { state: s, out: { ok: true, list: clone(s.a2.w) } };
+    };
+    // きゅうこ: 先読みが使えるか・見えている集まり。見えるのは使ったターンから ahead ターン
+    const a2See = (s) => {
+      const a = a2Of(s); if (!a || s.aid !== 'kyuko') return null; const T = AID2.kyuko; const p = periodOf(s.turn);
+      const on = !!(a.l && s.turn < a.l.t + T.ahead); const boards = [];
+      if (on) for (let t = s.turn; t < a.l.t + T.ahead && t <= TOTAL_TURNS; t++) { const c = gatherOf({ ...s, turn: t }); boards.push({ t, cards: Object.fromEntries(KEYS.map(k => [k, c[cardKey('train', k)].members.slice()])) }); }
+      return { ok: a2Free(s) && a.p !== p.key && p.left >= T.ahead, used: a.p === p.key, on, boards, bet: on && Number.isInteger(a.l.b) ? { t: a.l.b, k: a.l.k } : null };
+    };
+    const a2Look = (s0) => {
+      const v = a2See(s0); if (!v || !v.ok) return { state: s0, out: { ok: false, why: 'no-look' } };
+      const s = clone(s0); s.a2.p = periodOf(s.turn).key; s.a2.l = { t: s.turn, b: null, k: null }; if (a2Pick(s, 2) === 'a') addStress(s, AID2.kyuko.stress2a);
+      return { state: s, out: { ...a2See(s), ok: true } };
+    };
+    // 勝負の日とトレーニングを決める(その日が来るまでは決め直せる)
+    const a2Bet = (s0, t, k) => {
+      const v = a2See(s0); const a = a2Of(s0);
+      if (!v || !v.on || !a2Free(s0) || !v.boards.some(b => b.t === t) || !KEYS.includes(k) || (a.l.done === 1)) return { state: s0, out: { ok: false, why: 'no-bet' } };
+      const s = clone(s0); s.a2.l.b = t; s.a2.l.k = k; return { state: s, out: { ok: true, t, k } };
+    };
+    // えるびん: 困っている仲間(その日だけ)。{ i, kind, ok, hp }。いなければ null。順番は育成ごとに決まった乱数
+    const a2Trouble = (s) => {
+      const a = a2Of(s); if (!a || s.aid !== 'erubin' || !a2Free(s) || s.cond || s.turn % AID2.erubin.every !== 0 || a.u === s.turn) return null; const T = AID2.erubin;
+      const h = Array.isArray(a.h) ? a.h : []; const left = s.team.map((_, i) => i).filter(i => !h.includes(i)); if (!left.length) return null;
+      const rng = rngOf(s.id, s.turn, 'trouble'); const i = left[Math.floor(rng() * left.length)]; const hp = a2Pick(s, 1) === 'b' ? T.hp1b : T.hp;
+      return { i, kind: T.kinds[Math.floor(rng() * T.kinds.length)], hp, ok: s.hp >= Math.max(T.hpMin, hp + 1), helped: h.length };
+    };
+    const a2Help = (s0) => {
+      const q = a2Trouble(s0); if (!q || !q.ok) return { state: s0, out: { ok: false, why: q ? 'hp' : 'no-trouble' } };
+      const s = clone(s0); const a = s.a2; const T = AID2.erubin; const k = s.team[q.i].top[0]; const b0 = s.bond[q.i]; const v0 = s.stats[k];
+      s.hp = clamp(s.hp - q.hp, 0, s.hpMax); s.bond[q.i] = clamp(s.bond[q.i] + (a2Pick(s, 3) === 'b' ? T.bond3b : T.bond), 0, BOND.max);
+      addStat(s, k, a2Pick(s, 1) === 'a' ? T.gift1a : T.gift);
+      if (a2Pick(s, 2) === 'a') addLoyalRaw(s, T.loyal2a, T.loyal2a, 'story'); if (a2Pick(s, 2) === 'b') addStress(s, T.stress2b);
+      a.h = (Array.isArray(a.h) ? a.h : []).concat(q.i); a.f = (Array.isArray(a.f) ? a.f : []).filter(i => i !== q.i).concat(q.i); a.g = q.i; a.u = s.turn; a.n = Math.min(99, num(a.n) + 1);
+      let all = false; if (a.h.length >= s.team.length) { all = num(a.d) === 0; if (all) { a.b = 1; a.d = 1; } a.h = []; }
+      return { state: s, out: { ok: true, i: q.i, kind: q.kind, hp: q.hp, bond: s.bond[q.i] - b0, stat: k, up: s.stats[k] - v0, all } };
+    };
+    // ターンの終わり: 会えなかった予定・過ぎた先読みを片づける
+    const a2End = (s) => {
+      const a = a2Of(s); if (!a) return;
+      if (s.aid === 'sorashido' && Array.isArray(a.w)) { const miss = a.w.filter(w => w.t === s.turn && !w.late); a.w = a.w.filter(w => w.t > s.turn); if (miss.length && a2Pick(s, 1) === 'b') miss.forEach(w => { if (!a.w.some(x => x.t === s.turn + 1) && s.turn < TOTAL_TURNS) a.w.unshift({ ...w, t: s.turn + 1, late: 1 }); }); }
+      if (s.aid === 'kyuko' && a.l && s.turn >= a.l.t + AID2.kyuko.ahead - 1) a.l = null;
+    };
     // ---- 助手の独自の仕組み β3 の試し(AX3・既定は切。ax3 を持つ育成だけ) ----
-    const ax3Need = (s) => (ax3Pick(s, 3) === 'a' ? AX3.mua.need3a : AX3.mua.need); // 3話 a(深呼吸): 声援がエール4で使える
+    const ax3Need = (s) => { const T = ax3For('mua', isB4(s)); return ax3Pick(s, 3) === 'a' ? T.need3a : T.need; }; // 3話 a(深呼吸): 声援が1つ少ないエールで使える
     const ax3HpLine = (s) => (ax3Pick(s, 3) === 'a' && periodOf(s.turn).key === 'pro' ? AX3.kiki.hpNeed3a : AX3.kiki.hpNeed); // 体力の残りの数。3話 a: プロ期は80から
     // きき: トレーニングの疲れ −15%(β3 の前からの特色)。β3 の育成(ax3)では使わない(失敗率 −5ポイントに替えた・社長 2026-12-04)。
     //   β3 より前に始めた ax3 の無いききの育成だけ今までどおり(途中の育成の数を変えない)
@@ -1516,7 +1640,7 @@
     // 得意・苦手と、声援・一撃の倍率(主の能力 main・ほかの能力 sub・体力の減り hp・ストレス stress(0 なら増えない)・失敗率 fail)
     const ax3Mul = (s, stat, on) => {
       const a = ax3Of(s); const r = { main: 1, sub: 1, hp: 1, hpAdd: 0, stress: 1, fail: 1, skill: 1 }; if (!a) return r; // skill … 声援・一撃そのものの倍率(画面の「×1.5」)
-      const T = AX3[s.aid]; const g = 1 + num(T.train[stat]); r.main = g; r.sub = g;
+      const T = ax3For(s.aid, isB4(s)); const g = 1 + num(T.train[stat]); r.main = g; r.sub = g;
       if (s.aid === 'kiki' && num(a.k) === s.turn && stat === 'pow') { r.main *= 1 + T.next2b; r.sub *= 1 + T.next2b; } // 2話 b: 一撃の次のターンのちから
       if (!on) return r;
       if (s.aid === 'mua') { const m = ax3Pick(s, 1) === 'a' && T.gain1aStats.includes(stat) ? T.gain1a : T.gain; r.main *= m; r.sub *= m; r.stress = 0; r.fail = T.failMul; r.skill = m; }
@@ -1534,7 +1658,7 @@
 
     // ---- 行動 ----
     // ---- あつ流アレンジ(上の ARRANGE) ----
-    const arrLeft = (s) => (s && s.ar3 === 1 ? Math.max(0, ARRANGE.max - Math.round(num(s.arrN))) : 0);
+    const arrLeft = (s) => (s && s.ar3 === 1 ? Math.max(0, arrFor(isB4(s)).max - Math.round(num(s.arrN))) : 0);
     const arrPromise = (s) => !!(s && s.ar3 === 1 && s.astory && s.astory.path === 'good' && num(s.astory.ep) >= 3);
     const arrCallOk = (s) => arrPromise(s) && arrLeft(s) === 1; // 約束の1枚 = 残りの最後の1回
     // 渡された入れ替えを確かめる。形が違えば null(ふだんのトレーニング)。a.arr = 能力3つ(並べた順)・a.call = 呼ぶ子の番号(約束の1枚だけ)
@@ -1567,28 +1691,31 @@
       }
       const rng = rngOf(s.id, s.turn, 'act');
       if (kind === 'train') {
-        const stat = KEYS.includes(a.stat) ? a.stat : 'pow';
+        const stat = KEYS.includes(a.stat) ? a.stat : 'pow'; const a2x = a2Mul(s, stat);
         const arr = arrPick(s, a, v.cards[cardKey(kind, stat)]); // あつ流アレンジ(無ければ null)
         const card = arrCard(s, v.cards[cardKey(kind, stat)], arr);
         const axOn = a.ax === true; const axc = axOn ? ax3Can(s) : null; // 助手の独自の仕組み β3(声援・一撃)。切の育成は a.ax を受け付けない
         if (axOn && !(axc && axc.ok)) return { state: s0, out: { ok: false, why: 'no-ax', ax: axc } };
         const axm = ax3Mul(s, stat, axOn);
-        const pS = sabRateOf(s, card); const pF = failRateOf(s, card) * axm.fail; const pG = greatRateOf(s, card);
-        const x = rng(); const res = x < pS ? 'sab' : x < pS + pF ? 'fail' : x < pS + pF + pG ? 'great' : 'ok';
+        const pS = sabRateOf(s, card); const pF = failRateOf(s, card) * axm.fail; const pG = greatRateOf(s, card) + a2x.great;
+        const x = rng(); let res = x < pS ? 'sab' : x < pS + pF ? 'fail' : x < pS + pF + pG ? 'great' : 'ok';
+        if ((res === 'fail' || res === 'sab') && a2x.sure) res = 'ok'; // 3話 b(ソラシド・きゅうこ): その日は失敗・サボりをしない
+        if (res === 'fail') { const i = a2Rescue(s); if (i !== null) { res = 'ok'; out.rescue = { i }; } } // えるびん: 助けた子が駆けつけて、失敗を成功に変える
         s.hirameki = false;
         const R = RESULTS[res];
         const pol = C.policyOf(s.pol);
         const ck = cardKey(kind, stat); const tlv = trainLvOf(s.trainXp[ck]); const tlvE = Math.min(TRAIN_LV.max, tlv + trainLvAdd(s, card)); // 📶トレレベルアップ
-        const mult = BASE.light * (1 + (s.good && s.good.trainGood ? GOOD.trainGood.train : 0)) * TRAIN_LV.mult[tlvE - 1] * pol.gain * ageOf(s) * R.mult * (1 + card.add) * (1 + card.tag) * (card.loyM || loyalMult(loyalOf(s)));
+        const mult = BASE.light * (1 + (s.good && s.good.trainGood ? GOOD.trainGood.train : 0)) * TRAIN_LV.mult[tlvE - 1] * a2x.mul * pol.gain * ageOf(s) * R.mult * (1 + card.add) * (1 + card.tag) * (card.loyM || loyalMult(loyalOf(s)));
         s.trainXp[ck] = num(s.trainXp[ck]) + 1 + dscTech(s, 'eva') * DSC_TECH.eva.xp + (atsuT(s) && num(s.trainXp[ck]) > AX3.atsu.from ? AX3.atsu.xp : 0); out.trainLv = trainLvOf(s.trainXp[ck]); out.lvUp = out.trainLv > tlv;
         dscTrain(s, card, out); // あつの弟子: 一緒にトレーニングしたら Lv +1(伸びはこの回の前の Lv のまま)・ときどき弟子イベント
         const combo = comboOf(s)[stat];
-        const shares = arr ? ARRANGE.shares : [1, BASE.sub[0], BASE.sub[1]];
+        const shares = arr ? arrFor(isB4(s)).shares : [1, BASE.sub[0], BASE.sub[1]];
         const gains = {};
         (arr ? arr.stats : [stat, combo[0], combo[1]]).forEach((k, j) => { const g = mult * shares[j] * (j === 0 ? axm.main : axm.sub) * atsuG(s, stat) * aptMult(s.species, k) * fruitMul(s, k); gains[k] = (gains[k] || 0) + g; });
         dscGain(s, gains, mult); if (arr) { s.arrN = Math.round(num(s.arrN)) + 1; out.arrange = { stats: arr.stats.slice(), call: arr.call }; }
         const before = { ...s.stats };
         Object.entries(gains).forEach(([k, g]) => addStat(s, k, g));
+        if (a2x.add && (res === 'ok' || res === 'great')) addStat(s, stat, a2x.add); // きゅうこの勝負: 主の能力に決まった数を足す
         let it = 0; card.members.forEach(i => { const lv = assistLv(s.team[i], 'itawari'); if (lv) it += aOf('itawari', 'v', lv) / 100 * (s.hp3 === 1 ? HP3_MUL : 1); });
         const hpCost = (axm.hpAdd ? (BASE.hp + axm.hpAdd) : BASE.hp * kikiHpMul(s)) * R.hp * (1 - (s.hp3 === 1 ? it : Math.min(capOf('itawari', 60) / 100, it))) * axm.hp * Math.max(0.4, 1 - dscTech(s, 'life') * DSC_TECH.life.hp); // あつの弟子の技「打たれ強さ」/ きき: トレーニングの疲れ −15%(一撃入魂は 16+50 で、−15% は乗せない)
         if (s.hp3 === 1) s.hp = clamp(Math.round(s.hp - hpCost + (res !== 'sab' ? hp3Kf(s, card) : 0)), 0, s.hpMax); // β3 の試し: 足してから1回だけ丸める
@@ -1598,8 +1725,9 @@
         }
         const ts = capSum('tsuika') ? withSum(s, card, 'tsuika') : withMax(s, card, 'tsuika'); // 足し合わせ・上限は表(r1115-107) // ➕追加トレボーナス(別の乱数で並びを変えない)
         if (ts && res !== 'sab' && res !== 'fail') { const tr = rngOf(s.id, s.turn, 'tsuika'); if (tr() < ts / 100) { const k = KEYS[Math.floor(tr() * KEYS.length)]; const g = 5 + Math.floor(tr() * 95); /* 1回で +5〜99(2026-11-15 社長 r1115-122・起きる率は合計50%まで) */ const b0 = s.stats[k]; addStat(s, k, g); out.tsuika = { stat: k, v: s.stats[k] - b0 }; } }
+        if (a2x.hp) s.hp = clamp(s.hp + a2x.hp, 0, s.hpMax);
         const stUp = BASE.stress * pol.stress + R.stress;
-        addStress(s, stUp * (EV && stUp > 0 ? EV.mod(s, 'stress') : 1) * (stUp > 0 ? (1 - cutOf(s, card, 'kibarashi')) * axm.stress : 1)); // 🎵ごきげん: 増えが半分/🎈気晴らし: 増えを減らす/✨声援: 増えない
+        addStress(s, (a2x.calm && stUp > 0 ? 0 : 1) * stUp * (EV && stUp > 0 ? EV.mod(s, 'stress') : 1) * (stUp > 0 ? (1 - cutOf(s, card, 'kibarashi')) * axm.stress : 1)); // 🎵ごきげん: 増えが半分/🎈気晴らし: 増えを減らす/✨声援: 増えない
         if (axOn) { // 声援・一撃を使った(エールを払う・回数・2話 b の印)
           if (s.aid === 'mua') s.ax3.e = Math.max(0, num(s.ax3.e) - axc.need);
           s.ax3.n = Math.min(99, num(s.ax3.n) + 1);
@@ -1607,6 +1735,7 @@
           out.ax = { kind: axc.kind, mul: r2(axm.skill), first: s.ax3.n === 1 };
         }
         card.members.forEach(i => { const nk = assistLv(s.team[i], 'nakayoshi'); addBond(s, i, BOND.train + (nk ? num(aOf('nakayoshi', 'v', nk)) : 0)); }); if (card.aid) addBond(s, 'aid', BOND.train);
+        a2AfterTrain(s, stat, res, card, out);
         addXp(s, XP.train);
         s.log.train += 1; s.log[res] += 1; s.log.tagTurns[Math.min(3, card.tags.length)] += 1;
         out.result = res; out.card = { kind, stat, add: card.add, tag: card.tag, tags: card.tags, members: card.members.slice(), aid: Boolean(card.aid) };
@@ -1806,11 +1935,12 @@
       const kind = a && a.kind; const stat = KEYS.includes(a && a.stat) ? a.stat : 'pow';
       if (kind !== 'train') return null;
       const v = peek(s); const arr = arrPick(s, a, v.cards[cardKey('train', stat)]); const card = arrCard(s, v.cards[cardKey('train', stat)], arr); const pol = C.policyOf(s.pol);
-      const axc = ax3Can(s); const axOn = a.ax === true && !!(axc && axc.ok); const axm = ax3Mul(s, stat, axOn); // 助手の独自の仕組み β3(切の育成は全部 1)
-      const mult = BASE.light * (1 + (s.good && s.good.trainGood ? GOOD.trainGood.train : 0)) * TRAIN_LV.mult[Math.min(TRAIN_LV.max, card.lv + trainLvAdd(s, card)) - 1] * pol.gain * ageOf(s) * (1 + card.add) * (1 + card.tag) * (card.loyM || loyalMult(loyalOf(s)));
-      const combo = comboOf(s)[stat]; const shares = arr ? ARRANGE.shares : [1, BASE.sub[0], BASE.sub[1]]; const gain = {};
+      const axc = ax3Can(s); const axOn = a.ax === true && !!(axc && axc.ok); const axm = ax3Mul(s, stat, axOn); const a2x = a2Mul(s, stat); // 助手の独自の仕組み(切の育成は全部 1)
+      const mult = BASE.light * (1 + (s.good && s.good.trainGood ? GOOD.trainGood.train : 0)) * TRAIN_LV.mult[Math.min(TRAIN_LV.max, card.lv + trainLvAdd(s, card)) - 1] * a2x.mul * pol.gain * ageOf(s) * (1 + card.add) * (1 + card.tag) * (card.loyM || loyalMult(loyalOf(s)));
+      const combo = comboOf(s)[stat]; const shares = arr ? arrFor(isB4(s)).shares : [1, BASE.sub[0], BASE.sub[1]]; const gain = {};
       (arr ? arr.stats : [stat, combo[0], combo[1]]).forEach((k, j) => { gain[k] = (gain[k] || 0) + mult * shares[j] * (j === 0 ? axm.main : axm.sub) * atsuG(s, stat) * aptMult(s.species, k) * fruitMul(s, k); });
       dscGain(s, gain, mult); Object.keys(gain).forEach(k => { gain[k] = Math.round(gain[k]); }); // あつの弟子の技の分も、実行と同じ式で見込みに入れる(2026-12-22)
+      if (a2x.add) gain[stat] += a2x.add; // きゅうこの勝負の足し算も見込みに入れる
       let it = 0; card.members.forEach(i => { const lv = assistLv(s.team[i], 'itawari'); if (lv) it += aOf('itawari', 'v', lv) / 100 * (s.hp3 === 1 ? HP3_MUL : 1); });
       const hb = (axm.hpAdd ? BASE.hp + axm.hpAdd : BASE.hp * kikiHpMul(s)) * Math.max(0.4, 1 - dscTech(s, 'life') * DSC_TECH.life.hp); // 一撃入魂は 16+50・弟子の技「打たれ強さ」も実行と同じに
       return { gain, hp: s.hp3 === 1 ? Math.round(hb * (1 - it) * axm.hp - hp3Kf(s, card)) : Math.round(hb * (1 - (s.hp3 === 1 ? it : Math.min(capOf('itawari', 60) / 100, it))) * axm.hp), // β3 の試し: トレ後回復を差し引いた数(負なら体力が増える)
@@ -1835,10 +1965,21 @@
     const restore = (raw) => {
       if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.id !== 'string') return null;
       if (!speciesList.includes(raw.species)) return null;
-      const base = newRun({ id: raw.id, species: raw.species, aid: raw.aid, team: Array.isArray(raw.team) ? raw.team : [], type: Number.isInteger(raw.type) ? raw.type : undefined, ...(raw.afit === 1 ? { assistFit: true } : {}), ...(raw.uk3 === 1 ? { uketsugu3: true } : {}), ...(raw.hp3 === 1 ? { hpAssist3: true } : {}), ...(raw.mh05 === 1 ? { muaHalf: true } : {}), ...(raw.ax3 && typeof raw.ax3 === 'object' && !Array.isArray(raw.ax3) ? { aidSkill3: true } : {}), ...(raw.ar3 === 1 ? { atsuArrange3: true } : {}) }); // uk3 も始めたときのまま読み直す(r1119-005) // afit は始めたときのまま読み直す(途中で設定を変えても変わらない)
+      // 編成の補正を作り直す段階で保存の版を渡す。後から版だけ戻すと旧計算の練習補正が混ざる。
+      const rankBeta = [2, 3, 4].includes(raw.rankBeta) ? raw.rankBeta : 1;
+      const base = newRun({
+        id: raw.id, species: raw.species, aid: raw.aid, team: Array.isArray(raw.team) ? raw.team : [],
+        type: Number.isInteger(raw.type) ? raw.type : undefined,
+        rankBeta4: rankBeta === 4, rankBeta3: rankBeta === 3,
+        assistFit: raw.afit === 1, uketsugu3: raw.uk3 === 1, hpAssist3: raw.hp3 === 1, muaHalf: raw.mh05 === 1,
+        aidSkill3: !!raw.ax3 && typeof raw.ax3 === 'object' && !Array.isArray(raw.ax3), atsuArrange3: raw.ar3 === 1,
+        aidSkill2: !!raw.a2 && typeof raw.a2 === 'object' && !Array.isArray(raw.a2),
+      });
       const out = clone(base);
-      // β4(2026-12-21 に一旦取り下げ・r1221-001)で始めた育成は 4 のまま持つ。ランキングへ送らない・今の版の自己ベストを書き換えない判定がこの印を使う
-      out.rankBeta = raw.rankBeta === 4 ? 4 : raw.rankBeta === 3 ? 3 : raw.rankBeta === 2 ? 2 : 1; // 更新前に始めた育成はβ1。β3 の公開(r1204-044)より前に始めた育成は保存のまま(β2 は β2 のまま)
+      out.rankBeta = rankBeta;
+      // β4 は相性の印が欠けても β4 の計算を続ける。版の矛盾を直した記録は再保存後も送信対象にしない。
+      const invalid = rankBeta === 4 ? raw.v !== VERSION || raw.afit !== 1 : raw.v > LEGACY_VERSION;
+      if (invalid || raw.rankInvalid === 1) out.rankInvalid = 1;
       const n = (v, d, lo, hi) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? clamp(Number(v), lo, hi) : d);
       out.turn = Math.round(n(raw.turn, 1, 1, TOTAL_TURNS + 1));
       // 能力の上限アップ: 保存の cap がある育成だけ 999 を超えて読む(無い古い育成は 999 のまま)
@@ -1847,7 +1988,7 @@
       out.hpMax = Math.round(n(raw.hpMax, HP_MAX0, 1, HP_MAX_CAP)); out.hp = Math.round(n(raw.hp, out.hpMax, 0, out.hpMax));
       for (const [k, lo, hi] of [['stress', 0, 100], ['ama', 0, LOYAL.half], ['fear', 0, LOYAL.half], ['pol', -3, 3], ['pp', -9, 9], ['pop', 0, 100], ['pts', 0, 1e9], ['ptsLost', 0, 1e6], ['lv', 1, LV_MAX], ['xp', 0, 1e4],
         ['aidBond', 0, BOND.max], ['tickets', 0, 99], ['pity', 0, 100], ['fame', 0, 1e7], ['fameTotal', 0, 1e7], ['beatEarned', 0, 1e7], ['issaMet', 0, ISSA.maxMeet], ['issaWon', 0, ISSA.maxMeet], ['debutLoss', 0, DEBUT_LOSS_MAX], ['crowns', 0, 9], ['rematchUsed', 0, REMATCH.max], ['idle', 0, 99], ['itemTurn', 0, TOTAL_TURNS + 1]]) out[k] = Math.round(n(raw[k], out[k], lo, hi));
-      if (out.ar3 === 1) out.arrN = Math.round(n(raw.arrN, 0, 0, ARRANGE.max)); // あつ流アレンジの使った回数(無い・壊れていれば0)
+      if (out.ar3 === 1) out.arrN = Math.round(n(raw.arrN, 0, 0, arrFor(rankBeta === 4).max)); // あつ流アレンジの使った回数(無い・壊れていれば0)
       if (out.ar3 === 1) { const d = raw.ds && typeof raw.ds === 'object' && !Array.isArray(raw.ds) ? raw.ds : null; // 弟子(無い・壊れていれば、おすすめの子・Lv 0。弟子入りより前に始めた育成もここで付く)
         out.ds = { i: d && Number.isInteger(d.i) && d.i >= 0 && d.i < out.team.length ? d.i : out.ds.i, lv: Math.round(n(d && d.lv, 0, 0, DISCIPLE.max)),
           tk: Math.round(n(d && d.tk, 0, 0, DISCIPLE.tkMax)), m: Math.round(n(d && d.m, 0, 0, 10)), ev: Math.round(n(d && d.ev, 0, 0, 999)) };
@@ -1899,6 +2040,14 @@
       out.omen = raw.omen && typeof raw.omen === 'object' && (raw.omen.k === 1 || raw.omen.k === 2) && raw.omen.k === out.awake + 1 ? { k: raw.omen.k, turn: Math.round(n(raw.omen.turn, out.turn, 1, TOTAL_TURNS)) } : null;
       out.aptLog = Object.fromEntries(Object.keys(DIST_UP.src).filter(k => k !== 'lin' || (raw.aptLog && raw.aptLog.lin != null)).map( /* lin は血統のお話で初めて上がったときに足す(無い記録は持たない・ミハリ #9365) */k => [k, Math.round(n(raw.aptLog && raw.aptLog[k], 0, 0, DIST_UP.src[k]))]));
       if (out.ax3) { const x = raw.ax3; const c = typeof x.c === 'string' ? x.c.slice(0, 3).replace(/[^ab_]/g, '_') : ''; out.ax3 = { e: Math.round(n(x.e, 0, 0, 999)), n: Math.round(n(x.n, 0, 0, 99)), c, ...(Number.isInteger(x.h) && x.h >= 0 && x.h <= 61 ? { h: x.h } : {}), ...(Number.isInteger(x.k) && x.k >= 0 && x.k <= 61 ? { k: x.k } : {}) }; } // 助手の独自の仕組み β3(無い・壊れた数 → 0)
+      if (out.a2) { // ソラシド・きゅうこ・えるびんの独自の仕組み(無い・壊れた所は、まだ使っていない形に直す)
+        const x = raw.a2; const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi; const T9 = TOTAL_TURNS + 1; const mem = (v) => (Array.isArray(v) ? v.filter((i, j, z) => int(i, 0, out.team.length - 1) && z.indexOf(i) === j) : []);
+        const o = { n: Math.round(n(x.n, 0, 0, 99)), c: typeof x.c === 'string' ? x.c.slice(0, 3).replace(/[^ab_]/g, '_') : '' };
+        if (out.aid === 'sorashido') { if (int(x.st, 1, T9)) o.st = x.st; const seen = []; o.w = (Array.isArray(x.w) ? x.w : []).filter(w => w && typeof w === 'object' && int(w.t, 1, T9) && KEYS.includes(w.k)).slice(0, 4).map(w => ({ t: w.t, k: w.k, m: mem(w.m).filter(i => !seen.includes(i) && seen.length < AID2.sorashido.max && seen.push(i)), ...(w.late === 1 ? { late: 1 } : {}) })).filter(w => w.m.length); }
+        if (out.aid === 'kyuko') { if (PERIODS.some(p => p.key === x.p)) o.p = x.p; const l = x.l && typeof x.l === 'object' ? x.l : null; o.l = l && int(l.t, 1, T9) ? { t: l.t, b: int(l.b, l.t, l.t + AID2.kyuko.ahead - 1) && KEYS.includes(l.k) ? l.b : null, k: KEYS.includes(l.k) ? l.k : null, ...(l.done === 1 ? { done: 1 } : {}) } : null; }
+        if (out.aid === 'erubin') { o.h = mem(x.h); o.f = mem(x.f); o.g = int(x.g, 0, out.team.length - 1) ? x.g : null; o.b = x.b === 1 ? 1 : 0; o.d = Math.round(n(x.d, 0, 0, 9)); if (int(x.u, 1, T9)) o.u = x.u; }
+        out.a2 = o;
+      }
       out.astory = raw.astory && typeof raw.astory === 'object' ? { ep: Math.round(n(raw.astory.ep, 0, 0, 4)), path: ['good', 'bitter'].includes(raw.astory.path) ? raw.astory.path : null, done: raw.astory.done === true, ...(Number.isInteger(raw.astory.at) && raw.astory.at >= 0 && raw.astory.at <= 60 ? { at: raw.astory.at } : {}) } : out.astory;
       out.hints = Array.isArray(raw.hints) ? raw.hints.filter(h => h && typeof h === 'object' && typeof h.name === 'string').slice(0, 8).map(h => ({ aid: String(h.aid || ''), type: h.type === 'tech' ? 'tech' : 'assist', name: h.name.slice(0, 24) })) : [];
       out.battle = raw.battle && typeof raw.battle === 'object' && ['debut', 'junior', 'middle', 'pro', 'summit', 'cup'].includes(raw.battle.kind) ? clone(raw.battle) : null;
@@ -1944,6 +2093,7 @@
       }
       else if (ep === 4) { const r = storyEnd(s, s.astory.path || 'bitter'); s = r.state; out.end = s.storyEnd; }
       else if (ep === 'special') { s = markSpecial(s).state; s.astory.done = true; }
+      if (a2Of(s) && (ep === 1 || ep === 2 || ep === 3)) { const c0 = String(s.a2.c || '').padEnd(3, '_'); s.a2.c = (c0.slice(0, ep - 1) + c + c0.slice(ep)).replace(/_+$/, ''); out.a2 = { c: s.a2.c }; } // ソラシド・きゅうこ・えるびん: 選び方を覚える
       if (ax3Of(s) && (ep === 1 || ep === 2 || ep === 3)) { // 助手の独自の仕組み β3: 選び方を覚える(効き方が変わる)
         const c0 = String(s.ax3.c || '').padEnd(3, '_'); s.ax3.c = (c0.slice(0, ep - 1) + c + c0.slice(ep)).replace(/_+$/, '');
         if (s.aid === 'mua' && ep === 2 && c === 'b') { s.ax3.e = Math.min(999, num(s.ax3.e) + AX3.mua.now2b); s.ax3.h = s.turn + AX3.mua.stop2b - 1; } // その場でエール+5・このターンと次のターンはたまらない
@@ -2069,6 +2219,7 @@
       if (s.over || s.battle) return { state: s, out: { ok: false } };
       if (!s.acted) return { state: s, out: { ok: false, why: 'not-acted' } };
       if (s.dsEv) { for (let i = 0; i < 3 && s.dsEv && dscOf(s); i++) if (!dscApply(s, dscAutoPick(s))) break; s.dsEv = null; } // あつの弟子のイベントを選ばずに進めた: おまかせ
+      a2End(s); // ソラシド・きゅうこの独自の仕組み: 過ぎた予定・先読みを片づける(a2 の無い育成は何もしない)
       if (EV) EV.tick(s); // 出来事のひとときの状態を1ターン減らす(s.last を消す前)
       if (num(s.hp) >= Math.max(1, num(s.hpMax)) * LOYAL.turnHpLine) addLoyal(s, LOYAL.turnAma, 0, 'turnHp'); else addLoyal(s, 0, LOYAL.turnFear, 'turnLow');
       if (s.last && s.last.kind === 'retry') s.battle = { kind: 'debut', retry: s.debutLoss, round: 0 };
@@ -2102,11 +2253,14 @@
     };
     // ---- 助手1人分のストーリー(data/monhero-success-arc.js・STORY-ARC.md) ----
     const ARCX = (deps && deps.arc) || (root && root.MONHERO_SUCCESS_ARC) || null;
-    const ARC = ARCX && ARCX.ARC && typeof ARCX.ARC === 'object' ? ARCX.ARC : {};
+    const ARC_ALL = ARCX && ARCX.ARC && typeof ARCX.ARC === 'object' ? ARCX.ARC : {};
+    // since: 4 の助手(あつ・きき)は、β4 で始めた育成だけ(前の版の途中の育成は、最後まで今までどおり)。画面は arcOf(育成) で引く
+    const arcOf = (s) => { const a = s ? ARC_ALL[s.aid] : null; return a && (!a.since || (s.rankBeta === 4 && a.since <= 4)) ? a : null; };
+    const ARC = Object.freeze(Object.fromEntries(Object.entries(ARC_ALL).filter(([, a]) => a && !a.since)));
     const PARTY = ARCX && ARCX.PARTY && typeof ARCX.PARTY === 'object' ? ARCX.PARTY : PARTY0;
     // ヒーローズファイナルで助手が選ぶ相手(round 0〜2)。{ pick, who(常連か王者)| rival(この育成のライバル) }
     const summitPick = (s, round) => {
-      const a = ARC[s.aid]; const pick = a && Array.isArray(a.summit) && a.summit[round] ? a.summit[round] : (round === SUMMIT.length - 1 ? 'champ' : 'reg');
+      const a = arcOf(s); const pick = a && Array.isArray(a.summit) && a.summit[round] ? a.summit[round] : (round === SUMMIT.length - 1 ? 'champ' : 'reg');
       const regs = regularsOf('peak').filter(r => !r.champ);
       if (pick === 'champ') return { pick, who: champOf('peak') };
       if (pick === 'rival') {
@@ -2125,7 +2279,7 @@
       const parties = partiesOf(kind); const gain = {};
       parties.forEach(n => KEYS.forEach(k => { const b0 = s.stats[k]; addStat(s, k, n); gain[k] = (gain[k] || 0) + (s.stats[k] - b0); }));
       s.ending = { kind, parties, seen: false };
-      if (kind === 'super' && ARC[s.aid] && ARC[s.aid].title && !s.titles.includes(ARC[s.aid].title)) s.titles.push(ARC[s.aid].title);
+      { const a = arcOf(s); if (kind === 'super' && a && a.title && !s.titles.includes(a.title)) s.titles.push(a.title); }
       out.ending = kind; out.party = gain;
     };
     // 画面がエンディングを見せ終えたら(中断して戻っても、もう一度は見せない)
@@ -2712,15 +2866,16 @@
     const EVX = (deps && deps.events) || (root && root.MONHERO_SUCCESS_EVENTS) || null;
     EV = EVX && typeof EVX.create === 'function' ? EVX.create({
       KEYS, TOTAL_TURNS, FORCED, BOND, rngOf, periodOf, monthOf, clamp, num, r2, unitOf, addStat: (s, k, v) => addStat(s, k, num(v) > 0 ? num(v) * (1 + stayNum(s, 'event') / 100) : v), addLoyalRaw, recover, addStress, addBond, loyalOf, aptMult, gainPts, popGain, addAptUp, aptUpRoom, aptGradesOf, DIST_UP_GRADES: DIST_UP.grades,
-      typeOf: TYPE_OF, peakOf: (type) => peakOfSuc(type), arc: ARC, lineOf,
+      typeOf: TYPE_OF, peakOf: (type) => peakOfSuc(type), arc: ARC_ALL, lineOf,
     }) : null;
 
     return Object.freeze({
       events: EV,
-      VERSION, FIT_AT, FIT_MUL, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
+      VERSION, FIT_AT, FIT_MUL, FIT4_AT, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
       polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
       rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
-      AX3, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
+      arcOf, AID2, a2Of, a2Pick, a2Plan, a2Write, a2See, a2Look, a2Bet, a2Trouble, a2Help, a2Guests, a2Today,
+      AX3, ax3For, arrFor, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
       act: actW, WISH, wishDue, wishAnswer, wishView, wishCheck, RV1_TURNS, rv1Of, rv1Scene, rv1Seen, ARRANGE, DISCIPLE, DSC_TECH, dscOf, dscRank, dscTech, dscChoices, dscChoose, arrLeft, arrPromise, arrCallOk, react, reactOf, issa, issaComes, issaRate, endTurn, opponents: opponentsOf, settle: settleW, cupsOf, canEnter, bracketOf, gradeOf, GRADE_STEP, stayV, SC_CUPS, SC_NAME, ASST_STORY, storyEnd, markSpecial, battleMods, battleBuffs, peakTurn, ASTORY, storyDue, storyStep, preview, carePreview, restore, ARC, PARTY, summitPick, endingOf, endingSeen, CUP_SYS, YEAR, RIVAL, CUP_PRIZE, spendPts, autoPts, ptsCost, evaluate, assistPointsOf, loyalOf, loyalMult, top3Of, sumOf,
       FUSE, fuseOk, fuseKinds, fusePlan, fuseId,
       DIST_UP, aptUpOf, aptGradesOf, aptUpRoom, addAptUp, aptSendOf, aptInherit, aptBaseNorm,
