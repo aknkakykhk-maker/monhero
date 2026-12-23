@@ -79,7 +79,7 @@ const parts = async (port) => {
     const hear = async (opt, stopAt, kind = 'train', n = 3) => { let v; for (let i = 0; i < 6; i += 1) { v = await hearOnce(opt, stopAt, kind, n); if (v.late < 60) break; console.log(`(台が ${v.late}ミリ秒 止まったので取り直す)`); } return v.list; };
     const near = (list, want) => list.length === want.length && list.every((e, i) => e.now && e.t >= want[i] - 20 && e.t < want[i] + 160);
     const a = await hear({}, 2000);
-    check('成長3体の音: 1190・1330・1470ミリ秒ごろに1本ずつ、少しずつ高く・小さく', near(a, [1190, 1330, 1470]) && a.map((e) => e.name).join() === 'su-levelup-s,su-levelup-s-2,su-levelup-s-3' && a.map((e) => e.db).join() === '0,-3,-6', JSON.stringify(a));
+    check('成長3体の音: 1190・1330・1470ミリ秒ごろに1本ずつ、少しずつ高く・小さく', near(a, [1190, 1330, 1470]) && a.map((e) => e.name).join() === 'su-levelup-s,rw-levelup-2,rw-levelup-3' && a.map((e) => e.db).join() === '0,-3,-6', JSON.stringify(a));
     check('画面が終わると、鳴っていた音を小さくして止める', a.every((e) => e.stop === 0.12), JSON.stringify(a));
     const b = await hear({}, 1700, 'skill', 2); check('固有技2つの音: 1040・1180ミリ秒ごろ', near(b, [1040, 1180]) && b.map((e) => e.name).join() === 'rt-enh-line,rt-enh-line-2', JSON.stringify(b));
     const c = await hear({ rose: [1] }, 2000); check('上がった子の分だけ鳴る', near(c, [1330]) && c[0].name === 'su-levelup-s', JSON.stringify(c));
