@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2026-12-24 00:32", type:'fix', group:'rhythm', status:'new', title:'「Beyond the Falling Sky」の CHAIN SLIDE に、白いノーツが抜けた所があったのを直しました',
+    items:[
+      'short ver. の EXPERT・MASTER・HELL・SINGULARITY で、CHAIN SLIDE の始めの白いノーツが抜け、ふつうのスライドに見える所がありました。始めから終わりまで、白いノーツが並びます。',
+      'フルコンボの数は、EXPERT 543→548、MASTER 614→628、HELL と SINGULARITY 630→647 になります。これまでの記録は、そのまま残ります。',
+    ],
+  },
   // ▼ 大型アップデート(2026-12-24)
   {
     date: "2026-12-23 21:07", type:'content', group:'ui', status:'new', title:'大型アップデート! ゲームが新しい見た目に',
