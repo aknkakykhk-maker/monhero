@@ -157,6 +157,14 @@ const RHYTHM_STAGE_CANVAS=(()=>{
       const stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
       if(!stage||!stage.ctx||!(stage.w>0)||!(stage.h>0))return false;
       const ctx=stage.ctx,w=stage.w,h=stage.h;
+      // 新しい光(30-rhythm-hit-light.jsx): 光らせる所と濃さだけを渡す。送るのは、叩いた時の光といっしょ(曲の前は、ここで送る)
+      if(renderer.light){
+        const line=RHYTHM_JUDGMENT_LINE_Y.ratio;
+        for(let i=0;i<subs.length;i++){const v=subs[i]._v;if(!(v>.002))continue;let j=i;while(j+1<subs.length&&Math.abs(subs[j+1]._v-v)<.004)j++;renderer.pressLane(rhythmProjectBoundary(i/2,line),rhythmProjectBoundary((j+1)/2,line),Math.min(1,v*glow));drawn+=j-i+1;i=j;}
+        if(options.idle===true)renderer.flushLight();
+        if(moving&&options.idle===true)queueIdle();
+        return moving;
+      }
       // 色を読めなかったら、この演奏は前の描き方に戻す(覚えていた光を部品へ書き直す)
       if(!ready(ctx)){failed=true;on=false;try{document.querySelectorAll('[data-rhythm-sublane-feedback]').forEach(el=>rhythmLaneGlowApply(el));}catch(e){}return false;}
       const g=geometry(w,h),steps=g.steps;
@@ -193,11 +201,15 @@ const RHYTHM_STAGE_CANVAS=(()=>{
               stage.eclipseProjection.vertex(ctx,x*w,t*h,first);
             };
             for(let k=0;k<ys.length;k++)point(left,ys[k],k===0);
+            if(ctx.joint&&chunk!==chunks[chunks.length-1])ctx.joint();
             for(let k=ys.length-1;k>=0;k--)point(right,ys[k],false);
           }else{
             for(let k=0;k<ys.length;k++){const x=edgeX(left,steps,ys[k])*w,y=ys[k]*h;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+            if(ctx.joint&&chunk!==chunks[chunks.length-1])ctx.joint();
             for(let k=ys.length-1;k>=0;k--)ctx.lineTo(edgeX(right,steps,ys[k])*w,ys[k]*h);
           }
+          // 上下の段へぴったり続く辺は、ふちをうすくしない(境目に線が出る)
+          if(ctx.joint&&chunk!==chunks[0])ctx.joint();
           ctx.closePath();ctx.fillStyle=grad;ctx.fill();
         }
         drawn+=j-i+1;i=j;
@@ -534,13 +546,15 @@ const RHYTHM_STAGE_HUD=(()=>{
     if((spec.slotAtlas&&spec.slotAtlas.key===key)||(spec.slotReady&&spec.slotReady.key===key))return;
     early={key,spec,job:digitJob(...slotArgs(spec,digits,w))};
   };
-  const drawJudgment=(ctx,dpr,L,t)=>{
+  // part … 0 光と字 / 1 光だけ / 2 字だけ
+  const drawJudgment=(ctx,dpr,L,t,part=0)=>{
     const A=L.anchor;if(!A||!L.key||!L.el||!L.el.isConnected)return;const s=sp.judge[L.key];if(!s)return;   // 部品が外れたら(空中の判定線が無くなったなど)描かない
     let fs=s.fs;if(s.sizeT&&t-L.fsAt<s.sizeT.ms)fs=L.fsFrom+(s.fs-L.fsFrom)*s.sizeT.ease(Math.max(0,(t-L.fsAt)/s.sizeT.ms));
     const pop=rhythmStagePopAt(s.pop,t-L.popAt)||{s:1,y:0};
     const k=A.k,scale=k*(fs/s.fs)*pop.s,cx=A.cx,cy=A.bottom-k*fs/2+k*pop.y*pop.s;
     ctx.globalAlpha=A.alpha;ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*cx,dpr*cy);
-    ctx.drawImage(s.halo,-s.cx,-s.cy,s.w,s.h);
+    if(part!==2)ctx.drawImage(s.halo,-s.cx,-s.cy,s.w,s.h);
+    if(part===1)return;
     const frame=s.period>0?s.frames[Math.floor(((t%s.period)+s.period)%s.period/s.period*s.frames.length)%s.frames.length]:s.frames[0];
     ctx.drawImage(frame,-s.cx,-s.cy,s.w,s.h);drawn++;
     if(L.small){const m=smallSprite(ctx,L.small,L.smallKind);if(m){ctx.setTransform(dpr*k,0,0,dpr*k,dpr*A.sx,dpr*A.sy);ctx.drawImage(m.canvas,-m.cx,-m.cy,m.w,m.h);}}
@@ -571,14 +585,17 @@ const RHYTHM_STAGE_HUD=(()=>{
     if(bright>0){const keep=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';paint(spec,alpha*bright);ctx.globalCompositeOperation=keep;}
     drawn++;
   };
+  // 演奏中の表示「刃」(30-rhythm-hud-look.jsx の RHYTHM_HUD_INK)が字を受け持っているとき。字と弾みは向こうへ渡し、この板には何も描かない
+  const ink=()=>typeof RHYTHM_HUD_INK!=='undefined'&&RHYTHM_HUD_INK.active;
   return {
-    get active(){return active;},
+    get active(){return active||ink();},
     get drawn(){return drawn;},
     prepare,
     stop(){gen++;deactivate();onLost=null;bakeIdle();},
     dirty(){dirty=true;},
     // 判定の字(sky … 空中の判定線の上の字)。judgment が空なら消す。small … FAST/SLOW の字(空なら出さない)・kind … 'FAST' / 'SLOW'
     judgment(el,sky,judgment,precise,small,kind){
+      if(ink()){RHYTHM_HUD_INK.judgment(sky,judgment,precise,small,kind);return;}
       const L=sky?st.sky:st.ground;if(L.el!==el){L.el=el;dirty=true;}
       const key=judgment?`${judgment}|${precise?'1':''}`:'';
       if(key!==L.key){const t=nowMs(),prev=L.key&&sp?sp.judge[L.key]:null,next=key&&sp?sp.judge[key]:null;
@@ -587,13 +604,15 @@ const RHYTHM_STAGE_HUD=(()=>{
         if(next){L.fsFrom=cur;L.fsAt=t;}L.key=key;}
       L.small=small||'';L.smallKind=kind||'';
     },
-    pop(sky){(sky?st.sky:st.ground).popAt=nowMs();},
-    combo(el,value,tier){const C=st.combo;if(C.el!==el){C.el=el;dirty=true;}const v=Number(value)||0,n=v?String(v).length:0;if(n!==C.digits){C.digits=n;dirty=true;}C.value=v;
+    pop(sky){if(ink()){RHYTHM_HUD_INK.pop(sky);return;}(sky?st.sky:st.ground).popAt=nowMs();},
+    combo(el,value,tier){if(ink()){RHYTHM_HUD_INK.combo(Number(value)||0,Number(tier)||0);return;}const C=st.combo;if(C.el!==el){C.el=el;dirty=true;}const v=Number(value)||0,n=v?String(v).length:0;if(n!==C.digits){C.digits=n;dirty=true;}C.value=v;
       const tr=Number(tier)||0;if(tr!==C.tier){C.prevTier=C.tier;C.tier=tr;C.tierAt=nowMs();dirty=true;}},
-    comboPop(){st.combo.popAt=nowMs();},
-    tick(weak){const C=st.combo;C.tickAt=nowMs();C.tickWeak=!!weak;},
+    comboPop(){if(ink()){RHYTHM_HUD_INK.comboPop();return;}st.combo.popAt=nowMs();},
+    tick(weak){if(ink()){RHYTHM_HUD_INK.tick(weak);return;}const C=st.combo;C.tickAt=nowMs();C.tickWeak=!!weak;},
     // layer: 'under' … ノーツより先(真ん中のコンボ。前の描き方でもノーツの下)/ 'over' … ノーツの後(判定の字・端のコンボ)
-    draw(frameNowMs,layer,rect){
+    // haloBack … 判定の字の光だけを、ノーツより先に描く(見やすい視点)
+    draw(frameNowMs,layer,rect,haloBack=false){
+      if(ink()){if(layer==='under')RHYTHM_HUD_INK.step();return;}
       if(!active||!sp||!rect)return;
       if(typeof RHYTHM_STAGE_CANVAS!=='undefined'&&!RHYTHM_STAGE_CANVAS.on){const lost=onLost;deactivate();if(lost)try{lost();}catch(e){}return;}
       const renderer=typeof RHYTHM_CANVAS_RENDERER!=='undefined'?RHYTHM_CANVAS_RENDERER:null,stage=renderer&&typeof renderer.stageCtx==='function'?renderer.stageCtx():null;
@@ -603,8 +622,8 @@ const RHYTHM_STAGE_HUD=(()=>{
       ctx.save();
       try{
         const C=st.combo;
-        if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);}
-        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);drawJudgment(ctx,dpr,st.ground,t);drawJudgment(ctx,dpr,st.sky,t);stepEarly();}
+        if(layer==='under'){if(C.anchor&&C.anchor.center)drawCombo(ctx,dpr,t);if(haloBack){drawJudgment(ctx,dpr,st.ground,t,1);drawJudgment(ctx,dpr,st.sky,t,1);}}
+        else{if(C.anchor&&!C.anchor.center)drawCombo(ctx,dpr,t);const part=haloBack?2:0;drawJudgment(ctx,dpr,st.ground,t,part);drawJudgment(ctx,dpr,st.sky,t,part);stepEarly();}
       }finally{ctx.globalAlpha=1;ctx.restore();}
     },
     debug(){const cs=sp&&sp.combo[st.combo.tier];return {spec:cs?{stroke:cs.stroke,strokeColor:cs.strokeColor,lin:!!cs.lin,adv:cs.adv,scale:cs.scale,raw:cs.raw,ox:cs.ox,oy:cs.oy,margin:cs.margin,fs:cs.fs,base:cs.base,pop:!!cs.pop,pulse:!!cs.pulse}:null,active,why,drawn,ground:st.ground.key.split('|')[0],sky:st.sky.key.split('|')[0],combo:st.combo.value,tier:st.combo.tier,anchors:{ground:st.ground.anchor,sky:st.sky.anchor,combo:st.combo.anchor}};},

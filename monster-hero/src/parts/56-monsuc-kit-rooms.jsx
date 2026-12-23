@@ -1,7 +1,7 @@
 // モンサクの、育成中のほかの画面を木の見た目にする(12/22 社長「モンサクに入ってから出るまで全部を木に」)
 // 育成の始め・物語選び・ベースモン・マスモンの画面・合体・引退とアシスト効果・イベント図鑑・総合力ランキング・入口の部屋・大会と試合。土台と素材は 56-monsuc-kit.jsx。
 // H は木にする画面の根(msxKitWood が data-msx-wood を付ける。M/B管理から開いたマスモンの画面には付かない)、D はイベント図鑑とランキングの決まりの共通の窓、Q はランキングの画面、P はその血統えらび、N は入口の部屋(モンサクルーム)、X は大会と試合の全画面
-const MSX_KIT_ROOMS_CSS = MSX_KIT_VARS.replace('.msx.kit{', ':is(.mh-msheet:has(.mdx-ttl),[data-msx-rk],body:has([data-msx-rk]) .mh-msheet){') + `
+const MSX_KIT_ROOMS_CSS = MSX_KIT_VARS.replace('.msx.kit{', ':is(.mh-msheet:has(.mdx-ttl),[data-msx-rk],body[data-msx-rk-on] .mh-msheet){') + `
 /* 見出しの帯と道のり */
 H:not([data-msx-view="play"]) .v-hd{background:#1a0f08e6;border-bottom:1.5px solid #c9963f}H .v-steps>span{background:#1a0f08;border-color:#7d5a2c;color:#d9b877}H .v-steps>span.on{background:linear-gradient(#ffb347,#e8701a);border-color:#ffd976;color:#fff;text-shadow:0 1px 2px #5b1a03}H .v-steps>span.ok{background:#e0a336;border-color:#ffd976;color:#3a2010}
 H .v-h{color:#ffe6ac}
@@ -113,4 +113,4 @@ X .msa-stage{border-width:5px;border-image-width:13px}X .msc-panel{border-width:
 X .msa-ctlsw{font-size:11px}X .msa-ctlsw .msa-sw{transform:scale(.86);margin:0 -3px}X .msc-fc>span small{letter-spacing:-.05em}
 X .msa-rnd{transform:translateX(-50%) scale(.84);transform-origin:50% 0}X .msc-venue{height:50px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}X .msc-talk{padding-top:0;padding-bottom:0;line-height:1.35}
 X .msxm-all{white-space:nowrap;letter-spacing:-.05em}
-`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + ':is(.mh-msheet:has(.mdx-ttl),body:has([data-msx-rk]) .mh-msheet)').replace(/(^|[},])Q(?=[ >{])/gm, (m, a) => a + '[data-msx-rk]').replace(/(^|[},])P(?=[ >{])/gm, (m, a) => a + '[data-msx-rk] [data-picker-sheet]').replace(/(^|[},])N(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood][data-msx-view="home"]').replace(/(^|[},])X(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood] .msc-root');
+`.replace(/(^|[},(])H(?=[ :{])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])D(?=[ {])/gm, (m, a) => a + ':is(.mh-msheet:has(.mdx-ttl),body[data-msx-rk-on] .mh-msheet)').replace(/(^|[},])Q(?=[ >{])/gm, (m, a) => a + '[data-msx-rk]').replace(/(^|[},])P(?=[ >{])/gm, (m, a) => a + '[data-msx-rk] [data-picker-sheet]').replace(/(^|[},])N(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood][data-msx-view="home"]').replace(/(^|[},])X(?=[ {])/gm, (m, a) => a + '.msx.kit[data-msx-wood] .msc-root');

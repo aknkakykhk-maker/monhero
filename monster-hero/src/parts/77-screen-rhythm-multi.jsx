@@ -3791,9 +3791,11 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
   // 観戦者自身の見た目を使う。演奏者の判定や時刻、入力座標には触れない。
   const eclipse = rhythmEclipseOn(settings);
   const skyChart = React.useMemo(() => eclipse && rhythmChartHasSky(chart?.notes), [chart, eclipse]);
-  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす
-  const moving = skyChart && rhythmEclipseCanMove(settings);
-  const viewing = skyChart && rhythmEclipseViewOn(settings);
+  // 道の傾きと視点演出は、演奏画面と同じく空中ノーツのある譜面だけで動かす。見やすい視点も含めて、演奏画面と同じ rhythmPlayView が決める
+  const playView = React.useMemo(() => rhythmPlayView({ settings, hasSky: skyChart }), [settings, skyChart]);
+  const clearView = playView.clear;
+  const moving = playView.tilt;
+  const viewing = playView.view;
   const camera = React.useMemo(() => singularView ? singularView.camera(song?.songId) : moving || viewing
     ? rhythmEclipseCamera(chart?.notes, { tilt: moving, view: viewing }) : null, [chart, moving, viewing, singularView, song?.songId]);
   const singular = !!camera?.singular;
@@ -3822,7 +3824,7 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
       if (typeof rhythmApplyNotePalette === 'function') rhythmApplyNotePalette(settings.notePalette);
       if (typeof rhythmApplyNoteShape === 'function') rhythmApplyNoteShape(settings.noteShape);
       renderer = rhythmBuildCanvasRenderer();
-      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse });
+      renderer.attach(noteCv, { webgl: false, gpuBand: false, eclipse, clearView });
       if (renderer.ready === false || !noteCv.getContext) throw new Error('no-renderer');
     } catch (_) { try { if (renderer) renderer.release(); } catch (__) { /* 何もしない */ } onFail(); return undefined; }
     const notes = chart.notes;
@@ -3887,7 +3889,7 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
         travel = { spawnY, judgmentY, travelPx: judgmentY - spawnY, playAreaHeight: areaRect.height, rect: { left: 0, top: 0, width: w, height: h }, noteHeight: noteH, hitY: lineRect.top + lineRect.height - areaRect.top };
         RHYTHM_JUDGMENT_LINE_Y.set((lineRect.top - areaRect.top + lineRect.height / 2) / areaRect.height);
         if (skyChart) {
-          const plane = rhythmSkyPlane(eclipse);
+          const plane = rhythmSkyPlane(eclipse, clearView);
           setSkyPlane(plane);
           skyCover = rhythmSkyCoverShape(plane);
         }
@@ -3909,7 +3911,7 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
       const rect = travel.rect;
       if (camera && pos.known) camera.draw(host, vis, rect);
       const eclipseProjection = camera?.projection;
-      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
+      const ready = renderer.begin(rect, { hasSky: !eclipse || skyChart, lateSkyHits: !!skyCover, eclipseProjection, visualTime: vis, nowMs: performance.now(), effect: settings.effectAmount, lightweight: settings.lightweightMode, maxDpr: 2, sizeScale: (Number(settings.noteSize) || 100) / 100, ...fxOptions });
       let shown = null;
       if (ready && pos.known) {
         const horizon = vis + travelMs * (hasTable ? 4 : 1.2);
@@ -3971,18 +3973,25 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
             alpha: miss || failedTrail ? 0.34 : passedUnknown ? 0.5 : 1,
             pop: clearing ? Math.min(1, (vis - clearAt) / RHYTHM_CLEAR_FLASH_MS) : null, depthScale, brightness,
           };
-          if (skyCover && rhythmNoteIsSky(n)) skyNotes.push(n, geo, options);
-          else if (canvasHits && allowHits) groundNotes.push(n, geo, options);
+          if (skyCover && rhythmNoteIsSky(n)) {
+            // 高さの変わるスライドの、床に着いている所は、地上のノーツと同じ段で描く(見やすい視点。演奏の輪と同じ順番)
+            if (renderer.splitsSlide(n)) groundNotes.push(n, geo, { ...options, slidePart: 1 });
+            skyNotes.push(n, geo, options);
+          } else if (skyCover || (canvasHits && allowHits)) groundNotes.push(n, geo, options);
           else renderer.drawNote(n, geo, options);
         }
-        // そのコマに届いた光を奥へ敷き、地上の板 → ガラス → 空中の板の順で重ねる。
-        if (canvasHits && allowHits) {
-          renderer.drawHits(travel.hitY);
-          for (let i = 0; i < groundNotes.length; i += 3) renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
-          groundNotes.length = 0;
+        // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
+        if (canvasHits && allowHits) renderer.drawHits(travel.hitY);
+        // 高さの変わるスライドの、床まで届く台は、地上のノーツより先に(見やすい視点。演奏の輪と同じ順番)
+        if (skyCover) for (let i = 0; i < skyNotes.length; i += 3) if (renderer.splitsSlide(skyNotes[i])) renderer.drawSlideLow(skyNotes[i], skyNotes[i + 1], { ...skyNotes[i + 2], slidePart: 2 });
+        for (let i = 0; i < groundNotes.length; i += 3) {
+          if (groundNotes[i + 2].slidePart) renderer.drawSlideLow(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
+          else renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
         }
+        groundNotes.length = 0;
         if (skyCover) {
           renderer.drawSkyCover(skyCover);
+          if (canvasHits && allowHits) renderer.drawSkyHits(travel.hitY);
           for (let i = 0; i < skyNotes.length; i += 3) renderer.drawNote(skyNotes[i], skyNotes[i + 1], skyNotes[i + 2]);
           skyNotes.length = 0;
         }
@@ -4777,10 +4786,12 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
    見出し・みんなで遊ぶ・挑戦と順位・セッションの行・下の5つの段が、スクロールなしで1画面に収まるように(社長 12/19 14:23 iPhone の実機)。
    全身絵は板の中で縮む。残りが下限より狭い端末だけ、本文を送れる */
 @media (orientation:portrait){
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-board]{flex:1 0 auto}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-grid]{flex:1 1 auto;min-height:0}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
-  body:not(:has([data-mh-view-rotation="true"])) [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
+  /* 縦向き(画面を回していないとき)。body:not(:has(…)) と書くと、Chrome は BODY の中が変わるたびに全体を調べ直す印を付け、演奏画面に移っても残る
+     (判定の文字が出る・消えるたびに、縦向きだけ画面全体の見た目を計算し直していた。2026-12-22)。先祖に回した枠が無いことを、この要素の側で見る */
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-board]{flex:1 0 auto}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-grid]{flex:1 1 auto;min-height:0}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-solo-stage]{flex:1 1 0;min-height:148px;max-height:360px}
+  body [data-rhythm-mode-select]:not([data-mh-view-rotation="true"] *) [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){min-height:172px}
 }
 
 /* 入口刷新: 土台の画像と全身絵を分離し、操作/顔/字を重ねない。 */

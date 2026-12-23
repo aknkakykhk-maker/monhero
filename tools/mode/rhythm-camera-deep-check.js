@@ -45,7 +45,7 @@ check('戻すと既定の値に戻る',ys.every(y=>api.rhythmProjectionDepth(y)=
 // 直接読んでいる所が無い(宣言・入れ物の既定値・近づき方の既定値の受け皿だけ)
 const uses=name=>[...data.matchAll(new RegExp(name,'g'))].length;
 check('奥の幅の値は入れ物を通して読む',uses('RHYTHM_PROJECTION_TOP_SCALE[^_]')===3,`${uses('RHYTHM_PROJECTION_TOP_SCALE[^_]')}か所(宣言と入れ物の既定の2か所だけ)`);
-check('GPU の帯も入れ物から読む(uTop・uFar)',/gl\.uniform1f\(U\.uTop,RHYTHM_PROJECTION_CAMERA\.top\)/.test(data)&&/gl\.uniform1f\(U\.uFar,RHYTHM_PROJECTION_CAMERA\.far\|\|RHYTHM_TRAVEL_FAR_SCALE\)/.test(data));
+check('GPU の帯も入れ物から読む(uTop・uFar)',/u1f\('uTop',RHYTHM_PROJECTION_CAMERA\.top\)/.test(data)&&/u1f\('uFar',RHYTHM_PROJECTION_CAMERA\.far\|\|RHYTHM_TRAVEL_FAR_SCALE\)/.test(data));
 check('演奏画面が演奏を始めるときに入れ、離れるときに戻す',/RHYTHM_PROJECTION_CAMERA\.set\(cameraDeep\)/.test(play)&&/RHYTHM_PROJECTION_CAMERA\.reset\(\)/.test(play)&&/const cameraDeep=useState\(\(\)=>rhythmCameraDeepActive\(\)\)\[0\]/.test(play));
 check('試作の値 c3b のときだけ寝かせる',/const rhythmCameraDeepActive=\(\)=>rhythmFloor3dPreference\(\)==='c3b';/.test(data));
 
