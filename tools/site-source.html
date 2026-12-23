@@ -190,7 +190,7 @@ window.__mhBootStartGame = (function () {
 })();
 // 起動の画面「円盤石の扉」(2026-12-23)。新しいホームの印(HOME_REFRESH_PUBLIC_RELEASE)と同じ値を、ビルド(tools/stamp-version.js)がここへ打つ。
 // 公開の前に見るときは、デバッグ設定の「新しいホームを見る」(この端末だけの印)。扉ではモッチーの絵を読まず、円盤石と石の板を読む
-var BOOT_DOOR_RELEASE = false;
+var BOOT_DOOR_RELEASE = true;
 window.__mhBootDoor = BOOT_DOOR_RELEASE;
 try { if (window.localStorage.getItem('mh_home_refresh_preview_proto') === '1') window.__mhBootDoor = true; } catch (e) {}
 var BOOT_DOOR_DISC = "images/home-refresh/ui/disc.webp?v=accf625dd70f";

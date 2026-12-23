@@ -11380,7 +11380,7 @@ const rhythmHellOpen=()=>rhythmHellReleased()||rhythmHellPreviewOn();
 // ===== SINGULARITY(2026-12-22) =====
 // 譜面は作らず、HELL の譜面をそのまま渡す。違うのは表示の Lv. と、演奏の画面の視点(data/rhythm-singularity.js)だけ。
 // 公開の印(社長の合図まで切)。見やすい視点の印(RHYTHM_CLEAR_VIEW_RELEASE)と同じ時に入れる。本体の RELEASE_FLAGS.rhythmSingularity は、これを読む
-const RHYTHM_SINGULARITY_RELEASE=false;
+const RHYTHM_SINGULARITY_RELEASE=true;
 // デバッグの「公開の印が真だったら」(新しいキー・mh_rhythm_singularity_preview_v1 が '1')。本番の印は変えない
 const RHYTHM_SINGULARITY_PREVIEW_KEY='mh_rhythm_singularity_preview_v1';
 const rhythmSingularityPreviewOn=()=>{try{return typeof localStorage!=='undefined'&&localStorage.getItem(RHYTHM_SINGULARITY_PREVIEW_KEY)==='1';}catch(e){return false;}};
@@ -14998,7 +14998,7 @@ const rhythmEclipseViewOn=settings=>rhythmEclipseOn(settings)&&settings?.eclipse
 //   形 … 地上のノーツは床に寝た板、空中のノーツは厚みのある塊。質感は月蝕の板と同じ(社長「ノーツ自体の綺麗さは月蝕を参考にしたいね」)
 // ノーツの位置・幅・速さ・押す範囲・判定・点は変えない。空中ノーツの無い譜面では、何も変えない。
 // 公開の印。傾く段(SINGULARITY)と同じ時に true にする。それまでは、デバッグ設定の「見やすい視点」を入にした端末だけで出る
-const RHYTHM_CLEAR_VIEW_RELEASE=false;
+const RHYTHM_CLEAR_VIEW_RELEASE=true;
 const rhythmClearViewActive=()=>{
   if(RHYTHM_CLEAR_VIEW_RELEASE)return true;
   try{return typeof localStorage!=='undefined'&&localStorage.getItem('mh_rhythm_easy_view_proto_v1')==='on';}catch(e){return false;}
