@@ -24,7 +24,12 @@ K .mm-gridw:has(>.msx-aidnote){display:flex;flex-direction:column}K .msx-aidnote
 /* 横: 一覧の丸を8つ並べ(M/Bの一覧と同じ)、助手のひとことは出さない。負けた画面の題字は額に収める */
 K [data-msx-r3-over-ttl]{font-size:31px!important}.msx.kit.s320[data-msx-wood] [data-msx-r3-over-ttl]{font-size:24px!important}.msx.kit.s320[data-msx-wood] .v-ft>button:has(+[data-msx-r3-again]){font-size:12.5px!important;letter-spacing:-.05em;white-space:nowrap}
 L .msx-aidnote{display:none}L .mm-gridw :has(>[data-msx-assist-mon]){grid-template-columns:repeat(8,minmax(0,1fr))!important}L [data-msx-r3-over-ttl]{font-size:28px!important}
-`.replace(/(^|[},])K(?= )/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])L(?= )/gm, (m, a) => a + '.msx.kit.land[data-msx-wood]');
+/* トレーニングの結果: 縦の小さい端末では、能力の見出しと下の細い行をしまって場面を高くし、判子の字とモンスターを大きく。横は親密度の札を吹き出しの上へ */
+S .v-body:has(>.v-scene:is(.msx-trres,:has([data-msx-act]))) :is(.v-sthd,.v-b3){display:none}S .v-body:has(>.v-scene.msx-trres) .v-log{padding-top:3px;padding-bottom:3px}
+S .v-scene.msx-trres .v-stamp:is(.ok,.ng,.zz){font-size:27px!important;-webkit-text-stroke-width:1.5px;text-shadow:0 2px 0 #9d174d;top:3px;left:16%}S .v-scene.msx-trres .v-stamp.ng{text-shadow:0 2px 0 #0f172a}S .v-scene.msx-trres .mon{height:66%!important;bottom:4%!important;left:22%!important}S .v-scene.msx-trres .gr{left:22%!important;bottom:0!important}
+S .v-body:has(>.v-scene.msx-trres) .v-st small[data-ki]::before{display:none}S .v-body:has(>.v-scene.msx-trres) .v-st>div.up{transform:none!important;margin-left:0!important;margin-right:0!important}
+L .v-scene.msx-trres .v-bchips{bottom:76px}
+`.replace(/(^|[},])K(?= )/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])L(?= )/gm, (m, a) => a + '.msx.kit.land[data-msx-wood]').replace(/(^|[},])S(?= )/gm, (m, a) => a + '.msx.kit.s320:not(.land)[data-msx-wood]');
 
 // この先の月(同じ期のうち)の大会。出られる物を先に探し、1つも無ければ近い順に出す。押すとその月を開く
 function MsxCupAhead({ SUC, s, vt, lastTurn, onGo }) {
