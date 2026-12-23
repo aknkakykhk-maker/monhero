@@ -118,7 +118,9 @@ delete context.RELEASE_FLAGS;
   const part=f=>fs.readFileSync(path.resolve(__dirname,'../../monster-hero/src/parts',f),'utf8');
   const play=part('30-rhythm-play.jsx'),multi=part('77-screen-rhythm-multi.jsx');
   assert.match(play,/const skyChart=useMemo\(\(\)=>rhythmChartHasSky\(chart\?\.notes\),\[chart\]\);/);
-  assert.match(play,/const eclipseMove=eclipseStage&&skyChart&&rhythmEclipseCanMove\(settingsBase\);\s*const eclipseView=eclipseStage&&skyChart&&rhythmEclipseViewOn\(settingsBase\);/);
+  // SINGULARITY(singularCam)は専用の視点で動く。それ以外の難易度は、空中ノーツのある譜面だけ
+  assert.match(play,/const eclipseMove=eclipseStage&&\(!!singularCam\|\|skyChart&&rhythmEclipseCanMove\(settingsBase\)\);\s*const eclipseView=eclipseStage&&\(!!singularCam\|\|skyChart&&rhythmEclipseViewOn\(settingsBase\)\);/);
+  assert.match(play,/const singular=difficulty\?\.id==='SINGULARITY'&&/);
   assert.match(play,/return eclipseMove\?RHYTHM_VIEW_ROTATION\.bindLaneCamera\(eclipseCam\):eclipseCam\.clear;/);
   assert.match(multi,/const moving = skyChart && rhythmEclipseCanMove\(settings\);\s*const viewing = skyChart && rhythmEclipseViewOn\(settings\);/);
   assert.equal((play.match(/rhythmEclipseCamera\(/g)||[]).length+(multi.match(/rhythmEclipseCamera\(/g)||[]).length,2,'カメラを作る所は演奏と観戦の2か所だけ');

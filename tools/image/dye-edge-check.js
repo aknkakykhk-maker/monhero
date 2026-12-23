@@ -21,7 +21,7 @@ const http = require('http');
 
 const root = path.resolve(TOOLS_DIR, '..');
 const source = fs.readFileSync(path.join(root, 'monster-hero/src/game-system.jsx'), 'utf8');
-const from = source.indexOf('const MASU_COLOR_TARGET = {');
+const from = source.indexOf('const DYE_V2_ON = ');
 const to = source.indexOf('const DyedMonsterImage =');
 if (from < 0 || to < 0) { console.log('NG: 染色処理を切り出せませんでした'); process.exit(1); }
 const dyeSource = source.slice(from, to);
@@ -104,7 +104,10 @@ window.__regionSaturation = async (id, colorId) => {
 // 彩度を一律に固定する塗り方だと全画素が同じ値になり、ばらつきは0になる
 window.__glossSpread = async (id) => {
   const base = baseMonsterOf(id);
-  const url = await Promise.resolve(getRecoloredImage(base.imgUrl, 'blue', id));
+  // つや(gloss)のある部位の設定で測る(2026-12-22 エイキは①髪につやの設定が無く、⑤袖と衣などにある)
+  const row = MASU_COLOR_REGION_DYE[id];
+  const at = Array.isArray(row) ? Math.max(0, row.findIndex((x) => x && typeof x.gloss === 'number')) : 0;
+  const url = await Promise.resolve(getRecoloredImage(base.imgUrl, 'blue', id, at));
   if (!url) return { error: '染め直せませんでした' };
   const im = await load(url);
   const n = im.naturalWidth;
