@@ -248,7 +248,9 @@ const cardKiraOf = (db, no) => { const v = String(((db && cardMonsterOf(db, no))
 const CARD_KIRA_SPARKS = Object.freeze([[-0.08, 0.3, 0], [1.06, 0.16, 1.3], [1.04, 0.72, 2.5], [-0.06, 0.78, 0.7], [0.5, -0.1, 1.9]]); // 体の範囲の外寄り(絵の上に乗らない)
 const CARD_RARE_MOTES = Object.freeze([[-0.12, 0], [0.02, 1.1], [0.5, 0.5], [0.98, 1.7], [1.12, 2.3], [0.62, 2.9], [0.38, 1.5], [1.05, 0.8], [-0.05, 2.6], [0.85, 2]]); // 体の後ろ・左右から舞い上がる
 // 体の範囲 [中心の横, 中心の縦, 左, 上, 右, 下](絵に対する割合)。表に無い絵は、下寄りの真ん中
-const cardKiraBodyOf = (src) => (typeof ART_BODY_CENTERS !== 'undefined' && src ? ART_BODY_CENTERS[String(src).split('?')[0].replace(/^images\//, '')] : null) || [0.5, 0.56, 0.18, 0.12, 0.82, 1];
+// 中心の横は、立ち絵をそろえるのと同じ「体の真ん中」(monsterArtAxisOf)。表に無い絵は測った重心のまま
+const cardKiraBodyOf = (src) => { const v = _cardKiraRangeOf(src); const ax = typeof monsterArtAxisOf === 'function' ? monsterArtAxisOf(src) : null; return ax === null ? v : [ax, ...v.slice(1)]; };
+const _cardKiraRangeOf = (src) => (typeof ART_BODY_CENTERS !== 'undefined' && src ? ART_BODY_CENTERS[String(src).split('?')[0].replace(/^images\//, '')] : null) || [0.5, 0.56, 0.18, 0.12, 0.82, 1];
 // 体を囲む円の大きさ(絵の幅に対する割合)。絵の横÷縦は ART_CONTENT_BOXES の5番目(無ければ正方形)
 const cardKiraBodySize = (src) => {
   const [, , x0, y0, x1, y1] = cardKiraBodyOf(src);
@@ -321,14 +323,13 @@ const cardFieldArtTransform = (src, flip) => {
   const box = typeof cardVsBoxOf === 'function' ? cardVsBoxOf(src) : null;
   if (!box) return null;
   const [x0, y0, x1, y1] = box;
-  const fw = Math.max(0.01, x1 - x0), fh = Math.max(0.01, y1 - y0);
-  const k = Math.min(CARD_FIELD_ART_SPREAD / fw, 1 / fh);
-  // 新しい見た目では、中身の四角の真ん中でなく「体の真ん中」(15 の monsterArtAxisOf。しっぽや羽・持ち物を除いた軸)を枠の真ん中へ置く(2026-12-23 窓口)
-  const mid = refreshCardArtMid(src, x0, x1);
-  if (!(k > 1.02)) { // 広げない絵は、横にだけ動かす
-    if (mid === (x0 + x1) / 2) return null;
-    return `translate(${((flip ? 1 : -1) * (mid - 0.5) * 100).toFixed(1)}%, 0%) scale(${flip ? -1 : 1}, 1)`;
-  }
+  // 体の真ん中が絵の真ん中に無い子は、体の真ん中を要素の真ん中へ(15 の monsterArtAxisOf)。幅は体の真ん中から長いほうの2倍で見る(尻尾が枠から出ない)
+  const axis = typeof monsterArtAxisOf === 'function' ? monsterArtAxisOf(src) : null;
+  const mid = axis === null ? (x0 + x1) / 2 : axis;
+  const fw = Math.max(0.01, axis === null ? x1 - x0 : 2 * Math.max(axis - x0, x1 - axis)), fh = Math.max(0.01, y1 - y0);
+  // 縦長の絵は要素も縦長なので、枠の幅に対する上限は 縦÷横 のぶん広い
+  const k = Math.min(CARD_FIELD_ART_SPREAD / (axis === null ? fw : fw * Math.min(1, box[4] || 1)), 1 / fh);
+  if (axis === null && !(k > 1.02)) return null;
   const tx = (flip ? 1 : -1) * k * (mid - 0.5) * 100;
   const ty = (1 - (0.5 + k * (y1 - 0.5))) * 100;
   return `translate(${tx.toFixed(1)}%, ${ty.toFixed(1)}%) scale(${(flip ? -k : k).toFixed(3)}, ${k.toFixed(3)})`;

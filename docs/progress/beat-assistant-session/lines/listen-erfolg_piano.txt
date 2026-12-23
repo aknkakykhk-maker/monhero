@@ -1,5 +1,5 @@
 listen:erfolg_piano | mua excited 0:19でいちばん強くなる所、気持ちがぐっと上がるぢゃん♪
-listen:erfolg_piano | kiki normal 0:03の静かな始まり、音がそっと入ってきてとてもきれいです♪
+listen:erfolg_piano | kiki normal 0:03の静かな始まり、音がそっと入ってきてとてもきれいでつ♪
 listen:erfolg_piano | momosuke excited 1:01からもう1度いちばん強い！！ ももはここが大好き♡
 listen:erfolg_piano | dra normal BPM164か。ピアノの音だけでここまで駆けるのは、いい緊張感だな
 listen:erfolg_piano | atsu happy 2:06から静かに終わるの、締めがきれいだね笑

@@ -141,7 +141,7 @@ function PlayerRankRewards({ kind = 'beat', rank = 1, rewardsOf, cls = '' }) {
   const rows = [];
   for (let r = 2; r <= last; r++) rows.push(r);
   return (
-    <div ref={boxRef} data-player-rank-rewards={kind} onScroll={onScroll} className={`relative max-h-[min(46vh,360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`}>
+    <div ref={boxRef} data-player-rank-rewards={kind} onScroll={onScroll} className={`relative max-h-[min(calc(var(--mh-vh)*.46),360px)] overflow-y-auto overscroll-contain rounded-xl bg-black/35 p-1.5 ${cls}`}>
       <ul className="space-y-1">
         {rows.map((r) => {
           const got = r <= cur, next = r === cur + 1, items = (typeof rewardsOf === 'function' ? rewardsOf(r, got) : []) || [];
@@ -648,6 +648,8 @@ function PlayerRankUpFx({ kind = 'beat', from = 1, to = 1, gains = [], onClose =
   // 押すと先へ: 演出中 → 最後の状態 → 閉じる
   const next = () => { if (stage === 'play') setStage('done'); else if (onClose) onClose(); };
   const k = playerRankKind(kind);
+  // 新しい見た目(公開の印の内側)のビートランクとカードランクは、円盤石の舞台で見せる。時刻・音・押した時の進み方は、この部品のまま
+  if (homeRefreshOn()) return refreshBeatRankUp({ kind, stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label: k.label });
   const shield = (rank, cls = '') => (
     <span className={`mh-prb mh-prfx-big mh-prb-t${playerRankTier(rank).t} ${cls}`}>
       <span className="mh-prb-shield"><span className="mh-prb-gloss"/><b className={`mh-prb-num${String(rank).length >= 3 ? ' mh-prb-w3' : ''}`}><span className="mh-prb-digits">{rank}</span></b></span>

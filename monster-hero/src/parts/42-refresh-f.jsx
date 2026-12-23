@@ -457,6 +457,139 @@ ${rfbOf(GL, [...W, ...N])}{min-height:62px!important}`)}
 @media(orientation:landscape) and (max-height:359px){${rfbTopLow(RFB_H + ' ')}}@media(orientation:portrait) and (max-width:359px){${rfbTopLow(RFB_H + ' [data-mh-view-rotation="true"] ')}}
 `; };
 
+// ==== ビートランクが上がった時のお祝い ====
+// 2026-12-22 総点検13位「小さな六角と絵文字の札だけ。後ろの結果の字が透ける」。時刻・音の呼び方・押すと先へ進む決まりは 43-player-rank-ui.jsx の PlayerRankUpFx のまま(ここは絵だけ)。
+//   0〜0.5秒 円盤石の上で、前のランクの六角が震えて溝から光がもれる → 0.5秒 割れる → 0.75秒 溝がいっぱいに光り、1.6倍の六角が飛び出して翼が開く・光の筋 → もらった物が1つずつ台に乗る
+//   石の六角は、面ごとに明るさを変えて立体に見せる(1枚の絵は足していない)。動かすのは位置・大きさ・濃さだけ
+const RFB_RANK_COLORS = Object.freeze({
+  1: { l: '#ffb56e', a: '#ffdcb8', b: '#e08a4a', c: '#6e3312', ray: '#ff9d5c', face: '#a9541f', cut: ['#f0b27c', '#a85a26', '#4f200a', '#7a3a14', '#cf7f42', '#ffe6cb'] },
+  2: { l: '#dceaff', a: '#ffffff', b: '#b9c6d8', c: '#4c596e', ray: '#bcd4ff', face: '#74839a', cut: ['#e8eef6', '#8f9db2', '#414d60', '#5f6d82', '#b9c5d5', '#ffffff'] },
+  3: { l: '#ffe27a', a: '#fff6c8', b: '#f5bb3f', c: '#85500a', ray: '#ffcf4a', face: '#d08d18', cut: ['#ffe48a', '#cc8a18', '#663a05', '#935a0d', '#f3b93a', '#fffbdc'] },
+  4: { l: '#e2a6ff', a: '#f8e2ff', b: '#bb74f5', c: '#52198f', ray: '#c07bff', face: '#7f3cc4', cut: ['#e4b2ff', '#8f45d6', '#3b0c70', '#60229f', '#b973f2', '#fdeeff'] },
+  5: { l: '#ffffff', a: '#ffffff', b: '#8ad2ff', c: '#4a3cc0', ray: '#ffffff', face: '#2a2168', cut: ['#ffd98a', '#8cf0a8', '#7ab8ff', '#a48bff', '#ff8fd2', '#ff9f9f'] },
+});
+// 翼: 根元から開く4枚の刃 [角度, 長さ]。1枚を上の面(明るい)と下の面(暗い)に分ける
+const RFB_WING = [[-62, 74], [-36, 100], [-10, 116], [17, 96]];
+const RefreshBeatWing = ({ side }) => <svg className={`rbu-wing ${side}`} viewBox={side === 'l' ? '-124 -100 130 152' : '-6 -100 130 152'} aria-hidden="true"><g transform={side === 'l' ? 'scale(-1 1)' : undefined}>{RFB_WING.map(([deg, len], i) => <g key={i} transform={`rotate(${deg})`} data-i={i}><path className="u" d={`M12-9L${len * 0.62}-13L${len} 0H12z`}/><path className="d" d={`M12 0H${len}L${len * 0.58} 10L12 8z`}/></g>)}</g></svg>;
+const RefreshBeatHex = ({ rank, t }) => <span className="rbu-hex" data-t={t}><i/><u/><s/><b className={String(rank).length >= 3 ? 'w3' : undefined}>{rank}</b></span>;
+// 「ビートP 200」「セッション券 1枚」を、名前と数に分ける。品物の絵がある物は絵、無い物は今までの印
+const refreshBeatGain = (g) => { const m = /^(.+?)\s+([\d,]+.*)$/.exec(String(g.text || '')), name = m ? m[1] : String(g.text || ''); return { name, num: m ? m[2] : '', id: { 'ビートP': 'beatPoint', 'セッション券': 'session_ticket', '性格の種': 'buddy_trait_seed', 'カードパック券': 'cardPackTicket' }[name] || '' }; };
+// 札の下の小さい字。角の「5ランクごと」と同じ事は書かない
+const refreshBeatGainNote = (g) => String(g.note || '').replace(/^5ランクごとのおまけ(?:\((.*)\))?$/, '$1').replace(/\(ランク[\d,]+ → [\d,]+\)$/, '');
+// kind … beat / card(カードランク。形・動き・時刻は同じで、色と石だけ 42-refresh-g.jsx が替える)。gains の pic … 絵の部品(品物の絵が無い物)・tag … 角の札の字
+const refreshBeatRankUp = ({ kind = 'beat', stage, next, from, to, tierFrom, tierTo, tierUp, list, gainStart, label }) => { ensureRefreshBeatCss(); return (
+  <div data-player-rank-up-fx={kind} data-player-rank-up-fx-stage={stage} data-t={tierTo.t} data-up={tierUp ? '1' : undefined} data-n={Math.min(5, list.length)} className={`mh-prfx rbu ${stage}`} role="dialog" aria-modal="true"
+    aria-label={`${label}が${to}に上がりました`} tabIndex={0} onClick={next} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); next(); } }}>
+    <i className="rbu-rays" aria-hidden="true"><i/></i>
+    <div className="rbu-stage">
+      <div className="rbu-emblem" aria-hidden="true">
+        <i className="rbt-disc" data-t="up"><i className="rbt-base"/><i className="rbt-rim"/><i className="rbt-turn"><i className="rbt-face"/><i className="rbt-lit"/></i></i>
+        <RefreshBeatWing side="l"/><RefreshBeatWing side="r"/>
+        <i className="rbu-ring"/><i className="rbu-ring two"/><i className="rbu-chips"/><i className="rbu-sparks"/><i className="rbu-sparks two"/>
+        <span className="rbu-old l"><RefreshBeatHex rank={from} t={tierFrom.t}/></span><span className="rbu-old r"><RefreshBeatHex rank={from} t={tierFrom.t}/></span>
+        <span className="rbu-new"><RefreshBeatHex rank={to} t={tierTo.t}/></span>
+      </div>
+      <div className="rbu-title">RANK UP!</div>
+      <div className="rbu-kind">{label}<b>{from}</b><i aria-hidden="true"/><b>{to}</b></div>
+      {tierUp && <div className="rbu-band">{`${tierTo.name}に昇格!`}</div>}
+      {list.length > 0 && <ul className="rbu-gains" aria-label="もらった物">{list.map((g, i) => { const it = refreshBeatGain(g); return (
+        <li key={i} className={`mh-prfx-gain rbu-gain${g.bonus ? ' bonus' : ''}`} style={{ '--d': `${gainStart + i * 0.35}s` }}>
+          {(g.tag || g.bonus) && <em>{g.tag || '5ランクごと'}</em>}
+          <span className="pic" aria-hidden="true">{g.pic ? g.pic : it.id && itemMarkOf(it.id) ? <ItemSeal id={it.id}/> : cardIconNode(g.icon, 40)}</span>
+          <span className="txt"><small>{it.name}</small>{it.num && <b>{it.num}</b>}{refreshBeatGainNote(g) && <u style={JA_WRAP_STYLE}>{jaWrap(refreshBeatGainNote(g))}</u>}</span>
+        </li>); })}</ul>}
+    </div>
+    <div className="rbu-hint">{stage === 'play' ? '押すと先へ' : '押すと閉じる'}</div>
+    <i className="rbu-flash" aria-hidden="true"/>
+  </div>); };
+const RFB_HEX = 'polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%)';
+// 飛び散る光の粒(1つの点の影だけで描く。[横, 縦, 大きさ])
+const rfbDots = (n, r0, r1, colors, seed, k = 1) => Array.from({ length: n }, (_, i) => { const a = (i * 137.5 + seed) * Math.PI / 180, r = r0 + ((i * 7 + seed) % 10) / 10 * (r1 - r0); return `${Math.round(Math.cos(a) * r)}px ${Math.round(Math.sin(a) * r)}px 0 ${((i * 3 + seed) % 4 - 1) * k}px ${colors[i % colors.length]}`; }).join(',');
+const refreshBeatRankUpCss = () => { const U = `${RFB_H} .rbu.mh-prfx`, P = `${U}.play`, D = `${U}.done`; return `
+${U}{--h:clamp(96px,min(40cqw,18.5cqh),190px);--cy:37cqh;background:#0b0720;overflow:hidden;color:#fff}
+${U}::before{content:"";position:absolute;inset:0;background:radial-gradient(70cqmax 46cqmax at 50% var(--cy),color-mix(in srgb,var(--ray) 46%,#1d1145),#1d1145 46%,#0b0720 100%)}
+${Object.entries(RFB_RANK_COLORS).map(([t, c]) => `${U}[data-t="${t}"]{--l:${c.l};--a:${c.a};--b:${c.b};--c:${c.c};--ray:${c.ray}}${U} .rbu-hex[data-t="${t}"]{--fc:${c.face};--ink:${c.c};--cut:conic-gradient(from 0deg at 50% 47%,${c.cut[0]} 0 57.5deg,${c.cut[1]} 57.5deg 117.5deg,${c.cut[2]} 117.5deg 180deg,${c.cut[3]} 180deg 242.5deg,${c.cut[4]} 242.5deg 302.5deg,${c.cut[5]} 302.5deg)}`).join('')}
+${U}[data-n="4"],${U}[data-n="5"]{--cy:26cqh;--pic:48px}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain,${U}[data-n="3"] .rbu-gain{padding-top:18px}
+/* 光の筋。外側で開き、内側はゆっくり回って止まる(回り続けると、終わった後も大きい面を重ねたままになる) */
+${U} .rbu-rays{position:absolute;left:50%;top:var(--cy);width:640px;height:640px;margin:-320px 0 0 -320px;opacity:.95}
+${U} .rbu-rays>i{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--ray) 62%,#0000) 0 5deg,#0000 5deg 15deg,color-mix(in srgb,var(--ray) 34%,#0000) 15deg 18deg,#0000 18deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 24%,#0009 52%,#0000);mask:radial-gradient(closest-side,#000 24%,#0009 52%,#0000);transform:rotate(34deg)}
+${U}[data-t="5"] .rbu-rays>i{background:repeating-conic-gradient(from 0deg,#ff8fa08c 0 5deg,#0000 5deg 15deg,#ffe08a80 15deg 20deg,#0000 20deg 30deg,#a0f5b080 30deg 35deg,#0000 35deg 45deg,#8ad2ff8c 45deg 50deg,#0000 50deg 60deg,#d0a8ff8c 60deg 65deg,#0000 65deg 72deg)}
+${U} .rbu-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(var(--cy) - var(--h)*.95) 14px 44px;overflow:hidden auto;scrollbar-width:none}
+${U} .rbu-emblem{position:relative;flex:none;width:calc(var(--h)*1.9);height:calc(var(--h)*1.9);margin-bottom:calc(var(--h)*-.2)}
+/* 円盤石: 溝と縁の光は、上がったランクの色 */
+${U} .rbt-disc{--w:calc(var(--h)*1.9);--lit:var(--l);--rc:var(--b);--rg:color-mix(in srgb,var(--ray) 60%,#0000);--lx:50%;left:0;top:0;z-index:0}${rfbOf(`${U} `, ['.rbu-old', '.rbu-new'])}{z-index:2}${rfbOf(`${U} `, ['.rbu-wing', '.rbu-ring'])}{z-index:1}${rfbOf(`${U} `, ['.rbu-chips', '.rbu-sparks'])}{z-index:3}
+${U} .rbt-disc::before{background:radial-gradient(circle,#10091cb0 0,#10091c70 34%,#10091c00 52%)}
+${rfbOf(`${U} `, ['.rbt-lit', '.rbt-rim'])}{opacity:1}${U}[data-t="5"] .rbt-lit{background:${RFB_RAINBOW}}
+/* 六角: 外は6つの面、その内側に彫った石 */
+${U} .rbu-hex{position:relative;display:block;width:var(--h);height:calc(var(--h)*1.11);filter:drop-shadow(0 calc(var(--h)*.05) 0 #0009)}
+${rfbOf(`${U} .rbu-hex>`, ['i', 'u', 's'])}{position:absolute;inset:0;display:block;clip-path:${RFB_HEX};background:var(--cut);text-decoration:none}
+${U} .rbu-hex>i::after{content:"";position:absolute;inset:8.2%;clip-path:${RFB_HEX};background:#0b0514b8}
+${U} .rbu-hex>u{inset:10%;background:radial-gradient(90% 60% at 34% 16%,#ffffff8c,#fff0 70%),linear-gradient(#0000 40%,#0000005c),${RFB_ST} 30px 20px/200px,linear-gradient(var(--fc),var(--fc))}
+${U} .rbu-hex>s{background:none}${U} .rbu-hex>s::before{content:"";position:absolute;inset:-10% 0;width:34%;transform:translateX(-190%) skewX(-18deg);background:linear-gradient(90deg,#fff0,#ffffffb8,#fff0)}
+${U} .rbu-hex>b{position:absolute;inset:-3% 0 3%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--h)*.56);font-weight:900;line-height:1;letter-spacing:-.05em;color:#fff;-webkit-text-stroke:calc(var(--h)*.075) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--h)*.03) 0 var(--ink)}${U} .rbu-hex>b.w3{font-size:calc(var(--h)*.42)}
+${rfbOf(`${U} `, ['.rbu-old', '.rbu-new'])}{position:absolute;left:calc(50% - var(--h)*.5);top:calc(50% - var(--h)*.555)}
+${U} .rbu-old.l{clip-path:polygon(-10% -10%,54% -10%,41% 34%,57% 52%,44% 110%,-10% 110%)}${U} .rbu-old.r{clip-path:polygon(54% -10%,110% -10%,110% 110%,44% 110%,57% 52%,41% 34%)}
+/* 翼 */
+${U} .rbu-wing{position:absolute;top:calc(50% - var(--h)*.8);width:calc(var(--h)*.94);height:calc(var(--h)*1.1);overflow:visible;transform-origin:4% 66%}${U} .rbu-wing.r{left:calc(50% + var(--h)*.33)}${U} .rbu-wing.l{right:calc(50% + var(--h)*.33);transform-origin:96% 66%}
+${U} .rbu-wing path{stroke:#1a0d2ecc;stroke-width:1.6;stroke-linejoin:round}${U} .rbu-wing .u{fill:var(--a)}${U} .rbu-wing .d{fill:var(--b)}${U} .rbu-wing [data-i="0"] .d,${U} .rbu-wing [data-i="3"] .d{fill:var(--c)}${U} .rbu-wing [data-i="0"] .u,${U} .rbu-wing [data-i="3"] .u{fill:var(--b)}
+${U}[data-t="5"] .rbu-wing [data-i="0"] .u{fill:#ff9fc0}${U}[data-t="5"] .rbu-wing [data-i="1"] .u{fill:#ffe08a}${U}[data-t="5"] .rbu-wing [data-i="2"] .u{fill:#a0f5b0}${U}[data-t="5"] .rbu-wing [data-i="3"] .u{fill:#8ad2ff}
+/* 広がる輪・石のかけら・光の粒 */
+${rfbOf(`${U} `, ['.rbu-ring', '.rbu-chips', '.rbu-sparks'])}{position:absolute;left:50%;top:50%;opacity:0;pointer-events:none}
+${U} .rbu-ring{width:calc(var(--h)*1.5);height:calc(var(--h)*1.5);margin:calc(var(--h)*-.75) 0 0 calc(var(--h)*-.75);border-radius:50%;border:5px solid var(--a)}
+${U} .rbu-chips{width:6px;height:6px;box-shadow:${rfbDots(18, 24, 64, ['#c98f5c', '#8a5b34', '#ffe2a0'], 3)}}
+${U} .rbu-sparks{width:2px;height:2px;margin:-1px;box-shadow:${rfbDots(34, 34, 92, ['#fff', '#ffe08a', '#ffc45c', 'var(--l)'], 5, 0.5)}}${U} .rbu-sparks.two{box-shadow:${rfbDots(30, 22, 74, ['#fff6cf', 'var(--a)', '#ffe08a'], 2, 0.35)}}
+/* 題 */
+${U} .rbu-title{position:relative;z-index:1;flex:none;font-size:clamp(28px,calc(var(--h)*.37),70px);font-weight:900;font-style:italic;line-height:1.12;letter-spacing:.02em;white-space:nowrap;padding:0 .12em;color:#0000;background:linear-gradient(#fffdf0 12%,#ffe58c 42%,#e59a1c 55%,#ffd566 72%,#fff3c0);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 #7a4408) drop-shadow(0 3px 0 #4d2703) drop-shadow(0 4px 5px #000a)}
+${U} .rbu-kind{flex:none;display:flex;align-items:center;gap:8px;margin-top:4px;padding:3px 16px 5px;font-size:clamp(12px,calc(var(--h)*.095),16px);font-weight:900;line-height:1.3;color:#e6dcff;background:#120b2a;box-shadow:inset 0 0 0 1.5px #a98235;clip-path:${rfbCut(7)}}
+${U} .rbu-kind b{font-size:1.3em;line-height:1;color:#fff}${U} .rbu-kind b:last-child{font-size:1.55em;color:var(--a)}${U} .rbu-kind i{width:.72em;height:.86em;background:#ffd65c;clip-path:polygon(0 0,100% 50%,0 100%)}
+${U} .rbu-band{flex:none;align-self:stretch;margin:9px -14px 0;padding:6px 0 7px;text-align:center;font-size:clamp(16px,calc(var(--h)*.15),26px);font-weight:900;line-height:1.2;color:#fff;-webkit-text-stroke:4px #1a0d2e;paint-order:stroke fill;background:linear-gradient(90deg,#0000,color-mix(in srgb,var(--c) 90%,#0000) 16% 84%,#0000)}
+/* もらった物: 品物の絵を主役にした、石の台 */
+${U} .rbu-gains{flex:none;list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-width:560px}
+${U} .rbu-gain{position:relative;box-sizing:border-box;flex:0 1 calc(50% - 4px);max-width:190px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;text-align:center;opacity:1;${rfbPlate('#43357e', 60, 20, 'gold')}}
+${U}[data-n="3"] .rbu-gain,${U}[data-n="5"] .rbu-gain{flex-basis:calc(33.33% - 6px)}
+${U} .rbu-gain.bonus{background:${rfbStone('#7a5a9c', 150, 40)}!important;box-shadow:none!important}
+${U} .rbu-gain .pic{display:block;width:var(--pic,clamp(44px,calc(var(--h)*.46),76px));height:var(--pic,clamp(44px,calc(var(--h)*.46),76px));margin-bottom:-5px;background:radial-gradient(closest-side,#ffe9a066,#ffe9a000)}${U} .rbu-gain .pic .mhr-item{display:block;width:100%;height:100%;flex:none}${U} .rbu-gain .pic img{width:100%;height:100%;object-fit:contain;transform:translate(7%,4%)}
+${U} .rbu-gain .txt{display:block;min-width:0}${U} .rbu-gain small{display:block!important;font-size:12px;font-weight:900;line-height:1.25;color:#efe8ff}${U} .rbu-gain b{font-size:22px;line-height:1.1;color:#ffe58c;text-shadow:0 2px 0 #1a0d2e;white-space:nowrap}
+${U} .rbu-gain u{display:block;margin-top:2px;font-size:10px;font-weight:700;line-height:1.3;text-decoration:none;color:#cfc3f2}
+${U} .rbu-gain em{position:absolute;left:0;top:0;padding:1px 9px 2px 7px;font-size:10px;font-weight:900;font-style:normal;line-height:1.4;color:#3a2505;background:#ffd65c;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+${U} .rbu-hint{position:absolute;left:0;right:0;bottom:max(12px,var(--mh-sa-bottom,0px));text-align:center;font-size:13px;font-weight:900;color:#f3edff;text-shadow:0 1px 3px #000}
+${U} .rbu-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* 背の低い縦(320×568) */
+@container (orientation:portrait) and (max-height:620px){${U} .rbu-stage{--h:104px;padding-bottom:30px}${U}[data-n="4"],${U}[data-n="5"]{--cy:19.5cqh;--pic:36px}${U}[data-n="4"] .rbu-stage,${U}[data-n="5"] .rbu-stage{--h:80px}${U}[data-n] .rbu-gain{padding:5px 4px 8px}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{padding-top:16px}${U} .rbu-gains{margin-top:8px;gap:6px}${U} .rbu-gain b{font-size:18px}${U}[data-n="4"] .rbu-gain u,${U}[data-n="5"] .rbu-gain u{display:none}${U} .rbu-hint{bottom:4px;font-size:12px}}
+/* 横: 印・題・もらった物を、まん中に縦に並べる */
+@container (orientation:landscape) and (max-height:520px){${U}[data-n]{--cy:29cqh}${U}[data-n="4"],${U}[data-n="5"]{--cy:28.5cqh}${U} .rbu-stage{--h:clamp(84px,27cqh,140px);padding-bottom:24px}${U} .rbu-emblem{margin-bottom:calc(var(--h)*-.42)}${U} .rbu-title{font-size:calc(var(--h)*.4)}${U} .rbu-kind{margin-top:1px;padding:1px 14px 3px}
+${U} .rbu-band{margin-top:5px;padding:3px 0 4px}${U} .rbu-gains{margin-top:7px;max-width:740px;flex-wrap:nowrap;gap:7px}${U}[data-n] .rbu-gain{--pic:46px;flex:0 1 250px;max-width:none;flex-direction:row;gap:6px;padding:3px 10px 7px;text-align:left}${U}[data-n] .rbu-gain .pic{margin:0}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{--pic:40px;padding:13px 6px 7px;gap:4px}${U}[data-n] .rbu-gain small{white-space:nowrap}${U}[data-n="5"] .rbu-gain small{font-size:11.5px;letter-spacing:-.03em}${U} .rbu-gain b{font-size:19px}
+${U}[data-n="3"] .rbu-gain u,${U}[data-n="4"] .rbu-gain u,${U}[data-n="5"] .rbu-gain u{display:none}${U} .rbu-hint{bottom:max(5px,var(--mh-sa-bottom,0px));font-size:12px}}
+@container (orientation:landscape) and (max-height:345px){${U} .rbu-stage{padding-bottom:20px}${U}[data-n] .rbu-gain{--pic:36px;flex-basis:200px;padding:2px 7px 6px;gap:4px}${U}[data-n="4"],${U}[data-n="5"]{--cy:24cqh}${U}[data-n="4"] .rbu-stage,${U}[data-n="5"] .rbu-stage{--h:74px}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{--pic:28px;flex-direction:column;gap:0;padding:14px 3px 7px;text-align:center}${U} .rbu-gain u{display:none}${U} .rbu-gain b{font-size:16px}${U} .rbu-gain small{font-size:11px}${U} .rbu-hint{font-size:11px;bottom:4px}}
+/* 動き */
+${P}{animation:rbuIn .18s ease-out}
+${P} .rbt-lit,${P} .rbt-rim{animation:rbuLeak .95s linear both}${P} .rbu-old .rbu-hex{animation:rbuShake .5s ease-in both}${P} .rbu-old.l{animation:rbuBreakL .42s cubic-bezier(.3,.1,.7,1) .5s both}${P} .rbu-old.r{animation:rbuBreakR .42s cubic-bezier(.3,.1,.7,1) .5s both}
+${P} .rbu-chips{animation:rbuBurst .6s cubic-bezier(.1,.7,.3,1) .5s both}${P} .rbu-new{animation:rbuPop .55s cubic-bezier(.2,1.5,.4,1) .75s both}${P} .rbu-rays{animation:rbuRays .8s cubic-bezier(.1,.8,.3,1) .75s both}${P} .rbu-rays>i{animation:rbuTurn 3.8s cubic-bezier(.2,.6,.4,1) .75s both}
+${P} .rbu-ring{animation:rbuRing .75s ease-out .75s}${P} .rbu-ring.two{animation-delay:.92s;animation-duration:.95s}${P} .rbu-sparks{--s:2.6;animation:rbuBurst 1.25s cubic-bezier(.1,.7,.3,1) .75s both}${P} .rbu-sparks.two{--s:3.6;animation-duration:1.7s;animation-delay:.8s}
+${P} .rbu-wing.r{animation:rbuWingR .5s cubic-bezier(.2,1.5,.4,1) .9s both}${P} .rbu-wing.l{animation:rbuWingL .5s cubic-bezier(.2,1.5,.4,1) .9s both}
+${P} .rbu-title{animation:rbuSlam .38s cubic-bezier(.2,.9,.3,1) .9s both}${P} .rbu-kind{animation:mhPrfxFade .3s ease-out 1.15s both}${P} .rbu-band{animation:mhPrfxBand .5s ease-out 1.3s both}${P} .rbu-gain{animation:rbuLand .42s cubic-bezier(.3,1.3,.5,1) var(--d) both}
+${P} .rbu-flash{animation:rbuFlash .5s ease-out .72s}${U}[data-up].play .rbu-flash{--f:.92;animation-duration:.7s}
+${rfbOf(`${U} .rbu-new `, ['.rbu-hex>s::before'])}{animation:rbuShine 4.6s ease-in-out 1.7s infinite!important}
+${rfbOf(`${D} `, ['.rbu-old', '.rbu-ring', '.rbu-chips', '.rbu-sparks', '.rbu-flash'])}{display:none}
+@keyframes rbuIn{from{opacity:0}}
+@keyframes rbuLeak{0%{opacity:0}50%{opacity:.75}56%{opacity:.35}80%{opacity:1}}
+@keyframes rbuShake{0%{transform:none}15%{transform:translate(-3px,1px) rotate(-2deg)}30%{transform:translate(4px,-1px) rotate(2deg)}45%{transform:translate(-5px,0) rotate(-3deg)}60%{transform:translate(6px,1px) rotate(4deg) scale(1.03)}75%{transform:translate(-7px,-1px) rotate(-4deg) scale(1.05)}90%{transform:translate(6px,0) rotate(4deg) scale(1.08)}100%{transform:scale(1.1)}}
+@keyframes rbuBreakL{0%{transform:none;opacity:1}100%{transform:translate(-96px,70px) rotate(-46deg) scale(.8);opacity:0}}
+@keyframes rbuBreakR{0%{transform:none;opacity:1}100%{transform:translate(96px,70px) rotate(46deg) scale(.8);opacity:0}}
+@keyframes rbuBurst{0%{opacity:0;transform:scale(.3) rotate(20deg)}12%{opacity:1}60%{opacity:1}100%{opacity:0;transform:scale(var(--s,2.1)) rotate(45deg)}}
+@keyframes rbuPop{0%{opacity:0;transform:scale(.25)}30%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rbuRays{0%{opacity:0;transform:scale(.15)}100%{opacity:.95;transform:none}}
+@keyframes rbuTurn{from{transform:none}to{transform:rotate(34deg)}}
+@keyframes rbuRing{0%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(2.7)}}
+@keyframes rbuWingR{0%{opacity:0;transform:rotate(64deg) scale(.3)}100%{opacity:1;transform:none}}
+@keyframes rbuWingL{0%{opacity:0;transform:rotate(-64deg) scale(.3)}100%{opacity:1;transform:none}}
+@keyframes rbuSlam{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:none}}
+@keyframes rbuLand{0%{opacity:0;transform:translateY(-46px) scale(1.18)}70%{opacity:1;transform:translateY(3px) scale(1.02,.97)}100%{opacity:1;transform:none}}
+@keyframes rbuFlash{0%{opacity:var(--f,.6)}28%{opacity:calc(var(--f,.6)*.4)}60%{opacity:calc(var(--f,.6)*.1)}100%{opacity:0}}
+@keyframes rbuShine{0%{transform:translateX(-190%) skewX(-18deg)}22%,100%{transform:translateX(420%) skewX(-18deg)}}
+@media(prefers-reduced-motion:reduce){${U} .rbu-new .rbu-hex>s::before{animation:none!important}}
+`; };
+
 // ==== ランキング(この曲・総合・週間・イベント・マスモン・ビートランク) ====
 // 順位の数字を円盤石に刻む。1位は金の縁の大きい板、2位と3位は鉄の縁の板、4位から下は線だけの行。自分の行は明るい石に金の印
 // 順位の名前。長い名前を「…」で切らずに、置ける幅へ字の大きさを合わせる(10px まで)。--n は全角で数えた長さ。
@@ -572,6 +705,11 @@ R main[data-rhythm-ranking] [data-rhythm-ranking-tabs]{padding:3px 10px 3px 4px!
 const RFB_MAIN = `color:#2f1b02!important;text-shadow:0 1px 0 #fff8;${rfbPlate('#e8b850', 20, 70, 'main')}`;
 const RFB_IRON = `color:#efe8ff!important;text-shadow:0 1px 2px #000a;${rfbPlate('#54479a', 120, 30, 'iron')}`;
 const rfbRoomLow = (h) => { const m = `${h}main[data-rhythm-multi] `; return `${h}main[data-rhythm-multi]>header>div>b{display:none}${h}main[data-rhythm-multi]>header>div>small{font-size:10px!important;line-height:1.2!important}${m}[data-rhythm-multi-result-chat]{padding-top:2px!important}${m}[data-rhythm-multi-result-chat][data-rhythm-multi-result-chat]>[data-rhythm-multi-chat-open]{height:38px!important;min-height:0!important}${m}[data-rhythm-song-detail]{padding:5px 10px 4px!important;overflow-y:auto!important}${m}[data-rhythm-difficulty]{height:36px!important}${m}[data-rhythm-difficulty][aria-pressed=true]{height:41px!important}${m}[data-rhythm-difficulty]>b{font-size:16px!important}${m}[data-rhythm-song-act]{margin-top:3px!important}${m}[data-rhythm-song-act] .mhg-plate:not(.thin){height:42px!important;min-height:0!important;margin:0!important;padding-block:0 2px!important;font-size:16px}${m}[data-rhythm-song-footer]{margin-top:3px!important}${m}[data-rhythm-song-footer] button{height:32px!important;min-height:0!important;margin:0!important;padding-block:0 2px!important}${m}[data-rhythm-song-stats]{margin-top:0!important}${m}[data-rhythm-demo-best]{font-size:15px!important;line-height:1.2!important}${m}[data-rhythm-difficulty-lock-hint]{margin:0!important;line-height:1.1}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select])>[data-rhythm-multi-cards]{min-height:88px!important}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select]) [data-rhythm-multi-member]{padding-top:7px!important;padding-bottom:2px!important}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select]) [data-rhythm-multi-member]>span.shrink-0{padding:1px}${h}main[data-rhythm-multi]:not([data-rhythm-multi-step=select]) [data-rhythm-multi-member] small.text-slate-400{line-height:1}${m}[data-rhythm-multi-drawn-box]>span:first-child{width:52px!important;height:52px!important}${m}[data-rhythm-multi-difficulty]{min-height:44px!important}${m}[data-rhythm-multi-ready]{min-height:46px!important}${m}[data-rhythm-multi-look],${m}[data-rhythm-multi-live-toggle]{min-height:28px!important}`; };
+// 縦の結果: 曲名が4行になる長い曲・切り欠きのある端末でも、札の中身(難易度の字)と友情Lv の行が切れないようにする(2026-12-23・まとめの PR の CI。CI の英字は手元より14%広い)
+//   吹き出しの段を 58→48px、育ちの札の上下を詰め、「連続」の札は1行に。札の列が低い時(152px 以下 = 難易度の字が2行の時に要る高さ)は、顔を小さくして中身を収める。それでも足りない時は、育ちの札を縮めずに、まとめの欄ごと送る
+const rfbMultiResultTall = (V) => { const row = `${V}[data-rhythm-multi-result-row]`, say = `${V}[data-rhythm-multi-result-bubble]`; return `@media(orientation:portrait){${V}[data-rhythm-multi-streak]{padding-inline:5px!important;white-space:nowrap;letter-spacing:-.08em}${V}[data-rhythm-multi-result-cards]{container-type:size}${V}[data-rhythm-buddy-growth-list]{flex-shrink:0!important}${V}[data-rhythm-buddy-growth-list]>*{padding-block:2px!important}${say} [data-ja-keep]{white-space:normal!important}}
+@media(orientation:portrait) and (min-height:700px){${V}[data-rhythm-multi-result-cards]{padding-top:48px!important}${V}[data-rhythm-multi-result-bubbles]{height:48px!important}${say}>span{padding:0 2px 1px!important;font-size:10px!important;line-height:1.2!important;letter-spacing:-.06em}${say}[data-rhythm-multi-stamp-bubble]>span>img{width:28px!important;height:28px!important}}
+@container(max-height:152px){${row}{padding-bottom:3px!important}${row}>span.shrink-0:first-of-type>:first-child{width:40px!important;height:40px!important}${row}>span.shrink-0:nth-of-type(2){margin-top:1px!important}${row}>[data-rhythm-multi-fc-label]{height:12px;line-height:12px!important}${row}>small:not([data-rhythm-multi-fc-label]){margin-top:1px!important}}`; };
 const refreshBeatRoomCss = () => { const M = `${RFB_H} main[data-rhythm-multi]`, G = `${M}>header`, E = `${RFB_H}[data-mh-refresh] main[data-rhythm-mode-select] `, DISC = "url('images/home-refresh/ui/disc-face.webp')", BAND = rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006'), PANEL = `background:${RFB_INSET}!important;border:0!important;border-radius:0!important;box-shadow:inset 0 0 0 1px #4f4386!important;clip-path:${rfbCut(8)}`;
   const TOOLS = ['[data-rhythm-buddy-header]', '[data-rhythm-orientation-toggle]', '[data-rhythm-multi-live-header]', '[data-rhythm-multi-options-open]', '[data-rhythm-multi-invite-open]', '[data-rhythm-multi-chat-open]'];
   return `
@@ -645,6 +783,7 @@ ${M}[data-rhythm-multi-step=result] div.bg-slate-800.rounded-full{height:13px;ba
 ${M} [data-rhythm-multi-result-row]{border:0!important;border-radius:6px!important;background:${rfbStone('#463a80', 60, 20)}!important;box-shadow:inset 0 0 0 1.5px #a99ddb,inset 0 0 0 3px #05030c66,0 3px 0 #130c33,0 5px 8px #0008!important}
 ${M} [data-rhythm-multi-result-row].mhmv-mvp{background:${rfbStone('#8a6a2c', 150, 40)}!important;box-shadow:inset 0 0 0 2px #f4d27c,inset 0 0 0 3.5px #8a5a18,0 3px 0 #4a3110,0 5px 8px #0008!important}
 ${M} [data-rhythm-multi-result-row]>span.shrink-0:first-of-type{border-radius:50%;padding:5px;margin:-5px 0;background:${DISC} 50% 50%/100% 100%;box-shadow:0 0 0 1.5px #05030c,0 3px 6px #0009}${M} [data-rhythm-multi-score]{color:#ffe09a;font-size:15px!important;text-shadow:0 1px 2px #000c}
+${rfbMultiResultTall(`${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-multi] `)}
 ${M}[data-rhythm-multi-step=result]>div:last-of-type:not([data-rhythm-multi-stats]){border:0!important;border-top:3px solid #e0ad45!important;background:${BAND}!important}
 ${M} [data-rhythm-buddy-growth-list]>*{border:0!important;border-radius:0!important;background:${RFB_INSET}!important;box-shadow:inset 3px 0 0 #9bd66b,inset 0 0 0 1px #4f4386!important}
 ${rfbOf(`${M} `, ['[data-rhythm-multi-chat-stamp]', '[data-rhythm-multi-result-chat]>[data-rhythm-multi-chat-open]'])}{padding-bottom:3px!important;${RFB_IRON}}${M} [data-rhythm-multi-result-chat]>[data-rhythm-multi-chat-open]{min-height:44px!important;justify-content:center}
@@ -703,7 +842,7 @@ const ensureRefreshBeatCss = () => {
     const V = { gold: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#2a1c08' }, iron: { rim: ['#cfc6f2', '#8d80c4', '#4b4180', '#a99ddb'], under: '#130c33', w: 2 }, main: { rim: ['#fff8dc', '#ffe08a', '#a86f1c', '#fff0b8'], under: '#6b430f', line: '#8a5510' }, sel: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' }, key: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' } };
     const vars = Object.entries(V).map(([k, o]) => `--rbt-${k}:${refreshBeatFrame({ ...o, T: RFB_PLATES[k][0], c: RFB_PLATES[k][1] })}`).concat(Object.entries(RFB_MARKS).map(([k, p]) => `--rfm-${k}:${refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${p}</svg>`)}`)).join(';');
     const el = document.createElement('style'); el.id = 'mh-refresh-beat-css';
-    el.textContent = (`${rfbOf(`${RFB_H} `, ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]', 'main[data-rhythm-ranking]', 'main[data-rhythm-multi]', 'main[data-rbto]'])}{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankCss() + refreshBeatRoomCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
+    el.textContent = (`${rfbOf(`${RFB_H} `, ['main[data-rhythm-demo-home]', '[data-rhythm-result]', 'main[data-rhythm-mode-select]', 'main[data-rhythm-ranking]', 'main[data-rhythm-multi]', 'main[data-rbto]', '.rbu'])}{${vars}}` + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankUpCss() + refreshBeatRankCss() + refreshBeatRoomCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(el);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 };

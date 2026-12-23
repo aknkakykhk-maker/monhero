@@ -881,7 +881,7 @@ const cardRankFxGains = (gain) => {
     ...(basePoint ? [{ icon: refreshCardBeat('💰'), text: `ビートP ${basePoint.toLocaleString()}` }] : []),
     ...(bonusPoint ? [{ icon: refreshCardBeat('💰'), text: `ビートP ${bonusPoint.toLocaleString()}`, note: '5ランクごとのおまけ', bonus: true }] : []),
     ...(gain.tickets ? [{ icon: '🎟️', text: `カードパック券 ${gain.tickets}枚`, note: '5ランクごとのおまけ', bonus: true }] : []),
-    ...frames.map((f) => ({ icon: '🧠', text: cardLevelFrameText(f) })),
+    ...(homeRefreshOn() ? refreshCardFrameGains(frames) : frames.map((f) => ({ icon: '🧠', text: cardLevelFrameText(f) }))),
   ];
 };
 const CardRankResult = ({ gain }) => {

@@ -97,6 +97,21 @@ const STORY_BG_BQ0_MUA_ROOM = "images/story-bg/bq0_mua_room.jpg?v=5796e59cfbaf";
 const STORY_BG_BQ0_MOTHER_SONG = "images/story-bg/bq0_mother_song.jpg?v=5588482e6528";
 const STORY_BG_BQ0_BIRTHDAY_DOOR = "images/story-bg/bq0_birthday_door.jpg?v=ecc2e44a403a";
 const STORY_BG_BQ0_TOWN_SILENT = "images/story-bg/bq0_town_silent.jpg?v=e74301805ac4";
+// 第4章(2026-12-22・プログラムで描いた絵。描き方 docs/spec/BEAT_QUEST_SCENE_ART.md)
+const STORY_BG_BQ4_GATE = "images/story-bg/bq4_bg_gate.webp?v=2f1b1b598046";
+const STORY_BG_BQ4_YARD = "images/story-bg/bq4_bg_yard.webp?v=a4a04e6e2ceb";
+const STORY_BG_BQ4_INN = "images/story-bg/bq4_bg_inn.webp?v=7a4cac226a2d";
+const STORY_BG_BQ4_STAIRS = "images/story-bg/bq4_bg_stairs.webp?v=5dc28a091bea";
+const STORY_BG_BQ4_SQUARE = "images/story-bg/bq4_bg_square.webp?v=76caef04841a";
+const STORY_BG_BQ4_QUARRY = "images/story-bg/bq4_bg_quarry.webp?v=10c09bdf5fc8";
+const STORY_BG_BQ4_LEDGE = "images/story-bg/bq4_bg_ledge.webp?v=6db73c85c2f1";
+const STORY_BG_BQ4_FLUE = "images/story-bg/bq4_bg_flue.webp?v=7c150f08d4c7";
+const STORY_BG_BQ4_HUT = "images/story-bg/bq4_bg_hut.webp?v=66d9085d6577";
+const STORY_BG_BQ4_TOWER = "images/story-bg/bq4_bg_tower.webp?v=70e84ba06a32";
+const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=bfa2609037a1";
+const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=ceb1dfb54c46";
+const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=2a5e4e1c9e0b";
+const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=07ea6a71e45b";
 const STORY_SCENE_IMAGES = Object.freeze({
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
@@ -153,6 +168,20 @@ const STORY_SCENE_IMAGES = Object.freeze({
   bq2_undersea_passage: STORY_BG_BQ2_UNDERSEA_PASSAGE,
   bq2_undersea_hall: STORY_BG_BQ2_UNDERSEA_HALL,
   // ビートクエスト第3章「宝箱の島」の場面(2026-12-19 ぽっけ作)
+  bq4_gate: STORY_BG_BQ4_GATE,
+  bq4_yard: STORY_BG_BQ4_YARD,
+  bq4_inn: STORY_BG_BQ4_INN,
+  bq4_stairs: STORY_BG_BQ4_STAIRS,
+  bq4_square: STORY_BG_BQ4_SQUARE,
+  bq4_quarry: STORY_BG_BQ4_QUARRY,
+  bq4_ledge: STORY_BG_BQ4_LEDGE,
+  bq4_flue: STORY_BG_BQ4_FLUE,
+  bq4_hut: STORY_BG_BQ4_HUT,
+  bq4_tower: STORY_BG_BQ4_TOWER,
+  bq4_chains: STORY_BG_BQ4_CHAINS,
+  bq4_gallery: STORY_BG_BQ4_GALLERY,
+  bq4_bell: STORY_BG_BQ4_BELL,
+  bq4_outlook: STORY_BG_BQ4_OUTLOOK,
   bq3_beach: STORY_BG_BQ3_BEACH,
   bq3_grove: STORY_BG_BQ3_GROVE,
   bq3_bell_town: STORY_BG_BQ3_BELL_TOWN,
@@ -781,11 +810,11 @@ const BREEDER_MARKET_ITEMS = [
   // スコア・ランキング・クリア回数・マスモン登録は対象外(通常のクリアとは別扱い)。
   //
   // 販売価格は序=3000 / 破=5000 / 急=7000 / 極=15000 / 覇=30000。報酬計算とは独立した固定価格。
-  { id:'skip_ticket_jo',  name:"スキップチケット・序", type:'item', emoji:"⏩", cost:3000, usage:'battleSkip', skipDifficulty:'Normal', desc:"バトルのNormalで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
-  { id:'skip_ticket_ha',  name:"スキップチケット・破", type:'item', emoji:"⏭️", cost:5000, usage:'battleSkip', skipDifficulty:'Hard',   desc:"バトルのHardで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
-  { id:'skip_ticket_kyu', name:"スキップチケット・急", type:'item', emoji:"⚡", cost:7000, usage:'battleSkip', skipDifficulty:'Expert', desc:"バトルのExpertで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
-  { id:'skip_ticket_kiwami', name:"スキップチケット・極", type:'item', emoji:"🔥", cost:15000, usage:'battleSkip', skipDifficulty:'Master', desc:"バトルのMasterで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
-  { id:'skip_ticket_haou', name:"スキップチケット・覇", type:'item', emoji:"👑", cost:30000, usage:'battleSkip', skipDifficulty:'GrandMaster', desc:"バトルのGrand Masterで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
+  { id:'skip_ticket_jo',  name:"スキップチケット・序", type:'item', emoji:"⏩", cost:3000, usage:'battleSkip', skipDifficulty:'Normal', desc:"クイックモード（報酬方針「育成」）のNormalで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
+  { id:'skip_ticket_ha',  name:"スキップチケット・破", type:'item', emoji:"⏭️", cost:5000, usage:'battleSkip', skipDifficulty:'Hard',   desc:"クイックモード（報酬方針「育成」）のHardで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
+  { id:'skip_ticket_kyu', name:"スキップチケット・急", type:'item', emoji:"⚡", cost:7000, usage:'battleSkip', skipDifficulty:'Expert', desc:"クイックモード（報酬方針「育成」）のExpertで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
+  { id:'skip_ticket_kiwami', name:"スキップチケット・極", type:'item', emoji:"🔥", cost:15000, usage:'battleSkip', skipDifficulty:'Master', desc:"クイックモード（報酬方針「育成」）のMasterで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
+  { id:'skip_ticket_haou', name:"スキップチケット・覇", type:'item', emoji:"👑", cost:30000, usage:'battleSkip', skipDifficulty:'GrandMaster', desc:"クイックモード（報酬方針「育成」）のGrand Masterで使う。1枚消費して、ボスまで倒したときと同じ絆経験値・ブリーダー経験値・ダイヤを受け取れる。まとめて使うこともでき、その場合は枚数ぶん受け取れる。スコアとランキングには記録されない。" },
   // 限界突破専用のアイテム。マーケットでは売らない(shop:false)ので、
   // 入手はチャレンジモード・クイックモードのクリア報酬だけ。
   // 必要数は限界突破1回ごとに増える(1回目5個・以降+1個)。計算は game-system.jsx の

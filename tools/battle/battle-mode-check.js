@@ -650,7 +650,9 @@ check('開いたときは真ん中のコピーから始める',
 // 難易度選択はいつでもノーマルから。前に遊んだ難易度を引きずらない
 check('難易度選択の既定はノーマル', has("const BATTLE_DEFAULT_DIFFICULTY = 'Normal';"));
 check('難易度選択を開くたびに既定へ戻す',
-  has("const start=battleTutorialStep!=null?'Beginner':BATTLE_DEFAULT_DIFFICULTY;")
+  // 助言の「やってみる」から来たときだけ、1回かぎりで Beginner を見せる(読んだらすぐ消すので、次に開くと既定へ戻る)
+  /const start=battleTutorialStep!=null\?'Beginner':\(difficultyStartOnceRef\.current\|\|BATTLE_DEFAULT_DIFFICULTY\);\s*difficultyStartOnceRef\.current=null;\s*setDifficulty\(start\);/.test(source)
+    && (source.match(/difficultyStartOnceRef\.current\s*=(?!=)\s*(?!null)/g)||[]).length===1
     && has('const index=Object.keys(DIFFICULTY_SETTINGS).indexOf(start);'));
 check('既存のバトル画面の難易度は今までどおり引き継ぐ',
   has("if(gameState!=='BATTLE_MENU'||battleMenuTab!=='difficulty')return;") && !/BATTLE_MENU'\|\|battleMenuTab!=='difficulty'\)return;\s*setDifficulty/.test(source));

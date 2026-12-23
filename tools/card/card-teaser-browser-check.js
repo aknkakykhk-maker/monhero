@@ -136,7 +136,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     const app = fs.readFileSync(path.join(root, 'monster-hero/src/parts/60-app.jsx'), 'utf8');
     check('⑥ 公開の印を立てたら、予告の札が下りてふつうの入口に替わる式になっている',
       app.includes('cardBattleTeaser={!EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&!cardBattleDebugHome}')
-      && app.includes('cardBattleVisible={(EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome}'));
+      && app.includes('cardBattleVisible={cardMarketVisible}')
+      && app.includes('const cardMarketVisible = (EVENT_REPLAY_RELEASE_FLAGS.cardBattle && cardBattleIntroSeenFlag) || cardBattleDebugHome;'));
     check('どこでも実行時エラーが出ない', fatal.length === 0, fatal.slice(0, 2).join(' / '));
   } catch (e) {
     check('途中で止まらずに最後まで進む', false, String(e && e.message || e).split('\n')[0]);

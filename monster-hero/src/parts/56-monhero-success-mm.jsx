@@ -50,7 +50,7 @@ function MsxMmArt({ m, size, thumb = false }) {
   const dyed = Array.isArray(m.colors) && m.colors.some(Boolean) && typeof DyedMonsterImage === 'function';
   const img = dyed
     ? <DyedMonsterImage baseId={m.species} src={msxMonImg(m.species)} masuColors={m.colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-    : <img src={src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>;
+    : <img src={src} alt="" draggable={false} style={monsterArtStyle(src, { width: '100%', height: '100%', objectFit: 'contain' })}/>;
   const kira = m.awake && typeof MsxKira === 'function' && typeof msxKiraOf === 'function';
   return <span className="mm-art" style={{ width: size, height: size }}>{kira ? <MsxKira kind={msxKiraOf(m.awake)} small={thumb}>{img}</MsxKira> : img}</span>;
 }

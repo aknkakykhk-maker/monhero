@@ -31,7 +31,7 @@
    済み: 台詞・記録・「したこと」の札の重なり(G20)。`node tools/card/card-refresh-shoot.js <出力> --only cutline --sizes tate,s320,yoko,s568` で毎回同じ場面を作って測る
    済み: 戦い方のアイコン(G21)・立ち絵を体の真ん中に・ビートPの玉(G22)
    社長 OK(12/23「この形で進める」・窓口が中継): 対戦前の VS の画面(G23。`42-refresh-g.jsx` の `RefreshCardVs`)。#10583 が main に入ったら、最新の main へ入れて PR を出す。いまは枝 `claude/card-vs-takujo-20261223`
-   返事待ち: 相手を選ぶ画面のデッキの選び口を1行44pxに(G24・同じ枝)
+   窓口 OK: 相手を選ぶ画面のデッキの選び口を1行44pxに(G24・VS と同じ PR に入れてよい)
    VS の重さ: `node tools/card/card-vs-shoot.js <出力> --weight`。CPU は本番の約1.3倍(縦 181→243ms・横 219→287ms・2.3秒の合計)・コマ落ち0・絵の量 +0.5MB
 4. 重さ: 図鑑 +5%・オプション +10% ほど、開いた時の CPU が本番より多い(縦390・3回の中央値。本番側も測るたびに2〜3割揺れる)。JS のメモリは +0.5MB
 5. どの検査でも新しい見た目で回せる: `NODE_OPTIONS="--require $PWD/tools/boot/refresh-preload.js" node tools/card/<検査>.js`
@@ -43,3 +43,12 @@
 ## 道具
 
 `tools/card/card-refresh-shoot.js`(使い方は先頭)。写真 = `--only … --sizes …`・押す確認 = `--press`・重さ = `--weight`(対戦の道は `--battle` も)・切のとき画素で比べる = `--off --still`
+
+## いまの所(2026-12-23 11時ごろ・PR を出す前)
+
+- 枝 `claude/card-rankup-takujo-20261223` 1本に、**VS・選び口44px・カードランクのお祝い** が全部入っている(キョクメンくんの枝 `claude/beat-check-fixes-20261223` も取り込み済み)。社長 OK: VS「この形で進める」・お祝い「この形で進める」(窓口が中継)。選び口は窓口 OK
+- 次にすること: #10583 が main に入ったら、最新の main を取り込み、`node tools/run-checks.js --changed` を回して、2つまとめて1本の PR(印は切のまま)。キョクメンくんの PR が先なら、main から取り込み直す
+- **VS の重さ**(2.3秒の合計・5回の中央値): CPU 縦 60.6→64.5ms / 横 60.4→89.0ms(横は 63〜90 と揺れる)。重ねる枚数 19→17。絵 23.0→24.0MB。遅れたコマ 0。効いたのは、景色を canvas でなく先に切り出した画像(`scenes/card-tate.webp`・`card-yoko.webp`)にした事。残りは毎コマに薄く散っていて、景色と石の絵の分(+1MB)と合わせ、見た目か動きを変えないと下がらない
+- 測る時の決まり: 裏のタイトル画面を消し、カードの画面の印を先に付けてから測る(道具に入れた)。ほかの物を同時に動かさない
+- `card-battle-browser-check.js` を新しい見た目で回すと2件 NG。①パックを開ける所の時間切れ = 新しい開け方に「open」の段階が無い(専用の `card-pack-stone-browser-check.js` がある) ②⑲「まとめ」= 前から時々落ちる物(HANDOFF.md)。どちらも VS・お祝いの変更とは別
+- 残り: 結果・デッキ登録・大会・個人杯・マルチの部屋の重さの測り / iPhone の実機

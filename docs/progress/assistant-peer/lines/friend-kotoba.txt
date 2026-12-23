@@ -29,10 +29,10 @@ visit kiki line=greet | kiki happy {name}、どうぞお入りくださいな♪
 visit kiki line=greet doing=snack | kiki happy ちょうど、お茶菓子をいただいていたところでつ。おひとついかが？
 visit kiki line=greet doing=practice | kiki wink モンヒロビートの練習中でした。ちから全開でいきまつよ♪
 visit kiki line=greet doing=training | kiki happy ゴーレムさんのお世話をしていました。立派でしょう？
-visit kiki line=greet doing=cards | kiki wink カードを並べていたところでつ。攻撃のカードばかりですね♪
+visit kiki line=greet doing=cards | kiki wink カードを並べていたところでつ。攻撃のカードばかりでつね♪
 visit kiki line=greet doing=read | kiki normal 本を読んでいました。静かな時間は、いいものでつね
 visit kiki line=greet doing=idle | kiki happy ぼんやりお茶を飲んでいたところでした。ゆっくりしていってくださいね
-visit kiki line=reply | kiki happy ありがとうございます。くつろいでくださいね♪
+visit kiki line=reply | kiki happy ありがとうございまつ。くつろいでくださいね♪
 visit kiki line=reply | kiki happy そう言っていただけると、うれしいでつ
 visit kiki line=reply | kiki normal どうぞ、お茶でもいれましょうか
 visit kiki line=sleep | kiki normal …すぅ…お茶が…さめてしまいまつ…

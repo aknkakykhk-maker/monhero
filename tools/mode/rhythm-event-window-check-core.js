@@ -793,7 +793,7 @@ check('交換保存はビートP・ダイヤ・所持品を1取引で扱う',(()
 })());
 check('マーケットを開くたびビートP保存値を読み直す',
   // 2026-12-22 ホーム刷新: HOME の入口も、ほかの画面の下の共通タブも、同じ openHomeMarket を通る
-  /const openHomeMarket = async \(\) => \{\s*addAssistantBond\('market'\); setMarketExchangeError\(''\);\s*setRhythmEventPoints\(await loadRhythmEventPoints\(\)\);setGameState\('BREEDER_MARKET'\);\s*\};/.test(app)
+  /const openHomeMarket = async \(\) => \{\s*addAssistantBond\('market'\); setMarketExchangeError\(''\); setMarketReturnToCard\(false\);\s*(?:if \(cardMarketVisible\)[^\n]*\n)?\s*setRhythmEventPoints\(await loadRhythmEventPoints\(\)\);setGameState\('BREEDER_MARKET'\);\s*\};/.test(app)
   && app.includes('onOpenMarket={openHomeMarket}') && app.includes("else if (id === 'market') await openHomeMarket();"));
 check('ビートP交換所はイベント非開催中・0Pでも常設表示する',
   marketScreen.includes("event:{label:'ビートP交換所'")

@@ -88,6 +88,33 @@ const introStoryKeys = (except = []) => {
   return Object.entries(INTRO_STORY_KEY_IDS).filter(([, id]) => !except.includes(id))
     .map(([name]) => (src.match(new RegExp(`const ${name} = '([^']+)'`)) || [])[1]).filter(Boolean);
 };
+// HOME に着いたあとで遅れて出る案内の窓(parts の `const 〇〇_HOME_NOTICE = '…'`。2026-12 はクリスマス特別編の案内)の既読 id。
+// 種の中でいちばん使われている eventStorySeed に含める(2026-12-22)。前は updateNoticeSeed だけにあり、それを入れていない検査では、
+//   「閉じる窓がもう無い」と見て先へ進んだあとに窓が出て、押したい所を隠していた。混んだ CI でだけ落ち、回し直すと通る形。
+// ★id をここへ書き写さない。本体から読むので、これから案内が増えても、名前を 〇〇_HOME_NOTICE にすれば何も足さずに効く。
+//   HOME に自動で出る窓を足して扱いを決め忘れると、tools/boot/quiet-boot-seed-coverage-check.js の⑤が止める。
+// ★更新履歴の告知(update_notice_…)はここへ混ぜない(告知を見る検査がこの種を使っている)。今ある既読に足すだけで、上書きもしない。
+// その窓を確かめる検査は except に id を入れる(例 tools/boot/home-notice-browser-check.js)
+const homeNoticeIds = () => [...new Set([...partsSource().matchAll(/const [A-Z0-9_]+_HOME_NOTICE = '([^']+)'/g)].map((m) => m[1]))];
+const homeNoticeScript = (except = []) => {
+  const ids = homeNoticeIds().filter((id) => !except.includes(id));
+  if (!ids.length) return '';
+  return `(() => { try { const k = ${JSON.stringify(updateNoticeKey())}; let cur = []; try { cur = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {} localStorage.setItem(k, JSON.stringify([...new Set([...(Array.isArray(cur) ? cur : []), ...${JSON.stringify(ids)}])])); } catch (e) {} })();`;
+};
+// 保存がまだ無い人へ、HOME に着いたあとで順に出る窓(お詫びの配布2つ → ログインボーナス → ワンポイントアドバイス)も、混んだ CI では
+//   同じ落ち方をする(2026-12-22 4倍遅い台で raid-jack-reward-browser-check がログインボーナス、feature-check がアドバイスに隠された)。
+// 保存がまだ無いときだけ「済んだ」にする(検査が自分で書いた値は変えない)。その窓・配布を使う検査は except に名前を入れる
+const LOGIN_BONUS_DONE = Object.freeze({ currentDay: 1, lastGrantedPeriod: '9999-12-31', totalLoginDays: 1 });
+const HOME_WINDOW_MARKS = Object.freeze({
+  compensation: { mh_inherited_unique_level_compensation_v1: 'true', mh_inherited_unique_level_compensation_pending_v1: 'false', mh_masu_level_cap_compensation_notice_seen_v1: 'true' },
+  login_bonus: { mh_login_bonus: JSON.stringify(LOGIN_BONUS_DONE) },
+  daily_advice: { mh_day_reset_20261107_v1: 'true' },   // 日付のほうは、ページの中で今日を作る(下)
+});
+const homeWindowScript = (except = []) => {
+  const marks = Object.assign({}, ...Object.entries(HOME_WINDOW_MARKS).filter(([name]) => !except.includes(name)).map(([, m]) => m));
+  const advice = except.includes('daily_advice') ? '' : "put('mh_daily_masu_advice_date_v1', JSON.stringify(new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10)));";
+  return `(() => { try { const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }; for (const [k, v] of Object.entries(${JSON.stringify(marks)})) put(k, v); ${advice} } catch (e) {} })();`;
+};
 // except … そのお話を確かめる検査が、自分のお話だけは「見た」にしないための id の一覧(例 ['assistant_chat_story'])
 // 「アカウント連携のおすすめ」(41-cloud-backup-ui.jsx の CloudLinkTip)も、HOME に入って2.5秒後・ほかの窓が無いときだけ出る一度きりの窓。
 //   oneTimeNoticeSeed にも同じ印がある(#9661)が、eventStorySeed だけを使う検査が多く、そちらで HOME のボタンに重なって止まっていた
@@ -96,7 +123,7 @@ const introStoryKeys = (except = []) => {
 // MH_REFRESH=1 を付けて検査を回すと、公開前の新しい見た目(全画面の一新)で動かす。ふだんは何も変わらない
 const REFRESH_SEED = process.env.MH_REFRESH ? "localStorage.setItem('mh_home_refresh_preview_proto', '1'); " : '';
 const eventStorySeed = ({ except = [] } = {}) => ({
-  content: `(() => { try { ${REFRESH_SEED}localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} ${except.includes('cloud_link_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} ${except.includes('cloud_link_assistant_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_assistant_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_assistant_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} } catch (e) {} })();`,
+  content: `${homeNoticeScript(except)} ${homeWindowScript(except)} (() => { try { ${REFRESH_SEED}localStorage.setItem(${JSON.stringify(eventStoryKey())}, ${JSON.stringify(JSON.stringify(eventStoryIds().filter((id) => !except.includes(id))))}); ${introStoryKeys(except).map((k) => `localStorage.setItem(${JSON.stringify(k)}, 'true');`).join(' ')} ${except.includes('cloud_link_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} ${except.includes('cloud_link_assistant_tip') ? '' : "if (localStorage.getItem('mh_cloud_link_assistant_tip_seen_v1') === null) localStorage.setItem('mh_cloud_link_assistant_tip_seen_v1', JSON.stringify({ v: 1, at: 1 }));"} } catch (e) {} })();`,
 });
 
 // 起動直後に画面いっぱいへ出る「一度きりの案内」。押さずに進めないので、検査では出さない。
@@ -147,8 +174,7 @@ const updateNoticeIds = () => {
   // HOME に出る特別な案内の既読も同じ印に入る(クリスマス特別編の案内 XMAS_SPECIAL_HOME_NOTICE・79-screen-xmas-event.jsx)。
   //   更新履歴に id が無いので本体から読む。漏れていると、重い時に遅れて出た案内が HOME のボタンを覆って検査が押せずに止まった
   //   (2026-12-21 assistant-art-scenes-check の「HOME mua: 開けなかった」・#10391 の CI)
-  const homeNotices = [...partsSource().matchAll(/const [A-Z0-9_]+_HOME_NOTICE = '([^']+)'/g)].map((m) => m[1]);
-  return [...new Set([...(changelog.match(/update_notice_[A-Za-z0-9_]+/g) || []), ...homeNotices])];
+  return [...new Set([...(changelog.match(/update_notice_[A-Za-z0-9_]+/g) || []), ...homeNoticeIds()])];
 };
 const updateNoticeKey = () => {
   const src = fs.readFileSync(path.resolve(__dirname, '..', '..', 'monster-hero/src/parts/20-market-notices-help.jsx'), 'utf8');
@@ -156,12 +182,13 @@ const updateNoticeKey = () => {
   if (!key) throw new Error('UPDATE_NOTICE_SEEN_KEY を読めませんでした');
   return key;
 };
-const updateNoticeSeed = () => ({
-  content: `(() => { try { localStorage.setItem(${JSON.stringify(updateNoticeKey())}, ${JSON.stringify(JSON.stringify(updateNoticeIds()))}); } catch (e) {} })();`,
+// except … その案内を確かめる検査が、自分の案内だけは「見た」にしないための id の一覧
+const updateNoticeSeed = ({ except = [] } = {}) => ({
+  content: `(() => { try { localStorage.setItem(${JSON.stringify(updateNoticeKey())}, ${JSON.stringify(JSON.stringify(updateNoticeIds().filter((id) => !except.includes(id))))}); } catch (e) {} })();`,
 });
 
 // 会話も案内もまとめて黙らせる(ふつうはこれを使う)
-const quietBootSeed = () => ({ content: `${eventStorySeed().content}\n${ONE_TIME_NOTICE_SCRIPT}` });
+const quietBootSeed = ({ except = [] } = {}) => ({ content: `${eventStorySeed({ except }).content}\n${ONE_TIME_NOTICE_SCRIPT}` });
 
 // ログインボーナスを「もう受け取った」ことにする種(2026-11-07 マモリ: 日付が変わる時刻をまたぐと、ログインボーナスの窓が割りこんで
 // お話を待つ検査が落ち、回し直すと通る)。lastGrantedPeriod を遠い先にしておくと、いつ回しても配られない(本体の grantLoginBonus は
@@ -170,4 +197,4 @@ const loginBonusDoneSeed = () => () => {
   try { localStorage.setItem('mh_login_bonus', JSON.stringify({ currentDay: 1, lastGrantedPeriod: '9999-12-31', totalLoginDays: 1 })); } catch {}
 };
 
-module.exports = { eventStoryIds, eventStoryKey, eventStorySeed, loginBonusDoneSeed, oneTimeNoticeSeed, quietBootSeed, updateNoticeSeed, INTRO_STORY_KEY_IDS, introStoryKeys, partsSource };
+module.exports = { homeNoticeIds, eventStoryIds, eventStoryKey, eventStorySeed, loginBonusDoneSeed, oneTimeNoticeSeed, quietBootSeed, updateNoticeSeed, INTRO_STORY_KEY_IDS, introStoryKeys, partsSource };
