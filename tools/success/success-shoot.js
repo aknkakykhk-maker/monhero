@@ -240,6 +240,7 @@ const makeRun = async (kind) => {
               const E = msxSuc.SUC.events; const ev = {}; const ch = {};
               [...Object.keys(E.BY_ID), ...Object.values(msxDexList()).flat().map((x) => x.id)].forEach((id) => { ev[id] = 1; ['a', 'b', 'c'].forEach((c) => { ch[`${id}.${c}`] = 1; }); });
               localStorage.setItem(MSX_SEEN_KEY, JSON.stringify({ v: 1, ev, ch }));
+              msxSeenCache = { v: 1, ev, ch }; // 画面が先に読み終えていると、覚えた分が使われて書き足しが出ない(木の画面では先に読む)
               window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
               window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 }));
               await new Promise((r) => setTimeout(r, 800)); return true;
