@@ -196,10 +196,11 @@ const rhythmHudLookMonFit=root=>{root.style.removeProperty('--hl-m1');root.style
 
 // ===== 左の刃: 点が伸びて、次のランクの切れ目へ届く =====
 // 押すたびに書くのは切り抜きの形だけ(上の帯の中の小さな塗り直し。点の字と同じ層)。赤い印は「自己ベストを取ったときの、ここまでの点」
-// SINGULARITY の自己ベストには、コンボボーナスが入っている。赤い印は刃(足す前の点)と比べるので、抜いた点(bestBare)で置く。
-// 「自己ベスト更新」は、いまの点にもボーナスを足して(bestNow)、同じ種類の点どうしで比べる。ほかの難易度では、どちらも点そのまま
-const RhythmHudEdge=({hud,maxScore,bestScore,bestBare,bestNow,totalNotes,fx=true})=>{
-  const fillRef=useRef(null),bestRef=useRef(null),stepRef=useRef(0),recordRef=useRef(0),max=Number(maxScore)>0?Number(maxScore):1000000,best=Number(bestScore)||0,bare=Number.isFinite(bestBare)?bestBare:best,total=Number(totalNotes)||0,nowRef=useRef(null);nowRef.current=bestNow;
+// SINGULARITY の自己ベストには、コンボボーナスが入っている。赤い印は刃(足す前の点)と比べるので、抜いた点(bare)で置く。
+// 「自己ベスト更新」は、いまの点にもボーナスを足して(now)、同じ種類の点どうしで比べる。ほかの難易度では、どちらも点そのまま
+const rhythmHudLookBest=(difficultyId,record,runRef)=>({bare:rhythmBareScore(record?.bestScore,record),now:score=>{const run=runRef.current;return rhythmScoreForBest(difficultyId,score,run?.maxCombo,run?.lifeDepleted!==true);}});
+const RhythmHudEdge=({hud,maxScore,bestScore,compare=null,totalNotes,fx=true})=>{
+  const fillRef=useRef(null),bestRef=useRef(null),stepRef=useRef(0),recordRef=useRef(0),max=Number(maxScore)>0?Number(maxScore):1000000,best=Number(bestScore)||0,bare=compare?compare.bare:best,total=Number(totalNotes)||0,nowRef=useRef(null);nowRef.current=compare?compare.now:null;
   const write=useCallback(()=>{const h=hud.get(),el=fillRef.current;if(!el)return;
     const r=Math.max(0,Math.min(1,(Number(h.score)||0)/max));if(Math.abs(r-(el._mhR??-1))>=.004||r===1){el._mhR=r;el.style.setProperty('--xr',r.toFixed(3));}
     // 10万点ごとに、数字が一度だけ弾む
