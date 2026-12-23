@@ -5,7 +5,7 @@
 const MSX_FX_VS = 'attribute vec2 p,u;attribute vec4 k,c;varying vec2 vu;varying vec4 vk,vc;uniform vec2 s;void main(){vu=u;vk=k;vc=c;gl_Position=vec4(p.x/s.x*2.-1.,1.-p.y/s.y*2.,0.,1.);}';
 // 色 = 絵 × k(濃さと、掛ける色)+ 形 × c(塗りつぶす色)。枝分かれをさせず、1画素の計算を最小にする
 const MSX_FX_FS = 'precision mediump float;varying vec2 vu;varying vec4 vk,vc;uniform sampler2D t;void main(){vec4 x=texture2D(t,vu);gl_FragColor=x*vk+x.a*vc;}';
-const MSX_FX_FS0 = 'precision mediump float;varying vec2 vu;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,vu);}'; // 会場(透けない・塗らない)
+const MSX_FX_FS0 = 'precision mediump float;varying vec2 vu;uniform sampler2D t;uniform lowp vec4 d;void main(){gl_FragColor=texture2D(t,vu)*d.a+vec4(d.rgb,0.);}'; // 会場(透けない)。d = 場を暗くする分(暗い幕を上から重ねずに済む)
 const MSX_FX_ATLAS = 2048;
 const MSX_FX_QUADS = 5200;     // 1コマに置ける四角の数。超えた分は描かない
 const MSX_FX_TINTS = new Map(); // '#rrggbb'(掛ける)・'!#rrggbb'(塗りつぶす)→ 4バイトの値
@@ -27,7 +27,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
   const F = 6, buf = new ArrayBuffer(MSX_FX_QUADS * 6 * F * 4), fd = new Float32Array(buf), ud = new Uint32Array(buf);
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf.byteLength, gl.DYNAMIC_DRAW);
   [[0, 2, gl.FLOAT, false, 0], [1, 2, gl.FLOAT, false, 8], [2, 4, gl.UNSIGNED_BYTE, true, 16], [3, 4, gl.UNSIGNED_BYTE, true, 20]].forEach(([i, n, t, z, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, z, F * 4, o); });
-  const fitS = () => { for (const x of [p0, pr]) { gl.useProgram(x.q); gl.uniform2f(x.s, W, H); } }; fitS(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0.06, 0.04, 0.1, 1);
+  const ud0 = gl.getUniformLocation(p0.q, 'd'); const fitS = () => { for (const x of [p0, pr]) { gl.useProgram(x.q); gl.uniform2f(x.s, W, H); } }; fitS(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0.06, 0.04, 0.1, 1);
   const A = MSX_FX_ATLAS, tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, A, A, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE)); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
@@ -90,8 +90,8 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     bend(k, P, W2, U, al = 1) { let q = null; const N = P.length; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = W2[i] / 2, nx = (b[1] - a[1]) / L * w, ny = -(b[0] - a[0]) / L * w, e = [[P[i][0] + nx, P[i][1] + ny], [P[i][0] - nx, P[i][1] - ny]]; if (q) this.quad(k, [q[0], e[0], e[1], q[1]], [U[i - 1], 0, U[i], 1], al); q = e; } },
     resize(w, h) { W = w; H = h; this.W = w; this.H = h; if (!dead) fitS(); },
     solid() { cut = n; }, // ここまでに描いた物(会場)は透けない。重ね合わせの計算を省く
-    begin() { cut = 0; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
-    flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return; if (!cut) gl.useProgram(pr.q); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); if (cut) { gl.useProgram(p0.q); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, cut / F); gl.enable(gl.BLEND); gl.useProgram(pr.q); } if (n > cut) gl.drawArrays(gl.TRIANGLES, cut / F, (n - cut) / F); },
+    begin() { cut = 0; this.dim = 0; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
+    flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return; if (!cut) gl.useProgram(pr.q); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); if (cut) { gl.useProgram(p0.q); { const k = this.dim || 0; gl.uniform4f(ud0, 0.04 * k, 0.024 * k, 0.094 * k, 1 - k); } gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, cut / F); gl.enable(gl.BLEND); gl.useProgram(pr.q); } if (n > cut) gl.drawArrays(gl.TRIANGLES, cut / F, (n - cut) / F); },
     quads: () => n / F / 6, used: () => Math.round(area / A / A * 100), missed: () => miss,
     lost: () => dead || gl.isContextLost(),
     free() { if (dead) return; dead = true; map.clear(); battleFxBoostReleaseGL(gl); try { canvas.width = 1; canvas.height = 1; } catch (_) {} },

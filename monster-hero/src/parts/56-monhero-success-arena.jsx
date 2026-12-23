@@ -1894,6 +1894,9 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     return () => { try { if (a) a.cancel(); } catch (_) {} };
   }, [pos, ended]);
   const regen = useMemo(() => msaRegenOf(log, frames), [log, frames]);
+  // 始まりの幕のあいだは、下の実況を隠す。目印は CSS の :has で見ると幕が消えた後も残ることがあったので、クラスで渡す
+  const introOn = pos === 0 && !!log[0] && log[0].ev === 'start' && !reduce && !ended && (Number(speedF) || 1) > MSA_FAST_F;
+  useEffect(() => { const el = bout && stageRef.current && stageRef.current.closest('.mbv-main'); if (el) el.classList.toggle('mbv-intro', introOn); }, [bout, introOn]);
   if (!f) return null;
   const spots = MSA_GAP.map((_, d) => { const g = gapOf(d); return [cNow - g / 2, cNow + g / 2]; });
   const hpOf = (side) => (f.hp[side] || [])[f.act[side]];
