@@ -103,3 +103,11 @@ P('x-pan-kuroi',2,'hit',lambda m:(strike(m,0,.52,2,1.8),strike(m,.06,.8,-3,1),m.
 P('x-pan-ito',1.6,'hit',lambda m:([m.rec('battle-sound-effects/Bow.wav',.018*i,-4+.4*i,1.5-.09*i,dur=.25,r=.2) for i in range(8)],[m.rec(BL(2),.02*i,-7+.5*i,1.5-.07*i,dur=.12) for i in range(7)],body(m,.55,1,.14),puff(m,.14,0,.55),big(m,.14,1.3,-1,1,6500,100)),2,1,.2)
 # ==== クロミー ====
 P('x-kur-nightmare',1.8,'hit',lambda m:(m.rec(B+'glass_breaking_04.ogg',0,0,.6,dur=1.1,r=.7).rec(B+'glass_breaking_01.ogg',.01,-2,.7,dur=1,r=.6),body(m,.5,1),puff(m,0,0,.48),big(m,0,1.6,0,.8,5000,60),m.rec(HW,0,-6,.8,dur=1.5,r=1),koori(m,.05,1.3,16,-11,.8)),2,1.1,.22)
+# ==== ピクシーの作り直し・ユグドラシル・クロミーの残り ====
+P('x-pix-beam',1.7,'hit',lambda m:(beam(m,1.6,.6,3),body(m,.45,1),puff(m,0,0,.45),flow(m,WV.format(1),0,1.6,0,.42,((0,1),(1.6,.6)),((0,45),),((0,3500),(1.6,900)),((0,1),(1.2,.7),(1.6,0)),.12,.35)),2.2,.9,.16)
+P('x-pix-pillars',1.5,'hit',lambda m:(body(m,.5,1),puff(m,0,0,.5),flow(m,WV.format(3),0,1.4,1,.2,((0,1),(.4,1.8),(1.4,2.2)),((0,110),),((0,5000),(.3,9000),(1.4,4500)),((0,.8),(.1,1),(.7,.6),(1.4,0)),.12,.4),big(m,0,1.2,-1,.7,4000,60),crumble(m,.06,1,14,-11)),2,1,.2)
+P('x-kur-yuki',1.4,'hit',lambda m:(fall(m,0,.6,0),body(m,.5,1),puff(m,0,0,.5),big(m,0,1.2,-3,.7,2200,70),grains(m,[GR,LEAF[1]],.02,1.2,46,-6,(.7,1.6),1.2,.1)),2,.7,.14)
+P('x-kur-kuroon',1.9,'hit',lambda m:(m.rec(S+'gong_01.ogg',0,-4,.45,dur=1.4,r=1).rec(K+'ooh.ogg',0,-4,.5,dur=1.3,r=.8),body(m,.45,1),puff(m,0,0,.45),big(m,0,1.7,1,.65,3200,50)),2.2,1.2,.22)
+P('x-kur-gate',1.6,'hit',lambda m:(m.rec(MW+'wood_slam_02.ogg',0,0,.55,dur=.7,r=.4).rec(MW+'wood_breaking_01.ogg',0,-1,.6,dur=.5,r=.3),body(m,.5,1),puff(m,0,0,.48),big(m,0,1.4,0,.8,4500,65),m.rec(HW,0,-6,.8,dur=1.3,r=.9),[m.rec(K+'cute_07.ogg',.15+.13*i,-12,.7,dur=.1) for i in range(4)]),2,1,.2)
+P('x-ygg-tree',2.2,'hit',lambda m:(m.rec(CRK[0],0,-1,.5,dur=.9,r=.5).rec(B+'rock_breaking_01.ogg',0,-1,.5),fall(m,0,.5,-1),body(m,.45,1),flow(m,WV.format(3),0,2,0,.2,((0,.8),(.7,1.6),(2,2)),((0,90),),((0,3500),(.5,8000),(2,4500)),((0,.8),(.15,1),(1,.6),(2,0)),.14,.4),hana(m,.1,1.9,50,-8,.9),[ching(m,.15+.18*i,-11,.8+.09*i,4) for i in range(7)]),2,1.2,.22)
+P('x-ygg-wings',1.7,'hit',lambda m:(m.rec(CL,0,0,.38,align='pk',dur=.9,r=.6),puff(m,0,1,.45),body(m,.5,0),big(m,0,1.5,0,1,5500,80,3),bird(m,.03,1.2,28,-8,1.3),ching(m,.02,-9,.8,6)),1.9,.9,.18)
