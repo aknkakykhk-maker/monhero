@@ -1,6 +1,8 @@
 // 音源を写す中身。通信と置き場は外から渡す(検査 tools/boot/asset-storage-check.js が偽物で動かす)。
 //
 // ・取り込み元はこのリポジトリの main の monster-hero/ だけ(下の RAW)。呼ぶ人は mode しか選べない
+// ・一覧(asset-manifest.json)だけは、公開先のゲーム(下の MANIFEST)から読む。ビルドで作る物で、git には入っていない(main から読むと 404)。
+//   公開が main より遅れている間は、一覧と中身が合わない物を置かずに飛ばす。次に呼んだときに置く
 //     check … 何も書かず、足りない物を数える。試しの1曲が外からどう読めるかも見る
 //     trial … 試しの1曲(TRIAL)だけ写す
 //     all   … 足りない物を写す。1回の呼び出しで BATCH_BYTES までで、残りの数を返す(何回か呼ぶ)
@@ -11,6 +13,7 @@ export const KINDS = [{ re: /^audio\/[^/\\]+\.mp3$/, ext: "mp3", type: "audio/mp
 export const BUCKET = "game-assets";
 export const FOLDER = "v1";
 export const RAW = "https://raw.githubusercontent.com/aknkakykhk-maker/monhero/main/monster-hero/";
+export const MANIFEST = "https://aknkakykhk-maker.github.io/monhero/monster-hero/asset-manifest.json";
 export const TRIAL = "audio/bgm-monster-hero-theme.mp3";
 export const BATCH_BYTES = 30 * 1024 * 1024;
 export const MAX_FILE = 30 * 1024 * 1024;
@@ -63,7 +66,7 @@ async function probe(fetchImpl, url, v) {
 export async function runSync({ mode, fetchImpl, list, upload, publicBase, now = Date.now }) {
   if (!["check", "trial", "all"].includes(mode)) return { status: 400, json: { ok: false, error: "bad_request" } };
   const started = now();
-  const res = await fetchImpl(`${RAW}asset-manifest.json`);
+  const res = await fetchImpl(MANIFEST);
   if (!res.ok) return { status: 502, json: { ok: false, error: "manifest" } };
   const files = assetFiles(await res.json());
   if (!files.length) return { status: 502, json: { ok: false, error: "manifest" } };
