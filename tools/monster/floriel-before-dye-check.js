@@ -76,15 +76,18 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
 {
   const hues = slice(dye, '    Floriel: [', '    ],');
   check('変身後は7部位(アストラ新案: ①髪 ②翼と耳 ③長い裾 ④ドレスの表地 ⑤ピンクの花びら ⑥包み紙 ⑦腰と靴のリボン)', (hues.match(/\{ hue:/g) || []).length === 7);
-  check('光沢の表も7部位ぶん', dye.includes('Floriel: [{ gloss: 0.3 }, { gloss: 0.3 }, { gloss: 0.3 }, {}, {}, {}, {}] }'));
+  { // 値は濃さの見直し(2026-12-22)で変わるので、部位の数だけを見る
+    const row = (dye.match(/\? \{ Floriel: (\[\{ gloss:.*\]) \} : \{\}\),/) || [])[1] || '[]';
+    check('光沢の表も7部位ぶん', vm.runInNewContext(row).length === 7);
+  }
   check('変身前の絵は5部位(MONSTER_BEFORE_REGION_COUNT)', /MONSTER_BEFORE_REGION_COUNT = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: 5 \}/.test(dye));
   check('マスクの色は⑥水色・⑦橙まで読める', dye.includes('if (g > 200 && b > 200 && r < 80) return 5;') && dye.includes('if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;'));
   check('部位の数より大きい番号のマスクの色は染めない(5部位の子のマスクに水色・橙があっても落ちない)', dye.includes('return reg < regionDefs.length ? reg : -1;'));
   check('部位の番号は⑦まで書ける', /const DYE_REGION_LABELS = \[[^\]]*'⑦'/.test(dye));
   check('染色の画面の部位の数は絵ごと(変身前は5つ)', dye.includes('const regionCount = dyeRegionCountForArt(baseId, src);') && app.includes('const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);'));
-  check('タブが7つ以上なら4つずつ2段', dye.includes("regionCount > 6 ? 'grid grid-cols-4 gap-1 shrink-0'"));
+  check('タブが7つ以上なら4つずつ2段', dye.includes("regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0`"));
   const lib = read('tools/image/dye-mask-lib.js');
-  check('マスクを書く道具も7色', lib.includes('[0, 255, 255], [255, 128, 0]]'));
+  check('マスクを書く道具も7色(2026-12-22 から⑧も)', lib.includes('[0, 255, 255], [255, 128, 0], [0, 128, 255]]'));
 }
 // モンサクは6色まで(⑦は本編だけ・窓口の決め 案1)
 {
@@ -94,7 +97,7 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
 // アストラ新案のマスク: 境目の配分を α に書いてある(2026-12-19 社長「染色はアストラ新案で決まり」)。フロリエルだけ・印の内側
 {
   check('α で配分を読むのはフロリエルだけ(公開の印の内側)', /const MASK_EXACT_WEIGHTED_IDS = Object\.freeze\(\{\s*\.\.\.\(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN \? \{ Floriel: true \} : \{\}\),\s*\}\);/.test(dye));
-  check('ほかの子の配信マスクは今までどおり768で色だけ読む', dye.includes('const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;') && dye.includes('(weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : MASK_EXACT_ANALYSIS_MAX_SIZE)'));
+  check('ほかの子の配信マスクは今までどおり768で色だけ読む', dye.includes('const MASK_EXACT_ANALYSIS_MAX_SIZE = 768;') && dye.includes('(weightedExact ? MASK_EXACT_WEIGHTED_MAX_SIZE : ((DYE_V2_ON && DYE_V2_MASK_SIZE_OF[baseId]) || MASK_EXACT_ANALYSIS_MAX_SIZE))'));
   const c3 = { Math };
   vm.createContext(c3);
   vm.runInContext(slice(dye, 'const _exactDyeMaskRegion =', '\n};') + '\n};\n' + slice(dye, 'const _weightedExactMaskShares =', '\n};') + '\n};\nthis.f = _weightedExactMaskShares;', c3);
