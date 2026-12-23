@@ -29,6 +29,62 @@
       summit: Object.freeze(['pop', 'rival', 'champ']),
       title: 'みゅあの最高のチーム',
     }),
+    // あつ・きき(台本は 2026-12-04 の arc-atsu.js・arc-kiki.js。表に入っていなかったのを 2026-12-22 につなぐ・社長「大型アプデで一緒に」)
+    //   since: 4 … β4 で始めた育成だけ(強さが少し変わるので、前の版の途中の育成には出さない)
+    atsu: Object.freeze({
+      since: 4,
+      uniq: Object.freeze([
+        { id: 'scn.atsu.uq.morning', title: '朝練の約束', from: 7, to: 12, rate: 0.35, ch: { a: { fx: [['bond', 'aid', 10], ['str', -10]] }, b: { fx: [['hp', 10], ['loy', 3]] } } },
+        { id: 'scn.atsu.uq.kohai', title: '後輩たちの先生', from: 14, to: 21, rate: 0.35, ch: { a: { fx: [['pop', 6], ['bond', 'aid', 5]] }, b: { fx: [['st', 'main', M]] } } },
+        { id: 'scn.atsu.uq.notes', title: '夜の研究ノート', from: 22, to: 28, rate: 0.35, ch: { a: { fx: [['st', 'wise', M]] }, b: { fx: [['hp', 10], ['str', -20]] } } },
+        { id: 'scn.atsu.uq.towel', title: '古いタオル', from: 32, to: 40, rate: 0.35, ch: { a: { fx: [['bond', 'aid', 10], ['str', -10]] }, b: { fx: [['st', 'main', M]] } } },
+      ]),
+      summit: Object.freeze(['pop', 'rival', 'champ']),
+      title: 'あつの自慢のチーム',
+    }),
+    kiki: Object.freeze({
+      since: 4,
+      uniq: Object.freeze([
+        { id: 'scn.kiki.uq.firewood', title: '薪割りのお手伝い', from: 7, to: 12, rate: 0.35, ch: { a: { fx: [['st', 'pow', M]] }, b: { fx: [['st', 'tough', M]] } } },
+        { id: 'scn.kiki.uq.armwrestle', title: '腕相撲大会', from: 14, to: 21, rate: 0.35, ch: { a: { fx: [['pop', 6], ['bond', 'aid', 5]] }, b: { fx: [['st', 'pow', M]] } } },
+        { id: 'scn.kiki.uq.library', title: '静かな図書館', from: 22, to: 28, rate: 0.35, ch: { a: { fx: [['st', 'wise', M]] }, b: { fx: [['hp', 10], ['str', -20]] } } },
+        { id: 'scn.kiki.uq.rock', title: '岩場ふたたび', from: 32, to: 40, rate: 0.35, ch: { a: { fx: [['st', 'main', M]] }, b: { fx: [['bond', 'aid', 10], ['str', -10]] } } },
+      ]),
+      summit: Object.freeze(['pop', 'rival', 'champ']),
+      title: 'ききの迷わない一撃',
+    }),
+    // 2026-12-22 サクセス部(台本 arc-sorashido.js・arc-kyuko.js・arc-erubin.js・社長が全文を決めた)。まだ選べない助手(公開の印は切)
+    //   ep … その話を見たあとにだけ出る(前の話を前提にした出来事)。見ないまま終われば出ない
+    sorashido: Object.freeze({
+      uniq: Object.freeze([
+        { id: 'scn.sorashido.uq.hanko', title: '足あとのはんこ', from: 7, to: 12, rate: 0.35, ch: { a: { fx: [['st', 'wise', M]] }, b: { fx: [['bond', 'aid', 10], ['str', -10]] } } },
+        { id: 'scn.sorashido.uq.sanshin', title: '三線のお知らせ', from: 14, to: 21, rate: 0.35, ch: { a: { fx: [['hp', 10], ['str', -20]] }, b: { fx: [['st', 'eva', M]] } } },
+        { id: 'scn.sorashido.uq.keisan', title: '合わない計算', from: 22, to: 28, rate: 0.35, ch: { a: { fx: [['st', 'wise', M]] }, b: { fx: [['bond', 'aid', 10], ['str', -10]] } } },
+        { id: 'scn.sorashido.uq.arashi', title: '呼んでいない日', from: 32, to: 40, rate: 0.35, ch: { a: { fx: [['pop', 6], ['bond', 'aid', 5]] }, b: { fx: [['st', 'main', M]] } } },
+      ]),
+      summit: Object.freeze(['pop', 'rival', 'champ']),
+      title: 'ソラシドの集まる予定表',
+    }),
+    kyuko: Object.freeze({
+      uniq: Object.freeze([
+        { id: 'scn.kyuko.uq.sante', title: '三手で終わる', from: 7, to: 12, rate: 0.35, ch: { a: { fx: [['st', 'wise', M]] }, b: { fx: [['bond', 'aid', 10], ['str', -10]] } } },
+        { id: 'scn.kyuko.uq.janken', title: 'じゃんけん百番', from: 14, to: 21, rate: 0.35, ch: { a: { fx: [['hp', 10], ['str', -20]] }, b: { fx: [['st', 'eva', M]] } } },
+        { id: 'scn.kyuko.uq.hazushita', title: '外した子', from: 25, to: 28, rate: 0.35, ep: 3, ch: { a: { fx: [['bond', 'aid', 10], ['str', -10]] }, b: { fx: [['hp', 10], ['loy', 3]] } } },
+        { id: 'scn.kyuko.uq.hana', title: '読めなかった', from: 32, to: 40, rate: 0.35, ch: { a: { fx: [['pop', 6], ['bond', 'aid', 5]] }, b: { fx: [['st', 'main', M]] } } },
+      ]),
+      summit: Object.freeze(['pop', 'rival', 'champ']),
+      title: 'きゅうこの四手目',
+    }),
+    erubin: Object.freeze({
+      uniq: Object.freeze([
+        { id: 'scn.erubin.uq.kasa', title: '1本の傘', from: 7, to: 12, rate: 0.35, ch: { a: { fx: [['bond', 'aid', 10], ['str', -10]] }, b: { fx: [['hp', 10], ['loy', 3]] } } },
+        { id: 'scn.erubin.uq.kenka', title: '喧嘩のあと', from: 14, to: 21, rate: 0.35, ch: { a: { fx: [['hp', 10], ['str', -20]] }, b: { fx: [['st', 'tough', M]] } } },
+        { id: 'scn.erubin.uq.netsu', title: '休めない人', from: 22, to: 28, rate: 0.35, ch: { a: { fx: [['bond', 'aid', 10], ['str', -10]] }, b: { fx: [['st', 'life', M]] } } },
+        { id: 'scn.erubin.uq.akari', title: '帰り道の灯り', from: 32, to: 40, rate: 0.35, ep: 3, ch: { a: { fx: [['pop', 6], ['bond', 'aid', 5]] }, b: { fx: [['st', 'main', M]] } } },
+      ]),
+      summit: Object.freeze(['pop', 'rival', 'champ']),
+      title: 'えるびんの帰る場所',
+    }),
   });
 
   // エンディングのお祝い(全助手共通・社長の目安 2026-11-13)。1回ごとに全能力 +n
