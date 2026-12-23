@@ -35,7 +35,9 @@ main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ラ
    **触らない印**: `BEAT_QUEST_RELEASE`・`ASSISTANT_COSTUME_PUBLIC_RELEASE`・`TACTICS_MODE_PUBLIC_RELEASE`
 2. 印の無い物を取り込む: ボタンの音 `claude/ui-se-release`(オンガクくんに、main を取り込んだ先端をもらう)と、効果の直し #10553(スミズミくん)
 3. 更新履歴とヘルプを書く。文は窓口へ。時刻は公開の実時刻(`TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M'`)。ボタンの音の枝に入っている項目の時刻も直す
-4. 絵を撮り直す: `node tools/success/monsuc-aid-guide-shoot.js`(助手の特別な力のヘルプの絵)
+4. 絵を撮り直す(約5分・ほかの重い作業と同時に回さない)。**道具は枝 `claude/monsuc-release-prep-20261223` の物を使う**(前の道具は前の版の画面が写る)
+   - 印を真にして `node tools/build.js` → `node tools/success/monsuc-aid-guide-shoot.js` → `node tools/build.js` → `node tools/image-asset-check.js` → `node tools/help-guide-check.js`
+   - `tools/success/monsuc-aid2-check.js` の「印 monsucBeta4 が入っている(公開の日まで切)」の1行を、「入っている」が正しい側へ向きを替える。検査は消さない。**ミハリへの頼みに書く**
 5. ビルドと検査
 
    ```
@@ -44,6 +46,10 @@ main に入れる物: 組1 カード / 組2 もらう演出・神殿・助手ラ
    node tools/run-checks.js --changed
    node tools/ctx.js gate
    ```
+   印を入れた後に、名指しで必ず回す物:
+   - ヘルプの文: `help-live-flags-check`・`help-render-check`
+   - 前に印を入れた形で落ちて直した物: `home-screen-guide`・`battle-mode-card-fit`・`battle-system-fit`・`item-temple-guard`
+   - 印を入れた形でまだ結果が無い物(12/23 は時間切れ): `success-layout-check` と、その `-ip`・`-land`・`-small`
 6. 新しい絵と音が、ダウンロードの一覧(asset-manifest)へ戻ったことを確かめる。印が切の間は `build-asset-manifest.js` の `REFRESH_ONLY_RE` が外している
 7. `node tools/ctx.js ci-turn push "大型アップデート(公開の印を入れる)" --body-file <本文>`。急ぎなら `--urgent "<理由>"`
 8. ミハリ3に先端を渡して、必須の確認をもらう。**確認の後に中身を足したら、もう1度見せる**
