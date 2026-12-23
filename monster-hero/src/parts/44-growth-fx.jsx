@@ -34,7 +34,10 @@ const GROWTH_FX_CALM_SCREENS = Object.freeze(new Set([
 const GROWTH_FX_HOLD_ALL_SELECTOR = '[data-event-story],[data-story-stage],[data-story-sheet],[data-player-rank-up-fx],[data-xmas-novel-host]';
 // 助手ライフで裏クイックが回っているあいだ(帯 data-life-quick-run="live")も、全面のお祝いは貯めておく。止めたり閉じたりしたら出す
 //   (モンヒロビート・カードの画面では裏の周回のお祝いは出ない作りなのに、助手ライフは HOME の上なので毎回全面で出ていた。2026-11-08 社長「中途半端」)
-const GROWTH_FX_HOLD_SHEET_SELECTOR = '[data-assistant-chat],[data-life-quick-run="live"]';
+// 神殿の儀式の演出(43-rite-fx.jsx の .mh-rite・新しい見た目のときだけ出る)の間も貯めておく。儀式の間に助手が神殿へ来て仲良し度の Lv が上がると、
+//   お祝いが演出の上に重なって、押しても進まなくなっていた(2026-12-23)。演出を閉じたら出す
+const GROWTH_FX_RITE_SELECTOR = '.mh-rite';
+const GROWTH_FX_HOLD_SHEET_SELECTOR = `[data-assistant-chat],[data-life-quick-run="live"],${GROWTH_FX_RITE_SELECTOR}`;
 // 裏クイックをどこでも回しているあいだ(右下の帯 data-quick-anywhere がある)は、Lvアップの全面は HOME でだけ出し、ほかの画面では貯めておく
 //   (2026-11-11 社長「ホームにいなくても出るときがある」。HOME へ戻ったときにまとめて出す)
 const GROWTH_FX_HOLD_LEVEL_OFF_HOME_SELECTOR = '[data-quick-anywhere]';
@@ -752,6 +755,8 @@ const GrowthFxLayer = ({ screen, load }) => {
   useEffect(() => { ensureGrowthFxCss(); return growthFxSubscribe(() => setTick(t => t + 1)); }, []);
   const small = GROWTH_FX_STORE.small, sheets = GROWTH_FX_STORE.sheets;
   const pending = small.length + sheets.length;
+  // 儀式の演出は、次の見回り(0.6秒)を待たずに、その場で見る(待つと、1回だけお祝いが上に出てしまう)
+  const riteOpen = pending > 0 && typeof document !== 'undefined' && !!document.querySelector(GROWTH_FX_RITE_SELECTOR);
   // お話・ほかの大きな演出が画面に出ているかを見る(貯めているものがあるときだけ、0.6秒ごと)
   useEffect(() => {
     if (!pending || typeof document === 'undefined') return undefined;
@@ -765,9 +770,9 @@ const GrowthFxLayer = ({ screen, load }) => {
     check();
     const t = setInterval(check, 600);
     return () => clearInterval(t);
-  }, [pending > 0]);
+  }, [pending > 0, riteOpen]);
   if (!pending) return null;
-  const vis = growthFxVisible(screen, domHold);
+  const vis = growthFxVisible(screen, riteOpen ? { ...domHold, sheet: true } : domHold);
   const holdAll = !vis.all;
   const level = growthFxLevelOf(load);
   // ホームそのものを見ているか(サクセスが HOME の上に開いているあいだは、ホームにいるとは数えない)

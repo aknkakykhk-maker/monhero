@@ -12,6 +12,8 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
 const DETAIL = [/^M\/B管理/, /^マスモン/, /ノビシロ/];
 const KINDS = {
   合体: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^通常合体/, rite: true },
+  // 儀式の間に、助手が神殿へ来て仲良し度の Lv が上がった時(来るかは運なので、ここで起こす)。お祝いは演出を閉じてから出る
+  お祝いと重なる合体: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^通常合体/, rite: true, bond: true },
   限界突破つき合体: { go: [/^神殿$/, /^合体 /, /ゴーレム/, /ハム/, /で確認へ$/], hit: /^限界突破.*して合体/, rite: true },
   超越: { go: [/^神殿$/, /^超越 /, /チョウエツ/], hit: /超越する$/, rite: true },
   魂格進化: { go: [/^神殿$/, /^魂格進化 /, /シンカ/], hit: /進化する$/, rite: true },
@@ -51,7 +53,11 @@ const run = async (port, name, times) => {
     const mid = await read(), sound = await page.evaluate(() => window.__se.slice()); let closed = true;
     // 白い影が、元の絵と同じ大きさ・位置に重なるか(絵ごとの調整を写し忘れると、小さくずれる)
     const white = !k.rite ? null : await page.evaluate(() => { const c = document.querySelector('.mh-rite canvas[data-white]'), q0 = c && c.parentElement.previousElementSibling, a = q0 && (q0.matches('img') ? q0 : q0.querySelector('img,canvas')); if (!c || !a) return 999; const p = c.getBoundingClientRect(), q = a.getBoundingClientRect(); return Math.max(Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.width - q.width), Math.abs(p.height - q.height)); });
+    const party = () => page.evaluate(() => !!document.querySelector('[data-growth-fx-sheet]')); let over = false;
+    if (k.bond) { await page.evaluate(() => growthFxAssistantBond('mua', 0, 60)); for (let i = 0; i < 9; i += 1) { over = over || await party(); await page.waitForTimeout(100); } } // eslint-disable-line no-undef
+    if (over) return { over };
     if (k.rite) { await page.waitForTimeout(300); await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(150); if (k.close) await tap(k.close); else await page.click('.mh-rite', { position: { x: 60, y: 60 } }); await page.waitForTimeout(400); closed = await page.evaluate(() => !document.querySelector('.mh-rite')); }
+    if (k.bond) { await page.waitForTimeout(900); return { over, later: await party(), closed }; }
     await page.waitForTimeout(400); return { before, white, mid, sound, after: await read(), closed, errors, still: k.rite || k.wait ? await idle() : null };
   } finally { await s.close().catch(() => {}); fs.rmSync(out, { recursive: true, force: true }); }
 };
@@ -60,6 +66,7 @@ const run = async (port, name, times) => {
   const worker = async () => { while (jobs.length) { const [n, t] = jobs.shift(); got[`${n}${t}`] = await run(port, n, t).catch((e) => ({ fail: e.message.split('\n')[0] })); } };
   await Promise.all([1, 2, 3, 4].map(worker)); server.close();
   for (const n of names) { const a = got[`${n}1`], b = got[`${n}3`]; if (a.fail || b.fail) { ck(`${n}: 最後まで進めた`, false, a.fail || b.fail); continue; }
+    if (KINDS[n].bond) { ck(`${n}: 演出の間は、仲良し度のお祝いを上に出さない`, !a.over && !b.over); ck(`${n}: 演出を閉じたら、お祝いが出る`, !!(a.closed && a.later && b.closed && b.later)); continue; }
     ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); if (!KINDS[n].dice) ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, a.after === b.after); ck(`${n}: 鳴る音は1本だけ(前からの音と重ならない)`, a.sound.length === 1 && b.sound.length === 1 && /^se-rt-/.test(a.sound[0]), `1回 ${a.sound.join(' と ') || 'なし'} / 3回 ${b.sound.join(' と ') || 'なし'}`); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (a.still) ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); if (KINDS[n].rite) {  ck(`${n}: ${KINDS[n].close ? '飛ばして、戻るボタンで閉じる' : '2回押すと閉じる'}`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
   process.exit(ng ? 1 : 0);
 })();
