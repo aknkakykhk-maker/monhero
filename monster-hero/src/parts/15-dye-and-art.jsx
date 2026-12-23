@@ -911,7 +911,7 @@ const EXACT_DYE_MASKS = Object.freeze({ Mocchi:MOCCHI_DYE_MASK, Yaobikuni:YAOBIK
 // 書いていない種族は EXACT_DYE_MASKS(種族に1つ)
 const EXACT_DYE_MASKS_BY_ART = Object.freeze({
   ...(typeof FLORIEL_OPEN !== 'undefined' && FLORIEL_OPEN ? { Floriel: Object.freeze([[FLORIEL_BASE_IMG, FLORIEL_BASE_DYE_MASK], ['*', FLORIEL_DYE_MASK]]) } : {}),
-  Pandora: Object.freeze([[PANDORA_ANGEL_IMG, PANDORA_ANGEL_DYE_MASK], [PANDORA_DEVIL_IMG, PANDORA_DEVIL_DYE_MASK], ['*', PANDORA_DYE_MASK]]), // 分かれた姿(天使・悪魔)は、体と違うマスク
+  Pandora: Object.freeze([[PANDORA_ANGEL_IMG, PANDORA_ANGEL_DYE_MASK], [PANDORA_DEVIL_IMG, PANDORA_DEVIL_DYE_MASK], ['*', EXACT_DYE_MASKS.Pandora]]), // 分かれた姿(天使・悪魔)は、体と違うマスク
 });
 const exactDyeMaskUrlFor = (baseId, imgUrl) => {
   const byArt = EXACT_DYE_MASKS_BY_ART[baseId];
