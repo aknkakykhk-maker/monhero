@@ -488,6 +488,10 @@
       "role": "設定まわりの新しい画面(印 homeRefreshOn が入の端末だけ): 設定のいちばん上・BGMアレンジ(場面の一覧と曲えらび)・絵を選ぶ画面"
     },
     {
+      "file": "51-news-board.jsx",
+      "role": "お知らせ(更新履歴)の新しい画面(印 homeRefreshOn が入の端末だけ): 絵つきの大きい札・遊びごとの1行の一覧・新しい物を一番上に。窓の枠とタブは 60-app.jsx"
+    },
+    {
       "file": "51-home-install-guide.jsx",
       "role": "「ホーム画面に追加」の案内(iPhone の Safari だけ・データ引き継ぎとセット・mh_home_screen_guide_v1)"
     },
