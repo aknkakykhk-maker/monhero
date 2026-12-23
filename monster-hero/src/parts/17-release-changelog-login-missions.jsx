@@ -251,6 +251,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   //   ヘルプの「助手ごとの特別な力」(success-aid-skills)と β3 公開のお知らせもこの印で出る。公開の前に始めた途中の育成は最後まで今までどおり。
   //   サーバの SQL(supabase/migrations/202612040002_monsuc_rank_beta3.sql)を流してから公開する
   monsucBeta3: true, // 2026-12-04 β3 公開(r1204-044・社長「すぐ公開の準備を始める」)
+  // モンサクの新しい試合(動き・技ごとの絵と音・観客。2026-12-23 社長「大型アプデに入れる」)。窓口が真にするまで、画面も音も前のまま
+  monsucBoutNew: false,
   // モンサク・助手対戦の移動攻撃(r1207-003 A・1手で「1歩動いてから技」)。2026-12-07 公開。偽にすると、デバッグ設定の入口からモンヒロサクセスを開いたときだけ使える
   //   (56-monhero-success-cup.jsx の monsucMoveAtkOn)。更新履歴・ヘルプの説明もこの印で出る。ミハリの確認のあと窓口が真にする
   monsucMoveAttack: true, // 2026-12-07 社長「公開する」(r1207-003 追記1・ミハリ OK 済み)
