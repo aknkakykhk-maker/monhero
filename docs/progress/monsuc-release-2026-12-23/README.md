@@ -15,7 +15,7 @@
 
 ## 2. ヘルプ
 
-`data/help.js` に入れ済み。印 `monsucBeta4` で前と後の文が替わる。助手のひとことも、`assistantAfter` で印が入ったあとだけ替わる。モンサクの新しい試合(`monsucBoutNew`)は書いていない。
+`data/help.js` に入れ済み。印 `monsucBeta4` で前と後の文が替わる。助手のひとことも、`assistantAfter` で印が入ったあとだけ替わる。モンサクの新しい試合は、印 `monsucBoutNew`(`monsucBeta4` とは別)で「大会」の頁の5つの節が替わり、「前の見た目で出るとき」が足される(写真: [`help-bout.webp`](help-bout.webp))。
 
 - 新しい頁: `success-wish`「助手からのお願い」
 - 替わる頁: β版について・助手ごとの特別な力・トレーニング・修行・ランキング / 足す頁: 期とターン・結果・大会・アシスト効果・引退と合体
