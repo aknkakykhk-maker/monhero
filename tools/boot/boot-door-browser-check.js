@@ -61,6 +61,11 @@ const SIZES = [['縦390', 390, 844], ['縦320', 320, 568], ['横844', 844, 390]]
     check(`${name}: 押せる時は、輪が満ちている`, await page.evaluate(() => ['.r > i', '.l > i'].every((s) => { const m = getComputedStyle(document.querySelector('.bd-ring ' + s)).transform.match(/-?[\d.e-]+/g).map(Number); return Math.abs(m[0] - 1) < .01 && Math.abs(m[1]) < .01; })));
     const box = await page.evaluate(() => ['.bd-start', '.bd-disc', '.bd-btn.is-news', '.bd-btn.is-set'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
     check(`${name}: 円盤石とボタンが画面の中にある`, box.every(Boolean), box);
+    // お知らせ・設定は70の大きさ(r1223-188)。円盤石・TAP TO START・版の字に重ならず、未読の数の丸も画面の中
+    const bad = await page.evaluate(() => { const R = (e) => e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.bd-ver')); const others = { 始める: R(document.querySelector('.bd-start')), 版: R(g) }, ring = R(document.querySelector('.bd-ring')), cx = (ring.left + ring.right) / 2, cy = (ring.top + ring.bottom) / 2, out = [];
+      for (const e of document.querySelectorAll('.bd-btn,.bd-btn em')) { const q = R(e), n = e.textContent; if (e.matches('.bd-btn') && (Math.round(q.width) !== 70 || Math.round(q.height) !== 70)) out.push(n + ' 大きさ'); if (q.left < 0 || q.right > innerWidth || q.top < 0) out.push(n + ' 画面の外');
+        if (Math.hypot(Math.max(q.left - cx, 0, cx - q.right), Math.max(q.top - cy, 0, cy - q.bottom)) < ring.width / 2) out.push(n + '×円盤石'); for (const [k, o] of Object.entries(others)) if (q.left < o.right && o.left < q.right && q.top < o.bottom && o.top < q.bottom) out.push(n + '×' + k); } return out; });
+    check(`${name}: お知らせ・設定が70の大きさで、ほかと重ならない`, !bad.length, bad);
     if (w === 390) {
       await page.locator('.bd-btn.is-set').click(); await page.waitForTimeout(400);
       await start(page).first().dispatchEvent('pointerdown'); await page.waitForTimeout(600);

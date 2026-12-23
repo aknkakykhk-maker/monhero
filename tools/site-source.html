@@ -1538,7 +1538,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 1px 2px #000; }
   .bd-tip b { display:inline-block; margin-right:6px; padding:0 7px; border-radius:6px; background:#e0ad45; color:#1b1206; font-size:11px; text-shadow:none; }
   .bd-ver { position:absolute; left:0; right:0; bottom:calc(7px + var(--sb)); color:#b9c7bb; font:700 10px/12px monospace; letter-spacing:.04em; text-align:center; white-space:nowrap; }
-  .bd-btn { position:absolute; width:58px; height:58px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:10px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+  .bd-btn { position:absolute; width:70px; height:70px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:13px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   .bd-btn.is-news { left:16px; } .bd-btn.is-set { right:16px; }
   .bd-btn:active { transform:translateY(3px); box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12; }
   .bd-btn em { position:absolute; right:-8px; top:-9px; min-width:22px; padding:0 5px; border-radius:11px; background:#dc2626; color:#fff; font-size:11px; font-style:normal; line-height:20px; text-align:center; text-shadow:none; }
@@ -1548,7 +1548,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb.is-door.is-ready .bd-disc > i { opacity:.7; animation:bdBreathe 2s ease-in-out infinite; }
   .mhb.is-door [data-atsutool-entry] { top:calc(8px + env(safe-area-inset-top)); bottom:auto!important; }
   @keyframes bdBreathe { 50%{ opacity:.95; } }
-  @media(max-height:619px){ .bd-pct { right:8px; font-size:24px; } .bd-start.mhg-plate { left:calc(50% - 105px); width:210px; } .bd-btn { top:14px; } .bd-btn.is-news { left:12px; } .bd-btn.is-set { right:12px; } }
+  @media(max-height:619px){ .bd-pct { right:8px; font-size:24px; } .bd-start.mhg-plate { left:calc(50% - 105px); width:210px; } .bd-btn { top:-8px; } .bd-btn.is-news { left:6px; } .bd-btn.is-set { right:6px; } .bd-btn em { right:-4px; } }
   @media(orientation:landscape) and (max-height:619px){
     /* 横は絵の下がすぐ板なので、円盤石を小さくして板の側へ下げ、キャラの顔にかけない */
     .mhb.is-door { --sh:104px; --d:104px; --gy:26px; --room:62px; }
@@ -1556,7 +1556,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     .bd-label { left:calc(50% - 290px); width:190px; top:20px; } .bd-pct { right:calc(50% - 200px); top:24px; }
     .bd-tip { bottom:calc(8px + var(--sb)); font-size:11px; } .bd-ver { left:auto; right:14px; bottom:calc(8px + var(--sb)); }
     .mhb.is-loading-door .bd-tip { right:calc(50% + 90px); left:14px; text-align:left; }
-    .bd-btn { top:20px; } .bd-btn.is-news { left:calc(50% - 250px); } .bd-btn.is-set { right:calc(50% - 250px); }
+    .bd-btn { top:6px; } .bd-btn.is-news { left:calc(50% - 250px); } .bd-btn.is-set { right:calc(50% - 250px); }
     .bd-start.mhg-plate { bottom:calc(6px + var(--sb)); left:calc(50% - 110px); width:220px; min-height:44px; }
     .mhb.is-ready .bd-ver { max-width:calc(50% - 124px); white-space:normal; text-align:right; }
   }
@@ -1564,7 +1564,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; } }
   @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-art="classic"] { --logo:.625; --iw:calc((var(--box) - var(--room)) / .42); } }
-  @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:10px; height:54px; } .bd-ver > span { white-space:nowrap; } }
+  @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:-6px; } .bd-ver > span { white-space:nowrap; } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
   .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
