@@ -73,7 +73,7 @@ const TacticsClearFoeHead = ({ enemy, fx, hpGradient, onOpen }) => (
 const TC_INTENT_MARK = { SPECIAL: 'fire', CHARGE: 'warn', PIERCE_CHARGE: 'warn', MOVE: 'dodge', ROAR: 'sound', REGEN: 'hp', WAIT: 'rest', CONFUSED: 'psyche' };
 const TacticsClearIntent = ({ intent, model, live, coverActive, aimedName, aimedSlots, rush, voidLabel, onOpen, spot = '', acting = null }) => {
   // 行動中は予告が無いので、敵が出した技の名前をここに出す(舞台の上に出すと、飛ぶ数字に重なる)
-  if (!live && acting) return <div data-enemy-intent-strip="idle" data-enemy-skill-pill aria-hidden="true" className="tc-int is-skill"><span>{acting}</span></div>;
+  if (!live && acting) return <div data-enemy-intent-strip="idle" data-enemy-skill-band aria-hidden="true" className="tc-int is-skill"><span>{acting}</span></div>;
   if (!live) return <div data-enemy-intent-strip="idle" aria-hidden="true" className="tc-int is-idle"/>;
   const { rawDmg, plannedHit, plannedTotalText, plannedDmg, showPlannedInBubble, regenHeal, intentTitle } = model;
   const prep = intent.type === 'CHARGE' || intent.type === 'PIERCE_CHARGE';
