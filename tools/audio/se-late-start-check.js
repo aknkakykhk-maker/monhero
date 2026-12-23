@@ -40,6 +40,8 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
     for (const k of names) { await run('そのまま', k); await wait(6); }
     const plain = { asked, rung, errs: Object.keys(errs).length };
     C.now = () => now() - 1; const shift = +(Tone.now() - now()).toFixed(1); C.now = now;
+    // 音の時計が2秒に届く前に「2秒遅れ」を試すと、時刻が負の数になって別のエラーが出る(速い機械だけで落ちていた・2026-12-23)。時計が進むのを待ってから始める
+    for (let i = 0; i < 100 && now() < 3; i++) await wait(100);
     for (const late of [0.2, 0.3, 0.5, 0.7, 1, 1.2, 1.5, 2]) for (const k of names) { C.now = () => now() - late; const p = run(`${late}秒遅れ`, k); await p; C.now = now; await wait(4); }
     // 本当に止める: 和音を並べた所で1秒
     const P = Tone.PolySynth.prototype, play = P.triggerAttackRelease; let stops = 0;
