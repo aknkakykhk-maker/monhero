@@ -63,6 +63,7 @@ try {
   check('既存のビュー・関数・記録は何も変わらない', query(PRINT) === before);
 
   lap('SQL'); // ② いまの表と突き合わせ
+  run('alter policy r on public.rankings using (id % 7 <> 0)'); r = run(sql); check('アプリに見えない行ができたら、流し直しが止まる', r.status !== 0 && /アプリに見えない行/.test(r.stderr)); run('alter policy r on public.rankings using (true)');
   app.setBreederProfiles(profiles); const as = (r2) => ({ ...r2, party: r2.precise === null ? null : [{ precise: r2.precise }] });
   const got = JSON.parse(query(`select json_agg(json_build_array(c.song_id,c.difficulty_id,c.place,c.players,c.score,p.user_name,c.person_key) order by c.song_id,c.difficulty_id,c.place) from rhythm_private.chart_places() c left join rhythm_private.people() p using (person_key)`));
   const by = new Map(); got.forEach((g) => { const k = `${g[0]}|${g[1]}`; if (!by.has(k)) by.set(k, []); by.get(k).push(g); });

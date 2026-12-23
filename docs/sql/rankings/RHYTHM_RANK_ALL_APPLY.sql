@@ -24,8 +24,8 @@
 --   ・除外の曲(rhythm_ranking_song_exclusions)は総合と同じく出さない。出す曲・難易度の絞り込み(公開中か)はアプリがする
 --
 -- 外へ出すのは、いまの順位表で見える物だけ(名前・アイコン・飾り枠・Lv・点・日時・順位)。breeder_id・identity_key・記録の id は出さない。
---   人を押したときの目印 person は、IDに秘密の値を2回混ぜたハッシュ(HMAC と同じ考え)の頭16字。秘密の値を知らない人は、IDを総当たりしても確かめられない。
---   me_id は、自分の行に印を付けるためにアプリが自分のIDを渡すだけ。答えには入らない。
+--   人を押したときの目印 person は、IDに秘密の値を2回混ぜたハッシュ(HMAC と同じ考え)の頭16字。目印だけを見て、手元の計算でIDを当てることはできない。
+--   me_id は、自分の行に印を付けるためにアプリが自分のIDを渡すだけ。答えには入らない(渡したIDの人の行に me の印が付くので、IDを知っている人は、その人の行がどれか分かる)。
 --
 -- 戻し方: drop function public.rhythm_rank_all_songs(text,text), public.rhythm_rank_all_recent(text,integer),
 --           public.rhythm_rank_all_people(text,text), public.rhythm_rank_all_person(text,text,text);
@@ -217,7 +217,7 @@ grant execute on function public.rhythm_rank_all_songs(text, text), public.rhyth
 -- 確かめ: アプリの役(anon)で4つとも読める・置き場所の中には入れない・答えの中に内部の id が無い
 do $$
 declare
-  songs jsonb; recent jsonb; people jsonb; person jsonb; f text;
+  songs jsonb; recent jsonb; people jsonb; person jsonb; f text; own_rows bigint; anon_rows bigint; own_profiles bigint; anon_profiles bigint;
 begin
   if has_schema_privilege('anon', 'rhythm_private', 'usage') or has_table_privilege('anon', 'rhythm_private.mark_secret', 'select') then
     raise exception 'anon が rhythm_private に入れます';
@@ -225,10 +225,16 @@ begin
   foreach f in array array['rhythm_private.person_mark(text)', 'rhythm_private.chart_places()', 'rhythm_private.people()'] loop
     if has_function_privilege('anon', f, 'execute') or has_function_privilege('authenticated', f, 'execute') then raise exception '% を anon か authenticated が呼べます', f; end if;
   end loop;
+  -- 4つは持ち主の権限で読む。行を隠す決まり(RLS)が後からできて、アプリに見えない行を数えてしまう形になっていないか
+  select count(*) into own_rows from public.rankings; select count(*) into own_profiles from public.breeder_profiles;
   set local role anon;
+  select count(*) into anon_rows from public.rankings; select count(*) into anon_profiles from public.breeder_profiles;
   songs := public.rhythm_rank_all_songs(); recent := public.rhythm_rank_all_recent(); people := public.rhythm_rank_all_people();
   person := public.rhythm_rank_all_person(people -> 0 ->> 'person');
   reset role;
+  if own_rows <> anon_rows or own_profiles <> anon_profiles then
+    raise exception 'アプリに見えない行があります(rankings % / %・breeder_profiles % / %)。この作りのまま流してはいけません', anon_rows, own_rows, anon_profiles, own_profiles;
+  end if;
   if jsonb_typeof(songs) <> 'array' or jsonb_typeof(recent) <> 'array' or jsonb_typeof(people) <> 'array' then
     raise exception '答えの形が違います';
   end if;
