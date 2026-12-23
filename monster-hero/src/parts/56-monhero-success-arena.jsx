@@ -1260,7 +1260,7 @@ const msaFxOf = (log, e, reduce, sf = 1) => {
   const f = Number(sf) || 1;
   // カットイン(ランク4・5)は構えの前。pre はカットイン+構えの長さ
   const cut = msaCutMs(rank, f, reduce);
-  const pre = cut + (big ? Math.round(MSA_WIND_BIG_MS * f) : f <= 0.35 ? 0 : Math.round(MSA_WIND_MS * f));
+  const pre = cut + (big ? Math.round(MSA_WIND_BIG_MS * f) : f <= 0.35 ? 0 : Math.round(MSA_WIND_MS * f)) + (f <= MSA_FAST_F ? 0 : Math.round(msxFxLeadOf(e) * f)); // msxFxLeadOf = 新しい演出の、溜めの長い大技だけ
   return { pre, stop, fin, big, rank, cut };
 };
 // ダメージの数字の大きさ(1〜4)。威力 = 相手のはじめの体力に対する割合。会心・大技・とどめはいちばん大きく
