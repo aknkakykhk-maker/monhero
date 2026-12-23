@@ -68,6 +68,8 @@ ok('取れなかったときは canvas を作り直して 2D へ戻す',
       await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
       // タイミング合わせは、決まった譜面がすぐ流れはじめる(曲えらびを通らなくてよい)
       await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
+      // 新しいオプション(42-refresh-f-options.jsx)では、「タイミング」の石を選び、値を押して開く板の中に「実際の画面で合わせる」がある
+      if(await page.evaluate(()=>!!document.querySelector('[data-rbto]'))){await page.evaluate(()=>document.querySelector('[data-rbto-stone="timing"]')?.click());await page.waitForTimeout(200);await page.evaluate(()=>document.querySelector('.rbto-value')?.click());await page.waitForTimeout(400);}
       const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
       ok(`[${label}] 演奏画面を開ける`,opened);
       if(!opened){await page.close();continue;}
