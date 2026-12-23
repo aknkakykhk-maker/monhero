@@ -36,7 +36,7 @@ const MonsucBoutSe = (() => {
     return loading;
   };
   // 同じ名前の技を、ちがう種類の子が持つ時は「種類/名前」の行がある(tiger/体当たり)。無ければ名前だけで引く
-  const rowOf = (name, fam) => { const x = table && ((fam && table.tech[`${fam}/${name}`]) || table.tech[name]); return x ? { go: table.rows[x[0]][0], land: table.rows[x[0]][1], db: x[1] || 0, crit: Number.isFinite(x[2]) ? x[2] : table.critLandDb } : null; };
+  const rowOf = (name, fam) => { const x = table && ((fam && table.tech[`${fam}/${name}`]) || table.tech[name]); return x ? { go: table.rows[x[0]][0], land: table.rows[x[0]][1], db: x[1] || 0, crit: Number.isFinite(x[2]) ? x[2] : table.critLandDb, fin: Number.isFinite(x[3]) ? x[3] : table.finLandDb } : null; };
   // 1本鳴らす。at … 今から何ミリ秒あと / until … ここで止める(溜めは放つ時・光線は消える時)
   const room = (x, name, rate) => {
     const t = now(), len = table && table.len && table.len[name]; voices = voices.filter((v) => v.end > t && !v.x.dead);
@@ -91,7 +91,7 @@ const MonsucBoutSe = (() => {
     lay(h, q, row.go, base + row.db, late);
     if (q.big) lay(h, q, table.big, base, late);
     if (q.res === 'guard' || q.res === 'evade') { lay(h, q, table[q.res], base, late); return handle; }
-    lay(h, q, row.land, base + row.db + (fin === 'any' ? table.finLandDb : fin || q.crit ? row.crit : 0), late);
+    lay(h, q, row.land, base + row.db + (fin === 'any' ? row.fin : fin || q.crit ? row.crit : 0), late);
     if (fin) { lay(h, q, table.fin[fin], base, late); lay(h, q, table.fin.down[q.body === 'rock' ? 'rock' : 'soft'], base, late); }
     else if (q.crit) lay(h, q, table.crit, base, late);
     // 会心ととどめは、放つ直前から当たりまで、ざわめきだけを引く
