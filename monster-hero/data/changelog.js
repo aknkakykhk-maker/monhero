@@ -41,10 +41,11 @@
 const CHANGELOG = [
   { // 大型アップデートの予告(12/23 社長「早めに出したい」・日にちは書かない)。公開の印 homeRefresh が入ると自動で消え、「大型アップデート!」のお知らせに替わる
     date: "2026-12-23 15:55", type:'content', group:'ui', title:'大型アップデート 近日公開', status:'new',
-    image:'images/events/big-update-coming-soon.webp?v=e8547a0c155d',
+    image:'images/events/big-update-coming-soon.webp?v=e1413f8a539d',
     items:[
       'ホームをはじめ、ゲームの画面が新しい見た目になります。モンヒロバトルの技の演出も一新し、染色はもっと細かくできるようになります。',
-      'モンヒロサクセスには新しい助手が3人、モンヒロビートには新しい難易度「SINGULARITY」が登場します。',
+      'モンヒロサクセスでは、いっしょに育てる助手を選べます。ここに、新しい助手が3人加わります。',
+      'モンヒロビートには、新しい難易度「SINGULARITY」が登場します。',
       '育てたマスモン・持ち物・記録は、そのまま残ります。お楽しみに！',
     ],
     unreleasedFlag:'homeRefresh',
