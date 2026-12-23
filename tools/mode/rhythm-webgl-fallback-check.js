@@ -14,6 +14,7 @@
 // あわせて、失敗させないときは WebGL で描けていること(この検査の前提)も見る。
 // 直す前のコードに当てると、②で落ちる(描き込み先が無く、画素が0のまま)ことを確かめてある。
 const { passTitle } = require('../boot/pass-boot');
+const { openCalibrator } = require('./lib/rhythm-options-open');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9181;
 let failed=0;
@@ -69,7 +70,7 @@ ok('取れなかったときは canvas を作り直して 2D へ戻す',
       await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
       // タイミング合わせは、決まった譜面がすぐ流れはじめる(曲えらびを通らなくてよい)
       await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
-      const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
+      const opened=await openCalibrator(page);
       ok(`[${label}] 演奏画面を開ける`,opened);
       if(!opened){await page.close();continue;}
       // カウントダウンのあと、ノーツが流れてくるまで待つ

@@ -23,6 +23,7 @@
 //   ⑤ 案内がチュートリアルの流用ではない(専用の文言・進み具合が出る)
 //   ⑥ 案内がHUD(スコア・ライフ)に重ならない。縦持ち・横持ち(自前回転)の両方で
 const { passTitle } = require('../boot/pass-boot');
+const { openCalibrator } = require('./lib/rhythm-options-open');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9141;
 let failed=0;
@@ -92,7 +93,7 @@ ok('測った値をその場で設定へ入れる口がある',
       const rotated=await page.evaluate(()=>!!document.querySelector('[data-rhythm-rotate-frame],[data-rhythm-rotated]')
         ||/rotate\(90deg\)/.test(document.body.innerHTML));
       await page.evaluate(()=>document.querySelector('[data-rhythm-demo-options]')?.click());await page.waitForTimeout(600);
-      const opened=await page.evaluate(()=>{const b=document.querySelector('[data-rhythm-calibrator-open]');if(!b)return false;b.click();return true;});
+      const opened=await openCalibrator(page);
       ok(`[${mode}] オプションから「実際の画面で合わせる」を開ける`,opened);
       if(!opened){await page.close();continue;}
       await page.waitForTimeout(1500);
