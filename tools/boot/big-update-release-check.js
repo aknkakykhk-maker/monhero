@@ -39,7 +39,8 @@ function stateOf(item, texts) {
   if (item.mark) return texts.some((t) => t.includes(item.mark)) ? 'on' : 'none';
   const re = new RegExp(`(?:^|[^A-Za-z0-9_$])${item.flag}\\s*[:=]\\s*(true|false)\\b`);
   for (const t of texts) { if (!t.includes(item.flag)) continue; const m = re.exec(strip(t)); if (m) return m[1] === 'true' ? 'on' : 'off'; }
-  return texts.some((t) => t.includes(item.flag)) ? 'unknown' : 'none';
+  // 注釈に名前が出てくるだけなら、印の本体はまだ来ていない(2026-12-23 束1で、先に入った枝の注釈を「読めない」と数えて落ちた)
+  return texts.some((t) => t.includes(item.flag) && strip(t).includes(item.flag)) ? 'unknown' : 'none';
 }
 function judge(states) {
   const bad = states.filter((s) => s.state === 'unknown').map((s) => `${s.name}: 印 ${s.flag} の真偽が読めない(書き方が変わったら、この検査の読み方を直す)`);
@@ -57,7 +58,7 @@ if (require.main === module) {
   // 見分け方そのものの確かめ
   const flag = { name: 'x', flag: 'AAA_ON' };
   check('印の真偽を読める(注釈の中の真偽は拾わない)', stateOf(flag, ['// AAA_ON = true にすると出る\nconst AAA_ON = false;']) === 'off'
-    && stateOf(flag, ['const F = { AAA_ON: true };']) === 'on' && stateOf(flag, ['']) === 'none'
+    && stateOf(flag, ['const F = { AAA_ON: true };']) === 'on' && stateOf(flag, ['']) === 'none' && stateOf(flag, ['// AAA_ON と同じ時に入れる']) === 'none' && stateOf(flag, ['const AAA_ON = isOpen();']) === 'unknown'
     && stateOf(flag, ["const a = 'x/*y';\nconst AAA_ON = false;\nconst b = '*/';"]) === 'off');
   check('1つだけ入れると落ちる・全部切と全部入は通る', judge([{ name: 'a', flag: 'a', state: 'on' }, { name: 'b', flag: 'b', state: 'off' }]).length === 1
     && judge([{ name: 'a', state: 'on' }, { name: 'b', state: 'none' }]).length === 1
