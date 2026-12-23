@@ -2,6 +2,7 @@
 // 撮り比べの控え(visual-intended.json)が、緩くならないことを見張る(2026-12-22 窓口)。
 //   ① 判定そのもの: まとめ書き・前方一致・上限超え・控えていない画面・main に残った控えが、通らないこと(わざと壊した入力で確かめる)
 //   ② 今のファイルの書き方
+//   ④ 助手のひとことの固定が、今の本体に効いていること
 //   ③ main に残った控え: main の上では空であること。枝でこのファイルを直すときは、残った分を消してから足すこと
 'use strict';
 const fs = require('fs');
@@ -72,6 +73,19 @@ else {
   const edited = base ? (git(['show', `${base}:${V.FILE}`]) || '') !== now : false;
   if (edited) check('控えを直すときは、main に残った分を消してから足している', left.length === 0, left.map((e) => `${e.scene}/${e.size}(${e.ok})`).join(' '));
   else if (left.length) console.log(`注意: main に残った控えが ${left.length} 件ある(この PR では効かない。消してよい): ${left.map((e) => `${e.scene}/${e.size}(${e.ok})`).join(' ')}`);
+}
+// ④ 助手のひとことの固定(stable-shot.js): 本体の「せりふを選ぶ関数」に効き、何回呼んでも・ほかで乱数を引いても同じせりふになる(2026-12-23)
+{
+  const { fixLines, stableInit } = require('./stable-shot');
+  const fixed = fixLines(fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8'));
+  check('助手のひとことを固定できる(せりふを選ぶ関数の形が変わっていない)', !!fixed, 'stable-shot.js の LINE_FROM を直す');
+  const pick = (noise) => {
+    const vm = require('vm'), box = vm.createContext({ console }); box.window = box;
+    vm.runInContext(`(${stableInit})(${Date.UTC(2026, 11, 1)})`, box);
+    vm.runInContext(fixed, box);
+    return vm.runInContext(`(() => { const out = []; for (let i = 0; i < 6; i++) { for (let k = 0; k < ${noise} * i; k++) Math.random(); out.push(pickAssistantLine('rhythmHome', null, 1, 'mua').t); } return JSON.stringify(out); })()`, box);
+  };
+  if (fixed) { const a = pick(0), b = pick(7); check('同じ場面のひとことは、呼んだ回数とほかの乱数で変わらない', a === b && new Set(JSON.parse(a)).size === 1, `${a} / ${b}`); }
 }
 console.log(ng ? `${ng}件のNGがあります` : 'すべてOK');
 process.exit(ng ? 1 : 0);

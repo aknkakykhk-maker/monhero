@@ -23,7 +23,29 @@ const stableInit = (fixedNow) => {
   let seed = 20261122;
   window.__vcReseed = (n) => { seed = (20261122 + (n | 0) * 7919) >>> 0; };
   Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // ブリーダーIDは crypto.randomUUID で作るので、上の Math.random の固定が効かない。助手のマスモンの育ち・修行のくじの種がこのIDなので、
+  //   撮るたびに「今日は回避修行」の1行が出たり出なかったりして、同じ版でも 2.3% と 7.5% に分かれた(2026-12-23)。まだ無い時だけ決まったIDを入れる
+  try { if (localStorage.getItem('mh_breeder_id_v1') === null) localStorage.setItem('mh_breeder_id_v1', JSON.stringify('visual-compare-20261223')); } catch {}
+  // 助手のひとこと: 同じ場面・条件・仲良し度・助手なら、いつも同じせりふにする(2026-12-23)。
+  // 乱数の種を決めても、ほかの部品が乱数を引いた回数と「直前に出した物を避ける」記録で、main と枝のせりふが変わっていた(曲えらび(PC) 0.07〜0.08%)
+  const lines = new Map();
+  window.__vcLine = (args, pick) => {
+    const key = JSON.stringify(args.map((x) => (x == null ? null : x)));
+    if (lines.has(key)) return lines.get(key);
+    const real = Math.random, hash = [...key].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    let line = null, own = hash;
+    Math.random = () => { own = (Math.imul(own, 1103515245) + 12345) >>> 0; return own / 4294967296; };
+    try { line = pick(); } finally { Math.random = real; }
+    if (line) lines.set(key, line);
+    return line;
+  };
 };
+
+// 配る data/assistants.js の「せりふを選ぶ関数」を、上の __vcLine を通す形にする。形が変わって見つからなければ null(呼ぶ側で知らせる)
+const LINE_FROM = 'const pickAssistantLine = (scene, condition, bondLevel, assistantId) => {';
+const fixLines = (source) => (source.includes(LINE_FROM)
+  ? source.replace(LINE_FROM, `const pickAssistantLine = (...args) => (window.__vcLine ? window.__vcLine(args, () => pickAssistantLineRaw(...args)) : pickAssistantLineRaw(...args));\n${LINE_FROM.replace('pickAssistantLine', 'pickAssistantLineRaw')}`)
+  : null);
 
 const sharpOf = () => require(path.join(ROOT, 'tools', 'node_modules', 'sharp'));
 const toRaw = async (png) => sharpOf()(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -102,4 +124,4 @@ const measureSafeArea = (sa) => {
   return out;
 };
 
-module.exports = { setSafeArea, measureSafeArea, PIXEL_DIFF, FREEZE, stableInit, toRaw, diffMask, stableShot };
+module.exports = { setSafeArea, measureSafeArea, PIXEL_DIFF, FREEZE, stableInit, fixLines, toRaw, diffMask, stableShot };

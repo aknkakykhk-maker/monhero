@@ -2,14 +2,21 @@
 
 次の会話は、CLAUDE.md → `docs/depts/dev.md` → このメモの順に読む。前の会話の中身は読みに行かない。
 
+## いまの状態
+
+- **#10483(新しいホーム・印は切)は main に入った**(8f0f6b8b・2026-12-22 22:04)。#10507(事件簿の常設化)も入っている。やりかけの直しは無い
+- 社長の OK: ホームの仕上げ・石の額縁・入口2つ。ミハリ2の OK も済み(印は切のまま)
+
 ## 次の1手
 
-1. **#10483**(枝 `claude/home-refresh-20261222`・印は切)を main へ入れる。社長の OK・ミハリ2の OK(8edea977)は済み。残りは CI の1本だけ
-   - 落ちているのは `ui/rhythm-multi-assist-result-check.js`。main でも同じ理由で落ちる(マルチの結果画面のあいさつの列が CI の字体で4px足りない・長い曲名で下の行が隠れる)。**回し直しても通らない**。ナオシ係3の直し(#10557・社長の OK 待ち)が main に入ったら取り込み、`node tools/ctx.js ci-turn push` で送る
-   - 取り込みで手直しが出たら、その差だけミハリ2へ。緑になったらマージ係(`node tools/ctx.js who` で今の担当を見る)へ、先端の40桁を渡す
-   - 後から取り込む時に気を付ける所: `claude/sumizumi-screen-fixes`(スミズミくんの直し4本。大型アップデートより先に main へ入る予定。HOME の `onOpenMarket` に足される `setMarketReturnToCard(false)` と `if(cardMarketVisible){try{await loadCardShop();}catch(_){}}` の2行を、`60-app.jsx` の `openHomeMarket` の中へ移す。落とすと HOME から入ったマーケットにカードの売り場が出ない。`tools/mode/rhythm-event-window-check-core.js` は `openHomeMarket` を見るこちらの書き方を残す)・#10547 と #10534(モンサクの部品。両方の直しを残す)
-2. 入ったら、全画面の一新(イッシンくん)とモンサクの部屋(ミガキくん)に知らせる。2人とも #10483 を待っている。石の値 `--st-*` は、イッシンくんの共通の層ができたら、ホームもそれを読む形にする
-3. 公開は大型アップデートの日。社長の合図で印を入れる(下の「公開する時」)
+1. 石の値 `--st-*`(いまは `69-home-refresh.jsx`)を、イッシンくん(全画面の一新)が共通の層へ移したら、ホームもそれを読む形にする。見た目は変えない
+2. 取り込みの相談が来たら答える。気を付ける所は次の2つ
+   - スミズミくんの直し4本(`claude/sumizumi-screen-fixes` など。大型アップデートより先に main へ入る予定): HOME の `onOpenMarket` に足される `setMarketReturnToCard(false)` と `if(cardMarketVisible){try{await loadCardShop();}catch(_){}}` の2行を、`60-app.jsx` の `openHomeMarket` の中へ移す。落とすと HOME から入ったマーケットにカードの売り場が出ない。`tools/mode/rhythm-event-window-check-core.js` は `openHomeMarket` を見る書き方を残す
+   - 9組(#10563): `56-monhero-success-main.jsx` の `MsxHomeDeco`。服の選び方(9組)と、立つ位置の `entry` の分かれ道(ホーム刷新)の両方を残す(答えはマージ係8へ渡し済み)
+3. モンサクの部屋(入口)の素材を木に替えるのはミガキくん。配置と中身はそのまま
+4. 公開は大型アップデートの日。社長の合図で印を入れる(下の「公開する時」)
+
+返事待ち・窓口に頼んだまま済んでいない物: なし
 
 ## 決まっていること(社長)
 
@@ -33,14 +40,14 @@
 
 - 印が切の時に、画面を変える・新しい絵を読む。確かめは `tools/browser/visual-compare-check.js`(34画面)と、ダウンロードの一覧(`tools/build-asset-manifest.js`)
 - 高さに `100dvh` をじかに書く(`var(--mh-vh, 100svh)` を使う)
-- #10507 と #10483 を順に入れるだけにする。**ぶつかりが出ないまま同じ指定が2つ残る**。見る所: `60-app.jsx` の `CASE_RECORDS:`・`onOpenCasebook=`・`gameState==='CASE_RECORDS'&&` と、`data/help.js` の `casebook`(項目と `HELP_SCREEN_COVERAGE`)。どれも1つずつが正しい
-
+- 大きい枝を取り込んで、ぶつかりが出ないからと確かめずに送る。**同じ指定が2つ残ることがある**(#10507 と合わせた時に起きた)。見る所: `60-app.jsx` の `CASE_RECORDS:`・`onOpenCasebook=`・`gameState==='CASE_RECORDS'&&` と、`data/help.js` の `casebook`(項目と `HELP_SCREEN_COVERAGE`)。どれも1つずつが正しい
 - 事前ダウンロードの一覧から `images/home-refresh/` を丸ごと外す。常設の事件簿の看板(`79-casebook.jsx`)の絵2枚は、今のホームでも使う(検査: `tools/image/home-refresh-manifest-check.js`)
 
 ## 公開する時
 
 - 印を入れる PR は、マージの前にもう1度ミハリに見せる
 - 印を入れる・更新履歴を書く(文は窓口へ)・ヘルプを新しいホームに合わせる
+- **`claude/ui-se-release`(ボタンの音・オンガクくん)の PR を、印を入れる時に一緒に入れる**(2026-12-22 窓口の決め)。この枝には印が無く、更新履歴とヘルプも入っているので、先に入れるとボタンの音だけ公開される
 - 印を入れると、新しい絵がダウンロードの一覧へ戻ることを確かめる(ミハリの注意)
 - **iPhone の実機では、まだ1度も見ていない**
 

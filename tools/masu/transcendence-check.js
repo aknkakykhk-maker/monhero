@@ -497,8 +497,10 @@ check('超越演出はSafe Areaを考慮し、モーション軽減にも対応�
   source.includes('.mh-transcend-animation{') && source.includes('env(safe-area-inset-top)')
   && source.includes('@media(prefers-reduced-motion:reduce){.mh-transcend-animation *')
   && source.includes('prefersReducedMotion()?900:4400'));
-check('新しい画像・音声アセットを足していない',
-  !/images\/[^'"`]*transcend/i.test(source) && !/audio\/[^'"`]*transcend/i.test(source));
+// 認めるのは audio/se-rt-transcend.mp3 の1ファイルだけ(12/22 社長OKの儀式の音)。ほかの絵や音が増えたら、今までどおり落とす
+const transcendAudio = [...source.matchAll(/audio\/[^'"`\s]*transcend[^'"`\s]*/gi)].map(m => m[0]);
+check('新しい画像・音声アセットを足していない(社長OKの儀式の音だけは認める)',
+  !/images\/[^'"`]*transcend/i.test(source) && transcendAudio.every(name => name === 'audio/se-rt-transcend.mp3'));
 // 通常強化(statPoints)と超越で上げた基礎(transcendStatPoints)は、混ぜずに別々に見せる。
 // 2026年8月にマスモン詳細を作り直し、行の中の(+○)から
 // 「ピンクの基礎バッジ／緑の強化バッジ＋タップで開く内訳」へ変わった

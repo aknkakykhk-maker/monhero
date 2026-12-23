@@ -125,7 +125,7 @@ function WaveResultScreen({
               {tacticsUnits.map((u,i)=>{const mon=slots[i]; if(!u||!mon) return <div key={i} className="h-[36px] rounded-lg bg-black/20"/>;
                 const pct=u.maxGuts>0?u.guts/u.maxGuts:0;
                 return <div key={i} data-wave-result-guts-slot={i} className="flex h-[36px] min-w-0 items-center gap-1 rounded-lg bg-black/40 px-1">
-                  {mon.imgUrl?<img src={mon.imgUrl} alt="" className="h-6 w-6 shrink-0 object-contain"/>:<span className="w-6 shrink-0 text-center text-[13px]">{mon.emoji}</span>}
+                  {mon.imgUrl?<img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, "h-6 w-6 shrink-0 object-contain")} alt="" className="h-6 w-6 shrink-0 object-contain"/>:<span className="w-6 shrink-0 text-center text-[13px]">{mon.emoji}</span>}
                   <span className="flex min-w-0 flex-col items-start leading-none">
                     {u.downed?<span className="text-[11px] font-black text-slate-400">ダウン</span>
                       :<b className={`font-mono text-[13px] tabular-nums ${pct<0.3?'text-red-300':'text-amber-300'}`}>⚡{u.guts}</b>}
@@ -148,7 +148,7 @@ function WaveResultScreen({
           <div className="grid grid-cols-4 gap-1">
             {['零','近','中','遠'].map((lbl,i)=>{const dmg=waveResult.distDamage[i]||0; const cumDmg=waveResult.totalDistDamage?.[i]||0; const normalGained=(waveResult.normalGainedDistBonus?.[i]||0)*100; const gained=(waveResult.gainedDistBonus?.[i]||0)*100; const total=(waveResult.newDistBonus?.[i]||0)*100; const mon=slots[i]; const aptPct=(distAptPct[i]||0)*100; const combinedTotal=total+aptPct;
               return(<div key={i} className="bg-black/40 rounded-lg border border-white/5 flex flex-col items-center justify-center" style={{padding:'4px 2px',gap:'2px'}}>
-                <div className="flex items-center" style={{gap:'3px'}}><div className="rounded-full bg-indigo-600/40 border border-indigo-400/50 flex items-center justify-center overflow-hidden shrink-0" style={{width:'26px',height:'26px'}}>{mon?(mon.imgUrl?<img src={mon.imgUrl} alt="" className="w-full h-full object-contain"/>:<span style={{fontSize:'13px'}}>{mon.emoji}</span>):<span className="text-slate-600" style={{fontSize:'9px'}}>-</span>}</div><div className="font-black text-slate-300" style={{fontSize:'10px'}}>{lbl}</div></div>
+                <div className="flex items-center" style={{gap:'3px'}}><div className="rounded-full bg-indigo-600/40 border border-indigo-400/50 flex items-center justify-center overflow-hidden shrink-0" style={{width:'26px',height:'26px'}}>{mon?(mon.imgUrl?<img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, "w-full h-full object-contain", 1)} alt="" className="w-full h-full object-contain"/>:<span style={{fontSize:'13px'}}>{mon.emoji}</span>):<span className="text-slate-600" style={{fontSize:'9px'}}>-</span>}</div><div className="font-black text-slate-300" style={{fontSize:'10px'}}>{lbl}</div></div>
                 <div className="font-mono font-black text-red-400 leading-none" style={{fontSize:'11px'}}>{dmg.toLocaleString()}</div>
                 <div className="text-orange-300/80 font-mono leading-none" style={{fontSize:'7px'}}>累計{cumDmg.toLocaleString()}</div>
                 <div className="font-mono font-black text-cyan-300 leading-none" style={{fontSize:'9px'}}>+{total.toFixed(1)}%</div>
@@ -481,31 +481,35 @@ function GameOverScreen({
 
 function GaveUpScreen({
   finalRewardSummary, handleRetry, masuRegisterButtonNode, resultActionPending, returnToHome,
-  runMode, runResultActionOnce, score,
+  runHighlights, runMode, runResultActionOnce, score,
 }) {
   // 一新の演出(24-battle-fx-renew.jsx)が入っているときは、開いたときに1回だけ下がる音
   React.useEffect(() => { if (typeof battleFxRenewUiSe === 'function') battleFxRenewUiSe('lose'); }, []);
   return (
-<div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><div className="mh-game-over-head shrink-0 flex flex-col items-center"><Flag size={48} className="mh-end-flag text-slate-400 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">リタイア</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultRetire" compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button type="button" data-result-retry onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="mhg-plate w-full"><span>{resultActionPending?'処理中…':'再挑戦'}</span></button><button type="button" data-result-home onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="mhg-plate thin w-full"><span>HOMEへ</span></button></div></div>
+<div className="mh-game-over-screen fixed inset-0 flex flex-col items-center text-center" style={{position:'fixed',inset:0,zIndex:80000,backgroundColor:'rgba(0,0,0,0.97)'}}><div className="mh-game-over-head shrink-0 flex flex-col items-center"><Flag size={48} className="mh-end-flag text-slate-400 mb-3"/><h2 className="mh-end-title text-2xl font-black italic text-white uppercase">リタイア</h2>{!isQuickMode(runMode)&&<div className="mh-end-score bg-white/5 border border-white/10 rounded-2xl p-4 mb-3 mt-3 w-full max-w-xs"><div className="text-3xl font-mono font-black text-white"><FitNumber finalText={Number(score).toLocaleString()}><TrainingCountUp from={0} to={score} delay={500} duration={1000} format={v=>v.toLocaleString()}/></FitNumber></div></div>}</div><div className="flex-1 min-h-0 w-full flex flex-col items-center overflow-y-auto mh-scroll"><div className="m-auto w-full flex flex-col items-center">{masuRegisterButtonNode()}{finalRewardSummary&&<RewardSummaryCard summary={finalRewardSummary}/>}{runHighlights&&runHighlights.rankingFailed&&<RankingFailedNote/>}<div className="w-full max-w-xs mx-auto mt-3 text-left"><AssistantBubble scene="resultRetire" compact/></div></div></div><div className="mh-game-over-actions flex flex-col gap-3 w-full max-w-xs shrink-0 mt-2"><button type="button" data-result-retry onClick={()=>runResultActionOnce(handleRetry)} disabled={resultActionPending} className="mhg-plate w-full"><span>{resultActionPending?'処理中…':'再挑戦'}</span></button><button type="button" data-result-home onClick={()=>runResultActionOnce(returnToHome)} disabled={resultActionPending} className="mhg-plate thin w-full"><span>HOMEへ</span></button></div></div>
   );
 }
 
 function MasuRegisterModal({
   mainHero, masuNameInput, registerMasuMon, setMasuNameInput, setShowMasuRegisterModal,
 }) {
+  // 新しい見た目(homeRefreshOn)では、登録した瞬間に再生と同じ演出で生まれる。保存は演出の前に済んでいる
+  useState(() => { if (homeRefreshOn()) riteWarmSounds('MASU_REGENERATION'); }); // 生まれる音を、窓を開いた時に1回だけ先に読む
+  const [born, setBorn] = useState(null), sent = useRef(false); // sent: 続けて押しても、登録は1体だけにする
+  if (born) return <div data-masu-register-rite><RefreshDiscRite masu={born} base={ALL_PLAYER_MONSTERS[born.baseId]} born={{ note: `絆Lv.${bondLevelInfo(born.bondXp).level}を引き継いで、マスモンになりました`, label: '結果へ戻る' }} onClose={() => setShowMasuRegisterModal(false)}/></div>;
   return (
 
-    <div className="fixed inset-0 flex items-center justify-center p-6" style={{position:'fixed',inset:0,paddingTop:'max(24px, env(safe-area-inset-top))',paddingBottom:'max(24px, env(safe-area-inset-bottom))',backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
+    <div data-masu-register className="fixed inset-0 flex items-center justify-center p-6" style={{position:'fixed',inset:0,paddingTop:'max(24px, env(safe-area-inset-top))',paddingBottom:'max(24px, env(safe-area-inset-bottom))',backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
       <div className="bg-slate-900 border-2 border-pink-500 rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 shadow-2xl">
         <div className="text-center">
-          <div className="text-4xl mb-2">🐾</div>
+          {homeRefreshOn()?<div data-masu-register-art><img src={mainHero?.imgUrl||mainHero?.iconUrl} alt="" style={monsterArtStyle(mainHero?.imgUrl||mainHero?.iconUrl, undefined, 'object-contain')} draggable={false}/></div>:<div className="text-4xl mb-2">🐾</div>}
           <h3 className="text-lg font-black text-white">マスモンとして登録</h3>
-          <div className="text-[10px] text-slate-400 mt-1">名前を付けて保存すると、今回得た絆レベル・強化ポイントが引き継がれます。同じ種でも違う名前で複数登録できます。</div>
+          <div className="text-[10px] text-slate-400 mt-1">{homeRefreshOn()?jaWrap('絆レベルと強化ポイントを引き継ぎます'):'名前を付けて保存すると、今回得た絆レベル・強化ポイントが引き継がれます。同じ種でも違う名前で複数登録できます。'}</div>
         </div>
         <input type="text" value={masuNameInput} onChange={e=>setMasuNameInput(e.target.value.slice(0,12))} placeholder={mainHero?.name||'名前'} maxLength={12} className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-center font-black focus:outline-none focus:border-pink-400"/>
         <div className="flex gap-2">
           <button onClick={()=>setShowMasuRegisterModal(false)} className="w-2/5 bg-slate-800 text-slate-400 py-3 rounded-2xl font-black text-xs uppercase active:scale-95">キャンセル</button>
-          <button onClick={()=>{ registerMasuMon(masuNameInput); setShowMasuRegisterModal(false); }} className="w-3/5 bg-pink-600 text-white py-3 rounded-2xl font-black text-xs uppercase shadow-lg active:scale-95">登録する</button>
+          <button data-masu-register-go onClick={()=>{ if(sent.current) return; sent.current=true; const made=registerMasuMon(masuNameInput); if(made&&homeRefreshOn()) setBorn(made); else setShowMasuRegisterModal(false); }} className="w-3/5 bg-pink-600 text-white py-3 rounded-2xl font-black text-xs uppercase shadow-lg active:scale-95">登録する</button>
         </div>
       </div>
     </div>
