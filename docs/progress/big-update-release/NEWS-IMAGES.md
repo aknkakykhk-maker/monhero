@@ -12,3 +12,10 @@
 - 元の絵は `tools/art-sources/` に残し、見分けのつかない WebP にして置く
 - 差し替える手順: 絵を上の名前で置く → `release-entries.js` の `// image:` の行の `//` を外す → `node tools/build.js` → `node tools/image-asset-check.js`
 - 本文に無い画面の絵は付けない(窓口 12/23)。「技の演出を強化」はモンヒロバトルの絵: 作り直し中のダイスキライライ。間に合わなければカオスコズミック(枝 `claude/news-battle-fx-image-1223` の `waza-3-yoko.png`・上下を切る)
+
+## 絵の今(2026-12-23 15時台)
+
+- **技の演出**: ダイスキライライ(`preview/battle-fx-daisuki.webp`・1900×950。元は枝 `claude/battle-fx-daisuki-20261223` の `daisuki-yoko.png`)。**社長の OK 待ち。** 出るまでの仮は `preview/battle-fx-kaosu-kozumikku.webp`
+- **モンサクの新しい技**: ワザリくんが作る(1920×960・12/23 21時ごろ)
+- 文に「レクイエムエンド」「恨み帳メテオ」の名前は出さない(作り直し中)
+- 公開は 20:00 より前。下書きの date は、全部、公開する時の実時刻へ直す(並びの順は変えない)
