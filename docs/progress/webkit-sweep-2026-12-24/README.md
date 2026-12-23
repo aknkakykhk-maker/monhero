@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | 全部の画面(目に見えたのは助手ライフの家の札) | 狭い所の文が余計に折れて、下が切れる | `.mh-app { text-wrap: pretty }`。WebKit 26 は行の数を増やす(幅90pxで7行→11行・120pxで5行→7行・220px以上は同じ) | `@supports (word-break: auto-phrase)` で囲み、Chromium 系だけに掛ける |
 | 2 | タクティクスプロの難易度の札 | 「ブリーダー×1.5」が枠の外へ出る | `white-space: nowrap` の中の `<wbr>` を、WebKit は折らない | その行だけ `whitespace-normal` |
-| 3 | MFバトルカードのルール | 見出しの番号が全部「0」 | `content-visibility: auto` の中で `counter()` の数が切れる | **まだ直していない**。直しは `card-rule-number.patch.txt`(手元の WebKit では未確認) |
+| 3 | MFバトルカードのルール | 見出しの番号が全部「0」 | `content-visibility: auto` の中で `counter()` の数が切れる | 番号を部品から直に渡す(`data-card-rule-no`) |
 
 見分けの難しい物: `<select>` が手元の WebKit では白地に薄い字になる(モンサクの並べ替えなど)。Linux 版の WebKit が端末の部品をそのまま描くためで、iPhone では出ないと見ている。実機では未確認。
 
