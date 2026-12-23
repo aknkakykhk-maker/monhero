@@ -7,6 +7,7 @@
 // 公開フラグ RELEASE_FLAGS.raidJack の判定が、読み込み時に まだ無い RAID_JACK_EVENT を触って例外になり、
 // いつも偽を返していた(更新履歴は読み込み時に1回だけ判定するので、開始を過ぎても出なかった)。
 // 時計を開始の前後へ動かして、読み込み直しのたびに正しく出入りするかを見る。
+const { reachNews } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), PORT = 8997;
 let failed = 0;
@@ -27,8 +28,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
       await page.clock.install({ time: new Date(iso) });
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
-      await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
-      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
+      await reachNews(page, { timeout: 40000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
       await page.waitForTimeout(800);
       await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /お知らせ|更新情報|更新履歴|✦/.test(x.innerText || '')); b && b.click(); });
       await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-board] [data-news-id]', { timeout: 10000 });

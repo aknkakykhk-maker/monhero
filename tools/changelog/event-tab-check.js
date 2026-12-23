@@ -13,6 +13,7 @@
 // 新しいお知らせの画面(公開の印 homeRefresh)は札の作りが違う(題は折り返してよい・開く所は summary でなくボタン)。同じ事を [data-news-board] の時の見方で見る
 //   ⑤ 札の題は1行。期間のある札は期間と残り(「あと◯日」「開幕まであと◯分」)を出す。開催中は終わりが近い順(r1126-068)
 //   姿勢: 縦 390×844 / 横 844×390 / 小さい横 568×320 / 切り欠きあり(縦の上47・横の左右47)
+const { reachNews } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), PORT = 8961;
 const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : '';
@@ -50,8 +51,7 @@ const POSTURES = [
       if (Number.isFinite(FAKE_NOW)) await page.addInitScript((now) => { const real = Date.now.bind(Date); const off = now - real(); Date.now = () => real() + off; }, FAKE_NOW);
       await page.route('**/rest/v1/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
-      await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
-      await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
+      await reachNews(page, { timeout: 90000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
       await page.waitForTimeout(800);
       const openLog = () => page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /更新履歴|お知らせ/.test(x.innerText || x.getAttribute("aria-label") || "")); if (!b) return false; b.click(); return true; });
       ok(`[${name}] 更新履歴を開ける`, await openLog());

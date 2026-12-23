@@ -1,6 +1,6 @@
 // 起動の画面からゲームに入る所を通る、検査の共通の部品(2026-12-23)。
 //
-//   const { passTitle, passBoot, waitTitle } = require('../boot/pass-boot');
+//   const { passTitle, passBoot, waitTitle, reachNews } = require('../boot/pass-boot');
 //   await passBoot(page);                         // 起動 → HOME(はじめての人は、最初に出る画面)まで
 //   await page.getByRole('button', { name: 'TAP TO START' }).click();  await passTitle(page);   // TAP TO START は自分で押すとき
 //
@@ -34,4 +34,15 @@ const passBoot = async (page, opts = {}) => {
   return passTitle(page, opts);
 };
 
-module.exports = { passBoot, passTitle, waitTitle };
+// 「更新履歴(お知らせ)」のボタンがある、始まりの画面まで行く(ボタンは押さない)。
+//   今までの形 … TAP TO START を押したあとのタイトル画面 / 円盤石の扉 … TAP TO START と同じ画面(押すとゲームに入ってしまうので押さない)
+const reachNews = async (page, opts = {}) => {
+  const start = page.getByRole('button', { name: 'TAP TO START' });
+  await start.waitFor({ timeout: opts.timeout || 40000 });
+  if (await page.evaluate(() => window.__mhBootDoor === true)) { await page.locator('.mh-boot-screen.is-door .bd-btn.is-news').waitFor({ timeout: 10000 }); return 'door'; }
+  await start.click({ force: true });
+  await page.locator(TITLE).first().waitFor({ timeout: opts.timeout || 40000 });
+  return 'title';
+};
+
+module.exports = { passBoot, passTitle, waitTitle, reachNews };
