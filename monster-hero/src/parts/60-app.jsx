@@ -3,8 +3,16 @@ const HOME_REFRESH_FACILITY_ART_CSS = `
 .mhp-hero.mh-refresh-facility-art{isolation:isolate}
 .mh-refresh-facility-art>.mh-refresh-facility-front{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none}
 .mh-refresh-facility-front::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#152b24ec 0%,#192e2775 38%,transparent 70%)}
-.mh-refresh-facility-front>img{position:absolute;object-fit:contain;object-position:center bottom}
-.mh-refresh-facility-front>.mh-refresh-workroom-pair{right:5%;bottom:4%;width:53%;height:91%}
+.mh-refresh-facility-front img{position:absolute;object-fit:contain;object-position:center bottom}
+/* 剣士モッチーは本物の絵(r1223-153)。あつの絵(705×560)は右側に別の剣士モッチーが描いてあるので、右の46%は見せない */
+.mh-refresh-workroom-pair{position:absolute;right:3%;bottom:16%;width:55%;height:80%;container-type:size}
+.mh-refresh-workroom-pair>i{position:absolute;left:50%;bottom:0;width:min(100cqw,125.9cqh);aspect-ratio:705/560;transform:translateX(-50%)}
+.mh-refresh-workroom-pair .atsu{left:0;bottom:0;width:100%;height:100%;clip-path:inset(0 46.4% 0 0)}
+.mh-refresh-workroom-pair .kenshi{right:-5%;bottom:0;width:62%;height:auto;aspect-ratio:1;filter:drop-shadow(0 3px 2px #0009)}
+.mh-refresh-workroom-pair>i::after{content:"";position:absolute;z-index:-1;right:3%;bottom:0;width:46%;height:9%;border-radius:50%;background:#0008}
+/* 編成の5体目は剣士モッチーの手前に立つので、その時だけ右上へよける */
+.mh-refresh-workroom-pair:has(~.mhrc-party>:nth-child(5)) .kenshi{right:-8%;bottom:17%}
+.mh-refresh-workroom-pair:has(~.mhrc-party>:nth-child(5))>i::after{right:0;bottom:17%}
 .mh-refresh-facility-front>.mh-refresh-temple-erubin{right:12%;bottom:5%;width:51%;height:84%}
 .mh-refresh-facility-front>.mh-refresh-temple-ark{right:2%;bottom:0;width:38%;height:66%}
 .mh-refresh-facility-front>p{position:absolute;left:8px;top:50%;max-width:49%;margin:0;padding:4px 8px;color:#fff0ca;background:#233628ef;border-radius:8px;transform:translateY(-50%);display:grid;gap:2px}
@@ -19,7 +27,7 @@ const HomeRefreshFacilityHero = ({ temple = false, party = null }) => (
       {temple ? <>
         <img className="mh-refresh-temple-erubin" src="images/home-refresh/characters/erubin-temple.webp" alt="祭壇に祈るえるびん" draggable={false}/>
         <img className="mh-refresh-temple-ark" src="images/monsters/ark.png" alt="アーク" draggable={false}/>
-      </> : <img className="mh-refresh-workroom-pair" src="images/home-refresh/characters/atsu-kenshi-management.webp" alt="あつと剣士モッチー" draggable={false}/>}
+      </> : <span className="mh-refresh-workroom-pair"><i><img className="atsu" src="images/home-refresh/characters/atsu-kenshi-management.webp" alt="あつ" draggable={false}/><img className="kenshi" src="images/monsters/kenshi-mocchi.png" alt="剣士モッチー" draggable={false}/></i></span>}
       {party}
       <p><small>{temple ? '神殿の奥' : '村の牧場'}</small><b>{temple ? '祈りの祭壇' : 'ブリーダー工房'}</b></p>
     </span>
@@ -14250,11 +14258,12 @@ function MonsterHeroGame() {
     if (!homeRefreshEnabled || homeRefreshRoutingRef.current || xmasNovelOpen || (runStageRef.current != null && !quickAnywhereKeepsRun())) return;
     if (!['manage', 'market', 'home', 'temple', 'life'].includes(id)) return;
     const from = gameStateNowRef.current;
-    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX'].includes(from)) return;
+    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX', 'RAID_JACK'].includes(from)) return;
     if ((from === 'CARD_TOP' && (cardOrigin !== 'home' || cardRaidChallenge))
         || (from === 'BREEDER_MARKET' && (cardMarketEntryRef.current || lifeShopEntry))
         || (from === 'BATTLE_SYSTEM_SELECT' && (battleTutorial || systemRankTab || debugBattle))
-        || (from === 'RHYTHM_MODE_SELECT' && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))) return;
+        || (from === 'RHYTHM_MODE_SELECT' && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))
+        || (from === 'RAID_JACK' && (raidEvRef.current !== 'xmas' || raidJackDebugForce || eventReplay))) return;
     if (id === 'life' && (typeof assistantLifeEnabled !== 'function' || !assistantLifeEnabled())) return;
     homeRefreshRoutingRef.current = true;
     try {
@@ -14262,6 +14271,7 @@ function MonsterHeroGame() {
       if (from === 'CARD_TOP') await exitCardBattle();
       else if (from === 'RHYTHM_MODE_SELECT') await exitRhythmSongSelect();
       else if (from === 'BATTLE_SYSTEM_SELECT') returnToHome();
+      else if (from === 'RAID_JACK') raidJackReturnTierRef.current = 0; // 「戻る」と同じく、選んでいた段階を持ち越さない
       if (id === 'manage') openHomeManagement();
       else if (id === 'market') await openHomeMarket();
       else if (id === 'temple') openHomeTemple();
@@ -22927,7 +22937,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         {/* 実際のクリア付与と同じ関数を使い、表示専用の報酬値を持たない。 */}
                         <div className={`mhbt-reward min-h-[54px] flex items-center gap-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:self-start ${species&&speciesRewardClaimed(key)?'opacity-70':''}`} data-psyche-reward={key} data-species-reward-claimed={species?String(speciesRewardClaimed(key)):undefined}>
                           <span className={`shrink-0 whitespace-nowrap text-[10px] leading-tight font-black text-center ${species&&speciesRewardClaimed(key)?'text-slate-500':'text-fuchsia-200'}`}>クリア<br/>報酬</span>
-                          {/* 横の背の低い画面では箱が狭く、「経験値：絆×3・ブリーダー×1.5」が箱の右端にくっついて切れかかっていた。その大きさだけ折り返す(AT-2611E-115) */}<div className="flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35] [@media(orientation:landscape)_and_(max-height:520px)]:whitespace-normal">{species?(()=>{const claimed=speciesRewardClaimed(key);return <><b className={`block text-[11px] ${claimed?'text-slate-500 line-through':'text-amber-200'}`}>超越の実 ×{speciesChallengeFirstClearReward(key)}</b><small className={`block text-[8px] font-black ${claimed?'text-emerald-300':'text-slate-400'}`}>{claimed?'✅ 受取済み（初回のみ）':'初回クリアのみ'}</small></>;})():<><b className="block text-[10px] text-white">経験値：{quick&&quickRewardPolicy!==QUICK_REWARD_POLICY_GROWTH?'0':quick?bonusLabel(setting.xp||setting.score):pro?<><span className="whitespace-nowrap">{`絆×${PRO_BOND_XP_MULT}・`}</span><wbr/><span className="whitespace-nowrap">{`ブリーダー×${PRO_BREEDER_XP_MULT}`}</span></>:'通常'}</b><b className="block text-[10px] text-fuchsia-100">虹のプシュケー：{applyQuickPsychePolicy(clearPsycheReward(key),battleMode,quickRewardPolicy)}個{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_PSYCHE?'（×2）':''}</b><b className="block text-[10px] text-amber-200">ダイヤ：{quick?bonusLabel(setting.gold*(quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?2:1)):`×${setting.gold}`}{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?'（×2）':''}</b>{pro&&(heroProofReward>0?<b data-hero-proof-reward={key} className="block text-[10px] text-amber-100">🏅勇者の証：{heroProofReward}個</b>:<span aria-hidden="true" className="block text-[10px]">&nbsp;</span>)}{quick&&heroProofShardReward>0&&<b data-hero-proof-shard-reward={key} className="block text-[10px] text-amber-100">🎖️ 勇者の証片：{heroProofShardReward}個</b>}</>}</div>
+                          {/* 横の背の低い画面では箱が狭く、「経験値：絆×3・ブリーダー×1.5」が箱の右端にくっついて切れかかっていた。その大きさだけ折り返す(AT-2611E-115) */}<div className="flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35] [@media(orientation:landscape)_and_(max-height:520px)]:whitespace-normal">{species?(()=>{const claimed=speciesRewardClaimed(key);return <><b className={`block text-[11px] ${claimed?'text-slate-500 line-through':'text-amber-200'}`}>超越の実 ×{speciesChallengeFirstClearReward(key)}</b><small className={`block text-[8px] font-black ${claimed?'text-emerald-300':'text-slate-400'}`}>{claimed?'✅ 受取済み（初回のみ）':'初回クリアのみ'}</small></>;})():<>{/* iPhone の Safari は、折らない枠(whitespace-nowrap)の中の <wbr> では折らない。この行だけ折れるようにする(「ブリーダー×1.5」が枠の外へ出ていた・2026-12-24) */}<b className="block text-[10px] whitespace-normal text-white">経験値：{quick&&quickRewardPolicy!==QUICK_REWARD_POLICY_GROWTH?'0':quick?bonusLabel(setting.xp||setting.score):pro?<><span className="whitespace-nowrap">{`絆×${PRO_BOND_XP_MULT}・`}</span><wbr/><span className="whitespace-nowrap">{`ブリーダー×${PRO_BREEDER_XP_MULT}`}</span></>:'通常'}</b><b className="block text-[10px] text-fuchsia-100">虹のプシュケー：{applyQuickPsychePolicy(clearPsycheReward(key),battleMode,quickRewardPolicy)}個{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_PSYCHE?'（×2）':''}</b><b className="block text-[10px] text-amber-200">ダイヤ：{quick?bonusLabel(setting.gold*(quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?2:1)):`×${setting.gold}`}{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?'（×2）':''}</b>{pro&&(heroProofReward>0?<b data-hero-proof-reward={key} className="block text-[10px] text-amber-100">🏅勇者の証：{heroProofReward}個</b>:<span aria-hidden="true" className="block text-[10px]">&nbsp;</span>)}{quick&&heroProofShardReward>0&&<b data-hero-proof-shard-reward={key} className="block text-[10px] text-amber-100">🎖️ 勇者の証片：{heroProofShardReward}個</b>}</>}</div>
                         </div>
                         <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-1.5 pt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-4 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 [@media(orientation:landscape)_and_(max-height:520px)]:self-end"><div className="flex min-w-0 items-stretch gap-1.5 max-[359px]:flex-col">
                           {!species&&<button disabled={!!battleTutorial} onClick={()=>{setDifficulty(key);setShowWaveDetails(true);}} className="mhbt-pb disabled:opacity-40">全WAVE詳細</button>}
@@ -24259,7 +24269,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>
         )}
 
-        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen onSpecialBgm={selectXmasSpecialBgm} tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
+        {gameState==='RAID_JACK'&&raidXmasOpen&&(<XmasEventScreen onHomeRefreshNavigate={raidJackDebugForce||xmasNovelOpen||eventReplay?null:onHomeRefreshNavigate} onSpecialBgm={selectXmasSpecialBgm} tab={xmasEventTab} onTab={setXmasEventTab} forced={raidJackDebugForce&&!RELEASE_FLAGS.raidXmas} preOpen={!RELEASE_FLAGS.raidXmas&&!raidJackDebugForce}
           onBack={()=>{raidJackReturnTierRef.current=0;setGameState(raidJackDebugForce&&!RELEASE_FLAGS.raidXmas?'RAID_JACK_DEBUG':'HOME');}}
           /* ボーナスの札から、その遊び・画面へ(総点検 AT-2611E-313・393)。HOME の入口と同じ開き方。MFバトルカードは HOME に入口が出る人だけ */
           bonusGoable={['rhythm','battle','costume','art',...(((EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome)?['card']:[])]}

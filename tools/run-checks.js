@@ -141,11 +141,15 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
+  { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
   { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
   { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
+  // 縦に送る画面が横へ動かない(2026-12-24 r1223-154。桁の多い人のプロフィールが左右にずれた)。プロフィールの4枚を4つの幅で測る。全部の場面は --all を手で
+  { re: /^monster-hero\/src\/parts\/(56-screen-profile|42-refresh-(b|skin))\.jsx$|^tools\/ui\/refresh-sideways-check\.js$/, checks: ['ui/refresh-sideways-check.js'], why: 'プロフィールが横へ動かないか・大きい数が札に収まるか(幅320〜430)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
   { re: /^docs\/progress\/.*\.md$|^tools\/art\/chappy-prompt-(check\.js|old\.json)$/, checks: ['art/chappy-prompt-check.js'], why: 'チャッピー用プロンプトに、手本のリンク・main へのコミット・クロードへの引き継ぎがあるか' },
   // 撮り比べ(2026-11-22 r1119-093 社長「点検して表示とか見てるのに逆に壊してまわってるの？」)。画面に関わるファイルを変えたら、主な画面を main と枝で撮って比べ、直していない画面の違いで止める
@@ -202,6 +206,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/14-(se-kit|audio)\.jsx$|^tools\/audio\/se-kit-check\.js$/, checks: ['audio/se-kit-check.js'], why: '効果音のファイルを鳴らす共通の口 SeKit が、重ねすぎず・止められ・止めたあとに鳴り出さないか(2026-12-22 効果音の見直し)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
+  { re: /^monster-hero\/src\/parts\/(42-refresh-f|77-screen-rhythm-multi|43-player-rank-ui)\.jsx$|^tools\/mode\/(rhythm-mode-top-check|lib\/safari-button)\.js$/, checks: ['mode/rhythm-mode-top-check.js'], why: 'モード選びの上の帯(周回の札)とソロライブの札。iPhone の Safari だけで中身が縮むボタンも見つける' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-spectate-start-check\.js$/, checks: ['mode/rhythm-multi-spectate-start-check.js'], why: 'マルチの観戦で、始まる前から見ても・見ている人が古い版でも、ノーツ・進みの棒・判定の数・観戦の曲が止まらないか(r1115-204)' },
   { re: /^monster-hero\/src\/parts\/(10-core|30-rhythm-play|60-app|77-screen-rhythm-multi)\.jsx$|^tools\/ui\/rhythm-multi-play-guard-check\.js$/, checks: ['ui/rhythm-multi-play-guard-check.js'], why: 'マルチの演奏中に、押していないのに画面が外へ替わろうとしたら止まるか(r1115-006)' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|43-player-rank-ui)\.jsx$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-result-landscape-check\.js$/, checks: ['ui/rhythm-result-landscape-check.js'], why: '横のリザルトの最初の画面に、曲名・点数・判定の数が出るか(点検 V3)' },
@@ -1008,12 +1013,18 @@ async function refreshKnownFail(opts, areas) {
   if (noLine.length) console.log(`  失敗を名指しする行が出ないので載せなかった(検査の出力に NG の行を足すと載せられる): ${noLine.join(' / ')}`);
 }
 
+// 検査は本番の Supabase へ通信を出さない。検査が起動する子の node にも効くよう、環境変数で渡す(tools/ci/no-production.js)
+const NO_PRODUCTION = path.join(TOOLS_DIR, 'ci', 'no-production.js');
+function checkEnv(env = process.env) {
+  if ((env.NODE_OPTIONS || '').includes(NO_PRODUCTION)) return env;
+  return { ...env, NODE_OPTIONS: [env.NODE_OPTIONS, `--require=${JSON.stringify(NO_PRODUCTION)}`].filter(Boolean).join(' ') };
+}
 function runOne(command, timeoutSec) {
   const [file, ...args] = command.split(' ');
   timeoutSec = Math.max(timeoutSec, scriptMeta(command).timeoutSec || 0);
   const t0 = Date.now();
   const r = spawnSync('node', [path.join(TOOLS_DIR, file), ...args], {
-    cwd: REPO_ROOT, encoding: 'utf8', timeout: timeoutSec * 1000, maxBuffer: 64 * 1024 * 1024,
+    cwd: REPO_ROOT, encoding: 'utf8', timeout: timeoutSec * 1000, maxBuffer: 64 * 1024 * 1024, env: checkEnv(),
   });
   const sec = (Date.now() - t0) / 1000;
   const output = (r.stdout || '') + (r.stderr || '');
@@ -1460,5 +1471,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

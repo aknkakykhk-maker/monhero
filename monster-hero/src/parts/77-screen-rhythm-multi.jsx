@@ -3585,7 +3585,7 @@ function RhythmQuickRunPill({ info, onRestart = null, onResume = null, widthClas
     );
   }
   return (
-    <small data-rhythm-multi-quick-run className={`${widthClass} shrink truncate rounded-full border px-2 py-1 text-[10px] font-black ${info.finished ? 'border-amber-300/50 text-amber-200' : 'border-fuchsia-400/40 text-fuchsia-100'}`}>
+    <small data-rhythm-multi-quick-run data-long={info.finished || info.catchingUp ? '1' : undefined} className={`${widthClass} shrink truncate rounded-full border px-2 py-1 text-[10px] font-black ${info.finished ? 'border-amber-300/50 text-amber-200' : 'border-fuchsia-400/40 text-fuchsia-100'}`}>
       {info.finished ? info.reason : `🔁 WAVE ${info.wave}/10・${info.loops}周目${info.catchingUp ? '・追いつき中' : ''}`}
     </small>
   );
@@ -3982,8 +3982,6 @@ function RhythmWatchLaneRoad({ chart, song = null, diffId = '', wide = false, on
         }
         // そのコマに届いた光を奥へ敷き、地上の板 → ガラスと空中の線 → 空中の手元の光 → 空中の板の順で重ねる。
         if (canvasHits && allowHits) renderer.drawHits(travel.hitY);
-        // 高さの変わるスライドの、床まで届く台は、地上のノーツより先に(見やすい視点。演奏の輪と同じ順番)
-        if (skyCover) for (let i = 0; i < skyNotes.length; i += 3) if (renderer.splitsSlide(skyNotes[i])) renderer.drawSlideLow(skyNotes[i], skyNotes[i + 1], { ...skyNotes[i + 2], slidePart: 2 });
         for (let i = 0; i < groundNotes.length; i += 3) {
           if (groundNotes[i + 2].slidePart) renderer.drawSlideLow(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
           else renderer.drawNote(groundNotes[i], groundNotes[i + 1], groundNotes[i + 2]);
@@ -4810,7 +4808,9 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 [data-rhythm-mode-select].mhbr-refit [data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{
   position:relative;inset:auto;width:100%;height:auto;min-height:0!important;display:block!important;
   padding:0!important;overflow:hidden;border:2px solid #cdb384;border-radius:14px;
-  color:#171a2c!important;background:#eadaae!important;box-shadow:0 3px 0 #604d36!important
+  color:#171a2c!important;background:#eadaae!important;box-shadow:0 3px 0 #604d36!important;
+  /* iPhone の Safari は、block の button でも align-items を中身に使う。上の古い決まり(左寄せ・縦並び)が残っていて、絵と「ソロライブ」が札の左半分に縮んだ(2026-12-23 社長の実機。Chromium では出ない) */
+  align-items:stretch!important
 }
 [data-rhythm-mode-select].mhbr-refit [data-rhythm-mode-solo]::before{content:none}
 .mhbr-refit .mhbr-stage{position:relative;display:block;width:100%;height:clamp(130px,27dvh,239px);overflow:hidden;background:#191729}

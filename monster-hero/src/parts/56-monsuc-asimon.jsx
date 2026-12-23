@@ -63,7 +63,7 @@ function MsxAssistDetail({ rec = null, mem, name, sub, kind = 'box', dropped = 0
           {/* 名前と種類は右の見出しだけ(絵の札の名前帯・種類の札と二重だった・2026-11-20 r1119-033 育-102)。空いた分は絵を大きく */}
           <div className="art nostrip"><MonsucMonCard m={cm} size="l"/></div>
           <div className="inf">
-            <b className="nm">{name}</b><small className="sub">{sub && String(sub).includes(role) ? sub : [role, sub].filter(Boolean).join('・')}</small>
+            <b className="nm">{name}</b><small className="sub">{sub && String(sub).includes(role) ? msxSubWithout(sub, name) : [role, msxSubWithout(sub, name)].filter(Boolean).join('・')}</small>
             <div className="kv" data-msx-asd-support>
               {[['bond', '初めの親密度', mem.bond0, '育成を始めたときの親密度。'],
                 ['tag', '友情タッグ', `+${Math.round(Number(mem.tag) || 0)}%`, '親密度80から、いっしょのトレーニングの伸びが上がる。'],

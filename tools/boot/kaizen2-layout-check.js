@@ -88,8 +88,9 @@ check('M6 ランクの決め方は変えない(rhythmRankForScore のまま・�
 
 const html = fs.readFileSync(path.join(ROOT, 'monster-hero/index.html'), 'utf8');
 // 2026-10-21: #3222 のマージで index.html のこの3行が消えていた(生成物と同じく main 側を採ったため)。消えたら止める
+// 2026-12-24: pretty は Chromium 系だけに掛ける。iPhone の Safari(26〜)は狭い幅で行の数を増やす(90px で 7行→11行)
 check('文の最後の1〜2字だけ落とさない CSS(画面全体 pretty・助手の吹き出し balance・演奏中は外す)が index.html にある',
-  html.includes('.mh-app { text-wrap: pretty; }') && html.includes('.mh-app [data-bubble-text] { text-wrap: balance; }') && html.includes('[data-rhythm-play-area], [data-rhythm-play-area] * { text-wrap: wrap; }'));
+  html.includes('@supports (word-break: auto-phrase) { .mh-app { text-wrap: pretty; } }') && html.includes('.mh-app [data-bubble-text] { text-wrap: balance; }') && html.includes('[data-rhythm-play-area], [data-rhythm-play-area] * { text-wrap: wrap; }'));
 const assistant = P('21-assistant.jsx');
 // 2026-10-24 窓口「幅320で『…』で切れている」で、2行で切るのをやめた。字を9pxにして全文を出し、伸びたぶん札を下げる(home-layout-check)
 check('M7 HOME: 幅360未満でみゅあの文は9px・切らずに全部出す', assistant.includes('<span data-bubble-text ') && html.includes('@media (max-width: 359px) { .mh-home-assistant [data-bubble-text] { font-size: 9px; } }') && !/\[data-bubble-text\][^}]*-webkit-line-clamp/.test(html)); // みゅあの吹き出しの文だけを見る(マルチの席のスタンプなど、ほかの所の line-clamp には関係しない)

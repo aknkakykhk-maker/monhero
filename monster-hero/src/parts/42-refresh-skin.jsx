@@ -32,6 +32,9 @@ html[data-mh-refresh] ${RF_SHELL}>.mh-screen-head{min-height:52px;margin:-16px c
 html[data-mh-refresh] .mh-screen-head h2{color:var(--rf-ink);font-size:20px;letter-spacing:.02em}
 html[data-mh-refresh] .mh-screen-head>.mh-button.mh-button{margin:0;min-height:44px;padding:0 10px 0 4px;background:none;border:0;border-right:1px solid var(--rf-line);border-radius:0;box-shadow:none;color:var(--rf-sub)}
 html[data-mh-refresh] .mh-screen-footer{border-color:var(--rf-line)}
+/* ---- 縦に送る一覧は、横へは動かさない(r1223-154。札の角の飾りが数px出るだけで、指で左右にずれた)。
+   「横画面」で回している間は外す(横を隠すと、回した箱が指で縦にも送れなくなる。index.html の data-mh-view-rotation の所) ---- */
+html[data-mh-refresh] .mh-scroll.overflow-y-auto:not([class*="overflow-x-"]):not([data-mh-view-rotation="true"] *){overflow-x:hidden}
 /* ---- 印 ---- */
 .mh-mark{flex:none;display:inline-block;overflow:visible;vertical-align:-.2em;fill:currentColor;stroke:#0a1612;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;paint-order:stroke}
 .mh-mark .d{fill:none;stroke:#0a1612;stroke-width:1.5}.mh-mark .w{stroke-width:2.6}.mh-mark .k{fill:#0a1612;stroke:none}.mh-mark .s{fill:none;stroke:currentColor;stroke-width:2.2}.mh-mark .dash{stroke-dasharray:1.5 2.6}

@@ -13,6 +13,7 @@
 // ★外へはつながない(rhythm-multi-spectate-check.js と同じ偽の WebSocket + BroadcastChannel)。演奏する人の端末・通信は変えない(見る側だけ)
 const http = require('http');
 const path = require('path');
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 let playwright;
@@ -90,7 +91,7 @@ const VIEW = { width: 390, height: 844 };
     await page.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
     await page.getByText('TAP TO START').click();
     await page.waitForTimeout(2500);
-    await page.mouse.click(VIEW.width / 2, VIEW.height / 2);
+    await passTitle(page); // 新しい入口(円盤石の扉)では、2回目の押しは要らない。画面の真ん中を押すと、ホームに出ている敵を押してイベントの画面へ移り、ここで止まっていた(2026-12-24)
     await page.waitForTimeout(3000);
     // お知らせ・ギフトなどの吹き出しは閉じ続ける
     await page.evaluate(() => { setInterval(() => { const d = document.querySelector('[role=dialog]'); if (!d) return; const b = d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]') || [...d.querySelectorAll('button')].find((x) => /受け取|閉じる|とじる|OK|(?:始|はじ)める|(?:分|わ)かった|^次へ|あとで|見た/.test(x.innerText)); if (b) b.click(); }, 250); });
@@ -187,7 +188,9 @@ const VIEW = { width: 390, height: 844 };
     const s2 = await state();
     check(`${cs}: 判定の数が「-」のままにならない`, s2 && s2.counts.length === 6 && s2.counts.every((x) => x !== '-'), JSON.stringify(s2 && s2.counts));
     check(`${cs}: 進みの棒が 0:00 のままにならない`, s2 && s2.bar > 0 && s2.p > 20000, JSON.stringify({ bar: s2 && s2.bar, p: s2 && s2.p }));
-    const au = await W.evaluate(() => { const v = RHYTHM_WATCH.view(); const song = RHYTHM_SONGS.find((x) => x.songId === v.songId); const last = window.__wa[window.__wa.length - 1]; return { want: song && song.bgmTrackId, key: last && last.k, started: !!(last && last.h && last.h.started()), on: RHYTHM_WATCH_AUDIO.on() }; });
+    // 曲は、曲の位置が届いてから取り寄せて鳴らす。混んだ機械では取り寄せに時間がかかるので、1回だけ見ずに、鳴るまで(12秒まで)待つ(2026-12-24 CI: 取り寄せの前に見ていて落ちた)
+    const hear = () => W.evaluate(() => { const v = RHYTHM_WATCH.view(); const song = RHYTHM_SONGS.find((x) => x.songId === v.songId); const last = window.__wa[window.__wa.length - 1]; return { want: song && song.bgmTrackId, key: last && last.k, started: !!(last && last.h && last.h.started()), on: RHYTHM_WATCH_AUDIO.on() }; });
+    let au = await hear(); for (let i = 0; i < 24 && !(au.on && au.started && au.key === au.want); i += 1) { await W.waitForTimeout(500); au = await hear(); }
     check(`${cs}: 観戦している曲が鳴る(待機の曲のままにならない)`, au.on && au.started && au.key === au.want, JSON.stringify(au));
     const drawn = await W.evaluate(() => { const c = document.querySelector('[data-rhythm-watch-stage] canvas'); if (!c) return -1; try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n += 1; return n; } catch (_) { return -2; } });
     check(`${cs}: 観戦の道に、ノーツが描かれている`, drawn > 0 || drawn === -2, String(drawn));

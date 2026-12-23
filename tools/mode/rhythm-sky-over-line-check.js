@@ -15,7 +15,7 @@ const HERE = path.resolve(__dirname, '../..'), at = process.argv.indexOf('--root
 let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 if (!fs.existsSync(path.join(ROOT, 'monster-hero/data/rhythm-mode.js'))) { console.log('✗ data/rhythm-mode.js が無い(先に node tools/build.js)'); process.exit(1); }
 let P; try { P = require('./lib/rhythm-play-session'); require(path.join(HERE, 'tools/node_modules/playwright')); } catch { console.log('SKIP playwright が無いので、演奏画面は見ない'); process.exit(0); }
-const SONG = 'kiss_mystery', FROM = 98200, FRAMES = 150, CYAN = [0, 191, 223];
+const SONG = 'kiss_mystery', FROM = 98200, FRAMES = 150, CORE = [230, 253, 255];
 const CLEAR = { mh_rhythm_easy_view_proto_v1: 'on' }, BEST = JSON.stringify({ [SONG]: Object.fromEntries(['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL'].map(d => [d, { bestScore: 900000, maxCombo: 10, played: true, clear: true }])) });
 
 async function look({ view, diff, storage }) {
@@ -40,7 +40,7 @@ async function look({ view, diff, storage }) {
           if (Math.abs(point(n, now, g).y - y) < 60) continue;   // 先頭の板の光が線に届く間は見ない
           for (let i = 0; i <= 60; i++) { const c = point(n, now + (last - now) * i / 60, g); if (prev && (prev.y - y) * (c.y - y) <= 0) {
             const k = Math.abs(c.y - prev.y) > .01 ? (y - prev.y) / (c.y - prev.y) : 0, x = prev.x + (c.x - prev.x) * k, half = prev.half + (c.half - prev.half) * k, h = prev.h + (c.h - prev.h) * k, pts = []; if (half < 8 || (h > .003 && h < .08)) break;   // 床を離れるちょうどの所は、どちらとも決めない
-            for (const f of [-.62, -.32, .32, .62]) { gl.readPixels(Math.round((x + half * f) * cv.width / g.rect.width), Math.round(cv.height - (y - 1.75) * cv.height / g.rect.height), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); pts.push([px[0], px[1], px[2]]); }
+            for (const f of [-.62, -.32, .32, .62]) { gl.readPixels(Math.round((x + half * f) * cv.width / g.rect.width), Math.round(cv.height - y * cv.height / g.rect.height), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); pts.push([px[0], px[1], px[2]]); }
             (h > .003 ? out.over : out.floor).push({ at: Math.round(g.travel.chartNowMs), h: Math.round(h * 100) / 100, pts }); break; } prev = c; }
         }
         count++; return r;
@@ -54,16 +54,16 @@ async function look({ view, diff, storage }) {
 (async () => {
   const jobs = [['ふだんの月蝕・縦', { view: '縦', diff: 'HELL', storage: {} }], ['見やすい視点・縦', { view: '縦', diff: 'HELL', storage: CLEAR }], ['見やすい視点・横', { view: '横', diff: 'HELL', storage: CLEAR }], ['SINGULARITY + 見やすい視点・縦', { view: '縦', diff: 'SINGULARITY', storage: { ...CLEAR, mh_rhythm_singularity_preview_v1: '1', mh_rhythm_singularity_notice_v1: '1', mh_rhythm_best_v1: BEST } }]], got = []; let next = 0;
   await Promise.all([0, 1, 2].map(async () => { while (next < jobs.length) { const i = next++; got[i] = await look(jobs[i][1]); } }));
-  // 線の水色からの遠さ。4点のうち真ん中(目盛りの菱形や、叩いた光が掛かった点に引っぱられないように)
-  const far = m => { const d = m.pts.map(q => Math.hypot(...q.map((v, i) => v - CYAN[i]))).sort((a, b) => a - b); return (d[1] + d[2]) / 2; };
+  // 線の白い芯からの遠さ。4点のうち真ん中(叩いた光が掛かった点に引っぱられないように)
+  const far = m => { const d = m.pts.map(q => Math.hypot(...q.map((v, i) => v - CORE[i]))).sort((a, b) => a - b); return (d[1] + d[2]) / 2; };
   const mid = a => a.slice().sort((x, y) => x - y)[a.length >> 1]; // 空中を叩いた光が線に重なった一瞬を、ほかの多くのコマに混ぜない
   jobs.forEach(([name, o], i) => {
     const r = got[i]; if (!r.webgl) { check(`${name}: WebGL で描けている`, false); return; }
     // 部品が作れないと、黙って予備の描き方(2D)に落ち、絵はほとんど同じまま重くなる(2026-12-23 枝を重ねた時に、シェーダーの書き間違いで起きた)
     check(`${name}: スライドの帯を GPU で描く部品が使えている`, r.band);
     check(`${name}: どのコマも、地上と床の側 → 空中の線 → 空中のノーツ の順に描く`, !r.errors.length && r.covers >= 100 && r.sky >= 100 && !r.bad.length, `${r.covers}コマ・空中のノーツ ${r.sky}回${r.bad.length ? `・順が違う ${r.bad.slice(0, 3).join(' ')}` : ''}${r.errors.length ? `・エラー ${r.errors[0]}` : ''}`);
-    check(`${name}: 線と交わる所で、空中にある部分が線を隠す(線の上に乗る)`, r.over.length >= 5 && r.over.every(m => far(m) > 90), `線の水色からの遠さ いちばん近い ${Math.round(Math.min(...r.over.map(far)))}(90 より遠い)・${r.over.length}か所`);
-    if (o.storage.mh_rhythm_easy_view_proto_v1) check(`${name}: 床に着いた部分は、線の下を通る(線がそのまま見える)`, r.floor.length >= 5 && mid(r.floor.map(far)) < 60, `線の水色からの遠さ 真ん中 ${Math.round(mid(r.floor.map(far)))}(60 まで。線の上に描くと 95 前後)・${r.floor.length}か所`);
+    check(`${name}: 線と交わる所で、空中にある部分が線を隠す(線の上に乗る)`, r.over.length >= 5 && r.over.every(m => far(m) > 90), `線の白い芯からの遠さ いちばん近い ${Math.round(Math.min(...r.over.map(far)))}(90 より遠い)・${r.over.length}か所`);
+    if (o.storage.mh_rhythm_easy_view_proto_v1) check(`${name}: 床に着いた部分は、線の下を通る(線がそのまま見える)`, r.floor.length >= 5 && mid(r.floor.map(far)) < 75, `線の白い芯からの遠さ 真ん中 ${Math.round(mid(r.floor.map(far)))}(75 まで。線の上に描くと 99 以上)・${r.floor.length}か所`);
   });
   console.log(failed ? `✗ ${failed}件` : '✓ 空中のノーツは、空中の線の上に見える: OK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('✗ 検査を回せなかった:', e && e.stack || e); process.exit(1); });

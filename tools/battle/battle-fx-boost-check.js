@@ -111,6 +111,19 @@ const lateSounds = () => fs.readdirSync(path.dirname(SRC)).filter((f) => /^24-ba
       ok('重いコマが続いたときだけ弱へ・戻さない', a === 'full' && b === 'full' && d === 'full' && e === 'lite' && q.level === 'lite', [a, b, d, e]);
       return R;
     }, code);
+    // 四角に分けて貼る絵の継ぎ目に、横に長いすき間が出ない(2026-12-23 フロリエルの花に1コマだけ横線が出た)。真っすぐに近い傾きで少しずつ回して、いちばん長いすき間を数える
+    out.push(await pg.evaluate(([src]) => {
+      const B = new Function(`const BATTLE_FX_BOOST_PUBLIC_RELEASE=true;const MEM_HELD={add(){}};${src};return BATTLE_FX_BOOST;`)(), c = document.createElement('canvas'); document.body.append(c);
+      const r = B.open(c); r.resize(300, 300, 2.5); const k = document.createElement('canvas'); k.width = k.height = 480; const x = k.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 480, 480);
+      const mesh = []; for (let i = 0; i < 12; i++) { const l = [170, 60, 210, 45, 90, 25, 0, 12, 70, 100, 30, 140][i]; mesh.push(l, i * 40, 480 - l * 1.7 | 0, 40); }
+      r.addSet('seam', k, { a: [0, 0, 480, 480] }, { a: mesh }); const sp = r.sprite('seam', 'a'), g = c.getContext('webgl2') || c.getContext('webgl'), w = c.width, h = c.height, n = new Uint8Array(w * h * 4); let long = 0;
+      for (let i = 0; i < 240; i++) {
+        const f = 0.5 * (1 + 0.018 * Math.sin(i / 6)); r.begin(); r.save(); r.translate(150 + i * 0.0137, 150 + i * 0.0071); r.rotate((i - 120) / 120 * 0.008); r.scale(f, f); r.draw(sp, -240, -240, 480, 480); r.restore(); r.flush(0); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, n);
+        for (let y = 1; y < h - 1; y++) { let run = 0; for (let q = 0; q < w; q++) { const at = (y * w + q) * 4 + 3; if (n[at] < 128 && n[at - w * 4] > 200 && n[at + w * 4] > 200) { run++; if (run > long) long = run; } else run = 0; } }
+      }
+      const mid = n[(Math.floor(h / 2) * w + Math.floor(w / 2)) * 4 + 3]; B.close(); c.remove();
+      return { name: '四角に分けた絵の継ぎ目に、長い横線が出ない', pass: mid > 200 && long < 40, note: `いちばん長いすき間 ${long}画素 / まん中の濃さ ${mid}` };
+    }, [code]));
     // 映像(EXスキル・ボスの必殺技)が途中で軽い描き方へ替わる時、面が空のまま画面に出ない(2026-12-23 に1コマ消えていた)。
     //   面は大きさを変えると中身が消えるので、変えてよいのは描く時だけ。画面の更新は、毎秒30回の端末をまねて手で進める
     out.push(...await pg.evaluate(async (src) => {

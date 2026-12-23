@@ -31,12 +31,13 @@ const loadGame=({songs={}}={})=>{
 
 // ---- 配る物(monster-hero/data/rhythm-singularity.js)の読み書き ----
 const pack=(q,unit,{CHARS,TICK_MS})=>{
-  // 値が変わらない途中の点は落とす。間が20秒を超える所には、同じ値の点を足す
+  // 値が変わらない途中の点は落とす。間が20秒を超える所には、その時の途中の値の点を足す(前と同じ値を足すと、長く止まってから急に動く形に変わってしまう)
   const same=(a,b)=>Math.round(a/unit)===Math.round(b/unit),keep=q.filter((p,i)=>i===0||i===q.length-1||!(same(p[1],q[i-1][1])&&same(p[1],q[i+1][1])));
+  // 1ミリ秒で置き直す所(1回転の 360度→0度・画面の外での左右の入れかわり)は、必ず同じ目盛りに置く。5ミリ秒離れると、間の姿勢が1コマ映ることがある
   const two=n=>CHARS[n>>6]+CHARS[n&63];let text='',tick=0;
   for(let i=0;i<keep.length;i++){
-    const [t,v]=keep[i],goal=Math.max(tick,Math.round(t/TICK_MS)),n=Math.round(v/unit)+2048;if(n<0||n>4095)throw Error('値が目盛りに入らない '+v);
-    while(goal-tick>4095){tick+=4095;text+=two(4095)+two(i?Math.round(keep[i-1][1]/unit)+2048:n);}
+    const [t,v]=keep[i],goal=i&&t-keep[i-1][0]<1.6?tick:Math.max(tick,Math.round(t/TICK_MS)),n=Math.round(v/unit)+2048;if(n<0||n>4095)throw Error('値が目盛りに入らない '+v);
+    const from=tick;while(goal-tick>4095){tick+=4095;const f=(tick-from)/(goal-from);text+=two(4095)+two(i?Math.round((keep[i-1][1]+(v-keep[i-1][1])*f*f*(3-2*f))/unit)+2048:n);}
     text+=two(goal-tick)+two(n);tick=goal;
   }
   return text;
