@@ -513,7 +513,8 @@ const MSX_AID_FEAT = Object.freeze({
       '書いた仲間は、その日に必ずそのトレーニングへ来る',
       `約束の日のトレーニングは、伸びが${Math.round(A.gain * 100)}%増える`,
       '大会や休みで会えなかった予定は消える。体力を残して約束の日を迎えよう',
-    ]; }, pics: [],
+    ]; },
+    pics: [['images/guide/monsuc-aid-sorashido-use-v3.jpg', '予定表の窓で、仲間と日とトレーニングを選ぶ'], ['images/guide/monsuc-aid-sorashido-cut-v3.jpg', '約束の日のトレーニング']],
   }),
   kyuko: Object.freeze({
     short: (SUC) => `期ごとに1回、${SUC.AID2.kyuko.ahead}ターン先までの集まりが見える`,
@@ -522,7 +523,8 @@ const MSX_AID_FEAT = Object.freeze({
       '見えた中から、勝負の日とトレーニングを1つ決める。その日が来るまでは決め直せる',
       `勝負の日のトレーニングは、伸びが${A.gain}倍になり、さらに${A.add}上乗せされる`,
       '仲間がたくさん集まる日に、体力を残しておくのがコツ',
-    ]; }, pics: [],
+    ]; },
+    pics: [['images/guide/monsuc-aid-kyuko-use-v3.jpg', '先読みの窓で、勝負の日を決める'], ['images/guide/monsuc-aid-kyuko-cut-v3.jpg', '勝負の日のトレーニング']],
   }),
   erubin: Object.freeze({
     short: (SUC) => `${SUC.AID2.erubin.every}ターンごとに、困っている仲間を助けられる`,
@@ -531,7 +533,8 @@ const MSX_AID_FEAT = Object.freeze({
       '助けた仲間は、次のトレーニングに必ずついてくる',
       '助けた仲間は、トレーニングに失敗したとき1回だけ駆けつけて、成功に変えてくれる',
       `全員を助けると1回だけ、仲のいい${A.big}体が次のトレーニングにそろう`,
-    ]; }, pics: [],
+    ]; },
+    pics: [['images/guide/monsuc-aid-erubin-use-v3.jpg', '困っている仲間を助ける'], ['images/guide/monsuc-aid-erubin-cut-v3.jpg', 'みんなの恩返し']],
   }),
 });
 // 札: 押すと詳細ページ。特別な力が効かない育成(β3 の印が切)では、助手の効きを短く出す

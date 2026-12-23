@@ -153,7 +153,7 @@ const buildDigest = () => {
       titles.push(title);
       // heads … 小見出し(note の title)と助手のひとこと。見出しに近い言葉として、質問との一致を少し重く数える
       // (見出しが「みんなで対戦」でも、中の小見出しや助手が「マルチ」と呼んでいれば拾えるように)
-      const heads = clean([TOPIC_ALIASES[`${cat.id}/${topic.id}`], topic.assistant, ...(topic.blocks || []).filter(released).map(b => b && b.title)].filter(Boolean).join(' '));
+      const heads = clean([TOPIC_ALIASES[`${cat.id}/${topic.id}`], (topic.assistantAfter && released(topic.assistantAfter) ? topic.assistantAfter : topic).assistant, ...(topic.blocks || []).filter(released).map(b => b && b.title)].filter(Boolean).join(' '));
       topics.push({ id: `${cat.id}/${topic.id}`, cat: clean(cat.title), title, heads: cut(heads, 600), text: cut(body, TOPIC_MAX_CHARS) });
       if (ci === 0) basics += `■${title}\n${body}\n`;
     }
