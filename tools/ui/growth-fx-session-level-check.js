@@ -9,6 +9,7 @@
 //   ① 中身: 何回に分けて届いても1枚。助手ごとに「Lv.7 → 18」の1行・上がった段の数(+11)・途中で開いたもの(Lv.10 好きな曲が見える など)を添える
 //   ② 多いとき: 行は4つまで(5人以上は3人+「ほか◯人」)
 //   ③ 画面: 見出し・説明・行が全部、画面の中に入る(縦・横・🔄横・タブレットの縦横)
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const fs = require('fs');
 const path = require('path');
@@ -72,7 +73,7 @@ check('開いたものが多いときは3つまで(ほか◯つ)', !!g6[0] && /�
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(2500);
       for (let i = 0; i < 12; i++) { const hit = await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK)$/.test((e.innerText || '').trim())); if (x) { x.click(); return true; } return false; }); if (!hit) break; await page.waitForTimeout(300); }
       if (rot) await page.evaluate(() => { try { RHYTHM_VIEW_ROTATION.set(90); } catch (e) {} });

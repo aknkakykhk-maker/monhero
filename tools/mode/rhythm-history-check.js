@@ -13,6 +13,7 @@
 //    (2026-09-13に「曲ごとのベストを合算」→「その週に出した記録をぜんぶ足す累計」へ変えた)
 // ③ **表示専用**。報酬の受け取り・受取フラグ(mh_rhythm_event_reward_v1)・保存に触らない
 // ④ 実際のブラウザで、プロフィールから開いて一覧と中身が出る
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path'), vm = require('vm'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -189,7 +190,7 @@ const serve = () => new Promise(resolve => {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     // 割り込む案内(助手の紹介など)を閉じてから進む
     for (let i = 0; i < 14; i++) {

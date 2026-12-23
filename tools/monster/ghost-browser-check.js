@@ -7,6 +7,7 @@
 // ここは「本当に遊べるか」を見る。タクティクスプロでゴーストを勇者モンにして、攻撃カードでターンを進める。
 //   ① 勇者特性「トリックスタート」: 1ターン目と4ターン目に抽選が出る / 攻撃が当たるとガッツが戻る
 // 土台は tools/mode/tactics-ex-skills-browser-check.js(起動・難易度・勇者えらび・配置の進め方)をそのまま写した
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 // タクティクス専用 EXスキル(STEP1: 共通基盤)を、実際のブラウザで操作して確かめる。
@@ -101,7 +102,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     };
     await boot();

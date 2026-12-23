@@ -9,6 +9,7 @@ require('./shared-serve'); // :8899 が無ければ立てる(単独で回した�
 //   ② 今の量の印 mh_assistant_bond_rewards_v2 が保存され、v1 の印は変わらない
 //   ③ 開き直しても、受け取ったあとでも、二重に届かない。桁の大きいダイヤでも所持数の表示が崩れない
 //   ④ ギフトボックスに「仲良し度」の札付きで並び、プロフィールの「ごほうび一覧」で Lv2〜上限(r1206-002 で 30 より上へ)ともらった所・次が分かる
+const { passTitle } = require('./boot/pass-boot');
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -50,7 +51,7 @@ const openHome = async (page) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await pointerDown({ text: 'TAP TO START' });
   await page.waitForTimeout(2500);
-  await pointerDown({ aria: 'トップ画面へ進む' });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
   for (let i = 0; i < 8; i++) {
     const closed = await page.evaluate(() => {

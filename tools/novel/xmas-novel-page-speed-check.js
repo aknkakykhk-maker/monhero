@@ -15,6 +15,7 @@
 //     ・もたつく送りが2割以下・コマの間の中央が 40ms 以下(CPU 4倍遅くのときだけ)
 //   調べる用: NV_TRACE=1(描画の内訳) / NV_PROFILE=1(JS の重い関数) / NV_IDLE_TRACE=1(触らないときの再計算の元)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -68,7 +69,7 @@ const PROBE = () => {
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     // 「ダウンロード済み」に近づける: 事件簿の絵を一度ぜんぶ取っておく(置き場/ブラウザのキャッシュに入る)。decode はしない
     const warmed = await page.evaluate(async () => {

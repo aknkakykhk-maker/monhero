@@ -6,6 +6,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   QG_SHOT_DIR=<フォルダ> で止め絵(1回目・2回目)を残す
 //   node tools/assistant/quick-guide-once-check.js
 // 裏クイックをどこでも回す公開の印(17-release)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const QUICK_ANYWHERE = /const QUICK_RUN_ANYWHERE_RELEASE = true;/.test(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8'));
 'use strict';
@@ -49,8 +50,8 @@ const SHOT = process.env.QG_SHOT_DIR || '';
     console.log(`${T}見ている版: ${BASE} build ${build}`);
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await down({ text: 'TAP TO START' });
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 60000 }).catch(() => {});
-    await down({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 60000 }).catch(() => {});
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(3500);
     for (let i = 0; i < 8; i++) {
       const hit = await page.evaluate(() => { const el = [...document.querySelectorAll('button')].find((x) => !x.closest('[data-quick-guide]') && /^(確認|受け取る|閉じる|スキップ|OK|とじる)$/.test(x.textContent.trim())); if (el) el.click(); return !!el; });

@@ -12,6 +12,7 @@
 //   ③ 見た目は味方の枠の「攻N」と同じ部品(字の大きさ・色が同じ)
 //   ④ 実行時エラーが出ない
 // 土台(起動・始め方・1ターンの流し方)は ai-copy-invariants-browser-check.js から写した。
+const { passTitle } = require('../boot/pass-boot');
 const { pickProParty } = require('./lib/pro-party-pick');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const TOOLS_DIR = require('path').join(__dirname, '..');
@@ -90,7 +91,7 @@ const HERO = process.env.HERO || 'ゴーレム';
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 8; i += 1) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();

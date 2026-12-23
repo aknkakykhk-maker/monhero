@@ -11,6 +11,7 @@
 //   ⑤ 窓が iPhone の幅(375・390)からはみ出さない。画面に横スクロールが出ない
 //   ⑥ 数を直接打ち込める(2026-10-19)。数字のキーボード・16px以上・上限超え/小数/空/0 のそろえ方・合計が追いつく
 // 計算の細かいところ(1個ずつN回と同じ結果か)は market-bulk-purchase-check.js
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8957;
 let failed = 0;
@@ -41,7 +42,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
     const dismiss = async () => { for (let i = 0; i < 14; i++) {
       const did = await page.evaluate(() => { const inOverlay = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.position === 'fixed' || (s.position === 'absolute' && Number(s.zIndex) >= 40)) return true; } return false; };

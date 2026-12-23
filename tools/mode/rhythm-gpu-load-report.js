@@ -26,6 +26,7 @@
 // ★同じ条件でも数%〜1割ほどぶれる。差を見るときは --runs を増やす
 // ★Canvas と WebGL の比べ合いには使えない。この環境の WebGL は CPU の肩代わり(SwiftShader)が極端に重く(画素密度3で1フレーム数百ms)、
 //   Canvas の塗りは「描く側」に数えられるため。比べるのは同じ描画方式どうし(版の前後・演出の ON/OFF)だけにする
+const { passTitle } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),http=require('http'),os=require('os');
 const {execFileSync}=require('child_process');
 const ROOT=path.resolve(__dirname,'..','..');
@@ -76,7 +77,7 @@ const measure=async(playwright,port,scene)=>{
     await page.goto(`http://localhost:${port}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body&&document.body.innerText.includes('TAP TO START'),{timeout:60000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     for(let i=0;i<6;i++){if(!(await clickText('受け取る|閉じる|OK|閉じる')))break;await page.waitForTimeout(250);}
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

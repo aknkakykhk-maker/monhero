@@ -10,6 +10,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   公開前の助手は、そのときの RELEASE_FLAGS から数える(全員公開済みなら②は「該当なし」で通る)。デバッグの画面は見ない
 //
 //   node tools/assistant/unreleased-assistant-hidden-check.js(配信は tools/serve.py を :8899 で)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -67,8 +68,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes('TAP TO START')); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(3000);
     let quiet = 0;
     for (let i = 0; i < 40 && quiet < 2; i++) {

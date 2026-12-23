@@ -6,6 +6,7 @@
 //   ⑤ 前の版の育成の記録 wear は消えない・モンサクの外(家)の着替えは変わらない
 // 使い方: node tools/success/monsuc-wear-browser-check.js(SHOT_DIR=<フォルダ> で止め絵)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'); const path = require('path'); const http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..'); const SHOT_DIR = process.env.SHOT_DIR || '';
 let chromium; try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
@@ -42,7 +43,7 @@ const CASES = [['mua', 'ev.season.oct1', 'halloween'], ['kiki', 'ev.season.poct2
       await page.addInitScript(SEED, [runOf(aid, evId), WORN]); await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(eventStorySeed());
       await page.route(/^https?:\/\/(?!localhost)/, (r) => (/\/rest\/v1\//.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort()));
       await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 }); await page.locator('[data-home-monhero-success]').waitFor({ timeout: 30000 });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await passTitle(page, { timeout: 30000 }); await page.locator('[data-home-monhero-success]').waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i++) { const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (await b.count() === 0 || !(await b.isVisible().catch(() => false))) break; await b.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
       if (first) {
         const T = await page.evaluate((aids) => { // 絵の口を全部の表情で

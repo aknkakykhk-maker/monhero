@@ -14,6 +14,7 @@
 //   ・見る画面: ヘルプ・プロフィール・マーケットの全部の売り場とタブ・モンヒロビート・曲えらび・HOME・マーケット・ダイヤショップ・
 //     神殿・ギフト(長い題名のギフトを並べて)・ミッション・M/B管理・設定・モンヒロバトル(幅320と390。PC の1280は ja-wrap-pc-check.js・2026-12-22)
 // 直し方: 字を言葉の切れ目で折る(41-screen-ui.jsx の jaWrap と JA_WRAP_STYLE、マーケットの札は marketNameForWrap)
+const { passTitle } = require('./pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), WIDTHS = (process.env.JA_WRAP_WIDTHS || '320,390').split(',').map(Number); // PC の 1280 は ja-wrap-pc-check.js から
@@ -80,14 +81,14 @@ const r=[{type:'diamond',amount:1}];const g=(id,title,source)=>({id:'jawrap_'+id
 put('mh_gifts',[...['みゅあ','きき','ももすけ','ドラ'].flatMap(n=>[22,25,28,30].map(lv=>g(n+lv,`${n}との仲良し度 Lv${lv} のごほうび`,'assistantBond'))),g('apology','お詫びのしるし','compensation'),g('login','ログインボーナス 7日目','loginBonus'),g('mission','ミッション報酬「ウィークリーコンプリート」','mission'),g('event','第3回 異世界交響祭 の報酬','rhythmEvent')]);});
 await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
 await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
-await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await passTitle(page, {timeout:30000});
 await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
 const dismiss=async()=>{for(let i=0;i<14;i++){const did=await page.evaluate(()=>{const inO=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if(s.position==='fixed'||(s.position==='absolute'&&Number(s.zIndex)>=40))return true;}return false;};const l=[...document.querySelectorAll('button')].filter(b=>inO(b)&&/^(確認|閉じる|OK|受け取る|次へ|(?:分|わ)かった|はい|スキップ|あとで読む)$/.test((b.innerText||'').replace(/\s+/g,' ').trim()));if(!l.length)return false;l[0].click();return true;});if(!did)break;await page.waitForTimeout(300);}};
 await dismiss();
 const clickText=re=>page.evaluate(p=>{const b=[...document.querySelectorAll('button')].find(x=>new RegExp(p).test((x.innerText||'').replace(/\s+/g,' ').trim()));if(b)b.click();return !!b;},re);
 const screens=[['ヘルプ',[]],['プロフィール',['^テスト']],['ダイヤ・アシスト',['^マーケット','ダイヤ ?ショップ','^アシスト$']],['ダイヤ・アイテム',['^マーケット','ダイヤ ?ショップ','^アイテム$']],['ダイヤ・着替え',['^マーケット','ダイヤ ?ショップ','^着替え$']],['ブリーダーP',['^マーケット','ブリーダーP']],['ブリーダーP・フレーム',['^マーケット','ブリーダーP','^フレーム$']],['交換所',['^マーケット','アイテム ?交換']],['ビートP・円盤石',['^マーケット','ビートP ?交換']],['ビートP・アイテム',['^マーケット','ビートP ?交換','^アイテム$']],['ビートP・強化素材',['^マーケット','ビートP ?交換','^強化素材$']],['ビートP・アイコン',['^マーケット','ビートP ?交換','^アイコン$']],['ビートP・着替え',['^マーケット','ビートP ?交換','^着替え$']],['モンヒロビート',['^モンヒロビート( |$)']],['曲えらび',['モンヒロビート$','ソロライブ']],['HOME',[]],['マーケット',['^マーケット']],['ダイヤショップ',['^マーケット','ダイヤ ?ショップ']],['神殿',['^神殿']],['ギフト',['^ギフト']],['ミッション',['^ミッション']],['M/B管理',['^M/B管理']],['M/B管理・助手が1人来ている',['^M/B管理']],['M/B管理・助手が大勢来ている',['^M/B管理']],['設定',[]],['モンヒロバトル',['^モンヒロバトル( |$)']]];
 for(const [name,steps] of screens){await page.goto(`http://localhost:${PORT}/monster-hero/index.html`).catch(()=>{});
-await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});await dismiss();
+await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await passTitle(page, {timeout:30000});await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});await dismiss();
 if(name==='設定')await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());
 // ヘルプは設定の画面の下のほうにある。「^ヘルプ」の字では押せず設定の画面で止まっていた(2026-11-14 クラフト21。目次の札の折れを見逃していた)。見える所へ出してから押す
 if(name==='ヘルプ'){await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());await page.waitForTimeout(1000);const hb=page.getByRole('button',{name:/^ヘルプ/}).first();/* 名前が「ヘルプ」で始まる札。助手の吹き出し(「更新履歴とヘルプ…」)にも字があり、最後の1つを押すと吹き出しを押していた(2026-12-09 夜の全検査) */await hb.scrollIntoViewIfNeeded().catch(()=>{});await hb.click({timeout:10000}).catch(()=>{});await page.waitForTimeout(1200);}
