@@ -184,9 +184,11 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
       </div>
     </div>;
   };
-  const lamp=(key,label,enabled=v[key]!==false)=><LampToggle data-rhythm-view-lamp={key} on={enabled} onChange={on=>set(key,on)} label={label}/>;
+  // 演奏の設定と同じ物は、同じ名前で出す(新しい見た目では 42-refresh-f-options.jsx の名前)
+  const nameOf=label=>homeRefreshOn()?({'描画方式':'道の形','視点演出':'カメラの動き'})[label]||label:label;
+  const lamp=(key,label,enabled=v[key]!==false)=><LampToggle data-rhythm-view-lamp={key} on={enabled} onChange={on=>set(key,on)} label={nameOf(label)}/>;
   const seg=(key,label,items,pick=null,put=null)=><div data-rhythm-view-seg={key} className="py-1.5">
-    <p className="mb-1 text-[13px] font-black text-slate-100">{label}</p>
+    <p className="mb-1 text-[13px] font-black text-slate-100">{nameOf(label)}</p>
     {/* 4つまでは1段、それより多いときは4つずつの段に折る(320幅でも字が切れない) */}
     <div className={`grid gap-1 ${items.length===3?'grid-cols-3':items.length===2?'grid-cols-2':'grid-cols-4'}`}>
       {items.map(([id,text])=>{const on=(pick!=null?pick:v[key])===id;
@@ -216,12 +218,11 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     <div className="py-1.5">{lamp('noteSeEnabled','叩く音')}</div>
     {v.noteSeEnabled!==false&&num('noteSeVolume','叩く音の音量',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,1,10,{suffix:'%'})}
     <h4 className={head}>見た目</h4>
-    {/* この2つは、演奏の設定と同じ名前で出す(新しい見た目では 42-refresh-f-options.jsx の「道の形」「カメラの動き」) */}
-    {seg('laneStyle',homeRefreshOn()?'道の形':'描画方式',RHYTHM_LANE_STYLE_CHOICES)}
+    {seg('laneStyle','描画方式',RHYTHM_LANE_STYLE_CHOICES)}
     <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
     {rhythmSingularityOptionNote()&&<p data-rhythm-view-singularity className={`${sub} mt-1`} style={JA_WRAP_STYLE}>{jaWrap(rhythmSingularityOptionNote())}</p>}
     {v.laneStyle!=='CLASSIC'&&<div className="py-1.5">
-      {lamp('eclipseView',homeRefreshOn()?'カメラの動き':'視点演出',v.eclipseView===true)}
+      {lamp('eclipseView','視点演出',v.eclipseView===true)}
       <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('道を見る高さや奥の向きが変わります。「月蝕（固定）」でも使えます。')}</p>
     </div>}
     {seg('stageTheme','背景の絵',stageChoices,stageChoices.some(([id])=>id===v.stageTheme)?v.stageTheme:'NONE')}
