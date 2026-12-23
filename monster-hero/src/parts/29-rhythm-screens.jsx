@@ -2363,8 +2363,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   style={{display:'flex',alignItems:'center',overflow:'hidden',height:'36px'}}>
                   <b className="line-clamp-2 block font-black text-white [@container(max-width:180px)]:[--rhythm-row-title-min:10px]"
                     style={{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',
-                      flex:'1 1 0',minWidth:0, // 幅は列いっぱい(中身の幅で決めると、iPhone は字を列の幅で決める前の小さい字で箱を測り、題の右が切れた)
-                      lineHeight:1.2,fontSize:rhythmTitleFitSize(rhythmSongFullName(entry),15,'var(--rhythm-row-title-min, 12px)')}}><RhythmSongName song={entry} clip/></b>
+                      lineHeight:1.2,fontSize:rhythmTitleFitSize(rhythmSongFullName(entry),15,'var(--rhythm-row-title-min, 12px)'),
+                      flex:'1 1 0',minWidth:0}}>{/* 幅は列いっぱい。中身の幅で決めると、iPhone は字の大きさが決まる前の小さい字で箱を測り、題の右が切れた(2026-12-24) */}<RhythmSongName song={entry} clip/></b>
                 </span>
                 <span className={`flex items-center gap-1 [@container(max-width:220px)]:gap-0.5${spot('achievement')}`}>
                   {/* 楽曲Lv.(いま選んでいる難易度のLv.)。札の色は、その難易度のボタンと同じ色にする
