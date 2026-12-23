@@ -292,3 +292,27 @@ MSX_FX_MOVES.ghost = (() => {
           const g = q - 720; if (g < 0) return; glare(c, S, g, S.tx, S.G - S.th * 0.08, S.th * 0.66, GD, 8, 2); ground(c, S, S.tx, g, S.th * 2.3, GD, 640, 2); reach(c, S, g, S.tx, S.G - S.th * 0.04, [[0.02, 0.9], [3.12, 0.9], [-0.35, 0.4], [-2.79, 0.4]], 0.13, GD, 520); for (const k of [-1, 1]) { msxPuff(c, S.tx + k * S.th * 0.5, S.G + 5, g, S.th * 0.46, k, 5); bits(c, S, S.tx + k * S.th * 0.6, S.G - 4, g, ['stone0', 'stone1', 'stone2'], 7, 1.2, { an: -Math.PI / 2 + k * 0.5, sp: 1.1, s: 0.12, life: 820, g: 280, sd: 3 + k }); } const m = q - 940; if (m > 0) for (let i = 0; i < 18; i++) { const v = m / (420 + 300 * H(i)); if (v < 1) msxPic(c, 'orb', S.tx + (H(i * 3) - 0.5) * S.th * 1.1, S.G - S.th * (0.2 + 0.9 * H(i * 5)) - S.th * 0.5 * v, S.th * 0.10 * (1 - v), 1 - v, 0, 1, 1, '#ffd070'); } } }] },
   };
 })();
+// ---- 看板の大技だけ長く(社長 12/23「1体1〜2技だけ長く」・約3.5秒)----
+// もとの振り付けと絵はそのまま使い、決めた所だけ時間を広げて「止め」を作る。空いた所には、溜めと見せ場の絵を足す
+(() => {
+  // R = もとの技の行 / Z = [[はじめ, 終わり, 足すms]…](もとの時刻。当たり=0)/ add = 広げた後の行に足す物。p は新しい時刻で描く
+  const long = (R, Z, add) => {
+    const sum = (f) => Z.reduce((n, z) => n + f(z), 0), part = (z, t) => msxPr(t, z[0], z[1] - z[0]) * z[2];
+    const to = (t) => (t < 0 ? t - sum((z) => (z[1] <= 0 ? z[2] - part(z, t) : 0)) : t + sum((z) => (z[0] >= 0 ? part(z, t) : 0)));
+    const K = [...new Set([-9000, 0, 9000, ...Z.flatMap((z) => [z[0], z[1]])])].sort((a, b) => a - b).map((t) => [to(t), t]);
+    const back = (q) => { let i = 0; while (i < K.length - 2 && q >= K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return x + (y - x) * (q - a) / (b - a); };
+    const str = (s) => s.split('|').map((g) => g.trim().replace(/^-?[\d.]+/, (v) => String(Math.round(to(Number(v)))))).join(' | '), ms = (v) => (Array.isArray(v) ? v.map((t) => Math.round(to(t))) : Math.round(to(v)));
+    const old = (S) => ({ ...S, multi: R.m || [0], last: R.m ? R.m[R.m.length - 1] : 0, nowQ: back(S.nowQ), pose: (t) => S.pose(S.hit + to(t - S.hit)), rx: (q) => S.rx(to(q)), pt: (t, x, y) => S.pt(S.hit + to(t - S.hit), x, y), at: (t, w) => S.at(S.hit + to(t - S.hit), w) });
+    const w = (p) => ({ ...p, ...(p.f ? { f: (c, S, q) => p.f(c, old(S), back(q)) } : {}), ...(p.b ? { b: (c, S, q) => p.b(c, old(S), back(q)) } : {}) });
+    return { ...R, len: Math.round(to(R.len)), night: Math.round(to(R.night)), k: str(R.k), rx: str(R.rx), cam: str(R.cam), m: R.m.map((t) => Math.round(to(t))), marks: Object.fromEntries(Object.entries(R.marks).map(([k, v]) => [k, ms(v)])), ...add, p: [...R.p.map(w), ...(add.p || [])] };
+  };
+  const K = MSX_KIT, H = msxHs, TAU = MSX_FX_TAU, live = (S) => S.res === 'hit' && !S.fin;
+  // 運命のコイン: 宙で止まった金貨が、裏か、表か。左の光、右の光が、1回ずつ息をして……相手の側が、かちりとともる → 押しつぶしたあと、しーんと間をおいてから、指をならす
+  const M = MSX_FX_MOVES.ghost, GD = '#ffb020', BL = '#5a8cff';
+  M.運命のコイン = long(M.運命のコイン, [[-400, -260, 420], [560, 600, 240]], { lead: 440, after: 660, p: [{
+    b: (c, S, q) => { const N = MSX_FX_MOVES.ghost.運命のコイン, A = N.air(S), e = msxEnv(q, -800, -240, 90, 40); if (e <= 0) return; // まん中の金貨から、2体へおりる光。順に明るくなって、最後は相手だけ
+      for (const [x, z, t, col] of [[S.ax, S.ah, -780, BL], [S.tx, S.th, -580, GD]]) { const a = msxEnv(q, t, t + 210, 60, 110) + (col === GD ? msxPr(q, -380, 60) : 0); if (a > 0.01) { msxStrip(c, [[A[0], A[1]], [x, S.G]], S.th * 0.10, z * 0.95, 'halo', a * e * 0.85, a * e * 0.55, col); msxPic(c, 'orb', x, S.G + 2, z * 0.75, a * e, 0, 2.2, 0.36, col); } } },
+    f: (c, S, q) => { const N = MSX_FX_MOVES.ghost.運命のコイン, A = N.air(S), z = A[2]; for (const [t, col] of [[-780, BL], [-580, GD], [-380, GD]]) { const u = (q - t) / 260; if (u > 0 && u < 1) for (const k of [1, 0.72]) msxPic(c, 'ring', A[0], A[1], z * (0.9 + 1.5 * msxO3(u)) * k, (1 - u) * (t === -380 ? 1 : 0.75), 0, 1, 1, col); }
+      const h = msxEnv(q, -380, -235, 40, 25); if (h > 0) { const L = S.H * 0.55 * msxO3(msxPr(q, -380, 110)); K.blade(c, [[A[0] - L, A[1]], [A[0], A[1]], [A[0] + L, A[1]]], z * 0.07 * h, h, GD); }
+      if (!live(S)) return; const s = msxEnv(q, 600, 850, 60, 50); if (s > 0) for (let i = 0; i < 9; i++) { const v = msxFr(q / 420 + H(i)), x = S.tx + (H(i * 3) - 0.5) * S.th * 1.9; msxPic(c, 'dot', x, S.G - S.th * (0.1 + 0.55 * v), S.th * 0.05, s * Math.sin(Math.PI * v), 0, 1, 1, i % 2 ? GD : ''); } } }] });
+})();
