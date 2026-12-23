@@ -34,6 +34,16 @@ const DEBUG_TRIALS = [
     title: '🎵 モンスターノーツのかくつきの直しを止める',
     note: 'モンスターノーツを取った瞬間に新しい物を作らない直し(2026年12月22日・いつもは入っています)を止めて、前の動きに戻します。見た目は変わりません。同じ曲を1回ずつ遊ぶと、どちらがかくつかないかを記録で比べられます',
     when: '次の演奏から' },
+  // 2026-12-22 社長の決定「ふちのならしは、切って自前でならす」。既定は新しいほう。これは前のならし方(ブラウザの機能)へ戻して見比べる口(読むのは rhythmEdgeMsaa)
+  { id: 'rhythm_edge_msaa', added: '2026-12-22', area: 'モンヒロビート', key: 'mh_rhythm_edge_aa_v1', on: 'msaa',
+    title: '🎵 ノーツのふちのならし方を前に戻す',
+    note: 'ノーツや帯のふちのギザギザを消すやり方を、2026年12月22日より前に戻します(前のほうが重く、メモリも多く使います)。ふちに段や線が見えたときに、切り替えて見比べてください。判定・スコアは変わりません',
+    when: '次の演奏から' },
+  // 2026-12-22 社長の選択「A+C 重なりと形」。見やすい視点は SINGULARITY と同時に公開するまで、この口からだけ見られる(読むのは rhythmClearViewActive)
+  { id: 'rhythm_clear_view', added: '2026-12-22', area: 'モンヒロビート', key: 'mh_rhythm_easy_view_proto_v1', on: 'on',
+    title: '🎵 見やすい視点',
+    note: '空中の面にガラスの厚みと床に落ちる影が付き、地上のノーツは床に寝た板、空中のノーツは厚みのある塊になります。地上と空中のあいだを上がり下りするスライドには、床から立ち上がる坂が付きます。道の形・ノーツの位置・速さ・判定・スコアは変わりません。空中のノーツが出る譜面を、見た目「月蝕」か「月蝕（固定）」で遊ぶと見られます(傾きと視点の動きは止まります)',
+    when: '次の演奏から' },
   { id: 'bgm_light', added: '2026-10-16', area: '音', key: 'mh_bgm_light_v1', on: 'on',
     title: '🔊 場面のBGMを軽く持つ',
     note: 'タイトル・ホーム・バトルなどの BGM を軽くして(少しこもることがあります)、持つ曲を2本までにします。長く遊んだときのメモリ不足の手当てです。モンヒロビートの曲・効果音は変わりません',
@@ -89,6 +99,7 @@ function DebugTrialsPanel({ onChange, bare = false }) {
     <section data-debug-trials className={bare ? '' : 'rounded-2xl border-2 border-lime-400/60 bg-lime-950/30 p-3'}>
       {!bare && <h3 className="text-[12px] font-black text-lime-200">🧪 確認待ちの試作<small className="ml-1 text-[9px] font-bold text-lime-100/70">({list.length})</small></h3>}
       <p className="mt-0.5 text-[9px] font-bold leading-relaxed text-lime-100/75">iPhone で確かめてほしい試作です。「入」にして遊び、気になる所があれば「切」で元に戻せます。新しいものほど上に出ます。</p>
+      {typeof MsxBoutPerfPanel === 'function' && <MsxBoutPerfPanel/>}
       <div className="mt-2 space-y-2">
         {list.map((trial) => {
           const on = debugTrialRead(trial);

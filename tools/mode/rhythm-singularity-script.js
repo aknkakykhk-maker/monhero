@@ -14,7 +14,7 @@ const {loadGame,songRow,outText,readOut,OUT}=require('./singularity/game');
 const {compose}=require('./singularity/compose'),{TYPES,PARTS}=require('./singularity/moves'),{measure,similar,levelOf,SIM_MAX}=require('./singularity/measure');
 const TYPE_FILE=path.join(__dirname,'singularity/song-types.json'),HAND=path.join(__dirname,'singularity/hand');
 const args=process.argv.slice(2),has=k=>args.includes(k),valueOf=k=>{const i=args.indexOf(k);return i>=0?args[i+1]:'';};
-const clock=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');
+const clock=t=>{const ms=Math.max(0,t);return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0');};
 const keyOf=Object.fromEntries(Object.entries(TYPES).map(([k,v])=>[v.name,k]));
 const readTypes=()=>JSON.parse(fs.readFileSync(TYPE_FILE,'utf8'));
 const handOf=id=>{const f=path.join(HAND,id+'.json');return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):null;};

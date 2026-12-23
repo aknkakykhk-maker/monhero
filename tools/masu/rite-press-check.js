@@ -20,6 +20,7 @@ const KINDS = {
   お布施: { go: [/^神殿$/, /^お布施 /, /ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'], pre: /^お布施する/, last: true, hit: /^お布施する/, rite: true },
   寄付: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ハム/, /^寄付する/], hit: /体を寄付する$/ , wait: 2600 },
   再生: { go: [/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/], hit: /を再生する$/, rite: true, dice: true, close: /^一覧へ戻る$/ }, // dice = 個体の出来が毎回ちがうので、1回と3回では、ダイヤ・道具・マスモンの数だけを比べる
+  染色: { go: [...DETAIL, /を染色$/, /^赤$/], hit: /^この色に染める$/, rite: true, plain: true, keep: true, bondUp: 37 }, // keep = 途中の窓(マスモンの詳細)を閉じない / plain = 白い影を使わない演出 / bondUp = 神殿の4点が無く、染色は4点
   固有技の強化: { go: [...DETAIL, /の仮配分を増やす$/], hit: /^強化を確定$/ },
   魂格特性: { go: [/^M\/B管理/, /^マスモン/, /トクセイ/, /魂格特性/, /^闘魂/, /^\+1$/], hit: /^強化を決定$/ },
   通常強化: { go: [...DETAIL, /強化$/, /^10P$/, /^ちからを増やす$/], hit: /使って強化する$/ },
@@ -27,7 +28,7 @@ const KINDS = {
 };
 // 仲良し度の点(2 になるのは 60点から)。ふつうは上がらない所に置く。上がる回(up)は、ログインの20点と神殿の4点の後、儀式の8点でちょうど越える所に置く
 //   (前は置いていなかったので、途中で助手に話しかけた回数しだいで、たまに境目を越えて落ちていた。2026-12-23)
-const BOND_FLAT = 61, BOND_UP = 33, UPS = ['合体', '限界突破', '寄付'];
+const BOND_FLAT = 61, BOND_UP = 33, UPS = ['合体', '限界突破', '寄付', '染色'];
 const run = async (port, name, times, up = false) => {
   const k = KINDS[name], out = fs.mkdtempSync(path.join(os.tmpdir(), 'rite-press-')), report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright: { chromium }, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out, rand: () => .3, persona: 'rite-press', report }), { page } = s, errors = []; page.on('pageerror', (e) => errors.push(e.message));
@@ -38,14 +39,14 @@ const run = async (port, name, times, up = false) => {
     // 閉じた後に、演出の描く時計(1秒に何回)と、演出の中にあった canvas の画素(MB)が残っていないか
     const idle = async () => { const a = await page.evaluate(() => [window.__raf, performance.now()]); await page.waitForTimeout(1500); return page.evaluate(([n, t]) => ({ raf: (window.__raf - n) / (performance.now() - t) * 1000, px: window.__cv.reduce((m, r) => { const c = r.deref(); return m + (c && !c.isConnected && c.closest('.mh-rite') ? c.width * c.height * 4 : 0); }, 0) / 1e6 }), a); };
     if (process.env.RITE_SLOW) { const c = await page.context().newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: +process.env.RITE_SLOW }); } // 遅い機械のまね(RITE_SLOW=6 など)
-    await page.addInitScript((n) => { window.__riteBond = n; }, up ? BOND_UP : BOND_FLAT);
+    await page.addInitScript((n) => { window.__riteBond = n; }, up ? k.bondUp || BOND_UP : BOND_FLAT);
     await page.addInitScript(() => { try { localStorage.setItem('mh_home_refresh_preview_proto', '1'); if (localStorage.getItem('mh_rite_press')) return; localStorage.setItem('mh_rite_press', '1');
       const m = (id, baseId, name, extra) => ({ id, baseId, name, createdAt: 1, ...extra }), top = { bondXp: 1e13, rebirthCount: 35 };
       localStorage.setItem('mh_masu_mons', JSON.stringify([m('p1', 'Golem', 'ゴーレム', { bondXp: 9e6 }), m('p2', 'Ham', 'ハム', { bondXp: 9000 }), m('p3', 'Mocchi', 'モッチー', { bondXp: 9e8 }), m('p4', 'Tiger', 'テンセイ', { ...top, rebirthCount: 30, levelCap: 180 }), m('p5', 'Pixie', 'チョウエツ', { ...top, levelCap: 400 }), m('p6', 'Suezo', 'シンカ', { ...top, levelCap: 500, transcended: true, soulRankStage: 0 }), m('p7', 'Zan', 'ノビシロ', { uniqueSkillPoints: 5, ...top, levelCap: 500, transcended: true, transcendPoints: 200 }), m('p8', 'Oboro', 'トクセイ', { ...top, levelCap: 600, transcended: true, soulRankStage: 1, soulPointMaxReachedLevel: 600 })]));
-      localStorage.setItem('mh_assistant_bond_v1', JSON.stringify({ points: window.__riteBond })); localStorage.setItem('mh_gold', '99999999'); localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300 })); } catch (_) { /* 種が無ければ下で止まる */ } });
+      localStorage.setItem('mh_assistant_bond_v1', JSON.stringify({ points: window.__riteBond })); localStorage.setItem('mh_gold', '99999999'); localStorage.setItem('mh_owned_items', JSON.stringify({ rainbow_psyche: 6000, hero_proof: 300, dye_mock: 9 })); } catch (_) { /* 種が無ければ下で止まる */ } });
     await s.boot(); await s.backHome(); await s.dismissOverlays(10);
     const tap = async (re, n = 1, last = false) => { for (let i = 0; i < 16; i += 1) { if (await page.evaluate(([src, c, tail]) => { const q = new RegExp(src), all = [...document.querySelectorAll('button')], b = (tail ? all.reverse() : all).find((e) => !e.disabled && e.getClientRects().length && [e.getAttribute('aria-label'), e.innerText].some((t) => q.test((t || '').replace(/\s+/g, ' ').trim()))); if (!b) return false; for (let j = 0; j < c; j += 1) b.click(); return true; }, [re.source, n, last])) return true; await page.waitForTimeout(250); } return false; };
-    for (const re of k.go) { if (!(await tap(re))) throw new Error(`${name}: 押せない ${re}`); await page.waitForTimeout(500); if (k.rite) await s.dismissOverlays(3); }
+    for (const re of k.go) { if (!(await tap(re))) throw new Error(`${name}: 押せない ${re}`); await page.waitForTimeout(500); if (k.rite && !k.keep) await s.dismissOverlays(3); }
     if (k.fill) { await page.fill(...k.fill); await page.waitForTimeout(300); } if (k.pre) { await tap(k.pre); await page.waitForTimeout(300); }
     const read = () => page.evaluate(() => { const v = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } }; const drop = (o) => { if (Array.isArray(o)) return o.map(drop); if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).filter(([x]) => !/(At|timestamp)$/i.test(x)).map(([x, y]) => [x, drop(y)])); return o; }; return JSON.stringify([v('mh_gold'), v('mh_owned_items'), drop(v('mh_masu_mons'))]); });
     // 儀式の画面を押す。遅い機械では儀式が先に自分で終わるので、もう無ければ何もしない。残っているのに上に別の物がかぶさっていたら、待たずに落とす
@@ -59,7 +60,7 @@ const run = async (port, name, times, up = false) => {
     const during = !up ? null : await page.evaluate(async () => { const t0 = performance.now(); let hit = false, se = []; while (document.querySelector('.mh-rite') && performance.now() - t0 < 1200) { if (document.querySelector('[data-reward-fx="happy"]')) hit = true; se = window.__se.slice(); await new Promise((f) => setTimeout(f, 30)); } return { hit, se }; });
     const mid = await read(), sound = await page.evaluate(() => window.__se.slice()); let closed = true;
     // 白い影が、元の絵と同じ大きさ・位置に重なるか(絵ごとの調整を写し忘れると、小さくずれる)
-    const white = !k.rite ? null : await page.evaluate(() => { const c = document.querySelector('.mh-rite canvas[data-white]'), q0 = c && c.parentElement.previousElementSibling, a = q0 && (q0.matches('img') ? q0 : q0.querySelector('img,canvas')); if (!c || !a) return 999; const p = c.getBoundingClientRect(), q = a.getBoundingClientRect(); return Math.max(Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.width - q.width), Math.abs(p.height - q.height)); });
+    const white = !k.rite || k.plain ? null : await page.evaluate(() => { const c = document.querySelector('.mh-rite canvas[data-white]'), q0 = c && c.parentElement.previousElementSibling, a = q0 && (q0.matches('img') ? q0 : q0.querySelector('img,canvas')); if (!c || !a) return 999; const p = c.getBoundingClientRect(), q = a.getBoundingClientRect(); return Math.max(Math.abs(p.left - q.left), Math.abs(p.top - q.top), Math.abs(p.width - q.width), Math.abs(p.height - q.height)); });
     if (k.rite) { await page.waitForTimeout(300); await press(); await page.waitForTimeout(150); if (k.close) await tap(k.close); else await press(); await page.waitForTimeout(400); closed = await page.evaluate(() => !document.querySelector('.mh-rite')); }
     const later = !up ? null : await page.waitForSelector('[data-reward-fx="happy"]', { timeout: 8000 }).then(() => true, () => false);
     await page.waitForTimeout(400); return { during, later, before, white, mid, sound, after: await read(), closed, errors, still: k.rite || k.wait ? await idle() : null };
@@ -73,6 +74,6 @@ const run = async (port, name, times, up = false) => {
     if (u) { ck(`${n}: 仲良し度のLvがちょうど上がっても、最後まで進めた`, !u.fail, u.fail);
       if (!u.fail) { ck(`${n}: Lvアップの札は、儀式の間は出ない(音も重ならない)`, !u.during.hit && u.during.se.length <= 1 && u.during.se.every((x) => /^se-rt-/.test(x)), `札 ${u.during.hit ? '出た' : '出ない'}・音 ${u.during.se.join(' と ')}`); ck(`${n}: 儀式が終わったら、Lvアップの札が出る`, u.later); } }
     if (a.fail || b.fail) { ck(`${n}: 最後まで進めた`, false, a.fail || b.fail); continue; }
-    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); const kept = (x) => { if (!KINDS[n].dice) return x; const [gold, items, mons] = JSON.parse(x); return JSON.stringify([gold, items, (mons || []).length]); }; ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, kept(a.after) === kept(b.after)); ck(`${n}: 鳴る音は1本だけ(前からの音と重ならない)`, a.sound.length === 1 && b.sound.length === 1 && /^se-rt-/.test(a.sound[0]), `1回 ${a.sound.join(' と ') || 'なし'} / 3回 ${b.sound.join(' と ') || 'なし'}`); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (a.still) ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); if (KINDS[n].rite) {  ck(`${n}: ${KINDS[n].close ? '飛ばして、戻るボタンで閉じる' : '2回押すと閉じる'}`, a.closed && b.closed); ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
+    ck(`${n}: 1回押すと、ちゃんと進む`, a.before !== a.after); const kept = (x) => { if (!KINDS[n].dice) return x; const [gold, items, mons] = JSON.parse(x); return JSON.stringify([gold, items, (mons || []).length]); }; ck(`${n}: 3回続けて押しても、残る物は1回と同じ`, kept(a.after) === kept(b.after)); ck(`${n}: 鳴る音は1本だけ(前からの音と重ならない)`, a.sound.length === 1 && b.sound.length === 1 && /^se-rt-/.test(a.sound[0]), `1回 ${a.sound.join(' と ') || 'なし'} / 3回 ${b.sound.join(' と ') || 'なし'}`); ck(`${n}: 演出の前に保存が済んでいる`, a.mid === a.after && b.mid === b.after); if (a.still) ck(`${n}: 閉じた後に、描く時計と canvas が残らない`, [a, b].every((x) => x.still.raf < 3 && x.still.px < .1), JSON.stringify([a.still, b.still])); if (KINDS[n].rite) {  ck(`${n}: ${KINDS[n].close ? '飛ばして、戻るボタンで閉じる' : '2回押すと閉じる'}`, a.closed && b.closed); if (!KINDS[n].plain) ck(`${n}: 白い影が元の絵と重なる`, a.white < 2, `ずれ ${a.white}px`); } ck(`${n}: JSエラーが無い`, !a.errors.length && !b.errors.length, a.errors[0] || b.errors[0]); }
   process.exit(ng ? 1 : 0);
 })();

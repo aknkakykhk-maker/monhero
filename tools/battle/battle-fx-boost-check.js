@@ -134,7 +134,7 @@ const lateSounds = () => fs.readdirSync(path.dirname(SRC)).filter((f) => /^24-ba
   const bad = out.filter((x) => !x.pass);
   for (const x of out) console.log(`${x.pass ? 'OK' : 'NG'} ${x.name}${x.pass ? '' : ` … ${x.note}`}`);
   { // 分かれたパンドラのマスク: 印が切の間は、事前ダウンロードの一覧に載せない
-    const { buildManifest, BOOST_ONLY_RE } = require('../build-asset-manifest.js'), n = (battleBoost) => Object.keys(buildManifest({ battleBoost }).manifest.files).filter((f) => BOOST_ONLY_RE.test(f)).length, a = n(false), b = n(true);
+    const { buildManifest, BOOST_ONLY_RE } = require('../build-asset-manifest.js'), n = (battleBoost) => Object.keys(buildManifest({ battleBoost, monsucBout: false }).manifest.files).filter((f) => BOOST_ONLY_RE.test(f)).length, a = n(false), b = n(true);
     console.log(`${a === 0 && b === 2 ? 'OK' : 'NG'} 分かれたパンドラのマスクは、印が切なら一覧に0枚・入なら2枚(${a}/${b})`); if (a !== 0 || b !== 2) bad.push('pandora-mask');
   }
   errors.forEach((e) => console.log('NG ページのエラー', e));
