@@ -1581,6 +1581,23 @@ function MonsterHeroGame() {
     return { key, selfSlot, partnerSlot, diff, ouse, up, effect: orihimeBondEffectOf(diff, ouse, up) };
   };
   const orihimeBonds = () => (isTacticsMode(runMode) ? Object.keys(orihimeRef.current.partner) : ['party']).map(orihimeBondAt).filter(Boolean);
+  // 敵の1撃を受けた子(slotIdx)の、分け合い(天河の契り・間合いの差3)と狐火の盾(九尾幻灯)。予告(71)と実際の受け(handleEnemyTurn)が同じ数を使う。
+  //   { mine, partnerSlot, partner, fire }: 自分が受ける量・相方の枠・相方が受ける量・狐火を使うか。相方も同じ攻撃に当たっているときは分け合わない
+  const tacticsShareHit = (slotIdx, damage, targets) => {
+    const out = { mine: damage, partnerSlot: null, partner: 0, fire: false };
+    if (!isTacticsMode(runMode) || !(damage > 0)) return out;
+    const list = Array.isArray(targets) ? targets : [];
+    const bond = orihimeBonds().find(b => b.up && b.effect.share && (b.selfSlot === slotIdx || b.partnerSlot === slotIdx));
+    const other = bond ? (bond.selfSlot === slotIdx ? bond.partnerSlot : bond.selfSlot) : null;
+    if (Number.isInteger(other) && !list.includes(other) && tacticsUnitsRef.current[other] && !normalizeTacticsUnit(tacticsUnitsRef.current[other]).downed) {
+      [out.mine, out.partner] = shareOrihimeDamage(damage); out.partnerSlot = other;
+    }
+    if (tacticsUnitsRef.current[slotIdx]?.id === KYUBI_MONSTER_ID) {
+      const fire = kitsunebiOnHit(kyubiRef.current.kitsunebi[String(slotIdx)]);
+      if (fire.takenMult < 1) { out.mine = Math.floor(out.mine * fire.takenMult); out.fire = true; }
+    }
+    return out;
+  };
   // その枠の子が絆の2体のどちらかなら、その絆
   const orihimeBondOfSlot = (slotIdx) => orihimeBonds().find(b => b.selfSlot === slotIdx || b.partnerSlot === slotIdx) || null;
   // 与ダメ: 2体のどちらかの攻撃
@@ -1705,6 +1722,8 @@ function MonsterHeroGame() {
   const getTurnBuff = (key, def) => turnBuffs[key] ?? def;
   const getNextTurnBuff = (key, def) => nextTurnBuffs[key] ?? def;
   const setNextTurnBuff = (key, value) => writeNextTurnBuffs(p => ({ ...p, [key]: value }));
+  // 次のターンの被ダメ軽減。ほかのカードがもう予約した軽減を消さず、掛け合わせる(使う順番で変わらない)
+  const multiplyNextTakenMult = (mult) => writeNextTurnBuffs(p => { const cur = Number(p.takenDamageMult); return { ...p, takenDamageMult: (Number.isFinite(cur) && cur > 0 ? cur : 1) * mult }; });
   const setImmediateTurnBuff = (key, value) => setTurnBuffs(p => ({ ...p, [key]: value })); // 次ターンへ持ち越さない、このターン限りの即時効果
   // えるびんの見守りのクラシックの③(一閃の構え): そのターンの固有技は必ず会心・会心のダメージ +erubinIsshen(2026-11-05)
   const erubinIsshenOn = (card) => !!card && card.type === 'unique' && !isTacticsMode(runMode) && turnBuffs.erubinIsshen != null;
@@ -2017,7 +2036,19 @@ function MonsterHeroGame() {
     const dmgOf = (c) => classicAiCopyDamage(getDmg(c, copy.srcSlot, mon, 0, 0, false, enemyDist), copy.atk, atk);
     const isGuardC = (c) => !!c && (c.type === 'guard' || c.type === 'weak_guard');
     const score = (c) => aiCopyAutoScore(c, { strategy: autoSettings.strategy, isAttack: isAttackCard, isGuard: isGuardC, dmgOf });
-    return planAiCopyTurn(copy, { count: handSize, score });
+    return planAiCopyTurn(copy, { count: handSize, score, costOf: (c) => getCardGuts(c, copy.srcSlot) });
+  };
+  // 5つの遊び: 決めてある札のうち、コピーのガッツで払えるものを順に [{ card, cost }] で返す。予測・実際の1手・支払いの3つが、ここを通る。
+  //   消費ガッツは味方のカードと同じ数え方(getCardGuts。Lv・固有技の強化・難易度のルールなどが入る)
+  const classicAiCopyPayable = (copy) => {
+    let left = Math.max(0, Number(copy?.guts) || 0);
+    const paid = [];
+    (Array.isArray(copy?.picks) ? copy.picks : []).forEach((card) => {
+      const cost = Math.max(0, Number(getCardGuts(card, copy.srcSlot)) || 0);
+      if (!card || cost > left) return;
+      left -= cost; paid.push({ card, cost });
+    });
+    return paid;
   };
   // コピーの札の見方。dist は敵の間合い(コピーの立つマス pos との差で距離補正を数える)。元の子がいなければ null
   // ★選び方は AUTO と同じ見方(作戦 autoSettings.strategy の優先 → 同じ優先なら与ダメの大きい順)。
@@ -2065,12 +2096,9 @@ function MonsterHeroGame() {
     const srcMon = slots[copy.srcSlot];
     if (!srcMon) return 0;
     const dmgScale = atk > 0 ? Math.max(1e-6, Math.max(0, Number(copy.atk) || 0) / atk) : 1e-6;
-    let left = Math.max(0, Number(copy.guts) || 0), total = 0;
+    let total = 0;
     let run = { ...previewLocalBoosts(null).final };
-    picks.forEach((card) => {
-      const cost = Math.max(0, Number(card?.guts ?? card?.cost) || 0);
-      if (!card || cost > left) return;
-      left -= cost;
+    classicAiCopyPayable(copy).forEach(({ card }) => {
       if (card.type === 'guard' || card.type === 'weak_guard') return;
       const b = boostsForCardDamage(run, card, false);
       if (isAttackCard(card)) total += getAttackPredictedDmg(card, srcMon, getDmg(card, copy.srcSlot, srcMon, b.oryo, b.dmgMod, false, run.dist, dmgScale), b.combo, copy.srcSlot, false);
@@ -4815,10 +4843,12 @@ function MonsterHeroGame() {
   const resendCheckedRef = useRef(false);
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded || resendCheckedRef.current) return;
-    resendCheckedRef.current = true;
-    const id = setTimeout(async () => { await resendPendingRankingScores(); refreshRhythmRankingPending(); }, RANKING_RESEND_DELAY_MS);
+    // 済みの印は、送り始めるときに立てる(待つあいだに HOME を離れたら、次に HOME へ来たときに送る)
+    const id = setTimeout(async () => { resendCheckedRef.current = true; await resendPendingRankingScores(); refreshRhythmRankingPending(); }, RANKING_RESEND_DELAY_MS);
     return () => clearTimeout(id);
   }, [bootPhase, gameState, dataLoaded, onboarded]);
+  // 送れなかった周のあとは、次に HOME へ戻ったときにもう1度送る(結果の画面の「トップ画面へ戻ったとき」の文のとおり)
+  useEffect(() => { if (runHighlights.rankingFailed) resendCheckedRef.current = false; }, [runHighlights.rankingFailed]);
 
   const loadRankings = useCallback(async (targetDiff=null, includeLevels=false, force=false, levelKind='bond') => {
     const normalizedTargetDiff = targetDiff == null ? null : rankingDifficultyKey(targetDiff);
@@ -15446,6 +15476,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const pendingHalved=counter.peek(pendingCard,excludeIdx!=null&&cardAssignments[excludeIdx]!=null?cardAssignments[excludeIdx]:null);
     return { perCard, final:{oryo,dmgMod,combo,dist}, forPending:{...boostsForCardDamage({oryo,dmgMod,combo},pendingCard,pendingHalved), dist:previewAttackStartDist(pendingCard,dist)} };
   };
+  // このターンのカードで敵をスタンさせたか。turnBuffs は描き直すまで変わらないので、同じターンの後のカードが読めるよう控えにも持つ
+  const stunnedThisTurnRef = useRef(false);
   // 固有技のオリジナル強化の「〇〇特攻」を見るための、いまの戦いの様子。予測と実際のダメージ(どちらも getDmg)が同じ値を使う
   const uniqueBoostCtxFor = (mon, slotIdx, attackStartDist=enemyDist) => {
     const sr=specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);
@@ -15455,7 +15487,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       enemyId:enemy?.id,
       enemyHpRatio:maxHp>0?Math.max(0,Number(enemy?.hp)||0)/maxHp:null,
       enemyCharging:['CHARGE','PIERCE_CHARGE'].includes(enemyIntent?.type),
-      enemyImmobile:!!getTurnBuff('stunEnemy',false)||(getWaveBuff('iceLockTurns')>0&&!getWaveBuff('iceLockPreparing',false)),
+      enemyImmobile:!!getTurnBuff('stunEnemy',false)||stunnedThisTurnRef.current||(getWaveBuff('iceLockTurns')>0&&!getWaveBuff('iceLockPreparing',false)),
       sameDistance:Number.isInteger(Number(slotIdx))&&Number(slotIdx)===Number(attackStartDist),
       isHero:isTacticsMode(runMode)?false:heroOf(mon),
       extreme:!!sr&&isExtremeDifficultyId(sr),
@@ -15486,7 +15518,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const aptForSlot=isTacticsMode(runMode)&&mon
       ? getMonsterAptPct(mon,specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty),wave)
       : distAptPct;
-    const distBonusMult=1.0+(distDmgBonus[slotIdx]||0)+(aptForSlot[slotIdx]||0);
+    const distBonusMult=distBonusMultOf(distDmgBonus[slotIdx],aptForSlot[slotIdx]);
     // 魂格特性と、固有技のオリジナル強化(威力・〇〇特攻)を合わせた倍率。予測(getAttackPredictedDmg)もこの getDmg を通る
     const soulAttack=attackBoostProfile(mon?.masuId?getMasuMon(mon.masuId):null,card,slotIdx,uniqueBoostCtxFor(mon,slotIdx,attackStartDist));
     // ★みゃるの薬の攻撃バフは、タクティクスでは「飲んだ子だけ」に乗る(設計 4.4)。
@@ -15522,6 +15554,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // processTurnの実行では渡さない(getPermaBuff('globalComboDmgPct')が既に確定値を持つため)。
   const getAttackPredictedDmg = useCallback((card, mon, baseDmg, additionalGlobalCombo=0, slotIdx=null, halved=false) => {
     if (baseDmg<=0) return 0;
+    // あつの挑発は、実処理が getDmg のあとにアシストカードの効果の倍率(極限では50%など)を掛ける。予測も同じだけ掛ける(半減ぶんは getDmg がもう掛けている)
+    if (card.subType==='stun_atsu') baseDmg=Math.floor(baseDmg*cardEffectMultiplier(card,halved)/(halved?0.5:1));
     // ヒット列は実処理(processTurn)と同じ buildAttackHits。予測では乱数会心を乗せず、確定会心(guaranteedCrit)だけを反映する。
     // あつの挑発(stun_atsu)は実処理と同じくメインに会心が乗らない(mainCanCrit:false)
     const soulAttack=attackBoostProfile(mon?.masuId?getMasuMon(mon.masuId):null,card,null);
@@ -15532,7 +15566,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       hitRepeat:tacticsExStyleAt(slotIdx)==='dual'?TACTICS_EX_DUAL_HIT_REPEAT:1, exCombos:withBlackNoteCombo(withFateCombo(tacticsExCombosAt(slotIdx,halved,card),getPermaBuff('fateStacks',null),slotIdx),blackNoteEffectAt(slotIdx,mon?.id).combo,[...kusabiCombosAt(slotIdx,mon?.id,card),kyubiAttackAt(slotIdx,mon?.id,card).combo,kyubiAttackAt(slotIdx,mon?.id,card).foxCombo,hoshiaiComboAt(slotIdx,false)]), critDmgMult:tacticsExMultiBuffNow(slotIdx).critDmg });
     // 贖罪の追撃も「追撃」なので、連撃強化の最終倍率を同じく適用する。
     return hits.reduce((sum,hit)=>sum+hit.dmg,0)+attackAtonementDmg(card, hits[0].dmg, soulAttack.comboFinalMultiplier);
-  }, [mainHero, turnBuffs, permaBuffs, enemyIntent, runMode, wave, turnCount]); // wave・turnCount は楔の上限(kusabiCapAt)が読む
+  }, [mainHero, turnBuffs, permaBuffs, enemyIntent, runMode, wave, turnCount, difficulty, extremeDifficulty]); // wave・turnCount は楔の上限(kusabiCapAt)が読む
 
   // ダメージ源に依存しない敵撃破処理。呼び出し側はstate更新後の古いenemy.hpではなく、
   // ダメージ前HPから算出した確定remainingHpと、今回加算済みのダメージを渡す。
@@ -16031,6 +16065,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // ★枠ごとに「何が起きたか」を控える。合計の数字だけでは、全体攻撃のときに
             //   誰がどれだけ減って、誰が受け止めたのかが分からない
             const slotFx={};
+            // 受けるダメージを、シールド → 根性 の順に受け止める(狙われた子も、分け合った相方も同じ)。返すのは実際に減らす量
+            const absorbHitAt=(at,fd)=>{
+              // ★ミルフィーシールド(ドリーミィのEX): 受けるダメージはシールドから先に減る
+              { const shieldHit=spendTacticsExShield(tacticsExStateRef.current,at,fd,tacticsExLiveRef.current.now);
+                if(shieldHit.absorbed>0){ commitTacticsExState(shieldHit.state); fd=shieldHit.rest;
+                  addPopup(`🛡️ シールド −${shieldHit.absorbed}`,'hero','text-sky-200 font-black text-base drop-shadow-md',undefined,at); } }
+              // ★ウンディーネの「生命の泉」で立ち上がった子の根性: ライフが0になる攻撃を、1回だけライフ1で踏ん張る
+              const konjoUnit=normalizeTacticsUnit(units[at]);
+              if(konjoUnit&&!konjoUnit.downed&&fd>=konjoUnit.hp&&tacticsExKonjoLeftOf(tacticsExStateRef.current,units,at,tacticsExLiveRef.current.now)>0){
+                fd=Math.max(0,konjoUnit.hp-1);
+                commitTacticsExState(spendTacticsExKonjo(tacticsExStateRef.current,units,at,tacticsExLiveRef.current.now));
+                addPopup('💪 根性！ 踏ん張った','hero','text-amber-300 font-black text-lg drop-shadow-md',undefined,at);
+                pushBattleLog(`💪 ${battleActorName(at)}は根性でライフ1で踏ん張った`,'ally');
+              }
+              return fd;
+            };
             targets.forEach(slotIdx=>{
               // ★エイキの「緋桜瞬歩」が効いていて、敵と同じ距離の枠にいるなら、抽選に関係なく完全に回避する
               // ★ハムの「クロスカウンター」: ハムの攻撃のタイミングで出ていたら(与ダメは攻撃時に倍にしてある)、敵の攻撃を回避してカウンターを1つ増やす
@@ -16095,18 +16145,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               if(slotGuard>0) fx.guard=true;
               if(hit.taken>0){
                 let fd=applyImmediateTakenReduction(hit.taken,slotIdx);
-                // ★ミルフィーシールド(ドリーミィのEX): 受けるダメージはシールドから先に減る
-                { const shieldHit=spendTacticsExShield(tacticsExStateRef.current,slotIdx,fd,tacticsExLiveRef.current.now);
-                  if(shieldHit.absorbed>0){ commitTacticsExState(shieldHit.state); fd=shieldHit.rest;
-                    addPopup(`🛡️ シールド −${shieldHit.absorbed}`,'hero','text-sky-200 font-black text-base drop-shadow-md',undefined,slotIdx); } }
-                // ★ウンディーネの「生命の泉」で立ち上がった子の根性: ライフが0になる攻撃を、1回だけライフ1で踏ん張る
-                const konjoUnit=normalizeTacticsUnit(units[slotIdx]);
-                if(konjoUnit&&!konjoUnit.downed&&fd>=konjoUnit.hp&&tacticsExKonjoLeftOf(tacticsExStateRef.current,units,slotIdx,tacticsExLiveRef.current.now)>0){
-                  fd=Math.max(0,konjoUnit.hp-1);
-                  commitTacticsExState(spendTacticsExKonjo(tacticsExStateRef.current,units,slotIdx,tacticsExLiveRef.current.now));
-                  addPopup('💪 根性！ 踏ん張った','hero','text-amber-300 font-black text-lg drop-shadow-md',undefined,slotIdx);
-                  pushBattleLog(`💪 ${battleActorName(slotIdx)}は根性でライフ1で踏ん張った`,'ally');
-                }
+                // ★天河の契り(オリヒメ・間合いの差3)は相方と半分ずつ、九尾幻灯(キュービ)は狐火1つを使って半分だけ受ける
+                { const share=tacticsShareHit(slotIdx,fd,targets);
+                  fd=share.mine;
+                  if(share.fire){ const k=String(slotIdx), after=kitsunebiOnHit(kyubiRef.current.kitsunebi[k]); writeKyubi('kitsunebi',k,after.next);
+                    addPopup(`🦊 狐火の盾！ 被ダメ−${Math.round((1-after.takenMult)*100)}%(残り${after.next.fires})`,'hero','text-blue-200 text-sm font-bold drop-shadow-md',undefined,slotIdx); }
+                  if(share.partner>0){ const pd=absorbHitAt(share.partnerSlot,share.partner); units=damageTacticsTargets(units,[share.partnerSlot],pd); dealt+=pd;
+                    const pfx=slotFx[share.partnerSlot]||(slotFx[share.partnerSlot]={}); pfx.dmg=(pfx.dmg||0)+pd;
+                    addPopup('🎐 分け合った','hero','text-sky-200 text-sm font-bold drop-shadow-md',undefined,share.partnerSlot);
+                    pushBattleLog(`🎐 ${battleActorName(share.partnerSlot)}がダメージを半分引き受けた`,'ally'); } }
+                fd=absorbHitAt(slotIdx,fd);
                 units=damageTacticsTargets(units,[slotIdx],fd); dealt+=fd;
                 fx.dmg=(fx.dmg||0)+fd;
                 // ★オボロゲソウの「おぼろ返し」: 受けたダメージの一部を、その子のライフ・ガッツへすぐ戻す(倒れた子には戻さない)
@@ -16500,6 +16548,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 距離枠をタップしたときに出す中身。★タップしただけでは発動しない(使うのは詳細の「EXスキルを使用」だけ)。
   // EXを持たない子・タクティクス以外・公開前の本番では null(画面は今までどおり何も開かない)
   const florielTargets=(units,slot)=>florielEligibleSlots(units,slot,tacticsExLocked);
+  const FLORIEL_NO_FLOWER_TEXT = '花が咲いていません（フロリエルがガードすると1輪咲きます）';
   const tacticsExInfo = (slotIdx) => {
     if(!tacticsExEnabled||!Number.isInteger(slotIdx)) return null;
     const mon=slots[slotIdx]; if(!mon) return null;
@@ -16514,7 +16563,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const flower=def.effect==='florielRondo';
     const count=getWaveBuff('florielFlowers',1);
     const allies=flower?florielTargets(tacticsUnits,slotIdx):[];
-    const availability=flower&&check.ok&&!allies.length?{ok:false,reason:'行動できる仲間が加わると使えます'}:check;
+    const availability=flower&&check.ok&&!allies.length?{ok:false,reason:'行動できる仲間が加わると使えます'}
+      :flower&&check.ok&&!(count>0)?{ok:false,reason:FLORIEL_NO_FLOWER_TEXT}:check;
     return {
       slot:slotIdx, monName:mon.masuName||mon.name, def:flower?{...def,desc:(count===3?'満開（3輪）':'花 '+count+'輪')+'　'+def.desc}:def, remaining, check:availability,
       active:isTacticsExEffectActive(state,slotIdx,mon.id,tacticsExNow),
@@ -16750,7 +16800,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const flowers=getWaveBuff('florielFlowers',1);
       const alive=florielTargets(tacticsUnitsRef.current,slotIdx);
       const allies=flowers===3?alive:alive.includes(choice)?[choice]:[];
-      const pile=flowers&&florielDraw(handPileRef.current,allies,[...selectedCards,...discardCards]);
+      if(!(flowers>0)){ addPopup(FLORIEL_NO_FLOWER_TEXT,'hero','text-white'); return false; }
+      const pile=florielDraw(handPileRef.current,allies,[...selectedCards,...discardCards]);
       if(!pile){ addPopup('固有技を入れるためにカードの選択を外してね','hero','text-white'); return false; }
       setHand(pile.hand); setDeck(pile.deck); setGraveyard(pile.graveyard);
       setWaveBuffs(p=>({...p,florielFlowers:0}));
@@ -16902,10 +16953,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ★タクティクスバトルの「眼力」は、スエゾーが攻撃したターンに引く(2026-09-20 ユーザー指示)。
     //   本人の能力なので勇者モンにしていなくても効く。1ターンに何枚使っても判定は1回
     //   (枚数で確率が上がらないように)。既存5モードは今までどおり敵のターンの頭に引く
+    stunnedThisTurnRef.current = false;
     if (isTacticsMode(runMode)
       && usedCardEntries.some(e=>isAttackCard(e.card)&&Number.isInteger(e.slotIdx)
         && tacticsUnitsRef.current[e.slotIdx]?.id==='Suezo')
       && Math.random()<TACTICS_INTIMIDATE_RATE) {
+      stunnedThisTurnRef.current = true; // 下の immediateStun の始まりの値になり、敵の番へ渡る
       setImmediateTurnBuff('stunEnemy',true);
       // 敵の番には「スタン！」としか出ないので、眼力が出たことをここで見せる(2026-10-06)
       showLuckBanner({ icon:'👁', title:'スエゾーの眼力', result:'発動！ 敵はこのターン動けない', tone:'enemy' });
@@ -16959,7 +17012,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     }
     // ★自分が動いたら、前に出ていたぶんはその場で消す(時間切れを待たない)
     clearTacticsSlotFx();
-    let lastType='none', guardTypeInTurn='none', totalDmg=0, totalHeal=0, totalHealRate=0, localOryoAdd=0, localDmgModAdd=0, localGlobalComboAdd=0, attackCount=0, hasCrit=false, immediateInvincible=false, immediateInvincibleBy=null, immediateStun=false, currentTurnGuardFlat=0, currentTurnGuardMult=0;
+    const atonedThisTurn=new Set(); // このターンに贖罪の軽減を予約した枠
+    let lastType='none', guardTypeInTurn='none', totalDmg=0, totalHeal=0, totalHealRate=0, localOryoAdd=0, localDmgModAdd=0, localGlobalComboAdd=0, attackCount=0, hasCrit=false, immediateInvincible=false, immediateInvincibleBy=null, immediateStun=stunnedThisTurnRef.current, currentTurnGuardFlat=0, currentTurnGuardMult=0;
     // 大樹の加護の「このターンぶん」。既存5モードは全体、タクティクスは使った子の枠だけ
     let immediateTakenMult=1; const immediateTakenMultBySlot={};
     let boostEvadeThisTurn=0; const boostEvadeBySlot={};
@@ -16990,16 +17044,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const pdTag=()=>{ if(pdTagForm) for(let k=pdTagFrom;k<attackHits.length;k++) if(attackHits[k]&&attackHits[k].pandoraForm==null) attackHits[k].pandoraForm=pdTagForm; pdTagFrom=attackHits.length; };
     // ★AIコピー(ソラシドのアシカ)の札のうち、攻撃とガード以外(回復・強化・アシカ)は、味方のカードと同じ流れの最後に通す(段2・2026-10-27 部長)。
     //   使う子は元の子の枠(srcSlot)。ガッツの支払い・2枚目の半減・🔥はここでは数えない(下の「AIコピーの1手」でコピー自身のぶんとして数える)
+    let classicCopyPaid=[]; // 5つの遊び: このターンにコピーが使う札と消費ガッツ(下の「AIコピーの1手」が同じ物で払う)
     const aiCopyEntries=(()=>{
       const c=aiCopyRef.current;
       // 5つの遊び: ガード以外(攻撃・固有技・回復・強化・アシカ)は味方のカードと同じ流れで効かせる。固有技の特別な効き目もそのまま乗る。
       //   ダメージは dmgScale(コピーのちから ÷ パーティのちから)で縮める。ガードは下の「AIコピー(5つの遊び)」でコピーの丈夫さで構える
       if(EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido&&!isTacticsMode(runMode)&&isAiCopyOut(c,turnCount)){
-        let left=Math.max(0,Number(c.guts)||0);
         // 0 は getDmg が「倍率なし(1倍)」と読むので、ごく小さい値にしておく
         const dmgScale=atk>0?Math.max(1e-6,Math.max(0,Number(c.atk)||0)/atk):1e-6;
-        return (c.picks||[]).filter(card=>{ const cost=Math.max(0,Number(card?.guts??card?.cost)||0); if(!card||cost>left) return false; left-=cost; return card.type!=='guard'&&card.type!=='weak_guard'; })
-          .map(card=>({card,slotIdx:c.srcSlot,aiCopy:true,dmgScale}));
+        classicCopyPaid=classicAiCopyPayable(c);
+        return classicCopyPaid.filter(({card})=>card.type!=='guard'&&card.type!=='weak_guard')
+          .map(({card})=>({card,slotIdx:c.srcSlot,aiCopy:true,dmgScale}));
       }
       if(!EVENT_REPLAY_RELEASE_FLAGS.assistantSorashido||!isTacticsMode(runMode)||!isAiCopyOut(c,turnCount)||!isTacticsAiCopyStanding(c)) return [];
       const cp=c.plannedTurn===turnCount?c:(planTacticsAiCopy(turnCount)||c);
@@ -17010,6 +17065,23 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         .map(card=>({card,slotIdx:cp.srcSlot,aiCopy:true}));
     })();
     let copyHitFrom=null; // AIコピーの札が積んだヒットの始まり(数字の吹き出しの名前に使う)
+    // 本人の攻撃が当たったときに起きること(クロミノート・影潜・焦がれ待つ天ノ河・トリックコンフューズ)。通常の攻撃もあつの挑発も、同じここを通る
+    const onOwnAttackLanded=(slotIdx,monId,card,dealt,name)=>{
+      // ★クロミノート(クロミー): 本人の攻撃が当たったら黒音符+1(固有技は+2)
+      if (dealt>0) gainSweetStack(slotIdx,monId,card,true);
+      // ★影潜(イルミネ・ドリーミィ): 本人の攻撃が当たったら敵に楔を1つ(上限6)。この攻撃の楔の連撃は、付ける前の数で出ている
+      if (dealt>0) gainKusabi(slotIdx,monId);
+      // ★焦がれ待つ天ノ河(オリヒメ・共モン): 効いているあいだに本人の攻撃が当たったら25%を振る(1ターン2回まで)。当たりなら敵の次の行動が意味不明
+      { const kg=isTacticsMode(runMode)&&dealt>0?orihimeRef.current.kogare[String(slotIdx)]:null;
+        if(kg&&kg.turns>0&&kg.rolls>0){ const r=rollKogare(kg.rolls); writeOrihime('kogare',String(slotIdx),{ ...kg, rolls:r.rollsLeft });
+          if(r.confused){ orihimeForceConfuseRef.current=true; showLuckBanner({ icon:'❓', title:`${name}の焦がれ待つ天ノ河`, result:'敵の次の行動が「意味不明」に！', tone:'enemy' }); } } }
+      // ★トリックコンフューズ(スプーキー): 効いているあいだに本人の攻撃が当たったら、敵を3ターン乱心にする(当て直すと3へ数え直す)
+      if (dealt>0 && isTacticsMode(runMode) && tacticsExLiveRef.current.enabled
+        && tacticsExConfusesOnHit(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now)) {
+        writeEnemyConfuse(ENEMY_CONFUSE_TURNS);
+        showLuckBanner({ icon:'🌀', title:`${name}のトリックコンフューズ`, result:`敵が乱心！ 次の${ENEMY_CONFUSE_TURNS}回の行動が、50%で意味不明になる`, tone:'enemy' });
+      }
+    };
     for (const entry of [...usedCardEntries,...aiCopyEntries]) {
       const card=entry.card;
       // AIコピー(5つの遊び)の札は、ダメージをコピーのちからへ縮める(それ以外は1倍)
@@ -17106,7 +17178,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             hitRepeat:tacticsExStyleAt(slotIdx)==='dual'?TACTICS_EX_DUAL_HIT_REPEAT:1, // 二刀流(ソード・コンバージョン)の連撃のくり返しも、予測・ふつうの攻撃と同じく入れる
             exCombos:withBlackNoteCombo(withFateCombo(tacticsExCombosAt(slotIdx,true),livePermaBuff('fateStacks',null),slotIdx),blackNoteEffectAt(slotIdx,stunMon?.id).combo,[...kusabiCombosAt(slotIdx,stunMon?.id,card),kyubiAttackAt(slotIdx,stunMon?.id,card).combo,kyubiAttackAt(slotIdx,stunMon?.id,card).foxCombo,hoshiaiComboAt(slotIdx,true)]), critDmgMult:tacticsExMultiBuffNow(slotIdx).critDmg });
           totalDmg+=d; attackCount++; attackHits.push({dmg:d, isCrit:false, slotIdx});
-          if(d>0) gainKusabi(slotIdx,stunMon?.id); // ★楔(影潜): あつの挑発も本人の攻撃なので数える
+          onOwnAttackLanded(slotIdx,stunMon?.id,card,d,actorName(slotIdx)); // あつの挑発も本人の攻撃なので、当たったときの処理は通常の攻撃と同じ
           fireTacticsExCross(slotIdx);
           for (const hit of stunHits.slice(1)) { if (hit.crit) hasCrit=true; totalDmg+=hit.dmg; attackHits.push({dmg:hit.dmg, isCrit:hit.crit, slotIdx, isSpecial:true, skillName:hit.skillName, isUnique:false, ...(hit.noAnim?{noAnim:true}:{})}); }
         }
@@ -17200,10 +17272,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card));
           guardTypeInTurn='guard';
           if(level>=1 && usedCards.length>=2) {
-            setNextTurnBuff('takenDamageMult',1-0.5*effMul);
+            multiplyNextTakenMult(1-0.5*effMul);
             addPopup('次ターン被ダメ50%減 予約!','hero','text-cyan-300 text-lg font-bold');
           } else if(level>=1 && usedCards.length===1) {
-            setNextTurnBuff('takenDamageMult',1-0.25*effMul);
+            multiplyNextTakenMult(1-0.25*effMul);
             addPopup('次ターン被ダメ25%減 予約!','hero','text-cyan-300 text-lg font-bold');
           }
           if(level>=2 && usedCards.length>=3) {
@@ -17305,7 +17377,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           hitRepeat:tacticsExStyleAt(slotIdx)==='dual'?TACTICS_EX_DUAL_HIT_REPEAT:1, exCombos:withBlackNoteCombo(withFateCombo(tacticsExCombosAt(slotIdx,halved,card),livePermaBuff('fateStacks',null),slotIdx),blackNoteEffectAt(slotIdx,activeMon?.id).combo,[...kusabiCombosAt(slotIdx,activeMon?.id,card),kyubiAttackAt(slotIdx,activeMon?.id,card).combo,kyubiAttackAt(slotIdx,activeMon?.id,card).foxCombo,hoshiaiComboAt(slotIdx,true)]), critDmgMult:tacticsExMultiBuffNow(slotIdx).critDmg });
         const isCrit=hits[0].crit; const finalD=hits[0].dmg; if(isCrit) hasCrit=true; totalDmg+=finalD;
         if(rondo?.flowers===3 && !entry.aiCopy && card.type==='unique') flowerHits.push({slot:slotIdx,dmg:finalD});
-        if(aquaStackFromCard(slotIdx,card)==='finale'){ immediateStun=true; setImmediateTurnBuff('stunEnemy',true); } // ★アクアフィールドの水牢・氷結(ウンディーネ種の攻撃カード)
+        if(aquaStackFromCard(slotIdx,card)==='finale'){ immediateStun=true; stunnedThisTurnRef.current=true; setImmediateTurnBuff('stunEnemy',true); } // ★アクアフィールドの水牢・氷結(ウンディーネ種の攻撃カード)
         // ★ハムのカウンター(狙われたハムが攻撃したら、攻撃のタイミングで名前を出す)。クロスは文字と揺れ、フル・リベンジはカットインを待つ(タップで飛ばせる)
         { const crossFx=fireTacticsExCross(slotIdx); if(crossFx) await playHamCounterFx(crossFx,slotIdx,activeMon); }
         const rangeMoveTarget=card.type==='range_atk' && card.rangeIdx!=null ? card.rangeIdx : null;
@@ -17326,27 +17398,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if (refund>0) { gainGutsAt(slotIdx,refund); addPopup(`🎩 ガッツ +${refund}`,'guts','text-violet-200 text-base font-bold drop-shadow-md'); }
           }
         }
-        // ★クロミノート(クロミー): 本人の攻撃が当たったら黒音符+1(固有技は+2)
-        if (finalD>0) gainSweetStack(slotIdx,activeMon?.id,card,true);
-        // ★影潜(イルミネ・ドリーミィ): 本人の攻撃が当たったら敵に楔を1つ(上限6)。この攻撃の楔の連撃は、付ける前の数で出ている
-        if (finalD>0) gainKusabi(slotIdx,activeMon?.id);
-        // ★焦がれ待つ天ノ河(オリヒメ・共モン): 効いているあいだに本人の攻撃が当たったら25%を振る(1ターン2回まで)。当たりなら敵の次の行動が意味不明
-        { const kg=isTacticsMode(runMode)&&finalD>0?orihimeRef.current.kogare[String(slotIdx)]:null;
-          if(kg&&kg.turns>0&&kg.rolls>0){ const r=rollKogare(kg.rolls); writeOrihime('kogare',String(slotIdx),{ ...kg, rolls:r.rollsLeft });
-            if(r.confused){ orihimeForceConfuseRef.current=true; showLuckBanner({ icon:'❓', title:`${actorName(slotIdx)}の焦がれ待つ天ノ河`, result:'敵の次の行動が「意味不明」に！', tone:'enemy' }); } } }
-        // ★トリックコンフューズ(スプーキー): 効いているあいだに本人の攻撃が当たったら、敵を3ターン乱心にする(当て直すと3へ数え直す)
-        if (finalD>0 && isTacticsMode(runMode) && tacticsExLiveRef.current.enabled
-          && tacticsExConfusesOnHit(tacticsExStateRef.current,tacticsUnitsRef.current,slotIdx,tacticsExLiveRef.current.now)) {
-          writeEnemyConfuse(ENEMY_CONFUSE_TURNS);
-          showLuckBanner({ icon:'🌀', title:`${actorName(slotIdx)}のトリックコンフューズ`, result:`敵が乱心！ 次の${ENEMY_CONFUSE_TURNS}回の行動が、50%で意味不明になる`, tone:'enemy' });
-        }
+        onOwnAttackLanded(slotIdx,activeMon?.id,card,finalD,actorName(slotIdx));
         if (card.type==='unique') {
           // 固有技の効果は技の出自(card.monId)で判定する(activeMon.idではない)。理由は上のコメントと同じ
           // ドリームペイン(ドリーミィ): 次のターンから3ターン、敵の被ダメージ+40%(楔1つごとに+40%)。数は使ったときの楔(増える前)で決める
           if(card.monId===DREAM_PAIN_MONSTER_ID){const dp=writeDreamPain({...startDreamPain(kusabiBeforeAttack),turns:DREAM_PAIN_TURNS+cardBoost.durationTurns,bonus:dreamPainTakenOf(kusabiBeforeAttack)*effMul}); addPopup(`💤 ドリームペイン 被ダメ+${Math.round(dp.bonus*100)}%`,'enemy','text-fuchsia-300 text-lg font-bold');}
           // 霊魂(キュービ・オリヒメ): 次のターンから3ターン、消費ガッツ×0.7・味方全員の回避率+10%。使い直したらかけ直し(重ならない)
           if(hasReikon(card.monId)){writeReikonKey(trickStartKeyOf(slotIdx),{...startReikon(),turns:REIKON_TURNS+cardBoost.durationTurns}); addPopup(`👻 霊魂 次のターンから${REIKON_TURNS+cardBoost.durationTurns}ターン 消費ガッツ−${Math.round((1-REIKON_GUTS_MULT)*100)}%・回避+${REIKON_EVASION_UP}%`,'hero','text-violet-200 text-base font-bold drop-shadow-md',undefined,slotIdx);}
-          if(card.monId==='Ham'){immediateStun=true; setImmediateTurnBuff('stunEnemy',true); addPopup('スタン!','enemy','text-yellow-400 text-lg font-bold');}
+          if(card.monId==='Ham'){immediateStun=true; stunnedThisTurnRef.current=true; setImmediateTurnBuff('stunEnemy',true); addPopup('スタン!','enemy','text-yellow-400 text-lg font-bold');}
           else if(card.monId==='Suezo'){const gRec=gainGutsByRate(slotIdx,0.5*healMul); if(gRec>0) addPopup(`⚡ ガッツ +${gRec}`,'guts','text-amber-400 text-xl font-black drop-shadow-md');}
           // ★タクティクスは「使った子だけ」に効く(2026-09-22 ユーザー選択)。ステータスが
           //   1体ずつなので、味方全員がタダになる・全員が会心確定になるのは効きすぎる。
@@ -17366,8 +17425,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(card.monId!=='Floriel') addPermaBuff('chuuniUniqueStack',1);
             // 贖罪: 次ターン消費ガッツ15%増・被ダメージ50%減(1回)
             // ★贖罪は「利点と欠点の組」。タクティクスでは両方とも使った子だけに効く
-            if(isTacticsMode(runMode)){ setTacticsNextSlotBuff(slotIdx,'takenDamageMult',0.5); setTacticsNextSlotBuff(slotIdx,'gutsCostMult',1.15); }
-            else { setNextTurnBuff('takenDamageMult',0.5); setNextTurnBuff('gutsCostMult',1.15); }
+            //   軽減は、ほかの軽減(メロソ・大樹の加護)とは掛け合わせる。贖罪どうしは1ターンに1回ぶんだけ(2体が使っても50%のまま)
+            const atoneKey=isTacticsMode(runMode)?slotIdx:'party', atoneFirst=!atonedThisTurn.has(atoneKey); atonedThisTurn.add(atoneKey);
+            if(isTacticsMode(runMode)){ if(atoneFirst) writeNextTurnBuffs(p=>({...p, bySlot:withTacticsSlotBuff(p.bySlot,slotIdx,'takenDamageMult',tacticsSlotRate(p.bySlot,slotIdx,'takenDamageMult',1.0)*0.5)})); setTacticsNextSlotBuff(slotIdx,'gutsCostMult',1.15); }
+            else { if(atoneFirst) multiplyNextTakenMult(0.5); setNextTurnBuff('gutsCostMult',1.15); }
             addPopup('次ターン被ダメ50%減!','hero','text-pink-400 text-lg font-bold');
           }
           else if(isLifeTreeGuardCard(card)){
@@ -17396,7 +17457,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               writeNextTurnBuffs(p=>({...p, bySlot:withTacticsSlotBuff(p.bySlot,slotIdx,'takenDamageMult',tacticsSlotRate(p.bySlot,slotIdx,'takenDamageMult',1.0)*guardMult)}));
             } else {
               immediateTakenMult*=guardMult;
-              writeNextTurnBuffs(p=>{ const cur=Number(p.takenDamageMult); return {...p, takenDamageMult:(Number.isFinite(cur)&&cur>0?cur:1)*guardMult}; });
+              multiplyNextTakenMult(guardMult);
             }
             addPopup(`${lifeTreeGuardNameOf(card.monId)}！ 2ターン被ダメ${Math.round(guardFx.taken*effMul*100)}%減`,'hero','text-emerald-300 text-lg font-bold');
             if(gRec>0) addPopup(`⚡ ガッツ +${gRec}`,'guts','text-amber-400 text-base font-bold drop-shadow-md');
@@ -17474,9 +17535,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     //   (コピーはライフを持たないので、ガードはコピーの丈夫さでパーティを守る)
     if(!isTacticsMode(runMode)&&aiCopyRef.current&&isAiCopyOut(aiCopyRef.current,turnCount)){
       let copy=aiCopyRef.current;
-      for(const pick of (Array.isArray(copy.picks)?copy.picks:[])){
-        const cost=Math.max(0,Number(pick?.guts??pick?.cost)||0);
-        if(!pick||cost>copy.guts) break;
+      for(const {card:pick,cost} of classicCopyPaid){
         copy=classicAiCopySpendGuts(copy,cost);
         if(pick.type!=='guard'&&pick.type!=='weak_guard') continue; // ログは上の流れで出している
         const g=GUARD_EVOLUTION[guardLevel]||GUARD_EVOLUTION[0];
@@ -17737,7 +17796,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // ★枠ごとの消費0も、そのターンのカードを使ったら落とす(タクティクス)。
     //   更新関数は「同じ入力なら同じ結果」でなければならないので、純関数を通す
     if(isTacticsMode(runMode)) setTurnBuffs(p=>(p.bySlot?{...p,bySlot:clearTacticsSlotFlag(p.bySlot,'zeroGuts')}:p));
-    writePermaBuffs(p=>p.kikiCardBonusTurns>0?({...p,kikiCardBonusTurns:Math.max(0,p.kikiCardBonusTurns-1)}):p);
+    // 悠久の刻で時間を止めたターンは、味方のバフの残りを減らさない(ききの応援・きゅうこの譜面も同じ)
+    const timeStoppedTurn=isTacticsMode(runMode)&&tacticsExEnabled&&tacticsExTimeStopSlot(tacticsExStateRef.current,tacticsUnitsRef.current,tacticsExLiveRef.current.now)!=null;
+    if(!timeStoppedTurn) writePermaBuffs(p=>p.kikiCardBonusTurns>0?({...p,kikiCardBonusTurns:Math.max(0,p.kikiCardBonusTurns-1)}):p);
     setHand(nextHand); setDeck(nextDeck); setGraveyard(nextGraveyard); setSelectedCards([]); setDiscardCards([]); setLastActionSlot(null); setCardAssignments({}); setPendingCard(null); setFocusedCard(null);
 
     const attackDistDamage=[0,0,0,0];
@@ -17756,9 +17817,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const executedIntent=enemyIntent;
     // distLocked: このターン距離撃を撃ったか。敵の移動は距離撃で上書きされるため、行動しなかった扱いにする
     await handleEnemyTurn(finalActionType,{invincible:immediateInvincible,invincibleBy:immediateInvincibleBy,stun:immediateStun,guardFlat:currentTurnGuardFlat,guardMult:currentTurnGuardMult,guardBySlot,distLocked:forcedMoveTarget!=null,forcedMoveTarget,iceLockRefreshed:activatedIceLockThisTurn,takenMult:immediateTakenMult,takenMultBySlot:immediateTakenMultBySlot,boostEvade:boostEvadeThisTurn,boostEvadeBySlot},executedIntent,hpBeforeEnemyAttack,enemyHpAfterOurAttacks);
+    stunnedThisTurnRef.current=false; // このターンのスタンは敵の番で終わり。次のターンの予定に残さない
     // きゅうこの譜面: 引き受けは使ったターンだけ。ダメージダウンは敵の番を1回過ぎるごとに1ターン減る(使ったターンも1と数える)
     kyukoRedirectRef.current=null;
-    writePermaBuffs(p=>p.kyukoCutTurns>0?({...p,kyukoCutTurns:Math.max(0,p.kyukoCutTurns-1)}):p);
+    if(!timeStoppedTurn) writePermaBuffs(p=>p.kyukoCutTurns>0?({...p,kyukoCutTurns:Math.max(0,p.kyukoCutTurns-1)}):p);
     // 通常の距離変更を先に処理した後、最後の距離撃の指定距離を再適用して最終距離を確定する。
     if (forcedMoveTarget!=null) {
       setEnemyDist(forcedMoveTarget);
@@ -18492,7 +18554,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   // 通常攻撃・距離攻撃カードのレベルをlvlへ直接適用する共通処理。手札・山札・捨て札に
   // 既に配られている対象カードも、名前や威力等をその場で差し替える
+  // いま手札へ当ててある段。1ターンに何度も距離が変わるとき、描き直しの前でも最後に当てた段と比べられるよう控えに持つ
+  const appliedAtkTierRef = useRef(atkLevel);
+  appliedAtkTierRef.current = atkLevel;
   const applyAtkTierChoice = (lvl) => {
+    appliedAtkTierRef.current = lvl;
     setAtkLevel(lvl);
     const atkNames=HERO_ATK_NAMES[mainHero?.id]||HERO_ATK_NAMES['Mocchi'];
     const patchCard=(c)=>{
@@ -18507,7 +18573,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // プレイヤーが個別に選んだ下位レベルよりも、その時点で解放されている最上位へ揃え直す)
   const syncAtkTierForDist = (dist) => {
     const nAtkL = computeAtkTier(slots, dist);
-    if (nAtkL === atkLevel) return;
+    if (nAtkL === appliedAtkTierRef.current) return;
     applyAtkTierChoice(nAtkL);
   };
 
@@ -18618,6 +18684,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // バトルの記録もWAVEの区切りを入れる。ランの1WAVE目では前のランのぶんを消す
     if (w === 1) { battleLogStore.clear(); battleLogSeqRef.current = 0; }
     pushBattleLog(isRaidJackMode(runMode)?`── ${battleModeInfo(runMode).short}：${newEnemy.name} ──`:`── WAVE ${w}：${newEnemy.name} ──`, 'turn');
+    // 敵を倒したターンの逢瀬(オリヒメ)をここで数え、動きの記録を空にする。霊魂(キュービ・オリヒメ)は一時的な効果なのでWAVEの始めに消す
+    settleOrihimeOuse(); resetReikon(); stunnedThisTurnRef.current=false;
     setTurnCount(1); setSelectedCards([]); setDiscardCards([]); setLastActionSlot(null); setCardAssignments({}); setPendingCard(null); setCurrentWaveDamage(0); setWaveDistDamage([0,0,0,0]); resetKusabi(); resetDreamPain(); clearKyubiKageroWait(); setWaveBuffs({}); resetFateWheel(); resetEnemyConfuse(); // WAVE毎リセットのバフ・デバフ(waveEnemyAtkDebuff/chuuniDmgCutUses/enemyTakenDmgBonus等)を全てクリア
     // きゅうこの譜面の被ダメ減・引き受けは WAVE をまたいで持ち越さない(2026-11-01 社長の決め。使ったターンに敵を倒すと、
     //   敵の番の前で処理が終わって残りターンが減らず、次の WAVE へそのまま残っていた)
@@ -18628,7 +18696,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   //   ターン数が変わったのを見て1回だけ抽選する(時間停止でターン数が進まなかったときは抽選しない)。
   //   WAVEが変わったら積んだ数を0から。持ち主: 既存5モードは勇者モン(パーティに1つ)、タクティクスは立っている持ち主それぞれ
   useEffect(() => {
-    if (gameState !== 'BATTLE') return;
+    if (runStage !== 'BATTLE') return; // 画面ではなく戦いの段階で見る(裏で周回しているあいだも抽選する)
     const cur = trickStartRef.current;
     if (cur.wave !== wave) { cur.wave = wave; cur.turn = null; cur.bySlot = {}; setTrickStartView({}); }
     if (cur.turn === turnCount || !trickStartRollTurn(turnCount)) return;
@@ -18649,7 +18717,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     });
     cur.bySlot = next;
     setTrickStartView(next);
-  }, [gameState, wave, turnCount, runMode, mainHero?.id]);
+  }, [runStage, wave, turnCount, runMode, mainHero?.id]);
 
   // defValは呼び出し元が直前に算出したばかりの丈夫さ(setDefで更新中の値)を明示的に渡すための引数。
   // handleTraining等のsetTimeout内からdef(state)を直接読むと、同じ関数呼び出し内で行ったsetDefの
@@ -18701,7 +18769,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const selectedInitialDistance = w===1 && !forcedEnemyKey ? initialBattleDistanceRef.current : null;
     const dist = spawnEnemy(w, forcedEnemyKey, selectedInitialDistance);
     if (dist === null) return;
-    const nAtkL = computeAtkTier(currentSlots, dist, aptPctOverride);
+    // WAVEで段が上がる難易度(GODの神威〜)は、段が変わると適性の補正の率も変わる。加わった時の率のままにせず、いまのWAVEで全員ぶんを数え直す
+    const stagedRule = isTacticsMode(runMode) ? null : specialRuleDifficultyForRun(runMode,difficulty,extremeRunRef.current,extremeDifficulty);
+    const stagedApt = extremeWaveStage(stagedRule) ? partyAptPctAt(currentSlots, stagedRule, w) : null;
+    if (stagedApt) setDistAptPct(stagedApt);
+    const nAtkL = computeAtkTier(currentSlots, dist, stagedApt || aptPctOverride);
     const nGrdL = computeGuardLevel(guardLevelDef(defVal));
     const nGB = nGrdL;
     setAtkLevel(nAtkL); setGuardLevel(nGrdL); setGuardBonusCount(nGB);
@@ -19821,7 +19893,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const alreadyOwned=ownedTeachings.find(t=>t.id===teaching.id);
     let nextTeachings=[...ownedTeachings]; let isUpgrade=false;
     if (alreadyOwned) {
-      nextTeachings=nextTeachings.map(t=>{if(t.id===teaching.id){const nextEvo=Math.min(2,t.evoLevel+1); return {...t,evoLevel:nextEvo,baseValue:t.baseValue+t.step};} return t;}); isUpgrade=true;
+      nextTeachings=nextTeachings.map(t=>{if(t.id===teaching.id){const nextEvo=Math.min(2,t.evoLevel+1); return {...t,evoLevel:nextEvo,baseValue:nextEvo>t.evoLevel?t.baseValue+t.step:t.baseValue};} return t;}); isUpgrade=true;
     } else { nextTeachings.push({...teaching,uid:Math.random()}); }
     if (isUpgrade) addPopup("強化完了！",'hero','text-white bg-indigo-600 px-2 text-[10px]');
     // このWAVE1開始が今回の挑戦のスタート地点。
@@ -19950,8 +20022,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         let pool=[];
         if(upgradeableCards.length>0) pool.push(...upgradeableCards.sort(()=>Math.random()-0.5).slice(0,2));
         const needed=4-pool.length; if(needed>0&&notOwnedCards.length>0) pool.push(...notOwnedCards.sort(()=>Math.random()-0.5).slice(0,needed));
-        while(pool.length<4&&activeCards.length>=4){const random=activeCards[Math.floor(Math.random()*activeCards.length)]; if(!pool.find(p=>p.id===random.id)) pool.push(random);}
-        setTeachingPool(pool); advanceRunStage('PICK_TEACHING');
+        // 足りないぶんは、まだ候補に出ていない「強化できるカード」で埋める。もう上がらないカード(MAX)は出さない(足りなければ3枚以下)
+        pool.push(...upgradeableCards.filter(tc=>!pool.some(p=>p.id===tc.id)).slice(0,Math.max(0,4-pool.length)));
+        if(pool.length>0){ setTeachingPool(pool); advanceRunStage('PICK_TEACHING'); }
+        else initBattle(wave+1,slots,ownedUniques,ownedTeachings,nDef); // 全部MAXなら、選ぶ物が無いので次のWAVEへ
       } else { initBattle(wave+1,slots,ownedUniques,ownedTeachings,nDef); }
     });
   };
@@ -19992,6 +20066,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   const proceedAfterUniqueUpgrade = () => {
     const availableTeachings=getActiveTeachingCards().filter(tc=>{const owned=ownedTeachings.find(ot=>ot.id===tc.id); return!owned||owned.evoLevel<2;});
+    if(availableTeachings.length===0){ initBattle(wave+1,slots,ownedUniques,ownedTeachings,def); return; } // 全部MAXなら、選ぶ物が無いので次のWAVEへ
     setTeachingPool(availableTeachings.sort(()=>Math.random()-0.5).slice(0,4));
     advanceRunStage('PICK_TEACHING');
   };
@@ -26108,6 +26183,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='BATTLE'&&(
           <BattleScreen
             battleOverlayOpen={!!(showHeroInfo||showBattleLog||showEnemyInfo||showDeckInfo||waveScanPreview)}
+            tacticsShareHit={tacticsShareHit} kyukoTakenMultAt={kyukoTakenMultAt}
             applyTurnDamageReduction={applyTurnDamageReduction} attackAnim={attackAnim} autoBattle={autoBattle}
             autoBattleRef={autoBattleRef} autoRepeat={autoRepeat} battleIntimidate={battleIntimidate}
             battleScenarioRef={battleScenarioRef} battleScreenActive={gameState==='BATTLE'} battleScreenStyle={battleScreenStyle} battleFxSettings={battleFxEffective} onBattleFxAutoStep={setBattleFxAutoLoad}

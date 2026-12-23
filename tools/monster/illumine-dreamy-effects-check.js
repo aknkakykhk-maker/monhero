@@ -80,7 +80,8 @@ check('黒音符の連撃の入口(withBlackNoteCombo)で楔の連撃も足す',
 
 // ---------- ③ 本体の分岐 ----------
 check('本人の攻撃が当たったら楔を付ける(通常の攻撃・あつの挑発)',
-  /if \(finalD>0\) gainKusabi\(slotIdx,activeMon\?\.id\);/.test(app) && /if\(d>0\) gainKusabi\(slotIdx,stunMon\?\.id\);/.test(app));
+  /if \(dealt>0\) gainKusabi\(slotIdx,monId\);/.test(app)
+  && /onOwnAttackLanded\(slotIdx,stunMon\?\.id,card,d,/.test(app) && /onOwnAttackLanded\(slotIdx,activeMon\?\.id,card,finalD,/.test(app));
 check('攻撃のヒット列(予測・あつの挑発・通常の攻撃)の3か所すべてに楔の連撃を足す',
   (app.match(/kusabiCombosAt\(slotIdx,(mon|stunMon|activeMon)\?\.id,card\)/g) || []).length === 3);
 check('受ける子が持ち主なら回避率を上げる', /existingEvasion:\(defenseHeroId==='Tiger'\?50:0\)\+kusabiEvasion/.test(app));
@@ -103,7 +104,8 @@ check('2つとも効果を実装済みの一覧に入っている', /'kusabiDoub
 check('ジエンドのあいだは楔が1回で2つ・上限12', /const cap = kusabiCapAt\(slotIdx\), before = kusabiAt\(slotIdx\), after = kusabiCountOf\(before \+ \(cap > KUSABI_MAX \? 2 : 1\), cap\);/.test(app));
 check('ジエンドを使うとヘイトを下げる', /def\.hateDown>0\)\{ const h=\[\.\.\.tacticsHateRef\.current\]; h\[slotIdx\]=Math\.max\(0,/.test(app));
 check('ミルフィーシールドは使った瞬間の楔とシールドを控える', /const millefeuilleSnapshot=def\.millefeuille\?\{ kusabi:/.test(app) && /\.\.\.\(def\.millefeuille\?millefeuilleSnapshot:\{\}\)/.test(app));
-check('受けるダメージはシールドから先に減る', /const shieldHit=spendTacticsExShield\(tacticsExStateRef\.current,slotIdx,fd,/.test(app));
+check('受けるダメージはシールドから先に減る', /const absorbHitAt=\(at,fd\)=>\{\s*\/\/[^\n]*\n\s*\{ const shieldHit=spendTacticsExShield\(tacticsExStateRef\.current,at,fd,/.test(app)
+  && app.includes('fd=absorbHitAt(slotIdx,fd);'));
 check('ミルフィーシールドのちから・丈夫さは味方全員の上げ幅に入る', /e\.effect !== 'millefeuille'\) \|\| !isTacticsExEffectActive/.test(tactics2));
 check('ライフ・ガッツの上限は別の項目(exShieldRate)で足し、上げ下げを戦闘中に見直す', /const shield = withShield \? Number\(unit && unit\.exShieldRate\)/.test(tactics2)
   && /const shield = syncTacticsExShieldMaxRates\(result\.units,/.test(app));

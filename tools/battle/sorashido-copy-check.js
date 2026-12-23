@@ -140,10 +140,16 @@ check('Lv3 はガッツの上限120以上で、2枚ぶん足りるときだけ2�
   && pick({ guts: 60, maxGuts: 119, rng: seq([0]), level: 2 }).length === 1
   && JSON.stringify(pick({ guts: 35, maxGuts: 200, rng: seq([0]), level: 2 })) === '["best"]'
   && pick({ guts: 999, maxGuts: 999, rng: seq([0]), level: 2 }).length === 2);
+// 固有技がいちばん良いカードなら、手札のどこにあっても同じ見込みで選ぶ
+check('自分の固有技は、手札のどの場所にあっても選べる', [0, 1, 2, 3, 4].every((at) => {
+  const h = [1, 2, 3, 4].map((n) => ({ id: `a${n}`, type: 'atk', p: n, guts: 10 })); h.splice(at, 0, { id: 'u', type: 'unique', ownerSlotIdx: 0, p: 99, guts: 10 });
+  return s.aiCopyPickCards(h, { score, guts: 100, maxGuts: 100, rng: seq([0]), level: 0 })[0].id === 'u';
+}));
 let bestCount = 0;
 for (let i = 0; i < 1000; i++) { const v = (i + 0.5) / 1000; if (pick({ rng: seq([v, v]), level: 1 })[0] === 'best') bestCount++; }
 check('Lv2 は いちばん点の高いカードを 65% の見込みで選ぶ', bestCount === 650, `${bestCount}/1000`);
 check('5人目の枠は 4・引く枚数の既定は 3(呼ぶ側はプレイヤーの手札の枚数を渡す)', s.SORASHIDO_COPY_SLOT === 4 && s.SORASHIDO_COPY_HAND_DRAW === 3);
+check('説明文に、タクティクスとレイド以外での毎ターンのガッツ回復が出る', [0, 1, 2].every((lv) => /タクティクスとレイド以外では、コピーのガッツが毎ターン上限の30%以上回復/.test(s.sorashidoCopyDesc(lv))));
 check('説明文に Lv ごとの続くターンと強さが出る', /2ターン/.test(s.sorashidoCopyDesc(0)) && /4ターン/.test(s.sorashidoCopyDesc(2)) && /ちから90%/.test(s.sorashidoCopyDesc(2)) && /2枚まで/.test(s.sorashidoCopyDesc(2)) && !/2枚まで/.test(s.sorashidoCopyDesc(1)) && /自分の山札\(距離撃とほかのモンスターの固有技を抜いたもの\)から引く/.test(s.sorashidoCopyDesc(0)));
 
 console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');

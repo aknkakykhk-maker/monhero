@@ -12,6 +12,9 @@ const SORASHIDO_CARD_ID = 'sorashido';
 const SORASHIDO_COPY_SLOT = 4;
 // コピーが毎ターン引く枚数の既定(呼ぶ側はプレイヤーの手札と同じ枚数を渡す)
 const SORASHIDO_COPY_HAND_DRAW = 3;
+// 5つの遊び(タクティクス・レイド以外)で、コピーのガッツが毎ターン少なくともこれだけ戻る(上限に対する割合・2026-12-22 社長の決め)。
+// パーティの自動回復のほうが多ければ、そちらで戻る
+const SORASHIDO_COPY_CLASSIC_REGEN_MIN = 0.3;
 
 const aiCopySafeNum = (value, fallback = 0) => { const n = Number(value); return Number.isFinite(n) ? n : fallback; };
 
@@ -117,7 +120,7 @@ const aiCopyPickCards = (hand, { score, costOf, guts, maxGuts, rng, level }) => 
   const rules = aiCopyRules(level);
   const cost = (c) => Math.max(0, aiCopySafeNum(typeof costOf === 'function' ? costOf(c) : (c && (c.guts ?? c.cost)), 0));
   let left = Math.max(0, aiCopySafeNum(guts));
-  const pool = (Array.isArray(hand) ? hand : []).filter(aiCopyCanPick);
+  const pool = (Array.isArray(hand) ? hand : []).filter((c) => aiCopyCanPick(c)); // 関数をそのまま渡すと、手札の並びの番号が持ち主(src)として入り、2枚目より後ろの固有技を外してしまう
   const first = aiCopyPickOne(pool.filter((c) => cost(c) <= left), score, rng, rules.pick);
   if (!first) return [];
   const out = [first];
@@ -132,5 +135,5 @@ const aiCopyPickCards = (hand, { score, costOf, guts, maxGuts, rng, level }) => 
 // ---- 説明文(ブリーダーの教え・マーケット・カードの詳しい画面) ----
 const sorashidoCopyDesc = (level) => {
   const t = aiCopyRules(level), p = (v) => Math.round(v * 100);
-  return `使ったモンスターのAIコピーが、次のターンから5人目の味方として ${t.turns}ターン戦う（ちから${p(t.rates.atk)}%・丈夫さ${p(t.rates.def)}%・ガッツ${p(t.rates.guts)}%。タクティクスはライフ${p(t.rates.hp)}%も）。いちばん良いカードを選ぶ見込み ${p(t.pick)}%・コピーは自分の山札(距離撃とほかのモンスターの固有技を抜いたもの)から引く${t.maxCards >= 2 ? `・ガッツの上限${t.gutsFor2}以上なら1ターンに2枚まで` : ''}`;
+  return `使ったモンスターのAIコピーが、次のターンから5人目の味方として ${t.turns}ターン戦う（ちから${p(t.rates.atk)}%・丈夫さ${p(t.rates.def)}%・ガッツ${p(t.rates.guts)}%。タクティクスはライフ${p(t.rates.hp)}%も）。いちばん良いカードを選ぶ見込み ${p(t.pick)}%・コピーは自分の山札(距離撃とほかのモンスターの固有技を抜いたもの)から引く${t.maxCards >= 2 ? `・ガッツの上限${t.gutsFor2}以上なら1ターンに2枚まで` : ''}・タクティクスとレイド以外では、コピーのガッツが毎ターン上限の${p(SORASHIDO_COPY_CLASSIC_REGEN_MIN)}%以上回復`;
 };

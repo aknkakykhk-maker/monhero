@@ -54,9 +54,9 @@ assert(game.includes(`const liveEffectiveMaxGuts = () => resolveEffectiveMaxStat
     `setPermaBuffs を直接呼んでいる箇所が${rawPermaCalls}件ある(writePermaBuffs の中だけにすること)`);
 }
 assert(game.includes(`currentTurnGuardFlat+=GUARD_EVOLUTION[guardLevel].flat*effMul`));
-assert(game.includes(`level>=1 && usedCards.length>=2`) && game.includes(`setNextTurnBuff('takenDamageMult',1-0.5*effMul)`));
+assert(game.includes(`level>=1 && usedCards.length>=2`) && game.includes(`multiplyNextTakenMult(1-0.5*effMul)`));
 // Lv2以降、メロソ1枚だけ(合計1枚)使った場合にも次ターン被ダメ25%減を予約する
-assert(game.includes(`level>=1 && usedCards.length===1`) && game.includes(`setNextTurnBuff('takenDamageMult',1-0.25*effMul)`),
+assert(game.includes(`level>=1 && usedCards.length===1`) && game.includes(`multiplyNextTakenMult(1-0.25*effMul)`),
   'メロソ1枚使用時の被ダメ25%減予約が無い');
 assert(game.includes(`level>=2 && usedCards.length>=3`) && game.includes(`setNextTurnBuff('melosoFullRecoveryMult',effMul)`));
 // カードをタップしたときの説明文(getDynamicDesc)も、1枚使用時の恩恵に追随していること
@@ -134,7 +134,7 @@ assert(game.includes(`? Math.max(1,Math.floor(damage*getTurnBuff('takenDamageMul
   '次ターン被ダメージ軽減の適用が変わっている。モデル側も新しい式へ直すこと');
 // 予測表示は1発ずつ数えるため、ガードを引いた値(hit.taken)を resolveTacticsGuardedHit で出してから軽減を掛ける形になった(順番は同じ)
 assert(game.includes(`applyTurnDamageReduction(Math.max(0,rawDmg-guardValueOf(previewGuardFlat,previewGuardMult)))`)
-  || (game.includes('const hit = resolveTacticsGuardedHit(raw, hits, guard, guardHits);') && game.includes('const taken = applyTurnDamageReduction(hit.taken, slotIdx);')));
+  || (game.includes('const hit = resolveTacticsGuardedHit(raw, hits, guard, guardHits);') && game.includes('const reduced = applyTurnDamageReduction(hit.taken, slotIdx);') && game.includes('const taken = share ? share.mine : reduced;')));
 // 2026-09-29: 敵の番の被ダメは applyImmediateTakenReduction(大樹の加護の「使ったターンぶん」を掛けてから applyTurnDamageReduction)を通す
 assert(game.includes(`const fd=applyTurnDamageReduction(Math.abs(diff))`) || game.includes(`const fd=applyImmediateTakenReduction(Math.abs(diff))`));
 
