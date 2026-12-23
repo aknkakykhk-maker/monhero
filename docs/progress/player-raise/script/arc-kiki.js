@@ -28,7 +28,7 @@ const MONSUC_SCRIPT_ARC_KIKI = Object.freeze([
   // B 腕相撲大会(ジュニア後半〜ミドル前半)
   { id:'scn.kiki.uq.armwrestle.narr1', who:'narr', t:'町の広場に「腕相撲大会」ののぼりが立った。ききが、そのはり紙をじっと見つめている。' },
   { id:'scn.kiki.uq.armwrestle.kiki1', who:'kiki', e:'normal', t:'{name}。……私、これに出てもいいでつか' },
-  { id:'scn.kiki.uq.armwrestle.kiki2', who:'kiki', e:'troubled', t:'でも、{mon}が出たほうがトレーニングになるかもしれません。どうしましょ' },
+  { id:'scn.kiki.uq.armwrestle.kiki2', who:'kiki', e:'troubled', t:'でも、{mon}が出たほうがトレーニングになるかもしれません。どうしましょう' },
   { id:'scn.kiki.uq.armwrestle.choice.a', who:'choice', c:'a', t:'ききが出るのを応援する' },
   { id:'scn.kiki.uq.armwrestle.choice.b', who:'choice', c:'b', t:'{mon}が出る' },
   { id:'scn.kiki.uq.armwrestle.a.narr1', who:'narr', c:'a', t:'静かにひじをついたききが、大きな男たちを次々に倒していく。広場がどよめいた。' },
@@ -40,13 +40,13 @@ const MONSUC_SCRIPT_ARC_KIKI = Object.freeze([
   { id:'scn.kiki.uq.library.narr1', who:'narr', t:'雨の日。ききが分厚い本を抱えて、図書館の窓ぎわに座っている。表紙には「試合の作戦と分析」。' },
   { id:'scn.kiki.uq.library.kiki1', who:'kiki', e:'normal', t:'たまには、頭も使ってみようと思いまつ。……むずかしい字が多いでつね' },
   { id:'scn.kiki.uq.library.narr2', who:'narr', t:'3ページ目で、ききのまぶたがゆっくりと下がってきた。' },
-  { id:'scn.kiki.uq.library.kiki2', who:'kiki', e:'troubled', t:'……はっ。寝てません。寝てませんよ。どうしましょ、{name}' },
+  { id:'scn.kiki.uq.library.kiki2', who:'kiki', e:'troubled', t:'……はっ。寝てません。寝てませんよ。どうしましょう、{name}' },
   { id:'scn.kiki.uq.library.choice.a', who:'choice', c:'a', t:'いっしょに読み進める' },
   { id:'scn.kiki.uq.library.choice.b', who:'choice', c:'b', t:'外で体を動かそう' },
   { id:'scn.kiki.uq.library.a.narr1', who:'narr', c:'a', t:'1ページずつ、声に出して読んでいく。{mon}も横で、図をのぞきこんでいた。' },
   { id:'scn.kiki.uq.library.a.kiki1', who:'kiki', e:'happy', c:'a', t:'なるほど……。「相手が構えを直す前に打て」。結局、先に倒すのが正解でつね (´ー`*)ウンウン' },
   { id:'scn.kiki.uq.library.b.narr1', who:'narr', c:'b', t:'雨上がりの道を、ききと{mon}が全速力でかけていく。' },
-  { id:'scn.kiki.uq.library.b.kiki1', who:'kiki', e:'excited', c:'b', t:'こっちのほうが、ずっと頭が冴えまつ。本は……また今度にしましょ♪♪' },
+  { id:'scn.kiki.uq.library.b.kiki1', who:'kiki', e:'excited', c:'b', t:'こっちのほうが、ずっと頭が冴えまつ。本は……また今度にしましょう♪♪' },
 
   // D 岩場ふたたび(プロ期)
   { id:'scn.kiki.uq.rock.narr1', who:'narr', t:'夜明け前。ききに連れられて、はじめて特訓した町はずれの岩場へ。あの大きな岩に、ひびが残っている。' },
@@ -77,7 +77,7 @@ const MONSUC_SCRIPT_ARC_KIKI = Object.freeze([
   // 準決勝: ライバルに会っていない育成。強い常連が相手(会っていない子を前提に話さない)
   { id:'scn.kiki.summit.r2x.pick.narr1', who:'narr', t:'準決勝の組み合わせが貼り出された。勝ち上がってきた名前を見て、ききが小さくうなずいた。' },
   { id:'scn.kiki.summit.r2x.pick.kiki1', who:'kiki', e:'normal', t:'準決勝は{rival}でつ。ここまで負けなしの、いちばん強い常連さんでつね' },
-  { id:'scn.kiki.summit.r2x.pick.kiki2', who:'kiki', e:'excited', t:'強い相手ほど、火力の見せどころでつ。全部のせていきましょ' },
+  { id:'scn.kiki.summit.r2x.pick.kiki2', who:'kiki', e:'excited', t:'強い相手ほど、火力の見せどころでつ。全部のせていきましょう' },
   { id:'scn.kiki.summit.r2x.win.kiki1', who:'kiki', e:'excited', t:'勝ちました……！ {rival}に勝ちましたよ、{mon}。私、声が出ちゃいました' },
   { id:'scn.kiki.summit.r2x.win.kiki2', who:'kiki', e:'normal', t:'次は決勝でつ。いちばん奥で、王者が待っていまつ' },
   { id:'scn.kiki.summit.r2x.lose.kiki1', who:'kiki', e:'troubled', t:'……強かったでつね、{rival}。でも{mon}の一撃、いちばん重かったでつ' },
@@ -93,7 +93,7 @@ const MONSUC_SCRIPT_ARC_KIKI = Object.freeze([
   { id:'scn.kiki.end.bad.narr1', who:'narr', t:'夕暮れの帰り道。ききは、いつもよりゆっくり歩いている。' },
   { id:'scn.kiki.end.bad.kiki1', who:'kiki', e:'crying', t:'……くやしいでつ。優勝、見せてあげたかったでつ' },
   { id:'scn.kiki.end.bad.narr2', who:'narr', t:'{mon}が、ききの手にそっと頭をすりよせた。' },
-  { id:'scn.kiki.end.bad.kiki2', who:'kiki', e:'happy', t:'……はい。ためらわずに戦えたこと、それが私の宝物でつ。帰ったら、あったかいスープにしましょ' },
+  { id:'scn.kiki.end.bad.kiki2', who:'kiki', e:'happy', t:'……はい。ためらわずに戦えたこと、それが私の宝物でつ。帰ったら、あったかいスープにしましょう' },
   // グッド: 決勝に勝つ
   { id:'scn.kiki.end.good.narr1', who:'narr', t:'表彰台のいちばん上。紙吹雪の中で、{mon}がトロフィーを掲げた。' },
   { id:'scn.kiki.end.good.kiki1', who:'kiki', e:'excited', t:'{mon}、優勝でつ……！ {name}、見ましたか。迷わない一撃でした ( ˘ω˘)9グッ!' },

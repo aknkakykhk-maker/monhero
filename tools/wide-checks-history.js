@@ -19,6 +19,10 @@ const BRANCH = process.env.GITHUB_HEAD_REF || '';
 const RECENT_HOURS = 24;
 const RECENT_MAX = 40;
 
+// この PR の先端(GITHUB_SHA は main と合わせた仮のコミットなので使わない)
+function headSha() {
+  try { return JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request.head.sha || ''; } catch (e) { return ''; }
+}
 function api(p) {
   const r = spawnSync('gh', ['api', p], { encoding: 'utf8', maxBuffer: 1 << 26, timeout: 60000 });
   if (r.status !== 0) throw new Error(`gh api ${p}: ${(r.stderr || '').trim().slice(0, 200)}`);
@@ -50,8 +54,8 @@ async function recentResults(list, read) {
       const i = next++, a = list[i];
       try {
         const j = await read(a.id);
-        const ng = (j.results || []).filter(r => ['NG', 'TIMEOUT'].includes(r.status) && !r.knownFail && !r.mainFail).map(r => r.command);
-        results[i] = { branch: a.workflow_run.head_branch, at: a.created_at, ng };
+        const bad = (j.results || []).filter(r => ['NG', 'TIMEOUT'].includes(r.status) && !r.knownFail && !r.mainFail).map(r => ({ command: r.command, status: r.status, failLines: r.failLines }));
+        results[i] = { branch: a.workflow_run.head_branch, sha: a.workflow_run.head_sha, at: a.created_at, bad, passed: j.passed || [] };
       } catch (e) { results[i] = { error: `(${a.workflow_run.head_branch} の結果を取れなかった: ${e.message})` }; }
     }
   }
@@ -64,7 +68,7 @@ async function main() {
   const out = process.argv[2];
   if (!out) { console.error('使い方: node tools/wide-checks-history.js <出力 history.json>'); process.exit(2); }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wide-history-'));
-  const history = { at: new Date().toISOString(), branch: BRANCH, nightly: null, recent: [] };
+  const history = { at: new Date().toISOString(), branch: BRANCH, sha: headSha(), nightly: null, recent: [] };
   try {
     const n = artifacts('nightly-checks').filter(a => a.workflow_run && a.workflow_run.head_branch === 'main').sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
     if (n) {
