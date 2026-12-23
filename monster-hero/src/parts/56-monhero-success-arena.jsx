@@ -1536,7 +1536,7 @@ function MsaFighter({ side, member, x, prevX, sf = 1, e, foeX, fwPx = 96, hpNow,
   }
   // 吹き飛ばしの行は left の transition を止める(飛ぶ動きは WAAPI が受け持つ。二重に動くと行き過ぎて戻る形になる)
   if (blownRow && !reduce) style = { ...style, transition: 'none' };
-  if (fitSz) style = { ...style, '--msa-iw': `${fitSz.w}px`, '--msa-ih': `${fitSz.h}px`, '--msa-ib': `${fitSz.mb}px`, '--msa-ix': `${side === 'A' ? -fitSz.dx : fitSz.dx}px` };
+  if (fitSz) style = { ...style, '--msa-iw': `${fitSz.w}px`, '--msa-ih': `${fitSz.h}px`, '--msa-ib': `${fitSz.mb}px`, '--msa-ix': `${side === 'A' ? -fitSz.dx : fitSz.dx}px`, '--msa-cx': parseFloat(style.left) /* 立つ場所(場の幅の%)。大きく見せる画面が、端から切れない分だけ寄せるのに使う */ };
   return (
     <div ref={rootRef} className={`msa-f ${down ? 'down' : ''} ${tech && me ? 'act' : ''} ${koNow ? 'slowko' : ''} ${tired && !reduce ? 'tired' : ''}`} style={style} data-msa-fighter={side} data-msa-sz={fitSz ? monsterStageSizeOf(sp) : undefined}>
       <span className="msa-shadow" aria-hidden="true"/>
