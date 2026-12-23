@@ -9,6 +9,7 @@
 //   ・表示とマスモンが、道(空中のある譜面では、空中の面のふち)に入り込まない … 叩く邪魔をしない。コンボは、数と下の字を別々に、色の付いている所で測る
 //   ・空中と地上の判定の字が、重ならない・判定線にかからない・道の真ん中にある
 //   ・コンボの段が上がる・桁が増える瞬間に、数字をその場で焼かない(先に少しずつ焼いてある)
+//   ・始まりの幕のジャケットが、その場所から棒へ飛んで吊られる(幕を作り替えた時に出発点を見失って、飛ばなくなった事がある・2026-12-23 r1223-156)。演出を軽くする設定・吊り画面が無い段では飛ばない
 //   ・ページのエラーが無い
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -65,8 +66,13 @@ async function run(browser, view) {
   const intro = calm ? [] : await page.evaluate(() => { const ring = document.querySelector('[data-intro-ring]'), box = ring || document.querySelector('[data-hl-intro]:not([data-hl-cover])'); box.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', ring ? '[data-rhythm-song-intro-art]' : '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', ring ? '[data-rhythm-song-intro-difficulty]' : '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
   if (OUT && !calm) await page.screenshot({ path: file('始まり') });
   if (intro.length) { failed++; console.log(`✗ ${label} 始まり: ${intro.join(' / ')}`); } else console.log(`✓ ${label} 始まり`);
+  // 飛び始めた瞬間に、飛ぶ絵が幕のジャケットにぴったり重なっているか(ずれ = いちばん離れたふちの差)を控える
+  await page.evaluate(() => { const root = document.querySelector('main[data-rhythm-hud-look]'); window.__fly = { count: 0 }; if (!root) return; new MutationObserver(() => { if (!root.hasAttribute('data-hl-flying')) { window.__fly.done = true; return; } const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), art = root.querySelector('[data-rhythm-song-intro-art]'), rim = root.querySelector('[data-hl-fly-rim="from"]'), f = window.__fly; f.count++; f.moving = root.querySelector('[data-hl-fly]').getAnimations().length; if (art && rim) { const a = R(art), b = R(rim); f.gap = Math.max(...['left', 'top', 'width', 'height'].map((k) => Math.abs(a[k] - b[k]))); f.hidden = getComputedStyle(art).visibility === 'hidden'; } }).observe(root, { attributes: true, attributeFilter: ['data-hl-flying'] }); });
   await page.evaluate(() => { const i = document.querySelector('[data-intro-ring],[data-hl-intro]'); i && i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForFunction(() => window.__mhTestHooks?.rhythmSongMs?.() > 900, null, { timeout: 60000, polling: 100 });
+  const fly = await page.evaluate(() => { const j = document.querySelector('[data-hl-jacket]'), f = window.__fly; return { ...f, hangs: !!j && getComputedStyle(j).display !== 'none', baked: !!document.querySelector('[data-hl-baked]'), left: !!document.querySelector('[data-hl-flying]') }; });
+  const flyBad = calm || !fly.hangs ? (fly.count ? ['飛ばないはずの設定で飛んだ'] : []) : [!fly.count && '飛ぶ動きが始まらない(出発点 RHYTHM_HUD_LOOK_FLY_FROM が、いまの幕のジャケットに当たっているか)', fly.count > 1 && `${fly.count}回飛んだ`, fly.count && !fly.moving && '飛ぶ絵が動いていない', fly.count && !(fly.gap <= 2) && `出だしが幕のジャケットとずれる(${fly.gap}px)`, fly.count && !fly.hidden && 'ジャケットが2枚見える', fly.left && '曲が始まっても飛んだまま', !fly.baked && '棒に吊られていない'].filter(Boolean);
+  if (flyBad.length) { failed++; console.log(`✗ ${label} ジャケットが飛んで吊られる: ${flyBad.join(' / ')}`); } else console.log(`✓ ${label} ${calm || !fly.hangs ? 'ジャケットは飛ばない(この設定・この段の決まり)' : 'ジャケットが飛んで吊られる'}`);
   const AM = { MARVELOUS: 9, EXCELLENT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 };
   const states = [['ふつう', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: 'FAST', skyLast: 'GREAT', skyFastSlow: 'SLOW', counts: AM, life: 1000 }],
     ['コンボ1523', { score: 1004268, combo: 1523, last: 'MARVELOUS', lastPrecise: true, fastSlow: '', skyLast: '', counts: AM, life: 760 }],
