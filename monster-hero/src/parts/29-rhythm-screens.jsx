@@ -216,11 +216,12 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     <div className="py-1.5">{lamp('noteSeEnabled','叩く音')}</div>
     {v.noteSeEnabled!==false&&num('noteSeVolume','叩く音の音量',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,1,10,{suffix:'%'})}
     <h4 className={head}>見た目</h4>
-    {seg('laneStyle','描画方式',RHYTHM_LANE_STYLE_CHOICES)}
+    {/* この2つは、演奏の設定と同じ名前で出す(新しい見た目では 42-refresh-f-options.jsx の「道の形」「カメラの動き」) */}
+    {seg('laneStyle',homeRefreshOn()?'道の形':'描画方式',RHYTHM_LANE_STYLE_CHOICES)}
     <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
     {rhythmSingularityOptionNote()&&<p data-rhythm-view-singularity className={`${sub} mt-1`} style={JA_WRAP_STYLE}>{jaWrap(rhythmSingularityOptionNote())}</p>}
     {v.laneStyle!=='CLASSIC'&&<div className="py-1.5">
-      {lamp('eclipseView','視点演出',v.eclipseView===true)}
+      {lamp('eclipseView',homeRefreshOn()?'カメラの動き':'視点演出',v.eclipseView===true)}
       <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('道を見る高さや奥の向きが変わります。「月蝕（固定）」でも使えます。')}</p>
     </div>}
     {seg('stageTheme','背景の絵',stageChoices,stageChoices.some(([id])=>id===v.stageTheme)?v.stageTheme:'NONE')}

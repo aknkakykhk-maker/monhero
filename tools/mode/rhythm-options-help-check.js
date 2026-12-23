@@ -45,12 +45,12 @@ for (const [shelf, items] of screen) {
   check(`① 「${shelf}」の ${items.length} 項目が、名前も並びも画面と同じ`, JSON.stringify(got) === JSON.stringify(items), `ヘルプに足りない: ${items.filter((x) => !got.includes(x)).join('・') || 'なし'} / 画面に無い: ${got.filter((x) => !items.includes(x)).join('・') || 'なし'}`);
 }
 
-// 前の画面にしか無い名前。鑑賞のオプションは名前を変えていない(描画方式・視点演出)ので、その話の段落は見ない
+// 前の画面にしか無い名前
 const OLD = ['レーンカバー', '描画方式', '視点演出', '演出量', '軽量モード', 'ライブ背景', '盛り上がりの光', 'コンボの節目', '見た目のおまかせ', 'タイミング調整', '自己ベスト比', 'ライフ表示の大きさ', 'タップ時の振動', 'BGM音量', 'タップ音量', 'ノーツサイズ', '判定文字表示', '「軽さ・演出」', '「表示」タブ', '「演奏」タブ', '「音」タブ', '見てみる ▶'];
 const left = [];
 for (const t of topics(day).filter((x) => /^rhythm/.test(x.id))) for (const b of t.blocks) {
   const text = `${b.title || ''} ${b.t === 'data' ? '' : ctx.out.plain(b)}`;
-  if (/鑑賞のオプション|鑑賞の描画方式/.test(text) || ['項目の探し方', '名前が変わった設定'].includes(b.title)) continue;
+  if (['項目の探し方', '名前が変わった設定'].includes(b.title)) continue; // 前の名前を、わざと書いている段落
   for (const w of OLD) if (text.includes(w)) left.push(`${t.id}「${(b.title || text).slice(0, 18)}」に ${w}`);
 }
 check('② 公開した形のモンヒロビートの頁に、前の画面にしか無い名前が出てこない', left.length === 0, left.slice(0, 8).join(' / '));
