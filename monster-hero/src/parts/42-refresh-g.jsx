@@ -428,6 +428,13 @@ ${rgTiny('R [data-card-foe-deck-picker-list]{max-height:164px}')}
 /* 大技の帯(85 の CardCutIn): 横画面では、相手と自分の場の間に収まる大きさに縮めて、技が当たる所を隠さない(右の手札の列にもかけない)。「ダウン！」の帯も、2つの場の間へ下げる。縮め方は zoom(transform の scale だと、横が重くなった・2026-12-23 実測) */
 ${rfLand('R [data-card-battle] [data-card-cutin]{zoom:.44;top:57%;right:calc(42% + 8px)}R [data-card-cutin] .mh-cutin-sub{font-size:26px}R [data-card-battle] [data-card-down-band]{padding-top:46px}')}
 ${rgTiny('R [data-card-battle] [data-card-cutin]{zoom:.36}R [data-card-cutin] .mh-cutin-sub{font-size:29px}')}
+/* 大技の帯の動き: 見え方は 70 の mhCutinLines・mhCutinCard と同じまま、背景の位置と left を動かすのをやめて、絵の移動だけにする(前の形は、1秒の間ずっと毎コマ画面全体を並べ直していた・2026-12-23 実測)。
+   線は右へ 420px 長くしておいて左へ流す(はみ出した分は帯の外で切れる)。cqw の無い古い端末は、70 の動きのまま */
+@supports (width:1cqw){${RF_H} [data-card-cutin]{container-type:inline-size}
+${RF_H} [data-card-cutin] .mh-cutin-lines{right:-430px;background-size:calc(100% - 420px) 100%;transform-origin:calc(50% - 210px) 50%;animation-name:rgCutinLines}
+${RF_H} [data-card-cutin] .mh-cutin-card{left:0;animation-name:rgCutinCard}}
+@keyframes rgCutinLines{0%{transform:skewY(-7deg) translateX(0);opacity:0}15%{opacity:1}100%{transform:skewY(-7deg) translateX(-420px);opacity:0}}
+@keyframes rgCutinCard{0%{translate:105cqw;transform:rotate(10deg) scale(1.2)}22%{translate:14px;transform:rotate(-5deg) scale(1)}85%{translate:6px;opacity:1}100%{translate:-200px;opacity:0}}
 /* ==== 対戦前の「VS」: 部屋の卓をはさんで、向こうに相手・手前に自分。名前の石は外の端、3体は真ん中の円盤石へ向けて寄せる ==== */
 /* overflow は clip。hidden だと、画面の外から入る3体を「見えない間は描かない→見えた所で描き直す」が1体ずつ起きる(hidden は clip の無い古い端末用) */
 .rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;overflow:clip;cursor:pointer;user-select:none;color:#fff;background:#143a2d}
