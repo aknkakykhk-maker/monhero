@@ -5,9 +5,9 @@ const fs=require('fs'),path=require('path'),http=require('http');const ROOT=path
 const playwright=require('playwright');const {openSession}=require(ROOT+'/tools/playbot/lib/session');const {prepareVeteran}=require(ROOT+'/tools/playbot/lib/seeds');const {SCENES}=require(ROOT+'/tools/browser/visual-scenes');
 process.env.SHOT_DSF='2';
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
-const FX='images/events/big-update-battle-fx.webp';
+
 const forms={
- a:({READY})=>{const r=READY.map(e=>({...e}));const f=r.find(e=>e.title==='技の演出を強化');f.image=FX;return r;},
+ a:({READY})=>{const r=READY.map(e=>({...e}));return r;},
  b:(d)=>{const r=forms.a(d);const w=d.WAITING.map(e=>({...e}));r.splice(1,0,w[0]);return r;},
 };
 async function run(tag,port){
