@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | 告知ポスター(横長) | `monster-hero/images/events/big-update-poster.webp` | 「大型アップデート!」 |
 | 技の演出 | `monster-hero/images/events/big-update-battle-fx.webp` | 「技の演出を強化」 |
+| SINGULARITY | `monster-hero/images/events/big-update-singularity.webp` | 「新しい難易度「SINGULARITY」」 |
 | モンサクの新しい技(出す時だけ) | `monster-hero/images/events/big-update-monsuc-battle.webp` | 「モンヒロサクセスの試合の技が、全部新しく」 |
 
 - **形は3枚とも横2:縦1。大きさは 1600×800 以上**(大きい分には 2000×1000 でも 1920×960 でもよい)。正方形はお知らせでは使わない
