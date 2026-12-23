@@ -1,4 +1,141 @@
 {
- "logo": {"html": "<div style=\"text-align:center\"><div class=\"gold\" style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:98px;white-space:nowrap;letter-spacing:.02em;line-height:1.1;filter:drop-shadow(0 5px 0 #2a1a05) drop-shadow(0 10px 16px rgba(0,0,0,.7))\">MONSTER HERO</div></div>"},
- "big": {"html": "<div style=\"text-align:center\"><div style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:158px;white-space:nowrap;letter-spacing:0;line-height:1.12;color:#fff6dd;-webkit-text-stroke:16px #0c1712;paint-order:stroke;text-shadow:0 10px 22px rgba(0,0,0,.8)\">大型<br>アップデート</div></div>"}
+ "logo": {
+  "html": "<div style=\"text-align:center\"><div class=\"gold\" style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:98px;white-space:nowrap;letter-spacing:.02em;line-height:1.1;filter:drop-shadow(0 5px 0 #2a1a05) drop-shadow(0 10px 16px rgba(0,0,0,.7))\">MONSTER HERO</div></div>"
+ },
+ "big": {
+  "html": "<div style=\"text-align:center\"><div style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:158px;white-space:nowrap;letter-spacing:0;line-height:1.12;color:#fff6dd;-webkit-text-stroke:16px #0c1712;paint-order:stroke;text-shadow:0 10px 22px rgba(0,0,0,.8)\">大型<br>アップデート</div></div>"
+ },
+ "door": {
+  "h": "扉の向こうが、新しい。",
+  "size": 84
+ },
+ "home": {
+  "h": "新しいホーム",
+  "s": "昼から夜へ、景色が変わる",
+  "size": 104
+ },
+ "all": {
+  "h": "全部の画面を、一新",
+  "size": 96
+ },
+ "u1": {
+  "html": "<div class='g sg' style='font-size:42px'>マーケット</div>"
+ },
+ "u2": {
+  "html": "<div class='g sg' style='font-size:42px'>ダイヤショップ</div>"
+ },
+ "u3": {
+  "html": "<div class='g sg' style='font-size:42px'>モンスター図鑑</div>"
+ },
+ "u4": {
+  "html": "<div class='g sg' style='font-size:42px'>マスモン一覧</div>"
+ },
+ "u5": {
+  "html": "<div class='g sg' style='font-size:42px'>設定</div>"
+ },
+ "garden": {
+  "h": "モンヒロサクセス",
+  "s": "育成の庭が、四季で変わる",
+  "size": 100
+ },
+ "a1": {
+  "h": "ソラシド",
+  "s": "新しい助手",
+  "size": 150,
+  "ssize": 46
+ },
+ "a2": {
+  "h": "きゅうこ",
+  "s": "新しい助手",
+  "size": 150,
+  "ssize": 46
+ },
+ "a3": {
+  "h": "えるびん",
+  "s": "新しい助手",
+  "size": 150,
+  "ssize": 46
+ },
+ "p1": {
+  "h": "みんなの予定表",
+  "s": "来てほしい仲間を、日を決めて呼ぶ",
+  "size": 100
+ },
+ "p2": {
+  "h": "先読み",
+  "s": "3ターン先までの集まりが見える",
+  "size": 112
+ },
+ "p3": {
+  "h": "恩返し",
+  "s": "助けた仲間が、ついてきてくれる",
+  "size": 112
+ },
+ "fuse": {
+  "h": "合体を、新しい演出で",
+  "size": 88
+ },
+ "bout": {
+  "h": "試合の技が、一変",
+  "s": "技ごとに、違う動きと光",
+  "size": 104
+ },
+ "battle": {
+  "h": "モンヒロバトル",
+  "s": "技の演出を強化",
+  "size": 108
+ },
+ "tac": {
+  "h": "タクティクスバトル",
+  "s": "戦いの画面を、見やすく",
+  "size": 98
+ },
+ "dye": {
+  "h": "染色を、もっと細かく",
+  "s": "髪も、翼も、ドレスも、別々の色に",
+  "size": 92
+ },
+ "temple": {
+  "h": "神殿の儀式を、一新",
+  "size": 92
+ },
+ "room": {
+  "h": "助手の部屋",
+  "s": "8人それぞれの、その助手らしい部屋",
+  "size": 108
+ },
+ "card": {
+  "h": "MFバトルカード",
+  "s": "対戦とパックの演出を強化",
+  "size": 96
+ },
+ "beat": {
+  "h": "モンヒロビート",
+  "s": "演奏画面を、作り直し",
+  "size": 104
+ },
+ "diff": {
+  "h": "新しい難易度",
+  "size": 124
+ },
+ "sg": {
+  "html": "<div style=\"text-align:center\"><div class=\"gold\" style=\"font-family:'Shippori Mincho B1';font-weight:800;font-size:122px;white-space:nowrap;letter-spacing:0;line-height:1.15;filter:drop-shadow(0 4px 0 #1a1005) drop-shadow(0 0 10px #0c0a14) drop-shadow(0 6px 14px rgba(0,0,0,.9))\">SINGULARITY</div></div>"
+ },
+ "sg2": {
+  "h": "道が、襲ってくる。",
+  "size": 100
+ },
+ "sg3": {
+  "h": "HELL と同じ譜面を、激しく動く道で。",
+  "size": 54
+ },
+ "e1": {
+  "h": "ダウンロード不要。",
+  "s": "スマホのブラウザで、いますぐ。",
+  "size": 84,
+  "ssize": 54
+ },
+ "url": {
+  "html": "<div class='g sg' style='font-size:40px;letter-spacing:0;color:#fff6dd'>https://aknkakykhk-maker.github.io/monhero/</div>"
+ }
 }

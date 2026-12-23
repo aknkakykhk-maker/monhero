@@ -1,0 +1,5 @@
+// 撮影の場面。PROMO_WORK=<作業のフォルダ(中の wt/ に、印を真にして組んだ版を置く)> を付けて回す
+const D=__dirname+'/..',S=process.env.PROMO_WORK;const { open } = require(D+'/cap'),seed=require(D+'/seed');
+(async()=>{const [a,h]=process.argv.slice(2);const s=await open({root:S+'/wt/b21',out:S+'/rm',heroes:seed.heroes,storage:seed.storage({mh_assistant_selected_v1:'mua'})});await s.page.addInitScript((x)=>{const j=new Date(Date.now()+9*3600e3);window.__capDate=((x-j.getUTCHours()+24)%24)*3600e3;},Number(h));
+await s.boot();await s.dismissOverlays(8);await s.scenes['life-top'].go(s);await s.dismissOverlays(5);await s.wait(700);
+const inn=await s.js(()=>[...document.querySelectorAll('[data-assistant-life-room-in]')].map(e=>e.getAttribute('data-assistant-life-room-in')).filter(Boolean));console.log(h,inn.join());if(!inn.includes(a)){await s.close();process.exit(3);}await s.js((a)=>{const e=document.querySelector(`[data-assistant-life-room="${a}"]`);(e.querySelector('button')||e).click();},a);await s.wait(1600);await s.dismissOverlays(3);await s.film(a,3.2);await s.close();process.exit(0)})().catch(e=>{console.log('ERR',e.stack.slice(0,400));process.exit(1)})

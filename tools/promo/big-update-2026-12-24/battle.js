@@ -10,6 +10,8 @@ const S = {
   tiger: u('Tiger', '氷雷突殺', 3), eiki: u('Eiki', '絶華緋閃・零桜', 3), pandora: u('Pandora', 'ダイスキライライ', 3), golem: u('Golem', '銀河破壊', 3), kenshi: u('KenshiMocchi', 'スターバースト・ストリーム', 3.4), floriel: u('Floriel', '幽幻なる氷華の大輪', 3),
   mia: u('Mia', 'ノヴァ・フィナーレ', 3), pixie: u('Pixie', 'ドラゴ・ノヴァ', 3), undine: u('Undine', 'オーシャンノヴァ', 3), ygg: u('Yggdrasil', 'コスモフルーツ', 3),
   'ex-tiger': { ex: 'Tiger', sec: 2.2 }, 'ex-eiki': { ex: 'Eiki', sec: 2.2 }, 'ex-pandora': { ex: 'Pandora', sec: 2.2 }, 'ex-floriel': { ex: 'Floriel', sec: 2.2 }, 'ex-kenshi': { ex: 'KenshiMocchi', sec: 2.2 },
+  // タクティクス: 3体が続けて打つ1ターン
+  'tac-turn': { full: true, natural: true, team: T4, list: [{ slot: 0, mon: 'Tiger', name: '雷撃', unique: true, crit: true }, { slot: 1, mon: 'Eiki', name: '華影緋閃', unique: true }, { slot: 2, mon: 'Pandora', name: 'デュアルバン', unique: true }], sec: 9 },
   moo: { foe: { id: 'AwakenedMoo', act: 'special' }, team: T4, list: [{ slot: 0, mon: 'Tiger', name: '雷撃' }], sec: 14 },
 };
 (async () => {
@@ -22,7 +24,8 @@ const S = {
   for (const k of list.split(',')) { const c = S[k]; if (!c) { console.log('場面が無い', k); continue; }
     try { await idle();
       if (c.ex) { await s.js((m) => window.__bt.setup({ team: m, hp: 90000 }), four(c.ex)); await s.wait(500); const r = await s.film(k, c.sec, { at: { 0.1: () => s.js(() => { const P = window.__bt.props(); return String(P.activateTacticsEx(0)).slice(0, 40); }) } }); continue; }
-      await s.js((x) => { const P = window.__bt.props(); x.team.forEach(({ slot }) => { if (!P.slots[slot]) P.slots[slot] = null; }); window.__bt.setup({ team: x.team, hp: 9000000 }); }, { ...c, team: c.foe ? c.team : four(c.team[0].mon) }); if (c.foe) console.log(k, JSON.stringify(await s.js((f) => window.__bt.foe(f), c.foe)).slice(0, 200)); await s.wait(500);
+      await s.js((x) => { const P = window.__bt.props(); x.team.forEach(({ slot }) => { if (!P.slots[slot]) P.slots[slot] = null; }); window.__bt.setup({ team: x.team, hp: 9000000 }); }, { ...c, team: c.foe || c.full ? c.team : four(c.team[0].mon) }); if (c.foe) console.log(k, JSON.stringify(await s.js((f) => window.__bt.foe(f), c.foe)).slice(0, 200)); await s.wait(500);
+      if (c.natural) { await s.film(k, c.sec, { at: { 1.4: () => s.js(() => { const P = window.__bt.props(), L = P.hand.map((h, i) => [h, i]).filter(([h]) => /atk|unique/.test(h.type)).slice(0, 3); P.processTurn(L.map(([card, handIndex], i) => ({ card, handIndex, slotIdx: card.type === 'unique' ? P.slots.findIndex((x) => x && x.id === card.monId) : i }))); return L.map(([h]) => h.name).join(); }) } }); continue; }
       await s.js((l) => window.__bt.cards(l), c.list); await s.wait(300);
       await s.film(k, c.sec, { at: { 0.1: () => s.js((l) => { window.__bt.fire(l); return 1; }, c.list) } });
     } catch (e) { console.log('ERR', k, e.message.slice(0, 200)); await s.thaw().catch(() => {}); } }

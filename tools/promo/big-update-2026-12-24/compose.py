@@ -53,6 +53,11 @@ def shot_image(s, t):
     c = o.get('c', (.5, .5)); im = crop(im, z, *c)
     if o.get('frame'):
         b = frame_base('stone').copy(); w, h = FR['w'], FR['h']; b.paste(im.resize((w, h), Image.LANCZOS), (FR['x'], FR['y']), round_mask(w, h, 26)); im = b
+    if o.get('cut'):
+        x0, y0, x1, y1 = o['cut']; w = o.get('cw', 1000); h = round((y1 - y0) * w / (x1 - x0)); px, py = (W - w) // 2, o.get('cy', 700)
+        part = im.resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1)); b = stone('stone').copy(); d = ImageDraw.Draw(b)
+        for k, col in ((12, (58, 41, 14)), (10, (214, 170, 84)), (6, (255, 232, 168)), (3, (110, 78, 28))): d.rounded_rectangle((px - k, py - k, px + w + k, py + h + k), 24 + k, fill=col)
+        b.paste(part, (px, py), round_mask(w, h, 24)); im = b
     if o.get('dim'): im = Image.blend(im, Image.new('RGB', (W, H), (4, 8, 8)), o['dim'])
     if o.get('fadeout') and st + ln - t < o['fadeout']: im = Image.blend(Image.new('RGB', (W, H)), im, max(0, (st + ln - t) / o['fadeout']))
     return im
