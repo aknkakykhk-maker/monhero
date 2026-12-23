@@ -2,7 +2,7 @@
 //
 //   node tools/card/card-vs-shoot.js <出力フォルダ> [--off(今の本番の見た目)] [--only mua,kyuko,long,pvp,raid,tutorial,faces(助手8人の顔に3体がかからないか)] [--sizes tate,s320,yoko,s568,rot] [--x2]
 //   node tools/card/card-vs-shoot.js <出力フォルダ> --movie [--sizes tate]   2.6秒の動きを、コマを時刻つきで集めて mp4 に(音なし)
-//   node tools/card/card-vs-shoot.js <出力フォルダ> --weight [--sizes tate,yoko]  今の本番の見た目と交互に5回ずつ開き直し、VS の2.6秒の重さを中央値で比べる
+//   node tools/card/card-vs-shoot.js <出力フォルダ> --weight [--sizes tate,yoko]  今の本番の見た目と交互に10回ずつ出し直し(--runs で回数)、VS の2.3秒の重さを中央値で比べる。--try '<CSS>' で、その CSS を足した新しい見た目も並べて測る(@@ で区切って何通りでも)・--events で内訳も出す
 //   node tools/card/card-vs-shoot.js <出力フォルダ> --names                  全モンスターの「名前と立ち絵」の組を書き出し、名前の違う絵が無いかを見る
 //
 // --only rank2,rank10,rank15,rank30 で、カードのランクが上がった時のお祝い(43 の PlayerRankUpFx・kind=card)を同じように撮る(--movie も)。
@@ -54,7 +54,7 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
     const intro = { mode: kind === 'pvp' ? 'pvp' : kind === 'tutorial' ? 'tutorial' : 'assistant', foe: { ...foe, monsters: foe.monsters.map(no) }, me: kind === 'tutorial' ? { name: '練習試合', monsters: ['ディノ', 'ピクシー', 'ゴーレム'].map(no) } : { name: 'モンヒロ太郎', deckName: 'はじまりのデッキ', monsters: ['モッチー', 'バロン', 'ライガー'].map(no) } };
     if (foe.styleId) intro.foe.styleId = Object.keys(CARD_DECK_STYLE_LABEL)[0];
     await cardArtPreload(db, [...intro.foe.monsters, ...intro.me.monsters]); window.__vsRoot?.unmount(); document.getElementById('__vs')?.remove(); if (homeRefreshOn()) document.documentElement.setAttribute('data-mh-card', '');
-    const d = document.createElement('div'); d.id = '__vs'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:#000'; rotationAwarePortalTarget().appendChild(d);
+    const d = document.createElement('div'); d.id = '__vs'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;overflow:hidden;background:#000'; /* overflow:hidden は、ゲームの一番外の入れ物(.mh-app)と同じ */ rotationAwarePortalTarget().appendChild(d);
     window.__vsRoot = ReactDOM.createRoot(d); window.__vsRoot.render(React.createElement(CardVsIntro, { db, intro, meIcon: kind === 'tutorial' ? null : React.createElement(CardPvpAvatar, { icon: 'Mocchi', className: 'h-full w-full' }), onDone: () => { window.__vsDone = performance.now(); } }));
   }, [kind, foe]);
   const measure = (page) => page.evaluate(() => { const root = document.querySelector('[data-card-vs],[data-player-rank-up-fx]'), out = []; if (!root) return ['画面なし']; const R = root.getBoundingClientRect(); const texts = [];
@@ -70,21 +70,39 @@ const kindsOf = (v) => v.split(',').flatMap((k) => (k === 'faces' ? WHOS.map((w)
         [['体', body], ['名前', m.querySelector('[data-card-vs-mon-name]').getBoundingClientRect()]].forEach(([n, q]) => { const w = Math.min(F.right, q.right) - Math.max(F.left, q.left), h = Math.min(F.bottom, q.bottom) - Math.max(F.top, q.top); if (w > 1 && h > 1) out.push(`${i + 1}体目の${n}が助手の顔にかかる ${Math.round(w)}×${Math.round(h)}px`); }); }); }
     return out; });
   if (argv.includes('--weight')) {
-    const once = async (size, kind, off) => {
-      const page = await open(size, off); const cdp = await page.context().newCDPSession(page); let layers = []; cdp.on('LayerTree.layerTreeDidChange', (e) => { if (e.layers) layers = e.layers; });
+    // 開き直さずに、同じ画面で VS を出し直す(1回目は絵の読み込みが入るので数えない)。測る順は毎回入れ替える
+    const RUNS = Number(opt('--runs', 10)), TRY = opt('--try', '').split('@@').filter(Boolean);
+    const ready = async (size, kind, off, css) => {
+      const page = await open(size, off); if (css) await page.addStyleTag({ content: css }); const cdp = await page.context().newCDPSession(page); let layers = []; cdp.on('LayerTree.layerTreeDidChange', (e) => { if (e.layers) layers = e.layers; });
       await page.evaluate(() => { [...document.body.children].forEach((e) => { if (!/^(SCRIPT|STYLE)$/.test(e.tagName)) e.style.display = 'none'; }); }); // 裏のタイトルの動きを数えない(ゲームの中では、VS の裏に別の画面は無い)
       await mount(page, kind, FOE[kind]); await page.waitForTimeout(3000); await page.evaluate(() => { window.__vsRoot.unmount(); document.getElementById('__vs').remove(); }); await page.waitForTimeout(700); // 1回目で絵を読み終えておく
-      await cdp.send('Performance.enable'); const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+      await cdp.send('Performance.enable'); return { page, cdp, layers: () => layers };
+    };
+    const once = async ({ page, cdp, layers }, kind) => {
+      const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
       await page.evaluate(async () => { if (homeRefreshOn()) document.documentElement.setAttribute('data-mh-card', ''); void document.body.offsetHeight; await new Promise((r) => setTimeout(r, 300)); }); // カードの画面の印は、ゲームでは VS より前に付いている
       await cdp.send('HeapProfiler.collectGarbage'); const a = await m();
       await page.evaluate(() => { window.__fr = []; let last = performance.now(); const t0 = last; const f = (t) => { window.__fr.push(t - last); last = t; if (t - t0 < 2600) requestAnimationFrame(f); }; requestAnimationFrame(f); }); await mount(page, kind, FOE[kind]); await cdp.send('LayerTree.enable'); await page.waitForTimeout(2300);
       const img = await page.evaluate(() => { const seen = new Map(); document.querySelectorAll('[data-card-vs] img,[data-card-vs] canvas').forEach((i) => seen.set(i.currentSrc || i, (i.naturalWidth || i.width) * (i.naturalHeight || i.height) * 4)); if (homeRefreshOn()) { seen.set('disc', 264 * 264 * 4); seen.set('stone', 320 * 160 * 4); seen.set('scene', innerWidth > innerHeight ? 560 * 329 * 4 : 300 * 500 * 4); } /* 背景に敷く絵 */ return [...seen.values()].reduce((x, y) => x + y, 0) / 1048576; });
-      const b = await m(); const fr = await page.evaluate(() => window.__fr.slice(1)); await cdp.send('HeapProfiler.collectGarbage'); const c = await m(); await page.context().close();
-      return { 'CPU ms(2.3秒の合計)': (b.TaskDuration - a.TaskDuration) * 1000, 'JS ms': (b.ScriptDuration - a.ScriptDuration) * 1000, '並べる・決まり引き ms': (b.LayoutDuration - a.LayoutDuration + b.RecalcStyleDuration - a.RecalcStyleDuration) * 1000, 'JS の増え MB': (c.JSHeapUsedSize - a.JSHeapUsedSize) / 1048576, '絵 MB': img, '層': layers.length, '33msを超えたコマ': fr.filter((x) => x > 33.4).length };
+      const b = await m(); const fr = await page.evaluate(() => window.__fr.slice(1)); await cdp.send('HeapProfiler.collectGarbage'); const n = layers().length; await cdp.send('LayerTree.disable'); await page.evaluate(() => { window.__vsRoot.unmount(); document.getElementById('__vs').remove(); }); await page.waitForTimeout(400); const c = await m();
+      return { 'CPU ms(2.3秒の合計)': (b.TaskDuration - a.TaskDuration) * 1000, '本体が実際に動いた ms(ほかの物に待たされた分を除く)': (b.ThreadTime - a.ThreadTime) * 1000, 'JS ms': (b.ScriptDuration - a.ScriptDuration) * 1000, '並べる・決まり引き ms': (b.LayoutDuration - a.LayoutDuration + b.RecalcStyleDuration - a.RecalcStyleDuration) * 1000, '描く・ほか ms': (b.TaskDuration - a.TaskDuration - b.ScriptDuration + a.ScriptDuration - b.LayoutDuration + a.LayoutDuration - b.RecalcStyleDuration + a.RecalcStyleDuration) * 1000, 'JS の増え MB': (c.JSHeapUsedSize - a.JSHeapUsedSize) / 1048576, '絵 MB': img, '層': n, '33msを超えたコマ': fr.filter((x) => x > 33.4).length };
     };
-    const med = (v) => v.slice().sort((x, y) => x - y)[v.length >> 1];
-    for (const size of opt('--sizes', 'tate,yoko').split(',')) { const all = { off: [], on: [] }; for (let i = 0; i < 5; i++) for (const k of (i % 2 ? ['on', 'off'] : ['off', 'on'])) all[k].push(await once(size, 'mua', k === 'off'));
-      for (const n of Object.keys(all.on[0])) { const [p, q] = ['off', 'on'].map((k) => all[k].map((r) => r[n])); console.log(`${size} ${n}: 本番 ${med(p).toFixed(1)}(${Math.min(...p).toFixed(1)}〜${Math.max(...p).toFixed(1)}) → 新しい ${med(q).toFixed(1)}(${Math.min(...q).toFixed(1)}〜${Math.max(...q).toFixed(1)})`); } }
+    const med = (v) => { const s = v.slice().sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+    const LABEL = { off: '本番', on: '新しい' }; const keys = ['off', 'on', ...TRY.map((_, i) => `try${i}`)]; TRY.forEach((_, i) => { LABEL[`try${i}`] = `試し${i + 1}`; });
+    for (const size of opt('--sizes', 'tate,yoko').split(',')) {
+      const all = {}, pages = {}; for (const k of keys) { all[k] = []; pages[k] = await ready(size, 'mua', k === 'off', /^try/.test(k) ? TRY[Number(k.slice(3))] : ''); }
+      for (let i = 0; i < RUNS; i++) for (const k of (i % 2 ? [...keys].reverse() : keys)) all[k].push(await once(pages[k], 'mua'));
+      for (const n of Object.keys(all.on[0])) console.log(`${size} ${n}: ${keys.map((k) => { const v = all[k].map((r) => r[n]); return `${LABEL[k]} ${med(v).toFixed(1)}(${Math.min(...v).toFixed(1)}〜${Math.max(...v).toFixed(1)})`; }).join(' → ')}`);
+      if (argv.includes('--events')) for (const k of keys) { // 何にかかったか(表示のしごとの名前ごとの合計)と、0.1秒ごとの山。同じ条件の1回ぶん
+        await browser.startTracing(pages[k].page, { categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink.animations', 'toplevel'] }); await once(pages[k], 'mua'); const raw = await browser.stopTracing(); fs.writeFileSync(path.join(OUT, `trace-${size}-${k}.json`), raw); const ev = JSON.parse(raw.toString()).traceEvents;
+        const mains = new Set(ev.filter((e) => e.name === 'thread_name' && e.args.name === 'CrRendererMain').map((e) => `${e.pid}/${e.tid}`)); const load = {}; ev.forEach((e) => { const id = `${e.pid}/${e.tid}`; if (e.ph === 'X' && mains.has(id)) load[id] = (load[id] || 0) + 1; });
+        const main = Object.entries(load).sort((x, y) => y[1] - x[1])[0][0]; const sum = {}, times = {}; const xs = ev.filter((e) => e.ph === 'X' && `${e.pid}/${e.tid}` === main); const t0 = Math.min(...xs.map((e) => e.ts));
+        xs.forEach((e) => { const q = sum[e.name] = sum[e.name] || [0, 0]; q[0] += e.dur / 1000; q[1] += 1; if (e.name === 'Commit' || e.name === 'Paint' || e.name === 'PrePaint' || e.name === 'Layerize' || e.name === 'UpdateLayoutTree') { const b = Math.floor((e.ts - t0) / 1e5); times[b] = (times[b] || 0) + e.dur / 1000; } });
+        console.log(`${size} ${LABEL[k]} 内訳: ${Object.entries(sum).sort((x, y) => y[1][0] - x[1][0]).slice(0, 16).map(([n, [d, c]]) => `${n} ${d.toFixed(1)}/${c}`).join(' | ')}`);
+        console.log(`   0.1秒ごと: ${Array.from({ length: 34 }, (_, i) => (times[i] || 0).toFixed(1)).join(' ')}`);
+      }
+      for (const k of keys) await pages[k].page.context().close();
+    }
   } else if (argv.includes('--names')) {
     const page = await open('tate'); const rows = await page.evaluate(() => Object.entries(CARD_BATTLE_DATA.monsters).map(([no, m]) => ({ no, name: m.name, species: m.species, main: m.main || null, base: !m.main ? (ALL_PLAYER_MONSTERS[CARD_SPECIES_ART[m.species]] || {}).name || null : null, art: String(cardMonArt(m) || '').split('?')[0] })));
     fs.writeFileSync(path.join(OUT, 'names.json'), JSON.stringify(rows, null, 1)); const by = {}; rows.forEach((r) => { (by[r.art] = by[r.art] || new Set()).add(r.name); });

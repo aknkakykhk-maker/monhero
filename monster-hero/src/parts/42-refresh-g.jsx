@@ -426,7 +426,8 @@ ${RG} [data-card-foe-deck-picker-list]{max-height:300px;overflow-y:auto;scrollba
 ${rfLand('R [data-card-foe-deck-picker-list]{max-height:264px}')}
 ${rgTiny('R [data-card-foe-deck-picker-list]{max-height:164px}')}
 /* ==== 対戦前の「VS」: 部屋の卓をはさんで、向こうに相手・手前に自分。名前の石は外の端、3体は真ん中の円盤石へ向けて寄せる ==== */
-.rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;cursor:pointer;user-select:none;color:#fff;background:#143a2d}
+/* overflow は clip。hidden だと、画面の外から入る3体を「見えない間は描かない→見えた所で描き直す」が1体ずつ起きる(hidden は clip の無い古い端末用) */
+.rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;overflow:clip;cursor:pointer;user-select:none;color:#fff;background:#143a2d}
 .rg-vs-half{position:relative;display:flex;min-width:0;min-height:0;flex:1 1 0;flex-direction:column;--sub:.6;--big:min(44*var(--cw),46*var(--ch),230px)}
 .rg-vs-half.stand{--sub:.55;--big:min(29*var(--cw),44*var(--ch),180px)}.rg-vs-half.me{--big:min(44*var(--cw),56*var(--ch),260px)}
 .rg-vs-half::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#0a0808b3,#7a1a1080 45%,#7a1a1000)}
@@ -450,21 +451,20 @@ ${RF_H} .rg-vs-style small{padding:0 5px;border-radius:4px;font-size:10px;line-h
 .rg-vs-half.stand .rg-vs-mons{margin-left:auto}
 .rg-vs-say{position:absolute;z-index:2;top:12px;right:10px;width:52%;padding:7px 11px;border:2px solid #e0ad45;border-radius:12px 12px 12px 3px;background:#0b1420;font-size:13px;font-weight:700;line-height:1.4}
 .rg-vs-mons{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center}
-.rg-vs-mon{position:relative;display:flex;flex:none;flex-direction:column;align-items:center;width:calc(var(--big)*var(--sub));margin:0 0 19px;z-index:2}
+.rg-vs-mon{position:relative;display:flex;flex:none;flex-direction:column;align-items:center;width:calc(var(--big)*var(--sub));margin:0 0 19px;z-index:2;background:radial-gradient(closest-side,#000b,#0000) 50% calc(100% - 14px)/86% 18px no-repeat}
 .rg-vs-mon.big{z-index:1;margin-bottom:0;width:var(--big)}
-.rg-vs-mon::before{content:"";position:absolute;z-index:-1;bottom:14px;left:50%;width:86%;height:18px;transform:translateX(-50%);background:radial-gradient(closest-side,#000b,#0000)}
 .rg-vs-mon>span:last-child{max-width:100%;padding:0 6px;border-radius:5px;background:#0b1420d9;font-size:11px;font-weight:900;line-height:17px;white-space:nowrap}
 .rg-vs-mon.big>span:last-child{font-size:13px;line-height:20px}
 .rg-vs-mon>span.long:last-child{max-width:none;padding:0 3px;font-size:10px;letter-spacing:-.04em}.rg-vs-mon.big>span.long:last-child{font-size:12px}.rg-vs-mon:last-child>span.long{position:relative;left:-14px}
 .rg-vs-half.stand .rg-vs-stage{padding-right:2px}.rg-vs-half.stand .rg-vs-mon:first-child>span.long{position:relative;left:9px}
 .rg-vs-cut{position:absolute;z-index:2;top:50%;left:-4%;width:108%;height:5px;margin-top:-2.5px;transform:rotate(-5deg);background:linear-gradient(#fff3c0,#e0ad45 45%,#8a5a18);box-shadow:0 0 0 1.5px #0a0d0c,0 4px 7px #000a}
 .rg-vs-disc{position:absolute;z-index:4;top:50%;left:50%;width:96px;height:96px;margin:-48px 0 0 -48px}
-.rg-vs-disc .face{position:absolute;inset:0;border-radius:50%;background:${RF_DISC} 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 5px #0a0d0c,0 6px 10px 4px #000a;animation:rgVsTurn 1.1s cubic-bezier(.1,.7,.2,1) both}
-.rg-vs-disc .face::after{content:"";position:absolute;inset:0;border-radius:50%;background:#1c100466}
+.rg-vs-disc .face{position:absolute;inset:0;border-radius:50%;background:linear-gradient(#1c100466,#1c100466),${RF_DISC} 50% 50%/102% no-repeat;box-shadow:0 0 0 3px #e0ad45,0 0 0 5px #0a0d0c,0 6px 10px 4px #000a;animation:rgVsTurn .36s cubic-bezier(.1,.7,.2,1) both}
 ${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{position:absolute;inset:0;display:grid;width:auto;height:auto;place-items:center;border-radius:0;background:none;box-shadow:none;font-size:36px;font-weight:900;font-style:normal;line-height:1;color:#ffe9b0;text-shadow:0 -1px 0 #000,0 3px 0 #0a0d0c,0 0 6px #000}
 .rg-vs-go{flex:none;font-size:20px;color:#ffd96a;text-shadow:0 2px 2px #000}
-/* 大きい札・字の札・石は、動き終わったら重ねたままにしない(終わりの形は動きの無い時と同じ)。全部で解くと、その度の描き直しがかえって重い */
-.rg-vs :is(.mh-vs-foe,.mh-vs-fade,.face){animation-fill-mode:backwards!important}
+/* 足もとの影と石の暗がりは、背景に重ねる(::before・::after にすると、動いている間、毎コマその分も計算する)。石の回転は VS の字が止まる時に一緒に止める(横の重さ・2026-12-23 実測) */
+/* 動いている間は重ねたまま触らず、全部が動き終わった時に一度だけ解く(終わりの形は動きの無い時と同じ)。1つずつ解くと、その度の描き直しで横が重い */
+.rg-vs[data-rg-still] :is(.mh-vs-foe,.mh-vs-fade,.mh-vs-mon-foe,.mh-vs-mon-me,.mh-vs-pop,.face){animation:none}
 @keyframes rgVsTurn{from{transform:rotate(-300deg)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.rg-vs-disc .face{animation:none}}
 @media(max-width:359px){${RF_H} .rg-vs-name>.rg-vs-style{max-width:none}${RF_H} .rg-vs-style>div{flex-wrap:nowrap;font-size:10px;letter-spacing:-.04em;white-space:nowrap}${RF_H} .rg-vs-style>div:last-child{font-size:12px}.rg-vs-name:has(.rg-vs-style){gap:6px}.rg-vs-name{min-height:46px;padding:3px 10px}.rg-vs-name b{font-size:16px}.rg-vs-name small{font-size:11px}.rg-vs-icon{width:60px;height:60px}.rg-vs-say{top:8px;padding:4px 8px;font-size:12px}.rg-vs-disc{width:72px;height:72px;margin:-36px 0 0 -36px}${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{font-size:27px}.rg-vs-stage{padding-bottom:42px}.rg-vs-half.me .rg-vs-stage{padding-top:34px}.rg-vs-half.me{--big:min(44*var(--cw),50*var(--ch))}}
@@ -675,13 +675,16 @@ const RefreshCardVsStand = ({ src, alt }) => {
 const refreshCardVsSize = () => { const t = rotationAwarePortalTarget(), turned = !!t && t !== document.body; return turned ? { w: window.innerHeight, h: window.innerWidth } : { w: window.innerWidth, h: window.innerHeight }; };
 const RefreshCardVs = ({ db, intro, who, short, step, meIcon, onTap }) => {
   useRefreshCardTint();
+  // 出てくる動き(mhVs*)が全部終わったら、重ねを一度に解く印を付ける(CSS の data-rg-still)
+  const ended = React.useRef(0);
+  const onEnd = (e) => { if (!String(e.animationName).startsWith('mhVs')) return; ended.current += 1; if (ended.current === e.currentTarget.querySelectorAll('[class*="mh-vs-"]').length) e.currentTarget.setAttribute('data-rg-still', ''); };
   const foe = intro.foe || {}, me = intro.me || {};
   // 画面の半分(縦は上下・横は左右)の大きさ。--cw・--ch はその 1%。🔄で回している時は、縦と横を入れ替えて見る
   const [size, setSize] = React.useState(() => refreshCardVsSize());
   React.useEffect(() => { const f = () => setSize(refreshCardVsSize()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   const wide = size.w > size.h;
   const long = (t) => (String(t || '').length > 11 ? 'long' : undefined);
-  return <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={onTap} className="rg-vs" style={{ '--cw': `${size.w / (wide ? 200 : 100)}px`, '--ch': `${size.h / (wide ? 100 : 200)}px` }}>
+  return <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={onTap} onAnimationEnd={onEnd} className="rg-vs" style={{ '--cw': `${size.w / (wide ? 200 : 100)}px`, '--ch': `${size.h / (wide ? 100 : 200)}px` }}>
     <style>{CARD_VS_CSS}</style>
     <RefreshCardBoardScene wide={wide}/>
     <div data-card-vs-side="foe" className={`rg-vs-half foe${who ? ' stand' : ''}`}>
