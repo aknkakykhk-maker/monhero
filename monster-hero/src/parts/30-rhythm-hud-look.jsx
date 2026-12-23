@@ -262,6 +262,19 @@ const rhythmHudLookBakeScreen=(cv,img,w,h,right,x,y)=>{
     g.drawImage(img,right?sx0+size-x0/w*size-sw:sx0+x0/w*size,sy0,sw,size,right?Math.round(ox*d)-1-i:Math.round(ox*d)+i,(oy+top)*d,1,h*z*d);}
   return W;
 };
+// 始まりの幕のジャケットが、棒まで飛んで吊られる動き(2026-12-23 社長「ジャケットの動いて吊られるのがかっこいい」r1223-156)。
+//   0〜70ms 少しふくらむ → 500ms までに弧を描いて棒へ → 棒が沈み、振り子のように揺れて 1350ms で止まる(カウントダウンの中で終わる)
+// 出発点は、いま出ている幕のジャケット。★幕を作り替える時は、ここの印も直す(rhythm-hud-look-shots.js が、飛ぶ動きが始まることを見張る)
+const RHYTHM_HUD_LOOK_FLY_FROM='[data-hl-intro-art],[data-intro-ring] [data-rhythm-song-intro-art]';
+const RHYTHM_HUD_LOOK_FLY_MS=1350,RHYTHM_HUD_LOOK_FLY_LIFT=70,RHYTHM_HUD_LOOK_FLY_LAND=500;
+// 棒に掛かったあとの沈み(px)
+const rhythmHudLookFlyDip=ms=>{const t=ms-RHYTHM_HUD_LOOK_FLY_LAND;return t<=0?0:5*Math.exp(-t/150)*Math.sin(t/260*Math.PI*2)*(1-Math.pow(t/(RHYTHM_HUD_LOOK_FLY_MS-RHYTHM_HUD_LOOK_FLY_LAND),4));};
+// 飛ぶ絵は、幕のジャケットと同じ大きさ(size)で置き、縮めながら吊り画面の形(幅 w・perspective(300px) rotateY(24deg) skewY(-3deg))へ合わせる。小さい絵を引き伸ばさないので、出だしがぼけない
+const rhythmHudLookFlyAt=(ms,{dx,dy,size,w,right})=>{
+  const end=w/size,side=right?-1:1,p=Math.max(0,Math.min(1,(ms-RHYTHM_HUD_LOOK_FLY_LIFT)/(RHYTHM_HUD_LOOK_FLY_LAND-RHYTHM_HUD_LOOK_FLY_LIFT))),ex=p*p*(1.7-.7*p),ey=1-Math.pow(1-p,2.2),t=Math.max(0,ms-RHYTHM_HUD_LOOK_FLY_LAND),u=t/(RHYTHM_HUD_LOOK_FLY_MS-RHYTHM_HUD_LOOK_FLY_LAND);
+  const lean=(p<1?-11*Math.sin(Math.PI*p):12*Math.exp(-t/270)*Math.sin(t/430*Math.PI*2)*(1-Math.pow(u,4)))*side,puff=1+.05*Math.sin(Math.PI*Math.min(1,ms/(RHYTHM_HUD_LOOK_FLY_LIFT*2.4))),px=.41*size*side,py=-(size/2+9/end),n=v=>v.toFixed(3);
+  return `translate(${n(dx*ex)}px,${n(dy*ey+rhythmHudLookFlyDip(ms))}px) scale(${(Math.pow(end,ex)*puff).toFixed(5)}) translate(${n(px)}px,${n(py)}px) rotate(${n(lean)}deg) translate(${n(-px)}px,${n(-py)}px) perspective(${n(300/end)}px) rotateY(${n(24*side*ex+lean*.9)}deg) skewY(${n(-3*side*ex)}deg)`;};
+const rhythmHudLookFlyFrames=fn=>{const n=54,out=[];for(let i=0;i<=n;i++)out.push({transform:fn(RHYTHM_HUD_LOOK_FLY_MS*i/n)});return out;};
 // 画面を斜めに切った2枚の幕と、切れ目の光。縦は上下に・横は左右に分かれる
 const RhythmHudLookHalves=({art})=>{const url=useRhythmHudLookBackdrop(art),bg=url?{backgroundImage:`linear-gradient(rgba(5,4,23,.5),rgba(5,4,23,.72)),url(${url})`}:undefined;
   return <><i data-hl-half="a" style={bg}/><i data-hl-half="b" style={bg}/><i data-hl-slash/></>;};
@@ -290,7 +303,7 @@ const RhythmHudLookIntro=({intro,song,difficulty,level,art,color,credit,isLandsc
 
 // ===== 演奏画面の中に1つ置く。CSS・ジャケット・残り時間・節目 =====
 const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,settings})=>{
-  const ref=useRef(null),fitRef=useRef(null),leftRef=useRef(null),jacketRef=useRef(null),screenRef=useRef(null),light=settings.lightweightMode||settings.effectAmount==='MINIMAL',lightRef=useRef(light);lightRef.current=light;const statusRef=useRef(status);statusRef.current=status;
+  const ref=useRef(null),fitRef=useRef(null),leftRef=useRef(null),jacketRef=useRef(null),screenRef=useRef(null),flyRef=useRef(null),flyStop=useRef(null),light=settings.lightweightMode||settings.effectAmount==='MINIMAL',lightRef=useRef(light);lightRef.current=light;const statusRef=useRef(status);statusRef.current=status;
   const spans=typeof RHYTHM_SONG_CLIMAX!=='undefined'&&Array.isArray(RHYTHM_SONG_CLIMAX[song.songId])?RHYTHM_SONG_CLIMAX[song.songId]:[];
   // 残り時間・終わりの15秒・サビ。見るのは 0.2 秒ごと、書くのは変わったときだけ
   useEffect(()=>{
@@ -323,7 +336,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
   },[endMs,song.songId,settings.sideMonsterMotion]);
   const judgeScale=Number(rhythmJudgeScaleStyle(settings).scale)||.8;
   // 吊り画面を焼いた絵に替える(絵がまだ届いていなければ、届いてから)。大きさが変わったら焼き直す
-  const hangRef=useRef(false),hang=()=>{const jacket=jacketRef.current,cv=screenRef.current,img=jacket&&jacket.querySelector('img'),root=jacket&&jacket.closest('main');if(!cv||!img||!root)return;hangRef.current=true;
+  const hangRef=useRef(false),hang=()=>{const jacket=jacketRef.current,cv=screenRef.current,img=jacket&&jacket.querySelector('img'),root=jacket&&jacket.closest('main');if(!cv||!img||!root)return;hangRef.current=true;if(flyStop.current)return;
     const go=()=>{try{const cs=getComputedStyle(jacket),[x,y,w,h]=[cs.left,cs.top,cs.width,cs.height].map(parseFloat),right=root.getAttribute('data-hl-hang')==='right';if(w>0&&rhythmHudLookBakeScreen(cv,img,w,h,right,x,y))root.setAttribute('data-hl-baked','1');}catch(e){}};   // 小数のまま渡す(offsetLeft は切り捨てで、替わる瞬間に1点ずれる)
     if(img.complete&&img.naturalWidth>0)go();else img.addEventListener('load',go,{once:true});},hangNow=useRef(hang);hangNow.current=hang;
   const comboSize=Math.max(1,(Number(settings.comboSize)||100)/100),nameOver=useRef(0),nameRan=useRef(false);
@@ -332,15 +345,23 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
   // 幕が開くとき: 表示が左右から抜かれ、ジャケットは幕の場所から自分の場所へ飛ぶ
   const phase=intro?(intro.closing?'open':'wait'):'open',phaseRef=useRef('');
   React.useLayoutEffect(()=>{
-    const root=ref.current&&ref.current.closest('main');if(!root)return;const before=phaseRef.current;phaseRef.current=phase;if(phase!=='open'||before==='open')return;if(before===''||light){hangNow.current();return;}
+    const root=ref.current&&ref.current.closest('main');if(!root)return;const before=phaseRef.current;phaseRef.current=phase;if(phase!=='open'&&flyStop.current)flyStop.current();if(phase!=='open'||before==='open')return;if(before===''||light){hangNow.current();return;}
     const ease='cubic-bezier(.16,.9,.24,1)',go=(sel,from,delay)=>{const el=root.querySelector(sel);if(el&&typeof el.animate==='function')el.animate([{transform:from,opacity:0},{transform:'none',opacity:1}],{duration:420,delay,easing:ease,fill:'backwards'});};
-    go('[data-rhythm-hud-left]','translateX(-105%)',120);go('[data-hl-rail]',`translateX(${root.getAttribute('data-hl-hang')==='right'?'':'-'}105%)`,160);go('[data-rhythm-hud-right]','translateX(105%)',120);go('[data-rhythm-song-clock]','translateY(-26px)',200);
+    go('[data-rhythm-hud-left]','translateX(-105%)',120);go('[data-rhythm-hud-right]','translateX(105%)',120);go('[data-rhythm-song-clock]','translateY(-26px)',200);
     root.querySelectorAll('[data-rhythm-side-monster]').forEach((el,i)=>{if(typeof el.animate==='function')el.animate([{transform:`translateX(${i%2===0?'-':''}130%)`},{transform:'none'}],{duration:460,delay:220+i*60,easing:ease,fill:'backwards'});});
-    const jacket=jacketRef.current,from=root.querySelector('[data-hl-intro-art]');
-    if(jacket&&from&&typeof jacket.animate==='function'){const a=RHYTHM_VIEW_ROTATION.rectOf(from),m=RHYTHM_VIEW_ROTATION.rectOf(root);
-      if(a.width>0&&jacket.offsetWidth>0){const cs=getComputedStyle(jacket),to=cs.transform,axis=cs.transformOrigin,k=a.width/jacket.offsetWidth,dx=a.left-m.left+a.width/2-(jacket.offsetLeft+jacket.offsetWidth/2),dy=a.top-m.top+a.height/2-(jacket.offsetTop+jacket.offsetHeight/2);
-        const rim=getComputedStyle(jacket).boxShadow;
-        const fly=jacket.animate([{transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(3)})`,transformOrigin:'50% 50%',boxShadow:rim==='none'?'none':`${(10/k).toFixed(2)}px ${(10/k).toFixed(2)}px 0 ${(3/k).toFixed(2)}px #050417,0 0 0 ${(3/k).toFixed(2)}px #fff`,zIndex:46},{transform:to==='none'?'none':to,transformOrigin:axis,boxShadow:rim,zIndex:46}],{duration:480,easing:'cubic-bezier(.5,.05,.2,1)'});from.style.visibility='hidden';fly.onfinish=()=>hangNow.current();}}
+    const jacket=jacketRef.current,flyer=flyRef.current,from=root.querySelector(RHYTHM_HUD_LOOK_FLY_FROM),box=from&&RHYTHM_VIEW_ROTATION.rectOf(from),edge=from?from.clientLeft:0,size=box?box.width-edge*2:0;
+    if(jacket&&flyer&&size>0&&jacket.offsetWidth>0&&typeof flyer.animate==='function'){
+      const m=RHYTHM_VIEW_ROTATION.rectOf(root),cs=getComputedStyle(jacket),[x,y,w,h]=[cs.left,cs.top,cs.width,cs.height].map(parseFloat),look=getComputedStyle(from),right=root.getAttribute('data-hl-hang')==='right',left=box.left-m.left+edge,top=box.top-m.top+edge,k=size/w,[gold,neon]=[flyer.querySelector('[data-hl-fly-rim="from"]'),flyer.querySelector('[data-hl-fly-rim="to"]')];
+      Object.assign(flyer.style,{left:`${left}px`,top:`${top}px`,width:`${size}px`,height:`${size}px`,transformOrigin:right?'100% 50%':'0 50%'});
+      // ふちは、幕の形と吊り画面の形を重ねて置き、透け具合だけで入れ替える
+      Object.assign(gold.style,{inset:`${-edge}px`,border:edge?`${edge}px solid ${look.borderTopColor}`:'0',borderRadius:look.borderTopLeftRadius,boxShadow:look.boxShadow});
+      neon.style.boxShadow=`0 0 0 ${2*k}px #0b0a22,0 0 0 ${3.5*k}px rgba(103,232,249,.75),${(right?-7:7)*k}px ${7*k}px 0 rgba(5,4,23,.55)`;
+      root.removeAttribute('data-hl-baked');root.setAttribute('data-hl-flying','1');from.style.visibility='hidden';
+      const way={dx:right?x+w-left-size:x-left,dy:y+h/2-top-size/2,size,w,right},time={duration:RHYTHM_HUD_LOOK_FLY_MS,fill:'both'},rail=root.querySelector('[data-hl-rail]'),flip=right?' scaleX(-1)':'';
+      const list=[flyer.animate(rhythmHudLookFlyFrames(ms=>rhythmHudLookFlyAt(ms,way)),time),gold.animate([{opacity:1},{opacity:1,offset:.12},{opacity:0,offset:.33},{opacity:0}],time),neon.animate([{opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.33},{opacity:1}],time)];
+      if(rail)list.push(rail.animate(rhythmHudLookFlyFrames(ms=>{const q=Math.max(0,Math.min(1,(ms-100)/300));return `translate(${((right?105:-105)*Math.pow(1-q,3)).toFixed(3)}%,${rhythmHudLookFlyDip(ms).toFixed(3)}px)${flip}`;}),time));
+      const end=()=>{if(flyStop.current!==end)return;flyStop.current=null;hangNow.current();root.removeAttribute('data-hl-flying');list.forEach(a=>{try{a.cancel();}catch(e){}});};
+      flyStop.current=end;list[0].onfinish=end;}
     else hangNow.current();
   },[phase]);
   // 100コンボごと: 数が一回り大きくなり、白い刃が横切る(道の上には何も出さない)
@@ -358,6 +379,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
     <div data-hl-left aria-hidden="true"><small>残り</small><b ref={leftRef}>{rhythmClockLabel(Number(endMs)||0)}</b></div>
     {art&&<i data-hl-rail aria-hidden="true"/>}{art&&<div ref={jacketRef} data-hl-jacket aria-hidden="true"><img src={art} alt="" draggable={false} decoding="async"/></div>}
     {art&&<canvas ref={screenRef} data-hl-screen aria-hidden="true"/>}
+    {art&&!light&&<div ref={flyRef} data-hl-fly aria-hidden="true"><i data-hl-fly-rim="to"/><img src={art} alt="" draggable={false} decoding="sync"/><i data-hl-fly-rim="from"/></div>}
     <b data-hl-record aria-hidden="true">自己ベスト更新</b>
     <i data-hl-cutline aria-hidden="true"/></>;
 };
@@ -501,6 +523,9 @@ ${M} [data-rhythm-lucky-banner] b,${M} [data-rhythm-lucky-banner][data-kind="rus
 ${M} [data-hl-jacket]{position:absolute;z-index:29;pointer-events:none}
 ${M} [data-hl-jacket] img{display:block;width:100%;height:100%;object-fit:cover}
 ${M} [data-hl-screen]{position:absolute;z-index:29;max-width:none;pointer-events:none;visibility:hidden}${M}[data-hl-baked] [data-hl-screen]{visibility:visible}${M}[data-hl-baked] [data-hl-jacket]{visibility:hidden;transform:none${X}}
+/* 幕から棒まで飛ぶ絵(飛んでいる間だけ出す)。その間、置いてある方は隠す */
+[data-hl-fly]{display:none;position:absolute;z-index:46;pointer-events:none;will-change:transform}${M}[data-hl-flying] [data-hl-fly]{display:block}${M}[data-hl-flying] :is([data-hl-jacket],[data-hl-screen]){visibility:hidden${X}}${M}[data-hl-status="paused"] [data-hl-fly]{visibility:hidden}
+[data-hl-fly] img{position:relative;display:block;width:100%;height:100%;object-fit:cover}[data-hl-fly-rim]{position:absolute;inset:0}
 @container (max-width:359px){${tall} [data-hl-name][data-len]{padding:4px 8px 4px 7px}}
 ${M} [data-hl-jacket]{left:calc(2.4cqw + var(--mh-sa-left,0px));top:var(--hl-jt);width:var(--hl-js);height:var(--hl-js);transform:perspective(300px) rotateY(24deg) skewY(-3deg);transform-origin:0 50%;box-shadow:0 0 0 2px #0b0a22,0 0 0 3.5px rgba(103,232,249,.75),7px 7px 0 rgba(5,4,23,.55)}
 ${wide} [data-hl-jacket]{left:calc(1.6cqw + var(--mh-sa-left,0px))}
