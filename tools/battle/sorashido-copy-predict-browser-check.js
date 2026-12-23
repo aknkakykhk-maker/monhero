@@ -12,6 +12,7 @@
 //   ③ 見た目は味方の枠の「攻N」と同じ部品(字の大きさ・色が同じ)
 //   ④ 実行時エラーが出ない
 // 土台(起動・始め方・1ターンの流し方)は ai-copy-invariants-browser-check.js から写した。
+const { useClearIfAsked, turnOf, openBattleLog } = require('./lib/battle-page-read');
 const { pickProParty } = require('./lib/pro-party-pick');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const TOOLS_DIR = require('path').join(__dirname, '..');
@@ -62,11 +63,9 @@ const HERO = process.env.HERO || 'ゴーレム';
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', deviceScaleFactor: SHOT ? 2 : 1 });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
-    await page.addInitScript((on) => { window.__CLEAR = on; }, process.env.CLEAR === '1');
     await page.addInitScript(() => {
-      // CLEAR=1: 全画面の一新の印を入れた端末(新しいタクティクスの画面)で同じ事を確かめる。公開の印が入った後は、付けなくても新しい画面になる
-      if (window.__CLEAR) localStorage.setItem('mh_home_refresh_preview_proto', '1');
       // 乱数は 0.30〜0.45 に寄せる。会心(当たる率は低い)が出ず、コピーはいちばんよい札を選ぶ(32-sorashido-copy.jsx の aiCopyPickOne は乱数が pick より小さいとき1番を選ぶ)。
       //   大きい側に寄せると、コピーがわざと2番目以下(守り)ばかり選んで攻撃しなかった。山札の並びは毎回同じになる
       let seed = 7; Math.random = () => { seed = (seed * 9301 + 49297) % 233280; return 0.3 + (seed / 233280) * 0.15; };
@@ -148,13 +147,10 @@ const HERO = process.env.HERO || 'ゴーレム';
 
     if (process.env.DEBUG) console.log('DOM', await page.evaluate(() => ({ hand: [...document.querySelectorAll('[data-hand-card]')].map((c) => [c.getAttribute('data-card-usable'), c.getAttribute('data-card-type'), c.textContent.slice(0, 10)]).slice(0, 6), slots: [...document.querySelectorAll('[data-slot-index]')].map((e) => e.tagName + ':' + e.getAttribute('data-slot-index') + ':' + !!e.querySelector('img')).join(','), action: document.querySelector('[data-battle-action]')?.outerHTML.slice(0, 160) })));
     const heroSlot = await page.evaluate(() => { const b = [...document.querySelectorAll('button[data-slot-index]')].find((x) => x.querySelector('img')); return b ? Number(b.getAttribute('data-slot-index')) : null; });
-    const turnNo = async () => { const m = (await text()).match(/(?:TURN|ターン) ?(\d+)\//); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     // バトルの記録から、コピーが敵へ当てたダメージの行を全部取る(「〜のコピーの 技 → 敵に N ダメージ」)
     const copyHits = async () => {
-      // 新しいタクティクスの画面は、記録を「調べる」の中から開く
-      if (await page.evaluate(() => { const b = document.querySelector('[data-battle-log-button]') || document.querySelector('[data-tactics-clear-look]'); if (b) b.click(); return !!b && b.hasAttribute('data-tactics-clear-look'); })) {
-        await page.locator('[data-tc-look="log"]').click({ timeout: 3000 }).catch(() => {});
-      }
+      await openBattleLog(page);
       await page.waitForTimeout(400);
       const t = await page.evaluate(() => document.body.innerText);
       await page.getByRole('dialog', { name: 'バトルの記録' }).getByRole('button', { name: '閉じる' }).dispatchEvent('click').catch(() => {}); // ほかの案内の「閉じる」を押さない

@@ -14,6 +14,7 @@
 //   ④ 敵を押すと、敵のライフ・攻撃力・かかっている効果が出る。ライフは画面上の帯と同じ値
 //   ⑤ クラシックのチャレンジ(タクティクス以外)でも、味方の枠を押すと同じ詳細が開く
 //   ⑥ どの窓も幅390で文字がはみ出さない
+const { useClearIfAsked, turnOf } = require('./lib/battle-page-read');
 const TOOLS_DIR = require('path').join(__dirname, '..');
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const { pickProParty } = require('./lib/pro-party-pick');
@@ -61,6 +62,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     // ★Service Worker を止める。下の page.route(data/enemy-monsters.js の敵ライフの書き換え)は、Service Worker が返した読み込みには掛からない。
     //   2026-10-27 の #3868 からデータの JS も Service Worker が返すようになり、書き換えが効かず WAVE1 の敵が1手で倒れて落ちていた
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -240,7 +242,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         await page.waitForTimeout(400);
       }
     };
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\/20/); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     const playAttackTurn = async (attack = true) => {
       const before = await turnNo();
       const s = await heroSlot();
@@ -343,10 +345,12 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         const box = document.querySelector(`button[data-slot-index="${i}"]`);
         // ★2026-10-30 からタクティクスの「マーク×数」は効果の札(ExEffectChips・data-ex-effect)にまとまった(melody-kuromy-browser-check と同じ見方)。
         //   古い札(data-stack-mark)と新しい札の両方を見る。隠してある札(data-ex-effect-hidden)は数えない
-        return [...(box ? box.querySelectorAll('[data-stack-mark],[data-ex-effect]:not([data-ex-effect-hidden])') : [])].map((m) => {
+        return [...(box ? box.querySelectorAll(document.querySelector('[data-tactics-clear]') ? '.tc-fxp:not(.is-more),[data-tactics-ex-mark]' : '[data-stack-mark],[data-ex-effect]:not([data-ex-effect-hidden])') : [])].map((m) => {
           const cs = getComputedStyle(m), a = box.getBoundingClientRect(), b = m.getBoundingClientRect();
           const alpha = Number((cs.backgroundColor.match(/rgba?\(([^)]+)\)/) || [])[1]?.split(',')[3] ?? 1);
           const rgb = (cs.backgroundColor.match(/rgba?\(([^)]+)\)/) || [])[1]?.split(',').slice(0, 3).map(Number) || [0, 0, 0];
+          // 新しいタクティクスの画面は、五角形の印(.tc-fxp)と「EX中 3」。どちらも濃い地で、縁の輪は「EX中」だけ
+          if (document.querySelector('[data-tactics-clear]')) return { clear: true, kind: m.getAttribute('data-cat') || m.textContent.trim(), alpha, ring: cs.boxShadow, inSlot: b.width > 0 && b.left >= a.left - 0.5 && b.right <= a.right + 0.5 && b.top >= a.top - 0.5 && b.bottom <= a.bottom + 0.5 };
           return { kind: m.getAttribute('data-stack-mark') || m.getAttribute('data-ex-effect'), chip: !m.hasAttribute('data-stack-mark'), tone: m.getAttribute('data-ex-effect-kind'), rgb, ring: cs.boxShadow, alpha, shadow: cs.textShadow, inSlot: b.left >= a.left && b.right <= a.right && b.top >= a.top && b.bottom <= a.bottom };
         });
       }, mSlot);
@@ -354,10 +358,10 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       // 古い「マーク×数」(data-stack-mark・2026-10-13 社長): 地は薄く(下の絵が透ける)、字に縁取り
       // 新しい効果の札(data-ex-effect・2026-10-27〜29 社長「案A」): 強化=緑・弱化=赤・溜まる物=紫の地と、縁の輪(ring)で読ませる。
       //   地は濃いめのまま透かさない(2026-11-05 社長「今の濃さのまま」。10/13 の「地を薄く」は古い札だけの決まり)
-      const oldMarks = marks.filter((m) => !m.chip), chips = marks.filter((m) => m.chip);
+      const clearMarks = marks.filter((m) => m.clear), oldMarks = marks.filter((m) => !m.chip && !m.clear), chips = marks.filter((m) => m.chip);
       const toneOk = (m) => { const [r, g, b] = m.rgb; return m.tone === 'buff' ? g > r && g > b : m.tone === 'debuff' ? r > g && r > b : m.tone === 'stack' ? b > g && r > g : false; };
-      check('マーク×数の地は薄い(不透明度0.5以下で、下の絵が透ける)/効果の札は種類の色の地で濃いめ(不透明度0.8以上・透かさない)', marks.length > 0 && oldMarks.every((m) => m.alpha <= 0.5) && chips.every((m) => toneOk(m) && m.alpha >= 0.8), JSON.stringify(marks.map((m) => (m.chip ? `${m.tone}:${m.rgb}:${m.alpha}` : m.alpha))));
-      check('地を薄くしたぶん、字に縁取りがあって読める/効果の札は縁の輪がある', marks.length > 0 && oldMarks.every((m) => m.shadow && m.shadow !== 'none') && chips.every((m) => m.ring && m.ring !== 'none'));
+      check('マーク×数の地は薄い(不透明度0.5以下で、下の絵が透ける)/効果の札は種類の色の地で濃いめ(不透明度0.8以上・透かさない)', marks.length > 0 && oldMarks.every((m) => m.alpha <= 0.5) && chips.every((m) => toneOk(m) && m.alpha >= 0.8) && clearMarks.every((m) => m.alpha >= 0.8), JSON.stringify(marks.map((m) => (m.chip ? `${m.tone}:${m.rgb}:${m.alpha}` : m.alpha))));
+      check('地を薄くしたぶん、字に縁取りがあって読める/効果の札は縁の輪がある', marks.length > 0 && oldMarks.every((m) => m.shadow && m.shadow !== 'none') && chips.every((m) => m.ring && m.ring !== 'none') && clearMarks.filter((m) => /^EX/.test(m.kind)).every((m) => m.ring && m.ring !== 'none'));
       check('マーク×数は枠からはみ出さない', marks.every((m) => m.inSlot));
       await shot('after-marks');
       // ② タップで EX の窓 → 能力・効果
@@ -387,7 +391,9 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       // ステータス(Hero Scan)のちからと同じ値か(メロディーにはトリックスタート・運命が無いので、同じになるはず)
       const atkNow = Number(((ally && ally.atk) || '').replace(/,/g, '').match(/ちから (\d+)/)?.[1]);
       await closeExPanel();
-      await page.locator('button[aria-label="勇者モンのステータス"]').click();
+      // 新しい画面では、ステータスは「調べる」の中
+      if (await page.locator('[data-tactics-clear-look]').count()) { await page.locator('[data-tactics-clear-look]').click(); await page.locator('[data-tc-look="status"]').click(); }
+      else await page.locator('button[aria-label="勇者モンのステータス"]').click();
       await page.waitForTimeout(400);
       const scanAtk = await page.evaluate((i) => Number((document.querySelector(`[data-tactics-status-slot="${i}"] [data-tactics-status-stat="atk"]`)?.childNodes[0]?.textContent || '').replace(/,/g, '')), mSlot);
       check('ちからのいまの値は「ステータス」の値と同じ', Number.isFinite(atkNow) && atkNow === scanAtk, `詳細 ${atkNow} / ステータス ${scanAtk}`);
@@ -398,7 +404,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       //   その分岐の順番(置き先の操作が先・詳細は pendingCard が無いときだけ)は unit-detail-check.js がコードで見る
       // ④ 敵を押す
       const enemyHpBar = (await bodyText()).match(/([\d,]+) \/ ([\d,]+)/);
-      await page.locator('[data-enemy-tap-detail]').click({ position: { x: 40, y: 40 }, timeout: 10000 });
+      await page.locator(await page.locator('[data-tactics-clear-foe]').count() ? '[data-tactics-clear-foe]' : '[data-enemy-tap-detail]').click({ position: { x: 40, y: 40 }, timeout: 10000 });
       await page.waitForTimeout(400);
       const en = await page.evaluate(() => {
         const p = document.querySelector('[data-battle-unit-detail="enemy"]');

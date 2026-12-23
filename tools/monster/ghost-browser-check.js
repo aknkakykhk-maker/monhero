@@ -7,6 +7,7 @@
 // ここは「本当に遊べるか」を見る。タクティクスプロでゴーストを勇者モンにして、攻撃カードでターンを進める。
 //   ① 勇者特性「トリックスタート」: 1ターン目と4ターン目に抽選が出る / 攻撃が当たるとガッツが戻る
 // 土台は tools/mode/tactics-ex-skills-browser-check.js(起動・難易度・勇者えらび・配置の進め方)をそのまま写した
+const { useClearIfAsked, turnOf } = require('../battle/lib/battle-page-read');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 // タクティクス専用 EXスキル(STEP1: 共通基盤)を、実際のブラウザで操作して確かめる。
@@ -66,6 +67,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     // ★Service Worker を止める。下の page.route(data/enemy-monsters.js の敵ライフの書き換え)は、Service Worker が返した読み込みには掛からない。
     //   2026-10-27 の #3868 からデータの JS も Service Worker が返すようになり、書き換えが効かず WAVE1 の敵が1手で倒れて落ちていた
     const page = await browser.newPage({ viewport: { width: 375, height: 667 }, serviceWorkers: 'block' });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -248,7 +250,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         await page.waitForTimeout(400);
       }
     };
-    const turnNo = async () => { const m = (await text()).match(/TURN (\d+)\/20/); return m ? Number(m[1]) : null; };
+    const turnNo = async () => turnOf(await text());
     const playAttackTurn = async (attack = true) => {
       const before = await turnNo();
       const s = await heroSlot();
@@ -372,7 +374,9 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         const confusedShown = await page.evaluate(() => !!document.querySelector('[data-enemy-confused]'));
         // 札はアイコン表示だと文字が短いので、名前は title(aria-label)で見る
         // 2026-10-06 から、乱心の残りターンは敵の名前の横の簡易表示「敵の状態」に出る(味方の強化の札とは別)
-        const chip = await page.evaluate(() => { const el = document.querySelector('[data-enemy-debuff="confuse"]'); return !!el && /残り\d+T/.test(el.getAttribute('aria-label') || ''); });
+        const chip = await page.evaluate(() => { const el = document.querySelector('[data-enemy-debuff="confuse"]'); if (el) return /残り\d+T/.test(el.getAttribute('aria-label') || '');
+          // 新しいタクティクスの画面は、敵の名前の横の印。名前と残りターンは読み上げの文に全部入る
+          return /乱心[^、]* \d+/.test(document.querySelector('[data-tactics-clear-foe] [data-tactics-clear-fx]')?.getAttribute('aria-label') || ''); });
         check('乱心の残りターンが敵の状態の列に出る', chip || confusedShown);
         if (!confusedShown) {
           await page.evaluate(() => { window.__realRandom = Math.random; Math.random = () => 0.1; });
