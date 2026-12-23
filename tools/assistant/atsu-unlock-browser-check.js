@@ -108,11 +108,14 @@ const openAssistantList = async (page) => {
   // 2026-11-23 プロフィール案B: 名刺のページから扉「助手」を押して進む
   await page.evaluate(() => document.querySelector('[data-profile-door="assistant"]')?.click());
   await page.waitForTimeout(700);
-  await page.evaluate(() => document.querySelector('button[aria-pressed="false"][class*="min-h-[52px]"]')?.click());
+  // 新しい見た目(印 HOME_REFRESH_PUBLIC_RELEASE)では、顔の札を押すと同じ選ぶ窓が開く。札はページの「いっしょに遊ぶ助手」の並びにある
+  await page.evaluate(() => (document.querySelector('button[aria-pressed="false"][class*="min-h-[52px]"]')
+    || [...document.querySelectorAll('button[aria-pressed="false"]')].find((b) => b.querySelector('img') && /きき/.test(b.innerText || '')))?.click());
   await page.waitForTimeout(1000);
 };
 const pickerText = (page) => page.evaluate(() => {
-  const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手'));
+  // 選ぶ窓(「いつでも変えられます」が中にある)だけを見る。ページにも同じ題の並びがある
+  const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手') && /いつでも変えられます/.test(x.parentElement.innerText || ''));
   return h ? (h.parentElement.innerText || '').replace(/\s+/g, ' ') : '';
 });
 
@@ -186,7 +189,7 @@ const pickerText = (page) => page.evaluate(() => {
       await openAssistantList(page);
       await shot(page, '08-select-unlocked');
       const picked = await page.evaluate(() => {
-        const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手'));
+        const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手') && /いつでも変えられます/.test(x.parentElement.innerText || ''));
         const b = h && [...h.parentElement.querySelectorAll('button')].find(x => /あつ/.test(x.innerText || ''));
         if (b) b.click();
         return !!b;

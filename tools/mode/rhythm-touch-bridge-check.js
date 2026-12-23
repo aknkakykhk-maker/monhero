@@ -279,7 +279,7 @@ const seed = () => {
     await passTitle(page2, { timeout: 30000 });
     await page2.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText2('受け取る|閉じる|OK|閉じる'))) break; await page2.waitForTimeout(250); }
-    await clickText2('モンヒロビート');
+    if (!(await page2.evaluate(() => { const b = document.querySelector('[data-home-fac="rhythm"]'); if (b) b.click(); return !!b; }))) await clickText2('モンヒロビート'); // 新しいホームは名前が絵の中にあるので、施設の名札で探す
     // モンヒロビートは入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
     await page2.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});await page2.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
     await page2.waitForSelector('[data-rhythm-demo-start]', { timeout: 30000 });

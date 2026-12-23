@@ -58,9 +58,13 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
       const k = /se-su-win\b/.test(String(src || '')) ? 'victory' : /se-su-lose\b/.test(String(src || '')) ? 'trainingFail' : 'otherFile';
       window.__se[k] = (window.__se[k] || 0) + 1; return Promise.resolve(null);
     };
+    // 新しい試合の画面(印 monsucBoutNew)の技・足音・決着の音は、止める口つき(seFileHandle)で鳴る。技に使う音だけを数える
+    if (typeof SuccessSound !== 'undefined' && SuccessSound && typeof SuccessSound.seFileHandle === 'function') SuccessSound.seFileHandle = (src) => { const etc = /se-mb-(?:step|fight|hop|land|crowd|charge|fall|blow|ko|win)/.test(String(src || '')); const k = /se-su-win\b/.test(String(src || '')) ? 'victory' : etc ? 'boutEtc' : 'boutHit'; window.__se[k] = (window.__se[k] || 0) + 1; return Promise.resolve(null); };
     window.__fx = 0;
     window.__acc = {};
-    new MutationObserver(() => { if (document.querySelector('[data-skill-fx]')) window.__fx++; ['.msa-dim', '.msa-flash', '.msa-critcut', '.msa-dust', '.msa-fin', '.msa-burst', '[data-msa-tier]', '.msa-ko.big', '[data-msa-judge]'].forEach((q) => { if (document.querySelector(q)) window.__acc[q] = (window.__acc[q] || 0) + 1; }); }).observe(document.body, { subtree: true, childList: true });
+    // 新しい画面の数字と K.O. は、用意した字を出したり消したりする(増えないので、下の見張りでは拾えない)。短い間隔で見る
+    setInterval(() => { const seen = (q) => [...document.querySelectorAll(q)].some((x) => getComputedStyle(x).visibility === 'visible' && x.textContent); if (seen('.mbx-num')) window.__acc.num = (window.__acc.num || 0) + 1; if (seen('.mbx-ko')) window.__acc.ko = (window.__acc.ko || 0) + 1; }, 40);
+    new MutationObserver(() => { if (document.querySelector('[data-skill-fx], .msa-stage.mbx-on')) window.__fx++; ['.msa-dim', '.msa-flash', '.msa-critcut', '.msa-dust', '.msa-fin', '.msa-burst', '[data-msa-tier]', '.msa-ko.big', '[data-msa-judge]'].forEach((q) => { if (document.querySelector(q)) window.__acc[q] = (window.__acc[q] || 0) + 1; }); }).observe(document.body, { subtree: true, childList: true });
     const SUC = MONHERO_SUCCESS.create({ calc: MASMON_CALC, apt: AMG_APT, init: AMG_INIT, techs: ASSISTANT_MASMON_TECHS, monsters: ALL_PLAYER_MONSTERS, regulars: MONSUC_REGULARS, cupNames: MONSUC_REGULAR_CUPS });
     const s = JSON.parse(JSON.stringify(SUC.newRun({ id: 'arena-check', species: SPECIES, aid: 'mua', rivals: [{ name: 'こんこ', species: 'Kyubi', stats: { life: 455, pow: 472, wise: 180, hit: 341, eva: 260, tough: 498 } }] })));
     s.stats = { life: 412, pow: 506, wise: 233, hit: 380, eva: 198, tough: 441 }; s.turn = 24;
@@ -83,7 +87,7 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
     // 段C(2026-11-14 社長): 技の札の技名が札からはみ出さない(幅390・320)。「前進」は右向き・「後退」は左向きで、ボタンも左に後退・右に前進
     for (const [w, sp] of [[390, 'Mocchi'], [320, 'Mocchi'], [390, 'Pandora'], [320, 'Pandora']]) {
       const { page } = await open(browser, 'no-preference', w, sp);
-      await page.waitForFunction(() => document.querySelector('[data-msxm="act"] .msxm-btn:not([disabled])'), null, { timeout: 30000 });
+      await page.waitForFunction(() => document.querySelector('[data-msxm="act"] :is(.msxm-btn,.mbv-ops button):not([disabled])'), null, { timeout: 30000 });
       if (w === 390 && sp === 'Mocchi') {
         const issues = await page.evaluate(() => {
           const errors = [];
@@ -107,8 +111,9 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
       await page.waitForTimeout(500);
       const ov = await page.evaluate(() => {
         const bad = [];
-        document.querySelectorAll('.msa-dc-c').forEach((c) => { const r = c.getBoundingClientRect(); c.querySelectorAll('*').forEach((x) => { const q = x.getBoundingClientRect(); if (q.width && (q.right > r.right + 0.5 || q.left < r.left - 0.5)) bad.push((x.textContent || '').slice(0, 14)); }); const t = c.querySelector('[data-msa-tn]'); if (t && t.scrollWidth > t.clientWidth + 1) bad.push(`scroll:${t.textContent.slice(0, 14)}`); });
+        document.querySelectorAll('.msa-dc-c, .mbv [data-msa-dc-card]').forEach((c) => { const r = c.getBoundingClientRect(); c.querySelectorAll('*').forEach((x) => { const q = x.getBoundingClientRect(); if (q.width && (q.right > r.right + 0.5 || q.left < r.left - 0.5)) bad.push((x.textContent || '').slice(0, 14)); }); const t = c.querySelector('[data-msa-tn]'); if (t && t.scrollWidth > t.clientWidth + 1) bad.push(`scroll:${t.textContent.slice(0, 14)}`); });
         const sw = document.querySelector('.msa-ctlsw'); if (sw && sw.scrollWidth > sw.clientWidth + 1) bad.push('ctlsw');
+        document.querySelectorAll('.mbv-ops button, .mbv-tools button').forEach((b) => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const q = g.getBoundingClientRect(); if (q.right > r.right + 0.5 || q.left < r.left - 0.5) bad.push(b.textContent.slice(0, 10)); });
         return bad;
       });
       if (process.argv.includes('--shots') && sp === 'Pandora') await page.screenshot({ path: path.join(ROOT, 'docs', 'progress', 'masmon-battle', 'stage-c', `monsuc-manual-${w}.png`) });
@@ -132,7 +137,7 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
           const did = await page.evaluate(() => {
             const c = document.querySelector('[data-msa-dc="manual"] [data-msa-dc-card].now:not([disabled])');
             if (c) { c.click(); const t = document.querySelector('[data-msa-sheet] [data-msxm-tech]:not([disabled])'); if (t) { t.click(); return 'tech'; } const x = document.querySelector('[data-msa-sheet-close]'); if (x) x.click(); }
-            const b = [...document.querySelectorAll('.msxm-btn:not([disabled])')].find((y) => /ためる|ガード|前進|後退/.test(y.textContent)); if (b) { b.click(); return 'other'; }
+            const b = [...document.querySelectorAll(':is(.msxm-btn,.mbv-ops button):not([disabled])')].find((y) => /ためる|ガード|前進|後退/.test(y.textContent)); if (b) { b.click(); return 'other'; }
             return null;
           });
           if (did) mine++;
@@ -151,7 +156,7 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
         if (st.sulk) { seen = true; callSeen = st.call; break; }
         if (st.end) break;
         // 版10(r1115-133): ためた番は16たまるので、すぐ満タンになり「ためる」が押せなくなる。そのときはガードで手番を進める
-        if (st.act) await page.evaluate(() => { const bs = [...document.querySelectorAll('.msxm-btn:not([disabled])')]; const b = bs.find((y) => /ためる/.test(y.textContent)) || bs.find((y) => /ガード/.test(y.textContent)); if (b) b.click(); });
+        if (st.act) await page.evaluate(() => { const bs = [...document.querySelectorAll(':is(.msxm-btn,.mbv-ops button):not([disabled])')]; const b = bs.find((y) => /ためる/.test(y.textContent)) || bs.find((y) => /ガード/.test(y.textContent)); if (b) b.click(); });
         await page.waitForTimeout(80);
       }
       if (seen && process.argv.includes('--shots')) await page.screenshot({ path: path.join(ROOT, 'docs', 'progress', 'masmon-battle', 'stage-c', 'monsuc-imi-fumei.png') });
@@ -192,7 +197,7 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
     // ②〜④ ふつうの動き
     {
       const { page, errs } = await open(browser, 'no-preference');
-      await page.waitForFunction(() => document.querySelector('[data-msxm="act"] .msxm-btn:not([disabled])'), null, { timeout: 30000 });
+      await page.waitForFunction(() => document.querySelector('[data-msxm="act"] :is(.msxm-btn,.mbv-ops button):not([disabled])'), null, { timeout: 30000 });
       check('② 試合の画面を開くと、バトルの曲の口が立つ', await page.evaluate(() => MH_BATTLE_BGM.on === true));
       // 技の札は間合いごとの4枚(2026-11-13 社長)。札に命中%・ガッツ、押すと一覧(撃つ前の命中%・ガッツ・届く距離)
       const pShown = await page.evaluate(async () => {
@@ -211,22 +216,22 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
       // 自分で3手(届く技があれば技・無ければ前へ)
       let cutP = false;
       for (let k = 0; k < 3; k++) {
-        await page.waitForFunction(() => document.querySelector('[data-msxm="act"] .msxm-btn:not([disabled])'), null, { timeout: 30000 });
+        await page.waitForFunction(() => document.querySelector('[data-msxm="act"] :is(.msxm-btn,.mbv-ops button):not([disabled])'), null, { timeout: 30000 });
         await page.evaluate(() => { const c = document.querySelector('[data-msa-dc="manual"] [data-msa-dc-card].now:not([disabled])'); if (c) c.click(); });
         await page.waitForTimeout(150);
-        await page.evaluate(() => { const t = document.querySelector('[data-msxm-tech]:not([disabled])'); if (!t) { const x = document.querySelector('[data-msa-sheet-close]'); if (x) x.click(); } const f = [...document.querySelectorAll('.msxm-btn:not([disabled])')].find((x) => /前進|前へ/.test(x.textContent)); (t || f || document.querySelector('.msxm-btn:not([disabled])')).click(); });
+        await page.evaluate(() => { const t = document.querySelector('[data-msxm-tech]:not([disabled])'); if (!t) { const x = document.querySelector('[data-msa-sheet-close]'); if (x) x.click(); } const f = [...document.querySelectorAll(':is(.msxm-btn,.mbv-ops button):not([disabled])')].find((x) => /前進|前へ/.test(x.textContent)); (t || f || document.querySelector(':is(.msxm-btn,.mbv-ops button):not([disabled])')).click(); });
         for (let w = 0; w < 30 && !cutP; w++) { await page.waitForTimeout(100); cutP = await page.evaluate(() => { const c = document.querySelector('[data-msa-cut]'); return !!c && /命中 \d+%/.test(c.textContent); }); }
       }
       check('④ 技の名前の帯に命中%', cutP);
       // 操作欄は演出中も押せない形で出たまま(r1115-050② 案L1)なので、押せるようになってから「オートにする」を押す
-      await page.waitForFunction(() => document.querySelector('.msxm-auto:not([disabled])') && document.querySelector('[data-msxm="act"] .msxm-btn:not([disabled])'), null, { timeout: 30000 });
-      await page.evaluate(() => { const a = document.querySelector('.msxm-auto:not([disabled])'); if (a) a.click(); });
+      await page.waitForFunction(() => document.querySelector(':is(.msxm-auto,.mbv-tools [data-msa-ctl]):not([disabled])') && document.querySelector('[data-msxm="act"] :is(.msxm-btn,.mbv-ops button):not([disabled])'), null, { timeout: 30000 });
+      await page.evaluate(() => { const a = document.querySelector(':is(.msxm-auto,.mbv-tools [data-msa-ctl]):not([disabled])'); if (a) a.click(); });
       // 段C(2026-11-14): オートでも、自分の側の技の札4枚・⏸・見せ場だけ・実況が付く(助手マスモン対戦と同じ操作)
       await page.waitForTimeout(700);
       const SHOT_DIR = path.join(ROOT, 'docs', 'progress', 'masmon-battle', 'stage-c');
       if (process.argv.includes('--shots')) await page.screenshot({ path: path.join(SHOT_DIR, 'monsuc-auto.png') });
       const stc = await page.evaluate(async () => {
-        const cards = document.querySelectorAll('[data-msa-cards] [data-msa-dc-card]').length;
+        const cards = document.querySelectorAll('[data-msa-cards] [data-msa-dc-card], .mbv-cards[data-msa-dc="A"] [data-msa-dc-card]').length;
         const pause = document.querySelector('[data-msc-pause]'), hl = document.querySelector('[data-msc-hl]');
         if (!pause || !hl) return { cards, pause: !!pause, hl: !!hl };
         const posOf = () => Number(document.querySelector('[data-msc-match]').dataset.msaPos);
@@ -236,16 +241,16 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
         return { cards, pause: true, hl: true, held: p0 === p1 };
       });
       check('段C: オートで、技の札4枚・⏸(押すと止まる)・★見せ場が出る', stc.cards === 4 && stc.pause && stc.hl && stc.held === true, JSON.stringify(stc));
-      await page.evaluate(() => { const b = [...document.querySelectorAll('.msa-tools button')].find((x) => x.textContent === '×4'); if (b) b.click(); });
+      await page.evaluate(() => { const b = [...document.querySelectorAll(':is(.msa-tools,.mbv-tools) button')].find((x) => x.textContent === '×4'); if (b) b.click(); });
       await page.waitForFunction(() => document.querySelector('[data-msc-end]'), null, { timeout: 180000 }).catch(() => {});
       await page.waitForTimeout(600);
       const se = await page.evaluate(() => window.__se);
-      const hitSe = (se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0) + (se.guard || 0) + (se.trainingMove || 0) + (se.rnwHit || 0) + (se.rnwGuard || 0) + (se.rnwMiss || 0);
-      check('③ 技の音(当たる・会心・ガード・はずれ)が鳴る', hitSe >= 3 && ((se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0) + (se.rnwHit || 0)) > 0, JSON.stringify(se));
+      const hitSe = (se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0) + (se.guard || 0) + (se.trainingMove || 0) + (se.rnwHit || 0) + (se.rnwGuard || 0) + (se.rnwMiss || 0) + (se.boutHit || 0);
+      check('③ 技の音(当たる・会心・ガード・はずれ)が鳴る', hitSe >= 3 && ((se.attack || 0) + (se.enemyAttack || 0) + (se.crit || 0) + (se.rnwHit || 0) + (se.boutHit || 0)) > 0, JSON.stringify(se));
       check('③ 決着で勝ち/負けの音が1回', ((se.victory || 0) + (se.trainingFail || 0)) === 1, `${se.victory || 0}/${se.trainingFail || 0}`);
       check('⑤(対照) ふつうの設定では技の動きが出る', await page.evaluate(() => window.__fx > 0));
       const acc = await page.evaluate(() => window.__acc);
-      check('⑥ ふつうの設定では、数字の大きさ・KO の文字・土煙が出る', acc['[data-msa-tier]'] > 0 && (acc['.msa-ko.big'] > 0 || acc['[data-msa-judge]'] > 0) && acc['.msa-dust'] > 0, JSON.stringify(acc));
+      check('⑥ ふつうの設定では、数字の大きさ・KO の文字・土煙が出る', (await page.evaluate(() => typeof msxBoutOn === 'function' && msxBoutOn())) ? acc.num > 0 && (acc.ko > 0 || acc['[data-msa-judge]'] > 0) /* 新しい画面は、土煙も数字も1枚の面に描く */ : acc['[data-msa-tier]'] > 0 && (acc['.msa-ko.big'] > 0 || acc['[data-msa-judge]'] > 0) && acc['.msa-dust'] > 0, JSON.stringify(acc));
       await page.evaluate(() => window.__root.unmount());
       check('② 閉じると、バトルの曲の口が下りる', await page.evaluate(() => MH_BATTLE_BGM.on === false && MH_BATTLE_BGM.n === 0));
       check('実行時エラーなし(ふつう)', errs.length === 0, errs.slice(0, 2).join(' / '));
@@ -254,8 +259,8 @@ const open = async (browser, reducedMotion, width = 390, species = 'Mocchi', loy
     // ⑤ 動きを減らす
     {
       const { page, errs } = await open(browser, 'reduce');
-      await page.waitForFunction(() => document.querySelector('[data-msxm="act"] .msxm-btn:not([disabled])'), null, { timeout: 30000 });
-      await page.evaluate(() => { const a = document.querySelector('.msxm-auto'); if (a) a.click(); });
+      await page.waitForFunction(() => document.querySelector('[data-msxm="act"] :is(.msxm-btn,.mbv-ops button):not([disabled])'), null, { timeout: 30000 });
+      await page.evaluate(() => { const a = document.querySelector(':is(.msxm-auto,.mbv-tools [data-msa-ctl])'); if (a) a.click(); });
       await page.waitForFunction(() => document.querySelector('[data-msc-end]'), null, { timeout: 180000 }).catch(() => {});
       check('⑤ 動きを減らす設定では、技の動き(SkillFxMotion)を出さない', await page.evaluate(() => window.__fx === 0 && !!document.querySelector('[data-msc-end]')));
       check('⑤ 動きを減らしても効果音は鳴る(音の設定は別)', await page.evaluate(() => Object.keys(window.__se).length > 0));
