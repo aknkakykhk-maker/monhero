@@ -13,6 +13,10 @@ const HOME_TALK_CSS = `
 .mh-talk-tx{font-size:14px;font-weight:900;line-height:1.45;text-shadow:0 1px 2px #000a;word-break:auto-phrase;overflow-wrap:anywhere;white-space:normal}
 .mh-talk[data-kind="small"] .mh-talk-tx{font-size:13px;line-height:1.35}
 .mh-home-refresh .mh-home-assistant .mh-talk [data-bubble-text]{font-size:inherit!important;line-height:inherit!important;margin:0!important}
+/* 前の吹き出しの、背の低い横画面だけの決まり(中の1つめを縮める・2つめの余白を詰める)を、この板には当てない */
+.mh-home-refresh .mh-home-assistant .mh-talk.mh-talk[data-assistant-bubble]>*{zoom:1!important}
+.mh-home-refresh .mh-home-assistant .mh-talk.mh-talk[data-assistant-bubble]>.mh-talk-body{padding-block:var(--tk-pt,12px) var(--tk-pb,16px)!important}
+.mh-talk[data-noart] .mh-talk-nm{left:4px!important;padding:1px 7px 2px;font-size:11px}
 .mh-talk .mh-talk-nx{position:absolute;right:2px;bottom:-3px;min-width:34px;height:24px;padding:0;border:0;background:none;font-size:11px;font-weight:900;line-height:24px;text-align:center;color:#ffe08a}
 .mh-talk .mh-talk-x{position:absolute;z-index:3;right:-7px;top:-11px;width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent;background:${rfStone('#7a4a5e')};display:grid;place-items:center;font-size:12px;font-weight:900;line-height:1;box-shadow:0 0 0 1.5px #0a0d0c}
 .mh-talk-x::after{content:'';position:absolute;inset:-11px}
@@ -20,6 +24,10 @@ const HOME_TALK_CSS = `
 .mh-talk-chips{display:flex;justify-content:flex-end;gap:10px;margin:5px 30px -10px 0}
 .mh-talk-chips button{position:relative;min-width:26px;height:24px;padding:0 9px;border:1.5px solid transparent;border-radius:8px;background:${rfStone('#76596f', 30, 10)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #2c1c0c;font-size:11px;font-weight:900;line-height:20px;white-space:nowrap}
 .mh-talk-chips button::after{content:'';position:absolute;inset:-6px -5px -14px}
+.mh-talk-chips[data-at="edge"]{position:absolute;z-index:2;right:44px;bottom:-12px;margin:0}
+.mh-talk-chips[data-at="top"]{position:absolute;z-index:2;right:26px;top:-13px;margin:0;gap:6px}
+.mh-talk-chips[data-at="top"] button{padding:0 7px}
+.mh-talk-chips[data-at="top"] button::after{inset:-14px -5px -6px}
 .mh-talk-choices{display:grid;gap:7px;margin:8px 0 0}
 .mh-talk-choices button{min-height:44px;padding:5px 10px;border:2px solid transparent;border-radius:10px;background:${rfStone('#8a4a68', 60, 20)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #2c1c0c;font-size:13px;font-weight:900;line-height:1.3;text-align:left;word-break:auto-phrase}
 .mh-talk-mark{position:absolute;box-sizing:border-box;z-index:4;padding:0;border:3px solid transparent;border-radius:14px;background:${rfStone('#3f6458', 120, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 -1px #2c1c0c,0 9px 12px #0008;pointer-events:auto}
@@ -40,8 +48,15 @@ const HOME_TALK_SIZE = Object.freeze({
   small: { gap: 20, h: 66, aw: 82, rise: 20, F: 14, max: 460 },
   land: { gap: 14, h: 74, aw: 104, rise: 14, F: 14.5, max: 394 },
 });
+// 出しっぱなしにできる吹き出しの詰め方。台詞は切らず、下の入口・顔の丸・レイドの絵に届く時だけ、次の詰め方へ進む(会話の窓は開いている間だけなので詰めない)
+//   at … under = 帯の下 / beside = 帯の右(背の低い横)。chips … row = 台詞の下・edge = 板の下のふち・top = 板の上のふち
+const HOME_TALK_FIT = Object.freeze({
+  tall: [{}, { gap: 36, rise: 30, font: 13, lh: 1.4, chips: 'edge' }, { gap: 22, rise: 20, h: 62, aw: 82, F: 15, font: 12, lh: 1.35, chips: 'edge' }, { gap: 18, rise: 16, h: 56, aw: 70, F: 13, font: 11, lh: 1.3, chips: 'edge' }],
+  land: [{ font: 14, lh: 1.4, h: 62, wide: true, chips: 'top' }, { font: 12, lh: 1.3, h: 56, aw: 88, F: 13, wide: true, chips: 'top' }, { font: 11, lh: 1.25, h: 50, aw: 76, F: 12, wide: true, chips: 'top' },
+    { at: 'beside', font: 12, lh: 1.3, h: 60, aw: 60, F: 11, chips: 'row' }, { at: 'beside', font: 12, lh: 1.3, h: 60, aw: 6, chips: 'top' }, { at: 'beside', font: 11, lh: 1.25, h: 60, aw: 6, chips: 'top' }, { at: 'beside', font: 10, lh: 1.25, h: 56, aw: 6, chips: 'top' }],
+});
 // 板の置き場所。ホームの部品を測って決める(イベントの帯のすぐ下・周回の札の下)
-const useHomeTalkSpot = () => {
+const useHomeTalkSpot = (fitLv = -1) => {
   const [spot, setSpot] = React.useState(null);
   React.useLayoutEffect(() => {
     const measure = () => {
@@ -49,22 +64,27 @@ const useHomeTalkSpot = () => {
       const m = main.getBoundingClientRect(), W = m.width, H = m.height;
       if (!W || !H) return;
       const kind = W > H * 1.2 && H < 600 ? 'land' : H <= 620 || W < 360 ? 'small' : H <= 720 ? 'mid' : 'tall';
-      const size = HOME_TALK_SIZE[kind];
+      const fit = fitLv >= 0 ? HOME_TALK_FIT[kind === 'land' ? 'land' : 'tall'][fitLv] : null, size = { ...HOME_TALK_SIZE[kind], ...(fit || {}) };
       const news = main.querySelector('.mh-hr-news'), band = main.querySelector('.mh-hr-news>.mh-home-band');
       const n = news ? news.getBoundingClientRect() : m;
       const base = band ? band.getBoundingClientRect().bottom : n.top + 8;
-      const left = m.left + 8, width = Math.min(W - 16, size.max);
+      const bb = band ? band.getBoundingClientRect() : null, rib = main.querySelector('.mh-hr-ribbon'), jk = main.querySelector('.mh-home-raid-jack-img'), jr = jk ? jk.getBoundingClientRect() : null, jt = main.querySelector('[data-home-raid-jack-title]'), jn = jt && jt.parentElement.getBoundingClientRect();
+      const beside = size.at === 'beside' && bb;
+      const left = beside ? bb.right + 12 : m.left + 8;
+      // 横は、レイドの絵(吹き出しを出すと右へ寄る)と右上の時計・周回の札の手前まで
+      const wall = Math.min(m.right - 8, jr && jr.width ? jr.left - 14 : 1e5, jn && jn.width && W > H ? jn.left - 12 : 1e5, beside && rib ? rib.getBoundingClientRect().left - 14 : 1e5);
+      const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left)) : Math.min(W - 16, size.max);
       // 周回の札(右上)に ✕ がかからないように、その下へ下げる
       const lap = document.querySelector('button[data-quick-anywhere][data-screen="HOME"]'), l = lap ? lap.getBoundingClientRect() : null;
-      const top = Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0);
-      const next = { kind, left: Math.round(left), top: Math.round(top), width: Math.round(width), dx: Math.round(left - n.left), dy: Math.round(top - base), maxH: Math.round(m.bottom - top - 12) };
+      const top = beside ? bb.top + 7 : Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0);
+      const next = { kind, left: Math.round(left), top: Math.round(top), width: Math.round(width), dx: Math.round(left - n.left), dy: Math.round(top - base), maxH: Math.round(m.bottom - top - 12), signX: Math.round((bb ? bb.right + 12 : m.left + 8) - left), signY: Math.round((bb ? bb.top + 12 : base) - top), bandB: Math.round(base - top), fitLv };
       setSpot(p => (p && Object.keys(next).every(k => p[k] === next[k]) ? p : next));
     };
     measure();
     const t = setInterval(measure, 800);
     window.addEventListener('resize', measure);
     return () => { clearInterval(t); window.removeEventListener('resize', measure); };
-  }, []);
+  }, [fitLv]);
   return spot;
 };
 
@@ -83,29 +103,52 @@ function HomeTalkArt({ id, expression = 'normal', w, h, F, top, flip = false, fa
 }
 
 // 板そのもの。fixed … 会話の窓(画面に重ねる)/ 無し … ホームの中の吹き出し
-function HomeTalkPanel({ fixed = false, who, expression, others = [], head = null, children, foot = null, onArt = null, onNext = null, onClose, rootProps = {}, closeProps = {}, nextLabel = '次へ' }) {
-  const spot = useHomeTalkSpot();
+function HomeTalkPanel({ fixed = false, who, expression, others = [], head = null, children, foot = null, onArt = null, onNext = null, onClose, rootProps = {}, closeProps = {}, nextLabel = '次へ', fitKey = null, chips = null, sign = null }) {
+  // fitKey … 吹き出しだけ。台詞や画面の大きさが変わったら、いちばんゆったりした形から決め直す
+  const [fit, setFit] = React.useState({ key: fitKey, lv: 0 });
+  const lv = fitKey == null ? -1 : fit.key === fitKey ? fit.lv : 0;
+  const spot = useHomeTalkSpot(lv), ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (fitKey == null || !spot || spot.fitLv !== lv) return undefined;
+    const last = HOME_TALK_FIT[spot.kind === 'land' ? 'land' : 'tall'].length - 1;
+    const look = () => {
+      const el = ref.current; if (!el || lv >= last) return;
+      const p = el.getBoundingClientRect(), edge = el.querySelector('.mh-talk-chips[data-at="edge"]') ? 12 : 4;
+      const hit = [...document.querySelectorAll('main.mh-home-refresh .mh-home-dock, main.mh-home-refresh .mh-home-raid-jack-img, [data-assistant-life-home-faces]')].map(e => e.getBoundingClientRect())
+        .some(o => o.width > 0 && o.left < p.right + 2 && o.right > p.left - 2 && o.top < p.bottom + edge && o.bottom > p.top);
+      if (hit) setFit({ key: fitKey, lv: lv + 1 });
+    };
+    look();
+    const t = setInterval(look, 700);
+    window.addEventListener('resize', look);
+    return () => { clearInterval(t); window.removeEventListener('resize', look); };
+  }, [fitKey, lv, spot]);
+  React.useEffect(() => { if (fitKey == null) return undefined; let was = `${window.innerWidth}x${window.innerHeight}`; const f = () => { const now = `${window.innerWidth}x${window.innerHeight}`; if (now !== was) { was = now; setFit({ key: fitKey, lv: 0 }); } }; window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, [fitKey]);
   if (!spot) return null;
-  const { kind } = spot, S = HOME_TALK_SIZE[kind], ah = S.h + S.rise - 6;
+  const { kind } = spot, S = { ...HOME_TALK_SIZE[kind], ...(spot.fitLv >= 0 ? HOME_TALK_FIT[kind === 'land' ? 'land' : 'tall'][spot.fitLv] || {} : {}) }, art = S.aw >= 40, ah = S.h + S.rise - 6;
   const rw = others.length ? Math.round(S.aw * (others.length > 1 ? 0.52 : 0.72)) : 0;
   const right = rw ? rw + Math.round((others.length - 1) * rw * 0.62) + 4 : 14;
-  const place = fixed ? { position: 'fixed', zIndex: 8500, left: spot.left, top: spot.top, width: spot.width } : { marginLeft: spot.dx, marginTop: Math.max(0, spot.dy - 4), width: spot.width };
+  const place = fixed ? { position: 'fixed', zIndex: 8500, left: spot.left, top: spot.top, width: spot.width } : { marginLeft: spot.dx, marginTop: spot.dy - 4, width: spot.width };
+  const chipAt = S.chips || 'row';
   const go = onNext ? { role: 'button', tabIndex: 0, onClick: onNext, onKeyDown: (ev) => { if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); onNext(); } } } : { style: { cursor: 'default' } };
   return (
-    <div className="mh-talk" data-kind={kind} {...rootProps} {...go} style={{ ...place, minHeight: S.h, ...(onNext ? {} : { cursor: 'default' }) }}>
-      <button type="button" className="mh-talk-art l" tabIndex={onArt ? 0 : -1} aria-label={onArt ? `${who.name}に話しかける` : undefined} aria-hidden={onArt ? undefined : true}
+    <div className="mh-talk" ref={ref} data-kind={kind} data-fit={lv > 0 ? lv : undefined} data-noart={art ? undefined : ''} {...rootProps} {...go} style={{ ...place, minHeight: S.h, ...(onNext ? {} : { cursor: 'default' }) }}>
+      {art && <button type="button" className="mh-talk-art l" tabIndex={onArt ? 0 : -1} aria-label={onArt ? `${who.name}に話しかける` : undefined} aria-hidden={onArt ? undefined : true}
         onClick={onArt ? (ev) => { ev.stopPropagation(); onArt(); } : undefined} style={{ width: S.aw, height: ah }}>
         <HomeTalkArt id={who.id} expression={expression} w={S.aw} h={ah} F={S.F} top={1.45} fade="270deg"/>
-      </button>
+      </button>}
       {others.map((id, i) => <span key={id} className="mh-talk-art r" style={{ width: rw, height: ah - 8, right: Math.round(i * rw * 0.62) }}>
         <HomeTalkArt id={id} w={rw} h={ah - 8} F={S.F * (others.length > 1 ? 0.68 : 0.8)} top={1.6} flip fade={i === others.length - 1 ? '90deg' : null}/></span>)}
       <span className="mh-talk-nm" style={{ left: S.aw + 2, background: who.accent || ASSISTANT_FALLBACK.accent }}>{who.name}</span>
-      <div className="mh-talk-body" style={{ paddingLeft: S.aw + 6, paddingRight: right, minHeight: S.h - 6, ...(foot && !onNext ? { maxHeight: spot.maxH, overflowY: 'auto' } : {}) }}>
+      <div className="mh-talk-body" style={{ paddingLeft: S.aw + 6, paddingRight: right, minHeight: S.h - 6, ...(chips && chipAt !== 'row' ? chipAt === 'edge' ? { '--tk-pb': '14px' } : { '--tk-pt': art ? '13px' : '16px', '--tk-pb': '6px' } : {}), ...(foot && !onNext ? { maxHeight: spot.maxH, overflowY: 'auto' } : {}) }}>
         {head && <p className="mh-talk-hd" data-home-talk-head>{head}</p>}
-        <div className="mh-talk-tx">{children}</div>
+        <div className="mh-talk-tx" style={S.font ? { fontSize: S.font, lineHeight: S.lh } : undefined}>{children}</div>
+        {chips && chipAt === 'row' && <div className="mh-talk-chips" data-at="row">{chips}</div>}
         {foot}
         {onNext && <span className="mh-talk-nx" aria-label={nextLabel} style={{ right: Math.max(2, right - 10) }}>▼</span>}
       </div>
+      {chips && chipAt !== 'row' && <div className="mh-talk-chips" data-at={chipAt}>{chips}</div>}
+      {sign && sign({ kind, spot, S, lv })}
       <button type="button" className="mh-talk-x" aria-label="閉じる" {...closeProps} onClick={(ev) => { ev.stopPropagation(); onClose(); }}>✕</button>
     </div>);
 }
@@ -116,29 +159,30 @@ const homeTalkBubble = ({ who, face, text, onFaceTap, directItem, openHelp }) =>
   <HomeTalkPanel who={who} expression={face} onArt={onFaceTap} onNext={onFaceTap} nextLabel="次の台詞" onClose={() => HOME_ASSISTANT_COMMENT_STORE.setOn(false)}
     rootProps={{ 'data-assistant-bubble': '', 'data-home-talk-bubble': '', 'aria-label': `${who.name}の次の台詞を聞く` }}
     closeProps={{ 'data-home-assistant-toggle': 'hide', 'aria-label': `${who.name}のコメントを隠す` }}
-    foot={<div className="mh-talk-chips">
+    fitKey={`${who.id}|${text}`} sign={(at) => <HomePeerTalkSign at={at}/>}
+    chips={<>
       {directItem && <button type="button" {...(directItem.attr || {})} data-bubble-direct="" aria-label={`${who.name}とおしゃべりする`} onClick={(ev) => { ev.stopPropagation(); directItem.onClick(); }}>おしゃべり</button>}
       {openHelp && <button type="button" data-bubble-help-q aria-label={`${who.name}にこの画面の遊び方を聞く`} onClick={(ev) => { ev.stopPropagation(); openHelp(); }}>?</button>}
-    </div>}>
+    </>}>
     <span data-bubble-text>{bubbleWrap(text)}</span>
   </HomeTalkPanel>);
 
 // 会話の印(案A)。話している助手の顔と吹き出し。押すと会話の窓が開く。待っている会話が無ければ出さない
-//   beside … 顔の丸の右どなり / 無し … 吹き出しを出している時は、板の上のふち
-function HomePeerTalkSign({ beside = false }) {
+//   beside … 顔の丸の右どなり / at … 吹き出しを出している時の、板の中での置き場所(横は帯の右の空き・縦は板の上のふち)
+function HomePeerTalkSign({ beside = false, at: box = null }) {
   const has = typeof ASSISTANT_PEER_STORE !== 'undefined' && typeof useAssistantPeerState === 'function';
   const st = has ? useAssistantPeerState() : null; // eslint-disable-line react-hooks/rules-of-hooks
-  const spot = useHomeTalkSpot();
   const next = st && st.homeWaiting && (st.homeWait || [])[0];
-  if (!next || !spot) return null;
+  if (!next || (!beside && !box)) return null;
   const spoke = [...new Set(next.talk.lines.map(l => l.who))].slice(0, 3);
-  const h = beside ? 44 : spot.kind === 'tall' ? 36 : 32, fw = Math.round(h * (spoke.length > 2 ? 0.86 : 1.05)), w = fw * spoke.length;
+  const land = box && box.kind === 'land', under = land && box.S.at !== 'beside', roomy = box && box.kind === 'tall' && box.lv <= 0;
+  const h = beside ? 44 : roomy ? 36 : 32, fw = Math.round(h * (spoke.length > 2 ? 0.86 : 1.05)), w = fw * spoke.length;
   const names = spoke.map(id => assistantById(id).name).join('と');
-  const at = beside ? { left: 'calc(100% + 12px)', top: 4 }
-    : spot.kind === 'tall' ? { left: spot.dx + HOME_TALK_SIZE.tall.aw + 8, top: spot.dy - 4 - 16 - h } : { left: spot.dx + spot.width - w - 62, top: spot.dy - 4 - h + 10 };
+  const at = beside ? { left: 'calc(100% + 12px)', top: 4 } : roomy ? { left: box.S.aw + 8, top: -19 - h }
+    : under ? { left: box.spot.signX, top: box.spot.signY } : land ? { left: 8 - box.spot.left, top: box.spot.bandB + 8 } : { right: 59, top: 7 - h };
   return (
-    <button type="button" className="mh-talk-mark" data-home-peer-talk-mark data-low={!beside && spot.kind !== 'tall' ? '' : undefined} data-home-talk-sign={next.reaction ? 'reaction' : 'talk'} aria-label={`${names}の会話を見る`}
-      onClick={() => ASSISTANT_PEER_STORE.set({ homeOpenAt: Date.now() })} style={{ ...at, width: w, height: h }}>
+    <button type="button" className="mh-talk-mark" data-home-peer-talk-mark data-low={!beside && !land && !roomy ? '' : undefined} data-home-talk-sign={next.reaction ? 'reaction' : 'talk'} aria-label={`${names}の会話を見る`}
+      onClick={(ev) => { ev.stopPropagation(); ASSISTANT_PEER_STORE.set({ homeOpenAt: Date.now() }); }} style={{ ...at, width: w, height: h }}>
       {spoke.map((id, i) => <span key={id} className="mh-talk-art" style={{ left: i * fw - 3, width: fw, height: h + 8, bottom: 0 }}><HomeTalkArt id={id} w={fw} h={h + 8} F={h * (spoke.length > 2 ? 0.22 : 0.26)} top={0.55}/></span>)}
       <svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 1h22a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H17l-5 6v-6H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z" fill="#fff" stroke="#3a2414" strokeWidth="1.6"/><g fill="#c0376b"><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="21" cy="9" r="2"/></g></svg>
     </button>);

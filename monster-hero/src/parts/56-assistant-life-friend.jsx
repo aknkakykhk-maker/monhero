@@ -1721,7 +1721,7 @@ const assistantLifeFriendDecorateRooms = (rooms) => {
 //   顔の点に重なるときは絵の右上・左上へ逃がす・2026-12-08)。
 //   新しい置き手紙・来ている助手が増えたら、ボタンのすぐ上に1行の帯を3秒(HOME だけ。演奏中・バトル中などには出さない。
 //   画面の上に出すと助手の吹き出しの名前に重なった・2026-11-08 ミハリ)
-const ALF_DOT_SIZE = 13;
+const ALF_DOT_SIZE = 7; // 小さく(r1223-197「小さくして絵に寄せる」)
 function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   const s = useAssistantLifeFriendState();
   // 帯(トースト・来ていますのお知らせ)の高さの基準: ライフのボタンのすぐ上はドックの上段なので、ドック全体の上に出す(2026-11-17 ホーム一新)
@@ -1745,7 +1745,7 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   // 来ている最中の印(迎えるまで出す・56-assistant-life-friend-bond の印が真のときだけ)
   const here = typeof albEnabled === 'function' && albEnabled() && s.loaded && s.mode && s.mode !== 'off' ? (s.st.came || []).find(c => c && !c.seen) : null;
   // 赤い点(2026-12-24 r1223-189「数字がよくわかんないし消せない」。前は「🏘 10」)。助手ライフを開くと消える。
-  //   置き場所: 絵の左どなり(絵を隠さない)→ 絵の左上の角、の順に、顔の丸・ほかのボタン・画面の端に重ならない所を測って選ぶ(顔の丸は 0.7秒ごとに測り直すので、こちらも合わせる)
+  //   置き場所: 絵の左上にくっつける(少し下 → 左のボタンの角、の順に、顔の丸・ほかのボタン・画面の端に重ならない所を測って選ぶ)(顔の丸は 0.7秒ごとに測り直すので、こちらも合わせる)
   const dot = assistantLifeFriendDotOn(s);
   const [dotAt, setDotAt] = React.useState(null);
   React.useLayoutEffect(() => {
@@ -1759,7 +1759,7 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
       })(box(img)) : null;
       const D = ALF_DOT_SIZE, W = rot ? window.innerHeight : window.innerWidth;
       const cands = [];
-      if (p && p.width) for (const dy of [2, 8, 14]) cands.push({ left: p.left - D - 1, top: p.top + dy });
+      if (p && p.width) for (const dy of [1, 6, 11]) cands.push({ left: p.left - 2, top: p.top + dy }, { left: p.left - D + 1, top: p.top + dy });
       cands.push({ left: rect.x + 2, top: rect.y + 2 }, { left: rect.x + 2, top: rect.y + 16 });
       if (p && p.width) cands.push({ left: p.left - D / 2, top: p.top - 2 }, { left: p.left - D / 2, top: p.top + p.height - D });
       const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success]')]
@@ -1774,7 +1774,7 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
   }, [dot, rect && rect.x, rect && rect.y]);
   if (!dot && !toast && !here) return null;
   return (<>
-    {dot && rect && <span role="img" aria-label="助手ライフに新しい知らせがあります" className="pointer-events-none fixed rounded-full" data-alf-badge data-alf-dot style={{ zIndex: 41, width: ALF_DOT_SIZE, height: ALF_DOT_SIZE, boxSizing: 'border-box', border: '2px solid #fff', background: '#e11d48', boxShadow: '0 1px 4px #0009', left: dotAt ? dotAt.left : rect.x + 2, top: dotAt ? dotAt.top : rect.y + 2 }}/>}
+    {dot && rect && <span role="img" aria-label="助手ライフに新しい知らせがあります" className="pointer-events-none fixed rounded-full" data-alf-badge data-alf-dot style={{ zIndex: 41, width: ALF_DOT_SIZE, height: ALF_DOT_SIZE, boxSizing: 'border-box', border: '1px solid #fff', background: '#e11d48', boxShadow: '0 1px 2px #0009', left: dotAt ? dotAt.left : rect.x + 2, top: dotAt ? dotAt.top : rect.y + 2 }}/>}
     {toast && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-sky-200/60 bg-slate-950/90 px-2.5 text-[11px] font-black leading-[20px] text-sky-50 shadow-lg" data-alf-toast
       style={{ zIndex: 60, top: Math.max(4, topBase - 28), ...(rect.right ? { right: Math.max(4, (typeof window !== 'undefined' ? window.innerWidth : 390) - rect.x - rect.w) } : { left: Math.max(4, rect.x) }) }}>{toast}</div>}
     {!toast && here && rect && <div className="pointer-events-none fixed whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-100 px-2.5 text-[11px] font-black leading-[20px] text-amber-950 shadow-lg" data-alb-here
