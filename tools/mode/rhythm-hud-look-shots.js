@@ -13,6 +13,7 @@
 'use strict';
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const arg = (n, d = '') => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
 let chromium;
 try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch { try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); process.exit(0); } }
@@ -50,7 +51,7 @@ async function run(browser, view) {
   await page.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 });
   if (FONT) await page.addStyleTag({ content: `body,main{font-family:"${FONT}",sans-serif!important}` });
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }); await down({ text: 'TAP TO START' });
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 60000 }); await down({ aria: 'トップ画面へ進む' });
+  await waitTitle(page, { timeout: 60000 }); await page.waitForTimeout(400); await passTitle(page, { by: 'pointerdown' });
   await page.waitForSelector('[data-home-fac="rhythm"]', { timeout: 40000 }); await page.waitForTimeout(1200); await shut(12);
   await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(1500); await shut(6); await click('ソロライブ'); await page.waitForTimeout(1500); await shut(3);
   if (view.includes('回')) { await page.evaluate(() => document.querySelector('[data-rhythm-orientation-toggle]')?.click()); await page.waitForTimeout(1000); }
@@ -58,12 +59,13 @@ async function run(browser, view) {
   await page.evaluate((d) => document.querySelector(`[data-rhythm-difficulty="${d}"]`)?.click(), DIFF); await page.waitForTimeout(500);
   if (!(await click('^(▶\\s*)?決定$'))) throw new Error('曲を始められない');
   const calm = SET.lightweightMode === true || SET.effectAmount === 'MINIMAL';   // この設定では、始まりの幕を出さない(いまの表示と同じ決まり)
-  if (!calm) await page.waitForFunction(() => !!document.querySelector('[data-hl-intro-art]'), null, { timeout: 20000 });
+  // 新しいホームの印が入の時は「刃」でも円盤石の輪(21-ring-load.jsx・2026-12-23 社長の選択 r1223-119)、切の時は「刃」専用の幕。どちらが出ても、同じ項目を測る
+  if (!calm) await page.waitForFunction(() => !!document.querySelector('[data-hl-intro-art],[data-intro-ring] [data-rhythm-song-intro-art]'), null, { timeout: 20000 });
   // 始まりの幕: 曲名・難易度・ジャケットが幕の中に収まる(入ってくる動きは終わらせて、止まった形を測る。最初のコマの覆い data-hl-cover には中身が無い)
-  const intro = calm ? [] : await page.evaluate(() => { const box = document.querySelector('[data-hl-intro]:not([data-hl-cover])'); box.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
+  const intro = calm ? [] : await page.evaluate(() => { const ring = document.querySelector('[data-intro-ring]'), box = ring || document.querySelector('[data-hl-intro]:not([data-hl-cover])'); box.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', ring ? '[data-rhythm-song-intro-art]' : '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', ring ? '[data-rhythm-song-intro-difficulty]' : '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
   if (OUT && !calm) await page.screenshot({ path: file('始まり') });
   if (intro.length) { failed++; console.log(`✗ ${label} 始まり: ${intro.join(' / ')}`); } else console.log(`✓ ${label} 始まり`);
-  await page.evaluate(() => { const i = document.querySelector('[data-hl-intro]'); i && i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await page.evaluate(() => { const i = document.querySelector('[data-intro-ring],[data-hl-intro]'); i && i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForFunction(() => window.__mhTestHooks?.rhythmSongMs?.() > 900, null, { timeout: 60000, polling: 100 });
   const AM = { MARVELOUS: 9, EXCELLENT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 };
   const states = [['ふつう', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: 'FAST', skyLast: 'GREAT', skyFastSlow: 'SLOW', counts: AM, life: 1000 }],

@@ -136,7 +136,13 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     if (RELEASED) check('⑰ 公開後: ふつうのプレイヤーの HOME にも MFバトルカードの入口が出る', (await page.locator('[data-home-card-battle]').count()) === 1, String(await page.locator('[data-home-card-battle]').count()));
     else check('⑰ ふつうのプレイヤーの HOME には MFバトルカードの入口が出ない', (await page.locator('[data-home-card-battle]').count()) === 0);
     // ここまでの保存(既存のキー)を控える。カードバトルが書くのは mh_card_* だけのはず
-    await page.waitForTimeout(1500);
+    //   起動の時の先読み(ランキングの控え mh_ranking_cache など)は、遅い時に後から書かれる。ホームの分が書き終わって落ち着くまで待ってから控える(2026-12-23)
+    {
+      const print = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mh_')).sort().map((k) => `${k}:${localStorage.getItem(k).length}:${k === 'mh_ranking_cache' ? localStorage.getItem(k).slice(-40) : ''}`).join('|'));
+      await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
+      let prev = await print(), still = 0;
+      for (let i = 0; i < 60 && still < 3; i++) { await page.waitForTimeout(1000); const now = await print(); still = now === prev ? still + 1 : 0; prev = now; }
+    }
     const before = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_')).map((k) => [k, localStorage.getItem(k)])));
     const openCard = async () => {
       await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
@@ -533,6 +539,9 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
           const use = page.getByRole('button', { name: '使う' });
           if (await use.count()) { await use.click(); acted = true; break; }
           await page.locator(`[data-card-hand-card="${i}"]`).click().catch(() => {});
+          // 選んだ札を戻すための2回目のタップが「2回タップで詳しい画面」に当たることがある(本体の決まりどおり)。閉じないと次の札を押せずに止まる
+          //   (たまに「手札を押せない」で落ちていた原因。2026-12-23)。閉じるのはこの直後だけ。ほかの時に開いていたら、tapIn が名前を出して落とす
+          await page.waitForTimeout(150); if (await page.locator('[data-card-detail]').count()) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(250); }
         }
         if (acted) { myActions += 1; await page.waitForTimeout(400); continue; }
         // 使えない札を2回続けて押すと、2回タップで詳しい画面が開く(本体の決まりどおり)。開いていたら閉じてから「攻撃おわり」を押す(2026-11-11)
