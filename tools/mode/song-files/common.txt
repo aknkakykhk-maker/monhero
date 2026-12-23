@@ -37,6 +37,9 @@ const rhythmComboBonusOf = (difficultyId, maxCombo, cleared) => cleared===true
   ? (RHYTHM_COMBO_BONUS_POINTS[difficultyId]||0)*Math.max(0,Math.floor(Number(maxCombo)||0)) : 0;
 // ボーナスを抜いた点。from … comboBonus を持つ物(結果・自己ベスト・順位の内訳)。無ければそのままの点
 const rhythmBareScore = (score, from) => Math.max(0,(Number(score)||0)-Math.max(0,Math.floor(Number(from&&from.comboBonus)||0)));
+// 演奏の途中で、自己ベストと比べる時の点。自己ベストは足したあとの点なので、途中の点にも、いまの最大コンボの分を足して同じ種類の点どうしにする。
+// 曲の終わりで、新記録を決める点とちょうど同じになる。画面に出す点・記録・順位には使わない(ボーナスの無い難易度では、点そのまま)
+const rhythmScoreForBest = (difficultyId, score, maxCombo, alive) => (Number(score)||0)+rhythmComboBonusOf(difficultyId,maxCombo,alive===true);
 // その難易度が、どの難易度の譜面と決まり(判定・刻み・相棒)を使うか。SINGULARITY は HELL の譜面をそのまま使う
 const rhythmChartDifficultyId=id=>id==='SINGULARITY'?'HELL':id;
 // 曲えらび・演奏・自己ベストで扱う難易度の全部(5難易度 + HELL)

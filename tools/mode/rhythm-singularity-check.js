@@ -22,7 +22,7 @@ ok('全曲の動きが、いまの譜面から作った物と同じで、決ま�
 // ゲームの計算を、公開の印の入・切それぞれで読む
 const load=({hell,singularity})=>{const ctx=vm.createContext({console,performance,RELEASE_FLAGS:{rhythmHell:hell}});vm.runInContext(read('monster-hero/data/rhythm-mode.js').replace(/const RHYTHM_SINGULARITY_RELEASE=(true|false);/,`const RHYTHM_SINGULARITY_RELEASE=${singularity};`).replace(/const RHYTHM_CLEAR_VIEW_RELEASE=(true|false);/,`const RHYTHM_CLEAR_VIEW_RELEASE=${singularity};`)+`
   ;globalThis.x={RHYTHM_SONGS,RHYTHM_PLAY_DIFFICULTIES,RHYTHM_SINGULARITY_SWAY,RHYTHM_HELL_CHARTS,rhythmScoredDifficultyIds,rhythmRankingDifficultyKey,parseRhythmRankingDifficultyKey,rhythmRankingCombinedMembers,
-    rhythmDifficultyUnlocked,rhythmChartJudgeLevel,rhythmSlideTrackingFor,rhythmSlideCheckpointIntervalMs,rhythmChartTickCount,rhythmChartSpecialFx,rhythmComboBonusOf,rhythmBareScore,rhythmRankForScore,rhythmSongDifficultyDefs,rhythmChartDifficultyId,rhythmEclipseCanMove,rhythmEclipseViewOn,rhythmPlayView:typeof rhythmPlayView==='function'?rhythmPlayView:null};`,ctx);return ctx.x;};
+    rhythmDifficultyUnlocked,rhythmChartJudgeLevel,rhythmSlideTrackingFor,rhythmSlideCheckpointIntervalMs,rhythmChartTickCount,rhythmChartSpecialFx,rhythmComboBonusOf,rhythmBareScore,rhythmScoreForBest,rhythmRankForScore,rhythmSongDifficultyDefs,rhythmChartDifficultyId,rhythmEclipseCanMove,rhythmEclipseViewOn,rhythmPlayView:typeof rhythmPlayView==='function'?rhythmPlayView:null};`,ctx);return ctx.x;};
 const on=load({hell:true,singularity:true}),off=load({hell:true,singularity:false}),songs=Object.keys(on.RHYTHM_SINGULARITY_SWAY);
 
 // ③ 公正
@@ -77,6 +77,16 @@ ok('ランクは、ボーナスを抜いた点で決まる(105万に届かない
 const bare=[];for(const f of fs.readdirSync(path.join(ROOT,'monster-hero/src/parts')).filter(x=>x.endsWith('.jsx'))){const s=read('monster-hero/src/parts/'+f);for(const m of s.matchAll(/rhythmRankForScore\(([^;]{0,60})/g)){const line=s.slice(0,m.index).split('\n').length;if(!/^(rhythmBareScore|bareScore|eventRankScore|rankScore|h\.score|average\b|rec\.bestAvg|x\.avg|d\.maxScore)/.test(m[1])&&!/^\s*(\/\/|\*|\/\*)/.test(s.split('\n')[line-1]))bare.push(f+':'+line);}}
 ok('点からランクを出す画面は、全部ボーナスを抜いた点を渡している',!bare.length,bare.join(' / '));
 const play=read('monster-hero/src/parts/30-rhythm-play.jsx'),multi=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
+// 演奏の途中で自己ベストと比べる所(「ベスト比」)。自己ベストはボーナス込みの点なので、比べる側も同じ種類の点にする
+{const total=1000,best={bare:1031400,combo:878,score:1031400+8780},at=(n,bare,combo,alive=true)=>Math.round(on.rhythmScoreForBest('SINGULARITY',bare*n/total,Math.floor(combo*n/total),alive)-best.score*n/total);
+  ok('ベスト比: 自己ベストと同じ演奏なら、曲のどこでも差が出ない',[50,250,500,777,1000].every(n=>Math.abs(at(n,best.bare,best.combo))<=10),[50,500,1000].map(n=>at(n,best.bare,best.combo)).join('・'));
+  ok('ベスト比: 曲の終わりの差は、新記録を決める点の差と同じ',[[1031400,900],[1032000,700],[1020000,1000]].every(([bare,combo])=>at(total,bare,combo)===bare+on.rhythmComboBonusOf('SINGULARITY',combo,true)-best.score));
+  ok('ベスト比: ボーナスの無い難易度と、ライフが尽きたあとは、点そのまま',['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].every(d=>on.rhythmScoreForBest(d,987654,700,true)===987654)&&on.rhythmScoreForBest('SINGULARITY',500000,700,false)===500000);
+  ok('演奏の画面のベスト比は、この点で比べている',/rhythmScoreForBest\(difficulty\.id,score,run\.maxCombo,run\.lifeDepleted!==true\)-Number\(run\.startBestScore\)/.test(play)&&!/[^\w]score-Number\(run\.startBestScore\)/.test(play));
+  // 新しい表示「刃」(30-rhythm-hud-look.jsx)が入ったら、その「自己ベスト更新」と自己ベストの印も同じ決まりにする
+  const blade='monster-hero/src/parts/30-rhythm-hud-look.jsx';
+  if(fs.existsSync(path.join(ROOT,blade)))ok('「刃」の「自己ベスト更新」と自己ベストの印も、同じ種類の点どうしで比べている',/rhythmScoreForBest\(/.test(read(blade))&&/rhythmBareScore\(/.test(read(blade)+play.split('\n').filter(l=>l.includes('<RhythmHudScore ')).join('')),'越えたかは rhythmScoreForBest、印の場所はボーナスを抜いた自己ベスト(rhythmBareScore)で決める');
+}
 ok('ビートPと部屋の順位は、ボーナスを抜いた点で数える',/rhythmEventPointAwardAt\(Date\.now\(\),song\.songId,bareScore,/.test(play)&&/score: result && rhythmBareScore\(result\.score, result\)/.test(multi));
 
 // ② 指の座標(画面の部品なしで、カメラの計算だけを動かす)
