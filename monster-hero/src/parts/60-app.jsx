@@ -25343,7 +25343,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const hasAnyColor = dyePreviewColors.some(Boolean);
           // 部位ごとのタブで切り替える形(DyeTabbedSheet。2026-10-27 社長が案Cを選んだ)。保存の形はこれまでと同じ
           return (
-            <DyeTabbedSheet aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={dyeSrc} name={masu.name} colors={dyePreviewColors}
+            <DyeTabbedSheet rfc={refreshCWindow()} aria-label={`${masu.name}の染色`} baseId={masu.baseId} src={dyeSrc} name={masu.name} colors={dyePreviewColors}
               form={dyeForm} onFormChange={(f)=>{ if (f===dyeForm) return; const cur=colorsOfForm(f); setDyeTargetForm(f); setCustomColorPicker(null); setDyePreviewColors(Array.from({length:regionCountOf(f)},(_,i)=>cur[i]||null)); }}
               title={`${masu.name}を染める`} onClose={closeDyePicker}
               onChange={(idx,colorId)=>setDyePreviewColors(prev=>{const next=[...prev];next[idx]=colorId;return next;})}
@@ -25388,9 +25388,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl) : base.iconUrl;
           return (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:32000}}>
-              <div className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
+              <div data-rfc-dyepick={refreshCWindow()} className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
                 <div className="flex items-center justify-between shrink-0">
-                  <h3 className="text-sm font-black text-white">🎨 カスタムカラー</h3>
+                  <h3 className="text-sm font-black text-white">{refreshCWindow()!==undefined?'カスタムカラー':'🎨 カスタムカラー'}</h3>
                 </div>
                 {masu&&base&&(
                   <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-fuchsia-400/40 mx-auto shrink-0"><DyedMonsterImage baseId={masu.baseId} src={pickerSrc} alt={masu.name} masuColors={isMonsterBeforeArt(masu.baseId, pickerSrc) ? withMonsterBeforeColors([], previewColors) : previewColors} className="w-full h-full object-cover"/></div>
