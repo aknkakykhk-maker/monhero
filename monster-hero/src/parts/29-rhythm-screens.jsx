@@ -217,7 +217,7 @@ const RhythmViewOptionsSheet=({value,onChange,onClose,onCopyPlay=null,closeLabel
     {v.noteSeEnabled!==false&&num('noteSeVolume','叩く音の音量',0,RHYTHM_NOTE_SE_VOLUME_MAX,1,1,10,{suffix:'%'})}
     <h4 className={head}>見た目</h4>
     {seg('laneStyle','描画方式',RHYTHM_LANE_STYLE_CHOICES)}
-    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は長いスライドに合わせて道が傾きます。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
+    <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。傾きを止めるときは「月蝕（固定）」を選んでください。')}</p>
     {v.laneStyle!=='CLASSIC'&&<div className="py-1.5">
       {lamp('eclipseView','視点演出',v.eclipseView===true)}
       <p className={sub} style={JA_WRAP_STYLE}>{jaWrap('道を見る高さや奥の向きが変わります。「月蝕（固定）」でも使えます。')}</p>
@@ -700,7 +700,8 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   // ほかの設定と同じく「保存」を押したときに書く(画面の上では下書き)
   const hellReleased=typeof rhythmHellReleased==='function'&&rhythmHellReleased();
   const hellNow=()=>({hit:RHYTHM_HELL_SKY_HIT.id,text:RHYTHM_HELL_SKY_TEXT.id,lane:RHYTHM_SKY_LANE_LOOK.id,skyNote:RHYTHM_SKY_NOTE_LOOK.id,skyLine:RHYTHM_SKY_LINE_OFFSET.pct,groundW:RHYTHM_ACCEPT_WIDTH.ground,skyW:RHYTHM_ACCEPT_WIDTH.sky,skyTop:RHYTHM_ACCEPT_WIDTH.skyTop});
-  const [hellDraft,setHellDraft]=useState(hellNow);
+  // 見本(見てみる)から戻ったときは、HELL の下書きも続きから(2026-12-22)
+  const [hellDraft,setHellDraft]=useState(()=>({...hellNow(),...((initialDraft&&initialDraft.hellDraft)||{})}));
   const [hellSaved,setHellSaved]=useState(hellNow);
   const saveHell=()=>{if(!hellReleased)return;RHYTHM_HELL_SKY_HIT.set(hellDraft.hit);RHYTHM_HELL_SKY_TEXT.set(hellDraft.text);RHYTHM_SKY_LANE_LOOK.set(hellDraft.lane);RHYTHM_SKY_NOTE_LOOK.set(hellDraft.skyNote);RHYTHM_SKY_LINE_OFFSET.set(hellDraft.skyLine);RHYTHM_ACCEPT_WIDTH.set('ground',hellDraft.groundW);RHYTHM_ACCEPT_WIDTH.set('sky',hellDraft.skyW);RHYTHM_ACCEPT_WIDTH.set('skyTop',hellDraft.skyTop);const now=hellNow();setHellDraft(now);setHellSaved(now);};
   const previewRef=useRef(null);
@@ -830,7 +831,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     const helpChip=description?<button type="button" data-rhythm-option-help-open aria-expanded={open} aria-label={`${typeof title==='string'?title:'この項目'}の説明`}
       onClick={()=>setHelpOpen(cur=>cur===id?'':id)} className="mhg-chip shrink-0" style={{paddingLeft:12,paddingRight:12}}><span>{open?'閉じる':'?'}</span></button>:null;
     const help=open&&<div data-rhythm-option-help className={`mt-2 whitespace-pre-line rounded-lg bg-slate-950/80 p-2 ${note}`} style={JA_WRAP_STYLE}>{typeof description==='string'?jaWrap(description):description}</div>;
-    const box=`${wideFull&&wide?'col-span-3 ':''}${wide?'rounded-xl border border-white/10 bg-slate-950/60 p-1.5':'py-3'}`;
+    const box=`${wideFull&&wide?'col-span-full ':''}${wide?'rounded-xl border border-white/10 bg-slate-950/60 p-1.5':'py-3'}`;
     if(lampKey)return <div data-rhythm-option-field data-rhythm-option-kind="lamp" className={box}>
       <div className="flex items-center gap-2">{lamp(lampKey,title,wide?'':hint)}{helpChip}</div>{extra}{help}</div>;
     return <div data-rhythm-option-field className={box}>
@@ -842,7 +843,8 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   };
   // 横向きは幅が広いので3列。縦向きは2列のまま(1列にすると1つずつしか見えない)
   // 横は上ぞろえ(items-start): 同じ行に中身の多い欄があると、ほかの欄が同じ高さまで引き伸ばされて空の枠になっていた(2026-11-07 社長「モンビーの画面ひどくなってる」)
-  const grid=wide?'grid grid-cols-3 items-start gap-2':'grid grid-cols-1 divide-y divide-white/10';
+  // いちばん多くて3列。1列が195pxに足りない小さい画面だけ2列に減らす(数の札が切れるため・2026-12-23)
+  const grid=wide?'grid grid-cols-[repeat(auto-fit,minmax(max(195px,33%_-_5px),1fr))] items-start gap-2':'grid grid-cols-1 divide-y divide-white/10';
   // 演出の組(背景・道・ノーツ・判定・コンボ)。縦は開いている組(null は全部閉じる)、横は右に出す組。設定ではないので保存しない
   const [fxGroup,setFxGroup]=useState(null);
   const fxGroupNow=fxGroup||'stage';
@@ -862,7 +864,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     className={`break-keep border-r border-white/10 ${item.options.length>=5?'px-0 tracking-tight':'px-1'} text-[11px] font-black leading-tight last:border-r-0 ${wide?'min-h-[38px]':'min-h-[44px]'} ${fxPicked(item.key)===id?'bg-[#151b30] text-[#fde047] shadow-[inset_0_0_0_2px_#fde047,inset_0_3px_0_rgba(0,0,0,.45)]':'bg-[#2a3350] text-slate-200'}`}>{text}</button>)}</div>;
   const fxField=item=>rowSink&&rowSink.rows?(rowSink.fx=`fx:${item.key}`,field(item.label,fxSegments(item),RHYTHM_FX_HELP[item.key]||null),rowSink.fx='',null):<div key={item.key} data-rhythm-fx-item={item.key} className={`${item.options.length>=4&&wide?'col-span-2':''}`}>{field(<span className="inline-flex items-center gap-1.5"><span data-rhythm-fx-weight={item.weight} className={`rounded px-1 text-[11px] font-black ${FX_WEIGHT[item.weight][1]}`}>{FX_WEIGHT[item.weight][0]}</span>{item.label}</span>,fxSegments(item),RHYTHM_FX_HELP[item.key])}</div>;
   const previewBgm=async()=>{previewRef.current?.stop();previewRef.current=null;const audio=await Audio_.startRhythmTrack('atsu_cup_theme',draft.bgmVolume);previewRef.current=audio;if(!audio)setMessage('BGMを再生できませんでした');};
-  const resetDraft=()=>{setDraft(normalizeRhythmSettings(DEFAULT_RHYTHM_SETTINGS));/* 空中の線・受け付ける範囲・ノーツの見た目が空のままになり、数が「NaN%」と出ていた(保存される値は同じ) */setHellDraft({hit:'far',text:'below',lane:RHYTHM_SKY_LANE_LOOK_DEFAULT,skyNote:'normal',skyLine:0,groundW:100,skyW:100,skyTop:100});setMessage('画面上の値を戻しました（未保存）');};
+  const resetDraft=()=>{setDraft(normalizeRhythmSettings(DEFAULT_RHYTHM_SETTINGS));/* 項目は hellNow と同じ並びで全部入れる(足りないと NaN% になっていた・2026-12-22) */setHellDraft({hit:'far',text:'below',lane:RHYTHM_SKY_LANE_LOOK_DEFAULT,skyNote:'normal',skyLine:0,groundW:100,skyW:100,skyTop:100});setMessage('画面上の値を戻しました（未保存）');};
   const saveDraft=async()=>{saveHell();const saved=await onSave(draft);setDraft(saved);setMessage('保存しました');fixPageOffset();};
   const requestBack=()=>{if(dirty){setLeaveAsk(true);return;}onBack();};
   const saveAndBack=async()=>{saveHell();await onSave(draft);setLeaveAsk(false);onBack();};
@@ -880,7 +882,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   };
   const goCalibrate=async()=>{
     if(!onCalibrate)return;
-    if(dirty){const saved=await onSave(draft);setDraft(saved);}
+    if(dirty){saveHell();const saved=await onSave(draft);setDraft(saved);}
     onCalibrate();
   };
   // 4つのタブの中身。新しい見た目では、ここで作った行を集めて(rowSink)、棚へ並べ直す
@@ -1121,9 +1123,9 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 {!wide&&<h3 className={favHead}>まとめて決める</h3>}
 <div className={wide?`mt-1 ${grid}`:`mt-3 ${grid}`}>
 {field('描画方式',segments('laneStyle',RHYTHM_LANE_STYLE_CHOICES),
-              '「月蝕」は長いスライドに合わせて道が傾きます。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」で傾きを止められます。視点演出は別に選べます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
+              '「月蝕」は、空中ノーツのある譜面で、長いスライドに合わせて道が傾きます。空中ノーツのない譜面と CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。空中のノーツは側面に光が当たり、真下の地上に影を落としません。軽量モードや演出の自動調整でも傾きは残ります。「月蝕（固定）」で傾きを止められます。視点演出は別に選べます。「クラシック」で以前の見た目に戻せます。判定やスコアは同じです。',{wideFull:true})}
 {draft.laneStyle!=='CLASSIC'&&field('視点演出',toggle('eclipseView'),
-              'スライドの動きに合わせて、道を上から見下ろしたり、低い位置から見たり、奥を左右に振ったりします。最初は「切」です。「月蝕（固定）」で視点演出も切ると、道も視点も動きません。')}
+              '空中ノーツのある譜面で、スライドの動きに合わせて、道を上から見下ろしたり、低い位置から見たり、奥を左右に振ったりします。CHAIN SLIDE では動きません。見本の曲には空中ノーツがないので、見本でも動きません。最初は「切」です。「月蝕（固定）」で視点演出も切ると、道も視点も動きません。')}
 {/* 見た目のおまかせ(2026-09-27)。見た目の設定が増えたので、1回押せばまとめて切り替わるようにする。細かい調整はこの下でできる */}
 {field('見た目のおまかせ',<div data-rhythm-look-presets>
               {/* 見本の絵(その見た目で演奏しているところ)を押して選ぶ。押す前に見比べられる。横向きは高さが足りないので絵を出さない */}
@@ -1266,7 +1268,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
                 何が起きるかを必ず添える(黙って効かないのがいちばん困る)。 */}
 {field('演奏中は通知を出さない',toggle('quietDuringPlay'),<>{helpWrap(rhythmQuietModeSupportText())}</>)}
 {/* みんなで対戦の演奏中に、ほかの人の順位・スコア・コンボの札を出すか(2026-11-11。部屋の上の帯の 📊 と同じ値) */}
-{field('みんなで対戦の演奏中に、みんなのスコアを出す',toggle('multiLiveBoard'))}
+{field('「みんなで遊ぶ」の演奏中に、みんなのスコアを出す',toggle('multiLiveBoard'))}
 {/* 部屋のメンバー札の上の吹き出し(2026-11-23 r1119-135)。切でもチャットの欄には残る */}
 {field('部屋のメンバーの吹き出しを出す',toggle('multiMemberBubble'),'切にしても、発言はチャットの欄で読めます。')}
 </div>
@@ -1289,7 +1291,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     </div>;
   const collectRows=()=>{rowSink.rows=[];panels();const rows=rowSink.rows;rowSink.rows=null;return rows;};
   if(rfo)return <RefreshBeatOptions draft={draft} setDraft={setDraft} setMessage={setMessage} collectRows={collectRows} rowSink={rowSink} hellDraft={hellReleased?hellDraft:null} dirty={dirty} message={message}
-    onReset={resetDraft} onSave={saveDraft} onBack={requestBack} onBig={onPreview?()=>onPreview(draft):null} onLive={onLive||(()=>{})}
+    onReset={resetDraft} onSave={saveDraft} onBack={requestBack} onBig={onPreview?()=>onPreview(draft,hellDraft):null} onLive={onLive||(()=>{})}
     previewEntries={previewEntries} breederName={breederName} leaveDialog={leaveDialog}/>;
   // 端末を回した横は左右に切り欠き(ノッチ)が来るので、左右の安全域も取る(縦・🔄横では0。r1119-147 の検査で見つけた)
   return <main data-rhythm-options className="flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white" data-monbeat-solo-options={soloOptionsSkin?"":undefined} style={{paddingTop:'var(--mh-sa-top)',paddingLeft:'var(--mh-sa-left, 0px)',paddingRight:'var(--mh-sa-right, 0px)'}}>
@@ -1300,7 +1302,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
     <div data-rhythm-options-bar className={`z-10 shrink-0 border-b border-cyan-400/15 bg-slate-950/95 ${wide?'flex items-center gap-3':''}`}>
       <header className={`flex shrink-0 items-center gap-2 px-3 ${wide?'py-1':'py-2'}`}><button aria-label="戻る" onClick={requestBack} className="flex min-h-[44px] min-w-[44px] items-center gap-0.5 px-1 text-slate-300"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button><h2 className={`whitespace-nowrap font-black ${wide?'text-[16px]':'text-[20px]'}`}>オプション</h2>
         {/* いまの設定(保存前)で演奏画面がどう見えるかを、本物の演奏画面の見本で見る(2026-11-11 社長「現在の設定での画面が分からないから見れるようにしたい」) */}
-        {onPreview&&<button type="button" data-rhythm-option-preview-open onClick={()=>onPreview(draft)} aria-label="いまの設定で演奏画面を見てみる"
+        {onPreview&&<button type="button" data-rhythm-option-preview-open onClick={()=>onPreview(draft,hellDraft)} aria-label="いまの設定で演奏画面を見てみる"
           className="mhg-plate thin ml-auto shrink-0 whitespace-nowrap">
           <span>見てみる ▶</span></button>}</header>
       {/* いま見ているタブだけ色を変え、下へ小さな三角を出して「ここの中身」と分かるようにする */}

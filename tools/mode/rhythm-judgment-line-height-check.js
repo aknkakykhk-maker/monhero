@@ -42,7 +42,9 @@ ok('ライン・弾ける光・判定文字が同じ変数を見る',
 ok('空中の判定の文字は、同じ変数から空中の判定線を基準に出る(既定は線のすぐ下・地上の文字はふつうの位置のまま)',
   game.includes('data-rhythm-sky-judgment-display')
   &&game.includes("bottom:`calc(var(--mh-judgment-line-bottom,12%) + ${(RHYTHM_SKY_LIFT.ratio*100).toFixed(2)}% ${RHYTHM_HELL_SKY_TEXT.id==='below'?'- 64px':'+ 38px'})`")
-  &&!game.includes("calc(var(--mh-judgment-line-bottom,12%) - 64px)")&&!game.includes("scale(.78)"));
+  &&!game.includes("calc(var(--mh-judgment-line-bottom,12%) - 64px)")
+  // 小さく出す形(scale(.78))は、演奏の画面の中だけで見る。本体全体で見ると、ほかの画面の動き(ビートクエストの跳ぶ動き)に同じ字があるだけで落ちた(2026-12-22 #10567)
+  &&!fs.readFileSync(path.join(__dirname,'..','..','monster-hero/src/parts/30-rhythm-play.jsx'),'utf8').includes("scale(.78)"));
 // 2026-10-12 fecc71c(#2926・HELL のオプション)で、実測した値をいったん lineRatio に入れ、動いたときに空中の線を描き直す形になった。
 // 書き方が変わっても「準備ができたときだけ、実測した線の中心の比を set へ渡す」ことは同じなので、その形を見る(.88 の決めうちが戻っていないことも見る)
 const lineSet=game.match(/if\(ready\)\{const lineRatio=\(lineRect\.top-areaRect\.top\+lineRect\.height\/2\)\/areaRect\.height[^;]*;\s*RHYTHM_JUDGMENT_LINE_Y\.set\(lineRatio\);/);
@@ -68,11 +70,17 @@ ok('判定の窓・スコアの数え方には入れていない',
 //   それはデバッグ設定の中だけで、自分の設定(rhythmSettings)をそのまま渡していることを見たうえで、通常の入口の数からは外す
 const rhythmTapTags=[...game.matchAll(/<RhythmTapTest [^>]*?\/?>/g)].map(m=>m[0]);
 const rhythmDebugTaps=rhythmTapTags.filter(t=>/\bdebugPlay\b/.test(t));
+// 2026-12-23: 新しいオプションの「動く見本」(42-refresh-f-options.jsx の RbtoLive)も、別に演奏画面を出す。「見てみる」と同じ見本モードで、
+//   保存前の設定(draft)をそのまま見せるだけ・記録も保存もしない。下の形が1つでも崩れたら(見本モードでない・終わりに何かする・別の設定を渡す)落とす
+const rhythmLiveTaps=rhythmTapTags.filter(t=>t.includes('key={`rbto-${gen}`}'));
+const rhythmLiveTapsOk=rhythmLiveTaps.length<=1&&rhythmLiveTaps.every(t=>['settings={settings}','bestRecord={null}','lineAdjust={adjust}','onComplete={nothing}','onExit={nothing}'].every(x=>t.includes(x)))
+  &&(!rhythmLiveTaps.length||(game.includes("const adjust = useMemo(() => ({ phase: 'try', preview: true, quick: true,")&&game.includes('const nothing = useCallback(() => {}, []);')
+    &&game.includes('const settings = useMemo(() => ({ ...draft, vibrationEnabled: false,')));
 const rhythmDebugTapsOk=rhythmDebugTaps.every(t=>t.includes('settings={settings}'))
   &&(rhythmDebugTaps.length===0||game.includes("{gameState==='DEBUG_SETTINGS'&&bqRankTrialOpen&&<BeatQuestTrialRankScreen settings={rhythmSettings} "));
 ok('演奏画面へ渡す設定は、マルチは自分の設定に見た目の組を重ねたもの・それ以外は自分の設定',
-  (game.match(/<RhythmTapTest /g)||[]).length-rhythmDebugTaps.length===1
-  &&rhythmDebugTapsOk
+  (game.match(/<RhythmTapTest /g)||[]).length-rhythmDebugTaps.length-rhythmLiveTaps.length===1
+  &&rhythmDebugTapsOk&&rhythmLiveTapsOk
   // 2026-11-11: オプションの「▶ 見てみる」(#5279)は保存前の設定(rhythmPreview.draft)で見本を流す。それ以外は今までどおり
   &&(game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmSettings}")
     ||game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings}")

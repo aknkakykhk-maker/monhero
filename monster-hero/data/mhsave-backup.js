@@ -78,6 +78,7 @@
     { marks: ['mh_assistant_life_goal_v1', 'mh_assistant_life_goal_migrated_v1'], all: ['mh_assistant_life_daily_v1'] },
     { marks: ['mh_assistant_life_room_layout_v1', 'mh_assistant_life_room_layout_migrated_v1'], all: ['mh_assistant_life_room_v1'] },
     { marks: ['mh_assistant_life_ui_v2_default_v1'], all: ['mh_assistant_life_ui_v2'] },
+    { marks: ['mh_assistant_masmon_learn_fill_v1', 'mh_assistant_masmon_train_v1_pre_learn_fill', 'mh_assistant_masmon_sleep_v1_pre_learn_fill'], any: ['mh_assistant_masmon_train_v1', 'mh_assistant_masmon_sleep_v1'] },
     { marks: ['mh_card_pack_pity_split_v1'], all: ['mh_card_pack_pity_v1'] },
     { marks: ['mh_card_points_to_beatp_migrated_v1'], all: ['mh_card_point_v1', 'mh_rhythm_event_points_v1'] },
     { marks: ['mh_masu_migrated'], when: (has, storage) => has('mh_bond_xp') && (has('mh_masu_mons') || preMasuBackup(has, storage)) },
@@ -105,7 +106,10 @@
       const done = parseStored(storage.getItem(SCORE_SHRINK_MARK)) === true;
       // もう縮め終えた端末なら、残るキーは全部「縮んでいる」。まだなら(続けて2回復元した)、前に控えた一覧を引き継ぐ
       const keep = done ? storageKeys(storage).filter(isScoreShrinkTarget) : (Array.isArray(hadLeftover) ? hadLeftover : []);
-      leftover = keep.filter(key => typeof key === 'string' && !has(key));
+      // 縮め直しが済む前に取ったバックアップには、「もう縮んでいる」キーの控えも入っている。それも引き継ぐ
+      const inBackup = parseStored(next.get(SCORE_LEFTOVER_KEY));
+      const shrunkInBackup = (Array.isArray(inBackup) ? inBackup : []).filter(key => typeof key === 'string' && has(key));
+      leftover = keep.filter(key => typeof key === 'string' && !has(key)).concat(shrunkInBackup);
       clear(SCORE_SHRINK_MARK);
     } else if (!has(SCORE_SHRINK_MARK)) return; // 縮める物がバックアップに無い。印も、前の控えもそのまま
     if (leftover && leftover.length) next.set(SCORE_LEFTOVER_KEY, JSON.stringify(leftover));

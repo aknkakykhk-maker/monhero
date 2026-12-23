@@ -13,7 +13,7 @@ let bad = 0; const check = (name, ok, note = '') => { if (!ok) bad += 1; console
 const PROTO = 'mh_home_refresh_preview_proto';
 const j = JSON.stringify;
 // 復元する作り物のセーブ
-const FAKE = { mh_onboarded: 'true', mh_breeder_name: j('ためし'), mh_breeder_xp: '123456', mh_bgm_volume: '42', mh_se_volume: '17', mh_owned_items: j({ rainbow_psyche: 321, hero_proof: 7 }), mh_title_art: j('classic'), mh_bgm_arrangement: j({ home: 'senjou_no_shippuu', title: 'original_title' }),
+const FAKE = { mh_onboarded: 'true', mh_breeder_name: j('ためし'), mh_breeder_xp: '123456', mh_volume_curve_migrated_v1: 'true', mh_bgm_volume: '40', mh_se_volume: '17', mh_owned_items: j({ rainbow_psyche: 321, hero_proof: 7 }), mh_title_art: j('classic'), mh_bgm_arrangement: j({ home: 'senjou_no_shippuu', title: 'original_title' }),
   mh_masu_mons: j([{ id: 'fake-1', baseId: 'Mocchi', name: 'ためしモン', bondXp: 5000, colors: [] }]) };
 const CODE = Buffer.from(j(FAKE), 'utf8').toString('base64');
 
@@ -43,7 +43,7 @@ async function run(neo, way, port) {
     await p.waitForTimeout(6000); // 自動の読み直し
     const after = JSON.parse(await p.evaluate(() => sessionStorage.getItem('__after')));
     const now = await p.evaluate(() => ({ xp: localStorage.getItem('mh_breeder_xp'), vol: localStorage.getItem('mh_bgm_volume'), art: localStorage.getItem('mh_title_art'), mon: (localStorage.getItem('mh_masu_mons') || '').includes('ためしモン') }));
-    check(`${name}: 読み直したあとも復元した中身が残る`, now.xp === '123456' && now.vol === '42' && now.art === FAKE.mh_title_art && now.mon, j(now));
+    check(`${name}: 読み直したあとも復元した中身が残る`, now.xp === '123456' && now.vol === '40' && now.art === FAKE.mh_title_art && now.mon, j(now));
     return after;
   } catch (e) { check(`${name}: 最後まで進める`, false, String(e.message || e).split('\n').slice(0, 2).join(' ')); return null; } finally { await s.close(); }
 }

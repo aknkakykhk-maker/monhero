@@ -75,6 +75,11 @@ const written = author.collect(id,full,initial);
 assert.equal(author.render(readSongs({[file]:written})),full);
 assert.throws(()=>author.collect(id,full+'\n',initial),/対象曲以外/);
 assert.throws(()=>author.collect('evans',full,initial),/正本がありません/);
+const judged=author.withJudgeLevels(id,written), judgedMeta=readSongs({[file]:judged}).additions.get(id);
+assert.deepEqual({...judgedMeta.judgeLevels},{...judgedMeta.levels});
+// 一度決めた判定用の Lv. は、表示の Lv. を変えても上書きしない
+const pinned=author.format(id,{...judgedMeta,judgeLevels:{...judgedMeta.levels,EASY:7}},readSongs({[file]:judged}).parts);
+assert.equal(author.withJudgeLevels(id,pinned),pinned);
 console.log('OK: 新曲だけの書き戻しと、他の変更の拒否');
 
 const {render:tracks} = require('./song-files/tracks');

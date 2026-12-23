@@ -288,6 +288,8 @@ const assistantLifeAddBondWithFx = (who, actionKey, amount) => {
   const before = assistantLifeBondPointsOf(who);
   try { assistantPeerPlayerBondAdder(who, actionKey, amount); } catch { return; }
   const after = assistantLifeBondPointsOf(who);
+  // 60-app が札を出さないのは道具と家具のときだけ。ほかの行動(神殿・応援)は 60-app がもう出しているので、ここで重ねない(重ねると +30 が「+60」と出る)
+  if (actionKey !== 'lifeGift' && actionKey !== 'lifeFurn') return;
   if (Number.isFinite(before) && Number.isFinite(after) && after > before && typeof growthFxAssistantBond === 'function') { try { growthFxAssistantBond(who, before, after); } catch {} }
 };
 // 1人に贈った(持ち物はもう減らしてある)。その日の数・分かった好み・チェキ(その助手ひとりの1枚)・仲良し度・今日あったこと。ひとことの形を返す

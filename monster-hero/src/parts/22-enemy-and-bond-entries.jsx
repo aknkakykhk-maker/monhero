@@ -892,7 +892,10 @@ const createBattleEnemy = (wave, difficulty, forcedEnemyKey=null, powerOverride=
     id:enemyKey || `missing-wave-${wave}`,
     // ★難易度を敵そのものに持たせる。タクティクスは難易度で使える技の本数が変わるので、
     //   行動表を引くたびに「いまの難易度」を別経路で探すと、実戦とSCANでずれる
-    difficulty:safeDifficulty,
+    // タクティクスの極限は、選んだ段(極限の表にある難易度)を options.actionDifficulty で渡す。
+    //   ランの難易度は 'Normal' のまま動くので、渡さないと使う技が Normal の本数になる。強さ(power)には効かない
+    difficulty:tacticsEnemies && options && typeof TACTICS_DIFFICULTY_ACTION_DELTA !== 'undefined'
+      && Object.prototype.hasOwnProperty.call(TACTICS_DIFFICULTY_ACTION_DELTA, options.actionDifficulty) ? options.actionDifficulty : safeDifficulty,
     name:base?.name || '敵データ未設定',
     imgUrl:base?.imgUrl || '',
     emoji:base?.emoji || '❓',

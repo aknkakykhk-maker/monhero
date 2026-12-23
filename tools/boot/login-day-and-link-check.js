@@ -25,7 +25,7 @@ const URL_BASE = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/in
       put('mh_breeder_name', '確かめ'); put('mh_breeder_icon', 'Mocchi'); put('mh_gold', 1);
       for (const [k, v] of Object.entries(extra)) put(k, v);
     }, seed);
-    await context.addInitScript(eventStorySeed());
+    await context.addInitScript(eventStorySeed({ except: ['login_bonus'] })); // ログインボーナスが届くことそのものを見る
     return context;
   };
   const open = async (page, url) => {

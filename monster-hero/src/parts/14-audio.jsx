@@ -158,6 +158,8 @@ const Audio_ = (() => {
     "audio/bgm-battle-5.mp3": "a911ffe142ba",
     "audio/bgm-battle-ichika.mp3": "ca746d1d2ba6",
     "audio/bgm-battle.mp3": "a1e6f8499e9e",
+    "audio/bgm-beyond-the-falling-sky-full.mp3": "91e048c11230",
+    "audio/bgm-beyond-the-falling-sky.mp3": "01700acdc96b",
     "audio/bgm-beyond-the-same-sky-short.mp3": "fc0c43a87755",
     "audio/bgm-beyond-the-same-sky.mp3": "4719843e73e2",
     "audio/bgm-big-bridge-no-shitou.mp3": "a36d408f3389",
@@ -470,6 +472,56 @@ const Audio_ = (() => {
     "audio/se-xmas-wail-ghost.mp3": "a4ea5ff89e91",
     "audio/se-xmas-wind-gust-long.mp3": "616de60bc1ab",
     "audio/se-xmas-wind-whistle.mp3": "9866200bea3e",
+    "audio/voice-fx-ae.mp3": "e62edcf8702a",
+    "audio/voice-fx-am.mp3": "f202faa9a0f7",
+    "audio/voice-result2-atsu_ae_1.mp3": "4efb9cd0dff0",
+    "audio/voice-result2-atsu_ae_2.mp3": "9886ba014ef5",
+    "audio/voice-result2-atsu_am_1.mp3": "22db046521d9",
+    "audio/voice-result2-atsu_am_2.mp3": "d6bd58ac538d",
+    "audio/voice-result2-atsu_fc_1.mp3": "32864575ca6f",
+    "audio/voice-result2-atsu_fc_2.mp3": "b5f354426ccc",
+    "audio/voice-result2-dra_ae_1.mp3": "1c5b00370652",
+    "audio/voice-result2-dra_ae_2.mp3": "547e22995f5c",
+    "audio/voice-result2-dra_am_1.mp3": "e1f12cf1a59a",
+    "audio/voice-result2-dra_am_2.mp3": "f88b6026694a",
+    "audio/voice-result2-dra_fc_1.mp3": "292850542606",
+    "audio/voice-result2-dra_fc_2.mp3": "dd23b4538967",
+    "audio/voice-result2-erubin_ae_1.mp3": "8924bcaaa895",
+    "audio/voice-result2-erubin_ae_2.mp3": "74c335c0107f",
+    "audio/voice-result2-erubin_am_1.mp3": "c8f8e6f84e30",
+    "audio/voice-result2-erubin_am_2.mp3": "67c8210833f6",
+    "audio/voice-result2-erubin_fc_1.mp3": "f2805ff4d565",
+    "audio/voice-result2-erubin_fc_2.mp3": "3833b9ee3203",
+    "audio/voice-result2-kiki_ae_1.mp3": "caead30651c7",
+    "audio/voice-result2-kiki_ae_2.mp3": "2ca7cff209f7",
+    "audio/voice-result2-kiki_am_1.mp3": "31952d2ce09b",
+    "audio/voice-result2-kiki_am_2.mp3": "02e96d41e4eb",
+    "audio/voice-result2-kiki_fc_1.mp3": "29d1ebbc0b9a",
+    "audio/voice-result2-kiki_fc_2.mp3": "29b2ba0ed7e0",
+    "audio/voice-result2-kyuko_ae_1.mp3": "2f9577a25090",
+    "audio/voice-result2-kyuko_ae_2.mp3": "f797d300e05c",
+    "audio/voice-result2-kyuko_am_1.mp3": "7a0c27c0ddf3",
+    "audio/voice-result2-kyuko_am_2.mp3": "6512f277f08b",
+    "audio/voice-result2-kyuko_fc_1.mp3": "0875f4fc7382",
+    "audio/voice-result2-kyuko_fc_2.mp3": "fc4b920a4ae2",
+    "audio/voice-result2-momosuke_ae_1.mp3": "b95a96d1db74",
+    "audio/voice-result2-momosuke_ae_2.mp3": "4512cac41630",
+    "audio/voice-result2-momosuke_am_1.mp3": "35a195aeddac",
+    "audio/voice-result2-momosuke_am_2.mp3": "7b2908091f91",
+    "audio/voice-result2-momosuke_fc_1.mp3": "2c1aa161ccf9",
+    "audio/voice-result2-momosuke_fc_2.mp3": "91ddd2f658f5",
+    "audio/voice-result2-mua_ae_1.mp3": "2d2e4ae4f76a",
+    "audio/voice-result2-mua_ae_2.mp3": "2cc3b1c4235e",
+    "audio/voice-result2-mua_am_1.mp3": "9ece7aea00f9",
+    "audio/voice-result2-mua_am_2.mp3": "5eaa37cfe4c8",
+    "audio/voice-result2-mua_fc_1.mp3": "17cb87627ad9",
+    "audio/voice-result2-mua_fc_2.mp3": "8adef0b89534",
+    "audio/voice-result2-sorashido_ae_1.mp3": "9cef4946ea61",
+    "audio/voice-result2-sorashido_ae_2.mp3": "26593f1b8db1",
+    "audio/voice-result2-sorashido_am_1.mp3": "391140fb8c0b",
+    "audio/voice-result2-sorashido_am_2.mp3": "3e772f35f41e",
+    "audio/voice-result2-sorashido_fc_1.mp3": "1a87df507330",
+    "audio/voice-result2-sorashido_fc_2.mp3": "e8ea0759bd57",
     "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
@@ -653,9 +705,15 @@ const Audio_ = (() => {
   // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
   // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
   const AUDIO_STALL_MS = 20000;
-  const fetchAudioBytes = async (url) => {
+  // 音源の中身を取る口はここだけ。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
+  // signal … 呼ぶ側の取りやめ(場面の曲を替えた時など)
+  const fetchAudioBytes = async (url, signal) => {
+    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
+    if (far) return far;
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
     let timer = 0;
+    const quit = () => { if (ac) ac.abort(); };
+    if (signal) { if (signal.aborted) quit(); else signal.addEventListener('abort', quit, { once: true }); }
     const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
     alive();
     try {
@@ -675,7 +733,7 @@ const Audio_ = (() => {
         buf.set(value, n); n += value.length;
       }
       return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
-    } finally { clearTimeout(timer); }
+    } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
@@ -1051,9 +1109,7 @@ const Audio_ = (() => {
     const play = async () => {
       if (!ctx || !track || !bgmGain || !active()) return;
       try {
-        const res = await fetch(audioUrlWithKey(track.src), { cache: 'force-cache', signal: cancel.signal });
-        if (!res.ok || !active()) return;
-        const bytes = new Uint8Array(await res.arrayBuffer());
+        const bytes = new Uint8Array(await fetchAudioBytes(track.src, cancel.signal));
         if (!active()) return;
         const map = parseMp3Frames(bytes); if (!map) return;
         const from = 17.90, to = 21.73, frameSec = map.spf / map.sr;
@@ -2147,5 +2203,5 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
