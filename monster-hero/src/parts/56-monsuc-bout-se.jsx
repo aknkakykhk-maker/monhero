@@ -7,7 +7,7 @@
 //
 //   MonsucBoutSe.open(['もちき', …]).then(…)   試合を開いた時。出る技の分だけ音を先に読む
 //   const h = MonsucBoutSe.move(q)              1行の始まりに1回。q は sound-times.json の1行と同じ形(行の始まりからの ms・画面の速さを掛けた後の値)
-//       { name, gather, release, hit, multi:[…], sustainEnd, blast, down, stick:[…], cut, res:'hit'|'guard'|'evade', crit, fin, big, body:'rock'|'soft'(とどめで落ちる側の体), 作り込んだ技はその瞬間の名前も(stance: 170 など) }
+//       { name, gather, release, hit, multi:[…], sustainEnd, blast, down, stick:[…], cut, res:'hit'|'guard'|'evade', crit, fin, big, body:'rock'|'soft'(とどめで落ちる側の体), fam:'tiger'(攻め手の種類。絵の側の MSX_FX_FAMILY の値), 作り込んだ技はその瞬間の名前も(stance: 170、何回も起きる物は run: [180, 400]) }
 //     h.stop() … 押してとばした・画面を離れた時。鳴っている音と、これから鳴る音を止める
 //   MonsucBoutSe.etc('hop')                     技のほかの音(step-mochi step-rock fight hop land guardSet blow fall charge ko win …。表の etc の名前)
 //   MonsucBoutSe.crowd(true / false)            観客のざわめきを敷く / 止める
@@ -27,7 +27,8 @@ const MonsucBoutSe = (() => {
     if (!loading) loading = fetch(TABLE_URL).then((r) => { if (!r.ok) throw Error(); return r.json(); }).then((t) => { if (!t || !Array.isArray(t.rows) || !t.tech) throw Error(); table = t; return t; }).catch(() => { loading = null; return null; });   // 読めなければ音なしで進む。次に開いた時にまた読む
     return loading;
   };
-  const rowOf = (name) => { const x = table && table.tech[name]; return x ? { go: table.rows[x[0]][0], land: table.rows[x[0]][1], db: x[1] || 0, crit: Number.isFinite(x[2]) ? x[2] : table.critLandDb } : null; };
+  // 同じ名前の技を、ちがう種類の子が持つ時は「種類/名前」の行がある(tiger/体当たり)。無ければ名前だけで引く
+  const rowOf = (name, fam) => { const x = table && ((fam && table.tech[`${fam}/${name}`]) || table.tech[name]); return x ? { go: table.rows[x[0]][0], land: table.rows[x[0]][1], db: x[1] || 0, crit: Number.isFinite(x[2]) ? x[2] : table.critLandDb } : null; };
   // 1本鳴らす。at … 今から何ミリ秒あと / until … ここで止める(溜めは放つ時・光線は消える時)
   const one = (h, name, at, db, until) => {
     const x = { dead: false, timers: [], player: null };
@@ -51,10 +52,10 @@ const MonsucBoutSe = (() => {
   const lay = (h, q, rows, db) => (rows || []).forEach(([at, name, off, d]) => {
     const hit = num(q.hit), multi = hit == null ? [] : (Array.isArray(q.multi) && q.multi.length ? q.multi : [0]).map((v) => hit + v);
     // 作り込んだ技の瞬間は、1手の行に「名前: 時刻」でそのまま入ってくる(stance: 170, roll1: 1264)。marks: { 名前: 当たりを 0 とした ms } でもよい。◯◯End があれば、そこで音を止める
-    const marks = hit != null && q.marks && typeof q.marks === 'object' ? q.marks : {}, own = [].concat(marks[at] == null ? [] : marks[at]).filter((v) => Number.isFinite(v)).map((v) => hit + v), end = num(marks[`${at}End`]) != null ? hit + marks[`${at}End`] : num(q[`${at}End`]);
+    const marks = hit != null && q.marks && typeof q.marks === 'object' ? q.marks : {}, own = ['hit', 'multi', 'mid', 'last'].includes(at) ? [] : [].concat(marks[at] == null ? [] : marks[at]).filter((v) => Number.isFinite(v)).map((v) => hit + v), end = num(marks[`${at}End`]) != null ? hit + marks[`${at}End`] : num(q[`${at}End`]);
     const times = own.length ? own : at === 'multi' ? multi : at === 'mid' ? multi.slice(0, -1) : at === 'last' ? multi.slice(-1)
       : at === 'stick' ? (q.stick || []).filter((_, i) => i === 0 || i === 2)
-      : at === 'down' && num(q.down) == null ? (hit == null ? [] : [hit + 800]) : [num(q[at])].filter((v) => v != null);
+      : at === 'down' && num(q.down) == null ? (hit == null ? [] : [hit + 800]) : [].concat(q[at]).filter((v) => Number.isFinite(v));
     times.forEach((t, i) => {
       const until = at === 'gather' ? num(q.release) : name.startsWith('cannon-fire') && num(q.sustainEnd) != null ? q.sustainEnd + 60 : end;
       one(h, named(name, i), t + off, db + d - (at === 'stick' ? 5 * i : 0), until);
@@ -65,7 +66,7 @@ const MonsucBoutSe = (() => {
   const crowd = (v) => { if (!!v === bedOn) return; bedOn = !!v && on(); if (bedOn) bedStart(0); else if (bed) { bed.stop(0.4); bed = null; } };
   const move = (q) => {
     const h = new Set(), handle = { stop: (sec = 0.12) => { stopAll(h, sec); live.delete(handle); } };
-    const row = on() && q ? rowOf(q.name) : null;
+    const row = on() && q ? rowOf(q.name, q.fam) : null;
     if (!row) return handle;
     live.add(handle);
     const base = table.master, fin = q.fin ? (row.go.some((r) => r[1].startsWith('cannon-charge')) && table.fin.mochiTechs.includes(q.name) ? 'mochi' : 'any') : '';
@@ -84,7 +85,7 @@ const MonsucBoutSe = (() => {
   const needOf = (names) => {
     const out = new Set(['crowd-bed']), add = (n) => { const k = n.includes('{m}') ? ['1', '2', '3'] : n.includes('{n}') ? ['1', '2'] : ['']; k.forEach((v) => out.add(n.replace(/\{[nm]\}/, v))); };
     const rows = (l) => l.forEach((r) => add(r[1]));
-    names.forEach((n) => { const r = rowOf(n); if (r) { rows(r.go); rows(r.land); } });
+    names.forEach((n) => [n, ...Object.keys(table.tech).filter((k) => k.endsWith(`/${n}`))].forEach((k) => { const r = rowOf(k); if (r) { rows(r.go); rows(r.land); } }));
     ['guard', 'evade', 'crit', 'big'].forEach((k) => rows(table[k]));
     rows(table.fin.any); rows(table.fin.down.rock); rows(table.fin.down.soft); if (names.some((n) => table.fin.mochiTechs.includes(n))) rows(table.fin.mochi);
     Object.values(table.etc).forEach((e) => add(e[0]));

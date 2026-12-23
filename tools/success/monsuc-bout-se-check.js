@@ -61,6 +61,8 @@ const Q = (name, o = {}) => ({ name, gather: 60, release: 540, hit: 690, multi: 
   const when = (re) => B.st.plays.filter((p) => re.test(p.src)).map((p) => p.at - t).join(), cut = (re) => B.st.stops.filter((p) => re.test(p.src)).map((p) => p.at - t).join();
   ok(when(/daipunch-swell/) === '440' && cut(/daipunch-swell/) === '770' && when(/daipunch-hit/) === '1000' && when(/daipunch-roll/) === '1560,1760,1900' && cut(/daipunch-deflate/) === '1700', '作り込んだ技: 瞬間の時刻に鳴り(行にそのまま・marks のどちらでも)、◯◯End で止まる');
   B.st.plays.length = 0; t = B.st.t; B.S.move(Q('大パンチ', { hit: 1000, res: 'evade', swell: 440, roll1: 1560, roll2: 1760 })); await B.run(4000); ok(when(/daipunch-swell/) === '440' && !when(/daipunch-(hit|roll)/), '作り込んだ技: 外れでは、相手が転がる音を出さない');
+  await B.S.open(['体当たり']); const tk = async (fam) => { B.st.plays.length = 0; t = B.st.t; B.S.move(Q('体当たり', { fam, hit: 1000, run: [560, 780], skid: 1146, skidEnd: 1536 })); await B.run(3000); return when(/taiatari-hit/); };
+  ok(await tk('tiger') === '1000' && when(/taiatari-run/) === '560,780' && when(/taiatari-skid/) === '1146' && !(await tk('ghost')) && !(await tk()), '同じ名前の技: ライガーの体当たりだけ、ライガーの音(ほかの種類は、名前の行の音)');
   B.S.crowd(true); await B.run(21000); const beds = B.st.plays.filter((p) => /crowd-bed/.test(p.src)).length; B.S.move(Q('もちき', { crit: true })); B.S.close(); const n1 = B.st.plays.length; await B.run(30000);
   ok(beds === 3, `観客のざわめきが切れずに続く(21秒で ${beds} 回)`); ok(B.st.plays.length === n1 && B.S.live() === 0, '閉じたら、ざわめきも予約も残らない');
   console.log(bad ? `NG ${bad} 件` : 'すべてOK'); process.exitCode = bad ? 1 : 0;
