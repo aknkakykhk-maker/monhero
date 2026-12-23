@@ -236,6 +236,8 @@ R .mh-game-over-screen>.mh-scroll{grid-area:1/2/-1/3;height:100%}
 R [data-level-rank-empty]{gap:4px;padding:0}
 R [data-level-rank-empty]>img{max-height:104px!important}`, 520)}
 @media(orientation:landscape) and (max-height:340px){${RF_H} [data-level-rank-empty]>img{max-height:58px!important}}
+/* 縦667(iPhone SE): 仕組みえらびが14pxはみ出して、わずかに動いていた */
+@media(orientation:portrait) and (min-height:641px) and (max-height:700px){${RF_H} [data-home-refresh-battle-entry] .mhbr-battle-guide-art{height:128px}}
 /* 種族えらびの右の列だけ、下へ8pxずれないように(縦積みのすき間が2列でも効いていた) */
 ${RF_H} [data-species-list]>*{margin-top:0!important}
 ${rgTiny(`/* 1番小さい横のモード・難易度の札: 名前を全部見せて、決めるボタンまで画面に入れる。モードの特徴3行は「?説明」で読める */
