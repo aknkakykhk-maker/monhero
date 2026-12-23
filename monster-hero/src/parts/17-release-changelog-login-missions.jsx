@@ -483,6 +483,9 @@ const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
 // 本文の行が「■」で始まるときは、まとめた項目の中の見出し(元の項目の題)。見出しの字を返す(ほかは null)
 //   (2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」。同じ日・同じジャンルの項目を1件にまとめ、元の題を見出しに残す)
 const changelogItemHeading = (x) => (typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null);
+// 細かい直しの印(2026-12-23 社長「くだらないおしらせがけっこうあるよね」)。新しいお知らせの画面(51-news-board.jsx)では、その日の「細かい直し」1行にまとめ、NEW・赤い印・件数に数えない。
+//   今までの画面では、ふつうの項目と同じに出る。既読の保存も同じ
+const changelogIsMinor = entry => !!entry && entry.minor === true;
 const CHANGELOG_ID_OF_ALIAS = new Map();
 CHANGELOG_ENTRIES.forEach(entry => (Array.isArray(entry.seenAliases) ? entry.seenAliases : []).forEach(alias => {
   if (typeof alias === 'string' && alias && !CHANGELOG_ALL_IDS.has(alias) && !CHANGELOG_ID_OF_ALIAS.has(alias)) CHANGELOG_ID_OF_ALIAS.set(alias, entry.id);

@@ -3641,15 +3641,19 @@ function MonsterHeroGame() {
   //   (タブを見ただけでは消さない)。タブの印の数と札の「NEW」の数は、どちらもここの changelogUnreadIds.event から作るので必ず合う。
   //   並べる札(changelogEventCards)もここで1回だけ作り、描画はそれを使う(時刻の境目で札の顔ぶれと印がずれないように)。
   //   開催中かは時刻で変わるので、窓を開くたびに数え直す(showChangelog を依存に入れている)
-  const { changelogUnreadIds, changelogUnread, changelogPinnedIds, changelogEventCards } = useMemo(() => {
+  const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => {
     const changelogSeenAnyTab = new Set(CHANGELOG_TYPES.flatMap(type => changelogSeen[type] || []));
     const eventCards = changelogPinnedEntries();
     const pinnedIds = eventCards.map(entry => entry.id);
     const pinnedSet = new Set(pinnedIds);
     const unreadIds = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, CHANGELOG_IDS_BY_TYPE[type].filter(id=>!changelogSeenAnyTab.has(id) && !pinnedSet.has(id))]));
+    // 新しい見た目では、細かい直し(minor)を印と件数に数えない。まだ見ていない物だけ別に渡す
+    const minorIds = new Set(homeRefreshOn() ? CHANGELOG_ENTRIES.filter(changelogIsMinor).map(entry => entry.id) : []);
+    const minorUnread = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, unreadIds[type].filter(id => minorIds.has(id))]));
+    CHANGELOG_TYPES.forEach(type => { unreadIds[type] = unreadIds[type].filter(id => !minorIds.has(id)); });
     unreadIds.event = pinnedIds.filter(id => !changelogSeenAnyTab.has(id));
     const unread = Object.fromEntries(Object.keys(unreadIds).map(type => [type, unreadIds[type].length>0]));
-    return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
+    return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogMinorUnreadIds: minorUnread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
   }, [changelogSeen, showChangelog]);
   const hasUnreadChangelog = changelogUnread.update || changelogUnread.issue || changelogUnread.event;
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
@@ -3679,7 +3683,7 @@ function MonsterHeroGame() {
       return;
     }
     const ids = CHANGELOG_IDS_BY_TYPE[type].filter(id => !changelogPinnedIds.has(id));
-    if (!ids.length || !changelogUnreadIds[type].length) return;
+    if (!ids.length || !(changelogUnreadIds[type].length || changelogMinorUnreadIds[type].length)) return;
     // いま出ているIDで上書きすると、振り分けが変わって別のタブへ移ったIDが消え、
     // 移った先で未読へ戻る。すでに残っているIDへ足す形にする
     // (消えた項目のIDは CHANGELOG_ALL_IDS で落とすので、たまり続けはしない)
@@ -20961,22 +20965,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 更新履歴の窓(2026-11-19 r1119-010 社長「戻るボタンの配置が変わったり、見た目が悪かったりするので、直すついでに改善して」)。
           見た目は .mh-title-dialog--changelog(70-bootstrap.jsx)。見出しの帯・タブ・一覧(ここだけ送る)・閉じるの4段で、閉じるはいつも同じ所。
           横・小さい横は、左の列に見出し・タブ・閉じる、右の列に一覧。お知らせの中身と既読の印は変えていない */}
-      <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴"><div className="mh-dialog-head"><h3>{homeRefreshNotices ? 'お知らせ' : '更新履歴'}</h3></div>
-        {homeRefreshNotices && <div data-home-refresh-notice-art className="relative flex shrink-0 items-center justify-between rounded-xl border border-amber-300/35 bg-[#373e2f] px-3 py-1 text-amber-50 landscape:hidden">
-          <b className="text-[16px]">広場の掲示板</b>
-          <svg className="h-12 w-24 shrink-0" viewBox="0 0 428 315" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
-            <defs>
-              <clipPath id="mh-notice-board-only"><path d="M125 0H428V315H199V75H125Z"/></clipPath>
-              <clipPath id="mh-notice-board-post"><rect x="350" y="72" width="43" height="240"/></clipPath>
-            </defs>
-            {/* 掲示板素材には以前の顔と手が含まれるので板だけ使い、顔は実装の正本だけを重ねる。 */}
-            <g transform="translate(-190 0)" clipPath="url(#mh-notice-board-post)">
-              <image href="images/home-refresh/ui/notices-stand.webp" width="428" height="315"/>
-            </g>
-            <image href="images/home-refresh/ui/notices-stand.webp" width="428" height="315" clipPath="url(#mh-notice-board-only)"/>
-            <image href={ASSISTANT_ENTRY_ART.draFace} x="12" y="87" width="162" height="162"/>
-          </svg>
-        </div>}
+      <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴">{homeRefreshOn()&&<style>{NEWS_CSS}</style>}<div className={homeRefreshOn()?'mh-dialog-head mhn-head':'mh-dialog-head'}><h3>{homeRefreshNotices ? 'お知らせ' : '更新履歴'}</h3>{homeRefreshNotices&&<NewsBoardArt/>}</div>
         <div className="mh-changelog-tabs">{[{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{changelogUnread[t.key]&&(t.key==='event'
           // イベントタブの印は、まだ開いていない札の数(札の「NEW」と同じ数。2026-11-27 r1126-068)
           ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogUnreadIds.event.length}</em>
@@ -20985,6 +20974,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             「更新履歴が壊れた」としか分からないので、読み込み直せることをここで伝える */}
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
+          // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
+          : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} minorUnreadIds={changelogMinorUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
+              openId={changelogOpenId} onOpen={setChangelogOpenId} onEventSeen={markChangelogEventSeen} onZoom={setChangelogZoomImage}
+              onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{
             // 同じ日の同じ話題を1行にまとめる(2026-09-13・ユーザー指摘
             // 「同じような内容は同じとこにまとめて詳細で詳しく出るようにして /
@@ -21139,7 +21132,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           style={{position:'fixed',inset:0,zIndex:100001,background:'#000000e6',display:'flex',alignItems:'center',justifyContent:'center',padding:'calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))'}}>
           <img src={changelogZoomImage} alt="" style={{maxWidth:'100%',maxHeight:'100%',objectFit:'contain',borderRadius:12}}/>
         </div>}
-        <button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>
+        {homeRefreshOn()
+          ? <div className="mhn-foot"><button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>
+              {changelogScrolled&&<button type="button" className="mh-dialog-close mhn-up" data-changelog-to-top onClick={()=>{try{changelogListRef.current.scrollTo({top:0,behavior:'smooth'});}catch{}}}>↑ 上へ</button>}</div>
+          : <button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>}
         {homeRefreshNotices && !changelogZoomImage && !changelogOpenId && onHomeRefreshNavigate && <HomeRefreshNav className="mh-notice-shared-nav"
           onNavigate={(id)=>{closeChangelog();void onHomeRefreshNavigate(id);}}/>}
       </div>

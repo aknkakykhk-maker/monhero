@@ -7,7 +7,7 @@
 
 | 物 | 印 | 置き場所 | 今(2026-12-23) |
 | --- | --- | --- | --- |
-| 新しいホームと、全部の画面の新しい見た目 | `HOME_REFRESH_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | ホームは main。ほかの画面は `claude/all-screens-refresh-20261222`(PR 前) |
+| 新しいホームと、全部の画面の新しい見た目 | `HOME_REFRESH_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | main(#10583)。お知らせの新しい画面(`51-news-board.jsx`)も同じ印 |
 | モンサクの新しい見た目・β4・新しい助手3人(ソラシド・きゅうこ・えるびん) | `RELEASE_FLAGS.monsucBeta4` | `17-release-changelog-login-missions.jsx` | 枝だけ(`claude/success-battle-20261222` ほか)。**ホームの印だけだと、モンサクの中が紫のまま**。印を入れる PR で `node tools/success/monsuc-aid-guide-shoot.js` を1回打ち、ヘルプの「助手ごとの特別な力」の絵を撮り直す(画面が木になり、今の絵は古く見える) |
 | モンヒロバトルの技の演出(味方と敵) | `BATTLE_FX_BOOST_PUBLIC_RELEASE` | `17-release-changelog-login-missions.jsx` | 入れ物と印は main(切)。技ごとの分は #10518 ほか |
 | 染色の新しい部位と濃さ | `DYE_V2_OPEN` | `data/ally-monsters.js` | 枝だけ(#10523) |
@@ -33,12 +33,12 @@
 
 ## 一緒に出さない物(印を触らない)
 
-ビートクエスト(`BEAT_QUEST_RELEASE`)、ビートダンジョンの図鑑など、助手の着替え(`ASSISTANT_COSTUME_PUBLIC_RELEASE`)、タクティクスの本公開(`TACTICS_MODE_PUBLIC_RELEASE`)。
+モンヒロビートの立体の舞台、ビートクエスト(`BEAT_QUEST_RELEASE`。新しい戦いの見た目も)、ビートダンジョンの図鑑など、助手の着替え(`ASSISTANT_COSTUME_PUBLIC_RELEASE`)、タクティクスの本公開(`TACTICS_MODE_PUBLIC_RELEASE`)。
 
 ## 入れる日の手順
 
 1. 上の物が全部 main に入っているかを見る
-2. 1つの PR で、印を全部真にする・ボタンの音を取り込む・更新履歴とヘルプを書く(文は窓口へ)
+2. 1つの PR で、印を全部真にする・ボタンの音を取り込む・更新履歴とヘルプを書く(文の下書きは [`NEWS-DRAFT.md`](NEWS-DRAFT.md))
 3. `node tools/boot/big-update-release-check.js` と全部の検査を通す
 4. 新しい絵と音が、ダウンロードの一覧へ戻ることを確かめる
 5. 重さと起動の時間を、前の本番と比べる・iPhone の実機で見る
