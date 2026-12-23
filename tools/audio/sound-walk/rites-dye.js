@@ -2,10 +2,10 @@
 //   消える物・費用がある操作なので、二重にかかったり消えすぎたりしないことを、新しい見た目(印 homeRefreshOn)の本物の画面で見る
 //   途中で開き直しても(演出の途中で閉じても)保存が1回ぶんで済んでいることも、合わせて見る
 const path = require('path'), fs = require('fs'), http = require('http'), os = require('os');
-const ROOT = '/tmp/claude-0/s/586369567979/scratchpad/main';
+const ROOT = '/home/user/monhero';
 let chromium; try { ({ chromium } = require('/home/user/monhero/tools/node_modules/playwright')); } catch (e) { console.log('SKIP: playwright が無い'); process.exit(0); }
-const { openSession } = require('/tmp/claude-0/s/586369567979/scratchpad/main/tools/playbot/lib/session');
-const { prepareVeteran } = require('/tmp/claude-0/s/586369567979/scratchpad/main/tools/playbot/lib/seeds');
+const { openSession } = require('/home/user/monhero/tools/playbot/lib/session');
+const { prepareVeteran } = require('/home/user/monhero/tools/playbot/lib/seeds');
 let ng = 0; const ck = (name, ok, more = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || !more ? '' : ` — ${more}`}`); if (!ok) ng += 1; };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
 const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }); s.listen(0, () => ok(s)); });
