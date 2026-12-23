@@ -9,7 +9,7 @@
 
 ## 残り(12/23 21:10)
 
-1. 仕上げ `tools/art-sources/promo/monster-hero-big-update-20261224-full.mp4`(2分32秒・55.3MB)を窓口へ出した。確定の版 b85df0ae から撮った物
+1. 仕上げ `tools/art-sources/promo/monster-hero-big-update-20261224-full.mp4`(2分32秒・55.3MB)を窓口へ出した。確定の版 b85df0ae から撮り、育成の庭だけ aac2a0dd(頭が切れる直しの後)で撮り直した物
 2. 社長 OK 済み: 始まり・SINGULARITY の演奏・染色の3体。返事待ち: SINGULARITY が現れる所(r1223-141)・タクティクス(r1223-142)・助手のセリフの差し替え(r1223-143)
 3. 直しが来たら: 素材は控え(`keep/`)から戻し、`ekonte.py` を直して `finish.sh`(約7分)
 
