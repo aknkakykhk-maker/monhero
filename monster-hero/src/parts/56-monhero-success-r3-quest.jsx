@@ -180,7 +180,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const noTechWhy = full || all.every((x) => (s0.techs || []).includes(x.id)) ? '覚えられる技がもうありません' : 'いま覚えられる技がありません(能力や熟練を上げると増える)';
   const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」'));
   const slot = (id) => {
-    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : msxKe('+ もう1つ選ぶと 🔥超修行')) : (noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる')}</div>;
+    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : <span>{msxKe('+ もう1つ選ぶと 🔥超修行')}</span>) : (noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる')}</div>;
     const t = all.find((x) => x.id === id) || {};
     // 覚える率が上がる条件(加点・満たした1つにつき +5%): いま選んでいる技の組み合わせで数える(選んだ技の段の合計)
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
