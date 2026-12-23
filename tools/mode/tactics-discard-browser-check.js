@@ -15,6 +15,7 @@ const fs = require('fs');
 
 const root = path.resolve(TOOLS_DIR, '..');
 const PORT = 8996;
+const { useClearIfAsked, turnOf, actionCardsOf } = require('../battle/lib/battle-page-read');
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json',
   '.css':'text/css', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp',
   '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ico':'image/x-icon' };
@@ -51,6 +52,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 375, height: 667 } });
+    await useClearIfAsked(page); // CLEAR=1 で新しいタクティクスの画面
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       localStorage.setItem('mh_breeder_name', JSON.stringify('検査ブリーダー'));
@@ -191,10 +193,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     check('デバッグのバトルモードからタクティクスプロを始められる', started === 'ok', started);
     if (started === 'ok') {
       await page.waitForTimeout(1500);
-      const actionCards = () => page.evaluate(() => {
-        const m = document.body.innerText.match(/Action Cards\s*(\d+)\/(\d+)/i);
-        return m ? { used: Number(m[1]), limit: Number(m[2]) } : null;
-      });
+      const actionCards = () => actionCardsOf(page);
       const handCount = () => page.locator('[data-hand-card]').count();
       const before = await handCount();
       const limit0 = await actionCards();
@@ -253,7 +252,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       let turn2 = false;
       // 敵の番の演出が長いので、進むまで見張って、上限だけ決める(60秒)
       for (let k = 0; k < 120; k += 1) {
-        if (/TURN 2\/20/.test(await text())) { turn2 = true; break; }
+        if (turnOf(await text()) === 2) { turn2 = true; break; }
         await page.waitForTimeout(500);
       }
       check('実行するとターンが進む', turn2);
