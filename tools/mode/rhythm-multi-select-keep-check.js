@@ -6,6 +6,7 @@
 // ★外へはつながない(観戦の検査と同じ偽の WebSocket + BroadcastChannel)。部屋の作り方は rhythm-multi-spectate-check.js と同じ
 const http = require('http');
 const path = require('path');
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -89,7 +90,7 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     await page.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
     await page.getByText('TAP TO START').click();
     await page.waitForTimeout(2500);
-    await page.mouse.click(VIEW.width / 2, VIEW.height / 2);
+    await passTitle(page); // 新しい入口(円盤石の扉)では、2回目の押しは要らない。画面の真ん中を押すと、ホームに出ている敵を押してイベントの画面へ移り、ここで止まっていた(2026-12-24)
     await page.waitForTimeout(3000);
     // お知らせ・ギフトなどの吹き出しは閉じ続ける
     await keepClosing(page);
@@ -146,7 +147,7 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     await A.reload({ waitUntil: 'load' });
     const A2 = A;
     await A2.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
-    await A2.getByText('TAP TO START').click(); await A2.waitForTimeout(2500); await A2.mouse.click(VIEW.width / 2, VIEW.height / 2); await A2.waitForTimeout(3000);
+    await A2.getByText('TAP TO START').click(); await A2.waitForTimeout(2500); await passTitle(A2); await A2.waitForTimeout(3000);
     await keepClosing(A2); // 自分の端末ではまだ見ていない案内(クリスマスの案内など)が出る。前はほかの人が閉じた印を借りていた
     // 開き直しは部屋に入ったままのタブを読み直すので、落ちの見張り(24-crash-watch.jsx)が「前回、〜の途中でゲームが終わってしまったようです」の
     // 窓を出す(2026-12-20 から CI で止まっていた)。この検査が見たいのは曲の覚え方なので、窓は閉じて進む
