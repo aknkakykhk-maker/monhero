@@ -2,7 +2,8 @@
 // 受け持ち: 会場8つの絵・上の帯・技名の札・実況・下の技の札とボタン・縦と横の並び。モンスターの動きと技は別の部品(56-monsuc-boutfx-*.jsx)
 // 使うのは MonsucArena だけ(助手マスモン対戦と応援の試合は今までの画面)。計算・1手の長さ・保存は持たない。選んだ手は今までと同じ形で芯へ渡す
 // 公開の印 RELEASE_FLAGS.monsucBoutNew(偽)の後ろ。monsucBeta4 とは別(大型アップデートに間に合わなければ、この画面だけ後から出す)。見本を撮るときだけ window.__MSX_BOUT = true
-const msxBoutOn = () => (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucBoutNew === true) || (typeof window !== 'undefined' && window.__MSX_BOUT === true);
+// 重さ比べ(56-monsuc-boutperf.jsx)が流している間だけ、window.__MSX_BOUT の true / false で決める
+const msxBoutOn = () => { const f = typeof window !== 'undefined' ? window.__MSX_BOUT : undefined; return typeof f === 'boolean' ? f : typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.monsucBoutNew === true; };
 // 会場の絵(元の道具: tools/ui/render-kit/arena.py と pack.py)。1会場 = sky・back・c1・c2・floor の5枚
 const MSX_BOUT_ART = Object.freeze({ imageDir: 'images/success/bout', layers: ['sky', 'floor', 'back', 'c1', 'c2'] });
 // back = 奥の絵の上の位置と高さ / c = 観客の帯の上の位置(どちらも正方形の絵の高さに対する割合)/ fire = 松明の光(無い会場は null)/ shade・a = 客席にかぶせる暗さ / vig・va = 上のふちの暗さ

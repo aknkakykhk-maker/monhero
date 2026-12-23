@@ -1116,6 +1116,10 @@
       "role": "モンヒロサクセス: 試合の画面 MonsucArena(距離 零・近・中・遠 の4つの立ち位置で間が開閉・技の動きは 24 の SkillFxMotion・SKILL_MOTION_SETS をそのまま・受ける/防ぐ/よける/倒れるはカードバトルの CSS・待機アニメ)。自分操作は useMsxManualMatch と帯 MsxManualBar を下に差す。記録だけなら再生。入れ物 MonsucCupShow(56-monhero-success-cup.jsx)の試合の段。保存なし。公開の印 monheroSuccess の後ろ"
     },
     {
+      "file": "56-monsuc-boutperf.jsx",
+      "role": "部品: モンサクの試合の重さ比べ MsxBoutPerfPanel(デバッグ設定の「確認待ちの試作」だけ)。同じ試合を今の演出と新しい演出で2回ずつ流し、1コマの間隔を数える。結果は新しいキー mh_monsuc_bout_perf_v1 と表 monsuc_bout_perf(docs/sql/monsuc-bout-perf/)。計算・育成の保存・公開の印には触らない(2026-12-23 窓口)"
+    },
+    {
       "file": "56-monsuc-rank.jsx",
       "role": "モンヒロサクセスの育成完了時の総合力ランキング(クラフト・設計 docs/progress/player-raise/RANKING.md)。送る口 monsucRankSubmit(引退で完了したとき1回)・送り直し monsucRankFlush・読む口 monsucRankRead・画面 MonsucRankScreen(全モンスター/血統別・行を押すと6能力)。サーバは表 monsuc_finishes と関数 monsuc_rank_submit(SQL 202611120003)。持ち主の鍵は masmonPvpSelf を使い回す。保存は新しいキー mh_monsuc_rank_sent_v1・mh_monsuc_rank_queue_v1 だけ。公開の印 monheroSuccess"
     },
