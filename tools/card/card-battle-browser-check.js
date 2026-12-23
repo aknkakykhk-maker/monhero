@@ -443,7 +443,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
             return { shown: true, fit, no: el.getAttribute('data-card-guard-attack'), img: fit >= 3 || (!!img && img.complete && img.naturalWidth > 0), text: el.innerText.replace(/\s+/g, ' ').slice(0, 60), dmg: /ダメージ\d+/.test(el.innerText), inView: r.top >= 0 && r.bottom <= innerHeight + 1, bubbleShown: !!document.querySelector('[data-card-bubble]:not(.invisible)'), actionBand: !!document.querySelector('[data-card-action]'), logZ: Number(getComputedStyle(document.querySelector('[data-card-log]')).zIndex) || 0, logBgA: (() => { const m = getComputedStyle(document.querySelector('[data-card-log]')).backgroundColor.match(/rgba?\(([^)]+)\)/); const v = m ? m[1].split(',').map(Number) : []; return v.length === 4 ? v[3] : 1; })(), inStage: (() => { const g = document.querySelector('[data-card-stage]').getBoundingClientRect(); return r.top >= g.top - 1 && r.bottom <= g.bottom + 1; })(), over };
           });
           if (guardAtk.shown) {
-            await page.locator('[data-card-guard-attack]').click();
+            if (!(await tapIn(page, page.locator('[data-card-guard-attack]'), mode))) { guardAtk = null; shotGuard = false; continue; } // 押す前に守りの番が終わった。次の守りの番で見る
             guardAtk.detail = await page.locator('[data-card-detail]').waitFor({ timeout: 2000 }).then(() => true).catch(() => false);
             if (SHOT) await shot(page, '07b-guard-attack-detail');
             if (guardAtk.detail) { await page.locator('[data-card-detail]').click({ position: { x: 4, y: 4 } }).catch(() => {}); await page.waitForTimeout(200); guardAtk.closed = !(await page.locator('[data-card-detail]').count()); }
