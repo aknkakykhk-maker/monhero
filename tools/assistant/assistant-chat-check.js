@@ -70,6 +70,14 @@ const lastSystem = (p) => { const m = (p.messages || [])[p.messages.length - 1];
 const textOf = (m) => (typeof m.content === 'string' ? m.content : (m.content || []).filter(b => !/^<system-reminder>/.test(b.text || '')).map(b => b.text).join(''));
 
 const unit = async (core) => {
+  // 中継役を待つ通信には、どれも打ち切りがある(無いと「考え中…」のまま次を送れない)
+  { const dir = path.join(root, 'monster-hero', 'src', 'parts'); const bad = []; let n = 0;
+    for (const f of fs.readdirSync(dir)) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/fetch\(ASSISTANT_CHAT_URL,[^\n]*/g)) { n++; if (!/signal:/.test(m[0])) bad.push(f); }
+    check('中継役への通信には、どれも打ち切り(signal)がある', n >= 3 && !bad.length, `${n}か所 ${bad.join(',')}`);
+    const src = fs.readFileSync(path.join(dir, '56-assistant-chat.jsx'), 'utf8'); const i = src.indexOf('const assistantChatPost = '); const code = src.slice(i, src.indexOf('\n};', i) + 3);
+    const post = Function('fetch', 'ASSISTANT_CHAT_URL', 'SB_HEADERS', 'ASSISTANT_CHAT_TIMEOUT_MS', `${code}\nreturn assistantChatPost;`)((u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('abort')))), 'x', {}, 20);
+    let cut = false; try { await post({}); } catch { cut = true; }
+    check('返事が来なければ打ち切る', cut); }
   // ①②③
   {
     const client = fakeClient(() => okResponse({ reply: 'WAVEごとに報酬を選ぶのがコツだよ！', expression: 'excited', memo: MEMO({ likes: 'モッチー', topics: 'バトルのコツを知りたがっていた' }) }));
@@ -201,7 +209,7 @@ const unit = async (core) => {
     const kikiSys = core.buildSystem(DIGEST, 'kiki')[2].text;
     const momoSys = core.buildSystem(DIGEST, 'momosuke')[2].text;
     check('⑲ ドラの話し方は標準語のくだけた口調で、関西弁はほとんど使わない', /話し方[^\n]*標準語[^\n]*関西弁[^\n]*ほとんど使わない/.test(draSys));
-    check('⑲ ききの一人称は「私」で、ときどき「でつ」「まつ」に崩す', /一人称: 「私」/.test(kikiSys) && /でつ/.test(kikiSys) && /まつ/.test(kikiSys));
+    check('⑲ ききの一人称は「私」で、「です・ます」を必ず「でつ・まつ」にする', /一人称: 「私」/.test(kikiSys) && /でつ/.test(kikiSys) && /まつ/.test(kikiSys));
     check('⑲ みゅあ・ももすけの一人称(「あたし」「もも」)と話し方も書いてある', /一人称: 「あたし」/.test(muaSys) && /話し方/.test(muaSys) && /一人称: 「もも」/.test(momoSys) && /話し方/.test(momoSys));
     // ⑳ キャラのくせ(2026-10-15 社長「キャラごとの喋り方の特徴がちゃんと反映されてない気がする」)
     for (const id of ['mua', 'kiki', 'momosuke', 'dra']) {
@@ -489,6 +497,7 @@ const browser = async (core) => {
   const sent = [];
   const dailySent = [];
   const peerSent = [];
+  const otherSent = []; // マスモンの名づけ・提案、フレンドの家の場面(おしゃべりとは別の依頼)
   let dailyFail = false;
   const client = fakeClient((params) => {
     const isDaily = !!(params.output_config && params.output_config.format && params.output_config.format.schema.properties.lines);
@@ -543,7 +552,10 @@ const browser = async (core) => {
       const body = JSON.parse(route.request().postData() || '{}');
       // 助手どうしの掛け合い(peer_talks)は HOME に入ると別に頼まれる。おしゃべりとは数えず、上限扱いで返す(ゲームは台本版で流れる)
       if (body.kind === 'peer_talks') { peerSent.push(body); await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, kind: 'tired' }) }); return; }
-      if (body.kind === 'daily_lines') dailySent.push(body); else sent.push(body);
+      // マスモンの名づけ・提案、フレンドの家の場面も HOME が別に頼む(出る時刻は端末の速さで変わる)。おしゃべりとは分けて数え、中に個人情報が無いことは ⑫ で見る
+      if (body.kind === 'daily_lines') dailySent.push(body);
+      else if (['masmon_names', 'masmon_suggest', 'friend_scenes'].includes(body.kind)) otherSent.push(body);
+      else sent.push(body);
       const r = await core.handleRequest({ body, digest: DIGEST, client, take: c.take, refund: c.refund });
       await route.fulfill({ status: r.status, contentType: 'application/json', body: JSON.stringify(r.json) });
     });
@@ -590,7 +602,7 @@ const browser = async (core) => {
     await page.locator('[data-assistant-chat-input]').fill('電話は090-1234-5678');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.waitForTimeout(300);
-    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
+    check('⑫ 電話番号は中継役へ送られず、注意が出る', sent.length === 0 && !/090-?1234/.test(JSON.stringify([peerSent, dailySent, otherSent])) && /大事な情報/.test(await page.locator('[data-assistant-chat]').innerText()));
     await page.locator('[data-assistant-chat-input]').fill('こんにちは！');
     await page.locator('[data-assistant-chat-send]').dispatchEvent('click');
     await page.getByText('テストちん、やっほー！ 今日もがんばろ♪').waitFor({ timeout: 10000 });

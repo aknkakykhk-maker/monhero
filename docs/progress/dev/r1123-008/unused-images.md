@@ -9,18 +9,18 @@
 
 | 判定 | 枚数 | 容量 |
 | --- | ---: | ---: |
-| 全画像 | 2639 | 387.8MB |
-| 使っている | 2630 | 387.7MB |
+| 全画像 | 4258 | 457.6MB |
+| 使っている | 4249 | 457.5MB |
 | 使っていない候補 | 0 | 0.0MB |
 | 要確認(怪しいので残す側) | 9 | 0.1MB |
 
-「使っている」の内訳: 道筋がそのまま書いてある(絵の表の定数を含む) 1100 枚 / 名前を組み立てる型に合う 1530 枚 / フォルダと名前が別々に書いてある 0 枚
+「使っている」の内訳: 道筋がそのまま書いてある(絵の表の定数を含む) 2325 枚 / 名前を組み立てる型に合う 1924 枚 / フォルダと名前が別々に書いてある 0 枚
 
 ## 種類(フォルダ)ごとの内訳
 
 | フォルダ | 全部 | 使っていない候補 | 容量 | 要確認 | 容量 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `monsters` | 117 | 0 | 0.0KB | 3 | 10.6KB |
+| `monsters` | 144 | 0 | 0.0KB | 3 | 10.6KB |
 | `lineage-icons` | 37 | 0 | 0.0KB | 6 | 135.3KB |
 
 ## 使っていない候補(0 枚・0.0MB)
@@ -55,10 +55,10 @@
 
 ## 拾った「名前を組み立てる型」(当たった枚数の多い順)
 
-- 1028 枚: `{CARD_IMAGE_SET.imageDir}/{size}/{img}.jpg`(monster-hero/src/parts/84-screen-card-battle.jsx)
-- 135 枚: `images/assistant/fullbody/{name}{Array.isArray(exprs) && expr}.png`(monster-hero/data/assistants.js)
-- 134 枚: `{who.imageDir}/{who.imagePrefix}_{assistantExpressionName(who,}.PNG`(monster-hero/data/assistants.js)
-- 120 枚: `images/assistant/{dir}/{who.imagePrefix}_{ex}.png`(monster-hero/data/assistants.js)
-- 113 枚: `{who.imageDir}/face/{who.imagePrefix}_{assistantExpressionName(who,}.PNG`(monster-hero/data/assistants.js)
+- 1028 枚: `{CARD_IMAGE_SET.imageDir}/{size}/{img}.jpg`(monster-hero/game/84-screen-card-battle.js)
+- 363 枚: `images/assistant/{dir}/{who.imagePrefix}_{ex}.png`(monster-hero/data/assistants.js)
+- 284 枚: `images/assistant/{dir}/{name}{Array.isArray(exprs) && expr}.png`(monster-hero/data/assistants.js)
+- 171 枚: `{who.imageDir}/face/{who.imagePrefix}_{assistantExpressionName(who,}.PNG`(monster-hero/data/assistants.js)
+- 78 枚: `{who.imageDir}/{who.imagePrefix}_{assistantExpressionName(who,}.PNG`(monster-hero/data/assistants.js)
 
-当たらなかった型: 24 個(画像のフォルダの外・音・動画の組み立てなど)
+当たらなかった型: 48 個(画像のフォルダの外・音・動画の組み立てなど)

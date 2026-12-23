@@ -60,7 +60,8 @@ let totalSets = 0, totalSaves = 0;
 const unpairedSets = [], unpairedSaves = [];
 
 for (const [key, setter] of TARGETS) {
-  const savesKey = (l) => l.includes(`storeSet('${key}'`) || l.includes(`storeSet("${key}"`);
+  const savesKey = (l) => l.includes(`storeSet('${key}'`) || l.includes(`storeSet("${key}"`)
+    || l.includes(`storeSetCompacted('${key}'`); // 古い記録の整理の書き口(25-storage.jsx)
   const isSave = (l) => savesKey(l) || SAVE_HELPERS.some((h) => l.includes(h));
   const isSet = (l) => l.includes(setter);
   // 起動時の読込: 直前2行以内に await storeGet('<キー>') がある

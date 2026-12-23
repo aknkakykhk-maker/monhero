@@ -55,6 +55,13 @@ check('近道はクイックのクリア合計が線以上のときだけ(線は
 check('本文は選んでいる助手のものを出す',
   source.includes("const assistantSceneLinesFor = (scene) =>")
     && source.includes('assistantSceneLines(scene, null, assistantBondLevelNow, selectedAssistantId)'));
+// クイックがまだ開いていない人には、チャレンジの Beginner をすすめて、そこを開く(文の置きかえが、どの助手の1行めにも効く)
+check('クイックの前の人向けの置きかえが、どの助手の助言にも効く',
+  ASSISTANTS.every(who => linesBasicFor(who.id)[0].t.includes('クイックのBeginner')));
+check('クイックが開いていないときは、文も行き先もチャレンジになる',
+  source.includes("isQuickDifficultyUnlocked('Beginner', clearCounts, proClearCounts, extremeDifficultyClearCounts) ? BATTLE_MODE_QUICK : BATTLE_MODE_CHALLENGE")
+    && source.includes("replace('クイックのBeginner', 'チャレンジのBeginner')")
+    && source.includes('setBattleMode(dailyMasuAdviceMode)') && source.includes("difficultyStartOnceRef.current = 'Beginner'"));
 check('DEBUGの8体確認は対象外モーダルを表示する',
   source.includes('いまは出ない案内です。') && source.includes('eligible=dailyMasuAdvice.eligible!==false'));
 check('本文領域に可視色と最小高さがある',

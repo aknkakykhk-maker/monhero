@@ -14,7 +14,7 @@ edit kiki-mua-2 1 | kiki normal マーケットに新しいものが並んでま
 tag kiki-mua-2 lv=1-3
 edit kiki-mua-3 3 | mua surprise まぢで言ってる…？ ちょっとこわ〜ｗ
 tag kiki-mua-3 lv=1-3
-edit kiki-mua-4 1 | kiki wink {c}、今日もあれ、やりますか？
+edit kiki-mua-4 1 | kiki wink {c}、今日もあれ、やりまつか？
 edit kiki-mua-4 3 | kiki happy 「全力でいこう♪」…ぴったりでつね
 tag kiki-mua-4 lv=4-6
 edit kiki-mua-7 1 | mua happy 聞いて！ 今日ね、いいことあったの！
@@ -116,7 +116,7 @@ tag kiki-momosuke-9 lv=7-10
 edit dra-kiki-1 1 | dra happy 今日のコーデもきまってるな
 tag dra-kiki-1 lv=1-3
 edit dra-kiki-2 1 | dra normal 守りも少しは上げたほうがいいんじゃないか？
-edit dra-kiki-2 2 | kiki happy 守りより先に、ちからでつ♪ 倒せば同じことですから
+edit dra-kiki-2 2 | kiki happy 守りより先に、ちからでつ♪ 倒せば同じことでつから
 edit dra-kiki-2 3 | dra surprise 物静かに言うことじゃないんだよなぁ
 tag dra-kiki-2 doing=training lv=1-3
 edit dra-kiki-3 1 | dra wink おでの説明、ちゃんと聞いてたか？
@@ -140,12 +140,12 @@ tag atsu-kiki-4 lv=4-6
 edit atsu-kiki-7 1 | kiki troubled ちからに振りすぎて、守りがすかすかになってしまいました…
 tag atsu-kiki-7 doing=training lv=7-10
 edit atsu-kiki-9 1 | atsu excited 次のボス、二人で一気にいこ！
-edit atsu-kiki-9 2 | kiki happy はい。{c}が道を開けて、私が押し切ります
+edit atsu-kiki-9 2 | kiki happy はい。{c}が道を開けて、私が押し切りまつ
 tag atsu-kiki-9 lv=7-10
 edit kiki-kyuko-1 1 | kyuko normal 今日のおすすめの育て方ある？
 edit kiki-kyuko-1 2 | kiki happy ちからを上げましょう♪
 tag kiki-kyuko-1 doing=training lv=1-3
-edit kiki-kyuko-2 1 | kiki normal {c}は、いつもどうやって育成の順番を決めてるんですか？
+edit kiki-kyuko-2 1 | kiki normal {c}は、いつもどうやって育成の順番を決めてるんでつか？
 edit kiki-kyuko-2 2 | kyuko wink イベントの日から逆に数えてるだけだよぉ笑
 tag kiki-kyuko-2 lv=1-3
 edit kiki-kyuko-3 1 | kyuko troubled ぐぬぬぬ…また負けた
@@ -159,11 +159,11 @@ edit kiki-kyuko-9 1 | kiki normal 今日の作戦はどうしまつか？
 tag kiki-kyuko-9 doing=cards lv=7-10
 edit kiki-sorashido-1 1 | sorashido excited 攻撃に全部振ったときのダメージ、計算してみました・・・！
 tag kiki-sorashido-1 doing=training lv=1-3
-edit kiki-sorashido-2 1 | kiki normal このマスモンの伸び方、表にできますか？
+edit kiki-sorashido-2 1 | kiki normal このマスモンの伸び方、表にできまつか？
 edit kiki-sorashido-2 2 | sorashido happy 任せてください！ 5分で作ります笑
 tag kiki-sorashido-2 doing=training lv=1-3
 edit kiki-sorashido-3 1 | sorashido crying 自分の計算、また外れました・・・
-edit kiki-sorashido-3 2 | kiki happy 外れても、ちからで押し切ればいいんですよ♪
+edit kiki-sorashido-3 2 | kiki happy 外れても、ちからで押し切ればいいんでつよ♪
 tag kiki-sorashido-3 lv=1-3
 edit kiki-sorashido-4 1 | sorashido excited 新しい表、まっさきに見せに来ました！
 tag kiki-sorashido-4 doing=cards lv=4-6
@@ -175,9 +175,9 @@ edit kiki-sorashido-9 2 | sorashido excited もちろんです！ 3手で押し�
 tag kiki-sorashido-9 doing=cards lv=7-10
 edit erubin-kiki-1 1 | erubin normal お茶をいれたんだけど、飲むかな？
 tag erubin-kiki-1 doing=snack lv=1-3
-edit erubin-kiki-2 1 | kiki troubled カードの組み方、私も覚えたいです
+edit erubin-kiki-2 1 | kiki troubled カードの組み方、私も覚えたいでつ
 tag erubin-kiki-2 doing=cards lv=1-3
-edit erubin-kiki-3 1 | kiki wink 今日はどちらの服なんですか？
+edit erubin-kiki-3 1 | kiki wink 今日はどちらの服なんでつか？
 tag erubin-kiki-3 lv=1-3
 edit erubin-kiki-4 1 | erubin normal 今日はどこで見守ろうか
 tag erubin-kiki-4 doing=walk lv=4-6
@@ -467,13 +467,13 @@ add momosuke-mua-q distance1 | mua normal ……べつにー。あたし、あ�
 add atsu-dra-q distance1 | atsu normal まぁ〜、しゃあない笑 ちょっと外で練習してくる！
 add atsu-dra-q distance2 | dra troubled ……おでは膝でもさすってるか
 add kiki-kyuko-q distance1 | kyuko normal ……ちょっと図書室で、頭を冷やしてくるねぇ
-add kiki-kyuko-q distance2 | kiki normal ……そうですか。わかりました
+add kiki-kyuko-q distance2 | kiki normal ……そうでつか。わかりました
 add erubin-sorashido-q distance1 | erubin troubled ……そっかぁ笑 じゃあ、少しあとでまた話そうか
 add erubin-sorashido-q distance2 | sorashido normal ・・・はい
 add dra-mua-q distance1 | dra troubled ……どうせおでなんか、昼寝しか取りえないし
 add dra-mua-q distance2 | mua normal ……そこまで言ってないもん
 add kiki-momosuke-q distance1 | momosuke troubled ……ももは、あっちの席でいいもん
-add kiki-momosuke-q distance2 | kiki normal ……そうですか。どうぞ
+add kiki-momosuke-q distance2 | kiki normal ……そうでつか。どうぞ
 add atsu-sorashido-q distance1 | atsu normal ……ちょっと頭冷やしてくる笑
 add atsu-sorashido-q distance2 | sorashido troubled うーん、配色はいいと思うんですけどね・・・
 add kyuko-mua-q distance1 | kyuko normal まあ、なんとかなるっしょ…ちょっと散歩してくるねぇ
@@ -502,10 +502,10 @@ tag mua-sorashido-c1 doing=cards lv=1-3
 edit erubin-mua-c1 1 | erubin normal 紅茶とココア、どっちがいいかな？
 tag erubin-mua-c1 doing=snack lv=1-3
 edit kiki-momosuke-c1 1 | momosuke excited マスモンの育て方で勝負しよ！！
-edit kiki-momosuke-c1 reply1-1 | kiki happy ありがとうございます♪ 先手必勝でつね
+edit kiki-momosuke-c1 reply1-1 | kiki happy ありがとうございまつ♪ 先手必勝でつね
 tag kiki-momosuke-c1 doing=training lv=1-3
 edit dra-kiki-c1 1 | dra normal 守りも少しは上げたほうがいいって
-edit dra-kiki-c1 2 | kiki happy 先に倒せば、守りはいらないんですよ♪
+edit dra-kiki-c1 2 | kiki happy 先に倒せば、守りはいらないんでつよ♪
 tag dra-kiki-c1 doing=training lv=1-3
 edit atsu-kiki-c1 1 | atsu happy 次の対戦、どっちが先に攻める？笑
 edit atsu-kiki-c1 2 | kiki happy もちろん私でつ
@@ -618,7 +618,7 @@ edit erubin-kyuko-w-battle 2 | kyuko normal 判断がよかったよねぇ。見
 edit momosuke-mua-w-clear 1 | mua excited 今日、{name}がチャレンジクリアしたって！
 edit momosuke-mua-w-clear 2 | momosuke excited ほんと！？ すごすぎ！！
 edit atsu-kiki-w-clear 1 | atsu happy 今日のクリア、ちゃんと見てたよ笑
-edit atsu-kiki-w-clear 2 | kiki happy 私もでつ。うれしいですね♪
+edit atsu-kiki-w-clear 2 | kiki happy 私もでつ。うれしいでつね♪
 edit dra-erubin-w-clear 1 | erubin happy {name}、チャレンジをクリアしたんだって
 edit dra-erubin-w-clear 2 | dra excited おでもうれしいぞ、えへへ
 edit kyuko-sorashido-w-clear 1 | sorashido excited クリアおめでとうの表、作りましょうか！
@@ -634,7 +634,7 @@ edit atsu-dra-w-enhance 2 | atsu wink もう一段いけるよね笑
 edit dra-mua-w-streak 1 | mua excited {name}、毎日来てくれてるね！
 edit dra-mua-w-streak 2 | dra happy おでもうれしいぞ。えへへ
 edit kiki-momosuke-w-streak 1 | momosuke excited {name}、連続で来てるよ！！
-edit kiki-momosuke-w-streak 2 | kiki happy ほんとですね。ありがとうございまつ♪
+edit kiki-momosuke-w-streak 2 | kiki happy ほんとでつね。ありがとうございまつ♪
 edit atsu-kyuko-w-streak 1 | atsu happy {name}、毎日えらいね笑
 edit atsu-kyuko-w-streak 2 | kyuko wink 続けるのが一番大事だからねぇ笑
 edit erubin-sorashido-w-streak 1 | sorashido excited 連続ログインの日数、記録してますよ・・・！
@@ -654,12 +654,12 @@ edit erubin-mua-sp 5 | erubin wink みんなのことは、俺がちゃんと見
 edit erubin-mua-sp 6 | mua excited うん！ ぢゃあ、{c}が疲れたら、あたしが元気を分けるね！
 edit kiki-momosuke-sp 5 | kiki wink 明日も、たくさん話しかけてくださいね♪
 edit dra-kiki-sp 4 | dra happy 半分かよ！ でも、うれしいな
-edit dra-kiki-sp 5 | kiki wink 説明のほうは、ちゃんと頼りにしてますね
+edit dra-kiki-sp 5 | kiki wink 説明のほうは、ちゃんと頼りにしてまつね
 edit atsu-kiki-sp 3 | atsu happy 見える！ あの強さ、俺けっこう尊敬してるんだよ！
 edit atsu-kiki-sp 5 | atsu wink 次のボスも、頼りにしてる笑
 edit kiki-kyuko-sp 4 | kyuko happy あはは。でも、{c}といると安心するのはほんと
 edit kiki-kyuko-sp 5 | kiki wink では、このままゆっくり一緒にいきましょう♪
-edit kiki-sorashido-sp 4 | kiki wink 次の新しい表も、楽しみにしてますね♪
+edit kiki-sorashido-sp 4 | kiki wink 次の新しい表も、楽しみにしてまつね♪
 edit erubin-kiki-sp 5 | erubin wink そういうこと笑 二人なら、見落としも減りそうだね
 edit erubin-kiki-sp 6 | kiki happy はい。頼りにしてまつ
 edit dra-momosuke-sp 6 | dra happy えへへ。じゃあ、ずっと笑っててやるからな、{c}
@@ -695,7 +695,7 @@ edit dra-kiki-sp2 6 | dra happy それでいいんだよ。一緒に笑ってく
 edit atsu-kiki-sp2 6 | kiki wink では、おたがいに背中をあずけましょう♪♪
 edit kiki-kyuko-sp2 6 | kiki wink 二人でゆっくり、でも火力は全開でいきましょう♪♪
 edit kiki-sorashido-sp2 5 | sorashido wink なので自分が数えておきます。この表、もっと長くしていきましょう笑
-edit erubin-kiki-sp2 6 | kiki happy 私もです。たまには、見守り係もお茶の時間ですね
+edit erubin-kiki-sp2 6 | kiki happy 私もでつ。たまには、見守り係もお茶の時間でつね
 edit dra-momosuke-sp2 6 | dra happy ももぉ〜……！ よし、ネタ帳作るぞ。二人でみんなを笑わせような
 edit atsu-momosuke-sp2 6 | atsu wink 約束！ 二人で、会場ごと盛り上げよ笑
 edit kyuko-momosuke-sp2 6 | momosuke happy やったー！！ ずっとその名前で勝とうね、{c}♡

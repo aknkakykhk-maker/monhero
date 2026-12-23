@@ -1,5 +1,5 @@
 listen:beyond_the_same_sky | mua excited 2:59からいちばん強い所が3回も来るの！ 最後まで走り切るぢゃん♪
-listen:beyond_the_same_sky | kiki normal 2:06でふっと静かになる所、空がひらけるみたいできれいです♪
+listen:beyond_the_same_sky | kiki normal 2:06でふっと静かになる所、空がひらけるみたいできれいでつ♪
 listen:beyond_the_same_sky | momosuke excited 0:49から一気に強くなるの！ ももはここでもうわくわくしちゃう♡
 listen:beyond_the_same_sky | dra normal BPM178で4分を超える長い曲だな。息の配分が大事だ
 listen:beyond_the_same_sky | atsu happy 3:49から静かに降りていく終わり方、余韻が残っていいよね笑
