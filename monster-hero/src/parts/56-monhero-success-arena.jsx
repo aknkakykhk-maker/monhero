@@ -1759,7 +1759,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
     if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }
     const ro = new ResizeObserver(fit); ro.observe(el); return () => ro.disconnect();
   }, []);
-  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf, pauseSkillSe || ended, bout && !reduce && !!msxFxStageOpt() && boutLive !== false);
+  useMsaSfx(log, pos, teams, reduce, sound, Number(speedF) || 1, motionKindOf, pauseSkillSe || ended, bout && !reduce && msxFxTeamsReady(teams) && !!msxFxStageOpt() && boutLive !== false);   // 作り込みの終わっていない子が出る試合は、今の音のまま
   const endSaid = useRef(false);
   useEffect(() => {
     if (!ended || endSaid.current) return;
