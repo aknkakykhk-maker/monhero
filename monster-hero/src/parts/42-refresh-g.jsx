@@ -465,8 +465,7 @@ ${RF_H} .rg-vs-style small{padding:0 5px;border-radius:4px;font-size:10px;line-h
 ${RF_H} .rg-vs-disc [data-card-vs-mark].rg-vs-mark{position:absolute;inset:0;display:grid;width:auto;height:auto;place-items:center;border-radius:0;background:none;box-shadow:none;font-size:36px;font-weight:900;font-style:normal;line-height:1;color:#ffe9b0;text-shadow:0 -1px 0 #000,0 3px 0 #0a0d0c,0 0 6px #000}
 .rg-vs-go{flex:none;font-size:20px;color:#ffd96a;text-shadow:0 2px 2px #000}
 /* 足もとの影・石の絵は、動く要素の中の動かない子に描く(動く要素そのものや、その ::before に書くと、毎コマ計算し直す)。石の回転は VS の字が止まる時に一緒に止める(横の重さ・2026-12-23 実測) */
-/* 動いている間は重ねたまま触らず、全部が動き終わった時に一度だけ解く(終わりの形は動きの無い時と同じ)。1つずつ解くと、その度の描き直しで横が重い */
-.rg-vs[data-rg-still] :is(.mh-vs-foe,.mh-vs-fade,.mh-vs-mon-foe,.mh-vs-mon-me,.mh-vs-pop,.face){animation:none}
+/* 動き終わっても重ねたままにする。1つずつ解いても、最後にまとめて解いても、その描き直しのほうが重い(絵のある層の数は今の本番と同じ15枚・2026-12-23 実測) */
 /* 石(.face)は回りながら、字(VS)はそのまま、同じ大きさの動き(mhVsPop)で飛び出す。飛び出す箱の中で石だけを回すと、動きの入れ子で描き直しが増える */
 @keyframes rgVsTurn{0%{transform:scale(2.4) rotate(-300deg);opacity:0}60%{transform:scale(.9) rotate(-60deg);opacity:1}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.rg-vs-disc .face{animation:none}}
@@ -678,17 +677,13 @@ const RefreshCardVsStand = ({ src, alt }) => {
 const refreshCardVsSize = () => { const t = rotationAwarePortalTarget(), turned = !!t && t !== document.body; return turned ? { w: window.innerHeight, h: window.innerWidth } : { w: window.innerWidth, h: window.innerHeight }; };
 const RefreshCardVs = ({ db, intro, who, short, step, meIcon, onTap }) => {
   useRefreshCardTint();
-  // 出てくる動きが全部終わる時刻(自分の3体目・自分の名前の遅いほう)を過ぎたら、重ねを一度に解く印を付ける(CSS の data-rg-still)。
-  //   動き終わりの知らせ(animationend)を1つずつ受けて数えると、それだけで 2.7ms かかった
-  const root = React.useRef(null);
-  React.useEffect(() => { const n = Math.min(3, ((intro.me && intro.me.monsters) || []).length), end = Math.max((short ? 500 : 1100) + Math.max(0, n - 1) * step + 340, (short ? 600 : 1200) + 300); const t = setTimeout(() => { if (root.current) root.current.setAttribute('data-rg-still', ''); }, end + 80); return () => clearTimeout(t); }, []);
   const foe = intro.foe || {}, me = intro.me || {};
   // 画面の半分(縦は上下・横は左右)の大きさ。--cw・--ch はその 1%。🔄で回している時は、縦と横を入れ替えて見る
   const [size, setSize] = React.useState(() => refreshCardVsSize());
   React.useEffect(() => { const f = () => setSize(refreshCardVsSize()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   const wide = size.w > size.h;
   const long = (t) => (String(t || '').length > 11 ? 'long' : undefined);
-  return <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={onTap} ref={root} className="rg-vs" style={{ '--cw': `${size.w / (wide ? 200 : 100)}px`, '--ch': `${size.h / (wide ? 100 : 200)}px` }}>
+  return <div data-mh-screen data-card-vs={intro.mode} role="button" tabIndex={0} aria-label="対戦開始(タップで始める)" onClick={onTap} className="rg-vs" style={{ '--cw': `${size.w / (wide ? 200 : 100)}px`, '--ch': `${size.h / (wide ? 100 : 200)}px` }}>
     <style>{CARD_VS_CSS}</style>
     <RefreshCardBoardScene wide={wide}/>
     <div data-card-vs-side="foe" className={`rg-vs-half foe${who ? ' stand' : ''}`}>
