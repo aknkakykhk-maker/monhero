@@ -1716,23 +1716,30 @@ function AssistantLifeFriendHomeBadge({ rect, dockTop }) {
     if (!(n > 0) || !rect || typeof document === 'undefined') return undefined;
     const place = () => {
       const el = badgeRef.current; if (!el) return;
-      const bw = el.offsetWidth || 30, bh = el.offsetHeight || 16, W = window.innerWidth, H = window.innerHeight, pic = rect.p;
-      const cands = [{ left: rect.x - 6, top: rect.y - 8 }];
+      const bw = el.offsetWidth || 30, bh = el.offsetHeight || 16, pic = rect.p;
+      // 画面を回して描いている時(🔄横)は、置き場所と同じ、器の中の座標で比べる
+      const rot = typeof RHYTHM_VIEW_ROTATION !== 'undefined' && RHYTHM_VIEW_ROTATION.active(), box = (o) => (rot ? RHYTHM_VIEW_ROTATION.rectOf(o) : o.getBoundingClientRect());
+      // 下のメニューはボタンどうしがくっついているので、角の外へは出さず、ボタンの中の左上(右上の顔の丸と同じ段)→ 顔の丸のすぐ下、の順に試す。
+      //   前は外へ 6px 出す所からしか試さず、必ずとなりのボタンにかかって、顔の丸に重なったままになっていた(2026-12-23 社長の写真)
+      const lifeFaces = document.querySelector('[data-assistant-life-home-faces="life"]'), fr = lifeFaces ? box(lifeFaces) : null;
+      const cands = rect.a ? [{ left: rect.x + 2, top: rect.a.y }, ...(fr ? [{ left: rect.x + 2, top: fr.bottom + 1 }] : [])] : [{ left: rect.x - 6, top: rect.y - 8 }];
       // 上の段の札との間は 6px ほどしかないので、角から上へ出す量は 8 → 4 → 0px の順に試す
       if (pic) for (const dy of [8, 4, 0]) cands.push({ left: pic.right - bw + 6, top: pic.top - dy }, { left: pic.left - 6, top: pic.top - dy });
       const lifeBtn = document.querySelector('[data-home-fac="life"]');
       const obs = [...document.querySelectorAll('[data-assistant-life-home-faces], [data-home-fac]:not([data-home-fac="life"]), [data-home-monhero-success], .mh-home-dock-card, .mh-home-side-btn, .mh-home-event-banner, .mh-home-tour-banner')]
-        .filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(o => o.getBoundingClientRect()).filter(r => r.width > 0);
-      const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
-      const ok = (c) => { const r = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh }; return r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H && !obs.some(o => hit(r, o)); };
-      const c = cands.find(ok) || cands[0];
+        .filter(o => o.offsetParent !== null || o.getAttribute('data-assistant-life-home-faces') != null).filter(o => !(lifeBtn && (o.contains(lifeBtn) || lifeBtn.contains(o)))).map(box).filter(r => r.width > 0);
+      const W = rot ? window.innerHeight : window.innerWidth, H = rot ? window.innerWidth : window.innerHeight;
+      const over = (a, b) => { const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return x > 1 && y > 1 ? x * y : 0; };
+      // 重なる広さ(画面の外は大きく数える)。0 の所が無いときは、いちばん重ならない所へ
+      const bad = (c) => { const r = { left: c.left, top: c.top, right: c.left + bw, bottom: c.top + bh }; return (r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H ? 0 : 1e5) + obs.reduce((m, o) => m + over(r, o), 0); };
+      const c = cands.find(x => !bad(x)) || cands.reduce((a, b) => (bad(b) < bad(a) ? b : a));
       const next = { left: Math.max(2, Math.min(W - bw - 2, c.left)), top: Math.max(2, c.top) };
       setBadgeAt(prev => (prev && prev.left === next.left && prev.top === next.top ? prev : next));
     };
     place();
     const id = setInterval(place, 700);
     return () => clearInterval(id);
-  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top]);
+  }, [n > 0, rect && rect.x, rect && rect.y, rect && rect.p && rect.p.left, rect && rect.p && rect.p.top, rect && rect.a && rect.a.y]);
   if (!n && !toast && !here) return null;
   return (<>
     {n > 0 && rect && <span ref={badgeRef} className="pointer-events-none fixed rounded-full border border-white/70 bg-sky-300 px-1 text-[9.5px] font-black leading-[15px] text-slate-950 shadow" data-alf-badge style={{ zIndex: 41, left: badgeAt ? badgeAt.left : Math.max(2, rect.x - 6), top: badgeAt ? badgeAt.top : rect.y - 8 }}>🏘 {n}</span>}
