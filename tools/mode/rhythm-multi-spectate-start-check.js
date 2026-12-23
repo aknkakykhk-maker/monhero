@@ -13,6 +13,7 @@
 // ★外へはつながない(rhythm-multi-spectate-check.js と同じ偽の WebSocket + BroadcastChannel)。演奏する人の端末・通信は変えない(見る側だけ)
 const http = require('http');
 const path = require('path');
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 let playwright;
@@ -90,7 +91,7 @@ const VIEW = { width: 390, height: 844 };
     await page.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
     await page.getByText('TAP TO START').click();
     await page.waitForTimeout(2500);
-    await page.mouse.click(VIEW.width / 2, VIEW.height / 2);
+    await passTitle(page); // 新しい入口(円盤石の扉)では、2回目の押しは要らない。画面の真ん中を押すと、ホームに出ている敵を押してイベントの画面へ移り、ここで止まっていた(2026-12-24)
     await page.waitForTimeout(3000);
     // お知らせ・ギフトなどの吹き出しは閉じ続ける
     await page.evaluate(() => { setInterval(() => { const d = document.querySelector('[role=dialog]'); if (!d) return; const b = d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]') || [...d.querySelectorAll('button')].find((x) => /受け取|閉じる|とじる|OK|(?:始|はじ)める|(?:分|わ)かった|^次へ|あとで|見た/.test(x.innerText)); if (b) b.click(); }, 250); });
