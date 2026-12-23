@@ -4727,12 +4727,22 @@ function MonsterHeroGame() {
       setRhythmRanking({ status:'error', entries:[], error:e?.message || String(e), songId:song.songId, difficultyId:diff });
     }
   }, [settleRhythmRankingSubmit]);
+  // 全国ランキングの「みんな」の行から、その曲のその難易度の曲選びへ飛ぶ(2026-12-24 r1223-195)。演奏はここでは始めない。
+  // 鍵・買っていない曲は、曲選びの今ある表示(開け方の説明・「買う」)に任せる。前に自分で選んだ難易度の保存(mh_rhythm_last_difficulty_v1)は書き換えない
+  const jumpToRhythmSong=(songId,difficultyId)=>{
+    if(!rhythmDemoSongs(RHYTHM_SONGS).some(entry=>entry.songId===songId))return;
+    setRhythmSelectedSongId(songId);
+    if(difficultyId)setRhythmSelectedDifficultyId(rhythmRankAllJumpDifficulty(difficultyId));
+    RHYTHM_RANK_ALL.back=true;RHYTHM_RANK_ALL.jumped=true;
+    setGameState('RHYTHM_DEMO_HOME');
+  };
   // 曲を終えたときに全国ランキングへ1件送信する。呼び出し側(onComplete)で
   // 体験版からのプレイ(rhythmPlay.from==='demo')のときだけ呼び、デバッグプレイは送らない
   // (通常バトルのdebugBattleRefガードと同じ考え方)。失敗してもBEST記録(mh_rhythm_best_v1)
   // には影響しない、副作用だけの追加送信として扱う
   const submitRhythmRankingScoreBody = useCallback(async (song, difficulty, result) => {
     // 刻みの数え方の記録(scoreVersion 2)は新しい物差しの鍵(…-2)へ。切り替えの時刻より前(確認待ちの試作で遊んだ記録)は送らない
+    RHYTHM_RANK_ALL.stale = true; // 「みんな」の一覧は、次に開いた時に読み直す
     const scoreVersion = result?.scoreVersion === 2 ? 2 : 1;
     if (scoreVersion === 2 && !(typeof rhythmTickRulesReleased === 'function' && rhythmTickRulesReleased())) return;
     // 2026-10-17 社長「ランキング全部リセットされてる」: 新しい数え方の記録も今までの鍵で送り、今までの順位に1つにつなげる(scoreVersion は party に残す)
@@ -23734,7 +23744,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             breederIcon:rankingBreederIcon,
             // 部屋の中から全国ランキングを見る(2026-10-04・ユーザー指示「マルチ中にもランキングボタンいれて」)。
             // 画面(gameState)は移さず、対戦の画面の上へ重ねる。画面を移すと、ライブ開始の合図を受ける側が外れて取り逃す
-            open:(song)=>{loadRhythmRanking(song);},
+            open:(song,{hub=false}={})=>{setRhythmRankingTab(hub?'all':'song');loadRhythmRanking(song);},
             render:(onClose)=>(
               <RhythmRankingScreen
                 loadRhythmEventRanking={loadRhythmEventRanking}
@@ -23742,6 +23752,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 loadRhythmTotalRanking={loadRhythmTotalRanking}
                 onBackToSongSelect={onClose}
                 onGoToSongSelect={onClose}
+                breederName={breederName}
+                settleRhythmRankingSubmit={settleRhythmRankingSubmit}
+                onJumpToSong={gameState==='RHYTHM_MODE_SELECT'?(songId,difficultyId)=>{onClose();jumpToRhythmSong(songId,difficultyId);}:null}
                 rankingBreederIcon={rankingBreederIcon}
                 rhythmEventDivision={rhythmEventDivision}
                 rhythmEventRanking={rhythmEventRanking}
@@ -23762,7 +23775,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onHomeRefreshNavigate:RHYTHM_MODE_PUBLIC_RELEASE?onHomeRefreshNavigate:null,
             // 裏クイックをどこでも回すときは、左上をふつうの「←」にする(出ても周回は続く。止めるのは左下の帯。2026-11-11)
             onExit:exitRhythmSongSelect, backgroundRun:rhythmBackgroundRun&&!QUICK_RUN_ANYWHERE_RELEASE, exiting:rhythmExitingRun,
-            onSolo:()=>setGameState('RHYTHM_DEMO_HOME'),
+            onSolo:()=>{RHYTHM_RANK_ALL.back=false;setGameState('RHYTHM_DEMO_HOME');},
             // ビートダンジョン(2026-12-10・80-screen-rhythm-dungeon.jsx)。公開の印かデバッグの見る印のときだけ札を出す
             onDungeon:(typeof rhythmDungeonOpen==='function'&&rhythmDungeonOpen())?()=>setGameState('RHYTHM_DUNGEON'):null,
             onEndless:()=>setGameState('RHYTHM_ENDLESS'),
@@ -23813,7 +23826,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             mainHero={mainHero}
             exitingQuickRun={rhythmExitingRun}
             raidChallenge={raidRhythm?raidRhythmBannerOf(raidRhythmAdapterOf(raidRhythm.eventKey),raidRhythm.tierIndex):null}
-            onExit={raidRhythm?cancelRaidJackRhythm:()=>setGameState('RHYTHM_MODE_SELECT')}
+            onExit={raidRhythm?cancelRaidJackRhythm:()=>{if(RHYTHM_RANK_ALL.back){RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('all');setGameState('RHYTHM_RANKING');}else setGameState('RHYTHM_MODE_SELECT');}}
             onOpenEventRanking={()=>{
               // 曲えらびの案内から開く。期間限定を開催中ならそちらのタブ、なければ週間のタブ
               const kind=rhythmSongSelectEvent&&rhythmSongSelectEvent.kind==='limited'?'limited':'weekly';
@@ -23825,7 +23838,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onOpenHelp={()=>{setRhythmHelpTopicId(null);setGameState('RHYTHM_DEMO_HELP');}}
             onOpenMonsterSlots={()=>{setRhythmMonsterPickerOpen(false);setRhythmMonsterMessage('');setGameState('RHYTHM_DEMO_MONSTERS');}}
             onOpenOptions={()=>{setRhythmOptionsBack('RHYTHM_DEMO_HOME');setGameState('RHYTHM_OPTIONS');}}
-            onOpenRanking={(song)=>{loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
+            onOpenRanking={(song)=>{RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('song');loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
             onListenSong={startRhythmListen}
             onListenOptions={()=>{void openRhythmViewSheet();}}
             onPlaySong={(song,difficulty)=>{/* 全画面へ入れるのは「指で押した直後」だけなので、決定を押したこの場で頼む。\n              画面が変わってから頼むと、ブラウザに断られる */if(rhythmSongLocked(song.songId,RHYTHM_SONG_OWNED.get()))return;/* 買っていない有料の曲は始めない(画面でも止めているが、ここでも止める) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();if(raidRhythm){void startRaidJackRhythmPlay(song,difficulty);return;}setRhythmPlay({song,difficulty,from:'demo'});setGameState('RHYTHM_PLAY');}}
@@ -23914,6 +23927,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             loadRhythmTotalRanking={loadRhythmTotalRanking}
             onBackToSongSelect={()=>setGameState('RHYTHM_DEMO_HOME')}
             onGoToSongSelect={()=>setGameState('RHYTHM_DEMO_HOME')}
+            breederName={breederName}
+            settleRhythmRankingSubmit={settleRhythmRankingSubmit}
+            onJumpToSong={jumpToRhythmSong}
             rankingBreederIcon={rankingBreederIcon}
             rhythmEventDivision={rhythmEventDivision}
             rhythmEventRanking={rhythmEventRanking}
