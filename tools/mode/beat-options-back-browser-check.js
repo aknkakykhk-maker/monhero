@@ -8,6 +8,7 @@
 // 104番: 曲選びで端末・ブラウザの「戻る」を押すと、モード選びへ戻る
 'use strict';
 const { passTitle } = require('../boot/pass-boot');
+const { openCalibrator } = require('./lib/rhythm-options-open');
 const path = require('path'), fs = require('fs'); const ROOT = path.resolve(__dirname, '../..');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が入っていないので動かせません'); process.exit(0); }
 const { createFakeSupabase } = require('../playbot/lib/fake-supabase.js');
@@ -36,6 +37,32 @@ const seed = `(() => { const put = (k, v) => { if (localStorage.getItem(k) === n
     ok('104番 曲選びで「戻る」を押すと、モード選びへ戻る', back && /monster-hero\/index\.html/.test(page.url())); if (!back) { await click('[data-rhythm-song-select-back]'); await page.waitForSelector('[data-rhythm-mode-solo]', { timeout: 6000 }); }
     await page.waitForTimeout(600); await toSelect(); await click('[data-rhythm-demo-options]'); await page.waitForSelector('[data-rhythm-options]', { timeout: 10000 }); await page.waitForTimeout(400);
     const body = () => page.evaluate(() => document.querySelector('[data-rhythm-options]')?.innerText || '');
+    // 新しい設定の画面(印 homeRefresh)は、最初の画面の8つの石と8つの棚。見る事は前の画面と同じで、開き方だけが違う
+    if (await page.evaluate(() => !!document.querySelector('[data-rbto]'))) {
+      await click('[data-rbto-more]'); await page.waitForTimeout(300); await text('^最初の設定に戻す$'); await page.waitForTimeout(300); const all = []; let nan = false;
+      const look = async () => { all.push(await body()); if (await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-options] input')].some((i) => /NaN/.test(i.value)))) nan = true; };
+      for (const shelf of await page.evaluate(() => [...document.querySelectorAll('[data-rbto-shelf]')].map((b) => b.dataset.rbtoShelf))) {
+        await click(`[data-rbto-shelf="${shelf}"]`); await page.waitForTimeout(200);
+        for (let i = 0, n = await page.evaluate(() => document.querySelectorAll('[data-rbto-row]').length); i < n; i++) { await page.evaluate((k) => document.querySelectorAll('[data-rbto-row]')[k]?.querySelector('.rbto-name')?.click(), i); await page.waitForTimeout(60); await look(); }
+        await click('.rbto-back'); await page.waitForTimeout(200);
+      }
+      await click('.rbto-back'); await page.waitForTimeout(300);
+      for (const id of await page.evaluate(() => [...document.querySelectorAll('[data-rbto-stone]')].map((b) => b.dataset.rbtoStone))) { await click(`[data-rbto-stone="${id}"]`); await page.waitForTimeout(100); await click('[data-rbto] .rbto-value'); await page.waitForTimeout(200); await look(); await click('.rbto-sheethead button'); await page.waitForTimeout(100); }
+      ok('25番 「最初の設定に戻す」のあとに NaN が出ない', !nan && !all.join().includes('NaN'), `${all.join().length}字を見た`);
+      // HELL の下書き: 「線の高さ」の引き出しの中にある、地上を受け付ける範囲を1つ下げる
+      const q = '[data-rhythm-option-slider="groundW"]', rowText = () => page.evaluate((s) => { const e = document.querySelector(s); return e ? e.value : null; }, q);
+      const openLine = async () => { await click('[data-rbto-stone="line"]'); await page.waitForTimeout(150); await click('[data-rbto] .rbto-value'); await page.waitForTimeout(300); };
+      await openLine();
+      const had = await page.evaluate(([s, x]) => { const e = document.querySelector(s); if (!e) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, x); e.dispatchEvent(new Event('input', { bubbles: true })); return true; }, [q, '90']); await page.waitForTimeout(300);
+      ok('(下ごしらえ) 地上を受け付ける範囲を90%にできる', had && (await rowText()) === '90', String(await rowText()));
+      await click('.rbto-sheethead button'); await page.waitForTimeout(150);
+      await click('[data-rhythm-option-preview-open]'); await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }); await page.waitForTimeout(800); await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /設定へ戻る/.test(x.textContent + (x.getAttribute('aria-label') || ''))); if (b) b.click(); });
+      await page.waitForSelector('[data-rbto]', { timeout: 15000 }); await page.waitForTimeout(400); await openLine();
+      ok('73番 「見てみる」から戻っても、HELL の下書きが残る(まだ保存していない)', (await rowText()) === '90' && (await page.evaluate(() => localStorage.getItem('mh_rhythm_ground_accept_pct_v1'))) === null, String(await rowText()));
+      await click('.rbto-sheethead button'); await page.waitForTimeout(150);
+      const went = await openCalibrator(page); await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
+      const kept = await page.evaluate(() => localStorage.getItem('mh_rhythm_ground_accept_pct_v1')); ok('73番 「実際の画面で合わせる」の前に、HELL の設定も保存する', went && kept === '90', String(kept));
+    } else {
     await text('^最初の設定に戻す$'); await page.waitForTimeout(300); const all = []; for (const t of ['live', 'display', 'volume', 'system']) { await click(`[data-rhythm-options-tab="${t}"]`); await page.waitForTimeout(200); all.push(await body()); await page.evaluate(() => document.querySelectorAll('[data-rhythm-options] details').forEach((d) => { d.open = true; })); all.push(await body()); }
     const w = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-options] input')].some((i) => /NaN/.test(i.value))); ok('25番 「最初の設定に戻す」のあとに NaN が出ない', !w && !all.join().includes('NaN'), `${all.join().length}字を見た`);
     // HELL の下書き: 地上を受け付ける範囲を1つ下げる
@@ -49,6 +76,7 @@ const seed = `(() => { const put = (k, v) => { if (localStorage.getItem(k) === n
     ok('73番 「見てみる」から戻っても、HELL の下書きが残る(まだ保存していない)', (await rowText()) === '90' && (await page.evaluate(() => localStorage.getItem('mh_rhythm_ground_accept_pct_v1'))) === null, String(await rowText()));
     await click('[data-rhythm-calibrator-open]'); await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
     const kept = await page.evaluate(() => localStorage.getItem('mh_rhythm_ground_accept_pct_v1')); ok('73番 「実際の画面で合わせる」の前に、HELL の設定も保存する', kept === '90', String(kept));
+    }
   } catch (e) { ok('最後まで動かせた', false, String(e).split('\n')[0].slice(0, 200)); } finally { await browser.close(); }
   console.log(failed ? `\n${failed} 件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);
 })();

@@ -65,6 +65,12 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 
+// 設定の画面は、新しい見た目(公開の印 HOME_REFRESH_PUBLIC_RELEASE が真)では4つのタブが無く、最初の画面と8つの棚になる(42-refresh-f-options.jsx)。どちらでも全部の画面を開いて見る
+const FRESH = /const HOME_REFRESH_PUBLIC_RELEASE *= *true/.test(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8'));
+const OPTIONS = FRESH
+  ? [['オプション・最初の画面', ['!オプション']], ...[['road', 'ノーツと道'], ['judge', '判定とコンボ'], ['back', '背景・曲名・歌詞'], ['sound', '音'], ['play', '遊び方・みんなで'], ['light', '軽さと熱さ'], ['sky', '空のノーツ'], ['masmon', 'マスモン']]
+    .map(([id, name]) => [`オプション・${name}`, ['!オプション', '#[data-rbto-more]', `#[data-rbto-shelf="${id}"]`]])]
+  : [['オプション・演奏', ['!オプション']], ['オプション・表示', ['!オプション', '!表示']], ['オプション・音', ['!オプション', '=音']], ['オプション・軽さ', ['!オプション', '!軽さ']]];
 // モードえらびから押していく道筋(「!」で始まる字は、見えているボタンの字)
 const SCREENS = [
   ['モード選び', []],
@@ -72,10 +78,7 @@ const SCREENS = [
   ['マスモン設定', ['!👾']],
   ['遊びかた', ['!遊びかた']],
   ['ビートLv', ['!ビートLv']],
-  ['オプション・演奏', ['!オプション']],
-  ['オプション・表示', ['!オプション', '!表示']],
-  ['オプション・音', ['!オプション', '=音']],
-  ['オプション・軽さ', ['!オプション', '!軽さ']],
+  ...OPTIONS,
   ['ランキング', ['!ランキング']],
   ['記録', ['!記録']],
 ];
