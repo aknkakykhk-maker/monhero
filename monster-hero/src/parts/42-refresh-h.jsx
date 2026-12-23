@@ -608,6 +608,8 @@ ${''/* マスモン */}
 .rfl-stage>.tag{position:absolute;left:12px;right:12px;bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 9px;padding:5px 10px;border:3px solid transparent;border-radius:12px;color:#fff;background:linear-gradient(#2a1a23,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c;line-height:1.35}
 .rfl-stage>.tag :is(small,span,em){font-size:11px;font-style:normal;color:#f0dde4}.rfl-stage>.tag small{color:#ffb3d1}.rfl-stage>.tag b{font-size:20px;font-weight:900}.rfl-stage>.tag em{color:#ffd977}
 .rfl-stage.low>.mon{bottom:58px}.rfl-stage.low::before{bottom:46px;height:52px;width:56%}.rfl-stage.low>.tag b{font-size:16px}
+/* 低い縦(320×568)は名札が2行で高い。横のままの高さだと足元と台を隠すので、2行ぶん上げる */
+@media(orientation:portrait){.rfl-stage.low>.mon{bottom:74px}.rfl-stage.low::before{bottom:60px}}
 ${RF_H} .alu .alu-mm-who button{background:#21141c;border-color:#a37686;box-shadow:0 0 0 1.5px #21141c}${RF_H} .alu .alu-mm-who button[aria-pressed="true"]{border:3px solid #ffe28a;box-shadow:0 0 0 1.5px #21141c,0 0 9px 3px #ffb52e99}
 .rfl-lintel.who{padding:6px 10px 5px;min-height:0}.rfl-lintel.who .alu-mm-who{flex:1;min-width:0;margin:0;padding:3px 3px 4px}
 .rfl-base .alu-mm-bars{margin:0;padding:8px 10px;border-radius:9px;background:#20131b;box-shadow:inset 0 1px 3px #000}${RF_H} .alu-mm-bars>div{color:#fff}${RF_H} .alu-mm-bars i{height:9px;border-radius:5px;background:#0d070a;box-shadow:inset 0 1px 2px #000,0 0 0 1px #7d5867}${RF_H} .alu-mm-bars b{background:linear-gradient(#ffd98a 45%,#e59a2e 45%)}
