@@ -1,0 +1,3 @@
+// 8ms以内の同じ打音の組が、指2本(同時押し)で説明できるか
+const fs=require('fs');for(const f of process.argv.slice(2)){const ev=[];fs.readFileSync(f,'utf8').trim().split('\n').forEach(l=>ev.push(...JSON.parse(l).ev));ev.sort((a,b)=>a.t-b.t);const h=ev.filter(e=>e.k==='buf'&&e.dur===.46),d=ev.filter(e=>e.k==='down');let p=0,ng=[];for(let i=1;i<h.length;i++)if(h[i].t-h[i-1].t<8){p++;const n=d.filter(x=>Math.abs(x.t-h[i].t)<30).length;if(n<2)ng.push([((h[i].t-ev[0].t)/1000).toFixed(2),n])}
+let near=0;for(let i=1;i<h.length;i++){const g=h[i].t-h[i-1].t;if(g>=8&&g<45)near++}console.log(f,'組',p,'指2本で説明できない',ng.length,JSON.stringify(ng.slice(0,8)),'8〜45msの間隔',near)}
