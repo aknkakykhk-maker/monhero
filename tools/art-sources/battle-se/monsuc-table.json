@@ -2355,11 +2355,19 @@
   },
   "翔べ震律の刃よ": {
    "go": [
-    ["release","go-draw",0,-7]
+    ["rise","p-wing",0,0,1.05],
+    ["flap","p-wing",0,0,1.25,1.06]
    ],
    "land": [
-    ["hit","k-gust-{n}",0,0],
-    ["hit","k-cut-{n}",0,-3]
+    ["hit","p-swing-s",0,0,1.4],
+    ["hit","p-hit-s",0,-3,1.2],
+    ["mid#1-2","p-swing-s",0,0,1.45,1.06],
+    ["mid#1-2","p-hit-s",0,-3,1.25,1.05],
+    ["chime","p-bell",0,-3,1.7],
+    ["chime","p-glint",0,0,1.2],
+    ["last","p-cut-open",0,0,1.2],
+    ["last","p-cut-l",0,-1,1.1],
+    ["land","p-thud",0,-4]
    ]
   },
   "モッチ砲": {
@@ -2484,11 +2492,21 @@
   },
   "裁きの光よ下れ": {
    "go": [
-    ["gather","cannon-charge-mid",0,-10],
-    ["hit","cannon-fire-mid",-90,-4]
+    ["rise","p-soar",0,-2,1.2],
+    ["open","p-lid",0,-1,0.6],
+    ["open","p-ripple",0,0,0.8],
+    ["thread","p-ray-thin",0,-6,1.5],
+    ["fall","p-drop-in",0,1,2.4]
    ],
    "land": [
-    ["sustainEnd","k-blast-{n}",0,1]
+    ["hit","p-cut-l",0,0,0.85],
+    ["hit","p-thud-l",0,-2,0.9],
+    ["mid","p-beam-hit",0,-1,0.85,0.95],
+    ["mid","p-hit-m",0,-4,0.9,0.95],
+    ["last","p-pillar",0,0,0.85],
+    ["last","p-hit-l",0,-2,0.8],
+    ["snap","p-string-cut",0,0,1.2],
+    ["land","p-thud",0,-4]
    ]
   },
   "黎明よ終焉を照らせ": {
@@ -3328,11 +3346,18 @@
   },
   "熾天の剣よ降り立て": {
    "go": [
-    ["release","go-fall",0,-7],
-    ["release","go-draw",0,-9]
+    ["rise","p-wing",0,0,0.95],
+    ["rise","p-soar",0,-3,1.1],
+    ["bloom","p-fire-s",0,-3,1.1,1.05],
+    ["bloom#5","p-swing-xl",170,-3,1.3]
    ],
    "land": [
-    ["hit","hit-greatsword",0,0]
+    ["fall","p-swing-s",0,-4,1.1],
+    ["multi#0-5","p-thud",0,-1,1.2,1.03],
+    ["multi#0-5","p-cut-s",0,-2,0.85,1.03],
+    ["dive","p-drop-in",0,1,1.9],
+    ["last","x-ill-swords",0,0,0.92],
+    ["land","p-thud-l",0,-6]
    ]
   },
   "地震": {
@@ -3349,11 +3374,16 @@
   },
   "世界を揺らせ": {
    "go": [
-    ["gather","go-dig",0,-6]
+    ["crouch","p-stretch",0,0,0.75],
+    ["crouch","p-gather-l",0,-3,1.4],
+    ["fly","p-dash-l",0,0,1.15]
    ],
    "land": [
-    ["hit","k-quake-{n}",0,1],
-    ["hit","hit-throwdown",0,-6]
+    ["hit","p-palm",0,0,0.75],
+    ["hit","p-hit-xl",0,-1,0.95],
+    ["quake","x-gol-quake",0,-2,0.95],
+    ["hop","p-thud",0,-1,0.95,1.08],
+    ["back","p-wing",0,-2]
    ]
   },
   "根っこ": {
@@ -3380,11 +3410,21 @@
   },
   "蒼き荊よ咎を穿て": {
    "go": [
-    ["gather","go-dig",0,-7]
+    ["throw","p-throw",0,0,1.1],
+    ["throw","p-ring-metal",0,-4,1.1],
+    ["drop","p-ring-metal",0,0,0.7],
+    ["climb","p-vine",0,0,1.05]
    ],
    "land": [
-    ["hit","hit-root",0,0],
-    ["hit","k-thrust-{n}",0,-5]
+    ["hit","p-squeeze",0,0,1.05],
+    ["hit","p-hit-m",0,-3],
+    ["squeeze#1-2","p-squeeze",0,0,0.95,0.9],
+    ["mid#1","p-hit-m",0,-3,0.92],
+    ["bloom","p-bloom-s",0,1,1.1],
+    ["last","p-burst",0,0,1.15],
+    ["last","p-needle",0,-3,1.2],
+    ["last","p-petals",0,2],
+    ["land","p-thud",0,-3]
    ]
   },
   "わらわら": {
@@ -3994,11 +4034,23 @@
   },
   "灰よ還りて聖火となれ": {
    "go": [
-    ["gather","ga-ember",0,-8]
+    ["step","p-step",0,0],
+    ["ignite","p-fire",0,-2,0.95],
+    ["ignite","p-fire-in",0,-6,1],
+    ["ash","p-crumble",0,0,1.5],
+    ["ash","p-steam",150,-1,0.9],
+    ["gone","p-feather",0,0,0.8],
+    ["ember","p-fire-s",0,-2,1.4]
    ],
    "land": [
-    ["hit","bt2:b-fire",-20,0],
-    ["hit","k-bomb-{n}",0,-6]
+    ["hit","p-fire-l",0,-1,1.05],
+    ["hit","p-pillar",0,-3],
+    ["mid","p-hit-m",0,-3,1,1.05],
+    ["mid","p-fire-s",0,-2,0.95,1.06],
+    ["last","x-ark-reborn",0,0],
+    ["land","p-wing",0,-1,0.9],
+    ["land","p-thud",0,-5],
+    ["home","p-step",0,-3]
    ]
   },
   "炸裂気泡陣": {
@@ -4492,10 +4544,21 @@
   },
   "我が瞳の真理を見よ": {
    "go": [
-    ["gather","ga-eye",0,-4]
+    ["slide","p-swing-s",0,0,0.9],
+    ["slide","p-hover",0,0],
+    ["eye","p-eye",0,1,0.75],
+    ["eye","p-ring-metal",0,-4,0.8],
+    ["stare","p-shrink",0,0,1.2]
    ],
    "land": [
-    ["hit","t2-gaze",0,1]
+    ["hit","p-hit-rock",0,0,1.05],
+    ["hit","p-eye",0,-1,1.2],
+    ["hit","p-crack",0,-3,1.2],
+    ["blink","p-blink",0,1,0.8],
+    ["fall","p-swing-s",0,-1,1.2],
+    ["thud","p-thud",0,0,0.9],
+    ["thud","p-hit-rock",0,-6,1.3],
+    ["wake","p-pop-s",0,-1]
    ]
   },
   "九重神眼": {
@@ -4559,42 +4622,88 @@
   },
   "白き誓い切なる願い": {
    "go": [
-    ["gather","ga-wing",0,-6]
+    ["rise","p-wing",0,0,0.95],
+    ["wrap","p-cloth",0,1,0.75],
+    ["wrap","p-wing",0,0,0.8],
+    ["pray","p-light-on",0,0,1.05]
    ],
    "land": [
-    ["hit","t2-chikai",0,1]
+    ["hit","p-pillar",0,-1,1.05],
+    ["hit","p-wing",0,2,0.7],
+    ["hit","p-hit-m",0,-3,0.9],
+    ["open","p-petals",0,2],
+    ["open","p-sparkle",0,2],
+    ["land","p-feather",0,0],
+    ["land","p-thud",0,-6]
    ]
   },
   "神光よ汚れを祓え": {
    "go": [
-    ["gather","ga-wing",0,-3]
+    ["spin","p-spin",0,0,1.15],
+    ["spin","p-ring-metal",0,-4],
+    ["throw","p-throw",0,0,0.9],
+    ["throw","p-swing-l",0,-3,1.2]
    ],
    "land": [
-    ["hit","t2-harai",0,2]
+    ["hit","p-cut-m",0,0,1.05],
+    ["hit","p-ring-metal",0,-4,1.2],
+    ["mid","p-swing-m",0,-9],
+    ["last","p-cut-m",0,0,0.92],
+    ["last","p-swing-l",0,-4,1.3],
+    ["purge","p-steam",0,0,1.1],
+    ["purge","p-sparkle",0,2],
+    ["catch","p-ring-metal",0,-1,1.1],
+    ["land","p-thud",0,-5]
    ]
   },
   "今こそ真なる目醒め": {
    "go": [
-    ["gather","ga-wing",0,-5]
+    ["float","p-hover",0,1,0.8],
+    ["suck","p-suck",0,0,0.65],
+    ["suck","p-dark-in",120,-2,0.9],
+    ["wake","p-glint",0,2,0.9],
+    ["wake","p-eye",0,1,1.1]
    ],
    "land": [
-    ["hit","t2-mezame",0,1]
+    ["hit","p-dark-hit",0,0,0.9],
+    ["squeeze","p-shrink",0,1,0.9],
+    ["last","p-boom",0,0,0.8],
+    ["last","p-dark-hit",0,-1,0.75],
+    ["last","p-glint",0,-1,0.8],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "導け神光の道標": {
    "go": [
-    ["gather","ga-wing",0,-4]
+    ["ring","p-throw",0,-1,1.1],
+    ["ring","p-ring-metal",0,-2,0.9],
+    ["lamp","p-light-on",0,0,0.95,1.08],
+    ["dash","p-dash-l",0,0,1.4]
    ],
    "land": [
-    ["hit","t2-michi",0,2]
+    ["hit","p-hit-l",0,0,1.05],
+    ["hit","p-through",0,-1,1.1],
+    ["wall","p-pillar",0,0,1.1],
+    ["land","p-thud",0,-4],
+    ["back","p-wing",0,-2]
    ]
   },
   "祈れ輪廻の環よ": {
    "go": [
-    ["gather","ga-wing",0,-4]
+    ["pray","p-breath-in",0,-2],
+    ["pray","p-dark-in",150,-4,1.1],
+    ["moon","p-ripple",0,1,0.6],
+    ["moon","p-ring-metal",0,-2,0.6]
    ],
    "land": [
-    ["hit","t2-wa",0,2]
+    ["turn","p-swing-m",0,0,1.1,0.9],
+    ["hit","p-cut-m",0,-1,1.15],
+    ["mid#1-3","p-cut-m",0,-1,1.08,0.92],
+    ["mid#1-3","p-hit-s",0,-5,1,0.95],
+    ["full","p-light-on",0,1,0.7],
+    ["close","p-shrink",0,1,1.2],
+    ["last","x-ill-moon",0,0,1.08],
+    ["land","p-thud-l",0,-5]
    ]
   },
   "聖光よ奇跡を灯せ": {
@@ -4619,18 +4728,44 @@
   },
   "天の慈悲よ示されよ": {
    "go": [
-    ["gather","ga-wing",0,-4]
+    ["pray","p-breath-in",0,-2],
+    ["pray","p-sparkle",0,1],
+    ["gate","p-lid",0,0,0.55],
+    ["gate","p-ripple",0,0,0.65],
+    ["light","p-light-on",0,0,0.8]
    ],
    "land": [
-    ["hit","t2-jihi",0,1]
+    ["hit","p-push",0,-3,1.3],
+    ["hit","p-wing",0,0,0.75],
+    ["lift","p-soar",0,0,0.7],
+    ["lift","p-feather",250,1],
+    ["lift","p-feather",480,1,0.9],
+    ["lift","p-petals",300,1],
+    ["shut","p-box-put",0,1,0.6],
+    ["shut","p-lid",0,-2,0.7],
+    ["cross","p-drop-in",0,2,1.5],
+    ["last","x-ark-cross",0,0,0.85],
+    ["last","p-crash",0,-2,0.85],
+    ["land","p-thud",0,-5]
    ]
   },
   "終焉に救いを与えよ": {
    "go": [
-    ["gather","ga-wing",0,-4]
+    ["feather","p-birds",0,-1,0.9],
+    ["feather","p-whirl",0,-2,0.8],
+    ["slide","p-skid",0,-1,1.3]
    ],
    "land": [
-    ["hit","t2-sukui",0,0]
+    ["hit","p-hit-l",0,0,0.9],
+    ["hit","p-swing-l",0,-2,1.2],
+    ["soar","p-soar",0,-1,0.95],
+    ["thrust","p-drop-in",0,0,2.5],
+    ["mid#1","p-needle",0,0,0.7],
+    ["mid#1","p-cut-l",0,-1,0.8],
+    ["last","x-ark-spear",0,0],
+    ["cross","p-bell",0,-3,0.75],
+    ["cross","p-glint",0,0,0.8],
+    ["home","p-wing",0,-2,0.9]
    ]
   },
   "キッス": {
@@ -5350,7 +5485,6 @@
   ]
  },
  "techDb": {
-  "世界を揺らせ": -0.6,
   "わらわら": 2.1,
   "おんば": 2.1,
   "超おんば": 2.1,
@@ -5673,7 +5807,21 @@
   "ケーキ入刀": -2.3,
   "オーロラハック": -1.7,
   "コスモフルーツ": -0.4,
-  "シャドウレギオン": -3.0
+  "シャドウレギオン": -3.0,
+  "我が瞳の真理を見よ": -0.9,
+  "世界を揺らせ": -3.2,
+  "翔べ震律の刃よ": -1.1,
+  "白き誓い切なる願い": -1.5,
+  "神光よ汚れを祓え": 1.2,
+  "今こそ真なる目醒め": -3.8,
+  "導け神光の道標": -3.7,
+  "裁きの光よ下れ": -5.7,
+  "蒼き荊よ咎を穿て": -0.4,
+  "祈れ輪廻の環よ": -0.6,
+  "熾天の剣よ降り立て": -0.4,
+  "灰よ還りて聖火となれ": -2.0,
+  "天の慈悲よ示されよ": -1.1,
+  "終焉に救いを与えよ": -0.1
  },
  "master": -4,
  "critLandDb": -3,
@@ -6005,7 +6153,21 @@
   "ケーキ入刀": 0,
   "オーロラハック": 0,
   "コスモフルーツ": -2,
-  "シャドウレギオン": -1
+  "シャドウレギオン": -1,
+  "我が瞳の真理を見よ": 0,
+  "世界を揺らせ": -1,
+  "翔べ震律の刃よ": 0,
+  "白き誓い切なる願い": -1,
+  "神光よ汚れを祓え": 0,
+  "今こそ真なる目醒め": 0,
+  "導け神光の道標": 0,
+  "裁きの光よ下れ": -2,
+  "蒼き荊よ咎を穿て": 0,
+  "祈れ輪廻の環よ": -3,
+  "熾天の剣よ降り立て": -1,
+  "灰よ還りて聖火となれ": 0,
+  "天の慈悲よ示されよ": 0,
+  "終焉に救いを与えよ": -6
  },
  "techFinLandDb": {
   "ブリザード": -12,
@@ -6043,6 +6205,7 @@
   "ダークパワー": -13,
   "聖光よ奇跡を灯せ": -20,
   "スターボム": -9,
-  "メテオストーム": -10
+  "メテオストーム": -10,
+  "今こそ真なる目醒め": -20
  }
 }

@@ -348,3 +348,19 @@ fam('yggdrasil','''
 コスモフルーツ = charge:pop*.9@-2 pop*1.05@-3>120 | rise:soar*1.05@-1 | wide:ripple*.7@1 sparkle@1 | gather:swing-l*1.2@-2 gather-l*1.1@-1>60 | fruits:pop*.75@-3 pop*.85@-3>150 pop*.95@-3>300 | dive:drop-in*1.8@1 | hit:x-ygg-fruit*.95 | mid#1:burst*.9@-5 | last:burst-l*1.05@-3 | wave:gust-l*.95@-6 | land:thud-l@-5
 シャドウレギオン = spread:shadow*.7@1 dark-in*.9@-3 | rise:shadow*1.1^1.06@-1 | charge:dash*.95@-1 | multi#0-4:stomp*1.15^1.03@-2 | multi#0-4:dark-hit*1.3^1.03@-5 | merge:suck*1.4@0 | glare:eye*.6@2 | last:dark-hit*.75 pillar*.75@-1 | land:thud-l@-5
 ''')
+fam('ark','''
+我が瞳の真理を見よ = slide:swing-s*.9 hover@0 | eye:eye*.75@1 ring-metal*.8@-4 | stare:shrink*1.2@0 | hit:hit-rock*1.05 eye*1.2@-1 crack*1.2@-3 | blink:blink*.8@1 | fall:swing-s*1.2@-1 | thud:thud*.9 hit-rock*1.3@-6 | wake:pop-s@-1
+世界を揺らせ = crouch:stretch*.75 gather-l*1.4@-3 | fly:dash-l*1.15 | hit:palm*.75 hit-xl*.95@-1 | quake:x-gol-quake*.95@-2 | hop:thud*.95^1.08@-1 | back:wing@-2
+翔べ震律の刃よ = rise:wing*1.05 | flap:wing*1.25^1.06@0 | hit:swing-s*1.4 hit-s*1.2@-3 | mid#1-2:swing-s*1.45^1.06 | mid#1-2:hit-s*1.25^1.05@-3 | chime:bell*1.7@-3 glint*1.2@0 | last:cut-open*1.2 cut-l*1.1@-1 | land:thud@-4
+白き誓い切なる願い = rise:wing*.95 | wrap:cloth*.75@1 wing*.8@0 | pray:light-on*1.05@0 | hit:pillar*1.05@-1 wing*.7@2 hit-m*.9@-3 | open:petals@2 sparkle@2 | land:feather@0 thud@-6
+神光よ汚れを祓え = spin:spin*1.15 ring-metal@-4 | throw:throw*.9 swing-l*1.2@-3 | hit:cut-m*1.05 ring-metal*1.2@-4 | mid:swing-m@-9 | last:cut-m*.92 swing-l*1.3@-4 | purge:steam*1.1@0 sparkle@2 | catch:ring-metal*1.1@-1 | land:thud@-5
+今こそ真なる目醒め = float:hover*.8@1 | suck:suck*.65@0 dark-in*.9@-2>120 | wake:glint*.9@2 eye*1.1@1 | hit:dark-hit*.9 | squeeze:shrink*.9@1 | last:boom*.8 dark-hit*.75@-1 glint*.8@-1 | land:thud-l@-5
+導け神光の道標 = ring:throw*1.1@-1 ring-metal*.9@-2 | lamp:light-on*.95^1.08@0 | dash:dash-l*1.4 | hit:hit-l*1.05 through*1.1@-1 | wall:pillar*1.1 | land:thud@-4 | back:wing@-2
+裁きの光よ下れ = rise:soar*1.2@-2 | open:lid*.6@-1 ripple*.8@0 | thread:ray-thin*1.5@-6 | fall:drop-in*2.4@1 | hit:cut-l*.85 thud-l*.9@-2 | mid:beam-hit*.85^.95@-1 | mid:hit-m*.9^.95@-4 | last:pillar*.85 hit-l*.8@-2 | snap:string-cut*1.2@0 | land:thud@-4
+蒼き荊よ咎を穿て = throw:throw*1.1 ring-metal*1.1@-4 | drop:ring-metal*.7@0 | climb:vine*1.05@0 | hit:squeeze*1.05 hit-m@-3 | squeeze#1-2:squeeze*.95^.9@0 | mid#1:hit-m*.92@-3 | bloom:bloom-s*1.1@1 | last:burst*1.15 needle*1.2@-3 petals@2 | land:thud@-3
+祈れ輪廻の環よ = pray:breath-in@-2 dark-in*1.1@-4>150 | moon:ripple*.6@1 ring-metal*.6@-2 | turn:swing-m*1.1^.9@0 | hit:cut-m*1.15@-1 | mid#1-3:cut-m*1.08^.92@-1 | mid#1-3:hit-s*1^.95@-5 | full:light-on*.7@1 | close:shrink*1.2@1 | last:x-ill-moon*1.08 | land:thud-l@-5
+熾天の剣よ降り立て = rise:wing*.95 soar*1.1@-3 | bloom:fire-s*1.1^1.05@-3 | bloom#5:swing-xl*1.3@-3>170 | fall:swing-s*1.1@-4 | multi#0-5:thud*1.2^1.03@-1 | multi#0-5:cut-s*.85^1.03@-2 | dive:drop-in*1.9@1 | last:x-ill-swords*.92 | land:thud-l@-6
+灰よ還りて聖火となれ = step:step | ignite:fire*.95@-2 fire-in*1@-6 | ash:crumble*1.5@0 steam*.9@-1>150 | gone:feather*.8@0 | ember:fire-s*1.4@-2 | hit:fire-l*1.05@-1 pillar@-3 | mid:hit-m*1^1.05@-3 | mid:fire-s*.95^1.06@-2 | last:x-ark-reborn | land:wing*.9@-1 thud@-5 | home:step@-3
+天の慈悲よ示されよ = pray:breath-in@-2 sparkle@1 | gate:lid*.55@0 ripple*.65@0 | light:light-on*.8@0 | hit:push*1.3@-3 wing*.75@0 | lift:soar*.7@0 feather@1>250 feather*.9@1>480 petals@1>300 | shut:box-put*.6@1 lid*.7@-2 | cross:drop-in*1.5@2 | last:x-ark-cross*.85 crash*.85@-2 | land:thud@-5
+終焉に救いを与えよ = feather:birds*.9@-1 whirl*.8@-2 | slide:skid*1.3@-1 | hit:hit-l*.9 swing-l*1.2@-2 | soar:soar*.95@-1 | thrust:drop-in*2.5@0 | mid#1:needle*.7 cut-l*.8@-1 | last:x-ark-spear | cross:bell*.75@-3 glint*.8@0 | home:wing*.9@-2
+''')
