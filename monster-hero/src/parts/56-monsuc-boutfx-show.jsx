@@ -19,8 +19,15 @@ const msxFly = (c, S, n, q, o) => {
   if (q < 0) return; const H = msxFxRnd, ks = o.k, sd = o.sd || 0;
   for (let i = 0; i < n; i++) { const u = q / (o.life * (0.7 + 0.5 * H(i * 3 + sd))); if (u >= 1) continue; const a = o.an + (H(i + sd) - 0.5) * o.sp, v = o.v * (0.45 + 0.75 * H(i * 5 + sd)), x = o.x + Math.cos(a) * v * msxO3(u), y = Math.min(S.G, o.y + Math.sin(a) * v * msxO3(u) + o.g * u * u); msxPic(c, ks[i % ks.length], x, y, o.s * (0.6 + 0.75 * H(i * 7 + sd)), msxCl((1 - u) * 3.2), o.spin ? i + q / 130 * (H(i) - 0.5) * o.spin : 0, 1, 1, o.c || ''); }
 };
-// 当たりの星: 外・中・芯の3色を重ねる
-const msxImp = (c, x, y, q, z, c1, c2, r = 0.2) => { if (q < 0 || q > 260) return; const s = z * 1.12 * msxBk(q / 75), a = 1 - msxPr(q, 80, 110); msxPic(c, 'hit', x, y, s, a, r, 1, 1, c1); msxPic(c, 'hit', x, y, s * 0.78, a, r, 1, 1, c2); msxPic(c, 'hit', x, y, s * 0.58, a, r); };
+// 先のとがった光の筋(外は色がにじみ、芯は白)。r0 → r1 = まん中からの距離
+const msxNeedle = (c, x, y, an, r0, r1, w, a, tint) => { if (a <= 0.01 || r1 - r0 < 2) return; const X = Math.cos(an), Z = Math.sin(an), p = (r) => [x + X * r, y + Z * r], A = p(r0), M = p(msxLp(r0, r1, 0.3)), B = p(r1); for (const [k, z, t] of [['halo', 4.2, tint], ['halo', 1.5, ''], ['flat', 0.34, '']]) { msxStrip(c, [A, M], 0.4, w * z, k, a, a, t); msxStrip(c, [M, B], w * z, 0.4, k, a, a, t); } };
+// 当たりの光: 白い芯から色が外へにじみ、長さのふぞろいな鋭い筋が一瞬で走って、根もとから消える(窓口 12/23: ギザギザの星・平らな一色・太いふちは使わない)
+const msxImp = (c, x, y, q, z, c1, c2, r = 0.2) => {
+  if (q < 0 || q > 300) return; const H = msxFxRnd, o = msxO3(q / 60), f = 1 - msxPr(q, 60, 190), sd = Math.round(r * 97) % 61; msxPic(c, 'orb', x, y, z * 1.3 * o, f * 0.5, 0, 1, 1, c1); msxPic(c, 'orb', x, y, z * 0.8 * o, f * 0.9, 0, 1, 1, c2); msxPic(c, 'dot', x, y, z * 0.3 * o, f);
+  for (let i = 0; i < 9; i++) { const an = (i + 0.75 * H(i + sd)) / 9 * MSX_FX_TAU + r, L = z * (i % 3 ? 0.42 + 0.45 * H(i * 3 + sd) : 0.85 + 0.5 * H(i * 5 + sd)), u1 = msxO3(q / 70), u0 = msxEz(msxPr(q, 60, 210)); if (u1 - u0 > 0.03) msxNeedle(c, x, y, an, L * (0.18 + 0.82 * u0), L * (0.18 + 0.82 * u1), z * (i % 3 ? 0.035 : 0.055), 1, c1); }
+};
+// 前の星(社長が「この形で決まり」とした技だけ。技の行に star: 1)
+const msxImpStar = (c, x, y, q, z, c1, c2, r = 0.2) => { if (q < 0 || q > 260) return; const s = z * 1.12 * msxBk(q / 75), a = 1 - msxPr(q, 80, 110); msxPic(c, 'hit', x, y, s, a, r, 1, 1, c1); msxPic(c, 'hit', x, y, s * 0.78, a, r, 1, 1, c2); msxPic(c, 'hit', x, y, s * 0.58, a, r); };
 // 力をこめる溜め: 足もとの砂と小石が浮き、こめる所へ筋が集まる
 const msxBrace = (c, S, x, y, t, dur, z, tint = '') => {
   const a = msxEnv(t, 0, dur + 40, 90, 60), H = msxFxRnd; if (a <= 0) return;
@@ -246,7 +253,7 @@ const msxFxShow = (I) => {
   S.rx = (q) => (row.rx ? msxFxBodyOf(msxFxPose(row.rx, q), I.d, 0, I.th) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)
   // 口・目・手の場所: 立ち絵の中の場所が、いまの傾きと伸び縮みでどこにあるか
   S.at = (t, w) => { const o = move(t), [fx, fy] = (w === 'h' ? sp.h : w === 'e' ? sp.e : sp.m) || sp.m, f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
-  S.stop = stop; S.landed = (q) => !evade && !(I.fin && q > 260); // 当たりの絵を出してよいか(よけられた時・とどめで飛んだ後は出さない)
+  S.star = !!row.star; S.ht = row.ht || 'blow'; S.stop = stop; S.landed = (q) => !evade && !(I.fin && q > 260); // 当たりの絵を出してよいか(よけられた時・とどめで飛んだ後は出さない)
   const own = row.fx ? MSX_FX_OWN[row.fx](S) : B ? msxBeamShow(S, B) : null, parts = (row.p || []).map((p) => (Array.isArray(p) ? { P: MSX_FX_PARTS[p[0]], o: p[1] || {} } : { P: p, o: p.o || {} })).filter((p) => p.P);
   const run = (w, c, t) => { S.nowQ = cq(t); for (const { P, o } of parts) { if (!P[w] || (evade && P.hit)) continue; const q = cq(t) - (o.at || 0); if (o.each) S.multi.forEach((m, i) => { if (q - m > -700) P[w](c, S, q - m, o, i); }); else P[w](c, S, q, o, 0); } };
   const cols = B && B.c !== 'me' && B.c !== 'trio' ? MSX_FX_BEAM[B.c] : null, sky = msxFxSkyKey(msxFxSkyOf(row, sp)), beamC = B ? (B.c === 'trio' ? ['#ffffff', '#ffffff', '#ffd23f', '#ff6a7a'] : msxBeamCols(S, B.c)) : null, c0 = S.cut + 60, ranged = row.k ? !!row.far : MSX_FX_RANGED.has(row.b), wise = I.kind === 'wise', red = !!B && B.c === 'R', rayC = red ? '#ff3a24' : cols ? '' : S.c[0];
