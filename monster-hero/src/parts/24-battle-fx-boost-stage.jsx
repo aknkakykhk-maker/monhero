@@ -158,6 +158,8 @@ const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = 
       const dx = (b.left + b.width / 2 - a.left - a.width / 2) / z, dy = (b.top + b.height / 2 - a.top - a.height / 2) / z;
       return turned ? { x: W() / 2 + dy, y: H() / 2 - dx, w: b.height / z, h: b.width / z } : { x: W() / 2 + dx, y: H() / 2 + dy, w: b.width / z, h: b.height / z };
     };
+    // その絵に、いま掛かっている CSS の変形(host の中の分だけ)
+    const warpOf = (el) => { let m = new DOMMatrix(); for (let e = el; e && !e.contains(host); e = e.parentElement) { const c = window.getComputedStyle(e), t = c.transform; if (t && t !== 'none') m = new DOMMatrix(t).multiply(m); if (c.scale && c.scale !== 'none') { const [x, y = x] = c.scale.split(' ').map(Number); m = new DOMMatrix([x, 0, 0, y, 0, 0]).multiply(m); } if (c.rotate && c.rotate !== 'none') m = new DOMMatrix().rotate(parseFloat(c.rotate)).multiply(m); } return m; };
     const hide = (text) => { if (S.hidden !== text && hideRef.current) { S.hidden = text; hideRef.current.textContent = text; } };
     // 技のあいだは、待機の動き(くり返し続ける CSS の動き)を止める。暗くした後ろで動かし続けると、それだけで CPU の半分を使う。
     //   止めるのは「ずっとくり返す物」だけ(数字の札や出てくる動きは止めない)。CSS の側で止めるので、終われば続きから動く
@@ -280,8 +282,9 @@ const BattleFxBoostStage = ({ tactics = true, anim, foe = null, foeId: foeKey = 
       else if (S.act) { // 動きの型: 地面の跡 → 敵の白い光 → 残像 → 技の形
         const G = act.geo, o = act.at(ta), kit = S.kit; kit.fit = act.fit; within({ k: G.k, w: G.w, mirror: G.mirror }, () => { act.fx.back(o); });
         const lit = o.q < 0 ? [] : act.fx.lit(o).filter((l) => l[1] > 0.05), im = lit.length && !act.boss ? enemyImg() : null, es = im && r.actor('enemy', im, 384);
-        // 写しは、いま出ている絵のまん中に重ねる。待機の動きの途中で止まっていても、押されている途中でも、二重に見えない(測るのは写しを出す数コマだけ)
-        if (es) { const p = act.foe(ta), d = G.mirror ? -1 : 1, f = Math.min(G.box.w / es.w, G.box.h / es.h), w = es.w * f, h = es.h * f, at = local(im) || G.box; r.save(); r.translate(at.x, at.y); r.rotate((p.r || 0) * d); r.scale(p.sx == null ? 1 : p.sx, p.sy == null ? 1 : p.sy); r.add = 1; lit.forEach(([col, a, up]) => { r.alpha = Math.min(1, a); r.tint = battleFxBoostTint(col); r.draw(es, -w / 2, -h / 2, w, h, 0, 0, es.w, es.h, up ? 0.05 : 1); }); r.add = 0; r.tint = 0; r.restore(); }
+        // 写しは、いま出ている絵に重ねる。場所も傾きも伸び縮みも画面の絵から読むので、待機の動きの途中で止まっていても、押されている途中でも二重に見えない(読むのは写しを出す数コマだけ)
+        const spot = es && im.offsetWidth ? local(im) : null;
+        if (spot) { const m = warpOf(im), f = Math.min(im.offsetWidth / es.w, im.offsetHeight / es.h), w = es.w * f, h = es.h * f; r.save(); r.translate(spot.x, spot.y); r.matrix(m.a, m.b, m.c, m.d); r.add = 1; lit.forEach(([col, a, up]) => { r.alpha = Math.min(1, a); r.tint = battleFxBoostTint(col); r.draw(es, -w / 2, -h / 2, w, h, 0, 0, es.w, es.h, up ? 0.05 : 1); }); r.add = 0; r.tint = 0; r.restore(); }
         within({ k: G.k, w: G.w, mirror: G.mirror }, () => { act.fx.ally(o, kit); act.fx.front(o); }); kit.c.globalAlpha = 1;
       }
       r.flush(bloom > 0.11 ? bloom : 0); hide(css); // 弱いにじみは見分けが付かないので描かない

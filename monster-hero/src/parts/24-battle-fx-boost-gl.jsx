@@ -172,6 +172,7 @@ const battleFxBoostRenderer = (canvas, { onLost = null, soft = false } = {}) => 
     translate(x, y) { M[4] += M[0] * x + M[2] * y; M[5] += M[1] * x + M[3] * y; },
     rotate(r) { const C = Math.cos(r), S = Math.sin(r), a = M[0], b = M[1], c = M[2], d = M[3]; M[0] = a * C + c * S; M[1] = b * C + d * S; M[2] = c * C - a * S; M[3] = d * C - b * S; },
     scale(x, y) { M[0] *= x; M[1] *= x; M[2] *= y; M[3] *= y; },
+    matrix(p, q, u, v) { const a = M[0], b = M[1], c = M[2], d = M[3]; M[0] = a * p + c * q; M[1] = b * p + d * q; M[2] = a * u + c * v; M[3] = b * u + d * v; }, // CSS の matrix(p,q,u,v) と同じ変形
     // 絵を1枚置く。sp = sprite() か actor() の返し。sx〜sh を渡すと絵の一部だけ。fade = 上のふちの濃さの割合(下から当たる光)
     draw(sp, x, y, w, h, sx = 0, sy = 0, sw = sp ? sp.w : 0, sh = sp ? sp.h : 0, fade = 1) {
       const al = Math.min(1, api.alpha) * api.gain;
