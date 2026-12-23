@@ -50,6 +50,8 @@ const MSX_CREW_CSS = `
 .msx .msx-act .crew .cm img{max-height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 0 #0007);animation:msxCrewHop .5s ease-in-out infinite alternate;animation-delay:calc(var(--i) * .11s)}
 .msx .msx-act .crew .cm.tag{height:21%}
 .msx .msx-act .crew .cm.tag img{filter:drop-shadow(0 0 6px #fde047) drop-shadow(0 0 14px #f59e0b) drop-shadow(0 3px 0 #0007)}
+/* 仲間の光の玉が飛び出す直前(1.3秒・56-monsuc-trainfx.jsx)に「タッグ」の札を消す。玉と暗い幕が札の字に重なっていた(総点検 2026-12-22。木の画面だけ) */
+.msx.kit .msx-act:has(.tfx .orb) .crew .cm .tg{animation:msxCrewTgOut .14s ease-in 1.12s both}@keyframes msxCrewTgOut{to{opacity:0}}
 .msx .msx-act .crew .cm .tg{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:900;color:#7c2d12;background:linear-gradient(#fef08a,#f59e0b);border:1.5px solid #fff;border-radius:99px;padding:0 6px;box-shadow:0 2px 0 #0006}
 .msx .msx-act .crew .cm .ch{position:absolute;top:-6px;right:-8px;font-size:16px;animation:msxCrewCheer .6s ease-in-out infinite alternate}
 .msx .msx-act .crew .aid{position:absolute;right:-6%;bottom:17%;height:38%;width:38%;display:flex;align-items:flex-end;justify-content:flex-end;animation:msxCrewSide .4s cubic-bezier(.2,1.3,.4,1) .15s both}
@@ -94,9 +96,9 @@ function MsxActCrew({ run, o }) {
   return (
     <div className="crew" aria-hidden="true" data-msx-crew={ms.length} data-msx-crew-tag={tagMs.length} data-msx-crew-aid={aidImg ? 1 : 0} data-msx-tagscene={tagged ? 1 : 0}>
       {tagged ? <span className="tagglow"/> : null}
-      {tagged ? Array.from({ length: 8 }, (_, i) => <i key={`st${i}`} className="tagstar" style={{ '--i': i }}>✨</i>) : null}
+      {tagged ? Array.from({ length: 8 }, (_, i) => <i key={`st${i}`} className="tagstar" style={{ '--i': i }} data-ki={msxKiOf('✨')}>{msxKit() ? null : '✨'}</i>) : null}
       {tagMs.map((i, n) => { const img = monImg(team[i]); return img ? (
-        <div key={`t${i}`} className="cm tag duo" style={{ ...(aidImg ? MSX_CREW_SPOT_TAG_AID : MSX_CREW_SPOT_TAG)[n], '--i': n }}>{img}<b className="tg">🤝 タッグ</b></div>) : null; })}
+        <div key={`t${i}`} className="cm tag duo" style={{ ...(aidImg ? MSX_CREW_SPOT_TAG_AID : MSX_CREW_SPOT_TAG)[n], '--i': n }}>{img}<b className="tg" data-ki={msxKiOf('🤝')}>{msxKiSplit('🤝 タッグ').t}</b></div>) : null; })}
       {restMs.map((i, n) => { const img = monImg(team[i]); return img ? (
         <div key={i} className="cm" style={{ ...SPOT[Math.min(SPOT.length - 1, n + (aidImg ? tagMs.length : 0))], '--i': n }}>{img}<i className="ch">📣</i></div>) : null; })}
       {aidImg ? <div className={`aid${tags.includes('aid') ? ' tag' : ''}`}><img src={aidImg} alt=""/><b className="say">{tags.includes('aid') ? '🤝 いっしょに!' : 'がんばれ〜!'}</b></div> : null}
