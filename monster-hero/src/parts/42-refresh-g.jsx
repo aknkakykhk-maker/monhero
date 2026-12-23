@@ -425,6 +425,9 @@ ${RG} [data-card-foe-deck-picker-list]{max-height:300px;overflow-y:auto;scrollba
 @media(orientation:portrait) and (max-height:700px){${RG} [data-card-foe-deck-picker-list]{max-height:206px}}
 ${rfLand('R [data-card-foe-deck-picker-list]{max-height:264px}')}
 ${rgTiny('R [data-card-foe-deck-picker-list]{max-height:164px}')}
+/* 大技の帯(85 の CardCutIn): 横画面では、相手と自分の場の間に収まる大きさに縮めて、技が当たる所を隠さない(右の手札の列にもかけない)。「ダウン！」の帯も、2つの場の間へ下げる */
+${rfLand('R [data-card-battle] [data-card-cutin]{--k:.44;top:57%;right:auto;width:calc((100% - min(42%,420px) - 8px)/var(--k));transform:translateY(-50%) scale(var(--k));transform-origin:0 50%}R [data-card-cutin] .mh-cutin-sub{font-size:26px}R [data-card-battle] [data-card-down-band]{padding-top:46px}')}
+${rgTiny('R [data-card-battle] [data-card-cutin]{--k:.36}R [data-card-cutin] .mh-cutin-sub{font-size:29px}')}
 /* ==== 対戦前の「VS」: 部屋の卓をはさんで、向こうに相手・手前に自分。名前の石は外の端、3体は真ん中の円盤石へ向けて寄せる ==== */
 /* overflow は clip。hidden だと、画面の外から入る3体を「見えない間は描かない→見えた所で描き直す」が1体ずつ起きる(hidden は clip の無い古い端末用) */
 .rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;overflow:clip;cursor:pointer;user-select:none;color:#fff;background:#143a2d}

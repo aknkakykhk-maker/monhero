@@ -652,24 +652,32 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     }
     check(`⑬ 結果の画面の助手の絵が、${whoIds.length}人とも同じ大きさで足元が枠の下にそろう`, whoIds.length >= 6 && artBad.length === 0, artBad.join(' / ') || whoIds.join('・'));
     check('⑬ 結果の画面に「クイック周回 ◯周ぶん」が出る(周回中だけ。していないときは何も出さない。2026-10-26 カゲあつくんの点検)', /クイック周回 16周ぶん/.test(demoTxt.in) && /16周ぶん進みました/.test(demoTxt.in) && demoTxt.out === '', JSON.stringify(demoTxt).slice(0, 200));
+    // パックを開ける画面は2つの形がある。今の見た目 … tearing → open(最後は同じ画面に「閉じる」)/ 新しい見た目(data-card-pack-look=stone・公開の印の内側) … cut → table → result(全部めくると、自分で結果へ進む)
+    const packStone = async () => (await page.locator('[data-card-pack-look="stone"]').count()) > 0;
+    const packTable = () => page.locator('[data-card-pack-open]:is([data-card-pack-phase="open"],[data-card-pack-phase="table"])').waitFor({ timeout: 10000 });
+    // 新しい見た目は音の控え(data-card-pack-se)を持たないので、鳴らした音のファイル名を画面の側で控える
+    await page.evaluate(() => { if (window.__packSe) return; window.__packSe = []; const f = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = function (src, ...a) { window.__packSe.push(String(src)); return f.call(this, src, ...a); }; });
     // ⑬ パックを開ける見本(デバッグ・保存しない。1パック目の最後は別絵キラ・2パック目の最後はキラ)
     //   2パック目からは、ふつうのカードが自動で一気にめくれる(早送り・2026-11-11)ので、めくる音は1枚ずつ16回ではなく10回以上
     //   キラ以上は真ん中に大きく出る(data-card-pack-spot)。鳴らした効果音(data-card-pack-se)に、破る音・めくる音・キラの音(crit＋levelUp)・別絵キラの音(crit＋fusion)がそろう
     await page.locator('[data-card-pack-open-demo]').dispatchEvent('click');
     await page.locator('[data-card-pack-tear]').waitFor({ timeout: 10000 });
     await page.locator('[data-card-pack-tear]').dispatchEvent('click');
-    await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+    await packTable();
     for (let i = 0; i < 8; i++) { await page.locator(`[data-card-pack-card="${i}"]`).dispatchEvent('click'); await page.waitForTimeout(120); }
     const spotAlt = await page.locator('[data-card-pack-spot="alt"]').waitFor({ timeout: 3000 }).then(() => true).catch(() => false);
     await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
     await page.locator('[data-card-pack-next]').dispatchEvent('click');
     await page.locator('[data-card-pack-tear]').dispatchEvent('click');
-    await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+    await packTable();
     await page.locator('[data-card-pack-flip-all]').dispatchEvent('click');
     const spotKira = await page.locator('[data-card-pack-spot="kira"]').waitFor({ timeout: 6000 }).then(() => true).catch(() => false);
+    const stoneDemo = await packStone();
+    if (stoneDemo) { await page.locator('[data-card-pack-open][data-card-pack-phase="result"]').waitFor({ timeout: 20000 }); const seen = await page.evaluate(() => window.__packSe.map((x) => (x.match(/se-pk-([\w-]+)\.mp3/) || [])[1]).filter(Boolean)); const n = (x) => seen.filter((y) => y === x).length;
+      check('⑬ パックを開ける見本(新しい見た目): 別絵キラ・キラが真ん中に大きく出て、切る音・めくる音・キラと別絵キラの音を鳴らし、結果へ進む', spotAlt && spotKira && n('open') === 2 && n('deal') === 2 && n('flip') >= 10 && n('kira-open') >= 1 && n('alt-open') === 1 && n('result') === 1, JSON.stringify({ spotAlt, spotKira, seen: [...new Set(seen)].map((x) => `${x}:${n(x)}`).join(' ') })); }
     const packSe = ((await page.locator('[data-card-pack-open]').getAttribute('data-card-pack-se')) || '').split(',');
     const seCount = (n) => packSe.filter((x) => x === n).length;
-    check('⑬ パックを開ける見本: 別絵キラ・キラが真ん中に大きく出て、破る音・めくる音・キラの音・別絵キラの音を鳴らす',
+    if (!stoneDemo) check('⑬ パックを開ける見本: 別絵キラ・キラが真ん中に大きく出て、破る音・めくる音・キラの音・別絵キラの音を鳴らす',
       spotAlt && spotKira && seCount('special') === 2 && seCount('card') >= 10 && seCount('crit') >= 4 && seCount('fusion') === 1 && seCount('levelUp') === 1,
       JSON.stringify({ spotAlt, spotKira, se: ['special', 'card', 'crit', 'fusion', 'levelUp'].map((n) => `${n}:${seCount(n)}`).join(' ') }));
     await page.locator('[data-card-pack-spot]').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
@@ -855,31 +863,34 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await page.locator('[data-card-pack-open]').waitFor({ timeout: 10000 });
     if (SHOT) await shot(page, '26-pack-closed');
     let packsOpened = 0;
-    let tearPhase = '';
+    let tearPhase = '', stoneFlipped = 0; const stoneShop = await packStone();
     for (let k = 0; k < 5; k++) {
       // パックは揺れ続けている・カードは配られる動きがあるので、押すのは dispatchEvent(演出の途中でも押せる)
       await page.locator('[data-card-pack-tear]').dispatchEvent('click');
       if (k === 0) tearPhase = await page.locator('[data-card-pack-open]').getAttribute('data-card-pack-phase');
-      await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+      await packTable();
       await page.locator('[data-card-pack-card="0"]').dispatchEvent('click');
       await page.waitForTimeout(600);
       if (k === 0 && SHOT) await shot(page, '27-pack-one');
       // 2パック目からは、ふつうのカードが自動でめくれて全部開いていることがある(早送り・2026-11-11)ので、「全部めくる」が無くてもよい
       await page.locator('[data-card-pack-flip-all]').dispatchEvent('click', { timeout: 2000 }).catch(() => {});
       // 全部めくるは1枚ずつ順にめくる(キラ以上は光る分だけ長い)
-      await page.waitForFunction(() => document.querySelectorAll('[data-card-pack-card][data-card-pack-flipped="0"]').length === 0, null, { timeout: 10000 });
+      await page.waitForFunction(() => document.querySelectorAll('[data-card-pack-card][data-card-pack-flipped="0"]').length === 0, null, { timeout: stoneShop ? 25000 : 10000 });
+      if (stoneShop) stoneFlipped = Math.max(stoneFlipped, await page.locator('[data-card-pack-card][data-card-pack-flipped="1"]').count());
       await page.waitForTimeout(900);
       if (k === 0 && SHOT) await shot(page, '28-pack-all');
       packsOpened += 1;
       if (await page.locator('[data-card-pack-next]').count()) await page.locator('[data-card-pack-next]').dispatchEvent('click');
     }
-    const flippedAll = await page.locator('[data-card-pack-card][data-card-pack-flipped="1"]').count();
+    // 新しい見た目は、最後のパックを全部めくると、開けた物の一覧(結果)へ自分で進む
+    const packResult = stoneShop ? await page.locator('[data-card-pack-result-view]').waitFor({ timeout: 10000 }).then(() => true).catch(() => false) : true;
+    const flippedAll = stoneShop ? stoneFlipped : await page.locator('[data-card-pack-card][data-card-pack-flipped="1"]').count();
     await page.locator('[data-card-pack-done]').dispatchEvent('click');
     await page.locator('[data-card-shop]').waitFor({ timeout: 10000 });
     const afterPack = await page.evaluate(() => ({ point: JSON.parse(localStorage.getItem('mh_rhythm_event_points_v1') || '0'), pity: JSON.parse(localStorage.getItem('mh_card_pack_pity_v1') || 'null'), col: Object.values(JSON.parse(localStorage.getItem('mh_card_collection_v1') || '{}')).reduce((a, n) => a + n, 0) }));
     const split = await page.evaluate(() => ({ flag: JSON.parse(localStorage.getItem('mh_card_pack_pity_split_v1') || 'null'), pity: JSON.parse(localStorage.getItem('mh_card_pack_pity_v1') || 'null') }));
     check('⑯ 以前の天井の数(w1・w3)は消えずに残り、新しい弾へ1回だけ写る(w1→第2・3弾は 4、w3→第6弾は 2)・写した印が付く', split.flag === true && split.pity && split.pity.w1 === 4 && split.pity.w3 === 2 && split.pity.p2 === 4 && split.pity.p3 === 4 && split.pity.p6 === 2, JSON.stringify(split));
-    check('⑯ 第1弾パックを5つ(1,350)買って開けると、カードが増え、カードポイントが減り、天井の数が残る(新しい弾 p1 で数える)', packsOpened === 5 && flippedAll === 8 && tearPhase === 'tearing' && afterPack.point <= 5000 - 1350 + 40 * 5 * 5 && afterPack.point >= 3650 && afterPack.col > colBefore && afterPack.pity && typeof afterPack.pity.p1 === 'number' && /技などの枠/.test(rateText), JSON.stringify({ packsOpened, flippedAll, tearPhase, afterPack, colBefore }));
+    check('⑯ 第1弾パックを5つ(1,350)買って開けると、カードが増え、カードポイントが減り、天井の数が残る(新しい弾 p1 で数える)', packsOpened === 5 && flippedAll === 8 && packResult && tearPhase === (stoneShop ? 'cut' : 'tearing') && afterPack.point <= 5000 - 1350 + 40 * 5 * 5 && afterPack.point >= 3650 && afterPack.col > colBefore && afterPack.pity && typeof afterPack.pity.p1 === 'number' && /技などの枠/.test(rateText), JSON.stringify({ packsOpened, flippedAll, tearPhase, afterPack, colBefore }));
     await page.getByRole('tab', { name: 'スターター' }).click();
     await page.waitForTimeout(300);
     if (SHOT) await shot(page, '29-shop-starters');
@@ -903,14 +914,15 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     if (kitOpened) {
       for (let k = 0; k < 8; k++) {
         if (await page.locator('[data-card-pack-tear]').count()) await page.locator('[data-card-pack-tear]').dispatchEvent('click');
-        await page.locator('[data-card-pack-open][data-card-pack-phase="open"]').waitFor({ timeout: 10000 });
+        await packTable();
         await page.locator('[data-card-pack-flip-all]').dispatchEvent('click').catch(() => {});
         await page.waitForFunction(() => !document.querySelectorAll('[data-card-pack-card][data-card-pack-flipped="0"]').length, null, { timeout: 20000 });
         if (await page.locator('[data-card-pack-next]').count()) { await page.locator('[data-card-pack-next]').dispatchEvent('click'); continue; }
         break;
       }
-      await page.locator('[data-card-pack-list-open]').dispatchEvent('click');
-      kitList = await page.evaluate(() => [...document.querySelectorAll('[data-card-pack-starter-list] [data-card-shop-item]')].reduce((a, b) => a + (Number((b.innerText.match(/×(\d+)/) || [])[1]) || 1), 0));
+      const kitStone = await packStone();
+      if (kitStone) await page.locator('[data-card-pack-result-view]').waitFor({ timeout: 20000 }); else await page.locator('[data-card-pack-list-open]').dispatchEvent('click');
+      kitList = await page.evaluate(() => [...document.querySelectorAll('[data-card-pack-starter-list] [data-card-shop-item],[data-card-pack-result-view] [data-card-pack-result]')].reduce((a, b) => a + (Number((b.innerText.match(/×(\d+)/) || [])[1]) || 1), 0));
       await page.locator('[data-card-pack-done]').dispatchEvent('click');
       await page.locator('[data-card-shop]').waitFor({ timeout: 10000 });
       await page.getByRole('tab', { name: 'スターター' }).click();

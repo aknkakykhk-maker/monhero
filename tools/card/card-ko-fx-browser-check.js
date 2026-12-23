@@ -1,17 +1,18 @@
 // MFバトルカードの対戦で「大技で倒れる」場面の重なりを確かめる(新しい見た目。2026-12-22 総点検「カードの演出」)。
 //
 //   node tools/card/card-ko-fx-browser-check.js                        縦・小さい縦・横で確かめる
-//   node tools/card/card-ko-fx-browser-check.js --shoot <フォルダ>     0.1秒ごとのコマを1枚に並べた写真も書き出す(<大きさ>.png)。--sizes tate,s320,yoko
+//   node tools/card/card-ko-fx-browser-check.js --shoot <フォルダ>     0.1秒ごとのコマを1枚に並べた写真も書き出す(<大きさ>.png)。--sizes tate,s320,yoko,s568
 //
 // 見るもの(盤だけを画面いっぱいに出し、技 → 守らない の2手を流す。保存・通信には触れない)
 //   ① 技が当たるまで、受けた子は倒れた姿・0 にならない(当たる前に灰色の0になっていた)
 //   ② 技の帯(大技のカットイン)が出ている間、後ろに説明の箱・台詞の字が見えていない
 //   ③ 「◯◯ ダウン！」は、技の帯が消えてから出る。出ている間、字の上に「6 → 0」の札や説明の字が重ならない
 //   ④ 倒れた後は、0・KO の姿になる
+//   ⑤ 技の帯が、技の当たる所(受けた子の絵の真ん中)を隠さない
 const http = require('http'); const path = require('path'); const fs = require('fs'); const os = require('os'); const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..'); const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i < 0 ? d : argv[i + 1]; };
-const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390] }; const SHOOT = opt('--shoot', '');
+const SIZES = { tate: [390, 844], s320: [320, 568], yoko: [844, 390], s568: [568, 320] }; const SHOOT = opt('--shoot', '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 let failed = 0; const check = (n, ok, why = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${ok || !why ? '' : ` … ${why}`}`); if (!ok) failed += 1; };
 (async () => {
@@ -19,7 +20,7 @@ let failed = 0; const check = (n, ok, why = '') => { console.log(`${ok ? 'OK' : 
   const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise((r) => server.listen(0, r)); const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
-    await Promise.all(opt('--sizes', 'tate,s320,yoko').split(',').map(async (size) => {
+    await Promise.all(opt('--sizes', 'tate,s320,yoko,s568').split(',').map(async (size) => {
       const [width, height] = SIZES[size]; const page = await (await browser.newContext({ viewport: { width, height } })).newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
       await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await page.addInitScript(() => localStorage.setItem('mh_home_refresh_preview_proto', '1'));
@@ -45,7 +46,7 @@ let failed = 0; const check = (n, ok, why = '') => { console.log(`${ok ? 'OK' : 
         const T0 = Date.now(), t0 = performance.now(); W.handler.onState(W.next, false);
         while (performance.now() - t0 < 2900) { await new Promise((q) => requestAnimationFrame(q)); const art = host.querySelector(`[data-card-art="${W.id}"]`), slot = art && art.closest('[data-card-mon]') || (art && art.parentElement); const cut = host.querySelector('[data-card-cutin]'), band = host.querySelector('[data-card-down-band] button'); const words = [...host.querySelectorAll('[data-card-log],[data-card-bubble],[data-card-turn-summary-chip]')].filter(seen);
           const bandText = band ? [...band.querySelectorAll('span')] : [];
-          rows.push({ t: Math.round(performance.now() - t0), ko: !!(art && art.querySelector('[data-card-pose="ko"]')), num: !!host.querySelector('[data-card-dmg-num]'), cut: !!cut, band: !!band, behind: cut ? words.filter((e) => cross(e, cut)).map((e) => [...e.attributes].find((a) => a.name.startsWith('data-card')).name) : [], over: bandText.length ? [...words, ...[...host.querySelectorAll('[data-card-hit-result],[data-card-dmg-num],[data-card-status]')].filter(seen)].filter((e) => bandText.some((b) => cross(b, e))).map((e) => e.textContent.slice(0, 20)) : [] }); }
+          rows.push({ t: Math.round(performance.now() - t0), ko: !!(art && art.querySelector('[data-card-pose="ko"]')), num: !!host.querySelector('[data-card-dmg-num]'), cut: !!cut, hide: !!(cut && art && (() => { const c = cut.getBoundingClientRect(), a = art.getBoundingClientRect(), x = a.left + a.width / 2, y = a.top + a.height / 2; return x > c.left && x < c.right && y > c.top && y < c.bottom; })()), band: !!band, behind: cut ? words.filter((e) => cross(e, cut)).map((e) => [...e.attributes].find((a) => a.name.startsWith('data-card')).name) : [], over: bandText.length ? [...words, ...[...host.querySelectorAll('[data-card-hit-result],[data-card-dmg-num],[data-card-status]')].filter(seen)].filter((e) => bandText.some((b) => cross(b, e))).map((e) => e.textContent.slice(0, 20)) : [] }); }
         return { rows, T0: T0 / 1000 };
       });
       if (SHOOT) {
@@ -58,6 +59,7 @@ let failed = 0; const check = (n, ok, why = '') => { console.log(`${ok ? 'OK' : 
       check(`${size} ① 当たる前に、倒れた姿にならない`, num > 100 && ko >= num - 40, `倒れた姿 ${ko}ms / 当たる ${num}ms`);
       const behind = row.filter((x) => x.behind.length); check(`${size} ② 技の帯の後ろに、説明や台詞の字が見えていない`, cutEnd > 0 && !behind.length, cutEnd ? `${behind.length}コマ ${[...new Set(behind.flatMap((x) => x.behind))].join('・')}` : '技の帯が出ない');
       const over = row.filter((x) => x.over.length); check(`${size} ③ ダウンの帯は技の帯の後に出て、字に何も重ならない`, Number.isFinite(band) && band >= cutEnd && !over.length, `帯 ${band}ms / 技の帯の終わり ${cutEnd}ms / 重なり ${over.length}コマ ${[...new Set(over.flatMap((x) => x.over))].join('・')}`);
+      check(`${size} ⑤ 技の帯が、技の当たる所を隠さない`, !row.some((x) => x.hide), `${row.filter((x) => x.hide).length}コマ`);
       check(`${size} ④ 最後は倒れた姿・実行時のエラーなし`, row[row.length - 1].ko && !errors.length, errors.slice(0, 2).join(' / ')); await page.context().close();
     }));
   } catch (e) { check('検査が最後まで回る', false, String((e && e.stack) || e).slice(0, 500)); } finally { await browser.close(); server.close(); }
