@@ -270,6 +270,7 @@ const server = http.createServer((req, res) => {
       const spreadMin = (await tab.evaluate((i) => window.__hasFloor(i), id)) ? FLOOR_SPREAD_MIN : GLOSS_SPREAD_MIN;
       if (spreadMin !== GLOSS_SPREAD_MIN) for (const [color, min] of Object.entries(SHADE_RATIO_MIN)) {
         const rows = await tab.evaluate(([i, c]) => window.__shadeRatio(i, c), [id, color]);
+        if (!rows.length) problems.push(`${id}: ${color} の影の残りを、1部位も測れませんでした`);
         console.log(`${id.padEnd(8)} ${color} の影の残り(影なしの何倍か) ${rows.map((x) => `染色${x.part} ${x.ratio}`).join(' / ')}`);
         rows.filter((x) => !(x.ratio >= min)).forEach((x) => problems.push(`${id}: 染色${x.part}を ${color} で染めた時の影が、影なしの ${x.ratio} 倍しかありません(下限 ${min})。のっぺりした塗りになっています`));
       }
