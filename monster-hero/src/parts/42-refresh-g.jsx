@@ -170,6 +170,8 @@ ${RG} [data-card-level]:disabled{opacity:1;color:#8494a6;background:#1b2735!impo
 ${RG} :is([data-card-foe-intro],[data-card-result-talk])>:first-child{-webkit-mask:linear-gradient(90deg,#000 80%,#0000);mask:linear-gradient(90deg,#000 80%,#0000)}
 @media(orientation:portrait) and (max-height:700px){${RG} [data-card-top="foe"]>.mh-scroll{gap:6px}${RG} [data-card-foe-intro]{--mh-foe-art-h:86px}${RG} [data-card-foe-intro]>div:last-child{padding:4px 0}${RG} [data-card-foe-intro]>div:last-child>div:first-child{display:none}${RG} [data-card-foe]>img{width:38px;height:38px}${RG} [data-card-foe-mydeck]{margin-bottom:0}${RG} [data-card-foe-mydeck]>div:first-child{font-size:11px}${RG} [data-card-top="foe"]>.mh-scroll>div:has(+[data-card-level-hint]){display:none}}
 @media(max-width:359px){${RG} [data-card-level]{padding:0;font-size:10px}}
+/* 568×320: 8人を1段に並べると、1番長い名前の字が 7px を切るので、札の間を詰めて幅を足す */
+${rgTiny('R [data-card-foe-grid]{column-gap:2px}')}
 ${rfLand(`R [data-card-foe-intro]{--mh-foe-art-h:clamp(84px,26vh,120px)}R [data-card-foe-grid]{grid-template-columns:repeat(8,minmax(0,1fr))!important}R [data-card-top="foe"]>.mh-scroll{gap:7px}`)}
 /* ==== 使うデッキを選ぶ: 石の棚に立てる ==== */
 ${RG} [data-card-deck-pick].mh-screen-shell .rg-shelf{padding-top:12px}
@@ -289,6 +291,8 @@ ${RF_H} .rbu.mh-prfx[data-player-rank-up-fx="card"] .rbu-gain small{color:#e6f0f
 
 /* ==== 図鑑・ルール・記録・オプション・ランキング・マルチの部屋・デッキ登録 ==== */
 /* 選ぶボタン(図鑑・ランキング・オプション): 沈んだ暗い石 / 選んでいる = 明るい石 + 金の縁。44px */
+/* 図鑑の札の列は横に流すだけ。札が44pxになって高さが出たので、縦には流れないと決めておく(見え方は同じ) */
+${RG} [data-card-dex-tabs]{overflow-y:hidden}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl){min-height:44px;border:2px solid transparent!important;border-radius:9px;color:#b9c9da!important;background:linear-gradient(#0006,#0000 45%),#141f30!important;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3a516b}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl):is([aria-pressed="true"],.bg-amber-300,.border-amber-300,[class*="bg-amber-500/"]){color:#ffe9a0!important;background:${rfStone('#4f7699', 90, 30)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #5a3d12;text-shadow:0 1px 2px #000}
 ${RG} :is([data-card-dex-tab],[data-card-dex-show],[data-card-ranking-tab],[data-card-ranking-period],[data-card-ranking-level],[data-card-setting-option],[data-card-options] button.rounded-xl) span{color:inherit!important}
@@ -428,6 +432,13 @@ ${rgTiny('R [data-card-foe-deck-picker-list]{max-height:164px}')}
 /* 大技の帯(85 の CardCutIn): 横画面では、相手と自分の場の間に収まる大きさに縮めて、技が当たる所を隠さない(右の手札の列にもかけない)。「ダウン！」の帯も、2つの場の間へ下げる。縮め方は zoom(transform の scale だと、横が重くなった・2026-12-23 実測) */
 ${rfLand('R [data-card-battle] [data-card-cutin]{zoom:.44;top:57%;right:calc(42% + 8px)}R [data-card-cutin] .mh-cutin-sub{font-size:26px}R [data-card-battle] [data-card-down-band]{padding-top:46px}')}
 ${rgTiny('R [data-card-battle] [data-card-cutin]{zoom:.36}R [data-card-cutin] .mh-cutin-sub{font-size:29px}')}
+/* 大技の帯の動き: 見え方は 70 の mhCutinLines・mhCutinCard と同じまま、背景の位置と left を動かすのをやめて、絵の移動だけにする(前の形は、1秒の間ずっと毎コマ画面全体を並べ直していた・2026-12-23 実測)。
+   線は右へ 420px 長くしておいて左へ流す(はみ出した分は帯の外で切れる)。cqw の無い古い端末は、70 の動きのまま */
+@supports (width:1cqw){${RF_H} [data-card-cutin]{container-type:inline-size}
+${RF_H} [data-card-cutin] .mh-cutin-lines{right:-430px;background-size:calc(100% - 420px) 100%;transform-origin:calc(50% - 210px) 50%;animation-name:rgCutinLines}
+${RF_H} [data-card-cutin] .mh-cutin-card{left:0;animation-name:rgCutinCard}}
+@keyframes rgCutinLines{0%{transform:skewY(-7deg) translateX(0);opacity:0}15%{opacity:1}100%{transform:skewY(-7deg) translateX(-420px);opacity:0}}
+@keyframes rgCutinCard{0%{translate:105cqw;transform:rotate(10deg) scale(1.2)}22%{translate:14px;transform:rotate(-5deg) scale(1)}85%{translate:6px;opacity:1}100%{translate:-200px;opacity:0}}
 /* ==== 対戦前の「VS」: 部屋の卓をはさんで、向こうに相手・手前に自分。名前の石は外の端、3体は真ん中の円盤石へ向けて寄せる ==== */
 /* overflow は clip。hidden だと、画面の外から入る3体を「見えない間は描かない→見えた所で描き直す」が1体ずつ起きる(hidden は clip の無い古い端末用) */
 .rg-vs{position:relative;isolation:isolate;display:flex;min-height:0;flex:1;flex-direction:column;overflow:hidden;overflow:clip;cursor:pointer;user-select:none;color:#fff;background:#143a2d}

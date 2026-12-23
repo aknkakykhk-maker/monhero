@@ -13,6 +13,7 @@
 // 「保存はできているのに画面ではNEWになる」も拾える。
 //
 //   node tools/changelog/seen-across-tabs-check.js
+const { reachNews } = require('../boot/pass-boot');
 const fs=require('fs'),path=require('path'),http=require('http');
 const ROOT=path.resolve(__dirname,'../..');const PORT=9011;
 const MIME={'.js':'text/javascript','.html':'text/html','.json':'application/json','.png':'image/png','.PNG':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg'};
@@ -26,8 +27,7 @@ const srv=http.createServer((req,res)=>{
 });
 let failed=0;const ok=(n,c,d='')=>{console.log(`${c?'OK':'NG'}: ${n}${d?` — ${d}`:''}`);if(!c)failed++;};
 const openChangelog=async(page)=>{
-  await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
-  await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
+  await reachNews(page, { timeout: 40000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
   await page.waitForTimeout(1200);
   await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));b&&b.click();});
   await page.waitForTimeout(800);
@@ -36,7 +36,14 @@ const tab=async(page,name)=>{
   await page.evaluate((n)=>{const b=[...document.querySelectorAll('.mh-changelog-tabs button')].find(x=>x.innerText.includes(n));b&&b.click();},name);
   await page.waitForTimeout(500);
 };
-const newCount=(page)=>page.evaluate(()=>[...document.querySelectorAll('[data-changelog-list] article')].filter(a=>a.classList.contains('unread')).length);
+// 新しいお知らせの画面(公開の印 homeRefresh)は article を使わない。未読は「新しいお知らせ」に集まり、入りきらない分は「NEW」の印が付くので、両方を数える
+const newCount=async(page)=>{
+  const board=await page.evaluate(()=>!!document.querySelector('[data-changelog-list] [data-news-board]'));
+  if(!board)return page.evaluate(()=>[...document.querySelectorAll('[data-changelog-list] article')].filter(a=>a.classList.contains('unread')).length);
+  await page.evaluate(()=>document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach(b=>b.click()));
+  await page.waitForTimeout(400);
+  return page.evaluate(()=>{const f=document.querySelector('[data-changelog-list] [data-news-fresh]');return (f?Number(f.dataset.newsFresh):0)+document.querySelectorAll('[data-changelog-list] .mhn-new').length;});
+};
 (async()=>{
   let pw;
   try{pw=require('playwright');}

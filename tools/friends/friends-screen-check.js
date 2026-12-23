@@ -13,6 +13,8 @@
 //  ④ フレンドのプロフィールを開ける。解除は確認を挟み、行は消えず removed になる
 //  ⑤ 表が無い環境(SQL未適用)では「準備中」と出て、画面は落ちない
 //  ⑥ 実行時エラーが出ない
+const { eventStorySeed } = require('../boot/quiet-boot-seed'); // 新しいお話が画面にかぶさらないように、読み終えた形で始める
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path'), http = require('http');
 const { createFakeFriendsServer } = require('./fake-friends-server');
 const ROOT = path.resolve(__dirname, '../..');
@@ -100,10 +102,11 @@ const serve = (flagOn) => new Promise(resolve => {
       // FRIENDS_SHOT_DIR を渡すと、主な画面の写真をそこへ書き出す(見た目の確認用。渡さなければ何もしない)
       const shot = async (name) => { if (process.env.FRIENDS_SHOT_DIR) await page.screenshot({ path: path.join(process.env.FRIENDS_SHOT_DIR, `${name}.png`) }); };
       const bodyText = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+      await page.addInitScript(eventStorySeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
       for (let i = 0; i < 14; i++) {
         if (!(await clickText('^(受け取る|閉じる|OK|確認|あとで|次へ|はじめる|決定|スキップ)$'))) break;
@@ -114,7 +117,11 @@ const serve = (flagOn) => new Promise(resolve => {
       await page.waitForTimeout(400);
       result.hasEntry = await page.evaluate(() => !!document.querySelector('[data-profile-friends]'));
       result.favoriteRow = await page.evaluate(() => (document.querySelector('[data-profile-favorite-masu]') || {}).innerText || '');
-      result.friendsFirst = await page.evaluate(() => { const f = document.querySelector('[data-profile-friends]'); if (!f) return false; const r = f.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; }); // 扉は開いてすぐ画面の中に見える
+      // 前の見た目: 開いてすぐ画面の中に見える。新しい見た目(homeRefresh): 入口は「記録」「助手」の札の下。記録のページへ入らずに、プロフィールの1枚目を送れば見えて、下の共通タブに隠れず押せる
+      result.friendsFirst = await page.evaluate(() => { const f = document.querySelector('[data-profile-friends]'); if (!f) return false;
+        const fresh = typeof homeRefreshOn === 'function' && homeRefreshOn(); if (fresh) f.scrollIntoView({ block: 'center' });
+        const r = f.getBoundingClientRect(); const inView = r.top >= 0 && r.bottom <= window.innerHeight; if (!fresh) return inView;
+        const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); const ok = inView && !!t && (f.contains(t) || t.contains(f)) && !!f.closest('[data-profile-top]') ; f.scrollIntoView({ block: 'nearest' }); return ok; });
       if (!result.hasEntry) { result.errors = errors; return { result, fake }; }
       // 相手(other-friend)のひとこと・記録のまとめを仕込む(曲・モードのidは、実際のゲームのものを使う)
       const ids = await page.evaluate(() => ({ song: RHYTHM_SONGS[0].songId, songName: rhythmSongFullName(RHYTHM_SONGS[0]), modes: BATTLE_MODES.map(m => ({ id: m.id, label: m.label })) }));
@@ -355,7 +362,7 @@ const serve = (flagOn) => new Promise(resolve => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
       for (let i = 0; i < 14; i++) {
         if (!(await clickText('^(受け取る|閉じる|OK|確認|あとで|次へ|はじめる|決定|スキップ)$'))) break;
@@ -445,7 +452,7 @@ const serve = (flagOn) => new Promise(resolve => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), { timeout: 40000 });
       // 割り込む別の案内だけを閉じる(フレンドの知らせの「あとで」は押さない)
       for (let round = 0; round < 40; round++) {
@@ -538,7 +545,7 @@ const serve = (flagOn) => new Promise(resolve => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html?friend=aaaa-2222`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       // 割り込む別の案内を閉じながら、申請の確認が出るのを待つ
       // 起動時のお知らせのまとめ(新しいお知らせが◯件)は「あとで読む」で閉じる(2026-10-09 から。新曲の告知が重なると出る)
       for (let round = 0; round < 60; round++) {

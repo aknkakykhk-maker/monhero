@@ -10,6 +10,7 @@
 //   ③ 送れる状態でランキングを開くと、順位を取りに行く前に、送れていない記録を先に送る
 //   ④ 送れていない記録が無いときは、帯を出さず、余計な送信もしない
 //   ⑤ 本体の配線（曲を終えた送信が失敗したら、アプリを開いたまま何度か送り直す）
+const { passTitle } = require('../boot/pass-boot');
 const path = require('path');
 const http = require('http');
 const fs = require('fs');
@@ -76,7 +77,7 @@ const seed = (pending) => {
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 40000 });
     for (let i = 0; i < 6; i++) { if (!(await clickText('受け取る|閉じる|OK|閉じる'))) break; await page.waitForTimeout(250); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

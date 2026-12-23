@@ -17,6 +17,7 @@
 //   ⑧ 実行時エラーが無い・C は保存を書き換えない
 //   ⑨ 「もう1戦」の2試合目で、ホストでない B が途中で投了すると、観戦の盤面に決着の帯(「ターン◯で ビーさんが投了しました」「エーさんの勝ち！」)が出る。
 //      帯を閉じると、下のボタンは「観戦の一覧へ戻る」(2026-10-27 社長「観戦だと投了したら終わったのがわからない」「どちらがいつ投了したか」)
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -112,7 +113,7 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       for (let i = 0; i < 6; i++) {
         const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK|スキップ/ }).first();

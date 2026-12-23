@@ -10,6 +10,7 @@
 //   ・入/切を押すと、試作のキーが書き換わり、「いま 入/切」が変わり、その試作の NEW が外れる
 //   ・一度開いたあとは、設定の画面に「🧪 デバッグ設定」が出て、押すとデバッグ設定が開く
 //   ・例外が出ない
+const { passTitle } = require('./boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -49,7 +50,7 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     const clickText = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button,summary')].find((x) => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForTimeout(2000);
     for (let i = 0, q = 0; i < 60 && q < 5; i++) { if (await clickText('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|次へ)$')) { q = 0; await page.waitForTimeout(300); } else { q++; await page.waitForTimeout(300); } }
     const openSettings = async () => { await page.evaluate(() => document.querySelector('button[aria-label="設定"]')?.click()); await page.waitForTimeout(900); };

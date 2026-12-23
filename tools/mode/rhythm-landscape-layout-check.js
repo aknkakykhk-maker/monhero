@@ -12,6 +12,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // ★ここは **Tailwind の landscape: に頼らない** ことが肝心。
 //   このサンドボックスは外部CDNのTailwindが届かないので、素のCSS(index.html)で
 //   出し分けているかどうかを、実際の見え方で確かめられる。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -72,12 +73,12 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2200);
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 
     await page.evaluate(() => {
-      const b = [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || ''));
+      const b = document.querySelector('[data-home-fac="rhythm"]') || [...document.querySelectorAll('button')].find(x => /モンヒロビート|モンビー/.test(x.innerText || '')); // 新しいホームは名前が絵の中にあるので、施設の名札で探す
       b?.click();
     });
     // モンヒロビートは入るとまずモードえらび(2026-10-03)。出ていたらソロライブを押して曲えらびへ
@@ -135,8 +136,10 @@ const seed = () => {
         scrollHeight: Math.round(el.scrollHeight),
       };
     });
-    check('横持ちの右側は中でスクロールする作りになっている',
-      !!detail && (detail.overflowY === 'auto' || detail.overflowY === 'scroll'), detail ? detail.overflowY : 'なし');
+    // 新しい見た目の右側は、送らずに全部を1画面へ収める作り(42-refresh-f.jsx)。送れない代わりに、中身が器からあふれていないことを見る
+    const fresh = await page.evaluate(() => typeof homeRefreshOn === 'function' && homeRefreshOn());
+    check(fresh ? '横持ちの右側は、送らなくても全部が器に収まっている' : '横持ちの右側は中でスクロールする作りになっている',
+      !!detail && (detail.overflowY === 'auto' || detail.overflowY === 'scroll' || (fresh && detail.scrollHeight <= detail.clientHeight + 1)), detail ? `${detail.overflowY}・${detail.clientHeight}px の器に ${detail.scrollHeight}px` : 'なし');
     check('右側が器の高さで止まっている（下が切れっぱなしにならない）',
       !!detail && detail.minHeight === '0px', detail ? `min-height:${detail.minHeight}` : 'なし');
     // 中身が器より高いときは、実際にスクロールできる状態になっているはず

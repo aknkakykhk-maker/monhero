@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 社長が本番の iPhone で「ノーツの色」の4つ並びが「標準|パステ|ネオン|見分け」と切れているのを見つけた。
 // 4つ並びで長い名前は 2×2 に並べる決まり(29-rhythm-screens.jsx の segments)にしたので、
 // オプションの全部のタブ・全部の組を開いて、字が箱からはみ出している選択肢が1つも無いことを確かめる。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 let failed = 0;
@@ -27,7 +28,7 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? 'OK' : 'NG'}: ${
     await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 90000 });
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), undefined, { timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), undefined, { timeout: 40000 });
     for (let i = 0; i < 8; i++) { if (!(await clickText('受け取る|閉じる|OK|スキップ'))) break; await page.waitForTimeout(300); }
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
@@ -37,7 +38,32 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? 'OK' : 'NG'}: ${
     await clickText('設定'); await page.waitForTimeout(1200);
     const tabs = ['演奏', '表示', '音', '軽さ'];
     const cut = []; let seen = 0; let twoByTwo = 0; let preview = 0; let shapeCols = 0; let shapeRedraw = false;
-    for (const tab of tabs) {
+    // 新しい設定の画面(印 homeRefresh)は「詳しい設定」→ 棚 → 行を1つずつ開く。見る事は前の画面と同じ
+    const fresh = await page.evaluate(() => !!document.querySelector('[data-rbto]'));
+    const colsOf = (id) => page.evaluate((x) => { const b = document.querySelector(`[data-rhythm-option-choice="${x}"]`); return b ? getComputedStyle(b.parentElement).gridTemplateColumns.split(' ').length : 0; }, id);
+    const swatch = () => page.evaluate(() => document.querySelector('[data-rhythm-note-look-preview] [data-rhythm-note-swatch]')?.toDataURL() || '');
+    const press = (sel) => page.evaluate((x) => { const b = document.querySelector(x); if (b) b.click(); return !!b; }, sel);
+    if (fresh) {
+      await press('[data-rbto-more]'); await page.waitForTimeout(300);
+      const shelves = await page.evaluate(() => [...document.querySelectorAll('[data-rbto-shelf]')].map((b) => b.dataset.rbtoShelf));
+      for (const shelf of shelves) {
+        await press(`[data-rbto-shelf="${shelf}"]`); await page.waitForTimeout(250);
+        const rows = await page.evaluate(() => [...document.querySelectorAll('[data-rbto-row]:not([data-kind="lamp"])')].map((li) => li.dataset.rbtoRow));
+        for (const row of rows) {
+          const part = await page.evaluate(async (id) => { const li = () => [...document.querySelectorAll('[data-rbto-row]')].find((x) => x.dataset.rbtoRow === id); li().querySelector('.rbto-name')?.click(); await new Promise((r) => setTimeout(r, 160));
+            return [...li().querySelectorAll('[data-rhythm-option-choice]')].filter((b) => b.offsetParent).map((b) => ({ id: b.getAttribute('data-rhythm-option-choice'), text: (b.innerText || '').trim(), cut: b.scrollWidth > b.clientWidth + 1 })); }, row);
+          seen += part.length; part.filter((x) => x.cut).forEach((x) => cut.push(`${shelf}:${x.id}(${x.text})`));
+          if (part.some((x) => x.id === 'notePalette:CLEAR')) twoByTwo = await colsOf('notePalette:CLEAR');
+          if (part.some((x) => x.id === 'noteShape:PAW')) {
+            shapeCols = await colsOf('noteShape:PAW'); preview = await page.evaluate(() => document.querySelectorAll('[data-rhythm-note-look-preview] [data-rhythm-note-swatch]').length);
+            const before = await swatch(); await press('[data-rhythm-option-choice="noteShape:PAW"]'); await page.waitForTimeout(400); const after = await swatch(); shapeRedraw = !!before && !!after && before !== after;
+            await press('[data-rhythm-option-choice="noteShape:STANDARD"]'); await page.waitForTimeout(300);
+          }
+        }
+        await press('.rbto-back'); await page.waitForTimeout(250);
+      }
+    }
+    for (const tab of fresh ? [] : tabs) {
       await clickText(`^${tab}`); await page.waitForTimeout(700);
       // 組(背景・道・ノーツ…)は1度に1つしか開かないので、1つずつ開いて数える(組の無いタブは1回だけ数える)
       const heads = await page.evaluate(() => document.querySelectorAll('[data-rhythm-fx-group-head]').length);

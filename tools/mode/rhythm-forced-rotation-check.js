@@ -22,6 +22,7 @@
 //   ③ **画面上のその場所を実際に押すと、狙ったサブレーンが光ること**(往復の一致)
 //   ④ 戻したら元どおりになること
 // を確かめる。③が本番で効くかどうかの本体で、ここが合っていれば遊べる。
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=8993;
 let failed=0;
@@ -79,7 +80,7 @@ const VIEW={width:390,height:844};
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
     await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
     await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-    await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+    await passTitle(page, {timeout:30000});
     await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
     // 配布物のモーダルなどが出ていたら閉じる(押した場所を奪われないように)
     // 「お詫びの配布」などのモーダルは、押す場所を奪うので先に全部閉じる。
@@ -183,11 +184,14 @@ const VIEW={width:390,height:844};
         ok(`  ${angle}度: 曲えらびのヘッダーの上に端末の上端の余白を二重に足さない`,headPad!==null&&headPad<=8,`padding-top=${headPad}px`);
       }
       {
-        // 回していないときは、これまでどおりヘッダーが端末の上端の余白を取る
+        // 回していないときは、端末の上端の余白を1回だけ取る。前の見た目はヘッダーが取り、新しい見た目(印 homeRefresh)は body が取る(42-refresh-f.jsx の refreshBeatSafeCss)
         await page.evaluate(()=>RHYTHM_VIEW_ROTATION.set(0));
         await page.waitForTimeout(300);
         const headPad=await page.evaluate(()=>{const h=document.querySelector('[data-rhythm-song-select-back]')?.closest('header');return h?parseFloat(getComputedStyle(h).paddingTop):null;});
-        ok('  回していないときは曲えらびのヘッダーが端末の上端の余白を取る',headPad!==null&&headPad>=INSET.top,`padding-top=${headPad}px`);
+        const fresh=await page.evaluate(()=>typeof homeRefreshOn==='function'&&homeRefreshOn());
+        const bodyTakes=await page.evaluate(()=>[...document.styleSheets].some(sheet=>{try{return [...sheet.cssRules].some(rule=>rule.selectorText==='body'&&/safe-area-inset-top/.test(rule.style.paddingTop));}catch(_){return false;}}));
+        if(fresh)ok('  回していないときは、端末の上端の余白を body だけが取る(曲えらびのヘッダーは足さない)',headPad!==null&&headPad<=8&&bodyTakes,`padding-top=${headPad}px・body ${bodyTakes?'が取る':'が取っていない'}`);
+        else ok('  回していないときは曲えらびのヘッダーが端末の上端の余白を取る',headPad!==null&&headPad>=INSET.top,`padding-top=${headPad}px`);
       }
       await page.evaluate(()=>{
         const root=document.documentElement.style;

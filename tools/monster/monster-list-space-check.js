@@ -15,6 +15,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   縦へ伸びてしまう(実際に測ったら画面の16倍あった)。
 //   そのかわり「一覧より前に出ている説明が、たたまれた状態で始まるか」は確実に分かる。
 //   実際の詰まり具合は、本番の画面で見て確かめてもらう。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -72,7 +73,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2200);
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 

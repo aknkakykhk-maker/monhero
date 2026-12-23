@@ -10,6 +10,7 @@
 //   出力: docs/progress/xmas-novel-sound-2026-12-05/video/<名前>.mp4(縦 390・30〜60 秒・冒頭 1.5 秒に場面名の字幕)
 //   ゲームのコード・保存データには触れない(撮る間だけ、このページの中で音の出口に録音の口を足す)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs'), os = require('os'), vm = require('vm');
 require('../repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const { execFileSync } = require('child_process');
@@ -93,7 +94,7 @@ const dwell = (r) => {
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
       await page.evaluate(async () => { try { await Audio_.setEnabled(true); await Audio_.resumeIfNeeded(); } catch (e) { /* 音が出せなくても撮る */ } try { Audio_.stopBGM(); } catch (e) { /* 同上 */ } });
       await page.evaluate(() => openXmasNovel({ force: true, playerName: 'テスト' }));

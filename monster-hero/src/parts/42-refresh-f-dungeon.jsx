@@ -70,6 +70,8 @@ const refreshDungeonCss = () => { const D = `${RFB_H}[data-mh-refresh] .mhdg`, F
   const land = (css) => `@media(orientation:landscape){${css.replace(/\bL /g, `${D} `).replace(/\bL\[/g, `${D}[`)}}${css.replace(/\bL /g, `${RFB_H}[data-mh-refresh] [data-mh-view-rotation="true"] .mhdg `).replace(/\bL\[/g, `${RFB_H}[data-mh-refresh] [data-mh-view-rotation="true"] .mhdg[`)}`;
   return `
 ${D}{background:${RFB_ST} 0 0/240px,#241b4c!important;color:#f6f0ff}${D}::before{content:"";position:absolute;inset:0;background:linear-gradient(#17103a99,#0a0720f2 70%);pointer-events:none}${D}>*{position:relative}
+/* 右上に浮かせる「縦画面」のボタンは、上の決まりから外す(落とし物・結果の画面で、左上へはみ出していた) */
+${D}>.mhdg-turnfloat{position:absolute}
 ${D} .mhdg-hd{z-index:3;padding:5px 10px 6px!important;background:${rfbStone('#352a63', 40, 10, '#ffffff14,#0000 40%,#0006')};border-bottom:3px solid #e0ad45;box-shadow:0 1px 0 #6b430f,0 4px 8px #0008}${D} .mhdg-body{padding-top:9px}
 ${D} .mhdg-h1{color:#ffe9b0!important;${RFB_CARVE}}
 /* 入口の題は、ほかのビートの画面と同じく上の帯に置く */
@@ -99,7 +101,7 @@ ${D}[data-rhythm-dungeon=map] .mhdg-boons{flex:none;min-height:36px;padding:3px 
 /* 階の地図(断面図)。残りの高さいっぱいに部屋を積む */
 ${D}[data-rhythm-dungeon=map] .mhdg-body>.mhdg-col:last-child{flex:1 1 0;min-height:0}@media(orientation:portrait){${RFB_H}[data-mh-refresh] [data-mh-view-rotation="false"] .mhdg[data-rhythm-dungeon=map] .mhdg-body>.mhdg-col:first-child{flex:none}}
 ${D} .mhdg-sty{flex:none;border:0!important;border-radius:0!important;padding:6px 12px 8px!important;background:#140c2ef2!important;box-shadow:inset 0 0 0 1.5px #f472b6;clip-path:${rfbCut(8)}}
-${D} .rfd-map{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0;padding:2px 0 4px;list-style:none;overflow:hidden auto;scrollbar-width:none}
+${D} .rfd-map{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin:0;padding:2px 0 4px;list-style:none;overflow:auto;scrollbar-width:none}
 ${F}{position:relative;flex:1 1 0;min-height:58px;max-height:190px;display:flex;padding-bottom:16px;container-type:size}${F}.boss{flex-grow:1.25;max-height:230px}${F}:last-child{padding-bottom:8px}${F}[data-side=l]{padding-right:13%}${F}[data-side=r]{padding-left:13%}
 ${F} .stair{position:absolute;bottom:-34%;top:36%;width:30px;z-index:0;background:${RUNG} 0 0/30px 16px repeat-y}${F}[data-side=l] .stair{right:2.5%}${F}[data-side=r] .stair{left:2.5%}${F}.next .stair{filter:grayscale(.6) brightness(.5)}${F}:last-child .stair{display:none}
 ${F} .room{position:relative;z-index:1;flex:1;min-width:0;display:flex;align-items:flex-end;gap:12px;padding:8px 14px 14px 12px;overflow:hidden;clip-path:${rfbCut(10)};background:linear-gradient(#0b062000 40%,#0b0620d9),linear-gradient(90deg,#0b0620d9 0,#0b062066 40%,#0b062000 66%),var(--room) 50% var(--py)/cover;box-shadow:inset 0 0 0 2.5px #7d70b4,inset 0 -7px 0 #150e35,inset 0 0 26px #000c}

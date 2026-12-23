@@ -7,6 +7,7 @@
 //   ⑤ ききの育成はランキングの送る中身を作らない(monsucRankRowOf が null)。みゅあの育成は今までどおり作る
 // 使い方: node tools/success/monsuc-kiki-aid-browser-check.js(SHOT_DIR=<フォルダ> で撮影)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -17,6 +18,7 @@ try { ({ chromium } = require('playwright')); } catch (e) {
   try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (e2) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
 }
 const { eventStorySeed, quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..', 'boot', 'quiet-boot-seed'));
+const beta4 = require('./beta4-copy'); // MSX_B4=1 … 印 monsucBeta4 を入れた写しで見る
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
@@ -24,7 +26,7 @@ const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
     const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' }); const on = beta4.body(file); if (on !== null) { res.end(on); return; } fs.createReadStream(file).pipe(res);
   });
   server.listen(0, () => resolve(server));
 });
@@ -54,7 +56,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
   // β3 は公開済み(印 monsucBeta3 が真)。この検査が確かめるのは「公開の前・デバッグの切替で選べる」道なので、この読み込みだけ配信用JSの印を偽にする(ファイルは書き換えない)
   await require('../boot/lib/whole-game').useWholeGame(page); // 本体を切れ端でなく丸ごと読ませる(書き換えを効かせる)
   await page.route(/game-system\.compiled\.js/, async (r) => {
-    const body = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'game-system.compiled.js'), 'utf8').replace('monsucBeta3: true', 'monsucBeta3: false');
+    const body = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'game-system.compiled.js'), 'utf8').replace('monsucBeta3: true', 'monsucBeta3: false').replace(/monsucBeta4: ?(false|!1)/, beta4.B4 ? 'monsucBeta4: true' : '$&');
     await r.fulfill({ status: 200, contentType: 'text/javascript', body });
   });
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
@@ -65,7 +67,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
   const enter = async () => {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) {
       const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -153,6 +155,8 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     for (let i = 0; i < 160; i++) { // 場面を送る・休む・決める を押して数ターン進める
       await page.mouse.click(195, 700).catch(() => {});
       await page.evaluate(() => {
+        const care = document.querySelector('[data-msx-care-go]:not([disabled])'); if (care) { care.click(); return; } // 休む・遊ぶの画面は、下の実行ボタンで決める(木の画面は札の字も「休む」で始まり、札を押し続けて進まなかった)
+        const opt = document.querySelector('.msx .v-opt:not([disabled]), .msx [data-msx-react-how]:not([disabled])'); if (opt) { opt.click(); return; } // 出来事の選択肢と「どう声をかける?」は1番上を選ぶ(選ばずに待ち、1ターンしか進んでいなかった)
         const bs = [...document.querySelectorAll('.msx button:not([disabled])')];
         const pick = bs.find((b) => /^(?:とばす|次へ|つぎへ|OK|閉じる|決定|休む|この行動にする|はい|育成を始める|進む|続ける|つづける)/.test(b.innerText.trim())) || bs.find((b) => /をする$/.test(b.innerText.trim()) || b.closest(".v-ft") && b.classList.contains("go")) || bs.find((b) => /休養|休む/.test(b.innerText));
         if (pick) pick.click();
@@ -161,8 +165,8 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
       turn1 = await runTurn();
       if (turn0 != null && turn1 != null && turn1 >= turn0 + 3) break;
     }
-    if (!(turn1 > turn0)) console.log('  いまのボタン:', (await page.$$eval('.msx button', (a) => a.map((x) => x.innerText.trim().replace(/\s+/g, ' ').slice(0, 14)))).join(' | '));
-    check('ききの育成で数ターン進められる', turn0 != null && turn1 != null && turn1 > turn0, `${turn0} → ${turn1}`);
+    if (!(turn1 >= turn0 + 3)) console.log('  いまのボタン:', (await page.$$eval('.msx button', (a) => a.map((x) => x.innerText.trim().replace(/\s+/g, ' ').slice(0, 14)))).join(' | '));
+    check('ききの育成で3ターン進められる', turn0 != null && turn1 != null && turn1 >= turn0 + 3, `${turn0} → ${turn1}`);
     await shot(page, 'kiki-03-play');
     // ⑤ ランキング
     const rk = await page.evaluate(() => {

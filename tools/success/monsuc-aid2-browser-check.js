@@ -46,24 +46,7 @@ const SEED = (run) => {
 };
 const SIZES = [['tate', 390, 844], ['s320', 320, 568], ['yoko', 844, 390]]; // モンサクには横ボタン(ゲームが自分で画面を回す)が無いので、横は端末を横にした形だけ
 
-// メインの場面: 歩く(28秒で1周)× 跳ねる × しぐさ の、いちばん上がる時刻を全部当てて、絵の箱の上の端を測る(背の高い絵は箱いっぱいに出るので、箱で見れば全種類ぶん)
-const homeTop = () => {
-  const sc = document.querySelector('.v-scene.home'); const live = sc && sc.querySelector('.msx-roam .msxfx-live'); const act = live && live.querySelector('.msxfx-act'); if (!act) return null;
-  const land = !!document.querySelector('.msx.land'); const cls0 = live.className; const act0 = act.className;
-  const line = land ? sc.getBoundingClientRect().top + (parseFloat(getComputedStyle(sc).borderTopWidth) || 0)
-    : Math.max(...[...document.querySelectorAll('.v-band .v-ga,.v-band .v-b3')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.bottom));
-  let gap = 1e9; let by = '';
-  for (const [name, py, a, at] of [['大きく跳ねる', 'msxfx-py-fast', '', 0], ['跳ねながら小さく跳ぶ', 'msxfx-py-fast', 'msxfx-a-hop', 0.5], ['喜んで跳ぶ', 'msxfx-py-hold', 'msxfx-a-jump', 0.4], ['驚く', 'msxfx-py-hold', 'msxfx-a-jolt', 0.4]]) {
-    live.className = `${cls0.replace(/msxfx-py-\w+/g, '')} msxfx-pyoko ${py}`; act.className = `msxfx-act ${a}`; void act.offsetWidth;
-    const an = document.getAnimations().filter((x) => x.effect && sc.contains(x.effect.target)); an.forEach((x) => x.pause());
-    const T = (x) => x.effect.getComputedTiming().duration; const set = (re, k) => an.filter((x) => re.test(x.animationName || '')).forEach((x) => { x.currentTime = T(x) * k; });
-    set(/^msxfx-bob/, 0.5); set(/^(msxfx|msxKh)(-hop|-jump|-jolt|Hop|Jump|Jolt)/, at);
-    for (const p of [0.1, 0.89]) { set(/pyoko$/i, p); for (let i = 0; i < 112; i++) { set(/^msx-?(roam|KitRoam)/, i / 112); const v = act.getBoundingClientRect().top - line; if (v < gap) { gap = v; by = name; } } }
-    an.forEach((x) => { try { x.play(); } catch (e) {} });
-  }
-  live.className = cls0; act.className = act0;
-  return { gap: Math.round(gap), by, h: Math.round(live.offsetHeight) };
-};
+const { homeTop } = require('./monsuc-home-top'); // いちばん上がった時の、上の字と棒までのすき間
 
 const one = async (browser, port, aid, due) => {
   const tag = `${aid}-${due ? 'due' : 'new'}`; const errors = [];
@@ -95,7 +78,7 @@ const one = async (browser, port, aid, due) => {
   };
   try {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 }); await require('../boot/pass-boot').passTitle(page, { timeout: 30000 });
     await page.locator('[data-home-monhero-success]').waitFor({ timeout: 30000 });
     for (let i = 0; i < 6; i++) { const b = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first(); if (await b.count() === 0 || !(await b.isVisible().catch(() => false))) break; await b.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); }
     await page.locator('[data-home-monhero-success]').dispatchEvent('click'); await page.waitForSelector('.msx[data-msx-view="home"]', { timeout: 30000 }); await page.waitForTimeout(300);

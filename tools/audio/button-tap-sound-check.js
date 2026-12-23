@@ -7,6 +7,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //   ④演奏エリア([data-rhythm-play-area])の中のボタンでは鳴らさない(ノーツの音と重ねない)を確かめる。
 //   BTS_BASE=<URL> で見る版を選ぶ(既定は手元 http://localhost:8899/)
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const BASE = (process.env.BTS_BASE || 'http://localhost:8899/').replace(/\/?$/, '/');
@@ -34,8 +35,7 @@ const BASE = (process.env.BTS_BASE || 'http://localhost:8899/').replace(/\/?$/, 
     const down = (t, aria) => page.evaluate(([tx, a]) => { const el = a ? document.querySelector(`button[aria-label="${a}"]`) : [...document.querySelectorAll('button')].find((x) => x.textContent.includes(tx)); if (el) el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return !!el; }, [t, aria]);
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await down('TAP TO START');
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 60000 }).catch(() => {});
-    await down(null, 'トップ画面へ進む');
+    await passTitle(page, { timeout: 60000, by: 'pointerdown' });
     await page.waitForTimeout(3500);
     for (let i = 0; i < 8; i++) {
       const hit = await page.evaluate(() => { const el = [...document.querySelectorAll('button')].find((x) => /^(確認|受け取る|閉じる|スキップ|OK|とじる)$/.test(x.textContent.trim())); if (el) el.click(); return !!el; });

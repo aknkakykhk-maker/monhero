@@ -1,5 +1,7 @@
 // ヤオビクニの本番染色マスクを、リポジトリに保存した正解見本と画素単位で比較する。
 // 本番が参照する保存済みPNGと、生成された3領域を検査時に画素単位で比較する。
+// 前の染め方(印 DYE_V2_OPEN が切)のマスクを見る検査。印がファイルで入っていても、前の形で見る。新しい染め方のマスクは dye-v2-mask-match-check.js が全員分を見る
+process.env.MH_CLOSE_FLAGS = 'DYE_V2_OPEN';
 const { loadDyeModule, loadEmbeddedImages, imageForBaseId, decodeDataUrl, createCanvas } = require('../harness');
 
 const LABELS = ['染色1（髪・胸飾り・腕・下半身・尾びれ）', '染色2（左右のヒレ／羽状部分）', '染色3（顔・耳・首・胴体）', '染色対象外'];

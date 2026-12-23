@@ -16,6 +16,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // SHOT_REV=<コミット> … ゲームの画面だけその版から配る(社長の指摘の較正。tools/browser/serve-rev.js)
 const serveRev = require('../browser/serve-rev');
 const FROM_REV = serveRev.make(ROOT);
+const beta4 = require('./beta4-copy'); // MSX_B4=1 … 印 monsucBeta4 を入れた写しで見る
 // 撮った止め絵ごとに大きさの釣り合いを測り、置き場の _measure.jsonl に残す(tools/browser/ui-measure.js。UI_MEASURE=0 で止める)
 const uiMeasure = require('../browser/ui-measure');
 const SHOT_DIR = process.env.SHOT_DIR || '';
@@ -77,7 +78,7 @@ const makeRun = async (kind) => {
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
     if (f.startsWith(ROOT) && serveRev.serve(FROM_REV, ROOT, f, res, TYPES[path.extname(f)])) return;
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); const on = beta4.body(f); if (on !== null) { res.end(on); return; } fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   // [幅, 高さ, 名札, 文字の倍率]。大きい文字設定は、画面の中の文字を 1.3 倍にして真似る
@@ -113,7 +114,7 @@ const makeRun = async (kind) => {
     // 叱る・褒める(2026-11-14 場面ごとの選択肢と、選んだあとの札)
     ['R1', 'mid', ['react:great']], ['R1b', 'mid', ['react:great', 'how:praise']], ['R2', 'mid', ['react:fail']], ['R2b', 'mid', ['react:fail', 'how:scold']],
     ['R3', 'mid', ['react:sab']], ['R3b', 'mid', ['react:sab', 'how:scold']], ['R4', 'mid', ['react:shugyo']], ['R4b', 'mid', ['react:shugyo', 'how:praise']],
-    ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', 'next', 'pick', 'next']], // 方針が変わったあとのメイン画面(助手が知らせる)
+    ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', ...(beta4.B4 ? [] : ['next']), 'pick', 'next']], // (β4 は月の替わり目の1枚が無く、「次へ」が1回少ない) 方針が変わったあとのメイン画面(助手が知らせる)
     ['KI', 'ki', ['cont']], ['CAL', 'mid', ['cal']], ['CALC', 'mid', ['calcup']], ['CL', 'yosu', ['cont', 'clinic']], // 章の終わり(数字は真ん中)・通院の結果(何が治ったかを名前で)
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ。見せ場と流れの点検 r1119-033): イベント1つ・トレーニングの1ターン
     ['PD1', 'mid', ['pmoff', 'pday', 'play']], ['PD2', 'mid', ['pmoff', 'pday', 'play', 'next']], ['PD3', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick']], ['PD4', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick', 'next']],
@@ -148,12 +149,13 @@ const makeRun = async (kind) => {
       await page.addInitScript((tut) => { try { localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: tut ? { open: 1, firstend: 1, prep: 1, scn: 1 } : { open: 1, firstend: 1, prep: 1, team: 1, bring: 1, turn: 1, train: 1, result: 1, rest: 1, shugyo: 1, cup: 1, match: 1, rematch: 1, event: 1, awake: 1, retire: 1, scn: 1 } })); /* β版の説明の窓は monsuc-beta-browser-check.js が見る。ここは画面そのものを測る */ localStorage.setItem('mh_unlocked_monsters', JSON.stringify(['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Pixie', 'Undine', 'Kyubi', 'Hare', 'Plant', 'Ghost', 'Snegurochka'])); localStorage.setItem('mh_monsuc_meta_v1', JSON.stringify({ v: 1, items: { dango: 2, mag: 1, juice: 3, loupe: 1, license: 1 } })); } catch (e) {} }, !!process.env.SHOT_TUT); // SHOT_TUT=1: ターン・トレーニング・結果の説明を未読にして撮る(説明の窓の出る所を見る。測る値は窓が重なるので見ない)
       // フレンドから借りる画面(S2FL・S2FD・S2FT)用の偽のフレンド1人と貸し出し1体。ページの中だけで返す(本番のサーバーへは送らない)
       if (SHOTS.some(([n]) => /^S2F[LDTX]/.test(n))) {
-        await page.route(/\/rest\/v1\/(friend_links|friend_profiles|monsuc_lend)/, (r) => {
+        await page.route(/\/rest\/v1\/(friend_links|friend_profiles|monsuc_lend|breeder_profiles)/, (r) => {
           const url = r.request().url();
           const self = (url.match(/(?:requester_id|target_id)\.eq\.([A-Za-z0-9_-]+)/) || [])[1] || 'self-0001';
           // 2人目(ゆうと)は、能力に比べて大きすぎるアシストを送ってくる子。端末の確かめで外れ、詳細にアシストの一覧が出ない(社長の実機 M10 と同じ状態)
           const link = (id) => ({ requester_id: self, target_id: id, status: 'accepted', blocked_by: null, created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z' });
-          const body = /friend_links/.test(url) ? [link('aoi-0001'), link('yuto-0001')]
+          const body = /breeder_profiles/.test(url) ? [] // 名前とアイコンの控え(無くても一覧は出る。前は本番が答えていた・2026-12-23)
+            : /friend_links/.test(url) ? [link('aoi-0001'), link('yuto-0001')]
             : /friend_profiles/.test(url) ? [{ breeder_id: 'aoi-0001', user_name: 'あおい', last_seen_at: new Date().toISOString() }, { breeder_id: 'yuto-0001', user_name: 'ゆうと', last_seen_at: new Date().toISOString() }]
               : [{ owner_id: 'yuto-0001', version: 1, updated_at: '2026-11-19T00:00:00Z', mon: { species: 'Melody', name: 'メロディ', stats: { life: 60, pow: 60, wise: 60, hit: 60, eva: 60, tough: 60 }, assists: [{ id: 'sokoji', lv: 25, n: 25 }, { id: 'genki', lv: 25, n: 25 }, { id: 'shuugou', lv: 25, n: 25 }, { id: 'kaifuku', lv: 25, n: 25 }] } },
                 { owner_id: 'aoi-0001', version: 1, updated_at: '2026-11-19T00:00:00Z', mon: { species: 'Melody', name: 'メロちゃん', stats: { life: 520, pow: 610, wise: 380, hit: 470, eva: 430, tough: 450 }, assists: [{ id: 'sokoji', lv: 3, n: 8 }, { id: 'genki', lv: 3, n: 15 }, { id: 'shuugou', lv: 2, n: 4 }] } }];
@@ -187,7 +189,7 @@ const makeRun = async (kind) => {
             const btn = (re) => [...document.querySelectorAll('.msx button')].find((b) => re.test(b.innerText || '') && !b.disabled);
             const click = (re) => { const b = btn(re); if (b) b.click(); return !!b; };
             if (st === 'new') return click(/新しく育成を(?:始|はじ)める/);
-            if (st === 'next') return click(/▶$/);
+            if (st === 'next') { const f = [...document.querySelectorAll('.msx .v-ft button')].filter((b) => /▶$/.test(b.innerText || '') && !b.disabled).pop(); if (f) { f.click(); return true; } return click(/▶$/); } // 下の帯の「次へ」を先に探す(3段目で、上の「詳しく ▶」を押して窓が開き、4〜6段目を見ていなかった)
             if (st === 'seedfuse') { // 合体で生まれた未育成のモンスターを保存枠に1体置いて開き直す(2026-11-14 合体の能力から始まる)
               localStorage.setItem(MSX_KEYS.box, JSON.stringify({ v: 1, mons: [{ id: 'shot-fz-1', species: 'Mitarashi', nick: 'ミタ', gen: 2, st: { life: 260, pow: 240, wise: 150, hit: 230, eva: 210, tough: 200 }, techs: [], mast: [], gt: 1, lv: 1, raised: false, parents: ['a', 'b'] }] }));
               window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
@@ -239,6 +241,7 @@ const makeRun = async (kind) => {
               const E = msxSuc.SUC.events; const ev = {}; const ch = {};
               [...Object.keys(E.BY_ID), ...Object.values(msxDexList()).flat().map((x) => x.id)].forEach((id) => { ev[id] = 1; ['a', 'b', 'c'].forEach((c) => { ch[`${id}.${c}`] = 1; }); });
               localStorage.setItem(MSX_SEEN_KEY, JSON.stringify({ v: 1, ev, ch }));
+              msxSeenCache = { v: 1, ev, ch }; // 画面が先に読み終えていると、覚えた分が使われて書き足しが出ない(木の画面では先に読む)
               window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
               window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 }));
               await new Promise((r) => setTimeout(r, 800)); return true;
@@ -270,10 +273,10 @@ const makeRun = async (kind) => {
             if (st === 'cont') return click(/続きから/);
             if (st === 'bag') return click(/持ち物/);
             if (/^w\d+$/.test(st)) return true; // 待つだけ(下の待ち時間で止める。例: w350)
-            if (st === 'stats') return click(/^📊/);
+            if (st === 'stats') return click(/^(?:📊\s*)?能力(?!\s*F)/); // 木の画面(印 monsucBeta4)のボタンは絵文字でなく描いた印なので、字だけでも探す
             if (st.startsWith('ptsup:')) { const [k, n] = st.slice(6).split('x'); const b = document.querySelector(`[data-msx-pts-row="${k}"] button[aria-label$="を上げる"]`); for (let i = 0; i < Number(n || 1); i++) if (b && !b.disabled) b.click(); return !!b; } // 能力ポイントの仮振り(r1115-044)
             if (st === 'ptsauto') return click(/おまかせで振る/);
-            if (st === 'train') return click(/^(?:💪 )?トレーニング/);
+            if (st === 'train') return click(/^(?:💪\s*)?トレーニング/);
             if (st === 'go') return click(/(?:をする|\S ▶)$/); // 2026-11-14 トレーニングのボタンは「丸太割りをする」のようにトレーニングの名前になった。12/05 の板のボタン(r1205-065)で「丸太割り ▶」に
             if (st === 'praise') { const b = document.querySelector('[data-msx-react-how="praise"]'); if (b) { b.click(); return true; } return !document.querySelector('[data-msx-react]'); } // 2026-11-14 成功のあとは叱る・褒めるの段が出ない
             if (st === 'clinic') { if (!click(/通院/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 2026-11-18 Issue #6807 UI-2: 通院は選ぶ画面で見込みを見てから実行ボタンで確定(結果の撮影が目的のまま)
@@ -299,7 +302,7 @@ const makeRun = async (kind) => {
             }
             if (st === 'introNext') { const b = document.querySelector('[data-msx-intro-next]'); if (!b) return false; b.click(); return true; }
             if (st === 'apt') { const r = document.querySelector('.msx [data-msx-st-toggle]'); if (!r) return false; r.click(); return true; }
-            if (st === 'rest') { if (!click(/^🛌/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 2026-11-18 Issue #6807 UI-2: 休むも選ぶ画面から実行ボタンで確定
+            if (st === 'rest') { if (!click(/^(?:🛌\s*)?休む/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 2026-11-18 Issue #6807 UI-2: 休むも選ぶ画面から実行ボタンで確定
             if (st === 'pow') { const b = document.querySelector('[data-msx-band-pow]'); if (!b) return false; b.click(); return true; } // 上の帯の総合力の札 → 6つの能力の窓(育-215)
             if (st === 'kitap') { const k = document.querySelector('[data-msx-ki]'); if (!k) return false; k.click(); return true; }
             if (st === 'cal' || st === 'calcup') { // 月替わりの暦(期の途中の月)を開く。calcup は前の月の大会の優勝の札も出す(育-137・194・211)
@@ -323,7 +326,7 @@ const makeRun = async (kind) => {
             }
             if (st === 'pmoff') { RELEASE_FLAGS.monsucPlayMerge = false; return true; } // PD の場面は印を切った今までの流れを撮る(ミハリ #9364)
             if (st === 'pmon') { RELEASE_FLAGS.monsucPlayMerge = true; return true; } // 決まった月の遊びをまとめて出す(公開の印 monsucPlayMerge・r1209-001 ②)
-            if (st === 'play') { if (!click(/^🎈/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 遊ぶ
+            if (st === 'play') { if (!click(/^(?:🎈\s*)?遊ぶ/)) return false; await new Promise((r) => setTimeout(r, 300)); const g = document.querySelector('[data-msx-care-go]'); if (g && !g.disabled) { g.click(); return true; } return false; } // 遊ぶ
             if (st === 'ki') { // 新しい期の1ターン目(期の区切りの「NEXT あと◯ターン」)を開く
               const raw = JSON.parse(localStorage.getItem(MSX_KEYS.run)); const P = msxSuc.core.PERIODS;
               const t = P[0].len + P[1].len + 1; raw.s = { ...raw.s, turn: t, acted: false }; raw.phase = 'turn'; raw.out = { from: t - 1 }; delete raw.ki;
@@ -578,6 +581,9 @@ const makeRun = async (kind) => {
           if (process.env.SHOT_LOWBTN) warn('見た目が44px未満のボタン', m.lowBtn);
           check(`${L}: 持ち物・くわしくが編成の列や札に重ならず、編成の列が場面に収まる`, !m.partyBag, `${m.partyBag}px`);
         }
+        // 始める6段の場面は、名前どおりの段が開き、窓が重なっていない事を見る(3段目の「詳しく ▶」の窓を、4〜6段目だと思って見ていた・2026-12-23)
+        { const want = { S1: 1, S2: 2, S3: 3, S4: 4, S4E: 4, S5: 5, S6: 6 }[name];
+          if (want) { const at = await page.evaluate(() => ({ step: parseInt((document.querySelector('.msx .v-steps .on') || {}).innerText, 10) || 0, win: !!document.querySelector('.msx .msx-dt, .msx [data-msx-aid-detail]') })); check(`${L}: ${want}段目が開いている`, at.step === want && !at.win, JSON.stringify(at)); } }
         const u = await page.evaluate(msxUiRulesMeasure);
         // 演出の飾り(舞う葉っぱ・炎など、絵文字だけの粒)が画面の外へ出るのは見ない
         const strip = await page.evaluate(msxScrollStripTexts);
@@ -609,7 +615,7 @@ const makeRun = async (kind) => {
               }
               // 横画面の下の帯(.v-ft)は送り箱の中に貼りつけてある(position:sticky)ので、上の送り箱の切り取りでは除けない。
               //   帯の裏に隠れているだけの所も、上と同じく押せる所ではないので数えない(2026-12-21 イッサ博士の札・横667)
-              for (const ft of document.querySelectorAll('.msx .v-ft')) {
+              for (const ft of document.querySelectorAll('.msx .v-ft, .msx .v-lmain>.v-big')) { // 6段目の「育成を始める」も、横では送り箱の下に貼りつく(2026-12-23)
                 if (ft.contains(el) || getComputedStyle(ft).position !== 'sticky') continue;
                 const f = ft.getBoundingClientRect(); if (f.left < r.right && f.right > r.left && f.top < r.bottom && f.top > r.top) r.bottom = Math.min(r.bottom, f.top);
               }

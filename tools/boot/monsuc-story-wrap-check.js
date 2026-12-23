@@ -10,6 +10,7 @@
 //   ・1〜2字だけの行が無い(顔文字・記号だけの行は数えない)
 // 第2話はまだゲームに入っていない(β の日に入れる)。台本 docs/progress/monsuc-beta-story/script.md の第2話を、
 //   検査の中だけ第1話の台本と入れ替えて、同じお話の画面で描く(本体は触らない)。
+const { passTitle } = require('./pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -83,7 +84,7 @@ const letters = (t) => (t.match(/[ぁ-ゖァ-ヶ一-龯A-Za-z0-9０-９]/g) || [
         if (n !== swap.length) { check(`${label}: 台本を入れ替えられる`, false, String(n)); await ctx.close(); continue; }
       }
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       const story = page.locator(`[data-event-story="${ID}"]`);
       let appeared = false;
       for (let i = 0; i < 80 && !appeared; i++) {

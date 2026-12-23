@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 390x844 の実ブラウザで HOME → 難易度画面の主要導線と例外ゼロを確認する。
 // 実行前に `python3 tools/serve.py` でリポジトリルートを配信する。
@@ -66,7 +67,7 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
   };
   await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout:40000 }).catch(() => {});
   await pointerDown({ text:'TAP TO START' }); await page.waitForTimeout(2200);
-  await pointerDown({ aria:'トップ画面へ進む' }); await page.waitForTimeout(2200);
+  await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2200);
   await dismissOverlays();
   // ★この検査はカードの高さ・スクロール・ボタンが画面内に収まるかを実測する。
   //   Tailwind の CSS が無いと素の縦積みになってしまい、測っても意味が無いうえ、
@@ -135,7 +136,8 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
   const carousel = page.locator('.snap-mandatory').first();
   await carousel.evaluate(node => node.scrollTo({ left:node.scrollWidth, behavior:'instant' }));
   await page.waitForTimeout(500);
-  if (!(await next.isDisabled())) throw new Error('スワイプ相当のスクロールで最終難易度へ移動しません');
+  // 新しい見た目では、最後の難易度で右の矢印そのものが消える(押せない矢印を残さない)。左の矢印は残る
+  if (await next.count() ? !(await next.isDisabled()) : await page.getByRole('button', { name:'前の難易度' }).isDisabled()) throw new Error('スワイプ相当のスクロールで最終難易度へ移動しません');
 
   await page.getByRole('button', { name:'全WAVE詳細' }).last().click();
   const dialog = page.getByRole('dialog');

@@ -111,6 +111,11 @@ const PANDORA_DEVIL_IMG = "images/monsters/pandora-devil.PNG?v=5ce010729f00";
 // イベント「鍵の向こう側へ」のお話で、箱のすきまからのぞく影(2026-11-02。立ち絵から作った黒い影の絵)
 const PANDORA_SHADOW_IMG = "images/monsters/pandora-shadow.png?v=3883210975c5";
 const PANDORA_ANGEL_IMG = "images/monsters/pandora-angel.PNG?v=d3dedf0b3d90";
+// 天使・悪魔の姿のマスク(モンヒロバトルとモンサクの技で、染めた子が分かれる時だけ読む)。2つ目は染色の大型アップデート(DYE_V2_OPEN)の分け方
+const PANDORA_ANGEL_DYE_MASK = "images/monsters/pandora-angel-dye-mask.PNG?v=44d7669e42d8";
+const PANDORA_DEVIL_DYE_MASK = "images/monsters/pandora-devil-dye-mask.PNG?v=0ea01c782175";
+const PANDORA_ANGEL_DYE_V2_MASK = "images/monsters/dye2/pandora-angel.PNG?v=3b2c8bfb67fd";
+const PANDORA_DEVIL_DYE_V2_MASK = "images/monsters/dye2/pandora-devil.PNG?v=6a670674b497";
 const SUEZO_IMG = "images/monsters/suezo.png?v=979846ef01a1";
 const SUEZO_DYE_MASK = "images/monsters/suezo-dye-mask.PNG?v=ce9b0ee85836";
 // 染色の大型アップデート(印 DYE_V2_OPEN・data/ally-monsters.js)のマスク。印が切のあいだは使わない(端末に読ませない)
@@ -865,7 +870,9 @@ const ART_CONTENT_BOXES = {
   "monsters/oboro.png": [0.045, 0.082, 0.955, 0.918, 1],
   "monsters/orihime-dye-mask.PNG": [0.174, 0, 1, 1, 0.868],
   "monsters/orihime.png": [0, 0, 1, 1, 0.868],
+  "monsters/pandora-angel-dye-mask.PNG": [0.23, 0.005, 0.953, 0.962, 0.667],
   "monsters/pandora-angel.PNG": [0.172, 0.005, 0.953, 0.962, 0.667],
+  "monsters/pandora-devil-dye-mask.PNG": [0.025, 0.009, 0.785, 0.96, 0.667],
   "monsters/pandora-devil.PNG": [0.025, 0.009, 0.854, 0.96, 0.667],
   "monsters/pandora-dye-mask.PNG": [0.035, 0.012, 0.948, 0.961, 0.667],
   "monsters/pandora-shadow.png": [0.025, 0.005, 0.949, 0.961, 0.667],
@@ -1762,7 +1769,9 @@ const ART_BODY_CENTERS = {
   "monsters/oboro.png": [0.508, 0.614, 0.072, 0.109, 0.941, 0.887],
   "monsters/orihime-dye-mask.PNG": [0.6, 0.506, 0.192, 0.083, 0.981, 0.921],
   "monsters/orihime.png": [0.571, 0.48, 0.223, 0.077, 0.94, 0.894],
+  "monsters/pandora-angel-dye-mask.PNG": [0.659, 0.367, 0.305, 0.045, 0.951, 0.963],
   "monsters/pandora-angel.PNG": [0.532, 0.351, 0.3, 0.046, 0.95, 0.958],
+  "monsters/pandora-devil-dye-mask.PNG": [0.446, 0.403, 0.072, 0.052, 0.74, 0.964],
   "monsters/pandora-devil.PNG": [0.502, 0.353, 0.11, 0.061, 0.734, 0.96],
   "monsters/pandora-dye-mask.PNG": [0.549, 0.385, 0.094, 0.063, 0.95, 0.966],
   "monsters/pandora-shadow.png": [0.506, 0.34, 0.101, 0.059, 0.937, 0.666],

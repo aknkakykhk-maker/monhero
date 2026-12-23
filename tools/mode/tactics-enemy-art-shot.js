@@ -1,3 +1,4 @@
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // タクティクスバトルの「全WAVE詳細」を実ブラウザで開き、敵10体が並んだところを1枚に撮る。
 //
@@ -62,7 +63,7 @@ const serve = () => new Promise((resolve) => {
     });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     // 配布物やお知らせが重なっていると先へ進めないので、出ているぶんだけ閉じる
     for (let i = 0; i < 6; i++) {

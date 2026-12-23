@@ -11,6 +11,7 @@
 //   ④ ONでも、カードの中を行き来(トップ ↔ デッキ編成)しただけでは周回を立ち上げ直さない(周目が1へ戻らない)
 //   ⑤ AUTO設定の編成(勇者モン・配置距離・難易度)が無いときは、オプションに「AUTO設定で…決めると使えます」と出る
 //   ⑥ どこでも実行時エラーが出ない
+const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -77,7 +78,7 @@ const seed = (withAuto) => `(() => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('TAP TO START'))?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await page.waitForTimeout(2200);
-    await page.evaluate(() => document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     return { context, page };
   };

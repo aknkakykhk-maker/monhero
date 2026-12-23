@@ -96,6 +96,25 @@ const Audio_ = (() => {
   const rhythmBuffersInUse = new Set();
   const applyRhythmMute = () => { activeRhythmGains.forEach(entry => { entry.node.gain.value = enabled ? entry.raw : 0; }); };
 
+  // 続けて鳴らす音(ファンファーレのベルなど)は、先にまとめて予約する。予約の途中で画面の処理が止まると(0.2秒からでも起きる)、時刻の過ぎた音が
+  // 「いま」に集まり、1本の声の部品が「同じ時刻に2回は始められない」とエラーを出して、残りの音も後片付けも止まる(2026-12-23 カードの検査 card-battle)。
+  // もう鳴らし始めた部品の、時刻の過ぎた次の音だけを飛ばす。1つ目の音と、時刻どおりの音は変えない。見張り: tools/audio/se-late-start-check.js
+  const skipLateNotes = () => {
+    const begun = new WeakSet();
+    const guard = (proto, timeArg) => {
+      const play = proto && proto.triggerAttackRelease;
+      if (typeof play !== 'function' || play.skipsLate) return;
+      proto.triggerAttackRelease = function (...args) {
+        const at = args[timeArg], now = this.context.currentTime;
+        if (typeof at === 'number') { if (at <= now && begun.has(this)) return this; begun.add(this); }
+        return play.apply(this, args);
+      };
+      proto.triggerAttackRelease.skipsLate = true;
+    };
+    // Monophonic(Synth・MembraneSynth・MetalSynth ほかの元。(音, 長さ, 時刻))と NoiseSynth((長さ, 時刻))。和音の PolySynth は音ごとに別の声なので要らない
+    guard(Object.getPrototypeOf(Tone.Synth.prototype), 2); guard(Tone.NoiseSynth.prototype, 1);
+  };
+
   const load = () => {
     if (ready) return Promise.resolve();
     if (loading) return loading;
@@ -118,11 +137,13 @@ const Audio_ = (() => {
         //   Tone の時計は効果音を鳴らしていないあいだもずっと本体を起こし続けていた。
         //   効果音は Tone.now() から直接鳴らしていて時計の予定表(Transport)を使わないので、音の出方は変わらない
         try { const toneCtx = Tone.getContext && Tone.getContext(); if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25; } catch (e) {}
+        try { skipLateNotes(); } catch (e) {}
         seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
         uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
         reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
         try { await reverb.ready; } catch (e) {}
         ready = true;
+        setTimeout(() => { void prepareUiSe(); }, 0);
       } catch(e){}
     });
     return loading;
@@ -419,6 +440,7 @@ const Audio_ = (() => {
     "audio/se-flower-story-mic-check.mp3": "fb37ba1ae058",
     "audio/se-flower-story-shutter.mp3": "38601aa36007",
     "audio/se-flower-story-toy-santa.mp3": "bca1505486be",
+    "audio/se-ho-dice.mp3": "414b55bb8006",
     "audio/se-ho-reset.mp3": "b98d5e310b4b",
     "audio/se-lf-bond.mp3": "6a83f7b27050",
     "audio/se-lf-door-s.mp3": "d1c9e1ec1195",
@@ -433,6 +455,355 @@ const Audio_ = (() => {
     "audio/se-lf-poke.mp3": "2dfa19ceda5c",
     "audio/se-lf-put.mp3": "6e0d112c1dff",
     "audio/se-lf-soso.mp3": "25acb94daea1",
+    "audio/se-mb-band-cloth.mp3": "589f6a983e02",
+    "audio/se-mb-blow-spin.mp3": "1cc00f89ce0f",
+    "audio/se-mb-blow-swing.mp3": "3e2df67772e0",
+    "audio/se-mb-bt2-crit.mp3": "9b8403e630a5",
+    "audio/se-mb-bt2-guard.mp3": "48388946c925",
+    "audio/se-mb-cannon-charge-m1.mp3": "211cf7e43213",
+    "audio/se-mb-cannon-charge-m2.mp3": "8f592ec089c4",
+    "audio/se-mb-cannon-charge-m3.mp3": "a2e31832f58b",
+    "audio/se-mb-cannon-fire-m1.mp3": "c3f2c7ac62dc",
+    "audio/se-mb-cannon-fire-m2.mp3": "686912349db4",
+    "audio/se-mb-cannon-fire-m3.mp3": "0a1a4c7006a7",
+    "audio/se-mb-crit-boom.mp3": "849ed6ae46c8",
+    "audio/se-mb-crowd-bed.mp3": "23c70f0b79f6",
+    "audio/se-mb-crowd-cheer.mp3": "440e52b93e8e",
+    "audio/se-mb-crowd-ooh.mp3": "c278a7aa6f45",
+    "audio/se-mb-crowd-roar.mp3": "0da6a7d40495",
+    "audio/se-mb-fall-mochi.mp3": "6366682498ca",
+    "audio/se-mb-fight-hit.mp3": "0c97ad97614d",
+    "audio/se-mb-go-swing.mp3": "b012ec8949dd",
+    "audio/se-mb-golem-fall.mp3": "8bd3954b2c71",
+    "audio/se-mb-guard-hit.mp3": "317cce6f7920",
+    "audio/se-mb-guard-set.mp3": "c9a4a94fad52",
+    "audio/se-mb-hit-bigbang.mp3": "4009aef5b975",
+    "audio/se-mb-hit-body-1.mp3": "9706be4a0a55",
+    "audio/se-mb-hit-body-2.mp3": "92fccd78bab0",
+    "audio/se-mb-hit-throwdown.mp3": "f37b95f1e4ba",
+    "audio/se-mb-hit-tick-1.mp3": "25050d43a743",
+    "audio/se-mb-hit-tick-2.mp3": "0991a52e59db",
+    "audio/se-mb-hop.mp3": "7ee386841bdc",
+    "audio/se-mb-k-body-1.mp3": "3ba1dc67e136",
+    "audio/se-mb-k-body-2.mp3": "bb679c8a4b16",
+    "audio/se-mb-k-claw-1.mp3": "84301b4e76b0",
+    "audio/se-mb-k-claw-2.mp3": "3456c30d4d68",
+    "audio/se-mb-k-fist-1.mp3": "a7152e6c7c6b",
+    "audio/se-mb-k-fist-2.mp3": "04ef897a38a6",
+    "audio/se-mb-k-teeth-1.mp3": "d1a513e9349a",
+    "audio/se-mb-k-teeth-2.mp3": "1a447fdebd74",
+    "audio/se-mb-ko-stamp.mp3": "f4ef4c50c56e",
+    "audio/se-mb-land-mochi.mp3": "367c7b12e525",
+    "audio/se-mb-miss-by.mp3": "ff8cf12af5b0",
+    "audio/se-mb-p-appear.mp3": "318669a9c46b",
+    "audio/se-mb-p-ball-roll.mp3": "19429ab3c772",
+    "audio/se-mb-p-beam-hit.mp3": "0c898c3ff5ca",
+    "audio/se-mb-p-beam-l.mp3": "aa5501aecbb2",
+    "audio/se-mb-p-beam.mp3": "7efea9f52db1",
+    "audio/se-mb-p-bell-low.mp3": "d75b055b7df4",
+    "audio/se-mb-p-bell.mp3": "163b7a06cbc0",
+    "audio/se-mb-p-birds.mp3": "871d10255115",
+    "audio/se-mb-p-bite-l.mp3": "afd861f5c27e",
+    "audio/se-mb-p-bite.mp3": "576d238929ba",
+    "audio/se-mb-p-blink.mp3": "9c89d5561b80",
+    "audio/se-mb-p-bloom-l.mp3": "e796112353cd",
+    "audio/se-mb-p-bloom-s.mp3": "cf95301d5319",
+    "audio/se-mb-p-bloom.mp3": "5e78551e1604",
+    "audio/se-mb-p-boing.mp3": "28d3d9c3c7b3",
+    "audio/se-mb-p-bolt-l.mp3": "cafd01a31f78",
+    "audio/se-mb-p-bolt.mp3": "07f9ec83121b",
+    "audio/se-mb-p-bonk.mp3": "87650096ec48",
+    "audio/se-mb-p-boo.mp3": "916208626dfc",
+    "audio/se-mb-p-boom.mp3": "5a3a2fce492b",
+    "audio/se-mb-p-bow-draw.mp3": "73e27fb6f3e4",
+    "audio/se-mb-p-bow-shot.mp3": "ad3a2cad974d",
+    "audio/se-mb-p-box-put.mp3": "2076b097c8c8",
+    "audio/se-mb-p-breath-in-l.mp3": "2d6192283ad5",
+    "audio/se-mb-p-breath-in.mp3": "6659afab854d",
+    "audio/se-mb-p-bubble-pop.mp3": "65c39bed1bde",
+    "audio/se-mb-p-bubble.mp3": "01fefa4c9b5e",
+    "audio/se-mb-p-burst-l.mp3": "d170e6ed2e52",
+    "audio/se-mb-p-burst.mp3": "9d9c9efe3b4d",
+    "audio/se-mb-p-card-fan.mp3": "5c6866f60b6a",
+    "audio/se-mb-p-card-flip.mp3": "f0540e7b6841",
+    "audio/se-mb-p-card-stick.mp3": "1f3dc9f016db",
+    "audio/se-mb-p-card.mp3": "5aa4ecb31a29",
+    "audio/se-mb-p-chain.mp3": "539109dba753",
+    "audio/se-mb-p-charge-e.mp3": "8138325608c9",
+    "audio/se-mb-p-clang.mp3": "f475ea34d65b",
+    "audio/se-mb-p-clash.mp3": "96d749700e0d",
+    "audio/se-mb-p-claw-l.mp3": "7016b277fc7d",
+    "audio/se-mb-p-claw.mp3": "291b903039db",
+    "audio/se-mb-p-clock.mp3": "5b39a81ab9ca",
+    "audio/se-mb-p-cloth.mp3": "a491b31815be",
+    "audio/se-mb-p-coin-flip.mp3": "2a99cdf38d3b",
+    "audio/se-mb-p-coin-s.mp3": "7835b586953d",
+    "audio/se-mb-p-coin-spin.mp3": "b02cb7b0a8d2",
+    "audio/se-mb-p-coins.mp3": "d47c3e7d3807",
+    "audio/se-mb-p-crack.mp3": "857c3af3cb4d",
+    "audio/se-mb-p-crash.mp3": "930da71a84b5",
+    "audio/se-mb-p-crater.mp3": "38437e09dfb6",
+    "audio/se-mb-p-crumble.mp3": "bf746f193c0b",
+    "audio/se-mb-p-cut-l.mp3": "dbdfc3cd2a3e",
+    "audio/se-mb-p-cut-m.mp3": "a2f6dad00f9d",
+    "audio/se-mb-p-cut-open.mp3": "411dfc82e3f3",
+    "audio/se-mb-p-cut-s.mp3": "6e507e7b35eb",
+    "audio/se-mb-p-cut-thin.mp3": "07ae9328f0f2",
+    "audio/se-mb-p-dark-hit.mp3": "16423c3d614f",
+    "audio/se-mb-p-dark-in.mp3": "9751191e8d12",
+    "audio/se-mb-p-dash-l.mp3": "3f3e6af8e767",
+    "audio/se-mb-p-dash.mp3": "99cfef1ce2cc",
+    "audio/se-mb-p-dig.mp3": "bed85503a171",
+    "audio/se-mb-p-draw.mp3": "98384398c64f",
+    "audio/se-mb-p-drip.mp3": "05a7d21ff353",
+    "audio/se-mb-p-drop-in.mp3": "e1e32a28f6c5",
+    "audio/se-mb-p-eye.mp3": "931c05c4309a",
+    "audio/se-mb-p-feather.mp3": "77c31e3b106f",
+    "audio/se-mb-p-fire-in.mp3": "8f436126ae18",
+    "audio/se-mb-p-fire-l.mp3": "ed592f6ce0b6",
+    "audio/se-mb-p-fire-s.mp3": "838a5913db1b",
+    "audio/se-mb-p-fire.mp3": "bca13a074095",
+    "audio/se-mb-p-firework.mp3": "02bd114e1d85",
+    "audio/se-mb-p-flick.mp3": "fad6c6fa3051",
+    "audio/se-mb-p-flip.mp3": "c9e7394eb781",
+    "audio/se-mb-p-frost-wind.mp3": "f37f2beb6a15",
+    "audio/se-mb-p-fuse.mp3": "9a73313f42c0",
+    "audio/se-mb-p-gather-l.mp3": "220df52595b6",
+    "audio/se-mb-p-gather.mp3": "a294bda6062d",
+    "audio/se-mb-p-ghost.mp3": "1162d8e7c67c",
+    "audio/se-mb-p-giggle.mp3": "135d6a6f3ed1",
+    "audio/se-mb-p-glass-break.mp3": "a48ca15733a9",
+    "audio/se-mb-p-glint.mp3": "5f118896e00d",
+    "audio/se-mb-p-gong.mp3": "44aae4a66b5e",
+    "audio/se-mb-p-grab.mp3": "a610aef8ac8a",
+    "audio/se-mb-p-grind.mp3": "95fbd39487db",
+    "audio/se-mb-p-growl.mp3": "8b4c76a3b00d",
+    "audio/se-mb-p-gulp.mp3": "7b327fb2839c",
+    "audio/se-mb-p-gun.mp3": "c6f3b2da12e8",
+    "audio/se-mb-p-gust-l.mp3": "821301aea046",
+    "audio/se-mb-p-gust.mp3": "a79a353d7eef",
+    "audio/se-mb-p-heart-pop.mp3": "6468e493c3ce",
+    "audio/se-mb-p-heart.mp3": "f66c557fd277",
+    "audio/se-mb-p-hit-l.mp3": "5a686003a9bb",
+    "audio/se-mb-p-hit-m.mp3": "58125d4177c4",
+    "audio/se-mb-p-hit-rock.mp3": "752c76375271",
+    "audio/se-mb-p-hit-s.mp3": "aefe66c0dbe9",
+    "audio/se-mb-p-hit-xl.mp3": "7169b87f4825",
+    "audio/se-mb-p-hover.mp3": "a5bb61d0f4dc",
+    "audio/se-mb-p-howl.mp3": "b3e53c5a4daa",
+    "audio/se-mb-p-hum-quake.mp3": "d7c0222ea45d",
+    "audio/se-mb-p-ice-break.mp3": "7106b920d038",
+    "audio/se-mb-p-ice-hit.mp3": "a0eaf97408e5",
+    "audio/se-mb-p-ice-in.mp3": "8849c4eefa8e",
+    "audio/se-mb-p-ice-late.mp3": "6e3dd2b3b7c1",
+    "audio/se-mb-p-ice-spike.mp3": "832a15b30c1a",
+    "audio/se-mb-p-jingle.mp3": "435fae978eff",
+    "audio/se-mb-p-key.mp3": "3e63eefe3b0f",
+    "audio/se-mb-p-kick.mp3": "a57d9bbfe2f3",
+    "audio/se-mb-p-kiss-l.mp3": "28005ad79601",
+    "audio/se-mb-p-kiss.mp3": "f2c9aa2c6b8c",
+    "audio/se-mb-p-leaf.mp3": "c4bf676fd84d",
+    "audio/se-mb-p-leap-l.mp3": "998eab29d8cd",
+    "audio/se-mb-p-leap.mp3": "3fca718e2baf",
+    "audio/se-mb-p-lick.mp3": "8815bfb6a4bd",
+    "audio/se-mb-p-lid.mp3": "84b31821845a",
+    "audio/se-mb-p-light-on.mp3": "acf140a54fb8",
+    "audio/se-mb-p-munch.mp3": "abce207240e7",
+    "audio/se-mb-p-needle.mp3": "70c39cb9f68b",
+    "audio/se-mb-p-onara-l.mp3": "f38b96f38277",
+    "audio/se-mb-p-onara-s.mp3": "66afa0d81381",
+    "audio/se-mb-p-palm.mp3": "62c80c452824",
+    "audio/se-mb-p-paper.mp3": "ad05dc4da38d",
+    "audio/se-mb-p-petals.mp3": "5c0f170a6436",
+    "audio/se-mb-p-piko.mp3": "e58d6dabd97f",
+    "audio/se-mb-p-pillar.mp3": "cb2dc36f2d5d",
+    "audio/se-mb-p-pluck.mp3": "71520302144d",
+    "audio/se-mb-p-poke.mp3": "7d5ede418d2c",
+    "audio/se-mb-p-pop-s.mp3": "215c6e1a65b9",
+    "audio/se-mb-p-pop.mp3": "529085592ea9",
+    "audio/se-mb-p-pour.mp3": "f795a94d68f4",
+    "audio/se-mb-p-push.mp3": "bfb58fdabe95",
+    "audio/se-mb-p-quake.mp3": "5cc3553d6b86",
+    "audio/se-mb-p-rattle.mp3": "f7763ec36a54",
+    "audio/se-mb-p-ray-thin.mp3": "61d8fa6a95c6",
+    "audio/se-mb-p-reel-stop.mp3": "d0c0729b74e4",
+    "audio/se-mb-p-reel.mp3": "b7ae77661b07",
+    "audio/se-mb-p-ring-metal.mp3": "a08e95aa0c03",
+    "audio/se-mb-p-ripple.mp3": "f014c57db13b",
+    "audio/se-mb-p-roar.mp3": "7a2808b23a81",
+    "audio/se-mb-p-roll.mp3": "16ff93fe09a1",
+    "audio/se-mb-p-root.mp3": "b62e1adc5d00",
+    "audio/se-mb-p-seed.mp3": "810e0f0a5c0c",
+    "audio/se-mb-p-shadow.mp3": "c282a2965f63",
+    "audio/se-mb-p-sheath.mp3": "30c3a63b1264",
+    "audio/se-mb-p-shrink.mp3": "15e655f9118e",
+    "audio/se-mb-p-skid-l.mp3": "df7711b67d7c",
+    "audio/se-mb-p-skid.mp3": "ac27223c0a93",
+    "audio/se-mb-p-slap.mp3": "35417bd16ec6",
+    "audio/se-mb-p-snapf.mp3": "dd5edd0f0d12",
+    "audio/se-mb-p-snow.mp3": "b513ffd0b167",
+    "audio/se-mb-p-soar.mp3": "cecc222c85d6",
+    "audio/se-mb-p-spark.mp3": "627a5b109863",
+    "audio/se-mb-p-sparkle.mp3": "3b5f9b03f08d",
+    "audio/se-mb-p-spin.mp3": "742cab6e1a2b",
+    "audio/se-mb-p-spit.mp3": "3d00c908c7ae",
+    "audio/se-mb-p-sprout.mp3": "13dfc5d7a9d9",
+    "audio/se-mb-p-squash.mp3": "997dae230b33",
+    "audio/se-mb-p-squeak.mp3": "26a04639f5ee",
+    "audio/se-mb-p-squeeze.mp3": "ac75ecf322e6",
+    "audio/se-mb-p-stance.mp3": "8cb883de708b",
+    "audio/se-mb-p-steam.mp3": "58d1971b11e6",
+    "audio/se-mb-p-step.mp3": "e4e40632fb47",
+    "audio/se-mb-p-sticky.mp3": "91c2f85e8445",
+    "audio/se-mb-p-stomp.mp3": "225f7edece6f",
+    "audio/se-mb-p-storm.mp3": "a505e81f70bc",
+    "audio/se-mb-p-stream.mp3": "2d8ea180c203",
+    "audio/se-mb-p-stretch.mp3": "c15561e6f491",
+    "audio/se-mb-p-string-cut.mp3": "ce46b5079f25",
+    "audio/se-mb-p-suck.mp3": "c41e4031e638",
+    "audio/se-mb-p-swing-l.mp3": "a7032064d591",
+    "audio/se-mb-p-swing-m.mp3": "f5b4d65a9466",
+    "audio/se-mb-p-swing-s.mp3": "9c2a97b8628d",
+    "audio/se-mb-p-swing-xl.mp3": "db77b7a2449b",
+    "audio/se-mb-p-tap.mp3": "098b4250c4d9",
+    "audio/se-mb-p-teeth.mp3": "775eaca25158",
+    "audio/se-mb-p-tense.mp3": "17c53bcdbf92",
+    "audio/se-mb-p-through.mp3": "e655dfa0cb57",
+    "audio/se-mb-p-throw.mp3": "6fb061adefea",
+    "audio/se-mb-p-thud-l.mp3": "d4f30550e518",
+    "audio/se-mb-p-thud.mp3": "7c8b5c4acb8f",
+    "audio/se-mb-p-thunder-far.mp3": "136c634d3682",
+    "audio/se-mb-p-tick.mp3": "9ce7eadc73c9",
+    "audio/se-mb-p-vanish.mp3": "46453a977b3a",
+    "audio/se-mb-p-vine.mp3": "bbccd5c1cc3b",
+    "audio/se-mb-p-voice-big.mp3": "45928e4035ba",
+    "audio/se-mb-p-warp.mp3": "2bac3decf1d4",
+    "audio/se-mb-p-water-in.mp3": "6e95ad1454b3",
+    "audio/se-mb-p-water-l.mp3": "227e85522660",
+    "audio/se-mb-p-water-s.mp3": "455818a75b71",
+    "audio/se-mb-p-water.mp3": "277c1c219c9e",
+    "audio/se-mb-p-wave.mp3": "ae63ddd0c9aa",
+    "audio/se-mb-p-whip.mp3": "83ba39a71f16",
+    "audio/se-mb-p-whirl.mp3": "50e1b26c2b08",
+    "audio/se-mb-p-windup.mp3": "39c151ef4c89",
+    "audio/se-mb-p-wing.mp3": "aa4c2e606e8a",
+    "audio/se-mb-p-write.mp3": "7a3e70caf180",
+    "audio/se-mb-p-zap-run.mp3": "e65a108051b1",
+    "audio/se-mb-p-zap.mp3": "64434bd1044a",
+    "audio/se-mb-ray-burst.mp3": "9338f6c569f6",
+    "audio/se-mb-ray-fade.mp3": "cef43a61139c",
+    "audio/se-mb-ray-hit-m1.mp3": "55daa06c440c",
+    "audio/se-mb-ray-hit-m2.mp3": "16f7d2a42abd",
+    "audio/se-mb-ray-hit-m3.mp3": "2ebd5263f896",
+    "audio/se-mb-ray-tick-1.mp3": "d648a8a71cd8",
+    "audio/se-mb-ray-tick-2.mp3": "2ebe9567d194",
+    "audio/se-mb-ray-tick-3.mp3": "34a34231ba35",
+    "audio/se-mb-smash-dash.mp3": "0125f36f916d",
+    "audio/se-mb-smash-gather.mp3": "8e9cf0e9a12e",
+    "audio/se-mb-step-mochi.mp3": "78740187a74c",
+    "audio/se-mb-step-rock-1.mp3": "554f0472ede2",
+    "audio/se-mb-step-rock-2.mp3": "1889f08ceb0a",
+    "audio/se-mb-v-c-paws.mp3": "a583087db48d",
+    "audio/se-mb-w-3.mp3": "b78e69aed046",
+    "audio/se-mb-x-ark-cross.mp3": "8862dd6558f9",
+    "audio/se-mb-x-ark-dawn.mp3": "afb8c278c5ad",
+    "audio/se-mb-x-ark-reborn.mp3": "bb0fd30eda89",
+    "audio/se-mb-x-ark-spear.mp3": "d9f6a3fc47f7",
+    "audio/se-mb-x-eik-ice.mp3": "44f183e4bdba",
+    "audio/se-mb-x-eik-mankai.mp3": "ed1b4777f0ad",
+    "audio/se-mb-x-eik-split.mp3": "954164dfba12",
+    "audio/se-mb-x-eik-storm.mp3": "d07a086bbec0",
+    "audio/se-mb-x-gho-gulp.mp3": "1755ddc6165e",
+    "audio/se-mb-x-gho-jackpot.mp3": "b9456d1d97f3",
+    "audio/se-mb-x-gho-rainbow.mp3": "7ac3ac48762a",
+    "audio/se-mb-x-gho-shadowbird.mp3": "680d9ca5d17d",
+    "audio/se-mb-x-gho-skullbite.mp3": "2d736cd5e982",
+    "audio/se-mb-x-gho-star.mp3": "c6e3087ba75a",
+    "audio/se-mb-x-gho-wheel.mp3": "b2630710b794",
+    "audio/se-mb-x-gol-hand.mp3": "08c887366cce",
+    "audio/se-mb-x-gol-quake.mp3": "05c8249ed63a",
+    "audio/se-mb-x-gol-twister.mp3": "68f2695848ab",
+    "audio/se-mb-x-ham-ankei.mp3": "b28a4ea61eee",
+    "audio/se-mb-x-ham-ryu-down.mp3": "d4ce6e17e18a",
+    "audio/se-mb-x-ham-ryu-up.mp3": "950ac2c90428",
+    "audio/se-mb-x-ham-shun.mp3": "c42199a582f6",
+    "audio/se-mb-x-ham-star.mp3": "fd986dee1ddb",
+    "audio/se-mb-x-ham-taihou.mp3": "a02dd8cb1b86",
+    "audio/se-mb-x-ill-arrow.mp3": "27569f7f3264",
+    "audio/se-mb-x-ill-claw.mp3": "34fb91acd55c",
+    "audio/se-mb-x-ill-end.mp3": "487f2a507250",
+    "audio/se-mb-x-ill-gold.mp3": "102efdcf8e4f",
+    "audio/se-mb-x-ill-great.mp3": "0368a49e697f",
+    "audio/se-mb-x-ill-moon.mp3": "d5bb0962c5b3",
+    "audio/se-mb-x-ill-nova.mp3": "a4eb68ecc933",
+    "audio/se-mb-x-ill-swords.mp3": "a29a1023a6bc",
+    "audio/se-mb-x-ken-pop.mp3": "e52410067ff9",
+    "audio/se-mb-x-ken-ring.mp3": "b28a07bb26cd",
+    "audio/se-mb-x-ken-star.mp3": "4d20ae20c4ea",
+    "audio/se-mb-x-kur-book.mp3": "e5f3eed2d0a6",
+    "audio/se-mb-x-kur-gate.mp3": "7df78535150b",
+    "audio/se-mb-x-kur-kuroon.mp3": "9aa1a5a8aecf",
+    "audio/se-mb-x-kur-nightmare.mp3": "337dc0414a63",
+    "audio/se-mb-x-kur-pages.mp3": "bc026a2f0705",
+    "audio/se-mb-x-kur-yuki.mp3": "02131909b887",
+    "audio/se-mb-x-kyu-eye.mp3": "06263ec0e9a9",
+    "audio/se-mb-x-kyu-fox.mp3": "e4ceb99b0d0a",
+    "audio/se-mb-x-kyu-inferno.mp3": "a25a6590cdb6",
+    "audio/se-mb-x-kyu-soap.mp3": "87da6942c6c5",
+    "audio/se-mb-x-kyu-tornado.mp3": "2dbabb797204",
+    "audio/se-mb-x-mel-cake.mp3": "b11dfdf2bb23",
+    "audio/se-mb-x-mel-chord.mp3": "68fff8e5bbd5",
+    "audio/se-mb-x-mel-hanabi.mp3": "b18f81e1ba38",
+    "audio/se-mb-x-mel-pink.mp3": "5bbeb076cff0",
+    "audio/se-mb-x-moc-giant.mp3": "9ac3b7c9f2c6",
+    "audio/se-mb-x-moc-palm.mp3": "47f419783102",
+    "audio/se-mb-x-moc-yozakura.mp3": "b286060535b8",
+    "audio/se-mb-x-mon-break.mp3": "e75a828ca6be",
+    "audio/se-mb-x-mon-gate.mp3": "11643fb0ced7",
+    "audio/se-mb-x-mon-inf.mp3": "8de5e5a53a13",
+    "audio/se-mb-x-mon-sky.mp3": "16015aa25181",
+    "audio/se-mb-x-mon-slab.mp3": "066f736386b6",
+    "audio/se-mb-x-mon-voice.mp3": "c4ec16302790",
+    "audio/se-mb-x-pan-cross.mp3": "ee56fd03a04a",
+    "audio/se-mb-x-pan-dome.mp3": "60962f76ddcc",
+    "audio/se-mb-x-pan-ito.mp3": "9fa1eb642717",
+    "audio/se-mb-x-pan-kuroi.mp3": "2f274657fa7c",
+    "audio/se-mb-x-pan-nova.mp3": "6891d7ca7f5c",
+    "audio/se-mb-x-pan-pillar.mp3": "54f80ca8c1f2",
+    "audio/se-mb-x-pan-split.mp3": "eb8ada415ff7",
+    "audio/se-mb-x-pan-thunder.mp3": "dd0268e7af94",
+    "audio/se-mb-x-pix-astral.mp3": "549c795fa33a",
+    "audio/se-mb-x-pix-bang.mp3": "3e1a34a14922",
+    "audio/se-mb-x-pix-beam.mp3": "d384837f7970",
+    "audio/se-mb-x-pix-pillars.mp3": "ff69a6303f8f",
+    "audio/se-mb-x-pla-blue.mp3": "e438cf03f1cf",
+    "audio/se-mb-x-pla-death.mp3": "fe8e7913dbdf",
+    "audio/se-mb-x-pla-tornado.mp3": "2377d54540f8",
+    "audio/se-mb-x-sue-erupt.mp3": "798bcf775b63",
+    "audio/se-mb-x-sue-love.mp3": "0f4b38714eb0",
+    "audio/se-mb-x-sue-rewind.mp3": "f2df49f3db4c",
+    "audio/se-mb-x-sue-slam.mp3": "a61beb36a9b9",
+    "audio/se-mb-x-sue-song.mp3": "a6b227195502",
+    "audio/se-mb-x-tig-3bolt.mp3": "564d1f5d10f2",
+    "audio/se-mb-x-tig-boost.mp3": "5f8d0460ed5b",
+    "audio/se-mb-x-tig-iceking.mp3": "41eb34e3552a",
+    "audio/se-mb-x-tig-sky.mp3": "daf8fdd72a76",
+    "audio/se-mb-x-tig-struck.mp3": "0e34f9e86487",
+    "audio/se-mb-x-tig-wolf-rise.mp3": "bf2d197b43a2",
+    "audio/se-mb-x-tig-wolf-roar.mp3": "ec65097d2156",
+    "audio/se-mb-x-tig-wolf-tear.mp3": "4371eb6b384a",
+    "audio/se-mb-x-und-dome.mp3": "abacb4ec38bd",
+    "audio/se-mb-x-und-wall.mp3": "940a4c3f0988",
+    "audio/se-mb-x-und-white.mp3": "cd6cb326dcee",
+    "audio/se-mb-x-ygg-comet.mp3": "ebee52341163",
+    "audio/se-mb-x-ygg-fruit.mp3": "fbde0b7f1041",
+    "audio/se-mb-x-ygg-rice.mp3": "a89429f21107",
+    "audio/se-mb-x-ygg-tree.mp3": "b8e415d0c8aa",
+    "audio/se-mb-x-ygg-wings.mp3": "aee8feed7cc0",
+    "audio/se-mb-x-zan-boom.mp3": "c442ff9f1975",
+    "audio/se-mb-x-zan-gold.mp3": "5c603ee03a32",
+    "audio/se-mb-x-zan-meteor.mp3": "69f4400b6757",
+    "audio/se-mb-x-zan-slam.mp3": "27f6ac4a9bd2",
     "audio/se-ms-big-boom.mp3": "b212bf5b3a7e",
     "audio/se-ms-big-rise.mp3": "4d1f4de5bc34",
     "audio/se-ms-cheer.mp3": "674795f6861d",
@@ -478,6 +849,7 @@ const Audio_ = (() => {
     "audio/se-rt-disc-rare.mp3": "a88f441f3363",
     "audio/se-rt-disc.mp3": "4b7cb07a30d5",
     "audio/se-rt-donation.mp3": "ec5ead0919e0",
+    "audio/se-rt-dye.mp3": "c35a3855d2e2",
     "audio/se-rt-enh-line-2.mp3": "3be1f7b2ead9",
     "audio/se-rt-enh-line-3.mp3": "91c5c7f70850",
     "audio/se-rt-enh-line-4.mp3": "5cc172c3e374",
@@ -529,6 +901,17 @@ const Audio_ = (() => {
     "audio/se-su-use.mp3": "36977501f801",
     "audio/se-su-whoosh.mp3": "395bfd53fae3",
     "audio/se-su-win.mp3": "87c546b283d6",
+    "audio/se-ui-back.mp3": "64c38d205385",
+    "audio/se-ui-buy.mp3": "1fc5662c8d67",
+    "audio/se-ui-close.mp3": "bd9ef16a6995",
+    "audio/se-ui-decide.mp3": "269a24374c67",
+    "audio/se-ui-error.mp3": "c512367e20f6",
+    "audio/se-ui-go.mp3": "30edc6e33a79",
+    "audio/se-ui-off.mp3": "9b23c7ad0a7e",
+    "audio/se-ui-on.mp3": "f7670f749449",
+    "audio/se-ui-open.mp3": "199f4bed3214",
+    "audio/se-ui-tab.mp3": "3b5f69790134",
+    "audio/se-ui-tap.mp3": "33909f971cc0",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -1695,8 +2078,12 @@ const Audio_ = (() => {
   const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
+  // opts.rate … 鳴らす高さ(速さ)の倍率。同じ録音を、技ごとに高さを変えて使い回す時(モンサクの試合の音)。無ければ 1 = 今までどおり
   // opts.at … 何秒目から鳴らすか(鳴り始める直前に呼ぶ関数)。もらう演出で、読み込みが遅れた分と、とばした先に音を合わせる
   const playSeFileOn = async (src, fg, opts) => {
+    // お知らせの音か。神殿の儀式(43-rite-fx.jsx)は fg を付けずに鳴らすので、裏の周回で鳴らさない時だけ除く
+    const notice = UI_NOTICE_RE.test(String(src)) && (fg || !backgroundSeQuiet);
+    if (notice && enabled) uiNotice();
     // ボスの登場の音(バトルだけが使う)。MFバトルカードにいるあいだは裏の周回のものなので鳴らさない(下の setBackgroundSeQuiet)
     if (!enabled || !src || (backgroundSeQuiet && !fg)) return null;
     await ensure(); if (!Tone || !seBus) return null;
@@ -1704,15 +2091,19 @@ const Audio_ = (() => {
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
+    const front = uiBusSe(src, fg, opts);
+    if (front && rhythmPlayingNow()) return null;
     const from = Math.max(0, Number(typeof opts?.at === 'function' ? opts.at() : opts?.from) || 0); // 途中の秒から鳴らす。at = 鳴らす時に決める / from = 決まった秒
     if (from > 0 && from >= buffer.duration) return null;
     try {
-      const player = new Tone.Player(buffer).connect(seBus);
+      const player = new Tone.Player(buffer).connect(front ? uiBus : seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
       if (trimDb) { try { player.volume.value = trimDb; } catch (e) {} }
+      if (Number.isFinite(opts?.rate) && opts.rate !== 1) { try { player.playbackRate = Math.max(0.4, Math.min(2.5, opts.rate)); } catch (e) {} }   // 高さ(速さ)を変えて鳴らす。渡した時だけ
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
       player.onstop = dispose;
+      if (notice) uiNotice();   // 読み込みに時間がかかった時のために、鳴る瞬間にももう1度
       // now … 今すぐ鳴らす(2026-12-22)。何も渡さないと Tone の先読みのぶん 0.1秒あとに鳴り、絵に時刻を合わせても音だけ遅れる。前からの音は、その遅れのまま
       const when = opts && opts.now && typeof Tone.immediate === 'function' ? Tone.immediate() : undefined;
       if (from > 0) player.start(when, from); else if (when !== undefined) player.start(when); else player.start();
@@ -2217,8 +2608,69 @@ const Audio_ = (() => {
     } catch (e) { nodes.forEach((x) => { try { x.dispose(); } catch (e2) {} }); if (nvAmb === me) nvAmb = { kind: 'none', stop: null }; }
   };
   const nvAmbientResume = () => { if (nvAmbWant !== 'none' && nvAmb.kind !== nvAmbWant) void nvAmbient(nvAmbWant); };
-  // ボタンのタップ音(音は fgSe.tap と同じ。通る口だけが uiBus)。全体ミュート(enabled)には従う。裏のバトルの音を止める印は見ない
-  const uiTap = async () => { if (!enabled || toolHold) return; await ensure(); if (!Tone || !uiBus) return; const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200); };
+  // ボタンと画面の音(2026-12-22 社長「11種類で入れる」)。出口は uiBus(効果音の音量に従う・全体ミュートにも従う)。裏のバトルの音を止める印は見ない
+  //   1日に何百回も鳴るので、①起動のあとで11本を先に広げて持っておく(合わせて約1MB。ほかの音の入れ替えに巻きこまれないよう別に持つ)
+  //   ②前の音が残っていれば、すぐ小さくして止めてから鳴らす(速く続けて押しても重ならない)③予約の 0.1秒(Tone の先読み)を待たずに、その場で鳴らす
+  //   まだ読めていない・読めなかった時は、今までの「ピッ」を鳴らす
+  const UI_SE = Object.freeze({
+    tap: 'audio/se-ui-tap.mp3', tab: 'audio/se-ui-tab.mp3', back: 'audio/se-ui-back.mp3', on: 'audio/se-ui-on.mp3', off: 'audio/se-ui-off.mp3',
+    open: 'audio/se-ui-open.mp3', close: 'audio/se-ui-close.mp3', decide: 'audio/se-ui-decide.mp3', go: 'audio/se-ui-go.mp3', buy: 'audio/se-ui-buy.mp3', error: 'audio/se-ui-error.mp3',
+  });
+  // 1つの操作で鳴る「お知らせの音」は1つだけ(2026-12-22 窓口の決め)。買えた・もらった・上がった・強化した音が鳴る時は、押したボタンの音を出さない。
+  //   効かせる所はここだけ(ファイルの音は、どの画面からも playSeFileOn を通る)
+  //   ①鳴っているボタンの音をすぐ止める ②直後の「窓が開く」などの音も出さない ③「買う」「決定」は UI_HOLD_MS だけ待ち、その間にお知らせの音が来たら鳴らさない(買えなかった時は、ボタンの音が鳴る)
+  const UI_NOTICE_RE = /\/se-(rw-|rt-|ho-reset|lf-(gift|love|like|soso|bond|makeup)|su-(levelup|gather|win|lose|success))/;
+  const UI_HOLD = new Set(['buy', 'decide']), UI_HOLD_MS = 120, UI_QUIET_MS = 250;
+  let uiQuietUntil = 0, uiHoldTimer = null;
+  const uiNotice = () => { uiQuietUntil = uiNow() + UI_QUIET_MS; if (uiHoldTimer) { clearTimeout(uiHoldTimer); uiHoldTimer = null; } if (uiSeLast) uiSeLast.stop(); };
+  // ボタンと同じ口(uiBus)から鳴らしてよい、音のファイルの一覧(2026-12-22 社長「お知らせの音だけ鳴らす」)。
+  //   モンヒロビートの画面と、裏で周回したままの助手ライフでは、裏のバトルの音を消すために効果音の口(seBus)を 0 にしている。
+  //   そこで鳴らしたい音だけを、名前を1つずつ書いて許す。ここに無い音は、今までどおり seBus だけ。戦いの音は入れない(裏のバトルの音が漏れる)
+  //   どちらの口も効果音の音量と消音に従う。演奏の最中は鳴らさない。HOME まわりの homeSe(裏の周回でも呼ばれる)は back の印で seBus のまま
+  const UI_BUS_SE = new Set([
+    'lf-bond', 'lf-door', 'lf-door-s', 'lf-dress', 'lf-gift', 'lf-grab', 'lf-hush', 'lf-like', 'lf-love', 'lf-makeup', 'lf-poke', 'lf-put', 'lf-soso',
+    'rw-buy', 'rw-gift', 'rw-happy', 'rw-regist', 'rw-small', 'rw-special',
+    'su-step', 'su-appear', 'su-drum', 'su-great', 'su-success',
+    'su-use', 'su-win', 'su-lose',
+  ].map((name) => `audio/se-${name}.mp3`));
+  const uiBusSe = (src, fg, opts) => !!(fg && uiBus && UI_BUS_SE.has(String(src)) && !(opts && opts.back));
+  const rhythmPlayingNow = () => typeof document !== 'undefined' && !!document.querySelector('[data-rhythm-play-area]');
+  const uiSeBuffers = new Map();
+  let uiSeLast = null, uiSeLastAt = 0;
+  const prepareUiSe = () => Promise.all(Object.entries(UI_SE).map(([kind, src]) => (uiSeBuffers.has(kind) ? null
+    : loadBuffer(src).then((b) => { uiSeBuffers.set(kind, b); buffers.delete(src); }).catch(() => {}))));
+  const uiNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+  const uiTap = async (kind = 'tap', held = false) => {
+    if (!enabled || toolHold) return;
+    await ensure();
+    if (!Tone || !uiBus) return;
+    const now = uiNow();
+    if (now < uiQuietUntil && !held) return;   // お知らせの音が鳴り始めたところ
+    if (!held) {
+      if (now - uiSeLastAt < 30) return;   // 1回押したのに2つ届いた時
+      uiSeLastAt = now;
+      if (uiHoldTimer) { clearTimeout(uiHoldTimer); uiHoldTimer = null; }
+      if (UI_HOLD.has(kind)) { uiHoldTimer = setTimeout(() => { uiHoldTimer = null; void uiTap(kind, true); }, UI_HOLD_MS); return; }
+    }
+    const buffer = uiSeBuffers.get(UI_SE[kind] ? kind : 'tap');
+    if (buffer) {
+      try {
+        const at = typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now();
+        if (uiSeLast) uiSeLast.stop();
+        const player = new Tone.Player(buffer).connect(uiBus);
+        let done = false;
+        const me = { kind, dispose: () => { if (done) return; done = true; if (uiSeLast === me) uiSeLast = null; try { player.dispose(); } catch (e) {} },
+          // 小さくするのも止めるのも、音の時計で今すぐ予約する(時刻を渡さないと先読みの 0.1秒あとから小さくなり、その前にぷつっと切れる。タイマーだけだと、重い時に前の音が残る)。続けて押せる間隔(30ms)より短く消し切る
+          stop: () => { if (done) return; try { const t = typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now(); player.volume.rampTo(-60, 0.016, t); player.stop(t + 0.02); } catch (e) {} setTimeout(me.dispose, 80); } };
+        player.onstop = me.dispose;
+        uiSeLast = me;
+        player.start(at);
+        return;
+      } catch (e) {}
+    } else if (!uiSeBuffers.size) void prepareUiSe();
+    const t = Tone.now(); const s = new Tone.Synth({ oscillator: { type: 'sine' }, envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 }, volume: -16 }).connect(uiBus); s.triggerAttackRelease('C6', '64n', t); setTimeout(() => { try { s.dispose(); } catch (e) {} }, 200);
+  };
+  const uiSeState = () => ({ ready: uiSeBuffers.size, last: uiSeLast ? uiSeLast.kind : null }); // 検査が見る口
   const se = Object.fromEntries(Object.entries(fgSe).map(([name, play]) => [name, (...args) => (backgroundSeQuiet ? Promise.resolve() : play(...args))]));
 
   const setVideoHold = (on) => {
@@ -2292,5 +2744,28 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
+
+// 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。
+//   決め打ちしたいボタンには data-ui-se="decide" のように付ける(いちばん先に見る)
+//   画面が自分で専用の音(SeKit)を鳴らすボタンには data-ui-se="none" を付ける(共通の音は鳴らない)
+const UI_SE_WINDOW = '[role="dialog"],[aria-modal="true"]';
+const uiSeKindOf = (btn) => {
+  if (!btn || !btn.getAttribute) return 'tap';
+  const own = btn.getAttribute('data-ui-se');
+  if (own) return own;
+  if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return 'error';
+  const role = btn.getAttribute('role'), checked = btn.getAttribute('aria-checked'), pressed = btn.getAttribute('aria-pressed');
+  if (role === 'switch' || role === 'checkbox') return (checked ?? pressed) === 'true' ? 'off' : 'on';
+  const text = String(btn.textContent || '').replace(/\s+/g, ''), label = text || String(btn.getAttribute('aria-label') || '').replace(/\s+/g, '');
+  if (pressed !== null && /(ON|OFF|オン|オフ)$/i.test(text)) return pressed === 'true' ? 'off' : 'on';
+  if (role === 'tab' || role === 'radio' || btn.hasAttribute('aria-selected') || pressed !== null) return 'tab';
+  if (/^(←.*|[‹＜<×✕✖]|閉じる|とじる|戻る|もどる|キャンセル|やめる|中断|.{1,10}(に|へ)戻る|.{0,8}を?閉じる)$/.test(label)) return btn.closest(UI_SE_WINDOW) ? 'close' : 'back';
+  if (label.length <= 14) {
+    if (/(買う|購入する|交換する)$/.test(label)) return 'buy';
+    if (/(出撃|はじめる|始める|スタート|開始|挑戦する|リトライ)$/.test(label)) return 'go';
+    if (/^(決定|OK|ＯＫ|はい|.{0,6}確認|.{0,6}使う|.{0,6}受け取る|.{1,8}する)$/i.test(label)) return 'decide';
+  }
+  return 'tap';
+};

@@ -1,0 +1,3 @@
+#!/bin/bash
+# 技を動画のコマに撮っておく(bout-compare.py・bout-tile.py が読む形)。 bash bout-rec.sh <出す親フォルダ> <技> <技> …
+O=$1; shift; cd "$(dirname "$0")/../../.." || exit 1; for n in "$@"; do (rm -rf "$O/$n"; node tools/success/bout-fx/bout-bench.js "$O/$n" "$n" --video --dev ${SP:+--sp $SP} | sed "s/^/$n /") & [ "$(jobs -r | wc -l)" -ge 4 ] && wait -n; done; wait

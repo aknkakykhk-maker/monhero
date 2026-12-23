@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 「超越強化を開いたのに詳細が出る」「閉じると暗い画面が残る」という形で現れ、
 // JSの実行時エラーも出ないため render-error-check.js では拾えない。
 // ここでは実際に開いて「画面いっぱいの不透明なレイヤーが同時に2枚無いか」を測る。
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const { quietBootSeed } = require(require('path').resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 
@@ -88,8 +89,8 @@ const fullScreenLayers = () => [...document.querySelectorAll('body *')].filter((
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     // ログインボーナス・助手の案内・お詫びなど、重なっているものを順に閉じる。
     // 「すべて受け取る」のような画面を移動するボタンを踏まないよう、閉じる系だけを押す
@@ -216,14 +217,14 @@ const fullScreenLayers = () => [...document.querySelectorAll('body *')].filter((
       await page.evaluate(() => /🌈1,000 → 1P/.test(document.body.innerText)));
     // 実際に変換して、超越ポイントが増え、虹のプシュケーがレートぶんだけ減るか
     const beforeExchange = await page.evaluate(() => ({
-      points: Number((document.querySelector('[data-transcend-points]') || {}).textContent.replace(/[^0-9].*$/, '')) || 0,
+      points: Number(((document.querySelector('[data-transcend-points]') || {}).textContent.match(/\d+/) || [])[0]) || 0,
       psyche: JSON.parse(localStorage.getItem('mh_owned_items') || '{}').rainbow_psyche || 0,
     }));
     await page.evaluate(() => { const b = document.querySelector('[data-transcend-exchange-commit]'); b && b.click(); });
     await page.waitForTimeout(1500);
     const afterExchange = await page.evaluate(() => ({
       sheet: !!document.querySelector('[data-transcend-exchange-sheet]'),
-      points: Number((document.querySelector('[data-transcend-points]') || {}).textContent.replace(/[^0-9].*$/, '')) || 0,
+      points: Number(((document.querySelector('[data-transcend-points]') || {}).textContent.match(/\d+/) || [])[0]) || 0,
       psyche: JSON.parse(localStorage.getItem('mh_owned_items') || '{}').rainbow_psyche || 0,
     }));
     check('変換すると超越ポイントが1増える', afterExchange.points === beforeExchange.points + 1,
@@ -242,7 +243,7 @@ const fullScreenLayers = () => [...document.querySelectorAll('body *')].filter((
 
     // 実際に振って、基礎値と総合力へ反映されるか。超越済みでないことも確かめる
     const beforePlan = await page.evaluate(() => (document.body.innerText.match(/総合力[^0-9]*([\d,]+)/) || [])[1] || '');
-    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-transcend-enhance] button')].find(x => x.getAttribute('aria-label') === 'ライフの基礎値を上げる'); b && b.click(); });
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-transcend-enhance] button')].find(x => ['ライフの基礎値を上げる', 'ライフの基礎値を増やす'].includes(x.getAttribute('aria-label'))); b && b.click(); });
     await page.waitForTimeout(600);
     await page.evaluate(() => { const b = document.querySelector('[data-transcend-commit]'); b && b.click(); });
     await page.waitForTimeout(1500);
