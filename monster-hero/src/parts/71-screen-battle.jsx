@@ -2036,7 +2036,7 @@ function BattleScreen({
   slotUniqueChoice, slots, soulBattleParty, soulCoordinationCardBonus, suppressCardClickRef,
   tacticsCanAssign, tacticsCardBlock, enemyDebuffs, battleUnitStatusOf, battleEnemyStatus, enemyStackCounts, debugStackMarks, tacticsSlotCountersAt, discardCards, actionUsed, tacticsCardGenre, tacticsCardScope, tacticsSlotFx, tacticsUnits,
   tacticsExInfo, activateTacticsEx, tacticsExCutin, hamCounterFx, skipHamCounterFx, tacticsExTurnUsed, passTacticsTurn, tacticsCoverSlot, tacticsHate, tacticsHateOn, aiCopy, aiCopyPreviewDmg = 0, tacticsExEffectsAt, tacticsExEnemyEffects, aiCopyHitting = false,
-  tacticsExIntroVisible, dismissTacticsExIntro, tacticsExTapHintOn = false, markTacticsExTapHintSeen = null, tacticsPandoraForms, trickStartView, kyubiOrihimeStackMarks, sweetStackView, bowStackView, fateWheelView, tacticsShields, enemyConfuseTurns, luckBanners,
+  tacticsExIntroVisible, dismissTacticsExIntro, tacticsExTapHintOn = false, markTacticsExTapHintSeen = null, tacticsPandoraForms, trickStartView, kyubiOrihimeStackMarks, florielSupport = null, sweetStackView, bowStackView, fateWheelView, tacticsShields, enemyConfuseTurns, luckBanners,
   teachingFx, totalTurnCount, turnCount, ultimateDistanceBreakLevels, ultraBattleView, enemyDefeating,
   unifiedSpecialDefense, useEmergency, wave, raidXmasChain = null,
 }) {
@@ -2053,7 +2053,7 @@ function BattleScreen({
             const chips=[];
             // ★`icon` という名前は使わない。カードの絵は cardIconNode() を通す決まりがあり、
             //   card-icon-check.js が `c.icon` をそのまま描く書き方を禁じている
-            const chip=(key,mark,label,value,tone,opts)=>{const o=opts||{};chips.push({key,mark,label,value,tone,short:o.short!=null?o.short:value,pulse:!!o.pulse,glow:o.glow||'',owner:Number.isInteger(o.owner)?o.owner:null});};
+            const chip=(key,mark,label,value,tone,opts)=>{const o=opts||{};chips.push({key,mark,label,value,tone,short:o.short!=null?o.short:value,pulse:!!o.pulse,glow:o.glow||'',...(o.count!=null?{count:o.count}:{}),owner:Number.isInteger(o.owner)?o.owner:null});};
             // owner … その子だけに効く札の枠の番号(モンスターの詳細で「この子の効果」に分ける)。全員に効く札は null
             const ownerOf=(key)=>key==='party'?heroDist:Number(key);
             const atkPct=Math.floor((getPermaBuff('atkPct')+getPermaBuff('muaAtkPct'))*100);
@@ -2116,6 +2116,10 @@ function BattleScreen({
                 // ★クッキーが満タン(EXの使いどき)は、点滅だけだと目立たない。ピンクの光の縁取りも付ける(2026-10-09 ユーザー指示「クッキーが満タンで光る」)
                 glow:trait.kind==='cookie'&&count>=SWEET_STACK_MAX?'mh-cookie-full':''});
             });
+            // 花開く意志(フロリエル)。花の数と、味方全員に効いている支援。0輪のときは出さない
+            if(florielSupport&&florielSupport.flowers>0) chip('floriel',<Sparkles size={9}/>,'花',
+              `🌸${florielSupport.flowers}/${FLORIEL_FLOWER_MAX} ${florielSupportText(florielSupport.flowers)}`,'text-sky-200 border-sky-300/50',
+              {short:`🌸${florielSupport.flowers}/${FLORIEL_FLOWER_MAX}`,owner:florielSupport.slot,count:florielSupport.flowers});
             // メロディ・ボゥの旋律(クロミーの固有技)で積んだ与ダメ。使った子の枠ごと。ランが終わるまで残る
             Object.entries(bowStackView||{}).forEach(([key,n])=>{
               const c=Math.max(0,Math.floor(Number(n)||0));
@@ -2165,6 +2169,7 @@ function BattleScreen({
       const i = slotOfKey(key), t = sweetStackTraitOf(key === 'party' ? mainHero?.id : slots[i]?.id);
       if (t) put(i, t.kind === 'cookie' ? 'cookie' : 'note', sweetStackCountOf(n), true);
     });
+    if (florielSupport) put(florielSupport.slot, 'flower', florielSupport.flowers); // フロリエル(花開く意志)
     Object.entries(bowStackView || {}).forEach(([key, n]) => put(Number(key), 'bow', n));
     Object.entries(trickStartView || {}).forEach(([key, st]) => { const i = slotOfKey(key); put(i, 'trickAtk', st?.atk); put(i, 'trickDef', st?.def); put(i, 'trickRegen', st?.regen); });
     const fate = getPermaBuff('fateStacks', null);
