@@ -2892,7 +2892,7 @@ function BattleScreen({
   const clearTopNode = () => <TacticsClearTop label={isRaidJackMode(runMode)?'レイドバトル':`WAVE ${wave}/10`} extreme={extremeRun||clearRuleRows().length>0} onWave={()=>setClearSheet('wave')} turnCount={turnCount} turnLimit={20} speed={battleSpeed} speedDisabled={!!battleTutorial||autoRepeat}
     speedFixed={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':''} onSpeed={cycleBattleSpeed} onMenu={()=>setShowBattleMenu(true)} spot={battleTutorialSpotClass('waveInfo')} debug={debugBattle&&!isRaidJackMode(runMode)}/>;
   const clearFoeNode = () => {
-    return <TacticsClearFoeHead enemy={enemy} fx={tacticsClearEnemyFx(enemyDebuffs,enemyStackCounts)} hpGradient={infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):''} onOpen={()=>{ if(battleTutorialStep==null) setUnitDetail({side:'enemy'}); }}/>;
+    return <TacticsClearFoeHead enemy={enemy} last={wave===10} bossTag={!!infernoShellView?.boss} fx={tacticsClearEnemyFx(enemyDebuffs,enemyStackCounts)} hpGradient={infernoShellView?.total>0?shieldBodyHpGradient(infernoShellRule):''} onOpen={()=>{ if(battleTutorialStep==null) setUnitDetail({side:'enemy'}); }}/>;
   };
   const clearChances = () => (tacticsHateOn&&Array.isArray(tacticsHate)?tacticsTargetChancesWithCopy(tacticsUnits,tacticsHate,TACTICS_TARGET_LOW_HP_BIAS,aiCopy&&isTacticsAiCopyStanding(aiCopy)&&aiCopy.spawnTurn<=turnCount?aiCopy:null):null);
   // 選んでいる途中のカードの種類。関わる効果だけ明るく出す(置き終わったら全部いつもの明るさ)

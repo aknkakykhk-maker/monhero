@@ -34,6 +34,7 @@ const tacticsClearMarkChips = (marks, slot) => (Array.isArray(marks) ? marks : [
 const tacticsClearEnemyRows = (debuffs, counts) => [...(Array.isArray(debuffs) ? debuffs : []), ...Object.keys(counts || {}).filter((k) => Number(counts[k]) > 0 && !(debuffs || []).some((d) => d.key === k)).map((k) => { const m = BATTLE_STACK_MARKS[k] || {}; return { key: k, mark: m.mark, label: m.label || k, value: m.unit === 'T' ? `残り${counts[k]}T` : `×${counts[k]}`, tone: '', note: '', short: m.unit === 'T' ? `${counts[k]}T` : `×${counts[k]}` }; })];
 const tacticsClearEnemyFx = (debuffs, counts) => tcFxSort(tacticsClearEnemyRows(debuffs, counts).map((d) => { const text = `${d.short || ''} ${d.value || ''}`, t = text.match(/(\d+)T/), n = text.match(/×(\d+)/);
   return { key: d.key, cat: tcFxCat(d.key), down: !(d.key === 'roar' || d.key === 'shell'), num: t ? t[1] : n ? `×${n[1]}` : '', last: !!t && t[1] === '1', name: d.label }; })).sort((a, b) => a.down - b.down); // 敵は、こちらが危ない「強化」を先に
+const tacticsClearLow = () => typeof window !== 'undefined' && (window.innerHeight <= 640 || (window.innerWidth > window.innerHeight && window.innerHeight <= 520)); // 層のゲージが出ない低い画面
 const tacticsClearFxMax = () => (typeof window !== 'undefined' && window.innerWidth > window.innerHeight && window.innerWidth <= 700 ? 2 : 3);
 const TacticsClearFx = ({ list, max = 3, className = '' }) => {
   if (!list || !list.length) return null;
@@ -62,10 +63,11 @@ const TacticsClearTop = ({ label, extreme, onWave, turnCount, turnLimit, speed, 
 };
 
 // 敵の名前・効果の数・ライフ。まるごと1つのボタンで、押すと敵の能力と効果の中身が出る
-const TacticsClearFoeHead = ({ enemy, fx, hpGradient, onOpen }) => (
+// last … WAVE 10 の敵。いまの画面と同じく、名前を赤くして知らせる / bossTag … 層のあるボス。背の低い画面では層のゲージ(👑 BOSS)が出ないので、名前の横に札を出す
+const TacticsClearFoeHead = ({ enemy, fx, hpGradient, onOpen, last = false, bossTag = false }) => (
   <button type="button" data-tactics-clear-foe className="tc-foe" onClick={onOpen} aria-label={`${enemy.name}の能力と効果を見る`}>
-    <span className="tc-foe-row"><b data-enemy-name>{enemy.name}</b>
-      <TacticsClearFx list={fx} className="is-row"/>
+    <span className="tc-foe-row"><b data-enemy-name data-last-wave={last ? 'true' : undefined}>{enemy.name}</b>{bossTag && <i data-inferno-boss-name className="tc-boss">BOSS</i>}
+      <TacticsClearFx list={fx} max={bossTag && tacticsClearLow() ? 2 : 3} className="is-row"/>
       <span data-enemy-hp-text className="tc-foe-hp">{tcNum(Math.max(0, enemy.hp))}<small className={enemy.maxHp >= 1000000 ? 'is-long' : ''}> / {tcNum(enemy.maxHp)}</small></span></span>
     <span data-enemy-hpbar className="tc-bar"><i className="tc-hpfill" style={{ transform: `scaleX(${Math.min(1, Math.max(0, enemy.hp) / (enemy.maxHp || 1))})`, backgroundImage: hpGradient || undefined }}/></span>
   </button>);
@@ -282,7 +284,7 @@ ${TC} .tc-top.tc-top{background:${rfStone('#4a2b25', 40, 10, '#0000')}!important
 /* 敵の名前とライフ */
 ${TC} [data-enemy-bar]{padding:2px 10px 4px!important;border:0!important;background:#160e0df2!important;box-shadow:none;z-index:6400;position:relative}
 .tc-foe{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;height:40px;text-align:left;color:#fff6e2;font-weight:900}.tc-foe::after{content:"";position:absolute;inset:0 -4px -4px}
-.tc-foe-row{display:flex;align-items:center;gap:6px;height:22px;white-space:nowrap}.tc-foe-row>b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:900}
+.tc-foe-row{display:flex;align-items:center;gap:6px;height:22px;white-space:nowrap}.tc-foe-row>b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:900}.tc-foe-row>b[data-last-wave]{color:#ff8570;animation:tcLastWave 2s ease-in-out infinite}@keyframes tcLastWave{50%{opacity:.8}}.tc-boss{display:none;flex:none;padding:1px 5px;border-radius:7px;background:linear-gradient(#ffe08a,#f0a020);color:#3a1a04;font-size:10px;font-style:normal;line-height:12px;letter-spacing:.02em}@media(max-height:640px),(orientation:landscape) and (max-height:520px){.tc-boss{display:block}.tc-foe-row:has(.tc-boss){gap:4px}.tc-foe-row:has(.tc-boss)>b{flex:0 0 auto;font-size:13px}.tc-foe-row:has(.tc-boss)>.tc-foe-hp{font-size:14px}}[data-tactics-look="calm"] .tc-foe-row>b[data-last-wave]{animation:none}@media(prefers-reduced-motion:reduce){.tc-foe-row>b[data-last-wave]{animation:none}}
 .tc-foe-hp{flex:none;margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums}.tc-foe-hp small{font-size:10px;color:#bda999}
 /* 効果の印。強化は上、弱体は下がとがる。付いた瞬間は大きく出て列へ収まる。残り1ターンはゆっくり明滅 */
 .tc-fxs{display:flex;gap:2px}.tc-fxs.is-col{position:absolute;right:-1px;bottom:calc(100% + 17px);z-index:3;flex-direction:column-reverse;align-items:flex-end;gap:1px;pointer-events:none}.tc-fxs.is-row{flex:none}
