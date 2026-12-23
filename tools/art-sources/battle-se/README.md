@@ -45,7 +45,9 @@
 - **同じ名前の技を、ちがう種類の子が持つ事がある**(かみつき・ひっかき・体当たり・コンビネーション)。その時だけ表は「種類/名前」(例 `tiger/体当たり`)で引く。部品へは `move(q)` の `fam`(絵の側の MSX_FX_FAMILY の値)で渡る。種類は `node owners.js <絵の枝>` → `families.json`
 - 落ちる・着地の音だけは `v-c-*` を何技かで使う(音の数を増やしすぎないため)。ほかは1技ずつ
 - 瞬間の名前に `mid`・`last`・`hit`・`multi` は使えない(表の言葉と重なる)
-- 済み: モッチー14技・ピクシー/ミア17技・ライガー16技(動画 docs/progress/battle-se-2026-12-23/tiger-se.mp4)・正拳・大パンチ・ストレート・バックナックル・超バックナックル・クロノキネシス・恨み帳メテオ(動画 docs/progress/battle-se-2026-12-23/seven-moves-se.mp4)
+- 新しい音は `SEED=True` の後ろに書く。音ごとに乱数が決まっているので、`python3 monsuc-moves.py <opengameart> <出す先> <名前の頭>…` でその分だけ作れる。前の家族の音は変わらない
+- 会心の時の下げ方は `measure/fit_crit.py` → `moves-crit.json`(行を直したら、`moves-assign.py` → `fit_crit.py` → `moves-assign.py`)
+- 済み: 剣士モッチー18技・ザン12技・モッチー14技・ピクシー/ミア17技・ライガー16技(動画 docs/progress/battle-se-2026-12-23/tiger-se.mp4)・正拳・大パンチ・ストレート・バックナックル・超バックナックル・クロノキネシス・恨み帳メテオ(動画 docs/progress/battle-se-2026-12-23/seven-moves-se.mp4)
 - まったく同じ音の行を使う技が、まだ 217 ある(62組。`similar.py`)。その技の絵ができた時に、1つずつ分ける
 
 ### 残っている事

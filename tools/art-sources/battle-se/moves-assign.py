@@ -62,8 +62,40 @@ ROWS={
 'pixie/ファイトクラウド':([('jump','v-fight-jump',-3)],[('mid','v-fight-hit-{m}',-1),('last','v-fight-hit-6',0),('brawl','v-fight-brawl',-4),('clear','v-fight-clear',-1),('dust','v-fight-dust-{n}',-1)]),
 'pixie/コズミックバン':([('open','v-cosmic-open',-3),('stars','v-cosmic-stars',-4)],[('mid','v-cosmic-hit-{m}',-2),('last','v-cosmic-hit-5',1),('fall','v-c-fall-2',-5)]),
 'pixie/アストラルレイ':([('star','v-astral-star-{m}',0),('link','v-astral-link',-4),('fire','v-astral-fire',-5)],[('mid','v-astral-hit-{m}',-2),('last','v-astral-hit-5',1),('fall','v-c-fall-4',-5)]),
+# ---- 剣士モッチー(kenshi)----
+'kenshi/エッジもんた':([('draw','v-edge-draw',-3)],[('hit','v-edge-hit',1),('scrape','v-edge-scrape',-4),('flick','v-edge-flick',-4)]),
+'kenshi/もちき・リープ':([('leap','v-leap-dash',-4)],[('hit','v-leap-hit',1),('spin','v-leap-spin',-3),('kneel','v-c-fall-3',-6)]),
+'kenshi/エアリアルもっちゃん':([('jump','v-aerial-jump',-4),('flip','v-aerial-flip-{n}',-3)],[('hit','v-aerial-hit',1),('land','v-c-paws',-3)]),
+'kenshi/ソニック・リープ':([('leap','v-sonic-leap',-4)],[('mid','v-sonic-hit-1',-1),('last','v-sonic-hit-2',1),('land','v-c-fall-2',-5)]),
+'kenshi/ガッチョスラント':([],[('mid','v-slant-hit-1',-1),('last','v-slant-hit-2',1),('slide','v-slant-slide',-2),('snap','v-slant-snap',-3)]),
+'kenshi/ガッチャー・クロス':([('draw','v-cross-draw',-2),('clash','v-cross-clash',0)],[('hit','v-cross-hit',1),('crack','v-cross-crack',-2)]),
+'kenshi/もっさんスピン':([('spin','v-spin-loop',-5)],[('mid','v-spin-hit-{m}',-1),('last','v-spin-hit-4',0)]),
+'kenshi/枝垂れクロス':([('swing','v-sidare-swing-{n}',-4)],[('hit','v-sidare-hit',1),('droop','v-sidare-droop',0)]),
+'kenshi/バーストもっさま':([('plant','v-burstmo-plant',-4),('swell','v-burstmo-swell',-3)],[('hit','v-burstmo-hit',1),('bounce1','v-c-fall-1',-5),('bounce2','v-c-fall-3',-7),('pick','v-burstmo-pick',-1)]),
+'kenshi/ホリゾンタル・スクエア':([],[('mid','v-square-hit-{m}',0),('last','v-square-hit-4',0),('close','v-square-close',-1)]),
+'kenshi/ヴォーパル・ストライク':([('charge','v-vorpal-charge',-3),('thrust','v-vorpal-thrust',-5)],[('hit','v-vorpal-hit',1),('pierce','v-vorpal-pierce',-6)]),
+'kenshi/デュアル・サーキュラー':([('ring1','v-dualcir-ring-1',-4)],[('mid','v-dualcir-hit-1',0),('last','v-dualcir-hit-2',1),('ring2','v-dualcir-ring-2',-5),('land','v-c-fall-1',-6)]),
+'kenshi/ブラック・チェイン':([('chain','v-chain-out',-3),('wrap','v-chain-wrap',-3)],[('hit','v-chain-hit-1',0),('yank','v-chain-hit-2',0),('last','v-chain-hit-3',1),('scatter','v-chain-scatter',-2)]),
+'kenshi/ブラック・テンペスト':([('whirl','v-tempest-whirl',-3),('wind','v-tempest-wind',-5)],[('mid','v-tempest-hit-{m}',-1),('last','v-tempest-hit-4',1)]),
+'kenshi/ナイトメア・レイド':([('sink','v-nightraid-sink',-3),('creep','v-nightraid-creep',-1),('rise','v-nightraid-rise-{m}',-3)],[('mid','v-nightraid-hit-{m}',-1),('last','v-nightraid-hit-4',1)]),
+'kenshi/ジ・エクリプス':([('sun','v-eclipse-sun',-1),('cover','v-eclipse-cover',-3)],[('mid','v-eclipse-hit-{m}',0),('last','v-eclipse-hit-7',1),('ring','v-eclipse-ring',-2)]),
+'kenshi/スターバースト・ストリーム':([('draw','v-starburst-draw',-2)],[('mid','v-starburst-hit-{m}',0),('last','v-starburst-hit-10',1),('stream','v-starburst-stream',-5)]),
+'kenshi/黒桜吹雪':([('swing','v-kurozakura-swing',-4),('tide','v-kurozakura-tide',-4)],[('mid','v-kurozakura-hit-1',0),('last','v-kurozakura-hit-2',1),('close','v-kurozakura-close',-2),('sheath','v-kurozakura-sheath',-1)]),
+# ---- ザン(zan)----
+'zan/シングルショット':([('aim','v-single-aim',-1),('shot','v-single-shot',-2)],[('hit','v-single-hit',1),('clink','v-single-clink',-1)]),
+'zan/ミラージュシフト':([('split','v-mirage-split',-2),('fade','v-mirage-fade-{m}',0),('appear','v-mirage-appear',-3)],[('hit','v-mirage-hit',1),('back','v-mirage-back',-1)]),
+'zan/レッグアーク':([('crouch','v-legarc-crouch',-1),('sweep','v-legarc-sweep',-4)],[('hit','v-legarc-hit',1),('fall','v-c-fall-1',-2)]),
+'zan/ソニックナイフ':([('draw','v-knife-draw',-1),('swing','v-knife-swing',-3)],[('mid','v-knife-hit-1',-1),('last','v-knife-hit-2',1)]),
+'zan/スタナーブリッツ':([('charge','v-stunner-charge',-1),('throw','v-stunner-throw',-3)],[('hit','v-stunner-hit',1),('bind','v-stunner-bind',-4),('thump','v-c-fall-2',-4)]),
+'zan/ダブルサマー':([('crouch','v-summer-crouch',-1),('flip','v-summer-flip-{n}',-3)],[('mid','v-summer-hit-1',0),('last','v-summer-hit-2',1),('land','v-c-paws',-3),('fall','v-c-fall-1',-4)]),
+'zan/フォルターブリッツ':([],[('clamp','v-folter-hit-1',1),('lift','v-folter-lift',-1),('shock','v-folter-shock-{m}',0),('drop','v-folter-drop',-2),('thump','v-c-fall-1',-4)]),
+'zan/メテオドライブ':([('jump','v-meteor-jump',-4),('gleam','v-meteor-gleam',0),('dive','v-meteor-dive',-5)],[('hit','v-meteor-hit',1),('skid','v-meteor-skid',-4)]),
+'zan/ライジングレイヴ':([],[('launch','v-rave-hit-1',0),('dash','v-rave-dash-{m}',0),('heel','v-rave-hit-6',0),('crash','v-rave-crash',0)]),
+'zan/アサルトレイド':([('ready','v-assault-ready',-1),('dash','v-assault-dash',-4)],[('hit','v-assault-hit-1',0),('brake','v-assault-brake',-2),('flick','v-assault-flick',-3),('cuts','v-assault-cut-{m}',0),('last','v-assault-hit-5',1),('fall','v-c-fall-1',-6)]),
+'zan/ダークホウスト':([('stab','v-dark-stab',-3),('petals','v-dark-petal-{m}',-3)],[('mid','v-dark-hit-1',0),('last','v-dark-hit-2',1),('fall','v-c-fall-2',-5)]),
+'zan/アクシズバレット':([('ring','v-axis-ring',-1),('aim','v-axis-aim',-1),('shots','v-axis-shot-{m}',-5)],[('mid','v-axis-hit-{m}',0),('last','v-axis-hit-6',1),('final','v-axis-final',-3),('fall','v-c-fall-4',-5)]),
 }
-CRIT={'pixie/投げ飛ばし':0}   # 会心の時に当たりを下げない技(当たりの音が、会心の音より後に来る)
+CRIT=json.load(open(H+'moves-crit.json')) if os.path.exists(H+'moves-crit.json') else {}   # 会心の時に当たりを下げる量(技ごと)。measure/fit_crit.py が決める
 if __name__=='__main__':
     D=json.load(open(H+'monsuc-table.json'));D['tech']={k:v for k,v in D['tech'].items() if '/' not in k}
     FM=json.load(open(H+'families.json'));key=lambda k:k if len(FM[k.split('/')[1]])>1 else k.split('/')[1]

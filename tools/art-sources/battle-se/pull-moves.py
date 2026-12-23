@@ -9,7 +9,7 @@ for r in sys.argv[1:]:
     for f in git('ls-tree','-r','--name-only',r,'monster-hero/data/bout-moves').split():
         s=git('show',f'{r}:{f}');sp=os.path.basename(f)[:-3];cm=''
         for l in s.split('\n'):
-            c=re.match(r' +// (.+)',l);m=re.match(r" +'?([^':(){}]+)'?: \{ (?=len: )",l)
+            c=re.match(r' +// (.+)',l);m=re.match(r" +'?([^':(){}]+)'?: \{ (?=[^{}]*\blen: )",l)
             if c and not m:cm=c[1] if ': ' in c[1] else cm;continue
             if not m:continue
             h=l.split(" k: '")[0];N=lambda k,d:float(x[1]) if(x:=re.search(rf'\b{k}: (-?[\d.]+)',h)) else d;mk=re.search(r'marks: \{([^}]*)\}',h);st=N('stop',90);iv=lambda v:round(v if v<=0 else v+st*.9)

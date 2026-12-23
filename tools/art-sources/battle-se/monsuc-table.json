@@ -317,10 +317,12 @@
   },
   "レッグアーク": {
    "go": [
-    ["release","go-swing",0,-5]
+    ["crouch","v-legarc-crouch",0,-1],
+    ["sweep","v-legarc-sweep",0,-4]
    ],
    "land": [
-    ["hit","k-foot-{n}",0,1]
+    ["hit","v-legarc-hit",0,1],
+    ["fall","v-c-fall-1",0,-2]
    ]
   },
   "セラフキック": {
@@ -375,30 +377,35 @@
    ]
   },
   "ライジングレイヴ": {
-   "go": [
-    ["release","go-leap",0,-5]
-   ],
+   "go": [],
    "land": [
-    ["hit","k-foot-{n}",0,2]
+    ["launch","v-rave-hit-1",0,0],
+    ["dash","v-rave-dash-{m}",0,0],
+    ["heel","v-rave-hit-6",0,0],
+    ["crash","v-rave-crash",0,0]
    ]
   },
   "ダブルサマー": {
    "go": [
-    ["release","go-spin",0,-6]
+    ["crouch","v-summer-crouch",0,-1],
+    ["flip","v-summer-flip-{n}",0,-3]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-foot-{n}",0,1]
+    ["mid","v-summer-hit-1",0,0],
+    ["last","v-summer-hit-2",0,1],
+    ["land","v-c-paws",0,-3],
+    ["fall","v-c-fall-1",0,-4]
    ]
   },
   "メテオドライブ": {
    "go": [
-    ["release","go-leap",0,-6],
-    ["release","go-fall",0,-9]
+    ["jump","v-meteor-jump",0,-4],
+    ["gleam","v-meteor-gleam",0,0],
+    ["dive","v-meteor-dive",0,-5]
    ],
    "land": [
-    ["hit","hit-press-{n}",0,1],
-    ["hit","k-foot-{n}",0,-4]
+    ["hit","v-meteor-hit",0,1],
+    ["skid","v-meteor-skid",0,-4]
    ]
   },
   "体当たり": {
@@ -493,11 +500,14 @@
   },
   "バーストもっさま": {
    "go": [
-    ["gather","mochiki-gather",0,-7],
-    ["release","smash-dash",0,-6]
+    ["plant","v-burstmo-plant",0,-4],
+    ["swell","v-burstmo-swell",0,-3]
    ],
    "land": [
-    ["hit","mochiki-hit-{n}",0,1]
+    ["hit","v-burstmo-hit",0,1],
+    ["bounce1","v-c-fall-1",0,-5],
+    ["bounce2","v-c-fall-3",0,-7],
+    ["pick","v-burstmo-pick",0,-1]
    ]
   },
   "もんた": {
@@ -511,11 +521,12 @@
   },
   "エッジもんた": {
    "go": [
-    ["gather","mochiki-gather",0,-7],
-    ["release","smash-dash",0,-6]
+    ["draw","v-edge-draw",0,-3]
    ],
    "land": [
-    ["hit","mochiki-hit-{n}",0,1]
+    ["hit","v-edge-hit",0,1],
+    ["scrape","v-edge-scrape",0,-4],
+    ["flick","v-edge-flick",0,-4]
    ]
   },
   "ガッチョ": {
@@ -561,12 +572,16 @@
   },
   "アサルトレイド": {
    "go": [
-    ["release","go-warp",0,-9],
-    ["release","smash-dash",0,-6]
+    ["ready","v-assault-ready",0,-1],
+    ["dash","v-assault-dash",0,-4]
    ],
    "land": [
-    ["hit","k-strike-{n}",0,0],
-    ["hit","k-gust-{n}",0,-9]
+    ["hit","v-assault-hit-1",0,0],
+    ["brake","v-assault-brake",0,-2],
+    ["flick","v-assault-flick",0,-3],
+    ["cuts","v-assault-cut-{m}",0,0],
+    ["last","v-assault-hit-5",0,1],
+    ["fall","v-c-fall-1",0,-6]
    ]
   },
   "影撃": {
@@ -731,10 +746,11 @@
   },
   "もっさんスピン": {
    "go": [
-    ["release","go-spin",0,-4]
+    ["spin","v-spin-loop",0,-5]
    ],
    "land": [
-    ["hit","k-body-{n}",0,0]
+    ["mid","v-spin-hit-{m}",0,-1],
+    ["last","v-spin-hit-4",0,0]
    ]
   },
   "竜巻アタック": {
@@ -945,26 +961,29 @@
   },
   "ソニックナイフ": {
    "go": [
-    ["release","go-draw",0,-5]
+    ["draw","v-knife-draw",0,-1],
+    ["swing","v-knife-swing",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0]
+    ["mid","v-knife-hit-1",0,-1],
+    ["last","v-knife-hit-2",0,1]
    ]
   },
   "ガッチョスラント": {
-   "go": [
-    ["release","go-draw",0,-5]
-   ],
+   "go": [],
    "land": [
-    ["hit","k-cut-{n}",0,0]
+    ["mid","v-slant-hit-1",0,-1],
+    ["last","v-slant-hit-2",0,1],
+    ["slide","v-slant-slide",0,-2],
+    ["snap","v-slant-snap",0,-3]
    ]
   },
   "ホリゾンタル・スクエア": {
-   "go": [
-    ["release","go-draw",0,-5]
-   ],
+   "go": [],
    "land": [
-    ["hit","k-cut-{n}",0,0]
+    ["mid","v-square-hit-{m}",0,0],
+    ["last","v-square-hit-4",0,0],
+    ["close","v-square-close",0,-1]
    ]
   },
   "ケーキ入刀": {
@@ -977,11 +996,12 @@
   },
   "ガッチャー・クロス": {
    "go": [
-    ["release","go-draw",0,-6]
+    ["draw","v-cross-draw",0,-2],
+    ["clash","v-cross-clash",0,0]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-cut-{n}",0,1]
+    ["hit","v-cross-hit",0,1],
+    ["crack","v-cross-crack",0,-2]
    ]
   },
   "ブレードダンス": {
@@ -995,74 +1015,87 @@
   },
   "デュアル・サーキュラー": {
    "go": [
-    ["release","go-draw",0,-6]
+    ["ring1","v-dualcir-ring-1",0,-4]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-cut-{n}",0,1]
+    ["mid","v-dualcir-hit-1",0,0],
+    ["last","v-dualcir-hit-2",0,1],
+    ["ring2","v-dualcir-ring-2",0,-5],
+    ["land","v-c-fall-1",0,-6]
    ]
   },
   "スターバースト・ストリーム": {
    "go": [
-    ["release","go-draw",0,-6]
+    ["draw","v-starburst-draw",0,-2]
    ],
    "land": [
-    ["mid","hit-tick-{n}",0,-4],
-    ["last","k-cut-{n}",0,1]
+    ["mid","v-starburst-hit-{m}",0,0],
+    ["last","v-starburst-hit-10",0,1],
+    ["stream","v-starburst-stream",0,-5]
    ]
   },
   "もちき・リープ": {
    "go": [
-    ["release","go-leap",0,-9],
-    ["release","go-draw",0,-6]
+    ["leap","v-leap-dash",0,-4]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,1]
+    ["hit","v-leap-hit",0,1],
+    ["spin","v-leap-spin",0,-3],
+    ["kneel","v-c-fall-3",0,-6]
    ]
   },
   "エアリアルもっちゃん": {
    "go": [
-    ["release","go-leap",0,-9],
-    ["release","go-draw",0,-6]
+    ["jump","v-aerial-jump",0,-4],
+    ["flip","v-aerial-flip-{n}",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,1]
+    ["hit","v-aerial-hit",0,1],
+    ["land","v-c-paws",0,-3]
    ]
   },
   "ソニック・リープ": {
    "go": [
-    ["release","go-leap",0,-9],
-    ["release","go-draw",0,-6]
+    ["leap","v-sonic-leap",0,-4]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,1]
+    ["mid","v-sonic-hit-1",0,-1],
+    ["last","v-sonic-hit-2",0,1],
+    ["land","v-c-fall-2",0,-5]
    ]
   },
   "ブラック・チェイン": {
    "go": [
-    ["release","go-draw",0,-5]
+    ["chain","v-chain-out",0,-3],
+    ["wrap","v-chain-wrap",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","hit-shadow",0,-7]
+    ["hit","v-chain-hit-1",0,0],
+    ["yank","v-chain-hit-2",0,0],
+    ["last","v-chain-hit-3",0,1],
+    ["scatter","v-chain-scatter",0,-2]
    ]
   },
   "ナイトメア・レイド": {
    "go": [
-    ["release","go-draw",0,-5]
+    ["sink","v-nightraid-sink",0,-3],
+    ["creep","v-nightraid-creep",0,-1],
+    ["rise","v-nightraid-rise-{m}",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","hit-shadow",0,-7]
+    ["mid","v-nightraid-hit-{m}",0,-1],
+    ["last","v-nightraid-hit-4",0,1]
    ]
   },
   "ジ・エクリプス": {
    "go": [
-    ["release","go-draw",0,-5]
+    ["sun","v-eclipse-sun",0,-1],
+    ["cover","v-eclipse-cover",0,-3]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","hit-shadow",0,-7]
+    ["mid","v-eclipse-hit-{m}",0,0],
+    ["last","v-eclipse-hit-7",0,1],
+    ["ring","v-eclipse-ring",0,-2]
    ]
   },
   "レクイエムエンド": {
@@ -1186,12 +1219,11 @@
   },
   "枝垂れクロス": {
    "go": [
-    ["release","petal-gust",0,-6],
-    ["release","go-draw",0,-7]
+    ["swing","v-sidare-swing-{n}",0,-4]
    ],
    "land": [
-    ["hit","k-cut-{n}",0,0],
-    ["hit","petal-fall",0,-10]
+    ["hit","v-sidare-hit",0,1],
+    ["droop","v-sidare-droop",0,0]
    ]
   },
   "氷花一閃": {
@@ -1253,10 +1285,12 @@
   },
   "ヴォーパル・ストライク": {
    "go": [
-    ["release","go-swing",0,-8]
+    ["charge","v-vorpal-charge",0,-3],
+    ["thrust","v-vorpal-thrust",0,-5]
    ],
    "land": [
-    ["hit","k-thrust-{n}",0,0]
+    ["hit","v-vorpal-hit",0,1],
+    ["pierce","v-vorpal-pierce",0,-6]
    ]
   },
   "針ぶっさし": {
@@ -1357,18 +1391,25 @@
   },
   "シングルショット": {
    "go": [
-    ["release","go-gun",0,-2]
+    ["aim","v-single-aim",0,-1],
+    ["shot","v-single-shot",0,-2]
    ],
    "land": [
-    ["hit","k-bang-{n}",0,-1]
+    ["hit","v-single-hit",0,1],
+    ["clink","v-single-clink",0,-1]
    ]
   },
   "アクシズバレット": {
    "go": [
-    ["release","go-gun",0,-2]
+    ["ring","v-axis-ring",0,-1],
+    ["aim","v-axis-aim",0,-1],
+    ["shots","v-axis-shot-{m}",0,-5]
    ],
    "land": [
-    ["hit","k-bang-{n}",0,-1]
+    ["mid","v-axis-hit-{m}",0,0],
+    ["last","v-axis-hit-6",0,1],
+    ["final","v-axis-final",0,-3],
+    ["fall","v-c-fall-4",0,-5]
    ]
   },
   "バン": {
@@ -2250,12 +2291,14 @@
   },
   "黒桜吹雪": {
    "go": [
-    ["gather","petal-swirl",0,-5],
-    ["release","petal-gust",0,-3],
-    ["sustainEnd","petal-fall",0,-6]
+    ["swing","v-kurozakura-swing",0,-4],
+    ["tide","v-kurozakura-tide",0,-4]
    ],
    "land": [
-    ["multi","petal-cut-{m}",0,0]
+    ["mid","v-kurozakura-hit-1",0,0],
+    ["last","v-kurozakura-hit-2",0,1],
+    ["close","v-kurozakura-close",0,-2],
+    ["sheath","v-kurozakura-sheath",0,-1]
    ]
   },
   "八嵐天衝": {
@@ -2270,11 +2313,12 @@
   },
   "ブラック・テンペスト": {
    "go": [
-    ["gather","petal-gust",0,-8],
-    ["release","go-spin",0,-4]
+    ["whirl","v-tempest-whirl",0,-3],
+    ["wind","v-tempest-wind",0,-5]
    ],
    "land": [
-    ["hit","k-gust-{n}",0,2]
+    ["mid","v-tempest-hit-{m}",0,-1],
+    ["last","v-tempest-hit-4",0,1]
    ]
   },
   "ブリザード": {
@@ -2371,11 +2415,13 @@
   },
   "ダークホウスト": {
    "go": [
-    ["gather","petal-swirl",0,-7]
+    ["stab","v-dark-stab",0,-3],
+    ["petals","v-dark-petal-{m}",0,-3]
    ],
    "land": [
-    ["hit","hit-bloom",0,0],
-    ["hit","petal-fall",0,-10]
+    ["mid","v-dark-hit-1",0,0],
+    ["last","v-dark-hit-2",0,1],
+    ["fall","v-c-fall-2",0,-5]
    ]
   },
   "ビッグバン": {
@@ -2572,18 +2618,23 @@
   },
   "スタナーブリッツ": {
    "go": [
-    ["gather","ga-static",0,-5]
+    ["charge","v-stunner-charge",0,-1],
+    ["throw","v-stunner-throw",0,-3]
    ],
    "land": [
-    ["hit","k-bolt-{n}",0,1]
+    ["hit","v-stunner-hit",0,1],
+    ["bind","v-stunner-bind",0,-4],
+    ["thump","v-c-fall-2",0,-4]
    ]
   },
   "フォルターブリッツ": {
-   "go": [
-    ["gather","ga-static",0,-5]
-   ],
+   "go": [],
    "land": [
-    ["hit","k-bolt-{n}",0,1]
+    ["clamp","v-folter-hit-1",0,1],
+    ["lift","v-folter-lift",0,-1],
+    ["shock","v-folter-shock-{m}",0,0],
+    ["drop","v-folter-drop",0,-2],
+    ["thump","v-c-fall-1",0,-4]
    ]
   },
   "アクアウェイブ": {
@@ -3140,10 +3191,13 @@
   },
   "ミラージュシフト": {
    "go": [
-    ["release","go-warp",0,-3]
+    ["split","v-mirage-split",0,-2],
+    ["fade","v-mirage-fade-{m}",0,0],
+    ["appear","v-mirage-appear",0,-3]
    ],
    "land": [
-    ["hit","k-strike-{n}",0,1]
+    ["hit","v-mirage-hit",0,1],
+    ["back","v-mirage-back",0,-1]
    ]
   },
   "陽炎": {
@@ -3330,7 +3384,6 @@
   "カオスファイトクラウド": 1.1,
   "KUROMI'S5アタック": 1.1,
   "クロミーズ5突撃": 1.1,
-  "メテオドライブ": -0.5,
   "なめる": 3.5,
   "なめろう": 3.5,
   "ミラージュクロウ": -1.0,
@@ -3369,6 +3422,89 @@
  "finLandDb": -8,
  "techCritLandDb": {
   "セラフ投げ飛ばし": 0,
-  "投げ飛ばし": 0
+  "正拳": -3,
+  "大パンチ": -4,
+  "ストレート": -3,
+  "バックナックル": -1,
+  "超バックナックル": 0,
+  "クロノキネシス": 0,
+  "恨み帳メテオ": 0,
+  "tiger/かみつき": -1,
+  "tiger/ひっかき": 0,
+  "tiger/体当たり": -3,
+  "雷撃": 0,
+  "ワンツー": 0,
+  "影撃": -1,
+  "冷気弾": -1,
+  "超雷撃": 0,
+  "tiger/コンビネーション": 0,
+  "空中回転アタック": 0,
+  "雷撃コンボ": 0,
+  "ブリザード": 0,
+  "突き刺し": -2,
+  "落雷共鳴": 0,
+  "終狼咆哮": 0,
+  "ライジングブースト": 0,
+  "もんた": 0,
+  "もちき": -2,
+  "ガッチョ": 0,
+  "ローリンモッチ": -4,
+  "ぺろりん": 0,
+  "ガッチャー": -3,
+  "もっちゃん": -1,
+  "超ローリンモッチ": 0,
+  "超ガッチョ": -1,
+  "もっさま": -3,
+  "もっさまん": -2,
+  "さくら吹雪": 0,
+  "枝垂ざくら": 0,
+  "宵闇ざくら": 0,
+  "はり手": -2,
+  "サンダー": 0,
+  "レイ": -3,
+  "ハイキック": 0,
+  "ライトニング": 0,
+  "メガレイ": -2,
+  "なげキッス": 0,
+  "ヒールレイド": -1,
+  "バン": 0,
+  "ギガレイ": -1,
+  "投げ飛ばし": 0,
+  "ギガサンダー": -4,
+  "ビッグバン": -2,
+  "ギガライトニング": 0,
+  "ファイトクラウド": 0,
+  "コズミックバン": 0,
+  "アストラルレイ": 0,
+  "エッジもんた": -2,
+  "もちき・リープ": -1,
+  "エアリアルもっちゃん": -4,
+  "ソニック・リープ": 0,
+  "ガッチョスラント": 0,
+  "ガッチャー・クロス": -3,
+  "もっさんスピン": 0,
+  "枝垂れクロス": -3,
+  "バーストもっさま": -2,
+  "ホリゾンタル・スクエア": 0,
+  "ヴォーパル・ストライク": -1,
+  "デュアル・サーキュラー": -3,
+  "ブラック・チェイン": 0,
+  "ブラック・テンペスト": 0,
+  "ナイトメア・レイド": 0,
+  "ジ・エクリプス": 0,
+  "スターバースト・ストリーム": 0,
+  "黒桜吹雪": -1,
+  "シングルショット": -1,
+  "ミラージュシフト": -2,
+  "レッグアーク": -1,
+  "ソニックナイフ": 0,
+  "スタナーブリッツ": -1,
+  "ダブルサマー": 0,
+  "フォルターブリッツ": 0,
+  "メテオドライブ": -1,
+  "ライジングレイヴ": 0,
+  "アサルトレイド": 0,
+  "ダークホウスト": -3,
+  "アクシズバレット": 0
  }
 }
