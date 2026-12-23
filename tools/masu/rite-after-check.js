@@ -27,7 +27,7 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
     for (const re of [/^神殿$/, /^再生 /, /^モッチーの再生詳細を見る$/]) { await tap(re); await page.waitForTimeout(600); await s.dismissOverlays(3); }
     const once = async (skip) => { await tap(/を再生する$/); if (look === 'new') { await seen('.mh-rite[data-ready]', { timeout: 8000 }); if (skip) { await page.waitForTimeout(400); await page.click('.mh-rite', { position: { x: 60, y: 90 } }); } } else await seen('.mh-regeneration-animation'); await page.waitForTimeout(skip ? 300 : 400); await tap(/^一覧へ戻る$/); await page.waitForTimeout(250); await tap(/^モッチーの再生詳細を見る$/); await page.waitForTimeout(350); };
     await once(false); const first = await state(); console.log('1回見た後:', show(first));
-    for (let i = 0; i < 4; i += 1) await once(i % 2 === 1); const five = await state(true); console.log('5回見た後:', show(five));
+    for (let i = 0; i < 4; i += 1) await once(i % 2 === 1); const five = await state(); /* 10回目と同じだけ待ってから測る(前は5回目だけ待ちが短く、その差の約0.7MBが「増えた」と出ていた。2026-12-23) */ console.log('5回見た後:', show(five));
     for (let i = 0; i < 5; i += 1) await once(i % 2 === 1); if (process.env.RITE_BREAK) await page.evaluate((k) => { const c = document.createElement('canvas').getContext('2d'); const f = () => { c.fillRect(0, 0, 200, 200); if (k === 'raf') requestAnimationFrame(f); }; if (k === 'raf') f(); else setInterval(f, 33); }, process.env.RITE_BREAK); /* わざと仕事を残して、この検査が気づくかを見る */
     const ten = await state(); console.log('10回見た後:', show(ten));
     if (process.env.RITE_LONG) { for (let i = 0; i < 10; i += 1) await once(i % 2 === 1); console.log('20回見た後:', show(await state())); }

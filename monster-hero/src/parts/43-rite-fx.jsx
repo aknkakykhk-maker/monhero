@@ -216,39 +216,55 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
   const shown = _dyedColorsOf(baseId, after, src), was = _dyedColorsOf(baseId, before, src), count = dyeRegionCountForArt(baseId, src), rows = Array.from({ length: count }, (_, i) => shown[i] || null);
   const art = (colors) => (isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors);
   useEffect(() => {
-    const el = host.current, q = (n) => el.querySelector(`[data-rite="${n}"]`), W = el.offsetWidth, H = el.offsetHeight, wide = W > H, DP = Math.min(2, window.devicePixelRatio || 1), T = RITE_DYE_T;
-    // 帯の色 = 今回変えた部位の色(元の色へ戻した部位は、うすい金)。変えた所が3色より多くても、帯は4本まで
-    const diff = rows.map((c, i) => [c, was[i] || null]).filter(([a, b]) => a !== b).map(([a]) => (a ? getColorSwatchHex(a) : '#ffe9b0')), inks = [...new Set(diff.length ? diff : rows.filter(Boolean).map(getColorSwatchHex))].slice(0, 4); if (!inks.length) inks.push('#ffe9b0');
+    const el = host.current, q = (n) => el.querySelector(`[data-rite="${n}"]`), W = el.offsetWidth, H = el.offsetHeight, wide = W > H, DP = Math.min(1.25, window.devicePixelRatio || 1), T = RITE_DYE_T; // 光とにじみなので、細かさは控えめでよい
+    // 帯の色 = 今回変えた部位の色(元の色へ戻した部位は、うすい金)。色が多くても3本まで
+    const diff = rows.map((c, i) => [c, was[i] || null]).filter(([a, b]) => a !== b).map(([a]) => (a ? getColorSwatchHex(a) : '#ffe9b0')), inks = [...new Set(diff.length ? diff : rows.filter(Boolean).map(getColorSwatchHex))].slice(0, 3); if (!inks.length) inks.push('#ffe9b0');
     const top = parseFloat(getComputedStyle(el).paddingTop) || 0, area = wide ? H : H - q('result').offsetHeight - 8, X = wide ? W * .27 : W / 2, mh = wide ? Math.min(area * .78, W * .46) : Math.min(area * .66, W * .88), low = wide ? H * .92 : area - Math.max(8, area * .05), s = Math.max(mh / 1.45 / RITE_DISC.rim, Math.min(W * .00146, low / 950)), feet = Math.min(low, 950 * s); // 絵の上の端が、画面の上に空きを作らない大きさにする
     const put = (e, x, y, w, h) => { e.style.left = `${x}px`; e.style.top = `${y}px`; e.style.width = `${w}px`; e.style.height = `${h}px`; };
     const place = q('place'); put(place, X - RITE_DISC.cx * s, feet - 950 * s, RITE_DISC.size * s, RITE_DISC.size * s);
-    const [oldMon, newMon] = el.querySelectorAll('[data-rite="mon"]'), [back, front] = [q('back'), q('front')], shade = q('shade'), res = q('result');
-    for (const m of [oldMon, newMon]) put(m, X - mh / 2, feet - mh, mh, mh); put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13); shade.style.opacity = .6; q('foot').style.opacity = wide ? 1 : .85;
-    for (const c of [back, front]) { c.width = W * DP; c.height = H * DP; } const xb = back.getContext('2d'), xf = front.getContext('2d'), rx = mh * .56, ry = rx * .2, head = feet - mh * 1.06;
-    const drop = (c, x, y, r, a, color) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = color; c.beginPath(); c.moveTo(0, -r * 1.9); c.quadraticCurveTo(r * 1.15, -r * .2, r, r * .35); c.arc(0, r * .35, r, 0, Math.PI); c.quadraticCurveTo(-r * 1.15, -r * .2, 0, -r * 1.9); c.fill(); c.fillStyle = '#ffffffb0'; c.beginPath(); c.arc(-r * .32, r * .2, r * .24, 0, RITE_TAU); c.fill(); c.restore(); };
-    // 帯の1本。奥の半分は体の後ろ、手前の半分は体の前に描く。先は太く、後ろは細く消える
-    const ribbon = (y, turn, k, thick) => { const N = 40, len = RITE_TAU * .8, first = turn + k * RITE_TAU / Math.max(2, inks.length), at = (u) => { const a = first - u * len; return [X + Math.cos(a) * rx, y + Math.sin(a) * ry + u * mh * .16 + Math.sin(a * 3 + u * 5) * mh * .008, a]; };
-      // 太い地 → 下の影 → 上の照り。1つずつ通して描く(継ぎ目を見せない)
-      for (const [m, st, dy] of [[1, inks[k % inks.length], 0], [.34, '#0000002e', .3], [.2, '#ffffffa8', -.24]]) for (const c of [xb, xf]) { c.fillStyle = st; let run = []; const flush = () => { if (run.length > 1) { c.beginPath(); run.forEach(([x, yy, w], i) => (i ? c.lineTo(x, yy - w) : c.moveTo(x, yy - w))); [...run].reverse().forEach(([x, yy, w]) => c.lineTo(x, yy + w)); c.fill(); } run = []; };
-        for (let i = 0; i <= N; i += 1) { const u = i / N, [x, yy, a] = at(u), w = thick * Math.pow(1 - u, .8) * Math.min(1, .55 + u * 9); const mine = (Math.sin(a) > 0 ? xf : xb) === c; if (mine) run.push([x, yy + w * dy, w * m * .5 + .2]); else { if (run.length) run.push([x, yy + w * dy, w * m * .5 + .2]); flush(); } } flush();
-        if (c === (Math.sin(first) > 0 ? xf : xb) && m === 1) { const [x, yy] = at(0); c.beginPath(); c.arc(x, yy, thick * .36, 0, RITE_TAU); c.fill(); } } };
+    const [oldMon, newMon] = el.querySelectorAll('[data-rite="mon"]'), wet = q('wet'), [back, front] = [q('back'), q('front')], shade = q('shade'), res = q('result');
+    // 新しい色の絵は、ひとまわり大きい箱(wet)に入れて、箱ごと下からぼかして見せる(しっぽなど、枠から出る所も切らない)
+    const mw = mh * 1.3, wh = mh * 1.18, wl = X - mw / 2, wt = feet - mh * 1.12; put(wet, wl, wt, mw, wh); put(oldMon, X - mh / 2, feet - mh, mh, mh); put(newMon, X - mh / 2 - wl, feet - mh - wt, mh, mh);
+    put(shade, X - mh * .42, feet - mh * .07, mh * .84, mh * .13); shade.style.opacity = .6; q('foot').style.opacity = wide ? 1 : .85;
+    const ch = Math.min(H, feet + mh * .6); for (const c of [back, front]) { c.width = W * DP; c.height = ch * DP; c.style.height = `${ch}px`; } const xb = back.getContext('2d'), xf = front.getContext('2d'), rx = mh * .52, ry = rx * .24, head = feet - mh * 1.04;
+    // 光のにじみの判子。1色につき1枚だけ作り、押して並べて筋にする(毎コマ、ぼかしを計算しない)
+    const blot = (color, hard) => { const c = riteCanvas(64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(hard, '#ffffffb8'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, 64, 64); return c; };
+    const paint = inks.map((c) => blot(c, .42)), white = blot('#fff', .3), ink0 = blot('#000', .5), dab = (c, img, x, y, w, h, a, turn = 0) => { if (a <= .01 || w < .3) return; c.globalAlpha = Math.min(1, a); if (turn) { c.save(); c.translate(x, y); c.rotate(turn); c.drawImage(img, -w / 2, -h / 2, w, h); c.restore(); } else c.drawImage(img, x - w / 2, y - h / 2, w, h); };
+    // 境目の形(波打って染みこむ縁)は最初に1枚だけ作り、上へ動かすだけにする(毎コマ作り直さない)
+    const edgeH = mh * .4, edge = riteCanvas(mw * 1.3 / 2, (edgeH + wh * 1.6) / 2), ex = edge.getContext('2d'); ex.scale(.5, .5); ex.fillStyle = '#000'; ex.fillRect(0, edgeH * .62, mw * 1.3, wh * 2);
+    for (let i = 0; i < 26; i += 1) { const w = mh * (.15 + .16 * riteRnd(i + 3)); ex.drawImage(ink0, i / 25 * mw * 1.3 - w, edgeH * (.5 + .14 * Math.sin(i * 1.9)) - w * .5 + riteRnd(i + 40) * mh * .05, w * 2, w * 1.7); }
+    { const m = `url(${edge.toDataURL()})`; for (const k of ['maskImage', 'webkitMaskImage']) wet.style[k] = m; for (const k of ['maskSize', 'webkitMaskSize']) wet.style[k] = `${mw * 1.3}px ${edgeH + wh * 1.6}px`; for (const k of ['maskRepeat', 'webkitMaskRepeat']) wet.style[k] = 'no-repeat'; edge.width = 0; }
+    const ease = (v) => (v < .5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2), rise = (t) => ease(riteSeg(t, T.rise, T.top)), lanes = Math.max(2, Math.min(3, inks.length));
+    // 筋の先の場所。k 本目ごとに、回る速さと上る速さが違う(追いかけ合う)。はじけた後は外へほどける
+    const tip = (k, t) => { const u = (t - 110) / (T.top - 110), a = k * RITE_TAU / lanes + u * (9.4 + k * 1.5) + Math.sin(u * 5 + k * 2.1) * .5, over = Math.max(0, t - T.top) / 260, e = Math.max(0, Math.min(1.04, rise(t) + Math.sin(u * 7.5 + k * 2.4) * .07 * Math.sin(Math.max(0, Math.min(1, u)) * Math.PI))) + over * .12, w = rx * (1.02 + .1 * Math.sin(u * 6 + k * 3) + over * .5); return [X + Math.cos(a) * w, feet + ry * .1 + (head - feet) * e + Math.sin(a) * ry, Math.sin(a), a]; };
+    const streak = (k, t, power) => { const N = 34, long = 430, ink = paint[k % inks.length], color = inks[k % inks.length], dots = [];
+      for (let i = 0; i <= N; i += 1) { const u = i / N, at = t - u * long; if (at < 110) break; const [x, y, z] = tip(k, at); dots.push([x, y, z > 0 ? xf : xb, u, mh * power * (Math.pow(Math.min(1, u / .26), .8) * Math.pow(1 - u, 1.05) + .05 * (1 - u)) * (.9 + .2 * Math.sin(u * 13 + k * 2 + t * .008)) * (z > 0 ? 1 : .74) * (.32 + .68 * Math.sqrt(Math.abs(z)))]); } // 横で折り返す所は細くする
+      dots.forEach((d, i) => { const [ax, ay] = dots[Math.max(0, i - 1)], [bx, by] = dots[Math.min(dots.length - 1, i + 1)], n = Math.hypot(bx - ax, by - ay) || 1; d.push(-(by - ay) / n, (bx - ax) / n); }); // 進む向きに直角(太さはこの向きに取る)
+      for (let i = dots.length - 1; i >= 0; i -= 1) { const [x, y, c, u, w] = dots[i]; if (i % 2 === 0) dab(c, ink, x, y, w * .52, w * .44, .34 * (1 - u * .6)); else dab(c, ink, x, y, w * .27, w * .25, .62 * (1 - u * .8)); } // 外へにじむ色
+      // 切れ目の無い筋を重ねる: はけの筋(上下に少しずれた細い線)→ 色の芯 → まん中の白い光。shift = 上下のずれ・wide = 太さ
+      const line = (shift, wide, st, al, till = 1) => { for (const c of [xb, xf]) { c.fillStyle = st; c.globalAlpha = al * Math.min(1, power * 1.7); let run = []; const flush = () => { if (run.length > 2) { c.beginPath(); run.forEach(([x, y, h, nx, ny], i) => (i ? c.lineTo(x - nx * h, y - ny * h) : c.moveTo(x - nx * h, y - ny * h))); for (let i = run.length - 1; i >= 0; i -= 1) { const [x, y, h, nx, ny] = run[i]; c.lineTo(x + nx * h, y + ny * h); } c.fill(); } run = []; };
+        for (const [x, y, own, u, w, nx, ny] of dots) { if (u > till) break; const off = w * shift * (1 + .5 * Math.sin(u * 17 + shift * 40)), pt = [x + nx * off, y + ny * off, Math.max(0, w * wide * (1 - Math.pow(u / till, 3))), nx, ny]; run.push(pt); if (own !== c) { if (run.length > 1) flush(); run = [pt]; } } flush(); } };
+      line(-.085, .012, color, .8, .9); line(.095, .016, color, .75, .8); line(.06, .009, '#fff', .5, .6); line(0, .052, color, .85); line(0, .032, '#fff', .3, .85); line(-.004, .019, '#fff', .95, .7); };
     const render = (t) => {
-      for (const c of [xb, xf]) { c.setTransform(DP, 0, 0, DP, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, H); }
-      const up = riteSeg(t, T.rise, T.top), e = up < .5 ? 2 * up * up : 1 - Math.pow(-2 * up + 2, 2) / 2, y = feet + ry * .2 + (head - feet) * e, on = t >= T.top, tb = t - T.top;
-      // 境目は、手前の帯の丸みに沿わせる。上は前の色、下は新しい色
-      const edge = Array.from({ length: 17 }, (_, i) => { const u = i / 16 * 2 - 1, px = X + u * mh * .75; return [px - (X - mh / 2), y + Math.sqrt(Math.max(0, 1 - Math.pow((px - X) / rx, 2))) * ry - (feet - mh)]; });
-      oldMon.style.opacity = on ? 0 : 1; newMon.style.opacity = t > T.rise ? 1 : 0; newMon.style.clipPath = on ? 'none' : `polygon(${edge.map(([a, b]) => `${a.toFixed(1)}px ${b.toFixed(1)}px`).join(',')},${mh * 1.3}px ${mh * 1.3}px,${-mh * .3}px ${mh * 1.3}px)`;
-      const pop = on ? 1 + .06 * Math.sin(Math.min(1, tb / 300) * Math.PI) : 1; newMon.style.transform = `scale(${pop})`;
-      if (t < T.top + 120) { // しずくが集まる → 帯になって上る
-        for (let i = 0; i < 16; i += 1) { const l = riteSeg(t, riteRnd(i) * 130, 170 + riteRnd(i) * 130); if (l <= 0 || l >= 1) continue; const a = riteRnd(i + 9) * RITE_TAU, d = 1 - l * l; drop(xf, X + Math.cos(a) * rx * (.9 + d * .5), feet - d * mh * (.5 + riteRnd(i + 4) * .5), 3 + 4 * riteRnd(i + 2), 0, inks[i % inks.length]); }
-        const grow = riteSeg(t, 120, 320) * (1 - riteSeg(t, T.top - 40, T.top + 120)); if (grow > 0) for (let k = 0; k < Math.max(2, inks.length); k += 1) ribbon(y, t * .0125, k, mh * .13 * grow);
-        for (let i = 0; i < 26; i += 1) { const st = T.rise + riteRnd(i) * (T.top - T.rise - 120), l = riteSeg(t, st, st + 420); if (l <= 0 || l >= 1) continue; const u0 = riteSeg(st, T.rise, T.top), e0 = u0 < .5 ? 2 * u0 * u0 : 1 - Math.pow(-2 * u0 + 2, 2) / 2, side = riteRnd(i + 3) > .5 ? 1 : -1; xf.globalAlpha = 1 - l * l; drop(xf, X + side * (rx + l * mh * (.08 + .2 * riteRnd(i + 5))), feet + (head - feet) * e0 - Math.sin(l * 2.4) * mh * .13 + l * l * mh * .16, 2 + 3.5 * riteRnd(i + 7), side * l * 2.4, inks[i % inks.length]); xf.globalAlpha = 1; }
+      for (const c of [xb, xf]) { c.setTransform(DP, 0, 0, DP, 0, 0); c.globalAlpha = 1; c.clearRect(0, 0, W, ch); }
+      const on = t >= T.top + 60, tb = t - T.top, y = feet + mh * .05 + (head - mh * .06 - feet) * rise(t - 60) - wt;
+      // 境目: 大きさの違うにじみを横に並べ、波打たせながら上へ染みこませる。その下は全部新しい色
+      oldMon.style.opacity = on ? 0 : 1; wet.style.opacity = t > T.rise ? 1 : 0;
+      if (on) wet.style.webkitMaskImage = wet.style.maskImage = 'none'; else if (t > T.rise) wet.style.webkitMaskPosition = wet.style.maskPosition = `${(-mw * .15 + Math.sin(t * .006) * mw * .07).toFixed(1)}px ${(y - edgeH * .5).toFixed(1)}px`;
+      if (tb > 0) newMon.style.transform = `scale(${1 + .05 * Math.sin(Math.min(1, tb / 320) * Math.PI)})`;
+      if (t < T.top + 260) {
+        for (let i = 0; i < 22; i += 1) { const l = riteSeg(t, riteRnd(i) * 120, 170 + riteRnd(i) * 150); if (l <= 0 || l >= 1) continue; const a = riteRnd(i + 9) * RITE_TAU + l * 1.6, d = 1 - l * l, r = mh * (.02 + .035 * riteRnd(i + 2)); dab(xf, paint[i % inks.length], X + Math.cos(a) * rx * (.5 + d * .9), feet - d * mh * (.25 + riteRnd(i + 4) * .6) + Math.sin(a) * ry, r * 1.7, r * 1.7, .9 * Math.sin(l * Math.PI)); }
+        const power = riteSeg(t, 110, 330) * (1 - riteSeg(t, T.top - 20, T.top + 190)); if (power > .02) for (let k = 0; k < lanes; k += 1) streak(k, t, power);
+        // 筋のふちから散る、絵の具のしぶきと光の粒
+        for (let i = 0; i < 42; i += 1) { const st = 170 + i / 42 * (T.top - 170), l = riteSeg(t, st, st + 260 + 220 * riteRnd(i)); if (l <= 0 || l >= 1) continue; const k = i % lanes, [x0, y0, z, a] = tip(k, st), v = mh * (.07 + .17 * riteRnd(i + 5)), px = x0 + (Math.cos(a) * .9 - Math.sin(a) * .5) * v * riteOut(l), up = .5 + riteRnd(i + 8), py = y0 - v * up * riteOut(l) + l * l * mh * .12, c = z > -.2 ? xf : xb, r = mh * (.01 + .02 * riteRnd(i + 2)) * (1 - l * .5);
+          if (i % 3) dab(c, paint[k % inks.length], px, py, r * 2.1, r * 3.4, 2.2 * (1 - l), Math.atan2(-up + l * 2, Math.cos(a)) + Math.PI / 2); else { dab(c, paint[k % inks.length], px, py, r * 5, r * 5, .5 * (1 - l)); dab(c, white, px, py, r * 1.9, r * 1.9, 1 - l); } }
       }
-      if (on) { // 頭の上ではじける → つやが走る
-        const l = riteSeg(tb, 0, 620); if (l < 1) for (let i = 0; i < 34; i += 1) { const a = -Math.PI / 2 + (riteRnd(i) - .5) * 3.5, v = mh * (.35 + .5 * riteRnd(i + 6)), o = riteOut(l), px = X + Math.cos(a) * (rx * .4 + v * o), py = head + Math.sin(a) * v * o * .55 + l * l * mh * .75; xf.globalAlpha = 1 - l * l; drop(xf, px, py, 2.5 + 5 * riteRnd(i + 2), a + Math.PI / 2 + l * 2, inks[i % inks.length]); } xf.globalAlpha = 1;
-        const g = riteSeg(tb, 40, 460); if (g > 0 && g < 1) { xb.save(); xb.globalCompositeOperation = 'lighter'; const gg = xb.createRadialGradient(X, feet - mh * .5, mh * .1, X, feet - mh * .5, mh * .95); gg.addColorStop(0, inks[0]); gg.addColorStop(1, '#0000'); xb.globalAlpha = .75 * (1 - g); xb.fillStyle = gg; xb.fillRect(0, 0, W, H); xb.restore(); }
-        for (let i = 0; i < 6; i += 1) { const st = 120 + i * 70, k = riteSeg(tb, st, st + 330); if (k <= 0 || k >= 1) continue; const z = Math.sin(k * Math.PI) * mh * (.035 + .03 * riteRnd(i)), px = X + (riteRnd(i + 11) - .5) * mh * .7, py = feet - mh * (.2 + .7 * riteRnd(i + 21)); xf.fillStyle = '#fff'; xf.beginPath(); for (let n = 0; n < 8; n += 1) { const a = n * Math.PI / 4, r = n % 2 ? z * .22 : z * 1.6; xf.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r); } xf.fill(); }
+      if (tb > -60) { // 選んだ色の光が、体から外へふわっと広がって消える
+        const cy = feet - mh * .5; inks.forEach((_, k) => { const l = riteSeg(tb, -60 + k * 70, 560 + k * 70); if (l <= 0 || l >= 1) return; const o = riteOut(l), a = k * RITE_TAU / inks.length - 1.3, far = inks.length > 1 ? mh * .16 * o : 0, w = mh * (.9 + 1.25 * o); dab(xb, paint[k], X + Math.cos(a) * far, cy + Math.sin(a) * far, Math.min(w, W * 1.5), w, .8 * Math.sin(Math.min(1, l * 3.2) * Math.PI / 2) * (1 - l)); });
+        const g = riteSeg(tb, -60, 300); if (g < 1) dab(xf, white, X, cy, mh * (1.5 + .8 * g), mh * (1.7 + .8 * g), .42 * Math.sin(Math.min(1, g * 4) * Math.PI / 2) * (1 - g));
+        for (let i = 0; i < 26; i += 1) { const l = riteSeg(tb, riteRnd(i) * 160, 420 + riteRnd(i + 1) * 340); if (l <= 0 || l >= 1) continue; const a = riteRnd(i + 13) * RITE_TAU, o = riteOut(l), d = mh * (.28 + .5 * riteRnd(i + 6) * o + .12 * o), r = mh * (.012 + .022 * riteRnd(i + 2)), px = X + Math.cos(a) * d, py = cy + Math.sin(a) * d * 1.05 - l * mh * .07; dab(xf, paint[i % inks.length], px, py, r * 2.6, r * 2.6, .85 * (1 - l)); if (i % 2) dab(xf, white, px, py, r, r, 1 - l); }
       }
+      for (const c of [xb, xf]) c.globalAlpha = 1;
       const r = riteOut(riteSeg(t, T.top + 60, T.ready)); res.style.opacity = r; res.style.transform = `translateY(${(1 - r) * 34}px)`; res.style.pointerEvents = t >= T.ready ? 'auto' : 'none';
     };
     let raf = 0, start = 0, gone = false, told = false, live = false; const finish = () => { if (told) return; told = true; setDone(true); riteChips(false); };
@@ -259,14 +275,14 @@ const RefreshDyeRite = ({ baseId, src, name, before, after, onClose }) => {
       live = true; render(0); el.setAttribute('data-ready', '1'); if (jump) { end(); return; }
       const step = (now) => { if (!start) start = now; const t = Math.min(T.end, now - start); render(t); if (t >= T.ready) finish(); if (t < T.end) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
     wait();
-    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); for (const c of [back, front]) { c.width = 0; c.height = 0; } };
+    return () => { gone = true; riteChips(true); cancelAnimationFrame(raf); for (const c of [back, front, ...paint, white, ink0]) { c.width = 0; c.height = 0; } };
   }, []);
   const mon = (key, colors) => <div key={key} data-rite="mon" aria-hidden="true"><DyedMonsterImage baseId={baseId} src={src} alt="" masuColors={art(colors)} className="w-full h-full object-contain" draggable={false}/></div>;
   return (
     <div ref={host} data-mh-rite="dye" className="mh-rite" role="dialog" aria-modal="true" aria-label={`${name}の色が変わりました`} onClick={() => { if (done) onClose(); else skip.current(); }}>
       <img data-rite="place" src={RITE_DISC.src} alt="" draggable={false}/><div data-rite="foot"/>
       <canvas data-rite="back" aria-hidden="true"/><div data-rite="shade"/>
-      {mon('old', before)}{mon('new', after)}
+      {mon('old', before)}<div data-rite="wet">{mon('new', after)}</div>
       <canvas data-rite="front" aria-hidden="true"/>
       <div data-rite="result" className="mh-rite-result" role="status" aria-live="polite">
         <div className="mh-rite-name"><b>{name}</b><span>染まった！</span></div>
