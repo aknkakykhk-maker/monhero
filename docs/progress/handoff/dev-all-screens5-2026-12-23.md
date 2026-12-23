@@ -123,7 +123,7 @@
 | 染色が決まった時の演出(ギシキくん2) | 2af1c11a → 束4の後に出し直し | ミハリ OK・全体の検査待ち |
 | モンサクの新しい試合(エンシュツくん6) | claude/monsuc-bout-final-20261223 | 先端待ち |
 | 公開する時の状態で見る(シクミくん3) | 先端待ち | ミハリ必須 |
-| 技の音の0.1秒の遅れ(オンガクくん3) | 先端待ち | #10644 の上 |
+| #10651 技の音の0.1秒の遅れ | 21e57589 | ミハリ OK・CI 待ち。#10644 と一緒か、その後に |
 
 **印を入れた形の赤**(版 e080bf74。束4・ビートの前。直しは今夜 24:00)
 
@@ -131,7 +131,7 @@
 | --- | --- | --- |
 | セイトンくん2 | stack-marks-overlap・sorashido-copy-predict・battle-effects-live・tactics-clear・ai-copy-invariants・ghost | 返事待ち。本物の恐れがある物から |
 | マトメくん(claude/beat-flagon-fix-1223) | rhythm-hell-entry(本物の見込み・写真を窓口へ)・webgl-fallback・dungeon-retreat・calibration・song-notice-landscape・event-ranking-landscape。rotated-screens と options-reach は #10641 で直っているはず | 24:00 まで |
-| ソダテくん4 | monsuc-beta・kiki-aid・wear は直して取り込み済み(d1a99ecf)。arena(決着の音 0/0)・success-screen は返事待ち | 24:00 まで |
+| ソダテくん5 | monsuc-beta・kiki-aid・wear は直して取り込み済み(d1a99ecf)。arena(決着の音 0/0)・success-screen は返事待ち | 24:00 まで |
 | シラセくん4 | type-badge・feature-check・xmas-text-wrap(ヘルプの折れ27件) | 24:00 まで |
 | モデルくん | kenshi-mocchi(5/8)・dye-edge と dye-v2 の塗り残し(#10648 で入るか) | 24:00 まで |
 | タクジョウくん4 | card-battle・card-pack-stone は #10652 で直し済み(どちらも検査の側) | |
@@ -156,10 +156,11 @@ page-zoom-guard-check は、印が切でも同時に回した時に1度落ちた
 
 **公開の PR で忘れない物**: 更新履歴の「ボタンや育成の音が、新しくなりました」の時刻 / オンガクくんの README の3行を本文へ / #10553 の更新履歴の1件目を消す / お知らせは paste.js で貼る(--monsuc は試合の技を出す時だけ) / 助手の絵の撮り直し / visual-intended.json / iPhone の一覧 `docs/progress/big-update-release/IPHONE-CHECK.md`(下書き)を仕上げる
 
+- 朝の最後の先端が決まったら、オンガクくん3へ番号を送る(音の通しの2回目)
 - 社長・窓口の返事待ち: 番号の無い画面の写真の OK / 重さが残った時に出すか / 新しい試合の技を入れるか
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: 公開の約30分前のモンサク β4 の SQL・公開の後の assistant-chat の配り直し
 
-**会話**: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリくん7 session_0113GBaD58A6Q2voDbKYksJ4 / マトメくん session_0113GBaFDmcv4uhGHobMz5nF / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / ソダテくん4 session_0113GBaBPEXZmMZPUzh4f2Nz / シラセくん4 session_0113GBaD9gzvgKVckqMKZiaG / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ギシキくん2 session_0113GBaEsJowt9itAjeKNSeG / タクジョウくん4 session_0113GBaEKqy3wTRKftFA4ict / オンガクくん3 session_0113GBaBSYwwFaLVTBjwJbpe / エンシュツくん6 session_0113GBaAsKCNGPNeujwVy1KR / ジンくん3 session_0113GBaBxXkZBZwAroMNwFvq / ハデヤくん session_0113GBaBQp31S7irC1MQCJ4r / シツライくん3 session_0113GBaB1ruGEob2ftxAXLds / シクミくん3 session_0113GBaE7q9q6oYEY8Lz2uc1 / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ / ハナサキくん session_0113GBaCkxGB8wB2RK3hPizJ。仕事の札は 88番
+**会話**: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係10 session_0113GBaEwybPkRa48YMz4oZm / ミハリくん7 session_0113GBaD58A6Q2voDbKYksJ4 / マトメくん session_0113GBaFDmcv4uhGHobMz5nF / セイトンくん2 session_0113GBaEbzKMDuDBDP5PFFqf / ソダテくん5 session_0113GBaEQ9gVXtisA3MDGENA / シラセくん4 session_0113GBaD9gzvgKVckqMKZiaG / モデルくん session_0113GBaD7x4qVNKuQ4DsR8tn / ギシキくん2 session_0113GBaEsJowt9itAjeKNSeG / タクジョウくん4 session_0113GBaEKqy3wTRKftFA4ict / オンガクくん3 session_0113GBaBSYwwFaLVTBjwJbpe / エンシュツくん6 session_0113GBaAsKCNGPNeujwVy1KR / ジンくん3 session_0113GBaBxXkZBZwAroMNwFvq / ハデヤくん session_0113GBaBQp31S7irC1MQCJ4r / シツライくん3 session_0113GBaB1ruGEob2ftxAXLds / シクミくん3 session_0113GBaE7q9q6oYEY8Lz2uc1 / アワセくん session_0113GBaBs5axLmCo8oAN9ibQ / ハナサキくん session_0113GBaCkxGB8wB2RK3hPizJ。仕事の札は 88番
 
 ## 社長の決めごと(2026-12-18 から・この部に関わる分)
 
