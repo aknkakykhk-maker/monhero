@@ -12,21 +12,37 @@ const msxBox = (c, k, x, y, w, h, a = 1, r = 0, tint = '') => { if (a <= 0.004 |
 const msxStrip = (c, P, w0, w1, k, a = 1, a1 = a, tint = '') => { c.tint = msxFxTint(tint); c.strip(P, w0, w1, k, a, a1); c.tint = 0; };
 const MSX_FX_TRIO = ['#ff6a7a', '#ffd23f', '#5cbcff'];
 const msxCol = (S, v, i = 0) => (!v ? '' : v === 'me' ? S.c[1] : v === 'me0' ? S.c[0] : v === 'me2' ? S.c[2] : v === 'trio' ? MSX_FX_TRIO[i % 3] : v);
-const msxPuff = (c, x, y, q, z, d, n = 5, tint = '') => { if (q < 0) return; for (let i = 0; i < n; i++) { const u = q / (520 + 260 * msxFxRnd(i)); if (u < 1) msxPic(c, tint ? 'puff' : 'sand', x + d * (14 + 60 * msxO3(u) * (0.4 + i / n)) + (d ? 0 : (i - (n - 1) / 2) * z * 0.34 * (1 + msxO3(u))), y - z * 0.16 - 30 * u * msxFxRnd(i * 3), z * (0.62 + 0.85 * msxO3(u)), Math.pow(1 - u, 0.7), 0, 1, 1, tint); } };
-const msxQuake = (c, x, y, q, z, l = 560) => { if (q < 0 || q > l) return; msxPic(c, 'crack', x, y, z * 0.36 * (0.55 + 0.45 * msxO3(q / 110)), 1 - msxPr(q, l * 0.55, l * 0.45)); };
+const msxPuff = (c, x, y, q, z, d, n = 5, tint = '') => { if (q < 0) return; for (let i = 0; i < n; i++) { const u = q / (520 + 260 * msxFxRnd(i)); if (u < 1) msxPic(c, tint ? 'puff' : 'sand', x + d * (14 + 60 * msxO3(u) * (0.4 + i / n)) + (d ? 0 : ((i - (n - 1) / 2) * 0.42 + (msxFxRnd(i * 11) - 0.5) * 0.5) * z * (1 + msxO3(u))), y - z * 0.12 - z * 0.5 * u * msxFxRnd(i * 3), z * (0.34 + 0.4 * msxFxRnd(i * 7) + 0.55 * msxO3(u)), Math.pow(1 - u, 0.8) * 0.8, 0, 1.3, 0.78, tint); } };
+const msxQuake = (c, x, y, q, z, l = 560) => { if (q < 0 || q > l) return; msxPic(c, 'crack', x, y, z * 0.30 * (0.55 + 0.45 * msxO3(q / 110)), 1 - msxPr(q, l * 0.55, l * 0.45)); };
 // 飛び散る物: 投げ上げて落ちる
 const msxFly = (c, S, n, q, o) => {
   if (q < 0) return; const H = msxFxRnd, ks = o.k, sd = o.sd || 0;
   for (let i = 0; i < n; i++) { const u = q / (o.life * (0.7 + 0.5 * H(i * 3 + sd))); if (u >= 1) continue; const a = o.an + (H(i + sd) - 0.5) * o.sp, v = o.v * (0.45 + 0.75 * H(i * 5 + sd)), x = o.x + Math.cos(a) * v * msxO3(u), y = Math.min(S.G, o.y + Math.sin(a) * v * msxO3(u) + o.g * u * u); msxPic(c, ks[i % ks.length], x, y, o.s * (0.6 + 0.75 * H(i * 7 + sd)), msxCl((1 - u) * 3.2), o.spin ? i + q / 130 * (H(i) - 0.5) * o.spin : 0, 1, 1, o.c || ''); }
 };
 // 当たりの星: 外・中・芯の3色を重ねる
-const msxImp = (c, x, y, q, z, c1, c2, r = 0.2) => { if (q < 0 || q > 260) return; const s = z * 1.5 * msxBk(q / 75), a = 1 - msxPr(q, 95, 145); msxPic(c, 'hit', x, y, s, a, r, 1, 1, c1); msxPic(c, 'hit', x, y, s * 0.78, a, r, 1, 1, c2); msxPic(c, 'hit', x, y, s * 0.58, a, r); };
+const msxImp = (c, x, y, q, z, c1, c2, r = 0.2) => { if (q < 0 || q > 260) return; const s = z * 1.12 * msxBk(q / 75), a = 1 - msxPr(q, 80, 110); msxPic(c, 'hit', x, y, s, a, r, 1, 1, c1); msxPic(c, 'hit', x, y, s * 0.78, a, r, 1, 1, c2); msxPic(c, 'hit', x, y, s * 0.58, a, r); };
 // 力をこめる溜め: 足もとの砂と小石が浮き、こめる所へ筋が集まる
 const msxBrace = (c, S, x, y, t, dur, z, tint = '') => {
   const a = msxEnv(t, 0, dur + 40, 90, 60), H = msxFxRnd; if (a <= 0) return;
   for (let i = 0; i < 10; i++) { const v = msxFr(t / 330 + H(i)), an = i * 2.4, D = z * (1 - v); msxBox(c, 'streak', x + Math.cos(an) * D, y + Math.sin(an) * D, 14 + 26 * (1 - v), 4, a * msxEnv(v, 0, 1, 0.2, 0.1), an + Math.PI, tint); }
   for (let i = 0; i < 7; i++) { const u = msxFr(t / 520 + H(i * 3)); msxPic(c, i % 3 ? 'grit' : `stone${i % 2}`, S.ax + (H(i * 5) - 0.5) * S.aw * 2.6, S.G - u * S.ah * 0.4, i % 3 ? 5 : 11, a * msxEnv(u, 0, 1, 0.15, 0.4), i + t / 200); }
 };
+
+// ---- 振り付け: 1技ずつの体の動きと相手の飛び方を、時刻と形で書く ----
+//   '-430 d-.12 w1.16 h.8 o | 0 x1 r.1 i | …' = 当たりからのms と、その時の形。となりの形へなめらかにつなぐ(i だんだん速く / o だんだん遅く / l 同じ速さ)
+//   x 相手までの距離(1 = 届く所)/ d 横のずれ(体の背に対して。相手の側が正)/ y 浮く高さ(背に対して)/ r 傾き / w 横の伸び / h 縦の伸び / s 体を軸に回る(回)/ v 横へくるっと回る(回)/ a 濃さ / f 後ろ向き
+//   書かなかった x d y s v a f は前のまま、r w h はもとの形へ戻る
+const MSX_FX_KEYS = new Map();
+const msxFxKeys = (str) => {
+  let L = MSX_FX_KEYS.get(str); if (L) return L; let p = { x: 0, d: 0, y: 0, s: 0, v: 0, a: 1, f: 0 };
+  L = str.split('|').map((g) => { const w = g.trim().split(/\s+/), o = { ...p, r: 0, w: 1, h: 1, e: 's', t: Number(w[0]) }; w.slice(1).forEach((k) => { if (/^[iols]$/.test(k)) o.e = k; else o[k[0]] = Number(k.slice(1)); }); p = { x: o.x, d: o.d, y: o.y, s: o.s, v: o.v, a: o.a, f: o.f }; return o; });
+  MSX_FX_KEYS.set(str, L); return L;
+};
+const msxFxPose = (str, q) => {
+  const L = msxFxKeys(str); let i = 0; while (i < L.length - 1 && q >= L[i + 1].t) i++; const a = L[i], b = L[i + 1]; if (!b || q <= a.t) return a;
+  const u = (q - a.t) / (b.t - a.t), k = b.e === 'i' ? u * u * u : b.e === 'o' ? msxO3(u) : b.e === 'l' ? u : msxEz(u), o = { f: u > 0.5 ? b.f : a.f }; for (const n of ['x', 'd', 'y', 'r', 'w', 'h', 's', 'v', 'a']) o[n] = msxLp(a[n], b[n], k); return o;
+};
+const msxFxBodyOf = (o, d, reach, z) => { const y = Math.cos(o.v * MSX_FX_TAU), sx = Math.abs(y) < 0.1 ? 0.1 * (y < 0 ? -1 : 1) : y; return { x: d * (o.x * reach + o.d * z), y: -o.y * z, r: d * o.r, sx: o.w * sx, sy: o.h, spin: d * o.s * MSX_FX_TAU, a: o.a, fl: o.f ? 1 : 0 }; };
 
 // ---- 体の動き。返す値 = { x, y ずれ / r 傾き(足もとが軸)/ sx, sy 伸び縮み / spin 体の真ん中を軸に回る / a 濃さ / fl 向きを返す } ----
 //   ranged = その場から出す技(カメラが撃つ側 → 受ける側と動く)
@@ -201,9 +217,11 @@ const MSX_FX_OWN = {
         if (q > -60 && q < 240) for (let i = 0; i < 2; i++) { const Q = []; for (let j = 0; j <= 10; j++) { const k = msxLp(0.15, 0.15 + 0.85 * sw, j / 10); Q.push([x2 + S.d * (10 + i * 10) + S.d * 16 * Math.sin(k * 3), msxLp(S.G - S.th * 0.16, S.G - S.th * 0.92, k)]); } msxStrip(c, Q, 1, 9, 'wind', 0.9 * msxEnv(q, -60, 240, 60, 140)); } }
       if (q > -40) msxFly(c, S, 18, q + 40, { k: ['drop'], x: p[0], y: p[1] - S.th * 0.1, an: -Math.PI / 2 + S.d * 0.5, sp: 2.4, v: S.th * 1.15, g: 170, s: 20, life: 780, sd: 2 }); if (hit && q >= 0) { msxImp(c, p[0], p[1], q, S.th * 0.6 * S.K, '#f0679f', '#ffc9de'); msxFly(c, S, 14, q, { k: ['drop'], x: p[0], y: p[1], an: -Math.PI / 2, sp: 5, v: S.th * 1.1, g: 150, s: 24, life: 700, sd: 9 }); } } }; },
 };
+// 関数で書いた部品が使う絵は、書いてある名前から拾う(書き忘れで絵が出ないことを防ぐ)
+const msxFxTexIn = (p) => { if (!p.names) { const s = `${p.f || ''}${p.b || ''}`; p.names = [...new Set((s.match(/['"]([A-Za-z]+\d?)['"]/g) || []).map((x) => x.slice(1, -1)).filter((k) => Object.prototype.hasOwnProperty.call(MSX_FX_TEX, k)))].concat(p.t || []); } return p.names; };
 const MSX_FX_OWN_TEX = { lick: ['tong', 'tongT'], reach: ['armG'] };
 // その組み立てが使う小さな絵の名前(armG だけは、立ち絵から抜くので表に無い)
-const msxFxTexNeeds = (r) => { const s = new Set(); (r.p || []).forEach(([k, o]) => { const t = MSX_FX_PARTS[k] && MSX_FX_PARTS[k].t; (typeof t === 'function' ? t(o) : t || []).forEach((n) => s.add(n)); }); (MSX_FX_OWN_TEX[r.fx] || []).forEach((n) => n !== 'armG' && s.add(n)); if (r.beam && r.beam.tip) s.add(r.beam.tip); if ((r.p || []).some(([k]) => k === 'pillar')) s.add('glint').add('halo2'); if ((r.p || []).some(([k]) => k === 'splash' || k === 'hover')) s.add('halo2'); return [...s]; };
+const msxFxTexNeeds = (r) => { const s = new Set(); (r.p || []).forEach((p) => { const [k, o] = Array.isArray(p) ? [p[0], p[1] || {}] : ['', p.o || {}], t = k ? MSX_FX_PARTS[k] && MSX_FX_PARTS[k].t : msxFxTexIn(p); (typeof t === 'function' ? t(o) : t || []).forEach((n) => s.add(n)); }); (MSX_FX_OWN_TEX[r.fx] || []).forEach((n) => n !== 'armG' && s.add(n)); if (r.beam && r.beam.tip) s.add(r.beam.tip); if ((r.p || []).some((p) => p[0] === 'pillar')) s.add('glint').add('halo2'); if ((r.p || []).some((p) => p[0] === 'splash' || p[0] === 'hover')) s.add('halo2'); return [...s]; };
 // 見せ場の後ろの色。社長 12/23「後ろも赤いのでビームが背景にまぎれる」: 技の色と同じ明るさの色を後ろに置かない。子の色はずっと暗くして敷く(金と青のモッチ砲だけは、このままで決まり)
 const msxFxMix = (a, b, u) => `#${[1, 3, 5].map((i) => Math.round(msxLp(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), u)).toString(16).padStart(2, '0')).join('')}`;
 const msxFxDim = (c) => [msxFxMix(c[1], c[2], 0.72), msxFxMix(c[2], '#080612', 0.35), msxFxMix(c[2], '#050409', 0.78)];
@@ -213,23 +231,27 @@ const msxFxSkyKey = (c) => `sky${c.join('')}`;
 // ---- 1つの技の見せ方 ----
 // I = { name, kind, sp(攻め手の種), dist, W, H, G, hit 当たる時刻, cut 帯の長さ, total, d 向き, ax, ah, aw(半分の幅), tx, th, tw, z 体の大きさの目安, rank, lv 当たりの強さ, crit, big, fin, res, vl, vr 画面の左右 }
 const msxFxShow = (I) => {
-  const row = msxFxRowFor(I.name, I.kind, I.dist), sp = msxFxSpecies(I.sp), B = row.beam || null, evade = I.res === 'evade';
-  const rel = row.rel || (B ? 90 : (row.p || []).some(([k]) => k === 'shot') ? 230 : row.b === 'leap' || row.b === 'roll' ? 360 : 150), rank = Math.max(1, Math.min(5, I.rank || 1));
+  const mv = typeof MSX_FX_MOVES !== 'undefined' && MSX_FX_MOVES[I.name], row = mv || msxFxRowFor(I.name, I.kind, I.dist), sp = msxFxSpecies(I.sp), B = row.beam || null, evade = I.res === 'evade';
+  const rel = row.rel || (B ? 90 : (row.p || []).some((p) => p[0] === 'shot') ? 230 : row.b === 'leap' || row.b === 'roll' ? 360 : 150), rank = Math.max(1, Math.min(5, I.rank || 1));
   const S = { ...I, B, c: sp.c, R0: Math.max(I.cut + 160, I.hit - rel), rank, multi: row.m || (B ? (B.h > 500 ? [0, 130, 260, 390] : [0, 130, 260]) : [0]), up: row.up || 0, hold: B ? B.h : row.hold || 0 };
   S.last = B ? 0 : S.multi[S.multi.length - 1]; S.K = [0.86, 0.95, 1.06, 1.17, 1.3][rank - 1] * (I.crit ? 1.1 : 1); S.N = [0.8, 1, 1.15, 1.35, 1.6][rank - 1]; S.rk = 1; S.g = I.res === 'guard' ? 0.65 : 1; S.turns = rank >= 3 ? 3 : 2;
   if (I.res === 'guard') S.K *= 0.72;
   const gap = Math.abs(I.tx - I.ax); S.reachX = Math.max(14, gap - (I.tw * 0.55 + I.aw * 0.7)); S.passX = Math.max(20, Math.min(gap + I.tw * 0.7 + I.aw * 0.6, I.d > 0 ? I.vr - I.aw * 0.7 - I.ax : I.ax - I.vl - I.aw * 0.7));
-  const move = (MSX_FX_BODY[row.b] || MSX_FX_BODY.dash)(S); S.pose = move;
+  // 1技ずつの振り付け(row.k 攻め手・row.rx 相手)は、決めた時刻で書いてある。画面の速さで前後が短い時は、前と後ろを縮めて収める
+  const lead = row.k ? Math.min(1, Math.max(0.2, (I.hit - I.cut - 20) / Math.max(1, -msxFxKeys(row.k)[0].t))) : 1, tail = row.k ? Math.min(1, Math.max(0.45, (I.total - I.hit) / (row.len || 1050))) : 1, cq = (t) => { const q = t - I.hit; return q < 0 ? q / lead : q / tail; }, ct = (t) => I.hit + cq(t);
+  const move = row.k ? (t) => msxFxBodyOf(msxFxPose(row.k, t - I.hit), I.d, S.reachX, I.ah) : (MSX_FX_BODY[row.b] || MSX_FX_BODY.dash)(S); S.pose = move; if (row.k) S.R0 = I.hit - (row.rel || 150);
+  S.pt = (t, fx, fy) => { const o = move(t), f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
+  S.rx = (q) => (row.rx ? msxFxBodyOf(msxFxPose(row.rx, q), I.d, 0, I.th) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)
   // 口・目・手の場所: 立ち絵の中の場所が、いまの傾きと伸び縮みでどこにあるか
   S.at = (t, w) => { const o = move(t), [fx, fy] = (w === 'h' ? sp.h : w === 'e' ? sp.e : sp.m) || sp.m, f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
-  const own = row.fx ? MSX_FX_OWN[row.fx](S) : B ? msxBeamShow(S, B) : null, parts = (row.p || []).map(([k, o]) => ({ P: MSX_FX_PARTS[k], o })).filter((p) => p.P);
-  const run = (w, c, t) => { for (const { P, o } of parts) { if (!P[w] || (evade && P.hit)) continue; const q = t - S.hit - (o.at || 0); if (o.each) S.multi.forEach((m, i) => { if (q - m > -700) P[w](c, S, q - m, o, i); }); else P[w](c, S, q, o, 0); } };
-  const cols = B && B.c !== 'me' && B.c !== 'trio' ? MSX_FX_BEAM[B.c] : null, sky = msxFxSkyKey(msxFxSkyOf(row, sp)), beamC = B ? (B.c === 'trio' ? ['#ffffff', '#ffffff', '#ffd23f', '#ff6a7a'] : msxBeamCols(S, B.c)) : null, c0 = S.cut + 60, ranged = MSX_FX_RANGED.has(row.b), wise = I.kind === 'wise', red = !!B && B.c === 'R', rayC = red ? '#ff3a24' : '';
+  const own = row.fx ? MSX_FX_OWN[row.fx](S) : B ? msxBeamShow(S, B) : null, parts = (row.p || []).map((p) => (Array.isArray(p) ? { P: MSX_FX_PARTS[p[0]], o: p[1] || {} } : { P: p, o: p.o || {} })).filter((p) => p.P);
+  const run = (w, c, t) => { for (const { P, o } of parts) { if (!P[w] || (evade && P.hit)) continue; const q = cq(t) - (o.at || 0); if (o.each) S.multi.forEach((m, i) => { if (q - m > -700) P[w](c, S, q - m, o, i); }); else P[w](c, S, q, o, 0); } };
+  const cols = B && B.c !== 'me' && B.c !== 'trio' ? MSX_FX_BEAM[B.c] : null, sky = msxFxSkyKey(msxFxSkyOf(row, sp)), beamC = B ? (B.c === 'trio' ? ['#ffffff', '#ffffff', '#ffd23f', '#ff6a7a'] : msxBeamCols(S, B.c)) : null, c0 = S.cut + 60, ranged = row.k ? !!row.far : MSX_FX_RANGED.has(row.b), wise = I.kind === 'wise', red = !!B && B.c === 'R', rayC = red ? '#ff3a24' : '';
   const cover = (c, k, x, y, a, tint) => msxPic(c, k, x, y, Math.max(x, I.W - x, y, I.H - y) * 2.1, a, 0, 1, 1, tint), { hit, fin, big, crit, W, H } = I, landed = I.res === 'hit';
   const s = {
-    S, row, ranged, up: S.up, beam: !!B, hold: S.hold, gh: !!row.gh, pose: move, col: cols ? B.c : null, tint: cols ? [cols[2], cols[3]] : [S.c[1], S.c[2]],
+    S, row, ranged, multi: S.multi.map((m) => m * tail), last: S.last * tail, rx: row.rx ? (t) => S.rx(cq(t)) : null, cam: row.cam ? (t) => msxFxKeys(row.cam) && msxFxPose(row.cam, cq(t)) : null, up: S.up, beam: !!B, hold: S.hold, gh: !!row.gh, pose: (t) => move(ct(t)), col: cols ? B.c : null, tint: cols ? [cols[2], cols[3]] : [S.c[1], S.c[2]],
     // 音を合わせるための時刻(行の始まりからのms)。名前は音の表(monsuc-table.json)と同じ
-    times: { cut: I.cut ? 0 : null, gather: S.cut + (B && !big ? 90 : 60), release: S.R0, hit, multi: evade ? [] : S.multi, sustainEnd: S.hold ? hit + S.hold : null, blast: fin && landed ? hit + (B ? 170 : 120) : null, down: fin && landed ? hit + 1080 : null, stick: [] },
+    times: { cut: I.cut ? 0 : null, gather: S.cut + (B && !big ? 90 : 60), release: Math.round(I.hit + (S.R0 - I.hit) * lead), hit, multi: evade ? [] : S.multi.map((m) => Math.round(m * tail)), sustainEnd: S.hold ? hit + S.hold : null, blast: fin && landed ? hit + (B ? 170 : 120) : null, down: fin && landed ? hit + 1080 : null, stick: [] },
     // 大技 = 溜めからその子の色の空間 / 会心 = 当たった瞬間から集中線 / とどめ = 白地に黒い影の1こま
     scene(t) { const q = t - hit, b = big ? msxEnv(t, I.cut - 10, hit + (fin ? 1040 : 760), 130, 300) : 0, g = crit && landed ? msxEnv(q, -1, 640, 30, 220) : 0, f = fin && landed && !red ? msxEnv(q, -1, 150, 10, 40) : 0; return { b, g, f, a: Math.max(b, g, f) }; },
     bg(c, t, at, ap) { const { b, g, f } = s.scene(t), q = t - hit, X = q > -120 ? at : ap; if (b > 0 && f < 1) { cover(c, sky, X[0], X[1], b); msxPic(c, 'rays', X[0], X[1], 1080 + 90 * Math.sin(t / 60), b * (red ? 0.55 : q > -120 && q < 760 ? 0.8 : 0.5), q > -120 ? Math.floor(q / 66) * 0.9 : -t / 1900, 1, 1, rayC); for (let i = 0; i < 16; i++) { const v = msxFr(t / (240 + 200 * msxFxRnd(i)) + msxFxRnd(i * 3)), x = I.d > 0 ? msxLp(-160, W + 60, v) : msxLp(W + 160, -60, v); msxBox(c, 'streak', x, H * msxFxRnd(i * 7), 130 * I.d, 3 + 4 * msxFxRnd(i * 5), b * (q > -200 ? 0.9 : 0.4)); } }
@@ -237,7 +259,7 @@ const msxFxShow = (I) => {
     dark: (t) => (fin && landed && !red ? msxEnv(t - hit, -1, 150, 10, 40) : 0),
     back(c, t) { if (own) own.back(c, t); run('b', c, t); },
     front(c, t) {
-      const q = t - hit; if (t < S.R0 && !B) { const p = ranged ? S.at(t, wise ? 'm' : 'h') : [I.ax, I.G - I.ah * 0.4]; msxBrace(c, S, p[0], p[1], t - c0, S.R0 - c0, I.ah * (ranged ? 0.5 : 0.7), wise || big ? S.c[0] : ''); }
+      const q = t - hit; if (t < S.R0 && !B && !row.k) { const p = ranged ? S.at(t, wise ? 'm' : 'h') : [I.ax, I.G - I.ah * 0.4]; msxBrace(c, S, p[0], p[1], t - c0, S.R0 - c0, I.ah * (ranged ? 0.5 : 0.7), wise || big ? S.c[0] : ''); }
       if (own) own.front(c, t); run('f', c, t); if (!fin || !landed) return;
       // とどめ: 光線の子 = 光線の色の光がはじける / そのほか = 地面が割れ、その技の物と岩の欠片が高く飛ぶ
       const x = I.tx, y = I.G - I.th * 0.52; msxFly(c, S, 18, q - 1080, { k: ['stone0', 'stone1', 'stone2'], x: x + I.d * 20, y: I.G, an: -Math.PI / 2, sp: 2.6, v: 190, g: 210, s: 24, life: 760, sd: 31, spin: 5 });
