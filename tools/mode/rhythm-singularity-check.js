@@ -3,7 +3,7 @@
 //   node tools/mode/rhythm-singularity-check.js
 //
 // ① 動き: 配る物(monster-hero/data/rhythm-singularity.js)が、いまの譜面・型・部品から作った物と同じで、読めるようにする決まりを守っている
-//    (見せ場はノーツの無い所だけ・叩く直前の動きは指1本ぶんまで・押す場所が画面の外へ出ない・ほかの曲と似すぎない)
+//    (見せ場はノーツの無い所だけ・叩く直前の動きは指1本ぶんまで・押す場所が画面の外へ出ない・ほかの曲と似すぎない・視点が飛んで見えない)
 // ② 指の座標: 絵に掛けた動きの逆で、必ず元の場所へ戻る(見えている所を押せば合う)。ミラーでは左右がそっくり反対になる
 // ③ 公正: 譜面・判定・刻み・相棒の数え方が HELL と同じ
 // ④ 印: 公開の印が切のあいだは、どこにも出ない・ランキングへ送らない
@@ -117,6 +117,19 @@ for(const song of songs.filter((_,i)=>i%7===0)){
 ok('絵に掛けた動きの逆で、指の座標が元へ戻る',seen>100&&far<.01,`ずれ 最大 ${far.toFixed(4)}px・${seen}か所`);
 ok('ミラーの時は、動きも左右がそっくり反対になる',asym<.01,`ずれ 最大 ${asym.toFixed(4)}px`);
 ok('同じ曲の同じ時刻は、いつ見ても同じ動き(巻き戻しても)',again===0);
+
+// 視点が飛んで見えないか(r1223-169)。上限そのものは singularity/jump.js の LIMITS。全曲を見るのは ① の中(measure.js)で、ここでは見張りが働くことを確かめる
+{const {jumps,LIMITS}=require('./singularity/jump'),{PRESS}=require('./singularity/chart'),S=game.ctx.__songs,one='make_room',tall=PRESS.shapes[0];
+  const quiet={...S[one],ch:{},tops:[],pulse:0},put=(c,q)=>{quiet.ch={[c]:require('./singularity/game').pack(q,game.sg.UNIT[c],game.sg)};S[one]=quiet;const n=jumps(game,one,game.sg.camera(one),tall,[]).length;S[one]=real;return n;},real=S[one];
+  ok('上限は、100ミリ秒でノーツの場所が画面の幅の12%・判定線が7%・傾きが5度まで(ゆるめない)',LIMITS.play.note<=.12&&LIMITS.play.line<=.07&&LIMITS.play.angle<=5&&LIMITS.play.line1<=.018&&LIMITS.play.far1<=.045);
+  ok('同じ傾きでも、1コマで切り替わる動きは見つけ、ゆっくりの動きは通す',put('roll',[[0,0],[50000,0],[50015,12],[90000,12]])===1&&put('roll',[[0,0],[50000,0],[50700,12],[90000,12]])===0);
+  // 拍の寄りは、拍の前からふくらむ(1コマで寄らない)
+  let snap=0,peak=0;const grid=game.beatGrid(one);for(let t=96300;t<119000;t+=1000/60){const a=game.sg.pulseAt(one,grid,1,t-1000/60),b=game.sg.pulseAt(one,grid,1,t);snap=Math.max(snap,b-a);peak=Math.max(peak,b);}
+  ok('拍の寄りは残っていて、1コマで寄り切らない',peak>.9&&snap<.25,`1コマで ${(snap*100).toFixed(0)}%`);
+  // 1ミリ秒で置き直す所(1回転の 360度→0度)が、台本の目盛りで離れて、間の姿勢が映らない
+  const {pack}=require('./singularity/game'),bad=[];for(let i=0;i<40;i++){const at=1000+i*.7,q=game.sg.unpack(pack([[0,0],[at,360],[at+1,0]],game.sg.UNIT.spin,game.sg),game.sg.UNIT.spin);if(q[1][0]!==q[2][0])bad.push(at);}
+  ok('1回転の終わりの置き直しは、必ず同じ時刻になる',!bad.length,bad.join('・'));
+}
 
 // 測る時は箱を戻す・端末では読めるまで始めない
 const common=read('tools/mode/song-files/common.txt'),loader=read('tools/mode/song-files/loader.js');

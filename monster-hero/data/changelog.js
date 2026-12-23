@@ -39,6 +39,14 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { // r1223-169・r1223-174(社長「視点が飛ぶように変わる…対応不可能」「確認無しでなおしておけ」)。動きの上限は tools/mode/singularity/jump.js
+    date: "2026-12-24 01:22", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY の視点が、急に切り替わらなくなりました',
+    items:[
+      'モンヒロビートの SINGULARITY で、視点が一瞬で別の所へ飛ぶことがあったのを直しました。',
+      'これからは間をつないで動くので、激しい場面でもノーツを目で追えます。',
+      '大きく傾く・一気に引く・ノーツの無い所で1回転する動きは残しています。譜面と点数は変わりません。',
+    ],
+  },
   {
     date: "2026-12-24 01:02", type:'fix', group:'rhythm', status:'new', title:'「Beyond the Falling Sky」の CHAIN SLIDE に、白いノーツが抜けた所があったのを直しました',
     items:[
