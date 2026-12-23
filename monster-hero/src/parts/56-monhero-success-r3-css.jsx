@@ -458,6 +458,7 @@ const MSX_R3_CSS = `
 .msx .r3 .ap-tiles button.ap-tile.on{border:2px solid #fde047;background:var(--cd);padding:6px 3px 3px}
 .msx .r3 .ap-tiles button.ap-tile.dim{opacity:.5}
 .msx .ap-tile .pip{position:absolute;right:4px;top:6px;min-width:20px;height:18px;border-radius:9px;background:var(--c);color:#1a0d02;font-style:normal;font-size:11px;font-weight:900;line-height:18px;padding:0 5px}
+.msx .ap-when,.msx .msx-note[data-msx-r3-assist-when]{word-break:keep-all;text-wrap:balance}.msx .ap-when b{display:inline-block}
 .msx .ap-when{grid-column:1/-1;font-size:11px;font-weight:700;color:#cbd5e1;text-align:center;margin-top:2px}
 .msx .ap-when b{color:#fde68a}
 .msx .v-ft.ap-ft{height:auto;padding:8px 10px 6px;gap:6px;flex-wrap:nowrap}

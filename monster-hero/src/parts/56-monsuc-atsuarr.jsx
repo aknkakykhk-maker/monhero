@@ -7,7 +7,7 @@
 
 // 予備の文(台本の正本 docs/progress/player-raise/script/aid-b3.js が先に出る)
 const MSX_ARR_LINES = Object.freeze({
-  'scn.atsu.arr.intro': 'トレーニングで上がる能力、3回まで俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
+  'scn.atsu.arr.intro': 'トレーニングで上がる能力、決まった回数だけ俺が組み替えてやるよ。人がそろったトレーニングで使うと効くぞ笑',
   'scn.atsu.arr.pick': 'どれを伸ばしたい？ 押した順に、よく伸びるからな',
   'scn.atsu.arr.last': 'これが最後の組み替えだな。大事に使えよ笑',
   'scn.atsu.arr.call': '約束、覚えてるからな。来てないやつも1人、呼んでやるよ笑',
@@ -24,6 +24,8 @@ const MSX_ARR_CUT_FAST_MS = 400; // 設定で動きを減らしているとき
 
 // 印のある育成か(芯に入れ替えの口があって、育成が印 ar3 を持つ)
 const msxArrOn = (s) => !!(s && s.ar3 === 1 && typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.arrLeft === 'function');
+// その育成で使える回数(β4 で始めた育成は4回・前の版は3回)
+const msxArrMaxOf = (s) => { const S = msxSuc && msxSuc.SUC; return S && typeof S.arrFor === 'function' ? S.arrFor(!!s && s.rankBeta === 4).max : 3; };
 const msxArrLeft = (SUC, s) => (SUC && typeof SUC.arrLeft === 'function' ? SUC.arrLeft(s) : 0);
 // 台詞: 台本(scn.atsu.arr.*)→ 予備の文の順。差しこみ({mon} など)は台本エンジンで埋める
 const msxArrLine = (ctx, id) => {
@@ -56,7 +58,7 @@ const MSX_ARR_CSS = `
 .msx .msx-arr-sheet .st button{position:relative;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:9px 4px;font-weight:800;font-size:13px;cursor:pointer}
 .msx .msx-arr-sheet .st button.sel{border-color:#fbbf24;background:rgba(251,191,36,.18)}
 .msx .msx-arr-sheet .st button.cap{opacity:.45}
-.msx .msx-arr-sheet .st i{position:absolute;top:-6px;left:-4px;width:20px;height:20px;border-radius:50%;background:#f59e0b;color:#1f1300;font-style:normal;font-size:12px;line-height:20px}
+.msx .msx-arr-sheet .st i.no{position:absolute;top:-6px;left:-4px;width:20px;height:20px;border-radius:50%;background:#f59e0b;color:#1f1300;font-style:normal;font-size:12px;line-height:20px}
 .msx .msx-arr-sheet .st small{display:block;font-size:11px;color:#86efac;font-weight:700;min-height:14px}
 .msx .msx-arr-sheet .warn{font-size:11px;color:#fca5a5;margin-top:4px;min-height:14px}
 .msx .msx-arr-sheet .cl{margin-top:8px;padding:6px;border-radius:10px;background:rgba(251,191,36,.08);border:1px dashed rgba(251,191,36,.5)}
@@ -125,7 +127,7 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose, onClear }) 
   const press = (k) => { if (order.includes(k)) setOrder(order.filter((x) => x !== k)); else if (order.length < 3) setOrder([...order, k]); };
   const warn = order.some(capped);
   const head = callOk ? msxArrLine(ctx, 'scn.atsu.arr.call') : left === 1 ? msxArrLine(ctx, 'scn.atsu.arr.last') : msxArrLine(ctx, s.arrN ? 'scn.atsu.arr.pick' : 'scn.atsu.arr.intro');
-  const gainTx = (g) => Object.entries(g || {}).filter(([, v]) => v).map(([k, v]) => <span key={k}>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]} <b>+{v}</b></span>);
+  const gainTx = (g) => Object.entries(g || {}).filter(([, v]) => v).map(([k, v]) => <span key={k}><MsxA2Stat k={k} sp=""/> <b>+{v}</b></span>);
   return (
     <div className="msx-arr-sheet" data-msx-arr-sheet onClick={onClose}>
       <div className="pn" onClick={(e) => e.stopPropagation()}>
@@ -137,7 +139,7 @@ function MsxArrSheet({ SUC, s, stat, card, ctx, init, onOk, onClose, onClear }) 
         <div className="st">
           {MSX_STATS.map((k) => { const i = order.indexOf(k); return (
             <button type="button" key={k} className={`${i >= 0 ? 'sel' : ''}${capped(k) ? ' cap' : ''}`} data-msx-arr-stat={k} onClick={() => press(k)}>
-              {i >= 0 ? <i>{i + 1}</i> : null}{MSX_STAT_ICON[k]} {MSX_STAT_NAME[k]}<small>{pv && pv.gain[k] ? `+${pv.gain[k]}` : capped(k) ? 'もう上限' : ''}</small></button>); })}
+              {i >= 0 ? <i className="no">{i + 1}</i> : null}<MsxA2Stat k={k}/><small>{pv && pv.gain[k] ? `+${pv.gain[k]}` : capped(k) ? 'もう上限' : ''}</small></button>); })}
         </div>
         <div className="warn" data-msx-arr-warn={warn ? 'cap' : ''}>{warn ? msxArrLine(ctx, 'scn.atsu.arr.cap').t : ''}</div>
         {callOk && outs.length ? <div className="cl" data-msx-arr-call>
@@ -162,7 +164,7 @@ function MsxArrStory({ s, picked, ep, ctx }) {
   if (!msxArrOn(s) || !picked) return null;
   const se = typeof msxSuc !== 'undefined' && msxSuc ? msxSuc.script : null;
   const evOf = (id) => { try { return se && typeof se.event === 'function' ? se.event(id, { ...(ctx || {}), aid: 'atsu' }) : null; } catch (_) { return null; } };
-  const max = msxSuc.SUC.ARRANGE && Number.isFinite(msxSuc.SUC.ARRANGE.max) ? msxSuc.SUC.ARRANGE.max : 3;
+  const max = msxArrMaxOf(s);
   const used = Math.round(Number(s.arrN) || 0);
   const evId = ep === 1 ? 'turn.aid.atsu.intro' : ep === 4 && s.storyEnd === 'good' && used >= max ? 'scn.atsu.arr.end4' : null;
   if (evId) {
@@ -199,7 +201,7 @@ if (typeof MSX_AIDX_UI !== 'undefined') {
       if (!msxArrOn(s)) return null;
       const left = msxArrLeft(msxSuc.SUC, s);
       // 残りの回数を字でも出す。使い切ったら「使い切った」(r1205-017 社長「あつアレンジの回数制限ってわかりやすく出てる？」)
-      return { kind: 'pips', n: left, max: msxSuc.SUC.ARRANGE ? msxSuc.SUC.ARRANGE.max : 3, label: 'アレンジ', ready: left > 0, note: left > 0 ? `残り${left}回` : '使い切った', mini: '使い切った' };
+      return { kind: 'pips', n: left, max: msxArrMaxOf(s), label: 'アレンジ', ready: left > 0, note: left > 0 ? `残り${left}回` : '使い切った', mini: '使い切った' };
     },
     button: (s, v, ctx) => {
       if (!msxArrOn(s) || !ctx || !ctx.card || typeof ctx.setArrOpen !== 'function') return null;
