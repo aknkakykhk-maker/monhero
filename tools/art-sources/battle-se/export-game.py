@@ -14,11 +14,14 @@ s=json.dumps(out,ensure_ascii=False,separators=(',',':'));open(G+'/data/monsuc-b
 N={'crowd-bed'}
 for n in re.findall(r'"((?:[a-z0-9]+:)?[a-z][a-z0-9-]*(?:\{[nm]\})?)"',s):
     for v in(('1','2','3') if '{m}' in n else('1','2') if '{n}' in n else('',)):N.add(re.sub(r'\{[nm]\}',v,n))
-b=c=0
+b=c=0;keep=set()
 for n in sorted(N):
     p,_,q=n.partition(':');f=f'{H}/monsuc/{n}.mp3' if not q else f'{OK}/se-{p}-{q}.mp3'
     if not os.path.exists(f):
         if q:sys.exit('無い: '+f)
         continue   # 表の言葉(hit など)
-    d=f'{G}/audio/se-'+(f'{p}-{q}' if q else f'mb-{n}')+'.mp3';shutil.copy(f,d);b+=os.path.getsize(f);c+=1
+    d=f'{G}/audio/se-'+(f'{p}-{q}' if q else f'mb-{n}')+'.mp3';shutil.copy(f,d);keep.add(os.path.basename(d));b+=os.path.getsize(f);c+=1
 print('技',len(tech),'行',len(rows),'表',len(s.encode()),'バイト / 音',c,'本',b//1024,'KB')
+old=[f for f in os.listdir(G+'/audio') if f.startswith('se-mb-') and f not in keep]   # 表から外れた se-mb-* は消す(正本からいつでも書き出せる)
+for f in old:os.remove(G+'/audio/'+f)
+print('外した音',len(old),old[:40])
