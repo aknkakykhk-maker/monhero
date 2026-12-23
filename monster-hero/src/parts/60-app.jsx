@@ -1055,6 +1055,18 @@ function MonsterHeroGame() {
   battleFxEffectiveRef.current = battleFxEffective;
   // 結果の演出の長さ。FULL=そのまま / SHORT=半分 / OFF=出さない(null)
   const resultFxMs = (baseMs, rate) => { const m = battleFxEffectiveRef.current.resultFx; const ms = typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(baseMs, rate) : baseMs; return m === 'OFF' ? null : (m === 'SHORT' ? Math.round(ms / 2) : ms); };
+  // バトルの合間の結果4つ(成長・供モンの合流・アシストカード・固有技)の時計。時間が来た時と、押した時の、早いほうの1回だけ次へ進む(2026-12-23)
+  //   ★go は次の画面・WAVE・強化ポイントを動かすので、2回走らせない。押して飛ばせるのは新しい見た目の端末だけで、出てすぐ(0.3秒)は決定の2度押しとみなして受けない
+  const RESULT_FX_TYPES = ['trainingResult','allyJoin','teachingResult','skillResult'];
+  const resultFxClockRef = useRef(null);
+  const runResultFx = (ms, go) => {
+    const clock = { at: performance.now(), done: false, timer: 0 };
+    clock.next = () => { if (clock.done) return; clock.done = true; clearTimeout(clock.timer); if (resultFxClockRef.current === clock) resultFxClockRef.current = null; go(); };
+    resultFxClockRef.current = clock;
+    clock.timer = setTimeout(clock.next, ms);
+  };
+  const skipResultFx = () => { const clock = resultFxClockRef.current; if (clock && performance.now() - clock.at >= 300) clock.next(); };
+  const resultFxFull = (baseMs, rate) => (typeof rewardFxPhaseMs === 'function' ? rewardFxPhaseMs(baseMs, rate) : baseMs); // 等速の時の長さ(倍速で動きを縮める割合を決める)
   const liteBattleView = gameState==='BATTLE'&&(ecoMode==='lite'||battleFxLoad==='MINIMAL');
   // 表示・音声だけに使う超省エネ∞セッション。BATTLEを離れる中間画面や最終リザルトでも維持する。
   const ultraEcoSession = ecoMode==='ultra'&&autoRepeat===true;
@@ -11940,7 +11952,7 @@ function MonsterHeroGame() {
     if (masuRegisteredThisRun) return <div className="text-[10px] text-pink-300 font-black mt-1 flex items-center justify-center gap-1 shrink-0"><Heart size={11}/>マスモンとして登録しました！</div>;
     // 見落とされやすいので、ただのボタンではなく枠つきの案内にして光らせる
     return (
-      <div
+      <div data-masu-register-call
         className="w-full max-w-xs mt-2 shrink-0 rounded-2xl border-2 p-2.5"
         style={{ borderColor:'#ec4899', backgroundColor:'rgba(236,72,153,0.12)', animation:'masuCallout 1.6s ease-in-out infinite' }}
       >
@@ -11984,7 +11996,7 @@ function MonsterHeroGame() {
     if (!masuBaselineRepresentationsMatch(masu)) return null;
     setMasuMons(prev => { const next = [...prev, masu]; storeSet('mh_masu_mons', next, false); return next; });
     setMasuRegisteredThisRun(true);
-    if (typeof rewardFxCard === 'function') rewardFxCard({ title:'マスモンに登録しました', se:'regist', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<img src={base.imgUrl} style={monsterArtStyle(base.imgUrl)} alt=""/>:null, mark:'paw' }] });
+    if (typeof rewardFxCard === 'function') rewardFxCard({ title:'マスモンに登録しました', se:'regist', rows:[{ name:masu.name, amount:'', pic:base.imgUrl?<span className="rwf-monpic"><DyedMonsterImage baseId={base.id} src={base.imgUrl} alt="" masuColors={masu.colors||[]} className="w-full h-full object-contain"/></span>:null, mark:'paw' }] });
     return masu;
   };
 
@@ -19766,8 +19778,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const joinRows=joinedUnit
         ? [{key:'hp',label:'ライフ',before:0,after:joinedUnit.baseMaxHp},{key:'atk',label:'ちから',before:0,after:joinedUnit.atk},{key:'def',label:'丈夫さ',before:0,after:joinedUnit.def},{key:'guts',label:'ガッツ',before:0,after:joinedUnit.baseMaxGuts}]
         : [{key:'hp',label:'ライフ',before:bHp,after:nMaxHp},{key:'atk',label:'ちから',before:bAtk,after:nAtk},{key:'def',label:'丈夫さ',before:bDef,after:nDef},{key:'guts',label:'ガッツ',before:bGuts,after:nMaxGuts}];
-      if(joinBaseMs!==null) setEffect({type:'allyJoin',label:`${m.name}合流！`,name:m.masuName||m.name,emoji:m.emoji,imgUrl:m.imgUrl,baseId:m.id,colors:m.colors,wave:waveResult?.wave||0,ms:battleMs(joinBaseMs),apt:aptLabel,single:!!joinedUnit,rows:joinRows});
-      setTimeout(()=>{setEffect(null); advanceRunStage('UPGRADE_SKILL');},battleMs(joinBaseMs===null?150:joinBaseMs));
+      if(joinBaseMs!==null) setEffect({type:'allyJoin',label:`${m.name}合流！`,name:m.masuName||m.name,emoji:m.emoji,imgUrl:m.imgUrl,baseId:m.id,colors:m.colors,wave:waveResult?.wave||0,ms:battleMs(joinBaseMs),full:resultFxFull(2600),apt:aptLabel,single:!!joinedUnit,rows:joinRows});
+      runResultFx(battleMs(joinBaseMs===null?150:joinBaseMs),()=>{setEffect(null); advanceRunStage('UPGRADE_SKILL');});
     }
     setCurrentPickingMon(null);
   };
@@ -19834,8 +19846,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const teachingFxMs=battleMs(teachingBaseMs===null?150:teachingBaseMs);
     if(teachingBaseMs!==null) setEffect({type:'teachingResult',label:alreadyOwned?'POWER UP!':'NEW CARD!',icon:teaching.icon,id:teaching.id,
       name:BREEDER_EVO_NAMES[teaching.id]?.[teachingToLevel]||teaching.name,fromLevel:alreadyOwned?alreadyOwned.evoLevel:-1,toLevel:teachingToLevel,maxLevel:2,
-      desc:getFullEvolutionDetails(teaching)[teachingToLevel]?.desc||'',ms:teachingFxMs});
-    setTimeout(()=>{teachingCommitRef.current=false; setEffect(null); setOwnedTeachings(nextTeachings); if(!enemy) initBattle(1,slots,ownedUniques,nextTeachings,def); else initBattle(wave+1,slots,ownedUniques,nextTeachings,def); setSelectedTeachingCard(null);},teachingFxMs);
+      desc:getFullEvolutionDetails(teaching)[teachingToLevel]?.desc||'',ms:teachingFxMs,full:resultFxFull(1900,1)});
+    runResultFx(teachingFxMs,()=>{teachingCommitRef.current=false; setEffect(null); setOwnedTeachings(nextTeachings); if(!enemy) initBattle(1,slots,ownedUniques,nextTeachings,def); else initBattle(wave+1,slots,ownedUniques,nextTeachings,def); setSelectedTeachingCard(null);});
   };
 
   // トレーニング(旧「能力覚醒」)を確定する。picksは選んだ順のオプションid配列で、
@@ -19910,12 +19922,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       if(guardLevelUp) setEffect({type:'heal',label:`${guardName}解放！${guardCountUp?' 枚数UP':''}`,icon:"🛡️",monEmoji:"🆙",subLabel:guardText});
     } else if(fxEntries.length){
       // 1体ずつ「いくつからいくつになったか」を見せる(TrainingResultFx)
-      setEffect({type:'trainingResult',label:guardLevelUp?`${guardName}解放！${guardCountUp?' 枚数UP':''}`:"トレーニング完了",entries:fxEntries,ms:trainingFxMs,wave:waveResult?.wave||0,
+      setEffect({type:'trainingResult',label:guardLevelUp?`${guardName}解放！${guardCountUp?' 枚数UP':''}`:"トレーニング完了",entries:fxEntries,ms:trainingFxMs,full:resultFxFull(2800+Math.max(0,fxEntries.length-1)*300),wave:waveResult?.wave||0,
         guard:guardLevelUp?{title:`${guardName}解放！${guardCountUp?' 枚数UP':''}`,text:guardText}:null});
     } else {
       setEffect({type:'heal',label:guardLevelUp?`${guardName}解放！${guardCountUp?' 枚数UP':''}`:"トレーニング完了",icon:guardLevelUp?"🛡️":"⚡",monEmoji:"🆙",subLabel:guardLevelUp?guardText:''});
     }
-    setTimeout(()=>{
+    runResultFx(trainingFxMs,()=>{
       setEffect(null);
       const joinWaves=[2,4,6];
       const activeIds=slots.filter(Boolean).map(joinRosterEntry);
@@ -19941,7 +19953,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         while(pool.length<4&&activeCards.length>=4){const random=activeCards[Math.floor(Math.random()*activeCards.length)]; if(!pool.find(p=>p.id===random.id)) pool.push(random);}
         setTeachingPool(pool); advanceRunStage('PICK_TEACHING');
       } else { initBattle(wave+1,slots,ownedUniques,ownedTeachings,nDef); }
-    },trainingFxMs);
+    });
   };
 
   // UPGRADE_SKILL画面の手動ボタンとAUTOが共有する既存の次画面処理。
@@ -19963,7 +19975,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         changes.push({
           key: rowKey,
           monName: inherited ? `${holderMon?.name || '？'} ← ${ownerMon?.name || '？'}の技` : (holderMon?.masuName || holderMon?.name || ownerMon?.name || ''),
-          skillName: u.names[Math.min(to, u.names.length - 1)], iconUrl: ownerMon?.iconUrl, emoji: ownerMon?.emoji,
+          skillName: u.names[Math.min(to, u.names.length - 1)], hero: { imgUrl: (holderMon||ownerMon)?.imgUrl, baseId: (holderMon||ownerMon)?.id, colors: holderMon?.colors }, iconUrl: ownerMon?.iconUrl, emoji: ownerMon?.emoji,
           from: before, to, powerBefore: power(before), powerAfter: power(to), gutsBefore: cost(before), gutsAfter: cost(to),
         });
       });
@@ -19972,8 +19984,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const skillFxBase = changes.length ? resultFxMs(1800 + changes.length * 400, 0.85) : null;
     if (skillFxBase !== null) {
       const ms = battleMs(skillFxBase);
-      setEffect({ type:'skillResult', label:'SKILL UP!', changes, ms });
-      setTimeout(() => { setEffect(null); proceedAfterUniqueUpgrade(); }, ms);
+      setEffect({ type:'skillResult', label:'SKILL UP!', changes, ms, full: resultFxFull(1800 + changes.length * 400, 0.85) });
+      runResultFx(ms, () => { setEffect(null); proceedAfterUniqueUpgrade(); });
       return;
     }
     proceedAfterUniqueUpgrade();
@@ -28155,6 +28167,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {gameState==='CHAMPION'&&(
         <ChampionScreen
           autoRepeat={autoRepeat} finalRewardSummary={finalRewardSummary}
+          team={[mainHero,...slots.filter(m=>m&&m!==mainHero&&m.id!==mainHero?.id)].filter(Boolean)}
           masuRegisterButtonNode={masuRegisterWithPartnerNode}
           openSpeciesChallengeSelection={openSpeciesChallengeSelection}
           resultActionPending={resultActionPending} resultProcessing={resultProcessing}
@@ -28215,7 +28228,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {quickAnywhereSettling && !isXmasQuietScreen(gameState) && <div data-quick-anywhere-settling role="status" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/20 pb-24" onClickCapture={(e) => { e.stopPropagation(); e.preventDefault(); }}>
         <span className="rounded-full border border-fuchsia-300/50 bg-slate-950/90 px-3 py-1.5 text-[12px] font-black text-fuchsia-100">🔁 裏クイックの報酬を受け取っています…</span>
       </div>}
-      {effect&&!runBackgroundAllowed&&effect!==offscreenEffectRef.current&&(<div data-battle-effect-overlay className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none text-center p-8 overflow-hidden" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.96)',zIndex:70000}}>
+      {effect&&!runBackgroundAllowed&&effect!==offscreenEffectRef.current&&(<div data-battle-effect-overlay onClick={homeRefreshOn()&&RESULT_FX_TYPES.includes(effect.type)?skipResultFx:undefined} className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none text-center p-8 overflow-hidden" style={{position:'fixed',inset:0,pointerEvents:homeRefreshOn()&&RESULT_FX_TYPES.includes(effect.type)?'auto':undefined,backgroundColor:'rgba(2,6,23,0.96)',zIndex:70000}}>
         {effect.type==='unique'&&(
           <>
             <div className="absolute inset-0" style={{background:'radial-gradient(circle at 50% 42%, rgba(168,85,247,0.5) 0%, rgba(99,102,241,0.35) 35%, rgba(0,0,0,0) 68%)', animation:'auraPulse 600ms ease-out infinite'}}></div>
@@ -28268,7 +28281,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         {effect.type==='allyJoin'&&<AllyJoinFx effect={effect}/>}
         {effect.type==='teachingResult'&&<TeachingResultFx effect={effect}/>}
         {effect.type==='skillResult'&&<SkillResultFx effect={effect}/>}
-        {!['trainingResult','allyJoin','teachingResult','skillResult'].includes(effect.type)&&(<>
+        {!RESULT_FX_TYPES.includes(effect.type)&&(<>
         {/* 大きさ・光り方・色は effectVisual(種類) が正本。画面側へ三項演算子を書き並べない */}
         {effect.imgUrl?(effect.baseId?<DyedMonsterImage baseId={effect.baseId} src={effect.imgUrl} alt="effect" masuColors={effect.colors} style={{width:effectVisual(effect.type).size,height:effectVisual(effect.type).size,animation:effectVisual(effect.type).throb}} className={`mb-6 object-contain relative ${effectVisual(effect.type).glow}`}/>:<img src={effect.imgUrl} alt="effect" style={monsterArtStyle(effect.imgUrl, {width:effectVisual(effect.type).size,height:effectVisual(effect.type).size,animation:effectVisual(effect.type).throb}, `mb-6 object-contain relative ${effectVisual(effect.type).glow}`)} className={`mb-6 object-contain relative ${effectVisual(effect.type).glow}`}/>):(<div style={{fontSize:effectVisual(effect.type).emoji,animation:effectVisual(effect.type).throb}} className="mb-6 relative">{effect.monEmoji}</div>)}
         <h2 className={`text-2xl font-black italic uppercase px-8 py-3 rounded-2xl border relative ${effectVisual(effect.type).label}`}>{effect.label}</h2>
