@@ -41,7 +41,7 @@ const msxRig = (c, S, o, P, a = 1, tint = '') => { const k = S.limb && S.limb.k.
 const msxHit = (c, S, q0, x, y, o = {}) => {
   let q = q0; if (q < 0 || S.res === 'evade' || (S.fin && S.nowQ - q0 > 260)) return; /* よけられた時・とどめで飛んだ後に始まる当たりは出さない */ const h0 = S.stop * 0.1; q = q < h0 ? Math.min(55, q * 10) : 55 + (q - h0) * 1.25; // 止まっている間に、いちばん大きく見せ切る
   const p = o.pw || S.pw, z = S.th * [0, 0.58, 0.72, 0.9, 1.08][p] * (o.s || 1), c1 = o.c1 || '#ff8a2c', c2 = o.c2 || '#ffe9a8', H = msxFxRnd;
-  msxImp(c, x, y, q, z, c1, c2, o.r || 0.3); const n = 5 + p * 4; for (let i = 0; i < n; i++) { const u = q / (150 + 70 * p + 90 * H(i * 3)); if (u >= 1) continue; const a = i / n * MSX_FX_TAU + H(i) * 0.5, r = z * (0.45 + (0.9 + 0.35 * p) * msxO3(u) * (0.6 + 0.6 * H(i * 7))); msxBox(c, 'streak', x + Math.cos(a) * r, y + Math.sin(a) * r * 0.85, z * (0.35 + 0.3 * H(i * 5)) * (1 - u), 4 + p * 1.5, 1 - u * u, a, i % 3 ? c2 : ''); }
+  (S.star ? msxImpStar : msxImp)(c, x, y, q, z, c1, c2, o.r || 0.3); const n = 5 + p * 4; for (let i = 0; i < n; i++) { const u = q / (150 + 70 * p + 90 * H(i * 3)); if (u >= 1) continue; const a = i / n * MSX_FX_TAU + H(i) * 0.5, r = z * (0.45 + (0.9 + 0.35 * p) * msxO3(u) * (0.6 + 0.6 * H(i * 7))); msxBox(c, 'streak', x + Math.cos(a) * r, y + Math.sin(a) * r * 0.85, z * (0.35 + 0.3 * H(i * 5)) * (1 - u), 4 + p * 1.5, 1 - u * u, a, i % 3 ? c2 : ''); }
   if (q < 260) msxPic(c, 'ring', x, y, z * (0.6 + 1.5 * msxO3(q / 260)), (0.35 + 0.15 * p) * (1 - q / 260), 0, 0.6, 1, c2);
 };
 const msxFeet = (c, S, q, o = {}) => { // 足もとの砂と石(相手が押された側へ)
