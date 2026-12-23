@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><base href="/monster-hero/"><link rel="stylesheet" href="/docs/progress/temple-rite-fx-2026-12-22/proto/now.css"><link rel="stylesheet" href="/docs/progress/temple-rite-fx-2026-12-22/proto/rite.css">
+<style>body{margin:0;background:#efeadd;display:flex;gap:14px;padding:10px;font:900 20px/1.4 "Noto Sans CJK JP",sans-serif;color:#2b2418}body>div>p{margin:0 0 8px}</style><body>
+<script src="/docs/progress/temple-rite-fx-2026-12-22/proto/stone.js"></script><script src="/docs/progress/temple-rite-fx-2026-12-22/proto/disc-rite.js"></script><script>
+const q=new URLSearchParams(location.search),set=(q.get('set')||'now,0').split(','),s320=q.has('s320'),MON=q.get('mon')||'golem',NAME=q.get('name')||'ゴーレム',ICON=q.get('icon')||'images/monsters/golem.png';
+const R={0:[['ライフ',563,13],['ちから',187,7],['丈夫さ',164,-6],['ガッツ',88,-2]],1:[['ライフ',588,38],['ちから',192,12],['丈夫さ',179,9],['ガッツ',93,3]],2:[['ライフ',602,52],['ちから',197,17],['丈夫さ',185,15],['ガッツ',98,8]]};
+const L={now:'いま',0:'新しい',1:'新しい・上出来の個体',2:'新しい・とびきりの個体'};
+document.documentElement.style.setProperty('--rf-st',`url(${rfDrawStone().toDataURL()})`);
+window.ready=(async()=>{const fx=[];for(const k of set){const d=document.createElement('div');d.innerHTML=(q.has('nolabel')?'':`<p>${set.length>2&&k==='0'?'新しい・ふつうの個体':L[k]}</p>`)+`<div class="scr ${s320?'s320':''} ${k==='now'?'now':''}"></div>`;document.body.append(d);const h=d.lastChild;
+if(k==='now'){h.innerHTML=`<div class="mh-regeneration-animation"><img src="images/disc-icons/stone-base.png" class="mh-regeneration-disc"><div class="mh-regeneration-born"><img class="ic" src="${ICON}"><h3>モンスター誕生！</h3><div class="sub">ベースモンの基礎値との差</div><div class="grid">${R[0].map(([l,v,x])=>`<span>${l} <b>${v} <small style="color:${x>0?'#6ee7b7':'#fca5a5'}">（${x>0?'+':''}${x}）</small></b></span>`).join('')}</div><button>一覧へ戻る</button></div></div>`}
+else fx.push(await DiscRiteProto(h,{W:h.clientWidth,H:h.clientHeight,base:'',mon:`images/monsters/${MON}.png`,name:NAME,rows:R[k],tier:+k}))}
+await Promise.all([...document.images].map(i=>i.decode().catch(()=>0)));window.fx=fx;return fx.map(f=>[f.T2,f.END])})();
+window.at=t=>{fx.forEach(f=>f.render(Math.max(0,t)));for(const a of document.getAnimations()){a.pause();a.currentTime=Math.max(0,t)}};
+</script>
