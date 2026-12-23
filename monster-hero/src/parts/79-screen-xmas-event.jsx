@@ -178,10 +178,20 @@ const XMAS_EVENT_CSS = `
 @media (orientation: portrait) {
   .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) { padding-bottom: 8px; }
 }
-/* 横の低い画面: 挑戦の帯をメニューのすぐ上に付け、帯の下の空きを無くして一覧へ回す */
+/* 横の低い画面: メニューのぶんでボスの一覧が見えなくなるので、題とタブを1段に並べ、挑戦のボタンは右の縦の列へ寄せる(送っても付いてくる)。
+   タブの位置は「物語」「レイド」「ボーナス」で同じ */
 @media (orientation: landscape) and (max-height: 520px) {
-  .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) { padding-bottom: 0; }
-  .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) > [data-raid-jack-footer] { margin-bottom: 0; padding-bottom: 8px; box-shadow: none; }
+  .mh-xmas-shell:has(> [data-xmas-event-head][data-nav]) { padding: 8px max(1rem, var(--mh-sa-right, 0px)) 8px max(1rem, var(--mh-sa-left, 0px)); }
+  [data-xmas-event-head][data-nav] { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  [data-xmas-event-head][data-nav] > .mh-screen-head { margin: 0 0 6px; padding-bottom: 0; border-bottom: 0; }
+  [data-xmas-event-head][data-nav] > [role="tablist"] { grid-column: 2; grid-row: 1; margin-bottom: 6px; }
+  [data-xmas-event-head][data-nav] > [data-xmas-event-period] { grid-column: 1 / -1; grid-row: 2; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) { display: grid; grid-template-columns: minmax(0, 1fr) 148px; column-gap: 12px; align-content: start; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) > * { grid-column: 1; min-width: 0; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) > [data-xmas-event-head] { grid-column: 1 / -1; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) > [data-raid-jack-footer] { grid-column: 2; grid-row: 2 / span 5; position: sticky; top: 0; bottom: auto; align-self: start; margin: 0; padding: 0 0 8px; border-top: 0; background: none; box-shadow: none; }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) [data-raid-ways] { grid-template-columns: minmax(0, 1fr); }
+  .mh-xmas-shell[data-raid-jack-screen]:has(> [data-xmas-event-head][data-nav]) [data-raid-jack-challenge] { white-space: normal; line-height: 1.35; font-size: 13px; }
 }
 @media (orientation: portrait) and (max-height: 720px) {
   [data-xmas-event-head][data-nav] [data-xmas-event-poster] { width: 100%; }

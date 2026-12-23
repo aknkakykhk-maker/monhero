@@ -70,6 +70,9 @@ async function run(browser, port, [w, h]) {
       if (key === 'raid') await page.locator('[data-raid-jack-tier]').first().waitFor({ timeout: 15000 });
       if (SHOT_DIR && BEFORE) { const st = await page.addStyleTag({ content: `${NAV}{display:none!important}` }); await page.evaluate(() => document.querySelector('[data-xmas-event-head]').removeAttribute('data-nav')); await page.waitForTimeout(250); await shot(`before-${key}`); await st.evaluate((e) => { e.remove(); document.querySelector('[data-xmas-event-head]').setAttribute('data-nav', ''); }); await page.waitForTimeout(250); }
       await shot(`after-${key}`);
+      // 開いてすぐ、いちばん上のボスの札・特別編の入口が丸ごと見えて押せる(四すみが、ほかの物に隠れていない)
+      const first = key === 'raid' ? '[data-raid-jack-tier]' : key === 'story' ? '[data-xmas-special-entry]' : '';
+      if (first && (h < 520 || key === 'raid')) check(`${id} ${name}: いちばん上の${key === 'raid' ? 'ボスの札' : '特別編の入口'}が丸ごと見える`, await page.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; const r = e.getBoundingClientRect(); return [[.05, .1], [.95, .1], [.05, .95], [.95, .95]].every(([x, y]) => e.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))); }, first));
       const m = await page.evaluate((q) => {
         const nav = document.querySelector(q); if (!nav) return null;
         const n = nav.getBoundingClientRect(), shell = nav.previousElementSibling, s = shell.getBoundingClientRect();
