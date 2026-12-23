@@ -112,10 +112,19 @@ function MsxBoutHud({ side, member, hp, maxHp, guts, gutsMax, delay, sf, reduce,
 function MsxBoutRound({ r, max }) { return <div className="mbv-round" data-msa-round={r}><small>ラウンド</small><b>{r || 1}</b>{max ? <em>/{max}</em> : null}</div>; }
 // いまの間合いの石(2体のまん中の足もと)
 function MsxBoutDist({ d, x }) { return <div className="mbv-dist" data-msa-dist style={{ left: `${x * 100}%` }}><span className="cur">{MSA_DC_DIST[d]}</span></div>; }
-// 技名の札
+// 大技の帯で、長い技名(9字から)を2行に分ける。言葉の切れ目(msaTechNameParts)で、2行の長さがいちばんそろう所。切れ目の無いカタカナの名前は、頭の言葉で分ける
+const MSX_BOUT_HEADS = Object.freeze(['カオスファイト', 'アストラル', 'カオス', 'ノヴァ', 'ダーク', 'メロディ', 'ライジング', 'クリムゾン', 'スウィート', 'マリーランド', 'ムーンサルト', 'バコ・ベリー', 'ホーリー', 'フライング', 'コンビ', 'ギガ', 'ファイト', 'シングル', 'ミラージュ', 'スタナー', 'フォルター', 'アクシズ', 'プレゼント', 'ドルフィン', 'クリスタル', 'ホワイト', 'メリー', 'ワンダー', 'パピヨン', 'エターナル', 'シャドウ', 'ピコピコ', '大きな', 'グリン', 'シールド', 'モーニング', 'レクイエム', 'デュアル', 'エクリプス', 'セイクリッド', 'ツイン', 'ダイスキ', 'アビスヒール', 'セラフハイ', 'ガッチョ', 'キャンディ', 'ブラックノート', 'ナイトメア', 'ぞうさん']);
+const msxBoutNameLines = (name, over = 8) => {
+  const nm = String(name || ''); if (msaTnEm(nm) <= over) return null;
+  const h = MSX_BOUT_HEADS.find((x) => nm.startsWith(x) && nm.length > x.length + 1 && !/[ー・]/.test(nm[x.length])); if (h) return [h, nm.slice(h.length)];
+  const ps = msaTechNameParts(nm); if (ps.length < 2) return null;
+  let best = null; for (let i = 1; i < ps.length; i++) { const l = [ps.slice(0, i).join(''), ps.slice(i).join('')]; const w = Math.max(...l.map(msaTnEm)); if (!best || w < best.w) best = { w, l }; }
+  return best.l;
+};
+// 技名の札。--n = 技名の字の数(札の幅に入る所まで字を縮める。折らない)
 function MsxBoutPlate({ side, kind, p, guts, name, big, rank, at }) {
   return (
-    <div className={`mbv-plate ${side}${big ? ' big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={rank} style={at ? { animationDelay: `${at}ms` } : undefined}>
+    <div className={`mbv-plate ${side}${big ? ' big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={rank} style={{ '--n': Math.max(1, msaTnEm(name)).toFixed(2), ...(at ? { animationDelay: `${at}ms` } : null) }}>
       <small><i>{big ? '大技・' : ''}{kind === 'pow' ? 'ちから技' : 'かしこさ技'}{p != null || guts ? '・' : ''}</i>{[p != null ? `命中 ${p}%` : '', guts ? `ガッツ −${guts}` : ''].filter(Boolean).join('・')}</small><b>{name}</b>
     </div>
   );
@@ -137,13 +146,18 @@ function MsxBoutDir({ side, d, t, v }) {
   MSA_DC_HIT_MEMO[k] = { id: t.id, v, dir, at: Date.now() };
   return dir ? <i className={`hd ${dir}`} data-msa-dc-hit={dir} role="img" aria-label={dir === 'up' ? '前の番より上がった' : '前の番より下がった'}>{dir === 'up' ? '▲' : '▼'}</i> : null;
 }
+// 相手の札の技名。幅が狭いので、長い名前は2行に分け、字(10〜12px)と字の間で幅に合わせる(切らない)
+function MsxBoutFoeName({ name }) {
+  const l = msxBoutNameLines(name, 7); if (!l) return <MsaTechName name={name}/>;
+  return <span className="tn2" data-mbv-foename="">{l.map((t, i) => <i key={i} style={{ '--n': Math.max(1, msaTnEm(t.replace(/・$/, ''))).toFixed(2) }}>{t}</i>)}</span>;
+}
 function MsxBoutFoeRow({ row }) {
   return (
     <div className="mbv-foe" data-msa-foe data-msa-danger={row.danger || 0}>
       <span className="h">相手<br/>の技</span>
       {[0, 1, 2, 3].map((d) => { const c = msxBoutTechAt(row, d); return (
         <button key={d} type="button" className={d === row.dist ? 'now' : ''} data-msa-dc-card={d} disabled={!c.t || !row.onOpen} onClick={() => { if (c.t && row.onOpen) row.onOpen(d); }}>
-          {c.n > 1 ? <em>ほか{c.n - 1}</em> : null}<span><b>{MSA_DC_DIST[d]}</b>{c.t ? <>{c.hit != null ? c.hit : '—'}%<MsxBoutDir side="B" d={d} t={c.t} v={c.hit}/></> : ''}</span>{c.t ? <MsaTechName name={c.t.name}/> : <span className="no">なし</span>}
+          {c.n > 1 ? <em>ほか{c.n - 1}</em> : null}<span><b>{MSA_DC_DIST[d]}</b>{c.t ? <>{c.hit != null ? c.hit : '—'}%<MsxBoutDir side="B" d={d} t={c.t} v={c.hit}/></> : ''}</span>{c.t ? <MsxBoutFoeName name={c.t.name}/> : <span className="no">なし</span>}
         </button>); })}
     </div>
   );
@@ -257,7 +271,7 @@ const MSX_BOUT_CSS = `
 .mbv-round{position:absolute;left:50%;top:calc(8px + var(--safe));z-index:8;width:58px;height:58px;margin-left:-29px;border-radius:50%;text-align:center;line-height:1;color:#ffe9b8;pointer-events:none;background:radial-gradient(#8a5228,#4a2710 72%);border:3px solid #ffd976;box-shadow:0 0 0 2px #6b3a14,inset 0 0 0 2px #2b1708,0 4px 6px #0009}.mbv-round small{display:block;margin-top:7px;font-size:9px;font-weight:800}.mbv-round b{display:block;font-size:22px;font-weight:900;text-shadow:0 2px 0 #2b1708}.mbv-round em{display:block;font-style:normal;font-size:10px}
 .mbv-dist{position:absolute;bottom:max(50px,calc(20% - 32px));z-index:1;transform:translateX(-50%);pointer-events:none}.mbv-dist span{display:grid;place-items:center;width:46px;height:30px;border-radius:50%;font-size:19px;font-weight:900;color:#5a2508;background:radial-gradient(#fff6d2,#f3c65a);box-shadow:0 0 0 2px #7a4316,0 4px 0 2px #4a2608}
 .mbv-plate{position:absolute;top:calc(74px + var(--safe));z-index:8;max-width:76%;border:7px solid;border-image:${msxBoutKit('foot')} 40 fill/11px stretch;padding:0 5px;color:#fff3d2;pointer-events:none;animation:mbvPl .22s cubic-bezier(.2,1.4,.4,1) both}.mbv-plate.A{left:6px;--fx:-60px}.mbv-plate.B{right:6px;text-align:right;--fx:60px}
-.mbv-plate b{display:block;font-size:18px;font-weight:900;line-height:1.15;text-shadow:0 2px 0 #2b1405}.mbv-plate.big b{font-size:22px;color:#ffe169}.mbv-plate i{font-style:normal}.mbv-plate small{display:block;font-size:11px;font-weight:800;color:#ffd58a;white-space:nowrap}
+.mbv-plate b{display:block;white-space:nowrap;font-size:min(18px,calc((76vw - 30px) / var(--n,1)));font-weight:900;line-height:1.15;text-shadow:0 2px 0 #2b1405}.mbv-plate.big b{font-size:min(22px,calc((76vw - 30px) / var(--n,1)));color:#ffe169}.mbv-plate i{font-style:normal}.mbv-plate small{display:block;font-size:11px;font-weight:800;color:#ffd58a;white-space:nowrap}
 @keyframes mbvPl{from{opacity:0;transform:translateX(var(--fx)) scale(.9)}}
 .mbv .msa-bands{top:calc(134px + var(--safe));z-index:7}.mbv .msa-bands .msa-band{font-size:12px;line-height:18px;border:0;background:#3a2010d9;color:#ffe9b8;border-radius:5px;padding:1px 8px}
 .mbv-say{position:absolute;left:10px;right:10px;bottom:8px;z-index:8;min-height:36px;display:flex;align-items:center;justify-content:center;border:8px solid;border-image:${msxBoutKit('talk')} 34 fill/11px stretch;color:#3a2010;font-size:14px;line-height:1.35;text-align:center;pointer-events:none}.mbv-say .msa-call{margin:0;padding:0;background:none;color:#a3260c;font-size:inherit;border:0;box-shadow:none;animation:none;white-space:normal!important}.mbv-say span{min-width:0}
@@ -270,6 +284,7 @@ const MSX_BOUT_CSS = `
 .mbv .msa-intro{background:linear-gradient(#2b1708d9,#2b170859 45%,#2b1708b3)}/* 今の演出で出る試合: 対面の絵が消えたら(1.2秒)、READY・FIGHT の間は2体が場に立っている */.mbv .msa-stage:has(.msa-intro) .msa-f{animation:mbvIn .25s 1s both}.mbv-main.mbv-intro .mbv-say{opacity:0}.mbv .msa-ko.big{top:auto;bottom:62%}.mbv .msa-critcut{z-index:7}.mbv .msa-hx[data-msb-ko]{z-index:2}/* K.O. の字を、はじける絵より手前に */.mbv .msa-intro .ttl{color:#ffe169;text-shadow:0 3px 0 #7a2506,0 0 4px #2b1708}
 .mbv-foe{margin-top:7px;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:5px;align-items:center}.mbv-foe .h{font-size:11px;line-height:1.2;color:#ffd9a0}
 .mbv-foe button{height:44px;padding:0 2px;border-radius:8px;background:#1a0f08d9;border:1.5px solid #c9963f55;color:#e6d3bb;font-size:12px;line-height:1.25;position:relative}.mbv-foe em{position:absolute;right:-3px;top:-10px;height:16px;padding:0 5px;border-radius:5px;background:#ffe9b8;color:#4a2408;font-size:11px;font-style:normal;line-height:16px;letter-spacing:-.03em}.mbv-foe button:has(em){padding-top:5px}.mbv-foe button>span{display:block}.mbv-foe button b{margin-right:3px;color:#ffb27a}.mbv .mbv-foe .msa-tn{display:block;font-size:12px;line-height:1.1;overflow:hidden}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk){white-space:nowrap}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk) wbr{display:none}
+.mbv-foe{--cw:calc(25vw - 21px)}.mbv-desk .mbv-foe button:has(.tn2){line-height:1}.mbv-desk .mbv-foe button:has(.tn2):has(em){padding-top:4px}.mbv-foe .tn2 i{display:block;font-style:normal;white-space:nowrap;line-height:1;font-size:clamp(10px,calc(var(--cw) / var(--n)),12px);letter-spacing:min(0px,calc(var(--cw) / var(--n) - 10px))}
 .mbv .mbv-foe .msa-tn-brk .msa-tn-s{white-space:nowrap}.mbv-foe button.now{background:linear-gradient(#8f2a18,#5a140c);border-color:#ff8a5c;color:#fff}.mbv-foe button.now b{color:#ffe169}.mbv-foe[data-msa-danger="3"] button.now{box-shadow:0 0 0 2px #ffe169}
 .mbv-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 6px;margin-top:16px}
 .mbv-desk .mbv-cards button{position:relative;height:62px;border:11px solid;border-image:${msxBoutKit('boardoff')} 40 fill/12px stretch;text-align:left;color:#f4eee2}
@@ -304,14 +319,16 @@ const MSX_BOUT_CSS = `
 @keyframes mbvTagOff{to{opacity:0}}
 @keyframes mbvCutR{from{opacity:0}}
 @keyframes mbvCutL{to{transform:translateX(20px)}}
+/* 中くらいの高さの縦(iPhone の Safari で上下の帯が出た時・幅320で背の高い画面): 会心の帯を技名の札の下へ */
+@media (orientation:portrait) and (max-height:760px){.mbv-say{border-width:6px;font-size:13px;line-height:1.15}.mbv .mbx-band.low{top:calc(130px + var(--safe))}.mbv-hud.low.crit .msa-gtags{animation:mbvTagOff 1ms var(--hit) both}}
 /* 場の低い縦: 技の番は、間合いの石を消し(間合いは相手の札の赤い枠でも分かる)、増減の札は受けた側だけ1列で出し(使ったガッツは技名の札にある)、ダメージの数字をよける */
-@media (orientation:portrait) and (max-height:620px){.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-hud.low .msa-gtags{flex-wrap:nowrap;white-space:nowrap;margin-top:42px}.mbv .msa-bands{top:calc(112px + var(--safe))}
-.mbv-plate{top:calc(70px + var(--safe));max-width:calc(100% - 12px);border-width:6px;display:flex;align-items:baseline;gap:6px;white-space:nowrap}.mbv-plate.B{flex-direction:row-reverse}.mbv-plate small{order:1}.mbv-plate small i{display:none}.mbv-plate b,.mbv-plate.big b{font-size:16px;line-height:20px}
-.mbv .mbx-band.low{top:calc(110px + var(--safe))}.mbv-say{left:0;right:0;bottom:0}.mbv-hud.low.crit .msa-gtags{animation:mbvTagOff 1ms var(--hit) both}
+@media (orientation:portrait) and (max-height:620px){.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-hud.low .msa-gt{flex:none}.mbv-hud.low .msa-gtags{gap:6px;flex-wrap:nowrap;white-space:nowrap;margin-top:42px}.mbv .msa-bands{top:calc(112px + var(--safe))}
+.mbv-plate{top:calc(70px + var(--safe));max-width:calc(100% - 12px);border-width:6px;display:flex;align-items:baseline;gap:6px;white-space:nowrap}.mbv-plate.B{flex-direction:row-reverse}.mbv-plate small{order:1}.mbv-plate small i{display:none}.mbv-plate b,.mbv-plate.big b{font-size:min(16px,calc((100vw - 178px) / var(--n,1)));line-height:20px}
+.mbv .mbx-band.low{top:calc(110px + var(--safe))}.mbv-say{left:0;right:0;bottom:0;border-width:6px;font-size:13px;line-height:1.15}
 .mbv-ended .mbv-say{visibility:hidden}.mbv .msa-end{padding-top:calc(66px + var(--safe))}.mbv .msa-end>b{font-size:48px}.mbv .msa-end .msa-endgo{position:fixed;bottom:calc(118px + env(safe-area-inset-bottom,0px))}.mbv-hud.low.own .msa-gtags,.mbv .msa-dmg i[data-msa-gd]{display:none}.mbv .msa-stage.big .msa-dmg{top:24%;margin-top:4px}.mbv .msa-stage.big .msa-dmg.t4{font-size:40px;top:2%;margin-top:0}.mbv .msa-dmg.t4 em,.mbv .msa-stage:has(.msa-critcut) .msa-dmg small{display:none}.mbv .msa-critcut{top:calc(108px + var(--safe));height:34px}.mbv .msa-critcut b{font-size:22px}.mbv-desk .mbv-cards button{height:54px;border-width:8px}.mbv-desk .mbv-ops button{height:46px}.mbv-cards{gap:13px 6px}.mbv-foe button{height:40px}}
-@media (orientation:landscape) and (max-height:560px){.mbv .mbx-band.low{top:calc(128px + var(--safe))}.mbv-hud.low.crit .msa-gtags{animation:mbvTagOff 1ms var(--hit) both}
+@media (orientation:landscape) and (max-height:560px){.mbv-foe{--cw:calc(10vw - 14px)}.mbv-plate b{font-size:min(18px,calc((44vw - 30px) / var(--n,1)))}.mbv-plate.big b{font-size:min(22px,calc((44vw - 30px) / var(--n,1)))}.mbv .mbx-band.low{top:calc(128px + var(--safe))}.mbv-hud.low.crit .msa-gtags{animation:mbvTagOff 1ms var(--hit) both}
 .mbv .msa-end{padding-top:62px}.mbv .msa-end b{font-size:48px}.mbv .msa-end .msa-endgo{bottom:46px}.mbv{flex-direction:row}.mbv-main{flex:1 1 0;min-height:0}.mbv-desk{flex:0 0 clamp(270px,40.5vw,400px);display:flex;flex-direction:column;justify-content:space-evenly;padding:6px calc(8px + env(safe-area-inset-right,0px)) 6px 8px;overflow:hidden auto}
 .mbv-foe .h{display:none}.mbv-foe{grid-template-columns:repeat(4,minmax(0,1fr))}.mbv-bar{display:contents}.mbv-ops,.mbv-tools{margin-top:0}.mbv-cards{margin-top:18px}.mbv-say{font-size:13px;bottom:5px}.mbv-hud.A{left:calc(8px + env(safe-area-inset-left,0px))}
 .mbv-cards .s{font-size:11px;gap:2px;letter-spacing:-.05em}.mbv-cards .s .ht>i:first-child{display:none}.mbv-cards .s .ht b{margin-left:0;font-size:16px}}
-@media (orientation:landscape) and (max-height:350px){.mbv .msa-cut .ct{zoom:.76}.mbv .mbx-band.low{top:calc(122px + var(--safe))}.mbv .msa-critcut{top:calc(120px + var(--safe));height:34px}.mbv .msa-critcut b{font-size:20px}.mbv-ended .mbv-say{visibility:hidden}.mbv .msa-end .msa-endgo{bottom:4px;min-height:44px}.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-say{font-size:12px;line-height:1.2;left:4px;right:4px}.mbv-desk{flex-basis:51vw}.mbv-cards .s .ht b{font-size:14px}.mbv-desk .mbv-cards .s{font-size:10.5px;gap:1px;margin:0 -3px 0 -2px}.mbv-cards .hd{font-size:9px;margin-left:0}.mbv-tools{gap:3px}.mbv-desk .mbv-tools button:is(.w2,.sw){flex-grow:1.3}.mbv-desk .mbv-cards button{height:50px;border-width:7px}.mbv-cards .msa-tn{font-size:14px;line-height:17px}.mbv-cards .s{line-height:18px}.mbv-foe button{height:38px;line-height:1.15}.mbv-desk .mbv-ops button{height:42px;font-size:12px;border-width:6px}.mbv-desk .mbv-ops button.lg{font-size:11px;letter-spacing:-.08em}.mbv-ops small{font-size:10.5px}.mbv-desk .mbv-tools button{height:40px;font-size:12px;border-width:6px}.mbv-round{transform:scale(.85);transform-origin:50% 0}.mbv-hud .nm,.mbv-hud.B .nm{font-size:12px;padding:0 1px;letter-spacing:-.05em}.mbv-hud{padding-left:34px}.mbv-hud.B{padding:0 34px 0 0}.mbv-hud .fc{width:42px;height:42px;top:9px}.mbv-desk .mbv-tools button small{font-size:10px;letter-spacing:-.12em;margin:1px -6px 0}.mbv-plate b{font-size:15px}}
+@media (orientation:landscape) and (max-height:350px){.mbv-foe{--cw:calc(12.7vw - 13px)}.mbv-desk .mbv-foe button:has(.tn2):has(em){padding-top:1px;line-height:.95}.mbv-foe .tn2 i{line-height:.95}.mbv .msa-cut .ct{zoom:.76}.mbv .mbx-band.low{top:calc(122px + var(--safe))}.mbv .msa-critcut{top:calc(120px + var(--safe));height:34px}.mbv .msa-critcut b{font-size:20px}.mbv-ended .mbv-say{visibility:hidden}.mbv .msa-end .msa-endgo{bottom:4px;min-height:44px}.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-say{font-size:12px;line-height:1.2;left:4px;right:4px}.mbv-desk{flex-basis:51vw}.mbv-cards .s .ht b{font-size:14px}.mbv-desk .mbv-cards .s{font-size:10.5px;gap:1px;margin:0 -3px 0 -2px}.mbv-cards .hd{font-size:9px;margin-left:0}.mbv-tools{gap:3px}.mbv-desk .mbv-tools button:is(.w2,.sw){flex-grow:1.3}.mbv-desk .mbv-cards button{height:50px;border-width:7px}.mbv-cards .msa-tn{font-size:14px;line-height:17px}.mbv-cards .s{line-height:18px}.mbv-foe button{height:38px;line-height:1.15}.mbv-desk .mbv-ops button{height:42px;font-size:12px;border-width:6px}.mbv-desk .mbv-ops button.lg{font-size:11px;letter-spacing:-.08em}.mbv-ops small{font-size:10.5px}.mbv-desk .mbv-tools button{height:40px;font-size:12px;border-width:6px}.mbv-round{transform:scale(.85);transform-origin:50% 0}.mbv-hud .nm,.mbv-hud.B .nm{font-size:12px;padding:0 1px;letter-spacing:-.05em}.mbv-hud{padding-left:34px}.mbv-hud.B{padding:0 34px 0 0}.mbv-hud .fc{width:42px;height:42px;top:9px}.mbv-desk .mbv-tools button small{font-size:10px;letter-spacing:-.12em;margin:1px -6px 0}.mbv-plate b,.mbv-plate.big b{font-size:min(15px,calc((37vw - 26px) / var(--n,1)))}}
 `;

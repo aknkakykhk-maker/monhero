@@ -6,6 +6,7 @@
 'use strict';
 
 // 撮るブラウザの最初の保存データ(チュートリアル・案内は見たことにする)
+const { passTitle } = require('../boot/pass-boot');
 const SEED = `(() => {
   const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); };
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_intro_done', true);
@@ -59,7 +60,7 @@ const openDungeon = async (page, url, rotate) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('TAP TO START')); b?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForTimeout(2200);
-  await page.evaluate(() => { document.querySelector('button[aria-label="トップ画面へ進む"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2200);
   await closeOverlays(page);
   await page.evaluate(() => document.querySelector('button[aria-label="モンヒロビート"]')?.click());

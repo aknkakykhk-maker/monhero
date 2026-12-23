@@ -6,6 +6,7 @@
 // 【なぜ道具にするか】2026-11-01 のタクティクスの点検(docs/progress/tactics-check/system.md)で、手で確かめた
 // 楔(影潜)・EX ジエンド(楔が1回で2つ・上限12)・EX ミルフィーシールドを、毎回見張れるようにした(社長 OK の改良案4)。
 // 作りは tools/monster/kyubi-orihime-browser-check.js から借りた(難易度→勇者モン→配置→アシスト→バトル)。
+const { passTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上 // tools/ 直下。分類フォルダから見た1つ上
 const { eventStorySeed } = require('../boot/quiet-boot-seed'); // お話の既読は本体から読んだ共通の種で入れる(手で書き写さない)
 const { pickProParty } = require('../battle/lib/pro-party-pick');
@@ -77,7 +78,7 @@ const check = (name, ok, detail = '') => {
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-      await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
       await page.getByRole('button', { name: 'モンヒロバトル' }).waitFor({ timeout: 30000 });
     };
     await boot();

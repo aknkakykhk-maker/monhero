@@ -1303,10 +1303,11 @@ const msaFxImg = (member, cls) => {
     : <img className={cls} src={src} style={monsterArtStyle(src)} alt="" draggable={false}/>;
 };
 // 撃つ前のカットイン。band(ランク4)= 横の帯に顔と技名/full(ランク5)= 暗転・集中線・斜めの大きな帯に立ち絵と技名
-function MsaCutin({ e, rank, member, ms }) {
+//   lines … 新しい試合の画面で、長い技名を2行に分ける時だけ(msxBoutNameLines)。無ければ今までどおり1行
+function MsaCutin({ e, rank, member, ms, lines = null }) {
   if (!e || !ms) return null;
   const R = MSA_RANK_FX[rank] || {}; const kd = e.kind === 'wise' ? 'wise' : 'pow'; const sd = e.side === 'B' ? 'B' : 'A';
-  const nm = String(e.name || ''); const fs = Math.max(R.cut === 'full' ? 17 : 15, Math.min(R.cut === 'full' ? 32 : 24, Math.floor((R.cut === 'full' ? 175 : 165) / Math.max(1, nm.length))));
+  const nm = String(e.name || ''); const fs = Math.max(R.cut === 'full' ? 17 : 15, Math.min(R.cut === 'full' ? 32 : 24, Math.floor((R.cut === 'full' ? 175 : 165) / Math.max(1, lines ? Math.max(...lines.map(msaTnEm)) : nm.length))));
   return (
     <div className={`msa-cut ${R.cut} ${kd} ${sd}`} style={{ '--cut': `${ms}ms` }} data-msa-cutin={R.cut} data-msa-rank={rank} aria-hidden="true">
       <i className="cs"/>
@@ -1316,7 +1317,7 @@ function MsaCutin({ e, rank, member, ms }) {
         <div className="ca">{msaFxImg(member, sd === 'A' ? 'msa-flip' : '')}</div>
         <div className="ct">
           <small>{kd === 'pow' ? 'ちから技' : 'かしこさ技'}<span className="st">{MSA_RANK_STARS(rank)}</span></small>
-          <b style={{ fontSize: `${fs}px` }}>{nm}</b>
+          <b style={{ fontSize: `${fs}px` }}>{lines ? lines.map((t, i) => <span key={i} style={{ display: 'block' }}>{t}</span>) : nm}</b>
           <em>{member ? member.name : ''}</em>
         </div>
       </div>
@@ -1991,7 +1992,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
       {['A', 'B'].map((sd) => (bands[sd].length ? <div key={sd} className={`msa-bands ${sd}`}>{bands[sd].map((b, j) => <span key={`${b.k}-${b.j}`} className={`msa-band ${j ? 'old' : ''}`} data-msa-band={sd}>{b.t}</span>)}</div> : null))}
       {e.ev === 'charge' && e.why === 'sulk' && !intro && !ended && <div key={`sk-${pos}`} className={`msa-sulkstamp ${e.side === 'B' ? 'B' : 'A'}`} data-msa-sulk={e.side}><b>💢 意味不明!</b><small>{e.side === 'A' ? '' : '相手は'}言うことを聞かず、<wbr/>何もしなかった</small><small className="why">忠誠度が100より低いと、<wbr/>ときどき命令を聞きません</small></div>}
       {bout ? (!intro && !ended && !live && e.ev !== 'ko' ? <MsxBoutDist d={f.d} x={(xA + xB) / 2}/> : null) : <div className={`msa-dist ${e.ev === 'tech' && (e.side === 'A' || e.side === 'B') ? `s${e.side}` : ''}`} data-msa-dist>{AMBW_DIST.map((n, d) => <span key={d} className={d === f.d ? 'cur' : ''}>{n}</span>)}</div>}
-      {e.ev === 'tech' && fx.cut > 0 && <MsaCutin key={`ci-${pos}`} e={e} rank={fx.rank} member={memberOf(e.side, e.i)} ms={fx.cut}/>}
+      {e.ev === 'tech' && fx.cut > 0 && <MsaCutin key={`ci-${pos}`} e={e} rank={fx.rank} member={memberOf(e.side, e.i)} ms={fx.cut} lines={bout ? msxBoutNameLines(e.name) : null}/>}
       {e.ev === 'tech' && bout ? <MsxBoutPlate key={`c-${pos}`} side={e.side === 'B' ? 'B' : 'A'} kind={e.kind} p={p} guts={e.tech.guts} name={e.name} big={big} rank={fx.rank || 1} at={fx.cut || 0}/> : null}
       {e.ev === 'tech' && !bout && <div key={`c-${pos}`} className={`msa-plate ${e.side === 'B' ? 'B' : 'A'} ${e.kind} ${big ? 'big' : ''}`} data-msa-cut={p == null ? '' : p} data-msa-rank={fx.rank || 1} style={fx.cut ? { animationDelay: `${fx.cut}ms` } : undefined}>
         <div><small>{e.kind === 'pow' ? '🏋️ ちから技' : '📖 かしこさ技'}{p != null ? `・命中 ${p}%` : ''}{e.tech.guts ? `・ガッツ −${e.tech.guts}` : ''}</small>

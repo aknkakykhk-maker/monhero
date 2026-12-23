@@ -15,13 +15,16 @@
 //   ③ 下の帯が、安全域の余白をもう一度取っていない(体が取っているので、帯は 8px だけ)
 //   (写しの画面では、詰める仕組みが効いたかを data-card-board-fit で見られる)
 //   ④ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
+const parts = require('../ci/parts').pick(['nashi', 'ari']); // --part nashi(安全域なし)/ ari(安全域あり・守りの段も)。付けなければ両方
+const on = (name) => parts.includes(name);
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 
 const root = path.resolve(__dirname, '..', '..');
-const PORT = 8988;
+let PORT = 0; // 小分けを同時に回してもぶつからないよう、空いているポートを使う
 const SHOT = process.env.SHOT_DIR || '';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const serve = () => new Promise((resolve) => {
@@ -32,7 +35,7 @@ const serve = () => new Promise((resolve) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  server.listen(PORT, () => resolve(server));
+  server.listen(0, () => { PORT = server.address().port; resolve(server); });
 });
 let failed = 0;
 const vsSeen = [];
@@ -73,7 +76,7 @@ const openBattle = async (browser, cfg, errors) => {
   await page.addInitScript(sceneScript, cfg);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -132,7 +135,8 @@ const fits = (m) => m.btn !== null && m.btn <= Math.min(m.vh, m.board) + 0.5;
   const bad = [];
   let pads = [];
   try {
-    for (const safe of [0, SAFE]) for (const [w, h] of SIZES) for (const n of [3, 8]) {
+    // 28場面をそれぞれ起動からやり直すので、1本だと約8分かかり、CI の上限(600秒)を超える回があった。安全域の有る・無しで2つに分けて回す(2026-12-23)
+    for (const safe of [...(on('nashi') ? [0] : []), ...(on('ari') ? [SAFE] : [])]) for (const [w, h] of SIZES) for (const n of [3, 8]) {
       const tag = `${w}×${h}・安全域${safe}・手札${n}`;
       const page = await openBattle(browser, { ...base, hand: HANDS[n], active: 0, mode: 'attack', viewport: { width: w, height: h } }, errors);
       // 体(body)の下の余白は env(safe-area-inset-bottom)。写しの画面では 0 なので、同じ大きさを足してまねる
@@ -162,7 +166,7 @@ const fits = (m) => m.btn !== null && m.btn <= Math.min(m.vh, m.board) + 0.5;
       }
       await page.close();
     }
-    check(`① どの幅・安全域・手札の数・段でも、いちばん下のボタンが画面の中(${SIZES.length * 2 * 2 * 2}場面)`, bad.length === 0, bad.slice(0, 4).join(' / '));
+    check(`① どの幅・安全域・手札の数・段でも、いちばん下のボタンが画面の中(${SIZES.length * parts.length * 2 * 2}場面)`, bad.length === 0, bad.slice(0, 4).join(' / '));
     check('③ 下の帯は安全域の余白をもう一度取らない(8px だけ)', pads.every((p) => p === '8px'), [...new Set(pads)].join(','));
     check('④ 実行時エラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
   } finally { await browser.close(); server.close(); }

@@ -9,6 +9,7 @@
 //   ② 難易度(EASY など)が出る(2026-10-29 から助手の名前の下。上の帯には出さない)
 //   ③ 「投了」「記録」が押せる大きさ(高さ28px以上)で、ほかの物の下に隠れていない
 //   ④ 実行時エラーが無い
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
@@ -65,7 +66,7 @@ const openBattle = async (browser, cfg, errors) => {
   await page.addInitScript(sceneScript, cfg);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();

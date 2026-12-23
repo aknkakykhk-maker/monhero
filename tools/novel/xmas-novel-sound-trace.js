@@ -4,6 +4,7 @@
 // 記録するもの: 場面・行・その行で鳴らした 環境音の種類(nvAmbient)/ 曲(playBGM・fadeToBGM)/ 合成の効果音(fgSe.*)/
 //   素材庫の合成(MH_SE_SYNTH.play)/ 音のファイル(fgPlaySeFile・playSeFile)と、その行の間の口ごとの大きさ(nvMeter)。耳では探さない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 require('../repo/tone-path'); // 手元の Tone.js(ゲームと同じ版)の場所を TONE_JS に入れる。無ければ今までどおり外へ取りに行く
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -43,7 +44,7 @@ const { chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwrigh
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-    await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
     await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
     await page.evaluate(() => {
       const log = (window.__sndLog = []);

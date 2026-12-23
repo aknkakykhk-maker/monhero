@@ -28,7 +28,24 @@ const refreshSentences = (text) => {
   if (cur.trim()) out.push(cur.trim());
   return out;
 };
-const refreshMarkWords = (text) => String(text).split(/(「[^「」]{1,16}」)/).map((t, i) => (i % 2 ? <b key={i} className="mhrc-word">{t}</b> : <React.Fragment key={i}>{t ? helpWrap(t) : null}</React.Fragment>));
+// 折る所は文の全体で決めてから、「」の言葉に色を付ける。先に「」で切り分けると、つながりが見えず「「ルール」／を押すと」と助詞の手前で折れる(2026-12-23 検査 xmas-text-wrap)
+const refreshMarkWords = (text) => {
+  const whole = String(text);
+  if (typeof xmasNovelWrapPlan !== 'function') return helpWrap(whole);
+  const paint = (s, key) => {
+    const words = [...s.matchAll(/「[^「」]{1,16}」/g)].map((m) => [m.index, m.index + m[0].length]);
+    const cut = (from, to) => { // from〜to の字を、「」の中だけ金にして並べる
+      const out = []; let p = from;
+      for (const [a, e] of words) { const x = Math.max(p, a), y = Math.min(to, e); if (y <= x) continue; if (x > p) out.push(s.slice(p, x)); out.push(<b key={x} className="mhrc-word">{s.slice(x, y)}</b>); p = y; }
+      if (p < to) out.push(s.slice(p, to));
+      return out;
+    };
+    const plan = xmasNovelWrapPlan(s); let pos = 0;
+    return <React.Fragment key={key}>{plan.map((p, i) => { const a = pos; pos += p.t.length; const prev = plan[i - 1];
+      return <React.Fragment key={i}>{i > 0 && !p.space && !(prev && prev.space) && <wbr/>}{p.keep ? <span style={{ whiteSpace: 'nowrap' }}>{cut(a, pos)}</span> : cut(a, pos)}</React.Fragment>; })}</React.Fragment>;
+  };
+  return <span style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{whole.split(HELP_NOWRAP_RE).map((t, i) => (i % 2 ? <span key={i} data-help-nowrap style={{ whiteSpace: 'nowrap' }}>{t}</span> : t ? paint(t, i) : null))}</span>;
+};
 const RefreshText = ({ text }) => {
   const list = refreshSentences(text);
   return list.length < 2 ? <span className="mhrc-one">{refreshMarkWords(text)}</span> : <span className="mhrc-sents">{list.map((t, i) => <span key={i}>{refreshMarkWords(t)}</span>)}</span>;
@@ -36,8 +53,8 @@ const RefreshText = ({ text }) => {
 // 長い注は、題と1文目だけを出し、残りは押すと開く
 const RefreshHelpNote = ({ title, text }) => {
   const list = refreshSentences(text), long = list.length > 2 && String(text).length > 90;
-  if (!long) return <div className="mhrc-note">{title ? <b>{title}</b> : null}<RefreshText text={text}/></div>;
-  return <details className="mhrc-note"><summary>{title ? <b>{title}</b> : null}<span className="mhrc-one">{refreshMarkWords(list[0])}</span><i>続き</i></summary><RefreshText text={list.slice(1).join('')}/></details>;
+  if (!long) return <div className="mhrc-note">{title ? <b>{helpWrap(title)}</b> : null}<RefreshText text={text}/></div>;
+  return <details className="mhrc-note"><summary>{title ? <b>{helpWrap(title)}</b> : null}<span className="mhrc-one">{refreshMarkWords(list[0])}</span><i>続き</i></summary><RefreshText text={list.slice(1).join('')}/></details>;
 };
 const REFRESH_RULE_MARK = Object.freeze({ '🛡️': 'guard', '🃏': 'ticket', '🔮': 'look', '✨': 'shine', '📈': 'grow', '👹': 'fire', '🎮': 'home', '🏆': 'cup', '🎯': 'attack', '❤️': 'hp', '⚔️': 'attack', '⚡': 'bolt', '🎁': 'gift', '💎': 'gem', '🔁': 'turn' });
 const RefreshRulePoint = ({ mark, title, text }) => <li data-battle-rule-point className="mhrc-rule"><RefreshMbSeal id={REFRESH_RULE_MARK[mark] || 'star'}/><div><b>{jaWrap(title)}</b><RefreshText text={text}/></div></li>;
@@ -138,9 +155,9 @@ ${RF_H} [data-masu-beat]:not([data-monbeat-buddy-look]) [data-rhythm-buddy-detai
 /* ---- 文章: 1文ずつ・「」の言葉は金 ---- */
 .mhrc-one,.mhrc-sents{display:block;font-size:14px;font-weight:700;line-height:1.6;color:#e9e4d2}
 .mhrc-sents{display:grid;gap:7px}.mhrc-sents>span{position:relative;display:block;padding-left:17px}.mhrc-sents>span::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:1.5px;transform:rotate(45deg);background:#e0ad45;box-shadow:0 0 0 1px #3a2208}
-.mhrc-word{display:inline-block;font-weight:900;color:#ffd96a}
+.mhrc-word{font-weight:900;color:#ffd96a}
 ${RF_H} [data-mh-help] .space-y-2\\.5>div>span:first-child{width:32px;height:32px;margin-top:-2px;color:#ffe9a0;font-size:14px;background:linear-gradient(#0b1512a6,#0b1512a6),${RF_DISC} 50% 50%/102% no-repeat!important;box-shadow:0 0 0 1.5px #e0ad45}${RF_H} [data-mh-help] .space-y-2\\.5>div>span:last-child{padding-top:2px;font-size:14px;font-weight:700;line-height:1.55;color:#e9e4d2}
-${RF_H} [data-mh-help] .gap-3>.w-24{width:84px;font-size:13px;line-height:1.4;color:#ffd96a}${RF_H} [data-mh-help] .gap-3>.w-24+span{font-size:13px;font-weight:700;color:#e9e4d2}
+${RF_H} [data-mh-help] .gap-3>.w-24{width:106px;font-size:13px;line-height:1.4;color:#ffd96a}${RF_H} [data-mh-help] .gap-3>.w-24+span{font-size:13px;font-weight:700;color:#e9e4d2}
 ${RF_H} [data-battle-rule-sheet] .mh-msheet-hd span{color:#fff3cf!important}
 .mhrc-note{display:block;padding:11px 13px 12px;border:2px solid transparent;border-radius:12px;background:${RF_POLISH} padding-box,${RF_IRON};box-shadow:0 0 0 1px #0a0d0c}
 .mhrc-note>b,.mhrc-note>summary>b{display:block;margin-bottom:5px;font-size:15px;font-weight:900;line-height:1.35;color:#fff3cf}

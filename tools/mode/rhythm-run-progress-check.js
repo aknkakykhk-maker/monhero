@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ③ 帯をタップすると詳細(周回数・難易度・経験値・ダイヤ・勇者モン)が開く
 //   ④ 詳細の「⚔ バトルへ戻る」でバトルへ戻れる
 //   ⑤ 周回をやめると帯が「周回が終わりました」に変わり、全画面の敗北画面は出ない
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -99,7 +100,7 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2200);
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2200);
     await dismissOverlays();
 

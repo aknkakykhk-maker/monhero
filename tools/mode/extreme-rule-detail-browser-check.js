@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // そのためここでは「操作できるか」「出る内容が難易度ごとに正しいか」だけを実際に触って確かめ、
 // iPhone縦画面での寸法は tools/mode/ultimate-card-layout-check.js の静的検査で担保する。
 // 実機での見た目確認の代わりにはならない。
+const { passTitle } = require('../boot/pass-boot');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -44,7 +45,7 @@ const openDifficultySelect = async (page, extremeClears) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
   await tap({ text: 'TAP TO START' });
   await page.waitForTimeout(2200);
-  await tap({ aria: 'トップ画面へ進む' });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2200);
   // ログインボーナス・きき加入・アップデート案内などの重なりを、出なくなるまで閉じる
   for (let i = 0; i < 40; i++) {

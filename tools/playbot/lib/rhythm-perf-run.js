@@ -5,6 +5,7 @@
 //   ・押してから: 判定の処理が終わるまで(処理)と、次のコマが始まるまで(画面に出るまで)。最初のタップは別に出す
 //   ・関数ごとの「含む時間」(CDP プロファイラ): ゲームの1コマ(tick)・ノーツを描く(paintCanvasNote)・ボットの分(getBoundingClientRect)
 // 本物の Supabase へは1件も送らない(偽の Supabase。プレイの記録・タッチの診断は「断られた」扱い)。保存も新しいセーブの中だけ。
+const { passTitle, waitTitle } = require('../../boot/pass-boot');
 const path = require('path'), fs = require('fs');
 const ROOT_DEFAULT = path.resolve(__dirname, '../../..');
 const { chromium } = require(path.join(ROOT_DEFAULT, 'tools/node_modules/playwright'));
@@ -87,8 +88,8 @@ async function runOnce(o) {
     const closeDialogs = async (n) => { for (let i = 0; i < n; i++) { if (!(await clickText('^(確認|受け取る|受け取|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(500); } };
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' }); await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), null, { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' }); await page.waitForTimeout(2500);
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' }); await page.waitForTimeout(2500);
     await closeDialogs(12);
     const renderer = await page.evaluate(() => { try { const c = document.createElement('canvas'), gl = c.getContext('webgl'); if (!gl) return 'WebGL なし'; const i = gl.getExtension('WEBGL_debug_renderer_info'); return String(i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { return '不明'; } });
     let started = false;

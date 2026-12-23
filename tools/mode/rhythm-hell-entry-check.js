@@ -10,6 +10,7 @@
 // ③ HELL の説明(お話のあと)の最後のページと、ヘルプの HELL の節に目安が出る
 // ④ HELL が開く条件(MASTER を1回クリア)は変えていない
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
 const http=require('http'),path=require('path'),fs=require('fs'),vm=require('vm');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9061;
 const SHOTS=process.argv.includes('--shots')?path.join(ROOT,'docs/playbot/reports/2026-10-21/hell-entry'):null;
@@ -50,7 +51,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{const rel=
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:60000});
       await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});
       await page.getByRole('button',{name:'TAP TO START'}).click({force:true});
-      await page.getByRole('button',{name:'トップ画面へ進む'}).click({timeout:30000});
+      await passTitle(page, {timeout:30000});
       await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});
       for(let i=0;i<6;i++){if(!(await clickText('^(受け取る|閉じる|OK|確認)$')))break;await page.waitForTimeout(250);}
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());

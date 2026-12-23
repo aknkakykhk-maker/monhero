@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 通常合体と「限界突破して合体」が、実ブラウザで同じ演出を最後まで表示することを確認する。
 const fs = require('fs');
@@ -61,8 +62,8 @@ const run = async (browser, scenario) => {
   await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click();
   // 事前ロードの次はタイトル画面。HOMEへ進むボタンは文字を持たず、onPointerDown でしか動かない
-  await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-  await pointerDown('button[aria-label="トップ画面へ進む"]');
+  await waitTitle(page, { timeout: 40000 });
+  await passTitle(page, { by: 'pointerdown' });
   await page.waitForTimeout(2500);
   // ログインボーナス・お知らせがHOMEに重なることがあるので閉じておく
   for (let i = 0; i < 8; i++) {

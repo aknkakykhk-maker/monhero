@@ -7,6 +7,7 @@
 //   ③ 印を真にした画面: じゅんび(おまかせ/自分で決める・形・順番・作戦・交代)→ 観戦 → 振り返り(数字・関わって伸びた分・もしも)→ ランキング(準備中)
 //   ④ 戦績は1戦に1回だけ・横にはみ出さない・絵が出ている・画面のエラーが無い
 'use strict';
+const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -105,8 +106,8 @@ const seed = () => {
     await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
     await pointerDown({ text: 'TAP TO START' });
     await page.waitForTimeout(2500);
-    await page.waitForFunction(() => !!document.querySelector('button[aria-label="トップ画面へ進む"]'), { timeout: 40000 });
-    await pointerDown({ aria: 'トップ画面へ進む' });
+    await waitTitle(page, { timeout: 40000 });
+    await passTitle(page, { by: 'pointerdown' });
     await page.waitForTimeout(2500);
     for (let i = 0; i < 8; i++) {
       const closed = await clickText('受け取|閉じる|あとで|スキップ');

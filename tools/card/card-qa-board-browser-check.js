@@ -20,6 +20,7 @@
 //   ⑭ ランキングの「マルチ」に、その人のアイコンが出る(切れた古い値も絵に)
 //   ⑬ 助手と対戦の結果の画面に「自分 vs 助手・勝ち負け」の1行(マルチの結果は card-pvp-browser-check)
 //   ⑪ 320・375・390・横844: 自分の帯に自分のアイコン(フレーム付き)と名前が出る・名前が切れない・手札にかからない
+const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http');
 const path = require('path');
@@ -80,7 +81,7 @@ const openBattle = async (browser, cfg, errors) => {
   await page.addInitScript(sceneScript, cfg);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
-  await page.getByRole('button', { name: 'トップ画面へ進む' }).click({ timeout: 30000 });
+  await passTitle(page, { timeout: 30000 });
   await page.getByRole('button', { name: 'モンヒロバトル', exact: true }).waitFor({ timeout: 30000 });
   for (let i = 0; i < 6; i++) {
     const btn = page.getByRole('button', { name: /受け取る|閉じる|(?:始|はじ)める|OK/ }).first();
@@ -328,10 +329,10 @@ const base = { sp: 'golem', hand: ['026', '100', '100', '100', '100'], discard: 
         if (!ic || !nm || !head || !hand) return null;
         const a = head.getBoundingClientRect(), b = hand.getBoundingClientRect(), q = ic.getBoundingClientRect();
         const side = a.right <= b.left + 1 || b.right <= a.left + 1;
-        return { name: nm.innerText, cut: nm.scrollWidth > nm.clientWidth + 1, icon: !!ic.querySelector('img, span'), iconPx: Math.round(q.width), headH: Math.round(a.height), over: !side && a.bottom > b.top + 1 };
+        return { name: nm.innerText, cut: nm.scrollWidth > nm.clientWidth + 1, icon: !!ic.querySelector('img, span'), iconPx: Math.round(q.width), headH: Math.round(a.height), over: !side && a.bottom > b.top + 1, max: homeRefreshOn() ? 44 : 32 }; // 帯の高さの上限。新しい見た目は、社長の決めた形(部屋の卓)の44px
       });
       await shot(page, `me-icon-${w}x${h}`);
-      check(`⑪ ${w}×${h}: 自分の帯にアイコンと名前が出る・名前が切れない・手札にかからない`, r && r.icon && r.name === '検査ブリーダー' && !r.cut && !r.over && r.headH <= 32, JSON.stringify(r));
+      check(`⑪ ${w}×${h}: 自分の帯にアイコンと名前が出る・名前が切れない・手札にかからない`, r && r.icon && r.name === '検査ブリーダー' && !r.cut && !r.over && r.headH <= r.max, JSON.stringify(r));
       await page.close();
     });
     check('⑫ 対戦開始の画面(VS)の自分側に、自分のアイコンが出る(320・375・390・横844)', vsSeen.length === 4 && vsSeen.every((x) => x.endsWith(':true')), vsSeen.join(' / '));
