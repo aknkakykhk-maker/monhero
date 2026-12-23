@@ -50,17 +50,19 @@ const msxArcLines = (scene, ctx, bondLv, extra) => {
   const se = msxSuc && msxSuc.script;
   try { const e = se && typeof se.event === 'function' ? se.event(scene, { ...ctx, bond: bondLv, ...(extra || {}) }) : null; return e && Array.isArray(e.lines) ? e.lines.concat(Array.isArray(e.after) ? e.after : []) : []; } catch (e) { return []; }
 };
-const msxArcHas = (SUC, aid) => Boolean(SUC && SUC.ARC && SUC.ARC[aid]);
+// 助手のひと続きの話の表。育成 s の版で決まる(あつ・きき・新しい3人は β4 で始めた育成だけ)
+const msxArcFor = (SUC, s) => (SUC && s ? (typeof SUC.arcOf === 'function' ? SUC.arcOf(s) : (SUC.ARC && SUC.ARC[s.aid]) || null) : null);
+const msxArcHas = (SUC, s) => Boolean(msxArcFor(SUC, s));
 const msxArcFullBody = (aid, ex) => { const w = msxWho(aid); const f = w && typeof assistantFullBodyImage === 'function' ? (typeof msxWearPick === 'function' ? msxWearPick(aid, ex, (e) => assistantFullBodyImage(w, e)) : assistantFullBodyImage(w, ex)) : null; return f || msxBody(aid, ex); };
 // エンディングの曲の場面(data/success-sounds.js)。エンディングが付いていなければ null(曲を替えない)
 const msxArcEndingScene = (s) => (s && s.ending && !s.ending.seen ? (s.ending.kind === 'bad' ? 'endingBad' : 'ending') : null);
 // 試合のあとの掛け合い(ヒーローズファイナルのときだけ)。MsxR3Battle が settle のときに run.arcAfter へ入れる
-const msxArcAfterOf = (SUC, s, b, won, foe) => (b && b.kind === 'summit' && msxArcHas(SUC, s.aid)
+const msxArcAfterOf = (SUC, s, b, won, foe) => (b && b.kind === 'summit' && msxArcHas(SUC, s)
   ? { round: b.round, won: !!won, foe: foe ? (foe.name || msxMonName(foe.species)) : '', species: foe ? foe.species : null, turn: s.turn, ...(foe && foe.pick ? { pick: foe.pick } : {}) } : null);
 // ライバルの回(準決勝)なのに、この育成でライバルに会っていない(芯が強い常連へ替えた pick 'strong')ときは、ライバル前提でない台詞(r2x)を使う。無ければ元の場面(r1115-202)
-const msxArcScene = (SUC, aid, round, pick, part, ctx, bondLv, extra) => {
-  const base = `scn.${aid}.summit.r${round + 1}`;
-  const arc = SUC && SUC.ARC && SUC.ARC[aid];
+const msxArcScene = (SUC, s, round, pick, part, ctx, bondLv, extra) => {
+  const base = `scn.${s.aid}.summit.r${round + 1}`;
+  const arc = msxArcFor(SUC, s);
   const wasRival = !!(arc && Array.isArray(arc.summit) && arc.summit[round] === 'rival');
   if (wasRival && pick === 'strong') { const l = msxArcLines(`${base}x.${part}`, ctx, bondLv, extra); if (l.length) return l; }
   return msxArcLines(`${base}.${part}`, ctx, bondLv, extra);
@@ -97,7 +99,7 @@ function MsxArcTalk({ run, v, ev, onPause, aid, lines, fallback, head, bg, ex = 
 // ヒーローズファイナル: 試合の前に、貼り出された組み合わせを助手と見る(相手は決まっていて、優勝候補などが勝ち上がってくる。2026-11-15 社長「トーナメントなんだからこっちが決めるのおかしくない？」)
 function MsxArcPick({ run, v, ev, onPause, ctx, bondLv, opp, round, onDone }) {
   const s = run.s; const foe = opp ? (opp.name || msxMonName(opp.species)) : '';
-  const lines = msxArcScene(msxSuc.SUC, s.aid, round, opp && opp.pick, 'pick', ctx, bondLv, { rival: foe, owner: opp && opp.breeder ? opp.breeder : '' });
+  const lines = msxArcScene(msxSuc.SUC, s, round, opp && opp.pick, 'pick', ctx, bondLv, { rival: foe, owner: opp && opp.breeder ? opp.breeder : '' });
   const SUM = msxSuc.SUC.SUMMIT || [];
   const top = opp ? (
     <div className="arc-foe" data-msx-arc-foe>
@@ -111,7 +113,7 @@ function MsxArcPick({ run, v, ev, onPause, ctx, bondLv, opp, round, onDone }) {
 // ヒーローズファイナル: 試合のあとの掛け合い
 function MsxArcAfter({ run, v, ev, onPause, ctx, bondLv, after, onDone }) {
   const s = run.s;
-  const lines = msxArcScene(msxSuc.SUC, s.aid, after.round, after.pick, after.won ? 'win' : 'lose', ctx, bondLv, { rival: after.foe });
+  const lines = msxArcScene(msxSuc.SUC, s, after.round, after.pick, after.won ? 'win' : 'lose', ctx, bondLv, { rival: after.foe });
   useSuccessSceneAfterOnce(msxArcEndingScene(s), { season: msxCalendar(s.turn).season }); // 最後の試合のあとならエンディングの曲へ(r1115-091)
   return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} head={after.won ? '試合のあとで' : 'くやしい夜'} dark={!after.won}
     bg={after.won ? 'images/success/scenes/venue-summit.png' : 'images/story-bg/monhero_plaza_evening.jpg'} fallback={after.won ? '勝ったね！' : 'おつかれさま…'} onDone={onDone}/>;
@@ -127,7 +129,7 @@ function MsxArcSpecial({ run, v, ev, onPause, ctx, bondLv, onDone }) {
   const per = 2; const pages = Math.max(1, Math.ceil(lines.length / per));
   const shown = lines.slice(page * per, page * per + per);
   const petals = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ left: `${(i * 37) % 100}%`, dur: `${4 + (i % 5)}s`, delay: `${(i % 7) * 0.45}s`, ch: i % 3 === 0 ? '🌸' : i % 3 === 1 ? '💖' : '✨' })), []);
-  const title = (msxSuc.SUC.ARC && msxSuc.SUC.ARC[s.aid] && msxSuc.SUC.ARC[s.aid].title) || '最高のチーム';
+  const title = (msxArcFor(msxSuc.SUC, s) || {}).title || '最高のチーム';
   const who = (l) => (l.who === 'narr' ? null : msxAidName(l.who));
   const next = () => (page + 1 < pages ? setPage(page + 1) : onDone());
   return (

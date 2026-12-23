@@ -1044,7 +1044,7 @@ const CardGachaPanel = ({ point = 0, gacha = 0, catalogs = 0, busy, onExchange, 
   const rest = CARD_CATALOG_COST - prog;             // 次の1冊(交換できる分のその次)まで
   const [help, setHelp] = useState(false);
   if (cardPackStoneOn()) return (
-    <CardPackPurse data-card-gacha cells={[{ label: '所持ビートP', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString(), more: { 'data-card-gacha-beatp': '' } }, { label: 'ガチャP', value: g.toLocaleString(), on: ready > 0, note: ready > 0 ? `カタログ ${ready}冊ぶん` : `次の1冊まで あと${rest}`, more: { 'data-card-gacha-point': g } }]}>
+    <CardPackPurse data-card-gacha cells={[{ label: '所持ビートP', mark: 'beat', value: Math.max(0, Math.floor(Number(point) || 0)).toLocaleString(), more: { 'data-card-gacha-beatp': '' } }, { label: 'ガチャP', value: g.toLocaleString(), on: ready > 0, note: ready > 0 ? `カタログ ${ready}冊ぶん` : `次の1冊まで あと${rest}`, more: { 'data-card-gacha-point': g } }]}>
       <PlateButton thin data-card-gacha-exchange disabled={busy || g < CARD_CATALOG_COST} onClick={onExchange}>カタログと交換</PlateButton>
       <PlateButton thin data-card-gacha-catalog disabled={busy || catalogs < 1} onClick={onOpenCatalog}>カタログを使う({catalogs})</PlateButton>
     </CardPackPurse>
