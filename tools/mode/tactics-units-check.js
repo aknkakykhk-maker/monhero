@@ -46,7 +46,7 @@ vm.runInContext(
   // 終わりは「ジャックの定義(35)」の手前まで。そのあとの 37-raid-jack-aura.jsx は JSX なので、素の vm では読めない(2026-10)
   slice('const TACTICS_START_GUTS_RATE', '// ===== イベント・レイドボス「ジャック」の定義')
     + ';globalThis.api={TACTICS_START_GUTS_RATE,'
-    + 'createTacticsUnit,normalizeTacticsUnit,applyTacticsDamage,healTacticsUnit,reviveTacticsUnit,'
+    + 'createTacticsUnit,normalizeTacticsUnit,tacticsTurnSe,applyTacticsDamage,healTacticsUnit,reviveTacticsUnit,'
     + 'payTacticsGuts,recoverTacticsGuts,tacticsAliveSlots,tacticsDownedSlots,isTacticsWipedOut,'
     + 'canTacticsSlotAct,chooseTacticsTarget,withTacticsTarget,tacticsIntentTargets,'
     + 'isTacticsSweepOnSpot,tacticsSweepIntent,'
@@ -209,6 +209,12 @@ check('全快の手前ではライフがあっても倒れたまま',
   api.normalizeTacticsUnit({ hp: 50, maxHp: 100, downed: true }).downed === true);
 check('全快なら必ず立っている',
   api.normalizeTacticsUnit({ hp: 100, maxHp: 100, downed: true }).downed === false);
+{ // 倒れた・起き上がった時の音
+  const up = { hp: 100, maxHp: 100 }, hurt = { hp: 40, maxHp: 100 }, dn = { hp: 0, maxHp: 100 }, half = { hp: 60, maxHp: 100, downed: true }, se = api.tacticsTurnSe;
+  check('倒れた時は su-fail・起き上がった時は su-levelup-s(何体でも1つ)', se([up, up, up, null], [up, dn, dn, null]) === 'su-fail' && se([up, dn, half, null], [up, up, up, null]) === 'su-levelup-s');
+  check('同時に倒れて起き上がったら、倒れた方だけ', se([up, dn, up, null], [dn, up, up, null]) === 'su-fail');
+  check('傷ついただけ・回復の途中・全員倒れた・次のランの始まり・空の盤面では鳴らさない', se([up, up], [hurt, up]) === '' && se([up, dn], [up, half]) === '' && se([up, dn], [dn, dn]) === '' && se([dn, dn], [up, up]) === '' && se([null, null], [up, up]) === '' && se(null, null) === '');
+}
 check('unitでないものは null', api.normalizeTacticsUnit(null) === null && api.normalizeTacticsUnit('x') === null);
 check('盤面が配列でなくても落ちない',
   api.tacticsAliveSlots(null).length === 0 && api.isTacticsWipedOut(undefined) === false);
