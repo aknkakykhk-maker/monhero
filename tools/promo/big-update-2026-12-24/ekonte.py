@@ -3,7 +3,8 @@
 #   2曲目: せり上がり → 0.65秒の無音と真っ暗 → 綺季一閃の 111小節目(静かな所の後の1音目)。k(小節) が動画の秒。120小節目がいちばん開く所で、演奏はそこから入る
 BEAT = .346515; BAR = BEAT * 4; HEAD = .206
 KB = .38707; KBAR = KB * 4; KZ = .1884
-F = dict(frame=True); CC = (.48, .5)   # 横画面の寄り: 左の点数と右のコンボが、半端に切れずに外れる位置
+F = dict(frame='stone'); FW = dict(frame='wood'); SG0, MH0 = 185.0, 142.0   # 演奏のコマの始まり(曲の秒)
+CC = (.48, .5)   # 横画面の寄り: 左の点数と右のコンボが、半端に切れずに外れる位置
 def build(bout):
     S, T, off = [], [], [0]
     v = lambda bar, beat=0: (bar + off[0]) * BAR + beat * BEAT
@@ -11,7 +12,7 @@ def build(bout):
     def shot(at, src, frm, **o): S.append([at, 0, src, frm, o])
     def text(at, ln, name, y, how): T.append([at, ln, name, y, how])
     # 0–6 いちばん派手な画 → 題字
-    shot(v(0), 'sgw/film', 24.0, w=(.58, .5)); shot(v(0, 2), 'nx/ex-eiki', .55, punch=.10); shot(v(1), 'nb/golem', 1.4, zoom=(1, 1.1), c=(.5, .25)); shot(v(1, 2), 'nb/floriel', 1.05, zoom=(1, 1.06), c=(.3, .5))
+    shot(v(0), 'sgw/film', 200.0 - SG0, w=(.58, .5)); shot(v(0, 2), 'nx/ex-eiki', .55, punch=.10); shot(v(1), 'nb/golem', 1.4, zoom=(1, 1.1), c=(.5, .25)); shot(v(1, 2), 'nb/floriel', 1.05, zoom=(1, 1.06), c=(.3, .5))
     shot(v(2), 'nx/ex-tiger', .5, punch=.10); shot(v(2, 2), 'w-split/film', .55, w=(.72, .54)); shot(v(3), 'cd/pack', 6.9, zoom=(1, 1.08)); shot(v(3, 3.2), 'black', 0)
     shot(v(4), 'coin', 0, speed=0, dim=.2, tr='flash', trd=.4, zoom=(1.04, 1.0)); text(v(4) + .05, 2.72, 'logo', 617, 'stamp'); text(v(4, 2), 2.08, 'big', 1430, 'open')
     # 6–20 新しい見た目
@@ -23,18 +24,18 @@ def build(bout):
     text(v(13) + .1, 5 * BAR - .15, 'all', 70, 'wipe'); off[0] = -2
     # 20–39 モンヒロサクセス
     shot(v(20), 'mo2/start', .2, tr='disc', trd=.4, zoom=(1.0, 1.04))
-    for i, d in enumerate(('mo2/garden-mua10', 'mo/garden-kyuko', 'mo2/garden-mua16')): shot(v(21, 2 + i * 4 - (i > 1) * 1), d, .4, tr=('zoomin', 'dissolve', 'dissolve')[i], trd=.35, **F)
+    for i, d in enumerate(('mo2/garden-mua10', 'mo/garden-kyuko', 'mo2/garden-mua16')): shot(v(21, 2 + i * 4 - (i > 1) * 1), d, .4, tr=('zoomin', 'dissolve', 'dissolve')[i], trd=.35, **FW)
     text(v(21, 2) + .15, 10 * BEAT - .2, 'garden', 66, 'open')
-    cut = dict(cut=(22, 436, 1058, 1096), cw=1000, cy=800)
+    cut = dict(bg='wood', cut=(22, 436, 1058, 1096), cw=1000, cy=800)
     for i, (who, p, st) in enumerate((('sorashido', .5, 2.35), ('kyuko', 3.0, 2.55), ('erubin', 5.4, 1.65))):
         a = v(24, i * 14); shot(a, 'mo2/picks', p, tr=('up', 'slash', 'left')[i], **cut); text(a + .1, 5 * BEAT - .1, f'a{i + 1}', 330, ('stamp', 'side', 'open')[i])
-        shot(a + 5 * BEAT, f'mo/aid-{who}', st, tr=('zoomin', 'down', 'dissolve')[i], **F); text(a + 5 * BEAT + .12, 9 * BEAT - .15, f'p{i + 1}', 66, ('wipe', 'rise', 'fade')[i])
-    shot(v(34, 2), 'mo2/fuse', .3, tr='flash', trd=.35); text(v(34, 2) + .5, 3.2, 'fuse', 1500, 'rise')
+        shot(a + 5 * BEAT, f'mo/aid-{who}', st, tr=('zoomin', 'down', 'dissolve')[i], **FW); text(a + 5 * BEAT + .12, 9 * BEAT - .15, f'p{i + 1}', 24, ('wipe', 'rise', 'fade')[i])
+    shot(v(34, 2), 'mo2/fuse', .3, tr='flash', trd=.35); text(v(34, 2) + .5, 3.2, 'fuse', 1450, 'rise')
     if bout:
         # 39–47 差し替え: 試合の新しい技
-        C = dict(cut=(0, 152, 1080, 1262), cw=1040, cy=470)   # 上の体力の数字は入れない
+        C = dict(bg='wood', cut=(0, 152, 1080, 1262), cw=1040, cy=470)   # 上の体力の数字は入れない
         for at, d, st, tr in ((0, 'rising', .45, 'flash'), (8, 'star', 1.45, 'cut'), (14, 'eclipse', 1.35, 'slash'), (20, 'daisuki', 1.15, 'cut'), (26, 'bloom', 1.6, 'cut')): shot(v(39, at), 'bo/' + d, st, tr=tr, **C)
-        text(v(39) + .15, 8 * BAR - .3, 'bout', 150, 'stamp')
+        text(v(39) + .15, 8 * BAR - .3, 'bout', 110, 'stamp')
     else: off[0] = -10
     # 47–61 モンヒロバトル・タクティクスバトル
     # 戦いの画面は、公開の印で新しい見た目になるタクティクスバトルで撮る(クラシックの戦いの画面は、一新の対象外)
@@ -50,11 +51,11 @@ def build(bout):
     shot(v(71, 2), 'cd/vs', .42, tr='slash', **F); text(v(71, 2) + .12, 7 * BEAT - .15, 'card', 66, 'stamp'); shot(v(73, 1), 'cd/pack', 5.55, speed=1.06, tr='zoomin', trd=.3)
     # モンヒロビート(横画面)。主題曲そのものの演奏。動画の曲と、演奏の曲の位置を合わせる
     k0 = 29 if bout else 37; song = lambda t: HEAD + (t / BAR + k0) * BAR   # 動画の秒 → 主題曲の秒
-    m0 = v(75, 2); mh = lambda t: song(t) - 137.0; m1 = v(83) - .1
+    m0 = v(75, 2); mh = lambda t: song(t) - MH0; m1 = v(83) - .1
     shot(m0, 'mhw/film', mh(m0), tr='slashr', w=(1, 1)); a = m0 + 2 * BAR; shot(a, 'mhw/film', mh(a), w=(1, .57), c=CC); a = m0 + 5 * BAR + 2 * BEAT; shot(a, 'mhw/film', mh(a), w=(.57, 1)); S[-1][4]['fadeout'] = .3
     text(m0 + .3, 3.4, 'beat', 210, 'wipe'); text(m0 + 3 * BAR, 3 * BAR, 'both', 1450, 'rise')
     # SINGULARITY。無音 → 札が下から積み上がる → 割れて現れる → 題字 → 曲名 → 何がすごいか → 止め絵 → いちばん開く所から演奏
-    T0 = m1 + .65; k = lambda n, b=0: T0 + (n - 111) * KBAR + b * KB; sg = lambda t: KZ + 111 * KBAR + (t - T0) - 176.0
+    T0 = m1 + .65; k = lambda n, b=0: T0 + (n - 111) * KBAR + b * KB; sg = lambda t: KZ + 111 * KBAR + (t - T0) - SG0
     shot(m1, 'black', 0); shot(T0, 'py:ladder', 0, unit=KB); shot(k(114), 'py:title', 0); shot(k(115), 'pick/pick', 3.45, tr='slash', zoom=(1.0, 1.05))
     for i, (d, st) in enumerate((('w-spin', .5), ('w-split', .4), ('w-flip', .3))): shot(k(116 + i), d + '/film', st, w=(.57, .52), wd=1.2, c=CC, tr=('flash', 'cut', 'slashr')[i], trd=.2); text(k(116 + i) + .04, KBAR - .04, f'w{i + 1}', 150, ('stamp', 'open', 'side')[i])
     shot(k(119), 'sgw/film', sg(k(120)), speed=0, w=(1, .9), wd=1.5, dim=.38, tr='dissolve', trd=.2); text(k(119) + .03, KBAR - .03, 'come', 330, 'wipe')
@@ -70,7 +71,7 @@ def build(bout):
     th = 'wt/beat/monster-hero/audio/bgm-monster-hero-theme.mp3'; q = v0(3, 3.2); t4 = v0(4)
     A = [dict(src=th, ss=HEAD, len=q, at=0, fout=.05), dict(src='rev.wav', len=1.3, at=q - 1.3, gain=-5), dict(src='se-ms-big-boom.mp3', ss=.03, len=2.2, at=t4 - .01, gain=-3, fout=.5), dict(src=th, ss=song(t4) - .008, len=152.76 - song(t4), at=t4 - .008, fin=.008),
          dict(src='mhw-taps.wav', ss=song(m0) - 137.5, len=152.4 - song(m0), at=m0, fin=.3, gain=-5), dict(src='rev.wav', len=1.3, at=m1 - 1.3, gain=-7),
-         dict(src='kk.wav', len=min(45.9, end - T0), at=T0, fout=5.0, gain=1.0), dict(src='sgw-taps.wav', ss=sg(g0) + 176 - 185.0, len=g1 - g0, at=g0, fin=.02, fout=.1, gain=-3)]
+         dict(src='kk.wav', len=min(45.9, end - T0), at=T0, fout=5.0, gain=1.0), dict(src='sgw-taps.wav', ss=sg(g0) + SG0 - 185.0, len=g1 - g0, at=g0, fin=.02, fout=.1, gain=-3)]
     for at, f, g in [(T0, 'se-ms-big-boom', -10)] + [(k(111, b), 'se-bt-card-play', -9) for b in (0, 2, 4, 5, 6, 7)] + [(k(111, 8), 'se-pk-cut', -6), (k(111, 9), 'se-pk-cut', -4), (k(111, 10), 'se-pk-kira-open', -7), (k(114), 'se-ms-slash-l', -6), (g0, 'se-ms-big-boom', -8), (g1, 'se-ms-big-boom', -7)]: A.append(dict(src=f + '.mp3', len=2.2, at=at, gain=g, fout=.3))
     # ゲームの効果音(カードの VS と、キラが割れて出る所)
     vs, pk = v(71, 2), v(73, 1); A += [dict(src='se-cb-vs.mp3', len=2.4, at=vs + .1, gain=-7, fout=.4), dict(src='se-pk-kira-charge.mp3', len=1.35, at=pk + .05, gain=-8, fin=.05, fout=.1), dict(src='se-pk-kira-open.mp3', len=2.2, at=pk + 1.36, gain=-6, fout=.6)]

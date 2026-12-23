@@ -26,8 +26,8 @@ def still(p): return Image.open(os.path.join(ROOT, p)).convert('RGBA')
 
 @functools.lru_cache(maxsize=2)
 def stone(kind):
-    # 額縁の場面の下地。ゲームの画面から写した石の面(stone.jpg)を敷く
-    im = Image.open(os.path.join(ROOT, 'stone.jpg')).convert('RGB').resize((W, H), Image.LANCZOS)
+    # 額縁の場面の下地。ゲームの石の面(stone.jpg)と、モンヒロサクセスの木の面(wood.jpg)
+    im = Image.open(os.path.join(ROOT, f'{kind}.jpg')).convert('RGB').resize((W, H), Image.LANCZOS)
     return im
 
 def crop(im, z, cx=.5, cy=.5):
@@ -66,10 +66,10 @@ def shot_image(s, t):
     if im.width > im.height: a, b = o.get('w', (1, 1)); k = ease((t - st) / o.get('wd', .35)); f = a + (b - a) * k; im = wide(im, f / z, c[0], o.get('wy', .5), o.get('y', 930))
     else: im = crop(im, z, *c)
     if o.get('frame'):
-        b = frame_base('stone').copy(); w, h = FR['w'], FR['h']; b.paste(im.resize((w, h), Image.LANCZOS), (FR['x'], FR['y']), round_mask(w, h, 26)); im = b
+        b = frame_base(o['frame']).copy(); w, h = FR['w'], FR['h']; b.paste(im.resize((w, h), Image.LANCZOS), (FR['x'], FR['y']), round_mask(w, h, 26)); im = b
     if o.get('cut'):
         x0, y0, x1, y1 = o['cut']; w = o.get('cw', 1000); h = round((y1 - y0) * w / (x1 - x0)); px, py = (W - w) // 2, o.get('cy', 700)
-        part = im.resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1)); b = stone('stone').copy(); d = ImageDraw.Draw(b)
+        part = im.resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1)); b = stone(o.get('bg', 'stone')).copy(); d = ImageDraw.Draw(b)
         for k, col in ((12, (58, 41, 14)), (10, (214, 170, 84)), (6, (255, 232, 168)), (3, (110, 78, 28))): d.rounded_rectangle((px - k, py - k, px + w + k, py + h + k), 24 + k, fill=col)
         b.paste(part, (px, py), round_mask(w, h, 24)); im = b
     if o.get('dim'): im = Image.blend(im, Image.new('RGB', (W, H), (4, 8, 8)), o['dim'])

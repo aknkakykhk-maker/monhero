@@ -37,45 +37,36 @@
  },
  "a1": {
   "h": "ソラシド",
-  "s": "新しい助手",
+  "s": "モンヒロサクセスの新しい助手",
   "size": 150,
-  "ssize": 46
+  "ssize": 52
  },
  "a2": {
   "h": "きゅうこ",
-  "s": "新しい助手",
+  "s": "モンヒロサクセスの新しい助手",
   "size": 150,
-  "ssize": 46
+  "ssize": 52
  },
  "a3": {
   "h": "えるびん",
-  "s": "新しい助手",
+  "s": "モンヒロサクセスの新しい助手",
   "size": 150,
-  "ssize": 46
+  "ssize": 52
  },
  "p1": {
-  "h": "みんなの予定表",
-  "s": "来てほしい仲間を、日を決めて呼ぶ",
-  "size": 100
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:88px'>みんなの予定表</div><div class='g sg' style='font-size:40px;margin-top:8px'>来てほしい仲間を、日を決めて呼ぶ</div></div>"
  },
  "p2": {
-  "h": "先読み",
-  "s": "3ターン先までの集まりが見える",
-  "size": 112
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:96px'>先読み</div><div class='g sg' style='font-size:40px;margin-top:8px'>3ターン先までの集まりが見える</div></div>"
  },
  "p3": {
-  "h": "恩返し",
-  "s": "助けた仲間が、ついてきてくれる",
-  "size": 112
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:96px'>恩返し</div><div class='g sg' style='font-size:40px;margin-top:8px'>助けた仲間が、ついてきてくれる</div></div>"
  },
  "fuse": {
-  "h": "合体を、新しい演出で",
-  "size": 88
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:88px'>合体を、新しい演出で</div></div>"
  },
  "bout": {
-  "h": "試合の技が、一変",
-  "s": "技ごとに、違う動きと光",
-  "size": 104
+  "html": "<div style='text-align:center'><div class='g sg' style='font-size:38px;margin-bottom:6px;color:#ffd98a'>モンヒロサクセス</div><div class='h sh' style='font-size:100px'>試合の技が、一変</div><div class='g sg' style='font-size:40px;margin-top:8px'>技ごとに、違う動きと光</div></div>"
  },
  "battle": {
   "h": "モンヒロバトル",
