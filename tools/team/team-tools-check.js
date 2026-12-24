@@ -440,6 +440,9 @@ for (const d of loadDepts()) {
   const pre = G.format({ ...g0, mergeNeed: true, postNeed: false, save: ['新しい保存キー mh_x'], feature: ['新しい部品を足している: x.jsx'], flagOff: [] });
   ok(/印を切って先にマージ可/.test(post) && !/マージの前に必須/.test(post.split('\n')[0]), '⑨ gate: 新しい部品だけなら「印を切って先にマージ可」と出すこと');
   ok(/マージの前に必須/.test(pre.split('\n')[0]) && !/先にマージ可/.test(pre), '⑨ gate: 保存データに触れたら「マージの前に必須」と出すこと');
+  // canvas の g.restore() は保存に数えない。保存を読み戻す書き方は、同じ行に canvas の restore があっても必ず数える
+  ok(['g.save(); g.drawImage(im, 0, 0); g.restore();', 'ctx.restore()', 'c.restore( );', 'bgCtx.restore();'].every((l) => !G.saveShapeLine(l)), '⑨ gate: canvas の restore() を保存データと取り違えないこと');
+  ok(['restore(originalRef.current)', 'void ASSET_CACHE.restore();', 'x.restore(saved)', 'g.restore(); storeSet("k", v);', 'c.restore(); const a = raw.apt;', 'normalizeRun(v)', 'restore();', 'store.restore();'].every((l) => G.saveShapeLine(l)), '⑨ gate: 保存を読み戻す行は今までどおり数えること');
   const gsrc = fs.readFileSync(path.join(ROOT, 'tools', 'team', 'review-gate.js'), 'utf8');
   ok(/const mergeNeed = save\.length \+ rank\.length \+ feature\.length > 0;/.test(gsrc) && /const postNeed = !mergeNeed && flagOff\.length > 0;/.test(gsrc), '⑨ gate: 保存データ・ランキング・値段・公開の印はマージの前に必須のままであること');
   const ken = build(loadDepts().find(d => d.id === 'kensa'), '新機能の確認', {}).prompt;
