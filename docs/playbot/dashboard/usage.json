@@ -1586,6 +1586,7 @@
   },
   {
    "at": "2026-12-24 20:03",
+   "note": "今週の起点。始まりは20:03だが数は20:40ごろに読んだ。20:00より後に作った会話は入れない",
    "sessions": {
     "session_014GTmSNS2ae9tRr57k3zFjC": {
      "name": "窓口 統括部長モンヒロくん",
@@ -1706,8 +1707,127 @@
      "dept": "改善部",
      "cost_usd": 217.87080654,
      "used_tokens": 522351
+    },
+    "session_0113GBaCCe57vnmvsZ6f3TFr": {
+     "name": "窓口 統括部長モンヒロくん",
+     "dept": "窓口",
+     "cost_usd": 3694.183420165,
+     "used_tokens": 780153
+    },
+    "session_0113GBaDVC1A2ERyjNa4QHHk": {
+     "name": "ビークエくん42",
+     "dept": "ビート部",
+     "cost_usd": 7.36855294,
+     "used_tokens": 348432
+    },
+    "session_0113GBaF1rX7wq21exxx4pA6": {
+     "name": "ビークエくん39",
+     "dept": "ビート部",
+     "cost_usd": 4.06567332,
+     "used_tokens": 237578
+    },
+    "session_0113GBaBMLgGCiTHAXvLNj15": {
+     "name": "ビークエくん38",
+     "dept": "ビート部",
+     "cost_usd": 16.63105192,
+     "used_tokens": 510325
+    },
+    "session_0113GBaBWnCHYEdMv6PHG8Xz": {
+     "name": "ビークエくん30",
+     "dept": "ビート部",
+     "cost_usd": 12.99003288,
+     "used_tokens": 520844
+    },
+    "session_0113GBaBgmyVbqdQdgjAWZpe": {
+     "name": "ビークエくん28",
+     "dept": "ビート部",
+     "cost_usd": 28.53582004,
+     "used_tokens": 746154
+    },
+    "session_0113GBaDRdCXrzoiL7wcwfDq": {
+     "name": "ビークエくん27",
+     "dept": "ビート部",
+     "cost_usd": 22.87925166,
+     "used_tokens": 704277
+    },
+    "session_0113GBaB6Bc97r8cxCp1YLPi": {
+     "name": "ビークエくん26",
+     "dept": "ビート部",
+     "cost_usd": 13.56345012,
+     "used_tokens": 545228
+    },
+    "session_0113GBaEmyqSuEcguWeXFka2": {
+     "name": "ビークエくん22",
+     "dept": "ビート部",
+     "cost_usd": 21.61482612,
+     "used_tokens": 696587
+    },
+    "session_0113GBaFXTFGqz8QZxxsF8ZD": {
+     "name": "ビークエくん21",
+     "dept": "ビート部",
+     "cost_usd": 18.77923618,
+     "used_tokens": 558789
+    },
+    "session_0113GBaBsGVrRffTYKwwPYZf": {
+     "name": "ビークエくん17",
+     "dept": "ビート部",
+     "cost_usd": 20.9036868,
+     "used_tokens": 686139
+    },
+    "session_0113GBaC2kVuVDuDsjFujoAh": {
+     "name": "ビークエくん13",
+     "dept": "ビート部",
+     "cost_usd": 22.9572733,
+     "used_tokens": 665904
+    },
+    "session_0113GBaB9HdCUBQHNDwwi3Wm": {
+     "name": "ダンくん",
+     "dept": "ビート部",
+     "cost_usd": 346.57896948,
+     "used_tokens": 760801
+    },
+    "session_0113GBaDMwSao7sCGvDysNyX": {
+     "name": "エンセイくん",
+     "dept": "バトル部",
+     "cost_usd": 21.68618358,
+     "used_tokens": 626552
+    },
+    "session_0113GBaECoo2VPHRK3Eg9MwY": {
+     "name": "カオくん",
+     "dept": "開発部",
+     "cost_usd": 10.63438742,
+     "used_tokens": 449886
+    },
+    "session_0113GBaEG1HMX66JmLxNheUr": {
+     "name": "オンガクくん4",
+     "dept": "開発部",
+     "cost_usd": 9.35128194,
+     "used_tokens": 313715
+    },
+    "session_0113GBaBSsYsTniioqQsaQGJ": {
+     "name": "ミハリくん13",
+     "dept": "検査部",
+     "cost_usd": 12.93368616,
+     "used_tokens": 588730
+    },
+    "session_0113GBaEzqzjkcWnz7gTdYCx": {
+     "name": "マージ係",
+     "dept": "本社",
+     "cost_usd": 51.10013796,
+     "used_tokens": 705514
+    },
+    "session_0113GBaCchvJJyuZpxvvxKPs": {
+     "name": "シクミくん2",
+     "dept": "本社",
+     "cost_usd": 64.54879954,
+     "used_tokens": 491966
     }
    }
   }
- ]
+ ],
+ "unknown": {
+  "from": "2026-11-12 20:00",
+  "to": "2026-12-24 20:03",
+  "note": "会話の表が古く、今の会話が抜けていました。先週(12/17〜12/24)は分かる範囲で、読めた会話18件の累計が約$707(これより多い)です。次の記録からまた数えます。"
+ }
 }
