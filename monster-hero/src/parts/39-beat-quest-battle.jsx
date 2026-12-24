@@ -2686,7 +2686,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main .bqb{min-height:52px}
 .bqv-camp .bqp-main .bqv-turn-cue{inset:42% auto auto 50%}
 @container bqcamp (max-height:655px){.bqv-camp .bqp-main .bqv-turn-cue{top:26%}}
-@container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}}
+@container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b{font-size:13px;letter-spacing:-.03em}} /* 縦320: 6字の技の名前(ライトニング)を「…」で切らない */
 @container bqcamp (max-height:655px){
  .bqp-foe-art{top:56px;height:62cqh;width:62cqw}
  .bqp-allies .p0{height:55cqh;width:46cqw}
@@ -2760,6 +2760,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){grid-template-columns:auto minmax(0,1fr);align-items:center}
  .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
+ .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭の子の頭の右へ */
  .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:7px;top:7px}.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }

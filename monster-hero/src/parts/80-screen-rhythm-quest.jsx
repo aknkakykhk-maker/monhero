@@ -1994,7 +1994,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
     if (!p || !size.step) return;
     const seen = BEAT_QUEST_ROAD_SEEN.cleared, now = cleared.filter((x) => road.some((r) => base + r.ep === x)); BEAT_QUEST_ROAD_SEEN.cleared = cleared.slice();
     const fresh = seen ? now.filter((x) => !seen.includes(x)) : [];
-    if (fresh.length === 1 && !play) { const i = road.findIndex((r) => base + r.ep === fresh[0]); at.current = i; hold.current = true; first.current = false; setSel({ ep: fresh[0] }); setPlay({ no: fresh[0], phase: 'wait' }); setView(i); requestAnimationFrame(() => { hold.current = false; move(i, 0); });
+    if (fresh.length === 1 && !play) { const i = road.findIndex((r) => base + r.ep === fresh[0]); at.current = i; hold.current = true; first.current = false; setSel({ ep: fresh[0] }, true); setPlay({ no: fresh[0], phase: 'wait' }); setView(i); requestAnimationFrame(() => { hold.current = false; move(i, 0); });
       // 色つきの絵を焼き終えてから、輪を広げる
       const r = road[i]; void Promise.all([true, false].map((g) => beatQuestRoadBake(r.pic, r.y, size.w, size.h, size.over, g, r.flip, ch.chapter))).then(() => setPlay((v) => (v && v.phase === 'wait' ? { ...v, phase: 'back' } : v))); }
   }, [p, size.step]);
@@ -2003,7 +2003,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
     const i = road.findIndex((r) => base + r.ep === play.no), nx = road[i + 1];
     if (play.phase === 'wait') { const t = setTimeout(() => setPlay({ ...play, phase: 'back' }), 1200); return () => clearTimeout(t); } // 焼けない端末でも止まらない
     if (play.phase === 'back') { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile('audio/se-ms-fanfare.mp3'); const t = setTimeout(() => setPlay({ ...play, phase: 'go' }), 1500); return () => clearTimeout(t); }
-    const next = nx && beatQuestStoryOpenNo(p, base + nx.ep) ? base + nx.ep : 0; setPlay(null); if (next) setSel({ ep: next }); return undefined;
+    const next = nx && beatQuestStoryOpenNo(p, base + nx.ep) ? base + nx.ep : 0; setPlay(null); if (next) setSel({ ep: next }, true); return undefined;
   }, [play]);
   React.useEffect(() => { if (!size.step || !p || play || hold.current) return; move(idx, first.current ? 0 : 1300); first.current = false; }, [idx, size.step, size.vw, play, !!p]);
   React.useEffect(() => () => stop(), []);
@@ -2107,7 +2107,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
         ) : null}
       </div>
       {adventureTechOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={beatQuestFieldParty(party, starter)} equip={adventureEquip} onClose={() => setAdventureTechOpen(false)} /> : null}
-      {BEAT_QUEST_ROADS[ch.chapter] ? <BeatQuestRoadMap key={ch.chapter} road={BEAT_QUEST_ROADS[ch.chapter]} base={base} ch={ch} p={p} cur={cur} setSel={(x) => { setSel(x); if (lapOn && x && x.ep && p && p.cleared.includes(x.ep)) onLap(x.ep); }} starter={starter} party={party}
+      {BEAT_QUEST_ROADS[ch.chapter] ? <BeatQuestRoadMap key={ch.chapter} road={BEAT_QUEST_ROADS[ch.chapter]} base={base} ch={ch} p={p} cur={cur} setSel={(x, auto = false) => { setSel(x); /* auto … クリアの後に地図が自分で選ぶ時。周回の入口は、人が押した時だけ開く */ if (!auto && lapOn && x && x.ep && p && p.cleared.includes(x.ep)) onLap(x.ep); }} starter={starter} party={party}
         onNextChapter={chList.some((c) => c.chapter === ch.chapter + 1) ? () => { setChPick(ch.chapter + 1); setSel(null); } : null} /> : <div className="mhbq-map-area" data-beat-quest-map-area>
         <img className="bg" src={map.terrain || (typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic)} alt="" draggable={false} />
         <BeatQuestMapRoad map={map} wide={false} harbor={ch.chapter === 2} />
@@ -2533,6 +2533,16 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-wide.mhbq-map .mhbq-map-toolbar{grid-column:1;grid-row:2;margin-right:0}
 .mhbq-wide.mhbq-map .mhbq-map-area{grid-column:1;grid-row:3}
 .mhbq-wide.mhbq-map .mhbq-map-card{grid-column:2;grid-row:2 / 4;max-height:calc(100% - 16px);overflow:auto}
+/* 横の幅が700まで(縦のまま回した時は高さが700まで): 札の右の列は字が1字ずつになるほど狭い。「落ちる物」を次の段へ下ろし、「出発」まで送らずに見せる */
+@media (orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-height:700px){
+ .mhbq-wide.mhbq-map .mhbq-map-card{gap:8px;padding:8px 12px}
+ .mhbq-wide.mhbq-map .mhbq-map-cont{margin:0;padding:2px 8px}.mhbq-wide.mhbq-map .mhbq-map-cont small{display:none}.mhbq-wide.mhbq-map .mhbq-map-cont b{font-size:13px;letter-spacing:0}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row{flex-wrap:wrap;gap:4px 8px}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>.face{width:44px;height:44px}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>.txt{flex:1 1 0;min-width:calc(100% - 52px)}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>.txt b{font-size:13px}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>button{flex:1 0 100%;justify-content:center;text-align:center}
+}
 .mhbq-home .mhbq-boss{border-radius:0;border:0;background:#455044 var(--旅野) center 55% / cover}
 .mhbq-home .mhbq-boss .tag{padding:6px 9px;background:#302c24df}
 .mhbq-home .mhbq-boss .what li{border:0;border-radius:0;border-left:2px solid #be9a72;background:#332e25eb}
@@ -3980,6 +3990,8 @@ const BEAT_QUEST_RESULT_CSS = `
 
 /* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
 .mhbq-result .cards .flip.taken{order:1}
+/* 選ぶ物が残っている間は、受け取り済みの欄(BeatQuestFarmGot)を3枚の札の下へ。上に置くと、札が下のボタンに隠れる。 */
+.mhbq-result .mhbq-body:has(.flip:not(.taken)) .bqf-got{order:6}
 @media(max-height:620px){
   .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
 }
@@ -4154,7 +4166,10 @@ const beatQuestTutorialTarget = (sel, stepId) => {
     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el)) continue;
     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
     const mapSeat = beatQuestCoachMapSeat(stepId, el);
-    const shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
+    let shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
+    // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
+    const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? pane.getBoundingClientRect() : null;
+    if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
     return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, mapSeat, dlg: !!el.closest('[role="dialog"]') };
   }
   return null;
