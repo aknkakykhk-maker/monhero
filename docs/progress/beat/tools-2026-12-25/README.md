@@ -5,6 +5,8 @@
 
 **WebKit は必ず囲い(`../webkit-2026-12-24/offline.sh`)の中で動かす。** 囲いの外では、本番の Supabase へ届く恐れがある。
 
+**本番のファイルで歩く時**: `MIR=<空のフォルダ> ROOT=<今の main の作業場所>` を付ける。本番のファイルを1度だけ取り寄せて使い、Supabase の返事は作り物なので、本番の記録には何も送らない(`walk.js`・`seat.js`・`ring.js`)。版が変わったら `MIR` のフォルダを消してから回す。1回目は取り寄せで遅い。
+
 | 道具 | 何をする物か | 使い方 |
 | --- | --- | --- |
 | `walk.js`(+`server.js`) | 全部の場面(約50)を歩き、写真と部品の位置を残す | `ROOT=<組み立てた版> offline.sh node walk.js <webkit\|chromium> <出力> --size 844x390 --insets 上,下,左,右 --only solo,song,play,multi,dungeon,endless` |
