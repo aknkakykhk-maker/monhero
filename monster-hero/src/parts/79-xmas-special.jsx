@@ -860,36 +860,59 @@ function xmasAloneScene(n,rows,i) {
   return true;
 }
 // 本文の段落は0始まり。直前の再生状態ではなく、開いた位置から曲と場所の音を決める。
-// xmas-special-score:start
+// 曲: [段落, 曲, 1=ここでぷつりと止める(台本で音楽や動きが急に止まる・音にかき消される所)]。ほかは小さくしてから替える。
+const XMAS_SPECIAL_FADE_MS = 1200;
+const xmasSpecialCover = 'original_title';
 const xmasSpecialScore = {
-  cover: "original_title",
-  episodes: {
-    "1": [[0,"silence","snowMorning"],[11,"original_prep","none"],[46,"silence","room"],[96,"original_home","none"],[113,"original_title","none"],[120,"silence","none"],[128,"silence","snowMorning"],[144,"silence","none"],[178,"original_home","none"]],
-    "2": [[0,"silence","snowMorning"],[16,"original_prep","none"],[79,"original_home","none"],[144,"silence","none"],[152,"silence","snowMorning"],[194,"original_home","none"],[264,"silence","snowMorning"]],
-    "3": [[0,"original_prep","none"],[66,"silence","snowMorning"],[100,"original_battle","none"],[159,"silence","snowMorning"],[175,"silence","none"],[201,"original_home","none"],[270,"silence","snowMorning"]],
-    "4": [[0,"silence","snowMorning"],[9,"original_prep","none"],[45,"silence","room"],[84,"original_home","none"],[153,"silence","none"],[187,"silence","snowMorning"],[238,"original_title","none"],[257,"silence","none"],[263,"original_title","none"],[284,"silence","none"],[310,"original_title","none"],[324,"silence","none"],[353,"silence","snowMorning"],[362,"silence","room"]],
-    "5": [[0,"silence","none"],[71,"original_prep","none"],[81,"original_home","none"],[91,"silence","none"],[113,"silence","snowMorning"],[145,"silence","room"],[191,"silence","snowMorning"],[226,"original_prep","none"],[283,"silence","room"],[294,"silence","none"],[353,"original_home","none"],[369,"silence","none"]],
-    "6": [[0,"original_prep","none"],[51,"original_home","none"],[82,"silence","fire"],[105,"original_prep","none"],[144,"silence","none"],[151,"original_home","none"],[193,"original_prep","none"],[259,"original_home","none"],[280,"silence","none"],[295,"melo_sparkling_pink_overture","none"],[318,"original_prep","none"],[380,"silence","room"],[419,"silence","none"],[423,"melo_sparkling_pink_overture","none"]],
-    "7": [[0,"melo_sparkling_pink_overture","none"],[19,"silence","none"],[29,"original_prep","none"],[60,"silence","none"],[122,"original_title","none"],[156,"silence","none"],[171,"silence","fire"],[216,"silence","room"],[223,"silence","snowMorning"],[230,"silence","room"]],
-    "8": [[0,"silence","room"],[32,"original_home","none"],[59,"silence","snowMorning"],[105,"original_prep","none"],[117,"silence","room"],[216,"original_home","none"],[231,"silence","room"],[248,"silence","none"],[306,"silence","room"],[322,"silence","snowMorning"]],
-    "9": [[0,"silence","none"],[28,"silence","snowMorning"],[56,"silence","room"],[106,"silence","snowMorning"],[125,"original_prep","none"],[151,"silence","none"],[211,"senjou_no_shippuu","none"],[240,"silence","none"],[293,"original_battle","none"],[319,"silence","snowMorning"]],
-    "10": [[0,"silence","none"],[20,"original_battle","none"],[57,"silence","snowMorning"],[81,"senjou_no_shippuu","none"],[165,"silence","none"],[195,"original_battle","none"],[212,"silence","snowMorning"],[275,"senjou_no_shippuu","none"],[290,"silence","none"]],
-    "11": [[0,"silence","snowMorning"],[20,"silence","none"],[48,"silence","snowMorning"],[100,"original_battle","none"],[165,"silence","snowMorning"],[202,"senjou_no_shippuu","none"],[235,"silence","none"],[259,"silence","snowMorning"],[325,"silence","none"]],
-    "12": [[0,"silence","snowMorning"],[35,"silence","none"],[62,"original_home","none"],[85,"silence","none"],[140,"silence","snowMorning"],[153,"original_home","none"],[172,"silence","snowMorning"],[205,"original_home","none"],[247,"silence","snowMorning"]],
-    "13": [[0,"silence","room"],[11,"original_home","none"],[21,"silence","room"],[73,"original_home","none"],[107,"silence","snowMorning"]],
-    "14": [[0,"original_home","none"],[31,"silence","room"],[44,"silence","none"],[74,"silence","room"],[80,"silence","none"],[97,"silence","room"],[114,"silence","none"],[146,"silence","room"],[158,"silence","none"],[190,"silence","room"],[206,"silence","snowMorning"]]
-  }
+  1:[[0,'silence'],[11,'original_prep'],[46,'silence',1],[96,'original_home'],[113,'original_title'],[120,'silence',1],[178,'original_home']],
+  2:[[0,'silence'],[16,'original_prep'],[79,'original_home'],[144,'silence',1],[194,'original_home'],[264,'silence']],
+  3:[[0,'original_prep'],[66,'silence'],[100,'original_battle'],[159,'silence'],[201,'original_home'],[270,'silence']],
+  4:[[0,'silence'],[9,'original_prep'],[45,'silence'],[84,'original_home'],[153,'silence'],[238,'original_title'],[257,'silence',1],[263,'original_title'],[284,'silence'],[310,'original_title'],[324,'silence',1]],
+  5:[[0,'silence'],[71,'original_prep'],[81,'original_home'],[91,'silence',1],[226,'original_prep'],[283,'silence'],[353,'original_home'],[368,'silence']],
+  6:[[0,'original_prep'],[51,'original_home'],[82,'silence'],[105,'original_prep'],[144,'silence'],[151,'original_home'],[193,'original_prep'],[259,'original_home'],[280,'silence'],[295,'melo_sparkling_pink_overture'],[318,'original_prep'],[380,'silence'],[423,'melo_sparkling_pink_overture']],
+  7:[[0,'melo_sparkling_pink_overture'],[19,'silence'],[29,'original_prep'],[60,'silence'],[122,'original_title'],[156,'silence']],
+  8:[[0,'silence'],[32,'original_home'],[59,'silence'],[105,'original_prep'],[117,'silence'],[216,'original_home'],[231,'silence']],
+  9:[[0,'silence'],[125,'original_prep'],[151,'silence'],[211,'senjou_no_shippuu'],[240,'silence',1],[293,'original_battle'],[319,'silence']],
+  10:[[0,'silence'],[20,'original_battle'],[57,'silence'],[81,'senjou_no_shippuu'],[165,'silence',1],[195,'original_battle'],[212,'silence'],[275,'senjou_no_shippuu'],[290,'silence',1]],
+  11:[[0,'silence'],[100,'original_battle'],[165,'silence'],[202,'senjou_no_shippuu'],[235,'silence']],
+  12:[[0,'silence'],[62,'original_home'],[85,'silence'],[153,'original_home'],[172,'silence'],[205,'original_home'],[247,'silence']],
+  13:[[0,'silence'],[11,'original_home'],[21,'silence'],[73,'original_home'],[107,'silence']],
+  14:[[0,'original_home'],[31,'silence']]
 };
-// xmas-special-score:end
-const xmasSpecialSilentCue = [0,'silence','none'];
-function xmasSpecialCueAt(reading,episode,i) {
-  if (!reading) return [0,xmasSpecialScore.cover,'none'];
-  let cue=xmasSpecialSilentCue;
-  for (const row of xmasSpecialScore.episodes[episode] || []) {
+// 場所の音: 場所だけで決め、曲が鳴っても敷いたままにする。none は息をのむ所(目が合う・苦しくなる・爆発の直後・飛び出す・光に包まれる・倒れる)と、
+// 「何も聞こえない」と書かれた意識の中(第12話)だけ。曲も場所の音も無い時間を、ほかに作らない。
+const xmasSpecialAmbient = {
+  1:[[0,'snowMorning'],[11,'room'],[96,'fire'],[128,'snowMorning'],[144,'none'],[147,'snowMorning']],
+  2:[[0,'snowMorning'],[144,'none'],[145,'snowMorning']],
+  3:[[0,'fire'],[66,'snowMorning'],[240,'fire'],[270,'snowMorning']],
+  4:[[0,'snowMorning'],[45,'room'],[84,'snowMorning'],[247,'room'],[284,'fire'],[324,'none'],[335,'fire'],[353,'snowMorning'],[362,'fire']],
+  5:[[0,'fire'],[81,'snowMorning'],[145,'fire'],[191,'snowMorning'],[226,'fire'],[260,'room'],[283,'fire']],
+  6:[[0,'room'],[59,'fire']],
+  7:[[0,'fire'],[216,'room'],[223,'snowMorning'],[230,'room']],
+  8:[[0,'room'],[32,'snowMorning'],[105,'fire'],[231,'room'],[248,'none'],[253,'room'],[322,'snowMorning']],
+  9:[[0,'kitchen'],[28,'snowMorning'],[56,'room'],[106,'snowMorning'],[125,'room'],[240,'none'],[248,'room'],[319,'snowMorning']],
+  10:[[0,'snowMorning'],[345,'none']],
+  11:[[0,'snowMorning'],[8,'none'],[14,'snowMorning'],[325,'none']],
+  12:[[0,'snowMorning'],[35,'none'],[62,'room'],[85,'kitchen'],[99,'none'],[140,'snowMorning']],
+  13:[[0,'room'],[11,'fire'],[73,'snowMorning']],
+  14:[[0,'room'],[114,'kitchen'],[146,'room'],[206,'snowMorning']]
+};
+// 曲ごとの [大きさの上げ下げ dB, 飛ばす頭の無音 秒]。曲の大きさを測り(ebur128)、どれも -20 LUFS にそろえる。特別編で使う曲は、必ずここにも足す。
+const xmasSpecialBgmTune = {
+  original_title:[-4.1,0], original_home:[-1.7,0], original_home_2:[-6,0], original_prep:[-5.5,0], original_market:[-1.6,0],
+  original_battle:[-2.7,0], original_boss:[-2.7,.33], ichika_boss:[-5.8,0], senjou_no_shippuu:[-5.6,0],
+  original_fusion:[-.6,0], original_profile:[-.6,0], close_to_your_heart_alt:[-5.6,0],
+  melo_sparkling_pink_overture:[-6,.1], melo_seasons_of_a_little_plaza:[-5.7,.14],
+  melo_erfolg:[-6,2.07], melo_erfolg_piano:[-4,2.08], melo_hopes_and_dreams:[-6,2.04]
+};
+const xmasSpecialUnderDb = 8; // 曲と、その下に敷く場所の音との差
+function xmasSpecialCueAt(table,i) {
+  let cue;
+  for (const row of table || []) {
     if (row[0]>i) break;
     cue=row;
   }
-  return cue;
+  return cue || [0];
 }
 // [音源, dB]。台本に音の指定がある7か所は元の音源を優先し、音量だけ合わせる。
 const xmasSpecialFx = {
@@ -910,7 +933,7 @@ const xmasSpecialFx = {
     20:['audio/se-xmas-door-creak.mp3',-15], 81:['audio/se-xmas-steps-snow.mp3',-7], 91:[null,-14],
     113:['audio/se-xmas-gust.mp3',-10], 145:['audio/se-xmas-door-close.mp3',-15],
     209:['audio/se-xmas-gust.mp3',-11], 262:['audio/se-xmas-steps-wood.mp3',-8],
-    369:['audio/se-xmas-heartbeat-slow.mp3',-13]
+    368:['audio/se-xmas-heartbeat-slow.mp3',-13]
   },
   6:{
     419:[null,-11]
@@ -920,7 +943,7 @@ const xmasSpecialFx = {
     223:['audio/se-xmas-gust.mp3',-12]
   },
   8:{
-    306:['audio/se-xmas-door-creak.mp3',-16], 320:['audio/se-xmas-gust.mp3',-13],
+    305:['audio/se-xmas-door-creak.mp3',-16], 320:['audio/se-xmas-gust.mp3',-13],
     322:['audio/se-xmas-steps-snow.mp3',-9], 336:['audio/se-xmas-gust.mp3',-11]
   },
   9:{
@@ -930,12 +953,12 @@ const xmasSpecialFx = {
     159:['audio/se-raid-boom.mp3',-10], 164:['audio/se-xmas-glass-break.mp3',-18],
     175:['audio/se-xmas-glass-break.mp3',-12], 195:['audio/se-xmas-fall-heavy.mp3',-11],
     227:['audio/se-raid-boom.mp3',-13], 240:[null,-7], 262:['audio/se-xmas-gust.mp3',-14],
-    279:['audio/se-xmas-fall-heavy.mp3',-14], 319:['audio/se-xmas-gust.mp3',-10]
+    278:['audio/se-xmas-fall-heavy.mp3',-14], 319:['audio/se-xmas-gust.mp3',-10]
   },
   10:{
     0:['audio/se-raid-boom.mp3',-9], 17:['audio/se-xmas-fall-heavy.mp3',-11],
-    107:['audio/se-xmas-fall-heavy.mp3',-11], 166:['audio/se-raid-boom.mp3',-11],
-    192:['audio/se-raid-boom.mp3',-10], 279:['audio/se-bt-punch.mp3',-10],
+    107:['audio/se-xmas-fall-heavy.mp3',-11], 165:['audio/se-raid-boom.mp3',-11],
+    192:['audio/se-raid-boom.mp3',-10], 278:['audio/se-bt-punch.mp3',-10],
     290:['audio/se-raid-boom-big.mp3',-10], 337:['audio/se-xmas-fall-heavy.mp3',-13]
   },
   11:{
@@ -961,22 +984,29 @@ const xmasSpecialFx = {
 };
 function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   const episode=chapter+1;
-  const [,bgm,amb]=xmasSpecialCueAt(reading,episode,i);
+  const score=xmasSpecialScore[episode],[from,bgm,cut]=reading?xmasSpecialCueAt(score,i):[0,xmasSpecialCover];
+  const amb=reading && xmasSpecialCueAt(xmasSpecialAmbient[episode],i)[1] || 'none';
+  const next=reading?score.find(row=>row[0]>i && row[1]!=='silence')?.[1]:null;
   // App の通常BGMと同じ窓口で選ぶ（親子が別々に再生すると裏周回でイベント曲に戻る）。
   // 描画確定時に最新の希望を先に渡し、曲と曲の間には一瞬もイベント曲を入れない。
-  React.useLayoutEffect(()=>{ onSpecialBgm?.(bgm); },[bgm,onSpecialBgm]);
+  React.useLayoutEffect(()=>{ onSpecialBgm?.(bgm,!!cut && from===i); },[bgm,onSpecialBgm]);
   React.useLayoutEffect(()=>()=>{ onSpecialBgm?.(null); },[onSpecialBgm]);
-  // 紙送りの連打で環境音を何層も開かない。離脱・非表示で予約と再生を両方片づける。
+  // 次に鳴る曲は先に読んでおき、替わる段落で待たせない。
+  useEffect(()=>{ if (next) Audio_.preloadBGM(next); },[next]);
+  // 曲の下では、場所の音を曲より小さくする。
+  useEffect(()=>{ Audio_.setAmbientUnder(bgm==='silence'?null:xmasSpecialUnderDb); },[bgm]);
+  useEffect(()=>()=>{ Audio_.setAmbientUnder(null); void Audio_.nvAmbient('none'); },[]);
+  // 紙送りの連打で環境音を何層も開かない。場所が替わる時は、前の音を残したまま次の音へつなぐ。
   useEffect(()=>{
     let timer=null;
     const sync=()=>{
       clearTimeout(timer);
-      if (document.hidden || !amb || amb==='none') { void Audio_.nvAmbient('none'); return; }
+      if (document.hidden || amb==='none') { void Audio_.nvAmbient('none'); return; }
       timer=setTimeout(()=>{ void Audio_.nvAmbient(amb); },250);
     };
     sync();
     document.addEventListener('visibilitychange',sync);
-    return ()=>{ clearTimeout(timer); document.removeEventListener('visibilitychange',sync); void Audio_.nvAmbient('none'); };
+    return ()=>{ clearTimeout(timer); document.removeEventListener('visibilitychange',sync); };
   },[amb]);
   useEffect(()=>{
     if (!reading || document.hidden) return;
@@ -984,13 +1014,14 @@ function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
     const src=xmasSpecialSe[se] || file;
     if (!src) return;
     let wanted=true, voice=null;
-    const stop=()=>{ wanted=false; voice?.stop(0); voice=null; };
-    const hide=()=>{ if (document.hidden) stop(); };
+    const stop=sec=>{ wanted=false; voice?.stop(sec); voice=null; };
+    const hide=()=>{ if (document.hidden) stop(0); };
     document.addEventListener('visibilitychange',hide);
     Audio_.fgPlaySeFile(src,{db,wanted:()=>wanted}).then(player=>{
       if (wanted) voice=player;
       else player?.stop(0);
     }).catch(()=>{});
-    return ()=>{ document.removeEventListener('visibilitychange',hide); stop(); };
+    // 「ドシン。」のような短い段落をすぐ送っても、音を途中でぶつりと切らない。
+    return ()=>{ document.removeEventListener('visibilitychange',hide); stop(.8); };
   },[reading,se,episode,i]);
 }

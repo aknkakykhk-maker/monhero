@@ -64,4 +64,33 @@ book.forEach(([,rows],idx)=>{
 });
 // 地の文のたびに全員が消える作りへ戻っていないか(直す前は約2100回)
 assert(changes<700,'人の顔ぶれが '+changes+' 回変わる');
-console.log('OK 14編・4282段落・18CG・心の声4条件・変身・破損したしおり・立ち絵の出入り('+changes+'回)');
+// 音: 曲と場所の音の表。曲は小さくしてから替え、場所の音は敷いたまま、両方とも無い時間は息をのむ所と意識の中だけ
+const sound={};
+vm.runInNewContext(script.slice(script.indexOf('const XMAS_SPECIAL_FADE_MS'),script.indexOf('function useXmasSpecialSound'))+';Object.assign(this,{fade:XMAS_SPECIAL_FADE_MS,cover:xmasSpecialCover,score:xmasSpecialScore,amb:xmasSpecialAmbient,tune:xmasSpecialBgmTune,fx:xmasSpecialFx,at:xmasSpecialCueAt})',Object.assign(sound,{xmasSpecialSe:ctx.xmasSpecialSe||{}}));
+const tracks=fs.readFileSync('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx','utf8'),engine=fs.readFileSync('monster-hero/src/parts/14-audio.jsx','utf8'),app=fs.readFileSync('monster-hero/src/parts/60-app.jsx','utf8');
+let still=0,cuts=0;
+book.forEach(([,rows],idx)=>{
+  const n=idx+1;
+  for(const table of [sound.score[n],sound.amb[n]]){
+    assert.equal(table[0][0],0,n+'話の頭から決まっていない');
+    table.forEach((row,k)=>{ if(k) assert(row[0]>table[k-1][0] && row[0]<rows.length && row[1]!==table[k-1][1],n+'話'+row[0]+' の並び'); });
+  }
+  let run=0;
+  rows.forEach((_,i)=>{
+    run=sound.at(sound.score[n],i)[1]==='silence' && sound.at(sound.amb[n],i)[1]==='none'?run+1:0;
+    if(run) still++;
+    assert(run<=(n===12?41:11),n+'話'+i+' 曲も場所の音も無い時間が長すぎる');
+  });
+  for(const [,key,cut] of sound.score[n]) if(cut){ assert.equal(key,'silence'); cuts++; }
+});
+assert(still<150,'曲も場所の音も無い段落が '+still);
+for(const key of new Set([sound.cover,...Object.values(sound.score).flat().map(r=>r[1]),...Object.keys(sound.tune)])) if(key!=='silence'){
+  assert(sound.tune[key],key+' の大きさがそろえてない');
+  const src=tracks.match(new RegExp("id:'"+key+"',[^\\n]*src:'([^']+)'"))?.[1];
+  assert(src && fs.existsSync('monster-hero/'+src),key+' の曲が無い');
+}
+for(const [,kind] of Object.values(sound.amb).flat()) if(kind!=='none') assert(new RegExp('\\b'+kind+": \\['rec:").test(engine),kind+' の場所の音が無い');
+// 効果音は、音が書いてある段落で鳴る
+for(const [n,i,word] of [[5,368,'とくん'],[8,305,'きぃ'],[9,278,'ドシン'],[10,165,'ドゴォ'],[10,278,'ドゴォォ']]) assert(sound.fx[n][i] && book[n-1][1][i][0].includes(word),n+'話'+i+' の効果音');
+assert(app.includes('Audio_.fadeOutBGM(XMAS_SPECIAL_FADE_MS)') && app.includes('Audio_.fadeToBGM(wanted, XMAS_SPECIAL_FADE_MS)') && app.includes('setBgmScene(key === null ? null : xmasSpecialBgmTune)'),'曲をいきなり切り替えている');
+console.log('OK 14編・4282段落・18CG・心の声4条件・変身・破損したしおり・立ち絵の出入り('+changes+'回)・曲と場所の音(両方無い '+still+'段落・ぷつりと止める '+cuts+'か所)');

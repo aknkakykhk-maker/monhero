@@ -3946,9 +3946,11 @@ function MonsterHeroGame() {
     else setEventReplay({ id: event.id, step: 0, fromList: true });
     setShowEventReplayList(false);
   };
-  const selectXmasSpecialBgm = useCallback(key => {
+  const xmasSpecialCutRef = useRef(false); // 台本で音楽がぷつりと止まる段落。ほかは小さくしてから替える
+  const selectXmasSpecialBgm = useCallback((key, cut = false) => {
     if (xmasSpecialBgmRef.current === key) return;
-    xmasSpecialBgmRef.current = key;
+    Audio_.setBgmScene(key === null ? null : xmasSpecialBgmTune);
+    xmasSpecialBgmRef.current = key; xmasSpecialCutRef.current = cut;
     setXmasSpecialBgmKey(key);
   }, []);
   // ひとりで進める物語の読んだ印(mh_xmas_story_v1)が変わったら増やす。物語タブが読み直す
@@ -7480,9 +7482,9 @@ function MonsterHeroGame() {
     if (specialKey !== null) {
       const wanted = audioOn ? specialKey : 'silence';
       if (wanted === 'silence') {
-        if (lastSpecialAudioRef.current !== 'silence' || Audio_.currentBgmKey() !== null) Audio_.stopBGM();
+        if (lastSpecialAudioRef.current !== 'silence' || Audio_.currentBgmKey() !== null) { if (audioOn && !xmasSpecialCutRef.current) Audio_.fadeOutBGM(XMAS_SPECIAL_FADE_MS); else Audio_.stopBGM(); }
       } else if (lastSpecialAudioRef.current !== wanted || Audio_.currentBgmKey() !== wanted) {
-        Audio_.playBGM(wanted);
+        Audio_.fadeToBGM(wanted, XMAS_SPECIAL_FADE_MS);
       }
       lastSpecialAudioRef.current = wanted;
       return;
