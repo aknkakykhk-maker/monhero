@@ -399,6 +399,8 @@ function RhythmSongSelectScreen({
       // ★デバッグの全解放の曲えらび(debugAll・2026-10-26 社長室「デバッグモードが分かりにくい: モンヒロビートのデバッグの曲えらびを本物と同じ画面に」)。
       //   同じ画面を使い、曲は公開曲・公開前・試作の枠を全部、難易度は HELL まで、鍵は見ない(unlockAll)。演奏は記録しない(呼ぶ側が from:'proto')。
       //   デバッグで意味の無いもの(周回の帯と入口・イベントやビートPの案内・一度きりの案内・ランキング)は出さない。本物の曲えらびは何も変わらない
+      const quickRunOff=expeditionOn(); // 遠征が入の時は裏で回さないので、周回の帯と入口を出さない
+      if(quickRunOff)quickRunProgress=null;
       if(debugAll){quickRunProgress=null;raidChallenge=null;rhythmEventNotice=null;quickRhythmBackgroundVisible=false;rhythmSixLaneIntroVisible=false;rhythmLookIntroVisible=false;exitingQuickRun=false;}
       // 試作の枠だけに絞る切り替え(社長室「試作の切り替えを目立つ形で」)。画面を離れたら「すべて」に戻る
       const [debugSongFilter,setDebugSongFilter]=useState('all');
@@ -489,7 +491,7 @@ function RhythmSongSelectScreen({
       // 横持ちはヘッダーの空きへ入れる。中身は1つ作って使い回す(2つ書くと片方だけ直す事故になる)。
       // ★塗りつぶしをやめて枠だけにし、主張を抑える。モンヒロビートだけで遊ぶ人には
       //   関係のないボタンなので、大きく出しすぎない(2026-09-07・ユーザー指摘)
-      const quickRunStartNode = !debugAll && !quickRunProgress && !runStage
+      const quickRunStartNode = !debugAll && !quickRunOff && !quickRunProgress && !runStage
         ? (repeatTemplateForNewRun()
           ? <button style={JA_WRAP_STYLE} type="button" data-quick-run-start-button onClick={()=>{if(!startQuickRunFromRhythm())setQuickRunStartError(true);}}
               className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-fuchsia-400/40 px-2 text-[10px] font-black text-fuchsia-200 active:scale-[.98]">{jaWrap('裏でクイックの∞周回を始める')}</button>
@@ -510,7 +512,7 @@ function RhythmSongSelectScreen({
       // ★裏で周回が動いているときの帯(負けて止まった・始め直すなど)は畳まない。大事な知らせは見えたままにする
       const selectNoticeShort=useRhythmShortPortrait();
       const selectNoticesOpen=rhythmSelectNoticeOpen(normalizeRhythmSelectView(rhythmSelectView),rhythmPlayedSongCount(rhythmBestRecords),selectNoticeShort);
-      const quickRunStartRowVisible=!debugAll&&!quickRunProgress&&!runStage;
+      const quickRunStartRowVisible=!debugAll&&!quickRunOff&&!quickRunProgress&&!runStage;
       const foldedNoticeCount=selectNoticesOpen?0:
         [!!rhythmEventNotice,!!rhythmSixLaneIntroVisible,!!rhythmLookIntroVisible,!!quickRhythmBackgroundVisible].filter(Boolean).length;
       return (<>
@@ -1630,7 +1632,7 @@ function RhythmRankingScreen({
       );
       const eventRow=(entry,rank,mine)=>eventSongId?eventSongRow(entry,rank,mine):eventTotalRow(entry,rank,mine);
       return (
-      <main data-rhythm-ranking data-rhythm-song-board-skin={songTab?true:undefined} className="flex h-full flex-1 flex-col bg-slate-950 text-white">
+      <main data-rhythm-ranking data-rhythm-song-board-skin={songTab?true:undefined} className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
         {songTab&&!rfb&&<style data-rhythm-song-board-theme>{RHYTHM_SONG_BOARD_CSS}</style>}
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" onClick={goBack} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
@@ -1976,7 +1978,9 @@ function RhythmRankingScreen({
               {!eventWeekly&&<p style={JA_WRAP_STYLE} data-rhythm-event-loop-bonus
                 className="rounded-2xl border border-amber-300/40 bg-amber-500/5 p-2 text-[10px] leading-tight text-slate-200">
                 {/* 周回キャンペーン中は、そちらの倍率が曲を問わず効く(rhythmPlayRunLoopScale)。窓の案内も実際と同じにする(2026-11-02 社長「×3 と出ている」) */}
-                {rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true
+                {expeditionOn()
+                  ?<><b className="text-amber-200">遠征 ×{rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true?rhythmLoopCampaignAt(Date.now()).loopScale:RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}</b>　{jaWrap(rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true?`キャンペーン中は、どの曲をクリアしても、遠征に入る周回数がいつもの${rhythmLoopCampaignAt(Date.now()).loopBoost}倍になります`:`対象曲をクリアすると、遠征に入る周回数がふだん(×${RHYTHM_PLAY_RUN_LOOP_SCALE})より多い×${RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}になります`)}</>
+                  :rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true
                   ?<><b className="text-amber-200">∞周回 ×{rhythmLoopCampaignAt(Date.now()).loopScale}</b>　{jaWrap(`キャンペーン中は、クイックの∞周回を裏で回しながらモンヒロビートを演奏すると、どの曲でも入る周回数がいつもの${rhythmLoopCampaignAt(Date.now()).loopBoost}倍になります`)}</>
                   :<><b className="text-amber-200">∞周回 ×{RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}</b>　{jaWrap('クイックの∞周回を裏で回しながら対象曲を演奏すると、入る周回数がふだん（×')}{RHYTHM_PLAY_RUN_LOOP_SCALE}）の{RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}倍になります</>}
               </p>}

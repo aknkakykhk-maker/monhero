@@ -45,6 +45,7 @@ const SHOT = process.env.QG_SHOT_DIR || '';
     const store = (k) => page.evaluate((key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } }, k);
     const shot = async (name) => { if (SHOT) await page.screenshot({ path: path.join(SHOT, `${name}-${vp.name}.png`) }); };
     const T = `[${vp.name}] `;
+    await page.addInitScript(require('../boot/quiet-boot-seed').expeditionOffSeed()); // 遠征が入る前の、裏で回る作りを見る
     await page.goto(`${BASE}monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     const build = await page.evaluate(async () => { try { return (await (await fetch('version.json', { cache: 'no-store' })).json()).build; } catch (_) { return null; } });
     console.log(`${T}見ている版: ${BASE} build ${build}`);

@@ -1547,6 +1547,10 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-btn:active { transform:translateY(3px); box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12; }
   .bd-btn em { position:absolute; right:-8px; top:-9px; min-width:22px; padding:0 5px; border-radius:11px; background:#dc2626; color:#fff; font-size:11px; font-style:normal; line-height:20px; text-align:center; text-shadow:none; }
   .bd-start.mhg-plate { position:absolute; left:calc(50% - 120px); bottom:calc(30px + var(--sb)); width:240px; margin:0; animation:none; min-height:46px; letter-spacing:.08em; padding:0 8px; }
+  /* 1回目の「画面をタップ」。どこを押してもよいので、板のボタンにしない。場所は「TAP TO START」と同じ */
+  .bd-tap { position:absolute; left:calc(50% - 120px); bottom:calc(30px + var(--sb)); width:240px; height:46px; margin:0; padding:0; border:0; background:none; color:#fff6dc; font-size:16px; font-weight:900; letter-spacing:.08em; white-space:nowrap; text-shadow:0 0 4px #000,0 1px 3px #000; animation:bdTap 1.8s ease-in-out infinite; touch-action:manipulation; }
+  .bd-tap.is-off { animation:none; opacity:0; transition:opacity .2s; }
+  @keyframes bdTap { 50% { opacity:.55; } }
   .mhb.is-door.is-ready .bd-veil { opacity:0; }
   .mhb.is-door.is-ready .bd-ring { filter:drop-shadow(0 0 5px #ffb52e); }
   .mhb.is-door.is-ready .bd-disc > i { opacity:.7; animation:bdBreathe 2s ease-in-out infinite; }
@@ -1562,7 +1566,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     .bd-tip { bottom:calc(8px + var(--sb)); font-size:11px; } .bd-ver { left:auto; right:14px; bottom:calc(8px + var(--sb)); }
     .mhb.is-loading-door .bd-tip { right:calc(50% + 90px); left:14px; text-align:left; }
     .bd-btn { top:6px; } .bd-btn.is-news { left:calc(50% - 250px); } .bd-btn.is-set { right:calc(50% - 250px); }
-    .bd-start.mhg-plate { bottom:calc(6px + var(--sb)); left:calc(50% - 110px); width:220px; min-height:44px; }
+    .bd-start.mhg-plate { bottom:calc(6px + var(--sb)); left:calc(50% - 110px); width:220px; min-height:44px; } /* 横は円盤石が下まであるので、字の下に濃い帯を敷く */ .bd-tap { bottom:calc(8px + var(--sb)); left:calc(50% - 90px); width:180px; height:44px; border:1px solid #d9a441; border-radius:12px; background:#0a1512e6; animation:none; }
     .mhb.is-ready .bd-ver { max-width:calc(50% - 124px); white-space:normal; text-align:right; }
   }
   @media(min-aspect-ratio:81/100) and (max-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="square"] { --ar:.8582; --logo:.96; } }
@@ -1578,8 +1582,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-opening .bd-disc > i { animation:none!important; opacity:.8!important; }
   .bd-opening .bd-wait { position:absolute; left:0; right:0; bottom:calc(40px + var(--sb)); z-index:3; color:#fff6dc; font-size:13px; text-align:center; text-shadow:0 1px 3px #000,0 0 8px #000; }
   .bd-rim { position:fixed; left:0; top:0; z-index:99999; border-radius:50%; box-shadow:inset 0 0 0 6px #ffd65c; pointer-events:none; }
-  @media(prefers-reduced-motion:reduce){ .bd-disc > i { animation:none!important; } .bd-veil, .bd-disc::before { transition:none; } }
-  .mhb.is-calm .bd-disc > i { animation:none!important; }
+  @media(prefers-reduced-motion:reduce){ .bd-disc > i, .bd-tap { animation:none!important; } .bd-veil, .bd-disc::before { transition:none; } }
+  .mhb.is-calm .bd-disc > i, .mhb.is-calm .bd-tap { animation:none!important; }
 
   /* 種族チャレンジの種族選択だけを、スマホで比較しやすい2列カードへ整える。
      React側の選択・記録ロジックは触らず、既存data属性をレイアウトのフックにする。 */

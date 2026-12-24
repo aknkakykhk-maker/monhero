@@ -1,4 +1,5 @@
 // 順番表の本人の1行だけを更新する。PRの送信・マージや検査はしない。
+// ready・take・resume は書く前に、もう待っていない行(閉じた・main に入った・束に入った)を自動で外す(merge-sweep.js)。
 // node tools/team/merge-turn.js <ready|take|refresh|link|hold|resume|done> <依頼ID> <担当> <記録> [--pr 番号] [--before-push PRの先端SHA] [--stopped] [--write]
 'use strict';
 const { execFileSync } = require('node:child_process');
@@ -118,10 +119,13 @@ function main(args) {
     console.log('node tools/team/merge-turn.js 操作 依頼ID 担当 記録 [--pr 番号] [--before-push PRの先端SHA] [--stopped] [--write]');
     console.log('ready 登録・準備の更新 / take 先頭を取る / refresh 送信前に先端を更新 / link PRを記録 / hold 停止して保留 / resume 末尾で再開 / done マージ済み');
     console.log('still PR番号 [--merge] 受け取りの絵だけで main が進んだとき、通った CI の結果で入れてよいか確かめる(条件は merge-still.js)');
+    console.log('sweep [--write] 閉じた・main に入った・束に入った行を列から外す(ready・take・resume の --write の前にも自動で通る)');
     console.log('--write のない時は確認だけ。PRの送信・検査・マージは行いません。');
     return;
   }
-  const { write, ...info } = parse(args);
+  const sweeping = args[0] === 'sweep';
+  requireThat(!sweeping || args.length === 1 || (args.length === 2 && args[1] === '--write'), 'sweep に付けられるのは --write だけです');
+  const { write, ...info } = sweeping ? { write: args[1] === '--write' } : parse(args);
   const cmd = (name, argv, input) => execFileSync(name, argv, {
     encoding: 'utf8', input, timeout: 30000, maxBuffer: 16 * 1024 * 1024
   }).trim();
@@ -130,11 +134,13 @@ function main(args) {
   const source = git('remote', 'get-url', 'origin').replace(/\.git$/, '');
   const prefixes = ['https://github.com/', 'git@github.com:', 'ssh://git@github.com/'];
   requireThat(prefixes.some(prefix => source === prefix + slug), '対象リポジトリの作業枝ではありません');
+  // 順番表だけは git で読み書きする(GitHub の contents への書き込みが断られる環境がある)。PR は今までどおり gh で読む
+  const store = require('./handoff-file').handoffFile({ url: git('remote', 'get-url', 'origin'), branch, file });
+  const sweep = () => require('./merge-sweep').run({ store, slug, write, gh: path => JSON.parse(cmd('gh', ['api', path])) });
+  if (sweeping) { if (!sweep().moved.length) console.log('外す行はありません'); return; }
   const ref = git('branch', '--show-current'), sha = git('rev-parse', 'HEAD');
   requireThat(ref && !git('status', '--porcelain'), '作業枝でコミットを確認してください');
   const isAncestor = (a, b) => { git('merge-base', '--is-ancestor', a, b); return true; };
-  // 順番表だけは git で読み書きする(GitHub の contents への書き込みが断られる環境がある)。PR は今までどおり gh で読む
-  const store = require('./handoff-file').handoffFile({ url: git('remote', 'get-url', 'origin'), branch, file });
   const table = path => path.startsWith('repos/' + slug + '/contents/');
   const read = path => {
     if (!table(path)) return JSON.parse(cmd('gh', ['api', path]));
@@ -143,6 +149,8 @@ function main(args) {
   };
   const put = (path, payload) => ({ content: { path: file },
     commit: { sha: store.put(Buffer.from(payload.content, 'base64').toString('utf8'), payload.sha, payload.message) } });
+  // 列に並ぶ・進む時だけ片づける。片づけが失敗しても、本人の操作は今までどおり確かめて進める
+  if (write && ['ready', 'take', 'resume'].includes(info.op)) try { sweep(); } catch (e) { console.error('※列の片づけはできませんでした:', e.message); }
   const result = applyTurn(read, write ? put : null, { ...info, slug, ref, sha, isAncestor });
   // 同じ作業場所で送るときに担当を再入力せず照合できるよう、確認した本人の控えだけを残す。
   if (write && ['take', 'refresh', 'link'].includes(info.op)) {
