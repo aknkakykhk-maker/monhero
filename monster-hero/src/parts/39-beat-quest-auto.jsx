@@ -86,6 +86,8 @@ const beatQuestTrainPay = (daily, farm, now = Date.now()) => {
 };
 
 // ── 作る ──
+// 素材が落ちる話のうち、終えたいちばん後ろの話(「行く」の行き先)。無ければ 0
+const beatQuestMatEpisode = (mat, story) => { const cleared = (story && story.cleared) || []; for (let no = 10; no >= 1; no--) if (cleared.includes(no) && (beatQuestMatsOf('', no) || []).includes(mat)) return no; return 0; };
 const beatQuestFormSet = (form) => Object.keys(BEAT_QUEST_FARM_SETS).find((k) => BEAT_QUEST_FARM_SETS[k].includes(form)) || '';
 const beatQuestCraftOpen = (story, rarity = 'N') => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.craft) && (rarity !== 'L' || story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.legend)));
 // 要る物の並び [{ id, need, have }]。id … 素材の名前か 'shard'
@@ -146,7 +148,7 @@ const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2, far
   battle.run = { lap: true, story: no, ch, step, foes: [foe], exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false };
   return battle;
 };
-const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: st.over !== 'win' } });
+const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: false } }); // 負けた時も戦いの板で見せる(物語の結果の画面へは行かない)
 // 1戦の決着: 経験値・共通経験値・落ちた物・連勝・ボスまでの進みを、1回の更新にまとめる。同じ戦いを2回は受け取らない(run.lapDone)
 const beatQuestLapResolve = (s, battle, uidOf) => {
   const run = battle.run; if (!battle.over || run.lapDone || run.settled !== run.step) return { battle };

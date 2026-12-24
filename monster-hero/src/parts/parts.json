@@ -461,6 +461,10 @@
       "role": "ビートクエストの「武器を育てる」画面 BeatQuestArmGrowScreen・落ちる物の確率 BeatQuestFarmOdds・結果の画面の手に入れた物 BeatQuestFarmGot(r1223-367)。計算は 39-beat-quest-farm.jsx・保存は 80-screen-rhythm-quest.jsx"
     },
     {
+      "file": "39-beat-quest-auto-ui.jsx",
+      "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-lines.jsx",
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },

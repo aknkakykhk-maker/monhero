@@ -83,7 +83,7 @@ const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, onPick
     <span className="tube" aria-hidden="true">{s.up && !full ? <i className="gain" style={{ '--v': v / max }} /> : null}<i className="fill" style={{ '--v': s.at / max }} />{full ? null : <>{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}{at > 2 ? <s style={{ left: `${s.at / max * 100}%` }} /> : null}</>}</span>
     {full ? <span className="zap" aria-hidden="true"><i /></span> : at >= 70 ? <span className="zap tip" aria-hidden="true" style={{ left: `${at}%` }}><i /></span> : null}
     <em>EX</em><b>{full ? (go ? `撃つ${on ? ' ✓' : ''}` : 'MAX') : <>{at}<small>%</small></>}</b>
-    {s.up ? <span className="up" aria-hidden="true">+{s.up}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}
+    {s.up ? <span className="up" aria-hidden="true">+{Math.round(s.up)}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}
   </>);
   return go ? <button type="button" className={cls} style={style} data-beat-quest-ex-pick aria-pressed={on} aria-label={`${name}の EX を撃つ`} onClick={onPick}>{body}</button>
     : <div className={cls} style={style} data-beat-quest-ex-gauge={v} role="img" aria-label={`EX ${v}%`}>{body}</div>;

@@ -48,7 +48,7 @@ const BQA_WIDE_CSS = `
 .mhqg .mhqg-slots.arms .bqa-ex{grid-template-columns:auto minmax(0,1fr)}.mhqg .mhqg-slots.arms .bqa-ex .lead{flex-direction:row;gap:8px}`;
 
 const BeatQuestArmTile = ({ w, sp, on = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}`} aria-pressed={on} aria-label={`${beatQuestArmKindName(w)}「${beatQuestArmName(w)}」`} onClick={onClick}>
+  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}`} aria-pressed={on} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w)}」`} onClick={onClick}>
     <BeatQuestWeaponArt w={w} />
     {beatQuestArmBest(sp, w) ? <i className="bqa-fav">得意</i> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
@@ -92,7 +92,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
   const holder = (w) => { const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(w.uid)); if (!k) return ''; if (k === key) return BQA_NAMES[st.armWield[k].indexOf(w.uid)]; const x = st.party.members.find((y) => beatQuestMemberKey(y) === k); return x ? x.name || beatQuestMonName(x.sp) : 'ほかの仲間'; };
   const list = st.arms.items.slice().sort((a, b) => beatQuestArmBest(m.sp, b) - beatQuestArmBest(m.sp, a) || order.indexOf(b.rarity) - order.indexOf(a.rarity) || b.dup - a.dup || b.plus - a.plus);
   const T = (w) => (w ? beatQuestArmTech(w) : null), a = T(cur), b = T(next), rows = [['威力', 'power', 1], ['ガッツ', 'guts', -1], ['難しさ', 'rank', 0]];
-  const full = (w) => (w ? `${beatQuestArmName(w)}${w.plus ? ` +${w.plus}` : ''}` : 'なし'), from = next ? holder(next) : '', move = !!from;
+  const full = (w) => (w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : 'なし'), from = next ? holder(next) : '', move = !!from;
   const go = async () => { if (busy) return; setBusy(true); setBad(false); const ok = await beatQuestArmSet(key, at, cand); setBusy(false); if (ok) { setCand(undefined); if (onDone) onDone(); } else setBad(true); };
   return (
     <section ref={boxRef} className="mhqg-pick mhqg-compare mhqg-wwin" data-beat-quest-arm-window={at} aria-label="武器を見比べる">
@@ -101,7 +101,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         {diff ? null : <div className="mhqg-story-choices bqa-list" aria-label="武器の候補">
           {list.map((w) => <button key={w.uid} type="button" className={'r' + w.rarity} data-beat-quest-arm-candidate={w.uid} aria-pressed={(cand === undefined ? cur && cur.uid : cand) === w.uid} onClick={() => { setBad(false); setCand(w.uid); }}>
             <span className="art"><BeatQuestWeaponArt w={w} /></span>
-            <span className="label"><b>{full(w)}</b><small>{beatQuestArmKindName(w)}{'★'.repeat(beatQuestArmStar(w))}{beatQuestArmBest(m.sp, w) ? <i className="fav">得意</i> : null}</small><small className="who">{holder(w) || BQA_SHORT[w.form]}</small></span>
+            <span className="label"><b>{full(w)}</b><small>{beatQuestArmName(w)}・{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{'★'.repeat(beatQuestArmStar(w))}{beatQuestArmBest(m.sp, w) ? <i className="fav">得意</i> : null}</small><small className="who">{holder(w) || BQA_SHORT[w.form]}</small></span>
           </button>)}
         </div>}
         {diff ? <table className="mhqg-compare-table" aria-label="武器による技の変化">

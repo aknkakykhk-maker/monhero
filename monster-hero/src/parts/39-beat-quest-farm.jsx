@@ -75,7 +75,7 @@ const beatQuestFarmPut = (s, farm, drops, uidOf = (i) => `a${Date.now().toString
 // 勝った戦いの更新(beatQuestTurnResolve の patch)へ、落ちた物を足す。同じ戦いで2回は渡さない(run.farmStep)
 const beatQuestFarmLoot = (s, patch, uidOf) => {
   const b = patch && patch.battle, run = b && b.run;
-  if (!run || !b.armed || b.over !== 'win' || run.nextPhase || run.settled !== run.step || run.farmStep === run.step || !(run.story || run.train)) return patch;
+  if (!run || !(b.armed || !s.armOk) || b.over !== 'win' || run.nextPhase || run.settled !== run.step || run.farmStep === run.step || !(run.story || run.train)) return patch;
   if (typeof beatQuestNoGear === 'function' && beatQuestNoGear()) return patch;
   const no = beatQuestAdventureRewardLv(run) || 1, chapter = Math.min(run.ch || 1, Math.ceil(no / 10)), rnd = beatQuestRng(((run.seed || 1) ^ (run.step + 23) * 2654435761) >>> 0);
   const kinds = run.train ? ['train'] : run.replayPlan ? run.replayPlan.map((f) => f.kind) : [b.foe.kind], owned = s.arms.items.map((w) => w.form);
@@ -84,8 +84,9 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
   const put = beatQuestFarmPut(s, s.farm, drops, uidOf); shard += put.melt;
   // 素材。武器のくじの後に引く(武器の出方は変えない)
   let mats = {}; for (const kind of kinds) mats = beatQuestMatsAdd(mats, run.train ? beatQuestMatsRoll(run.train, no, BEAT_QUEST_TRAIN_MATS.mat, BEAT_QUEST_TRAIN_MATS.loot, rnd) : beatQuestMatsRoll('', no, kind === 'boss' ? 0 : BEAT_QUEST_LAP_DROP.minion.mat, kind === 'boss' ? 1 : 0, rnd));
-  return { ...patch, battle: { ...b, run: { ...run, farmStep: run.step, farmGot: [...(run.farmGot || []), ...put.got], farmShard: (run.farmShard || 0) + (s.farmOk ? shard : 0), ...(s.farmOk ? { farmMats: beatQuestMatsAdd(run.farmMats, mats) } : { farmBad: true }) } },
-    ...(s.farmOk ? { farm: { ...s.farm, shard: beatQuestMatNum(s.farm.shard + shard), owed: put.owed, mats: beatQuestMatsAdd(s.farm.mats, mats) } } : {}), ...(put.arms ? { arms: put.arms } : {}) };
+  const shared = run.train && s.farmOk && patch.last ? beatQuestSharedOf(patch.last.exp) : 0; // 修行の場でも、1体分と同じ量が共通経験値にたまる(r1223-406)
+  return { ...patch, battle: { ...b, run: { ...run, ...(shared ? { farmExp: shared } : {}), farmStep: run.step, farmGot: [...(run.farmGot || []), ...put.got], farmShard: (run.farmShard || 0) + (s.farmOk ? shard : 0), ...(s.farmOk ? { farmMats: beatQuestMatsAdd(run.farmMats, mats) } : { farmBad: true }) } },
+    ...(s.farmOk ? { farm: { ...s.farm, shard: beatQuestMatNum(s.farm.shard + shard), owed: put.owed, mats: beatQuestMatsAdd(s.farm.mats, mats), exp: beatQuestLapNum(s.farm.exp + shared) } } : {}), ...(put.arms ? { arms: put.arms } : {}) };
 };
 
 // ── 育てる ──
