@@ -1,6 +1,6 @@
 // ===== 遠征の画面(2026-12-24 社長 r1223-220〜224・396「この流れで作る」) =====
 // 力だめしの案内 → 速さ → 出発 / 受け取り → 絆を分ける → 演出 → 旅の記録。計算と保存は 45-expedition-core.jsx、つなぎは 60-app.jsx
-// ホームの上に重ねて開く。出る子は AUTO設定の勇者モンと供モン(名前・染色・絵の変化つき)
+// 画面の名前は EXPEDITION(ホームの札から開く)。出る子は AUTO設定の勇者モンと供モン(名前・染色・絵の変化つき)
 const EXPEDITION_BG = 'images/story-bg/bq_op_01_field.jpg';
 const EXPEDITION_ITEM = Object.freeze({ xp: 'images/home-refresh/items/breederXp.webp', gold: 'images/home-refresh/items/diamond_300.webp', psyche: 'images/home-refresh/items/rainbow_psyche.webp',
   bond: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M20 35C6 25 4 18 4 13a8 8 0 0 1 16-3 8 8 0 0 1 16 3c0 5-2 12-16 22z" fill="#f472b6" stroke="#831843" stroke-width="2"/></svg>')}` });
@@ -162,9 +162,9 @@ const ExpeditionRecord = ({ team, result, folded, onFold, onClose }) => {
 const ExpeditionScreen = ({ api, start = null, onClose }) => {
   const [data, setData] = useState(null), [view, setView] = useState(start === 'speed' ? 'speed' : 'get'), [policy, setPolicy] = useState(null), [diff, setDiff] = useState(null), [loops, setLoops] = useState(null);
   const [free, setFree] = useState(false), [alloc, setAlloc] = useState({}), [asNumber, setAsNumber] = useState(false), [pick, setPick] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState(null), [folded, setFolded] = useState(false);
-  useEffect(() => { let alive = true; void api.load().then((d) => { if (!alive) return; const p = d.state.prefs, pol = normalizeQuickRewardPolicy(p.policy); setData(d); setPolicy(pol); setDiff(start === 'speed' && d.ids.includes(api.trialDifficulty()) ? api.trialDifficulty() : d.first); setFree(p.free); setAlloc(p.alloc); setFolded(d.state.folded); if (start !== 'speed' && !d.state.started && !Object.keys(d.state.pace).length) setView('first'); }); return () => { alive = false; }; }, []);
+  useEffect(() => { let alive = true; void api.load().then((d) => { if (!alive) return; const p = d.state.prefs, pol = normalizeQuickRewardPolicy(p.policy); setData(d); setPolicy(pol); setDiff(start === 'speed' && d.ids.includes(api.trialDifficulty()) ? api.trialDifficulty() : d.first); setFree(p.free); setAlloc(Object.fromEntries(Object.entries(p.alloc).filter(([id]) => d.masus.some((m) => String(m.masu.id) === id)))); setFolded(d.state.folded); if (start !== 'speed' && !d.state.started && !Object.keys(d.state.pace).length) setView('first'); }); return () => { alive = false; }; }, []);
   const wrap = (node) => windowOnTop(<div className={`mh-ontop${refreshWindowClass()}`} style={{ display: 'contents' }}><style>{EXPEDITION_CSS}</style>{node}</div>);
-  if (!data) return wrap(<div className="xpd" data-expedition="load"/>);
+  if (!data || start === 'wait') return wrap(<div className="xpd" data-expedition="load"/>);
   const { state, ids, team, masus } = data, max = diff ? expeditionLaps(state, diff) : 0, count = Math.max(0, Math.min(max, loops === null ? max : loops)), label = (id) => (quickDifficultySetting(id) || {}).label || id;
   const page = (name, node) => wrap(<div className="xpd" data-expedition={name}>{node}</div>);
   if (state.blocked) return page('blocked', <ExpeditionShell title="遠征" back="ホームへ戻る" onBack={onClose}><div className="cols"><ExpeditionScene team={team}/><div className="side" style={{ justifyContent: 'center' }}><ScreenEmpty emoji="" lines={['旅の記録を読めません', 'ゲームを開き直してください']}/></div></div></ExpeditionShell>);

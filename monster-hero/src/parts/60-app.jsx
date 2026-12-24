@@ -111,7 +111,7 @@ function MonsterHeroGame() {
   const quickAnywhereSeQuietRef = useRef(false); // 裏のバトルの効果音を止めているか(ボタンの音を fgSe で鳴らすため)
   // 進め続ける画面。ここに無い画面(M/B管理・神殿・トレーニング・デバッグ・これから足す画面)では「休む」=進めないだけで、出たら続きから。
   //   モンヒロビート・MFバトルカードは今までどおりそれぞれの決まりで回す(演奏中の配り方を崩さない)
-  const QUICK_RUN_ANYWHERE_RUN_SCREENS = ['HOME', 'PROFILE', 'ITEM_INVENTORY', 'GIFT_BOX', 'MISSIONS', 'SETTINGS', 'FRIENDS', 'BREEDER_MARKET'];
+  const QUICK_RUN_ANYWHERE_RUN_SCREENS = ['HOME', 'PROFILE', 'ITEM_INVENTORY', 'GIFT_BOX', 'MISSIONS', 'SETTINGS', 'FRIENDS', 'BREEDER_MARKET', 'EXPEDITION'];
   // クリスマスのイベントページ(画面は RAID_JACK のまま、raidEv が 'xmas')と、その上に重ねて開く事件簿(r1126-072 社長「事件簿とイベントページで進める」)。
   //   ここも進める画面。ただし帯・詳細・知らせ・音は一切出さない(isXmasQuietScreen)。ジャックのレイド画面(raidEv が 'jack')は今までどおり入口として締める
   const raidEvRef = useRef('jack');
@@ -5529,6 +5529,8 @@ function MonsterHeroGame() {
   const [expeditionTrial, setExpeditionTrial] = useState(null); // 力だめしの最中 { id, laps, last, back }
   const [expeditionView, setExpeditionView] = useState(null);   // null / 'open' / 'speed'
   const [expeditionChip, setExpeditionChip] = useState(null);   // ホームの札の数。null は「はじめる」
+  const expeditionEndingRef = useRef(false);                    // 締めるのを待っている(二度押し止め)
+  const expeditionAfterRunRef = useRef(false);                  // 締めた後、ホームでなく遠征の画面へ移る
   const expeditionTrialDoneRef = useRef(null);                  // 終わった力だめしの難易度
   const expeditionRollRef = useRef(null); // 続けて回した周の控え(力だめし・ふだんの∞)
   const expeditionIdsRef = useRef([]);    // いま換えられる難易度
@@ -12327,7 +12329,7 @@ function MonsterHeroGame() {
     } finally { expeditionClaimingRef.current = false; }
   };
   // 検査の口(tools/run/expedition-core-check.js)。印が切の間は無い
-  if (typeof window !== 'undefined' && !EXPEDITION_RELEASE && expeditionOn()) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n) };
+  if (typeof window !== 'undefined' && !EXPEDITION_RELEASE && expeditionOn()) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n), trial: () => ({ on: !!expeditionTrial, laps: expeditionTrial?.laps, stage: runStageRef.current, template: repeatRunTemplateRef.current?.difficulty || null }) };
   // ===== 遠征の画面(45-expedition-ui.jsx)とのつなぎ =====
   const refreshExpeditionChip = async () => {
     if (!expeditionOn()) return;
@@ -12335,11 +12337,14 @@ function MonsterHeroGame() {
     setExpeditionChip(state.started || Object.keys(state.pace).length ? (id ? expeditionLaps(state, id) : 0) : null);
   };
   useEffect(() => {
-    if (!expeditionOn() || bootPhase !== 'GAME' || gameState !== 'HOME' || expeditionView) return undefined;
+    if (!expeditionOn() || bootPhase !== 'GAME' || gameState !== 'HOME') return undefined;
     void refreshExpeditionChip();
     const timer = setInterval(() => { void refreshExpeditionChip(); }, 30000);
     return () => clearInterval(timer);
-  }, [bootPhase, gameState, expeditionView]);
+  }, [bootPhase, gameState]);
+  // 遠征は1つの画面(EXPEDITION)。ホームの上に重ねると、開いている間にホームのお話や知らせが始まってしまう
+  const openExpedition = (view) => { setExpeditionView(view); setGameState('EXPEDITION'); };
+  const closeExpedition = () => { setExpeditionView(null); if (gameStateNowRef.current === 'EXPEDITION') setGameState('HOME'); };
   const expeditionTrialTemplate = (id) => repeatTemplateFromAutoSettings({ ...autoSettings, quickRun: { ...(autoSettings?.quickRun || {}), difficulty: id } });
   const startExpeditionTrial = (id) => {
     if (runStageRef.current && !runResultFinishedRef.current) return 'いまの周回を止めてから押してください';
@@ -12354,16 +12359,24 @@ function MonsterHeroGame() {
     returnToBackgroundRun();
     return '';
   };
+  // 力だめしの後片づけ。終わり方がどれでも、ここで印を下ろし、編成の控えを始める前の物へ戻す
+  const closeExpeditionTrial = (trial) => { setExpeditionTrial(null); expeditionRollRef.current = null; repeatRunTemplateRef.current = trial.back; };
   const endExpeditionTrial = async (done) => {
     const trial = expeditionTrial;
-    if (!trial) return;
-    setExpeditionTrial(null);
-    if (runStageRef.current) { if (runResultFinishedRef.current) returnToHome(); else await settleQuickAnywhereRun(); }
-    repeatRunTemplateRef.current = trial.back;
+    if (!trial || expeditionEndingRef.current) return;
+    expeditionEndingRef.current = true;
+    // 次の周の始め(自動で選んでいる間)に締めると、後から戦いだけが始まってしまう。戦いが始まるか勝負がつくのを待ってから締める
+    for (let i = 0; i < 60 && runStageRef.current && runStageRef.current !== 'BATTLE' && !runResultFinishedRef.current; i++) await new Promise(resolve => setTimeout(resolve, 100));
+    expeditionEndingRef.current = false;
+    if (!runStageRef.current || !isRunStage(gameStateNowRef.current)) return; // 待つ間に離れた(片づけは下の effect)
+    closeExpeditionTrial(trial);
     expeditionTrialDoneRef.current = trial.id;
-    if (gameStateNowRef.current !== 'HOME') setGameState('HOME');
-    // 締めた戦いの「BATTLE START」の字が消えてから重ねる
-    setTimeout(() => setExpeditionView(done ? 'speed' : 'open'), done ? 1200 : 0);
+    // 締めたら、ホームを通らずに遠征の画面へ移る(expeditionAfterRunRef)。前の戦いの「BATTLE START」の字が消えるまで、速さは出さない
+    setExpeditionView(done ? 'wait' : 'open');
+    expeditionAfterRunRef.current = true;
+    try { if (runStageRef.current) { if (runResultFinishedRef.current) returnToHome(); else await settleQuickAnywhereRun(); } } finally { expeditionAfterRunRef.current = false; }
+    if (gameStateNowRef.current !== 'EXPEDITION') setGameState('EXPEDITION');
+    if (done) setTimeout(() => setExpeditionView(cur => (cur === 'wait' ? 'speed' : cur)), 1200);
   };
   // 3周終わったら締めて速さを見せる。負けて止まった時は、続きの周を始める
   useEffect(() => {
@@ -12374,13 +12387,17 @@ function MonsterHeroGame() {
     const timer = setInterval(() => {
       tries += 1;
       if (finished) { clearInterval(timer); void endExpeditionTrial(true); return; }
-      if (runResultFinishedRef.current && startQuickRunFromRhythm()) { clearInterval(timer); returnToBackgroundRun(); }
+      if (runResultFinishedRef.current && startQuickRunFromRhythm()) { clearInterval(timer); setExpeditionTrial(cur => (cur ? { ...cur, last: '' } : cur)); returnToBackgroundRun(); }
       else if (tries > 30) { clearInterval(timer); void endExpeditionTrial(false); }
     }, finished ? 300 : 700);
     return () => clearInterval(timer);
   }, [expeditionTrial?.laps]);
-  // 力だめしの途中でバトルの画面から出たら、力だめしはやめる
-  useEffect(() => { if (expeditionTrial && !runStage && expeditionTrial.last !== 'lose') setExpeditionTrial(null); }, [runStage]);
+  // 力だめしの途中で戦いの画面から出たら、力だめしはやめる(回していた周は、その周までの報酬で締める)
+  useEffect(() => {
+    if (!expeditionTrial || (runStage && isRunStage(gameState))) return;
+    closeExpeditionTrial(expeditionTrial);
+    if (runStageRef.current && isQuickMode(runMode)) void settleQuickAnywhereRun();
+  }, [expeditionTrial, runStage, gameState]);
   const expeditionApi = {
     load: async () => {
       const state = await flushExpeditionTime(), all = masuMonsRef.current || masuMons, hero = resolveRosterEntryToMon(autoSettings?.quickRun?.heroRosterEntry);
@@ -12402,13 +12419,13 @@ function MonsterHeroGame() {
   const renderExpedition = () => {
     if (!expeditionOn() || bootPhase !== 'GAME') return null;
     return (<>
-      {gameState === 'HOME' && !expeditionView && !assistantLifeOpenNow && !successScreenOpen && onboarded && (
-        <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を始める' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => setExpeditionView('open')}
+      {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && onboarded && (
+        <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を始める' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
           className="z-[70] flex flex-col items-center justify-center rounded-2xl border border-amber-300/70 bg-slate-950/90 px-2 text-[11px] font-black leading-[16px] text-white active:translate-y-px" style={{ minHeight: 44, minWidth: 84, maxWidth: 98 }}>
           <span>遠征</span><span className="max-w-full truncate text-[13px] tabular-nums" style={{ color: '#fde047' }}>{expeditionChip === null ? '始める' : `${expeditionChip.toLocaleString()}周ぶん`}</span>
         </QuickAnywhereFloat>)}
-      {expeditionView && <ExpeditionScreen api={expeditionApi} start={expeditionView === 'speed' ? 'speed' : null} onClose={() => setExpeditionView(null)}/>}
-      {expeditionTrial && runStage && <ExpeditionTrialBar laps={expeditionTrial.laps} onStop={() => { void endExpeditionTrial(false); }}/>}
+      {gameState === 'EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={closeExpedition}/>}
+      {expeditionTrial && runStage && isRunStage(gameState) && <ExpeditionTrialBar laps={expeditionTrial.laps} onStop={() => { void endExpeditionTrial(false); }}/>}
     </>);
   };
   // クイック周回ぶんの報酬を配る共通の入口(プロモードとジャック戦が使う)。条件が欠けたら null
@@ -14647,7 +14664,8 @@ function MonsterHeroGame() {
       if (runStageRef.current) {
         const stay = gameStateNowRef.current;
         returnToHome();
-        if (stay && stay !== 'HOME' && !isRunStage(stay)) setGameState(stay);
+        if (expeditionAfterRunRef.current) setGameState('EXPEDITION'); // 力だめしの終わり
+        else if (stay && stay !== 'HOME' && !isRunStage(stay)) setGameState(stay);
       }
     } finally {
       quickAnywhereEndingRef.current = false;
@@ -28608,9 +28626,10 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
             {r.way==='rhythm'?<><div data-raid-jack-rhythm-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>曲</span><b className="truncate text-right">{r.songName||'-'}{r.difficultyName?`(${r.difficultyName})`:''}</b><span>スコア</span><b className="text-right break-all min-w-0">{r.score.toLocaleString()}</b>{r.assist&&<><span>アシストモード</span><b className="text-right">ダメージにならない</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>{!r.pumpkin&&lifeOk&&Number.isFinite(r.lifeBefore)&&r.lifeMax>0&&<div data-raid-jack-life-bar className="mt-2"><div className="mh-rjresult-bar" aria-hidden="true"><i style={{'--from':Math.min(1,r.lifeBefore/r.lifeMax),'--to':Math.min(1,r.lifeLeft/r.lifeMax)}}/></div><div className="mt-0.5 text-right text-[9px] font-black text-red-200">{r.lifeBefore.toLocaleString()} → {r.lifeLeft.toLocaleString()}</div></div>}</>:r.way==='card'?<div data-raid-card-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>対戦の結果</span><b className="text-right">{r.detail&&r.detail.won===true?'勝ち':r.detail&&r.detail.won===false?'負け':'-'}</b>{r.detail&&Number.isFinite(r.detail.turns)&&<><span>ターン</span><b className="text-right">{r.detail.turns}</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>:<div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>使ったターン</span><b className="text-right">{r.turns} / {RD.turns}</b>{r.kind==='a'&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{lifeOk?r.lifeLeft.toLocaleString():'-'}</b><span>固有技とアシカの成長</span><b data-raid-jack-levelups className="text-right">{r.levelUps}回</b><span hidden data-raid-jack-growths>{r.growths||0}</span></>}</div>}
           </div>
           {r.opened&&<div className="mh-rjresult-in mh-rjresult-pop mb-2 text-sm font-black text-emerald-300" style={{'--d':'2700ms'}}>次の段階が開きました！</div>}
-          {r.quickAward&&r.quickAward.loops>0&&(
+          {r.quickAward&&r.quickAward.expedition&&<div data-raid-jack-expedition className="mh-rjresult-in mb-3 flex w-full max-w-xs items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3 text-[13px] font-black" style={{'--d':'2000ms'}}><span className="text-cyan-300">遠征</span><span className="text-white">+{r.quickAward.loops.toLocaleString()}周ぶん</span></div>}
+          {r.quickAward&&!r.quickAward.expedition&&r.quickAward.loops>0&&(
             <div data-raid-jack-quick-award className="mh-rjresult-in w-full max-w-xs rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3 text-left mb-3" style={{'--d':'2000ms'}}>
-              <div className="flex items-center justify-between text-[11px] mb-1"><span className="text-cyan-300 font-black">⚔ {r.quickAward.expedition?'遠征':'クイック周回ぶん'}</span><span className="text-white font-mono font-bold">{r.quickAward.loops.toLocaleString()}周</span></div>
+              <div className="flex items-center justify-between text-[11px] mb-1"><span className="text-cyan-300 font-black">⚔ クイック周回ぶん</span><span className="text-white font-mono font-bold">{r.quickAward.loops.toLocaleString()}周</span></div>
               <p className="text-[9px] leading-relaxed text-slate-300">{[
                 r.quickAward.xp>0?`経験値 +${r.quickAward.xp.toLocaleString()}`:null,
                 r.quickAward.gold>0?`ダイヤ +${r.quickAward.gold.toLocaleString()}`:null,
