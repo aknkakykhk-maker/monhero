@@ -212,6 +212,7 @@ const MSX_DEX_CSS = `
 .mdx-ttl{display:flex;align-items:baseline;gap:10px;width:100%}
 .mdx-hbk{flex:none;align-self:center;min-height:44px;padding:0 10px;border-radius:99px;background:#334155;border:1px solid #ffffff33;font-size:12px;font-weight:900;color:#e0f2fe;white-space:nowrap}
 .mdx-ttl b{margin-left:auto;font-size:17px;color:#fde047}.mdx-ttl b small{font-size:12px;color:#cbd5e1}
+.mdx-ttl{white-space:nowrap}@media (max-width:359px){.mdx-ttl{align-items:center;gap:5px;font-size:13px}.mdx-ttl b{font-size:15px}.mdx-ttl b small{font-size:11px}}
 .mdx{display:flex;flex-direction:column;gap:8px;color:#f1f5f9}
 .mdx-bar{height:7px;border-radius:9px;background:#1e293b;overflow:hidden;flex:none}
 .mdx-bar i{display:block;height:100%;background:#fde047}

@@ -597,7 +597,7 @@ function RhythmSongSelectScreen({
           </div>;})()}
         {/* レイドバトルのモンヒロビート挑戦で開いたときの帯(2026-10-06・ユーザー指示)。遊んだ1曲のスコアが、ボスへのダメージになる。頭の絵文字はイベントのつなぎ口(39-raid-rhythm.jsx)の icon */}
         {raidChallenge&&<div style={JA_WRAP_STYLE} data-raid-challenge-banner role="status" className="shrink-0 border-b border-orange-300/40 bg-orange-950/80 px-3 py-1.5 text-center text-[10px] font-black leading-snug text-orange-100">
-          {raidChallenge.icon||'🎃'} レイドバトル「{raidChallenge.tierName}{jaWrap('」に挑戦中。好きな曲と難易度を選んで、最後まで遊んでください。スコアがダメージになります(決定すると挑戦回数を1回使います)')}
+          {raidChallenge.text?<span className="flex items-center justify-center gap-3"><span className="text-[13px]">{jaWrap(raidChallenge.text)}</span>{raidChallenge.mark?<b data-raid-challenge-mark className="whitespace-nowrap text-[16px] font-black text-yellow-300">{raidChallenge.mark}</b>:null}</span>:<>{raidChallenge.icon||'🎃'} レイドバトル「{raidChallenge.tierName}{jaWrap('」に挑戦中。好きな曲と難易度を選んで、最後まで遊んでください。スコアがダメージになります(決定すると挑戦回数を1回使います)')}</>}
         </div>}
         {/* ===== クイック∞周回の進捗(docs/spec/QUICK_RHYTHM_LINK.md PR6) =====
             常に出すのは1行だけ。曲の一覧を押し下げないよう、詳細はタップで開く。
@@ -1772,7 +1772,7 @@ function RhythmRankingScreen({
                       この画面は曲えらびから来るので、戻る道はもう上にある */}
                   <p data-rhythm-event-self-empty className="rounded-2xl border border-white/10 bg-slate-900/80 p-3 text-center text-[10px] text-slate-300" style={JA_WRAP_STYLE}>{jaWrap(eventPrev?'このイベントに、あなたの記録はありませんでした。':eventLimited?'まだあなたの記録がありません。対象曲を1曲でも遊ぶとここに載ります。':'今週はまだあなたの記録がありません。どの曲でも1曲遊ぶとここに載ります。')}</p>
                 </div>}
-                {eventBoard.entries.length===0&&(rfb?<RefreshBeatEmpty data-rhythm-event-empty mon="dragon" title={eventPrev?'このイベントの記録はありませんでした':eventLimited?'まだ記録がありません':'今週はまだ記録がありません'} note={eventPrev?'':'最初の1件になってみましょう'} act="曲を選ぶ" onAct={eventPrev?null:onGoToSongSelect}/>:<p style={JA_WRAP_STYLE} data-rhythm-event-empty className="rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300">{eventPrev?jaWrap('このイベントの記録はありませんでした。'):eventLimited?jaWrap('まだ記録がありません。最初の1件になってみましょう。'):jaWrap('今週はまだ記録がありません。最初の1件になってみましょう。')}</p>)}
+                {eventBoard.entries.length===0&&(rfb?<RefreshBeatEmpty data-rhythm-event-empty mon="dragon" title={eventPrev?'このイベントの記録はありません':eventLimited?'まだ記録がありません':'今週はまだ記録がありません'} note={eventPrev?'':'最初の1件になってみましょう'} act="曲を選ぶ" onAct={eventPrev?null:onGoToSongSelect}/>:<p style={JA_WRAP_STYLE} data-rhythm-event-empty className="rounded-2xl border border-white/10 bg-slate-900/80 p-4 text-center text-xs text-slate-300">{eventPrev?jaWrap('このイベントの記録はありませんでした。'):eventLimited?jaWrap('まだ記録がありません。最初の1件になってみましょう。'):jaWrap('今週はまだ記録がありません。最初の1件になってみましょう。')}</p>)}
                 {eventBoard.entries.length>0&&<ol data-rhythm-event-list className="space-y-2">
                   {eventBoard.entries.map((entry,index)=>(
                     <li key={`${entry.identityKey}-${index}`}>
@@ -1956,7 +1956,8 @@ function RhythmRankingScreen({
                     {ranks.map(({rank,reward})=>(
                       <li key={rank} className="flex items-baseline gap-2 text-[10px] leading-tight">
                         <b className="w-7 shrink-0 text-right font-black text-amber-200">{rank}位</b>
-                        <span className="min-w-0 flex-1 text-slate-200">{rhythmEventRewardText(reward)}</span>
+                        {/* 「／」で分けて、報酬の名前の途中では折らない(320幅で「虹のプ／シュケー」と折れていた・2026-12-24) */}
+                        <span className="min-w-0 flex-1 text-slate-200">{rhythmEventRewardText(reward).split(' ／ ').map((part,i)=><React.Fragment key={i}>{i>0?' ／ ':''}<span className="inline-block">{part}</span></React.Fragment>)}</span>
                       </li>
                     ))}
                   </ul>
