@@ -4,7 +4,8 @@
 // 区切り(ms): 0 海・1100 雪の山・2100 湖・3000 海へ帰る・3500 海が上へ・4300 雲の上・5000 つもる(5000・5350・5700)・6000 輪・6800 1しずく・7250 閉じる(0.1秒止まる)・7950 雨・8900 結び
 // 光の色: 瑠璃・白・あたたかい金。絵の多くは d25 と同じ物を使う(39-beat-quest-combo-s-d25.jsx の make)
 const BEAT_QUEST_SCENE_T06 = Object.freeze({
-  flow: [[0, 1100, 0], [1100, 2100, 1], [2100, 3000, 2], [3000, 3500, 3], 'N', [3500, 6800, 4], [6800, 8900]], again: [3500, 8900], key: [6800, 8700], hits: [7250],
+  // 台詞は区切りの終わりの絵で待つので、終わりは次のカットの1つ手前にする
+  flow: [[0, 1099, 0], [1099, 2099, 1], [2099, 2999, 2], [2999, 3499, 3], 'N', [3499, 6000], [6000, 6799, 4], [6799, 8900]], again: [3500, 8900], key: [6800, 8700], hits: [7250],
   stage: {
     rigs: { Undine: BEAT_QUEST_RIG_UNDINE, Yaobikuni: BEAT_QUEST_RIG_YAOBIKUNI, Snegurochka: BEAT_QUEST_RIG_SNEGUROCHKA },
     tex: ['deep', 'reef', 'skyH', 'skyW', 'skyL', 'cumA', 'cumB', 'seaC', 'peakI', 'lakeI', 'hillL', 'lakeL', 'seaTop', 'loop', 'pillar', 'orb', 'spray0', 'spray1', 'foam', 'flake', 'spike0', 'spike1', 'snow0', 'snow1', 'frost0', 'frost1', 'cap', 'stone0', 'stone1', 'stone2', 'veinI', 'mist', 'gP', 'gC', 'gW', 'gY', 'streak', 'wave'],
