@@ -26,7 +26,7 @@ const cloudSafeUid = (v) => (typeof v === 'string' && /^[0-9a-f-]{36}$/i.test(v)
 //   そのとき自分の書いた版を「別の端末」と取り違えないため、クラウドの最新がこの控えの物かを見る(cloudSettlePending)。
 //   path は毎回新しい乱数なので、ほかの端末の版とは重ならない
 //   ★この控えは「いまの端末の中身が、その版の続きである」間だけ使える。復元で中身が入れかわったら捨てる(data/mhsave-backup.js と mhCloudRestore)
-//   ★別のキー(写らない mhcloud_*)に分けない。古い .mhsave を戻すと中身と一緒に控えも古くなる必要がある(控えだけ新しく残ると、クラウドを黙って上書きする)
+//   ★別のキー(写らない mhcloud_*)に分けない。セーブを戻したとき、中身と控えがいつも同じ時の組になるように
 const CLOUD_PENDING_MAX = 5;
 const normalizeCloudPending = (value) => (Array.isArray(value) ? value : []).map((e) => {
   const v = e && typeof e === 'object' ? e : {};
@@ -77,6 +77,11 @@ const cloudDeviceId = () => {
   cloudLsSet(CLOUD_DEVICE_KEY, id);
   return cloudSafeId(cloudLsGet(CLOUD_DEVICE_KEY)) || id;
 };
+// 中身の世代の印: 復元で中身が入れかわるたびに変わる(data/mhsave-backup.js の applyBackupRestore が、中身と一緒に書く)。
+// 保存・復元は、版の記録を読んだ時の印を持って進み、待ったあとに印が変わっていたら、そこでやめる(送らない・記録を書かない)。
+// 別の画面で復元したときにも効くよう、変数でなく端末に置く
+const CLOUD_CONTENT_KEY = 'mhcloud_content_v1';
+const cloudContentMark = () => cloudLsGet(CLOUD_CONTENT_KEY) || '';
 // 状態がこの端末・この人の物か(写ってきた状態なら false)
 const cloudStateIsMine = (state, session) => !!(state && session && state.userId === session.user_id && state.deviceId && state.deviceId === cloudDeviceId());
 
@@ -306,18 +311,24 @@ const cloudIdbPut = (key, value) => new Promise((resolve) => {
   } catch (_) { resolve(false); }
 });
 
-// 端末の今を1つの枠へ預ける(控えの枠は比べずに上書き)
-const cloudPutLocalTo = async (session, slot, expectedRev) => {
+// 端末の今を1つの枠へ預ける(控えの枠は比べずに上書き)。mark は expectedRev を読んだ時の中身の世代。変わっていたら 'content_changed' で終える
+const cloudPutLocalTo = async (session, slot, expectedRev, mark) => {
+  const changed = () => cloudContentMark() !== mark;
+  if (changed()) return { ok: false, reason: 'content_changed' };
   const data = cloudCollectLocal();
   if (!Object.keys(data).length) return { ok: false, reason: 'empty' };
   const enc = await cloudEncode(data);
   const path = cloudNewObjectPath(session.user_id, slot);
   if (!(await cloudUploadObject(session, path, enc.bytes))) return { ok: false, reason: 'upload' };
+  // 集めてから中身が入れかわった。まだ表には書いていないので、上げた物だけ片づけてやめる
+  if (changed()) { await cloudDeleteObjects(session, [path]); return { ok: false, reason: 'content_changed' }; }
   // 書く前に控える。控えられなくても送る(そのときは、止まったら今までどおり選んでもらう)
   if (slot === 'latest') cloudNotePending(path, enc.hash, expectedRev);
   const put = await cloudPut(session, slot, expectedRev, path, {
     deviceId: cloudDeviceId(), size: enc.bytes.length, hash: enc.hash, summary: cloudSummaryOf(data),
   });
+  // 答えを待つ間に入れかわった。書けたかどうかに関わらず、いまの中身の記録には何も書かない(上げた物も消さない)
+  if (changed()) return { ok: false, reason: 'content_changed' };
   if (!put.ok) {
     // 書けたかどうか分からないときは中身を消さない(書けていたら、最新の版の中身が無くなる)。断られたときも、どの枠からも指されていないと確かめてから消す。
     // 残った物は、次に預けられたあとの片づけ(cloudPrune)で消える
@@ -325,7 +336,7 @@ const cloudPutLocalTo = async (session, slot, expectedRev) => {
       const slots = await mhCloudReadSlots(session);
       if (slots && !CLOUD_SAVE_SLOTS.some(s => slots[s] && slots[s].object_path === path)) await cloudDeleteObjects(session, [path]);
     }
-    return { ...put, ok: false };
+    return changed() ? { ok: false, reason: 'content_changed' } : { ...put, ok: false };
   }
   return { ok: true, rev: put.rev, hash: enc.hash, path, size: enc.bytes.length, data };
 };
@@ -351,21 +362,25 @@ async function cloudBackupNowOnce(again = false) {
       return { ok: true, rev: Number(slots0.latest.rev), size: slots0.latest.size_bytes, at: Date.now(), same: true };
     }
   }
+  // 版の記録と中身の世代は、続けて(待たずに)読む
   const state = cloudReadState();
+  const mark = cloudContentMark();
   const expected = cloudStateIsMine(state, session) ? state.lastRev : null;
   // ミハリの案(2026-12-11): 版が合っていても、クラウドの中身の印が「この端末が最後に預けた・戻した印」と違えば上から書かない
   if (expected !== null) {
     const pre = slots0 || await mhCloudReadSlots(session);
     if (!pre) return { ok: false, reason: 'network' };
+    if (cloudContentMark() !== mark) return { ok: false, reason: 'content_changed' };
     const cur0 = pre.latest;
     if (cur0 && Number(cur0.rev) === expected && cloudSafeHash(cur0.hash) !== state.lastHash) {
       cloudWriteState({ conflictRev: Number(cur0.rev) });
       return { ok: false, reason: 'conflict', cloud: cur0, local: cloudSummaryOf(cloudCollectLocal()) };
     }
   }
-  const r = await cloudPutLocalTo(session, 'latest', expected);
+  const r = await cloudPutLocalTo(session, 'latest', expected, mark);
   if (!r.ok && r.reason === 'conflict') {
     const slots = await mhCloudReadSlots(session);
+    if (cloudContentMark() !== mark) return { ok: false, reason: 'content_changed' };
     const cur = slots && slots.latest;
     // 前に送った物が、いま遅れて書かれた・同じ物が二度届いた。自分の版なので、版を合わせて1回だけ送り直す
     if (!again && cloudSettlePending(session, cur)) return cloudBackupNowOnce(true);
@@ -374,6 +389,7 @@ async function cloudBackupNowOnce(again = false) {
     // 中身が違うときは書き直さない(ミハリの再確認・2026-12-11): 端末の保存領域を丸ごと移すと、端末の id も状態も同じになり、
     // 「この端末の版」に見えても実は別の端末の版のことがある。そのときは下の止まりへ回し、選ぶ窓で決めてもらう
     const localHash = mine ? await cloudLocalHash() : '';
+    if (cloudContentMark() !== mark) return { ok: false, reason: 'content_changed' };
     if (mine && cloudSafeHash(cur.hash) && cur.hash === localHash) {
       cloudWriteState({ userId: session.user_id, lastRev: Number(cur.rev), lastHash: localHash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId(), pending: cloudPendingAfter(Number(cur.rev)) });
       return { ok: true, rev: Number(cur.rev), size: cur.size_bytes, at: Date.now(), same: true };
@@ -403,6 +419,7 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
   if (!row) return { ok: false, reason: 'no_cloud' };
   // 答え合わせは中身が入れかわる前に済ませる(入れかわったあとの中身は、送った版の続きではない)
   cloudSettlePending(session, slots.latest);
+  const mark = cloudContentMark();
   const done = normalizeCloudRestoreDone(cloudParse(cloudLsGet(CLOUD_RESTORE_DONE_KEY)));
   // 控え(選ばなかった方・復元する前)は、本人が選んで何度でも戻せる(2026-12-22 総点検8番)
   if (fromSlot === 'latest' && done && done.path === row.object_path && done.rev === Number(row.rev)) return { ok: false, reason: 'already' };
@@ -417,27 +434,32 @@ async function mhCloudRestore(fromSlot = 'latest', backupSlot = 'before_restore'
   // 端末の今を控える: ① クラウド(必須) ② IndexedDB(できれば)
   const local = cloudCollectLocal();
   if (Object.keys(local).length) {
-    const kept = await cloudPutLocalTo(session, backupSlot, null);
-    if (!kept.ok) return { ok: false, reason: 'keep_failed' };
+    const kept = await cloudPutLocalTo(session, backupSlot, null, mark);
+    if (!kept.ok) return { ok: false, reason: kept.reason === 'content_changed' ? 'content_changed' : 'keep_failed' };
     await cloudIdbPut(backupSlot, { at: Date.now(), data: local });
   }
 
   // 戻す(既存の口)。mh_cloud_* は戻さない
+  if (cloudContentMark() !== mark) return { ok: false, reason: 'content_changed' };
+  const before = cloudReadState();
   let applied;
   try { applied = window.mhApplyBackupRestore(decoded.data, decoded.keys); } catch (e) { return { ok: false, reason: e && e.code === 'storage-full' ? 'device_full' : 'apply_failed' }; }
   cloudLsSet(CLOUD_RESTORE_DONE_KEY, JSON.stringify({ v: 1, slot: fromSlot, rev: Number(row.rev), path: row.object_path, at: Date.now() }));
   if (fromSlot === 'latest') cloudWriteState({ userId: session.user_id, lastRev: Number(row.rev), lastHash: cloudSafeHash(row.hash) || decoded.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId(), pending: [] });
-  else cloudWriteState({ pending: [] });
+  // 控えから戻したとき: いまの中身は控えの枠へ預けてあるので、見ていた版はそのまま使う
+  else cloudWriteState({ lastRev: before.lastRev, lastHash: before.lastHash, pending: [] });
   cloudPrune(session);
   return { ok: true, reload: true, applied };
 }
 
 // 食い違いで「この端末」を選んだ: クラウドの最新を「選ばなかった方」へ移し、端末の今を最新にする
 async function mhCloudKeepLocal() {
+  const mark = cloudContentMark();
   const session = await mhCloudGetSession();
   if (!session) return { ok: false, reason: 'not_signed_in' };
   const slots = await mhCloudReadSlots(session);
   const cur = slots && slots.latest;
+  if (cloudContentMark() !== mark) return { ok: false, reason: 'content_changed' };
   // 前に「この端末」を選んだ分が、返事だけ届かずに書けていた。クラウドの最新はもう自分の版なので、控えへ移さず続きを預ける
   //   (移すと、選ばなかった方に残した別の端末のデータが消える)
   if (cur && cloudSettlePending(session, cur)) return mhCloudBackupNow();
@@ -448,7 +470,7 @@ async function mhCloudKeepLocal() {
     });
     if (!moved.ok) return { ok: false, reason: 'keep_failed' };
   }
-  const r = await cloudPutLocalTo(session, 'latest', cur ? Number(cur.rev) : null);
+  const r = await cloudPutLocalTo(session, 'latest', cur ? Number(cur.rev) : null, mark);
   if (!r.ok) return r;
   cloudWriteState({ userId: session.user_id, lastRev: r.rev, lastHash: r.hash, lastAt: Date.now(), conflictRev: null, deviceId: cloudDeviceId(), pending: cloudPendingAfter(r.rev) });
   cloudPrune(session);
@@ -484,6 +506,7 @@ const cloudSaveReasonText = (reason) => ({
   device_full: '端末の空きが足りないので、復元できませんでした。データは変わっていません',
   no_restore: '復元の仕組みが読み込めていません',
   bad_slot: '枠の名前がちがいます',
+  content_changed: 'データが入れかわったので、やめました',
 }[reason] || '失敗しました');
 
 // ===== 段3: 区切りごとに自動で預ける(2026-12-11 r1211-014) =====

@@ -153,6 +153,7 @@
     return typeof name === 'string' && !!name.trim() && name !== '名無しのブリーダー' && typeof icon === 'string' && icon.length > 0;
   }
   const CLOUD_STATE_KEY = 'mh_cloud_backup_v1';
+  const CLOUD_CONTENT_KEY = 'mhcloud_content_v1'; // mh_ で始めない(引き継ぎに写さない)
   function applyBackupRestore(data, keys){
     const storage = window.localStorage;
     let freshDevice = false;
@@ -172,12 +173,14 @@
     }
     // 助手の解放(2026-11-11・Fable の確認): 今日より前のバックアップには mh_assistant_partner_v1 が無い。先に助手を選んで mode:'earn' が書かれた端末へ戻すと、今の人が助手を失うので、無いときは「今の人(全員が助手)」を書く
     if (keys.indexOf('mh_assistant_partner_v1') < 0) next.set('mh_assistant_partner_v1', JSON.stringify({ v:1, mode:'all', first:null, unlocked:[], noticed:[] }));
-    // クラウドへ送った版の控え(26-cloud-save.jsx の pending)は「いまの中身がその版の続き」の間だけ使える。中身が入れかわるので捨てる
-    //   (残すと、クラウドの新しいデータを、戻した古いデータで黙って上書きすることがある)。セーブに控えごと入っているときは、中身と一緒に戻るのでそのまま
+    // 中身が入れかわるので、クラウドの「どの版の続きか」の記録(26-cloud-save.jsx)を合わせる。
+    //   ・セーブに記録が入っていれば、中身と一緒に戻る。入っていなければ、版が分からない形にする(次の保存で、どちらで遊ぶかを選んでもらう)
+    //   ・中身の世代の印を新しくする。復元の前に集めた中身の保存が途中でも、その結果を、復元したあとの記録に混ぜない
     if (!next.has(CLOUD_STATE_KEY)) {
       const cloud = parseStored(storage.getItem(CLOUD_STATE_KEY));
-      if (cloud && Array.isArray(cloud.pending) && cloud.pending.length) next.set(CLOUD_STATE_KEY, JSON.stringify({ ...cloud, pending: [] }));
+      if (cloud && typeof cloud === 'object' && !Array.isArray(cloud)) next.set(CLOUD_STATE_KEY, JSON.stringify({ ...cloud, lastRev: null, lastHash: '', pending: [] }));
     }
+    next.set(CLOUD_CONTENT_KEY, `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
     writeAllOrRollback(storage, [...next]);
     // 開き直すまでのあいだ、画面が持っている前の値(プレイ時間など)で上書きさせない
     try { if (typeof window.mhBlockStorageWrites === 'function') window.mhBlockStorageWrites(); } catch (_) {}

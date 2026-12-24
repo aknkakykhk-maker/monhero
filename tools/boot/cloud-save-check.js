@@ -30,6 +30,8 @@ const reply = (status, json) => ({ ok: status >= 200 && status < 300, status, js
 const fakeFetch = async (url, init = {}) => {
   const cut = String(url).includes('/rpc/cloud_save_put') && (!server.cutSlot || JSON.parse(init.body).p_slot === server.cutSlot) ? server.cut : '';
   if (cut === 'before') throw new TypeError('Load failed');
+  // server.during: その通信の途中で1回だけ起こすこと
+  if (server.during && server.during.match(String(url), init)) { const run = server.during.run; server.during = null; run(); }
   const res = await fakeServer(url, init);
   if (cut === 'error') throw new TypeError('Load failed');
   if (cut === 'stop') { server.stopped(); return new Promise(() => {}); }
@@ -73,8 +75,9 @@ const fakeServer = async (url, init = {}) => {
 };
 
 // ---- 端末をつくる ----
-const makeDevice = (initial) => {
-  const store = new Map(Object.entries(initial));
+// shared を渡すと、同じ置き場を使う別の画面になる
+const makeDevice = (initial, shared = null) => {
+  const store = shared || new Map(Object.entries(initial));
   const ls = {
     get length() { return store.size; }, key: i => [...store.keys()][i] ?? null,
     getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k),
@@ -98,7 +101,7 @@ const makeDevice = (initial) => {
   vm.createContext(ctx);
   vm.runInContext(authSrc + '\n' + saveSrc + '\nthis.api={mhCloudAutoBackup,mhCloudSetAuto,mhCloudBackupNow,mhCloudRestore,mhCloudKeepLocal,mhCloudForget,mhCloudReadSlots,cloudReadState,cloudEncode,cloudDecode,cloudCollectLocal,cloudAheadSide,cloudSummaryOf};', ctx);
   ls.setItem('mhcloud_auth_v1', JSON.stringify({ v: 1, access_token: 'AT', refresh_token: 'RT', expires_at: 9e9, user_id: UID, providers: ['google'] }));
-  return { api: ctx.api, store, applied, pendingTimers, ls };
+  return { api: ctx.api, store, applied, pendingTimers, ls, win: ctx.window };
 };
 // 本物の復元の口(data/mhsave-backup.js)を、その端末の置き場で動かす
 const mhsaveSrc = fs.readFileSync(path.join(dir, '..', '..', 'data', 'mhsave-backup.js'), 'utf8');
@@ -202,6 +205,55 @@ const ownRevision = async (check) => {
   const r13 = await n2.api.mhCloudKeepLocal();
   const kept = await n.api.cloudDecode(server.objects.get(server.rows.not_chosen.object_path));
   check('守る⑫: 「この端末」を2回選んでも、選ばなかった方の控えは別の端末のデータのまま', r13.ok && kept.data.mh_gold === '70' && await gold(n2) === '6' && !st(n2).conflictRev);
+  // ⑭ 保存の途中で中身が入れかわったとき: 途中だった保存の結果を記録に混ぜず、次の保存で選ばせる
+  const isPut = (url, init) => url.includes('/rpc/cloud_save_put') && JSON.parse(init.body).p_slot === 'latest';
+  const isUpload = (url, init) => url.includes('/object/cloud-saves/') && init.method === 'POST';
+  const isRead = (url) => url.includes('/rest/v1/cloud_saves');
+  const latestPath = () => server.rows.latest.object_path;
+  let n14 = 0;
+  for (const match of [isRead, isUpload, isPut]) {
+    for (const stop of [true, false]) for (const withState of [true, false]) for (const same of [true, false]) {
+      let q = await start('100');
+      const saved = Object.fromEntries([...q.store].filter(([k]) => k.startsWith('mh_') && (withState || !k.startsWith('mh_cloud_'))));
+      q.store.set('mh_gold', '900'); await q.api.mhCloudBackupNow();
+      q.store.set('mh_gold', '1000');
+      const by = same ? q : makeDevice({}, q.store);
+      server.during = { match, run: () => realRestore(by, saved) };
+      if (stop) await cutSend(q, 'stop'); else await q.api.mhCloudBackupNow();
+      const hit = server.during === null; server.during = null;
+      const before = latestPath(), body = await gold(q);
+      q = reopen(q); age(q);
+      const next = await q.api.mhCloudAutoBackup('home');
+      check(`守る⑭-${++n14}: 途中で中身が入れかわっても、止めて選ばせる`, hit && q.store.get('mh_gold') === '100' && !next.ok && next.reason === 'conflict' && !!st(q).conflictRev && latestPath() === before && await gold(q) === body && Number(body) >= 900);
+    }
+  }
+  // ⑮ 重なっていなくても、クラウドの記録の無いセーブを戻したあとは選ばせる
+  const u = await start('900'); realRestore(u, { mh_gold: '100' });
+  const r15 = await u.api.mhCloudBackupNow();
+  check('守る⑮: 記録の無いセーブを戻したあとは、版が分からない物として選ばせる', !r15.ok && r15.reason === 'conflict' && await gold(u) === '900');
+  // ⑯ クラウドから・控えから戻す(本物の復元の口)のあとは、今までどおり続けて預けられる
+  const v = await start('10'); v.win.mhApplyBackupRestore = (data) => realRestore(v, data);
+  v.store.set('mh_gold', '20'); await v.api.mhCloudBackupNow(); v.store.set('mh_gold', '30');
+  const v1 = await v.api.mhCloudRestore('latest', 'before_restore'); v.store.set('mh_gold', '40');
+  const v2 = await v.api.mhCloudBackupNow();
+  const v3 = await v.api.mhCloudRestore('before_restore', 'not_chosen');
+  const restored = v.store.get('mh_gold'); v.store.set('mh_gold', '50');
+  const v4 = await v.api.mhCloudBackupNow();
+  check('⑯: クラウドから・控えから戻したあとは、続けて預けられる', v1.ok && v2.ok && v3.ok && restored === '30' && v4.ok && !st(v).conflictRev && await gold(v) === '50');
+  // ⑰ 自動の保存の途中でクラウドから戻した: 途中だった保存の結果は記録に入らない
+  let w = await start('10'); w.win.mhApplyBackupRestore = (data) => realRestore(w, data);
+  w.store.set('mh_gold', '20');
+  let picked = null;
+  server.during = { match: isUpload, run: () => { picked = w.api.mhCloudRestore('latest', 'before_restore'); } };
+  await w.api.mhCloudBackupNow(); const w1 = await picked;
+  const cloudNow = latestPath(); w = reopen(w); w.store.set('mh_gold', '11');
+  const w2 = await w.api.mhCloudBackupNow();
+  check('守る⑰: 保存とクラウドからの復元が重なっても、古い方で上書きしない', w1.ok && (w2.ok ? server.rows.latest.rev === 2 : latestPath() === cloudNow && w2.reason === 'conflict'));
+  // ⑱ 「この端末」を選んだ途中で中身が入れかわった
+  const x0 = await start('70'); const x = makeDevice({ mh_gold: '5', mh_masu_mons: '[]' }); await x.api.mhCloudBackupNow();
+  server.during = { match: isUpload, run: () => realRestore(x, { mh_gold: '1' }) };
+  const x1 = await x.api.mhCloudKeepLocal();
+  check('守る⑱: 「この端末」を選んだ途中で中身が入れかわったら、書かずにやめる', !x1.ok && x1.reason === 'content_changed' && await gold(x0) === '70' && !st(x).lastRev);
   // 進み具合: 時刻では決めない。値どうしが食い違う・同じ・古い要約で値が無いときは決めつけない
   const side = o0.api.cloudAheadSide;
   check('進み具合: 端末の方が進んでいるときに「クラウドが進んでいる」と言わない', side({ lv: 5, xp: 400, play: 100 }, { lv: 5, xp: 450, play: 200 }) === 'local' && side({ lv: 6 }, { lv: 5, xp: 450, play: 200 }) === 'cloud'
