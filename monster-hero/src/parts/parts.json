@@ -725,6 +725,10 @@
       "role": "画面: プロフィール(PROFILE)。記録の置き場。保存を伴うモーダルは MonsterHeroGame 側に残す"
     },
     {
+      "file": "57-dex-monsuc-techs.jsx",
+      "role": "部品: モンスター図鑑の技の画面の、モンヒロサクセスの技(DexMonsucTechs)。技表から自動で並べ、試合と同じ演出 MsxBoutStage で見せる。表示のみ"
+    },
+    {
       "file": "57-screen-monster-dex.jsx",
       "role": "画面: モンスター図鑑(MONSTER_DEX / MONSTER_DEX_DETAIL / MONSTER_ATTACK_PREVIEW)。表示のみ"
     },

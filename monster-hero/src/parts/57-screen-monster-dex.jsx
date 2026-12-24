@@ -256,6 +256,7 @@ function useDexSkillStageFit(caster){
 }
 
 function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMonsterIds, masuMons, dexColorKey, getAtkSkillLevels, getUniqueSkillLevels, onMissing, onBackToDetail, onStopPreview, onPlayPreview }) {
+      const [game,setGame]=useState(dexTakeSkillGame); // どの遊びの技を見ているか(battle / success)。保存しない
       const [idleMotion]=useDexIdleMotion();
       const stageRef=useDexSkillStageFit(dexMonsterId);
       const monsters=dexMonsterList();
@@ -281,10 +282,15 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
       // 変身前の姿がある子(フロリエル)は、待っている間は変身前。技を再生すると変身後に替わり、その瞬間に光る(2026-12-20 社長「変身から見れるようにして」・バトルと同じ monsterBattleFormSrc)
       const previewHasForms=typeof monsterHasBeforeForm==='function'&&monsterHasBeforeForm(mon.id)&&!!mon.imgUrl;
       const previewFormSrc=previewHasForms&&typeof monsterBattleFormSrc==='function'?monsterBattleFormSrc(mon.id, mon.imgUrl, !!previewAnim):null;
-      return <div data-mh-screen data-dex-skill-stage className={SCREEN_SHELL_CLASS}>
-        <style>{DEX_SKILL_STAGE_CSS}</style>
+      // その子に技が無い遊びは出さない(1つだけなら切り替えも出さない)
+      const games=[{id:'battle',label:'モンヒロバトル'},...(dexMonsucHas(mon.id)?[{id:'success',label:'モンヒロサクセス'}]:[])];
+      const gameNow=games.some(x=>x.id===game)?game:'battle';
+      return <div data-mh-screen data-dex-skill-stage data-dex-skill-seg={games.length>1?gameNow:undefined} className={SCREEN_SHELL_CLASS}>
+        <style>{DEX_SKILL_STAGE_CSS}{DEX_MONSUC_CSS}</style>
         <ScreenHead title={mon.name} accent="text-amber-100" note="攻撃アクション"
           onBack={backToDetail} backLabel="図鑑の詳細へ戻る" compact wrapTitle/>
+        {games.length>1&&<div className="dxm-seg"><SegSwitch items={games} value={gameNow} aria-label="遊びの切り替え" onChange={(v)=>{if(v===gameNow)return;Audio_.se.tap();onStopPreview();setGame(v);}}/></div>}
+        {gameNow==='success'?<DexMonsucTechs mon={mon} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)}/>:<>
         <div ref={stageRef} data-attack-preview-stage data-dex-detached-flower={detachedFlower?'':undefined}>
           {/* 飛び道具・全身を一緒に収める。共通部品へは従来どおりの距離を渡す。 */}
           <div data-attack-preview-art>
@@ -312,7 +318,7 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
               </div>}
             </div>;
           })}
-        </div>
+        </div></>}
       </div>;}
 
 // モンスターのタイプの小さな印(確認待ちの試作 MONSTER_TYPES。切のときは何も出さない)
@@ -617,6 +623,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
                   </div>
                 </div>)}
                 {tab==='skills'&&(<div data-dex-tab-skills className="space-y-2">
+                  <DexMonsucDoor mon={mon} onOpen={()=>{stopDexAttackPreview();Audio_.se.tap();onOpenAttackPreview();}}/>
                   <div>
                     <div className="text-[10px] font-black text-amber-300/90 mb-1 text-center tracking-widest">通常技</div>
                     {skillPills(getAtkSkillLevels(mon), 'border-white/10 bg-red-950/25')}
