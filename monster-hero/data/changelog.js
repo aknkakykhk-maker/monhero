@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2026-12-25 01:28", type:'update', group:'other', title:'クリスマス特別編の見せ方を改善しました', status:'new', releaseFlag:'fxBundle',
+    items:[
+      'キャラクターを大きく映し、話し終えたあとも画面に残るようにしました。',
+      'せりふに合う表情と姿勢に直し、夕方や夜の場面は、その時間らしい背景になりました。',
+    ],
+  },
   { // 遠征(社長「通ったら公開する」r1223-535)
     date: "2026-12-25 00:11", type:'content', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'新しい遊び「遠征」ができました',
     items:[
