@@ -36,10 +36,10 @@ const beatQuestGcSay = (it, dup) => {
   const more = fx.healUp ? `鈴と笛の回復 +${Math.round(fx.healUp * 100)}%` : own.length ? [b.gain, b.cost].filter(Boolean).map(bqgStatCaption).map((x) => (x.startsWith('攻撃 +') ? x.replace('攻撃 +', '攻撃 さらに +') : x)).join('・') : ''; // 数字の行の攻撃と、割合の攻撃を分ける
   return [nums, [more, fx.hateBias > 0 ? '狙われやすい' : fx.hateBias < 0 ? '狙われにくい' : ''].filter(Boolean).join('・')];
 };
-// 語の途中で折れないよう、「・」の区切りごとに1つにまとめる
-const BeatQuestGcWords = ({ text }) => text.split('・').map((x, i, l) => <React.Fragment key={i}><span className="w">{x}{i < l.length - 1 ? '・' : ''}</span><wbr /></React.Fragment>);
+// 語の途中で折れないよう、「・」の区切りごとに1つにまとめる。間で区切り、行の終わりに「・」を残さない(地図の札と同じ)
+const BeatQuestGcWords = ({ text }) => <span className="ws">{text.split('・').map((x, i) => <span key={i} className="w">{x}</span>)}</span>;
 const BQGC_CSS = `
-.bqc .w{display:inline-block}
+.bqc .w{display:inline-block}.bqc .ws{display:flex;flex-wrap:wrap;gap:0 .8em}.bqc .ct .ws{justify-content:center}
 .bqc .shop{padding:0 10px 0 60px;gap:12px}.bqc .shop>img{max-width:38%}.bqc .shop>div{min-width:0}.bqc .shop h3{overflow-wrap:anywhere}.bqc .shop .n{font-size:13px;font-weight:700}
 .mhqg .bqc-kd{position:absolute;z-index:2;left:8px;top:50%;transform:translateY(-50%);display:grid;gap:4px}.mhqg .bqc-kd button{width:48px;height:46px;display:grid;justify-items:center;align-content:center;padding:0;background:#201a13;border:1px solid #6a5337;color:#ebd6b8;font-size:11px;line-height:13px;font-weight:700}.mhqg .bqc-kd button[aria-pressed=true]{border:2px solid #fde047;background:#3a3020;color:#fff3cb}.mhqg .bqc-kd img{width:26px;height:26px;object-fit:contain}
 .mhqg:has(.bqc-kd) :is(.bqf-stage,.shop){padding-left:60px}
@@ -72,7 +72,7 @@ const BeatQuestGcScreen = ({ story, kind, tab, wide = false, onBack, onTab, onKi
   const mine = st.gear.items.filter((x) => beatQuestGcKind(x) === kind).sort((a, b) => worn.has(b.uid) - worn.has(a.uid) || order.indexOf(beatQuestGcRarity(b)) - order.indexOf(beatQuestGcRarity(a)) || (b.plus || 0) - (a.plus || 0) || (a.uid < b.uid ? -1 : 1)), it = mine.find((x) => x.uid === uid) || mine[0] || null;
   React.useEffect(() => { setItem(beatQuestGcList(kind)[0]); setUid(''); setMade(null); setSlot(null); setFlash({ n: 0, r: '' }); setBad(false); }, [kind]);
   React.useEffect(() => { setMade(null); setSlot(null); setFlash({ n: 0, r: '' }); setBad(false); }, [tab]);
-  React.useEffect(() => { const x = list.current && list.current.querySelector('[aria-pressed=true]'); if (x) list.current.scrollLeft = x.offsetLeft - list.current.clientWidth / 2; }, [item, wide, tab, made]);
+  React.useEffect(() => { beatQuestListToPick(list.current); }, [item, wide, tab, made]);
   const act = async (fn, r) => { if (busy) return null; setBusy(true); setBad(false); const out = await fn().catch(() => null); setBusy(false); setSure(false); setBad(!out); if (out) setFlash((f) => ({ n: f.n + 1, r: out.result || r })); return out; };
   const pickIt = (u) => { setUid(u); setFlash({ n: 0, r: '' }); setBad(false); }, place = kind === 'armor' ? '防具' : 'アクセ';
   const frame = (cls, r, title, back, body) => (<div data-mh-screen data-beat-quest-gear={`gc-${cls || tab}`} className={`mhqg bqq bqc ${cls || 'crf'} bqf-${r}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + BQGC_CSS + (wide ? BQQ_WIDE_CSS + BQGC_WIDE_CSS : '')}</style>
@@ -81,7 +81,7 @@ const BeatQuestGcScreen = ({ story, kind, tab, wide = false, onBack, onTab, onKi
   // できた所: 付いた刻印を大きく見せる
   if (made) { const [nums, more] = beatQuestGcSay(made, 0), r = beatQuestGcRarity(made), insc = made.insc || [];
     return frame('made', r, 'できた', ['作るへ', () => setMade(null)], <><div className="sc shop"><img className="pop" src={beatQuestGcArt(made)} alt="" draggable={false} /></div>
-      <div className="rt"><div className="ct" data-beat-quest-gc-made={made.uid}><h3>{beatQuestItemName(made)}</h3><p>{BEAT_QUEST_RARITY_BY_ID[r].name}・<BeatQuestGcWords text={nums} /></p>{more ? <p><BeatQuestGcWords text={more} /></p> : null}</div>
+      <div className="rt"><div className="ct" data-beat-quest-gc-made={made.uid}><h3>{beatQuestItemName(made)}</h3><p><BeatQuestGcWords text={`${BEAT_QUEST_RARITY_BY_ID[r].name}・${nums}`} /></p>{more ? <p><BeatQuestGcWords text={more} /></p> : null}</div>
         {insc.length ? insc.map((x) => <div key={x.id} className="ins" data-beat-quest-gc-got={x.id}><span>刻印</span><b>{beatQuestGcInscName(x.id)}</b><em>+{beatQuestGcInscPct(x, made)}%</em><small>{BEAT_QUEST_GC_INSC_SAY[x.id]}</small></div>) : <div className="ins no"><span>刻印</span><b>なし</b></div>}
         <div className="bd"><div className="bqq-two"><PlateButton thin data-beat-quest-gc-again onClick={() => setMade(null)}>もう1つ作る</PlateButton><PlateButton data-beat-quest-gc-wear onClick={() => (onWear ? onWear(made, kind) : onBack())}>身につける</PlateButton></div></div></div></>); }
   if (tab === 'craft') {
