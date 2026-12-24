@@ -566,6 +566,22 @@
       "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
     },
     {
+      "file": "39-beat-quest-combo-rig-ham.jsx",
+      "role": "ビートクエストの合体技で共通の、ハムの切り分けと動かす道具 beatQuestHamKit"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-hamx.jsx",
+      "role": "作りかけ: d10 の場面から借りた、ハムの顔と後ろ姿(d10 が main に入ったら、このファイルは消す)"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d07.jsx",
+      "role": "ビートクエストの合体技の場面 d07(スエゾー + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d03.jsx",
+      "role": "ビートクエストの合体技の場面 d03(モッチー + ゴーレム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d06.jsx",
       "role": "ビートクエストの合体技の場面 d06(スエゾー + ゴーレム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
