@@ -5,7 +5,7 @@
 // first … 1体目の体力(手下の何倍か) / up … 1体倒すごとに増える分 / bossEvery … 何体ごとにボスか / bossHp … ボスの体力
 // loot … 1体から落ちる物と経験値の量(クエストバトルの何倍か。渡す側の beatQuestRushSettle が読む)
 // turnSec … 戦いの1手にあたる秒 / keep … 敵の番と守りの分を引いた残り / hitSec … 味方が攻撃する間 / cells … 攻撃までの目盛り
-const BEAT_QUEST_RUSH = Object.freeze({ first: 0.25, up: 0.14, bossEvery: 6, bossHp: 2, turnSec: 8, keep: 0.75, hitSec: 4, cells: 8, loot: 0.5 });
+const BEAT_QUEST_RUSH = Object.freeze({ first: 0.22, up: 0.15, bossEvery: 6, bossHp: 2, turnSec: 8, keep: 0.75, hitSec: 4, cells: 8, loot: 0.5 });
 const BEAT_QUEST_RUSH_RATES = Object.freeze([0, 0.4, 0.6, 0.7, 0.8, 0.9, 1]);
 const beatQuestRushIsBoss = (k) => (k + 1) % BEAT_QUEST_RUSH.bossEvery === 0; // k … それまでに倒した数
 const beatQuestRushHp = (base, k) => Math.max(1, Math.round(base * BEAT_QUEST_RUSH.first * (1 + BEAT_QUEST_RUSH.up * k) * (beatQuestRushIsBoss(k) ? BEAT_QUEST_RUSH.bossHp : 1)));

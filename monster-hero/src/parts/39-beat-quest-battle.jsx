@@ -1044,8 +1044,9 @@ main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-pos="AUTO"],main
 main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="AUTO"],main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="HUD"]{left:auto;right:3%;top:20%}
 @keyframes bqvInL{0%{transform:translateX(-40%);opacity:0}100%{transform:none;opacity:1}}
 @keyframes bqvInR{0%{transform:translateX(40%);opacity:0}100%{transform:none;opacity:1}}
-/* レーンは奥からせり上がる(位置を測るのに響かないよう transform は使わず、下から見せていく) */
-main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s cubic-bezier(.2,.9,.3,1) both}
+/* 終わったら切り抜きの指定を残さない(both だと演奏の間ずっと切り抜いたまま描き、描く側が1コマ約1.6ms重かった・12/24)。
+   レーンは奥からせり上がる(位置を測るのに響かないよう transform は使わず、下から見せていく) */
+main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s cubic-bezier(.2,.9,.3,1) backwards}
 @keyframes bqvLaneRise{0%{clip-path:inset(70% 0 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
 /* 戦いの画面から演奏へ: 演奏の奥に敷いた戦いの画面が、押した瞬間の見た目(くっきり)から薄くなる。演奏から戻ったら、フィニッシュのあとに敵と味方が左右から戻る */
 .bqv-back .bqv-faint{animation:bqvFaint .45s ease-out both}

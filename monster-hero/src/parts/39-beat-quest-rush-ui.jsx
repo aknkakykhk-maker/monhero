@@ -1,7 +1,7 @@
 // ── ビートクエスト: ビートラッシュの演奏中の画面と、始める・終わるのつなぎ(社長 12/24・r1223-390「案B 一騎打ち」) ──
 // 計算は 39-beat-quest-rush.jsx。曲えらびは、レイドと同じく「ふつうの曲えらび」を借りる(60-app.jsx の BEAT_QUEST_RUSH_GO)。
 // 演奏の部品へは dungeon.quest = { turn: true, rush: R } で渡す。turn の道を通るので、自己ベスト・ランキング・ビートランク・ミッションには入らない。
-// 重さ: 演奏中は React を描き直さない。絵・玉・数字は始めに全部置いておき、transform と opacity だけを動かす。保存と通信はしない。
+// 重さ: will-change は付けない(動いていない物まで層になり、描く側が1コマ約0.5ms重くなった)。演奏中は React を描き直さない。絵・玉・数字は始めに全部置いておき、transform と opacity だけを動かす。保存と通信はしない。
 // open … 曲えらびを開く(60-app.jsx が入れる) / settle … 落ちる物を渡す beatQuestRushSettle(周回の担当が 39-beat-quest-farm.jsx の側から入れる。無い間は何も渡さない)
 const BEAT_QUEST_RUSH_GO = { open: null, settle: null };
 const BEAT_QUEST_RUSH_LAST = { v: null }; // 終わった1曲 { run, got, song, difficulty }。結果の画面が読む。端末には残さない
@@ -52,8 +52,8 @@ const beatQuestRushSave = async (last) => {
 
 const BEAT_QUEST_RUSH_CSS = `
 main[data-bq-rush] [data-rhythm-lane-svg]>polygon:first-of-type,main[data-bq-rush] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.88!important}
-.bqr-back{position:absolute;inset:0;overflow:hidden;background:#0a0c1a center/cover no-repeat}.bqr-back::after{content:'';position:absolute;inset:0;background:#080a1c;opacity:.12;transition:opacity .4s;pointer-events:none}.bqr-back[data-boss="1"]::after{opacity:.42}
-.bqr-foe,.bqr-ally{position:absolute;will-change:transform}.bqr-foe{left:-14px;top:calc(88px + var(--mh-sa-top,0px));width:45%;height:21%}.bqr-ally{right:-10px;top:calc(142px + var(--mh-sa-top,0px));width:37%;height:19.5%}
+.bqr-back{position:absolute;inset:0;overflow:hidden;background:#0a0c1a center/cover no-repeat}.bqr-back::after{content:'';position:absolute;inset:0;background:#080a1c;opacity:.42;display:none;pointer-events:none}.bqr-back[data-boss="1"]::after{display:block}
+.bqr-foe,.bqr-ally{position:absolute}.bqr-foe{left:-14px;top:calc(88px + var(--mh-sa-top,0px));width:45%;height:21%}.bqr-ally{right:-10px;top:calc(142px + var(--mh-sa-top,0px));width:37%;height:19.5%}
 .bqr-foe>*,.bqr-ally>*{position:absolute;inset:0;visibility:hidden}.bqr-foe>.on,.bqr-ally>.on{visibility:visible}
 .bqr-foe img,.bqr-ally .art{width:100%;height:100%;object-fit:contain;object-position:center bottom}.bqr-ally .art{transform:scaleX(-1)}
 .bqr-back[data-boss="1"] .bqr-foe{left:-62px;width:77%;height:40%}
@@ -65,9 +65,9 @@ main[data-bq-rush] [data-rhythm-lane-svg]>polygon:first-of-type,main[data-bq-rus
 .bqr-k{position:absolute;right:calc(62px + var(--mh-sa-right,0px));top:calc(8px + var(--mh-sa-top,0px));padding:2px 8px 3px;background:#1f1a12ee;border-bottom:3px solid #d9b25c;white-space:nowrap;font-size:11px}.bqr-k b{font-size:24px;font-weight:900;line-height:1;color:#fff6dc;font-variant-numeric:tabular-nums}
 .bqr-low{position:absolute;right:calc(6px + var(--mh-sa-right,0px));top:calc(39% + var(--mh-sa-top,0px));width:26%}.bqr-cells{display:flex;gap:2px}.bqr-cells i{flex:1;height:8px;background:#120d08;border:1px solid #826441}
 .bqr-wait{display:flex;justify-content:flex-end;gap:4px;margin-top:5px}.bqr-wait span{width:44px;height:44px;overflow:hidden;background:#1f1a12;border:1px solid #826441}.bqr-wait span.now{display:none}.bqr-wait span>*{width:100%!important;height:100%!important;object-fit:cover}
-.bqr-front .o,.bqr-front .n{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}.bqr-front .o{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,var(--c,#ffe45c) 52%,transparent 72%)}
+.bqr-front .o,.bqr-front .n{position:absolute;left:0;top:0;opacity:0}.bqr-front .o{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,var(--c,#ffe45c) 52%,transparent 72%)}
 .bqr-front .n{font-size:44px;font-weight:900;line-height:1;color:#ffe45c;-webkit-text-stroke:5px #7c2d12;paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bqr-ko,.bqr-bs{position:absolute;left:4px;opacity:0;padding:3px 10px;background:#c23b22;border:3px solid #fff0d0;color:#fff;font-size:16px;font-weight:900;white-space:nowrap;will-change:transform,opacity}.bqr-ko{top:calc(24% + var(--mh-sa-top,0px))}.bqr-bs{left:0;top:calc(80px + var(--mh-sa-top,0px));border-width:0 0 3px;font-size:16px}.bqr-front[data-boss="1"] .bqr-bs{opacity:1}
+.bqr-ko,.bqr-bs{position:absolute;left:4px;opacity:0;padding:3px 10px;background:#c23b22;border:3px solid #fff0d0;color:#fff;font-size:16px;font-weight:900;white-space:nowrap}.bqr-ko{top:calc(24% + var(--mh-sa-top,0px))}.bqr-bs{left:0;top:calc(80px + var(--mh-sa-top,0px));border-width:0 0 3px;font-size:16px}.bqr-front[data-boss="1"] .bqr-bs{opacity:1}
 @media(max-width:340px){.bqr-foe{top:calc(74px + var(--mh-sa-top,0px));width:42%}.bqr-ally{top:calc(116px + var(--mh-sa-top,0px));height:22%}.bqr-st i{width:16px;height:16px}.bqr-st{gap:2px}.bqr-low{top:46%;width:22%}.bqr-wait{gap:2px}.bqr-wait span{width:28px;height:28px}main[data-bq-rush] [data-rhythm-combo-box]{top:47%!important}.bqr-front .n{font-size:34px}.bqr-ko{font-size:13px;padding:2px 6px}.bqr-back[data-boss="1"] .bqr-foe{left:-48px}}
 .wide .bqr-ally .wp{left:0;bottom:44%;width:40%;height:40%}.wide .bqr-foe{left:0;top:auto;bottom:22%;width:26%;height:56%}.wide .bqr-ally{right:4px;top:auto;bottom:22%;width:23%;height:50%}.bqr-back.wide[data-boss="1"] .bqr-foe{left:-40px;bottom:12%;width:38%;height:80%}
 .bqr-front.wide .bqr-nm{width:29%}.bqr-front.wide .bqr-low{top:60px;width:21%}.bqr-front.wide .bqr-wait{position:fixed;display:none}.bqr-front.wide .bqr-ko{top:46%;font-size:20px}.bqr-front.wide .bqr-bs{top:82px}

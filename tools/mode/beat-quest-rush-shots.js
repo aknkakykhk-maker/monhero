@@ -2,6 +2,7 @@
 // ビートラッシュを本物の画面で始めて、自動で叩かせて撮る(ビートクエスト・r1223-390)。あわせて、レーンに札が重ならない・自己ベストに入らない・途中でやめたら何も残らないを確かめる。
 //   node tools/mode/beat-quest-rush-shots.js [--out <フォルダ>] [--size 390x844] [--no 10] [--song lamia] [--diff HARD] [--at 9,20,40] [--port 8991] [--end]
 //   --result … 演奏せずに、終えた形を作って結果の画面だけを撮る(普通・弱い話で減った時・受け取りに失敗した時)。1体目は染めた子
+//   --perf rush|plain … 同じ曲をラッシュ / ふつうの演奏で叩かせ、10〜45秒のメインスレッドの仕事と重いコマを出す(重さの比べ。ほかの重い処理と同時に回さない)
 //   --end … 曲の終わり近くまで飛ばさずに待って、結果の画面まで見る(曲の長さだけかかる)。付けない時は途中でやめる所まで
 //   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事
 'use strict';
@@ -9,7 +10,7 @@ const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
 const { installPlayer } = require(path.join(ROOT, 'tools/playbot/scenarios/rhythm.js')), { touchInputSource } = require(path.join(ROOT, 'tools/playbot/lib/touch-input.js'));
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const OUT = arg('--out', ''), [W, H] = arg('--size', '390x844').split('x').map(Number), NO = Number(arg('--no', 10)), SONG = arg('--song', ''), DIFF = arg('--diff', 'HARD'), AT = arg('--at', '9,20,40').split(',').map(Number), PORT = Number(arg('--port', 8991)), END = args.includes('--end'), RESULT = args.includes('--result');
+const OUT = arg('--out', ''), [W, H] = arg('--size', '390x844').split('x').map(Number), NO = Number(arg('--no', 10)), SONG = arg('--song', ''), DIFF = arg('--diff', 'HARD'), AT = arg('--at', '9,20,40').split(',').map(Number), PORT = Number(arg('--port', 8991)), END = args.includes('--end'), RESULT = args.includes('--result'), PERF = arg('--perf', '');
 let failed = 0; const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.json': 'application/json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const MEASURE = () => {
@@ -22,13 +23,18 @@ const MEASURE = () => {
 (async () => {
   const { chromium } = require('playwright');
   const server = await new Promise((ok) => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT, () => ok(s)); });
-  const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const TAG = `--mh-rush-perf=${process.pid}`, browser = await chromium.launch({ args: [TAG], ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
+  // 描く側(GPU プロセス)が使った CPU の秒。起動の印から親をたどって、この実行のブラウザだけを見る
+  const drawSec = () => { let t = 0; const st = {}; for (const p of fs.readdirSync('/proc').filter((x) => /^\d+$/.test(x))) { try { const a = fs.readFileSync(`/proc/${p}/stat`, 'utf8'), z = a.slice(a.lastIndexOf(')') + 2).split(' '); st[p] = { up: z[1], cpu: (Number(z[11]) + Number(z[12])) / 100, cmd: fs.readFileSync(`/proc/${p}/cmdline`, 'utf8') }; } catch (_) { /* もう終わった */ } }
+    const mine = (p) => { for (let q = p, n = 0; st[q] && n < 6; q = st[q].up, n++) if (st[q].cmd.includes(TAG)) return true; return false; }; for (const p of Object.keys(st)) if (st[p].cmd.includes('--type=gpu-process') && mine(p)) t += st[p].cpu; return t; };
   if (OUT) fs.mkdirSync(OUT, { recursive: true });
   try {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await ctx.newPage(), errors = []; page.on('console', (m) => { if (m.text().startsWith('REJ')) console.log(m.text()); }); page.on('pageerror', (e) => errors.push(`${e && e.name} ${e && e.message} ${String(e && e.stack).slice(0, 200)}`));
     const cdp = await ctx.newCDPSession(page); await cdp.send('Runtime.enable'); cdp.on('Runtime.exceptionThrown', (e) => { const d = e.exceptionDetails; console.log('例外', Math.round(performance.now()), d.text, JSON.stringify(d.exception).slice(0, 300), (d.stackTrace ? d.stackTrace.callFrames : []).slice(0, 4).map((c) => `${c.functionName}@${c.url.split('/').pop()}:${c.lineNumber}:${c.columnNumber}`).join(' ')); });
     const shot = (n) => (OUT ? page.screenshot({ path: path.join(OUT, `rush-${n}-${W}x${H}.png`) }) : null);
     await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    // 重さは毎晩の比べ(rhythm-perf-gate.js)と同じ条件: WebGL・絵を描く命令は空(この環境は絵を CPU で描くため)。--draw を付けると本当に描く
+    if (PERF) { const g = fs.readFileSync(path.join(__dirname, 'rhythm-perf-gate.js'), 'utf8'), m = /const NORASTER = `([\s\S]*?)`;/.exec(g); if (!m) throw new Error('絵を空にする部分が見つからない'); if (!args.includes('--draw')) await page.addInitScript(m[1]); await page.addInitScript(() => localStorage.setItem('mh_rhythm_canvas_v1', JSON.stringify('webgl'))); }
     await page.addInitScript((cleared) => {
       window.__mhTestHooks = window.__mhTestHooks || {}; window.addEventListener('unhandledrejection', (e) => console.log('REJ', performance.now() | 0, e.reason && e.reason.constructor && e.reason.constructor.name, String(e.reason && (e.reason.stack || e.reason.message || JSON.stringify(e.reason))).slice(0, 500))); if (sessionStorage.getItem('mh_check_seeded')) return;
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -63,15 +69,21 @@ const MEASURE = () => {
       }
       check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / ').slice(0, 300)); await browser.close(); server.close(); process.exit(failed ? 1 : 0);
     }
-    check('クリアした話で始められる', await page.evaluate((n) => beatQuestRushBegin(n), NO));
-    console.log('曲えらびへ', Math.round(performance.now())); await until('[data-raid-challenge-banner]'); await page.waitForTimeout(1200); await shot('select');
+    if (PERF !== 'plain') { check('クリアした話で始められる', await page.evaluate((n) => beatQuestRushBegin(n), NO)); await until('[data-raid-challenge-banner]'); }
+    else { for (let i = 0; i < 10 && !(await page.locator('[data-rhythm-mode-hub]').count()); i++) { await press('^(← ?)?(クエストへ|入口へ|ビートクエストへ|戻る|モード)'); await page.waitForTimeout(400); } await tap('[data-rhythm-mode-solo]'); await until('[data-rhythm-song-act]'); }
+    await page.waitForTimeout(1200); await shot('select');
     const before = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^mh_/.test(k)).sort()));
     const t0 = Date.now();
-    const begun = await page.evaluate(([id, d]) => { const f = window.__mhRushStart; if (typeof f !== 'function') return 'none'; return f(id, d); }, [SONG, DIFF]);
-    if (begun === 'none') { for (let i = 0; i < 4 && !(await page.locator('[data-rhythm-play-area]').count()); i++) { await press('^(決定|▶ ?決定|決定 ?▶︎?|プレイ|演奏する|START|スタート)'); await page.waitForTimeout(900); } }
-    await until('[data-bqr-front]', 20000); console.log(`決定から演奏の画面まで ${Date.now() - t0}ms`);
+    for (let i = 0; i < 4 && !(await page.locator('[data-rhythm-play-area]').count()); i++) { await press('^(決定|▶ ?決定|決定 ?▶︎?|プレイ|演奏する|START|スタート)'); await page.waitForTimeout(900); }
+    await until(PERF === 'plain' ? '[data-rhythm-play-area]' : '[data-bqr-front]', 20000); console.log(`決定から演奏の画面まで ${Date.now() - t0}ms`);
     await page.waitForFunction(() => window.__mhTestHooks?.rhythmNotes?.()?.length && window.__mhTestHooks.rhythmSongMs?.() != null, null, { timeout: 30000 });
     const bot = await page.evaluate(`(${installPlayer.toString()})(${JSON.stringify({ sigma: 14, missRate: 0.02, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, touchSrc: touchInputSource })})`); check('自動で叩ける', bot.ok, bot.why || '');
+    if (PERF) {
+      const cdp2 = await ctx.newCDPSession(page); await cdp2.send('Performance.enable'); const met = async () => Object.fromEntries((await cdp2.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])), at = (t) => page.waitForFunction((v) => (window.__mhTestHooks.rhythmSongMs?.() ?? -1) >= v, t, { timeout: 90000, polling: 200 });
+      await at(10000); await page.evaluate(() => { window.__f = []; let l = performance.now(); const lp = (t) => { window.__f.push(t - l); l = t; if (window.__f) requestAnimationFrame(lp); }; requestAnimationFrame(lp); }); const a = await met(), g0 = drawSec(); await at(45000); const b = await met(), g1 = drawSec(), f = await page.evaluate(() => window.__f), n = f.length;
+      console.log(`重さ ${PERF}: 1コマ ${(1000 * (b.TaskDuration - a.TaskDuration) / n).toFixed(2)}ms(プログラム ${(1000 * (b.ScriptDuration - a.ScriptDuration) / n).toFixed(2)}・見た目の計算 ${(1000 * (b.RecalcStyleDuration + b.LayoutDuration - a.RecalcStyleDuration - a.LayoutDuration) / n).toFixed(2)})・描く側 ${(1000 * (g1 - g0) / n).toFixed(2)}ms・33ms超 ${f.filter((x) => x > 33.4).length}/${n}コマ・要素 ${b.Nodes}・JSメモリ ${(b.JSHeapUsedSize / 1e6).toFixed(0)}MB`);
+      await browser.close(); server.close(); process.exit(failed ? 1 : 0);
+    }
     const hits = new Set();
     for (const at of AT) { await page.waitForFunction((v) => (window.__mhTestHooks.rhythmSongMs?.() ?? -1) >= v * 1000, at, { timeout: 90000, polling: 100 }); (await page.evaluate(MEASURE)).forEach((x) => hits.add(x)); await shot(`t${at}`); }
     // 倒した瞬間とボスを1枚ずつ
