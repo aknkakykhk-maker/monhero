@@ -5,7 +5,7 @@ const path = require('path'), [farm, mode, no, ti] = process.argv.slice(2);
 const n = process.argv.indexOf('--n'), keep = n > 0 ? process.argv.slice(n) : []; process.argv = [process.argv[0], farm, path.resolve(mode), ...keep];
 const F = require(path.resolve(farm)), { T, many, hourQuest } = F;
 const team = [[10, 5], [15, 10, 'U', 3], [18, 10, 'R', 5, 2]][ti], label = ['Lv10・+5', '育てた隊', '育てきった隊'][ti];
-const PLANS = [['元 .8/.18', .8, .18, 1], ['1つ前 .5/.06', .5, .06, .57], ['案 .34/.10', .34, .1, .5], ['案 .30/.12', .3, .12, .5]], LEN = [90, 120, 150, 180, 240];
+const PLANS = [['元 .8/.18', .8, .18, 1], ['1つ前 .5/.06', .5, .06, .57], ['案 .34/.10', .34, .1, .5], ['決め .28/.13', .28, .13, .5]], LEN = [90, 120, 150, 180, 240];
 const base = {}, out = [];
 for (const r of [.6, .8, .95]) base[r] = { hp: many(+no, team, r, false, false).hp, hit: many(+no, team, r, false, false, 1e6).perHit };
 for (const [name, f, u, d] of PLANS) for (const r of [.6, .8, .95]) {

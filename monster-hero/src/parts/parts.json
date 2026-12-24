@@ -434,6 +434,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-rush.jsx",
+      "role": "ビートクエストのビートラッシュ(1曲でまとめて戦う・r1223-343・344)の計算だけ: 敵の硬さの表 BEAT_QUEST_RUSH・曲の前に1手のダメージを出す beatQuestRushPower・演奏中の足し引き beatQuestRushTap・曲の終わりに渡す形 beatQuestRushEnd。落ちる物は 39-beat-quest-farm.jsx。画面へはまだつないでいない",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
     },
