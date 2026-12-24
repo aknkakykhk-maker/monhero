@@ -2148,7 +2148,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             <div className="txt">
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
-              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span>{lvNote(epNo)}</i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
             {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
@@ -2260,6 +2260,7 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-card .txt{display:flex;flex-direction:column;min-width:0}
 .mhbq-map-card .txt small{font-size:11px;font-weight:700;color:#fde047;line-height:1.4}
 .mhbq-map-card .txt b{font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbq-map-card .txt .boss{display:flex;flex-wrap:wrap;gap:0 8px;font-style:normal}
 .mhbq-map-card .txt span{font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .mhbq-map-card .lv{font-style:normal;white-space:nowrap}.mhbq-map-card .lv.low{color:#f87171}
 .mhbq-map-card .foes{display:flex;align-items:center;gap:8px}
@@ -3659,10 +3660,20 @@ const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
   engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
 });
-const beatQuestChapterResultCoach = (battle, noGear) => {
+// 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ
+const BEAT_QUEST_CH1_GROW_COACH = Object.freeze({
+  3: ['強化', 'forge', 'かけらで|武器を強くできます。'],
+  5: ['作る', 'forge', '集めた素材で|好きな武器を|作れます。'],
+  7: ['重ねる', 'forge', '同じ武器を重ねて|もっと|強くできます。'],
+  9: ['刻印', 'engraving', '刻印を|ほかの装備から|移せます。'],
+  10: ['伝説を作る', 'forge', '伝説の武器を|作れます。']
+});
+const beatQuestGrowNow = (st) => (beatQuestArmsOn(st) ? { insc: beatQuestAiOn() || beatQuestGcOn() } : null);
+const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   const run = battle?.run;
   if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || (run.drop?.length && !run.dropTaken)) return null;
   if (run.story === 1 && !run.got?.length) return null;
+  if (grow && run.story !== 1) return run.story === 9 && !grow.insc ? null : BEAT_QUEST_CH1_GROW_COACH[run.story] || null;
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
 const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
@@ -3752,9 +3763,9 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       takeInFlight.current = false; setDropBusy(false);
     }
   };
-  const [closedCoach, setClosedCoach] = React.useState('');
+  const [closedCoach, setClosedCoach] = React.useState(''), coachPlace = beatQuestArmsOn(st) ? '育てる' : '鍛冶場';
   const coachKey = String(run.story) + ':' + String(run.seed);
-  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
+  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear(), beatQuestGrowNow(st)) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
@@ -3814,7 +3825,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         <div className="col r">
         <div className="show" data-beat-quest-result-show>
           <BeatQuestCountCell label={kind === 'boss' ? 'ボスへのダメージ' : 'ダメージ'} to={Math.max(0, Math.round(last.dealt || run.bossDealt || 0))} delay={200} />
-          <BeatQuestCountCell label={run.story || run.train ? `経験値（敵 Lv.${beatQuestAdventureRewardLv(run)}）` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
+          <BeatQuestCountCell label={run.story || run.train ? `経験値 敵Lv.${beatQuestAdventureRewardLv(run)}` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
           <BeatQuestCountCell label="倒した敵" to={count.down} delay={600} unit={`/${count.total}`} />
         </div>
         {won && run.story === 120 && b.foe.phase === 2 ? <p className="stamp">きき「みんな、いっしょに！」</p> : null}
@@ -3857,7 +3868,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
-      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : '鍛冶場 解放'}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coachPlace}
     picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} adventureLootGuide={adventureLootGuide} onClose={closeDrop} onTake={takeDrop} /> : null}
@@ -3890,7 +3901,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .show{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;padding:7px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;background:#e1cda1}
 .mhbq-result .show div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0 3px;text-align:center}
 .mhbq-result .show div+div{border-left:1px solid #aa8c61}
-.mhbq-result .show small{color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.mhbq-result .show small{white-space:nowrap;letter-spacing:-.02em;color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .mhbq-result .show b{display:block;color:var(--bqr-ink);font:900 clamp(18px,6.3vw,28px)/1.15 var(--bqr-serif);font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
 .mhbq-result .stamp{order:3;align-self:center;width:fit-content;margin:0 auto;padding:1px 8px;color:#fff1c5;border-bottom:1px solid #c6a76d;font-size:12px;line-height:1.2;font-weight:900;animation:mhbqrStamp .4s ease-out 1.1s both}
 /* 初めての経験値の案内は、成績やボタンに重ねず経験値の札の上に置く。 */
@@ -4298,12 +4309,14 @@ const BeatQuestCoach = () => {
   const bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
   const seat = r.mapSeat;
-  const bubble = seat ? { left: seat.left, width: seat.width, top: seat.top, ...(seat.compact ? { padding: '3px 6px', gap: 0 } : {}) } : { left, width: bw, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) };
+  // 低い横の結果の戦利品: 上にも下にも空きが無いので、囲みの左(絵の上)へ置く。札と「受け取らない」にかぶせない
+  const side = step.id === 'drops' && !seat && r.left > 200 && vh - r.bottom < 140 ? { left: 12, width: Math.min(bw, r.left - 28), bottom: Math.max(8, vh - r.bottom) } : null;
+  const bubble = side || (seat ? { left: seat.left, width: seat.width, top: seat.top, ...(seat.compact ? { padding: '3px 6px', gap: 0 } : {}) } : { left, width: bw, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) });
   const node = (
     <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
       {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
       <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />
-      <div className={`mhbq-coach-bubble${!seat && below ? ' below' : ''}`} style={bubble}>
+      <div className={`mhbq-coach-bubble${!seat && !side && below ? ' below' : ''}`} style={bubble}>
         <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{line}</b>
       </div>
     </div>
