@@ -115,7 +115,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         {bad ? <p className="mhqg-compare-guide" role="alert">保存できませんでした。もう一度お試しください</p> : null}
       </div>
       <div className="mhqg-compare-actions">
-        {diff ? <><ChipButton data-beat-quest-arm-reselect onClick={() => setCand(undefined)}>選び直す</ChipButton><PlateButton data-beat-quest-arm-go disabled={busy || no} onClick={() => void go()}>{no ? 'この子は装備できない' : next ? '持たせる' : '武器を外す'}</PlateButton></>
+        {diff ? <><ChipButton data-beat-quest-arm-reselect onClick={() => setCand(undefined)}>選び直す</ChipButton><PlateButton data-beat-quest-arm-go disabled={busy || no} onClick={() => void go()}>{no ? '装備できない' : next ? '持たせる' : '武器を外す'}</PlateButton></>
           : cur ? <ChipButton data-beat-quest-arm-off onClick={() => setCand(null)}>外す</ChipButton> : null}
       </div>
     </section>
