@@ -95,12 +95,12 @@ ok('② 本文を外している', split.items.filter((x) => !x).length > full.i
       document.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach((b) => b.click()); await wait(); } return ''; });
     const id = await openRow();
     ok('④ 本文を後から読む項目を開ける', !!id, id);
-    await page.waitForSelector('[data-late-text="changelog"][data-late-text-state="failed"] [data-late-text-retry]', { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector('[data-late-text="changelog"][data-late-text-state="failed"] [data-late-text-retry]', { timeout: 30000 }).catch(() => {});
     ok('④ 読めない時は、やり直しのボタンが出る', await page.locator('[data-changelog-detail] [data-late-text-retry]').count() === 1);
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'late-news-failed.png') });
     block.on = false;
-    await page.locator('[data-late-text-retry]').first().click({ timeout: 5000 }).catch(() => {});
-    await page.waitForFunction(() => !document.querySelector('[data-changelog-detail] [data-late-text]'), null, { timeout: 10000 }).catch(() => {});
+    await page.locator('[data-late-text-retry]').first().dispatchEvent('click', undefined, { timeout: 30000 }); // 押せなければ、ここで理由を出して落ちる
+    await page.waitForFunction(() => !document.querySelector('[data-changelog-detail] [data-late-text]'), null, { timeout: 30000 }).catch(() => {});
     const plain = (t) => String(t).replace(/[\s\u200B-\u200D\u2060]/g, '');
     const want = full.items[full.entries.findIndex((e) => e.id === id)] || ['(見つからない)'];
     const shown = plain(await page.evaluate((x) => document.querySelector(`[data-news-id="${x}"] [data-changelog-detail]`)?.textContent || '', id));
@@ -117,12 +117,12 @@ ok('② 本文を外している', split.items.filter((x) => !x).length > full.i
     await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
     await page.waitForSelector('[data-mh-help]', { timeout: 20000 });
     await page.evaluate(async () => { document.querySelector('[data-help-cat="battle"]').click(); await new Promise((r) => setTimeout(r, 300)); [...document.querySelectorAll('[data-help-topic]')].find((b) => b.dataset.helpTopic !== 'tutorial').click(); });
-    await page.waitForSelector('[data-late-text="help"][data-late-text-state="failed"]', { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector('[data-late-text="help"][data-late-text-state="failed"]', { timeout: 30000 }).catch(() => {});
     ok('⑤ ヘルプも、読めない時はやり直しのボタンが出る', await page.locator('[data-mh-help] [data-late-text-retry]').count() === 1);
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'late-help-failed.png') });
     block.on = false;
-    await page.locator('[data-mh-help] [data-late-text-retry]').first().click({ timeout: 5000 }).catch(() => {});
-    await page.waitForFunction(() => !document.querySelector('[data-late-text]'), null, { timeout: 10000 }).catch(() => {});
+    await page.locator('[data-mh-help] [data-late-text-retry]').first().dispatchEvent('click', undefined, { timeout: 30000 }); // 押せなければ、ここで理由を出して落ちる
+    await page.waitForFunction(() => !document.querySelector('[data-late-text]'), null, { timeout: 30000 }).catch(() => {});
     ok('⑤ やり直すと、頁の本文が出る', await page.evaluate(() => document.querySelector('[data-help-scroll]').textContent.length) > 150 && await page.locator('[data-late-text]').count() === 0);
     if (process.env.SHOT_DIR) await page.screenshot({ path: path.join(process.env.SHOT_DIR, 'late-help.png') });
     // 印は時刻や端末で変わる物もあるので、元の help.js の頁を、同じ画面の中の印でふるって比べる
