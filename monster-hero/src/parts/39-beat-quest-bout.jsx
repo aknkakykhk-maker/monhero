@@ -44,8 +44,8 @@ const beatQuestBoutOf = (b, last) => {
   const front = every ? (up.includes(1) ? 1 : up[0] || 0) : ally ? last.i : Math.max(0, last.aim | 0), me = b.members[front]; if (!me || !ALL_PLAYER_MONSTERS[me.sp]) return null;
   const mv = beatQuestBoutMoveOf(o.sp, o.tech, !ally); if (!mv) return null;
   // 新しい武器の技は、効果の見え方(39-beat-quest-aura.jsx)を重ねる。とどめは「撃破!」を見せる場面なので重ねない
-  const aura = ally && /^wa:/.test(String(last.id || '')) && !beatQuestSceneKo(b, last) ? beatQuestAuraPick(last.fx) : null, side = aura && aura.team ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [];
-  return { ...o, ally, me, aura, sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestMonImg(b.foe.look || b.foe.sp), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
+  const aura = ally && /^wa:/.test(String(last.id || '')) && !beatQuestSceneKo(b, last) ? beatQuestAuraPick((last.fx || []).filter((k) => k !== 'longBuff' || b.members.some((m) => m.hp > 0 && Object.keys(m.ab || {}).length))) : null, /* 延ばす強化が1つも無い時は「延びた」と出さない */ rise = aura && aura.ids.includes('revive') ? Number(b.rv) : -1, rest = aura && aura.team ? up.filter((i) => i !== front).slice(0, 2) : [], side = rest.map((i) => b.members[i]);
+  return { ...o, ally, me, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestMonImg(b.foe.look || b.foe.sp), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
 };
 // 絵のまわりの空きと、並べた時の大きさ。小さな数だけを覚える(絵は持たない)
 const BEAT_QUEST_BOUT_GEO = new Map();
@@ -93,7 +93,7 @@ const BEAT_QUEST_BOUT = (() => {
       (async () => {
         const g = beatQuestBoutGeos(x); await Promise.all([g.job, msxFxLoadMoves(x.sp)]); if (l.dead) return; if (!g.A.ok || !g.B.ok || (!msxFxMoveOf(x.sp, x.name) && !msxFxRowOf(x.name))) { l.bad = true; return; }
         const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), side = x.ally ? 'A' : 'B', P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), x.foe.kind === 'boss');
-        const o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m) => ({ species: m.sp, colors: m.colors }), layer = x.aura ? beatQuestAuraOf(x.aura.ids) : null, move = [[{ name: x.name, kind: 'power' }]];
+        const o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m) => ({ species: m.sp, colors: m.colors }), layer = x.aura ? beatQuestAuraOf(x.aura.ids, beatQuestFxLen() === 'short', x.risen) : null, move = [[{ name: x.name, kind: 'power' }]];
         const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, place: P, num: false, venue: '', layer, frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map(pal)), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, plain: x.plain || (x.ally && !MSX_FX_FAMILY[x.foe.sp]) }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
           field: async () => { const im = await msxFxLoadImg(beatQuestBoutBg(b)); if (!im) return null; const w = Math.round(W * 1.16), h = Math.round(H * 1.08), z = Math.max(w / im.naturalWidth, h / im.naturalHeight), q = Math.min(1.5, 1100 / Math.max(w, h)); return msxFxCanvas(Math.round(w * q), Math.round(h * q), (c) => { c.imageSmoothingQuality = 'high'; c.scale(q, q); c.drawImage(im, (w - im.naturalWidth * z) / 2, (h - im.naturalHeight * z) / 2, im.naturalWidth * z, im.naturalHeight * z); }); } });
         const ok = await eng.load(); if (l.dead) return; Object.assign(l, { ready: ok, bad: !ok, x, row, side, P, layer });
@@ -103,7 +103,7 @@ const BEAT_QUEST_BOUT = (() => {
     // 1手を動かす。使えない時は null
     start({ root, rate, ko, crit }) {
       const l = L, host = root.querySelector('.bqx-host'); if (!l || !l.ready || !host || !l.eng.ok()) return null;
-      const { x, row, side, eng, layer } = l, tier = x.ally ? beatQuestFxTier(rate, x.big, ko) : rate > 0.9 ? 1 : 2, K = Math.min(layer ? BEAT_QUEST_AURA_WIND : 1000, row.k ? -msxFxKeys(row.k)[0].t : 760), hit = BEAT_QUEST_BOUT_LEAD + K, after = layer ? layer.end - 60 : Math.max(1050, Math.min(1700, row.beam ? (row.beam.h || 0) + 650 : (row.len || 1050) + Math.min(200, row.after || 0))), end = hit + (ko ? Math.max(2000, after) : after + 60), t0 = performance.now();
+      const { x, row, side, eng, layer } = l, tier = x.ally ? beatQuestFxTier(rate, x.big, ko) : rate > 0.9 ? 1 : 2, brief = beatQuestFxLen() === 'short', K = Math.min(brief ? BEAT_QUEST_AURA_SHORT.wind : layer ? BEAT_QUEST_AURA_WIND : 1000, row.k ? -msxFxKeys(row.k)[0].t : 760), hit = BEAT_QUEST_BOUT_LEAD + K, after = layer ? layer.end - 60 : brief ? 520 : Math.max(1050, Math.min(1700, row.beam ? (row.beam.h || 0) + 650 : (row.len || 1050) + Math.min(200, row.after || 0))), end = hit + (ko ? Math.max(brief ? 1500 : 2000, after) : after + 60), t0 = performance.now();
       const e = { ev: 'tech', side, name: x.name, kind: 'power', hit: true, dmg: 0, guarded: false, crit: x.ally && !!crit };
       eng.row({ log: [e], frames: [{ d: 1, hp: { A: [1], B: [1] }, g: { A: 40, B: 40 } }], pos: 0, e, fx: { cut: BEAT_QUEST_BOUT_LEAD - 20, rank: [1, 2, 3, 4][tier], big: false, fin: !!ko, stop: [40, 60, 90, 110][tier] }, hitMs: hit, total: end, tier: [1, 2, 3, 3][tier], ended: false, win: null, at: t0 });
       host.appendChild(l.canvas); root.classList.add('bqx', 'bqbout'); eng.draw(t0); const q = eng.times(); if (!q) { root.classList.remove('bqbout'); free(); return null; }

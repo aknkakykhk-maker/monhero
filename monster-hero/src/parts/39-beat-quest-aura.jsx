@@ -6,9 +6,10 @@
 // ============================================================
 const BEAT_QUEST_AURA_H = (n) => { const v = Math.sin(n * 91.7 + 4.3) * 43758.5453; return v - Math.floor(v); };
 // 効果に使う絵。舞台の絵の表へ、初めて使う時に1回だけ足す(名前は aq で始める)
+const BEAT_QUEST_AURA_ART = []; // 続きのファイルが足す絵 [() => MSX_FX_TEX へ足す]
 let beatQuestAuraTexOn = false;
 const beatQuestAuraTex = () => {
-  if (beatQuestAuraTexOn) return; beatQuestAuraTexOn = true;
+  if (beatQuestAuraTexOn) return; beatQuestAuraTexOn = true; BEAT_QUEST_AURA_ART.forEach((f) => f());
   const T = MSX_FX_TEX, TAU = Math.PI * 2, H = BEAT_QUEST_AURA_H, lin = (x, a, b, c, d, st) => { const g = x.createLinearGradient(a, b, c, d); st.forEach(([p, k]) => g.addColorStop(p, k)); return g; }, rad = (x, a, b, r0, r, st) => { const g = x.createRadialGradient(a, b, r0, a, b, r); st.forEach(([p, k]) => g.addColorStop(p, k)); return g; };
   const poly = (x, P) => { x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); };
   // 下から噴き上がる刃の光(白い芯・とがった先・ゆれる裾)
@@ -34,12 +35,12 @@ const beatQuestAuraTex = () => {
   }];
   // 守りの板: 割れて2つになる(左・右)。青い鋼に、金の縁
   const shield = (side) => [170, 220, (x) => {
-    const J = [[85, 4], [96, 40], [74, 74], [100, 108], [78, 142], [92, 176], [85, 216]]; x.beginPath(); x.moveTo(side < 0 ? 0 : 170, 0); J.forEach((p) => x.lineTo(p[0], p[1])); x.lineTo(side < 0 ? 0 : 170, 220); x.closePath(); x.clip();
+    const J = [[85, 4], [96, 40], [74, 74], [100, 108], [78, 142], [92, 176], [85, 216]]; x.beginPath(); x.moveTo(side < 0 ? 0 : 170, 0); J.forEach((p) => x.lineTo(p[0], p[1])); x.lineTo(side < 0 ? 0 : 170, 220); x.closePath(); if (side) x.clip();
     const B = new Path2D('M85 10L158 36V104C158 156 122 190 85 210C48 190 12 156 12 104V36Z'); x.lineJoin = 'round'; x.strokeStyle = '#140a2c'; x.lineWidth = 16; x.stroke(B); x.strokeStyle = lin(x, 0, 0, 170, 220, [[0, '#f4f0ff'], [0.45, '#a99ad8'], [1, '#4a3a86']]); x.lineWidth = 10; x.stroke(B); x.fillStyle = lin(x, 0, 0, 170, 220, [[0, '#b9c4ff'], [0.35, '#5f6fd6'], [0.75, '#3a2a8c'], [1, '#1c1048']]); x.fill(B);
     x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.stroke(new Path2D('M85 30L140 50V104C140 144 114 170 85 188C56 170 30 144 30 104V50Z')); x.fillStyle = 'rgba(255,255,255,.28)'; poly(x, [[24, 44], [70, 28], [40, 150], [22, 110]]); x.fill();
-    x.strokeStyle = '#f0c8ff'; x.lineWidth = 5; x.beginPath(); J.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.stroke();
+    if (!side) return; x.strokeStyle = '#f0c8ff'; x.lineWidth = 5; x.beginPath(); J.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.stroke();
   }];
-  T.aqShL = shield(-1); T.aqShR = shield(1);
+  T.aqShL = shield(-1); T.aqShR = shield(1); T.aqShW = shield(0); // W = 割れていない盾
   // かけら(厚みのある、にぶく光る板)3種
   for (let k = 0; k < 3; k++) T[`aqChip${k}`] = [72, 72, (x) => { const n = 4 + (k % 2), P = Array.from({ length: n }, (_, i) => { const a = (i + 0.55 * H(i + k * 7)) / n * TAU, r = 16 + 18 * H(i * 3 + k * 11); return [36 + Math.cos(a) * r, 36 + Math.sin(a) * r]; }); poly(x, P); x.fillStyle = lin(x, 8, 4, 62, 66, [[0, '#ffffff'], [0.3, '#cfd2ff'], [0.55, '#8a86e0'], [1, '#3a2c86']]); x.fill(); x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.lineWidth = 2.4; x.stroke(); x.fillStyle = 'rgba(255,255,255,.65)'; poly(x, [P[0], P[1], [36, 36]]); x.fill(); }];
   // 力の玉(敵がためている次の技): 黒い芯・赤いふち・うねる炎
@@ -52,12 +53,16 @@ const beatQuestAuraTex = () => {
   T.aqShaft = [160, 320, (x) => { for (const [w0, w1, a] of [[26, 78, 0.28], [18, 56, 0.35], [9, 30, 0.6]]) { x.fillStyle = lin(x, 0, 0, 0, 320, [[0, 'rgba(255,255,255,0)'], [0.25, `rgba(255,255,255,${a})`], [0.9, `rgba(255,255,255,${a * 0.9})`], [1, 'rgba(255,255,255,0)']]); poly(x, [[80 - w0, 0], [80 + w0, 0], [80 + w1, 320], [80 - w1, 320]]); x.fill(); } }];
 };
 // 短い字(「攻撃アップ」など)。字ごとに1枚作り、控えておく
-const BEAT_QUEST_AURA_WORDS = Object.freeze({ atkUp: ['攻撃アップ', '#fff3b8', '#ff8a1e', '#5a0c06'], defDown: ['防御ダウン', '#f3e4ff', '#a066ff', '#22083f'], heal: ['回復', '#f6ffe0', '#4fd873', '#064022'], stagger: ['ひるみ', '#fffbe0', '#ffc21a', '#4a1400'] });
+const BEAT_QUEST_AURA_WORDS = { atkUp: ['攻撃アップ', '#fff3b8', '#ff8a1e', '#5a0c06'], defDown: ['防御ダウン', '#f3e4ff', '#a066ff', '#22083f'], heal: ['回復', '#f6ffe0', '#4fd873', '#064022'], stagger: ['ひるみ', '#fffbe0', '#ffc21a', '#4a1400'] };
 const beatQuestAuraWord = (id) => {
   const k = `aqW${id}`, w = BEAT_QUEST_AURA_WORDS[id]; if (!w || MSX_FX_TEX[k]) return w ? k : '';
   MSX_FX_TEX[k] = [w[0].length * 62 + 40, 96, (x) => { x.font = '900 60px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const X = (w[0].length * 62 + 40) / 2; x.transform(1, 0, -0.12, 1, 6, 0); x.strokeStyle = w[3]; x.lineWidth = 17; x.strokeText(w[0], X, 50); x.strokeStyle = '#fff'; x.lineWidth = 6; x.strokeText(w[0], X, 50); const g = x.createLinearGradient(0, 18, 0, 80); g.addColorStop(0, '#fff'); g.addColorStop(0.35, w[1]); g.addColorStop(1, w[2]); x.fillStyle = g; x.fillText(w[0], X, 50); }];
   return k;
 };
+// ---- 技の演出の長さ(社長 r1223-366 の3段)----
+//   'full' ふつう / 'short' 短く(決まる瞬間だけ)/ 'none' なし(数字と短い字だけ)。切り替えのボタンと保存は別の所(BEAT_QUEST_FX_LEN.pick を入れる)。ここは読むだけで、保存キーを持たない
+const BEAT_QUEST_FX_LEN = { pick: () => 'full' };
+const beatQuestFxLen = () => { let v = 'full'; try { v = BEAT_QUEST_FX_LEN.pick(); } catch (e) { v = 'full'; } return v === 'short' || v === 'none' ? v : 'full'; };
 // ---- 小さな道具 ----
 const beatQuestAuraKit = (() => {
   const H = BEAT_QUEST_AURA_H, TAU = Math.PI * 2;
@@ -93,15 +98,15 @@ const BEAT_QUEST_AURA_KINDS = {
       const K = beatQuestAuraKit, H = K.H, C = this.col, a = q - this.each(V, i), k = q - 300, h = o.h, out = 1 - msxPr(q, 860, 290); if (a <= 0 || out <= 0) return;
       // 刃の光(奥の列)
       const up = msxCl(a / 130) * 0.35 + 0.65 * msxO3(k / 80) - 0.42 * msxPr(k, 180, 500);
-      K.add(c, () => { for (let j = 0; j < 6; j++) { const f = (j / 5 - 0.5) * 2, L = h * (1.75 - 0.75 * Math.abs(f)) * (0.75 + 0.4 * H(j + i * 5)) * up * (0.92 + 0.12 * Math.sin(q / 38 + j * 2)); if (L < 4) continue; for (const [w, t, al] of [[1.25, C[0], 1], [0.4, C[1], 0.95]]) msxPic(c, 'aqBlade', o.x + f * h * 0.58, o.y + 4 - L * 0.5, L, al * out, f * 0.2, w, 1, t); } });
+      K.add(c, () => { for (let j = 0; j < 6; j++) { const f = (j / 5 - 0.5) * 2, L = h * (1.75 - 0.75 * Math.abs(f)) * (0.75 + 0.4 * H(j + i * 5)) * up * (0.92 + 0.12 * Math.sin(q / 38 + j * 2)); if (L < 4) continue; for (const [w, t, al] of [[0.9, C[0], 1], [0.34, C[1], 0.95]]) msxPic(c, 'aqBlade', o.x + f * h * 0.58, o.y + 4 - L * 0.5, L, al * out, f * 0.2, w, 1, t); } });
     },
-    ground(c, o, q, i) { const K = beatQuestAuraKit, C = this.col, a = q - 40 - i * 70, k = q - 300, h = o.h, out = 1 - msxPr(q, 860, 290); if (a <= 0 || out <= 0) return; const z = msxLp(2.1, 1, msxO3(a / 120)) * (1 + 0.16 * msxDec(k, 0, 200)); K.add(c, () => { msxPic(c, 'orb', 0, 0, h * 2.5, 0.8 * out * msxCl(a / 100), 0, 1, 1, C[0]); msxPic(c, 'aqRing', 0, 0, h * 1.95 * z, 0.75 * msxCl(a / 80) * out, a / 900, 1, 1, C[1]); msxPic(c, 'aqRing', 0, 0, h * 1.95 * z, 0.9 * msxDec(k, 0, 260), a / 900, 1, 1, C[2]); }); },
+    ground(c, o, q, i) { const K = beatQuestAuraKit, C = this.col, a = q - 40 - i * 70, k = q - 300, h = o.h, out = 1 - msxPr(q, 860, 290); if (a <= 0 || out <= 0) return; const z = msxLp(2.1, 1, msxO3(a / 120)) * (1 + 0.16 * msxDec(k, 0, 200)); K.add(c, () => { msxPic(c, 'orb', 0, 0, h * 2.5, 0.8 * out * msxCl(a / 100), 0, 1, 1, C[0]); msxPic(c, 'aqRing', 0, 0, h * 1.8 * z, 0.8 * msxCl(a / 80) * out, a / 900, 1, 1, msxDec(k, 0, 260) > 0.3 ? C[2] : C[1]); }); },
     front(c, o, q, V, i) {
       const K = beatQuestAuraKit, H = K.H, C = this.col, a = q - this.each(V, i), k = q - 300, h = o.h, out = 1 - msxPr(q, 860, 290); if (a <= 0) return;
       // 体のふち: 光が当たって赤金に染まる
       const lit = 0.55 * msxDec(k, 0, 200) + 0.2 * out * msxCl(a / 150) * (0.7 + 0.3 * Math.sin(q / 60)); V.body(o.id, lit * 0.8, '!#ff8a3a');
       if (a < 380) { K.burst(c, o.x, o.y, a, h * 0.36, C[0], C[1], 8, i, 0.35); msxPuff(c, o.x, o.y + 2, a, h * 0.4, 0, 4); }
-      K.add(c, () => { for (let j = 0; j < 3; j++) { const f = [-0.72, 0.2, 0.74][j], up = msxO3(k / 70) - 0.6 * msxPr(k, 120, 420), L = h * (0.85 + 0.4 * H(j * 3 + i)) * up; if (L < 4) continue; for (const [w, t, al] of [[1, C[0], 0.75], [0.36, C[2], 0.7]]) msxPic(c, 'aqBlade', o.x + f * h * 0.6, o.y + h * 0.1 - L * 0.5, L, al * out, f * 0.25, w, 1, t); } });
+      K.add(c, () => { for (let j = 0; j < 3; j++) { const f = [-0.72, 0.2, 0.74][j], up = msxO3(k / 70) - 0.6 * msxPr(k, 120, 420), L = h * (0.85 + 0.4 * H(j * 3 + i)) * up; if (L < 4) continue; for (const [w, t, al] of [[0.7, C[1], 0.85]]) msxPic(c, 'aqBlade', o.x + f * h * 0.6, o.y + h * 0.1 - L * 0.5, L, al * out, f * 0.25, w, 1, t); } });
       K.add(c, () => K.motes(c, a, 8, { k: 'aqGlint', x: o.x, y: o.y, w: h * 1.1, v: h * 1.6, sp: 0.4, life: 800, lag: 600, s: h * 0.13, c: [C[2], C[1], C[0]], sd: i * 17 }));
       // 紋: 上から落ちて、胸元に打ち込まれる
       const y = o.y + o.up - h * 0.5; if (k > -120 && q < this.end) { const u = msxCl((k + 120) / 120), z = k < 0 ? msxLp(1.7, 1, u) : 1 + 0.3 * msxDec(k, 0, 160) + 0.05 * Math.sin(q / 90) * msxPr(k, 200, 100), lift = h * 0.8 * msxEz(msxPr(k, 150, 230)); msxPic(c, 'aqAtk', o.x, y - lift - (k < 0 ? h * 1.1 * (1 - msxI3(u)) : 0), h * 0.4 * z, u * (1 - msxPr(q, 980, 170))); if (k > 0) K.burst(c, o.x, y, k, h * 0.34, C[0], C[1], 9, i * 3 + 1); if (k > 0) K.add(c, () => K.motes(c, k, 8, { k: ['aqGlint', 'dot'], x: o.x, y, v: h * 1.15, g: h * 0.45, life: 620, s: h * 0.11, c: [C[2], C[1]], sd: i * 7 + 3 })); }
@@ -110,7 +115,7 @@ const BEAT_QUEST_AURA_KINDS = {
   // 弱体(防御): 敵を包む守りの膜が見え、ひびが走り、砕け散る。割れた盾が落ちて、体が沈む
   defDown: {
     at: 270, stop: 130, end: 1140, team: false, tex: ['aqShL', 'aqShR', 'aqChip0', 'aqChip1', 'aqChip2', 'aqGlint'],
-    se: [[60, 'mb-p-crack', -7], [150, 'mb-p-crack', -9], [270, 'mb-p-glass-break', -4], [280, 'bt2-b-dark', -9], [292, 'bq-low-2', -9], [560, 'mb-p-crumble', -10]],
+    se: [[60, 'mb-p-crack', -7], [150, 'mb-p-crack', -9], [270, 'mb-p-glass-break', -6], [280, 'bt2-b-dark', -11], [292, 'bq-low-2', -9], [560, 'mb-p-crumble', -10]],
     col: ['#7a2cff', '#b98aff', '#f4e6ff'],
     pose(p, q) { const k = q - 270, s = msxEz(msxPr(k, 0, 90)) * (1 - msxEz(msxPr(k, 620, 240))); const g = msxEz(msxPr(k, 0, 90)); return k > 0 ? { ...p, y: (p.y || 0) * (1 - g), spin: (p.spin || 0) * (1 - g), r: (p.r || 0) * (1 - g) + 0.07 * s, sx: (p.sx || 1) * (1 + 0.08 * s), sy: (p.sy || 1) * (1 - 0.12 * s), x: (p.x || 0) + Math.sin(k / 16) * 5 * msxDec(k, 0, 340) } : p; },
     // ひびの道すじ(膜の上の点。まん中から外へ)
@@ -142,7 +147,7 @@ const BEAT_QUEST_AURA_KINDS = {
   // 回復(1回): 光が天から差し、足もとに花が開き、体が下から上へ満ちていく
   heal: {
     at: 380, stop: 70, end: 1200, team: true, tex: ['aqShaft', 'aqLeaf', 'aqBloom', 'aqGlint'],
-    se: [[-40, 'mb-p-bell', -13], [60, 'cb-heal', -3], [380, 'mb-p-bloom', -8], [420, 'mb-p-sparkle', -2]],
+    se: [[-40, 'mb-p-bell', -13], [60, 'cb-heal', -6], [380, 'mb-p-bloom', -11], [420, 'mb-p-sparkle', -2]],
     col: ['#25c46a', '#9df5a6', '#fffbd0'],
     pose(p, q, i) { const k = q - 380 - i * 40, v = msxHop(k, 0, 380), s = msxHop(k, 380, 200); return { ...p, y: (p.y || 0) - v * 15, sx: (p.sx || 1) * (1 - 0.05 * v + 0.08 * s), sy: (p.sy || 1) * (1 + 0.09 * v - 0.08 * s) }; },
     back(c, o, q, V, i) {
@@ -173,7 +178,7 @@ const BEAT_QUEST_AURA_KINDS = {
     ball: (o, V) => ({ x: o.x - (V.sd[0] === 'A' ? 1 : -1) * Math.max(o.w * 0.42, o.h * 0.3), y: o.y + o.up - o.h * 0.56 }),
     pose(p, q) { const k = q - 120; if (k < 0) return p; const e = msxDec(k, 0, 1100), s = Math.sin(k / 105) * e; return { ...p, x: (p.x || 0) + s * 24 + 14 * msxDec(k, 0, 300), r: (p.r || 0) * 0.5 + s * 0.24, sx: (p.sx || 1) * (1 + 0.05 * Math.abs(s)), sy: (p.sy || 1) * (1 - 0.07 * Math.abs(s)) }; },
     back(c, o, q, V) {
-      const K = beatQuestAuraKit, k = q - 120, h = o.h; if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 460); msxPic(c, 'rays', o.x, o.y - h * 0.55, Math.max(V.W, V.H) * 1.3, 0.6 * f, 0.9, 1, 1, this.col[0]); msxPic(c, 'orb', o.x, o.y - h * 0.55, h * 2, 0.8 * f, 0, 1, 1, this.col[0]); });
+      const K = beatQuestAuraKit, k = q - 120, h = o.h; if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 460); msxPic(c, 'orb', o.x, o.y - h * 0.55, h * 2, 0.8 * f, 0, 1, 1, this.col[0]); });
       if (q < 0) { const u = msxPr(q, -620, 420), b = this.ball(o, V); K.add(c, () => msxPic(c, 'orb', b.x, b.y, h * 1.7 * u, 0.7 * u, 0, 1, 1, '#c8102a')); V.body(o.id, 0.0, ''); }
     },
     front(c, o, q, V) {
@@ -186,8 +191,8 @@ const BEAT_QUEST_AURA_KINDS = {
       }
       K.burst(c, b.x, b.y, k, h * 0.66, C[0], C[1], 15, 6); V.body(o.id, 0.8 * msxDec(k, 0, 170), '!#fff6d8');
       // 鐘を打ったように、輪が体を通りぬける
-      K.add(c, () => { for (let i = 0; i < 3; i++) { const u = (k - i * 95) / 400; if (u > 0 && u < 1) for (const [w, t, a] of [[1, C[0], 0.9], [0.9, C[2], 0.6]]) msxPic(c, 'ring', b.x + (o.x - b.x) * msxO3(u) * 1.6, o.y - h * 0.55, h * (0.6 + 1.5 * msxO3(u)) * w, a * (1 - u), 0, 0.42, 1, t); } });
-      K.motes(c, k, 18, { k: ['stone0', 'stone1', 'stone2'], x: b.x, y: b.y, v: h * 1.3, g: h * 1.05, life: 820, s: h * 0.17, spin: 3, c: ['#d8203a', '#ff6a3a', '#7a0a2a'], sd: 8 });
+      K.add(c, () => { for (let i = 0; i < 2; i++) { const u = (k - i * 110) / 400; if (u > 0 && u < 1) for (const [w, t, a] of [[1, C[0], 0.9], [0.9, C[2], 0.6]]) msxPic(c, 'ring', b.x + (o.x - b.x) * msxO3(u) * 1.6, o.y - h * 0.55, h * (0.6 + 1.5 * msxO3(u)) * w, a * (1 - u), 0, 0.42, 1, t); } });
+      K.motes(c, k, 15, { k: ['stone0', 'stone1', 'stone2'], x: b.x, y: b.y, v: h * 1.3, g: h * 1.05, life: 820, s: h * 0.17, spin: 3, c: ['#d8203a', '#ff6a3a', '#7a0a2a'], sd: 8 });
       K.add(c, () => K.motes(c, k, 12, { k: ['dot', 'aqGlint'], x: b.x, y: b.y, v: h * 1.6, g: h * 0.5, life: 640, s: h * 0.12, c: [C[1], '#ff5a2a', C[2]], sd: 21 }));
       for (let j = 0; j < 5; j++) { const u = (k - 160 - j * 50) / 620; if (u > 0 && u < 1) msxPic(c, 'puff', b.x + (H(j) - 0.5) * h * 0.6, b.y - h * 0.7 * u, h * (0.26 + 0.34 * u), 0.62 * (1 - u) * msxCl(u * 6), u * 2, 1, 1, '#54303a'); }
       // 目を回す星
@@ -201,28 +206,32 @@ const BEAT_QUEST_AURA_WIND = 640; // 武器の技は毎ターン見るので、�
 // 記録の fx から、見え方がある物を2つまで選ぶ。{ ids, team 味方へ向くか } / 無ければ null
 const beatQuestAuraPick = (fx) => { const ids = (Array.isArray(fx) ? fx : []).filter((k) => Object.hasOwn(BEAT_QUEST_AURA_KINDS, k)).slice(0, 2); return ids.length ? { ids, team: !!BEAT_QUEST_AURA_KINDS[ids[0]].team } : null; };
 // 舞台へ渡す物を作る。list = 重ねる効果の名前(記録 last.fx のうち、見え方がある物)
-const beatQuestAuraOf = (list) => {
+//   short = 決まる瞬間だけ(技の演出「短く」)。決まる少し前から始め、名残を早く切る
+const BEAT_QUEST_AURA_SHORT = Object.freeze({ wind: 170, pre: 70, tail: 430 });
+//   risen = 起き上がった子の舞台の名前('A0' など)
+const beatQuestAuraOf = (list, short = false, risen = '') => {
   const got = beatQuestAuraPick(list); if (!got) return null; const ids = got.ids; beatQuestAuraTex();
-  const L = ids.map((id) => ({ id, K: BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, who = (X, V) => (X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
+  const L = ids.map((id) => ({ id, K: BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, peak = lead.crack || lead.at, skip = short ? Math.max(0, peak - BEAT_QUEST_AURA_SHORT.pre) : 0, last = Math.max(...L.map(({ K: X }) => X.end + X.stop)), cut = short ? Math.min(last, peak + lead.stop + BEAT_QUEST_AURA_SHORT.tail) : last, view = (V) => { if (!short) return V; const q = V.q < 0 ? V.q : V.q + skip; return Object.assign(Object.create(V), { q, at: V.at, body: V.body }); }, who = (X, V) => (X.who ? X.who(V, risen) : X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
   const each = (c, V, f) => { if (!V.hit) return; for (const { id, K: X } of L) { const q = qOf(X, V); if (q > X.end) continue; who(X, V).forEach((m, i) => f(X, { ...V.at(m), id: m }, q, i, id)); } };
   return {
     // 効果の音 [当たりからの ms, 音, dB]
-    se: L.flatMap(({ K: X }) => (X.se || []).map(([t, n, db]) => [t + (X.stop && t > X.at ? X.stop * 0.9 : 0), `audio/se-${n}.mp3`, db])),
-    ids, team: lead.team, end: Math.max(...L.map(({ K: X }) => X.end + X.stop)), tex: [...new Set(L.flatMap(({ id, K: X }) => [...X.tex, beatQuestAuraWord(id)]).filter((k) => MSX_FX_TEX[k]))],
+    se: L.flatMap(({ K: X }) => (X.se || []).filter(([t]) => !short || t >= skip).map(([t, n, db]) => [t - skip + (X.stop && t > X.at ? X.stop * 0.9 : 0), `audio/se-${n}.mp3`, db])),
+    ids, team: lead.team, end: cut - skip, tex: [...new Set(L.flatMap(({ id, K: X }) => [...X.tex, beatQuestAuraWord(id)]).filter((k) => MSX_FX_TEX[k]))],
     // 味方へかける技は、当たりのすぐ後に味方へ寄る。決まる瞬間に、もう一度押して揺らす
-    cam(cm, V) {
-      if (!V.hit || V.fin) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
+    cam(cm, V0) {
+      const V = view(V0); if (!V.hit || V.fin) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
       if (X.team) { const A = [V.sd, ...V.mates].map((m) => V.at(m)), x = A.reduce((s, o) => s + o.x, 0) / A.length, u = msxEz(msxPr(q, -140, 300)) * out, z = 1.16 + 0.1 * msxO3(k / 70) * (1 - msxEz(msxPr(k, 160, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], x + 14, u); p[2] = msxLp(p[2], V.G - A[0].h * 0.75, u); }
       else { const o = V.at(V.od), u = msxEz(msxPr(q, 0, 140)) * out, z = 1.16 + 0.13 * msxO3(k / 60) * (1 - msxEz(msxPr(k, 180, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], o.x - 10, u); p[2] = msxLp(p[2], V.G - o.h * 0.6, u); }
       cm.sh = Math.max(X.team ? cm.sh * 0.5 : cm.sh, (X.team ? 9 : 15) * msxDec(k, 0, 300));
     },
     // 足もとが光っている間は、影を薄くする
-    shade: (V) => (V.hit && lead.team ? 1 - 0.8 * msxEnv(V.q, 0, lead.end, 160, 380) : 1),
+    shade: (V0, V = view(V0)) => (V.hit && lead.team ? 1 - 0.8 * msxEnv(V.q, 0, lead.end, 160, 380) : 1),
     // 光が映えるよう、効果の間だけ場を少し暗くする(白く光らせない)
-    dim: (V) => (V.hit && !V.fin ? 0.44 * msxEnv(V.q, lead.dimFrom || -120, lead.end + lead.stop, 200, 320) : 0),
-    pose(id, p, V) { if (!V.hit) return p; let r = p; for (const { K: X } of L) { const i = who(X, V).indexOf(id), q = qOf(X, V); if (i >= 0 && X.pose && q > -700 && q < X.end) r = X.pose(r, q, i, V); } return r; },
-    back(c, V) { each(c, V, (X, o, q, i) => { if (X.ground) beatQuestAuraGround(c, o, () => X.ground(c, o, q, i)); X.back(c, o, q, V, i); }); },
-    front(c, V) {
+    dim: (V0, V = view(V0)) => (V.hit && !V.fin ? (lead.dimBy || 0.44) * msxEnv(V.q, lead.dimFrom || -120, lead.end + lead.stop, 200, 320) : 0),
+    pose(id, p, V0) { const V = view(V0); if (!V.hit) return p; let r = p; for (const { K: X } of L) { const i = who(X, V).indexOf(id), q = qOf(X, V); if (i >= 0 && X.pose && q > -700 && q < X.end) r = X.pose(r, q, i, V); } return r; },
+    back(c, V0) { const V = view(V0); each(c, V, (X, o, q, i) => { if (X.ground) beatQuestAuraGround(c, o, () => X.ground(c, o, q, i)); X.back(c, o, q, V, i); }); },
+    front(c, V0) {
+      const V = view(V0);
       each(c, V, (X, o, q, i) => X.front(c, o, q, V, i));
       L.forEach(({ id, K: X }, n) => { const q = V.q - (X.crack || X.at) - X.stop - 60, T = who(X, V).map((m) => V.at(m)), x = X.team ? T.reduce((s, o) => s + o.x, 0) / T.length : T[0].x, y = X.team ? V.G + T[0].h * 0.24 : V.G + Math.min(26, T[0].h * 0.2); const h = Math.min(44, T[0].h * 0.34), m = MSX_FX_TEX[`aqW${id}`], half = h * m[0] / m[1] / 2 + 14; K.word(c, id, Math.max(half, Math.min(V.W - half, x)), y + n * 30, h, q, X.end - X.at - 60); });
     },
@@ -233,4 +242,24 @@ const beatQuestAuraPlace = (W, H, g, boss) => {
   const land = W > H, G = Math.round(H * (land ? 0.88 : 0.72)), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
   const x0 = W * (land ? 0.27 : 0.33), dx = W * (land ? 0.13 : 0.2), up = H * (land ? 0.12 : 0.055);
   return { A: x0, B: W - wide(g.B, hB) / 2 - W * 0.01, hA, hB, c: W / 2, G, all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: x0 + (i ? dx : -dx), y: -up * (i ? 1.5 : 1), h: size(v) * (i ? 0.88 : 0.93), at: 90 * (i + 1), calm: true })).reverse() };
+};
+// 技の演出「なし」: 戦いの画面の上に、だれの・何の技で・いくつ・何が起きたかを、札1枚で0.9秒だけ出す。押すとすぐ進む(拡大や点滅は使わない)
+const BEAT_QUEST_PLAIN_MS = 900;
+const BeatQuestPlainHit = ({ b, onDone }) => {
+  const last = b.log[b.log.length - 1], done = React.useRef(false), end = () => { if (!done.current) { done.current = true; onDone(); } };
+  React.useEffect(() => { const foe = last.k === 'foe', hit = last.v > 0; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function' && hit) Audio_.fgPlaySeFile(foe ? 'audio/se-bq-foe-hit-1.mp3' : last.k === 'heal' ? 'audio/se-cb-heal.mp3' : 'audio/se-bq-low-1.mp3', { db: -8, now: true }); const t = setTimeout(end, BEAT_QUEST_PLAIN_MS); return () => clearTimeout(t); }, []);
+  const ally = last.k !== 'foe', m = ally ? b.members[last.i] : null, who = ally ? (m ? m.name || beatQuestMonName(m.sp) : '') : b.foe.name, aim = !ally && last.target !== 'all' && b.members[last.aim] ? b.members[last.aim] : null;
+  const words = (last.fx || []).map((id) => (/^wa:/.test(String(last.id || '')) && BEAT_QUEST_AURA_WORDS[id] ? BEAT_QUEST_AURA_WORDS[id][0] : (BEAT_QUEST_TECH_FX[id] || {}).name)).filter(Boolean), ko = beatQuestSceneKo(b, last), v = Number(last.k === 'ally' ? beatQuestSplitOf(b, last).fin : last.v) || 0;
+  return (
+    <div data-bq-plain={last.k} className="absolute inset-0 flex flex-col items-center justify-center px-4" style={{ zIndex: 58, background: 'rgba(8,6,20,.45)' }} onPointerDown={end}>
+      <div className="w-full max-w-[340px] rounded-lg border-2 px-4 py-3 text-center" style={{ background: 'rgba(16,20,34,.96)', borderColor: ally ? '#e0b75a' : '#c9564a', color: '#fff' }}>
+        <p className="text-[14px] font-black leading-tight">{who}の<wbr />「{last.tech}」</p>
+        {aim ? <p className="mt-1 text-[12px] font-bold text-slate-300">{aim.name || beatQuestMonName(aim.sp)}へ</p> : null}
+        {last.k !== 'heal' || v > 0 ? <p className="mt-1 text-[40px] font-black leading-none" style={{ color: last.k === 'heal' ? '#9df5a6' : ally ? '#fff3c4' : '#ffb0a4' }}>{v > 0 ? `${last.k === 'heal' ? '+' : ally ? '' : '−'}${v.toLocaleString()}` : 'ノーダメージ'}</p> : null}
+        {last.crit && v > 0 ? <p className="mt-1 text-[13px] font-black" style={{ color: '#ffd23a' }}>クリティカル</p> : null}
+        {words.length ? <p className="mt-2 text-[15px] font-black leading-tight" style={{ color: '#9fd8ff' }}>{words.join('・')}</p> : null}
+        {ko ? <p className="mt-2 text-[22px] font-black" style={{ color: '#ffe25c' }}>{b.run && b.run.nextPhase ? '復活!' : '撃破!'}</p> : null}
+      </div>
+    </div>
+  );
 };
