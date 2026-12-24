@@ -225,7 +225,7 @@
 | beat-quest-arm-20261224 | ビークエくん3 | claude/beat-quest-weapon-rework-20261224 | f9170ed94126931eb727136ea73dd84cf5cfcc02 | 2026-12-24 11:03 | 2026-12-24 12:12 | マージ済み | [#10701](https://github.com/aknkakykhk-maker/monhero/pull/10701) | 武器と技の作り直しの土台 ミハリの確認が要る【2026-12-24 12:12 マージ係: CI 全部成功・main ee4eae50 へ】 |
 | visual-by-parts-1224 | シクミくん2 | claude/visual-by-parts-1224 | e52e9f7ff87ce734c8ee588340cf0dfe2f6510ac | 2026-12-24 11:45 | 2026-12-24 12:12 | マージ済み | [#10702](https://github.com/aknkakykhk-maker/monhero/pull/10702) | 撮り比べを変わった部品が出る画面だけ PR で回す。CI 全部成功【2026-12-24 12:12 マージ係: CI 全部成功・main 66157b79 へ】 |
 | beat-quest-arm-battle-20261224 | ビークエくん4 | claude/beat-quest-weapon-rework2-20261224 | 01e9cfcbde9fb8aa7fe951229c5d719e5ef0c06d | 2026-12-24 12:03 | 2026-12-24 12:22 | 保留 | [#10707](https://github.com/aknkakykhk-maker/monhero/pull/10707) | ミハリの確認待ち(送信は終わり・自動マージなし) |
-| near-checks-in-pr-1224 | シクミくん2 | claude/near-checks-in-pr-1224 | 4d5071c618c6495f42de2913949391dee86b2977 | 2026-12-24 12:32 | 2026-12-24 12:32 | 準備済み | [#10705](https://github.com/aknkakykhk-maker/monhero/pull/10705) | 直した画面を見る検査は60秒超でも PR で回す。CI 全部成功 |
+| near-checks-in-pr-1224 | シクミくん2 | claude/near-checks-in-pr-1224 | 4d5071c618c6495f42de2913949391dee86b2977 | 2026-12-24 12:32 | 2026-12-24 12:36 | マージ済み | [#10705](https://github.com/aknkakykhk-maker/monhero/pull/10705) | 直した画面を見る検査は60秒超でも PR で回す。CI 全部成功【2026-12-24 12:36 マージ係: CI 全部成功・main d49420ff へ】 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
