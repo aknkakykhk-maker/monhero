@@ -630,49 +630,49 @@
 "y": 53
 },
 "face/sorashido_angry.PNG": {
-"side": 250,
+"side": 256,
 "source": [
 384,
 512
 ],
-"x": 73,
-"y": 17
+"x": 70,
+"y": 14
 },
 "face/sorashido_crying.PNG": {
-"side": 250,
-"source": [
-384,
-512
-],
-"x": 61,
-"y": 29
-},
-"face/sorashido_excited.PNG": {
-"side": 250,
+"side": 256,
 "source": [
 384,
 512
 ],
 "x": 58,
-"y": 20
+"y": 26
+},
+"face/sorashido_excited.PNG": {
+"side": 256,
+"source": [
+384,
+512
+],
+"x": 55,
+"y": 17
 },
 "face/sorashido_happy.PNG": {
-"side": 250,
+"side": 256,
 "source": [
 384,
 512
 ],
-"x": 69,
-"y": 12
+"x": 66,
+"y": 9
 },
 "face/sorashido_normal.PNG": {
-"side": 250,
+"side": 256,
 "source": [
 384,
 512
 ],
-"x": 61,
-"y": 12
+"x": 58,
+"y": 16
 },
 "face/sorashido_sleep.PNG": {
 "side": 268,
@@ -684,31 +684,31 @@
 "y": -11
 },
 "face/sorashido_surprise.PNG": {
-"side": 250,
+"side": 256,
 "source": [
 384,
 512
 ],
-"x": 66,
-"y": 9
+"x": 63,
+"y": 6
 },
 "face/sorashido_troubled.PNG": {
-"side": 250,
+"side": 256,
 "source": [
 384,
 512
 ],
-"x": 61,
-"y": 24
+"x": 58,
+"y": 21
 },
 "face/sorashido_wink.PNG": {
-"side": 250,
+"side": 256,
 "source": [
 384,
 512
 ],
-"x": 70,
-"y": 12
+"x": 67,
+"y": 9
 },
 "halloween/face/kiki_angry.PNG": {
 "side": 656,

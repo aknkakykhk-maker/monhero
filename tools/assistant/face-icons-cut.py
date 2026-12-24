@@ -24,6 +24,8 @@ def cut(item):
     im = Image.open(src).convert('RGBA')
     if list(im.size) != c['source']:
         return name, None, f'元の絵の大きさが変わった {im.size} ← {c["source"]}'
+    if c['side'] < SIZE:
+        return name, None, f'一辺が {SIZE} より小さい(引き伸ばしになる)'
     box = (c['x'], c['y'], c['x'] + c['side'], c['y'] + c['side'])
     # 透けた縁の色がにじまないよう、透け方を掛けてから縮める
     return name, im.crop(box).convert('RGBa').resize((SIZE, SIZE), Image.LANCZOS).convert('RGBA'), ''
