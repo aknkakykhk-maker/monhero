@@ -169,6 +169,8 @@ const MSX_POL_CSS = `
 .msx.pol .v-hd{background:var(--dk);margin:0;padding-bottom:2px}
 .msx.pol .v-hd .bk:not(.pause){background:none;box-shadow:none;border:0;padding-left:6px;padding-right:6px;font-size:13px}
 .msx.pol .v-hd .ti{font-size:16px;color:#f4ecd6}
+/* 幅320で字を大きくすると「モンサクルーム」の題が枠ぎりぎり(余り2px)で、字の幅が広い端末では切れていた。題と戻るの字の間を少し詰める */
+.msx.pol.s320:not([data-msx-view="play"]) .v-hd .ti{letter-spacing:-.06em}.msx.pol.s320:not([data-msx-view="play"]) .v-hd .bk{letter-spacing:-.05em}
 .msx.pol .v-hd .bk.pause{background:#5b1d1a;border:1px solid #d98a6a;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff33,0 2px 0 #1c0706}
 .msx.pol .v-band{margin:0 -10px;padding:2px 12px 7px;background:var(--dk);border:0;border-bottom:2px solid var(--gd);border-radius:0;box-shadow:0 4px 10px #0006}
 .msx.pol .v-turn{gap:10px}
