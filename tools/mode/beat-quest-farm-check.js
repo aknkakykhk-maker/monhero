@@ -71,6 +71,12 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     }
     assert(cuts === 84 && done > 10 && done < 84, `${done}/${cuts}`);
     const two = boot(rows, () => false, 150); await two.store.load(); eq(await two.store.update((s) => two.L.craft(s, 'hammer', 'L', 'n1')), true); eq([two.val(F).shard, two.val(F).bagUsed, two.total(S(two))], [0, 140, 10]); eq(await two.store.update((s) => two.L.craft(s, 'hammer', 'L', 'n2')), false, '使った分をもう一度は使えない');
+    const twice = boot(rows, () => false, 150); await twice.store.load(); eq((await Promise.all(['n1', 'n2'].map((u) => twice.store.update((s) => twice.L.craft(s, 'hammer', 'L', u))))).filter(Boolean).length, 1, '続けて2回押しても1本'); eq([S(twice).arms.items.length, twice.total(S(twice))], [2, 10]);
+    const mix = boot(rows, () => false, 150); await mix.store.load(); await Promise.all([mix.store.update((s) => mix.L.craft(s, 'hammer', 'L', 'n1')), mix.plus('a1')]); const one = boot(rows, () => false, 150); await one.store.load(); await one.plus('a1'); const fee = 210 - one.total(S(one)); // 強化1回の値段
+    assert(fee > 0); eq([S(mix).arms.items.length, mix.total(S(mix))], [2, 10 >= fee ? 10 - fee : 10], '別の画面の支払いが重なっても、両方の値段がちょうど1回ずつ引かれる(足りない方は何も起きない)');
+    const tab = boot(rows, () => false, 150), tab2 = boot({}, () => false, 150); tab.disk.forEach((v, k) => tab2.disk.set(k, v)); // 2つの窓で開いた時: 後から書いた方の「武器と支払い」がそろって残る
+    await tab.store.load(); await tab2.store.load(); await tab.store.update((s) => tab.L.craft(s, 'hammer', 'L', 'n1')); tab.disk.forEach((v, k) => tab2.disk.set(k, v)); await tab2.store.update((s) => tab2.L.craft(s, 'hammer', 'L', 'n2'));
+    const last = boot(Object.fromEntries(tab2.disk), () => false, 150); await last.store.load(); eq([S(last).arms.items.length, last.total(S(last))], [2, 10]);
   }
   { // 保存の窓口: 前の失敗の控えを次へ持ち越さない・戻し切れない時は印を残し、次に片づく
     const z = boot(), mem = new Map([['a', 1], ['b', 1]]); let stop = {}; const io = { unchanged: async () => false, get: async (k, d) => (mem.has(k) ? mem.get(k) : d), set: async (k, v) => { if (stop[k]) return false; if (v === null) mem.delete(k); else mem.set(k, json(v)); return true; } }, rows = (n) => [['a', n, mem.get('a')], ['b', n, mem.get('b')]];
