@@ -1,7 +1,7 @@
 // ── 合体技の場面 d34(ユグドラシル + メルホイップ・社長 r1223-549 の d10 の型で作り直し) ──
 // 色は 葉の緑(ユグドラシル)と 苺の桃色(メルホイップ)。5場面は 39-beat-quest-combo-cuts.jsx の型。クリームは、立体の形から影をつけて1度だけ焼いた絵を、曲がる軸にそって貼る
 const BEAT_QUEST_SCENE_D34 = Object.freeze({
-  flow: [0, 1, 2, 3, 'N', [0, 7300]], again: [0, 7300], key: [4050, 5700], hits: [3150, 4480],
+  flow: [0, 1, 2, 3, 'N', [0, 5750], [5750, 7300]], again: [0, 5750], key: [4050, 5700], hits: [3150, 4480],
   stage: {
     sheets: ['fire'],
     tex: beatQuestCutTex(['G', 'S']).concat('up', 'roll', 'rollDk', 'rope', 'peak', 'splash', 'drop', 'dab', 'berry', 'leafA', 'sweet0', 'sweet1', 'sweet2'),
