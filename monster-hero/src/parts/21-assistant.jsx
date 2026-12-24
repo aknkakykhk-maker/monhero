@@ -523,7 +523,7 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = n
 const bubbleWrap = (text) => (typeof jaWrap === 'function' ? jaWrap(text) : text);
 // (どちらも後ろの部品で宣言されるので、読み込み時ではなく描くときに引く)
 const bubbleWrapStyle = () => (typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined);
-const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null }) => {
+const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null, detail=null, helpRef=null, condition=null, expression=null, accent=null, faceSize=null, compact=false, defaultOpen=false, footerSpace=0, maxLines=0, collapseKey=undefined, collapseHidden=false, oneLine=false, menu=null, panel=null }) => {
   const [open, setOpen] = useState(defaultOpen);
   // menu … [{ key, label, onClick }]。渡すと、吹き出しを押したときに小さなメニュー(渡した項目+「📖 詳しく見る」)を出す。
   //   HOME は吹き出しの中に「💬 おしゃべり」と「タップで詳しく」の2つの押し所があり、違いが分からなかった(r1119-050 窓-36)。押し所を吹き出し1つにまとめ、機能は減らさない
@@ -626,7 +626,7 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
   const size = faceSize != null ? faceSize : (compact ? 48 : 88);
   if (bubbleHidden) return null;
   // 畳んでいる間は、右に「ひらく」の小ボタンだけ(押すと開く。モンヒロビートの曲えらびと同じ形・r1119-135)
-  if (foldKey && collapsed) {
+  if (foldKey && collapsed && !panel) {
     if (collapseHidden) return null;
     return (
       <div data-bubble-collapsed className="w-full flex items-center justify-end">
@@ -636,6 +636,8 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
   }
   return (
     <>
+      {/* panel … HOME だけ、見た目を渡された部品で描く(69-home-talk.jsx)。台詞の選び方・連打・説明の窓はここの物を使う */}
+      {panel ? panel({ who, face, text, onFaceTap, directItem, openHelp: hasDetail ? () => { setOpenTopic(null); setOpen(true); } : null }) :
       <div data-assistant-bubble data-bubble-one-line={oneLine?'':undefined} className={`w-full flex ${oneLine?'items-center':'items-end'} gap-2 ${foldKey||directItem?'relative':''}`}>
         {/* 顔をタップすると次のセリフへ。詳細は吹き出し側をタップする(操作を分けている) */}
         <button type="button" onClick={onFaceTap} aria-label={`${who.name}に話しかける`} className="shrink-0 active:scale-90 transition-transform">
@@ -683,7 +685,7 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
             {hasDetail&&<button type="button" role="menuitem" data-bubble-menu-item="detail" onClick={()=>{ setMenuOpen(false); setOpen(true); }} className="min-h-[44px] rounded-xl px-3 text-left text-[12px] font-black text-white bg-white/10 active:scale-[.98]">📖 詳しく見る</button>}
           </div>
         </>}
-      </div>
+      </div>}
       {open&&(()=>{
         // 説明の窓(2026-11-22 点検 #7059 HOME の助手の説明・r1119-080)
         //  ・閉じるは下の大きな1つだけ(右上の小さい「閉じる」と二重だった)
