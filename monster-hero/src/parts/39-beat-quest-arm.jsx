@@ -2,6 +2,7 @@
 // 決まり: 1体に武器4本(メイン1+サブ3)・武器1本 = 技1つ・役割は武器の種類で決まる(20種)・どの子も全部の武器を持てる。
 // ここは計算と保存の形だけ(純粋な関数。渡された状態を書き替えるのは「かける・使い切る」と書いた関数だけ)。
 //   戦い(39-beat-quest-turn.jsx)は、equip.arms を渡した時だけこの決まりで進む(st.armed)。画面・保存・落とし物へは、まだつないでいない。
+//   EX(ゲージ・部品・合体技の元)は 39-beat-quest-ex.jsx
 //   今の武器(39-beat-quest-weapon.jsx・_v2)はそのまま動く。
 // 数字の元は docs/progress/beat-quest-mitra-2026-12-24/role-sim.js の W と balance-table.js。本体で直す時はここだけを直す(検査 tools/mode/beat-quest-arm-check.js)
 
@@ -122,7 +123,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   return out;
 };
 // 敵の攻撃に掛ける数(隊全体)と、受ける子ごとの数。守りを全部重ねても foeMin は残す
-const beatQuestArmTake = (st, j) => Math.max(BEAT_QUEST_ARM_RULE.foeMin, (1 - beatQuestArmOn(st.foe.ad, 'atkDown')) * (1 - (Number(st.foe.stag) || 0)) * (1 - (Number(st.aw) || 0)) * (1 - beatQuestArmOn(st.members[j].ab, 'defUp')));
+const beatQuestArmTake = (st, j) => Math.max(BEAT_QUEST_ARM_RULE.foeMin, (1 - beatQuestArmOn(st.foe.ad, 'atkDown')) * (1 - (Number(st.foe.stag) || 0)) * (1 - (Number(st.aw) || 0)) * (1 - beatQuestArmOn(st.members[j].ab, 'defUp')) * beatQuestExTake(st, j)) * (1 + (Number(st.members[j].bare) || 0));
 // かばう: j が受ける e のうち、だれが(to)いくつ(moved)代わりに受け、いくつ(back)返すか
 const beatQuestArmCover = (st, j, e) => {
   let to = -1, v = 0; st.members.forEach((x, k) => { if (k !== j && x.hp > 0 && x.ac && x.ac.t > 0 && x.ac.v > v) { v = x.ac.v; to = k; } });
@@ -130,13 +131,18 @@ const beatQuestArmCover = (st, j, e) => {
 };
 // 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)
 const beatQuestArmHurt = (st, j, e, floor = 0) => {
-  const c = beatQuestArmCover(st, j, e), dmg = (k, v) => { const x = st.members[k]; x.hp = Math.max(floor, x.hp - v); };
-  dmg(j, e - c.moved); if (c.to >= 0) { dmg(c.to, c.moved); st.foe.hp = Math.max(1, st.foe.hp - c.back); st.dealt += Math.min(c.back, st.foe.hp); }
+  if (beatQuestExDodge(st, j, e)) return 0;
+  const c = beatQuestArmCover(st, j, e), f = st.foe; beatQuestExSuffer(st, j, e - c.moved, floor);
+  if (c.to >= 0) {
+    beatQuestExSuffer(st, c.to, c.moved, floor);
+    // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
+    if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
+  }
   return c.moved;
 };
 const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && BEAT_QUEST_ARM_GUARDS.includes(t.form);
 // 敵の番が終わったら、次の1回だけの物(ひるみ・守り)を使い切る
-const beatQuestArmFoeDone = (st) => { st.foe.stag = 0; st.aw = 0; };
+const beatQuestArmFoeDone = (st) => { st.foe.stag = 0; st.aw = 0; beatQuestExFoeDone(st); };
 // ラウンドの終わり: 毎ラウンドの回復・ガッツ・残りラウンドを1つ減らす
 const beatQuestArmRoundEnd = (st) => {
   const tick = (box) => Object.fromEntries(Object.entries(box || {}).map(([k, x]) => [k, { v: x.v, t: x.t - 1 }]).filter(([, x]) => x.t > 0));
@@ -145,7 +151,7 @@ const beatQuestArmRoundEnd = (st) => {
     if (m.hp > 0) { if (rg) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * rg)); if (Number.isFinite(m.guts)) m.guts = Math.min(100, m.guts + BEAT_QUEST_ARM_RULE.gutsRound); }
     m.ab = m.hp > 0 ? tick(m.ab) : {}; m.ac = m.hp > 0 && m.ac && m.ac.t > 1 ? { v: m.ac.v, t: m.ac.t - 1 } : null;
   }
-  st.foe.ad = tick(st.foe.ad); st.armActed = false;
+  st.foe.ad = tick(st.foe.ad); st.armActed = false; beatQuestExRoundEnd(st);
   if (Array.isArray(st.foe.quirks) && st.foe.quirks.includes('cheer')) st.foe.cheer = (Number(st.foe.cheer) || 0) + 1;
 };
 // 次の戦いへ持ち越す強化: 1つだけ・残り1ラウンド(全部持ち越すと、山場が毎回「開幕に刀」になる)
@@ -170,9 +176,12 @@ const beatQuestQuirkHas = (st, id) => Array.isArray(st.foe.quirks) && st.foe.qui
 const beatQuestQuirkEvery = (st, id) => beatQuestQuirkHas(st, id) && ((Number(st.foe.acts) || 0) + 1) % BEAT_QUEST_QUIRKS[id].every === 0;
 const beatQuestArmWeakest = (st) => st.members.reduce((b, m, i) => (m.hp > 0 && (b < 0 || m.hp / m.hpMax < st.members[b].hp / st.members[b].hpMax) ? i : b), -1);
 // 番の順: 食べているラウンドは敵の番が無い・追い風は最後にもう1回
+//   EX で止めた番(st.foeSkip)は、次に来る敵の番を1つ飛ばす
 const beatQuestArmOrder = (st, order) => {
   if (beatQuestQuirkHas(st, 'munch') && st.round % 2 === 1) return order.filter((x) => x.who !== 'foe');
-  return beatQuestQuirkHas(st, 'twice') && st.foe.hp > 0 && st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at ? [...order, { who: 'foe', i: 0 }] : order;
+  const out = beatQuestQuirkHas(st, 'twice') && st.foe.hp > 0 && st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at ? [...order, { who: 'foe', i: 0 }] : order.slice();
+  const at = st.foeSkip ? out.findIndex((x) => x.who === 'foe') : -1; if (at >= 0) { out.splice(at, 1); st.foeSkip = 0; }
+  return out;
 };
 // 敵が受けるダメージに掛ける数(固い守り)
 const beatQuestQuirkTaken = (st) => (beatQuestQuirkHas(st, 'shell') && !beatQuestArmOn(st.foe.ad, 'defDown') ? BEAT_QUEST_QUIRKS.shell.taken : 1);
@@ -237,6 +246,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
     m.wt = Object.fromEntries(wt.map((t) => [t.id, t]));
     // 空いた枠は、その子の自分の技で埋まる(武器0本でも遊べる)
     m.techs = [...wt.map((t) => t.id), ...m.techs.filter((id) => !/^w[qa]:/.test(id)).slice(0, 2)].slice(0, BEAT_QUEST_ARM_SLOTS);
+    beatQuestExBegin(m, c, st.foe.kind === 'boss');
   });
   const f = st.foe; f.quirks = beatQuestQuirksOf(st.bossId, f.kind); f.acts = 0; f.cheer = 0; f.ad = {}; f.stag = 0;
   const no = /^bq_story_(\d+)$/.exec(String(st.bossId || '')), F = no && f.kind === 'boss' && BEAT_QUEST_ARM_FOE[no[1]];

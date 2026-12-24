@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), P = 'monster-hero/src/parts/',
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note !== '' && !cond ? ` (${note})` : ''}`); };
 const src = read(P + '39-beat-quest-arm.jsx'), names = [...src.matchAll(/^const (\w+) =/gm)].map((m) => m[1]);
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext(`const beatQuestHateAdd = () => {};\n${read(P + '39-beat-quest-weapon.jsx')}\n${src}\nthis.Z = { BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_BAG_MAX, ${names.join(', ')} };`, ctx);
+vm.runInContext(`const beatQuestHateAdd = () => {};\n${read(P + '39-beat-quest-weapon.jsx')}\n${src}\n${read(P + '39-beat-quest-ex.jsx')}\nthis.Z = { BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_BAG_MAX, ${names.join(', ')} };`, ctx);
 const Z = ctx.Z, near = (a, b) => Math.abs(a - b) < 1e-9, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const roles = Z.BEAT_QUEST_ARM_ROLES, forms = Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.id);
 
