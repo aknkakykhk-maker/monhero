@@ -82,7 +82,7 @@ const BEAT_QUEST_SCENE_D01 = Object.freeze({
       const foeAt = () => bad(ex, ey, eh, free ? 0.12 + 9 * far : 0.12 * sink, { skin: hit ? 'hitM' : 'mid', white: free && t < REL + 34 ? 1 : 0, sx: 1 - 0.3 * (free ? 1 - cl(u * 8) : sink), sy: 1 + 0.08 * (free ? 0 : sink), bend: free ? 0.3 : 0.14 * sink }); if (!A.kill || u < 0.9) foeAt();
       comet('V', x - M * 0.3, y, M * 1.0, 1 - seg(t, HIT, HIT + 60)); moc(x, y + h * 0.5, h, { mid: 0.5, rot: hit ? mix(0.3, free ? -0.06 : 0.12, free ? out(u) : sink) : 0.4, arms: (q) => 1.4 + (free ? 0.95 * (1 - u) + 0.25 * Math.sin(q / 45) * (1 - u) : 0.95 * sink), legs: 0.3, sy: 1 + 0.05 * dent, ...belly(dent) });
       if (free) dirt(x + M * 0.36, y + h * 0.1, 8, M * 1.3, u, 20); g.restore(); if (u > 0.72) K.sp('acts', 'x-glint', wide ? cx + M * 0.72 : W * 0.84, H * (wide ? 0.2 : 0.25), M * 0.5 * Math.sin(seg(u, 0.72, 1) * Math.PI), 0.4, 1);
-      if (free) { K.fill('#ffffff', t < REL + 34 ? 0.92 : 0.5 * (1 - seg(t, REL + 34, REL + 120))); K.mark('ぽよーんっ!', wide ? cx - M * 0.95 : cx, H * (wide ? 0.2 : 0.87), M * 0.15 * (1 + 0.08 * kick), { c: '#ffe0ec', z: back(cl((t - REL) / 90)) }); } if (t < 4200) K.fill('#ffffff', 0.5 * (1 - seg(t, 4150, 4200))); return; }
+      if (free) { K.fill('#ffffff', t < REL + 34 ? 0.92 : 0.5 * (1 - seg(t, REL + 34, REL + 120))); K.mark('ぽよーんっ!', wide ? cx - M * 0.95 : cx, H * (wide ? 0.2 : 0.83), M * 0.15 * (1 + 0.08 * kick), { c: '#ffe0ec', z: back(cl((t - REL) / 90)) }); } if (t < 4200) K.fill('#ffffff', 0.5 * (1 - seg(t, 4150, 4200))); return; }
 
     t -= 200;
     // 7 背中へ、ぽよんともどる。すました顔のライガーの、しっぽだけがゆれる
