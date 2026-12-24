@@ -20,7 +20,7 @@ SP=×4 j bout4 100 120 $S/bout.js --only full
 j boutA 100 110 tools/success/bout-fx/bout-se-play.js --sp Pandora:Zan --sec 45
 j boutB 100 110 tools/success/bout-fx/bout-se-play.js --sp KenshiMocchi:Ark --sec 45
 SND_PD=1 j boutB30 30 110 tools/success/bout-fx/bout-se-play.js --sp KenshiMocchi:Ark --sec 45
-SND_PD=1 j scenes 30 240 $S/scenes.js home:5,market:5,temple:5,tactics-play:6,life-top:5,monsuc-home:6
+SND_PD=1 j scenes 30 300 $S/scenes.js home:5,market:5,temple:5,tactics-play:6,life-top:5,monsuc-home:6,card-top:6,battle-play:10
 Q
 # 音の検査4本(8899 番を共有するので1本ずつ)
 for c in audio/bgm-check audio/ui-se-kind-check audio/se-late-start-check battle/battle-fx-boost-check; do timeout 300 node tools/$c.js > $O/$(basename $c).txt 2>&1; echo "$c rc=$? $(tail -1 $O/$(basename $c).txt | cut -c1-120)"; done
