@@ -52,8 +52,11 @@ const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false }) => {
           <tr><th scope="row">強化のかけら</th>{cols.map(([name, d]) => <td key={name}>{d.shard}</td>)}</tr>{extra.map(([name, row]) => <tr key={name}><th scope="row">{name}</th>{row.map((x, i) => <td key={i}>{x}</td>)}</tr>)}</tbody></table>
     </ModalSheet> : null}</>);
 };
-// 周回の記録が読めない間、かけらや経験値を使えない理由。黙って押せなくしない
-const beatQuestFarmBadSay = (what) => `周回の記録を読み込めないため、${what}`;
+// 周回の記録が読めない間の知らせ。大きい字で、何が起きたかと、どうすればよいか。縦は2行・幅が足りる横は1行(社長 12/24・r1223-568)
+//   壊れている時は、開き直しても読めないので「開き直して」と書かない。do … 画面ごとの2行目(ないと「ゲームを開き直してください」)
+const beatQuestFarmBadLines = (st, next = '') => (st.farmWhy === 'broken' ? ['周回の記録が壊れています', next || 'ほかの記録は守られています'] : ['周回の記録を読み込めません', next || 'ゲームを開き直してください']);
+const BQF_BAD_CSS = `.bqf-bad{box-sizing:border-box;grid-column:1/-1;flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px;margin:0;padding:5px 8px;border-left:4px solid #ff6b4a;background:#2c100b;color:#fff3d6;text-align:center;line-height:1.3;font-size:13px;font-weight:800}.bqf-bad b{font-size:16px;font-weight:900}`;
+const BeatQuestFarmBad = ({ st, next = '' }) => { const [a, b] = beatQuestFarmBadLines(st, next); return <p className="bqf-bad" role="alert" data-beat-quest-farm-bad={st.farmWhy}><style>{BQF_BAD_CSS}</style><b>{a}</b><span>{b}</span></p>; };
 // 武器を育てる: 上に選んだ武器、まん中に「強化」「重ねる」の2つ、下に持っている武器
 const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, onTab = null, backLabel = '装備へ' }) => {
   const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity), held = new Set(Object.values(st.armWield).flat().filter(Boolean));
@@ -79,7 +82,7 @@ const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, o
           {canPlus && w.plus < top ? <PlateButton data-beat-quest-farm-plus disabled={busy || !st.armOk || !st.farmOk || st.mats.shard < cost} onClick={() => void act(() => beatQuestArmPlus(w.uid))}>かけら {cost}</PlateButton> : <span />}</div>
         <div className="bqf-row" data-beat-quest-farm-row="dup"><img src={food || !lootId ? bqgWeaponArt(food || w) : BEAT_QUEST_MAT_ART[lootId]} alt="" draggable={false} /><div>{!canDup ? <><b>重ねる</b>第{BEAT_QUEST_FARM_OPEN.dup}話で開く</> : w.dup >= BEAT_QUEST_ARM_GROW.dupMax ? <><b>重ねる +{w.dup}</b>これ以上は重ねられない</> : <><b>重ねる +{w.dup} → +{next.dup}</b>攻撃と効果 <em>+{up(beatQuestArmFxUp(w), beatQuestArmFxUp(next))}%</em><small>{food ? `★${1 + BEAT_QUEST_ARM_GROW.stars.indexOf(starAt) + 1}まで あと${starAt - w.dup}本` : lootId ? `${BEAT_QUEST_MATS[lootId]} ${st.farm.mats[lootId] || 0}/${BEAT_QUEST_FUSE_LOOT}` : `空いている${kind}がない`}</small></>}</div>
           {canDup && w.dup < BEAT_QUEST_ARM_GROW.dupMax ? <PlateButton data-beat-quest-farm-dup disabled={busy || !st.armOk || (!food && !loot)} onClick={() => setSure('dup')}>{food || !lootId ? `${kind}を1本` : `素材 ${BEAT_QUEST_FUSE_LOOT}つ`}</PlateButton> : <span />}</div>
-        {!st.farmOk ? <p className="mhqg-warn" role="alert" data-beat-quest-farm-bad>{beatQuestFarmBadSay('強化と分解ができません')}</p> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください</p> : null}
+        {!st.farmOk ? <BeatQuestFarmBad st={st} /> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください</p> : null}
       </div>
       <div className="bqf-list" aria-label="持っている武器">{list.map((x) => <button key={x.uid} type="button" className={`bqf-${x.rarity}`} data-beat-quest-farm-arm={x.uid} aria-pressed={x === w} aria-label={`${beatQuestArmItemName(x)}${x.plus ? ` +${x.plus}` : ''}`} onClick={() => { setUid(x.uid); setBad(false); }}><img src={bqgWeaponArt(x)} alt="" draggable={false} loading="lazy" />{x.plus ? <i>+{x.plus}</i> : null}{beatQuestArmStar(x) > 1 ? <i className="st">{'★'.repeat(beatQuestArmStar(x))}</i> : null}</button>)}</div>
       <div className="bqf-foot">{canPlus ? <><PlateButton thin data-beat-quest-farm-lock disabled={busy} onClick={() => void act(() => beatQuestArmLock(w.uid))}>{w.lock ? '鍵を外す' : '鍵をかける'}</PlateButton><PlateButton thin data-beat-quest-farm-melt disabled={busy || !free || !st.farmOk} onClick={() => setSure('melt')}>{w.lock ? '鍵つき' : free ? `分解 かけら${BEAT_QUEST_ARM_SHARDS[w.rarity]}` : '装備中'}</PlateButton></> : null}</div>

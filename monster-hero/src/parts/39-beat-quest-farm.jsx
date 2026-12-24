@@ -20,9 +20,11 @@ const BEAT_QUEST_FARM_FROM = Object.freeze({ R: 4, L: 7 }); // エピックは�
 //   読めない・この版より新しい時は farmOk が偽。使わず、書かない。知らない項目(raw)は書く時に戻す
 const BEAT_QUEST_FARM_KEY = 'mh_beat_quest_farm_v1';
 const BEAT_QUEST_FARM_OWED_MAX = 60;
-const beatQuestFarmState = (raw, readOk = true) => {
+//   farmWhy … 使えない理由。read = 開き直せば読めるかもしれない(いま読めない・新しい版の記録) / broken = 中身が壊れていて、開き直しても読めない
+const beatQuestFarmState = (raw, readOk = true, broken = false) => {
   const none = raw === null || raw === undefined, farmOk = readOk === true && (none || (beatQuestArmBox(raw) && raw.v === 1)), r = farmOk && !none ? raw : {};
-  return { farmOk, farm: { shard: beatQuestMatNum(r.shard), owed: Array.isArray(r.owed) ? r.owed : [], ...beatQuestLapState(r), raw: r } };
+  const farmWhy = farmOk ? '' : broken || (readOk === true && !(beatQuestArmBox(raw) && raw.v > 1)) ? 'broken' : 'read';
+  return { farmOk, farmWhy, farm: { shard: beatQuestMatNum(r.shard), owed: Array.isArray(r.owed) ? r.owed : [], ...beatQuestLapState(r), raw: r } };
 };
 // 周回で足した項目(素材・チケット・連勝など)は、中身がある時か、前から書いてあった時だけ書く
 const beatQuestFarmForSave = (farm) => {
