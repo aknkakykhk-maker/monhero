@@ -472,8 +472,16 @@
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-rig-yggdrasil.jsx",
+      "role": "ビートクエストの合体技の場面で使う、ユグドラシルの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
+      "file": "39-beat-quest-rig-mel-whip.jsx",
+      "role": "ビートクエストの合体技の場面で使う、メルホイップの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
       "file": "39-beat-quest-combo-s-d34.jsx",
-      "role": "ビートクエストの合体技の場面 d34(ユグドラシル + メルホイップ)。2体の切り分けと、クリームの塔・森の絵もこの中。表への登録は 39-beat-quest-combo-scene.jsx"
+      "role": "ビートクエストの合体技の場面 d34(ユグドラシル + メルホイップ)。クリームの塔・森の絵もこの中。2体の切り分けは 39-beat-quest-rig-*.jsx。表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-scene.jsx",
