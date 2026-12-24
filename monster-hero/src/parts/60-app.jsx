@@ -1257,11 +1257,13 @@ function MonsterHeroGame() {
   const CATCH_UP_SPEED = 4;
   // 追いつきをいつまで続けるか(時刻)。0なら追いつき中でない
   const catchUpUntilRef = useRef(0);
+  const quickLoopClockRef = useRef(null); // 1周の時間の記録(45-quick-loop-time.jsx)。battleMs で速回しの印を付ける
   const battleMs = useCallback((baseMs) => {
     const base = Math.max(0, Math.round(baseMs / normalizeBattleSpeed(battleSpeedRef.current)));
-    if (catchUpUntilRef.current > Date.now()) return Math.max(0, Math.round(base / CATCH_UP_SPEED));
+    if (catchUpUntilRef.current > Date.now()) { if (quickLoopClockRef.current) quickLoopClockRef.current.fast = true; return Math.max(0, Math.round(base / CATCH_UP_SPEED)); }
     // 事件簿を読んでいるあいだの3倍(上の xmasNovelQuickBoostNow)。追いつきと重ねない(追いつきのほうが速いので、そちらを優先)
     const boost = xmasNovelQuickBoostNow();
+    if (boost > 1 && quickLoopClockRef.current) quickLoopClockRef.current.fast = true;
     return boost > 1 ? Math.max(0, Math.round(base / boost)) : base;
   }, []);
   // 固有技(必殺技)を放った瞬間の衝撃(2026-10-02 ユーザー指示「全てのモンスターの固有技のモーションを強化してほしい」)。
@@ -5494,6 +5496,35 @@ function MonsterHeroGame() {
   const clearRunStage = () => { runStageRef.current = null; quickAnywhereRunRef.current = false; runBackgroundAllowedRef.current = isBackgroundRunScreen(gameStateNowRef.current); setRunStage(null); };
   // ランを進めてよいか。ランの画面を描いているとき、またはモンビーの非演奏画面で裏回し中。
   const runProgressAllowed = runStage !== null && (gameState === runStage || rhythmBackgroundRun || cardBackgroundRun || assistantLifeBackgroundRun || quickAnywhereBackgroundRun);
+  // ===== クイック∞周回の1周の時間を記録する(45-quick-loop-time.jsx・r1223-209)。記録するだけで、周回の動き・報酬には触らない =====
+  const quickLoopTimeRef = useRef(null); // 保存の控え。読み終わるまで null(読む前に書いて、前の記録を消さない)
+  const quickLoopRunning = runProgressAllowed && autoRepeat === true && isQuickMode(runMode);
+  const quickLoopRunningRef = useRef(false);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => { try { const saved = normalizeQuickLoopTime(await storeGet(QUICK_LOOP_TIME_KEY, null, false)); if (!cancelled) quickLoopTimeRef.current = saved; } catch (_) { /* 読めないときは記録しない */ } })();
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {
+    quickLoopRunningRef.current = quickLoopRunning;
+    quickLoopClockMark(quickLoopClockRef.current, quickLoopNow(), quickLoopRunning, quickLoopVisible());
+  }, [quickLoopRunning]);
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const mark = () => { quickLoopClockMark(quickLoopClockRef.current, quickLoopNow(), quickLoopRunningRef.current, quickLoopVisible()); };
+    document.addEventListener('visibilitychange', mark);
+    return () => document.removeEventListener('visibilitychange', mark);
+  }, []);
+  // 1周の終わり(次の周を始める直前・負けた時)。途中でやめた周・始めを見ていない周は残さない
+  const recordQuickLoopTime = (result) => {
+    const clock = quickLoopClockRef.current;
+    quickLoopClockRef.current = null;
+    if (!clock || clock.runId !== runIdRef.current || !quickLoopTimeRef.current || !isQuickMode(runMode)) return;
+    quickLoopClockMark(clock, quickLoopNow());
+    const next = addQuickLoopTime(quickLoopTimeRef.current, difficulty, result, { ms: clock.ms, seen: clock.seen, at: Date.now(), fast: clock.fast, ...(result === 'lose' ? { wave } : {}) });
+    quickLoopTimeRef.current = next;
+    storeSet(QUICK_LOOP_TIME_KEY, next, false);
+  };
   // 事件簿(79-screen-xmas-novel.jsx・App の外に重ねて開く)を開いているか。開閉の知らせ(XMAS_NOVEL_PRESENCE_EVENT)で描き直す(r1126-072)
   const [xmasNovelOpen, setXmasNovelOpen] = useState(() => typeof xmasNovelPresence !== 'undefined' && !!xmasNovelPresence.open);
   useEffect(() => {
@@ -13090,6 +13121,7 @@ function MonsterHeroGame() {
     // 読み込み時の正規化(文字列のIDでなければnull)を通した値を使う
     repeatRunTemplateRef.current=Object.freeze({ ...template, initialTeachingId:resolved.initialTeachingId });
     setTeachingPool([...getActiveTeachingCards()]); advanceRunStage('PICK_TEACHING');
+    quickLoopClockRef.current = isQuickMode(resolved.runMode) ? quickLoopClockStart(runIdRef.current, quickLoopNow(), quickLoopRunningRef.current, quickLoopVisible()) : null;
     return { ok:true, runId:runIdRef.current };
   };
 
@@ -18342,7 +18374,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     autoStopKeyRef.current=stopKey;
     if(stopKey&&stopKey===prevStopKey)return;
     // なぜ止まったかを帯へ出せるよう、理由を分けて渡す(2026-09-07)
-    if(hp<=0)stopAllAuto('defeat');
+    if(hp<=0){if(autoRepeatRef.current)recordQuickLoopTime('lose');stopAllAuto('defeat');}
     else if(gaveUp)stopAllAuto('retire');
     else if(gameState==='PICK_HERO')stopAllAuto('manual');
   },[hp,gaveUp,gameState]);
@@ -18375,6 +18407,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         if(!autoRepeatRef.current||!isQuickMode(runMode)||document.visibilityState==='hidden')return;
         // ∞周回の途中なら周回テンプレートが必ずあるので、ここでの動きは今までどおり。
         // テンプレートが失われていたときだけ、AUTO設定の事前設定で続けられる
+        recordQuickLoopTime('clear');
         const repeatResult=startRunFromRepeatTemplate(repeatTemplateForNewRun());
         if(repeatResult.ok){
           autoRepeatStartingRef.current=false;
@@ -24243,6 +24276,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </DebugMenuGroup>
 
               <DebugMenuGroup id="save" title="💾 保存データ・端末" desc="修行テスト・事前ダウンロード(OFFにすると端末の曲と絵を消す)">
+                <QuickLoopTimeDebug/>
                   <button onClick={openDebugTraining} className="w-full min-h-[58px] rounded-2xl border-2 border-cyan-400/50 bg-cyan-950/40 text-cyan-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">🎲 修行テスト<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">報酬・進行は保存されません</small></button>
                   {/* 事前ダウンロード(2026-10-11)。ONにすると Service Worker を登録し、設定に「ダウンロード」が出る。
                       OFFにすると Service Worker を外し、端末にためた曲・画像を消す(セーブデータ・ランキングには触れない)。

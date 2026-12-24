@@ -556,6 +556,10 @@
       "role": "裏クイック(どこでも回す)の小さな帯の置き場所。右下を第一に、画面のボタンにかからない隅を選ぶ。見た目だけ"
     },
     {
+      "file": "45-quick-loop-time.jsx",
+      "role": "クイック∞周回の1周にかかった時間の記録(mh_quick_loop_time_v1)。計算と、DEBUG MENU だけの一覧。遊び・報酬には使わない"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },
