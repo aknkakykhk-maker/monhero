@@ -9,7 +9,7 @@ const BEAT_QUEST_SCENE_D15 = Object.freeze({
     make: (Q) => ({ // 夕方の野: 橙の空と、暗い緑
       d15Dusk: () => (Q.bg ? Q.make(Q.bg.naturalWidth * 0.7, Q.bg.naturalHeight * 0.7, (x, w, h) => { x.drawImage(Q.bg, 0, 0, w, h); x.globalCompositeOperation = 'multiply'; x.fillStyle = Q.lin(x, h, [[0, '#7c6cc0'], [0.3, '#f0a4a0'], [0.48, '#ffe0a8'], [0.6, '#c8b088'], [1, '#6c6c80']]); x.fillRect(0, 0, w, h); }) : null), ...beatQuestCutArt(Q, ['B', 'L']) }),
   },
-  num: (t, wide) => (t < 3750 ? [wide ? 0.78 : 0.5, wide ? 0.3 : 0.9] : [0.5, -2]),
+  num: (t, wide) => (t < 3750 ? [wide ? 0.77 : 0.5, wide ? 0.27 : 0.9, wide ? 0.72 : 1] : [0.5, -2]),
   se: [[0, 'k-gust-1', -2], [180, 'k-whip-1', -4], [420, 'mb-p-glint', -5], ...Array.from({ length: 9 }, (_, i) => [880 + i * 115, i % 2 ? 'k-foot-1' : 'k-foot-2', -5 + (i % 3)]), [1980, 'k-gust-2', 0], [2110, 'k-whip-1', 2], [2114, 'mb-p-glint', -2], [2360, 'k-foot-1', -6], [2960, 'k-splat-2', 1], [2962, 'low-3', 1], [2966, 'k-gust-1', 0], [3800, 'k-foot-2', -4], [4250, 'mb-p-glint', -4]],
   draw: (K0, t) => {
     const K = beatQuestStageKit(K0), { g, W, H, wide, seg, mix, out, inn, back, cl, cap, T, rnd, A, X, cx, pic, light, limp, body, sword } = K, C = beatQuestCutKit(K, t, ['B', 'L']), { M, ez, jolt, noFoe, cover, lines, shine, dirt, puffs } = C, [ke, mi] = cap.map((q) => q.art), foe = A.foe, N = wide ? M * 1.25 : Math.min(M, H * 0.484);
@@ -18,7 +18,7 @@ const BEAT_QUEST_SCENE_D15 = Object.freeze({
     const mita = (x, foot, h, { L = 0.2, R = 0.2, step = 0, wing = 0, skin = 'dusk15', ...o } = {}) => body(mi, 'Mitarashi', x, foot, h, { skin, ...o, pose: { al: [L], ar: [-R], wl: [wing], wr: [-wing], ll: [0.1 * step, 0, -26 * Math.max(0, step)], lr: [0.1 * step, 0, -26 * Math.max(0, -step)] } });
 
     // ゴールの線: 地面に棒で引いた、土のみぞ。走る所と結びで、同じ場所
-    const GY = H * (wide ? 0.94 : 0.925), goal = () => { const n = 26, L = N * 0.017, ln = (dy, k, c, a) => { g.save(); g.globalAlpha *= a; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(-W * 0.05 + W * 1.1 * i / n, GY + dy - L * k * (0.5 + 0.7 * rnd(i * 3))); for (let i = n; i >= 0; i--) g.lineTo(-W * 0.05 + W * 1.1 * i / n, GY + dy + L * k * (0.5 + 0.7 * rnd(i * 5 + 2))); g.fill(); g.restore(); }; ln(L * 0.9, 1.5, '#f0d8a4', 0.75); ln(0, 1, '#4a3018', 0.9); };
+    const GY = H * (wide ? 0.9 : 0.85), goal = () => { const n = 26, L = N * 0.017, ln = (dy, k, c, a) => { g.save(); g.globalAlpha *= a; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(-W * 0.05 + W * 1.1 * i / n, GY + dy - L * k * (0.5 + 0.7 * rnd(i * 3))); for (let i = n; i >= 0; i--) g.lineTo(-W * 0.05 + W * 1.1 * i / n, GY + dy + L * k * (0.5 + 0.7 * rnd(i * 5 + 2))); g.fill(); g.restore(); }; ln(L * 0.9, 1.5, '#f0d8a4', 0.75); ln(0, 1, '#4a3018', 0.9); };
 
     if (t < 850) { C.open({ // A 開き
       up: { at: [0.44, 0.27], h: 1.7, draw: ({ x, y, h, beat }) => ken(x, y + h * 0.7, h, { aL: 0.15 + 0.1 * beat, aR: 0.15 + 0.1 * beat }) },
@@ -32,7 +32,7 @@ const BEAT_QUEST_SCENE_D15 = Object.freeze({
 
     const FX = cx, FY = H * (wide ? 0.86 : 0.6), FH = N * (wide ? 0.62 : 0.62);
     // 斬った跡: まっすぐな青いくし1本(剣士)に、丸い炎が3つ(ミタラシ)。p … くしののび / b … 炎のつき具合(0〜3) / al … 濃さ
-    const kushi = (x, y, h, p, b, al) => { if (p <= 0 || al <= 0) return; g.save(); g.translate(x, y - h * 0.47); g.rotate(-0.2); g.globalAlpha *= al; const L = Math.min(h * 1.5, W * 0.98); for (const [w, c, a] of [[0.05, '#1c5cd8', 0.75], [0.026, '#7cd0ff', 1], [0.01, '#ffffff', 1]]) { g.save(); g.globalAlpha *= a; g.fillStyle = c; g.beginPath(); g.moveTo(-L / 2, -h * w * 0.5); g.lineTo(-L / 2 + L * p * 0.94, -h * w * 0.5); g.lineTo(-L / 2 + L * p, 0); g.lineTo(-L / 2 + L * p * 0.94, h * w * 0.5); g.lineTo(-L / 2, h * w * 0.5); g.fill(); g.restore(); } for (let i = 0; i < 3; i++) { const q = back(cl(b - i)); if (q > 0) pic('fxBallL', (i - 1) * h * 0.36, 0, h * 0.4 * q * (1 + 0.05 * Math.sin(t / 40 + i)), 0, { rot: t / 260 + i }); } g.restore(); };
+    const kushi = (x, y, h, p, b, al) => { if (p <= 0 || al <= 0) return; g.save(); g.translate(x, y - h * 0.47); g.rotate(-0.2); g.globalAlpha *= al; const L = Math.min(h * 1.7, W * 0.98); for (const [w, c, a] of [[0.05, '#1c5cd8', 0.75], [0.026, '#7cd0ff', 1], [0.01, '#ffffff', 1]]) { g.save(); g.globalAlpha *= a; g.fillStyle = c; g.beginPath(); g.moveTo(-L / 2, -h * w * 0.5); g.lineTo(-L / 2 + L * p * 0.94, -h * w * 0.5); g.lineTo(-L / 2 + L * p, 0); g.lineTo(-L / 2 + L * p * 0.94, h * w * 0.5); g.lineTo(-L / 2, h * w * 0.5); g.fill(); g.restore(); } for (let i = 0; i < 3; i++) { const q = back(cl(b - i)); if (q > 0) pic('fxBallL', (i - 1) * h * 0.27, 0, h * 0.31 * q * (1 + 0.05 * Math.sin(t / 40 + i)), 0, { rot: t / 260 + i }); } g.restore(); };
 
     if (t < 2350) { // C 通りすぎる: 敵の前を、2すじの影がかけぬける
       const p = seg(t, 1980, 2240), z = 1 + 0.05 * seg(t, 1950, 2350), at = (d) => mix(-0.55, 1.65, cl(p * 1.15 - d)) * W, on = seg(t, 2110, 2200); jolt(on > 0 ? 1 - seg(t, 2110, 2230) : 0, 0.04); g.save(); g.translate(cx, FY); g.scale(z, z); g.translate(-cx, -FY); cover('d15Dusk', 1.35, 0, -H * 0.02); if (!noFoe) { K.shadow(FX, FH * 0.34, 0.45, FY); limp(foe, FX, FY, FH, { skin: 'mid', bend: 0.12 * Math.sin(on * Math.PI) }); if (t < 2110) K.mark('!?', FX + FH * 0.42, FY - FH * 1.08, N * 0.14, { c: '#ffe04d', z: back(seg(t, 1960, 2040)) }); }
@@ -51,7 +51,7 @@ const BEAT_QUEST_SCENE_D15 = Object.freeze({
     // F 結び: 線の前で、ならんでぴたり。どちらの足も線の手前、でも剣の先だけが、線をこえている
     const s = out(seg(t, 3750, 4050)), h = N * (wide ? 0.88 : 0.8) * mix(0.6, 1, s), y = GY - N * 0.06 - N * 0.3 * (1 - s), kx = cx - N * (wide ? 0.42 : 0.24), mx = cx + N * (wide ? 0.42 : 0.27), late = seg(t, 4320, 4450), poke = back(seg(t, 4100, 4230)), sl = 0.72; cover(A.bg, 1.45, 0, -H * 0.07); goal();
     K.shadow(mx, h * 0.36, 0.4, y); mita(mx, y, h, { skin: 'im', L: 0.5, R: 0.5, wing: 0.1 * Math.sin(T / 90) }); K.shadow(kx, h * 0.4, 0.4, y); ken(kx, y, h, { skin: 'im', aL: 0.1, aR: 0.1 + 0.15 * poke, sL: 2.6, sR: mix(0.9, 2.75, poke), len: sl }); if (s < 1) { puffs('L', mx + N * 0.3, y, 3); puffs('B', kx + N * 0.3, y, 5); }
-    K.sp('acts', 'x-glint', kx + h * 0.56, GY + N * 0.045, N * 0.34 * Math.sin(seg(t, 4200, 4560) * Math.PI), 0.4, 1);
+    K.sp('acts', 'x-glint', kx + h * 0.56, GY + N * 0.045, N * 0.34 * Math.sin(seg(t, 4170, 4480) * Math.PI), 0.4, 1);
     if (late > 0) K.mark('!?', mx + h * (wide ? 0.4 : 0.14), y - h * (wide ? 1.04 : 1.1), N * 0.14, { c: '#ffe04d', z: back(late) }); if (t < 3830) K.fill('#ffffff', 0.8 * (1 - seg(t, 3750, 3830)));
   },
 });
