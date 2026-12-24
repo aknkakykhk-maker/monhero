@@ -686,6 +686,14 @@
       "role": "クイック∞周回の1周にかかった時間の記録(mh_quick_loop_time_v1)。計算と、DEBUG MENU だけの一覧。遊び・報酬には使わない"
     },
     {
+      "file": "45-expedition-core.jsx",
+      "role": "遠征(見えている時間で「○周ぶん」がたまる仕組み)の計算と保存 mh_expedition_v1・時間の数え。印 EXPEDITION_RELEASE が切の間は何もしない"
+    },
+    {
+      "file": "45-expedition-ui.jsx",
+      "role": "遠征の画面(力だめしの案内・出発・受け取り・絆を分ける・演出・旅の記録・力だめしの帯)。印 EXPEDITION_RELEASE が切の間は開かない"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },

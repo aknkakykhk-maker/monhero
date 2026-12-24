@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 窓口が新しい会話を作るときの、モデルと依頼文(create_session に渡すもの)を作る。
 //
-//   node tools/ctx.js newsession <部> "<仕事の文>"            … title / model / prompt を出す
+//   node tools/ctx.js newsession <部> "<仕事の文>"            … title / model / effort / prompt を出す
 //   node tools/ctx.js newsession <部> "<仕事>" --name ナカヨシ10 … 会話の名前(担当の名前)
 //   node tools/ctx.js newsession <部> "<仕事>" --kind design   … 種類を自分で決める(watch / small / run / build / design / final / tool)
 //   node tools/ctx.js newsession <部> "<仕事>" --failed 2      … 同じ不具合を直した回数
@@ -14,7 +14,7 @@
 // 機械でそろえる(2026-11-11 社長「トークンを無駄に使わない仕組み」案A・B・F)。
 'use strict';
 const { findDept, cut, deptList, loadRouting } = require('./lib');
-const { pick } = require('./model-pick');
+const { pick, effortOf } = require('./model-pick');
 const memos = require('./memo-pick');
 const { linesNear } = require('./requests');
 
@@ -97,6 +97,7 @@ function build(d, job, { name, kind, failed, to, from } = {}) {
   return {
     title: sessionTitle(d['部'].replace(/\(.*$/, ''), who, job),
     model: r.kind.model,
+    effort: effortOf(r, job, d.id),
     kind: r.kind,
     why: r.why,
     warn,
@@ -118,6 +119,7 @@ function main() {
   console.log('# create_session に渡すもの');
   console.log(`title: ${s.title}`);
   console.log(`model: ${s.model}    ← ${s.kind['名前']}(${s.why})`);
+  console.log(`effort: ${s.effort}    ← 会話を作る時に指定する(途中では変えない。xhigh と max は社長の許可がある時だけ)`);
   console.log('permission_mode: auto    ← 必ず付ける(r1119-086・部の会話も自動で作り、社長に許可の画面を出さない)');
   // 2026-11-24 社長「Fable は俺の許可なしでは絶対に使わないで」(r1119-163)。表は Fable を出さない
   console.log('★ claude-fable-5-2 は社長の許可なしでは絶対に使わない。要ると思ったら、作る前に社長へ選択式(AskUserQuestion)で聞く。聞かずに使わない');
