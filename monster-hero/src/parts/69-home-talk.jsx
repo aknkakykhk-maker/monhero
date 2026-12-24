@@ -61,8 +61,11 @@ const useHomeTalkSpot = (fitLv = -1) => {
   React.useLayoutEffect(() => {
     const measure = () => {
       const main = document.querySelector('main.mh-home-refresh'); if (!main) return;
-      const m = main.getBoundingClientRect(), W = m.width, H = m.height;
+      const all = main.getBoundingClientRect(), W = all.width, H = all.height;
       if (!W || !H) return;
+      // 横向きの切り欠き(左右どちらでも)を避けた内側。CSS の余白 --mh-sa-left / right と同じ値
+      const css = getComputedStyle(main), sa = (k) => { const v = parseFloat(css.getPropertyValue(k)); return Number.isFinite(v) ? v : 0; };
+      const m = { left: all.left + sa('--mh-sa-left'), right: all.right - sa('--mh-sa-right'), bottom: all.bottom }, IW = m.right - m.left;
       const kind = W > H * 1.2 && H < 600 ? 'land' : H <= 620 || W < 360 ? 'small' : H <= 720 ? 'mid' : 'tall';
       const fit = fitLv >= 0 ? HOME_TALK_FIT[kind === 'land' ? 'land' : 'tall'][fitLv] : null, size = { ...HOME_TALK_SIZE[kind], ...(fit || {}) };
       const news = main.querySelector('.mh-hr-news'), band = main.querySelector('.mh-hr-news>.mh-home-band');
@@ -73,7 +76,7 @@ const useHomeTalkSpot = (fitLv = -1) => {
       const left = beside ? bb.right + 12 : m.left + 8;
       // 横は、レイドの絵(吹き出しを出すと右へ寄る)と右上の時計・周回の札の手前まで
       const wall = Math.min(m.right - 8, jr && jr.width ? jr.left - 14 : 1e5, jn && jn.width && W > H ? jn.left - 12 : 1e5, beside && rib ? rib.getBoundingClientRect().left - 14 : 1e5);
-      const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left)) : Math.min(W - 16, size.max);
+      const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left)) : Math.min(IW - 16, size.max);
       // 周回の札(右上)に ✕ がかからないように、その下へ下げる
       const lap = document.querySelector('button[data-quick-anywhere][data-screen="HOME"]'), l = lap ? lap.getBoundingClientRect() : null;
       const top = beside ? bb.top + 7 : Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0);
@@ -179,7 +182,7 @@ function HomePeerTalkSign({ beside = false, at: box = null }) {
   const h = beside ? 44 : roomy ? 36 : 32, fw = Math.round(h * (spoke.length > 2 ? 0.86 : 1.05)), w = fw * spoke.length;
   const names = spoke.map(id => assistantById(id).name).join('と');
   const at = beside ? { left: 'calc(100% + 12px)', top: 4 } : roomy ? { left: box.S.aw + 8, top: -19 - h }
-    : under ? { left: box.spot.signX, top: box.spot.signY } : land ? { left: 8 - box.spot.left, top: box.spot.bandB + 8 } : { right: 59, top: 7 - h };
+    : under ? { left: box.spot.signX, top: box.spot.signY } : land ? { left: 0 - box.spot.dx, top: box.spot.bandB + 8 } : { right: 59, top: 7 - h };
   return (
     <button type="button" className="mh-talk-mark" data-home-peer-talk-mark data-low={!beside && !land && !roomy ? '' : undefined} data-home-talk-sign={next.reaction ? 'reaction' : 'talk'} aria-label={`${names}の会話を見る`}
       onClick={(ev) => { ev.stopPropagation(); ASSISTANT_PEER_STORE.set({ homeOpenAt: Date.now() }); }} style={{ ...at, width: w, height: h }}>

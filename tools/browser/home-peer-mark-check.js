@@ -112,6 +112,21 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
         return { opened: opened === t.id, kept, gone, again, changed: b0 !== b1, before, after };
       });
       check(`⑤ ${vp.tag}: 途中で離れても会話は残り、見終えると外れて2回は見られない。返事を選んだ会話は、選んだ時に外れる`, g.opened && g.kept && g.gone && !g.again && g.before && !g.after, JSON.stringify(g));
+      // ⑥ 「会話を自動で進める」が入の人は、前と同じく見なくても点が付き、会話は残る。あとで読んでも2重に付かない。切の人には付かない
+      if (vp === VPS[0]) {
+        const p = await page.evaluate(async () => {
+          const S = ASSISTANT_PEER_STORE, wait = (ms) => new Promise(r => setTimeout(r, ms)), bond = () => JSON.stringify(S.state.bond);
+          const t0 = assistantPeerTalkList().filter(x => x.pair && !x.choice && !x.special)[1], t = { ...t0, lines: t0.lines.slice(0, 1) };
+          if (document.querySelector('[data-assistant-peer-close]')) { document.querySelector('[data-assistant-peer-close]').click(); await wait(300); }
+          assistantPeerHomeWaitSave([{ talk: t, special: false, reaction: false }]);
+          const b0 = bond(); await wait(4200); const off = bond() === b0;
+          await assistantPeerAutoSet(true); await wait(4200);
+          const b1 = bond(), x = (S.state.homeWait || [])[0], on = b1 !== b0 && !!x && x.paid === true && !document.querySelector('[data-assistant-peer-talk]');
+          S.set({ homeOpenAt: Date.now() }); await wait(300); const el = document.querySelector('[data-assistant-peer-close]'); if (el) el.click(); await wait(400);
+          return { off, on, read: !!el, once: bond() === b1, gone: !(S.state.homeWait || []).length };
+        });
+        check(`⑥ ${vp.tag}: 「自動で進める」が入なら、見なくても前と同じく点が付き、読んでも2重に付かない`, p.off && p.on && p.read && p.once && p.gone, JSON.stringify(p));
+      }
     } catch (e) { check(`${vp.tag}: 最後まで確かめられる`, false, String(e).split('\n')[0]); }
     await ctx.close();
   }
