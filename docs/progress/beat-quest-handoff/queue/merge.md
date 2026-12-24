@@ -237,6 +237,7 @@
 | r1223-580 | セイヤくん3 | claude/xmas-special-show-1225 | 2fe9ad02c26a5e4b1beb11a0d73c3161c5dd49cc | 2026-12-25 07:29 | 2026-12-25 08:13 | 準備済み | [#10799](https://github.com/aknkakykhk-maker/monhero/pull/10799) | CI 全部成功・ミハリ OK・社長 OK。マージ係へ渡した |
 | bout-next-tex | オチナイくん5 | claude/bout-next-tex-20261225 | e573b6530f7d21fdab550afb41b8a23164d0fce8 | 2026-12-25 07:54 | 2026-12-25 07:56 | 準備済み | [#10802](https://github.com/aknkakykhk-maker/monhero/pull/10802) | モンサクの試合の技の始まりの止まりを無くす(見た目は変わらない・ミハリ不要) |
 | friend-now-20261225 | トモくん | claude/friend-now-mihon-1225 | 6aa39f2635dda239ff8989f4dc5b377fdcd989b2 | 2026-12-25 08:09 | 2026-12-25 08:10 | 準備済み | [#10804](https://github.com/aknkakykhk-maker/monhero/pull/10804) | フレンドが何をしているかの中身と絵。社長 OK r1223-604・605・627・ミハリくん18 OK(6aa39f263)・手元513本 OK・CI 待ち |
+| bq61-long-task-tool | ビークエくん61 | claude/beat-quest-long-task-tool-20261225 | 3f4d024c863ea25f3a72b64e7b2bedb8ae0aa6da | 2026-12-25 08:15 | 2026-12-25 08:15 | 準備済み | 未作成 | 夜の検査に足す測る道具・手元で最新の main を取り込み済み |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
