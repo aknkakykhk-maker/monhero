@@ -2256,7 +2256,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // 物語・修行の基準威力は初戦から一律1.5倍。話数や装備の有無で切り替えない。
     // 技のランクや武器技かどうかではなく、相性・追加効果などを乗せた後の小さい一撃を補う。
     // 成績50〜60%で補助を開き、最大+50%。同じ装備と成績では、元が大きい一撃ほど補正後も大きい。
-    const power = adventure ? 1.5 * (st.armed ? 1 : m.adventurePower || 1) : 1;
+    const power = adventure ? 1.5 * (st.armed ? (t && t.from !== 'arm' ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;
     const arm = st.armed ? beatQuestArmHit(st, now.i, t, { good: beatQuestElVs(m.el || beatQuestElOf(m.sp), st.foe.el || beatQuestElOf(st.foe.sp)) === 'good' }) : null;
     const armMul = arm ? arm.mul * (1 + beatQuestPierceAdd(defense, kind, arm.pierce * 100)) * beatQuestQuirkTaken(st) * beatQuestExMul(st, now.i) : 1, dealt0 = st.dealt;
     const finishHit = (dmg) => {
@@ -2264,7 +2264,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (adventure && raw > 0.5 && !(t && t.from === 'arm')) { // 新しい武器の技には下駄をはかせない(有利や応援の分が打ち消されるため)
         // 基準とする上限は成績の二乗で上げ、鍛冶などによる威力の伸びに沿わせる。
         const ideal = power * Math.min(250, 475 * raw * raw);
-        const ratio = Math.min(0.5, Math.max(0, 1 - dmg / ideal)) * Math.min(1, (raw - 0.50) / 0.10);
+        const ratio = Math.min(st.armed ? BEAT_QUEST_ARM_RULE.ownLift : 0.5, Math.max(0, 1 - dmg / ideal)) * Math.min(1, (raw - 0.50) / 0.10);
         hit = Math.round(dmg * (1 + ratio));
       }
       // 貫通や相性を先に計算し、共通の割合を最後に掛ける。技同士の強さの順はこれで変わらない。

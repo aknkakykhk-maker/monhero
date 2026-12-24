@@ -75,8 +75,8 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
           {shut ? <span className="mhqg-tile empty shut" aria-label={`${name}は第${BEAT_QUEST_ARM_SLOT_AT[i]}話で開く`}>{BQG_LOCK}</span>
             : w ? <BeatQuestArmTile w={w} sp={m.sp} on={pick === `arm${i}`} onClick={() => onPick(`arm${i}`)} />
               : <button type="button" className="mhqg-tile empty" aria-pressed={pick === `arm${i}`} aria-label={`${name}を選ぶ`} onClick={() => onPick(`arm${i}`)} />}
-          <p style={w && !shut ? bqgNameFit(beatQuestArmName(w)) : undefined}>{shut ? `第${BEAT_QUEST_ARM_SLOT_AT[i]}話` : beatQuestArmName(w)}</p>
-          <b className="pv">{shut ? 'で開く' : w ? BQA_SHORT[w.form] : '自分の技'}</b>
+          <p style={w && !shut ? bqgNameFit(beatQuestArmItemName(w)) : undefined}>{shut ? `第${BEAT_QUEST_ARM_SLOT_AT[i]}話` : w ? beatQuestArmItemName(w) : 'なし'}</p>
+          <b className="pv">{shut ? 'で開く' : w ? beatQuestArmName(w) : '自分の技'}</b>
         </figure>
       );
     })}
@@ -115,7 +115,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         {bad ? <p className="mhqg-compare-guide" role="alert">保存できませんでした。もう一度お試しください</p> : null}
       </div>
       <div className="mhqg-compare-actions">
-        {diff ? <><ChipButton data-beat-quest-arm-reselect onClick={() => setCand(undefined)}>選び直す</ChipButton><PlateButton data-beat-quest-arm-go disabled={busy || no} onClick={() => void go()}>{no ? 'この子は装備できない' : next ? '持たせる' : '武器を外す'}</PlateButton></>
+        {diff ? <><ChipButton data-beat-quest-arm-reselect onClick={() => setCand(undefined)}>選び直す</ChipButton><PlateButton data-beat-quest-arm-go disabled={busy || no} onClick={() => void go()}>{no ? '装備できない' : next ? '持たせる' : '武器を外す'}</PlateButton></>
           : cur ? <ChipButton data-beat-quest-arm-off onClick={() => setCand(null)}>外す</ChipButton> : null}
       </div>
     </section>
