@@ -25,7 +25,7 @@ html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
 .fn-bg{position:absolute;z-index:-1;inset:0;border-radius:10px;background-size:cover}.fn-bg::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0b1512f2 0 46%,#0b151299 62%,#0b151226 80%)}
 .fn-t{min-width:0;flex:1;padding-left:2px}.fn-t>*{display:block}
 .fn-t>b{overflow:hidden;color:#fff6dc;font-size:15px;font-weight:900;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}.fn-t>b.long{font-size:13px}
-.fn-t>em{color:#7fe0a0;font-size:11px;font-style:normal;font-weight:800;line-height:1.45;white-space:nowrap}.fn-t>em>i{margin-left:10px;font-style:normal}
+.fn-t>em{color:#7fe0a0;font-size:11px;font-style:normal;font-weight:800;line-height:1.45}.fn-t>em>*{display:inline-block;margin-right:8px;font-style:normal;white-space:nowrap}.fn-t>em.idle,.fn-now>em.idle{color:#fcd34d}
 .fn-t>strong{color:#fff6dc;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.fn-t>strong.long{font-size:11px}
 .fn-t>small{overflow:hidden;color:#fde68a;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
 .fn-art{position:relative;display:flex;flex:none;width:84px;height:64px;align-items:flex-end;justify-content:center}
@@ -40,7 +40,7 @@ html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
 .fn-stage .fn-jk{width:116px;height:116px}.fn-stage .fn-jk>i{right:-10px;padding:1px 8px;font-size:13px}
 .fn-now{display:flex;min-height:44px;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 12px;border-radius:0 0 9px 9px;background:#0b1512e0}
 .fn-now>em{flex:none;color:#7fe0a0;font-size:13px;font-style:normal;font-weight:900}.fn-now>b{min-width:0;color:#fff6dc;font-size:16px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}.fn-now>small{flex:none;margin-left:auto;color:#cdbf9b;font-size:11px;font-weight:700}
-@media(max-width:359px){.fn-t>em>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
+@media(max-width:359px){.fn-t>em:not(.idle)>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
 @media(orientation:landscape) and (max-height:600px){.fn-stage .rfb-me-stage{height:140px}.fn-stage .rfb-me-face{width:96px;height:96px}.fn-stage .fn-art .mon{width:116px;height:116px}.fn-stage .fn-art .stand{height:128px}.fn-stage .fn-jk{width:104px;height:104px}}
 `;
 // 絵1つ。曲=ジャケットと難易度 / モンスター(遠征は顔ぶれ) / 助手の部屋=その助手。中身が無い時は、その人の好きなモンスター
@@ -387,7 +387,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               {view && <section data-friend-now className="rfb-me-card rfb-buddy fn-stage"><style>{FRIEND_NOW_CSS}</style>
                 <img className="bg" src={view.bg} alt="" draggable={false} style={{ objectPosition: view.pos }}/>
                 <div className="rfb-me-stage"><span className="rfb-me-face">{avatar(selected.otherId, 'h-full w-full', 'text-4xl')}</span><FriendNowArt view={view} favorite={fav ? fav.monsterId : null} big/></div>
-                <div className="fn-now"><em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined}>● {view.what}</em>{view.long ? <b style={JA_WRAP_STYLE}>{jaWrap(view.long)}</b> : null}{view.extra ? <small>{view.extra}</small> : null}</div>
+                <div className="fn-now"><em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined} className={seen.auto ? 'idle' : undefined}>● {view.what}</em>{view.long ? <b style={JA_WRAP_STYLE}>{jaWrap(view.long)}</b> : null}{view.extra ? <small data-friend-presence-sub={seen.idle ? '' : undefined}>{view.extra}</small> : null}</div>
               </section>}
               {buddy && !view && <section className="rfb-me-card rfb-buddy">
                 <img className="bg" src="images/home-refresh/home/profile-stage.webp" alt="" draggable={false}/>
@@ -569,7 +569,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
           <span className="fn-bg" aria-hidden="true" style={{ backgroundImage: `url(${scene.bg})`, backgroundPosition: scene.pos }}/>
           <span className="rfb-face on">{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
           <div className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}>{look.userName}</b>
-            <em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined}>● {scene.what}{scene.extra ? <i>{scene.extra}</i> : null}</em>
+            <em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined} className={seen.auto ? 'idle' : undefined}><span>● {scene.what}</span>{scene.extra ? <i data-friend-presence-sub={seen.idle ? '' : undefined}>{scene.extra}</i> : null}</em>
             {scene.main ? <strong className={scene.main.length > 18 ? 'long' : undefined} style={JA_WRAP_STYLE}>{jaWrap(scene.main)}</strong> : null}
             {notes[view.otherId] ? <small data-friend-note-label>{notes[view.otherId]}</small> : null}</div>
           <FriendNowArt view={scene} favorite={mon ? sum.favorite.monsterId : null}/>

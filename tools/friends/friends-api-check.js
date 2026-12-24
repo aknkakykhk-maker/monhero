@@ -300,6 +300,8 @@ const statusOf = (a, b) => {
     const bad = [null, 'x', {}, [], ['s', 'himitsu', 'HARD'], ['s', 'songA', 'zzz'], ['s', { a: 1 }, 'HARD'], ['g', '__proto__', 3], ['b', 'zzz', 1], ['x', 'zzz'], ['s', 1, 2, 3, 4, 5, 6]];
     check('中身: 壊れた値・知らない値を受け取っても捨てる(落ちない)', bad.every((v) => api.friendsNormalizeNow(v) === null));
     const t0 = 1e12, see = (place, rec, ago = 60000) => { const records = api.friendsNormalizeRecords(rec), seen = api.friendsPresenceText(place, t0 - ago, t0, records); return { seen, view: api.friendsNowView(place, records, seen) }; };
+    const idles = ['home', 'rhythm', 'success', 'battle', 'market', 'other'].map((place) => see(place, { im: 34 })), auto = see('battle', { au: 1, im: 34, nw: ['b', 'challenge', 3, 'Pixie'] });
+    check('中身: 10分以上操作なしは、どの場所でも絵つきの形に「34分 操作なし」を出す。9分・周回中は出さない(前と同じ条件・r1223-627)', idles.every((x) => x.seen.auto && x.view.extra === '34分 操作なし') && !see('rhythm', { im: 9 }).view.extra && auto.view.extra === '' && auto.view.main === 'チャレンジ', JSON.stringify(idles.map((x) => x.view)));
     const a = see('rhythmPlay', { nw: ['s', 'songA', 'HARD'] }), b = see('rhythmPlay', {}), c = see('home', {}), d = see('success', { nw: ['g', 'Pixie', 16] }), e = see('success', { nw: ['g', 'Pixie', 16] }, 3600000), f = see('home', { nw: ['s', 'songA', 'HARD'] });
     check('中身: 絵つきの形は、曲・育成・古い版の人(場所だけ)で出て、ホーム・閉じている人・場所と合わない中身では出ない', a.view.song.songId === 'songA' && a.view.diff.id === 'HARD' && b.view.main === 'モンヒロビート' && !b.view.song
       && c.view === null && c.seen.text === 'ホームにいます' && d.view.main === 'ピクシー' && d.view.extra === '2年目 11月' && d.seen.text === '育成中 ピクシー' && e.view === null && f.view === null && f.seen.text === 'ホームにいます', JSON.stringify([a.seen, d]));

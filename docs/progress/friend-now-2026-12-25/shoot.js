@@ -37,6 +37,8 @@ const PEOPLE = [
   { id: 'p-yuzu', name: 'ゆずこしょう', icon: 'Ham', place: 'battle', rec: { nw: ['b', 'extreme', 12, 'Ham'] }, fav: 'Ham', ago: 2 },
   { id: 'p-kohaku', name: 'こはく', icon: 'Oboro', place: 'other', rec: { pl: 'life', lv: 'h', la: 'kiki' }, fav: 'Oboro', ago: 1 },
   { id: 'p-mae', name: '前の版の人', icon: 'Mocchi', place: 'rhythm', rec: {}, fav: 'Mocchi', ago: 1 },
+  { id: 'p-okihanashi', name: 'おきっぱなし', icon: 'Ham', place: 'rhythm', rec: { im: 1234 }, fav: 'Ham', ago: 1 },
+  { id: 'p-shukai', name: '周回の人', icon: 'Pixie', place: 'market', rec: { au: 1, nw: ['b', 'quick', 0, 'Pixie'] }, fav: 'Pixie', ago: 1 },
   { id: 'p-ie', name: 'ホームの人', icon: 'Mocchi', place: 'home', rec: {}, fav: 'Mocchi', ago: 1 },
   { id: 'p-riku', name: 'りくがめ', icon: 'Monol', place: 'home', rec: { nw: ['g', 'Tiger', 3] }, fav: 'Monol', ago: 180 },
 ];
@@ -83,7 +85,7 @@ const PEOPLE = [
       // WHAT … 写真の頭の名前(before / after)
       await shot(`${WHAT}-list-${w}`);
       await page.evaluate(() => [...document.querySelectorAll('[data-friend-row]')].pop().scrollIntoView({ block: 'end' })); await page.waitForTimeout(500); await shot(`${WHAT}-list-shita-${w}`);
-      for (const [id, n] of [['p-sora', 'song'], ['p-nagai', 'nagai'], ['p-haru', 'ensei'], ['p-minato', 'ikusei'], ['p-ie', 'home']]) { await open(id); await shot(`${WHAT}-${n}-${w}`); await back(); }
+      for (const [id, n] of [['p-sora', 'song'], ['p-nagai', 'nagai'], ['p-haru', 'ensei'], ['p-okihanashi', 'oki'], ['p-minato', 'ikusei'], ['p-ie', 'home']]) { await open(id); await shot(`${WHAT}-${n}-${w}`); await back(); }
       await page.evaluate(() => [...document.querySelectorAll('.mh-tab')].find((b) => b.innerText.trim() === '追加').click()); await page.waitForSelector('[data-friend-presence-setting]');
       await page.evaluate(() => document.querySelector('[data-friend-presence-setting]').scrollIntoView({ block: 'center' })); await page.waitForTimeout(400); await shot(`${WHAT}-settei-${w}`);
       await ctx.close();

@@ -732,9 +732,11 @@ const friendsNowView = (place, records, seen) => {
   const cut = (text) => text.replace(/^[^\s]+\s/, ''); // 頭の絵文字を外す
   const make = (scene, w, art = {}) => ({ what: w.what, main: w.main || '', long: w.long || w.main || '', extra: w.extra || '', bg: scene[0], pos: scene[1], song: null, diff: null, mons: [], assistant: '', ...art });
   if (seen.auto) {
-    if (nw && nw.k === 'x') return make(FRIEND_SCENES.trip, words, { mons: nw.mons });
-    if (seen.trip) return make(FRIEND_SCENES.trip, { what: '遠征中' });
-    return make(FRIEND_SCENES.battle, { what: 'オート周回中', main: nw && nw.k === 'b' ? words.main : (FRIEND_PLACE_VIEW[place] || [])[2] || '' }, { mons: nw && nw.k === 'b' && nw.mon ? [nw.mon] : [] });
+    // 操作なしの分は、前と同じ条件・同じ数え方で必ず出す(r1223-627 社長「「操作なし」は残す」)。どこを開いたままかは省いて短くする
+    const extra = seen.idle ? `${seen.idle}分 操作なし` : '';
+    if (nw && nw.k === 'x') return make(FRIEND_SCENES.trip, { ...words, extra }, { mons: nw.mons });
+    if (seen.trip) return make(FRIEND_SCENES.trip, { what: '遠征中', extra });
+    return make(FRIEND_SCENES.battle, { what: 'オート周回中', extra, main: nw && nw.k === 'b' ? words.main : (FRIEND_PLACE_VIEW[place] || [])[2] || '' }, { mons: nw && nw.k === 'b' && nw.mon ? [nw.mon] : [] });
   }
   if (nw && nw.k === 's' && place === 'rhythmPlay') return make(FRIEND_SCENES.beat, words, { song: friendsNowSong(nw.song), diff: friendsNowDifficulty(nw.diff) });
   if (nw && nw.k === 'g' && place === 'success') return make(FRIEND_SCENES.success, words, { mons: [nw.mon] });
@@ -753,9 +755,8 @@ const friendsPresenceText = (place, updatedAtMs, nowMs, records = null) => {
   const playing = place === 'rhythmPlay' || place === 'cardBattle';
   if (online && records && !playing && (records.au || records.im >= FRIEND_IDLE_AUTO_MIN)) {
     const trip = !records.au && typeof expeditionOn === 'function' && expeditionOn(), going = trip && records.nw && records.nw.k === 'x' ? friendsNowWords(records.nw) : null;
-    if (going) return { online: true, auto: true, trip: true, text: `${FRIEND_EXPEDITION_TEXT} ${going.main}`, sub: '' };
     const where = FRIEND_IDLE_OPEN_TEXT[place] || FRIEND_IDLE_OPEN_TEXT.other;
-    return { online: true, auto: true, ...(trip ? { trip: true } : {}), text: trip ? FRIEND_EXPEDITION_TEXT : FRIEND_AUTO_TEXT, sub: records.au ? (place && place !== 'other' && place !== 'home' ? FRIEND_PLACE_TEXT[place] : '') : `${where}を開いたまま ${records.im}分 操作なし` };
+    return { online: true, auto: true, ...(trip ? { trip: true } : {}), ...(records.au ? {} : { idle: records.im }), text: going ? `${FRIEND_EXPEDITION_TEXT} ${going.main}` : trip ? FRIEND_EXPEDITION_TEXT : FRIEND_AUTO_TEXT, sub: records.au ? (place && place !== 'other' && place !== 'home' ? FRIEND_PLACE_TEXT[place] : '') : `${where}を開いたまま ${records.im}分 操作なし` };
   }
   if (online && place === 'life') { const sp = friendsLifeSpotText(records); if (sp) return { online: true, text: sp[0], long: sp[1] }; }
   // 中身がある時は短く「演奏中 曲名」「育成中 ライガー」(招待の行・訪ねた家の見出しにも出る)

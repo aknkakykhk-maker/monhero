@@ -332,12 +332,12 @@ const badgeProblems = (page) => page.evaluate(() => {
       await page.locator('[data-friend-row="mio-0001"]').waitFor({ timeout: 15000 });
       await page.waitForFunction(() => document.querySelectorAll('[data-friend-presence-auto]').length >= 2, null, { timeout: 8000 }).catch(() => {});
       { const t = await page.locator('[data-friend-row]').allInnerTexts();
-        check(`⑮ フレンドの一覧に「オート周回中」「遠征中」(開いたまま25分)「演奏中」が、場所の絵つきで(${v.id})`, t.some(x => /あおい/.test(x) && /オート周回中/.test(x)) && t.some(x => /みお/.test(x) && /遠征中/.test(x)) && (await page.locator('[data-friend-row] .fn-bg').count()) >= 3 && t.some(x => /ゆうと/.test(x) && /演奏中/.test(x)), t.join(' | ').slice(0, 200)); }
+        check(`⑮ フレンドの一覧に「オート周回中」「遠征中」(開いたまま25分)「演奏中」が、場所の絵つきで(${v.id})`, t.some(x => /あおい/.test(x) && /オート周回中/.test(x)) && t.some(x => /みお/.test(x) && /遠征中\s*25分 操作なし/.test(x)) && (await page.locator('[data-friend-row] .fn-bg').count()) >= 3 && t.some(x => /ゆうと/.test(x) && /演奏中/.test(x)), t.join(' | ').slice(0, 200)); }
       await shot(page, `${v.id}-11-presence-list`);
       await page.locator('[data-friend-row="mio-0001"]').click();
       await page.waitForFunction(() => document.querySelector('[data-friend-now]'), null, { timeout: 8000 }).catch(() => {});
-      // 遠征の公開(2026-12-25)から、開いたまま操作なしの人は「⚡ オート周回中」ではなく「🥾 遠征中」と出る。絵つきの形(r1223-604)では、プロフィールの上の絵が場面に変わり、「操作なし」の行は出さない
-      check(`⑮ プロフィールの上の絵が「遠征中」の場面になり、「操作なし」の行は出ない(${v.id})`, /遠征中/.test(await page.locator('[data-friend-now] [data-friend-presence]').innerText().catch(() => '')) && (await page.locator('[data-friends-profile] [data-friend-presence-sub]').count()) === 0);
+      // 遠征の公開(2026-12-25)から、開いたまま操作なしの人は「⚡ オート周回中」ではなく「🥾 遠征中」と出る。絵つきの形(r1223-604)では、プロフィールの上の絵が場面に変わり、操作なしの分は短く残す(r1223-627)
+      check(`⑮ プロフィールの上の絵が「遠征中」の場面になり、「25分 操作なし」も出る(${v.id})`, /遠征中/.test(await page.locator('[data-friend-now] [data-friend-presence]').innerText().catch(() => '')) && /^25分 操作なし$/.test(await page.locator('[data-friend-now] [data-friend-presence-sub]').innerText().catch(() => '')));
       await shot(page, `${v.id}-11b-presence-profile`);
       await page.locator('[data-alf-profile-visit]').waitFor({ timeout: 10000 });
       await page.waitForFunction(() => document.querySelector('[data-alf-profile-visit-why]') && !/読み込んで/.test(document.querySelector('[data-alf-profile-visit-why]').innerText), null, { timeout: 8000 }).catch(() => {});
