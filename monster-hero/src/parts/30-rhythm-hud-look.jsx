@@ -172,8 +172,12 @@ const rhythmHudLookJudgeRoom=(root,scale)=>{const area=root.querySelector('[data
   // 判定線の高さは設定の値(--mh-judgment-line-bottom)から読む。RHYTHM_JUDGMENT_LINE_Y は、演奏の側が線を測ってから決まるので、ここではまだ前の曲の値のことがある
   const line=H*(parseFloat(getComputedStyle(area).getPropertyValue('--mh-judgment-line-bottom'))||12)/100,above=RHYTHM_HELL_SKY_TEXT.id==='above',lift=sky?RHYTHM_SKY_LIFT.ratio*H:0,room=above?0:lift,tight=room>0&&room<160*scale;   // 設定で空中の字を線の上に出しているときは、重ならない
   let k=scale,g=line+(sky?38:H*(/raise|both/.test(ground&&ground.dataset.rhythmJudgeTextPos||'')?.26:.18)),up=line+lift+(above?38:-64);
-  if(tight){k=Math.min(scale,(W-8)/RHYTHM_HUD_INK.judgeWidth());const c=room*.27;g=line+c-44*k;up=line+room-c-44*k;root.setAttribute('data-hl-tight','1');}else root.removeAttribute('data-hl-tight');
-  RHYTHM_HUD_INK.place(tight,!above,k,W);
+  // 横の画面では、地上の字を判定線の下(ノーツが来ない所)へ置く。線の上に置くと、叩く直前のノーツが字の後ろに隠れる(2026-12-24 r1223-214 社長の選択。縦は、線の下が親指で隠れるので今までどおり)。
+  // 字の真ん中から上へ 19px・下へ 41px(FAST/SLOW を字の横へ回すと 22px)。ずれメーターを出しているときは、その下に 13px。線の下が狭い設定で入らなければ、今までどおり線の上に置く
+  const meter=!!root.querySelector('[data-rhythm-timing-meter]'),mid=line-10-19*k,low=!(W>H)?0:mid-(meter?54:41)*k>=2?1:mid-(meter?36:22)*k>=2?2:0;
+  if(low){g=mid-44*k;root.setAttribute('data-hl-low',String(low));}else root.removeAttribute('data-hl-low');
+  if(tight&&!low){k=Math.min(scale,(W-8)/RHYTHM_HUD_INK.judgeWidth());const c=room*.27;g=line+c-44*k;up=line+room-c-44*k;root.setAttribute('data-hl-tight','1');}else root.removeAttribute('data-hl-tight');
+  RHYTHM_HUD_INK.place(low?low===2:tight,!above,k,W);
   root.style.setProperty('--hl-gb',`${Math.round(g)}px`);root.style.setProperty('--hl-sb',`${Math.round(up)}px`);root.style.setProperty('--hl-jk',k.toFixed(3));};
 
 // 能力の残り時間(秒)を、出している本人の肩に出す。30-rhythm-play.jsx の毎コマの処理から呼ぶ。書くのは数字が変わったときだけ(0.1秒ごと)
@@ -519,7 +523,7 @@ ${M} [data-combo-pos="LEFT"] [data-hl-ink="combo"]{right:auto;left:-6px;transfor
 ${M} [data-hl-ink="judge"]{max-width:none}
 ${M} :is([data-rhythm-judgment-display],[data-rhythm-sky-judgment-display]){left:0${X};width:100%${X};scale:1${X};bottom:var(--hl-gb,calc(var(--mh-judgment-line-bottom,12%) + 38px))${X}}${M} [data-rhythm-sky-judgment-display]{bottom:var(--hl-sb)${X}}
 /* ずれメーター: 字の下(FAST/SLOW の下)。背の低い画面では、空中の字との間 */
-${M} [data-rhythm-timing-meter]{top:auto;bottom:calc(var(--hl-jk)*-9px)${X};margin:0${X};scale:var(--hl-jk)}${M}[data-hl-tight] [data-rhythm-timing-meter]{bottom:calc(var(--hl-jk)*62px)${X}}
+${M} [data-rhythm-timing-meter]{top:auto;bottom:calc(var(--hl-jk)*-9px)${X};margin:0${X};scale:var(--hl-jk)}${M}[data-hl-tight] [data-rhythm-timing-meter]{bottom:calc(var(--hl-jk)*62px)${X}}${M}[data-hl-low="2"] [data-rhythm-timing-meter]{bottom:calc(var(--hl-jk)*8px)${X}}${M}[data-hl-low] [data-rhythm-effect-cap-notice]{left:3%;transform:none;translate:none;padding:2px 8px;font-size:10px}${M}[data-hl-low] [data-rhythm-effect-cap-why]{display:none}
 ${M} [data-hl-digits]{position:relative;display:block;height:46px}
 ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]){top:var(--hl-ct)${X};right:var(--hl-r)${X}}
 ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo]{font-size:calc(min(46px,11.8cqw)*var(--mh-combo-size,1))${X}}
