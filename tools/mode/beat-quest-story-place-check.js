@@ -9,13 +9,16 @@ let failed = 0; const check = (name, ok, d = '') => { if (!ok) failed += 1; cons
 const box = { console, localStorage: { getItem: () => null } }; box.window = box; box.globalThis = box; vm.createContext(box);
 vm.runInContext(`${read('monster-hero/data/assistants.js')};globalThis.__lines = beatQuestStoryLines;`, box);
 const lines = box.__lines, art = new Set([...read('monster-hero/data/breeder.js').matchAll(/^\s+(bq\w*):\s*STORY_BG_/gm)].map((m) => m[1]));
-const bare = [], moved = [];
+const bare = [], moved = [], bareMid = [];
 for (let no = 1; no <= 120; no++) {
-  const end = lines(no, 'end'), start = [...lines(no, 'start'), ...lines(no, 'boss')]; if (!end.length) continue;
+  const end = lines(no, 'end'), start = [...lines(no, 'start'), ...lines(no, 'mid'), ...lines(no, 'boss')]; if (!end.length) continue;
   if (!end[0].bg) bare.push(no);
+  // 戦いの間に流す分(mid)がある話は、mid とボスの前も別に流れる
+  const mid = lines(no, 'mid'), boss = lines(no, 'boss'); if (mid.length) { if (!mid[0].bg) bareMid.push(`${no}:mid`); if (boss.length && !boss[0].bg) bareMid.push(`${no}:boss`); }
   const places = new Set(start.map((l) => l && l.bg).filter(Boolean)); if (no <= 30 && end[0].bg && !places.has(end[0].bg)) moved.push(`${no}:${end[0].bg}`);
 }
 check('勝った後のお話は、どの話も1行目から背景がある', !bare.length, bare.join(','));
+check('戦いと戦いの間のお話も、1行目から背景がある', !bareMid.length, bareMid.join(' '));
 // 第18話は、門の先の海の底へ場所が替わる台本
 check('勝った後のお話は、その話で見ていた場所から始まる', !moved.filter((x) => !/^18:/.test(x)).length, moved.join(' '));
 const src = read('monster-hero/src/parts/39-beat-quest-battle.jsx'), table = (/const BEAT_QUEST_STORY_BATTLE_BG = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(src) || [])[1] || '';

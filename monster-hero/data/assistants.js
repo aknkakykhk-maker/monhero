@@ -19228,7 +19228,7 @@ const beatQuestStoryLines = (no, which) => {
     const from = out.length; seg(pick('end'), mEnd);
     // 勝った後のお話は別に流すので、頭に背景が無い話は、始まり〜ボスの前の終わりの場所を引き継ぐ(無いと暗い幕だけで流れる)
     if (which === 'end' && out[from] && !out[from].bg) {
-      const place = [...beatQuestStoryLines(no, 'start'), ...(split ? beatQuestStoryLines(no, 'boss') : [])].reduce((x, l) => (l && l.bg && l.bg !== 'none' ? l.bg : x), '');
+      const place = [...beatQuestStoryLines(no, 'start'), ...(split ? [...beatQuestStoryLines(no, 'mid'), ...beatQuestStoryLines(no, 'boss')] : [])].reduce((x, l) => (l && l.bg && l.bg !== 'none' ? l.bg : x), '');
       if (place) out[from] = { ...out[from], bg: place };
     }
     if (inNo === ch.episodes.length) seg(ch.outEnd, null);
