@@ -152,6 +152,7 @@
     const icon = parseStored(data.mh_breeder_icon);
     return typeof name === 'string' && !!name.trim() && name !== '名無しのブリーダー' && typeof icon === 'string' && icon.length > 0;
   }
+  const CLOUD_STATE_KEY = 'mh_cloud_backup_v1';
   function applyBackupRestore(data, keys){
     const storage = window.localStorage;
     let freshDevice = false;
@@ -171,6 +172,12 @@
     }
     // 助手の解放(2026-11-11・Fable の確認): 今日より前のバックアップには mh_assistant_partner_v1 が無い。先に助手を選んで mode:'earn' が書かれた端末へ戻すと、今の人が助手を失うので、無いときは「今の人(全員が助手)」を書く
     if (keys.indexOf('mh_assistant_partner_v1') < 0) next.set('mh_assistant_partner_v1', JSON.stringify({ v:1, mode:'all', first:null, unlocked:[], noticed:[] }));
+    // クラウドへ送った版の控え(26-cloud-save.jsx の pending)は「いまの中身がその版の続き」の間だけ使える。中身が入れかわるので捨てる
+    //   (残すと、クラウドの新しいデータを、戻した古いデータで黙って上書きすることがある)。セーブに控えごと入っているときは、中身と一緒に戻るのでそのまま
+    if (!next.has(CLOUD_STATE_KEY)) {
+      const cloud = parseStored(storage.getItem(CLOUD_STATE_KEY));
+      if (cloud && Array.isArray(cloud.pending) && cloud.pending.length) next.set(CLOUD_STATE_KEY, JSON.stringify({ ...cloud, pending: [] }));
+    }
     writeAllOrRollback(storage, [...next]);
     // 開き直すまでのあいだ、画面が持っている前の値(プレイ時間など)で上書きさせない
     try { if (typeof window.mhBlockStorageWrites === 'function') window.mhBlockStorageWrites(); } catch (_) {}

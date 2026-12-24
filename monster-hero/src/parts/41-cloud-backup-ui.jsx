@@ -85,6 +85,8 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   const openConflict = () => run('読んでいます…', async () => {
     const s = await mhCloudGetSession();
     const sl = s ? await mhCloudReadSlots(s) : null;
+    // 自分の書いた版だと分かったら、選ぶことは無い(次の区切りで続きを保存する)
+    if (sl && cloudSettlePending(s, sl.latest)) { setView('main'); await reload(); return; }
     setConflict({ cloud: sl && sl.latest }); setView('conflict');
   });
   // 窓の外の知らせから開いたときは、すぐ選ぶ窓へ
@@ -147,10 +149,12 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   } else if (view === 'conflict') {
     title = 'どちらのデータで遊びますか';
     const cloud = conflict && conflict.cloud;
+    // この端末の名前で保存された版なら「別の端末」「新しい」と言わず、どちらのボタンもすすめない(どちらが新しいかは決めつけられない)
+    const sameDevice = !!(cloud && cloud.device_id && cloud.device_id === cloudDeviceId());
     body = (
       <>
-        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">別の端末で保存したデータが、クラウドにあります。</p>
-        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh/>
+        <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">{sameDevice ? '前に保存したデータと、いまのデータがちがいます。' : '別の端末で保存したデータが、クラウドにあります。'}</p>
+        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh={!sameDevice}/>
         <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'local' }} title="この端末" sub="いま遊んでいるデータ" summary={local}/>
         <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">選ばなかった方も控えに残るので、あとから「控えから復元」で戻せます。</p>
         <CloudReplaceWarning slot="not_chosen" row={slots && slots.not_chosen}/>
@@ -160,7 +164,7 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
     footer = (
       <div className="flex gap-2 w-full">
         <PlateButton thin className="flex-1" data-cloud-keep="local" disabled={disabled} onClick={keepLocal}>この端末</PlateButton>
-        <PlateButton className="flex-1" data-cloud-keep="cloud" disabled={disabled} onClick={() => restore('latest', 'not_chosen')}>クラウド ▶</PlateButton>
+        <PlateButton thin={sameDevice} className="flex-1" data-cloud-keep="cloud" disabled={disabled} onClick={() => restore('latest', 'not_chosen')}>クラウド ▶</PlateButton>
       </div>
     );
   } else if (view === 'restore') {
@@ -253,8 +257,8 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
         </div>
         {cstate.conflictRev ? (
           <TapCard data-cloud-conflict-wait onClick={openConflict} className="rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-3 text-left">
-            <div className="text-[13px] font-black">別の端末のデータがあります</div>
-            <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、自動では保存しません</div>
+            <div className="text-[13px] font-black">どちらのデータで遊びますか</div>
+            <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">自動の保存は停止中</div>
           </TapCard>
         ) : null}
         <LampToggle data-cloud-auto on={cstate.auto} label="自動で保存" sub="遊びの区切りごと"
@@ -297,16 +301,18 @@ function CloudConflictNotice() {
     window.addEventListener('mh-cloud-auto', read);
     return () => { window.removeEventListener('mh-cloud-state', read); window.removeEventListener('mh-cloud-auto', read); };
   }, []);
-  if (open) return <CloudBackupSheet initialView="conflict" onClose={() => { setOpen(false); setRev(cloudReadState().conflictRev); }}/>;
+  // 帯はお知らせの窓より手前に出るので、選ぶ窓も同じ手前に出す(下に隠れると、押しても何も起きないように見える)
+  if (open) return <CloudBackupSheet initialView="conflict" zIndex={2147483646} onClose={() => { setOpen(false); setRev(cloudReadState().conflictRev); }}/>;
   if (!rev || hidden) return null;
   const node = (
     <div role="alert" data-cloud-conflict-notice
       className="fixed left-3 right-3 flex items-center gap-2 rounded-2xl border-2 border-[#fde047] bg-[#2a2610] p-2 text-white"
       style={{ top: 'calc(8px + env(safe-area-inset-top))', zIndex: 2147483646 }}>
-      <TapCard onClick={() => setOpen(true)} className="min-w-0 flex-1 bg-transparent p-1 text-left">
-        <div style={JA_LABEL_STYLE} className="text-[13px] font-black leading-snug">別の端末のデータがあります</div>
-        <div style={JA_LABEL_STYLE} className="text-[11px] font-bold text-[var(--mh-muted)]">選ぶまで、自動では保存しません</div>
-      </TapCard>
+      <button type="button" onClick={() => setOpen(true)} className="min-w-0 flex-1 min-h-[44px] p-1 text-left">
+        <div style={JA_WRAP_STYLE} className="text-[13px] font-black leading-snug">{jaWrap('どちらのデータで遊びますか')}</div>
+        <div className="text-[11px] font-bold text-[var(--mh-muted)]">自動の保存は停止中</div>
+      </button>
+      <PlateButton thin data-cloud-conflict-open className="shrink-0" onClick={() => setOpen(true)}>選ぶ ▶</PlateButton>
       <button type="button" aria-label="この知らせを閉じる" onClick={() => setHidden(true)}
         className="shrink-0 w-11 min-h-[44px] rounded-xl text-[16px] font-black text-[var(--mh-muted)]">✕</button>
     </div>
@@ -377,7 +383,7 @@ function CloudBackupEntry() {
   const session = cloudReadSession();
   const state = cloudReadState();
   const line = !session ? '未連携 · Google と連携すると自動で保存'
-    : state.conflictRev ? '別の端末のデータがあります'
+    : state.conflictRev ? 'どちらのデータで遊ぶか選んでください'
     : state.lastAt ? `Google と連携中 · 最後に保存 ${cloudFmtTime(state.lastAt)}`
     : 'Google と連携中';
   return (
