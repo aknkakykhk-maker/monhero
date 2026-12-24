@@ -99,7 +99,7 @@ const beatQuestComboFind = (sps) => {
 };
 // 効果の説明(部品の数字から作るので、表の数字を変えれば文も変わる)
 const beatQuestComboSay = (c) => {
-  const pc = (v) => `${Math.round(v * 100)}%`, all = c.sps.length === 3 ? '3体' : '2体', who = (w) => (w === 'we' ? all : w === 'weak' ? '1番弱った仲間' : '全員'), r = (t) => `(${t}ラウンド)`;
+  const pc = (v) => `${Math.round(v * 100)}%`, all = c.sps.length === 3 ? '味方全員' : '2体', who = (w) => (w === 'we' ? all : w === 'weak' ? '1番弱った仲間' : '味方全員'), r = (t) => `(${t}ラウンド)`;
   const say = { hit: (p, x, n) => `${n ? `${n}連の` : ''}${p >= 50 ? '特大の' : p >= 28 ? '大きな' : ''}一撃${x === 'crit' ? '。必ずクリティカル' : ''}`, guts: (w, v) => `${who(w)}のガッツ${v >= 100 ? 'が満タン' : ` +${v}`}`, heal: (w, v) => `${who(w)}のライフ${v >= 1 ? 'が満タン' : `${pc(v)}回復`}`, shield: (w, v) => `${who(w)}に守り(ライフの${pc(v)}ぶん)`,
     atk: (w, v, t) => `${who(w)}の攻撃 +${pc(v)}${r(t)}`, take: (w, v, t) => `${who(w)}の受けるダメージ −${pc(v)}${r(t)}`, crit: (w, v, t) => `${who(w)}のクリティカル率 +${v}${r(t)}`, regen: (w, v, t) => `${who(w)}が毎ラウンド ライフ${pc(v)}回復${r(t)}`, gutsRegen: (w, v, t) => `${who(w)}が毎ラウンド ガッツ +${v}${r(t)}`, back: (w, v, t) => `${who(w)}の受けたダメージの${pc(v)}がライフに戻る${r(t)}`,
     bolt: (w, v, n, t) => `${who(w)}の技に追い打ち${n > 1 ? `${n}回` : ''}${r(t)}`, dodge: (w) => `${who(w)}が次の攻撃を1回かわす`, counter: () => '敵の攻撃の後に反撃', cost: (w, v) => `${who(w)}のライフを${pc(v)}払う`, long: (v) => `味方の強化を${v}ラウンド延ばす`, stop: () => '敵の次の番を止める', foeTaken: (v, t) => `敵の受けるダメージ +${pc(v)}${r(t)}`, foeAtk: (v, t) => `敵の攻撃 −${pc(v)}${r(t)}`,

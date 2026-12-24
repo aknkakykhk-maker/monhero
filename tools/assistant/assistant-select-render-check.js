@@ -61,7 +61,8 @@ const transformed = babel.transformSync(
   { presets: [[PRESET_REACT, { runtime: 'classic' }]], filename: 'assistant-select-render-check.jsx' },
 );
 const moduleScope = { exports: {} };
-new Function('module', 'exports', 'React', transformed.code)(moduleScope, moduleScope.exports, React);
+// 言葉の切れ目で折る部品(41-screen-ui.jsx)は、字をそのまま返す代わりで足りる(training-reward-check.js と同じ)
+new Function('module', 'exports', 'React', 'jaWrap', 'JA_WRAP_STYLE', 'JA_LABEL_STYLE', transformed.code)(moduleScope, moduleScope.exports, React, (t) => t, {}, {});
 const { Screen } = moduleScope.exports;
 
 const noop = () => {};

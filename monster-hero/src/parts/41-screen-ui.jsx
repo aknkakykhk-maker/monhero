@@ -795,7 +795,7 @@ const jaWrap = (text) => {
     text = typeof text.text === 'string' ? text.text : '';
   }
   const s = jaWrapPoints(text);
-  if (typeof s !== 'string' || !s.includes('\u200B')) return s;
+  if (typeof s !== 'string' || !s.includes('\u200B')) return jaGlueOpen(s);
   // ブラウザは「…」「～」「♡」・絵文字・顔文字の手前や中を、印が無くても折り目として扱う。「入れんのじゃ／……」「(っ`･／ω･´)」と
   // 崩れないよう、それを含む14字までのかたまりは折らずに置く(2026-10-24。見えない字は足さない)
   const keep = (t, k) => <span key={k} data-ja-keep style={{ whiteSpace: 'nowrap' }}>{t}</span>;
@@ -806,9 +806,14 @@ const jaWrap = (text) => {
   //   (ずっと折らない枠だと、狭い吹き出しで名前が枠の外へはみ出した。2026-12-08)
   const names = (t, k) => (JA_WRAP_NAME_KEEP.test(t) ? jaWrapNamePieces(t).map(([x, isName], j) => (isName
     ? <span key={`${k}n${j}`} data-ja-keep style={{ display: 'inline-block', width: 'max-content', maxWidth: 'calc(100% + 1px)' }}>{x.split(/(?<=・)/).map((y, q) => <React.Fragment key={q}>{q > 0 && <wbr/>}<span style={{ whiteSpace: 'nowrap' }}>{y}</span></React.Fragment>)}</span>
-    : x)) : t);
+    : jaGlueOpen(x))) : jaGlueOpen(t));
   return s.split('\u200B').map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([t, kp], k) => (kp ? keep(t, k) : names(t, k)))}</React.Fragment>);
 };
+// iPhone(WebKit)は、word-break:keep-all のとき開きかっこのすぐあとで折る(「代わりに「／超越ポイント」」。Chromium は折らない。2026-12-24 計測)。
+//   見えない字(U+2060)では止まらないので、かっこと次の1字を折らない枠で包む。auto-phrase を知らないブラウザだけ(Chromium の出方は変えない)。検査が jaWrap の手前を切り出して動かすので、ここ(後ろ)に置く
+const JA_OPEN_GLUE = (() => { try { return typeof window !== 'undefined' && !!(window.CSS && window.CSS.supports) && !window.CSS.supports('word-break', 'auto-phrase'); } catch { return false; } })();
+const jaGlueOpen = (t) => (JA_OPEN_GLUE && typeof t === 'string' && /[「『（(【]\S/.test(t)
+  ? t.split(/([「『（(【]+[^\s「『（(【])/u).map((x, k) => (k % 2 ? <span key={k} style={{ whiteSpace: 'nowrap' }}>{x}</span> : x)) : t);
 // 太字(<b>)などが混ざった文用。文字の部分だけを jaWrap に通す(2026-10-26 マスモン設定「金色のノー／ツに」)。JA_WRAP_STYLE と一緒に使う
 const jaWrapParts = (...parts) => parts.map((p, i) => <React.Fragment key={i}>{typeof p === 'string' ? jaWrap(p) : p}</React.Fragment>);
 // textWrap:'wrap' … 画面全体の text-wrap:pretty(index.html)と anywhere が組み合わさると、語の中へ1字だけ動かすことがある(「スキッ／プ」)ので外す

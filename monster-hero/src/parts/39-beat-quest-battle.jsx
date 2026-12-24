@@ -759,6 +759,7 @@ const BeatQuestScene = ({ b, onDone }) => {
 // 演奏中の札(ターン制のときだけ)。敵の札・だれの何の技か・ここまでのダメージは BeatQuestPlayFront がレーンの外(左右の上の空き)へ出す。
 //   前は技の帯を判定線の下に横いっぱいに出していて、レーンの手前を覆っていた(社長 12/15「完全アウト」)
 const BeatQuestTurnFx = ({ quest }) => {
+  if (quest && quest.rush) return <BeatQuestRushFront quest={quest} />;
   if (!quest || !quest.turn || !quest.label) return null;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
@@ -870,6 +871,7 @@ const beatQuestQuietLoading = () => !!BEAT_QUEST_TURN_LIVE.playing;
 const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIVE, { q, unit: Number(q && q.unit) || 0, dealt: 0, n: 0, w: 0, logAt }); };
 // precise … JUST MARVELOUS(演奏の部品の preciseHit)。玉と数字をいちばん大きく見せる(#9903 で JUST MARVELOUS がいちばん強くなった)
 const beatQuestTurnOnJudge = (q, judgment, precise = false) => {
+  if (q && q.rush) { beatQuestRushOnJudge(q, judgment, precise); return; } // ビートラッシュ(39-beat-quest-rush-ui.jsx)
   const L = BEAT_QUEST_TURN_LIVE; if (L.q !== q) beatQuestTurnLiveStart(q, L.logAt);
   const W = q && q.habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   const w = Number(W[judgment]) || 0;
@@ -1048,8 +1050,9 @@ main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-pos="AUTO"],main
 main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="AUTO"],main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="HUD"]{left:auto;right:3%;top:20%}
 @keyframes bqvInL{0%{transform:translateX(-40%);opacity:0}100%{transform:none;opacity:1}}
 @keyframes bqvInR{0%{transform:translateX(40%);opacity:0}100%{transform:none;opacity:1}}
-/* レーンは奥からせり上がる(位置を測るのに響かないよう transform は使わず、下から見せていく) */
-main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s cubic-bezier(.2,.9,.3,1) both}
+/* 終わったら切り抜きの指定を残さない(both だと演奏の間ずっと切り抜いたまま描き、描く側が1コマ約1.6ms重かった・12/24)。
+   レーンは奥からせり上がる(位置を測るのに響かないよう transform は使わず、下から見せていく) */
+main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s cubic-bezier(.2,.9,.3,1) backwards}
 @keyframes bqvLaneRise{0%{clip-path:inset(70% 0 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
 /* 戦いの画面から演奏へ: 演奏の奥に敷いた戦いの画面が、押した瞬間の見た目(くっきり)から薄くなる。演奏から戻ったら、フィニッシュのあとに敵と味方が左右から戻る */
 .bqv-back .bqv-faint{animation:bqvFaint .45s ease-out both}

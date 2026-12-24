@@ -113,7 +113,7 @@ function MsxBuffChips({ s }) {
   const gone = msxBuffGone(s).map((k) => msxBuffDef(k)).filter(Boolean);
   if (!now.length && !gone.length) return null;
   return (<>
-    {now.map((b) => <button type="button" key={b.k} className={`v-chip msx-bf ${b.good ? 'g' : 'b'}`} data-msx-buff-chip={b.k} onClick={() => setOpen(b)}>{cardIconNode(b.icon, 14)} {b.name} <small>{b.left}</small></button>)}
+    {now.map((b) => <button type="button" key={b.k} className={`v-chip msx-bf ${b.good ? 'g' : 'b'}`} data-msx-buff-chip={b.k} onClick={() => setOpen(b)}>{cardIconNode(b.icon, 14)} {b.name} <small data-next={/^次の/.test(String(b.left)) ? '' : undefined}>{b.left}</small></button>)}
     {gone.map((b) => <button type="button" key={`end-${b.k}`} className="v-chip msx-bf end" data-msx-buff-end={b.k} onClick={() => setOpen({ ...b, ended: true })}>{cardIconNode(b.icon, 14)} {b.name} <small>が切れた</small></button>)}
     <MsxBuffPop b={open} onClose={() => setOpen(null)}/>
   </>);

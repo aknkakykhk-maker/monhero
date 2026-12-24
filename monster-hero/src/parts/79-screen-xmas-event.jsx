@@ -371,7 +371,7 @@ function XmasSpecialEntryCard({ bookmark, newPart, onOpen }) {
       {newPart != null && <b className="mh-fl-new" aria-label={`${xmasSpecialPartName(newPart)}が新しく開きました`}>NEW</b>}
     </span>
     <span className="mh-fl-entry-foot">
-      <span className="mh-fl-entry-detail"><strong>{XMAS_SPECIAL_ENTRY_TITLE}</strong><small>{xmasSpecialEntryProgress(bookmark)}</small></span>
+      <span className="mh-fl-entry-detail"><strong style={JA_LABEL_STYLE}>{jaWrap(XMAS_SPECIAL_ENTRY_TITLE)}</strong><small>{xmasSpecialEntryProgress(bookmark)}</small></span>
       <span className="mh-fl-entry-go">物語を進める<ChevronRight size={16}/></span>
     </span>
   </button>;

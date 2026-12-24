@@ -336,7 +336,8 @@ const badgeProblems = (page) => page.evaluate(() => {
       await shot(page, `${v.id}-11-presence-list`);
       await page.locator('[data-friend-row="mio-0001"]').click();
       await page.waitForFunction(() => document.querySelector('[data-friend-presence-sub]'), null, { timeout: 8000 }).catch(() => {});
-      check(`⑮ プロフィールの名前の下にも「⚡ オート周回中」+「ホームを開いたまま 25分 操作なし」(${v.id})`, /オート周回中/.test(await page.locator('[data-friend-presence]').first().innerText().catch(() => '')) && /ホームを開いたまま 25分 操作なし/.test(await page.locator('[data-friend-presence-sub]').first().innerText().catch(() => '')));
+      // 遠征の公開(2026-12-25)から、開いたまま操作なしの人は「⚡ オート周回中」ではなく「🥾 遠征中」と出る(34-friends-api.jsx の FRIEND_EXPEDITION_TEXT)
+      check(`⑮ プロフィールの名前の下にも「🥾 遠征中」+「ホームを開いたまま 25分 操作なし」(${v.id})`, /🥾 遠征中/.test(await page.locator('[data-friend-presence]').first().innerText().catch(() => '')) && /ホームを開いたまま 25分 操作なし/.test(await page.locator('[data-friend-presence-sub]').first().innerText().catch(() => '')));
       await shot(page, `${v.id}-11b-presence-profile`);
       await page.locator('[data-alf-profile-visit]').waitFor({ timeout: 10000 });
       await page.waitForFunction(() => document.querySelector('[data-alf-profile-visit-why]') && !/読み込んで/.test(document.querySelector('[data-alf-profile-visit-why]').innerText), null, { timeout: 8000 }).catch(() => {});
