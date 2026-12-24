@@ -406,6 +406,14 @@
       "role": "ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ(技 → 動きの型・成績の段・とどめ・面を持つ/手放す)。見た目だけ"
     },
     {
+      "file": "39-beat-quest-aura.jsx",
+      "role": "ビートクエストの武器の技の「効果の見え方」(強化・弱体・回復・ひるませる)。サクセスの舞台の opt.layer へ渡して、技の振り付けの後ろと手前に重ねる。見た目と音の表だけ。計算・保存には触れない"
+    },
+    {
+      "file": "39-beat-quest-aura-more.jsx",
+      "role": "効果の見え方の続き(守りの強化・毎ラウンド回復・復活・延びる・使い切る・攻撃ダウン・属性の弱み・刈り取る・かばう・守りの幕・ガッツ)。39-beat-quest-aura.jsx の表へ足す。見た目と音の表だけ"
+    },
+    {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
@@ -456,6 +464,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-arm-moves.jsx",
+      "role": "ビートクエストの武器の技の名前の表(31体 × 武器20種・装備ランクⅤから上の名前)。その子が今持っている技の名前だけ。引くのは beatQuestArmMoveName"
+    },
+    {
       "file": "39-beat-quest-arm-ui.jsx",
       "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
     },
@@ -494,6 +506,10 @@
     {
       "file": "39-beat-quest-ex-ui.jsx",
       "role": "ビートクエストの戦いの札の EX のゲージ BeatQuestExGauge・撃つ板 BeatQuestExPanel・合体技の一覧 BeatQuestComboList。計算は 39-beat-quest-ex.jsx と 39-beat-quest-combo.jsx"
+    },
+    {
+      "file": "39-beat-quest-story-stand.jsx",
+      "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },
     {
       "file": "39-beat-quest-starter.jsx",
