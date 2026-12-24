@@ -33,7 +33,6 @@ const REVIEWED = {
   '56-assistant-life-masmon-sleep.jsx|92dvh|1': 'outside 冬眠中の助手のマスモンのくわしい画面(助手ライフの育成ノートだけ。モンヒロビートの外)',
   '56-assistant-life-masmon-sleep.jsx|80dvh|1': 'outside 助手のマスモンを眠らせる窓(助手ライフの育成ノートだけ。モンヒロビートの外)',
   '56-assistant-life-masmon-sleep.jsx|92dvh|2': 'outside 冬眠中の助手のマスモンどうしの合体の窓(助手ライフの育成ノートだけ。モンヒロビートの外)',
-  '56-assistant-life-masmon-ranch.jsx|92dvh|1': 'outside M/B管理で助手のマスモンにチケットを使う窓(助手ライフの地図と M/B管理の画面だけ。モンヒロビートの外)',
   '56-screen-profile.jsx|58vh|1': 'outside プロフィールの仲良し度のごほうびの一覧(gameState が PROFILE のときだけ。モンヒロビートの外)',
   '60-app.jsx|75vh|1': 'outside バトルの技えらび',
   '84-screen-card-battle.jsx|60vh|1': 'outside MFバトルカード',

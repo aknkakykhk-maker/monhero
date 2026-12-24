@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2026-12-24 12:36", type:'fix', group:'assistant', title:'助手のマスモンにチケットを使えない不具合を直しました', status:'new',
+    items:[
+      'M/B管理で助手のマスモンに「チケットを使う」を押すと、「この1枚を使う」「キャンセル」が下のメニューに隠れて押せないことがありました。',
+      'どの大きさの画面でも、2つのボタンがいつも見えて押せるようになりました。',
+    ],
+  },
   { // r1223-181・r1223-187(社長「右のコンボ数とかとレーンがかぶって見えなくなる」→「両方入れる」)・r1223-214(社長の選択「3つとも直す」)
     date: "2026-12-24 11:28", seenAliases:['update-1df4mzz'], type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY と横の画面で、ノーツが見やすくなりました',
     items:[
