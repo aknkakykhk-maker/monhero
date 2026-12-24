@@ -787,11 +787,6 @@ const jaWrapNamePieces = (t) => {
   }
   return out;
 };
-// iPhone(WebKit)は、word-break:keep-all のとき開きかっこのすぐあとで折る(「代わりに「／超越ポイント」」。Chromium は折らない。2026-12-24 計測)。
-//   見えない字(U+2060)では止まらないので、かっこと次の1字を折らない枠で包む。auto-phrase を知らないブラウザだけ(Chromium の出方は変えない)
-const JA_OPEN_GLUE = (() => { try { return typeof window !== 'undefined' && !!(window.CSS && window.CSS.supports) && !window.CSS.supports('word-break', 'auto-phrase'); } catch { return false; } })();
-const jaGlueOpen = (t) => (JA_OPEN_GLUE && typeof t === 'string' && /[「『（(【]\S/.test(t)
-  ? t.split(/([「『（(【]+[^\s「『（(【])/u).map((x, k) => (k % 2 ? <span key={k} style={{ whiteSpace: 'nowrap' }}>{x}</span> : x)) : t);
 const jaWrap = (text) => {
   // 文字でない物が来たときの守り(2026-10-27 MFバトルカードのトップの吹き出しに「[object Object]」が出た)。
   //   画面の部品(React の要素)はそのまま出す。{ text } の形なら text を使う。ほかは出さない
@@ -814,6 +809,11 @@ const jaWrap = (text) => {
     : jaGlueOpen(x))) : jaGlueOpen(t));
   return s.split('\u200B').map((seg, i) => <React.Fragment key={i}>{i > 0 && !/^\s/.test(seg) && <wbr/>}{jaWrapPieces(seg).map(([t, kp], k) => (kp ? keep(t, k) : names(t, k)))}</React.Fragment>);
 };
+// iPhone(WebKit)は、word-break:keep-all のとき開きかっこのすぐあとで折る(「代わりに「／超越ポイント」」。Chromium は折らない。2026-12-24 計測)。
+//   見えない字(U+2060)では止まらないので、かっこと次の1字を折らない枠で包む。auto-phrase を知らないブラウザだけ(Chromium の出方は変えない)。検査が jaWrap の手前を切り出して動かすので、ここ(後ろ)に置く
+const JA_OPEN_GLUE = (() => { try { return typeof window !== 'undefined' && !!(window.CSS && window.CSS.supports) && !window.CSS.supports('word-break', 'auto-phrase'); } catch { return false; } })();
+const jaGlueOpen = (t) => (JA_OPEN_GLUE && typeof t === 'string' && /[「『（(【]\S/.test(t)
+  ? t.split(/([「『（(【]+[^\s「『（(【])/u).map((x, k) => (k % 2 ? <span key={k} style={{ whiteSpace: 'nowrap' }}>{x}</span> : x)) : t);
 // 太字(<b>)などが混ざった文用。文字の部分だけを jaWrap に通す(2026-10-26 マスモン設定「金色のノー／ツに」)。JA_WRAP_STYLE と一緒に使う
 const jaWrapParts = (...parts) => parts.map((p, i) => <React.Fragment key={i}>{typeof p === 'string' ? jaWrap(p) : p}</React.Fragment>);
 // textWrap:'wrap' … 画面全体の text-wrap:pretty(index.html)と anywhere が組み合わさると、語の中へ1字だけ動かすことがある(「スキッ／プ」)ので外す
