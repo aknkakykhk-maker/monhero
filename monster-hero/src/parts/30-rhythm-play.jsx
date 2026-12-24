@@ -2606,7 +2606,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   useEffect(()=>{
     const canvas=stageGlRef.current,host=stageHostRef.current;
     if(!stageGl||!canvas||!host||typeof window==='undefined'||typeof document==='undefined')return undefined;
-    const renderer=rhythmCreateStageGL(canvas);
+    const renderer=rhythmCreateStageGL(canvas);if(renderer){try{CRASH_HB.startStep('g');}catch(e){}} // 落ちた時の足あとの印(1曲に1回)
     if(!renderer){setStageGlLost(true);return undefined;}
     let alive=true,frame=0,last=-1e9,artAt=-1,artSettled=false,dirty=true,lastTier=-1,lastFx=null,lastArt=null,w=host.clientWidth,h=host.clientHeight;
     const start=performance.now();
