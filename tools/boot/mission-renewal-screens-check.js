@@ -96,7 +96,7 @@ const AI_LINE = '今日はいい日！{task}と、{reward}がもらえるって�
       }
       for (let i = 0; i < 6 && await closePopups(); i++) await page.waitForTimeout(300);
       const shot = async (name) => { if (SHOT) await page.screenshot({ path: path.join(SHOT, `${name}-${vp.name}.png`) }); };
-      await page.locator('button.mh-home-mission').first().dispatchEvent('click');
+      await page.locator('button.mh-home-mission,button[aria-label^="ミッション"]').first().dispatchEvent('click');
       await page.locator('[data-mission-claim-all]').waitFor({ timeout: 20000 });
       await page.waitForTimeout(800);
       // 🔄横はミッション画面を開いてから回す(回した枠 data-mh-view-rotation の中に画面が入っていることも確かめる)
@@ -112,7 +112,12 @@ const AI_LINE = '今日はいい日！{task}と、{reward}がもらえるって�
           out.count++;
           const t = (el.innerText || '').trim();
           const lh = parseFloat(getComputedStyle(el).lineHeight) || 16;
-          if (el.getClientRects().length > 1 || el.offsetHeight > lh * 1.9 || el.scrollWidth > el.clientWidth + 1) out.wrapped.push(t);
+          // 新しい見た目の報酬は「絵・数・名前」を縦に積んだ形(.rfb-reward)。数は1行のまま・名前は2行まで・どちらも切れていないことを見る
+          const lines = (x) => { const r = document.createRange(); r.selectNodeContents(x); return new Set([...r.getClientRects()].filter((c) => c.width > 0).map((c) => Math.round(x.closest('[data-mh-view-rotation=true]') ? c.left : c.top))).size; }; // 回した画面では、行は横へ並ぶ
+          const cut = (x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline';
+          const num = el.querySelector('.rfb-count'), nm = el.querySelector('.rfb-rname');
+          if (nm ? (num && (lines(num) !== 1 || cut(num))) || !nm.textContent.trim() || lines(nm) > 2 || cut(nm)
+            : el.getClientRects().length > 1 || el.offsetHeight > lh * 1.9 || el.scrollWidth > el.clientWidth + 1) out.wrapped.push(t);
           const box = el.closest('article'); if (!box) return;
           const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
           if (a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1) out.outside.push(t);
@@ -133,8 +138,15 @@ const AI_LINE = '今日はいい日！{task}と、{reward}がもらえるって�
         await shot(`${name}-下まで送った所`);
       }
       // ③ 遊びの印・④ 家具の替え(マンスリーを開いている)
-      check(`${T}行の頭に遊びの印が出る(🎵 または ⚔️ / 🃏 または ⚔️ / 🏡)`, await page.locator('[data-mission-tag]').filter({ hasText: '🎵 または ⚔️' }).count() >= 1
-        && await page.locator('[data-mission-tag]').filter({ hasText: '🃏 または ⚔️' }).count() >= 1 && await page.locator('[data-mission-tag]').filter({ hasText: '🏡' }).count() >= 1);
+      // 新しい見た目では、印の絵文字が同じ意味の絵(GameMark)に替わる。絵を元の絵文字へ読み戻して、同じ言葉で比べる
+      const tags = await page.evaluate(() => {
+        const inner = (html) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.innerHTML = html; return s.innerHTML; };
+        const marks = typeof RFB_TAG_MARKS === 'undefined' ? [] : Object.entries(RFB_TAG_MARKS).map(([e, id]) => [e, inner(id === 'card' ? RFB_MARK_CARD : GAME_MARKS[id][2])]);
+        return [...document.querySelectorAll('[data-mission-tag]')].map((el) => (el.querySelector('svg')
+          ? [...el.children].map((c) => (c.tagName.toLowerCase() === 'svg' ? (marks.find((m) => m[1] === c.innerHTML) || ['?'])[0] : c.textContent.trim())).join(' ')
+          : el.textContent).replace(/\uFE0F/g, ''));
+      });
+      check(`${T}行の頭に遊びの印が出る(🎵 または ⚔️ / 🃏 または ⚔️ / 🏡)`, ['🎵 または ⚔', '🃏 または ⚔', '🏡'].every((x) => tags.some((t) => t.includes(x))), JSON.stringify([...new Set(tags)]));
       check(`${T}持っている家具は「ビートPに替えて届きます」と出る`, /は持っているので、ビートPに替えて届きます/.test(await page.locator('[data-mission-furniture-swap]').first().innerText().catch(() => '')));
       // ⑤ デイリーの助手のひとこと
       await page.locator('[data-mh-screen] button').filter({ hasText: /^デイリー/ }).first().dispatchEvent('click');

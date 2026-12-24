@@ -1,8 +1,12 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
  "entries": [
-  {"scene": "profile", "size": "tate", "maxRate": 9, "reason": "プロフィールの丸いボタンを立体の絵にそろえ(r1223-155)、数字の札を幅いっぱいに直した(r1223-154)。写真は窓口が見て、r1223-171 の許可で公開へ", "ok": "r1223-155"},
-  {"scene": "profile", "size": "yoko", "maxRate": 7, "reason": "プロフィールの丸いボタンを立体の絵にそろえ(r1223-155)、数字の札を幅いっぱいに直した(r1223-154)。写真は窓口が見て、r1223-171 の許可で公開へ", "ok": "r1223-155"},
-  {"scene": "profile", "size": "pc", "maxRate": 5.5, "reason": "プロフィールの丸いボタンを立体の絵にそろえ(r1223-155)、数字の札を幅いっぱいに直した(r1223-154)。写真は窓口が見て、r1223-171 の許可で公開へ", "ok": "r1223-155"}
+  {"scene": "beat-songs", "size": "tate", "maxRate": 3.8, "reason": "SINGULARITY の札を、社長が選んだ1案目にした(r1223-184)。鍵のある時も同じ形で灰色", "ok": "r1223-184"},
+  {"scene": "beat-songs-versions", "size": "tate", "maxRate": 3.8, "reason": "SINGULARITY の札を、社長が選んだ1案目にした(r1223-184)。鍵のある時も同じ形で灰色", "ok": "r1223-184"},
+  {"scene": "beat-songs-versions-rot", "size": "tate", "maxRate": 3.4, "reason": "SINGULARITY の札を、社長が選んだ1案目にした(r1223-184)。鍵のある時も同じ形で灰色", "ok": "r1223-184"},
+  {"scene": "beat-songs", "size": "yoko", "maxRate": 3.3, "reason": "SINGULARITY の札を、社長が選んだ1案目にした(r1223-184)。鍵のある時も同じ形で灰色", "ok": "r1223-184"},
+  {"scene": "beat-songs-versions", "size": "yoko", "maxRate": 3.3, "reason": "SINGULARITY の札を、社長が選んだ1案目にした(r1223-184)。鍵のある時も同じ形で灰色", "ok": "r1223-184"},
+  {"scene": "beat-songs", "size": "pc", "maxRate": 1.7, "reason": "SINGULARITY の札を、社長が選んだ1案目にした(r1223-184)。鍵のある時も同じ形で灰色", "ok": "r1223-184"},
+  {"scene": "beat-songs-versions", "size": "pc", "maxRate": 1.7, "reason": "SINGULARITY の札を、社長が選んだ1案目にした(r1223-184)。鍵のある時も同じ形で灰色", "ok": "r1223-184"}
  ]
 }
