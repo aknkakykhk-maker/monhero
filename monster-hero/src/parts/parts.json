@@ -429,6 +429,36 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-arm-gift.jsx",
+      "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
+    },
+    {
+      "file": "39-beat-quest-ex.jsx",
+      "role": "ビートクエストの EX(r1223-258〜273)の表と計算だけ。31体の EX と真EX の一押し・1体1本のゲージ(演奏でたまる・次の戦いへ持ち越す)・1〜3体を選んで同時に撃つ・効果の部品(合体技も同じ部品を使う)。新しい武器で戦う時だけ動く。画面と保存へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-combo.jsx",
+      "role": "ビートクエストの合体技(r1223-270〜298)の表と計算だけ。2体62・3体16の組と名前とヒント(仮。直すのはこの表の1か所)・表を読んで起きる合体技を探す・効果の説明文・見えてくる段・覚え書きの新しいキー mh_beat_quest_combo_v1 の正規化。撃つ計算は 39-beat-quest-ex.jsx・読み書きは 80-screen-rhythm-quest.jsx。画面へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm-ui.jsx",
+      "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
+    },
+    {
+      "file": "39-beat-quest-combo-lines.jsx",
+      "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
+    },
+    {
+      "file": "39-beat-quest-ex-show.jsx",
+      "role": "ビートクエストの EX と合体技の場面 BeatQuestExShow(名乗り・掛け合い・編み出した・技・当たり。1枚の canvas に描く)。見た目と音だけ。記録(k:'ex')を読むだけ"
+    },
+    {
+      "file": "39-beat-quest-ex-ui.jsx",
+      "role": "ビートクエストの戦いの札の EX のゲージ BeatQuestExGauge・撃つ板 BeatQuestExPanel・合体技の一覧 BeatQuestComboList。計算は 39-beat-quest-ex.jsx と 39-beat-quest-combo.jsx"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
     },

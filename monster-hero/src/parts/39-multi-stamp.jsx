@@ -455,6 +455,6 @@ function MultiStampShopList({ points = 0, busy = false, disabled = false, openSh
         middle={<span data-multi-stamp-offer-desc className="block px-1 text-center text-[10px] font-bold leading-tight text-slate-300" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(label.desc) : label.desc}</span>}
       />;
     })}
-    {edit && <MultiStampEditor onClose={() => setEdit(false)} />}
+    {edit && shellWindow(<MultiStampEditor onClose={() => setEdit(false)} />)}
   </>;
 }

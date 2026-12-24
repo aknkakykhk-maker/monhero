@@ -81,7 +81,8 @@ function homeScreenGuideAutoDue(state, now) {
   return true;
 }
 
-// 案内の窓。データ引き継ぎの窓(zIndex 90000)がこの上に開くので、戻ってくると手順の続きが見える
+// 案内の窓。データ引き継ぎの窓(MODAL_Z.dialog)がこの上に開くので、戻ってくると手順の続きが見える
+// 設定の画面の箱の中に置くと、下のタブが上に乗って「閉じる」が押せない。箱の外へ出し、「閉じる」は足に置く(2026-12-24)
 // mode: 'safari'(Safari で遊んでいる人)/ 'inapp'(X・LINE などのアプリ内ブラウザの人)。渡さなければ端末から決める
 function HomeScreenGuideSheet({ onClose, onNever = null, onOpenBackup, mode = null }) {
   const kind = mode || mhHomeScreenGuideMode() || 'safari';
@@ -104,10 +105,12 @@ function HomeScreenGuideSheet({ onClose, onNever = null, onOpenBackup, mode = nu
     : ['「データ引き継ぎ」の「バックアップファイルを保存(.mhsave)」を押し、「ファイルに保存」を選びます。', '(「バックアップコードを作成」→「コードをコピー」でも作れます)'];
   const backupBody = <>{w(backupText[0])}<br/>{w(backupText[1])}<button type="button" data-home-screen-guide-backup onClick={onOpenBackup} className="mt-2 block min-h-[44px] w-full rounded-xl bg-indigo-600 px-3 text-[12px] font-black text-white active:scale-95">💾 データ引き継ぎを開く</button></>;
   const addBody = 'Safari の下にある共有ボタン(四角から上向きの矢印)を押し、「ホーム画面に追加」→ 右上の「追加」。';
-  return (
+  return windowOnTop(
     <div data-home-screen-guide={kind} role="dialog" aria-modal="true" aria-label="ホーム画面に追加"
-      className="fixed inset-0 flex items-center justify-center p-4" style={{ position: 'fixed', inset: 0, zIndex: 85000, backgroundColor: 'rgba(0,0,0,0.82)' }}>
-      <div className="w-full max-w-sm max-h-full overflow-y-auto mh-scroll rounded-3xl border border-amber-300/60 bg-slate-900 p-4 shadow-2xl">
+      className={`mh-ontop${refreshWindowClass()} fixed inset-0 flex items-center justify-center p-4`} style={{ position: 'fixed', inset: 0, zIndex: MODAL_Z.dialog - 10, backgroundColor: 'rgba(0,0,0,0.82)', overscrollBehavior: 'contain',
+        paddingTop: 'max(16px, var(--mh-sa-top, 0px))', paddingBottom: 'max(16px, var(--mh-sa-bottom, 0px))' }}>
+      <div className="flex w-full max-w-sm max-h-full flex-col overflow-hidden rounded-3xl border border-amber-300/60 bg-slate-900 shadow-2xl">
+       <div className="mh-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-3" style={{ overscrollBehavior: 'contain' }}>
         <div className="mh-dialog-head flex items-start justify-between gap-2">
           <h3 className="text-[16px] font-black leading-snug text-white">{w(inApp ? '📲 Safari で開いて、ホーム画面に追加しよう' : '📲 ホーム画面に追加して遊ぼう')}</h3>
         </div>
@@ -136,7 +139,8 @@ function HomeScreenGuideSheet({ onClose, onNever = null, onOpenBackup, mode = nu
         <p className="mt-3 text-[10px] font-bold leading-relaxed text-slate-400">{w(inApp
           ? '戻したあとは、ホーム画面のアイコンから遊んでください。アプリの中の画面とホーム画面のアプリの両方で遊ぶと、進み方が別々になります。'
           : '戻したあとは、ホーム画面のアイコンから遊んでください。Safari とアプリの両方で遊ぶと、進み方が別々になります。')}</p>
-        <div className="mt-3 flex gap-2">
+       </div>
+        <div className="flex shrink-0 gap-2 border-t border-white/10 px-4 py-3">
           {onNever && <button type="button" data-home-screen-guide-never onClick={onNever} className="min-h-[44px] flex-1 rounded-xl border border-white/10 bg-slate-800 px-2 text-[11px] font-black text-slate-300 active:scale-95">もう表示しない</button>}
           <button type="button" data-home-screen-guide-close onClick={onClose} className="mh-button min-h-[44px] flex-1 rounded-xl bg-amber-400 px-2 text-[12px] font-black text-slate-950 active:scale-95">閉じる</button>
         </div>
