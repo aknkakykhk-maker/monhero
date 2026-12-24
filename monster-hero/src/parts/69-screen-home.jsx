@@ -1130,8 +1130,10 @@ function HomePeerTalkMark() {
   );
 }
 // news … 新しい一言があるとき(仲良し度が上がった直後・はじめて)だけ、顔の丸に赤い点を付ける(すぐできる直し2)
-function HomeAssistantCommentToggle({ on, news = false }) {
-  const peer = useHomePeerWaiting();
+// sign … 会話の印を顔の右どなりに別に出すホーム(69-home-talk.jsx)。顔は、いつでも吹き出しを出すだけ
+function HomeAssistantCommentToggle({ on, news = false, sign = false }) {
+  const waiting = useHomePeerWaiting();
+  const peer = sign ? { waiting: false } : waiting;
   const bond = useAssistantBond();
   const who = assistantById(assistantSceneById('home')?.assistantId || bond.assistantId || null);
   const color = who.accent || ASSISTANT_FALLBACK.accent;
