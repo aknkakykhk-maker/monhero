@@ -45,7 +45,7 @@ const beatQuestBoutOf = (b, last) => {
   const mv = beatQuestBoutMoveOf(o.sp, o.tech, !ally); if (!mv) return null;
   // 新しい武器の技は、効果の見え方(39-beat-quest-aura.jsx)を重ねる。とどめは「撃破!」を見せる場面なので重ねない
   const aura = ally && /^wa:/.test(String(last.id || '')) && !beatQuestSceneKo(b, last) ? beatQuestAuraPick((last.fx || []).filter((k) => k !== 'longBuff' || b.members.some((m) => m.hp > 0 && Object.keys(m.ab || {}).length))) : null, /* 延ばす強化が1つも無い時は「延びた」と出さない */ rise = aura && aura.ids.includes('revive') ? Number(b.rv) : -1, rest = aura && aura.team ? up.filter((i) => i !== front).slice(0, 2) : [], side = rest.map((i) => b.members[i]);
-  return { ...o, ally, me, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestMonImg(b.foe.look || b.foe.sp), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
+  return { ...o, ally, me, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
 };
 // 絵のまわりの空きと、並べた時の大きさ。小さな数だけを覚える(絵は持たない)
 const BEAT_QUEST_BOUT_GEO = new Map();
@@ -82,7 +82,7 @@ const BEAT_QUEST_BOUT = (() => {
     // 戦いを開いた時: 立ち絵の大きさと、出る技の振り付け(文字だけのファイル)と音を先に読む。面は作らない
     warm(b) {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [];
-      const foeSrc = beatQuestMonImg(b.foe.look || b.foe.sp); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
+      const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
       all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe); if (v) { msxFxLoadMoves(v[0]); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
       MonsucBoutSe.open(names);
     },

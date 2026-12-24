@@ -692,7 +692,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         <i className="field-bg" aria-hidden="true" />
         {fxKit ? <i className="bqx-shade" aria-hidden="true" /> : null}
         <div className="foe">
-          <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />
+          <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestFoeImg(b.foe)} />
           {last.k === 'ally' ? bloom : null}
           {finishMark ? <BeatQuestFinishMark mark={finishMark} superHit={sup} /> : null}
         </div>
@@ -1471,7 +1471,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
   return (
     <div data-beat-quest-foe className="bqv-foe">
       <div className="artbox">
-        <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />
+        <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestFoeImg(b.foe)} />
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
@@ -1606,11 +1606,12 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
         <div><small>{foeTurn ? '敵の攻撃' : '次の敵の攻撃'}<BeatQuestDanPips d={fp.dan} /></small><b>{fp.t.name}</b></div>
         <strong data-beat-quest-aim>−{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</strong>
       </div> : null;
+  const foeStage = beatQuestFoeStageOf(b.foe); // 山場の敵の見せ方(39-beat-quest-foe-look.jsx)。無い敵は今までの絵
   const stack = !foeTurn && !wide; // 縦の味方の番は、左上の札の列の続きに置く
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
-      <div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>
+      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
@@ -1645,7 +1646,8 @@ const BeatQuestBossIntro = ({ b, paused }) => {
   const key = b.run ? `${b.run.seed}|${b.run.step}|${b.foe.phase || 0}` : '';
   const due = !!key && b.foe.kind === 'boss' && !b.log.length && !b.over && !paused;
   const [on, setOn] = React.useState(false);
-  React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
+  React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; if (beatQuestFoeStageOf(b.foe)) { setOn(beatQuestFoeFxMode() !== 'none'); return undefined; } /* 見せ方のある敵は、音と時間を BeatQuestFoeEntrance が持つ */ setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
+  const stage = on ? beatQuestFoeStageOf(b.foe) : null; if (stage) return <BeatQuestFoeEntrance b={b} stage={stage} onDone={() => setOn(false)} />;
   return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p></div> : null;
 };
 const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false, ex = null }) => {
@@ -1759,7 +1761,7 @@ const BeatQuestPlayBack = ({ quest }) => {
       {/* 舞台(社長「左に敵、右に味方…ノーツ押すごとに攻撃とダメージ演出は？」)。左に敵、右に攻撃している味方1体(敵のターンは狙われている子・全員に当たる技は3体を小さく)。
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
       <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
-        <div className="foe"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>
+        <div className="foe"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestFoeImg(b.foe)} /></div>
         {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored attacking={!quest.foe} formFlash /></div>
           : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored attacking={!quest.foe} formFlash /></div>)}</div>}
       </div>
@@ -3128,7 +3130,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '')}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
