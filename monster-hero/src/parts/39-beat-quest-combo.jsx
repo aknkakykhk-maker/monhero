@@ -22,7 +22,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d14', 'KenshiMocchi Eiki', '二刀、花ふぶき', '二本の剣と、散る花びら', '師弟', [['hit', 50, '', 8], ['dodge', 'we', 1]], 'mix'],
   ['d15', 'KenshiMocchi Mitarashi', '炎のくし団子斬り', '熱いのと、すましたの', '兄弟げんか', [['hit', 40, '', 6], ['foeTaken', 0.25, 3]], 'atk'],
   ['d16', 'Mitarashi MelWhip', 'あまから大合戦', 'あまいか、しょっぱいか', '犬猿の仲', [['hit', 38, '', 2], ['heal', 'all', 0.15], ['guts', 'all', 15]], 'mix'],
-  ['d17', 'Ghost Spooky', 'はずれなし大手品', '帽子の中で、輪が回る', '一座のなかま', [['heal', 'all', 0.45], ['foeAtk', 0.45, 4], ['crit', 'all', 60, 4]], 'aid'],
+  ['d17', 'Ghost Spooky', 'はずれなし大手品', '入れて、ぱちん。全部当たり', '一座のなかま', [['heal', 'all', 0.45], ['foeAtk', 0.45, 4], ['crit', 'all', 60, 4]], 'aid'],
   ['d18', 'Ghost Melody', 'びっくりクッキー', '驚いてくれて、ありがとう', '恩返し', [['heal', 'all', 0.5], ['dodge', 'all', 1], ['guts', 'all', 50], ['atk', 'all', 0.25, 3]], 'aid'],
   ['d19', 'Spooky Plant', '畑の番人', '見はりがいれば、よく育つ', '守る者と育つ者', [['foeAtk', 0.3, 3], ['regen', 'all', 0.15, 3], ['take', 'all', 0.3, 3], ['guts', 'all', 25]], 'aid'],
   ['d20', 'Pandora Illumine', '光が濃くする影', 'どっちの影にも、寄りそって', '護衛と、2つの影', [['hit', 35, '', 2], ['bolt', 'we', 0.5, 2, 3]], 'atk'],
