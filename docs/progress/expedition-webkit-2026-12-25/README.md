@@ -75,6 +75,6 @@
 ## 道具
 
 - 足した検査: `tools/run/expedition-card-browser-check.js`(カードの「自動で始める」の値・CPU 戦で増える周の数)/ `tools/run/expedition-landscape-fit-check.js`(横の受け取り。切り欠きの余白を入れて見る)/ `tools/monster/dex-tech-pick-check.js`(選んだ技の絵)。後の2本は、直す前の版で落ちるのを確かめた
-- 見回りの `shim.js` は、タイトルの1回目の押し(`tools/boot/first-tap.js`)を通していないので、いまは起動で止まる。見回り4周目(#10773)が同じファイルを変えているので、main に入ってから、`const c=wrapCtx(await nc(fixCtx(o)));` のすぐ後ろに `await require(ROOT+"/tools/boot/first-tap").attach(c);` を足す
+- 見回りの `shim.js` は、タイトルの1回目の押し(`tools/boot/first-tap.js`)を通していなかったので、起動で止まっていた。直した
 - この台の WebKit は遅く(1周に60〜90秒)、`expedition-screen-check.js --trial`・`expedition-leave-check.js` はそのままだと時間切れになる。待ちを500秒に延ばし、同時に開く画面を減らすと全部通る
 - 動きを止めずに対戦を始めると、手元の WebKit が落ちる(前からある Linux 版だけの落ち方と見ている)。`STILL=1` で動きを止めて見たので、対戦中の動きは見ていない
