@@ -45,6 +45,10 @@
       "role": "染色(色ID・領域マスク解析・再着色・キャッシュ)、模様、モンスターの絵とアイコンの部品"
     },
     {
+      "file": "16-late-text.jsx",
+      "role": "更新履歴とヘルプの本文を、窓を開いた時に読む仕組み(LATE_TEXT)と、読み込み中・やり直しの印。分けるのは tools/split-late-text.js"
+    },
+    {
       "file": "16-monster-stage-size.jsx",
       "role": "並んで立つ場面(試合の場など)のモンスターの見た目の大きさの表 MONSTER_STAGE_SIZE と、絵の余白を詰めた描く大きさ monsterStageFit"
     },
