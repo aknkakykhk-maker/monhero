@@ -4325,6 +4325,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (st.tavernPending) return <BeatQuestTavernRecoveryScreen onBack={back} />;
   if (st.entryRead === 'failed') return <BeatQuestTavernRecoveryScreen onBack={back} readState="failed" />;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && st.battle.run.lap && !beatQuestSceneDue(st.battle)) return <BeatQuestLapResult st={st} wide={wide} onStory={(no) => { setLapNo(no); setMapOpen(true); }} />;
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} story={story} firstMode={firstMode} onMap={() => setMapOpen(true)} onGear={story?.cleared.includes(1) ? () => { setMapOpen(false); setGearOpen(true); } : null} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={back} onPlay={onPlay} onLapMap={(no) => { setLapNo(no); setMapOpen(true); }} />;
   // 初めての人の流れで戦いの前後(お話・相棒選びの下)。入口も3体の絵も出さない。負けて戻ったときは第1話をもう一度
