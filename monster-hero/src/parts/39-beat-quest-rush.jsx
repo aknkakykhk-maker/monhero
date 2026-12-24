@@ -6,8 +6,8 @@
 // loot … HARD の曲で1体から落ちる物と経験値の量(クエストバトルの何倍か)。HARD・演奏80%の1時間が、クエストバトルの80%と同じくらいになる数
 // turnSec … 戦いの1手にあたる秒 / keep … 敵の番と守りの分を引いた残り / hitSec … 味方が攻撃する間 / cells … 攻撃までの目盛り
 const BEAT_QUEST_RUSH = Object.freeze({ first: 0.22, up: 0.15, bossEvery: 6, bossHp: 2, turnSec: 8, keep: 0.75, hitSec: 4, cells: 8, loot: 0.31 });
-// 難しい曲ほど、1体から落ちる物と経験値の数が増える(社長 r1223-429)。倒す数と、武器のレア度の割合は変えない。loot にさらに掛ける。HARD が基準の1倍(r1223-461)・SINGULARITY は HELL より上(r1223-460)
-const BEAT_QUEST_RUSH_DIFF = Object.freeze({ EASY: 0.6, NORMAL: 0.8, HARD: 1, EXPERT: 1.2, MASTER: 1.4, HELL: 1.6, SINGULARITY: 1.8 });
+// 難しい曲ほど、1体から落ちる物と経験値の数が増える(社長 r1223-429)。倒す数と、武器のレア度の割合は変えない。loot にさらに掛ける。HARD が基準の1倍(r1223-461)・上げ方は1.1倍ずつくらい・HELL と SINGULARITY だけ大きめ(r1223-460・469)
+const BEAT_QUEST_RUSH_DIFF = Object.freeze({ EASY: 0.8, NORMAL: 0.9, HARD: 1, EXPERT: 1.1, MASTER: 1.2, HELL: 1.5, SINGULARITY: 1.7 });
 const beatQuestRushDiffMul = (id) => (Object.hasOwn(BEAT_QUEST_RUSH_DIFF, id) ? BEAT_QUEST_RUSH_DIFF[id] : 1);
 const beatQuestRushMulText = (id) => `落ちる物 ×${beatQuestRushDiffMul(id).toFixed(2).replace(/0$/, '')}`; // 「×1.0」「×1.35」
 const BEAT_QUEST_RUSH_RATES = Object.freeze([0, 0.4, 0.6, 0.7, 0.8, 0.9, 1]);

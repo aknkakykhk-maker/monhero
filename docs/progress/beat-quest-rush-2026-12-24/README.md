@@ -21,8 +21,8 @@
 
 ## 数(今の値は 39-beat-quest-rush.jsx の BEAT_QUEST_RUSH と BEAT_QUEST_RUSH_DIFF が正)
 - 硬さ: 1体目 0.22・1体ごとに +15%・6体ごとにボス(2倍)。数字のまとめ役(14)の値。条件は「2分・60%でもボスに会える」(窓口)
-- 曲の難易度の倍率(社長 r1223-429「難しいほど落ちる物が増える」・460「SINGULARITY は HELL より上」・461「HARD を1倍くらいに」): EASY 0.6 / NORMAL 0.8 / HARD 1.0 / EXPERT 1.2 / MASTER 1.4 / HELL 1.6 / SINGULARITY 1.8。倒す数は変えない
-- 1体から落ちる量 `loot` 0.31: HARD・80%で1時間に武器約17本(クエストバトルの80%と同じくらい)になる見込みの数。21に確かめてもらう
+- 曲の難易度の倍率(社長 r1223-429「難しいほど落ちる物が増える」・460「SINGULARITY は HELL より上」・461「HARD を1倍くらいに」・469「1.1倍ずつぐらい、HELL と SINGULARITY は上げてよい」): EASY 0.8 / NORMAL 0.9 / HARD 1.0 / EXPERT 1.1 / MASTER 1.2 / HELL 1.5 / SINGULARITY 1.7。倒す数は変えない
+- 1体から落ちる量 `loot` 0.31: HARD・80%で1時間に武器約17本(クエストバトルの80%と同じくらい)になる数(21が確かめた: HARD 80% はクエストバトル80%の1.1〜1.2倍)
 - `rush-sim.js` と `rush-sim*.out.md` は、技の並べ替えを直す前の古い数
 
 ## 演奏中の重さ(ふつうの演奏と同じ曲・10〜45秒・2回ずつ。測り方は rhythm-perf-gate.js と同じ条件)
