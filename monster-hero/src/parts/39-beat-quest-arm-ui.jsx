@@ -93,7 +93,8 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
   const list = st.arms.items.slice().sort((a, b) => beatQuestArmBest(m.sp, b) - beatQuestArmBest(m.sp, a) || order.indexOf(b.rarity) - order.indexOf(a.rarity) || b.dup - a.dup || b.plus - a.plus);
   const T = (w) => (w ? beatQuestArmTech(w) : null), a = T(cur), b = T(next), rows = [['威力', 'power', 1], ['ガッツ', 'guts', -1], ['難しさ', 'rank', 0]];
   const full = (w) => (w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : 'なし'), from = next ? holder(next) : '', move = !!from;
-  const go = async () => { if (busy) return; setBusy(true); setBad(false); const ok = await beatQuestArmSet(key, at, cand); setBusy(false); if (ok) { setCand(undefined); if (onDone) onDone(); } else setBad(true); };
+  const no = !!next && !beatQuestArmCan(m.sp, next.form); // この子は持てない(r1223-422)
+  const go = async () => { if (busy || no) return; setBusy(true); setBad(false); const ok = await beatQuestArmSet(key, at, cand); setBusy(false); if (ok) { setCand(undefined); if (onDone) onDone(); } else setBad(true); };
   return (
     <section ref={boxRef} className="mhqg-pick mhqg-compare mhqg-wwin" data-beat-quest-arm-window={at} aria-label="武器を見比べる">
       <div className="tools"><b>{BQA_NAMES[at]}の武器</b>{onGrow && cur ? <ChipButton data-beat-quest-farm-open="slot" onClick={() => onGrow(cur.uid)}>育てる</ChipButton> : null}<ChipButton onClick={onClose}>閉じる</ChipButton></div>
@@ -101,7 +102,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         {diff ? null : <div className="mhqg-story-choices bqa-list" aria-label="武器の候補">
           {list.map((w) => <button key={w.uid} type="button" className={'r' + w.rarity} data-beat-quest-arm-candidate={w.uid} aria-pressed={(cand === undefined ? cur && cur.uid : cand) === w.uid} onClick={() => { setBad(false); setCand(w.uid); }}>
             <span className="art"><BeatQuestWeaponArt w={w} /></span>
-            <span className="label"><b>{full(w)}</b><small>{beatQuestArmName(w)}・{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{'★'.repeat(beatQuestArmStar(w))}{beatQuestArmBest(m.sp, w) ? <i className="fav">得意</i> : null}</small><small className="who">{holder(w) || BQA_SHORT[w.form]}</small></span>
+            <span className="label"><b>{full(w)}</b><small>{beatQuestArmName(w)}・{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{'★'.repeat(beatQuestArmStar(w))}{beatQuestArmBest(m.sp, w) ? <i className="fav">得意</i> : null}</small><small className="who">{!beatQuestArmCan(m.sp, w.form) ? '装備できない' : holder(w) || BQA_SHORT[w.form]}</small></span>
           </button>)}
         </div>}
         {diff ? <table className="mhqg-compare-table" aria-label="武器による技の変化">
@@ -114,7 +115,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         {bad ? <p className="mhqg-compare-guide" role="alert">保存できませんでした。もう一度お試しください</p> : null}
       </div>
       <div className="mhqg-compare-actions">
-        {diff ? <><ChipButton data-beat-quest-arm-reselect onClick={() => setCand(undefined)}>選び直す</ChipButton><PlateButton data-beat-quest-arm-go disabled={busy} onClick={() => void go()}>{next ? '持たせる' : '武器を外す'}</PlateButton></>
+        {diff ? <><ChipButton data-beat-quest-arm-reselect onClick={() => setCand(undefined)}>選び直す</ChipButton><PlateButton data-beat-quest-arm-go disabled={busy || no} onClick={() => void go()}>{no ? 'この子は装備できない' : next ? '持たせる' : '武器を外す'}</PlateButton></>
           : cur ? <ChipButton data-beat-quest-arm-off onClick={() => setCand(null)}>外す</ChipButton> : null}
       </div>
     </section>
