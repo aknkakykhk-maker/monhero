@@ -2,20 +2,20 @@
 // 合体技の作り込んだ場面を、組み立てずに数秒で見る台(src/parts の今の中身をそのまま読む)
 //   node tools/mode/beat-quest-scene-preview.js d01 0,500,1000 --out <画像.jpg> [--size 390x844] [--kill]
 //   --film <出力.mp4> [--from 0 --to 7700] … 場面を30コマ/秒の音つき動画にする(60秒くらい)/ --perf … 1コマを描く時間(CPU を4倍遅く。中央・遅い5%・重い所)
-// 敵はハムの絵に固定。名前と掛け合いは出ない。絵の色替えも無し(本物の画面は beat-quest-ex-shots.js)。足りない子の絵は IMG に足す
+// 敵はハムの絵(ハムの組ではゴーレム)。名前と掛け合いは出ない。絵の色替えも無し(本物の画面は beat-quest-ex-shots.js)。足りない子の絵は IMG に足す
 const fs=require('fs'),path=require('path'),http=require('http');const R=require('path').resolve(__dirname,'../..'),P=R+'/monster-hero/src/parts/';const {createRequire}=require('module');const rq=createRequire(R+'/tools/x.js');
 const a=process.argv.slice(2),opt=(k,d)=>a.includes(k)?a[a.indexOf(k)+1]:d,id=a[0],[W,H]=opt('--size','390x844').split('x').map(Number);
 const OUT=path.resolve(opt('--out',id+'.jpg')),TMP=OUT+'.tmp.png';
 const strip=(f)=>{let s=fs.readFileSync(P+f,'utf8');return s;};
 let show=strip('39-beat-quest-ex-show.jsx');show=show.slice(0,show.indexOf('// 場面。log は'));let combo=strip('39-beat-quest-combo.jsx');combo=combo.slice(0,combo.indexOf('// ── 編み出した合体技と'));
-const SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx','39-beat-quest-combo-stage.jsx','39-beat-quest-combo-s-d01.jsx','39-beat-quest-combo-scene.jsx'];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
-const IMG={Mocchi:'mocchi.png',Tiger:'tiger.PNG',Suezo:'suezo.png',Golem:'golem.png',Mitarashi:'mitarashi.png',KenshiMocchi:'kenshi-mocchi.png'};
+const SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx','39-beat-quest-combo-stage.jsx','39-beat-quest-combo-s-d01.jsx','39-beat-quest-combo-s-d10.jsx','39-beat-quest-combo-scene.jsx'];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
+const IMG={Mocchi:'mocchi.png',Ham:'ham.png',Tiger:'tiger.PNG',Suezo:'suezo.png',Golem:'golem.png',Mitarashi:'mitarashi.png',KenshiMocchi:'kenshi-mocchi.png'};
 const html=`<body style="margin:0;background:#222"><script>const beatQuestElOf=()=>'fire';const BEAT_QUEST_SE={master:0},beatQuestSeFile=x=>x;${code}
 window.go=async(id,times,W,H,kill,film)=>{const c=BEAT_QUEST_COMBOS.find(x=>x.id===id),IMG=${JSON.stringify(IMG)};window.fetch;
 const load=beatQuestExArt.load;const fitOf=async(src)=>{window.__src=src;return (await beatQuestExArt.foe({look:src}));};
 // 本物の画面と同じに、余白と大きさを変えて焼き直した絵を使う
 const pad=async(o)=>{const cv=document.createElement('canvas');cv.width=cv.height=768;const k=600/Math.max(o.r[2],o.r[3]),w=o.r[2]*k,h=o.r[3]*k,r=[(768-w)/2,740-h,w,h];cv.getContext('2d').drawImage(o.im,...o.r,...r);const im=await createImageBitmap(cv);im.naturalWidth=im.naturalHeight=768;return{...o,im,r};};
-const art=[];for(const s of c.sps)art.push(await pad(await fitOf('images/monsters/'+IMG[s])));const foe=await fitOf('images/monsters/ham.png')||await fitOf('images/monsters/golem.png');
+const art=[];for(const s of c.sps)art.push(await pad(await fitOf('images/monsters/'+IMG[s])));const foe=await fitOf('images/monsters/'+(c.sps.includes('Ham')?'golem.png':'ham.png'));
 const L0=BEAT_QUEST_COMBO_LOOK[id],L=BEAT_QUEST_EX_LOOKS[L0.el];const A={sheets:{acts:await beatQuestExArt.sheet('acts'),[L.sheet]:await beatQuestExArt.sheet(L.sheet),flame:await beatQuestExArt.sheet('flame')},look:L,bit:L0.bit,scene:BEAT_QUEST_COMBO_SCENES[id],bg:await load('images/ui/beat-quest-battle/battle-bg.png'),team:art.map(x=>({art:x})),mons:art.map(x=>({art:x})),foe,name:c.name,v:1234,kill,note:'',W,H,wide:W>H,talk:[],beats:3};
 const ki=c.sps.indexOf('KenshiMocchi');A.kenshi=ki>=0?await beatQuestSceneKenshi(art[ki],load):null;if(A.scene&&A.scene.stage){const w=A.scene.stage,b0=performance.now();A.stage=beatQuestStageArt(A);await A.stage.ready(w.tex,[...A.team.map((q,i)=>[q.art,c.sps[i],w.team[i]||[]]),[foe,'',w.foe||[]]]);window.__bake=[performance.now()-b0,A.stage.size()/1048576];}
 if(film){const cv=document.createElement('canvas');if(film==='dpr')film=A.stage?1.5:2;cv.width=W*film;cv.height=H*film;const g=cv.getContext('2d');window.paint=(t)=>{g.setTransform(film,0,0,film,0,0);beatQuestExDraw(g,A,['scene',99999,-1,0,99999],t,t+3000);return cv;};window.shot=(t)=>paint(t).toDataURL('image/jpeg',0.9).slice(23);return {se:A.scene.se.map(([a,k,d])=>[a,k,d]),end:Math.max(...A.scene.flow.filter(Array.isArray).map(x=>x[1])),bake:window.__bake,slow:A.stage&&A.stage.slow};}
