@@ -6,6 +6,8 @@
   const dusk = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', S.ax, S.G - S.ah, 4000, a, 0, 1, 1, col); };
   const oval = (c, x, y, h, a, tint, sx = 1, sy = 1, k = 'ring') => msxPic(c, k, x, y, h, a, 0, sx, sy, tint);
 
+  // 飛び散る音符(小さくても形が分かるように、太い1色)
+  T.bqNote = [96, 120, (x) => { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(32, 94, 27, 20, -0.35, 0, TAU); x.fill(); x.fillRect(48, 12, 11, 82); x.beginPath(); x.moveTo(50, 10); x.quadraticCurveTo(62, 40, 90, 50); x.quadraticCurveTo(86, 66, 78, 76); x.quadraticCurveTo(76, 52, 50, 46); x.fill(); }];
   // ---- 守りの壁: 五線と音符の光の玉。防げたら受け止めて押し返し、防げなかったら割れて散る ----
   T.bqWall = [300, 300, (x) => {
     const g = x.createRadialGradient(150, 150, 60, 150, 150, 146), P = new Path2D(); P.arc(150, 150, 144, 0, TAU); g.addColorStop(0, 'rgba(255,255,255,.03)'); g.addColorStop(0.62, 'rgba(255,255,255,.12)'); g.addColorStop(0.9, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,.8)'); x.fillStyle = g; x.fill(P); x.save(); x.clip(P); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2.6;
@@ -16,7 +18,7 @@
   T.bqBreak = [300, 300, (x) => { x.lineCap = 'round'; x.strokeStyle = '#fff'; for (let i = 0; i < 11; i++) { let px = 262, py = 150, b = Math.PI / 2 + (i / 10) * Math.PI + (H(i) - 0.5) * 0.3; for (let j = 0; j < 6; j++) { b += (H(i * 7 + j) - 0.5) * 0.9; const l = 20 + 26 * H(i + j * 3), nx = px + Math.cos(b) * l, ny = py + Math.sin(b) * l; if ((nx - 150) ** 2 + (ny - 150) ** 2 > 20000) break; x.lineWidth = 5.4 - j * 0.8; x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke(); px = nx; py = ny; } } }];
   for (let k = 0; k < 3; k++) T[`bqShard${k}`] = [60, 72, (x) => { const P = new Path2D(['M8 10L50 4L40 66Z', 'M4 30L36 4L56 44L22 68Z', 'M10 60L22 4L54 38Z'][k]), g = x.createLinearGradient(0, 0, 60, 72); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,.8)'); x.fillStyle = g; x.fill(P); x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.stroke(P); }];
   // z = { q 当たってからのms, d 攻める向き, x, y 足もと, h 背の高さ, half 体の半分の幅, lv 0 割れる・1 受けた・2 みごとに受けた, multi 続けて当たる時刻 }
-  MSX_FX_GUARD.bq = { t: ['bqWall', 'bqBreak', 'bqShard0', 'bqShard1', 'bqShard2'], draw: (c, z) => {
+  MSX_FX_GUARD.bq = { t: ['bqWall', 'bqBreak', 'bqShard0', 'bqShard1', 'bqShard2', 'bqNote'], draw: (c, z) => {
     const { q, d, lv } = z, col = lv > 1 ? '#ffd452' : lv ? '#5fd0ff' : '#9fb4d8', hot = lv > 1 ? '#fff0b0' : '#d8f6ff', h = Math.max(z.h * 1.16, z.half * 2.5), x = z.x, y = z.y - z.h * 0.5, up = msxO3((q + 420) / 200), end = lv ? 620 + (z.multi[z.multi.length - 1] || 0) : 60; if (q < -420) return;
     let kick = 0; for (const m of z.multi) if (q >= m) kick = Math.max(kick, Math.exp(-(q - m) / 110)); const a = lv ? msxEnv(q, -420, end, 120, 260) : q < 60 ? msxCl((q + 420) / 120) : 0, k = -d; // ひびの絵は右が割れ目。敵の側へ向ける
     if (a > 0) {
@@ -28,7 +30,7 @@
     if (lv) for (const m of z.multi) { const v = q - m; if (v < 0 || v > 520) continue; const u = msxO3(v / 420), f = 1 - v / 520, ex = x - d * h * 0.47; for (let i = 0; i < 3; i++) { const w = msxPr(v, i * 60, 380); if (w > 0 && w < 1) msxPic(c, 'ring', ex - d * h * 0.05 * i, y, h * (0.25 + (0.85 + 0.25 * lv) * msxO3(w)), (1 - w) * (0.95 - 0.2 * i), 0, 0.34, 1, i ? col : hot); }
       msxPic(c, 'orb', ex, y, h * 0.7 * (1 - u * 0.4), Math.exp(-v / 90), 0, 1, 1, hot); msxPic(c, 'dot', ex, y, h * 0.2, Math.exp(-v / 60));
       for (let i = 0; i < 5 + 4 * lv; i++) { const b = (H(i * 3 + m) - 0.5) * 2.3, L = h * (0.35 + 0.75 * H(i * 5)) * (lv > 1 ? 1.35 : 1); msxNeedle(c, ex, y, (d > 0 ? Math.PI : 0) + b, L * msxEz(msxPr(v, 60, 260)), L * msxO3(v / 130), h * 0.016, f, col); }
-      msxFly(c, { G: z.y }, lv > 1 ? 9 : 5, v, { k: ['note'], x: ex, y, an: d > 0 ? Math.PI : 0, sp: 1.9, v: h * (lv > 1 ? 1.0 : 0.65), g: h * 0.25, s: h * 0.12, life: 520, spin: 2, sd: 5 + m, c: hot }); }
+      msxFly(c, { G: z.y }, lv > 1 ? 9 : 5, v, { k: ['bqNote'], x: ex, y, an: d > 0 ? Math.PI : 0, sp: 1.9, v: h * (lv > 1 ? 1.0 : 0.65), g: h * 0.25, s: h * 0.12, life: 520, spin: 2, sd: 5 + m, c: hot }); }
     else if (q >= 40) { const v = q - 40; msxPic(c, 'orb', x - d * h * 0.4, y, h * 0.9, Math.exp(-v / 80)); for (let i = 0; i < 16; i++) { const b = i / 16 * TAU, R = h * (0.48 + 0.42 * msxO3(v / 420)), u = 1 - v / 460; if (u > 0) msxPic(c, `bqShard${i % 3}`, x + Math.cos(b) * R + d * h * 0.12 * msxO3(v / 400), y + Math.sin(b) * R + h * 0.3 * (v / 460) ** 2, h * 0.17 * (0.7 + 0.6 * H(i)), Math.min(1, u * 2), b + v / 200 * (H(i) - 0.5) * 4, 1, 1, '#bfe4ff'); } msxFly(c, { G: z.y }, 14, v, { k: ['bqShard0', 'bqShard1', 'bqShard2'], x: x - d * h * 0.35, y: y - h * 0.05, an: d > 0 ? -0.25 : Math.PI + 0.25, sp: 3.6, v: h * 0.95, g: h * 0.75, s: h * 0.15, life: 760, spin: 7, sd: 3, c: '#a9d8ff' }); }
   } };
 
@@ -37,14 +39,14 @@
   // 五線の竜の道すじ: 相手のまわりを回りながらのぼる
   const staffAt = (S, u) => { const w = 0.4 + u * 8.2, R = S.th * (0.50 - 0.12 * u); return [S.tx + S.d * Math.cos(w) * R, S.G - S.th * (0.02 + 1.5 * u) + Math.sin(w) * R * 0.30, Math.sin(w) > 0]; };
   const staff = (c, S, q, front) => { const top = live(S) ? 1 : 0.42, hd = msxPr(q, -20, 620) * top, tl = Math.max(0, hd - 0.62), a = msxEnv(q, -20, 900, 50, 260), n = 34; if (a <= 0) return; const P = Array.from({ length: n + 1 }, (_, i) => staffAt(S, msxLp(tl, hd, i / n))), z = S.th * 0.052; for (let i = 0; i < n; i += 4) { const Q = P.slice(i, i + 5); if (Q.length < 2 || Q[2 < Q.length ? 2 : 0][2] !== front) continue; const w = Math.sin(Math.PI * Math.min(1, 0.12 + i / n * 0.8)); msxStrip(c, Q, z * 5.2 * w, z * 5.2 * w, 'halo', a * 0.55, a * 0.55, JAM); for (let l = -2; l <= 2; l++) msxStrip(c, Q.map(([x, y]) => [x, y + l * z * w]), z * 0.42, z * 0.42, 'flat', a, a, l % 2 ? JAM2 : '#ffffff'); }
-    for (let i = 3; i < n; i += 5) if (P[i][2] === front) msxPic(c, 'note', P[i][0], P[i][1] - z * 1.2, z * 4.6 * Math.sin(Math.PI * i / n) + 4, a, Math.sin(q / 90 + i) * 0.3, 1, 1, i % 2 ? GOLD : JAM2); };
+    for (let i = 3; i < n; i += 5) if (P[i][2] === front) msxPic(c, 'bqNote', P[i][0], P[i][1] - z * 1.2, z * 4.6 * Math.sin(Math.PI * i / n) + 4, a, Math.sin(q / 90 + i) * 0.3, 1, 1, i % 2 ? GOLD : JAM2); };
   const M = MSX_FX_MOVES.bqfoe = {};
   M['bq:横綱ドラゴンパンチ'] = {
     len: 1500, stop: 110, hy: 0.55, pw: 4, limb: [-120, 560], num: [0, 1], m: [0, 1010], gm: [0], marks: { stomp: [-820, -610], bite: -430, power: -330, rise: 0, crumble: 640, land: 1010 }, glow: (q) => msxEnv(q, -820, 500, 300, 300),
     cut: { bqCookie: { b: [0.595, 0.36, 0.89, 0.705], p: [[0.60, 0.40], [0.70, 0.36], [0.785, 0.36], [0.785, 0.53], [0.885, 0.58], [0.89, 0.66], [0.83, 0.705], [0.765, 0.695], [0.735, 0.64], [0.718, 0.57], [0.718, 0.48], [0.62, 0.50]] } },
     k: '-1000 | -900 d.03 r.20 y.10 w.97 h1.04 | -820 d0 y0 r0 w1.20 h.80 i | -710 d-.03 r-.20 y.10 w.97 h1.04 | -610 d0 y0 r0 w1.22 h.78 i | -470 w.98 h1.03 r-.04 | -410 w1.05 h.98 r.06 | -300 w1.16 h1.10 | -110 d-.08 w1.24 h.70 | -40 x.88 w1.14 h.76 i | 0 x.96 y.10 w.90 h1.18 l | 240 x.92 y.30 w.95 h1.08 o | 520 x.70 y0 i | 580 x.68 w1.12 h.86 | 760 x.5 | 1040 x0',
     rx: '-10 | 0 | 50 h1.12 w.90 y.08 l | 420 y.95 d.02 r-.22 o | 640 y1.10 d.04 r-.5 | 1010 y0 d.06 r-.16 w1.40 h.58 i | 1110 y.08 h1.02 | 1200 y0 | 1450 d0', cam: '-1000 x.10 d.20 | -430 x.44 d.02 y.05 | -300 x.46 d.04 y.05 | -100 x.36 d.5 | 0 x.38 d.72 y.05 i | 420 x.12 d.72 y.42 | 760 x.12 d.72 y.42 | 1010 x.26 d.78 y0 i | 1420 x0 d.5',
-    p: [{ t: ['bqCookie', 'note'],
+    p: [{ t: ['bqCookie', 'bqNote'],
       b: (c, S, q) => { dusk(c, S, 0.44 * msxEnv(q, -520, 1240, 220, 320), '#1c0a2c'); const x = S.ax + S.pose(S.hit + q).x, e = msxEnv(q, -400, 30, 160, 60); if (e > 0) { msxPic(c, 'orb', x, S.G - S.ah * 0.45, S.ah * 2.0, e * 0.85, 0, 1, 1, JAM); msxPic(c, 'rays', x, S.G - S.ah * 0.45, S.ah * 2.4, e * 0.35, q / 500, 1, 1, JAM2); }
         for (const t of [-820, -610]) { msxQuake(c, x, S.G + 4, q - t, S.ah * 0.75, 520); const u = msxPr(q, t, 420); if (u > 0 && u < 1) oval(c, x, S.G + 3, S.ah * (0.4 + 1.5 * msxO3(u)), 0.8 * (1 - u), '#ffe2b0', 1, 0.22); }
         if (q > 0 && live(S)) staff(c, S, q, false); },
@@ -53,7 +55,7 @@
         const [mx, my] = S.pt(S.hit + q, 0.10, 0.57); if (q > -560 && q < -330) { const u = msxBk(msxPr(q, -560, 90)), b = q > -430; msxPic(c, 'bqCookie', mx + S.d * S.ah * (b ? 0.05 : 0.14), my + S.ah * 0.02, S.ah * 0.34 * u * (b ? 1 - msxEz(msxPr(q, -430, 90)) * 0.75 : 1), 1, -S.d * (0.5 - 0.3 * u), S.d < 0 ? 1 : -1, 1); }
         msxFly(c, S, 14, q + 430, { k: ['grit'], x: mx, y: my, an: S.d > 0 ? 0 : Math.PI, sp: 3.4, v: S.ah * 0.34, g: S.ah * 0.5, s: S.ah * 0.035, life: 520, c: '#e8b070', sd: 2 }); msxPic(c, 'orb', mx, my, S.ah * 0.5, msxEnv(q, -430, -250, 20, 150), 0, 1, 1, JAM2);
         // 力がみなぎる: 音符が体へ集まる
-        const e = msxEnv(q, -380, -60, 80, 60); if (e > 0) for (let i = 0; i < 12; i++) { const v = msxFr(q / 300 + H(i)), an = i * 2.4 + q / 400, D = S.ah * 0.85 * (1 - v); msxPic(c, i % 3 ? 'dot' : 'note', x + Math.cos(an) * D, S.G - S.ah * 0.45 + Math.sin(an) * D * 0.8, S.ah * (i % 3 ? 0.03 : 0.10), e * msxEnv(v, 0, 1, 0.2, 0.2), 0, 1, 1, i % 2 ? JAM2 : GOLD); }
+        const e = msxEnv(q, -380, -60, 80, 60); if (e > 0) for (let i = 0; i < 12; i++) { const v = msxFr(q / 300 + H(i)), an = i * 2.4 + q / 400, D = S.ah * 0.85 * (1 - v); msxPic(c, i % 3 ? 'dot' : 'bqNote', x + Math.cos(an) * D, S.G - S.ah * 0.45 + Math.sin(an) * D * 0.8, S.ah * (i % 3 ? 0.03 : 0.10), e * msxEnv(v, 0, 1, 0.2, 0.2), 0, 1, 1, i % 2 ? JAM2 : GOLD); }
         if (q < 0) return; const f = S.rx(q), g = live(S), ty = S.G - S.th * 0.45 + f.y, tx = S.tx + (f.x || 0);
         if (g) staff(c, S, q, true); msxHit(c, S, q, S.tx - S.d * (g ? S.tw * 0.2 : S.th * 0.6), S.G - S.th * 0.5, { c1: JAM, c2: GOLD, t: 'blow' }); const fist = msxTip(S, q), pu = msxEnv(q, -20, 420, 20, 240); if (S.limb) { const o = S.pt(S.hit + q, (S.limb.o[0] - 0.5) * 2, 1 - S.limb.o[1]); msxLimb(c, S, q, [o[0] + S.d * S.ah * 0.20, o[1] - S.ah * (0.26 + 0.18 * msxO3(q / 90)) * (1 - msxEz(msxPr(q, 330, 200)))], 1 - msxEz(msxPr(q, 380, 160)), { hz: 1.2 }); } msxPic(c, 'orb', fist[0], fist[1] - S.ah * 0.3, S.ah * 0.5, pu, 0, 1, 1, JAM2);
         // 巨大な焼き菓子が下から相手を持ち上げ、てっぺんでくだける。守られた時は壁で割れる
@@ -75,7 +77,7 @@
     far: 1, len: 1300, stop: 90, hy: 0.5, pw: 4, num: [0, 0], limb: [-990, 760], m: WAVES, marks: { beat: BEATS, lift: -300, boom: 0, wave: [190, 380] }, glow: (q) => Math.min(1, Math.max(...BEATS.map((b) => (q >= b ? Math.exp(-(q - b) / 130) : 0)), 0.25 * msxPr(q, -860, 300) + msxEnv(q, -330, 760, 220, 300))),
     k: '-1000 | -950 r.06 y.03 | -860 d.03 r-.06 w1.08 h.94 i | -780 y.05 | -620 d.03 r-.06 w1.10 h.92 i | -540 y.06 | -400 d.03 r-.06 w1.12 h.90 i | -300 y.04 | -110 d-.16 y.16 r.22 w.94 h1.08 o | -60 d-.16 y.16 r.24 w.94 h1.08 | 0 d.16 y0 r-.16 w1.20 h.84 i | 110 d.10 r-.05 w.96 h1.05 | 190 d.10 w1.10 h.92 | 290 w.98 h1.03 | 380 w1.08 h.94 | 560 | 760 d0',
     rx: '-10 | 0 | 60 d.10 r.10 w.86 h1.06 l | 185 d.13 r.05 | 190 d.13 r.05 | 250 d.24 r.16 w.86 h1.06 l | 375 d.26 r.08 | 380 d.26 r.08 | 440 d.42 y.10 r.30 w.84 l | 640 d.52 y0 r.12 w1.14 h.86 i | 800 d.52 | 1240 d0', cam: '-1000 x.22 d.12 y.06 | -400 x.34 d.06 y.06 | -110 x.40 d.06 y.10 | 0 x.14 d.5 i | 380 x.12 d.62 | 1200 x0 d.5',
-    p: [{ t: ['bqSound', 'note'],
+    p: [{ t: ['bqSound', 'bqNote'],
       b: (c, S, q) => { dusk(c, S, 0.40 * msxEnv(q, -900, 820, 420, 320), '#24100c'); const o = S.pose(S.hit + q), x = S.ax + o.x, y = S.G - S.ah * 0.5 + (o.y || 0), e = msxPr(q, -330, 260) * (q < 0 ? 1 : 0); if (e > 0) { msxPic(c, 'orb', x, y, S.ah * (1.4 + 0.8 * e), e * 0.9, 0, 1, 1, D1); for (let i = 0; i < 3; i++) { const v = msxFr(q / 200 + i / 3); msxPic(c, 'bqSound', x, y, S.ah * (2.2 - 1.3 * v), e * v * 0.9, 0, 1, 1, D1); } }
         for (const [i, w] of WAVES.entries()) { const v = msxPr(q, w - 40, 620); if (v > 0 && v < 1) { oval(c, S.ax + S.d * Math.abs(S.tx - S.ax) * 0.5, S.G + 3, S.th * (0.6 + (2.6 - 0.4 * i) * msxO3(v)), 0.75 * (1 - v), D2, 1.25, 0.24); } } },
       f: (c, S, q) => { const o = S.pose(S.hit + q), x = S.ax + o.x, y = S.G - S.ah * 0.50 + (o.y || 0), face = [x - S.d * -S.ah * 0.08, y];
@@ -86,6 +88,68 @@
         for (const [i, w] of WAVES.entries()) { const v = q - w + 60; if (v < 0) continue; const u = Math.min(1, v / (live(S) ? 420 : 150)), a = (live(S) ? 1 - msxPr(u, 0.55, 0.45) : 1 - msxPr(v, 130, 90)) * msxPr(v, 0, 40); if (a <= 0) continue; for (let k = 3; k >= 0; k--) { const uu = Math.max(0, u - k * 0.055), X = msxLp(x0, x1, uu), z = S.th * (0.62 + 0.95 * uu) * (1 + 0.14 * i); if (k) msxPic(c, 'bqSound', X, yy, z, a * 0.22, 0, 0.40, 1, D1); else { msxPic(c, 'orb', X, yy, z * 1.05, a * 0.45, 0, 0.45, 1, D1); msxPic(c, 'bqSound', X, yy, z * 1.05, a, 0, 0.42, 1, D1); msxPic(c, 'bqSound', X, yy, z, a, 0, 0.40, 1, i === 2 ? '#ffffff' : D2); } } msxPuff(c, msxLp(x0, x1, u), S.G + 4, v - 40, S.th * 0.26, S.d, 4); }
         if (live(S)) for (const [i, w] of WAVES.entries()) { msxHit(c, S, q - w, S.tx + S.rx(q).x, yy, { c1: D1, c2: D2, pw: i === 2 ? 4 : 2, t: 'blow' }); msxFeet(c, S, q - w, { pw: 1 + i, x: S.rx(q).x }); } } }],
     se: [['beat', 'su-drum', -7], ['beat', 'mb-p-stomp', -9, 1.1], ['lift', 'mb-p-swing-l', -9, 0.8], ['boom', 'su-drum', -1, 0.72], ['boom', 'mb-p-crash', -7, 0.8], ['wave', 'su-drum', -6, 0.85], ['wave', 'mb-p-through', -9, 0.8]],
+  };
+
+  // ---- 太鼓の付喪神のほかの4技。どれも、ばちと面の輪で攻める ----
+  const STICK = { bqStick: { b: [0.83, 0.185, 0.935, 0.465], p: [[0.838, 0.205], [0.87, 0.188], [0.893, 0.205], [0.932, 0.44], [0.88, 0.462]] } };
+  const beatFace = (c, S, x, y, v, z, k = 0) => { if (v < 0 || v > 360) return; const u = msxO3(v / 330), f = 1 - v / 360; msxPic(c, 'bqSound', x, y, z * (0.45 + (0.75 + 0.15 * k) * u), f, 0, 1, 1, k > 1 ? D1 : D2); msxPic(c, 'orb', x, y, z * 0.55, Math.exp(-v / 70), 0, 1, 1, D2); };
+  const armBy = (c, S, q, a) => { if (!S.limb) return; const s = S.pt(S.hit + q, (S.limb.o[0] - 0.5) * 2, 1 - S.limb.o[1]), n = S.pt(S.hit + q, (S.limb.t[0] - 0.5) * 2, 1 - S.limb.t[1]), an = Math.atan2(n[1] - s[1], n[0] - s[0]) - S.d * a, L = Math.hypot(n[0] - s[0], n[1] - s[1]); msxLimb(c, S, q, [s[0] + Math.cos(an) * L, s[1] + Math.sin(an) * L], 1, { mid: 0 }); };
+  // ばちをふる角度: 時刻の並び L のたびに、ふり下ろして戻す
+  const swing = (q, L, up = 80, bk = 90) => { let a = 0; for (const b of L) a = Math.max(a, msxI3(msxPr(q, b - up, up)) * (1 - msxEz(msxPr(q, b + 20, bk)))); return a; };
+
+  // どんどこ連打: 弾んで近づき、目の前で どん・どこ・どん・どん! と相手をたたく。たたくたびに小さな音の輪が開く
+  const DON = [0, 150, 300, 520];
+  M['bq:どんどこ連打'] = {
+    len: 1150, stop: 45, hy: 0.6, pw: 3, num: [1, 0], limb: [-720, 900], m: DON, marks: { hop: [-420, -200], don: DON }, glow: (q) => Math.max(0.2 * msxPr(q, -600, 200), ...DON.map((b) => (q >= b ? Math.exp(-(q - b) / 110) : 0))),
+    k: '-700 | -560 w1.12 h.88 | -420 x.35 y.22 r.06 | -330 x.45 y0 w1.12 h.88 | -200 x.75 y.24 r.08 | -90 x.92 y0 w1.10 h.90 r.10 | 0 x.98 r-.12 w1.08 h.93 i | 80 r.08 | 150 x.98 r-.12 w1.08 h.93 i | 230 r.08 | 300 x.98 r-.12 w1.08 h.93 i | 420 x.90 y.14 r.20 h1.06 | 520 x1.0 y0 r-.20 w1.18 h.84 i | 680 x.95 | 860 x.4 y.16 | 1000 x0 y0 w1.08 h.92 | 1100',
+    rx: '-10 | 0 | 40 h.86 w1.10 r.05 l | 140 | 150 | 190 h.84 w1.12 r-.05 l | 290 | 300 | 340 h.82 w1.14 r.06 l | 500 | 520 | 570 d.10 r.20 h.90 l | 720 d.24 y.05 r.10 | 820 d.24 y0 h.95 | 1100 d0', cam: '-700 x.05 d.3 | -90 x.24 d.6 | 0 x.30 d.72 i | 500 x.36 d.74 | 760 x.12 d.6 | 1100 x0 d.5',
+    p: [{ t: ['bqSound', 'bqNote'], b: (c, S, q) => { dusk(c, S, 0.28 * msxEnv(q, -500, 820, 260, 260), '#24100c'); },
+      f: (c, S, q) => { for (const t of [-330, -90]) msxPuff(c, S.ax + S.pose(S.hit + t).x, S.G + 3, q - t, S.ah * 0.16, 0, 4); armBy(c, S, q, 1.15 * swing(q, DON) - 0.5 * msxEnv(q, 380, 470, 60, 40)); if (q < 0) return;
+        const f = S.rx(q), g = live(S), x = g ? S.tx + (f.x || 0) - S.d * S.tw * 0.15 : S.tx - S.d * S.th * 0.55, y = S.G - S.th * (g ? 0.78 : 0.55); for (const [i, b] of DON.entries()) { const v = q - b, big = i === 3; if (v < 0) continue; msxHit(c, S, v, x, y, { c1: D1, c2: D2, pw: big ? 4 : 2, t: 'blow' }); beatFace(c, S, x, y, v, S.th * (big ? 1.25 : 0.72), big ? 2 : 0); msxFeet(c, S, v, { pw: big ? 3 : 1, x: f.x }); msxFly(c, S, big ? 7 : 2, v, { k: ['bqNote'], x, y, an: -Math.PI / 2, sp: 2.6, v: S.th * 0.55, g: S.th * 0.5, s: S.th * 0.11, life: 560, spin: 2, sd: i * 9, c: D2 }); } } }],
+    se: [['hop', 'mb-p-stomp', -12, 1.3], ['don', 'su-drum', -5, 1.05], ['don', 'mb-p-hit-l', -11, 1.1]],
+  };
+
+  // ばちさばき: 2本のばちをくるくる回し、かわるがわる投げる。ばちは弧をえがいて相手を打ち、手もとへ戻る
+  const THROW = [0, 230];
+  M['bq:ばちさばき'] = {
+    far: 1, len: 1120, stop: 60, hy: 0.6, pw: 3, num: [0, 0], cut: STICK, limb: [-300, 640], m: THROW, marks: { spin: [-640, -480], toss: [-260, -40], hit2: THROW, back: 620 }, glow: (q) => msxEnv(q, -600, 500, 250, 250),
+    k: '-700 | -560 y.06 r.05 | -440 y0 r-.05 | -330 y.05 r.12 | -250 y0 r-.16 w1.10 h.92 i | -130 r.12 | -30 r-.16 w1.10 h.92 i | 160 | 560 r.04 h1.03 | 640 w1.08 h.93 | 760 y.08 | 880 y0 | 1050',
+    rx: '-10 | 0 | 50 d.06 r.16 w.94 l | 215 d.05 r.02 | 230 | 290 d.16 r-.16 w.94 l | 520 d.18 r0 | 900 d.10 | 1080 d0', cam: '-700 x.22 d.10 | -300 x.26 d.12 | -60 x.10 d.45 | 0 x.22 d.70 i | 500 x.12 d.55 | 1050 x0 d.5',
+    p: [{ t: ['bqStick', 'bqSound'], b: (c, S, q) => { dusk(c, S, 0.28 * msxEnv(q, -600, 820, 260, 260), '#24100c'); },
+      f: (c, S, q) => { const x0 = S.ax + S.pose(S.hit + q).x, y0 = S.G - S.ah * 0.62, hx = S.tx - S.d * (live(S) ? S.tw * 0.1 : S.th * 0.6), hy = S.G - S.th * 0.58, one = (x, y, a, r, z) => { for (let j = 3; j >= 0; j--) msxPic(c, 'bqStick', x, y, z, a * (j ? 0.16 : 1), r - j * 0.34 * S.d); };
+        const e = msxEnv(q, -640, -250, 90, 50); if (e > 0) for (const s of [-1, 1]) { const x = x0 + s * S.ah * 0.42, y = y0 - S.ah * 0.06; msxPic(c, 'bqSound', x, y, S.ah * 0.50, e * 0.8, 0, 1, 1, D1); one(x, y, e, q / 42 * s, S.ah * 0.42); }
+        for (const [i, h] of THROW.entries()) { const t0 = h - 250, t1 = h + 390, s = i ? -1 : 1, v = q - t0; if (v < 0 || q > t1) continue; const go = q < h, u = go ? v / 250 : (q - h) / 390, x = go ? msxLp(x0 + S.d * S.ah * 0.3, hx, u) : msxLp(hx, x0 + S.d * S.ah * 0.3, msxEz(u)), y = msxLp(go ? y0 : hy, go ? hy : y0, u) - s * Math.sin(Math.PI * u) * S.th * (go ? 0.42 : 0.30); msxPic(c, 'orb', x, y, S.th * 0.42, 0.55, 0, 1, 1, D1); one(x, y, 1, S.d * (q - t0) / 34, S.ah * 0.44); }
+        for (const [i, h] of THROW.entries()) if (q >= h) { msxHit(c, S, q - h, hx, hy, { c1: D1, c2: D2, pw: i ? 4 : 3, t: 'blow' }); beatFace(c, S, hx, hy, q - h, S.th * (i ? 1.1 : 0.85), i + 1); msxFeet(c, S, q - h, { pw: 2, x: S.rx(q).x }); } if (q > 600) beatFace(c, S, x0 + S.d * S.ah * 0.3, y0, q - 620, S.ah * 0.5); } }],
+    se: [['spin', 'mb-p-swing-m', -11, 1.2], ['toss', 'mb-p-swing-l', -9, 1.1], ['hit2', 'mb-p-hit-l', -5, 1.15], ['hit2', 'su-drum', -8, 1.2], ['back', 'su-drum', -12, 1.3]],
+  };
+
+  // 祭りばやし(全員): おどりながら打ち、金と紅の輪が地面を走る。輪がみんなの足もとを通るたび、音符がふき上がる
+  const DANCE = [-760, -500, -240], RUN = [0, 260], RED = '#ff5a4a';
+  M['bq:祭りばやし'] = {
+    far: 1, len: 1250, stop: 60, hy: 0.4, pw: 3, num: [0, 0], limb: [-900, 700], m: RUN, marks: { beat: DANCE, don: [-60, 200], burst: RUN }, glow: (q) => Math.max(0, ...[...DANCE, -60, 200].map((b) => (q >= b ? Math.exp(-(q - b) / 140) : 0))),
+    k: '-880 | -840 y.12 r.12 | -760 y0 r-.05 w1.10 h.92 i | -640 d-.10 y.14 r-.14 | -500 d-.08 y0 w1.10 h.92 i | -380 d.06 y.14 r.14 | -240 d.04 y0 w1.12 h.90 i | -140 d0 y.22 r.10 h1.06 | -60 y0 r-.08 w1.18 h.84 i | 80 y.16 r.10 | 200 y0 r-.08 w1.16 h.86 i | 340 y.08 r-.08 | 480 y0 | 620 y.06 r.08 | 760 y0 | 1000',
+    rx: '-10 | 0 | 80 y.20 r.10 l | 240 y0 w1.08 h.92 | 260 | 350 y.30 r-.12 l | 580 y0 w1.12 h.88 | 700 | 1100', cam: '-880 x.06 d.3 | -60 x.10 d.35 | 0 x.05 d.5 i | 1100 x0 d.5',
+    p: [{ t: ['bqSound', 'bqNote'],
+      b: (c, S, q) => { dusk(c, S, 0.38 * msxEnv(q, -820, 900, 320, 320), '#2a0c18'); const x = S.ax + S.pose(S.hit + q).x; for (const [i, t] of [...DANCE, -60, 200].entries()) { const big = i > 2, v = msxPr(q, t, big ? 760 : 420); if (v <= 0 || v >= 1) continue; const R = S.th * (0.4 + (big ? 5.6 : 1.4) * msxO3(v)), f = 1 - msxPr(v, 0.5, 0.5); for (const [z, col, a] of [[1, i % 2 ? RED : D1, 1], [0.93, D2, 0.8]]) oval(c, x, S.G + 4, R * z, f * a, col, 1, 0.26, 'bqSound'); } },
+      f: (c, S, q) => { armBy(c, S, q, 1.05 * swing(q, [...DANCE, -60, 200])); const x = S.ax + S.pose(S.hit + q).x, y = S.G - S.ah * 0.5; for (const [i, t] of [...DANCE, -60, 200].entries()) { beatFace(c, S, x, y, q - t, S.ah * (i > 2 ? 1.0 : 0.7), i > 2 ? 2 : 0); for (const s of [-1, 1]) msxPuff(c, x + s * S.ah * 0.2, S.G + 3, q - t, S.ah * 0.13, s, 2); msxFly(c, S, i > 2 ? 8 : 4, q - t, { k: ['bqNote'], x, y: y - S.ah * 0.3, an: -Math.PI / 2, sp: 2.2, v: S.ah * 0.6, g: S.ah * 0.35, s: S.ah * 0.10, life: 640, spin: 2, sd: i * 7, c: i % 2 ? '#ff9a8a' : D2 }); }
+        for (const [i, h] of RUN.entries()) { const v = q - h; if (v < 0) continue; msxHit(c, S, v, S.tx - (live(S) ? 0 : S.d * S.th * 0.55), S.G - S.th * 0.2, { c1: i ? RED : D1, c2: D2, t: 'blow', pw: 3 }); if (live(S)) for (let j = 0; j < 9; j++) { const u = msxPr(v, j * 14, 460), xx = S.tx + (j - 4) * S.th * 0.13; if (u > 0 && u < 1) msxPic(c, j % 2 ? 'bqNote' : 'dot', xx, S.G - S.th * (0.1 + 1.15 * msxO3(u) * (0.6 + 0.5 * H(j + i * 9))), S.th * (j % 2 ? 0.15 : 0.05), 1 - u, 0, 1, 1, j % 3 ? D2 : i ? '#ff9a8a' : D1); } } } }],
+    se: [['beat', 'su-drum', -8, 1.1], ['don', 'su-drum', -3, 0.9], ['burst', 'mb-p-key', -9, 1.2], ['burst', 'mb-p-through', -12, 1.1]],
+  };
+
+  // 百雷の乱れ打ち: 面をはげしく乱れ打ち。1打ごとに空から雷が相手のまわりへ落ち、さいごの大きなひと打ちで、太い雷が相手をつらぬく
+  const ROLL = [-880, -760, -650, -550, -460, -380, -310], BOLT = [0, 130, 250, 520], ZAP = '#ffe25a', ZAP2 = '#b48cff';
+  const bolt = (c, S, x, v, w, sd, col) => { if (v < 0 || v > 260) return; const a = (v < 40 ? 1 : 1 - (v - 40) / 220) * (Math.floor(v / 33) % 3 === 1 ? 0.55 : 1), top = S.G - S.H * 1.05, n = 9, P = Array.from({ length: n + 1 }, (_, i) => [x + (i === n ? 0 : (H(i * 3 + sd) - 0.5) * S.th * 0.42), msxLp(top, S.G - 2, i / n)]); for (const [k, z, al, t] of [['halo', 7, 0.6, col], ['halo', 2.6, 1, col], ['flat', 0.8, 1, '#ffffff']]) msxStrip(c, P, w * z, w * z, k, a * al, a * al, t); for (const j of [3, 6]) { const s = H(j + sd) > 0.5 ? 1 : -1, B = [P[j], [P[j][0] + s * S.th * 0.22, P[j][1] + S.th * 0.18], [P[j][0] + s * S.th * 0.28, P[j][1] + S.th * 0.42]]; msxStrip(c, B, w * 1.6, 0.6, 'halo', a, a, col); msxStrip(c, B, w * 0.4, 0.4, 'flat', a, a, '#ffffff'); } msxPic(c, 'orb', x, S.G - 4, S.th * 0.75, a, 0, 1, 0.45, col); };
+  M['bq:百雷の乱れ打ち'] = {
+    far: 1, len: 1450, stop: 60, hy: 0.7, pw: 4, num: [0, 0], limb: [-980, 900], m: BOLT, marks: { roll: ROLL, lift: -260, bolt: BOLT.slice(0, 3), last: 520 }, glow: (q) => Math.min(1.5, 0.3 * msxPr(q, -880, 300) + 1.1 * msxEnv(q, -400, 900, 300, 300)),
+    k: '-1000 | -880 r-.05 w1.06 h.95 | -760 r.05 w1.06 h.95 | -650 r-.05 w1.07 h.94 | -550 r.05 w1.07 h.94 | -460 r-.06 w1.08 h.93 | -380 r.06 w1.08 h.93 | -310 r-.06 w1.10 h.91 | -170 y.26 r.14 h1.08 o | -60 y0 r-.12 w1.20 h.82 i | 60 r.05 | 130 r-.06 w1.08 h.93 | 250 r-.06 w1.08 h.93 | 400 y.32 r.20 h1.10 o | 520 y0 r-.18 w1.26 h.78 i | 760 w1.04 h.97 | 1000 | 1400',
+    rx: '-10 | 0 | 40 y.04 r.10 l | 120 r-.06 | 130 | 170 y.04 r-.10 l | 240 r.05 | 250 | 290 y.05 r.10 l | 510 r0 y0 | 520 | 600 y.42 r-.30 l | 860 y0 r.12 w1.34 h.62 i | 980 y.05 | 1080 y0 | 1400', cam: '-1000 x.24 d.08 y.06 | -320 x.36 d.06 y.08 | -60 x.14 d.4 i | 0 x.10 d.62 y.1 | 400 x.14 d.55 y.1 | 520 x.10 d.68 y.06 i | 1350 x0 d.5',
+    p: [{ t: ['bqSound'],
+      b: (c, S, q) => { dusk(c, S, 0.58 * msxEnv(q, -860, 1080, 380, 340), '#120c2e'); const x = S.ax + S.pose(S.hit + q).x, e = msxEnv(q, -600, 700, 300, 260); if (e > 0) msxPic(c, 'orb', x, S.G - S.ah * 0.5, S.ah * 1.9, e * 0.7, 0, 1, 1, ZAP2); if (live(S)) for (const [i, h] of BOLT.entries()) msxQuake(c, S.tx, S.G + 4, q - h, S.th * (i === 3 ? 1.3 : 0.6), 560); },
+      f: (c, S, q) => { armBy(c, S, q, 1.05 * swing(q, [...ROLL, -60, 130, 250, 520], 55, 50)); const x = S.ax + S.pose(S.hit + q).x, y = S.G - S.ah * 0.5; for (const [i, t] of [...ROLL, -60, 130, 250, 520].entries()) beatFace(c, S, x, y, q - t, S.ah * (0.55 + 0.06 * i), i % 2 ? 0 : 2);
+        const e = msxEnv(q, -560, 640, 260, 200); if (e > 0) for (let i = 0; i < 4; i++) { const sd = Math.floor(q / 66) * 5 + i, an = H(sd) * TAU, P = [0.36, 0.48, 0.55, 0.68].map((r, j) => [x + Math.cos(an + (H(sd + j) - 0.5) * 0.5) * S.ah * r, y + Math.sin(an + (H(sd + j) - 0.5) * 0.5) * S.ah * r]); msxStrip(c, P, S.ah * 0.03, 1, 'halo', e, e, i % 2 ? ZAP : ZAP2); msxStrip(c, P, S.ah * 0.008, 0.5, 'flat', e, e); }
+        const g = live(S), tx = S.tx - (g ? 0 : S.d * S.th * 0.5); for (const [i, h] of BOLT.entries()) { const v = q - h, last = i === 3; bolt(c, S, tx + (last ? 0 : [-0.22, 0.24, -0.05][i] * S.th * (g ? 1 : 0.5)), v, S.th * (last ? 0.075 : 0.032), 11 + i * 17, i % 2 ? ZAP2 : ZAP); if (last) for (const s of [-1, 1]) bolt(c, S, tx + s * S.th * 0.42, v - 50, S.th * 0.03, 90 + s * 13, ZAP2); if (v >= 0) msxHit(c, S, v, tx, S.G - S.th * (last ? 0.4 : 0.3), { c1: last ? ZAP : ZAP2, c2: ZAP, pw: last ? 4 : 2, t: 'blow' }); }
+        if (q >= 520) { const u = msxPr(q, 520, 520); if (u < 1) for (const z of [1, 0.8]) oval(c, tx, S.G + 4, S.th * (0.4 + 2.8 * msxO3(u)) * z, 1 - u, z < 1 ? ZAP2 : ZAP, 1, 0.26, 'bqSound'); for (const s of [-1, 1]) msxPuff(c, tx + s * 12, S.G + 4, q - 520, S.th * 0.34, s, 5); } } }],
+    se: [['roll', 'su-drum', -10, 1.2], ['lift', 'mb-p-swing-l', -10, 0.8], ['bolt', 'su-drum', -7, 1], ['bolt', 'mb-p-bolt', -8, 1.15], ['last', 'su-drum', -2, 0.72], ['last', 'mb-p-bolt-l', -3, 0.85]],
   };
 
   // ---- 大岩のペザンテ「掌打」: 体のひびに火がともる。手のひらを大地へたたきつけると、赤いひびが相手の足もとまで走り、岩の柱が突き上げる ----

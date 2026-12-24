@@ -49,3 +49,19 @@
 ## 作り直し方
 
 `node tools/mode/beat-quest-fx-foe-sheet.js --out <dir> --eps 1 --tech 横綱ドラゴンパンチ --judge good|mid|bad --fx full|short|none --steps` → `python3 -I make-video.py <dir> <出力.mp4>`
+
+## 10体へ広げる(枝 `claude/beat-quest-foe-turn-2-20261224`・途中)
+
+| 敵 | 済み | 残り |
+| --- | --- | --- |
+| 太鼓の付喪神 | 5技とも([コマ](drum-frames.jpg)・防げなかった時。音符の絵を直す前の版) | — |
+| 下っぱ隊長 | — | 不協和音・黒弓の一閃・仮面のカノン・闇のカプリース・葬送のソナタ(弓とバイオリンを使う。弓は右手から顔の横まで斜めに長い) |
+| 大きなハム | 横綱ドラゴンパンチ | 暗けい・横綱正拳(小さい)から |
+| 大岩のペザンテ | 掌打 | でこぴん(敵が画面の外へ切れる)から |
+| ほかの6体 | 守りの玉と、溜めの光 | 上の「しょぼい順」のとおり |
+
+足し方: `beat-quest-foes.js` に `'bq:<技の名前>'` を書き、`39-beat-quest-bout.jsx` の `BEAT_QUEST_FOE_OWN` に `'<look か種族>/<技の名前>'` を足す。音は `se`、持ち物の切り出しは `cut`。足したら `beat-quest-bout-cover-check.js`。
+
+気を付ける事
+- #10734(武器の技)と、見本3体の PR の上に積んでいる。先にその2つ
+- 背景は `beatQuestBoutBg(b)` が話から引くので、振り付けの中で草原を決め打ちにしない
