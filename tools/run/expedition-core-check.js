@@ -16,11 +16,12 @@ const env = { out: {}, Math, JSON, Number, Object, Array, String, Promise, Date,
   normalizeQuickRewardPolicy: (v) => (v === 'psyche' || v === 'diamond' ? v : 'growth'), goldForWavesClearedInMode: (w, m) => w * 100 * m, xpForWavesClearedInMode: (w, m) => w * 10 * m, bondXpForWavesClearedInMode: (w, m) => w * 10 * m, quickDifficultySetting: (id) => ({ xp: id === 'Hell' ? 3 : 1, gold: 1 }),
   applyQuickXpPolicy: (v, m, p) => (p === 'growth' ? v : 0), applyQuickDiamondPolicy: (v, m, p) => (p === 'diamond' ? v * 2 : v), applyQuickPsychePolicy: (v, m, p) => (p === 'psyche' ? v * 2 : v), clearPsycheReward: () => 3, heroProofShardClearReward: () => 0,
   cappedBondXp: (m, g) => Math.min(m.cap, m.bondXp + g), quickLoopNow: () => env.clock, storeGet: async () => null, storeSet: async () => true, mhTurnLocked: (n, f) => f() };
-const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn'];
+const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionDefaultDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn'];
 vm.createContext(env); vm.runInContext(`${P('45-expedition-core.jsx')}\n${names.map((n) => `out.${n}=${n};`).join('')}`, env);
 const X = env.out, empty = () => X.normalizeExpedition(null), IDS = ['Normal', 'Hell'], HOUR = 3600000;
 
-for (const bad of [undefined, 1, 'x', [], {}, { pool: [] }, { pool: { Normal: 5, '../x': { laps: 9, units: 9 }, Hell: { laps: NaN, units: 1 } }, pace: { Normal: 'a' }, since: 3, total: null, prefs: [] }]) check(`壊れた値 ${JSON.stringify(bad)} は空になる`, JSON.stringify(X.normalizeExpedition(bad)) === JSON.stringify(empty()));
+for (const bad of [undefined, 1, 'x', [], {}, { pool: [] }, { pool: { Normal: 5, '../x': { laps: 9, units: 9 }, Hell: { laps: NaN, units: 1 } }, pace: { Normal: 'a' }, since: 3, total: null, prefs: [] }]) check(`壊れた値 ${JSON.stringify(bad)} は空になる`, Object.keys(empty()).every((k) => JSON.stringify(X.normalizeExpedition(bad)[k]) === JSON.stringify(empty()[k])));
+check('知らない項目は残す', X.normalizeExpedition({ later: { a: 1 } }).later.a === 1);
 check('印は切・切の間は使わない', /const EXPEDITION_RELEASE = false;/.test(P('17-release-changelog-login-missions.jsx')) && X.expeditionOn() === false);
 
 let s = X.expeditionAddTime(empty(), HOUR, IDS, 'beat');
@@ -54,12 +55,14 @@ check('難易度が変わる・間が空くと数え直す・速回しは使わ�
 const g = X.expeditionRewards('Normal', 10, 'growth'), d = X.expeditionRewards('Normal', 10, 'diamond'), p = X.expeditionRewards('Normal', 10, 'psyche');
 check('寄せ方は今の報酬方針と同じ', g.xp === 1000 && g.gold === 10000 && g.psyche === 30 && d.xp === 0 && d.gold === 20000 && d.bond === 0 && p.psyche === 60 && p.gold === 10000);
 check('いちばん多い難易度を選ぶ', X.expeditionBestDifficulty(empty(), IDS, 'growth') === 'Hell' && X.expeditionBestDifficulty(empty(), [], 'growth') === null);
+check('はじめの難易度は、前に選んだ物・測った物・AUTO設定の順', X.expeditionDefaultDifficulty(empty(), IDS, 'growth', 'Normal') === 'Normal' && X.expeditionDefaultDifficulty(X.expeditionSetPace(empty(), 'Hell', 60000), IDS, 'growth', 'Normal') === 'Hell' && X.expeditionDefaultDifficulty({ ...empty(), prefs: { difficulty: 'Normal' } }, IDS, 'growth', 'Hell') === 'Normal');
 const masus = [{ id: 'a', bondXp: 0, cap: 50 }, { id: 'b', bondXp: 0, cap: 1000 }, { id: 'c', bondXp: 0, cap: 60 }], sum = (o) => Object.values(o).reduce((x, y) => x + y, 0);
 const auto = X.expeditionAutoBond([{ masuId: 'a', gain: 100 }, { masuId: 'b', gain: 50 }, { masuId: 'c', gain: 50 }], masus);
 check('おまかせ: 上限の余りをほかへ回し、合計は変わらない', auto.gains.a === 50 && auto.gains.c === 60 && auto.gains.b === 90 && auto.rest === 0 && sum(auto.gains) === 200);
 const all = X.expeditionAutoBond([{ masuId: 'a', gain: 100 }], masus); check('おまかせ: 全員が上限なら余りを知らせる', all.gains.a === 50 && all.rest === 50);
 const free = X.expeditionFreeBond(100, { b: 33.4, c: 33.3, a: 33.3 }, masus); check('自由: 端数が出ても合計は同じ', free.rest === 0 && sum(free.gains) === 100);
 check('自由: 分け終わっていない・上限を超えた分は余りに出る', X.expeditionFreeBond(100, { b: 40 }, masus).rest === 60 && X.expeditionFreeBond(100, { a: 100 }, masus).rest === 50 && X.expeditionFreeBond(100, { zzz: 100 }, masus).rest === 100);
+check('自由: 割合の合計が100を超えたら、1つも配らない', X.expeditionFreeBond(1000, { b: 100, c: 100 }, masus).rest === 1000 && sum(X.expeditionFreeBond(1000, { b: 100, c: 100 }, masus).gains) === 0);
 
 const app = P('60-app.jsx'), cutFn = (a, b) => app.slice(app.indexOf(a), app.indexOf(b, app.indexOf(a)));
 const claim = cutFn('const claimExpedition = async', '// クイック周回ぶんの報酬を配る共通の入口');
@@ -99,6 +102,11 @@ check('印が切なら、たまる・受け取る・○周ぶんの口は何も�
         const c0 = await page.evaluate(async () => { const put = Storage.prototype.setItem; const ks = ['mh_expedition_v1', 'mh_gold', 'mh_owned_items', 'mh_quick_clears_Beginner']; const before = ks.map((k) => localStorage.getItem(k)); await window.__mhExpeditionProbe.loops(3); const mid = ks.map((k) => localStorage.getItem(k));
           let bad = true; Storage.prototype.setItem = function (k, v) { if (bad && k === 'mh_owned_items') { bad = false; throw new Error('full'); } return put.call(this, k, v); }; const r = await window.__mhExpeditionProbe.claim({ difficulty: 'Beginner', loops: 3, policy: 'diamond' }); Storage.prototype.setItem = put; return { r, same: ks.every((k, i) => JSON.stringify(JSON.parse(localStorage.getItem(k))) === JSON.stringify(JSON.parse(mid[i]))), moved: before[0] !== mid[0] }; });
         check('ブラウザ: 1つでも書けない時は、引かず・配らない', c0.moved && c0.r.reason === 'save' && c0.same, JSON.stringify(c0));
+        // 端末に書けない間の受け取りは断り、書けるようになってから1回だけ入る
+        const w = await page.evaluate(async () => { await window.__mhExpeditionProbe.loops(3); const put = Storage.prototype.setItem, gold = () => JSON.parse(localStorage.getItem('mh_gold')), g0 = gold(), opt = { difficulty: 'Beginner', loops: Math.floor(JSON.parse(localStorage.getItem('mh_expedition_v1')).pool.Beginner.laps), policy: 'diamond' }; Storage.prototype.setItem = () => { throw new Error('full'); }; const r1 = await window.__mhExpeditionProbe.claim(opt); Storage.prototype.setItem = put; const r2 = await window.__mhExpeditionProbe.claim(opt), g2 = gold(), r3 = await window.__mhExpeditionProbe.claim(opt); return { r1: r1.reason, r2: r2.ok && g2 - g0 === r2.got.gold, r3: r3.reason }; });
+        check('ブラウザ: 端末に書けない間は断り、書けるようになってから1回だけ入る', w.r1 === 'save' && w.r2 === true && w.r3 === 'short', JSON.stringify(w));
+        const f = await page.evaluate(async () => { const v = JSON.stringify({ v: 2, pool: { Normal: { laps: 9, units: 9 } }, later: 1 }); localStorage.setItem('mh_expedition_v1', v); await window.__mhExpeditionProbe.loops(3); const r = await window.__mhExpeditionProbe.claim({ difficulty: 'Normal', loops: 1, policy: 'growth' }); return [r.reason, localStorage.getItem('mh_expedition_v1') === v]; });
+        check('ブラウザ: 新しい版の記録は、書き換えず・受け取らない', f[0] === 'blocked' && f[1], JSON.stringify(f));
         check('ブラウザ: エラーが出ない', fatal.length === 0, fatal.join(' / '));
       })(), (async () => {
         const { page, fatal } = await off.boot(browser, true); await page.waitForTimeout(17000); const v = await page.evaluate(() => [localStorage.getItem('mh_expedition_v1'), typeof window.__mhExpeditionProbe]);

@@ -21,7 +21,7 @@ const expeditionPlain = (value) => !!value && typeof value === 'object' && !Arra
 const expeditionClampPace = (ms) => Math.round(Math.max(EXPEDITION_PACE_MIN_MS, Math.min(EXPEDITION_PACE_MAX_MS, ms)));
 const expeditionSinceEmpty = () => ({ ms: 0, songs: 0, songLaps: 0, kinds: { beat: 0, success: 0, battle: 0, other: 0 }, counts: { success: 0, battle: 0 }, best: null });
 
-// 無い・壊れている値は既定へ。知らない項目は残さないので、項目を足す時はここにも足す
+// 無い・壊れている値は既定へ。知らない項目(後の版が足した物)は、そのまま残して書き戻す
 //   pool  … 難易度ごとの { laps: たまった周, units: そのもとになった量(時間1分=1・曲の1周=1) }
 //   pace  … 難易度ごとの、測った1周の時間(いちばん速い値)
 //   since … 前に受け取ってからの旅の記録 / total … これまで / prefs … 前の選び方
@@ -39,8 +39,9 @@ const normalizeExpedition = (value) => {
   ['success', 'battle'].forEach((k) => { since.counts[k] = expeditionInt(s.counts?.[k]); });
   if (expeditionPlain(s.best) && typeof s.best.name === 'string' && expeditionInt(s.best.score) > 0) since.best = { name: s.best.name.slice(0, 60), score: expeditionInt(s.best.score) };
   if (expeditionPlain(p.alloc)) Object.keys(p.alloc).slice(0, 200).forEach((id) => { const n = expeditionNum(p.alloc[id], 100); if (n > 0) alloc[id] = n; });
+  const extra = { ...v }; delete extra.blocked;
   return {
-    v: 1, started: v.started === true, pool, pace, since,
+    ...extra, v: 1, started: v.started === true, pool, pace, since,
     total: { trips: expeditionInt(t.trips), laps: expeditionInt(t.laps), ms: expeditionNum(t.ms) },
     prefs: { policy: normalizeQuickRewardPolicy(p.policy), difficulty: expeditionIdOk(p.difficulty) ? p.difficulty : null, free: p.free === true, alloc },
     folded: v.folded === true,
@@ -118,6 +119,12 @@ const expeditionBestDifficulty = (state, ids, policy) => {
   const per = (id) => { const r = expeditionRewards(id, 1000, policy); return (policy === QUICK_REWARD_POLICY_PSYCHE ? r.psyche : policy === QUICK_REWARD_POLICY_DIAMOND ? r.gold : r.bond) / expeditionPace(state, id); };
   return ids.reduce((best, id) => (best === null || per(id) > per(best) ? id : best), null);
 };
+// はじめに選んでおく難易度: 前に選んだ物 → 測った物の中でいちばん多い物 → AUTO設定の難易度 → いちばん多い物
+const expeditionDefaultDifficulty = (state, ids, policy, autoId = null) => {
+  if (ids.includes(state.prefs.difficulty)) return state.prefs.difficulty;
+  const measured = ids.filter((id) => state.pace[id]);
+  return expeditionBestDifficulty(state, measured, policy) || (ids.includes(autoId) ? autoId : expeditionBestDifficulty(state, ids, policy));
+};
 const expeditionBondRoom = (masu, cap) => Math.max(0, cappedBondXp(masu, Number.MAX_SAFE_INTEGER / 4, cap) - expeditionInt(masu.bondXp));
 // おまかせ: 今の配り方で分け、上限で入らないぶんは、まだ入る子へ同じ量ずつ回す。{ gains, total, rest }
 const expeditionAutoBond = (awards, masuMons, cap) => {
@@ -134,6 +141,7 @@ const expeditionAutoBond = (awards, masuMons, cap) => {
 // 自由: 割合(%)を量へ直す。端数はいちばん多い子へ寄せて、合計を変えない
 const expeditionFreeBond = (total, alloc, masuMons, cap) => {
   const ids = Object.keys(alloc).filter((id) => alloc[id] > 0 && masuMons.some((m) => String(m.id) === id)), sum = ids.reduce((s, id) => s + alloc[id], 0), gains = {}, full = [];
+  if (sum > 100 + 1e-6) return { gains, total, rest: total, full };
   ids.forEach((id) => { gains[id] = Math.floor(total * Math.min(1, alloc[id] / 100)); });
   if (Math.abs(sum - 100) < 1e-6 && ids.length) { const top = ids.reduce((a, b) => (gains[b] > gains[a] ? b : a)); gains[top] += total - ids.reduce((s, id) => s + gains[id], 0); }
   ids.forEach((id) => { const room = expeditionBondRoom(masuMons.find((m) => String(m.id) === id), cap); if (gains[id] > room) { gains[id] = room; full.push(id); } });
@@ -142,9 +150,23 @@ const expeditionFreeBond = (total, alloc, masuMons, cap) => {
 
 // ---- 保存の口。読む → 足し引き → 書く を1つずつ進める ----
 const expeditionTurn = (fn) => mhTurnLocked(EXPEDITION_KEY, fn);
-const loadExpedition = async () => normalizeExpedition(await storeGet(EXPEDITION_KEY, null, false));
+// 端末に書いてある値をじかに読む(storeGet は、書けなかった時に手元の控えを返すことがある)
+const expeditionStoredRaw = async (key) => (window.storage ? (await window.storage.get(key, false))?.value : window.localStorage.getItem(key));
+const expeditionStored = async (key) => { const raw = await expeditionStoredRaw(key); return raw == null ? null : JSON.parse(raw); };
+// 読めない・新しい版で書いた記録の時は blocked の空を返す。この間は、ためない・書かない・受け取れない
+const loadExpedition = async () => {
+  const blocked = () => ({ ...normalizeExpedition(null), blocked: true });
+  let raw = null;
+  try { raw = await expeditionStoredRaw(EXPEDITION_KEY); } catch { return blocked(); }
+  if (raw == null) return normalizeExpedition(null);
+  let value = null;
+  try { value = JSON.parse(raw); } catch { value = await storeGet(EXPEDITION_KEY, null, false); } // 壊れた文字は、storeGet が別の場所へ控えてから既定値になる
+  return Number(value?.v) > 1 ? blocked() : normalizeExpedition(value);
+};
 const updateExpedition = (change) => expeditionTurn(async () => {
-  const before = await loadExpedition(), next = change(before);
+  const before = await loadExpedition();
+  if (before.blocked) return before;
+  const next = change(before);
   if (next && next !== before) await storeSet(EXPEDITION_KEY, next, false);
   return next || before;
 });
