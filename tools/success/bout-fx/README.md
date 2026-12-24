@@ -6,5 +6,7 @@
 - `bout-shoot.js` 本物の試合の画面で撮る(見本の試合 約31秒・1技ずつ・全技)。使い方はファイルの頭
 - `bout-see.sh` 1技のコマを大きく並べる(作りながら見る用)/ `bout-check5.sh` 小さい相手・よけ・ガード・とどめ・攻め手が右の5通りを1枚に
 - `bout-techs-check.js` 全349技に絵が付いているかの検査
+- `bout-floriel.js` フロリエルの、試合に本当に出る18個の名前(共通の表とは名前がちがう)/ `floriel-se.js`・`floriel-se-fit.py` その音の組み立てと、大きさ合わせ
+- `bout-se-mix.py` 動画のコマに、ゲームと同じ決まりで音を重ねる / `bout-se-pair.sh` 2つの技を左右に並べる
 - `bout-techs.js` 技ごとの「何が起きる技か」(もとの表は `docs/progress/monsuc-bout-20261222/TECHS.md`)
 - `bout-log.js` 見本の試合の記録(数字は作り物。ゲームの計算は使わない)

@@ -10,6 +10,7 @@
 //   ・App の作り直しの間、曲えらびはほとんど作り直されない  ・それでも帯の WAVE は進む
 //   ・飛ばしている間に押しても、古い値で動かない(アシストを2回押すと、入 → 切 になる)・曲と難易度を選べる
 //   ・周回の詳しい窓を開いている間は、これまでどおり作り直す(たまった報酬の数字が進む)
+//   ・試聴の円盤の描き直しが1秒15回(毎コマに戻すと、画面全体を塗り直し続ける)
 // Playwright が無い環境では SKIP。
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -51,6 +52,10 @@ const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset
     check('10秒の間に、App は何度も作り直されている(周回が進んでいる)', n.app >= 20, `${n.app}回`);
     check('その間、曲えらびはほとんど作り直されない', n.select <= 12 && n.select * 4 <= n.app, `曲えらび ${n.select}回 / App ${n.app}回`);
     let b1 = b0; for (let i = 0; i < 40 && b1 === b0; i++) { await wait(1000); b1 = await band(); } check('それでも、帯の WAVE は進む', b1 !== b0, `${b0} → ${b1}`);
+    // 試聴の円盤。速さは16秒で1周のまま、描き直しは1秒15回。linear だと、小さな円盤1つのために画面を毎秒60回塗り直し続ける(r1223-286 社長の選択)
+    for (let i = 0; i < 60 && !(await has('[data-rbt-listen="1"]')); i++) await wait(500);
+    const disc = await page.evaluate(() => { const a = document.getAnimations().find((x) => x.animationName === 'rfbTurn'); return a ? { ms: a.effect.getTiming().duration, easing: [...new Set(a.effect.getKeyframes().map((k) => k.easing))].join('/'), state: a.playState } : null; });
+    check('試聴の円盤は、16秒で1周・描き直しは1秒15回', !!disc && disc.ms === 16000 && /^steps\(240(, end)?\)$/.test(disc.easing) && disc.state === 'running', JSON.stringify(disc));
     // 飛ばしている間に押しても、古い値で動かない
     const assist = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('mh_rhythm_settings_v1') || '{}').assistMode === true; } catch { return null; } }), tapAssist = () => page.evaluate(() => { const e = document.querySelector('[data-rhythm-quick-toggle="assistMode"],[data-rhythm-assist-toggle]') || [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length).find((x) => /アシスト/.test((x.getAttribute('aria-label') || '') + (x.innerText || ''))); if (!e) return false; e.click(); return true; });
     const a0 = await assist(), hit = await tapAssist(); await wait(1500); const a1 = await assist(); await tapAssist(); await wait(1500); const a2 = await assist();

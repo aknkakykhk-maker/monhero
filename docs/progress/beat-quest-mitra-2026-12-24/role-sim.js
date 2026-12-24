@@ -40,7 +40,7 @@ const run = (party, plan, r, log, o = {}) => {
     const big = Q.has('charge') && foeTurn % 3 === 0; if (Q.has('charge')) v *= big ? 2 : 0.85; // ためる大技(3回に1回)
     if (F.late) { v *= F.late; F.late = 0; } if (wall) { v *= 1 - wall; wall = 0; }
     const up = M.filter((m) => m.hp > 0), all = foeTurn % 3 === 0; if (!up.length) return;
-    const hit = (m, x) => { x *= (1 - (m.b.defUp ? m.b.defUp.v : 0)) * (M.some((y) => y.hp > 0 && y.grow === 3) ? 0.8 : 1) * (1 + 0.15 * m.open); if (m.th) m.th -= 1; const c = up.find((y) => y !== m && y.cover > 0); if (c) { c.hp -= x * 0.6 * 0.6; x *= 0.4; } m.hp -= x; };
+    const hit = (m, x) => { x *= (1 - (m.b.defUp ? m.b.defUp.v : 0)) * (m.open ? 1.5 : 1); if (m.th) m.th -= 1; const c = up.find((y) => y !== m && y.cover > 0); if (c) { c.hp -= x * 0.6 * 0.6; x *= 0.4; } m.hp -= x; };
     if (all) up.forEach((m) => hit(m, v * 0.45)); else if (Q.has('aimWeak')) hit(up.reduce((a, b) => (b.hp < a.hp ? b : a)), v * 1.6); // 弱い子をにらむ: かばう子がいれば、その子が代わりに受ける
     else hit(up.find((m) => m.cover > 0) || up[foeTurn % up.length], v);
     if (Q.has('steal') && foeTurn % 2 === 0) { const id = ['atkUp', 'defUp', 'regen'].find((x) => M.some((m) => m.b[x])); if (id) { M.forEach((m) => { delete m.b[id]; }); F.hp = Math.min(HP0, F.hp + HP0 * 0.1); } } // 盗む: 2回に1回、強化を1種類取って自分の元気にする
@@ -58,10 +58,10 @@ const run = (party, plan, r, log, o = {}) => {
         if (w.vsDefDown && F.d.defDown) k *= 1 + w.vsDefDown * scale;
         if (w.spendBuff && buffs.length) { k *= 1 + w.spendBuff * scale * buffs.length; m.b = {}; }
         if (w.spendDebuff && debs.length) { k *= 1 + w.spendDebuff * scale * debs.length; F.d = {}; }
-        // ── その子だけの技(ORIGINAL-TECHS.md): grow ふくらむ / thunder 雷 / favor ごきげん / allIn 岩をぬぐ / freeze 敵の技を先送り
-        if (m.grow === 3 && w.p >= 16) { k *= 1.6; m.grow = 0; }
+        // ── その子だけの技(ORIGINAL-TECHS.md): grow 元気をためて殴る / thunder 雷 / favor ごきげん / allIn 守りを捨てて次を1.6倍 / allGuts 残りのガッツを全部のせる / freeze 敵の技を先送り
+        if (m.grow && w.p >= 16) { k *= 1 + 0.25 * m.grow; m.grow = 0; }
         if (w.thunder) { k *= 1 + 0.2 * m.th + (m.th === 3 ? 0.3 : 0); m.th = 0; } else if (m.th !== null) m.th = Math.min(3, m.th + 1);
-        k *= 1 + 0.2 * m.open;
+        if (m.open) { k *= 1.6; m.open = 0; } if (w.allGuts) { k *= 1 + m.g / 100; m.g = 0; }
         m.fav = w.favor && m.last === w.n ? Math.min(2, m.fav + 1) : 0; m.last = w.n; if (w.favor) k *= [1, 1.2, 1.6][m.fav];
         const c = m.fav >= 2 ? 1 : Math.min(1, crit(drop(r, w.k)) + (w.crit || 0) * scale ); k = Math.min(CAP * 1.6, k) * (1 + 0.3 * c); if (Q.has('shell') && !F.d.defDown) k *= 0.6; // 固い守り: 防御ダウンの間だけ崩れる
         const d = (o.pow || 1) * w.p * mul(drop(r, w.k), w.k) * k; F.hp -= d; if (!F.top || F.top.d < d) F.top = { m, d }; if (w.drain) m.hp = Math.min(1, m.hp + w.drain * d / 150);
@@ -73,7 +73,7 @@ const run = (party, plan, r, log, o = {}) => {
         if (w.extendBuff) up.forEach((x) => Object.values(x.b).forEach((b) => { if (b) b.t += 1; })); if (w.extendDebuff) Object.values(F.d).forEach((b) => { if (b) b.t += 1; });
         if (w.teamGuts) up.forEach((x) => { x.g = Math.min(100, x.g + w.teamGuts * eff); });
         if (w.heal) { up.forEach((x) => { x.hp = Math.min(1, x.hp + w.heal * eff); }); const dead = M.find((x) => x.hp <= 0); if (dead) { dead.hp = w.revive * eff; dead.b = {}; } }
-        if (w.grow && r >= 0.6 && m.grow < 3) { m.grow += 1; } if (w.allIn) m.open = Math.min(3, m.open + 1); if (w.freeze && !F.cd) { F.fr = 1; F.cd = 4; }
+        if (w.grow && r >= 0.6 && m.grow < 3) { m.grow += 1; } if (w.allIn) m.open = 1; if (w.freeze && !F.cd) { F.fr = 1; F.cd = 4; }
         if (w.cover) m.cover = w.t; if (w.stagger) F.stag = Math.max(F.stag, w.stagger * eff * scale); if (w.wall) wall = Math.max(wall, w.wall * eff * scale);
       }
       if (m.i === Math.min(1, M.length - 1)) foe(); if (Q.has('twice') && F.hp < HP0 / 2 && m.i === 2) foe(); // 癖「半分を切ると2回動く」。癖を渡さない時は前の試しと同じ(QUIRKS.md)
