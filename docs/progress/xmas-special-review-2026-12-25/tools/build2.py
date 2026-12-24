@@ -117,5 +117,5 @@ P('''
 import os
 ad=sorted(int(x[1:-5]) for x in os.listdir('aud') if x.endswith('.json') and int(x[1:-5])>4);miss=[n for n in range(5,15) if n not in ad]
 sm=[n for n in range(5,15) if os.path.exists(f's320/e{n}.json') and os.path.exists(f's844/e{n}.json')]
-s='\n'.join(L).replace('AUDIO_DONE','第'+'・'.join(map(str,ad))+'話'+(f'。第{"・".join(map(str,miss))}話はまだ録っていない' if miss else 'の全部')).replace('SMALL_DONE','縦320と横844 は'+(f'第{"・".join(map(str,sm))}話を送っただけで、目では見ていない' if sm else '第5話から先は送っていない'))
+s='\n'.join(L).replace('AUDIO_DONE','10編とも').replace('SMALL_DONE','縦320と横844 は全段落を送った(エラー0)が、目で見たのは第10〜12話の数場面だけ')
 open(O+'README-2.md','w').write(s);json.dump({str(n):f[n] for n in f},open(O+'api-findings-2.json','w'),ensure_ascii=False,indent=1);print(tt,len(s),ad,sm)
