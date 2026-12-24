@@ -1,0 +1,17 @@
+// node shoot.js <out> <sizes> [webkit]  囲いの中だけで使う
+const http=require('http'),path=require('path'),fs=require('fs');const root='/home/user/monhero';const OUT=path.resolve(process.argv[2]);fs.mkdirSync(OUT,{recursive:true});
+const pw=require('playwright');const seeds=require(root+'/tools/boot/quiet-boot-seed'),L=require(root+'/tools/assistant/life-browser-shared');
+const src=fs.readFileSync(root+'/tools/browser/visual-life-shoot.js','utf8');const route=new Function(src.slice(src.indexOf('const fresh ='),src.indexOf('// ---- 画面の部品'))+';return route;')();
+const SZ={t390:[390,844],t320:[320,568],y844:[844,390],m375:[375,667],a664:[390,664],y667:[667,375],y568:[568,320]};
+(async()=>{const srv=http.createServer((q,s)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':L.MIME[path.extname(f).toLowerCase()]||'application/octet-stream'});fs.createReadStream(f).pipe(s)});await new Promise(r=>srv.listen(0,r));const P=srv.address().port,b=await pw[process.argv[4]||'chromium'].launch();
+await Promise.all(process.argv[3].split(',').map(async z=>{try{const[w,h]=SZ[z];const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block',hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>console.log(z,'ERR',e.message.slice(0,200)));
+await p.addInitScript(()=>{window.__mhSupabaseStubbed=['assistant_life_friend'];Math.random=()=>.05});
+for(const s of [seeds.quietBootSeed(),seeds.updateNoticeSeed(),seeds.oneTimeNoticeSeed()])await p.addInitScript(s);
+await p.addInitScript(L.seed,{storyIds:L.STORY_IDS,introKeys:L.INTRO_KEYS,life:true,intro:false,bondAll:null});await p.addInitScript(()=>localStorage.setItem('mh_assistant_life_ui_v2','true'));await p.route(/supabase|functions\/v1/,route);
+await p.goto(`http://localhost:${P}/monster-hero/index.html`,{waitUntil:'domcontentloaded'});await L.toHome(p);await L.waitFaces(p);await p.waitForTimeout(1500);
+const T=await p.evaluate(()=>assistantPeerExtraTalks().events.find(t=>t.choice&&t.choice.length));const put=()=>p.evaluate(t=>assistantPeerHomeWaitSave([{talk:t,special:false,reaction:false}]),T);
+const {setSafeArea}=require(root+'/tools/browser/stable-shot');
+for(const[n,sa]of[['L',{left:47,bottom:21}],['R',{right:47,bottom:21}],['LR',{left:47,right:47,bottom:21}]]){await setSafeArea(c,p,sa);await p.evaluate(()=>{HOME_ASSISTANT_COMMENT_STORE.setOn(false)});await put();await p.waitForTimeout(1600);
+const m=async k=>{const r=await p.evaluate(()=>[...document.querySelectorAll('.mh-talk,.mh-talk button,.mh-talk-mark')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return[Math.round(r.left),Math.round(r.right),e.className||e.textContent.slice(0,8)]}));const bad=r.filter(x=>x[0]<(sa.left||0)||x[1]>w-(sa.right||0));console.log(z,n,k,'左',Math.min(...r.map(x=>x[0])),'右',Math.max(...r.map(x=>x[1])),bad.length?'NG '+JSON.stringify(bad):'OK');await p.screenshot({path:OUT+'/sa-'+z+'-'+n+'-'+k+'.png'})};
+await m('sign');await p.locator('[data-home-talk-sign]').click();await p.waitForTimeout(400);await m('win');await p.locator('[data-assistant-peer-close]').click();await put();await p.evaluate(()=>HOME_ASSISTANT_COMMENT_STORE.setOn(true));await p.waitForTimeout(1900);await m('bubble');}
+}catch(e){console.log(z,'止まった',String(e.message).slice(0,400));}}));await b.close();srv.close()})();
