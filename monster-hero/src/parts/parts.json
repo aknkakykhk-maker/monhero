@@ -414,6 +414,10 @@
       "role": "効果の見え方の続き(守りの強化・毎ラウンド回復・復活・延びる・使い切る・攻撃ダウン・属性の弱み・刈り取る・かばう・守りの幕・ガッツ)。39-beat-quest-aura.jsx の表へ足す。見た目と音の表だけ"
     },
     {
+      "file": "39-beat-quest-wield.jsx",
+      "role": "ビートクエストの戦いのあいだ、武器を手に持つ見た目(r1223-598・599)。武器ごとの持ち方の表 BEAT_QUEST_WIELD_FORMS・子ごとの手の点 BEAT_QUEST_WIELD_KIDS・武器だけの1枚を1度だけ焼く beatQuestWieldBake・使う所から呼ぶ口 BEAT_QUEST_WIELD。印 BEAT_QUEST_WIELD_RELEASE が切の間は何も描かない。計算・保存には触れない"
+    },
+    {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
