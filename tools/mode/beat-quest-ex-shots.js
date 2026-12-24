@@ -71,7 +71,14 @@ const SEED = ({ sps, book }) => {
       await page.evaluate(() => [...document.querySelectorAll('.bqc .tabs button')][0].click()); await page.waitForTimeout(200); await click('[data-beat-quest-combo="d01"] button.pic'); await page.waitForSelector('[data-beat-quest-ex-show]:not([data-beat-quest-ex-show="load"])', { timeout: 15000 }); must(true, '一覧から場面を見られる');
     } else if (has('--gauge')) { // ゲージだけ: 0/30/70% → 1曲ごとに増える → 満タン → 3体そろう。CSS の動きも同じ時計で進める
       const plan = [[0, [0, 30, 70]], [900, [24, 54, 94]], [3100, [48, 78, 100]], [5300, [72, 100, 100]], [7500, [100, 100, 100]]], end = 10400, step = has('--film') ? 1000 / 30 : EVERY; let ms = 0, n = 0, at = 1;
-      await page.evaluate((x) => window.__bq.begin(x), plan[0][1]); await page.waitForSelector('[data-beat-quest-ex-gauge]', { timeout: 15000 }); await page.waitForTimeout(1500); await freeze();
+      await page.evaluate((x) => window.__bq.begin(x), plan[0][1]); await page.waitForSelector('[data-beat-quest-ex-gauge]', { timeout: 15000 }); await page.waitForTimeout(1500);
+      if (has('--perf')) { // 満タンの稲妻が走り続ける間の重さ(CPU を4倍遅くして、3秒の間に画面の仕事が使った時間)。稲妻の無い時と比べる
+        const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); const m = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+        for (const [label, xs] of [['稲妻なし', [40, 40, 40]], ['1体だけ満タン', [40, 40, 100]], ['3体とも満タン', [100, 100, 100]]]) { await page.evaluate((x) => window.__bq.setX(x), xs); await page.waitForTimeout(4500); const p = await m(), f0 = await page.evaluate(() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => { n++; performance.now() - t < 3000 ? requestAnimationFrame(f) : ok(n); }; f(); })), q = await m();
+          console.log(`  ${label}: 3秒で ${f0}コマ・仕事 ${((q.TaskDuration - p.TaskDuration) * 1000).toFixed(0)}ms(並べ直し ${q.LayoutCount - p.LayoutCount}回)`); }
+        await browser.close(); server.close(); process.exit(0);
+      }
+      await freeze();
       const read = () => page.evaluate(() => [...document.querySelectorAll('.bqx-g')].map((x) => `${x.className}|${x.querySelector('b').textContent}`));
       while (ms < end) { if (at < plan.length && ms >= plan[at][0]) await page.evaluate((x) => window.__bq.setX(x), plan[at++][1]);
         await page.evaluate((dt) => { for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); a.__t = (a.__t ?? 0) + dt; a.currentTime = a.__t; } }, step); await shot(`gauge-${W}x${H}-f${String(n++).padStart(4, '0')}`); await page.clock.runFor(Math.round(step * n) - Math.round(step * (n - 1))); ms += step; }
