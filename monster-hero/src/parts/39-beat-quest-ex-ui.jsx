@@ -83,7 +83,7 @@ const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, onPick
     <span className="tube" aria-hidden="true">{s.up && !full ? <i className="gain" style={{ '--v': v / max }} /> : null}<i className="fill" style={{ '--v': s.at / max }} />{full ? null : <>{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}{at > 2 ? <s style={{ left: `${s.at / max * 100}%` }} /> : null}</>}</span>
     {full ? <span className="zap" aria-hidden="true"><i /></span> : at >= 70 ? <span className="zap tip" aria-hidden="true" style={{ left: `${at}%` }}><i /></span> : null}
     <em>EX</em><b>{full ? (go ? `撃つ${on ? ' ✓' : ''}` : 'MAX') : <>{at}<small>%</small></>}</b>
-    {s.up ? <span className="up" aria-hidden="true">+{s.up}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}
+    {s.up ? <span className="up" aria-hidden="true">+{Math.round(s.up)}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}
   </>);
   return go ? <button type="button" className={cls} style={style} data-beat-quest-ex-pick aria-pressed={on} aria-label={`${name}の EX を撃つ`} onClick={onPick}>{body}</button>
     : <div className={cls} style={style} data-beat-quest-ex-gauge={v} role="img" aria-label={`EX ${v}%`}>{body}</div>;
@@ -119,6 +119,7 @@ const BQC_CSS = `
 .bqc .pic .see{position:absolute;left:4px;bottom:4px;padding:3px 9px;background:#205b45;color:#fff;font-size:12px;font-weight:900}.bqc .badge{position:absolute;left:0;top:0;padding:3px 8px;background:#c22a1d;color:#fff;font-size:12px;font-weight:900}
 .bqc .tx{min-width:0;display:flex;flex-direction:column;padding:8px 10px}.bqc .tx b{font-size:16px;line-height:1.3;overflow-wrap:anywhere;word-break:auto-phrase}.bqc .tx p{margin:3px 0 6px;font-size:13px;line-height:1.4;font-weight:700;word-break:auto-phrase}
 .bqc .tx .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:6px;font-size:11px;font-weight:700;color:#6b4d2a}.bqc .dia{flex:none;font-size:14px;letter-spacing:-1px;color:#c98a1d}.bqc .on .dia{color:#c22a1d}
+.bqc .how{grid-column:1/-1;margin:0;font-size:14px;line-height:1.5;font-weight:900;word-break:auto-phrase}
 .bqc .none{padding:24px 16px;font-size:15px;font-weight:700;text-align:center}`;
 // 種類の印(攻め・合わせ・サポート)。色だけに頼らず、字でも分かる形
 const BeatQuestComboKind = ({ c }) => <em className={`bqk ${c.kind}`} data-beat-quest-combo-kind={c.kind}>{BEAT_QUEST_COMBO_KINDS[c.kind]}</em>;
@@ -135,6 +136,7 @@ const BeatQuestComboList = ({ st, onBack }) => {
         <div className="mhqg-hd"><ScreenHead title="合体技" onBack={onBack} backLabel="装備へ" compact right={beatQuestGearHeadRight(null)} /></div>
         <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => setSize(n)}>{n}体<small>{got(n)}</small></button>)}</div>
         {book.locked ? <p className="none" role="alert">合体技の記録が読めません。記録を守るため、一覧は出していません。</p> : <div className="list" key={size}>
+          <p className="how" data-beat-quest-combo-how>2体か3体の EX をいっしょに撃つと、合体技が見つかる</p>
           {rows.map(({ c, s, fresh }) => { const on = s === 6, names = c.sps.map((sp) => beatQuestMonName(sp)).join('×'), show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : [];
             return (
               <article key={c.id} className={`s${s}${on ? ' on' : ''}${fresh ? ' new' : ''}`} data-beat-quest-combo={c.id} data-step={s}>
