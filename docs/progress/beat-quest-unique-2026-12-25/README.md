@@ -11,3 +11,5 @@
 - 公開の印 `BEAT_QUEST_UQ_ON` は切。切の間は札が出ず、作れず、戦いも前のまま
 
 撮り直し: `node tools/mode/beat-quest-gear-craft-shots.js --uniq --out <所> --size 390x844` / 検査: `node tools/mode/beat-quest-unique-check.js`
+- `low-wide.jpg` 横 568x320 で、育てる・作る・専用・戦いの札が収まるようにした後
+- `low-battle.jpg` 戦いの札(武器4本)。左上 568x320・右上 667x375・左下 844x390・右下 320x568。低い横は2列にし、「縦画面」も板のボタンにした
