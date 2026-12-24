@@ -102,6 +102,9 @@ const homeRefreshPublic = () => /const HOME_REFRESH_PUBLIC_RELEASE\s*=\s*true/.t
 const REFRESH_ONLY_RE = /^(?:images\/(?:home-refresh|life-room|card-tactics)\/|images\/home\/temple-disc\.webp$|audio\/se-(?:lf|pk|rt|rw|cb|bt2)-|audio\/se-ho-reset\.mp3$|audio\/se-su-levelup(?:-s(?:-[2-4])?)?\.mp3$)/;
 // モンサクの新しい試合の技の音(56-monsuc-bout-se.jsx)は、公開のあとも一覧に載せない。数が多いので、試合を開いた時に、出る技の分だけ読む(2026-12-23 窓口の決め)
 const BOUT_SE_RE = /^audio\/se-mb-/;
+// ビートクエストの戦いの音(39-beat-quest-fx-se.jsx)は、公開の印(BEAT_QUEST_RELEASE)を入れるまで載せない(2026-12-24)
+const BEAT_QUEST_SE_RE = /^audio\/se-bq-/;
+const beatQuestPublic = () => fs.readdirSync(path.join(GAME_DIR, 'src', 'parts')).some((f) => f.endsWith('.jsx') && /^const BEAT_QUEST_RELEASE\s*=\s*true/m.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', f), 'utf8')));
 // ただし、常設の事件簿(79-casebook.jsx)は印に関係なく今のホームにも出る。その看板の絵は、印が切の間も載せる(外すと電波の無い所で看板の絵が出ない・ミハリ2の指摘)
 const homeRefreshAlways = () => new Set(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '79-casebook.jsx'), 'utf8').match(/images\/home-refresh\/[\w/-]+\.webp/g) || []);
 
@@ -116,11 +119,11 @@ const BOOST_ONLY_RE = /^images\/monsters\/pandora-(?:angel|devil)-dye-mask\.PNG$
 const battleBoostPublic = () => /const BATTLE_FX_BOOST_PUBLIC_RELEASE\s*=\s*true/.test(fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', '17-release-changelog-login-missions.jsx'), 'utf8'));
 
 // homeRefresh・dyeV2・monsucBout・battleBoost … 公開の印を入れた時・切の時の一覧を、印を書き替えずに作る(検査が使う)
-function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(), monsucBout = monsucBoutPublic(), battleBoost = battleBoostPublic() } = {}) {
+function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(), monsucBout = monsucBoutPublic(), battleBoost = battleBoostPublic(), beatQuest = beatQuestPublic() } = {}) {
   const always = homeRefreshAlways();
   const beat = beatAudioSet();
   const files = {};
-  const shown = r => (homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r)) && (monsucBout || !MONSUC_BOUT_ONLY_RE.test(r));
+  const shown = r => (homeRefresh || !REFRESH_ONLY_RE.test(r) || always.has(r)) && (monsucBout || !MONSUC_BOUT_ONLY_RE.test(r)) && (beatQuest || !BEAT_QUEST_SE_RE.test(r));
   const audio = walk(path.join(GAME_DIR, 'audio')).filter(f => AUDIO_RE.test(f) && shown(rel(f)) && !BOUT_SE_RE.test(rel(f)));
   const images = [
     ...walk(path.join(GAME_DIR, 'images')),

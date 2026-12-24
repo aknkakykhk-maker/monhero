@@ -34,6 +34,7 @@ const ITEM_ART = Object.freeze({
   breederPoint: 'images/home-refresh/items/breederPoint.webp', breederXp: 'images/home-refresh/items/breederXp.webp',
   cardPackTicket: 'images/home-refresh/items/cardPackTicket.webp', soul_crystal: 'images/home-refresh/items/soul_crystal.webp',
   transcend_fruit_species: 'images/home-refresh/items/fruit_species.webp',
+  mb_pasture: 'images/home-refresh/items/mb_pasture.webp', mb_auto: 'images/home-refresh/items/mb_auto.webp', // 品物ではなく、M/B管理の「放牧設定」「AUTO設定」の絵
 });
 const itemMarkOf = (id) => {
   const key = id === 'training_ticket_x3' ? 'training_ticket' : String(id || '').startsWith('transcend_fruit_species_') ? 'transcend_fruit_species' : id;
