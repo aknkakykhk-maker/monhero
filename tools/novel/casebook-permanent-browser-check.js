@@ -67,7 +67,9 @@ async function one(browser, tk, pk, [W, H]) {
       const txt = await page.locator('[data-casebook-case="xmas_2026"]').innerText();
       check(`${T}一覧に1件目が並び、「${p.state}」と出る`, txt.includes(p.state) && txt.includes('事件 01'), txt.replace(/\s+/g, ' '));
       await page.locator('[data-casebook-case="xmas_2026"]').click(); await page.locator('[data-casebook-open]').waitFor(); await page.waitForTimeout(400); await shot('file');
-      await page.locator('[data-casebook-open]').click();
+      // 読みかけの人は「続きを読む」がすぐ続きの場面から始まる(casebook-pages-browser-check.js が見る)。ここでは「表紙を開く」から起動画面を見る
+      check(`${T}「表紙を開く」は、読みかけの人だけに出る`, await has('[data-casebook-cover]') === (pk === 'mid'));
+      await page.locator(pk === 'mid' ? '[data-casebook-cover]' : '[data-casebook-open]').click();
     } else {
       await page.locator('[data-home-xmas-entry]').first().click(); await page.locator('[data-xmas-novel-open]').click({ timeout: 10000 });
     }

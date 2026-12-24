@@ -8,12 +8,16 @@
 //   script  … 台本(XMAS_NOVEL_SCRIPT と同じ形)を返す関数。1件目は事件簿の既定の台本
 //   record  … 保存から「読んだ章・最後に読んだ所」を出す関数(無ければ記録の欄を出さない)
 //   prologueId … 先に読めるお話(EVENT_REPLAYS の id)。無ければ出さない
+//   special … いま特別編の入口を出すか(無ければ出さない)
+//   人物調書・綴じた結末などの入口は、読む画面の目次(xmasNovelPages)をそのまま並べる。事件ごとに書かなくてよい
 const CASEBOOK_CASES = Object.freeze([
   Object.freeze({
     id: XMAS_NOVEL_CASE_FIRST, no: 1, openAt: XMAS_NOVEL_OPEN_AT, title: XMAS_NOVEL_GAME.sub, sub: XMAS_NOVEL_GAME.title,
     art: 'images/story-bg/xmas_snowfield_cliff.jpg', cast: 'images/events/xmas-novel-cast-shadows.webp',
     note: () => XMAS_STORY_SYNOPSIS, script: () => null, record: (save) => xmasStoryNovelRecord(save), Record: (props) => <XmasStoryRecord {...props} />,
     prologueId: 'xmas_story_00',
+    // 特別編は、イベントの期間が終わったら「イベント回想」から読む(r1222-041)
+    special: () => XMAS_SPECIAL_OPEN && xmasEventPageOpenAt(Date.now()),
   }),
 ]);
 const casebookCasesAt = (nowMs = Date.now()) => CASEBOOK_CASES.filter((c) => nowMs >= Date.parse(c.openAt));
@@ -46,6 +50,16 @@ const CASEBOOK_CSS = `
 .mh-cb-hero{position:relative;height:clamp(130px,26dvh,230px)}.mh-cb-hero .mh-cb-pic{inset:6px}
 .mh-cb-note{margin:0;font-size:14px;font-weight:700;line-height:1.7;color:#fff3d6}
 .mh-cb-go{display:grid;gap:8px}
+.mh-cb-pages{--hr-red:#6d0b12;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}
+.mh-cb-page{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:52px;padding:6px 10px;text-align:left;color:#fff6dc;border:1px solid #e3c27a;border-radius:12px;background:#254539;box-shadow:0 3px 0 #0a1612;touch-action:manipulation}
+.mh-cb-page:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0a1612}
+.mh-cb-page:disabled{color:#a9bbae;border-color:#3f5c4d;background:#1b352d;box-shadow:none}
+.mh-cb-page>.t{flex:1;min-width:0}.mh-cb-page b{display:block;font-size:13px;line-height:1.35;white-space:nowrap}
+.mh-cb-page small{display:block;font-size:11px;font-weight:700;line-height:1.35;color:#cfe0d2}.mh-cb-page:disabled small{color:#a9bbae}
+.mh-cb-page i{flex:none;font-style:normal;font-size:13px;font-weight:900;color:#ffd96a;white-space:nowrap}
+.mh-cb-page.big{min-height:64px}.mh-cb-page.big b{font-size:16px}
+.mh-cb-page.wide{grid-column:1/-1}.mh-cb-more{display:grid;gap:12px;align-content:start}
+@media(max-width:355px){.mh-cb-page{padding-inline:8px;gap:4px}.mh-cb-page.big b{font-size:13px}}
 .mh-cb .mh-xmas-paper{border:1.5px solid #3f5c4d;background:#1b352d;color:#fff3d6}
 /* 横の低い画面: 見出しを上の1段にして、下を2列で使い切る(左の列を空けない) */
 @media(orientation:landscape) and (max-height:520px){
@@ -53,7 +67,8 @@ const CASEBOOK_CSS = `
   .mh-cb.mh-screen-shell>.mh-screen-head{margin-bottom:8px;padding-block:4px}
   .mh-cb.mh-screen-shell>.mh-scroll{width:100%}
   .mh-cb-view{max-width:none;gap:10px 14px;padding-bottom:12px}
-  .mh-cb-file{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  .mh-cb-file{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start}
+  .mh-cb-file>:nth-child(2){grid-column:2;grid-row:1/3}.mh-cb-more{grid-column:1;grid-row:2}
   .mh-cb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-cb-list>.mh-cb-lead{display:none}
   .mh-cb-list[data-one]{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}
   .mh-cb-list .mh-cb-case,.mh-cb-list[data-one] .mh-cb-case{height:clamp(190px,calc(var(--mh-vh, 100svh) - 92px),330px)}
@@ -83,8 +98,27 @@ const casebookStateText = (rec) => (!rec ? '' : !rec.started ? 'まだ読んで�
 
 // onReadPrologue(id) … お話(EVENT_REPLAYS)を開く。閉じるとここへ戻る
 // onHomeRefreshNavigate … 新しいホームの時だけ、下に共通メニューを出す(画面の骨組みの外。読んでいるあいだは出さない)
-const CasebookScreen = ({ onClose, onReadPrologue = null, onHomeRefreshNavigate = null }) => {
+// 事件のページに並べる頁。主役の3つ(人物調書・綴じた結末・ほかの探偵たち)を大きく、残りを小さく
+const CASEBOOK_PAGE_ORDER = Object.freeze(['profile', 'endings', 'ranking', 'map', 'floor', 'deaths', 'bookmarks']);
+const CasebookPages = ({ script, save, disabled, onOpen }) => {
+  useXmasNovelCss(); // 背表紙の印(XmasNovelSpine)の見た目
+  const pages = xmasNovelPages({ script, save });
+  return (
+    <section className="mh-cb-pages" data-casebook-pages aria-label="事件の資料">
+      {CASEBOOK_PAGE_ORDER.map((key) => pages.find((p) => p.key === key)).filter(Boolean).map((p, i) => (
+        <button key={p.key} type="button" data-casebook-page={p.key} disabled={disabled || !!p.off} onClick={() => onOpen(p.key)}
+          className={`mh-cb-page${i < 3 ? ' big' : ''}${i === 0 ? ' wide' : ''}`}>
+          <span className="t"><b>{p.label}</b><small>{p.off ? p.offHint : p.sub}</small></span>
+          {!p.off && p.cnt ? <i>{p.cnt}</i> : null}{p.spine ? <XmasNovelSpine {...p.spine} /> : null}
+        </button>
+      ))}
+    </section>
+  );
+};
+const CasebookScreen = ({ onClose, onReadPrologue = null, onHomeRefreshNavigate = null, onSpecialBgm = null }) => {
   useCasebookCss();
+  const [special, setSpecial] = useState(false);
+  const [bookmark, setBookmark] = useState(null); // 特別編のしおり(読むだけ)
   const [sel, setSel] = useState('');
   const [saves, setSaves] = useState({});
   const [reading, setReading] = useState(false);
@@ -101,9 +135,17 @@ const CasebookScreen = ({ onClose, onReadPrologue = null, onHomeRefreshNavigate 
     const timer = version ? setTimeout(load, 600) : null;
     return () => { alive = false; if (timer) clearTimeout(timer); };
   }, [version]);
-  const read = (c) => {
+  const specialOn = !!(one && typeof one.special === 'function' && one.special());
+  useEffect(() => {
+    if (!specialOn || special) return undefined;
+    let alive = true;
+    xmasReadBookmark().then((b) => { if (alive) setBookmark(b); }).catch(() => { if (alive) setBookmark(null); });
+    return () => { alive = false; };
+  }, [specialOn, special]);
+  // page: 直接開く頁(xmasNovelPages の key)。'continue' は続きから。無ければ事件簿の表紙(起動画面)
+  const read = (c, page = '') => {
     if (reading) return;
-    const ok = openXmasNovel({ caseId: c.id, script: c.script(), onClose: () => { setReading(false); setVersion((v) => v + 1); } });
+    const ok = openXmasNovel({ caseId: c.id, script: c.script(), page, onClose: () => { setReading(false); setVersion((v) => v + 1); } });
     setReading(ok); setFailed(!ok);
   };
   const recOf = (c) => (saves[c.id] && typeof c.record === 'function' ? c.record(saves[c.id]) : null);
@@ -130,17 +172,25 @@ const CasebookScreen = ({ onClose, onReadPrologue = null, onHomeRefreshNavigate 
             </div>
             <div className="grid gap-3">
               <div className="mh-cb-go">
-                <PlateButton wide data-casebook-open={one.id} disabled={reading} onClick={() => read(one)}>{recOf(one) && recOf(one).last ? '続きを読む' : '事件簿を開く'}</PlateButton>
-                {one.prologueId && typeof onReadPrologue === 'function' && <PlateButton thin wide data-casebook-prologue onClick={() => onReadPrologue(one.prologueId)}>序章を読む</PlateButton>}
+                {recOf(one) && recOf(one).last ? <>
+                  <PlateButton wide data-casebook-open={one.id} disabled={reading} onClick={() => read(one, 'continue')}>続きを読む ▶</PlateButton>
+                  <PlateButton thin wide data-casebook-cover disabled={reading} onClick={() => read(one)}>表紙を開く(はじめから)</PlateButton>
+                </> : <PlateButton wide data-casebook-open={one.id} disabled={reading} onClick={() => read(one)}>事件簿を開く</PlateButton>}
               </div>
               {failed && <p role="alert" className="text-[12px] font-bold text-red-300">開けませんでした。もう1度お試しください。</p>}
+              {saves[one.id] && <CasebookPages script={one.script()} save={saves[one.id]} disabled={reading} onOpen={(key) => read(one, key)} />}
+            </div>
+            <div className="mh-cb-more">
+              {specialOn && <XmasSpecialEntryCard bookmark={bookmark} newPart={null} onOpen={() => setSpecial(true)} />}
               {saves[one.id] && one.Record && <one.Record save={saves[one.id]} />}
+              {one.prologueId && typeof onReadPrologue === 'function' && <PlateButton thin wide data-casebook-prologue onClick={() => onReadPrologue(one.prologueId)}>序章を読む</PlateButton>}
             </div>
           </div>
         )}
       </div>
     </div>
-    {!reading && typeof HomeRefreshNav === 'function' && typeof onHomeRefreshNavigate === 'function' && <HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+    {special && <XmasSpecial backTo="事件簿" onSpecialBgm={onSpecialBgm} onClose={() => setSpecial(false)} />}
+    {!reading && !special && typeof HomeRefreshNav === 'function' && typeof onHomeRefreshNavigate === 'function' && <HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
   </>);
 };
 
