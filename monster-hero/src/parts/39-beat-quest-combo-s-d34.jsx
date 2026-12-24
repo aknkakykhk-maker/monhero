@@ -4,7 +4,7 @@
 const BEAT_QUEST_D34_PUFFS = Object.freeze({ puffA: [52, 52], puffL: [104, 40], puffR: [40, 104], puffB: [112, 112] });
 const beatQuestD34Puff = (X, o, k) => { const [l, r] = BEAT_QUEST_D34_PUFFS[k], box = [-120, 0, 998, 915], z = 0.72, one = { turned: X.turned || (X.turned = new Map()), bare: (q) => q, rig: () => { const cv = document.createElement('canvas'), im = X.skin(o, 'leaf'), R = o.r, u = im.width / (o.im.naturalWidth || o.im.width); cv.width = Math.round(box[2] * z); cv.height = Math.round(box[3] * z); cv.getContext('2d').drawImage(im, R[0] * u, R[1] * u, R[2] * u, R[3] * u, 120 * z, 0, 758 * z, 915 * z); return [{ n: 'all', b: box, cv }]; } }; return beatQuestTurn(one, o, 'Yggdrasil', 'leaf', k, { all: { spots: [[150, 668, 235, 178, -l, -l * 0.12], [608, 668, 235, 178, r, -r * 0.12]] } }).all; };
 const BEAT_QUEST_SCENE_D34 = Object.freeze({
-  flow: [0, 1, 2, 3, 'N', [0, 5900], [5900, 7900]], again: [850, 6550], key: [4500, 6300], hits: [5060],
+  flow: [0, 1, 2, 3, 'N', [0, 5900], [5900, 7900]], again: [850, 6350], key: [4500, 6300], hits: [5060],
   stage: {
     sheets: ['fire'],
     tex: beatQuestCutTex(['G', 'S']).concat('roll', 'rope', 'peak', 'drop', 'dab', 'berry', 'cream0', 'cream1', 'cream2'),
