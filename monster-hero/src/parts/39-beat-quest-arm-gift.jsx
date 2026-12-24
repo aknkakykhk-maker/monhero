@@ -56,6 +56,17 @@ const beatQuestRunGo = () => {
 
 // 台詞は data/assistants.js の BEAT_QUEST_ARM_GIFT_LINES(お話の台本の置き場)
 const beatQuestArmGiftScript = (no, when = 'before') => {
-  const key = when === 'after' ? `${no}after` : no, rows = Object.hasOwn(BEAT_QUEST_ARM_GIFT_LINES, key) ? BEAT_QUEST_ARM_GIFT_LINES[key] : [];
-  return beatQuestStarterApply(rows.map(([who, e, t, fx]) => (who ? { who, e, t, ...(fx ? { fxText: fx, holdMs: 2000 } : {}) } : { band: true, fxText: fx, holdMs: 2000 })));
+  const key = when === 'after' ? `${no}after` : no, rows = Object.hasOwn(BEAT_QUEST_ARM_GIFT_LINES, key) ? BEAT_QUEST_ARM_GIFT_LINES[key] : [], forms = beatQuestArmGiftsOf(no, when).map(([form]) => form);
+  return beatQuestStarterApply(rows.map(([who, e, t, fx]) => (who ? { who, e, t, ...(fx ? { fxText: fx, holdMs: 2000 } : {}) } : { band: true, fxText: fx, weaponArt: forms, holdMs: 2000 })));
 };
+// 「槍を手に入れた」の札の上に、受け取った武器を光らせて大きく出す(社長 r1223-340)。低い横画面では札の左横に出す
+const BQGIFT_CSS = `
+.bqgift{position:absolute;left:0;right:0;bottom:calc(100% + 10px);height:190px;display:flex;justify-content:center;gap:4px;pointer-events:none}
+.bqgift span{position:relative;flex:0 1 190px;min-width:0;height:190px;animation:bqgiftIn .5s cubic-bezier(.2,1.5,.4,1) both}.bqgift span+span{animation-delay:.18s}
+.bqgift i{position:absolute;inset:-14%;background:repeating-conic-gradient(#ffe9a0 0 9deg,#ffe9a000 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 18%,#0009 38%,#0000 68%);mask:radial-gradient(circle,#000 18%,#0009 38%,#0000 68%);animation:bqgiftTurn 14s linear infinite}
+.bqgift img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffd34d) drop-shadow(0 4px 3px #0008)}
+@keyframes bqgiftIn{from{transform:scale(.2) rotate(-24deg);opacity:0}}@keyframes bqgiftTurn{to{transform:rotate(1turn)}}
+@media(orientation:landscape) and (max-height:560px){.bqgift{left:auto;right:calc(100% + 14px);bottom:auto;top:0;height:150px}.bqgift span{flex:0 0 150px;height:150px}}
+[data-mh-view-rotation="true"] .bqgift{left:auto;right:calc(100% + 14px);bottom:auto;top:0;height:150px}[data-mh-view-rotation="true"] .bqgift span{flex:0 0 150px;height:150px}
+@media(prefers-reduced-motion:reduce){.bqgift *{animation:none!important}}`;
+const BeatQuestGiftArt = ({ forms }) => (<div className="bqgift" data-beat-quest-gift-art><style>{BQGIFT_CSS}</style>{forms.map((form) => <span key={form}><i /><img src={bqgWeaponArt({ form, rarity: 'N', tier: 1, plus: 0 })} alt={beatQuestArmKindName({ form })} draggable={false} /></span>)}</div>);

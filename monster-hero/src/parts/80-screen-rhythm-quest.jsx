@@ -73,13 +73,15 @@ const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v))
 const beatQuestSaveKeys = async (writes, io) => {
   if (!writes.length) return true;
   if (writes.length === 1) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; if (!io.unchanged || !(await io.unchanged(writes[0][0], writes[0][2]))) await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
-  if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, { v: 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])) }))) { await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null); return false; }
+  const tx = { v: 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])) };
+  // 「書けなかった」と返した分は、印が消せずに残っても、この起動の間は前の値へ戻す側で片づける(beatQuestSaveReplay)
+  const drop = async () => { if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) io.undo = { tx: JSON.stringify(tx), rows: writes.map(([k, , old]) => [k, old]) }; return false; };
+  if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, tx))) return drop();
   const done = [];
   for (const w of writes) {
     if (await beatQuestSaveOne(io, w[0], w[1])) { done.push(w); continue; }
     for (const d of [...done, w]) await beatQuestSaveOne(io, d[0], d[2]); // 戻す(戻せなかった時は印が残り、次に読む時に新しい値で書き切る。どちらでも片方だけにはならない)
-    await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
-    return false;
+    return drop();
   }
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
@@ -90,6 +92,12 @@ const beatQuestTxLeft = async (io) => { let tx = null; try { tx = await io.get(B
 const beatQuestSaveReplay = async (io) => {
   let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; }
   if (!tx || typeof tx !== 'object' || tx.v !== 1 || !tx.set || typeof tx.set !== 'object' || Array.isArray(tx.set)) return false;
+  // この起動で「書けなかった」と返した分なら、前の値へ戻してから印を消す(開き直した時は控えが無いので、下で書き切る)
+  if (io.undo && io.undo.tx === JSON.stringify(tx)) {
+    for (const [k, old] of io.undo.rows) if (!(await beatQuestSaveOne(io, k, old))) return false;
+    if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) return false;
+    io.undo = null; return true;
+  }
   const allowed = new Set(Object.values(BEAT_QUEST_SAVE_KEYS));
   for (const [k, v] of Object.entries(tx.set)) if (allowed.has(k) && !(await beatQuestSaveOne(io, k, v))) return false; // 書けなければ印は残す
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
