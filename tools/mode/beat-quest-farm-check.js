@@ -81,6 +81,9 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
       eq(await old.store.update((s) => ({ farm: { ...s.farm, exp: s.farm.exp + 7 } })), true); eq(await both(), [2, 10, paid[2], paid[3] + 7], '周回の記録だけの更新でも、払った分は戻らない');
       eq(await old.store.update((s) => old.L.craft(s, 'hammer', 'L', 'n2')), false, '古い窓から、使った分をもう一度は使えない'); eq(await old.lock('n1'), true, 'もう1つの窓で作った武器も見える'); eq(await tab.store.update((s) => ({ farm: { ...s.farm, exp: s.farm.exp + 1 } })), true); eq(await both(), [2, 10, paid[2], paid[3] + 8]); eq(tab.val(A).items.find((x) => x.uid === 'n1').lock === true, S(old).arms.items.find((x) => x.uid === 'n1').lock === true);
       let reads = 0; const solo = boot(rows, () => false, 150); await solo.store.load(); const off = solo.store.subscribe(() => { reads++; }); await solo.store.update((s) => ({ farm: { ...s.farm, exp: 1 } })); await solo.store.update((s) => ({ farm: { ...s.farm, exp: 2 } })); off(); eq(reads, 2, '窓が1つの時は、読み直しが増えない');
+      const gone = boot(rows, () => false, 150); await gone.store.load(); gone.disk.clear(); eq(await gone.plus('a1'), true); eq([S(gone).arms.items.length, S(gone).starter.pick], [1, 'Mocchi'], '端末の保存が消えただけなら、画面の中身を空にしない');
+      let bad = false; const heal = boot(rows, (op, k) => bad && op === 'get' && k === F, 150), peer = boot({}, () => false, 150, heal.disk); await heal.store.load(); await peer.store.load(); await peer.lock('a1'); bad = true; await heal.lock('a1').catch(() => false); eq(S(heal).farmOk, false, '読み直しで周回の記録が読めない');
+      bad = false; eq(await heal.store.update((s) => (s.farmOk ? { farm: { ...s.farm, exp: 5 } } : null)), true, '読めるようになったら、開き直さなくても書ける'); eq([heal.val(F).exp, heal.total(S(heal))], [5, 210]);
     }
   }
   { // 保存の窓口: 前の失敗の控えを次へ持ち越さない・戻し切れない時は印を残し、次に片づく

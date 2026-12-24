@@ -252,11 +252,11 @@ const BEAT_QUEST_STORE = (() => {
     }
   };
   // ゲームを2つ開いた時: 最後に読み書きした中身と端末の中身がちがえば、よその窓が書いている。古い中身で上書きしないよう、更新の前に読み直す
-  //   読めなかったキー(undefined)は比べない(読めない時の扱いは readAll と更新の側が持つ)
+  //   いま読めないキー(undefined)と、消えているだけのキー(null)は、よそで進んだと数えない。前に読めなかったキーが読めるようになった時は読み直す
   let seen = null;
   const seenKeys = [...Object.values(BEAT_QUEST_SAVE_KEYS), ...(typeof BEAT_QUEST_GEAR_BAG_KEYS === 'object' ? Object.values(BEAT_QUEST_GEAR_BAG_KEYS) : [])];
   const look = () => Promise.all(seenKeys.map((k) => beatQuestStoredRaw(k).then((v) => (v === undefined ? null : v), () => undefined)));
-  const otherAhead = async () => { if (!seen) return false; const now = await look(); return now.some((v, i) => v !== undefined && seen[i] !== undefined && v !== seen[i]); };
+  const otherAhead = async () => { if (!seen) return false; const now = await look(); return now.some((v, i) => v !== undefined && v !== null && v !== seen[i]); };
   const readAll = async () => {
     const tavernRecovered = await checkTavern();
     // 印を消せても、編成と名簿を読み直せるまでは既定の隊を画面に出さない。
