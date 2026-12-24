@@ -238,6 +238,7 @@
 | bout-next-tex | オチナイくん5 | claude/bout-next-tex-20261225 | e573b6530f7d21fdab550afb41b8a23164d0fce8 | 2026-12-25 07:54 | 2026-12-25 08:35 | 保留 | [#10802](https://github.com/aknkakykhk-maker/monhero/pull/10802) | モンサクの試合の技の始まりの止まりを無くす(見た目は変わらない・ミハリ不要)【自動: 束 #10807 に入った】 |
 | friend-now-20261225 | トモくん | claude/friend-now-mihon-1225 | 6aa39f2635dda239ff8989f4dc5b377fdcd989b2 | 2026-12-25 08:09 | 2026-12-25 08:10 | 準備済み | [#10804](https://github.com/aknkakykhk-maker/monhero/pull/10804) | フレンドが何をしているかの中身と絵。社長 OK r1223-604・605・627・ミハリくん18 OK(6aa39f263)・手元513本 OK・CI 待ち |
 | bq61-long-task-tool | ビークエくん61 | claude/beat-quest-long-task-tool-20261225 | 8cc0c95c249c46d2d36f830782259bb319c1540c | 2026-12-25 08:15 | 2026-12-25 08:35 | 準備済み | [#10809](https://github.com/aknkakykhk-maker/monhero/pull/10809) | PR #10809。道具だけ・ミハリ対象外。CI 待ち |
+| dye-worker-giveup | オチナイくん5 | claude/dye-worker-giveup-20261225 | 90f88e76e6a92af3aaeb86578f24d683a441d27d | 2026-12-25 08:36 | 2026-12-25 08:36 | 準備済み | [#10808](https://github.com/aknkakykhk-maker/monhero/pull/10808) | 染色の裏の作業が返事をしなければ次から頼まない(見た目は変わらない・ミハリ不要・CI全部成功) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
