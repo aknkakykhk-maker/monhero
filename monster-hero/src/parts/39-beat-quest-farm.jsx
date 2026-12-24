@@ -119,8 +119,8 @@ const beatQuestArmEnhance = (arms, mats, uid, rnd = Math.random) => {
   const ok = rnd() < beatQuestWeaponForgeRate(w.plus);
   return { arms: ok ? { ...arms, items: arms.items.map((x) => (x === w ? { ...w, plus: w.plus + 1 } : x)) } : arms, mats: { ...mats, shard: have - cost }, result: ok ? 'ok' : 'fail' };
 };
-// 重ねる材料になる武器: 同じ種類で、だれも持っていない・鍵なし。育てていない・レア度の低い物が先
+// 重ねる材料になる武器: 同じ種類で、だれも持っていない・鍵なし・専用武器ではない。育てていない・レア度の低い物が先
 const beatQuestArmFodder = (arms, wield, w) => {
   const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity);
-  return w ? arms.items.filter((x) => x !== w && x.form === w.form && beatQuestArmFree(x, wield)).sort((a, b) => a.dup - b.dup || a.plus - b.plus || order.indexOf(a.rarity) - order.indexOf(b.rarity)) : [];
+  return w ? arms.items.filter((x) => x !== w && x.form === w.form && !x.uniq && beatQuestArmFree(x, wield)).sort((a, b) => a.dup - b.dup || a.plus - b.plus || order.indexOf(a.rarity) - order.indexOf(b.rarity)) : [];
 };

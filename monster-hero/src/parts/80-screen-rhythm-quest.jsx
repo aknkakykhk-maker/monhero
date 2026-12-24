@@ -474,7 +474,7 @@ const beatQuestEquipOf = (s, adventure = false) => {
   // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
   const arms = adventure && beatQuestArmsOn(s);
   return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
-    ...(arms && ((typeof beatQuestAiOn === 'function' && beatQuestAiOn()) || (typeof beatQuestPerkOn === 'function' && beatQuestPerkOn())) ? { talent: { perks: typeof beatQuestPerkOn === 'function' && beatQuestPerkOn() ? beatQuestPerksOf(s.farm) : {} } } : {}), // 武器の刻印と節目の能力は、これを渡した時だけ戦いに効く(39-beat-quest-talent.jsx)
+    ...(arms && ((typeof beatQuestAiOn === 'function' && beatQuestAiOn()) || (typeof beatQuestUqOn === 'function' && beatQuestUqOn()) || (typeof beatQuestPerkOn === 'function' && beatQuestPerkOn())) ? { talent: { perks: typeof beatQuestPerkOn === 'function' && beatQuestPerkOn() ? beatQuestPerksOf(s.farm) : {} } } : {}), // 武器の刻印・専用武器・節目の能力は、これを渡した時だけ戦いに効く(39-beat-quest-talent.jsx)
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
@@ -507,6 +507,7 @@ const beatQuestTurnRest = async () => {
 // 新しい武器を持たせる・外す(uid が null)。書けたら true
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   const m = s.party.members.find((x) => beatQuestMemberKey(x) === key); if (uid !== null && m && !beatQuestArmCanUse(m.sp, s.arms.items.find((w) => w.uid === uid))) return null; // 使えない武器は持たせない(39-beat-quest-arm-can.jsx)
+  if (typeof beatQuestUqClash === 'function' && beatQuestUqClash(s.armWield, s.arms, key, slot, uid)) return null; // 専用武器は1体に1本(39-beat-quest-unique.jsx)
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
 // 新しい武器を育てる(39-beat-quest-farm.jsx)。開く話を過ぎて、武器の記録が読めた時だけ。結果は forge(保存しない・画面の演出用)に置く

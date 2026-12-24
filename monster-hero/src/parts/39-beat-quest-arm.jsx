@@ -340,7 +340,7 @@ const beatQuestArmFree = (w, wield) => !!w && !w.lock && !Object.values(wield ||
 // 重ねる: 同じ種類の1本を材料にする。レア度が高い材料は2本ぶん・材料が重ねていた分も足す(育てた分を失わない)
 const beatQuestArmMerge = (arms, wield, uid, matUid) => {
   const w = arms.items.find((x) => x.uid === uid), mat = arms.items.find((x) => x.uid === matUid), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity);
-  if (!w || !mat || w === mat || w.form !== mat.form || w.dup >= BEAT_QUEST_ARM_GROW.dupMax || !beatQuestArmFree(mat, wield)) return { ok: false, arms };
+  if (!w || !mat || w === mat || w.form !== mat.form || w.dup >= BEAT_QUEST_ARM_GROW.dupMax || mat.uniq || !beatQuestArmFree(mat, wield)) return { ok: false, arms }; // 専用武器は材料にしない
   const add = (order.indexOf(mat.rarity) > order.indexOf(w.rarity) ? 2 : 1) + mat.dup;
   return { ok: true, add, arms: { ...arms, items: arms.items.filter((x) => x !== mat).map((x) => (x === w ? { ...w, dup: Math.min(BEAT_QUEST_ARM_GROW.dupMax, w.dup + add) } : x)) } };
 };

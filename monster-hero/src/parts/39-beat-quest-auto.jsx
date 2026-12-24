@@ -85,18 +85,18 @@ const beatQuestMatEpisode = (mat, story) => { const cleared = (story && story.cl
 const beatQuestFormSet = (form) => Object.keys(BEAT_QUEST_FARM_SETS).find((k) => BEAT_QUEST_FARM_SETS[k].includes(form)) || '';
 const beatQuestCraftOpen = (story, rarity = 'N') => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.craft) && (rarity !== 'L' || story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.legend)));
 // 要る物の並び [{ id, need, have }]。id … 素材の名前か 'shard'
+const beatQuestNeedRows = (s, list) => list.filter(([, n]) => n > 0).map(([id, need]) => ({ id, need, have: id === 'shard' ? beatQuestShardTotal(s) : s.farm.mats[id] || 0 }));
 const beatQuestCraftNeeds = (s, form, rarity) => {
   const c = BEAT_QUEST_CRAFT_COST[rarity], ids = BEAT_QUEST_MAT_SETS[beatQuestFormSet(form)]; if (!c || !ids) return null;
-  return [[ids[0], c.mat], [ids[1], c.loot], ['rock', c.rock], ['shard', c.shard]].filter(([, n]) => n > 0).map(([id, need]) => ({ id, need, have: id === 'shard' ? beatQuestShardTotal(s) : s.farm.mats[id] || 0 }));
+  return beatQuestNeedRows(s, [[ids[0], c.mat], [ids[1], c.loot], ['rock', c.rock], ['shard', c.shard]]);
 };
-// 1本作る。{ arms, farm } か、できない時 null(素材が足りない・持ち物がいっぱい・記録が読めない)
-const beatQuestCraft = (s, form, rarity, uid) => {
-  if (!s.armOk || !s.farmOk || s.arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX) return null;
-  const needs = beatQuestCraftNeeds(s, form, rarity); if (!needs || needs.some((n) => n.have < n.need)) return null;
-  const left = beatQuestMatsAdd(s.farm.mats, Object.fromEntries(needs.filter((n) => n.id !== 'shard').map((n) => [n.id, n.need])), -1), farm = beatQuestShardPay(s, BEAT_QUEST_CRAFT_COST[rarity].shard, { ...s.farm, mats: left }); if (!farm) return null;
-  const w = beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true });
-  return { arms: { ...s.arms, items: [...s.arms.items, w] }, farm };
+// 要る物を払って1本を足す。{ arms, farm } か、できない時 null(素材が足りない・持ち物がいっぱい・記録が読めない)。make … 払えると決まってから作る
+const beatQuestCraftPay = (s, needs, make) => {
+  if (!s.armOk || !s.farmOk || s.arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX || !needs || needs.some((n) => n.have < n.need)) return null;
+  const left = beatQuestMatsAdd(s.farm.mats, Object.fromEntries(needs.filter((n) => n.id !== 'shard').map((n) => [n.id, n.need])), -1), farm = beatQuestShardPay(s, needs.reduce((n, x) => n + (x.id === 'shard' ? x.need : 0), 0), { ...s.farm, mats: left });
+  return farm ? { arms: { ...s.arms, items: [...s.arms.items, make()] }, farm } : null;
 };
+const beatQuestCraft = (s, form, rarity, uid) => beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
 // 素材で重ねる(同じ種類の武器が無い時)。{ arms, farm } か null
 const beatQuestFuseByLoot = (s, uid) => {
   const w = s.armOk && s.farmOk ? s.arms.items.find((x) => x.uid === uid) : null, ids = w && BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)];
