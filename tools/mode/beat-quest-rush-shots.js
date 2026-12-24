@@ -41,7 +41,7 @@ const MEASURE = () => {
       put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_first_battle_done_v1', true);
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']); localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+      put('mh_quick_clears_Normal', 20); /* 遠征の行き先が1つある形(「遠征 ◯周ぶん」の札が出る) */ put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
     }, Array.from({ length: 10 }, (_, i) => i + 1));
     for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await page.addInitScript(s);
     await page.addInitScript(() => sessionStorage.setItem('mh_check_seeded', '1'));
