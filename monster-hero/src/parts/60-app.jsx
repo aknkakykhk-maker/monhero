@@ -5517,13 +5517,16 @@ function MonsterHeroGame() {
   }, []);
   // 1周の終わり(次の周を始める直前・負けた時)。途中でやめた周・始めを見ていない周は残さない
   const recordQuickLoopTime = (result) => {
-    const clock = quickLoopClockRef.current;
-    quickLoopClockRef.current = null;
-    if (!clock || clock.runId !== runIdRef.current || !quickLoopTimeRef.current || !isQuickMode(runMode)) return;
-    quickLoopClockMark(clock, quickLoopNow());
-    const next = addQuickLoopTime(quickLoopTimeRef.current, difficulty, result, { ms: clock.ms, seen: clock.seen, at: Date.now(), fast: clock.fast, ...(result === 'lose' ? { wave } : {}) });
-    quickLoopTimeRef.current = next;
-    storeSet(QUICK_LOOP_TIME_KEY, next, false);
+    // 記録で例外が出ても、周回は止めない
+    try {
+      const clock = quickLoopClockRef.current;
+      quickLoopClockRef.current = null;
+      if (!clock || clock.runId !== runIdRef.current || !quickLoopTimeRef.current || !isQuickMode(runMode)) return;
+      quickLoopClockMark(clock, quickLoopNow());
+      const next = addQuickLoopTime(quickLoopTimeRef.current, difficulty, result, { ms: clock.ms, seen: clock.seen, at: Date.now(), fast: clock.fast, ...(result === 'lose' ? { wave } : {}) });
+      quickLoopTimeRef.current = next;
+      storeSet(QUICK_LOOP_TIME_KEY, next, false);
+    } catch (_) { /* この1周だけ残さない */ }
   };
   // 事件簿(79-screen-xmas-novel.jsx・App の外に重ねて開く)を開いているか。開閉の知らせ(XMAS_NOVEL_PRESENCE_EVENT)で描き直す(r1126-072)
   const [xmasNovelOpen, setXmasNovelOpen] = useState(() => typeof xmasNovelPresence !== 'undefined' && !!xmasNovelPresence.open);
