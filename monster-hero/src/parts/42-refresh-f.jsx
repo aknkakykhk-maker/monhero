@@ -90,8 +90,9 @@ ${RFB_H} .rbt-disc>b{z-index:3;left:calc(var(--lx,76%) - 50%);width:100%;top:var
 ${RFB_H} .rbt-spun{opacity:0;z-index:1;background:radial-gradient(closest-side,#ba855c 0,#a6774f 8%,#976c46 16%,#8a613e 26%,#996e48 36%,#825c3b 55%,#a3764a 71%,#95693f 84%,#9b734a 88%,#4f3117 92%,#bf9060 96%,#845b33)}
 ${RFB_H} .rbt-sheen{opacity:0;z-index:2;background:conic-gradient(#fff0 5deg,#ff9ac433 13deg,#ffc2a06b 21deg,#fff3c58c 30deg,#ffffff8f 36deg,#9adcff7a 45deg,#a9b4ff57 54deg,#e2a8ff26 61deg,#fff0 67deg 95deg,#ffeeaa45 104deg,#b4f5cf4d 110deg,#9adcff45 116deg,#fff0 126deg 185deg,#ff9ac433 194deg,#ffc2a061 202deg,#fff3c580 211deg,#ffffff80 217deg,#9adcff70 226deg,#a9b4ff4d 235deg,#e2a8ff21 242deg,#fff0 248deg 275deg,#ffeeaa3d 284deg,#b4f5cf45 291deg,#9adcff3d 298deg,#fff0 306deg);-webkit-mask:radial-gradient(closest-side,#0000 11%,#000 13% 96%,#0000);mask:radial-gradient(closest-side,#0000 11%,#000 13% 96%,#0000)}
 @keyframes rfbTurn{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-/* 試聴の間、選んだ曲の円盤だけゆっくり回す(印は refreshBeatListen が付ける)。止まったら、その向きのまま止まる */
-${RFB_H} [data-rbt-listen] .rbt-disc .rbt-turn{animation:rfbTurn 16s linear infinite paused;will-change:transform}${RFB_H} [data-rbt-listen="1"] .rbt-disc .rbt-turn{animation-play-state:running}
+/* 試聴の間、選んだ曲の円盤だけゆっくり回す(印は refreshBeatListen が付ける)。止まったら、その向きのまま止まる。
+   速さは16秒で1周。描き直しは1秒15回(steps(240))。linear だと、小さな円盤1つのために画面を毎秒60回塗り直し続ける(2026-12-24 r1223-286 社長の選択) */
+${RFB_H} [data-rbt-listen] .rbt-disc .rbt-turn{animation:rfbTurn 16s steps(240) infinite paused;will-change:transform}${RFB_H} [data-rbt-listen="1"] .rbt-disc .rbt-turn{animation-play-state:running}
 @media(prefers-reduced-motion:reduce){${RFB_H} .rbt-disc .rbt-turn{animation:none!important}}
 `;
 
