@@ -1126,7 +1126,7 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
       <div className="mhqg-forge two-pane">
         {/* 防具の段の控えが読めない間は、段の品の強化だけを止める(書き換えは袋の窓口が断る・ほかの記録は守られている) */}
         {armorLocked ? <p className="mhqg-note" data-beat-quest-armor-broken style={{ whiteSpace: 'normal', color: '#fca5a5' }}>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
-        {!st.farmOk && mode !== 'limit' ? <p className="mhqg-warn" role="alert" data-beat-quest-farm-bad>{beatQuestFarmBadSay('かけらを使えません')}</p> : null}
+        {!st.farmOk && mode !== 'limit' ? <BeatQuestFarmBad st={st} /> : null}
         {<div className={`mhqg-stage${star > 1 ? ' lit' : ''}`} data-beat-quest-gear-stage>
           <p className="cap"><b>{beatQuestItemName(it)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
           <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} className={result && result !== 'fail' ? 'pop' : ''} key={flash ? flash.n : 0} />
@@ -1246,7 +1246,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
         {[['plus', '強化'], ['star', '進化']].filter(([id]) => beatQuestChapterForgeOpen(story, id)).map(([id, name]) => <button key={id} type="button" data-beat-quest-wforge-tab={id} aria-pressed={mode === id} onClick={() => { stop(); setShown((st.forge && st.forge.n) || 0); setMode(id); }}>{name}</button>)}
       </div>
       <div className="mhqg-forge two-pane">
-        {!st.farmOk ? <p className="mhqg-warn" role="alert" data-beat-quest-farm-bad>{beatQuestFarmBadSay('かけらを使えません')}</p> : null}
+        {!st.farmOk ? <BeatQuestFarmBad st={st} /> : null}
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}`} data-beat-quest-wforge-stage>
           <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
           <p className="sub">{bqgWeaponDetailCaption(w, beatQuestWeaponSubName(w))}</p>

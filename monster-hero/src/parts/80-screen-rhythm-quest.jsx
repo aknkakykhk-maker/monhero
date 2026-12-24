@@ -335,7 +335,8 @@ const BEAT_QUEST_STORE = (() => {
     const [armsRaw, armWieldRaw, comboRaw] = await Promise.all([beatGearArmorStrictGet(BEAT_QUEST_ARMS_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_ARM_WIELD_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_COMBO_KEY).catch(() => { comboReadOk = false; return null; })]);
     const ast = beatQuestArmState(armsRaw, armWieldRaw, comboRaw, armReadOk, comboReadOk);
     ast.armWield = beatQuestArmWieldFit(ast.armWield, ast.arms, beatQuestNormalizeParty(party).members); // 使えなくなった組は枠から外れて持ち物へ戻る(武器は消えない・ここでは書かない)
-    let farmReadOk = true; const fst = beatQuestFarmState(await beatGearArmorStrictGet(BEAT_QUEST_FARM_KEY).catch(() => { farmReadOk = false; return null; }), farmReadOk);
+    let farmReadOk = true, farmBroken = false; const farmRaw = await beatGearArmorStrictGet(BEAT_QUEST_FARM_KEY).catch(async () => { farmReadOk = false; farmBroken = typeof (await beatQuestStoredRaw(BEAT_QUEST_FARM_KEY).catch(() => undefined)) === 'string'; return null; }); // 字は取れるのに読めない = 壊れている
+    const fst = beatQuestFarmState(farmRaw, farmReadOk, farmBroken);
     const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;

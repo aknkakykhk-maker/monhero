@@ -44,7 +44,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     let no = true; const z = boot({ ...base, [A]: arms(arm('a1')) }, (op, k) => no && op === 'set' && k === F); await z.store.load(); eq(await won(z), false); eq([z.val(A).items.length, z.val(F), S(z).arms.items.length, S(z).farm.shard], [1, null, 1, 0]); no = false; eq(await won(z), true); eq(z.val(A).items.length, 2);
     let bad = true; const y = boot({ ...base, [A]: arms(arm('a1')) }, (op, k) => bad && op === 'get' && k === A); await y.store.load(); eq(await won(y), true); eq([y.val(F).owed.length, y.val(F).shard, y.sets.includes(A)], [1, 8, false]); bad = false;
     const q = boot(Object.fromEntries(y.disk)); await q.store.load(); eq(await won(q, { seed: 78 }), true); eq([q.val(F).owed.length, q.val(A).items.length], [0, 3], '控えの1本と、今の1本');
-    for (const raw of ['{壊れ', { v: 2, shard: 5 }]) { const b = boot({ ...base, [A]: arms(arm('a1')), [F]: raw }), was = b.raw(F); await b.store.load(); eq(S(b).farmOk, false); eq(await won(b), true); eq([b.raw(F), b.val(A).items.length, S(b).battle.run.farmBad], [was, 2, true]); }
+    for (const [raw, why] of [['{壊れ', 'broken'], [[1], 'broken'], [{ v: 2, shard: 5 }, 'read']]) { const b = boot({ ...base, [A]: arms(arm('a1')), [F]: raw }), was = b.raw(F); await b.store.load(); eq([S(b).farmOk, S(b).farmWhy], [false, why], '壊れている時だけ「開き直して」と言わない'); eq(await won(b), true); eq([b.raw(F), b.val(A).items.length, S(b).battle.run.farmBad], [was, 2, true]); }
     const k = boot({ ...base, [A]: arms(arm('a1')), [F]: { v: 1, shard: 3, zz: { a: 1 } } }); await k.store.load(); await won(k); eq([k.val(F).shard, k.val(F).zz], [11, { a: 1 }], '知らない項目を残す');
   }
   { // 持ち物がいっぱい: 伝説でない物はかけらになり、数は増えない
@@ -82,8 +82,8 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
       eq(await old.store.update((s) => old.L.craft(s, 'hammer', 'L', 'n2')), false, '古い窓から、使った分をもう一度は使えない'); eq(await old.lock('n1'), true, 'もう1つの窓で作った武器も見える'); eq(await tab.store.update((s) => ({ farm: { ...s.farm, exp: s.farm.exp + 1 } })), true); eq(await both(), [2, 10, paid[2], paid[3] + 8]); eq(tab.val(A).items.find((x) => x.uid === 'n1').lock === true, S(old).arms.items.find((x) => x.uid === 'n1').lock === true);
       let reads = 0; const solo = boot(rows, () => false, 150); await solo.store.load(); const off = solo.store.subscribe(() => { reads++; }); await solo.store.update((s) => ({ farm: { ...s.farm, exp: 1 } })); await solo.store.update((s) => ({ farm: { ...s.farm, exp: 2 } })); off(); eq(reads, 2, '窓が1つの時は、読み直しが増えない');
       const gone = boot(rows, () => false, 150); await gone.store.load(); gone.disk.clear(); eq(await gone.plus('a1'), true); eq([S(gone).arms.items.length, S(gone).starter.pick], [1, 'Mocchi'], '端末の保存が消えただけなら、画面の中身を空にしない');
-      let bad = false; const heal = boot(rows, (op, k) => bad && op === 'get' && k === F, 150), peer = boot({}, () => false, 150, heal.disk); await heal.store.load(); await peer.store.load(); await peer.lock('a1'); bad = true; await heal.lock('a1').catch(() => false); eq(S(heal).farmOk, false, '読み直しで周回の記録が読めない');
-      bad = false; eq(await heal.store.update((s) => (s.farmOk ? { farm: { ...s.farm, exp: 5 } } : null)), true, '読めるようになったら、開き直さなくても書ける'); eq([heal.val(F).exp, heal.total(S(heal))], [5, 210]);
+      let bad = false; const heal = boot(rows, (op, k) => bad && op === 'get' && k === F, 150), peer = boot({}, () => false, 150, heal.disk); await heal.store.load(); await peer.store.load(); await peer.lock('a1'); bad = true; await heal.lock('a1').catch(() => false); eq([S(heal).farmOk, S(heal).farmWhy], [false, 'read'], '読み直しで周回の記録が読めない');
+      bad = false; eq(await heal.store.update((s) => (s.farmOk ? { farm: { ...s.farm, exp: 5 } } : null)), true, '読めるようになったら、開き直さなくても書ける'); eq([heal.val(F).exp, heal.total(S(heal)), S(heal).farmWhy], [5, 210, '']);
     }
   }
   { // 保存の窓口: 前の失敗の控えを次へ持ち越さない・戻し切れない時は印を残し、次に片づく
