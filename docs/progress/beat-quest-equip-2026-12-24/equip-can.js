@@ -1,0 +1,37 @@
+// 31体 × 武器20種の「装備できる表」(案・r1223-438「もっとはっきり分ける」)。左ほど似合う。who … どんな使い手か
+// 元: 16 の FIT.md(似合う武器)+ EX の得意武器 + 役割(攻める・支える・弱らせる)が全部選べる事
+'use strict';
+const row = (who, list) => ({ who, can: list.split(' ') });
+module.exports = {
+  Mocchi: row('どっしり太鼓打ち', 'stick hammer bell gauntlet axe sword chakram flute spear greatsword'),
+  Tiger: row('稲妻の刃つかい', 'claw katana spear chakram dagger sword greatsword gauntlet scythe axe bell'),
+  Suezo: row('舌と尻尾の何でも屋', 'whip tome staff baton flute bell fan bow dagger chakram sword hammer'),
+  KenshiMocchi: row('刃ひとすじの剣士', 'sword katana greatsword dagger spear axe chakram bow gauntlet'),
+  Mitarashi: row('力まかせの暴れ竜', 'axe hammer greatsword claw gauntlet spear stick sword whip katana'),
+  Ham: row('こぶしの格闘家', 'gauntlet claw dagger stick chakram axe hammer spear whip katana'),
+  Golem: row('重い物なら任せろ', 'hammer gauntlet axe greatsword stick spear chakram scythe'),
+  Pixie: row('小悪魔の魔法つかい', 'staff tome bow whip dagger spear scythe baton fan chakram'),
+  Mia: row('歌う狩人', 'bow flute bell baton spear dagger claw sword chakram whip'),
+  Pandora: row('天使と悪魔の二役', 'staff bell scythe tome sword bow whip greatsword fan spear'),
+  Monol: row('武器を浮かせる石碑', 'tome hammer axe greatsword staff bell chakram baton sword spear'),
+  Oboro: row('夜の葉かげの語り手', 'fan whip bell staff flute baton tome bow dagger scythe'),
+  Plant: row('つると葉っぱの音楽隊', 'whip staff bell stick flute baton chakram fan spear dagger'),
+  Zan: row('影に生きる刃', 'katana dagger chakram claw scythe sword greatsword gauntlet axe'),
+  Eiki: row('花と散る剣舞', 'katana fan greatsword sword spear bow dagger flute axe chakram'),
+  Ark: row('星をみちびく者', 'sword tome greatsword staff baton bell bow chakram spear'),
+  Iblis: row('闇と契る者', 'scythe tome greatsword staff whip bell baton dagger hammer'),
+  Floriel: row('花園の守り手', 'staff bell sword bow flute baton fan chakram spear'),
+  Snegurochka: row('氷のしらべ', 'bow staff bell flute spear baton fan tome chakram'),
+  Undine: row('湖の癒やし手', 'staff whip fan spear flute bow tome bell'),
+  Yaobikuni: row('和の楽の名手', 'bell spear fan flute katana dagger staff bow whip'),
+  Yggdrasil: row('森の賢者', 'staff hammer bow bell flute tome stick axe fan spear'),
+  MelWhip: row('お菓子の指揮者', 'whip baton bell staff fan stick chakram flute dagger spear'),
+  Melody: row('音楽隊の主役', 'baton flute bell stick staff fan chakram bow dagger'),
+  Kuromy: row('いたずらな黒い音符', 'scythe stick whip hammer dagger staff tome claw baton'),
+  Illumine: row('袖に隠した護衛の刃', 'sword tome staff scythe fan dagger whip chakram bow bell'),
+  Dreamy: row('夢の雲あやつり', 'claw staff bell baton fan flute tome stick dagger whip'),
+  Kyubi: row('狐火の舞い手', 'fan bell claw katana staff flute bow dagger chakram'),
+  Orihime: row('星と糸の織り手', 'bow flute fan bell staff tome baton chakram whip katana'),
+  Ghost: row('帽子の奇術師', 'scythe hammer chakram staff baton dagger stick tome gauntlet'),
+  Spooky: row('びっくり箱の魔法つかい', 'chakram tome scythe staff axe hammer dagger bell gauntlet'),
+};
