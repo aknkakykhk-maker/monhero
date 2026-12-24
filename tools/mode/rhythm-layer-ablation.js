@@ -9,7 +9,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 
 const PLANES = '[data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]';
 const LINE = '[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after';
 const X = '!important', hide = s => `${s}{display:none${X}}`;
-const nomask = `[data-rhythm-lane-svg],[data-eclipse-air],[data-eclipse-backdrop]::before{mask-image:none${X};-webkit-mask-image:none${X}}`;
+const nomask = `[data-rhythm-lane-svg]>svg,[data-eclipse-air]>svg,[data-eclipse-veil]::before{mask-image:none${X};-webkit-mask-image:none${X}}`;
 const still = `${PLANES},${LINE},[data-eclipse-scene]{transform:none${X};will-change:auto${X}}`;
 const stop = (sel, wc) => `${sel}{transform:none${X}${wc ? `;will-change:auto${X}` : ''}}`;
 const CANVAS = '[data-rhythm-note-canvas]', ROAD = '[data-rhythm-lane-svg]', AIR = '[data-eclipse-air]', SCENE = '[data-eclipse-scene]';
@@ -39,8 +39,8 @@ const VARIANTS = {
   still: { css: still, note: '変形を止める' },
   still_nomask: { css: nomask + still, note: '変形とマスクを両方やめる' },
   nobg: { css: hide('[data-eclipse-backdrop]'), note: '背景の絵を消す' },
-  nostars: { css: hide('[data-eclipse-backdrop]::before'), note: '背景の星(マスク付き)だけ消す' },
-  noshade: { css: hide('[data-eclipse-backdrop]::after'), note: '背景の上下の影だけ消す' },
+  nostars: { css: hide('[data-eclipse-veil]::before'), note: '背景の星(マスク付き)だけ消す' },
+  noshade: { css: hide('[data-eclipse-veil]::after'), note: '背景の上下の影だけ消す' },
   noair: { css: hide('[data-eclipse-air]'), note: '空中の道を消す' },
   noroad: { css: hide('[data-rhythm-lane-svg]'), note: '地上の道を消す' },
   noline: { css: `[data-rhythm-judgment-line]::before,[data-rhythm-judgment-line]::after{content:none${X}}`, note: '判定線の光と目盛りを消す' },
