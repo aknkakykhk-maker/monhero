@@ -84,6 +84,8 @@ const beatQuestSaveKeys = async (writes, io) => {
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
 };
+// 書き切れていない印が残っているか(壊れた印・知らない版は読み直しでも使わないので、数えない)
+const beatQuestTxLeft = async (io) => { let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; } return !!tx && typeof tx === 'object' && tx.v === 1 && !!tx.set && typeof tx.set === 'object' && !Array.isArray(tx.set); };
 // 読む前に: 印が残っていれば(前の更新の途中で落ちた)、その中身を書き切ってから印を消す。知らないキーは書かない
 const beatQuestSaveReplay = async (io) => {
   let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; }
@@ -312,6 +314,8 @@ const BEAT_QUEST_STORE = (() => {
         // 読めていない時は読み直す(読めなければ列の catch で false・「読めた」にしない)。読めた後も酒場の入れ替えの途中の印があれば読み直す
         const wasLoaded = loaded;
         if (!loaded) { state = await readAll(); loaded = true; } else if (await checkTavern()) await refresh();
+        // 前のまとめ書きの印が残ったまま次を書くと、開き直した時に古い印の中身で上書きされる。先に片づけて読み直し、片づかなければ書かない
+        if (await beatQuestTxLeft(io)) { await refresh(); if (await beatQuestTxLeft(io)) return false; }
         if (!wasLoaded) emit();
         const raw = tavern ? Object.fromEntries(await Promise.all(beatQuestTavernTxKeys().map(async k => [k,await beatQuestTavernStorage.get(k)]))) : null;
         // 付け替えの時だけ、同じ保存の列で持ち物と現在の付け方を確かめる。
