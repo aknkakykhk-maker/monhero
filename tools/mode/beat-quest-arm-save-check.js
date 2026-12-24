@@ -55,6 +55,15 @@ let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('OK '
     if (again === '同じ起動') { assert.equal(await take(s), true); assert.deepEqual([exp(s), s.val(A).items.length, s.store.get().party.members.find((m) => m.sp === 'Mocchi').exp], [150, 2, 150], '1回分だけ'); assert.equal(s.val(TX), null); const y = boot(Object.fromEntries(s.disk)); await y.store.load(); assert.equal(exp(y), 150); }
     else { const y = boot(Object.fromEntries(s.disk)); await y.store.load(); const got = [exp(y), y.val(A).items.length]; assert(got.join() === '100,1' || got.join() === '150,2', `片方だけにならない ${got}`); }
   });
+  // 失敗がどこで起きても: 「書けた」と返した分は消えない・片方だけにならない。書き読みの失敗をくじで混ぜて600通り
+  await test('失敗をくじで混ぜても、書けたと返した分が後で消えない・片方だけにならない', async () => {
+    let seed = 11; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, P = 'mh_beat_quest_party_v2', lost = [], half = [];
+    for (let n = 0; n < 600; n++) { let rate = 0; const s = boot({ [A]: { v: 3, items: [w('a')] }, [W]: {}, [P]: { members: [{ sp: 'Mocchi', exp: 100 }] } }, (k) => rnd() < (k === 'set' ? rate : rate * 0.3)); await s.store.load(); const sure = []; let tries = 0;
+      const take = async (uid) => { tries++; const r = await s.store.update((q) => ({ party: { ...q.party, members: q.party.members.map((m) => ({ ...m, exp: m.exp + 50 })) }, arms: { ...q.arms, items: [...q.arms.items, w(uid)] } })).catch(() => false); if (r === true) sure.push(uid); return r; };
+      for (let i = 0; i < 4; i++) { rate = 0.15 + 0.5 * rnd(); const uid = `n${i}`; if ((await take(uid)) !== true && rnd() < 0.6) await take(uid); } rate = 0; await take('z');
+      const y = boot(Object.fromEntries(s.disk)); await y.store.load(); const got = y.val(A).items.map((x) => x.uid), exp = y.val(P).members.find((m) => m.sp === 'Mocchi').exp; if (sure.some((u) => !got.includes(u))) lost.push(n); if (exp !== 100 + 50 * (got.length - 1)) half.push(n); }
+    assert.deepEqual([lost.length, half.length], [0, 0], `消えた ${lost.length}・片方だけ ${half.length}`);
+  });
   await test('壊れた印が残っていても、書けなくならない', async () => { const s = boot({ [TX]: { v: 9 }, [A]: { v: 3, items: [w('a')] } }); await s.store.load(); assert.equal(await s.set('Mocchi', 0, 'a'), true); });
   await test('前の _v1・_v2 の記録は、1文字も変わらない', async () => { const s = boot(rich); await s.store.load(); await s.set('Mocchi', 2, 'c'); await s.store.update(() => ({ battle: fight(s) })); await s.use([0]); for (const k of Object.keys(old)) assert.equal(s.raw(k), JSON.stringify(old[k]), k); });
   console.log(`\n全部 OK(${n}件)`);
