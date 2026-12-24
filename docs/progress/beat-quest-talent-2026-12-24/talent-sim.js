@@ -21,7 +21,7 @@ const sum = (fx, k) => fx.reduce((n, p) => n + (p[0] === k ? p[1] : 0), 0), has 
 const prep = (st0, FX) => {
   const st = JSON.parse(JSON.stringify(st0));
   st.members.forEach((m, i) => { const fx = FX[i], cut = Math.min(C.guts, sum(fx, 'guts')), sub = sum(fx, 'subFx'), sg = sum(fx, 'subGuts');
-    m.techs.forEach((id, k) => { const t = m.wt[id]; if (!t) return; if (k > 0 && sub) t.fxUp *= 1 + sub; const c = Math.min(C.guts, cut + (k > 0 ? sg : 0)); if (c) t.guts = Math.max(5, t.guts - c); });
+    m.techs.forEach((id, k) => { const t = m.wt[id]; if (!t) return; if (k > 0 && sub) t.fxUp *= 1 + sub; const c = Math.min(C.guts, cut + (k > 0 ? sg : 0)); if (c) t.guts = Math.max(5, t.guts - c); if (has(fx, 'uguts') && has(fx, 'uniq')[1] === t.form) t.guts -= sum(fx, 'uguts'); });
     m.x = Math.min(100, m.x + Math.min(C.start, sum(fx, 'start'))); if (has(fx, 'dodge')) m.dodge = (Number(m.dodge) || 0) + sum(fx, 'dodge');
     const sh = FX.reduce((n, f) => Math.max(n, sum(f, 'shield')), 0) * (SET === 'own' ? 1 : 1); if (sh) m.sh = Math.round(m.hpMax * sh); });
   return st;
@@ -30,7 +30,7 @@ const WAVE = [0.05, -0.04, 0.02, -0.06, 0.04, 0, -0.02, 0.06, -0.05, 0.03]; // �
 const play = (st0, plan, rate0, FX) => {
   let rate = rate0;
   let st = prep(st0, FX), n = 0, own = 0, mood = 0, acts = 0, all = 0, last = -1, run = 0, ferry = 0, echo = 0, wind = 0, lastTech = null, subNow = -1, roots = 0, moved = false, round = st.round;
-  const P = FX.map(() => ({ prev: '', kinds: new Set(), streak: 0, acted: 0, parry: 0, hurt: 0, mate: 0, weak: 0, buff: 0, sup: null, mates: 0, end: 0, free: 0, box: 0, long: 0, cover: 0, store: 0, third: 0, rest: 0 }));
+  const P = FX.map(() => ({ prev: '', kinds: new Set(), streak: 0, acted: 0, parry: 0, hurt: 0, mate: 0, weak: 0, buff: 0, tome: 0, sup: null, mates: 0, end: 0, free: 0, box: 0, long: 0, cover: 0, store: 0, third: 0, rest: 0 }));
   const veil = { v: 0 }, hit = (v) => { if (v > 0 && !st.over) { st.foe.hp = Math.max(0, st.foe.hp - Math.round(v)); if (!st.foe.hp) { st.killed = true; st.over = 'win'; } } };
   const heal = (m, r) => { if (m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * r)); }, teamT = 1 - FX.reduce((a, f) => a * (1 - sum(f, 'teamTough')), 1), soft = 1 - FX.reduce((a, f) => a * (1 - sum(f, 'foeSoft')), 1), cheer = FX.map((f) => has(f, 'cheer')).find(Boolean), pud = FX.map((f) => has(f, 'pudding')).find(Boolean), rootFx = FX.map((f) => has(f, 'root')).find(Boolean);
   const gain = (i, x0) => { const m = st.members[i]; if (m.x > x0) m.x = Math.min(100, x0 + (m.x - x0) * (1 + Math.min(C.gain, sum(FX[i], 'gain') + (subNow === i ? sum(FX[i], 'subGain') : 0)))); };
@@ -65,7 +65,7 @@ const play = (st0, plan, rate0, FX) => {
     if (need < cost) m.guts += cost - need;
     let perf = B.perfOf(Math.max(0, rate - HARD[Q.beatQuestTechRank(t)] * (1 - rate) / 0.2)); const prevTech = lastTech, sup = SUPPORT.includes(t.form), sub = m.techs.indexOf(id) > 0, swap = p.prev && p.prev !== id, buffs = Q.beatQuestArmCount(m.ab, Q.BEAT_QUEST_ARM_BUFFS), low = m.hp <= m.hpMax * 0.5, big = cost >= 40, foeLow = st.foe.hp <= st.foe.hpMax * 0.3, ear = has(fx, 'ear') && perf.rate >= 0.6 && perf.rate < 0.8;
     if (ear) m.wt[id].fxUp *= 1.25;
-    p.kinds.add(id); const first = !moved, cond = { main: !sub, sub, swap, kinds: p.kinds.size, low, opener: !p.acted, rich: g1 >= 70, big, buffs: buffs >= 2, weaks: w0 >= 2, foeLow, streak: p.streak, parry: p.parry, hurt: p.hurt, mateHurt: p.mate, afterWeak: p.weak, afterBuff: p.buff, alt: p.sup !== null && p.sup !== sup, mates: p.mates, round: st.round - 1, always: 1, first, chase: w0 > 0, rested: p.rest, again: p.prev === id };
+    p.kinds.add(id); const first = !moved, cond = { main: !sub, sub, swap, kinds: p.kinds.size, low, opener: !p.acted, rich: g1 >= 70, big, buffs: buffs >= 2, weaks: w0 >= 2, foeLow, streak: p.streak, parry: p.parry, hurt: p.hurt, mateHurt: p.mate, afterWeak: p.weak, afterBuff: p.buff, alt: p.sup !== null && p.sup !== sup, mates: p.mates, round: st.round - 1, always: 1, first, chase: w0 > 0, rested: p.rest, again2: p.tome, again: p.prev === id };
     let up = 0, crit = 0, bolt = 0; for (const [k, c, v, mx] of fx) if (k === 'up') up += v * Math.min(mx || 1, Number(cond[c])); else if (k === 'crit' && cond[c]) crit += v; else if (k === 'bolt' && cond[c]) bolt += v;
     up = Math.min(C.up, up); const box = has(fx, 'box'); if (box && p.box % 3 === 0) up += box[1]; if (free) up += has(fx, 'free')[1];
     // 専用武器(持っている武器の技の時だけ)
@@ -89,7 +89,7 @@ const play = (st0, plan, rate0, FX) => {
       if (has(fx, 'store')) p.store = has(u, 'store') ? 0 : Math.min(4, p.store + 1); all++; const tl = FX.map((f) => has(f, 'tails')).filter(Boolean); if (tl.length && all % tl[0][1] === 0) tl.forEach((x) => hit(Q.beatQuestExHit(JSON.parse(JSON.stringify(st)), i, x[2], rate)));
       lastTech = { i, t };
     }
-    run = perf.rate >= 0.8 ? run + 1 : perf.rate >= 0.6 ? run : 0; moved = true; p.acted = 1; p.streak++; p.prev = id; p.sup = sup; p.weak = WEAK.includes(t.form) ? 1 : 0; p.buff = BUFF.includes(t.form) ? 1 : 0; p.parry = p.hurt = p.mate = p.mates = p.rest = 0; P.forEach((q, k) => { if (k !== i) q.mates++; });
+    run = perf.rate >= 0.6 ? run + 1 : 0; moved = true; p.acted = 1; p.streak++; p.prev = id; p.sup = sup; p.weak = WEAK.includes(t.form) ? 1 : 0; p.buff = BUFF.includes(t.form) ? 1 : 0; p.tome = has(u, 'replay') ? 1 : 0; p.parry = p.hurt = p.mate = p.mates = p.rest = 0; P.forEach((q, k) => { if (k !== i) q.mates++; });
     subNow = sub ? i : -1; st.members.forEach((_, k) => gain(k, x1[k])); subNow = -1; if (t.form === 'fan') st.members.forEach((y, k) => { if (k !== i && y.hp > 0) y.x = Math.min(100, y.x + 8); });
   }
   const left = st.members.reduce((a, m) => a + Math.max(0, m.hp) / m.hpMax, 0) / 3, win = st.over === 'win';
