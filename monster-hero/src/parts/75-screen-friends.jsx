@@ -506,7 +506,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
             <button type="button" disabled={busy} onClick={() => setConfirm({ kind: 'block', otherId: selected.otherId })} className={`${btn} border-rose-400/50 bg-rose-950/40 text-rose-200`}>ブロックする</button>
           </div>
         </div>
-        {confirm && (
+        {confirm && shellWindow(
           <ConfirmSheet
             title={confirm.kind === 'remove' ? `${look.userName}さんとのフレンドを解除しますか?` : `${look.userName}さんをブロックしますか?`}
             message={confirm.kind === 'remove' ? '解除しても、あとからもう1度申請できます。' : 'ブロックすると、フレンドが解除され、相手からの申請も届かなくなります。申請の画面からいつでも解除できます。'}
@@ -659,7 +659,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
           </div>
         )}
       </div>
-      {targetAsk && (
+      {targetAsk && shellWindow(
         <ConfirmSheet title={`${targetAsk.userName || '名無しのブリーダー'}さんにフレンド申請しますか?`}
           message="相手が承認すると、フレンドになります。" confirmLabel="申請する"
           onConfirm={sendToTarget} onCancel={() => { setTargetAsk(null); if (typeof onTargetHandled === 'function') onTargetHandled(); }}/>
