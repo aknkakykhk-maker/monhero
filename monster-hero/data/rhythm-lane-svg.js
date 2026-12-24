@@ -525,9 +525,10 @@
          上下の陰影も以前と同じ高さのグラデーションから、中央の見える分だけ描く。 */
       [data-rhythm-eclipse] [data-eclipse-backdrop]{inset:0;overflow:hidden;contain:paint}
       /* 背景を負の重なり順に置くと、動く絵の上に演奏の箱の面(地の色・中身)が2枚、画面いっぱいにできる(iPhone)。
-         この上にある物はどれも z-index 1 以上なので、0 でも並びは同じ。SINGULARITY で道の後ろへ回すマスモンだけは、背景の次(0)へ置く */
+         この上にある物はどれも z-index 1 以上なので、0 でも並びは同じ。SINGULARITY で道の後ろへ回すマスモンと吊りジャケット(-1)だけは、背景の次(0)へ置く。
+         演奏の箱の中へ、背景より小さい z-index の物を足すと背景に隠れる(rhythm-play-layers-check.js が見張る) */
       [data-rhythm-eclipse] [data-eclipse-backdrop]{z-index:0}
-      main[data-rhythm-hud-look][data-rhythm-view-wild="1"] [data-rhythm-play-area][data-rhythm-eclipse] [data-rhythm-side-monsters]{z-index:0}
+      main[data-rhythm-hud-look][data-rhythm-view-wild="1"] [data-rhythm-play-area][data-rhythm-eclipse] :is([data-rhythm-side-monsters],[data-hl-screen]){z-index:0}
       /* レーンの箱は道の SVG が代わりに描くので、何も見えない。塗らない事をはっきりさせ、空の面を作らせない(大きさは押した所の計算で測るので残す) */
       [data-rhythm-eclipse] [data-rhythm-lane]{visibility:hidden}
       /* max-width:none は外さない。全体の img{max-width:100%}(見た目の土台)が効くと幅が 100% で止まり、右端に約6%の暗い帯が出る */

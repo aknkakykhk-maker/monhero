@@ -10,7 +10,8 @@
 //   WebKit の実物で測ると、部品をまとめた後は約60MB(docs/progress/beat/play-layers-2026-12-24/README.md)。
 // 【見る物】 Chromium で開いた本物の画面から、WebKit の決まりで面の数と大きさを見積もる(実物の数字ではなく、増えた事に気づくための物)
 //   ・面の合計が上限までか  ・動かす箱に直にマスクが付いていないか(付くと面がもう1枚+毎コマの重ね直し)
-//   ・背景が負の重なり順で演奏の箱を二重の面にしていないか
+//   ・背景が負の重なり順で演奏の箱を二重の面にしていないか  ・背景より小さい重なり順の物が、背景の後ろに隠れていないか
+//     (背景を 0 に上げた時、同じ朝に別の PR で入った SINGULARITY の吊りジャケット(-1)が隠れた。2026-12-24)
 // 落ちたら: 重なりの順を持つ箱(z-index か isolation)で、いっしょに動く物・止まっている物どうしをまとめる。
 // Playwright が無い環境では SKIP。
 'use strict';
@@ -41,7 +42,10 @@ const measure = () => {
       if (inner(c)) { if (own(c, s)) add(c, '', '箱', s); if (s.zIndex !== 'auto' && +s.zIndex < 0) for (const w of ['演奏の箱の地', '演奏の箱の中身']) out.push({ name: w, mb: A.width * A.height * MB, why: '負の重なり順' }); for (const [p, q] of pseudo(c)) if (own(c, q, p)) add(c, p, '上に重なる', q); walk(c); }
       else if (any(c)) add(c, '', moves(s) ? '動く' : '上に重なる', s);
     } else { if (own(c, s) && s.position !== 'static') add(c, '', '上に重なる', s); for (const [p, q] of pseudo(c)) if (own(c, q, p)) add(c, p, '上に重なる', q); walk(c); } } };
-  walk(area); return { size: [Math.round(A.width), Math.round(A.height)], move: area.hasAttribute('data-eclipse-move'), list: out.filter((x) => x.mb >= .3).map((x) => ({ ...x, mb: Math.round(x.mb * 10) / 10 })).sort((a, b) => b.mb - a.mb) };
+  walk(area);
+  const back = area.querySelector(':scope > [data-eclipse-backdrop]'), bz = back ? +css(back).zIndex || 0 : -99;
+  const under = [...area.children].filter((c) => c !== back && !/^(style|script)$/.test(c.localName) && !gone(css(c)) && css(c).zIndex !== 'auto' && +css(c).zIndex < bz).map((c) => nameOf(c) + ' ' + css(c).zIndex);
+  return { under, hung: !!area.querySelector(':scope > [data-hl-screen]'), size: [Math.round(A.width), Math.round(A.height)], move: area.hasAttribute('data-eclipse-move'), list: out.filter((x) => x.mb >= .3).map((x) => ({ ...x, mb: Math.round(x.mb * 10) / 10 })).sort((a, b) => b.mb - a.mb) };
 };
 
 (async () => {
@@ -54,6 +58,8 @@ const measure = () => {
       const total = Math.round(r.list.reduce((a, x) => a + x.mb, 0)), top = r.list.slice(0, 12).map((x) => `${x.name} ${x.mb}MB(${x.why})`).join(' / ');
       check(`${name}: 画面の面の見積もりが ${limit}MB まで`, total <= limit, `${total}MB: ${top}`);
       const mask = r.list.filter((x) => x.why === 'マスク' && x.mb > 7); check(`${name}: 画面いっぱいのマスクが、動かす箱に直に付いていない`, !mask.length, mask.map((x) => x.name).join(' / '));
+      check(`${name}: 背景の後ろに隠れる物が無い`, !r.under.length, r.under.join(' / '));
+      if (diff === 'SINGULARITY') check(`${name}: 吊りジャケットが、演奏の箱の中にある(隠れていないかを見る相手)`, r.hung);
       const back = r.list.filter((x) => x.why === '負の重なり順'); check(`${name}: 背景が、演奏の箱を二重の面にしていない`, !back.length, back.map((x) => x.name).join(' / '));
     } finally { await p.browser.close(); }
   }
