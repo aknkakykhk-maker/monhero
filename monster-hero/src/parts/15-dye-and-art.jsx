@@ -1519,13 +1519,15 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
 const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
   try {
     const worker = _dyeRecolorWorker || _dyeRecolorWorkerGet();
-    if (!worker || typeof window.FileReader !== 'function') return null;
+    if (!worker || _dyeMaskWait.off || typeof window.FileReader !== 'function') return null;
     const url = new window.URL(maskUrl, window.location.href).href, id = 'mask' + (++_dyeMaskSeq);
     // 返事が無いままだと、染めた子がずっと元の色で出る。最後の返事から長く待っても来なければ、画面側で作り直してもらう(順番を待っているだけの時は待つ)
+    // 1度でも返事が来なければ、次からは頼まない(新しい子を出すたびに待たせない)。あとから返事が届いたら(アプリを裏に回して止まっていただけの時など)、また頼む
     const blobs = await new Promise((resolve) => {
-      let timer = 0; const from0 = Date.now(), look = () => { const left = _dyeMaskWait.ms - (Date.now() - Math.max(from0, _dyeMaskWait.at)); if (left > 0) { timer = setTimeout(look, left); return; } _dyeRecolorWaiting.delete(id); resolve(null); };
+      let timer = 0; const from0 = Date.now(), look = () => { const left = _dyeMaskWait.ms - (Date.now() - Math.max(from0, _dyeMaskWait.at)); if (left > 0) { timer = setTimeout(look, left); return; } _dyeMaskWait.off = true; _dyeRecolorWaiting.set(id, () => { _dyeMaskWait.off = false; }); resolve(null); };
       _dyeRecolorWaiting.set(id, (x) => { clearTimeout(timer); _dyeMaskWait.at = Date.now(); resolve(x); });
-      worker.postMessage({ id, url, w, h, count, ink, from }); look();
+      try { worker.postMessage({ id, url, w, h, count, ink, from }); } catch (_) { _dyeRecolorWaiting.delete(id); resolve(null); return; }
+      look();
     });
     if (!Array.isArray(blobs) || blobs.length !== count) return null;
     const urls = await Promise.all(blobs.map((blob) => new Promise((resolve) => { const r = new window.FileReader(); r.onload = () => resolve(r.result); r.onerror = () => resolve(null); r.readAsDataURL(blob); })));
@@ -1533,7 +1535,7 @@ const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
   } catch (_) { return null; }
 };
 let _dyeMaskSeq = 0;
-const _dyeMaskWait = { ms: 20000, at: 0 }; // ms … 待つ長さ / at … 最後に返事が来た時刻
+const _dyeMaskWait = { ms: 20000, at: 0, off: false }; // ms … 待つ長さ / at … 最後に返事が来た時刻 / off … 返事が来なかったので、いまは頼まない
 // 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま(表は 15-dye-v2.jsx)
 const RECOLOR_MAX_SIDE = DYE_V2_ON ? DYE_V2_RECOLOR_MAX_SIDE : Object.freeze({});
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
