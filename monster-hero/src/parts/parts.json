@@ -466,6 +466,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-arm-insc.jsx",
+      "role": "ビートクエストの武器の刻印の、付くくじ beatQuestAiDress と移す計算 beatQuestAiMove(r1223-359・401)だけ。8種の表と戦いの効き目は 39-beat-quest-talent.jsx、付く数とかけらの払い方は 39-beat-quest-gear-craft.jsx。公開の印 BEAT_QUEST_AI_ON(切)",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-combo.jsx",
       "role": "ビートクエストの合体技(r1223-270〜298)の表と計算だけ。2体62・3体16の組と名前とヒント(仮。直すのはこの表の1か所)・表を読んで起きる合体技を探す・効果の説明文・見えてくる段・覚え書きの新しいキー mh_beat_quest_combo_v1 の正規化。撃つ計算は 39-beat-quest-ex.jsx・読み書きは 80-screen-rhythm-quest.jsx。画面へはまだつないでいない",
       "pure": true
