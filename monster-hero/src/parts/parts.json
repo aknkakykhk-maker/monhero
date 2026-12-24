@@ -579,7 +579,7 @@
     },
     {
       "file": "39-beat-quest-combo-s-t15.jsx",
-      "role": "ビートクエストの合体技の場面 t15「かぶりつき応援団」。夜の劇場(客席・舞台・幕・鏡の玉・旗)の絵もここ。敵には当てない(サポート)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+      "role": "ビートクエストの合体技の場面 t15「かぶりつき応援団」。夜の劇場(客席・舞台・幕・鏡の玉・旗)の絵もここ。がまんした目の光線が敵に当たるが、ダメージの数字は出ない(サポート)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-s-d05.jsx",
