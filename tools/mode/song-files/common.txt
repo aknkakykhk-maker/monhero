@@ -16102,6 +16102,7 @@ const rhythmCreateGL2D=(canvas,groupUploads=false,msaa=false)=>{
   let gl=null;
   try{gl=canvas.getContext('webgl',attrs)||canvas.getContext('experimental-webgl',attrs);}catch(e){gl=null;}
   if(!gl)return null;
+  try{if(typeof CRASH_HB!=='undefined')CRASH_HB.startStep('g');}catch(e){} // 落ちた時の足あとの印(1曲に1回・24-crash-watch.jsx)
   // 頼んだとおりになったとは限らない(同じ板の2回目・ならせない端末)ので、できた物を見て決める
   const made=typeof gl.getContextAttributes==='function'&&gl.getContextAttributes(),smooth=!(made?made.antialias:attrs.antialias);
   // ★グラデーションの位置(0〜1)は頂点側(必ず高い精度)で計算し、塗り側へはその値だけを渡す(2026-09-26・実機

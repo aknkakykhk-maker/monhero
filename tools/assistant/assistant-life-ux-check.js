@@ -73,6 +73,7 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
     await page.evaluate(() => { const l = ASSISTANT_LIFE_STORE.state.life; ASSISTANT_LIFE_STORE.set({ life: { ...l, solo: { ...l.solo, kyuko: { doing: 'idle', place: 'temple' } } } }); });
     await page.waitForTimeout(900);
     // 2026-12-05 r1205-028 から新UIの家は型の家になり、「✨ いま行くと得なこと」は町のタブ(56-assistant-life-map.jsx の AssistantLifeTownTyped)へ移った。
+    //   2026-12-24 の新しい見た目では、ほかの場所は絵の札(押す所=札の全体)になり、得の印は札の中にある(前の見た目は行 .alu-town-row の中)
     //   町では、いちばん得な場所へ行く主なボタン(data-assistant-life-town-go)と、ほかの場所の行の得の印(data-assistant-life-town-perk-kind)で出す
     await page.locator('[data-assistant-life-icon="where"]').click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(900);
     { const pk = await page.evaluate(() => {
@@ -80,7 +81,7 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
         const ids = ASSISTANTS.map(a => a.id);
         const rows = assistantLifePerkRows(ASSISTANT_LIFE_STORE.state.life, ids, x => x);
         const go = town.querySelector('[data-assistant-life-town-go]'), gr = go ? go.getBoundingClientRect() : null;
-        const chips = [...town.querySelectorAll('[data-assistant-life-town-see]')].filter(r => r.closest('.alu-town-row').querySelector('[data-assistant-life-town-perk-kind]')).map(r => r.getAttribute('data-assistant-life-town-see'));
+        const chips = [...town.querySelectorAll('[data-assistant-life-town-see]')].filter(r => (r.closest('.alu-town-row') || r).querySelector('[data-assistant-life-town-perk-kind]')).map(r => r.getAttribute('data-assistant-life-town-see'));
         const shown = [go && go.getAttribute('data-assistant-life-town-go'), ...chips].filter(Boolean);
         const btns = [go, ...town.querySelectorAll('[data-assistant-life-town-see], [data-assistant-life-town-room]')].filter(Boolean);
         return { keys: rows.map(r => r.k), places: rows.map(r => r.place), shown, goGain: go ? (go.querySelector('.mhg-gain') || {}).textContent || '' : '',

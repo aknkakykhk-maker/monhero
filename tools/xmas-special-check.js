@@ -64,11 +64,11 @@ book.forEach(([,rows],idx)=>{
 });
 // 地の文のたびに全員が消える作りへ戻っていないか(直す前は約2100回)
 assert(changes<700,'人の顔ぶれが '+changes+' 回変わる');
-// 別枠の音量: はじめは小さめから・自分で下げている人と 0(消音)の人は、その小ささを守る・壊れた値は通さない
-const volumeOf=(raw,bgm,se)=>{const {v,bgm:b,se:e,amb}=ctx.xmasSpecialVolumeOf(raw,{bgm,se});assert.equal(v,1);return [b,e,amb];};
-assert.deepEqual([volumeOf(null,30,30),volumeOf(null,80,100),volumeOf(null,10,0),volumeOf(null)],[[50,50,50],[80,100,100],[10,0,0],[50,50,50]]);
-assert.deepEqual(volumeOf({bgm:-5,se:'x',amb:70.4},30,40),[0,50,70]);
-assert.deepEqual(volumeOf({bgm:900,se:null,amb:0},30,30),[100,50,0]);
+// 別枠の音量: 無い・壊れている値は 50(r1223-592)
+const volumeOf=raw=>{const {v,bgm,se,amb}=ctx.xmasSpecialVolumeOf(raw);assert.equal(v,1);return [bgm,se,amb];};
+for(const raw of [null,undefined,'x',[1],{}]) assert.deepEqual(volumeOf(raw),[50,50,50]);
+assert.deepEqual(volumeOf({bgm:-5,se:'x',amb:70.4}),[0,50,70]);
+assert.deepEqual(volumeOf({bgm:900,se:null,amb:0}),[100,50,0]);
 
 // 音: 曲と場所の音の表。曲は小さくしてから替え、場所の音は敷いたまま、両方とも無い時間は息をのむ所と意識の中だけ
 const sound={};

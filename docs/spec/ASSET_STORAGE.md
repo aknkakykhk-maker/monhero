@@ -25,6 +25,9 @@ GitHub Pages の公開物は1GBまで(このとき 1,048MB)。音楽と効果音
 
 `13-asset-source.jsx` の `MH_ASSET_SOURCE.mode`: `pages`(今までどおり) / `trial`(試しの1曲だけ) / `supabase`(全部)
 
+端末にためた物を探すのは2秒まで(`cacheMs`)。端末の置き場が返事をしない時は、今までの道(`sw.js`)へ回す。
+`sw.js` の側も同時に止まる端末では、約20秒で諦めて鳴らない(`pages` の時も同じ。この仕組みで新しくできた穴ではない)。
+
 GitHub Pages へ戻るとき: 返事が4秒来ない・途中で6秒止まる・つながらない(→10分休む)/ 置き場に無い・印が違う(→その曲だけ)/
 見張りが「止める」と返した(→その起動のあいだ)
 
@@ -66,6 +69,8 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
 
 ## 段階
 
+いま(2026-12-24): 写しは478本・494.5MB すべて済み。サーバーが線で「止める」と返すのも本番で確かめた。読み先は試しの1曲(`trial`)から始める。
+
 1. **試し** — SQL 00(本番に古い名前 `game-audio` の版があるときだけ。中身が1つでもあれば何も消さずに止まる。`01` とは分けて、1回でまとめて流す)→ SQL 01 → `asset-sync` を配る → `select public.asset_sync_call('trial');` → `'check'` で外からの見え方を確かめる → `mode: 'trial'` で公開
    - 線の確かめ(1曲の試しのあいだに): `update public.game_asset_state set limit_gb = 0;` → 端末にためていない状態で試しの曲を遊ぶと Pages から鳴り、
      `game_asset_reads` の `ok` が増えない → `update public.game_asset_state set limit_gb = 100;` で元へ
@@ -80,8 +85,15 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
 ## 止め方
 
 `docs/sql/game-assets/99_ROLLBACK.sql`。①止め札(ゲームが次に知らせたあとから戻る)②置き場を閉じる。
-どちらもゲームの公開はいらない。閉じたあとも CDN の控えから返り続けないかは、段階1で確かめる(公式資料に書いてあるのは、
-物を替えた・消したときに控えが最大60秒で消えることだけ)。返り続けるなら、置き場の物を消す止め方を足す。公開で戻すなら `mode: 'pages'`。
+どちらもゲームの公開はいらない。公開で戻すなら `mode: 'pages'`。
+
+**★閉じるだけでは、すぐには止まらない(2026-12-24 本番で確認)。** 閉じた直後も2分後も、試しの1曲は控え(CDN)から 200 で返り続けた。急ぐ時の順番:
+
+1. 止め札 `on_air = false`。ゲームは、開いて最初に音を読むときか、次に知らせたあとから GitHub Pages へ戻る(演奏中の曲は替わらない)
+2. `mode: 'pages'` を公開する
+3. 置き場を閉じる。止まるのは控えに無い物だけ
+4. それでもゲームを通さない直接の読み出しが続く時だけ、置き場の物を Storage の API から消す(公式資料では、控えは最大60秒で消える。**まだ本番で確かめていない**)。
+   消すのは写した側だけで、リポジトリの元の音源と GitHub Pages には触らない。戻すときは `asset_sync_call('all')`
 
 ## iPhone で試してもらうこと(段階1のあと・試しの曲は「Monster Hero」)
 

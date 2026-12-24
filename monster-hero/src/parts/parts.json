@@ -450,8 +450,23 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-arm-can.jsx",
+      "role": "ビートクエストの、だれがどの武器を使えるかの表(31体に8〜12種ずつ・r1223-449)と計算だけ。使えるかを答える beatQuestArmCanUse(種族, 武器)・使えない組を枠から外す beatQuestArmWieldFit・隊のだれかが使える種類 beatQuestArmUsable。直すのはこの表の1か所",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-auto.jsx",
       "role": "ビートクエストの周回の計算(r1223-341〜395): クエストバトルの連勝とボスまでの進み・オートの技の選び方・素材・作る・修行チケット・共通経験値・ビートラッシュの受け取り。数字は BEAT_QUEST_LAP などの表だけから読む。保存は mh_beat_quest_farm_v1 に足す項目の形だけ",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-rush.jsx",
+      "role": "ビートクエストのビートラッシュ(1曲でまとめて戦う・r1223-343・344)の計算だけ: 敵の硬さの表 BEAT_QUEST_RUSH・曲の前に1手のダメージを出す beatQuestRushPower・演奏中の足し引き beatQuestRushTap・曲の終わりに渡す形 beatQuestRushEnd。落ちる物は 39-beat-quest-auto.jsx の beatQuestRushLoot",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-gear-craft.jsx",
+      "role": "ビートクエストの防具とアクセの、作る・強化・重ねる・刻印を移す・落ちる品・戦いの効き目(r1223-433)の計算だけ。場所ごとの品の表 BEAT_QUEST_GC_SETS と数字の表 BEAT_QUEST_GC。素材と伸びは武器の表を読む。重ねた数は mh_beat_quest_farm_v1 の項目 gearDup。公開の印 BEAT_QUEST_GC_ON(切)",
       "pure": true
     },
     {
@@ -461,6 +476,21 @@
     {
       "file": "39-beat-quest-ex.jsx",
       "role": "ビートクエストの EX(r1223-258〜273)の表と計算だけ。31体の EX と真EX の一押し・1体1本のゲージ(演奏でたまる・次の戦いへ持ち越す)・1〜3体を選んで同時に撃つ・効果の部品(合体技も同じ部品を使う)。新しい武器で戦う時だけ動く。画面と保存へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-talent.jsx",
+      "role": "ビートクエストの節目の能力47種・ボス専用武器10本・武器の刻印8種(r1223-399〜402)の表と計算と、mh_beat_quest_farm_v1 の perks の読み書きの形。戦いは equip.talent を渡した時だけここを呼ぶ。画面へも戦いの入口へもまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm-insc.jsx",
+      "role": "ビートクエストの武器の刻印の、付くくじ beatQuestAiDress と移す計算 beatQuestAiMove(r1223-359・401)だけ。8種の表と戦いの効き目は 39-beat-quest-talent.jsx、付く数とかけらの払い方は 39-beat-quest-gear-craft.jsx。公開の印 BEAT_QUEST_AI_ON(切)",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-unique.jsx",
+      "role": "ビートクエストのボス専用武器を作る計算 beatQuestUqCraft・絵のある物の一覧 beatQuestUqList・1体に1本の決まり beatQuestUqClash(r1223-360・400)だけ。10本の表と戦いの効き目は 39-beat-quest-talent.jsx、画面と保存の窓口へ渡す所 beatQuestUqGo は 39-beat-quest-auto-ui.jsx。公開の印 BEAT_QUEST_UQ_ON(切)",
       "pure": true
     },
     {
@@ -485,6 +515,26 @@
       "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
     },
     {
+      "file": "39-beat-quest-rush-ui.jsx",
+      "role": "ビートクエストのビートラッシュの演奏中の画面(r1223-390 案B 一騎打ち)と、始める beatQuestRushBegin・演奏へ渡す形 beatQuestRushConfig・曲の終わり beatQuestRushDone。計算は 39-beat-quest-rush.jsx・曲えらびは 60-app.jsx(レイドと同じ借り方)・受け取りは 39-beat-quest-auto-ui.jsx の beatQuestRushSettle(終わりの2行でつなぐ)"
+    },
+    {
+      "file": "39-beat-quest-rush-result.jsx",
+      "role": "ビートクエストのビートラッシュの結果の画面 BeatQuestRushResult(r1223-391・406・407): 倒した敵の山と隊・経験値の棒・落ちた物。中身は 39-beat-quest-rush-ui.jsx の BEAT_QUEST_RUSH_LAST から読むだけ"
+    },
+    {
+      "file": "39-beat-quest-gear-craft-ui.jsx",
+      "role": "ビートクエストの防具とアクセの、作る・強くする・刻印の画面と、保存の窓口へ渡す所(r1223-433)。計算は 39-beat-quest-gear-craft.jsx"
+    },
+    {
+      "file": "39-beat-quest-arm-insc-ui.jsx",
+      "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
+    },
+    {
+      "file": "39-beat-quest-perk-ui.jsx",
+      "role": "ビートクエストの節目の能力を選ぶ・見直す画面 BeatQuestPerkScreen と、保存の窓口へ渡す所 beatQuestPerkGo(r1223-376・399・402)。表と計算は 39-beat-quest-talent.jsx。公開の印 BEAT_QUEST_PERK_ON(切)"
+    },
+    {
       "file": "39-beat-quest-combo-lines.jsx",
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },
@@ -493,20 +543,96 @@
       "role": "ビートクエストの合体技の舞台道具(r1223-381・382)。場面の前に1度だけ焼く世界の絵(夜・雲・月・稲妻・煙・割れる空)と、手足に切り分けて動く体・しなる敵・光の柱・爆発"
     },
     {
+      "file": "39-beat-quest-combo-fx.jsx",
+      "role": "ビートクエストの合体技で共通の、技の絵(3本爪・拳の衝撃・2色のうず・炎や輪の青と橙・集中線の地)。焼く beatQuestComboFxArt と、描く beatQuestComboFxKit"
+    },
+    {
+      "file": "39-beat-quest-combo-cuts.jsx",
+      "role": "ビートクエストの合体技の場面の型(d10 の5場面: 開き・走り・1発・とどめ・結び)。組で変えるのは、色・技の形・体の動きだけ。焼く beatQuestCutArt と、描く beatQuestCutKit"
+    },
+    {
+      "file": "39-beat-quest-combo-turn.jsx",
+      "role": "ビートクエストの合体技で共通の、正面だけの立ち絵を斜め横向きに焼き直す道具(beatQuestTurn)。目・鼻・口・胸の毛を向く側へ寄せ、輪郭は動かさない"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-run.jsx",
+      "role": "ビートクエストの合体技で共通の、四つ足の子の全力の走り(beatQuestRunKit)。横を向いた胴と、ひじ・ひざ・足首で曲がる4本の足を、立ち絵の絵と色から組む"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-yggdrasil.jsx",
+      "role": "ビートクエストの合体技の場面で使う、ユグドラシルの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-mel-whip.jsx",
+      "role": "ビートクエストの合体技の場面で使う、メルホイップの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d34.jsx",
+      "role": "ビートクエストの合体技の場面 d34(ユグドラシル + メルホイップ)。クリームの塔・森の絵もこの中。2体の切り分けは 39-beat-quest-rig-*.jsx。表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d08.jsx",
+      "role": "ビートクエストの合体技の場面 d08(ゴーレム + ライガー)。型は 39-beat-quest-combo-cuts.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d01.jsx",
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-golem.jsx",
+      "role": "ビートクエストの合体技で共通の、ゴーレムの切り分け(肩・肘・こぶし・胴・頭・足)。焼く beatQuestGolemArt と、描く beatQuestGolemKit(焼けるこぶし・持つ物・こぶしの場所)"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-float.jsx",
+      "role": "ビートクエストの合体技で共通の、浮いている子(ゴースト・スプーキー)の切り分けの道具。焼く beatQuestFloatArt と、描く beatQuestFloatKit(手・頭・尾・外せる帽子・帽子の口)"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-ghost.jsx",
+      "role": "ゴーストの切り分けの形と、色を読む場所"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-spooky.jsx",
+      "role": "スプーキーの切り分けの形と、色を読む場所"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d17.jsx",
+      "role": "ビートクエストの合体技の場面 d17(ゴースト + スプーキー)。手品の舞台・当たりの輪・薬びんの絵も、この場面だけの物としてここに置く"
+    },
+    {
       "file": "39-beat-quest-combo-r-suezo.jsx",
-      "role": "ビートクエストの合体技の場面で使う、スエゾーの体の切り分けと描く道具 beatQuestSuezoKit(目・舌・尾)。スエゾーの入る組で使い回す"
+      "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d06.jsx",
+      "role": "ビートクエストの合体技の場面 d06(スエゾー + ゴーレム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-r-mia-dreamy.jsx",
+      "role": "ビートクエストの合体技の体: ミーア(翼・腕・足・歌う口)とドリーミィ(そで・じゅず・髪)の切り分けと、動かす道具 beatQuestMiaKit・beatQuestDreamyKit。この2体が出る場面は、みなこれを使う"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d02.jsx",
+      "role": "ビートクエストの合体技の場面 d02「ベロもちパチンコ」。夕焼けの特訓場の絵と、まんまるのモッチーもここ。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-t15.jsx",
+      "role": "ビートクエストの合体技の場面 t15「かぶりつき応援団」。夜の劇場(客席・舞台・幕・鏡の玉・旗)の絵もここ。敵には当てない(サポート)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-s-d05.jsx",
       "role": "ビートクエストの合体技の場面 d05「稲妻ひとにらみ」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-t09.jsx",
+      "role": "ビートクエストの合体技の場面 t09(モッチー + ミタラシ + 剣士モッチー)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-scene.jsx",
       "role": "ビートクエストの合体技の作り込んだ場面(r1223-326〜339)。組ごとの時間割・当たる時刻・音・絵の描き方と、のびる体・二刀・斬撃・カメラの道具。流すのは 39-beat-quest-ex-show.jsx。ここに無い組は今までの6種の動き"
+    },
+    {
+      "file": "39-beat-quest-fx-board.jsx",
+      "role": "ビートクエストの EX・合体技の効果の板 BeatQuestFxBoard(場面の後に、だれに・何が・いくつ・何ラウンドを1行ずつ)。行は効果の部品から beatQuestFxRows が作る。出すのは 39-beat-quest-ex-show.jsx"
     },
     {
       "file": "39-beat-quest-ex-show.jsx",

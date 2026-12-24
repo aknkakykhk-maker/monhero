@@ -7,7 +7,7 @@ const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'i
 const CH='monster-hero/game-system.compiled.js',cr=require('crypto');
 let code=fs.readFileSync(ROOT+'/'+CH,'utf8');
 const code0=code;code=code.replace(/(\n\s*const n = chapter ?\+ ?1;)/,'\n window.__xj=(c,l)=>{save({chapter:c-1,line:l});setReading(true);};$1');if(code===code0)throw Error('jump');
-if(process.env.OWN){const c1=code;code=code.replace(/XMAS_SPECIAL_OWN_VOLUME = false/,'XMAS_SPECIAL_OWN_VOLUME = true');if(c1===code)throw Error('own');} // 別枠の音量を入にして試す
+if(process.env.OFF){const c1=code;code=code.replace(/XMAS_SPECIAL_OWN_VOLUME = true/,'XMAS_SPECIAL_OWN_VOLUME = false');if(c1===code)throw Error('own');} // 別枠の音量を切にして試す
 const html=fs.readFileSync(ROOT+'/monster-hero/index.html','utf8').replace(/("game\/80-screen-rhythm-assistant-session\.js",)"\w+",\d+/,(m,a)=>`${a}"${cr.createHash('sha256').update(code).digest('hex').slice(0,12)}",${code.length}`);
 const server=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(ROOT,u);
   if(u.endsWith(CH)){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end(code);}if(u==='/monster-hero/index.html'){r.writeHead(200,{'Content-Type':'text/html'});return r.end(html);}

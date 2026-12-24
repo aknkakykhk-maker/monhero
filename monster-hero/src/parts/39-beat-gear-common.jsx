@@ -215,7 +215,8 @@ const beatQuestStoryEquipChange = (current, c, memberKey, slot, uid, allowMove =
   return { ok: true, record: { v: 1, importedFrom: 'bag_loadout_v2', members } };
 };
 // 装備IDだけを解決し、元の枠で付く固定値・効果自体は同じ関数から読む。
-const beatQuestStoryEquipFx = (c, record, key, noWeapon = false) => {
+// itemFx … 1品の効き目の読み方(新しい武器の時は、防具とアクセの育ちを入れた beatQuestGcItemFx)
+const beatQuestStoryEquipFx = (c, record, key, noWeapon = false, itemFx = beatGearBattleFx) => {
   const by = new Map((c?.gear?.items || []).map((it) => [it.uid, it])), row = record?.members?.[key];
   const setItems = new Map(), seen = new Set(), out = Object.create(null);
   const ids = [
@@ -227,7 +228,7 @@ const beatQuestStoryEquipFx = (c, record, key, noWeapon = false) => {
     if (!it || seen.has(uid) || (index === 0 ? beatGearSlotOf(it) !== 'weapon' :
       beatQuestStoryEquipKind(it) !== (index === 1 ? 'armor' : 'acc'))) return;
     seen.add(uid);
-    for (const [stat, value] of Object.entries(beatGearBattleFx(it))) {
+    for (const [stat, value] of Object.entries(itemFx(it))) {
       if (!Number.isFinite(value)) continue;
       if (BEAT_QUEST_FX_SUM_KEYS.includes(stat)) out[stat] = (out[stat] || 0) + value;
       else out[stat] = Object.hasOwn(out, stat) ? Math.max(out[stat], value) : value;

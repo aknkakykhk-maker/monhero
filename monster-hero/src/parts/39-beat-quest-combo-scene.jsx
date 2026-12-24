@@ -1,7 +1,7 @@
 // ── 合体技の作り込んだ場面(社長 r1223-326〜339・場面案 docs/progress/beat-quest-mitra-2026-12-24/COMBO-SCENES.md) ──
 // 仕掛ける子・つなぐ子・決める子に分かれ、敵も動く。ここにある組は 39-beat-quest-ex-show.jsx の「技→当たり」の代わりに、この場面が流れる。無い組は今までどおり。
 // 1組 = { flow 初めての時の並び, again 2回目からの [始め, 終わり], key 決まる瞬間だけの [始め, 終わり](演出を「短く」にした時に使う・1.2〜2秒), hits 当たる時刻, se [時刻, 音, dB], draw(K, t) }。時刻 t は場面の中の ms。
-//   flow の中身: 数 … 掛け合いの行(場面の前)/ 'N' … 名前と「編み出した!」/ [始め, 終わり, 行?] … 場面(行があれば、言い終わるまでその絵で待つ)
+//   flow の中身: 数 … 掛け合いの行(場面の前)/ 'N' … 名前と「編み出した!」/ [始め, 終わり, 行?, 長さ?] … 場面(行があれば、言い終わるまでその絵で待つ。長さを書くと、待たずにその長さで進む)
 // K … 描く道具(39-beat-quest-ex-show.jsx の beatQuestExDraw の中の道具 + beatQuestSceneKit)。カメラの中は、画面のまん中の地面が原点・長さの単位は K.U
 // 絵は今ある立ち絵だけ。のびる体・剣の刃・くし・皿は、ここで描く
 const beatQuestSceneKit = (K, A) => {
@@ -43,16 +43,30 @@ const beatQuestSceneKit = (K, A) => {
 const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   // モッチー + ライガー: 39-beat-quest-combo-s-d01.jsx
   d01: BEAT_QUEST_SCENE_D01,
+  // ユグドラシル + メルホイップ: 39-beat-quest-combo-s-d34.jsx
+  d34: BEAT_QUEST_SCENE_D34,
+  // ゴーレム + ライガー: 39-beat-quest-combo-s-d08.jsx
+  d08: BEAT_QUEST_SCENE_D08,
+  // スエゾー + ゴーレム: 39-beat-quest-combo-s-d06.jsx
+  d06: BEAT_QUEST_SCENE_D06,
+  // モッチー + スエゾー: 39-beat-quest-combo-s-d02.jsx
+  d02: BEAT_QUEST_SCENE_D02,
+  // スエゾー + ミーア + ドリーミィ: 39-beat-quest-combo-s-t15.jsx
+  t15: BEAT_QUEST_SCENE_T15,
+  // ゴースト + スプーキー: 39-beat-quest-combo-s-d17.jsx
+  d17: BEAT_QUEST_SCENE_D17,
   // ライガー + スエゾー: 39-beat-quest-combo-s-d05.jsx
   d05: BEAT_QUEST_SCENE_D05,
+  // モッチー + ミタラシ + 剣士モッチー: 39-beat-quest-combo-s-t09.jsx
+  t09: BEAT_QUEST_SCENE_T09,
 });
 // とどめの時は、敵は起き上がらない
 const A_gone = (K) => !!K.A.kill;
 // 剣士モッチーの、背中の剣を外した体(部品の型は待機の動きの物)。染めた色のまま使う
-const beatQuestSceneKenshi = async (o, load) => { if (!o) return null; const [m, ...cut] = await Promise.all(['body', 'sword-l', 'sword-r'].map((k) => load(`images/monsters/idle/kenshi-mocchi-${k}.png`))); if (!m) return null; try { const c = document.createElement('canvas'); c.width = o.im.naturalWidth; c.height = o.im.naturalHeight; const g = c.getContext('2d'); g.drawImage(o.im, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-out'; for (const x of cut) if (x) g.drawImage(x, 0, 0, c.width, c.height); return c; } catch (_) { return null; } };
+const beatQuestSceneKenshi = async (o, load) => { if (!o) return null; const [m, ...cut] = await Promise.all(['body', 'sword-l', 'sword-r'].map((k) => load(`images/monsters/idle/kenshi-mocchi-${k}.png`))); if (!m) return null; try { const c = document.createElement('canvas'); c.width = o.im.naturalWidth; c.height = o.im.naturalHeight; const g = c.getContext('2d'); /* 型は元の立ち絵(512四方なら透明でない所が 61,24.5〜451.5,491)の余白。戦いの絵は焼き直して余白が違うので、合わせて重ねる */ const kx = o.r[2] / 390.7, ky = o.r[3] / 466.7, at = [o.r[0] - 60.8 * kx, o.r[1] - 24.5 * ky, 512 * kx, 512 * ky]; g.drawImage(o.im, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, ...at); g.globalCompositeOperation = 'destination-out'; for (const x of cut) if (x) g.drawImage(x, ...at); return c; } catch (_) { return null; } };
 // 場面の並び。L … 掛け合いの行・len 名前の字数・fresh 初めてか。1つ = ['scene', 長さ, 行の番号 か -1, 始め, 終わり]
 const beatQuestScenePhases = (sc, rows, fresh, size, nameLen) => {
-  const talk = (k) => 900 + 95 * Array.from(rows[k][1]).length, scene = ([a, b, k]) => ['scene', k === undefined ? b - a : Math.max(b - a + 300, talk(k)), k === undefined ? -1 : k, a, b];
+  const talk = (k) => 900 + 95 * Array.from(rows[k][1]).length, scene = ([a, b, k, len]) => ['scene', len || (k === undefined ? b - a : Math.max(b - a + 300, talk(k))), k === undefined ? -1 : k, a, b];
   if (!fresh) return [scene(sc.again)];
   return [['dark', 700 + 480 * size], ['meet', 900], ...sc.flow.flatMap((x) => (x === 'N' ? [['name', 500 + 95 * nameLen], ['found', 0]] : Array.isArray(x) ? [scene(x)] : [['talk', talk(x), x]]))];
 };

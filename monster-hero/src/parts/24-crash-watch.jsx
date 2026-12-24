@@ -170,21 +170,29 @@ const CRASH_HB = (() => {
   //   iPhone で落ちた記録は、足あとの最後が「演奏画面に入った1行」で切れる物が多い。15秒ごとの行と2秒ごとの心拍では、始まりのどこかが分からない。
   //   localStorage は最後の十数秒が消えることがあるので、Worker から IndexedDB へその場で書く(mh_crash_hb_v1 の値に項目 s を足すだけ)。
   //   s の形 … 「h152 x4 0,0.3,0.7,1.2,…」= 入った時に握っている物の合計MB・この起動で手放した WebGL の数・書けた時刻(秒)。次の起動で「st …」として足あとの後ろに付く
+  //   2026-12-24: 入って0.3秒以内に消えた記録が続いたので、その間の印を3つ、行の後ろに空白で区切って足す(前からの「0,0.3,…」の形は変えない)。1曲に3回だけで、毎コマの処理には足さない
+  //     p0.02 … 演奏の画面を描き始める直前 / g0.05 … 光の描画(WebGL)を作った(作らない設定では付かない) / r0.12 … 最初の画面を描き終えた次のコマ(数字は入ってからの秒)
   const START_MARKS = [300, 700, 1200, 2000, 3000, 4500, 6000, 8000];
-  let startTimers = [];
+  let startTimers = [], startRun = null, startEarly = 0;
   const startMarks = (on) => {
-    startTimers.forEach((t) => clearTimeout(t)); startTimers = [];
+    startTimers.forEach((t) => clearTimeout(t)); startTimers = []; startRun = null;
     const send = (text) => { try { if (st.worker) st.worker.postMessage(text ? { s: text, m: now() } : { s: '' }); } catch (e) {} };
     if (!on) { send(''); return; }
     let held = '', made = '';
     try { held = `h${MEM_HELD.totalMB()} `; } catch (e) {}
     try { made = `x${rhythmReleasedGLCount()} `; } catch (e) {}
-    let text = `${held}${made}0`;
-    send(text);
-    for (const ms of START_MARKS) startTimers.push(setTimeout(() => { if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return; text += `,${ms / 1000}`; send(text); }, ms));
+    let text = `${held}${made}0`, steps = '';
+    const run = startRun = { at: now(), step: (k) => { if (startRun !== run || steps.includes(` ${k}`) || document.visibilityState === 'hidden') return; steps += ` ${k}${Math.round(Math.min(99, Math.max(0, (now() - run.at) / 1000)) * 100) / 100}`; send(text + steps); } };
+    // 光の描画は、画面の名前が変わった知らせより先に作られることがある。その時は 0秒として付ける
+    if (startEarly && now() - startEarly < 1000) steps = ' g0';
+    startEarly = 0;
+    send(text + steps);
+    try { requestAnimationFrame(() => { run.step('p'); if (startRun === run) requestAnimationFrame(() => run.step('r')); }); } catch (e) {}
+    for (const ms of START_MARKS) startTimers.push(setTimeout(() => { if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return; text += `,${ms / 1000}`; send(text + steps); }, ms));
   };
+  const startStep = (k) => { if (startRun) startRun.step(k); else startEarly = now(); };
   const startText = (v) => (typeof v === 'string' && v ? ` st ${v.replace(/[^\w ,.]/g, '').slice(0, 80)}` : '');
-  return { tick, pause, snap, endText, readWorker, startWorker, startMarks, startText };
+  return { tick, pause, snap, endText, readWorker, startWorker, startMarks, startStep, startText };
 })();
 // 足あとの最後に1つ足す(頭の画面の大きさは残し、長すぎれば頭のすぐ後ろの古い行から外す)
 const crashTrailAppend = (trail, text) => {

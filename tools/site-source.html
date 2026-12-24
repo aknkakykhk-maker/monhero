@@ -878,6 +878,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     [data-battle-system-select], [data-rhythm-demo-home], [data-rhythm-debug-select], [data-battle-speed] { padding-left: var(--mh-sa-left, 0px); padding-right: var(--mh-sa-right, 0px); }
     /* ヘルプは上の帯の地を端まで敷いたまま、中身だけ寄せる(本文は前から切り欠きを避けている) */
     [data-mh-help] > header { padding-left: calc(.75rem + var(--mh-sa-left, 0px)); padding-right: calc(.75rem + var(--mh-sa-right, 0px)); }
+    /* モンヒロビートの遊びかた・ノーツ図鑑・マスモン設定: 上の帯は端まで敷いたまま、「戻る」と中身だけ寄せる(2026-12-24 横の見回り: 助手の顔・枠の札・「戻る」が切り欠きの下に入っていた) */
+    :is([data-rhythm-demo-help], [data-rhythm-note-dex], [data-rhythm-demo-monsters-screen]) { padding-left: var(--mh-sa-left, 0px); padding-right: var(--mh-sa-right, 0px); }
+    :is([data-rhythm-demo-help], [data-rhythm-note-dex], [data-rhythm-demo-monsters-screen]) > header { margin-left: calc(-1 * var(--mh-sa-left, 0px)); margin-right: calc(-1 * var(--mh-sa-right, 0px)); padding-left: calc(.75rem + var(--mh-sa-left, 0px)); padding-right: calc(.75rem + var(--mh-sa-right, 0px)); }
     .mhbs-screen.mhbs-screen { padding-left: max(1rem, var(--mh-sa-left, 0px)); padding-right: max(1rem, var(--mh-sa-right, 0px)); }
     /* 見出しの帯(BattleScreenHead・-mx-4 で端まで敷く)は端まで敷いたまま、戻るなどの中身だけ切り欠きの内側へ */
     .mhbs-screen.mhbs-screen > header { margin-left: calc(-1 * max(1rem, var(--mh-sa-left, 0px))); margin-right: calc(-1 * max(1rem, var(--mh-sa-right, 0px))); padding-left: calc(.5rem + var(--mh-sa-left, 0px)); padding-right: calc(.5rem + var(--mh-sa-right, 0px)); }
@@ -1130,6 +1133,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     /* 左の列は幅が狭いので、画面の題は切らずに言葉の切れ目で折る(「モンスター編成」「合体・副を選ぶ」が途中で切れていた・2026-12-22) */
     [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
     @media (max-width: 700px) { [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 17px; } } /* 667 などの狭い横だけ。「モンスター編／成」と折れるため */
+    @media (max-width: 600px) { [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 15px; letter-spacing: -.05em; } [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head > .mh-button { padding-left: 5px; padding-right: 5px; } } /* 568 の横。「マスモン一／覧」と折れるため(2026-12-24) */
     [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) { flex-wrap: wrap; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) > .flex-1 { flex: 1 1 88px; }
     [data-mh-screen]:has(> .mh-scroll) > .mhp-hero .mhp-hero-plate { white-space: normal; text-align: center; }
@@ -1184,6 +1188,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > * { min-width: 0; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
   @media (max-height: 700px) { [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 17px; } } /* 回した画面の幅 = 端末の高さ */
+  @media (max-height: 600px) { [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head [data-screen-title] { font-size: 15px; letter-spacing: -.05em; } [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head > .mh-button { padding-left: 5px; padding-right: 5px; } }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) { flex-wrap: wrap; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-screen-head:not(:has(> :nth-child(3))) > .flex-1 { flex: 1 1 88px; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mhp-hero .mhp-hero-plate { white-space: normal; text-align: center; }
@@ -1962,6 +1967,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .rl-say { flex:0 1 auto; min-width:0; max-width:270px; margin:0 0 16px; padding:8px 12px 9px; border:2px solid var(--k); border-radius:14px; background:#0b1512ee; font-size:14px; font-weight:800; line-height:1.55; }
   .rl-say b { display:block; color:var(--k); font-size:12px; }
   .rl-who { flex:0 0 auto; height:124%; width:auto; max-width:52cqw; object-fit:contain; object-position:50% 100%; margin:0 calc(-10px + var(--mh-sa-right,0px)) -4px 0; }
+  .rl-beat .rl-who { margin-bottom:calc(-4px - 5.8cqh); } /* 板の後ろへ少し下げて立つ。上げた手が「Lv.」「タップでとばす」にかからない高さ(rhythm-song-intro-check.js が全曲で測る・2026-12-24) */
   .rl-slab { position:relative; flex:0 0 calc(var(--slab) + var(--mh-sa-bottom,0px)); display:grid; grid-template-columns:auto 1fr; grid-template-rows:1fr auto auto 1fr; column-gap:16px; padding:0 calc(16px + var(--mh-sa-right,0px)) var(--mh-sa-bottom,0px) calc(18px + var(--mh-sa-left,0px)); border-top:3px solid #e0ad45; background:linear-gradient(#ffffff2e,#0000 9%,#0000 55%,#0006),var(--bd-stone,none) 0 0/240px,linear-gradient(var(--c),var(--c2)); background-blend-mode:normal,soft-light,normal; box-shadow:0 -1px 0 #6b430f,0 -14px 26px #000a; }
   .rl-ring { grid-row:1/5; align-self:center; position:relative; width:var(--ring); height:var(--ring); border-radius:50%; background:conic-gradient(var(--k) calc(var(--p,0) * 360deg),#0a0d0c 0); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18; }
   .rl-ring::before, .rl-ring i { content:""; position:absolute; inset:9px; border-radius:50%; }
@@ -1986,14 +1992,37 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     .rl-in { --slab:72px; --ring:58px; }
     .rl-hero { padding:4px 16px; }
     .rl-hero [data-rhythm-song-intro-art] { height:min(44cqh,320px)!important; }
+    /* 曲名は、右の助手と左の吹き出しの間(--rl-band)に収める。1行で16px以上になる曲は1行、長い曲名は2行(--rl-em は曲名の字の幅。30-rhythm-play.jsx の rhythmIntroTitleFit) */
+    .rl-hero { --rl-band:min(54cqw - 2 * max(var(--mh-sa-left,0px),var(--mh-sa-right,0px)) - 12px,560px); }
+    .rl-hero [data-rhythm-song-intro-text] { max-width:var(--rl-band)!important; }
+    .rl-hero [data-rhythm-song-intro-title] { margin-left:0!important; margin-right:0!important; padding-left:0!important; padding-right:0!important; text-wrap:balance; font-size:max(13px,min(20px,var(--rl-band) / var(--rl-em,20)),min(16px,var(--rl-band) * 1.8 / var(--rl-em,20)))!important; }
     .rl-talk { position:absolute; left:0; right:0; bottom:calc(var(--slab) + 3px + var(--mh-sa-bottom,0px)); height:50cqh; pointer-events:none; }
     .rl-say { max-width:21cqw; margin-bottom:82px; } /* 長い曲名は幅いっぱいまで伸びるので、吹き出しは曲名より上(ジャケットの横)に置く */
     .rl-card .rl-say { margin-bottom:10px; }
     .rl-who { height:100%; max-width:23cqw; margin-right:var(--mh-sa-right,0px); }
+    .rl-beat .rl-who { margin-bottom:-4px; }
+    .rl-beat .rl-say { max-width:max(21cqw,142px); } /* 142px … 「まぢでがんばれる！」が1行に入る幅(568×320 で「がんばれ/る！」と折れていた) */
     .rl-slab { grid-template-columns:auto 1fr auto; grid-template-rows:1fr; align-items:center; }
     .rl-ring { grid-row:1; } .rl-ring::before, .rl-ring i { inset:6px; }
     .rl-tip { grid-row:1; } .rl-pct { grid-column:3; grid-row:1; margin:0; }
     .rl-cards { width:44cqh; }
+  }
+  /* 縦のモンヒロビート: 左上の名前 → ジャケット → 字を、上から順に詰める。前は真ん中ぞろえで、2行の曲名の時に上下へはみ出し、名前の下がジャケットに隠れていた(2026-12-24 r1223-552)。
+     余りがある時は上下の余白(margin auto)で真ん中に来る。ジャケットの大きさは、どの曲でも同じ */
+  @container (max-aspect-ratio:1/1) {
+    .rl-beat .rl-mode { font-size:17px; top:calc(4px + var(--mh-sa-top,0px)); }
+    .rl-beat .rl-hero { justify-content:flex-start; gap:6px; padding-top:calc(27px + var(--mh-sa-top,0px)); }
+    .rl-beat .rl-hero [data-rhythm-song-intro-art] { margin-top:auto; height:min(64cqw,31cqh,320px)!important; }
+    .rl-beat .rl-hero [data-rhythm-song-intro-text] { margin-bottom:auto; }
+    .rl-beat [data-rhythm-song-intro-text]>div { margin-top:4px!important; }
+    .rl-beat [data-rhythm-song-intro-text]>small:last-child { margin-top:2px!important; }
+  }
+  @container (max-aspect-ratio:1/1) and (max-height:480px) { .rl-beat .rl-hero [data-rhythm-song-intro-art] { height:18cqh!important; } } /* いちばん低い縦(320×454 など) */
+  /* いちばん低い横(iPhone SE・Safari のバー)。曲名が2行で作者もある曲が上下にはみ出さないよう、すき間を詰め、長い曲名の時は「♪ LIVE START」を省く */
+  @container (min-aspect-ratio:1/1) and (max-height:345px) {
+    .rl-beat .rl-hero { gap:2px; padding-top:2px; padding-bottom:2px; }
+    .rl-hero [data-intro-title-long]>small:first-child { display:none!important; }
+    .rl-beat .rl-say { margin-bottom:98px; }
   }
   @media(prefers-reduced-motion:reduce){ .rl-in { animation:none; } }
   /* ===== ライブ背景(2026-09-24・ユーザー指示「全体的に地味だから設定ありきで派手な感じにしたい」) =====
