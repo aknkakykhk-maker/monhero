@@ -1,18 +1,19 @@
 // ── 合体技の場面 d01(モッチー + ライガー) ──
-// 話: モッチーを背に乗せたライガーが、雷の線路を特急で走り、急ブレーキ。飛んだモッチーが、敵に体当たり
-// 1 開き → 2 横から走る(線路の先に、小さく敵)→ 3 正面からせまる → 4 急ブレーキ → 5 飛ぶ(音も止まる)→ 6 おなかがへこんで、ぽよーん → 7 背中へもどって、しっぽがゆれる
-// 役: ライガー = 走る・止まる / モッチー = 飛んで、おなかで当たる
+// 話: モッチーを背に乗せたライガーが、雷の線路を特急で走り、雷の突進で敵をはね上げて急ブレーキ。飛び出したモッチーが、しびれた敵に体当たり
+// 1 開き → 2 横から走る(線路の先に、小さく敵)→ 3 正面からせまる → 4 雷の突進(頭で突き上げ、雷が走って3回)→ 5 急ブレーキ → 6 飛ぶ(音も止まる)→ 7 おなかがへこんで、ぽよーん → 8 背中へもどって、しっぽがゆれる(突進は社長 r1223-631)
+// 役: ライガー = 走る・雷の突進・止まる / モッチー = 飛んで、おなかで当たる
 const BEAT_QUEST_SCENE_D01 = Object.freeze({
-  flow: [0, 1, 2, 3, 'N', [0, 5900], [5900, 6900, 4, 1900]], again: [650, 5900], key: [3400, 5400], hits: [4480],
+  flow: [0, 1, 2, 3, 'N', [0, 5900], [5900, 6900, 4, 1900]], again: [650, 5900], key: [3600, 5400], hits: [2440, 2620, 2800, 4480],
   stage: {
     sheets: ['fire'], tex: beatQuestCutTex(['V', 'M']).filter((k) => !/^(fx(Claw|Swirl|Ball)[VM]|bgD|wave|gL|gC)$/.test(k)).concat('sky', 'hills', 'plain', 'cloudS0', 'cloudS1', 'gV', 'gY', 'bolt0', 'bolt1', 'bolt2', 'bolt3', 'dust0'),
-    team: [['im', 'night', 'warm'], ['im', 'night', 'cool']], foe: ['im', 'mid', 'hitM'],
+    team: [['im', 'night', 'warm'], ['im', 'night', 'cool']], foe: ['im', 'mid', 'hitV', 'hitM'],
     lit: { cool: ['#b8b4ff', '#d8ccff', -11, -5], warm: ['#ffd4e4', '#ffffff', -11, -5], mid: ['#a49ad8', '#d8ccff', -7, -6], hitV: ['#b4a4ff', '#ece4ff', -13, -2], hitM: ['#ffc0d4', '#ffffff', -13, -2] },
     warm: (X, A) => [() => beatQuestRunBake(X, A.team[1].art, 'Tiger', 'cool'), ...['side', 'roar', 'growl'].map((k) => () => beatQuestTigerFace(X, A.team[1].art, 'cool', k)), ...['side', 'sulk'].map((k) => () => beatQuestTigerFace(X, A.team[1].art, 'im', k))],
     make: (Q) => beatQuestCutArt(Q, ['V', 'M'], { sky: ['#0c0a38', '#2a2090', '#6452e0', '#3a2c94', '#120c3c'], sun: ['#000000', '#1c1060', '#8a6cff', '#40289c', '#000000'], soil: { base: ['#2c246400', '#2a2060', '#1a143c', '#0c0820'], line: ['#8a7cff', '#5c4cc8', '#3c3088', '#181040', '#d4ccff'], near: ['#120c38', '#0c0828', '#3c3090', '#1c1450'] } }),
   },
-  num: (t, wide) => [wide ? 0.8 : 0.5, t < 5200 ? (wide ? 0.72 : 0.11) : -2, 1], // 結びの前に消す
-  se: [[0, 'k-gust-1', -2], [120, 'k-whip-1', -4], [300, 'mb-p-glint', -5], [610, 'k-gust-2', -1], [650, 'k-foot-1', -4], [830, 'k-foot-2', -4], [1020, 'k-foot-1', -4], [1210, 'k-foot-2', -4], [1390, 'k-foot-1', -4], [1700, 'k-bolt-1', -4], [1900, 'k-bolt-2', -6], [2100, 'k-bolt-1', -4], [2300, 'k-gust-2', 0], [2610, 'mb-p-crash', -5], [2620, 'k-foot-2', 0], [3000, 'mb-p-boing', -3], [4250, 'k-body-2', 2], [4254, 'low-2', 0], [4480, 'mb-p-boing', 3], [4490, 'k-bolt-2', 0], [5200, 'mb-p-glint', -5], [5680, 'mb-p-boing', -3], [5700, 'mb-p-stomp', -4]],
+  num: (t, wide) => [wide ? 0.8 : 0.5, t > 3060 && t < 4480 ? -2 : t < 5200 ? (wide ? 0.72 : 0.11) : -2, t < 4480 ? 0.8 : 1], // 結びの前に消す
+  se: [[0, 'k-gust-1', -2], [120, 'k-whip-1', -4], [300, 'mb-p-glint', -5], [610, 'k-gust-2', -1], [650, 'k-foot-1', -4], [830, 'k-foot-2', -4], [1020, 'k-foot-1', -4], [1210, 'k-foot-2', -4], [1400, 'k-bolt-1', -4], [1600, 'k-bolt-2', -6], [1800, 'k-bolt-1', -4], [1980, 'k-gust-2', 0], [2230, 'k-gust-1', -1],
+    [2440, 'bt2-b-bolt', 1], [2442, 'mb-p-hit-rock', -2], [2444, 'low-2', 0], [2620, 'k-bolt-2', 0], [2800, 'bt2-h-bolt', 1], [2804, 'low-1', -2], [3010, 'mb-p-crash', -6], [3020, 'k-foot-2', -1], [3260, 'mb-p-boing', -3], [4250, 'k-body-2', 2], [4254, 'low-2', 0], [4480, 'mb-p-boing', 3], [4490, 'k-bolt-2', 0], [5200, 'mb-p-glint', -5], [5680, 'mb-p-boing', -3], [5700, 'mb-p-stomp', -4]],
   draw: (K0, t) => {
     const K = beatQuestStageKit(K0), { g, U, W, H, wide, seg, mix, out, inn, back, cl, cap, T, rnd, tick, A, X, cx, pic, light, body, limp, needle } = K, C = beatQuestCutKit(K, t, ['V', 'M']), { impact, M, ez, jolt, cover, dirt, comet, puffs, shine } = C, { cat: tigerAt } = beatQuestTigerKit(K), { run, steps, shape } = beatQuestRunKit(K), [mo, ti] = cap.map((q) => q.art), foe = A.foe, D = Math.max(W, H);
     const cat = (x, y, h, o = {}) => tigerAt(ti, x, y, h, { skin: 'cool', ...o });
@@ -37,8 +38,8 @@ const BEAT_QUEST_SCENE_D01 = Object.freeze({
       up: { at: [0.42, 0.275], h: 1.62, draw: ({ x, y, h, on, beat }) => cat(x - M * 0.1, y + h * 0.655, h, { look: on ? 'roar' : 'side', rot: 0.05, side: 0.6, pose: { head: [-0.03 * beat, 0, 6 * beat] } }) },
       dn: { at: [0.56, 0.765], h: 1.5, draw: ({ x, y, h, on, beat }) => moc(x, y + h * 0.66, h, { arms: 0.6 + 0.4 * beat, rot: -0.04, sy: 1 + 0.05 * beat }) } }); return; }
 
-    if (t < 1700) { // 2 横から: 稲妻の線路の上を。線路は右の奥へのびて、その先に敵が小さく立つ
-      const n = (t - 640) / 370, enter = out(seg(t, 600, 900)), go = seg(t, 600, 1700), gy = H * (wide ? 0.86 : 0.78), h = M * 0.88, x = mix(-0.7 * W, wide ? cx - M * 0.1 : cx - M * 0.16, enter) + M * 0.04 * Math.sin(t / 200), y = gy + H * 0.045, fx = wide ? cx + M * 0.98 : W * 0.89, fy = H * (wide ? 0.6 : 0.47), fh = M * mix(0.17, 0.24, go); jolt(1, 0.006);
+    if (t < 1400) { // 2 横から: 稲妻の線路の上を。線路は右の奥へのびて、その先に敵が小さく立つ
+      const n = (t - 640) / 370, enter = out(seg(t, 600, 900)), go = seg(t, 600, 1400), gy = H * (wide ? 0.86 : 0.78), h = M * 0.88, x = mix(-0.7 * W, wide ? cx - M * 0.1 : cx - M * 0.16, enter) + M * 0.04 * Math.sin(t / 200), y = gy + H * 0.045, fx = wide ? cx + M * 0.98 : W * 0.89, fy = H * (wide ? 0.6 : 0.47), fh = M * mix(0.17, 0.24, go); jolt(1, 0.006);
       C.rush({ t0: 600, gy, draw: () => {
         const bend = x + M * 0.62, way = [[-W * 0.06, y, 1], [Math.max(bend, W * 0.5), y, 1], [fx + M * 0.06, mix(y, fy, 0.55), 0.55], [fx, fy, 0.16]]; light('gV', W * 0.5, y, W * 0.8, 0.7, 0.12); light('gY', fx, fy - fh * 0.5, fh * 1.5, 0.8);
         K.shadow(fx, fh * 0.32, 0.5, fy); limp(foe, fx, fy, fh, { skin: 'mid' });
@@ -49,7 +50,7 @@ const BEAT_QUEST_SCENE_D01 = Object.freeze({
         moc(x - h * 0.21, y - z * (318 + lift + 16 * air), h * 0.8, { arms: (q) => 0.95 + 0.3 * Math.sin(q / 55), rot: 0.04 + tilt * 0.7, sy: 1 + 0.05 * S.fl, sx: 1 - 0.03 * S.fl, leaf: 0.3, legs: 0.35 });
         run(ti, 'Tiger', x, y, h, n, { skin: 'cool', look: 'roar', ghost: 0.3 }); for (const [u, age, F, k] of steps('Tiger', x, h, n)) { if (t - age * 370 < 600) continue; const p = cl(age / 0.9), e = out(p); for (let i = 0; i < 2; i++) pic(`vio${(i + k) & 1}`, u - M * 0.09 * i * e, y - M * 0.1 * p, M * (0.1 + 0.18 * e), 0, { a: 0.8 * (1 - p), rot: i + p * 2 }); if (F === 'hind') bolt(u, y, u - M * 0.2, y - M * 0.3 * e, M * 0.14, 1 - p, k); } } }); return; }
 
-    if (t < 2600) { ((t) => { // 3 正面: まっすぐこちらへ
+    if (t < 2200) { ((t) => { // 3 正面: まっすぐこちらへ
       const p = seg(t, 950, 1750), vy = H * (wide ? 0.36 : 0.4), ph = t / 46, near = p ** 2.1; jolt(0.4 + p, 0.025);
       pic('sky', cx, vy - H * 0.22, W * 1.15, H * 0.9); pic('hills', cx, vy - H * 0.02, Math.max(W * 1.4, H * 0.9), H * 0.13); pic('plain', cx, (vy + H) / 2 + H * 0.02, W * 1.2, H - vy + H * 0.06); light('gY', cx, vy, U * 0.75, 0.8, 0.45);
       for (let i = 0; i < 7; i++) { const d = ((i / 7 + t / 1050) % 1) ** 2.3, s = i % 2 ? 1 : -1; pic(i % 3 ? 'cloudS0' : 'cloudS1', cx + s * W * (0.08 + 1.0 * d), vy - H * (0.05 + 0.42 * d), U * (0.25 + 2.2 * d), 0, { a: cl(d * 14) * 0.95, flip: s > 0 }); }
@@ -58,23 +59,35 @@ const BEAT_QUEST_SCENE_D01 = Object.freeze({
       const h = U * mix(0.16, wide ? 1.02 : 1.62, near), foot = vy + (H - vy) * mix(0.1, wide ? 1.5 : 1.13, near) - Math.abs(Math.sin(ph)) * h * 0.07, sq = 0.06 * Math.sin(ph * 2), front = { fl: [0.05, 0, -70 * Math.max(0, Math.sin(ph)), 1 + 0.12 * Math.max(0, Math.sin(ph)), 1 - 0.18 * Math.max(0, Math.sin(ph))], fr: [-0.05, 0, -70 * Math.max(0, -Math.sin(ph)), 1 + 0.12 * Math.max(0, -Math.sin(ph)), 1 - 0.18 * Math.max(0, -Math.sin(ph))], bl: [0, 0, -60 * Math.max(0, -Math.sin(ph))], br: [0, 0, -60 * Math.max(0, Math.sin(ph))], tail: [0.35 * Math.sin(ph) - 0.2], head: [0.05 * Math.sin(ph), 0, 14 * Math.cos(ph * 2)], el: [0.16 * Math.abs(Math.cos(ph)), 0, -4], er: [-0.16 * Math.abs(Math.cos(ph)), 0, -6] };
       light('gY', cx, foot - h * 0.55, h * 0.78, 0.8); ride(cx + Math.sin(ph) * h * 0.02, foot, h, { pose: front, sx: 1 + sq, sy: 1 - sq, up: h * 0.05 * Math.max(0, Math.sin(ph * 2 + 1)), rot: 0.035 * Math.sin(ph), arms: (q) => 0.72 + 0.22 * Math.sin(q / 23 + 0.6) });
       for (let i = 0; i < 16; i++) { const q = rnd(i * 5 + Math.floor(t / 90)) * 6.28, d = (rnd(i) + t / 240) % 1; needle(cx, vy, q, D * (0.1 + 0.4 * d), D * (0.14 + 0.62 * d), U * 0.012 * (1 + 2 * d), 0.75 * cl(d * 3)); }
-      const e = seg(t, 1480, 1720); if (e > 0) for (const s of [-1, 1]) K.sp('acts', 'x-glint', cx + s * h * 0.082, foot - h * 0.8, h * 0.4 * Math.sin(e * Math.PI), e * 1.2, 1); })(950 + (t - 1700) * 8 / 9); return; }
+      const e = seg(t, 1480, 1720); if (e > 0) for (const s of [-1, 1]) K.sp('acts', 'x-glint', cx + s * h * 0.082, foot - h * 0.8, h * 0.4 * Math.sin(e * Math.PI), e * 1.2, 1); })(950 + (t - 1400)); return; }
 
-    if (t < 3350) { // 4 急ブレーキ: ライガーは足をふんばり、背中のモッチーだけが前へ
+    // しびれて宙にうく敵。(x, y) … 体のまん中
+    const numb = (x, y, h, rot, o = {}) => { bad(x, y, h, rot, { skin: tick % 3 ? 'mid' : 'hitV', wob: 0.5, ...o }); for (let i = 0; i < (C.lite ? 2 : 3); i++) { const q = i * 2.1 + tick * 1.7; bolt(x + Math.cos(q) * h * 0.34, y - h * 0.4 * Math.sin(q * 1.3), x + Math.cos(q + 1.9) * h * 0.4, y - h * 0.4 * Math.sin(q * 1.7 + 2), h * 0.26, 0.95, i * 5); } };
+    if (t < 3000) { // 4 雷の突進: 線路を駆けぬけたライガーが、頭から敵へ。押しこむあいだ雷が走って3回、さいごは空へはね上げる
+      const HS = [2440, 2620, 2800], n = HS.filter((a) => t >= a).length, on = n > 0, last = on ? HS[n - 1] : 0, kick = on ? 1 - seg(t, last, last + 150) : 0, stop = on && t < 2510, gy = H * (wide ? 0.9 : 0.8), h = M * 0.86, ram = seg(t, 2200, 2440) ** 1.25, push = ez(seg(t, 2510, 2800)), toss = out(seg(t, 2800, 3000)), fh = M * 0.72, hx = wide ? cx + M * 0.12 : W * 0.6, x = mix(-0.42 * W, hx - M * 0.5, ram) + M * 0.05 * push, fx = (on ? x + M * 0.5 : wide ? cx + M * 0.3 : W * 0.76) + M * 0.12 * toss, fy = gy - fh * 0.5 - (on ? M * (0.08 + 0.1 * push) : 0) - Math.min(H * 0.3, gy - fh * 0.5 - M * 0.64) * toss, ix = x + M * 0.42, iy = gy - h * 0.46; jolt(kick, 0.12); jolt(on ? 0 : ram, 0.02);
+      const z = 1.02 + 0.12 * kick + 0.05 * push; g.save(); g.translate(ix, iy); g.rotate(-0.05 * (on ? 1 : ram)); g.scale(z, z); g.translate(-ix, -iy); if (on) { cover('fxPanV', 1.9, ix - cx, iy - H / 2); K.fill('#0d0638', stop ? 0.62 : 0.3); shine(ix, iy, C.lite ? 10 : 18, 0.5, 2.2, 0.3 + 0.5 * kick, 0.07); } else { cover('bgV', 1.6, W * 0.05 * (1 - ram), -H * 0.04); C.lines(0, C.lite ? 4 : 8, 0.8, 1.8); }
+      rails(gy + M * 0.02, 1); K.shadow(fx, fh * 0.3 * (1 - toss), 0.5, gy); if (on) { g.save(); g.globalAlpha *= 0.6 - 0.28 * toss; impact(ix + M * 0.1, iy, M * 0.62, cl((t - last) / 300), { c: 'V' }); g.restore(); };
+      const m = (t - 640) / 300, R = BEAT_QUEST_RUN.Tiger, S = shape(R, stop ? 0.12 : m - Math.floor(m)), zz = h / 754, lift = S.fl * 26 - 40 * S.e; comet('V', x - M * 0.2, gy - h * 0.42, M * 1.2, 1);
+      const foeNow = () => { if (on) numb(fx, fy, fh, -0.35 - 0.25 * push - 2.2 * toss, { bend: 0.22 + 0.12 * kick, white: stop ? 1 : 0, sx: 1 - 0.14 * kick }); else limp(foe, fx, gy, fh, { skin: 'mid', bend: 0.1 * ram, rot: 0.05 * ram, wob: 0.1 }); };
+      moc(x - h * 0.21, gy + H * 0.02 - zz * (318 + lift), h * 0.8, { arms: (q) => 1.15 + 0.25 * Math.sin(q / 45), rot: 0.16, leaf: 0.35, legs: 0.35 }); foeNow(); g.save(); g.translate(x, gy + H * 0.02); g.rotate(on ? 0.2 - 0.32 * toss : 0.1 * ram) /* 頭を下げて突っこみ、さいごに振り上げる */; run(ti, 'Tiger', on ? M * 0.03 * kick : 0, 0, h, stop ? 0.12 : m, { skin: 'cool', look: 'roar', ghost: on ? 0 : 0.3 }); g.restore();
+      if (on) { for (let i = 0; i < 3; i++) bolt(ix, iy, ix + M * (0.5 + 0.5 * rnd(i * 3 + tick)) * Math.cos(i * 2.1 + tick), iy - M * 0.7 * Math.abs(Math.sin(i * 1.7 + tick)), M * 0.3, 0.5 + 0.5 * kick, i * 7); light('gW', ix + M * 0.06, iy, M * (0.1 + 0.14 * kick), 0.3 + 0.6 * kick); dirt(ix, iy + h * 0.2, 9, M * 1.2, cl((t - last) / 520), n * 20); } puffs('V', x - M * 0.2, gy + H * 0.02, 5); g.restore();
+      if (t < 2250) K.fill('#ffffff', 0.5 * (1 - seg(t, 2200, 2250))); if (on && t < 2458) K.fill('#ffffff', 0.55); return; }
+
+    if (t < 3550) { ((t) => { // 5 急ブレーキ: ライガーは足をふんばり、背中のモッチーだけが、宙の敵のほうへ
       const p = seg(t, 2600, 3350), slide = out(seg(t, 2600, 3050)), off = seg(t, 2820, 3350), gy = H * (wide ? 0.88 : 0.78), h = wide ? M * 0.92 : Math.min(M * 0.92, H * 0.44), x = mix(-0.1 * W, wide ? cx - M * 0.45 : W * 0.33, slide), z = 1.02 + 0.08 * p; jolt(1 - slide, 0.05); g.save(); g.translate(cx, H * 0.6); g.rotate(-0.05 * slide); g.scale(z, z); g.translate(-cx, -H * 0.6); cover('bgV', 1.5, W * 0.06 * (1 - slide), -H * 0.04);
-      const ex = wide ? cx + M * 0.72 : W * 0.84, eh = M * 0.6; K.shadow(ex, eh * 0.3, 0.45, gy); limp(foe, ex, gy, eh, { skin: 'mid', bend: -0.12 * slide, wob: 0.1 }); rails(gy + M * 0.02, 1 - 0.7 * p, x + M * 0.45);
-      const arc = off, mx = x - M * 0.12 + M * (wide ? 0.4 : 0.3) * arc, my = gy - h * 0.46 - (wide ? M * 0.1 : Math.min(M * 0.36, H * 0.72 - h * 1.34)) * out(arc) + M * 0.02; if (off <= 0) moc(mx, my, h * 0.8, { arms: 0.9, rot: 0.12 * slide }); K.shadow(x, h * 0.5, 0.5, gy);
+      const ex = wide ? cx + M * 0.72 : W * 0.84, eh = M * 0.6; numb(ex - M * 0.02, H * (wide ? 0.3 : 0.27) - M * 0.05 * p, eh * 0.8, -2.6 - 0.7 * p); rails(gy + M * 0.02, 1 - 0.7 * p, x + M * 0.45);
+      const arc = off, mx = x - M * 0.12 + M * (wide ? 0.4 : 0.1) * arc, my = gy - h * 0.46 - (wide ? M * 0.1 : Math.min(M * 0.36, H * 0.72 - h * 1.34)) * out(arc) + M * 0.02; if (off <= 0) moc(mx, my, h * 0.8, { arms: 0.9, rot: 0.12 * slide }); K.shadow(x, h * 0.5, 0.5, gy);
       cat(x, gy + M * 0.03, h, { look: 'growl', side: 0.35, rot: 0.1 * slide - 0.14 * (1 - p), sx: 1 + 0.06 * (1 - slide), pose: { fl: [0.75, 0, 0], fr: [0.55, 0, 0], bl: [0.35], br: [0.3], tail: [-0.7 + 0.1 * Math.sin(t / 30)], head: [-0.06, 10, 16 * slide], el: [-0.2], er: [-0.2] } });
       if (off > 0) moc(mx, my, h * 0.8, { arms: 1.1, rot: 0.12 + 0.55 * arc, sy: 1 + 0.12 * Math.sin(arc * Math.PI), legs: 0.3 });
-      for (let i = 0; i < 10; i++) { const v = (rnd(i) + t / 260) % 1, k = 1 - 0.6 * p; pic(`vio${i % 2}`, x + M * (0.36 + 0.4 * v), gy - M * 0.16 * v * rnd(i * 3), M * (0.1 + 0.2 * v), 0, { a: 0.9 * (1 - v) * k, rot: i + v * 2 }); needle(x + M * 0.36, gy, -0.15 - 0.6 * rnd(i * 5), M * 0.1 * v, M * (0.14 + 0.4 * v), M * 0.02, (1 - v) * k); } g.restore(); K.mark('キキーッ!', wide ? cx - M * 1.05 : cx, H * (wide ? 0.16 : 0.92), M * 0.17, { c: '#e4dcff', z: back(cl((t - 2640) / 90)) }); if (off > 0.15) K.mark('!', ex, gy - eh * 1.3, M * 0.15, { c: '#ffe04d', z: back(cl((off - 0.15) * 6)) }); return; }
+      for (let i = 0; i < 10; i++) { const v = (rnd(i) + t / 260) % 1, k = 1 - 0.6 * p; pic(`vio${i % 2}`, x + M * (0.36 + 0.4 * v), gy - M * 0.16 * v * rnd(i * 3), M * (0.1 + 0.2 * v), 0, { a: 0.9 * (1 - v) * k, rot: i + v * 2 }); needle(x + M * 0.36, gy, -0.15 - 0.6 * rnd(i * 5), M * 0.1 * v, M * (0.14 + 0.4 * v), M * 0.02, (1 - v) * k); } g.restore(); K.mark('キキーッ!', wide ? cx - M * 1.05 : cx, H * (wide ? 0.16 : 0.92), M * 0.17, { c: '#e4dcff', z: back(cl((t - 2640) / 90)) }); })(2600 + (t - 3000) * 750 / 550); return; }
 
-    if (t < 4150) { // 5 飛ぶ: 大きなモッチーが、ゆっくり空を。右下の先に、敵が立っている。音も止まる
+    if (t < 4150) { ((t) => { // 6 飛ぶ: 大きなモッチーが、ゆっくり空を。その先に、しびれた敵がういている。音も止まる
       const p = seg(t, 3350, 4150), h = M * mix(0.92, 1.04, ez(p)), x = mix(wide ? cx - M * 0.5 : cx - M * 0.2, wide ? cx - M * 0.22 : cx - M * 0.08, p), y = H * (wide ? 0.46 : 0.4) - H * 0.03 * Math.sin(p * Math.PI) + H * 0.03 * p, eh = M * mix(0.4, 0.56, ez(p)), ex = wide ? cx + M * 0.72 : W * 0.83, ey = H * (wide ? 0.93 : 0.79); cover('fxPanV', 1.7, x - cx, y - H / 2); C.lines(0.3, C.lite ? 4 : 8, 0.7, 0.5);
-      light('gV', ex, ey - eh * 0.4, eh * 1.1, 0.8); K.shadow(ex, eh * 0.4, 0.5, ey); limp(foe, ex, ey, eh, { skin: 'mid', bend: 0.05 * p, wob: 0.08 });
+      const fy = mix(H * (wide ? 0.4 : 0.46), ey - eh * 0.5 - H * 0.06, ez(p)); light('gV', ex, fy, eh * 1.1, 0.8); numb(ex, fy, eh, -0.5 + 0.35 * p, { bend: 0.12 });
       g.save(); g.translate(x, y); g.rotate(0.3); comet('V', wide ? h * 0.1 : -h * 0.22, 0, M * 1.1, 0.9); for (let i = 0; i < 3; i++) bolt(-h * 0.2, (i - 1) * h * 0.16, -h * 1.0, (i - 1) * h * 0.3, M * 0.22, 0.9, i * 5); g.restore();
-      moc(x, y + h * 0.5, h, { mid: 0.5, rot: mix(0.75, 0.5, p) + 0.03 * Math.sin(t / 90), arms: (q) => 1.25 + 0.12 * Math.sin(q / 70), legs: 0.35, sx: 1.03, leaf: 0.35 }); return; }
+      moc(x, y + h * 0.5, h, { mid: 0.5, rot: mix(0.75, 0.5, p) + 0.03 * Math.sin(t / 90), arms: (q) => 1.25 + 0.12 * Math.sin(q / 70), legs: 0.35, sx: 1.03, leaf: 0.35 }); })(3350 + (t - 3550) * 800 / 600); return; }
 
-    if (t < 5200) { // 6 ぽよーん: おなかがへこんで敵をうけとめ(ため)、もどる勢いで、はじきとばす
+    if (t < 5200) { // 7 ぽよーん: おなかがへこんで敵をうけとめ(ため)、もどる勢いで、はじきとばす
       const HIT = 4250, REL = 4480, hit = t >= HIT, free = t >= REL, pre = seg(t, 4150, HIT), sink = out(seg(t, HIT, HIT + 100)), hold = seg(t, HIT, REL), u = seg(t, REL, 5200), kick = free ? 1 - seg(t, REL, REL + 300) : 0, pop = free ? 1 - ez(seg(t, REL + 220, REL + 460)) : 0, dent = free ? Math.cos(u * 15) * Math.exp(-3.2 * u) : sink * (1 + 0.04 * Math.sin(t / 9)), h = M * 1.07, y = H * (wide ? 0.54 : 0.52), x = mix(-0.2 * W, wide ? cx - M * 0.42 : W * 0.3, inn(pre)) + M * 0.04 * sink * (1 - u) - M * 0.05 * out(u), side = x + M * 0.32 - M * 0.24 * Math.max(0, dent);
       // 敵: へこみにはまった所から、空の奥へ。初めは大きく、点になって光るまで見せる
       const far = out(cl(u * 1.12)), eh = M * (free ? mix(0.84, 0.07, far ** 0.8) : 0.8), hx = side + M * 0.8 * 0.36 * Math.min(1, foe.r[2] / foe.r[3]), hy = y + h * 0.13, ex = free ? mix(hx, wide ? cx + M * 0.72 : W * 0.84, far) : mix(wide ? cx + M * 0.55 : W * 0.95, hx, sink), ey = free ? mix(hy, H * (wide ? 0.2 : 0.25), far) - M * 0.1 * Math.sin(far * Math.PI) : hy; jolt(kick + 0.12 * hold * (free ? 0 : 1), 0.15); const zo = 1 + 0.07 * (free ? 0 : hold) + 0.2 * kick; g.save(); g.translate(x + M * 0.2, y); g.scale(zo, zo); g.translate(-x - M * 0.2, -y);
@@ -85,7 +98,7 @@ const BEAT_QUEST_SCENE_D01 = Object.freeze({
       if (free) { K.fill('#ffffff', t < REL + 34 ? 0.92 : 0.5 * (1 - seg(t, REL + 34, REL + 120))); K.mark('ぽよーんっ!', wide ? cx - M * 0.95 : cx, H * (wide ? 0.2 : 0.83), M * 0.15 * (1 + 0.08 * kick), { c: '#ffe0ec', z: back(cl((t - REL) / 90)) }); } if (t < 4200) K.fill('#ffffff', 0.5 * (1 - seg(t, 4150, 4200))); return; }
 
     t -= 200;
-    // 7 背中へ、ぽよんともどる。すました顔のライガーの、しっぽだけがゆれる
+    // 8 背中へ、ぽよんともどる。すました顔のライガーの、しっぽだけがゆれる
     const land = seg(t, 5480, 5700), fall = inn(seg(t, 5060, 5480)), sq = t >= 5480 ? Math.sin(land * Math.PI) : 0, y = H * (wide ? 0.97 : 0.82), h = wide ? M * 0.98 : Math.min(M * 1.12, H * 0.55), x = cx - M * 0.02, z = 1.02 + 0.04 * seg(t, 5000, 6700), wag = Math.sin(T / 95), br = Math.sin(T / 260); g.save(); g.translate(cx, H * 0.7); g.scale(z, z); g.translate(-cx, -H * 0.7); cover(A.bg, 1.45, 0, -H * 0.07); light('gMo', W * 0.95, H * 0.4, M * 0.6, 0.35); light('gVi', W * 0.05, H * 0.45, M * 0.6, 0.3); K.shadow(x, h * 0.5, 0.45, y);
     const my = mix(-H * 0.1, y - h * 0.47 * (1 - 0.06 * sq), fall); moc(x + h * 0.02, my, h * 0.8, { skin: 'im', arms: t < 5480 ? 1.1 : 0.55 + 0.35 * Math.max(0, Math.sin(T / 150)), sy: 1 - 0.2 * sq + 0.05 * (1 - fall) + 0.012 * br, sx: 1 + 0.14 * sq, rot: 0.04 * Math.sin(T / 300) });
     cat(x - h * 0.02, y + M * 0.01, h, { skin: 'im', flip: false, look: t < 5480 ? 'side' : 'sulk', side: 0, sy: 1 - 0.07 * sq + 0.01 * br, pose: { tail: [t > 5600 ? -0.35 + 0.42 * wag : -0.1, 0, 0], head: [0.01 * br, 0, 6 * sq], el: [0.05 * wag], er: [0.05 * wag] } });
