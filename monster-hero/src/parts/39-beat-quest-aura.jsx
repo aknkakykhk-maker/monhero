@@ -69,7 +69,7 @@ const beatQuestAuraKit = (() => {
   // はじける: 芯・色の輪・とげ・飛ぶ粒
   const burst = (c, x, y, q, z, col, hot, n = 9, sd = 0, flat = 1) => {
     if (q < 0 || q > 520) return; const g = msxO3(q / 60), f = 1 - msxPr(q, 70, 260);
-    add(c, () => { msxPic(c, 'orb', x, y, z * 2.5 * g, f * 0.65, 0, 1, flat, col); msxPic(c, 'orb', x, y, z * 1.0 * g, f * 0.8, 0, 1, flat, hot); msxPic(c, 'dot', x, y, z * 0.5 * g, f, 0, 1, flat);
+    add(c, () => { msxPic(c, 'orb', x, y, z * 2.1 * g, f * 0.75, 0, 1, flat, col); msxPic(c, 'orb', x, y, z * 1.0 * g, f * 0.8, 0, 1, flat, hot); msxPic(c, 'dot', x, y, z * 0.5 * g, f, 0, 1, flat);
       for (let i = 0; i < n; i++) { const a = (i + 0.7 * H(i + sd)) / n * TAU, L = z * (0.9 + 1.3 * H(i * 3 + sd)), u1 = msxO3(q / 90), u0 = msxEz(msxPr(q, 70, 230)); if (u1 - u0 > 0.03) { const p = (r) => [x + Math.cos(a) * L * r, y + Math.sin(a) * L * r * flat]; msxStrip(c, [p(u0), p(msxLp(u0, u1, 0.35)), p(u1)], z * 0.16, 1, 'halo', 1, 1, col); msxStrip(c, [p(u0), p(u1)], z * 0.05, 0.5, 'flat', 1, 1); } }
       for (let i = 0; i < 2; i++) { const u = (q - i * 70) / 380; if (u > 0 && u < 1) msxPic(c, 'ring', x, y, z * (0.7 + (2.2 + i * 0.7) * msxO3(u)), 0.9 * (1 - u), 0, 1, flat, i ? col : hot); } });
   };
@@ -93,7 +93,7 @@ const BEAT_QUEST_AURA_KINDS = {
       const K = beatQuestAuraKit, H = K.H, C = this.col, a = q - this.each(V, i), k = q - 300, h = o.h, out = 1 - msxPr(q, 860, 290); if (a <= 0 || out <= 0) return;
       // 刃の光(奥の列)
       const up = msxCl(a / 130) * 0.35 + 0.65 * msxO3(k / 80) - 0.42 * msxPr(k, 180, 500);
-      K.add(c, () => { for (let j = 0; j < 7; j++) { const f = (j / 6 - 0.5) * 2, L = h * (1.75 - 0.75 * Math.abs(f)) * (0.75 + 0.4 * H(j + i * 5)) * up * (0.92 + 0.12 * Math.sin(q / 38 + j * 2)); if (L < 4) continue; for (const [w, t, al] of [[1.5, C[0], 0.8], [0.8, C[1], 0.55], [0.3, C[2], 0.75]]) msxPic(c, 'aqBlade', o.x + f * h * 0.58, o.y + 4 - L * 0.5, L, al * out, f * 0.2, w, 1, t); } });
+      K.add(c, () => { for (let j = 0; j < 6; j++) { const f = (j / 5 - 0.5) * 2, L = h * (1.75 - 0.75 * Math.abs(f)) * (0.75 + 0.4 * H(j + i * 5)) * up * (0.92 + 0.12 * Math.sin(q / 38 + j * 2)); if (L < 4) continue; for (const [w, t, al] of [[1.25, C[0], 1], [0.4, C[1], 0.95]]) msxPic(c, 'aqBlade', o.x + f * h * 0.58, o.y + 4 - L * 0.5, L, al * out, f * 0.2, w, 1, t); } });
     },
     ground(c, o, q, i) { const K = beatQuestAuraKit, C = this.col, a = q - 40 - i * 70, k = q - 300, h = o.h, out = 1 - msxPr(q, 860, 290); if (a <= 0 || out <= 0) return; const z = msxLp(2.1, 1, msxO3(a / 120)) * (1 + 0.16 * msxDec(k, 0, 200)); K.add(c, () => { msxPic(c, 'orb', 0, 0, h * 2.5, 0.8 * out * msxCl(a / 100), 0, 1, 1, C[0]); msxPic(c, 'aqRing', 0, 0, h * 1.95 * z, 0.75 * msxCl(a / 80) * out, a / 900, 1, 1, C[1]); msxPic(c, 'aqRing', 0, 0, h * 1.95 * z, 0.9 * msxDec(k, 0, 260), a / 900, 1, 1, C[2]); }); },
     front(c, o, q, V, i) {
@@ -101,10 +101,10 @@ const BEAT_QUEST_AURA_KINDS = {
       // 体のふち: 光が当たって赤金に染まる
       const lit = 0.55 * msxDec(k, 0, 200) + 0.2 * out * msxCl(a / 150) * (0.7 + 0.3 * Math.sin(q / 60)); V.body(o.id, lit * 0.8, '!#ff8a3a');
       if (a < 380) { K.burst(c, o.x, o.y, a, h * 0.36, C[0], C[1], 8, i, 0.35); msxPuff(c, o.x, o.y + 2, a, h * 0.4, 0, 4); }
-      K.add(c, () => { for (let j = 0; j < 4; j++) { const f = [-0.72, -0.34, 0.36, 0.74][j], up = msxO3(k / 70) - 0.6 * msxPr(k, 120, 420), L = h * (0.85 + 0.4 * H(j * 3 + i)) * up; if (L < 4) continue; for (const [w, t, al] of [[1.3, C[0], 0.6], [0.38, C[1], 0.8]]) msxPic(c, 'aqBlade', o.x + f * h * 0.6, o.y + h * 0.1 - L * 0.5, L, al * out, f * 0.25, w, 1, t); } });
-      K.add(c, () => K.motes(c, a, 14, { k: 'aqGlint', x: o.x, y: o.y, w: h * 1.1, v: h * 1.6, sp: 0.4, life: 800, lag: 600, s: h * 0.13, c: [C[2], C[1], C[0]], sd: i * 17 }));
+      K.add(c, () => { for (let j = 0; j < 3; j++) { const f = [-0.72, 0.2, 0.74][j], up = msxO3(k / 70) - 0.6 * msxPr(k, 120, 420), L = h * (0.85 + 0.4 * H(j * 3 + i)) * up; if (L < 4) continue; for (const [w, t, al] of [[1, C[0], 0.75], [0.36, C[2], 0.7]]) msxPic(c, 'aqBlade', o.x + f * h * 0.6, o.y + h * 0.1 - L * 0.5, L, al * out, f * 0.25, w, 1, t); } });
+      K.add(c, () => K.motes(c, a, 8, { k: 'aqGlint', x: o.x, y: o.y, w: h * 1.1, v: h * 1.6, sp: 0.4, life: 800, lag: 600, s: h * 0.13, c: [C[2], C[1], C[0]], sd: i * 17 }));
       // 紋: 上から落ちて、胸元に打ち込まれる
-      const y = o.y + o.up - h * 0.5; if (k > -120 && q < this.end) { const u = msxCl((k + 120) / 120), z = k < 0 ? msxLp(1.7, 1, u) : 1 + 0.3 * msxDec(k, 0, 160) + 0.05 * Math.sin(q / 90) * msxPr(k, 200, 100), lift = h * 0.8 * msxEz(msxPr(k, 150, 230)); msxPic(c, 'aqAtk', o.x, y - lift - (k < 0 ? h * 1.1 * (1 - msxI3(u)) : 0), h * 0.4 * z, u * (1 - msxPr(q, 980, 170))); if (k > 0) K.burst(c, o.x, y, k, h * 0.34, C[0], C[1], 9, i * 3 + 1); if (k > 0) K.add(c, () => K.motes(c, k, 14, { k: ['aqGlint', 'dot'], x: o.x, y, v: h * 1.15, g: h * 0.45, life: 620, s: h * 0.11, c: [C[2], C[1]], sd: i * 7 + 3 })); }
+      const y = o.y + o.up - h * 0.5; if (k > -120 && q < this.end) { const u = msxCl((k + 120) / 120), z = k < 0 ? msxLp(1.7, 1, u) : 1 + 0.3 * msxDec(k, 0, 160) + 0.05 * Math.sin(q / 90) * msxPr(k, 200, 100), lift = h * 0.8 * msxEz(msxPr(k, 150, 230)); msxPic(c, 'aqAtk', o.x, y - lift - (k < 0 ? h * 1.1 * (1 - msxI3(u)) : 0), h * 0.4 * z, u * (1 - msxPr(q, 980, 170))); if (k > 0) K.burst(c, o.x, y, k, h * 0.34, C[0], C[1], 9, i * 3 + 1); if (k > 0) K.add(c, () => K.motes(c, k, 8, { k: ['aqGlint', 'dot'], x: o.x, y, v: h * 1.15, g: h * 0.45, life: 620, s: h * 0.11, c: [C[2], C[1]], sd: i * 7 + 3 })); }
     },
   },
   // 弱体(防御): 敵を包む守りの膜が見え、ひびが走り、砕け散る。割れた盾が落ちて、体が沈む
@@ -117,7 +117,7 @@ const BEAT_QUEST_AURA_KINDS = {
     lines: (() => { const H = BEAT_QUEST_AURA_H; return Array.from({ length: 8 }, (_, i) => { let a = (i + 0.6 * H(i)) / 8 * Math.PI * 2, r = 0.02; const P = [[0, 0]]; while (r < 1) { r += 0.16 + 0.1 * H(i * 9 + r * 7); a += (H(i * 5 + r * 13) - 0.5) * 0.9; P.push([Math.cos(a) * Math.min(1, r), Math.sin(a) * Math.min(1, r)]); } return P; }); })(),
     back(c, o, q, V) {
       const K = beatQuestAuraKit, C = this.col, k = q - 270, h = o.h; if (q < 0) return;
-      if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 420); msxPic(c, 'rays', o.x, o.y - h * 0.5, Math.max(V.W, V.H) * 2.1, 0.6 * f, 0.4, 1, 1, C[0]); msxPic(c, 'orb', o.x, o.y - h * 0.5, h * 2.7, 0.8 * f, 0, 1, 1, C[0]); });
+      if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 420); msxPic(c, 'rays', o.x, o.y - h * 0.5, Math.max(V.W, V.H) * 1.3, 0.6 * f, 0.4, 1, 1, C[0]); msxPic(c, 'orb', o.x, o.y - h * 0.5, h * 2.1, 0.85 * f, 0, 1, 1, C[0]); });
       // 名残: 体から紫の煙がのぼる
       if (k > 120 && k < 1000) for (let j = 0; j < 7; j++) { const v = msxFr(k / 820 + K.H(j)); msxPic(c, 'puff', o.x + (K.H(j * 3) - 0.5) * o.w * 1.1, o.y - h * (0.1 + 0.85 * v), h * (0.24 + 0.3 * v), 0.5 * msxEnv(v, 0, 1, 0.2, 0.5) * msxPr(k, 120, 150) * (1 - msxPr(k, 620, 240)), v * 2, 1, 1, '#5a2aa0'); }
     },
@@ -131,7 +131,7 @@ const BEAT_QUEST_AURA_KINDS = {
       }
       V.body(o.id, 0.85 * msxDec(k, 0, 200), '!#f0dcff'); V.body(o.id, 0.34 * (1 - msxPr(k, 600, 250)), '!#4a1c9a');
       K.burst(c, X, Y, k, h * 0.6, C[0], C[1], 13, 4);
-      K.motes(c, k, 34, { k: ['aqChip0', 'aqChip1', 'aqChip2'], x: X, y: Y, rx: rx * 0.95, ry: ry * 0.95, v: h * 0.95, g: h * 1.25, life: 900, s: h * 0.24, spin: 3, flip: true, sd: 3 });
+      K.motes(c, k, 26, { k: ['aqChip0', 'aqChip1', 'aqChip2'], x: X, y: Y, rx: rx * 0.95, ry: ry * 0.95, v: h * 0.95, g: h * 1.25, life: 900, s: h * 0.24, spin: 3, flip: true, sd: 3 });
       K.add(c, () => K.motes(c, k, 16, { k: 'aqGlint', x: X, y: Y, v: h * 1.2, g: h * 0.3, life: 560, s: h * 0.2, c: [C[2], C[1]], sd: 40 }));
       // 割れた盾: 頭の上に出て、ずれて、左右へ落ちる
       if (q < this.end) { const u = msxO3(k / 100), s = msxEz(msxPr(k, 170, 330)), f = msxI3(msxPr(k, 380, 420)), z = h * 0.52 * msxLp(2, 1, u), y = Y - h * 0.62, a = u * (1 - msxPr(k, 690, 160)); msxPic(c, 'aqShL', X - h * 0.05 - h * 0.16 * s, y + h * 0.9 * f, z, a, -0.32 * s - 0.5 * f); msxPic(c, 'aqShR', X + h * 0.05 + h * 0.16 * s, y + h * 0.06 * s + h * 1.05 * f, z, a, 0.36 * s + 0.6 * f); if (k > 160) K.burst(c, X, y, k - 170, h * 0.3, C[1], '#ffffff', 7, 9); }
@@ -148,7 +148,7 @@ const BEAT_QUEST_AURA_KINDS = {
     back(c, o, q, V, i) {
       const K = beatQuestAuraKit, C = this.col, a = q + 60 - i * 40, k = q - 380 - i * 40, h = o.h, out = 1 - msxPr(q, 840, 340); if (a <= 0 || out <= 0) return;
       K.add(c, () => {
-        const w = msxO3(a / 170) * (1 - 0.45 * msxPr(k, 160, 400)); for (const [z, t, al] of [[1.15, C[0], 0.42], [0.72, C[0], 0.4], [0.3, C[2], 0.5]]) msxPic(c, 'aqShaft', o.x, o.y - h * 1.35, h * 2.9, al * out * msxCl(a / 90), 0, w * z * 0.86, 1, t);
+        const w = msxO3(a / 170) * (1 - 0.45 * msxPr(k, 160, 400)); for (const [z, t, al] of [[1.05, C[0], 0.6], [0.34, C[2], 0.55]]) msxPic(c, 'aqShaft', o.x, o.y - h * 1.35, h * 2.9, al * out * msxCl(a / 90), 0, w * z * 0.86, 1, t);
         for (let j = 0; j < 8; j++) { const v = msxFr(a / 520 + K.H(j * 3 + i)); msxBox(c, 'streak', o.x + (K.H(j + i * 9) - 0.5) * h * 1.1, o.y - h * (2.3 - 2.2 * v), h * 0.3, 4, 0.8 * out * msxEnv(v, 0, 1, 0.2, 0.2), Math.PI / 2, C[2]); }
       });
       // 葉のらせん(奥の側)
@@ -160,7 +160,7 @@ const BEAT_QUEST_AURA_KINDS = {
       // 体が下から満ちる: 満ちた所は淡く光り、境い目に明るい線が走る
       const u = msxEz(a / 340), y1 = 1 - u, e = 0.3 * (1 - msxPr(k, 60, 420)); if (a < 1000) V.body(o.id, e, '!#8dffb4', [Math.max(0, y1), 1]); V.body(o.id, 0.55 * msxDec(k, 0, 240), '!#e2ffd8'); K.add(c, () => { if (u < 1) for (const [d, al, t] of [[0.2, 0.35, C[1]], [0.045, 0.95, C[2]]]) V.body(o.id, al, `!${t}`, [Math.max(0, y1 - 0.01), Math.min(1, y1 + d)]); });
       this.leaves(c, o, q, i, true);
-      if (k > 0) { K.burst(c, o.x, o.y + o.up - h * 0.5, k, h * 0.36, C[0], C[1], 9, i * 5); K.add(c, () => K.motes(c, k, 16, { k: ['aqGlint', 'dot'], x: o.x, y: o.y - h * 0.4, w: h * 0.8, v: h * 1.15, sp: 1.5, g: -h * 0.25, life: 850, lag: 160, s: h * 0.17, c: [C[2], C[1]], sd: i * 13 })); }
+      if (k > 0) { K.burst(c, o.x, o.y + o.up - h * 0.5, k, h * 0.36, C[0], C[1], 9, i * 5); K.add(c, () => K.motes(c, k, 10, { k: ['aqGlint', 'dot'], x: o.x, y: o.y - h * 0.4, w: h * 0.8, v: h * 1.15, sp: 1.5, g: -h * 0.25, life: 850, lag: 160, s: h * 0.17, c: [C[2], C[1]], sd: i * 13 })); }
     },
     // 足もとの花(平たい物は、ground がつぶして置く)
     ground(c, o, q, i) { const K = beatQuestAuraKit, C = this.col, a = q - i * 40, k = q - 380 - i * 40, h = o.h, out = 1 - msxPr(q, 840, 340); if (a <= 0 || out <= 0) return; K.add(c, () => { msxPic(c, 'orb', 0, 0, h * 2.5, 0.4 * out * msxCl(a / 120), 0, 1, 1, C[0]); msxPic(c, 'aqBloom', 0, 0, h * (0.7 + 0.7 * msxO3(a / 260) + 0.7 * msxO3(k / 180)), out * msxCl(a / 120) * (0.8 - 0.3 * msxPr(k, 200, 300)), a / 1700, 1, 1, C[1]); for (let j = 0; j < 3; j++) { const u = (a - j * 190) / 640; if (u > 0 && u < 1) msxPic(c, 'ring', 0, 0, h * (0.5 + 2.4 * msxO3(u)), 0.8 * (1 - u), 0, 1, 1, C[2]); } }); },
@@ -173,7 +173,7 @@ const BEAT_QUEST_AURA_KINDS = {
     ball: (o, V) => ({ x: o.x - (V.sd[0] === 'A' ? 1 : -1) * Math.max(o.w * 0.42, o.h * 0.3), y: o.y + o.up - o.h * 0.56 }),
     pose(p, q) { const k = q - 120; if (k < 0) return p; const e = msxDec(k, 0, 1100), s = Math.sin(k / 105) * e; return { ...p, x: (p.x || 0) + s * 24 + 14 * msxDec(k, 0, 300), r: (p.r || 0) * 0.5 + s * 0.24, sx: (p.sx || 1) * (1 + 0.05 * Math.abs(s)), sy: (p.sy || 1) * (1 - 0.07 * Math.abs(s)) }; },
     back(c, o, q, V) {
-      const K = beatQuestAuraKit, k = q - 120, h = o.h; if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 460); msxPic(c, 'rays', o.x, o.y - h * 0.55, Math.max(V.W, V.H) * 2.1, 0.6 * f, 0.9, 1, 1, this.col[0]); msxPic(c, 'orb', o.x, o.y - h * 0.55, h * 2.6, 0.7 * f, 0, 1, 1, this.col[0]); });
+      const K = beatQuestAuraKit, k = q - 120, h = o.h; if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 460); msxPic(c, 'rays', o.x, o.y - h * 0.55, Math.max(V.W, V.H) * 1.3, 0.6 * f, 0.9, 1, 1, this.col[0]); msxPic(c, 'orb', o.x, o.y - h * 0.55, h * 2, 0.8 * f, 0, 1, 1, this.col[0]); });
       if (q < 0) { const u = msxPr(q, -620, 420), b = this.ball(o, V); K.add(c, () => msxPic(c, 'orb', b.x, b.y, h * 1.7 * u, 0.7 * u, 0, 1, 1, '#c8102a')); V.body(o.id, 0.0, ''); }
     },
     front(c, o, q, V) {
@@ -186,9 +186,9 @@ const BEAT_QUEST_AURA_KINDS = {
       }
       K.burst(c, b.x, b.y, k, h * 0.66, C[0], C[1], 15, 6); V.body(o.id, 0.8 * msxDec(k, 0, 170), '!#fff6d8');
       // 鐘を打ったように、輪が体を通りぬける
-      K.add(c, () => { for (let i = 0; i < 4; i++) { const u = (k - i * 75) / 430; if (u > 0 && u < 1) for (const [w, t, a] of [[1, C[0], 0.8], [0.9, C[2], 0.6]]) msxPic(c, 'ring', b.x + (o.x - b.x) * msxO3(u) * 1.6, o.y - h * 0.55, h * (0.6 + 2.1 * msxO3(u)) * w, a * (1 - u), 0, 0.42, 1, t); } });
-      K.motes(c, k, 26, { k: ['stone0', 'stone1', 'stone2'], x: b.x, y: b.y, v: h * 1.3, g: h * 1.05, life: 820, s: h * 0.17, spin: 3, c: ['#d8203a', '#ff6a3a', '#7a0a2a'], sd: 8 });
-      K.add(c, () => K.motes(c, k, 18, { k: ['dot', 'aqGlint'], x: b.x, y: b.y, v: h * 1.6, g: h * 0.5, life: 640, s: h * 0.12, c: [C[1], '#ff5a2a', C[2]], sd: 21 }));
+      K.add(c, () => { for (let i = 0; i < 3; i++) { const u = (k - i * 95) / 400; if (u > 0 && u < 1) for (const [w, t, a] of [[1, C[0], 0.9], [0.9, C[2], 0.6]]) msxPic(c, 'ring', b.x + (o.x - b.x) * msxO3(u) * 1.6, o.y - h * 0.55, h * (0.6 + 1.5 * msxO3(u)) * w, a * (1 - u), 0, 0.42, 1, t); } });
+      K.motes(c, k, 18, { k: ['stone0', 'stone1', 'stone2'], x: b.x, y: b.y, v: h * 1.3, g: h * 1.05, life: 820, s: h * 0.17, spin: 3, c: ['#d8203a', '#ff6a3a', '#7a0a2a'], sd: 8 });
+      K.add(c, () => K.motes(c, k, 12, { k: ['dot', 'aqGlint'], x: b.x, y: b.y, v: h * 1.6, g: h * 0.5, life: 640, s: h * 0.12, c: [C[1], '#ff5a2a', C[2]], sd: 21 }));
       for (let j = 0; j < 5; j++) { const u = (k - 160 - j * 50) / 620; if (u > 0 && u < 1) msxPic(c, 'puff', b.x + (H(j) - 0.5) * h * 0.6, b.y - h * 0.7 * u, h * (0.26 + 0.34 * u), 0.62 * (1 - u) * msxCl(u * 6), u * 2, 1, 1, '#54303a'); }
       // 目を回す星
       const e = msxEnv(k, 200, 1100, 140, 200); if (e > 0) for (let i = 0; i < 5; i++) { const an = k / 150 + i * K.TAU / 5, s = Math.sin(an); msxPic(c, 'star', o.x + Math.cos(an) * h * 0.4, o.y + o.up - h * 1.02 + s * h * 0.1, h * (0.19 + 0.05 * s), e, an * 0.5); }
@@ -197,9 +197,12 @@ const BEAT_QUEST_AURA_KINDS = {
 };
 // 平たい物を地面に置く
 const beatQuestAuraGround = (c, o, f) => { c.save(); c.translate(o.x, o.y + 3); c.scale(1, 0.32); f(); c.restore(); };
+const BEAT_QUEST_AURA_WIND = 640; // 武器の技は毎ターン見るので、構えを短くする(1手を2秒までに収める)
+// 記録の fx から、見え方がある物を2つまで選ぶ。{ ids, team 味方へ向くか } / 無ければ null
+const beatQuestAuraPick = (fx) => { const ids = (Array.isArray(fx) ? fx : []).filter((k) => Object.hasOwn(BEAT_QUEST_AURA_KINDS, k)).slice(0, 2); return ids.length ? { ids, team: !!BEAT_QUEST_AURA_KINDS[ids[0]].team } : null; };
 // 舞台へ渡す物を作る。list = 重ねる効果の名前(記録 last.fx のうち、見え方がある物)
 const beatQuestAuraOf = (list) => {
-  const ids = (list || []).filter((k) => Object.hasOwn(BEAT_QUEST_AURA_KINDS, k)).slice(0, 2); if (!ids.length) return null; beatQuestAuraTex();
+  const got = beatQuestAuraPick(list); if (!got) return null; const ids = got.ids; beatQuestAuraTex();
   const L = ids.map((id) => ({ id, K: BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, who = (X, V) => (X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
   const each = (c, V, f) => { if (!V.hit) return; for (const { id, K: X } of L) { const q = qOf(X, V); if (q > X.end) continue; who(X, V).forEach((m, i) => f(X, { ...V.at(m), id: m }, q, i, id)); } };
   return {
@@ -209,7 +212,7 @@ const beatQuestAuraOf = (list) => {
     // 味方へかける技は、当たりのすぐ後に味方へ寄る。決まる瞬間に、もう一度押して揺らす
     cam(cm, V) {
       if (!V.hit || V.fin) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
-      if (X.team) { const A = [V.sd, ...V.mates].map((m) => V.at(m)), x = A.reduce((s, o) => s + o.x, 0) / A.length, u = msxEz(msxPr(q, -140, 300)) * out, z = 1.22 + 0.1 * msxO3(k / 70) * (1 - msxEz(msxPr(k, 160, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], x + 14, u); p[2] = msxLp(p[2], V.G - A[0].h * 0.75, u); }
+      if (X.team) { const A = [V.sd, ...V.mates].map((m) => V.at(m)), x = A.reduce((s, o) => s + o.x, 0) / A.length, u = msxEz(msxPr(q, -140, 300)) * out, z = 1.16 + 0.1 * msxO3(k / 70) * (1 - msxEz(msxPr(k, 160, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], x + 14, u); p[2] = msxLp(p[2], V.G - A[0].h * 0.75, u); }
       else { const o = V.at(V.od), u = msxEz(msxPr(q, 0, 140)) * out, z = 1.16 + 0.13 * msxO3(k / 60) * (1 - msxEz(msxPr(k, 180, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], o.x - 10, u); p[2] = msxLp(p[2], V.G - o.h * 0.6, u); }
       cm.sh = Math.max(X.team ? cm.sh * 0.5 : cm.sh, (X.team ? 9 : 15) * msxDec(k, 0, 300));
     },
