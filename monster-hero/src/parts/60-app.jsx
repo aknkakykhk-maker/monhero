@@ -3898,6 +3898,20 @@ function MonsterHeroGame() {
   // レイドバトルのモンヒロビート挑戦(2026-10-06・ユーザー指示)。曲えらび〜演奏〜結果のあいだだけ入る。
   // raidRhythm={tierIndex}(曲えらびの帯と、決定ボタンの分かれ道に使う) / raidRhythmRunRef={tierIndex,hitId,eventId,finished,promise}(1回の挑戦)
   const [raidRhythm, setRaidRhythm] = useState(null);
+  // ビートラッシュ(r1223-344): クリアした話の番号。レイドと同じく、ふつうの曲えらびを借りる
+  const [beatRush, setBeatRush] = useState(null);
+  useEffect(() => {
+    if (typeof BEAT_QUEST_RUSH_GO !== 'object') return undefined;
+    BEAT_QUEST_RUSH_GO.open = async (no) => { await openRhythmDemo({ to: 'RHYTHM_DEMO_HOME' }); setBeatRush({ no }); };
+    return () => { BEAT_QUEST_RUSH_GO.open = null; };
+  });
+  useEffect(() => {
+    if (beatRush && !['RHYTHM_DEMO_HOME', 'RHYTHM_PLAY', 'RHYTHM_OPTIONS', 'RHYTHM_DEMO_HELP', 'RHYTHM_NOTE_DEX'].includes(gameState)) setBeatRush(null);
+  }, [gameState, beatRush]);
+  const startBeatRush = (song, difficulty) => {
+    const config = beatQuestRushConfig(beatRush.no, song, difficulty); if (!config) return;
+    setRhythmPlay({ song, difficulty, from: 'quest', dungeon: config }); setGameState('RHYTHM_PLAY');
+  };
   const raidJackReturnTierRef = useRef(0);   // モンヒロビート挑戦から戻ったとき、レイド画面で選んでおく段階
   const raidRhythmRunRef = useRef(null);
   const [raidDamageFx, setRaidDamageFx] = useState(null);   // 演奏が終わった直後の「ダメージを与える演出」(RaidJackDamageFx)
@@ -24044,7 +24058,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(RHYTHM_HELL_STORY_TRIGGER==='after-result')rhythmHellStoryAfterResultRef.current=true;
             else if(RHYTHM_HELL_STORY_TRIGGER==='home'||RHYTHM_HELL_STORY_TRIGGER==='release')setRhythmEventStoryPending(prev=>prev||RHYTHM_HELL_STORY_ID);
           }
-          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={()=>{if(rhythmPlay.from==='raid'){exitRaidJackRhythmPlay();return;}if(rhythmPlay.from==='quest'){setRhythmPlay(null);setGameState('RHYTHM_QUEST');return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない) */if(typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
+          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={()=>{if(rhythmPlay.from==='raid'){exitRaidJackRhythmPlay();return;}if(rhythmPlay.from==='quest'){if(rhythmPlay.dungeon?.quest?.rush)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない) */if(typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
           // 測った値をその場で設定へ入れて保存し、オプションへ戻す。
           // 判定窓・スコア・ランキングには触れない(入れるのは judgmentTimingOffsetMs だけ)
           const offsetMs=Number(measured&&measured.offsetMs);
@@ -24183,8 +24197,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             handleGiveUp={handleGiveUp}
             mainHero={mainHero}
             exitingQuickRun={rhythmExitingRun}
-            raidChallenge={raidRhythm?raidRhythmBannerOf(raidRhythmAdapterOf(raidRhythm.eventKey),raidRhythm.tierIndex):null}
-            onExit={raidRhythm?cancelRaidJackRhythm:()=>{if(RHYTHM_RANK_ALL.back){RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('all');setGameState('RHYTHM_RANKING');}else setGameState('RHYTHM_MODE_SELECT');}}
+            raidChallenge={raidRhythm?raidRhythmBannerOf(raidRhythmAdapterOf(raidRhythm.eventKey),raidRhythm.tierIndex):beatRush?{text:`第${beatRush.no}話のビートラッシュ`,mark:beatQuestRushMulText(rhythmSelectedDifficultyId)}:null}
+            onExit={raidRhythm?cancelRaidJackRhythm:beatRush?()=>{setBeatRush(null);BEAT_QUEST_OPEN_AT.v='map';setGameState('RHYTHM_QUEST');}:()=>{if(RHYTHM_RANK_ALL.back){RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('all');setGameState('RHYTHM_RANKING');}else setGameState('RHYTHM_MODE_SELECT');}}
             onOpenEventRanking={()=>{
               // 曲えらびの案内から開く。期間限定を開催中ならそちらのタブ、なければ週間のタブ
               const kind=rhythmSongSelectEvent&&rhythmSongSelectEvent.kind==='limited'?'limited':'weekly';
@@ -24199,7 +24213,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onOpenRanking={(song)=>{RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('song');loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
             onListenSong={startRhythmListen}
             onListenOptions={()=>{void openRhythmViewSheet();}}
-            onPlaySong={(song,difficulty)=>{/* 全画面へ入れるのは「指で押した直後」だけなので、決定を押したこの場で頼む。\n              画面が変わってから頼むと、ブラウザに断られる */if(rhythmSongLocked(song.songId,RHYTHM_SONG_OWNED.get()))return;/* 買っていない有料の曲は始めない(画面でも止めているが、ここでも止める) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();if(raidRhythm){void startRaidJackRhythmPlay(song,difficulty);return;}setRhythmPlay({song,difficulty,from:'demo'});setGameState('RHYTHM_PLAY');}}
+            onPlaySong={(song,difficulty)=>{/* 全画面へ入れるのは「指で押した直後」だけなので、決定を押したこの場で頼む。\n              画面が変わってから頼むと、ブラウザに断られる */if(rhythmSongLocked(song.songId,RHYTHM_SONG_OWNED.get()))return;/* 買っていない有料の曲は始めない(画面でも止めているが、ここでも止める) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();if(raidRhythm){void startRaidJackRhythmPlay(song,difficulty);return;}if(beatRush){startBeatRush(song,difficulty);return;}setRhythmPlay({song,difficulty,from:'demo'});setGameState('RHYTHM_PLAY');}}
             quickClearCounts={quickClearCounts}
             quickRhythmBackgroundVisible={quickRhythmBackgroundVisible}
             rhythmSixLaneIntroVisible={rhythmSixLaneIntroVisible}
@@ -24893,10 +24907,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* プレビュー中は上に帯が出るので、見出しが隠れないぶんだけ下げる */}
             <div className="shrink-0 text-center mb-2" style={{paddingTop:onboardingPreview?'calc(2.75rem + env(safe-area-inset-top))':'env(safe-area-inset-top)'}}>
               <h2 className="text-lg font-black italic text-indigo-300 uppercase tracking-widest">助手を選ぶ</h2>
-              <p className="text-[10px] text-slate-300 mt-1 leading-tight">冒険に付き添ってくれる助手を選んでください。「詳しく」で紹介が見られます。</p>
+              <p className="text-[10px] text-slate-300 mt-1 leading-tight" style={JA_LABEL_STYLE}>{jaWrap('冒険に付き添ってくれる助手を選んでください。「詳しく」で紹介が見られます。')}</p>
               <span data-assistant-pick-later className="mt-1.5 inline-block rounded-full bg-amber-300 px-3 py-1 text-[11px] font-black text-slate-950">あとからいつでも変えられます</span>
               {/* 助手の解放(2026-11-11)。これから始める人は、ほかの助手をカードを使って迎える */}
-              {assistantPartner.mode!=='all'&&RELEASE_FLAGS.assistantPartnerUnlock===true&&<p data-assistant-pick-partner-note className="text-[10px] text-cyan-200 mt-1.5 leading-tight">ほかの助手は、モンヒロバトルでその助手のアシストカードを使うと、助手として選べるようになります。</p>}
+              {assistantPartner.mode!=='all'&&RELEASE_FLAGS.assistantPartnerUnlock===true&&<p data-assistant-pick-partner-note className="text-[10px] text-cyan-200 mt-1.5 leading-tight" style={JA_LABEL_STYLE}>{jaWrap('ほかの助手は、モンヒロバトルでその助手のアシストカードを使うと、助手として選べるようになります。')}</p>}
             </div>
             {(()=>{
               const list=assistantsUnlockedFrom(rhythmEventStorySeen);
@@ -24914,7 +24928,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                             <AssistantFace who={who} size={56} accent={who.accent} expression="happy"/>
                             <span className="min-w-0 flex-1">
                               <span className="block text-[14px] font-black text-white">{who.name}</span>
-                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{color:who.accent}}>{who.tagline||''}</span>
+                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{...JA_WRAP_STYLE,color:who.accent}}>{jaWrap(who.tagline||'')}</span>
                             </span>
                           </button>
                           <button type="button" aria-label={`${who.name}の詳しい紹介`} aria-expanded={open} onClick={()=>setAssistantPickOpen(open?null:who.id)} className="shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-300 active:scale-95">詳しく{open?'▲':'›'}</button>
@@ -25336,7 +25350,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='RHYTHM_MASU_BEAT'&&(
           <MasuBeatScreen monbeatLook={masuBeatBack === 'RHYTHM_MODE_SELECT'} masuMons={masuMons} songs={rhythmDemoSongs(RHYTHM_SONGS)} tickets={ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID)} breederName={breederName}
             seeds={ownedItemCount(ownedItems, RHYTHM_BUDDY_TRAIT_SEED_ITEM_ID)} onUseTraitSeed={useBuddyTraitSeed}
-            onBack={()=>setGameState(masuBeatBack)} backLabel={masuBeatBack==='MB_MANAGEMENT'?'M/B管理':'モード選びへ戻る'}/>
+            onBack={()=>setGameState(masuBeatBack)} backLabel={masuBeatBack==='MB_MANAGEMENT'?'M/B管理':'モード選びへ'}/>
         )}
         {gameState==='MASU_MONS'&&(
           <MasuMonsScreen

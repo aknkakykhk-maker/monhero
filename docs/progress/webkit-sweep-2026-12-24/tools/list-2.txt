@@ -1,0 +1,45 @@
+case SHOT_DIR=%O SHOT_ONLY=1 node tools/novel/casebook-pages-browser-check.js
+casep SHOT_DIR=%O node tools/novel/casebook-permanent-browser-check.js
+vs00 SHOT_MASU=2 node tools/browser/visual-shoot.js --only home,temple-offering-detail,battle-quick,life-top,settings-bgm,monsuc-new,xmas-event-bottom --sizes tate --out %O --prev /nonexist
+vs01 SHOT_MASU=2 node tools/browser/visual-shoot.js --only home-changelog,temple-fusion-sub,battle-diff,life-chat,settings-title,monsuc-basemon,xmas-case --sizes tate --out %O --prev /nonexist
+vs02 SHOT_MASU=2 node tools/browser/visual-shoot.js --only home-assistant-menu,temple-rebirth-skill,battle-ranking,mb,settings-home,monsuc-box-empty,xmas-cast --sizes tate --out %O --prev /nonexist
+vs03 SHOT_MASU=2 node tools/browser/visual-shoot.js --only home-assistant-help,temple-reincarnate-skill,battle-hero,mb-base,settings-theme,monsuc-dex,raid-top --sizes tate --out %O --prev /nonexist
+vs04 SHOT_MASU=2 node tools/browser/visual-shoot.js --only profile,mb-master,help,monsuc-rank-b2,raid-reward --sizes tate --out %O --prev /nonexist
+vs05 SHOT_MASU=2 node tools/browser/visual-shoot.js --only replay-list,mb-master-beat,help-bottom,monsuc-rank-b1,raid-top-bottom --sizes tate --out %O --prev /nonexist
+vs06 SHOT_MASU=2 node tools/browser/visual-shoot.js --only replay-end,mb-dex,help-topic-launch-bottom,monsuc-rank-lin,raid-gs --sizes tate --out %O --prev /nonexist
+vs07 SHOT_MASU=2 node tools/browser/visual-shoot.js --only mission,market,mb-party,help-cat,monsuc-rank-detail,life-masmon --sizes tate --out %O --prev /nonexist
+vs08 SHOT_MASU=2 node tools/browser/visual-shoot.js --only gift,market-diamond,mb-ranch,help-cat-beat,monsuc-help,life-masmon-row --sizes tate --out %O --prev /nonexist
+vs09 SHOT_MASU=2 node tools/browser/visual-shoot.js --only reward-receipt,market-event-folded,mb-auto,help-topic,monsuc-help-start,raid-rank --sizes tate --out %O --prev /nonexist
+vs10 SHOT_MASU=2 node tools/browser/visual-shoot.js --only login-bonus-list,market-event-switch,tactics-mode,mb-assist,help-topic-table,monsuc-help-beta --sizes tate --out %O --prev /nonexist
+vs11 SHOT_MASU=2 node tools/browser/visual-shoot.js --only confirm-sheet,battle-menu,tactics-diff,settings,help-topic-launch,monsuc-assistant-help --sizes tate --out %O --prev /nonexist
+vs12 SHOT_MASU=2 node tools/browser/visual-shoot.js --only temple,battle-rule,tactics-play,settings-battle,monsuc-story,monsuc-box --sizes tate --out %O --prev /nonexist
+vs13 SHOT_MASU=2 node tools/browser/visual-shoot.js --only temple-regen-detail,battle-classic,card-top,settings-sound,monsuc-home,xmas-event --sizes tate --out %O --prev /nonexist
+friends FRIENDS_SHOT_DIR=%O node tools/friends/friends-screen-check.js
+first30 node tools/boot/first-30min-walk.js --portrait --out %O
+mission MR_SHOT_DIR=%O node tools/boot/mission-renewal-screens-check.js
+rewardc node tools/ui/reward-fx-cards.js %O
+bootsc SIZES=tate node tools/boot/boot-screen-shots.js
+strip node tools/battle/quick-run-anywhere-strip-overlap-check.js
+homeev SIZES=tate node tools/browser/home-event-restore-shoot.js
+novel node tools/novel/xmas-novel-shots.js %O
+shelf node tools/novel/xmas-novel-end-shelf-shots.js %O
+lifebody node tools/assistant/life-body-shots.js %O
+stage node tools/battle/msa-stage-shoot.js
+life1 node tools/browser/visual-life-shoot.js --out %O --sizes tate
+cards1 node tools/card/card-refresh-shoot.js %O --only top,decks,edit,mode,foe,pick --sizes tate
+cards2 node tools/card/card-refresh-shoot.js %O --only result,dex,rules,record,options,ranking --sizes tate
+cards3 node tools/card/card-refresh-shoot.js %O --only reg,cup,pvp,board,plus --sizes tate
+cardvs node tools/card/card-vs-shoot.js %O --only mua,long,pvp,raid,rank10 --sizes tate
+suc1 SHOT_SIZES=base SHOT_PART=1/4 node tools/success/success-shoot.js
+suc2 SHOT_SIZES=base SHOT_PART=2/4 node tools/success/success-shoot.js
+suc3 SHOT_SIZES=base SHOT_PART=3/4 node tools/success/success-shoot.js
+suc4 SHOT_SIZES=base SHOT_PART=4/4 node tools/success/success-shoot.js
+vr0 SHOT_MASU=2 node tools/browser/visual-shoot.js --only temple-transcend-ritual --sizes tate --out %O --prev /nonexist
+vr1 SHOT_MASU=2 node tools/browser/visual-shoot.js --only temple-soul-ritual --sizes tate --out %O --prev /nonexist
+vr2 SHOT_MASU=2 node tools/browser/visual-shoot.js --only temple-fusion-confirm --sizes tate --out %O --prev /nonexist
+vb0 STILL=1 SHOT_MASU=2 node tools/browser/visual-shoot.js --only battle-play --sizes tate --out %O --prev /nonexist
+vb1 STILL=1 SHOT_MASU=2 node tools/browser/visual-shoot.js --only battle-wave-result --sizes tate --out %O --prev /nonexist
+vb2 STILL=1 SHOT_MASU=2 node tools/browser/visual-shoot.js --only battle-reward-pick --sizes tate --out %O --prev /nonexist
+vb3 STILL=1 SHOT_MASU=2 node tools/browser/visual-shoot.js --only battle-play-quick --sizes tate --out %O --prev /nonexist
+vb4 STILL=1 SHOT_MASU=2 node tools/browser/visual-shoot.js --only battle-champion --sizes tate --out %O --prev /nonexist
+vb5 STILL=1 SHOT_MASU=2 node tools/browser/visual-shoot.js --only battle-gave-up --sizes tate --out %O --prev /nonexist

@@ -2602,13 +2602,13 @@ const RHYTHM_MULTI_RECORD_LOOK = `/* モード選びから開く「記録」だ�
  color:var(--rec-ink);background:#131025;
  border-color:#807296;border-radius:3px 3px 0 0;
  box-shadow:0 -4px 0 #26213b;
- padding-inline:clamp(12px,4vw,20px);
+ padding-inline:clamp(12px,4vw,20px) calc(clamp(12px,4vw,20px) + var(--mh-sa-right,0px));
 }
 [data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child{
  min-width:0;border-bottom:1px solid var(--rec-spine);padding:0 0 8px;
 }
 [data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > h3{
- font-size:18px;font-weight:900;line-height:1.25;color:var(--rec-ink);text-shadow:none;text-wrap:pretty;
+ font-size:18px;font-weight:900;line-height:1.25;color:var(--rec-ink);text-shadow:none;
 }
 [data-rhythm-mode-select] [data-rhythm-multi-record] > div:first-child > button{
  min-width:65px;min-height:44px;
@@ -3044,8 +3044,9 @@ function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badge
               <span data-rhythm-multi-member-name className={`block font-black leading-tight ${tall ? (m.cpu ? 'whitespace-nowrap text-[11px] max-[359px]:text-[9.5px] max-[359px]:tracking-[-0.04em] landscape:text-sm' : `truncate whitespace-nowrap ${[...String(m.name || '')].length + (self ? 1 : 0) > 7 ? 'text-[9px] tracking-[-0.04em]' : [...String(m.name || '')].length + (self ? 1 : 0) > 5 ? 'text-[10px]' : 'text-[11px]'} landscape:text-sm`) : 'truncate text-[10px]'}`}>{m.cpu && !tall && (m.as
                 ? <b data-rhythm-multi-cpu-mark data-rhythm-multi-assist-mark className="mr-0.5 rounded bg-pink-300 px-0.5 text-[8px] font-black text-slate-950">助手</b>
                 : <b data-rhythm-multi-cpu-mark className="mr-0.5 rounded bg-lime-300 px-0.5 text-[8px] font-black text-slate-950">CPU</b>)}{m.name}{self ? '*' : ''}</span>
-              {/* 長い難易度の名前(SINGULARITY)は、細い札でも「…」にせず、字の幅だけを詰めて出す */}
-              {badge.sub && <small className={`block font-bold leading-tight text-slate-400 ${String(badge.sub).length > 8 ? 'whitespace-nowrap' : 'truncate'} ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{String(badge.sub).length > 8 ? <span className="flex justify-center"><span className="origin-center scale-x-[.8] max-[359px]:scale-x-[.62] landscape:scale-x-100">{badge.sub}</span></span> : badge.sub}</small>}
+              {/* 長い難易度の名前(SINGULARITY)は、細い札でも「…」にせず、字の幅だけを詰めて出す(subFit)。曲名は長さがまちまちなので、いつも「…」で切る
+                  (字の数だけで決めていたら、長い曲名が切られず、隣の席に重なっていた・2026-12-24) */}
+              {badge.sub && <small data-rhythm-multi-member-sub className={`block font-bold leading-tight text-slate-400 ${badge.subFit ? 'whitespace-nowrap' : 'truncate'} ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{badge.subFit ? <span className="flex justify-center"><span className="origin-center scale-x-[.8] max-[359px]:scale-x-[.62] landscape:scale-x-100">{badge.sub}</span></span> : badge.sub}</small>}
             </span>
           </li>
         );
@@ -4172,11 +4173,11 @@ function RhythmWatchScreen({ songs = [], resolveIconUrl = null }) {
     </span>
   );
   const body = (
-    <div data-rhythm-watch data-rhythm-watch-phase={v.phase} className="fixed inset-0 z-[95000] flex flex-col bg-slate-950 text-white" style={{ paddingTop: 'max(var(--mh-sa-top), 6px)', paddingBottom: 'max(var(--mh-sa-bottom), 6px)' }}>
+    <div data-rhythm-watch data-rhythm-watch-phase={v.phase} className="fixed inset-0 z-[95000] flex flex-col bg-slate-950 text-white" style={{ paddingTop: 'max(var(--mh-sa-top), 6px)', paddingBottom: 'max(var(--mh-sa-bottom), 6px)', paddingLeft: 'var(--mh-sa-left, 0px)', paddingRight: 'var(--mh-sa-right, 0px)' }}>
       {/* コンボの上端は場の高さの割合(14%)で決まるので、場が低い(背の低い縦の画面)とライフ(上から決まった位置)に重なる。観戦の画面だけ、ライフの下より上へ来ないようにする(r1115-189 ミハリ・320×568) */}
       <style>{'@keyframes mhWatchPop{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}[data-rhythm-watch] [data-combo-pos="AUTO"],[data-rhythm-watch] [data-combo-pos="HUD"]{top:max(14%,64px)}'}</style>
       <style data-rhythm-watch-view-css>{RHYTHM_WATCH_VIEW_CSS}</style>
-      <header data-rhythm-watch-band className="flex shrink-0 items-center gap-2 px-3">
+      <header data-rhythm-watch-band className="flex shrink-0 items-center gap-2 px-3 max-[359px]:gap-1 max-[359px]:px-2">
         <button data-rhythm-watch-close type="button" aria-label="観戦をやめる" onClick={close} className="min-h-[40px] shrink-0 rounded-xl bg-slate-700 px-3 text-[12px] font-black text-slate-100 max-[359px]:px-2 max-[359px]:text-[11px]">観戦をやめる</button>
         {/* 縦横の切り替え(プレイ画面・部屋の見出しと同じ部品。2026-11-15 r1115-190②) */}
         <div data-rhythm-watch-orientation className="shrink-0"><RhythmOrientationButton /></div>
@@ -6397,7 +6398,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         {header('難易度選択', leaveRoom, { timer: room.left })}
         {singularityAsk && !iAmReady && <RhythmSingularityNotice onClose={() => setSingularityAsk(false)} onPick={() => { setSingularityAsk(false); RHYTHM_MULTI.setDiff('SINGULARITY'); }} />}
         <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} size="tall"
-          badgeOf={(m) => (m.readyRound === room.round ? { text: '準備完了', cls: 'bg-emerald-400 text-slate-950', sub: m.diff } : { text: '準備中', cls: 'bg-slate-600 text-white', sub: m.diff })} />
+          badgeOf={(m) => (m.readyRound === room.round ? { text: '準備完了', cls: 'bg-emerald-400 text-slate-950', sub: m.diff, subFit: m.diff === 'SINGULARITY' } : { text: '準備中', cls: 'bg-slate-600 text-white', sub: m.diff, subFit: m.diff === 'SINGULARITY' })} />
         <div className="mt-auto flex shrink-0 flex-col gap-2 border-t border-white/10 bg-slate-950/95 p-2 landscape:min-h-[72px] landscape:shrink landscape:flex-row landscape:items-center landscape:gap-3" style={{ paddingBottom: 'calc(.5rem + var(--mh-sa-bottom))' }}>
           {drawnSong && (
             // 縦は札の下が約250px空いていたので、これから遊ぶ曲を大きく出す(ジャケット120px・2026-11-22 r1119-094・点検 N34)。横・🔄横は今までの大きさ。高さの低い縦(SE)は少し小さく

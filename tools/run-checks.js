@@ -179,6 +179,7 @@ const FORCE_CHECKS = [
   // 「横画面にする」で回した画面(2026-12-22 社長「よく縦横ボタンで横にした画面の不具合が多いからそっちもちゃんと見るようにしてね」)。
   //   回せる画面を全部開いて、指で送れる・押せる・戻れるを測る。回せる画面・共通の部品・回したとき用の CSS を触ったら必ず
   { re: /^monster-hero\/src\/parts\/(28|29|30|33|39|41|43|45|58|70|73|77|80)-.+\.jsx$|^tools\/(site-source\.html|build-tailwind\.js)$|^tools\/mode\/rhythm-(rotated-(lib|scenes|screens-check)|dungeon-wide-walk)\.js$/, checks: ['mode/rhythm-rotated-screens-check.js'], why: '🔄横で回した画面が、指で送れる・押せる・戻れる(回せる画面の全部)' },
+  { re: /^monster-hero\/src\/parts\/(28|29|30|33|39|41|43|45|58|70|73|77|80)-.+\.jsx$|^tools\/(site-source\.html|build-tailwind\.js)$|^tools\/mode\/rhythm-(rotated-(lib|scenes)|notch-screens-check|dungeon-wide-walk)\.js$/, checks: ['mode/rhythm-notch-screens-check.js'], why: '端末を横に持った時、字・ボタンが左右の切り欠きの下に入らない(モンヒロビートの全場面)' },
   // マルチの曲えらび(2026-11-14 社長の止め絵): 席の上の吹き出しの字が箱からはみ出さない・「この曲で決定」が難易度の札に重ならない(縦・横・🔄横・小さい横)
   { re: /^monster-hero\/src\/parts\/(56-monsuc-actfx|56-monhero-success-r3-quest)\.jsx$|^tools\/success\/act-no-peak-check\.js$/, checks: ['success/act-no-peak-check.js'], why: 'トレーニング・修行の演出の場面でピーク中の炎を出さない(r1114-011)' },
   { re: /^monster-hero\/src\/parts\/56-(monsuc-(actfx|actcrew|trainfx|aid2|aidinfo)|monhero-success-(fx|main))\.jsx$|^tools\/success\/monsuc-act-fit-check\.js$/, checks: ['success/monsuc-act-fit-check.js'], why: 'トレーニングの演出と結果で、全種族のモンスター・仲間・題字が切れない・隠れない(社長 2026-12-22)' },

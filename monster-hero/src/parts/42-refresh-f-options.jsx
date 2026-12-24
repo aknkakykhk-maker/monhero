@@ -251,7 +251,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   return <main ref={rootRef} data-rhythm-options data-rbto={page} data-wide={wide ? '1' : undefined} data-low={low ? '1' : undefined} data-sheet={sheet && top ? '1' : undefined}>
     <header><button type="button" aria-label="戻る" onClick={back} className="rbto-back">戻る</button><h2>{pageTitle}</h2>
       {onBig && top && <button type="button" data-rhythm-option-preview-open onClick={onBig} aria-label="いまの設定で演奏画面を大きく見る" className="rbto-chip">大きく見る</button>}</header>
-    {top && <div className="rbto-title"><p><b>{item.title}</b><small>{jaWrap(item.hint)}</small></p><button type="button" className="rbto-value" aria-expanded={sheet} aria-label={`${item.title} ${textOf(item)}。押すと細かく変えられる`} onClick={() => setSheet((v) => !v)}>{textOf(item)}</button></div>}
+    {top && <div className="rbto-title"><p><b>{item.title}</b><small style={JA_WRAP_STYLE}>{jaWrap(item.hint)}</small></p><button type="button" className="rbto-value" aria-expanded={sheet} aria-label={`${item.title} ${textOf(item)}。押すと細かく変えられる`} onClick={() => setSheet((v) => !v)}>{textOf(item)}</button></div>}
     <div ref={midRef} className="rbto-mid">
       {top && <RbtoHold label={`${item.title}を下げる`} disabled={edge[0]} onStep={(big) => nudge(-1, big)} className="rbto-pm" data-rbto-minus="">−</RbtoHold>}
       {live}
