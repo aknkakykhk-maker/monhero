@@ -1544,6 +1544,8 @@ const rhythmTitleFitSize=(text,maxPx,minPx,reservePx=0)=>
 // ★文字としての曲名が要る所(aria-label・並べ替え・長さの判定)は rhythmSongFullName の文字列のまま使う。ここは描く専用
 // clip … 副題のある曲で、題と副題をそれぞれ1行に収め、入らない分は「…」にする(曲えらびの一覧。2026-11-23 API総点検② V5・V35:
 //   副題が札の中で折れて「じゃな/い―」と言葉の途中で切れ、3行目が枠の上下で切れていた)
+// 錠の説明の「クリア」は、せまい横で省けるように分けておく(省くのは 42-refresh-f.jsx の data-rhythm-lock-long)
+const rhythmLockHintParts=(text)=>text.split('クリア').map((part,i)=><React.Fragment key={i}>{i>0&&<span data-rhythm-lock-long>クリア</span>}{part}</React.Fragment>);
 const RhythmSongName=({song,clip=false})=>{
   const title=song&&song.displayName?String(song.displayName):'';
   const sub=song&&song.subtitle?String(song.subtitle):'';
@@ -2570,7 +2572,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   字を小さくし、入らなければ2行に折り、それでも入らないときだけ「…」。縦の低い画面(高さ700以下)は一覧の場所を残すため1行のまま */}
               {(()=>{const wideVer=viewWide&&versionsOf(song).length>1,shortTate=!viewWide;/* 縦は細い欄なので曲名は1行(入らない時だけ折る) */
                 // 縦は2行ぶん(43px)の高さの中で3行まで(題と副題が別のかたまりなので)。縦の低い画面は1行、入らない曲名だけ2〜3行
-                if(rfb)return <RhythmFitTitle key={song.songId} song={song} maxPx={viewWide?18:17} oneMinPx={15} minPx={10} lines={!viewWide&&isShortScreen?4:3} maxH={viewWide?46:isShortScreen?36:42} lastH={!viewWide&&isShortScreen?46:0} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/>;
+                if(rfb)return <RhythmFitTitle key={song.songId} song={song} maxPx={viewWide?18:17} oneMinPx={15} minPx={10} lines={4} maxH={viewWide?46:isShortScreen?36:42} lastH={47} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/>;
                 const squeeze=viewWide&&noteFit>=5;/* 横で欄があふれる5段目: 9pxまで縮めて1行、入らなければ13px以下で2行まで(「…」にしない) */
                 return <RhythmFitTitle key={`${song.songId}:${squeeze?5:0}`} song={song} maxPx={squeeze?13:shortTate?15:wideVer?14:viewWide?16:17} minPx={squeeze?9:10} lines={squeeze?2:3}
                   maxH={shortTate?38:viewWide?0:43}
@@ -2654,8 +2656,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               HELL の開け方が分からなかった(2026-11-29 API総点検 AT-2611E-008)。区切りの中は折らない。
               横で助手の一言を出しているときは、2行にすると欄があふれて一言が押し出されるので、前のとおり1行(押さえると全文) */}
           {lockHint&&(viewWide&&noteShown
-            ?<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 truncate text-[10px] font-black leading-tight text-slate-400">{lockHint.split('クリア').map((part,i)=><React.Fragment key={i}>{i>0&&<span data-rhythm-lock-long>クリア</span>}{part}</React.Fragment>)}</p>
-            :<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 text-[10px] font-black leading-tight text-slate-400">{lockHint.split(' ／ ').map((part,i)=><React.Fragment key={i}>{i>0?' ／ ':''}<span className="inline-block max-w-full truncate align-bottom">{part}</span></React.Fragment>)}</p>)}
+            ?<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 truncate text-[10px] font-black leading-tight text-slate-400">{rhythmLockHintParts(lockHint)}</p>
+            :<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 text-[10px] font-black leading-tight text-slate-400">{lockHint.split(' ／ ').map((part,i)=><React.Fragment key={i}>{i>0?' ／ ':''}<span className="inline-block max-w-full truncate align-bottom">{rhythmLockHintParts(part)}</span></React.Fragment>)}</p>)}
           </div>
           {/* 横向き(🔄横も)は、詳しい欄が中で送れる作り。決定の段は欄の下に貼り付けて、送らなくても見えるようにする
               (iPhone の🔄横は画面が低く、マルチの曲えらびで「この曲で決定」が欄の下へ隠れていた・2026-11-08 社長「下が切れてる」)。
