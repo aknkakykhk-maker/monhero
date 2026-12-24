@@ -64,7 +64,7 @@ let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('OK '
       const y = boot(Object.fromEntries(s.disk)); await y.store.load(); const got = y.val(A).items.map((x) => x.uid), exp = y.val(P).members.find((m) => m.sp === 'Mocchi').exp; if (sure.some((u) => !got.includes(u))) lost.push(n); if (exp !== 100 + 50 * (got.length - 1)) half.push(n); }
     assert.deepEqual([lost.length, half.length], [0, 0], `消えた ${lost.length}・片方だけ ${half.length}`);
   });
-  await test('壊れた印が残っていても、書けなくならない', async () => { const s = boot({ [TX]: { v: 9 }, [A]: { v: 3, items: [w('a')] } }); await s.store.load(); assert.equal(await s.set('Mocchi', 0, 'a'), true); });
+  await test('壊れた印が残っていても、書けなくならない', async () => { for (const tx of [{ v: 9 }, '{こわれ', '', 'null', '[1']) { const s = boot({ [TX]: tx, [A]: { v: 3, items: [w('a')] } }); await s.store.load(); assert.equal(await s.set('Mocchi', 0, 'a'), true, JSON.stringify(tx)); } });
   await test('前の _v1・_v2 の記録は、1文字も変わらない', async () => { const s = boot(rich); await s.store.load(); await s.set('Mocchi', 2, 'c'); await s.store.update(() => ({ battle: fight(s) })); await s.use([0]); for (const k of Object.keys(old)) assert.equal(s.raw(k), JSON.stringify(old[k]), k); });
   console.log(`\n全部 OK(${n}件)`);
 })().catch((e) => { console.error('NG', e); process.exitCode = 1; });

@@ -188,7 +188,12 @@ const BQG_WEAPON_ART = Object.freeze({
   tome: Object.freeze(['images/beat-quest-weapons/tome-N.webp', 'images/beat-quest-weapons/tome-U.webp', 'images/beat-quest-weapons/tome-R.webp', 'images/beat-quest-weapons/tome-L.webp', 'images/beat-quest-weapons/tome-t05.webp', 'images/beat-quest-weapons/tome-t06.webp', 'images/beat-quest-weapons/tome-t07.webp', 'images/beat-quest-weapons/tome-t08.webp', 'images/beat-quest-weapons/tome-t09.webp', 'images/beat-quest-weapons/tome-t10.webp', 'images/beat-quest-weapons/tome-t11.webp', 'images/beat-quest-weapons/tome-t12.webp', 'images/beat-quest-weapons/tome-t13.webp', 'images/beat-quest-weapons/tome-t14.webp']),
   scythe: Object.freeze(['images/beat-quest-weapons/scythe-N.webp', 'images/beat-quest-weapons/scythe-U.webp', 'images/beat-quest-weapons/scythe-R.webp', 'images/beat-quest-weapons/scythe-L.webp', 'images/beat-quest-weapons/scythe-t05.webp', 'images/beat-quest-weapons/scythe-t06.webp', 'images/beat-quest-weapons/scythe-t07.webp', 'images/beat-quest-weapons/scythe-t08.webp', 'images/beat-quest-weapons/scythe-t09.webp', 'images/beat-quest-weapons/scythe-t10.webp', 'images/beat-quest-weapons/scythe-t11.webp', 'images/beat-quest-weapons/scythe-t12.webp', 'images/beat-quest-weapons/scythe-t13.webp', 'images/beat-quest-weapons/scythe-t14.webp']),
 });
-const bqgWeaponArt = (w) => { const a = w && BQG_WEAPON_ART[w.form]; return a && a.length ? a[Math.min(beatQuestWeaponTierOf(w), a.length) - 1] : ''; };
+//   新しい武器(持ち主の種族 sp が無い)は、装備ランクⅣまではレア度の絵(ふつう・レア・エピック・伝説)、Ⅴからは装備ランクの絵
+const bqgWeaponArt = (w) => {
+  const a = w && BQG_WEAPON_ART[w.form]; if (!a || !a.length) return '';
+  const tier = beatQuestWeaponTierOf(w), r = w.sp || tier > 4 ? -1 : ['N', 'U', 'R', 'L'].indexOf(w.rarity);
+  return a[Math.min(r >= 0 ? r + 1 : tier, a.length) - 1];
+};
 // 武器の絵(札の中)。読めなかったら仮の SVG に戻す
 const BeatQuestWeaponArt = ({ w }) => {
   const src = bqgWeaponArt(w);
