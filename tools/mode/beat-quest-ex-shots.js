@@ -2,7 +2,7 @@
 // ビートクエストの EX と合体技(r1223-270〜284)を、本物の戦いの画面で撮って確かめる。時計を止めて進めるので、何度撮っても同じコマになる。
 //   node tools/mode/beat-quest-ex-shots.js --out <フォルダ> [--size 390x844] [--scene d01|ex1|t01 …] [--again] [--every 200] [--film] [--list]
 //   --gift … 第1話で武器を受け取る場面 / --gauge … ゲージだけ
-//   --scene … 撮る合体技の印(隊はその組になる)。ex1 は1体だけの EX / --again … もう編み出した後(短い版) / --every … コマの間隔 ms / --film … 場面を 30コマ/秒で jpg に(動画の元) / --list … 合体技の一覧の画面
+//   --scene … 撮る合体技の印(隊はその組になる)。ex1 は1体だけの EX / --again … もう編み出した後(短い版) / --every … コマの間隔 ms / --dye sky,purple,red/lime,yellow,pink … 連れていく子を染めて撮る(子ごとに / で区切る。新しい組は1回これで写す) / --film … 場面を 30コマ/秒で jpg に(動画の元) / --list … 合体技の一覧の画面
 // 保存データは撮るブラウザの中だけ。通信は止める。撃った後に、覚え書きへ入ったか・ゲージが空になったか・場面が終わって技が選べるかも確かめる
 'use strict';
 const { passTitle } = require('../boot/pass-boot');
@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), args = process.argv.slice(2), 
 const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-ex'))), [W, H] = argOf('--size', '390x844').split('x').map(Number), SCENE = argOf('--scene', 'd01'), EVERY = Number(argOf('--every', '200')), AGAIN = has('--again');
 fs.mkdirSync(OUT, { recursive: true });
 const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-combo.jsx'), 'utf8') + '\nthis.C = BEAT_QUEST_COMBOS;', ctx);
-const SCENED = [...fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-combo-scene.jsx'), 'utf8').matchAll(/^  ([dt]\d\d): \{ flow/gm)].map((m) => m[1]); // 作り込んだ場面のある組
+const SCENED = [...fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-combo-scene.jsx'), 'utf8').matchAll(/^  ([dt]\d\d): (?:\{ flow|BEAT_QUEST_SCENE_)/gm)].map((m) => m[1]); // 作り込んだ場面のある組
 const combo = ctx.C.find((c) => c.id === SCENE), sps = combo ? [...combo.sps] : ['Tiger'];
 for (const s of ['Mocchi', 'Suezo', 'Tiger', 'Pixie']) if (sps.length < 3 && !sps.includes(s)) sps.push(s);
 const SEED = ({ sps, book }) => {
@@ -92,7 +92,7 @@ const SEED = ({ sps, book }) => {
       const last = await read(); must(last.length === 3 && last.every((x) => /full trio\|撃つ/.test(x)), `3体そろうと撃てる ${last.join(' ')}`);
       must(await page.evaluate(() => [...document.querySelectorAll('.bqx-g')].every((g) => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); return r.left >= p.left - 1 && r.right <= p.right + 1 && r.height >= 44; })), '撃つボタンが札の中・高さ44以上');
     } else {
-      must(hook > 0, '戦いを始める窓口'); await page.evaluate(() => window.__bq.begin()); await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }); await page.waitForTimeout(1500);
+      must(hook > 0, '戦いを始める窓口'); await page.evaluate(() => window.__bq.begin()); if (has('--dye')) await page.evaluate((cs) => window.__bq.store().update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m, i) => (cs[i] ? { ...m, colors: cs[i] } : m)) } })), argOf('--dye', '').split('/').map((x) => x.split(','))); await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }); await page.waitForTimeout(1500);
       await page.waitForSelector('[data-beat-quest-ex-pick]', { timeout: 8000 }); await shot(`${tag}-00-gauge`);
       for (let i = 0; i < (combo ? combo.sps.length : 1); i++) await page.evaluate((i) => document.querySelectorAll('[data-beat-quest-mem]')[i].querySelector('[data-beat-quest-ex-pick]').click(), i);
       await page.waitForTimeout(400); await shot(`${tag}-01-panel`); must(await page.evaluate(() => document.querySelector('[data-beat-quest-ex-panel]').dataset.beatQuestExPanel) === (combo ? (AGAIN ? 'combo' : 'spark') : 'ex'), '撃つ板の合図');
