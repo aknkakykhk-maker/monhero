@@ -813,12 +813,14 @@ const bqgCmp = (it, curIt) => { const a = beatQuestItemFx(it), c = curIt ? beatQ
 // 防具・アクセの装備ランクは、武器と同じく札の右下にローマ数字(Ⅰ〜Ⅹ)だけを出す。「○段」の字は出さない(社長 12/17・r1217-002 と同じ)
 //   位の項目が無い今の品も、その品が当たる位で出す(beatQuestGearRankOf・台帳 r1217-009)
 const bqgArmorRoman = (it) => { const t = typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf(it) : bqgArmorTier(it); return t ? (BEAT_QUEST_WEAPON_ROMAN[t] || String(t)) : ''; };
+// 持ち主の顔は、染めた色で出す(隊にいない子は、しまってある染めを見る)
+const bqgOwnerOf = (sp) => { const p = BEAT_QUEST_STORE.get().party || {}; return (Array.isArray(p.members) && p.members.find((x) => x.sp === sp)) || { sp, colors: ((p.look || {})[sp] || {}).colors }; };
 const BeatQuestGearTile = ({ it, deferArt = false, on = false, owner = '', cmp = 0, isNew = false, dim = false, chk = false, onClick, ...rest }) => {
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], tier = bqgArmorRoman(it);
   return (
     <button type="button" {...rest} className={`mhqg-tile r${bqgRealRarity(it)}${dim ? ' dim' : ''}`} aria-pressed={on} aria-label={beatQuestItemName(it) || b.name} onClick={onClick}>
       <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} deferArt={deferArt} />
-      {owner ? <img className="own" src={beatQuestFaceSrc(owner)} alt="" draggable={false} /> : null}
+      {owner ? <BeatQuestFace className="own" m={bqgOwnerOf(owner)} size={32} /> : null}
       {cmp ? <i className={`cmp num ${cmp > 0 ? 'up' : 'down'}${tier ? ' hi' : ''}`}>{cmp > 0 ? '▲' : '▼'}{Math.abs(cmp)}</i> : null}
       {it.plus ? <i className="pl num">+{it.plus}</i> : null}
       {it.star > 1 ? <i className="st num">★{it.star}</i> : null}
@@ -1683,7 +1685,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack }) => {
               return <button key={it.uid} type="button" className={'r' + rarity} data-beat-quest-story-candidate={it.base} disabled={commitBusy} onClick={() => { setCandidate(it.uid); setNotice(''); }}>
                 <span className="art">{it.from === 'dungeon' && typeof rhythmDungeonGearArtSrc === 'function' && rhythmDungeonGearArtSrc(it)
                   ? <img src={rhythmDungeonGearArtSrc(it)} alt="" draggable={false} /> : <BeatQuestItemArt baseId={it.base} rank={bqgRank(it)} />}</span>
-                <span className="label"><b>{advFullName(it)}</b><small><i>{rarity}</i> ・ {it.uid === storyCurrent?.uid ? (wearer || '自分') + '（装備中）' : wearer || '未装備'}</small></span>
+                <span className="label"><b>{advFullName(it)}</b><small><i>{(BEAT_QUEST_RARITY_BY_ID[rarity] || BEAT_QUEST_RARITIES[0]).name}</i> ・ {it.uid === storyCurrent?.uid ? (wearer || '自分') + '（装備中）' : wearer || '未装備'}</small></span>
               </button>;
             })}
           </div>
