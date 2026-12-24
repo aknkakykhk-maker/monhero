@@ -158,9 +158,9 @@ const BEAT_QUEST_QUIRKS = Object.freeze({
   swell: Object.freeze({ name: 'ふくらむ', up: 0.6, text: '体力が減るほど攻撃が上がる' }),
   shell: Object.freeze({ name: '固い守り', taken: 0.6, text: '受けるダメージが減る。防御ダウンの間だけ崩れる' }),
   twice: Object.freeze({ name: '追い風', at: 0.5, text: '体力が半分を切ると、1ラウンドに2回動く' }),
-  aimWeak: Object.freeze({ name: 'にらむ', up: 1.6, text: 'いちばん弱った子を狙い、強く攻撃する' }),
+  aimWeak: Object.freeze({ name: 'にらむ', up: 1.6, text: '1番弱った相手を狙い、強く攻撃する' }),
   steal: Object.freeze({ name: '盗む', every: 2, heal: 0.1, text: '2回に1回、味方の強化を1種類取って元気になる' }),
-  echo: Object.freeze({ name: 'こだま', back: 0.77, max: 0.35, text: 'いちばん強く撃った子へ、強さに合わせて返す' }),
+  echo: Object.freeze({ name: 'こだま', back: 0.77, max: 0.35, text: '1番強く撃った相手へ、強さに合わせて返す' }),
   charge: Object.freeze({ name: 'ためる', every: 3, big: 2, small: 0.85, text: '3回に1回、大技を撃つ' }),
   cheer: Object.freeze({ name: '歓声', up: 0.12, max: 10, text: 'ラウンドごとに攻撃が上がる。弱体をかけると静まる' }),
 });

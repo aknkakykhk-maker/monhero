@@ -72,6 +72,7 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
   const s10 = setup(10), { arms, armWield, armSlots, ...old } = s10.equip, plain = start(10, { ...s10, equip: old });
   ok('新しい武器を渡さない戦いは、前の決まりのまま', !plain.armed && !plain.foe.quirks && plain.members.every((m) => m.guts === 100 && m.ab === undefined) && !JSON.stringify(turn(plain, plain.members[plain.queue[0].i]?.techs[0])).includes('armActed'));
   const st = start(10, s10); ok('始まり: ガッツ60・1体に武器の技4つ・敵に癖', st.armed && st.members.every((m) => m.guts === 60 && m.techs.length === 4 && m.techs.every((id) => id.startsWith('wa:'))) && same(st.foe.quirks, ['shell', 'charge']));
+  ok('フロリエルも相棒に選べる(全部で31体)', Q.beatQuestStarterChoices().length === 31 && Q.beatQuestStarterChoices().includes('Floriel'), Q.beatQuestStarterChoices().length);
   const s1 = start(1, setup(1)); ok('武器1本なら、残りは自分の技', s1.members[0].techs.length === 3 && s1.members[0].techs[0].startsWith('wa:') && !s1.members[0].techs[1].startsWith('w'));
   ok('もぐもぐ: 1ラウンド目は敵の番が無い・2ラウンド目はある', who(s1) === '0' && who(turn(s1, Q.BEAT_QUEST_REST_ID)).includes('F'));
   let s4 = start(4, setup(4)); s4.foe.hp = Math.floor(s4.foe.hpMax * 0.4); while (s4.round === 1 && !s4.over) s4 = turn(s4, Q.BEAT_QUEST_REST_ID, 1); ok('追い風: 半分を切ると、次のラウンドの最後にもう1回動く', who(s4).split('F').length === 3 && who(s4).endsWith('F'), who(s4));

@@ -17,6 +17,7 @@ const defs = (source, names) => names.map((name) => {
   return body.slice(0, end.index + end[0].length);
 }).join('\n');
 const Q = vm.runInNewContext([
+  read('data/ally-monsters.js').split('\n')[0], // フロリエルの公開の印(本体と同じく31体にする)
   defs(read('data/ally-monsters.js'), ['HERO_ATK_NAMES']),
   read('data/assistant-masmon-techs.js'),
   defs(part('32-tactics-units'), [
