@@ -33,7 +33,7 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
 // 技 → 舞台の振り付け [種族, 技の名前, 借り物か]。無ければ null
 const beatQuestBoutMoveOf = (sp, tech, foe) => {
   const f = MSX_FX_FAMILY[sp], t = String(tech || ''); if (!f) { const L = Object.hasOwn(BEAT_QUEST_BOUT_LEND, t) ? BEAT_QUEST_BOUT_LEND[t] : null; return L && foe ? [L[0], L[1], true] : null; }
-  const N = BEAT_QUEST_BOUT_NEAR[f] || {}, own = sp === 'Floriel' ? (beatQuestTechsOf(sp).find((x) => x.name === t) || {}).bqRuleName : '', n = own || t; if (Object.hasOwn(N, n)) return [sp, N[n], false];
+  const N = BEAT_QUEST_BOUT_NEAR[f] || {}, n = t; if (Object.hasOwn(N, n)) return [sp, N[n], false];
   if (f === 'mocchi' && /モッチ砲/.test(n)) return [sp, /^(大モッチ砲|モッチ砲)$/.exec(n) ? n : /大モッチ砲$/.test(n) ? '大モッチ砲' : /超|身勝手/.test(n) ? '超モッチ砲' : 'モッチ砲', false];
   if ((beatQuestTechsOf(sp) || []).some((x) => x.name === t)) return [sp, n, false]; const base = foe ? beatQuestFxBaseTech(sp, t) : ''; return base ? [sp, base, false] : [sp, n, false];
 };
