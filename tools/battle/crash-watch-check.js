@@ -195,14 +195,19 @@ const ok = (cond, msg) => { console.log(`${cond ? 'OK' : 'NG'}: ${msg}`); if (!c
     {
       const beat = now - 60000;
       const { ctx, page, errors, toHome } = await boot({ v: 1, open: true, screen: 'RHYTHM_PLAY', mode: '', since: now - 600000, beat, mem: 60, trail: '390x797@3;600 RHYTHM_PLAY n524 i4 c0.7', hb: { f: beat, i: beat, g: 5, lt: 0, ln: 0, v: 'v', n: '4g' } });
-      await page.addInitScript(([b]) => { if (sessionStorage.getItem('__hbSeeded')) return; sessionStorage.setItem('__hbSeeded', '1'); const r = indexedDB.open('mh_crash_hb_v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('hb'); r.onsuccess = () => { r.result.transaction('hb', 'readwrite').objectStore('hb').put({ w: b + 1000, m: b + 1000, s: 'h152 x4 0,0.3,0.7' }, 'k'); }; }, [beat]);
+      await page.addInitScript(([b]) => { if (sessionStorage.getItem('__hbSeeded')) return; sessionStorage.setItem('__hbSeeded', '1'); const r = indexedDB.open('mh_crash_hb_v1', 1); r.onupgradeneeded = () => r.result.createObjectStore('hb'); r.onsuccess = () => { r.result.transaction('hb', 'readwrite').objectStore('hb').put({ w: b + 1000, m: b + 1000, s: 'h152 x4 0,0.3,0.7 p0.02 g0.05 r0.12' }, 'k'); }; }, [beat]);
       await toHome();
       const tr = await page.evaluate(() => { const l = JSON.parse(localStorage.getItem('mh_crash_log_v1') || '[]'); return l[0] ? String(l[0].trail) : ''; });
-      ok(/;wk0 wb1 st h152 x4 0,0\.3,0\.7$/.test(tr), `⑪ 始まりの細かい足あとが次の起動で足あとの後ろに付く(${tr.slice(-60)})`);
+      ok(/;wk0 wb1 st h152 x4 0,0\.3,0\.7 p0\.02 g0\.05 r0\.12$/.test(tr), `⑪ 始まりの細かい足あとが次の起動で足あとの後ろに付く(${tr.slice(-60)})`);
       const readDb = () => page.evaluate(() => new Promise((res) => { const r = indexedDB.open('mh_crash_hb_v1', 1); r.onsuccess = () => { const q = r.result.transaction('hb').objectStore('hb').get('k'); q.onsuccess = () => res(q.result || null); }; r.onerror = () => res(null); }));
       await page.evaluate(() => CRASH_WATCH.note('RHYTHM_PLAY', ''));
       await page.waitForTimeout(1000); const a = await readDb();
-      ok(a && /^h\d+ x\d+ 0,0\.3,0\.7$/.test(a.s) && Date.now() - a.w < 900, `⑪ 演奏画面に入ったら、3秒ごとの書き込みを待たずに刻む(${JSON.stringify(a)})`);
+      ok(a && /^h\d+ x\d+ 0,0\.3,0\.7 p[\d.]+ r[\d.]+$/.test(a.s) && Date.now() - a.w < 900, `⑪ 演奏画面に入ったら、3秒ごとの書き込みを待たずに刻む(${JSON.stringify(a)})`);
+      // 最初の0.3秒の印(2026-12-24): 光の描画の印は1曲に1回だけ・画面を替わる知らせより先に作られた時は 0秒・演奏を出た後は書かない
+      await page.evaluate(() => { CRASH_HB.startStep('g'); CRASH_HB.startStep('g'); CRASH_HB.startStep('p'); }); await page.waitForTimeout(200); const g1 = await readDb();
+      ok(g1 && /^h\d+ x\d+ 0,[\d.,]+ p[\d.]+ r[\d.]+ g[\d.]+$/.test(g1.s), `⑪ 印は1曲に1回ずつ、前からの形の後ろに付く(${JSON.stringify(g1 && g1.s)})`);
+      await page.evaluate(() => { CRASH_WATCH.note('HOME', ''); CRASH_HB.startStep('g'); CRASH_WATCH.note('RHYTHM_PLAY', ''); }); await page.waitForTimeout(200); const g2 = await readDb();
+      ok(g2 && /^h\d+ x\d+ 0 g0 p[\d.]+ r[\d.]+$/.test(g2.s), `⑪ 画面の知らせより先に作った光の描画は 0秒で残る(${JSON.stringify(g2 && g2.s)})`);
       await page.evaluate(() => CRASH_WATCH.note('HOME', ''));
       await page.waitForTimeout(3600); const b = await readDb();
       ok(b && !b.s, `⑪ 演奏画面を出たら消える(${JSON.stringify(b)})`);
