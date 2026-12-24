@@ -11,6 +11,7 @@
 // ① 裏の作業で作った絵が、画面側で作った絵と1画素も違わない(縮小して作るモッチーは画面側のまま)
 // ② 染色したマスモン40体のセーブで、起動して初めてマスモン一覧を開いても長く止まらない(止まった合計1.5秒未満・最長0.4秒未満)
 // ③ 染め絵の控えの上限を超えるほど持っていても、表示中の絵が欠けない(blob: のURLを使用中に片づけない)
+// ④ 部位の絵(getDyeRegionMasks・2026-12-25 から裏の作業)が、画面側で作った絵と1画素も違わない。裏の作業が使えない・返事をしない端末でも同じ絵が出る
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -20,6 +21,8 @@ let playwright;
 try { playwright = require(path.join(ROOT, 'tools', 'node_modules', 'playwright')); } catch (_) {
   try { playwright = require('playwright'); } catch (e) { console.log('SKIP: playwright が無いので測れません'); process.exit(0); }
 }
+
+const { passBoot } = require('../boot/pass-boot'); // 起動の画面を通る共通の部品。ブラウザを開く前に読む(1回目の「画面をタップ」も押す)
 
 let failed = 0;
 const check = (name, ok, detail = '') => {
@@ -91,6 +94,25 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
       check('① 縮小しない絵は、裏の作業(blob:)で作っている', rows.filter((r) => r.baseId !== 'Mocchi').every((r) => r.worker), JSON.stringify(rows.map((r) => [r.baseId, r.worker])));
       await page.close();
     }
+    // ④ 部位の絵。作り方を3通りに替えて、同じ絵になるか
+    {
+      const page = await browser.newPage();
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
+      await page.waitForFunction(() => typeof getDyeRegionMasks === 'function' && typeof ALL_PLAYER_MONSTERS !== 'undefined', null, { timeout: 90000 });
+      const rows = await page.evaluate(async () => {
+        const px = async (url) => { const img = new Image(); img.src = url; await img.decode(); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0); return [c.width, x.getImageData(0, 0, c.width, c.height).data]; };
+        const same = async (a, b) => { if (!a || !b || a.length !== b.length) return -1; let diff = 0; for (let k = 0; k < a.length; k++) { const [w1, d1] = await px(a[k]), [w2, d2] = await px(b[k]); if (w1 !== w2 || d1.length !== d2.length) return -1; for (let i = 3; i < d1.length; i += 4) if (d1[i] !== d2[i]) diff++; } return diff; };
+        const post = Worker.prototype.postMessage; let asked = 0, mute = false; Worker.prototype.postMessage = function (m, ...r) { if (m && m.ink) { asked++; if (mute) return undefined; } return post.call(this, m, ...r); };
+        const make = async (id, how) => { _dyeRegionMaskCache.clear(); asked = 0; const keep = _dyeRecolorWorker, ms = _dyeMaskWait.ms;
+          if (how === 'broken') { _dyeRecolorWorker = null; _dyeRecolorWorkerBroken = true; } if (how === 'mute') { mute = true; _dyeMaskWait.ms = 50; await new Promise((r) => setTimeout(r, 60)); }
+          const u = await getDyeRegionMasks(id, ALL_PLAYER_MONSTERS[id].imgUrl), n = asked; _dyeRecolorWorker = keep; _dyeRecolorWorkerBroken = false; mute = false; _dyeMaskWait.ms = ms; return [u, n]; };
+        const out = []; for (const id of ['Mocchi', 'Pandora', 'Eiki', 'Tiger', 'Iblis', 'Ghost']) { const [w, n] = await make(id, 'worker'), [m, n2] = await make(id, 'broken'), [q, n3] = await make(id, 'mute'); out.push({ id, parts: w && w.length, asked: n, side: n2, muted: n3, a: await same(w, m), b: await same(m, q) }); } return out;
+      });
+      for (const r of rows) check(`④ ${r.id}: 部位の絵 ${r.parts}枚が、裏の作業・画面側・返事が無い時で同じ`, r.a === 0 && r.b === 0 && r.parts >= 3, `違う画素 ${r.a}個 / ${r.b}個`);
+      check('④ 部位の絵は裏の作業に頼んでいる(使えない時は頼まない)', rows.every((r) => r.asked === 1 && r.side === 0 && r.muted === 1), JSON.stringify(rows.map((r) => [r.id, r.asked, r.side, r.muted])));
+      await page.close();
+    }
     // ②③ 起動して初めてマスモン一覧を開く
     for (const [n, label] of [[40, '②'], [150, '③']]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -108,10 +130,7 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
       // 起動直後に流れるお話(きゅうこの加入など)は見たことにする(2026-10-23 きゅうこの公開で、お話が画面を覆って止まった)
       await page.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
-      await page.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 90000 });
-      await page.getByText('TAP TO START').click();
-      await page.waitForTimeout(2500);
-      await page.mouse.click(195, 422);
+      await passBoot(page, { timeout: 90000 });
       await page.waitForTimeout(2000);
       await page.evaluate(() => { setInterval(() => { const d = document.querySelector('[role=dialog]'); if (!d) return; const b = d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]') || [...d.querySelectorAll('button')].find((x) => /受け取|閉じる|とじる|OK|(?:始|はじ)める|(?:分|わ)かった|^次へ|あとで|見た/.test(x.innerText)); if (b) b.click(); }, 250); });
       await page.waitForFunction(() => document.querySelector('button[data-home-fac="management"]') && !document.querySelector('[role=dialog]'), null, { timeout: 60000 });
