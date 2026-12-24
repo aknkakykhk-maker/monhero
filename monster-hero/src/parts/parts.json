@@ -438,6 +438,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-foe-look.jsx",
+      "role": "ビートクエストのボスの見せ方(r1223-371・372)。大きさ・背の影・逆光・地面の明暗・目の光・癖の気配・ライフが減った時の変わり方の表と BeatQuestFoeLook、登場の場面 BeatQuestFoeEntrance。使うのは 39-beat-quest-battle.jsx。表に無い敵は今までどおり"
+    },
+    {
       "file": "39-beat-quest-combo.jsx",
       "role": "ビートクエストの合体技(r1223-270〜298)の表と計算だけ。2体62・3体16の組と名前とヒント(仮。直すのはこの表の1か所)・表を読んで起きる合体技を探す・効果の説明文・見えてくる段・覚え書きの新しいキー mh_beat_quest_combo_v1 の正規化。撃つ計算は 39-beat-quest-ex.jsx・読み書きは 80-screen-rhythm-quest.jsx。画面へはまだつないでいない",
       "pure": true
