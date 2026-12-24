@@ -1,4 +1,4 @@
-// 起動の画面「円盤石の扉」(2026-12-23 社長「A 円盤石の扉」。押すのは1回)。形は index.html の .mhb.is-door / .bd-*(静的な画面と同じ物)。
+// 起動の画面「円盤石の扉」(2026-12-23 社長「A 円盤石の扉」。押すのは2回 = 1回目で音が解けてタイトルの曲が流れ、2回目で始まる。2026-12-24 社長「タップ2回に戻す」)。形は index.html の .mhb.is-door / .bd-*(静的な画面と同じ物)。
 // 出すかどうかは index.html が決めた window.__mhBootDoor(新しいホームの印 HOME_REFRESH_PUBLIC_RELEASE と同じ値。公開前は「新しいホームを見る」を選んだ端末だけ)。
 // 印が切の間は、60-app.jsx の今までの起動の画面・タイトル・入場がそのまま動く
 // 起動の段が済んだことを、輪へ知らせる(扉の形でない時は何もしない)
@@ -6,8 +6,10 @@ const bootDoorStep = (name) => { try { if (window.__mhDoorGauge) window.__mhDoor
 bootDoorStep('half'); // 本体がここまで動いた
 const bootDoorOn = () => { try { return window.__mhBootDoor === true; } catch (_) { return false; } };
 
+// 1回目を押してから「TAP TO START」が出るまで。このあいだの押しは受けない(1回目の指の続きで、始まってしまわないように)
+const BOOT_DOOR_TAP_GAP_MS = 600;
 // 読み込み中(ready=false)と、押せるようになったあと(ready=true)の画面
-function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, onArt, onArtFail, calm, pressed, onStart, unread, onNews, onSettings, playerId, modal }) {
+function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, onArt, onArtFail, calm, pressed, step, onTap, onStart, unread, onNews, onSettings, playerId, modal }) {
   useEffect(() => {
     if (ready || typeof window.__mhBootTip !== 'function') return undefined;
     window.__mhBootTip(); const timer = setInterval(window.__mhBootTip, 500);
@@ -18,15 +20,18 @@ function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, on
   useEffect(() => { bootDoorStep('react'); }, []);
   const stop = (e) => e.stopPropagation();
   return (
-    <main className={`mh-boot-screen mhb is-door ${ready ? 'is-ready' : 'is-loading-door'} ${calm ? 'is-calm' : ''}`} data-door-art={artId} data-door-shape={shape} aria-label="モンスターヒーロー">
+    <main className={`mh-boot-screen mhb is-door ${ready ? 'is-ready' : 'is-loading-door'} ${calm ? 'is-calm' : ''}`} data-door-art={artId} data-door-shape={shape} aria-label="モンスターヒーロー" onPointerDownCapture={ready ? onTap : undefined}>
       <div className="bd-art"><img className={`mhb-art ${artOn ? 'is-on' : ''} ${artInstant ? 'is-now' : ''}`} data-boot-bg src={art} alt="" aria-hidden="true" onLoad={onArt} onError={onArtFail}/><i className="bd-veil" aria-hidden="true"></i></div>
       <div className="bd-slab">
         <i className="bd-seat" aria-hidden="true"></i><i className="bd-ring" data-boot-gauge aria-hidden="true"><span className="r"><i></i></span><span className="l"><i></i></span></i><span className="bd-disc" data-boot-art aria-hidden="true"><i></i></span>
         {ready ? <>
           <button type="button" className="bd-btn is-news" disabled={pressed} onPointerDown={stop} onClick={onNews}><HomeNewsMark/><span>お知らせ</span>{unread > 0 && <em data-changelog-entry-count={unread} aria-label={`未読${unread}件`}>{unread > 99 ? '99+' : unread}</em>}</button>
           <button type="button" className="bd-btn is-set" disabled={pressed} onPointerDown={stop} onClick={onSettings}><Settings size={20} aria-hidden="true"/><span>設定</span></button>
+          {/* step: 'tap'=1回目を待つ(画面のどこを押してもよい。上の onPointerDownCapture が受ける)/ 'sound'=押した直後(押しを受けない)/ 'start'=2回目を待つ */}
+          {/* 押した直後も、薄くするだけで残す。触っている物を消すと、iPhone では指を離した合図が画面へ届かず、音が解けないことがある */}
+          {step !== 'start' && <button type="button" className={`bd-tap ${step === 'sound' ? 'is-off' : ''}`} data-ui-se="none" onClick={onTap}>画面をタップ</button>}
           {/* data-ui-se="none": 押した瞬間に aria-disabled が付くので、共通のボタンの音が「押せない」音を鳴らしてしまうのを防ぐ */}
-          <button type="button" className={`mhg-plate mhb-start bd-start ${pressed ? 'is-down' : ''}`} data-ui-se="none" aria-disabled={pressed || !!modal} onPointerDown={onStart}>TAP TO START</button>
+          {step === 'start' && <button type="button" className={`mhg-plate mhb-start bd-start ${pressed ? 'is-down' : ''}`} data-ui-se="none" aria-disabled={pressed || !!modal} onPointerDown={onStart}>TAP TO START</button>}
           <small className="bd-ver">VERSION {BUILD_DATE}{playerId && <> <span>ID {playerId}</span></>}</small>
         </> : <>
           <p className="bd-label" data-boot-label>{String(label).replace('を', 'を\u200b')}</p><strong className="bd-pct" data-boot-pct></strong>

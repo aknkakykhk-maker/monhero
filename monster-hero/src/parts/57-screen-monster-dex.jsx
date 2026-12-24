@@ -256,6 +256,7 @@ function useDexSkillStageFit(caster){
 }
 
 function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMonsterIds, masuMons, dexColorKey, getAtkSkillLevels, getUniqueSkillLevels, onMissing, onBackToDetail, onStopPreview, onPlayPreview }) {
+      const [game,setGame]=useState(dexTakeSkillGame); // どの遊びの技を見ているか(battle / success)。保存しない
       const [idleMotion]=useDexIdleMotion();
       const stageRef=useDexSkillStageFit(dexMonsterId);
       const monsters=dexMonsterList();
@@ -281,10 +282,15 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
       // 変身前の姿がある子(フロリエル)は、待っている間は変身前。技を再生すると変身後に替わり、その瞬間に光る(2026-12-20 社長「変身から見れるようにして」・バトルと同じ monsterBattleFormSrc)
       const previewHasForms=typeof monsterHasBeforeForm==='function'&&monsterHasBeforeForm(mon.id)&&!!mon.imgUrl;
       const previewFormSrc=previewHasForms&&typeof monsterBattleFormSrc==='function'?monsterBattleFormSrc(mon.id, mon.imgUrl, !!previewAnim):null;
-      return <div data-mh-screen data-dex-skill-stage className={SCREEN_SHELL_CLASS}>
-        <style>{DEX_SKILL_STAGE_CSS}</style>
+      // その子に技が無い遊びは出さない(1つだけなら切り替えも出さない)
+      const games=[{id:'battle',label:'モンヒロバトル'},...(dexMonsucHas(mon.id)?[{id:'success',label:'モンヒロサクセス'}]:[])];
+      const gameNow=games.some(x=>x.id===game)?game:'battle';
+      return <div data-mh-screen data-dex-skill-stage data-dex-skill-seg={games.length>1?gameNow:undefined} className={SCREEN_SHELL_CLASS}>
+        <style>{DEX_SKILL_STAGE_CSS}{DEX_MONSUC_CSS}</style>
         <ScreenHead title={mon.name} accent="text-amber-100" note="攻撃アクション"
           onBack={backToDetail} backLabel="図鑑の詳細へ戻る" compact wrapTitle/>
+        {games.length>1&&<div className="dxm-seg"><SegSwitch items={games} value={gameNow} aria-label="遊びの切り替え" onChange={(v)=>{if(v===gameNow)return;Audio_.se.tap();onStopPreview();setGame(v);}}/></div>}
+        {gameNow==='success'?<DexMonsucTechs mon={mon} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)}/>:<>
         <div ref={stageRef} data-attack-preview-stage data-dex-detached-flower={detachedFlower?'':undefined}>
           {/* 飛び道具・全身を一緒に収める。共通部品へは従来どおりの距離を渡す。 */}
           <div data-attack-preview-art>
@@ -312,7 +318,7 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
               </div>}
             </div>;
           })}
-        </div>
+        </div></>}
       </div>;}
 
 // モンスターのタイプの小さな印(確認待ちの試作 MONSTER_TYPES。切のときは何も出さない)
@@ -549,15 +555,15 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
               : <span className="min-h-[44px]" aria-hidden="true"/>}
           </div>
         </div>
-        {unlocked&&colorSheetOpen&&<DexMasuColorSheet masuMons={masuMons} mon={mon} value={dexColorKey} onSelect={onSelectColor} onClose={()=>setColorSheetOpen(false)}/>}
-        {unlocked&&Array.isArray(tryDyeDraft)&&<DexTryDyeSheet mon={mon} draft={tryDyeDraft} onChange={onTryDyeChange} onCustom={onTryDyeCustom} src={formSrc} before={formNow==='before'}
+        {unlocked&&colorSheetOpen&&shellWindow(<DexMasuColorSheet masuMons={masuMons} mon={mon} value={dexColorKey} onSelect={onSelectColor} onClose={()=>setColorSheetOpen(false)}/>)}
+        {unlocked&&Array.isArray(tryDyeDraft)&&shellWindow(<DexTryDyeSheet mon={mon} draft={tryDyeDraft} onChange={onTryDyeChange} onCustom={onTryDyeCustom} src={formSrc} before={formNow==='before'}
           onReset={()=>{Audio_.se.tap();onTryDyeReset();}} onClose={onCloseTryDye}
           onApply={()=>{Audio_.se.tap();
             // いま見ている姿の色だけ替え、もう一方の姿の色はそのまま残す(変身前の姿が無い子は今までどおり)
             const cur=dexSelectedColors(masuMons, mon.id, dexColorKey);
             const after=hasForms&&formNow==='before'?(cur?Array.from(cur):[]):tryDyeDraft.slice();
             const before=hasForms?(formNow==='before'?tryDyeDraft.slice():((cur&&cur.colorsBefore)||[])):[];
-            onSelectColor(dexHasColors(after)||dexHasColors(before)?(hasForms?{colors:after,colorsBefore:before}:{colors:after}):null);onCloseTryDye();}}/>}
+            onSelectColor(dexHasColors(after)||dexHasColors(before)?(hasForms?{colors:after,colorsBefore:before}:{colors:after}):null);onCloseTryDye();}}/>)}
         {/* 下半分: 情報カード */}
         <div className="flex-1 min-h-0 pt-3 [@media(orientation:landscape)_and_(max-height:500px)]:pt-0 [@media(orientation:landscape)_and_(max-height:500px)]:self-stretch [@media(orientation:landscape)_and_(max-height:500px)]:py-1 [@media(orientation:landscape)_and_(max-height:500px)]:min-w-0">
           <div className="w-full max-w-md mx-auto h-full flex flex-col min-h-0 mhrc-dexcard rounded-2xl border border-amber-500/60 bg-gradient-to-b from-amber-950/50 to-slate-950 p-3">
@@ -581,9 +587,11 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
               <p className="font-bold leading-relaxed text-slate-200 break-words whitespace-pre-line">{helpWrap(dexEntryDescription(mon))}</p>
             </div>
             {unlocked?(<>
-              <ScreenTabs className="mt-2" value={tab} onChange={onSelectTab}
+              {/* 低い画面では札を丸ごと送る(42-refresh-c)。タブを押したら、その中身が見える所まで動かす */}
+              <ScreenTabs className="mt-2 shrink-0" value={tab} onChange={id=>{onSelectTab(id);requestAnimationFrame(()=>{const body=document.querySelector('[data-dex-tab-body]'),card=body&&body.closest('.mhrc-dexcard');
+                if(card&&card.scrollHeight>card.clientHeight+1) card.scrollTop+=body.previousElementSibling.getBoundingClientRect().top-card.getBoundingClientRect().top-8;});}}
                 items={tabs.map(([id,label])=>({id,label,color:'#d97706'}))}/>
-              <div className="flex-1 min-h-0 overflow-y-auto mh-scroll pr-0.5">
+              <div data-dex-tab-body className="flex-1 min-h-0 overflow-y-auto mh-scroll pr-0.5">
                 {tab==='basic'&&(<div data-dex-tab-basic>
                   {row('主血統', main.name)}
                   {row('副血統', sub.name)}
@@ -615,6 +623,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
                   </div>
                 </div>)}
                 {tab==='skills'&&(<div data-dex-tab-skills className="space-y-2">
+                  <DexMonsucDoor mon={mon} onOpen={()=>{stopDexAttackPreview();Audio_.se.tap();onOpenAttackPreview();}}/>
                   <div>
                     <div className="text-[10px] font-black text-amber-300/90 mb-1 text-center tracking-widest">通常技</div>
                     {skillPills(getAtkSkillLevels(mon), 'border-white/10 bg-red-950/25')}

@@ -6,8 +6,9 @@
 //
 // 押し方は2通りあり、どちらでも同じ呼び方で通る(どちらかは、開いたページの window.__mhBootDoor で決まる):
 //   今までの形   … TAP TO START → タイトル画面の「トップ画面へ進む」の2回
-//   円盤石の扉   … TAP TO START の1回だけ(21-boot-door.jsx。印は HOME_REFRESH_PUBLIC_RELEASE)。タイトル画面は出ない
+//   円盤石の扉   … 画面をタップ(1回目・first-tap.js が押す)→ TAP TO START(2回目)。21-boot-door.jsx。印は HOME_REFRESH_PUBLIC_RELEASE。タイトル画面は出ない
 // ★押せなければ、どちらの形でも時間切れで失敗する(通ったことにしない)。
+require('./first-tap'); // 扉の1回目「画面をタップ」を押す(TAP TO START はその後に出る)
 const TITLE = 'button[aria-label="トップ画面へ進む"]';
 
 // ページの中で見る形。'title'=タイトル画面が出ている / 'game'=扉を通ってゲームに入った / ''=まだ

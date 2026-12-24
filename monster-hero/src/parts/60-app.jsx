@@ -704,6 +704,10 @@ function MonsterHeroGame() {
   // refも併用し、pointerdown直後のclickが同じ操作でトップ遷移を始めないよう同期的に判定する。
   const [bootSoundUnlocked, setBootSoundUnlocked] = useState(false);
   const bootSoundUnlockedRef = useRef(false);
+  // 円盤石の扉の段: 'tap'(1回目を待つ)→ 'sound'(押した直後)→ 'start'(「TAP TO START」を待つ)。音を切っている人は鳴らす曲が無いので、初めから 'start'(下の doorStep)
+  const [doorTap, setDoorTap] = useState('tap');
+  const doorTapRef = useRef('tap');
+  const doorBgmFadeRef = useRef(null); // 扉から入った画面の曲へ、なめらかに替えている間だけ、その曲
   // 虹★は起動完了を待たせず裏で読み込み、表示前に可能ならデコードまで済ませる。
   useEffect(() => {
     const image = new Image();
@@ -991,6 +995,11 @@ function MonsterHeroGame() {
     autoTurnScheduledRef.current = false;
     autoPostWaveRunningRef.current = false;
     autoPostWaveScheduledRef.current = false;
+    // ★結果の時計(runResultFx)も止める。止めないと、カードを選んだ直後(周の始めの約0.5秒)に離れた時、
+    //   片づけた後で「次の戦い」だけが始まり、その画面へ引き戻される(2026-12-24 ミハリくん)
+    const resultClock = resultFxClockRef.current;
+    if (resultClock) { resultClock.done = true; clearTimeout(resultClock.timer); resultFxClockRef.current = null; }
+    teachingCommitRef.current = false;
     // ★演出の state も、ここで必ず捨てる
     //   (2026-09-20・ユーザー報告「デバッグモードでバトル確認しようとしたら
     //    近距離に誰もいないのに攻撃アクションが起きる」)。
@@ -3409,6 +3418,7 @@ function MonsterHeroGame() {
   const changeSeVolume = (v) => { const nv = Math.max(0, Math.min(100, v)); setSeVolumeRaw(nv); noteUltraAudioManualChange(); setQuickMuted(false); if (!audioUnlocked) setAudioUnlocked(true); Audio_.unlock(true); };
   const changeBgmVolume = (v) => { const nv = Math.max(0, Math.min(100, v)); setBgmVolumeRaw(nv); noteUltraAudioManualChange(); setQuickMuted(false); if (!audioUnlocked) setAudioUnlocked(true); Audio_.unlock(true); };
   const audioMuted = !audioOn;
+  const doorStep = audioMuted && doorTap === 'tap' ? 'start' : doorTap;
   // 「音が出ないとき」(音量設定の中)。開いているあいだだけ音の出口を見張る
   const [showAudioDiag, setShowAudioDiag] = useState(false);
   const [audioDiag, setAudioDiag] = useState(null);
@@ -5465,22 +5475,24 @@ function MonsterHeroGame() {
   //  ・クイックの∞周回だけ(チャレンジ・プロ・極限・種族は全国ランキング対象なので裏で回さない)
   //  ・演奏中は止める(曲が終われば自動で再開する)
   //  ・タブが見えていないときは、これまでどおり stopAllAuto で止まる
-  const rhythmBackgroundRun = runStage !== null && autoRepeat === true && isQuickMode(runMode)
+  //  ・遠征が入の時は裏で回さない(社長 r1223-499・500「画面を離れたら止まる」)。離れたら settleLeftQuickRun が締める
+  const quickBackgroundOff = expeditionOn();
+  const rhythmBackgroundRun = !quickBackgroundOff && runStage !== null && autoRepeat === true && isQuickMode(runMode)
     && RHYTHM_BACKGROUND_RUN_SCREENS.includes(gameState);
   // MFバトルカードを開いているか(対戦中・カードから開いたマーケットも含む)。開いている間はランが進んでも画面を切り替えない
   const cardScreenOpen = isCardRunScreen(gameState);
   // MFバトルカードを開いたまま裏で周回してよい状態か(docs/spec/CARD_BATTLE.md 5-3)。
   //  ・クイックの∞周回だけ(モンビーと同じ)
   //  ・対戦中(CARD_BATTLE)も回す。演奏と違ってターン制で、1/60秒ごとの判定が無いので割り込まれても困らない
-  const cardBackgroundRun = runStage !== null && autoRepeat === true && isQuickMode(runMode) && cardScreenOpen;
+  const cardBackgroundRun = !quickBackgroundOff && runStage !== null && autoRepeat === true && isQuickMode(runMode) && cardScreenOpen;
   // 助手ライフを開いているか(HOME・プロフィール・アイテムの上。閉じて締めている途中も含む)。開いている間はランが進んでも画面を切り替えない
   const assistantLifeScreenOpen = isAssistantLifeRunScreen(gameState);
   // 助手ライフを開いたまま裏で周回してよい状態か。クイックの∞周回だけ(モンビー・カードと同じ)
-  const assistantLifeBackgroundRun = runStage !== null && autoRepeat === true && isQuickMode(runMode) && assistantLifeScreenOpen;
+  const assistantLifeBackgroundRun = !quickBackgroundOff && runStage !== null && autoRepeat === true && isQuickMode(runMode) && assistantLifeScreenOpen;
   // 裏クイックが、ランの画面の外(HOME・M/B管理など)で回っているか。休む画面も含む(段階が進んでも画面を切り替えない)
   const quickAnywhereScreenOpen = runStage !== null && isQuickAnywhereScreen(gameState);
   // そのうち、進めてよい画面にいるか(QUICK_RUN_ANYWHERE_RUN_SCREENS)。休む画面では進めないだけで、出たら続きから
-  const quickAnywhereBackgroundRun = runStage !== null && autoRepeat === true && isQuickMode(runMode) && quickAnywhereScreenOpen
+  const quickAnywhereBackgroundRun = !quickBackgroundOff && runStage !== null && autoRepeat === true && isQuickMode(runMode) && quickAnywhereScreenOpen
     && isQuickAnywhereRunScreen(gameState);
   // ランの画面を描かずに段階だけ進めてよいか。モンビー・MFバトルカード・助手ライフ・裏クイックの回っている画面ではそのまま進める。
   //   ★「いまバトルの画面を見ていない」の1つの値。揺れ・暗幕・負けの全面・効果音などの「見せない」はこれで決める(画面ごとに条件を並べない)
@@ -5738,10 +5750,10 @@ function MonsterHeroGame() {
   // (2026-09-07・ユーザー報告「1周が終わらないと加算されない／本来は1ウェーブごと」)。
   // WAVEを1つ進めるたびに、そこまでのぶんを足して見せる。
   // 計算は報酬を配るときと同じ関数・同じ倍率を通すので、表示と実際がずれない
-  const quickRunPendingRewards = () => {
+  const quickRunPendingRewards = (waveDown = false) => {
     const current = quickRunProgressRef.current;
     if (!current || current.finished || runStage === null) return { xp:0, gold:0 };
-    const cleared = Math.max(0, (Number(wave) || 1) - 1);
+    const cleared = Math.max(0, (Number(wave) || 1) - (waveDown === true ? 0 : 1)); // waveDown … いまのWAVEをもう倒している
     if (cleared <= 0) return { xp:0, gold:0 };
     const { xpMult: xpMultBase, goldMult: goldMultBase } = runRewardMultipliers();
     // クリスマスの期間中はモンヒロバトルのごほうび1.5倍(配るときの awardRunRewards と同じ倍率)
@@ -7131,7 +7143,7 @@ function MonsterHeroGame() {
   // 置き場所は🎵BGMボタンのすぐ下。AUTOの下に縦積みすると省エネと並んで押し間違えるため
   // (2026-09-06・ユーザー指摘「オートの下よりBGMの上か下のほうが配置的に良さそう」)。
   const quickToRhythmButtonNode = gameState==='BATTLE'&&isQuickMode(runMode)&&autoRepeat===true
-    ? <button data-quick-to-rhythm type="button" onClick={openRhythmDemo} aria-label="周回を続けたままモンヒロビートへ" title="周回を続けたままモンヒロビートへ" className="shrink-0 min-h-[24px] min-w-[42px] rounded-md border border-fuchsia-300 bg-fuchsia-700 px-1.5 font-black text-[7px] leading-[9px] text-fuchsia-50 active:scale-90"><span className="block text-[11px] leading-none">🎵</span><span className="mt-0.5 block text-[6px] leading-[8px]">モンヒロ<br/>ビート</span></button>
+    ? <button data-quick-to-rhythm type="button" onClick={openRhythmDemo} aria-label={`周回を${quickBackgroundOff?'終えて':'続けたまま'}モンヒロビートへ`} title={`周回を${quickBackgroundOff?'終えて':'続けたまま'}モンヒロビートへ`} className="shrink-0 min-h-[24px] min-w-[42px] rounded-md border border-fuchsia-300 bg-fuchsia-700 px-1.5 font-black text-[7px] leading-[9px] text-fuchsia-50 active:scale-90"><span className="block text-[11px] leading-none">🎵</span><span className="mt-0.5 block text-[6px] leading-[8px]">モンヒロ<br/>ビート</span></button>
     : null;
   // ∞周回中だけ出す「周回を止めずに MFバトルカードへ」の入口(docs/spec/CARD_BATTLE.md 5-3)。モンビーへの入口と同じ作り。
   // HOME の入口は returnToHome を通るので周回が終わる。ここから入れば、周回を続けたままカードのトップへ移る。
@@ -7139,15 +7151,15 @@ function MonsterHeroGame() {
   const cardBattleEntryVisible = (EVENT_REPLAY_RELEASE_FLAGS.cardBattle&&cardBattleIntroSeenFlag)||cardBattleDebugHome;
   const openCardBattleKeepRun = () => { setCardOrigin('home'); setGameState('CARD_TOP'); };
   const quickToCardButtonNode = gameState==='BATTLE'&&isQuickMode(runMode)&&autoRepeat===true&&cardBattleEntryVisible
-    ? <button data-quick-to-card type="button" onClick={openCardBattleKeepRun} aria-label="周回を続けたままMFバトルカードへ" title="周回を続けたままMFバトルカードへ" className="shrink-0 min-h-[24px] min-w-[42px] rounded-md border border-amber-300 bg-amber-700 px-1.5 font-black text-[7px] leading-[9px] text-amber-50 active:scale-90"><span className="block text-[11px] leading-none">🃏</span><span className="mt-0.5 block text-[6px] leading-[8px]">バトル<br/>カード</span></button>
+    ? <button data-quick-to-card type="button" onClick={openCardBattleKeepRun} aria-label={`周回を${quickBackgroundOff?'終えて':'続けたまま'}MFバトルカードへ`} title={`周回を${quickBackgroundOff?'終えて':'続けたまま'}MFバトルカードへ`} className="shrink-0 min-h-[24px] min-w-[42px] rounded-md border border-amber-300 bg-amber-700 px-1.5 font-black text-[7px] leading-[9px] text-amber-50 active:scale-90"><span className="block text-[11px] leading-none">🃏</span><span className="mt-0.5 block text-[6px] leading-[8px]">バトル<br/>カード</span></button>
     : null;
   // MFバトルカードに渡す、裏の周回のようす(docs/spec/CARD_BATTLE.md 5-3「知らせの出し方」)。周回を一度もしていなければ null。
   // info はモンヒロビートのモードえらびの帯(RhythmQuickRunPill)に渡すものと同じ形。
   // ★描くときに呼ぶ関数にする(見込み報酬の quickRunPendingRewards は、この行より下で定義されている。renderQuickRunBattleBand と同じ理由)
-  const cardQuickRunView = () => {
+  const cardQuickRunView = (waveDown = false) => {
     if (!quickRunProgress) return null;
     const finished = !!quickRunProgress.finished;
-    const pending = finished ? { xp: 0, gold: 0 } : quickRunPendingRewards();
+    const pending = finished ? { xp: 0, gold: 0 } : quickRunPendingRewards(waveDown);
     return {
       live: cardBackgroundRun,
       loops: quickRunProgress.loops,
@@ -7172,7 +7184,7 @@ function MonsterHeroGame() {
     setCardQuickDetail({ loops });
   };
   const renderCardQuickRunStrip = () => {
-    if (gameState !== 'CARD_TOP') return null;
+    if (gameState !== 'CARD_TOP' || quickBackgroundOff) return null;
     const view = cardQuickRunView();
     if (!view) return null;
     const autoDifficulty = autoQuickRunConfigured(autoSettings) ? ((DIFFICULTY_SETTINGS[autoSettings.quickRun.difficulty] || quickDifficultySetting(autoSettings.quickRun.difficulty) || {}).label || null) : null;
@@ -7477,8 +7489,8 @@ function MonsterHeroGame() {
     }
     lastSpecialAudioRef.current = null;
     let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory||[]).length > 0, hp <= 0 || gaveUp) : (bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null);
-    // 円盤石の扉の形で「タイトルへ戻る」と、扉の画面(ENTRY_READY)でタイトルの曲を流す。起動の直後は、まだ音を鳴らせないので流さない
-    if (bootPhase === 'ENTRY_READY' && bootDoorOn() && bootSoundUnlockedRef.current) key = bgmArrangement.title;
+    // 円盤石の扉の画面(ENTRY_READY)では、1回目を押したあとと「タイトルへ戻る」のあとに、タイトルの曲を流す。1回目の前は、まだ音を鳴らせないので流さない
+    if (bootPhase === 'ENTRY_READY' && bootDoorOn() && doorStep !== 'tap') key = bgmArrangement.title;
     // ★モンビーを開いているあいだ、バトルのBGMは止まっている(この画面はキーを持たない)。
     //   戻ってきた最初の1回で「直前のBGMを維持」を選ぶと、維持すべき曲が無いので
     //   無音のままになる。そこだけは維持せず鳴らし直す
@@ -7510,9 +7522,15 @@ function MonsterHeroGame() {
     beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
     if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
+    // 扉から入った直後は、タイトルの曲を流したまま次の曲の用意を待ち、できたらなめらかに替える(読み込みの間を無音にしない)
+    else if (key && bootPhase === 'GAME' && doorBgmFadeRef.current) {
+      if (doorBgmFadeRef.current === key) return;
+      doorBgmFadeRef.current = key;
+      Audio_.prepareBGM(key, 6000).then(() => { if (doorBgmFadeRef.current !== key) return; doorBgmFadeRef.current = null; Audio_.fadeToBGM(key, 700); });
+    }
     else if (key) Audio_.playBGM(key);
-    else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+    else { doorBgmFadeRef.current = null; Audio_.stopBGM(); }
+  }, [bootPhase, doorStep, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -7626,6 +7644,8 @@ function MonsterHeroGame() {
       // 即終わりで、ゲージが「BGM待ちで止まってから一気に飛ぶ」動きになっていた。
       const say = (label) => { if (!cancelled) setBootProgress(bootProgressNow(label)); };
       say('タイトル画面を準備中'); bootDoorStep('data');
+      // 円盤石の扉では、曲と効果音を絵と同時に取り始める(順番に待つと、曲の大きさのぶん起動が延びる)
+      const early = bootDoorOn() ? { bgm: Audio_.prepareBGM(bgmArrangement.title, 5000).catch(() => false), se: Audio_.prepareSE(5000).catch(() => false) } : null;
       await new Promise((resolve, reject) => {
         const image = new Image(); let settled = false;
         const finish = () => { if (!settled) { settled = true; resolve(); } };
@@ -7634,11 +7654,11 @@ function MonsterHeroGame() {
         if (image.complete) image.onload();
       });
       say('タイトルBGMを準備中'); bootDoorStep('art');
-      // 円盤石の扉はタイトルの曲を流さずに HOME へ進むので、先に取るのは HOME の曲
-      const firstBgm = bootDoorOn() ? ((k) => (k && !String(k).startsWith('__') ? k : bgmArrangement.title))(bgmKeyForState(onboarded ? 'HOME' : assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT', 0, null, false, false)) : bgmArrangement.title;
-      if (!await (bootDoorOn() ? Audio_.prepareBGM(firstBgm, 5000) : Audio_.prepareBGM(bgmArrangement.title, 5000)).catch(() => false)) throw new Error('title BGM unavailable');
+      // 扉では、絵と効果音がそろったら曲は少ししか待たない。取り終える前に1回目を押されても、音はその押しで解けているので、届きしだい流れる
+      const bgmReady = early ? Promise.race([early.bgm, early.se.then(() => new Promise(r => setTimeout(() => r(true), 250)))]) : Audio_.prepareBGM(bgmArrangement.title, 5000);
+      if (!await bgmReady.catch(() => false)) throw new Error('title BGM unavailable');
       bootLoadDone('audio/bgm-title-theme.mp3'); bootDoorStep('bgm');
-      await Audio_.prepareSE(5000).catch(() => false); bootDoorStep('se');
+      await (early ? early.se : Audio_.prepareSE(5000)).catch(() => false); bootDoorStep('se');
       say('冒険の準備をととのえています');
       await Promise.resolve(ALL_PLAYER_MONSTERS.Mocchi);
       // 最後は必ずゲージの右端(100%)まで伸ばし、伸びきったのが見えてから次の画面へ移る。
@@ -7717,27 +7737,47 @@ function MonsterHeroGame() {
   };
 
   useEffect(() => {
-    if (bootPhase !== 'TITLE') return;
+    if (bootPhase !== 'TITLE' && !(bootPhase === 'ENTRY_READY' && bootDoorOn() && doorTap !== 'tap')) return;
     const retryTimers = [0, 300, 1000].map(delay => setTimeout(() => {
       try { Audio_.ensurePlaying(bgmArrangement.title); } catch {}
     }, delay));
     return () => retryTimers.forEach(clearTimeout);
-  }, [bootPhase, bgmArrangement.title]);
+  }, [bootPhase, doorTap, bgmArrangement.title]);
 
-  // 円盤石の扉: 1回押したら、音の解除と HOME の支度を同時に始める(タイトル・入場の段は通らない)。写しの扉が上で回るあいだに HOME を組み立てる
+  // 扉から入る先の画面と、その画面の曲
+  const doorNextState = !onboarded && !assistantChosen ? 'ASSISTANT_SELECT' : (onboarded ? 'HOME' : 'PROFILE');
+  // 1回目を待つ間はタイトルの曲の頭を、2回目を待つ間は入る先の曲を、裏で用意しておく(押したらすぐ鳴らす)
+  useEffect(() => {
+    if (bootPhase !== 'ENTRY_READY' || !bootDoorOn()) return;
+    const key = bgmKeyForState(doorNextState, 0, null, false, false);
+    const next = key && !String(key).startsWith('__') ? key : null;
+    if (audioMuted) { if (next) Audio_.preloadBGM(next); return; }
+    if (doorTap === 'tap') Promise.resolve(Audio_.primeBGM(bgmArrangement.title)).catch(() => {}).then(() => { if (next) Audio_.preloadBGM(next); });
+    else if (doorTap === 'start' && next && next !== bgmArrangement.title) Promise.resolve(Audio_.primeBGM(next)).catch(() => {});
+  }, [bootPhase, doorNextState, doorTap, audioMuted]);
+  // iOS は押した処理の中で始めた音だけを許すので、解除は押した処理の中で始める
+  const unlockDoorSound = () => {
+    Audio_.setEnabled(true);
+    try { Promise.resolve(Audio_.unlock(true)).catch(() => false).then(() => { if (Audio_.isContextRunning()) { bootSoundUnlockedRef.current = true; setBootSoundUnlocked(true); } }); } catch {}
+  };
+  // 円盤石の扉の1回目: 画面のどこを押しても、音を解いてタイトルの曲を流す。音の成否によらず、少しおいて「TAP TO START」を出す
+  const tapDoor = () => {
+    if (doorTapRef.current !== 'tap' || bootPhase !== 'ENTRY_READY') return;
+    doorTapRef.current = audioMuted ? 'start' : 'sound'; setDoorTap(doorTapRef.current);
+    if (audioMuted) return;
+    unlockDoorSound();
+    try { Promise.resolve(Audio_.playBGM(bgmArrangement.title)).catch(() => false); } catch {}
+    setTimeout(() => { doorTapRef.current = 'start'; setDoorTap('start'); }, BOOT_DOOR_TAP_GAP_MS);
+  };
+  // 円盤石の扉の2回目: 「TAP TO START」を押したら、HOME の支度を始める(タイトル・入場の段は通らない)。写しの扉が上で回るあいだに HOME を組み立てる
   const bootDoorRef = useRef(null);
   const startFromDoor = () => {
-    if (entryAnimatingRef.current || bootPhase !== 'ENTRY_READY' || titleModal) return;
+    if (entryAnimatingRef.current || bootPhase !== 'ENTRY_READY' || doorStep !== 'start' || titleModal) return;
     if (performance.now() - changelogClosedAtRef.current < 500) return; // お知らせを閉じた指の続きで、下の「TAP TO START」まで押さない(r1223-178)
     entryAnimatingRef.current = true; setEntryAnimating(true);
-    // iOS は押した処理の中で始めた音だけを許すので、ここで解除と HOME の曲を始める
-    if (!audioMuted) {
-      Audio_.setEnabled(true);
-      try { Promise.resolve(Audio_.unlock(true)).catch(() => false).then(() => { if (Audio_.isContextRunning()) { bootSoundUnlockedRef.current = true; setBootSoundUnlocked(true); } }); } catch {}
-    }
-    const needsAssistantChoice = !onboarded && !assistantChosen;
-    const next = needsAssistantChoice ? 'ASSISTANT_SELECT' : (onboarded ? 'HOME' : 'PROFILE');
-    if (!audioMuted) { try { const key = bgmKeyForState(next, 0, null, false, false); if (key && !String(key).startsWith('__')) Promise.resolve(Audio_.playBGM(key)).catch(() => false); } catch {} }
+    // 1回目で音が解けなかった端末のために、ここでも解除を始める。曲は、着いた画面の曲へ BGM の effect がなめらかに替える
+    if (!audioMuted) { doorBgmFadeRef.current = 'door'; unlockDoorSound(); }
+    const next = doorNextState, needsAssistantChoice = next === 'ASSISTANT_SELECT';
     const door = bootDoorPlay(bootCalm); bootDoorRef.current = door;
     const slow = setTimeout(() => door.wait('世界を構築しています…'), 1200);
     const ready = Promise.race([Promise.resolve().then(prepareGameEntry).catch(() => {}), new Promise(r => setTimeout(r, 1900))]);
@@ -12335,8 +12375,10 @@ function MonsterHeroGame() {
       return out;
     } finally { expeditionClaimingRef.current = false; }
   };
-  // 検査の口(tools/run/expedition-core-check.js)。印が切の間は無い
-  if (typeof window !== 'undefined' && !EXPEDITION_RELEASE && expeditionOn()) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n), trial: () => ({ on: !!expeditionTrial, laps: expeditionTrial?.laps, stage: runStageRef.current, template: repeatRunTemplateRef.current?.difficulty || null }) };
+  // 検査の口(tools/run/expedition-*-check.js)。検査が window.__mhExpeditionPreview を立てた時だけある
+  if (typeof window !== 'undefined' && window.__mhExpeditionPreview === true) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n), trial: () => ({ on: !!expeditionTrial, laps: expeditionTrial?.laps, stage: runStageRef.current, template: repeatRunTemplateRef.current?.difficulty || null }),
+    run: () => { const ok = startQuickRunFromRhythm(); if (ok) returnToBackgroundRun(); return ok; }, go: (screen) => setGameState(screen), home: () => returnToHome(),
+    now: () => ({ screen: gameStateNowRef.current, stage: runStageRef.current, wave, hp: enemy ? enemy.hp : null, loops: quickRunProgressRef.current?.loops || 0, infinite: autoRepeatRef.current, gold: goldRef.current }) };
   // ===== 遠征の画面(45-expedition-ui.jsx)とのつなぎ =====
   const refreshExpeditionChip = async () => {
     if (!expeditionOn()) return;
@@ -12402,8 +12444,7 @@ function MonsterHeroGame() {
   // 力だめしの途中で戦いの画面から出たら、力だめしはやめる(回していた周は、その周までの報酬で締める)
   useEffect(() => {
     if (!expeditionTrial || (runStage && isRunStage(gameState))) return;
-    closeExpeditionTrial(expeditionTrial);
-    if (runStageRef.current && isQuickMode(runMode)) void settleQuickAnywhereRun();
+    closeExpeditionTrial(expeditionTrial); // 回していた周を締めるのは、下の「離れたら締める」
   }, [expeditionTrial, runStage, gameState]);
   const expeditionApi = {
     load: async () => {
@@ -12427,11 +12468,11 @@ function MonsterHeroGame() {
     if (!expeditionOn() || bootPhase !== 'GAME') return null;
     return (<>
       {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && onboarded && (
-        <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を始める' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
+        <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を開く' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
           className="z-[70] flex flex-col items-center justify-center rounded-2xl border border-amber-300/70 bg-slate-950/90 px-2 text-[11px] font-black leading-[16px] text-white active:translate-y-px" style={{ minHeight: 44, minWidth: 84, maxWidth: 98 }}>
           <span>遠征</span><span className="max-w-full truncate text-[13px] tabular-nums" style={{ color: '#fde047' }}>{expeditionChip === null ? '始める' : `${expeditionChip.toLocaleString()}周ぶん`}</span>
         </QuickAnywhereFloat>)}
-      {gameState === 'EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={closeExpedition}/>}
+      {gameState==='EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={closeExpedition}/>}
       {expeditionTrial && runStage && isRunStage(gameState) && <ExpeditionTrialBar laps={expeditionTrial.laps} onStop={() => { void endExpeditionTrial(false); }}/>}
     </>);
   };
@@ -14441,6 +14482,7 @@ function MonsterHeroGame() {
     entryAnimatingRef.current = false; setEntryAnimating(false);
     setEnteringSlow(false);
     setTitleFromBoot(false);
+    doorBgmFadeRef.current = null; doorTapRef.current = 'start'; setDoorTap('start'); // 音はもう解けているので、「TAP TO START」から
     setBootPhase(bootDoorOn() ? 'ENTRY_READY' : 'TITLE');
   };
 
@@ -14450,7 +14492,7 @@ function MonsterHeroGame() {
   //   リザルトが描かれ、そのあと returnToHome() が中身を片付けるので
   //   「Cannot read properties of null (reading 'hp')」で画面が落ちる。
   //   ★報酬の付与とランキング送信はそのまま通す(やめ方は「あきらめる」と同じ)。
-  const handleGiveUp = useCallback(async ({ silent = false } = {}) => {
+  const handleGiveUp = useCallback(async ({ silent = false, waveDown = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
     // 帯に「途中でやめた」と出せるよう、理由を渡す(2026-09-07)
     stopAllAuto('retire');
     if (debugBattleRef.current) {
@@ -14472,7 +14514,7 @@ function MonsterHeroGame() {
     runEndWaveRef.current = wave;
     runClearTurnsRef.current = null;
     runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (Number(turnCount)||0);
-    try { await awardRunRewards(Math.max(0, wave - 1)); } catch {}
+    try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1)); } catch {}
     setShowQuitConfirm(false);
     if (!silent) setGaveUp(true);
     await submitRunScoreOnce();
@@ -14534,19 +14576,23 @@ function MonsterHeroGame() {
     if (!homeRefreshEnabled || homeRefreshRoutingRef.current || xmasNovelOpen || (runStageRef.current != null && !quickAnywhereKeepsRun())) return;
     if (!['manage', 'market', 'home', 'temple', 'life'].includes(id)) return;
     const from = gameStateNowRef.current;
-    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX', 'RAID_JACK'].includes(from)) return;
+    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX', 'RAID_JACK', 'FRIENDS', 'MONSTER_DEX', 'MONSTER_DEX_DETAIL', 'BATTLE_SCORE_RANKING', 'RHYTHM_RANKING'].includes(from)) return;
     if ((from === 'CARD_TOP' && (cardOrigin !== 'home' || cardRaidChallenge))
         || (from === 'BREEDER_MARKET' && (cardMarketEntryRef.current || lifeShopEntry))
-        || (from === 'BATTLE_SYSTEM_SELECT' && (battleTutorial || systemRankTab || debugBattle))
-        || (from === 'RHYTHM_MODE_SELECT' && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))
+        || ((from === 'BATTLE_SYSTEM_SELECT' || from === 'BATTLE_SCORE_RANKING') && (battleTutorial || debugBattle))
+        || ((from === 'RHYTHM_MODE_SELECT' || from === 'RHYTHM_RANKING') && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))
         || (from === 'RAID_JACK' && (raidEvRef.current !== 'xmas' || raidJackDebugForce || eventReplay))) return;
     if (id === 'life' && (typeof assistantLifeEnabled !== 'function' || !assistantLifeEnabled())) return;
     homeRefreshRoutingRef.current = true;
     try {
       if (id !== 'life' && assistantLifeOpenRef.current && typeof assistantLifeCloseScreen === 'function') assistantLifeCloseScreen();
       if (from === 'CARD_TOP') await exitCardBattle();
-      else if (from === 'RHYTHM_MODE_SELECT') await exitRhythmSongSelect();
-      else if (from === 'BATTLE_SYSTEM_SELECT') returnToHome();
+      else if (from === 'RHYTHM_MODE_SELECT' || from === 'RHYTHM_RANKING') { setRhythmRankingDetail(null); await exitRhythmSongSelect(); }
+      else if (from === 'BATTLE_SYSTEM_SELECT' || from === 'BATTLE_SCORE_RANKING') { setSystemRankTab(null); returnToHome(); }
+      else if (from === 'FRIENDS') setFriendsTarget(null);
+      else if (from === 'MONSTER_DEX' || from === 'MONSTER_DEX_DETAIL') { // 「戻る」で出た時と同じく、試した色と一覧の送った位置を次へ持ち越さない
+        stopDexAttackPreview(); setDexTryDyeDraft(null); setCustomColorPicker(null); dexListScrollMemo.top = 0;
+      }
       else if (from === 'RAID_JACK') raidJackReturnTierRef.current = 0; // 「戻る」と同じく、選んでいた段階を持ち越さない
       if (id === 'manage') openHomeManagement();
       else if (id === 'market') await openHomeMarket();
@@ -14606,7 +14652,7 @@ function MonsterHeroGame() {
   useEffect(() => { if (!quickAnywhereScreenOpen) setQuickAnywhereDetail(false); }, [quickAnywhereScreenOpen]);
   // どの画面からも見える小さな帯(左下)。画面の高さを取らない(fixed)。助手ライフ・モンヒロビート・カードの上では、それぞれの帯があるので出さない
   const renderQuickAnywhereStrip = () => {
-    if (!QUICK_RUN_ANYWHERE_RELEASE || !quickAnywhereScreenOpen || assistantLifeOpenNow || !quickRunProgress) return null;
+    if (quickBackgroundOff || !QUICK_RUN_ANYWHERE_RELEASE || !quickAnywhereScreenOpen || assistantLifeOpenNow || !quickRunProgress) return null;
     // クリスマスのイベントページ・事件簿では出さない(社長「音とか表示は絶対出さないようにしてね」。HOME などへ戻ればいつもどおり出る)
     if (isXmasQuietScreen(gameState) || xmasNovelOpen) return null;
     const finished = !!quickRunProgress.finished;
@@ -14656,17 +14702,31 @@ function MonsterHeroGame() {
   // 締めているあいだは画面の操作を受け付けない(下の幕)。報酬を待つあいだにバトルの入口から新しいバトルを始めると、
   //   締め終わりの returnToHome がその新しいランまで片付けてしまうため(2026-11-11 ミハリ)
   const [quickAnywhereSettling, setQuickAnywhereSettling] = useState(false);
+  const [quickLeaveNotice, setQuickLeaveNotice] = useState(null); // 離れて∞が終わった知らせ { text }
+  useEffect(() => { if (!quickLeaveNotice) return undefined; const timer = setTimeout(() => setQuickLeaveNotice(null), 4500); return () => clearTimeout(timer); }, [quickLeaveNotice]);
+  const QUICK_WAVE_DOWN_STAGES = ['WAVE_RESULT', 'QUICK_GROWTH', 'PICK_ALLY', 'QUICK_JOIN'];
   const settleQuickAnywhereRun = async () => {
     if (quickAnywhereEndingRef.current || !runStageRef.current) return;
     quickAnywhereEndingRef.current = true;
     setQuickAnywhereSettling(true);
     try {
       const running = isQuickMode(runMode) && !runResultFinishedRef.current;
-      const before = running ? cardQuickRunView() : null;
-      if (running) await handleGiveUp({ silent: true });
-      if (before) {
+      // 遠征が入の時は、倒したWAVEのぶんまで入れる(社長 r1223-536)。倒した後、次のWAVEが始まるまで、番号は倒したWAVEのまま
+      const waveDown = quickBackgroundOff && running && (QUICK_WAVE_DOWN_STAGES.includes(runStage) || (runStage === 'BATTLE' && enemyDefeatResolvedRef.current && !!enemy && enemy.hp <= 0));
+      let before = running ? cardQuickRunView(waveDown) : null;
+      if (before && quickBackgroundOff) {
+        // 遠征が入の時は「終わった周」の数で言う(途中の周は、倒したWAVEのごほうびだけが数に入る)。配り終えた周(CHAMPION)は、見込みを二重に足さない
+        const paid = runFinalizingRef.current, row = quickRunProgressRef.current || {};
+        before = { loops: (Number(before.loops) || 0) - (paid ? 0 : 1), gold: paid ? row.gold : before.gold, xp: paid ? row.xp : before.xp };
+        if (!(before.gold > 0 || before.xp > 0)) before = null;
+      }
+      if (running) await handleGiveUp({ silent: true, waveDown });
+      // ホームの札は、ホームへ着いた時にだけ出る。ほかの画面へ離れた時は、着いた画面の上で「終えました」と知らせる
+      const landed = gameStateNowRef.current, tellHere = quickBackgroundOff && !expeditionAfterRunRef.current && landed !== 'HOME' && !isRunStage(landed) && !isXmasQuietScreen(landed);
+      if (tellHere) setQuickLeaveNotice({ text: before ? `${before.loops > 0 ? `${before.loops}周` : '途中まで'}・ダイヤ+${Math.floor(Number(before.gold) || 0).toLocaleString()}・経験値+${Math.floor(Number(before.xp) || 0).toLocaleString()}` : '' });
+      else if (before) {
         const loops = Math.max(0, Math.floor(Number(before.loops) || 0)), gold = Math.max(0, Math.floor(Number(before.gold) || 0)), xp = Math.max(0, Math.floor(Number(before.xp) || 0));
-        if (typeof growthFxPush === 'function') growthFxPush({ tier: 'small', kind: 'quick', key: `quick:${Date.now()}`, gain: 1, text: `${loops}周・ダイヤ+${gold.toLocaleString()}・経験値+${xp.toLocaleString()}` });
+        if (typeof growthFxPush === 'function') growthFxPush({ tier: 'small', kind: 'quick', key: `quick:${Date.now()}`, gain: 1, text: `${quickBackgroundOff && loops === 0 ? '途中まで' : `${loops}周`}・ダイヤ+${gold.toLocaleString()}・経験値+${xp.toLocaleString()}` });
       }
       if (runStageRef.current) {
         const stay = gameStateNowRef.current;
@@ -14680,6 +14740,26 @@ function MonsterHeroGame() {
       setQuickAnywhereSettling(false);
     }
   };
+  // ===== 離れたら締める(遠征が入の時。社長 2026-12-24 r1223-499・500「クイック無限はあってもいいけど裏で回せるのはなくしていいね」) =====
+  //   ∞は、戦いの画面を見ている間だけ回る。ほかの画面へ移ったら、そこまでのごほうびを入れて終わる(終わった周の分は、周の終わりごとに配り終えている)。
+  //   ★失わないための待ち: ①ごほうびを配っている最中は、配り終わってから片づける ②最後のWAVEを倒した直後なら、その周をクリアとして配ってから片づける
+  useEffect(() => {
+    if (!quickBackgroundOff || quickAnywhereEndingRef.current) return undefined;
+    if (!quickAnywhereRunRef.current || !runStageRef.current || isRunStage(gameState)) { setQuickAnywhereSettling(false); return undefined; }
+    // 始めた直後(startQuickRunFromRhythm の後、戦いの画面へ移る前)は、もう移った後の画面で見る
+    if (isRunStage(gameStateNowRef.current)) return undefined;
+    setQuickAnywhereSettling(true); // 待っている間も、ほかの戦いを始められないように幕を出す(締め終わりで下ろす)
+    if (runFinalizingRef.current && resultProcessing) return undefined; // 配っている最中。終わったらもう一度ここへ来る
+    if (!runResultFinishedRef.current && !runFinalizingRef.current) {
+      if (wave === 10 && runStage === 'WAVE_RESULT') { void handleNextWave(); return undefined; } // 配り終わったらもう一度ここへ来る
+      if (runStage === 'BATTLE' && enemy && enemy.hp <= 0) { // 倒した演出の間。結果へ進むのを待つ
+        const timer = setTimeout(() => { void settleQuickAnywhereRun(); }, 4000);
+        return () => clearTimeout(timer);
+      }
+    }
+    void settleQuickAnywhereRun();
+    return undefined;
+  }, [gameState, runStage, resultProcessing, wave, enemy?.hp]);
   // クリスマスのイベントページからレイドへ挑むとき(バトル・モンヒロビート・カード)は、先に裏クイックを締めてから進む(r1126-072)。
   //   イベントページは裏クイックを回す画面にしたので、今までの「レイド画面を開いたら締める」の代わりにここで締める(報酬はそこまでのぶんを確定)
   const xmasQuickSettleThen = async (fn) => {
@@ -14689,7 +14769,7 @@ function MonsterHeroGame() {
   };
   // ほかのバトルの入口を開いたら締める(その周までの報酬を確定)。「動いているバトルは常に1つ」(QUICK_RHYTHM_LINK.md §13)の作りのまま
   useEffect(() => {
-    if (!QUICK_RUN_ANYWHERE_RELEASE || !quickAnywhereRunRef.current || !runStageRef.current) return;
+    if (quickBackgroundOff || !QUICK_RUN_ANYWHERE_RELEASE || !quickAnywhereRunRef.current || !runStageRef.current) return;
     if (!QUICK_RUN_ANYWHERE_BATTLE_ENTRY_SCREENS.includes(gameState)) return;
     // クリスマスのイベントページ(画面は RAID_JACK)は進める画面。締めるのは、そこからレイドへ挑むとき(xmasQuickSettleThen)
     if (isXmasQuietScreen(gameState)) return;
@@ -14744,7 +14824,7 @@ function MonsterHeroGame() {
   //   canStart … AUTO設定のクイック周回がそろっていて、勝負のついていない挑戦が無いとき(札の「始める」を出す)。
   //   開いたら自動で始めるのは、下の「助手ライフを開いたら自動で∞周回を始める」(AUTO設定の自動開始スイッチが ON のとき)
   const assistantLifeQuickRunView = () => {
-    if (!assistantLifeOpenNow) return null;
+    if (!assistantLifeOpenNow || quickBackgroundOff) return null;
     const canStart = autoQuickRunConfigured(autoSettings) && !!repeatTemplateFromAutoSettings() && !(runStage !== null && !runResultFinished);
     const base = cardQuickRunView();
     if (!base) return canStart ? { live: false, loops: 0, stopped: true, difficulty: ((DIFFICULTY_SETTINGS[autoSettings.quickRun.difficulty] || quickDifficultySetting(autoSettings.quickRun.difficulty) || {}).label || null), xp: 0, gold: 0, canStart } : null;
@@ -21645,7 +21725,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 静的な画面は、こちらの背景の絵が出てから消す(bootArtShown)。同じ形が下にできてから上を外すので、切り替わりで跳ねない
   if ((bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') && bootDoorOn()) return (
     <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={resolveTitleArt(titleArt)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
-      artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} onStart={startFromDoor}
+      artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} step={doorStep} onTap={tapDoor} onStart={startFromDoor}
       unread={hasUnreadChangelog?changelogUnreadCount:0} onNews={openChangelog} onSettings={()=>setShowTitleSettings(true)} playerId={titlePlayerId} modal={bootPhase==='ENTRY_READY'?titleModal:null}/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>
   );
@@ -22123,7 +22203,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {/* クイック・AUTO設定・裏周回の案内(56-quick-guide.jsx。2026-11-07 社長)。画面ごとに一度きり・ヘルプから見返せる */}
         {typeof QuickGuideOverlay==='function'&&quickGuideActive&&activeAssistant&&(()=>{
           const replay=quickGuideActive.startsWith('replay:')?quickGuideActive.slice(7):null;
-          const pages=replay?quickGuideReplayPages(replay):(QUICK_GUIDE_PAGES[quickGuideActive]||[]);
+          const pages=replay?quickGuideReplayPages(replay):quickGuidePagesOf(quickGuideActive);
           if(!pages.length)return null;
           const lv=assistantBondLevelNow;
           return <QuickGuideOverlay key={quickGuideActive} guideId={quickGuideActive} pages={pages} assistant={activeAssistant}
@@ -22297,6 +22377,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           />
         )}
 
+        {(gameState==='MONSTER_DEX'||gameState==='MONSTER_DEX_DETAIL')&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
+
         {gameState==='AUTO_SETTINGS'&&(()=>{
           const strategies = [
             ['random','ランダム','候補からランダムに選ぶ'],
@@ -22320,7 +22402,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* モンヒロビートから∞周回を始めるための事前設定(docs/spec/QUICK_RHYTHM_LINK.md PR5)。
                   3つとも決めたときだけ使う。決めていないあいだは、これまでどおり
                   「1周目に自分で組んだ編成」をそのまま繰り返す */}
-              <section data-auto-settings-section="quickRun" className="space-y-3"><div><h3 className="text-[13px] font-black text-indigo-200">3. モンヒロビート中に回すクイック周回</h3><p className="text-[11px] leading-relaxed text-slate-400 mt-1" style={JA_LABEL_STYLE}>{jaWrap('3つ決めると使えます(難易度はクイックでクリア済みのもの)')}</p></div><div data-mb-auto-ally className={`${SCREEN_PANEL_CLASS} space-y-2`}>{homeRefreshOn()&&<RefreshMbStand mon={refreshRosterMons([draftAutoSettings.quickRun?.heroRosterEntry],masuMons,1)[0]}/>}<label className="block text-[12px] font-black text-white" htmlFor="auto-quick-hero">勇者モン</label><select id="auto-quick-hero" value={draftAutoSettings.quickRun?.heroRosterEntry||''} onChange={event=>updateDraftAutoQuickRun({heroRosterEntry:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">使わない（まだ決めていない）</option>{monsterRosterIds.filter(entry=>!!resolveRosterEntryToMon(entry)).map(entry=><option key={entry} value={entry}>{autoRosterLabel(entry)}</option>)}</select>{renderAutoAllySummary(draftAutoSettings.quickRun?.heroRosterEntry)}<div><div className="text-[11px] font-black text-slate-300 mb-1.5">配置距離</div><div className="grid grid-cols-4 gap-1">{ranges.filter(([slot])=>slot!==null).map(([slot,label])=><button key={label} onClick={()=>updateDraftAutoQuickRun({distance:slot})} aria-pressed={draftAutoSettings.quickRun?.distance===slot} className={`min-h-[44px] min-w-0 rounded-xl border text-[10px] font-black active:scale-95 ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border} ${draftAutoSettings.quickRun?.distance===slot?'!border-2 !border-[#fde047]':'opacity-50'}`}>{draftAutoSettings.quickRun?.distance===slot&&'✓'}{label}</button>)}</div></div><div><label className="block text-[11px] font-black text-slate-300 mb-1.5" htmlFor="auto-quick-difficulty">難易度</label><select id="auto-quick-difficulty" value={draftAutoSettings.quickRun?.difficulty||''} onChange={event=>updateDraftAutoQuickRun({difficulty:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">未設定</option>{Object.entries(QUICK_DIFFICULTY_SETTINGS).map(([key,setting])=>{const unlocked=isAutoQuickRunDifficultyAllowed(key,quickClearCounts);return <option key={key} value={key} disabled={!unlocked}>{setting.label}{unlocked?'':'（クイック未クリア）'}</option>;})}</select></div><div><div className="text-[11px] font-black text-slate-300 mb-1.5">{QUICK_RUN_ANYWHERE_RELEASE?'ゲーム・モンヒロビート・助手ライフを開いたら自動で始める':'モンヒロビート・助手ライフを開いたら自動で始める'}</div><button type="button" data-auto-quick-run-autostart aria-pressed={draftAutoSettings.quickRun?.autoStart===true} disabled={!autoQuickRunConfigured(draftAutoSettings)} onClick={()=>updateDraftAutoQuickRun({autoStart:!(draftAutoSettings.quickRun?.autoStart===true)})} className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border px-3 text-left active:scale-[.99] disabled:opacity-40 ${draftAutoSettings.quickRun?.autoStart===true?'border-fuchsia-300 bg-fuchsia-900/50':'border-white/10 bg-slate-950'}`}><span className="min-w-0 flex-1 text-[11px] font-black text-white">{draftAutoSettings.quickRun?.autoStart===true?'ON（開いたらすぐ回しはじめる）':'OFF（自分で「始める」を押す）'}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${draftAutoSettings.quickRun?.autoStart===true?'bg-fuchsia-500 text-white':'bg-slate-700 text-slate-300'}`}>{draftAutoSettings.quickRun?.autoStart===true?'ON':'OFF'}</span></button><p className="mt-1 text-[11px] leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('曲選びの上の帯から、いつでも止められます')}</p></div><div className="pt-1"><AssistantBubble scene="autoQuickRunSettings" compact/></div><p className="text-[11px] leading-relaxed text-slate-400">{autoQuickRunConfigured(draftAutoSettings)?'✅ 3つとも決まっています。モンヒロビートから周回を始められます。':'まだ使えません（3つとも決めると使えます）。'}</p></div></section>
+              <section data-auto-settings-section="quickRun" className="space-y-3"><div><h3 className="text-[13px] font-black text-indigo-200">{quickBackgroundOff?'3. 遠征に出る編成':'3. モンヒロビート中に回すクイック周回'}</h3><p className="text-[11px] leading-relaxed text-slate-400 mt-1" style={JA_LABEL_STYLE}>{jaWrap(quickBackgroundOff?'3つ決めると、遠征の「力だめし」に出られます':'3つ決めると使えます(難易度はクイックでクリア済みのもの)')}</p></div><div data-mb-auto-ally className={`${SCREEN_PANEL_CLASS} space-y-2`}>{homeRefreshOn()&&<RefreshMbStand mon={refreshRosterMons([draftAutoSettings.quickRun?.heroRosterEntry],masuMons,1)[0]}/>}<label className="block text-[12px] font-black text-white" htmlFor="auto-quick-hero">勇者モン</label><select id="auto-quick-hero" value={draftAutoSettings.quickRun?.heroRosterEntry||''} onChange={event=>updateDraftAutoQuickRun({heroRosterEntry:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">使わない（まだ決めていない）</option>{monsterRosterIds.filter(entry=>!!resolveRosterEntryToMon(entry)).map(entry=><option key={entry} value={entry}>{autoRosterLabel(entry)}</option>)}</select>{renderAutoAllySummary(draftAutoSettings.quickRun?.heroRosterEntry)}<div><div className="text-[11px] font-black text-slate-300 mb-1.5">配置距離</div><div className="grid grid-cols-4 gap-1">{ranges.filter(([slot])=>slot!==null).map(([slot,label])=><button key={label} onClick={()=>updateDraftAutoQuickRun({distance:slot})} aria-pressed={draftAutoSettings.quickRun?.distance===slot} className={`min-h-[44px] min-w-0 rounded-xl border text-[10px] font-black active:scale-95 ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border} ${draftAutoSettings.quickRun?.distance===slot?'!border-2 !border-[#fde047]':'opacity-50'}`}>{draftAutoSettings.quickRun?.distance===slot&&'✓'}{label}</button>)}</div></div><div><label className="block text-[11px] font-black text-slate-300 mb-1.5" htmlFor="auto-quick-difficulty">難易度</label><select id="auto-quick-difficulty" value={draftAutoSettings.quickRun?.difficulty||''} onChange={event=>updateDraftAutoQuickRun({difficulty:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">未設定</option>{Object.entries(QUICK_DIFFICULTY_SETTINGS).map(([key,setting])=>{const unlocked=isAutoQuickRunDifficultyAllowed(key,quickClearCounts);return <option key={key} value={key} disabled={!unlocked}>{setting.label}{unlocked?'':'（クイック未クリア）'}</option>;})}</select></div>{!quickBackgroundOff&&<div><div className="text-[11px] font-black text-slate-300 mb-1.5">{QUICK_RUN_ANYWHERE_RELEASE?'ゲーム・モンヒロビート・助手ライフを開いたら自動で始める':'モンヒロビート・助手ライフを開いたら自動で始める'}</div><button type="button" data-auto-quick-run-autostart aria-pressed={draftAutoSettings.quickRun?.autoStart===true} disabled={!autoQuickRunConfigured(draftAutoSettings)} onClick={()=>updateDraftAutoQuickRun({autoStart:!(draftAutoSettings.quickRun?.autoStart===true)})} className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border px-3 text-left active:scale-[.99] disabled:opacity-40 ${draftAutoSettings.quickRun?.autoStart===true?'border-fuchsia-300 bg-fuchsia-900/50':'border-white/10 bg-slate-950'}`}><span className="min-w-0 flex-1 text-[11px] font-black text-white">{draftAutoSettings.quickRun?.autoStart===true?'ON（開いたらすぐ回しはじめる）':'OFF（自分で「始める」を押す）'}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${draftAutoSettings.quickRun?.autoStart===true?'bg-fuchsia-500 text-white':'bg-slate-700 text-slate-300'}`}>{draftAutoSettings.quickRun?.autoStart===true?'ON':'OFF'}</span></button><p className="mt-1 text-[11px] leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('曲選びの上の帯から、いつでも止められます')}</p></div>}{!quickBackgroundOff&&<div className="pt-1"><AssistantBubble scene="autoQuickRunSettings" compact/></div>}<p className="text-[11px] leading-relaxed text-slate-400">{quickBackgroundOff?(autoQuickRunConfigured(draftAutoSettings)?'3つとも決まっています。ホームの「遠征」から出発できます。':'まだ出発できません（3つとも決めてください）。'):autoQuickRunConfigured(draftAutoSettings)?'✅ 3つとも決まっています。モンヒロビートから周回を始められます。':'まだ使えません（3つとも決めると使えます）。'}</p></div></section>
               <section data-auto-breakthrough-bulk-settings data-auto-settings-section="breakthrough" className={`${SCREEN_PANEL_CLASS} space-y-3`}>
                 <div><h3 className="text-[13px] font-black text-cyan-200">4. AUTO∞ 自動限界突破</h3><p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('まとめて設定し、使い切らない数を残せます')}</p></div>
                 <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3 space-y-2">
@@ -22893,7 +22975,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {typeof AssistantLifeBattleHall==='function'&&!battleTutorial&&<AssistantLifeBattleHall metIds={assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag).map(who=>who.id)}/>}
               </div>
             </div>}
-            {refreshBattleEntrance&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+            {(refreshBattleEntrance||(systemRankTab&&!battleTutorial&&!systemDebug))&&<HomeRefreshNav className={systemRankTab?'is-portrait-only':''} onNavigate={onHomeRefreshNavigate}/>}
           </div>);
         })()}
 
@@ -23276,6 +23358,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           </div>);
         })()}
+
+        {gameState==='BATTLE_SCORE_RANKING'&&!battleTutorial&&!debugBattle&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {gameState==='MONSTER_LIST_MENU'&&(
           <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="モンスター一覧" accent="text-cyan-400" onBack={returnToHome}/><div className="w-full max-w-md mx-auto space-y-4 mt-[clamp(3.5rem,14vh,8rem)]"><button onClick={()=>setGameState('OWNED_MONSTERS')} className="w-full min-h-[72px] bg-cyan-950/50 border border-cyan-500/40 px-4 py-5 rounded-2xl font-black shadow-lg active:scale-[.98]">ベースモン</button><button onClick={()=>setGameState('MASU_MONS')} className="w-full min-h-[72px] bg-pink-950/50 border border-pink-500/40 px-4 py-5 rounded-2xl font-black shadow-lg active:scale-[.98]">マスモン</button></div></div>
@@ -23881,7 +23965,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const loops=rhythmPlayRunLoopsForResult(baseLoops,cleared);
             // 失敗したときは1周も配らない。ただし「入らなかった」ことは曲リザルトで言う。
             // ここで何も渡さないと、裏で周回していた人には画面のどこにも理由が出ない
-            if(!cleared&&baseLoops>0)setRhythmPlayRunAward({loops:0,baseLoops,cleared:false,scale:loopScale,
+            if(!cleared&&baseLoops>0)setRhythmPlayRunAward({expedition:expeditionOn(),loops:0,baseLoops,cleared:false,scale:loopScale,
               eventBoosted:loopScale>RHYTHM_PLAY_RUN_LOOP_SCALE,xp:0,gold:0,bond:0,psyche:0,shard:0,fromLoop:0,toLoop:0});
             if(loops>0&&expeditionOn())expeditionSongRef.current={name:String(rhythmPlay.song?.title||rhythmPlay.song?.name||''),score:Number(result?.score)||0};
             const awarded=loops>0?await awardRhythmPlayRunLoops(loops,loopScale,{cleared,baseLoops}):null;
@@ -24002,7 +24086,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           onChangeMultiLiveBoard={async(on)=>{const saved=await saveRhythmSettings({...rhythmSettings,multiLiveBoard:on===true});setRhythmSettings(saved);}}
           multiMemberBubble={rhythmSettings.multiMemberBubble!==false}
           onChangeMultiLook={async(id)=>{const saved=await saveRhythmSettings({...rhythmSettings,multiLook:id,multiLightLook:id!=='OWN'});setRhythmSettings(saved);}}
-          quickRunInfo={quickRunProgress?{wave,loops:quickRunProgress.loops,finished:!!quickRunProgress.finished,catchingUp,reason:quickRunProgress.finished?quickRunFinishReasonText(quickRunProgress.reason):'',
+          quickRunInfo={quickRunProgress&&!quickBackgroundOff?{wave,loops:quickRunProgress.loops,finished:!!quickRunProgress.finished,catchingUp,reason:quickRunProgress.finished?quickRunFinishReasonText(quickRunProgress.reason):'',
             // 負けた・やめたあと、ここから1周目を始め直せるか(曲えらびの帯の「⚔ 1周目から新しく始める」と同じ条件)
             canRestart:!!quickRunProgress.finished&&!quickRunResumable&&!!repeatTemplateForNewRun(),processing:resultProcessing,
             // 止まったが勝負はついていない(アプリが裏に回った・AUTOを切った)ときは、続きから再開できる(曲えらびの帯の「▶ 周回を再開する」と同じ)
@@ -24218,6 +24302,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             setRhythmRankingTab={setRhythmRankingTab}
           />
         )}
+
+        {gameState==='RHYTHM_RANKING'&&RHYTHM_MODE_PUBLIC_RELEASE&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {gameState==='RHYTHM_DEBUG_SELECT'&&(
           // デバッグの全解放の曲えらび(2026-10-11 社長の依頼)。デバッグ設定からしか来られない(プレイヤーには見えない)。
@@ -24606,7 +24692,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         <CardMultiAwayBar busy={CARD_PVP_NOTICE_BUSY.includes(gameState)} onReturn={()=>{CARD_PVP_BACK.request();if(!String(gameState).startsWith('CARD_'))setCardOrigin('home');setGameState('CARD_TOP');}}/>
         <CardPvpInviteNotice enabled={!!cardBattleEntryVisible&&(cardPvpOpen()||!!cardBattleDebugHome)} busy={CARD_PVP_NOTICE_BUSY.includes(gameState)} onAccept={()=>{if(!String(gameState).startsWith('CARD_'))setCardOrigin('home');setGameState('CARD_TOP');}}/>
         {(gameState==='CARD_TOP'||gameState==='CARD_BATTLE'||(gameState==='CARD_PACK_OPEN'&&!cardPackOpen))&&(<CardBattleScreen raidChallenge={cardRaidChallenge} screen={gameState} onNavigate={setGameState} sessionTickets={ownedItemCount(ownedItems,RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseSessionTicket={consumeBuddyTicket} onRefundSessionTicket={refundBuddyTicket} onExit={()=>{void exitCardBattle();}} exitLabel={cardOrigin==='debug'?'デバッグ設定へ戻る':'HOMEへ戻る'} seenStoryIds={rhythmEventStorySeen||[]} debug={cardOrigin==='debug'} onBgm={playCardBgm} onQuickLoops={awardCardQuickLoops}
-          quickRun={cardQuickRunView()}
+          quickRun={quickBackgroundOff?null:cardQuickRunView()}
           quickAutoReady={autoQuickRunConfigured(autoSettings)} onSettings={(settings)=>setCardQuickAutoStart(!!(settings&&settings.quickAutoStart))} onOpenMarket={()=>{setCardMarketEntry(true);setMarketExchangeError('');void loadCardShop();setGameState('BREEDER_MARKET');}}
           topAssistant={cardTopAssistant}
           onHomeRefreshNavigate={cardOrigin==='home'&&!cardRaidChallenge?onHomeRefreshNavigate:null}
@@ -24938,6 +25024,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('friends');setGameState('CARD_TOP');}}
           />
         )}
+
+        {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {/* BREEDER MARKET */}
         {gameState==='BREEDER_MARKET'&&(
@@ -25862,7 +25950,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // 丸い見本の絵: 本番の染色で変身前を染めているときは変身前の絵。ほかは今までどおり iconUrl(それが変身前の絵の子は変身後の絵)
           const pickerSrc = !base ? '' : (mode==='production' && dyeTargetForm==='before' && monsterHasBeforeForm(masu.baseId)) ? monsterBeforeArtUrl(masu.baseId)
             : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl) : base.iconUrl;
-          return (
+          const pickerWindow = (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:32000}}>
               <div data-rfc-dyepick={refreshCWindow()} className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
                 <div className="flex items-center justify-between shrink-0">
@@ -25881,6 +25969,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>
             </div>
           );
+          return mode==='dex'?shellWindow(pickerWindow):pickerWindow; // 図鑑の「染めてみる」は画面の箱の外へ出しているので、その上に出るこの窓も同じ所へ
         })()}
 
         {showMasuRenameModal&&masuMonDetail&&(
@@ -28143,7 +28232,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {topic.launch==='quickGuides'&&typeof QUICK_GUIDE_REPLAYS==='object'&&(
                   <div data-quick-guide-replays className="grid gap-2">
                     {/* 3つは同じ強さの見返し。色の帯ボタン + 🎓 をやめ、薄い板にする(束2・ui-rules §3) */}
-                    {[['g1','クイックの案内をもう1度見る'],['g2','AUTO設定の案内をもう1度見る'],['g3','裏周回の案内をもう1度見る']].map(([id,label])=>(
+                    {[['g1','クイックの案内をもう1度見る'],['g2','AUTO設定の案内をもう1度見る'],['g3','裏周回の案内をもう1度見る']].filter(([id])=>id!=='g3'||!quickBackgroundOff).map(([id,label])=>(
                       <button key={id} type="button" data-quick-guide-replay={id} onClick={()=>setQuickGuideReplay(id)} className="mhg-plate thin wide">{label}</button>
                     ))}
                   </div>
@@ -28749,10 +28838,13 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         :<WaveIntro enabled={(battleFxEffective.waveIntro==='ON'||(battleFxEffective.waveIntro==='BOSS'&&wave>=10))&&gameState==='BATTLE'&&!!enemy} wave={wave} enemyName={enemy?.name} title={''}/>}
       <EnemyDefeatFx fx={gameState==='BATTLE'?defeatFx:null}/>
       {renderExpedition()}
+      {quickLeaveNotice && gameState !== 'RHYTHM_PLAY' && gameState !== 'HOME' && <div data-quick-leave-notice role="status" className="pointer-events-none fixed inset-x-0 z-[99000] flex justify-center px-3" style={{ top: 'calc(var(--mh-sa-top, 0px) + 64px)' }}>
+        <div className="max-w-full rounded-xl border border-amber-300 bg-slate-950 px-4 py-2 text-center text-white"><b className="block text-[13px] font-black">クイックを終えました</b>{quickLeaveNotice.text && <span className="block text-[11px] font-bold tabular-nums">{quickLeaveNotice.text}</span>}</div>
+      </div>}
       {renderQuickAnywhereStrip()}
       {quickAnywhereSettling && isXmasQuietScreen(gameState) && <div data-quick-anywhere-settling="quiet" aria-hidden="true" className="fixed inset-0 z-[96]" onClickCapture={(e) => { e.stopPropagation(); e.preventDefault(); }}/>}
       {quickAnywhereSettling && !isXmasQuietScreen(gameState) && <div data-quick-anywhere-settling role="status" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/20 pb-24" onClickCapture={(e) => { e.stopPropagation(); e.preventDefault(); }}>
-        <span className="rounded-full border border-fuchsia-300/50 bg-slate-950/90 px-3 py-1.5 text-[12px] font-black text-fuchsia-100">🔁 裏クイックの報酬を受け取っています…</span>
+        <span className="rounded-full border border-fuchsia-300/50 bg-slate-950/90 px-3 py-1.5 text-[12px] font-black text-fuchsia-100">{quickBackgroundOff ? 'クイックのごほうびを受け取っています…' : '🔁 裏クイックの報酬を受け取っています…'}</span>
       </div>}
       {effect&&!runBackgroundAllowed&&effect!==offscreenEffectRef.current&&(<div data-battle-effect-overlay onClick={homeRefreshOn()&&RESULT_FX_TYPES.includes(effect.type)?skipResultFx:undefined} className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none text-center p-8 overflow-hidden" style={{position:'fixed',inset:0,pointerEvents:homeRefreshOn()&&RESULT_FX_TYPES.includes(effect.type)?'auto':undefined,backgroundColor:'rgba(2,6,23,0.96)',zIndex:70000}}>
         {effect.type==='unique'&&(

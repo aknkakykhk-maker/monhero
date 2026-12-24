@@ -1,3 +1,4 @@
+require('./first-tap').byHand(); // 1回目のタップで鳴ることを見るので、自分で押す
 const { waitTitle } = require('./pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 起動時の事前ロード画面と、画面遷移でBGMが重ならないことを確認する。
@@ -73,9 +74,12 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
 
   const t0 = Date.now();
   await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 60000 });
-  await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 30000 });
+  await page.waitForFunction(() => !!document.body && /画面をタップ|TAP TO START/.test(document.body.innerText), { timeout: 30000 });
   const readyAt = Date.now() - t0;
-  check('事前ロードが終わり「TAP TO START」が出る', true, `${readyAt} ms`);
+  // 円盤石の扉(21-boot-door.jsx)の形では、1回目「画面をタップ」でタイトルの曲が流れ、2回目「TAP TO START」で始まる
+  const door = await page.evaluate(() => window.__mhBootDoor === true);
+  const firstWord = door ? '画面をタップ' : 'TAP TO START';
+  check(`事前ロードが終わり「${firstWord}」が出る`, await page.getByRole('button', { name: firstWord }).count() === 1, `${readyAt} ms`);
 
   // タップ前はBGMが鳴っていないこと(ブラウザの制限どおり)
   // BGMは <audio> ではなく Web Audio (AudioBufferSourceNode) で鳴らしている。
@@ -87,7 +91,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   });
   check('タップ前は鳴っていない', before === 0, `${before}曲`);
 
-  await page.getByRole('button', { name: 'TAP TO START' }).click();
+  await page.getByRole('button', { name: firstWord }).click();
   await page.waitForTimeout(1500);
 
   const state = () => page.evaluate(() => {
@@ -108,14 +112,13 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
   const titleSrc = await expectedSrc('title');
   const afterTap = await state();
   const playing = afterTap.filter((a) => !a.paused);
-  // 円盤石の扉(21-boot-door.jsx)の形では、1回押すとタイトル画面を挟まずゲームに入る。鳴るのもタイトルでなく、着いた画面の曲
-  const door = await page.evaluate(() => window.__mhBootDoor === true);
-  const isFirstTune = (list) => list.length === 1 && (door || (!titleSrc || list[0].src === titleSrc));
-  check(door ? 'タップ直後に、着いた画面のBGMが鳴る' : 'タップ直後にタイトルBGMが鳴る',
+  const isFirstTune = (list) => list.length === 1 && (!titleSrc || list[0].src === titleSrc);
+  check('タップ直後にタイトルBGMが鳴る',
     isFirstTune(playing),
     `${JSON.stringify(playing)}${titleSrc ? ` / 既定は ${titleSrc}` : ''}`);
   // タイトル画面かどうかは、そこにしか無い表示(PLAYER ID)で見る。
   // ボタンの文言は変わりうるので当てにしない。
+  if (door) await page.getByRole('button', { name: 'TAP TO START' }).click();
   if (door) check('扉が開いて、ゲームの最初の画面が出る', await waitTitle(page).catch(() => '') === 'game');
   else check('タイトル画面が表示される',
     (await page.evaluate(() => (document.body ? document.body.innerText : ''))).includes('PLAYER ID'));
@@ -159,13 +162,14 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
 
   // プロフィールは専用BGMになるか(同じ曲が重なって鳴らないことも確認する)
   await page.reload();
-  await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 30000 });
-  await page.getByRole('button', { name: 'TAP TO START' }).click();
+  await page.waitForFunction(() => !!document.body && /画面をタップ|TAP TO START/.test(document.body.innerText), { timeout: 30000 });
+  await page.getByRole('button', { name: firstWord }).click();
   await page.waitForTimeout(1500);
   const t1 = (await state()).filter((a) => !a.paused);
-  check(door ? '着いた画面でBGMが鳴っている(ロード後すぐ)' : 'タイトルでBGMが鳴っている(ロード後すぐ)',
+  check('タイトルでBGMが鳴っている(ロード後すぐ)',
     isFirstTune(t1),
     `${JSON.stringify(t1)}${titleSrc ? ` / 既定は ${titleSrc}` : ''}`);
+  if (door) { await page.getByRole('button', { name: 'TAP TO START' }).click(); await waitTitle(page); }
   const profileSrc = await expectedSrc('management');
   if (await canOpen('プロフィール')) {
     await click('プロフィール');

@@ -286,6 +286,7 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
 
 止まるのは Chromium・WebKit・Firefox(playwright)・自分で起こした Chromium・node の通信(2026-12-24 に WebKit と Firefox を足した。それまでは素通りで、WebKit の検査が本番の表へ書いた)。
 画面は node の `require('playwright')` で起こす。`import` や Python では仕組みを通らない。`NODE_OPTIONS` で読み込ませる道具は、頭で `require('../ci/no-production')` する(どちらも `repo/no-production-check.js` が見張る)
+WebKit・Firefox の Service Worker は、画面ごとの止め方を通らないので使わせない。要る道具は `serviceWorkers: 'allow'` と書き、先に `block-production.sh` で機械ごと止める(止めていなければ起動の前に止まる)。`launchServer` は使えない。
 
 **わざとつなぐ時**: 命令の頭に `MH_PRODUCTION_OK=1` を付ける(例 `MH_PRODUCTION_OK=1 node tools/xxx.js`)。いつもつなぐ道具は `no-production.js` の `ALLOW` に、名前と理由を書く。
 **止めたら落ちた検査**は、本番の返事に頼っている。検査に見本の返事を持たせて直す(外して通さない)。
