@@ -37,7 +37,7 @@ assert.deepEqual([19,20,50,242,248,308,332].map(i=>ctx.xmasForm(11,i)),['flowers
 // 立ち絵: 話している人は必ず画面にいる・同時に2人まで・出る絵の表がそろっている・抱く側が消えない
 const babel=require('./node_modules/@babel/core');
 const from=script.indexOf('const xmasSpecialExpressions'),to=script.indexOf('function XmasIllustration');
-vm.runInNewContext(babel.transformSync(script.slice(from,to)+';Object.assign(this,{people:xmasPeopleAt,fit:xmasStandFit,eye:xmasStandEye,guestFit:xmasGuestFit,ids:xmasGuestIds,speaker:xmasSpeakerId,off:xmasOffscreenSpeaker,holder:xmasHolder,spots:xmasSpots,plan:xmasStagePlan})',
+vm.runInNewContext(babel.transformSync(script.slice(from,to)+';Object.assign(this,{people:xmasPeopleAt,fit:xmasStandFit,eye:xmasStandEye,guestFit:xmasGuestFit,ids:xmasGuestIds,speaker:xmasSpeakerId,off:xmasOffscreenSpeaker,holder:xmasHolder,spots:xmasSpots,hakase:xmasStandHakase,hakaseMoods:xmasHakaseMoods,plan:xmasStagePlan})',
   {presets:[[require.resolve('./node_modules/@babel/preset-react'),{runtime:'classic'}]],babelrc:false,configFile:false}).code,ctx);
 let changes=0;
 book.forEach(([,rows],idx)=>{
@@ -50,6 +50,7 @@ book.forEach(([,rows],idx)=>{
     if(id && !ctx.off[n]?.includes(i)) assert(people.some(p=>p.id===id),at+' 話している人がいない');
     if(ctx.holder(n,i)) assert(people.some(p=>p.id===ctx.holder(n,i)),at+' 抱く側がいない');
     for(const p of people) for(const wear of ['','_santa']) if(ctx.eye[p.id] && p.id!=='hakase') assert.equal(ctx.fit[p.id+wear][p.mood]?.length,3,at+' '+p.id+p.mood+' の大きさが無い');
+    for(const p of people) if(p.id==='hakase') assert.equal(ctx.hakase[p.mood]?.length,3,at+' 博士の絵 '+p.mood);
     for(const sp of ctx.ids(n,i)) assert(ctx.guestFit[sp],at+' '+sp+' の大きさが無い');
     const now=people.map(p=>p.id).sort().join();
     if(now!==before) changes++;
@@ -62,6 +63,11 @@ book.forEach(([,rows],idx)=>{
     if(mood) assert(ctx.fit.mua[mood],op);
   }
 });
+// 博士の表情の表: 段落が台本の中・重ならない・絵がある
+for(const [n,rows] of Object.entries(ctx.hakaseMoods)) rows.forEach(([a,b,mood],k)=>{
+  assert(a<=b && b<book[n-1][1].length && (!k || a>rows[k-1][1]) && ctx.hakase[mood],n+'話'+a+' の博士の表情');
+});
+for(const f of [...Object.keys(ctx.hakase).filter(m=>m!=='peace').map(m=>'issa-'+m),'town-day','lab-corridor','lab-corridor-broken']) assert(fs.existsSync('monster-hero/images/xmas-special-2026/'+f+'.webp'),f);
 // 地の文のたびに全員が消える作りへ戻っていないか(直す前は約2100回)
 assert(changes<700,'人の顔ぶれが '+changes+' 回変わる');
 // 別枠の音量: 無い・壊れている値は 50(r1223-592)
