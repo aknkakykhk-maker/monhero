@@ -488,6 +488,10 @@
       "role": "ビートクエストの合体技で共通の、技の絵(3本爪・拳の衝撃・2色のうず・炎や輪の青と橙・集中線の地)。焼く beatQuestComboFxArt と、描く beatQuestComboFxKit"
     },
     {
+      "file": "39-beat-quest-combo-cuts.jsx",
+      "role": "ビートクエストの合体技の場面の型(d10 の5場面: 開き・走り・1発・とどめ・結び)。組で変えるのは、色・技の形・体の動きだけ。焼く beatQuestCutArt と、描く beatQuestCutKit"
+    },
+    {
       "file": "39-beat-quest-combo-turn.jsx",
       "role": "ビートクエストの合体技で共通の、正面だけの立ち絵を斜め横向きに焼き直す道具(beatQuestTurn)。目・鼻・口・胸の毛を向く側へ寄せ、輪郭は動かさない"
     },
