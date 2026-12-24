@@ -176,6 +176,10 @@
       "role": "強化したEXスキルのカットインを出す部品(染めた立ち絵の用意・時計・音・手放す。出せない時は今までのカットイン)"
     },
     {
+      "file": "24-battle-fx-boost-impact.jsx",
+      "role": "当たりの部品(技の種類 × 属性 × 強さ)・全体攻撃の波・体が砕ける絵・見せ場の背景。ビートクエストとモンサクの両方から呼ぶ"
+    },
+    {
       "file": "24-battle-fx-boost-stage.jsx",
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },
@@ -388,6 +392,18 @@
       "file": "39-beat-quest-turn.jsx",
       "role": "ビートクエストのターン制の戦い(T1・r1211-026)の計算だけ。技ごとの短い譜面の作り手(型ごとの形・段・いつも同じ譜面)・ボスの曲の拍・素早さ順のターン・成績→ダメージ/防ぐ・全体と1体の技。技表 assistant-masmon-techs.js は読むだけ",
       "pure": true
+    },
+    {
+      "file": "39-beat-quest-fx-se.jsx",
+      "role": "ビートクエストの戦いの音の表と、1手ぶんの音の並び(当たり・重み・飛び散る物・会心・全体攻撃・撃破・ボスの登場)。先読みは、出る技の分だけ"
+    },
+    {
+      "file": "39-beat-quest-fx.jsx",
+      "role": "ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ(技 → 動きの型・成績の段・とどめ・面を持つ/手放す)。見た目だけ"
+    },
+    {
+      "file": "39-beat-quest-bout.jsx",
+      "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
     {
       "file": "39-beat-quest-battle.jsx",
