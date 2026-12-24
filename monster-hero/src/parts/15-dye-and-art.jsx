@@ -1063,18 +1063,29 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           srcCanvas.width = w; srcCanvas.height = h;
           const srcCtx = srcCanvas.getContext('2d');
           if (!srcCtx) { resolve(null); return; }
-          srcCtx.imageSmoothingEnabled = true;
-          srcCtx.imageSmoothingQuality = 'high';
-          srcCtx.drawImage(img, 0, 0, w, h);
-          const src = srcCtx.getImageData(0, 0, w, h).data;
+          let src = null;
+          const readSrc = () => {
+            srcCanvas.width = w; srcCanvas.height = h; // 大きさを入れ直すと、下書きも設定もまっさらになる
+            srcCtx.imageSmoothingEnabled = true;
+            srcCtx.imageSmoothingQuality = 'high';
+            srcCtx.drawImage(img, 0, 0, w, h);
+            src = srcCtx.getImageData(0, 0, w, h).data;
+          };
+          readSrc();
           if (DYE_V2_ON && exactMaskUrl && !debugPlacement && DYE_V2_SMOOTH_IDS[baseId]) {
+            // 使える端末では裏の作業で作る(画面が止まらない・2026-12-25)。待つ間は、透明度だけ残して画素と下書きを手放す。作れなかった時だけ、下の今までのやり方で作る
+            const ink = _inkOf(src); _letGoPixels(src); src = null; srcCanvas.width = srcCanvas.height = 1;
+            const viaWorker = await _smoothMasksInWorker(exactMaskUrl, w, h, regionDefs.length, ink, DYE_V2_FALLBACK[baseId]);
+            if (viaWorker) { resolve(viaWorker); return; }
+            srcCanvas.width = w; srcCanvas.height = h;
             const urls = [], id = srcCtx.createImageData(w, h);
-            const ok = await _smoothExactMaskAlphas(exactMaskUrl, w, h, regionDefs.length, src, (k, alpha) => {
+            const ok = await _smoothExactMaskAlphas(exactMaskUrl, w, h, regionDefs.length, ink, (k, alpha) => {
               for (let i = 0; i < alpha.length; i++) id.data[i * 4 + 3] = alpha[i];
               srcCtx.putImageData(id, 0, 0);
               urls[k] = srcCanvas.toDataURL();
             }, DYE_V2_FALLBACK[baseId]);
             if (ok && urls.length === regionDefs.length) { resolve(urls); return; }
+            readSrc();
           }
           const exactMask = exactMaskUrl
             ? await _loadExactDyeMask(exactMaskUrl, w, h, debugPlacement || EXACT_DYE_MASK_PLACEMENT)
@@ -1427,7 +1438,32 @@ const _dyeRecolorWorkerGet = () => {
       '  if (bmp.close) bmp.close();',
       '  return ctx.getImageData(0, 0, w, h).data;',
       '};',
+// 部位の絵(getDyeRegionMasks)。数える入れ物が1体で約20MBになるので、必ず1体ずつ作る
+      `const _exactDyeMaskRegion = ${_exactDyeMaskRegion.toString()};`,
+      `const _letGoPixels = ${_letGoPixels.toString()};`,
+      `const _smoothMaskLabels = ${_smoothMaskLabels.toString()};`,
+      `const _smoothMaskParts = ${_smoothMaskParts.toString()};`,
+      'let _maskLine = Promise.resolve();',
+      'const _masks = async ({ id, url, w, h, count, ink, from }) => {',
+      '  try {',
+      '    const res = await fetch(url); if (!res.ok) throw new Error("load");',
+      '    const bmp = await createImageBitmap(await res.blob()), W = bmp.width, H = bmp.height;',
+      '    let canvas = new OffscreenCanvas(W, H), ctx = canvas.getContext("2d", { willReadFrequently: true });',
+      '    ctx.drawImage(bmp, 0, 0); if (bmp.close) bmp.close();',
+      '    const L = _smoothMaskLabels(ctx, W, H, count);',
+      '    canvas.width = w; canvas.height = h;',
+      '    const img = new ImageData(w, h), blobs = [];',
+      '    await _smoothMaskParts(L, W, H, w, h, count, ink, async (k, alpha) => {',
+      '      for (let i = 0; i < alpha.length; i++) img.data[i * 4 + 3] = alpha[i];',
+      '      ctx.putImageData(img, 0, 0);',
+      '      blobs[k] = await canvas.convertToBlob({ type: "image/png" });',
+      '    }, from);',
+      '    canvas.width = canvas.height = 0; _letGoPixels(img.data, ink);',
+      '    self.postMessage({ id, blob: blobs });',
+      '  } catch (err) { self.postMessage({ id, blob: null }); }',
+      '};',
       'self.onmessage = async (e) => {',
+      '  if (e.data.ink) { _maskLine = _maskLine.then(() => _masks(e.data)); return; }',
       '  const { id, url, w, h, t, gloss, sat, shade, floor } = e.data;',
       '  const key = url + "|" + w + "x" + h;',
       '  await _take();',
@@ -1478,6 +1514,26 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
     return blob ? window.URL.createObjectURL(blob) : null;
   } catch (_) { return null; }
 };
+// 部位の絵を裏の作業で作る(2026-12-25)。染めた子を初めて出す時に、部位の数だけ数えて PNG に固める間、画面が止まっていた。
+//   1つめの裏の作業だけに頼む(2体分を同時に作らない)。返すのは今までと同じ data: の URL の並び。作れなければ null
+const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
+  try {
+    const worker = _dyeRecolorWorker || _dyeRecolorWorkerGet();
+    if (!worker || typeof window.FileReader !== 'function') return null;
+    const url = new window.URL(maskUrl, window.location.href).href, id = 'mask' + (++_dyeMaskSeq);
+    // 返事が無いままだと、染めた子がずっと元の色で出る。最後の返事から長く待っても来なければ、画面側で作り直してもらう(順番を待っているだけの時は待つ)
+    const blobs = await new Promise((resolve) => {
+      let timer = 0; const from0 = Date.now(), look = () => { const left = _dyeMaskWait.ms - (Date.now() - Math.max(from0, _dyeMaskWait.at)); if (left > 0) { timer = setTimeout(look, left); return; } _dyeRecolorWaiting.delete(id); resolve(null); };
+      _dyeRecolorWaiting.set(id, (x) => { clearTimeout(timer); _dyeMaskWait.at = Date.now(); resolve(x); });
+      worker.postMessage({ id, url, w, h, count, ink, from }); look();
+    });
+    if (!Array.isArray(blobs) || blobs.length !== count) return null;
+    const urls = await Promise.all(blobs.map((blob) => new Promise((resolve) => { const r = new window.FileReader(); r.onload = () => resolve(r.result); r.onerror = () => resolve(null); r.readAsDataURL(blob); })));
+    return urls.every((u) => typeof u === 'string' && u.startsWith('data:image/png')) ? urls : null;
+  } catch (_) { return null; }
+};
+let _dyeMaskSeq = 0;
+const _dyeMaskWait = { ms: 20000, at: 0 }; // ms … 待つ長さ / at … 最後に返事が来た時刻
 // 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま(表は 15-dye-v2.jsx)
 const RECOLOR_MAX_SIDE = DYE_V2_ON ? DYE_V2_RECOLOR_MAX_SIDE : Object.freeze({});
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
