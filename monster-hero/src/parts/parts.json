@@ -433,6 +433,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-farm.jsx",
+      "role": "ビートクエストの新しい武器の落ち方・強化・重ねる・かけらの表と計算(r1223-341〜370)と、新しいキー mh_beat_quest_farm_v1 の読み書きの形。数字は BEAT_QUEST_FARM_DROP などの表だけから読む",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
     },
@@ -449,6 +454,10 @@
     {
       "file": "39-beat-quest-arm-ui.jsx",
       "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
+    },
+    {
+      "file": "39-beat-quest-farm-ui.jsx",
+      "role": "ビートクエストの「武器を育てる」画面 BeatQuestArmGrowScreen・落ちる物の確率 BeatQuestFarmOdds・結果の画面の手に入れた物 BeatQuestFarmGot(r1223-367)。計算は 39-beat-quest-farm.jsx・保存は 80-screen-rhythm-quest.jsx"
     },
     {
       "file": "39-beat-quest-combo-lines.jsx",
