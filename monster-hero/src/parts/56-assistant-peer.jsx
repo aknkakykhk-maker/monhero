@@ -30,6 +30,11 @@ const ASSISTANT_PEER_GIFT_KEY = 'mh_assistant_peer_gift_v1';
 const ASSISTANT_PEER_PLAY_KEY = 'mh_assistant_peer_play_v1';
 const ASSISTANT_PEER_QUARREL_KEY = 'mh_assistant_peer_quarrel_v1';
 const ASSISTANT_PEER_SPECIAL2_SEEN_KEY = 'mh_assistant_peer_special2_seen_v1';
+// HOME で印を押すまで待っている会話(2026-12-24 r1223-189)。[{ talk, special, reaction, paid }] 押さずに離れても消さない
+//   paid … 「自動で進める」が入の人に、見る前に点を付けた印。読んだ時に2重に付けない(下の AssistantPeerTalk)
+//   遊びのあとのひとこと1つ+会話。ふだんは、見ていない会話があるうちは次を選ばないので1つ。paid の会話は次を止めないので、合わせて ASSISTANT_PEER_HOME_WAIT_MAX まで
+const ASSISTANT_PEER_HOME_WAIT_MAX = 6;
+const ASSISTANT_PEER_HOME_WAIT_KEY = 'mh_assistant_peer_home_wait_v1';
 const ASSISTANT_PEER_ITEM_IDS = Object.freeze({ gift: 'peer_gift', token: 'peer_token' });
 const ASSISTANT_PEER_TALK_LOG_MAX = 30;
 // 今日のペア: そのペアの掛け合いをこの回数見る(返事をした回も1回)と達成
@@ -227,12 +232,33 @@ const normalizeAssistantPeerGen = (raw) => {
   return { day: raw.day, asked: Number.isFinite(raw.asked) ? Math.max(0, Math.floor(raw.asked)) : 0, talks };
 };
 
+// 待っている会話。壊れた物・知らない助手の物は捨てる(既定は空)
+const normalizeAssistantPeerHomeWait = (raw) => {
+  const ids = typeof ASSISTANT_PEER_CALLS !== 'undefined' ? Object.keys(ASSISTANT_PEER_CALLS) : [];
+  const linesOk = (l) => Array.isArray(l) && l.length > 0 && l.every(x => x && ids.includes(x.who) && typeof x.t === 'string' && x.t);
+  const ok = (x) => {
+    const t = x && x.talk;
+    if (!t || typeof t !== 'object' || typeof t.id !== 'string' || !linesOk(t.lines)) return false;
+    const ms = t.kind === 'trio' ? t.trio : t.pair;
+    if (!Array.isArray(ms) || ms.length !== (t.kind === 'trio' ? 3 : 2) || !ms.every(id => ids.includes(id))) return false;
+    return t.choice == null || (Array.isArray(t.choice) && t.choice.every(c => c && typeof c.label === 'string' && linesOk(c.reply)));
+  };
+  const list = (Array.isArray(raw) ? raw : []).filter(ok).map(x => ({ talk: x.talk, special: x.special === true, reaction: x.reaction === true, ...(x.paid === true ? { paid: true } : {}) }));
+  const talks = list.filter((x, i) => !x.reaction && list.findIndex(y => !y.reaction && y.talk.id === x.talk.id) === i);
+  return [list.find(x => x.reaction), ...talks.slice(-ASSISTANT_PEER_HOME_WAIT_MAX)].filter(Boolean);
+};
+const assistantPeerHomeWaitSave = (homeWait) => { ASSISTANT_PEER_STORE.set({ homeWait }); try { storeSet(ASSISTANT_PEER_HOME_WAIT_KEY, homeWait, false); } catch {} };
+// 見終わった会話を待ちから外す。返事を選んだ会話は、その時に外す(返事の点はその場で入るので、残すと2回入る)
+const assistantPeerHomeWaitDrop = (id) => { const now = ASSISTANT_PEER_STORE.state.homeWait || [], next = now.filter(x => x.talk.id !== id); if (next.length !== now.length) assistantPeerHomeWaitSave(next); };
+// 遊びのあとのひとことは新しい物に入れ替える。会話は後ろへ足す(古い順に見る)
+const assistantPeerHomeWaitAdd = (entry) => { const now = ASSISTANT_PEER_STORE.state.homeWait || []; assistantPeerHomeWaitSave(normalizeAssistantPeerHomeWait(entry.reaction ? [entry, ...now] : [...now, entry])); };
+
 // ---------- 置き場(どの画面からも同じものを見る) ----------
 const ASSISTANT_PEER_STORE = {
   state: { loaded: false, bond: {}, bondDay: { day: null, got: {} }, log: [], talkDay: { day: null, home: 0, other: 0 }, special: [], gen: { day: null, asked: 0, talks: [] },
     daily: { day: null, pair: null, seen: 0, done: false, lastDay: null, streak: 0 }, choice: {}, album: {},
     gift: { day: null, gift: null, token: null }, play: { pair: null }, playNote: null, lastShownAt: 0,
-    quarrel: { pending: null, done: [] }, special2: [] },
+    quarrel: { pending: null, done: [] }, special2: [], homeWait: [] },
   loading: null,
   listeners: new Set(),
   emit() { for (const fn of this.listeners) { try { fn(this.state); } catch {} } },
@@ -241,19 +267,20 @@ const ASSISTANT_PEER_STORE = {
     if (this.state.loaded) return Promise.resolve(this.state);
     if (this.loading) return this.loading;
     this.loading = (async () => {
-      const [bond, bondDay, log, talkDay, special, gen, daily, choice, album, gift, play, quarrel, special2] = await Promise.all([
+      const [bond, bondDay, log, talkDay, special, gen, daily, choice, album, gift, play, quarrel, special2, homeWait] = await Promise.all([
         storeGet(ASSISTANT_PEER_BOND_STORE_KEY, {}, false), storeGet(ASSISTANT_PEER_BOND_DAY_KEY, null, false),
         storeGet(ASSISTANT_PEER_TALK_LOG_KEY, [], false), storeGet(ASSISTANT_PEER_TALK_DAY_KEY, null, false),
         storeGet(ASSISTANT_PEER_SPECIAL_SEEN_KEY, [], false), storeGet(ASSISTANT_PEER_TALK_GEN_KEY, null, false),
         storeGet(ASSISTANT_PEER_DAILY_KEY, null, false), storeGet(ASSISTANT_PEER_CHOICE_KEY, {}, false), storeGet(ASSISTANT_PEER_ALBUM_KEY, {}, false),
         storeGet(ASSISTANT_PEER_GIFT_KEY, null, false), storeGet(ASSISTANT_PEER_PLAY_KEY, null, false),
         storeGet(ASSISTANT_PEER_QUARREL_KEY, null, false), storeGet(ASSISTANT_PEER_SPECIAL2_SEEN_KEY, [], false),
+        storeGet(ASSISTANT_PEER_HOME_WAIT_KEY, [], false),
       ].map(p => Promise.resolve(p).catch(() => null)));
       this.set({ loaded: true, bond: normalizeAssistantPeerBond(bond), bondDay: normalizeAssistantPeerBondDay(bondDay),
         log: normalizeAssistantPeerTalkLog(log), talkDay: normalizeAssistantPeerTalkDay(talkDay), special: normalizeAssistantPeerSpecialSeen(special), gen: normalizeAssistantPeerGen(gen),
         daily: normalizeAssistantPeerDaily(daily), choice: normalizeAssistantPeerChoice(choice), album: normalizeAssistantPeerAlbum(album),
         gift: normalizeAssistantPeerGift(gift), play: normalizeAssistantPeerPlay(play),
-        quarrel: normalizeAssistantPeerQuarrel(quarrel), special2: normalizeAssistantPeerSpecialSeen(special2) });
+        quarrel: normalizeAssistantPeerQuarrel(quarrel), special2: normalizeAssistantPeerSpecialSeen(special2), homeWait: normalizeAssistantPeerHomeWait(homeWait) });
       return this.state;
     })();
     return this.loading;
@@ -703,12 +730,13 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
   const auto = useAssistantPeerAuto();
   const [cur, setCur] = React.useState(null); // { talk, special, step, phase:'lines'|'choice'|'reply', pick, replay }
   // HOME では窓を勝手に開かない(2026-11-27 台帳 r1126-073・HOME の作り直しの直し1)。掛け合いが始まっても、HOME の助手の顔の丸に💬の印だけを出し
-  //   (ASSISTANT_PEER_STORE.state.homeWaiting)、押されたら(homeOpenAt)その掛け合いの窓を開く。開いた掛け合いの id を覚え、次の掛け合いはまた印から。
+  //   (ASSISTANT_PEER_STORE.state.homeWaiting)、押されたら(homeOpenAt)その掛け合いの窓を開く。
+  //   2026-12-24 r1223-189: 遊びのあとのひとことも同じ。HOME で出す会話は、まず待ち(homeWait・保存する)に入れ、印を押した時だけ cur にする。押さずに離れても残る
   //   窓が入口・イベントの帯・ボスを隠していた(点検 r1126-070 で 24枚中10枚)。見返し(replay)はこれまでどおりすぐ開く
-  const [homeOpenedId, setHomeOpenedId] = React.useState(null);
   // 10:00 より前(前の HOME)は今までどおりすぐ開く(r1126-086 追記1)
   const homeV2Now = typeof homeV2At === 'function' ? homeV2At() : true;
-  const homeWaiting = homeV2Now && scene === 'home' && !!cur && !cur.replay && homeOpenedId !== cur.talk.id;
+  const homeHold = homeV2Now && scene === 'home' && !replay;
+  const homeWaiting = homeHold && assistantPeerEnabled() && st.loaded && !cur && (st.homeWait || []).length > 0;
   React.useEffect(() => { if (!!ASSISTANT_PEER_STORE.state.homeWaiting !== homeWaiting) ASSISTANT_PEER_STORE.set({ homeWaiting }); }, [homeWaiting]);
   React.useEffect(() => () => { if (ASSISTANT_PEER_STORE.state.homeWaiting) ASSISTANT_PEER_STORE.set({ homeWaiting: false }); }, []);
   const homeOpenRef = React.useRef(st.homeOpenAt || 0);
@@ -716,13 +744,16 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     const at = st.homeOpenAt || 0;
     if (at === homeOpenRef.current) return;
     homeOpenRef.current = at;
-    if (cur && !cur.replay) { setHomeOpenedId(cur.talk.id); setPeerFolded(false); }
+    const next = (ASSISTANT_PEER_STORE.state.homeWait || [])[0];
+    if (!homeHold || cur || !next) return; // 待ちから外すのは見終わった時(finish)。途中で離れても、次にまた印から見られる
+    setCur({ talk: next.talk, special: next.special, step: 0, phase: 'lines', pick: null, ...(next.reaction ? { replay: true, reaction: true } : {}), ...(next.paid ? { paid: true } : {}) });
   }, [st.homeOpenAt]);
   // HOME で窓を開いたら、押した顔の近くに出す(2026-11-28 台帳 r1126-073 追記3。前は画面の下のまん中に出て、入口の札にかぶった)。
   //   出す位置だけを HOME の部品の位置から測って決める(中身は変えない)。縦とタブレットは顔の下、背の低い横は帯の右。
   //   下の入口(ドック)の上端までに収め、収まらない分は窓の中で送る。測れないときは今までどおり画面の下
   const [homeBox, setHomeBox] = React.useState(null);
-  const homeShown = homeV2Now && scene === 'home' && !!cur && !homeWaiting && !(peerFolded && !cur.replay);
+  const homeShown = homeV2Now && scene === 'home' && !!cur;
+  const homePanel = homeShown && typeof HomeTalkPanel === 'function' && homeRefreshOn(); // 金ふちと石の板(69-home-talk.jsx)
   React.useEffect(() => {
     if (!homeShown || typeof document === 'undefined') { setHomeBox(null); return undefined; }
     const measure = () => {
@@ -745,7 +776,7 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     return () => { clearInterval(t); window.removeEventListener('resize', measure); };
   }, [homeShown]);
   // 掛け合いが流れているあいだは、助手たちの今の帯(56-assistant-life.jsx)を隠す(HOME で印だけのあいだは隠さない)
-  const talkingNow = !!cur && !homeWaiting;
+  const talkingNow = !!cur;
   React.useEffect(() => { if (ASSISTANT_PEER_STORE.state.talking !== talkingNow) ASSISTANT_PEER_STORE.set({ talking: talkingNow }); }, [talkingNow]);
   const decidedRef = React.useRef('');
   const metKey = (metIds || []).join(',');
@@ -757,18 +788,23 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     const key = `${scene}:${selectedId}`;
     if (decidedRef.current === key) return;
     decidedRef.current = key;
+    if (homeHold && (ASSISTANT_PEER_STORE.state.homeWait || []).some(x => !x.reaction && !x.paid)) return; // まだ見ていない会話が待っている(次は、それを見てから)
     const picked = assistantPeerPickTalk(ASSISTANT_PEER_STORE.state, { scene, metIds, selectedId, today: today || {} });
     if (!picked) return;
     assistantPeerMarkShown(picked.talk, { scene, special: picked.special });
+    if (homeHold) { assistantPeerHomeWaitAdd({ talk: picked.talk, special: picked.special, reaction: false }); return; }
     setCur({ talk: picked.talk, special: picked.special, step: 0, phase: 'lines', pick: null });
   }, [scene, selectedId, st.loaded, replay, metKey]);
   // 連れていったペアが遊びのあとにひとこと言う(次に掛け合いを出せる画面で1回だけ。何も増やさない)
   React.useEffect(() => {
-    if (!scene || !st.playNote || cur) return;
+    if (!scene || !st.loaded || !st.playNote || cur) return;
     const talk = assistantPeerReactionTalk('play', st.playNote.pair);
     ASSISTANT_PEER_STORE.set({ playNote: null });
-    if (talk) setCur({ talk, special: false, step: 0, phase: 'lines', pick: null, replay: true, reaction: true });
-  }, [scene, st.playNote]);
+    if (talk && homeHold) assistantPeerHomeWaitAdd({ talk, special: false, reaction: true });
+    else if (talk) setCur({ talk, special: false, step: 0, phase: 'lines', pick: null, replay: true, reaction: true });
+  }, [scene, st.playNote, st.loaded]);
+  // ほかの画面で出ていたひとことを閉じずに HOME へ来たときも、窓のまま持ち込まずに印にする
+  React.useEffect(() => { if (homeHold && cur && cur.reaction) { assistantPeerHomeWaitAdd({ talk: cur.talk, special: false, reaction: true }); setCur(null); } }, [homeHold]);
   // 画面が変わったら閉じる(見返しは閉じない)。次にその画面へ入ったときに、もう一度決める
   React.useEffect(() => { decidedRef.current = decidedRef.current.startsWith(`${scene}:`) ? decidedRef.current : ''; setCur(c => (c && !c.replay ? null : c)); }, [scene]);
   const [toast, setToast0] = React.useState(null); // { kind:'level'|'daily', pair, level }
@@ -776,8 +812,16 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
   const setToast = React.useCallback((t) => { if (t && t.kind === 'level' && assistantPeerLifeOn() && typeof growthFxPeerLevel === 'function') return; setToast0(t); }, []);
   const finish = React.useCallback(async (c) => {
     setCur(null);
+    // 開いた直後の隙間で先に点が付いた時も2重に足さないよう、待ちの側の印も見る(外す前に)
+    const paid = c.paid || (!replay && (ASSISTANT_PEER_STORE.state.homeWait || []).some(x => x.talk.id === c.talk.id && x.paid));
+    if (!replay) assistantPeerHomeWaitDrop(c.talk.id); // 点を足す前に外す(同じ会話で2回足さない)
     // 見返し・ひとこと(reaction)は何も増やさない。遊びのあとのひとこと(replay を渡されていないとき)は onReplayEnd を呼ばない
     if (c.replay) { if ((!c.reaction || replay) && typeof onReplayEnd === 'function') onReplayEnd(); return; }
+    if (paid) return; // 点はもう付けてある
+    await reward(c);
+  }, [onReplayEnd, replay]);
+  // 見終えた分の点と記録(1つの会話に1回だけ)
+  const reward = React.useCallback(async (c) => {
     const t = c.talk;
     assistantPeerAlbumAdd(t);
     // 3人の掛け合い: 3組のペアそれぞれに「掛け合いを見た」・3人それぞれの親密度(peerTrio)
@@ -809,12 +853,27 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     const d = await assistantPeerDailyProgress(t);
     if (d.done) setToast({ kind: 'daily', pair: t.pair });
     else if (r && r.gained > 0 && r.levelAfter > r.levelBefore) setToast({ kind: 'level', pair: t.pair, level: r.levelAfter });
-  }, [onReplayEnd, replay]);
+  }, []);
+  // 「自動で進める」が入の人は、前は印のまま見なくても裏で会話が進み、終わりに点が付いていた。減らさないように、同じだけ HOME にいたら点だけ先に付け、会話は残す
+  //   (返事を選ぶ会話は、前も返事の所で止まって付かなかったので付けない)。付けた印(paid)を先に保存してから足す=2重に付けない
+  const autoNext = homeWaiting && auto.on ? (st.homeWait || []).find(x => !x.reaction && !x.paid && !(Array.isArray(x.talk.choice) && x.talk.choice.length)) : null;
+  const autoId = autoNext ? autoNext.talk.id : null;
+  React.useEffect(() => {
+    if (!autoId) return undefined;
+    const t = setTimeout(() => {
+      const now = ASSISTANT_PEER_STORE.state.homeWait || [], x = now.find(y => !y.reaction && !y.paid && y.talk.id === autoId);
+      if (!x) return;
+      assistantPeerHomeWaitSave(now.map(y => (y === x ? { ...y, paid: true } : y)));
+      void reward({ talk: x.talk, special: x.special });
+    }, autoNext.talk.lines.length * (ASSISTANT_PEER_LINE_MS + (autoNext.special ? 1200 : 0)));
+    return () => clearTimeout(t);
+  }, [autoId, reward]);
   // 返事を選んだ(見返しでは何も増やさない)。加算は状態の更新の外で1回だけ
   const choose = (index) => {
     const c = cur;
     if (!c || c.phase !== 'choice') return;
     if (!c.replay) {
+      assistantPeerHomeWaitDrop(c.talk.id);
       assistantPeerSaveChoice(c.talk.id, index);
       // ミニイベントの判定は、見終えたときの「ミニイベント」で増やす(返事のぶんは重ねない)
       if (c.talk.kind !== 'event') {
@@ -873,8 +932,7 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
           : `${a.name}と${b.name}の仲良し度が Lv${toast.level}${stage ? `「${stage.name}」` : ''}になりました`}
       </div>);
   }
-  if (homeWaiting) return null;
-  if (peerFolded && !cur.replay) {
+  if (peerFolded && !cur.replay && !homeShown) {
     return wrap(
       <div data-assistant-peer-folded className="flex justify-end">
         <BubbleFoldButton open={false} onToggle={() => setPeerFolded(false)} data-assistant-peer-fold=""/>
@@ -903,6 +961,21 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
   const chip = talk.kind === 'event' ? `ミニイベント「${talk.title || ''}」` : talk.kind === 'trio' ? `${names.join('・')}の掛け合い`
     : talk.kind === 'quarrel' ? 'ちょっと言い合い中…' : talk.kind === 'makeup' ? `${names.join('と')}の仲直り` : null;
   const total = talk.lines.length + (cur.phase === 'reply' ? list.length : 0);
+  if (homePanel) {
+    const special = cur.special ? `✦ ${names.join('と')}の特別なお話${(talk.lv || 5) >= 10 ? '・その2' : ''}` : isTrio ? '3人の掛け合い' : chip;
+    const today1 = daily && !cur.replay ? `今日のペア ${daily.done ? '達成！' : `${Math.min(daily.seen + 1, ASSISTANT_PEER_DAILY_GOAL)}/${ASSISTANT_PEER_DAILY_GOAL}`}` : null;
+    return (
+      <HomeTalkPanel fixed who={speaker} expression={line.e} others={assistantPeerMembers(talk).filter(id => id !== speaker.id && talk.lines.some(l => l.who === id))}
+        head={[special, today1].filter(Boolean).join(' ・ ') || null} onNext={cur.phase === 'choice' ? null : () => advance(cur)} onClose={() => finish(cur)}
+        rootProps={{ 'data-assistant-peer-home-box': '', 'data-assistant-peer-talk': talk.id, 'data-assistant-peer-step': cur.step, 'data-assistant-peer-phase': cur.phase }}
+        closeProps={{ 'data-assistant-peer-close': '', 'aria-label': '会話を閉じる' }}
+        foot={cur.phase === 'choice' ? (
+          <div data-assistant-peer-choices className="mh-talk-choices">
+            {talk.choice.map((o, i) => <button key={i} type="button" data-assistant-peer-choice={i} onClick={ev => { ev.stopPropagation(); choose(i); }}>{o.label}</button>)}
+          </div>) : null}>
+        <span data-assistant-peer-line>{helpWrap(assistantPeerLineText(line, talk))}</span>
+      </HomeTalkPanel>);
+  }
   const pos = cur.phase === 'reply' ? talk.lines.length + cur.step + 1 : cur.phase === 'choice' ? talk.lines.length : cur.step + 1;
   return wrap(
     <div data-assistant-peer-talk={talk.id} data-assistant-peer-step={cur.step} data-assistant-peer-phase={cur.phase} role="button" tabIndex={0} onClick={() => advance(cur)}
