@@ -184,7 +184,9 @@ const beatQuestExSe = (ph, A) => {
 const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
   const wide = useBeatQuestWideView(), P = React.useMemo(() => beatQuestExPlan(log, fresh), []), cv = React.useRef(null), done = React.useRef(false), run = React.useRef({ k: 0, at: 0, t0: 0 }), [k, setK] = React.useState(-1), timers = React.useRef([]);
   const nameOf = (m) => m.name || beatQuestMonName(m.sp), ph = k >= 0 ? P.phases[k] : null;
-  const finish = () => { if (done.current) return; done.current = true; timers.current.forEach(clearTimeout); onDone(); };
+  // 場面の後に、効果の板(39-beat-quest-fx-board.jsx)。絵は最後の1コマのまま残す。戦いが終わった時は出さない
+  const rows = React.useMemo(() => (b.over ? [] : beatQuestFxRows(b, log)), []), [board, setBoard] = React.useState(false);
+  const finish = () => { if (done.current) return; done.current = true; timers.current.forEach(clearTimeout); if (rows.length) setBoard(true); else onDone(); };
   const go = (n) => { timers.current.forEach(clearTimeout); timers.current = []; if (n >= P.phases.length) { finish(); return; } run.current.k = n; run.current.at = performance.now(); setK(n); const A = run.current.A; if (A && typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') for (const [at, src, db] of beatQuestExSe(P.phases[n], A)) timers.current.push(setTimeout(() => { if (!done.current) Audio_.fgPlaySeFile(src, { db, now: true }); }, at)); };
   React.useEffect(() => {
     let alive = true, raf = 0; const c = P.c, first = b.members[log.list[0].i], look = c ? BEAT_QUEST_COMBO_LOOK[c.id] : BEAT_QUEST_EX_LOOK_OF[first.sp] || BEAT_QUEST_EX_LOOK_OF.Mocchi, L = BEAT_QUEST_EX_LOOKS[look.el], team = (log.team || []);
@@ -192,7 +194,7 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
     (async () => {
       const art = await Promise.all(log.list.map((x) => beatQuestExArt.mon(b.members[x.i]))), foe = await beatQuestExArt.foe(b.foe), acts = await beatQuestExArt.sheet('acts'), own = await beatQuestExArt.sheet(L.sheet), bgSrc = P.sc ? (((beatQuestStoryBattleBgStyle(b) || {})['--bq-ch2-battle-bg'] || '').match(/url\("(.+)"\)/) || [])[1] || 'images/ui/beat-quest-battle/battle-bg.png' : '', bg = bgSrc ? await beatQuestExArt.load(bgSrc) : null, ks = P.sc ? log.list.findIndex((x) => b.members[x.i].sp === 'KenshiMocchi') : -1, kenshi = ks >= 0 ? await beatQuestSceneKenshi(art[ks], beatQuestExArt.load) : null; if (!alive) return;
       const mons = log.list.map((x, i) => ({ i: x.i, art: art[i], name: nameOf(b.members[x.i]), ex: x.name, best: !!x.best, el: beatQuestExElOf(b.members[x.i].sp) }));
-      const A = run.current.A = { scene: P.sc || null, bg, kenshi, mons, team: c ? c.sps.map((s) => mons.find((q) => team.includes(q.i) && b.members[q.i].sp === s)).filter(Boolean) : mons, foe, sheets: { acts, [L.sheet]: own }, look: L, bit: look.bit, move: look.move, pile: !!c && ['ride', 'slam'].includes(look.move), name: c ? c.name : '', cut: c ? BEAT_QUEST_COMBO_BREAK[c.id] || 0 : 0, short: !fresh, talk: P.talk, beats: beatQuestExBeats(log, c, b), v: log.v, note: head, demo, kill: !demo && b.foe.hp <= 0, calm: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
+      const A = run.current.A = { scene: P.sc || null, bg, kenshi, mons, team: c ? c.sps.map((s) => mons.find((q) => team.includes(q.i) && b.members[q.i].sp === s)).filter(Boolean) : mons, foe, sheets: { acts, [L.sheet]: own }, look: L, bit: look.bit, move: look.move, pile: !!c && ['ride', 'slam'].includes(look.move), name: c ? c.name : '', cut: c ? BEAT_QUEST_COMBO_BREAK[c.id] || 0 : 0, short: !fresh, talk: P.talk, beats: beatQuestExBeats(log, c, b), v: log.v, note: rows.length ? '' : head, demo, kill: !demo && b.foe.hp <= 0, calm: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches };
       if (A.scene && A.scene.stage) { const w = A.scene.stage; A.stage = beatQuestStageArt(A); const made = A.stage.ready(w.tex, [...A.team.map((q, i) => [q.art, c.sps[i], w.team[i] || []]), [foe, '', w.foe || []]]); if (P.phases[0][0] === 'scene') await made; /* 初めての時は、掛け合いの間に作る */ if (!alive) return; }
       const t0 = performance.now(); go(0);
       let was = t0, pace = 16, fine = 1; // 舞台のある場面だけ: 1コマが36msより長い時が続いたら、絵の細かさを少しずつ下げる(0.7まで)
@@ -203,14 +205,15 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
     return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(guard); timers.current.forEach(clearTimeout); };
   }, []);
   const talking = (q) => (q && (q[0] === 'talk' || (q[0] === 'scene' && q[2] >= 0)) ? q[2] : -1);
-  const tap = () => { if (!ph) return; if (talking(ph) >= 0 || ph[0] === 'found') go(k + 1); else if (!fresh) finish(); };
+  const tap = () => { if (!ph || board) return; if (talking(ph) >= 0 || ph[0] === 'found') go(k + 1); else if (!fresh) finish(); };
   const row = talking(ph) >= 0 ? P.talk[ph[2]] : null, sp = row && Number.isInteger(row[0]) ? P.c.sps[row[0]] : '', who = row ? (row[0] === '*' ? 'みんな' : sp ? row[2] || nameOf(b.members.find((m, i) => m.sp === sp && log.team.includes(i)) || { sp }) : '') : '';
   return (
     <div className={`bqe${wide ? ' wide' : ''}`} data-beat-quest-ex-show={ph ? ph[0] : 'load'} role="dialog" aria-label={P.c ? P.c.name : 'EX'} style={beatQuestStoryBattleBgStyle(b)} onClick={tap}>
       <style>{BQE_CSS}</style><canvas ref={cv} aria-hidden="true" />
-      {row ? <div key={k} className={`talk${who ? '' : ' act'}`} style={sp ? { '--c': beatQuestExElOf(sp)[1] } : undefined}>{who ? <b>{who}</b> : null}<p>{row[1].replace('{名}', P.c.name)}</p></div> : null}
-      {ph && ph[0] === 'found' ? <div className="got"><div className={`who n${P.c.sps.length}`}>{P.c.sps.map((s, i) => { const m = b.members.find((x, j) => x.sp === s && log.team.includes(j)) || { sp: s }; return <React.Fragment key={s}>{i ? <i>×</i> : null}<u><BeatQuestFace m={m} size={30} /><span>{nameOf(m)}</span></u></React.Fragment>; })}</div><p><BeatQuestComboKind c={P.c} /> {beatQuestComboSay(P.c)}</p><small><span>合体技の一覧に載った</span><span>▼</span></small></div> : null}
-      {fresh && ph && ph[0] !== 'found' ? <button type="button" className="skip" data-beat-quest-ex-skip onClick={(e) => { e.stopPropagation(); finish(); }}>飛ばす</button> : null}
+      {board ? <BeatQuestFxBoard b={b} log={log} rows={rows} wide={wide} onDone={onDone} /> : null}
+      {row && !board ? <div key={k} className={`talk${who ? '' : ' act'}`} style={sp ? { '--c': beatQuestExElOf(sp)[1] } : undefined}>{who ? <b>{who}</b> : null}<p>{row[1].replace('{名}', P.c.name)}</p></div> : null}
+      {ph && !board && ph[0] === 'found' ? <div className="got"><div className={`who n${P.c.sps.length}`}>{P.c.sps.map((s, i) => { const m = b.members.find((x, j) => x.sp === s && log.team.includes(j)) || { sp: s }; return <React.Fragment key={s}>{i ? <i>×</i> : null}<u><BeatQuestFace m={m} size={30} /><span>{nameOf(m)}</span></u></React.Fragment>; })}</div><p><BeatQuestComboKind c={P.c} /> {beatQuestComboSay(P.c)}</p><small><span>合体技の一覧に載った</span><span>▼</span></small></div> : null}
+      {fresh && ph && !board && ph[0] !== 'found' ? <button type="button" className="skip" data-beat-quest-ex-skip onClick={(e) => { e.stopPropagation(); finish(); }}>飛ばす</button> : null}
     </div>
   );
 };
