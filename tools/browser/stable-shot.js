@@ -60,6 +60,27 @@ const diffMask = (a, b) => {
 
 // 止め絵を撮る: 動きを止め、間をあけて4回撮り、変わった画素を「動く所」として <file>.move に控える
 const GAPS = [300, 500, 800];
+// 画面に出ている部品(React の関数の名前)。撮り比べが「どの部品を直したら、どの画面を撮るか」の対応表を作る材料(tools/browser/scene-parts.js)。
+// 置いてあるだけで何も描いていない部品(null を返す窓の置き場など)は数えない
+const mountedParts = () => {
+  const names = new Set();
+  const visit = (top) => {
+    let any = false;
+    for (let f = top; f; f = f.sibling) {
+      const drawn = visit(f.child) || (typeof f.type === 'string' && !/^(style|script)$/.test(f.type)) || f.tag === 6;
+      let t = f.type;
+      while (t && typeof t === 'object') t = t.type || t.render;
+      if (drawn && typeof t === 'function' && t.name) names.add(t.name);
+      any = any || drawn;
+    }
+    return any;
+  };
+  for (const el of document.querySelectorAll('body, body *')) {
+    const key = Object.keys(el).find((k) => k.startsWith('__reactContainer$'));
+    if (key) visit((el[key].stateNode ? el[key].stateNode.current : el[key]).child);
+  }
+  return [...names].sort();
+};
 const stableShot = async (page, file, n = 0) => {
   await page.addStyleTag({ content: FREEZE }).catch(() => {});
   await page.evaluate((k) => window.__vcFreeze && window.__vcFreeze(k), n).catch(() => {});
@@ -68,6 +89,7 @@ const stableShot = async (page, file, n = 0) => {
   for (const g of GAPS) { await page.waitForTimeout(g); shots.push(await page.screenshot()); }
   await page.evaluate(() => window.__vcFreeze && window.__vcFreeze(null)).catch(() => {});
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file.replace(/\.png$/, '.parts.json'), JSON.stringify(await page.evaluate(mountedParts).catch(() => [])));
   fs.writeFileSync(file, shots[shots.length - 1]);
   const raws = await Promise.all(shots.map(toRaw));
   let move = null, any = false;
