@@ -910,18 +910,18 @@ function xmasAloneScene(n,rows,i) {
 const XMAS_SPECIAL_FADE_MS = 1200;
 const xmasSpecialCover = 'original_title';
 const xmasSpecialScore = {
-  1:[[0,'silence'],[11,'original_prep'],[46,'silence',1],[96,'original_home'],[113,'original_title'],[120,'silence',1],[178,'original_home']],
-  2:[[0,'silence'],[16,'original_prep'],[79,'original_home'],[144,'silence',1],[194,'original_home'],[264,'silence']],
+  1:[[0,'silence'],[11,'original_prep'],[46,'silence',1],[96,'original_home'],[113,'original_title'],[120,'silence',1],[181,'close_to_your_heart_alt'],[190,'silence']],
+  2:[[0,'silence'],[16,'original_prep'],[79,'original_home'],[144,'silence',1],[172,'melo_erfolg_piano'],[191,'silence'],[194,'original_home'],[264,'silence']],
   3:[[0,'original_prep'],[66,'silence'],[100,'original_battle'],[159,'silence'],[201,'original_home'],[270,'silence']],
   4:[[0,'silence'],[9,'original_prep'],[45,'silence'],[84,'original_home'],[153,'silence'],[238,'original_title'],[257,'silence',1],[263,'original_title'],[284,'silence'],[310,'original_title'],[324,'silence',1]],
   5:[[0,'silence'],[71,'original_prep'],[81,'original_home'],[91,'silence',1],[226,'original_prep'],[283,'silence'],[353,'original_home'],[368,'silence']],
   6:[[0,'original_prep'],[51,'original_home'],[82,'silence'],[105,'original_prep'],[144,'silence'],[151,'original_home'],[193,'original_prep'],[259,'original_home'],[280,'silence'],[295,'melo_sparkling_pink_overture'],[318,'original_prep'],[380,'silence'],[423,'melo_sparkling_pink_overture']],
   7:[[0,'melo_sparkling_pink_overture'],[19,'silence'],[29,'original_prep'],[60,'silence'],[122,'original_title'],[156,'silence']],
-  8:[[0,'silence'],[32,'original_home'],[59,'silence'],[105,'original_prep'],[117,'silence'],[216,'original_home'],[231,'silence']],
-  9:[[0,'silence'],[125,'original_prep'],[151,'silence'],[211,'senjou_no_shippuu'],[240,'silence',1],[293,'original_battle'],[319,'silence']],
+  8:[[0,'silence'],[32,'original_home'],[59,'silence'],[105,'original_prep'],[117,'silence'],[216,'original_home'],[231,'silence'],[290,'melo_erfolg_piano'],[304,'silence']],
+  9:[[0,'silence'],[125,'original_prep'],[151,'silence'],[211,'senjou_no_shippuu'],[240,'silence',1],[293,'original_battle'],[319,'silence'],[324,'close_to_your_heart_alt']],
   10:[[0,'silence'],[20,'original_battle'],[57,'silence'],[81,'senjou_no_shippuu'],[165,'silence',1],[195,'original_battle'],[212,'silence'],[275,'senjou_no_shippuu'],[290,'silence',1]],
   11:[[0,'silence'],[100,'original_battle'],[165,'silence'],[202,'senjou_no_shippuu'],[235,'silence']],
-  12:[[0,'silence'],[62,'original_home'],[85,'silence'],[153,'original_home'],[172,'silence'],[205,'original_home'],[247,'silence']],
+  12:[[0,'silence'],[62,'original_home'],[85,'silence'],[120,'close_to_your_heart_alt'],[205,'original_home'],[247,'silence']],
   13:[[0,'silence'],[11,'original_home'],[21,'silence'],[73,'original_home'],[107,'silence']],
   14:[[0,'original_home'],[31,'silence']]
 };
@@ -950,6 +950,11 @@ const xmasSpecialBgmTune = {
   original_fusion:[-.6], original_profile:[-.6], close_to_your_heart_alt:[-5.6],
   melo_sparkling_pink_overture:[-6,.1], melo_seasons_of_a_little_plaza:[-5.7,.14],
   melo_erfolg:[-6,2.07], melo_erfolg_piano:[-4,2.08], melo_hopes_and_dreams:[-6,2.04]
+};
+// 曲を途中で大きくしていく所: 話ごとの [段落, 曲の大きさに足す dB]。0 で元の大きさ。1段落で変えるのは 3dB まで(いきなり大きくしない)。
+// 第12話: 声が遠くから聞こえ始める120で小さく入り、光の輪に花が咲く133で元の大きさになる
+const xmasSpecialSwell = {
+  12:[[120,-9],[128,-6],[131,-3],[133,0]]
 };
 const xmasSpecialUnderDb = 8; // 曲と、その下に敷く場所の音との差
 function xmasSpecialCueAt(table,i) {
@@ -1037,6 +1042,9 @@ function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   // 描画確定時に最新の希望を先に渡し、曲と曲の間には一瞬もイベント曲を入れない。
   React.useLayoutEffect(()=>{ onSpecialBgm?.(bgm,!!cut && from===i); },[bgm,onSpecialBgm]);
   React.useLayoutEffect(()=>()=>{ onSpecialBgm?.(null); },[onSpecialBgm]);
+  // 曲の途中の大きさ。上で App が曲ごとの決めを渡した後に、この段落の分を足して渡し直す(鳴っている曲は 0.4秒でなめらかに変わる)
+  const swell=reading && xmasSpecialCueAt(xmasSpecialSwell[episode],i)[1] || 0, tune=xmasSpecialBgmTune[bgm];
+  React.useLayoutEffect(()=>{ Audio_.setBgmScene(swell && tune?{...xmasSpecialBgmTune,[bgm]:[tune[0]+swell,tune[1]]}:xmasSpecialBgmTune); },[bgm,swell]);
   // 次に鳴る曲は先に読んでおき、替わる段落で待たせない。
   useEffect(()=>{ if (next) Audio_.preloadBGM(next); },[next]);
   // 曲の下では、場所の音を曲より小さくする。
