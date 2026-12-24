@@ -31,7 +31,8 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
   ひそひそノイズ: ['Kuromy', 'ドクロ音符ショット'], 音かじり: ['Suezo', 'かみつき'], 静寂の霧: ['Undine', 'ブラッドミスト'], 音符のみこみ: ['Kuromy', '黒音符バースト'], 無音の闇: ['Kuromy', 'ダークオーロラ'],
 });
 // その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
-const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqDrum/どんどこ連打', 'BqDrum/ばちさばき', 'BqDrum/祭りばやし', 'BqDrum/百雷の乱れ打ち', 'BqStory10/掌打']);
+const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqDrum/どんどこ連打', 'BqDrum/ばちさばき', 'BqDrum/祭りばやし', 'BqDrum/百雷の乱れ打ち',
+  'BqBandMember/不協和音', 'BqBandMember/黒弓の一閃', 'BqBandMember/仮面のカノン', 'BqBandMember/闇のカプリース', 'BqBandMember/葬送のソナタ', 'BqStory10/掌打']);
 const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]);
 // 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
 const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : last.rate >= 60 ? 1 : 0);
