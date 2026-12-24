@@ -447,6 +447,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-talent.jsx",
+      "role": "ビートクエストの節目の能力47種・ボス専用武器10本・武器の刻印8種(r1223-399〜402)の表と計算と、mh_beat_quest_farm_v1 の perks の読み書きの形。戦いは equip.talent を渡した時だけここを呼ぶ。画面へも戦いの入口へもまだつないでいない",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-combo.jsx",
       "role": "ビートクエストの合体技(r1223-270〜298)の表と計算だけ。2体62・3体16の組と名前とヒント(仮。直すのはこの表の1か所)・表を読んで起きる合体技を探す・効果の説明文・見えてくる段・覚え書きの新しいキー mh_beat_quest_combo_v1 の正規化。撃つ計算は 39-beat-quest-ex.jsx・読み書きは 80-screen-rhythm-quest.jsx。画面へはまだつないでいない",
       "pure": true
