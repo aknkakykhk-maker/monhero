@@ -45,7 +45,7 @@ const beatQuestD10Art = ({ make, hs, puff, glow, bolt }) => {
 };
 const BEAT_QUEST_D10_FACES = Object.freeze([[0, 'cool', 'side'], [0, 'cool', 'roar'], [1, 'warm', 'side'], [1, 'warm', 'yell'], [0, 'im', 'side'], [0, 'im', 'roar'], [0, 'im', 'growl'], [1, 'im', 'side'], [1, 'im', 'gasp'], [1, 'im', 'yell'], [1, 'im', 'grit'], [0, 'im', 'sulk'], [0, 'zap', 'roar'], [0, 'zap', 'side']]);
 const BEAT_QUEST_SCENE_D10 = Object.freeze({
-flow: [0, 1, 2, 3, 'N', [0, 3800], [3800, 5200, 4, 1400], [5200, 6500], [6500, 7250, 5], [7250, 8050, 6]], again: [0, 6500], key: [2700, 6400], hits: [1240, 2040, 3020, 5700],
+flow: [0, 1, 2, 3, 'N', [0, 3800], [3800, 5200, 4, 1400], [5200, 6500], [6500, 7250, 5, 1700], [7250, 8050, 6, 1800]], again: [0, 6500], key: [2700, 6400], hits: [1240, 2040, 3020, 5700],
   stage: {
     sheets: ['fire'],
     tex: beatQuestCutTex(['B', 'O']).concat('zap0', 'zap1', 'zap2', 'zap3', 'thunder0', 'thunder1', 'lance', 'thn0', 'thn1', 'gY', 'dust0', 'smk0', 'smk1', 'lim0', 'lim1', 'fxPanY', 'fxRingY', 'fxBurstY', 'fxStormY', 'fxSwirlY', 'gLm'),
