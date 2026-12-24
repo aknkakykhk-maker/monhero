@@ -500,6 +500,10 @@
       "role": "ビートクエストの戦いの札の EX のゲージ BeatQuestExGauge・撃つ板 BeatQuestExPanel・合体技の一覧 BeatQuestComboList。計算は 39-beat-quest-ex.jsx と 39-beat-quest-combo.jsx"
     },
     {
+      "file": "39-beat-quest-story-stand.jsx",
+      "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
     },
