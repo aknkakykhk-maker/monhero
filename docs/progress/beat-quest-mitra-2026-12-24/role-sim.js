@@ -32,10 +32,19 @@ const drop = (r, k) => Math.max(0, r - [0, 0, 0.02, 0.06, 0.1][k] * (1 - r) / 0.
 const run = (party, plan, r, log, o = {}) => {
   const M = party.map((ws, i) => ({ i, ws, hp: 1, g: 60, b: {}, cover: 0, regen: 0, grow: 0, th: ws.some((x) => W[x] && W[x].thunder) ? 0 : null, last: '', fav: 0, open: 0 })), HP0 = o.hp || HP, F = { hp: HP0, d: {}, stag: 0, fr: 0 }; let wall = 0, n = 0, foeTurn = 0;
   const eff = (OLD ? 1 : EFF(r)), scale = OLD ? 0.4 : 1, half = OLD ? 0.5 : 1, long = r >= 0.95 ? 1 : 0;
-  const foe = () => { if (F.fr) { F.fr = 0; F.late = 1.3; return; } foeTurn += 1; let v = (o.atk || ATK) * guard(r) * (1 - (F.d.atkDown ? F.d.atkDown.v : 0)) * (1 - F.stag); F.stag = 0; if (F.late) { v *= F.late; F.late = 0; } if (wall) { v *= 1 - wall; wall = 0; }
+  const Q = new Set(o.quirks || ['twice']); let R0 = 1, cheer = 0; // 敵の癖
+  const foe = () => { if (F.fr) { F.fr = 0; F.late = 1.3; return; } foeTurn += 1; let v = (o.atk || ATK) * guard(r) * (1 - (F.d.atkDown ? F.d.atkDown.v : 0)) * (1 - F.stag); F.stag = 0;
+    if (Q.has('munch')) { if (R0 % 2) return; v *= 1.3; } // もぐもぐ: 奇数ラウンドは食べていて動かない
+    if (Q.has('swell')) v *= 1 + 0.6 * (1 - Math.max(0, F.hp) / HP0); // ふくらむ
+    if (Q.has('cheer')) v *= 1 + 0.12 * cheer; // 歓声
+    const big = Q.has('charge') && foeTurn % 3 === 0; if (Q.has('charge')) v *= big ? 2 : 0.85; // ためる大技(3回に1回)
+    if (F.late) { v *= F.late; F.late = 0; } if (wall) { v *= 1 - wall; wall = 0; }
     const up = M.filter((m) => m.hp > 0), all = foeTurn % 3 === 0; if (!up.length) return;
     const hit = (m, x) => { x *= (1 - (m.b.defUp ? m.b.defUp.v : 0)) * (M.some((y) => y.hp > 0 && y.grow === 3) ? 0.8 : 1) * (1 + 0.15 * m.open); if (m.th) m.th -= 1; const c = up.find((y) => y !== m && y.cover > 0); if (c) { c.hp -= x * 0.6 * 0.6; x *= 0.4; } m.hp -= x; };
-    if (all) up.forEach((m) => hit(m, v * 0.45)); else hit(up.find((m) => m.cover > 0) || up[foeTurn % up.length], v); };
+    if (all) up.forEach((m) => hit(m, v * 0.45)); else if (Q.has('aimWeak')) hit(up.reduce((a, b) => (b.hp < a.hp ? b : a)), v * 1.6); // 弱い子をにらむ: かばう子がいれば、その子が代わりに受ける
+    else hit(up.find((m) => m.cover > 0) || up[foeTurn % up.length], v);
+    if (Q.has('steal') && foeTurn % 2 === 0) { const id = ['atkUp', 'defUp', 'regen'].find((x) => M.some((m) => m.b[x])); if (id) { M.forEach((m) => { delete m.b[id]; }); F.hp = Math.min(HP0, F.hp + HP0 * 0.1); } } // 盗む: 2回に1回、強化を1種類取って自分の元気にする
+    if (Q.has('echo') && F.top) { F.top.m.hp -= F.top.d / 420; F.top = null; } }; // こだま: いちばん強く撃った子へ返す
   for (let round = 1; round <= 15; round++) {
     for (const m of M) {
       if (m.hp <= 0) { if (m.i === Math.min(1, M.length - 1)) foe(); continue; } const at = n++; if (!plan.length) return null;
@@ -54,11 +63,11 @@ const run = (party, plan, r, log, o = {}) => {
         if (w.thunder) { k *= 1 + 0.2 * m.th + (m.th === 3 ? 0.3 : 0); m.th = 0; } else if (m.th !== null) m.th = Math.min(3, m.th + 1);
         k *= 1 + 0.2 * m.open;
         m.fav = w.favor && m.last === w.n ? Math.min(2, m.fav + 1) : 0; m.last = w.n; if (w.favor) k *= [1, 1.2, 1.6][m.fav];
-        const c = m.fav >= 2 ? 1 : Math.min(1, crit(drop(r, w.k)) + (w.crit || 0) * scale ); k = Math.min(CAP * 1.6, k) * (1 + 0.3 * c);
-        const d = (o.pow || 1) * w.p * mul(drop(r, w.k), w.k) * k; F.hp -= d; if (w.drain) m.hp = Math.min(1, m.hp + w.drain * d / 150);
+        const c = m.fav >= 2 ? 1 : Math.min(1, crit(drop(r, w.k)) + (w.crit || 0) * scale ); k = Math.min(CAP * 1.6, k) * (1 + 0.3 * c); if (Q.has('shell') && !F.d.defDown) k *= 0.6; // 固い守り: 防御ダウンの間だけ崩れる
+        const d = (o.pow || 1) * w.p * mul(drop(r, w.k), w.k) * k; F.hp -= d; if (!F.top || F.top.d < d) F.top = { m, d }; if (w.drain) m.hp = Math.min(1, m.hp + w.drain * d / 150);
         if (F.hp <= 0) return { round, turns: n + foeTurn, left: M.reduce((a, x) => a + Math.max(0, x.hp), 0) / M.length, win: true };
         const put = (o, id, v, half2 = 1) => { const T = Math.max(1, (OLD ? 2 : w.t) + long - (half2 < 1 ? 1 : 0)); const x = v * eff * scale * half2; if (!o[id] || o[id].v * o[id].t <= x * T) o[id] = { v: x, t: T }; };
-        for (const id of ['defDown', 'elWeak', 'atkDown']) if (w[id]) put(F.d, id, w[id], half);
+        for (const id of ['defDown', 'elWeak', 'atkDown']) if (w[id]) { put(F.d, id, w[id], half); cheer = 0; }
         const up = M.filter((x) => x.hp > 0);
         for (const id of ['atkUp', 'defUp', 'regen']) if (w[id]) up.forEach((x) => put(x.b, id, w[id]));
         if (w.extendBuff) up.forEach((x) => Object.values(x.b).forEach((b) => { if (b) b.t += 1; })); if (w.extendDebuff) Object.values(F.d).forEach((b) => { if (b) b.t += 1; });
@@ -67,9 +76,10 @@ const run = (party, plan, r, log, o = {}) => {
         if (w.grow && r >= 0.6 && m.grow < 3) { m.grow += 1; } if (w.allIn) m.open = Math.min(3, m.open + 1); if (w.freeze && !F.cd) { F.fr = 1; F.cd = 4; }
         if (w.cover) m.cover = w.t; if (w.stagger) F.stag = Math.max(F.stag, w.stagger * eff * scale); if (w.wall) wall = Math.max(wall, w.wall * eff * scale);
       }
-      if (m.i === Math.min(1, M.length - 1)) foe(); if ((o.quirks || ['twice']).includes('twice') && F.hp < HP0 / 2 && m.i === 2) foe(); // 癖「半分を切ると2回動く」。癖を渡さない時は前の試しと同じ
+      if (m.i === Math.min(1, M.length - 1)) foe(); if (Q.has('twice') && F.hp < HP0 / 2 && m.i === 2) foe(); // 癖「半分を切ると2回動く」。癖を渡さない時は前の試しと同じ(QUIRKS.md)
       if (M.every((x) => x.hp <= 0)) return { round, turns: n + foeTurn, left: 0, win: false };
     }
+    R0 = round + 1; cheer += 1;
     for (const x of M) { if (x.hp > 0 && x.b.regen) x.hp = Math.min(1, x.hp + x.b.regen.v); x.g = Math.min(100, x.g + 25); if (x.cover) x.cover -= 1;  for (const k of Object.keys(x.b)) if (x.b[k] && --x.b[k].t <= 0) delete x.b[k]; }
     if (F.cd) F.cd -= 1; for (const k of Object.keys(F.d)) if (--F.d[k].t <= 0) delete F.d[k];
   }
