@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   { // r1223-181・r1223-187(社長「右のコンボ数とかとレーンがかぶって見えなくなる」→「両方入れる」)・r1223-214(社長の選択「3つとも直す」)
-    date: "2026-12-24 10:13", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY と横の画面で、ノーツが見やすくなりました',
+    date: "2026-12-24 10:35", seenAliases:['update-1df4mzz'], type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY と横の画面で、ノーツが見やすくなりました',
     items:[
       '■SINGULARITY で、道とノーツが隠れにくくなりました',
       'モンヒロビートの SINGULARITY で、右上のコンボ数を小さくして、道やノーツを隠しにくくしました。',
