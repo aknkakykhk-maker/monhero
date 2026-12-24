@@ -33,6 +33,8 @@ function render(d) {
   L.push(`node tools/ctx.js decisions ${d.id}     いま効いている進め方の決めと、この部に関わる行`);
   L.push('node tools/ctx.js brief               いまの状態');
   L.push('```', '');
+  // 画面を受け持つ部だけ。PR で撮り比べが回るようになり、控えが無いと赤のまま止まる(2026-12-24)
+  if (d.files.some(f => f.includes('src/parts/'))) L.push('**見た目を変える PR**: CI の撮り比べが赤になる。社長が写真で OK した違いを `tools/browser/visual-intended.json` に控える(書き方: [`BUILD_CHECKS.md`](../rules/BUILD_CHECKS.md)「撮り比べ」)', '');
   if (d.files.length) {
     L.push('## 受け持つファイル', '');
     for (const p of d.files) {
