@@ -105,7 +105,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const post = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_post').script);
     check('③ 後半は相棒の名前で話す({pick} が残らない)', post.some((l) => /ウンディーネ/.test(`${l.t || ''}${l.fxText || ''}`)) && !post.some((l) => /\{(pick|j1|j2|rest)\}/.test(`${l.t || ''}${l.fxText || ''}`)));
     check('③ 後半の頭に背景と曲が付いている', !!(post[0] && post[0].bg && post[0].bgm), JSON.stringify({ bg: post[0] && post[0].bg, bgm: post[0] && post[0].bgm }));
-    check('③ 中庭に残った子は ライガー・スエゾー・モッチー', post.some((l) => /ライガーとスエゾーとモッチー/.test(l.fxText || '')));
+    const mid = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_mid').script); // 噴水のふちの行は、1戦目の後の場面へ移った(2026-12-24)
+    check('③ 中庭に残った子は ライガー・スエゾー・モッチー', mid.some((l) => /ライガーとスエゾーとモッチー/.test(l.fxText || '')));
     await shot(page, '4-post');
     const saved1 = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('mh_beat_quest_starter_v2') || 'null'), party: (JSON.parse(localStorage.getItem('mh_beat_quest_party_v2') || 'null') || { members: [] }).members.map((m) => m.sp) }));
     check('③ 新しいキーに相棒が残る', !!saved1.st && saved1.st.v === 1 && saved1.st.pick === 'Undine' && saved1.st.joined.length === 0, JSON.stringify(saved1.st));
