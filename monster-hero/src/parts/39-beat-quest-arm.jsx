@@ -261,17 +261,26 @@ const beatQuestNormalizeArm = (raw) => {
   const tier = beatQuestWeaponTierClamp(raw.form, beatQuestArmInt(raw.tier, 1, 99, 1));
   return { uid: raw.uid, form: raw.form, rarity: raw.rarity, tier, plus: beatQuestArmInt(raw.plus, 0, beatQuestWeaponPlusMax(tier), 0), dup: beatQuestArmInt(raw.dup, 0, BEAT_QUEST_ARM_GROW.dupMax, 0), ...(raw.lock === true ? { lock: true } : {}), ...(raw.isNew === true ? { isNew: true } : {}) };
 };
-// 読めない1本は使わないが、捨てずに keep へ残して書き戻す(新しい版で足した武器を、古い版で開いて失わないため)。上限を超えた分も同じ
+// 読めない1本は使わないが、捨てずに keep へ残して書き戻す(新しい版で足した武器を、古い版で開いて失わないため)。袋の上限を超えた分・同じ uid の2本目も同じ
+//   raw … 読んだままの中身。遊びには範囲の中へ直した数を使い、書く時は変えていない項目を元の値で戻す(知らない項目と、上限を超えた数を落とさない)
 const beatQuestNormalizeArms = (raw) => {
-  const items = [], keep = [], seen = new Set();
+  const items = [], keep = [], seen = new Set(), own = {};
   for (const x of raw && Array.isArray(raw.items) ? raw.items : []) {
     const w = beatQuestNormalizeArm(x);
-    if (w && seen.has(w.uid)) continue;
-    if (w && items.length < BEAT_QUEST_WEAPON_BAG_MAX) { seen.add(w.uid); items.push(w); } else if (x && typeof x === 'object') keep.push(x);
+    if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_BAG_MAX) { seen.add(w.uid); items.push(w); own[w.uid] = x; } else if (x && typeof x === 'object') keep.push(x);
   }
-  return { v: 3, items, keep };
+  const { items: _items, v: _v, ...rest } = beatQuestArmBox(raw) ? raw : {};
+  return { v: 3, items, keep, raw: { own, rest } };
 };
-const beatQuestArmsForSave = (arms) => ({ v: 3, items: [...arms.items, ...(Array.isArray(arms.keep) ? arms.keep : [])] });
+const beatQuestArmsForSave = (arms) => {
+  const { own = {}, rest = {} } = arms.raw || {};
+  const back = (w) => {
+    const x = Object.hasOwn(own, w.uid) ? own[w.uid] : null, was = x && beatQuestNormalizeArm(x); if (!was) return w;
+    const out = { ...x }; for (const k of ['form', 'rarity', 'tier', 'plus', 'dup', 'lock', 'isNew']) if (w[k] !== was[k]) { if (w[k] === undefined) delete out[k]; else out[k] = w[k]; }
+    return out;
+  };
+  return { ...rest, v: 3, items: [...arms.items.map(back), ...(Array.isArray(arms.keep) ? arms.keep : [])] };
+};
 // 持ち方: 1体4枠。持ち物に無い uid は空き・同じ1本は先の枠だけ
 const beatQuestNormalizeArmWield = (raw, arms) => {
   const has = new Set(arms.items.map((w) => w.uid)), used = new Set(), out = {};
@@ -281,6 +290,25 @@ const beatQuestNormalizeArmWield = (raw, arms) => {
     if (row.some(Boolean)) out[k] = row;
   }
   return out;
+};
+// 持ち方を書く形。raw … 読んだままの持ち方。今は読めない武器を持っていた枠は、別の武器を入れない限りそのまま戻す(読めない武器の持ち方を落とさない)。形の違う行も残す
+const beatQuestArmWieldForSave = (wield, raw, arms) => {
+  const known = new Set(arms.items.map((w) => w.uid)), used = new Set(Object.values(wield || {}).flat().filter(Boolean)), old = beatQuestArmBox(raw) ? raw : {}, out = {};
+  for (const k of new Set([...Object.keys(old), ...Object.keys(wield || {})])) {
+    const row = Object.hasOwn(wield || {}, k) ? wield[k] : [], was = Object.hasOwn(old, k) ? old[k] : [];
+    if (!Array.isArray(was) || !k || k.length > 70) { out[k] = row.some(Boolean) ? row : was; continue; }
+    const next = Array.from({ length: Math.max(BEAT_QUEST_ARM_SLOTS, was.length) }, (_, s) => { const u = was[s]; if (row[s]) return row[s]; if (u === null || u === undefined || (typeof u === 'string' && (known.has(u) || used.has(u)))) return null; if (typeof u === 'string') used.add(u); return u; });
+    if (next.some((u) => u !== null)) out[k] = next;
+  }
+  return out;
+};
+// 3つの記録(武器・持ち方・合体技の覚え書き)を読んだ形にする。armOk … 武器と持ち方を書いてよいか(読めない・形が違う・この版より新しい時は、使わず、書かない)
+const beatQuestArmBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const beatQuestArmState = (armsRaw, wieldRaw, comboRaw, readOk = true, comboOk = true) => {
+  const none = (x) => x === null || x === undefined;
+  const armOk = readOk === true && (none(armsRaw) || (beatQuestArmBox(armsRaw) && armsRaw.v === 3 && Array.isArray(armsRaw.items))) && (none(wieldRaw) || beatQuestArmBox(wieldRaw));
+  const arms = beatQuestNormalizeArms(armOk ? armsRaw : null);
+  return { arms, armWield: beatQuestNormalizeArmWield(armOk ? wieldRaw : null, arms), armWieldRaw: armOk ? wieldRaw : null, armOk, combo: beatQuestNormalizeCombo(comboOk ? comboRaw : 'unreadable') };
 };
 const beatQuestArmSlotsAt = (no) => Math.max(1, BEAT_QUEST_ARM_SLOT_AT.filter((x) => (Number(no) || 1) >= x).length);
 // その子が使える武器(開いている枠の分だけ。閉じた枠の武器も、保存には残る)
