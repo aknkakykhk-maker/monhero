@@ -66,7 +66,7 @@ const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
   return { day: rec && rec.day > today ? rec.day : today, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1 };
 };
 const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_tavern_v2';
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY });
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY, farm: BEAT_QUEST_FARM_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
@@ -220,7 +220,7 @@ const beatQuestReadStoryEquipRaw = async (key) => {
   } catch (_) { return undefined; }
 };
 const BEAT_QUEST_STORE = (() => {
-  let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null), ...beatQuestArmState(null, null, null) };
+  let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null), ...beatQuestArmState(null, null, null), ...beatQuestFarmState(null) };
   let loaded = false, tavernReload = false;
   let chain = Promise.resolve();
   const listeners = new Set();
@@ -276,10 +276,11 @@ const BEAT_QUEST_STORE = (() => {
     let armReadOk = true, comboReadOk = true;
     const [armsRaw, armWieldRaw, comboRaw] = await Promise.all([beatGearArmorStrictGet(BEAT_QUEST_ARMS_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_ARM_WIELD_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_COMBO_KEY).catch(() => { comboReadOk = false; return null; })]);
     const ast = beatQuestArmState(armsRaw, armWieldRaw, comboRaw, armReadOk, comboReadOk);
+    let farmReadOk = true; const fst = beatQuestFarmState(await beatGearArmorStrictGet(BEAT_QUEST_FARM_KEY).catch(() => { farmReadOk = false; return null; }), farmReadOk);
     const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
-    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { storyEquipRaw, entryRead: 'ready', trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), tavern, tavernBroken, tavernPending: false, starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast }; }
+    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { storyEquipRaw, entryRead: 'ready', trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), tavern, tavernBroken, tavernPending: false, starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast, ...fst }; }
     // 専用の袋が読めない時は「読めた」ことにしない(前のキーの装備へ戻らない・既定値で上書きしない)
     throw new Error('beat quest bag unreadable');
   };
@@ -336,6 +337,7 @@ const BEAT_QUEST_STORE = (() => {
         // 武器の3つは、読めた時だけ書く(wok)。袋を書く前に見る(先に袋を書いてから断ると、袋だけ変わる)
         if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
         // 新しい武器と持ち方は armOk の時だけ・合体技の覚え書きは読めた時(locked でない)だけ書く
+        if (!state.farmOk && 'farm' in patch) { emit(); return false; } // 周回の記録も、読めた時だけ書く
         if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
         // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
         if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
@@ -358,7 +360,7 @@ const BEAT_QUEST_STORE = (() => {
           if (!gcAfter) { emit(); return false; }
         }
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
-        const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
+        const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f], patch.arms || before.arms), saveVal(f, before[f])]);
         if (tavern) {
           const outcome = await beatQuestTavernSave(beatQuestTavernStorage,writes,raw);
@@ -443,6 +445,19 @@ const beatQuestTurnRest = async () => {
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
+// 新しい武器を育てる(39-beat-quest-farm.jsx)。開く話を過ぎて、武器の記録が読めた時だけ。結果は forge(保存しない・画面の演出用)に置く
+const beatQuestArmGrow = async (id, fn) => (beatQuestFarmOpen(await beatQuestStoryLoad(), id) ? BEAT_QUEST_STORE.update((s) => (s.armOk && !(s.battle && !s.battle.over) ? beatQuestShardSplit(s, fn(beatQuestShardView(s))) : null)) : false);
+const beatQuestArmPlus = (uid) => beatQuestArmGrow('plus', (s) => {
+  const r = beatQuestArmEnhance(s.arms, s.mats, uid); return r ? { ...(r.result === 'ok' ? { arms: r.arms } : {}), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: r.result, n: ((s.forge && s.forge.n) || 0) + 1 } } : null;
+});
+const beatQuestArmFuse = (uid, matUid) => beatQuestArmGrow('dup', (s) => {
+  const r = beatQuestArmMerge(s.arms, s.armWield, uid, matUid); return r.ok ? { arms: r.arms, forge: { uid, result: 'dup', n: ((s.forge && s.forge.n) || 0) + 1 } } : null;
+});
+// 分解と鍵は、強化と同じ話から
+const beatQuestArmMelt = (uid) => beatQuestArmGrow('plus', (s) => {
+  const r = beatQuestArmBreak(s.arms, s.armWield, uid); return r.ok && s.farmOk ? { arms: r.arms, farm: { ...s.farm, shard: beatQuestMatNum(s.farm.shard + r.shards) } } : null;
+});
+const beatQuestArmLock = (uid) => beatQuestArmGrow('plus', (s) => (s.arms.items.some((w) => w.uid === uid) ? { arms: { ...s.arms, items: s.arms.items.map((w) => { if (w.uid !== uid) return w; const { lock, ...x } = w; return lock ? x : { ...w, lock: true }; }) } } : null));
 // 合体技の一覧を見た印
 const beatQuestComboSeen = () => BEAT_QUEST_STORE.update((s) => { const combo = beatQuestComboSee(s.combo); return combo === s.combo ? null : { combo }; });
 // EX を撃つ(list … 戦いの隊員の番号)。撃った回数と、編み出した合体技も同じ1回で覚える。覚え書きが読めない時は、撃てるが覚えない
@@ -572,7 +587,8 @@ const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update((s) => 
 // 第1章の鍛冶場。画面と素材を使う入口で同じ条件を見る。既存の物語のクリア記録だけを使う。
 const BEAT_QUEST_CH1_FORGE_EP = Object.freeze({ plus: 4, star: 5, limit: 6, inherit: 7, reroll: 8 });
 const beatQuestChapterForgeOpen = (story, mode) => !!(Array.isArray(story?.cleared) && Number.isInteger(BEAT_QUEST_CH1_FORGE_EP[mode]) && story.cleared.includes(BEAT_QUEST_CH1_FORGE_EP[mode]));
-const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update(apply) : false;
+//   かけらは、装備の袋の分と周回で拾った分(farm)の合計で数え、使う時は周回の分から減らす
+const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update((s) => beatQuestShardSplit(s, apply(beatQuestShardView(s)))) : false;
 // 鍛える(1回)。結果は forge(保存しない・画面の演出用)に置く: { uid, result: 'ok'|'fail', n: 通し番号 }
 const beatQuestEnhanceGear = (uid) => beatQuestForgeApply('plus', (s) => {
   const r = beatQuestEnhance(s.gear, s.mats, uid); if (!r) return null;
@@ -672,7 +688,9 @@ const beatQuestTurnDone = async (result, quest) => {
   beatQuestTurnAfter();
 };
 // 1手を打ったあとの決着(技・ためるの共通)。遠征が終わっていなければ戦いの状態だけ、終わったら経験値・今週の記録を返す
-const beatQuestTurnResolve = (s, battle) => {
+// 戦いの後の更新。勝った物語・修行では、新しい武器とかけらも同じ更新に足す(39-beat-quest-farm.jsx)
+const beatQuestTurnResolve = (s, battle) => beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle));
+const beatQuestTurnResolveBase = (s, battle) => {
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
     const won = battle.over === 'win';
@@ -1435,6 +1453,8 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
     if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
     const ch = beatQuestTrainChapter(spot);
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    // 武器か周回の記録が読めない時は、落ちた物を渡せないので出発しない(1日の回数も減らさない)
+    if (!s.armOk || !s.farmOk) return null;
     const trainDaily = beatQuestTrainDailySpend(s.trainDaily);
     if (!trainDaily) return null;
     const foes = [beatQuestTrainLord(spot, lv)];
@@ -2100,7 +2120,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
             <p data-beat-quest-train-song>曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'}</p>
-            {beatQuestNoGear() ? null : compactTrain ? (
+            {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds spot={spot.id} no={trainLv} /> : compactTrain ? (
               <label>戦利品の狙い
                 <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
                   {Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <option key={key} value={key}>{cfg.label}</option>)}
@@ -3749,6 +3769,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
             {joined ? <p className="joined" data-beat-quest-result-joined>{beatQuestMonName(joined)}が仲間に入った</p> : null}
           </div>
         ) : null}
+        <BeatQuestFarmGot run={run} />
         {swap ? (
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
             onDone={m=>{setJoined(m.sp);setSwap(null);}}/>

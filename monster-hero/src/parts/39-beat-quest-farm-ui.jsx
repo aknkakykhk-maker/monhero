@@ -1,0 +1,86 @@
+
+// ── ビートクエスト: 落ちる物の確率・手に入れた武器・武器を育てる画面(社長 12/24・r1223-367「この形で作る」) ──
+// 計算は 39-beat-quest-farm.jsx、保存は 80-screen-rhythm-quest.jsx の beatQuestArmPlus / beatQuestArmFuse / beatQuestArmMelt
+const BQF_CSS = `
+.bqf-got{margin:8px 0}.bqf-got .h{margin:0 0 6px;font-size:13px;font-weight:900}
+.bqf-got ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}.bqf-got .bqf-it{grid-template-columns:32px auto;column-gap:4px;align-items:center;justify-items:start;padding:3px 8px 3px 4px}.bqf-got .bqf-it img,.bqf-got .bqf-it svg{width:32px;height:32px;grid-row:1/3}
+.bqf-it{display:grid;justify-items:center;gap:2px;min-width:0;padding:4px 2px;background:#201a13;border:0;border-bottom:2px solid var(--fr,#cfc7b6);color:#ffefd7;font-size:11px;font-weight:700;line-height:15px;text-align:center}
+.bqf-it img,.bqf-it svg{width:44px;height:44px;object-fit:contain}.bqf-it b{font-weight:900;color:var(--fr)}
+.bqf-N{--fr:#cfc7b6}.bqf-U{--fr:#6db3ff}.bqf-R{--fr:#c9a4ff}.bqf-L{--fr:#f6c644}
+.bqf-odds{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.bqf-odds :is(th,td){padding:7px 4px;border-bottom:1px solid #826441;text-align:right}.bqf-odds th:first-child{text-align:left}.bqf-odds thead th{font-size:11px;color:#ebd6b8}
+.bqf-forms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.bqf{display:flex;flex-direction:column}
+.bqf .bqf-stage{position:relative;flex:1 1 0;min-height:112px;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 12px;background:linear-gradient(#17120cb8,#17120cb8),url(images/story-bg/bq_town_shop.jpg) center/cover;overflow:hidden}
+.bqf .bqf-stage>img{height:min(88%,260px);max-width:48%;object-fit:contain}.bqf .bqf-stage>img.pop{animation:bqfPop .35s ease-out}
+.bqf .bqf-stage p{margin:0;font-size:13px;line-height:1.5}.bqf .bqf-stage h3{margin:0;font-size:20px;font-weight:900;color:var(--fr)}.bqf .bqf-stage .st{color:#fde047;font-size:16px;min-height:24px}.bqf .bqf-stage .at{font-size:24px;font-weight:900;line-height:1.2}
+.bqf .bqf-res{position:absolute;right:12px;top:10px;padding:4px 14px;border:3px solid #b3261e;color:#b3261e;background:#fff4dcf2;font-size:20px;font-weight:900;transform:rotate(-8deg)}.bqf .bqf-res.fail{border-color:#51483a;color:#51483a}
+.bqf .bqf-row{display:grid;grid-template-columns:52px minmax(0,1fr) 118px;gap:10px;align-items:center;min-height:86px;padding:8px 12px;margin-bottom:6px;background:#e9d7b0 var(--gw-cloth) center/cover;color:#302215;font-size:13px;line-height:1.45}
+.bqf .bqf-row>:is(img,svg){width:52px;height:52px;object-fit:contain}.bqf .bqf-row b{display:block;font-size:16px;font-weight:900}.bqf .bqf-row em{font-style:normal;font-weight:900;color:#255b3b}.bqf .bqf-row small{display:block;font-size:11px}.bqf .bqf-row .bad{color:#a3281c;font-weight:900}
+.bqf .bqf-list{flex:0 0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}.bqf .bqf-list::-webkit-scrollbar{display:none}
+.bqf .bqf-list button{position:relative;flex:0 0 56px;height:56px;padding:2px;background:#201a13;border:1px solid #6a5337;border-bottom:2px solid var(--fr)}.bqf .bqf-list button[aria-pressed=true]{border:2px solid #fde047;background:#3a3020}
+.bqf .bqf-list img{width:100%;height:100%;object-fit:contain}.bqf .bqf-list i{position:absolute;right:1px;bottom:1px;padding:0 3px;background:#0d0905d9;color:#fff;font-size:10px;line-height:14px;font-style:normal;font-weight:900}.bqf .bqf-list i.st{right:auto;left:1px;color:#fcd34d;letter-spacing:-1px}
+.bqf .bqf-foot{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 12px calc(12px + env(safe-area-inset-bottom))}
+@keyframes bqfPop{40%{transform:scale(1.14)}}
+@media(max-width:340px){.bqf .bqf-row{grid-template-columns:40px minmax(0,1fr) 96px;gap:8px}.bqf .bqf-row>:is(img,svg){width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.bqf .bqf-stage>img.pop{animation:none}}`;
+const BQF_WIDE_CSS = `
+.bqf{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto 1fr auto auto}.bqf>.mhqg-hd{grid-column:1/-1}.bqf .bqf-stage{grid-column:1;grid-row:2/5;min-height:0}
+.bqf .bqf-rows{grid-column:2;overflow-y:auto;padding-top:6px}.bqf :is(.bqf-list,.bqf-foot){grid-column:2}.bqf .bqf-row{min-height:68px}`;
+const bqfPct = (v) => { const n = v * 100; return `${n >= 10 || Math.abs(n - Math.round(n)) < 0.05 ? Math.round(n) : n.toFixed(1)}%`; };
+
+// 結果の画面: 落ちた新しい武器とかけら。戦いごとに受け取り済み
+const BeatQuestFarmGot = ({ run }) => {
+  const got = (run && run.farmGot) || [], shard = (run && run.farmShard) || 0, bad = !!(run && run.farmBad); if (!got.length && !shard && !bad) return null;
+  return (<div className="bqf-got" data-beat-quest-farm-got><style>{BQF_CSS}</style><p className="h">手に入れた物</p>{bad ? <p role="alert">周回の記録を読み込めず、かけらを受け取れませんでした</p> : null}
+    <ul>{got.map((w) => <li key={w.uid} className={`bqf-it bqf-${w.rarity}`}><img src={bqgWeaponArt(w)} alt="" draggable={false} /><b>{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</b><span>{beatQuestArmKindName(w)}{w.melt ? `→かけら${w.melt}` : w.later ? '(あとで入る)' : ''}</span></li>)}
+      {shard ? <li className="bqf-it">{BQG_SHARD}<b>かけら</b><span>+{shard}</span></li> : null}</ul></div>);
+};
+// 落ちる物の確率。押すと、出る武器の種類・落ちる割合・レア度の割合が出る。抽選と同じ表から作る
+const BeatQuestFarmOdds = ({ spot = '', no = 1 }) => {
+  const [open, setOpen] = React.useState(false), forms = beatQuestFarmForms(spot, no), kinds = spot ? [['train', '修行']] : [['minion', '手下'], ['boss', 'ボス']];
+  const cols = kinds.map(([id, name]) => [name, beatQuestFarmRow(id), beatQuestFarmRarity(id, no)]);
+  return (<><PlateButton thin data-beat-quest-farm-odds onClick={() => setOpen(true)}>落ちる物</PlateButton>
+    {open ? <ModalSheet title="落ちる物" onClose={() => setOpen(false)} dataProps={{ 'data-beat-quest-farm-odds-sheet': '' }} footer={<ModalSheetButton back onClick={() => setOpen(false)}>閉じる</ModalSheetButton>}>
+      <style>{BQF_CSS}</style>
+      <div className="bqf-forms">{forms.map((form) => <div key={form} className="bqf-it"><img src={bqgWeaponArt({ form, rarity: 'N', tier: 1 })} alt="" draggable={false} /><span>{beatQuestArmKindName({ form })}</span></div>)}</div>
+      <table className="bqf-odds"><thead><tr><th scope="col">1回勝つと</th>{cols.map(([name]) => <th key={name} scope="col">{name}</th>)}</tr></thead>
+        <tbody><tr><th scope="row">武器</th>{cols.map(([name, d]) => <td key={name}>{d.rate < 1 ? bqfPct(d.rate) : `${d.n}本`}</td>)}</tr>
+          {['N', 'U', 'R', 'L'].map((r) => <tr key={r}><th scope="row">　{BEAT_QUEST_RARITY_BY_ID[r].name}</th>{cols.map(([name, , w]) => <td key={name}>{w[r] ? bqfPct(w[r]) : '—'}</td>)}</tr>)}
+          <tr><th scope="row">強化のかけら</th>{cols.map(([name, d]) => <td key={name}>{d.shard}</td>)}</tr></tbody></table>
+    </ModalSheet> : null}</>);
+};
+// 武器を育てる: 上に選んだ武器、まん中に「強化」「重ねる」の2つ、下に持っている武器
+const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, backLabel = '装備へ' }) => {
+  const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity), held = new Set(Object.values(st.armWield).flat().filter(Boolean));
+  const list = st.arms.items.slice().sort((a, b) => held.has(b.uid) - held.has(a.uid) || order.indexOf(b.rarity) - order.indexOf(a.rarity) || b.dup - a.dup || b.plus - a.plus || (a.uid < b.uid ? -1 : 1));
+  const [uid, setUid] = React.useState(first), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), [sure, setSure] = React.useState(''), [from] = React.useState((st.forge && st.forge.n) || 0);
+  const w = list.find((x) => x.uid === uid) || list[0]; if (!w) return null;
+  const top = beatQuestArmPlusMax(w), cost = beatQuestWeaponForgeCost(w.plus), rate = beatQuestWeaponForgeRate(w.plus), food = beatQuestArmFodder(st.arms, st.armWield, w)[0] || null;
+  const add = food ? (order.indexOf(food.rarity) > order.indexOf(w.rarity) ? 2 : 1) + food.dup : 1, next = { ...w, dup: Math.min(BEAT_QUEST_ARM_GROW.dupMax, w.dup + add) }, up = (a, b) => Math.round((b - a) * 100);
+  const res = st.forge && st.forge.uid === w.uid && st.forge.n > from ? st.forge : null, canPlus = beatQuestFarmOpen(story, 'plus'), canDup = beatQuestFarmOpen(story, 'dup'), starAt = BEAT_QUEST_ARM_GROW.stars.find((n) => n > w.dup);
+  const act = async (fn) => { if (busy) return; setBusy(true); setBad(false); const ok = await fn(); setBusy(false); setBad(!ok); setSure(''); };
+  const kind = beatQuestArmKindName(w), free = beatQuestArmFree(w, st.armWield);
+  return (
+    <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}`}><BeatQuestGearStyle /><style>{BQF_CSS + (wide ? BQF_WIDE_CSS : '')}</style>
+      <div className="mhqg-hd"><ScreenHead title="育てる" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
+      <div className="bqf-stage" data-beat-quest-farm-stage={w.uid}>
+        <img key={res ? res.n : 0} className={res && res.result !== 'fail' ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />
+        <div><h3>{kind}{w.plus ? ` +${w.plus}` : ''}</h3><p>{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmName(w)}</p><p className="st">{'★'.repeat(beatQuestArmStar(w))}</p><p>攻撃</p><p className="at num">+{up(1, beatQuestArmAtkUp(w))}%</p></div>
+        {res ? <i className={`bqf-res${res.result === 'fail' ? ' fail' : ''}`} data-beat-quest-farm-result={res.result}>{{ ok: '成功', fail: '失敗', dup: '重ねた' }[res.result]}</i> : null}
+      </div>
+      <div className="bqf-rows">
+        <div className="bqf-row" data-beat-quest-farm-row="plus">{BQG_SHARD}<div>{!canPlus ? <><b>強化</b>第{BEAT_QUEST_FARM_OPEN.plus}話で開く</> : w.plus >= top ? <><b>強化 +{w.plus}</b>この武器の上限</> : <><b>強化 +{w.plus} → +{w.plus + 1}</b>攻撃 <em>+{up(beatQuestArmAtkUp(w), beatQuestArmAtkUp({ ...w, plus: w.plus + 1 }))}%</em><small>成功 {bqfPct(rate)}</small></>}</div>
+          {canPlus && w.plus < top ? <PlateButton data-beat-quest-farm-plus disabled={busy || !st.armOk || st.mats.shard < cost} onClick={() => void act(() => beatQuestArmPlus(w.uid))}>かけら {cost}</PlateButton> : <span />}</div>
+        <div className="bqf-row" data-beat-quest-farm-row="dup"><img src={bqgWeaponArt(food || w)} alt="" draggable={false} /><div>{!canDup ? <><b>重ねる</b>第{BEAT_QUEST_FARM_OPEN.dup}話で開く</> : w.dup >= BEAT_QUEST_ARM_GROW.dupMax ? <><b>重ねる +{w.dup}</b>これ以上は重ねられない</> : <><b>重ねる +{w.dup} → +{next.dup}</b>攻撃と効果 <em>+{up(beatQuestArmFxUp(w), beatQuestArmFxUp(next))}%</em><small>{food ? `★${1 + BEAT_QUEST_ARM_GROW.stars.indexOf(starAt) + 1}まで あと${starAt - w.dup}本` : `空いている${kind}がない`}</small></>}</div>
+          {canDup && w.dup < BEAT_QUEST_ARM_GROW.dupMax ? <PlateButton data-beat-quest-farm-dup disabled={busy || !st.armOk || !food} onClick={() => setSure('dup')}>{kind}を1本</PlateButton> : <span />}</div>
+        {bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください</p> : null}
+      </div>
+      <div className="bqf-list" aria-label="持っている武器">{list.map((x) => <button key={x.uid} type="button" className={`bqf-${x.rarity}`} data-beat-quest-farm-arm={x.uid} aria-pressed={x === w} aria-label={`${beatQuestArmKindName(x)}${x.plus ? ` +${x.plus}` : ''}`} onClick={() => { setUid(x.uid); setBad(false); }}><img src={bqgWeaponArt(x)} alt="" draggable={false} loading="lazy" />{x.plus ? <i>+{x.plus}</i> : null}{beatQuestArmStar(x) > 1 ? <i className="st">{'★'.repeat(beatQuestArmStar(x))}</i> : null}</button>)}</div>
+      <div className="bqf-foot">{canPlus ? <><PlateButton thin data-beat-quest-farm-lock disabled={busy} onClick={() => void act(() => beatQuestArmLock(w.uid))}>{w.lock ? '鍵をはずす' : '鍵をかける'}</PlateButton><PlateButton thin data-beat-quest-farm-melt disabled={busy || !free} onClick={() => setSure('melt')}>{w.lock ? '鍵つき' : free ? `分解 かけら${BEAT_QUEST_ARM_SHARDS[w.rarity]}` : '装備中'}</PlateButton></> : null}</div>
+      {sure ? <ModalSheet title={sure === 'melt' ? '分解する？' : '重ねる？'} onClose={() => setSure('')} dataProps={{ 'data-beat-quest-farm-sure': sure }} footer={<><ModalSheetButton back disabled={busy} onClick={() => setSure('')}>キャンセル</ModalSheetButton><ModalSheetButton kind={sure === 'melt' ? 'danger' : 'go'} data-beat-quest-farm-sure-go disabled={busy} onClick={() => void act(() => (sure === 'melt' ? beatQuestArmMelt(w.uid) : beatQuestArmFuse(w.uid, food && food.uid)))}>{sure === 'melt' ? '分解する' : '重ねる'}</ModalSheetButton></>}>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>{sure === 'melt' ? `${BEAT_QUEST_RARITY_BY_ID[w.rarity].name}の${kind}${w.plus ? ` +${w.plus}` : ''}がなくなり、かけら${BEAT_QUEST_ARM_SHARDS[w.rarity]}になります。` : food ? `材料の${BEAT_QUEST_RARITY_BY_ID[food.rarity].name}の${kind}${food.plus ? ` +${food.plus}` : ''}はなくなります。${food.plus ? '材料の強化は引きつがれません。' : ''}` : ''}</p>
+      </ModalSheet> : null}
+    </div>
+  );
+};

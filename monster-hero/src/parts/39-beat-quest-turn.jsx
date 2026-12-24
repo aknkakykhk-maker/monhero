@@ -2524,7 +2524,8 @@ const beatQuestRunReward = (st, withExp = true) => {
     if (offer) drop[offer.at] = offer.id;
   }
   // 勝った戦いの武器(段4・血統は全部の子からランダム・社長 12/14)。候補のいちばん後ろと入れ替える(装備の候補の並びは専用武器と別の乱数で決まる)
-  if (drop.length && typeof beatQuestWeaponDropRoll === 'function') {
+  //   新しい武器(1体4枠)で戦う物語・修行では出さない。武器は 39-beat-quest-farm.jsx の表で落ちる
+  if (drop.length && typeof beatQuestWeaponDropRoll === 'function' && !(st.armed && (st.run.story || st.run.train))) {
     // 今週のボスを週に初めて倒した遠征(run.weekFirst・始めた時に決める)は、ボスの武器がエピック以上
     // 段は遠征の章から(run.ch・始めた時に決める。無ければ第1章・r1215-010 ③)
     const wd = beatQuestWeaponDropRoll({ foe: st.foe, won: st.over === 'win', weekFirst: !!st.run.weekFirst, chapter: rewardChapter }, beatQuestRng(((st.run.seed || 1) ^ (st.run.step + 7) * 2246822519) >>> 0));

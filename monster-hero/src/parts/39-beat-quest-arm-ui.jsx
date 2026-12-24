@@ -27,6 +27,8 @@ const BQA_CSS = `
 .mhqg .mhqg-slots.arms figure:is(.rN,:not([class*=r]))>p{color:#fff4d8}
 .mhqg figure.bqa-shut p{color:#c9b68c}
 .mhqg:has(>.mhqg-compare) .mhqg-slots .bqa-ex{display:none}
+.mhqg .mhqg-hero .grow{position:absolute;right:8px;bottom:60px;z-index:3}
+@media(max-height:699px){.mhqg .mhqg-hero .grow{right:64px;bottom:8px}.mhqg .mhqg-hero .grow span{display:none}}
 .mhqg .bqa-list button{position:relative}
 .mhqg .bqa-list .who{display:block;font-size:11px;color:#f0d9a8}
 .mhqg .bqa-list .fav{display:inline-block;font-size:10px;line-height:15px;padding:0 4px;margin-left:4px;color:#fff;background:#b3261e;font-style:normal;border-radius:8px}
@@ -80,7 +82,7 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
   </>);
 };
 // 武器を選ぶ窓: 候補 → 今と候補の見比べ → 持たせる。ほかの仲間が持つ武器は、だれが持っているかを出し、移すと書く
-const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone }) => {
+const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow = null }) => {
   const [cand, setCand] = React.useState(undefined), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false); // cand … undefined 選ぶ前 / null 外す / uid
   const key = beatQuestMemberKey(m), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], find = (u) => (u ? st.arms.items.find((w) => w.uid === u) || null : null);
   const cur = find(row[at]), next = cand === undefined ? null : find(cand), diff = cand !== undefined && cand !== (cur ? cur.uid : null), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity);
@@ -93,7 +95,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone }) => {
   const go = async () => { if (busy) return; setBusy(true); setBad(false); const ok = await beatQuestArmSet(key, at, cand); setBusy(false); if (ok) { setCand(undefined); if (onDone) onDone(); } else setBad(true); };
   return (
     <section ref={boxRef} className="mhqg-pick mhqg-compare mhqg-wwin" data-beat-quest-arm-window={at} aria-label="武器を見比べる">
-      <div className="tools"><b>{BQA_NAMES[at]}の武器</b><ChipButton onClick={onClose}>閉じる</ChipButton></div>
+      <div className="tools"><b>{BQA_NAMES[at]}の武器</b>{onGrow && cur ? <ChipButton data-beat-quest-farm-open="slot" onClick={() => onGrow(cur.uid)}>育てる</ChipButton> : null}<ChipButton onClick={onClose}>閉じる</ChipButton></div>
       <div className="mhqg-compare-scroll">
         {diff ? null : <div className="mhqg-story-choices bqa-list" aria-label="武器の候補">
           {list.map((w) => <button key={w.uid} type="button" className={'r' + w.rarity} data-beat-quest-arm-candidate={w.uid} aria-pressed={(cand === undefined ? cur && cur.uid : cand) === w.uid} onClick={() => { setBad(false); setCand(w.uid); }}>
