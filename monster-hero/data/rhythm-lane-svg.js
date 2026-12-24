@@ -531,6 +531,8 @@
       main[data-rhythm-hud-look][data-rhythm-view-wild="1"] [data-rhythm-play-area][data-rhythm-eclipse] :is([data-rhythm-side-monsters],[data-hl-screen]){z-index:0}
       /* レーンの箱は道の SVG が代わりに描くので、何も見えない。塗らない事をはっきりさせ、空の面を作らせない(大きさは押した所の計算で測るので残す) */
       [data-rhythm-eclipse] [data-rhythm-lane]{visibility:hidden}
+      /* 仕切りの間の線は、道の SVG が描く([data-lane-half])。箱を残すと画面いっぱいの面が1枚増える */
+      [data-rhythm-eclipse] [data-rhythm-sublane-lines]{display:none}
       /* max-width:none は外さない。全体の img{max-width:100%}(見た目の土台)が効くと幅が 100% で止まり、右端に約6%の暗い帯が出る */
       [data-rhythm-eclipse] [data-eclipse-scene]{inset:-5% auto auto -6%;width:112%;height:110%;max-width:none}
       [data-rhythm-eclipse] [data-eclipse-veil]::before{inset:-5% -6%}
@@ -736,6 +738,20 @@
         // 内側の区切り線の印(設定 fx「レーンの区切り線の濃さ」で太さ・濃さを変える・2026-11-01)
         ...(outer ? {} : { 'data-lane-divider':'' })
       }));
+    }
+
+    // 仕切りの間の線(濃さ 1〜5%・前は [data-rhythm-sublane-lines] の6本)も、月蝕ではこの絵へ一緒に描く。
+    // 別の箱のままだと、動く道の上に画面いっぱいの面がもう1枚要る(iPhone で約10MB)。道と一緒に動くので、道からずれることも無い(2026-12-24 r1223-166)
+    if (box !== svg) {
+      const half = svgEl('linearGradient', { id:'rhythmLaneSvgHalf', gradientUnits:'userSpaceOnUse', x1:'0', y1:'0', x2:'0', y2:'1000' });
+      half.append(
+        svgEl('stop', { offset:'0%', 'stop-color':'#d8b4fe', 'stop-opacity':'.0144' }),
+        svgEl('stop', { offset:'70%', 'stop-color':'#67e8f9', 'stop-opacity':'.024' }),
+        svgEl('stop', { offset:'100%', 'stop-color':'#ecfeff', 'stop-opacity':'.0456' })
+      );
+      defs.append(half);
+      for (let lane = 0; lane < RHYTHM_LANE_COUNT; lane++) svg.appendChild(svgEl('polyline', { points:edgePoints(lane + .5,end).join(' '), fill:'none',
+        stroke:'url(#rhythmLaneSvgHalf)', 'stroke-width':'1', 'vector-effect':'non-scaling-stroke', 'data-lane-half':'' }));
     }
 
     // 開始演出の光る線。手前(下)から奥(上)へ走らせるので、点の並びを下からにする。
