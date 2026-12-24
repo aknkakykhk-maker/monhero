@@ -3552,7 +3552,8 @@ const createAnimationStyle = () => {
       [data-event-story^="bq_"][data-story-zones] [data-story-speaker-row] [data-story-line-box] { height: 126px; }
     }
     @media (orientation: landscape) and (max-height: 500px) {
-      [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-sheet][data-story-sheet] { max-width: 640px; height: auto !important; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) !important; }
+      [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-sheet][data-story-sheet] { height: auto !important; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) !important; }
+      [data-event-story^="bq_"][data-story-wide] [data-story-sheet][data-story-sheet] { max-width: 640px; }
       [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker] { zoom: .92; }
       [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-title-line] { display: none; }
       [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker-row] [data-story-line-box] { height: 112px; }

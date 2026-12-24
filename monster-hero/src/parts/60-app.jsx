@@ -26978,7 +26978,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const storyLand=typeof window!=='undefined'&&window.innerWidth>window.innerHeight&&window.innerHeight<=500;
         // 札を寄せる幅(70-bootstrap.jsx の --story-fig-side-w と同じ式。窓の高さは測った値 --story-sheet-h を外側の箱から読む・4px は余らせる)
         const storyFigSideW=(()=>{if(!storyFigSide||storyLand||typeof window==='undefined')return 0;const rootEl=document.querySelector('[data-event-story]');const sh=parseFloat(rootEl?rootEl.style.getPropertyValue('--story-sheet-h'):'')||window.innerHeight*0.5;return Math.max(0,Math.min(window.innerWidth*0.3,150,(window.innerHeight-sh-44)*0.339))+12;})();
-        const storyBoxW=typeof window!=='undefined'?Math.min(window.innerWidth,storyBq&&storyLand?640:448):390;
+        // ビートクエストの横画面は板を広げる。立ち絵が左右に立つお話・第0章は、絵に重ならないよう元の幅のまま
+        const storyWide=storyBq&&storyLand&&!bq0Route&&!script.some(l=>l&&l.stand);
+        const storyBoxW=typeof window!=='undefined'?Math.min(window.innerWidth,storyWide?640:448):390;
         // 台詞の字の大きさ・顔の大きさ・顔の列の幅(ビートクエストは大きめ。第0章は地の文の帯と並ぶので字は今までどおり)
         const storyFs=storyBq&&!bq0Route?15:13,storyFace=storyBq?100:92,storyFaceW=storyBq?(storyLand?104:108):storyLand?62:100;
         // 下部ゾーンは台詞の欄の左に話している助手の顔(縦 92px・横の低い画面は 0.6倍)があるので、そのぶん狭い
@@ -27142,7 +27144,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
