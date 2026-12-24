@@ -44,13 +44,14 @@ const xmasEventBonusHelpRows = () => {
   if (!ev) return [];
   const rows = [['期間', `${new Date(Date.parse(ev.startAt) + 9 * 3600000).getUTCFullYear()}/${eventBonusPeriodLabel(ev.startAt, ev.endAt)}`]];
   const camps = typeof RHYTHM_EVENT_POINT_CAMPAIGNS !== 'undefined' && Array.isArray(RHYTHM_EVENT_POINT_CAMPAIGNS) ? RHYTHM_EVENT_POINT_CAMPAIGNS : [];
+  const trip = typeof expeditionOn === 'function' ? expeditionOn() : typeof EXPEDITION_RELEASE !== 'undefined' && EXPEDITION_RELEASE === true; // 遠征が入の間は「クイック周回」と書かない(道具からは公開の印だけを見る)
   const beat = camps.find(c => c && c.id === 'xmas_2026');
   if (beat && Number(beat.boost) > 0) {
     const loop = Number(beat.loopBoost) > 0 ? Number(beat.loopBoost) : null;
-    rows.push(['モンヒロビート', `ビートP${loop === Number(beat.boost) ? 'とクイック周回の周回数' : ''}が${beat.boost}倍(${eventBonusPeriodLabel(beat.startAt, beat.endAt)})`]);
+    rows.push(['モンヒロビート', `ビートP${loop === Number(beat.boost) ? (trip ? 'と、曲で遠征にたまる周' : 'とクイック周回の周回数') : ''}が${beat.boost}倍(${eventBonusPeriodLabel(beat.startAt, beat.endAt)})`]);
   }
   if (typeof CARD_EVENT_BONUS !== 'undefined' && CARD_EVENT_BONUS && Number(CARD_EVENT_BONUS.mult) > 1) {
-    rows.push(['MFバトルカード', `対戦のビートP・カードランクの経験値・クイック周回が${CARD_EVENT_BONUS.mult}倍(期間中)`]);
+    rows.push(['MFバトルカード', `対戦のビートP・カードランクの経験値・${trip ? '遠征にたまる周' : 'クイック周回'}が${CARD_EVENT_BONUS.mult}倍(期間中)`]);
   }
   if (typeof XMAS_BATTLE_BONUS_RATE !== 'undefined' && Number(XMAS_BATTLE_BONUS_RATE) > 1) {
     rows.push(['モンヒロバトル', `経験値とダイヤが${XMAS_BATTLE_BONUS_RATE}倍(期間中)`]);
