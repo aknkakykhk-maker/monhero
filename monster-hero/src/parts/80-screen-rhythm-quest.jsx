@@ -66,7 +66,7 @@ const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
   return { day: rec && rec.day > today ? rec.day : today, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1 };
 };
 const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_tavern_v2';
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY });
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
@@ -210,7 +210,7 @@ const beatQuestReadStoryEquipRaw = async (key) => {
   } catch (_) { return undefined; }
 };
 const BEAT_QUEST_STORE = (() => {
-  let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null) };
+  let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null), ...beatQuestArmState(null, null, null) };
   let loaded = false, tavernReload = false;
   let chain = Promise.resolve();
   const listeners = new Set();
@@ -261,10 +261,15 @@ const BEAT_QUEST_STORE = (() => {
     let wReadOk = true; const wFail = () => { wReadOk = false; return null; };
     const [wRaw, wieldRaw, subRaw] = await Promise.all([beatGearStrictGet(BEAT_QUEST_WEAPONS_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_KEY, null).catch(wFail), beatGearStrictGet(BEAT_QUEST_WIELD_SUB_KEY, null).catch(wFail)]);
     const [party, wield, sub] = tavernRecovered ? await Promise.all([BEAT_QUEST_PARTY_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY].map(k=>beatQuestTavernStorage.get(k))) : [partyRead, wieldRaw, subRaw];
+    // 新しい武器・持ち方・合体技の覚え書き(12/24・新しいキー3つ)。読めない時は armOk を下ろす / 覚え書きは locked。どちらも書かない。前の3つとは別々に見る(片方が読めなくても、もう片方は使える)
+    //   beatGearStrictGet は壊れた JSON を「まだ無い」と読むので使わない(上書きしてしまう)。壊れた時も投げる beatGearArmorStrictGet で読む
+    let armReadOk = true, comboReadOk = true;
+    const [armsRaw, armWieldRaw, comboRaw] = await Promise.all([beatGearArmorStrictGet(BEAT_QUEST_ARMS_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_ARM_WIELD_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_COMBO_KEY).catch(() => { comboReadOk = false; return null; })]);
+    const ast = beatQuestArmState(armsRaw, armWieldRaw, comboRaw, armReadOk, comboReadOk);
     const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
-    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { storyEquipRaw, entryRead: 'ready', trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), tavern, tavernBroken, tavernPending: false, starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst }; }
+    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { storyEquipRaw, entryRead: 'ready', trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), tavern, tavernBroken, tavernPending: false, starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast }; }
     // 専用の袋が読めない時は「読めた」ことにしない(前のキーの装備へ戻らない・既定値で上書きしない)
     throw new Error('beat quest bag unreadable');
   };
@@ -318,6 +323,8 @@ const BEAT_QUEST_STORE = (() => {
         if ('storyEquipRaw' in patch && (!readStoryEquip || !beatQuestStoryEquipRead(before.storyEquipRaw, bag).ok || !beatQuestStoryEquipShapeOk(patch.storyEquipRaw))) return false;
         // 武器の3つは、読めた時だけ書く(wok)。袋を書く前に見る(先に袋を書いてから断ると、袋だけ変わる)
         if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
+        // 新しい武器と持ち方は armOk の時だけ・合体技の覚え書きは読めた時(locked でない)だけ書く
+        if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
         // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
         if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
@@ -339,8 +346,8 @@ const BEAT_QUEST_STORE = (() => {
           if (!gcAfter) { emit(); return false; }
         }
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
-        const saveVal = (f, v) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : v);
-        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f]), saveVal(f, before[f])]);
+        const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
+        const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f], patch.arms || before.arms), saveVal(f, before[f])]);
         if (tavern) {
           const outcome = await beatQuestTavernSave(beatQuestTavernStorage,writes,raw);
           if (outcome !== 'saved') {
@@ -349,6 +356,7 @@ const BEAT_QUEST_STORE = (() => {
           }
         } else if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev, gcAfter); emit(); return false; }
         state = { ...state, ...patch };
+        if ('armWield' in patch) state = { ...state, armWieldRaw: saveVal('armWield', patch.armWield, state.arms) };
         if (gcPatch && Object.keys(gcPatch).length && BEAT_QUEST_GEAR_BAG.get()) { const v = beatGearQuestView(BEAT_QUEST_GEAR_BAG.get()); common = v; state = { ...state, ...v }; }
         emit();
         return true;
@@ -413,6 +421,23 @@ const beatQuestTurnRest = async () => {
     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTurnApply(s.battle, 0, BEAT_QUEST_REST_ID)));
   });
   if (acted) beatQuestTurnAfter();
+};
+// 新しい武器を持たせる・外す(uid が null)。書けたら true
+const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
+  const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
+});
+// EX を撃つ(list … 戦いの隊員の番号)。撃った回数と、編み出した合体技も同じ1回で覚える。覚え書きが読めない時は、撃てるが覚えない
+//   返すのは { ok, combo 起きた合体技の印, fresh 今はじめて編み出したか }
+const beatQuestExUse = async (list) => {
+  let out = { ok: false, combo: '', fresh: false };
+  const ok = await BEAT_QUEST_STORE.update((s) => {
+    if (!s.battle || s.battle.over) return null;
+    const next = beatQuestExFire(s.battle, list); if (next === s.battle) return null;
+    const log = next.log[next.log.length - 1], got = beatQuestComboLearn(s.combo, next, log); out = { ok: true, combo: log.combo || '', fresh: got.fresh && !s.combo.locked };
+    return { ...beatQuestTurnResolve(s, next.over ? beatQuestRunSettle(next) : next), ...(s.combo.locked ? {} : { combo: got.book }) };
+  });
+  if (!ok) return { ok: false, combo: '', fresh: false };
+  beatQuestTurnAfter(); return out;
 };
 // 防ぐ番の「何もしない」(社長 12/14・モンヒロバトルの緊急回復と同じ考え方)。譜面なしで、全員の体力とガッツを戻してから敵の攻撃を防御なしで受ける
 const beatQuestTurnIdle = async () => {
