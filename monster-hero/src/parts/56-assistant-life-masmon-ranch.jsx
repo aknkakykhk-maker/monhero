@@ -191,11 +191,12 @@ const assistantMasmonRanchUse = (aid, key, kind, k, now = Date.now()) => {
 const AMGR_HOST = { open: null, subs: new Set(), set(v) { this.open = v; this.subs.forEach(f => { try { f(v); } catch (_) {} }); } };
 const assistantMasmonRanchOpen = (aid) => { if (!amgrOn() || !assistantMasmonRanchRowInfo(aid)) return false; AMGR_HOST.set({ assistantId: aid, at: Date.now() }); return true; };
 // 地図・M/B管理の画面に1つずつ置く入れ物
-function AssistantMasmonRanchHost() {
+// shell … 共通の画面(M/B管理)から開く窓。画面と同じ色にする
+function AssistantMasmonRanchHost({ shell = false }) {
   const [open, setOpen] = useState(AMGR_HOST.open);
   useEffect(() => { const f = (v) => setOpen(v); AMGR_HOST.subs.add(f); return () => { AMGR_HOST.subs.delete(f); }; }, []);
   if (!open || !amgrOn()) return null;
-  return <AssistantMasmonRanchSheet key={open.at} assistantId={open.assistantId} onClose={() => AMGR_HOST.set(null)}/>;
+  return <AssistantMasmonRanchSheet shell={shell} key={open.at} assistantId={open.assistantId} onClose={() => AMGR_HOST.set(null)}/>;
 }
 const amgrUseStores = () => {
   const [, setTick] = useState(0);
@@ -214,7 +215,7 @@ const amgrUseStores = () => {
   }, []);
 };
 const amgrSignText = (n) => (n >= 0 ? `+${n}` : `−${-n}`);
-function AssistantMasmonRanchSheet({ assistantId, onClose }) {
+function AssistantMasmonRanchSheet({ assistantId, onClose, shell = false }) {
   const aid = assistantId;
   amgrUseStores();
   const who = typeof assistantById === 'function' ? assistantById(aid) : null;
@@ -244,9 +245,12 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
     else setErr(r.why === 'off' ? '' : r.why);
   };
   const btn = 'min-h-[44px] rounded-xl px-3 py-1 text-[12.5px] font-black text-white active:scale-95';
-  return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60" onClick={onClose} data-amgr-sheet>
-      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-emerald-300/70 bg-slate-900 p-3 pb-6 text-white" onClick={ev => ev.stopPropagation()} style={{ maxHeight: '92dvh', overflowY: 'auto' }}>
+  // 窓は下のタブより上へ出し(windowOnTop)、中身だけ送る。「使う・キャンセル・閉じる」は足に置いて、低い画面でもいつも押せる(2026-12-24 r1223-290)
+  const foot = 'grid shrink-0 gap-1.5 border-t border-white/10 px-3 pt-2', footPad = { paddingBottom: 'calc(12px + var(--mh-sa-bottom, 0px))' };
+  return windowOnTop(
+    <div className={`mh-ontop${shell ? refreshWindowClass() : ''} fixed inset-0 flex items-end justify-center bg-black/60`} style={{ position: 'fixed', inset: 0, zIndex: MODAL_Z.dialog, overscrollBehavior: 'contain' }} onClick={onClose} role="dialog" aria-modal="true" aria-label={`${name}のマスモンにチケットを使う`} data-amgr-sheet>
+      <div className="flex w-full max-w-md flex-col overflow-hidden rounded-t-3xl border-t-2 border-emerald-300/70 bg-slate-900 text-white" onClick={ev => ev.stopPropagation()} style={{ maxHeight: '92%' }}>
+       <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-2" style={{ overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
         <p className="text-[16px] font-black">🥚 {name}のマスモンにチケットを使う</p>
         <p className="text-[11px] font-bold text-slate-300">この時間帯に1枚。自分のモンスターには入りません・絆ランキングには効きません。上げた能力は、マスモン対戦の強さにも効きます</p>
         {info && <div className="mt-2 flex items-center gap-2">
@@ -259,7 +263,6 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
             {res.rows.map(r => <p key={r.k} className="mt-1 flex justify-between text-[13px] font-black" data-amgr-row={r.k}><span>{amgrStatName(r.k)}</span><span className={r.to >= r.from ? 'text-emerald-300' : 'text-rose-300'}>{r.from} → {r.to}({amgrSignText(r.to - r.from)})</span></p>)}
             {res.fat > 0 && <p className="mt-1 flex justify-between text-[11px] font-bold text-slate-300"><span>疲れ</span><span>+{res.fat}</span></p>}
             {res.lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>寿命が来たので、伸びは少しだけでした</p>}
-            <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} mt-3 w-full bg-slate-700`}>閉じる</button>
           </div>
         ) : (<>
           {rows.length > 1 && <div className="mt-2 flex flex-wrap gap-1.5" data-amgr-mons>
@@ -282,11 +285,13 @@ function AssistantMasmonRanchSheet({ assistantId, onClose }) {
             : `${plan.name}: ${amgrStatName(plan.main)}が上がる`}</p>
           {(err || block) && <p className="mt-1 text-[11px] font-bold text-rose-200" data-amgr-why>{err || block}</p>}
           {!err && !block && lifeOver && <p className="mt-1 text-[11px] font-bold text-amber-200" data-amgr-life>{amgrLifeOverText(row)}</p>}
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
+        </>)}
+       </div>
+        {res ? <div className={foot} style={footPad}><button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} w-full bg-slate-700`}>閉じる</button></div>
+          : <div className={`${foot} grid-cols-2`} style={footPad}>
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} bg-slate-700`}>キャンセル</button>
             <button type="button" disabled={!!block} onClick={use} data-ui-se={rfLifeSeOwn()} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>
-          </div>
-        </>)}
+          </div>}
       </div>
     </div>);
 }
@@ -312,6 +317,6 @@ function AssistantMasmonRanchBand() {
       {open.length ? <button type="button" onClick={() => assistantMasmonRanchOpen(open[0])} data-amgr-band-open className="mt-1.5 min-h-[44px] w-full rounded-xl bg-emerald-500 px-3 text-[12.5px] font-black text-emerald-950 active:scale-95" style={JA_LABEL_STYLE}>{homeRefreshOn()?'チケットを使う':jaWrap(`🎫 助手マスモンにチケットを使う(あと${open.length}人)`)}</button>
         : <p className="mt-1 text-[11px] font-bold text-slate-300">この時間帯はみんなに使いました</p>}
     </div>
-    <AssistantMasmonRanchHost/>
+    <AssistantMasmonRanchHost shell/>
   </>);
 }

@@ -101,8 +101,8 @@ const WRAP_PROBE = (sel) => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body && document.body.innerText.includes('TAP TO START'), null, { timeout: 60000 });
       await page.getByText('TAP TO START').click();
-      await page.waitForTimeout(2500);
-      await page.mouse.click(195, 422);
+      // 画面の真ん中を押して扉を抜けると、扉がもう開いている時にホームのイベントの看板を押してしまい、売り場へ行けない(2026-12-24)
+      await require('../boot/pass-boot').passTitle(page, { timeout: 30000 });
       await page.waitForTimeout(3000);
       await page.evaluate(() => { window.__dismiss = setInterval(() => { const x = [...document.querySelectorAll('button')].find((e) => e.offsetParent && /^(スキップ|受け取る|閉じる|OK|あとで読む)$/.test((e.innerText || '').trim())); if (x) x.click(); const d = document.querySelector('[role=dialog]'); if (!d) return; const b = d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]'); if (b) b.click(); }, 700); });
       await page.waitForFunction(() => document.querySelector('button[data-home-fac="rhythm"]') && !document.querySelector('[role=dialog]'), null, { timeout: 40000 }).catch(() => {});
