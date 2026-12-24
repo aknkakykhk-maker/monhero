@@ -4272,6 +4272,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const [rankOpen, setRankOpen] = React.useState(false);
   const [mapOpen, setMapOpen] = React.useState(() => openAt === 'map');
   const [showLast, setShowLast] = React.useState(true);
+  const [rush, setRush] = React.useState(() => BEAT_QUEST_RUSH_LAST.v); // ビートラッシュを終えたところ(39-beat-quest-rush-result.jsx)
   const [story, setStory] = React.useState(null); // 物語の進み具合(地図の札に出す)
   React.useEffect(() => {
     let alive = true;
@@ -4311,6 +4312,8 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (st.entryRead === 'reading') return <BeatQuestTavernRecoveryScreen onBack={back} readState="reading" />;
   if (st.tavernPending) return <BeatQuestTavernRecoveryScreen onBack={back} />;
   if (st.entryRead === 'failed') return <BeatQuestTavernRecoveryScreen onBack={back} readState="failed" />;
+  if (rush && !st.battle) return <BeatQuestRushResult last={rush} onBack={() => { BEAT_QUEST_RUSH_LAST.v = null; setRush(null); setMapOpen(true); }} onPick={() => { void beatQuestRushBegin(rush.run.no); }}
+    onAgain={() => { const c = beatQuestRushConfig(rush.run.no, rush.song, rush.difficulty); if (!c) return; BEAT_QUEST_RUSH_LAST.v = null; onPlay(rush.song, rush.difficulty, c); }} />;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} story={story} firstMode={firstMode} onMap={() => setMapOpen(true)} onGear={story?.cleared.includes(1) ? () => { setMapOpen(false); setGearOpen(true); } : null} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={back} onPlay={onPlay} />;

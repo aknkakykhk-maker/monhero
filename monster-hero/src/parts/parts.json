@@ -465,6 +465,10 @@
       "role": "ビートクエストのビートラッシュの演奏中の画面(r1223-390 案B 一騎打ち)と、始める beatQuestRushBegin・演奏へ渡す形 beatQuestRushConfig・曲の終わり beatQuestRushDone。計算は 39-beat-quest-rush.jsx・曲えらびは 60-app.jsx(レイドと同じ借り方)・落ちる物は 39-beat-quest-farm.jsx"
     },
     {
+      "file": "39-beat-quest-rush-result.jsx",
+      "role": "ビートクエストのビートラッシュの結果の画面 BeatQuestRushResult(r1223-391・406・407): 倒した敵の山と隊・経験値の棒・落ちた物。中身は 39-beat-quest-rush-ui.jsx の BEAT_QUEST_RUSH_LAST から読むだけ"
+    },
+    {
       "file": "39-beat-quest-combo-lines.jsx",
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },

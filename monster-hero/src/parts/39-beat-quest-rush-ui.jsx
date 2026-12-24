@@ -28,7 +28,7 @@ const beatQuestRushConfig = (no, song, difficulty) => {
   const looks = []; for (let k = 0; looks.length < BEAT_QUEST_RUSH_FACES && k < 24; k++) { const sp = beatQuestRunPlan({ party, boss, seed: (seed + k * 7919) >>> 0 })[0].sp; if (!looks.includes(sp)) looks.push(sp); }
   const allies = party.members.map((m) => ({ ...m, arm: equip.arms ? beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots)[0] || null : null }));
   const rush = beatQuestRushStart({ no, seed, power, notes: chart.totalNotes, sec, allies: allies.length, looks });
-  return { damageScale: 1, quest: { turn: true, rush, ep: 0, label: '', team: allies, bossLook: boss.look || boss.sp, bossName: boss.name, bg: beatQuestRushBg(no) } };
+  return { damageScale: 1, quest: { turn: true, rush, ep: 0, label: '', team: allies, bossLook: boss.look || boss.sp, bossName: boss.name, bg: beatQuestRushBg(no), song, difficulty } };
 };
 // 演奏の1打(beatQuestTurnOnJudge から)。画面は BEAT_QUEST_RUSH_VIEW.on へ知らせるだけ
 const BEAT_QUEST_RUSH_VIEW = { on: null };
@@ -39,9 +39,15 @@ const beatQuestRushOnJudge = (q, judgment, precise) => {
 // 曲を最後まで終えた時だけ呼ばれる(途中でやめた時は来ない = 何も渡さない)。渡すのは settle が1回だけ
 const beatQuestRushDone = async (result, quest) => {
   const run = beatQuestRushEnd(quest.rush); if (!run) return;
-  const last = { run, got: null, state: 'saving', looks: quest.rush.looks, team: quest.team, bossLook: quest.bossLook, bg: quest.bg }; BEAT_QUEST_RUSH_LAST.v = last;
-  if (typeof BEAT_QUEST_RUSH_GO.settle !== 'function') { last.state = 'none'; return; }
-  try { last.got = await BEAT_QUEST_RUSH_GO.settle(run); last.state = last.got ? 'done' : 'failed'; } catch (_) { last.state = 'failed'; }
+  BEAT_QUEST_RUSH_LAST.v = { run, got: null, state: 'saving', on: null, looks: quest.rush.looks, team: quest.team, bossLook: quest.bossLook, bg: quest.bg, song: quest.song, difficulty: quest.difficulty };
+  await beatQuestRushSave(BEAT_QUEST_RUSH_LAST.v);
+};
+// 受け取りを保存する。失敗したら結果の画面の「受け取り直す」でもう一度呼ぶ(同じ seed は2回目を受け取らないので、2回は入らない)
+const beatQuestRushSave = async (last) => {
+  const set = (state, got = last.got) => { last.state = state; last.got = got; if (typeof last.on === 'function') last.on(); };
+  if (typeof BEAT_QUEST_RUSH_GO.settle !== 'function') { set('none'); return; }
+  set('saving'); let got = null; try { got = await BEAT_QUEST_RUSH_GO.settle(last.run); } catch (_) { got = null; }
+  set(got ? 'done' : 'failed', got);
 };
 
 const BEAT_QUEST_RUSH_CSS = `
@@ -58,11 +64,11 @@ main[data-bq-rush] [data-rhythm-lane-svg]>polygon:first-of-type,main[data-bq-rus
 .bqr-st{position:absolute;left:calc(6px + var(--mh-sa-left,0px));top:calc(54px + var(--mh-sa-top,0px));display:flex;gap:4px}.bqr-st i{width:20px;height:20px;border-radius:50%;border:2px dashed #cbb084;background:#1f1a12;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:transparent;overflow:hidden}.bqr-st i.d{border:2px solid #fff0d0;background:#c23b22;color:#fff}.bqr-st i.z{border:2px solid #ffcf5a;background:#5b1a10}.bqr-st img{width:100%;height:100%;object-fit:cover}
 .bqr-k{position:absolute;right:calc(62px + var(--mh-sa-right,0px));top:calc(8px + var(--mh-sa-top,0px));padding:2px 8px 3px;background:#1f1a12ee;border-bottom:3px solid #d9b25c;white-space:nowrap;font-size:11px}.bqr-k b{font-size:24px;font-weight:900;line-height:1;color:#fff6dc;font-variant-numeric:tabular-nums}
 .bqr-low{position:absolute;right:calc(6px + var(--mh-sa-right,0px));top:calc(39% + var(--mh-sa-top,0px));width:26%}.bqr-cells{display:flex;gap:2px}.bqr-cells i{flex:1;height:8px;background:#120d08;border:1px solid #826441}
-.bqr-wait{display:flex;justify-content:flex-end;gap:4px;margin-top:5px}.bqr-wait img{width:44px;height:44px;object-fit:cover;background:#1f1a12;border:1px solid #826441}.bqr-wait img.now{display:none}
+.bqr-wait{display:flex;justify-content:flex-end;gap:4px;margin-top:5px}.bqr-wait span{width:44px;height:44px;overflow:hidden;background:#1f1a12;border:1px solid #826441}.bqr-wait span.now{display:none}.bqr-wait span>*{width:100%!important;height:100%!important;object-fit:cover}
 .bqr-front .o,.bqr-front .n{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}.bqr-front .o{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,var(--c,#ffe45c) 52%,transparent 72%)}
 .bqr-front .n{font-size:44px;font-weight:900;line-height:1;color:#ffe45c;-webkit-text-stroke:5px #7c2d12;paint-order:stroke fill;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqr-ko,.bqr-bs{position:absolute;left:4px;opacity:0;padding:3px 10px;background:#c23b22;border:3px solid #fff0d0;color:#fff;font-size:16px;font-weight:900;white-space:nowrap;will-change:transform,opacity}.bqr-ko{top:calc(24% + var(--mh-sa-top,0px))}.bqr-bs{left:0;top:calc(80px + var(--mh-sa-top,0px));border-width:0 0 3px;font-size:16px}.bqr-front[data-boss="1"] .bqr-bs{opacity:1}
-@media(max-width:340px){.bqr-foe{top:calc(74px + var(--mh-sa-top,0px));width:42%}.bqr-ally{top:calc(116px + var(--mh-sa-top,0px));height:22%}.bqr-st i{width:16px;height:16px}.bqr-st{gap:2px}.bqr-low{top:46%;width:22%}.bqr-wait img{width:33px;height:33px}main[data-bq-rush] [data-rhythm-combo-box]{top:47%!important}.bqr-front .n{font-size:34px}.bqr-ko{font-size:13px;padding:2px 6px}.bqr-back[data-boss="1"] .bqr-foe{left:-48px}}
+@media(max-width:340px){.bqr-foe{top:calc(74px + var(--mh-sa-top,0px));width:42%}.bqr-ally{top:calc(116px + var(--mh-sa-top,0px));height:22%}.bqr-st i{width:16px;height:16px}.bqr-st{gap:2px}.bqr-low{top:46%;width:22%}.bqr-wait{gap:2px}.bqr-wait span{width:28px;height:28px}main[data-bq-rush] [data-rhythm-combo-box]{top:47%!important}.bqr-front .n{font-size:34px}.bqr-ko{font-size:13px;padding:2px 6px}.bqr-back[data-boss="1"] .bqr-foe{left:-48px}}
 .wide .bqr-ally .wp{left:0;bottom:44%;width:40%;height:40%}.wide .bqr-foe{left:0;top:auto;bottom:22%;width:26%;height:56%}.wide .bqr-ally{right:4px;top:auto;bottom:22%;width:23%;height:50%}.bqr-back.wide[data-boss="1"] .bqr-foe{left:-40px;bottom:12%;width:38%;height:80%}
 .bqr-front.wide .bqr-nm{width:29%}.bqr-front.wide .bqr-low{top:60px;width:21%}.bqr-front.wide .bqr-wait{position:fixed;display:none}.bqr-front.wide .bqr-ko{top:46%;font-size:20px}.bqr-front.wide .bqr-bs{top:82px}
 main[data-bq-rush] [data-rhythm-combo-box][data-combo-pos="AUTO"],main[data-bq-rush] [data-rhythm-combo-box][data-combo-pos="HUD"]{left:2%!important;right:auto!important;top:51%!important}
@@ -88,7 +94,7 @@ const BeatQuestRushFront = ({ quest }) => {
   React.useEffect(() => {
     const root = ref.current, back = root && root.closest('main')?.querySelector('[data-bqr-back]'); if (!root || !back) return undefined;
     const R = quest.rush, every = BEAT_QUEST_RUSH.bossEvery, $ = (s) => root.querySelector(s), all = (s) => [...root.querySelectorAll(s)];
-    const foe = back.querySelector('.bqr-foe'), ally = back.querySelector('.bqr-ally'), foes = [...foe.children], heroes = [...ally.children], hp = all('.bqr-hp i'), stamps = all('.bqr-st i'), cells = all('.bqr-cells i'), waits = all('.bqr-wait img'), orbs = all('.o'), nums = all('.n'), name = $('.bqr-nm b'), kills = $('.bqr-k b'), ko = $('.bqr-ko');
+    const foe = back.querySelector('.bqr-foe'), ally = back.querySelector('.bqr-ally'), foes = [...foe.children], heroes = [...ally.children], hp = all('.bqr-hp i'), stamps = all('.bqr-st i'), cells = all('.bqr-cells i'), waits = all('.bqr-wait span'), orbs = all('.o'), nums = all('.n'), name = $('.bqr-nm b'), kills = $('.bqr-k b'), ko = $('.bqr-ko');
     let ko1 = 0, kn = 0, box = null, shown = -1, who = 0, cell = 0; const timers = new Set(), anims = [];
     const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); f(); }, ms); timers.add(t); };
     const run = (el, k, o) => { const a = el.animate(k, o); anims.push(a); if (anims.length > 24) { const x = anims.shift(); try { x.cancel(); } catch (_) { /* もう終わっている */ } } };
@@ -135,7 +141,7 @@ const BeatQuestRushFront = ({ quest }) => {
     <div className="bqr-st">{Array.from({ length: BEAT_QUEST_RUSH.bossEvery }, (_, i) => (i === BEAT_QUEST_RUSH.bossEvery - 1 ? <i key={i} className="z"><img src={beatQuestFaceSrc(quest.bossLook)} alt="" draggable={false} /></i> : <i key={i}>✓</i>))}</div>
     <div className="bqr-k">撃破 <b>0</b>体</div>
     <div className="bqr-low"><div className="bqr-cells">{Array.from({ length: BEAT_QUEST_RUSH.cells }, (_, i) => <i key={i} />)}</div>
-      <div className="bqr-wait">{quest.team.map((m, i) => <img key={i} className={i ? '' : 'now'} src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />)}</div></div>
+      <div className="bqr-wait">{quest.team.map((m, i) => <span key={i} className={i ? '' : 'now'}><BeatQuestFace m={m} size={44} /></span>)}</div></div>
     <div className="bqr-ko" /><div className="bqr-bs">ボス</div>
     {Array.from({ length: 6 }, (_, i) => <i key={`o${i}`} className="o" />)}{[0, 1].map((i) => <b key={`n${i}`} className="n" />)}
   </div>);

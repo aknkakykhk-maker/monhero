@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートラッシュを本物の画面で始めて、自動で叩かせて撮る(ビートクエスト・r1223-390)。あわせて、レーンに札が重ならない・自己ベストに入らない・途中でやめたら何も残らないを確かめる。
 //   node tools/mode/beat-quest-rush-shots.js [--out <フォルダ>] [--size 390x844] [--no 10] [--song lamia] [--diff HARD] [--at 9,20,40] [--port 8991] [--end]
+//   --result … 演奏せずに、終えた形を作って結果の画面だけを撮る(普通・弱い話で減った時・受け取りに失敗した時)。1体目は染めた子
 //   --end … 曲の終わり近くまで飛ばさずに待って、結果の画面まで見る(曲の長さだけかかる)。付けない時は途中でやめる所まで
 //   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事
 'use strict';
@@ -8,12 +9,12 @@ const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
 const { installPlayer } = require(path.join(ROOT, 'tools/playbot/scenarios/rhythm.js')), { touchInputSource } = require(path.join(ROOT, 'tools/playbot/lib/touch-input.js'));
 const args = process.argv.slice(2), arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const OUT = arg('--out', ''), [W, H] = arg('--size', '390x844').split('x').map(Number), NO = Number(arg('--no', 10)), SONG = arg('--song', ''), DIFF = arg('--diff', 'HARD'), AT = arg('--at', '9,20,40').split(',').map(Number), PORT = Number(arg('--port', 8991)), END = args.includes('--end');
+const OUT = arg('--out', ''), [W, H] = arg('--size', '390x844').split('x').map(Number), NO = Number(arg('--no', 10)), SONG = arg('--song', ''), DIFF = arg('--diff', 'HARD'), AT = arg('--at', '9,20,40').split(',').map(Number), PORT = Number(arg('--port', 8991)), END = args.includes('--end'), RESULT = args.includes('--result');
 let failed = 0; const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.json': 'application/json', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const MEASURE = () => {
   const area = document.querySelector('[data-rhythm-play-area]'), rect = (el) => RHYTHM_VIEW_ROTATION.rectOf(el), r = rect(area), out = [];
-  for (const el of document.querySelectorAll('.bqr-nm,.bqr-st i,.bqr-k,.bqr-cells i,.bqr-wait img:not(.now),.bqr-ko')) { const b = rect(el); if (b.width < 2) continue; let worst = 0;
+  for (const el of document.querySelectorAll('.bqr-nm,.bqr-st i,.bqr-k,.bqr-cells i,.bqr-wait span:not(.now),.bqr-ko')) { const b = rect(el); if (b.width < 2) continue; let worst = 0;
     for (let k = 0; k <= 12; k++) { const y = (b.top + (b.height * k) / 12 - r.top) / r.height; if (y < 0 || y > 1) continue; worst = Math.max(worst, Math.min(b.right, r.left + r.width * rhythmProjectBoundary(RHYTHM_LANE_COUNT, y)) - Math.max(b.left, r.left + r.width * rhythmProjectBoundary(0, y))); }
     if (worst > 2) out.push(`${el.className || el.parentElement.className} ${Math.round(worst)}px`); }
   return out;
@@ -34,7 +35,7 @@ const MEASURE = () => {
       put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_first_battle_done_v1', true);
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']); localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Pixie'] });
+      put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
     }, Array.from({ length: 10 }, (_, i) => i + 1));
     for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await page.addInitScript(s);
     await page.addInitScript(() => sessionStorage.setItem('mh_check_seeded', '1'));
@@ -46,7 +47,22 @@ const MEASURE = () => {
     const tap = (sel) => page.evaluate((x) => document.querySelector(x)?.click(), sel);
     await tap('[data-home-fac="rhythm"]'); await until('[data-rhythm-mode-hub]'); await tap('[data-rhythm-mode-hub]'); await until('[data-rhythm-hub-quest]'); await tap('[data-rhythm-hub-quest]'); await until('[data-beat-quest-start]');
     // 武器を持たせて Lv を上げる(このブラウザの中だけ)
-    await page.evaluate(async () => { await BEAT_QUEST_STORE.update((s) => { const items = ['hammer', 'katana', 'bow', 'spear', 'axe', 'bell'].map((form, i) => ({ uid: `shot${i}`, form, rarity: 'R', tier: 1, plus: 5, dup: 0 })), arms = beatQuestNormalizeArms({ items }), armWield = {}; let exp = 0; for (let l = 1; l < 10; l++) exp += beatQuestExpToNext(l); const members = s.party.members.map((m) => ({ ...m, exp })); members.forEach((m, i) => { armWield[beatQuestMemberKey(m)] = [`shot${i}`, `shot${i + 3}`, null, null]; }); return { arms, armWield, party: { ...s.party, members } }; }); });
+    await page.evaluate(async () => { await BEAT_QUEST_STORE.update((s) => { const items = ['hammer', 'katana', 'bow', 'spear', 'axe', 'bell'].map((form, i) => ({ uid: `shot${i}`, form, rarity: 'R', tier: 1, plus: 5, dup: 0 })), arms = beatQuestNormalizeArms({ items }), armWield = {}; let exp = 0; for (let l = 1; l < 10; l++) exp += beatQuestExpToNext(l); const members = s.party.members.map((m, i) => ({ ...m, exp: exp + i * 260 })); members.forEach((m, i) => { armWield[beatQuestMemberKey(m)] = [`shot${i}`, `shot${i + 3}`, null, null]; }); return { arms, armWield, party: beatQuestNormalizeParty({ ...s.party, members, look: { ...(s.party.look || {}), [beatQuestMemberKey(members[0])]: { name: 'あおもち', colors: ['blue', 'gold', 'red'] } } }) }; }); });
+    // 落ちる物を渡す側の代わり(見本の数)。呼ばれた回数と seed を数える
+    await page.evaluate(() => { window.__settle = []; BEAT_QUEST_RUSH_GO.settle = async (run) => { window.__settle.push(run); if (window.__settleFail) throw new Error('保存できない'); const low = run.no < 9; return { got: [{ uid: 'g1', form: low ? 'katana' : 'hammer', rarity: low ? 'U' : 'R', tier: 1, plus: 0, dup: 0 }, { uid: 'g2', form: low ? 'whip' : 'claw', rarity: low ? 'N' : 'U', tier: 1, plus: 0, dup: 0 }], shard: 11, mats: low ? { straw: 6, vane: 2 } : { stone: 4, rock: 1 }, ticket: 1, exp: low ? 9 : 55, common: low ? 9 : 55, fade: low ? 0.2 : 1, best: !low }; }; });
+    if (RESULT) {
+      const make = (no, fail) => page.evaluate(async ([n, f]) => { window.__settleFail = f; const song = RHYTHM_SONGS.find((x) => x.songId === 'lamia') || RHYTHM_SONGS[0], d = RHYTHM_PLAY_DIFFICULTIES.find((x) => x.id === 'HARD'), c = beatQuestRushConfig(n, song, d); for (let i = 0; i < c.quest.rush.notes; i++) beatQuestRushOnJudge(c.quest, i % 5 ? 'MARVELOUS' : 'MISS', false); await beatQuestRushDone({}, c.quest); return c.quest.rush.kills.length; }, [no, fail]);
+      // クエストの画面を出て(物語の地図なら先に閉じて)入り直すと、終えたばかりの結果が開く
+      const open = async () => { for (let i = 0; i < 14 && !(await page.locator('[data-rhythm-hub-quest]').count()); i++) { await press('^(← ?)?(クエストへ|入口へ|ビートクエストへ|戻る)'); await page.waitForTimeout(400); } await tap('[data-rhythm-hub-quest]'); await until('[data-bqrr]'); };
+      for (const [no, fail, name] of [[NO, false, 'result'], [5, false, 'result-low'], [NO, true, 'result-fail']]) {
+        console.log(name, await make(no, fail), '体'); await open(); await page.waitForTimeout(500); if (name === 'result') await shot('result-mid'); await page.waitForTimeout(2200); await shot(name);
+        const over = await page.evaluate(() => [...document.querySelectorAll('[data-bqrr] button,[data-bqrr] b,[data-bqrr] small,[data-bqrr] span')].filter((e) => e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.closest('.f')).map((e) => e.innerText.slice(0, 12))); check(`${name} 字がはみ出さない`, !over.length, over.join(' / '));
+        const cut = await page.evaluate(() => { const b = [...document.querySelectorAll('.bqrr-ft button')].map((x) => x.getBoundingClientRect()); return b.some((x) => x.bottom > innerHeight + 1 || x.height < 44); }); check(`${name} 下のボタンが見えて押せる`, !cut);
+        if (fail) { await page.evaluate(() => { window.__settleFail = false; }); await press('^受け取り直す'); await page.waitForTimeout(500); check('受け取り直すと受け取れる(同じ seed)', await page.evaluate(() => { const l = window.__settle.slice(-2); return BEAT_QUEST_RUSH_LAST.v.state === 'done' && l[0].seed === l[1].seed; })); }
+        await press('^← 話へ戻る'); await page.waitForTimeout(500); check(`${name} 話へ戻れる`, await page.evaluate(() => !document.querySelector('[data-bqrr]') && BEAT_QUEST_RUSH_LAST.v === null));
+      }
+      check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / ').slice(0, 300)); await browser.close(); server.close(); process.exit(failed ? 1 : 0);
+    }
     check('クリアした話で始められる', await page.evaluate((n) => beatQuestRushBegin(n), NO));
     console.log('曲えらびへ', Math.round(performance.now())); await until('[data-raid-challenge-banner]'); await page.waitForTimeout(1200); await shot('select');
     const before = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^mh_/.test(k)).sort()));
@@ -62,7 +78,7 @@ const MEASURE = () => {
     const seen = await page.evaluate(() => ({ kills: Number(document.querySelector('.bqr-k b').textContent), boss: document.querySelector('.bqr-front').dataset.boss, name: document.querySelector('.bqr-nm b').textContent }));
     console.log(`${AT[AT.length - 1]}秒で ${seen.kills}体・今の敵 ${seen.name}`); check('敵を倒している', seen.kills > 0); check('レーンに札が重ならない', hits.size === 0, [...hits].join(' / '));
     if (OUT) for (const [n, f] of [['ko', () => Number(getComputedStyle(document.querySelector('.bqr-ko')).opacity) > 0.9], ['boss', () => document.querySelector('.bqr-front')?.dataset.boss === '1']]) { const ok = await page.waitForFunction(f, null, { timeout: 40000, polling: 30 }).then(() => true, () => false); if (ok) { if (n === 'boss') await page.waitForTimeout(600); await shot(n); } else console.log(`${n} は撮れなかった`); }
-    if (END) { await page.waitForFunction(() => !document.querySelector('[data-rhythm-play-area]'), null, { timeout: 300000 }); await page.waitForTimeout(1500); await shot('end'); const v = await page.evaluate(() => BEAT_QUEST_RUSH_LAST.v && { ...BEAT_QUEST_RUSH_LAST.v.run, state: BEAT_QUEST_RUSH_LAST.v.state }); check('最後まで遊ぶと結果が1つできる', !!v && v.kills.length > 0, JSON.stringify(v)); }
+    if (END) { await page.waitForFunction(() => !document.querySelector('[data-rhythm-play-area]'), null, { timeout: 300000 }); await page.waitForTimeout(1500); await shot('end'); const v = await page.evaluate(() => BEAT_QUEST_RUSH_LAST.v && { ...BEAT_QUEST_RUSH_LAST.v.run, state: BEAT_QUEST_RUSH_LAST.v.state }); check('最後まで遊ぶと結果が1つできる', !!v && v.kills.length > 0 && v.state === 'done', JSON.stringify(v)); check('受け取りは1回だけ', await page.evaluate(() => window.__settle.length === 1)); check('結果の画面が開く', await page.locator('[data-bqrr]').count() > 0); await press('^もう一回'); await until('[data-bqr-front]', 20000); check('もう一回で同じ曲が始まる', true); }
     else { await tap('button[data-rhythm-pause],[data-rhythm-pause] button,button[aria-label="ポーズ"]'); await until('[data-rhythm-pause-menu]'); await shot('pause'); await page.evaluate(() => { const b = [...document.querySelectorAll('[data-rhythm-pause-menu] button')]; (b.find((x) => /やめる|戻る|終了/.test(x.innerText)) || b[b.length - 1]).click(); }); await page.waitForTimeout(900); await press('^(はい|やめる|終了する)'); await page.waitForFunction(() => !document.querySelector('[data-rhythm-play-area]'), null, { timeout: 8000 }).catch(() => {}); check('途中でやめたら結果は無い', await page.evaluate(() => BEAT_QUEST_RUSH_LAST.v === null && !document.querySelector('[data-rhythm-play-area]'))); await shot('quit'); }
     const after = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^mh_/.test(k)).sort())); const A = new Map(JSON.parse(before)), changed = JSON.parse(after).filter(([k, v]) => A.get(k) !== v).map(([k]) => k), bad = changed.filter((k) => /best|record|clear|point|rank|exp|gold|dia|item|beat_quest/i.test(k)); console.log(`演奏で書かれたキー: ${changed.join(' ') || '無し'}`); check('自己ベスト・持ち物・ビートクエストの保存が変わらない', !bad.length, bad.join(' '));
     check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / ').slice(0, 300));
