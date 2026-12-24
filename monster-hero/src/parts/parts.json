@@ -504,6 +504,18 @@
       "role": "ビートクエストの合体技の場面で使う、ハムの体の切り分けと、しなる腕・目の形・つき出すこぶし。ハムの入る組で使い回す"
     },
     {
+      "file": "39-beat-quest-combo-rig-yggdrasil.jsx",
+      "role": "ビートクエストの合体技の場面で使う、ユグドラシルの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-mel-whip.jsx",
+      "role": "ビートクエストの合体技の場面で使う、メルホイップの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d34.jsx",
+      "role": "ビートクエストの合体技の場面 d34(ユグドラシル + メルホイップ)。クリームの塔・森の絵もこの中。2体の切り分けは 39-beat-quest-rig-*.jsx。表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d08.jsx",
       "role": "ビートクエストの合体技の場面 d08(ゴーレム + ライガー)。型は 39-beat-quest-combo-cuts.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
