@@ -133,7 +133,7 @@ const MASU_COLOR_KEEP = 'keep';
 const _colorOrNone = (c) => (c === MASU_COLOR_KEEP ? null : c);
 // ここから下の3つは、裏の作業(15-dye-and-art.jsx の _dyeRecolorWorkerGet)へも文字のまま渡す。渡した物(_exactDyeMaskRegion)のほかは、外の名前を使わない
 // 使い終わった大きな入れ物を、片づけの順番を待たずにその場で手放す(待つと、次の入れ物と重なってメモリの山が高くなる)。できない端末では何もしない
-const _letGoPixels = (...list) => { for (const x of list) { try { if (x && x.buffer && typeof x.buffer.transfer === 'function') x.buffer.transfer(0); } catch (_) { /* 片づけを待つだけ */ } } };
+const _letGoPixels = (...list) => { for (const x of list) { try { if (x && x.buffer && typeof x.buffer.transfer === 'function') x.buffer.transfer(0); } catch (_) {} } }; // 手放せなければ、ふつうの片づけを待つだけ
 // マスクの全画素を、部位の番号(どこでもなければ -1)にする。画素は64行ずつ読む(元の大きさの画素を丸ごと持たない)
 const _smoothMaskLabels = (context, W, H, count) => {
   const L = new Int8Array(W * H).fill(-1);
