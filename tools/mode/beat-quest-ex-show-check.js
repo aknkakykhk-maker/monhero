@@ -33,6 +33,10 @@ ok(!bads.length, '場面の並び: 初めては「編み出した」まで・2�
   for (const [k, lim] of [['again', 6000], ['key', 2000]]) if (!(x[k][0] >= 0 && x[k][1] <= end && x[k][1] - x[k][0] <= lim && x[k][0] < last && last < x[k][1])) ng.push(`${id} ${k}`); if (x.se.some(([at]) => !(at >= 0 && at <= end))) ng.push(`${id} 音の時刻`); }
 ok(Object.keys(Z.BEAT_QUEST_COMBO_SCENES).length >= 1 && !ng.length, `作り込んだ場面(${Object.keys(Z.BEAT_QUEST_COMBO_SCENES).length}組): 掛け合いが順に全部出る・つながる・2回目用と決まる瞬間の区切りに最後の当たりが入る`, ng.join(' / ')); }
 const none = [...files].filter((f) => !fs.existsSync(path.join(G, f))); ok(files.size > 10 && !none.length, `使う音のファイルが全部ある(${files.size}本)`, none.join());
+{ // 名乗りの板: 31体とも顔の位置が表にあり、2〜3体・縦390/320・横844 で、顔が自分の板の中に全部入る(社長 r1223-491)
+  const a0 = show.indexOf('const BEAT_QUEST_EX_FACE'), b0 = show.indexOf('// 1コマを描く。A'), F = vm.runInContext(`${show.slice(a0, b0)}\n({ T: BEAT_QUEST_EX_FACE, fit: beatQuestExFaceFit })`, ctx), ng = [];
+  for (const sp of Object.keys(Z.BEAT_QUEST_EX)) { if (!F.T[sp]) { ng.push(`${sp}:表に無い`); continue; } const [, fy, fh] = F.T[sp]; for (const n of [2, 3]) for (const [w, h] of [[390, 844 / n], [320, 568 / n], [844 / n, 390]]) { const q = F.fit(sp, w, h), mid = q.foot - q.body + fy * q.body, half = fh * q.body / 2; if (mid - half < -1 || mid + half > h * 0.9) ng.push(`${sp}:${n}体${Math.round(w)}`); } }
+  ok(a0 > 0 && !ng.length, '名乗りの板: 31体とも、顔が板の中に全部入る', [...new Set(ng)].join(' ')); }
 { // 効果の板: どの部品も1行になる(hit は数字がもう出ている)。だれに・何が・いくつ が空でない。320幅で折れない長さ
   const WHO = ['me', 'all', 'mates', 'weak', 'we', 'foe'], ng = [], all = [...Z.BEAT_QUEST_COMBOS.map((c) => [c.id, c.parts]), ...Object.entries(Z.BEAT_QUEST_EX).map(([k, x]) => [k, [...x.parts, ...x.plus]])];
   for (const [id, parts] of all) for (const q of parts) { const w = Z.beatQuestFxRowOf(q); if (q[0] === 'hit' ? w !== null : !w || !WHO.includes(w.who) || !w.what || w.what.length > 12 || !w.v || /undefined|NaN/.test(`${w.what}${w.v}${w.t}`) || !Number.isFinite(w.t)) ng.push(`${id}:${q[0]}`); }
