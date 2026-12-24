@@ -1,0 +1,17 @@
+// 部屋の曲選びの席の札: 前(ROOT=前の版)と後で、曲名がはみ出さないかを測って写す: ROOT=… node seat.js <出力の頭>
+const fs=require('fs'),path=require('path'),SP='/tmp/claude-0/s/895607119046/scratchpad/',ROOT=process.env.ROOT,{start}=require('./server.js'),OUT=process.argv[2];
+const {GROUPS,kit}=require(path.join(ROOT,'tools/mode/rhythm-rotated-scenes')),W0=fs.readFileSync(__dirname+'/walk.js','utf8');
+// walk.js の部品(ページの包み・種)をそのまま使う
+const cut=(a,b)=>{const i=W0.indexOf(a);return W0.slice(i,W0.indexOf(b,i));};
+const mod=new Function('require','process','__dirname','ROOT','path','fs','W','H','it','ib','il','ir','engine','OUT',`const {quietBootSeed,updateNoticeSeed,loginBonusDoneSeed}=require(path.join(ROOT,'tools/boot/quiet-boot-seed'));${cut('const asSrc=','const MEASURE=')}${cut('const sleep=','const wkPage=')}${cut('const crPage=','(async()=>{const res')}return {seeds,makeS,crPage,extend,sleep};`)(require,process,__dirname,ROOT,path,fs,390,844,0,0,0,0,'chromium',OUT);
+const SIZES=[[390,844,'縦390'],[320,568,'縦320'],[844,390,'横844'],[568,320,'横568'],[768,1024,'iPad']];
+(async()=>{const g=GROUPS.find(x=>x.id==='multi'),sv=await start({insets:{top:0,bottom:0,left:0,right:0},socket:g.socket,still:true,stub:null});const {chromium}=require('/home/user/monhero/tools/node_modules/playwright');
+ const page=mod.extend(await mod.crPage(sv.base,mod.seeds(g)));
+ try{const s=mod.makeS(page);await s.boot();const t=kit(s);t.rotate=async()=>{};let ok=false;for(const sc of g.scenes){const r=await sc.go(t).catch(e=>{console.log('進めない',sc.id,String(e.message||e).slice(0,90));return null;});if(sc.id==='マルチの曲選び'){ok=r;break;}}
+  if(!ok)throw new Error('曲選びが開かない');
+  const set=mode=>page.evaluate(mode=>{const list=rhythmDemoSongs(RHYTHM_SONGS).map(rhythmSongFullName).sort((a,b)=>b.length-a.length),out=[];[...document.querySelectorAll('[data-rhythm-multi-member]')].forEach((m,i)=>{const sm=[...m.querySelectorAll('small')].filter(e=>!e.hasAttribute('data-rhythm-multi-member-badge')).pop();if(!sm)return;let x=sm;while(x.firstElementChild&&x.childElementCount===1&&!x.firstChild.data)x=x.firstElementChild;if(mode==='long')x.textContent=list[i%6];out.push(x.textContent);});return out;},mode);
+  const measure=()=>page.evaluate(()=>[...document.querySelectorAll('[data-rhythm-multi-member]')].map(m=>{const c=m.getBoundingClientRect(),sm=[...m.querySelectorAll('small')].filter(e=>!e.hasAttribute('data-rhythm-multi-member-badge')).pop();if(!sm)return null;const r=document.createRange();r.selectNodeContents(sm);const b=r.getBoundingClientRect(),v=sm.getBoundingClientRect(),clip=getComputedStyle(sm).overflowX!=='visible',l=clip?Math.max(b.left,v.left):b.left,rr=clip?Math.min(b.right,v.right):b.right;return {はみ出し:Math.round(Math.max(c.left-l,rr-c.right,0)*10)/10,字:getComputedStyle(sm).fontSize};}).filter(Boolean));
+  console.log('いまの曲名',JSON.stringify(await set('now')));
+  for(const [w,h,n] of SIZES){if(page.setViewport)await page.setViewport(w,h);await mod.sleep(700);console.log(n,'そのまま',JSON.stringify((await measure()).map(x=>x.はみ出し)));await page.screenshot({path:OUT+'-'+n+'.png'});}
+  await set('long');for(const [w,h,n] of SIZES){if(page.setViewport)await page.setViewport(w,h);await mod.sleep(700);console.log(n,'いちばん長い曲名',JSON.stringify((await measure()).map(x=>x.はみ出し)));}
+ }catch(e){console.log('止まった',String(e.message||e).slice(0,200));await page.screenshot({path:OUT+'-stop.png'}).catch(()=>{});}finally{await page.close().catch(()=>{});sv.server.close();}process.exit(0);})();
