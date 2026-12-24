@@ -32,7 +32,8 @@ const url = 'https://${HOST}/rest/v1/';
   }
   console.log(JSON.stringify(out));
 })();`);
-  const r = spawnSync(process.execPath, [probe], { cwd: ROOT, encoding: 'utf8', timeout: 90000, env: { ...checkEnv(), MH_PRODUCTION_LOG: log } });
+  // クロードの会話では、始まりのフックが同じ仕組みを NODE_OPTIONS に入れている。二重に数えないよう、検査が渡す物だけにする
+  const r = spawnSync(process.execPath, [probe], { cwd: ROOT, encoding: 'utf8', timeout: 90000, env: { ...checkEnv({ ...process.env, NODE_OPTIONS: '' }), MH_PRODUCTION_LOG: log } });
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(JSON.parse(r.stdout), { node: '止まった', https: '止まった', child: { node: '止まった', https: '止まった', browser: '止まった', sample: '届いた' } });
   assert.equal(fs.readFileSync(log, 'utf8').trim().split('\n').length, 5, '止めた通信が全部は記録されていない');
