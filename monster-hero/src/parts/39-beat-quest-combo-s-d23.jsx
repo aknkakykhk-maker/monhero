@@ -62,7 +62,7 @@ const beatQuestD23Make = (S) => {
   };
 };
 const BEAT_QUEST_SCENE_D23 = Object.freeze({
-  flow: [[0, 899, 0], [900, 1299, 1], [1300, 2140, 2], [2200, 4149, 3], [4150, 4449, 4], 'N', [4450, 7500]], again: [1790, 7240], key: [4950, 6900], hits: [4620, 4960, 5250, 5560, 6050],
+  flow: [[0, 900, 0], [900, 1300, 1], [1300, 2200, 2], [2200, 4150, 3], [4150, 4450, 4], 'N', [4450, 7500]], again: [1790, 7240], key: [4950, 6900], hits: [4620, 4960, 5250, 5560, 6050],
   stage: { make: beatQuestD23Make, lit: { nave: ['#d2dcec', '#fff2c8', 7, -7], halo: ['#c6d2ec', '#fffbe2', 0, -7, 1], bloom: ['#ffe4ea', '#ffffff', -6, -8] },
     tex: ['fl0', 'fl1', 'pt0', 'pt1', 'pt2', 'fea0', 'fea1', 'fea2', 'wg0', 'wg1', 'wg2', 'wg3', 'wg4', 'wg5', 'lotus', 'bud', 'openR', 'openF', 'apse', 'pillar', 'tiles', 'shaft', 'garden', 'dawn', 'halo2', 'mist0', 'mist1', 'blo0', 'blo1', 'hol0', 'hol1', 'gP', 'gW', 'gY', 'gC', 'streak', 'crack', 'stone0', 'stone1', 'stone2', 'dArk', 'dFlo', 'dArkD', 'dFloD', 'dArkB', 'dFloB'], team: [['nave', 'im', 'halo'], ['nave', 'im', 'halo']], foe: ['im', 'nave', 'halo', 'bloom'] },
   num: (t, wide) => (wide ? (t < 5300 ? [0.2, 0.3, 0.8] : [0.78, 0.24]) : [0.5, 0.82]),
@@ -90,7 +90,8 @@ const BEAT_QUEST_SCENE_D23 = Object.freeze({
     const floPose = (o, more = {}) => ({ wl: [0.02 + 0.14 * o + 0.03 * sway(210)], wr: [-0.02 - 0.14 * o - 0.03 * sway(210)], el: [0.05 * sway(330)], er: [-0.05 * sway(330, 0.8)], ring: [0.03 * sway(500), 0, -4 - 6 * sway(400)], train: [0.02 * sway(600)], ...more });
     const step = (ph, m = 1) => ({ ll: [0.16 * m * Math.sin(ph), 0, -34 * m * Math.max(0, Math.sin(ph)), 1, 1], lr: [-0.16 * m * Math.sin(ph), 0, -34 * m * Math.max(0, -Math.sin(ph)), 1, 1], train: [0.09 * m * Math.sin(ph + 1), 0, 0, 1 + 0.06 * m] });
 
-    if (t < 1300) { // ① 構え: 柱が降りて大聖堂になる。アークが翼を上げ、フロリエルが半拍おくれてまねる
+    // 言い終わるまで、区切りの終わりの絵で待つ。境の時刻ちょうどは、前の場面の絵にする
+    if (t <= 1300) { // ① 構え: 柱が降りて大聖堂になる。アークが翼を上げ、フロリエルが半拍おくれてまねる
       const on = seg(t, 0, 460), show = ez(seg(t, 900, 1180)), z = mix(mix(1.02, 1.16, ez(seg(t, 200, 900))), 1.36, show), x = mix(0, -0.15 * U, show), y = mix(0, -ah * 0.35, show); jolt(on > 0.55 ? 1 - seg(t, 260, 560) : 0, 0.03); jolt(1 - seg(t, 960, 1160) * 1 - (t < 960 ? 1 : 0), 0.02);
       if (on < 1) place(A.bg, x, y, z); hall(x, y, z, { drop: seg(t, 40, 460), a: ez(cl(on * 1.5)), beam: 0.35 + 0.5 * show });
       const pose = (q) => { const up = back(seg(q, 300, 620)) * (0.8 + 0.05 * sway(300)); return up + 0.3 * back(seg(q, 940, 1160)); }, oa = pose(t), of = pose(t - 260);
@@ -98,7 +99,7 @@ const BEAT_QUEST_SCENE_D23 = Object.freeze({
         shade(ax, ah * 0.4); shade(lx, lh * 0.2); const lean = -0.11 * back(seg(t - 260, 300, 620)); pup(on < 0.7 ? tex('dFloD') : tex('dFlo'), lx, 0, lh, { rot: lean + 0.012 * sway(260), mid: 0, pose: floPose(1.3 * of, { wl: [0.17 * of], wr: [-0.02 - 0.09 * of], head: [0.05 * seg(t, 600, 800) - 0.02 * sway(500)], el: [-0.12 * of + 0.04 * sway(240)], er: [0.2 * of] }) });
         pup(on < 0.7 ? tex('dArkD') : tex('dArk'), ax, -ah * 0.03 * oa, ah, { cx: 515, sy: 1 + 0.02 * sway(330), pose: arkPose(oa) }); }); drift(show > 0 ? 8 : 4, { v: 0.5, near: 0 }); return; }
 
-    if (t < 2200) { // ② はいっ! → かけ出して、裾をふんで、つまずく。花束が手をはなれる
+    if (t <= 2200) { // ② はいっ! → かけ出して、裾をふんで、つまずく。花束が手をはなれる
       const dash = seg(t, 1560, 1810), run = t > 1560, trip = seg(t, 1810, 1950), stop = t >= 1950 && t < 2040, down = inn(seg(t, 2040, 2110)), px = mix(-0.42, -0.1, dash) * U + 0.04 * U * out(trip), z = mix(1.5, 1.16, ez(seg(t, 1520, 1700))) + 0.08 * out(trip), x = px * 0.86 + 0.24 * U * out(trip) * dash + 0.2 * U * down, y = mix(-lh * 0.4, -lh * 0.24, seg(t, 1520, 1750)), hop = Math.sin(seg(t, 1340, 1500) * Math.PI);
       const ph = t / 38, rot = 0.1 * dash + mix(0, 0.62, out(trip)) + 0.75 * down, lift = -U * 0.1 * Math.sin(cl((t - 1810) / 300) * Math.PI), foot = -U * 0.1 * hop - (run && t < 1810 ? Math.abs(Math.sin(ph)) * U * 0.03 : 0) + (trip > 0 ? lift : 0), thrown = t >= 1860;
       if (stop) { K.fill('#063540'); cam(x, y, z * 1.06, -0.06, () => { light('gC', px, -lh * 0.5, U * 0.9, 0.5); for (let i = 0; i < 20; i++) needle(px, -lh * 0.45, i / 20 * 6.283, U * 0.5, U * (0.9 + 0.8 * rnd(i)), U * (0.02 + 0.03 * rnd(i * 3)), 0.6); pup(tex('dFlo'), px, foot, lh, { rot, mid: 0.1, pose: { ...floPose(1.4), el: [-0.34], er: [0.34], ring: [0.22, 40, -60], ll: [0.3, 0, -20], lr: [-0.22], train: [0.12], head: [-0.1], bq: false } }); for (let i = 0; i < 7; i++) pic(i % 2 ? 'fl1' : 'fl0', px + U * (0.2 + 0.05 * (i % 3)), -lh * 0.72 - U * 0.05 * (i % 4), U * 0.085, 0, { rot: i }); }); K.mark('!', cx - U * 0.3, H * (wide ? 0.24 : 0.3), U * 0.2, { c: '#fff2a8', rot: -0.14 }); return; }
@@ -120,7 +121,7 @@ const BEAT_QUEST_SCENE_D23 = Object.freeze({
         for (let i = 0; i < 10; i++) pic(i % 3 ? 'pt1' : 'fl0', ex + (rnd(i * 3) - 0.5) * U * 1.5, U * 0.06 * rnd(i * 7), U * 0.06, U * 0.03, { a: p }); }); drift(34, { v: 1.3, near: 0.16 }); return; }
 
     const winds = (x, y, R, n, p, a = 1) => { for (let i = 0; i < n; i++) { const v = (rnd(i * 3) + T / 620) % 1, an = rnd(i) * 6.283 + v * 3.2, d = R * (1 - v) ** 1.2; pic(i % 5 ? `pt${i % 3}` : `fl${i % 2}`, x + Math.cos(an) * d, y + Math.sin(an) * d * 0.9, U * (0.03 + 0.05 * (1 - v)), 0, { rot: an * 2, a: a * p * Math.min(1, v * 5) * (1 - v * 0.4) }); } };
-    if (t < 4450) { // ⑤ 決めの1枚: 花びらが羽根になり、丸窓いっぱいに翼が開く。片側が傾き、フロリエルが下から支える
+    if (t <= 4450) { // ⑤ 決めの1枚: 花びらが羽根になり、丸窓いっぱいに翼が開く。片側が傾き、フロリエルが下から支える
       const grow = seg(t, 3300, 3860), tilt = seg(t, 3780, 3900), fix = back(seg(t, 3930, 4090)), hush = ez(seg(t, 4150, 4260)), still = t >= 4150 ? 0 : 1, z = 1 + 0.1 * ez(seg(t, 3250, 4150)) + 0.05 * hush, wy = H * (wide ? 0.4 : 0.36), wr = Math.max(H * 0.21, W * 0.44) * z, wh = wr * 900 / 178, ay = H * (wide ? 0.72 : 0.57) - U * 0.05 * out(seg(t, 3300, 3800)) + U * 0.008 * sway(260), h = U * (wide ? 0.36 : 0.42) * z, L = U * (wide ? 0.8 : 0.82) * z, sh = ay - h * 0.42; jolt(t > 3860 ? 1 - seg(t, 3860, 4050) : 0.2 * grow, 0.03);
       K.fill('#041c23'); pic('apse', cx, wy + wh * (0.5 - 330 / 900), wh * 620 / 900, wh); if (!wide) pic('tiles', cx, H * 0.95, W * 1.5, H * 0.3, { a: 0.95 }); if (wide) K.fill('#02141a', 0.38); light('gY', cx, wy, wr * (wide ? 0.9 : 1.5), 0.25 + 0.1 * grow); for (const s of [-1, 1]) pic('pillar', cx + s * W * (wide ? 0.44 : 0.52), H * 0.42, H * 0.17, H * 0.98); for (let i = 0; i < 7; i++) needle(cx, sh, i / 7 * 6.283 + T / 3400, U * 0.4, D * 0.62, U * 0.055, 0.32 * grow); if (hush) K.fill('#02141a', 0.55 * hush);
       const op = mix(0.35, 1, back(seg(t, 3300, 3880))), droop = 0.62 * tilt * (1 - 0.66 * fix); wing(cx - h * 0.28, sh, L, -1, { open: op, grow, lite: grow * (1 - 0.4 * hush), flap: 0.05 * sway(240) * still }); wing(cx + h * 0.28, sh, L, 1, { open: op, grow, rot: droop, lite: grow * (1 - 0.4 * hush), flap: 0.05 * sway(240, 0.5) * still });
