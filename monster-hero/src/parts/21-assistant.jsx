@@ -238,16 +238,20 @@ const sharedAssistantFace = (who, src) => {
   }
   return src;
 };
+// 顔の枠の太さと、板の厚みの影の色(2026-12-24 r1223-432 社長「案B 助手の色の枠」)。枠の色は渡された差し色
+const assistantFaceEdge = (size) => Math.max(2, Math.round(size * 0.045));
+const assistantFaceShade = (color) => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(color || '')); return m ? `rgb(${m.slice(1).map((x) => Math.round(parseInt(x, 16) * 0.42)).join(',')})` : '#1b1020'; };
 const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
   const wanted = assistantFaceSrc(who, expression);
   const fallback = assistantFaceSrc(who, null);
   const [src, setSrc] = useState(wanted);
   // 場面が変わって表情が切り替わったら読み直す
   useEffect(() => { setSrc(assistantFaceSrc(who, expression)); }, [who.id, expression]);
+  const edge = assistantFaceEdge(size);
   return (
-    <div className="relative shrink-0 rounded-2xl overflow-hidden border-2 flex items-center justify-center bg-black/50"
+    <div className="relative shrink-0 overflow-hidden flex items-center justify-center bg-black/50" data-assistant-face
          // シークレットの話し手は、枠の中を夕方の砂漠の空の色にして、影(頭布と髪の形)が浮かぶようにする(暗い枠に暗い影だと、空っぽの箱に見えた。2026-11-05 社長「？はなしのほうがいい」)
-         style={{ width:`${size}px`, height:`${size}px`, borderColor:accent, boxShadow:`0 0 12px ${accent}55`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
+         style={{ width:`${size}px`, height:`${size}px`, boxSizing:'border-box', border:`${edge}px solid ${accent}`, borderRadius:'22%', boxShadow:`0 ${Math.max(1, Math.round(size * 0.04))}px 0 ${assistantFaceShade(accent)}, 0 0 0 1px #0b1020`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
       {src
         ? <img src={sharedAssistantFace(who, src)} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
                data-story-secret={who.secret ? '1' : undefined}
@@ -255,6 +259,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
                style={who.secret ? { filter:'brightness(0) invert(.12) sepia(1) saturate(1.2)' } : undefined}
                onError={()=>setSrc(src === fallback ? null : fallback)}/>
         : <span style={{ fontSize:`${Math.round(size * 0.5)}px`, lineHeight:1 }}>{who.emoji}</span>}
+      <i aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ borderRadius:'18%', boxShadow:`inset 0 0 0 ${Math.max(1, Math.round(size * 0.02))}px #fff` }}/>
     </div>
   );
 };
