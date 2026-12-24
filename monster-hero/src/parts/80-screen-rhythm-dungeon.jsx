@@ -823,7 +823,7 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-sum b{display:block;font-size:20px;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mhdg-hd>.mhdg-turn{margin-left:auto}
 .mhdg-hd>.mhdg-ey~.mhdg-turn{margin-left:0}
-.mhdg>.mhdg-turnfloat{position:absolute;z-index:3;top:12px;right:12px}
+.mhdg>.mhdg-turnfloat{position:absolute;z-index:3;top:12px;right:calc(12px + var(--mh-sa-right,0px))}
 .mhdg-foot>.mhdg-turn{align-self:center}
 .mhdg-rv-a,.mhdg-rv-b{display:contents}
 `;

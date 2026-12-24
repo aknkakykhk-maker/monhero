@@ -547,16 +547,52 @@
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-float.jsx",
+      "role": "ビートクエストの合体技で共通の、浮いている子(ゴースト・スプーキー)の切り分けの道具。焼く beatQuestFloatArt と、描く beatQuestFloatKit(手・頭・尾・外せる帽子・帽子の口)"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-ghost.jsx",
+      "role": "ゴーストの切り分けの形と、色を読む場所"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-spooky.jsx",
+      "role": "スプーキーの切り分けの形と、色を読む場所"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d17.jsx",
+      "role": "ビートクエストの合体技の場面 d17(ゴースト + スプーキー)。手品の舞台・当たりの輪・薬びんの絵も、この場面だけの物としてここに置く"
+    },
+    {
       "file": "39-beat-quest-combo-r-suezo.jsx",
-      "role": "ビートクエストの合体技の場面で使う、スエゾーの体の切り分けと描く道具 beatQuestSuezoKit(目・舌・尾)。スエゾーの入る組で使い回す"
+      "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
+    },
+    {
+      "file": "39-beat-quest-combo-r-mia-dreamy.jsx",
+      "role": "ビートクエストの合体技の体: ミーア(翼・腕・足・歌う口)とドリーミィ(そで・じゅず・髪)の切り分けと、動かす道具 beatQuestMiaKit・beatQuestDreamyKit。この2体が出る場面は、みなこれを使う"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d02.jsx",
+      "role": "ビートクエストの合体技の場面 d02「ベロもちパチンコ」。夕焼けの特訓場の絵と、まんまるのモッチーもここ。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-t15.jsx",
+      "role": "ビートクエストの合体技の場面 t15「かぶりつき応援団」。夜の劇場(客席・舞台・幕・鏡の玉・旗)の絵もここ。敵には当てない(サポート)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-s-d05.jsx",
       "role": "ビートクエストの合体技の場面 d05「稲妻ひとにらみ」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-t09.jsx",
+      "role": "ビートクエストの合体技の場面 t09(モッチー + ミタラシ + 剣士モッチー)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-scene.jsx",
       "role": "ビートクエストの合体技の作り込んだ場面(r1223-326〜339)。組ごとの時間割・当たる時刻・音・絵の描き方と、のびる体・二刀・斬撃・カメラの道具。流すのは 39-beat-quest-ex-show.jsx。ここに無い組は今までの6種の動き"
+    },
+    {
+      "file": "39-beat-quest-fx-board.jsx",
+      "role": "ビートクエストの EX・合体技の効果の板 BeatQuestFxBoard(場面の後に、だれに・何が・いくつ・何ラウンドを1行ずつ)。行は効果の部品から beatQuestFxRows が作る。出すのは 39-beat-quest-ex-show.jsx"
     },
     {
       "file": "39-beat-quest-ex-show.jsx",
@@ -773,6 +809,10 @@
     {
       "file": "56-screen-profile.jsx",
       "role": "画面: プロフィール(PROFILE)。記録の置き場。保存を伴うモーダルは MonsterHeroGame 側に残す"
+    },
+    {
+      "file": "57-dex-monsuc-techs.jsx",
+      "role": "部品: モンスター図鑑の技の画面の、モンヒロサクセスの技(DexMonsucTechs)。技表から自動で並べ、試合と同じ演出 MsxBoutStage で見せる。表示のみ"
     },
     {
       "file": "57-screen-monster-dex.jsx",

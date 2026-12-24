@@ -54,6 +54,32 @@ function baseRef(arg) {
   return ref;
 }
 
+// tools/team/save-shape.js へ渡す、変更の前と後の中身と、行の番号つきの差
+function savedShape(ref, names, files) {
+  const mine = f => (f.startsWith(PARTS) && f.endsWith('.jsx')) || (f.startsWith(DATA) && f.endsWith('.js'));
+  const changed = new Map(files.filter(mine).map(f => [f, { add: [], del: [] }]));
+  if (!changed.size) return [];
+  let cur = '', from = 0, to = 0;
+  for (const l of git(['diff', '-U0', '--no-color', '--no-renames', ref, '--', ...changed.keys()]).split('\n')) {
+    if (l.startsWith('--- a/') || l.startsWith('+++ b/')) { cur = l.slice(6); continue; }
+    const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(l);
+    if (h) { from = +h[1]; to = +h[2]; continue; }
+    const row = changed.get(cur);
+    if (row && l[0] === '+' && !l.startsWith('+++ ')) row.add.push([to++, l.slice(1)]);
+    if (row && l[0] === '-' && !l.startsWith('--- ')) row.del.push([from++, l.slice(1)]);
+  }
+  const read = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+  // まだ git に入れていない新しいファイル
+  const tracked = new Set(git(['ls-files', '--', ...changed.keys()]).split('\n'));
+  for (const [f, row] of changed) if (!tracked.has(f)) row.add = (read(f) || '').split('\n').map((l, i) => [i + 1, l]);
+  const after = new Map(), before = new Map();
+  for (const f of fs.readdirSync(path.join(ROOT, PARTS)).filter(n => n.endsWith('.jsx')).map(n => PARTS + n)) after.set(f, read(f));
+  for (const f of changed.keys()) { const t = read(f); if (t !== null) after.set(f, t); }
+  for (const [f, t] of after) if (!changed.has(f)) before.set(f, t);
+  for (const f of changed.keys()) if (names.get(f) !== 'A' && git(['ls-tree', '--name-only', ref, '--', f]).trim()) before.set(f, git(['show', `${ref}:${f}`]));
+  return require('./save-shape').shapeChanges({ before, after, changed });
+}
+
 function judge({ base } = {}) {
   const ref = baseRef(base);
   const names = new Map(); // file -> status
@@ -116,6 +142,9 @@ function judge({ base } = {}) {
     const shape = added.filter(([f, line]) => code(line) && (SAVE_SHAPE_FILE_RE.test(f) || saveShapeLine(line)) && !SAVE_FILES.includes(f));
     if (shape.length) save.push(`保存の形に項目を足している/変えている(既存のキーの値)${shape.length} 行(${[...new Set(shape.map(r => path.basename(r[0])))].slice(0, 4).join('・')})`);
   }
+  // 行の書き方では見えない分: 保存の入り口からたどって、保存する物の形を決めている関数・項目の名簿の中が変わったか(2026-12-24)
+  const shaped = savedShape(ref, names, files.filter(f => !derived.includes(f))); // 組み立てで作る物は、元のファイルの方で見る
+  if (shaped.length) save.push(`保存する物の形を決めている所が変わった: ${shaped.slice(0, 4).map(x => `${x.name}(${path.basename(x.file)})`).join('・')}${shaped.length > 4 ? ` ほか ${shaped.length - 4}` : ''}`);
   for (const [f, line] of [...added, ...removed]) if (SAVE_LINE_RE.test(line)) { save.push(`保存を消す・移す行に触れている(${path.basename(f)}): ${cut(line.trim(), 70)}`); break; }
 
   // ② ランキング・Supabase

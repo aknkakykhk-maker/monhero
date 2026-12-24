@@ -17,16 +17,22 @@ check('リザルト再プレイはclick captureで完全再マウント',script.
 // そのせいでポーズの文言を「中断して音ゲーデバッグへ戻る」から
 // 「曲えらびへ戻る」「練習をやめて曲えらびへ戻る」へ変えたとき、
 // 橋渡しが外れて iPhone で戻るが効かなくなったのに検査は通ってしまった
-// (2026-09-05・実機の指摘)。見分けは文言ではなく data-rhythm-pause-* で行う。
-// 実際に橋渡しが働くかどうかは tools/mode/rhythm-pause-bridge-check.js が
-// 本物のReactとブラウザのイベントで確かめる。
-check('iPhoneポーズ3ボタンをtouchend captureで判定',
-  script.includes('data-rhythm-pause-restart')&&script.includes('data-rhythm-pause-resume')&&script.includes('data-rhythm-pause-exit')
+// (2026-09-05・実機の指摘)。
+// 次は「3つの属性で見分け、見分けられないボタンは素のclickに任せる」ことを要求していたが、これも誤りだった。
+// プレイエリアの指の処理が既定の動きを止めるので、指で押すと素のclickは来ない。あとから足した
+// 「HELL に変えてやり直す」とダンジョンの「縦画面・横画面」が、押せないまま公開された(2026-12-24 r1223-551)。
+// いまは、ポーズの画面のボタンを名前で分けずに全部橋渡しする。見分けるのは作り直しの「リスタート」だけ。
+// 実際に橋渡しが働くかどうかは tools/mode/rhythm-pause-bridge-check.js(本物のReactとブラウザのイベント)と
+// rhythm-pause-touch-check.js(本物の画面)が確かめる。
+check('ポーズの画面のボタンは、名前で分けずに全部 touchend capture で橋渡しする',
+  /if\(!info\?\.inPause\)return;\s*if\(info\.isPauseRestart\)\{[\s\S]*?return;\s*\}\s*bridgePauseClick\(event,info\);\s*\};/.test(script)
+  &&!/isPause(Known|Resume|Exit|Hell)/.test(script)
   &&script.includes("document.addEventListener('touchend',onTouchEnd,true)"));
+check('作り直しの「リスタート」は、文言ではなく属性で見分ける',script.includes("button.hasAttribute('data-rhythm-pause-restart')"));
 check('ポーズの3ボタンには見分けるための印が付いている',
   source.includes('data-rhythm-pause-resume')&&source.includes('data-rhythm-pause-restart')&&source.includes('data-rhythm-pause-exit'));
-check('見分けられないポーズのボタンは素のclickを潰さない',
-  script.includes('if(!info.isPauseKnown)return;')&&script.includes('info.isPauseKnown&&info.button===lastPauseButton'));
+check('止めるのは、橋渡ししたボタンの直後のclickだけ(ほかのボタンの本物のclickは潰さない)',
+  script.includes('if(info.inPause&&info.button===lastPauseButton&&Date.now()-lastPauseTouchAt<800)'));
 check('ポーズの再開と中断は元React onClickへ橋渡し',script.includes('bridgePauseClick')&&script.includes('info.button.click()')&&script.includes('bridgingPauseClick'));
 check('ポーズのリスタートは旧runを再利用せず完全再マウント',script.includes('if(info.isPauseRestart)')&&script.includes('remount(event)')&&script.includes('RHYTHM_GESTURE_RUNTIME.clear?.()'));
 check('touchendを旧プレイ入力へ渡さず遮断',script.includes('if(event.cancelable)event.preventDefault()')&&script.includes('event.stopPropagation()')&&script.includes('event.stopImmediatePropagation?.()'));

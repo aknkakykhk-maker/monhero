@@ -19,6 +19,7 @@ const ALLOW = {
   RaidJackRewardList: '出している間は下のタブを消す(xmas-event-nav-browser-check.js が見ている)',
   RaidJackRankingList: '出している間は下のタブを消す(同上)',
   CardShareDeckDetail: '下のタブがあるのは自分のプロフィールだけで、そこの札(mode="self")はこの窓を開かない',
+  AssistantLifeFriendProfileVisit: 'フレンドの家は body へ出している(箱の中に描くのは ReactDOM が無い時の控えだけ)',
   XmasStoryTab: '話の窓を出している間は下のタブを消す(同上)',
 };
 // 真ん中に小さく出る確認の窓は、タブまで届かないので見ない(縦390・縦320・横844 で押せる事を確かめた。2026-12-24)

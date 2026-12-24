@@ -4921,7 +4921,8 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
             </div>
           </div>
     );
-    const quickAutoPanel = (
+    // 遠征が入の時は裏で回さないので出さない(選んだ値は消さない)
+    const quickAutoPanel = expeditionOn() ? null : (
           <div data-card-options-quick data-card-setting="quickAutoStart" className="mt-2.5 border-t border-white/10 pt-2.5">
             <LampToggle data-card-quick-auto on={!!save.settings.quickAutoStart} onChange={(v) => { Audio_.fgSe.tap(); void persist({ settings: { ...save.settings, quickAutoStart: v } }); }}
               label="裏のクイック周回" sub="開いたら自動で始める" style={{ display: 'flex', width: '100%' }}/>

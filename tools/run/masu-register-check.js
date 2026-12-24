@@ -33,8 +33,9 @@ check('デバッグ戦・デバッグ個体では出さない',
   has('if (debugBattle || mainHero?.debugOnly) return null;'));
 check('1WAVEもクリアしていないランでは絆経験値を作らない(登録もさせない)',
   has('if (wavesCleared <= 0) {') && has('heroBondGain: null'));
-check('リタイアも敗北と同じく「到達WAVE-1」で報酬を配る',
-  has('try { await awardRunRewards(Math.max(0, wave - 1)); } catch {}'));
+check('リタイアも敗北と同じく「到達WAVE-1」で報酬を配る(遠征が入の時の「離れたら締める」だけは、倒したWAVEまで・r1223-536)',
+  has('try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1)); } catch {}') && has('async ({ silent = false, waveDown = false } = {})')
+  && has('await handleGiveUp({ silent: true, waveDown });') && has('const waveDown = quickBackgroundOff && running && ('));
 check('リタイアでも獲得内訳を作ってから結果画面を出す', (() => {
   const at = source.indexOf('const handleGiveUp = useCallback');
   if (at < 0) return false;

@@ -4,7 +4,8 @@
 //   ・保存は新しいキー1つだけ。既存の mh_* は、受け取った時にいつものごほうびと同じ場所へ足すだけ
 // 印は EXPEDITION_RELEASE(17-release-changelog-login-missions.jsx)。切の間は、ためない・書かない・出さない
 const EXPEDITION_KEY = 'mh_expedition_v1';
-const expeditionOn = () => EXPEDITION_RELEASE || (typeof window !== 'undefined' && window.__mhExpeditionPreview === true);
+// 検査だけ、window.__mhExpeditionPreview で入(true)・切(false)を選べる(切は、裏で回す前の作りの検査のため)
+const expeditionOn = () => (typeof window !== 'undefined' && typeof window.__mhExpeditionPreview === 'boolean' ? window.__mhExpeditionPreview : EXPEDITION_RELEASE);
 const EXPEDITION_PACE_DEFAULT_MS = 120000; // 記録が無い難易度(1時間30周)
 const EXPEDITION_PACE_MIN_MS = 30000;      // いちばん速い(1時間120周・r1223-397)
 const EXPEDITION_PACE_MAX_MS = 140000;     // いちばん遅い
@@ -176,7 +177,8 @@ const updateExpedition = (change) => expeditionTurn(async () => {
 const EXPEDITION_LEAD_KEY = '__mh_expedition_lead__';
 const expeditionWatchTime = (onTime) => {
   if (typeof document === 'undefined') return () => {};
-  const me = `${Math.random()}`, locks = typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks : null;
+  // 画面ごとの番号。Math.random は使わない(撮り比べは乱数の順番を固定しているので、1回引くだけで助手の居場所などが全部ずれて見える)
+  const me = `${Date.now()}-${quickLoopNow()}-${typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : ''}`, locks = typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks : null;
   let stopped = false, lead = false, last = 0, release = null, waiting = null;
   const visible = () => document.visibilityState === 'visible';
   const count = () => {

@@ -104,7 +104,7 @@ for (const [rel, src] of sources) {
   // 失敗したときは1周も配らないが、裏で周回していた人には「入らなかった」ことを伝える。
   // ★受け取る側(演奏画面)は readAppSource に入らないので、そのファイルを直接見る
   check(`${rel}: 失敗したときは配らず、入らなかったことだけリザルトへ渡す`,
-    compact.includes('if(!cleared&&baseLoops>0)setRhythmPlayRunAward({loops:0,baseLoops,cleared:false,')
+    compact.includes('if(!cleared&&baseLoops>0)setRhythmPlayRunAward({expedition:expeditionOn(),loops:0,baseLoops,cleared:false,')
     && fs.readFileSync(path.join(root, 'monster-hero/src/parts/30-rhythm-play.jsx'), 'utf8')
         .includes('data-rhythm-result-quick-run-failed'));
   // ★startRunFromRepeatTemplate は中で stopAutoBattle() を通る。

@@ -22,7 +22,7 @@ const X = env.out, empty = () => X.normalizeExpedition(null), IDS = ['Normal', '
 
 for (const bad of [undefined, 1, 'x', [], {}, { pool: [] }, { pool: { Normal: 5, '../x': { laps: 9, units: 9 }, Hell: { laps: NaN, units: 1 } }, pace: { Normal: 'a' }, since: 3, total: null, prefs: [] }]) check(`壊れた値 ${JSON.stringify(bad)} は空になる`, Object.keys(empty()).every((k) => JSON.stringify(X.normalizeExpedition(bad)[k]) === JSON.stringify(empty()[k])));
 check('知らない項目は残す', X.normalizeExpedition({ later: { a: 1 } }).later.a === 1);
-check('印は切・切の間は使わない', /const EXPEDITION_RELEASE = false;/.test(P('17-release-changelog-login-missions.jsx')) && X.expeditionOn() === false);
+check('印が切の間は使わない', /const EXPEDITION_RELEASE = (true|false);/.test(P('17-release-changelog-login-missions.jsx')) && X.expeditionOn() === false);
 
 let s = X.expeditionAddTime(empty(), HOUR, IDS, 'beat');
 check('記録が無い時は1時間30周', X.expeditionLaps(s, 'Normal') === 30 && X.expeditionLaps(s, 'Hell') === 30);
@@ -87,7 +87,7 @@ check('印が切なら、たまる・受け取る・○周ぶんの口は何も�
     let src = fs.readFileSync(file, 'utf8').replace(/^#!.*\n/, ''); src = src.slice(0, src.indexOf('(async () => {\n  let playwright'));
     const load = (code) => { const m = new Module(file); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file)); m._compile(`${code}\nmodule.exports={serve,boot};`, file); return m.exports; };
     const seed = JSON.stringify({ v: 1, started: true, pool: { Normal: { laps: 20.5, units: 20.5 } } });
-    const on = load(src.replace("put('mh_gold', 1000);", `put('mh_gold', 1000); window.__mhExpeditionPreview = true; put('mh_expedition_v1', ${seed}); put('mh_masu_mons',[{id:'q0',baseId:'Suezo',name:'スエ',bondXp:1000,createdAt:1}]);put('mh_masu_migrated',true);put('mh_monster_roster',['masu:q0','Golem','Tiger','Ham','Pixie','Monol','Oboro','Mocchi']);put('mh_breeder_xp',5000000);`).replace("heroRosterEntry: 'Suezo'", "heroRosterEntry: 'masu:q0'")), off = load(src);
+    const on = load(src.replace("put('mh_gold', 1000);", `put('mh_gold', 1000); window.__mhExpeditionPreview = true; put('mh_expedition_v1', ${seed}); put('mh_masu_mons',[{id:'q0',baseId:'Suezo',name:'スエ',bondXp:1000,createdAt:1}]);put('mh_masu_migrated',true);put('mh_monster_roster',['masu:q0','Golem','Tiger','Ham','Pixie','Monol','Oboro','Mocchi']);put('mh_breeder_xp',5000000); put('mh_beat_shop_vip_letter_seen_v1',true);`).replace("heroRosterEntry: 'Suezo'", "heroRosterEntry: 'masu:q0'")), off = load(src.replace("put('mh_gold', 1000);", "put('mh_gold', 1000); window.__mhExpeditionPreview = false;"));
     const server = await on.serve(), browser = await require('playwright').chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), KEYS = ['mh_expedition_v1', 'mh_gold', 'mh_breeder_xp', 'mh_owned_items', 'mh_masu_mons', 'mh_quick_clears_Normal', 'mh_missions'];
     const read = (page) => page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, JSON.parse(localStorage.getItem(k) || 'null')])), KEYS);
     try {

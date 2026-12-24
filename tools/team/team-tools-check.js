@@ -443,6 +443,36 @@ for (const d of loadDepts()) {
   // canvas の g.restore() は保存に数えない。保存を読み戻す書き方は、同じ行に canvas の restore があっても必ず数える
   ok(['g.save(); g.drawImage(im, 0, 0); g.restore();', 'ctx.restore()', 'c.restore( );', 'bgCtx.restore();'].every((l) => !G.saveShapeLine(l)), '⑨ gate: canvas の restore() を保存データと取り違えないこと');
   ok(['restore(originalRef.current)', 'void ASSET_CACHE.restore();', 'x.restore(saved)', 'g.restore(); storeSet("k", v);', 'c.restore(); const a = raw.apt;', 'normalizeRun(v)', 'restore();', 'store.restore();'].every((l) => G.saveShapeLine(l)), '⑨ gate: 保存を読み戻す行は今までどおり数えること');
+  // 保存する物の形を決めている所(save-shape.js)。行の書き方が変わっていても、項目が増えた・整え方が変わったら数える
+  {
+    const { shapeChanges } = require('./save-shape');
+    const src = [
+      "const BOX_KEYS = ['a', 'b'];", // 1
+      'const boxState = (raw) => {', // 2
+      '  const r = raw || {};', // 3
+      '  return { a: num(r.a), b: num(r.b) };', // 4
+      '};', // 5
+      'const boxForSave = (box) => Object.fromEntries(BOX_KEYS.map((k) => [k, box[k]]));', // 6
+      'const Panel = () => {', // 7
+      "  const save = () => storeSet(BOX, boxForSave(box), {", // 8
+      '    note: 1,', // 9
+      '  });', // 10
+      '  const load = () => boxState(storeGet(BOX));', // 11
+      "  return <p className=\"x\">{box.a}</p>;", // 12
+      '};', // 13
+    ];
+    const hit = (n, line, { gone = false } = {}) => { // n 行目を line に替える(gone: その行を消す)
+      const next = [...src]; if (gone) next.splice(n - 1, 1); else next[n - 1] = line;
+      return shapeChanges({ before: new Map([['p.jsx', src.join('\n')]]), after: new Map([['p.jsx', next.join('\n')]]), changed: new Map([['p.jsx', { add: gone ? [] : [[n, line]], del: [[n, src[n - 1]]] }]]) }).map((x) => x.name).join(',');
+    };
+    ok(hit(4, '  return { a: num(r.a), b: num(r.b), c: num(r.c) };') === 'boxState', '⑨ gate: 保存から読み戻す項目が増えたら保存データと数えること');
+    ok(hit(4, '  return { a: num(r.a), b: num(r.b, 99) };') === 'boxState', '⑨ gate: 読み戻し方が変わったら保存データと数えること');
+    ok(hit(1, "const BOX_KEYS = ['a', 'b', 'c'];") === 'BOX_KEYS', '⑨ gate: 保存する項目の名簿が変わったら保存データと数えること');
+    ok(hit(9, '    note: 1, more: 2,') === '保存に書く値', '⑨ gate: 何行にもわたって書く値が変わったら保存データと数えること');
+    ok(hit(3, '', { gone: true }) === 'boxState', '⑨ gate: 読み戻しの行を消しただけでも保存データと数えること');
+    ok(hit(12, '  return <p className="y">{box.a}</p>;') === '', '⑨ gate: 画面だけの変更は保存データと数えないこと');
+    ok(hit(4, '  return { a: num(r.a), b: num(r.b) }; // 説明') === '' && hit(3, '    const r = raw || {};') === '', '⑨ gate: 注釈・字下げだけの変更は数えないこと');
+  }
   const gsrc = fs.readFileSync(path.join(ROOT, 'tools', 'team', 'review-gate.js'), 'utf8');
   ok(/const mergeNeed = save\.length \+ rank\.length \+ feature\.length > 0;/.test(gsrc) && /const postNeed = !mergeNeed && flagOff\.length > 0;/.test(gsrc), '⑨ gate: 保存データ・ランキング・値段・公開の印はマージの前に必須のままであること');
   const ken = build(loadDepts().find(d => d.id === 'kensa'), '新機能の確認', {}).prompt;
