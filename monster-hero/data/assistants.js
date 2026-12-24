@@ -19140,6 +19140,7 @@ const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STO
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),
+  3: Object.freeze({ boss: 'bq_village_day' }), // 宿屋の夜の次に、村はずれへ出る
   13: Object.freeze({ inn: 'bq2_inn_room_night', side: 'bq2_harbor_inn', boss: 'bq2_harbor_inn' }),
   14: Object.freeze({ side: 'bq2_library', boss: 'bq2_library' }),
   15: Object.freeze({ side: 'bq2_lighthouse_day', boss: 'bq2_pier' }),
@@ -19224,7 +19225,12 @@ const beatQuestStoryLines = (no, which) => {
   if (which === 'end' || which === 'all') {
     // 第120話の回想は戦闘を挟まないため、ここでだけ2回の復活と台詞を補う。
     if (which === 'all' && ep.battle) seg(ep.battle, 'boss');
-    seg(pick('end'), mEnd);
+    const from = out.length; seg(pick('end'), mEnd);
+    // 勝った後のお話は別に流すので、頭に背景が無い話は、始まり〜ボスの前の終わりの場所を引き継ぐ(無いと暗い幕だけで流れる)
+    if (which === 'end' && out[from] && !out[from].bg) {
+      const place = [...beatQuestStoryLines(no, 'start'), ...(split ? beatQuestStoryLines(no, 'boss') : [])].reduce((x, l) => (l && l.bg && l.bg !== 'none' ? l.bg : x), '');
+      if (place) out[from] = { ...out[from], bg: place };
+    }
     if (inNo === ch.episodes.length) seg(ch.outEnd, null);
   }
   // 最初の相棒(12/14)の行の出し分けと {pick}・{j1}・{j2}・{rest}(39-beat-quest-starter.jsx)。読めない所では相棒を選ぶ前の形
