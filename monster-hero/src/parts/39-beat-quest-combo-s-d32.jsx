@@ -27,13 +27,15 @@ const BEAT_QUEST_SCENE_D32 = Object.freeze({
         cloth: () => make(900, 200, (x, w, h) => { x.drawImage(px(450, 100, (i, j, a, k) => { const v = (j / 100 - 0.5) * 2, e = river(v * 0.62, i / 60, j / 40), q = 1 - Math.abs(v); ink(a, k, [66, 66, 112], [cl(e[0] * 0.85), cl(e[1] * 0.9 + sm(0.7, 0.92, Math.abs(v)) * 0.8)]); a[k + 3] = 255 * sm(0, 0.35, q + (fbm(i / 22, j / 9) - 0.5) * 0.4); }), 0, 0, w, h); x.globalCompositeOperation = 'source-atop'; stars(x, w, h, 260); }),
         flame0: () => flame(1), flame1: () => flame(2.3), flame2: () => flame(3.9), flame3: () => flame(5.2),
         streak: () => make(24, 256, (x) => { const q = x.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, '#fff6dcff'); q.addColorStop(0.35, '#ffd08abb'); q.addColorStop(1, '#ff7a2400'); x.translate(12, 128); x.scale(11, 126); x.fillStyle = q; x.fillRect(-1, -1, 2, 2); }),
+        // 立ちのぼる水の冠
+        splash: () => px(360, 240, (i, j, a, k) => { const u = (i - 180) / 180, v = 1 - j / 240, fan = u / (0.55 + 0.45 * v), e = Math.abs(fan), top = (0.3 + 0.62 * e ** 1.6) * (0.35 + 1.1 * fbm(fan * 7 + 20, 3, 4)) * cl((1 - e) * 5), q = cl((top - v) / 0.14), thin = fbm(fan * 16 + 5, v * 3.2, 4), al = sm(0, 0.5, q) * (0.25 + 0.75 * sm(0.36, 0.62, thin)) * sm(0, 0.12, v + 0.03), hot = sm(0.55, 0.8, thin) + (1 - sm(0.2, 1, q)) * 0.7; a[k] = 60 + 195 * cl(hot); a[k + 1] = 170 + 75 * cl(hot); a[k + 2] = 180 + 40 * cl(hot); a[k + 3] = 255 * al; }),
         dust0: () => puff(90, ['#2a7a86', '#8fd0cc', '#fff2dc']),
         fire0: () => puff(17, FIRE), fire1: () => puff(71, FIRE), smoke0: () => puff(5, ASH), smoke1: () => puff(29, ASH),
         gP: () => glow('#ff8a34'), gV: () => glow('#1fa8a8'), gY: () => glow('#ffcf7a'), gR: () => glow('#ff9fb0'),
-        wave: () => make(360, 360, (x) => { const q = x.createRadialGradient(180, 180, 90, 180, 180, 178); q.addColorStop(0, '#ff9a4400'); q.addColorStop(0.55, '#ff9a4455'); q.addColorStop(0.84, '#ffe9c8ee'); q.addColorStop(0.9, '#ffffff'); q.addColorStop(0.94, '#ffb46a77'); q.addColorStop(1, '#ff9a4400'); x.fillStyle = q; x.fillRect(0, 0, 360, 360); }),
+        wave: () => make(360, 360, (x) => { const q = x.createRadialGradient(180, 180, 90, 180, 180, 178); q.addColorStop(0, '#ff9a4400'); q.addColorStop(0.72, '#ff9a4418'); q.addColorStop(0.86, '#ffe9c8ee'); q.addColorStop(0.9, '#ffffff'); q.addColorStop(0.94, '#ffb46a77'); q.addColorStop(1, '#ff9a4400'); x.fillStyle = q; x.fillRect(0, 0, 360, 360); }),
       }; },
-    lit: { ama: ['#6a9fae', '#ffd7a0', 9, -6], lamp: ['#d8a08c', '#fff0b4', 0, -8, 1], back: ['#b7a4c8', '#fff0d8', 0, -7, 1], hot: ['#ffb27a', '#fff6d6', 0, -9] },
-    tex: ['bgNight', 'ama', 'water', 'shore', 'susuki', 'cloth', 'flame0', 'flame1', 'flame2', 'flame3', 'fire0', 'fire1', 'smoke0', 'smoke1', 'gP', 'gV', 'gY', 'gR', 'gW', 'wave', 'streak', 'stone0', 'stone1', 'stone2', 'dust0'], team: [['im', 'ama', 'lamp'], ['im', 'ama', 'back']], foe: ['im', 'ama', 'hot'] },
+    lit: { ama: ['#6a9fae', '#ffd7a0', 9, -6], lamp: ['#e8a488', '#fff4c0', 0, -9, 1], dim: ['#a08496', '#ffe9a0', 0, -10, 1], back: ['#b7a4c8', '#fff0d8', 0, -7, 1], hot: ['#ffb27a', '#fff6d6', 0, -9] },
+    tex: ['bgNight', 'ama', 'water', 'shore', 'susuki', 'cloth', 'flame0', 'flame1', 'flame2', 'flame3', 'fire0', 'fire1', 'smoke0', 'smoke1', 'gP', 'gV', 'gY', 'gR', 'gW', 'wave', 'streak', 'stone0', 'stone1', 'stone2', 'dust0', 'splash'], team: [['im', 'ama', 'lamp', 'dim'], ['im', 'ama', 'back']], foe: ['im', 'ama', 'hot'] },
   num: () => [0.5, 0.84],
   se: [[0, 'foe-wave', -6]],
   draw: (K0, t) => {
@@ -45,11 +47,12 @@ const BEAT_QUEST_SCENE_D32 = Object.freeze({
     const flow = (k = 1, s = 0) => (x, y) => { const v = cl((y - 300) / 600), side = (x - 425) / 300; return [k * (14 * v * Math.sin(T / 210 + y / 130 + s) + 22 * v * side * (0.5 + 0.5 * Math.sin(T / 260 + s))), k * -10 * v * Math.abs(side) * Math.sin(T / 190 + x / 90 + s)]; };
 
     if (t < 2750) { // キュービの大写し: 九つの尾が画面いっぱいに開き、その先に狐火がともる
-      const p = seg(t, 950, 1650), open = K.back(p), vy = H * 0.8, h = H * (wide ? 1.5 : 0.88), foot = H * (wide ? 1.7 : 1.24), kx = cx - W * 0.02;
+      const p = seg(t, 950, 1650), open = K.back(p), vy = H * 0.8, h = H * (wide ? 1.5 : 0.88), foot = H * (wide ? 1.7 : 1.24), kx = cx + W * 0.03;
       sky(-H * 0.05, 1.3, -W * 0.05); pic('shore', cx, vy - H * 0.03, Math.max(W * 1.5, H * 0.8), H * 0.16); pic('water', cx, (vy + H) / 2 + H * 0.03, W * 1.15, H - vy + H * 0.08); K.fill('#03202a', 0.42); light('gP', cx, foot - h * 0.55, D * 0.4, 0.75);
-      const tips = kyubi(ky, kx, foot, h, { skin: 'lamp', rot: -0.07, warp: (x, y) => { const f = flow(1.3)(x, y), v = cl((470 - y) / 470); return [f[0] + 40 * v * v, f[1] + 16 * v * (x - 425) / 100]; }, fan: (i, an) => { const s = an > 0 ? 1 : -1, m = Math.floor((i + 1) / 2), to = i ? s * (Math.PI - [0, 0.36, 0.74, 1.14, 1.56][m]) : Math.PI; return [mix(s * 0.5, to, open) + 0.05 * Math.sin(T / 300 + i), 0.3 * Math.sin(T / 340 + i * 0.9) + s * 0.3, [1.62, 1.5, 1.36, 1.3, 1.25][m]]; }, prop: null });
+      const tips = kyubi(ky, kx, foot, h, { skin: 'dim', tailSkin: 'lamp', rot: -0.11, warp: (x, y) => { const f = flow(1.3)(x, y), v = cl((470 - y) / 470); return [f[0] + 40 * v * v, f[1] + 16 * v * (x - 425) / 100]; }, fan: (i, an) => { const s = an > 0 ? 1 : -1, m = Math.floor((i + 1) / 2), to = i ? s * (Math.PI - [0, 0.36, 0.74, 1.14, 1.56][m]) : Math.PI; return [mix(s * 0.5, to, open) + 0.05 * Math.sin(T / 300 + i), 0.3 * Math.sin(T / 340 + i * 0.9) + s * 0.3, [1.62, 1.5, 1.36, 1.3, 1.25][m]]; }, prop: null });
       tips.forEach(([x, y], i) => fire(x, y + h * 0.04, h * 0.2 * cl(open * 2 - i * 0.1), i));
       { const q = 0.1 * Math.sin(T / 400), lh = U * 1.25, lx = W * (wide ? 0.72 : 0.83), ly = H * 0.98; light('gY', lx, ly - lh * 0.06, U * 0.5, 0.8); kyubi(ky, lx + lh * 0.38, ly + lh * 0.6, lh, { skin: 'im', only: 'prop', prop: [0, 0, q, 1] }); light('gP', lx, ly - lh * 0.02, U * 0.34, 0.5); }
+      for (let i = 0; i < 16; i++) { const v = (rnd(i) + T / (1500 + 900 * rnd(i * 3))) % 1, z = U * (0.012 + 0.03 * rnd(i * 5) ** 3); light('gP', W * rnd(i * 7) + 20 * Math.sin(v * 7 + i), H * (1 - v), z * 3, Math.sin(v * Math.PI)); light('gW', W * rnd(i * 7) + 20 * Math.sin(v * 7 + i), H * (1 - v), z, Math.sin(v * Math.PI)); }
       return; }
 
     if (t < 4450) { // 決めの1枚: 川の上にかかる狐火の橋を、オリヒメがわたる
@@ -67,7 +70,9 @@ const BEAT_QUEST_SCENE_D32 = Object.freeze({
     const Q = Array.from({ length: 37 }, (_, i) => { const u = i / 36, a = mix(-3.6, 1.5, u), r = U * mix(0.58, 0.34, u), d = cl((u - 0.7) / 0.3); return [mix(cx + Math.cos(a) * r, fx, d * d), H * 0.33 + Math.sin(a) * r * 0.75 + d * d * H * 0.2, U * mix(0.12, 0.3, Math.sin(u * Math.PI)) * (1 + 0.12 * Math.sin(i * 0.9 - T / 90))]; }), cloth = X.tex('cloth');
     light('gR', cx, H * 0.33, U * 0.7, 0.45); beatQuestRibbon(g, cloth, Q, 0, 0.5); orihime(or, cx - U * 0.02, H * 0.56, U * 0.98, { skin: 'back', rot: 0.18, warp: flow(3), prop: [-20, 60, 0.5, 1], fan: (i, an, sc) => [an - 0.1, 0.4 * Math.sin(T / 200 + i) - 0.3, sc] }); beatQuestRibbon(g, cloth, Q, 0.5, 1);
     blast(fx, gy - fh * 0.1, U * 0.42, 0.3, { up: 0.2, rock: 0, n: 7, seed: 4, glow: false });
-    g.save(); g.beginPath(); g.rect(-9, -9, W + 18, gy + U * 0.03 + 9); g.clip(); limp(foe, fx, gy + fh * 0.2, fh, { skin: 'hot', bend: 0.34, rot: 0.14, sy: 0.84, sx: 1.12 }); g.restore();
-    for (let i = 0; i < 15; i++) { const v = (rnd(i) + T / 420) % 1, k = (i / 14 - 0.5) * 2; pic(`dust0`, fx + k * U * (0.3 + 0.25 * v), gy + U * 0.03 - U * 0.3 * Math.sin(v * Math.PI) * (1 - 0.6 * Math.abs(k)), U * (0.08 + 0.1 * v), 0, { a: 0.85 * (1 - v), rot: i }); }
+    const wob = 1 + 0.05 * Math.sin(T / 60); pic('splash', fx, gy - U * 0.22 * wob, U * 1.25, U * 0.62 * wob, { a: 0.85 });
+    light('gP', fx, gy - fh * 0.5, U * 0.55, 1); light('gW', fx + U * 0.02, gy - fh * 0.8, U * 0.3, 1);
+    g.save(); g.beginPath(); g.rect(-9, -9, W + 18, gy + U * 0.05 + 9); g.clip(); limp(foe, fx, gy + fh * 0.12, fh, { skin: 'hot', bend: 0.36, rot: 0.16, sy: 0.84, sx: 1.12 }); g.restore();
+    pic('splash', fx, gy - U * 0.02, U * 1.0, U * 0.26 * wob, { a: 0.95, flip: true });
     for (let i = 0; i < 5; i++) { const q = -1.05, d = U * [0.12, 0.42, 0.7, 0.5, 0.95][i], x = fx + (i - 2) * U * 0.17 + Math.cos(q) * d, y = gy - fh * 0.25 + Math.sin(q) * d, z = U * (0.09 + 0.03 * (i % 2)); needle(x, y, q, 0, U * 0.75, z, 1); light('gP', x, y, z * 1.9, 0.9); light('gW', x, y, z * 0.7, 1); }
   } });
