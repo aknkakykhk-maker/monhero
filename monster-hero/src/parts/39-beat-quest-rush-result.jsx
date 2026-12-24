@@ -51,6 +51,7 @@ const useBeatQuestRushReady = (box, saving, bg) => {
 const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   const wide = useBeatQuestWide(), [, tick] = React.useState(0);
   React.useEffect(() => { last.on = () => tick((n) => n + 1); return () => { last.on = null; }; }, [last]);
+  React.useEffect(() => BEAT_QUEST_STORE.subscribe(() => tick((n) => n + 1)), []); const blind = !BEAT_QUEST_STORE.get().farmOk; // 周回の記録が読めない間は、次を始められない(beatQuestRushBegin・beatQuestRushConfig と同じ条件)
   const g = last.got, pile = beatQuestRushPile(last), fade = g && Number.isFinite(g.fade) ? g.fade : 1, busy = last.state === 'saving', box = React.useRef(null), ready = useBeatQuestRushReady(box, busy, last.bg);
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
   return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><style>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</style>
@@ -66,7 +67,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
     <div className="bqrr-low">
       {g && g.exp > 0 ? <div className="bqrr-ex">{last.team.slice(0, 3).map((m, i) => <BeatQuestRushExp key={i} m={m} exp={g.exp} go={ready} />)}{fade < 1 ? <p>隊のLvが、この話より高いので 経験値 −{Math.round((1 - fade) * 100)}%</p> : null}</div> : null}
       <div className="bqrr-dr">
-        {busy ? <p className="bqrr-msg">受け取っています…</p> : last.state === 'failed' ? <p className="bqrr-msg">保存できませんでした。<br />もう一度受け取ってください</p> : null}
+        {busy ? <p className="bqrr-msg">受け取っています…</p> : blind ? <p className="bqrr-msg" role="alert" data-beat-quest-farm-bad>{beatQuestFarmBadSay(last.state === 'failed' ? 'まだ受け取れません' : '続けて遊べません')}</p> : last.state === 'failed' ? <p className="bqrr-msg">保存できませんでした。<br />もう一度受け取ってください</p> : null}
         {g ? <>{(g.got || []).map((w) => <div key={w.uid} className={`bqrr-d w bqf-${w.rarity}`}><img src={bqgWeaponArt(w)} alt="" draggable={false} /><span><b>{beatQuestArmItemName(w)}</b><small>{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</small></span></div>)}
           {mats.map(([k, n]) => <div key={k} className="bqrr-d"><img src={BEAT_QUEST_MAT_ART[k]} alt="" draggable={false} /><span>{BEAT_QUEST_RUSH_MAT_NAMES[k] || '素材'}<u>×{n}</u></span></div>)}
           {g.shard > 0 ? <div className="bqrr-d"><img src={BEAT_QUEST_MAT_ART.shard} alt="" draggable={false} /><span>かけら<u>×{g.shard}</u></span></div> : null}
@@ -74,7 +75,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
           {g.common > 0 ? <div className="bqrr-d c"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#2f7a4a" stroke="#d9f5c8" strokeWidth="3" /><path d="M24 11l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="#fff3b0" /></svg><span>共通経験値<u>+{g.common.toLocaleString()}</u></span><small>好きな1体に使える</small></div> : null}
           {!last.run.kills.length ? <p className="bqrr-msg">1体も倒せませんでした。<br />やさしい難易度から試してみましょう</p> : null}</> : null}
       </div>
-      <div className="bqrr-ft mhqg"><PlateButton thin data-bqrr-back disabled={busy} onClick={onBack}>← 話へ戻る</PlateButton><PlateButton thin data-bqrr-pick disabled={busy} onClick={onPick}>曲を選ぶ</PlateButton>{last.state === 'failed' ? <PlateButton data-bqrr-retry onClick={() => beatQuestRushSave(last)}>受け取り直す</PlateButton> : <PlateButton data-bqrr-again disabled={busy} onClick={onAgain}>もう一回 ▶</PlateButton>}</div>
+      <div className="bqrr-ft mhqg"><PlateButton thin data-bqrr-back disabled={busy} onClick={onBack}>← 話へ戻る</PlateButton><PlateButton thin data-bqrr-pick disabled={busy || blind} onClick={onPick}>曲を選ぶ</PlateButton>{last.state === 'failed' ? <PlateButton data-bqrr-retry onClick={() => beatQuestRushSave(last)}>受け取り直す</PlateButton> : <PlateButton data-bqrr-again disabled={busy || blind} onClick={onAgain}>もう一回 ▶</PlateButton>}</div>
     </div>
   </div>);
 };
