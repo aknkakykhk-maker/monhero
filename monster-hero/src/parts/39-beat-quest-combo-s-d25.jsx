@@ -6,7 +6,7 @@
 const BEAT_QUEST_SCENE_D25 = Object.freeze({
   // 台詞は区切りの終わりの絵で待つので、終わりは次のカットの1つ手前にする
   flow: [[0, 1500], [1500, 1699, 0], [1699, 1899, 1], 'N', [1899, 2350], [2350, 3149, 2], [3149, 7800], [7800, 7900, 3]], again: [1900, 7900], key: [4980, 6960], hits: [4150, 4350, 4550, 5900],
-  num: (t, wide) => (wide ? [0.78, 0.24, 0.8] : t < 5900 ? [0.64, 0.93, 0.8] : t < 6750 ? [0.68, 0.9, 0.8] : [0.5, 0.84]),
+  num: (t, wide) => (wide ? [0.78, 0.24, 0.8] : t < 5900 ? [0.64, 0.93, 0.8] : t < 6750 ? [0.7, 0.82, 0.8] : [0.5, 0.84]),
   stage: {
     rigs: { Undine: BEAT_QUEST_RIG_UNDINE, Snegurochka: BEAT_QUEST_RIG_SNEGUROCHKA },
     tex: ['murk0', 'murk1', 'veil0', 'veil1', 'skyT', 'skyI', 'peakT', 'peakI', 'lakeT', 'lakeI', 'surge', 'surgeI', 'spike0', 'spike1', 'crown', 'crownF', 'flake', 'froth0', 'froth1', 'orb', 'spray0', 'spray1', 'tongue', 'foam', 'snow0', 'snow1', 'span', 'frost0', 'frost1', 'mist', 'near', 'stone0', 'stone1', 'stone2', 'gP', 'gC', 'gW', 'gY', 'streak', 'wave', 'veinI'],
