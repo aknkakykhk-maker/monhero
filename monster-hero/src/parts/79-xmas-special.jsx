@@ -154,6 +154,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
   const [index,setIndex] = useState(false);
   const latestWrite = useRef(null);
   const insertImage=useRef(null);
+  useEffect(()=>expeditionReadStart(xmasSpecialPresence),[]); // 読んでいるあいだ、遠征が3倍(社長 r1223-589)
   const [readyFile,setReadyFile]=useState(null);
   const bindInsertImage=useCallback(img=>{
     insertImage.current=img;

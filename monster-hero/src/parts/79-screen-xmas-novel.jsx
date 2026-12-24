@@ -4540,9 +4540,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
 // ---- 入口(イベントページの物語タブなどから呼ぶ関数1つ) ----
 //  App の画面の上に重ねて開く。2回呼んでも1つだけ。閉じたら片づけて opts.onClose を呼ぶ
 let xmasNovelHost = null;
-// 開いているか・最後に人が触れた時刻(r1126-072)。App はこれを見て、裏クイックを3倍にする・事件簿の曲を触らない。
+// 開いているか・最後に人が触れた時刻(r1126-072)。App はこれを見て、遠征(印が切の時は裏クイック)を3倍にする・事件簿の曲を触らない。
 //   触れた = 人の操作(タップ・キー・ホイール。isTrusted)だけ。オート送り・スキップで勝手に進むあいだは数えない。保存はしない
-const xmasNovelPresence = { open: false, touchedAt: 0 };
+const xmasNovelPresence = { open: false, openedAt: 0, touchedAt: 0 };
 const XMAS_NOVEL_PRESENCE_EVENT = 'mh-xmas-novel-presence';
 const xmasNovelPresenceEmit = () => {
   try { if (typeof window !== 'undefined') window.dispatchEvent(new Event(XMAS_NOVEL_PRESENCE_EVENT)); } catch (e) { /* 知らせられなくても読み進める */ }
@@ -4562,7 +4562,7 @@ const openXmasNovel = (opts = {}) => {
   TOUCH_EVENTS.forEach((t) => { try { document.addEventListener(t, touch, { capture: true, passive: true }); } catch (e) { /* 数えられなくても読める */ } });
   xmasNovelHost = { el, root };
   try { document.documentElement.classList.add('mh-nv-open'); } catch (e) { /* 印が付かなくても読める */ }
-  xmasNovelPresence.open = true; xmasNovelPresence.touchedAt = Date.now();
+  xmasNovelPresence.open = true; xmasNovelPresence.openedAt = xmasNovelPresence.touchedAt = Date.now();
   xmasNovelPresenceEmit();
   const done = () => {
     const h = xmasNovelHost; xmasNovelHost = null;

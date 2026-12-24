@@ -16,7 +16,7 @@ const env = { out: {}, Math, JSON, Number, Object, Array, String, Promise, Date,
   normalizeQuickRewardPolicy: (v) => (v === 'psyche' || v === 'diamond' ? v : 'growth'), goldForWavesClearedInMode: (w, m) => w * 100 * m, xpForWavesClearedInMode: (w, m) => w * 10 * m, bondXpForWavesClearedInMode: (w, m) => w * 10 * m, quickDifficultySetting: (id) => ({ xp: id === 'Hell' ? 3 : 1, gold: 1 }),
   applyQuickXpPolicy: (v, m, p) => (p === 'growth' ? v : 0), applyQuickDiamondPolicy: (v, m, p) => (p === 'diamond' ? v * 2 : v), applyQuickPsychePolicy: (v, m, p) => (p === 'psyche' ? v * 2 : v), clearPsycheReward: () => 3, heroProofShardClearReward: () => 0,
   cappedBondXp: (m, g) => Math.min(m.cap, m.bondXp + g), quickLoopNow: () => env.clock, storeGet: async () => null, storeSet: async () => true, mhTurnLocked: (n, f) => f() };
-const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionDefaultDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn'];
+const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionDefaultDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn', 'expeditionReadMs', 'expeditionReadStart'];
 vm.createContext(env); vm.runInContext(`${P('45-expedition-core.jsx')}\n${names.map((n) => `out.${n}=${n};`).join('')}`, env);
 const X = env.out, empty = () => X.normalizeExpedition(null), IDS = ['Normal', 'Hell'], HOUR = 3600000;
 
@@ -35,6 +35,18 @@ check('換えられない難易度にはたまらない', X.expeditionLaps(s, 'G
 s = X.expeditionAddLoops(s, 4, IDS, { name: '曲', score: 5 });
 check('○周ぶんは同じ量のまま入る', X.expeditionLaps(s, 'Normal') === 34 && X.expeditionLaps(s, 'Hell') === 34 && s.since.songs === 1 && s.since.songLaps === 4);
 check('読み直しても同じ', JSON.stringify(X.normalizeExpedition(clone(s))) === JSON.stringify(s));
+
+// 読み物のあいだの3倍(社長 r1223-587・589)
+const read = X.expeditionAddTime(empty(), HOUR, IDS, 'other', HOUR * 2);
+check('3倍: 周だけ3倍・遊んだ時間は本当の時間のまま', X.expeditionLaps(read, 'Normal') === 90 && X.expeditionLaps(read, 'Hell') === 90 && read.since.ms === HOUR && read.since.kinds.other === HOUR);
+check('3倍: 上乗せは2倍ぶんまで・壊れた値は足さない', X.expeditionLaps(X.expeditionAddTime(empty(), HOUR, IDS, 'other', HOUR * 99), 'Normal') === 90 && [NaN, -5, 'x', null].every((v) => X.expeditionLaps(X.expeditionAddTime(empty(), HOUR, IDS, 'other', v), 'Normal') === 30));
+check('3倍: 保存の形は変わらない', JSON.stringify(Object.keys(read).sort()) === JSON.stringify(Object.keys(X.expeditionAddTime(empty(), HOUR, IDS)).sort()) && JSON.stringify(X.normalizeExpedition(clone(read))) === JSON.stringify(read));
+const T0 = 1e12, MIN = 60000, book = (openedAt, touchedAt, open = true) => ({ open, openedAt, touchedAt }), R = (p, at, step = 15000) => X.expeditionReadMs([p], step, at);
+check('3倍: 触れて3分たつまで。境目は秒の分だけ', R(book(T0, T0), T0 + MIN) === 15000 && R(book(T0, T0), T0 + 3 * MIN) === 15000 && R(book(T0, T0), T0 + 3 * MIN + 5000) === 10000 && R(book(T0, T0), T0 + 3 * MIN + 15000) === 0 && R(book(T0, T0), T0 + 600 * MIN) === 0 && R(book(T0, T0 + 10 * MIN), T0 + 11 * MIN) === 15000);
+check('3倍: 開く前の時間・閉じた後・先の時刻の印は数えない', R(book(T0, T0), T0 + 4000) === 4000 && R(book(T0, T0, false), T0 + MIN) === 0 && R(book(T0, T0 + HOUR), T0 + MIN) === 0 && X.expeditionReadMs([undefined, null], 15000, T0) === 0);
+check('3倍: 2つ開いていても重ねない', X.expeditionReadMs([book(T0, T0), book(T0, T0)], 15000, T0 + MIN) === 15000);
+{ const p = book(0, 0, false), stop = X.expeditionReadStart(p), opened = p.open && p.touchedAt > 0; p.touchedAt = 1; doc.on.pointerdown({ isTrusted: false }); const auto = p.touchedAt === 1; doc.on.pointerdown({ isTrusted: true }); const hand = p.touchedAt > 1; stop();
+  check('3倍: 触れたと数えるのは人の操作だけ・閉じたら片づける', opened && auto && hand && !p.open && !doc.on.pointerdown && !doc.on.keydown && !doc.on.wheel); }
 
 const spent = X.expeditionSpend(s, 'Normal', 17);
 check('引いた分だけ減り、ほかの難易度も同じ割合で減る', X.expeditionLaps(spent, 'Normal') === 17 && near(spent.pool.Hell.laps, 17) && spent.total.trips === 1 && spent.total.laps === 17 && spent.total.ms === HOUR && spent.since.ms === 0);
@@ -69,6 +81,8 @@ const claim = cutFn('const claimExpedition = async', '// クイック周回ぶ�
 check('受け取りは、引くのと配るのを1つの取引で書く', /\{ key: EXPEDITION_KEY, before, next/.test(claim) && ['mh_gold', 'mh_owned_items', 'mh_breeder_xp', 'mh_breeder_points', 'mh_masu_mons'].every((k) => claim.includes(`'${k}'`)) && (claim.match(/saveStoredValuesOrRollback\(/g) || []).length === 1 && !/storeSet\(/.test(claim));
 check('自己ベスト・ランキングには触れない', !/mh_hs|mh_quick_hs|submit|highScore/i.test(claim));
 check('印が切なら、たまる・受け取る・○周ぶんの口は何もしない', /if \(!expeditionOn\(\) \|\| expeditionClaimingRef/.test(claim) && /if \(!expeditionOn\(\) \|\| bootPhase !== 'GAME'\) return undefined;/.test(app) && /const noteExpeditionLap = [^\n]*\n\s*if \(!expeditionOn\(\)\) return;/.test(app));
+
+check('3倍は、事件簿と特別編だけ・遊べる期間の中だけ', /const expeditionReadExtra = [^\n]*xmasNovelPlayableAt\(now\) \? expeditionReadMs\(\[xmasNovelPresence, xmasSpecialPresence\], ms, now\)/.test(app) && P('79-xmas-special.jsx').includes('expeditionReadStart(xmasSpecialPresence)'));
 
 (async () => {
   // 時間の数え(錠なしの端末)。時計を手で進める
