@@ -4,17 +4,17 @@
 //   stage.make: (Q) => ({ ...beatQuestBloomArt(Q, 'plant', 組の中の番号, ['im', 'gold']), … }) / stage.tex: ['plant-im', 'plant-gold', …](光の名前は LIT か stage.lit の物)
 //   draw の中: const { bloom } = beatQuestBloomKit(K); bloom('plant', x, 足もと, 高さ, { skin: 'gold', T: [横, 縦, 回す, 大きさ], L: […], R: […], leaf: [左, 右], root: [左, 右], b: [胴の横のび, 縦のび] })
 //   T … 上の花 / L・R … 左右の花(元の場所からのずれ。1024四方の長さ)。leaf・root は、どちらも上げる向きが正。返り値は花3つの場所(渡した x・足もとと同じ座標)
-// lid … 花びらの下にかくれていた葉(うめる形・上のふち)
+// lid … 花びらの下にかくれていた葉(うめる形・上のふち)/ fill … うめる色を取る所(左・右)/ vein … 葉のすじ
 // 左だけ書いた物は、右を裏返し(1024 - x)で作る
 const BEAT_QUEST_PLANT_RIG = Object.freeze({
   box: [51, 142, 922, 740], foot: 874,
   body: 'M512 550L494 551L478 559L468 567L470 590L456 600L446 612L430 634L425 642L405 659L390 681L380 705L374 730L376 750L384 772L391 785L410 805L440 821L465 832L512 839',
-  leaf: 'M40 720V676L130 570L191 562L286 560L314 568L340 581L360 588L390 603L432 632L414 654L380 640L330 720Z', leafAt: [420, 643], stub: [404, 630, 452, 668, 17], patch: [34, 20], lid: ['M166 579Q235 558 308 571L302 640L250 652L190 628Z', 'M166 579Q235 558 308 571'], leafTone: [398, 622],
+  leaf: 'M40 720V676L130 570L191 562L286 560L314 568L340 581L360 588L390 603L432 632L414 654L380 640L330 720Z', leafAt: [420, 643], stub: [404, 630, 452, 668, 17], fill: [[172, 604], [306, 616]], vein: 'M160 652Q238 604 330 594', lid: ['M166 579Q235 558 308 571L302 640L250 652L190 628Z', 'M166 579Q235 558 308 571'], leafTone: [306, 616],
   roots: [['M328 806V768H388L395 790L434 814L424 825L392 824L368 806Z', [408, 802], [400, 806]], ['M298 886V826H378L424 819L432 812L470 826L466 842L444 872L400 888Z', [446, 826], [440, 838]]],
   flowers: { T: { at: [512, 325], cut: 'M335 130H690V385H575C570 420 545 455 512 482C478 455 455 420 450 385H335Z' },
     L: { at: [223, 495], cut: 'M85 345H360L356 463C345 480 335 500 318 513C300 528 280 529 261 520C277 531 286 548 286 565C285 590 268 610 254 633C225 616 203 600 194 582C189 565 192 550 197 540C185 553 168 566 148 566C125 563 105 555 85 548Z' }, R: null },
   stem: { T: [[512, 590], [512, 520], [512, 440], 27, 26], L: [[486, 584], [388, 600], [345, 535], 25, 27] },
-  tones: { near: [440, 576], far: [338, 548], lit: [372, 566], top: [505, 535], topFar: [512, 494] },
+  tones: { near: [440, 584], far: [338, 548], lit: [372, 566], top: [505, 535], topFar: [512, 494] },
 });
 const BEAT_QUEST_BLOOM_RIGS = { plant: BEAT_QUEST_PLANT_RIG };
 const beatQuestBloomFlip = (d) => { const p = new Path2D(); p.addPath(new Path2D(d), { a: -1, b: 0, c: 0, d: 1, e: 1024, f: 0 }); return p; };
@@ -26,9 +26,9 @@ const beatQuestBloomBake = ({ team, make, skin }, who, at, skinName) => {
   const path = (d, s) => (s < 0 ? beatQuestBloomFlip(d) : new Path2D(d)), flower = (n) => { const f = M.flowers[n]; return f ? { at: f.at, p: new Path2D(f.cut) } : { at: [1024 - M.flowers.L.at[0], M.flowers.L.at[1]], p: beatQuestBloomFlip(M.flowers.L.cut) }; };
   const F = {}; for (const n of ['T', 'L', 'R']) { const f = flower(n), [a, b] = f.at; F[n] = { at: f.at, ...part(a - 206, b - 206, 412, 412, (x) => { x.clip(f.p); lay(x); }) }; }
   const T = Object.fromEntries(Object.entries(M.tones).map(([k, p]) => [k, tone(p)]));
-  // 葉: 花びらの下にかくれていた所は、すぐとなりの葉の絵でうめる
+  // 葉: 花びらの下にかくれていた所は、左右の葉の色でうめて、すじをつなぐ
   const leaf = (s) => { const p = path(M.leaf, s), petal = flower(s < 0 ? 'R' : 'L').p, fx = (x) => (s < 0 ? 1024 - x : x), c = tone([fx(M.leafTone[0]), M.leafTone[1]]), own = make(1024 * z, 1024 * z, (x) => { x.scale(z, z); x.save(); x.clip(p); lay(x); x.restore(); x.globalCompositeOperation = 'destination-out'; x.fill(petal); x.lineWidth = 5; x.stroke(petal); });
-    return { at: [fx(M.leafAt[0]), M.leafAt[1]], ...part(s < 0 ? 580 : 34, 550, 410, 250, (x) => { x.strokeStyle = `rgb(${c})`; x.lineWidth = M.stub[4]; x.lineCap = 'round'; x.beginPath(); x.moveTo(fx(M.stub[0]), M.stub[1]); x.lineTo(fx(M.stub[2]), M.stub[3]); x.stroke(); const lid = path(M.lid[0], s), d = tone([fx(M.leafTone[0]), M.leafTone[1]]); x.save(); x.clip(lid); x.fillStyle = `rgb(${d})`; x.fillRect(0, 0, 1024, 1024); for (const k of [3, 2, 1, -1]) x.drawImage(own, s * -M.patch[0] * k, M.patch[1] * k, 1024, 1024); x.restore(); x.strokeStyle = `rgb(${d.map((v) => Math.round(v * 0.55))})`; x.lineWidth = 3; x.stroke(path(M.lid[1], s)); x.drawImage(own, 0, 0, 1024, 1024); }) }; };
+    return { at: [fx(M.leafAt[0]), M.leafAt[1]], ...part(s < 0 ? 580 : 34, 550, 410, 250, (x) => { x.strokeStyle = `rgb(${c})`; x.lineWidth = M.stub[4]; x.lineCap = 'round'; x.beginPath(); x.moveTo(fx(M.stub[0]), M.stub[1]); x.lineTo(fx(M.stub[2]), M.stub[3]); x.stroke(); const lid = path(M.lid[0], s), d = tone([fx(M.leafTone[0]), M.leafTone[1]]); x.save(); x.clip(lid); const [l0, l1] = M.fill.map((q) => tone([fx(q[0]), q[1]])), q = x.createLinearGradient(fx(M.fill[0][0]), 0, fx(M.fill[1][0]), 0); q.addColorStop(0, `rgb(${l0})`); q.addColorStop(1, `rgb(${l1})`); x.fillStyle = q; x.fillRect(0, 0, 1024, 1024); if (M.vein) { x.strokeStyle = `rgb(${l0.map((v) => Math.round(v * 0.72))})`; x.lineWidth = 7; x.stroke(path(M.vein, s)); } x.restore(); x.strokeStyle = `rgb(${d.map((v) => Math.round(v * 0.55))})`; x.lineWidth = 3; x.stroke(path(M.lid[1], s)); x.drawImage(own, 0, 0, 1024, 1024); }) }; };
   const root = ([d, pv, tn], s) => { const p = path(d, s), fx = (x) => (s < 0 ? 1024 - x : x), c = tone([fx(tn[0]), tn[1]]); return { at: [fx(pv[0]), pv[1]], ...part(s < 0 ? 560 : 240, 760, 230, 200, (x) => { x.fillStyle = `rgb(${c})`; x.beginPath(); x.ellipse(fx(pv[0] + 4), pv[1] - 10, 20, 24, 0, 0, 7); x.fill(); x.clip(p); lay(x); }) }; };
   const body = part(330, 520, 364, 400, (x) => { const p = new Path2D(M.body); p.lineTo(512, 520); x.beginPath(); const c = new Path2D(); const h = `${M.body}V${M.body.slice(1).split('L')[0].split(' ')[1]}Z`; c.addPath(new Path2D(h)); c.addPath(beatQuestBloomFlip(h)); x.clip(c, 'nonzero'); lay(x); });
   return { width: 1024 * z, height: 1400 * z, rootC: tone(M.roots[1][2]), P: { F, T, body, leaf1: leaf(1), 'leaf-1': leaf(-1), root1: M.roots.map((r) => root(r, 1)), 'root-1': M.roots.map((r) => root(r, -1)) } };
