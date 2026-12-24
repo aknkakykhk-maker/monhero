@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { // r1223-416・417・432(社長の選択「案B 助手の色の枠」)
+    date: "2026-12-24 18:46", type:'update', group:'assistant', status:'new', minor:true, title:'助手の顔アイコンを見やすくしました',
+    items:[
+      '顔の大きさと高さをそろえ、耳や王冠まで入るようにしました。背景と枠は、その助手の色になります。',
+    ],
+  },
   { // フロリエルの試合の技18個の専用の演出(社長 r1223-305)。演出だけなので、まとめて出す時まで書きためる(§0)
     date: "2026-12-24 13:34", type:'update', group:'success', status:'new', releaseFlag:'fxBundle', title:'フロリエルの試合の技に、専用の演出',
     items:[

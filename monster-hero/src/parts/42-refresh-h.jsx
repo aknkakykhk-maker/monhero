@@ -66,7 +66,7 @@ function RfLifeFigure({ who, src: src0, p, look, onPress = null, hop = null }) {
   const top = h * t, hh = h * (b - t), at = (f) => Math.max(0, Math.min(1, (f * h - top) / hh));
   return <AssistantLifeRoomFigure who={who} src={url} look={look} onPress={onPress} hop={n} p={{ ...p, top: p.top + top, height: hh, clip: [0, 0], fade: p.fade ? [at(p.fade[0]), at(p.fade[1])] : p.fade }}/>;
 }
-const RfLifeFace = ({ id, size = 44, className = '' }) => { const who = assistantById(id); return who ? <span className={`rfl-med${className ? ` ${className}` : ''}`} style={{ '--ac': who.accent || '#f472b6', width: size, height: size }}><RfLifePic src={assistantFaceSrc(who, null)} px={size > 48 ? 128 : 92}/></span> : null; };
+const RfLifeFace = ({ id, size = 44, className = '' }) => { const who = assistantById(id); return who ? <span className={`rfl-med${className ? ` ${className}` : ''}`} data-face-bg={who.imagePrefix} style={{ '--ac': who.accent || '#f472b6', width: size, height: size }}><RfLifePic src={assistantFaceSrc(who, null)} px={size > 48 ? 128 : 92}/></span> : null; };
 const rfMark = (t) => (homeRefreshOn() ? '' : t); // 題の頭の絵文字は、新しい見た目では付けない
 // 部屋に置いた家具: 絵文字と同じ場所・同じ大きさの箱に、立体の絵を入れる
 const rfLifeFurnArt = (f) => (homeRefreshOn() && f && f.itemId && itemMarkOf(f.itemId) ? <span className="rfl-furn"><ItemSeal id={f.itemId}/></span> : (f ? f.emoji : ''));
@@ -390,7 +390,7 @@ function RfLifeCellAway({ id, place, look, face }) {
   const who = assistantById(id);
   return (<>
     <RfLifePic className="rfl-out" src={rflPlaceArt(place, look)} px={92} aria-hidden="true"/>
-    {who ? <span className="rfl-face" style={{ '--ac': who.accent || '#f472b6' }}><RfLifePic src={assistantFaceSrc(who, null)} px={92} style={{ width: face, height: face }}/></span> : null}
+    {who ? <span className="rfl-face" style={{ '--ac': who.accent || '#f472b6' }}><RfLifePic data-face-bg={who.imagePrefix} src={assistantFaceSrc(who, null)} px={92} style={{ width: face, height: face }}/></span> : null}
   </>);
 }
 

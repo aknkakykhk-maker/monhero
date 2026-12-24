@@ -38,7 +38,7 @@ const newsArtOf = (entry) => {
   if (image) return { kind: 'wide', src: image, pos: typeof entry.bannerPos === 'string' && entry.bannerPos ? entry.bannerPos : '50% 35%' };
   const who = changelogGroupIdOf(entry) === 'assistant' ? ASSISTANT_LIST.find(a => a && a.name && title.includes(a.name)) : null;
   const face = who ? assistantFaceSrc(who, null) : '';
-  if (face) return { kind: 'face', src: face };
+  if (face) return { kind: 'face', src: face, accent: who.accent };
   const [src, pos] = newsGroupArt(changelogGroupIdOf(entry));
   return { kind: 'place', src, pos };
 };
@@ -108,7 +108,7 @@ const NEWS_CSS = `
 .mhn-pic>img{display:block;width:100%;height:100%;object-fit:cover}
 .mhn-pic.is-stand{overflow:visible;background:url("images/home-refresh/ui/disc.webp") 50% 50%/100% no-repeat;box-shadow:none}
 .mhn-pic.is-stand>img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 2px #000a)}
-.mhn-pic.is-face{border-radius:50%;background:#24423a;box-shadow:0 0 0 2px #e0ad45}
+.mhn-pic.is-face{border-radius:50%;background:#24423a;box-shadow:0 0 0 2px #fff,0 0 0 6px var(--fc,#e0ad45),0 4px 0 6px var(--fd,#5a3d16)}
 .mhn-words{flex:1;min-width:0;display:block}
 .mhn-words>b{display:block;margin-top:4px;font-size:15px;line-height:1.35;font-weight:900;color:#fff6dc;word-break:auto-phrase;overflow-wrap:anywhere;text-shadow:0 1px 2px #000c}
 .mhn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:11px;line-height:1.4;font-weight:900;color:#ffd96a}
@@ -231,7 +231,7 @@ const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => 
     <div className={`mhn-big is-${art.kind}${open ? ' is-open' : ''}`} data-news-big={art.kind} data-news-id={entry.id} data-changelog-open={open ? '1' : '0'}
       {...(event ? { 'data-changelog-pinned': '', 'data-changelog-event-new': isNew ? '1' : '0' } : {})}>
       <button type="button" data-changelog-toggle aria-expanded={open} onClick={onToggle}>
-        <span className={`mhn-pic is-${art.kind}`}><img src={art.src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={art.pos ? { objectPosition: art.pos } : undefined}/></span>
+        <span className={`mhn-pic is-${art.kind}`} style={art.accent ? { '--fc': art.accent, '--fd': assistantFaceShade(art.accent) } : undefined}><img src={art.src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={art.pos ? { objectPosition: art.pos } : undefined}/></span>
         <span className="mhn-words">
           <span className="mhn-meta">{isNew && <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em>}
             {event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
