@@ -356,7 +356,7 @@ function AssistantLifePlanHost({ ids = [], land = false }) {
   const list = (ids || []).filter(assistantLifePlanCanAsk);
   const lv = who ? assistantLifePlanLvOf(who) : null;
   return (
-    <div className="absolute inset-0 grid place-items-center bg-[#0b1020]/95 p-2" style={{ zIndex: 60 }} data-assistant-life-plan onClick={(e) => { if (e.target === e.currentTarget) assistantLifePlanClose(); }}>
+    <div className="absolute inset-0 grid place-items-center bg-[#0b1020]/95 p-2" style={{ zIndex: 60, paddingBottom: 'max(8px, var(--mh-sa-bottom, 0px))' }} data-assistant-life-plan onClick={(e) => { if (e.target === e.currentTarget) assistantLifePlanClose(); }}>
       <div className="flex max-h-full w-full flex-col overflow-hidden rounded-2xl border-2 border-amber-300 bg-slate-950 p-2 text-white" style={{ maxWidth: land ? 820 : 460 }}>{/* 窓の地は不透明に(2026-11-20 総点検 F-10: 裏の部屋の行の字が透けて読めた) */}
         <div className="flex items-center gap-1.5">
           <p className="text-[15px] font-black text-amber-200">📅 今日の予定表</p>
