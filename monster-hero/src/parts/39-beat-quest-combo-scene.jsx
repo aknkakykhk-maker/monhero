@@ -41,9 +41,9 @@ const beatQuestSceneKit = (K, A) => {
 };
 
 const BEAT_QUEST_COMBO_SCENES = Object.freeze({
-  // もちのり雷特急: 39-beat-quest-combo-s-d01.jsx
+  // モッチー + ライガー: 39-beat-quest-combo-s-d01.jsx
   d01: BEAT_QUEST_SCENE_D01,
-  // ベロもちパチンコ: 1回目は力が足りず、ぽてっ → 2回目は画面の外まで引く → のぞきこんだ顔へ → 舌で受けとめる
+  // モッチー + スエゾー: 1回目は力が足りず、ぽてっ → 2回目は画面の外まで引く → のぞきこんだ顔へ → 舌で受けとめる
   d02: { flow: [[0, 1750], [1750, 1950, 0], [1950, 2500, 1], [2500, 2700, 2], 'N', [2700, 7000]], again: [3400, 7000], key: [4900, 6100], hits: [5350],
     se: [[150, 'k-whip-1', -3], [700, 'k-gust-2', -6], [1050, 'k-spit-1', -8], [1400, 'k-splat-2', -4], [2050, 'k-whip-2', -3], [2750, 'k-whip-1', -5], [3100, 'rise', -5], [3700, 'rise', -3], [5100, 'k-gust-1', 1], [5350, 'bt2-b-strike', 2], [5360, 'low-3', 0], [5380, 'k-splat-1', 0], [6000, 'k-whip-1', -2], [6300, 'bt2-h-holy', -4]],
     draw: (K, t) => { const { g, U, S, seg, mix, out, inn, cap, T } = K, C = K.C, [mo, su] = cap.map((q) => q.art), sh = U * 0.42 * C, sx0 = -0.2 * U * S, fx = 0.27 * U * S, fh = U * 0.58 * C, r = U * 0.105 * C, mouth = [sx0, -sh * 0.44];
@@ -65,7 +65,7 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
         else { const e = seg(t, 5420, 6050), x = mix(fx - U * 0.2, sx0 + U * 0.17 * S, e), y = mix(-fh * 0.72, -r * 1.1, e) - Math.sin(e * Math.PI) * U * 0.42, c = out(seg(t, 5950, 6150)); const sq = t < 5420 ? 0.5 : 0; K.shadow(x, r); if (t < 6350) { K.ball(mo, x, y, r, 6 - e * 10, 1 - sq * 0.7, 1 + sq * 0.5); if (c) tongue(mix(mouth[0], x, c), mix(mouth[1], y, c), U * 0.05, c > 0.95); } else { const p = seg(t, 6350, 6560); K.mon(mo, x, 0, U * 0.36 * C, { sy: 1 + Math.sin(p * Math.PI) * 0.16, sx: 1 - Math.sin(p * Math.PI) * 0.1 }); } }
         K.boom(fx - U * 0.08, -fh * 0.7, U * 0.55, seg(t, 5350, 5950)); if (t > 5900 && !A_gone(K)) K.stars(fx + U * 0.06, -fh * 0.42, U * 0.13); });
       if (t >= 5080 && t < 5350) K.rush(K.cx + U * 0.2, K.GY - fh * 0.8, 0.9, '#ffffff'); K.flash(0.9 * (1 - seg(t, 5350, 5560)) * (t >= 5350 ? 1 : 0)); } },
-  // ぺったん大鉄槌: 1回目でぷくっ → 2回目はゴーレムより大きい → 3回目は下から。空が桃色でうまって、どすん
+  // モッチー + ゴーレム: 1回目でぷくっ → 2回目はゴーレムより大きい → 3回目は下から。空が桃色でうまって、どすん
   d03: { flow: [0, [0, 700, 1], 2, 3, 4, 'N', [700, 7000]], again: [2550, 7000], key: [4450, 5950], hits: [5000],
     se: [[200, 'k-gust-2', -9], [980, 'k-palm-1', -2], [1020, 'k-splat-2', -4], [2250, 'k-palm-2', 1], [2280, 'k-splat-1', -1], [2300, 'low-1', -4], [3300, 'rise', -3], [3560, 'k-fist-2', 2], [3570, 'low-2', -2], [3650, 'k-gust-1', 0], [4500, 'foe-wave', -1], [5000, 'k-quake-1', 3], [5000, 'low-3', 2], [5020, 'k-splat-1', 2], [6050, 'k-spit-2', -4]],
     draw: (K, t) => { const { g, U, S, W, H, wide, seg, mix, out, inn, back, cap, T, rnd } = K, C = K.C, [mo, go] = cap.map((q) => q.art), gh = U * 0.5 * C, gx = -0.27 * U * S, mx = 0, fx = 0.33 * U * S, fh = U * 0.42 * C;
@@ -89,7 +89,7 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
       // 空いっぱいのおなか → 上からどすん
       if (sky || (t >= 5000 && t < 5950)) { const o = mo, k = wide ? H * 0.95 : Math.max(W, H * 0.62), hang = seg(t, 3950, 4500), bot = sky ? mix(-0.05, 0.27, out(hang)) * H + inn(fall) * (K.GY + U * 0.04 - H * 0.27) : K.GY + U * 0.04, h = k * 1.9, p = seg(t, 5000, 5300), s = sky ? -0.06 * fall : 0.16 + 0.3 * Math.sin(p * Math.PI) * (p < 1 ? 1 : 0); K.mon(o, K.cx + U * 0.08, bot, h, { sx: 1.35 * (1 + s), sy: (1 - s) * (1 + 0.012 * Math.sin(T / 90)) }); if (sky && fall > 0) K.rush(K.cx, H * 1.2, fall, '#ffffff'); if (!sky) { const q = seg(t, 5000, 5700); for (let i = 0; i < 3; i++) K.dust(K.cx + (i - 1) * W * 0.33, K.GY + U * 0.05, q, 14); K.ring(K.cx, K.GY, W * 1.1 * out(q), '#ffffff', U * 0.05 * (1 - q), 1 - q); } }
       K.flash(0.95 * (1 - seg(t, 5000, 5220)) * (t >= 5000 ? 1 : 0)); } },
-  // もっちり三色だんご: 下から赤・黒・桃と重なる → 光のくし → 落ちながら、まん中の二刀がこまのように回る → 連続で斬り刻む → 重さでどすん → 皿の上
+  // モッチー + ミタラシ + 剣士モッチー: 下から赤・黒・桃と重なる → 光のくし → 落ちながら、まん中の二刀がこまのように回る → 連続で斬り刻む → 重さでどすん → 皿の上
   t09: { flow: [[0, 420, 0], [420, 460, 1], [460, 500, 2], [500, 1150, 3], [1150, 1200, 4], [1200, 1250, 5], 'N', [1250, 7100], [7100, 7900, 6]], pile: [1, 2, 0], again: [2300, 7800], key: [4300, 5950], hits: [2900, 3080, 3260, 3440, 3620, 3900, 4040, 4180, 4320, 4460, 4600, 4780, 5650],
     se: [[0, 'k-foot-1', -6], [150, 'k-foot-2', -6], [300, 'k-foot-1', -6], [560, 'k-body-1', -4], [760, 'k-body-2', -4], [960, 'k-body-1', -3], [1450, 'crit-ring', -4], [1500, 'k-thrust-1', 0], [1900, 'k-gust-1', 0], [2600, 'k-cut-1', -2], [2900, 'k-cut-2', -1], [3080, 'k-cut-1', -1], [3260, 'k-cut-2', -1], [3440, 'k-cut-1', -1], [3620, 'bt2-h-slash', -1], [3900, 'k-cut-1', 0], [4040, 'k-cut-2', 0], [4180, 'k-cut-1', 0], [4320, 'k-cut-2', 0], [4460, 'k-cut-1', 0], [4600, 'k-cut-2', 1], [4780, 'bt2-b-slash', 1], [5000, 'bt2-h-fire', 0], [5250, 'rise', -4], [5650, 'bt2-b-fire', 1], [5650, 'low-3', 1], [5660, 'k-splat-1', 1], [6350, 'bit-coin', -2], [7150, 'k-cut-1', -8], [7480, 'crit-ring', -8]],
     draw: (K, t) => { const { g, U, S, W, H, wide, seg, mix, out, inn, back, cap, T, rnd } = K, [mo, mi, ke] = cap.map((q) => q.art), C = K.C, h = U * 0.36 * C, fh = U * 0.56 * C, D = h * 0.6;
