@@ -22,7 +22,7 @@ const beatQuestFxSe = ({ heard, what, lv, ally, all, crit, ko, hit, boom, hits =
   const S = BEAT_QUEST_SE, out = [], add = (t, name, db) => out.push([Math.max(0, t), beatQuestSeFile(name), Math.max(-24, db + S.master)]);
   const pre = heard.filter(([t]) => t < hit - 40).map(([t, src, g]) => [t, src, Math.max(-14, 20 * Math.log10(Math.min(1.4, g)))]);
   hits.forEach((d, i) => { if (i < 5) for (const [name, db] of beatQuestSeHit(what, lv, i % 2 ? 3 - n : n)) add(hit + d, name, db - Math.min(9, 3 * i)); }); // 続けて当たる技は、2発目から少しずつ小さく
-  const bit = (what.bits || []).map((b) => S.bits[b]).find(Boolean); if (bit) add(hit + 60, `bit-${bit}`, -8);
+  const bit = (what.bits || []).map((b) => S.bits[b]).find(Boolean); if (bit) add(hit + 60, `bit-${bit}`, 0); // 飾りの小さい音。大きさの指定が鳴り始めから効くようになって埋もれるので、前(-8)より上げた(2026-12-24)
   if (lv === 2) add(hit, 'w-2', -5); else if (lv === 3) add(hit, 'w-3', -2);
   if (crit) { add(hit - 20, 'mb-bt2-crit', -5); add(hit, 'crit-ring', -9); }
   if (!ally && all) { add(hit - 500, 'foe-wave', -6); add(hit, 'foe-hit-1', -3); add(hit + 90, 'foe-hit-2', -4); add(hit + 90, 'foe-hit-3', -6); }
