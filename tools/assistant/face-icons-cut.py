@@ -10,7 +10,7 @@
 """
 import json, os, sys
 from multiprocessing import Pool
-from PIL import Image
+from PIL import Image, ImageChops
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'monster-hero', 'images', 'assistant')
 TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'face-icons-crops.json')
@@ -29,6 +29,14 @@ def cut(item):
     return name, im.crop(box).convert('RGBa').resize((SIZE, SIZE), Image.LANCZOS).convert('RGBA'), ''
 
 
+def same(path, im):
+    # 絵の道具の版の違いで1〜2段ずれることがあるので、色の差は3段まで同じとみなす(切る場所が違えば大きくずれる)
+    if not os.path.exists(path):
+        return False
+    a = Image.open(path).convert('RGBA')
+    return a.size == im.size and max(hi for _, hi in ImageChops.difference(a.convert('RGBa'), im.convert('RGBa')).getextrema()) <= 3
+
+
 def main():
     write = '--write' in sys.argv
     with open(TABLE) as f:
@@ -44,7 +52,7 @@ def main():
                 im.save(path, optimize=True)
                 if name.startswith('face/atsu_') and 'sleep' not in name:  # マーケットのあつのアイコンは、助手の顔と同じ絵(atsu-check.js)
                     im.save(os.path.join(ROOT, '..', 'breeder-icons', os.path.basename(name)[:-4] + '.png'), optimize=True)
-            elif not os.path.exists(path) or Image.open(path).convert('RGBA').tobytes() != im.tobytes():
+            elif not same(path, im):
                 bad += 1
                 print('NG', name, '表のとおりの絵ではない')
     print(f'{"書き出した" if write else "確かめた"}: {len(table) - bad}/{len(table)}枚')
