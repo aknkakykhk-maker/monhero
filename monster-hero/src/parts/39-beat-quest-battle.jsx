@@ -1611,7 +1611,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
-      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>}
+      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>

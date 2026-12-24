@@ -2,12 +2,23 @@
 // 絵は1枚に焼いてある(逆光・ふちの光・ひび。作り直しは docs/progress/beat-quest-foe-look-2026-12-22/boss/)。画面で動かすのは transform と opacity だけ。filter は使わない(毎コマ描き直しになる)。
 // 演奏の画面では .bqp-field ごと外れるので、ここの絵と動きも一緒に無くなる。
 // s: 一辺(戦場の高さに対する%)・x: 中心(戦場の幅に対する%)・foot: 足もとの高さ。sS・xS は低い画面、sW・xW は横画面。kind: 気配の種類
-const BEAT_QUEST_FOE_STAGE = Object.freeze({
-  BqStory1: Object.freeze({ no: 1, s: 80, x: 57, foot: 84, sS: 87, xS: 71, sW: 89, xW: 76, kind: 'crumb', hot: Object.freeze([1, .62, .20]) }),
-  BqStory10: Object.freeze({ no: 10, s: 77, x: 55, foot: 84, sS: 82, xS: 73, sW: 82, xW: 76, kind: 'rock', hot: Object.freeze([1, .50, .12]) }),
-});
+const BEAT_QUEST_FOE_STAGE = (() => {
+  const z = (no, kind, hot, s, x, sS, xS, sW, xW, o) => Object.freeze({ no, kind, hot: Object.freeze(hot), s, x, foot: 84, sS, xS, sW, xW, ...o });
+  return Object.freeze({
+    BqStory1: z(1, 'crumb', [1, .62, .20], 80, 58, 87, 71, 89, 76),
+    BqStory2: z(2, 'goo', [1, .52, .34], 78, 56, 85, 72, 86, 76),
+    BqStory3: z(3, 'petal', [1, .66, .26], 82, 55, 92, 72, 92, 76),
+    BqStory4: z(4, 'vane', [1, .42, .62], 80, 50, 88, 68, 88, 73, { prop: Object.freeze({ x: 76.3, y: 17.8, w: 52 }) }),
+    BqStory5: z(5, 'gaze', [1, .70, .20], 80, 56, 88, 72, 88, 76),
+    BqStory6: z(6, 'ghost', [1, .62, .20], 80, 55, 88, 72, 88, 76),
+    BqDrum: z(7, 'drum', [1, .70, .28], 78, 55, 88, 72, 88, 76),
+    BqBandMember: z(8, 'bow', [.70, .40, 1], 80, 55, 88, 72, 88, 76),
+    BqStory9: z(9, 'fur', [1, .60, .16], 75, 64, 86, 72, 87, 76),
+    BqStory10: z(10, 'rock', [1, .50, .12], 77, 55, 82, 73, 82, 76),
+  });
+})();
 const beatQuestFoeStageOf = (foe) => {
-  const key = foe && foe.look, z = key && Object.prototype.hasOwnProperty.call(BEAT_QUEST_FOE_STAGE, key) ? BEAT_QUEST_FOE_STAGE[key] : null;
+  const key = foe && (foe.kind || 'boss') === 'boss' && (foe.look || foe.sp), z = key && Object.prototype.hasOwnProperty.call(BEAT_QUEST_FOE_STAGE, key) ? BEAT_QUEST_FOE_STAGE[key] : null;
   const art = z && typeof BEAT_QUEST_STORY_BOSS_ART === 'object' && BEAT_QUEST_STORY_BOSS_ART ? BEAT_QUEST_STORY_BOSS_ART[z.no] : null;
   return art ? { ...z, art } : null;
 };
@@ -37,33 +48,61 @@ const BEAT_QUEST_FOE_RIG = (() => {
         return { arm: -.15 * bite - .02 * br - .16 * k, armL: .035 * S(t * TAU / 3.6 - .9) * f + .12 * k, head: .045 * bite + .012 * w * chew + .015 * br, nod: 7 * bite + 3.5 * w * chew * (1 - k), cheek: chew * (.20 + .13 * w), el: (.045 * S(t * TAU / 3.6 - 1.2) - .05 * bite) * f - .10 * k + .012 * w * chew, er: (.05 * S(t * TAU / 3.6 - 1.7) - .07 * bite) * f + .10 * k + .012 * w * chew, belly: .035 * br + .02 * w * chew + .05 * k, body: .010 * br + .014 * k, lean: m.weak * .034 * S(t * TAU / 2.1) }; },
       move(o, x, y, p) {
         if (y < 390) { const u = 1 - E(235, 385, y); if (x < 450) turn(o, 385, 345, p.el * (1 + .7 * u), u); else turn(o, 518, 345, p.er * (1 + .7 * u), u); }
-        puff(o, x, y, 338, 462, 74, p.cheek); puff(o, x, y, 566, 462, 74, p.cheek);
-        if (y < 545) { const u = 1 - E(478, 540, y); turn(o, 450, 520, p.head, u); o[1] += p.nod * u; }
+        if (x < 592) { puff(o, x, y, 344, 440, 74, p.cheek); puff(o, x, y, 572, 440, 74, p.cheek); }
+        if (y < 530 && x < 604 + (y < 340 ? 60 : 0)) { const u = 1 - E(462, 528, y); turn(o, 450, 520, p.head, u); o[1] += p.nod * u; }
         puff(o, x, y, 445, 640, 190, p.belly);
-        const e = 604 + 86 * E(630, 710, y); turn(o, 588, 566, p.arm, E(e, e + 62, x) * E(420, 470, y + (x > 690 ? 200 : 0)));
+        const hi = y < 530, e = hi ? 592 : 604 + 86 * E(650, 720, y); turn(o, 576, 560, p.arm, E(e, e + (hi ? 16 : 62), x) * E(300, 345, y));
         if (y > 500 && y < 725) turn(o, 318, 566, p.armL, (1 - E(232, 306, x)) * (1 - E(672, 722, y)));
         o[1] += (y - 955) * p.body; o[0] += (x - 455) * p.body * .6 * (1 - E(700, 900, y)); turn(o, 455, 955, p.lean, 1); },
-      emit(c, add) { if (c > .55 && c < 2.3 && Math.random() < .5) add(3, 440 + Math.random() * 40, 486, (Math.random() - .5) * 130, -60 - Math.random() * 70, 13 + Math.random() * 13, 1.3); },
+      emit(c, add) { if (c > .55 && c < 2.3 && Math.random() < .5) add(3, 448 + Math.random() * 40, 470, (Math.random() - .5) * 130, -60 - Math.random() * 70, 13 + Math.random() * 13, 1.3); },
     },
+    // ここから下は、部品の表だけで動かす。parts: [重み(x, y), 軸x, 軸y, 角度(t, 怒り), 技の前の角度]・puffs: [x, y, 半径, ふくらみ(t)]・after: 仕上げのずらし
+    ...(() => {
+      const box = (x0, x1, y0, y1, f = 50) => (x, y) => E(x0 - f, x0, x) * (1 - E(x1, x1 + f, x)) * E(y0 - f, y0, y) * (1 - E(y1, y1 + f, y)), up = (y0, y1) => (x, y) => 1 - E(y0, y1, y), w = (amp, sec, ph = 0) => (t, r) => amp * (1 + .7 * r) * S(t * TAU / sec - ph), any = -400, all = 1400;
+      const beat = (c, L, k = 6) => { let v = 0; for (const b of L) if (c >= b) v = Math.max(v, Math.exp(-(c - b) * k)); return v; };
+      const rig = (period, beats, parts, puffs, emit, after, sway = .03) => ({ period, beats, thump: beats.length > 3, pose: (t, m) => ({ t, c: t % period, m, a: parts.map((p) => p[3](t, m.rage) + (p[4] || 0) * m.charge), q: puffs.map((p) => p[3](t, m)), br: S(t * TAU / 3.4), lean: m.weak * sway * S(t * TAU / 2.2) }),
+        move(o, x, y, z) { parts.forEach((p, i) => { const k = p[0](x, y); if (k > .001) turn(o, p[1], p[2], z.a[i], k); }); puffs.forEach((p, i) => puff(o, x, y, p[0], p[1], p[2], z.q[i])); if (after) after(o, x, y, z); o[1] += (y - 955) * (.010 * z.br + .014 * z.m.charge); o[0] += (x - 500) * .005 * z.br; turn(o, 500, 955, z.lean, 1); }, emit });
+      const R = Math.random, spray = (k, x, y, dx, dy, vx, vy, s, life) => (add) => add(k, x + (R() - .5) * dx, y + (R() - .5) * dy, (R() - .5) * vx, vy * (.6 + R() * .8), s * (.7 + R() * .7), life);
+      const steam = spray(2, 500, 80, 240, 40, 60, -90, 22, 1.4), pollen = spray(0, 500, 380, 620, 260, 50, -34, 7, 2.2), violet = spray(0, 690, 270, 180, 60, 90, -90, 11, 1.8), cheer = spray(0, 500, 500, 760, 500, 30, -60, 8, 1.8), wind = spray(2, 420, 860, 500, 60, 260, -40, 16, 1.2);
+      return {
+        // モッチー: いらいらして、体力が減るほど丸くふくらむ。頭から湯気
+        goo: rig(3.4, [0, 1.7], [[box(any, 200, 420, 720, 60), 262, 430, w(.05, 3.4, .8), .22], [box(800, all, 420, 720, 60), 738, 430, w(-.05, 3.4, .8), -.22], [up(250, 400), 500, 400, w(.018, 6.8), 0]], [[500, 640, 330, (t, m) => .05 * S(t * TAU / 3.4) + .10 * m.rage + .03 * m.weak + .05 * m.charge], [500, 350, 120, (t, m) => .05 * m.rage + .02 * S(t * TAU / 1.7)]], (c, add, m) => { if (m.rage || R() < .35) steam(add); }, (o, x, y, z) => { o[0] += Math.sin(y * .011 + z.t * 3.4) * 3 * (1 + z.m.rage) * (1 - E(700, 900, y)); }),
+        // 手下のプラント: 花が茎のしなりより遅れて揺れ、鉢がはずむ
+        petal: rig(2.8, [0, .7, 1.4], [[(x, y) => E(330, 372, x) * (1 - E(628, 670, x)) * (1 - E(420, 640, y)), 500, 640, w(.05, 2.8), 0], [(x, y) => (1 - E(330, 430, x)) * (1 - E(690, 780, y)), 450, 640, w(.055, 2.8, .7), .12], [(x, y) => E(570, 670, x) * (1 - E(690, 780, y)), 550, 640, w(-.055, 2.8, .9), -.12]], [[500, 800, 150, (t) => .05 * Math.abs(S(t * TAU / 1.4))]], (c, add) => { if (R() < .45) pollen(add); }, (o, x, y, z) => { o[1] -= 7 * Math.abs(S(z.t * TAU / 1.4)) * (1 - E(870, 950, y)); }),
+        // ロンド: 髪と羽が風になびく(風車の羽根は別の1枚で回る)
+        vane: rig(3.4, [0], [[(x, y) => (1 - E(330, 392, x)) * E(230, 280, y) * (1 - E(400, 470, y)) * E(262, 280, x), 392, 330, w(.05, 1.7), .16], [(x, y) => E(570, 610, x) * (1 - E(660, 690, x)) * E(230, 280, y) * (1 - E(480, 540, y)), 570, 330, w(-.05, 1.7, .4), -.16], [(x, y) => E(360, 380, x) * (1 - E(235, 262, y)), 500, 258, w(.022, 5.1), 0]], [], (c, add) => { if (R() < .5) wind(add); }, (o, x, y, z) => { if (x > 370 && y > 120 && y < 262) o[0] += 5 * S(z.t * 3.7 + y * .03) * E(120, 250, y) * (Math.abs(x - 500) > 62 ? 1 : 0); }),
+        // スエゾー: 大きな目が、狙う子をぎょろりと追う。麦の穂はしなる
+        gaze: rig(5.2, [0, 2.6], [[(x, y) => 1 - E(230, 330, y), 500, 330, w(.035, 2.6, .9), 0]], [[500, 560, 340, (t, m) => .018 * S(t * TAU / 2.6) + .03 * m.charge]], (c, add) => { if (R() < .3) cheer(add); }, (o, x, y, z) => { const c = z.c, k = 1 - E(96, 190, Math.hypot(x - 496, (y - 494) * 1.15)), q = E(.2, .34, c) * (1 - E(1.7, 1.86, c)), v = E(2.5, 2.66, c) * (1 - E(4.4, 4.56, c)); o[0] += k * (-34 * q + 30 * v) * (1 - z.m.charge) - k * 26 * z.m.charge; o[1] += k * (16 * q + 14 * v + 16 * z.m.charge) - 6 * Math.abs(S(z.t * TAU / 2.6)); }),
+        // 記録帳どろぼう: 宙に浮き、しゃくり上げて、本をぎゅっと抱える。しっぽと帽子の先が遅れる
+        ghost: rig(3.2, [0, .4, 1.6], [[(x, y) => E(720, 860, y) * E(440, 620, x), 470, 800, w(.09, 3.2, .9), 0], [(x, y) => (1 - E(120, 270, y)) * E(560, 640, x), 580, 270, w(.09, 3.2, 1.4), 0], [up(430, 540), 460, 540, w(.022, 3.2, .3), 0], [box(any, 320, 600, 770, 30), 300, 560, (t) => -.03 * Math.max(0, S(t * TAU / 1.6)), 0], [box(560, 700, 600, 770, 30), 610, 560, (t) => .03 * Math.max(0, S(t * TAU / 1.6)), 0]], [], (c, add) => { if (R() < .45) { const l = R() < .5; add(4, l ? 372 : 562, 500, (l ? -1 : 1) * (30 + R() * 40), -30, 10 + R() * 5, 1.1); } }, (o, x, y, z) => { const c = z.c, sob = beat(c, [0, .4], 7); o[1] += -16 * S(z.t * TAU / 3.2) - 9 * sob * (1 - E(480, 700, y)); }),
+        // 太鼓: ドンドン、ドドンと左右のばちを振る。打つたびに皮がふるえて、音の輪が光る
+        drum: rig(3.2, [0, .8, 1.6, 2, 2.4], [[(x, y) => (1 - E(150, 235, x)) * (1 - E(430, 560, y)), 165, 500, (t) => { const c = t % 1.6; return .30 * E(.35, 1.35, c) * (1 - E(1.5, 1.6, c)) - .10 * beat(c, [0], 5); }, -.24], [(x, y) => E(735, 800, x) * E(150, 200, y) * (1 - E(600, 680, y)), 770, 580, (t) => { const c = (t + .8) % 1.6; return -.30 * E(.35, 1.35, c) * (1 - E(1.5, 1.6, c)) + .10 * beat(c, [0], 5); }, .24]], [[430, 510, 330, (t, m) => .035 * beat(t % 3.2, [0, .8, 1.6, 2, 2.4], 7) + .04 * m.charge]], (c, add) => { if (R() < .3) cheer(add); }, (o, x, y, z) => { o[1] -= 14 * Math.abs(S(z.t * TAU / 1.6)) * (1 - E(860, 960, y)); }, .04),
+        // 隊長: 弓に合わせて上半身がゆれ、燕尾が風に広がる。弦から紫の音の粉
+        bow: rig(4, [0, 1, 2, 3], [[up(330, 620), 480, 640, w(.035, 4), .04], [(x, y) => 1 - E(170, 240, y), 460, 235, w(.035, 4, .8), 0], [(x, y) => (1 - E(300, 380, x)) * E(520, 660, y) * (1 - E(720, 800, y)), 380, 480, w(.08, 2.3), .14], [(x, y) => E(520, 580, x) * E(500, 620, y) * (1 - E(720, 800, y)), 520, 470, w(-.08, 2.3, .6), -.14]], [], (c, add) => { violet(add); }),
+        // 力自慢: 胸で大きく息をし、しっぽと鉢巻きがなびく。歓声の金の粉
+        fur: rig(2.8, [0, 1.4], [[(x, y) => E(590, 690, x) * E(330, 390, y), 590, 590, w(.085, 1.4), .10], [(x, y) => E(560, 600, x) * E(150, 175, y) * (1 - E(235, 262, y)), 565, 205, w(.12, .9), 0], [(x, y) => (1 - E(215, 285, x)) * (1 - E(180, 215, y)), 280, 90, w(.05, 2.8, 1), 0], [(x, y) => E(430, 490, x) * (1 - E(165, 190, y)), 450, 90, w(-.05, 2.8, 1), 0], [up(390, 520), 360, 540, w(.014, 2.8, .5), 0]], [[350, 640, 230, (t, m) => .045 * S(t * TAU / 2.8) + .06 * m.charge]], (c, add) => { cheer(add); }),
+      };
+    })(),
   };
 })();
 const BEAT_QUEST_FOE_GL = (() => {
   const M = .12, W = 1 + M * 2, G = 40; // 絵のまわりに取る余白(部品が動いてはみ出す分)と、網の目の数
   const VS = 'attribute vec2 p;attribute vec2 q;varying vec2 v;void main(){v=q;gl_Position=vec4(p,0.,1.);}';
   const FS = `precision mediump float;varying vec2 v;uniform sampler2D a,g,r;uniform float gi,ri,ch,cy;uniform vec3 hot;
-void main(){vec4 c=texture2D(a,v),l=texture2D(g,v),k=texture2D(r,v)*ri;float e=gi+ch*.55;
+void main(){vec4 c=texture2D(a,v),l=texture2D(g,v),k=vec4(0.);if(ri>.01)k=texture2D(r,v)*ri;float e=gi+ch*.55;
 c.rgb*=mix(vec3(1.),vec3(1.13,.88,.80),ri*.6);
 c.rgb=c.rgb*(1.-l.a*min(e,1.))+l.rgb*min(e,1.)+l.rgb*max(e-1.,0.)*.8;c.rgb=c.rgb*(1.-k.a)+k.rgb*min(e+.15,1.25);
-float n=0.;n+=texture2D(a,v+vec2(-.005,-.007)).a+texture2D(a,v+vec2(-.010,-.013)).a+texture2D(a,v+vec2(-.017,-.021)).a+texture2D(a,v+vec2(.008,-.011)).a+texture2D(a,v+vec2(.015,-.019)).a;n*=.2;
+if(ch>.01){float n=0.;n+=texture2D(a,v+vec2(-.005,-.007)).a+texture2D(a,v+vec2(-.010,-.013)).a+texture2D(a,v+vec2(-.017,-.021)).a+texture2D(a,v+vec2(.008,-.011)).a+texture2D(a,v+vec2(.015,-.019)).a;n*=.2;
 float b=exp(-pow((v.y-cy)*8.,2.))*ch,s=exp(-pow((v.y-cy-.22)*15.,2.))*ch,w=1.-.65*dot(c.rgb,vec3(.333));
-c.rgb+=hot*c.a*w*(b*.34+s*.20+(1.-n)*ch*.62);c.a=max(c.a,0.);gl_FragColor=c;}`;
+c.rgb+=hot*c.a*w*(b*.34+s*.20+(1.-n)*ch*.62);}c.a=max(c.a,0.);gl_FragColor=c;}`;
   const PV = 'attribute vec4 p;attribute vec2 k;varying vec2 z;void main(){gl_Position=vec4(p.xy,0.,1.);gl_PointSize=p.z;z=vec2(k.x,p.w);}';
   const PF = `precision mediump float;varying vec2 z;uniform vec3 hot;
 void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),k=z.x;
 if(k<.5){float f=exp(-r*r*3.2)*z.y;gl_FragColor=vec4(mix(hot,vec3(1.,.95,.7),exp(-r*r*14.))*f,0.);return;}
 if(k<2.5&&k>1.5){float f=max(0.,1.-r);f*=f*z.y*.5;gl_FragColor=vec4(vec3(.86,.77,.60)*f,f);return;}
+if(k>3.5){float q=length(vec2(d.x*1.5,d.y+max(0.,-d.y)*.0)),f=(1.-smoothstep(.62,.78,q))*z.y;gl_FragColor=vec4(mix(vec3(.42,.74,.95),vec3(.95,1.,1.),exp(-dot(d+.2,d+.2)*8.))*f,f);return;}
 vec2 e=vec2(d.x*.8+d.y*.6,d.y*.8-d.x*.6);float q=max(abs(e.x)*1.15,abs(e.y)*1.5+e.x*.25),m=1.-smoothstep(.72,.86,q),o=1.-smoothstep(.52,.62,q);
-vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.98,.70,.22);b*=.72+.5*step(e.y,e.x*.6-.05)+.35*exp(-dot(e+.25,e+.25)*9.);b=mix(k<1.5?vec3(.16,.12,.10):vec3(.29,.15,.05),b,o);float f=m*z.y;gl_FragColor=vec4(b*f,f);}`;
+vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+.35*exp(-dot(e+.25,e+.25)*9.);b=mix(k<1.5?vec3(.16,.12,.10):vec3(.66,.42,.20),b,o);float f=m*z.y;gl_FragColor=vec4(b*f,f);}`;
   const make = (cv, img, rig, hot) => {
     const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) return null;
     const prog = (v, f) => { const P = gl.createProgram(); for (const [t, x] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, x); gl.compileShader(h); gl.attachShader(P, h); } gl.linkProgram(P); return gl.getProgramParameter(P, gl.LINK_STATUS) ? P : null; };
@@ -72,7 +111,8 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.98,.70,.22);b*=.72+.5*step(e.y,e.x*.6-.05)+
     const tex = (i, u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); if (i) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); };
     img.forEach(tex);
     const n = (G + 1) * (G + 1), P = new Float32Array(n * 2), Q = new Float32Array(n * 2), I = new Uint16Array(G * G * 6); let j = 0;
-    for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const i = y * (G + 1) + x; Q[i * 2] = x / G; Q[i * 2 + 1] = y / G; if (x < G && y < G) { I.set([i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1], j); j += 6; } }
+    const see = (() => { const k = document.createElement('canvas'), N = G * 4; k.width = k.height = N; const c = k.getContext('2d', { willReadFrequently: true }); for (const i of img) if (i) c.drawImage(i, 0, 0, N, N); const d = c.getImageData(0, 0, N, N).data; k.width = k.height = 1; return (x, y) => { for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (d[((y * 4 + b) * N + x * 4 + a) * 4 + 3]) return true; return false; }; })(); // 絵の無い升は描かない
+    for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const i = y * (G + 1) + x; Q[i * 2] = x / G; Q[i * 2 + 1] = y / G; if (x < G && y < G && see(x, y)) { I.set([i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1], j); j += 6; } }
     const buf = (t, d, u) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, u); return b; }, bp = buf(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW), bq = buf(gl.ARRAY_BUFFER, Q, gl.STATIC_DRAW); buf(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
     const MAX = 90, D = new Float32Array(MAX * 6), bd = buf(gl.ARRAY_BUFFER, D, gl.DYNAMIC_DRAW), bits = [], U = {}; for (const k of ['a', 'g', 'r', 'gi', 'ri', 'ch', 'cy', 'hot']) U[k] = gl.getUniformLocation(A, k); const hotB = gl.getUniformLocation(B, 'hot');
     const a0 = gl.getAttribLocation(A, 'p'), a1 = gl.getAttribLocation(A, 'q'), b0 = gl.getAttribLocation(B, 'p'), b1 = gl.getAttribLocation(B, 'k'); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
@@ -83,10 +123,10 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.98,.70,.22);b*=.72+.5*step(e.y,e.x*.6-.05)+
         for (let i = 0; i < n; i++) { const x = Q[i * 2] * 1000, y = Q[i * 2 + 1] * 1000; o[0] = x; o[1] = y; rig.move(o, x, y, z); P[i * 2] = cx(o[0]); P[i * 2 + 1] = cy(o[1]); }
         let hit = 0; for (const b of rig.beats) { const d = c - b; if (d >= 0) hit = Math.max(hit, Math.exp(-d * 3.4)); }
         gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(A);
-        gl.uniform1i(U.a, 0); gl.uniform1i(U.g, 1); gl.uniform1i(U.r, 2); gl.uniform1f(U.gi, (img[2] ? .84 + .42 * hit : .82 + .18 * Math.sin(t * 1.75)) + .15 * m.rage); gl.uniform1f(U.ri, m.rage); gl.uniform1f(U.ch, m.charge); gl.uniform1f(U.cy, 1.15 - (t * .62 % 1) * 1.45); gl.uniform3fv(U.hot, hot);
-        gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P); gl.enableVertexAttribArray(a0); gl.vertexAttribPointer(a0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.enableVertexAttribArray(a1); gl.vertexAttribPointer(a1, 2, gl.FLOAT, false, 0, 0); gl.drawElements(gl.TRIANGLES, I.length, gl.UNSIGNED_SHORT, 0);
+        gl.uniform1i(U.a, 0); gl.uniform1i(U.g, 1); gl.uniform1i(U.r, 2); gl.uniform1f(U.gi, (rig.beats.length > 1 && (img[2] || rig.thump) ? .84 + .42 * hit : .82 + .18 * Math.sin(t * 1.75)) + .15 * m.rage); gl.uniform1f(U.ri, m.rage); gl.uniform1f(U.ch, m.charge); gl.uniform1f(U.cy, 1.15 - (t * .62 % 1) * 1.45); gl.uniform3fv(U.hot, hot);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P); gl.enableVertexAttribArray(a0); gl.vertexAttribPointer(a0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.enableVertexAttribArray(a1); gl.vertexAttribPointer(a1, 2, gl.FLOAT, false, 0, 0); gl.drawElements(gl.TRIANGLES, j, gl.UNSIGNED_SHORT, 0);
         owe += dt; while (owe > .1) { owe -= .1; rig.emit(c, add, m); if (m.charge > .3) { const q = Math.random() * 6.283, d = 300 + Math.random() * 170; add(0, 480 + Math.cos(q) * d, 520 + Math.sin(q) * d, -Math.cos(q) * d * 1.1, -Math.sin(q) * d * 1.1, 9 + Math.random() * 9, .8); } }
-        let k = 0; for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; if (b.t >= b.life) { bits.splice(i, 1); continue; } if (b.k === 1 || b.k === 3) b.vy += 620 * dt; else if (b.k === 2) b.vy += 130 * dt; b.x += b.vx * dt; b.y += b.vy * dt; const f = b.t / b.life; D.set([cx(b.x), cy(b.y), b.s * px * 2 * (b.k === 2 ? 1 + f * 1.6 : 1), Math.min(1, f * 9) * (b.k === 0 ? 1 - f : Math.min(1, (1 - f) * 4)), b.k, 0], k++ * 6); }
+        let k = 0; for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; if (b.t >= b.life) { bits.splice(i, 1); continue; } if (b.k === 1 || b.k >= 3) b.vy += 620 * dt; else if (b.k === 2 && b.vy >= 0) b.vy += 130 * dt; b.x += b.vx * dt; b.y += b.vy * dt; const f = b.t / b.life; D.set([cx(b.x), cy(b.y), b.s * px * 2 * (b.k === 2 ? 1 + f * 1.6 : 1), Math.min(1, f * 9) * (b.k === 0 ? 1 - f : Math.min(1, (1 - f) * 4)), b.k, 0], k++ * 6); }
         if (k) { gl.useProgram(B); gl.uniform3fv(hotB, hot); gl.bindBuffer(gl.ARRAY_BUFFER, bd); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D.subarray(0, k * 6)); gl.enableVertexAttribArray(b0); gl.vertexAttribPointer(b0, 4, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(b1); gl.vertexAttribPointer(b1, 2, gl.FLOAT, false, 24, 16); gl.drawArrays(gl.POINTS, 0, k); }
         return true;
       },
@@ -101,11 +141,11 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
     const cv = ref.current; let dead = false, K = null, raf = 0, last = 0, t = 0, c = 0, rg = now.current.rage, wk = now.current.weak; if (!cv) return undefined;
     const load = (u) => new Promise((ok, ng) => { if (!u) { ok(null); return; } const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; });
     const stop = () => { cancelAnimationFrame(raf); if (K) { K.free(); K = null; } };
-    const tick = (at) => { if (dead) return; raf = requestAnimationFrame(tick); const d = at - last; if (d < 30) return; last = at; // 1秒に30コマまで
+    const tick = (at) => { if (dead) return; raf = requestAnimationFrame(tick); const d = at - last; if (d < 40) return; last = at; // 1秒に24コマまで(息とゆれの動きなので足りる。重さを抑える)
       const root = cv.closest('[data-beat-quest-battle]'); if (document.hidden || root && root.hasAttribute('data-bq-scene-wait')) return; // 技の場面で隠れている間は描かない
       const s = Math.min(.05, d / 1000), m = now.current, go = (a, b, r) => a + Math.max(-s * r, Math.min(s * r, b - a)); t += s * (1 + .45 * rg); c = go(c, m.charge, 1.6); rg = go(rg, m.rage, 1.2); wk = go(wk, m.weak, 1);
       if (!K.draw(t, s, { charge: c, rage: rg, weak: wk })) { dead = true; stop(); onReady(false); } };
-    Promise.all([art.body, art.glow, art.rage].map(load)).then((L) => { if (dead) return; const px = Math.min(900, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))); if (!px) return; cv.width = cv.height = px; try { K = BEAT_QUEST_FOE_GL.make(cv, L, BEAT_QUEST_FOE_RIG[kind], hot); } catch (e) { K = null; } if (!K) return; K.draw(0, 0, { charge: 0, rage: rg, weak: wk }); onReady(true); raf = requestAnimationFrame(tick); }).catch(() => {});
+    Promise.all([art.body, art.glow, art.rage].map(load)).then((L) => { if (dead) return; const px = Math.min(660, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))); if (!px) return; cv.width = cv.height = px; try { K = BEAT_QUEST_FOE_GL.make(cv, L, BEAT_QUEST_FOE_RIG[kind], hot); } catch (e) { K = null; } if (!K) return; K.draw(0, 0, { charge: 0, rage: rg, weak: wk }); onReady(true); raf = requestAnimationFrame(tick); }).catch(() => {});
     return () => { dead = true; stop(); };
   }, [art, kind]);
   return <canvas ref={ref} className="puppet" aria-hidden="true" />;
@@ -119,8 +159,9 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
     <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
       <i className="shade" />
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
+      {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
       <div className="body">
-        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look) : stage.art.body} onError={() => setBad(true)} alt="" draggable={false} />
+        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onError={() => setBad(true)} alt="" draggable={false} />
         {!down && !bad ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
       </div>
       {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
@@ -132,8 +173,8 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
 const BEAT_QUEST_FOE_MET = new Set();
 const beatQuestFoeFxMode = () => (typeof beatQuestFxMode === 'function' ? beatQuestFxMode() : 'full');
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
-  const long = React.useRef(!BEAT_QUEST_FOE_MET.has(b.foe.look) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
-  React.useEffect(() => { BEAT_QUEST_FOE_MET.add(b.foe.look); const dB = BEAT_QUEST_SE.master, on = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', T = [];
+  const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
+  React.useEffect(() => { BEAT_QUEST_FOE_MET.add(stage.no); const dB = BEAT_QUEST_SE.master, on = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', T = [];
     if (on) for (const [at, key, db] of long ? [[0, 'boss-rise', -9], [490, 'k-quake-2', -7], [1040, 'k-quake-1', -3], [hit, 'boss-slam', 0], [hit + 20, 'low-3', -3]] : [[0, 'foe-wave', -6], [hit, 'boss-slam', -1]]) T.push(setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile(key), { db: dB + db, now: true }), at));
     T.push(setTimeout(onDone, long ? 2900 : 1300)); return () => T.forEach(clearTimeout); }, []);
   return (
@@ -146,16 +187,21 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
     </div>
   );
 };
+// 手下の戦い: 同じ夕日の中に立たせるだけの軽い形(動かない重ねが1枚と、絵の形に抜いた明暗が1枚)
+const BeatQuestFoeLight = ({ src }) => <i className="bqfl-lit" aria-hidden="true" style={{ '--art': `url('${src}')` }} />;
 const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl-sun{position:absolute;inset:0;pointer-events:none;background:radial-gradient(46% 40% at 57% 34%,#fff1b87a,#ffd98a30 55%,transparent 78%),linear-gradient(#2b1a3a70,#2b1a3a24 34%,transparent 52%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c)}
 .bqp-foe-art.bqfl{--z:min(calc(var(--s)*1cqh),97cqw);width:var(--z);height:var(--z);right:auto;left:calc(var(--x)*1cqw - var(--z)/2);top:calc(var(--ft)*1cqh - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
 .bqp-foe-art.bqfl img{filter:none;animation:none}
 .bqp-field.foeturn .bqp-foe-art.bqfl{transform:scale(1.06)}
 .bqp-foe-art.bqfl::before{left:8%;right:8%;bottom:-1.5%;height:12%;background:radial-gradient(50% 50%,#0f0806d9,#0f08067a 56%,transparent)}
+.bqfl-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--art) center bottom/contain no-repeat;mask:var(--art) center bottom/contain no-repeat;background:linear-gradient(0deg,#1d1226b8 2%,#2b1a3a80 26%,#2b1a3a30 58%,transparent 78%),linear-gradient(158deg,#ffe2a066,transparent 34%);animation:bqBreath 3.1s ease-in-out infinite;transform-origin:50% 100%}
 .bqfl .body{position:absolute;inset:0;transform-origin:50% 96%;animation:bqflBreath 3.6s ease-in-out infinite;will-change:transform}
+.bqp-foe-art.bqfl img.spin{inset:auto;left:calc(var(--px) - var(--pw)/2);top:calc(var(--py) - var(--pw)/2);width:var(--pw)!important;height:var(--pw)!important;transform-origin:50% 50%;animation:bqflSpin 9s linear infinite!important}.bqfl.rage img.spin{animation-duration:3.4s!important}.bqfl.down img.spin{opacity:.4;animation:none!important}
+@keyframes bqflSpin{to{transform:rotate(360deg)}}
 .bqfl .shade{position:absolute;left:0;right:0;top:93%;height:44%;background:var(--shade) center/100% 100% no-repeat;opacity:.5;transform:skewX(-9deg);transform-origin:50% 0}
 .bqfl .puppet{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0}
-.bqfl.live .puppet{opacity:1}.bqfl.live .body{visibility:hidden}.bqfl.live :is(.body,img){animation:none!important}
+.bqfl.live .puppet{opacity:1}.bqfl.live .body{visibility:hidden}.bqfl.live :is(.body,.body img){animation:none!important}
 .bqfl img.glow{animation:bqflGlow 3.6s ease-in-out infinite!important}
 .bqfl.rock img.glow{animation:bqflDrum 2.8s ease-out infinite!important}
 .bqfl img.ragecrack{opacity:0;transition:opacity .8s}
@@ -165,17 +211,19 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl .dust{position:absolute;left:var(--dx);top:88%;width:38%;height:15%;border-radius:50%;background:radial-gradient(50% 50%,#ead9b5c4,#d9c39a66 48%,transparent);opacity:.5}
 .bqfl .d1{--dx:2%;--go:-16%}.bqfl .d2{--dx:60%;--go:16%}.bqfl .d3{--dx:31%;--go:0%}
 .bqfl.rock .dust{animation:bqflDust 2.8s ease-out infinite}
-.bqfl.crumb .dust{animation:bqflDust 3.6s ease-out infinite}
+.bqfl:not(.rock) .dust{animation:bqflDust 3.6s ease-out infinite}
+.bqfl.live .dust{animation:none!important;opacity:.32} /* 部品の面が動いている間は、粒をそちらで描くので止める */
 @keyframes bqflBreath{50%{transform:scale(1.014,1.03)}}
 @keyframes bqflSway{0%,100%{transform:rotate(-1.6deg)}30%{transform:rotate(1.1deg) scale(1.01,.985)}62%{transform:rotate(1.8deg)}80%{transform:rotate(-.4deg) scale(1.008,.99)}}
 @keyframes bqflGlow{0%,100%{opacity:.72}50%{opacity:1}}
 @keyframes bqflDrum{0%{opacity:.62}5%{opacity:1}28%{opacity:.68}38%{opacity:.95}44%{opacity:.8}50%{opacity:1}84%,100%{opacity:.62}}
 @keyframes bqflDust{0%{opacity:.2;transform:scale(.72,.6)}12%{opacity:.85}60%,100%{opacity:.12;transform:translate(var(--go),-22%) scale(1.24,1.1)}}
 .bqp-main:not(.bqp-wide) .bqp-sub{flex-flow:row wrap;align-items:center;max-width:36cqw}
+.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next{padding:2px 6px 3px 5px;gap:0 4px;align-items:center}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next img{width:20px!important;height:20px!important}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next small{flex-wrap:nowrap;gap:3px;font-size:10px;letter-spacing:-.04em}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next :is(b,strong){line-height:1.12}
 @container bqcamp (max-height:655px){.bqp-main:not(.bqp-wide) .bqp-sub{max-width:none;flex-flow:column;align-items:flex-start}.bqp-foe-art.bqfl{--z:calc(var(--sS)*1cqh);left:calc(var(--xS)*1cqw - var(--z)/2);top:calc(99cqh - var(--z)*.957)}}
 .bqp-wide .bqp-foe-art.bqfl{--z:calc(var(--sW)*1cqh);width:var(--z);height:var(--z);right:auto;left:calc(var(--xW)*1cqw - var(--z)/2);top:calc(98cqh - var(--z)*.957)}
 .bqv-camp .bqp-wide .bqp-sub>.steps+.tag,.bqv-camp .bqp-wide .bqp-sub>.tag:first-of-type{position:static} /* 横は、苦手の札をダメージの数字に重ねない */
-@media(prefers-reduced-motion:reduce){.bqfl .body,.bqfl .dust{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.bqfl-lit,.bqfl img.spin,.bqfl .body,.bqfl .dust{animation:none!important}}
 .bqfi{position:absolute;inset:0;z-index:8;overflow:hidden;container:bqfi / size;background:#0b0710;animation:bqfiOut var(--d) linear both}
 .bqfi .ground{position:absolute;inset:0;animation:bqfiQuake var(--hit) linear both,bqfiLand .5s var(--hit) ease-out}
 .bqfi .sky{position:absolute;inset:-3%;background:linear-gradient(#0b0710d9,#1c0f1a66 45%,#0b0710e6),var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
