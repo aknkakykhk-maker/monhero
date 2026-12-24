@@ -169,7 +169,10 @@ const beatQuestExDraw = (g, A, ph, t, T) => {
   } else if (ph[0] === 'scene') { // 作り込んだ場面: 絵は表の draw、ダメージの数字はここで共通に出す
     const sc = A.scene, ts = Math.min(ph[4], ph[3] + t), K = beatQuestSceneKit({ g, W, H, wide, U, cx, L, T, tick, cl, out, inn, back, rnd, alpha, sp, mon, fill, flash, glow, rays, rush, ring, vein, bits, text, shake }, A); fill('#0a0716'); sc.draw(K, ts);
     const n = sc.hits.length, k = sc.hits.filter((x) => ts >= x).length, since = k ? ts - sc.hits[k - 1] : 0, big = k === n, at = sc.num ? sc.num(ts, wide) : [0.5, 0.17];
-    if (k && A.v > 0 && !A.demo && !(big && since > 1500)) text((big ? A.v : Math.round(A.v * (k / n) * 0.86)).toLocaleString(), W * at[0], H * at[1], Math.min(W * 0.24, wide ? H * 0.24 : 104) * (big ? 1 : at[2] || 1), { c: '#ffe04d', edge: '#4a160b', k: 0.2, font: "BqImpactDigits,'Arial Black',sans-serif", z: 1 + (big ? 0.7 : 0.3) * (1 - out(since / 140)), rot: -0.05, a: 1 - cl((since - (big ? 1250 : 420)) / 250) });
+    const nf = "BqImpactDigits,'Arial Black',sans-serif", ns = (big ? A.v : Math.round(A.v * (k / n) * 0.86)).toLocaleString(), nz = Math.min(W * 0.24, wide ? H * 0.24 : 104) * (big ? 1 : at[2] || 1); let ny = H * at[1];
+    // 横画面で右上に出る数字は、「飛ばす」のボタン(右10・上8・64×44)の下まで下げる。縦は変えない
+    if (wide && k) { g.font = `900 ${nz}px ${nf}`; const w = g.measureText(ns).width; if (W * at[0] + w / 2 > W - 84) ny = Math.max(ny, 58 + nz * 0.46 + w * 0.025); }
+    if (k && A.v > 0 && !A.demo && !(big && since > 1500)) text(ns, W * at[0], ny, nz, { c: '#ffe04d', edge: '#4a160b', k: 0.2, font: nf, z: 1 + (big ? 0.7 : 0.3) * (1 - out(since / 140)), rot: -0.05, a: 1 - cl((since - (big ? 1250 : 420)) / 250) });
     if (A.short && ts - ph[3] < 1500) nameAt(H * (wide ? 0.14 : 0.1), Math.min(W * 0.12, wide ? H * 0.14 : 48), (ts - ph[3]) * 2.6, 1 - cl((ts - ph[3] - 1250) / 250));
     if (big && since > 300 && A.note && !A.board) text(A.note, cx, wide ? H * 0.95 : H * 0.9, wide ? 14 : 16, { edge: L.deep, k: 0.32, a: cl((since - 300) / 160) * (ph[2] >= 0 ? 0 : 1) }); /* 効果の板を後に出す時は、A.board を true にすると、この小さい字は出ない */
     const veil = sc.stage ? '#0a0716' : '#ffffff'; /* 舞台のある場面は、白い全面の光を決まる瞬間の1回だけにする */ flash(ph[3] === 0 || A.short ? 0.8 * (1 - cl(t / 140)) : 0, veil); if (A.last) flash(cl((t - ph[1] + 160) / 160), veil);
