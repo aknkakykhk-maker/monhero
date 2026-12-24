@@ -45,11 +45,11 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/card から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 大会用の game.js を変えたら、窓口へ「card-tournament-run の配り直し」を頼む(部は Supabase に触れない)
 - カードの数字・ルールの釣り合いは自分で決めず、案を窓口へ
 - ランキング・戦績の送信を変えるときは ミハリ確認が要る(node tools/ctx.js gate が判定)
