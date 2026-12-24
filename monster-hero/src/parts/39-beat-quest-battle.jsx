@@ -192,6 +192,10 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs .band{position:absolute;left:16px;right:16px;top:calc(12px + var(--mh-sa-top,0px));z-index:3;display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 12px;border-radius:12px;background:#0f0b22;border:1px solid #3b3566;font-size:16px;font-weight:900;white-space:nowrap;min-width:0}
 .mhqs .band em{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mhqs .band small{font-size:11px;color:#fde68a;flex:0 0 auto}
+/* 敵の攻撃の題は「敵の名前の」と「技名」の間で折れて2行まで(r1222-065)。帯が下の敵のライフに掛からないよう、行間と余白を詰める */
+.mhqs-foe .band{align-items:center;padding-block:5px}
+.mhqs-foe .band em{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15;font-size:15px;text-align:center}
+@media (max-width:360px){.mhqs-foe .band em{font-size:14px}.mhqs-foe .band{gap:6px;padding-inline:10px}}
 .mhqs .band .fin{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:900;color:#1a1300;background:#fde047;padding:1px 6px;border-radius:8px;align-self:center}
 .mhqs .foe{position:absolute;left:30%;right:0;top:11%;height:40%}
 .mhqs .foe img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -702,7 +706,7 @@ const BeatQuestScene = ({ b, onDone }) => {
 
       </div>
       <div className="ui">
-        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
+        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{last.k === 'foe' ? <>{beatQuestFoeNameWrap(b.foe.name)}の<wbr />「{last.tech}」</> : label}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
         <div className="foe">
           {last.k === 'ally' ? <div className="hit-readout" data-wide-face={b.foe.sp === 'Ghost' ? "1" : undefined}>
             {last.crit && shown > 0 ? (sup
@@ -826,6 +830,8 @@ const beatQuestPredictAlly = (b, i, tech) => {
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
   return { lo: a, hi: z, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && z >= b.foe.hp };
 };
+// 敵の名前は「の」のあとと、ひらがなからカタカナに変わる所で折れる(1行に入る名前は折れない)
+const beatQuestFoeNameWrap = (name) => String(name || '').replace(/の(?=.)|[ぁ-ん](?=[ァ-ヶ])/g, '$&\n').split('\n').map((x, i) => <React.Fragment key={i}>{i ? <wbr /> : null}{x}</React.Fragment>);
 // 敵の次の行動と、防がなかったときのダメージ(全員に … 1体ぶん)。敵がこのラウンドに動き終えていたら次のラウンドの技
 const beatQuestPredictFoe = (b) => {
   if (!b || b.over || !(b.foe.hp > 0) || typeof beatQuestFoeTechNow !== 'function') return null;
@@ -1405,7 +1411,11 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 物語の専用技だけ。横幅が足りない時は敵の名前を先に縮めて、構えている技は最後まで読めるようにする。 */
 .bqv-original-foe-head{container-type:inline-size}
 .bqv-original-foe-head h3{display:flex;align-items:baseline}
-.bqv-original-foe-head .bqv-original-actor{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqv-original-foe-head .bqv-original-actor{flex:0 1 auto;min-width:0}
+/* 長い敵の名前は切らずに2行へ(2026-12-22 社長「うまくはいるようにできない？」)。字は12pxより小さくしない */
+.bqv-camp .bqv-foe .info .nm b{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.12}
+.bqv-camp .bqv-wide .bqv-foe .info .nm b[data-long]{font-size:clamp(13px,calc(150px / var(--bq-nm-n)),16px)}
+.bqv-camp .bqv-original-foe-head h3{flex-wrap:wrap;overflow:visible;row-gap:0;line-height:1.2}
 .bqv-original-foe-head .bqv-original-move{flex:0 0 auto;white-space:nowrap;font-size:min(1em,8.9cqw)}
 
 .bqv-camp .bqv-noted-head>div>small{display:block}
@@ -1455,7 +1465,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
-        <p className="nm"><BeatQuestEl el={el} /><b style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
+        <p className="nm"><BeatQuestEl el={el} /><b data-long={String(b.foe.name || '').length > 8 ? '1' : undefined} style={{ '--bq-nm-n': String(b.foe.name || '').length }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}</p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
           {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
@@ -1603,7 +1613,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
       <div data-beat-quest-foe className="bqp-plate">
-        <p className="nm"><BeatQuestEl el={beatQuestElOf(b.foe.sp)} /><b>{b.foe.name}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
+        <p className="nm"><BeatQuestEl el={beatQuestElOf(b.foe.sp)} /><b style={{ '--n': Math.max(1, String(b.foe.name || '').length) }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
           <span className="hpn"><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b>/{max.toLocaleString()}</span></p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
@@ -1634,7 +1644,7 @@ const BeatQuestBossIntro = ({ b, paused }) => {
   const due = !!key && b.foe.kind === 'boss' && !b.log.length && !b.over && !paused;
   const [on, setOn] = React.useState(false);
   React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; setOn(true); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => clearTimeout(t); }, [due, key]);
-  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{b.foe.name}</b></p></div> : null;
+  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p></div> : null;
 };
 const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false }) => {
   const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX, name = m.name || beatQuestMonName(m.sp);
@@ -2585,7 +2595,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-field.foeturn .p0{height:46cqh;width:50cqw}
 .bqp-plate{position:absolute;z-index:4;left:0;right:0;top:0;padding:5px 10px 9px;background:linear-gradient(#20160dee,#20160dc4 70%,transparent);color:#fff3d6}
 .bqp-plate .nm{display:flex;align-items:center;gap:5px;margin:0;min-width:0}
-.bqp-plate .nm>b{font:900 20px/1.3 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bqp-plate .nm>b{--fs:20px;font:900 clamp(14px,calc((100cqw - 205px) / var(--n,6)),var(--fs))/1.12 var(--bq-serif);min-width:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance} /* 長い名前は字を14pxまで小さくし、それでも入らない時だけ「の」のあとで2行(r1222-065) */
 .bqp-plate .nm>small{flex:none;font-size:11px;font-weight:800;color:#ffd58a}
 .bqp-plate .hpn{margin-left:auto;flex:none;font-size:11px;font-weight:700;color:#e9d6b0;font-variant-numeric:tabular-nums}
 .bqp-plate .hpn b{font-size:20px;font-weight:900;color:#fff}
@@ -2593,7 +2603,11 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-plate .bqv-bar i{inset-block:3px}
 .bqv-camp .bqp-plate .bqv-bar i.cur{background:url('images/ui/beat-quest-battle/battle-gauge-enemy.png') center/100% 100%}
 .bqp-sub{position:absolute;z-index:4;left:10px;top:58px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.bqp-sub .bqp-next{position:static;margin:3px 0 0 -10px}
+.bqp-sub .bqp-next{position:static;margin:3px 0 0 -10px;display:grid;grid-template-columns:auto auto;gap:1px 5px;justify-content:start;max-width:36cqw;padding:4px 9px 4px 7px} /* 縦は細く積んで、右に立つ敵の顔にかけない */
+.bqp-sub .bqp-next small{flex-wrap:wrap;gap:1px 5px}.bqp-sub .bqp-next .bqv-dan{margin:0}.bqp-next .all{white-space:nowrap}
+.bqp-sub .bqp-next>div{display:contents}
+.bqp-sub .bqp-next>div>b{grid-column:1/-1;font-size:min(12px,calc((36cqw - 17px)/9));max-width:none;white-space:nowrap;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",sans-serif} /* 技名は9字まで。札の幅いっぱいの1行に置いて、最後の1字だけ折れないように。明朝の無い端末で、英字だけ別の形にならないように */
+.bqp-sub .bqp-next strong{grid-column:1/-1;font-size:15px;line-height:1.2}
 .bqp-sub .steps{display:flex;gap:5px;padding:2px 1px}
 .bqp-sub .steps i{width:10px;height:10px;transform:rotate(45deg);border:2px solid #fff0cb;background:#2b1d12;box-shadow:0 1px 2px #000a}
 .bqp-sub .steps .done{background:#b99a62}
@@ -2610,7 +2624,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-next .all{flex:none;font:900 13px/1 var(--bq-serif);color:#ffd9b0}
 .bqp-next>div{flex:0 0 auto}
 .bqp-next small{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#ffd9bd;white-space:nowrap}
-.bqp-next>div>b{display:block;font:900 13px/1.25 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6.5em}
+.bqp-next>div>b{display:block;font:900 12px/1.3 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.6em} /* 技名は9字まで。最後まで読める幅にする */
 .bqp-next strong{flex:none;font-size:16px;font-weight:900;color:#ffb59c;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bqp-next.now{top:auto;left:50%;bottom:4cqh;transform:translateX(-50%);max-width:94cqw;z-index:5;padding:9px 16px}
 .bqp-next.now>div>b{display:none}.bqp-next.now small{font-size:11px}.bqp-next.now strong{font-size:32px;line-height:1.1;color:#fff}.bqp-next.now img{width:44px;height:44px}.bqp-next.now .all{font-size:20px}
@@ -2662,10 +2676,12 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqp-pred b{font-size:24px}
  .bqp-mem{padding-inline:6px}.bqp-mem .lf b{font-size:16px}
  .bqv-camp .bqp-main .bqb{min-height:46px}
- .bqp-plate .nm>b,.bqp-plate .hpn b{font-size:16px}
+ .bqp-plate .nm>b{--fs:16px}.bqp-plate .hpn b{font-size:16px}
  .bqp-sub,.bqp-order{top:50px}
- .bqp-order{right:auto;left:88px} /* 背の高い敵の顔に、番の順の顔が重ならない所へ */
+ .bqp-order{right:auto;left:98px;gap:1px} /* 背の高い敵の顔に、番の順の顔が重ならない所へ */
  .bqp-next{top:78px;padding:3px 8px}.bqp-next:not(.now) :is(b,.bqv-dan){display:none}.bqp-next img{width:24px;height:24px}
+ .bqp-sub .bqp-next{max-width:none;padding:3px 8px 3px 6px;margin-top:0;align-items:center}.bqp-sub .bqp-next strong{line-height:1.1}.bqp-sub .bqp-next img{width:20px;height:20px}.bqp-sub .bqp-next .all{font-size:12px}
+ .bqp-sub>.tag:first-of-type,.bqp-sub>.steps+.tag{position:absolute;left:102px;top:32px;white-space:nowrap} /* 低い画面は、次の攻撃の札を上げて味方の顔にもかけない */
  .bqp-next.now{padding:5px 12px}.bqp-next.now strong{font-size:24px}.bqp-next.now img{width:36px;height:36px}
  .bqv-camp .bqp-order .now img,.bqv-camp .bqp-order img.now{width:30px;height:30px}
  .bqv-camp .bqp-order img{width:22px;height:22px}
@@ -2740,7 +2756,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-boss img{position:absolute!important;left:-6%;top:6%;width:112%!important;height:66%!important;max-width:none;object-fit:contain;object-position:center;animation:bqpBossArt 1.35s cubic-bezier(.15,.8,.3,1) both;filter:drop-shadow(-2px -2px 0 #ffe9b0) drop-shadow(0 14px 10px #000)}
 .bqp-boss p{position:absolute;left:0;right:0;top:66%;margin:0;padding:12px 10px 14px;text-align:center;color:#fff3d6;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 14px / 0 stretch;animation:bqpBossName 1.35s cubic-bezier(.15,.9,.3,1) both}
 .bqp-boss small{display:block;font:900 13px/1.3 var(--bq-serif);color:#ffd58a;letter-spacing:.2em}
-.bqp-boss b{display:block;font:900 min(11cqw,46px)/1.15 var(--bq-serif);white-space:nowrap}
+.bqp-boss b{display:block;font:900 min(11cqw,46px)/1.15 var(--bq-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 @keyframes bqpBossOut{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
 @keyframes bqpBossArt{0%{transform:scale(1.7) translateY(8%);filter:brightness(0)}22%{transform:scale(1.06);filter:brightness(0)}30%{filter:brightness(2.2) drop-shadow(0 0 0 #000)}46%{transform:scale(1);filter:none}100%{transform:scale(1.05)}}
 @keyframes bqpBossName{0%,14%{transform:translateX(-105%)}30%{transform:none}84%{transform:none}100%{transform:translateX(16%)}}
@@ -3016,7 +3032,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
         </>) : foeTech ? (<>
           <div className="head bqv-noted-head">{foeTech.chartId && foeTech.id.startsWith('bq-story-') ? (
             <div className="bqv-original-foe-head"><h3 title={b.foe.name + 'の「' + foeTech.name + '」'}><span className="bqv-original-actor">{b.foe.name}の</span><span className="bqv-original-move">「{foeTech.name}」</span></h3></div>
-          ) : <div><h3>{b.foe.name}の「{foeTech.name}」</h3></div>}{logKnob}</div>
+          ) : <div className="bqv-original-foe-head"><h3><span className="bqv-original-actor">{b.foe.name}の</span><span className="bqv-original-move">「{foeTech.name}」</span></h3></div>}{logKnob}</div>
           <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
           <div data-beat-quest-guard-acts className="bqv-techs">
             <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => setGPick('guard')}>

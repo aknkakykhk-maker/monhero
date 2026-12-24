@@ -1257,11 +1257,13 @@ function MonsterHeroGame() {
   const CATCH_UP_SPEED = 4;
   // 追いつきをいつまで続けるか(時刻)。0なら追いつき中でない
   const catchUpUntilRef = useRef(0);
+  const quickLoopClockRef = useRef(null); // 1周の時間の記録(45-quick-loop-time.jsx)。battleMs で速回しの印を付ける
   const battleMs = useCallback((baseMs) => {
     const base = Math.max(0, Math.round(baseMs / normalizeBattleSpeed(battleSpeedRef.current)));
-    if (catchUpUntilRef.current > Date.now()) return Math.max(0, Math.round(base / CATCH_UP_SPEED));
+    if (catchUpUntilRef.current > Date.now()) { if (quickLoopClockRef.current) quickLoopClockRef.current.fast = true; return Math.max(0, Math.round(base / CATCH_UP_SPEED)); }
     // 事件簿を読んでいるあいだの3倍(上の xmasNovelQuickBoostNow)。追いつきと重ねない(追いつきのほうが速いので、そちらを優先)
     const boost = xmasNovelQuickBoostNow();
+    if (boost > 1 && quickLoopClockRef.current) quickLoopClockRef.current.fast = true;
     return boost > 1 ? Math.max(0, Math.round(base / boost)) : base;
   }, []);
   // 固有技(必殺技)を放った瞬間の衝撃(2026-10-02 ユーザー指示「全てのモンスターの固有技のモーションを強化してほしい」)。
@@ -4737,12 +4739,22 @@ function MonsterHeroGame() {
       setRhythmRanking({ status:'error', entries:[], error:e?.message || String(e), songId:song.songId, difficultyId:diff });
     }
   }, [settleRhythmRankingSubmit]);
+  // 全国ランキングの「みんな」の行から、その曲のその難易度の曲選びへ飛ぶ(2026-12-24 r1223-195)。演奏はここでは始めない。
+  // 鍵・買っていない曲は、曲選びの今ある表示(開け方の説明・「買う」)に任せる。前に自分で選んだ難易度の保存(mh_rhythm_last_difficulty_v1)は書き換えない
+  const jumpToRhythmSong=(songId,difficultyId)=>{
+    if(!rhythmDemoSongs(RHYTHM_SONGS).some(entry=>entry.songId===songId))return;
+    setRhythmSelectedSongId(songId);
+    if(difficultyId)setRhythmSelectedDifficultyId(rhythmRankAllJumpDifficulty(difficultyId));
+    RHYTHM_RANK_ALL.back=true;RHYTHM_RANK_ALL.jumped=true;
+    setGameState('RHYTHM_DEMO_HOME');
+  };
   // 曲を終えたときに全国ランキングへ1件送信する。呼び出し側(onComplete)で
   // 体験版からのプレイ(rhythmPlay.from==='demo')のときだけ呼び、デバッグプレイは送らない
   // (通常バトルのdebugBattleRefガードと同じ考え方)。失敗してもBEST記録(mh_rhythm_best_v1)
   // には影響しない、副作用だけの追加送信として扱う
   const submitRhythmRankingScoreBody = useCallback(async (song, difficulty, result) => {
     // 刻みの数え方の記録(scoreVersion 2)は新しい物差しの鍵(…-2)へ。切り替えの時刻より前(確認待ちの試作で遊んだ記録)は送らない
+    RHYTHM_RANK_ALL.stale = true; // 「みんな」の一覧は、次に開いた時に読み直す
     const scoreVersion = result?.scoreVersion === 2 ? 2 : 1;
     if (scoreVersion === 2 && !(typeof rhythmTickRulesReleased === 'function' && rhythmTickRulesReleased())) return;
     // 2026-10-17 社長「ランキング全部リセットされてる」: 新しい数え方の記録も今までの鍵で送り、今までの順位に1つにつなげる(scoreVersion は party に残す)
@@ -5494,6 +5506,38 @@ function MonsterHeroGame() {
   const clearRunStage = () => { runStageRef.current = null; quickAnywhereRunRef.current = false; runBackgroundAllowedRef.current = isBackgroundRunScreen(gameStateNowRef.current); setRunStage(null); };
   // ランを進めてよいか。ランの画面を描いているとき、またはモンビーの非演奏画面で裏回し中。
   const runProgressAllowed = runStage !== null && (gameState === runStage || rhythmBackgroundRun || cardBackgroundRun || assistantLifeBackgroundRun || quickAnywhereBackgroundRun);
+  // ===== クイック∞周回の1周の時間を記録する(45-quick-loop-time.jsx・r1223-209)。記録するだけで、周回の動き・報酬には触らない =====
+  const quickLoopTimeRef = useRef(null); // 保存の控え。読み終わるまで null(読む前に書いて、前の記録を消さない)
+  const quickLoopRunning = runProgressAllowed && autoRepeat === true && isQuickMode(runMode);
+  const quickLoopRunningRef = useRef(false);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => { try { const saved = normalizeQuickLoopTime(await storeGet(QUICK_LOOP_TIME_KEY, null, false)); if (!cancelled) quickLoopTimeRef.current = saved; } catch (_) { /* 読めないときは記録しない */ } })();
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {
+    quickLoopRunningRef.current = quickLoopRunning;
+    quickLoopClockMark(quickLoopClockRef.current, quickLoopNow(), quickLoopRunning, quickLoopVisible());
+  }, [quickLoopRunning]);
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const mark = () => { quickLoopClockMark(quickLoopClockRef.current, quickLoopNow(), quickLoopRunningRef.current, quickLoopVisible()); };
+    document.addEventListener('visibilitychange', mark);
+    return () => document.removeEventListener('visibilitychange', mark);
+  }, []);
+  // 1周の終わり(次の周を始める直前・負けた時)。途中でやめた周・始めを見ていない周は残さない
+  const recordQuickLoopTime = (result) => {
+    // 記録で例外が出ても、周回は止めない
+    try {
+      const clock = quickLoopClockRef.current;
+      quickLoopClockRef.current = null;
+      if (!clock || clock.runId !== runIdRef.current || !quickLoopTimeRef.current || !isQuickMode(runMode)) return;
+      quickLoopClockMark(clock, quickLoopNow());
+      const next = addQuickLoopTime(quickLoopTimeRef.current, difficulty, result, { ms: clock.ms, seen: clock.seen, at: Date.now(), fast: clock.fast, ...(result === 'lose' ? { wave } : {}) });
+      quickLoopTimeRef.current = next;
+      storeSet(QUICK_LOOP_TIME_KEY, next, false);
+    } catch (_) { /* この1周だけ残さない */ }
+  };
   // 事件簿(79-screen-xmas-novel.jsx・App の外に重ねて開く)を開いているか。開閉の知らせ(XMAS_NOVEL_PRESENCE_EVENT)で描き直す(r1126-072)
   const [xmasNovelOpen, setXmasNovelOpen] = useState(() => typeof xmasNovelPresence !== 'undefined' && !!xmasNovelPresence.open);
   useEffect(() => {
@@ -13090,6 +13134,7 @@ function MonsterHeroGame() {
     // 読み込み時の正規化(文字列のIDでなければnull)を通した値を使う
     repeatRunTemplateRef.current=Object.freeze({ ...template, initialTeachingId:resolved.initialTeachingId });
     setTeachingPool([...getActiveTeachingCards()]); advanceRunStage('PICK_TEACHING');
+    quickLoopClockRef.current = isQuickMode(resolved.runMode) ? quickLoopClockStart(runIdRef.current, quickLoopNow(), quickLoopRunningRef.current, quickLoopVisible()) : null;
     return { ok:true, runId:runIdRef.current };
   };
 
@@ -18341,6 +18386,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const prevStopKey=autoStopKeyRef.current;
     autoStopKeyRef.current=stopKey;
     if(stopKey&&stopKey===prevStopKey)return;
+    if(stopKey==='defeat'&&autoRepeatRef.current)recordQuickLoopTime('lose'); // 1周の時間の記録(止める前に)
     // なぜ止まったかを帯へ出せるよう、理由を分けて渡す(2026-09-07)
     if(hp<=0)stopAllAuto('defeat');
     else if(gaveUp)stopAllAuto('retire');
@@ -18375,6 +18421,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         if(!autoRepeatRef.current||!isQuickMode(runMode)||document.visibilityState==='hidden')return;
         // ∞周回の途中なら周回テンプレートが必ずあるので、ここでの動きは今までどおり。
         // テンプレートが失われていたときだけ、AUTO設定の事前設定で続けられる
+        recordQuickLoopTime('clear');
         const repeatResult=startRunFromRepeatTemplate(repeatTemplateForNewRun());
         if(repeatResult.ok){
           autoRepeatStartingRef.current=false;
@@ -23747,7 +23794,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             breederIcon:rankingBreederIcon,
             // 部屋の中から全国ランキングを見る(2026-10-04・ユーザー指示「マルチ中にもランキングボタンいれて」)。
             // 画面(gameState)は移さず、対戦の画面の上へ重ねる。画面を移すと、ライブ開始の合図を受ける側が外れて取り逃す
-            open:(song)=>{loadRhythmRanking(song);},
+            open:(song,{hub=false}={})=>{setRhythmRankingTab(hub?'all':'song');loadRhythmRanking(song);},
             render:(onClose)=>(
               <RhythmRankingScreen
                 loadRhythmEventRanking={loadRhythmEventRanking}
@@ -23755,6 +23802,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 loadRhythmTotalRanking={loadRhythmTotalRanking}
                 onBackToSongSelect={onClose}
                 onGoToSongSelect={onClose}
+                breederName={breederName}
+                settleRhythmRankingSubmit={settleRhythmRankingSubmit}
+                onJumpToSong={gameState==='RHYTHM_MODE_SELECT'?(songId,difficultyId)=>{onClose();jumpToRhythmSong(songId,difficultyId);}:null}
                 rankingBreederIcon={rankingBreederIcon}
                 rhythmEventDivision={rhythmEventDivision}
                 rhythmEventRanking={rhythmEventRanking}
@@ -23775,7 +23825,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onHomeRefreshNavigate:RHYTHM_MODE_PUBLIC_RELEASE?onHomeRefreshNavigate:null,
             // 裏クイックをどこでも回すときは、左上をふつうの「←」にする(出ても周回は続く。止めるのは左下の帯。2026-11-11)
             onExit:exitRhythmSongSelect, backgroundRun:rhythmBackgroundRun&&!QUICK_RUN_ANYWHERE_RELEASE, exiting:rhythmExitingRun,
-            onSolo:()=>setGameState('RHYTHM_DEMO_HOME'),
+            onSolo:()=>{RHYTHM_RANK_ALL.back=false;setGameState('RHYTHM_DEMO_HOME');},
             // ビートダンジョン(2026-12-10・80-screen-rhythm-dungeon.jsx)。公開の印かデバッグの見る印のときだけ札を出す
             onDungeon:(typeof rhythmDungeonOpen==='function'&&rhythmDungeonOpen())?()=>setGameState('RHYTHM_DUNGEON'):null,
             onEndless:()=>setGameState('RHYTHM_ENDLESS'),
@@ -23826,7 +23876,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             mainHero={mainHero}
             exitingQuickRun={rhythmExitingRun}
             raidChallenge={raidRhythm?raidRhythmBannerOf(raidRhythmAdapterOf(raidRhythm.eventKey),raidRhythm.tierIndex):null}
-            onExit={raidRhythm?cancelRaidJackRhythm:()=>setGameState('RHYTHM_MODE_SELECT')}
+            onExit={raidRhythm?cancelRaidJackRhythm:()=>{if(RHYTHM_RANK_ALL.back){RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('all');setGameState('RHYTHM_RANKING');}else setGameState('RHYTHM_MODE_SELECT');}}
             onOpenEventRanking={()=>{
               // 曲えらびの案内から開く。期間限定を開催中ならそちらのタブ、なければ週間のタブ
               const kind=rhythmSongSelectEvent&&rhythmSongSelectEvent.kind==='limited'?'limited':'weekly';
@@ -23838,7 +23888,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onOpenHelp={()=>{setRhythmHelpTopicId(null);setGameState('RHYTHM_DEMO_HELP');}}
             onOpenMonsterSlots={()=>{setRhythmMonsterPickerOpen(false);setRhythmMonsterMessage('');setGameState('RHYTHM_DEMO_MONSTERS');}}
             onOpenOptions={()=>{setRhythmOptionsBack('RHYTHM_DEMO_HOME');setGameState('RHYTHM_OPTIONS');}}
-            onOpenRanking={(song)=>{loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
+            onOpenRanking={(song)=>{RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('song');loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
             onListenSong={startRhythmListen}
             onListenOptions={()=>{void openRhythmViewSheet();}}
             onPlaySong={(song,difficulty)=>{/* 全画面へ入れるのは「指で押した直後」だけなので、決定を押したこの場で頼む。\n              画面が変わってから頼むと、ブラウザに断られる */if(rhythmSongLocked(song.songId,RHYTHM_SONG_OWNED.get()))return;/* 買っていない有料の曲は始めない(画面でも止めているが、ここでも止める) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();if(raidRhythm){void startRaidJackRhythmPlay(song,difficulty);return;}setRhythmPlay({song,difficulty,from:'demo'});setGameState('RHYTHM_PLAY');}}
@@ -23927,6 +23977,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             loadRhythmTotalRanking={loadRhythmTotalRanking}
             onBackToSongSelect={()=>setGameState('RHYTHM_DEMO_HOME')}
             onGoToSongSelect={()=>setGameState('RHYTHM_DEMO_HOME')}
+            breederName={breederName}
+            settleRhythmRankingSubmit={settleRhythmRankingSubmit}
+            onJumpToSong={jumpToRhythmSong}
             rankingBreederIcon={rankingBreederIcon}
             rhythmEventDivision={rhythmEventDivision}
             rhythmEventRanking={rhythmEventRanking}
@@ -24243,6 +24296,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </DebugMenuGroup>
 
               <DebugMenuGroup id="save" title="💾 保存データ・端末" desc="修行テスト・事前ダウンロード(OFFにすると端末の曲と絵を消す)">
+                <QuickLoopTimeDebug/>
                   <button onClick={openDebugTraining} className="w-full min-h-[58px] rounded-2xl border-2 border-cyan-400/50 bg-cyan-950/40 text-cyan-50 px-3 py-2 text-left text-[12px] font-black active:scale-95">🎲 修行テスト<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">報酬・進行は保存されません</small></button>
                   {/* 事前ダウンロード(2026-10-11)。ONにすると Service Worker を登録し、設定に「ダウンロード」が出る。
                       OFFにすると Service Worker を外し、端末にためた曲・画像を消す(セーブデータ・ランキングには触れない)。

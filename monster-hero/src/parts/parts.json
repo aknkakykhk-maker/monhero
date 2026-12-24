@@ -556,6 +556,10 @@
       "role": "裏クイック(どこでも回す)の小さな帯の置き場所。右下を第一に、画面のボタンにかからない隅を選ぶ。見た目だけ"
     },
     {
+      "file": "45-quick-loop-time.jsx",
+      "role": "クイック∞周回の1周にかかった時間の記録(mh_quick_loop_time_v1)。計算と、DEBUG MENU だけの一覧。遊び・報酬には使わない"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },
@@ -602,6 +606,10 @@
     {
       "file": "57-screen-monster-dex.jsx",
       "role": "画面: モンスター図鑑(MONSTER_DEX / MONSTER_DEX_DETAIL / MONSTER_ATTACK_PREVIEW)。表示のみ"
+    },
+    {
+      "file": "58-rhythm-rank-all.jsx",
+      "role": "全国ランキングの「みんな」タブ。全曲の一覧・最近の記録・人の一覧・人から見る(読むだけ。集計はデータベースの rhythm_rank_all_*)"
     },
     {
       "file": "58-screen-rhythm.jsx",

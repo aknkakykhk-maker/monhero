@@ -120,7 +120,7 @@ check('この曲のランキングの取得は変えていない',
   &&app.includes("const keys = diff === 'ALL' ? rhythmRankingCombinedMembers(song.songId)"));
 check('この曲の一覧は総合タブでは出さない',
   // ビートランクのタブ(2026-10-29)でも曲別の一覧は出さないので、その条件が付いた形も同じ意味として通す
-  (screen.includes('const songTab=!totalTabOpen&&!boardTab&&!eventTabOpen;')||screen.includes('const songTab=!totalTabOpen&&!boardTab&&!eventTabOpen&&!beatRankTabOpen;'))
+  /* 2026-12-24 「みんな」タブが増えた */ (screen.includes("const allTab=rhythmRankingTab==='all';")&&screen.includes('const songTab=!totalTabOpen&&!boardTab&&!eventTabOpen&&!allTab;'))
   &&screen.includes("{songTab&&rhythmRanking.status==='ready'&&rhythmRanking.entries.length>0&&"));
 
 // --- 公開フラグ(機能と案内をまとめて出し入れする) ---

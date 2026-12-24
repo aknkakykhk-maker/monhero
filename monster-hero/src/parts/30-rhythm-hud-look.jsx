@@ -27,6 +27,8 @@ const RHYTHM_HUD_LOOK_DIFF_HEX=Object.freeze({EASY:'#059669',NORMAL:'#0284c7',HA
 // マスモンの足もとの色(枠の順)
 const RHYTHM_HUD_LOOK_MON_COLORS=Object.freeze(['#ff9ecb','#ffd23f','#8fe3ff','#b79bff']);
 
+// 道が大きく動く段(SINGULARITY)のコンボ数の大きさ。大きいままだと、道のふち・空中の判定ライン・奥のノーツを隠す(r1223-181・r1223-187)
+const RHYTHM_HUD_LOOK_WILD_COMBO=.62;
 // 道のふち(画面の左端から道まで。幅に対する割合)。空中のある譜面では、空中の面のふちのほうが外にある。表示はこの外だけに置く
 const rhythmHudLookEdge=(y,sky)=>{const line=RHYTHM_JUDGMENT_LINE_Y.ratio,at=v=>rhythmProjectBoundary(0,v),up=sky?line-RHYTHM_SKY_LIFT.ratio:0,v=Math.max(0,y);if(!sky||v>=up)return at(v);const top=at(0);return Math.min(at(v),top+(at(line)-top)*(v/up));};
 // 上端 y0 から下端 y1 までの間で、いちばん狭い所(空中の面は、空中の線の所がいちばん外)
@@ -148,7 +150,7 @@ const RHYTHM_HUD_INK=(()=>{
     comboCanvas(cv){const C=st.combo;C.cv=cv;C.value=-1;C.tier=-1;C.dh=0;C.key='';plan=true;if(cv){const b=cv.parentElement&&cv.parentElement.querySelector('[data-rhythm-combo]'),box=cv.closest('[data-rhythm-combo-box]'),pos=box?box.dataset.comboPos:'AUTO',main=cv.closest('main');C.fs=b?parseFloat(getComputedStyle(b).fontSize)||40:40;
       // 背の低い横画面(CSS の max-height:340px と同じ線)では、ライフの線から「COMBO」の字までが45pxしか無い。数がその間に収まる大きさまで
       C.cap=main&&main.getAttribute('data-hl-wide')&&main.clientHeight<=340?46:C_H*.74;
-      C.align=pos==='CENTER'?'center':pos==='LEFT'?'left':'right';C.room=pos==='CENTER'||!main||!box?0:rhythmHudLookRoom(main,box,C.fs*.5+Math.min(C.cap,C.fs*1.25)*.45+4,pos==='LEFT');}},
+      C.align=pos==='CENTER'?'center':pos==='LEFT'?'left':'right';const z=main&&main.getAttribute('data-rhythm-view-wild')==='1'?RHYTHM_HUD_LOOK_WILD_COMBO:1;C.room=pos==='CENTER'||!main||!box?0:rhythmHudLookRoom(main,box,(C.fs*.5+Math.min(C.cap,C.fs*1.25)*.45+4)*z,pos==='LEFT')/z;}},
     judgment(sky,judgment,precise,small,kind){const L=sky?st.sky:st.ground,key=judgment?(precise&&judgment==='MARVELOUS'?`${judgment}|1`:judgment):'';
       if(!key){show(L,false);return;}
       if(L.key!==key||L.small!==small||L.kind!==kind){L.key=key;L.small=small;L.kind=kind;paintJudge(L);}
@@ -179,6 +181,20 @@ const rhythmHudLookJudgeRoom=(root,scale)=>{const area=root.querySelector('[data
   root.style.setProperty('--hl-gb',`${Math.round(g)}px`);root.style.setProperty('--hl-sb',`${Math.round(up)}px`);root.style.setProperty('--hl-jk',k.toFixed(3));};
 
 // 能力の残り時間(秒)を、出している本人の肩に出す。30-rhythm-play.jsx の毎コマの処理から呼ぶ。書くのは数字が変わったときだけ(0.1秒ごと)
+// 道が大きく動く段(SINGULARITY)で、道とかぶる間だけ表示を薄くする(r1223-181)。かぶる時間は曲の始めに1回だけ出し、あとは0.2秒ごとの処理が印を付け外しするだけ(濃さは CSS がなめらかに変える)。
+// ほかの表示にも使う時は、RHYTHM_HUD_LOOK_DIM に1行足す。box は、演奏の場所の中での [左,上,右,下]
+const RHYTHM_HUD_LOOK_DIM=Object.freeze({combo:{el:'[data-rhythm-combo-box]',box:(r,scale,pos)=>{const k=scale*RHYTHM_HUD_LOOK_WILD_COMBO,w=155*k,x=pos==='LEFT'?r.left-6:pos==='CENTER'?(r.left+r.right-w)/2:r.right+6-w;return [x,r.top-12*k,x+w,r.top+69*k];}}});
+const rhythmHudLookDim=(root,camera,endMs,scale)=>{
+  const area=root&&root.querySelector('[data-rhythm-play-area]'),rectOf=el=>RHYTHM_VIEW_ROTATION.rectOf(el);if(!area||!camera||!camera.covers)return null;
+  const list=[];let size='';
+  const measure=()=>{const a=rectOf(area),boxes={};size=`${area.clientWidth}|${area.clientHeight}`;list.length=0;if(!(a.width>0&&a.height>0))return;
+    for(const id in RHYTHM_HUD_LOOK_DIM){const row=RHYTHM_HUD_LOOK_DIM[id],el=root.querySelector(row.el);if(!el)continue;const r=rectOf(el);boxes[id]=row.box({left:r.left-a.left,right:r.right-a.left,top:r.top-a.top},scale,el.dataset.comboPos);list.push({id,el,on:false,spans:[]});}
+    if(!list.length)return;const spans=camera.covers(boxes,a.width,a.height,endMs);for(const x of list)x.spans=spans[x.id]||[];};
+  // 0.2秒ごとに見るので、0.25秒早く薄くし始める。離れたあとも少し残す
+  const at=now=>{const key=`${area.clientWidth}|${area.clientHeight}`;if(key!==size||!list.length||list.some(x=>!x.el.isConnected))measure();
+    for(const x of list){const on=x.spans.some(([a,b])=>now>=a-250&&now<b+150);if(on!==x.on){x.on=on;if(on)x.el.setAttribute('data-hl-dim','1');else x.el.removeAttribute('data-hl-dim');}}};
+  return {at,clear(){for(const x of list)x.el.removeAttribute('data-hl-dim');list.length=0;},list};
+};
 const rhythmHudLookSecs=(els,owners,left,konjo=false)=>{const by={},hold=konjo?Number(owners&&owners.KONJO):0;if(left)for(const id in left){const slot=Number(owners&&owners[id]);if(left[id]>0&&slot>0)by[slot]=Math.max(by[slot]||0,left[id]);}
   for(const el of els){if(!el)continue;const b=el._mhSecs||(el._mhSecs=el.querySelector('[data-hl-secs]'));if(!b)continue;const slot=Number(el.dataset.rhythmSideMonster),ms=by[slot]||0,text=ms>0?(ms/1000).toFixed(1):hold>0&&slot===hold?'根性':'';if(b._mhText===text)continue;b._mhText=text;rhythmSetText(b,text||'\u00a0');b.style.opacity=text?'1':'0';}};
 
@@ -308,7 +324,8 @@ const RhythmHudLookIntro=({intro,song,difficulty,level,art,color,credit,isLandsc
 };
 
 // ===== 演奏画面の中に1つ置く。CSS・ジャケット・残り時間・節目 =====
-const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,settings})=>{
+const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,settings,camera})=>{
+  const dimRef=useRef(null);
   const ref=useRef(null),fitRef=useRef(null),leftRef=useRef(null),jacketRef=useRef(null),screenRef=useRef(null),flyRef=useRef(null),flyStop=useRef(null),light=settings.lightweightMode||settings.effectAmount==='MINIMAL',lightRef=useRef(light);lightRef.current=light;const statusRef=useRef(status);statusRef.current=status;
   const spans=typeof RHYTHM_SONG_CLIMAX!=='undefined'&&Array.isArray(RHYTHM_SONG_CLIMAX[song.songId])?RHYTHM_SONG_CLIMAX[song.songId]:[];
   // 残り時間・終わりの15秒・サビ。見るのは 0.2 秒ごと、書くのは変わったときだけ
@@ -334,12 +351,13 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
       const now=RHYTHM_PLAY_WATCH.timeMs,left=end-now,sec=Math.max(0,Math.floor(end/1000)-Math.floor(Math.max(0,now)/1000)),label=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
       if(label!==text&&end>0&&leftRef.current){text=label;rhythmSetText(leftRef.current,label);}
       const last=left>0&&left<=RHYTHM_HUD_LOOK_LAST_MS;if(last!==on){on=last;if(on)root.setAttribute('data-rhythm-hud-last','1');else root.removeAttribute('data-rhythm-hud-last');}
-      hop(now);
+      hop(now);if(dimRef.current)dimRef.current.at(now);
       const up=spans.some(([a,b])=>now>=a&&now<b);if(up!==high){high=up;if(high)root.setAttribute('data-rhythm-hud-high','1');else root.removeAttribute('data-rhythm-hud-high');}
     };
+    dimRef.current=rhythmHudLookDim(root,camera,end,rhythmFiniteInRange(settings.comboSize,RHYTHM_COMBO_SIZE_MIN,RHYTHM_COMBO_SIZE_MAX,100)/100);
     step();const id=setInterval(step,200);
-    return()=>{clearInterval(id);hops.forEach(([a])=>{try{a.cancel();}catch(e){}});root.removeAttribute('data-rhythm-hud-last');root.removeAttribute('data-rhythm-hud-high');};
-  },[endMs,song.songId,settings.sideMonsterMotion]);
+    return()=>{clearInterval(id);if(dimRef.current)dimRef.current.clear();hops.forEach(([a])=>{try{a.cancel();}catch(e){}});root.removeAttribute('data-rhythm-hud-last');root.removeAttribute('data-rhythm-hud-high');};
+  },[endMs,song.songId,settings.sideMonsterMotion,settings.comboSize,camera]);
   const judgeScale=Number(rhythmJudgeScaleStyle(settings).scale)||.8;
   // 吊り画面を焼いた絵に替える(絵がまだ届いていなければ、届いてから)。大きさが変わったら焼き直す
   const hangRef=useRef(false),hang=()=>{const jacket=jacketRef.current,cv=screenRef.current,img=jacket&&jacket.querySelector('img'),root=jacket&&jacket.closest('main');if(!cv||!img||!root)return;hangRef.current=true;if(flyStop.current)return;
@@ -494,6 +512,8 @@ ${M}[data-hl-fw] [data-rhythm-pace]{font-size:calc(12px*var(--hl-fp))}${wide} [d
 @container (max-width:700px) and (min-aspect-ratio:1/1){${wide} :is([data-rhythm-pace],[data-hl-record]){display:none}${wide} [data-hl-left] b{font-size:16px}${wide} [data-hl-left] small{padding-bottom:1px}${wide} [data-rhythm-life-value]{font-size:18px${X}}${wide} [data-rhythm-life-damage]{font-size:13px${X}}${wide} [data-hl-rankup]{font-size:13px}}
 /* ── コンボと判定(字は RHYTHM_HUD_INK の板) ── */
 ${M} [data-rhythm-combo-box]{visibility:visible${X}}
+/* 道が大きく動く段では、コンボ数を小さくし、横画面では止めるボタンの下の右端へ寄せる。道とかぶる間だけ薄くする(rhythmHudLookDim が印を付ける) */
+${M}[data-rhythm-view-wild="1"] [data-rhythm-combo-box]{scale:${RHYTHM_HUD_LOOK_WILD_COMBO};transition:opacity .28s ease-out}${M} [data-rhythm-combo-box][data-hl-dim="1"]{opacity:calc(var(--mh-combo-opacity,1)*.7)${X}}
 ${M} [data-rhythm-combo]{font-style:italic;letter-spacing:-.035em;color:transparent${X};-webkit-text-stroke:0${X};text-shadow:none${X};filter:none${X};background:none${X};animation:none${X};transition:none${X}}
 ${M} [data-hl-ink]{position:absolute;pointer-events:none;will-change:transform,opacity}
 /* 元の字は置き場所と大きさを測るためだけに残し、塗らない(塗ると、板の下に使わない層が残る) */
@@ -509,6 +529,7 @@ ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HU
 ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo]{font-size:calc(min(46px,11.8cqw)*var(--mh-combo-size,1))${X}}
 ${wide} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]){left:auto${X};right:round(calc(clamp(12px,13.8cqw - 66px,50px) + var(--mh-sa-right,0px)),1px)${X};top:var(--hl-ct)${X};transform:none${X}}
 ${wide} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo]{font-size:calc(min(46px,5.6cqw)*var(--mh-combo-size,1))${X}}
+${M}[data-rhythm-view-wild="1"] [data-rhythm-combo-box]:is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]){transform-origin:100% 0${X}}${wide}[data-rhythm-view-wild="1"] [data-rhythm-combo-box]:is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]){right:10px${X};margin-top:2px}/* 横画面の演奏の場所は、もうノッチを避けた内側にあるので、余白は足さない */
 /* 設定「左」: 吊り画面と左右を入れ替える */
 ${M} [data-combo-pos="LEFT"] [data-rhythm-combo-label]{margin-left:0${X}}${M} [data-combo-pos="CENTER"] [data-rhythm-combo-label]{margin-right:auto${X}}
 ${M} [data-combo-pos="LEFT"]{left:var(--hl-l)${X};right:auto${X};top:var(--hl-ct)${X};transform:none${X};text-align:left}${tall} [data-combo-pos="LEFT"] [data-rhythm-combo]{font-size:calc(min(46px,11.8cqw)*var(--mh-combo-size,1))${X}}${wide} [data-combo-pos="LEFT"] [data-rhythm-combo]{font-size:calc(min(36px,4.4cqw)*min(1,var(--mh-combo-size,1)))${X}}
