@@ -2543,7 +2543,7 @@ const BEAT_QUEST_CSS = `
 .mhbq-boss .what b{font-size:11px;font-weight:900;color:#fde047}
 .mhbq-boss .what small{font-size:11px;font-weight:700;color:#e2e8f0}
 /* 幅 360 未満(320 など): 題を少し小さくして切らない・ボスの絵を細くして札の字に重ねない(GAPS 14) */
-@media (max-width:359px){.mhbq .mh-screen-head h2{font-size:17px}.mhbq-boss img.art{max-width:46%;height:80%;right:2%}.mhbq-boss .what li{padding:2px 6px}}
+@media (max-width:359px){.mhbq .mh-screen-head h2{font-size:17px}.mhbq.mhbq-map .mh-screen-head h2{font-size:15px;letter-spacing:0}.mhbq-boss img.art{max-width:46%;height:80%;right:2%}.mhbq-boss .what li{padding:2px 6px}}
 .mhbq-story-band{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;padding:0 12px 0 0;border-radius:16px;border:1px solid #3b3566;background:#1e1a36;color:#fff;text-align:left;overflow:hidden;box-shadow:0 3px 0 #0e0a20}
 .mhbq-story-band:active{transform:translateY(3px);box-shadow:none}
 .mhbq-story-band img{flex:0 0 auto;width:88px;height:64px;object-fit:cover}
@@ -3384,7 +3384,7 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
   React.useEffect(() => { const t = setTimeout(() => setGo(true), delay); return () => clearTimeout(t); }, [delay]);
   return (
     <div className="exp" data-beat-quest-result-exp>
-      <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />
+      <BeatQuestFace m={m} size={44} />
       <span className="nm">{m.name || beatQuestMonName(m.sp)}</span>
       <span className="lv">Lv.{after.lv}</span>
       <span className="bar"><i style={{ width: `${go ? (up ? 100 : pct(after)) : pct(before)}%` }} /></span>
@@ -4041,10 +4041,13 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', t: '流れてくる音符、叩くたびに攻撃だよ！', sel: '[data-rhythm-play-area]', when: () => false },
   { id: 'ep1-finish', who: 'takt', t: '最後の一撃。上手に叩くほど強くなります', sel: '[data-beat-quest-scene=ally]', when: (c) => c.ep === 1 },
   { id: 'ep1-guard', who: 'mua', t: '敵の攻撃も音符！叩けば防げるよ', sel: '[data-beat-quest-guard]', when: (c) => c.ep === 1 && c.b && !c.b.over },
+  // EX(2026-12-24 の通しの点検: 第1話のボス戦で急に「EX 40%」が出るのに、どの案内も説明していなかった)。仕組み → 撃ち方の順に、初めての時だけ1つずつ
+  { id: 'ex-gauge', who: 'takt', t: '叩くほど EX がたまり、満タンで大技を撃てます', sel: '[data-beat-quest-ex-gauge]:not([data-beat-quest-ex-gauge="0"])', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) && (c.ep !== 1 || c.seen.includes('ep1-pick')) },
+  { id: 'ex-full', who: 'mua', t: 'EX が満タン！ 押すと撃てるよ', sel: '[data-beat-quest-ex-pick]', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) },
   { id: 'ep1-exp', who: 'takt', t: '叩いた分だけ経験値が入ります', sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
   { id: 'ep2-guts', who: 'takt', t: '強い技はガッツを使います。足りないときは、ためる', sel: '[data-beat-quest-rest-pick]', when: (c) => c.ep === 2 && c.b && !c.b.over },
   { id: 'ep2-order', who: 'mua', t: 'すばやさの高い順に動くんだって', sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep === 2 && c.b && !c.b.over && c.b.log.length >= 1 },
-  { id: 'ep2-map', who: 'takt', t: '奥へ進むほど、主に近づきます', sel: '[data-beat-quest-story-ep][data-open]:not([data-done])', when: (c) => c.story && c.story.cleared.includes(1) && !c.story.cleared.includes(3) },
+  { id: 'ep2-map', who: 'takt', t: '奥へ進むほど、ボスに近づきます', sel: '[data-beat-quest-story-ep][data-open]:not([data-done])', when: (c) => c.story && c.story.cleared.includes(1) && !c.story.cleared.includes(3) },
   { id: 'ep3-techs', who: 'takt', t: '戦いに持っていく技を選べます', sel: '[data-beat-quest-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
   { id: 'drops', who: 'mua', t: '1つ選んで持って帰れるよ✨', sel: '[data-beat-quest-result-drops]', when: (c) => !c.noGear },
   { id: 'gear', who: 'takt', t: '拾った物は装備で付けられます', sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
@@ -4099,7 +4102,7 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、叩くたびに攻撃だよ！', '上手に叩くほど、ダメージが大きくなるんだって'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   // クリティカル(台帳 r1218-002・社長 12/18 10:52「最初のバトルチュートリアルでクリティカルとかスーパークリティカルの仕組みは教えてほしい」)。
   //   第1話の2回目の攻撃の頭(1回目は ep1-notes)。どの攻撃のわざでも出るので、相棒がクリティカルの型のわざを持たなくても出す
-  { id: 'ep1-crit', who: 'takt', lines: ['MARVELOUS が|半分を超えると、|クリティカルが|出ることがあります。|多いほど|出やすく、|95%以上なら|必ず出て|ダメージが1.3倍', '全部 MARVELOUS なら、|もっと強い|スーパークリティカル！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
+  { id: 'ep1-crit', who: 'takt', lines: ['MARVELOUS が|多いほど、|クリティカルが|出やすくなります', '全部 MARVELOUS なら、|スーパークリティカル！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
   { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほど|たくさん使います。|足りなくなったら|「ためる」で|戻しましょう'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
