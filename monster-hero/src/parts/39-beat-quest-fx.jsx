@@ -62,6 +62,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
       const L = [() => BEAT_QUEST_FX_STAGE.warmFoe(), () => S.kitFor(kind.act), () => { for (const u of [false, true]) for (const T of u ? [1500, 1700, 1900] : [1250, 1450, 1700]) battleFxBoostActTime({ act: kind.act, skill: kind.skill, unique: u, crit: ally && o.crit }, T); }, () => { if (tier === 3) battleFxBoostRay(o.el); }, () => { if (what.k === 'spit' || what.k === 'splat') battleFxBoostShape(r, 'splat'); }];
       if (i >= L.length) return false; try { L[i](); } catch (e) {} return true;
     },
+    idle(b) { return !G.root || this.ready(b); }, // 手放してよいか(絵を読み終えたか・もう持っていないか)
     ready(b) { const r = BATTLE_FX_BOOST.renderer; return !!(G.S && r && !r.dead && BATTLE_FX_BOOST.shown && beatQuestFxSets(b).every((n) => r.hasSet(n))); },
     close,
     start: (o) => beatQuestFxStart(G, park, o),

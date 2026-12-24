@@ -2977,7 +2977,6 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
   React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
   React.useEffect(() => { if (fxOn) beatQuestFxSeLoad(b); }, [fxOn, b.foe && b.foe.name]);
-  React.useEffect(() => { if (!fxOn) return undefined; let n = 0, t = setTimeout(function go() { if (!BEAT_QUEST_FX_STAGE.warmFoe() && ++n < 12) t = setTimeout(go, 300); }, 500); return () => clearTimeout(t); }, [fxOn, b.foe && (b.foe.look || b.foe.sp)]); // 敵の絵は、選んでいる間に先に送る
   React.useEffect(() => {
     const sprite = new Image();
     sprite.src = 'images/ui/beat-quest-fx/painted-strike.webp';
@@ -2991,6 +2990,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   React.useLayoutEffect(() => { if (sceneWant) setScene(true); }, [sceneKey]); // 場面の前に、次の番の画面が一瞬見えないように
   // デバッグの比べ: 直前の場面を、前・新 の順にくり返す。戦いは進めない・記録もしない
   const [again, setAgain] = React.useState(0), againDone = () => { const T = BEAT_QUEST_FX_TRIAL.T; T.loop = Math.max(0, T.loop - 1); setAgain((v) => (T.loop > 0 ? v + 1 : 0)); };
+  // 選んでいる間は、面と絵を持たない。演奏へ入る時に手放すと、その仕事が演奏の始まりに重なって止まる(2026-12-24 に測った)
+  //   戦いを開いた時は1回だけ用意して、絵を端末に読ませてから手放す。場面の前は BeatQuestFxGate が用意し直す
+  React.useEffect(() => { if (!fxOn || scene || sceneWant || again) return undefined; let n = 0, t = setTimeout(function go() { if (n++ < 20 && !BEAT_QUEST_FX_STAGE.idle(b)) t = setTimeout(go, 300); else BEAT_QUEST_FX_STAGE.leave(); }, 350); return () => clearTimeout(t); }, [fxOn, scene, sceneWant, again]);
   const sceneSkip = !sceneLog || sceneLog.k === 'heal' || sceneLog.k === 'rest' || !!beatQuestFlorielScene(b, sceneLog);
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す

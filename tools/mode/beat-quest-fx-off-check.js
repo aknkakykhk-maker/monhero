@@ -39,7 +39,7 @@ const run = async (br, on) => {
   const intro = await page.evaluate(() => { const e = document.querySelector('[data-beat-quest-boss-intro]'); return [getComputedStyle(e).animationName, getComputedStyle(e.querySelector('img')).animationName, getComputedStyle(e, '::before').content].join('|'); });
   await page.waitForTimeout(1700);
   // 絵の用意を待つ(混んでいる検査機では、決まった秒数だと間に合わず、今までの場面に戻って出る)
-  if (on) await page.waitForFunction(() => BEAT_QUEST_FX_STAGE.ready(BEAT_QUEST_STORE.get().battle), null, { timeout: 30000 });
+  if (on) await page.waitForFunction(() => !document.querySelector('.bqx-box'), null, { timeout: 30000 }); // 絵を読み終えて、面を手放すまで
   const log = [], seen = [];
   for (let k = 0; k < 5 && !(await page.evaluate(() => BEAT_QUEST_STORE.get().battle?.over)); k++) {
     if (k === 4) await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 1 } } }))); // 最後の1手は、とどめの場面を通す
