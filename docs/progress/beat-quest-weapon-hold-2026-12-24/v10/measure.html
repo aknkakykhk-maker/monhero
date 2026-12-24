@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>武器を持たせる: 本体へ入れる形の重さ</title><style>body{margin:0;background:#222}#v{width:390px;height:600px;display:block}</style><canvas id="c" hidden></canvas><canvas id="v"></canvas>
+<script>const battleFxBoostReleaseGL=g=>{const e=g.getExtension('WEBGL_lose_context');if(e)e.loseContext()};</script>
+<script src="gl.js"></script><script src="lib.js"></script><script src="wield.js"></script>
+<script>
+const QS=new URLSearchParams(location.search);window.NOBLUR=QS.has('noblur');
+const KIDS=[['mia','sword'],['pandora','scythe'],['yaobikuni','katana'],['undine','spear'],['snegurochka','spear']];
+window.ready=Promise.all(KIDS.flatMap(([n,f])=>[load(n,R+'monsters/'+MON[n].src),load(`${n}-${f}`,QS.has('raw')?`${R}beat-quest-weapons/${f}-R.webp`:`../v9/${n}-${f}.webp`)]));
+const V=document.getElementById('v'),stat=a=>{a.sort((x,y)=>x-y);return{mid:+a[a.length>>1].toFixed(3),p95:+a[a.length*.95|0].toFixed(3)}};
+window.run=(who,keep)=>{V.width=585;V.height=900;const c=msxFxRenderer(V,390,600,keep);if(!c)return{err:'webgl'};const out={kids:[]},T=[];
+ for(const i of who){const[n,f]=KIDS[i],m=MON[n],[l,t,w,h]=m.box;
+  const p0=performance.now(),z=420/Math.max(w,h),plain=cv0(w*z,h*z,x=>{x.imageSmoothingQuality='high';x.drawImage(IM[n],l,t,w,h,0,0,w*z,h*z)}),pw=w*z,ph=h*z;c.put([[`p${i}`,plain]]);const u0=c.used(),plainMs=performance.now()-p0;
+  const q=wieldMake(n,f,`w${i}`),area=q.list.reduce((s,[,im])=>s+im.width*im.height,0),p1=performance.now(),ok=c.put(q.list);T.push({i,q,h,w,pw,ph});out.kids.push({子:n,今の絵の用意ms:+plainMs.toFixed(1),部品の用意ms:+q.ms.toFixed(1),面へ置くms:+(performance.now()-p1).toFixed(1),下書きの合計MB:+(q.mem/1048576).toFixed(1),下書きの枚数:q.cn,部品の数:q.list.length,部品の広さ_面の割合:+(area/2048/2048*100).toFixed(1),置けた:ok,面の使用:c.used()})}
+ const loop=(mode)=>{const a=[];let quads=0;for(let r=0;r<300;r++){const t0=performance.now();c.begin();T.forEach((o,j)=>{const H=170,x=70+j*(260/Math.max(1,T.length-1)||0),u=.3+(r/300)*1.6;c.save();c.translate(x,520);if(mode)o.q.draw(c,H,u);else{c.scale(-1,1);c.img(`p${o.i}`,-H*o.w/o.h/2,-H,H*o.w/o.h,H)}c.restore()});quads=Math.max(quads,c.quads());c.flush();a.push(performance.now()-t0)}return{...stat(a),四角:quads}};
+ loop(0);loop(1);out.今=loop(0);out.武器つき=loop(1);window.C=c;window.T=T;return out};
+window.shot=(u,H=300)=>{const c=C;c.begin();T.forEach((o,j)=>{c.save();c.translate(195,560);o.q.draw(c,H,u);c.restore()});c.flush();return V.toDataURL('image/png')};
+</script>
