@@ -8,13 +8,9 @@ const root = path.resolve(__dirname, '../..'), read = (n) => fs.readFileSync(pat
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); assert(i >= 0 && j > i, a); return s.slice(i, j); }, json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
 const ARMS = 'mh_beat_quest_weapons_v3', FARM = 'mh_beat_quest_farm_v1', BAG = 'mh_beat_quest_bag_v2';
 const NAMES = ['BEAT_QUEST_STORE', 'BEAT_QUEST_ARM_INSC', 'BEAT_QUEST_GC', 'BEAT_QUEST_AI_ON', 'beatQuestAiRoll', 'beatQuestAiRange', 'beatQuestAiDress', 'beatQuestAiMoves', 'beatQuestAiMove', 'beatQuestArmInscOf', 'beatQuestNormalizeArm', 'beatQuestNormalizeArms', 'beatQuestArmsForSave', 'beatQuestRng'];
-const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), src = part('39-beat-quest-arm-insc'), SHIP_ON = /const BEAT_QUEST_AI_ON = true;/.test(src);
-// 武器の1本の読み書きが insc を通すか。まだの間だけ、通す形に差し替えて確かめる(本体の公開の印が入なら、差し替えずに落とす)
-const armSrc = part('39-beat-quest-arm'), KEEPS = /\binsc\b/.test(cut(armSrc, 'const beatQuestNormalizeArm = ', 'const beatQuestNormalizeArms = ')) && /\binsc\b/.test(cut(armSrc, 'const beatQuestArmsForSave = ', '// 持ち方: 1体4枠'));
-const swap = (s, a, b) => { assert(s.includes(a), a); return s.replace(a, b); };
-const arm = KEEPS || SHIP_ON ? armSrc : swap(swap(armSrc, '...(raw.lock === true ? { lock: true } : {})', '...(Array.isArray(raw.insc) ? { insc: raw.insc } : {}), ...(raw.lock === true ? { lock: true } : {})'), "'lock', 'isNew']", "'lock', 'isNew', 'insc']");
+const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), src = part('39-beat-quest-arm-insc');
 const build = (on) => new vm.Script([read('data/assistant-masmon-techs.js'), part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
-  ...['39-beat-quest-turn', '39-beat-quest-weapon'].map(part), arm, ...['39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-gear-craft', '39-beat-quest-ex', '39-beat-quest-talent'].map(part), src.replace(/const BEAT_QUEST_AI_ON = \w+;/, `const BEAT_QUEST_AI_ON = ${on};`), ...['39-beat-quest-combo', '39-beat-gear-common'].map(part),
+  ...['39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-gear-craft', '39-beat-quest-ex', '39-beat-quest-talent'].map(part), src.replace(/const BEAT_QUEST_AI_ON = \w+;/, `const BEAT_QUEST_AI_ON = ${on};`), ...['39-beat-quest-combo', '39-beat-gear-common'].map(part),
   cut(dungeon, 'const BEAT_GEAR_NONE', '// 保存の窓口。読み書きは1本'), quest.slice(0, quest.indexOf('const useBeatQuestStore')), `this.Q = { ${NAMES.join(', ')} };`].join('\n;\n'));
 const ON = build(true), OFF = build(false);
 const start = async (rows = {}, { fail = () => false, on = true } = {}) => {
@@ -55,6 +51,11 @@ const tests = {
     for (const how of ['落ちる', '書けない', '1回だけ書けない']) { let steps = 0; for (let at = 0; at < 12; at++) { let n = 0, snap = null, armed = false; const z = await start(rows(BASE, 10, 50), { fail: () => { if (!armed) return false; const k = n++; if (how === '落ちる') { if (k === at) snap = { ...z.disk }; return false; } return how === '書けない' ? k >= at : k === at; } }), want = all(z); armed = true; await move(z, 'a', 'lead', 'to'); armed = false; if (n <= at) break; steps++;
       const y = await start(how === '落ちる' ? snap : z.disk); eq(all(y), want, `${how} ${at}`); } assert(steps >= 2, how); }
   },
-  async '公開の印: 武器の読み書きが刻印を通すまで、入れない'() { assert(!SHIP_ON || KEEPS, '39-beat-quest-arm.jsx が insc を通していないのに、BEAT_QUEST_AI_ON が入'); if (!KEEPS) console.log('   (武器の1本の読み書きは、まだ insc を通していない。通す形に差し替えて確かめた)'); },
+async '武器の保存: 刻印と専用の印は、使える物も知らない物も、読んで書いても残る'() {
+    const odd = [w('to', 'U', [i('ring', 8), { id: 'later', v: 3, more: 1 }], { uniq: 'bell_king' }), w('a', 'R', [i('lead', 6)], { uniq: 7 }), w('b', 'N', 'x'), w('c', 'N')];
+    for (const on of [true, false]) { const z = await start(rows(odd), { on }); eq(z.S().arms.items.map((x) => [x.insc || null, x.uniq || null]), [[odd[0].insc, 'bell_king'], [odd[1].insc, null], [null, null], [null, null]]);
+      assert.equal(await z.BEAT_QUEST_STORE.update((s) => ({ arms: { ...s.arms, items: s.arms.items.map((x) => ({ ...x, plus: 1 })) } })), true); eq(z.val(ARMS).items, odd.map((x) => ({ ...x, plus: 1 })), 'ほかの項目だけを変えても、そのまま残る');
+      assert.equal(await z.BEAT_QUEST_STORE.update((s) => ({ arms: { ...s.arms, items: [...s.arms.items, w('n', 'L', [i('light', 6)], { uniq: 'q' })] } })), true); const y = await start(z.disk, { on }); eq(y.S().arms.items[4], w('n', 'L', [i('light', 6)], { uniq: 'q' }), '足した1本も残る'); }
+  },
 };
 (async () => { let bad = 0; for (const [name, fn] of Object.entries(tests)) { try { await fn(); console.log('OK ' + name); } catch (e) { bad++; console.log('NG ' + name + '\n   ' + String((e && e.stack) || e).split('\n').slice(0, 14).join('\n   ')); } } if (bad) process.exit(1); })();
