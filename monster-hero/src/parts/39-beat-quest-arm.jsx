@@ -249,7 +249,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
     m.guts = BEAT_QUEST_ARM_RULE.gutsStart; m.ab = (c && c.ab) || {}; m.ac = null;
     // だれでもどの武器も持てるので、武器の技は「ちから」「かしこさ」の高い方で撃つ
     const kind = (Number(m.wise) || 0) > (Number(m.pow) || 0) ? 'wise' : 'pow';
-    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).map((w) => beatQuestArmTech(w, m.sp)).filter(Boolean).map((t) => ({ ...t, kind }));
+    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).map((w) => beatQuestArmTech(w, m.sp)).filter(Boolean).map((t) => ({ ...(typeof beatQuestGcTech === 'function' ? beatQuestGcTech(t, m.fx) : t), kind }));
     m.wt = Object.fromEntries(wt.map((t) => [t.id, t]));
     // 空いた枠は、その子の自分の技で埋まる(武器0本でも遊べる)
     m.techs = [...wt.map((t) => t.id), ...m.techs.filter((id) => !/^w[qa]:/.test(id)).slice(0, 2)].slice(0, BEAT_QUEST_ARM_SLOTS);
