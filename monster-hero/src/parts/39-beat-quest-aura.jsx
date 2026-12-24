@@ -60,8 +60,8 @@ const beatQuestAuraWord = (id) => {
   return k;
 };
 // ---- 技の演出の長さ(社長 r1223-366 の3段)----
-//   'full' ふつう / 'short' 短く(決まる瞬間だけ)/ 'none' なし(数字と短い字だけ)。切り替えのボタンと保存は別の所(BEAT_QUEST_FX_LEN.pick を入れる)。ここは読むだけで、保存キーを持たない
-const BEAT_QUEST_FX_LEN = { pick: () => 'full' };
+//   'full' ふつう / 'short' 短く(決まる瞬間だけ)/ 'none' なし(数字と短い字だけ)。切り替えのボタンと保存は別の所。ここは読むだけで、保存キーを持たない
+const BEAT_QUEST_FX_LEN = { pick: () => beatQuestFxMode() }; // 設定は 39-beat-quest-auto-ui.jsx。周回の「なし」は、オートを止めるボタンを隠さない小さい札(BeatQuestQuickNote)
 const beatQuestFxLen = () => { let v = 'full'; try { v = BEAT_QUEST_FX_LEN.pick(); } catch (e) { v = 'full'; } return v === 'short' || v === 'none' ? v : 'full'; };
 // ---- 小さな道具 ----
 const beatQuestAuraKit = (() => {

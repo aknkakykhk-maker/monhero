@@ -19222,10 +19222,13 @@ const beatQuestStoryLines = (no, which) => {
     }
     ['chest', 'inn', 'side', 'companion', 'mid', 'boss'].filter((k) => !(split && which === 'start' && (k === 'mid' || k === 'boss'))).forEach((k) => seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null, k));
   }
+  // クリア後の読み返しには、武器を受け取る場面もつなぐ(読むだけ。武器は渡さない・39-beat-quest-arm-gift.jsx)。勝った後に受け取る話は、終わりの頭に
+  const gift = (when) => (which === 'all' && typeof beatQuestArmGiftScript === 'function' ? beatQuestArmGiftScript(no, when, true) : []);
+  seg(gift('before'), null);
   if (which === 'end' || which === 'all') {
     // 第120話の回想は戦闘を挟まないため、ここでだけ2回の復活と台詞を補う。
     if (which === 'all' && ep.battle) seg(ep.battle, 'boss');
-    const from = out.length; seg(pick('end'), mEnd);
+    const from = out.length, after = gift('after'); seg(after, mEnd, 'after'); seg(pick('end'), after.length ? null : mEnd);
     // 勝った後のお話は別に流すので、頭に背景が無い話は、始まり〜ボスの前の終わりの場所を引き継ぐ(無いと暗い幕だけで流れる)
     if (which === 'end' && out[from] && !out[from].bg) {
       const place = [...beatQuestStoryLines(no, 'start'), ...(split ? [...beatQuestStoryLines(no, 'mid'), ...beatQuestStoryLines(no, 'boss')] : [])].reduce((x, l) => (l && l.bg && l.bg !== 'none' ? l.bg : x), '');
