@@ -3159,7 +3159,7 @@ const BeatQuestTavernList = ({st,ctx,slot,onSlot,weapon=null,onDone}) => {
   const equip=beatQuestEquipOf(st,true);
   const f=chosen && beatQuestMemberEquipFx(equip,detail,chosen.sp,level(chosen));
   const armRow=chosen && equip.arms ? beatQuestArmsOf(equip.armWield,equip.arms,detail,equip.armSlots) : [];
-  const techniques=chosen && armRow.map(beatQuestArmName).concat(beatQuestLoadout(chosen.sp,level(chosen),st.party.techs?.[detail],beatQuestMemberWeaponTechs(equip,detail,chosen.sp,level(chosen))).map(t=>t.name).slice(0,equip.arms?2:undefined)).slice(0,BEAT_QUEST_TECH_MAX);
+  const techniques=chosen && armRow.map((w)=>beatQuestArmName(w,chosen.sp)).concat(beatQuestLoadout(chosen.sp,level(chosen),st.party.techs?.[detail],beatQuestMemberWeaponTechs(equip,detail,chosen.sp,level(chosen))).map(t=>t.name).slice(0,equip.arms?2:undefined)).slice(0,BEAT_QUEST_TECH_MAX);
   const legacy=equip.common?.loadout?.quest?.[detail]||equip.loadout?.[detail]||{}, storyRow=equip.storyEquip?.members?.[detail];
   const armor=equip.storyEquip?{weapon:legacy.weapon,armor:storyRow?.armor,...Object.fromEntries((storyRow?.acc||[]).map((u,i)=>['acc'+i,u]))}:legacy, bag=equip.common?.gear||equip.gear;
   const gearNames=chosen ? [...armRow.map(beatQuestArmKindName),f.wpn&&beatQuestWeaponTierName(f.wpn),...f.subs.map(x=>beatQuestWeaponTierName(x.w)),...Object.entries(armor).filter(([k])=>!(k==='weapon'&&(f.wpn||equip.arms))).map(([,u])=>{const it=bag?.items?.find(x=>x.uid===u);return it && (it.from==='dungeon'?beatGearBaseOf(it)?.name:beatQuestItemName(it));})].filter(Boolean) : [];
