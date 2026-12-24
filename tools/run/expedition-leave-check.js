@@ -29,7 +29,8 @@ const { serve, boot } = m.exports;
         await start(page); await page.waitForTimeout(i ? 300 : 120); const at = await now(page); await page.evaluate((t) => window.__mhExpeditionProbe.go(t), to); const g = await gone(page, to, 3000);
         check(`周の始まりに離れても、戦いへ引き戻されない(${to})`, at.stage !== null && g.ok, `離れた時 ${at.stage} → ${JSON.stringify(g.s)}`);
       }
-      await page.evaluate(() => window.__mhExpeditionProbe.go('HOME')); await start(page); const mid = await leaveWhen(page, "s.wave===4&&s.stage==='BATTLE'", 'RHYTHM_MODE_SELECT'), g = await gone(page, 'RHYTHM_MODE_SELECT', 2500);
+      await page.evaluate(() => window.__mhExpeditionProbe.go('HOME')); await start(page); const mid = await leaveWhen(page, "s.wave===4&&s.stage==='BATTLE'", 'RHYTHM_MODE_SELECT'), told = await page.waitForSelector('[data-quick-leave-notice]', { timeout: 20000 }).then((e) => e.innerText()).catch(() => ''), g = await gone(page, 'RHYTHM_MODE_SELECT', 1500);
+      check('離れた先の画面で、終わった事ともらった分が分かる', /クイックを終えました/.test(told) && /途中まで・ダイヤ\+\d/.test(told), told.replace(/\s+/g, ' '));
       check('周の途中で離れると止まり、倒したWAVEのごほうびが入る(クリアは増えない)', !!mid && g.ok && g.s.saved > first.saved && g.s.xp > first.xp && g.s.clears === first.clears && g.s.saved === g.s.gold, JSON.stringify([mid, g.s]));
       await shot(page, 'クイックを離れた後-モンヒロビート'); await page.evaluate(() => window.__mhExpeditionProbe.go('HOME')); await page.waitForTimeout(700); await shot(page, 'クイックを離れた後-ホーム');
       check('エラーが出ない(1)', fatal.length === 0, fatal.join(' / ')); await page.close();

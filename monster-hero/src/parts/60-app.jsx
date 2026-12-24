@@ -12434,7 +12434,7 @@ function MonsterHeroGame() {
     if (!expeditionOn() || bootPhase !== 'GAME') return null;
     return (<>
       {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && onboarded && (
-        <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を始める' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
+        <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を開く' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
           className="z-[70] flex flex-col items-center justify-center rounded-2xl border border-amber-300/70 bg-slate-950/90 px-2 text-[11px] font-black leading-[16px] text-white active:translate-y-px" style={{ minHeight: 44, minWidth: 84, maxWidth: 98 }}>
           <span>遠征</span><span className="max-w-full truncate text-[13px] tabular-nums" style={{ color: '#fde047' }}>{expeditionChip === null ? '始める' : `${expeditionChip.toLocaleString()}周ぶん`}</span>
         </QuickAnywhereFloat>)}
@@ -14663,6 +14663,8 @@ function MonsterHeroGame() {
   // 締めているあいだは画面の操作を受け付けない(下の幕)。報酬を待つあいだにバトルの入口から新しいバトルを始めると、
   //   締め終わりの returnToHome がその新しいランまで片付けてしまうため(2026-11-11 ミハリ)
   const [quickAnywhereSettling, setQuickAnywhereSettling] = useState(false);
+  const [quickLeaveNotice, setQuickLeaveNotice] = useState(null); // 離れて∞が終わった知らせ { text }
+  useEffect(() => { if (!quickLeaveNotice) return undefined; const timer = setTimeout(() => setQuickLeaveNotice(null), 4500); return () => clearTimeout(timer); }, [quickLeaveNotice]);
   const settleQuickAnywhereRun = async () => {
     if (quickAnywhereEndingRef.current || !runStageRef.current) return;
     quickAnywhereEndingRef.current = true;
@@ -14677,7 +14679,10 @@ function MonsterHeroGame() {
         if (!(before.gold > 0 || before.xp > 0)) before = null;
       }
       if (running) await handleGiveUp({ silent: true });
-      if (before) {
+      // ホームの札は、ホームへ着いた時にだけ出る。ほかの画面へ離れた時は、着いた画面の上で「終えました」と知らせる
+      const landed = gameStateNowRef.current, tellHere = quickBackgroundOff && !expeditionAfterRunRef.current && landed !== 'HOME' && !isRunStage(landed) && !isXmasQuietScreen(landed);
+      if (tellHere) setQuickLeaveNotice({ text: before ? `${before.loops > 0 ? `${before.loops}周` : '途中まで'}・ダイヤ+${Math.floor(Number(before.gold) || 0).toLocaleString()}・経験値+${Math.floor(Number(before.xp) || 0).toLocaleString()}` : '' });
+      else if (before) {
         const loops = Math.max(0, Math.floor(Number(before.loops) || 0)), gold = Math.max(0, Math.floor(Number(before.gold) || 0)), xp = Math.max(0, Math.floor(Number(before.xp) || 0));
         if (typeof growthFxPush === 'function') growthFxPush({ tier: 'small', kind: 'quick', key: `quick:${Date.now()}`, gain: 1, text: `${quickBackgroundOff && loops === 0 ? '途中まで' : `${loops}周`}・ダイヤ+${gold.toLocaleString()}・経験値+${xp.toLocaleString()}` });
       }
@@ -28773,10 +28778,13 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         :<WaveIntro enabled={(battleFxEffective.waveIntro==='ON'||(battleFxEffective.waveIntro==='BOSS'&&wave>=10))&&gameState==='BATTLE'&&!!enemy} wave={wave} enemyName={enemy?.name} title={''}/>}
       <EnemyDefeatFx fx={gameState==='BATTLE'?defeatFx:null}/>
       {renderExpedition()}
+      {quickLeaveNotice && gameState !== 'RHYTHM_PLAY' && gameState !== 'HOME' && <div data-quick-leave-notice role="status" className="pointer-events-none fixed inset-x-0 z-[99000] flex justify-center px-3" style={{ top: 'calc(var(--mh-sa-top, 0px) + 64px)' }}>
+        <div className="max-w-full rounded-xl border border-amber-300 bg-slate-950 px-4 py-2 text-center text-white"><b className="block text-[13px] font-black">クイックを終えました</b>{quickLeaveNotice.text && <span className="block text-[11px] font-bold tabular-nums">{quickLeaveNotice.text}</span>}</div>
+      </div>}
       {renderQuickAnywhereStrip()}
       {quickAnywhereSettling && isXmasQuietScreen(gameState) && <div data-quick-anywhere-settling="quiet" aria-hidden="true" className="fixed inset-0 z-[96]" onClickCapture={(e) => { e.stopPropagation(); e.preventDefault(); }}/>}
       {quickAnywhereSettling && !isXmasQuietScreen(gameState) && <div data-quick-anywhere-settling role="status" className="fixed inset-0 z-[96] flex items-end justify-center bg-black/20 pb-24" onClickCapture={(e) => { e.stopPropagation(); e.preventDefault(); }}>
-        <span className="rounded-full border border-fuchsia-300/50 bg-slate-950/90 px-3 py-1.5 text-[12px] font-black text-fuchsia-100">🔁 裏クイックの報酬を受け取っています…</span>
+        <span className="rounded-full border border-fuchsia-300/50 bg-slate-950/90 px-3 py-1.5 text-[12px] font-black text-fuchsia-100">{quickBackgroundOff ? 'クイックのごほうびを受け取っています…' : '🔁 裏クイックの報酬を受け取っています…'}</span>
       </div>}
       {effect&&!runBackgroundAllowed&&effect!==offscreenEffectRef.current&&(<div data-battle-effect-overlay onClick={homeRefreshOn()&&RESULT_FX_TYPES.includes(effect.type)?skipResultFx:undefined} className="fixed inset-0 flex flex-col items-center justify-center pointer-events-none text-center p-8 overflow-hidden" style={{position:'fixed',inset:0,pointerEvents:homeRefreshOn()&&RESULT_FX_TYPES.includes(effect.type)?'auto':undefined,backgroundColor:'rgba(2,6,23,0.96)',zIndex:70000}}>
         {effect.type==='unique'&&(

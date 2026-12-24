@@ -82,6 +82,11 @@ check('誘導の保存が壊れていても0回から', E.normalizeQuickNudge('x
 check('見た印の保存: 知らないid・壊れた値ははぶく', E.normalizeQuickGuideSeen({ seen: ['g1a', 'zz', 3] }).join() === 'g1a' && E.normalizeQuickGuideSeen('x').length === 0
   && JSON.stringify(E.quickGuideSeenAfter(['g1a'], 'g2')) === JSON.stringify({ v: 1, seen: ['g1a', 'g2'] }));
 check('ヘルプから見返すまとまりは3つ(g1・g2・g3)', Object.keys(E.QUICK_GUIDE_REPLAYS).join() === 'g1,g2,g3' && E.quickGuideReplayPages('g3').length === 6);
+// 遠征が入の時: 裏周回の案内(g3)は出さず、AUTO設定の3番のページと、裏周回の話をしている文を替える(2026-12-24)
+ctx.expeditionOn = () => true;
+check('遠征が入の時: ∞・曲えらび・モードえらびで裏周回の案内を出さない(AUTO設定の案内は出る)', pick({ gameState: 'BATTLE', quickRun: true, autoRepeat: true, seen: ['auto'] }) === null && pick({ gameState: 'RHYTHM_DEMO_HOME', backgroundRun: true }) === null && pick({ gameState: 'RHYTHM_MODE_SELECT', backgroundRun: true }) === null && pick({ gameState: 'AUTO_SETTINGS' }) === 'g2');
+check('遠征が入の時: 案内のどのページの文にも、裏で周回する話が残っていない(8人)', Object.keys(E.ASSISTANT_QUICK_GUIDE_LINES).every((a) => [...['g1', 'g2'].flatMap((g) => E.quickGuideReplayPages(g).map((x) => x.id)), 'tour.autoQuick', 'nudge.home', 'nudge.battle', 'auto.first'].every((id) => { const l = E.quickGuideLine(a, id); return l && !/裏|自動で始める/.test(l.t) && id !== 'g2.4'; })));
+delete ctx.expeditionOn;
 
 // ---- ③ 台詞 ----
 const L = E.ASSISTANT_QUICK_GUIDE_LINES;
@@ -176,6 +181,7 @@ const browser = async () => {
     await page.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'GET' ? 200 : 201, contentType: 'application/json', body: r.request().method() === 'GET' ? '[]' : '' }));
     const down = (sel) => page.evaluate((s) => { const el = s.aria ? document.querySelector(`button[aria-label="${s.aria}"]`) : [...document.querySelectorAll('button')].find((x) => x.textContent.includes(s.text)); if (el) el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return !!el; }, sel);
     const boot = async () => {
+      await page.addInitScript(require('../boot/quiet-boot-seed').expeditionOffSeed()); // 遠征が入る前の、裏で回る作りを見る
       await page.goto('http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await down({ text: 'TAP TO START' });
