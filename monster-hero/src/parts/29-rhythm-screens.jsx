@@ -1365,7 +1365,7 @@ const RHYTHM_DIFFICULTY_TONE=Object.freeze({
   MASTER:Object.freeze({solid:'bg-fuchsia-700',badge:'from-fuchsia-500 to-fuchsia-700',dot:'bg-fuchsia-400', on:'border-fuchsia-300 bg-fuchsia-700 text-white', off:'border-fuchsia-400/40 text-fuchsia-200', text:'text-fuchsia-300'}),
   // 6段目 HELL。バトルの難易度「Hell」と同じ色(地 #7f1d1d=red-900・字 #f87171=red-400)
   HELL:  Object.freeze({solid:'bg-red-900',badge:'from-red-800 to-red-950',dot:'bg-red-400',       on:'border-red-300 bg-red-900 text-red-100',       off:'border-red-500/70 bg-red-950/80 text-red-400',         text:'text-red-400'}),
-  // 7段目 SINGULARITY(2026-12-22)。黒い穴のまわりが白〜金に光る札。横いっぱいの1段は RhythmSingularityPlate が描く
+  // 7段目 SINGULARITY(2026-12-22)。桃と橙の板に、黒い穴と光の輪の札。横いっぱいの1段は RhythmSingularityPlate が描く
   SINGULARITY:Object.freeze({solid:'bg-slate-950',badge:'from-slate-800 to-black',dot:'bg-amber-100',on:'border-amber-200 bg-slate-950 text-white',off:'border-slate-200/70 bg-black/80 text-slate-100',text:'text-amber-100'}),
 });
 const rhythmDifficultyTone=id=>RHYTHM_DIFFICULTY_TONE[id]||RHYTHM_DIFFICULTY_TONE.EASY;
@@ -1374,23 +1374,40 @@ const rhythmDifficultyTone=id=>RHYTHM_DIFFICULTY_TONE[id]||RHYTHM_DIFFICULTY_TON
 // 下は「決定」の段に隠れるので、下に間を取る(--sg-gap)。上へ広げるのは4pxまで(上の6枚との間のぶん)。24pxの低い札だけは7px広げる(--sg-up。曲えらびで間を足すと、6枚が1段小さい並びに変わるため)。
 // すき間が2pxしかない鑑賞の窓では、札の上にも間を取る(--sg-top)
 const RHYTHM_SINGULARITY_PLATE_CSS=(()=>{
-  const P='.mh-sg-plate'.repeat(6),ring=(hole,rim,gold,violet,far)=>`radial-gradient(ellipse 47% 150% at 50% 50%,${hole} 0 61%,${rim} 66%,${gold} 71%,${violet} 83%,${far})`;
+  const P='.mh-sg-plate'.repeat(6);
+  // 2026-12-24 r1223-184 社長「1案目」: 黒と紫のままだと背景に沈んだので、桃と橙の板にし、Lv の数字を黒い穴と光の輪(.sg-hole)に入れる。
+  // 選んでいる時だけ、輪が回り(transform)、ふちの外の光(.sg-leak)がゆっくり強弱する(opacity)。ぼかしは使わない。動きを控えめにする設定では止める
+  const plate=(edge,pink,wine,hole)=>`linear-gradient(90deg,${edge} 0,${pink} 9%,${wine} 23%,${hole} 49%,${wine} 79%,${pink} 92%,${edge} 100%)`,ringMask='radial-gradient(closest-side,#0000 56%,#000 61%,#000 80%,#0000 100%)';
   const cut='polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)';
   return `${P}{--sg-h:36px;--sg-up:4px;--sg-gap:0px;--sg-top:0px;position:relative;display:flex!important;flex:1 0 100%!important;grid-column:1/-1!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:12px!important;height:var(--sg-h)!important;min-height:0!important;margin:var(--sg-top) 0 var(--sg-gap)!important;padding:0 8px!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff!important;isolation:isolate;overflow:visible!important;font-weight:900;line-height:1}
 @media (max-width:359px){${P}{--sg-h:32px;--sg-gap:4px}}@media (max-height:340px){${P}{--sg-h:24px;--sg-up:7px;--sg-gap:8px}}${P}[data-sg-size=wide]{--sg-h:32px;--sg-up:4px;--sg-gap:4px}${P}[data-sg-size=low]{--sg-h:24px;--sg-up:7px;--sg-gap:8px}${P}[data-rhythm-listen-diff]{--sg-top:calc(var(--sg-up) - 2px)}
-${P}::before{content:""!important;position:absolute;inset:0;z-index:-1;opacity:1!important;border:0!important;border-radius:0!important;transform:none!important;filter:none!important;mask:none!important;-webkit-mask:none!important;clip-path:${cut}!important;background:${ring('#04020c','#fff3d2','#d8b35c','#4a3780','#120c26')}!important;box-shadow:inset 0 0 0 1px #7c69b0,inset 0 -3px 0 #d8b35c!important}
-${P}[aria-pressed=true]::before{inset:-2px 0!important;background:${ring('#000','#fffdf4','#ffd98a','#9a78e6','#2a1a5c')}!important;box-shadow:inset 0 0 0 2px #fde047,inset 0 -3px 0 #ffcf5a!important}
+${P}::before{content:""!important;position:absolute;inset:0;z-index:-1;opacity:1!important;border:0!important;border-radius:0!important;transform:none!important;filter:none!important;mask:none!important;-webkit-mask:none!important;clip-path:${cut}!important;background:${plate('#e58a35','#c4247f','#5c0f70','#0b0114')}!important;box-shadow:inset 0 0 0 2px #d8b35c,inset 0 -4px 0 #a9772a!important}
+${P}[aria-pressed=true]::before{inset:-2px 0!important;background:${plate('#ffb04a','#f0359c','#7d1590','#14031f')}!important;box-shadow:inset 0 0 0 3px #fde047,inset 0 -5px 0 #ffb52e!important}
 ${P}::after{content:""!important;display:block!important;position:absolute!important;inset:calc(var(--sg-up)*-1) 0 calc(var(--sg-h) + var(--sg-up) - 44px)!important;z-index:1;pointer-events:auto!important;width:auto!important;height:auto!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;animation:none!important;opacity:1!important}
 ${P}:active:not(:disabled)::before{transform:translateY(1px)!important}${P}:disabled::before{filter:saturate(.1) brightness(.62)!important}
-${P}>:is(b,span){color:#fff!important;transform:none!important;text-shadow:0 0 7px #ffdf9acc,0 1px 2px #000!important;white-space:nowrap}${P}:disabled>:is(b,span){color:#b9b3c9!important;text-shadow:0 1px 2px #000!important}
-${P}>b{font-size:20px!important;line-height:1!important}${P}>span{font-size:13px!important;line-height:1!important;letter-spacing:.24em!important;margin-right:-.24em}${P}>[data-sg-lock]{font-size:11px!important;letter-spacing:0!important;margin:0}
-${P}[data-sg-size=low]>b{font-size:16px!important}${P}[data-sg-size=low]>span{font-size:11px!important}`;
+${P}>:is(b,span){color:#fff!important;transform:none!important;text-shadow:0 0 1px #000,0 2px 0 #2a0f52,0 0 6px #000!important;white-space:nowrap}
+${P}>span[data-rhythm-difficulty-name]{font-size:19px!important;line-height:1!important;letter-spacing:.1em!important;margin:0!important;font-weight:900!important;-webkit-text-stroke:.6px #fff}
+${P}>b{--sg-w:62px;--sg-y:.72;position:relative;isolation:isolate;width:50px;text-align:center;font-size:27px!important;line-height:1!important;letter-spacing:-.03em;color:#ffe27a!important;text-shadow:0 2px 0 #000,0 0 5px #000!important}
+${P}>b[data-sg-long]{--sg-w:78px;--sg-y:.58;width:62px;font-size:24px!important;letter-spacing:-.05em}
+${P} .sg-hole,${P}>.sg-leak{position:absolute;margin:0;pointer-events:none}
+${P} .sg-hole{z-index:-1;left:50%;top:50%;width:var(--sg-w);height:var(--sg-w);transform:translate(-50%,-50%) scaleY(var(--sg-y))}
+${P} .sg-hole>i{position:absolute;inset:0;border-radius:50%;opacity:.92;background:conic-gradient(from 20deg,#fff,#ffd35c 10%,#ff5fb4 24%,#6a1fb8 36%,#ffe9b0 50%,#fff 56%,#ffab3c 66%,#ff5fb4 78%,#6a1fb8 90%,#fff);-webkit-mask:${ringMask};mask:${ringMask}}
+${P} .sg-hole::before{content:"";position:absolute;inset:19%;border-radius:50%;background:#000;box-shadow:0 0 0 2.5px #fff6d8,0 0 7px 3px #ffb52e}
+${P}>.sg-leak{z-index:-2;inset:1px 3px;border-radius:10px;opacity:.7;box-shadow:0 0 9px 3px #ff6fc8,0 0 3px 1px #ffe9b0}
+${P}[aria-pressed=true]>.sg-leak{animation:mhSgBreath 2.4s ease-in-out infinite alternate}${P}[aria-pressed=true] .sg-hole>i{opacity:1;animation:mhSgSpin 7s linear infinite}
+@keyframes mhSgSpin{to{transform:rotate(-360deg)}}@keyframes mhSgBreath{from{opacity:.55}to{opacity:1}}
+${P}[data-sg-size=wide]>span[data-rhythm-difficulty-name]{font-size:18px!important}${P}[data-sg-size=wide]>b{font-size:25px!important}${P}[data-sg-size=wide]>b[data-sg-long]{font-size:23px!important}
+${P}[data-sg-size=low]>span[data-rhythm-difficulty-name]{font-size:16px!important}${P}[data-sg-size=low]>b{--sg-w:54px;--sg-y:.62;font-size:22px!important}${P}[data-sg-size=low]>b[data-sg-long]{--sg-w:70px;--sg-y:.5;font-size:20px!important}
+@media (max-width:359px){${P}>span[data-rhythm-difficulty-name]{font-size:16px!important}${P}>b{font-size:24px!important}}
+${P}>[data-sg-lock]{font-size:11px!important;letter-spacing:0!important;margin:0}
+${P}:disabled>:is(b,span),${P}:disabled>span[data-rhythm-difficulty-name]{color:#b9b3c9!important;-webkit-text-stroke:0;text-shadow:0 1px 2px #000!important}${P}:disabled>.sg-leak{display:none}${P}:disabled .sg-hole{filter:saturate(.1) brightness(.62)}${P}:disabled .sg-hole>i{animation:none}
+@media (prefers-reduced-motion:reduce){${P}>.sg-leak,${P} .sg-hole>i{animation:none!important}}`;
 })();
 // attrs … 置く場所ごとの印(data-rhythm-difficulty など)。size … '' 縦 / 'wide' 横 / 'low' 低い横
 function RhythmSingularityPlate({level,on,open=true,disabled=false,need='',size='',onPick,attrs=null}){
   return <><style>{RHYTHM_SINGULARITY_PLATE_CSS}</style><button type="button" {...(attrs||{})} data-sg-size={size||undefined} aria-pressed={on} disabled={!open||disabled}
     title={open?undefined:`${need}をクリアすると挑めます`} onClick={()=>{if(open)onPick();}} className="mh-sg-plate">
-    <span data-rhythm-difficulty-name>SINGULARITY</span><b className="tabular-nums">{level}</b>{!open&&<span data-sg-lock><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8"/><rect x="1" y="6" width="10" height="7.4" rx="1.6" fill="currentColor"/></svg><span className="sr-only">{need}で解放</span></span>}</button></>;
+    <span data-rhythm-difficulty-name>SINGULARITY</span><b className="tabular-nums" data-sg-long={Number(level)>=100?'':undefined}><i className="sg-hole" aria-hidden="true"><i/></i>{level}</b><i className="sg-leak" aria-hidden="true"/>{!open&&<span data-sg-lock><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8"/><rect x="1" y="6" width="10" height="7.4" rx="1.6" fill="currentColor"/></svg><span className="sr-only">{need}で解放</span></span>}</button></>;
 }
 // SINGULARITY を初めて選んだ時だけ出す一言(2026-12-22)。端末で「視差効果を減らす」を入れている人には毎回出す。
 // 見た印は新しいキーだけに書く(動きそのものは弱めない。記録の条件が人で変わるため)

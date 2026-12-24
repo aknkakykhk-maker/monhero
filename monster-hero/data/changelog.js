@@ -53,6 +53,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-24 07:03", type:'fix', group:'rhythm', status:'new', minor:true, title:'難易度 SINGULARITY の札を見やすくしました',
+    items:[
+      'モンヒロビートの曲選びで、SINGULARITY の札が背景に沈んで見えにくかったので、色を明るくし、名前と数字を大きくしました。',
+    ],
+  },
+  {
     date: "2026-12-24 06:55", type:'fix', group:'ui', status:'new', helpId:'changelog', title:'お知らせで、どれが未読か分かるように直しました',
     items:[
       '「新しいお知らせ」に並ぶ物にも「NEW」が付きます。開いた物から消えます。',
