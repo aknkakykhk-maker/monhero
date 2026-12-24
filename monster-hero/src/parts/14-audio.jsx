@@ -2195,7 +2195,8 @@ const Audio_ = (() => {
     try {
       const player = new Tone.Player(buffer).connect(front ? uiBus : seBus);
       const trimDb = opts && Number.isFinite(opts.db) ? Math.max(-24, Math.min(6, opts.db)) : 0;
-      if (trimDb) { try { player.volume.value = trimDb; } catch (e) {} }
+      // 大きさは時刻 0 から効かせる。.value に入れると Tone の先読みのぶん 0.1秒あとからになり、now で鳴らす音は、頭の 0.1秒だけ元の大きさのまま出て割れる(2026-12-24)
+      if (trimDb) { try { player.volume.setValueAtTime(trimDb, 0); } catch (e) {} }
       if (Number.isFinite(opts?.rate) && opts.rate !== 1) { try { player.playbackRate = Math.max(0.4, Math.min(2.5, opts.rate)); } catch (e) {} }   // 高さ(速さ)を変えて鳴らす。渡した時だけ
       let done = false;
       const dispose = () => { if (done) return; done = true; try { player.dispose(); } catch (e) {} };
