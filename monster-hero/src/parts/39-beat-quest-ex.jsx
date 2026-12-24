@@ -121,7 +121,9 @@ const beatQuestExFire = (st0, list) => {
   if (!go.length || !now || now.who !== 'ally') return st0;
   const st = JSON.parse(JSON.stringify(st0)), rows = [];
   const hit = beatQuestComboFind(go.map((i) => st.members[i].sp)), team = hit ? hit.at.map((k) => go[k]) : [], has = (k) => !!hit && hit.c.parts.some((p) => p[0] === k);
-  const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
+  // サポートの合体技(kind aid)は、合体した子の EX の一撃と反撃も出さない(強化・回復などは残る)
+  const aid = !!hit && hit.c.kind === 'aid';
+  const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((aid && (k === 'hit' || k === 'counter')) || (k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
   const cq = team.length ? team.reduce((n, i) => n + st.members[i].xq, 0) / team.length : 0;
   for (const i of go) {
     const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = 0; m.xc = (Number(m.xc) || 0) + 1;

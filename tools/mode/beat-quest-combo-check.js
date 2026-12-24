@@ -34,12 +34,12 @@ const field = (sps) => { const st = start(10, setup(10)); st.foe.quirks = []; st
 { const g = Q.beatQuestExFire(field(['Golem', 'Ham', 'Mia']), [0, 1]), i = Q.beatQuestExFire(field(['Iblis', 'Ark', 'Mia']), [0, 1]); ok('ゴーレム・ハムは守りを捨てずに撃つ', !(g.members[0].bare > 0) && [0, 1].reduce((n, i) => n + (g.members[i].counter || []).length, 0) === 2); ok('アーク・イブリースはライフを払わない', i.members[0].hp === i.members[0].hpMax); }
 { let s = Q.beatQuestExFire(field(['Tiger', 'Ham', 'Mia']), [0, 1]); ok('ライガー・ハム: 片方が撃つと、もう片方の次の技だけが伸びる', s.relay.on.length === 0 && (s.members[0].guts = 100, s = turn(s, s.members[0].techs[0]), same(s.relay.on, [1])) && (s.members[1].guts = 100, s = turn(s, s.members[1].techs[0]), same(s.relay.on, [0]))); }
 
-// 種類(r1223-333・334): 攻め約30・合わせ約28・サポート約20。サポートは合体技の分のダメージが0
+// 種類(r1223-333・334): 攻め約30・合わせ約28・サポート約20 が目安。組らしさを優先して合わせを多めにした。サポートは撃った時のダメージが0
 { const n = (k) => C.filter((c) => c.kind === k).length, has = (c, ...k) => c.parts.some((p) => k.includes(p[0])), DMG = ['hit', 'counter', 'bolt'], SAFE = ['heal', 'shield', 'take', 'regen', 'back', 'dodge', 'wall', 'stop', 'confuse', 'foeAtk', 'free', 'unbare'];
-  ok('種類の数(攻め30・合わせ28・サポート20)', n('atk') === 30 && n('mix') === 28 && n('aid') === 20, ['atk', 'mix', 'aid'].map(n).join('・'));
+  ok('種類の数(攻め23・合わせ35・サポート20)', n('atk') === 23 && n('mix') === 35 && n('aid') === 20, ['atk', 'mix', 'aid'].map(n).join('・'));
   ok('サポートはダメージを出さない・攻めは大きな一撃があり、守りと回復は付かない・合わせは両方ある', C.every((c) => (c.kind === 'aid' ? !has(c, ...DMG) : c.kind === 'atk' ? has(c, 'hit') && !has(c, ...SAFE) : has(c, 'hit', 'counter', 'bloomUp') && has(c, ...SAFE))), C.filter((c) => (c.kind === 'aid' ? has(c, ...DMG) : c.kind === 'atk' ? !has(c, 'hit') || has(c, ...SAFE) : !has(c, 'hit', 'counter', 'bloomUp') || !has(c, ...SAFE))).map((c) => c.id).join());
-  const bad = ids.filter((sp) => !C.some((c) => c.kind === 'atk' && c.sps.includes(sp))); ok('どの子にも、攻めの組が1つはある', !bad.length, bad.join());
-  const aid = C.filter((c) => c.kind === 'aid').filter((c) => last(Q.beatQuestExFire(field(c.sps), c.sps.map((_, i) => i))).cv !== 0); ok('サポートを撃っても、合体技の分のダメージは0', !aid.length, aid.map((c) => c.id).join()); }
+  const bad = ids.filter((sp) => C.filter((c) => c.kind !== 'aid' && c.sps.includes(sp)).length < 1); ok('どの子にも、ダメージを出す組(攻め・合わせ)がある', !bad.length, bad.join());
+  const aid = C.filter((c) => c.kind === 'aid').filter((c) => last(Q.beatQuestExFire(field(c.sps), c.sps.map((_, i) => i))).v !== 0); ok('サポートを撃った時のダメージは0(その子たちの EX の一撃も出ない)', !aid.length, aid.map((c) => c.id).join()); }
 // 同じ種類の効果は足されず、大きい方だけが残る。その子の EX が全員に配る物と同じか小さいと、合体した得が無くなる
 { const bad = C.flatMap((c) => c.parts.filter((p) => ['shield', 'atk', 'take', 'crit', 'regen', 'gutsRegen', 'back', 'foeTaken', 'foeAtk', 'stage'].includes(p[0])).filter((p) => c.sps.some((sp) => Q.BEAT_QUEST_EX[sp].parts.some((o) => { const v = (x) => (typeof x[1] === 'number' ? x[1] : x[2]); return o[0] === p[0] && (typeof o[1] === 'number' || o[1] === 'all') && v(o) * 1.2 > v(p) + 1e-9; }))).map((p) => `${c.id} ${p[0]}`)); ok('合体技の効果は、その子の EX が配る同じ種類の効果より2割は大きい', !bad.length, bad.join()); }
 { const bad = C.filter((c) => { const st = field(c.sps), at = c.sps.map((_, i) => i); return last(Q.beatQuestExFire(st, at)).cv !== last(Q.beatQuestExFire(st, [...at].reverse())).cv; }); ok('選んだ順で、合体技の威力が変わらない', !bad.length, bad.map((c) => c.id).join()); }
