@@ -48,8 +48,8 @@ const BEAT_QUEST_SCENE_D09 = Object.freeze({
       if (hit) { dirt(tx, ty, 14, N * 1.1, e, 30); K.sp('acts', 'x-glint', tx + N * 0.1, N * 0.16, N * 0.5 * Math.sin(seg(t, 3700, 3930) * Math.PI), 0.4, 1); } if (stop) K.fill('#ffffff', 0.2); if (t < 2980) K.fill('#ffffff', 0.6 * (1 - seg(t, 2940, 2980))); return; }
 
     // E 結び: もうこわくないゴーレムと、今になって足がふるえるハム
-    const y = H * (wide ? 0.95 : 0.85), gh = N * (wide ? 1.02 : 1.12), gx = cx - N * (wide ? 0.32 : 0.14), hh = N * (wide ? 0.66 : 0.66), hx = cx + N * (wide ? 0.36 : 0.29), sh = seg(t, 4300, 4400); cover(A.bg, 1.45, 0, -H * 0.07); K.shadow(gx, gh * 0.4, 0.4, y); K.shadow(hx, hh * 0.3, 0.4, y + N * 0.03);
-    golem(gx, y, gh, { skin: 'im', face: 'smile', nod: 0.1 + 0.06 * Math.sin(T / 260), look: 0.4, L: [0.1, 0.1], R: [0.1, 0.1] }); hare(hx + Math.sin(T / 11) * N * 0.007 * sh, y + N * 0.03, hh, { look: sh > 0 ? 'gasp' : '', armL: { a: 0.3 }, armR: { a: 0.3 }, pose: { hl: [0.05 * Math.sin(T / 12) * sh], hr: [-0.05 * Math.sin(T / 12) * sh] } });
+    const y = H * (wide ? 0.95 : 0.85), gh = N * (wide ? 1.02 : 1.12), gx = cx - N * (wide ? 0.32 : 0.14), hh = N * (wide ? 0.66 : 0.66), hx = cx + N * (wide ? 0.36 : 0.29), sh = seg(t, 4300, 4400), wow = beatQuestHamStartle(t - 4300); cover(A.bg, 1.45, 0, -H * 0.07); K.shadow(gx, gh * 0.4, 0.4, y); K.shadow(hx, hh * 0.3, 0.4, y + N * 0.03);
+    golem(gx, y, gh, { skin: 'im', face: 'smile', nod: 0.1 + 0.06 * Math.sin(T / 260), look: 0.4, L: [0.1, 0.1], R: [0.1, 0.1] }); hare(hx + Math.sin(T / 11) * N * 0.007 * sh, y + N * 0.03 - hh * wow.up, hh, { look: sh > 0 ? 'gasp' : '', armL: { a: 0.3 + 0.35 * wow.k, curl: 0.3 * wow.k }, armR: { a: 0.3 + 0.35 * wow.k, curl: 0.3 * wow.k }, pose: { ...wow.pose, hl: [wow.pose.hl ? wow.pose.hl[0] + 0.05 * Math.sin(T / 12) * sh : 0], hr: [wow.pose.hr ? wow.pose.hr[0] - 0.05 * Math.sin(T / 12) * sh : 0] } });
     if (sh > 0) K.mark('ぶるぶる', hx + N * (wide ? 0.46 : -0.02) + Math.sin(T / 11) * N * 0.01, wide ? y - hh * 0.7 : y + N * 0.17, M * 0.1, { c: '#cfe4ff', rot: 0.06, z: back(sh) }); if (t < 4030) K.fill('#ffffff', 0.8 * (1 - seg(t, 3950, 4030)));
   },
 });

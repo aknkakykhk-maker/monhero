@@ -12,6 +12,9 @@ const beatQuestD10Face = (X, o, i, skin, k) => {
   const paint = { yell: anger(1), grit: anger(0.4), gasp }[k];
   return beatQuestTurn(X, o, 'Ham', skin, k, { face: { paint: (x) => x.clearRect(0, 0, 1024, 1024) } /* まん中のつなぎの点が、横を向くと目の下に出る */, head: { paint, spots: [...(k === 'gasp' ? wideEyes : []), [524, 405, 120, 112, -48, 3], [478, 452, 72, 50, -15, 2]] }, body: { spots: [[524, 640, 128, 180, -46]] } });
 };
+// おどろいた時の体(社長 r1223-621): びくっと跳ねて、耳がぴんと立つ。その後は耳を立てたまま、小さくふるえる。ms … おどろいてからの時間 / up … 跳ねる高さ(体の高さに対して)/ k … おどろきの強さ 0〜1.2
+const beatQuestHamStartle = (ms) => { if (ms < 0) return { up: 0, k: 0, pose: {} }; const c = (v) => Math.max(0, Math.min(1, v)), p = c(ms / 90), k = p * (1 + 0.25 * Math.sin(c(ms / 260) * Math.PI)), hop = Math.sin(c(ms / 240) * Math.PI), sh = 0.012 * Math.sin(ms / 17) * p;
+  return { up: 0.085 * hop, k, pose: { el: [0.13 * k + sh, 0, -5 * k, 1 - 0.06 * k, 1 + 0.17 * k], er: [-0.13 * k + sh, 0, -5 * k, 1 - 0.06 * k, 1 + 0.17 * k], head: [0, 0, -7 * k], hl: [0.1 * hop], hr: [-0.1 * hop], fl: [0.16 * hop], fr: [-0.16 * hop] } }; };
 // 後ろ姿のハム(大砲屁): 立ち絵のおなかと白い毛を、濃さを残したまま背中の毛の色へ替える。背の毛の房と、まるい尾を足す
 const beatQuestD10Back = (X, o, skin) => {
   const box = X.turned || (X.turned = new Map()), id = `Ham:${skin}:back`; if (box.has(id)) return box.get(id);
