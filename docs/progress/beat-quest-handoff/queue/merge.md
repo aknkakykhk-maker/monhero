@@ -233,7 +233,7 @@
 | ochinai4-se-clip | オチナイくん4 | claude/enemy-special-sound-clip-20261224 | 77484dbf0d2d57ca0c88c5413146809bcaf952a8 | 2026-12-24 20:26 | 2026-12-25 00:30 | マージ済み | [#10763](https://github.com/aknkakykhk-maker/monhero/pull/10763) | #10763 検査は全部OK・ぶつかり無し・マージ待ち【自動: 先端が main に入っている】 |
 | no-prod-all-browsers-1224 | シクミくん2 | claude/no-prod-all-browsers-1224 | 6d79e4e5ade2403928e95f80f5e2a470abe3e117 | 2026-12-24 20:58 | 2026-12-24 20:58 | 保留 | [#10753](https://github.com/aknkakykhk-maker/monhero/pull/10753) | CI 全部成功。#10743 の後に束で入れるのを待つ(列をふさがないため保留) |
 | bq58-yoko-frame | ビークエくん58 | claude/beat-quest-yoko-frame-20261225 | 43760b0bdfb94615356f9ff29d675ba78d7ad230 | 2026-12-25 07:06 | 2026-12-25 07:07 | 処理中 | [#10796](https://github.com/aknkakykhk-maker/monhero/pull/10796) | PR作成。CI待ち・ミハリ不要・写真は窓口OK |
-| r1223-580 | セイヤくん3 | claude/xmas-special-show-1225 | 41682bfae3510d7ffe87c97f8c81f57aefd4ef51 | 2026-12-25 07:29 | 2026-12-25 07:29 | 準備済み | [#10799](https://github.com/aknkakykhk-maker/monhero/pull/10799) | 見た目と音と専用の音量。ミハリくん18の確認待ち |
+| r1223-580 | セイヤくん3 | claude/xmas-special-show-1225 | 41682bfae3510d7ffe87c97f8c81f57aefd4ef51 | 2026-12-25 07:29 | 2026-12-25 07:41 | 保留 | [#10799](https://github.com/aknkakykhk-maker/monhero/pull/10799) | 社長の OK 待ち: 第3話の一枚絵を4か所で増やした所(写真は窓口へ送付済み) |
 | r1223-586 | ビークエくん57 | claude/beat-quest-combo-d16-20261225 | 5ced0aa0ca4abad38e7221b767503d151150335d | 2026-12-25 07:34 | 2026-12-25 07:35 | 準備済み | [#10800](https://github.com/aknkakykhk-maker/monhero/pull/10800) | 合体技の新しい場面7組(印は切・社長OK)。CI 待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
