@@ -512,7 +512,7 @@
     },
     {
       "file": "39-beat-quest-trip.jsx",
-      "role": "ビートクエストで遊んだ分の「遠征 ◯周ぶん」(r1223-588・601): 演奏の長さから周を出す式 beatQuestTripLoops・勝って終えた時に1回だけ渡す beatQuestTripSettle・ラッシュの1曲 beatQuestTripSong。遠征へ入れる口 BEAT_QUEST_TRIP.give / song は 60-app.jsx が入れる。新しい保存キーは作らない"
+      "role": "ビートクエストで遊んだ分の「遠征 ◯周ぶん」(r1223-588・601・629・630): 話ごとの決まった量の表 BEAT_QUEST_TRIP_TABLE と式 beatQuestTripLoops・勝って終えた時に1回だけ渡す beatQuestTripSettle・ラッシュの1曲 beatQuestTripSong。遠征へ入れる口 BEAT_QUEST_TRIP.give / song は 60-app.jsx が入れる。新しい保存キーは作らない"
     },
     {
       "file": "39-beat-quest-auto-ui.jsx",

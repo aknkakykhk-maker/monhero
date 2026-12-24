@@ -36,7 +36,7 @@ const beatQuestAutoDo = async (techId = '') => {
   let acted = false;
   await BEAT_QUEST_STORE.update((s) => {
     if (!s.battle || s.battle.over || !s.battle.run || !s.battle.run.lap || !beatQuestTurnNow(s.battle)) return null;
-    acted = true; return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestAutoTurn(s.battle, techId)));
+    acted = true; return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
   });
   if (acted) beatQuestTurnAfter(); return acted;
 };
