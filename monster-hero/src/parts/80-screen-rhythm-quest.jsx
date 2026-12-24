@@ -231,7 +231,8 @@ const BEAT_QUEST_STORE = (() => {
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v),
     // 初回が書けず現物に何も無ければ、null を書いて「まだ無い」記録を作らない。
-    strictGet: (k) => beatGearArmorStrictGet(k), // 「無い」と「読めない」を分ける(読めない時は投げる)
+    // 「無い」と「読めない」を分ける。文字そのものが取れない時だけ投げ、取れたのに中身が壊れている印は「無い」と読む(使えない印のために保存を止めない)
+    strictGet: async (k) => { const raw = await beatQuestStoredRaw(k); if (raw === null || raw === undefined) return null; try { return JSON.parse(raw); } catch (_) { return null; } },
     unchanged: async (k, old) => k === BEAT_QUEST_STORY_EQUIP_KEY && old === null && (await beatQuestReadStoryEquipRaw(k)) === null };
   let common = null; // まとめた形のときの、装備の見え方(書き戻しの元)。null なら今のキーのまま
   const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];

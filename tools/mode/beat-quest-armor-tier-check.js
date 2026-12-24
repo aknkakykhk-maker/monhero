@@ -45,7 +45,7 @@ const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false } =
   const quest=part(dir,'80-screen-rhythm-quest');
   const dungeon=part(dir,'80-screen-rhythm-dungeon');
   const sources=[src(dir,'data/assistant-masmon-techs.js'), q, cut(part(dir,'39-beat-quest-starter'),'const BEAT_QUEST_STARTER_KEY','// ── 相棒を選ぶ画面'),
-    part(dir,'39-rhythm-dungeon'), turn, part(dir,'39-beat-quest-weapon'), ...(old ? [] : ['39-beat-quest-arm','39-beat-quest-ex','39-beat-quest-combo'].map((n) => part(dir,n))), part(dir,'39-beat-gear-common'),
+    part(dir,'39-rhythm-dungeon'), turn, part(dir,'39-beat-quest-weapon'), ...(old ? [] : ['39-beat-quest-arm','39-beat-quest-farm','39-beat-quest-ex','39-beat-quest-combo'].map((n) => part(dir,n))), part(dir,'39-beat-gear-common'),
     cut(dungeon,'const BEAT_GEAR_NONE','// 保存の窓口。読み書きは1本'),
     ...(old ? [] : [cut(dungeon,'const RHYTHM_DUNGEON_STORE','\n})();')+'\n})();']),
     quest.slice(0,quest.indexOf('const useBeatQuestStore')),
