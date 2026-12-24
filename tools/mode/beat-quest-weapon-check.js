@@ -485,7 +485,12 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   ok('名前: 小さい字は「ピクシーの杖」(段の数字は出さない・社長 12/16「段表示はいらない」)', Z.beatQuestWeaponSubName(base) === 'ピクシーの杖' && !/段/.test(Z.beatQuestWeaponSubName(base)), Z.beatQuestWeaponSubName(base));
   ok('レア度の色: ふつう灰・レア青・エピック紫・伝説金', Z.beatQuestWeaponRarityColor('N') === '#9ca3af' && Z.beatQuestWeaponRarityColor('U') === '#60a5fa' && Z.beatQuestWeaponRarityColor('R') === '#c084fc' && Z.beatQuestWeaponRarityColor('L') === '#facc15');
   const ui = read(P + '39-beat-quest-gear-ui.jsx');
-  ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', /a\[Math\.min\(beatQuestWeaponTierOf\(w\), a\.length\) - 1\]/.test(ui));
+  { // 実際に引いて確かめる。持ち主の種族がある今までの武器は装備ランク、新しい武器(sp なし)はⅣまでレア度・Ⅴから装備ランク
+    const at = ui.indexOf('const bqgWeaponArt ='), body = ui.slice(at, ui.indexOf('\n};\n', at) + 4), art = (list) => new Function('BQG_WEAPON_ART', 'beatQuestWeaponTierOf', `${body}; return bqgWeaponArt;`)({ sword: list }, (w) => w.tier);
+    const f = art(['1', '2', '3', '4', '5']), old = (tier) => f({ sp: 'Mocchi', form: 'sword', rarity: 'L', tier }), arm = (rarity, tier) => f({ form: 'sword', rarity, tier });
+    ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', [1, 2, 4, 5, 9].map(old).join() === '1,2,4,5,5' && f({ sp: 'Mocchi', form: 'none', tier: 1 }) === '');
+    ok('絵: 新しい武器は、装備ランクⅣまでレア度の絵・Ⅴからは装備ランクの絵', ['N', 'U', 'R', 'L'].map((r) => arm(r, 1)).join() === '1,2,3,4' && arm('N', 4) === '1' && arm('N', 5) === '5' && art(['1', '2'])({ form: 'sword', rarity: 'L', tier: 1 }) === '2');
+  }
 }
 
 // 全種 × 各形 × レア度 × 装備ランクⅠ〜ⅩⅣ。保存の全枠と、戦い／技セットで使える枠を別々の期待値で確かめる。
