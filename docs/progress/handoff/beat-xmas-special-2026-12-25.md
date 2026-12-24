@@ -73,15 +73,15 @@
 クリスマス特別編『光の輪に花が咲くまで』(公開中)の曲と絵の粗を直す。終わりは次の4つ:
 1. 5場面の曲の PR を公開する(中身はできている。土台の PR #10799 待ち)
 2. 届いた絵7枚(博士4・街1・廊下2)を特別編へ入れて公開する
-3. 第12・14話で、いまある一枚絵 g13 を長く出す(窓口の返事待ち)
-4. ビートクエスト体験版のポスターが届いたら、公式の絵と並べて確かめ、写真を窓口へ送る
+3. 第12・14話で一枚絵 g13 を長く出す直しの PR(中身と前後の写真はできている。窓口の OK 待ち・曲の PR の後)
+4. ビートクエスト体験版のポスターは**中止**(r1223-650)。何もしない
 
 ### 社長の言葉
 
 - 「クリスマス特別編もだいぶ粗が目立つね/キャラのサイズ感とか配置とか音楽のたいみんぐとか曲とか環境音とか」(r1223-578)
 - 曲は「おまかせで選んで」(r1223-596)
 - 「ぽっけはリポジトリ経由で伝えられるから俺はプロンプトはれるだけにしてほしい」(r1223-602)
-- 「とりあえずぽっけにポスターだけ」(r1223-642)
+- 「とりあえずぽっけにポスターだけ」(r1223-642)→ 「てか体験版のポスターこれでいいや」(r1223-650)
 - 「クリスマスだけどアークとイブリースの絵はうまく作れないからそれはなしにして」(r1223-645)
 (どれも窓口から伝わった物)
 
@@ -90,9 +90,9 @@
 - 曲は5場面とも案1(r1223-596・窓口が決定)。第1話 181→190 と 第9話 324→終わり と 第12話 120→205 は Close To Your Heart -BGM-、第2話 172→191 と 第8話 290→304 は Erfolg(ピアノ ver.)。第12話は -6dB で入り133で元の大きさ(窓口も了解)
 - 特別編だけの音量は「入・始めは50」(r1223-592)。第10話の飛び出す所(290から後)は曲なしのまま
 - 変身したイブリースとアークの絵は作らない・届いても入れない(r1223-645)。第3話の4か所は r1223-626 で決まり済み
-- ポスターは番号2(みゅあを残す・剣なし)(r1223-648)
+- ポスターは 12/18 の今の絵のまま使う。ぽっけへの頼みは中止(r1223-650)
 - 絵の頼み文とポスターの頼み文は、枝・場所・番号・名前を動かさない(ぽっけがリンクで読む)
-- 返事待ち: ①第7話の歌の本番(122〜155)に歌入りの Dear Santa を使うか(社長。来るまで今のまま) ②第12・14話の g13 を直してよいか(窓口)
+- 返事待ち: ①第7話の歌の本番(122〜155)に歌入りの Dear Santa を使うか(社長。来るまで今のまま) ②第12・14話の g13 の前後の写真の OK(窓口。直す事は決まり済み)
 
 ### 試して駄目だった事
 
@@ -108,8 +108,8 @@
 - 曲の資料と動画: 同じ枝の docs/progress/xmas-special-songs-2026-12-25/(録る道具 tools/rec.js)。全14編の割り振りの案は、枝 claude/xmas-bgm-compare-1225 の docs/progress/xmas-bgm-compare-2026-12-25/README.md
 - 届いた絵: main の tools/art-sources/xmas-special-2026/received/extra-2026-12-25/(issa_serious・issa_pain・issa_down・issa_gentle・bg_xmas_town_day・lab_corridor_clean・lab_corridor_broken)
 - どの段落で使うか: 枝 claude/xmas-art-prompts-1225 の docs/progress/xmas-special-art-requests-2026-12-25/PROMPTS.md の 1・4・5 の表。公式の絵と並べた写真は同じ所の received-check.jpg、変身した2体の見え方は transform-check.jpg
-- 絵を入れる所: 79-xmas-special.jsx の XmasIllustration(博士の絵 issa-hakase.png を決める所・bg の決め方。「廊下」が「研究所」より先に当たる。「大通り」は monhero_plaza_evening)・xmasStagePlan・xmasLab・一枚絵の範囲の表(g13 は第14話 116〜122)。画像の決まりは monster-hero/images/CLAUDE.md
-- ポスター: 枝 claude/bq-poster-prompt-1225 の docs/progress/beat-quest-trial-poster-2026-12-25/PROMPT.md。届く所は tools/art-sources/beat-quest-trial/received/poster-2026-12-25/(12/25 8:27 には未着)
+- 絵を入れる所: 79-xmas-special.jsx の XmasIllustration(博士の絵 issa-hakase.png を決める所・bg の決め方。「廊下」が「研究所」より先に当たる。「大通り」は monhero_plaza_evening)・xmasStagePlan・xmasLab・一枚絵の範囲の表 xmasCuts。画像の決まりは monster-hero/images/CLAUDE.md
+- 第12・14話の一枚絵: 枝 claude/xmas-special-cg-1225(曲の枝の上に重ねた)。79-xmas-special.jsx の xmasCuts の2行だけ。前後の写真は docs/progress/xmas-special-cg-2026-12-25/before-after.jpg。特別編の検査は OK、run-checks.js --changed はまだ
 
 ### 次の1手
 
