@@ -3524,6 +3524,42 @@ const createAnimationStyle = () => {
     /* 父の回想(第1・2章の話の memory:true の行): 第0章の絵を少し色あせさせて、今の場面と分ける */
     [data-story-memory] [data-story-bg]::before{filter:sepia(.42) saturate(.78) brightness(.96);transition:filter .5s}
     [data-story-memory] [data-story-bg]::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px rgba(40,24,8,.55)}
+    /* ビートクエストのお話の下半分(社長 r1223-482・483): 戦いの画面と同じ木の板・紙・緑の石・金の板。本編と読み返しの両方(id が bq_ で始まる物)。ほかのお話には効かない */
+    [data-event-story^="bq_"] [data-story-bg][data-story-bg-frame="game"] { background: radial-gradient(ellipse at 50% 40%, #33261a 0%, #120d08 75%); }
+    [data-event-story^="bq_"] [data-story-bg][data-story-bg-frame="game"]::before { box-shadow: 0 0 0 5px #3b2a1b, 0 0 0 7px #a98549, 0 0 0 10px #1c130b, 0 8px 22px #000; }
+    [data-event-story^="bq_"] [data-story-bg-frame-label] { background: #2b1e12; border-color: #a98549; color: #f3deb0; border-radius: 6px; }
+    [data-event-story^="bq_"] [data-story-sheet][data-story-sheet] { border: 0; border-top: 2px solid #a98549; border-radius: 0; background: #2f2c20 url('images/ui/beat-quest-battle/battle-command-desk.png') center/100% 100%; box-shadow: 0 -6px 16px rgba(0,0,0,.5); padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); }
+    [data-event-story^="bq_"] [data-story-title-line] { margin-bottom: 8px; color: #e6cf9a; font-size: 11px; letter-spacing: .02em; }
+    [data-event-story^="bq_"] [data-story-speaker] > span:first-child { filter: none !important; }
+    [data-event-story^="bq_"] [data-story-speaker] > span:first-child > div { border: 2px solid #b8924e !important; border-radius: 10px; background: #1d150d; box-shadow: 0 3px 0 #17100a !important; }
+    [data-event-story^="bq_"] [data-story-speaker] > span + span { min-width: 72px; margin-top: 5px; padding: 3px 8px; border: 1px solid #a98549; border-radius: 5px; background: #3a2817 !important; color: #ffe9b8 !important; font-size: 13px; line-height: 1.2; }
+    [data-event-story^="bq_"] [data-story-speaker-row] [data-story-line-box] { border: 0; border-radius: 0; background: none; box-shadow: none !important; padding: 12px 16px; border-image: url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 14px / 0 stretch; border-style: solid; border-width: 0; }
+    [data-event-story^="bq_"] [data-story-speaker-row] [data-story-line-box] > span { color: #2c2014 !important; }
+    [data-event-story^="bq_"] [data-story-speaker-row] [data-story-line-box] > span:first-child { display: none; } /* 名前は顔の下の札だけ */
+    [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-banner]:not([data-story-banner-big]) { background: rgba(38,26,15,.88) !important; border-color: #a98549 !important; border-radius: 8px !important; color: #fff2d3 !important; }
+    /* 地の文だけの行は、空の紙を出さずに板をたたんで、絵を広く見せる */
+    [data-event-story^="bq_"]:has([data-story-speaker-row] [data-story-idle]) [data-story-speaker-row] { display: none; }
+    [data-event-story^="bq_"][data-story-zones]:has([data-story-speaker-row] [data-story-idle]) [data-story-sheet][data-story-sheet] { height: auto !important; }
+    [data-event-story^="bq_"] [data-story-body] > p:last-child { margin-top: 6px; color: #d8c08a; }
+    [data-event-story^="bq_"] [data-story-buttons][data-story-buttons] { margin-top: 8px; gap: 12px; }
+    [data-event-story^="bq_"] [data-story-buttons] .mhg-plate { width: 100%; }
+    [data-event-story^="bq_"] .bqst-stone { min-height: 48px; margin: 0 0 4px; padding: 0 12px; border: 0 solid transparent; background: none; border-image: url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill / 16px / 0 stretch; color: #ffedc1; font-size: 13px; font-weight: 900; text-shadow: 0 1px 1px #14241c; white-space: nowrap; filter: drop-shadow(0 3px 0 #12100a); transition: transform 60ms ease-out; touch-action: manipulation; }
+    [data-event-story^="bq_"] .bqst-stone:active { transform: translateY(3px); filter: none; }
+    [data-event-story^="bq_"] .bqst-stone:focus-visible { outline: 2px solid #f7e39c; outline-offset: -3px; }
+    @media (orientation: portrait), (min-height: 501px) {
+      [data-event-story^="bq_"][data-story-zones][data-story-zones] { --story-bottom-h: 270px; }
+      [data-event-story^="bq_"][data-bq0-active][data-story-zones][data-story-zones] { --story-bottom-h: 300px; }
+      [data-event-story^="bq_"][data-story-zones] [data-story-speaker-row] [data-story-line-box] { height: 126px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-sheet][data-story-sheet] { max-width: 640px; height: auto !important; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) !important; }
+      [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker] { zoom: .92; }
+      [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-title-line] { display: none; }
+      [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker-row] [data-story-line-box] { height: 112px; }
+    }
+    [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-sheet][data-story-sheet][data-story-sheet] { height: auto !important; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) !important; }
+    [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker][data-story-speaker] { zoom: .92; }
+    [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker-row] [data-story-line-box][data-story-line-box] { height: 126px; }
     /* 第0章の表示の分け方(社長 12/18 16:54): 地の文は名前と顔なしの紙の帯・短い音の字だけ絵の中 */
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
     [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}
