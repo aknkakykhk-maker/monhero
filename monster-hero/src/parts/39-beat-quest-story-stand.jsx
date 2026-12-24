@@ -30,17 +30,17 @@ const BEAT_QUEST_STAND_CSS = `
 [data-bq-stand]{position:absolute;z-index:2;left:0;right:0;top:calc(env(safe-area-inset-top) + 92px);bottom:calc(var(--story-sheet-h,50vh) - 3px);overflow:hidden;pointer-events:none}
 [data-bq-stand] span{position:absolute;bottom:0;transition:filter .25s,transform .25s;transform-origin:50% 100%;animation:bqStandIn .4s ease-out both}
 [data-bq-stand] span img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 10px #2a140a80)}
-[data-bq-stand] .r{right:-5%;width:min(74%,calc((var(--mh-vh,100dvh) - var(--story-sheet-h,50vh)) * .62))}
+[data-bq-stand] .r{right:-5%;width:min(74%,calc((var(--mh-vh) - var(--story-sheet-h,50vh)) * .62))}
 [data-bq-stand="1"] .r{right:0;left:0;margin:0 auto}
-[data-bq-stand] .l{left:-1%;width:min(50%,calc((var(--mh-vh,100dvh) - var(--story-sheet-h,50vh)) * .44));bottom:-11%;z-index:1}
+[data-bq-stand] .l{left:-1%;width:min(50%,calc((var(--mh-vh) - var(--story-sheet-h,50vh)) * .44));bottom:-11%;z-index:1}
 [data-bq-stand] .off{filter:brightness(.72)}[data-bq-stand] .now{transform:scale(1.025)}
 [data-event-story]:has([data-bq-stand],[data-bq-roll]) [data-story-banner]:not([data-story-banner-big]){top:calc(env(safe-area-inset-top) + 54px)!important}
 [data-bq-cut]{position:absolute;z-index:6;inset:0 -40%;pointer-events:none;background:linear-gradient(96deg,transparent 0,#20130a 12% 88%,transparent);transform:translateX(130%);animation:bqStandCut .62s cubic-bezier(.5,.05,.4,1) both}
-[data-bq-roll]{position:absolute;z-index:2;left:50%;top:calc(env(safe-area-inset-top) + 112px + (var(--mh-vh,100dvh) - var(--story-sheet-h,50vh) - 112px)/2);transform:translate(-50%,-50%);width:min(calc(100% - 32px),372px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:3px solid #a8853f;border-radius:12px;background:#0d1020f2;box-shadow:0 6px 0 #3a2a12,0 0 0 3px #1c140a}
+[data-bq-roll]{position:absolute;z-index:2;left:50%;top:calc(env(safe-area-inset-top) + 112px + (var(--mh-vh) - var(--story-sheet-h,50vh) - 112px)/2);transform:translate(-50%,-50%);width:min(calc(100% - 32px),372px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:3px solid #a8853f;border-radius:12px;background:#0d1020f2;box-shadow:0 6px 0 #3a2a12,0 0 0 3px #1c140a}
 [data-bq-roll]>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px 8px;border-radius:8px;background:#1d2440;animation:bqRollIn .38s calc(.25s + var(--i)*1.05s) cubic-bezier(.2,.8,.3,1.2) both}
 [data-bq-roll] p{margin:0;text-align:center;color:#fff}[data-bq-roll] b{display:block;font-size:16px;font-weight:900;line-height:1.3}[data-bq-roll] small{display:block;font-size:11px;font-weight:700;line-height:1.35;color:#ffd98a;word-break:keep-all}
 @keyframes bqRollIn{from{opacity:0;transform:translateX(38px) scale(.9)}}
-@media (max-height:640px) and (orientation:portrait){[data-bq-stand] .l{bottom:-52%}[data-bq-roll]{top:calc(env(safe-area-inset-top) + 100px + (var(--mh-vh,100dvh) - var(--story-sheet-h,50vh) - 100px)/2);padding:5px;gap:4px}[data-bq-roll]>div{flex-direction:row;padding:6px;gap:6px}[data-bq-roll]>div>:first-child{transform:scale(.72);margin:-8px}[data-bq-roll] p{text-align:left;min-width:0}[data-bq-roll] small{font-size:10px}}
+@media (max-height:640px) and (orientation:portrait){[data-bq-stand] .l{bottom:-52%}[data-bq-roll]{top:calc(env(safe-area-inset-top) + 100px + (var(--mh-vh) - var(--story-sheet-h,50vh) - 100px)/2);padding:5px;gap:4px}[data-bq-roll]>div{flex-direction:row;padding:6px;gap:6px}[data-bq-roll]>div>:first-child{transform:scale(.72);margin:-8px}[data-bq-roll] p{text-align:left;min-width:0}[data-bq-roll] small{font-size:10px}}
 [data-bq-roll][data-wide]{left:0;right:0;top:auto;bottom:12px;transform:none;width:auto;padding:0;border:0;background:none;box-shadow:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(28rem + 12px);margin:0 8px}[data-bq-roll][data-wide]>div{border:2px solid #a8853f}
 @keyframes bqStandIn{from{opacity:0}}
 @keyframes bqStandCut{from{transform:translateX(-20%)}to{transform:translateX(130%)}}
