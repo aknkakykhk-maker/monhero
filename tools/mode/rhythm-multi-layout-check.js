@@ -398,6 +398,8 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       await D.locator('[data-rhythm-multi-code-input]').fill(code2);
       await D.locator('[data-rhythm-multi-join]').click();
       await C.waitForFunction(() => typeof RHYTHM_MULTI !== 'undefined' && RHYTHM_MULTI.view() && RHYTHM_MULTI.view().members.length === 2, null, { timeout: 20000 });
+      // 選曲の段で測る物が多いので、混んだ機械でも時間切れで次へ進まないよう、いちばん長い制限時間にしておく(はじめは30秒)
+      await C.evaluate(() => RHYTHM_MULTI.setSelectSeconds(90));
       await C.locator('[data-rhythm-multi-confirm]').click();
       await C.waitForFunction(() => document.querySelector('[data-rhythm-multi]')?.getAttribute('data-rhythm-multi-step') === 'select', null, { timeout: 15000 });
     // 選曲の画面の「マスモンを呼ぶ」(2026-10-08・ユーザー報告「横向きだと縦にも横にもスペースを取りすぎ・縦画面だと曲選択すら見えない」)。
@@ -440,7 +442,7 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       if (!rotated && h >= 667 && w < 481) check(`選曲(${label}): 曲の一覧が見える高さ(80px以上)`, m.listH >= 80, `${m.listH}px`);
     }
     // 席の札の曲名(2026-12-24): 字の数だけで「…」にするかを決めていて、長い曲名が切られず、隣の席へ 20〜90px 重なっていた。
-    //   いちばん長い曲名の曲を選んだ形で見る(選ぶのは1人だけ。2人とも選ぶと次の画面へ進む。選曲は30秒までなので、ここで見る)
+    //   いちばん長い曲名の曲を選んだ形で見る(選ぶのは1人だけ。2人とも選ぶと次の画面へ進む)
     const longest = await C.evaluate(() => { const x = rhythmDemoSongs(RHYTHM_SONGS).map((song) => [song.songId, rhythmSongFullName(song)]).sort((a, b) => b[1].length - a[1].length)[0]; RHYTHM_MULTI.pick(x[0]); return x[1]; });
     await C.waitForFunction((name) => [...document.querySelectorAll('[data-rhythm-multi-member-sub]')].some((el) => el.textContent === name), longest, { timeout: 8000 }).catch(() => {});
     for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [320, 568, false, '幅320'], [390, 844, true, '回転(横)'], [844, 390, false, '横画面']]) {
