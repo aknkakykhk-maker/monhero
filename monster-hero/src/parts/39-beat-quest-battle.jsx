@@ -1611,7 +1611,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
-      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} down={b.killed || hp <= 0} /> : <div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>}
+      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /></div>}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
@@ -1646,7 +1646,8 @@ const BeatQuestBossIntro = ({ b, paused }) => {
   const key = b.run ? `${b.run.seed}|${b.run.step}|${b.foe.phase || 0}` : '';
   const due = !!key && b.foe.kind === 'boss' && !b.log.length && !b.over && !paused;
   const [on, setOn] = React.useState(false);
-  React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
+  React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; if (beatQuestFoeStageOf(b.foe)) { setOn(beatQuestFoeFxMode() !== 'none'); return undefined; } /* 見せ方のある敵は、音と時間を BeatQuestFoeEntrance が持つ */ setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
+  const stage = on ? beatQuestFoeStageOf(b.foe) : null; if (stage) return <BeatQuestFoeEntrance b={b} stage={stage} onDone={() => setOn(false)} />;
   return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p></div> : null;
 };
 const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false, ex = null }) => {
