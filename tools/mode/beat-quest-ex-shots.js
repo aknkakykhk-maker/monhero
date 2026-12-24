@@ -11,6 +11,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), args = process.argv.slice(2), 
 const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-ex'))), [W, H] = argOf('--size', '390x844').split('x').map(Number), SCENE = argOf('--scene', 'd01'), EVERY = Number(argOf('--every', '200')), AGAIN = has('--again');
 fs.mkdirSync(OUT, { recursive: true });
 const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-combo.jsx'), 'utf8') + '\nthis.C = BEAT_QUEST_COMBOS;', ctx);
+const SCENED = [...fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-combo-scene.jsx'), 'utf8').matchAll(/^  ([dt]\d\d): \{ flow/gm)].map((m) => m[1]); // 作り込んだ場面のある組
 const combo = ctx.C.find((c) => c.id === SCENE), sps = combo ? [...combo.sps] : ['Tiger'];
 for (const s of ['Mocchi', 'Suezo', 'Tiger', 'Pixie']) if (sps.length < 3 && !sps.includes(s)) sps.push(s);
 const SEED = ({ sps, book }) => {
@@ -61,8 +62,8 @@ const SEED = ({ sps, book }) => {
         for (const c of list.filter((x) => x.sps.length === n)) {
           await click(`[data-beat-quest-combo="${c.id}"] button.pic`); const at = () => page.evaluate(() => (document.querySelector('[data-beat-quest-ex-show]') || { dataset: { beatQuestExShow: '' } }).dataset.beatQuestExShow); const kinds = []; let k = '';
           for (let i = 0; i < 80; i++) { k = await at(); if (k && k !== 'load') break; await page.clock.runFor(20); await new Promise((r) => setTimeout(r, 40)); }
-          for (let i = 0; i < 160; i++) { k = await at(); if (!k) break; if (kinds[kinds.length - 1] !== k) { kinds.push(k); if (k === 'move') { await page.clock.runFor(850); await page.screenshot({ path: path.join(OUT, `all-${c.id}.jpg`), type: 'jpeg', quality: 60, scale: 'css' }); } } await page.clock.runFor(220); }
-          if (!k && kinds.join() === ['cut', 'talk', 'move', c.parts.some((p) => p[0] === 'hit') ? 'hit' : 'boon'].join()) got++; else { bad++; console.log(`  NG ${c.id} ${c.name}: ${kinds.join(' → ')} ${k}`); } } }
+          for (let i = 0; i < 160; i++) { k = await at(); if (!k) break; if (kinds[kinds.length - 1] !== k) { kinds.push(k); if (k === 'move' || k === 'scene') { await page.clock.runFor(850); await page.screenshot({ path: path.join(OUT, `all-${c.id}.jpg`), type: 'jpeg', quality: 60, scale: 'css' }); } } await page.clock.runFor(220); }
+          if (!k && [['cut', 'talk', 'move', c.parts.some((p) => p[0] === 'hit') ? 'hit' : 'boon'].join(), SCENED.includes(c.id) ? 'cut,talk,scene' : ''].includes(kinds.join())) got++; else { bad++; console.log(`  NG ${c.id} ${c.name}: ${kinds.join(' → ')} ${k}`); } } }
       must(got === list.length, `場面が最後まで流れる ${got}/${list.length}組`);
     } else if (has('--list')) {
       await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-combo-open]'); await click('[data-beat-quest-combo-open]'); await page.waitForSelector('[data-beat-quest-combo-list]'); await page.waitForTimeout(900); await shot(`list-${W}x${H}`);

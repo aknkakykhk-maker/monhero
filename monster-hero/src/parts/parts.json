@@ -448,6 +448,7 @@
     },
     {
       "file": "39-beat-quest-combo-lines.jsx",
+      "file": "39-beat-quest-combo-scene.jsx",
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },
     {
