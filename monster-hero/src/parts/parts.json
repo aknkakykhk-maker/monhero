@@ -620,6 +620,10 @@
       "role": "画面: モンスター図鑑(MONSTER_DEX / MONSTER_DEX_DETAIL / MONSTER_ATTACK_PREVIEW)。表示のみ"
     },
     {
+      "file": "58-rhythm-rank-all.jsx",
+      "role": "全国ランキングの「みんな」タブ。全曲の一覧・最近の記録・人の一覧・人から見る(読むだけ。集計はデータベースの rhythm_rank_all_*)"
+    },
+    {
       "file": "58-screen-rhythm.jsx",
       "role": "画面: モンヒロビート(曲えらび・案内・マスモン枠・ランキング)。演奏画面は触らない"
     },

@@ -349,7 +349,7 @@
   };
   // 判定の座標を動かさず、既存のSVGの端と同じ点を通るガラスの縁を追加。
   function mountEclipseLanes(ground){
-    const end=ground.hasAttribute('data-eclipse-extended')?RHYTHM_ECLIPSE_ROAD_END:1;
+    const end=ground.closest('[data-eclipse-extended]')?RHYTHM_ECLIPSE_ROAD_END:1;
     const defs=ground.querySelector('defs');
     const glass=svgEl('linearGradient',{id:'mhEclipseRoad',x1:0,x2:0,y1:0,y2:1});
     for(const [offset,color,opacity] of [[0,'#493471',.36],[.28,'#292052',.79],[.78,'#130f30',.96],[1,'#0c0a22',1]]){
@@ -390,7 +390,7 @@
     ground.appendChild(trim);
     return ()=>{trim.remove();glass.remove();};
   }
-  function mountNight(area,ground){
+  function mountNight(area,ground,box=ground){
     const eclipse=area.hasAttribute('data-rhythm-eclipse');
     const moon=!!area.querySelector('[data-eclipse-scene]');
     const main=area.closest('main[data-rhythm-tap-test]')||(area.hasAttribute('data-rhythm-watch-lane-road')?area:null);
@@ -418,7 +418,7 @@
         releaseSky();
         try{nightUrl=URL.createObjectURL(new Blob([sky],{type:'image/svg+xml'}));}catch{}
         art.style.backgroundImage='url("'+(nightUrl||'data:image/svg+xml;base64,'+btoa(sky))+'")';
-        if(!art.isConnected)area.insertBefore(art,ground);
+        if(!art.isConnected)area.insertBefore(art,box);
         lastSize=size;
       }
     };
@@ -440,7 +440,7 @@
     const rect=el=>typeof RHYTHM_VIEW_ROTATION!=='undefined'?RHYTHM_VIEW_ROTATION.rectOf(el):el.getBoundingClientRect();
     const draw=()=>{
       pending=0;
-      if(!ground.isConnected||ground.parentNode!==area)return;
+      if(!box.isConnected||box.parentNode!==area)return;
       if(main.hasAttribute('data-rhythm-listen-mv-on')||main.hasAttribute('data-rhythm-quest-back')||area.querySelector('[data-rhythm-grand-stage]')){
         restore();return;
       }
@@ -487,6 +487,7 @@
       [data-rhythm-lane]::before,[data-rhythm-lane]::after{content:none!important;display:none!important}
       [data-rhythm-lane]>span{opacity:0!important}
       [data-rhythm-lane-svg]{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+      [data-rhythm-lane-svg]>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
       /* レーンの区切り線の濃さ(設定 fx・2026-11-01)。おまかせ・標準は付けない(これまでの線のまま) */
       [data-rhythm-play-area][data-fx-lane-line="DARK"] [data-lane-divider]{stroke-width:2.4}
       [data-rhythm-play-area][data-fx-lane-line="LIGHT"] [data-lane-divider]{stroke-opacity:.4}
@@ -507,11 +508,13 @@
       /* 月蝕。奥の空と手前の道は別々に動かす。 */
       [data-rhythm-play-area][data-rhythm-eclipse]{isolation:isolate;background:#0a0920!important}
       [data-eclipse-backdrop]{position:absolute;inset:-5% -6%;pointer-events:none;isolation:isolate;z-index:-2}
+      /* 星と上下の幕は1つの箱にまとめる。別々だと、iPhone では動く絵の上に画面いっぱいの面が3枚(星・星のマスク・幕)できる */
+      [data-eclipse-veil]{position:absolute;inset:0;isolation:isolate}
       [data-eclipse-scene]{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;
         z-index:-1;transform-origin:50% 23%;contain:strict}
-      [data-eclipse-backdrop]::after{content:"";position:absolute;inset:0;
+      [data-eclipse-veil]::after{content:"";position:absolute;inset:0;
         background:linear-gradient(#05051df2 1%,#08081c48 18%,transparent 35%,#09061e42 76%,#0a0821ea)}
-      [data-eclipse-move] [data-eclipse-backdrop]::before{
+      [data-eclipse-move] [data-eclipse-veil]::before{
         content:"";position:absolute;inset:0;opacity:.77;
         background:radial-gradient(ellipse 1.25px 2px at 17% 32%,#ffe7b5 40%,transparent),
           radial-gradient(ellipse 1px 1.6px at 77% 65%,#a1eaff 40%,transparent),
@@ -521,11 +524,19 @@
       /* 月蝕の背景は演奏範囲までで合成する。絵が傾く余白と星の位置は元のまま。
          上下の陰影も以前と同じ高さのグラデーションから、中央の見える分だけ描く。 */
       [data-rhythm-eclipse] [data-eclipse-backdrop]{inset:0;overflow:hidden;contain:paint}
+      /* 背景を負の重なり順に置くと、動く絵の上に演奏の箱の面(地の色・中身)が2枚、画面いっぱいにできる(iPhone)。
+         この上にある物はどれも z-index 1 以上なので、0 でも並びは同じ。SINGULARITY で道の後ろへ回すマスモンと吊りジャケット(-1)だけは、背景の次(0)へ置く。
+         演奏の箱の中へ、背景より小さい z-index の物を足すと背景に隠れる(rhythm-play-layers-check.js が見張る) */
+      [data-rhythm-eclipse] [data-eclipse-backdrop]{z-index:0}
+      main[data-rhythm-hud-look][data-rhythm-view-wild="1"] [data-rhythm-play-area][data-rhythm-eclipse] :is([data-rhythm-side-monsters],[data-hl-screen]){z-index:0}
+      /* レーンの箱は道の SVG が代わりに描くので、何も見えない。塗らない事をはっきりさせ、空の面を作らせない(大きさは押した所の計算で測るので残す) */
+      [data-rhythm-eclipse] [data-rhythm-lane]{visibility:hidden}
       /* max-width:none は外さない。全体の img{max-width:100%}(見た目の土台)が効くと幅が 100% で止まり、右端に約6%の暗い帯が出る */
       [data-rhythm-eclipse] [data-eclipse-scene]{inset:-5% auto auto -6%;width:112%;height:110%;max-width:none}
-      [data-rhythm-eclipse] [data-eclipse-backdrop]::before{inset:-5% -6%}
-      [data-rhythm-eclipse] [data-eclipse-backdrop]::after{background-size:100% 110%;background-position:center;background-repeat:no-repeat}
-      [data-rhythm-eclipse] [data-rhythm-lane-svg],[data-rhythm-eclipse] [data-eclipse-air]{
+      [data-rhythm-eclipse] [data-eclipse-veil]::before{inset:-5% -6%}
+      [data-rhythm-eclipse] [data-eclipse-veil]::after{background-size:100% 110%;background-position:center;background-repeat:no-repeat}
+      /* 奥のぼかしは、動かす箱でなく中の絵に付ける(箱に付けると、iPhone で画面いっぱいの面がマスクの分もう1枚増える)。空中の面の分は RhythmSkyStage が付ける */
+      [data-rhythm-eclipse] [data-rhythm-lane-svg]>svg{
         -webkit-mask-image:linear-gradient(transparent,#0007 13%,#000 28%);mask-image:linear-gradient(transparent,#0007 13%,#000 28%)}
       [data-eclipse-move] :is([data-rhythm-lane-svg],[data-clear-floor],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-lane-cover],[data-rhythm-judgment-band]){
         transform-origin:50% 50%}
@@ -558,7 +569,7 @@
       /* 引いた時に、判定線のまわりの光が左右で縦に切れて見えないように */
       [data-eclipse-singular] [data-rhythm-judgment-band]{-webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%);mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%)}
       /* 上下の幕と星は、色を塗り替えた絵に焼いてある */
-      [data-eclipse-singular] [data-eclipse-backdrop]::before,[data-eclipse-singular] [data-eclipse-backdrop]::after{display:none}
+      [data-eclipse-singular] [data-eclipse-veil]{display:none}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]{background:transparent!important;box-shadow:none!important;animation:none!important}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]::before{
         position:absolute;inset:0;content:"";height:100%;filter:none;transform:var(--mh-eclipse-bank,none);
@@ -568,9 +579,9 @@
         position:absolute;content:"";inset:-3px 0;pointer-events:none;transform:var(--mh-eclipse-bank,none);
         background:repeating-linear-gradient(to right,#ffe79a 0 1.5px,transparent 1.5px 16.66667%);border-right:1.5px solid #ffe79a}
 
-      [data-rhythm-eclipse] [data-rhythm-lane-svg]>polygon:first-of-type{fill:url(#mhEclipseRoad);fill-opacity:1}
-      [data-rhythm-eclipse] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill:#aaaaff;fill-opacity:.025}
-      [data-rhythm-eclipse] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]:nth-of-type(4n+2){fill-opacity:.055}
+      [data-rhythm-eclipse] [data-rhythm-lane-svg]>svg>polygon:first-of-type{fill:url(#mhEclipseRoad);fill-opacity:1}
+      [data-rhythm-eclipse] [data-rhythm-lane-svg]>svg>polygon[fill="url(#rhythmLaneSvgFill)"]{fill:#aaaaff;fill-opacity:.025}
+      [data-rhythm-eclipse] [data-rhythm-lane-svg]>svg>polygon[fill="url(#rhythmLaneSvgFill)"]:nth-of-type(4n+2){fill-opacity:.055}
       [data-rhythm-eclipse]:not([data-fx-lane-line]) [data-lane-divider]{stroke:#d0cbff;stroke-opacity:.37}
       [data-rhythm-eclipse][data-rhythm-lightweight="true"] [data-rhythm-judgment-line]::before,
       [data-rhythm-eclipse][data-rhythm-effect="MINIMAL"] [data-rhythm-judgment-line]::before{box-shadow:none!important}
@@ -633,7 +644,8 @@
     area.querySelectorAll('[data-rhythm-svg-press]').forEach(el => el.setAttribute('opacity', active.has(Number(el.dataset.rhythmSvgPress)) ? '1' : '0'));
   };
   const sameRoad = (area,svg) => svg.dataset.roadFactor===String(roadFactor())&&
-    svg.hasAttribute('data-eclipse-extended')===area.hasAttribute('data-eclipse-view');
+    svg.hasAttribute('data-eclipse-extended')===area.hasAttribute('data-eclipse-view')&&
+    (svg.localName!=='svg')===area.hasAttribute('data-rhythm-eclipse');
   // SINGULARITY は、道を箱ごと動かす(30-rhythm-play.jsx の rigs)。箱があれば、箱の中に作る
   const laneHost = area => area.querySelector(':scope > [data-eclipse-rig="back"]') || area;
   const laneSvgIn = area => laneHost(area).querySelector(':scope > [data-rhythm-lane-svg]');
@@ -648,19 +660,25 @@
       return;
     }
     const svg = svgEl('svg', { viewBox:'0 0 1000 1000', preserveAspectRatio:'none', 'aria-hidden':'true' });
-    svg.dataset.rhythmLaneSvg = '';
-    svg.dataset.roadFactor = String(roadFactor());
+    // 月蝕の道は、動かす箱(box)と、奥をぼかす絵(svg)を分ける。箱に直にマスクを付けると、iPhone では画面いっぱいの面がマスクの分もう1枚増え、
+    // 毎コマ重ね直す。中の絵に付ければ、箱の面へ1度塗るだけで済む(2026-12-24 r1223-166。rhythm-play-layers-check.js が見張る)。
+    // 箱は span。div にすると、先頭の div に置き場所を強く決める古い決まり(index.html の [data-rhythm-play-area]>div:first-child)に当たり、視点演出で道が右へずれる
+    const box = area.hasAttribute('data-rhythm-eclipse') ? document.createElement('span') : svg;
+    if (box !== svg) { box.setAttribute('aria-hidden','true'); box.appendChild(svg); }
+    box.dataset.rhythmLaneSvg = '';
+    box.dataset.roadFactor = String(roadFactor());
     const end=area.hasAttribute('data-eclipse-view')?RHYTHM_ECLIPSE_ROAD_END:1;
     if(end>1){
       // 1枚のまま手前側の余白を広げる。通常の画面の左上を行列の原点にする。
       const pad=(end-1)/2+.06,width=1+pad*2;
-      svg.dataset.eclipseExtended='';
+      box.dataset.eclipseExtended='';
       svg.setAttribute('viewBox',[-pad*1000,0,width*1000,end*1000].join(' '));
       // SINGULARITY は引いた時・回った時に手前の端が見えるので、道の手前も闇へ消していく
       const near=area.hasAttribute('data-eclipse-singular')?',#000 70%,#0008 84%,transparent 97%':'';
       const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%'+near+')';
-      Object.assign(svg.style,{left:(-100*pad)+'%',width:(100*width)+'%',height:(100*end)+'%',
-        transformOrigin:(100*pad/width)+'% 0',maskImage:fade,webkitMaskImage:fade});
+      Object.assign(box.style,{left:(-100*pad)+'%',width:(100*width)+'%',height:(100*end)+'%',
+        transformOrigin:(100*pad/width)+'% 0'});
+      Object.assign(svg.style,{maskImage:fade,webkitMaskImage:fade});
     }
 
     const defs = svgEl('defs');
@@ -739,10 +757,10 @@
     // (以前プレイ画面側の数字を消したときに、こちらのSVGが残っていて実機に出ていた)
 
     clearNight();
-    host.insertBefore(svg, host.firstChild);
-    mountNight(area,svg);
+    host.insertBefore(box, host.firstChild);
+    mountNight(area,svg,box);
     currentArea = area;
-    currentSvg = svg;
+    currentSvg = box;
     document.documentElement.dataset.rhythmPlayActive='true';
     syncPressed(area);
     if (!observedAreas.has(area)) {

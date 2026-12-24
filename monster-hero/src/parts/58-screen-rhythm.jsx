@@ -394,6 +394,8 @@ function RhythmSongSelectScreen({
   setQuickRunStartError, setQuickRunStopConfirm, setRhythmSelectedDifficultyId, setRhythmSelectedSongId, spotClass,
   startQuickRunFromRhythm, wave, monsterSlots=[], raidChallenge=null, debugAll=false,
 }) {
+      // ランキングの「みんな」の行から飛んで来た時だけ、選んだ曲の行を一覧のまん中へ寄せる(1回だけ)
+      const [fromRankAll]=useState(()=>{const jumped=!debugAll&&RHYTHM_RANK_ALL.jumped;RHYTHM_RANK_ALL.jumped=false;return jumped;});
       // ★デバッグの全解放の曲えらび(debugAll・2026-10-26 社長室「デバッグモードが分かりにくい: モンヒロビートのデバッグの曲えらびを本物と同じ画面に」)。
       //   同じ画面を使い、曲は公開曲・公開前・試作の枠を全部、難易度は HELL まで、鍵は見ない(unlockAll)。演奏は記録しない(呼ぶ側が from:'proto')。
       //   デバッグで意味の無いもの(周回の帯と入口・イベントやビートPの案内・一度きりの案内・ランキング)は出さない。本物の曲えらびは何も変わらない
@@ -800,7 +802,8 @@ function RhythmSongSelectScreen({
           toolbarExtra={beatPointSideCard}
           view={rhythmSelectView}
           onView={saveRhythmSelectView}
-          listScrollTop={rhythmSongListScrollRef?rhythmSongListScrollRef.current:null}
+          scrollToSelected={fromRankAll}
+          listScrollTop={rhythmSongListScrollRef&&!fromRankAll?rhythmSongListScrollRef.current:null}
           onListScrollTop={top=>{if(rhythmSongListScrollRef)rhythmSongListScrollRef.current=top;}}
           actionExtra={debugAll?null:song=><button type="button" data-rhythm-demo-ranking data-rhythm-ranking-place="action" onClick={()=>onOpenRanking(song)} aria-label="この曲の全国ランキング" title="全国ランキング"
             className="mhg-plate thin min-h-[50px]" style={{width:50,padding:0}}><span>順位</span></button>}
@@ -1366,7 +1369,7 @@ function RhythmRankingScreen({
   loadRhythmEventRanking, loadRhythmRanking, loadRhythmTotalRanking, onBackToSongSelect, onGoToSongSelect,
   rankingBreederIcon, rhythmEventDivision, rhythmEventRanking, rhythmRanking, rhythmRankingDetail,
   rhythmRankingTab, rhythmTotalRanking,
-  rhythmRankingPending=null, onResendRhythmRankingPending=null,
+  rhythmRankingPending=null, onResendRhythmRankingPending=null, breederName='', settleRhythmRankingSubmit=null, onJumpToSong=null,
   setRhythmEventDivision, setRhythmRankingDetail, setRhythmRankingTab,
 }) {
       // イベント詳細(告知画像と報酬の表)を開いているか。
@@ -1420,7 +1423,14 @@ function RhythmRankingScreen({
       // イベントのタブを開いていて中身が無いとき(今回が未開催・前回がまだ無い)は、
       // 曲別の一覧へ落ちないようにする。文言だけを出す
       const totalTabOpen=totalTab&&!boardTab&&!eventTabOpen;
-      const songTab=!totalTabOpen&&!boardTab&&!eventTabOpen;
+      // 「みんな」(全曲・最近の記録・人。58-rhythm-rank-all.jsx)。見ていた所は RHYTHM_RANK_ALL が覚えていて、曲選びへ飛んで戻っても同じ所から見られる
+      const allTab=rhythmRankingTab==='all';
+      const [allView,setAllViewState]=useState(()=>RHYTHM_RANK_ALL.view);
+      const setAllView=(next)=>{RHYTHM_RANK_ALL.view=next;setAllViewState(next);};
+      const [allRefresh,setAllRefresh]=useState(0);
+      const scrollBoxRef=React.useRef(null);
+      const goBack=()=>{if(allTab&&allView.person)setAllView({...allView,person:null});else onBackToSongSelect();};
+      const songTab=!totalTabOpen&&!boardTab&&!eventTabOpen&&!allTab;
       const boards=rhythmEventRanking||{};
       const event=(boardKind&&boards[boardKind])||{status:'idle',window:null,event:null,boards:{}};
       const eventDefinition=event.event||null;
@@ -1478,6 +1488,7 @@ function RhythmRankingScreen({
         loadRhythmEventRanking&&loadRhythmEventRanking(boardKind,eventDivisionId);
       },[boardTab,boardKind,event.status,eventDivisionId]);
       const rankingTabs=[
+        {id:'all',label:'みんな'},
         {id:'song',label:'この曲'},
         ...(totalReleased?[{id:'total',label:'総合'}]:[]),
         ...(eventReleased?[{id:'weekly',label:'週間'}]:[]),
@@ -1493,7 +1504,9 @@ function RhythmRankingScreen({
       //   ★読み直しているあいだも前の順位は消さない(loadRhythmEventRanking 側)。
       //     取れたら差し替わるので、画面が一瞬空になることはない。
       const openTab=(tab)=>{
+        if(tab==='all'&&allView.person)setAllView({...allView,person:null});
         setRhythmRankingTab(tab);
+        if(allTab&&tab!=='all'&&scrollBoxRef.current)scrollBoxRef.current.scrollTop=0;
         if(tab==='total')loadRhythmTotalRanking&&loadRhythmTotalRanking();
         // イベントのタブは「今回／前回」で読む先が変わる。どちらも無いときは読みに行かない
         const kind=tab==='weekly'?'weekly'
@@ -1518,7 +1531,8 @@ function RhythmRankingScreen({
         loadRhythmEventRanking&&loadRhythmEventRanking(boardKind,divisionId);
       };
       const refresh=()=>{
-        if(boardTab)loadRhythmEventRanking&&loadRhythmEventRanking(boardKind,eventDivisionId);
+        if(allTab)setAllRefresh(n=>n+1);
+        else if(boardTab)loadRhythmEventRanking&&loadRhythmEventRanking(boardKind,eventDivisionId);
         else if(totalTabOpen)loadRhythmTotalRanking&&loadRhythmTotalRanking();
         else loadRhythmRanking(song,rhythmRanking.difficultyId||'ALL');
       };
@@ -1592,7 +1606,7 @@ function RhythmRankingScreen({
       <main data-rhythm-ranking data-rhythm-song-board-skin={songTab?true:undefined} className="flex h-full flex-1 flex-col bg-slate-950 text-white">
         {songTab&&!rfb&&<style data-rhythm-song-board-theme>{RHYTHM_SONG_BOARD_CSS}</style>}
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
-          <button aria-label="戻る" onClick={onBackToSongSelect} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
+          <button aria-label="戻る" onClick={goBack} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
           {/* 飾りの🏆と字間を外し、戻るの右に画面の名前だけ(2026-12-05 r1205-045・手本 monsuc-rank.md) */}
           <h2 className="min-w-0 truncate text-[20px] font-black leading-tight text-white max-[359px]:text-base">全国ランキング</h2>
           <button aria-label="更新" data-rhythm-ranking-refresh onClick={refresh} className="mhg-chip ml-auto shrink-0"><span>更新</span></button>
@@ -1617,7 +1631,8 @@ function RhythmRankingScreen({
           <button type="button" data-rhythm-ranking-pending-send onClick={async()=>{if(onResendRhythmRankingPending)await onResendRhythmRankingPending();refresh();}}
             className="min-h-[44px] shrink-0 rounded-lg border border-amber-300/50 bg-amber-500/20 px-3 text-[10px] font-black text-amber-50 active:scale-[.98]">いま送る</button>
         </div>}
-        <div data-rhythm-ranking-scroll className="flex-1 overflow-y-auto mh-scroll px-3 pb-6 pt-3" style={{paddingBottom:'calc(1.5rem + var(--mh-sa-bottom))'}}>
+        <div ref={scrollBoxRef} data-rhythm-ranking-scroll className={`flex-1 overflow-y-auto mh-scroll px-3 pb-6 pt-3${allTab?' rx':''}`} style={{paddingBottom:'calc(1.5rem + var(--mh-sa-bottom))'}}>
+          {allTab&&<RhythmRankAllPanel refreshKey={allRefresh} onRetry={refresh} breederName={breederName} breederIcon={rankingBreederIcon} settle={settleRhythmRankingSubmit} onJump={onJumpToSong} view={allView} setView={setAllView}/>}
           {/* ★ここには説明を置かない(2026-09-11・ユーザー指摘
               「ランキングページに余計な説明が多くて見にくい／横画面対応、ページ説明みたいの、
               助手のコメント、これはなくしていいとおもう」)。

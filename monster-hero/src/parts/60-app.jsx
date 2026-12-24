@@ -3724,6 +3724,14 @@ function MonsterHeroGame() {
     const timer = setInterval(() => setChangelogClock(Date.now()), 30000);
     return () => clearInterval(timer);
   }, [showChangelog, changelogTab]);
+  // お知らせを1件開いたら、その項目だけ既読にする(NEW とタブの数が減る。2026-12-24 r1223-179)。保存のしかた・キーは上と同じで、足すだけ
+  const markChangelogOneSeen = (id) => {
+    const tab = CHANGELOG_TYPES.find(type => changelogUnreadIds[type].includes(id) || changelogMinorUnreadIds[type].includes(id));
+    if (!tab) { markChangelogEventSeen(id); return; } // 開催中・開催予定の札は、更新情報の一覧で開いてもイベントの既読にする
+    const next = Array.from(new Set([...(changelogSeen[tab]||[]).filter(x=>CHANGELOG_ALL_IDS.has(x)), id]));
+    storeSet(`mh_changelog_seen_ids_${tab}`, next, false);
+    setChangelogSeen(prev => ({ ...prev, [tab]: next }));
+  };
   const markChangelogTabSeen = (type) => {
     if (type === 'event') {
       // イベントタブは、タブを見ただけでは既読にしない(札を開いたときに markChangelogEventSeen。2026-11-27 r1126-068)
@@ -3752,7 +3760,9 @@ function MonsterHeroGame() {
     setChangelogOpenId(null);
     setShowChangelog(true);
   };
+  const changelogClosedAtRef = useRef(-1e9);
   const closeChangelog = () => {
+    changelogClosedAtRef.current = performance.now();
     if (displayedChangelogTabRef.current) markChangelogTabSeen(displayedChangelogTabRef.current);
     displayedChangelogTabRef.current = null;
     setChangelogOpenId(null);
@@ -4727,12 +4737,22 @@ function MonsterHeroGame() {
       setRhythmRanking({ status:'error', entries:[], error:e?.message || String(e), songId:song.songId, difficultyId:diff });
     }
   }, [settleRhythmRankingSubmit]);
+  // 全国ランキングの「みんな」の行から、その曲のその難易度の曲選びへ飛ぶ(2026-12-24 r1223-195)。演奏はここでは始めない。
+  // 鍵・買っていない曲は、曲選びの今ある表示(開け方の説明・「買う」)に任せる。前に自分で選んだ難易度の保存(mh_rhythm_last_difficulty_v1)は書き換えない
+  const jumpToRhythmSong=(songId,difficultyId)=>{
+    if(!rhythmDemoSongs(RHYTHM_SONGS).some(entry=>entry.songId===songId))return;
+    setRhythmSelectedSongId(songId);
+    if(difficultyId)setRhythmSelectedDifficultyId(rhythmRankAllJumpDifficulty(difficultyId));
+    RHYTHM_RANK_ALL.back=true;RHYTHM_RANK_ALL.jumped=true;
+    setGameState('RHYTHM_DEMO_HOME');
+  };
   // 曲を終えたときに全国ランキングへ1件送信する。呼び出し側(onComplete)で
   // 体験版からのプレイ(rhythmPlay.from==='demo')のときだけ呼び、デバッグプレイは送らない
   // (通常バトルのdebugBattleRefガードと同じ考え方)。失敗してもBEST記録(mh_rhythm_best_v1)
   // には影響しない、副作用だけの追加送信として扱う
   const submitRhythmRankingScoreBody = useCallback(async (song, difficulty, result) => {
     // 刻みの数え方の記録(scoreVersion 2)は新しい物差しの鍵(…-2)へ。切り替えの時刻より前(確認待ちの試作で遊んだ記録)は送らない
+    RHYTHM_RANK_ALL.stale = true; // 「みんな」の一覧は、次に開いた時に読み直す
     const scoreVersion = result?.scoreVersion === 2 ? 2 : 1;
     if (scoreVersion === 2 && !(typeof rhythmTickRulesReleased === 'function' && rhythmTickRulesReleased())) return;
     // 2026-10-17 社長「ランキング全部リセットされてる」: 新しい数え方の記録も今までの鍵で送り、今までの順位に1つにつなげる(scoreVersion は party に残す)
@@ -7617,6 +7637,7 @@ function MonsterHeroGame() {
   const bootDoorRef = useRef(null);
   const startFromDoor = () => {
     if (entryAnimatingRef.current || bootPhase !== 'ENTRY_READY' || titleModal) return;
+    if (performance.now() - changelogClosedAtRef.current < 500) return; // お知らせを閉じた指の続きで、下の「TAP TO START」まで押さない(r1223-178)
     entryAnimatingRef.current = true; setEntryAnimating(true);
     // iOS は押した処理の中で始めた音だけを許すので、ここで解除と HOME の曲を始める
     if (!audioMuted) {
@@ -21147,14 +21168,15 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         <div className="mh-changelog-tabs">{[{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{changelogUnread[t.key]&&(t.key==='event'
           // イベントタブの印は、まだ開いていない札の数(札の「NEW」と同じ数。2026-11-27 r1126-068)
           ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogUnreadIds.event.length}</em>
-          :<em className="mh-unread-badge" aria-label="未読あり">!</em>)}</button>)}</div>
+          // ほかの2つも「!」でなく、残りの未読の数(中の「NEW」と同じ。2026-12-24 r1223-179)
+          :<em className="mh-unread-badge" data-changelog-tab-unread={changelogUnreadIds[t.key].length} aria-label={`未読${changelogUnreadIds[t.key].length}件`}>{changelogUnreadIds[t.key].length>99?'99+':changelogUnreadIds[t.key].length}</em>)}</button>)}</div>
         {/* data/changelog.js の読み込みに失敗すると中身が0件になる。黙って空にすると
             「更新履歴が壊れた」としか分からないので、読み込み直せることをここで伝える */}
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
           // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
           : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} minorUnreadIds={changelogMinorUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
-              openId={changelogOpenId} onOpen={setChangelogOpenId} onEventSeen={markChangelogEventSeen} onZoom={setChangelogZoomImage}
+              openId={changelogOpenId} onOpen={setChangelogOpenId} onEventSeen={markChangelogEventSeen} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
               onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{
             // 同じ日の同じ話題を1行にまとめる(2026-09-13・ユーザー指摘
@@ -21314,7 +21336,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           ? <div className="mhn-foot"><button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>
               {changelogScrolled&&<button type="button" className="mh-dialog-close mhn-up" data-changelog-to-top onClick={()=>{try{changelogListRef.current.scrollTo({top:0,behavior:'smooth'});}catch{}}}>↑ 上へ</button>}</div>
           : <button type="button" className="mh-dialog-close" data-mh-back onClick={closeChangelog}>閉じる</button>}
-        {homeRefreshNotices && !changelogZoomImage && !changelogOpenId && onHomeRefreshNavigate && <HomeRefreshNav className="mh-notice-shared-nav"
+        {/* 始まりの画面(扉)では出さない。行き先がまだ無く、「TAP TO START」と同じ所に重なって、続けて押すとゲームが始まっていた(2026-12-24 r1223-178) */}
+        {homeRefreshNotices && bootPhase === 'GAME' && !changelogZoomImage && !changelogOpenId && onHomeRefreshNavigate && <HomeRefreshNav className="mh-notice-shared-nav"
           onNavigate={(id)=>{closeChangelog();void onHomeRefreshNavigate(id);}}/>}
       </div>
     </div>
@@ -23734,7 +23757,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             breederIcon:rankingBreederIcon,
             // 部屋の中から全国ランキングを見る(2026-10-04・ユーザー指示「マルチ中にもランキングボタンいれて」)。
             // 画面(gameState)は移さず、対戦の画面の上へ重ねる。画面を移すと、ライブ開始の合図を受ける側が外れて取り逃す
-            open:(song)=>{loadRhythmRanking(song);},
+            open:(song,{hub=false}={})=>{setRhythmRankingTab(hub?'all':'song');loadRhythmRanking(song);},
             render:(onClose)=>(
               <RhythmRankingScreen
                 loadRhythmEventRanking={loadRhythmEventRanking}
@@ -23742,6 +23765,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 loadRhythmTotalRanking={loadRhythmTotalRanking}
                 onBackToSongSelect={onClose}
                 onGoToSongSelect={onClose}
+                breederName={breederName}
+                settleRhythmRankingSubmit={settleRhythmRankingSubmit}
+                onJumpToSong={gameState==='RHYTHM_MODE_SELECT'?(songId,difficultyId)=>{onClose();jumpToRhythmSong(songId,difficultyId);}:null}
                 rankingBreederIcon={rankingBreederIcon}
                 rhythmEventDivision={rhythmEventDivision}
                 rhythmEventRanking={rhythmEventRanking}
@@ -23762,7 +23788,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onHomeRefreshNavigate:RHYTHM_MODE_PUBLIC_RELEASE?onHomeRefreshNavigate:null,
             // 裏クイックをどこでも回すときは、左上をふつうの「←」にする(出ても周回は続く。止めるのは左下の帯。2026-11-11)
             onExit:exitRhythmSongSelect, backgroundRun:rhythmBackgroundRun&&!QUICK_RUN_ANYWHERE_RELEASE, exiting:rhythmExitingRun,
-            onSolo:()=>setGameState('RHYTHM_DEMO_HOME'),
+            onSolo:()=>{RHYTHM_RANK_ALL.back=false;setGameState('RHYTHM_DEMO_HOME');},
             // ビートダンジョン(2026-12-10・80-screen-rhythm-dungeon.jsx)。公開の印かデバッグの見る印のときだけ札を出す
             onDungeon:(typeof rhythmDungeonOpen==='function'&&rhythmDungeonOpen())?()=>setGameState('RHYTHM_DUNGEON'):null,
             onEndless:()=>setGameState('RHYTHM_ENDLESS'),
@@ -23813,7 +23839,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             mainHero={mainHero}
             exitingQuickRun={rhythmExitingRun}
             raidChallenge={raidRhythm?raidRhythmBannerOf(raidRhythmAdapterOf(raidRhythm.eventKey),raidRhythm.tierIndex):null}
-            onExit={raidRhythm?cancelRaidJackRhythm:()=>setGameState('RHYTHM_MODE_SELECT')}
+            onExit={raidRhythm?cancelRaidJackRhythm:()=>{if(RHYTHM_RANK_ALL.back){RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('all');setGameState('RHYTHM_RANKING');}else setGameState('RHYTHM_MODE_SELECT');}}
             onOpenEventRanking={()=>{
               // 曲えらびの案内から開く。期間限定を開催中ならそちらのタブ、なければ週間のタブ
               const kind=rhythmSongSelectEvent&&rhythmSongSelectEvent.kind==='limited'?'limited':'weekly';
@@ -23825,7 +23851,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onOpenHelp={()=>{setRhythmHelpTopicId(null);setGameState('RHYTHM_DEMO_HELP');}}
             onOpenMonsterSlots={()=>{setRhythmMonsterPickerOpen(false);setRhythmMonsterMessage('');setGameState('RHYTHM_DEMO_MONSTERS');}}
             onOpenOptions={()=>{setRhythmOptionsBack('RHYTHM_DEMO_HOME');setGameState('RHYTHM_OPTIONS');}}
-            onOpenRanking={(song)=>{loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
+            onOpenRanking={(song)=>{RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('song');loadRhythmRanking(song);setGameState('RHYTHM_RANKING');}}
             onListenSong={startRhythmListen}
             onListenOptions={()=>{void openRhythmViewSheet();}}
             onPlaySong={(song,difficulty)=>{/* 全画面へ入れるのは「指で押した直後」だけなので、決定を押したこの場で頼む。\n              画面が変わってから頼むと、ブラウザに断られる */if(rhythmSongLocked(song.songId,RHYTHM_SONG_OWNED.get()))return;/* 買っていない有料の曲は始めない(画面でも止めているが、ここでも止める) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();if(raidRhythm){void startRaidJackRhythmPlay(song,difficulty);return;}setRhythmPlay({song,difficulty,from:'demo'});setGameState('RHYTHM_PLAY');}}
@@ -23914,6 +23940,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             loadRhythmTotalRanking={loadRhythmTotalRanking}
             onBackToSongSelect={()=>setGameState('RHYTHM_DEMO_HOME')}
             onGoToSongSelect={()=>setGameState('RHYTHM_DEMO_HOME')}
+            breederName={breederName}
+            settleRhythmRankingSubmit={settleRhythmRankingSubmit}
+            onJumpToSong={jumpToRhythmSong}
             rankingBreederIcon={rankingBreederIcon}
             rhythmEventDivision={rhythmEventDivision}
             rhythmEventRanking={rhythmEventRanking}
