@@ -151,6 +151,8 @@ const pageTools = () => {
       const playing = () => (Audio_.diagnose().playing || []);
       const waitPlaying = async (kind, key) => { for (let i = 0; i < 100; i++) { if (playing().some((p) => p.kind === kind && p.key === key)) return true; await sleep(100); } return false; };
       Audio_.stopBGM();
+      // ホームの曲の頭を解いている途中だと、その分まで下の先読みの量に入ってしまう。解き終わる(1秒変わらない)まで待ってから測る
+      for (let i = 0, same = 0, last = -1; i < 100 && same < 10; i++) { const mb = Audio_.diagnose().decodedMB; same = mb === last ? same + 1 : 0; last = mb; await sleep(100); }
       const before = Audio_.diagnose();
       // 先読みは丸ごと広げない
       out.prepared = await Audio_.prepareBGM(LONG_ID, 20000);
