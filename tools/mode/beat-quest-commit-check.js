@@ -2,7 +2,7 @@
 // ビートクエストの「減らして増やす」「1回だけ受け取る」が、全部1つの部品(beatQuestSaveKeys・80-screen-rhythm-quest.jsx)を通り、
 // 書き込みのどこで止まっても「する前」か「した後」のどちらかに丸ごとそろう事を確かめる。本物の端末には書かない。
 //   node tools/mode/beat-quest-commit-check.js [する事の名前]
-//   2つの操作を続けて故障させる試しは beat-quest-commit-chain-check.js(同じファイルを「続けて」で回す。1つが60秒を超えないように分けている)
+//   2つの操作を続けて故障させる試しは beat-quest-commit-chain-check.js(同じファイルを「続けて」で回す)・防具とアクセと武器の刻印は beat-quest-commit-craft-check.js(同じファイルを「防具とアクセ」で回す。1つが60秒を超えないように分けている)
 // 前半(見張り): 部品の外で保存を書く所があれば落ちる。BEAT_QUEST_STORE.update を呼ぶ所は下の表 CALLS にのせる。表に無い物が増えたら落ちる
 //   新しい受け取りや支払いを足したら: 表に名前を足し、値を 'する事の名前' にして、jobs に同じ名前の試しを1つ書く。減る物も増える物もなければ '-' で始まる理由を書く
 // 後半: 本物の保存の窓口と装備の袋をつなぎ、jobs の全部を、書き込みの全部の位置 × 止まり方3つで回す
@@ -106,16 +106,16 @@ const OVER = async (z) => { z.win(); const uid = tierUid(z), did = await z.beatQ
 Object.assign(jobs, { '段のある防具を受け取る': [TIER], '段のある防具の強化': [(z) => z.beatQuestEnhanceGear(tierUid(z)), PAY, null, TIER], '段のある防具の分解': [(z) => z.beatQuestSalvageGear([tierUid(z)]), 0, null, TIER], '段のある防具を上限より上へ強化': [OVER, 'lap', null, TEN], '段のある防具の進化': [(z) => z.beatQuestEvolveGear(tierUid(z)), 0, null, UP] });
 // 防具とアクセ・武器の刻印。作った品は段を持つので、袋と控えと周回の記録の3つに書く
 const AW = 'mh_beat_quest_weapons_v3', INSC = () => ({ [AW]: { v: 3, items: [arm('a1', 'spear', { rarity: 'R', insc: [{ id: 'lead', v: 6 }] }), arm('a2', 'spear', { rarity: 'R', uniq: 'later' })] } }), MADE = async (z) => { assert(await z.beatQuestGcCraftGo('leather_vest', 'R')); };
-Object.assign(jobs, {
+const CRAFT = {
   防具とアクセを作る: [(z) => z.beatQuestGcCraftGo('heavy_shield', 'R'), PAY], 防具とアクセの強化: [(z) => z.beatQuestGcPlusGo('g1'), PAY], 防具とアクセを重ねる: [(z) => z.beatQuestGcFuseGo('g1', 'g2')], 防具とアクセを素材で重ねる: [(z) => z.beatQuestGcLootGo('g1')],
   防具とアクセの刻印を移す: [(z) => z.beatQuestGcMoveGo('g1', 'hp', 'n1'), PAY], 武器の刻印を移す: [(z) => z.beatQuestAiMoveGo('a1', 'lead', 'a2'), PAY, INSC],
   '作った防具の強化': [(z) => { z.win(); return z.beatQuestGcPlusGo(tierUid(z)); }, 'lap', null, MADE], '作った防具を材料に重ねる': [(z) => z.beatQuestGcFuseGo('g3', tierUid(z)), 0, null, MADE],
-});
+}; Object.assign(jobs, CRAFT);
 const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 0 }, only = process.argv[2];
 (async () => {
   const need = new Set(Object.values(CALLS).filter((v) => !v.startsWith('-'))); ok('表の「する事」には、どれも止まる位置の試しがある', [...need].filter((k) => !jobs[k])); let runs = 0, twice = 0, later = 0, row = 0;
   for (const [name, [go, pay, more, prep]] of Object.entries(jobs)) {
-    if (only && only !== name) continue; const ng = [], seen = { before: 0, after: 0 }; let places = 0;
+    if (only === '防具とアクセ' ? !Object.hasOwn(CRAFT, name) : only ? only !== name : Object.hasOwn(CRAFT, name)) continue; const ng = [], seen = { before: 0, after: 0 }; let places = 0;
     if (pay === 'lap') await one(0, 500); else if (!pay) await one(prep === UP ? 99999 : 500, 500); else { // 値段を測ってから、合わせてちょうど足りる分け方でも回す
       const z = boot(base(99999, 0, more ? more() : {})); await z.BEAT_QUEST_STORE.load(); if (prep) await prep(z); const had = z.beatQuestShardTotal(z.S()); await go(z); const cost = had - z.beatQuestShardTotal(z.S()); if (!(cost > 1)) ng.push(`値段が測れない(${cost})`); else for (const [b, l] of [[99999, 0], [0, 99999], [cost - 1, 1], [1, cost - 1]]) await one(b, l); }
     async function one(bagN, lapN) {
