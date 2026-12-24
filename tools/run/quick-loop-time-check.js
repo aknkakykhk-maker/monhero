@@ -30,7 +30,7 @@ box.mark(c, 50000); check('時刻が戻っても減らない', c.ms === 9000);
 
 const app = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/60-app.jsx'), 'utf8');
 check('次の周を始める直前に勝ちを記録する', /recordQuickLoopTime\('clear'\);\s*const repeatResult=startRunFromRepeatTemplate\(/.test(app));
-check('∞周回で負けた時だけ負けを記録する', /if\(hp<=0\)\{if\(autoRepeatRef\.current\)recordQuickLoopTime\('lose'\);stopAllAuto\('defeat'\);\}/.test(app));
+check('∞周回で負けた時だけ、止める前に負けを記録する', /if\(stopKey==='defeat'&&autoRepeatRef\.current\)recordQuickLoopTime\('lose'\);[^\n]*\n[^\n]*\n\s*if\(hp<=0\)stopAllAuto\('defeat'\);/.test(app));
 check('違うランの時計・読み込み前は記録しない', /clock\.runId !== runIdRef\.current \|\| !quickLoopTimeRef\.current/.test(app));
 
 (async () => {

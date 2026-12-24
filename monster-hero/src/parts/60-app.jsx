@@ -18373,8 +18373,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const prevStopKey=autoStopKeyRef.current;
     autoStopKeyRef.current=stopKey;
     if(stopKey&&stopKey===prevStopKey)return;
+    if(stopKey==='defeat'&&autoRepeatRef.current)recordQuickLoopTime('lose'); // 1周の時間の記録(止める前に)
     // なぜ止まったかを帯へ出せるよう、理由を分けて渡す(2026-09-07)
-    if(hp<=0){if(autoRepeatRef.current)recordQuickLoopTime('lose');stopAllAuto('defeat');}
+    if(hp<=0)stopAllAuto('defeat');
     else if(gaveUp)stopAllAuto('retire');
     else if(gameState==='PICK_HERO')stopAllAuto('manual');
   },[hp,gaveUp,gameState]);
