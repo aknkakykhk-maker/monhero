@@ -83,3 +83,22 @@ stage に `sheets: ['fire']`・make に `...beatQuestComboFxArt(Q)`・描く時�
 - 大きい光は、背景の絵に焼きこむ。毎コマ重ねると重い
 - 焼く時、ぼかし(`filter`)は線ごとにかけず、まとめて1回だけ(爪の1枚で0.4秒かかっていた)
 - `flow` の4つ目に長さを書くと、地の文の行を短く切り上げられる
+
+## 場面の型(社長 OK の d10・d08 と同じ作り。`39-beat-quest-combo-cuts.jsx`)
+
+**これからの組は、必ずこの型から始める。** 組で変えるのは、2色・技の形・体の動き・筋だけ。見本は d08(氷と溶岩)と d10(青と橙)。
+
+1. 色を2つ決める。色の表は `39-beat-quest-combo-fx.jsx` の `BEAT_QUEST_COMBO_INKS`(B 青・O 橙・I 氷・L 溶岩・d34 の枝に G 葉・S 苺)。無い色は1行足す。**体と反対の色を後ろに敷く**(赤い子は緑、白緑の子は桃色)
+2. stage に `sheets: ['fire']`・`tex: beatQuestCutTex(['I', 'L']).concat(…)`・make に `...beatQuestCutArt(Q, ['I', 'L'], { sky, sun, soil })`
+3. draw で `const C = beatQuestCutKit(K, t, ['I', 'L'])`。場面は時刻で `C.open` → `C.rush` → `C.strike`(1発ごと)→ `C.finish` → `C.stance` → `C.faces`
+
+| 部品 | 何 |
+|---|---|
+| `C.storm(口x, 口y, 長さ, 向き, 届き, 濃さ, { c })` | 口からの太い嵐。tex に `fxStorm色` |
+| `C.breakWorld(名前, 世界を描く関数, x, y, p)` | 画面を写しとって割る(-1 で写すだけ) |
+| `beatQuestGolemKit(K).jab(ひじx, ひじy, こぶしx, こぶしy, 幅)` | ゴーレムの、手前へ迫るこぶし。make に `...beatQuestGolemFistArt(Q, '光の名前')`・tex に `golemFist` |
+| ライガーの `look: 'sulk'` | 目をとじてすます。まぶたは額の色で全部ふさぐ(白が残ると白目に見える) |
+
+直された所(同じ失敗をしない): 描き足した太い黒ふちは体の絵柄と合わない → 立ち絵の面の形を写し、線は体と同じ細さで / 嵐や煙が敵を隠さない / 体が正面を向いて立つだけのコマを作らない / 顔の前を帯や線が横切らない / 結びは2体とも顔を全部入れ、動きを1つずつ / 背の低い画面(320×568)で頭が切れないか見る。
+
+`tools/` に、並べた1枚(tri.py)・動画のコマの並べ(koma.py)・全コマの差(diff.sh)・体の形の一覧(pose.sh)・絵の枝へ上げる(media.sh)。置き場は環境変数 BQ_TMP。
