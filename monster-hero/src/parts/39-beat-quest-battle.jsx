@@ -649,7 +649,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         let hushed = false; const held = [], alive = () => active && !doneRef.current;
         for (const [at, src, db] of fx.se.pre) timers.current.push(setTimeout(() => { if (alive()) Promise.resolve(Audio_.fgPlaySeFile(src, { db, now: true, wanted: () => alive() && !hushed })).then((h) => { if (!h) return; if (hushed) h.stop(0.03); else held.push(h); }).catch(() => {}); }, at));
         if (fx.se.hush > 0) timers.current.push(setTimeout(() => { hushed = true; held.splice(0).forEach((h) => { try { h.stop(0.03); } catch (e) {} }); }, fx.se.hush));
-        for (const [at, src, db] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db, now: true }); }, at));
+        for (const [at, src, db, rate] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db, now: true, ...(rate && rate !== 1 ? { rate } : {}) }); }, at));
       }
       else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
         if (!se.local) Audio_.fgPlaySeFile(se.src);
