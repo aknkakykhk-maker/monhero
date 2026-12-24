@@ -148,7 +148,21 @@ const camera=(songId,{mirror=false}={})=>{
     }
     wasCracked=cracked;if(scenes.length)moveScenes(p,t,W>H);
   };
-  return {at,draw,clear,hasView:true,singular:true,looks:S.looks,
+  // 画面の表示の場所(boxes: 名前→[左,上,右,下])に、道(地上・空中の面)がかぶる時間を、曲の始めに1回だけ出す。表示を薄くするのに使う(毎コマは測らない)。
+  // 名前→[[始まり,終わり],…]。すぐ離れてまたかぶる所は1つにつなぎ(1.2秒以内)、一瞬だけの所(0.25秒未満)は数えない
+  const covers=(boxes,W,H,until)=>{
+    const v=rhythmEclipseProjection(),look={pitch:0,pan:0},ground=RHYTHM_JUDGMENT_LINE_Y.ratio,rect={width:W,height:H},names=Object.keys(boxes),out={};for(const n of names)out[n]=[];
+    const road=[0,1].map(sky=>{const l=[],r=[];for(let i=0;i<=6;i++){const y=ground*i/6,Y=(y-(sky?rhythmSkyLiftRatio(y):0))*H;l.push([rhythmProjectBoundary(0,y)*W,Y,1-i/6]);r.unshift([rhythmProjectBoundary(6,y)*W,Y,1-i/6]);}return l.concat(r);});
+    const within=(q,x,y)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if((q[i][1]>y)!==(q[j][1]>y)&&x<(q[j][0]-q[i][0])*(y-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c;return c;};
+    for(let t=0;t<until;t+=100){
+      const p=at(t),a=matrix(p,W,H,ground,p.free);look.pitch=p.pitch;look.pan=p.pan;v.update(look,rect,ground);
+      const shape=road.map(q=>q.map(([x,y,z])=>{const k=1/(1+v.depth*z),X=(x+v.shiftX*z)*k,Y=(y+v.shiftY*z)*k;return [a[0]*X+a[2]*Y+a[4],a[1]*X+a[3]*Y+a[5]];}));
+      for(const n of names){const [l,u,r,b]=boxes[n];let hit=0;for(let i=0;i<12&&hit<2;i++){const x=l+(r-l)*((i%4)+.5)/4,y=u+(b-u)*((i>>2)+.5)/3;if(shape.some(q=>within(q,x,y)))hit++;}
+        if(hit>1){const z=out[n],e=z[z.length-1];if(e&&t-e[1]<=1200)e[1]=t+100;else z.push([t,t+100]);}}
+    }
+    for(const n of names)out[n]=out[n].filter(([a,b])=>b-a>=250);return out;
+  };
+  return {at,draw,clear,covers,hasView:true,singular:true,looks:S.looks,
     get projection(){return projection.active?projection:null;},get tilt(){return tilt;},offsetY(){return 0;},
     // 指の座標 ⇔ 道の上の座標(絵に掛けた行列の逆)
     toStage(p){const x=p.x-left-m[4],y=p.y-top-m[5];return {x:inv[0]*x+inv[2]*y+left,y:inv[1]*x+inv[3]*y+top};},
