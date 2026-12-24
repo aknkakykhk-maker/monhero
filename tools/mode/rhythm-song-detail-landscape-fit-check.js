@@ -30,7 +30,9 @@ await page.evaluate(()=>{const rec={};RHYTHM_SONGS.forEach(s=>{rec[s.songId]={};
   ['mh_rhythm_best_v1','mh_rhythm_best_v2'].forEach(k=>localStorage.setItem(k,JSON.stringify(rec)));});
 const enter=async()=>{await page.reload({waitUntil:'load'});
 await page.waitForFunction(()=>document.body&&document.body.innerText.includes('TAP TO START'),null,{timeout:60000});
-await page.getByText('TAP TO START').click();await page.waitForTimeout(2500);await page.mouse.click(422,195);await page.waitForTimeout(3000);
+await page.getByText('TAP TO START').click();await page.waitForTimeout(2500);
+// 2回目はホームが早く開く。もう開いている時に押すと、催しの札を押してしまう
+if(!(await page.locator('button[data-home-fac="rhythm"]').count()))await page.mouse.click(422,195);await page.waitForTimeout(3000);
 await page.evaluate(()=>{setInterval(()=>{const d=document.querySelector('[role=dialog]');if(!d)return;const b=d.querySelector('button[aria-label="次へ"],button[aria-label="閉じる"]')||[...d.querySelectorAll('button')].find(x=>/受け取|閉じる|とじる|OK|(?:始|はじ)める|(?:分|わ)かった|^次へ|あとで|見た/.test(x.innerText));if(b)b.click();},250);});
 await page.waitForFunction(()=>document.querySelector('button[data-home-fac="rhythm"]')&&!document.querySelector('[role=dialog]'),null,{timeout:40000});
 await page.locator('button[data-home-fac="rhythm"]').click();
