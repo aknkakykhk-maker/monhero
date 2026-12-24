@@ -1,0 +1,22 @@
+社長 r1223-609「モッチー、ライガーはアニメのふたりのかんけいも参考にできないかな」「これもアニメ参考にできそう」。`1-saki-15.md` の前の案の代わりに、こちらを見る。
+
+**参考にしたのは間がらだけ。** アニメの台詞・技名・話の題・歌詞は使っていない。場面と合わない時は、場面を優先する。
+
+## アニメでの間がら(初代「円盤石の秘密」と続編「伝説への道」)
+
+どれもファンのまとめと百科事典から。検索で出た要約と、前の担当が各話のあらすじを読んだ記録(`COMBOS.md` の「アニメでの縁と出典」)を合わせた。映像と公式の資料では確かめていない。
+
+| 組 | 間がら | 出どころ |
+| --- | --- | --- |
+| d01 モッチー・ライガー | ライガーは人を信じない一匹狼。はじめは、モッチーと同じに見られるのをいやがる。やがて仲間を強く信頼し、自分からモッチーを背に乗せる | [百科事典](https://dic.pixiv.net/a/%E3%83%A9%E3%82%A4%E3%82%AC%E3%83%BC(%E5%86%86%E7%9B%A4%E7%9F%B3%E3%81%AE%E7%A7%98%E5%AF%86))・[4話](https://monfa.client.jp/html/hanashi/4.html)・[41話](https://monfa.client.jp/html/hanashi/41.html)(背に乗せる話は前の担当の記録) |
+| d06 スエゾー・ゴーレム | ゴーレムがスエゾーを投げ、スエゾーが遠くを見る。受けとめそこねた事もある。続編では、2体で芸を見せながら旅をしていた | [32話](https://monfa.client.jp/html/hanashi/32.html)・[Wikipedia](https://ja.wikipedia.org/wiki/モンスターファーム_(アニメ))・[伝説への道](https://w.atwiki.jp/aniwotawiki/pages/3426.html) |
+| d02 モッチー・スエゾー | 弱いと言われたスエゾーの特訓に、モッチーが付き合う。しくじり続き。別の回では、新しい技の無いモッチーをスエゾーがからかい、自分もしくじる | [19話](https://monfa.client.jp/html/hanashi/19.html)・[21話](https://monster-rancher.fandom.com/wiki/Episode_21:_The_Mocchi_Cannon) |
+| d03 モッチー・ゴーレム | **2体だけの縁は分からない。** ゴーレムは争いがきらいで、体をたてにして仲間を守る | [人物紹介](https://tropedia.fandom.com/wiki/Monster_Rancher_(anime)/Characters) |
+| d04 モッチー・ハム | **2体だけの縁ははっきりしない。** ハムは元詐欺師で、口と知恵の役。ハムの作戦で、みんなが続けて攻める | [Wikipedia](https://ja.wikipedia.org/wiki/モンスターファーム_(アニメ))・[11話](https://monfa.client.jp/html/hanashi/11.html)(作戦は前の担当の記録) |
+| d05 ライガー・スエゾー(決定) | ライガーとハムが、スエゾーを弱いとからかう。スエゾーも口が悪い。「ビビりとビリビリ」と合う | [19話](https://animestore.docomo.ne.jp/animestore/ci_pc?workId=23378&partId=23378019) |
+| d07 スエゾー・ハム | 出会いは、ハムがみんなをだましてお金を持ち逃げ。追うスエゾーの気をそらして、にげた。後では、スエゾーの弱さをからかう | [スエゾーのまとめ](https://w.atwiki.jp/aniwotawiki/pages/29650.html)・[19話](https://animestore.docomo.ne.jp/animestore/ci_pc?workId=23378&partId=23378019) |
+| d08 ゴーレム・ライガー | ライガーが凍らせ、ゴーレムがくだく。**おたがいをどう思っているかは分からない** | [40話](https://monfa.client.jp/html/hanashi/40.html)(前の担当の記録) |
+| d09 ゴーレム・ハム | 水がこわいゴーレムに、ハムが声をかける | [16話](https://monfa.client.jp/html/hanashi/16.html)(前の担当の記録) |
+| d10 ライガー・ハム(決定) | 会えば言い合い。ライガーはハムの昔の悪さを言い、ハムはからかい返す。けんか別れしても、助けに来て仲直り。「犬猿の仲」と合う | [6話](https://tvtropes.org/pmwiki/pmwiki.php/Recap/MonsterRancherS1E6HaresTrick)・[17話](https://tvtropes.org/pmwiki/pmwiki.php/Recap/MonsterRancherS1E17UndergroundAdventure)・[ハムのまとめ](https://dic.pixiv.net/a/%E3%83%8F%E3%83%A0(%E5%86%86%E7%9B%A4%E7%9F%B3%E3%81%AE%E7%A7%98%E5%AF%86)) |
+
+ピクシーは、敵の四天王から、主人公との出会いで味方になった子。相棒はブルーマウンテンで、ビートクエストで組む相手(ミーア・クロミー・ゴースト・ザン・ライガー)との、2体だけの縁は見つからない([まとめ](https://dic.pixiv.net/a/%E3%83%94%E3%82%AF%E3%82%B7%E3%83%BC(%E3%83%A2%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%95%E3%82%A1%E3%83%BC%E3%83%A0)))。そのため、ピクシーの組は前の案のまま。
