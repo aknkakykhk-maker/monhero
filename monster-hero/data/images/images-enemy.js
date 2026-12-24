@@ -283,6 +283,6 @@ const BEAT_QUEST_STORY_FACE = Object.freeze({
 });
 // 山場の敵の、戦いの画面だけで使う姿(逆光・ひび・影を焼いた物)。作り直しは docs/progress/beat-quest-foe-look-2026-12-22/boss/
 const BEAT_QUEST_STORY_BOSS_ART = Object.freeze({
-  1: Object.freeze({ body: "images/monsters/bq-story/boss/1.webp?v=fbf83e397525", glow: "images/monsters/bq-story/boss/1-glow.webp?v=92a1a50e60fb", shade: "images/monsters/bq-story/boss/1-shade.webp?v=7b64386b3a3d" }),
+  1: Object.freeze({ body: "images/monsters/bq-story/boss/1.webp?v=a320ca95b01f", glow: "images/monsters/bq-story/boss/1-glow.webp?v=92a1a50e60fb", shade: "images/monsters/bq-story/boss/1-shade.webp?v=7b64386b3a3d" }),
   10: Object.freeze({ body: "images/monsters/bq-story/boss/10.webp?v=9a4cab2db59d", glow: "images/monsters/bq-story/boss/10-glow.webp?v=37df65996968", shade: "images/monsters/bq-story/boss/10-shade.webp?v=b90183fc6fd2", rage: "images/monsters/bq-story/boss/10-rage.webp?v=44e92d009c90" }),
 });

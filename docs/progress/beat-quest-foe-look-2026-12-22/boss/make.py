@@ -26,7 +26,7 @@ def save(rgb, a, name, size, q):
     f = os.path.join(OUT, name + '.webp'); im.save(f, quality=q, method=6, alpha_quality=85); print(name, os.path.getsize(f) // 1024, 'KB')
 # rough: 面の凹凸の強さ / shade: 逆光で沈む色 / rim: ふちの光 / taper: 下を広く上を細く(見上げる形)
 SPEC = {
-  1: dict(rough=.34, shade=(.60, .47, .54), rim=(1, .84, .52), taper=.12, iris=[(386, 437, 12, 8), (510, 437, 12, 8)], hot=(1, .34, .10)),
+  1: dict(rough=.34, fur=[(262, 676, 622, 850)], shade=(.60, .47, .54), rim=(1, .84, .52), taper=.12, iris=[(386, 437, 12, 8), (510, 437, 12, 8)], hot=(1, .34, .10)),
   10: dict(rough=1.25, shade=(.44, .42, .52), rim=(1, .86, .58), taper=.12, stone=True, socket=[[(426, 150), (478, 158), (474, 172), (462, 181), (440, 180), (428, 168)], [(567, 149), (512, 158), (517, 172), (530, 181), (552, 180), (565, 168)]], iris=[(456, 169, 15, 6), (536, 169, 15, 6)], hot=(1, .50, .10),
     crack=[(17, 5, [(500, 478), (452, 430), (418, 372), (352, 330), (318, 268)]), (15, 4, [(500, 478), (548, 440), (590, 392), (655, 352), (690, 290)]), (13, 4, [(500, 478), (486, 420), (500, 350), (490, 300)]), (13, 4, [(500, 478), (462, 530), (430, 596), (420, 690), (396, 760)]), (13, 4, [(500, 478), (546, 536), (580, 610), (592, 700)]), (8, 2, [(418, 372), (430, 320), (412, 280)]), (8, 2, [(590, 392), (578, 330), (600, 282)]), (7, 2, [(430, 596), (380, 640)]), (7, 2, [(580, 610), (628, 650), (640, 720)])],
     rage=[(12, 3, [(318, 268), (250, 262), (206, 330), (190, 420), (170, 520)]), (12, 3, [(690, 290), (752, 270), (800, 340), (820, 440), (838, 540)]), (9, 2, [(490, 300), (470, 256), (452, 200), (468, 130)]), (8, 2, [(352, 330), (300, 360), (290, 410)]), (8, 2, [(655, 352), (706, 372), (716, 420)]), (9, 2, [(396, 760), (380, 830), (400, 900)]), (9, 2, [(592, 700), (622, 780), (608, 880)])]) }
@@ -45,6 +45,15 @@ for n, s in SPEC.items():
     gy, gx = np.gradient(h); nz = 1 / np.sqrt(gx * gx + gy * gy + 1); lit = np.clip((-gx * -.42 + -gy * -.80 + .42) * nz, 0, 1.4)
     if s.get('stone'):  # 岩の粒とけずれ
         r = np.random.default_rng(4).normal(size=(N, N)).astype(np.float32); g = blur(r, 1.2) * 4 + blur(r, 5) * 14; g /= g.std(); g2 = blur(r, 26); g2 /= g2.std(); C = C * (1 + .035 * g + .045 * g2)[..., None]
+    if 'fur' in s:  # 毛の流れ: ざらつきを、毛の向き(下と外)へ引きのばす。目・口・しめ縄・手の物にはかけない
+        r = np.random.default_rng(2); f0 = blur(r.normal(size=(N, N)).astype(np.float32), .9); hx, hy = np.gradient(blur(A, 46))[::-1]; q = np.sqrt(hx * hx + hy * hy) + 1e-5; vx = -hx / q * .75 + blur(r.normal(size=(N, N)).astype(np.float32), 22) * 9; vy = np.full_like(vx, .85); q = np.sqrt(vx * vx + vy * vy); vx, vy = vx / q, vy / q
+        acc = f0 * 0; X, Y = xx.copy(), yy.copy()
+        for i in range(20): ix, iy = np.clip(X, 0, N - 1).astype(int), np.clip(Y, 0, N - 1).astype(int); acc += f0[iy, ix] * (1 - i / 20); X -= vx[iy, ix] * 1.3; Y -= vy[iy, ix] * 1.3
+        acc /= acc.std(); clump = blur(acc, 5); clump /= clump.std(); mk = np.clip(A * 2 - 1, 0, 1) * ss(.10, .22, L0); mk *= 1 - ss(.34, .5, C[..., 1] - C[..., 2]) * (C[..., 0] > .7)
+        mk *= 1 - np.clip(blur(((L0 < .12) & (yy > 400) & (yy < 490)).astype(np.float32), 5) * 3, 0, 1); mk *= 1 - np.clip(blur((xx > 700).astype(np.float32) * (yy < 580), 6), 0, 1)
+        mk *= 1 - blur(((C[..., 0] - C[..., 1] > .38) & (C[..., 2] > C[..., 1] * .9) & (yy < 380)).astype(np.float32), 4)
+        for x0, y0, x1, y1 in s['fur']: mk *= 1 - blur(((xx > x0) & (xx < x1) & (yy > y0) & (yy < y1)).astype(np.float32), 8)
+        C = np.clip(C * (1 + (.062 - .030 * ss(.5, .8, L0)) * (acc - .55 * clump) * mk)[..., None], 0, 1)
     k = ss(.12, .95, lit)[..., None]; low = ss(420, 980, yy)[..., None]; dark = np.array(s['shade'], np.float32)
     C = C * (dark * (1 - k) + np.array([1.13, 1.05, .93], np.float32) * k) * (1 - .34 * low); C += low * np.array([.030, .045, .010], np.float32) * (1 - k)
     m = blur(C.mean(2) * A, 12)[..., None]; C = np.clip(C + (C - m) * .16 * A[..., None], 0, 1)
