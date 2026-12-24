@@ -635,6 +635,14 @@
       "role": "ビートクエストの合体技の場面 d02「ベロもちパチンコ」。夕焼けの特訓場の絵と、まんまるのモッチーもここ。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-d09.jsx",
+      "role": "ビートクエストの合体技の場面 d09(ゴーレム + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d15.jsx",
+      "role": "ビートクエストの合体技の場面 d15(剣士モッチー + ミタラシ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d13.jsx",
       "role": "ビートクエストの合体技の場面 d13(ミーア + ドリーミィ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
