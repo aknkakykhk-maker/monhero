@@ -49,6 +49,9 @@ fs.writeFileSync(path.join(REPO_ROOT, 'monster-hero', 'version.json'), `{"build"
 // data/breeder.js だけ古いままブラウザに残り「本体は新しいのにデータが古い」状態で
 // 参照エラー → 画面が真っ暗、という不具合が起きた。
 // 中身が変わったファイルだけキーが変わるので、変えていないファイルは再ダウンロードされない。
+// 更新履歴とヘルプを、起動で読む一覧と、開いた時に読む本文に分ける(鍵を測るより前に作る)
+const lateText = require('./split-late-text');
+lateText.run();
 const dataKeys = [];
 replacedIndex = replacedIndex.replace(/(<script src="(data\/[^"?]+\.js)\?v=)[^"]*(")/g, (match, head, relPath, tail) => {
   const filePath = path.join(REPO_ROOT, 'monster-hero', relPath);
@@ -121,6 +124,7 @@ for (const rel of IMAGE_HOST_FILES) {
 
 // 画像のキーを書き換えたぶん data/*.js の中身も変わるので、index.html 側のキーを測り直す
 if (imageChanged) {
+  lateText.run();
   const index2 = fs.readFileSync(indexPath, 'utf8');
   const redone = index2.replace(/(<script src="(data\/[^"?]+\.js)\?v=)[^"]*(")/g, (match, head, relPath, tail) => {
     const filePath = path.join(REPO_ROOT, 'monster-hero', relPath);
