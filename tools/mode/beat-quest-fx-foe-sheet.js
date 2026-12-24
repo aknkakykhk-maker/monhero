@@ -3,6 +3,8 @@
 //   node tools/mode/beat-quest-fx-foe-sheet.js --out <dir> [--eps 1,2,3] [--n 3] [--size 390x844] [--ally Pixie,Tiger]
 //   --tech はり手,かみつき … 名指しの技だけ(--n より先)。--film … 当たりの前後を細かく9コマ撮る。--video … 1技ずつ動画(当たりの1.0秒前〜1.2秒後)
 //   --steps … 時計をこちらで1コマ(1/30秒)ずつ送って撮る(検査機の遅さが動画に出ない)。<技>/00000.jpg… と info.json(当たりのコマ・鳴った音)。コマを動画にするのは beat-quest-bout-compare.js
+//   --ko … 敵の残りライフを1にして、とどめを撮る(--ally と一緒に)
+//   --foe BqNoise … 敵を、その話のボスの代わりにこの種族にして撮る
 //   --n = 1体で撮る技の数(技の表から等間隔に選ぶ)。--ally を付けると、味方の技を撮る(敵は --eps の1つ目)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), { chromium } = require('playwright');
@@ -23,15 +25,15 @@ const INIT = () => { const put = (k, v) => localStorage.setItem(k, JSON.stringif
   await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 }); await page.waitForTimeout(500);
   const rows = [];
   for (const [ep, sp] of ALLY.length ? ALLY.map((s) => [EPS[0], s]) : EPS.map((e) => [e, ''])) {
-    const list = await page.evaluate(([ep, sp]) => { document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; }); const f = beatQuestRunPlan({ party: { members: [{ sp: 'Pixie', exp: 900 }] }, boss: beatQuestStoryBossOf(ep), seed: 11 }).at(-1);
-      const T = sp ? beatQuestTechsOf(sp) : beatQuestStoryFoeOriginals(f.id, f.sp, 'boss') || BEAT_QUEST_FOE_LOOK_TECHS[BEAT_QUEST_LOOK_TECH_OF[f.look] || f.look] || beatQuestTechsOf(f.sp); return T.map((t) => [t.chartId || t.id, t.name]); }, [ep, sp]);
+    const list = await page.evaluate(([ep, sp, foe]) => { document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; }); const f = beatQuestRunPlan({ party: { members: [{ sp: 'Pixie', exp: 900 }] }, boss: beatQuestStoryBossOf(ep), seed: 11 }).at(-1);
+      const T = foe ? beatQuestTechsOf(foe) : sp ? beatQuestTechsOf(sp) : beatQuestStoryFoeOriginals(f.id, f.sp, 'boss') || BEAT_QUEST_FOE_LOOK_TECHS[BEAT_QUEST_LOOK_TECH_OF[f.look] || f.look] || beatQuestTechsOf(f.sp); return T.map((t) => [t.chartId || t.id, t.name]); }, [ep, sp, opt('--foe', '')]);
     const want = opt('--tech', '').split(',').filter(Boolean), pick = want.length ? list.filter(([, n]) => want.includes(n)) : list.filter((_, i) => i % Math.max(1, Math.floor(list.length / N)) === 0).slice(0, N);
     if (!pick.length) console.log('その名前の技が無い。あるのは', list.map((x) => x[1]).join('、'));
     for (const [id, name] of pick) {
-      await page.evaluate(async ([ep, id, sp]) => { const members = [sp || 'Pixie', ...['Tiger', 'Suezo', 'Mocchi'].filter((s) => s !== sp).slice(0, 2)].map((s) => ({ sp: s, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1;
-        const b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: null, progression: true }); b.run = { step: k, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 2 }; if (sp) b.members[0].techs = [id]; else b.foe = { ...b.foe, techs: [id] };
+      await page.evaluate(async ([ep, id, sp, foe, ko]) => { const members = [sp || 'Pixie', ...['Tiger', 'Suezo', 'Mocchi'].filter((s) => s !== sp).slice(0, 2)].map((s) => ({ sp: s, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1;
+        const b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: null, progression: true }); b.run = { step: k, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 2 }; if (sp) { b.members[0].techs = [id]; if (ko) b.foe.hp = 1; } else b.foe = { ...b.foe, ...(foe ? { sp: foe, look: undefined, name: beatQuestMonName(foe) } : {}), techs: [id] };
         const side = sp ? 'ally' : 'foe'; b.queue = [...b.queue].sort((p, q) => (q.who === side) - (p.who === side) || (p.i || 0) - (q.i || 0)); BEAT_QUEST_BOSS_SEEN.key = `11|${k}|0`; BEAT_QUEST_SCENE_SEEN.key = ''; window.__hit = 0; if (!window.__st) { window.__st = BEAT_QUEST_FX_STAGE.start; BEAT_QUEST_FX_STAGE.start = (o) => { const r = window.__st(o); window.__hit = r ? performance.now() + r.hit : -1; return r; }; }
-        await BEAT_QUEST_STORE.update(() => ({ battle: null })); await new Promise((r) => setTimeout(r, 60)); await BEAT_QUEST_STORE.update(() => ({ battle: b })); }, [ep, id, sp]);
+        await BEAT_QUEST_STORE.update(() => ({ battle: null })); await new Promise((r) => setTimeout(r, 60)); await BEAT_QUEST_STORE.update(() => ({ battle: b })); }, [ep, id, sp, opt('--foe', ''), A.includes('--ko')]);
       await page.waitForTimeout(400); await page.waitForFunction(() => !document.querySelector('.bqx-box'), null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500); // 絵を読み終えて、面を手放すまで
       if (STEPS) {
         const d = path.join(OUT, `${sp || ep}-${name}`); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true });

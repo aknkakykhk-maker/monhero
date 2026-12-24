@@ -615,7 +615,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)
   const shown = last.k === 'ally' && !polish ? split.fin : last.v;
   const big = beatQuestSceneBig(last);
-  const ko = beatQuestSceneKo(b, last), floriel = beatQuestFlorielScene(b,last);
+  const ko = beatQuestSceneKo(b, last), floriel = polish && beatQuestFxKit() && BEAT_QUEST_BOUT.state(b) === 'ready' ? null : beatQuestFlorielScene(b,last); // 舞台で描ける時は、フロリエルもほかの子と同じ
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
   // 技の演出の共通の部品(バトル部)への継ぎ目。部品があるときだけ、当たる時刻・敵の絵・光をそちらに任せる。無い・使えないときは今までの場面のまま
@@ -2731,7 +2731,8 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqbout .shake>:not(.bqx-host){visibility:hidden!important}.mhqs.bqbout .bqx-host canvas{z-index:1}.mhqs.bqbout,.mhqs.bqbout-still{animation-name:none}
 .mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
 @keyframes bqboutBreath{to{transform:scale(1.012,.985)}}
-.mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:32%;top:-68cqh}
+.mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:42%;top:-68cqh}.mhqs.bqp.bqx.bqbout .ko-stamp{top:44%}.mhqs-foe:is(.bqbout,.bqbout-still) .bqp-foe-nm{display:none}
+@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:26%;top:-60cqh;font-size:min(14cqw,24cqh)}}
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
 .mhqs.bqp.bqx .num{animation:none!important;opacity:1;transform:none!important;transform-origin:right center}
@@ -2998,7 +2999,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   // 選んでいる間は、面と絵を持たない。演奏へ入る時に手放すと、その仕事が演奏の始まりに重なって止まる(2026-12-24 に測った)
   //   戦いを開いた時は1回だけ用意して、絵を端末に読ませてから手放す。場面の前は BeatQuestFxGate が用意し直す
   React.useEffect(() => { if (!fxOn || scene || sceneWant || again) return undefined; let n = 0, t = setTimeout(function go() { if (n++ < 20 && !BEAT_QUEST_FX_STAGE.idle(b)) t = setTimeout(go, 300); else BEAT_QUEST_FX_STAGE.leave(); }, 350); return () => clearTimeout(t); }, [fxOn, scene, sceneWant, again]);
-  const sceneSkip = !sceneLog || sceneLog.k === 'heal' || sceneLog.k === 'rest' || !!beatQuestFlorielScene(b, sceneLog);
+  const sceneSkip = !sceneLog || sceneLog.k === 'heal' || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn()) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };

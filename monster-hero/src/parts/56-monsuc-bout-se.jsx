@@ -85,12 +85,12 @@ const MonsucBoutSe = (() => {
   const stopAll = (h, sec) => [...h].forEach((x) => x.stop(sec));
   const bedStart = (at) => { if (bed) bed.stop(0.05); bed = one(live, 'crowd-bed', at || 0, BED_DB, null); bed.timers.push(setTimeout(() => { if (bedOn) bedStart(0); }, (at || 0) + BED_MS)); };
   const crowd = (v) => { if (!!v === bedOn) return; bedOn = !!v && on(); if (bedOn) bedStart(0); else if (bed) { bed.stop(0.4); bed = null; } };
-  const move = (q, late = 0) => {
+  const move = (q, late = 0, trim = 0) => { // trim … 全体の大きさのずらし(dB)。ビートクエストが、低い音を重ねて割れる技だけ下げる
     const h = new Set(), handle = { stop: (sec = 0.12) => { stopAll(h, sec); live.delete(handle); } };
     const row = on() && q ? rowOf(q.name, q.fam) : null;
     if (!row) return handle;
     live.add(handle);
-    const base = table.master, fin = q.fin ? (row.go.some((r) => r[1].startsWith('cannon-charge')) && table.fin.mochiTechs.includes(q.name) ? 'mochi' : 'any') : '';
+    const base = table.master + trim, fin = q.fin ? (row.go.some((r) => r[1].startsWith('cannon-charge')) && table.fin.mochiTechs.includes(q.name) ? 'mochi' : 'any') : '';
     lay(h, q, row.go, base + row.db, late, true);
     if (q.big) lay(h, q, table.big, base, late);
     if (q.res === 'guard' || q.res === 'evade') { lay(h, q, table[q.res], base, late); return handle; }
