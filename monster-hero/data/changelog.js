@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { // r1223-416・417・432(社長の選択「案B 助手の色の枠」)
+    date: "2026-12-25 02:50", type:'update', group:'assistant', status:'new', minor:true, title:'助手の顔アイコンを見やすくしました',
+    items:[
+      '顔の大きさと高さをそろえ、耳や王冠まで入るようにしました。背景と枠は、その助手の色になります。',
+    ],
+  },
   {
     date: "2026-12-25 05:59", type:'update', group:'success', status:'new', minor:true, title:'染めたモンスターがいる試合の、始まりの引っかかりを減らしました',
     items:[
