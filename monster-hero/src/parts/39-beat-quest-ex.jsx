@@ -4,10 +4,11 @@
 // ここは表と計算だけ(純粋な関数)。新しい武器で戦う時(st.armed)だけ動く。画面・保存へは、まだつないでいない。
 // 効果の強化・弱体は武器の物(m.ab・foe.ad)とは別の入れ物(m.xb・foe.xd)に置く。刀や鎌で使い切らず、つながりの数にも入らない。
 //
-// 部品 [種類, だれ, 数字…]。だれ … me 自分・all 立っている全員・mates 自分以外・weak 1番弱った1体
-//   hit 威力(,'crit') / guts・heal・shield だれ 割合(ガッツは点) / atk・take・crit・regen・gutsRegen・back だれ 大きさ ラウンド / bolt だれ 合計の割合 回数 ラウンド
-//   dodge だれ 回数 / counter 威力 回数 / bare 次に受ける攻撃が増える割合 / cost 払うライフ / revive 倒れた1体を起こす / cover かばう割合 ラウンド / long 味方の強化を延ばす
-//   stop 敵の次の番を止める / foeTaken・foeAtk 大きさ ラウンド / flinch 敵の次の技を弱める / confuse 1回おきに空振り ラウンド / stage 仲間が技を撃つたびに全員のガッツ ラウンド / bloom 花 5輪で返す割合
+// 部品 [種類, だれ, 数字…]。だれ … me 自分・all 立っている全員・mates 自分以外・weak 1番弱った1体・we 合体した子
+//   hit 威力(,'crit', 画面に出す回数) / guts・heal・shield だれ 割合(ガッツは点) / atk・take・crit・regen・gutsRegen・back だれ 大きさ ラウンド / bolt だれ 合計の割合 回数 ラウンド
+//   dodge だれ 回数 / counter 威力 回数 / bare 次に受ける攻撃が増える割合 / cost だれ 払うライフ / revive 倒れた1体を起こす / cover かばう割合 ラウンド / long 味方の強化を延ばす
+//   stop 敵の次の番を止める(何体が止めても、1ラウンドに1回だけ) / foeTaken・foeAtk 大きさ ラウンド / flinch 敵の次の技を弱める / confuse 1回おきに空振り ラウンド / stage 仲間が技を撃つたびに全員のガッツ ラウンド / bloom 花 5輪で返す割合
+//   合体技だけ: wall 次の敵の攻撃を弱める / relay 片方が撃つと、もう片方の次の技が伸びる 大きさ ラウンド / unbare 守りを捨てずに撃つ / free ライフを払わずに撃つ / bloomUp 初めの輪の数 返す割合の倍
 const beatQuestExRow = (name, say, parts, up, plus) => Object.freeze({ name, say, parts: Object.freeze(parts.map(Object.freeze)), up, plus: Object.freeze(plus.map(Object.freeze)) });
 const BEAT_QUEST_EX = Object.freeze({
   Mocchi: beatQuestExRow('ガッツ全開っちー', '大きくなって、攻撃 +50%。ガッツ満タン', [['guts', 'me', 100], ['atk', 'me', 0.5, 3]], '仲間のガッツも満タン', [['guts', 'mates', 100]]),
@@ -24,7 +25,7 @@ const BEAT_QUEST_EX = Object.freeze({
   Zan: beatQuestExRow('血踊', '2回かわし、追い打ち3回', [['dodge', 'me', 2], ['bolt', 'me', 0.36, 3, 3]], 'クリティカル率 +40', [['crit', 'me', 40, 3]]),
   Eiki: beatQuestExRow('緋桜瞬歩', '桜の一撃。1回かわし、攻撃 +30%', [['hit', 30], ['dodge', 'me', 1], ['atk', 'me', 0.3, 3]], '仲間も1回かわす', [['dodge', 'mates', 1]]),
   Ark: beatQuestExRow('抗えぬ宿命を追え', '光の一撃。攻撃 +30%・受けるダメージ −20%', [['hit', 30], ['atk', 'me', 0.3, 3], ['take', 'me', 0.2, 3]], '仲間の攻撃も +15%', [['atk', 'mates', 0.15, 3]]),
-  Iblis: beatQuestExRow('堕天の烙印', 'ライフを払い、追い打ち5回', [['cost', 0.2], ['hit', 30], ['bolt', 'me', 0.45, 5, 3]], '毎ラウンド ライフ10%回復', [['regen', 'me', 0.1, 3]]),
+  Iblis: beatQuestExRow('堕天の烙印', 'ライフを払い、追い打ち5回', [['cost', 'me', 0.2], ['hit', 30], ['bolt', 'me', 0.45, 5, 3]], '毎ラウンド ライフ10%回復', [['regen', 'me', 0.1, 3]]),
   Floriel: beatQuestExRow('花結びの輪舞', '仲間の技で花が咲き、5輪で一気に返す', [['bloom', 0.6]], '咲くたびに、全員のライフ5%回復', [['bloom', 0.6, 0.05]]),
   Snegurochka: beatQuestExRow('クリスマスプレゼント', '全員のガッツ +30・ライフ15%・攻撃 +12%', [['guts', 'all', 30], ['heal', 'all', 0.15], ['atk', 'all', 0.12, 3]], '冷気で、敵の攻撃 −25%', [['foeAtk', 0.25, 3]]),
   Undine: beatQuestExRow('生命の泉', '倒れた仲間を起こし、弱った仲間を満タンに', [['revive', 0.5], ['heal', 'weak', 1], ['regen', 'all', 0.08, 3]], '全員のガッツ +25', [['guts', 'all', 25]]),
@@ -77,14 +78,14 @@ const beatQuestExDeal = (st, i, v) => {
   st.foe.hp = Math.max(0, st.foe.hp - v); st.dealt += v; if (Array.isArray(st.rd)) st.rd[i] = (Number(st.rd[i]) || 0) + v; return v;
 };
 const beatQuestExPut = (box, id, v, t, n) => { const x = box[id]; if (v > 0 && t > 0 && (!x || !(x.t > 0) || x.v * x.t <= v * t)) box[id] = n ? { v, t, n } : { v, t }; };
-const beatQuestExWho = (st, i, who) => {
+const beatQuestExWho = (st, i, who, team = [i]) => {
   const up = st.members.map((_, k) => k).filter((k) => st.members[k].hp > 0);
-  return who === 'me' ? up.filter((k) => k === i) : who === 'mates' ? up.filter((k) => k !== i) : who === 'weak' ? [beatQuestArmWeakest(st)].filter((k) => k >= 0) : up;
+  return who === 'me' ? up.filter((k) => k === i) : who === 'we' ? up.filter((k) => team.includes(k)) : who === 'mates' ? up.filter((k) => k !== i) : who === 'weak' ? [beatQuestArmWeakest(st)].filter((k) => k >= 0) : up;
 };
 // 部品の並びを1体ぶん起こす(st を書き替える)。合体技も、この同じ部品を使う。返すのは与えたダメージ
-const beatQuestExRun = (st, i, parts, q) => {
+const beatQuestExRun = (st, i, parts, q, team) => {
   const g = beatQuestArmGrade(q), R = BEAT_QUEST_EX_RULE, m = st.members[i], f = st.foe; f.xd = f.xd || {}; let dmg = 0;
-  const each = (who, fn) => beatQuestExWho(st, i, who).forEach((k) => fn(st.members[k])), heal = (x, v) => { x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * v)); };
+  const each = (who, fn) => beatQuestExWho(st, i, who, team).forEach((k) => fn(st.members[k])), heal = (x, v) => { x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * v)); };
   for (const [k, a, b, c, d] of parts) {
     if (k === 'hit') dmg += beatQuestExHit(st, i, a, q, b === 'crit');
     else if (k === 'guts') each(a, (x) => { x.guts = Math.min(100, x.guts + Math.round(b * g)); });
@@ -93,42 +94,51 @@ const beatQuestExRun = (st, i, parts, q) => {
     else if (k === 'atk' || k === 'take' || k === 'crit' || k === 'regen' || k === 'gutsRegen' || k === 'back') each(a, (x) => { x.xb = x.xb || {}; beatQuestExPut(x.xb, k, Math.min(k === 'take' ? R.takeMax : k === 'crit' ? R.critMax : Infinity, b * g), c); });
     else if (k === 'bolt') each(a, (x) => { x.xb = x.xb || {}; beatQuestExPut(x.xb, 'bolt', b * g, d, c); });
     else if (k === 'dodge') each(a, (x) => { x.dodge = Math.max(Number(x.dodge) || 0, b); });
-    else if (k === 'counter') m.counter = { p: a, n: b, q };
+    else if (k === 'counter') m.counter = [...(m.counter || []), { p: a, n: b, q }];
     else if (k === 'bare') m.bare = Math.max(Number(m.bare) || 0, a);
-    else if (k === 'cost') m.hp = Math.max(1, m.hp - Math.round(m.hpMax * a));
+    else if (k === 'cost') each(a, (x) => { x.hp = Math.max(1, x.hp - Math.round(x.hpMax * b)); });
     else if (k === 'revive') { const x = st.members.find((y) => !(y.hp > 0)); if (x) { x.hp = Math.max(1, Math.round(x.hpMax * Math.min(1, a * g))); x.ab = {}; x.ac = null; x.xb = {}; } }
     else if (k === 'cover') m.ac = { v: Math.min(BEAT_QUEST_ARM_CAPS.cover, a * g), t: b };
     else if (k === 'long') st.members.forEach((x) => { for (const box of [x.ab, x.xb]) for (const y of Object.values(box || {})) if (y.t > 0) y.t += a; });
-    else if (k === 'stop') { const at = st.queue.findIndex((y) => y.who === 'foe'); if (at >= 0) st.queue.splice(at, 1); else st.foeSkip = 1; }
+    else if (k === 'stop') { if (st.stopAt === st.round) continue; st.stopAt = st.round; const at = st.queue.findIndex((y) => y.who === 'foe'); if (at >= 0) st.queue.splice(at, 1); else st.foeSkip = 1; }
     else if (k === 'foeTaken') beatQuestExPut(f.xd, 'taken', a * g, b);
     else if (k === 'foeAtk') beatQuestExPut(f.xd, 'atkDown', Math.min(R.takeMax, a * g), b);
     else if (k === 'flinch') f.stag = Math.max(Number(f.stag) || 0, Math.min(BEAT_QUEST_ARM_CAPS.stagger, a * g));
     else if (k === 'confuse') { beatQuestExPut(f.xd, 'confuse', 1, a); f.xm = 0; }
     else if (k === 'stage') st.stage = { v: Math.round(a * g), t: b };
+    else if (k === 'wall') st.aw = Math.max(Number(st.aw) || 0, Math.min(BEAT_QUEST_ARM_CAPS.wall, a * g));
+    else if (k === 'relay') st.relay = { team: [...(team || [i])], v: a * g, t: b, on: [] };
+    else if (k === 'bloomUp') { if (st.bloom) { st.bloom.n = Math.max(st.bloom.n, a); st.bloom.v *= b; } }
     else if (k === 'bloom') st.bloom = { i, n: 0, d: 0, v: a * g, heal: b || 0 };
   }
   return dmg;
 };
-// 撃つ: 満タンの子を1〜3体。番は進まない(その後、いつもどおり技を選ぶ)。だれも撃てない時は、そのままの状態を返す
+// 撃つ: 満タンの子を1〜3体。組が合体技の表(39-beat-quest-combo.jsx)にあれば、それぞれの EX の上に合体技の分が足される。
+//   番は進まない(その後、いつもどおり技を選ぶ)。だれも撃てない時は、そのままの状態を返す
 const beatQuestExFire = (st0, list) => {
   const now = beatQuestTurnNow(st0), ready = beatQuestExReady(st0), go = [...new Set(Array.isArray(list) ? list : [])].filter((i) => ready.includes(i)).slice(0, 3);
   if (!go.length || !now || now.who !== 'ally') return st0;
   const st = JSON.parse(JSON.stringify(st0)), rows = [];
+  const hit = beatQuestComboFind(go.map((i) => st.members[i].sp)), team = hit ? hit.at.map((k) => go[k]) : [], has = (k) => !!hit && hit.c.parts.some((p) => p[0] === k);
+  const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
+  const cq = team.length ? team.reduce((n, i) => n + st.members[i].xq, 0) / team.length : 0;
   for (const i of go) {
     const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = 0; m.xc = (Number(m.xc) || 0) + 1;
-    rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, m.xt ? [...X.parts, ...X.plus] : X.parts, q) });
+    rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i), q) });
   }
-  st.log.push({ k: 'ex', i: go[0], list: rows, v: rows.reduce((n, x) => n + x.v, 0) }); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
+  const cv = hit ? beatQuestExRun(st, team[0], pick(hit.c.parts, team[0]), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
+  st.log.push({ k: 'ex', i: go[0], list: rows, ...(hit ? { combo: hit.c.id, team, cv } : {}), v: rows.reduce((n, x) => n + x.v, cv) }); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
   return st;
 };
 
 // ── 戦いの流れからの呼び出し口 ──
-const beatQuestExMul = (st, i) => (1 + beatQuestArmOn(st.members[i].xb, 'atk')) * (1 + beatQuestArmOn(st.foe.xd, 'taken'));
+const beatQuestExMul = (st, i) => (1 + beatQuestArmOn(st.members[i].xb, 'atk')) * (1 + beatQuestArmOn(st.foe.xd, 'taken')) * (st.relay && st.relay.on.includes(i) ? 1 + st.relay.v : 1);
 const beatQuestExCrit = (st, i) => beatQuestArmOn(st.members[i].xb, 'crit');
 // 技を使った後: 追い打ち・舞台のガッツ・花。dmg … その技で与えたダメージ
 const beatQuestExAfterTech = (st, i, dmg) => {
   const b = st.members[i].xb && st.members[i].xb.bolt;
   if (b && b.t > 0 && dmg > 0) { const v = beatQuestExDeal(st, i, Math.round(dmg * b.v)); if (v) beatQuestExNote(st, { k: 'bolt', i, v, n: b.n || 1 }); }
+  const L = st.relay; if (L) L.on = L.team.includes(i) ? L.team.filter((k) => k !== i) : L.on;
   if (st.stage && st.stage.t > 0) { st.members.forEach((x) => { if (x.hp > 0) x.guts = Math.min(100, x.guts + st.stage.v); }); beatQuestExNote(st, { k: 'stage', v: st.stage.v }); }
   const B = st.bloom; if (!B) return;
   B.n += 1; B.d += dmg; if (B.heal) st.members.forEach((x) => { if (x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * B.heal)); });
@@ -146,7 +156,7 @@ const beatQuestExSuffer = (st, k, v, floor = 0) => {
 };
 // 敵の番の後: カウンター・次の1回だけの物を使い切る
 const beatQuestExFoeDone = (st) => {
-  st.members.forEach((m, i) => { m.bare = 0; const c = m.counter; if (!c || !(m.hp > 0)) return; const v = beatQuestExHit(st, i, c.p, c.q); if (v) beatQuestExNote(st, { k: 'counter', i, v }); m.counter = c.n > 1 ? { ...c, n: c.n - 1 } : null; });
+  st.members.forEach((m, i) => { m.bare = 0; const l = m.counter; if (!l || !(m.hp > 0)) return; const v = l.reduce((n, c) => n + beatQuestExHit(st, i, c.p, c.q), 0); if (v) beatQuestExNote(st, { k: 'counter', i, v }); const rest = l.filter((c) => c.n > 1).map((c) => ({ ...c, n: c.n - 1 })); m.counter = rest.length ? rest : null; });
 };
 const beatQuestExRoundEnd = (st) => {
   const tick = (box) => Object.fromEntries(Object.entries(box || {}).map(([k, x]) => [k, { ...x, t: x.t - 1 }]).filter(([, x]) => x.t > 0));
@@ -155,4 +165,5 @@ const beatQuestExRoundEnd = (st) => {
     m.xb = m.hp > 0 ? tick(m.xb) : {}; if (!(m.hp > 0)) { m.sh = 0; m.dodge = 0; m.counter = null; }
   }
   st.foe.xd = tick(st.foe.xd); if (st.stage) st.stage = st.stage.t > 1 ? { ...st.stage, t: st.stage.t - 1 } : null;
+  if (st.relay) st.relay = st.relay.t > 1 ? { ...st.relay, t: st.relay.t - 1 } : null;
 };
