@@ -789,7 +789,7 @@ const jaWrapNamePieces = (t) => {
 };
 // iPhone(WebKit)は、word-break:keep-all のとき開きかっこのすぐあとで折る(「代わりに「／超越ポイント」」。Chromium は折らない。2026-12-24 計測)。
 //   見えない字(U+2060)では止まらないので、かっこと次の1字を折らない枠で包む。auto-phrase を知らないブラウザだけ(Chromium の出方は変えない)
-const JA_OPEN_GLUE = (() => { try { return typeof CSS !== 'undefined' && !!CSS.supports && !CSS.supports('word-break', 'auto-phrase'); } catch { return false; } })();
+const JA_OPEN_GLUE = (() => { try { return typeof window !== 'undefined' && !!(window.CSS && window.CSS.supports) && !window.CSS.supports('word-break', 'auto-phrase'); } catch { return false; } })();
 const jaGlueOpen = (t) => (JA_OPEN_GLUE && typeof t === 'string' && /[「『（(【]\S/.test(t)
   ? t.split(/([「『（(【]+[^\s「『（(【])/u).map((x, k) => (k % 2 ? <span key={k} style={{ whiteSpace: 'nowrap' }}>{x}</span> : x)) : t);
 const jaWrap = (text) => {
