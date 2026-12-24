@@ -94,14 +94,15 @@ for n, s in SPEC.items():
         ox, oy, R0 = s['orb']; ox = (ox - 500) * (1 + s['taper'] * (oy / N - .5) * 1.6) + 500; r = np.sqrt((xx - ox) ** 2 + (yy - oy) ** 2); a = np.clip(np.exp(-((r - R0 * .60) / 9) ** 2) * .85 * ss(-R0 * .7, R0 * .5, yy - oy + .0) + np.exp(-((r - R0 * .60) / 34) ** 2) * .5 * (r < R0 * .98), 0, 1); G = np.array([1, .80, .30]) * np.ones((N, N, 1), np.float32); GA = a * ss(R0 * .40, R0 * .50, r)
     for x, y, rx, ry in s['iris']:  # 目の光
         c = warp(np.clip((1 - ((xx - x) / rx) ** 2 - ((yy - y) / ry) ** 2) * 2.2, 0, 1)); a = np.clip(c + blur(c, 6) * 1.1 + blur(c, 20) * 1.5, 0, 1); G = np.maximum(G, np.array([1, .95, .66]) * c[..., None] + H * (1 - c[..., None])) * 1.0; GA = np.maximum(GA, a)
-    if 'crack' not in s: save(G, GA * np.clip(A * 3 - 2, 0, 1), f'{n}-glow', 640, 78)
+    lay = lambda C, g, a: C * (1 - .8 * a[..., None]) + g * (.8 * a[..., None])  # 技の場面は1枚の絵だけを使うので、光も薄く焼いておく
+    if 'crack' not in s: ga = GA * np.clip(A * 3 - 2, 0, 1); save(G, ga, f'{n}-glow', 640, 78); C = lay(C, G, ga)
     else:
         body = np.clip(A * 3 - 2, 0, 1)
         def carve(C, c):  # 割れ目を彫る: 中は暗く、下の縁に日
             lip = np.clip(np.roll(c, 4, 0) - c, 0, 1) * body; c2 = np.clip(blur(c, 1.4) * 1.25, 0, 1) * body; C = C * (1 - .92 * c2[..., None]) + np.array([.09, .035, .02]) * .92 * c2[..., None]; return C + lip[..., None] * .20
         def glow(c):  # 光: 芯 → だいだい → 岩ににじむ
             thin = np.clip(blur(c, 1.6) * 2.1 - 1.0, 0, 1); near = blur(c, 9); far = blur(c, 34); a = np.clip(thin + near * 1.0 + far * .9, 0, 1) * body; t = thin[..., None]; return np.array([1, .93, .62]) * t + (np.array([1, .50, .10]) * (1 - .3 * far[..., None])) * (1 - t), a
-        c1, c2 = crack(s['crack'], 7), crack(s['rage'], 9); C = carve(C, c1); g1, a1 = glow(c1); t = (GA / np.maximum(GA + a1, 1e-4))[..., None]; save(G * t + g1 * (1 - t), np.maximum(a1, GA * body), f'{n}-glow', 640, 78)
+        c1, c2 = crack(s['crack'], 7), crack(s['rage'], 9); C = carve(C, c1); g1, a1 = glow(c1); t = (GA / np.maximum(GA + a1, 1e-4))[..., None]; g1 = G * t + g1 * (1 - t); a1 = np.maximum(a1, GA * body); save(g1, a1, f'{n}-glow', 640, 78); C = lay(C, g1, a1)
         cut = np.clip(blur(c2, 1.4) * 1.25, 0, 1) * body; g, a = glow(c2); save(g, np.maximum(a, cut * .9), f'{n}-rage', 640, 78)
     save(C, A, str(n), N, 84)
     sh = blur(np.flipud(A), 13); save(np.zeros((N, N, 3)), np.clip(sh, 0, 1), f'{n}-shade', 200, 60)

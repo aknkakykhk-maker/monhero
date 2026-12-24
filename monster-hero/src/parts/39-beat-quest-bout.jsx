@@ -43,7 +43,7 @@ const beatQuestBoutOf = (b, last) => {
   const o = beatQuestFxOf(b, last), ally = last.k === 'ally', every = !ally && last.target === 'all', up = b.members.map((m, i) => i).filter((i) => b.members[i].hp > 0 && ALL_PLAYER_MONSTERS[b.members[i].sp]);
   const front = every ? (up.includes(1) ? 1 : up[0] || 0) : ally ? last.i : Math.max(0, last.aim | 0), me = b.members[front]; if (!me || !ALL_PLAYER_MONSTERS[me.sp]) return null;
   const mv = beatQuestBoutMoveOf(o.sp, o.tech, !ally); if (!mv) return null;
-  return { ...o, ally, me, sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestMonImg(b.foe.look || b.foe.sp), mates: every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
+  return { ...o, ally, me, sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), mates: every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
 };
 // 絵のまわりの空きと、並べた時の大きさ。小さな数だけを覚える(絵は持たない)
 const BEAT_QUEST_BOUT_GEO = new Map();
@@ -79,7 +79,7 @@ const BEAT_QUEST_BOUT = (() => {
     // 戦いを開いた時: 立ち絵の大きさと、出る技の振り付け(文字だけのファイル)と音を先に読む。面は作らない
     warm(b) {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [];
-      const foeSrc = beatQuestMonImg(b.foe.look || b.foe.sp); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
+      const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
       all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe); if (v) { msxFxLoadMoves(v[0]); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
       MonsucBoutSe.open(names);
     },

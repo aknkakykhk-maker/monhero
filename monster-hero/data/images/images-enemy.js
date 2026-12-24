@@ -283,14 +283,14 @@ const BEAT_QUEST_STORY_FACE = Object.freeze({
 });
 // 山場の敵の、戦いの画面だけで使う姿(逆光・ひび・影を焼いた物)。作り直しは docs/progress/beat-quest-foe-look-2026-12-22/boss/
 const BEAT_QUEST_STORY_BOSS_ART = Object.freeze({
-  1: Object.freeze({ body: "images/monsters/bq-story/boss/1.webp?v=b3fd7684beea", glow: "images/monsters/bq-story/boss/1-glow.webp?v=b68de02e304a", shade: "images/monsters/bq-story/boss/1-shade.webp?v=c15e564b10e0" }),
-  2: Object.freeze({ body: "images/monsters/bq-story/boss/2.webp?v=a447543416b9", glow: "images/monsters/bq-story/boss/2-glow.webp?v=7c4258581524", shade: "images/monsters/bq-story/boss/2-shade.webp?v=81a77c1773cc" }),
-  3: Object.freeze({ body: "images/monsters/bq-story/boss/3.webp?v=a690d5dc19ca", glow: "images/monsters/bq-story/boss/3-glow.webp?v=3e93d83a7c2a", shade: "images/monsters/bq-story/boss/3-shade.webp?v=15d6ec5d76d8" }),
-  4: Object.freeze({ body: "images/monsters/bq-story/boss/4.webp?v=e8670e05322b", glow: "images/monsters/bq-story/boss/4-glow.webp?v=22ce3b119b12", shade: "images/monsters/bq-story/boss/4-shade.webp?v=10287978a39c", prop: "images/monsters/bq-story/boss/4-prop.webp?v=05b8bfe42245" }),
-  5: Object.freeze({ body: "images/monsters/bq-story/boss/5.webp?v=8d50c85092dd", glow: "images/monsters/bq-story/boss/5-glow.webp?v=237fc92fe5a1", shade: "images/monsters/bq-story/boss/5-shade.webp?v=3b39a2dcb625" }),
-  6: Object.freeze({ body: "images/monsters/bq-story/boss/6.webp?v=0738ed685882", glow: "images/monsters/bq-story/boss/6-glow.webp?v=345fb7b56031", shade: "images/monsters/bq-story/boss/6-shade.webp?v=7f06d034d95b" }),
-  7: Object.freeze({ body: "images/monsters/bq-story/boss/7.webp?v=5cdc881be2e9", glow: "images/monsters/bq-story/boss/7-glow.webp?v=ceaf3ade644c", shade: "images/monsters/bq-story/boss/7-shade.webp?v=1f97f84e5101" }),
-  8: Object.freeze({ body: "images/monsters/bq-story/boss/8.webp?v=6937517024ff", glow: "images/monsters/bq-story/boss/8-glow.webp?v=2dbc05baa0e3", shade: "images/monsters/bq-story/boss/8-shade.webp?v=100601f3f611" }),
-  9: Object.freeze({ body: "images/monsters/bq-story/boss/9.webp?v=4d9574fa68c2", glow: "images/monsters/bq-story/boss/9-glow.webp?v=3a5a4e06014b", shade: "images/monsters/bq-story/boss/9-shade.webp?v=413a2e347f26" }),
-  10: Object.freeze({ body: "images/monsters/bq-story/boss/10.webp?v=9a4cab2db59d", glow: "images/monsters/bq-story/boss/10-glow.webp?v=37df65996968", shade: "images/monsters/bq-story/boss/10-shade.webp?v=b90183fc6fd2", rage: "images/monsters/bq-story/boss/10-rage.webp?v=44e92d009c90" }),
+  1: Object.freeze({ body: "images/monsters/bq-story/boss/1.webp?v=8ef034ef232e", glow: "images/monsters/bq-story/boss/1-glow.webp?v=b68de02e304a", shade: "images/monsters/bq-story/boss/1-shade.webp?v=c15e564b10e0" }),
+  2: Object.freeze({ body: "images/monsters/bq-story/boss/2.webp?v=8b882ba01edd", glow: "images/monsters/bq-story/boss/2-glow.webp?v=7c4258581524", shade: "images/monsters/bq-story/boss/2-shade.webp?v=81a77c1773cc" }),
+  3: Object.freeze({ body: "images/monsters/bq-story/boss/3.webp?v=1eee4028a09b", glow: "images/monsters/bq-story/boss/3-glow.webp?v=3e93d83a7c2a", shade: "images/monsters/bq-story/boss/3-shade.webp?v=15d6ec5d76d8" }),
+  4: Object.freeze({ body: "images/monsters/bq-story/boss/4.webp?v=959595b46946", glow: "images/monsters/bq-story/boss/4-glow.webp?v=22ce3b119b12", shade: "images/monsters/bq-story/boss/4-shade.webp?v=10287978a39c", prop: "images/monsters/bq-story/boss/4-prop.webp?v=05b8bfe42245" }),
+  5: Object.freeze({ body: "images/monsters/bq-story/boss/5.webp?v=c51158839eae", glow: "images/monsters/bq-story/boss/5-glow.webp?v=237fc92fe5a1", shade: "images/monsters/bq-story/boss/5-shade.webp?v=3b39a2dcb625" }),
+  6: Object.freeze({ body: "images/monsters/bq-story/boss/6.webp?v=dd8b6b029613", glow: "images/monsters/bq-story/boss/6-glow.webp?v=345fb7b56031", shade: "images/monsters/bq-story/boss/6-shade.webp?v=7f06d034d95b" }),
+  7: Object.freeze({ body: "images/monsters/bq-story/boss/7.webp?v=382feadfabfb", glow: "images/monsters/bq-story/boss/7-glow.webp?v=ceaf3ade644c", shade: "images/monsters/bq-story/boss/7-shade.webp?v=1f97f84e5101" }),
+  8: Object.freeze({ body: "images/monsters/bq-story/boss/8.webp?v=819530c47bdc", glow: "images/monsters/bq-story/boss/8-glow.webp?v=2dbc05baa0e3", shade: "images/monsters/bq-story/boss/8-shade.webp?v=100601f3f611" }),
+  9: Object.freeze({ body: "images/monsters/bq-story/boss/9.webp?v=42e39441b340", glow: "images/monsters/bq-story/boss/9-glow.webp?v=3a5a4e06014b", shade: "images/monsters/bq-story/boss/9-shade.webp?v=413a2e347f26" }),
+  10: Object.freeze({ body: "images/monsters/bq-story/boss/10.webp?v=bd6d456b1aab", glow: "images/monsters/bq-story/boss/10-glow.webp?v=37df65996968", shade: "images/monsters/bq-story/boss/10-shade.webp?v=b90183fc6fd2", rage: "images/monsters/bq-story/boss/10-rage.webp?v=44e92d009c90" }),
 });

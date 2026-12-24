@@ -171,7 +171,10 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
 // ボスの登場: 影が立つ → 足音が2つ(近づくたびに大きく・地面が沈んで、ちりが上がる) → 光が当たって名前と一緒に大きく出る。
 // 初めて会った時は約2.9秒、この画面を開いている間の2回目からは約1.3秒。技の演出の段が「短く」なら短い方、「なし」なら出さない。押すと飛ばせる
 const BEAT_QUEST_FOE_MET = new Set();
-const beatQuestFoeFxMode = () => (typeof beatQuestFxMode === 'function' ? beatQuestFxMode() : 'full');
+// 戦いの画面と技の場面で使う敵の絵。山場の姿があればそれを、無ければ今までの絵を返す(場面が変わっても同じ姿に見えるように)
+const beatQuestFoeImg = (foe) => { const z = beatQuestFoeStageOf(foe); return z ? z.art.body : beatQuestMonImg(foe.look || foe.sp); };
+const BEAT_QUEST_FOE_FX = { mode: () => 'full' }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)を読む口。段の設定ができたら、ここへつなぐ
+const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
   React.useEffect(() => { BEAT_QUEST_FOE_MET.add(stage.no); const dB = BEAT_QUEST_SE.master, on = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', T = [];
