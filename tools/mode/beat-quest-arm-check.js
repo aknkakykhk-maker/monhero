@@ -16,11 +16,14 @@ const roles = Z.BEAT_QUEST_ARM_ROLES, forms = Z.BEAT_QUEST_WEAPON_FORMS.map((f) 
 // 1. 役割の表
 ok('武器20種の全部に役割が1つずつある', forms.length === 20 && same([...forms].sort(), Object.keys(roles).sort()));
 {
-  const D = '../../docs/progress/beat-quest-mitra-2026-12-24/', { W } = require(D + 'role-sim.js'), T = require(D + 'balance-table.js'), bad = [];
+  const D = '../../docs/progress/beat-quest-mitra-2026-12-24/', { W } = require(D + 'role-sim.js'), T = require(D + 'balance-table.js'), N = require('../../docs/progress/beat-quest-numbers-2026-12-24/changed.js'), bad = []; // N … 測り直して変えた数
   const map = { p: 'power', k: 'rank', g: 'guts', t: 'turns', extendBuff: 'longBuff', extendDebuff: 'longWeak', perDebuff: 'perWeak', spendDebuff: 'spendWeak' };
-  for (const id of forms) for (const [k, v] of Object.entries(W[id])) { if (k === 'n') continue; const got = roles[id][map[k] || k]; const want = k === 'elWeak' ? 0.3 : k === 'crit' ? v * 100 : v; if (!near(got, want)) bad.push(`${id}.${k} ${want}→${got}`); }
+  for (const id of forms) for (const [k, v] of Object.entries({ ...W[id], ...N.W[id] })) { if (k === 'n') continue; const got = roles[id][map[k] || k]; const want = k === 'elWeak' ? 0.3 : k === 'crit' ? v * 100 : v; if (!near(got, want)) bad.push(`${id}.${k} ${want}→${got}`); }
   ok('威力・難しさ・ガッツ・効果が、設計の計算と同じ(杖は「半分の攻撃で有利」と見た 0.15 の元の 0.3)', !bad.length, bad.join());
-  const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, T.rarity) && G.plus === T.plus && G.tier === T.rank && G.dup === T.dup);
+  const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, N.rarity) && G.plus === T.plus && G.tier === T.rank && G.dup === T.dup);
+  // 自分の技が強いままだと、武器を持たない隊の方が早くなる(60%で同じ速さだった・r1223-404)
+  ok('空いた枠を埋める自分の技は、武器の技より弱い', Object.entries(N.own).every(([k, v]) => Z.BEAT_QUEST_ARM_RULE[k] === v) && /st\.armed \? BEAT_QUEST_ARM_RULE\.ownLift : 0\.5/.test(read(P + '39-beat-quest-turn.jsx')) && /t\.from !== 'arm' \? BEAT_QUEST_ARM_RULE\.ownPower : 1/.test(read(P + '39-beat-quest-turn.jsx')));
+  ok('固い守りの軽減は、測り直した数', Z.BEAT_QUEST_QUIRKS.shell.taken === N.shell);
 }
 ok('役割の一言は、札に入る長さ(20字まで)', Object.values(roles).every((r) => [...r.say].length <= 20), Object.values(roles).filter((r) => [...r.say].length > 20).map((r) => r.say).join());
 
