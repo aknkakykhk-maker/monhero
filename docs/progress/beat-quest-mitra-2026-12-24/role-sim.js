@@ -9,14 +9,14 @@ const mul = (r, k) => { const [b, lo, hi, p] = CURVE[k]; return b + (1.5 - b) * 
 const crit = (r) => { const m = Math.max(0, r - 0.2) * 100; return m < 50 ? 0 : m >= 95 ? 1 : (10 + 90 * ((m - 50) / 45) ** 2) / 100; };
 // p 威力 / k 技のランク / g ガッツ / ほかは効果。文は DESIGN.md の表と同じ
 const W = {
-  sword: { n: '剣', p: 22, k: 2, g: 20, extendBuff: 1 }, dagger: { n: '短剣', p: 13, k: 1, g: 12, perDebuff: 0.2 },
-  stick: { n: 'ばち', p: 12, k: 1, g: 10, teamGuts: 15 }, bell: { n: '鈴', p: 8, k: 1, g: 18, regen: 0.1, t: 3 },
-  staff: { n: '杖', p: 19, k: 2, g: 34, elWeak: 0.2, t: 3 }, bow: { n: '弓', p: 20, k: 2, g: 26, pierce: 0.3 },
+  sword: { n: '剣', p: 22, k: 2, g: 20, extendBuff: 1 }, dagger: { n: '短剣', p: 13, k: 1, g: 12, perDebuff: 0.3 },
+  stick: { n: 'ばち', p: 12, k: 1, g: 10, teamGuts: 20 }, bell: { n: '鈴', p: 8, k: 1, g: 18, regen: 0.1, t: 3 },
+  staff: { n: '杖', p: 19, k: 2, g: 34, elWeak: 0.15, t: 3 }, bow: { n: '弓', p: 20, k: 2, g: 26, pierce: 0.3 },
   gauntlet: { n: '手甲', p: 14, k: 1, g: 12, cover: 0.6, t: 2 }, spear: { n: '槍', p: 20, k: 2, g: 26, first: 0.4 },
   flute: { n: '笛', p: 12, k: 2, g: 28, heal: 0.3, revive: 0.4 }, axe: { n: '斧', p: 24, k: 3, g: 46, defDown: 0.2, t: 2 },
   fan: { n: '扇', p: 12, k: 1, g: 18, defUp: 0.35, t: 3 }, whip: { n: '鞭', p: 16, k: 2, g: 18, atkDown: 0.35, t: 3 },
-  baton: { n: 'タクト', p: 8, k: 2, g: 28, atkUp: 0.2, t: 3 }, claw: { n: '爪', p: 22, k: 2, g: 24, crit: 0.3 },
-  hammer: { n: '大槌', p: 22, k: 2, g: 24, stagger: 0.6 }, katana: { n: '刀', p: 28, k: 3, g: 40, spendBuff: 0.5 },
+  baton: { n: 'タクト', p: 8, k: 2, g: 28, atkUp: 0.18, t: 3 }, claw: { n: '爪', p: 22, k: 2, g: 24, crit: 0.3 },
+  hammer: { n: '大槌', p: 22, k: 2, g: 24, stagger: 0.6 }, katana: { n: '刀', p: 28, k: 3, g: 40, spendBuff: 0.4 },
   chakram: { n: '投げ輪', p: 22, k: 2, g: 20, extendDebuff: 1 }, greatsword: { n: '大剣', p: 48, k: 4, g: 62, vsDefDown: 0.5 },
   tome: { n: '魔導書', p: 14, k: 1, g: 16, wall: 0.7 }, scythe: { n: '鎌', p: 24, k: 3, g: 34, spendDebuff: 0.5, drain: 0.25 },
 };
@@ -25,6 +25,8 @@ const ATK = opt('--atk', 0.75), HP = opt('--hp', 460), OLD = args.includes('--ol
 const EFF = (r) => (r < 0.6 ? 0.5 : r < 0.8 ? 0.8 : r < 0.95 ? 1 : 1.25); // 効果の大きさは成績で変わる(0 にはしない)
 const guard = (r) => 1 - 0.75 * Math.pow(Math.max(0, Math.min(1, (r - 0.2) / 0.78)), 1.1);
 // 1つの手順を通す。plan[手番] = 武器の番号(ガッツが足りなければ、払えるいちばん安い技か「ためる」)
+// 技が難しいほど成績が下がる分(ランク1〜4)。上手い人ほど下がりは小さい
+const drop = (r, k) => Math.max(0, r - [0, 0, 0.02, 0.06, 0.1][k] * (1 - r) / 0.2);
 const run = (party, plan, r, log) => {
   const M = party.map((ws, i) => ({ i, ws, hp: 1, g: 60, b: {}, cover: 0, regen: 0 })), F = { hp: HP, d: {}, stag: 0 }; let wall = 0, n = 0, foeTurn = 0;
   const eff = (OLD ? 1 : EFF(r)), scale = OLD ? 0.4 : 1, half = OLD ? 0.5 : 1, long = r >= 0.95 ? 1 : 0;
@@ -45,8 +47,8 @@ const run = (party, plan, r, log) => {
         if (w.vsDefDown && F.d.defDown) k *= 1 + w.vsDefDown * scale;
         if (w.spendBuff && buffs.length) { k *= 1 + w.spendBuff * scale * buffs.length; m.b = {}; }
         if (w.spendDebuff && debs.length) { k *= 1 + w.spendDebuff * scale * debs.length; F.d = {}; }
-        const c = Math.min(1, crit(r) + (w.crit || 0) * scale); k = Math.min(CAP * 1.6, k) * (1 + 0.3 * c);
-        const d = w.p * mul(r, w.k) * k; F.hp -= d; if (w.drain) m.hp = Math.min(1, m.hp + w.drain * d / 150);
+        const c = Math.min(1, crit(drop(r, w.k)) + (w.crit || 0) * scale); k = Math.min(CAP * 1.6, k) * (1 + 0.3 * c);
+        const d = w.p * mul(drop(r, w.k), w.k) * k; F.hp -= d; if (w.drain) m.hp = Math.min(1, m.hp + w.drain * d / 150);
         if (F.hp <= 0) return { round, turns: n + foeTurn, left: M.reduce((a, x) => a + Math.max(0, x.hp), 0) / 3, win: true };
         const put = (o, id, v, half2 = 1) => { const T = Math.max(1, (OLD ? 2 : w.t) + long - (half2 < 1 ? 1 : 0)); const x = v * eff * scale * half2; if (!o[id] || o[id].v * o[id].t <= x * T) o[id] = { v: x, t: T }; };
         for (const id of ['defDown', 'elWeak', 'atkDown']) if (w[id]) put(F.d, id, w[id], half);
