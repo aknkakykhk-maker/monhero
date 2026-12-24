@@ -63,6 +63,8 @@
   {"scene":"replay-list","size":"pc","maxRate":1.5,"reason":"助手の顔アイコンの切り方・地の色・枠を変えた(社長が選んだ案B)","ok":"r1223-465"},
   {"scene":"settings","size":"pc","maxRate":1,"reason":"助手の顔アイコンの切り方・地の色・枠を変えた(社長が選んだ案B)","ok":"r1223-465"},
   {"scene":"story-guests","size":"pc","maxRate":1.7,"reason":"助手の顔アイコンの切り方・地の色・枠を変えた(社長が選んだ案B)","ok":"r1223-465"},
-  {"scene":"temple","size":"pc","maxRate":0.9,"reason":"助手の顔アイコンの切り方・地の色・枠を変えた(社長が選んだ案B)","ok":"r1223-465"}
+  {"scene":"temple","size":"pc","maxRate":0.9,"reason":"助手の顔アイコンの切り方・地の色・枠を変えた(社長が選んだ案B)","ok":"r1223-465"},
+  {"scene":"beat-songs-versions","size":"yoko","maxRate":7,"reason":"まだ遊んでいない曲でも、BPM と曲の長さの行を出す(行のあいだを詰めて入れた)","ok":"r1223-583"},
+  {"scene":"beat-songs-versions-rot","size":"tate","maxRate":0.3,"reason":"キャンペーンの札の「周回 5倍」を、遠征の公開に合わせて「遠征 5倍」にした","ok":"r1223-585"}
  ]
 }
