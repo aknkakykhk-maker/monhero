@@ -43,6 +43,8 @@ const beatQuestSceneKit = (K, A) => {
 const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   // モッチー + ライガー: 39-beat-quest-combo-s-d01.jsx
   d01: BEAT_QUEST_SCENE_D01,
+  // ピクシー + クロミー: 39-beat-quest-combo-s-d12.jsx
+  d12: BEAT_QUEST_SCENE_D12,
 });
 // とどめの時は、敵は起き上がらない
 const A_gone = (K) => !!K.A.kill;

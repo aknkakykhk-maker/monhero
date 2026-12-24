@@ -81,7 +81,7 @@ const beatQuestStageArt = (A) => {
     grass: () => make(420, 120, (x, w, h) => { for (let i = 0; i < 120; i++) { const a = hs(i * 3) * w, l = 30 + 80 * hs(i * 7) * (0.4 + 0.6 * Math.sin(a / w * Math.PI)), b = (hs(i * 5) - 0.5) * 46, k = i / 120; x.fillStyle = k > 0.72 ? '#2a3088' : k > 0.35 ? '#141850' : '#0a0c30'; x.beginPath(); x.moveTo(a - 5, h); x.quadraticCurveTo(a, h - l * 0.6, a + b, h - l); x.quadraticCurveTo(a + 5, h - l * 0.5, a + 6, h); x.fill(); } }),
     hills: () => make(700, 170, (x, w, h) => { [['#6a4aa4', 0.42, 34, 90, 2], ['#3b2f80', 0.62, 26, 130, 9], ['#1b1a54', 0.8, 16, 170, 21]].forEach(([c, y, a, l, s]) => { x.fillStyle = c; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 10) x.lineTo(i, h * y + Math.sin(i / l * 6.28 + s) * a * 0.5 + Math.sin(i / l * 2.3 + s * 3) * a); x.lineTo(w, h); x.fill(); }); }),
   };
-  if (ext.make) Object.assign(MAKE, ext.make({ make, lin, lump, cloud, puff, glow, bolt, star, hs, tex: (k) => tex(k), bg: A.bg }));
+  if (ext.make) Object.assign(MAKE, ext.make({ make, lin, lump, cloud, puff, glow, bolt, star, hs, tex: (k) => tex(k), bg: A.bg, team: A.team, skin: (o, k) => skin(o, k) }));
   const tex = (k) => { if (!box.has(k)) { let c = null; try { c = MAKE[k] ? MAKE[k]() : typeof msxFxTex === 'function' ? msxFxTex(k) : null; } catch (_) { c = null; } box.set(k, c); } return box.get(k); };
   // 夜の光の中の体: 影の色を掛け、片側のふちに光を入れる
   const LIT = { im: null, night: ['#7f86d8', '#b9a8ff', 9, -5], back: ['#a898dc', '#fff3cf', 0, -7, 1], rose: ['#ffb9d6', '#fff4e6', -7, -9], zap: ['#8a6cf0', '#ffffff', 10, 6], dusk: ['#ffb8a0', '#ffe9a8', 8, -6], sun: ['#c888a0', '#fff0b0', 0, -7, 1], ink: ['#8a93d0', '#aef4ff', 9, -5], fire: ['#ffa888', '#fff3b0', -6, 8], ...(ext.lit || {}) };
