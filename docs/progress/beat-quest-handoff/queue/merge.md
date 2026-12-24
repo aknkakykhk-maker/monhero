@@ -235,7 +235,7 @@
 | bq58-yoko-frame | ビークエくん58 | claude/beat-quest-yoko-frame-20261225 | 43760b0bdfb94615356f9ff29d675ba78d7ad230 | 2026-12-25 07:06 | 2026-12-25 07:07 | 処理中 | [#10796](https://github.com/aknkakykhk-maker/monhero/pull/10796) | PR作成。CI待ち・ミハリ不要・写真は窓口OK |
 | r1223-586 | ビークエくん57 | claude/beat-quest-combo-d16-20261225 | 5ced0aa0ca4abad38e7221b767503d151150335d | 2026-12-25 07:34 | 2026-12-25 07:45 | 準備済み | [#10800](https://github.com/aknkakykhk-maker/monhero/pull/10800) | CI 全部成功。印は切・社長OK。ミハリはマージ後。マージ係へ渡した |
 | r1223-580 | セイヤくん3 | claude/xmas-special-show-1225 | 2fe9ad02c26a5e4b1beb11a0d73c3161c5dd49cc | 2026-12-25 07:29 | 2026-12-25 07:50 | 準備済み | [#10799](https://github.com/aknkakykhk-maker/monhero/pull/10799) | 式の形を直して送り直し。CI とミハリの差分確認待ち |
-| bout-next-tex | オチナイくん5 | claude/bout-next-tex-20261225 | e573b6530f7d21fdab550afb41b8a23164d0fce8 | 2026-12-25 07:54 | 2026-12-25 07:54 | 準備済み | 未作成 | モンサクの試合の技の始まりの止まりを無くす(見た目は変わらない) |
+| bout-next-tex | オチナイくん5 | claude/bout-next-tex-20261225 | e573b6530f7d21fdab550afb41b8a23164d0fce8 | 2026-12-25 07:54 | 2026-12-25 07:56 | 準備済み | [#10802](https://github.com/aknkakykhk-maker/monhero/pull/10802) | モンサクの試合の技の始まりの止まりを無くす(見た目は変わらない・ミハリ不要) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
