@@ -279,7 +279,7 @@ H .v-stg>div[data-ki]{display:flex;flex-wrap:wrap;align-items:center;justify-con
 H .v-stg{gap:14px}H .v-stg>div[data-ki]+div[data-ki]::after{content:'▶';position:absolute;left:-13px;top:50%;transform:translateY(-50%);color:#ffcf5c;font-size:11px}
 H .tk[data-ki]::before{width:18px;height:18px;margin:-4px 2px -4px 0}H .v-hd .rt[data-ki]::before{width:20px;height:20px;margin:-5px 2px -4px -3px}
 H .v-cup .e[data-ki]::before{width:40px;height:40px;margin:0}H .v-cup .pzc .i[data-ki]::before{width:17px;height:17px;margin:-3px 0}
-H .v-ch>span[data-ki]::before{width:26px;height:26px;margin:-7px 3px -5px -2px}H .v-pol .v-ga>span::before{width:22px;height:22px}.msx.kit .msx-md-st .n[data-ki]::before{width:17px;height:17px;margin:-3px 2px -3px 0}
+H .v-ch>span[data-ki]::before{width:26px;height:26px;margin:-7px 3px -5px -2px}H .v-pol .v-ga>span::before{width:22px;height:22px}.msx.kit .msx-md-st .n[data-ki]::before{width:17px;height:17px;margin:-3px 2px -3px 0}@media (max-width:359px){.msx.kit .msx-md-st .n.n{width:5.9em;letter-spacing:-.04em}}
 /* 押せないボタンの字に、主のボタンの影を残さない */
 H .chip:disabled,H [data-msx-ability] .v-card>.msx-row .chip:disabled,H .v-ft>button:disabled{text-shadow:none!important;-webkit-text-stroke:0!important}
 /* 字と印を合わせて真ん中に */
@@ -354,4 +354,17 @@ H .v-scene.home .msx-roam{animation-name:msxKitRoam}
 @keyframes msxKitRoam{0%{transform:translate(9.0%,0.0%) scale(1.000)}10%{transform:translate(16.2%,0.0%) scale(1.000)}14%{transform:translate(16.2%,0.0%) scale(1.000)}15%{transform:translate(16.2%,0.0%) scale(1.000)}26%{transform:translate(7.8%,0.4%) scale(1.028)}30%{transform:translate(7.8%,0.4%) scale(1.028)}31%{transform:translate(7.8%,0.4%) scale(1.028)}40%{transform:translate(2.4%,0.3%) scale(1.021)}41%{transform:translate(2.4%,0.3%) scale(1.021)}52%{transform:translate(3.6%,-1.2%) scale(0.972)}56%{transform:translate(3.6%,-1.2%) scale(0.972)}57%{transform:translate(3.6%,-1.2%) scale(0.972)}68%{transform:translate(15.0%,-1.2%) scale(0.972)}72%{transform:translate(15.0%,-1.2%) scale(0.972)}73%{transform:translate(15.0%,-1.2%) scale(0.972)}88%{transform:translate(9.0%,0.0%) scale(1.000)}92%{transform:translate(9.0%,0.0%) scale(1.000)}93%{transform:translate(9.0%,0.0%) scale(1.000)}100%{transform:translate(9.0%,0.0%) scale(1.000)}}
 @keyframes msxKitFly{from{transform:translate(0,0);opacity:.25}50%{opacity:1}to{transform:translate(14px,-22px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){H .v-scene.home .msx-roam,H .v-scene.home .sh::before,.msx.kit .v-scene.home>.v-chips::before{animation:none}}
-`.replace(/(^|[},])H(?=[ {])/gm, (m, a) => a + MSX_KIT_H);
+/* 幅320の縦(12/24 iPhone の見回り): 重なり・切れだけを直す。K は .msx.kit.kit.s320 */
+/* 仲間の札は忠誠・方針の行の下から。1〜2人の札は、名前・上がる量・親密度の3行が枠の内に入る高さ */
+.msx.kit-w.kit-w.kit.s320:not(.land):has([data-msx-kw]) .v-trov.v-trov{top:167px}K:has([data-msx-kw]) .v-trov .v-cmi:is(.n1,.n2) .v-cm.v-cm{min-height:48px!important;padding:4px 5px!important}
+/* 庭の状態の札は横にも並べ、吹き出しの上で終わらせる */
+K:not(.land) .v-scene.home.home .v-chips{flex-flow:row wrap!important;align-content:flex-start;gap:4px;width:206px;max-width:206px}K:not(.land) .v-scene.home .v-chip.v-chip{min-height:18px;line-height:16px;padding:1px 6px;font-size:10px;letter-spacing:-.05em}K:not(.land) .v-scene.home .v-chip.v-chip::before{width:16px;height:16px}K:not(.land) .v-scene.home .v-chip.msx-bf small[data-next]{display:none}
+/* イッサ博士: 吹き出しを博士の右いっぱいに広げ、題は下に1行。吹き出しの裏に隠れる装置は出さない */
+K:not(.land) .msx-is.meet .v-ibub{left:62px;right:3px;top:3px;padding:4px 7px;font-size:11px;line-height:1.35}K:not(.land) .msx-is.meet .msx-is-band{bottom:2px!important;padding:0 8px 0 4px;font-size:11px;line-height:1.35}K:not(.land) .msx-is.meet .msx-is-band small,K:not(.land) .msx-is.meet .msx-is-mc{display:none}
+/* 4けたの能力が隣の升へ出ない・能力の窓の名前がつながらない */
+K .v-st .vl>b[data-long]{font-size:12px;letter-spacing:-.06em}K [data-msx-stat-sheet] .v-st .vl>b{font-size:13px;letter-spacing:-.04em}K [data-msx-stat-sheet] .v-st .vl>b[data-long]{font-size:10.5px}K [data-msx-stat-sheet] .v-st small[data-ki]::before{display:none}
+/* 選ぶ画面の字と件数 */
+K .msx-ft3.msx-ft3>.go{flex:1.9 1 0;font-size:15px!important}K .msx-ft3.msx-ft3>button:not(.go){font-size:13px}
+K .msx-tp .msx-tp-tabs.msx-tp-tabs button{font-size:10.5px;letter-spacing:-.05em}K .v-tabs.v-tabs>[data-msx-tab-fuse]{flex:1.7 1 0;letter-spacing:-.05em}
+K .msx-tp-bar.msx-tp-bar .msx-pt-s select{width:76px}K .mcd .mcd-num .msx-tp-pw{white-space:normal;text-align:center}
+`.replace(/(^|[},])H(?=[ {])/gm, (m, a) => a + MSX_KIT_H).replace(/(^|[},])K(?=[ :-])/gm, (m, a) => a + '.msx.kit.kit.s320');

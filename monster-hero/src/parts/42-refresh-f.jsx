@@ -820,6 +820,7 @@ ${G} .mh-mark,${G} .rbt-shop-disc{display:block;flex:none;width:19px;height:19px
 ${G}>button[aria-selected="false"] .mh-mark,${G}>button[aria-selected="false"] .rbt-shop-disc{opacity:.82}
 @media(max-width:359px){${G}>button{font-size:10px;letter-spacing:-.05em}}
 ${refreshBeatLand('R [data-rbt-shop]{--cols:4}')}
+@media(orientation:landscape) and (min-width:780px){${G}{--cols:6}}@media(orientation:portrait) and (min-height:780px){${RFB_H} [data-mh-view-rotation="true"] [data-rbt-shop]{--cols:6}} /* 左の列が300pxある横は2段にして、下のタブに隠さない */
 /* 小さい横(568×320): 左の列に分け札が3段とも入るよう、助手のひとことを省き、所持の数が切れないようにする */
 @media(orientation:landscape) and (max-height:359px){${L}:has(>[data-rbt-shop]) [data-assistant-bubble]{display:none!important}${L}:has(>[data-rbt-shop]) [data-market-balance]>span:first-child{display:none}${L}:has(>[data-rbt-shop])>header h2{font-size:15px}${G}>button{min-height:40px;padding:1px 0 2px}${G} .mh-mark,${G} .rbt-shop-disc{width:16px;height:16px}}
 `; };
