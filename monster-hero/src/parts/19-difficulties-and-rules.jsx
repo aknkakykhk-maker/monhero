@@ -25,6 +25,10 @@ const HELP_GUIDE = ((typeof HELP_CATEGORIES !== 'undefined' && Array.isArray(HEL
     ? { ...category, topics: category.topics.filter(releasedForPlayers).map(releasedHelpTopic) }
     : category))
   .filter(category => !Array.isArray(category.topics) || category.topics.length > 0);
+// 頁の本文を後から読んだ時(16-late-text.jsx の LATE_TEXT)、出している頁へ入れる。隠すかたまりの決め方は releasedHelpTopic と同じ
+if (typeof LATE_TEXT !== 'undefined') LATE_TEXT.whenReady('help', body => {
+  for (const category of HELP_GUIDE) for (const topic of category.topics || []) if (!topic.blocks && Array.isArray(body[topic.id])) topic.blocks = body[topic.id].filter(releasedForPlayers);
+});
 const HELP_GUIDE_INTRO = (typeof HELP_INTRO !== 'undefined' && HELP_INTRO) || '';
 const helpCategoryById = (id) => HELP_GUIDE.find(c => c.id === id) || null;
 const helpTopicById = (categoryId, topicId) => ((helpCategoryById(categoryId) || {}).topics || []).find(t => t.id === topicId) || null;

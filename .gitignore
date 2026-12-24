@@ -14,3 +14,7 @@ tools/image/upscale-anime/.venv/
 /monster-hero/game/[0-9][0-9]-*.js
 /monster-hero/data/rhythm-mode.js
 /monster-hero/data/rhythm-list.js
+/monster-hero/data/changelog-list.js
+/monster-hero/data/changelog-body.js
+/monster-hero/data/help-list.js
+/monster-hero/data/help-body.js
