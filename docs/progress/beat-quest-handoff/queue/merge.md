@@ -230,6 +230,7 @@
 | deployed-check-race-1224 | シクミくん2 | claude/deployed-check-race-1224 | 792175ade55dfb9c9ac23b8e9ef14875bfd59890 | 2026-12-24 19:55 | 2026-12-24 20:22 | 保留 | [#10743](https://github.com/aknkakykhk-maker/monhero/pull/10743) | マージ係の束(先端 5cd9bfd4)に入った。束のマージ待ち |
 | beat-quest-fx-board-20261224 | ビークエくん42 | claude/beat-quest-fx-board-20261224 | 5bdd5923958218e251c11661851ed48aef314530 | 2026-12-24 20:10 | 2026-12-24 20:23 | 処理中 | 未作成 | 効果の板・三色だんご・始めの大写し(印は切) |
 | beat-quest-d02-t15-20261224 | ビークエくん17 | claude/beat-quest-d02-t15-20261224 | e704607a5e6e59ad0e70bc634395765769287fcd | 2026-12-24 19:46 | 2026-12-24 20:17 | 準備済み | 未作成 | 部品の差し替えと検査が済み。送る |
+| ochinai4-se-clip | オチナイくん4 | claude/enemy-special-sound-clip-20261224 | a1c150ba2fbdf40d838a4924a9817381125fbc00 | 2026-12-24 20:26 | 2026-12-24 20:26 | 準備済み | 未作成 | 敵の必殺技の音の割れ・claude/enemy-special-sound-clip-20261224・手元471本OK・見た目は変わらない |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
