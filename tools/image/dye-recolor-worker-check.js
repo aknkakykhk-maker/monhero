@@ -118,6 +118,24 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
       check('④ 部位の絵は裏の作業に頼んでいる(使えない時は頼まない)', rows.every((r) => r.asked === 1 && r.side === 0 && r.muted === 1), JSON.stringify(rows.map((r) => [r.id, r.asked, r.side, r.muted])));
       await page.close();
     }
+    // ⑤ 焼いた1枚を PNG に固める所(_canvasPng)。裏の作業で固めても同じ絵・使えない時は画面側で固める
+    {
+      const page = await browser.newPage();
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
+      await page.waitForFunction(() => typeof _canvasPng === 'function' && typeof ALL_PLAYER_MONSTERS !== 'undefined', null, { timeout: 90000 });
+      const rows = await page.evaluate(async () => {
+        const px = async (blob) => { const b = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+        const post = Worker.prototype.postMessage, blobOf = HTMLCanvasElement.prototype.toBlob; let asked = 0, side = 0, mute = false; Worker.prototype.postMessage = function (m, ...r) { if (m && m.bmp) { asked++; if (mute) return undefined; } return post.call(this, m, ...r); }; HTMLCanvasElement.prototype.toBlob = function (...a) { side++; return blobOf.apply(this, a); };
+        const out = []; for (const id of ['Mocchi', 'Pandora', 'Eiki', 'Ghost']) { const im = new Image(); im.src = ALL_PLAYER_MONSTERS[id].imgUrl; await im.decode(); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * 0.7); c.height = Math.round(im.naturalHeight * 0.7); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height); x.globalAlpha = 0.43; x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#3a7fd1'; x.fillRect(0, 0, c.width, c.height);
+          const row = { id, n: [], bad: 0 }, ref = await px(await new Promise((r) => blobOf.call(c, r, 'image/png'))); const one = async () => { asked = side = 0; const d = await px(await _canvasPng(c)); row.n.push([asked, side]); if (d.length !== ref.length) row.bad = -1; else for (let i = 0; i < d.length; i++) if (d[i] !== ref[i]) row.bad++; };
+          await one(); const ms = _dyeMaskWait.ms; mute = true; _dyeMaskWait.ms = 50; await new Promise((r) => setTimeout(r, 60)); await one(); mute = false; _dyeMaskWait.ms = ms; await one(); _dyeMaskWait.off = false; out.push(row); }
+        return out;
+      });
+      for (const r of rows) check(`⑤ ${r.id}: 焼いた絵を裏の作業で固めても、画面側で固めた物と同じ`, r.bad === 0, `違う値 ${r.bad}個`);
+      check('⑤ ふだんは裏の作業だけ・返事が無ければ画面側で固め、次からは頼まない', rows.every((r) => JSON.stringify(r.n) === '[[1,0],[1,1],[0,1]]'), JSON.stringify(rows.map((r) => r.n)));
+      await page.close();
+    }
     // ②③ 起動して初めてマスモン一覧を開く
     for (const [n, label] of [[40, '②'], [150, '③']]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

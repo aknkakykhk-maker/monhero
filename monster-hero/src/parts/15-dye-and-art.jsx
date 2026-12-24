@@ -1462,7 +1462,17 @@ const _dyeRecolorWorkerGet = () => {
       '    self.postMessage({ id, blob: blobs });',
       '  } catch (err) { self.postMessage({ id, blob: null }); }',
       '};',
+// 渡された絵を、そのまま PNG に固める(_canvasPng)
+      'const _png = async ({ id, bmp }) => {',
+      '  try {',
+      '    const c = new OffscreenCanvas(bmp.width, bmp.height), r = c.getContext("bitmaprenderer");',
+      '    if (r) r.transferFromImageBitmap(bmp); else { c.getContext("2d").drawImage(bmp, 0, 0); bmp.close(); }',
+      '    const blob = await c.convertToBlob({ type: "image/png" }); c.width = c.height = 0;',
+      '    self.postMessage({ id, blob });',
+      '  } catch (err) { self.postMessage({ id, blob: null }); }',
+      '};',
       'self.onmessage = async (e) => {',
+      '  if (e.data.bmp) { _png(e.data); return; }',
       '  if (e.data.ink) { _maskLine = _maskLine.then(() => _masks(e.data)); return; }',
       '  const { id, url, w, h, t, gloss, sat, shade, floor } = e.data;',
       '  const key = url + "|" + w + "x" + h;',
@@ -1514,6 +1524,26 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
     return blob ? window.URL.createObjectURL(blob) : null;
   } catch (_) { return null; }
 };
+// 裏の作業に1つ頼んで、返事を待つ。だめなら null
+//   返事が無いままだと、染めた子がずっと元の色で出る。最後の返事から長く待っても来なければ、画面側で作り直してもらう(順番を待っているだけの時は待つ)
+//   1度でも返事が来なければ、次からは頼まない(新しい子を出すたびに待たせない)。あとから返事が届いたら(アプリを裏に回して止まっていただけの時など)、また頼む
+const _dyeWorkerAsk = (worker, id, msg, give = []) => new Promise((resolve) => {
+  let timer = 0; const from0 = Date.now(), look = () => { const left = _dyeMaskWait.ms - (Date.now() - Math.max(from0, _dyeMaskWait.at)); if (left > 0) { timer = setTimeout(look, left); return; } _dyeMaskWait.off = true; _dyeRecolorWaiting.set(id, () => { _dyeMaskWait.off = false; }); resolve(null); };
+  _dyeRecolorWaiting.set(id, (x) => { clearTimeout(timer); _dyeMaskWait.at = Date.now(); resolve(x); });
+  try { worker.postMessage({ id, ...msg }, give); } catch (_) { _dyeRecolorWaiting.delete(id); resolve(null); return; }
+  look();
+});
+// 描き終えた canvas を PNG にする(染めた子の1枚・顔)。固めるのは裏の作業(画面側の toBlob は、1枚ごとに画面が細かく止まり、できあがるのも遅い)。
+//   渡すのは画素をそのまま写した物なので、絵は同じ。裏の作業が使えない・返事が無い時は、今までどおり画面側で固める
+const _canvasPng = async (canvas) => {
+  let bmp = null;
+  try {
+    const worker = _dyeMaskWait.off || typeof window.createImageBitmap !== 'function' ? null : _dyeRecolorWorker2 || _dyeRecolorWorker || _dyeRecolorWorkerGet();
+    if (worker) { bmp = await window.createImageBitmap(canvas); const blob = await _dyeWorkerAsk(worker, 'png' + (++_dyeMaskSeq), { bmp }, [bmp]); if (blob) return blob; }
+  } catch (_) { /* 下の今までのやり方で固める */ }
+  try { if (bmp) bmp.close(); } catch (_) { /* 渡し終えていれば、もう手元に無い */ }
+  return new Promise((done) => { try { canvas.toBlob(done, 'image/png'); } catch (_) { done(null); } });
+};
 // 部位の絵を裏の作業で作る(2026-12-25)。染めた子を初めて出す時に、部位の数だけ数えて PNG に固める間、画面が止まっていた。
 //   1つめの裏の作業だけに頼む(2体分を同時に作らない)。返すのは今までと同じ data: の URL の並び。作れなければ null
 const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
@@ -1521,14 +1551,7 @@ const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
     const worker = _dyeRecolorWorker || _dyeRecolorWorkerGet();
     if (!worker || _dyeMaskWait.off || typeof window.FileReader !== 'function') return null;
     const url = new window.URL(maskUrl, window.location.href).href, id = 'mask' + (++_dyeMaskSeq);
-    // 返事が無いままだと、染めた子がずっと元の色で出る。最後の返事から長く待っても来なければ、画面側で作り直してもらう(順番を待っているだけの時は待つ)
-    // 1度でも返事が来なければ、次からは頼まない(新しい子を出すたびに待たせない)。あとから返事が届いたら(アプリを裏に回して止まっていただけの時など)、また頼む
-    const blobs = await new Promise((resolve) => {
-      let timer = 0; const from0 = Date.now(), look = () => { const left = _dyeMaskWait.ms - (Date.now() - Math.max(from0, _dyeMaskWait.at)); if (left > 0) { timer = setTimeout(look, left); return; } _dyeMaskWait.off = true; _dyeRecolorWaiting.set(id, () => { _dyeMaskWait.off = false; }); resolve(null); };
-      _dyeRecolorWaiting.set(id, (x) => { clearTimeout(timer); _dyeMaskWait.at = Date.now(); resolve(x); });
-      try { worker.postMessage({ id, url, w, h, count, ink, from }); } catch (_) { _dyeRecolorWaiting.delete(id); resolve(null); return; }
-      look();
-    });
+    const blobs = await _dyeWorkerAsk(worker, id, { url, w, h, count, ink, from });
     if (!Array.isArray(blobs) || blobs.length !== count) return null;
     const urls = await Promise.all(blobs.map((blob) => new Promise((resolve) => { const r = new window.FileReader(); r.onload = () => resolve(r.result); r.onerror = () => resolve(null); r.readAsDataURL(blob); })));
     return urls.every((u) => typeof u === 'string' && u.startsWith('data:image/png')) ? urls : null;
@@ -1899,7 +1922,7 @@ const _bakeDyedLayers = (key, src, layers) => {
         ctx.drawImage(layer, 0, 0);
         ctx.globalAlpha = 1;
       }
-      const blob = await new Promise((done) => { try { out.toBlob(done, 'image/png'); } catch (_) { done(null); } });
+      const blob = await _canvasPng(out);
       return blob && window.URL && typeof window.URL.createObjectURL === 'function' ? window.URL.createObjectURL(blob) : null;
     } catch (e) { return null; }
   })();
@@ -2183,7 +2206,7 @@ const bakeMonsterFaceImage = (baseId, src, masuColors) => {
         ctx.drawImage(over, sx, sy, sw, sh, 0, 0, side, side);
         ctx.globalAlpha = 1;
       }
-      const blob = await new Promise((done) => { try { out.toBlob(done, 'image/png'); } catch (_) { done(null); } });
+      const blob = await _canvasPng(out);
       return blob && window.URL && typeof window.URL.createObjectURL === 'function' ? window.URL.createObjectURL(blob) : null;
     } catch (e) { return null; }
   })();
