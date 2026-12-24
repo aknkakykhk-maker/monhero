@@ -6,7 +6,7 @@ const BQA_SHORT = Object.freeze({ sword: '強化を延ばす', dagger: '弱体�
 const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
 const beatQuestArmKindName = (w) => (w.form === 'baton' ? '指揮棒' : (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器'); // 仲間の「タクト」とまぎれないように(r1223-257)
 const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w.form);
-const beatQuestArmName = (w) => (w ? BEAT_QUEST_ARM_TECH_NAMES[w.form] : 'なし');
+const beatQuestArmName = (w, sp = '') => (w ? beatQuestArmMoveName(sp, w.form, w.tier) : 'なし'); // sp … 持つ子(技の名前は、その子の技)
 
 const BQA_CSS = `
 .mhqg .bqa-ex{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;min-height:76px;padding:8px 10px;background:#2a1c12;border:1px solid #8a6a35;box-shadow:0 3px 0 #120b06;color:#fff4d8;margin-bottom:6px}
@@ -48,7 +48,7 @@ const BQA_WIDE_CSS = `
 .mhqg .mhqg-slots.arms .bqa-ex{grid-template-columns:auto minmax(0,1fr)}.mhqg .mhqg-slots.arms .bqa-ex .lead{flex-direction:row;gap:8px}`;
 
 const BeatQuestArmTile = ({ w, sp, on = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}`} aria-pressed={on} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w)}」`} onClick={onClick}>
+  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}`} aria-pressed={on} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
     <BeatQuestWeaponArt w={w} />
     {beatQuestArmBest(sp, w) ? <i className="bqa-fav">得意</i> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
@@ -76,7 +76,7 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
             : w ? <BeatQuestArmTile w={w} sp={m.sp} on={pick === `arm${i}`} onClick={() => onPick(`arm${i}`)} />
               : <button type="button" className="mhqg-tile empty" aria-pressed={pick === `arm${i}`} aria-label={`${name}を選ぶ`} onClick={() => onPick(`arm${i}`)} />}
           <p style={w && !shut ? bqgNameFit(beatQuestArmItemName(w)) : undefined}>{shut ? `第${BEAT_QUEST_ARM_SLOT_AT[i]}話` : w ? beatQuestArmItemName(w) : 'なし'}</p>
-          <b className="pv">{shut ? 'で開く' : w ? beatQuestArmName(w) : '自分の技'}</b>
+          <b className="pv">{shut ? 'で開く' : w ? beatQuestArmName(w, m.sp) : '自分の技'}</b>
         </figure>
       );
     })}
@@ -102,7 +102,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         {diff ? null : <div className="mhqg-story-choices bqa-list" aria-label="武器の候補">
           {list.map((w) => <button key={w.uid} type="button" className={'r' + w.rarity} data-beat-quest-arm-candidate={w.uid} aria-pressed={(cand === undefined ? cur && cur.uid : cand) === w.uid} onClick={() => { setBad(false); setCand(w.uid); }}>
             <span className="art"><BeatQuestWeaponArt w={w} /></span>
-            <span className="label"><b>{full(w)}</b><small>{beatQuestArmName(w)}・{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{'★'.repeat(beatQuestArmStar(w))}{beatQuestArmBest(m.sp, w) ? <i className="fav">得意</i> : null}</small><small className="who">{!beatQuestArmCan(m.sp, w.form) ? '装備できない' : holder(w) || BQA_SHORT[w.form]}</small></span>
+            <span className="label"><b>{full(w)}</b><small>{beatQuestArmName(w, m.sp)}・{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{'★'.repeat(beatQuestArmStar(w))}{beatQuestArmBest(m.sp, w) ? <i className="fav">得意</i> : null}</small><small className="who">{!beatQuestArmCan(m.sp, w.form) ? '装備できない' : holder(w) || BQA_SHORT[w.form]}</small></span>
           </button>)}
         </div>}
         {diff ? <table className="mhqg-compare-table" aria-label="武器による技の変化">

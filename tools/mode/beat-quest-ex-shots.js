@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-ex-shots.js --out <フォルダ> [--size 390x844] [--scene d01|ex1|t01 …] [--again] [--every 200] [--film] [--list]
 //   --mood 2 … 単発を2回撃った後の形で始める(板に「勢い」が出る)
 //   --gift … 第1話で武器を受け取る場面 / --gauge … ゲージだけ
-//   --scene … 撮る合体技の印(隊はその組になる)。ex1 は1体だけの EX / --again … もう編み出した後(短い版) / --every … コマの間隔 ms / --film … 場面を 30コマ/秒で jpg に(動画の元) / --list … 合体技の一覧の画面
+//   --scene … 撮る合体技の印(隊はその組になる)。ex1 は1体だけの EX / --again … もう編み出した後(短い版) / --every … コマの間隔 ms / --dye sky,purple,red/lime,yellow,pink … 連れていく子を染めて撮る(子ごとに / で区切る。新しい組は1回これで写す) / --film … 場面を 30コマ/秒で jpg に(動画の元) / --list … 合体技の一覧の画面
 // 保存データは撮るブラウザの中だけ。通信は止める。撃った後に、覚え書きへ入ったか・ゲージが空になったか・場面が終わって技が選べるかも確かめる
 'use strict';
 const { passTitle } = require('../boot/pass-boot');
@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), args = process.argv.slice(2), 
 const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-ex'))), [W, H] = argOf('--size', '390x844').split('x').map(Number), SCENE = argOf('--scene', 'd01'), EVERY = Number(argOf('--every', '200')), AGAIN = has('--again');
 fs.mkdirSync(OUT, { recursive: true });
 const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-combo.jsx'), 'utf8') + '\nthis.C = BEAT_QUEST_COMBOS;', ctx);
+const SCENED = [...fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-combo-scene.jsx'), 'utf8').matchAll(/^  ([dt]\d\d): (?:\{ flow|BEAT_QUEST_SCENE_)/gm)].map((m) => m[1]); // 作り込んだ場面のある組
 const combo = ctx.C.find((c) => c.id === SCENE), sps = combo ? [...combo.sps] : ['Tiger'];
 for (const s of ['Mocchi', 'Suezo', 'Tiger', 'Pixie']) if (sps.length < 3 && !sps.includes(s)) sps.push(s);
 const SEED = ({ sps, book }) => {
@@ -62,8 +63,8 @@ const SEED = ({ sps, book }) => {
         for (const c of list.filter((x) => x.sps.length === n)) {
           await click(`[data-beat-quest-combo="${c.id}"] button.pic`); const at = () => page.evaluate(() => (document.querySelector('[data-beat-quest-ex-show]') || { dataset: { beatQuestExShow: '' } }).dataset.beatQuestExShow); const kinds = []; let k = '';
           for (let i = 0; i < 80; i++) { k = await at(); if (k && k !== 'load') break; await page.clock.runFor(20); await new Promise((r) => setTimeout(r, 40)); }
-          for (let i = 0; i < 160; i++) { k = await at(); if (!k) break; if (kinds[kinds.length - 1] !== k) { kinds.push(k); if (k === 'move') { await page.clock.runFor(850); await page.screenshot({ path: path.join(OUT, `all-${c.id}.jpg`), type: 'jpeg', quality: 60, scale: 'css' }); } } await page.clock.runFor(220); }
-          if (!k && kinds.join() === ['cut', 'talk', 'move', c.parts.some((p) => p[0] === 'hit') ? 'hit' : 'boon'].join()) got++; else { bad++; console.log(`  NG ${c.id} ${c.name}: ${kinds.join(' → ')} ${k}`); } } }
+          for (let i = 0; i < 160; i++) { k = await at(); if (!k) break; if (kinds[kinds.length - 1] !== k) { kinds.push(k); if (k === 'move' || k === 'scene') { await page.clock.runFor(850); await page.screenshot({ path: path.join(OUT, `all-${c.id}.jpg`), type: 'jpeg', quality: 60, scale: 'css' }); } } await page.clock.runFor(220); }
+          if (!k && [['cut', 'talk', 'move', c.parts.some((p) => p[0] === 'hit') ? 'hit' : 'boon'].join(), SCENED.includes(c.id) ? 'cut,talk,scene' : ''].includes(kinds.join())) got++; else { bad++; console.log(`  NG ${c.id} ${c.name}: ${kinds.join(' → ')} ${k}`); } } }
       must(got === list.length, `場面が最後まで流れる ${got}/${list.length}組`);
     } else if (has('--list')) {
       await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-combo-open]'); await click('[data-beat-quest-combo-open]'); await page.waitForSelector('[data-beat-quest-combo-list]'); await page.waitForTimeout(900); await shot(`list-${W}x${H}`); await page.evaluate(() => { const x = document.querySelector('.bqc article.on'); if (x) x.scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(300); await shot(`list-found-${W}x${H}`); must(await page.evaluate(() => [...document.querySelectorAll('.bqc article')].every((x) => x.querySelector('.tx').scrollHeight <= x.clientHeight + 1)), '一覧の札の字が、札の下で切れない');
@@ -102,7 +103,7 @@ const SEED = ({ sps, book }) => {
       const last = await read(); must(last.length === 3 && last.every((x) => /full trio\|撃つ/.test(x)), `3体そろうと撃てる ${last.join(' ')}`);
       must(await page.evaluate(() => [...document.querySelectorAll('.bqx-g')].every((g) => { const r = g.getBoundingClientRect(), p = g.parentElement.getBoundingClientRect(); return r.left >= p.left - 1 && r.right <= p.right + 1 && r.height >= 44; })), '撃つボタンが札の中・高さ44以上');
     } else {
-      must(hook > 0, '戦いを始める窓口'); await page.evaluate(() => window.__bq.begin()); await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }); await page.waitForTimeout(1500);
+      must(hook > 0, '戦いを始める窓口'); await page.evaluate(() => window.__bq.begin()); if (has('--dye')) await page.evaluate((cs) => window.__bq.store().update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m, i) => (cs[i] ? { ...m, colors: cs[i] } : m)) } })), argOf('--dye', '').split('/').map((x) => x.split(','))); await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }); await page.waitForTimeout(1500);
       await page.waitForSelector('[data-beat-quest-ex-pick]', { timeout: 8000 }); await shot(`${tag}-00-gauge`);
       for (let i = 0; i < (combo ? combo.sps.length : 1); i++) await page.evaluate((i) => document.querySelectorAll('[data-beat-quest-mem]')[i].querySelector('[data-beat-quest-ex-pick]').click(), i);
       await page.waitForTimeout(400); await shot(`${tag}-01-panel`); must(await page.evaluate(() => document.querySelector('[data-beat-quest-ex-panel]').dataset.beatQuestExPanel) === (combo ? (AGAIN ? 'combo' : 'spark') : 'ex'), '撃つ板の合図');
