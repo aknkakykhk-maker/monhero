@@ -417,7 +417,7 @@ const beatQuestEquipOf = (s, adventure = false) => {
   const layout = adventure ? beatQuestStoryEquipRead(s.storyEquipRaw, c) : null;
   // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
   const arms = adventure && beatQuestArmsOn(s);
-  return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
+  return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
