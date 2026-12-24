@@ -4,10 +4,13 @@
 
 ## いまの状態(機械)
 
-- ブランチ `claude/beat-quest-arm-ui-20261224` / コミット `1971a811c` / 未コミットの変更 0 件
+- ブランチ `claude/beat-quest-ex-ui-20261224` / コミット `be5144e43` / 未コミットの変更 0 件
 
 ## 最近の公開(この部のファイルに触れたコミット・新しい順)
 
+- be5144e43 12/24 ビートクエスト: 場面の閉じかっこを直し、台詞の表記をそろえる(配信物はこの後に作り直す)
+- 827eeab03 12/24 ビートクエスト: EX のゲージ・撃つ板・場面・編み出した場面・合体技の一覧(新しい武器で戦う時だけ)
+- 178a24b82 12/24 ビートクエスト: 装備の画面に、EX の帯・新しい武器の4枠・選ぶ窓をつなぐ(新しい武器を持つ端末だけ・物語と修行だけ)
 - 1971a811c 12/24 途中: 装備の画面の部品(EX の帯・武器4枠・選ぶ窓)。まだ parts.json にも画面にも入れていない
 - f716de709 12/24 検査: 酒場の検査に、新しい武器と合体技の部品を読ませる
 - 936ed68de 12/24 ビートクエスト: まとめ書きの印が残ったまま次を書かない(開き直した時に、後から書いた分が戻るのを防ぐ・ミハリの指摘)
@@ -17,9 +20,6 @@
 - 47519faec 12/24 ビートクエスト: 合体技の仕組みの計算(表を読む・2体62と3体16・見えてくる段・覚え書きの形)を足す(新しい武器で戦う時だけ・画面と保存にはつながない)
 - 6bb17872f 12/24 ビートクエスト: EX(31体・真EX・1体1本のゲージ・同時に撃つ)の計算を足し、かばって返す分の数え方を直す(新しい武器で戦う時だけ・画面と保存にはつながない)
 - b660414b6 12/24 検査: ビートクエストの戦いの画面を、結果の場面が出てから消えるのを待って調べる(出る前を「終わった」と読んでいた・main でも落ちていた)
-- a40d67324 12/24 ビートクエスト: 敵の癖の説明文の言葉づかいを直し、測る道具にもフロリエルを入れる(31体)
-- 39f8b59d1 12/24 ビートクエスト: 新しい武器と敵の癖を戦いの計算へつなぐ(新しい武器を渡した時だけ・画面にはまだつながない)
-- 15d6a1fa8 12/24 ビートクエスト: 武器と技の作り直しの土台(役割20種・効果の計算・保存キー v3 の形。画面と戦いにはまだつながない)
 
 ## 完了でない社長の頼み(追跡表・146 件)
 
@@ -60,13 +60,12 @@
 - `docs/progress/beat-board.md`
 - `docs/progress/beat-backlog.md`
 
-## マージしていない自分の枝(機械・5 件)
+## マージしていない自分の枝(機械・4 件)
 
-- `claude/beat-quest-arm-ui-20261224` PR なし(★作るか捨てるか) / 本体の追加行 587 のうち main に 1%
-- `claude/beat-quest-combo-20261224` PR なし(★作るか捨てるか) / 本体の追加行 134 のうち main に 1%
-- `claude/beat-quest-combo-core-20261224` PR なし(★作るか捨てるか) / 本体の追加行 432 のうち main に 1%
-- `claude/beat-quest-ex-20261224` PR なし(★作るか捨てるか) / 本体の追加行 291 のうち main に 1%
-- `claude/beat-quest-save-v3-20261224` PR なし(★作るか捨てるか) / 本体の追加行 494 のうち main に 2%
+- `claude/beat-quest-ex-ui-20261224` PR なし(★作るか捨てるか) / 本体の追加行 900 のうち main に 1%
+- `claude/beat-quest-arm-ui-20261224` PR なし(★作るか捨てるか) / 本体の追加行 511 のうち main に 1%
+- `claude/beat-quest-combo-core-20261224` PR #10715(開いている) / 本体の追加行 308 のうち main に 1%
+- `claude/beat-quest-save-v3-20261224` PR #10716(開いている) / 本体の追加行 370 のうち main に 2%
 
 ★ PR なしの枝は、いまの main に合わせて入れ直して公開するか、捨てる理由を「手で書く所」に書く(枝のまま引き継がない)。
 
@@ -76,7 +75,7 @@
 
 ### 目的
 
-ビークエくん5の続き。ビートクエスト(未公開)の担当は1人。第1章の体験版を出せる形へ、EX・合体技・保存 v3・装備の画面・最初のお話を本体に入れる。公開の印(BEAT_QUEST_RELEASE)は社長の合図まで切のまま。新しい戦いは、新しい武器を渡した時だけ動く形のまま。返事は窓口モンヒロくん(session_0113GBaCCe57vnmvsZ6f3TFr)へ send_message で。
+ビークエくん6の続き。ビートクエスト(未公開)の担当は1人。第1章の体験版を出せる形へ、EX・合体技・保存 v3・装備の画面・最初のお話を本体に入れる。公開の印(BEAT_QUEST_RELEASE)は社長の合図まで切のまま。新しい戦いは、新しい武器を渡した時だけ動く形のまま。返事は窓口モンヒロくん(session_0113GBaCCe57vnmvsZ6f3TFr)へ send_message で。
 
 ### 社長の言葉
 
@@ -89,42 +88,46 @@
 ### 決まった事
 
 - 合体技の表は2体62・3体16で決まり(r1223-299)。名前と組は 39-beat-quest-combo.jsx の表1か所だけ。印(d01・t01)は保存に残るので変えない
-- 31体の口調は全員決まり(r1223-300〜321)。表と台詞は枝 claude/beat-quest-combo-20261224 の VOICES.md・COMBO-LINES.md(24組)。24番「もっちり三色だんご」と、2・13・16番の書き直しは、社長がまだ見ていない
-- 装備の画面は combo/5-equip-ex.jpg の形で作る(r1223-315)。武器を選ぶ窓・横画面・320幅もそろえる
-- 編み出した場面・撃つ場面・EX のゲージ・一覧は、止め絵でなく動画2本(movie-1・movie-2)の派手さが正(r1223-279)。できたら前後の写真か短い動画を窓口へ。印は切のまま
+- 31体の口調は全員決まり(r1223-300〜321)
+- 装備の画面は combo/5-equip-ex.jpg の形(r1223-315)・場面の派手さは動画 movie-1・movie-2 が正(r1223-279)。2回目からは短い版+押すと飛ばせる
 - EX の大きさは「ゲージをためた演奏の平均の成績」(窓口 OK)。敵の番を止めるのは1ラウンドに1回だけ
-- 武器の記録が読めない時も経験値などは入れ、武器の分だけ「あとで渡す」控えに残す(窓口の考え・武器を渡す場面の PR で)
-- 仕事8のバランスで、合体技は別々に撃つより平均1.5〜2番早い所を目安に見直し、敵の体力と一緒に数字を出す(窓口の考え・社長の決めではない)。今は平均約0.8番・1番ほどのぶれ
+- 仕事8のバランスで、合体技は別々に撃つより平均1.5〜2番早い所を目安に見直し、敵の体力と一緒に数字を出す(窓口の考え・社長の決めではない)
 
 ### 試して駄目だった事
 
-- beatGearStrictGet で新しいキーを読む: 壊れた JSON を「まだ無い」と読むので上書きしてしまう。beatGearArmorStrictGet を使う
-- --depth=1 で取った枝で run-checks --changed: main との分かれ目が無くて始まらない。git fetch --filter=blob:none --deepen=80 origin <枝> main で足す
-- 広い検査が回っている間に枝を替える: 結果が当てにならない。約7分(組み立て1分半+検査5〜6分)待つ。資料だけの枝は、別の GIT_INDEX_FILE で作業場所を替えずにコミットできる
-- SAVE_KEYS にキーを足した時、BEAT_QUEST_STORE を読む検査は、読み込む部品の並びにも足す(tavern・tavern-recovery・save・story-equip・armor-tier は済み)
-- arm-balance の数字は、くり返し(--reps)が少ないと1〜2番ぶれる
+- git fetch に --depth を付ける: 履歴が浅くなり、次の取り寄せで全部の中身(2GB超)が来る。git fetch --filter=blob:none origin <枝> main なら数秒
+- 撮る道具で page.clock.install() だけ: 時計は止まらない。pauseAt まで呼ぶ(直した)
+- pgrep -f で検査の終わりを待つ: 自分の命令文にも当たって、いつまでも待つ。ログの最後を見る
+- コミットの前に組み立ての成功を見ない: 場面の部品の閉じかっこをコメントで消したまま、前の版の配信物で撮っていた。build.log の最後を必ず見る
+- --depth=1 の枝で run-checks --changed・beatGearStrictGet で新しいキーを読む(壊れた JSON を「まだ無い」と読む。beatGearArmorStrictGet を使う)
+- 合体技の名前の Web 調べ: 検索の道具は「"…"」の完全一致も OR も効かない。1語ずつ引いて、同じ名前の技は見つからなかったが、無いと言い切れる調べ方ではない
 
 ### 触るファイルと関数
 
-枝は下から順に積んである(どれも PR なし。土台の #10707 が main に入ってから出す):
-1. claude/beat-quest-combo-core-20261224(9d46b8a3d): EX(39-beat-quest-ex.jsx の BEAT_QUEST_EX・beatQuestExFire・beatQuestExRun)+ 合体技(39-beat-quest-combo.jsx)+ ミハリの2点。**1本の PR でよい**(窓口)。claude/beat-quest-ex-20261224 はこの中に入っているので、別に出さず捨てる。広い検査448本のうち NG は2本(save-keys・starter)で、直した後はその2本と関係する検査だけ回した
-2. claude/beat-quest-save-v3-20261224(f716de709): 保存 v3(80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE・beatQuestArmSet・beatQuestExUse)。別の PR。広い検査472本のうち NG は tavern の1本で、直して単独で成功
-3. claude/beat-quest-arm-ui-20261224: 装備の画面の部品 39-beat-quest-arm-ui.jsx(BeatQuestArmSlots・BeatQuestArmWindow)。書いただけで、一度も動かしていない。parts.json にも画面にも入れていない
-資料と台詞: claude/beat-quest-combo-20261224(COMBO-LINES.md・VOICES.md・COMBOS.md・combo/)。combo-table.js は古い元で、本体の表が正
-検査: tools/mode/beat-quest-{arm,ex,combo,arm-save}-check.js・強さは beat-quest-arm-balance.js(--ex・--ex-table・--combo-table・--part 0-3)
+枝は下から順に積んである:
+1. claude/beat-quest-combo-core-20261224 … EX と合体技の計算。PR #10715
+2. claude/beat-quest-save-v3-20261224 … 保存 v3。PR #10716
+3. claude/beat-quest-arm-ui-20261224 … 装備の画面をつないだ(178a24b82)。beatQuestEquipOf・BeatQuestGearScreen・39-beat-quest-arm-ui.jsx。手元の広い検査で落ちた2本(combo-check は台詞の表がまだ無い時の空振り・story-equip-check)は、直しが枝4にだけある
+4. claude/beat-quest-ex-ui-20261224 … 戦いの EX ゲージ・撃つ板・場面・編み出した場面・一覧(39-beat-quest-ex-ui.jsx・39-beat-quest-ex-show.jsx・39-beat-quest-combo-lines.jsx)。配信物(game/・game-system.jsx など)は git に入らないので、枝を替えたら node tools/build.js から
+3と4は1本の PR にまとめてよい(どちらも見た目。社長の OK の後)
+撮る道具: tools/mode/beat-quest-gear5-shots.js --arms one|full(装備)・tools/mode/beat-quest-ex-shots.js(戦いの場面。--film 動画のコマと音の記録・--all 78組・--list 一覧・--perf 重さ)
+検査: tools/mode/beat-quest-{arm,ex,combo,arm-save,ex-show}-check.js
+台詞の元: 枝 claude/beat-quest-combo-20261224 の COMBO-LINES.md・COMBO-LINES-2.md → tools/mode/beat-quest-combo-lines-build.js で部品に変える。「わかってる」「わかった」は漢字にそろえた(ui-kanji-check の決まり・資料も直した)
 
 ### 次の1手
 
-1. #10707 が main に入ったか見る → 1の枝に main を取り込み、広い検査 → PR → 番号と先端を窓口へ。次に2。**2の PR はマージの前に、ミハリくん11(session_0113GBaCYqVyQyWFPBxRJsWu)が 6efe946b2 からの差を見る**(番号と先端を送る。差は 印の片づけ 936ed68de と検査だけ)。CI の全部成功も条件
-2. 装備の画面をつなぐ: 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen で、useAdventure かつ beatQuestArmsOn(st) の時だけ、①slotDefs から weapon を外す ②subsNode を出さない ③.mhqg-slots の先頭に BeatQuestArmSlots ④pick が arm0〜3 の時は BeatQuestArmWindow ⑤下の案内の帯を消す。beatQuestEquipOf(物語・修行)で arms・armWield・armSlots を渡し、古い武器は渡さない。攻撃とライフの表示は beatQuestArmBegin の Lv の伸びと合わせる。撮るのは tools/mode/beat-quest-gear5-shots.js(武器タブの所で止まる。01 の装備の写真は撮れる)
-3. 戦いの画面: 味方の札 BeatQuestPolishMem にゲージ → 選んで撃つ(beatQuestExUse。ok:false の時は、撃てなかった訳を必ず出す=ミハリ)→ 合図(beatQuestComboSpark)→ 編み出した場面・短い版・飛ばす → 一覧(beatQuestComboStep)
-4. 仕事6(武器の技の割り当て直し)→ 7(最初のお話・武器を渡す場面・ミハリの指摘B)→ 8(バランス)
-5. 合体技の名前の重なりの Web 調べ(まだ1つも調べていない)と、台詞の無い組の台詞(窓口「残りの台詞はこの表に合わせて書き、できた分をまとめて」)
+1. #10715(計算だけ・先端 39a999a5e・CI 成功)はマージ係へ渡し済み。入ったか見る
+2. #10716(保存 v3・先端 efec60917)は、CI とミハリくん11(session_0113GBaCYqVyQyWFPBxRJsWu)の返事待ち。手元の検査は474本すべて成功。#10715 が入ったら main を取り込み、両方そろったらマージ係(session_0113GBaEzqzjkcWnz7gTdYCx)へ番号と先端を渡す
+3. 枝4(3の中身も入っている)に main を取り込み、広い検査を最後まで回す。まだ通し終えていない(途中で止めた。その時の赤は、閉じかっこの間違いと「わかって」の表記で、どちらも直した)。装備の画面と EX の場面の社長の OK が出たら、1本の PR にする
+4. 初めての掛け合いの長さ(19〜25秒)は、社長に聞いている。短くするなら beatQuestExPlan の talk の時間か、出す行の数
+5. 仕事6: 武器を渡す場面(下の「そのほか」の形)→ 最初のお話(OPENING-SCRIPT.md)→ 仕事8のバランス。18時半ごろに、進みと残りを窓口へ報告する
 
 ### そのほか
 
-- 社長・窓口の返事待ち(何を聞いているか): 24番と、2・13・16番の台詞の書き直し(窓口へ送る)・#10707 のマージ
-- ハナミくんの PR(フロリエルの18技)が 39-beat-quest-bout.jsx と 39-beat-quest-fx-se.jsx を変える。この2つは今の枝では触っていない。main に入ってから取り込む
+- 装備の画面の写真は、枝 claude/beat-quest-combo-20261224 の docs/progress/beat-quest-mitra-2026-12-24/ui/ の equip-1〜4。EX の場面の動画と写真は ex-1〜5(どちらも窓口へ送った。返事待ち)
+- 武器を渡す場面(仕事6)の考え: 武器の保存(mh_beat_quest_weapons_v3)の箱に「渡した話」の印を同じ1回で書く。終えた話のうち印の無い武器を、読める時に渡す。読めない端末では何も書かず、読めるようになった時に渡るので、別の控えのキーが要らない(ミハリの指摘2)。まだ作っていない。保存が変わるのでミハリの確認が要る
+- 出す所は、話の3戦目(山場)の前。文は WEAPON-SCENES.md(社長 OK r1223-261)
+- 持ち物の画面の「武器」の欄は、まだ古い武器のまま
 - 更新履歴・ヘルプは、通常プレイに出ないので書いていない
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
 
