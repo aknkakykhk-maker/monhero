@@ -812,10 +812,12 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
   const setToast = React.useCallback((t) => { if (t && t.kind === 'level' && assistantPeerLifeOn() && typeof growthFxPeerLevel === 'function') return; setToast0(t); }, []);
   const finish = React.useCallback(async (c) => {
     setCur(null);
+    // 開いた直後の隙間で先に点が付いた時も2重に足さないよう、待ちの側の印も見る(外す前に)
+    const paid = c.paid || (!replay && (ASSISTANT_PEER_STORE.state.homeWait || []).some(x => x.talk.id === c.talk.id && x.paid));
     if (!replay) assistantPeerHomeWaitDrop(c.talk.id); // 点を足す前に外す(同じ会話で2回足さない)
     // 見返し・ひとこと(reaction)は何も増やさない。遊びのあとのひとこと(replay を渡されていないとき)は onReplayEnd を呼ばない
     if (c.replay) { if ((!c.reaction || replay) && typeof onReplayEnd === 'function') onReplayEnd(); return; }
-    if (c.paid) return; // 点はもう付けてある
+    if (paid) return; // 点はもう付けてある
     await reward(c);
   }, [onReplayEnd, replay]);
   // 見終えた分の点と記録(1つの会話に1回だけ)
