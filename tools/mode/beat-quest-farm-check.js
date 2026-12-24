@@ -62,18 +62,18 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
   }
   { // 袋のかけらも使う支払い: どこで落ちても・書けなくなっても、開き直すと「作れて払った」か「何も起きていない」のどちらか
     const rows = { ...base, [A]: arms(arm('a1')), [F]: { v: 1, shard: 60, owed: [], mats: Object.fromEntries(['grass', 'note', 'straw', 'vane', 'stone', 'skin', 'rock'].map((k) => [k, 99])) } };
-    const jobs = { 作る: [(z) => z.store.update((s) => z.L.craft(s, 'hammer', 'L', 'new1')), (z) => S(z).arms.items.length === 2, 200], 強化: [(z) => z.plus('a1'), (z) => S(z).arms.items[0].plus === 13, null] };
-    rows[A].items[0] = arm('a1', 'spear', { rarity: 'L', plus: 12 }); let cuts = 0, done = 0;
+    const jobs = { 作る: [(z) => z.store.update((s) => z.L.craft(s, 'hammer', 'L', 'new1')), (z) => S(z).arms.items.length === 2, 200], 強化: [(z) => z.plus('a1'), (z) => S(z).arms.items[0].plus === 6, null] };
+    rows[A].items[0] = arm('a1', 'spear', { rarity: 'L', plus: 5 }); const cuts = {}, done = {}, start = { 作る: 210, 強化: 152 }; let fee = 0;
     for (const [name, [run, made, price]] of Object.entries(jobs)) for (const mode of ['落ちる', '1回だけ書けない', '2回書けない']) for (let k = 0; k < 14; k++) {
-      let n = 0, on = true; const z = boot(rows, (op) => on && op === 'set' && (n++, mode === '落ちる' ? n > k : n > k && n <= k + (mode === '2回書けない' ? 2 : 1)), 150); on = false; await z.store.load(); eq(z.total(S(z)), 210); on = true; n = 0; const pays = z.plus && await run(z); on = false;
-      const re = boot(Object.fromEntries(z.disk), () => false, 150); await re.store.load(); const left = re.total(S(re)), ok = made(re); cuts++; if (ok) done++;
-      const paid = price === null ? left < 210 : left === 210 - price; assert(ok ? paid : left === 210 || (name === '強化' && paid), `${name}・${mode}・${k}回目: 武器 ${ok} かけら ${left}`); assert(!pays || ok || name === '強化', '書けたと答えたなら入っている');
+      let n = 0, on = true; const from = name === '強化' ? { ...rows, [F]: { ...rows[F], shard: 2 } } : rows, z = boot(from, (op) => on && op === 'set' && (n++, mode === '落ちる' ? n > k : n > k && n <= k + (mode === '2回書けない' ? 2 : 1)), 150); on = false; await z.store.load(); eq(z.total(S(z)), start[name]); on = true; n = 0; const pays = z.plus && await run(z); on = false;
+      const re = boot(Object.fromEntries(z.disk), () => false, 150); await re.store.load(); const left = re.total(S(re)), ok = made(re), used = start[name] - left; cuts[name] = (cuts[name] || 0) + 1; if (used) { done[name] = (done[name] || 0) + 1; assert(re.val(F).bagUsed > 0, '袋の分まで使っている'); }
+      if (price === null) { fee = fee || used; assert(used === 0 || used === fee, '値段はいつも同じ'); assert(!ok || used, '払わずに強くはならない'); } else assert(ok ? used === price : used === 0, `${name}・${mode}・${k}回目: 武器 ${ok} かけら ${left}`); assert(!pays || used, '書けたと答えたなら入っている');
     }
-    assert(cuts === 84 && done > 10 && done < 84, `${done}/${cuts}`);
+    for (const k of Object.keys(jobs)) assert(cuts[k] === 42 && done[k] > 5 && done[k] < 42, `${k}: ${done[k]}/${cuts[k]}`); // 書けた回と書けなかった回の両方がある
     const two = boot(rows, () => false, 150); await two.store.load(); eq(await two.store.update((s) => two.L.craft(s, 'hammer', 'L', 'n1')), true); eq([two.val(F).shard, two.val(F).bagUsed, two.total(S(two))], [0, 140, 10]); eq(await two.store.update((s) => two.L.craft(s, 'hammer', 'L', 'n2')), false, '使った分をもう一度は使えない');
     const twice = boot(rows, () => false, 150); await twice.store.load(); eq((await Promise.all(['n1', 'n2'].map((u) => twice.store.update((s) => twice.L.craft(s, 'hammer', 'L', u))))).filter(Boolean).length, 1, '続けて2回押しても1本'); eq([S(twice).arms.items.length, twice.total(S(twice))], [2, 10]);
-    const mix = boot(rows, () => false, 150); await mix.store.load(); await Promise.all([mix.store.update((s) => mix.L.craft(s, 'hammer', 'L', 'n1')), mix.plus('a1')]); const one = boot(rows, () => false, 150); await one.store.load(); await one.plus('a1'); const fee = 210 - one.total(S(one)); // 強化1回の値段
-    assert(fee > 0); eq([S(mix).arms.items.length, mix.total(S(mix))], [2, 10 >= fee ? 10 - fee : 10], '別の画面の支払いが重なっても、両方の値段がちょうど1回ずつ引かれる(足りない方は何も起きない)');
+    const mix = boot(rows, () => false, 150); await mix.store.load(); await Promise.all([mix.store.update((s) => mix.L.craft(s, 'hammer', 'L', 'n1')), mix.plus('a1')]); assert(fee > 0); // 強化1回の値段
+    eq([S(mix).arms.items.length, mix.total(S(mix))], [2, 10 >= fee ? 10 - fee : 10], '別の画面の支払いが重なっても、両方の値段がちょうど1回ずつ引かれる(足りない方は何も起きない)');
     const tab = boot(rows, () => false, 150), tab2 = boot({}, () => false, 150); tab.disk.forEach((v, k) => tab2.disk.set(k, v)); // 2つの窓で開いた時: 後から書いた方の「武器と支払い」がそろって残る
     await tab.store.load(); await tab2.store.load(); await tab.store.update((s) => tab.L.craft(s, 'hammer', 'L', 'n1')); tab.disk.forEach((v, k) => tab2.disk.set(k, v)); await tab2.store.update((s) => tab2.L.craft(s, 'hammer', 'L', 'n2'));
     const last = boot(Object.fromEntries(tab2.disk), () => false, 150); await last.store.load(); eq([S(last).arms.items.length, last.total(S(last))], [2, 10]);
