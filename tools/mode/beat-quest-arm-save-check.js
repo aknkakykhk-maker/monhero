@@ -11,7 +11,7 @@ const A = 'mh_beat_quest_weapons_v3', W = 'mh_beat_quest_wield_v3', C = 'mh_beat
 const prog = new vm.Script([
   "const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_story_equip_v1';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};",
   names.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('monster-hero/data/assistant-masmon-techs.js'),
-  ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-ex', '39-beat-quest-combo'].map(part),
+  ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-auto', '39-beat-quest-ex', '39-beat-quest-combo'].map(part),
   slice(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', 'const beatQuestStarterCast'),
   slice(src, 'const BEAT_QUEST_RANK_KEY =', 'const useBeatQuestStore ='), slice(src, 'const beatQuestArmSet =', '// 防ぐ番の「何もしない」'),
   slice(part('80-screen-rhythm-dungeon'), 'const BEAT_GEAR_NONE', 'const beatGearStrictIo'), slice(part('80-screen-rhythm-dungeon'), 'const beatGearArmorStrictGet', '\n};') + '\n};',

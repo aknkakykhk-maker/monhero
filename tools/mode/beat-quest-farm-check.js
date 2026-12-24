@@ -12,7 +12,7 @@ const prog = new vm.Script([
   "const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_story_equip_v1';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};",
   names.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('monster-hero/data/assistant-masmon-techs.js'),
   slice(read('monster-hero/data/assistants.js'), 'const BEAT_QUEST_ARM_GIFT_LINES', '// <beat-quest-story-ch1>'),
-  ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-gift', '39-beat-quest-ex', '39-beat-quest-combo'].map((n) => (n === '39-beat-quest-arm-gift' ? part(n).split('// 「槍を手に入れた」の札の上に')[0] : part(n))), // 絵の部品(JSX)は画面で見る
+  ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-auto', '39-beat-quest-arm-gift', '39-beat-quest-ex', '39-beat-quest-combo'].map((n) => (n === '39-beat-quest-arm-gift' ? part(n).split('// 「槍を手に入れた」の札の上に')[0] : part(n))), // 絵の部品(JSX)は画面で見る
   slice(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'),
   slice(src, 'const BEAT_QUEST_RANK_KEY =', 'const useBeatQuestStore ='), slice(src, 'const beatQuestArmSet =', '// 防ぐ番の「何もしない」'), slice(src, '// 戦いの後の更新。勝った物語', '// 番人の石(無限回廊'),
   slice(part('80-screen-rhythm-dungeon'), 'const BEAT_GEAR_NONE', 'const beatGearStrictIo'), slice(part('80-screen-rhythm-dungeon'), 'const beatGearArmorStrictGet', '\n};') + '\n};',
@@ -21,8 +21,8 @@ const prog = new vm.Script([
    const storeGet=async(k,d)=>{try{const r=window.localStorage.getItem(k);return r===null?d:JSON.parse(r);}catch(_){return d;}};
    const storeSet=async(k,v)=>{try{window.localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
    const parseStoredOrStash=(_k,raw)=>JSON.parse(raw),beatGearArmorError=()=>new Error('読めない'),beatQuestTurnAfter=()=>{},beatQuestNoGear=()=>false,beatQuestStoryLoad=async()=>({cleared:[1,2,3,4,5,6,7]});
-   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
-   this.z={store:BEAT_QUEST_STORE,resolve:beatQuestTurnResolve,start:beatQuestTurnStart,party:beatQuestNormalizeParty,roll:beatQuestFarmRoll,rarity:beatQuestFarmRarity,forms:beatQuestFarmForms,sets:BEAT_QUEST_FARM_SETS,drop:BEAT_QUEST_FARM_DROP,rng:beatQuestRng,plus:beatQuestArmPlus,fuse:beatQuestArmFuse,melt:beatQuestArmMelt,lock:beatQuestArmLock,split:beatQuestShardSplit,total:beatQuestShardTotal,state:beatQuestFarmState,forSave:beatQuestFarmForSave,save:beatQuestSaveKeys,replay:beatQuestSaveReplay,forms20:BEAT_QUEST_WEAPON_FORMS.map((x)=>x.id),roles:BEAT_QUEST_ARM_ROLES};`].join('\n'));
+   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[],rhythmBuddyDayKey=(t)=>new Date(t+5*3600000).toISOString().slice(0,10);
+   this.z={store:BEAT_QUEST_STORE,resolve:beatQuestTurnResolve,start:beatQuestTurnStart,party:beatQuestNormalizeParty,roll:beatQuestFarmRoll,rarity:beatQuestFarmRarity,forms:beatQuestFarmForms,sets:BEAT_QUEST_FARM_SETS,drop:BEAT_QUEST_FARM_DROP,rng:beatQuestRng,plus:beatQuestArmPlus,fuse:beatQuestArmFuse,melt:beatQuestArmMelt,lock:beatQuestArmLock,split:beatQuestShardSplit,total:beatQuestShardTotal,state:beatQuestFarmState,forSave:beatQuestFarmForSave,save:beatQuestSaveKeys,replay:beatQuestSaveReplay,forms20:BEAT_QUEST_WEAPON_FORMS.map((x)=>x.id),roles:BEAT_QUEST_ARM_ROLES,L:{boss:(no)=>({kind:'boss',id:'b',sp:'Golem',name:'ボス',songId:'x',hp:900,atk:1,speed:50,lv:no}),start:beatQuestLapStart,next:beatQuestLapNext,settle:beatQuestRunSettle,step:beatQuestLapStep,left:beatQuestLapLeft,mul:beatQuestLapMul,roll:beatQuestLapRoll,rate:BEAT_QUEST_LAP_DROP,exp:beatQuestLapExp,base:beatQuestAdventureBaseExp,gift:beatQuestTicketGift,pay:beatQuestTrainPay,craft:beatQuestCraft,cost:BEAT_QUEST_CRAFT_COST,loot:beatQuestFuseByLoot,plan:beatQuestSharedPlan,give:beatQuestSharedGive,lvOf:(e)=>beatQuestLevelOf(e).lv,at:beatQuestExpAtLv,auto:beatQuestAutoTurn,now:beatQuestTurnNow,rush:beatQuestRushLoot,equip:(s)=>({gear:{items:[]},loadout:{},arms:s.arms,armWield:s.armWield,armSlots:4}),field:beatQuestFieldParty,mats:BEAT_QUEST_MAT_SETS,names:BEAT_QUEST_MATS,put:beatQuestMatsAdd}};`].join('\n'));
 const boot = (rows = {}, fault = () => false) => {
   const disk = new Map(Object.entries(rows).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), sets = [];
   const ctx = vm.createContext({ console, window: { localStorage: { getItem: (k) => { if (fault('get', k)) throw Error('読めない'); return disk.get(k) ?? null; }, setItem: (k, v) => { if (fault('set', k)) throw Error('書けない'); sets.push(k); disk.set(k, v); } } } });
@@ -70,6 +70,38 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
       assert(Math.abs(n / tries - z.drop[kind].rate * z.drop[kind].n) < 0.02, `${kind} の本数`); for (const k of 'NURL') assert(Math.abs(c[k] / n - r[k]) < 0.015, `${kind} ${no}話 ${k}: ${c[k] / n} と ${r[k]}`);
       if (no < 7) eq(c.L, 0); if (no < 4) eq(c.R, 0);
     }
+  }
+  { // 周回: 手下3勝(演奏)か5勝(オート)でボス・連勝の倍率・1戦ごとに受け取り、同じ戦いは1回だけ・負けると連勝だけが戻る
+    const z = boot({ ...base, [A]: arms(arm('a1')), [F]: { v: 1, shard: 0, zz: 7 } }), L = z.L; await z.store.load(); eq([1, 2, 4, 6, 9].map(L.mul), [1, 1.1, 1.3, 1.5, 1.5]);
+    const fight = async (seed, over, hand) => z.store.update((s) => { const b = L.start({ party: L.field(s.party, s.starter), equip: L.equip(s, true), boss: L.boss(7), no: 7, seed, farm: s.farm }); b.over = over; b.log = [{ k: 'ally', rate: 80 }]; if (hand) b.run.hand = true; z.last = L.settle(b); return z.resolve(s, z.last); });
+    const kinds = [], exp0 = S(z).party.members[0].exp; for (let i = 0; i < 4; i++) { eq(await fight(100 + i, 'win', true), true); kinds.push(S(z).battle.foe.kind); }
+    eq(kinds, ['minion', 'minion', 'minion', 'boss'], '3勝の次がボス'); let f = z.val(F); eq([f.streak, f.aura || {}, f.zz], [{ no: 7, n: 4 }, {}, 7]); assert(f.exp > 0 && f.shard >= 14 && f.mats.skin >= 1 && S(z).party.members[0].exp > exp0, JSON.stringify(f));
+    const was = z.raw(F), done = S(z).battle; await z.store.update((s) => z.resolve(s, done)); eq(z.raw(F), was, '同じ戦いで2回は受け取らない');
+    await fight(200, 'lose', true); eq([(z.val(F).streak || { n: 0 }).n, z.val(F).exp, z.val(F).mats], [0, f.exp, f.mats], '負けても、もらった物は減らない');
+    kinds.length = 0; for (let i = 0; i < 6; i++) { await fight(300 + i, 'win', false); kinds.push(S(z).battle.foe.kind); } eq(kinds.join(), 'minion,minion,minion,minion,minion,boss', 'オートだけなら5勝'); eq(z.val(F).streak.n, 1, 'オートの勝ちでは、連勝は途切れないが増えない');
+    eq([L.left({ aura: {} }, 7), L.left({ aura: {} }, 7, true), L.left({ aura: { 7: 10 } }, 7), L.left({ aura: { 7: 13 } }, 7, true)], [3, 5, 1, 1]);
+    const n = L.next(S(z).battle, { party: L.field(S(z).party, S(z).starter), equip: L.equip(S(z), true), boss: L.boss(7), farm: S(z).farm, seed: 9 }); eq([n.run.step, n.run.lap, n.foe.kind, n.over || ''], [1, true, 'minion', '']);
+    const lap = 3 * L.exp({ kind: 'minion', no: 9, rate: 0.8 }) + L.exp({ kind: 'boss', no: 9, rate: 0.8 }); assert(Math.abs(lap - L.base(9) / 4) <= 2, `1周の経験値 ${lap}`);
+    // オートで最後まで戦える(止まらない)
+    let st = L.start({ party: L.field(S(z).party, S(z).starter), equip: L.equip(S(z), true), boss: L.boss(7), no: 7, seed: 5, farm: S(z).farm }), k = 0; const rnd = z.rng(3); while (L.now(st) && k++ < 200) st = L.auto(st, '', rnd); assert(st.over, 'オートの戦いが終わる');
+    const b = boot({ ...base, [A]: arms(arm('a1')), [F]: '{壊れ' }); await b.store.load(); const raw = b.raw(F); eq(await b.store.update((s) => { const x = L.start({ party: L.field(s.party, s.starter), equip: L.equip(s, true), boss: L.boss(7), no: 7, seed: 1, farm: s.farm }); x.over = 'win'; return b.resolve(s, L.settle(x)); }), true); eq([b.raw(F), S(b).battle.run.farmBad], [raw, true], '読めない周回の記録には書かない');
+  }
+  { // 周回のくじ: 表の割合と合う。連勝の倍率も合う
+    const z = boot(), L = z.L; for (const [kind, mul] of [['minion', 1], ['boss', 1], ['minion', 1.5], ['boss', 0.5]]) { const rnd = z.rng(77), D = L.rate[kind], N = 20000, c = { a: 0, s: 0, m: 0, t: 0 }; for (let i = 0; i < N; i++) { const r = L.roll({ kind, no: 8, mul }, rnd); c.a += r.arms.length; c.s += r.shard; c.m += Object.values(r.mats).reduce((x, y) => x + y, 0); c.t += r.ticket; }
+      assert(Math.abs(c.a / N - D.rate * mul) < 0.012 && Math.abs(c.s / N - D.shard * mul) < 0.03 && Math.abs(c.m / N - (D.mat + D.loot) * mul) < 0.015 && Math.abs(c.t / N - D.ticket * mul) < 0.006, `${kind} ${mul} ${JSON.stringify(c)}`); }
+    eq(Object.keys(L.roll({ kind: 'boss', no: 10 }, z.rng(1)).mats), ['rock']); eq(L.roll({ kind: 'boss', no: 15 }, z.rng(1)).mats, {});
+  }
+  { // チケット・作る・素材で重ねる・共通経験値・ビートラッシュ
+    const z = boot({ ...base, [A]: arms(arm('a1', 'hammer', { dup: 1 })), [F]: { v: 1, shard: 100, mats: { stone: 24, skin: 15, moon: 2 }, ticket: 1, exp: 700 } }), L = z.L; await z.store.load(); let s = S(z);
+    let g = L.gift(s.farm, [1, 2, 3, 6]); eq([g.ticket, g.ticketGot], [3, [3, 6]]); eq(L.gift(g, [1, 2, 3, 6]), g); eq(L.gift(g, [3, 6, 9]).ticket, 4);
+    const now = Date.now(); let d = null; for (let i = 0; i < 5; i++) { const p = L.pay(d, s.farm, now); assert(p.trainDaily && !p.farm); d = p.trainDaily; } eq(L.pay(d, s.farm, now).farm.ticket, 0); eq(L.pay(d, { ...s.farm, ticket: 0 }, now), null); eq(L.pay({ unreadable: true }, s.farm, now), null);
+    eq(L.craft(s, 'hammer', 'L', 'x'), null, '足りない'); eq(L.craft(s, 'spear', 'N', 'x'), null, 'ほかの場所の素材では作れない'); eq(await z.store.update((x) => L.craft(x, 'hammer', 'R', 'made')), true); eq([z.val(A).items[1].rarity, z.val(F).mats, z.val(F).shard], ['R', { skin: 3, moon: 2 }, 20], '使った分だけ減り、知らない素材は残る');
+    eq(await z.store.update((x) => L.loot(x, 'a1')), true); eq([z.val(A).items[0].dup, z.val(F).mats], [2, { moon: 2 }]); eq(L.loot(S(z), 'a1'), null);
+    const party = { members: [{ sp: 'Mocchi', exp: L.at(10) }, { sp: 'Tiger', exp: L.at(3) + 5 }, { sp: 'Suezo', exp: L.at(9) }], bank: {} }, p = L.plan(party, { exp: 700 }, 'Tiger'); eq([p.lv, p.top], [3, 10]); assert(p.max >= 6 && p.max < 10); eq(L.plan(party, { exp: 1e6 }, 'Tiger').max, 10, '隊でいちばん高い Lv まで');
+    const r = L.give(party, { exp: 700 }, 'Tiger', p.max); eq([L.lvOf(r.party.members[1].exp), r.farm.exp + r.cost, r.party.members[0].exp], [p.max, 700, party.members[0].exp]); eq(L.give(party, { exp: 700 }, 'Tiger', p.max + 1), null); eq(L.give(party, { exp: 1e6 }, 'Mocchi', 11), null);
+    const kills = ['minion', 'minion', 'minion', 'minion', 'minion', 'boss', 'minion'], a = L.rush(S(z), { no: 9, kills, rate: 0.8, seed: 55 }); eq(await z.store.update(() => a.patch), true); eq([a.out.best, z.val(F).rushBest], [true, { 9: 7 }]); eq(L.rush(S(z), { no: 9, kills, rate: 0.8, seed: 55 }), null, '同じ曲で2回は受け取らない');
+    assert(Object.values(L.mats).flat().every((id) => L.names[id]));
+    for (const raw of [{ v: 1, mats: [1], ticket: -4, streak: 'x', aura: { 7: 99 }, exp: NaN }, { v: 1 }]) { const f = z.state(raw).farm; eq([f.mats, f.ticket, f.streak, f.exp], [{}, 0, { no: 0, n: 0 }, 0]); assert((f.aura[7] || 0) <= 15); } eq(z.forSave(z.state({ v: 1, shard: 3 }).farm), { v: 1, shard: 3, owed: [] }, '使っていない項目は書き足さない');
   }
   console.log('OK 新しい武器の落ち方・育て方: 二重に渡さない・読めない時の控え・使った分だけ減る・確率の表と抽選が合う');
 })().catch((e) => { console.error(e); process.exit(1); });
