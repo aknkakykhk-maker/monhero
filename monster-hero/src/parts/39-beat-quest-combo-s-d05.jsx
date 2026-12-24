@@ -7,7 +7,7 @@ const BEAT_QUEST_SCENE_D05 = Object.freeze({
   flow: [[0, 500, 0], [500, 1000, 1], [1000, 1300, 2], [1300, 1700, 3], 'N', [1700, 8500]], again: [2450, 8300], key: [5700, 7300], hits: [4500, 4950, 6450],
   stage: {
     rigs: { Suezo: BEAT_QUEST_RIG_SUEZO },
-    tex: ['bgRed', 'skyR', 'cloudR0', 'cloudR1', 'bankR', 'grassR', 'landR', 'crag', 'gL', 'gB', 'gR', 'gW', 'ringL', 'ringB', 'dustR0', 'dustR1', 'fireB0', 'fireB1', 'dust0', 'bolt0', 'bolt1', 'bolt2', 'bolt3', 'streak', 'wave', 'crack', 'stone0', 'stone1', 'stone2'],
+    ground: ['#8a4a68', 0.35], tex: ['bgRed', 'skyR', 'cloudR0', 'cloudR1', 'bankR', 'grassR', 'landR', 'crag', 'gL', 'gB', 'gR', 'gW', 'ringL', 'ringB', 'dustR0', 'dustR1', 'fireB0', 'fireB1', 'dust0', 'bolt0', 'bolt1', 'bolt2', 'bolt3', 'streak', 'wave', 'crack', 'stone0', 'stone1', 'stone2'],
     team: [['im', 'red', 'ice'], ['im', 'gaze', 'sil']], foe: ['im', 'red', 'ice'],
     lit: { red: ['#c98a9c', '#ffc0a8', 9, -5], ice: ['#a4c4ff', '#ffffff', 0, -7, 1], gaze: ['#f0b8a4', '#efffa8', 9, -5], sil: ['#1c060c', '#ff8a6a', 0, -6, 1] },
     make: ({ make, lin, cloud, puff, glow, bolt, hs, bg, tex }) => {
