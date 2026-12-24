@@ -5,6 +5,7 @@ const beatQuestAiName = (id) => (BEAT_QUEST_ARM_INSC[id] || {}).name || '';
 const beatQuestAiSay = (x) => BEAT_QUEST_ARM_INSC[x.id].say(x.v);
 const BQAI_CSS = `
 .bqc .shop.ai p{margin:0}.bqc .own.ai{margin-top:0}
+.bqc.ai :is(.ln small,.pw.sl>div){word-break:keep-all;overflow-wrap:anywhere}
 .bqc.pick.ai .ln>span b{font-size:16px}.bqc.pick.ai .ln small{display:block;font-size:12px;line-height:1.4}`;
 const BeatQuestAiScreen = ({ story, first = '', wide = false, onBack, onTab, onKind, backLabel = '装備へ' }) => {
   const st = useBeatQuestStore(), [uid, setUid] = React.useState(first), [slot, setSlot] = React.useState(null), [take, setTake] = React.useState(''), [flash, setFlash] = React.useState(0), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), list = React.useRef(null);

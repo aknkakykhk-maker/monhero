@@ -186,3 +186,27 @@ const beatQuestGcRoll = ({ kind, spot = '', no = 1, chapter = 1, rate }, uid, rn
   const forms = beatQuestGcForms(spot, no), item = forms[Math.floor(rnd() * forms.length) % forms.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
   return beatQuestGcMake(item, rarity, Math.min(BEAT_QUEST_ARMOR_TIER_MAX, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion' }, rnd)), uid, rnd);
 };
+// 落ちた品を持ち物へ。武器(beatQuestFarmPut)と同じ1回の保存に入れる。どの戦いの分かは seed と step で決め、同じ戦いをもう一度受け取っても同じ品・同じ uid になる(2つに増えない)
+//   いっぱいの時・袋へ書けない時(段の控えが読めない・重ねた材料の片づけが残る)は、伝説と、書けない時の品を gearOwed(周回の記録の項目)に残し、次に書ける時に渡す。いっぱいの時のほかの品は、かけらに替える
+//   { got: 見せる並び, farm: 新しい周回の記録, gear?: 書く袋, melt: かけら }。何も落ちず、渡す物も無ければ null
+const BEAT_QUEST_GC_OWED_MAX = 60;
+const beatQuestGcOwed = (farm) => { const l = farm && farm.raw && farm.raw.gearOwed; return Array.isArray(l) ? l : []; };
+const beatQuestGcDrops = (kinds, { spot = '', no = 1, chapter = 1, mul = 1, rateOf, seed, step = 0 }) => {
+  if (!beatQuestGcOn()) return []; const rnd = beatQuestRng(((seed || 1) ^ (step + 41) * 2246822519) >>> 0), out = [];
+  kinds.forEach((kind, k) => { const { rate, n = 1 } = rateOf(kind); for (let i = 0; i < n; i++) { const it = beatQuestGcRoll({ kind, spot, no, chapter, rate: rate * mul }, `bqa-d${((seed || 1) >>> 0).toString(36)}-${step}-${k}-${i}`, rnd); if (it) out.push(it); } });
+  return out;
+};
+const beatQuestGcPut = (s, farm, drops, ready = true) => {
+  if (!beatQuestGcOn() || !s.farmOk) return null; const was = beatQuestGcOwed(farm), open = ready && !beatQuestGcGone(farm).length, items = s.gear.items.slice(), owed = [], got = []; let melt = 0;
+  const has = (l, uid) => l.some((x) => x && x.uid === uid), room = () => open && items.length < BEAT_QUEST_GEAR_MAX;
+  for (const x of was) { const ok = x && typeof x === 'object' && beatQuestArmorUidOk(x.uid) && beatQuestGcKind(x); if (open && ok && has(items, x.uid)) continue; if (ok && room()) items.push(x); else owed.push(x); } // 読めない物は捨てずに残す
+  for (const x of drops) {
+    if (has(items, x.uid) || has(owed, x.uid)) got.push(x);
+    else if (room()) { items.push(x); got.push(x); }
+    else if ((!open || x.rarity === 'L') && owed.length < BEAT_QUEST_GC_OWED_MAX) { owed.push(x); got.push({ ...x, later: true }); }
+    else { const n = BEAT_QUEST_ARM_SHARDS[x.rarity] || 0; melt += n; got.push({ ...x, melt: n }); }
+  }
+  const moved = items.length > s.gear.items.length, same = JSON.stringify(owed) === JSON.stringify(was); if (!drops.length && !moved && same) return null;
+  const { gearOwed: _o, ...raw } = farm.raw || {};
+  return { got, melt, farm: { ...farm, shard: beatQuestMatNum(farm.shard + melt), raw: same ? farm.raw : { ...raw, ...(owed.length ? { gearOwed: owed } : {}) } }, ...(moved ? { gear: { items } } : {}) };
+};
