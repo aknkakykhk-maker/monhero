@@ -504,6 +504,22 @@
       "role": "ビートクエストの合体技の場面で使う、ハムの体の切り分けと、しなる腕・目の形・つき出すこぶし。ハムの入る組で使い回す"
     },
     {
+      "file": "39-beat-quest-combo-rig-float.jsx",
+      "role": "ビートクエスト: 合体技の場面の、浮いている子の切り分け"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-ghost.jsx",
+      "role": "ビートクエスト: ゴーストの切り分け"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-spooky.jsx",
+      "role": "ビートクエスト: スプーキーの切り分け"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d17.jsx",
+      "role": "ビートクエスト: 合体技 d17 の場面"
+    },
+    {
       "file": "39-beat-quest-combo-s-d08.jsx",
       "role": "ビートクエストの合体技の場面 d08(ゴーレム + ライガー)。型は 39-beat-quest-combo-cuts.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
