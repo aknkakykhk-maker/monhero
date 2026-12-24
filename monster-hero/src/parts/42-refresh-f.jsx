@@ -631,6 +631,8 @@ ${U} .rbu-hint{position:absolute;left:0;right:0;bottom:max(12px,var(--mh-sa-bott
 ${U} .rbu-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 /* 背の低い縦(320×568) */
 @container (orientation:portrait) and (max-height:620px){${U} .rbu-stage{--h:104px;padding-bottom:30px}${U}[data-n="4"],${U}[data-n="5"]{--cy:19.5cqh;--pic:36px}${U}[data-n="4"] .rbu-stage,${U}[data-n="5"] .rbu-stage{--h:80px}${U}[data-n] .rbu-gain{padding:5px 4px 8px}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{padding-top:16px}${U} .rbu-gains{margin-top:8px;gap:6px}${U} .rbu-gain b{font-size:18px}${U}[data-n="4"] .rbu-gain u,${U}[data-n="5"] .rbu-gain u{display:none}${U} .rbu-hint{bottom:4px;font-size:12px}}
+/* 高さ621〜720(iPhone SE など)で、もらった物が4つ以上: 札の下の段に「押すと閉じる」が重なっていた。印を小さくして、下に1行ぶん空ける */
+@container (orientation:portrait) and (min-height:620.1px) and (max-height:720px){${U}:is([data-n="4"],[data-n="5"]){--cy:22cqh;--pic:38px}${U}:is([data-n="4"],[data-n="5"]) .rbu-stage{--h:92px;padding-bottom:34px}${U}:is([data-n="4"],[data-n="5"]) .rbu-gains{margin-top:8px;gap:7px}${U}:is([data-n="4"],[data-n="5"]) .rbu-hint{bottom:max(6px,var(--mh-sa-bottom,0px))}}
 /* 横: 印・題・もらった物を、まん中に縦に並べる */
 @container (orientation:landscape) and (max-height:520px){${U}[data-n]{--cy:29cqh}${U}[data-n="4"],${U}[data-n="5"]{--cy:28.5cqh}${U} .rbu-stage{--h:clamp(84px,27cqh,140px);padding-bottom:24px}${U} .rbu-emblem{margin-bottom:calc(var(--h)*-.42)}${U} .rbu-title{font-size:calc(var(--h)*.4)}${U} .rbu-kind{margin-top:1px;padding:1px 14px 3px}
 ${U} .rbu-band{margin-top:5px;padding:3px 0 4px}${U} .rbu-gains{margin-top:7px;max-width:740px;flex-wrap:nowrap;gap:7px}${U}[data-n] .rbu-gain{--pic:46px;flex:0 1 250px;max-width:none;flex-direction:row;gap:6px;padding:3px 10px 7px;text-align:left}${U}[data-n] .rbu-gain .pic{margin:0}${U}[data-n="4"] .rbu-gain,${U}[data-n="5"] .rbu-gain{--pic:40px;padding:13px 6px 7px;gap:4px}${U}[data-n] .rbu-gain small{white-space:nowrap}${U}[data-n="5"] .rbu-gain small{font-size:11.5px;letter-spacing:-.03em}${U} .rbu-gain b{font-size:19px}
@@ -821,6 +823,7 @@ ${G} .mh-mark,${G} .rbt-shop-disc{display:block;flex:none;width:19px;height:19px
 ${G}>button[aria-selected="false"] .mh-mark,${G}>button[aria-selected="false"] .rbt-shop-disc{opacity:.82}
 @media(max-width:359px){${G}>button{font-size:10px;letter-spacing:-.05em}}
 ${refreshBeatLand('R [data-rbt-shop]{--cols:4}')}
+@media(orientation:landscape) and (min-width:780px){${G}{--cols:6}}@media(orientation:portrait) and (min-height:780px){${RFB_H} [data-mh-view-rotation="true"] [data-rbt-shop]{--cols:6}} /* 左の列が300pxある横は2段にして、下のタブに隠さない */
 /* 小さい横(568×320): 左の列に分け札が3段とも入るよう、助手のひとことを省き、所持の数が切れないようにする */
 @media(orientation:landscape) and (max-height:359px){${L}:has(>[data-rbt-shop]) [data-assistant-bubble]{display:none!important}${L}:has(>[data-rbt-shop]) [data-market-balance]>span:first-child{display:none}${L}:has(>[data-rbt-shop])>header h2{font-size:15px}${G}>button{min-height:40px;padding:1px 0 2px}${G} .mh-mark,${G} .rbt-shop-disc{width:16px;height:16px}}
 `; };

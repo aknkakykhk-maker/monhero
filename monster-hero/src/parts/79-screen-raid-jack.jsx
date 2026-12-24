@@ -658,7 +658,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
         ) : (
           <PlateButton wide data-raid-jack-challenge disabled={!open || !totalsReady || !isOpenTier || closedTier || remaining <= 0}
             onClick={() => onChallenge(tab, current, 'battle')}>
-            {challengeLabel}
+            <span style={JA_LABEL_STYLE}>{jaWrap(challengeLabel)}</span>
           </PlateButton>
         )}
       </div>

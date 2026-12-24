@@ -24907,10 +24907,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* プレビュー中は上に帯が出るので、見出しが隠れないぶんだけ下げる */}
             <div className="shrink-0 text-center mb-2" style={{paddingTop:onboardingPreview?'calc(2.75rem + env(safe-area-inset-top))':'env(safe-area-inset-top)'}}>
               <h2 className="text-lg font-black italic text-indigo-300 uppercase tracking-widest">助手を選ぶ</h2>
-              <p className="text-[10px] text-slate-300 mt-1 leading-tight">冒険に付き添ってくれる助手を選んでください。「詳しく」で紹介が見られます。</p>
+              <p className="text-[10px] text-slate-300 mt-1 leading-tight" style={JA_LABEL_STYLE}>{jaWrap('冒険に付き添ってくれる助手を選んでください。「詳しく」で紹介が見られます。')}</p>
               <span data-assistant-pick-later className="mt-1.5 inline-block rounded-full bg-amber-300 px-3 py-1 text-[11px] font-black text-slate-950">あとからいつでも変えられます</span>
               {/* 助手の解放(2026-11-11)。これから始める人は、ほかの助手をカードを使って迎える */}
-              {assistantPartner.mode!=='all'&&RELEASE_FLAGS.assistantPartnerUnlock===true&&<p data-assistant-pick-partner-note className="text-[10px] text-cyan-200 mt-1.5 leading-tight">ほかの助手は、モンヒロバトルでその助手のアシストカードを使うと、助手として選べるようになります。</p>}
+              {assistantPartner.mode!=='all'&&RELEASE_FLAGS.assistantPartnerUnlock===true&&<p data-assistant-pick-partner-note className="text-[10px] text-cyan-200 mt-1.5 leading-tight" style={JA_LABEL_STYLE}>{jaWrap('ほかの助手は、モンヒロバトルでその助手のアシストカードを使うと、助手として選べるようになります。')}</p>}
             </div>
             {(()=>{
               const list=assistantsUnlockedFrom(rhythmEventStorySeen);
@@ -24928,7 +24928,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                             <AssistantFace who={who} size={56} accent={who.accent} expression="happy"/>
                             <span className="min-w-0 flex-1">
                               <span className="block text-[14px] font-black text-white">{who.name}</span>
-                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{color:who.accent}}>{who.tagline||''}</span>
+                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{...JA_WRAP_STYLE,color:who.accent}}>{jaWrap(who.tagline||'')}</span>
                             </span>
                           </button>
                           <button type="button" aria-label={`${who.name}の詳しい紹介`} aria-expanded={open} onClick={()=>setAssistantPickOpen(open?null:who.id)} className="shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-300 active:scale-95">詳しく{open?'▲':'›'}</button>
