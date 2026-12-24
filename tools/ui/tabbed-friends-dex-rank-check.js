@@ -42,6 +42,7 @@ const fakeFriends = () => {
 };
 
 async function run(browser, port, [w, h, top, safe, side, label]) {
+  const LAND = w > h, LOOK = SHOT_ONLY || LAND; // 横画面にはタブを出さない(社長 r1223-526)ので、出ていない事だけを見る
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: SHOT_DIR ? 2 : 1, serviceWorkers: 'block' });
   const page = await ctx.newPage(), errors = [], fake = fakeFriends(); let slow = 0;
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -75,7 +76,9 @@ async function run(browser, port, [w, h, top, safe, side, label]) {
   const go = async (id, wait) => { await tap(`[data-home-refresh-destination="${id}"]`); await page.locator(wait).first().waitFor({ timeout: 12000 }); };
   const HOME = 'main.mh-home-scene';
   // タブの位置と、一覧を最後まで送ったときのいちばん下の行
+  const none = async (name) => { if (LAND) check(`${label}: ${name}に下のタブを出さない`, await page.evaluate((q) => [...document.querySelectorAll(q)].every((e) => !e.getClientRects().length), NAV)); };
   const fit = async (name, last, frame) => {
+    if (LAND) return none(name);
     const m = await page.evaluate(([nav, q, s, f]) => {
       const n = document.querySelector(nav); if (!n) return { why: 'タブが無い' };
       const r = n.getBoundingClientRect(), rows = [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length), e = rows[rows.length - 1]; if (!e) return { why: '行が無い' };
@@ -104,14 +107,15 @@ async function run(browser, port, [w, h, top, safe, side, label]) {
     // ---- 図鑑 ----
     const openDex = async () => { await go('manage', '[data-mb-entry]'); await tap(btn(/^モンスター図鑑/)); await page.locator('[data-dex-list]').waitFor({ timeout: 10000 }); await page.waitForTimeout(500); };
     await openDex(); await shot('dex'); await fit('図鑑の一覧', '[data-dex-entry]', '[data-dex-list]'); await shot('dex-end');
-    await tap('[data-dex-entry][data-dex-entry-status="owned"]'); await page.waitForTimeout(500); await shot('dex-detail');
-    if (!SHOT_ONLY) {
+    await tap('[data-dex-entry][data-dex-entry-status="owned"]'); await page.waitForTimeout(500); await shot('dex-detail'); await none('図鑑の詳細');
+    if (!LOOK) {
       // 「能力」を押すと1行目が見えて、最後の行まで送れる(低い画面では札を丸ごと送る)
       await tap(page.locator('.mhrc-dexcard button').filter({ hasText: /^能力$/ })); const row = async (first) => page.evaluate((f) => { const c = document.querySelector('.mhrc-dexcard'), rows = [...document.querySelectorAll('[data-dex-tab-stats]>div')], e = f ? rows[0] : rows[rows.length - 1];
         if (!f) for (let p = e.parentElement; p && p !== c.parentElement; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) p.scrollTop = 1e6;
         const r = e.getBoundingClientRect(), k = c.getBoundingClientRect(), t = document.elementFromPoint(r.left + 8, r.top + r.height / 2); return { ok: r.top >= k.top && r.bottom <= k.bottom + 1 && !!t && e.contains(t), row: [Math.round(r.top), Math.round(r.bottom)], card: [Math.round(k.top), Math.round(k.bottom)] }; }, first);
       let m = await row(true); check(`${label}: 図鑑の「能力」を押すと中身の1行目が見える`, m.ok, JSON.stringify(m)); await shot('dex-stats');
       m = await row(false); check(`${label}: 図鑑の「能力」を最後まで読める`, m.ok, JSON.stringify(m));
+      check(`${label}: 「🔄横」で回している間は、下のタブを出さない`, await page.evaluate((q) => { const e = document.querySelector('.mh-app'), v = e.dataset.mhViewRotation; e.dataset.mhViewRotation = 'true'; const off = !document.querySelector(q).getClientRects().length; e.dataset.mhViewRotation = v; return off && !!document.querySelector(q).getClientRects().length; }, NAV));
       await tap('[data-dex-color-open]'); await page.waitForTimeout(300); await shot('dex-color'); await covered('図鑑の色の窓', '[data-dex-color-sheet]');
       await tap(page.locator('[data-dex-color-sheet] button').filter({ hasText: /^閉じる$/ }));
       await tap(btn(/染めてみる/)); await page.locator('[data-dex-try-dye]').waitFor({ timeout: 5000 }); await shot('dex-dye'); await covered('図鑑の「染めてみる」', '[data-dex-try-dye]');
@@ -130,8 +134,8 @@ async function run(browser, port, [w, h, top, safe, side, label]) {
     // ---- フレンド ----
     const openFriends = async (wait = true) => { await tap(btn('プロフィールを開く')); await tap(btn(/^フレンド/)); await page.locator('[data-friends-phase]').first().waitFor({ timeout: 10000 }); if (wait) { await page.locator('[data-friend-row]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(500); } };
     await openFriends(); await shot('friends'); await fit('フレンドの一覧', '[data-friend-row]', '[data-friends-phase]'); await shot('friends-end');
-    await tap('[data-friend-row]'); await page.locator('[data-friends-profile]').waitFor({ timeout: 6000 }); await page.waitForTimeout(500); await shot('friend-profile');
-    if (!SHOT_ONLY) {
+    await tap('[data-friend-row]'); await page.locator('[data-friends-profile]').waitFor({ timeout: 6000 }); await page.waitForTimeout(500); await shot('friend-profile'); await none('フレンドのプロフィール');
+    if (!LOOK) {
       await fit('フレンドのプロフィール', '[data-friends-profile] button', '[data-friends-profile]');
       await tap(btn('フレンドを解除')); await page.locator('[data-confirm-sheet]').waitFor({ timeout: 5000 }); await covered('フレンド解除の確認', '.mh-mframe'); await shot('friend-confirm');
       await tap(page.locator('.mh-mframe button').filter({ hasText: 'キャンセル' }));
@@ -145,28 +149,28 @@ async function run(browser, port, [w, h, top, safe, side, label]) {
 
     // ---- バトルのランキング(ブリーダーLv など) ----
     const openSys = async () => { await tap(btn(/モンヒロバトル/)); await tap('[data-battle-system-ranking]'); await page.locator('[data-battle-system-rank]').waitFor({ timeout: 8000 }); };
-    await openSys(); await page.waitForTimeout(1200); await shot('rank'); 
-    if (!SHOT_ONLY) {
+    await openSys(); await page.waitForTimeout(1200); await shot('rank'); await none('ランキング'); 
+    if (!LOOK) {
       await fit('ランキング', '[data-battle-system-rank] > p', '[data-battle-system-rank]');
       await tap(btn('戻る')); check(`${label}: ランキングの「戻る」はバトルの入口`, await page.locator('[data-battle-system-ranking]').count() === 1);
       slow = 1500; await tap('[data-battle-system-ranking]'); await go('manage', '[data-mb-entry]'); await page.waitForTimeout(2200); slow = 0; check(`${label}: 読み込み中に M/B管理へ移っても、移った先のまま`, await page.locator('[data-mb-entry]').count() === 1);
       await go('home', HOME); await tap(btn(/モンヒロバトル/)); check(`${label}: バトルを開き直すと、ランキングでなく入口が出る`, await page.locator('[data-battle-system-ranking]').count() === 1);
     } else { await tap(btn('戻る')); }
     // ---- モードごとのランキング ----
-    await tap('[data-battle-system]'); await tap('[data-mode-ranking-link]'); await page.waitForTimeout(1500); await shot('mode-rank');
-    if (!SHOT_ONLY) {
+    await tap('[data-battle-system]'); await tap('[data-mode-ranking-link]'); await page.waitForTimeout(1500); await shot('mode-rank'); await none('モードのランキング');
+    if (!LOOK) {
       check(`${label}: モードのランキングにタブが出る`, await page.locator(NAV).count() === 1);
       const m = await page.evaluate((nav) => { const n = document.querySelector(nav).getBoundingClientRect(), s = document.querySelector('.mhbs-screen').getBoundingClientRect(); const sc = [...document.querySelectorAll('.mhbs-screen *')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4 && e.clientHeight > 0).map((e) => { e.scrollTop = 1e6; return Math.round(e.clientHeight); }); return { ok: s.bottom <= n.top + 1 && sc.some((x) => x > 60), sc }; }, NAV);
       check(`${label}: モードのランキングの一覧が送れて、タブの上で終わる`, m.ok, JSON.stringify(m)); await shot('mode-rank-end');
       await go('home', HOME);
       // ---- モンヒロビートの全国ランキング ----
     }
-    if (SHOT_ONLY) { await page.reload(); await boot2(); }
+    if (LOOK) { await page.reload(); await boot2(); }
     await tap(btn(/モンヒロビート/)); await page.waitForTimeout(900);
     await tap(page.locator('[data-rhythm-mode-solo],[data-rhythm-mode="solo"]').or(btn(/ソロ|ひとりで/))); await page.waitForTimeout(1500);
     const rb = page.locator('[data-rhythm-demo-ranking]'); if (!(await rb.count())) await tap('[data-rhythm-song-card],[data-rhythm-song-id]');
-    await tap(rb); await page.locator('[data-rhythm-ranking]').waitFor({ timeout: 8000 }); await page.waitForTimeout(1500); await shot('beat-rank');
-    if (!SHOT_ONLY) {
+    await tap(rb); await page.locator('[data-rhythm-ranking]').waitFor({ timeout: 8000 }); await page.waitForTimeout(1500); await shot('beat-rank'); await none('ビートのランキング');
+    if (!LOOK) {
       await fit('モンヒロビートの全国ランキング', '[data-rhythm-ranking-list]>li', '[data-rhythm-ranking-scroll]'); await shot('beat-rank-end');
       await tap(page.locator('[data-rhythm-ranking] header button[aria-label="戻る"]')); check(`${label}: ビートのランキングの「戻る」は曲えらび`, await page.locator('[data-rhythm-ranking]').count() === 0 && await page.locator('[data-rhythm-demo-ranking]').count() > 0);
       slow = 1500; await tap('[data-rhythm-demo-ranking]'); await go('home', HOME); await page.waitForTimeout(2200); slow = 0;

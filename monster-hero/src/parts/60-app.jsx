@@ -22085,7 +22085,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           />
         )}
 
-        {(gameState==='MONSTER_DEX'||gameState==='MONSTER_DEX_DETAIL')&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+        {(gameState==='MONSTER_DEX'||gameState==='MONSTER_DEX_DETAIL')&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {gameState==='AUTO_SETTINGS'&&(()=>{
           const strategies = [
@@ -22624,7 +22624,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     <button key={key} role="tab" aria-selected={systemRankTab===key} onClick={()=>openSystemRank(key)} className={`mhbs-tab !min-h-[44px] text-[11px] active:scale-95 ${systemRankTab===key?'on':''}`}>{label}</button>
                   ))}
                 </div>
-                <div className="shrink-0 w-full mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:hidden"><AssistantBubble scene="ranking" compact/></div>
+                <div className="shrink-0 w-full mb-2"><AssistantBubble scene="ranking" compact/></div>
                 {systemRankTab==='breeder'&&<div className="flex-1 min-h-0 flex flex-col">{renderBreederRankingBody()}</div>}
                 {systemRankTab==='bond'&&<div className="flex-1 min-h-0 flex flex-col">{renderBondRankingBody()}</div>}
                 {systemRankTab==='power'&&<div className="flex-1 min-h-0 flex flex-col">{renderPowerRankingBody()}</div>}
@@ -22683,7 +22683,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {typeof AssistantLifeBattleHall==='function'&&!battleTutorial&&<AssistantLifeBattleHall metIds={assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag).map(who=>who.id)}/>}
               </div>
             </div>}
-            {(refreshBattleEntrance||(systemRankTab&&!battleTutorial&&!systemDebug))&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+            {(refreshBattleEntrance||(systemRankTab&&!battleTutorial&&!systemDebug))&&<HomeRefreshNav className={systemRankTab?'is-portrait-only':''} onNavigate={onHomeRefreshNavigate}/>}
           </div>);
         })()}
 
@@ -23067,7 +23067,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           </div>);
         })()}
 
-        {gameState==='BATTLE_SCORE_RANKING'&&!battleTutorial&&!debugBattle&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+        {gameState==='BATTLE_SCORE_RANKING'&&!battleTutorial&&!debugBattle&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {gameState==='MONSTER_LIST_MENU'&&(
           <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="モンスター一覧" accent="text-cyan-400" onBack={returnToHome}/><div className="w-full max-w-md mx-auto space-y-4 mt-[clamp(3.5rem,14vh,8rem)]"><button onClick={()=>setGameState('OWNED_MONSTERS')} className="w-full min-h-[72px] bg-cyan-950/50 border border-cyan-500/40 px-4 py-5 rounded-2xl font-black shadow-lg active:scale-[.98]">ベースモン</button><button onClick={()=>setGameState('MASU_MONS')} className="w-full min-h-[72px] bg-pink-950/50 border border-pink-500/40 px-4 py-5 rounded-2xl font-black shadow-lg active:scale-[.98]">マスモン</button></div></div>
@@ -24010,7 +24010,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           />
         )}
 
-        {gameState==='RHYTHM_RANKING'&&RHYTHM_MODE_PUBLIC_RELEASE&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+        {gameState==='RHYTHM_RANKING'&&RHYTHM_MODE_PUBLIC_RELEASE&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {gameState==='RHYTHM_DEBUG_SELECT'&&(
           // デバッグの全解放の曲えらび(2026-10-11 社長の依頼)。デバッグ設定からしか来られない(プレイヤーには見えない)。
@@ -24732,7 +24732,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           />
         )}
 
-        {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+        {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {/* BREEDER MARKET */}
         {gameState==='BREEDER_MARKET'&&(

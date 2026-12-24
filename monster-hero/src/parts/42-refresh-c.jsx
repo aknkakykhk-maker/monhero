@@ -189,9 +189,8 @@ ${RF_H} .mhrc-seal:has(>[width="34"]){width:64px;height:64px;margin:0 auto}
 @media(max-width:359px){${RF_H} [data-mh-screen]:has(>[data-dex-body])>.mh-screen-head h2{font-size:15px;letter-spacing:-.05em}${RF_H} [data-dex-side]>button>span:last-child{white-space:normal;word-break:keep-all;text-align:center;line-height:1.1}${RF_H} [data-dex-side]>button>.mh-mark{width:15px;height:15px}${RF_H} .mhrc-dexcard [data-dex-tab-skills] .grid{grid-template-columns:minmax(0,1fr)}}
 ${RF_H} .mhrc-dexcard [data-dex-tab-skills] .gap-2.font-mono{gap:5px;font-family:inherit;letter-spacing:-.05em;white-space:nowrap}
 ${RF_H} .mhrc-dexcard .py-12{padding-block:4px}
-/* 低い画面・横: 下のタブの分だけ札が低くなるので、中のタブの下だけでなく札を丸ごと送る(中身が1行も見えなくなるため・r1223-514) */
-@media(max-height:700px){${rfDexLow('')}}
-${rfDexLow('[data-mh-view-rotation="true"] ')}
+/* 低い縦画面: 下のタブの分だけ札が低くなるので、中のタブの下だけでなく札を丸ごと送る(中身が1行も見えなくなるため・r1223-514) */
+@media(orientation:portrait) and (max-height:700px){${rfDexLow('[data-mh-view-rotation="false"] ')}}
 /* 色の見本・染めてみる・アシストの詳細・魂格特性の窓: 石の額 */
 ${RF_H} :is([data-dex-color-sheet]>div,[data-dex-try-dye]>div,[data-rfc-teach],[data-rfc-window]){border:3px solid transparent!important;background:linear-gradient(#14231ef2,#101c18f2) padding-box,var(--rf-st) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,var(--st-gold) border-box!important;color:#fff6dc;box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}
 ${RF_H} :is([data-dex-color-sheet] .bg-slate-800,[data-dex-try-dye]>div>button,[data-dex-try-dye] .bg-slate-800,[data-rfc-teach]>button,[data-rfc-window]>button){border:2px solid transparent;color:#fff6dc;background:var(--rc0);${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
