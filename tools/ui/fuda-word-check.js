@@ -4,14 +4,14 @@
 //
 // 「札」は開発の中の呼び名で、遊ぶ人には何を指すか伝わらない。画面の文・助手の台詞・ヘルプでは
 // 指す物ごとの言葉にする(大会の案内・技のカード・ラベル・表示・ボタン・欄など)。TERMS.md「札は画面の文で使わない」。
-// 見ない物: コメント・識別子・CSS・過去の更新履歴(changelog.js)・カードゲームの決まった言葉
+// 見ない物: コメント・識別子・CSS・過去の更新履歴(changelog.js)・分けて作った写し(…-list.js・…-body.js。元の help.js は見る)・カードゲームの決まった言葉
 // (手札・山札・捨て札・切り札(切札)・名札・値札・改札・荷札・表札・千札・入札)。
 //
 // 直し終わっていない場所は PENDING に入れておく(直したら外す。空になるまで減らす)。
 const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..', '..');
-const SKIP_FILES = new Set(['changelog.js', 'assistant-chat-digest.json']);
+const SKIP_FILES = new Set(['changelog.js', 'changelog-list.js', 'changelog-body.js', 'help-list.js', 'help-body.js', 'assistant-chat-digest.json']);
 const PENDING = new Set([]);
 // 保存値・内部キーとして残っている言葉(作戦の保存を読み込めるよう変えない。画面には「重いカード」などと別の文字で出す。2026-11-15 社長OK)
 const SAVED_VALUES = /重い札|使えない札|付ける札をただにする/g;
