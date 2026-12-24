@@ -35,6 +35,9 @@ const HOME_REFRESH_NAV_CSS = `
 .mh-home-refresh-nav button:active:not(:disabled){transform:translateY(1px);background:#45553f}
 .mh-home-refresh-nav button:focus-visible{outline:2px solid var(--mh-gold,#d8bb76);outline-offset:-2px}
 .mh-home-refresh-nav button:disabled{opacity:.55;cursor:default}
+/* 縦画面だけに出す画面(フレンド・図鑑・ランキング。社長 r1223-526「縦だけ出して公開」)。横持ちと「🔄横」では場所も取らない */
+@media(orientation:landscape){.mh-home-refresh-nav.is-portrait-only{display:none}}
+[data-mh-view-rotation="true"] .mh-home-refresh-nav.is-portrait-only{display:none}
 /* Centered full-width docks only add any part of the horizontal safe inset their parent has not already reserved.
    The padded management, battle and rhythm shells, and the MonSuc portal, already own their insets. */
 @media(orientation:landscape){

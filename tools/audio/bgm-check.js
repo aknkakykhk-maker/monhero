@@ -132,7 +132,10 @@ const clickByText = (page, text) => page.evaluate((t) => {
   const startBtn = page.getByRole('button', { name: 'TAP TO START' });
   // 起動の扉(21-boot-door.jsx)の形: 始める前でも「設定」を開ける。まだ音が切れている時でも、試聴が鳴ること(2026-12-23「読み込めませんでした」になっていた)
   const door = await page.evaluate(() => typeof bootDoorOn === 'function' && bootDoorOn());
+  // 扉の形では、1回目「画面をタップ」(first-tap.js が押す)でタイトルの曲が鳴り始める。設定を開く前の、ここまでの記録で確かめる
+  let doorLog = null;
   if (door) {
+    await page.waitForTimeout(2500); doorLog = await page.evaluate(() => JSON.parse(JSON.stringify(window.__bgm)));
     await page.locator('.bd-btn.is-set').click(); await page.waitForTimeout(600);
     await clickByText(page, 'BGMアレンジ'); await page.waitForTimeout(800);
     await page.locator('[data-bgm-scene="clear"]').click(); await page.locator('[data-bgm-track="ichika_home"]').click();
@@ -150,7 +153,7 @@ const clickByText = (page, text) => page.evaluate((t) => {
   const started = (log, file) => log.events.filter((e) => e.t === 'start' && e.url === file);
 
   // --- ① タイトルの既定BGM(Monster Hero -Another-)が実際に鳴り始める ---
-  let log = await dump();
+  let log = doorLog || await dump();
   // 50秒より長い場面の曲は、丸ごと解かず約20秒ずつ区切って鳴らす(14-audio.jsx の BGM_LONG_SEC・2026-12-06 r1206-023 追記1)。
   //   区切りの音源は解いた大きさが曲と違うのでファイル名が付かない。そのときは、鳴っている曲の口(__mhAudioDiagnose の playing)で曲を確かめる。
   //   区切って鳴らす曲の輪(終わり→頭)は区切りを予約してつなぐので、音源1つの loop には出ない(輪の継ぎ目は long-bgm-chunk-check.js が録って確かめる)

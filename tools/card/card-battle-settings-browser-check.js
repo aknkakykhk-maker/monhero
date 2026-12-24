@@ -95,7 +95,9 @@ const EXTREME = { motion: 'OFF', shake: 'OFF', damageNum: 'OFF', think: 'FAST2',
     await page.waitForSelector('[data-card-options]', { timeout: 8000 });
     if (SHOT) { await page.waitForTimeout(500); await shot('options-1'); }
     const keys = await page.evaluate(() => [...document.querySelectorAll('[data-card-setting]')].map((e) => e.getAttribute('data-card-setting')));
-    check('① オプションに対戦中の設定が全部並ぶ', Object.keys(EXTREME).every((k) => keys.includes(k)) && keys.includes('quickAutoStart'), keys.join(','));
+    // 「裏のクイック周回」のスイッチは、遠征の公開の印が入なら出ない・切なら出る(2026-12-24)。選んだ値はどちらでも残る(下の検査)
+    const expeditionOut = /const EXPEDITION_RELEASE = true;/.test(require('fs').readFileSync(require('path').resolve(__dirname, '../../monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8'));
+    check('① オプションに対戦中の設定が全部並ぶ(裏のクイック周回は、遠征の印が切の時だけ)', Object.keys(EXTREME).every((k) => keys.includes(k)) && keys.includes('quickAutoStart') === !expeditionOut, keys.join(','));
     for (const [k, v] of Object.entries(EXTREME)) {
       const btn = page.locator(`[data-card-setting="${k}"] [data-card-setting-option="${v}"]`);
       await btn.scrollIntoViewIfNeeded();

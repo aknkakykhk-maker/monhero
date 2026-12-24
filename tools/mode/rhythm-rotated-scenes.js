@@ -138,7 +138,7 @@ const QUEST_INIT = () => {
 const QUEST = [
   { id: 'クエストのお話', covers: [], go: async (t) => { await t.mode(); await t.tap('[data-rhythm-mode-hub]', { ms: 1800 }); return t.wait('[data-beat-quest]', 12000); } },
   { id: 'クエストの戦い', covers: ['state:RHYTHM_QUEST'], go: async (t) => { for (let i = 0; i < 5 && !(await t.has('[data-beat-quest-battle]')); i++) { if (!(await t.text(/^(スキップ|飛ばす)$/, 900))) await t.text(/^(次へ|はい|OK|はじめる.*|.*はじめる)$/, 900); } await t.s.wait(900); return t.has('[data-beat-quest-battle]'); } },
-  { id: 'クエストの戦いの記録', covers: [], go: async (t) => t.text(/戦いの記録/) },
+  { id: 'クエストの戦いの記録', covers: [], go: async (t) => t.text(/^記録$/) },
 ];
 
 const GROUPS = [

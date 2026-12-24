@@ -18,7 +18,7 @@ const GROWTH_FX_KINDS = Object.freeze({
   beat:    { color: '#a3e635', deep: '#3f6212', icon: '🎵', particle: '♪', label: 'ビートLv' },
   breeder: { color: '#60a5fa', deep: '#1e40af', icon: '🛡️', particle: '◆', label: 'ブリーダーLv' },
   // 助手ライフの裏クイックを止めた・閉じたときの結果の一言(text だけを出す札。ゲージ・数字は出さない)
-  quick:   { color: '#e879f9', deep: '#86198f', icon: '⚡', particle: '⚔', label: '裏クイック' },
+  quick:   { color: '#e879f9', deep: '#86198f', icon: '⚡', particle: '⚔', get label() { return typeof expeditionOn === 'function' && expeditionOn() ? 'クイック' : '裏クイック'; } },
 });
 const growthFxKind = (kind) => GROWTH_FX_KINDS[kind] || GROWTH_FX_KINDS.bond;
 

@@ -59,7 +59,7 @@ const CASEBOOK_CSS = `
 .mh-cb-page i{flex:none;font-style:normal;font-size:13px;font-weight:900;color:#ffd96a;white-space:nowrap}
 .mh-cb-page.big{min-height:64px}.mh-cb-page.big b{font-size:16px}
 .mh-cb-page.wide{grid-column:1/-1}.mh-cb-more{display:grid;gap:12px;align-content:start}
-@media(max-width:355px){.mh-cb-page{padding-inline:8px;gap:4px}.mh-cb-page.big b{font-size:13px}}
+@media(max-width:355px){.mh-cb-list[data-one] .mh-cb-foot b{font-size:18px;white-space:nowrap}.mh-cb-page{padding-inline:8px;gap:4px}.mh-cb-page.big b{font-size:13px}}
 .mh-cb .mh-xmas-paper{border:1.5px solid #3f5c4d;background:#1b352d;color:#fff3d6}
 /* 横の低い画面: 見出しを上の1段にして、下を2列で使い切る(左の列を空けない) */
 @media(orientation:landscape) and (max-height:520px){
@@ -108,7 +108,7 @@ const CasebookPages = ({ script, save, disabled, onOpen }) => {
       {CASEBOOK_PAGE_ORDER.map((key) => pages.find((p) => p.key === key)).filter(Boolean).map((p, i) => (
         <button key={p.key} type="button" data-casebook-page={p.key} disabled={disabled || !!p.off} onClick={() => onOpen(p.key)}
           className={`mh-cb-page${i < 3 ? ' big' : ''}${i === 0 ? ' wide' : ''}`}>
-          <span className="t"><b>{p.label}</b><small>{p.off ? p.offHint : p.sub}</small></span>
+          <span className="t"><b>{p.label}</b><small style={JA_LABEL_STYLE}>{jaWrap(p.off ? p.offHint : p.sub)}</small></span>
           {!p.off && p.cnt ? <i>{p.cnt}</i> : null}{p.spine ? <XmasNovelSpine {...p.spine} /> : null}
         </button>
       ))}

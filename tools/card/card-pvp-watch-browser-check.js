@@ -19,7 +19,7 @@
 //      帯を閉じると、下のボタンは「観戦の一覧へ戻る」(2026-10-27 社長「観戦だと投了したら終わったのがわからない」「どちらがいつ投了したか」)
 const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
-const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+const { eventStorySeed, expeditionWithoutTime } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 8939;
 const SHOT = process.env.SHOT_DIR || '';
@@ -269,7 +269,7 @@ const pvpGo = async (page, sel) => { await page.locator(sel).first().click(); aw
     await C.locator('[data-card-watch-leave]').click();
     await C.locator('[data-card-pvp="idle"]').waitFor({ timeout: 10000 });
     const afterC = await C.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_')).map((k) => [k, localStorage.getItem(k)])));
-    const changed = Object.keys({ ...beforeC2, ...afterC }).filter((k) => beforeC2[k] !== afterC[k] && !/^mh_(last_|session|boot|app_open|bgm|se_|ui_|debug|visit|playtime|screen_trail_v1|crash_watch_v1)/.test(k)); // mh_crash_watch_v1 … 落ちたときの記録の「いまの様子」(15秒ごとに上書き) // mh_screen_trail_v1 … 画面の出来事を最近30件だけ残す記録(10-core・新しいキー) // 遊んだ時間(mh_playtime_v1)は時間がたてば書かれる(観戦とは関係ない)
+    const changed = Object.keys({ ...beforeC2, ...afterC }).filter((k) => (k === 'mh_expedition_v1' ? expeditionWithoutTime(beforeC2[k]) !== expeditionWithoutTime(afterC[k]) : beforeC2[k] !== afterC[k]) && !/^mh_(last_|session|boot|app_open|bgm|se_|ui_|debug|visit|playtime|screen_trail_v1|crash_watch_v1)/.test(k)); // mh_crash_watch_v1 … 落ちたときの記録の「いまの様子」(15秒ごとに上書き) // mh_screen_trail_v1 … 画面の出来事を最近30件だけ残す記録(10-core・新しいキー) // 遊んだ時間(mh_playtime_v1)は時間がたてば書かれる(観戦とは関係ない)
     check('⑦ 観戦をやめると、マルチ対戦の入口へ戻る', true);
     check('⑧ 観戦では保存を書き換えない', changed.length === 0 && !!beforeC, changed.join(', '));
     check('⑧ 実行時エラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));

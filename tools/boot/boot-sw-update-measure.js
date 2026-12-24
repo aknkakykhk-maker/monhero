@@ -61,7 +61,7 @@ const probe = () => {
       if (st.querySelector('.mhb-art.is-on')) mark('art');
     }
     if (document.querySelector('.mh-boot-screen')) { mark('react'); mocchi = true; }
-    if (R.marks.ready == null && [...document.querySelectorAll('button')].some((b) => /TAP TO START/.test(b.textContent || ''))) {
+    if (R.marks.ready == null && [...document.querySelectorAll('button')].some((b) => /画面をタップ|TAP TO START/.test(b.textContent || ''))) {
       mark('ready');
       for (const e of performance.getEntriesByType('resource')) if (/game-system\.compiled|\/game\//.test(e.name) && R.marks.gameJs == null) R.marks.gameJs = Math.round(e.responseEnd);
     }

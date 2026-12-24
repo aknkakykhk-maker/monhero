@@ -50,6 +50,9 @@ function normalize(raw) {
   if (parseAt(raw.recordStart) != null) out.recordStart = raw.recordStart;
   out.calibrations = Array.isArray(raw.calibrations) ? raw.calibrations.filter((c) => c && parseAt(c.at) != null && Number.isFinite(c.percent)) : [];
   out.snapshots = Array.isArray(raw.snapshots) ? raw.snapshots.filter((s) => s && parseAt(s.at) != null && s.sessions && typeof s.sessions === 'object') : [];
+  // 記録が抜けていた期間(会話の表が古かった等)。この期間の量は数えず「分からない」と出す
+  const u = raw.unknown;
+  if (u && parseAt(u.from) != null && parseAt(u.to) != null) out.unknown = { from: u.from, to: u.to, note: String(u.note || '') };
   out.snapshots.sort((a, b) => parseAt(a.at) - parseAt(b.at));
   out.calibrations.sort((a, b) => parseAt(a.at) - parseAt(b.at));
   return out;
@@ -161,7 +164,8 @@ function summarize(data, now = null) {
   const conv = (usd) => (cal ? usd * cal.rate : usd);
   const unit = cal ? '%' : 'ドル';
   const depts = [...DEPT_ORDER, OTHER];
-  const from = data.recordStart ? parseAt(data.recordStart) : -Infinity;
+  const gapTo = data.unknown ? parseAt(data.unknown.to) : null;
+  const from = Math.max(data.recordStart ? parseAt(data.recordStart) : -Infinity, gapTo == null ? -Infinity : gapTo);
 
   // 日ごと: 記録の終わりの日(夜中の記録は前日)に入れる。recordStart より前の分は入れない
   const dayMap = new Map();
@@ -217,10 +221,13 @@ function summarize(data, now = null) {
         return a.p + cal.rate * (cumulativeAt(ivs, t) - cumulativeAt(ivs, a.t));
       }
       const base = Math.max(ws, from);
+      // 抜けた期間から始まる週は、合わせ込みが無ければ残りが分からない
+      if (gapTo != null && ws < gapTo) return null;
       if (t < base || !ivs.length || ivs[0].start > base) return null;
       return cal.rate * (cumulativeAt(ivs, t) - cumulativeAt(ivs, base));
     };
-    const times = data.snapshots.map((x) => parseAt(x.at)).filter((t) => t >= from);
+    // 抜けた期間の直後の記録は起点だけなので点にしない(残り100%と読めてしまう)
+    const times = data.snapshots.map((x) => parseAt(x.at)).filter((t) => (gapTo == null ? t >= from : t > from));
     // 週の始まりも点にする(残り100%)。前後の記録がそろっているときだけ
     const firstT = ivs.length ? ivs[0].start : Infinity;
     const lastT2 = ivs.length ? ivs[ivs.length - 1].end : -Infinity;
