@@ -115,6 +115,7 @@ const beatQuestExRun = (st, i, parts, q, team) => {
 };
 // 撃つ: 満タンの子を1〜3体。組が合体技の表(39-beat-quest-combo.jsx)にあれば、それぞれの EX の上に合体技の分が足される。
 //   番は進まない(その後、いつもどおり技を選ぶ)。だれも撃てない時は、そのままの状態を返す
+const beatQuestExForce = (m) => Math.max(Number(m.pow) || 0, Number(m.wise) || 0) || Number(m.atk) || 0;
 const beatQuestExFire = (st0, list) => {
   const now = beatQuestTurnNow(st0), ready = beatQuestExReady(st0), go = [...new Set(Array.isArray(list) ? list : [])].filter((i) => ready.includes(i)).slice(0, 3);
   if (!go.length || !now || now.who !== 'ally') return st0;
@@ -126,7 +127,8 @@ const beatQuestExFire = (st0, list) => {
     const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = 0; m.xc = (Number(m.xc) || 0) + 1;
     rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i), q) });
   }
-  const cv = hit ? beatQuestExRun(st, team[0], pick(hit.c.parts, team[0]), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
+  const lead = team.length ? team.reduce((a, i) => (beatQuestExForce(st.members[i]) > beatQuestExForce(st.members[a]) ? i : a), team[0]) : 0; // 威力は、合体した子の中でいちばん強い子の力(選んだ順では変わらない)
+  const cv = hit ? beatQuestExRun(st, lead, pick(hit.c.parts, lead), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
   st.log.push({ k: 'ex', i: go[0], list: rows, ...(hit ? { combo: hit.c.id, team, cv } : {}), v: rows.reduce((n, x) => n + x.v, cv) }); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
   return st;
 };
