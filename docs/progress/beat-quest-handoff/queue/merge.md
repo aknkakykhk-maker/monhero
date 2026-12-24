@@ -229,6 +229,7 @@
 | visual-retry-missed-1224 | シクミくん2 | claude/visual-retry-missed-1224 | 6e54cc51d60180069fa91820ecb25556728be249 | 2026-12-24 12:58 | 2026-12-24 14:29 | マージ済み | [#10708](https://github.com/aknkakykhk-maker/monhero/pull/10708) | 撮り比べ: 撮れなかった画面も1回だけ撮り直す。CI 全部成功【2026-12-24 14:29 マージ係: CI 全部成功・main 9d0a6682 へ】 |
 | beat-quest-d02-t15-20261224 | ビークエくん17 | claude/beat-quest-d02-t15-20261224 | 4ced221ce8ebff8f8e6ef866294496c10ded47b3 | 2026-12-24 19:46 | 2026-12-24 19:47 | 処理中 | 未作成 | 送る |
 | deployed-check-race-1224 | シクミくん2 | claude/deployed-check-race-1224 | 792175ade55dfb9c9ac23b8e9ef14875bfd59890 | 2026-12-24 19:55 | 2026-12-24 19:55 | 準備済み | [#10743](https://github.com/aknkakykhk-maker/monhero/pull/10743) | 本番の版の確かめ: 途中でほかの PR が公開されただけなら赤にしない。CI 全部成功 |
+| beat-quest-fx-board-20261224 | ビークエくん42 | claude/beat-quest-fx-board-20261224 | be3a3f654b00c2b6cef605290dc183b657737b6a | 2026-12-24 20:10 | 2026-12-24 20:10 | 準備済み | 未作成 | 効果の板・三色だんご・始めの大写し(印は切) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
