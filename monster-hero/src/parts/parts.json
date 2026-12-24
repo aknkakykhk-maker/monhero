@@ -472,8 +472,12 @@
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
-      "file": "39-beat-quest-combo-r-suezo-golem.jsx",
-      "role": "ビートクエストの合体技で動かす、スエゾー・ゴーレムの体(切り分け・関節・まぶた・舌)。使うのは 39-beat-quest-combo-s-d06.jsx など"
+      "file": "39-beat-quest-combo-rig-golem.jsx",
+      "role": "ビートクエストの合体技で共通の、ゴーレムの切り分け(肩・肘・こぶし・胴・頭・足)。焼く beatQuestGolemArt と、描く beatQuestGolemKit(焼けるこぶし・持つ物・こぶしの場所)"
+    },
+    {
+      "file": "39-beat-quest-combo-r-suezo.jsx",
+      "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
     },
     {
       "file": "39-beat-quest-combo-s-d06.jsx",
