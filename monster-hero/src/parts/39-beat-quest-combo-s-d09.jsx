@@ -1,6 +1,0 @@
-const BEAT_QUEST_SCENE_D09 = Object.freeze({
-  flow: [[0, 9000]], again: [0, 5000], key: [0, 1500], hits: [90000], se: [],
-  stage: { tex: [], team: [['im'], ['im', 'night']], foe: ['im'], rigs: { Golem: BEAT_QUEST_GOLEM_RIG, Ham: BEAT_QUEST_HAM_RIG } },
-  draw: (K0, t) => { const K = beatQuestStageKit(K0), { g, W, H, cap } = K, [go, ha] = cap.map((q) => q.art), { ham, paw, reach } = beatQuestHamKit(K), i = Math.floor(t / 100) - 10; K.fill('#6f9ad0');
-    const P = [{}, { armL: { a: 1 }, armR: { a: 1 } }, { armL: { a: 1.6, curl: 0.4 }, armR: { a: 1.6, curl: 0.4 }, face: 'round' }, { armL: { a: -0.6, curl: -0.8, front: true }, armR: { a: 1.3, curl: 0.5 }, face: 'shut', pose: { body: [0.12] } }, { armL: { a: -0.7, front: true, z: 1.3 }, armR: { a: -0.7, front: true, z: 1.3 }, face: 'closed' }, { pose: { head: [0.2, 0, -14], el: [-0.25], er: [0.25], hl: [0.3], hr: [-0.3], fl: [-0.3], fr: [0.3] }, face: 'spin' }, { armL: { a: 0.8 }, armR: { a: 1.8, curl: 0.6 }, skin: 'night', pose: { hl: [0.6], hr: [0.4] } }][i];
-    if (P) ham(ha, W / 2, H * 0.85, H * 0.75, P); else { reach(ha, W * 0.2, H * 0.3, 30, W * 0.35, H * 0.4, 60); paw(ha, W * 0.35, H * 0.42, 90); const G = beatQuestGolemKit(K); G.fist(go, W * 0.6, H * 0.7, 160, { heat: 0 }); } } });

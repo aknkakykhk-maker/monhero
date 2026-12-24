@@ -1,0 +1,20 @@
+// ── 合体技の場面: ゴーレムの、こちらへつき出したこぶし(正面)と、肩からこぶしへ太くなる腕(d08・d09 で使う) ──
+// 体は 39-beat-quest-combo-rig-golem.jsx。ここは、立ち絵に無い正面の形だけを描く。色は腕の画素から取るので、腕だけ染めた子でも合う
+const beatQuestGolemFist = (K) => {
+  const { g, A, X } = K, keep = A.fistTone || (A.fistTone = new Map());
+  const tones = (o, skin = 'im') => { if (!keep.has(skin)) { const r = X.tex(`golem-${skin}`), p = r && r.P.fore1, at = (x, y, c) => { try { const d = p.cv.getContext('2d').getImageData(Math.round((x - p.b[0]) * p.cv.width / p.b[2]), Math.round((y - p.b[1]) * p.cv.height / p.b[3]), 1, 1).data; return d[3] > 200 ? [d[0], d[1], d[2]] : c; } catch (_) { return c; } }, mid = at(240, 600, [193, 172, 151]), dark = at(308, 604, [139, 122, 102]), s = (c, k = 1) => `rgb(${c.map((v) => Math.min(255, Math.round(v * k))).join()})`; keep.set(skin, { rim: s(mid, 1.32), hi: s(mid, 1.15), mid: s(mid), low: s(mid, 0.86), dark: s(dark), deep: s(dark, 0.42) }); } return keep.get(skin); };
+  const poly = (p, f, line, w) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fillStyle = f; g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); } };
+  // こちらへつき出したこぶし(正面)。(x,y) まん中・r 半分の幅。heat 0〜1 で、みぞが熱く光る
+  const fist = (o, x, y, r, { skin = 'im', rot = 0, heat = 0, flip = false, a = 1 } = {}) => { if (!o || a <= 0) return; const c = tones(o, skin); g.save(); g.globalAlpha *= a; g.translate(x, y); g.rotate(rot); g.scale(flip ? -r : r, r); const w = 0.022;
+    poly([-1.04, -0.5, -0.86, -0.82, -0.3, -0.96, 0.4, -0.95, 0.92, -0.76, 1.08, -0.42, 1.1, 0.3, 0.86, 0.72, 0.2, 0.9, -0.56, 0.88, -0.98, 0.56], c.deep, c.deep, 0.05);
+    if (heat > 0) { g.save(); g.globalAlpha *= heat; g.fillStyle = '#ff9a3c'; g.fillRect(-0.96, -0.62, 1.94, 1.3); g.restore(); }
+    const X4 = [-1.0, -0.5, 0.02, 0.54, 1.03], T4 = [-0.76, -0.92, -0.91, -0.74], M4 = [-0.4, -0.5, -0.49, -0.38], B4 = [0.2, 0.26, 0.27, 0.2];
+    for (let i = 0; i < 4; i++) { const l = X4[i] + 0.025, e = X4[i + 1] - 0.025, s = (i - 1.5) * 0.03; poly([l + 0.07 - s, T4[i] + (i < 1 ? 0.09 : 0.01), e - 0.05 - s, T4[i] + (i > 2 ? 0.1 : 0), e, M4[i], l, M4[i]], i < 2 ? c.hi : c.mid, c.rim, w); poly([l, M4[i] + 0.02, e, M4[i] + 0.02, e - 0.02, B4[i], l + 0.03, B4[i]], i < 2 ? c.mid : c.low, c.rim, w); poly([e - 0.12, M4[i] + 0.03, e, M4[i] + 0.03, e - 0.02, B4[i], e - 0.09, B4[i]], c.dark); poly([l + 0.03, B4[i] + 0.02, e - 0.02, B4[i] + 0.02, e - 0.08, B4[i] + 0.2, l + 0.1, B4[i] + 0.2], c.dark); }
+    poly([0.2, 0.5, 0.98, 0.34, 0.8, 0.68, 0.24, 0.82], c.dark, c.deep, w); poly([-1.0, 0.24, -0.5, 0.12, 0.34, 0.3, 0.46, 0.5, 0.22, 0.74, -0.5, 0.8, -0.94, 0.54], c.mid, c.rim, w); poly([-1.0, 0.24, -0.5, 0.12, 0.34, 0.3, 0.1, 0.4, -0.5, 0.3, -0.92, 0.38], c.hi); poly([0.46, 0.5, 0.22, 0.74, 0.02, 0.62, 0.1, 0.4, 0.34, 0.3], c.low); poly([-0.94, 0.54, -0.5, 0.64, 0.02, 0.62, 0.22, 0.74, -0.5, 0.8], c.dark);
+    g.restore(); };
+  // 肩からこぶしへ、こちらに向かって太くなる前腕
+  const reach = (o, x0, y0, r0, x1, y1, r1, { skin = 'im' } = {}) => { const c = tones(o, skin), an = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(an), ny = Math.cos(an), P = (u, v) => { const r = r0 + (r1 - r0) * u; return [x0 + (x1 - x0) * u + nx * v * r, y0 + (y1 - y0) * u + ny * v * r]; }, q = (l) => l.flatMap(([u, v]) => P(u, v)), w = r1 * 0.03; poly(q([[0, -0.9], [0.5, -0.86], [1, -0.8], [1, 0.8], [0.5, 0.9], [0, 0.9]]), c.dark, c.deep, w * 2); poly(q([[0, -0.86], [0.42, -0.84], [0.42, 0.2], [0, 0.3]]), c.low, c.rim, w); poly(q([[0.48, -0.86], [1, -0.78], [1, 0.3], [0.48, 0.24]]), c.mid, c.rim, w); };
+  // 横へ伸ばした腕(画面の右・肩 1.42)の、わきの下の石。体より先に描く。k 0〜1 … 腕を下ろすと引っこむ
+  const under = (x, foot, h, k, skin = 'im') => { if (k <= 0) return; const c = tones(null, skin), z = h / 911; g.save(); g.globalAlpha *= Math.min(1, k); g.translate(x, foot); g.scale(z, z); g.translate(-533, -962); poly([730, 300, 716, 470, 812, 432, 1000, 402, 1010, 330], c.dark, c.deep, 5); poly([740, 330, 762, 392, 1000, 362, 1000, 320], c.low); g.restore(); };
+  return { fist, reach, under };
+};
