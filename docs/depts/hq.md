@@ -23,11 +23,11 @@ node tools/ctx.js brief               いまの状態
 - node tools/rules-index-check.js(決まり・手引きを触ったとき)
 - node tools/team/decision-lock-check.js(台帳の進め方・道具・フックを触ったとき)
 - node tools/team/requests-check.js(台帳・追跡表を触ったとき)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 社長の決めの本文は node tools/ctx.js decisions hq の「窓口」の分(docs/rules/DECISIONS_NOW.md)。ここには道具の打ち方だけを置く
 - 新しい会話は node tools/ctx.js newsession <部> "<仕事>" の出力どおりに作る。担当が替わる役(検査係・マージ係・ミハリ・見回り係…)は、作った直後に node tools/ctx.js who set <役> <session> で書き換える。知らせを送る前に who <役> で今の会話を引く
 - 頼む前に node tools/ctx.js take --list で、同じ仕事を誰かが持っていないか見る。見回りでは「止めている」の待つ相手を1件ずつ確かめる(社長の合図待ちなら、本当に聞いてあるか)

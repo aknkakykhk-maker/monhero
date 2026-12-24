@@ -355,6 +355,7 @@ description: 見た目の決まり — the game-wide look-and-feel rules for モ
 ## 14. 窓
 
 - 形は1つ: **題の帯 → 中身(ここだけ送る)→ 足のボタン**(`ModalSheet`。助手ライフは `AluSheet`)。足はいつも見える
+- **画面の箱(`.mh-screen-shell`)の中に `fixed inset-0` を手書きしない。** 下のタブが窓の上に乗り、足のボタンが押せなくなる。`ModalSheet` を使うか、`windowOnTop` / 手書きの窓をそのまま包む `shellWindow`(`41-screen-ui.jsx`)で箱の外へ出す(`tabbed-window-trap-check.js` が止める)
 - 閉じる手段は系統で1つ(共通は足の「閉じる」・助手ライフは右上の ✕)。1つの窓に両方置かない
 - 地は不透明。うしろは暗い幕。幕を押すと閉じる(保存中は閉じさせない)
 - 足のボタンは「キャンセル(左・副)/ はい(右・主)」の順。消す操作は `danger`

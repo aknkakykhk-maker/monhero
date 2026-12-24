@@ -103,7 +103,7 @@ check('0になった瞬間だけ大きく1度知らせる',
   //   後片付けが走って「消すタイマー」を解除してしまう(コンボ演出で実際に踏んだ形)
   &&game.includes('},[lifeDownCount]);'));
 check('倒れているあいだは画面のふちを赤く縁取る',
-  game.includes("{lifeState==='down'&&<div data-rhythm-down-vignette")
+  game.includes("{lifeState==='down'&&<img data-rhythm-down-vignette src={rhythmDownVignetteUrl()}")
   &&html.includes('[data-rhythm-down-vignette]{'));
 check('動きを減らす設定の端末では、色と表示だけにする',
   /@media \(prefers-reduced-motion:reduce\)\{[\s\S]{0,600}?\[data-rhythm-down-vignette\]/.test(html));

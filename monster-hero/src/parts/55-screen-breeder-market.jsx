@@ -678,7 +678,7 @@ function BreederMarketScreen({
         </div>
       </div></>}
 
-      {sheet&&<MarketPurchaseSheet
+      {sheet&&shellWindow(<MarketPurchaseSheet
         item={sheet.item}
         balance={balanceOf(marketCurrencyOf(sheet.item))}
         stackable={!!sheet.stackable}
@@ -692,7 +692,7 @@ function BreederMarketScreen({
         error={marketExchangeError}
         onConfirm={confirmSheet}
         onCancel={closeSheet}
-      />}
+      />)}
       {rebirth&&<DiscRebirthFx mon={ALL_PLAYER_MONSTERS[rebirth.monsterId]} discIcon={rebirth.discIcon} onClose={()=>setRebirth(null)}/>}
     </div>
   );

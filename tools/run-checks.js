@@ -207,7 +207,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
   { re: /^monster-hero\/src\/parts\/(42-refresh-f|77-screen-rhythm-multi|43-player-rank-ui)\.jsx$|^tools\/mode\/(rhythm-mode-top-check|lib\/safari-button)\.js$/, checks: ['mode/rhythm-mode-top-check.js'], why: 'モード選びの上の帯(周回の札)とソロライブの札。iPhone の Safari だけで中身が縮むボタンも見つける' },
-  { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-select-quiet-check\.js$/, checks: ['mode/rhythm-select-quiet-check.js'], why: '裏の周回を回しながら曲えらびに居る時、戦いの1手ごとに曲えらびを作り直していないか。押しても古い値で動かないか(r1223-166)' },
+  { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-select-quiet-check\.js$/, checks: ['mode/rhythm-select-quiet-check.js'], why: '裏の周回を回しながら曲えらびに居る時、戦いの1手ごとに曲えらびを作り直していないか。押しても古い値で動かないか。試聴の円盤が画面を塗り直し続けないか(r1223-166・r1223-286)' },
   { re: /^monster-hero\/(src\/parts\/(30-rhythm-play|30-rhythm-scene-light|30-rhythm-hud-look|77-screen-rhythm-multi)\.jsx|data\/rhythm-lane-svg\.js)$|^tools\/mode\/(rhythm-play-layers-check\.js|song-files\/common\.txt|singularity\/runtime\.js)$/, checks: ['mode/rhythm-play-layers-check.js'], why: '月蝕で道が動く演奏画面の、iPhone が持つ画面いっぱいの面が増えていないか(6本の仕切り線などで240MBになっていた・r1223-166)' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-spectate-start-check\.js$/, checks: ['mode/rhythm-multi-spectate-start-check.js'], why: 'マルチの観戦で、始まる前から見ても・見ている人が古い版でも、ノーツ・進みの棒・判定の数・観戦の曲が止まらないか(r1115-204)' },
   { re: /^monster-hero\/src\/parts\/(10-core|30-rhythm-play|60-app|77-screen-rhythm-multi)\.jsx$|^tools\/ui\/rhythm-multi-play-guard-check\.js$/, checks: ['ui/rhythm-multi-play-guard-check.js'], why: 'マルチの演奏中に、押していないのに画面が外へ替わろうとしたら止まるか(r1115-006)' },
@@ -456,6 +456,8 @@ function checkTokens(command) {
 // 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身・
 //   変えた部品(src/parts)のファイルを読む検査。2026-12-22: #10469 が 30-rhythm-play.jsx を変えたのに、それを読む検査13本が
 //   60秒を超えるというだけで回らず、2本が赤のまま main に入った。変えた物を直に見る検査は、長くても必ず回す
+//   変えた行の名前を見ている検査・その画面を名指しした決まりで選ばれた検査(下の near)。2026-12-24 r1223-278 社長「直した画面の分は回す」:
+//   HOME の配置・日本語の折れ方・曲の行の収まりなどが、直した画面を見る物なのに60秒を超えるだけで夜へ回っていた
 const NIGHTLY_ONLY_SEC = 60;
 // 名前で夜へ移した検査(社長の決め r1222-016・一覧は run-checks-night.json)。時間の表に実測が無い・古い物もここで決まる。
 // 直した画面に関わるときは残す: 変えた行の名前を見ている検査・その画面に絞った決まりで名指しされた検査
@@ -463,15 +465,20 @@ const NIGHT_LIST = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'run-
 function nightlyOnly(picked, kind, times, reads = new Set(), specific = new Set()) {
   const required = new Set(REQUIRED.map(c => c.replace(/ --check$/, '')));
   const always = new Set(alwaysChecks());
-  const near = c => ['ident', 'identFile'].includes(kind && kind.get(c)) || specific.has(c);
-  const long = c => NIGHT_LIST.has(c) ? !near(c) : Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC;
+  // 撮り比べだけは別: 全画面のまま残すと長いので、いつもここで外し、keepVisualCompare が画面を絞って戻す
+  const near = c => c !== VISUAL_COMPARE && (['ident', 'identFile'].includes(kind && kind.get(c)) || specific.has(c));
+  const long = c => !near(c) && (NIGHT_LIST.has(c) || (Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC));
   return picked.filter(c => long(c) && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
 }
-// 撮り比べが夜送りになったとき、変わった部品が出る画面だけに絞って残す。絞った画面は環境変数で撮り比べへ渡す(名前は変えない: 台の分け方・赤の見分けがそのまま効く)
+// 撮り比べが夜送りになったとき(道具そのものを直したとき以外はいつも)、変わった部品が出る画面だけに絞って残す。絞った画面は環境変数で撮り比べへ渡す(名前は変えない: 台の分け方・赤の見分けがそのまま効く)
 const VISUAL_COMPARE = 'browser/visual-compare-check.js';
 function keepVisualCompare(heavy, files, base) {
   if (!heavy.includes(VISUAL_COMPARE)) return '';
-  const { scenes, why } = require('./browser/scene-parts').scenesFor(files, changedHunks(files, base));
+  const SP = require('./browser/scene-parts'), { scenes: found, why } = SP.scenesFor(files, changedHunks(files, base));
+  // 「意図した違い」の控えを直したときは、控えに書いた画面も撮る
+  const INTENDED = 'tools/browser/visual-intended.json';
+  if (files.includes(INTENDED)) { try { for (const e of JSON.parse(fs.readFileSync(path.join(REPO_ROOT, INTENDED), 'utf8')).entries || []) if (!found.includes(e.scene)) { found.push(e.scene); why.set(e.scene, '控えに書いた画面'); } } catch { /* 書き方の誤りは visual-intended-check.js が知らせる */ } }
+  const scenes = SP.IDS.filter(id => found.includes(id));
   if (!scenes.length) return '';
   process.env.MH_VC_ONLY = scenes.join(',');
   return `撮り比べ: 変わった部品が出る ${scenes.length} 画面だけ撮る(残りは夜): ${scenes.map(id => `${id}←${why.get(id)}`).join(' / ')}`;
