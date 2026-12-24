@@ -759,6 +759,7 @@ const BeatQuestScene = ({ b, onDone }) => {
 // 演奏中の札(ターン制のときだけ)。敵の札・だれの何の技か・ここまでのダメージは BeatQuestPlayFront がレーンの外(左右の上の空き)へ出す。
 //   前は技の帯を判定線の下に横いっぱいに出していて、レーンの手前を覆っていた(社長 12/15「完全アウト」)
 const BeatQuestTurnFx = ({ quest }) => {
+  if (quest && quest.rush) return <BeatQuestRushFront quest={quest} />;
   if (!quest || !quest.turn || !quest.label) return null;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
@@ -870,6 +871,7 @@ const beatQuestQuietLoading = () => !!BEAT_QUEST_TURN_LIVE.playing;
 const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIVE, { q, unit: Number(q && q.unit) || 0, dealt: 0, n: 0, w: 0, logAt }); };
 // precise … JUST MARVELOUS(演奏の部品の preciseHit)。玉と数字をいちばん大きく見せる(#9903 で JUST MARVELOUS がいちばん強くなった)
 const beatQuestTurnOnJudge = (q, judgment, precise = false) => {
+  if (q && q.rush) { beatQuestRushOnJudge(q, judgment, precise); return; } // ビートラッシュ(39-beat-quest-rush-ui.jsx)
   const L = BEAT_QUEST_TURN_LIVE; if (L.q !== q) beatQuestTurnLiveStart(q, L.logAt);
   const W = q && q.habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   const w = Number(W[judgment]) || 0;
@@ -1048,8 +1050,9 @@ main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-pos="AUTO"],main
 main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="AUTO"],main[data-rhythm-quest-back] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="HUD"]{left:auto;right:3%;top:20%}
 @keyframes bqvInL{0%{transform:translateX(-40%);opacity:0}100%{transform:none;opacity:1}}
 @keyframes bqvInR{0%{transform:translateX(40%);opacity:0}100%{transform:none;opacity:1}}
-/* レーンは奥からせり上がる(位置を測るのに響かないよう transform は使わず、下から見せていく) */
-main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s cubic-bezier(.2,.9,.3,1) both}
+/* 終わったら切り抜きの指定を残さない(both だと演奏の間ずっと切り抜いたまま描き、描く側が1コマ約1.6ms重かった・12/24)。
+   レーンは奥からせり上がる(位置を測るのに響かないよう transform は使わず、下から見せていく) */
+main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s cubic-bezier(.2,.9,.3,1) backwards}
 @keyframes bqvLaneRise{0%{clip-path:inset(70% 0 0 0);opacity:0}100%{clip-path:inset(0 0 0 0);opacity:1}}
 /* 戦いの画面から演奏へ: 演奏の奥に敷いた戦いの画面が、押した瞬間の見た目(くっきり)から薄くなる。演奏から戻ったら、フィニッシュのあとに敵と味方が左右から戻る */
 .bqv-back .bqv-faint{animation:bqvFaint .45s ease-out both}
@@ -2698,6 +2701,16 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqp-next.now{padding:5px 12px}.bqp-next.now strong{font-size:24px}.bqp-next.now img{width:36px;height:36px}
  .bqv-camp .bqp-order .now img,.bqv-camp .bqp-order img.now{width:30px;height:30px}
  .bqv-camp .bqp-order img{width:22px;height:22px}
+}
+/* 縦の低い画面(縦320×568 など): 技が4つ並んでも戦場が低くならないよう、技の札を2段に詰める(効果の字は威力の右。入りきらない時だけ3段目へ折れる) */
+@container bqcamp (max-width:425px) and (max-height:620px){
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:not(.rest){display:flex;flex-flow:row wrap;place-content:center flex-start;align-items:center;gap:0 4px;padding:2px 7px;min-height:44px}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:not(.rest)>b{flex:1 0 100%;min-width:0;font-size:14px}
+ .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .p0{left:19cqw;width:42cqw}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art{width:56cqw} /* 次の敵の攻撃の札の右に立つ。顔にかけない */
+ .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub{right:8px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) :is(.bqp-sub>.tag:first-of-type,.bqp-sub>.steps+.tag){left:auto;right:0;top:0}
+ .bqp-main:not(.bqp-wide) .bqp-nums{gap:4px;font-size:10px;letter-spacing:-.4px;white-space:nowrap}.bqp-main:not(.bqp-wide) .bqp-nums strong{margin-left:1px;font-size:14px;line-height:1.15}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxs{margin-left:auto;flex:none;max-width:100%;column-gap:3px;row-gap:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxc{line-height:1.1}
+ .bqp-main:not(.bqp-wide) .bqp-mem{padding-block:4px 2px}.bqp-main:not(.bqp-wide) .bqp-mem .nm b{line-height:1.15}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem .gt{margin-top:0}.bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:12px;line-height:12px}
 }
 /* 横: 左に戦場と隊・右に行動 */
 .bqv-camp .bqp-wide{display:grid;grid-template-columns:minmax(0,64fr) minmax(0,36fr);grid-template-rows:minmax(0,1fr) auto}

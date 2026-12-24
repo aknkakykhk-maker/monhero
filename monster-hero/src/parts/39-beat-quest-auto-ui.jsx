@@ -195,7 +195,7 @@ const BeatQuestLapScreen = ({ no, tier = 2, wide = false, onBack }) => {
   const st = useBeatQuestStore(), [bad, setBad] = React.useState(false), foe = BEAT_QUEST_STORY_FOES[no], ep = beatQuestStoryEpisode(no), forms = beatQuestFarmForms('', no), rare = no >= BEAT_QUEST_FARM_FROM.L ? 'L' : no >= BEAT_QUEST_FARM_FROM.R ? 'R' : 'U', mats = beatQuestMatsOf('', no) || [];
   const mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null;
   const bg = beatQuestLapPlace(no), go = async () => { setBad(false); if (!await beatQuestLapBegin(no, tier)) setBad(true); };
-  const read = () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null)), rush = BEAT_QUEST_RUSH_ENTRY.begin;
+  const read = () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null)), rush = st.farmOk ? BEAT_QUEST_RUSH_ENTRY.begin : null; // 周回の記録が読めない間は、ラッシュで受け取れないので出さない
   return (<div data-mh-screen data-beat-quest data-beat-quest-lap={no} className="mhqg bqq"><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '')}</style>
     <div className="mhqg-hd"><ScreenHead title={`第${ep ? ep.no : no}話`} onBack={onBack} backLabel="地図へ" compact right={beatQuestGearHeadRight(<ChipButton data-beat-quest-lap-story onClick={read}>お話を読む</ChipButton>)} /></div>
     <div className="sc" style={bg}><div className="nm"><b>{foe ? foe.name : 'ボス'}</b>{ep ? ep.title : ''}</div><div className="lv">Lv.{no}</div>{foe ? <div className="m"><img src={(mon && (mon.imgUrl || mon.iconUrl)) || ''} alt="" draggable={false} /></div> : null}</div>

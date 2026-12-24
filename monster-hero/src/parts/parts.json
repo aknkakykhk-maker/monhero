@@ -460,6 +460,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-rush.jsx",
+      "role": "ビートクエストのビートラッシュ(1曲でまとめて戦う・r1223-343・344)の計算だけ: 敵の硬さの表 BEAT_QUEST_RUSH・曲の前に1手のダメージを出す beatQuestRushPower・演奏中の足し引き beatQuestRushTap・曲の終わりに渡す形 beatQuestRushEnd。落ちる物は 39-beat-quest-auto.jsx の beatQuestRushLoot",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
     },
@@ -493,6 +498,14 @@
     {
       "file": "39-beat-quest-auto-ui.jsx",
       "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
+    },
+    {
+      "file": "39-beat-quest-rush-ui.jsx",
+      "role": "ビートクエストのビートラッシュの演奏中の画面(r1223-390 案B 一騎打ち)と、始める beatQuestRushBegin・演奏へ渡す形 beatQuestRushConfig・曲の終わり beatQuestRushDone。計算は 39-beat-quest-rush.jsx・曲えらびは 60-app.jsx(レイドと同じ借り方)・受け取りは 39-beat-quest-auto-ui.jsx の beatQuestRushSettle(終わりの2行でつなぐ)"
+    },
+    {
+      "file": "39-beat-quest-rush-result.jsx",
+      "role": "ビートクエストのビートラッシュの結果の画面 BeatQuestRushResult(r1223-391・406・407): 倒した敵の山と隊・経験値の棒・落ちた物。中身は 39-beat-quest-rush-ui.jsx の BEAT_QUEST_RUSH_LAST から読むだけ"
     },
     {
       "file": "39-beat-quest-combo-lines.jsx",
