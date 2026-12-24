@@ -19,7 +19,10 @@ const SIZES = [[844, 390, 47, 21, '切り欠きのある iPhone'], [932, 430, 59
   try {
     const { page, fatal } = await m.exports.boot(browser, false, { width: 844, height: 390 }, 'Normal'); await page.waitForSelector('[data-expedition-chip="2460"]', { timeout: 20000 });
     await page.evaluate(() => document.querySelector('[data-expedition-chip]').click()); await page.waitForSelector('[data-expedition="get"]', { timeout: 8000 });
-    for (const [w, h, x, b, name] of SIZES) {
+    // 周が10倍たまった時(桁が1つ増える)も、同じ大きさで見る。画面はそのままに、受け取る周だけを替えられないので、保存を替えて開き直す
+    for (const laps of [2460, 24600]) {
+    if (laps !== 2460) { await page.evaluate((n) => { const v = JSON.parse(localStorage.getItem('mh_expedition_v1')); v.pool.Normal = { laps: n, units: n }; localStorage.setItem('mh_expedition_v1', JSON.stringify(v)); }, laps + 0.2); await page.evaluate(() => [...document.querySelectorAll('.xpd button')].find((e) => /ホームへ戻る/.test(e.textContent + (e.getAttribute('aria-label') || ''))).click()); await page.waitForTimeout(1200); await page.evaluate(() => document.querySelector('[data-expedition-chip]').click()); await page.waitForSelector(`[data-expedition-laps="${laps}"]`, { timeout: 8000 }); }
+    for (const [w, h, x, b, size] of SIZES) { const name = `${size}・${laps}周`;
       await page.setViewportSize({ width: w, height: h });
       await page.evaluate(([x, b]) => { for (const e of [document.documentElement, document.querySelector('.xpd')]) { e.style.setProperty('--mh-sa-left', `${x}px`); e.style.setProperty('--mh-sa-right', `${x}px`); e.style.setProperty('--mh-sa-bottom', `${b}px`); } }, [x, b]); await page.waitForTimeout(400);
       const r = await page.evaluate(() => {
@@ -29,11 +32,13 @@ const SIZES = [[844, 390, 47, 21, '切り欠きのある iPhone'], [932, 430, 59
         const rng = document.createRange(), folds = [];
         for (const e of document.querySelectorAll('.xpd .rw > span:not(.mhg-ico)')) for (const w of ['ブリーダー', '経験値', '(合計)', 'ダイヤ', 'プシュケー']) { const tw = document.createTreeWalker(e, 4); for (let n; (n = tw.nextNode());) { const i = n.data.indexOf(w); if (i < 0) continue; rng.setStart(n, i); rng.setEnd(n, i + w.length); if (new Set([...rng.getClientRects()].map((c) => Math.round(c.top))).size > 1) folds.push(w); } }
         const over = [...document.querySelectorAll('.xpd .rw')].filter((e) => { const p = e.closest('section').getBoundingClientRect(), q = e.lastElementChild.getBoundingClientRect(); return q.right > p.right - 4; }).map((e) => e.textContent);
+        const diff = document.querySelector('[data-expedition-difficulty]').getBoundingClientRect(), hid = h => h.bottom > document.querySelector('[data-expedition-next]').getBoundingClientRect().top + 2; if (hid(diff) && innerHeight >= 375) bad.push('難易度の行がボタンに隠れる');
         return { bad, folds, over, more };
       });
       check(`${w}×${h} ${name}: 下の2つのボタンが切れない(送っても留まる)`, r.bad.length === 0, r.bad.join(' / ') || `列の余り ${r.more}px`);
       check(`${w}×${h} ${name}: ごほうびの名前が言葉の途中で折れず、数が枠に収まる`, !r.folds.length && !r.over.length, [...r.folds, ...r.over].join('・'));
-      if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await page.screenshot({ path: path.join(SHOT, `受け取り-${w}-${x}.png`) }); }
+      if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await page.screenshot({ path: path.join(SHOT, `受け取り-${w}-${x}${laps === 2460 ? '' : '-多い'}.png`) }); }
+    }
     }
     check('エラーが出ない', fatal.length === 0, fatal.join(' / '));
   } finally { await browser.close(); server.close(); }
