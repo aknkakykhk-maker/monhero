@@ -1239,6 +1239,7 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 狭い端末でも現在の味方の体力とガッツを下の操作板に隠さない。 */
 .bqv-camp .bqv-mast .mh-screen-head{grid-template-columns:max-content minmax(0,1fr) max-content}
 .bqv-camp .bqv-mast h2{white-space:nowrap}
+@media (max-width:359px){.bqv-camp .bqv-mast .mh-screen-head h2{font-size:15px;letter-spacing:0}}
 .bqv-camp .bqv-foe .nm b{white-space:nowrap;overflow-wrap:normal;text-overflow:ellipsis;letter-spacing:-.02em}
 .bqv-camp .bqv-foe .info,.bqv-camp .bqv-low{z-index:1}
 .bqv-camp .bqv-chip.hate.aim{background:none;color:#7c3025}
@@ -2740,7 +2741,8 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
 @keyframes bqboutBreath{to{transform:scale(1.012,.985)}}
 .mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:42%;top:-68cqh}.mhqs.bqp.bqx.bqbout .ko-stamp{top:44%}.mhqs-foe:is(.bqbout,.bqbout-still) .bqp-foe-nm{display:none}
-@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:26%;top:-60cqh;font-size:min(14cqw,24cqh)}}
+@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:26%;top:-60cqh;font-size:min(14cqw,24cqh)}.mhqs.bqp.bqbout .hit-readout{top:36%!important}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}}
+@container (orientation:portrait) and (max-height:620px){.mhqs.bqp.bqx.bqbout .ko-stamp{top:49%}}
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
 .mhqs.bqp.bqx .num{animation:none!important;opacity:1;transform:none!important;transform-origin:right center}

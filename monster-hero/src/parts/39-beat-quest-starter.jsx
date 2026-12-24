@@ -58,7 +58,9 @@ const beatQuestStarterCast = () => {
   const nm = (sp) => (typeof beatQuestMonName === 'function' ? beatQuestMonName(sp) : sp);
   if (!st) return { has: false, pickSp: '', pick: '相棒', j1: '仲間', j2: '仲間', rest: BEAT_QUEST_STARTER_MATES.map(nm).join('と') };
   const mates = beatQuestStarterMatesOf(st.pick);
-  return { has: true, pickSp: st.pick, pick: nm(st.pick), j1: nm(mates[0]), j2: nm(mates[1]), rest: BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== st.pick).map(nm).join('と') };
+  // 自分の隊の子は、付けた名前で呼ぶ(付けていない子は種族の名前)。中庭に残る子(rest)は隊にいないので種族の名前のまま
+  const look = (BEAT_QUEST_STORE.get().party || {}).look || {}, own = (sp) => (look[sp] && look[sp].name) || nm(sp);
+  return { has: true, pickSp: st.pick, pick: own(st.pick), j1: own(mates[0]), j2: own(mates[1]), rest: BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== st.pick).map(nm).join('と') };
 };
 const beatQuestStarterLineOk = (l, c) => {
   const n = l && l.need; if (!n) return true;
