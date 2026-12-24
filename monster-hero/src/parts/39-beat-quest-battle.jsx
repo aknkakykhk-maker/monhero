@@ -1655,7 +1655,7 @@ const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false
   const marks = [...(danger ? [{ t: inc.lo >= m.hp ? '倒される' : '危ない', k: 'danger' }] : []), ...(vs === 'good' ? [{ t: '得意', k: 'good' }] : vs === 'bad' ? [{ t: '苦手', k: 'down' }] : []), ...beatQuestMarksOf(m)];
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100))}%`;
   return (
-    <div data-beat-quest-mem className={`bqp-mem${now ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${danger ? ' danger' : ''}`}>
+    <div data-beat-quest-mem className={`bqp-mem${now ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${danger ? ' danger' : ''}`} style={ex ? { '--c': beatQuestExTint(m.sp) } : undefined}>
       <p className="nm"><b>{name}</b><BeatQuestEl el={el} s /><small>Lv.{m.lv}</small></p>
       <p className="lf"><b>{m.hp}</b><small>/{m.hpMax}</small></p>
       <div className="bqv-bar" data-beat-quest-mem-hp role="img" aria-label={`ライフ ${m.hp}/${m.hpMax}`}><i style={{ width: pct(m.hp, m.hpMax) }} />{inc && m.hp > 0 ? <><i className="pred" style={{ left: pct(Math.max(0, m.hp - inc.v), m.hpMax), width: pct(Math.min(m.hp, inc.v) - Math.min(m.hp, inc.lo), m.hpMax) }} /><i className="pred lo" style={{ left: pct(Math.max(0, m.hp - inc.lo), m.hpMax), width: pct(Math.min(m.hp, inc.lo), m.hpMax) }} /></> : null}</div>
@@ -1673,7 +1673,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const fp = beatQuestPredictFoe(b);
   const foeEl = beatQuestElOf(b.foe.sp);
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
-  const icons = beatQuestOrderIcons(b, !live), exReady = !live && now && now.who === 'ally' ? beatQuestExReady(b) : [];
+  const icons = beatQuestOrderIcons(b, !live), exReady = !live && now && now.who === 'ally' ? beatQuestExReady(b) : [], exTrio = !!b.armed && b.members.length > 2 && b.members.every((m) => m.hp > 0 && m.x >= BEAT_QUEST_EX_RULE.max);
   const active = !live && now ? now : null;
   const foeTurn = active && active.who === 'foe';
   const turnToken = active ? `${beatQuestSceneKey(b)}|${b.round}|${active.who}|${active.i}` : '';
@@ -1697,7 +1697,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
     <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} style={backdrop}>
       <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
-        {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp && fp.hit.includes(i) ? fp : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
+        {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp && fp.hit.includes(i) ? fp : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
       </div>
       {!last && b.foe.phase === 0 ? log : null}
       {panel}

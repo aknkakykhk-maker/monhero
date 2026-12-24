@@ -5,12 +5,25 @@ const BEAT_QUEST_EX_MARKS = Object.freeze({ atk: '攻撃↑', take: '守り↑',
 const beatQuestExLogText = (l) => (Array.isArray(l.ex) ? l.ex : []).map((e) => ({ bolt: `・追い打ち ${e.v}`, counter: `・反撃 ${e.v}`, bloomed: `・花が返す ${e.v}`, miss: '・まどって空振り', dodge: '・ひらりとかわした', stage: `・全員のガッツ +${e.v}` })[e.k] || '').join('');
 
 const BEAT_QUEST_EX_CSS = `
-.bqx-g{display:flex;align-items:center;gap:6px;width:calc(100% + 8px);min-height:22px;margin:4px -4px 0;padding:0 7px;border:0;background:#22150d;color:#c9b08a;font:900 12px/1 inherit;transform:skewX(-7deg);text-align:left}
-.bqx-g em{font-size:15px;font-style:italic;flex:none}.bqx-g .b{flex:1;height:8px;background:#0c0705}.bqx-g .b i{display:block;height:100%;background:#eba323}.bqx-g b{flex:none;font-size:13px;color:#fff1d2;font-variant-numeric:tabular-nums}
-button.bqx-g{min-height:44px;margin-top:2px;background:#f2ac26;color:#6d1509;border-bottom:4px solid #8d4a0e;justify-content:space-between}button.bqx-g em{font-size:18px}button.bqx-g b{color:#6d1509;font-size:14px}
-button.bqx-g[aria-pressed=true]{background:#ffdf62;outline:2px solid #fff7cf}
+.bqx-g{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;width:calc(100% + 6px);min-height:40px;margin:5px -3px 1px;padding:0 9px 0 8px;border:0;background:none;color:#fff;font-weight:900;line-height:1;transform:skewX(-7deg);text-align:left}
+.bqx-g .tube{position:absolute;inset:0;overflow:hidden;background:#1b110b;box-shadow:inset 0 0 0 2px #4b3220,inset 0 3px 0 3px #0a0503}
+.bqx-g .tube i{position:absolute;left:2px;top:2px;bottom:2px;width:calc(100% - 4px);transform:scaleX(var(--v,0));transform-origin:left}
+.bqx-g .tube .gain{background:#fffbe0}.bqx-g .tube .fill{background:linear-gradient(#fff9 0 3px,#fff3 3px 38%,#0000 38% 74%,#0004 74%),var(--c)}
+.bqx-g .tube u{position:absolute;top:2px;bottom:2px;width:2px;background:#0a050399}.bqx-g .tube s{position:absolute;top:0;bottom:0;width:4px;margin-left:-3px;background:#fff;box-shadow:0 0 8px 3px var(--c)}
+.bqx-g em,.bqx-g b{position:relative;z-index:3;flex:none;text-shadow:0 2px 0 #160a05,0 0 3px #160a05,2px 0 0 #160a05,-2px 0 0 #160a05,0 -1px 0 #160a05}
+.bqx-g em{font-size:19px;font-style:italic;letter-spacing:-.5px}.bqx-g b{font-size:22px;font-variant-numeric:tabular-nums}.bqx-g b small{font-size:12px;margin-left:1px}
+.bqx-g .up{position:absolute;z-index:4;right:0;bottom:calc(100% - 2px);padding:3px 7px;font-size:15px;line-height:1;color:#fff;background:#1b110b;border-bottom:3px solid var(--c);animation:bqxUp 1.5s ease-out both}
+.bqx-g.full{min-height:44px}.bqx-g.full .tube{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 0 14px 4px var(--c)}.bqx-g.full em{font-size:22px}.bqx-g.full b{font-size:17px}
+.bqx-g.full em,.bqx-g.full b{text-shadow:0 0 7px var(--c),0 2px 0 #160a05,2px 0 0 #160a05,-2px 0 0 #160a05,0 -2px 0 #160a05}
+.bqx-g .zap{position:absolute;z-index:2;inset:-13px -8px;overflow:hidden;pointer-events:none}.bqx-g .zap i{position:absolute;left:0;top:0;width:800%;height:100%;background:var(--z) 0 0/100% 100% no-repeat;animation:bqxZap 1.04s steps(8) infinite}
+.bqp-mem:nth-child(2) .zap i{animation-delay:-.39s}.bqp-mem:nth-child(3) .zap i{animation-delay:-.78s}
+.bqx-g .zap.tip{inset:-5px auto -5px 0;width:34px;margin-left:-19px}.bqx-g.trio .zap{inset:-24px -17px -18px}.bqx-g.trio .tube{box-shadow:0 0 0 2px #fff,0 0 0 5px #ffd23f,0 0 20px 8px var(--c)}
+.bqx-g .bang{position:absolute;z-index:4;inset:0;background:#fff;pointer-events:none;animation:bqxBang .42s ease-out both}.bqx-g .bang::after{content:'';position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px;background:url('images/ui/beat-quest-fx/crit-rainbow-star.webp') center/contain no-repeat;animation:bqxStar .42s ease-out both}
+.bqp-mem:has(.bqx-g.full){z-index:1;box-shadow:inset 0 0 0 3px var(--c)}.bqp-mem:has(.bqx-g.trio){box-shadow:inset 0 0 0 3px #ffd23f,inset 0 0 18px 2px var(--c)}
+.bqv-camp .bqp-main:not(.bqp-wide):has(.bqx-g) .bqv-turn-cue{top:33%}
+button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23f}
 .bqp-mem:has(button.bqx-g[aria-pressed=true]){background:#fff6d6;box-shadow:inset 0 0 0 4px #ffe04d}
-.bqp-mem:has(.bqx-g) .marks{flex-wrap:nowrap;overflow:hidden}
+.bqp-mem:has(.bqx-g) .marks{flex-wrap:wrap;margin-top:3px;row-gap:1px}
 .bqx-p .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:6px 0}
 .bqx-p .one{position:relative;display:flex;align-items:center;gap:6px;min-height:76px;padding:0 8px 0 0;background:#2a1a10;border:2px solid #c98b32;overflow:hidden}
 .bqx-p .one .pic{align-self:end;flex:none;width:58px;height:72px;overflow:hidden}.bqx-p .one .pic img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
@@ -21,14 +34,57 @@ button.bqx-g[aria-pressed=true]{background:#ffdf62;outline:2px solid #fff7cf}
 .bqx-p .spark{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;z-index:2;pointer-events:none;background:url('images/ui/beat-quest-fx/crit-rainbow-star.webp') center/contain no-repeat;animation:bqxSpin .5s steps(4) infinite}
 .bqx-p .n3~.spark{top:26px;width:60px;height:60px;margin:-30px}.bqx-p .wrap{position:relative}.bqx-p .go{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
 .bqx-p .go .fire{min-height:54px;border:0;border-bottom:5px solid #8d4a0e;background:#f2ac26;color:#5b1406;font-size:20px;font-weight:900}.bqx-p .go .fire.hot{background:#ffd23f}
-@keyframes bqxPulse{to{color:#fff}}@keyframes bqxSpin{to{transform:rotate(90deg) scale(1.12)}}
-@container bqcamp (max-height:655px){.bqx-p .one{min-height:52px}.bqx-p .one .pic{height:50px;width:52px}.bqx-p .go .fire{min-height:46px}.bqx-g{min-height:18px;margin-top:2px}}
-@media(prefers-reduced-motion:reduce){.bqx-p *{animation:none!important}}`;
+@keyframes bqxPulse{to{color:#fff}}@keyframes bqxZap{to{transform:translateX(-100%)}}@keyframes bqxUp{0%{transform:translateY(12px) scale(.6);opacity:0}16%{transform:translateY(-2px) scale(1.25);opacity:1}30%,75%{transform:none;opacity:1}to{transform:translateY(-6px);opacity:0}}@keyframes bqxBang{0%{opacity:.95}to{opacity:0}}@keyframes bqxStar{0%{transform:scale(.3)}to{transform:scale(1.5) rotate(30deg)}}@keyframes bqxSpin{to{transform:rotate(90deg) scale(1.12)}}
+@container bqcamp (max-height:655px){.bqv-camp .bqp-main:not(.bqp-wide):has(.bqx-g) .bqv-turn-cue{top:26%}.bqx-p .one{min-height:52px}.bqx-p .one .pic{height:50px;width:52px}.bqx-p .go .fire{min-height:46px}.bqx-g{min-height:26px;margin-top:3px}.bqx-g em{font-size:15px}.bqx-g b{font-size:16px}.bqp-mem:has(.bqx-g) .marks{height:14px;overflow:hidden}}
+@media(prefers-reduced-motion:reduce){.bqx-p *,.bqx-g *{animation:none!important}.bqx-g .bang,.bqx-g .up{display:none}}`;
 
-const BeatQuestExGauge = ({ m, ready, on, onPick }) => {
-  const v = Math.max(0, Math.min(BEAT_QUEST_EX_RULE.max, Math.floor(m.x || 0))), name = m.name || beatQuestMonName(m.sp);
-  if (ready && onPick) return <button type="button" className="bqx-g" data-beat-quest-ex-pick aria-pressed={on} aria-label={`${name}の EX を撃つ`} onClick={onPick}><em>EX</em><b>撃つ{on ? ' ✓' : ''}</b></button>;
-  return <div className="bqx-g" data-beat-quest-ex-gauge={v} role="img" aria-label={`EX ${v}/${BEAT_QUEST_EX_RULE.max}`}><em>EX</em><span className="b"><i style={{ width: `${v}%` }} /></span><b>{v}</b></div>;
+// その子の色(絵のいちばん目立つ色を、ゲージで見える明るさにしたもの)
+const BEAT_QUEST_EX_TINT = Object.freeze(Object.fromEntries('Mocchi ff6fa5|KenshiMocchi ff5f86|Mitarashi ff9226|Tiger 6d6bff|Ham e8863f|Suezo f5b800|Golem c98d55|Pixie ff3f63|Mia e8a820|Pandora b05cff|Monol 6f7fb5|Zan 5f78ff|Eiki e060ac|Ark 2f9bff|Iblis a060f0|Floriel ff82b8|Snegurochka 22c3ce|Undine 2b8dff|Yaobikuni 86ba2c|Yggdrasil 7cbd1c|MelWhip a9c41c|Melody 45a9f5|Kuromy a97cff|Oboro 28b4f2|Plant ff5a7d|Ghost cdb060|Spooky 16ad9e|Illumine 8a45ff|Dreamy 6fb4ee|Kyubi ff9438|Orihime 7a66e0'.split('|').map((x) => { const [sp, c] = x.split(' '); return [sp, `#${c}`]; })));
+const beatQuestExTint = (sp) => (Object.hasOwn(BEAT_QUEST_EX_TINT, sp) ? BEAT_QUEST_EX_TINT[sp] : '#eba323');
+// ばちばちの絵: 稲妻8コマを横に並べた1枚。色ごとに1回だけ作り、横へ送って見せる(毎コマ描き直さない)
+const beatQuestExZap = (() => {
+  const made = new Map();
+  const make = (c) => {
+    let r = 20261224; const rnd = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; }; let d = '', thin = '';
+    const bolt = (x0, y0, x1, y1, n, amp) => { let p = `M${x0.toFixed(1)} ${y0.toFixed(1)}`; for (let k = 1; k <= n; k++) { const t = k / n, off = k === n ? 0 : (rnd() - 0.5) * amp; p += `L${(x0 + (x1 - x0) * t + (k === n ? 0 : (rnd() - 0.5) * 5)).toFixed(1)} ${(y0 + (y1 - y0) * t + off).toFixed(1)}`; } return p; };
+    for (let f = 0; f < 8; f++) { const X = f * 160, big = f < 5;
+      if (big) { const top = f % 2 === 0, a = 6 + rnd() * 20, b = 128 + rnd() * 26, y = top ? 13 : 57; d += bolt(X + a, y, X + b, y + (rnd() - 0.5) * 10, 9, 17); if (f % 3 === 0) d += bolt(X + 14 + rnd() * 20, 58, X + 120 + rnd() * 26, 12, 8, 18); }
+      for (let k = 0; k < (big ? 7 : 6); k++) { const x = X + 12 + rnd() * 134, up = rnd() < 0.5, y = up ? 14 : 56; thin += bolt(x, y, x + (rnd() - 0.5) * 18, up ? 2 + rnd() * 5 : 63 + rnd() * 5, 3, 7); } }
+    const line = (p, w, col, o) => `<path d="${p}" stroke="${col}" stroke-width="${w}" stroke-opacity="${o}"/>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="70" viewBox="0 0 1280 70" preserveAspectRatio="none"><g fill="none" stroke-linejoin="bevel">${line(d, 12, c, 0.38)}${line(d, 7, c, 0.95)}${line(d, 3, '#fff', 1)}${line(thin, 5.5, c, 0.95)}${line(thin, 2.2, '#fff', 1)}</g></svg>`)}")`;
+  };
+  return (c) => { if (!made.has(c)) made.set(c, make(c)); return made.get(c); };
+})();
+// 増えた分を動かして見せる。演奏の間は画面が替わるので、前に見せた数を覚えておく(1つの戦いの間だけ。保存しない)
+const BEAT_QUEST_EX_SEEN = new Map(), beatQuestExSeenKey = (b) => (b.run ? String(b.run.seed) : '');
+const useBeatQuestExRise = (id, v, wait) => {
+  const [s, set] = React.useState(() => { const p = BEAT_QUEST_EX_SEEN.get(id); return { from: Number.isFinite(p) && p < v ? p : v, at: Number.isFinite(p) && p < v ? p : v, up: 0, bang: false }; });
+  const cur = React.useRef(s.at);
+  React.useEffect(() => {
+    if (wait) return undefined; const from = cur.current; if (BEAT_QUEST_EX_SEEN.size > 12) BEAT_QUEST_EX_SEEN.clear(); BEAT_QUEST_EX_SEEN.set(id, v);
+    if (from >= v) { cur.current = v; set({ from: v, at: v, up: 0, bang: false }); return undefined; }
+    let raf = 0, end = 0; const t0 = performance.now() + 260, T = 500 + 9 * (v - from), full = v >= BEAT_QUEST_EX_RULE.max; set({ from, at: from, up: v - from, bang: false });
+    const tick = () => { const t = Math.max(0, Math.min(1, (performance.now() - t0) / T)), at = from + (v - from) * (1 - (1 - t) * (1 - t)); cur.current = at; set({ from, at, up: v - from, bang: full && t >= 1 });
+      if (t < 1) { raf = requestAnimationFrame(tick); return; }
+      if (full && typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(beatQuestSeFile('k-bolt-1'), { db: BEAT_QUEST_SE.master - 6, now: true });
+      end = setTimeout(() => set({ from: v, at: v, up: 0, bang: false }), 900); };
+    raf = requestAnimationFrame(tick); return () => { cancelAnimationFrame(raf); clearTimeout(end); };
+  }, [id, v, wait]);
+  return s;
+};
+const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, onPick }) => {
+  const max = BEAT_QUEST_EX_RULE.max, v = Math.max(0, Math.min(max, Math.floor(m.x || 0))), name = m.name || beatQuestMonName(m.sp), c = beatQuestExTint(m.sp), s = useBeatQuestExRise(id, v, wait), at = Math.floor(s.at), full = at >= max && m.hp > 0;
+  const [all, setAll] = React.useState(() => trio && BEAT_QUEST_EX_SEEN.get(id) === max); // 3体そろった派手さは、最後の1体が満ちるのを見せてから
+  React.useEffect(() => { if (!trio) { setAll(false); return undefined; } if (wait) return undefined; const t = setTimeout(() => setAll(true), 1150); return () => clearTimeout(t); }, [trio, wait]);
+  const go = ready && !!onPick, cls = `bqx-g${full ? ' full' : ''}${full && trio && all ? ' trio' : ''}`, style = { '--c': c, '--z': full || at >= 70 ? beatQuestExZap(c) : 'none' };
+  const body = (<>
+    <span className="tube" aria-hidden="true">{s.up && !full ? <i className="gain" style={{ '--v': v / max }} /> : null}<i className="fill" style={{ '--v': s.at / max }} />{full ? null : <>{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}{at > 2 ? <s style={{ left: `${s.at / max * 100}%` }} /> : null}</>}</span>
+    {full ? <span className="zap" aria-hidden="true"><i /></span> : at >= 70 ? <span className="zap tip" aria-hidden="true" style={{ left: `${at}%` }}><i /></span> : null}
+    <em>EX</em><b>{full ? (go ? `撃つ${on ? ' ✓' : ''}` : 'MAX') : <>{at}<small>%</small></>}</b>
+    {s.up ? <span className="up" aria-hidden="true">+{s.up}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}
+  </>);
+  return go ? <button type="button" className={cls} style={style} data-beat-quest-ex-pick aria-pressed={on} aria-label={`${name}の EX を撃つ`} onClick={onPick}>{body}</button>
+    : <div className={cls} style={style} data-beat-quest-ex-gauge={v} role="img" aria-label={`EX ${v}%`}>{body}</div>;
 };
 // 撃つ板: 選んだ子と EX → まだ編み出していない組なら合図・編み出した組なら名前 → 撃つ
 const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
@@ -54,8 +110,8 @@ const BQC_CSS = `
 .bqc article{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:96px;background:#dcc79c;border:1px solid #a78250;position:relative}
 .bqc article.on{background:#fff5dd}.bqc article.new{outline:3px solid #f5cf3f;outline-offset:-2px}.bqc article.s0{background:#b7a077;opacity:.8}
 .bqc .pic{position:relative;overflow:hidden;background:#8a7650;display:flex;justify-content:center;align-items:flex-end;padding:0;border:0}.bqc .on .pic,.bqc .s5 .pic{background:url('images/ui/beat-quest-battle/battle-bg.png') center 70%/cover}
-.bqc .pic img{flex:0 1 58%;min-width:0;height:84%;object-fit:contain;object-position:center bottom;margin:0 -5%}.bqc .pic .dark{filter:brightness(0) opacity(.86)}.bqc .pic .q{align-self:center;font-size:34px;font-weight:900;color:#55452a}
-.bqc .pic .see{position:absolute;left:4px;bottom:4px;padding:3px 9px;background:#205b45;color:#fff;font-size:12px;font-weight:900}.bqc .badge{position:absolute;left:0;bottom:0;padding:3px 8px;background:#c22a1d;color:#fff;font-size:12px;font-weight:900}
+.bqc .pic:has(.badge) img{height:70%}.bqc .pic img{flex:0 1 58%;min-width:0;height:84%;object-fit:contain;object-position:center bottom;margin:0 -5%}.bqc .pic .dark{filter:brightness(0) opacity(.86)}.bqc .pic .q{align-self:center;font-size:34px;font-weight:900;color:#55452a}
+.bqc .pic .see{position:absolute;left:4px;bottom:4px;padding:3px 9px;background:#205b45;color:#fff;font-size:12px;font-weight:900}.bqc .badge{position:absolute;left:0;top:0;padding:3px 8px;background:#c22a1d;color:#fff;font-size:12px;font-weight:900}
 .bqc .tx{min-width:0;display:flex;flex-direction:column;padding:8px 10px}.bqc .tx b{font-size:16px;line-height:1.3;overflow-wrap:anywhere;word-break:auto-phrase}.bqc .tx p{margin:3px 0 6px;font-size:13px;line-height:1.4;font-weight:700;word-break:auto-phrase}
 .bqc .tx .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:6px;font-size:11px;font-weight:700;color:#6b4d2a}.bqc .dia{flex:none;font-size:14px;letter-spacing:-1px;color:#c98a1d}.bqc .on .dia{color:#c22a1d}
 .bqc .none{padding:24px 16px;font-size:15px;font-weight:700;text-align:center}`;

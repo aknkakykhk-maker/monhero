@@ -2,7 +2,7 @@
 // 出るのは、物語・修行の装備の画面で、新しい武器(mh_beat_quest_weapons_v3)を1本でも持っている時だけ(beatQuestArmsOn)。無ければ今までの画面のまま。
 // 計算は 39-beat-quest-arm.jsx・39-beat-quest-ex.jsx、保存は beatQuestArmSet(80-screen-rhythm-quest.jsx)。枠と窓の形は 39-beat-quest-gear-ui.jsx の .mhqg-* を使う
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
-const BQA_SHORT = Object.freeze({ sword: '強化を延ばす', dagger: '弱体で強く', stick: '全員のガッツ', bell: '毎回 回復', staff: '有利を強く', bow: '防御を無視', gauntlet: '仲間をかばう', spear: '1手目に強い', flute: '回復と復活', axe: '守りを崩す', fan: '全員を守る', whip: '敵の攻撃ダウン', baton: '全員の攻撃', claw: 'クリティカル', hammer: 'ひるませる', katana: '強化を使う', chakram: '弱体を延ばす', greatsword: '崩れに特大', tome: '次を軽く', scythe: '弱体を使う' });
+const BQA_SHORT = Object.freeze({ sword: '強化を延ばす', dagger: '弱体で強く', stick: '全員のガッツ', bell: '毎ターン回復', staff: '有利を強く', bow: '防御を無視', gauntlet: '仲間をかばう', spear: '1手目に強い', flute: '回復と復活', axe: '守りを崩す', fan: '全員を守る', whip: '敵の攻撃ダウン', baton: '全員の攻撃', claw: 'クリティカル', hammer: 'ひるませる', katana: '強化を使う', chakram: '弱体を延ばす', greatsword: '崩れに特大', tome: '次を軽く', scythe: '弱体を使う' });
 const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
 const beatQuestArmKindName = (w) => (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器';
 const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w.form);
@@ -32,6 +32,8 @@ const BQA_CSS = `
 .mhqg .bqa-list .fav{display:inline-block;font-size:10px;line-height:15px;padding:0 4px;margin-left:4px;color:#fff;background:#b3261e;font-style:normal;border-radius:8px}
 .mhqg .bqa-role{margin:0;padding:6px 8px;background:#f4deb4;font-size:13px;line-height:1.45;word-break:auto-phrase}
 .mhqg .bqa-role b{font-weight:900}
+.mhqg .mhqg-wwin:has(.bqa-role) .tools{padding-bottom:8px}
+.mhqg .mhqg-wwin .mhqg-compare-guide[data-beat-quest-arm-move]{margin:0;padding:4px 8px 10px}
 @media(max-width:340px){.mhqg .bqa-ex{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:6px 8px;min-height:68px}.mhqg .bqa-ex b{font-size:13px;line-height:18px}}
 @media(max-height:699px) and (orientation:portrait){.mhqg:has(>.mhqg-compare) .mhqg-slots.arms :is(.bqa-fav,.bqa-star,.pl){display:none}}`;
 // 横の時だけ(縦横ボタンで回した横も同じ)。帯と2段の枠が、能力の帯の下に収まる大きさにする
