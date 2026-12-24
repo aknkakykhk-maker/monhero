@@ -149,6 +149,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // 染色の大型アップデート(ヘルプ・更新履歴の出し分け)。印の本体は data/ally-monsters.js の DYE_V2_OPEN
   dyeV2: (typeof DYE_V2_ON !== 'undefined' && DYE_V2_ON),
   // 新しいホームと各入口(2026-12-22 ホーム刷新)。try で包むのは、この表だけを切り出して読む検査のため
+  // 遠征(ヘルプ・更新履歴・助手の告知の出し分け)。印の本体は EXPEDITION_RELEASE。検査の時だけ window.__mhExpeditionPreview でも入る(45-expedition-core.jsx の expeditionOn と同じ)
+  get expedition() { try { return EXPEDITION_RELEASE || (typeof window !== 'undefined' && window.__mhExpeditionPreview === true); } catch (_) { return false; } },
   get homeRefresh() { try { return HOME_REFRESH_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // ビートダンジョン(ダンジョン・無限回廊・2026-12-10 r1209-017)。印の本体は 39-rhythm-dungeon.jsx の RHYTHM_DUNGEON_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   // ★起動の途中(まだ読み込まれていないとき)に呼ばれることがある(try で包む。typeof だけでは止まる)。その時は前の部品の印 RHYTHM_DUNGEON_NOTICE_RELEASE(10-core)で決める

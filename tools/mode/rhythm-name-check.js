@@ -83,7 +83,7 @@ const app = fs.readFileSync(path.join(root, 'monster-hero/src/parts/60-app.jsx')
 check('バトルの入口ボタンも正式名称（折り返して入れる）',
   /data-quick-to-rhythm[\s\S]{0,600}?モンヒロ<br\/>ビート/.test(app));
 check('その読み上げ・ツールチップも正式名称',
-  app.includes('aria-label="周回を続けたままモンヒロビートへ"') && app.includes('title="周回を続けたままモンヒロビートへ"'));
+  app.includes("aria-label={`周回を${quickBackgroundOff?'終えて':'続けたまま'}モンヒロビートへ`}") && app.includes("title={`周回を${quickBackgroundOff?'終えて':'続けたまま'}モンヒロビートへ`}"));
 
 console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
 process.exit(failed ? 1 : 0);

@@ -126,7 +126,7 @@ const tourOut = tctx.f(tourIn, 'kiki');
 check('村の案内: 建物「バトル」の最後のページのすぐあとに1ページ足す', tourOut.length === 5 && tourOut[3].autoQuick === true && tourOut[3].spot === 'battle' && tourOut[4].spot === 'market' && tourOut[2].t === 'b');
 check('村の案内: 台詞の無い助手はみゅあの文', tourOut[3].t === (L.kiki['tour.autoQuick'] || L.mua['tour.autoQuick']).t);
 check('れんしゅうの終わり: 「いつでも選べる」を直した', !assistantsSrc.includes('いつでも選べるからね♪') && assistantsSrc.includes('チャレンジでクリアした難易度から、クイックでも遊べるようになるよ♪'));
-check('ヘルプに「クイックのAUTO設定と裏周回」と見返すボタン', /id: 'quick-auto-guide'[^\n]*launch: 'quickGuides'/.test(help) && /topic\.launch==='quickGuides'/.test(app) && /setQuickGuideReplay\(id\)/.test(app) && /data-quick-guide-replay=\{id\}/.test(app));
+check('ヘルプに「クイックのAUTO設定と∞周回」と見返すボタン', /id: 'quick-auto-guide'[^\n]*launch: 'quickGuides'/.test(help) && /topic\.launch==='quickGuides'/.test(app) && /setQuickGuideReplay\(id\)/.test(app) && /data-quick-guide-replay=\{id\}/.test(app));
 // 裏クイックをどこでも回すいまは、モードえらびの左上は「←」で、戻っても周回は続く(下の実画面の g3c の見張りと同じ。2026-12-22 総点検191番)
 check('ヘルプの、裏の周回の止め方がいまの画面と同じ(「⏹ 終了」ではなく「←」。止めるのは周回の帯)', !help.includes('左上の「⏹ 終了」') && help.includes('モード選び(モンヒロビートの入口)の左上の「←」で HOME へ戻っても、周回はそのまま続きます'));
 check('案内は画面を切り替えない(setGameState を使わない。AUTO設定へは押したときだけ)', !/setGameState|openAutoSettings\(/.test(guideSrc) && /onClick=\{\(\) => \{ onDone\(true\); onGoAutoSettings\(\); \}\}/.test(guideSrc));
@@ -381,7 +381,7 @@ const browser = async () => {
       await click('button[aria-label="モンヒロバトル"]'); await page.waitForTimeout(1200);
       await click('[data-battle-system-help]'); await page.waitForTimeout(1000);
       await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /バトルの仕組み/.test(x.innerText || '') && /距離/.test(x.innerText || ''))?.click()); await page.waitForTimeout(800);
-      await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /クイックのAUTO設定と裏周回/.test(x.innerText || ''))?.click()); await page.waitForTimeout(800);
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /クイックのAUTO設定と∞周回/.test(x.innerText || ''))?.click()); await page.waitForTimeout(800);
       await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(RHYTHM_VIEW_ROTATION.preferredAngle())); await page.waitForTimeout(800);
       await click('[data-quick-guide-replay="g3"]'); await page.waitForTimeout(1000);
       const rot = await page.evaluate(() => {
