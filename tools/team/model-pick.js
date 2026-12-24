@@ -41,6 +41,15 @@ function pick(text, { failed = 0, kind } = {}) {
   return { kind: best.k, why: `語: ${best.hits.join('・')}` };
 }
 
+// 考える深さ(effort)は種類ごとの表から。絵・演出・ミハリ・原因の分からない不具合・保存データ等は、種類が軽くても high(r1223-517)
+function effortOf(r, text, dept) {
+  const t = String(text || '');
+  if (dept === 'kensa' || [...loadRouting()['effortを高くする語'], ...ALWAYS_DESIGN].some(w => t.includes(w))) return 'high';
+  // 台帳・写し・文言は low(設計より重い種類はそのまま)
+  if (r.kind.effort !== 'high' && loadRouting()['effortを低くする語'].some(w => t.includes(w))) return 'low';
+  return r.kind.effort;
+}
+
 function table() {
   const R = loadRouting();
   const L = ['| 種類 | モデル | いつ |', '| --- | --- | --- |'];
@@ -58,9 +67,10 @@ function main() {
   try { r = pick(text, { failed: Number(opt('--failed')) || 0, kind: opt('--kind') }); } catch (e) { console.error('NG: ' + e.message); process.exit(1); }
   console.log(`種類: ${r.kind['名前']}(${r.kind.id})`);
   console.log(`モデル: ${r.kind.model}`);
+  console.log(`effort: ${effortOf(r, text)}`);
   console.log(`理由: ${r.why} / ${r.kind['いつ']}`);
   if (!['final', 'tool'].includes(r.kind.id)) console.log('上げる条件: 判断や設計が要る・結果がおかしい → --kind design(claude-opus-5-6)。2回やって直らない → 窓口へ(Fable は社長の許可なしでは使わない)。迷ったら上');
 }
 
 if (require.main === module) main();
-module.exports = { pick, table };
+module.exports = { pick, table, effortOf };
