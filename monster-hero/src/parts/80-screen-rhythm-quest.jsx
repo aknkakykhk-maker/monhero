@@ -2321,10 +2321,10 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub] .mhbh-mem .art{width:125%;height:calc(100% - 77px);filter:drop-shadow(0 2px 1px #42392277)}
 [data-rhythm-hub] .mhbh-mem.mid .art{width:135%}
 [data-rhythm-hub] .mhbh-mem .sh{display:none}
-[data-rhythm-hub] .mhbh .mhg-plate,[data-rhythm-hub] .mhbh .mhp-tile,.mhbq-home :is(.mhbq-two,.mhbq-ft) .mhg-plate,.mhbq-map-card .mhg-plate,.mhbq-coach-bubble .mhg-plate,[data-event-story^="bq_ch"] [data-story-buttons] button{
+[data-rhythm-hub] .mhbh .mhg-plate,[data-rhythm-hub] .mhbh .mhp-tile,.mhbq-home :is(.mhbq-two,.mhbq-ft) .mhg-plate,.mhbq-map-card .mhg-plate,.mhbq-coach-bubble .mhg-plate{
   min-height:44px;border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 12px;box-shadow:none;color:#fff3d5
 }
-[data-rhythm-hub] .mhbh-main .mhbh-go.mhg-plate,.mhbq-home .mhbq-ft .mhg-plate,.mhbq-map .mhbq-map-card .mhg-plate:not(:disabled),[data-event-story^="bq_ch"] [data-story-buttons] button:last-child{
+[data-rhythm-hub] .mhbh-main .mhbh-go.mhg-plate,.mhbq-home .mhbq-ft .mhg-plate,.mhbq-map .mhbq-map-card .mhg-plate:not(:disabled){
   border-image:var(--旅標) 32 fill / 16px;color:#fff6dc
 }
 :is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::before,:is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::after{display:none}
@@ -2360,18 +2360,12 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub] .mhbh-pic .lb{background:#28231e;flex-wrap:wrap;gap:1px 5px;padding:3px 6px}
 [data-rhythm-hub] .mhbh-pic .lb b{white-space:normal;min-width:0;overflow-wrap:anywhere;color:#fff4d6;font-size:12px}
 [data-rhythm-hub] .mhbh-pic .lb small{color:#f2dec1;font-size:10px}
-[data-rhythm-hub] .mhbh-intro .box,[data-beat-quest-coach] .mhbq-coach-bubble,.mhbq-gate .mhbq-coach-bubble,[data-event-story^="bq_ch"] [data-story-sheet]{
+[data-rhythm-hub] .mhbh-intro .box,[data-beat-quest-coach] .mhbq-coach-bubble,.mhbq-gate .mhbq-coach-bubble{
   border:0;border-radius:0;background:none;border-image:var(--旅紙) 24 fill / 12px;color:var(--旅墨);box-shadow:none
 }
 .mhbq-coach-bubble small,.mhbq-gate .mhbq-gate-box .hint,[data-rhythm-hub] .mhbh-intro .hd b{color:#55412b}
 .mhbq-coach-ring{border-color:#e6c888;box-shadow:0 0 0 9999px #181b1680;animation:none}
 .mhbq-gate-go{color:#fff3d5;text-shadow:0 2px 2px #28231c}
-[data-event-story^="bq_ch"] [data-story-sheet]{padding:12px 14px;box-shadow:none}
-[data-event-story^="bq_ch"] [data-story-body]>p{color:#62462e}
-[data-event-story^="bq_ch"] [data-story-line-box]{border:0;border-radius:0;border-left:2px solid #8f6741;background:#ede1c5;box-shadow:none!important;color:var(--旅墨)}
-[data-event-story^="bq_ch"] [data-story-line-box]>span:last-child{color:var(--旅墨)}
-[data-event-story^="bq_ch"] [data-story-line-box]>span:first-child{background:#4d3e2b!important;color:#fff3d5!important;border-radius:1px}
-[data-event-story^="bq_ch"] [data-story-cast-member] .text-white,[data-event-story^="bq_ch"] [data-story-speaker]{color:#3f3222}
 .mhbq-map .mhbq-map-area{margin-top:0;border:0;border-radius:0}
 .mhbq-map .mhbq-map-area .bg{filter:brightness(.91) saturate(.89)}
 .mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:11% 30%}
