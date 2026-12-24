@@ -3,6 +3,7 @@
 //
 //   PLAYWRIGHT_BROWSERS_PATH=tools/out/pw-webkit node tools/boot/boot-webkit-measure.js [--mbps 20] [--rtt 80] [--warm 2] <名前>=<置き場> ...
 //     WebKit は tools/out/pw-webkit に入れる(PLAYWRIGHT_BROWSERS_PATH=… npx playwright install webkit と install-deps webkit)。
+//     Service Worker も本物どおりに動かすので、先に bash tools/ci/block-production.sh で本番の Supabase を機械ごと止め、HTTPS_PROXY などを外して打つ(止めていないと起動の前に止まる)
 //     置き場は monster-hero/ を含むディレクトリ。無い絵・音はリポジトリから配る
 //   VIDEO_DIR=<置き場> で、各版の1回目と最後の2回目を動画(mp4)にする
 //
@@ -77,7 +78,7 @@ const darkOf = async (mp4) => {
     const dir = fs.mkdtempSync(path.join(ROOT, 'tools/out/wk-profile-'));
     for (let i = 0; i <= WARM; i++) {
       const vdir = VIDEO_DIR && (i === 0 || i === WARM) ? fs.mkdtempSync(path.join(ROOT, 'tools/out/wk-video-')) : null;
-      const ctx = await webkit.launchPersistentContext(dir, { ...devices['iPhone 13'], ...(vdir ? { recordVideo: { dir: vdir, size: { width: 390, height: 844 } } } : {}) });
+      const ctx = await webkit.launchPersistentContext(dir, { ...devices['iPhone 13'], serviceWorkers: 'allow', ...(vdir ? { recordVideo: { dir: vdir, size: { width: 390, height: 844 } } } : {}) });
       await ctx.addInitScript(seed); await ctx.addInitScript(probe);
       await ctx.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       const page = ctx.pages()[0] || await ctx.newPage();

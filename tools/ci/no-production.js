@@ -76,6 +76,18 @@ async function fence(context, host = HOST) {
   for (const page of context.pages()) noPassing(page, host);
   return context;
 }
+// Service Worker からの通信は、Chromium のほかでは画面ごとの差し替え(fence)を通らない。指定が無ければ使わせない。
+// 要る道具は serviceWorkers: 'allow' と書く。その時は、機械ごと本番を止めてある(block-production.sh)と確かめられなければ、起動の前に止まる
+async function workers(options = {}, proxy, lookup = require('dns').promises.lookup, env = process.env) {
+  if (options.serviceWorkers !== 'allow') return { ...options, serviceWorkers: 'block' };
+  const found = await lookup(HOST, { all: true }).catch(() => []);
+  // 代理(プロキシ)を通ると、名前を代理が引くので機械の止め方が効かない
+  const via = proxy || options.proxy || ['HTTPS_PROXY', 'https_proxy', 'ALL_PROXY', 'all_proxy'].some(k => env[k]);
+  if (via || !found.length || !found.every(a => /^(127\.|::1$)/.test(a.address)))
+    throw Error('Service Worker を使う WebKit・Firefox は、本番の Supabase を機械ごと止めてから、代理(HTTPS_PROXY など)を外して起こしてください: bash tools/ci/block-production.sh');
+  return options;
+}
+const noServer = async () => { throw Error('launchServer は、本番の Supabase を止める仕組みを通らないので使えません。launch で起こしてください'); };
 function guardOther(type) {
   if (!type || done.has(type)) return;
   done.add(type);
@@ -83,10 +95,11 @@ function guardOther(type) {
   type.launch = async options => {
     const browser = await launch(options);
     const make = browser.newContext.bind(browser);
-    browser.newContext = async (...a) => fence(await make(...a));
+    browser.newContext = async o => fence(await make(await workers(o, options?.proxy)));
     return browser;
   };
-  type.launchPersistentContext = async (...a) => fence(await persistent(...a));
+  type.launchPersistentContext = async (dir, options) => fence(await persistent(dir, await workers(options)));
+  type.launchServer = noServer;
 }
 const done = new WeakSet();
 function guard(playwright) {
@@ -102,6 +115,7 @@ function guard(playwright) {
     return browser;
   };
   type.launchPersistentContext = async (dir, options) => watch(await persistent(dir, launchOptions(options)));
+  type.launchServer = noServer;
   return playwright;
 }
 
@@ -133,4 +147,4 @@ function install() {
   }
 }
 if (!ALLOW[command]) install();
-module.exports = { HOST, ALLOW, launchOptions, fence };
+module.exports = { HOST, ALLOW, launchOptions, fence, workers, guardOther };
