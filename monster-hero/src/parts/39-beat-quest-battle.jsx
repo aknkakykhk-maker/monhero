@@ -2760,7 +2760,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){grid-template-columns:auto minmax(0,1fr);align-items:center}
  .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
- .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭の子の頭の右へ */
+ .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭のモンスターの頭の右へ */
  .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:7px;top:7px}.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
