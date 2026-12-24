@@ -40,6 +40,14 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 02:13", type:'update', group:'other', title:'クリスマス特別編の音を改善しました', status:'new', releaseFlag:'fxBundle',
+    items:[
+      '曲が替わるとき、前の曲がゆっくり小さくなるようにしました。曲ごとの大きさもそろえました。',
+      '風や暖炉の音が、曲の間も続くようにしました。',
+      '扉や足音などの効果音が、文に合わせて鳴るようにしました。',
+    ],
+  },
+  {
     date: "2026-12-25 01:28", type:'update', group:'other', title:'クリスマス特別編の見せ方を改善しました', status:'new', releaseFlag:'fxBundle',
     items:[
       'キャラクターを大きく映し、話し終えたあとも画面に残るようにしました。',

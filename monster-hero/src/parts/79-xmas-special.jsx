@@ -897,11 +897,11 @@ const xmasSpecialAmbient = {
   13:[[0,'room'],[11,'fire'],[73,'snowMorning']],
   14:[[0,'room'],[114,'kitchen'],[146,'room'],[206,'snowMorning']]
 };
-// 曲ごとの [大きさの上げ下げ dB, 飛ばす頭の無音 秒]。曲の大きさを測り(ebur128)、どれも -20 LUFS にそろえる。特別編で使う曲は、必ずここにも足す。
+// 曲ごとの [大きさの上げ下げ dB, 特別編だけ飛ばす頭の無音 秒(ほかのお話では間を残すので、共通の BGM_HEAD_SKIP_SEC には入れない)]。曲の大きさを測り(ebur128)、どれも -20 LUFS にそろえる。特別編で使う曲は、必ずここにも足す。
 const xmasSpecialBgmTune = {
-  original_title:[-4.1,0], original_home:[-1.7,0], original_home_2:[-6,0], original_prep:[-5.5,0], original_market:[-1.6,0],
-  original_battle:[-2.7,0], original_boss:[-2.7,.33], ichika_boss:[-5.8,0], senjou_no_shippuu:[-5.6,0],
-  original_fusion:[-.6,0], original_profile:[-.6,0], close_to_your_heart_alt:[-5.6,0],
+  original_title:[-4.1], original_home:[-1.7], original_home_2:[-6], original_prep:[-5.5], original_market:[-1.6],
+  original_battle:[-2.7], original_boss:[-2.7,.33], ichika_boss:[-5.8], senjou_no_shippuu:[-5.6],
+  original_fusion:[-.6], original_profile:[-.6], close_to_your_heart_alt:[-5.6],
   melo_sparkling_pink_overture:[-6,.1], melo_seasons_of_a_little_plaza:[-5.7,.14],
   melo_erfolg:[-6,2.07], melo_erfolg_piano:[-4,2.08], melo_hopes_and_dreams:[-6,2.04]
 };

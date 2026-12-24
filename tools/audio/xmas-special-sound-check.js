@@ -4,6 +4,7 @@
 //
 //  ① 特別編を開いている間は、曲ごとの大きさ(xmasSpecialBgmTune)と頭の無音の飛ばしが効き、閉じると元の大きさに戻る
 //  ② 小さくしている途中で同じ曲へ戻っても、無音のまま残らない(「前へ」で起きる)
+//     ほかの画面(特別編を開いていない時・事件簿の音量の時)でも同じ
 //  ③ 曲の下の環境音は、音量の設定が 100 でも初期値の 30 でも、曲より小さい。曲が止まると元の大きさに戻る
 const path = require('path'), fs = require('fs'), http = require('http');
 const { passBoot } = require('../boot/pass-boot');
@@ -46,17 +47,26 @@ const near = (a, b, by = 0.02) => Number.isFinite(a) && Math.abs(a - b) <= Math.
       Audio_.setBgmScene(xmasSpecialBgmTune); await play('original_home');
       Audio_.fadeOutBGM(1200); await wait(700); out.low = lv().bgm / full().bgm; Audio_.fadeToBGM('original_home', 1200); await wait(1300); out.backOut = lv().bgm / full().bgm; out.backKey = Audio_.currentBgmKey();
       Audio_.fadeToBGM('original_prep', 1200); await wait(500); Audio_.fadeToBGM('original_home', 1200); await wait(1500); out.backSwap = lv().bgm / full().bgm; out.swapKey = Audio_.currentBgmKey();
+      // 特別編のほかの画面: 渡す決めが無い時と、事件簿の音量(別枠)の時
+      Audio_.setBgmScene(null); out.others = [];
+      for (const vol of [null, { bgm: 0.5, se: 1, amb: 1, clock: 1 }]) {
+        Audio_.setNovelVolume(vol); Audio_.stopBGM(); await play('original_home'); const usual = lv().bgm;
+        Audio_.fadeOutBGM(1200); await wait(700); await Audio_.playBGM('original_home'); await wait(1000); const a = lv().bgm;
+        Audio_.fadeToBGM('original_prep', 1200); await wait(500); Audio_.fadeToBGM('original_home', 1200); await wait(1500); out.others.push([usual, a, lv().bgm, full().bgm]);
+      }
+      Audio_.setNovelVolume(null); Audio_.setBgmScene(xmasSpecialBgmTune); await play('original_home');
       await Audio_.nvAmbient('fire'); await wait(300); Audio_.setAmbientUnder(xmasSpecialUnderDb); await wait(1500); out.under100 = [lv().amb, full().bgm, full().amb];
       Audio_.setBgmVolume(30); Audio_.setSeVolume(30); await wait(300); out.under30 = [lv().amb, full().bgm, full().amb];
       Audio_.setAmbientUnder(null); await wait(1500); out.open30 = [lv().amb, full().amb];
       Audio_.nvAmbient('none'); Audio_.setBgmScene(null); Audio_.stopBGM(); out.gap = xmasSpecialUnderDb;
       return out;
     });
-    for (const [key, [db, head], gain, offset] of r.tune) check(`${key}: 大きさ ${db}dB・頭 ${head}秒`, near(gain, 10 ** (db / 20)) && Math.abs(offset - head) < 0.001, [gain, offset]);
+    for (const [key, [db, head], gain, offset] of r.tune) check(`${key}: 大きさ ${db}dB・頭 ${head || 0}秒`, near(gain, 10 ** (db / 20)) && Math.abs(offset - (head || 0)) < 0.001, [gain, offset]);
     check('閉じると、曲は元の大きさ', near(r.closed, 1), r.closed);
     const home = 10 ** (r.tune[0][1][0] / 20);
     check('小さくしている途中で止める前の曲へ戻ると、元の大きさで続く', r.low < home * 0.7 && near(r.backOut, home) && r.backKey === 'original_home', r);
     check('別の曲へ替えている途中で前の曲へ戻っても、元の大きさで続く', near(r.backSwap, home) && r.swapKey === 'original_home', r);
+    r.others.forEach(([usual, a, b, want], k) => check(`${k ? '事件簿の音量' : 'ほかの画面'}でも、途中で同じ曲へ戻ると元の大きさで続く`, near(usual, want) && near(a, want) && near(b, want), [usual, a, b, want]));
     // 録音の環境音でいちばん大きい暖炉が -30 LUFS・曲は -20 LUFS
     for (const [name, [amb, song]] of [['100', r.under100], ['30', r.under30]]) check(`音量 ${name}: 環境音が曲より ${r.gap}dB 以上小さい`, -20 + 20 * Math.log10(song) - (-30 + 20 * Math.log10(amb)) >= r.gap - 0.2, [amb, song]);
     check('曲が止まると、環境音は元の大きさ', near(r.open30[0], r.open30[1]), r.open30);

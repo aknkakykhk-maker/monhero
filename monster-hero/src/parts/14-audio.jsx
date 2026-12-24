@@ -1312,11 +1312,11 @@ const Audio_ = (() => {
   const resolveTrack = key => BGM_TRACK_BY_ID[key] || BGM_TRACK_BY_KEY[key] || null;
   const safeTrackGain = track => Math.max(0, Math.min(1.25, Number.isFinite(track?.gain) ? track.gain : 1));
   // ★fadeToBGM で下げている途中でも、次の曲を鳴らすときは予定を消してから音量を戻す(0のまま止まらないように)
-  // 特別編(79-xmas-special.jsx)を開いている間だけ渡される、曲ごとの決め { 曲のid: [大きさの上げ下げ dB, 飛ばす頭の無音 秒] }。null なら今までどおり
+  // 特別編(79-xmas-special.jsx)を開いている間だけ渡される、曲ごとの決め { 曲のid: [大きさの上げ下げ dB, 飛ばす頭の無音 秒(無ければ共通の BGM_HEAD_SKIP_SEC)] }。null なら今までどおり
   let bgmScene = null;
   const sceneTune = track => (bgmScene && track && bgmScene[track.id]) || null;
   const trackLevel = track => { const tune = sceneTune(track); return Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * (tune ? Math.pow(10, tune[0] / 20) : 1)); };
-  const headSkipOf = track => { const tune = sceneTune(track); return tune ? tune[1] || 0 : BGM_HEAD_SKIP_SEC[track.id] || 0; };
+  const headSkipOf = track => sceneTune(track)?.[1] ?? BGM_HEAD_SKIP_SEC[track.id] ?? 0;
   let bgmLowering = false; // fadeToBGM・fadeOutBGM で、いまの曲を下げている途中か
   const applyTrackGain = track => { bgmLowering = false; if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = trackLevel(track); } };
   // 鳴っている曲の大きさを、なめらかに決めの大きさへ戻す
