@@ -91,27 +91,30 @@ const beatQuestArmHit = (st, i, t, { good = false } = {}) => {
   const n = R.spendBuff ? buffs : R.spendWeak || R.perWeak ? weaks : 0;
   const own = n * (R.spendBuff || R.spendWeak || R.perWeak || 0) + (R.first && !st.armActed ? R.first : 0) + (R.vsDefDown && beatQuestArmOn(foe.ad, 'defDown') > 0 ? R.vsDefDown : 0);
   const mul = (1 + beatQuestArmOn(m.ab, 'atkUp')) * (1 + beatQuestArmOn(foe.ad, 'defDown')) * (good ? 1 + beatQuestArmOn(foe.ad, 'elWeak') : 1) * (1 + own);
-  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul), own, n, crit: R.crit || 0, pierce: R.pierce || 0 };
+  const T = st.tl ? beatQuestTalentHit(st, i, t) : null; // 能力・刻印・専用武器(39-beat-quest-talent.jsx)。武器のつながりの上限の外で掛ける
+  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul) * (T ? T.mul : 1), own, n, crit: (R.crit || 0) + (T ? T.crit : 0), pierce: R.pierce || 0 };
 };
 // 同じ効果は重ねない。「大きさ × 残り」が同じか上の時だけ入れ替える
 const beatQuestArmPut = (box, id, v, t) => { const x = box[id]; if (v > 0 && t > 0 && (!x || !(x.t > 0) || x.v * x.t <= v * t)) box[id] = { v, t }; };
 // 技を使った後: 使い切る → 効果をかける(st を書き替える)。dmg … 与えたダメージ。返すのは起きた事の一覧(画面と記録に使う)
 const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   const R = beatQuestArmRoleOf(t && t.form), out = []; st.armActed = true; if (!R) return out;
-  const m = st.members[i], foe = st.foe, rate = beatQuestArmRate(p), fx = (id) => beatQuestArmFx(t, id, rate);
+  const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = st.tl ? beatQuestTalentHealUp(m) : 1;
+  const fx = (id) => { const v = beatQuestArmFx(t, id, rate); return healUp > 1 && ['heal', 'regen', 'revive'].includes(id) ? Math.min(BEAT_QUEST_ARM_CAPS[id], v * healUp) : v; };
   const turns = (R.turns || 0) + (rate + 1e-9 >= BEAT_QUEST_ARM_RULE.long ? 1 : 0), up = st.members.filter((x) => x.hp > 0);
   if (R.spendBuff && beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS)) { m.ab = {}; out.push('spendBuff'); }
   if (R.spendWeak && beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS)) { foe.ad = {}; out.push('spendWeak'); }
-  if (R.drain && dmg > 0 && m.hp > 0) { m.hp = Math.min(m.hpMax, m.hp + Math.round(Math.min(m.hpMax * BEAT_QUEST_ARM_RULE.drainMax, dmg * R.drain))); out.push('drain'); }
+  if (R.drain && dmg > 0 && m.hp > 0) { m.hp = Math.min(m.hpMax, m.hp + Math.round(Math.min(m.hpMax * BEAT_QUEST_ARM_RULE.drainMax, dmg * R.drain * healUp))); out.push('drain'); }
   if (foe.hp > 0) {
     foe.ad = foe.ad || {};
-    for (const id of BEAT_QUEST_ARM_WEAKS) if (R[id]) { beatQuestArmPut(foe.ad, id, fx(id), turns); out.push(id); }
+    const longer = st.tl && BEAT_QUEST_ARM_WEAKS.some((id) => R[id]) ? beatQuestTalentLinger(m) : 0;
+    for (const id of BEAT_QUEST_ARM_WEAKS) if (R[id]) { beatQuestArmPut(foe.ad, id, fx(id), turns + longer); out.push(id); }
     if (R.longWeak && beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS)) { for (const x of Object.values(foe.ad)) if (x.t > 0) x.t += R.longWeak; out.push('longWeak'); }
     if (R.stagger) { foe.stag = Math.max(Number(foe.stag) || 0, fx('stagger')); out.push('stagger'); }
   }
   for (const x of up) {
     x.ab = x.ab || {};
-    for (const id of BEAT_QUEST_ARM_BUFFS) if (R[id]) beatQuestArmPut(x.ab, id, fx(id), turns);
+    for (const id of BEAT_QUEST_ARM_BUFFS) if (R[id]) beatQuestArmPut(x.ab, id, fx(id), turns + (st.tl ? beatQuestTalentLong(m) : 0));
     if (R.longBuff) for (const b of Object.values(x.ab)) if (b.t > 0) b.t += R.longBuff;
     if (R.teamGuts && Number.isFinite(x.guts)) x.guts = Math.min(100, x.guts + Math.round(fx('teamGuts')));
     if (R.heal) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * fx('heal')));
@@ -124,7 +127,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   return out;
 };
 // 敵の攻撃に掛ける数(隊全体)と、受ける子ごとの数。守りを全部重ねても foeMin は残す
-const beatQuestArmTake = (st, j) => Math.max(BEAT_QUEST_ARM_RULE.foeMin, (1 - beatQuestArmOn(st.foe.ad, 'atkDown')) * (1 - (Number(st.foe.stag) || 0)) * (1 - (Number(st.aw) || 0)) * (1 - beatQuestArmOn(st.members[j].ab, 'defUp')) * beatQuestExTake(st, j)) * (1 + (Number(st.members[j].bare) || 0));
+const beatQuestArmTake = (st, j) => Math.max(BEAT_QUEST_ARM_RULE.foeMin, (1 - beatQuestArmOn(st.foe.ad, 'atkDown')) * (1 - (Number(st.foe.stag) || 0)) * (1 - (Number(st.aw) || 0)) * (1 - beatQuestArmOn(st.members[j].ab, 'defUp')) * beatQuestExTake(st, j) * (st.tl ? beatQuestTalentTake(st, j) : 1)) * (1 + (Number(st.members[j].bare) || 0));
 // かばう: j が受ける e のうち、だれが(to)いくつ(moved)代わりに受け、いくつ(back)返すか
 const beatQuestArmCover = (st, j, e) => {
   let to = -1, v = 0; st.members.forEach((x, k) => { if (k !== j && x.hp > 0 && x.ac && x.ac.t > 0 && x.ac.v > v) { v = x.ac.v; to = k; } });
@@ -135,6 +138,7 @@ const beatQuestArmHurt = (st, j, e, floor = 0) => {
   if (beatQuestExDodge(st, j, e)) return 0;
   const c = beatQuestArmCover(st, j, e), f = st.foe; beatQuestExSuffer(st, j, e - c.moved, floor);
   if (c.to >= 0) {
+    if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
     beatQuestExSuffer(st, c.to, c.moved, floor);
     // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
     if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
@@ -152,7 +156,7 @@ const beatQuestArmRoundEnd = (st) => {
     if (m.hp > 0) { if (rg) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * rg)); if (Number.isFinite(m.guts)) m.guts = Math.min(100, m.guts + BEAT_QUEST_ARM_RULE.gutsRound); }
     m.ab = m.hp > 0 ? tick(m.ab) : {}; m.ac = m.hp > 0 && m.ac && m.ac.t > 1 ? { v: m.ac.v, t: m.ac.t - 1 } : null;
   }
-  st.foe.ad = tick(st.foe.ad); st.armActed = false; beatQuestExRoundEnd(st);
+  st.foe.ad = tick(st.foe.ad); st.armActed = false; beatQuestExRoundEnd(st); if (st.tl) beatQuestTalentRoundEnd(st);
   if (Array.isArray(st.foe.quirks) && st.foe.quirks.includes('cheer')) st.foe.cheer = (Number(st.foe.cheer) || 0) + 1;
 };
 // 次の戦いへ持ち越す強化: 1つだけ・残り1ラウンド(全部持ち越すと、山場が毎回「開幕に刀」になる)
@@ -254,6 +258,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
   const f = st.foe; f.quirks = beatQuestQuirksOf(st.bossId, f.kind); f.acts = 0; f.cheer = 0; f.ad = {}; f.stag = 0;
   const no = /^bq_story_(\d+)$/.exec(String(st.bossId || '')), F = no && f.kind === 'boss' && BEAT_QUEST_ARM_FOE[no[1]];
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
+  if (equip.talent) beatQuestTalentBegin(st, party, equip); // まだどこからも渡していない
 };
 
 // ── 保存の形 ──
