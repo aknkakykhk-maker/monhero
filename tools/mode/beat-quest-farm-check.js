@@ -59,6 +59,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     eq([use(10, 5, 3), use(10, 5, 5), use(10, 5, 8), use(10, 0, 4)], [[false, 2, 0, 12], [false, 0, 0, 10], [false, 0, 3, 7], [false, 0, 4, 6]], '周回の分から先に減り、足りない分は「袋から使った数」に積む。袋は書かない');
     const u = { ...s(10, 0), farm: { shard: 0, bagUsed: 4, owed: [], raw: {} } }, gain = z.split(u, { mats: { shard: 6 + 9, stone: 0, soul: 0, keeper: 0 } }); eq([z.total(u), gain.mats.shard, !!gain.farm, z.total({ ...u, mats: gain.mats })], [6, 19, false, 15], '分解でもらった分は袋へ');
     const g = z.split(u, { gear: { items: [] }, mats: { shard: 6 - 5, stone: 0, soul: 0, keeper: 0 } }); eq([g.mats.shard, !!g.farm], [5, false], '装備の強化は、装備と同じ書き込みの袋から払う'); eq(z.split(u, { mats: { shard: 6 - 7, stone: 0, soul: 0, keeper: 0 } }), null, '足りなければ何もしない');
+    const blind = { ...s(10, 0), farmOk: false }, m = (n) => ({ mats: { shard: n, stone: 0, soul: 0, keeper: 0 } }); eq([z.split(blind, m(4)), z.split({ ...blind }, { gear: { items: [] }, ...m(4) }), z.split(blind, m(15)).mats.shard], [null, null, 15], '周回の記録が読めない間は払わない・もらうのはよい');
   }
   { // 袋のかけらも使う支払い: どこで落ちても・書けなくなっても、開き直すと「作れて払った」か「何も起きていない」のどちらか
     const rows = { ...base, [A]: arms(arm('a1')), [F]: { v: 1, shard: 60, owed: [], mats: Object.fromEntries(['grass', 'note', 'straw', 'vane', 'stone', 'skin', 'rock'].map((k) => [k, 99])) } };

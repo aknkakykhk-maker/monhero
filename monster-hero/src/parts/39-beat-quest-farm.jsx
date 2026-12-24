@@ -41,7 +41,8 @@ const beatQuestShardPay = (s, cost, farm = s.farm) => {
 };
 // 合計で計算した変更(patch.mats)を、袋の分と周回の分に分ける。装備(gear)は袋と同じ書き込みなので、その時だけ袋から先に払う
 const beatQuestShardSplit = (s, patch) => {
-  if (!patch || !patch.mats || !s.farmOk) return patch;
+  if (!patch || !patch.mats) return patch;
+  if (!s.farmOk) return patch.mats.shard < beatQuestMatNum(s.mats.shard) ? null : patch; // 周回の記録が読めない間は、使った数が分からないので払わない(もらう分は袋へ入る)
   const diff = patch.mats.shard - beatQuestShardTotal(s), have = beatQuestMatNum(s.mats.shard), { mats, ...rest } = patch;
   const fromBag = diff < 0 && patch.gear ? Math.min(have, -diff) : 0, cost = diff < 0 ? -diff - fromBag : 0, farm = cost ? beatQuestShardPay({ ...s, mats: { ...s.mats, shard: have - fromBag } }, cost, patch.farm || s.farm) : null;
   if (cost && !farm) return null;
