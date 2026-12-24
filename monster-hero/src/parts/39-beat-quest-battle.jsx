@@ -2702,6 +2702,16 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-order .now img,.bqv-camp .bqp-order img.now{width:30px;height:30px}
  .bqv-camp .bqp-order img{width:22px;height:22px}
 }
+/* 縦の低い画面(縦320×568 など): 技が4つ並んでも戦場が低くならないよう、技の札を2段に詰める(効果の字は威力の右。入りきらない時だけ3段目へ折れる) */
+@container bqcamp (max-width:425px) and (max-height:620px){
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:not(.rest){display:flex;flex-flow:row wrap;place-content:center flex-start;align-items:center;gap:0 4px;padding:2px 7px;min-height:44px}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:not(.rest)>b{flex:1 0 100%;min-width:0;font-size:14px}
+ .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .p0{left:19cqw;width:42cqw}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art{width:56cqw} /* 次の敵の攻撃の札の右に立つ。顔にかけない */
+ .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub{right:8px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) :is(.bqp-sub>.tag:first-of-type,.bqp-sub>.steps+.tag){left:auto;right:0;top:0}
+ .bqp-main:not(.bqp-wide) .bqp-nums{gap:4px;font-size:10px;letter-spacing:-.4px;white-space:nowrap}.bqp-main:not(.bqp-wide) .bqp-nums strong{margin-left:1px;font-size:14px;line-height:1.15}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxs{margin-left:auto;flex:none;max-width:100%;column-gap:3px;row-gap:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxc{line-height:1.1}
+ .bqp-main:not(.bqp-wide) .bqp-mem{padding-block:4px 2px}.bqp-main:not(.bqp-wide) .bqp-mem .nm b{line-height:1.15}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem .gt{margin-top:0}.bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:12px;line-height:12px}
+}
 /* 横: 左に戦場と隊・右に行動 */
 .bqv-camp .bqp-wide{display:grid;grid-template-columns:minmax(0,64fr) minmax(0,36fr);grid-template-rows:minmax(0,1fr) auto}
 .bqp-wide .bqp-field{grid-area:1/1}.bqp-wide .bqp-party{grid-area:2/1}
