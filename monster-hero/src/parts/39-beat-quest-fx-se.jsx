@@ -42,7 +42,7 @@ const beatQuestFxSeLoad = (b) => {
   b.members.forEach((m) => one(m, false)); one(b.foe, true);
   need.forEach((name) => Audio_.preloadSE(beatQuestSeFile(name)));
 };
-// 戦いを閉じて地図や入口へ戻った時・クエストを出た時に、戦いの音を手放す。演奏へ行く時と連戦の間は持ったまま(次の1手ですぐ鳴らすので)
+// 遠征の結果を開いた時・戦いを閉じた時・クエストを出た時に、戦いの音を手放す。演奏へ行く時と連戦の間は持ったまま(次の1手ですぐ鳴らすので)
 const beatQuestSeLeave = () => { const b = BEAT_QUEST_STORE.get().battle; if (b && !(b.run ? b.run.ended : b.over)) return; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.releaseSE === 'function') Audio_.releaseSE(/\/se-(?:mb-|bt2-|bq-(?!boss-|foe-wave|k-quake-|low-3))/); }; // ボスの登場の音は、戦いを開いた瞬間に鳴るので持ったまま(合わせて1MBほど)
 // ---- 技の場面をサクセスの舞台で描く時(39-beat-quest-bout.jsx)の音 ----
 //   技そのものの音はサクセスの試合と同じ表(MonsucBoutSe)。その下に、せり上がり → 一瞬の「しん」→ 重い当たり → 低い余韻 の層を足す(社長 12/24「もっと迫力を」)

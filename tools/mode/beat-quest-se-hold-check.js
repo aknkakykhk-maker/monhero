@@ -48,6 +48,9 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     const left = await ev(() => MEM_HELD.list ? { n: Audio_.diagnose().seBufferCount, mb: Audio_.diagnose().seBufferMB } : null); must(left.n >= 1 && left.n <= 8 && left.mb <= 2, `戦いを閉じたら戦いの音だけ手放す(${other}本 → ${left.n}本 ${left.mb}MB)`);
     // 手放した直後に、休まず次の戦いへ
     await ev(() => { window.__se.got.length = 0; beatQuestStoryBegin(8, 2, true); }); await wait('[data-beat-quest-battle]'); await play(1); await lag('手放した直後の戦いの最初の技'); await drop();
+    // 遠征の結果の画面: 閉じる前から手放している
+    await ev(() => { beatQuestStoryBegin(8, 2, true); }); await wait('[data-beat-quest-battle]'); await play(1); const full = await heldNow(); await ev(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; return { battle: { ...b, over: 'win', log: [], run: { ...b.run, step: b.run.foes.length - 1, ended: true, drop: [], got: ['plain_sword'] } }, last: { won: true, dealt: 100, exp: 10 } }; }));
+    await wait('[data-beat-quest-run-result]'); await page.waitForTimeout(600); const res = await heldNow(); must(full.n > 20 && res.n <= 10 && res.mb <= 2, `結果の画面では手放している(${full.n}本 → ${res.n}本 ${res.mb}MB)`); await drop();
     // 連戦: 勝った後の結果と、次の1戦の頭でも持ったまま
     if (await ev(() => beatQuestLapBegin(5, 2))) { await wait('[data-beat-quest-battle]'); await play(1); const a = await heldNow(); await ev(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; b.foe = { ...b.foe, hp: 1 }; return { battle: { ...b } }; }));
       for (let i = 0; i < 12; i++) { if (await play(1) === 0) break; } await page.waitForTimeout(800); const z = await heldNow(), over = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return !!(b && b.over); }); must(over && z.n >= a.n, `連戦の1戦が終わっても持ったまま(${a.n}本 → ${z.n}本)`);

@@ -3677,6 +3677,7 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
 const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
+  React.useEffect(() => beatQuestSeLeave(), []); // 結果では、戦いの音はもう鳴らない
   const wide = useBeatQuestWide();
   const trainLeft = useBeatQuestTrainDailyLeft(st.trainDaily);
   const b = st.battle, run = b.run, last = st.last || { won: b.over === 'win', dealt: 0, exp: 0 };
