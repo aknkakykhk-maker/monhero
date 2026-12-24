@@ -6,11 +6,9 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const G = path.join(__dirname, '..', '..', 'monster-hero'), read = (f) => fs.readFileSync(path.join(G, 'src', 'parts', f), 'utf8');
 const ctx = { console }; vm.createContext(ctx);
 const show = read('39-beat-quest-ex-show.jsx'), pure = show.slice(0, show.indexOf('const BQE_CSS')) + show.slice(show.indexOf('// 場面の節目の音'), show.indexOf('// 場面。log は'));
-const board = read('39-beat-quest-fx-board.jsx'), boardPure = board.slice(0, board.indexOf('const BEAT_QUEST_FXB_ICON'));
 const se = read('39-beat-quest-fx-se.jsx'), ex = read('39-beat-quest-ex.jsx');
 vm.runInContext(`const beatQuestElOf = () => 'fire';\n${ex}\n${read('39-beat-quest-combo.jsx')}\n${read('39-beat-quest-combo-lines.jsx')}\n${read('39-beat-quest-combo-stage.jsx')}\n${read('39-beat-quest-combo-s-d01.jsx')}\n${read('39-beat-quest-combo-s-t09.jsx')}\n${read('39-beat-quest-combo-scene.jsx')}\n${read('24-battle-fx-boost-sheets.jsx')}\n${se.slice(0, se.indexOf('// 当たりの音 ['))}\n${pure}
-${boardPure}
-this.Z = { beatQuestFxRowOf, beatQuestFxRows, BEAT_QUEST_COMBO_SCENES, BEAT_QUEST_EX, BEAT_QUEST_COMBOS, BEAT_QUEST_COMBO_LINES, BEAT_QUEST_COMBO_LOOK, BEAT_QUEST_EX_LOOK_OF, BEAT_QUEST_EX_LOOKS, BEAT_QUEST_EX_EL, BATTLE_FX_BOOST_SHEETS, beatQuestExPlan, beatQuestExBeats, beatQuestExSe };`, ctx);
+this.Z = { BEAT_QUEST_COMBO_SCENES, BEAT_QUEST_EX, BEAT_QUEST_COMBOS, BEAT_QUEST_COMBO_LINES, BEAT_QUEST_COMBO_LOOK, BEAT_QUEST_EX_LOOK_OF, BEAT_QUEST_EX_LOOKS, BEAT_QUEST_EX_EL, BATTLE_FX_BOOST_SHEETS, beatQuestExPlan, beatQuestExBeats, beatQuestExSe };`, ctx);
 const Z = ctx.Z; let bad = 0; const ok = (v, t, more = '') => { if (!v) bad++; console.log(`${v ? 'OK' : 'NG'} ${t}${v ? '' : ` ${more}`}`); };
 const MOVES = ['ride', 'dash', 'slam', 'beam', 'rain', 'aura'], acts = Z.BATTLE_FX_BOOST_SHEETS.acts.sprites, lookOk = (l) => !!l && !!Z.BEAT_QUEST_EX_LOOKS[l.el] && MOVES.includes(l.move) && !!acts[`x-${l.bit}`];
 const miss = (list, f) => list.filter((x) => !f(x)).map((x) => x.id || x);
@@ -33,9 +31,4 @@ ok(!bads.length, '場面の並び: 初めては「編み出した」まで・2�
   for (const [k, lim] of [['again', 6000], ['key', 2000]]) if (!(x[k][0] >= 0 && x[k][1] <= end && x[k][1] - x[k][0] <= lim && x[k][0] < last && last < x[k][1])) ng.push(`${id} ${k}`); if (x.se.some(([at]) => !(at >= 0 && at <= end))) ng.push(`${id} 音の時刻`); }
 ok(Object.keys(Z.BEAT_QUEST_COMBO_SCENES).length >= 1 && !ng.length, `作り込んだ場面(${Object.keys(Z.BEAT_QUEST_COMBO_SCENES).length}組): 掛け合いが順に全部出る・つながる・2回目用と決まる瞬間の区切りに最後の当たりが入る`, ng.join(' / ')); }
 const none = [...files].filter((f) => !fs.existsSync(path.join(G, f))); ok(files.size > 10 && !none.length, `使う音のファイルが全部ある(${files.size}本)`, none.join());
-{ // 効果の板: どの部品も1行になる(hit は数字がもう出ている)。だれに・何が・いくつ が空でない。320幅で折れない長さ
-  const WHO = ['me', 'all', 'mates', 'weak', 'we', 'foe'], ng = [], all = [...Z.BEAT_QUEST_COMBOS.map((c) => [c.id, c.parts]), ...Object.entries(Z.BEAT_QUEST_EX).map(([k, x]) => [k, [...x.parts, ...x.plus]])];
-  for (const [id, parts] of all) for (const q of parts) { const w = Z.beatQuestFxRowOf(q); if (q[0] === 'hit' ? w !== null : !w || !WHO.includes(w.who) || !w.what || w.what.length > 12 || !w.v || /undefined|NaN/.test(`${w.what}${w.v}${w.t}`) || !Number.isFinite(w.t)) ng.push(`${id}:${q[0]}`); }
-  ok(!ng.length, `効果の板: ${all.length}個の技の効果が、漏れなく1行になる`, [...new Set(ng)].join(' '));
-  const over = Z.BEAT_QUEST_COMBOS.filter((c) => { const b = { members: c.sps.map((sp) => ({ sp, hp: 1 })) }, l = { combo: c.id, team: c.sps.map((_, i) => i), list: c.sps.map((_, i) => ({ i })) }; return Z.beatQuestFxRows(b, l).length !== c.parts.filter((q) => q[0] !== 'hit').length; }); ok(!over.length, '合体技の効果が、板から落ちない', over.map((c) => c.id).join()); }
 console.log(bad ? `\nNG ${bad} 件` : '\n全部 OK'); process.exit(bad ? 1 : 0);

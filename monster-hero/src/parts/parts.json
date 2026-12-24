@@ -480,10 +480,6 @@
       "role": "ビートクエストの合体技の作り込んだ場面(r1223-326〜339)。組ごとの時間割・当たる時刻・音・絵の描き方と、のびる体・二刀・斬撃・カメラの道具。流すのは 39-beat-quest-ex-show.jsx。ここに無い組は今までの6種の動き"
     },
     {
-      "file": "39-beat-quest-fx-board.jsx",
-      "role": "ビートクエストの EX・合体技の効果の板 BeatQuestFxBoard(場面の後に、だれに・何が・いくつ・何ラウンドを1行ずつ)。行は効果の部品から beatQuestFxRows が作る。出すのは 39-beat-quest-ex-show.jsx"
-    },
-    {
       "file": "39-beat-quest-ex-show.jsx",
       "role": "ビートクエストの EX と合体技の場面 BeatQuestExShow(名乗り・掛け合い・編み出した・技・当たり。1枚の canvas に描く)。見た目と音だけ。記録(k:'ex')を読むだけ"
     },
