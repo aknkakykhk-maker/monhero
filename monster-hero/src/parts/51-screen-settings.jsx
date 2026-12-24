@@ -405,9 +405,9 @@ function ScreenThemeModal({ screenTheme, onChange, titleArt, onChangeTitleArt, h
   // 「おまかせ」がいま何になるか(AT-2611E-161)。クリスマスの絵はタイトルとホームだけ・イベントの期間だけ
   const nowMs = Date.now();
   const xmasOpen = typeof titleArtXmasOpenAt === 'function' && titleArtXmasOpenAt(nowMs);
-  const xmasEnd = (() => { try { const d = new Date(TITLE_ART_XMAS_UNTIL() - 60000 + 9 * 3600000); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日\u00a0${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } catch (_) { return ''; } })();
+  const xmasEnd = (() => { try { const d = new Date(TITLE_ART_XMAS_UNTIL() - 60000 + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } catch (_) { return ''; } })();
   const autoNote = xmasOpen
-    ? `いまはクリスマスイベントの期間中${xmasEnd ? `(${xmasEnd}まで)` : ''}。タイトル画面とホーム画面はクリスマス、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。`
+    ? jaWrapParts('いまはクリスマスイベントの期間中', <span style={{ whiteSpace: 'nowrap' }}>{xmasEnd ? `(${xmasEnd}まで)。` : '。'}</span>, 'タイトル画面とホーム画面はクリスマス、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。')
     : 'いまは、どの画面もクラシックです。';
   ensureArtPickerCss();
   if (homeRefreshOn()) return <ScreenThemeStone rows={rows} note={autoNote} setAll={setAll} onCancel={cancel} onClose={onClose} titleArt={titleArt} homeArt={homeArt}/>;
