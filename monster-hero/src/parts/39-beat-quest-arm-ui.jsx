@@ -10,6 +10,7 @@ const beatQuestArmName = (w) => (w ? BEAT_QUEST_ARM_TECH_NAMES[w.form] : 'なし
 
 const BQA_CSS = `
 .mhqg .bqa-ex{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;min-height:76px;padding:8px 10px;background:#2a1c12;border:1px solid #8a6a35;box-shadow:0 3px 0 #120b06;color:#fff4d8;margin-bottom:6px}
+.mhqg .bqa-ex .lead{display:flex;flex-direction:column;align-items:center;gap:4px}.mhqg .bqa-ex .lead button{min-height:44px;padding:0 6px;font-size:12px}
 .mhqg .bqa-ex .tag{font-size:20px;font-weight:900;font-style:italic;text-align:center;color:#d8b56a;white-space:nowrap}
 .mhqg .bqa-ex b{display:block;font-size:16px;font-weight:900;line-height:21px;overflow-wrap:anywhere}
 .mhqg .bqa-ex p{margin:0;height:auto;font-size:11px;line-height:1.5;text-align:left;white-space:normal;overflow:visible;color:inherit;word-break:auto-phrase}
@@ -50,13 +51,13 @@ const BeatQuestArmTile = ({ w, sp, on = false, onClick, ...rest }) => (
   </button>
 );
 // 装備の枠の中に並べる: EX の帯(全幅)+ 武器の4枠
-const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick }) => {
+const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
   const key = beatQuestMemberKey(m), open = beatQuestArmSlotsAt(reach), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], X = beatQuestExOf(m.sp);
   const best = beatQuestArmsOf(st.armWield, st.arms, key, open).some((w) => beatQuestArmBest(m.sp, w));
   return (<>
     <style>{BQA_CSS + (wide ? BQA_WIDE_CSS : '')}</style>
     {X ? <div className={`bqa-ex${best ? ' best' : ''}`} data-beat-quest-ex-band={best ? 'best' : 'base'}>
-      <span className="tag">{best ? '真EX' : 'EX'}</span>
+      <div className="lead"><span className="tag">{best ? '真EX' : 'EX'}</span>{onCombo ? <ChipButton data-beat-quest-combo-open onClick={onCombo}>合体技</ChipButton> : null}</div>
       <div><b>{X.name}</b><p>{X.say}</p>
         {best ? <p className="up">＋ {X.up}</p> : <p className="need">{beatQuestWeaponFormsOf(m.sp).map((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f].name).join('・')}のどれかで 真EX</p>}</div>
     </div> : null}

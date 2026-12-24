@@ -1500,6 +1500,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
   if (forgeOpen && view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} story={story} it={byUid.get(forge)} onBack={() => setView('inv')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex st={st} onBack={() => setView('inv')} />;
+  if (view === 'combo') return <BeatQuestComboList st={st} onBack={() => setView('loadout')} />;
   if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
   if (view === 'inv') {
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || slotOf(it) === id)).length;
@@ -1731,7 +1732,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
         <div><span>素早さ</span><b className="num">{stats.speed}</b>{dnum(diff && diff.speed)}</div>
       </div>
       <div className={`mhqg-slots${armsOn ? ' arms' : gc ? ' five' : ''}`} data-beat-quest-gear-slots>
-        {armsOn ? <BeatQuestArmSlots st={st} m={m} reach={beatQuestArmReach(story)} pick={pick} wide={wide} onPick={pickSlot} /> : null}
+        {armsOn ? <BeatQuestArmSlots st={st} m={m} reach={beatQuestArmReach(story)} pick={pick} wide={wide} onPick={pickSlot} onCombo={() => { clearPick(); setView('combo'); }} /> : null}
         {slotDefs.filter((g) => !armsOn || g.id !== 'weapon').map((g) => {
           const it = byUid.get(mine[g.id]); const b = it ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
           const lit = !!(b && b.set && setsOn.some((x) => x.id === b.set && x.n >= 2));

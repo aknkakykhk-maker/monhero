@@ -435,6 +435,8 @@ const beatQuestTurnRest = async () => {
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
+// 合体技の一覧を見た印
+const beatQuestComboSeen = () => BEAT_QUEST_STORE.update((s) => { const combo = beatQuestComboSee(s.combo); return combo === s.combo ? null : { combo }; });
 // EX を撃つ(list … 戦いの隊員の番号)。撃った回数と、編み出した合体技も同じ1回で覚える。覚え書きが読めない時は、撃てるが覚えない
 //   返すのは { ok, combo 起きた合体技の印, fresh 今はじめて編み出したか }
 const beatQuestExUse = async (list) => {
