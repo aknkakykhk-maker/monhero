@@ -80,11 +80,11 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/run-checks.js --changed
 - HOME の配置を触ったら node tools/home-layout-check.js
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - P/60-app.jsx(2MB超)・P/70-bootstrap.jsx は全部の部が通る場所。開かずに node tools/ctx.js read <名前> で切り出す。ほかの部の場所を触るときは先に窓口へ
 - P/25-storage.jsx・P/26-supabase.jsx は保存データとランキングの土台。変えたら ミハリ確認が要る
 - はじめての人だけに書く印(!wasOnboarded の分岐・finishOnboarding)を足したら、復元で片づける一覧 MH_FIRST_TIMER_MARK_KEYS(data/mhsave-backup.js)にも足す。見張り: node tools/boot/restore-first-timer-marks-check.js

@@ -33,8 +33,6 @@ function render(d) {
   L.push(`node tools/ctx.js decisions ${d.id}     いま効いている進め方の決めと、この部に関わる行`);
   L.push('node tools/ctx.js brief               いまの状態');
   L.push('```', '');
-  // 画面を受け持つ部だけ。PR で撮り比べが回るようになり、控えが無いと赤のまま止まる(2026-12-24)
-  if (d.files.some(f => f.includes('src/parts/'))) L.push('**見た目を変える PR**: CI の撮り比べが赤になる。社長が写真で OK した違いを `tools/browser/visual-intended.json` に控える(書き方: [`BUILD_CHECKS.md`](../rules/BUILD_CHECKS.md)「撮り比べ」)', '');
   if (d.files.length) {
     L.push('## 受け持つファイル', '');
     for (const p of d.files) {
@@ -49,12 +47,12 @@ function render(d) {
   }
   L.push('## 回す検査', '');
   for (const c of d['検査']) L.push(`- ${c}`);
-  L.push('- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)', '');
+  L.push('- 公開の前: `node tools/ctx.js gate`', '');
   // 部ごとの点検の道具(あれば。題 + 行。安いモデルで回せる形の使い方を置く)
   if (d['点検'] && Array.isArray(d['点検'].行) && d['点検'].行.length) { L.push(`## ${d['点検'].題}`, ''); for (const r of d['点検'].行) L.push(r); L.push(''); }
   L.push('## 関係する決まり', '');
   // どの部にも出す1行(2026-12-05 r1205-021 見た目の決まり)。部ごとの決まりは depts.json
-  L.push('- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)');
+  L.push('- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)');
   for (const r of d['決まり']) L.push(`- ${r}`);
   L.push('');
   if (d['資料'].length) {
