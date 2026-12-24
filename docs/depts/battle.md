@@ -63,11 +63,11 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/battle から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 敵の数字・まだ出ていない敵は更新履歴・ヘルプに書かない(ネタバレ)
 - ランキング対象外の遊び方(スキップチケット・クイック)は、送信しないだけでなく自己ベストも上書きしない(CLAUDE.md ⑦)
 - 数字の釣り合いは自分で決めず、案を窓口へ

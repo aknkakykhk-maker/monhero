@@ -87,5 +87,14 @@ else {
   };
   if (fixed) { const a = pick(0), b = pick(7); check('同じ場面のひとことは、呼んだ回数とほかの乱数で変わらない', a === b && new Set(JSON.parse(a)).size === 1, `${a} / ${b}`); }
 }
+// ⑤ 撮り直し(visual-retry.js): 違いが出た画面と、撮れなかった画面を1回だけ。撮れなかった画面が多ければ撮り直さず赤(2026-12-24 #10706)
+{
+  const { retryPairs, MISSED_MAX } = require('./visual-retry');
+  const pairs = Array.from({ length: 20 }, (_, i) => [{ id: `s${i}` }, 'tate']), at = (...n) => n.map((i) => ({ id: `s${i}`, size: 'tate' }));
+  const ids = (r) => r.again.map(([sc]) => sc.id).join(',');
+  check('違いが出た画面と、撮れなかった画面を撮り直す', ids(retryPairs(pairs, at(1), [...at(3), ...at(3)])) === 's1,s3');
+  check('何も無ければ撮り直さない', ids(retryPairs(pairs, [], [])) === '');
+  check('撮れなかった画面が多いときは、違いの分だけ撮り直す', ids(retryPairs(pairs, at(1), at(...Array.from({ length: MISSED_MAX + 1 }, (_, i) => i + 2)))) === 's1');
+}
 console.log(ng ? `${ng}件のNGがあります` : 'すべてOK');
 process.exit(ng ? 1 : 0);

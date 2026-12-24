@@ -38,6 +38,7 @@ const { SCENES, SIZES, DEFAULT_SIZES, BEAT_STATES, BEAT_HOLD_SEC } = require('./
 const { FREEZE, stableInit, fixLines, toRaw, diffMask, stableShot, setSafeArea, measureSafeArea } = require('./stable-shot');
 const FIT = require('./changelog-fit');
 const INTENDED = require('./visual-intended');
+const { retryPairs } = require('./visual-retry');
 
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? (argv[i + 1] || '') : ''; };
@@ -521,19 +522,25 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   await shootAll(scenes, tags);
 
   let diffs = headOnly ? [] : await compareAll(pairs);
-  // 違いが出た画面は、もう一度撮り直して確かめる(機械が混んでいて画面が出そろう前に撮った、などの1回きりの違いで止めない)。2回とも違う画面だけ残す
+  // 違いが出た画面は、もう一度撮り直して確かめる(機械が混んでいて画面が出そろう前に撮った、などの1回きりの違いで止めない)。2回とも違う画面だけ残す。
+  // 撮れなかった画面も同じで、1回だけ撮り直す。2回目も撮れなければ、今までどおり NG(2026-12-24)
   let recheck = 0;
-  if (diffs.length && !has('--no-recheck')) {
-    recheck = diffs.length;
-    const again = pairs.filter(([sc, tag]) => diffs.some((d) => d.id === sc.id && d.size === tag));
+  const { again, lost } = has('--no-recheck') ? { again: [], lost: 0 } : retryPairs(pairs, diffs, missed);
+  if (again.length) {
+    recheck = again.length;
+    const first = new Set(missed.map((x) => `${x.id}/${x.size}`)); // 1回目に撮れなかった画面
     for (const d of diffs) fs.rmSync(path.join(ROOT, d.shot), { force: true });
     for (const [sc, tag] of again) for (const side of ['base', 'head']) { fs.rmSync(shotFile(side, tag, sc.id), { force: true }); fs.rmSync(shotFile(side, tag, sc.id).replace(/\.png$/, '.move'), { force: true }); }
     const ids = new Set(again.map(([sc]) => sc.id)), tg = new Set(again.map(([, tag]) => tag));
     for (const side of ['base', 'head']) safeHits[side] = safeHits[side].filter((h) => !again.some(([sc, tag]) => sc.id === h.id && tag === h.size));
+    const why = missed.filter((x) => again.some(([sc, tag]) => sc.id === x.id && tag === x.size)).slice(0, 4);
     for (let i = missed.length - 1; i >= 0; i--) if (again.some(([sc, tag]) => sc.id === missed[i].id && tag === missed[i].size)) missed.splice(i, 1);
-    console.log(`  違い ${diffs.length} 画面 → 撮り直して確かめる`);
+    console.log(`  違い ${diffs.length} 画面${lost ? `・撮れなかった ${lost} 画面` : ''} → 撮り直して確かめる`);
+    why.forEach((x) => console.log(`    1回目に撮れなかった: ${x.name}(${sizeOf(x.size).name}・${x.side}) ${x.why}`));
     await shootAll(scenes.filter((sc) => ids.has(sc.id)), tags.filter((t) => tg.has(t)));
-    diffs = await compareAll(again);
+    // 一緒に撮り直しただけの画面(1回目に撮れて、違いも無かった)は、1回目の結果のまま
+    for (let i = missed.length - 1; i >= 0; i--) if (!again.some(([sc, tag]) => sc.id === missed[i].id && tag === missed[i].size) && !first.has(`${missed[i].id}/${missed[i].size}`)) missed.splice(i, 1);
+    diffs = headOnly ? [] : await compareAll(again);
   }
   diffs.sort((x, y) => y.rate - x.rate);
   // 足した・直した更新履歴の項目を窓で開いて測る(はみ出し・切れ・折れ・絵の欠け)

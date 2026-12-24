@@ -30,6 +30,7 @@ const Q = (name, o = {}) => ({ name, gather: 60, release: 540, hit: 690, multi: 
 
   const ctx = { window: {} }; ctx.globalThis = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(G, 'data/assistant-masmon-techs.js'), 'utf8') + ';globalThis.Q=typeof ASSISTANT_MASMON_TECHS!=="undefined"?ASSISTANT_MASMON_TECHS:null', ctx);
   const names = new Set(); const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (typeof v.name === 'string' && (v.kind || v.type || v.dist != null || v.range != null || v.guts != null)) names.add(v.name); Object.values(v).forEach(walk); } }; walk(ctx.Q);
+  require('./bout-fx/bout-floriel').florielTechs().forEach((t) => names.add(t.name)); // フロリエルは、サクセスの芯が専用の18個の名前に替える(共通の表の名前だけでは見逃す)
   if (names.size) { const miss = [...names].filter((n) => !table.tech[n]); ok(!miss.length, `モンサクの技 ${names.size} 個がすべて表にある${miss.length ? ' — 無い: ' + miss.slice(0, 8).join('・') : ''}`); }
   else ok(false, 'モンサクの技の名前を data/assistant-masmon-techs.js から読めない(データの形が変わった)');
 

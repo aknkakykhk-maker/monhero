@@ -2705,12 +2705,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     70%{transform:translateX(-3px) rotate(-1.5deg)}
     100%{transform:translateX(0) rotate(0)}}
   /* 倒れているあいだ、画面のふちをずっと赤く縁取る(HUDの小さなバーだけでは気づけないため) */
+  /* 絵は 30-rhythm-play.jsx の rhythmDownVignetteUrl が作る(ここで塗ると、iPhone で画面いっぱいの面が1枚増える) */
   [data-rhythm-down-vignette]{
-    background:
-      linear-gradient(90deg,rgba(220,38,38,.45),rgba(220,38,38,0) 15%),
-      linear-gradient(270deg,rgba(220,38,38,.45),rgba(220,38,38,0) 15%),
-      linear-gradient(180deg,rgba(220,38,38,.34),rgba(220,38,38,0) 13%),
-      linear-gradient(0deg,rgba(220,38,38,.34),rgba(220,38,38,0) 13%);
     animation:mhRhythmDownVignette 1.6s ease-in-out infinite;
   }
   @keyframes mhRhythmDownVignette{0%,100%{opacity:.72}50%{opacity:1}}
