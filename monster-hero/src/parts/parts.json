@@ -526,6 +526,10 @@
       "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
     },
     {
+      "file": "39-beat-quest-perk-ui.jsx",
+      "role": "ビートクエストの節目の能力を選ぶ・見直す画面 BeatQuestPerkScreen と、保存の窓口へ渡す所 beatQuestPerkGo(r1223-376・399・402)。表と計算は 39-beat-quest-talent.jsx。公開の印 BEAT_QUEST_PERK_ON(切)"
+    },
+    {
       "file": "39-beat-quest-combo-lines.jsx",
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },

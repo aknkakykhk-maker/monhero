@@ -46,10 +46,11 @@ const differs = (a, b) => [3, 5, 8, 13, 21, 34].some((seed) => [0.55, 0.72, 0.9]
   ok('equip.talent を渡さなければ、武器に印があっても動かない', !run(c, 3, 0.8).tl);
   const calls = ['39-beat-quest-arm.jsx', '39-beat-quest-ex.jsx', '39-beat-quest-turn.jsx'].flatMap((f) => read('parts/' + f).split('\n').filter((l) => /beatQuestTalent\w+\(/.test(l)));
   ok('戦いの計算から呼ぶ所は、どれも「ある時だけ」の印が付いている', calls.length >= 12 && calls.every((l) => /st\.tl|m\.tl|equip\.talent/.test(l)), calls.filter((l) => !/st\.tl|m\.tl|equip\.talent/.test(l)).join());
-  { // 戦いへ渡すのは、公開の印を見た時だけ。能力を選ぶ所は、まだどの画面にも無い
+  { // 戦いへ渡すのは、公開の印を見た時だけ。選ぶ所は 39-beat-quest-perk-ui.jsx の1つだけ
     const lines = fs.readdirSync(path.join(ROOT, 'monster-hero/src/parts')).filter((f) => f.endsWith('.jsx') && f !== '39-beat-quest-talent.jsx').flatMap((f) => read('parts/' + f).split('\n')).filter((l) => !/^\s*\/\//.test(l));
-    ok('戦いへ渡すのは、武器の刻印の印が入の時だけ', lines.filter((l) => /talent:\s*\{/.test(l)).every((l) => /beatQuestAiOn\(\) \? \{ talent:/.test(l)) && /const BEAT_QUEST_AI_ON = false;/.test(read('parts/39-beat-quest-arm-insc.jsx')));
-    ok('能力を選ぶ所は、まだどの画面からも呼んでいない', !lines.some((l) => /beatQuestPerkPick\(/.test(l)));
+    ok('戦いへ渡すのは、武器の刻印か節目の能力の、公開の印が入の時だけ', lines.filter((l) => /talent:\s*\{/.test(l)).length === 1 && lines.filter((l) => /talent:\s*\{/.test(l)).every((l) => /beatQuestAiOn\(\)/.test(l) && /beatQuestPerkOn\(\)\)\) \? \{ talent: \{ perks: .*beatQuestPerkOn\(\) \? beatQuestPerksOf\(s\.farm\) : \{\} \} \} : \{\}\)/.test(l)));
+    const ui = read('parts/39-beat-quest-perk-ui.jsx'); ok('能力を選ぶ所は1つだけで、公開の印が切なら何もしない', lines.filter((l) => /beatQuestPerkPick\(/.test(l)).length === 1 && /beatQuestPerkGo = async \(key, step, id\) => \{\s*if \(!beatQuestPerkOn\(\)\) return false;/.test(ui));
+    ok('だれでも選べる能力には、どれも絵がある', Object.keys(Q.BEAT_QUEST_PERKS).every((id) => new RegExp(`\\b${id}: '\\w+'`).test(ui)));
   }
 }
 
