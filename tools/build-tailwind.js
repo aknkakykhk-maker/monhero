@@ -51,6 +51,9 @@ const MARK = 'tailwind-source';
 // Tailwind が走査する対象。index.html は自前CSSしか使っていないので入れない
 const GAME_SYSTEM = path.join(ROOT, 'monster-hero', 'src', 'game-system.jsx');
 const DATA_DIR = path.join(ROOT, 'monster-hero', 'data');
+// 更新履歴とヘルプを分けた写し(tools/split-late-text.js)は材料に数えない。中身は元の changelog.js・help.js と同じで、
+// 写しは CSS より後に作るので、数えると、まっさらな所で組み立てた時に CSS がいつも「古い」になる(2026-12-24 #10728)
+const LATE_COPIES = ['changelog-list.js', 'changelog-body.js', 'help-list.js', 'help-body.js'];
 
 // 設定の本文には**絶対パスを書かない**。書くとリポジトリの置き場所ごとに指紋が変わり、
 // CI(/home/runner/work/…)と手元(/home/user/…)で食い違って「古い」と誤判定する
@@ -60,7 +63,8 @@ const CONFIG_SOURCE = `const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 module.exports = {
   content: [path.join(ROOT, 'monster-hero', 'src', 'game-system.jsx'),
-            path.join(ROOT, 'monster-hero', 'data', '*.js')],
+            path.join(ROOT, 'monster-hero', 'data', '*.js'),
+            '!' + path.join(ROOT, 'monster-hero', 'data', '{changelog,help}-{list,body}.js')],
   theme: { extend: {} },
   // landscape: は Tailwind が最初から持っている(@media (orientation: landscape))。
   // 自前で回したとき用の写しは build-tailwind.js の withRotationCopy が足す(rotation-copy v2)
@@ -78,7 +82,7 @@ const normalize = (text) => text
 
 function contentFiles() {
   const files = [GAME_SYSTEM];
-  for (const name of fs.readdirSync(DATA_DIR).filter((n) => n.endsWith('.js')).sort()) {
+  for (const name of fs.readdirSync(DATA_DIR).filter((n) => n.endsWith('.js') && !LATE_COPIES.includes(n)).sort()) {
     files.push(path.join(DATA_DIR, name));
   }
   return files;
