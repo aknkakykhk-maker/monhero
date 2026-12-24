@@ -1,6 +1,6 @@
 from PIL import Image
 import sys,os
-O='/tmp/claude-0/s/961908433211/scratchpad/out/'
+O=os.environ['OUT']+'/'
 def sheet(names,out):
     H=[]
     for s in (390,320,844):
