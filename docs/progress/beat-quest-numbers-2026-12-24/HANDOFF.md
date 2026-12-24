@@ -9,10 +9,11 @@
 ## 待っている事
 1. 社長: 装備できない武器の表(EQUIP.md)。OK の後に本体へ(装備の画面・おまかせ・落ちる武器のくじ・外した武器を持ち物へ戻す)
 2. 社長か窓口: 経験値を Lv20 まで軽くするか(ランキングに響く・戻せない)
-3. 15(session_0113GBaAqCD7PrRZbnKH8Ri2): オートのもらえる量 0.4倍 / 13(session_0113GBaC2kVuVDuDsjFujoAh): ラッシュ 0.22・+0.15 を入れた知らせ
+3. 15(session_0113GBaAqCD7PrRZbnKH8Ri2): オートのもらえる量。**0.4倍は未定**: 社長の決め r1223-373「オートでも、もらえる数は減らさない」とぶつかるので、15 が窓口に聞いている。返事までは1倍 / 13(session_0113GBaC2kVuVDuDsjFujoAh): ラッシュ 0.22・+0.15 を入れた知らせ
 4. 20(session_0113GBaBCKCLZezmQ9TRKTTs): 防具とアクセの刻印の上限。合わせて第10話で2〜2.5番までと伝えた
 
 ## 次にやる事
+0. 装備の表の受け口は、15 が `39-beat-quest-auto.jsx` に置く `beatQuestArmCan(sp, form)` と表 `BEAT_QUEST_ARM_CAN`(**装備できる** form の並び・載っていない種族は全部)。`equip-table.js` は**できない**物の並びなので、逆にして渡す
 1. 能力・専用武器・刻印の計算の部品を本体へ。その前に、保存の形 `perks`(`mh_beat_quest_farm_v1` に足す)をミハリくん12(session_0113GBaDgmmjjf9xy6LKsEUw)に見てもらう。`beatQuestNormalizeArm`・`beatQuestArmsForSave` は、周回の担当の物
 2. 歌をのむ大剣は、まだほとんど効かない。本体へ入れる時に合わせ直す
 3. 名前の分け方: 12(session_0113GBaDxGSBWVyvtXDfGRry)が `beatQuestArmApply` の返す名前で見え方を選んでいる。名前を変える・足す時は知らせる
