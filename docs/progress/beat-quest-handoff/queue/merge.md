@@ -227,6 +227,7 @@
 | beat-quest-arm-battle-20261224 | ビークエくん4 | claude/beat-quest-weapon-rework2-20261224 | b660414b6f61d6a45ee0dd155e30b03a3d9addc2 | 2026-12-24 12:03 | 2026-12-24 14:29 | マージ済み | [#10707](https://github.com/aknkakykhk-maker/monhero/pull/10707) | ミハリの確認待ち(送信は終わり・自動マージなし)【2026-12-24 14:29 マージ係: CI 全部成功・main 9d0a6682 へ】 |
 | near-checks-in-pr-1224 | シクミくん2 | claude/near-checks-in-pr-1224 | 4d5071c618c6495f42de2913949391dee86b2977 | 2026-12-24 12:32 | 2026-12-24 12:36 | マージ済み | [#10705](https://github.com/aknkakykhk-maker/monhero/pull/10705) | 直した画面を見る検査は60秒超でも PR で回す。CI 全部成功【2026-12-24 12:36 マージ係: CI 全部成功・main d49420ff へ】 |
 | visual-retry-missed-1224 | シクミくん2 | claude/visual-retry-missed-1224 | 6e54cc51d60180069fa91820ecb25556728be249 | 2026-12-24 12:58 | 2026-12-24 14:29 | マージ済み | [#10708](https://github.com/aknkakykhk-maker/monhero/pull/10708) | 撮り比べ: 撮れなかった画面も1回だけ撮り直す。CI 全部成功【2026-12-24 14:29 マージ係: CI 全部成功・main 9d0a6682 へ】 |
+| beat-quest-d02-t15-20261224 | ビークエくん17 | claude/beat-quest-d02-t15-20261224 | 4ced221ce8ebff8f8e6ef866294496c10ded47b3 | 2026-12-24 19:46 | 2026-12-24 19:46 | 準備済み | 未作成 | 合体技 d02・t15(社長 OK r1223-441・466)。手元の検査442本 OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
