@@ -12,6 +12,7 @@
 //   5. 聞かせ所: 置いた所はサビの頭・細かい言葉の並び・盛り上がりのどれか。CHAIN SLIDE だけの譜面で手の決まり・押さえている帯の中が0件
 //   6. 書き戻しで節が落ちない(rhythm-runtime-notes.js の runtimeRow が nodeMs を書く)
 //   7. 形の語彙(Rev.48): 既定は切・形ごとの入り切り・形の決まり(長さ 0.3〜1秒・動く区間は急・区間の短さ・半レーン・道の中)・時間でとなりの形が違う・手の決まり
+//   8. ゲームに入っている全譜面の CHAIN SLIDE で、始まり→節→終わりの間が16分の2つ分より空かない(白いノーツの抜け・r1223-163)
 'use strict';
 const fs=require('fs'),path=require('path');
 const CS=require('./rhythm-chart-chain-slide.js');
@@ -145,6 +146,34 @@ for(const [songId,dashed] of TRACKS){
       for(const d of ['EXPERT','MASTER','HELL'])if(CS.applyChainSlides([],audio,{difficulty:d,shapes:[id]}).placed.some(p=>p.shape===id))return false;}
     return true;});
   ok('入りの形はどれも3曲のどこかで作れる',!missing.length,missing.join(','));
+}
+
+// 8. ゲームに入っている全譜面の CHAIN SLIDE に、白いノーツの抜けが無い(2026-12-23 r1223-163・社長「チェインは全部チェインにしてほしい」)
+//   Beyond the Falling Sky(short ver.)で、頭の 0.31〜0.47 秒に節が無く、群青の帯だけに見えていた。節を探し始める拍が、拍の表のずれ(最大753ms)より手前へ戻っていなかった。
+//   節の時刻をゲームの関数と突き合わせるだけでは、関数そのものの抜けに気づけない。ここでは関数を使わず、間の広さだけを測る
+{
+  const vm=require('vm'),ctx={console};vm.createContext(ctx);
+  vm.runInContext(`${fs.readFileSync(R0.RUNTIME,'utf8')}\nglobalThis.__x={RHYTHM_SONGS,RHYTHM_HELL_CHARTS,rhythmSongBeatGrid,rhythmChainSlideNodeTimes,rhythmComboTickTimes};`,ctx);
+  const X=ctx.__x;
+  // 節どうし・帯の始まり/終わりと節の間の、いちばん広い所(ms)
+  const widest=n=>{const a=[n.timeMs,...[...(n.nodeMs||[])].sort((x,y)=>x-y),n.endTimeMs];let m=0;for(let i=1;i<a.length;i++)m=Math.max(m,a[i]-a[i-1]);return m;};
+  // 許す広さ: その曲の16分の2つ分(16分が70msより詰まる速い曲は、節が8分になるので8分の2つ分)。拍の表の丸めに2ms
+  const limitOf=grid=>{let step=grid?grid.beatMs/4:125;while(step<70)step*=2;return step*2+2;};
+  const bad=[];let count=0;
+  for(const s of X.RHYTHM_SONGS){
+    const list=Object.entries(s.difficulties||{});if(X.RHYTHM_HELL_CHARTS[s.songId])list.push(['HELL',X.RHYTHM_HELL_CHARTS[s.songId]]);
+    for(const [d,ch] of list)for(const n of (ch&&ch.notes)||[]){if(!Array.isArray(n.nodeMs))continue;count++;
+      const w=widest(n),lim=limitOf(X.rhythmSongBeatGrid(s.songId));if(w>lim)bad.push(`${s.songId}/${d} ${n.timeMs} 間 ${w}ms(${Math.round(lim)}msまで)`);}
+  }
+  ok(`全譜面の CHAIN SLIDE ${count}本: 始まり→節→終わりの間が、どこも16分の2つ分まで`,count>0&&!bad.length,bad.slice(0,8).join(' / '));
+  ok('この測り方は、頭の節が抜けた帯(直す前の HELL 88.92秒)を見つける',widest({timeMs:88924,endTimeMs:89700,nodeMs:[89390,89467,89545,89623]})>limitOf({beatMs:309.87}));
+  // 拍の表のずれが大きくても、関数が頭から節・刻みを出す(曲線・つなぎ目とも)
+  for(const [name,grid] of [['曲線',{beatMs:310,zeroMs:0,splices:[],curve:[[0,900],[200000,900]]}],['つなぎ目',{beatMs:310,zeroMs:0,splices:[[1000,900]],curve:[]}]]){
+    const n={type:'SLIDE',timeMs:90000,endTimeMs:90900},nodeMs=[...X.rhythmChainSlideNodeTimes(n,grid)];
+    ok(`拍の表のずれが900msでも頭から節を置く(${name})`,nodeMs.length>=9&&widest({...n,nodeMs})<=limitOf(grid),JSON.stringify(nodeMs));
+    const ticks=[...X.rhythmComboTickTimes({...n,endTimeMs:91500},grid,'MASTER')];
+    ok(`拍の表のずれが900msでも頭から刻みを置く(${name})`,ticks.length>=8&&ticks[0]-n.timeMs<=155+40,JSON.stringify(ticks));
+  }
 }
 
 console.log(ng?`\n${ng}件NG`:'\nすべてOK');

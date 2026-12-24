@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+// ビートクエストの EX と合体技の場面(39-beat-quest-ex-show.jsx)の表に抜けが無いか: 78組の見せ方と台詞・31体の EX の見せ方・使う絵と音のファイル・場面の並び。
+//   見た目は node tools/mode/beat-quest-ex-shots.js(--all で78組を全部流す)
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const G = path.join(__dirname, '..', '..', 'monster-hero'), read = (f) => fs.readFileSync(path.join(G, 'src', 'parts', f), 'utf8');
+const ctx = { console }; vm.createContext(ctx);
+const show = read('39-beat-quest-ex-show.jsx'), pure = show.slice(0, show.indexOf('const BQE_CSS')) + show.slice(show.indexOf('// 場面の節目の音'), show.indexOf('// 場面。log は'));
+const se = read('39-beat-quest-fx-se.jsx'), ex = read('39-beat-quest-ex.jsx');
+vm.runInContext(`const beatQuestElOf = () => 'fire';\n${ex}\n${read('39-beat-quest-combo.jsx')}\n${read('39-beat-quest-combo-lines.jsx')}\n${read('24-battle-fx-boost-sheets.jsx')}\n${se.slice(0, se.indexOf('// 当たりの音 ['))}\n${pure}
+this.Z = { BEAT_QUEST_EX, BEAT_QUEST_COMBOS, BEAT_QUEST_COMBO_LINES, BEAT_QUEST_COMBO_LOOK, BEAT_QUEST_EX_LOOK_OF, BEAT_QUEST_EX_LOOKS, BEAT_QUEST_EX_EL, BATTLE_FX_BOOST_SHEETS, beatQuestExPlan, beatQuestExBeats, beatQuestExSe };`, ctx);
+const Z = ctx.Z; let bad = 0; const ok = (v, t, more = '') => { if (!v) bad++; console.log(`${v ? 'OK' : 'NG'} ${t}${v ? '' : ` ${more}`}`); };
+const MOVES = ['ride', 'dash', 'slam', 'beam', 'rain', 'aura'], acts = Z.BATTLE_FX_BOOST_SHEETS.acts.sprites, lookOk = (l) => !!l && !!Z.BEAT_QUEST_EX_LOOKS[l.el] && MOVES.includes(l.move) && !!acts[`x-${l.bit}`];
+const miss = (list, f) => list.filter((x) => !f(x)).map((x) => x.id || x);
+const L1 = miss(Z.BEAT_QUEST_COMBOS, (c) => lookOk(Z.BEAT_QUEST_COMBO_LOOK[c.id])); ok(!L1.length && Object.keys(Z.BEAT_QUEST_COMBO_LOOK).length === Z.BEAT_QUEST_COMBOS.length, '合体技の全部の組に、見せ方がある', L1.join());
+const L2 = miss(Object.keys(Z.BEAT_QUEST_EX), (sp) => lookOk(Z.BEAT_QUEST_EX_LOOK_OF[sp])); ok(!L2.length, '31体とも、EX の見せ方がある', L2.join());
+const lineOk = (c, r) => Array.isArray(r) && typeof r[1] === 'string' && r[1] && (r[0] === '' || r[0] === '*' || (Number.isInteger(r[0]) && r[0] >= 0 && r[0] < c.sps.length));
+const L3 = miss(Z.BEAT_QUEST_COMBOS, (c) => { const x = Z.BEAT_QUEST_COMBO_LINES[c.id]; return x && x[0].length && x[1].length && [...x[0], ...x[1].flat()].every((r) => lineOk(c, r)); }); ok(!L3.length, '全部の組に、初めての掛け合いと短い版がある・話す子は組の子だけ', L3.join());
+const mute = Z.BEAT_QUEST_COMBOS.filter((c) => { const x = Z.BEAT_QUEST_COMBO_LINES[c.id]; return x && [...x[0], ...x[1].flat()].some((r) => Number.isInteger(r[0]) && ['Kuromy', 'Melody'].includes(c.sps[r[0]])); }).map((c) => c.id); ok(!mute.length, 'クロミーとメロディーは話さない', mute.join());
+for (const [k, l] of Object.entries(Z.BEAT_QUEST_EX_LOOKS)) ok(['burst', 'orb', 'rise', 'wave'].every((n) => (Z.BATTLE_FX_BOOST_SHEETS[l.sheet].sprites || {})[l[n]]), `光の絵がある(${k})`);
+const st = (c) => ({ members: c.sps.map((sp) => ({ sp })) }), files = new Set(), bads = [];
+for (const c of Z.BEAT_QUEST_COMBOS) for (const fresh of [true, false]) {
+  const team = c.sps.map((_, i) => i), hit = c.parts.some((p) => p[0] === 'hit'), log = { k: 'ex', list: team.map((i) => ({ i, name: 'x', v: 0 })), combo: c.id, team, v: hit ? 500 : 0 }, P = Z.beatQuestExPlan(log, fresh), names = P.phases.map((p) => p[0]), look = Z.BEAT_QUEST_COMBO_LOOK[c.id];
+  if (names.includes('found') !== fresh || names[names.length - 1] !== (hit ? 'hit' : 'boon') || P.phases.some((p) => !(p[1] > 0) && p[0] !== 'found') || (!fresh && P.phases.reduce((n, p) => n + p[1], 0) > 9000)) bads.push(`${c.id}${fresh ? '' : '短'}`);
+  const A = { look: Z.BEAT_QUEST_EX_LOOKS[look.el], team, name: c.name, move: look.move, beats: Z.beatQuestExBeats(log, c, st(c)), kill: true }; for (const p of P.phases) for (const [at, src, db] of Z.beatQuestExSe(p, A)) { files.add(src); if (!(at >= 0) || !Number.isFinite(db)) bads.push(`${c.id} 音`); }
+}
+ok(!bads.length, '場面の並び: 初めては「編み出した」まで・2回目からは短い(9秒まで)', [...new Set(bads)].join());
+const none = [...files].filter((f) => !fs.existsSync(path.join(G, f))); ok(files.size > 10 && !none.length, `使う音のファイルが全部ある(${files.size}本)`, none.join());
+console.log(bad ? `\nNG ${bad} 件` : '\n全部 OK'); process.exit(bad ? 1 : 0);

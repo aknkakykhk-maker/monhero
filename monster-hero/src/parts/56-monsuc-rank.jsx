@@ -562,7 +562,7 @@ function MonsucRankDetail({ row, pinned, onBack }) {
           <div className="flex-1 min-w-0">
             <div className="text-[19px] font-black text-white leading-tight">{row.child_name || mon.name || '？？？'}</div>
             <div className="text-[12px] text-slate-300 mt-0.5">育てた人: {pinned ? 'あなた' : (row.user_name || 'ななしのブリーダー')}</div>
-            <div className="text-[12px] text-slate-300">{mon.name || row.species}・{monsucRankLineageName(row.lineage)}系</div>
+            <div className="text-[12px] text-slate-300">{msxSubWithout(`${mon.name || row.species}・${monsucRankLineageName(row.lineage)}系`, row.child_name || mon.name)}</div>
             <div className="flex items-center gap-2 mt-2">
               <span className="text-[12px] font-bold text-slate-200">Lv {Math.round(monsucRankNum(row.lv))}</span>
               <MonsucRankGrade grade={row.grade} />

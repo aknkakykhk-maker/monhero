@@ -3,15 +3,18 @@
 // 読めるようにする決まり(ノーツの速さ10で、道の時間0.8秒でも読めるように・2026-12-22):
 //   ・サビは8小節ごとに 入り1 → 動き5 → 休み2。ふつうの所は、2小節動いて2小節休む(型によって変わる)
 //   ・見せ場(1回転など)は、ノーツも押さえている帯も無い時間だけ。次のノーツの UPRIGHT_MS 前に必ず終える
+//   ・一瞬で切り替わる所を作らない。画面の上の速さが上限(jump.js)を超える動きは、のばすか小さくする(calm)
 //   ・叩く直前 PRESS.ms のあいだに押す場所が動く量を、指1本ぶんまでに抑える(ease)
 'use strict';
-const {L,PARTS,TYPES,SOFT,ENTERS,BIGS,TOPS,MOVES}=require('./moves');
+const {L,PARTS,TYPES,SOFT,ENTERS,BIGS,TOPS,MOVES}=require('./moves'),{PRESS,endOf,skyOf,laneOf}=require('./chart'),{calm,keepIn,unsnap}=require('./calm');
 const CHANNELS=['roll','zoom','pitch','pan','slope','slide','thin','tall','lift','dark'];
 const TOP_ONLY=['spin','fly','flip','split'];
-const UPRIGHT_MS=450;
-// 押す場所の動きの上限(px)。limit は点検の上限、aim は台本を作る時のねらい(拍の寄りと丸めの分だけ小さめ)
-const PRESS={ms:200,ground:.8,shapes:[{name:'縦',w:390,h:797,lift:.25,aim:38,limit:43},{name:'横',w:844,h:390,lift:.39,aim:46,limit:54}]};
+const UPRIGHT_MS=600;
 // 曲の終わりの見せ場は、いちばん離れた所で止める(戻ってこない)
+// 1回転には 1.2秒以上かける。空きが足りない時は、回らない見せ場に替える
+const SPIN_MS=1200,fitTop=(kind,ms)=>kind==='twist'&&ms<2650?fitTop('spin',ms):(kind==='spin'||kind==='spiral')&&ms<SPIN_MS?(ms>=1000&&kind==='spiral'?'sweep':'charge'):kind;
+// 拍の寄りの上限。寄りだけで、画面の上の速さの上限を使い切らないように
+const PULSE_MAX=.055;
 const ENDING_STAY={heaven:.41,charge:.27,split:.35,book:.33,line:.21};
 
 // 点の間は、点で速さが0になる曲線でつなぐ(配る物の camera と同じ計算)
@@ -20,9 +23,6 @@ const valueAt=(q,t,d)=>{
   while(hi-lo>1){const m=(lo+hi)>>1;if(q[m][0]<=t)lo=m;else hi=m;}
   const a=q[lo],b=q[hi],f=(t-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*f*f*(3-2*f);
 };
-const endOf=n=>Math.max(Number(n.endTimeMs)||0,n.timeMs);
-const skyOf=n=>Number(n.skyHeight)>0||(n.slidePoints||[]).some(p=>Number(p.sky)>0);
-const laneOf=n=>n.type==='SLIDE'?Number(n.slidePoints[0].lane)+.5:(Number(n.subLane)+(Number(n.subLaneWidth)||2)/2)/2;
 // 叩く所の、道の上での位置(0〜1)と、空中か
 const spotOf=(game,n)=>({t:n.timeMs,x:game.boundary(laneOf(n),PRESS.ground),sky:Number(n.skyHeight)>0||(n.slidePoints&&Number(n.slidePoints[0]?.sky)>0)?1:0});
 // 叩く直前に押す場所が動く量(px)。poseAt = 時刻 → 姿勢
@@ -81,12 +81,12 @@ const compose=(game,songId,{types,hand=null}={})=>{
 
   // 見せ場は、ノーツも押さえている帯も無い時間だけ。サビの近く・長い切れ目から順に、離して2回まで
   const P=TOPS[T.top],spans=list.map(n=>[n.timeMs,endOf(n)]).sort((a,b)=>a[0]-b[0]),gaps=[];
-  {let cur=spans[0][1];for(const [a,b] of spans){if(a-cur>=UPRIGHT_MS+850)gaps.push([cur,a]);cur=Math.max(cur,b);}}
+  {let cur=spans[0][1];for(const [a,b] of spans){if(a-cur>=UPRIGHT_MS+800)gaps.push([cur,a]);cur=Math.max(cur,b);}}
   const spins=[],worth=([a,b])=>Math.min(...climax.map(([x])=>Math.abs((a+b)/2-x)),1e9)/barMs-(b-a)/barMs*2;
   for(const [a,b] of gaps.map(g=>[g,worth(g)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0])){
     if(spins.length>1||a<at(first+4)||b>last-barMs||spins.some(q=>Math.abs(a-q[0])<barMs*12))continue;
-    const stop=b-Math.ceil(UPRIGHT_MS/beat-.1)*beat,room=stop-a-beat*.1,len=Math.min(room,barMs*P.len[1],P.len[2]);
-    if(len<800)continue;spins.push([stop-len,stop,len<P.len[0]?'spin':T.top]);
+    const stop=b-Math.ceil(UPRIGHT_MS/beat-.02)*beat,room=stop-a-beat*.1,len=Math.min(room,barMs*P.len[1],P.len[2]);
+    if(len<800)continue;spins.push([stop-len,stop,fitTop(len<P.len[0]?'spin':T.top,len)]);
   }
   const spinning=t=>spins.some(([a,b])=>t>=a-beat&&t<=b+beat*.25);
   // 流れの速さが変わる仕掛けの所では、道を動かさない(1度に動くのは1つだけ)
@@ -159,15 +159,21 @@ const compose=(game,songId,{types,hand=null}={})=>{
   }
   // 見せ場を置く(5つ目=曲の終わり。戻さずに止める)
   spins.sort((x,y)=>x[0]-y[0]);
+  // 手で組んだ見せ場も、次のノーツの UPRIGHT_MS 前に終える
+  for(const q of spins){const next=q[4]?null:list.find(n=>n.timeMs>=q[1]-1);if(next&&next.timeMs-q[1]<UPRIGHT_MS)q[1]=next.timeMs-UPRIGHT_MS;q[2]=fitTop(q[2],q[1]-q[0]);}
   for(const [a,b,kind,,ending] of spins){
     const stay=ending&&ENDING_STAY[kind],used={};for(const c in ch)ch[c]=ch[c].filter(q=>q[0]<a-beat*.5||q[0]>b+2);
     TOPS[kind].f((c,t,v)=>{if(stay&&!(t<=b))return;(used[c]=used[c]||[]).push([t,v]);},{t:f=>stay?(f>stay?1e12:a+(b-a)*.75*f/stay):a+(b-a)*f,dir,L,ms:b-a});dir=-dir;
     for(const c in ch){const h=HOME[c],q=used[c]||[];if(TOP_ONLY.includes(c)&&!q.length)continue;if(!q.length||q[0][0]>a+1)ch[c].push([a,h]);ch[c].push(...q);if(!q.length||(!stay&&q[q.length-1][0]<b-1))ch[c].push([b,h]);}
   }
   for(const c in ch)ch[c].sort((x,y)=>x[0]-y[0]);
-  const pulse=L.pulse*T.pulse,eased=ease(game,list,ch,spins,t=>game.sg.pulseAt(songId,grid,pulse,t));
+  const pulse=Math.min(PULSE_MAX,L.pulse*T.pulse),beats=Float64Array.from({length:Math.ceil((last+4000)/4)},(_,i)=>game.sg.pulseAt(songId,grid,pulse,i*4)),pulseOf=t=>{const x=Math.max(0,t)/4,i=Math.floor(x);return i+1<beats.length?beats[i]+(beats[i+1]-beats[i])*(x-i):0;},tops=spins.map(([a,b,,,ending])=>[a,b,ending?1:0]);
+  // 配る物のカメラと同じ姿勢(見せ場の外では、見せ場だけのチャンネルを使わない)
+  const pose=t=>{const p={},on=tops.some(([a,b,ending])=>t>a&&(t<=b||ending));for(const c in ch)p[c]=valueAt(ch[c],t,HOME[c]);if(!on){p.spin=p.fly=p.split=0;p.flip=1;}p.zoom*=1+pulseOf(t);p.free=(1-Math.cos(p.spin*Math.PI/180))/2;return p;};
+  const seen={};let eased=0,fast=0;for(let i=0;i<5;i++){const snaps=unsnap(ch),n=ease(game,list,ch,spins,pulseOf);eased+=n;if(i&&!n&&!snaps&&!fast)break;keepIn(game,{ch,tops,pose,from:at(first),to:last});fast=calm(game,{ch,list,tops,pose,seen});}
+  keepIn(game,{ch,tops,pose,from:at(first),to:last});
   // 背景の色: 主の型の色から始めて、手で組んだ表に書いた小節で替える
   const looks=[main],fades=[];for(const [t,l,ms] of (hand&&hand.looks)||[]){if(!looks.includes(l))looks.push(l);fades.push([Math.round(at(t)),looks.indexOf(l),ms]);}
-  return {ch,grid,spins,bars,pulse,looks,fades,eased,main,sub,sign,big:bigBar,list,last};
+  return {ch,grid,spins,bars,pulse,looks,fades,eased,fast,main,sub,sign,big:bigBar,list,last};
 };
 module.exports={compose,ease,valueAt,pressMove,spotOf,laneOf,skyOf,endOf,CHANNELS,TOP_ONLY,UPRIGHT_MS,PRESS};

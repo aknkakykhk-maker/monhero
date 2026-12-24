@@ -23,6 +23,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/33-rhythm-*`
 - `monster-hero/src/parts/39-*`
 - `monster-hero/src/parts/45-quick-anywhere-float.jsx`
+- `monster-hero/src/parts/58-rhythm-rank-all.jsx`
 - `monster-hero/src/parts/58-screen-rhythm.jsx`
 - `monster-hero/src/parts/73-screen-rhythm-history.jsx`
 - `monster-hero/src/parts/77-screen-rhythm-multi.jsx`(開かない)
@@ -44,11 +45,11 @@ node tools/ctx.js brief               いまの状態
 - node tools/run-checks.js --changed(tools/mode・tools/audio から選ばれる)
 - 新曲: rhythm-song-add スキルの検査の並び
 - 演奏画面(P/28・29・30・33-rhythm-*・D/rhythm-mode.js・index.html)の重さは毎晩 nightly-perf が前の日の main と比べる(公開では待たない。NG は朝の brief に出る・tools/mode/rhythm-perf-gate.js・docs/rules/RHYTHM_PERF_GATE.md)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 配信中の曲の譜面を作り直さない・既存の解析を作り直さない(CLAUDE.md ⑩-2)。イベント対象曲の譜面は開催中に触らない
 - 新曲は rhythm-song-add スキルを最後まで通す。聞き返すのは難易度だけ
 - D/rhythm-mode.js(1.3MB)・docs/spec/RHYTHM_MODE.md(0.5MB)・tools/mode/authoring/*.json は開かない。node tools/ctx.js doc / read で切り出す

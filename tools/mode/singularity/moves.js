@@ -9,6 +9,8 @@
 const L=Object.freeze({roll:16,  pan:.215,high:-1,  low:1.5,pulse:.066,push:1.26,pull:.66,slope:.20,slide:.10,thin:.60,spinZoom:.64});
 // 拍ごとに向きが替わる部品の、はじめの値
 const ZERO=(i,c)=>i?c.L.low:0;
+// 左右へ振れる回数。速い曲で回数を詰めると、目で追える速さ(jump.js)に収めるために1回が小さくなるので、1回に0.8秒前後かけて大きく振る
+const swings=(ms,min,max)=>Math.max(min,Math.min(max,Math.round(ms/800)));
 // ---- 動きの部品 ----
 // 部品は「小節の頭〜終わり」に点を置くだけ。p(チャンネル,時刻,値)。c = {a:始まり,b:終わり,at(f):間の時刻,beat,bar,dir:±1,L:強さ,k:大きさ,sky:空中が多いか,n:小節の番号}
 // 拍で動く部品は、拍ちょうど(ノーツを叩く所)では止まっているように、山を拍と拍の間に置く
@@ -37,7 +39,7 @@ const PARTS=Object.freeze({
   twirl:   {name:'8の字',f:(p,c)=>{for(let i=1;i<=4;i++){const t=c.at(i/4),w=i/4*Math.PI*2;p('roll',t,Math.sin(w)*c.dir*c.L.roll*.62*c.k);p('slide',t,-Math.cos(w)*c.dir*c.L.slide*.75*c.k);p('zoom',t,.92+.1*Math.cos(w));p('slope',t,Math.sin(w)*c.dir*c.L.slope*.45*c.k);}}},
   page:    {name:'ページをめくる',f:(p,c)=>{p('thin',c.at(.42),.66);p('slope',c.at(.42),c.dir*c.L.slope*.95*c.k);p('pan',c.at(.42),-c.dir*c.L.pan*c.k);p('thin',c.at(.9),1.05);p('slope',c.at(.9),-c.dir*c.L.slope*.3*c.k);p('pan',c.b,c.dir*c.L.pan*.5*c.k);p('zoom',c.b,.92);}},
   neon:    {name:'横へ流れる',f:(p,c)=>{p('slide',c.b,c.dir*c.L.slide*1.1*c.k);p('pan',c.b,-c.dir*c.L.pan*1.35*c.k);p('pitch',c.at(.5),c.L.low*.75);p('pitch',c.b,c.L.low*.5);p('roll',c.b,c.dir*c.L.roll*.28*c.k);p('zoom',c.b,.9);}},
-  shake:   {name:'揺れが大きくなる',f:(p,c)=>{for(let i=0;i<4;i++){const s=(i%2?-1:1)*c.dir,g=.35+.22*i;p('roll',c.at((i+.62)/4),s*c.L.roll*g*c.k);p('thin',c.at((i+.62)/4),i%2?1.04:.86);}p('pitch',c.b,c.L.low*.7);p('zoom',c.b,.95);}},
+  shake:   {name:'揺れが大きくなる',f:(p,c)=>{const n=swings(c.b-c.a,2,4);for(let i=0;i<n;i++){const s=(i%2?-1:1)*c.dir,g=.35+.22*i*3/(n-1);p('roll',c.at((i+.62)/n),s*c.L.roll*g*c.k);p('thin',c.at((i+.62)/n),i%2?1.04:.86);}p('pitch',c.b,c.L.low*.7);p('zoom',c.b,.95);}},
   wave:    {name:'波',f:(p,c)=>{for(let i=1;i<=4;i++){const w=(i/4)*Math.PI*2;p('roll',c.at(i/4),Math.sin(w)*c.dir*c.L.roll*.45*c.k);p('slope',c.at(i/4),Math.cos(w)*c.dir*c.L.slope*.6*c.k);p('lift',c.at(i/4),i%2?.012:-.012);}p('lift',c.b,0);p('zoom',c.b,.9);p('pitch',c.b,c.L.high*.4);}},
 });
 
@@ -92,7 +94,7 @@ const BIGS=Object.freeze({
   cruise:{name:'端から端へ流れる',f:(p,{at,b,dir,L})=>{p('slide',at(.2),-dir*L.slide*1.1);p('pan',at(.2),dir*L.pan*1.7);p('pitch',at(.2),L.low*.9);p('slide',at(.62),dir*L.slide*1.1);p('pan',at(.62),-dir*L.pan*1.7);p('pitch',at(.75),L.low*.9);p('zoom',at(.4),.84);for(const c of ['slide','pan','pitch'])p(c,b,0);p('zoom',b,.95);}},
   parade:{name:'足ぶみしながらのぼる',f:(p,{at,q,n,b,dir,L,k})=>{const m=n*3;for(let i=0;i<m;i++){const t=at(i/m),s=(i%2?-1:1)*dir,g=(.4+.6*i/m)*k;p('roll',t+15,-s*L.roll*g);p('roll',t+q*.6,s*L.roll*g);p('lift',t+15,.012);p('lift',t+q*.5,-.012);}p('pitch',at(.08),L.low);p('zoom',at(.08),1.1);p('pitch',at(.9),L.high);p('zoom',at(.9),.7);for(const c of ['roll','lift','pitch'])p(c,b,0);p('zoom',b,.95);}},
   pages: {name:'3枚つづけてめくる',f:(p,{at,b,dir,L,k})=>{for(let i=0;i<3;i++){const s=(i%2?-1:1)*dir;p('thin',at((i+.4)/3),.62);p('slope',at((i+.4)/3),s*L.slope*1.1*k);p('pan',at((i+.4)/3),-s*L.pan*1.2);p('thin',at((i+.9)/3),1.06);p('slope',at((i+.9)/3),-s*L.slope*.4*k);p('pan',at((i+.9)/3),s*L.pan*.8);}for(const c of ['slope','pan'])p(c,b,0);p('thin',b,1);p('zoom',b,.95);}},
-  frenzy:{name:'狂ったように振れる',f:(p,{at,b,dir,L,k})=>{for(let i=0;i<6;i++){const s=(i%2?-1:1)*dir,f=(i+.6)/6;p('roll',at(f),s*L.roll*(.8+.26*i)*k);p('thin',at(f),i%2?1.04:.78);p('pitch',at(f),i%2?L.high:L.low);p('zoom',at(f),.95-.04*i);}p('roll',b,0);p('thin',b,1);p('pitch',b,0);p('zoom',b,1);}},
+  frenzy:{name:'狂ったように振れる',f:(p,{at,b,dir,L,k})=>{const n=swings(at(1)-at(0),3,6);for(let i=0;i<n;i++){const s=(i%2?-1:1)*dir,f=(i+.6)/n,g=i*5/(n-1);p('roll',at(f),s*L.roll*(.8+.26*g)*k);p('thin',at(f),i%2?1.04:.78);p('pitch',at(f),i%2?L.high:L.low);p('zoom',at(f),.95-.04*g);}p('roll',b,0);p('thin',b,1);p('pitch',b,0);p('zoom',b,1);}},
 });
 // ---- 見せ場(14・ノーツが無い所だけ) ----  e = {t(f):始まり〜終わりの中の時刻,dir,L,ms:長さ}。len=[いちばん短い長さ(ms),小節の数,いちばん長い長さ(ms)]
 const TOPS=Object.freeze({

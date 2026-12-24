@@ -17,7 +17,7 @@ const json = x => JSON.parse(JSON.stringify(x));
 const eq = (a,b) => assert.deepEqual(json(a),json(b));
 const compile = [
   names.map(n=>'var '+n+" = '"+n+"';").join('\n'), ally, read('monster-hero/data/assistant-masmon-techs.js'),
-  part('39-beat-quest'),part('39-beat-quest-turn'),part('39-beat-quest-weapon'),
+  part('39-beat-quest'),part('39-beat-quest-turn'),part('39-beat-quest-weapon'),part('39-beat-quest-arm'),part('39-beat-quest-farm'),part('39-beat-quest-ex'),part('39-beat-quest-combo'),
   slice(part('39-beat-quest-starter'),'const BEAT_QUEST_STARTER_KEY','const beatQuestStarterCast'),
   slice(src,'const BEAT_QUEST_RANK_KEY =','const useBeatQuestStore ='),
   slice(src,'const beatQuestWieldSpOf =','const beatQuestWield ='),

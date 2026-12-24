@@ -307,10 +307,10 @@ ${RG} [data-card-dex-tile][data-card-dex-have="0"] img{filter:grayscale(1) brigh
 ${RG} [data-card-dex-count]{top:auto;bottom:3px;right:3px;background:#e2b048;color:#2f1b02}${RG} [data-card-dex-count="0"]{background:#27384c;color:#c8d6e6}
 ${RG} [data-card-dex-no]{width:100%;padding-left:2px;text-align:left;font-size:10px;letter-spacing:-.03em;color:#c8d6e6}
 /* ルール: 番号を彫った石の見出し */
-${RG} [data-card-rules]>.mh-scroll{counter-reset:rule}
-${RG} [data-card-rule]{counter-increment:rule;padding:0 0 10px!important;overflow:hidden}
+/* 見出しの番号は data-card-rule-no から出す。CSS の counter() は、iPhone の Safari では content-visibility の中で数が切れて全部「0」になる(2026-12-24) */
+${RG} [data-card-rule]{padding:0 0 10px!important;overflow:hidden}
 ${RG} [data-card-rule]>div:first-child{display:flex;align-items:center;gap:9px;padding:7px 12px;color:#fff3cf;font-size:17px;background:${rfStone('#2f4c6c', 40, 10, '#0000')};border-bottom:2px solid #e0ad45;text-shadow:0 -1px 1px #000c,0 1px 0 #ffffff3d}
-${RG} [data-card-rule]>div:first-child::before{content:counter(rule);display:grid;width:28px;height:28px;flex:none;place-items:center;border-radius:7px;color:#2f1b02;font-size:16px;background:linear-gradient(#fff6,#fff0 40%,#0003),#e2b048;box-shadow:0 0 0 1.5px #6b430f;text-shadow:0 1px 0 #fff6}
+${RG} [data-card-rule]>div:first-child::before{content:attr(data-card-rule-no);display:grid;width:28px;height:28px;flex:none;place-items:center;border-radius:7px;color:#2f1b02;font-size:16px;background:linear-gradient(#fff6,#fff0 40%,#0003),#e2b048;box-shadow:0 0 0 1.5px #6b430f;text-shadow:0 1px 0 #fff6}
 ${RG} [data-card-rule]>ul{padding:4px 12px 0}${RG} [data-card-rule] li+li{padding-top:4px;border-top:1px solid #3a516b80}
 /* 記録: 勝ち負けの数を主役に */
 ${RG} [data-card-record]{margin:4px 0 8px;padding:10px;border-radius:10px;text-align:center;font-size:32px;line-height:1.1;color:#ffd96a;background:${RG_POLISH};box-shadow:inset 0 2px 5px #000,0 0 0 1.5px #e0ad45}

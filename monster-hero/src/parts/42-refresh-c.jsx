@@ -24,6 +24,8 @@ const RefreshMbParty = ({ mons }) => <span className="mhrc-party" aria-hidden="t
 const RefreshMbTrio = ({ mons }) => <span className="mhrc-trio">{mons.map((m) => <i key={m.key}><RefreshMbMon m={m}/></i>)}</span>;
 const RefreshMbRow = ({ mons }) => <span className="mhrc-rowmons">{mons.map((m) => <RefreshMbMon key={m.key} m={m}/>)}</span>;
 const RefreshMbSeal = ({ id, size = 22 }) => <span className="mhrc-seal"><GameMark id={id} size={size}/></span>;
+// M/B管理の入口の絵(r1223-196)。品物と同じ立体の絵。seal=丸い石の台に載せる
+const RefreshMbArt = ({ id, seal = false }) => { const px = seal ? '84%' : 30, art = <img src={itemMarkOf(id)} alt="" draggable={false} decoding="async" style={{ width: px, height: px, maxWidth: 'none', objectFit: 'contain', filter: 'drop-shadow(0 2px 1px #0009)' }}/>; return seal ? <span className="mhrc-seal">{art}</span> : art; };
 const REFRESH_TYPE_MARK = Object.freeze({ attacker: 'attack', tank: 'guard', supporter: 'shine', healer: 'bond', shadow: 'rest' });
 
 const REFRESH_AUTO_MARK = Object.freeze({ random: 'turn', offense: 'attack', defense: 'guard', guts: 'fire' });

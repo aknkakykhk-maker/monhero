@@ -9,7 +9,7 @@
 //   ② 11/28 10:05(開催): 入口の二度押しで二重に開かない・HOME のボス → レイドのタブ → 戻ると HOME・
 //      バトルで挑む → 編成 → 戻るとレイド・ビートで挑む → 曲えらび → 戻るとレイド・
 //      スターターの無い人がカードで挑むと案内が出る(何も起きないことが無い)・事件簿を開く → 閉じると物語・序章を飛ばすと「読んだ」・
-//      横のレイドのタブは上の部分で高さを使い切らない(ポスターを出さない・幅をそろえる)
+//      横のレイドのタブは上の部分で高さを使い切らない(ポスターを出さない・一覧と挑戦のボタンの両端をそろえる)
 //   ③ 12/31 4:05(終了後): HOME に入口もボスも無い
 //   どの時刻も実行時エラーが無い
 const { passTitle } = require('../boot/pass-boot');
@@ -129,8 +129,10 @@ const PRE = '2026-11-27T13:05:00+09:00', OPEN = '2026-11-28T10:05:00+09:00', AFT
           const head = await box('[data-xmas-event-head]'); const foot = await box('[data-raid-jack-footer]');
           check(`② ${vp.label}: 横のレイドはポスターを出さず、上の部分が高さの半分を超えない`, (await box('[data-xmas-event-poster]')).h === 0 && head.h <= 390 / 2, `上の部分 ${Math.round(head.h)}px`);
           const list = await box('[data-raid-ways]');
-          check(`② ${vp.label}: 横のレイドは、上の部分と挑戦のボタンの幅がそろう`, !!list && Math.abs(head.w - list.w) < 4, `${Math.round(head.w)} / ${list && Math.round(list.w)}`);
-          void foot;
+          // 挑戦のボタンは右の縦の列(2026-12-24・下の共通メニューのぶんでボスの札が隠れたため)。左の一覧と右のボタンの両端が、上の部分とそろう
+          const card = await box('[data-raid-jack-tier]'), nav = await box('[data-home-refresh-nav]');
+          check(`② ${vp.label}: 横のレイドは、左の一覧と右の挑戦のボタンの両端が上の部分とそろい、重ならない`, !!list && !!card && Math.abs(head.l - card.l) < 4 && Math.abs(head.r - list.r) < 4 && card.r <= list.l, `上 ${Math.round(head.l)}〜${Math.round(head.r)} / 一覧 ${card && Math.round(card.l)}〜${card && Math.round(card.r)} / ボタン ${list && Math.round(list.l)}〜${list && Math.round(list.r)}`);
+          check(`② ${vp.label}: 開いてすぐ、ボスの札1枚と挑戦のボタンが全部、下のメニューの上に見える`, !!nav && !!card && !!foot && card.t >= 0 && card.b <= nav.t + 1 && foot.t >= 0 && list.b <= nav.t + 1);
         }
         // バトルで挑む → 編成 → 戻る
         await page.locator('[data-raid-ways] button').filter({ hasText: 'バトルで' }).first().click();

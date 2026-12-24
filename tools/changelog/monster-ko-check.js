@@ -12,6 +12,7 @@ let parser;try{parser=require(path.join(ROOT,'tools/node_modules/@babel/parser')
 const DIALOG_FILES=new Set(['monster-hero/data/assistants.js','monster-hero/src/parts/39-rhythm-dungeon.jsx','monster-hero/src/parts/83-card-battle-lines.jsx','monster-hero/src/parts/33-rhythm-buddy-persona.jsx',
   'monster-hero/src/parts/32-sorashido-copy.jsx','monster-hero/src/parts/83-card-battle-vs.jsx','monster-hero/src/parts/91-card-battle-multi.jsx',
   'monster-hero/src/parts/56-assistant-life-finds.jsx', // 拾い物・贈り物の助手のひとこと(2026-11-14 ナカヨシ)
+  'monster-hero/src/parts/39-beat-quest-combo-lines.jsx', // ビートクエストの合体技でモンスターが話す台詞だけの部品(2026-12-24)
   'monster-hero/src/parts/79-xmas-novel-script.jsx']); // クリスマスのノベルの台本(台詞と地の文の生成物・2026-11-26)
 const files=['monster-hero/data/help.js','monster-hero/data/changelog.js','monster-hero/data/breeder.js','monster-hero/data/rhythm-event.js','monster-hero/data/ally-monsters.js','monster-hero/data/lineages.js',
   ...fs.readdirSync(path.join(ROOT,'monster-hero/src/parts')).filter(f=>f.endsWith('.jsx')).map(f=>`monster-hero/src/parts/${f}`)].filter(f=>!DIALOG_FILES.has(f));

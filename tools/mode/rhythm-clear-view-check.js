@@ -7,7 +7,7 @@
 //   社長「今のバランスでみやすくなんだよな」「上下の間はもう設定でいじれるし」。見やすくする手当てが、道の形・ノーツの位置・空中の高さ・判定・点まで動かすと、別の遊びになる。
 // 【見る物】
 //   1 入口(rhythmPlayView) … 印も切り替えも入っていなければ今までと同じ。入なら空中のある譜面だけで手がかりが付く。傾きと視点の動きは、入でも設定のとおり。空中の無い譜面とクラシックは変わらない。読めない値は切
-//   2 空中の面の形 … 道の形・区切り・空中の線の高さは今の月蝕と同じ。変わるのは手前の断面の厚みだけ
+//   2 空中の面の形 … 道の形・区切り・空中の線の高さは今の月蝕と同じ。変わるのは面の色と、線の下の床に落ちる影だけ
 //   3 設定 … 印が入っても「月蝕」「月蝕（固定）」「クラシック」と視点演出を、演奏・鑑賞とも選べる。保存の値は変えない
 //   4 演奏画面(縦・横) … 同じ瞬間のノーツの位置・幅・ひし形の高さ・判定・点が、月蝕（固定）と同じ。空中の無い譜面は、道とノーツの画面が1画素も変わらない
 // Playwright が無い環境では 4 を SKIP。
@@ -43,9 +43,8 @@ if (!G.release) { for (const bad of ['1', 'true', 'ON', '']) { box[KEY] = bad; c
 for (const [tag, line, lift] of [['縦', .88, .16], ['横', .795, .39]]) {
   G.line.set(line); G.lift.ratio = lift; const a = G.plane(true, false), b = G.plane(true, true), pick = p => JSON.stringify([p.poly, p.leftEdge, p.rightEdge, p.dividers, p.pane, p.bars, p.front, p.markers, p.floor]);
   check(`面の形(${tag}): 道の形・区切り・空中の線の高さは、今の月蝕と同じ`, pick(a) === pick(b));
-  check(`面の形(${tag}): 手前の断面だけが厚い(空中と地上の線の間の4分の1まで)`, b.depth > a.depth * 1.2 && b.depth < (line - b.front.y / 100) * 100 * .25, `${a.depth.toFixed(2)}% → ${b.depth.toFixed(2)}%`);
   const ca = G.cover(a), cb = G.cover(b);
-  check(`重ね直し(${tag}): 空中の線・目盛りは月蝕と同じ値で、断面の色だけが違う`, ca.front === G.front && ['edge', 'lines', 'mark', 'chevron'].every(k => cb.front[k] === G.front[k]) && cb.front.rim === G.deck.rim && JSON.stringify(ca.line) === JSON.stringify(cb.line));
+  check(`重ね直し(${tag}): 空中の線は、月蝕と同じ値`, ca.front === G.front && cb.front === G.front && JSON.stringify(ca.line) === JSON.stringify(cb.line));
   check(`重ね直し(${tag}): 月蝕に見やすい視点の影が混ざらない`, !ca.shade && !ca.clear && !!cb.shade && cb.clear === true);
 }
 

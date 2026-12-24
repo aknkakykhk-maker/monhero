@@ -69,20 +69,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     // 第1話 → 前半(入口のボタンを押しただけで始まる)
     await waitFor(() => !!document.querySelector('[data-event-story]'), 60);
     check('① 初めての端末は入口(3体の絵)を出さずに第1話へ', await page.locator('[data-rhythm-hub-stage]').count() === 0);
-    // 第0章(#10171・12/18): 記録の無い初めての端末では、前半の台本に第0章を差した物(bq_ch1_ep1_prologue)が流れる。
-    //   第0章は「見た」印を保存しない作りなので、初めての端末の本当の流れは 第0章 → 時が流れて → 第1話の前半 を1本で読む。
-    //   第0章を出さない端末(前の体験版の記録がある)は、今までどおり前半(bq_ch1_ep1_pre)だけ(下の①')
-    check('① 相棒を選んでいない初めての端末で第1話を始めると、第0章つきの始まりの前半(bq_ch1_ep1_prologue)が流れる', await page.locator('[data-event-story="bq_ch1_ep1_prologue"]').count() === 1);
-    const order = await page.evaluate(() => {
-      const key = (l) => JSON.stringify([l && l.who, l && l.t, l && l.fxText, !!(l && l.pickHere)]);
-      const pro = beatQuestLiveStoryOf('bq_ch1_ep1_prologue').script.map(key), pre = beatQuestLiveStoryOf('bq_ch1_ep1_pre').script.map(key), ch0 = BEAT_QUEST_STORY_PROLOGUE.map(key);
-      const at = pro.indexOf(ch0[0]), card = pre.findIndex((k) => /第1話 旅立ちの朝/.test(k));
-      return { ch0All: at >= 0 && ch0.every((k, i) => pro[at + i] === k), head: card > 0 && pre.slice(0, card).every((k, i) => pro[i] === k) && at === card,
-        rest: card > 0 && pro.slice(at + ch0.length).join('\n') === pre.slice(card).join('\n'), n: [pro.length, pre.length, ch0.length] };
-    });
-    check('① 第0章の全行が順番どおり入り、そのあとに第1話の題の札と前半が同じ順で全部続く(選ぶ行で終わる)', order.ch0All && order.head && order.rest, JSON.stringify(order));
+    // 始まりは前半だけ(2026-12-24 書き直し・r1223-252)。第0章は、第1・6・9話を初めて終えた後の回想へ移した(下の①')
+    check('① 相棒を選んでいない初めての端末で第1話を始めると、始まりの前半(bq_ch1_ep1_pre)が流れる', await page.locator('[data-event-story="bq_ch1_ep1_pre"]').count() === 1);
     const preLines = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_pre').script);
-    check('① 前半は選ぶ行(タクト「好きに選んでください」)で終わり、相棒の名前の行は無い', preLines.length > 10 && !!preLines[preLines.length - 1].pickHere && !preLines.some((l) => l.need === 'pick'));
+    check('① 前半は選ぶ行(タクト「選んでください！」)で終わり、相棒の名前の行は無い', preLines.length > 10 && !!preLines[preLines.length - 1].pickHere && !preLines.some((l) => l.need === 'pick'));
     check('① 前半に「マスモンたち」の台詞が無い(選ぶ前)', !preLines.some((l) => /マスモンたち/.test(l.t || '')));
     await skipStory();
     await waitFor(() => !!document.querySelector('[data-beat-quest-starter]'));
@@ -115,7 +105,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const post = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_post').script);
     check('③ 後半は相棒の名前で話す({pick} が残らない)', post.some((l) => /ウンディーネ/.test(`${l.t || ''}${l.fxText || ''}`)) && !post.some((l) => /\{(pick|j1|j2|rest)\}/.test(`${l.t || ''}${l.fxText || ''}`)));
     check('③ 後半の頭に背景と曲が付いている', !!(post[0] && post[0].bg && post[0].bgm), JSON.stringify({ bg: post[0] && post[0].bg, bgm: post[0] && post[0].bgm }));
-    check('③ 中庭に残った子は ライガー・スエゾー・モッチー', post.some((l) => /ライガーとスエゾーとモッチー/.test(l.fxText || '')));
+    const mid = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_mid').script); // 噴水のふちの行は、1戦目の後の場面へ移った(2026-12-24)
+    check('③ 中庭に残った子は ライガー・スエゾー・モッチー', mid.some((l) => /ライガーとスエゾーとモッチー/.test(l.fxText || '')));
     await shot(page, '4-post');
     const saved1 = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('mh_beat_quest_starter_v2') || 'null'), party: (JSON.parse(localStorage.getItem('mh_beat_quest_party_v2') || 'null') || { members: [] }).members.map((m) => m.sp) }));
     check('③ 新しいキーに相棒が残る', !!saved1.st && saved1.st.v === 1 && saved1.st.pick === 'Undine' && saved1.st.joined.length === 0, JSON.stringify(saved1.st));
@@ -202,15 +193,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.waitForTimeout(400); await shot(page, '7-debug-confirm');
       check('⑨ 確かめの窓で「キャンセル」なら消さない', await page.evaluate(() => !document.querySelector('[data-debug-beat-quest-reset-go]').disabled));
     }
-    // ①' 第0章を出さない端末(前の体験版の記録 mh_beat_quest_story_v1 に始めた話がある)は、前半(bq_ch1_ep1_pre)だけへ。記録が無ければ第0章。古いキーは読むだけ
-    const gate = await page.evaluate(async () => {
-      const K = 'mh_beat_quest_story_v1', empty = { v: 1, started: [], cleared: [] };
-      const put = async (v) => { if (window.storage && typeof window.storage.set === 'function') { if (v == null) await window.storage.delete?.(K); else await window.storage.set(K, JSON.stringify(v)); } if (v == null) localStorage.removeItem(K); else localStorage.setItem(K, JSON.stringify(v)); };
-      await put({ v: 1, started: [1], cleared: [] }); const legacy = await beatQuestPrologueFirstVisit(empty, null, false);
-      await put(null); const none = await beatQuestPrologueFirstVisit(empty, null, false);
-      return { legacy, none, pre: beatQuestStoryIdOf(1, 'pre') };
-    });
-    check("①' 前の体験版の記録がある端末は第0章を出さず、前半(bq_ch1_ep1_pre)だけ・記録が無ければ第0章", gate.legacy === false && gate.none === true && gate.pre === 'bq_ch1_ep1_pre', JSON.stringify(gate));
+    // ①' 第0章は始まりに挟まず、第1・6・9話を初めて終えた後の回想で見せる(2026-12-24)
+    const gate = await page.evaluate(() => ({ pre: beatQuestStoryIdOf(1, 'pre'), no: [1, 2, 6, 9, 10].map((n) => beatQuestPrologueNo(`bq_ch1_ep${n}_prologue`)), first: beatQuestLiveStoryOf('bq_ch1_ep1_pre').script.some((l) => /^第0章/.test(l.fxText || '')) }));
+    check("①' 始まりは前半(bq_ch1_ep1_pre)だけ・第0章は第1・6・9話の後", gate.pre === 'bq_ch1_ep1_pre' && gate.first === false && gate.no.join() === '1,0,6,9,0', JSON.stringify(gate));
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');

@@ -45,7 +45,7 @@ node tools/ctx.js brief               いまの状態
 ## 回す検査
 
 - node tools/run-checks.js --changed(tools/assistant から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 通しの点検(見やすさ・やる意味。安いモデルで回せる)
 
@@ -65,7 +65,7 @@ node tools/assistant/life-walkthrough.js --save-baseline    直して点が下�
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 台詞は取り込みの道具(tools/assistant/*-import.js)で入れる。助手ごとの口調の見張りを通す
 - 贈り物・フレンドの家・マスモンは別の担当(gift・friend・masmon)。同じファイルを触るときは先に窓口へ
 - 表示の直しは縦・横・🔄横で崩れないこと(検査が見る)

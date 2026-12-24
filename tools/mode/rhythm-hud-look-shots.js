@@ -7,8 +7,9 @@
 // 見るもの:
 //   ・表示どうし・表示とマスモンの絵が重ならない・画面の外へ出ない
 //   ・表示とマスモンが、道(空中のある譜面では、空中の面のふち)に入り込まない … 叩く邪魔をしない。コンボは、数と下の字を別々に、色の付いている所で測る
-//   ・空中と地上の判定の字が、重ならない・判定線にかからない・道の真ん中にある
+//   ・空中と地上の判定の字が、重ならない・判定線にかからない・道の真ん中にある。横の画面では、地上の字が判定線の下にある(ノーツを隠さない)
 //   ・コンボの段が上がる・桁が増える瞬間に、数字をその場で焼かない(先に少しずつ焼いてある)
+//   ・始まりの幕のジャケットが、その場所から棒へ飛んで吊られる(幕を作り替えた時に出発点を見失って、飛ばなくなった事がある・2026-12-23 r1223-156)。演出を軽くする設定・吊り画面が無い段では飛ばない
 //   ・ページのエラーが無い
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -34,6 +35,8 @@ let failed = 0;
 const NAMES = { 点: '[data-rhythm-score]', ランク: '[data-rhythm-rank-badge]', 点の刃: '[data-hl-edge]', 難易度の札: '[data-rhythm-hud-row2]>span:first-child', レベル: '[data-rhythm-mode-label]', 曲名: '[data-rhythm-hud-song]', ジャケット: '[data-hl-jacket]', ラッキー: '[data-rhythm-luck]', ライフの数: '[data-rhythm-life-value]', ライフの刃: '[data-rhythm-life-track]', 残り時間: '[data-hl-left]', ベスト比: '[data-rhythm-pace]', コンボ: '[data-rhythm-combo-box]', ランクの札: '[data-hl-rankup]', 減った数: '[data-rhythm-life-damage]', 自己ベスト更新: '[data-hl-record]', 一時停止: '[data-rhythm-pause]', 吊り棒: '[data-hl-rail]', 印: '[data-rhythm-play-mode]', まとめた残り: '[data-rhythm-ability-badge]' };
 // 大きさを決めた箱に入れた字は、箱でなく字そのもので測る
 const TEXT = ['点', 'ベスト比', '残り時間', 'まとめた残り'];
+// 「重いので演出を控えめにしました」の知らせの、いまの形(部品のソースから取る)
+const CAP_NOTICE = (fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/30-rhythm-play.jsx'), 'utf8').match(/data-rhythm-effect-cap-notice role="status" className="([^"]+)">(.*?)<\/div>/) || []).slice(1, 3); if (CAP_NOTICE.length !== 2) { console.log('NG: 演出を控えめにした知らせの部品が見つからない'); process.exit(1); }
 
 async function run(browser, view) {
   const [w, h] = SIZE[view], label = NAME ? `${NAME}・${view}` : view, file = (n) => path.join(OUT, `${NAME ? NAME + '-' : ''}${view}-${n}.png`);
@@ -65,8 +68,13 @@ async function run(browser, view) {
   const intro = calm ? [] : await page.evaluate(() => { const ring = document.querySelector('[data-intro-ring]'), box = ring || document.querySelector('[data-hl-intro]:not([data-hl-cover])'); box.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', ring ? '[data-rhythm-song-intro-art]' : '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', ring ? '[data-rhythm-song-intro-difficulty]' : '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
   if (OUT && !calm) await page.screenshot({ path: file('始まり') });
   if (intro.length) { failed++; console.log(`✗ ${label} 始まり: ${intro.join(' / ')}`); } else console.log(`✓ ${label} 始まり`);
+  // 飛び始めた瞬間に、飛ぶ絵が幕のジャケットにぴったり重なっているか(ずれ = いちばん離れたふちの差)を控える
+  await page.evaluate(() => { const root = document.querySelector('main[data-rhythm-hud-look]'); window.__fly = { count: 0 }; if (!root) return; new MutationObserver(() => { if (!root.hasAttribute('data-hl-flying')) { window.__fly.done = true; return; } const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), art = root.querySelector('[data-rhythm-song-intro-art]'), rim = root.querySelector('[data-hl-fly-rim="from"]'), f = window.__fly; f.count++; f.moving = root.querySelector('[data-hl-fly]').getAnimations().length; if (art && rim) { const a = R(art), b = R(rim); f.gap = Math.max(...['left', 'top', 'width', 'height'].map((k) => Math.abs(a[k] - b[k]))); f.hidden = getComputedStyle(art).visibility === 'hidden'; } }).observe(root, { attributes: true, attributeFilter: ['data-hl-flying'] }); });
   await page.evaluate(() => { const i = document.querySelector('[data-intro-ring],[data-hl-intro]'); i && i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForFunction(() => window.__mhTestHooks?.rhythmSongMs?.() > 900, null, { timeout: 60000, polling: 100 });
+  const fly = await page.evaluate(() => { const j = document.querySelector('[data-hl-jacket]'), f = window.__fly; return { ...f, hangs: !!j && getComputedStyle(j).display !== 'none', baked: !!document.querySelector('[data-hl-baked]'), left: !!document.querySelector('[data-hl-flying]') }; });
+  const flyBad = calm || !fly.hangs ? (fly.count ? ['飛ばないはずの設定で飛んだ'] : []) : [!fly.count && '飛ぶ動きが始まらない(出発点 RHYTHM_HUD_LOOK_FLY_FROM が、いまの幕のジャケットに当たっているか)', fly.count > 1 && `${fly.count}回飛んだ`, fly.count && !fly.moving && '飛ぶ絵が動いていない', fly.count && !(fly.gap <= 2) && `出だしが幕のジャケットとずれる(${fly.gap}px)`, fly.count && !fly.hidden && 'ジャケットが2枚見える', fly.left && '曲が始まっても飛んだまま', !fly.baked && '棒に吊られていない'].filter(Boolean);
+  if (flyBad.length) { failed++; console.log(`✗ ${label} ジャケットが飛んで吊られる: ${flyBad.join(' / ')}`); } else console.log(`✓ ${label} ${calm || !fly.hangs ? 'ジャケットは飛ばない(この設定・この段の決まり)' : 'ジャケットが飛んで吊られる'}`);
   const AM = { MARVELOUS: 9, EXCELLENT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 };
   const states = [['ふつう', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: 'FAST', skyLast: 'GREAT', skyFastSlow: 'SLOW', counts: AM, life: 1000 }],
     ['コンボ1523', { score: 1004268, combo: 1523, last: 'MARVELOUS', lastPrecise: true, fastSlow: '', skyLast: '', counts: AM, life: 760 }],
@@ -88,6 +96,7 @@ async function run(browser, view) {
     await page.evaluate(() => document.querySelector('[data-rhythm-rank-badge]')?.getAnimations().forEach((a) => { try { a.finish(); } catch {} }));   // ランクが上がった瞬間の弾み(0.76秒)は、止まった形で測る
     await page.evaluate((n) => document.querySelectorAll('[data-rhythm-side-monster]').forEach((e) => { if (n === '能力') { e.dataset.rhythmSideActive = '1'; const b = e.querySelector('[data-hl-secs]'); if (b) { b.textContent = '12.8'; b.style.opacity = '1'; } } if (n === '取った瞬間') { e.dataset.rhythmSideHit = '1'; e.querySelector('[data-rhythm-side-monster-art]').getAnimations().forEach((a) => { try { a.pause(); a.currentTime = a.animationName ? 280 : 0; } catch {} }); e.querySelector('[data-hl-name]')?.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); } }), name);
     if (OUT) await page.screenshot({ path: file(name) });
+    await page.evaluate((v) => { window.__capNotice = v; }, CAP_NOTICE);
     const bad = await page.evaluate(([names, hit, text, center, swell]) => {
       const R = (e) => { const r = RHYTHM_VIEW_ROTATION.rectOf(e); return { l: r.left, t: r.top, r: r.left + r.width, b: r.top + r.height }; }, main = document.querySelector('main[data-rhythm-tap-test]'), m = R(main), a = R(document.querySelector('[data-rhythm-play-area]')), out = [], box = {};
       for (const k in names) { const e = document.querySelector(names[k]); if (!e || (getComputedStyle(e).visibility === 'hidden' && k !== 'ジャケット') /* 吊り画面は焼いた絵に替わるので、同じ場所の元の箱で見る */ || +getComputedStyle(e).opacity < .3 || (!e.textContent.trim() && /札|数$/.test(k))) continue; let r = R(e); if (text.includes(k)) { const g = document.createRange(); g.selectNodeContents(e); const t = R(g); if (t.r > t.l) r = { l: Math.max(r.l - 3, t.l), r: t.r, t: t.t, b: Math.min(r.b, t.b) }; } if (r.r - r.l > 0 && r.b - r.t > 0) box[k] = r; }
@@ -100,7 +109,13 @@ async function run(browser, view) {
       const words = [['地上の字', '[data-rhythm-judgment-display]'], ['空中の字', '[data-rhythm-sky-judgment-display]']].map(([n, s]) => [n, inkOf(document.querySelector(`${s} [data-hl-ink]`))]).filter((x) => x[1]);
       if (words.length === 2) { const [p, q] = words.map((x) => x[1]), y = Math.min(p.b, q.b) - Math.max(p.t, q.t); if (y > 1) out.push(`空中と地上の判定の字が重なる(${y.toFixed(0)}px)`); }
       const H0 = a.b - a.t, lineY = a.t + H0 * RHYTHM_JUDGMENT_LINE_Y.ratio, skyY = document.querySelector('[data-rhythm-sky-judgment-display]') ? lineY - H0 * RHYTHM_SKY_LIFT.ratio : 0; for (const [n, r] of words) for (const [m2, y] of [['地上の線', lineY], ['空中の線', skyY]]) if (y && r.t < y - 2 && r.b > y + 2) out.push(`${n}が${m2}にかかる`);
-      if (!main.hasAttribute('data-hl-tight')) for (const [n, r] of words.filter((x) => x[0] === '地上の字')) { const dx = (r.l + r.r) / 2 - (a.l + a.r) / 2; if (Math.abs(dx) > 3) out.push(`${n}が道の真ん中から ${dx.toFixed(1)}px ずれる`); }   // 空中と、背の低い画面の地上は、FAST/SLOW が横に付くので見ない
+      // 横の画面では、地上の字を判定線の下(ノーツが来ない所)へ置く。線の上だと、叩く直前のノーツを隠す(2026-12-24 r1223-214 社長の選択)。線の下が狭い設定(判定線の高さが低い)のときだけ、線の上のまま
+      const low = main.getAttribute('data-hl-low'), wideNow = a.r - a.l > H0; if (!wideNow && low) out.push('縦の画面なのに、判定の字が線の下へ下がっている'); if (wideNow && !low && (a.b - lineY) >= 17 + (19 + (document.querySelector('[data-rhythm-timing-meter]') ? 36 : 22)) * (parseFloat(main.style.getPropertyValue('--hl-jk')) || 1)) out.push('横の画面なのに、判定の字が線の上にある(ノーツを隠す)');
+      if (low) for (const [n, r] of words.filter((x) => x[0] === '地上の字')) { if (r.t < lineY + 1) out.push(`${n}が判定線にかかる`); if (r.b > a.b + 1) out.push(`${n}が演奏の場所の下へはみ出す(${(r.b - a.b).toFixed(0)}px)`); }
+      // 「重いので演出を控えめにしました」の知らせ(まれに2.5秒)。同じ箱へ仮に置いて、下へ移した判定の字と重ならないかを見る
+      const jd = document.querySelector('[data-rhythm-judgment-display]'); if (low && jd && window.__capNotice) { const n = document.createElement('div'); n.setAttribute('data-rhythm-effect-cap-notice', ''); [n.className, n.innerHTML] = window.__capNotice; jd.parentElement.append(n); const q = R(n); n.remove(); for (const [name, r] of words) if (Math.min(q.r, r.r) - Math.max(q.l, r.l) > 1 && Math.min(q.b, r.b) - Math.max(q.t, r.t) > 1) out.push(`演出を控えめにした知らせが${name}に重なる`); if (q.l < m.l || q.b > m.b) out.push('演出を控えめにした知らせが画面の外'); }
+      if (low && document.querySelector('[data-rhythm-timing-meter]')) { const q = R(document.querySelector('[data-rhythm-timing-meter]')), w = words.find((x) => x[0] === '地上の字'); if (q.b > a.b + 1) out.push('ずれメーターが演奏の場所の下へはみ出す'); if (w && q.t < w[1].b - 2 && q.b > w[1].t) out.push('ずれメーターが判定の字に重なる'); }
+      if (!main.hasAttribute('data-hl-tight') && low !== '2') for (const [n, r] of words.filter((x) => x[0] === '地上の字')) { const dx = (r.l + r.r) / 2 - (a.l + a.r) / 2; if (Math.abs(dx) > 3) out.push(`${n}が道の真ん中から ${dx.toFixed(1)}px ずれる`); }   // 空中と、背の低い画面の地上は、FAST/SLOW が横に付くので見ない
       const arts = {}; document.querySelectorAll('[data-rhythm-side-monster]').forEach((e) => { const n = e.dataset.rhythmSideMonster, f = e.querySelector('[data-hl-foot]'), g = e.querySelector('[data-rhythm-side-monster-art]'), t = e.querySelector('[data-hl-name]'); if (f) box[`マスモン${n}`] = R(f); if (g) { const r = R(g), h = r.b - r.t, w = r.r - r.l; arts[n] = { l: r.l + w * .12, r: r.r - w * .12, t: r.t + h * .1, b: r.b }; } if (t && +getComputedStyle(t).opacity > .3 && getComputedStyle(t).display !== 'none') box[`能力の札${n}`] = R(t); const q = e.querySelector('[data-hl-secs]'); if (q && +q.style.opacity > .3) box[`秒数${n}`] = R(q); });
       for (const k in box) { const r = box[k]; if (r.l < m.l - 6 || r.t < m.t - 1 || r.r > m.r + 6 || r.b > m.b + 1) out.push(`${k}が画面の外(${[r.l - m.l, m.r - r.r].map((v) => v.toFixed(0)).join('・')})`); }
       // 弾んだ一瞬だけ、数が上の物(自己ベスト更新・ライフの刃。「左」に置いたときは曲名の段)の下へ少し入る。相手が手前に描かれていれば、字は隠れない

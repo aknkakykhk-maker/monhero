@@ -176,6 +176,10 @@
       "role": "強化したEXスキルのカットインを出す部品(染めた立ち絵の用意・時計・音・手放す。出せない時は今までのカットイン)"
     },
     {
+      "file": "24-battle-fx-boost-impact.jsx",
+      "role": "当たりの部品(技の種類 × 属性 × 強さ)・全体攻撃の波・体が砕ける絵・見せ場の背景。ビートクエストとモンサクの両方から呼ぶ"
+    },
+    {
       "file": "24-battle-fx-boost-stage.jsx",
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },
@@ -390,6 +394,18 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-fx-se.jsx",
+      "role": "ビートクエストの戦いの音の表と、1手ぶんの音の並び(当たり・重み・飛び散る物・会心・全体攻撃・撃破・ボスの登場)。先読みは、出る技の分だけ"
+    },
+    {
+      "file": "39-beat-quest-fx.jsx",
+      "role": "ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ(技 → 動きの型・成績の段・とどめ・面を持つ/手放す)。見た目だけ"
+    },
+    {
+      "file": "39-beat-quest-bout.jsx",
+      "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
+    },
+    {
       "file": "39-beat-quest-battle.jsx",
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },
@@ -406,6 +422,50 @@
       "file": "39-beat-quest-weapon.jsx",
       "role": "ビートクエストの血統の専用武器(r1213-001 追記1〜4)の計算と形だけ。20の形・30種の通常9段と固有9段から作る武器の技・レア度の型・熟練と進化・前の段を選ぶ・新しいキー mh_beat_quest_weapons_v1・mh_beat_quest_wield_v1 の正規化(読み書きは段3)",
       "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm.jsx",
+      "role": "ビートクエストの武器と技の作り直しの土台(r1223-229〜241)の計算と保存の形だけ。武器20種の役割の表・技のつながりの倍率・効果をかける/使い切る・敵の番とラウンドの終わり・新しいキー mh_beat_quest_weapons_v3・mh_beat_quest_wield_v3 の正規化・1体4枠・重ねる・分解。戦いと画面へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-farm.jsx",
+      "role": "ビートクエストの新しい武器の落ち方・強化・重ねる・かけらの表と計算(r1223-341〜370)と、新しいキー mh_beat_quest_farm_v1 の読み書きの形。数字は BEAT_QUEST_FARM_DROP などの表だけから読む",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm-gift.jsx",
+      "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
+    },
+    {
+      "file": "39-beat-quest-ex.jsx",
+      "role": "ビートクエストの EX(r1223-258〜273)の表と計算だけ。31体の EX と真EX の一押し・1体1本のゲージ(演奏でたまる・次の戦いへ持ち越す)・1〜3体を選んで同時に撃つ・効果の部品(合体技も同じ部品を使う)。新しい武器で戦う時だけ動く。画面と保存へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-combo.jsx",
+      "role": "ビートクエストの合体技(r1223-270〜298)の表と計算だけ。2体62・3体16の組と名前とヒント(仮。直すのはこの表の1か所)・表を読んで起きる合体技を探す・効果の説明文・見えてくる段・覚え書きの新しいキー mh_beat_quest_combo_v1 の正規化。撃つ計算は 39-beat-quest-ex.jsx・読み書きは 80-screen-rhythm-quest.jsx。画面へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm-ui.jsx",
+      "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
+    },
+    {
+      "file": "39-beat-quest-farm-ui.jsx",
+      "role": "ビートクエストの「武器を育てる」画面 BeatQuestArmGrowScreen・落ちる物の確率 BeatQuestFarmOdds・結果の画面の手に入れた物 BeatQuestFarmGot(r1223-367)。計算は 39-beat-quest-farm.jsx・保存は 80-screen-rhythm-quest.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-lines.jsx",
+      "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
+    },
+    {
+      "file": "39-beat-quest-ex-show.jsx",
+      "role": "ビートクエストの EX と合体技の場面 BeatQuestExShow(名乗り・掛け合い・編み出した・技・当たり。1枚の canvas に描く)。見た目と音だけ。記録(k:'ex')を読むだけ"
+    },
+    {
+      "file": "39-beat-quest-ex-ui.jsx",
+      "role": "ビートクエストの戦いの札の EX のゲージ BeatQuestExGauge・撃つ板 BeatQuestExPanel・合体技の一覧 BeatQuestComboList。計算は 39-beat-quest-ex.jsx と 39-beat-quest-combo.jsx"
     },
     {
       "file": "39-beat-quest-starter.jsx",
@@ -556,6 +616,10 @@
       "role": "裏クイック(どこでも回す)の小さな帯の置き場所。右下を第一に、画面のボタンにかからない隅を選ぶ。見た目だけ"
     },
     {
+      "file": "45-quick-loop-time.jsx",
+      "role": "クイック∞周回の1周にかかった時間の記録(mh_quick_loop_time_v1)。計算と、DEBUG MENU だけの一覧。遊び・報酬には使わない"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },
@@ -602,6 +666,10 @@
     {
       "file": "57-screen-monster-dex.jsx",
       "role": "画面: モンスター図鑑(MONSTER_DEX / MONSTER_DEX_DETAIL / MONSTER_ATTACK_PREVIEW)。表示のみ"
+    },
+    {
+      "file": "58-rhythm-rank-all.jsx",
+      "role": "全国ランキングの「みんな」タブ。全曲の一覧・最近の記録・人の一覧・人から見る(読むだけ。集計はデータベースの rhythm_rank_all_*)"
     },
     {
       "file": "58-screen-rhythm.jsx",
@@ -666,6 +734,10 @@
     {
       "file": "69-home-refresh.jsx",
       "role": "新しいホーム(公開の印 homeRefresh が入のとき)。上の帯・遊びの看板3枚・横長2枚と、その見た目の決まり"
+    },
+    {
+      "file": "69-home-talk.jsx",
+      "role": "新しいホームの、助手の吹き出し・助手どうしの会話の窓・会話の印(金ふちと石の板)。中身は 21-assistant.jsx の AssistantBubble と 56-assistant-peer.jsx の AssistantPeerTalk"
     },
     {
       "file": "71-screen-battle.jsx",

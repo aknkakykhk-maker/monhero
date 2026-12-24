@@ -3,12 +3,12 @@
 //   node tools/mode/rhythm-singularity-check.js
 //
 // ① 動き: 配る物(monster-hero/data/rhythm-singularity.js)が、いまの譜面・型・部品から作った物と同じで、読めるようにする決まりを守っている
-//    (見せ場はノーツの無い所だけ・叩く直前の動きは指1本ぶんまで・押す場所が画面の外へ出ない・ほかの曲と似すぎない)
+//    (見せ場はノーツの無い所だけ・叩く直前の動きは指1本ぶんまで・押す場所が画面の外へ出ない・ほかの曲と似すぎない・視点が飛んで見えない)
 // ② 指の座標: 絵に掛けた動きの逆で、必ず元の場所へ戻る(見えている所を押せば合う)。ミラーでは左右がそっくり反対になる
 // ③ 公正: 譜面・判定・刻み・相棒の数え方が HELL と同じ
 // ④ 印: 公開の印が切のあいだは、どこにも出ない・ランキングへ送らない
 // ⑤ 記録: HELL の記録と混ざらない。前の版の記録・この段を知らない版の読み書きで消えない(CLAUDE.md ⑦)
-// ⑥ 点: コンボボーナスはクリアした時だけ・最大コンボ×10。ランクはボーナスを抜いた点で決まる
+// ⑥ 点: コンボボーナスはクリアした時だけ・最大コンボ×100(2026-12-24 社長 r1223-170。前は×10)。ランクはボーナスを抜いた点で決まる
 // ⑦ 設定: 「月蝕（固定）」と「視点演出」は、この段を出したあとも残し、HELL までの難易度に効かせる(2026-12-23 社長「傾きと固定の設定は残しとこう」)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),{spawnSync}=require('child_process');
@@ -70,7 +70,14 @@ ok('この段を知らない版(印が切)で読み書きしても、記録が�
 ok('ほかの難易度の記録には、ボーナスの項目が付かない',!('comboBonus' in now[id].HELL)&&!('comboBonus' in R.one({bestScore:5,maxCombo:3})));
 const better=R.merge(now[id].SINGULARITY,{score:1060000,comboBonus:9000,maxCombo:900,cleared:true,judgments:{}}),worse=R.merge(now[id].SINGULARITY,{score:900000,comboBonus:9990,maxCombo:999,cleared:true,judgments:{}});
 ok('新記録ではボーナスも一緒に替わり、届かない時は前のまま',better.bestScore===1060000&&better.comboBonus===9000&&worse.bestScore===1057780&&worse.comboBonus===8780&&worse.maxCombo===999);
-ok('コンボボーナスは、クリアした SINGULARITY だけ・最大コンボ×10点',on.rhythmComboBonusOf('SINGULARITY',878,true)===8780&&on.rhythmComboBonusOf('SINGULARITY',878,false)===0&&on.rhythmComboBonusOf('SINGULARITY',878)===0&&['EASY','MASTER','HELL'].every(d=>on.rhythmComboBonusOf(d,878,true)===0));
+ok('コンボボーナスは、クリアした SINGULARITY だけ・最大コンボ×100点',on.rhythmComboBonusOf('SINGULARITY',878,true)===87800&&on.rhythmComboBonusOf('SINGULARITY',878,false)===0&&on.rhythmComboBonusOf('SINGULARITY',878)===0&&['EASY','MASTER','HELL'].every(d=>on.rhythmComboBonusOf(d,878,true)===0));
+// 倍率を変える前(最大コンボ×10)の記録と混ざった時(2026-12-24 r1223-170)。足した分は記録ごとに残っているので、今の倍率で計算し直さない
+{const before=now[id].SINGULARITY,run={score:1040000+on.rhythmComboBonusOf('SINGULARITY',878,true),comboBonus:on.rhythmComboBonusOf('SINGULARITY',878,true),maxCombo:878,cleared:true,judgments:{}},after=R.merge(before,run),again=R.all({[id]:{SINGULARITY:after}})[id].SINGULARITY;
+  ok('前の倍率の記録は、読んでも点もボーナスも変わらず、抜いた点も前のまま',before.bestScore===1057780&&before.comboBonus===8780&&on.rhythmBareScore(before.bestScore,before)===1049000);
+  ok('前の倍率の記録を今の倍率の演奏が越えたら、点とボーナスが一緒に替わる',after.bestScore===1127800&&after.comboBonus===87800&&on.rhythmBareScore(again.bestScore,again)===1040000);
+  ok('クリアしなかった演奏(ボーナス無し)は、前の倍率の記録を越えない',R.merge(before,{score:1040000,maxCombo:878,cleared:false,judgments:{}}).bestScore===1057780);}
+// ビートダンジョンの体力は、演奏の点で減る。ボーナスの大きい SINGULARITY を階に出さない(出すなら、抜いた点で数える)
+ok('ビートダンジョンの階に SINGULARITY は出ない',!read('monster-hero/src/parts/39-rhythm-dungeon.jsx').includes("'SINGULARITY'"));
 ok('ランクは、ボーナスを抜いた点で決まる(105万に届かない点に MF を付けない)',on.rhythmRankForScore(1057780)==='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1057780,now[id].SINGULARITY))!=='MF'&&on.rhythmRankForScore(on.rhythmBareScore(1050000+8780,{comboBonus:8780}))==='MF'&&on.rhythmBareScore(1001234,now[id].HELL)===1001234);
 // 点からランクを出す所が、全部ボーナスを抜いているか。部品を全部見る(新しい画面を足した時の抜けを見つける)。
 // そのままでよいのは、ボーナスの無い点だけ: 演奏中の点・部屋の平均・難易度の満点
@@ -78,8 +85,8 @@ const bare=[];for(const f of fs.readdirSync(path.join(ROOT,'monster-hero/src/par
 ok('点からランクを出す画面は、全部ボーナスを抜いた点を渡している',!bare.length,bare.join(' / '));
 const play=read('monster-hero/src/parts/30-rhythm-play.jsx'),multi=read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 // 演奏の途中で自己ベストと比べる所(「ベスト比」)。自己ベストはボーナス込みの点なので、比べる側も同じ種類の点にする
-{const total=1000,best={bare:1031400,combo:878,score:1031400+8780},at=(n,bare,combo,alive=true)=>Math.round(on.rhythmScoreForBest('SINGULARITY',bare*n/total,Math.floor(combo*n/total),alive)-best.score*n/total);
-  ok('ベスト比: 自己ベストと同じ演奏なら、曲のどこでも差が出ない',[50,250,500,777,1000].every(n=>Math.abs(at(n,best.bare,best.combo))<=10),[50,500,1000].map(n=>at(n,best.bare,best.combo)).join('・'));
+{const total=1000,best={bare:1031400,combo:878,score:1031400+87800},at=(n,bare,combo,alive=true)=>Math.round(on.rhythmScoreForBest('SINGULARITY',bare*n/total,Math.floor(combo*n/total),alive)-best.score*n/total);
+  ok('ベスト比: 自己ベストと同じ演奏なら、曲のどこでも差が出ない',[50,250,500,777,1000].every(n=>Math.abs(at(n,best.bare,best.combo))<=100/* 1コンボの端数 = 100点まで */),[50,500,1000].map(n=>at(n,best.bare,best.combo)).join('・'));
   ok('ベスト比: 曲の終わりの差は、新記録を決める点の差と同じ',[[1031400,900],[1032000,700],[1020000,1000]].every(([bare,combo])=>at(total,bare,combo)===bare+on.rhythmComboBonusOf('SINGULARITY',combo,true)-best.score));
   ok('ベスト比: ボーナスの無い難易度と、ライフが尽きたあとは、点そのまま',['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].every(d=>on.rhythmScoreForBest(d,987654,700,true)===987654)&&on.rhythmScoreForBest('SINGULARITY',500000,700,false)===500000);
   ok('演奏の画面のベスト比は、この点で比べている',/rhythmScoreForBest\(difficulty\.id,score,run\.maxCombo,run\.lifeDepleted!==true\)-Number\(run\.startBestScore\)/.test(play)&&!/[^\w]score-Number\(run\.startBestScore\)/.test(play));
@@ -110,6 +117,30 @@ for(const song of songs.filter((_,i)=>i%7===0)){
 ok('絵に掛けた動きの逆で、指の座標が元へ戻る',seen>100&&far<.01,`ずれ 最大 ${far.toFixed(4)}px・${seen}か所`);
 ok('ミラーの時は、動きも左右がそっくり反対になる',asym<.01,`ずれ 最大 ${asym.toFixed(4)}px`);
 ok('同じ曲の同じ時刻は、いつ見ても同じ動き(巻き戻しても)',again===0);
+
+// 視点が飛んで見えないか(r1223-169)。上限そのものは singularity/jump.js の LIMITS。全曲を見るのは ① の中(measure.js)で、ここでは見張りが働くことを確かめる
+{const {jumps,LIMITS}=require('./singularity/jump'),{PRESS}=require('./singularity/chart'),S=game.ctx.__songs,one='make_room',tall=PRESS.shapes[0];
+  const quiet={...S[one],ch:{},tops:[],pulse:0},put=(c,q)=>{quiet.ch={[c]:require('./singularity/game').pack(q,game.sg.UNIT[c],game.sg)};S[one]=quiet;const n=jumps(game,one,game.sg.camera(one),tall,[]).length;S[one]=real;return n;},real=S[one];
+  ok('上限は、100ミリ秒でノーツの場所が画面の幅の12%・判定線が7%・傾きが5度まで(ゆるめない)',LIMITS.play.note<=.12&&LIMITS.play.line<=.07&&LIMITS.play.angle<=5&&LIMITS.play.line1<=.018&&LIMITS.play.far1<=.045);
+  ok('同じ傾きでも、1コマで切り替わる動きは見つけ、ゆっくりの動きは通す',put('roll',[[0,0],[50000,0],[50015,12],[90000,12]])===1&&put('roll',[[0,0],[50000,0],[50700,12],[90000,12]])===0);
+  // 拍の寄りは、拍の前からふくらむ(1コマで寄らない)
+  let snap=0,peak=0;const grid=game.beatGrid(one);for(let t=96300;t<119000;t+=1000/60){const a=game.sg.pulseAt(one,grid,1,t-1000/60),b=game.sg.pulseAt(one,grid,1,t);snap=Math.max(snap,b-a);peak=Math.max(peak,b);}
+  ok('拍の寄りは残っていて、1コマで寄り切らない',peak>.9&&snap<.25,`1コマで ${(snap*100).toFixed(0)}%`);
+  // 1ミリ秒で置き直す所(1回転の 360度→0度)が、台本の目盛りで離れて、間の姿勢が映らない
+  const {pack}=require('./singularity/game'),bad=[];for(let i=0;i<40;i++){const at=1000+i*.7,q=game.sg.unpack(pack([[0,0],[at,360],[at+1,0]],game.sg.UNIT.spin,game.sg),game.sg.UNIT.spin);if(q[1][0]!==q[2][0])bad.push(at);}
+  ok('1回転の終わりの置き直しは、必ず同じ時刻になる',!bad.length,bad.join('・'));
+}
+
+// コンボ数を道とかぶる間だけ薄くする(r1223-181・r1223-187)
+{const look=read('monster-hero/src/parts/30-rhythm-hud-look.jsx');game.LIFT.ratio=game.LIFT.base=.39;game.LINE.ratio=.8;let times=0,close=0,all=0,dim=0,odd=0;
+  for(const song of songs.filter((_,i)=>i%5===0)){const cam=game.sg.camera(song),end=game.hellChart(song).durationMs,o=cam.covers({far:[-900,-900,-800,-800],road:[380,250,460,300],combo:[742,51,838,102]},844,390,end);
+    if(o.far.length||o.road.length!==1||o.road[0][0]!==0)odd++;all+=end;for(const [i,[a,b]] of o.combo.entries()){times++;dim+=b-a;if(b-a<250||(i&&a-o.combo[i-1][1]<=1200))close++;}}
+  ok('コンボ数と道がかぶる時間を台本から出せる(画面の外は0・道の真ん中はずっと)',!odd&&times>0,`横画面で薄いのは ${(dim/all*100).toFixed(1)}%`);
+  ok('かぶりが細かく出入りしても、ちらつかない(1.2秒以内はつなぐ・0.25秒未満は数えない)',!close);
+  const css=look.split('\n').filter(l=>/hl-dim|LOOK_WILD_COMBO\}/.test(l)&&l.startsWith('$'));
+  ok('小さくする・薄くするのは、道が大きく動く段だけ',css.length>0&&css.every(l=>l.includes('[data-rhythm-view-wild="1"]'))&&/camera=\{singularCam\?eclipseCam:null\}/.test(play)&&/if\(!area\|\|!camera\|\|!camera\.covers\)return null/.test(look));
+  ok('演奏の毎コマの処理からは呼ばない',!/rhythmHudLookDim|\.covers\(/.test(play));
+}
 
 // 測る時は箱を戻す・端末では読めるまで始めない
 const common=read('tools/mode/song-files/common.txt'),loader=read('tools/mode/song-files/loader.js');

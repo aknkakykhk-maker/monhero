@@ -38,6 +38,7 @@ const { SCENES, SIZES, DEFAULT_SIZES, BEAT_STATES, BEAT_HOLD_SEC } = require('./
 const { FREEZE, stableInit, fixLines, toRaw, diffMask, stableShot, setSafeArea, measureSafeArea } = require('./stable-shot');
 const FIT = require('./changelog-fit');
 const INTENDED = require('./visual-intended');
+const { retryPairs } = require('./visual-retry');
 
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? (argv[i + 1] || '') : ''; };
@@ -156,6 +157,7 @@ const makeServer = (side, rev, port) => new Promise((resolve) => {
       lifePatched[side] = t.includes(LIFE_FROM);
       res.writeHead(200, { 'Content-Type': type }); res.end(t.replace(LIFE_FROM, 'BAD:0, MISS:0')); return;
     }
+    if (side === 'head' && r.startsWith('monster-hero/images/')) artLoaded.add(r.slice('monster-hero/'.length));
     if (r === 'monster-hero/data/assistants.js') { // 助手のひとことを、両方の版で同じ物に固定する
       const t = (buf || fs.readFileSync(f)).toString('utf8'), fixed = fixLines(t);
       if (!fixed) console.log(`※ ${side === 'base' ? 'main' : '枝'}の助手のひとことを固定できない(せりふを選ぶ関数の形が変わった。stable-shot.js の LINE_FROM を直す)`);
@@ -166,6 +168,26 @@ const makeServer = (side, rev, port) => new Promise((resolve) => {
   });
   server.listen(port, () => resolve(server));
 });
+
+// ---- 枝の撮影で、画面に出ていた絵(2026-12-22) ----
+// 絵の形式や置き場所を替えた時に「その絵が出る画面を1つも比べていない」に気づくための記録。tools/out/visual-compare/art-shown.json
+// 撮った瞬間に見えている <img> と CSS の背景だけを数える(先読みは数えない)。モンサクは別の道具で撮るので、配った絵を loaded に入れる
+//   使う所: node tools/image/png-to-webp-check.js --uncovered
+const artShown = new Set(), artLoaded = new Set();
+const noteArt = async (page, side) => {
+  if (side !== 'head') return;
+  try {
+    const list = await page.evaluate(() => {
+      const out = [], seen = (el) => { const b = el.getBoundingClientRect(); return b.width > 1 && b.height > 1 && b.right > 0 && b.bottom > 0 && b.left < innerWidth && b.top < innerHeight; };
+      for (const el of document.querySelectorAll('*')) {
+        if (el.tagName === 'IMG') { if (el.naturalWidth && seen(el)) out.push(el.currentSrc || el.src); continue; }
+        for (const p of [null, '::before', '::after']) { const bg = getComputedStyle(el, p).backgroundImage; if (bg && bg.includes('url(') && seen(el)) for (const m of bg.matchAll(/url\("?([^")]+)/g)) out.push(m[1]); }
+      }
+      return out;
+    });
+    for (const u of list) { const m = /\/monster-hero\/(images\/[^?#]+)/.exec(u); if (m) artShown.add(decodeURIComponent(m[1])); }
+  } catch (_) { /* 記録だけなので、撮り比べは止めない */ }
+};
 
 // ---- 毎回変わる所を止める(tools/browser/stable-shot.js) ----
 // 今日の15時(日本時間)から時計を始める。両方の版で同じ値を使う
@@ -262,6 +284,7 @@ async function walk(side, port, tag, scenes) {
       if (!ok) { miss(side, sc, tag, go ? 'HOME から押す手順の途中のボタンが見つからない' : '手順が無い(visual-scenes.js に同じ id の場面が無い)'); continue; }
       await settle(s, sc);
       await stableShot(s.page, shotFile(side, tag, sc.id), i + 1).catch((e) => miss(side, sc, tag, e.message));
+      await noteArt(s.page, side);
       await measureSafe(s.page, side, sc, tag);
     }
   } finally { await s.close(); }
@@ -331,6 +354,7 @@ async function beat(side, port, scenes, tags) {
       await page.addStyleTag({ content: FREEZE }).catch(() => {});
       await page.waitForTimeout(1500);
       await stableShot(page, shotFile(side, tag, sc.id)).catch((e) => miss(side, sc, tag, e.message));
+      await noteArt(page, side);
     }
     await resize('tate');
     if (!all('result').length) return;
@@ -361,6 +385,7 @@ async function beat(side, port, scenes, tags) {
         await page.evaluate(() => { const b = document.querySelector('[data-rhythm-result-scroll]'); if (b) { b.scrollTop = 1; b.scrollTop = 0; b.dispatchEvent(new Event('scroll')); } window.dispatchEvent(new Event('resize')); });
         await page.waitForTimeout(1500);
         await stableShot(page, shotFile(side, tag, sc.id)).catch((e) => miss(side, sc, tag, e.message));
+        await noteArt(page, side);
         await measureSafe(page, side, sc, tag);
       }
     }
@@ -387,6 +412,7 @@ function monsuc(side, rev, port, scenes, tags) {
         const to = shotFile(side, t, sc.id);
         fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to);
         if (fs.existsSync(from.replace(/\.png$/, '.move'))) fs.copyFileSync(from.replace(/\.png$/, '.move'), to.replace(/\.png$/, '.move'));
+        if (fs.existsSync(from.replace(/\.png$/, '.parts.json'))) fs.copyFileSync(from.replace(/\.png$/, '.parts.json'), to.replace(/\.png$/, '.parts.json'));
       }
       resolve();
     });
@@ -445,7 +471,8 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const base = baseRev();
   const files = servedDiff(base);
   const fp = fingerprint(base, files);
-  const only = opt('--only').split(',').filter(Boolean), sizeTags = PART ? [PART] : opt('--sizes').split(',').filter(Boolean);
+  // MH_VC_ONLY … run-checks.js --changed が、変わった部品から選んだ画面(tools/browser/scene-parts.js)
+  const only = (opt('--only') || process.env.MH_VC_ONLY || '').split(',').filter(Boolean), sizeTags = PART ? [PART] : opt('--sizes').split(',').filter(Boolean);
   const partial = only.length > 0 || sizeTags.length > 0 || self || headOnly;
   const scenes = SCENES.filter((sc) => !only.length || only.includes(sc.id));
   const tags = SIZES.map((z) => z.tag).filter((t) => !sizeTags.length || sizeTags.includes(t));
@@ -495,19 +522,25 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   await shootAll(scenes, tags);
 
   let diffs = headOnly ? [] : await compareAll(pairs);
-  // 違いが出た画面は、もう一度撮り直して確かめる(機械が混んでいて画面が出そろう前に撮った、などの1回きりの違いで止めない)。2回とも違う画面だけ残す
+  // 違いが出た画面は、もう一度撮り直して確かめる(機械が混んでいて画面が出そろう前に撮った、などの1回きりの違いで止めない)。2回とも違う画面だけ残す。
+  // 撮れなかった画面も同じで、1回だけ撮り直す。2回目も撮れなければ、今までどおり NG(2026-12-24)
   let recheck = 0;
-  if (diffs.length && !has('--no-recheck')) {
-    recheck = diffs.length;
-    const again = pairs.filter(([sc, tag]) => diffs.some((d) => d.id === sc.id && d.size === tag));
+  const { again, lost } = has('--no-recheck') ? { again: [], lost: 0 } : retryPairs(pairs, diffs, missed);
+  if (again.length) {
+    recheck = again.length;
+    const first = new Set(missed.map((x) => `${x.id}/${x.size}`)); // 1回目に撮れなかった画面
     for (const d of diffs) fs.rmSync(path.join(ROOT, d.shot), { force: true });
     for (const [sc, tag] of again) for (const side of ['base', 'head']) { fs.rmSync(shotFile(side, tag, sc.id), { force: true }); fs.rmSync(shotFile(side, tag, sc.id).replace(/\.png$/, '.move'), { force: true }); }
     const ids = new Set(again.map(([sc]) => sc.id)), tg = new Set(again.map(([, tag]) => tag));
     for (const side of ['base', 'head']) safeHits[side] = safeHits[side].filter((h) => !again.some(([sc, tag]) => sc.id === h.id && tag === h.size));
+    const why = missed.filter((x) => again.some(([sc, tag]) => sc.id === x.id && tag === x.size)).slice(0, 4);
     for (let i = missed.length - 1; i >= 0; i--) if (again.some(([sc, tag]) => sc.id === missed[i].id && tag === missed[i].size)) missed.splice(i, 1);
-    console.log(`  違い ${diffs.length} 画面 → 撮り直して確かめる`);
+    console.log(`  違い ${diffs.length} 画面${lost ? `・撮れなかった ${lost} 画面` : ''} → 撮り直して確かめる`);
+    why.forEach((x) => console.log(`    1回目に撮れなかった: ${x.name}(${sizeOf(x.size).name}・${x.side}) ${x.why}`));
     await shootAll(scenes.filter((sc) => ids.has(sc.id)), tags.filter((t) => tg.has(t)));
-    diffs = await compareAll(again);
+    // 一緒に撮り直しただけの画面(1回目に撮れて、違いも無かった)は、1回目の結果のまま
+    for (let i = missed.length - 1; i >= 0; i--) if (!again.some(([sc, tag]) => sc.id === missed[i].id && tag === missed[i].size) && !first.has(`${missed[i].id}/${missed[i].size}`)) missed.splice(i, 1);
+    diffs = headOnly ? [] : await compareAll(again);
   }
   diffs.sort((x, y) => y.rate - x.rate);
   // 足した・直した更新履歴の項目を窓で開いて測る(はみ出し・切れ・折れ・絵の欠け)
@@ -565,6 +598,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   if (!partial) fs.writeFileSync(RESULT, JSON.stringify(result, null, 1));
   else fs.writeFileSync(path.join(OUT, 'result-partial.json'), JSON.stringify(result, null, 1));
 
+  fs.writeFileSync(path.join(OUT, partial ? 'art-shown-partial.json' : 'art-shown.json'), JSON.stringify({ at: result.at, shown: [...artShown].sort(), loaded: [...artLoaded].sort() }, null, 1));
   const open = diffs.filter((d) => !d.intended);
   console.log(`撮れた ${shots}/${pairs.length}枚・${seconds}秒`);
   missedUniq.slice(0, 6).forEach((x) => console.log(`  撮れなかった: ${x.name}(${sizeOf(x.size).name}・${x.side}) ${x.why}`));
@@ -581,6 +615,11 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   safeNew.slice(0, 8).forEach((h) => console.log(`  切り欠き(新しく入った): ${safeLine(h)}`));
   if (safeFixed.length) console.log(`  切り欠き(main にあって枝で直った・${safeFixed.length} 件): ${safeFixed.slice(0, 4).map((h) => `${h.name}(${h.sizeName})「${h.label}」${h.edge} ${h.px}px`).join(' / ')}`);
   if (safeOld.length) console.log(`  切り欠き(前からある・${safeOld.length} 件。直す部へ): ${safeOld.slice(0, headOnly ? 30 : 4).map(safeLine).join(' / ')}${safeOld.length > (headOnly ? 30 : 4) ? ' …' : ''}`);
+  // 全部の画面を撮った回は、「部品 → 画面」の対応表が古くなっていないかも見る(合否には数えない)
+  if (!only.length) {
+    const SP = require('./scene-parts'), off = SP.drift(SP.collect(path.join(OUT, 'head')));
+    if (off.length > 20) console.log(`知らせ: 撮り比べの対応表が古い(${off.length} 件ずれ。例: ${off.slice(0, 3).join(' ')})。node tools/browser/visual-compare-check.js --head-only のあと node tools/browser/scene-parts.js --write`);
+  }
   if (headOnly) { console.log(`${missedUniq.length ? 'NG' : 'OK'}: 枝だけ撮った(比べていない) → ${rel(path.join(OUT, 'head'))}/`); process.exit(missedUniq.length ? 1 : 0); }
   if (logChanged) {
     console.log(`撮り比べ: 更新履歴の中身はそろえて比べた(両方の版に枝の data/changelog.js${newArt.length ? `と新しい絵 ${newArt.length} 枚` : ''})。足した・直した ${logEntries.length} 件のうち ${fit.measured} 件を窓で開いて測った: 崩れ ${fit.issues.length} 件`);

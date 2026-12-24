@@ -66,8 +66,12 @@ const newsTopRank = (entry) => {
   if (group === 'monster') return 1;
   return typeof entry.image === 'string' && entry.image.startsWith('images/song-art/') ? 2 : 3;
 };
-const newsFolded = (entries, prefix) => {
-  const top = entries.filter(newsIsBig).map((entry, i) => ({ entry, i, rank: newsTopRank(entry) })).sort((a, b) => a.rank - b.rank || a.i - b.i).slice(0, NEWS_TOP_MAX).map(x => x.entry);
+// いつも一番上に留めるお知らせ(data/changelog.js の newsPin:'期限'。2026-12-23 r1223-148 社長「お知らせは大型アプデが一番上に出るように直して」)。
+//   期限までは、種類の順・日付・未読の数に関係なく先頭に出す。期限を過ぎたら、ほかと同じ並びへ戻る
+const newsPinned = (entry, nowMs) => { const until = Date.parse((entry && entry.newsPin) || ''); return Number.isFinite(until) && nowMs < until; };
+const newsPinFirst = (entries, pins) => (pins && pins.size ? [...entries.filter(e => pins.has(e.id)), ...entries.filter(e => !pins.has(e.id))] : entries);
+const newsFolded = (entries, prefix, pins) => {
+  const top = entries.filter(newsIsBig).map((entry, i) => ({ entry, i, rank: pins && pins.has(entry.id) ? -1 : newsTopRank(entry) })).sort((a, b) => a.rank - b.rank || a.i - b.i).slice(0, NEWS_TOP_MAX).map(x => x.entry);
   const picked = new Set(top.map(e => e.id)), panels = new Map();
   entries.forEach(entry => {
     if (picked.has(entry.id)) return;
@@ -78,11 +82,11 @@ const newsFolded = (entries, prefix) => {
   return { top, panels: [...panels.values()] };
 };
 // 細かい直し(data/changelog.js の minor:true)は、件数に数えず、そのまとまりの1番下の1行だけにする(2026-12-23 社長「細かい直しは1日1行にまとめる」)
-const newsPlan = (list, prefix) => {
-  const entries = list.filter(e => !changelogIsMinor(e)), minors = list.filter(changelogIsMinor);
-  return { ...newsMainPlan(entries, prefix), minors, minorKey: `${prefix}-minor` };
+const newsPlan = (list, prefix, pins) => {
+  const entries = newsPinFirst(list.filter(e => !changelogIsMinor(e)), pins), minors = list.filter(changelogIsMinor);
+  return { ...newsMainPlan(entries, prefix, pins), minors, minorKey: `${prefix}-minor` };
 };
-const newsMainPlan = (entries, prefix) => (entries.length > NEWS_FOLD_OVER ? { fold: newsFolded(entries, prefix) } : { blocks: newsBlocks(entries, prefix) });
+const newsMainPlan = (entries, prefix, pins) => (entries.length > NEWS_FOLD_OVER ? { fold: newsFolded(entries, prefix, pins) } : { blocks: newsBlocks(entries, prefix) });
 const newsText = (text, max) => (typeof text === 'string' && typeof XmasNovelWrap === 'function' ? <XmasNovelWrap text={text} max={max}/> : text);
 // 大きい札の題: 縦のスマホでは絵の横に12字ほどしか入らないので、折らずにまとめる字数を11字までにする(長い曲名のうしろで「を」だけが落ちない)
 const newsTitleText = (title) => newsText(title, typeof window !== 'undefined' && window.innerWidth < 480 ? 11 : undefined);
@@ -94,6 +98,7 @@ const NEWS_CSS = `
 .mhn .mhn-h.is-fresh{margin-top:12px;font-size:16px;color:#ffe9a0}
 .mhn .mhn-h small{font-size:11px;color:#cdd8cb}
 .mhn button{color:inherit;text-align:left}
+.mhn-fold{position:relative}.mhn-fold>.mhn-new{position:absolute;left:4px;top:4px;box-shadow:0 1px 3px #000a}
 .mhn-new{flex:none;display:inline-block;padding:1px 6px;border-radius:8px;background:#c8281e;color:#fff;font-size:10px;line-height:1.5;font-weight:900;font-style:normal}
 /* 大きい札 */
 .mhn-big{position:relative;margin:0 0 12px;border:3px solid transparent;border-radius:14px;background:${rfStone('#3a5a4e', 30, 0)};box-shadow:0 0 0 1px #0a0d0c,0 4px 0 1px #3b2a12;overflow:hidden}
@@ -241,16 +246,23 @@ const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => 
 };
 
 // tab: 'update' | 'event' | 'issue' / unreadIds: そのタブの未読(新しい順) / eventUnreadIds: まだ開いていないイベントの札
-const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards, clock, openId, onOpen, onEventSeen, onZoom, onHelp, listRef }) => {
+const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards, clock, openId, onOpen, onEventSeen, onSeen, onZoom, onHelp, listRef }) => {
   const [limit, setLimit] = useState(NEWS_STEP);
   const endRef = useRef(null);
+  // 「新しいお知らせ」に集める物は、このタブを開いた時の未読で決める。1件開いて既読になっても、開いた物が下の日付の所へ動かない
+  const [freshIds] = useState(() => unreadIds || []);
+  const [freshMinorIds] = useState(() => minorUnreadIds || []);
   const all = useMemo(() => (tab === 'event' ? [] : changelogEntriesOfTab(tab)), [tab]);
+  const pinned = useMemo(() => { const now = Date.now(); return all.filter(e => newsPinned(e, now)); }, [all]);
+  const pinIds = useMemo(() => new Set(pinned.map(e => e.id)), [pinned]);
+  // 留める物がどれも未読なら「新しいお知らせ」の大きい3つに入れる。読んだあとは、その上に別のまとまりで出し続ける(どちらでも二重には出さない)
+  const pinApart = useMemo(() => { const ids = new Set(freshIds); return pinned.length > 0 && !pinned.every(e => ids.has(e.id)); }, [pinned, freshIds]);
   const unread = useMemo(() => new Set([...(unreadIds || []), ...(eventUnreadIds || [])]), [unreadIds, eventUnreadIds]);
   // 前に見た時より新しい物(イベントの札は「イベント」タブが受け持つので、ここへは集めない)
-  const fresh = useMemo(() => { const ids = new Set(unreadIds || []); return all.filter(e => ids.has(e.id)).slice(0, NEWS_FRESH_MAX); }, [all, unreadIds]);
+  const fresh = useMemo(() => { const ids = new Set(freshIds); return newsPinFirst(all.filter(e => ids.has(e.id) && !(pinApart && pinIds.has(e.id))), pinIds).slice(0, NEWS_FRESH_MAX); }, [all, freshIds, pinApart, pinIds]);
   // 新しいお知らせがある時だけ、まだ見ていない細かい直しも1行で添える(無ければ、その日の所に出るだけ)
-  const freshMinors = useMemo(() => { const ids = new Set(fresh.length ? minorUnreadIds || [] : []); return all.filter(e => ids.has(e.id)).slice(0, NEWS_FRESH_MAX); }, [all, fresh, minorUnreadIds]);
-  const rest = useMemo(() => { const ids = new Set([...fresh, ...freshMinors].map(e => e.id)); return all.filter(e => !ids.has(e.id)); }, [all, fresh, freshMinors]);
+  const freshMinors = useMemo(() => { const ids = new Set(fresh.length ? freshMinorIds : []); return all.filter(e => ids.has(e.id)).slice(0, NEWS_FRESH_MAX); }, [all, fresh, freshMinorIds]);
+  const rest = useMemo(() => { const ids = new Set([...fresh, ...freshMinors].map(e => e.id)); return all.filter(e => !ids.has(e.id) && !(pinApart && pinIds.has(e.id))); }, [all, fresh, freshMinors, pinApart, pinIds]);
   // 日ごとのまとまり。畳んだ行の件数が途中で増えないように、1日は分けずに出す
   const days = useMemo(() => {
     const list = [];
@@ -268,8 +280,8 @@ const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards,
     setUnfolded(prev => { const next = new Set(prev); if (closing) next.delete(key); else next.add(key); return next; });
     if (closing && entries.some(e => e.id === openId)) onOpen(null); // 中で開いていた説明も閉じる
   };
-  const freshAll = (unreadIds || []).length;
-  const freshPlan = useMemo(() => newsPlan([...fresh, ...freshMinors], 'fresh'), [fresh, freshMinors]);
+  const freshAll = freshIds.filter(id => !(pinApart && pinIds.has(id))).length;
+  const freshPlan = useMemo(() => newsPlan([...fresh, ...freshMinors], 'fresh', pinIds), [fresh, freshMinors, pinIds]);
   const more = shown.length < days.length;
   // 終わりが近づいたら続きを足す
   useEffect(() => {
@@ -280,15 +292,16 @@ const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards,
     io.observe(el);
     return () => io.disconnect();
   }, [more, limit, all.length, tab]);
-  const toggle = (id) => onOpen(openId === id ? null : id);
+  const toggle = (id) => { if (openId !== id && tab !== 'event' && onSeen) onSeen(id); onOpen(openId === id ? null : id); };
   // 長い説明をたたんだら、その札の頭が見える所へ一覧だけを送る(外側の画面は動かさない)
   const fold = (e) => {
     const box = e.currentTarget.closest('[data-news-id]'); onOpen(null);
     requestAnimationFrame(() => { try { const list = listRef.current; const top = box.getBoundingClientRect().top - list.getBoundingClientRect().top; if (top < 0) list.scrollTop += top - 8; } catch (_) { /* 送れなくても、たたむのは済んでいる */ } });
   };
   const detailOf = (entry) => <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold}/>;
-  const drawPlan = (plan, inFresh) => {
-    const isNew = (entry) => !inFresh && !changelogIsMinor(entry) && unread.has(entry.id);
+  // まだ開いていない物には、どこに並んでいても「NEW」を付ける(2026-12-24 r1223-179 社長「どれから未読かわからなくなってる」)
+  const drawPlan = (plan) => {
+    const isNew = (entry) => !changelogIsMinor(entry) && unread.has(entry.id);
     const cards = (entries) => <div className="mhn-bigs">{entries.map(entry => <NewsBigCard key={entry.id} entry={entry} open={openId === entry.id} isNew={isNew(entry)} onToggle={() => toggle(entry.id)} detail={openId === entry.id ? detailOf(entry) : null}/>)}</div>;
     const rows = (entries) => entries.map(entry => { const open = openId === entry.id; return (
       <div key={entry.id} className={`mhn-row${open ? ' is-open' : ''}`} data-news-id={entry.id} data-news-row data-changelog-open={open ? '1' : '0'}>
@@ -332,8 +345,9 @@ const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards,
   }
   return (
     <div className="mhn" data-news-board={tab}>
-      {fresh.length > 0 && <section data-news-fresh={fresh.length}><h4 className="mhn-h is-fresh">新しいお知らせ<small>{freshAll > fresh.length ? `新しい方から${fresh.length}件` : `${fresh.length}件`}</small></h4>{drawPlan(freshPlan, true)}</section>}
-      {shown.map(d => <section key={d.day}><h4 className="mhn-h" data-changelog-day={d.day}>{newsDayLabel(d.day)}</h4>{drawPlan(d.plan, false)}</section>)}
+      {pinApart && <section data-news-pin={pinned.length}><h4 className="mhn-h is-fresh">注目のお知らせ</h4>{drawPlan({ fold: { top: pinned, panels: [] }, minors: [] })}</section>}
+      {fresh.length > 0 && <section data-news-fresh={fresh.length}><h4 className="mhn-h is-fresh">新しいお知らせ<small>{freshAll > fresh.length ? `新しい方から${fresh.length}件` : `${fresh.length}件`}</small></h4>{drawPlan(freshPlan)}</section>}
+      {shown.map(d => <section key={d.day}><h4 className="mhn-h" data-changelog-day={d.day}>{newsDayLabel(d.day)}</h4>{drawPlan(d.plan)}</section>)}
       {more ? <div ref={endRef} data-news-more style={{ height: 1 }}/> : <div className="mhn-end" data-changelog-end>ここまでです</div>}
     </div>
   );

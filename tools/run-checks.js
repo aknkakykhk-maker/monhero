@@ -141,15 +141,19 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
+  { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
   { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
   { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
+  // 縦に送る画面が横へ動かない(2026-12-24 r1223-154。桁の多い人のプロフィールが左右にずれた)。プロフィールの4枚を4つの幅で測る。全部の場面は --all を手で
+  { re: /^monster-hero\/src\/parts\/(56-screen-profile|42-refresh-(b|skin))\.jsx$|^tools\/ui\/refresh-sideways-check\.js$/, checks: ['ui/refresh-sideways-check.js'], why: 'プロフィールが横へ動かないか・大きい数が札に収まるか(幅320〜430)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
   { re: /^docs\/progress\/.*\.md$|^tools\/art\/chappy-prompt-(check\.js|old\.json)$/, checks: ['art/chappy-prompt-check.js'], why: 'チャッピー用プロンプトに、手本のリンク・main へのコミット・クロードへの引き継ぎがあるか' },
   // 撮り比べ(2026-11-22 r1119-093 社長「点検して表示とか見てるのに逆に壊してまわってるの？」)。画面に関わるファイルを変えたら、主な画面を main と枝で撮って比べ、直していない画面の違いで止める
-  { re: /^monster-hero\/(src\/parts\/|index\.html$|tailwind\.css$)|^tools\/browser\/(visual-compare-check|compare-scenes|stable-shot)\.js$/, checks: ['browser/visual-compare-check.js'], why: '主な画面を main と枝で撮り比べ、直していない画面が変わっていないか' },
+  { re: /^monster-hero\/(src\/parts\/|data\/.*\.js$|images\/|index\.html$|tailwind\.css$)|^tools\/browser\/(visual-compare-check|compare-scenes|stable-shot|scene-parts)\.js$/, checks: ['browser/visual-compare-check.js'], why: '主な画面を main と枝で撮り比べ、直していない画面が変わっていないか' },
   // フルコンボ等の音が設定ごとに1回だけ鳴る(2026-11-20 社長「フルコンボのとき鳴っていた SE が無くなっている」)
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|30-rhythm-result-voice)\.jsx$|^monster-hero\/audio\/voice-result-|^tools\/audio\/rhythm-result-voice-check\.js$/, checks: ['audio/rhythm-result-voice-check.js', 'mode/rhythm-assistant-session-check.js'], why: 'モンヒロビートの結果の声(助手8人×3段×2本)が、合った1本だけ1回鳴り、音量・消音に従い、飛ばすと止まる' },
   { re: /^monster-hero\/src\/parts\/30-rhythm-play\.jsx$|^tools\/mode\/rhythm-fullcombo-se-check\.js$/, checks: ['mode/rhythm-fullcombo-se-check.js'], why: 'フルコンボ等の音が設定ごとに1回だけ鳴る' },
@@ -202,6 +206,9 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/14-(se-kit|audio)\.jsx$|^tools\/audio\/se-kit-check\.js$/, checks: ['audio/se-kit-check.js'], why: '効果音のファイルを鳴らす共通の口 SeKit が、重ねすぎず・止められ・止めたあとに鳴り出さないか(2026-12-22 効果音の見直し)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
+  { re: /^monster-hero\/src\/parts\/(42-refresh-f|77-screen-rhythm-multi|43-player-rank-ui)\.jsx$|^tools\/mode\/(rhythm-mode-top-check|lib\/safari-button)\.js$/, checks: ['mode/rhythm-mode-top-check.js'], why: 'モード選びの上の帯(周回の札)とソロライブの札。iPhone の Safari だけで中身が縮むボタンも見つける' },
+  { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-select-quiet-check\.js$/, checks: ['mode/rhythm-select-quiet-check.js'], why: '裏の周回を回しながら曲えらびに居る時、戦いの1手ごとに曲えらびを作り直していないか。押しても古い値で動かないか。試聴の円盤が画面を塗り直し続けないか(r1223-166・r1223-286)' },
+  { re: /^monster-hero\/(src\/parts\/(30-rhythm-play|30-rhythm-scene-light|30-rhythm-hud-look|77-screen-rhythm-multi)\.jsx|data\/rhythm-lane-svg\.js)$|^tools\/mode\/(rhythm-play-layers-check\.js|song-files\/common\.txt|singularity\/runtime\.js)$/, checks: ['mode/rhythm-play-layers-check.js'], why: '月蝕で道が動く演奏画面の、iPhone が持つ画面いっぱいの面が増えていないか(6本の仕切り線などで240MBになっていた・r1223-166)' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-spectate-start-check\.js$/, checks: ['mode/rhythm-multi-spectate-start-check.js'], why: 'マルチの観戦で、始まる前から見ても・見ている人が古い版でも、ノーツ・進みの棒・判定の数・観戦の曲が止まらないか(r1115-204)' },
   { re: /^monster-hero\/src\/parts\/(10-core|30-rhythm-play|60-app|77-screen-rhythm-multi)\.jsx$|^tools\/ui\/rhythm-multi-play-guard-check\.js$/, checks: ['ui/rhythm-multi-play-guard-check.js'], why: 'マルチの演奏中に、押していないのに画面が外へ替わろうとしたら止まるか(r1115-006)' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|43-player-rank-ui)\.jsx$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-result-landscape-check\.js$/, checks: ['ui/rhythm-result-landscape-check.js'], why: '横のリザルトの最初の画面に、曲名・点数・判定の数が出るか(点検 V3)' },
@@ -449,6 +456,8 @@ function checkTokens(command) {
 // 残す物(重くても公開のときに回す): 必須・いつも回す短い検査・保存データとランキングの検査(PROTECT_RE)・直したその検査自身・
 //   変えた部品(src/parts)のファイルを読む検査。2026-12-22: #10469 が 30-rhythm-play.jsx を変えたのに、それを読む検査13本が
 //   60秒を超えるというだけで回らず、2本が赤のまま main に入った。変えた物を直に見る検査は、長くても必ず回す
+//   変えた行の名前を見ている検査・その画面を名指しした決まりで選ばれた検査(下の near)。2026-12-24 r1223-278 社長「直した画面の分は回す」:
+//   HOME の配置・日本語の折れ方・曲の行の収まりなどが、直した画面を見る物なのに60秒を超えるだけで夜へ回っていた
 const NIGHTLY_ONLY_SEC = 60;
 // 名前で夜へ移した検査(社長の決め r1222-016・一覧は run-checks-night.json)。時間の表に実測が無い・古い物もここで決まる。
 // 直した画面に関わるときは残す: 変えた行の名前を見ている検査・その画面に絞った決まりで名指しされた検査
@@ -456,9 +465,28 @@ const NIGHT_LIST = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'run-
 function nightlyOnly(picked, kind, times, reads = new Set(), specific = new Set()) {
   const required = new Set(REQUIRED.map(c => c.replace(/ --check$/, '')));
   const always = new Set(alwaysChecks());
-  const near = c => ['ident', 'identFile'].includes(kind && kind.get(c)) || specific.has(c);
-  const long = c => NIGHT_LIST.has(c) ? !near(c) : Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC;
+  // 撮り比べだけは別: 全画面のまま残すと長いので、いつもここで外し、keepVisualCompare が画面を絞って戻す
+  const near = c => c !== VISUAL_COMPARE && (['ident', 'identFile'].includes(kind && kind.get(c)) || specific.has(c));
+  const long = c => !near(c) && (NIGHT_LIST.has(c) || (Number.isFinite(times[c]) && times[c] > NIGHTLY_ONLY_SEC));
   return picked.filter(c => long(c) && !required.has(c) && !always.has(c) && !PROTECT_RE.test(c) && !reads.has(c) && !(kind && kind.get(c) === 'self'));
+}
+// 撮り比べが夜送りになったとき(道具そのものを直したとき以外はいつも)、変わった部品が出る画面だけに絞って残す。絞った画面は環境変数で撮り比べへ渡す(名前は変えない: 台の分け方・赤の見分けがそのまま効く)
+const VISUAL_COMPARE = 'browser/visual-compare-check.js';
+function keepVisualCompare(heavy, files, base) {
+  if (!heavy.includes(VISUAL_COMPARE)) return '';
+  const SP = require('./browser/scene-parts'), { scenes: found, why } = SP.scenesFor(files, changedHunks(files, base));
+  // 「意図した違い」の控えを直したときは、控えに書いた画面も撮る
+  const INTENDED = 'tools/browser/visual-intended.json';
+  if (files.includes(INTENDED)) { try { for (const e of JSON.parse(fs.readFileSync(path.join(REPO_ROOT, INTENDED), 'utf8')).entries || []) if (!found.includes(e.scene)) { found.push(e.scene); why.set(e.scene, '控えに書いた画面'); } } catch { /* 書き方の誤りは visual-intended-check.js が知らせる */ } }
+  const scenes = SP.IDS.filter(id => found.includes(id));
+  if (!scenes.length) return '';
+  process.env.MH_VC_ONLY = scenes.join(',');
+  return `撮り比べ: 変わった部品が出る ${scenes.length} 画面だけ撮る(残りは夜): ${scenes.map(id => `${id}←${why.get(id)}`).join(' / ')}`;
+}
+// 絞った撮り比べの見込み(秒)。全画面だと CI で1つの大きさに8〜10分(2026-12-24 の実測 482〜607秒)
+function visualCompareSec(command) {
+  const n = (process.env.MH_VC_ONLY || '').split(',').filter(Boolean).length;
+  return / --part rot$/.test(command) ? 120 : 60 + 540 * n / require('./browser/scene-parts').IDS.length;
 }
 // 組み立て後の本体を読む、5秒以下の検査か(時間の表に無い物は、画面を開かないなら短いとみなす)
 const SHORT_SOURCE_SEC = 5;
@@ -1008,12 +1036,18 @@ async function refreshKnownFail(opts, areas) {
   if (noLine.length) console.log(`  失敗を名指しする行が出ないので載せなかった(検査の出力に NG の行を足すと載せられる): ${noLine.join(' / ')}`);
 }
 
+// 検査は本番の Supabase へ通信を出さない。検査が起動する子の node にも効くよう、環境変数で渡す(tools/ci/no-production.js)
+const NO_PRODUCTION = path.join(TOOLS_DIR, 'ci', 'no-production.js');
+function checkEnv(env = process.env) {
+  if ((env.NODE_OPTIONS || '').includes(NO_PRODUCTION)) return env;
+  return { ...env, NODE_OPTIONS: [env.NODE_OPTIONS, `--require=${JSON.stringify(NO_PRODUCTION)}`].filter(Boolean).join(' ') };
+}
 function runOne(command, timeoutSec) {
   const [file, ...args] = command.split(' ');
   timeoutSec = Math.max(timeoutSec, scriptMeta(command).timeoutSec || 0);
   const t0 = Date.now();
   const r = spawnSync('node', [path.join(TOOLS_DIR, file), ...args], {
-    cwd: REPO_ROOT, encoding: 'utf8', timeout: timeoutSec * 1000, maxBuffer: 64 * 1024 * 1024,
+    cwd: REPO_ROOT, encoding: 'utf8', timeout: timeoutSec * 1000, maxBuffer: 64 * 1024 * 1024, env: checkEnv(),
   });
   const sec = (Date.now() - t0) / 1000;
   const output = (r.stdout || '') + (r.stderr || '');
@@ -1294,6 +1328,9 @@ async function main() {
     const files = rawFiles.filter(f => !stamps.has(f));
     const plan = planForChanges(files, areas, opts.wide, opts.limit, null, opts.wholeFile ? null : changedHunks(files, opts.base));
     let heavy = opts.withHeavy ? [] : nightlyOnly(plan.picked, plan.kind, readTimes(), plan.reads, plan.forcedSpecific);
+    // 撮り比べは夜へ回さず、変わった部品が出る画面だけを撮る(2026-12-24)。画面を1つも選べない変更なら、今までどおり夜
+    const sceneNote = keepVisualCompare(heavy, files, opts.base);
+    if (sceneNote) heavy = heavy.filter(c => c !== VISUAL_COMPARE);
     if (heavy.length) { const hs = new Set(heavy); plan.picked = plan.picked.filter(c => !hs.has(c)); }
     const songPlan = require('./mode/new-song-plan');
     opts.newSongs = songPlan.additions(files, opts.base || 'origin/main');
@@ -1316,10 +1353,12 @@ async function main() {
     // 直近の CI の実績があればそれを優先する(手で書いた表は、検査が増えると古くなる)。選び方には使わない
     if (opts.shard && opts.full) opts.prTimes = executionTimes(rawFiles, { ...readTimes(), ...PR_COST_SEC, ...require('./ci/check-times').recentTimes() });
     if (opts.prTimes) opts.prTimes = require('./ci/parts').fillTimes(planned, opts.prTimes);
+    if (opts.prTimes && sceneNote) for (const c of planned) if (c.startsWith(VISUAL_COMPARE)) opts.prTimes[c] = visualCompareSec(c);
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
     const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
     if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
+    if (sceneNote) console.log(`  ※ ${sceneNote}`);
     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超・夜の一覧 run-checks-night.json)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);
     for (const f of src.slice(0, 15)) console.log(`  変更: ${f}`);
     if (src.length > 15) console.log(`  … ほか ${src.length - 15} 件`);
@@ -1460,5 +1499,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

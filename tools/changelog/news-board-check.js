@@ -3,6 +3,7 @@
 //   node tools/changelog/news-board-check.js                       確かめるだけ(縦390・縦320・横844・横568 を同時に)
 //   node tools/changelog/news-board-check.js --shots <フォルダ> [--old] [--sizes 390,320,844] [--dsf 2]   止め絵も撮る(--old は今の画面)
 //   node tools/changelog/news-board-check.js --weight --sizes 390 [--old]   開く重さを測る
+// 一番上に留める3件(newsPin): many=何か月も開いていない人(未読が100件を超える)でも先頭 / unpin=期限が過ぎた形で配ると、今までの順(イベント → 新モンスター → 新曲)へ戻る / 読んだあと(開き直した時)も先頭
 // 見ること: ① 前に見た時より新しい物が一番上に全部そろう ② 開いた時に描く数が今の画面より少ない ③ 押すと1つだけ開く
 //   ③' 7件から上は、大きい3つと遊びごとの行に畳む(6件までは畳まない)・縦390では3つと行の頭が1画面に入る ④ 送り切ると全部の項目が出る(消えた物が無い) ⑤ 閉じると今までと同じ形で既読が残る ⑥ 44px・字の切れ・横はみ出し・絵の欠け
 'use strict';
@@ -16,7 +17,7 @@ const args = process.argv.slice(2);
 const val = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const OLD = args.includes('--old'), SHOTS = val('--shots', ''), OUT = path.resolve(SHOTS || path.join(ROOT, 'tools/out/news-board'));
 process.env.SHOT_DSF = val('--dsf', '1');
-const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], minor: [390, 844] };
+const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], minor: [390, 844], many: [390, 844], unpin: [390, 844] };
 // 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない。本物に付いている印は、この回だけ外して数をそろえる)。3つは新しい所、1つは過去の日
 const MINOR_TITLES = ['タクティクスバトルの敵の絵が、くっきり見えるようになりました', 'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', 'まとめてダウンロードする量が、約104MB少なくなりました', '図鑑・曲の鑑賞画面・音の動作を軽くしました'];
 const LAST_SEEN = '2026-12-19 23:10', FEW_KINDS = ['content', 'update', 'update']; // たまった人。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
@@ -30,12 +31,13 @@ let bad = 0;
 const check = (name, ok, note = '') => { if (!ok) bad += 1; console.log(`${ok ? 'OK' : 'NG'} ${name}${note ? ` … ${note}` : ''}`); };
 
 async function run(tag, port) {
-  const [w, h] = SIZE[tag], FEW = tag === 'few', SEEN_FIRST = LAST_SEEN; let SEEN = SEEN_FIRST;
+  const [w, h] = SIZE[tag], FEW = tag === 'few', SEEN_FIRST = tag === 'many' ? '2026-09-01 00:00' : LAST_SEEN; let SEEN = SEEN_FIRST;
   fs.mkdirSync(path.join(OUT, '_bot', tag), { recursive: true });
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `news-${tag}`, report, viewport: { width: 390, height: 844 } });
   const p = s.page, errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
   if (FEW) await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8') + FEW_DATA }));
+  if (tag === 'unpin') await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { if (e.newsPin) e.newsPin = '2026-12-23T00:00:00+09:00'; });` }));
   if (tag === 'minor') await p.route(/\/data\/changelog\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { e.minor = ${JSON.stringify(MINOR_TITLES)}.includes(e.title); });` }));
   await p.addInitScript(([old, seen]) => { try {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)
@@ -87,17 +89,34 @@ async function run(tag, port) {
     const list = p.locator('[data-changelog-list]');
     const unfoldAll = (sel) => p.evaluate((q) => document.querySelectorAll(`${q} [data-news-fold][aria-expanded="false"]`).forEach(b => b.click()), sel);
     const freshIds = () => p.evaluate(() => [...document.querySelectorAll('[data-news-fresh] [data-news-id]')].filter(e => !e.closest('[data-news-minor]')).map(e => e.dataset.newsId));
+    // 留める3件(期限の内だけ)。読む前は「新しいお知らせ」の先頭、読んだあとは一番上の別のまとまり。どちらも二重に出さない
+    const pins = await p.evaluate(() => changelogEntriesOfTab('update').filter(e => newsPinned(e, Date.now())).map(e => e.id));
+    const pinState = () => p.evaluate((ids) => { const b = document.querySelector('[data-news-board="update"]'), cards = [...b.querySelectorAll('[data-news-id]')].map(e => e.dataset.newsId); return { head: cards.slice(0, ids.length).join() === ids.join(), dup: ids.some(id => cards.filter(x => x === id).length !== 1), apart: b.firstElementChild.hasAttribute('data-news-pin'), n: document.querySelectorAll('[data-news-pin] [data-news-id]').length, box: b.closest('[data-changelog-list]').scrollTop }; }, pins);
+    if (tag === 'many') {
+      const q = await pinState(), n = await p.evaluate(() => +document.querySelector('[data-news-fresh]').dataset.newsFresh);
+      check('many 未読が100件を超えても、留める物が先頭の大きい3つに出る', n === 100 && (!pins.length || (q.head && !q.dup && !q.apart)), `${n}件・留める物 ${pins.length}件`); await shot('1-many');
+      // 開催中のイベントの札は、更新情報の一覧で開いても NEW が消え、イベントのタブの数も減る
+      const ev = await p.evaluate(async () => { const c = changelogPinnedEntries().find(e => changelogEntriesOfTab('update').some(x => x.id === e.id)); if (!c) return null; const l = document.querySelector('[data-changelog-list]'), wait = (n) => new Promise(r => setTimeout(r, n)), q = () => l.querySelector(`[data-news-id="${CSS.escape(c.id)}"]`), num = () => +(document.querySelector('[data-changelog-event-unread]')?.dataset.changelogEventUnread || 0);
+        for (let i = 0; i < 300 && !q(); i++) { document.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach(b => b.click()); await wait(30); if (!q()) l.scrollTop = 1e7; await wait(30); }
+        if (!q()) return { found: false }; const a = [!!q().querySelector('.mhn-new'), num()]; q().querySelector('[data-changelog-toggle]').click(); await wait(300); const z = [!!q().querySelector('.mhn-new'), num()]; q().querySelector('[data-changelog-toggle]').click(); await wait(100); document.querySelectorAll('[data-news-fold][aria-expanded="true"]').forEach(b => b.click()); l.scrollTop = 0; await wait(300); return { found: true, a, z }; });
+      if (ev) check('many イベントの札を更新情報の一覧で開いても、NEW が消えて数が減る', ev.found && ev.a[0] && !ev.z[0] && ev.z[1] === ev.a[1] - 1, JSON.stringify(ev));
+      return;
+    }
     if (FEW) SEEN = await p.evaluate(() => window.__newsFewSeen);
     const want = await p.evaluate((seen) => { const pinned = new Set(changelogPinnedEntries().map(e => e.id)); return changelogEntriesOfTab('update').filter(e => e.date > seen && !changelogIsMinor(e) && !pinned.has(e.id)).map(e => ({ id: e.id, group: changelogGroupIdOf(e), big: newsIsBig(e) })); }, SEEN);
     const head = await p.evaluate(() => { const box = document.querySelector('[data-changelog-list]').getBoundingClientRect(), f = document.querySelector('[data-news-fresh]');
       const seen = e => { const q = e.getBoundingClientRect(); return q.top >= box.top && q.bottom <= box.bottom + 1; };
-      return { first: !!f && document.querySelector('[data-news-board]').firstElementChild === f, n: f && +f.dataset.newsFresh, tops: [...f.querySelectorAll('[data-news-top] [data-news-id]')].map(e => ({ id: e.dataset.newsId, seen: seen(e) })), folds: [...f.querySelectorAll('[data-news-fold]')].map(e => ({ n: +e.dataset.newsCount, seen: seen(e) })), rows: f.querySelectorAll('[data-news-row]').length }; });
+      const at = document.querySelector('[data-news-board]').firstElementChild;
+      return { first: !!f && (at === f || (at.hasAttribute('data-news-pin') && at.nextElementSibling === f)), n: f && +f.dataset.newsFresh, tops: [...f.querySelectorAll('[data-news-top] [data-news-id]')].map(e => ({ id: e.dataset.newsId, seen: seen(e) })), folds: [...f.querySelectorAll('[data-news-fold]')].map(e => ({ n: +e.dataset.newsCount, seen: seen(e) })), rows: f.querySelectorAll('[data-news-row]').length }; });
     check(`${tag} 前に見た時より新しい物が一番上にある`, head.first && head.n === want.length, `${head.n}/${want.length}件`);
     check(`${tag} はじめに描くのは一部だけ`, first.nodes < 1500, `${first.nodes}個`);
+    if (FEW && pins.length) { const q = await pinState(); check('few 留める物を読んだあとに新しいお知らせが来ても、留める物が一番上', q.apart && q.head && !q.dup && q.n === pins.length); await shot('1-few'); }
+    if (tag === 'unpin') check('unpin 期限が過ぎたら留めない', !pins.length && await p.locator('[data-news-pin]').count() === 0);
     if (FEW) check('few 6件までは畳まない', want.length === FEW_KINDS.length && !head.folds.length && head.rows > 0);
     else {
       check(`${tag} 大きい3つと、遊びごとの行に畳む`, head.tops.length === 3 && head.folds.length > 0 && !head.rows && 3 + head.folds.reduce((a, f) => a + f.n, 0) === want.length, `行 ${head.folds.length}本`);
-      const groups = head.tops.map(t => want.find(x => x.id === t.id).group); check(`${tag} 3つの順: イベント → 新モンスター → 新曲`, groups.join() === 'event,monster,rhythm', groups.join());
+      const groups = head.tops.map(t => want.find(x => x.id === t.id).group); if (pins.length) { const q = await pinState(); check(`${tag} 留める物が、大きい3つの先頭に出る`, q.head && !q.dup && !q.apart, groups.join()); }
+      else check(`${tag} 3つの順: イベント → 新モンスター → 新曲`, groups.join() === 'event,monster,rhythm', groups.join());
       if (tag === '390') check('390 大きい3つと行の頭が、最初の1画面に入る', head.tops.every(t => t.seen) && head.folds.filter(f => f.seen).length >= 2, `見える行 ${head.folds.filter(f => f.seen).length}本`);
     }
     await measure('更新情報');
@@ -112,6 +131,16 @@ async function run(tag, port) {
       const f = p.locator('[data-news-fresh] [data-changelog-group="rhythm"]'); await f.locator('[data-news-fold]').click(); await p.waitForTimeout(200);
       await f.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - 60; }); await shot('2-unfold'); await measure('行を開いた所');
       check(`${tag} 3つに入らなかった大きい札は、開いた中の先頭にある`, await f.evaluate(e => { const all = [...e.querySelectorAll('[data-news-id]')]; const n = all.filter(x => x.hasAttribute('data-news-big')).length; return n > 0 && all.slice(0, n).every(x => x.hasAttribute('data-news-big')); }));
+    }
+    { // 新しいお知らせの中でも、まだ開いていない物に NEW が付く。開いた物だけ消え、タブの数が1つ減り、並びは動かない(r1223-179)
+      await unfoldAll('[data-news-fresh]'); await p.waitForTimeout(200);
+      const look = () => p.evaluate(() => { const f = document.querySelector('[data-news-fresh]'), items = [...f.querySelectorAll('[data-news-id]')].filter(e => !e.closest('[data-news-minor]')); const t = document.querySelector('[data-changelog-tab-unread]');
+        return { ids: items.map(e => e.dataset.newsId).join(), marks: items.filter(e => e.querySelector('[data-changelog-toggle] .mhn-new')).length, n: items.length, tab: t ? +t.dataset.changelogTabUnread : 0 }; });
+      const a = await look(); await p.locator('[data-news-fresh] [data-news-id] [data-changelog-toggle]').first().click(); await p.waitForTimeout(300); const z = await look();
+      const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mh_changelog_seen_ids_update')).includes(document.querySelector('[data-news-fresh] [data-changelog-open="1"]').dataset.newsId));
+      check(`${tag} 未読の全部に NEW・タブの数も同じ`, a.n > 0 && a.marks === a.n && a.tab === a.n, `NEW ${a.marks}/${a.n}・タブ ${a.tab}`);
+      check(`${tag} 開いた物だけ NEW が消えて数が1つ減る・並びは動かない・既読に残る`, z.marks === a.n - 1 && z.tab === a.n - 1 && z.ids === a.ids && kept, `NEW ${z.marks}・タブ ${z.tab}`);
+      await p.locator('[data-news-fresh] [data-changelog-open="1"] [data-changelog-toggle]').click(); await p.evaluate(() => document.querySelectorAll('[data-news-fresh] [data-news-fold][aria-expanded="true"]').forEach(b => b.click())); await p.waitForTimeout(200); await list.evaluate(e => { e.scrollTop = 0; });
     }
     const row = p.locator('[data-news-row] [data-changelog-toggle]').first(); await row.scrollIntoViewIfNeeded(); await row.click(); await p.waitForTimeout(200);
     check(`${tag} 題を押すと説明が開く`, await p.locator('[data-news-row] [data-changelog-detail] p').count() > 0); await shot('2c-detail'); await measure('説明を開いた所');
@@ -148,6 +177,7 @@ async function run(tag, port) {
     check(`${tag} 閉じると、今までと同じ形で既読が残る`, saved.every(Boolean));
     await open(s); await p.waitForTimeout(500);
     check(`${tag} 開き直すと「新しいお知らせ」は無い`, await p.locator('[data-news-board="update"]').count() === 1 && await p.locator('[data-news-fresh]').count() === 0);
+    if (pins.length) { const q = await pinState(); check(`${tag} 全部読んだあとも、留める物が一番上にある・二重に出ない`, q.apart && q.head && !q.dup && q.n === pins.length); await shot('7-read'); await measure('読んだあと'); }
     check(`${tag} JSのエラーが無い`, !errs.length, errs.slice(0, 2).join(' / '));
   } catch (e) { check(`${tag} 最後まで進む`, false, String(e.message || e).split('\n')[0]); await p.screenshot({ path: path.join(OUT, `_stop-${tag}.png`) }).catch(() => {}); } finally { await s.close?.().catch?.(() => {}); await s.browser?.close?.().catch?.(() => {}); }
 }
@@ -158,6 +188,6 @@ async function run(tag, port) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r => server.listen(0, r));
-  await Promise.all(val('--sizes', '390,320,844,568,few,minor').split(',').map(t => run(t, server.address().port)));
+  await Promise.all(val('--sizes', '390,320,844,568,few,minor,many,unpin').split(',').map(t => run(t, server.address().port)));
   server.close(); console.log(bad ? `NG ${bad}件` : 'OK 全部通りました'); process.exit(bad ? 1 : 0);
 })();

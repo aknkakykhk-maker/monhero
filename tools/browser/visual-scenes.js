@@ -24,7 +24,9 @@ const openHomeFolds = (s, re) => s.page.evaluate((src) => {
   if (/のメニューを開く|詳しく/.test(src) && document.querySelector('[data-home-assistant-toggle="show"]') && typeof HOME_ASSISTANT_COMMENT_STORE !== 'undefined') { HOME_ASSISTANT_COMMENT_STORE.setOn(true); did = true; }
   return did;
 }, re.source).catch(() => false);
-const showHomeComment = async (s) => { const b = s.page.locator('button[aria-label$="のコメントを出す"]'); if (await b.count()) { await b.first().click({ force: true }).catch(() => {}); await s.wait(600); } };
+// 助手どうしの会話が待っている時間は、同じボタンの名前が「助手どうしの会話を見る」に変わり、押すと先に会話が開く(12/24 の15時がそうで、この日の撮り比べが全部止まった)。名前でなくボタンの印で押し、会話を閉じて、一言が出るまでくり返す
+//   2026-12-24 から会話は顔でなく右どなりの印で開く。前の版と同じだけ会話を見終えてから撮る(見た・見ないの差で、友情の画面の数が違って見えた)
+const showHomeComment = async (s) => { for (let i = 0; i < 3 && (await s.page.locator('[data-home-talk-sign]').count()); i++) { await s.page.locator('[data-home-talk-sign]').first().click({ force: true }).catch(() => {}); await s.wait(700); await s.page.locator('[data-assistant-peer-close]').first().click({ timeout: 1500 }).catch(() => {}); await s.wait(300); } for (let i = 0; i < 4 && !(await s.page.locator('.mh-home-assistant').count()); i++) { const b = s.page.locator('button.mh-home-assistant-show'); if (!(await b.count())) return; await b.first().click({ force: true }).catch(() => {}); await s.wait(700); await s.dismissOverlays(10); await s.wait(300); } };
 const tapAny = async (s, re) => {
   if (await openHomeFolds(s, re)) await s.wait(600);
   if (await s.tapLabel(re, 1500)) return true;
@@ -589,7 +591,7 @@ const SCENES = [
   { id: 'settings', area: '設定', name: '設定', go: via([/^設定$/]) },
   { id: 'settings-battle', area: '設定', name: 'バトル設定', go: via([/^設定$/, /^バトル設定/]) },
   { id: 'settings-sound', area: '設定', name: '音量設定', go: via([/^設定$/, /^音量設定/], { keepLast: true }) },
-  { id: 'settings-bgm', area: '設定', name: 'BGMアレンジ', go: via([/^設定$/, /^BGMアレンジ/], { keepLast: true }) },
+  { id: 'settings-bgm', area: '設定', name: 'BGMアレンジ', go: via([/^設定$/, /BGMアレンジ/], { keepLast: true }) },
   { id: 'settings-title', area: '設定', name: 'タイトル画像アレンジ', go: via([/^設定$/, /^タイトル画像アレンジ/]) },
   { id: 'settings-home', area: '設定', name: 'ホーム画面アレンジ', go: via([/^設定$/, /^ホーム画面アレンジ/]) },
   { id: 'settings-theme', area: '設定', name: '画面テーマ', go: via([/^設定$/, /^画面テーマ/]) },

@@ -21,11 +21,11 @@ node tools/ctx.js brief               いまの状態
 - node tools/ctx.js gate --base <公開前のコミット>(何を見るかが出る)
 - 本物の画面を縦・横・🔄横で開いて撮り、自分で見る
 - 見た目の点検は、撮るときに大きさの釣り合いを測る(tools/browser/ui-measure.js。撮影の道具に付いていて _measure.jsonl に残る)。社長の指摘を拾えるかは node tools/browser/president-eye-calibrate.js --out <置き場> --shoot で確かめる(件は docs/progress/kensa/president-eye/cases.json。新しい指摘が来たら1件足して回す)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 見るだけ。直さない・コミットしない。見つけた物は作った部へ返す
 - 呼ばれるのは node tools/ctx.js gate が「要る」と出した変更だけ。「要らない」の変更の確認は断ってよい
 - 会話は1つを使い回す(PRごとに新しく立ち上げない・2026-12-11 社長)。止める(NG)のは「データが壊れる・遊べない・ランキングがおかしくなる」の重い指摘だけ。細かい指摘は OK に添えて返し、公開のあとに直す

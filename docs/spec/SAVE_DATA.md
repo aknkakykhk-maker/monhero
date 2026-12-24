@@ -70,6 +70,7 @@
 | `mh_assistant_peer_gift_v1` | object | その日に差し入れ・友情のしるしを渡したペア(2026-11-07)。`{ day, gift, token }`(どちらも全体で1日1回)。品物そのものは `mh_owned_items` の `peer_gift`・`peer_token` |
 | `mh_assistant_peer_play_v1` | object | 遊びに連れていくペア。`{ pair }`(null でだれも連れていない) |
 | `mh_assistant_peer_quarrel_v1` | object | 助手どうしのけんか→仲直り(2026-11-07)。`{ pending: { id, pair, at } \| null, done: [けんかid] }`。pending は言い合いを見て、まだ仲直りを見ていないもの(次に HOME を開いたとき仲直りが流れる)。done は見たけんか(同じけんかは2度出ない) |
+| `mh_assistant_peer_home_wait_v1` | object[] / `[]` | HOME で印を押すまで待っている会話(2026-12-24)。`[{ talk(会話の中身), special, reaction, paid(「自動で進める」が入の時に、見る前に点を付けた印。ある時だけ) }]`。遊びのあとのひとこと1つ+会話6つまで。見終わるか、返事を選ぶと外れる。1日の回数・仲良し度は今までのキーのまま |
 | `mh_assistant_peer_special2_seen_v1` | array | 仲良し度 Lv10 の「2人の特別なお話・その2」を見たペア。`[ペア]`。Lv5 の記録(`mh_assistant_peer_special_seen_v1`)とは別に持つ |
 | `mh_assistant_market_perk_v1` | object / 無し | 助手がマーケットにいるときの「今日のおすすめ品1割引き」を使ったか(2026-11-11)。`{ day:'YYYY-MM-DD'(朝4時区切りの日), used:true }`。買えたときだけ書き、日が変われば古い日付は無視される。読むときは `normalizeAssistantMarketPerk` を通す(壊れていれば未使用)。既存のキーは触らない |
 | `mh_assistant_life_ui_v2` | boolean / 無いときは新UI(2026-11-11 から。それまでは `false`) | 助手ライフの画面の切替(設定の「助手ライフの画面」)。`true` で新UI、`false` で前の画面。押したときだけ書く(例外: 下の移行の1回)・消さない。助手の進行・報酬・親密度には影響しない |
@@ -122,6 +123,7 @@
 | `mh_assistant_life_friend_settings_v1` | object | 行き来の設定 `{ open(行き来する), show(家の様子を見せる), come(来てもらう), muted(来ないようにした家・100軒まで), noteShow(置き手紙の自由文を見る), noteOff(自由文を見ない人・100人まで), act(最近の遊びを見せる), ms(助手のマスモンのくわしい中身を見せる) }`。無い項目は「入」・空で補う(2026-11-08 noteShow・noteOff・act を足した。2026-11-12 ms を足した) |
 | `mh_assistant_life_friend_known_v1` | object | 顔なじみの回数 `{ '自分の助手|フレンドのID|相手の助手': 回数 }`(300組まで)。数字は増えるだけで、ほかの値は変えない |
 | `mh_assistant_life_friend_intro_v1` | boolean | 「🏘 フレンド」のはじめての案内を見たか |
+| `mh_assistant_life_friend_dot_v1` | string[] / `[]` | HOME の「助手ライフ」の赤い点を消した知らせ(2026-12-24)。助手ライフを開いた時にあった物の名前を300まで。迎えた・読んだの記録(`mh_assistant_life_friend_v1`)は変えない |
 | `mh_assistant_life_friend_activity_v1` | object[] / `[]` | フレンドに見せる「最近」のうち、モンヒロビートで遊んだ曲名(2026-11-08)。`[{ k:'beat', x:曲名(30字), at }]` を新しい順に6つまで。公開中の曲だけ・スコアなどは残さない。設定 `act` が切なら送らない(端末の中には残る) |
 | `mh_assistant_life_friend_bond_v1` | object | フレンドごとの友情とスタンプ(2026-11-11) `{ day(朝4時区切り), houses(今日スタンプをもらった軒数), f: { フレンドのID: { st(スタンプの数・増えるだけ), t:{talk,find,note}(今日した3つ), done(今日のスタンプ), liked(今日送ったすてきの場所・3つまで), in(来てくれた日・12日ぶん), snap(前に来たときの家具・マスモン・最近の控え) } } }`(100人まで)。日が変わると今日の分だけ戻す |
 | `mh_assistant_life_friend_fav_v1` | object | お気に入りの棚(2026-11-11) `{ on(フレンドに見せる), a(好きな助手), m:{aid,mo}(自慢のマスモン), s(好きな曲・30字), fn(集めた家具の数を見せる) }` |
@@ -435,6 +437,9 @@
 | `mh_beat_quest_train_daily_v1` | `{day:'YYYY-MM-DD',used:0〜5}` / 未使用 | ビートクエストの全修行場共通。出発の成功時に1回消費し、負け・中断も数える。日本時間4時をまたいだ最初の出発で新しい日を記録。壊れた値は既定値、読み込み失敗時は出発を止めて上書きしない。デバッグの進行初期化でも、その日の回数を保持する。 |
 | `mh_beat_quest_train_intro_v1` | boolean / `false` | 第2話をクリアしたあとに開く修行の案内を最後まで見た印。読めないときは上書きしない。この印は進行初期化の対象外。 |
 | `mh_beat_quest_party_v2` / `mh_beat_quest_best_v2` / `mh_beat_quest_story_v2` / `mh_beat_quest_tutorial_v2` / `mh_beat_quest_starter_v2` / `mh_beat_quest_weapons_v2` / `mh_beat_quest_wield_v2` / `mh_beat_quest_wield_sub_v2` / `mh_beat_quest_ui_v2` / `mh_beat_quest_weekly_v2` / `mh_beat_quest_tx_v2` | 上の同じ名前の `_v1` と同じ形 | 2026-12-17 体験版の再開で全員1から(社長「みんな最初からで1からのスタート」)。ビートクエストはこちらだけを読み書きする。`_v1` は端末に残したまま読まない・書かない・消さない(写しもしないので印は無い)。ランキングの控え `mh_beat_quest_rank_v1` はそのまま |
+| `mh_beat_quest_weapons_v3` / `mh_beat_quest_wield_v3` | 武器 `{ v:3, items:[{ uid, form, rarity, tier, plus, dup, lock?, isNew? }], gifts?:['1:spear', …] }` / 持ち方 `{ 隊員の鍵: [メイン, サブ1, サブ2, サブ3] }`(uid か null) | 2026-12-24 武器と技の作り直し(r1223-229〜241)。`39-beat-quest-arm.jsx`。読み書きは保存の窓口 `BEAT_QUEST_STORE`(`arms`・`armWield`)。`gifts` はお話で渡した武器の印(`話:種類`・`39-beat-quest-arm-gift.jsx`)。武器と同じ1回で書き、終えた話なのに印の無い武器は、読める時の出発の前に渡す。知らない印は残す。**読めない・壊れている・v が3でない時は使わず、書かない**(`armOk`)。武器は持ち主の種族を持たず、技は種類で決まる。前の `_v2`(武器・持ち方・サブ)は消さない・書き換えない・読まない。知らない武器・袋の上限を超えた武器・知らない項目・上限を超えた数は、使わずに元の値のまま書き戻す。読めない武器を持っていた枠は、別の武器を入れるまで残す。検査 `beat-quest-arm-save-check.js` |
+| `mh_beat_quest_combo_v1` | `{ v:1, ex:{ [種族のid]: EX を撃った回数 }, found:[編み出した合体技の印], seen:{ [印]: 最後に見た段 } }` / 無い | 2026-12-24 合体技の覚え書き(r1223-270〜277・新しいキー)。`39-beat-quest-combo.jsx`。見えてくる段は回数から毎回出すので保存しない。合体技の印(`d01`・`t01`)は、名前や組を変えても変えない・使い回さない。**読めない・壊れている・v が1でない時は、撃てるが書かない**。知らない種族・印・項目は残して書き戻す |
+| `mh_beat_quest_farm_v1` | `{ v:1, shard:周回で拾ったかけら, owed:[まだ渡していない武器] }` / 無い | 2026-12-24 周回と育てる(r1223-341〜370・新しいキー)。`39-beat-quest-farm.jsx`。壊れた時も投げる読み方で読み、読めない時は使わず書かない(`farmOk`)。知らない項目は書く時に戻す。かけらは装備の袋の分と合計で見せ、使う時はこちらから減らす。`owed` は武器の記録が読めなかった時の落とし物で、次に渡せる時に武器と同じ1回の書き込みで移す |
 | `mh_beat_quest_tavern_v2` | `{ v:1, members:[{ sp, from?, name?, colors? }] }` / 無い（控えの新しい記録なし） | 酒場で初めて編成を確定したときから使う、仲間の姿だけの台帳。個体は本編のID、物語の仲間は種族で区別。冒険の経験・覚醒・技・装備・見た目の変更は従来の個体鍵が正。新規の控えは100体まで（編成3体は別）、以前の100体超は消さない。元の種族を判断できない控えも枠を確保する。読むだけでは作らず、壊れた台帳・知らない版では酒場を書かない。本編は読み取りのみ。 |
 | `mh_beat_quest_tavern_tx_v2` | `{ v:1, before:{キー:保存前の値}, after:{キー:保存予定の値} }` / `null` (未確定なし) | 酒場の入れ替えに限る、一時の復旧用。最大4つ、隊・名簿・メイン武器・サブ武器だけ。最初にこの印を書いて端末から読み直し、全項目の確定が確かめられたら消す。途中で失敗・終了したら、次にビートクエストを開くか「記録を読み直す」で全項目を保存前へ戻す。保存前/予定のどちらでもない値・不明な形式・別の未確定記録があれば、その値を上書きせず停止。修復を端末で確かめるまでビートクエストの保存窓口は更新しない。初めて読んだときに印は作らない。本編・ランキング・ほかの冒険の保存は対象外。 |
 | `mh_beat_quest_bag_v2` / `mh_beat_quest_bag_loadout_v2` / `mh_beat_quest_bag_book_v2` | `mh_gear_common_v1` / `_loadout_v1` / `_book_v1` と同じ形 / 無い(空から) | 2026-12-17 ビートクエスト専用の装備の袋(社長「ダンジョンの共通の装備はビークエでは使わせない」)。ビートクエストは共通の袋 `mh_gear_common_*` と前の `mh_beat_quest_gear_v1` などを読まない(ダンジョンは共通の袋をそのまま使う)。読めない時は「読めた」にしない |
@@ -522,6 +527,7 @@
 | `mh_screen_note_open_v1` | object / `{}` | 画面ごとの「詳しく」を開いているか(画面idごとの真偽値) |
 | `mh_ranking_debug` | `'1'` のとき有効 | ランキングの詳細ログ(手で `localStorage` に入れるデバッグ用。ゲームは書かない) |
 | `mh_masu_auto_enhance_intro_seen_v1` | boolean / `true` | マスモンの自動強化の案内を見たか。**既定値は `true`**(保存が無いときに「見た」扱いにすると案内が誰にも出ないため、読み込み側で未保存を判別してから出す) |
+| `mh_quick_loop_time_v1` | object / `{v:1,by:{}}`(`normalizeQuickLoopTime`) | クイック∞周回の1周にかかった時間(45-quick-loop-time.jsx・2026-12-24)。難易度ごとに `clear`・`lose`(新しい順に20件まで。`ms` 進んでいた時間・`seen` 見えていた時間・`at` 時刻・`fast` 追いつきか事件簿の3倍がかかった周・`wave` 負けたWAVE)と `best`・`clears`・`loses`。記録するだけで、遊び・報酬には使っていない(「遠征」の速さを決めるため) |
 | `mh_quick_guide_seen_v1` | `{ v:1, seen:[案内id] }` | クイック・AUTO設定・裏周回の案内(56-quick-guide.jsx)で、最後まで見た案内の id(g1a g1b g2 g3a g3b g3c auto)。無い・壊れているときは「どれもまだ見ていない」。知らない id ははぶく(2026-11-07 追加) |
 | `mh_quick_nudge_v1` | `{ v:1, n:回数, day:'YYYY-MM-DD' }` | クイックをまだクリアしていない人への誘導を出した回数と最後の日(日本時間・朝4時区切り)。1日1回・合計3回まで。無い・壊れているときは0回(2026-11-07 追加) |
 | `mh_card_auto_intro_seen_v1` | boolean | MFバトルカードの🤖オートを初めて選んだときの助手の吹き出しを「OK」で閉じたか。無いときは false(まだ見ていない)(2026-11-07 追加) |

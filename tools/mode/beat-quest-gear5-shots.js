@@ -25,6 +25,8 @@ const KIKI = args.includes('--kiki');
 //     broken は控えを壊して(読めない JSON)、「防具の記録が読めませんでした」の知らせと、強化のボタンが止まるのを撮る
 //   --armor rank … 腕・お守り・楽器の装備ランク(位 Ⅱ〜Ⅹ・絵は形 × 位)の品(台帳 r1217-009)も持たせ、腕・お守り・楽器の持ち物と、賭けの指輪の詳細・鍛冶場を撮る
 const ARMOR = argOf('--armor', '');
+//   --arms one|full … 新しい武器(mh_beat_quest_weapons_v3・r1223-315)の端末。one = 1話まで・武器1本 / full = 8話まで・4枠。枠と EX の帯、選ぶ窓を撮り、持たせた物が保存に入ったかを確かめる
+const ARMS = argOf('--arms', '');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -121,6 +123,15 @@ const MEASURE = () => {
   root.querySelectorAll('button').forEach((b) => { const r = b.getBoundingClientRect(); const pad = b.classList.contains('mhg-chip') ? 12 : 0; if (r.width && (r.height + pad < 44 || r.width < 44)) out.push(`押す所が小さい ${Math.round(r.width)}×${Math.round(r.height)}: ${(b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 10)}`); });
   return [...new Set(out)];
 };
+const SEED_ARMS = (mode) => {
+  if (localStorage.getItem('mh_beat_quest_weapons_v3')) return;
+  const one = mode === 'one', put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  put('mh_beat_quest_weapons_v3', { v: 3, items: one ? [{ uid: 'a1', form: 'spear', rarity: 'U', tier: 1, plus: 2, dup: 0 }]
+    : [{ uid: 'a1', form: 'stick', rarity: 'R', tier: 3, plus: 5, dup: 3 }, { uid: 'a2', form: 'bell', rarity: 'U', tier: 2, plus: 2, dup: 0 }, { uid: 'a3', form: 'spear', rarity: 'U', tier: 2, plus: 2, dup: 1 }, { uid: 'a4', form: 'tome', rarity: 'N', tier: 1, plus: 0, dup: 0 },
+      { uid: 'a5', form: 'greatsword', rarity: 'L', tier: 4, plus: 10, dup: 6, lock: true }, { uid: 'a6', form: 'gauntlet', rarity: 'R', tier: 2, plus: 0, dup: 0 }, { uid: 'a7', form: 'chakram', rarity: 'N', tier: 1, plus: 1, dup: 0 }, { uid: 'a8', form: 'axe', rarity: 'U', tier: 1, plus: 0, dup: 0 }] });
+  put('mh_beat_quest_wield_v3', one ? { Mocchi: ['a1', null, null, null] } : { Mocchi: ['a1', 'a2', 'a3', 'a4'], Tiger: ['a8', null, null, null] });
+  const done = one ? [1] : [1, 2, 3, 4, 5, 6, 7]; put('mh_beat_quest_story_v2', { v: 1, started: done, cleared: done });
+};
 (async () => {
   const server = http.createServer((req, res) => {
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -138,7 +149,7 @@ const MEASURE = () => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI); if (ARMOR) await page.addInitScript(SEED_ARMOR, ARMOR);
+    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ARMS) await page.addInitScript(SEED_ARMS, ARMS); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI); if (ARMOR) await page.addInitScript(SEED_ARMOR, ARMOR);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {
@@ -167,6 +178,22 @@ const MEASURE = () => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    if (ARMS) {
+      const wield = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_wield_v3')));
+      const must = (ok, text) => { if (!ok) { bad++; console.log('  NG ' + text); } };
+      await shot(`arms-${ARMS}-01-slots`);
+      must(await page.evaluate((best) => (document.querySelector('[data-beat-quest-ex-band]') || {}).dataset?.beatQuestExBand === best, ARMS === 'one' ? 'base' : 'best'), 'EX の帯');
+      must(await page.evaluate(() => document.querySelectorAll('[data-beat-quest-arm-slot]').length === 4 && !document.querySelector('[data-beat-quest-gear-slot="weapon"],[data-beat-quest-gear-subs]')), '武器は4枠だけ(古い武器の枠は出さない)');
+      await click('[data-beat-quest-arm-slot="0"] button'); await shot(`arms-${ARMS}-02-window`);
+      if (ARMS === 'one') { await click('[data-beat-quest-arm-off]'); await shot('arms-one-03-off'); await click('[data-beat-quest-arm-go]'); await page.waitForTimeout(600); must(!((await wield()).Mocchi || [])[0], '外した物が保存に入る'); await shot('arms-one-04-empty'); }
+      else {
+        await click('[data-beat-quest-arm-candidate="a5"]'); await shot('arms-full-03-compare');
+        await click('[data-beat-quest-arm-reselect]'); await page.waitForTimeout(200); await click('[data-beat-quest-arm-candidate="a8"]'); await page.waitForTimeout(200); must(await page.$('[data-beat-quest-arm-move]'), 'ほかの仲間の武器は、移すと書く'); await shot('arms-full-04-move');
+        await click('[data-beat-quest-arm-go]'); await page.waitForTimeout(600); const w = await wield(); must(w.Mocchi[0] === 'a8' && w.Mocchi[1] === 'a2' && !(w.Tiger || [])[0], '移した物が保存に入る ' + JSON.stringify(w)); await shot('arms-full-05-after');
+        await page.evaluate(() => [...document.querySelectorAll('.mhqg-equip-mode button')][1].click()); await page.waitForTimeout(300); must(await page.evaluate(() => !document.querySelector('[data-beat-quest-arm-slot]') && !!document.querySelector('[data-beat-quest-gear-slot="weapon"]')), '今週のボスは今までの枠'); await shot('arms-full-06-weekly');
+      }
+      await page.close(); continue;
+    }
     if (KIKI) {
       await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
       await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].find((b) => /^お守り/.test(b.innerText.trim()))?.click()); await page.waitForTimeout(500);

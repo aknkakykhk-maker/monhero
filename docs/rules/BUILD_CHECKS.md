@@ -151,6 +151,9 @@ node tools/render-error-check.js         # 実際に開いて真っ白になら�
   **4台に分けて同時に回す**(2026-12-07 r1207-018・社長「300分の検査ってどうなの？項目ごとにわけれないの？」): ジョブ `wide-checks-shard`(matrix 1〜4)が
   各台で同じ選び方をし、重さ(`run-checks-times.json`)で分けた自分の分だけ `--shard i/4` で回す。ジョブ `wide-checks` が台ごとの結果を
   `tools/wide-checks-merge.js` で1つの `wide-checks.json` に合わせ、**台の欠け・漏れ・重複**を確かめて NG にする(検査 `wide-checks-shard-check.js`)。落ちた検査の名前の出方は今まで通り
+- **60秒を超える検査は夜だけ。ただし、直した画面を見る物は PR で回す**(2026-12-08 r1207-012 追記5 ③ → 2026-12-24 r1223-278 社長「直した画面の分は回す」):
+  変えた行の名前を見ている検査・その画面を名指しした決まり(`FORCE_CHECKS`)で選ばれた検査・変えた部品を名指しで読む検査は、長くても PR で回す。
+  名前の語が当たっただけの物・更新履歴やヘルプを読むだけの物は夜のまま(`run-checks.js` の `nightlyOnly`)
 - **変えた画面と結びつかない重い検査は CI**(2026-12-06 社長「最近検査にめちゃくちゃ時間掛かってるけど全部必要なやつ？」): ブラウザを開く検査(と120秒以上の検査)のうち、
   ファイル名の語(assistant・card・beat など)が当たっただけの物と、どの parts でも当たる FORCE の決まりだけで選ばれた物(撮り比べ visual-compare 12分)は、
   時間の枠に関係なく CI へ。画面を絞った FORCE・変えた行の名前を見る・名指しで読む・錠の検査は今までどおり手元。
@@ -214,7 +217,15 @@ node tools/browser/visual-compare-check.js --part yoko   大きさ1つだけ(tat
 node tools/browser/visual-compare-check.js --self     両方とも今の枝で撮る(違い0件になるかの確かめ)
 ```
 
-- **呼ばれ方**: 画面に関わるファイル(`src/parts/`・`index.html`・`tailwind.css`)を変えると `run-checks.js --changed` に入る。
+- **呼ばれ方**: 画面に関わるファイル(`src/parts/`・`data/*.js`・`images/`・`index.html`・`tailwind.css`)を変えると `run-checks.js --changed` に入る。
+  PR の CI では、**変わった部品が出る画面だけ**を4つの大きさで撮る(2026-12-24)。残りの画面は夜の全検査が撮る。
+  全部の画面を撮ると1つの大きさで8〜10分かかり、「60秒を超える検査は夜だけ」の決まりで PR では1度も回っていなかった
+  (#10683・#10685 が緑のまま通り、束ねた後で崩れが見つかった)。
+  どの画面が選ばれるかは `node tools/browser/scene-parts.js`。選び方と対応表(`tools/browser/scene-parts.json`)の作り直し方はそのファイルの頭。
+  どこにでも出る部品(`60-app.jsx` の本体など)を直したときは、場所ごとの代表の画面だけを撮る
+- **見た目を変える PR は、PR の段階で控えが要る**(2026-12-24): 下の `visual-intended.json` に書くまで、CI の撮り比べが赤で止まる。
+  社長の OK の行が `main` の台帳に入ってから効く。控えたファイルを直すと、控えに書いた画面も撮る
+- **画面を足したら対応表も作り直す**: `visual-compare-check.js --head-only` のあと `scene-parts.js --write`。作り直すまで、その画面は部品を直した PR でいつも撮る
   `node tools/ctx.js gate` にも「撮り比べ: 違い n 画面」と出る(gate は前の結果を読むだけで、撮らない)。
   配るファイルが main と同じなら、撮らずに 0 件で終わる
 - **画面の組**: `tools/browser/compare-scenes.js` の1ファイル(HOME・マーケット・カードバトル・設定・ヘルプ・助手ライフの家・部屋・町・友情・フレンド・紹介・
@@ -234,7 +245,7 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
   `ok` は社長の OK の台帳の番号(`main` の台帳にその行が要る。枝の台帳は見ないので、自分では作れない)。絵の大きさが変わった違いは控えられない。**効くのはその PR で足した控えだけ**
   (`main` に同じ `ok` の控えがあれば効かない)。`main` に入ったら消す(残ると `visual-intended-check.js` が夜の検査で指摘し、次にファイルを直す PR は消すまで通らない)
 - **毎回変わる所の止め方**: 時計は今日の15時から・乱数は種を固定・CSS の動きは止める・動画は隠す・それでも動く所は続けて撮って
-  変わった画素を外す(`tools/browser/stable-shot.js`)。歩き回る絵だけは画面の組の `hide` で隠す。違いが出た画面は撮り直して、2回とも違うときだけ残す
+  変わった画素を外す(`tools/browser/stable-shot.js`)。歩き回る絵だけは画面の組の `hide` で隠す。違いが出た画面と撮れなかった画面は1回だけ撮り直して、2回とも違うときだけ残す
 - **切り欠き**: iPhone の切り欠きの余白(縦: 上47px・下34px / 横: 左右47px・下21px)を `env(safe-area-inset-*)` に効かせて撮る
   (2026-11-22 社長の iPhone で、助手ライフの部屋の上の帯が時刻と重なり「戻る」が押せなかった。それまでの撮影は余白なしで気づけなかった)。
   押す物(戻る・タブ・下のボタン)が切り欠きの範囲に入っていないかも測る。**main に無く枝で新しく入った物は NG**(控えられない。直す)。
@@ -264,3 +275,14 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
   「同じ sha で一度 NG になった検査が、回し直しや同じ sha の別の run の同じ台で OK になった」ものを、回数の多い順に上位だけ出す
 - **見回り用。CI の必須の検査ではない**(検査を消す・緩める道具でもない)。API は `--max-api`(既定 400)か上限で止まり、そこまでの結果を出す
 - 何度も上位に出る検査は、検査側(待ち方・決め打ちの時間)を直す。上の「検査を書くとき・直すときの決めごと」を見る
+
+### 検査から本番の Supabase へつながない(2026-12-23)
+
+検査のブラウザが本番への問い合わせの9割以上を占めていたので、3か所で止めている。止めるのは本番の Supabase 宛てだけで、検査が自分で決めた見本の返事(`page.route`)は届く。
+
+- `run-checks.js` … 起動する検査に [`tools/ci/no-production.js`](../../tools/ci/no-production.js) を必ず付ける
+- 会話で直接打った node … 会話の始まりのフック [`tools/hooks/no-production-env.js`](../../tools/hooks/no-production-env.js) が付ける。止めた時は「【本番の Supabase への通信を止めました】」と出る(検査の失敗ではない)。効くのは、これが入った後に始めた・開き直した会話から
+- CI … 検査の前に機械ごと止める([`tools/ci/block-production.sh`](../../tools/ci/block-production.sh))。検査を回す仕事を増やしたら、この段も入れる(`repo/no-production-check.js` が見張る)
+
+**わざとつなぐ時**: 命令の頭に `MH_PRODUCTION_OK=1` を付ける(例 `MH_PRODUCTION_OK=1 node tools/xxx.js`)。いつもつなぐ道具は `no-production.js` の `ALLOW` に、名前と理由を書く。
+**止めたら落ちた検査**は、本番の返事に頼っている。検査に見本の返事を持たせて直す(外して通さない)。

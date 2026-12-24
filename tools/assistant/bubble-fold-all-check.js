@@ -63,7 +63,8 @@ const seed = () => {
     hasText: !!document.querySelector('[data-bubble-text]'),
   }));
   const raw = () => page.evaluate((k) => localStorage.getItem(k), KEY);
-  const otherKeys = () => page.evaluate((k) => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (n && n !== k && n.startsWith('mh_')) o[n] = localStorage.getItem(n); } return o; }, KEY);
+  // mh_crash_watch_v1 だけは比べない: 落ちた時の見張りが数秒ごとに時刻を打つので、押さなくても値が変わる(2026-12-24・main でも同じ)。ほかの mh_* は全部比べる
+  const otherKeys = () => page.evaluate((k) => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (n && n !== k && n !== 'mh_crash_watch_v1' && n.startsWith('mh_')) o[n] = localStorage.getItem(n); } return o; }, KEY);
   const homeState = () => page.evaluate(() => ({ bubble: !!document.querySelector('.mh-home-assistant [data-assistant-bubble]'), fold: !!document.querySelector('.mh-home-assistant [data-bubble-collapse]') }));
 
   await boot();

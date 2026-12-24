@@ -459,6 +459,10 @@ const msxSaveMeta = (meta) => storeSet(MSX_KEYS.meta, meta);
 // ---- 表示に使う小物 ----
 const msxMon = (id) => (typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[id]) || null;
 const msxMonName = (id) => { const m = msxMon(id); return m ? m.name : id; };
+// 名前と種族名を並べる所(r1223-152): 名前が空か種族名と同じ子は、種族名を1回だけにする。sp はいっしょに出す種族名(出さなくてよいときは '')
+const msxNamePair = (nick, species) => { const sp = msxMonName(species); const nm = String(nick || '').trim() || sp; return { nm, sp: nm === String(sp || '').trim() ? '' : sp }; };
+// 「Lv.3・モッチー・メモリアルモンスター」のような補足の行から、すぐ隣に出ている名前と同じ字を落とす
+const msxSubWithout = (sub, name) => (typeof sub === 'string' && name ? sub.split('・').filter((x) => x.trim() !== String(name).trim()).join('・') : sub);
 const msxMonImg = (id) => { const m = msxMon(id); return m ? m.imgUrl : ''; };
 const msxMonThumb = (id) => { const m = msxMon(id); return m ? (m.faceIconUrl || m.iconUrl || m.imgUrl) : ''; };
 // 顔アイコンの表示(切り取り方式。2026-11-18)。(染めた)全身絵から顔を切り取って出す MonsterFaceImage へ、
