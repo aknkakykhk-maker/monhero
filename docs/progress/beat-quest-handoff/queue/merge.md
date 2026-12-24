@@ -224,7 +224,7 @@
 | r1223-209 | エンセイ | claude/quick-loop-time | 95842ea23c67d1ae4de55c4cf46f14207484d6a4 | 2026-12-24 09:26 | 2026-12-24 12:12 | マージ済み | [#10691](https://github.com/aknkakykhk-maker/monhero/pull/10691) | ミハリ10のOKあり(CI全部成功が条件)【2026-12-24 12:12 マージ係: CI 全部成功・main a3d7ae9b へ】 |
 | beat-quest-arm-20261224 | ビークエくん3 | claude/beat-quest-weapon-rework-20261224 | f9170ed94126931eb727136ea73dd84cf5cfcc02 | 2026-12-24 11:03 | 2026-12-24 12:12 | マージ済み | [#10701](https://github.com/aknkakykhk-maker/monhero/pull/10701) | 武器と技の作り直しの土台 ミハリの確認が要る【2026-12-24 12:12 マージ係: CI 全部成功・main ee4eae50 へ】 |
 | visual-by-parts-1224 | シクミくん2 | claude/visual-by-parts-1224 | e52e9f7ff87ce734c8ee588340cf0dfe2f6510ac | 2026-12-24 11:45 | 2026-12-24 12:12 | マージ済み | [#10702](https://github.com/aknkakykhk-maker/monhero/pull/10702) | 撮り比べを変わった部品が出る画面だけ PR で回す。CI 全部成功【2026-12-24 12:12 マージ係: CI 全部成功・main 66157b79 へ】 |
-| beat-quest-arm-battle-20261224 | ビークエくん4 | claude/beat-quest-weapon-rework2-20261224 | 01e9cfcbde9fb8aa7fe951229c5d719e5ef0c06d | 2026-12-24 12:03 | 2026-12-24 12:21 | 処理中 | 未作成 | PR を作る |
+| beat-quest-arm-battle-20261224 | ビークエくん4 | claude/beat-quest-weapon-rework2-20261224 | 01e9cfcbde9fb8aa7fe951229c5d719e5ef0c06d | 2026-12-24 12:03 | 2026-12-24 12:22 | 処理中 | [#10707](https://github.com/aknkakykhk-maker/monhero/pull/10707) | PR 作成・CI とミハリの確認待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
