@@ -12,7 +12,7 @@ const OUT=path.resolve(opt('--out',id+'.jpg')),TMP=OUT+'.tmp.png';
 const strip=(f)=>{let s=fs.readFileSync(P+f,'utf8');return s;};
 let show=strip('39-beat-quest-ex-show.jsx');show=show.slice(0,show.indexOf('// 場面。log は'));let combo=strip('39-beat-quest-combo.jsx');combo=combo.slice(0,combo.indexOf('// ── 編み出した合体技と'));
 // 場面と体の部品は parts.json の並びから拾う(組を足しても、ここは直さない)
-const PJ=JSON.parse(strip('parts.json')),SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx',...(Array.isArray(PJ)?PJ:PJ.parts).map(x=>x.file).filter(f=>/^39-beat-quest-(combo-(?!lines)|rig-)/.test(f))];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
+const PJ=JSON.parse(strip('parts.json')),SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx',...(Array.isArray(PJ)?PJ:PJ.parts).map(x=>x.file).filter(f=>/^39-beat-quest-combo-(?!lines)/.test(f))];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
 const IMG={Mocchi:'mocchi.png',Tiger:'tiger.PNG',Suezo:'suezo.png',Golem:'golem.png',Ham:'ham.png',Mitarashi:'mitarashi.png',KenshiMocchi:'kenshi-mocchi.png',Yggdrasil:'yggdrasil.png',MelWhip:'mel-whip.png'};
 const NAMES={Mocchi:'モッチー',Tiger:'ライガー',Suezo:'スエゾー',Golem:'ゴーレム',Ham:'ハム',Mitarashi:'みたらし',KenshiMocchi:'剣士モッチー',Yggdrasil:'ユグドラシル',MelWhip:'メルホイップ'};
 const html=`<body style="margin:0;background:#222"><script>const beatQuestElOf=()=>'fire';const BEAT_QUEST_SE={master:0},beatQuestSeFile=x=>x;${code}
