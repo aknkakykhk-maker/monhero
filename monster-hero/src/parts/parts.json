@@ -476,8 +476,16 @@
       "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
     },
     {
+      "file": "39-beat-quest-combo-r-mia-dreamy.jsx",
+      "role": "ビートクエストの合体技の体: ミーア(翼・腕・足・歌う口)とドリーミィ(そで・じゅず・髪)の切り分けと、動かす道具 beatQuestMiaKit・beatQuestDreamyKit。この2体が出る場面は、みなこれを使う"
+    },
+    {
       "file": "39-beat-quest-combo-s-d02.jsx",
       "role": "ビートクエストの合体技の場面 d02「ベロもちパチンコ」。夕焼けの特訓場の絵と、まんまるのモッチーもここ。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-t15.jsx",
+      "role": "ビートクエストの合体技の場面 t15「かぶりつき応援団」。夜の劇場(客席・舞台・幕・鏡の玉・旗)の絵もここ。敵には当てない(サポート)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-scene.jsx",

@@ -45,6 +45,8 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   d01: BEAT_QUEST_SCENE_D01,
   // モッチー + スエゾー: 39-beat-quest-combo-s-d02.jsx
   d02: BEAT_QUEST_SCENE_D02,
+  // スエゾー + ミーア + ドリーミィ: 39-beat-quest-combo-s-t15.jsx
+  t15: BEAT_QUEST_SCENE_T15,
 });
 // とどめの時は、敵は起き上がらない
 const A_gone = (K) => !!K.A.kill;
