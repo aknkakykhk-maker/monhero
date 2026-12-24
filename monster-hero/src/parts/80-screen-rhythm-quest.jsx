@@ -45,6 +45,9 @@ const beatQuestRankCondOk = (cond, battle) => {
 //   先に「これから書く中身」を印 mh_beat_quest_tx_v2(新しいキー)へ書き、全部書けたら印を消す。
 //   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
 //   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
+//   装備の袋も書く更新は、印に袋の行き先 bag も入れる(v:2)。書く順は 印 → 袋 → ほかの記録 → 印を消す。戻す順は ほかの記録 → 袋。
+//   この順なので、袋が行き先と違う間は、ほかの記録もまだ書いていない(次に読む時は印だけ捨てる)。袋が行き先と同じなら最後まで書く
+//   ビートクエストの「減らして増やす」「1回だけ受け取る」は、全部ここを通す(見張り: tools/mode/beat-quest-commit-check.js)
 const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 装備の4つ(gear・loadout・codex・mats)はここに無い: 専用の袋 BEAT_QUEST_GEAR_BAG だけへ書く(前のキー mh_beat_quest_gear_v1 などへは書かない・12/17)
 const BEAT_QUEST_TRAIN_DAILY_KEY = 'mh_beat_quest_train_daily_v1';
@@ -70,38 +73,60 @@ const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQU
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 const beatQuestSaveStill = async (io, k, old) => { try { return io.unchanged ? !!(await io.unchanged(k, old)) : JSON.stringify(await io.get(k, null)) === JSON.stringify(old); } catch (_) { return false; } };
-// writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
-const beatQuestSaveKeys = async (writes, io) => {
-  if (!writes.length) return true;
-  if (writes.length === 1) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; if (!io.unchanged || !(await io.unchanged(writes[0][0], writes[0][2]))) await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
+// 袋の中身の形は、読む・書く・印のどれも { gear:{ items, mats }, loadout, codex }(BEAT_QUEST_GEAR_BAG.apply に渡す形)
+// 袋の品と素材が同じか(並びと項目の順は見ない)。防具の段の控えが読めない間は、袋から段が見えないので、段を外した形どうしで比べる
+const beatQuestBagSame = (a, b) => {
+  const c = (v) => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => [k, c(v[k])])) : v);
+  const bare = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && typeof BEAT_QUEST_GEAR_BAG.armorState === 'function' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
+  const f = (x) => JSON.stringify(c([(bare ? x.gear.items.map(beatGearArmorShell) : x.gear.items.slice()).sort((p, q) => (p.uid < q.uid ? -1 : 1)), x.gear.mats])); return !!a && !!b && f(a) === f(b);
+};
+// writes … [[キー, 新しい値, 前の値]] / bag … 装備の袋も書く時の { prev, next }(袋の中身まるごと)。全部書けたら true。書けなければ前の値へ戻して false
+const beatQuestSaveKeys = async (writes, io, bag = null) => {
+  if (!writes.length && !bag) return true;
+  if (!writes.length && beatQuestBagSame(bag.prev, bag.next)) return !!(await io.bag.write(bag.next)); // 着け方・図鑑だけ: 減る物も増える物もない
+  if (writes.length === 1 && !bag) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; if (!io.unchanged || !(await io.unchanged(writes[0][0], writes[0][2]))) await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
   io.undo = null; // 前に残した控えは、新しい更新が始まったら使わない
-  const tx = { v: 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])) };
+  const tx = { v: bag ? 2 : 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])), ...(bag ? { bag: bag.next } : {}) };
   // 「書けなかった」と返した分は、印が消せずに残っても、この起動の間は前の値へ戻す側で片づける(beatQuestSaveReplay)
-  const keep = () => { io.undo = { tx: JSON.stringify(tx), rows: writes.map(([k, , old]) => [k, old]) }; };
+  const keep = () => { io.undo = { tx: JSON.stringify(tx), rows: writes.map(([k, , old]) => [k, old]), bag: bag ? bag.prev : null }; };
   const drop = async () => { if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) keep(); return false; };
   if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, tx))) return drop();
+  if (bag && !(await io.bag.write(bag.next))) {
+    const now = await io.bag.read(); if (!now) { keep(); return false; } // 袋がどちらか分からない: 印を残し、次に読む時に決める
+    if (!beatQuestBagSame(now, bag.next) || beatQuestBagSame(bag.prev, bag.next)) return drop(); // 袋は前のまま
+  }
   const done = [];
   for (const w of writes) {
     if (await beatQuestSaveOne(io, w[0], w[1])) { done.push(w); continue; }
     let back = true; for (const d of [...done, w]) back = ((await beatQuestSaveOne(io, d[0], d[2])) || (await beatQuestSaveStill(io, d[0], d[2]))) && back; // 書けなくても、中身が前の値のままなら戻っている
+    if (back && bag) back = !!(await io.bag.write(bag.prev)) || beatQuestBagSame(await io.bag.read(), bag.prev); // 袋は、ほかの記録が全部戻ってから
     if (back) return drop();
     keep(); return false; // 戻しきれない: 印と控えを残し、次に読む時に、この起動の間なら前の値へ・開き直した後なら新しい値へそろえる(どちらでも片方だけにはならない)
   }
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
 };
+// 使える印だけを返す(壊れた印・知らない版は null)
+const beatQuestTxOf = (tx) => {
+  const box = (v) => !!v && typeof v === 'object' && !Array.isArray(v); if (!box(tx) || !box(tx.set)) return null;
+  return tx.v === 1 || (tx.v === 2 && box(tx.bag) && box(tx.bag.gear) && Array.isArray(tx.bag.gear.items) && box(tx.bag.gear.mats) && box(tx.bag.loadout) && box(tx.bag.codex)) ? tx : null;
+};
 // 書き切れていない印が残っているか(壊れた印・知らない版は読み直しでも使わないので、数えない)
-const beatQuestTxLeft = async (io) => { let tx = null; try { tx = io.strictGet ? await io.strictGet(BEAT_QUEST_TX_KEY) : await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return true; /* 読めない時は、残っているかもしれないので書かせない */ } return !!tx && typeof tx === 'object' && tx.v === 1 && !!tx.set && typeof tx.set === 'object' && !Array.isArray(tx.set); };
+const beatQuestTxLeft = async (io) => { let tx = null; try { tx = io.strictGet ? await io.strictGet(BEAT_QUEST_TX_KEY) : await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return true; /* 読めない時は、残っているかもしれないので書かせない */ } return !!beatQuestTxOf(tx); };
 // 読む前に: 印が残っていれば(前の更新の途中で落ちた)、その中身を書き切ってから印を消す。知らないキーは書かない
 const beatQuestSaveReplay = async (io) => {
-  let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; }
-  if (!tx || typeof tx !== 'object' || tx.v !== 1 || !tx.set || typeof tx.set !== 'object' || Array.isArray(tx.set)) return false;
+  let tx = null; try { tx = beatQuestTxOf(await io.get(BEAT_QUEST_TX_KEY, null)); } catch (_) { return false; }
+  if (!tx) return false;
+  const bag = tx.v === 2 ? tx.bag : null, now = bag && io.bag ? await io.bag.read() : null; if (bag && !now) return false; // 袋が読めなければ印は残す
   // この起動で「書けなかった」と返した分なら、前の値へ戻してから印を消す(開き直した時は控えが無いので、下で書き切る)
   if (io.undo && io.undo.tx === JSON.stringify(tx)) {
     for (const [k, old] of io.undo.rows) if (!(await beatQuestSaveOne(io, k, old))) return false;
+    if (bag && !beatQuestBagSame(now, io.undo.bag) && !(await io.bag.write(io.undo.bag))) return false;
     if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) return false;
     io.undo = null; return true;
   }
+  if (bag && !beatQuestBagSame(now, bag)) return beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null); // 袋を書く前に落ちた: 何も始まっていないので印だけ捨てる
+  if (bag) await io.bag.write(bag); // 品と素材は入っている。着け方と図鑑の残りを書く(書けなくても、下の記録は必ずそろえる)
   const allowed = new Set(Object.values(BEAT_QUEST_SAVE_KEYS));
   for (const [k, v] of Object.entries(tx.set)) if (allowed.has(k) && !(await beatQuestSaveOne(io, k, v))) return false; // 書けなければ印は残す
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
@@ -230,6 +255,8 @@ const BEAT_QUEST_STORE = (() => {
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v),
+    // 装備の袋をまるごと読む・書く。書けなければ null
+    bag: typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? { read: async () => { const c = await BEAT_QUEST_GEAR_BAG.ready(); return c ? { gear: { items: c.gear.items, mats: c.mats }, loadout: c.loadout, codex: c.codex } : null; }, write: (next) => BEAT_QUEST_GEAR_BAG.apply(() => next) } : null,
     // 初回が書けず現物に何も無ければ、null を書いて「まだ無い」記録を作らない。
     // 「無い」と「読めない」を分ける。文字そのものが取れない時だけ投げ、取れたのに中身が壊れている印は「無い」と読む(使えない印のために保存を止めない)
     strictGet: async (k) => { const raw = await beatQuestStoredRaw(k); if (raw === null || raw === undefined) return null; try { return JSON.parse(raw); } catch (_) { return null; } },
@@ -353,7 +380,7 @@ const BEAT_QUEST_STORE = (() => {
         // 新しい武器と持ち方は armOk の時だけ・合体技の覚え書きは読めた時(locked でない)だけ書く
         if (!state.farmOk && 'farm' in patch) { emit(); return false; } // 周回の記録も、読めた時だけ書く
         if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
-        // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
+        // まとめた形: 装備の4つは袋へ、残りは今のキーへ。どちらも beatQuestSaveKeys が1つの印でまとめて書く
         if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
         const gcBefore = common;
@@ -367,11 +394,11 @@ const BEAT_QUEST_STORE = (() => {
             if (!story.ok || removed.some((it) => Object.values(story.record.members).some((row) => row.armor === it.uid || row.acc.includes(it.uid)))) { emit(); return false; }
           }
         }
-        let gcPrev = null, gcAfter = null;
+        let bagMove = null;
         if (gcPatch && Object.keys(gcPatch).length) {
-          gcPrev = BEAT_QUEST_GEAR_BAG.get();
-          gcAfter = await BEAT_QUEST_GEAR_BAG.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
-          if (!gcAfter) { emit(); return false; }
+          const prev = await io.bag.read(), next = prev && beatGearQuestApply(BEAT_QUEST_GEAR_BAG.get(), gcBefore, gcPatch); // 書く直前に読み直す
+          if (!next) { emit(); return false; }
+          bagMove = { prev, next };
         }
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
         const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
@@ -382,7 +409,7 @@ const BEAT_QUEST_STORE = (() => {
             if (outcome === 'pending') state = { ...state, tavernPending: true };
             emit(); return false;
           }
-        } else if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev, gcAfter); emit(); return false; }
+        } else if (!(await beatQuestSaveKeys(writes, io, bagMove))) { emit(); return false; }
         state = { ...state, ...patch };
         if ('armWield' in patch) state = { ...state, armWieldRaw: saveVal('armWield', patch.armWield, state.arms) };
         if ('party' in patch) state = { ...state, armWield: beatQuestArmWieldFit(state.armWield, state.arms, state.party.members) }; // 酒場で入った隊員も、使えない組は枠から外す(読み込みの時と同じ・ここでは書かない)
