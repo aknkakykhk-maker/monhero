@@ -821,8 +821,8 @@ const CardRecordScreen = ({ db = CARD_BATTLE_DATA, save, foes = [], levelLabel =
           <div data-card-record-other className={SCREEN_PANEL_CLASS}>
             <div className={head}>ほか</div>
             {row('カード図鑑', `${dex.count} / ${dex.total} 種類`, 'dex')}
-            {row('クイック周回(MFバトルカードから)', `${d.quick}周`, 'quick')}
-            <p className={small} style={JA_WRAP_STYLE}>{jaWrap('勝ち方・よく使う・クイック周回は、この記録ができてからのぶんです')}</p>
+            {row(expeditionOn() ? '入った周(クイックと遠征)' : 'クイック周回(MFバトルカードから)', `${d.quick}周`, 'quick')}
+            <p className={small} style={JA_WRAP_STYLE}>{jaWrap(`勝ち方・よく使う・${expeditionOn() ? '入った周' : 'クイック周回'}は、この記録ができてからのぶんです`)}</p>
           </div>
         </>)}
         {tab === 'foe' && (

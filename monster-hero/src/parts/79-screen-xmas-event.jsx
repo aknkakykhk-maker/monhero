@@ -47,9 +47,9 @@ const XmasEventIcon = ({ name, size = 22 }) => (
 
 const XMAS_EVENT_BONUSES = Object.freeze([
   { id: 'rhythm', icon: () => <XmasEventIcon name="music" />, tone: 'border-fuchsia-300/50 bg-fuchsia-950/40 text-fuchsia-100',
-    title: 'モンヒロビート', big: '5倍', body: '11/30(月) 0:00 から、もらえるビートPと、クイックの∞周回を回しながら遊ぶと入る周回数が5倍になります' },
+    title: 'モンヒロビート', big: '5倍', get body() { return `11/30(月) 0:00 から、もらえるビートPと、${expeditionOn() ? '曲で遠征にたまる周' : 'クイックの∞周回を回しながら遊ぶと入る周回数'}が5倍になります`; } },
   { id: 'card', icon: () => <Layers size={22} />, tone: 'border-sky-300/50 bg-sky-950/40 text-sky-100',
-    title: 'MFバトルカード', big: '1.5倍', body: '対戦のごほうび(ビートP・カードランクの経験値・クイック周回)が1.5倍になります' },
+    title: 'MFバトルカード', big: '1.5倍', get body() { return `対戦のごほうび(ビートP・カードランクの経験値・${loopRewardWord()})が1.5倍になります`; } },
   { id: 'battle', icon: () => <Sword size={22} />, tone: 'border-orange-300/50 bg-orange-950/40 text-orange-100',
     title: 'モンヒロバトル', big: '1.5倍', body: 'バトルでもらえる経験値とダイヤが1.5倍になります' },
   { id: 'costume', icon: () => <XmasEventIcon name="shirt" />, tone: 'border-rose-300/50 bg-rose-950/40 text-rose-100',

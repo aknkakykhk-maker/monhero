@@ -6,6 +6,8 @@
 const EXPEDITION_KEY = 'mh_expedition_v1';
 // 検査だけ、window.__mhExpeditionPreview で入(true)・切(false)を選べる(切は、裏で回す前の作りの検査のため)
 const expeditionOn = () => (typeof window !== 'undefined' && typeof window.__mhExpeditionPreview === 'boolean' ? window.__mhExpeditionPreview : EXPEDITION_RELEASE);
+// 対戦や曲で入る「周」の呼び名。遠征が入の間は裏で周回しないので「クイック周回」と書かない(2026-12-25)
+const loopRewardWord = () => (expeditionOn() ? '遠征にたまる周' : 'クイック周回');
 const EXPEDITION_PACE_DEFAULT_MS = 120000; // 記録が無い難易度(1時間30周)
 const EXPEDITION_PACE_MIN_MS = 30000;      // いちばん速い(1時間120周・r1223-397)
 const EXPEDITION_PACE_MAX_MS = 140000;     // いちばん遅い
