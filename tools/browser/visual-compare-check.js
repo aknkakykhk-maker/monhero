@@ -387,6 +387,7 @@ function monsuc(side, rev, port, scenes, tags) {
         const to = shotFile(side, t, sc.id);
         fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to);
         if (fs.existsSync(from.replace(/\.png$/, '.move'))) fs.copyFileSync(from.replace(/\.png$/, '.move'), to.replace(/\.png$/, '.move'));
+        if (fs.existsSync(from.replace(/\.png$/, '.parts.json'))) fs.copyFileSync(from.replace(/\.png$/, '.parts.json'), to.replace(/\.png$/, '.parts.json'));
       }
       resolve();
     });
@@ -445,7 +446,8 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const base = baseRev();
   const files = servedDiff(base);
   const fp = fingerprint(base, files);
-  const only = opt('--only').split(',').filter(Boolean), sizeTags = PART ? [PART] : opt('--sizes').split(',').filter(Boolean);
+  // MH_VC_ONLY … run-checks.js --changed が、変わった部品から選んだ画面(tools/browser/scene-parts.js)
+  const only = (opt('--only') || process.env.MH_VC_ONLY || '').split(',').filter(Boolean), sizeTags = PART ? [PART] : opt('--sizes').split(',').filter(Boolean);
   const partial = only.length > 0 || sizeTags.length > 0 || self || headOnly;
   const scenes = SCENES.filter((sc) => !only.length || only.includes(sc.id));
   const tags = SIZES.map((z) => z.tag).filter((t) => !sizeTags.length || sizeTags.includes(t));
@@ -581,6 +583,11 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   safeNew.slice(0, 8).forEach((h) => console.log(`  切り欠き(新しく入った): ${safeLine(h)}`));
   if (safeFixed.length) console.log(`  切り欠き(main にあって枝で直った・${safeFixed.length} 件): ${safeFixed.slice(0, 4).map((h) => `${h.name}(${h.sizeName})「${h.label}」${h.edge} ${h.px}px`).join(' / ')}`);
   if (safeOld.length) console.log(`  切り欠き(前からある・${safeOld.length} 件。直す部へ): ${safeOld.slice(0, headOnly ? 30 : 4).map(safeLine).join(' / ')}${safeOld.length > (headOnly ? 30 : 4) ? ' …' : ''}`);
+  // 全部の画面を撮った回は、「部品 → 画面」の対応表が古くなっていないかも見る(合否には数えない)
+  if (!only.length) {
+    const SP = require('./scene-parts'), off = SP.drift(SP.collect(path.join(OUT, 'head')));
+    if (off.length > 20) console.log(`知らせ: 撮り比べの対応表が古い(${off.length} 件ずれ。例: ${off.slice(0, 3).join(' ')})。node tools/browser/visual-compare-check.js --head-only のあと node tools/browser/scene-parts.js --write`);
+  }
   if (headOnly) { console.log(`${missedUniq.length ? 'NG' : 'OK'}: 枝だけ撮った(比べていない) → ${rel(path.join(OUT, 'head'))}/`); process.exit(missedUniq.length ? 1 : 0); }
   if (logChanged) {
     console.log(`撮り比べ: 更新履歴の中身はそろえて比べた(両方の版に枝の data/changelog.js${newArt.length ? `と新しい絵 ${newArt.length} 枚` : ''})。足した・直した ${logEntries.length} 件のうち ${fit.measured} 件を窓で開いて測った: 崩れ ${fit.issues.length} 件`);

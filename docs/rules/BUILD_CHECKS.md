@@ -215,6 +215,12 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
 ```
 
 - **呼ばれ方**: 画面に関わるファイル(`src/parts/`・`index.html`・`tailwind.css`)を変えると `run-checks.js --changed` に入る。
+  PR の CI では、**変わった部品が出る画面だけ**を4つの大きさで撮る(2026-12-24)。残りの画面は夜の全検査が撮る。
+  全部の画面を撮ると1つの大きさで8〜10分かかり、「60秒を超える検査は夜だけ」の決まりで PR では1度も回っていなかった
+  (#10683・#10685 が緑のまま通り、束ねた後で崩れが見つかった)。
+  どの画面が選ばれるかは `node tools/browser/scene-parts.js`。選び方と対応表(`tools/browser/scene-parts.json`)の作り直し方はそのファイルの頭。
+  どこにでも出る部品(`60-app.jsx` の本体など)を直したときは、場所ごとの代表の画面だけを撮る
+- **画面を足したら対応表も作り直す**: `visual-compare-check.js --head-only` のあと `scene-parts.js --write`。作り直すまで、その画面は部品を直した PR でいつも撮る
   `node tools/ctx.js gate` にも「撮り比べ: 違い n 画面」と出る(gate は前の結果を読むだけで、撮らない)。
   配るファイルが main と同じなら、撮らずに 0 件で終わる
 - **画面の組**: `tools/browser/compare-scenes.js` の1ファイル(HOME・マーケット・カードバトル・設定・ヘルプ・助手ライフの家・部屋・町・友情・フレンド・紹介・

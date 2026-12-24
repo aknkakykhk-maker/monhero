@@ -14,6 +14,7 @@
 //   ④ 検査そのものを変えたら、その検査が選ばれる
 //   ⑤ 変えた行が分かるときは、その行の定義(と同じファイルで呼んでいる所)の名前を見ている検査を選び、関わらない検査は選ばない(2026-12-04 r1204-047)
 //   ⑥ main でも元から落ちる検査の印は、控えと同じ行で落ちたときだけ付く(新しい行で落ちたら NG のまま)
+//   ⑫ 撮り比べは、変わった部品が出る画面だけに絞って PR でも回る(tools/browser/scene-parts.js・2026-12-24)
 const fs = require('fs');
 const path = require('path');
 const TOOLS = __dirname;
@@ -250,6 +251,33 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   const WEIGHT = ['mode/rhythm-multi-spectate-check.js'];
   const shared = all.filter(c => { const s = sources.get(c) || ''; return /new BroadcastChannel\(`fake-ws:/.test(s) && !/separatePlayers\(|__relaySend/.test(s) && !ONE_PLAYER.includes(c) && !WEIGHT.includes(c); });
   ck('マルチの検査は、プレイヤーごとに保存場所を分けている', !shared.length, `browser.newContext( を separatePlayers(browser, に替える: ${shared.join(', ')}`);
+}
+
+// ⑫ 撮り比べは、変わった部品が出る画面だけに絞って PR で回る(2026-12-24 #10683・#10685 が撮り比べなしで緑になり、束ねた後で崩れが見つかった)
+{
+  const SP = require('./browser/scene-parts');
+  const part = (name, text) => SP.declsOf(`monster-hero/src/parts/${name}`, text);
+  const decls = [
+    ...part('a.jsx', "function HomeCard() {\n  return moji();\n}\nfunction App() {\n  return <HomeCard a={1} />;\n}"),
+    ...part('b.jsx', 'const moji = () => 1;\nfunction Mado() {\n  return 1;\n}\nfunction HelpBody() {\n  return <Mado />;\n}\nfunction Alone() {\n  return 1;\n}'),
+  ];
+  const map = { HomeCard: ['home'], HelpBody: ['help'], App: SP.IDS };
+  const f = (file, a, b, text = '') => SP.scenesFor([`monster-hero/src/parts/${file}`], new Map([[`monster-hero/src/parts/${file}`, { ranges: [[a, b]], text }]]), { decls, map }).scenes.join(',');
+  const typical = SP.IDS.filter(id => SP.TYPICAL.includes(id)).join(',');
+  ck('⑫ 画面に出る部品を直したら、その画面を撮る', f('a.jsx', 2, 2) === 'home', f('a.jsx', 2, 2));
+  ck('⑫ 計算の関数を直したら、使っている部品の画面を撮る', f('b.jsx', 1, 1) === 'home', f('b.jsx', 1, 1));
+  ck('⑫ 対応表に無い窓を直したら、それを開く部品の画面を撮る', f('b.jsx', 3, 3) === 'help', f('b.jsx', 3, 3));
+  ck('⑫ どこにでも出る部品を直したら、場所ごとの代表を撮る', f('a.jsx', 5, 5) === typical, f('a.jsx', 5, 5));
+  ck('⑫ どの画面にも出ない部品だけなら、何も撮らない(夜に任せる)', f('b.jsx', 9, 9) === '', f('b.jsx', 9, 9));
+  const lack = SP.scenesFor(['monster-hero/src/parts/a.jsx'], null, { decls, map: { HomeCard: ['home'] } }).scenes;
+  ck('⑫ 対応表にまだ無い画面は、いつも撮る', lack.length === SP.IDS.length, lack.join(','));
+  const real = Object.entries({ '69-home-refresh.jsx': 'home', '58-screen-rhythm.jsx': 'beat-songs', '56-assistant-life-house.jsx': 'life-room' });
+  const bad = real.filter(([p, id]) => !SP.scenesFor([`monster-hero/src/parts/${p}`], null).scenes.includes(id));
+  ck('⑫ 本物の部品でも、その画面が選ばれる', !bad.length, JSON.stringify(bad));
+  const keep = process.env.MH_VC_ONLY; delete process.env.MH_VC_ONLY;
+  const note = rc.keepVisualCompare(['browser/visual-compare-check.js'], ['monster-hero/index.html'], 'HEAD');
+  ck('⑫ 夜送りになった撮り比べを PR に残し、撮る画面を渡す', /home/.test(note) && (process.env.MH_VC_ONLY || '').split(',').includes('home'), note);
+  if (keep === undefined) delete process.env.MH_VC_ONLY; else process.env.MH_VC_ONLY = keep;
 }
 
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');
