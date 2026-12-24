@@ -272,7 +272,8 @@ const beatQuestNormalizeArms = (raw) => {
     if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_BAG_MAX) { seen.add(w.uid); items.push(w); own[w.uid] = x; } else if (x && typeof x === 'object') keep.push(x);
   }
   const { items: _items, v: _v, ...rest } = beatQuestArmBox(raw) ? raw : {};
-  return { v: 3, items, keep, raw: { own, rest } };
+  // gifts … お話で渡した武器の印(39-beat-quest-arm-gift.jsx)。知らない印も rest に残して書き戻す
+  return { v: 3, items, keep, gifts: Array.isArray(rest.gifts) ? [...new Set(rest.gifts.filter((x) => typeof x === 'string'))] : [], raw: { own, rest } };
 };
 const beatQuestArmsForSave = (arms) => {
   const { own = {}, rest = {} } = arms.raw || {};
@@ -281,7 +282,8 @@ const beatQuestArmsForSave = (arms) => {
     const out = { ...x }; for (const k of ['form', 'rarity', 'tier', 'plus', 'dup', 'lock', 'isNew']) if (w[k] !== was[k]) { if (w[k] === undefined) delete out[k]; else out[k] = w[k]; }
     return out;
   };
-  return { ...rest, v: 3, items: [...arms.items.map(back), ...(Array.isArray(arms.keep) ? arms.keep : [])] };
+  const old = Array.isArray(rest.gifts) ? rest.gifts : [], add = (Array.isArray(arms.gifts) ? arms.gifts : []).filter((x) => !old.includes(x));
+  return { ...rest, v: 3, items: [...arms.items.map(back), ...(Array.isArray(arms.keep) ? arms.keep : [])], ...(add.length ? { gifts: [...old, ...add] } : {}) };
 };
 // 持ち方: 1体4枠。持ち物に無い uid は空き・同じ1本は先の枠だけ
 const beatQuestNormalizeArmWield = (raw, arms) => {
