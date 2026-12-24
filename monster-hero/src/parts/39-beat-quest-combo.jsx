@@ -39,7 +39,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d31', 'Oboro Orihime', 'つゆ草の恋歌', '悲しい歌を、明るく歌う', '聞き役', [['back', 'all', 0.8, 4], ['relay', 0.35, 4], ['guts', 'all', 25]], 'aid'],
   ['d32', 'Kyubi Orihime', '狐火の天ノ河', '川をわたる灯り', '橋わたし', [['hit', 28, '', 5], ['relay', 0.25, 3], ['heal', 'we', 0.2]], 'mix'],
   ['d33', 'Kyubi Yggdrasil', '森のかくれ鬼', 'もういいよ、の声がする', '遊びなかま', [['dodge', 'we', 1], ['hit', 48, '', 5]], 'mix'],
-  ['d34', 'Yggdrasil MelWhip', '森のホイップ塔', '森で、甘い塔がのびていく', 'ごちそう係', [['hit', 35], ['take', 'all', 0.45, 3], ['regen', 'all', 0.15, 3]], 'mix'],
+  ['d34', 'Yggdrasil MelWhip', '丸のみショートケーキ', '苺をのせたら、できあがり', 'ごちそう係', [['hit', 35], ['take', 'all', 0.45, 3], ['regen', 'all', 0.15, 3]], 'mix'],
   ['d35', 'Melody Kuromy', 'けんかの二重奏', '甘い音と黒い音が、重なる', '喧嘩友だち', [['hit', 35, '', 2], ['atk', 'all', 0.25, 3], ['foeTaken', 0.25, 3]], 'atk'],
   ['d36', 'Illumine Dreamy', '月夜のおまもり人形', '影が守る、ふわふわの相手', '護衛と主', [['shield', 'all', 0.5], ['atk', 'all', 0.45, 4]], 'aid'],
   ['d37', 'KenshiMocchi Illumine', '月下無言', 'だまって、背中を合わせる', '背中合わせ', [['hit', 38, 'crit', 2], ['bolt', 'we', 0.35, 4, 3]], 'atk'],
