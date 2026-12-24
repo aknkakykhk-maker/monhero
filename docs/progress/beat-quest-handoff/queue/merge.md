@@ -234,7 +234,7 @@
 | no-prod-all-browsers-1224 | シクミくん2 | claude/no-prod-all-browsers-1224 | 6d79e4e5ade2403928e95f80f5e2a470abe3e117 | 2026-12-24 20:58 | 2026-12-24 20:58 | 保留 | [#10753](https://github.com/aknkakykhk-maker/monhero/pull/10753) | CI 全部成功。#10743 の後に束で入れるのを待つ(列をふさがないため保留) |
 | bq58-yoko-frame | ビークエくん58 | claude/beat-quest-yoko-frame-20261225 | 43760b0bdfb94615356f9ff29d675ba78d7ad230 | 2026-12-25 07:06 | 2026-12-25 07:07 | 処理中 | [#10796](https://github.com/aknkakykhk-maker/monhero/pull/10796) | PR作成。CI待ち・ミハリ不要・写真は窓口OK |
 | r1223-586 | ビークエくん57 | claude/beat-quest-combo-d16-20261225 | 5ced0aa0ca4abad38e7221b767503d151150335d | 2026-12-25 07:34 | 2026-12-25 07:45 | 準備済み | [#10800](https://github.com/aknkakykhk-maker/monhero/pull/10800) | CI 全部成功。印は切・社長OK。ミハリはマージ後。マージ係へ渡した |
-| r1223-580 | セイヤくん3 | claude/xmas-special-show-1225 | 41682bfae3510d7ffe87c97f8c81f57aefd4ef51 | 2026-12-25 07:29 | 2026-12-25 07:45 | 準備済み | [#10799](https://github.com/aknkakykhk-maker/monhero/pull/10799) | 社長の OK(r1223-626)とミハリの OK 済み。CI の全部成功待ち |
+| r1223-580 | セイヤくん3 | claude/xmas-special-show-1225 | 2fe9ad02c26a5e4b1beb11a0d73c3161c5dd49cc | 2026-12-25 07:29 | 2026-12-25 07:50 | 準備済み | [#10799](https://github.com/aknkakykhk-maker/monhero/pull/10799) | 式の形を直して送り直し。CI とミハリの差分確認待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
