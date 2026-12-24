@@ -51,6 +51,13 @@ const CHANGELOG = [
     image:'images/events/expedition-release.webp?v=f3eb11cdd72b',
     assistantNotice:{ id:'update_notice_expedition_v1', type:'content' },
   },
+  { // r1223-561 の続き(窓口: まず2曲だけ)
+    date: "2026-12-24 23:28", type:'update', group:'ui', status:'new', title:'クリスマスイベントの曲が、すぐ聞こえるように',
+    items:[
+      'イベントページの「Kissからはじまるミステリー」と、レイド戦の「winter fall」の、はじめの2秒ほどの無音をなくしました。',
+      'モンヒロビートの演奏と、曲の試聴は変わりません。',
+    ],
+  },
   {
     date: "2026-12-24 23:12", seenAliases:['fix-meb4j5','fix-oorrzh'], type:'fix', group:'rhythm', status:'new', minor:true, title:'曲選びと横の画面の、字の重なりを直しました',
     items:[

@@ -1,6 +1,7 @@
 # 頭が0.5秒より長く無音の曲(2026-12-24・機械で測った)
 
 -60dB より小さい音を無音と数えた。「既定で流れる場面」が — の曲は、BGMアレンジで自分で選んだ時・曲の一覧から決まる場面だけで流れる。
+「直した」の3曲は、裏で流す時だけ無音を飛ばす(`BGM_HEAD_SKIP_SEC`)。ほかはいまのまま(窓口 12/24)。お話の4曲は、間が場面に合っているかもしれないので未判断。
 
 | 曲 | 頭の無音(秒) | 終わりの無音(秒) | 長さ(秒) | 既定で流れる場面 |
 | --- | --- | --- | --- | --- |
@@ -11,10 +12,10 @@
 | light player | 2.67 | 0.88 | 269 | — |
 | ワルキューレ | 2.63 | 5.25 | 692 | — |
 | 英雄の証（ミラクル☆ミルクティ版） | 2.61 | 0.30 | 146 | — |
-| Kissからはじまるミステリー | 2.56 | 0.09 | 306 | クリスマスのイベントページ |
+| Kissからはじまるミステリー | 2.56 | 0.09 | 306 | クリスマスのイベントページ(直した) |
 | Kissからはじまるミステリー short ver. | 2.56 | 0.24 | 163 | — |
 | Rebellion ～Beyond the Lock～ short ver. | 2.39 | 0.18 | 152 | — |
-| winter fall | 2.33 | 0.36 | 292 | クリスマスのレイド戦 |
+| winter fall | 2.33 | 0.36 | 292 | クリスマスのレイド戦(直した) |
 | winter fall short ver. | 2.33 | 0.12 | 106 | — |
 | Grievous Lady | 2.32 | 0.45 | 142 | — |
 | NNRT | 2.31 | 0.01 | 129 | — |
@@ -48,10 +49,10 @@
 | Sweet trap or spicy bullet short ver. | 2.08 | 0.06 | 111 | — |
 | Hopes and Dreams | 2.05 | 1.34 | 183 | — |
 | Hopes and Dreams short ver. | 2.05 | 0.17 | 140 | — |
-| もう1つの世界へ | 2.05 | 0.82 | 227 | symphonyEvent |
+| もう1つの世界へ | 2.05 | 0.82 | 227 | symphonyEvent(お話の曲・未判断) |
 | MAKE ROOM | 2.04 | 0.00 | 122 | — |
-| Against My Own Shadow | 2.04 | 0.02 | 118 | atsuJoinStoryEvent |
-| Rebellion ～Beyond the Lock～ | 2.03 | 0.05 | 254 | pandoraWingsStoryEvent |
+| Against My Own Shadow | 2.04 | 0.02 | 118 | atsuJoinStoryEvent(お話の曲・未判断) |
+| Rebellion ～Beyond the Lock～ | 2.03 | 0.05 | 254 | pandoraWingsStoryEvent(お話の曲・未判断) |
 | Toward the Stars, Paradise or Truth short ver. | 2.03 | 0.51 | 137 | — |
 | Altar of the World Tree, Beneath the White Night | 2.03 | 0.66 | 385 | — |
 | Altar of the World Tree, Beneath the White Night short ver. | 2.03 | 0.00 | 138 | — |
@@ -80,5 +81,5 @@
 | グルメレース 64 ver. | 1.06 | 0.06 | 143 | — |
 | 英雄の証 | 0.81 | 1.04 | 123 | — |
 | SIX ÉTERNEL（ショート） | 0.62 | 0.03 | 158 | — |
-| SIX ÉTERNEL ―愛はひとつじゃない― | 0.59 | 0.97 | 309 | masuCallEvent |
+| SIX ÉTERNEL ―愛はひとつじゃない― | 0.59 | 0.97 | 309 | masuCallEvent(お話の曲・未判断) |
 | ホームテーマ by いちか | 0.53 | 1.40 | 139 | — |
