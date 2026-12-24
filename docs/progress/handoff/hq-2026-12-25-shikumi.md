@@ -43,7 +43,7 @@
 シクミくん4が終わらせる物(5は触らない): 曲の詳細の検査の PR(枝 `claude/song-detail-unplayed-1225`)・まとめの道具の穴2つの PR。
 
 1. 絵のコミット先 `art/inbox`(進行中)
-2. **ビートクエストの長い仕事を夜の比べへつなぐ**: 道具 `tools/mode/beat-quest-long-task-measure.js` はビークエくん58(session_0113GBaF3h9fikTw7525yKVf)が作り、main に入ったら番号を知らせてくれる。`--root`・`--json`・`--gpu`・`--seed`。測れない時は終了コード2。元と先を交互に3回ずつ測り、中央の値と幅を並べる。合否には使わない。いまの測り方は残す。yml は増やさず `beat-quest-perf-nightly.js` の中からつなぐ
+2. **ビートクエストの長い仕事を夜の比べへつなぐ**: 道具 `tools/mode/beat-quest-long-task-measure.js` は PR #10809(作ったビークエくん58の会話は閉じたので、main に入っても知らせは来ない。マージ係に聞く)。`--root`・`--json`・`--gpu`・`--seed`。測れない時は終了コード2。元と先を交互に3回ずつ測り、中央の値と幅を並べる。合否には使わない。いまの測り方は残す。yml は増やさず `beat-quest-perf-nightly.js` の中からつなぐ
 3. **家具の検査⑧の揺れ**: `assistant-life-furn-browser-check.js` の「⑧ 横 844: 24個全部見える」が、時々「0個」で落ちる(手元で4回中2回。直す前の版でも出る)。原因は調べていない。家が開く前に数えている疑い
 4. 控え: #10782 が main に入ったら、その分の控えを `visual-intended.json` から外す。先にマージ係へ、束の中で外していないか聞く
 5. 12/29 10:20 の使用量の測り直し: 予約はシクミくん4の会話に付いている(trig_01W8C4uVexaVYBD6w5zHc3nK)。5で1回だけの予約を入れ直し、4へ1行知らせる。やる事: 自分の会話の list_events を kinds ["rate_limit_event"]・limit 100 で見て、週の使用率と時刻だけを取る。比べる元 12/21 12:53 0.52 → 12/22 11:22 0.84
