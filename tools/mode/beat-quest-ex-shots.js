@@ -47,6 +47,7 @@ const SEED = ({ sps, book }) => {
     await page.addInitScript(SEED, { sps, book });
     const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); x.click(); }, sel);
     const closeAll = async () => { for (let i = 0; i < 24; i++) { const c = await page.evaluate(() => { const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-beat-quest-gear],[data-rhythm-mode-select]'); const b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); return !!b; }); if (!c) break; await page.waitForTimeout(300); } };
+    const freeze = async () => { const t = Date.now(); await page.clock.install({ time: t }); await page.clock.pauseAt(t + 500); }; // 時計を止める(進めるのは runFor だけ)
     const shot = (name) => page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: 'jpeg', quality: 84 });
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await passTitle(page, { timeout: 30000 });
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeAll();
@@ -54,7 +55,7 @@ const SEED = ({ sps, book }) => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]'); await closeAll(); await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]'); await closeAll();
     if (has('--all')) { // 78組の場面を、一覧の「見る」から全部流す(--part 0/3 で分ける)。止まる・描けない組が無いか
       const [no, of] = argOf('--part', '0/1').split('/').map(Number), list = ctx.C.filter((_, i) => i % of === no); let got = 0;
-      await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-combo-open]'); await click('[data-beat-quest-combo-open]'); await page.waitForSelector('[data-beat-quest-combo-list]'); await page.clock.install();
+      await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-combo-open]'); await click('[data-beat-quest-combo-open]'); await page.waitForSelector('[data-beat-quest-combo-list]'); await freeze();
       for (const n of [2, 3]) { await page.evaluate((n) => [...document.querySelectorAll('.bqc .tabs button')][n - 2].click(), n); await page.clock.runFor(100);
         for (const c of list.filter((x) => x.sps.length === n)) {
           await click(`[data-beat-quest-combo="${c.id}"] button.pic`); const at = () => page.evaluate(() => (document.querySelector('[data-beat-quest-ex-show]') || { dataset: { beatQuestExShow: '' } }).dataset.beatQuestExShow); const kinds = []; let k = '';
@@ -74,7 +75,7 @@ const SEED = ({ sps, book }) => {
       for (let i = 0; i < (combo ? combo.sps.length : 1); i++) await page.evaluate((i) => document.querySelectorAll('[data-beat-quest-mem]')[i].querySelector('[data-beat-quest-ex-pick]').click(), i);
       await page.waitForTimeout(400); await shot(`${tag}-01-panel`); must(await page.evaluate(() => document.querySelector('[data-beat-quest-ex-panel]').dataset.beatQuestExPanel) === (combo ? (AGAIN ? 'combo' : 'spark') : 'ex'), '撃つ板の合図');
       must(await page.evaluate(() => { const p = document.querySelector('.bqv-panel'), q = document.querySelector('[data-beat-quest-ex-fire]').getBoundingClientRect(); return q.bottom <= innerHeight + 1 && q.right <= innerWidth + 1 && p.scrollWidth <= p.clientWidth + 1; }), '撃つボタンが画面の中');
-      await page.clock.install(); if (has('--film')) await page.evaluate(() => window.__bq.ear()); await click('[data-beat-quest-ex-fire]'); let ms = 0; const kinds = [], step = has('--film') ? 1000 / 30 : EVERY; let n = 0, held = 0;
+      await freeze(); if (has('--film')) await page.evaluate(() => window.__bq.ear()); await click('[data-beat-quest-ex-fire]'); let ms = 0; const kinds = [], step = has('--film') ? 1000 / 30 : EVERY; let n = 0, held = 0;
       for (let i = 0; i < 60 && (await page.evaluate(() => (document.querySelector('[data-beat-quest-ex-show]') || { dataset: { beatQuestExShow: '' } }).dataset.beatQuestExShow)).replace('load', '') === ''; i++) { await page.clock.runFor(20); await new Promise((r) => setTimeout(r, 100)); }
       if (has('--perf')) { // 1コマを描く時間(CPU を4倍遅くして)。時計は本物に戻す
         await page.clock.resume(); const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await page.evaluate(() => { const o = CanvasRenderingContext2D.prototype.clearRect; window.__t = []; CanvasRenderingContext2D.prototype.clearRect = function (...a) { const t0 = performance.now(), r = o.apply(this, a); if (this.canvas.closest && this.canvas.closest('.bqe')) queueMicrotask(() => window.__t.push([document.querySelector('[data-beat-quest-ex-show]')?.dataset.beatQuestExShow, performance.now() - t0])); return r; }; });
