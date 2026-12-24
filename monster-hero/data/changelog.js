@@ -98,8 +98,9 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-24 00:22", type:'fix', group:'rhythm', status:'new', title:'モンヒロビートで、iPhone が重くなりにくくしました',
+    date: "2026-12-24 07:33", seenAliases:['fix-18whvck'], type:'fix', group:'rhythm', status:'new', title:'モンヒロビートで、iPhone が重くなりにくくしました',
     items:[
+      '空中ノーツのある譜面で、演奏画面の描き方をまとめて軽くしました。見た目・ノーツの位置・スコアは変わりません。',
       'ほかの画面で使った絵を、モンヒロビートに入った時に片づけるようにしました。iPhone・iPad が対象です。',
     ],
   },
