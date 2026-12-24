@@ -21,3 +21,17 @@ const beatQuestTurn = (X, o, sp, skin, name, defs) => {
       out[p.n] = cv; } catch (_) { /* 読めない時は、正面のまま */ } }
   return out;
 };
+
+// ── ライガーの横向き(d08・d10 で共通) ──
+// beatQuestTigerFace(X, o, 光, 'side' 閉じた口 | 'growl' 小さくほえる | 'roar' 大きくほえる)… 焼く(stage の warm に書く)
+// beatQuestTigerKit(K).cat(o, x, 足もと, 高さ, { look, skin, flip, side, pose, … }) … 描く。flip: true で右を向く。look: null で正面 / side 0〜1 … 4つ足を横向きに開く分。pose の回す向きは、左を向いた絵で考える(前足を前へ = 正)
+const beatQuestTigerFace = (X, o, skin, k) => {
+  const poly = (x, c, L) => { x.fillStyle = c; x.beginPath(); for (let n = 0; n < L.length; n += 2) x.lineTo(L[n], L[n + 1]); x.closePath(); x.fill(); };
+  // 口: 元の口の線の色と、牙。m … 開き
+  const snarl = (m) => (x, c) => { const dark = c(503, 358), fur = c(500, 374), line = c(456, 395), w = c(500, 330), b = 402 + 28 * m; x.filter = 'blur(2px)'; poly(x, fur, [440, 384, 503, 378, 566, 384, 562, 404, 503, 402, 446, 404]); x.filter = 'none'; poly(x, line, [440, 392, 470, 381, 503, 378, 536, 381, 566, 392, 552, b, 503, b + 8, 454, b]); poly(x, dark, [449, 393, 473, 386, 503, 383, 533, 386, 557, 393, 546, b - 4, 503, b + 3, 460, b - 4]); for (const u of [468, 538]) poly(x, w, [u - 8, 388, u + 8, 386, u, 388 + 21 * m]); for (const u of [483, 523]) poly(x, w, [u - 6, b + 1, u + 6, b + 1, u, b - 13 * m]); };
+  return beatQuestTurn(X, o, 'Tiger', skin, k, { head: { paint: { roar: snarl(1.1), growl: snarl(0.55) }[k], spots: [[505, 330, 245, 185, -100, 4], [408, 372, 135, 85, -30, 3]] }, body: { spots: [[505, 520, 215, 160, -80]] } });
+};
+const beatQuestTigerKit = (K) => ({ cat: (o, x, y, h, { look = 'side', skin = 'im', flip = true, side = 1, pose = {}, ...q } = {}) => {
+  const add = (p = [], v) => [p[0] || 0, (p[1] || 0) + v[0] * side, (p[2] || 0) + (v[1] || 0) * side, (p[3] || 1) * (1 + (v[2] || 0) * side), p[4] || 1];
+  K.body(o, 'Tiger', x, y, h, { flip, skin, swap: look ? beatQuestTigerFace(K.X, o, skin, look) : null, pose: { ...pose, body: add(pose.body, [14, 0, 0.1]), head: add(pose.head, [-34, 4]), fl: add(pose.fl, [-30]), fr: add(pose.fr, [-44]), bl: add(pose.bl, [96]), br: add(pose.br, [50]), tail: add(pose.tail, [18]), el: add(pose.el, [0, 0, -0.12]), er: add(pose.er, [-16]) }, ...q });
+} });
