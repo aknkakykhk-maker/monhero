@@ -2,6 +2,7 @@
 
 - 画面: `monster-hero/src/parts/57-dex-monsuc-techs.jsx`(技棚・詳細の「技」タブの入口)。舞台は試合と同じ `MsxBoutStage`(`view` = 図鑑の見せ方・`crowd={false}` = 歓声なし)
 - 技の数・並びは技表から自動。フロリエルだけは芯の `techsOf`(専用の名前)
+- 公開する形: `after-ok.jpg`(ホームから実際に押して入った画面)・`dex-techs.mp4`(音つき20秒)
 - 決めの写真: `tate-390.jpg`・`tate-320.jpg`・`yoko-844-1.jpg`・`yoko-844-2.jpg`(社長 OK のあと、零の間合いで2体を離し、撃つ子がいつも画面に入るようにした)
 
 ## 確かめる道具(手で回す)
