@@ -753,6 +753,7 @@ const BeatQuestScene = ({ b, onDone }) => {
 // 演奏中の札(ターン制のときだけ)。敵の札・だれの何の技か・ここまでのダメージは BeatQuestPlayFront がレーンの外(左右の上の空き)へ出す。
 //   前は技の帯を判定線の下に横いっぱいに出していて、レーンの手前を覆っていた(社長 12/15「完全アウト」)
 const BeatQuestTurnFx = ({ quest }) => {
+  if (quest && quest.rush) return <BeatQuestRushFront quest={quest} />;
   if (!quest || !quest.turn || !quest.label) return null;
   return (<>
     {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
@@ -864,6 +865,7 @@ const beatQuestQuietLoading = () => !!BEAT_QUEST_TURN_LIVE.playing;
 const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIVE, { q, unit: Number(q && q.unit) || 0, dealt: 0, n: 0, w: 0, logAt }); };
 // precise … JUST MARVELOUS(演奏の部品の preciseHit)。玉と数字をいちばん大きく見せる(#9903 で JUST MARVELOUS がいちばん強くなった)
 const beatQuestTurnOnJudge = (q, judgment, precise = false) => {
+  if (q && q.rush) { beatQuestRushOnJudge(q, judgment, precise); return; } // ビートラッシュ(39-beat-quest-rush-ui.jsx)
   const L = BEAT_QUEST_TURN_LIVE; if (L.q !== q) beatQuestTurnLiveStart(q, L.logAt);
   const W = q && q.habit === 'sure' ? BEAT_QUEST_RATE_W_SURE : BEAT_QUEST_RATE_W;
   const w = Number(W[judgment]) || 0;
