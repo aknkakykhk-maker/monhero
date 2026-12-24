@@ -736,8 +736,15 @@ const BeatQuestGearStyle = () => {
 const BQG_LOCK = (
   <svg className="lk" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="6" width="10" height="7" rx="1.5" fill="#fde047" stroke="#05070f" /><path d="M4.5 6V4a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#fde047" strokeWidth="1.6" /></svg>
 );
+// 素材・道具の絵(12/24 ぽっけ作・原本 tools/art-sources/beat-quest-materials/received/・切り出し tools/art/beat-quest-materials-cut.py)
+const BEAT_QUEST_MAT_ART = Object.freeze({
+  grass: 'images/beat-quest-materials/bq_mat_grass.webp', note: 'images/beat-quest-materials/bq_mat_note.webp', straw: 'images/beat-quest-materials/bq_mat_straw.webp', vane: 'images/beat-quest-materials/bq_mat_vane.webp',
+  stone: 'images/beat-quest-materials/bq_mat_stone.webp', skin: 'images/beat-quest-materials/bq_mat_skin.webp', rock: 'images/beat-quest-materials/bq_mat_rock.webp',
+  shard: 'images/beat-quest-materials/bq_item_shard.webp', ticket: 'images/beat-quest-materials/bq_item_ticket.webp',
+  uniqBell: 'images/beat-quest-materials/bq_uniq_bell.webp', uniqStick: 'images/beat-quest-materials/bq_uniq_stick.webp', uniqHammer: 'images/beat-quest-materials/bq_uniq_hammer.webp',
+});
 const BQG_SHARD = (
-  <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><polygon points="14,2 24,12 14,26 4,12" fill="#93c5fd" stroke="#05070f" strokeWidth="1.5" /><polygon points="14,2 14,26 4,12" fill="#dbeafe" /></svg>
+  <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><image href={BEAT_QUEST_MAT_ART.shard} width="28" height="28" /></svg>
 );
 const BQG_STONE = (
   <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><polygon points="14,2 25,8 25,20 14,26 3,20 3,8" fill="#f0abfc" stroke="#05070f" strokeWidth="1.5" /><polygon points="14,8 20,11 20,17 14,20 8,17 8,11" fill="#fdf4ff" /></svg>
