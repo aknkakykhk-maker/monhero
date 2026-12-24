@@ -109,7 +109,7 @@ const xmasCuts = {
 const xmasIchikaCgCuts = {
   1:[[167,174,'ichika01']],
   2:[[323,328,'ichika02']],
-  3:[[20,22,'ichika03'],[103,115,'ichika04'],[280,298,'ichika05']],
+  3:[[20,22,'ichika03'],[103,115,'ichika04'],[117,122,'ichika04'],[127,130,'ichika04'],[159,161,'ichika04'],[177,182,'ichika04'],[280,298,'ichika05']],
   4:[[24,34,'ichika06'],[70,84,'ichika07'],[141,153,'ichika08'],[273,284,'ichika09']],
   5:[[39,48,'ichika10'],[111,121,'ichika11']],
   6:[[47,51,'ichika12']],
@@ -250,7 +250,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
         --line:calc(max(env(safe-area-inset-bottom,0px),10px) + 128px);
         --u:min(100cqw/390,(100cqh - var(--line) - 40px)/345);
         --w:min(100cqw,var(--u)*600);
-        --drop:max(0px,var(--u)*440 - (100cqh - var(--line) - 44px))}
+        --drop:max(0px,var(--u)*var(--top,440) - (100cqh - var(--line) - 44px))}
       .fl-figure{position:absolute;height:calc(var(--h)*var(--u));
         left:calc(50cqw + (var(--x) - 50)*var(--w)/100 + var(--dx,0)*var(--u));
         bottom:calc(var(--line) + var(--y)*var(--u) - var(--sink,0px));
@@ -258,7 +258,6 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
       .fl-figure[data-tall]{--sink:var(--drop)}
       .fl-figure[data-edge="left"]{left:calc(47*var(--u))}
       .fl-figure[data-edge="right"]{left:calc(100cqw - 47*var(--u))}
-      .fl-figure[data-edge="arms"]{left:calc(66*var(--u))}
       .fl-figure[data-edge="left"]>img{transform:scaleX(-1)}
       .fl-figure>img{height:100%;width:auto;max-width:none;display:block}
       .fl-figure>img:not(:first-child){position:absolute}
@@ -266,7 +265,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
       .fl-guest-art{aspect-ratio:var(--ar)}
       .fl-guest-art img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;transform:none!important}
       .fl-figure[data-ground="floor"]::before{content:"";position:absolute;z-index:-1;left:12%;right:12%;bottom:calc(var(--foot)*100% - 6px);height:14px;background:radial-gradient(ellipse,#080d1770,transparent 70%)}
-      .fl-figure[data-quiet]{filter:brightness(.7) saturate(.92)}
+      .fl-figure[data-quiet]{filter:brightness(.76) saturate(1.12)}
       @media(prefers-reduced-motion:no-preference){
         .fl-figure{transition:left .35s ease,bottom .35s ease,filter .25s;animation:flEnter .25s ease-out}
         @keyframes flEnter{from{opacity:0}}
@@ -282,7 +281,6 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
         background-size:100% 100%,167px 181px,167px 181px,167px 181px,167px 181px,167px 181px,167px 181px}
       @media(orientation:landscape){
         .fl-figure[data-edge="left"]{left:calc(68*var(--u))}
-        .fl-figure[data-edge="arms"]{left:calc(88*var(--u))}
         .fl-figure[data-edge="right"]{left:calc(100cqw - 68*var(--u))}
         .fl-stage>div{--line:calc(max(env(safe-area-inset-bottom,0px),10px) + 84px)}
         .fl-frame>.fl-story-bg{object-position:var(--floor-frame,50% 80%)}
@@ -291,7 +289,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
         .fl-frame>.fl-story-bg{object-position:var(--portrait-frame,50% 50%)}
       }
       .mh-flower .fl-page{flex:1;min-height:0;display:flex;align-items:end;justify-content:center;padding:0;background:none;border:0;box-shadow:none;transform:none}
-      .fl-paper{width:min(100%,740px);background:linear-gradient(110deg,#101c38f7,#172f52ef);border:2px solid var(--ink,#94aed1);box-shadow:0 4px 10px #03061c88;border-radius:16px;padding:14px 18px;text-align:left;font-size:clamp(15px,4.2vw,18px);line-height:1.65;min-height:128px;text-shadow:0 1px 2px #000}
+      .fl-paper{width:min(100%,740px);background:linear-gradient(110deg,#101c38,#172f52);border:2px solid var(--ink,#94aed1);box-shadow:0 4px 10px #03061c88;border-radius:16px;padding:14px 18px;text-align:left;font-size:clamp(15px,4.2vw,18px);line-height:1.65;min-height:128px;text-shadow:0 1px 2px #000}
       .fl-paper b{display:table;color:#10162a;background:var(--ink);padding:2px 14px;border-radius:16px;font-size:13px;margin:-28px 0 9px;box-shadow:0 2px 4px #131d38}
       .fl-paper small{float:right;color:#ffdf9a}
       @media(orientation:landscape){
@@ -617,7 +615,7 @@ const xmasRabbitOnScene = [null,
 // 9・10話の博士は、瓦礫の下や雪の上に座り込んだ所。立ち姿で笑う絵しか無いので声だけにする。
 // 画面外からの台詞や追跡の声。本文・台詞表示は変えず、話者を目の前に立たせない。
 const xmasOffscreenSpeaker = {
-  1:[141],2:[12],3:[284,285,293],9:[248,251,253,258,259,268,271,275,277,281,285,303,309],10:[8,10,96,98,138,160,306],11:[9],14:[66,70,190,199,208,210,213],
+  1:[141],2:[12],3:[284,285,293],9:[162,169,180,186,187,193,206,209,215,219,226,230,231,235,239,248,251,253,258,259,268,271,275,277,281,285,303,309],10:[8,10,96,98,138,160,306],11:[9],14:[66,70,190,199,208,210,213],
 };
 // ===== 立ち絵の大きさと立つ所(全編共通・1つの表) =====
 // 長さは縦390の画面の px(CSS の u)。人数が増えても縮めず、重ねる。横の位置は舞台の幅に対する%。
@@ -666,7 +664,7 @@ const xmasStagePlan = {
   5:{2:'+mua:excited',22:'-momosuke +mua:surprise',39:'+hakase',68:'+mua',80:'-mua',146:'+mua:troubled',172:'-hakase',174:'+mua:troubled',191:'+mua',220:'-atsu',233:'-kiki +mua',262:'+mua:excited',278:'-momosuke -dra',295:'+mua:excited'},
   6:{27:'-*',92:'+dra',95:'+kiki:angry',154:'-* +mua:excited',189:'+mua:excited',202:'+dra',207:'+atsu',258:'+mua:happy',319:'+erubin',353:'+kyuko',387:'+mua:excited',426:'+momosuke:excited'},
   7:{11:'+momosuke:happy',29:'+dra',68:'+mua:excited',118:'+mua:happy',131:'+mua:excited',139:'+kyuko:happy',160:'-dra +mua:excited',171:'+mua',221:'-mua',231:'+mua',239:'+mua'},
-  9:{1:'+hakase',57:'+hakase',107:'+mua:troubled',127:'+sorashido:troubled',135:'+mua:troubled',147:'-mua',154:'+hakase',211:'+hakase',244:'-*',318:'+mua:troubled',319:'+mua:troubled'},
+  9:{1:'+hakase',107:'+mua:troubled',127:'+sorashido:troubled',135:'+mua:troubled',147:'-mua',244:'-*',318:'+mua:troubled',319:'+mua:troubled'},
   10:{0:'+mua:troubled',80:'+erubin',126:'-* +mua:troubled',143:'+mua:troubled',173:'+erubin:surprise',175:'+mua:crying',217:'+mua:crying',285:'-*',287:'+mua:surprise',344:'+mua:crying',345:'-*'},
   11:{34:'-*',41:'+mua:troubled',44:'-*',82:'+mua:surprise',112:'-*',114:'+mua',120:'-*',138:'-*',160:'-*',165:'+mua:surprise',176:'-*',191:'-*',196:'-*',198:'-*',213:'-*',221:'-*',228:'+mua:troubled',237:'-*',269:'-*',290:'-*',306:'-*',309:'+mua:excited'},
   12:{2:'+mua:crying',17:'-hakase',21:'-hakase',28:'-*',140:'+mua:crying',167:'-hakase',247:'+mua'},
@@ -679,8 +677,8 @@ const xmasHeld = {
   4:[[197,201,'palm','rabbit'],[202,240,'golem','rabbit']],
   5:[[362,384,'mua','rabbit']], 6:[[47,83,'mua','rabbit']], 7:[[163,170,'mua','rabbit'],[173,215,'mua','rabbit']],
   8:[[66,73,'mua','rabbit'],[104,104,'mua','rabbit'],[194,230,'mua','rabbit']],
-  9:[[57,60,'hakase','rabbit'],[210,243,'hakase','rabbit'],[300,337,'mua','rabbit']],
-  10:[[0,42,'mua','rabbit'],[57,78,'mua','rabbit'],[126,172,'mua','rabbit'],[173,211,'erubin','rabbit'],[287,344,'mua','rabbit']],
+  9:[[300,337,'mua','rabbit']],
+  10:[[0,42,'mua','rabbit'],[57,78,'mua','rabbit'],[126,172,'mua','rabbit'],[173,195,'erubin','rabbit'],[287,344,'mua','rabbit']],
   12:[[2,34,'mua','rabbit'],[140,275,'mua','rabbit']],
 };
 // 共通の立ち位置から外す所。理由の無い例外を足さない。[最初,最後,だれ,上書き]
@@ -688,26 +686,29 @@ const xmasSpots = {
   1:[[148,180,'rabbit',{x:98}]], // 物陰から耳と目だけ
   2:[[18,89,'rabbit',{x:94}]], // 植え込みの下
   3:[[70,199,'rabbit',{x:96}], // 雪だるまの陰
-    [306,311,'rabbit',{x:74,y:-28}]], // 毛布で丸くなる(寝姿の絵が無いので低く置く)
-  4:[[0,1,'rabbit',{x:74,y:-28}],[355,361,'rabbit',{x:74,y:-28}], // 毛布の中
-    [156,245,'Golem',{x:50}], // 手と両肩に乗る場面。真ん中に立つ
-    [229,240,'kiki',{x:50,dx:-130,y:366,back:1}], // 左の肩に座る(腰から下はゴーレムの後ろ)
+    [306,311,'rabbit',{x:66,y:12}]], // 毛布で丸くなる(寝姿の絵が無いので低く置く)
+  4:[[0,1,'rabbit',{x:66,y:12}],[355,361,'rabbit',{x:66,y:12}], // 毛布の中
+    [156,165,'Golem',{x:50}],[166,169,'Golem',{x:50,y:-290}],[170,196,'Golem',{x:50,y:-400}], // 真ん中に立つ → ひざをつく → うつ伏せ
+    [197,207,'Golem',{x:50,y:-300}],[208,240,'Golem',{x:50}],[241,246,'Golem',{x:50,y:-300}], // 手と肩に乗せる → 立ち上がる → ひざをつく
+    [229,240,'kiki',{x:50,dx:-134,y:432,seat:1}], // 左の肩に座る(すその下は切って、肩に載せる)
     [225,241,'atsu',{x:40,y:128}]], // 肩の上から見下ろす相手
   6:[[163,192,'rabbit',{y:24}]], // 椅子の上
-  8:[[0,1,'rabbit',{x:74,y:-28}],[125,136,'rabbit',{y:-28}],[246,247,'rabbit',{x:74,y:-28}],[308,308,'rabbit',{x:94}]],
-  7:[[241,250,'rabbit',{x:74,y:-28}]],
+  8:[[0,1,'rabbit',{x:66,y:12}],[125,136,'rabbit',{y:-14}],[246,247,'rabbit',{x:66,y:12}],[308,308,'rabbit',{x:94}]],
+  7:[[241,250,'rabbit',{x:66,y:12}]],
   9:[[61,76,'rabbit',{x:50,y:92}],[151,202,'rabbit',{x:50,y:92}],[203,209,'rabbit',{x:56}],[254,299,'rabbit',{x:42}]], // 処置台の上・瓦礫のそば
   10:[[133,337,'Dino',{h:520,y:-90,x:76,tall:1}],[338,353,'Dino',{h:520,y:-90,x:76,tall:1}], // 一回り大きなディノ
     [345,352,'rabbit',{x:28}]],
   11:[[0,19,'Dino',{h:520,y:-90,x:76,tall:1}],[176,302,'Dino',{h:520,y:-90,tall:1}],[0,8,'rabbit',{x:28}],[9,12,'rabbit',{x:28,y:60}],
     [45,48,'grown',{y:330}],[120,142,'grown',{y:330}],[166,171,'grown',{y:180}],[262,263,'grown',{y:380}],[265,276,'grown',{y:330}]], // 飛ぶ・片膝をつく
   13:[[124,124,'rabbit',{x:50,h:200}]], // 物語の結びの1段落だけ寄る
-  14:[[41,45,'rabbit',{y:-28}],[158,187,'rabbit',{x:50,y:92}],[209,214,'rabbit',{x:94}],[224,224,'rabbit',{x:94}]], // 眠る・処置台・茂み
+  14:[[41,45,'rabbit',{y:-14}],[158,187,'rabbit',{x:50,y:92}]], // 眠る・処置台
 };
 const xmasSpeakerId = {'みゅあ':'mua','あつ':'atsu','きき':'kiki','きゅうこ':'kyuko','ソラシド':'sorashido','ももすけ':'momosuke','えるびん':'erubin','ドラ':'dra','イッサ博士':'hakase'};
 const xmasCalm = {all:{surprise:'normal',angry:'normal',wink:'normal'},mua:{happy:'excited',wink:'excited'},kiki:{excited:'happy'},momosuke:{excited:'happy'},kyuko:{excited:'happy'},erubin:{excited:'happy'},atsu:{excited:'normal',happy:'normal'}};
 const xmasHolder = (n,i) => { const by=xmasIn(xmasHeld[n],i)?.[2]; return xmasStandEye[by]?by:undefined; }; // 抱いている人
-const xmasGrownAt = (n,i) => n===11 && i>=32 && i<332;
+// 画面に出す人の数。ふだんは2人。変身した姿がいる間・大きい子が2体並ぶ戦いの間は、話す人だけ
+const xmasDuel = (n,i) => { const ids=xmasGuestIds(n,i); return ids.includes('Dino') && ids.filter(sp=>xmasGuestFit[sp]?.big).length===2; };
+const xmasCap = (n,i) => n===11 && i>=32 && i<332 || xmasDuel(n,i)?1:2;
 const xmasIn = (list,i,who) => list?.find(row=>row[0]<=i && i<=row[1] && (!who || row[2]===who));
 function xmasMoodAt(n,i,id,held) {
   const moods=xmasSpecialExpressions[n] || {};
@@ -723,13 +724,12 @@ function xmasPeopleAt(n,rows,i) {
     let me=people.find(p=>p.id===id);
     if (!me) {
       const rest=people.filter(p=>p.id!==held);
-      // 変身した姿がいる間は、その子が右の1人ぶんを使う
-      if (rest.length && people.length>=(xmasGrownAt(n,k)?1:2)) people.splice(people.indexOf(rest.reduce((a,b)=>a.at<=b.at?a:b)),1);
+      if (rest.length && people.length>=xmasCap(n,k)) people.splice(people.indexOf(rest.reduce((a,b)=>a.at<=b.at?a:b)),1);
       me={id,lane:people.some(p=>p.lane===0)?1:0};
       people.push(me);
     }
     Object.assign(me,{mood,at:k});
-    if (id===held && held!=='hakase' && me.lane===0) { const other=people.find(p=>p!==me); me.lane=1; if (other) other.lane=0; }
+    if (id===held && me.lane===0) { const other=people.find(p=>p!==me); me.lane=1; if (other) other.lane=0; }
   };
   for (let k=start;k<=i;k++) {
     const held=xmasHolder(n,k);
@@ -738,13 +738,17 @@ function xmasPeopleAt(n,rows,i) {
       if (op[0]==='+') enter(id,mood || 'normal',k);
       else people=people.filter(p=>id!=='*' && p.id!==id);
     }
-    if (held && !people.some(p=>p.id===held && (p.lane===1 || held==='hakase'))) enter(held,people.find(p=>p.id===held)?.mood || 'normal',k);
+    if (held && !people.some(p=>p.id===held && p.lane===1)) enter(held,people.find(p=>p.id===held)?.mood || 'normal',k);
     const gesture=xmasSpecialGestures[n]?.[k];
     const id=gesture?.[0] || xmasSpeakerId[rows[k][1]];
     if (id && !xmasOffscreenSpeaker[n]?.includes(k)) enter(id,gesture?.[1] || xmasMoodAt(n,k,id,held),k);
   }
   // せりふが終わって次の段落も過ぎたら、大きな身ぶりと驚いた顔をやめて落ち着いた姿にする(困り顔・泣き顔は残す)
   const now=xmasHolder(n,i);
+  // うさぎがいる段落の博士は、話している時だけ(笑顔の絵しか無いので、こわがる横に立たせない)
+  if (rows[i][1]!=='イッサ博士' && xmasIn(xmasRabbitOnScene[n],i)) people=people.filter(p=>p.id!=='hakase');
+  // 大きい子が2体並ぶ戦いでは、最後に話した人だけにする
+  if (xmasCap(n,i)===1 && people.length>1) people=[people.reduce((a,b)=>a.at>=b.at?a:b)];
   return people.map(p=>({...p,mood:p.id===now && p.mood==='happy'?'excited':i-p.at>1?xmasCalm[p.id]?.[p.mood] || xmasCalm.all[p.mood] || p.mood:p.mood}));
 }
 // 夜の色。赤は青の多い所(雪・空)ほど引くので、窓の明かりと木の壁だけ暖かく残る。
@@ -779,7 +783,7 @@ function XmasIllustration({n,i,rows,scene,who,cg,hide,clearPortraits}) {
   const costume=(n===6 && i>=33)||n===7; // 着替えは、ドレスを見せる段落から
   const wrist=n>=6 && !(n===7&&i>=239) && !(n===8&&(i<32||i>=231)) && !(n===9 && i<106);
   const held=xmasIn(xmasHeld[n],i);
-  const heldBy=held?.[2],heldWho=held?.[3],holder=xmasHolder(n,i),pair=!!holder&&holder!=='hakase';
+  const heldBy=held?.[2],heldWho=held?.[3],holder=xmasHolder(n,i),pair=!!holder;
   const spot=(id)=>xmasIn(xmasSpots[n],i,id)?.[3];
   // この台本に出るのは固定のNPC。所持一覧から同じ種族を探して別個体の色を借りない。
   const guests=clearPortraits?[]:xmasGuestIds(n,i).map(sp=>ALL_PLAYER_MONSTERS[sp]||UPCOMING_MONSTER_DRAFTS[sp]).filter(mon=>mon?.imgUrl);
@@ -790,14 +794,17 @@ function XmasIllustration({n,i,rows,scene,who,cg,hide,clearPortraits}) {
   const rabbit=!clearPortraits && !!xmasIn(xmasRabbitOnScene[n],i);
   const speaker=xmasSpeakerId[who];
   const big=guests.filter(mon=>xmasGuestFit[mon.id]?.big).length;
-  const lanes=pair?[people.length>1?20:25,people.length>1?67:50]:xmasLanes[Math.min(2,big)];
+  const lanes=pair?[people.length>1?20:25,people.length>1?67:50]:xmasDuel(n,i)&&small?[34,34]:xmasLanes[Math.min(2,big)];
   const pairX=pair?lanes[1]:0;
   // うさぎしかいない場面だけ、真ん中を歩く
   const alone=!small || people.length || guests.length?false:xmasAloneScene(n,rows,i);
   const at=(o)=>({'--x':o.x,'--dx':o.dx||0,'--y':o.y,'--h':o.h,'--cx':o.cx??.5,'--foot':o.foot,zIndex:o.z});
   const carried={x:pairX+3,y:heldWho==='rabbit'?62:80,z:6};
-  const rabbitAt=heldWho!=='rabbit'?{x:alone?50:xmasRabbitFit.x,y:xmasRabbitFit.y,...spot('rabbit')}:
-    pair?carried:heldBy==='hakase'?{x:50,y:78,edge:'arms'}:heldBy==='palm'?{x:78,y:96}:{x:50,dx:141,y:266,tall:1};
+  const rabbitAt=heldWho!=='rabbit'?{...(people.length||guests.length?{x:xmasRabbitFit.x,y:xmasRabbitFit.y}:{x:alone?50:62,y:26}),...spot('rabbit')}:
+    pair?carried:heldBy==='palm'?{x:78,y:96}:{x:50,dx:141,y:436+(spot('Golem')?.y ?? -170),tall:1};
+  // 横の低い画面で下げる目安の、いちばん高い所(ゴーレムが低くなる段落はその頭・肩に乗る場面はききの頭)
+  const golemY=guests.some(g=>g.id==='Golem')?spot('Golem')?.y:undefined;
+  const stageTop=golemY!==undefined?636+golemY:n===4&&heldBy==='golem'?540:undefined;
   const [background,portrait,landscape,light,shade]=xmasBackdrop(n,i,scene);
   return <div className="fl-frame">
     {cg && !hide && <div className="fl-glow" style={{backgroundImage:'url('+xmasArt(cg)+')'}}/>}
@@ -806,12 +813,12 @@ function XmasIllustration({n,i,rows,scene,who,cg,hide,clearPortraits}) {
       {xmasNightTone[shade]&&<svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><filter id={'fl-'+shade} colorInterpolationFilters="sRGB"><feColorMatrix values={xmasNightTone[shade]+' 0 0 0 1 0'}/></filter></svg>}
       {shade==='dusk'?<div className="fl-dusk"/>:shade==='night'&&<div className="fl-night"/>}
       {shade==='night'&&<div className="fl-stars"/>}
-      <div className="fl-stage"><div>
+      <div className="fl-stage"><div style={stageTop?{'--top':stageTop}:undefined}>
         {guests.map((mon,k)=>{
           const fit=xmasGuestFit[mon.id],same=guests.slice(0,k).filter(g=>g.id===mon.id).length;
           // 大きい子どうし・抱く2人・変身した姿と重なる時は、空いている所へずらす
           const shift=pair?(fit.tall?{x:40}:fit.big?{x:k?88:41,y:fit.y+70}:{x:pairX-28}):
-            mon.id==='Dino'&&!small&&people.length?{x:47}:guests.length===3?{x:57}:big===2&&guests.some(g=>g.id==='Dino')?(mon.id==='Dino'?{x:90}:{x:fit.tall?52:60,y:fit.y+50}):
+            mon.id==='Dino'&&!small&&people.length?{x:47}:guests.length===3?{x:57}:big===2&&guests.some(g=>g.id==='Dino')?(mon.id==='Dino'?{x:90}:{x:fit.tall?43:62,y:fit.y+50}):
             guests.length===1&&!fit.big&&!people.length&&!rabbit?{x:50}:null;
           const place={...fit,...shift,...spot(mon.id),...(heldWho===mon.id?carried:null)};
           return <div key={mon.id+same} className="fl-figure fl-guest-art" data-xmas-guest={mon.id} data-tall={place.tall||undefined}
@@ -826,15 +833,15 @@ function XmasIllustration({n,i,rows,scene,who,cg,hide,clearPortraits}) {
           const [h,cx,eye]=id==='hakase'?xmasStandHakase:id==='dra'?[xmasStandDra[0],.5,1]:xmasStandFit[name][p.mood];
           const own=spot(id);
           const src=id==='hakase'?'images/success/issa-hakase.png':id==='dra'?xmasSpecialDraArt(costume,p.mood):assistantFullBodyImageOf(name,p.mood);
-          return <div key={id} className="fl-figure" data-person={id} data-quiet={speaker&&speaker!==id||undefined} data-tall={own?.back||undefined}
+          return <div key={id} className="fl-figure" data-person={id} data-quiet={speaker&&speaker!==id||undefined} data-tall={own?.seat||undefined}
             data-edge={id==='hakase'?(p.lane?'right':'left'):undefined}
-            style={{...at({x:lanes[p.lane],y:id==='dra'?xmasStandDra[1]:xmasStandEye[id],h,cx:id==='hakase'&&!p.lane?1-cx:cx,foot:1-eye,z:own?.back?0:speaker===id?4:p.at===Math.max(...people.map(x=>x.at))?3:2,...own}),clipPath:own?.back?'inset(0 0 50%)':undefined}}>
+            style={{...at({x:lanes[p.lane],y:id==='dra'?xmasStandDra[1]:xmasStandEye[id],h,cx:id==='hakase'&&!p.lane?1-cx:cx,foot:1-eye,z:speaker===id?4:p.at===Math.max(...people.map(x=>x.at))?3:2,...own}),clipPath:own?.seat?'inset(-5% -20% 42.5%)':undefined}}>
             <img src={src} alt=""/>
             {id==='mua'&&wrist&&<img src={xmasArt('bracelet')} alt="" style={xmasSpecialBraceletStyle(costume,p.mood)}/>}
           </div>;
         })}
         {rabbit && (small?
-          <div className="fl-figure fl-pet" data-tall={rabbitAt.tall} data-edge={rabbitAt.edge} data-ground={heldWho==='rabbit'?undefined:'floor'} style={at({h:xmasRabbitFit.h,foot:xmasRabbitFit.foot,z:6,...rabbitAt})}>
+          <div className="fl-figure fl-pet" data-tall={rabbitAt.tall} data-ground={heldWho==='rabbit'?undefined:'floor'} style={at({h:xmasRabbitFit.h,foot:xmasRabbitFit.foot,z:6,...rabbitAt})}>
             <img key={form} src={xmasArt(form)} alt=""/>
             {face && <XmasSpecialRabbitFace face={face}/>}
           </div>:
