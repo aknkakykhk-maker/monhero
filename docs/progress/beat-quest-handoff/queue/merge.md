@@ -224,6 +224,7 @@
 | r1223-209 | エンセイ | claude/quick-loop-time | 95842ea23c67d1ae4de55c4cf46f14207484d6a4 | 2026-12-24 09:26 | 2026-12-24 09:48 | 準備済み | 未作成 | ミハリ10のOKあり(CI全部成功が条件) |
 | beat-quest-arm-20261224 | ビークエくん3 | claude/beat-quest-weapon-rework-20261224 | a4b14c72d5fdc263fefd24765e8ed4d421fcd191 | 2026-12-24 11:03 | 2026-12-24 11:03 | 準備済み | 未作成 | 武器と技の作り直しの土台 ミハリの確認が要る |
 | visual-by-parts-1224 | シクミくん2 | claude/visual-by-parts-1224 | e52e9f7ff87ce734c8ee588340cf0dfe2f6510ac | 2026-12-24 11:45 | 2026-12-24 11:45 | 準備済み | [#10702](https://github.com/aknkakykhk-maker/monhero/pull/10702) | 撮り比べを変わった部品が出る画面だけ PR で回す。CI 全部成功 |
+| beat-quest-arm-battle-20261224 | ビークエくん4 | claude/beat-quest-weapon-rework2-20261224 | e4117296d28b3db26dc0f1862f066c42079c5386 | 2026-12-24 12:03 | 2026-12-24 12:03 | 準備済み | 未作成 | 戦いの計算へのつなぎ込み(印は切・検査457本OK・ミハリの確認待ち) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
