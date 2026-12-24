@@ -1,7 +1,7 @@
 // ── ビートクエスト: 武器の刻印の、付くくじと移す計算(社長 12/24・台帳 r1223-359「運で付き、自分で移せる」・r1223-401。設計 docs/progress/beat-quest-farm-2026-12-24/FARM.md §3) ──
 // 計算だけ(画面・読み書きは持たない)。8種の表・1つの幅・戦いの効き目は 39-beat-quest-talent.jsx、付く数・枠・移すかけらは防具とアクセと同じ表を読む
 // 保存: 武器の1本(mh_beat_quest_weapons_v3)に項目 insc:[{ id, v }] を足すだけ。v は整数。無ければ刻印なし
-const BEAT_QUEST_AI_ON = false; // 公開の印。武器の1本を読む所と書く所(39-beat-quest-arm.jsx)が insc を通すまで、入れない(検査が見張る)
+const BEAT_QUEST_AI_ON = false; // 公開の印(社長の合図まで切)。切の間は、付けない・移せない。武器の1本の読み書き(39-beat-quest-arm.jsx)が insc を通す事は、検査が見張る
 const beatQuestAiOn = () => BEAT_QUEST_AI_ON === true;
 // レア度ごとに、1つの幅(lo〜hi)のどこからどこまでが出るか
 const BEAT_QUEST_AI_BAND = Object.freeze({ N: Object.freeze([0, 0.4]), U: Object.freeze([0.2, 0.6]), R: Object.freeze([0.4, 0.8]), L: Object.freeze([0.7, 1]) });

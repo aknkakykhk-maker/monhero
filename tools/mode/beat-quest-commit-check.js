@@ -17,8 +17,9 @@ const CALLS = {
   beatQuestArmGiftTake: '贈り物の武器', beatQuestArmGiftLate: '贈り物の武器(あとで)', beatQuestCraftGo: '武器を作る', beatQuestLootFuseGo: '武器を素材で重ねる', beatQuestSharedGo: '共通経験値を分ける', beatQuestTicketCheck: '修行チケットのごほうび', beatQuestRushSettle: 'ラッシュの受け取り',
   beatQuestArmPlus: '武器の強化', beatQuestArmFuse: '武器を重ねる', beatQuestArmMelt: '武器の分解', beatQuestTakeDrop: '落とし物を受け取る', beatQuestDiscardGear: '装備を捨てる', beatQuestEnhanceGear: '装備の強化', beatQuestEvolveGear: '装備の進化', beatQuestEnhanceWeapon: '前の武器の強化', beatQuestEvolveWeapon: '前の武器の進化',
   beatQuestAwakenMember: '覚醒', beatQuestLimitGear: '限界突破', beatQuestFuseGear: '合成', beatQuestInheritGear: '継承', beatQuestRerollGear: '作り直し', beatQuestSalvageGear: 'まとめて分解', beatQuestEndlessKeeper: '番人の石', beatQuestTurnDone: '今週のボスの魂', beatQuestAutoDo: 'クエストバトルの受け取り', beatQuestTrainBegin: '修行の回数とチケット',
+  beatQuestGcCraftGo: '防具とアクセを作る', beatQuestGcPlusGo: '防具とアクセの強化', beatQuestGcFuseGo: '防具とアクセを重ねる', beatQuestGcLootGo: '防具とアクセを素材で重ねる', beatQuestGcMoveGo: '防具とアクセの刻印を移す', beatQuestAiMoveGo: '武器の刻印を移す',
   beatQuestTurnRest: '-今週のボスの魂と同じ beatQuestTurnResolve', beatQuestExUse: '-同じ beatQuestTurnResolve', beatQuestTurnIdle: '-同じ beatQuestTurnResolve', beatQuestFinishBattle: '-経験値と自己ベストを足すだけ(今は使っていない前の戦い)',
-  beatQuestArmGrow: '-入口。中身は上の武器の3つ', beatQuestForgeApply: '-入口。中身は上の装備と前の武器',
+  beatQuestArmGrow: '-入口。中身は上の武器の3つ', beatQuestForgeApply: '-入口。中身は上の装備と前の武器', beatQuestGcDo: '-入口。中身は上の防具とアクセ', beatQuestGcGrow: '-入口。中身は上の防具とアクセ',
   beatQuestLapBegin: '-戦いを始める(保存しない)', beatQuestLapGo: '-次の1戦(保存しない)', beatQuestTurnBegin: '-戦いを始める(保存しない)', beatQuestRunAdvance: '-次の1戦(保存しない)', beatQuestStoryBegin: '-戦いを始める(保存しない)', beatQuestTurnClose: '-戦いを閉じる(保存しない)', beatQuestSkipDrop: '-受け取らずに進む(保存しない)', beatQuestStoryFinish: '-結果の札(保存しない)',
   beatQuestSetLook: '-見た目', beatQuestArmSet: '-持ち方', beatQuestArmLock: '-鍵', beatQuestComboSeen: '-見た印', beatQuestSetTechs: '-技の付け方', beatQuestEquip: '-着け方', beatQuestEquip5: '-着け方', beatQuestEquipAuto5: '-着け方', beatQuestEquipAuto: '-着け方', beatQuestWield: '-持ち方', beatQuestWieldSub: '-持ち方', beatQuestSetGearLock: '-鍵', beatQuestUiPatch: '-画面の設定',
   beatQuestStarterSave: '-相棒と隊(B: 記録だけ)', beatQuestStarterJoinSave: '-仲間が入った印', beatQuestRankFlush: '-送った印', beatQuestTavernChoose: '-酒場。自分の「元へ戻す」印を持ち、袋には触らない(beat-quest-tavern-recovery-check)',
@@ -34,7 +35,7 @@ const CALLS = {
       if (/BEAT_QUEST_GEAR_BAG\.(apply|restore)\b/.test(l) && !/write: \(next\) => BEAT_QUEST_GEAR_BAG\.apply\(\(\) => \(BEAT_QUEST_GEAR_BAG\.armorView\(\)\.blind === !!next\.bare \? next : null\)\) \}/.test(l)) out.push(`${at} 装備の袋を直に書いている`);
       for (const m of l.matchAll(/(?:storeSet|(?:window\.)?(?:localStorage\.setItem|storage\.set))\(/g)) { const rest = l.slice(m.index); if (mine ? !FREE.some((r) => r.test(rest)) : /^[^(]*\(\s*(?:BEAT_QUEST_\w*KEY|['"`]mh_beat_quest_)/.test(rest)) out.push(`${at} ${rest.slice(0, 80)}`); }
       if (/\bbeatQuestSaveKeys\(/.test(l) && !/^const beatQuestSaveKeys/.test(l) && !/await beatQuestSaveKeys\(writes, io, bagMove\)/.test(l)) out.push(`${at} まとめ書きの部品を直に呼んでいる`);
-      if (/BEAT_QUEST_STORE\.update\(|\bbeatQuest(?:ForgeApply|ArmGrow)\(/.test(l)) { calls.add(top); if (!Object.hasOwn(CALLS, top)) unknown.push(`${at} ${top}`); }
+      if (/BEAT_QUEST_STORE\.update\(|\bbeatQuest(?:ForgeApply|ArmGrow|GcDo|GcGrow)\(/.test(l)) { calls.add(top); if (!Object.hasOwn(CALLS, top)) unknown.push(`${at} ${top}`); }
     });
   }
   ok('保存は、まとめ書きの部品だけが書く', out); ok('BEAT_QUEST_STORE.update を呼ぶ所は、全部表にある', unknown); ok('表の名前は、今もある物だけ', Object.keys(CALLS).filter((k) => !calls.has(k)));
@@ -43,13 +44,14 @@ const CALLS = {
 // ── 後半: 本物の窓口で、止まる位置を全部試す ──
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), ally = read('data/ally-monsters.js'), imgs = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
 const NAMES = [...Object.keys(CALLS).filter((k) => !CALLS[k].startsWith('-')), 'BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_SAVE_KEYS', 'BEAT_QUEST_TX_KEY', 'beatQuestTurnResolve', 'beatQuestTurnWeeklyBoss', 'beatQuestWeekKey', 'beatQuestMemberKey', 'beatQuestLapStart', 'beatQuestFieldParty', 'beatQuestEquipOf', 'beatQuestArmGiftLeft', 'beatQuestWeaponPlusMax', 'BEAT_QUEST_FORGE', 'beatQuestShardTotal', 'beatQuestPerkPick', 'BEAT_QUEST_PERK_STEPS', 'beatQuestPerkOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestFuseSlots'];
+const on = (f, k) => { const s = part(f), a = new RegExp(`const ${k} = \\w+;`); assert(a.test(s), k); return s.replace(a, `const ${k} = true;`); }; // 公開の印を入れた形で試す
 const prog = new vm.Script([
   imgs.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('data/assistant-masmon-techs.js'), cut(read('data/assistants.js'), 'const BEAT_QUEST_ARM_GIFT_LINES', '// <beat-quest-story-ch1>'),
   part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
   part('39-beat-quest-turn').replace(/const beatQuestAwakeMatsOn = \(\) => [^\n]*/, 'const beatQuestAwakeMatsOn = () => true;').replace(/const beatQuestArmorNewDropsOn = \(\) => [\s\S]*?;/, "const beatQuestArmorNewDropsOn = () => BEAT_QUEST_GEAR_BAG.armorState() === 'ok';"), // 公開の印の後だけの受け取りも試す
-  ...['39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto'].map(part), part('39-beat-quest-arm-gift').split('// 「槍を手に入れた」の札の上に')[0], ...['39-beat-quest-ex', '39-beat-quest-talent', '39-beat-quest-combo', '39-beat-gear-common'].map(part),
+  ...['39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto'].map(part), on('39-beat-quest-gear-craft', 'BEAT_QUEST_GC_ON'), on('39-beat-quest-arm-insc', 'BEAT_QUEST_AI_ON'), part('39-beat-quest-arm-gift').split('// 「槍を手に入れた」の札の上に')[0], ...['39-beat-quest-ex', '39-beat-quest-talent', '39-beat-quest-combo', '39-beat-gear-common'].map(part),
   cut(dungeon, 'const BEAT_GEAR_NONE', '// 保存の窓口。読み書きは1本'), quest.slice(0, quest.indexOf('const useBeatQuestStore')), 'let beatQuestArmReachNow = 10;', cut(quest, 'const beatQuestEquipOf =', '// 遠征(3戦)を始める'), cut(quest, 'const beatQuestArmSet =', 'const BeatQuestKeeperNote'),
-  cut(quest, 'const BEAT_QUEST_TRAIN_SPOTS', '\nconst useBeatQuestTrainDailyLeft'), cut(part('39-beat-quest-auto-ui'), '// クエストバトルを始める。', '// ── 見た目 ──'),
+  cut(quest, 'const BEAT_QUEST_TRAIN_SPOTS', '\nconst useBeatQuestTrainDailyLeft'), cut(part('39-beat-quest-auto-ui'), '// クエストバトルを始める。', '// ── 見た目 ──'), cut(part('39-beat-quest-gear-craft-ui'), 'const beatQuestGcBagOk', '\n// ── 画面'), cut(part('39-beat-quest-arm-insc-ui'), 'const beatQuestAiMoveGo', 'const beatQuestAiName'),
   `const beatQuestStoryLoad = async () => ({ cleared: [1,2,3,4,5,6,7,8,9,10], started: [] }), beatQuestStoryAt = (no) => ({ ch: { chapter: 1 }, ep: { no } }), beatQuestStoryBossOf = (no) => ({ kind: 'boss', id: 'b', sp: 'Golem', name: 'ボス', songId: 'x', hp: 900, atk: 1, speed: 50, lv: no }), beatQuestRankOn = () => false, beatQuestTurnAfter = () => {}, beatQuestAutoStop = () => {};`,
   `this.Q = { ${NAMES.map((n) => `${n}: typeof ${n} === 'undefined' ? null : ${n}`).join(', ')} };`].join('\n;\n'));
 const NOW = Date.UTC(2026, 11, 24, 3), boot = (disk, fail = () => false, blind = () => false) => { // fail … 書けない / blind … 読めない
@@ -102,6 +104,13 @@ const tierUid = (z) => z.S().gear.items.find((x) => x.armorTier).uid, UP = async
 const TEN = async (z) => { await z.BEAT_QUEST_STORE.update((s) => ({ mats: { ...s.mats, shard: 9999 } })); await z.BEAT_QUEST_STORE.update(() => ({ battle: { over: 'win', run: { drop: ['leather_vest'], dropTaken: '', armorOffer: { base: 'leather_vest', armorTier: 3, rarity: 'R' } } } })); await z.beatQuestTakeDrop('leather_vest'); await z.BEAT_QUEST_STORE.update(() => ({ battle: null })); const uid = tierUid(z), plus = () => z.S().gear.items.find((x) => x.uid === uid).plus || 0; for (let i = 0; i < 80 && plus() < 10; i++) await z.beatQuestEnhanceGear(uid); assert.equal(plus(), 10); await z.BEAT_QUEST_STORE.update((s) => ({ mats: { ...s.mats, shard: 0 } })); };
 const OVER = async (z) => { z.win(); const uid = tierUid(z), did = await z.beatQuestEnhanceGear(uid); if (did) assert.equal(z.S().gear.items.find((x) => x.uid === uid).plus, 11); return did; }; // 成功に決めて、必ず +11 にする
 Object.assign(jobs, { '段のある防具を受け取る': [TIER], '段のある防具の強化': [(z) => z.beatQuestEnhanceGear(tierUid(z)), PAY, null, TIER], '段のある防具の分解': [(z) => z.beatQuestSalvageGear([tierUid(z)]), 0, null, TIER], '段のある防具を上限より上へ強化': [OVER, 'lap', null, TEN], '段のある防具の進化': [(z) => z.beatQuestEvolveGear(tierUid(z)), 0, null, UP] });
+// 防具とアクセ・武器の刻印。作った品は段を持つので、袋と控えと周回の記録の3つに書く
+const AW = 'mh_beat_quest_weapons_v3', INSC = () => ({ [AW]: { v: 3, items: [arm('a1', 'spear', { rarity: 'R', insc: [{ id: 'lead', v: 6 }] }), arm('a2', 'spear', { rarity: 'R', uniq: 'later' })] } }), MADE = async (z) => { assert(await z.beatQuestGcCraftGo('leather_vest', 'R')); };
+Object.assign(jobs, {
+  防具とアクセを作る: [(z) => z.beatQuestGcCraftGo('heavy_shield', 'R'), PAY], 防具とアクセの強化: [(z) => z.beatQuestGcPlusGo('g1'), PAY], 防具とアクセを重ねる: [(z) => z.beatQuestGcFuseGo('g1', 'g2')], 防具とアクセを素材で重ねる: [(z) => z.beatQuestGcLootGo('g1')],
+  防具とアクセの刻印を移す: [(z) => z.beatQuestGcMoveGo('g1', 'hp', 'n1'), PAY], 武器の刻印を移す: [(z) => z.beatQuestAiMoveGo('a1', 'lead', 'a2'), PAY, INSC],
+  '作った防具の強化': [(z) => { z.win(); return z.beatQuestGcPlusGo(tierUid(z)); }, 'lap', null, MADE], '作った防具を材料に重ねる': [(z) => z.beatQuestGcFuseGo('g3', tierUid(z)), 0, null, MADE],
+});
 const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 0 }, only = process.argv[2];
 (async () => {
   const need = new Set(Object.values(CALLS).filter((v) => !v.startsWith('-'))); ok('表の「する事」には、どれも止まる位置の試しがある', [...need].filter((k) => !jobs[k])); let runs = 0, twice = 0, later = 0, row = 0;

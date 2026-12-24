@@ -124,7 +124,7 @@ const BeatQuestQuickNote = ({ b, log, ms, onDone }) => {
 };
 // 手に入れた物(武器の品名・素材・かけら・チケット)
 const BeatQuestLapGot = ({ run, shared = 0 }) => (<ul className="bqq-got" data-beat-quest-lap-got>
-  {(run.farmGot || []).map((w) => <li key={w.uid} className={`bqf-${w.rarity}`}><img src={bqgWeaponArt(w)} alt="" draggable={false} /><b>{beatQuestArmItemName(w)}</b><span>{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{w.melt ? `→かけら${w.melt}` : w.later ? '(あとで入る)' : ''}</span></li>)}
+  {(run.farmGot || []).map((w) => <li key={w.uid} className={`bqf-${w.rarity}`}><img src={beatQuestLootArt(w)} alt="" draggable={false} /><b>{beatQuestLootName(w)}</b><span>{beatQuestLootKind(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{w.melt ? `→かけら${w.melt}` : w.later ? '(あとで入る)' : ''}</span></li>)}
   {Object.entries(run.farmMats || {}).filter(([id]) => BEAT_QUEST_MATS[id]).map(([id, n]) => <li key={id}>{bqqMatImg(id)}<b>×{n}</b><span>{BEAT_QUEST_MATS[id]}</span></li>)}
   {run.farmShard ? <li>{BQG_SHARD}<b>×{run.farmShard}</b><span>かけら</span></li> : null}
   {run.farmTicket ? <li>{bqqMatImg('ticket')}<b>×{run.farmTicket}</b><span>修行チケット</span></li> : null}

@@ -178,6 +178,12 @@ const beatQuestGcRoll = ({ kind, spot = '', no = 1, chapter = 1, rate }, uid, rn
 //   いっぱいの時・袋へ書けない時(段の控えが読めない)は、伝説と、書けない時の品を gearOwed(周回の記録の項目)に残し、次に書ける時に渡す。いっぱいの時のほかの品は、かけらに替える。伝説だけは、控えの上限を超えても残す
 //   { got: 見せる並び, farm: 新しい周回の記録, gear?: 書く袋, melt: かけら }。何も落ちず、渡す物も無ければ null
 const BEAT_QUEST_GC_OWED_MAX = 60;
+// 戦いの受け取り(39-beat-quest-farm.jsx・39-beat-quest-auto.jsx)から呼ぶ所。くじ → 持ち物。返る farm(と、ある時だけ gear)を、武器や経験値と同じ1回の更新に入れる
+//   印が切・記録が読めない・何も落ちない時は、farm をそのまま返す。段の控えが読めない間は袋へ書かず、控えに残す(書けない袋を混ぜると、受け取りごと断られる)
+const beatQuestGcGive = (s, farm, kinds, at) => {
+  const r = beatQuestGcOn() && s.farmOk ? beatQuestGcPut(s, farm, beatQuestGcDrops(kinds, at), typeof beatQuestGcReady !== 'function' || beatQuestGcReady()) : null;
+  return r || { got: [], melt: 0, farm };
+};
 const beatQuestGcDrops = (kinds, { spot = '', no = 1, chapter = 1, mul = 1, rateOf, seed, step = 0 }) => {
   if (!beatQuestGcOn()) return []; const rnd = beatQuestRng(((seed || 1) ^ (step + 41) * 2246822519) >>> 0), out = [];
   kinds.forEach((kind, k) => { const { rate, n = 1 } = rateOf(kind); for (let i = 0; i < n; i++) { const it = beatQuestGcRoll({ kind, spot, no, chapter, rate: rate * mul }, `bqa-d${((seed || 1) >>> 0).toString(36)}-${step}-${k}-${i}`, rnd); if (it) out.push(it); } });

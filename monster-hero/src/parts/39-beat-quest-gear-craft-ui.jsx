@@ -59,6 +59,9 @@ const BEAT_QUEST_GC_KINDS = Object.freeze([['weapon', '武器'], ['armor', '防�
 // 左の切り替え。武器の画面(39-beat-quest-farm-ui.jsx・39-beat-quest-auto-ui.jsx)にも同じ物を置く。印が切の間は出ない
 const BeatQuestGcKinds = ({ kind, onKind }) => (beatQuestGcOn() && onKind ? <div className="bqc-kd" role="group" aria-label="育てる物"><style>{BQGC_CSS}</style>{BEAT_QUEST_GC_KINDS.map(([id, name]) => <button key={id} type="button" data-beat-quest-gc-kind={id} aria-pressed={kind === id} onClick={() => onKind(id)}><img src={id === 'weapon' ? bqgWeaponArt({ form: 'sword', rarity: 'N', tier: 1 }) : bqgArmorArt(id === 'armor' ? 'wood_shield' : 'earring', 1)} alt="" draggable={false} />{name}</button>)}</div> : null);
 const beatQuestGcArt = (it) => bqgArmorArt(it.base, bqgRank(it));
+// 落ちた物の並び(武器と、防具・アクセが混ざる)を見せる時の、絵・名前・種類。武器は form、防具とアクセは base を持つ
+const beatQuestLootArt = (x) => (x.base ? beatQuestGcArt(x) : bqgWeaponArt(x)), beatQuestLootName = (x) => (x.base ? beatQuestItemName(x) : beatQuestArmItemName(x));
+const beatQuestLootKind = (x) => (x.base ? (beatQuestGcKind(x) === 'armor' ? '防具' : 'アクセ') : beatQuestArmKindName(x));
 
 // 防具とアクセの「強くする・作る・刻印」。kind … 'armor'|'acc' / tab … 'grow'|'craft'|'insc'
 const BeatQuestGcScreen = ({ story, kind, tab, wide = false, onBack, onTab, onKind, onGo = null, onWear = null, backLabel = '装備へ' }) => {
