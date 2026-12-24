@@ -136,6 +136,21 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
       check('⑤ ふだんは裏の作業だけ・返事が無ければ画面側で固め、次からは頼まない', rows.every((r) => JSON.stringify(r.n) === '[[1,0],[1,1],[0,1]]'), JSON.stringify(rows.map((r) => r.n)));
       await page.close();
     }
+    // ⑥ 裏の作業が途中で止まっても、色が付かないまま残らない(染める・部位の絵・固める、のどこで止まっても、画面側で最後まで作る)
+    {
+      const page = await browser.newPage();
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
+      await page.waitForFunction(() => typeof _canvasPng === 'function' && typeof ALL_PLAYER_MONSTERS !== 'undefined', null, { timeout: 90000 });
+      const rows = await page.evaluate(async () => {
+        const post = Worker.prototype.postMessage, kind = (m) => (m && m.bmp ? 'png' : m && m.ink ? 'mask' : 'dye'); let stop = null, lost = 0; Worker.prototype.postMessage = function (m, ...r) { if (stop === 'all' || kind(m) === stop) { lost++; return undefined; } return post.call(this, m, ...r); };
+        const px = async (im) => { if (im.decode) await im.decode().catch(() => {}); const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 256, 256); return x.getImageData(0, 0, 256, 256).data; }, gap = (a, b) => { let s = 0, n = 0; for (let i = 0; i < a.length; i += 4) if (b[i + 3] > 200) { n++; s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); } return Math.round(s / n / 3 * 10) / 10; };
+        const id = 'Tiger', src = ALL_PLAYER_MONSTERS[id].imgUrl, plain = await px(await msxFxLoadImg(src)), make = async (n, how) => { _dyeRegionMaskCache.clear(); _dyedBakeCache.clear(); lost = 0; stop = how; const t = Date.now(), im = await Promise.race([msxFxDyedImg(id, src, [0, 1, 2, 3, 4, 5].map((k) => `custom:${(k * 60 + 350 + n) % 360}:80:90`)), new Promise((r) => setTimeout(() => r(null), 15000))]); stop = null; const o = { im: im && await px(im), ms: Date.now() - t, lost, off: _dyeMaskWait.off }; _dyeMaskWait.off = false; return o; };
+        _dyeMaskWait.ms = 60; const ok = await make(1, null), out = []; let n = 2; for (const how of ['dye', 'mask', 'png', 'all']) { const q = await make(n++, how); out.push({ how, lost: q.lost, off: q.off, color: q.im ? gap(q.im, plain) : 0, same: q.im ? gap(q.im, ok.im) : 999 }); } return out;
+      });
+      for (const r of rows) check(`⑥ 裏の作業が止まっても色が付く(${{ dye: '染める所', mask: '部位の絵', png: '固める所', all: '全部' }[r.how]})`, r.lost > 0 && r.off && r.color > 8 && r.same < 8, JSON.stringify(r));
+      await page.close();
+    }
     // ②③ 起動して初めてマスモン一覧を開く
     for (const [n, label] of [[40, '②'], [150, '③']]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

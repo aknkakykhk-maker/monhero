@@ -1516,11 +1516,11 @@ const _dyeRecolorWorkerGet = () => {
 const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
   try {
     if (!t || typeof imgUrl !== 'string' || !imgUrl) return null;
-    const worker = _dyeRecolorWorkerGet();
+    const worker = _dyeMaskWait.off ? null : _dyeRecolorWorkerGet();
     if (!worker) return null;
     const url = new window.URL(imgUrl, window.location.href).href;
     const id = ++_dyeRecolorSeq;
-    const blob = await new Promise((resolve) => { _dyeRecolorWaiting.set(id, resolve); worker.postMessage({ id, url, w, h, t, gloss: dye.gloss, sat: dye.sat, shade: dye.shade, floor: dye.floor }); });
+    const blob = await _dyeWorkerAsk(worker, id, { url, w, h, t, gloss: dye.gloss, sat: dye.sat, shade: dye.shade, floor: dye.floor });
     return blob ? window.URL.createObjectURL(blob) : null;
   } catch (_) { return null; }
 };
@@ -1528,7 +1528,13 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
 //   返事が無いままだと、染めた子がずっと元の色で出る。最後の返事から長く待っても来なければ、画面側で作り直してもらう(順番を待っているだけの時は待つ)
 //   1度でも返事が来なければ、次からは頼まない(新しい子を出すたびに待たせない)。あとから返事が届いたら(アプリを裏に回して止まっていただけの時など)、また頼む
 const _dyeWorkerAsk = (worker, id, msg, give = []) => new Promise((resolve) => {
-  let timer = 0; const from0 = Date.now(), look = () => { const left = _dyeMaskWait.ms - (Date.now() - Math.max(from0, _dyeMaskWait.at)); if (left > 0) { timer = setTimeout(look, left); return; } _dyeMaskWait.off = true; _dyeRecolorWaiting.set(id, () => { _dyeMaskWait.off = false; }); resolve(null); };
+  // 待った長さは、1秒ずつ見て足す(アプリを裏に回して止まっていた間は数えない。戻った時に、まとめて「返事なし」にしないため)
+  let timer = 0, left = _dyeMaskWait.ms, seen = _dyeMaskWait.at, at = Date.now();
+  const look = () => {
+    const now = Date.now(); if (_dyeMaskWait.at !== seen) { seen = _dyeMaskWait.at; left = _dyeMaskWait.ms; } else left -= Math.min(2000, now - at); at = now;
+    if (left > 0) { timer = setTimeout(look, Math.min(left, 1000)); return; }
+    _dyeMaskWait.off = true; _dyeRecolorWaiting.set(id, () => { _dyeMaskWait.off = false; }); resolve(null);
+  };
   _dyeRecolorWaiting.set(id, (x) => { clearTimeout(timer); _dyeMaskWait.at = Date.now(); resolve(x); });
   try { worker.postMessage({ id, ...msg }, give); } catch (_) { _dyeRecolorWaiting.delete(id); resolve(null); return; }
   look();
