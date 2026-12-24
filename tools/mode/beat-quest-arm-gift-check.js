@@ -12,7 +12,7 @@ const prog = new vm.Script([
   "const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_story_equip_v1';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};",
   names.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('monster-hero/data/assistant-masmon-techs.js'),
   slice(read('monster-hero/data/assistants.js'), 'const BEAT_QUEST_ARM_GIFT_LINES', '// <beat-quest-story-ch1>'),
-  ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-arm-gift', '39-beat-quest-ex', '39-beat-quest-combo'].map(part),
+  ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-arm-gift', '39-beat-quest-ex', '39-beat-quest-combo'].map((n) => (n === '39-beat-quest-arm-gift' ? part(n).split('// 「槍を手に入れた」の札の上に')[0] : part(n))), // 絵の部品(JSX)は画面で見る
   slice(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'),
   slice(src, 'const BEAT_QUEST_RANK_KEY =', 'const useBeatQuestStore ='), slice(src, 'const beatQuestArmSet =', '// 防ぐ番の「何もしない」'),
   slice(part('80-screen-rhythm-dungeon'), 'const BEAT_GEAR_NONE', 'const beatGearStrictIo'), slice(part('80-screen-rhythm-dungeon'), 'const beatGearArmorStrictGet', '\n};') + '\n};',
@@ -60,7 +60,7 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
     const all = boot(base); await all.store.load(); await all.late({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }); eq(all.val(A).items.length, 12); assert(Object.values(all.val(W)).flat().filter(Boolean).length === 12, '12本とも持ち手がいる'); eq(new Set(Object.values(all.val(W)).flat().filter(Boolean)).size, 12);
     const one = boot(base); await one.store.load(); await one.late({ cleared: [1, 2] }); assert(Object.values(one.val(W)).every((l) => l.slice(1).every((x) => !x)), '枠が1つの間は1本だけ');
     for (let no = 1; no <= 10; no++) { const l = z.script(no); assert(l.length >= 4 && l.at(-1).band && l.every((x) => !/\{(pick|j1|j2)\}/.test((x.t || '') + (x.fxText || ''))), `第${no}話の台詞`); }
-    eq(z.script(3, 'after').length, 3);
+    eq(z.script(3, 'after').length, 3); eq(z.script(6).at(-1).weaponArt, ['sword', 'katana'], '札に出す武器の絵'); eq(z.script(3, 'after').at(-1).weaponArt, ['greatsword']);
   }
   { const z = boot({ ...base, mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] } }); await z.store.load(); await z.late({ cleared: [1, 2, 3] }); eq(z.val('mh_beat_quest_weapons_v2'), { items: [{ uid: 'o1', zz: 1 }] }, '前の武器に触れない'); }
   { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 3 && at.every((l) => l.includes('gift')), 'お話の画面が、受け取る場面を閉じた合図を返す'); }
