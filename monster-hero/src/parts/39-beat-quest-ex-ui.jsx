@@ -14,7 +14,8 @@ const BEAT_QUEST_EX_CSS = `
 .bqx-g em{font-size:19px;font-style:italic;letter-spacing:-.5px}.bqx-g b{font-size:22px;font-variant-numeric:tabular-nums}.bqx-g b small{font-size:12px;margin-left:1px}
 .bqx-g .up{position:absolute;z-index:4;right:0;bottom:calc(100% - 2px);padding:3px 7px;font-size:15px;line-height:1;color:#fff;background:#1b110b;border-bottom:3px solid var(--c);animation:bqxUp 1.5s ease-out both}
 .bqx-g.full{min-height:44px}.bqx-g.full .tube{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 0 14px 4px var(--c)}.bqx-g.full em{font-size:22px}.bqx-g.full b{font-size:17px}
-.bqx-g.full em,.bqx-g.full b{text-shadow:0 0 7px var(--c),0 2px 0 #160a05,2px 0 0 #160a05,-2px 0 0 #160a05,0 -2px 0 #160a05}
+.bqx-g.full em,.bqx-g.full b{text-shadow:0 0 5px #160a05,0 0 9px #160a05;-webkit-text-stroke:6px #160a05;paint-order:stroke;letter-spacing:.5px}
+.bqp-mem:has(.bqx-g.full) .gt{position:relative;z-index:3}.bqp-mem:has(.bqx-g.full) .gt b{text-shadow:0 0 3px #fff4d8,0 0 3px #fff4d8,0 0 5px #fff4d8,0 0 7px #fff4d8}
 .bqx-g .zap{position:absolute;z-index:2;inset:-13px -8px;overflow:hidden;pointer-events:none}.bqx-g .zap i{position:absolute;left:0;top:0;width:800%;height:100%;background:var(--z) 0 0/100% 100% no-repeat;animation:bqxZap 1.04s steps(8) infinite}
 .bqp-mem:nth-child(2) .zap i{animation-delay:-.39s}.bqp-mem:nth-child(3) .zap i{animation-delay:-.78s}
 .bqx-g .zap.tip{inset:-5px auto -5px 0;width:34px;margin-left:-19px}.bqx-g.trio .zap{inset:-24px -17px -18px}.bqx-g.trio .tube{box-shadow:0 0 0 2px #fff,0 0 0 5px #ffd23f,0 0 20px 8px var(--c)}
