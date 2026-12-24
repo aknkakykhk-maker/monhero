@@ -44,7 +44,8 @@ const BEAT_QUEST_EX = Object.freeze({
   Orihime: beatQuestExRow('星合の刻', '星の一撃。仲間の技に続けて追い打ち', [['hit', 25], ['bolt', 'mates', 0.2, 1, 3]], '自分の技にも追い打ち', [['bolt', 'me', 0.3, 1, 3]]),
 });
 // ゲージ(満タン100): 自分の番の演奏・防ぐ番の演奏(立っている全員)。成績 95%・80%・60%・それより下。与えたダメージでは変わらない(支える役も同じ速さ)
-const BEAT_QUEST_EX_RULE = Object.freeze({ max: 100, at: Object.freeze([0.95, 0.8, 0.6]), own: Object.freeze([30, 25, 20, 12]), guard: Object.freeze([10, 8, 6, 4]), bossStart: 40, bossRate: 0.8, rank: 4, bloomNeed: 5, takeMax: 0.6, critMax: 60 });
+// left … 単発で撃った子に残るゲージ(合体技に入った子は 0)/ moodUp・moodMax … その戦いで単発を撃つたびに、次の合体技の一撃が大きくなる割合と回数の上限(r1223-335)
+const BEAT_QUEST_EX_RULE = Object.freeze({ max: 100, left: 30, moodUp: 0.25, moodMax: 3, at: Object.freeze([0.95, 0.8, 0.6]), own: Object.freeze([30, 25, 20, 12]), guard: Object.freeze([10, 8, 6, 4]), bossStart: 40, bossRate: 0.8, rank: 4, bloomNeed: 5, takeMax: 0.6, critMax: 60 });
 const beatQuestExOf = (sp) => (Object.hasOwn(BEAT_QUEST_EX, sp) ? BEAT_QUEST_EX[sp] : null);
 const beatQuestExStep = (rate) => { const k = BEAT_QUEST_EX_RULE.at.findIndex((a) => beatQuestArmRate(rate) + 1e-9 >= a); return k < 0 ? 3 : k; };
 // 成績は、ゲージをためた時の演奏の平均を覚えておき(xq)、撃つ時の大きさに使う(撃つ前に、大きさを見せられる)
@@ -115,18 +116,25 @@ const beatQuestExRun = (st, i, parts, q, team) => {
 };
 // 撃つ: 満タンの子を1〜3体。組が合体技の表(39-beat-quest-combo.jsx)にあれば、それぞれの EX の上に合体技の分が足される。
 //   番は進まない(その後、いつもどおり技を選ぶ)。だれも撃てない時は、そのままの状態を返す
+// 次の合体技の一撃に掛ける数(単発を撃った回数ぶん)
+const beatQuestExMood = (st) => 1 + BEAT_QUEST_EX_RULE.moodUp * Math.min(BEAT_QUEST_EX_RULE.moodMax, Math.max(0, Number(st && st.xMood) || 0));
+const beatQuestExForce = (m) => Math.max(Number(m.pow) || 0, Number(m.wise) || 0) || Number(m.atk) || 0;
 const beatQuestExFire = (st0, list) => {
   const now = beatQuestTurnNow(st0), ready = beatQuestExReady(st0), go = [...new Set(Array.isArray(list) ? list : [])].filter((i) => ready.includes(i)).slice(0, 3);
   if (!go.length || !now || now.who !== 'ally') return st0;
   const st = JSON.parse(JSON.stringify(st0)), rows = [];
   const hit = beatQuestComboFind(go.map((i) => st.members[i].sp)), team = hit ? hit.at.map((k) => go[k]) : [], has = (k) => !!hit && hit.c.parts.some((p) => p[0] === k);
-  const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
+  // サポートの合体技(kind aid)は、合体した子の EX の一撃と反撃も出さない(強化・回復などは残る)
+  const aid = !!hit && hit.c.kind === 'aid';
+  const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((aid && (k === 'hit' || k === 'counter')) || (k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
   const cq = team.length ? team.reduce((n, i) => n + st.members[i].xq, 0) / team.length : 0;
   for (const i of go) {
-    const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = 0; m.xc = (Number(m.xc) || 0) + 1;
+    const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = team.includes(i) ? 0 : BEAT_QUEST_EX_RULE.left; m.xc = (Number(m.xc) || 0) + 1;
     rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i), q) });
   }
-  const cv = hit ? beatQuestExRun(st, team[0], pick(hit.c.parts, team[0]), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
+  const lead = team.length ? team.reduce((a, i) => (beatQuestExForce(st.members[i]) > beatQuestExForce(st.members[a]) ? i : a), team[0]) : 0; // 威力は、合体した子の中でいちばん強い子の力(選んだ順では変わらない)
+  const mood = beatQuestExMood(st), cv = hit ? beatQuestExRun(st, lead, pick(hit.c.parts, lead).map((p) => (p[0] === 'hit' ? [p[0], p[1] * mood, ...p.slice(2)] : p)), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
+  st.xMood = (hit ? 0 : Math.max(0, Number(st.xMood) || 0)) + go.filter((i) => !team.includes(i)).length;
   st.log.push({ k: 'ex', i: go[0], list: rows, ...(hit ? { combo: hit.c.id, team, cv } : {}), v: rows.reduce((n, x) => n + x.v, cv) }); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
   return st;
 };
