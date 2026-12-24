@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   { // r1223-181・r1223-187(社長「右のコンボ数とかとレーンがかぶって見えなくなる」→「両方入れる」)・r1223-214(社長の選択「3つとも直す」)
-    date: "2026-12-24 10:35", seenAliases:['update-1df4mzz'], type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY と横の画面で、ノーツが見やすくなりました',
+    date: "2026-12-24 11:28", seenAliases:['update-1df4mzz'], type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY と横の画面で、ノーツが見やすくなりました',
     items:[
       '■SINGULARITY で、道とノーツが隠れにくくなりました',
       'モンヒロビートの SINGULARITY で、右上のコンボ数を小さくして、道やノーツを隠しにくくしました。',
@@ -50,6 +50,12 @@ const CHANGELOG = [
       '■横の画面で、叩く直前のノーツが見えるようになりました',
       'MARVELOUS などの文字を、叩く線の下へ移しました。ノーツが文字の後ろに隠れなくなります。',
       '縦の画面の文字の場所と、ノーツの位置・叩くタイミング・スコアは変わりません。',
+    ],
+  },
+  { // r1223-196・r1223-250(社長「2つだけ描き直す」→ 放牧・AUTO とも案A)
+    date: "2026-12-24 11:28", type:'update', group:'ui', status:'new', minor:true, title:'M/B管理の絵を、中身が分かる絵にそろえました',
+    items:[
+      '放牧設定は牧場の小屋、AUTO設定は歯車など、7つの入口の絵が新しくなりました。',
     ],
   },
   { // r1223-177・r1223-186・r1223-189
