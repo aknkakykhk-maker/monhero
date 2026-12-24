@@ -2,7 +2,7 @@
 // ビートクエストの「減らして増やす」「1回だけ受け取る」が、全部1つの部品(beatQuestSaveKeys・80-screen-rhythm-quest.jsx)を通り、
 // 書き込みのどこで止まっても「する前」か「した後」のどちらかに丸ごとそろう事を確かめる。本物の端末には書かない。
 //   node tools/mode/beat-quest-commit-check.js [する事の名前]
-//   2つの操作を続けて故障させる試しは beat-quest-commit-chain-check.js(同じファイルを「続けて」で回す)・防具とアクセと武器の刻印は beat-quest-commit-craft-check.js(同じファイルを「防具とアクセ」で回す。1つが60秒を超えないように分けている)
+//   2つの操作を続けて故障させる試しは beat-quest-commit-chain-check.js と beat-quest-commit-chain-inherit-check.js(同じファイルを「続けて」「続けて継承」で回す)・防具とアクセと武器の刻印は beat-quest-commit-craft-check.js(同じファイルを「防具とアクセ」で回す。1つが60秒を超えないように分けている)
 // 前半(見張り): 部品の外で保存を書く所があれば落ちる。BEAT_QUEST_STORE.update を呼ぶ所は下の表 CALLS にのせる。表に無い物が増えたら落ちる
 //   新しい受け取りや支払いを足したら: 表に名前を足し、値を 'する事の名前' にして、jobs に同じ名前の試しを1つ書く。減る物も増える物もなければ '-' で始まる理由を書く
 // 後半: 本物の保存の窓口と装備の袋をつなぎ、jobs の全部を、書き込みの全部の位置 × 止まり方3つで回す
@@ -142,7 +142,7 @@ const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 
     if (!seen.before) ng.push('書けなかった回を1つも見ていない'); ok(`${name}(書き込み ${places}か所・前 ${seen.before}・後 ${seen.after})`, ng);
   }
   // 2つの操作を続け、どちらでも書けない所を作る(段のある防具を持つ)。終わりに見えるのは「どちらも前・1つ目だけ・2つ目だけ・両方」のどれかで、できたと答えた物は必ず入っている。段も控えも残る
-  if (only === '続けて') for (const [nameA, goA, prep = TIER, lap = 500] of [['段を上限より上へ強化', OVER, TEN], ['段の強化', (z) => z.beatQuestEnhanceGear(tierUid(z))], ['段の防具を捨てずに覚醒', (z) => z.beatQuestAwakenMember(z.beatQuestMemberKey(z.S().party.members[0]))]]) for (const [nameB, goB] of [['装備を捨てる', (z) => z.beatQuestDiscardGear('n1')], ['継承', (z) => z.beatQuestInheritGear('g3', 'marv', 'g1')]]) { if (nameB === '継承' && !nameA.startsWith('段の強化')) continue; // 60秒に収める
+  if (only === '続けて' || only === '続けて継承') for (const [nameA, goA, prep = TIER, lap = 500] of [['段を上限より上へ強化', OVER, TEN], ['段の強化', (z) => z.beatQuestEnhanceGear(tierUid(z))], ['段の防具を捨てずに覚醒', (z) => z.beatQuestAwakenMember(z.beatQuestMemberKey(z.S().party.members[0]))]]) for (const [nameB, goB] of [['装備を捨てる', (z) => z.beatQuestDiscardGear('n1')], ['継承', (z) => z.beatQuestInheritGear('g3', 'marv', 'g1')]]) { if ((nameB === '継承' && !nameA.startsWith('段の強化')) !== (only === '続けて継承')) continue; // 60秒に収めるため、2つの検査に分けて回す
     const ng = [], disk0 = nameA.startsWith('段の強化') || prep === TEN ? base(0, lap) : base(500, 0), start = async (disk, fail) => { const z = boot(disk, fail); await z.BEAT_QUEST_STORE.load(); return z; }; await prep(await start(disk0)); const states = {}; let most = [0, 0], tries = 0;
     for (const [k, a, b] of [['--', 0, 0], ['A-', 1, 0], ['-B', 0, 1], ['AB', 1, 1]]) { const d = { ...disk0 }, z = await start(d); let n = z.sets.length; if (a) { assert(await goA(z)); most[0] = z.sets.length - n; } n = z.sets.length; if (b) { assert(await goB(z)); most[1] = Math.max(most[1], z.sets.length - n); } states[await look(d)] = k; } assert.equal(Object.keys(states).length, 4);
     for (let i = 0; i < most[0]; i++) for (const lenA of [1, 3, 4]) for (let j = 0; j < most[1] + 6; j += 1) for (const [lenB, crash] of [[1, false], [2, false], [1, true]]) { let n = 0, at = -1, len = 0, snap = null; const d = { ...disk0 }, z = await start(d, () => { const k = n++, no = at >= 0 && k >= at && k < at + len; if (crash && at === j && k === j + 1 && len === lenB) snap = snap || { ...d }; return no; });
