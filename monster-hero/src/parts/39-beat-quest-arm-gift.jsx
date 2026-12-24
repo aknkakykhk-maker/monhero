@@ -45,13 +45,22 @@ const beatQuestArmGiftDue = (s) => {
   const run = s && s.battle && s.battle.run; if (!run || !run.story || run.nextPhase || run.step + 1 !== run.foes.length - 1 || !s.armOk) return 0;
   return s.arms.items.length < BEAT_QUEST_WEAPON_BAG_MAX && beatQuestArmGiftLeft(s.arms, run.story, 'before').length ? run.story : 0;
 };
-// 「立ち向かう」: 受け取る武器があれば、場面 → 渡す → 次の戦い。書けなくても戦いへ進む
-let beatQuestArmGiftBusy = false;
+// 戦いと戦いの間に流す場面(1回の戦いの道のりで1度だけ)。mid … 1戦目の後(第1話)/ gift … 山場の前(第1話はボスの前の文も続けて流す)
+//   お話を初めて進めている時だけ。負けてやり直した時は、この画面を開いている間に見た分を流さない(保存はしない)
+const beatQuestSceneSeen = new Set();
+const beatQuestRunScene = (s) => {
+  const run = s && s.battle && s.battle.run, at = run && run.story && !run.nextPhase && !run.train ? beatQuestStoryAt(run.story) : null; if (!at) return null;
+  const no = run.story, next = run.step + 1, last = run.foes.length - 1, split = run.firstClear === true && !run.replayPlan && Array.isArray(at.ep.mid), id = (k) => `bq_ch${at.ch.chapter}_ep${at.ep.no}_${k}`;
+  if (split && next === 1 && last > 1 && !beatQuestSceneSeen.has(`${no}-mid`)) return { id: id('mid'), key: `${no}-mid`, no: 0 };
+  const gift = beatQuestArmGiftDue(s); if (next !== last) return null;
+  return gift || (split && !beatQuestSceneSeen.has(`${no}-boss`)) ? { id: id('gift'), key: `${no}-boss`, no: gift } : null;
+};
+// 「次の戦いへ」: 流す場面があれば、場面 → 武器を渡す → 次の戦い。武器を書けなくても戦いへ進む
+let beatQuestRunGoBusy = false;
 const beatQuestRunGo = () => {
-  const no = beatQuestArmGiftDue(BEAT_QUEST_STORE.get()), at = no ? beatQuestStoryAt(no) : null;
-  if (!at) { void beatQuestRunAdvance(); return; }
-  if (beatQuestArmGiftBusy) return; beatQuestArmGiftBusy = true;
-  beatQuestPlayStory(`bq_ch${at.ch.chapter}_ep${at.ep.no}_gift`, () => { void beatQuestArmGiftTake(no, 'before').catch(() => false).then(() => beatQuestRunAdvance()).finally(() => { beatQuestArmGiftBusy = false; }); });
+  const x = beatQuestRunScene(BEAT_QUEST_STORE.get()); if (!x) { void beatQuestRunAdvance(); return; }
+  if (beatQuestRunGoBusy) return; beatQuestRunGoBusy = true;
+  beatQuestPlayStory(x.id, () => { beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestArmGiftTake(x.no, 'before').catch(() => false) : Promise.resolve()).then(() => beatQuestRunAdvance()).finally(() => { beatQuestRunGoBusy = false; }); });
 };
 
 // 台詞は data/assistants.js の BEAT_QUEST_ARM_GIFT_LINES(お話の台本の置き場)
