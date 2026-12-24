@@ -11,9 +11,10 @@ const BEAT_QUEST_RUSH_RESULT_CSS = `
 .bqrr-ex b{font-size:13px;font-weight:900;white-space:nowrap}.bqrr-ex em{margin-left:3px;padding:0 5px;background:#c23b22;border:1px solid #fff0d0;color:#fff;font-style:normal;visibility:hidden}.bqrr-ex .up em{visibility:visible}.bqrr-ex i{position:relative;height:8px;background:#201a13;border:1px solid #826441;overflow:hidden}.bqrr-ex i u{position:absolute;inset:0;transform-origin:0 50%;background:#ff5a36}.bqrr-ex i u+u{background:#d9a52c}.bqrr-ex small{font-size:11px;white-space:nowrap}.bqrr-ex small b{font-size:16px;line-height:1}.bqrr-ex p{grid-column:1/-1;margin:0;padding-top:4px;border-top:1px solid #b9935f;font-size:11px;color:#8c1f14}
 .bqrr-low{display:contents}.bqrr-dr{flex:0 1 auto;min-height:0;max-height:252px;overflow-y:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:start;gap:6px;padding:10px 12px 0}
 .bqrr-d{grid-column:span 2;display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:4px;align-items:center;padding:4px;background:#201a13d0;border-bottom:3px solid var(--fr,#cfc7b6);font-size:11px;white-space:nowrap}.bqrr-d>:is(img,svg){width:38px;height:38px;object-fit:contain}.bqrr-d u{display:block;text-decoration:none;font-size:16px;font-weight:900;line-height:1.1;color:#fff6dc}
-.bqrr-d.w{grid-column:span 3;grid-template-columns:64px minmax(0,1fr)}.bqrr-d.w>img{width:62px;height:62px}.bqrr-d.w b{display:block;font-size:13px;font-weight:900;line-height:1.25;white-space:normal;word-break:auto-phrase}.bqrr-d.w small{font-size:11px;color:var(--fr)}.bqrr-d.c{grid-column:span 4;--fr:#7bd88f;grid-template-columns:38px auto minmax(0,1fr)}.bqrr-d.c small{padding-right:4px;color:#ebd6b8;font-size:11px;text-align:right}.bqrr-msg{grid-column:1/-1;margin:0;padding:14px 8px;background:#201a13d0;text-align:center}
-.bqrr-ft{flex:none;display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;padding:12px 12px calc(14px + var(--mh-sa-bottom,0px))}.bqrr-ft button{min-height:50px;padding:0 4px;border:1px solid #826441;background:#44392b;box-shadow:0 2px 0 #20180f;color:#ffefd7;font-size:13px;font-weight:900;white-space:nowrap}.bqrr-ft button.go{border:3px solid #d9b25c;background:linear-gradient(#4c7e6c 50%,#3c6858 50%);box-shadow:0 0 0 1px #2a2014,0 4px 0 1px #20180f;color:#fff6dc;font-size:16px}.bqrr-ft button:active{transform:translateY(2px);box-shadow:none}
-@media(max-width:340px){.bqrr-t b{font-size:34px}.bqrr-ex{gap:4px 6px;padding:6px 8px}.bqrr-ex>div{grid-template-columns:30px minmax(0,1fr);column-gap:3px}.bqrr-ex .f{width:30px;height:30px}.bqrr-ex small{font-size:10px}.bqrr-ex small b{font-size:13px}.bqrr-ex em{padding:0 2px}.bqrr-dr{padding:8px 8px 0;gap:4px}.bqrr-d{grid-template-columns:30px minmax(0,1fr);column-gap:2px;padding:3px;font-size:10px}.bqrr-d>:is(img,svg){width:30px;height:30px}.bqrr-d.w{grid-template-columns:46px minmax(0,1fr)}.bqrr-d.w>img{width:44px;height:44px}.bqrr-d.c{grid-template-columns:30px auto minmax(0,1fr)}.bqrr-ft{padding:8px 8px calc(12px + var(--mh-sa-bottom,0px))}}
+.bqrr-d.w{grid-column:span 3;grid-template-columns:64px minmax(0,1fr)}.bqrr-d.w>img{width:62px;height:62px}.bqrr-d.w b{display:block;font-size:13px;font-weight:900;line-height:1.25;white-space:normal;word-break:auto-phrase}.bqrr-d.w small{font-size:11px;white-space:normal;color:var(--fr)}.bqrr-d.c{grid-column:span 4;--fr:#7bd88f;grid-template-columns:38px auto minmax(0,1fr)}.bqrr-d.c small{padding-right:4px;color:#ebd6b8;font-size:11px;text-align:right}.bqrr-msg{grid-column:1/-1;margin:0;padding:14px 8px;background:#201a13d0;text-align:center}
+.bqrr .bqrr-ft{flex:none;display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;padding:12px 12px calc(14px + var(--mh-sa-bottom,0px))}.bqrr-ft.mhqg{height:auto;background:none;isolation:auto}.bqrr-ft .mhg-plate{min-width:0;min-height:50px;padding:0 2px;font-size:13px;white-space:nowrap}.bqrr-ft .mhg-plate:not(.thin){font-size:16px}
+.bqrr-wait{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:inherit}.bqrr-wait p{margin:0;opacity:0;animation:bqrrWait .2s .5s forwards}@keyframes bqrrWait{to{opacity:1}}
+@media(max-width:340px){.bqrr-t b{font-size:34px}.bqrr-ex{gap:4px 6px;padding:6px 8px}.bqrr-ex>div{grid-template-columns:30px minmax(0,1fr);column-gap:3px}.bqrr-ex .f{width:30px;height:30px}.bqrr-ex small{font-size:10px}.bqrr-ex small b{font-size:13px}.bqrr-ex em{padding:0 2px}.bqrr-dr{padding:8px 8px 0;gap:4px}.bqrr-d{grid-template-columns:30px minmax(0,1fr);column-gap:2px;padding:3px;font-size:10px}.bqrr-d>:is(img,svg){width:30px;height:30px}.bqrr-d.w{grid-template-columns:46px minmax(0,1fr)}.bqrr-d.w>img{width:44px;height:44px}.bqrr-d.c{grid-template-columns:30px auto minmax(0,1fr)}.bqrr .bqrr-ft{padding:8px 8px calc(12px + var(--mh-sa-bottom,0px))}.bqrr-ft .mhg-plate.thin{font-size:12px;letter-spacing:-.3px}}
 .bqrr.wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.bqrr.wide .bqrr-low{display:flex;flex-direction:column;min-width:0;min-height:0;padding-right:var(--mh-sa-right,0px)}.bqrr.wide .bqrr-dr{flex:1 1 0;max-height:none;align-content:center}`;
 // 山の置き場所: 下の段から [横, 高さ, 傾き]。ボスは真ん中の上。隊は山の後ろに立つ(だれも踏まない)
 const BEAT_QUEST_RUSH_PILE = Object.freeze([[0, -0.1, -20], [-0.86, -0.1, 70], [0.84, -0.1, 28], [-1.62, -0.1, -78], [1.6, -0.1, 80], [-1.12, 0.46, -50], [1.12, 0.46, 62]]);
@@ -23,23 +24,37 @@ const beatQuestRushPile = (last) => {
   return { foes: list.slice(-slots.length).map((sp, i) => ({ sp, at: slots[i] })), boss: last.run.kills.includes('boss') };
 };
 // 1体の経験値。前の分(金)から、もらった分(赤)が伸びる。いっぱいになったら Lv が上がり、0 から伸び直す
-const BeatQuestRushExp = ({ m, exp }) => {
+const BeatQuestRushExp = ({ m, exp, go = true }) => {
   const from = beatQuestLevelOf(m.exp), to = beatQuestLevelOf(m.exp + exp), [s, setS] = React.useState({ lv: from.lv, gold: from.into / from.need, red: from.into / from.need, up: false });
   React.useEffect(() => {
+    if (!go) return undefined; // 絵がそろって画面が見えてから伸びる
     const end = { lv: to.lv, gold: to.lv > from.lv ? 0 : from.into / from.need, red: to.into / to.need, up: to.lv > from.lv };
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches) { setS(end); return undefined; }
     const ts = []; if (end.up) { ts.push(setTimeout(() => setS((x) => ({ ...x, red: 1 })), 300), setTimeout(() => setS({ ...end, red: 0 }), 900), setTimeout(() => setS(end), 960)); } else ts.push(setTimeout(() => setS(end), 300));
     return () => ts.forEach(clearTimeout);
-  }, [m.exp, exp]);
+  }, [m.exp, exp, go]);
   const bar = (v) => ({ transform: `scaleX(${Math.max(0, Math.min(1, v))})` });
   return (<div className={s.up ? 'up' : ''} data-bqrr-exp={exp}><span className="f" style={{ overflow: 'hidden' }}><BeatQuestFace m={m} size={38} /></span><b>Lv.{s.lv}<em>UP</em></b><i><u style={{ ...bar(s.red), transition: s.up && s.red === 0 ? 'none' : 'transform .55s ease-out' }} /><u style={bar(s.gold)} /></i><small>経験値 <b>+{exp.toLocaleString()}</b></small></div>);
+};
+// 結果の絵がそろうまで待つ(染めた相棒は焼けるまで空の枠になる)。受け取りが終わってから見る。読めない絵があっても3秒で開く
+const BEAT_QUEST_RUSH_WAIT = 3000;
+const useBeatQuestRushReady = (box, saving, bg) => {
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    if (ready || saving) return undefined;
+    const back = new Image(); back.src = bg; const from = Date.now();
+    const look = () => { const all = box.current ? [...box.current.querySelectorAll('img')] : []; if (Date.now() - from > BEAT_QUEST_RUSH_WAIT || (all.length && [back, ...all].every((x) => x.complete && x.getAttribute('src') !== BEAT_QUEST_BLANK_IMG))) setReady(true); };
+    const t = setInterval(look, 60); return () => clearInterval(t);
+  }, [ready, saving, bg]);
+  return ready;
 };
 const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   const wide = useBeatQuestWide(), [, tick] = React.useState(0);
   React.useEffect(() => { last.on = () => tick((n) => n + 1); return () => { last.on = null; }; }, [last]);
-  const g = last.got, pile = beatQuestRushPile(last), fade = g && Number.isFinite(g.fade) ? g.fade : 1, busy = last.state === 'saving';
+  const g = last.got, pile = beatQuestRushPile(last), fade = g && Number.isFinite(g.fade) ? g.fade : 1, busy = last.state === 'saving', box = React.useRef(null), ready = useBeatQuestRushReady(box, busy, last.bg);
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
-  return (<div data-mh-screen data-beat-quest data-bqrr className={`mhbq bqrr${wide ? ' wide' : ''}`}><style>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</style>
+  return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><style>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</style>
+    {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
     <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>
       {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}
       {pile.boss ? <div style={at([0, 0.12, 1.7])}><img src={beatQuestMonImg(last.bossLook)} alt="" draggable={false} style={{ transform: 'rotate(82deg)' }} /></div> : null}
@@ -49,17 +64,17 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
       {g && g.best ? <div className="bqrr-new" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 'auto' }}>最高記録</div> : null}
     </div>
     <div className="bqrr-low">
-      {g && g.exp > 0 ? <div className="bqrr-ex">{last.team.slice(0, 3).map((m, i) => <BeatQuestRushExp key={i} m={m} exp={g.exp} />)}{fade < 1 ? <p>隊のLvが、この話より高いので 経験値 −{Math.round((1 - fade) * 100)}%</p> : null}</div> : null}
+      {g && g.exp > 0 ? <div className="bqrr-ex">{last.team.slice(0, 3).map((m, i) => <BeatQuestRushExp key={i} m={m} exp={g.exp} go={ready} />)}{fade < 1 ? <p>隊のLvが、この話より高いので 経験値 −{Math.round((1 - fade) * 100)}%</p> : null}</div> : null}
       <div className="bqrr-dr">
         {busy ? <p className="bqrr-msg">受け取っています…</p> : last.state === 'failed' ? <p className="bqrr-msg">保存できませんでした。<br />もう一度受け取ってください</p> : null}
-        {g ? <>{(g.got || []).map((w) => <div key={w.uid} className={`bqrr-d w bqf-${w.rarity}`}><img src={bqgWeaponArt(w)} alt="" draggable={false} /><span><b>{beatQuestArmKindName(w)}</b><small>{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</small></span></div>)}
+        {g ? <>{(g.got || []).map((w) => <div key={w.uid} className={`bqrr-d w bqf-${w.rarity}`}><img src={bqgWeaponArt(w)} alt="" draggable={false} /><span><b>{beatQuestArmItemName(w)}</b><small>{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</small></span></div>)}
           {mats.map(([k, n]) => <div key={k} className="bqrr-d"><img src={BEAT_QUEST_MAT_ART[k]} alt="" draggable={false} /><span>{BEAT_QUEST_RUSH_MAT_NAMES[k] || '素材'}<u>×{n}</u></span></div>)}
           {g.shard > 0 ? <div className="bqrr-d"><img src={BEAT_QUEST_MAT_ART.shard} alt="" draggable={false} /><span>かけら<u>×{g.shard}</u></span></div> : null}
           {g.ticket > 0 ? <div className="bqrr-d"><img src={BEAT_QUEST_MAT_ART.ticket} alt="" draggable={false} /><span>修行チケット<u>×{g.ticket}</u></span></div> : null}
           {g.common > 0 ? <div className="bqrr-d c"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#2f7a4a" stroke="#d9f5c8" strokeWidth="3" /><path d="M24 11l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="#fff3b0" /></svg><span>共通経験値<u>+{g.common.toLocaleString()}</u></span><small>好きな1体に使える</small></div> : null}
           {!last.run.kills.length ? <p className="bqrr-msg">1体も倒せませんでした。<br />やさしい難易度から試してみましょう</p> : null}</> : null}
       </div>
-      <div className="bqrr-ft"><button type="button" disabled={busy} onClick={onBack}>← 話へ戻る</button><button type="button" disabled={busy} onClick={onPick}>曲を選ぶ</button>{last.state === 'failed' ? <button type="button" className="go" onClick={() => beatQuestRushSave(last)}>受け取り直す</button> : <button type="button" className="go" disabled={busy} onClick={onAgain}>もう一回 ▶︎</button>}</div>
+      <div className="bqrr-ft mhqg"><PlateButton thin data-bqrr-back disabled={busy} onClick={onBack}>← 話へ戻る</PlateButton><PlateButton thin data-bqrr-pick disabled={busy} onClick={onPick}>曲を選ぶ</PlateButton>{last.state === 'failed' ? <PlateButton data-bqrr-retry onClick={() => beatQuestRushSave(last)}>受け取り直す</PlateButton> : <PlateButton data-bqrr-again disabled={busy} onClick={onAgain}>もう一回 ▶</PlateButton>}</div>
     </div>
   </div>);
 };
