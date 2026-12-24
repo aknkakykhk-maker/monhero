@@ -7,7 +7,7 @@
 // 見るもの:
 //   ・表示どうし・表示とマスモンの絵が重ならない・画面の外へ出ない
 //   ・表示とマスモンが、道(空中のある譜面では、空中の面のふち)に入り込まない … 叩く邪魔をしない。コンボは、数と下の字を別々に、色の付いている所で測る
-//   ・空中と地上の判定の字が、重ならない・判定線にかからない・道の真ん中にある
+//   ・空中と地上の判定の字が、重ならない・判定線にかからない・道の真ん中にある。横の画面では、地上の字が判定線の下にある(ノーツを隠さない)
 //   ・コンボの段が上がる・桁が増える瞬間に、数字をその場で焼かない(先に少しずつ焼いてある)
 //   ・始まりの幕のジャケットが、その場所から棒へ飛んで吊られる(幕を作り替えた時に出発点を見失って、飛ばなくなった事がある・2026-12-23 r1223-156)。演出を軽くする設定・吊り画面が無い段では飛ばない
 //   ・ページのエラーが無い
@@ -106,7 +106,11 @@ async function run(browser, view) {
       const words = [['地上の字', '[data-rhythm-judgment-display]'], ['空中の字', '[data-rhythm-sky-judgment-display]']].map(([n, s]) => [n, inkOf(document.querySelector(`${s} [data-hl-ink]`))]).filter((x) => x[1]);
       if (words.length === 2) { const [p, q] = words.map((x) => x[1]), y = Math.min(p.b, q.b) - Math.max(p.t, q.t); if (y > 1) out.push(`空中と地上の判定の字が重なる(${y.toFixed(0)}px)`); }
       const H0 = a.b - a.t, lineY = a.t + H0 * RHYTHM_JUDGMENT_LINE_Y.ratio, skyY = document.querySelector('[data-rhythm-sky-judgment-display]') ? lineY - H0 * RHYTHM_SKY_LIFT.ratio : 0; for (const [n, r] of words) for (const [m2, y] of [['地上の線', lineY], ['空中の線', skyY]]) if (y && r.t < y - 2 && r.b > y + 2) out.push(`${n}が${m2}にかかる`);
-      if (!main.hasAttribute('data-hl-tight')) for (const [n, r] of words.filter((x) => x[0] === '地上の字')) { const dx = (r.l + r.r) / 2 - (a.l + a.r) / 2; if (Math.abs(dx) > 3) out.push(`${n}が道の真ん中から ${dx.toFixed(1)}px ずれる`); }   // 空中と、背の低い画面の地上は、FAST/SLOW が横に付くので見ない
+      // 横の画面では、地上の字を判定線の下(ノーツが来ない所)へ置く。線の上だと、叩く直前のノーツを隠す(2026-12-24 r1223-214 社長の選択)。線の下が狭い設定(判定線の高さが低い)のときだけ、線の上のまま
+      const low = main.getAttribute('data-hl-low'), wideNow = a.r - a.l > H0; if (!wideNow && low) out.push('縦の画面なのに、判定の字が線の下へ下がっている'); if (wideNow && !low && (a.b - lineY) >= 13 + (19 + (document.querySelector('[data-rhythm-timing-meter]') ? 36 : 22)) * (parseFloat(main.style.getPropertyValue('--hl-jk')) || 1)) out.push('横の画面なのに、判定の字が線の上にある(ノーツを隠す)');
+      if (low) for (const [n, r] of words.filter((x) => x[0] === '地上の字')) { if (r.t < lineY + 1) out.push(`${n}が判定線にかかる`); if (r.b > a.b + 1) out.push(`${n}が演奏の場所の下へはみ出す(${(r.b - a.b).toFixed(0)}px)`); }
+      if (low && document.querySelector('[data-rhythm-timing-meter]')) { const q = R(document.querySelector('[data-rhythm-timing-meter]')), w = words.find((x) => x[0] === '地上の字'); if (q.b > a.b + 1) out.push('ずれメーターが演奏の場所の下へはみ出す'); if (w && q.t < w[1].b - 2 && q.b > w[1].t) out.push('ずれメーターが判定の字に重なる'); }
+      if (!main.hasAttribute('data-hl-tight') && low !== '2') for (const [n, r] of words.filter((x) => x[0] === '地上の字')) { const dx = (r.l + r.r) / 2 - (a.l + a.r) / 2; if (Math.abs(dx) > 3) out.push(`${n}が道の真ん中から ${dx.toFixed(1)}px ずれる`); }   // 空中と、背の低い画面の地上は、FAST/SLOW が横に付くので見ない
       const arts = {}; document.querySelectorAll('[data-rhythm-side-monster]').forEach((e) => { const n = e.dataset.rhythmSideMonster, f = e.querySelector('[data-hl-foot]'), g = e.querySelector('[data-rhythm-side-monster-art]'), t = e.querySelector('[data-hl-name]'); if (f) box[`マスモン${n}`] = R(f); if (g) { const r = R(g), h = r.b - r.t, w = r.r - r.l; arts[n] = { l: r.l + w * .12, r: r.r - w * .12, t: r.t + h * .1, b: r.b }; } if (t && +getComputedStyle(t).opacity > .3 && getComputedStyle(t).display !== 'none') box[`能力の札${n}`] = R(t); const q = e.querySelector('[data-hl-secs]'); if (q && +q.style.opacity > .3) box[`秒数${n}`] = R(q); });
       for (const k in box) { const r = box[k]; if (r.l < m.l - 6 || r.t < m.t - 1 || r.r > m.r + 6 || r.b > m.b + 1) out.push(`${k}が画面の外(${[r.l - m.l, m.r - r.r].map((v) => v.toFixed(0)).join('・')})`); }
       // 弾んだ一瞬だけ、数が上の物(自己ベスト更新・ライフの刃。「左」に置いたときは曲名の段)の下へ少し入る。相手が手前に描かれていれば、字は隠れない
