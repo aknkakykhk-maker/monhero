@@ -232,10 +232,12 @@ const BEAT_QUEST_ARM_FOE = Object.freeze({
   9: Object.freeze({ hp: 4430, atk: 1.25 }),
   10: Object.freeze({ hp: 3700, atk: 1.2 }),
 });
+// 新しい武器の時の、Lv による攻撃とライフの伸び(今の伸びからの倍率)。装備の画面の数字もこれを通す
+const beatQuestArmLvUp = (lv) => (1 + BEAT_QUEST_ARM_LV_UP * (lv - 1)) / (1 + BEAT_QUEST_LV_GROW * (lv - 1));
 const beatQuestArmBegin = (st, party, equip, carry) => {
   st.armed = true; st.armActed = false; st.aw = 0;
   st.members.forEach((m, i) => {
-    const key = beatQuestMemberKey(party.members[i]), up = (1 + BEAT_QUEST_ARM_LV_UP * (m.lv - 1)) / (1 + BEAT_QUEST_LV_GROW * (m.lv - 1)), full = m.hp >= m.hpMax, was = m.hpMax;
+    const key = beatQuestMemberKey(party.members[i]), up = beatQuestArmLvUp(m.lv), full = m.hp >= m.hpMax, was = m.hpMax;
     for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(m[k])) m[k] = Math.round(m[k] * up);
     m.hpMax = Math.round(m.hpMax * up);
     const c = Array.isArray(carry) && carry[i]; m.hp = c && Number.isFinite(c.hp) ? Math.max(0, Math.min(m.hpMax, Math.round(c.hp))) : full ? m.hpMax : Math.round(m.hp * m.hpMax / was);
@@ -310,6 +312,10 @@ const beatQuestArmState = (armsRaw, wieldRaw, comboRaw, readOk = true, comboOk =
   const arms = beatQuestNormalizeArms(armOk ? armsRaw : null);
   return { arms, armWield: beatQuestNormalizeArmWield(armOk ? wieldRaw : null, arms), armWieldRaw: armOk ? wieldRaw : null, armOk, combo: beatQuestNormalizeCombo(comboOk ? comboRaw : 'unreadable') };
 };
+// 新しい武器で遊ぶ端末か(読めていて、1本でも持っている時だけ。無ければ今までの画面と戦いのまま)
+const beatQuestArmsOn = (st) => !!(st && st.armOk && st.arms && st.arms.items.length);
+// 着いている話(終えた話の次)。枠が開くかを決める
+const beatQuestArmReach = (story) => Math.max(1, ...((story && story.cleared) || []).filter(Number.isFinite).map((n) => n + 1));
 const beatQuestArmSlotsAt = (no) => Math.max(1, BEAT_QUEST_ARM_SLOT_AT.filter((x) => (Number(no) || 1) >= x).length);
 // その子が使える武器(開いている枠の分だけ。閉じた枠の武器も、保存には残る)
 const beatQuestArmsOf = (wield, arms, key, slots = BEAT_QUEST_ARM_SLOTS) => (Object.hasOwn(wield || {}, key) ? wield[key] : []).slice(0, slots).map((u) => arms.items.find((w) => w.uid === u) || null).filter(Boolean);

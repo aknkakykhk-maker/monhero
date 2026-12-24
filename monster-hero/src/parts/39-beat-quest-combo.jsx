@@ -129,5 +129,7 @@ const beatQuestComboLearn = (book, st, log) => {
 const BEAT_QUEST_COMBO_STEPS = Object.freeze({ 2: Object.freeze([3, 8, 15, 20, 26]), 3: Object.freeze([5, 12, 22, 30, 39]) });
 const beatQuestComboCount = (book, c) => c.sps.reduce((n, sp) => n + beatQuestComboNum(book.ex, sp), 0);
 const beatQuestComboStep = (book, c) => (beatQuestComboFound(book, c.id) ? 6 : BEAT_QUEST_COMBO_STEPS[c.sps.length].filter((n) => beatQuestComboCount(book, c) >= n).length);
+// 一覧を見た: 今の段を「見た」にする(「見えてきた」の印を消す)。変わらなければ同じ物を返す
+const beatQuestComboSee = (book) => { if (book.locked) return book; const seen = { ...book.seen }; let n = 0; for (const c of BEAT_QUEST_COMBOS) { const s = beatQuestComboStep(book, c); if (s && beatQuestComboNum(seen, c.id) !== s) { seen[c.id] = s; n += 1; } } return n ? { ...book, seen } : book; };
 // 撃つ前の合図: まだ編み出していない組がそろっているか
 const beatQuestComboSpark = (book, st, list) => { const f = beatQuestComboFind(list.map((i) => st.members[i].sp)); return !!f && !beatQuestComboFound(book, f.c.id); };

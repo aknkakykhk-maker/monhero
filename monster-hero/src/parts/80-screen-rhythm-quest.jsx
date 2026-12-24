@@ -392,11 +392,16 @@ const useBeatQuestStore = (verifyEntry = false) => {
 const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT', 4: 'MASTER', 5: 'HELL' });
 // 戦いに渡す装備。体験版(BEAT_QUEST_TRIAL_NO_GEAR)は空にして渡す(保存した持ち物・付け方はそのまま残す・r1212-002 点検係の指摘)
 //   まとめた形(共通の装備キー)のときは common に共通の持ち物と付け方を添え、戦いは5枠で数える(段2後半・39-beat-gear-common.jsx の beatGearCommonFx)
+// 新しい武器の枠が開く話。物語の記録を読む・書くたびに覚え直す(読めない間は1 = メインだけ)
+let beatQuestArmReachNow = 1;
+const beatQuestArmReachNote = (p) => { if (p) beatQuestArmReachNow = beatQuestArmReach(p); return p; };
 const beatQuestEquipOf = (s, adventure = false) => {
   if (beatQuestNoGear()) return { gear: { items: [] }, loadout: {} };
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
   const layout = adventure ? beatQuestStoryEquipRead(s.storyEquipRaw, c) : null;
-  return { gear: s.gear, loadout: s.loadout, weapons: s.weapons, wield: s.wield, sub: s.wsub, ...(c && c.gear && c.loadout ? { common: c } : {}),
+  // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
+  const arms = adventure && beatQuestArmsOn(s);
+  return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
@@ -430,6 +435,8 @@ const beatQuestTurnRest = async () => {
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
+// 合体技の一覧を見た印
+const beatQuestComboSeen = () => BEAT_QUEST_STORE.update((s) => { const combo = beatQuestComboSee(s.combo); return combo === s.combo ? null : { combo }; });
 // EX を撃つ(list … 戦いの隊員の番号)。撃った回数と、編み出した合体技も同じ1回で覚える。覚え書きが読めない時は、撃てるが覚えない
 //   返すのは { ok, combo 起きた合体技の印, fresh 今はじめて編み出したか }
 const beatQuestExUse = async (list) => {
@@ -1112,7 +1119,8 @@ const beatQuestStoryClosed = (id) => {
 //   保存が無い・形が壊れている(物でない)ときは空から(壊れた値には戻せる中身が無い)
 //   storeGet は読めないときも既定値を返す(例外を出さない)ので、既定値が返ったら置き場を直に見て「無い」と「読めない」を分ける
 const BEAT_QUEST_STORY_NONE = Object.freeze({ none: true });
-const beatQuestStoryLoad = async () => {
+const beatQuestStoryLoad = async () => beatQuestArmReachNote(await beatQuestStoryRead());
+const beatQuestStoryRead = async () => {
   try {
     const raw = await storeGet(BEAT_QUEST_STORY_KEY, BEAT_QUEST_STORY_NONE, false);
     if (raw !== BEAT_QUEST_STORY_NONE) return beatQuestStoryNormalize(raw);
@@ -1128,7 +1136,7 @@ const beatQuestStoryMark = async (field, no) => {
   if (!p) return null;
   if (p[field].includes(no)) return p;
   const next = beatQuestStoryNormalize({ ...p, [field]: [...p[field], no] });
-  try { return await storeSet(BEAT_QUEST_STORY_KEY, next, false) ? next : null; } catch (_) { return null; }
+  try { return await storeSet(BEAT_QUEST_STORY_KEY, next, false) ? beatQuestArmReachNote(next) : null; } catch (_) { return null; }
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
@@ -3126,10 +3134,11 @@ const BeatQuestTavernList = ({st,ctx,slot,onSlot,weapon=null,onDone}) => {
   const deny=!!chosen && (detail===expected || (!pool.known.has(detail) && pool.knownCount>=BEAT_QUEST_TAVERN_MAX));
   const equip=beatQuestEquipOf(st,true);
   const f=chosen && beatQuestMemberEquipFx(equip,detail,chosen.sp,level(chosen));
-  const techniques=chosen && beatQuestLoadout(chosen.sp,level(chosen),st.party.techs?.[detail],beatQuestMemberWeaponTechs(equip,detail,chosen.sp,level(chosen))).map(t=>t.name);
+  const armRow=chosen && equip.arms ? beatQuestArmsOf(equip.armWield,equip.arms,detail,equip.armSlots) : [];
+  const techniques=chosen && armRow.map(beatQuestArmName).concat(beatQuestLoadout(chosen.sp,level(chosen),st.party.techs?.[detail],beatQuestMemberWeaponTechs(equip,detail,chosen.sp,level(chosen))).map(t=>t.name).slice(0,equip.arms?2:undefined)).slice(0,BEAT_QUEST_TECH_MAX);
   const legacy=equip.common?.loadout?.quest?.[detail]||equip.loadout?.[detail]||{}, storyRow=equip.storyEquip?.members?.[detail];
   const armor=equip.storyEquip?{weapon:legacy.weapon,armor:storyRow?.armor,...Object.fromEntries((storyRow?.acc||[]).map((u,i)=>['acc'+i,u]))}:legacy, bag=equip.common?.gear||equip.gear;
-  const gearNames=chosen ? [f.wpn&&beatQuestWeaponTierName(f.wpn),...f.subs.map(x=>beatQuestWeaponTierName(x.w)),...Object.entries(armor).filter(([k])=>!(k==='weapon'&&f.wpn)).map(([,u])=>{const it=bag?.items?.find(x=>x.uid===u);return it && (it.from==='dungeon'?beatGearBaseOf(it)?.name:beatQuestItemName(it));})].filter(Boolean) : [];
+  const gearNames=chosen ? [...armRow.map(beatQuestArmKindName),f.wpn&&beatQuestWeaponTierName(f.wpn),...f.subs.map(x=>beatQuestWeaponTierName(x.w)),...Object.entries(armor).filter(([k])=>!(k==='weapon'&&(f.wpn||equip.arms))).map(([,u])=>{const it=bag?.items?.find(x=>x.uid===u);return it && (it.from==='dungeon'?beatGearBaseOf(it)?.name:beatQuestItemName(it));})].filter(Boolean) : [];
   const submit=async()=>{if(!chosen||deny||busy) return;setBusy(true);const ok=await beatQuestTavernChoose(slot,detail,expected,weapon);setBusy(false);if(ok)onDone(chosen);else setError('入れ替えられませんでした。名簿と今の編成を確かめてください。');};
   const header=<div className="mhbq-tv-lanes" aria-label="編成中">
     {st.party.members.map((m,i)=><button key={beatQuestMemberKey(m)} type="button" aria-pressed={slot===i} onClick={()=>chooseSlot(i)}><BeatQuestFace m={m} size={36}/><span>{titleOf(m)}</span></button>)}

@@ -2072,11 +2072,13 @@ const beatQuestFightExp = (st, kinds) => {
 const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
   // 専用武器(r1213-001 追記3): 持たせていれば、今の装備の武器の枠の代わりに効く(攻撃 + 武器の技)。持っていなければ今の武器の枠のまま
   const wpn = equip && typeof beatQuestWieldOf === 'function' ? beatQuestWieldOf(equip.wield, equip.weapons, key, sp) : null;
-  const lo = wpn && equip.loadout && equip.loadout[key] ? { ...equip.loadout, [key]: { ...equip.loadout[key], weapon: '' } } : equip && equip.loadout;
+  // 新しい武器(equip.arms)の時も、古い武器の枠は数えない
+  const noWeapon = !!wpn || !!(equip && equip.arms);
+  const lo = noWeapon && equip.loadout && equip.loadout[key] ? { ...equip.loadout, [key]: { ...equip.loadout[key], weapon: '' } } : equip && equip.loadout;
   // まとめた形(共通の5枠・equip.common)のときは、武器・腕・胸・お守り・楽器の5枠から数える(ダンジョン生まれの物は戦いの顔で効く)
   const fx = equip?.storyEquip && equip.common && typeof beatQuestStoryEquipFx === 'function'
-    ? beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, !!wpn)
-    : equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, !!wpn) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
+    ? beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, noWeapon)
+    : equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, noWeapon) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
   if (wpn) for (const [k, v] of Object.entries(beatQuestWeaponFx(wpn))) if (Number.isFinite(v) && v) fx[k] = (fx[k] || 0) + v;
   // 形の傾き(メインだけ・r1216-001 Q14-2)
   if (wpn && typeof beatQuestWeaponLeanOf === 'function') { const L = beatQuestWeaponLeanOf(wpn.form); for (const [k, v] of [['leanAtk', L.atk], ['leanDef', L.def], ['leanHp', L.hp], ['leanSpd', L.spd]]) if (v) fx[k] = v; }

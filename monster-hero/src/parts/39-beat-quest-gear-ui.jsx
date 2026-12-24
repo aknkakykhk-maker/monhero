@@ -824,9 +824,10 @@ const bqgSetsOn5 = (mine5, byUid) => {
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
 // その子の強さ(装備こみ)
-const bqgStatsOf = (m, fx) => {
+const bqgStatsOf = (m, fx, armed = false) => {
   const s = beatQuestStatsWithFx(beatQuestMemberStats(m), fx || {});
-  return { lv: s.lv, atk: s.atk, def: s.def, hp: s.hp, speed: s.spd };
+  const up = armed ? beatQuestArmLvUp(s.lv) : 1; // 新しい武器の時は、戦いと同じ伸びで見せる
+  return { lv: s.lv, atk: Math.round(s.atk * up), def: s.def, hp: Math.round(s.hp * up), speed: s.spd };
 };
 // 図鑑に並べる土台(第1章の40個)。まだ中身の無い土台は名前と部位だけ先に持つ(中身が入ったら BEAT_QUEST_GEAR_BASES の名前が勝つ)
 const BQG_CODEX_EXTRA = Object.freeze({
@@ -1422,6 +1423,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
   const storyRow = storyLayout?.record?.members?.[key];
   const advSlots = ['armor', 'acc0', 'acc1', 'acc2'];
   const advPick = useAdventure && advSlots.includes(pick);
+  const armsOn = useAdventure && beatQuestArmsOn(st), armAt = armsOn && /^arm[0-3]$/.test(pick) ? Number(pick.slice(3)) : -1; // 新しい武器の4枠
   const compareRef = React.useRef(null);
   React.useEffect(() => {
     if (!wide && advPick) {
@@ -1453,7 +1455,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
   // サブの枠はレベルで開く(r1215-013)。付けている物は全部見せ(subsAll)、開いていない枠の物は「Lv.○で開く」で効かない(保存は消さない)
   const subOpen = beatQuestSubSlots(lvM);
   const subsAll = beatQuestSubOf(st.wsub, st.weapons, key, m.sp).filter((x) => !eq.wpn || x.w.uid !== eq.wpn.uid);
-  const fx = eq.fx, stats = bqgStatsOf(m, fx);
+  const fx = eq.fx, stats = bqgStatsOf(m, fx, armsOn);
   const seen = new Set(st.ui.seen);
   const ownerSp = (uid) => { const k = Object.keys(loQ).find((x) => Object.values(loQ[x]).includes(uid)); const mm = k ? party.members.find((x) => beatQuestMemberKey(x) === k) : null; return mm ? mm.sp : ''; };
   const curBaseOf = (slotId) => { const it = byUid.get(mine[slotId]); return it ? BEAT_QUEST_GEAR_BY_ID[it.base] : null; };
@@ -1498,6 +1500,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
   if (forgeOpen && view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} story={story} it={byUid.get(forge)} onBack={() => setView('inv')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex st={st} onBack={() => setView('inv')} />;
+  if (view === 'combo') return <BeatQuestComboList st={st} onBack={() => setView('loadout')} />;
   if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
   if (view === 'inv') {
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || slotOf(it) === id)).length;
@@ -1582,7 +1585,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
   const pickCur = pick ? curBaseOf(pick) : null;
   const setsOn = gc ? bqgSetsOn5(mine, byUid) : beatQuestSetsOn(st.loadout, st.gear, key); // セット(同じ組を2つ以上で線が灯る)
   // 武器の枠の右のサブ武器3本(社長 12/14 案A)。持たせる・わざを選ぶのは段3
-  const subsNode = gc ? (
+  const subsNode = gc && !armsOn ? (
     <div className="mhqg-subs" data-beat-quest-gear-subs>
       {Array.from({ length: BEAT_QUEST_SUB.max }, (_, i) => {
         const x = subsAll[i]; const t = x ? beatQuestSubTech(x.w, x.s) : null;
@@ -1615,7 +1618,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
     ? beatQuestStoryEquipChange(storyLayout, gc, key, advKey, candidate) : null;
   const confirmedChange = change?.reason === 'move'
     ? beatQuestStoryEquipChange(storyLayout, gc, key, advKey, candidate, true) : change;
-  const newStats = confirmedChange?.ok ? bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, storyEquip: confirmedChange.record }, key, m.sp, lvM).fx) : null;
+  const newStats = confirmedChange?.ok ? bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, storyEquip: confirmedChange.record }, key, m.sp, lvM).fx, armsOn) : null;
   const advName = (it) => it ? it.from === 'quest' ? beatQuestItemName(it) : (beatGearBaseOf(it)?.name || '装備') : 'なし';
   const advFullName = (it) => it ? advName(it) + (it.plus ? ' +' + it.plus : '') : 'なし';
   const advWearers = new Map();
@@ -1728,8 +1731,9 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
         <div><span>ライフ</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>
         <div><span>素早さ</span><b className="num">{stats.speed}</b>{dnum(diff && diff.speed)}</div>
       </div>
-      <div className={`mhqg-slots${gc ? ' five' : ''}`} data-beat-quest-gear-slots>
-        {slotDefs.map((g) => {
+      <div className={`mhqg-slots${armsOn ? ' arms' : gc ? ' five' : ''}`} data-beat-quest-gear-slots>
+        {armsOn ? <BeatQuestArmSlots st={st} m={m} reach={beatQuestArmReach(story)} pick={pick} wide={wide} onPick={pickSlot} onCombo={() => { clearPick(); setView('combo'); }} /> : null}
+        {slotDefs.filter((g) => !armsOn || g.id !== 'weapon').map((g) => {
           const it = byUid.get(mine[g.id]); const b = it ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
           const lit = !!(b && b.set && setsOn.some((x) => x.id === b.set && x.n >= 2));
           const wpn = g.id === 'weapon' ? eq.wpn : null; // 専用武器を持たせていれば、武器の枠はその1本
@@ -1755,7 +1759,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
       {setsOn.length ? <div className="mhqg-set" data-beat-quest-gear-set>{setsOn.map((x) => <span key={x.id} className={x.n >= 2 ? 'on' : ''}>{x.name} <b className="num">{x.n}/{x.max}</b></span>)}</div> : null}
       </div>
       {subsAside ? subsNode : null}
-      {storyCompare || (subIdx >= 0 ? (
+      {storyCompare || (armAt >= 0 ? <BeatQuestArmWindow key={`${key}-${armAt}`} boxRef={compareRef} wide={wide} st={st} m={m} at={armAt} onClose={clearPick} /> : subIdx >= 0 ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
           <div className="tools"><b>サブ{subIdx + 1}を選ぶ</b>
             {subCur ? <ChipButton data-beat-quest-gear-sub-off onClick={() => subTo(null, 'n')}>外す</ChipButton> : null}
@@ -1797,7 +1801,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
             </div>
           ) : pick === 'weapon' && gc && myW.length ? null : <p className="mhqg-none">この枠の装備はまだ無い。クエストの戦利品で手に入る</p>}
         </div>
-      ) : useAdventure ? <div className="mhqg-ft mhqg-equip-hint"><span>防具とアクセサリーの枠を押すと、装備を見比べられます。</span></div> : (
+      ) : armsOn ? null : useAdventure ? <div className="mhqg-ft mhqg-equip-hint"><span>防具とアクセサリーの枠を押すと、装備を見比べられます。</span></div> : (
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
       ))}
       {detailNode}
