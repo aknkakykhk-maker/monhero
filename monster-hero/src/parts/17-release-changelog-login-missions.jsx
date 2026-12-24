@@ -120,6 +120,8 @@ const RHYTHM_GRAND_OPEN_TEASER_RELEASE = true;
 //   偽にすると、今までどおり モンヒロビート・MFバトルカード・助手ライフ の上でだけ回る(HOME へ戻ると周回は終わる)。
 //   方針と決めごとは docs/progress/quick-run-anywhere/PLAN.md
 const QUICK_RUN_ANYWHERE_RELEASE = true;
+// 遠征(画面を開いて見えている時間で、クイックの「○周ぶん」がたまる・2026-12-24)。社長の合図まで偽。偽の間は、ためない・書かない・出さない(45-expedition-core.jsx)
+const EXPEDITION_RELEASE = false;
 // 新しいホームと全部の画面(大型アップデート)。真にすると全員に出る。使う所は 21-home-refresh-nav.jsx の homeRefreshOn。
 //   前は 21 に置いていたが、ヘルプの一覧を作る時にまだ読めず、印を入れても新しいヘルプが出なかった(2026-12-23 help-live-flags-check)
 const HOME_REFRESH_PUBLIC_RELEASE = true;
