@@ -6,6 +6,7 @@
 //
 //   対応表 tools/browser/scene-parts.json … 「画面に出ている部品 → 画面」。撮り比べが全画面を撮ったとき、React の木から読んだ物
 //   選び方 変えた行 → それが入っている関数 → その関数が出る画面。表に無い関数(計算・新しい部品・窓)は、それを使っている関数へさかのぼる
+//          データ(data/*.js)と絵(images/)は、その名前を使っている関数から同じようにたどる
 //          ほとんどの画面に出る部品(MonsterHeroGame など)は、全部の画面を撮らずに、場所ごとの代表だけにする。残りは夜の検査が全部撮る
 //
 //   node tools/browser/scene-parts.js                      今の枝の変更で、どの画面が選ばれるか
@@ -15,7 +16,6 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MAP = path.join(__dirname, 'scene-parts.json');
-const PARTS = path.join(ROOT, 'monster-hero', 'src', 'parts');
 const { SCENES } = require('./compare-scenes');
 const IDS = SCENES.map((s) => s.id);
 // 場所ごとの代表。どの画面にも関わる所を直したときに撮る(1曲流すビートの演奏・結果は重いので入れない)
@@ -32,11 +32,14 @@ function declsOf(file, text) {
     if (m) out.push({ name: m[1], file, from: i + 1, lines: [line] });
     else if (out.length) out[out.length - 1].lines.push(line);
   });
-  for (const d of out) { d.to = d.from + d.lines.length - 1; d.words = new Set(d.lines.join('\n').match(/[A-Za-z_$][\w$]*/g) || []); d.words.delete(d.name); delete d.lines; }
+  for (const d of out) { d.to = d.from + d.lines.length - 1; d.words = new Set(d.lines.join('\n').match(/[A-Za-z_$][\w$]*/g) || []); d.words.delete(d.name); d.text = d.lines.join('\n'); delete d.lines; }
   return out;
 }
+// 部品(src/parts)と、画面が読むデータ(data)の両方
 function loadDecls() {
-  return fs.readdirSync(PARTS).filter((n) => n.endsWith('.jsx')).flatMap((n) => declsOf(`monster-hero/src/parts/${n}`, fs.readFileSync(path.join(PARTS, n), 'utf8')));
+  const under = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? under(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+  return [...under('monster-hero/src/parts').filter((f) => f.endsWith('.jsx')), ...under('monster-hero/data').filter((f) => f.endsWith('.js'))]
+    .flatMap((f) => declsOf(f, fs.readFileSync(path.join(ROOT, f), 'utf8')));
 }
 
 // files: 変えたファイル / hunks: run-checks.js の changedHunks(部品ごとの、変えた行の範囲と中身。新しいファイルには無い)
@@ -47,8 +50,9 @@ function scenesFor(files, hunks, { decls = loadDecls(), map = readMap() } = {}) 
   let typical = '';
   const add = (id, name) => { picked.add(id); if (!why.has(id)) why.set(id, name); };
   const wide = (n) => n > IDS.length * WIDE;
-  const trace = (start) => {
-    const seen = new Set([start]), queue = [start], hit = new Set();
+  // soft: データと絵。本体(MonsterHeroGame)も名前を持っているのがふつうなので、出る画面が分かればそこだけ、分からなければ代表を撮る
+  const trace = (starts, label = starts[0], soft = false) => {
+    const seen = new Set(starts), queue = [...starts], hit = new Set();
     let everywhere = false;
     while (queue.length) {
       const name = queue.shift();
@@ -58,17 +62,24 @@ function scenesFor(files, hunks, { decls = loadDecls(), map = readMap() } = {}) 
       for (const u of users.get(name) || []) if (!seen.has(u)) { seen.add(u); queue.push(u); }
     }
     // 計算の関数などは、さかのぼると多くの画面に着く。1つの関数で広くなり過ぎたら、代表の画面だけにする
-    if (wide(hit.size)) everywhere = true; else hit.forEach((id) => add(id, start));
-    if (everywhere) typical = typical || start;
+    if (wide(hit.size)) everywhere = true; else { hit.forEach((id) => add(id, label)); if (soft && hit.size) everywhere = false; }
+    if (everywhere) typical = typical || label;
   };
   for (const f of files) {
     if (/^monster-hero\/(index\.html|tailwind\.css)$/.test(f)) { typical = typical || path.basename(f); continue; }
+    // 絵: その絵の名前を書いている所(絵の一覧・部品)から、使っている画面へ
+    if (/^monster-hero\/images\//.test(f)) {
+      const base = path.basename(f);
+      trace(decls.filter((d) => d.text.includes(base)).map((d) => d.name), base, true);
+      continue;
+    }
+    if (/^monster-hero\/data\/.*\.js$/.test(f)) { trace(decls.filter((d) => d.file === f).map((d) => d.name), path.basename(f), true); continue; }
     if (!/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) continue;
     const h = hunks && hunks.get(f);
     const mine = decls.filter((d) => d.file === f && (!h || h.ranges.some(([a, b]) => a <= d.to && b >= d.from)));
-    for (const d of mine) trace(d.name);
+    for (const d of mine) trace([d.name]);
     // どこにでも出る部品の中を直したとき: 変えた行に名前のある部品の画面も見る(<HomeScreen … の渡し方を変えた、など)
-    if (h) for (const m of h.text.matchAll(/<([A-Z][\w$]*)/g)) if (known.has(m[1])) trace(m[1]);
+    if (h) for (const m of h.text.matchAll(/<([A-Z][\w$]*)/g)) if (known.has(m[1])) trace([m[1]]);
   }
   // 足したばかりで対応表に無い画面は、どの部品と結び付くか分からないので、部品を直した PR ではいつも撮る(--write で作り直すまで)
   const mapped = new Set(Object.values(map).flat());

@@ -214,7 +214,7 @@ node tools/browser/visual-compare-check.js --part yoko   大きさ1つだけ(tat
 node tools/browser/visual-compare-check.js --self     両方とも今の枝で撮る(違い0件になるかの確かめ)
 ```
 
-- **呼ばれ方**: 画面に関わるファイル(`src/parts/`・`index.html`・`tailwind.css`)を変えると `run-checks.js --changed` に入る。
+- **呼ばれ方**: 画面に関わるファイル(`src/parts/`・`data/*.js`・`images/`・`index.html`・`tailwind.css`)を変えると `run-checks.js --changed` に入る。
   PR の CI では、**変わった部品が出る画面だけ**を4つの大きさで撮る(2026-12-24)。残りの画面は夜の全検査が撮る。
   全部の画面を撮ると1つの大きさで8〜10分かかり、「60秒を超える検査は夜だけ」の決まりで PR では1度も回っていなかった
   (#10683・#10685 が緑のまま通り、束ねた後で崩れが見つかった)。
