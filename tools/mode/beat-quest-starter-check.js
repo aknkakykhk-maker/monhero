@@ -83,7 +83,7 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
 const allKeys = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx'))) for (const m of read(P + f).matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)) allKeys.add(m[1]);
 // 12/17 全員1から: 前の _v1(装備の4つ)は読まない・消さない(ダンジョンの共通の装備へ写す元として残す)
-const KEEP = ['mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1'];
+const KEEP = ['mh_beat_quest_play_v1', 'mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1'];
 const NEW_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
 // 12/24 武器と技の作り直し: 新しい武器と持ち方のキー2つ(39-beat-quest-arm.jsx)と、合体技の覚え書き1つ(39-beat-quest-combo.jsx)
 const NEW_ARM_KEYS = ['mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', 'mh_beat_quest_farm_v1'];

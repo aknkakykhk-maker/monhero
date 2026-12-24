@@ -450,6 +450,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-auto.jsx",
+      "role": "ビートクエストの周回の計算(r1223-341〜395): クエストバトルの連勝とボスまでの進み・オートの技の選び方・素材・作る・修行チケット・共通経験値・ビートラッシュの受け取り。数字は BEAT_QUEST_LAP などの表だけから読む。保存は mh_beat_quest_farm_v1 に足す項目の形だけ",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
     },
@@ -476,6 +481,10 @@
       "role": "ビートクエストの「武器を育てる」画面 BeatQuestArmGrowScreen・落ちる物の確率 BeatQuestFarmOdds・結果の画面の手に入れた物 BeatQuestFarmGot(r1223-367)。計算は 39-beat-quest-farm.jsx・保存は 80-screen-rhythm-quest.jsx"
     },
     {
+      "file": "39-beat-quest-auto-ui.jsx",
+      "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-lines.jsx",
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },
@@ -486,6 +495,14 @@
     {
       "file": "39-beat-quest-combo-s-d01.jsx",
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-r-suezo.jsx",
+      "role": "ビートクエストの合体技の場面で使う、スエゾーの体の切り分けと描く道具 beatQuestSuezoKit(目・舌・尾)。スエゾーの入る組で使い回す"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d05.jsx",
+      "role": "ビートクエストの合体技の場面 d05「稲妻ひとにらみ」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-scene.jsx",
@@ -654,6 +671,14 @@
     {
       "file": "45-quick-loop-time.jsx",
       "role": "クイック∞周回の1周にかかった時間の記録(mh_quick_loop_time_v1)。計算と、DEBUG MENU だけの一覧。遊び・報酬には使わない"
+    },
+    {
+      "file": "45-expedition-core.jsx",
+      "role": "遠征(見えている時間で「○周ぶん」がたまる仕組み)の計算と保存 mh_expedition_v1・時間の数え。印 EXPEDITION_RELEASE が切の間は何もしない"
+    },
+    {
+      "file": "45-expedition-ui.jsx",
+      "role": "遠征の画面(力だめしの案内・出発・受け取り・絆を分ける・演出・旅の記録・力だめしの帯)。印 EXPEDITION_RELEASE が切の間は開かない"
     },
     {
       "file": "50-error-boundary.jsx",
