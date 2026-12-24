@@ -1,11 +1,12 @@
 // ── ビートクエスト: 防具とアクセの、作る・強くする・刻印の画面と動かす所(社長 12/24・台帳 r1223-433「この形で作る」) ──
 // 計算は 39-beat-quest-gear-craft.jsx、保存は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE。段の控えが読めない間は何もしない
-const beatQuestGcReady = () => beatQuestGcOn() && typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'ok';
+const beatQuestGcBagOk = () => typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'ok';
+const beatQuestGcReady = () => beatQuestGcOn() && beatQuestGcBagOk();
 // 物語の着け方。読めない時は null(着けている品を材料にしてしまわないよう、重ねるは止める)
 const beatQuestGcRecord = (s) => { const r = beatQuestStoryEquipRead(s.storyEquipRaw, BEAT_QUEST_GEAR_BAG.get()); return r.ok ? r.record : null; };
 // fn(状態) → { patch, 返す物 }。書けた時だけ、返す物を返す
-// 印が残っている材料を片づける。印が無ければ何もしない
-const beatQuestGcSweepGo = async () => { if (!beatQuestGcReady() || !beatQuestGcGone(BEAT_QUEST_STORE.get().farm).length) return; await BEAT_QUEST_STORE.update((s) => beatQuestGcSweep(s, beatQuestGcRecord(s))); };
+// 印が残っている材料を片づける。印が無ければ何もしない。公開の印が切でも動かす
+const beatQuestGcSweepGo = async () => { if (!beatQuestGcBagOk() || !beatQuestGcGone(BEAT_QUEST_STORE.get().farm).length) return; await BEAT_QUEST_STORE.update((s) => beatQuestGcSweep(s, beatQuestGcRecord(s))); };
 const beatQuestGcDo = async (fn) => {
   if (!beatQuestGcReady()) return null; await beatQuestGcSweepGo(); let out = null;
   const ok = await BEAT_QUEST_STORE.update((s) => { if ((s.battle && !s.battle.over) || !beatQuestGcReady()) return null; const r = fn(s); if (!r) return null; const { made, result, ...patch } = r; out = { made, result }; return patch; });

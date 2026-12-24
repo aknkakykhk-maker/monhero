@@ -13,7 +13,7 @@ const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-d
 const build = (on) => new vm.Script([read('data/assistant-masmon-techs.js'), part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
   ...['39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-auto'].map(part), part('39-beat-quest-gear-craft').replace('const BEAT_QUEST_GC_ON = false;', `const BEAT_QUEST_GC_ON = ${on};`), ...['39-beat-quest-ex', '39-beat-quest-combo', '39-beat-gear-common'].map(part),
   cut(dungeon, 'const BEAT_GEAR_NONE', '// 保存の窓口。読み書きは1本'), quest.slice(0, quest.indexOf('const useBeatQuestStore')), 'let beatQuestArmReachNow = 10;', cut(quest, 'const beatQuestEquipOf =', '// 遠征(3戦)を始める'),
-  "let uidN = 0; const beatQuestUid = () => 'a' + (++uidN), beatQuestStoryLoad = async () => ({ cleared: STORY_CLEARED });", cut(part('39-beat-quest-gear-craft-ui'), 'const beatQuestGcReady', '\n// ── 画面').replace(/$/, ''),
+  "let uidN = 0; const beatQuestUid = () => 'a' + (++uidN), beatQuestStoryLoad = async () => ({ cleared: STORY_CLEARED });", cut(part('39-beat-quest-gear-craft-ui'), 'const beatQuestGcBagOk', '\n// ── 画面').replace(/$/, ''),
   `this.Q = { ${NAMES.join(', ')} };`].join('\n;\n'));
 const ON = build(true), OFF = build(false);
 const boot = (rows = {}, { fail = () => false, cleared = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], on = true } = {}) => {
@@ -95,6 +95,12 @@ const tests = {
   },
   async '落ちる品: 場所の品だけ・割合は武器の半分'() {
     const z = boot(), rnd = z.beatQuestRng(7); let n = 0; const seen = new Set(); for (let i = 0; i < 4000; i++) { const g = z.beatQuestGcRoll({ kind: 'boss', no: 7, rate: 0.5 }, 'bqa-d' + i, rnd); if (g) { n++; seen.add(g.base.replace(/_[nurl]$/, '')); assert(g.rarity !== 'N' && g.armorTier <= 5); } } assert(Math.abs(n / 4000 - 0.25) < 0.03, String(n)); eq([...seen].sort(), ['drum_stick', 'heavy_shield', 'kiki_ribbon', 'metronome', 'stone_pendant', 'twin_bell']); eq(boot({}, { on: false }).beatQuestGcRoll({ kind: 'boss', no: 7, rate: 9 }, 'bqa-1', () => 0), null);
+  },
+  async '片づけが残っていても、品を足す更新は通る'() {
+    const left = rows([it('g1', 'heavy_shield'), it('g4', 'heavy_shield')], { gearDup: { g1: 1 }, gearGone: ['g4'] }), add = (q) => q.BEAT_QUEST_STORE.update((s) => ({ gear: { items: [...s.gear.items, it('n1', 'plain_charm')] } }));
+    for (const on of [true, false]) { const z = await start({ ...left, [STORY]: { v: 9 } }, { on }); await z.beatQuestGcSweepGo(); assert.equal(await add(z), true); eq([z.val(BAG).items.map((x) => x.uid), z.val(FARM).gearGone], [['g1', 'g4', 'n1'], ['g4']]);
+      for (const items of [[it('g1', 'heavy_shield')], [it('g1', 'heavy_shield'), it('g4', 'heavy_shield', { plus: 1 }), it('n1', 'plain_charm')]]) assert.equal(await z.BEAT_QUEST_STORE.update(() => ({ gear: { items } })), false, '印のある品は変えない'); }
+    const off = await start(left, { on: false }); await off.beatQuestGcSweepGo(); eq([off.val(BAG).items.map((x) => x.uid), 'gearGone' in off.val(FARM), off.val(FARM).gearDup], [['g1'], false, { g1: 1 }], '公開の印が切でも片づく');
   },
   async '落ちた品を渡す: 同じ戦いは同じ品・いっぱい・書けない時も失わない'() {
     const at = { no: 7, seed: 12345, step: 2, rateOf: () => ({ rate: 1, n: 4 }) }, z = await start(rows([it('g1', 'plain_charm')])), d = z.beatQuestGcDrops(['boss', 'train'], at); assert(d.length > 1); eq(z.beatQuestGcDrops(['boss', 'train'], at), d); eq(new Set(d.map((x) => x.uid)).size, d.length); assert(z.beatQuestGcDrops(['boss', 'train'], { ...at, step: 3 }).every((x) => !d.some((y) => y.uid === x.uid)));
