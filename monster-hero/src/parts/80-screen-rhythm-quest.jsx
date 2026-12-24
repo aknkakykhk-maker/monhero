@@ -251,11 +251,18 @@ const BEAT_QUEST_STORE = (() => {
       throw err;
     }
   };
+  // ゲームを2つ開いた時: 最後に読み書きした中身と端末の中身がちがえば、よその窓が書いている。古い中身で上書きしないよう、更新の前に読み直す
+  //   読めなかったキー(undefined)は比べない(読めない時の扱いは readAll と更新の側が持つ)
+  let seen = null;
+  const seenKeys = [...Object.values(BEAT_QUEST_SAVE_KEYS), ...(typeof BEAT_QUEST_GEAR_BAG_KEYS === 'object' ? Object.values(BEAT_QUEST_GEAR_BAG_KEYS) : [])];
+  const look = () => Promise.all(seenKeys.map((k) => beatQuestStoredRaw(k).then((v) => (v === undefined ? null : v), () => undefined)));
+  const otherAhead = async () => { if (!seen) return false; const now = await look(); return now.some((v, i) => v !== undefined && seen[i] !== undefined && v !== seen[i]); };
   const readAll = async () => {
     const tavernRecovered = await checkTavern();
     // 印を消せても、編成と名簿を読み直せるまでは既定の隊を画面に出さない。
     if (tavernRecovered && !state.tavernPending) { state = { ...state, tavernPending: true }; emit(); }
     await beatQuestSaveReplay(io);
+    seen = await look(); // 読む前に控える(読んでいる間によその窓が書いても、次の更新で気づく)
     let tavern=null,tavernBroken=false;
     try { tavern=beatQuestTavernParse(await (tavernRecovered ? beatQuestTavernStorage.get(BEAT_QUEST_TAVERN_KEY) : beatGearArmorStrictGet(BEAT_QUEST_TAVERN_KEY))); }
     catch (err) { if (tavernRecovered) throw err; tavernBroken=true; }
@@ -329,7 +336,7 @@ const BEAT_QUEST_STORE = (() => {
       chain = chain.then(async () => {
         // 読めていない時は読み直す(読めなければ列の catch で false・「読めた」にしない)。読めた後も酒場の入れ替えの途中の印があれば読み直す
         const wasLoaded = loaded;
-        if (!loaded) { state = await readAll(); loaded = true; } else if (await checkTavern()) await refresh();
+        if (!loaded) { state = await readAll(); loaded = true; } else if (await checkTavern() || await otherAhead()) await refresh();
         // 前のまとめ書きの印が残ったまま次を書くと、開き直した時に古い印の中身で上書きされる。先に片づけて読み直し、片づかなければ書かない
         if (await beatQuestTxLeft(io)) { await refresh(); if (await beatQuestTxLeft(io)) return false; }
         if (!wasLoaded) emit();
@@ -380,6 +387,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('armWield' in patch) state = { ...state, armWieldRaw: saveVal('armWield', patch.armWield, state.arms) };
         if ('party' in patch) state = { ...state, armWield: beatQuestArmWieldFit(state.armWield, state.arms, state.party.members) }; // 酒場で入った隊員も、使えない組は枠から外す(読み込みの時と同じ・ここでは書かない)
         if (gcPatch && Object.keys(gcPatch).length && BEAT_QUEST_GEAR_BAG.get()) { const v = beatGearQuestView(BEAT_QUEST_GEAR_BAG.get()); common = v; state = { ...state, ...v }; }
+        seen = await look();
         emit();
         return true;
       }).catch(() => false);
