@@ -3,7 +3,7 @@
 'use strict';
 const T = require('../beat-quest-numbers-2026-12-24/total-sim.js'), CAN = require('./equip-can.js'), { Q, B, squad, think, rnd, seed, SPS } = T, a = process.argv, arg = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
 const all = Object.keys(Q.BEAT_QUEST_ARM_ROLES), N = Number(arg('--n', 40)), [P, OF] = arg('--part', '0/1').split('/').map(Number), avg = (l) => l.reduce((n, x) => n + x, 0) / l.length;
-for (const sp of SPS.filter((_, i) => i % OF === P)) { const out = [];
+for (const sp of SPS.filter((x, i) => (arg('--only', '') ? arg('--only', '').split(',').includes(x) : i % OF === P))) { const out = [];
   for (const rate of [0.6, 0.8]) { const b = [], d = [];
     for (let k = 0; k < N; k++) {
       seed(3000 + k); const mates = SPS.filter((x) => x !== sp).map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).slice(0, 2).map((x) => x[1]), mix = all.map((x) => [rnd(), x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]), rest = mix.slice(0, 8), more = mix.slice(8), own = more.filter((f) => CAN[sp].can.includes(f)), own4 = [...own, ...rest.filter((f) => CAN[sp].can.includes(f))].slice(0, 4);
