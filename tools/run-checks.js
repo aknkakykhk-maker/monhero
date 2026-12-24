@@ -276,6 +276,9 @@ const FORCE_CHECKS = [
     checks: ['help-live-flags-check.js'], why: '公開中の機能のヘルプと更新履歴が、一覧から抜けていないか' },
   { re: /^monster-hero\/(data\/help\.js|src\/parts\/(19-difficulties-and-rules|60-app)\.jsx)$/,
     checks: ['boot/help-new-badge-check.js'], why: 'ヘルプの新しい項目に🆕が付き、開くと消えるか' },
+  // 更新履歴とヘルプの本文は、窓を開いた時に読む(2026-12-24 r1223-389)。分けた形でも、既読の印・未読の数・助手の告知・本文が元と同じか
+  { re: /^monster-hero\/(data\/(help|changelog|assistants|mhsave-backup)\.js|src\/parts\/(16-late-text|17-release-changelog-login-missions|19-difficulties-and-rules|21-assistant|51-news-board)\.jsx)$|^tools\/(late-text-check|split-late-text)\.js$/,
+    checks: ['late-text-check.js'], why: '更新履歴とヘルプの本文が、開いた時に読めるか' },
   // 敵の並びは2本ある(クラシック・クイック / タクティクス)。混ざると、いま遊んでいる人の
   // チャレンジ・プロの手ごたえが静かに変わる。ファイル名の語では拾えないので名指しする
   { re: /^monster-hero\/(data\/(enemy-monsters|images\/images-enemy)\.js|src\/parts\/(22-enemy-and-bond-entries|60-app)\.jsx)$/,
