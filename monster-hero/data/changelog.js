@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-24 22:07", seenAliases:['fix-meb4j5'], type:'fix', group:'rhythm', status:'new', minor:true, title:'曲選びと横の画面の、字の重なりを直しました',
+    date: "2026-12-24 22:07", seenAliases:['fix-meb4j5','fix-oorrzh'], type:'fix', group:'rhythm', status:'new', minor:true, title:'曲選びと横の画面の、字の重なりを直しました',
     items:[
       '■字の重なりと、横の画面の切り欠き',
       'マルチの選曲で、長い曲名が隣の人の席に重なっていたのを直しました。',
