@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの第1章クリア後の機能を、通しの点検(beat-quest-playthrough.js)が書き出した保存から始めて1つずつ遊ぶ。体験版を出す前の最後の確かめに使う。
 //   node tools/mode/beat-quest-after-clear.js --state <state-390x844.json> --size 390x844 --out <フォルダ> [--scene gear,armor,combo,train,replay,reopen] [--jobs 3]
-//   gear … 武器を持たせる・見比べ・育てる・合体技の一覧 / armor … 防具とアクセを付ける / combo … EX と合体技を撃つ / train … 修行を1回 / replay … クリアした話をもう一度 /
+//   gear … 武器を持たせる・見比べ・育てる・合体技の一覧 / armor … 防具とアクセを付ける / combo … EX と合体技を撃つ / train … 修行を1回 / replay … クリアした話の周回(ずっとオートで1周) /
 //   reopen … 二重に押す・戦いの途中で閉じて開き直す・戻る
 //   公開の印は、このブラウザに配る JS の中だけ真にする(ファイルは書き換えない)。外の網は全部切り、Service Worker も止める。保存は撮るブラウザの中だけ
 'use strict';
@@ -82,6 +82,11 @@ const open = async (browser, scene) => {
   return h;
 };
 const get = (h, k) => h.ev((x) => JSON.parse(localStorage.getItem(x) || 'null'), k);
+// 話の戦いを始める。クリアした話は、周回の入口(クエストバトル)から。twice … 二重に押す
+const startEp = async (h, no, twice = false) => {
+  await h.toMap(); await h.click(`[data-beat-quest-story-ep="${no}"]`); await h.until(() => !!document.querySelector('[data-beat-quest-lap-go],[data-beat-quest-story-skip],[data-beat-quest-map-go]:not([disabled])')); await h.wait(400);
+  await h.ev((two) => { const b = document.querySelector('[data-beat-quest-lap-go]') || document.querySelector('[data-beat-quest-story-skip]') || document.querySelector('[data-beat-quest-map-go]'); b.click(); if (two) b.click(); }, twice);
+};
 const SCENES = {
   gear: async (h) => {
     await h.shot('quest'); await h.click('[data-beat-quest-gear-open]'); await h.wait(1200); for (let i = 0; i < 6 && await h.clear(); i++); await h.shot('loadout');
@@ -113,8 +118,7 @@ const SCENES = {
     await h.shot('armor-after'); h.must(put > 0 && store0 !== await saves(), '防具かアクセを付けると保存が変わる', `${put}つ`);
   },
   combo: async (h) => {
-    await h.toMap(); await h.click('[data-beat-quest-story-ep="10"]'); await h.wait(400);
-    if (!(await h.click('[data-beat-quest-story-skip]'))) await h.click('[data-beat-quest-map-go]');
+    await startEp(h, 10);
     h.must(await h.until(() => !!BEAT_QUEST_STORE.get().battle), '第10話の戦いが始まる'); for (let i = 0; i < 12; i++) { await h.wait(400); await h.clear(); }
     await h.ev(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; return { battle: { ...b, foe: { ...b.foe, hp: 99999, maxHp: 99999 }, members: b.members.map((m) => ({ ...m, x: 100 })) } }; }));
     let ready = false; for (let i = 0; i < 12 && !ready; i++) { await h.wait(500); ready = await h.has('[data-beat-quest-ex-pick]'); if (!ready && await h.has('[data-beat-quest-guard]')) await h.ev(async () => { await beatQuestTurnDone({ judgments: { MARVELOUS: 40 }, fullCombo: true, cleared: true, precise: 40 }, { turn: true, techId: null }); }); else if (!ready) await h.click('[data-beat-quest-result-skip], [data-beat-quest-result-next]'); }
@@ -136,22 +140,24 @@ const SCENES = {
     const f = await h.fight({ ex: true }); await h.wait(2500); await h.shot('result'); h.must(f.r === 'win' || f.r === 'lose' || f.r === 'time', '修行を1回終えられる', JSON.stringify(f)); h.say(`結果: ${(await h.text('[data-beat-quest-run-result]')).slice(0, 260)}`);
     h.must(await h.leaveResult(), '結果から戻れる'); await h.wait(800); await h.shot('back'); h.say(`戻った後の札: ${await h.text('[data-beat-quest-map-card]')}`);
     await h.click('[data-beat-quest-train="c1_gate"]'); await h.wait(500);
-    h.must(/残り4\/5/.test(await h.text('[data-beat-quest-map-card]')), '二重に押しても、減る回数は1回だけ');
+    h.must(/残り4\/5|今日 あと4回/.test(await h.text('[data-beat-quest-map-card]')), '二重に押しても、減る回数は1回だけ');
   },
   replay: async (h) => {
-    await h.toMap(); await h.click('[data-beat-quest-story-ep="1"]'); await h.wait(500); await h.shot('ep1-card'); h.say(`第1話の札: ${await h.text('[data-beat-quest-map-card]')}`);
-    if (!(await h.click('[data-beat-quest-story-skip]'))) await h.click('[data-beat-quest-map-go]'); await h.wait(1500); await h.shot('battle');
-    h.say(`再戦の並び: ${await h.ev(() => (BEAT_QUEST_STORE.get().battle?.run?.foes || []).map((f) => f.name).join('→'))}`);
-    const f = await h.fight({ ex: true }); await h.wait(2500); await h.shot('result'); h.must(f.r === 'win', '第1話をもう一度クリアできる', JSON.stringify(f)); h.say(`結果: ${(await h.text('[data-beat-quest-run-result]')).slice(0, 260)}`);
-    h.must(await h.leaveResult(), '結果から地図へ戻れる'); for (let i = 0; i < 8 && await h.clear(); i++); h.must(await h.has('[data-beat-quest-map]'), '地図に戻る');
+    // クリアした話 = 周回の入口。「ずっとオート」で手下3体とボスを倒し、結果から話へ戻る。
+    await h.toMap(); await h.click('[data-beat-quest-story-ep="1"]'); h.must(await h.until(() => !!document.querySelector('[data-beat-quest-lap-go]')), 'クリアした話を押すと周回の入口が開く'); await h.shot('lap');
+    const have = () => h.ev(() => { const s = BEAT_QUEST_STORE.get(); return { shard: beatQuestShardTotal(s), exp: s.party.members.reduce((n, m) => n + m.exp, 0) }; }), was = await have();
+    await h.click('[data-beat-quest-lap-go]'); h.must(await h.until(() => !!document.querySelector('[data-beat-quest-loop]')), '周回の戦いが始まる'); await h.click('[data-beat-quest-loop]');
+    for (let i = 0; i < 300 && !(await h.has('[data-beat-quest-lap-result]')); i++) { await h.click('[data-beat-quest-boss-auto]'); await h.wait(400); } await h.wait(2500); await h.shot('result');
+    const now = await have(); h.must(await h.has('[data-beat-quest-lap-result="win"]') && now.shard > was.shard && now.exp > was.exp, 'ずっとオートで1周が終わり、かけらと経験値が増える', `${JSON.stringify(was)} → ${JSON.stringify(now)}`); h.say(`結果: ${(await h.text('[data-beat-quest-lap-result]')).slice(0, 260)}`);
+    await h.click('[data-beat-quest-lap-back]'); h.must(await h.until(() => !!document.querySelector('[data-beat-quest-lap-go]')), '結果から話へ戻れる');
   },
   reopen: async (h) => {
-    await h.toMap(); await h.click('[data-beat-quest-story-ep="4"]'); await h.wait(400); await h.ev(() => { const b = document.querySelector('[data-beat-quest-story-skip]') || document.querySelector('[data-beat-quest-map-go]'); b.click(); b.click(); }); await h.wait(1500); for (let i = 0; i < 6 && await h.clear(); i++);
-    h.must(await h.has('[data-beat-quest-battle]'), '「バトルへ」を二重に押しても戦いが1つ始まる'); const keep = await h.ev(() => ({ party: localStorage.getItem('mh_beat_quest_party_v2'), arms: localStorage.getItem('mh_beat_quest_weapons_v3'), story: localStorage.getItem('mh_beat_quest_story_v2'), wield: localStorage.getItem('mh_beat_quest_wield_v3') }));
+    await startEp(h, 4, true); await h.wait(1500); for (let i = 0; i < 6 && await h.clear(); i++);
+    h.must(await h.has('[data-beat-quest-battle]'), '始めるボタンを二重に押しても戦いが1つ始まる'); const keep = await h.ev(() => ({ party: localStorage.getItem('mh_beat_quest_party_v2'), arms: localStorage.getItem('mh_beat_quest_weapons_v3'), story: localStorage.getItem('mh_beat_quest_story_v2'), wield: localStorage.getItem('mh_beat_quest_wield_v3') }));
     await h.page.reload({ waitUntil: 'domcontentloaded' }); h.must(await h.toQuest(), '戦いの途中で閉じて開き直しても、クエストの画面を開ける'); await h.shot('reopened');
     const now = await h.ev(() => ({ party: localStorage.getItem('mh_beat_quest_party_v2'), arms: localStorage.getItem('mh_beat_quest_weapons_v3'), story: localStorage.getItem('mh_beat_quest_story_v2'), wield: localStorage.getItem('mh_beat_quest_wield_v3') }));
     for (const k of Object.keys(keep)) h.must(keep[k] === now[k], `開き直しても ${k} の保存が同じ`);
-    await h.toMap(); await h.click('[data-beat-quest-story-ep="4"]'); await h.wait(400); if (!(await h.click('[data-beat-quest-story-skip]'))) await h.click('[data-beat-quest-map-go]'); await h.wait(1500); for (let i = 0; i < 6 && await h.clear(); i++);
+    await startEp(h, 4); await h.wait(1500); for (let i = 0; i < 6 && await h.clear(); i++);
     await h.ev(() => document.querySelector('[data-beat-quest-battle] button[aria-label="ビートクエストへ"]')?.click()); await h.wait(1200); await h.shot('left-battle'); h.say(`戦いから戻った画面: ${await h.ev(() => (document.querySelector('[data-beat-quest-map]') ? '地図' : document.querySelector('[data-beat-quest-battle]') ? '戦い' : document.querySelector('[data-beat-quest]') ? 'クエスト' : 'ほか'))}・ボタン ${(await h.ev(() => [...document.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.innerText.replace(/\s+/g, ' ')).slice(0, 12).join('|')))}`);
     for (let i = 0; i < 9 && !(await h.has('main.mh-home-scene')); i++) { if (!(await h.press('^(←|クエストへ|ビートクエストへ|モードを選ぶ|HOME|ホーム|戻る)'))) await h.click('header button'); await h.wait(900); }
     h.must(await h.has('main.mh-home-scene'), 'HOME へ戻れる'); await h.shot('home');

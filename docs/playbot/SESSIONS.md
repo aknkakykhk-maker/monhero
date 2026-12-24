@@ -6,6 +6,39 @@
 
 ## 今の会話
 
+2026-12-24 20:40 ごろ、`list_sessions` の新しい200件から拾った(動いている・今週使った会話。**全部は見ていない**)。閉じた会話も今週使っていれば入れる。
+
+| 部署 | 名前 | セッション |
+| --- | --- | --- |
+| 窓口 | 窓口 統括部長モンヒロくん | session_0113GBaCCe57vnmvsZ6f3TFr |
+| ビート部 | ビークエくん42 | session_0113GBaDVC1A2ERyjNa4QHHk |
+| ビート部 | ビークエくん39 | session_0113GBaF1rX7wq21exxx4pA6 |
+| ビート部 | ビークエくん38 | session_0113GBaBMLgGCiTHAXvLNj15 |
+| ビート部 | ビークエくん30 | session_0113GBaBWnCHYEdMv6PHG8Xz |
+| ビート部 | ビークエくん28 | session_0113GBaBgmyVbqdQdgjAWZpe |
+| ビート部 | ビークエくん27 | session_0113GBaDRdCXrzoiL7wcwfDq |
+| ビート部 | ビークエくん26 | session_0113GBaB6Bc97r8cxCp1YLPi |
+| ビート部 | ビークエくん22 | session_0113GBaEmyqSuEcguWeXFka2 |
+| ビート部 | ビークエくん21 | session_0113GBaFXTFGqz8QZxxsF8ZD |
+| ビート部 | ビークエくん17 | session_0113GBaBsGVrRffTYKwwPYZf |
+| ビート部 | ビークエくん13 | session_0113GBaC2kVuVDuDsjFujoAh |
+| ビート部 | ダンくん | session_0113GBaB9HdCUBQHNDwwi3Wm |
+| バトル部 | エンセイくん | session_0113GBaDMwSao7sCGvDysNyX |
+| 開発部 | カオくん | session_0113GBaECoo2VPHRK3Eg9MwY |
+| 開発部 | オンガクくん4 | session_0113GBaEG1HMX66JmLxNheUr |
+| 検査部 | ミハリくん13 | session_0113GBaBSsYsTniioqQsaQGJ |
+| 本社 | マージ係 | session_0113GBaEzqzjkcWnz7gTdYCx |
+| 本社 | シクミくん2 | session_0113GBaCchvJJyuZpxvvxKPs |
+| 開発部 | オープくん | session_0113GBaE8yNXbYjtim3XQsTe |
+| 開発部 | タブくん | session_0113GBaF9arbyeu2MSXfCmjB |
+| 開発部 | アイフォくん2 | session_0113GBaDTwM6NAUSfZTYQRcW |
+| バトル部 | オチナイくん4 | session_0113GBaBD2sAaRwyiqC91AoD |
+| 検査部 | ミハリくん14 | session_0113GBaBeUKC1LWBdmsPJksm |
+| 開発部 | ジムくん | session_0113GBaE12dWJpMieAXAMqpr |
+| バトル部 | エンセイくん2 | session_0113GBaCQYvf9rAjhQNXxre3 |
+
+## 前の表(10/13 の「今の会話」。今は更新していない)
+
 | 部署 | 名前 | 会話の名前 | セッション |
 | --- | --- | --- | --- |
 | 窓口 | 統括部長モンヒロくん | 窓口 統括部長モンヒロくん(10/11〜) | session_014GTmSNS2ae9tRr57k3zFjC |
