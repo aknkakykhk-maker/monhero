@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-ch1-finish-shots.js --out <フォルダ> [--size 568x320] [--only craft,map,result,battle]
 // 保存データは撮るブラウザの中だけ。通信は全部止める。公開の印は、撮る時に配る JS の中だけ入にする(ファイルは書き換えない)
 'use strict';
-const { passTitle } = require('../boot/pass-boot'), path = require('path'), http = require('http'), fs = require('fs');
+const { passTitle } = require('../boot/pass-boot'), { eventStorySeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-ch1-finish'))), [W, H] = argOf('--size', '390x844').split('x').map(Number), ONLY = argOf('--only', 'craft,map,result,battle').split(','); fs.mkdirSync(OUT, { recursive: true });
 const farm = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js'), 'utf8'), at = farm.indexOf('const SEED ='), SEED = eval(`(${farm.slice(at + 12, farm.indexOf('\n};', at) + 2)})`); // 保存データの元は武器の撮り道具と同じ
@@ -27,7 +27,7 @@ const MORE = () => {
   const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); page.on('pageerror', (e) => must(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
-    await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => r.abort()); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(MORE);
+    await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => r.abort()); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(MORE); await page.addInitScript(eventStorySeed());
     const ev = (f, a) => page.evaluate(f, a), wait = (s, ms = 8000) => page.waitForSelector(s, { timeout: ms }), val = (k) => ev((x) => JSON.parse(localStorage.getItem(x)), k);
     const click = (sel) => ev((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); if (x.disabled) throw new Error('押せない: ' + s); x.click(); }, sel);
     const closeAll = async () => { for (let i = 0; i < 24; i++) { const c = await ev(() => { const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-beat-quest-gear],[data-rhythm-mode-select]'), b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); if (!c) return; await page.waitForTimeout(250); } };
