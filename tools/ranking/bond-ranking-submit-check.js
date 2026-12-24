@@ -81,7 +81,7 @@ const giveUpFrom = source.indexOf('const handleGiveUp');
 const giveUpBody = giveUpFrom > 0 ? source.slice(giveUpFrom, source.indexOf('const handleRetry', giveUpFrom)) : '';
 check('リタイアの実装を取り出せる', giveUpBody.length > 0);
 check('リタイアでも報酬付与→スコア送信を通る',
-  /await awardRunRewards\(Math\.max\(0, wave - 1\)\)/.test(giveUpBody) && /await submitRunScoreOnce\(\)/.test(giveUpBody));
+  /await awardRunRewards\(Math\.max\(0, waveDown \? wave : wave - 1\)\)/.test(giveUpBody) && /await submitRunScoreOnce\(\)/.test(giveUpBody));
 check('リタイア専用の送信経路を作っていない',
   !/submitLocalScore\(/.test(giveUpBody) && !/rankingMasuDetail\(/.test(giveUpBody));
 check('クリアしたときだけ走る絆・ランキング処理が無い',

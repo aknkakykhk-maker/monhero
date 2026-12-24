@@ -13,7 +13,7 @@
 // 【決めごと】
 // ・全員に一度(前から遊んでいる人にも)。最後のページまで見たら「見た」。途中で「あとで」を押したら、次にその画面を開いたとき最初から
 // ・お話・おしゃべり・ほかの案内・演奏中・れんしゅう中は出さない(busy)。案内は画面を切り替えない(g1 の「AUTO設定を見に行く」は押したときだけ)
-// ・ヘルプの「クイックのAUTO設定と裏周回」から、3つの案内(g1・g2・g3)をいつでも見返せる(光らせる所は無しで、ページだけ流す)
+// ・ヘルプの「クイックのAUTO設定と∞周回」から、3つの案内(g1・g2・g3)をいつでも見返せる(光らせる所は無しで、ページだけ流す)
 // ・保存は新しいキーだけ。mh_quick_guide_seen_v1 = { v:1, seen:[案内id] } / mh_quick_nudge_v1 = { v:1, n:出した回数, day:最後に出した日(jstDayKey4) }
 //   MFバトルカードの🤖オートの吹き出しは、カードの画面が別に読むので mh_card_auto_intro_seen_v1(真偽値)に分ける
 // ・検査: tools/assistant/quick-guide-check.js
@@ -59,10 +59,17 @@ const QUICK_GUIDE_PAGES = Object.freeze({
 });
 // ヘルプから見返すときのまとまり(光らせる所は無しで、ページを続けて流す)
 const QUICK_GUIDE_REPLAYS = Object.freeze({ g1: ['g1a', 'g1b'], g2: ['g2'], g3: ['g3a', 'g3b', 'g3c'] });
-const quickGuideReplayPages = (replayId) => (QUICK_GUIDE_REPLAYS[replayId] || []).flatMap((g) => QUICK_GUIDE_PAGES[g].map((p) => ({ id: p.id })));
+// 遠征が入の時の差し替え(2026-12-24)。裏で回さないので、g2.4(開いたら自動で始める)は g2.6(遠征に出る編成)へ替え、g3(裏周回)は出さない
+const quickGuideExpedition = () => typeof expeditionOn === 'function' && expeditionOn();
+const QUICK_GUIDE_EXPEDITION_PAGE = Object.freeze({ id: 'g2.6', spot: '[data-auto-settings-section="quickRun"]', must: '[data-auto-settings-section="quickRun"] h3' });
+const quickGuidePagesOf = (guideId) => { const pages = QUICK_GUIDE_PAGES[guideId] || []; return quickGuideExpedition() ? pages.map((p) => (p.id === 'g2.4' ? QUICK_GUIDE_EXPEDITION_PAGE : p)) : pages; };
+const quickGuideReplayPages = (replayId) => (QUICK_GUIDE_REPLAYS[replayId] || []).flatMap((g) => quickGuidePagesOf(g).map((p) => ({ id: p.id })));
 // ページの文。その助手の文が無ければ、みゅあの文(なければ null)
 const quickGuideLine = (assistantId, pageId) => {
   const all = typeof ASSISTANT_QUICK_GUIDE_LINES === 'object' && ASSISTANT_QUICK_GUIDE_LINES ? ASSISTANT_QUICK_GUIDE_LINES : {};
+  // 遠征が入の時は、裏周回の話をしている文(ex の付いた同じページ)を替える
+  const swap = quickGuideExpedition() && all[assistantId] && all[assistantId][`${pageId}.ex`];
+  if (swap && typeof swap.t === 'string') return swap;
   const own = all[assistantId] && all[assistantId][pageId];
   const line = own && typeof own.t === 'string' && own.t ? own : (all.mua && all.mua[pageId]) || null;
   return line && typeof line.t === 'string' ? line : null;
@@ -93,7 +100,8 @@ const quickGuidePick = (ctx) => {
   const c = ctx || {};
   if (c.busy || !Array.isArray(c.seen)) return null;
   const not = (id) => !c.seen.includes(id);
-  if (c.showing === 'g3a' && c.quickRun === true && c.autoRepeat === true && QUICK_GUIDE_RUN_BETWEEN.includes(c.gameState) && not('g3a')) return 'g3a';
+  const off = quickGuideExpedition(); // 裏周回の案内(g3)は出さない
+  if (!off && c.showing === 'g3a' && c.quickRun === true && c.autoRepeat === true && QUICK_GUIDE_RUN_BETWEEN.includes(c.gameState) && not('g3a')) return 'g3a';
   const nudge = c.nudgeOk === true && c.quickUnlocked === true && c.quickEverCleared !== true;
   switch (c.gameState) {
     case 'BATTLE_SYSTEM_SELECT':
@@ -106,13 +114,13 @@ const quickGuidePick = (ctx) => {
     case 'BATTLE':
       // れんしゅう・台本のバトルと、ジャックとの戦い(レイドバトル・グランドスラム。特別な戦い)では出さない
       if (c.battleTutorial || c.raidJack === true) return null;
-      if (c.quickRun === true && c.autoRepeat === true && not('g3a')) return 'g3a';
+      if (!off && c.quickRun === true && c.autoRepeat === true && not('g3a')) return 'g3a';
       return not('auto') ? 'auto' : null;
     case 'RHYTHM_DEMO_HOME':
-      return c.backgroundRun === true && not('g3b') ? 'g3b' : null;
+      return !off && c.backgroundRun === true && not('g3b') ? 'g3b' : null;
     case 'RHYTHM_MODE_SELECT':
       // 裏クイックをどこでも回すとき(2026-11-11)は、左上がふつうの「←」になる(出ても周回は続く)ので、「⏹ 終了」の案内は出さない
-      return c.backgroundRun === true && !(typeof QUICK_RUN_ANYWHERE_RELEASE !== 'undefined' && QUICK_RUN_ANYWHERE_RELEASE) && not('g3c') ? 'g3c' : null;
+      return !off && c.backgroundRun === true && !(typeof QUICK_RUN_ANYWHERE_RELEASE !== 'undefined' && QUICK_RUN_ANYWHERE_RELEASE) && not('g3c') ? 'g3c' : null;
     case 'HOME':
       return nudge ? 'nudgeHome' : null;
     default:

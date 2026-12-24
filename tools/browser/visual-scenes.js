@@ -26,7 +26,21 @@ const openHomeFolds = (s, re) => s.page.evaluate((src) => {
 }, re.source).catch(() => false);
 // 助手どうしの会話が待っている時間は、同じボタンの名前が「助手どうしの会話を見る」に変わり、押すと先に会話が開く(12/24 の15時がそうで、この日の撮り比べが全部止まった)。名前でなくボタンの印で押し、会話を閉じて、一言が出るまでくり返す
 //   2026-12-24 から会話は顔でなく右どなりの印で開く。前の版と同じだけ会話を見終えてから撮る(見た・見ないの差で、友情の画面の数が違って見えた)
-const showHomeComment = async (s) => { for (let i = 0; i < 3 && (await s.page.locator('[data-home-talk-sign]').count()); i++) { await s.page.locator('[data-home-talk-sign]').first().click({ force: true }).catch(() => {}); await s.wait(700); await s.page.locator('[data-assistant-peer-close]').first().click({ timeout: 1500 }).catch(() => {}); await s.wait(300); } for (let i = 0; i < 4 && !(await s.page.locator('.mh-home-assistant').count()); i++) { const b = s.page.locator('button.mh-home-assistant-show'); if (!(await b.count())) return; await b.first().click({ force: true }).catch(() => {}); await s.wait(700); await s.dismissOverlays(10); await s.wait(300); } };
+// HOME の吹き出しは、レイドの絵などに重なると1段詰めた形になり、その後は戻らない(69-home-talk.jsx の HOME_TALK_FIT)。開いた直後の、絵が寄っていく途中に測ると
+//   一瞬の重なりで詰めた形に固まり、同じ版でも2通りの絵になる(2026-12-24 触っていない PR 3本が「助手のメニュー」10.71% で赤)。
+//   動きを止めてから、画面の大きさが変わった時と同じ道で、いちばんゆったりした形から決め直させる
+const settleHomeTalk = async (s) => {
+  if (!(await s.page.locator('.mh-home-assistant .mh-talk').count())) return;
+  await s.wait(1000); // 絵が寄り終わるまで
+  await s.page.addStyleTag({ content: require('./stable-shot').FREEZE }).catch(() => {});
+  await s.page.evaluate(() => {
+    const own = Object.getOwnPropertyDescriptor(window, 'innerHeight'), tell = () => window.dispatchEvent(new Event('resize'));
+    Object.defineProperty(window, 'innerHeight', { value: window.innerHeight + 1, configurable: true, writable: true }); tell();
+    Object.defineProperty(window, 'innerHeight', own); tell();
+  });
+  await s.wait(1600); // 詰め方を決める測り(0.7秒ごと)が2回まわるまで
+};
+const showHomeComment = async (s) => { for (let i = 0; i < 3 && (await s.page.locator('[data-home-talk-sign]').count()); i++) { await s.page.locator('[data-home-talk-sign]').first().click({ force: true }).catch(() => {}); await s.wait(700); await s.page.locator('[data-assistant-peer-close]').first().click({ timeout: 1500 }).catch(() => {}); await s.wait(300); } for (let i = 0; i < 4 && !(await s.page.locator('.mh-home-assistant').count()); i++) { const b = s.page.locator('button.mh-home-assistant-show'); if (!(await b.count())) return; await b.first().click({ force: true }).catch(() => {}); await s.wait(700); await s.dismissOverlays(10); await s.wait(300); } await settleHomeTalk(s); };
 const tapAny = async (s, re) => {
   if (await openHomeFolds(s, re)) await s.wait(600);
   if (await s.tapLabel(re, 1500)) return true;
@@ -583,6 +597,7 @@ const SCENES = [
   { id: 'mb-master', area: '図鑑', name: 'マスモン一覧(バトル)', go: via([/^M\/B管理$/, /^マスモン一覧\(バトル\)/]) },
   { id: 'mb-master-beat', area: '図鑑', name: 'マスモン一覧(モンヒロビート)', go: via([/^M\/B管理$/, /^マスモン一覧\(モンヒロビート\)/]) },
   { id: 'mb-dex', area: '図鑑', name: 'モンスター図鑑', go: via([/^M\/B管理$/, /^モンスター図鑑/]) },
+  { id: 'mb-dex-tech', area: '図鑑', name: 'モンスター図鑑の技(モンヒロサクセス)', go: via([/^M\/B管理$/, /^モンスター図鑑/, /^モッチーの図鑑を見る/, /^技$/, /モンヒロサクセスの技/]) },
   { id: 'mb-party', area: '図鑑', name: 'モンスター編成', go: via([/^M\/B管理$/, /^モンスター編成/]) },
   { id: 'mb-ranch', area: '図鑑', name: '放牧設定', go: via([/^M\/B管理$/, /^放牧設定/]) },
   { id: 'mb-auto', area: '図鑑', name: 'AUTO設定', go: via([/^M\/B管理$/, /^AUTO設定/]) },

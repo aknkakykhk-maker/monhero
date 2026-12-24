@@ -90,7 +90,10 @@ const msxFxDyeTex = (k, sp, colors, src) => {
   try { const r = typeof D === 'object' ? D[sp] : D, col = Number.isInteger(r) ? _dyedColorsOf(sp, colors, src)[r] : null; if (!col) return null; const base = msxFxTex(k), top = msxFxCanvas(base.width, base.height, (x) => x.drawImage(base, 0, 0)), x = top.getContext('2d'), I = x.getImageData(0, 0, top.width, top.height); _recolorImageData(I.data, col, sp, r); x.putImageData(I, 0, 0); const b = base.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-atop'; b.globalAlpha = colorAlphaOf(col) / 100; b.drawImage(top, 0, 0); top.width = top.height = 1; return base; } catch (_) { return null; }
 };
 const msxFxDyeArt = async (k, sp, colors) => { const D = MSX_FX_DYE[k], s = MSX_FX_TEX[k]; if (!D || !D.src || !s) return null; let im = null; if (Number.isInteger(D.r)) { const col = _dyedColorsOf(sp, colors, msxFxDyeSrc(sp))[D.r], b = col ? await msxFxLoadImg(D.src) : null; if (!b) return null; try { const w = b.naturalWidth, h = b.naturalHeight, top = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); const I = x.getImageData(0, 0, w, h); _recolorImageData(I.data, col, sp, D.r); x.putImageData(I, 0, 0); }); im = msxFxCanvas(w, h, (x) => { x.drawImage(b, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = colorAlphaOf(col) / 100; x.drawImage(top, 0, 0); }); top.width = top.height = 1; } catch (_) { return null; } } else im = await msxFxDyedImg(sp, D.src, colors); return im ? msxFxCanvas(s[0], s[1], (x) => s[2](x, im)) : null; };
-const msxFxMoveOf = (sp, name) => { const f = MSX_FX_MOVES[MSX_FX_FAMILY[sp]]; return f && Object.prototype.hasOwnProperty.call(f, name) ? f[name] : null; };
+// 'bq:' で始まる名前は、ビートクエストの敵だけの技(data/bout-moves/beat-quest-foes.js)。サクセスは使わない
+const msxFxMoveOf = (sp, name) => { const f = MSX_FX_MOVES[String(name).startsWith('bq:') ? 'bqfoe' : MSX_FX_FAMILY[sp]]; return f && Object.prototype.hasOwnProperty.call(f, name) ? f[name] : null; };
+// 守った時の盾を、外から渡した絵に替える(ビートクエスト)。{ 名前: { t 使う絵, draw(c, z) } }
+const MSX_FX_GUARD = {};
 // なかまのファイルが、絵の読み終わりなどを待ってほしい時に置く約束(MSX_FX_WAIT.pandora = Promise)。4秒で待つのをやめる
 const MSX_FX_WAIT = {};
 // 大技の長さを延ばす: 技の行の lead = 当たりの前(1200 まで)/ after = 当たりの後ろ(1600 まで)。ms・×1 の時の長さ。

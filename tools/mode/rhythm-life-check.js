@@ -149,7 +149,7 @@ check('失敗したときは追いつきを止めない',
   game.includes('if (Number(rhythmPlayRunAwardRef.current?.loops) > 0) { stopCatchUp(); return; }')
   ||game.includes('if(Number(rhythmPlayRunAwardRef.current?.loops)>0){stopCatchUp();return;}'));
 check('裏で周回していた人には、入らなかった理由を曲リザルトで伝える',
-  game.includes('if(!cleared&&baseLoops>0)setRhythmPlayRunAward({loops:0,baseLoops,cleared:false,')
+  game.includes('if(!cleared&&baseLoops>0)setRhythmPlayRunAward({expedition:expeditionOn(),loops:0,baseLoops,cleared:false,')
   &&game.includes('data-rhythm-result-quick-run-failed'));
 check('仕様書にクリア／失敗と周回数の扱いを記載',
   docs.includes('リザルトのクリア／失敗')&&docs.includes('rhythmPlayRunLoopsForResult')

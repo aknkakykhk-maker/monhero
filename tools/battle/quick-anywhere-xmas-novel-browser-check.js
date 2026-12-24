@@ -76,6 +76,7 @@ const boot = async (browser, iso, { difficulty = 'Beginner', viewport = { width:
   // フレンドへ送る「いまの状態」(friend_profiles)を控える(r1126-072 追記2)。表へは送らない(上の route が空の返事をする)
   const friendPosts = [];
   page.on('request', (req) => { if (req.method() === 'POST' && /friend_profiles/.test(req.url())) { try { const b = req.postDataJSON(); const row = Array.isArray(b) ? b[0] : b; friendPosts.push({ at: Date.now(), place: row.place, pl: row.records && row.records.pl || null, au: row.records && row.records.au || 0 }); } catch (e) { /* 読めない形は数えない */ } } });
+  await page.addInitScript(require('../boot/quiet-boot-seed').expeditionOffSeed()); // 遠征が入る前の、裏で回る作りを見る
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
   const top = page.getByRole('button', { name: 'トップ画面へ進む' }), home = page.locator('button[aria-label="モンヒロバトル"]');

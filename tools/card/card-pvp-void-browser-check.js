@@ -15,7 +15,7 @@
 //   ⑥ 実行時エラーが無い
 const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
-const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+const { eventStorySeed, expeditionWithoutTime } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 8947;
 const SHOT = process.env.SHOT_DIR || '';
@@ -154,7 +154,7 @@ const cardMission = (raw) => { let n = 0; const walk = (v) => { if (!v || typeof
       await page.locator('[data-card-pvp="idle"]').waitFor({ timeout: 10000 });
     };
     const store = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith('mh_')).map((k) => [k, localStorage.getItem(k)])));
-    const changed = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k] && !LOOSE.test(k));
+    const changed = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => (k === 'mh_expedition_v1' ? expeditionWithoutTime(a[k]) !== expeditionWithoutTime(b[k]) : a[k] !== b[k]) && !LOOSE.test(k)); // 遠征は、時間のぶんだけ見ない(周が増えたら落ちる)
     const penalty = (page) => page.evaluate(() => { try { return Number(JSON.parse(localStorage.getItem('mh_card_pvp_penalty_v1') || '0')) || 0; } catch (_) { return 0; } });
     const play = async (A, B) => {
       await pvpGo(A, '[data-card-pvp-create]');

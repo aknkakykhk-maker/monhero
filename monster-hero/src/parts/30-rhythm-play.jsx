@@ -4492,11 +4492,11 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   {(art||hudArtSrc)&&<div aria-hidden="true" className="relative flex min-h-0 w-full flex-1 items-center justify-center">{art?<img data-rhythm-result-hero-art src={art} style={heroArtStyle} alt="" draggable={false} decoding="async" className="relative max-h-full w-full object-contain"/>:<img data-rhythm-result-hero-jacket src={hudArtSrc} alt="" draggable={false} decoding="async" className="relative aspect-square w-[82%] rounded-2xl border border-white/20 object-cover"/>}</div>}
   {gains&&<div data-rhythm-result-hero-gains className="relative w-full shrink-0 space-y-1.5 text-left">
     {runOk&&<div data-rhythm-result-hero-gains-run className="rounded-xl border border-fuchsia-400/40 bg-fuchsia-950/60 px-2 py-1.5">
-      <div className="flex items-baseline justify-between gap-1"><span className="text-[9px] font-black text-fuchsia-200">クイック∞周回</span><b className="text-[15px] font-black leading-none text-white">+{quickRunAward.loops}周</b></div>
+      <div className="flex items-baseline justify-between gap-1"><span className="text-[9px] font-black text-fuchsia-200">{quickRunAward.expedition?'遠征':'クイック∞周回'}</span><b className="text-[15px] font-black leading-none text-white">+{quickRunAward.loops}周{quickRunAward.expedition?'ぶん':''}</b></div>
       {quickRunAward.eventBoosted&&<div className="mt-0.5 text-[9px] font-black text-amber-200">{quickRunAward.scale>RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE?`${(rhythmLoopCampaignAt(Date.now())?.banner?.emoji)||'🎟️'} キャンペーン中 ×`:'🏆 イベント対象曲 ×'}{quickRunAward.scale}</div>}
       {quickRunAward.multiScale>1&&<div className="mt-0.5 text-[9px] font-black text-cyan-200">👥 対戦ボーナス ×{quickRunAward.multiScale}</div>}
-      <div className="mt-0.5 text-[9px] font-black text-slate-300">{quickRunAward.fromLoop}周目 → {quickRunAward.toLoop}周目</div>
-      <div className="mt-0.5 flex flex-wrap gap-x-2 text-[9px] font-bold text-slate-300">
+      <div className="mt-0.5 text-[9px] font-black text-slate-300">{quickRunAward.expedition?`合計 ${Number(quickRunAward.total||0).toLocaleString()}周ぶん`:`${quickRunAward.fromLoop}周目 → ${quickRunAward.toLoop}周目`}</div>
+      <div className={`mt-0.5 ${quickRunAward.expedition?'hidden':'flex'} flex-wrap gap-x-2 text-[9px] font-bold text-slate-300`}>
         <span>経験値 <b className="text-cyan-300">+{Number(quickRunAward.xp||0).toLocaleString()}</b></span>
         <span>ダイヤ <b className="text-amber-300">+{Number(quickRunAward.gold||0).toLocaleString()}</b></span>
         {quickRunAward.bond>0&&<span>絆 <b className="text-pink-300">+{Number(quickRunAward.bond).toLocaleString()}</b></span>}
@@ -4505,7 +4505,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       </div>
     </div>}
     {runFailed&&<div data-rhythm-result-hero-gains-run-failed className="rounded-xl border border-rose-400/50 bg-rose-950/60 px-2 py-1.5">
-      <div className="flex items-baseline justify-between gap-1"><span className="text-[9px] font-black text-rose-200">クイック∞周回</span><b className="text-[15px] font-black leading-none text-rose-200">+0周</b></div>
+      <div className="flex items-baseline justify-between gap-1"><span className="text-[9px] font-black text-rose-200">{quickRunAward.expedition?'遠征':'クイック∞周回'}</span><b className="text-[15px] font-black leading-none text-rose-200">+0周</b></div>
       <p className="mt-0.5 text-[9px] font-bold leading-snug text-rose-100">ライフが0になったので周回クリアになりません（クリアなら +{Number(quickRunAward.baseLoops||0)}周）</p>
     </div>}
     {beat&&<div data-rhythm-result-hero-gains-beat className="flex items-baseline justify-between gap-1 rounded-xl border border-violet-400/50 bg-violet-950/60 px-2 py-1.5"><span className="whitespace-nowrap text-[9px] font-black text-violet-200">{rfb?<MarketCoin c="beatPoint" size={13}/>:'🎟️'} ビートP{beat.target?' ×1.5':''}{beat.lengthBonusPercent>0&&<span data-rhythm-result-hero-gains-beat-length className="block text-sky-200">長さ+{beat.lengthBonusPercent}%</span>}{beat.multiScale>1&&<span className="block text-cyan-200">👥 対戦 ×{beat.multiScale}</span>}</span><b className="text-[15px] font-black leading-none text-white">+{beat.amount.toLocaleString()}P</b></div>}
@@ -4633,23 +4633,23 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     ★裏で周回していない人にはそもそも出ない(quickRunAwardがnullのまま) */}
 {quickRunAward&&quickRunAward.loops===0&&quickRunAward.cleared===false&&<div data-rhythm-result-quick-run-failed className="my-3 rounded-2xl border border-rose-400/50 bg-rose-950/30 p-3 text-left [@container(min-width:680px)]:hidden">
   <div className="flex items-baseline justify-between gap-2">
-    <span className="text-[10px] font-black tracking-wider text-rose-200">クイック∞周回</span>
+    <span className="text-[10px] font-black tracking-wider text-rose-200">{quickRunAward.expedition?'遠征':'クイック∞周回'}</span>
     <b className="text-lg font-black leading-none text-rose-200">+0周</b>
   </div>
-  <p className="mt-1 text-[10px] font-bold leading-relaxed text-rose-100">ライフが0になったので、周回クリアにはなりません（クリアしていれば +{Number(quickRunAward.baseLoops||0)}周でした）。経験値・ダイヤ・絆・虹のプシュケーも入りません。</p>
-  <p className="mt-1 text-[9px] font-bold leading-relaxed text-slate-400">裏の周回は止まっていたぶんを取り戻しながら、そのまま続きます。</p>
+  <p className="mt-1 text-[10px] font-bold leading-relaxed text-rose-100">{quickRunAward.expedition?<>ライフが0になったので、遠征には入りません（クリアしていれば +{Number(quickRunAward.baseLoops||0)}周ぶんでした）。</>:<>ライフが0になったので、周回クリアにはなりません（クリアしていれば +{Number(quickRunAward.baseLoops||0)}周でした）。経験値・ダイヤ・絆・虹のプシュケーも入りません。</>}</p>
+  {!quickRunAward.expedition&&<p className="mt-1 text-[9px] font-bold leading-relaxed text-slate-400">裏の周回は止まっていたぶんを取り戻しながら、そのまま続きます。</p>}
 </div>}
 {quickRunAward&&quickRunAward.loops>0&&<div data-rhythm-result-quick-run className="my-3 rounded-2xl border border-fuchsia-400/40 bg-fuchsia-950/30 p-3 text-left [@container(min-width:680px)]:hidden">
   <div className="flex items-baseline justify-between gap-2">
-    <span className="text-[10px] font-black tracking-wider text-fuchsia-200">クイック∞周回</span>
-    <b className="text-lg font-black leading-none text-white">+{quickRunAward.loops}周</b>
+    <span className="text-[10px] font-black tracking-wider text-fuchsia-200">{quickRunAward.expedition?'遠征':'クイック∞周回'}</span>
+    <b className="text-lg font-black leading-none text-white">+{quickRunAward.loops}周{quickRunAward.expedition?'ぶん':''}</b>
   </div>
   {/* イベントの対象曲だけ、ふだんの2倍ではなく3倍で入る(2026-09-11・ユーザー指示)。
       入った周回数だけでは「この曲だから多かった」と気づけないので、その場で言う */}
   {quickRunAward.eventBoosted&&<div data-rhythm-result-quick-run-event className="mt-1.5 rounded-xl border border-amber-300/50 bg-amber-950/40 px-2 py-1 text-[10px] font-black text-amber-200">{quickRunAward.scale>RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE?`${(rhythmLoopCampaignAt(Date.now())?.banner?.emoji)||'🎟️'} キャンペーン中 ×`:'🏆 イベント対象曲 ×'}{quickRunAward.scale}（ふだんの曲は ×{RHYTHM_PLAY_RUN_LOOP_SCALE}）</div>}
   {quickRunAward.multiScale>1&&<div data-rhythm-result-quick-run-multi className="mt-1.5 rounded-xl border border-cyan-300/50 bg-cyan-950/40 px-2 py-1 text-[10px] font-black text-cyan-200">👥 「みんなで遊ぶ」のボーナス(人数・連続) ×{quickRunAward.multiScale}</div>}
-  <div className="mt-1 text-[11px] font-black text-slate-200">{quickRunAward.fromLoop}周目 <span className="text-slate-500">→</span> {quickRunAward.toLoop}周目</div>
-  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] font-bold text-slate-300">
+  {quickRunAward.expedition?<div data-rhythm-result-expedition className="mt-1 text-[11px] font-black text-slate-200">合計 {Number(quickRunAward.total||0).toLocaleString()}周ぶん</div>:<div className="mt-1 text-[11px] font-black text-slate-200">{quickRunAward.fromLoop}周目 <span className="text-slate-500">→</span> {quickRunAward.toLoop}周目</div>}
+  <div className={`mt-1.5 ${quickRunAward.expedition?'hidden':'flex'} flex-wrap gap-x-3 gap-y-0.5 text-[10px] font-bold text-slate-300`}>
     <span>経験値 <b className="text-cyan-300">+{Number(quickRunAward.xp||0).toLocaleString()}</b></span>
     <span>ダイヤ <b className="text-amber-300">+{Number(quickRunAward.gold||0).toLocaleString()}</b></span>
     {quickRunAward.bond>0&&<span>絆 <b className="text-pink-300">+{Number(quickRunAward.bond).toLocaleString()}</b></span>}

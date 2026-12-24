@@ -197,4 +197,12 @@ const loginBonusDoneSeed = () => () => {
   try { localStorage.setItem('mh_login_bonus', JSON.stringify({ currentDay: 1, lastGrantedPeriod: '9999-12-31', totalLoginDays: 1 })); } catch {}
 };
 
-module.exports = { homeNoticeIds, eventStoryIds, eventStoryKey, eventStorySeed, loginBonusDoneSeed, oneTimeNoticeSeed, quietBootSeed, updateNoticeSeed, INTRO_STORY_KEY_IDS, introStoryKeys, partsSource };
+// 遠征(EXPEDITION_RELEASE)を切にして動かす種。裏でクイックを回す前の作りを見る検査だけが使う(遠征が入ると、離れたら止まり、裏の帯も出ない)。
+//   ほかの種が先に入・切を決めていれば、そのまま(遠征の検査は、同じ土台で入にしている)
+const expeditionOffSeed = () => ({ content: "if (typeof window.__mhExpeditionPreview !== 'boolean') window.__mhExpeditionPreview = false;" });
+
+// 保存を見比べる検査のための、遠征の保存(mh_expedition_v1)の見方。どの画面にいても、時間のぶんは1分ごとに自分で増えるので、そこは外す。
+//   ★「○周ぶん」が足された数(songLaps・songs)・受け取った回数と周・測った速さは残す。観戦や無効試合で周が増えたら、今までどおり落ちる
+const expeditionWithoutTime = (raw) => { let v = null; try { v = JSON.parse(raw); } catch (_) { /* 無い・壊れているときは空と同じに見る */ } const s = (v && v.since) || {}, t = (v && v.total) || {}; return JSON.stringify([s.songs || 0, s.songLaps || 0, t.trips || 0, t.laps || 0, (v && v.pace) || {}]); };
+
+module.exports = { expeditionWithoutTime, expeditionOffSeed, homeNoticeIds, eventStoryIds, eventStoryKey, eventStorySeed, loginBonusDoneSeed, oneTimeNoticeSeed, quietBootSeed, updateNoticeSeed, INTRO_STORY_KEY_IDS, introStoryKeys, partsSource };
