@@ -1,3 +1,5 @@
+// ── 合体技の場面で共通の、ハムの横を向いた顔と後ろ姿 ──
+// beatQuestD10Face … side 閉じた口 / yell・grit 怒り / gasp おどろく(i 0 はライガー・1 はハム)。使う組: d04・d07・d09・d10
 const beatQuestD10Face = (X, o, i, skin, k) => {
   const poly = (x, c, L) => { x.fillStyle = c; x.beginPath(); for (let n = 0; n < L.length; n += 2) x.lineTo(L[n], L[n + 1]); x.closePath(); x.fill(); }, oval = (x, c, a, b, p, q) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, p, q, 0, 0, 7); x.fill(); };
   // ハム: 前髪の色の太いまゆを内へ下げ、口は「への字」のまま開く(上がせまく、両はしが下がる)。上に歯
