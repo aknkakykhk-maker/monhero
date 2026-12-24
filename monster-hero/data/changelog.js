@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   { // r1223-181・r1223-187(社長「右のコンボ数とかとレーンがかぶって見えなくなる」→「両方入れる」)
-    date: "2026-12-24 07:09", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY で、コンボ数が道にかぶりにくくなりました',
+    date: "2026-12-24 09:58", type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY で、コンボ数が道にかぶりにくくなりました',
     items:[
       'モンヒロビートの SINGULARITY で、右上のコンボ数を小さくして、道やノーツを隠しにくくしました。',
       '道がコンボ数の所まで動いてきた時は、かぶっている間だけコンボ数が薄くなり、奥が見えます。',
