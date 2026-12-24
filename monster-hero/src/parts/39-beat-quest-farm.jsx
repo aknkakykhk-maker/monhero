@@ -50,7 +50,7 @@ const beatQuestFarmForms = (spot, no) => { const k = spot ? BEAT_QUEST_FARM_SPOT
 // 落ちる武器1本ぶんのくじ(種類・レア度・装備ランク)
 const beatQuestFarmArm = ({ kind, spot = '', no = 1, chapter = 1, owned = [] }, rnd = Math.random) => {
   const forms = beatQuestFarmForms(spot, no), have = new Set(owned), fresh = forms.filter((f) => !have.has(f)), pool = fresh.length && rnd() < 0.5 ? fresh : forms, form = pool[Math.floor(rnd() * pool.length) % pool.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
-  return { form, rarity, tier: beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion' }, rnd)) };
+  return { form, rarity, tier: beatQuestArmRank(form, rarity, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion' }, rnd)) };
 };
 // 1戦ぶんの抽選。owned … 今持っている種類(候補の半分は、まだ持っていない種類から選ぶ)
 const beatQuestFarmRoll = ({ kind, spot = '', no = 1, chapter = 1, owned = [] }, rnd = Math.random) => {
