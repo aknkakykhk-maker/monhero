@@ -8,7 +8,7 @@ const ally=read('monster-hero/data/ally-monsters.js'), names=[...new Set(ally.ma
 const ctx={console};vm.createContext(ctx);
 vm.runInContext([
   names.map(n=>'var '+n+" = '"+n+"';").join('\n'),ally,read('monster-hero/data/assistant-masmon-techs.js'),
-  part('39-beat-quest'),part('39-beat-quest-turn'),part('39-beat-quest-weapon'),pick(part('39-beat-quest-starter'),'const BEAT_QUEST_STARTER_KEY','const beatQuestStarterCast'),
+  part('39-beat-quest'),part('39-beat-quest-turn'),part('39-beat-quest-weapon'),part('39-beat-quest-arm'),part('39-beat-quest-ex'),part('39-beat-quest-combo'),pick(part('39-beat-quest-starter'),'const BEAT_QUEST_STARTER_KEY','const beatQuestStarterCast'),
   pick(s,'const beatQuestWieldSpOf = ','const beatQuestWield = '),pick(s,'const beatQuestPartySwap = ','const useBeatQuestTavern = '),
   'const getMasuColors=x=>x.colors||[];',
   'this.z={open:beatQuestTavernOpen, parse:beatQuestTavernParse, owned:beatQuestTavernOwned, pool:beatQuestTavernPool, move:beatQuestTavernMove, key:beatQuestMemberKey, party:beatQuestNormalizeParty, valid:beatQuestTavernPartyReadable,wp:beatQuestWeaponMake,wield:beatQuestWieldOf};'
