@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-wield-shots.js --out <dir> [--sizes 390x844,320x568,844x390] [--party Pixie:spear,Mia:sword,Undine:staff] [--tier 1] [--ep 1]
 //     [--scenes stand,tech,own,foe] [--only on|off] [--at -300,-60,60,260] [--patch] [--perf]
 //   stand 選ぶ画面 / tech 先頭の子が武器の技 / own 先頭の子が自分の技 / foe 敵の技を受ける(--own はり手 で技の名前)
+//   --film stand,tech,tech2,own,foe … 武器ありだけを、1コマ(1/30秒)ずつ続けて撮る。<out>/00000.jpg… と segs.json(場面の頭・当たり・鳴った音)。動画にするのは beat-quest-wield-film.py。party の武器は「sword+bow」で2本持てる(tech2 = 2本目の技)
 //   --dyed … 染めた色で撮る
 //   --patch … 組み立てずに、いまの 39-beat-quest-wield.jsx を画面へ流し込む(表と描き方の調整用)/ --perf … 撮らずに重さを測る(CPU を4倍遅く・武器なし/あり)
 // 時計をこちらで送って撮るので、機械の遅さは写らない。保存は撮るブラウザの中だけ・通信は止める
@@ -19,10 +20,10 @@ const INIT = () => { const put = (k, v) => localStorage.setItem(k, JSON.stringif
 // 1戦を作る。side = 次に動く側・tech = 先頭の子の技(wa = 武器の技・ほかは名前)
 const BATTLE = async ([party, tier, ep, side, tech, on]) => {
   window.__mhBeatQuestWield = on; document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; });
-  const members = party.map(([sp]) => ({ sp, exp: 900, ...(window.__dyed ? { colors: ['custom:130:80:50', 'custom:20:90:55', 'custom:280:70:60', 'custom:50:90:55', 'custom:200:85:55'] } : {}) })), items = party.map(([, form], i) => ({ uid: `a${i}`, form, rarity: 'N', tier, plus: 0, dup: 0 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1;
-  const b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: { arms: { v: 3, items }, armWield: Object.fromEntries(members.map((m, i) => [beatQuestMemberKey(m), [`a${i}`, null, null, null]])), armSlots: 1 }, progression: true });
+  const members = party.map(([sp]) => ({ sp, exp: 900, ...(window.__dyed ? { colors: ['custom:130:80:50', 'custom:20:90:55', 'custom:280:70:60', 'custom:50:90:55', 'custom:200:85:55'] } : {}) })), items = party.flatMap(([, form], i) => form.split('+').map((f, j) => ({ uid: `a${i}${j ? 'x' : ''}`, form: f, rarity: 'N', tier, plus: 0, dup: 0 }))), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1;
+  const b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: { arms: { v: 3, items }, armWield: Object.fromEntries(members.map((m, i) => [beatQuestMemberKey(m), [`a${i}`, /\+/.test(party[i][1]) ? `a${i}x` : null, null, null]])), armSlots: 2 }, progression: true });
   b.foe.hp = b.foe.hpMax = 99999; b.run = { step: k, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 1 };
-  const own = beatQuestTechsOf(members[0].sp), id = tech === 'wa' ? 'wa:a0' : ((own.find((t) => t.name === tech) || own[0]).chartId || (own.find((t) => t.name === tech) || own[0]).id); b.members[0].techs = tech === 'wa' ? ['wa:a0', own[0].chartId || own[0].id] : [id, 'wa:a0'];
+  const own = beatQuestTechsOf(members[0].sp), id = /^wa/.test(tech) ? (tech === 'wa' ? 'wa:a0' : 'wa:a0x') : ((own.find((t) => t.name === tech) || own[0]).chartId || (own.find((t) => t.name === tech) || own[0]).id); b.members[0].techs = tech === 'wa' ? ['wa:a0', own[0].chartId || own[0].id] : tech === 'wa2' ? ['wa:a0x', 'wa:a0'] : [id, 'wa:a0'];
   if (side === 'foe') { const f = b.foe, T = beatQuestStoryFoeOriginals(plan[k].id, plan[k].sp, 'boss') || BEAT_QUEST_FOE_LOOK_TECHS[BEAT_QUEST_LOOK_TECH_OF[f.look] || f.look] || beatQuestTechsOf(f.sp), t = T.find((x) => x.name === tech) || T[0]; b.foe = { ...f, techs: [t.chartId || t.id] }; }
   if (!b.queue.some((q) => q.who === side)) b.queue.push({ who: side, i: 0 });
   b.queue = [...b.queue].sort((p, q) => (q.who === side) - (p.who === side) || (p.i || 0) - (q.i || 0)); BEAT_QUEST_BOSS_SEEN.key = `11|${k}|0`; BEAT_QUEST_SCENE_SEEN.key = ''; window.__hit = 0;
@@ -41,6 +42,22 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
     await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 }); await page.waitForTimeout(300);
     if (has('--patch')) await page.addScriptTag({ content: `Object.assign(BEAT_QUEST_WIELD,(()=>{${fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-wield.jsx'), 'utf8')};return BEAT_QUEST_WIELD})())` });
     const judge = { MARVELOUS: 28, GREAT: 6, MISS: 6 }, tier = Number(opt('--tier', 1)), ep = Number(opt('--ep', 1));
+    if (has('--film')) {
+      const segs = []; let n = 0; const shot = () => page.screenshot({ path: path.join(OUT, `${String(n++).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
+      await page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (f, o) => { if (!o || !o.wanted || o.wanted()) window.__se.push([performance.now(), f, (o && o.db) || 0, (o && o.rate) || 1]); return Promise.resolve({ stop() {} }); }; const M = new Map(); window.__css = (dt) => { for (const a of document.getAnimations()) { let m = M.get(a); if (m === undefined) { m = Number(a.currentTime) || 0; try { a.pause(); } catch (e) {} } else m += dt * (a.playbackRate || 1); M.set(a, m); try { a.currentTime = m; } catch (e) {} } }; });
+      const step = async (i) => { const ms = i % 3 === 2 ? 34 : 33; await page.clock.runFor(ms); await page.evaluate((m) => window.__css(m), ms); };
+      for (const sc of opt('--film').split(',')) {
+        const id = await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', sc === 'tech' ? 'wa' : sc === 'tech2' ? 'wa2' : opt('--own', ''), true]);
+        await page.waitForTimeout(900); await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && /^blob:/.test(x.src)); }, null, { timeout: 20000 }); await page.waitForTimeout(400);
+        await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 50))); const seg = { sc, from: n, hit: -1 }; segs.push(seg);
+        if (sc === 'stand') { for (let i = 0; i < Number(opt('--stand', 48)); i++) { await step(i); await shot(); } seg.to = n; seg.se = []; await page.clock.resume(); continue; }
+        for (let i = 0; i < 12; i++) { await step(i); await shot(); } // 選ぶ画面を少し見せてから
+        const t0 = await page.evaluate(([id, J]) => { window.__hit = 0; window.__se = []; void beatQuestTurnDone({ judgments: J, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId: id }); return performance.now(); }, [sc === 'foe' ? null : id, judge]); const f0 = n; let seen = 0, tf = [];
+        for (let i = 0; i < 260; i++) { await step(i); if (!seen) await page.waitForTimeout(25); const s = await page.evaluate(() => [performance.now(), window.__hit, !!document.querySelector('.bqbout'), !!document.querySelector('.bqbout-still .fig'), !!document.querySelector('[data-beat-quest-scene]')]); if (s[1] < 0) { console.log(sc, '舞台で描けていない'); bad++; break; } if (s[2] || (s[3] && [...tf].length < 6)) { tf.push(s[0]); await shot(); if (s[2]) seen = 1; if (s[1] > 0 && seg.hit < 0 && s[0] >= s[1]) seg.hit = n - 1; } else if (seen && !s[2]) break; }
+        const se = await page.evaluate(() => window.__se); seg.to = n; seg.se = se.map(([t, ...q]) => { let k = tf.findIndex((x) => x >= t); if (k < 0) k = tf.length - 1; return [f0 + k - (tf[k] - t) / 33.33, ...q]; }); void t0; await page.clock.resume(); await page.waitForTimeout(300);
+      }
+      fs.writeFileSync(path.join(OUT, 'segs.json'), JSON.stringify(segs)); console.log(`${n}コマ`, segs.map((x) => `${x.sc} ${x.from}-${x.to} 当たり${x.hit} 音${x.se.length}`).join(' / '), errs.length ? errs : 'エラー0'); return;
+    }
     for (const sc of SCENES) for (const on of [false, true]) {
       if (ONLY && (ONLY === 'on') !== on) continue; const tag = `${sc}-${W}x${H}-${on ? 'on' : 'off'}`, tech = sc === 'tech' ? 'wa' : opt('--own', ''), id = await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', tech, on]);
       await page.waitForTimeout(700); await page.waitForFunction(() => !document.querySelector('.bqx-box'), null, { timeout: 8000 }).catch(() => {});
