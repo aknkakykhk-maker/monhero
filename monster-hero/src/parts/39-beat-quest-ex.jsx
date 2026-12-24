@@ -49,9 +49,9 @@ const BEAT_QUEST_EX_RULE = Object.freeze({ max: 100, left: 30, moodUp: 0.25, moo
 const beatQuestExOf = (sp) => (Object.hasOwn(BEAT_QUEST_EX, sp) ? BEAT_QUEST_EX[sp] : null);
 const beatQuestExStep = (rate) => { const k = BEAT_QUEST_EX_RULE.at.findIndex((a) => beatQuestArmRate(rate) + 1e-9 >= a); return k < 0 ? 3 : k; };
 // 成績は、ゲージをためた時の演奏の平均を覚えておき(xq)、撃つ時の大きさに使う(撃つ前に、大きさを見せられる)
-const beatQuestExGain = (m, kind, rate) => {
+const beatQuestExGain = (m, kind, rate, t = null) => {
   if (!m || !(m.hp > 0) || !Number.isFinite(m.x)) return;
-  const g = BEAT_QUEST_EX_RULE[kind][beatQuestExStep(rate)], x = m.x; m.xq = x > 0 ? (m.xq * x + beatQuestArmRate(rate) * g) / (x + g) : beatQuestArmRate(rate); m.x = Math.min(BEAT_QUEST_EX_RULE.max, x + g);
+  const g0 = BEAT_QUEST_EX_RULE[kind][beatQuestExStep(rate)], g = m.tl ? Math.round(g0 * beatQuestTalentGain(m, t)) : g0, x = m.x; m.xq = x > 0 ? (m.xq * x + beatQuestArmRate(rate) * g) / (x + g) : beatQuestArmRate(rate); m.x = Math.min(BEAT_QUEST_EX_RULE.max, x + g);
 };
 // 戦いの始まり: c … 前の戦いから持ち越した { x, xq }。山場だけを遊ぶ時は、少したまった所から
 const beatQuestExBegin = (m, c, boss) => {
@@ -129,8 +129,9 @@ const beatQuestExFire = (st0, list) => {
   const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((aid && (k === 'hit' || k === 'counter')) || (k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
   const cq = team.length ? team.reduce((n, i) => n + st.members[i].xq, 0) / team.length : 0;
   for (const i of go) {
-    const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = team.includes(i) ? 0 : BEAT_QUEST_EX_RULE.left; m.xc = (Number(m.xc) || 0) + 1;
-    rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i), q) });
+    const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = Math.min(BEAT_QUEST_EX_RULE.max - 1, (team.includes(i) ? 0 : BEAT_QUEST_EX_RULE.left) + Math.round(m.tl ? beatQuestTalentOwn(m, 'encore') : 0));
+    const exUp = m.tl ? 1 + beatQuestTalentOwn(m, 'exHit') : 1; m.xc = (Number(m.xc) || 0) + 1;
+    rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i).map((p) => (p[0] === 'hit' && exUp > 1 ? [p[0], p[1] * exUp, ...p.slice(2)] : p)), q) });
   }
   const lead = team.length ? team.reduce((a, i) => (beatQuestExForce(st.members[i]) > beatQuestExForce(st.members[a]) ? i : a), team[0]) : 0; // 威力は、合体した子の中でいちばん強い子の力(選んだ順では変わらない)
   const mood = beatQuestExMood(st), cv = hit ? beatQuestExRun(st, lead, pick(hit.c.parts, lead).map((p) => (p[0] === 'hit' ? [p[0], p[1] * mood, ...p.slice(2)] : p)), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
