@@ -47,13 +47,17 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   d02: BEAT_QUEST_SCENE_D02,
   // スエゾー + ミーア + ドリーミィ: 39-beat-quest-combo-s-t15.jsx
   t15: BEAT_QUEST_SCENE_T15,
+  // ゴースト + スプーキー: 39-beat-quest-combo-s-d17.jsx
+  d17: BEAT_QUEST_SCENE_D17,
   // ライガー + スエゾー: 39-beat-quest-combo-s-d05.jsx
   d05: BEAT_QUEST_SCENE_D05,
+  // モッチー + ミタラシ + 剣士モッチー: 39-beat-quest-combo-s-t09.jsx
+  t09: BEAT_QUEST_SCENE_T09,
 });
 // とどめの時は、敵は起き上がらない
 const A_gone = (K) => !!K.A.kill;
 // 剣士モッチーの、背中の剣を外した体(部品の型は待機の動きの物)。染めた色のまま使う
-const beatQuestSceneKenshi = async (o, load) => { if (!o) return null; const [m, ...cut] = await Promise.all(['body', 'sword-l', 'sword-r'].map((k) => load(`images/monsters/idle/kenshi-mocchi-${k}.png`))); if (!m) return null; try { const c = document.createElement('canvas'); c.width = o.im.naturalWidth; c.height = o.im.naturalHeight; const g = c.getContext('2d'); g.drawImage(o.im, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-out'; for (const x of cut) if (x) g.drawImage(x, 0, 0, c.width, c.height); return c; } catch (_) { return null; } };
+const beatQuestSceneKenshi = async (o, load) => { if (!o) return null; const [m, ...cut] = await Promise.all(['body', 'sword-l', 'sword-r'].map((k) => load(`images/monsters/idle/kenshi-mocchi-${k}.png`))); if (!m) return null; try { const c = document.createElement('canvas'); c.width = o.im.naturalWidth; c.height = o.im.naturalHeight; const g = c.getContext('2d'); /* 型は元の立ち絵(512四方なら透明でない所が 61,24.5〜451.5,491)の余白。戦いの絵は焼き直して余白が違うので、合わせて重ねる */ const kx = o.r[2] / 390.7, ky = o.r[3] / 466.7, at = [o.r[0] - 60.8 * kx, o.r[1] - 24.5 * ky, 512 * kx, 512 * ky]; g.drawImage(o.im, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, ...at); g.globalCompositeOperation = 'destination-out'; for (const x of cut) if (x) g.drawImage(x, ...at); return c; } catch (_) { return null; } };
 // 場面の並び。L … 掛け合いの行・len 名前の字数・fresh 初めてか。1つ = ['scene', 長さ, 行の番号 か -1, 始め, 終わり]
 const beatQuestScenePhases = (sc, rows, fresh, size, nameLen) => {
   const talk = (k) => 900 + 95 * Array.from(rows[k][1]).length, scene = ([a, b, k]) => ['scene', k === undefined ? b - a : Math.max(b - a + 300, talk(k)), k === undefined ? -1 : k, a, b];
