@@ -2086,6 +2086,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             </div>
             {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
           </div>
+          <BeatQuestMapPrologue p={p} no={epNo} />
           {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
             <div className="mhbq-story-actions">
               <PlateButton data-beat-quest-map-go onClick={() => { void beatQuestStoryBegin(epNo, tier, false, null, true).then((ok) => { if (!ok) setFail(true); }); }}>物語から見る</PlateButton>
