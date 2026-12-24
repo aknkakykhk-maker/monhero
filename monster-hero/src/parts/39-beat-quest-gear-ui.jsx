@@ -1422,7 +1422,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
   const [forge, setForge] = React.useState(''); // 鍛冶場で見ている物の uid
   const [weaponTechOpen, setWeaponTechOpen] = React.useState(false);
   const [wforge, setWforge] = React.useState(null); // 武器の鍛冶場: { uid, from: 'inv' | 'loadout' }
-  const [growTab, setGrowTab] = React.useState('grow'); // 育てる画面の札: 強くする / 作る / 刻印(防具とアクセだけ)
+  const [growTab, setGrowTab] = React.useState('grow'); // 育てる画面の札: 強くする / 作る / 刻印
   const [growKind, setGrowKind] = React.useState('weapon'); // 育てる物: 武器 / 防具 armor / アクセ acc
   const [growArm, setGrowArm] = React.useState(''); // 武器を育てる画面で最初に選ぶ武器の uid
   const [salv, setSalv] = React.useState(null); // まとめて分解で選んだ uid の Set(null = 選ぶ形でない)
@@ -1514,9 +1514,10 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
       onWield={wforge.from === 'inv' && at >= 0 ? () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); } : null} />;
   }
   if (forgeOpen && view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} story={story} it={byUid.get(forge)} onBack={() => setView('inv')} />;
-  const onGrowKind = (id) => { setGrowKind(id); if (id === 'weapon' && growTab === 'insc') setGrowTab('grow'); };
+  const onGrowKind = (id) => { setGrowKind(id); if (id === 'weapon' && growTab === 'insc' && !beatQuestAiOn()) setGrowTab('grow'); };
   if (view === 'arms' && beatQuestArmsOn(st) && growKind !== 'weapon' && beatQuestGcOn()) return <BeatQuestGcScreen story={story} kind={growKind} tab={growTab} wide={wide} onBack={() => setView('loadout')} onTab={setGrowTab} onKind={onGrowKind} onGo={onLap ? (mat) => onLap(beatQuestMatEpisode(mat, story)) : null}
     onWear={(made, k) => { setDiff(null); setNotice(''); setPick(k === 'armor' ? 'armor' : 'acc0'); setCandidate(made.uid); setView('loadout'); }} />;
+  if (view === 'arms' && beatQuestArmsOn(st) && growTab === 'insc' && beatQuestAiOn()) return <BeatQuestAiScreen story={story} first={growArm} wide={wide} onBack={() => setView('loadout')} onTab={setGrowTab} onKind={onGrowKind} />;
   if (view === 'arms' && beatQuestArmsOn(st)) return growTab === 'craft' ? <BeatQuestCraftScreen story={story} wide={wide} onBack={() => setView('loadout')} onTab={setGrowTab} onKind={onGrowKind} onGo={onLap ? (mat) => onLap(beatQuestMatEpisode(mat, story)) : null} /> : <BeatQuestArmGrowScreen st={st} story={story} first={growArm} wide={wide} onBack={() => setView('loadout')} onTab={setGrowTab} onKind={onGrowKind} />;
   if (view === 'share' && armsOn) return <BeatQuestShareScreen st={st} first={key} wide={wide} onBack={() => setView('loadout')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;

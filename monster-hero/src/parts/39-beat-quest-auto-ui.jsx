@@ -218,8 +218,8 @@ const BeatQuestArmUsers = ({ st, form }) => {
 };
 // ── 作る(育てる画面の2枚目) ──
 const BEAT_QUEST_MAT_FROM = Object.freeze({ grass: '第1〜3話の手下', note: '第1〜3話のボス', straw: '第4〜6話の手下', vane: '第4〜6話のボス', stone: '第7〜10話の手下', skin: '第7〜9話のボス', rock: '第10話のボス', shard: 'どの戦いでも' });
-// insc … 刻印の札も出す(防具とアクセだけ。武器の刻印は、まだ作っていない)
-const BeatQuestGrowTabs = ({ tab, story, onTab, insc = false }) => (<div className="bqq-tb" role="group" aria-label="育て方">{[['grow', '強くする', true, 0], ['craft', '作る', beatQuestCraftOpen(story), BEAT_QUEST_CRAFT_OPEN.craft], ...(insc ? [['insc', '刻印', beatQuestFarmOpen(story, 'insc'), BEAT_QUEST_FARM_OPEN.insc]] : [])].map(([id, name, ok, at]) => <button key={id} type="button" data-beat-quest-grow-tab={id} aria-pressed={tab === id} disabled={!ok} onClick={() => onTab(id)}>{name}{ok ? null : <small>第{at}話で開く</small>}</button>)}</div>);
+// insc … 刻印の札も出す。武器の画面は、武器の刻印の公開の印(39-beat-quest-arm-insc.jsx)に合わせる
+const BeatQuestGrowTabs = ({ tab, story, onTab, insc = beatQuestAiOn() }) => (<div className="bqq-tb" role="group" aria-label="育て方">{[['grow', '強くする', true, 0], ['craft', '作る', beatQuestCraftOpen(story), BEAT_QUEST_CRAFT_OPEN.craft], ...(insc ? [['insc', '刻印', beatQuestFarmOpen(story, 'insc'), BEAT_QUEST_FARM_OPEN.insc]] : [])].map(([id, name, ok, at]) => <button key={id} type="button" data-beat-quest-grow-tab={id} aria-pressed={tab === id} disabled={!ok} onClick={() => onTab(id)}>{name}{ok ? null : <small>第{at}話で開く</small>}</button>)}</div>);
 const BeatQuestCraftScreen = ({ story, wide = false, onBack, onTab, onKind = null, onGo = null, backLabel = '装備へ' }) => {
   const st = useBeatQuestStore(); // 装備の画面が渡す値は、かけらを足した後の物なので、ここは保存の窓口から読む
   const all = Object.values(BEAT_QUEST_FARM_SETS).flat(), [form, setForm] = React.useState(all[0]), [rarity, setRarity] = React.useState('N'), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), [made, setMade] = React.useState('');

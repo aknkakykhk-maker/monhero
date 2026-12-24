@@ -492,6 +492,10 @@
       "role": "ビートクエストの防具とアクセの、作る・強くする・刻印の画面と、保存の窓口へ渡す所(r1223-433)。計算は 39-beat-quest-gear-craft.jsx"
     },
     {
+      "file": "39-beat-quest-arm-insc-ui.jsx",
+      "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
+    },
+    {
       "file": "39-beat-quest-combo-lines.jsx",
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },
