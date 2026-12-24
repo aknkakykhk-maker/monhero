@@ -722,7 +722,7 @@ const CardTacticsBand = ({ point = 0, busy = false, onBuy, onExchange }) => {
         {msg && <p data-card-tactics-shop-msg className="mt-1 text-[11px] font-bold text-amber-100">{msg}</p>}
       </div>)}
       {confirm && <ConfirmSheet title="戦術カードパックを1パック開けますか？" message={`カードパック券を1枚使います(いま ${tickets}枚)`} confirmLabel="券で開ける" onCancel={() => setConfirm(false)} onConfirm={() => { void useTicket(); }}/>}
-      {picking && t && (
+      {picking && t && shellWindow(
         <div data-card-tactic-picker="missing" className="fixed inset-0 z-[85] flex flex-col bg-slate-950 p-3" style={{ paddingTop: 'max(.75rem, env(safe-area-inset-top))', paddingBottom: 'max(.75rem, env(safe-area-inset-bottom))' }}>
           <ScreenHead title="かけら10個で1枚選ぶ" accent="text-amber-200" onBack={() => setPicking(false)}/>
           {homeRefreshOn() ? <CardTacticCatList scroll cards={CARD_TACTIC_CARDS.filter((c) => !cardTacticsOwns(t, c.id))} countOf={(cs) => `あと${cs.length}枚`} face={(c) => <CardTacticFace key={c.id} card={c} small onClick={() => { Audio_.fgSe.tap(); void exchange(c.id); }}/>}/> : (
@@ -731,7 +731,7 @@ const CardTacticsBand = ({ point = 0, busy = false, onBuy, onExchange }) => {
           </div>)}
         </div>
       )}
-      {opening && <CardTacticPackOverlay packs={opening} onDone={() => setOpening(null)}/>}
+      {opening && shellWindow(<CardTacticPackOverlay packs={opening} onDone={() => setOpening(null)}/>)}
     </>
   );
 };
@@ -757,7 +757,7 @@ const CardTacticPackContents = ({ t, onClose }) => {
       </div>
     ))}
   </CardShopSheet>
-  {detail && <CardTacticDetail card={detail} onClose={() => setDetail(null)}/>}
+  {detail && shellWindow(<CardTacticDetail card={detail} onClose={() => setDetail(null)}/>)}
   </>);
 };
 // 提供割合(前は売り場に書いていた説明の長文はここ)
@@ -825,7 +825,7 @@ const CardTacticsShop = ({ point = 0, busy = false, onBuy }) => {
       {sheet === 'contents' && <CardTacticPackContents t={t} onClose={() => setSheet(null)}/>}
       {sheet === 'rates' && <CardTacticPackRates onClose={() => setSheet(null)}/>}
       {confirm && <ConfirmSheet title={`戦術カードパックを${confirm}パック買いますか？`} message={`ビートP ${cardTacticsPrice(confirm).toLocaleString()} を使います(いま ${point.toLocaleString()})`} confirmLabel="買って開ける" onCancel={() => setConfirm(null)} onConfirm={() => { const n = confirm; setConfirm(null); void buy(n); }}/>}
-      {opening && <CardTacticPackOverlay packs={opening} onDone={() => setOpening(null)}/>}
+      {opening && shellWindow(<CardTacticPackOverlay packs={opening} onDone={() => setOpening(null)}/>)}
     </div>
   );
 };

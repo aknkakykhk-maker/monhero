@@ -241,7 +241,7 @@ function AmgsDetail({ bed, onClose }) {
   const go = (slot) => { const r = amgsSwap(bed.id, slot); if (r === true) onClose(); else setErr(r); };
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60" data-amgs-detail>
-      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-sky-300/70 bg-slate-900 p-3 pb-6 text-white" style={{ maxHeight: '92dvh', overflowY: 'auto' }}>
+      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-sky-300/70 bg-slate-900 p-3 text-white" style={{ maxHeight: '92dvh', overflowY: 'auto', paddingBottom: 'max(24px, calc(12px + var(--mh-sa-bottom, 0px)))' }}>
         <p className="text-[16px] font-black">💤 {bed.row.nick || m.name}(冬眠中)</p>
         <p className="text-[10.5px] font-bold text-slate-300">{typeof amgpWhoName === 'function' ? amgpWhoName(bed.aid) : bed.aid}のマスモン ・ {bed.src === 'former' ? '入れ替えで前にいたマスモン' : `${String(bed.at).slice(5).replace('-', '/')} から眠っています`}</p>
         <div className="mt-2 flex items-center gap-2 rounded-2xl border border-sky-300/60 bg-sky-950/70 p-2">
@@ -282,7 +282,7 @@ function AmgsSleepButton({ aid, row }) {
   return (<>
     <button type="button" disabled={!beds.length} onClick={() => setOpen(true)} data-amgs-sleep className="min-h-[40px] rounded-xl bg-blue-800 px-3 text-[11.5px] font-black disabled:bg-slate-700 disabled:text-slate-400">💤 眠らせる{beds.length ? '' : '(入れ替える相手なし)'}</button>
     {open && <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60" data-amgs-sleep-sheet>
-      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-sky-300/70 bg-slate-900 p-3 pb-6 text-white" style={{ maxHeight: '80dvh', overflowY: 'auto' }}>
+      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-sky-300/70 bg-slate-900 p-3 text-white" style={{ maxHeight: '80dvh', overflowY: 'auto', paddingBottom: 'max(24px, calc(12px + var(--mh-sa-bottom, 0px)))' }}>
         <p className="text-[15px] font-black">💤 {row.nick}を眠らせる</p>
         <p className="text-[10.5px] font-bold text-slate-300">名前・色・6能力・Lv・技と熟練・疲れとストレスを、そのまま保っておきます。かわりに起こす冬眠中のマスモンを選んでください(枠は空けられません)</p>
         {beds.map(b => <button key={b.id} type="button" onClick={() => { const r = amgsSwap(b.id, row.slot); if (r === true) setOpen(false); else setErr(r); }} data-amgs-sleep-with={b.id} className="mt-1.5 flex min-h-[48px] w-full items-center gap-2 rounded-xl border border-white/15 bg-slate-800 px-2 text-left">
@@ -312,7 +312,7 @@ function AmgsFuseSheet({ beds, onClose }) {
   const go = () => { if (!ready) return; if (sure < 1) { setSure(1); setReady(false); setTimeout(() => setReady(true), 800); return; } const r = amgsFuse(main.id, mat.id); if (r === true) { setDone({ name: nm(main), lost: nm(mat) }); setErr(''); } else setErr(r); };
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60" data-amgs-fuse>
-      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-fuchsia-300/70 bg-slate-900 p-3 pb-6 text-white" style={{ maxHeight: '92dvh', overflowY: 'auto' }}>
+      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-fuchsia-300/70 bg-slate-900 p-3 text-white" style={{ maxHeight: '92dvh', overflowY: 'auto', paddingBottom: 'max(24px, calc(12px + var(--mh-sa-bottom, 0px)))' }}>
         <p className="text-[16px] font-black">🧬 合体する</p>
         {done ? (<>
           <p className="mt-2 rounded-xl bg-fuchsia-950 p-3 text-[13px] font-black" data-amgs-fuse-done>{done.name}が生まれ変わりました。Lv 1{typeof amgbOn === 'function' && amgbOn() ? '・0歳' : ''} から育て直せます(冬眠中のまま)<small className="block text-[11px] font-bold text-slate-300">{done.lost}は、いなくなりました</small></p>

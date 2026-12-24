@@ -192,7 +192,10 @@ const VIEW = { width: 390, height: 844 };
     const hear = () => W.evaluate(() => { const v = RHYTHM_WATCH.view(); const song = RHYTHM_SONGS.find((x) => x.songId === v.songId); const last = window.__wa[window.__wa.length - 1]; return { want: song && song.bgmTrackId, key: last && last.k, started: !!(last && last.h && last.h.started()), on: RHYTHM_WATCH_AUDIO.on() }; });
     let au = await hear(); for (let i = 0; i < 24 && !(au.on && au.started && au.key === au.want); i += 1) { await W.waitForTimeout(500); au = await hear(); }
     check(`${cs}: 観戦している曲が鳴る(待機の曲のままにならない)`, au.on && au.started && au.key === au.want, JSON.stringify(au));
-    const drawn = await W.evaluate(() => { const c = document.querySelector('[data-rhythm-watch-stage] canvas'); if (!c) return -1; try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n += 1; return n; } catch (_) { return -2; } });
+    // 道の上にノーツが1つも無い間に当たると0になる(例: mf_ichika_mix の NORMAL は、曲の位置 24.9〜25.7秒と 43.9〜44.9秒に何も描かれない)。1回だけ見ずに、描かれるまで(10秒まで)待つ。
+    // 曲を通して1つも描かれないとき(r1115-204 の不具合)は、待っても0のままなので落ちる(2026-12-24 CI: 空の間に見ていて落ちた)
+    const paint = () => W.evaluate(() => { const c = document.querySelector('[data-rhythm-watch-stage] canvas'); if (!c) return -1; try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n += 1; return n; } catch (_) { return -2; } });
+    let drawn = await paint(); for (let i = 0; i < 40 && drawn === 0; i += 1) { await W.waitForTimeout(250); drawn = await paint(); }
     check(`${cs}: 観戦の道に、ノーツが描かれている`, drawn > 0 || drawn === -2, String(drawn));
     // ---- たたいた判定(どのノーツをどう叩いたか)が届いて、判定の文字が出る。2曲目からは、前の曲の演奏画面が閉じるときに判定をためる箱を消していた ----
     {

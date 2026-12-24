@@ -584,6 +584,6 @@ const CardTourHistoryButton = ({ onOpen, knownAssistants = null }) => {
       </span>
       <span aria-hidden="true" className="shrink-0 text-[16px] font-black text-amber-400">›</span>
     </button>
-    {open && <CardTourHistoryList list={list} known={known} onClose={() => setOpen(false)} onOpen={(id, tab) => { setOpen(false); onOpen(id, tab); }}/>}
+    {open && shellWindow(<CardTourHistoryList list={list} known={known} onClose={() => setOpen(false)} onOpen={(id, tab) => { setOpen(false); onOpen(id, tab); }}/>)}
   </>);
 };
