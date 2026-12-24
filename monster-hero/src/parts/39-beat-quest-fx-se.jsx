@@ -32,7 +32,7 @@ const beatQuestFxSe = ({ heard, what, lv, ally, all, crit, ko, hit, boom, hits =
 // この戦いの、隊と敵の技に要る音だけを先に読む
 const beatQuestFxSeLoad = (b) => {
   if (typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.preloadSE !== 'function' || !b || !b.foe) return;
-  const need = new Set(['w-2', 'w-3', 'mb-bt2-crit', 'crit-ring', 'foe-wave', 'foe-hit-1', 'foe-hit-2', 'foe-hit-3', 'ko-shake', 'ko-shatter']);
+  const need = new Set(['rise', 'low-1', 'low-2', 'low-3', 'w-2', 'w-3', 'mb-bt2-crit', 'crit-ring', 'foe-wave', 'foe-hit-1', 'foe-hit-2', 'foe-hit-3', 'ko-shake', 'ko-shatter']);
   if (b.foe.kind === 'boss') { need.add('boss-rise'); need.add('boss-slam'); }
   const one = (m, foe) => (m.techs || []).forEach((id) => {
     const t = beatQuestTechById(m.sp, id, m); if (!t) return; const a = beatQuestFxActOf(m.sp, t.name, foe && !(beatQuestTechsOf(m.sp) || []).some((x) => x.name === t.name) ? 'bq-story-' : id, beatQuestElOf(m.sp)); if (!a) return;
@@ -42,3 +42,14 @@ const beatQuestFxSeLoad = (b) => {
   b.members.forEach((m) => one(m, false)); one(b.foe, true);
   need.forEach((name) => Audio_.preloadSE(beatQuestSeFile(name)));
 };
+// ---- 技の場面をサクセスの舞台で描く時(39-beat-quest-bout.jsx)の音 ----
+//   技そのものの音はサクセスの試合と同じ表(MonsucBoutSe)。その下に、せり上がり → 一瞬の「しん」→ 重い当たり → 低い余韻 の層を足す(社長 12/24「もっと迫力を」)
+const BEAT_QUEST_BOUT_SE = Object.freeze({ rise: [-12, -9, -6, -4], low: [-7, -4.5, -3, -3.6], file: ['low-1', 'low-1', 'low-2', 'low-3'], again: -5, late: 22 });
+// [[場面の始まりからの ms, 音, dB]]。late = 硬い当たりの山と重ねない(重ねると割れる)。q = 舞台の時刻(hit と、続けて当たる時刻 multi)
+const beatQuestBoutSeList = (q, tier, { ko = false, crit = false } = {}) => {
+  const S = BEAT_QUEST_BOUT_SE, L = [[Math.max(0, q.hit - 620), 'rise', S.rise[tier]], [q.hit + S.late, S.file[tier], S.low[tier]]];
+  (q.multi || []).filter((m) => m > 90).slice(0, 4).forEach((m, i) => L.push([q.hit + m + S.late, 'low-1', S.low[tier] + S.again - i]));
+  if (crit) L.push([q.hit + 70, 'crit-ring', -13]); if (ko) L.push([q.hit + 1080, 'low-2', -4], [q.hit + 1080, 'ko-shatter', -9]);
+  return L.map(([t, n, db]) => [t, beatQuestSeFile(n), db]);
+};
+const beatQuestBoutSe = (q, tier, o) => { const h = MonsucBoutSe.move({ ...q, crit: false, fin: false, big: false }); return { list: beatQuestBoutSeList(q, tier, o), stop: () => h.stop() }; };

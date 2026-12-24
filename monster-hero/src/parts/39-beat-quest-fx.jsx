@@ -47,7 +47,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
       G.key = key; G.root.render(<BattleFxBoostStage tactics={false} anim={null} slots={slots} hand={names.flatMap((name) => [{ name, type: 'normal' }, { name, type: 'unique' }])} extraSets={beatQuestFxSets(b)} api={(S) => { G.S = S; }}/>);
     },
     // 戦いの画面が消えた時(演奏へ行く時も)は、必ず手放す。演奏へ WebGL・canvas・タイマーを持ち越さない
-    leave() { close(); },
+    leave() { close(); BEAT_QUEST_BOUT.free(); },
     // 敵の絵を、当たる前に面へ送っておく(当たった瞬間に初めて送ると、そこで止まる)。送れたら真
     warmFoe() {
       const r = BATTLE_FX_BOOST.renderer, im = document.querySelector('[data-beat-quest-battle] .bqp-foe-art img');
@@ -65,7 +65,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
     idle(b) { return !G.root || this.ready(b); }, // 手放してよいか(絵を読み終えたか・もう持っていないか)
     ready(b) { const r = BATTLE_FX_BOOST.renderer; return !!(G.S && r && !r.dead && BATTLE_FX_BOOST.shown && beatQuestFxSets(b).every((n) => r.hasSet(n))); },
     close,
-    start: (o) => beatQuestFxStart(G, park, o),
+    start: (o) => BEAT_QUEST_BOUT.start(o) || beatQuestFxStart(G, park, o),
   };
 })();
 // ---- 実機で前と新を比べる(デバッグ設定の「技の演出」を入れた端末だけ。印が切・設定なしの人には何も出ず、数えもしない) ----
@@ -84,12 +84,14 @@ const BEAT_QUEST_FX_TRIAL = (() => {
 // 演奏から戻った時、面と絵の用意ができるまで、結果の場面の背景だけを出して待つ。0.7秒で間に合わなければ、今までの演出で始める
 const BeatQuestFxGate = ({ b, skip = false, children }) => {
   const [kind] = React.useState(() => { const k = BEAT_QUEST_FX_TRIAL.choose(); if (k === 'old' && BEAT_QUEST_FX_TRIAL.on) BEAT_QUEST_FX_STAGE.close(); return k; }); // 「前」は、描く面を持たない本当の前の形で測る
-  const kit = !skip && beatQuestPolishOn() && beatQuestFxKit(), [go, setGo] = React.useState(() => !kit || kit.ready(b)), [under, setUnder] = React.useState(!go);
+  const kit = !skip && beatQuestPolishOn() && beatQuestFxKit(), bout = !!kit && !!BEAT_QUEST_BOUT.of(b), [go, setGo] = React.useState(() => !kit || (!bout && kit.ready(b))), [under, setUnder] = React.useState(!go);
   React.useEffect(() => { if (!go || !under) return undefined; const t = setTimeout(() => setUnder(false), 260); return () => clearTimeout(t); }, [go]); // 場面がうっすら出てくる間は、背景を後ろに残す(選ぶ画面を見せない)
-  React.useLayoutEffect(() => { if (go) return undefined; kit.open(b); let id = 0, step = 0; const t0 = performance.now(), look = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (ok && ms < 700 && kit.prep(b, step++)) { id = requestAnimationFrame(look); return; } if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(look); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }, []);
+  React.useLayoutEffect(() => { if (go) return undefined;
+    if (bout) { let id = 0; const t0 = performance.now(), look = () => { if (BEAT_QUEST_BOUT.state(b) === 'wait' && performance.now() - t0 < BEAT_QUEST_BOUT_WAIT) { id = requestAnimationFrame(look); return; } kit.waited(0); setGo(true); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }
+    kit.open(b); let id = 0, step = 0; const t0 = performance.now(), look = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (ok && ms < 700 && kit.prep(b, step++)) { id = requestAnimationFrame(look); return; } if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(look); }; id = requestAnimationFrame(look); return () => cancelAnimationFrame(id); }, []);
   // 場面の始めから終わりまでの、コマの間隔を数える(比べている端末だけ)
   React.useEffect(() => { if (!BEAT_QUEST_FX_TRIAL.on || skip) return undefined; const r = { n: 0, ms: 0, late: 0, max: 0 }; let last = 0, id = 0; const f = (t) => { if (last) { const d = t - last; if (d < 2000) { r.n += 1; r.ms += d; r.max = Math.max(r.max, d); if (d > 34) r.late += 1; } } last = t; id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { cancelAnimationFrame(id); BEAT_QUEST_FX_TRIAL.add(kind, r); }; }, []);
-  return <>{under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
+  return <>{under && bout ? <BeatQuestBoutStill b={b}/> : under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
 };
 // 数の札。戦いの画面の左上に出す。「4回ずつ」= 直前の場面を 前・新・背景なし の順に12回くり返す(戦いは進まない)。味方の技は、いつも見せ場の形で比べる
 const BeatQuestFxTrialPanel = ({ canLoop, onLoop }) => {

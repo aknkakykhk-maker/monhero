@@ -629,7 +629,7 @@ const BeatQuestScene = ({ b, onDone }) => {
     if (!run) { el.classList.remove('bqx'); return undefined; } // 使えない時は、今までの場面に戻す
     fxRef.current = run; el.dataset.bqTier = run.tier;
     const r0 = 1350 / run.hit, anims = run.anims; anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = r0; });
-    timers.current.push(setTimeout(() => anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = 1.3; }), run.hit + 20)); // 当たったあとは、とどめの字まで読める速さに
+    timers.current.push(setTimeout(() => anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = el.classList.contains('bqbout') ? Math.max(0.4, (sceneMs * spd - 1580) / Math.max(200, run.end - run.hit - 200)) : 1.3; }), run.hit + 20)); // 当たったあとは、とどめの字まで読める速さに
     return () => { fxRef.current = null; run.stop(); };
   }, []);
   React.useLayoutEffect(() => { if (fxRef.current) return; const el = rootRef.current; if (spd !== 1 && el && typeof el.getAnimations === 'function') el.getAnimations({ subtree: true }).forEach((a) => { a.playbackRate = spd; }); }, []);
@@ -2727,6 +2727,11 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqx :is(.bq-floriel-bloom,.bq-floriel-charge,.bq-floriel-armed){display:none!important}
 .mhqs.bqx .field-bg{animation:none}
 .mhqs.bqx .shake{animation:none!important;will-change:transform}
+/* 技の場面をサクセスの舞台で描く時: もとの絵は隠し、舞台の面だけ。用意の間の絵(bqbout-still)は、始まる時と同じ場所 */
+.mhqs.bqbout .shake>:not(.bqx-host){visibility:hidden!important}.mhqs.bqbout .bqx-host canvas{z-index:1}.mhqs.bqbout,.mhqs.bqbout-still{animation-name:none}
+.mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
+@keyframes bqboutBreath{to{transform:scale(1.012,.985)}}
+.mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:32%;top:-68cqh}
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
 .mhqs.bqp.bqx .num{animation:none!important;opacity:1;transform:none!important;transform-origin:right center}
@@ -2976,7 +2981,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
   React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
   React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
-  React.useEffect(() => { if (fxOn) beatQuestFxSeLoad(b); }, [fxOn, b.foe && b.foe.name]);
+  React.useEffect(() => { if (fxOn) { beatQuestFxSeLoad(b); BEAT_QUEST_BOUT.warm(b); } }, [fxOn, b.foe && b.foe.name]);
   React.useEffect(() => {
     const sprite = new Image();
     sprite.src = 'images/ui/beat-quest-fx/painted-strike.webp';

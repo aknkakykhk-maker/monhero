@@ -402,6 +402,10 @@
       "role": "ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ(技 → 動きの型・成績の段・とどめ・面を持つ/手放す)。見た目だけ"
     },
     {
+      "file": "39-beat-quest-bout.jsx",
+      "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
+    },
+    {
       "file": "39-beat-quest-battle.jsx",
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },

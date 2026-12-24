@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '..', '..'), P = path.join(ROOT, 'monster-hero');
 const read = (f) => fs.readFileSync(path.join(P, 'src/parts', f), 'utf8');
 let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: ${n}${v ? '' : ' — ' + more}`); if (!v) ng++; };
-const src = read('39-beat-quest-fx-se.jsx'), X = vm.runInNewContext(`${src}\n;({ BEAT_QUEST_SE, beatQuestSeFile, beatQuestSeHit, beatQuestFxSe })`, { Math, Object, Set });
+const src = read('39-beat-quest-fx-se.jsx'), X = vm.runInNewContext(`${src}\n;({ BEAT_QUEST_SE, beatQuestSeFile, beatQuestSeHit, beatQuestFxSe, beatQuestBoutSeList })`, { Math, Object, Set });
 const imp = read('24-battle-fx-boost-impact.jsx'), W = vm.runInNewContext(`(${imp.match(/const BATTLE_FX_BOOST_WHAT = Object\.freeze\((\{[\s\S]*?\n\})\);/)[1]})`);
 const kinds = new Set([...W.words.map((w) => w[1]).filter(Boolean), ...Object.values(W.act).map((a) => a[0])]), E = X.BEAT_QUEST_SE.elem;
 const miss = [...kinds].filter((k) => X.BEAT_QUEST_SE.kind[k] == null && !E[k]);
@@ -16,6 +16,7 @@ for (const k of kinds) for (const lv of [0, 1, 2, 3]) for (const n of [1, 2]) fo
   const r = X.beatQuestFxSe({ heard: [[100, 'audio/a.mp3', 1], [600, 'audio/b.mp3', 1]], what: { k, bits: [bits[(lv + n) % bits.length]] }, lv, ally, all, crit, ko, hit: 600, boom: 1070, hits: [0, 120], n });
   r.list.forEach(([, s]) => used.add(s)); if (r.pre.length !== 1 || !r.list.some(([t]) => t === 600) || (lv === 3) !== (r.hush === 530)) late.push(k + lv); if (r.list.length > 13) many.push(`${k}${r.list.length}`);
 }
+for (const t of [0, 1, 2, 3]) { const L = X.beatQuestBoutSeList({ hit: 800, multi: [0, 300] }, t, { ko: true, crit: true }); L.forEach(([, s]) => used.add(s)); if (L.length > 8 || !(L[0][0] < 800 && L[1][0] >= 800 && L[1][0] < 840)) late.push(`舞台${t}`); }
 bits.forEach((b) => used.add(X.beatQuestSeFile(`bit-${X.BEAT_QUEST_SE.bits[b]}`)));
 const none = [...used].filter((s) => !fs.existsSync(path.join(P, s))), have = fs.readdirSync(path.join(P, 'audio')).filter((f) => f.startsWith('se-bq-')).map((f) => `audio/${f}`);
 ok(`鳴らす音 ${used.size}本のファイルが全部ある`, !none.length, none.join());
