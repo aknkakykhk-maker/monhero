@@ -193,7 +193,7 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
 // 手下の戦い: 同じ夕日の中に立たせるだけの軽い形(動かない重ねが1枚と、絵の形に抜いた明暗が1枚)
 const BeatQuestFoeLight = ({ src }) => <i className="bqfl-lit" aria-hidden="true" style={{ '--art': `url('${src}')` }} />;
 const BEAT_QUEST_FOE_STAGE_CSS = `
-.bqfl-sun{position:absolute;inset:0;pointer-events:none;background:radial-gradient(46% 40% at 57% 34%,#fff1b87a,#ffd98a30 55%,transparent 78%),linear-gradient(#2b1a3a70,#2b1a3a24 34%,transparent 52%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c)}
+.bqfl-sun{position:absolute;inset:0;pointer-events:none;background:var(--bqfl-sun,radial-gradient(46% 40% at 57% 34%,#fff1b87a,#ffd98a30 55%,transparent 78%),linear-gradient(#2b1a3a70,#2b1a3a24 34%,transparent 52%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c))}
 .bqp-foe-art.bqfl{--z:min(calc(var(--s)*1cqh),97cqw);width:var(--z);height:var(--z);right:auto;left:calc(var(--x)*1cqw - var(--z)/2);top:calc(var(--ft)*1cqh - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
 .bqp-foe-art.bqfl img{filter:none;animation:none}
 .bqp-field.foeturn .bqp-foe-art.bqfl{transform:scale(1.06)}
