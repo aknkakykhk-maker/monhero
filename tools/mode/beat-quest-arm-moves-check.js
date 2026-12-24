@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+// ビートクエストの武器の技の名前の表(39-beat-quest-arm-moves.jsx)を確かめる: 31体 × 20種がそろう / どの名前も、その子が今持っている技 / 上の名前が別の技
+//   効果の見え方(39-beat-quest-aura*.jsx)も見る: 役割の表が出す効果の全部に見え方と短い字がある / 使う音のファイルがある / 1手が2秒までに収まる
+//   node tools/mode/beat-quest-arm-moves-check.js
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '..', '..'), P = path.join(ROOT, 'monster-hero/src/parts/'), read = (f) => fs.readFileSync(P + f, 'utf8');
+let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note && !cond ? ` (${note})` : ''}`); };
+const data = fs.readFileSync(path.join(ROOT, 'monster-hero/data/ally-monsters.js'), 'utf8'), at = data.indexOf('const HERO_ATK_NAMES = {'), end = data.indexOf('\n};', at);
+const ctx = { console, FLORIEL_OPEN: true, BEAT_QUEST_ARM_TECH_NAMES: { sword: '切り返し' } }; vm.createContext(ctx);
+vm.runInContext(`${data.slice(at, end + 3)}\n${read('39-beat-quest-arm-moves.jsx')}\nthis.Z = { HERO_ATK_NAMES, BEAT_QUEST_ARM_MOVES, BEAT_QUEST_ARM_MOVE_FORMS, BEAT_QUEST_ARM_MOVE_UP, beatQuestArmMoveName };`, ctx);
+const Z = ctx.Z, sps = Object.keys(Z.HERO_ATK_NAMES), F = Z.BEAT_QUEST_ARM_MOVE_FORMS, bad = [], same = [];
+ok('技の名前を持つ子の全部に表がある', sps.length === 31 && sps.every((s) => Z.BEAT_QUEST_ARM_MOVES[s]), sps.filter((s) => !Z.BEAT_QUEST_ARM_MOVES[s]).join());
+// 固有技の名前は、その子の定義(ALL_PLAYER_MONSTERS の unique.names)から読む
+const own = (sp) => { const i = data.search(new RegExp(`(^|[\\s{,])(${sp}|'${sp}'|"${sp}")\\s*:\\s*\\{`, 'm')), j = data.indexOf('unique', i), k = data.indexOf('names', j), m = /names\s*:\s*\[([^\]]*)\]/.exec(data.slice(k, k + 900)); return [...Z.HERO_ATK_NAMES[sp], ...(m ? [...m[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((x) => x[1] || x[2]) : [])]; };
+for (const sp of sps) { const L = String(Z.BEAT_QUEST_ARM_MOVES[sp] || '').split('|'), N = new Set(own(sp)); if (L.length !== 20) bad.push(`${sp} ${L.length}個`); L.forEach((c, i) => { const [a, b] = c.split('>'); for (const x of [a, b]) if (x != null && !N.has(x)) bad.push(`${sp} ${F[i]} ${x}`); if (a === b) same.push(`${sp} ${F[i]}`); }); }
+ok('どの名前も、その子が今持っている技', !bad.length, bad.slice(0, 8).join(' / ')); ok('上の名前は、前と別の技', !same.length, same.join());
+ok('表の並びが、武器20種とそろう', (() => { const s = read('39-beat-quest-arm.jsx'), R = s.slice(s.indexOf('BEAT_QUEST_ARM_ROLES'), s.indexOf('BEAT_QUEST_ARM_TECH_NAMES')); return F.length === 20 && new Set(F).size === 20 && F.every((f) => R.includes(`  ${f}: `)); })());
+ok('装備ランクⅤから上の名前になる・知らない子は武器の名前', Z.BEAT_QUEST_ARM_MOVE_UP === 5 && Z.beatQuestArmMoveName('Ham', 'staff', 4) === '暗けい' && Z.beatQuestArmMoveName('Ham', 'staff', 5) === '超暗けい' && Z.beatQuestArmMoveName('', 'sword', 1) === '切り返し');
+// 効果の見え方
+const cc = { console, MSX_FX_TEX: {}, MSX_FX_MOVES: {}, React: {} }; vm.createContext(cc); const aura = read('39-beat-quest-aura.jsx'), cut = aura.indexOf('// 技の演出「なし」');
+vm.runInContext(`${cut > 0 ? aura.slice(0, cut) : aura}\n${read('39-beat-quest-aura-more.jsx')}\nthis.Y = { BEAT_QUEST_AURA_KINDS, BEAT_QUEST_AURA_WORDS, BEAT_QUEST_AURA_WIND, BEAT_QUEST_AURA_SHORT, beatQuestAuraOf, beatQuestFxLen, BEAT_QUEST_FX_LEN };`, cc);
+const Y = cc.Y, IDS = ['atkUp', 'defUp', 'regen', 'longBuff', 'teamGuts', 'heal', 'revive', 'cover', 'wall', 'defDown', 'atkDown', 'elWeak', 'longWeak', 'stagger', 'spendBuff', 'spendWeak'], miss = IDS.filter((k) => !Y.BEAT_QUEST_AURA_KINDS[k] || !Y.BEAT_QUEST_AURA_WORDS[k]);
+ok('効果16種の全部に、見え方と短い字がある', !miss.length, miss.join());
+const se = IDS.flatMap((k) => Y.BEAT_QUEST_AURA_KINDS[k].se.map(([, n]) => n)).filter((n) => !fs.existsSync(path.join(ROOT, `monster-hero/audio/se-${n}.mp3`))); ok('使う音のファイルがある', !se.length, se.join());
+const slow = IDS.filter((k) => 60 + Y.BEAT_QUEST_AURA_WIND + Y.beatQuestAuraOf([k]).end - 60 > 2000), late = IDS.filter((k) => 60 + Y.BEAT_QUEST_AURA_SHORT.wind + Y.beatQuestAuraOf([k], true).end - 60 > 950);
+ok('1手は2秒まで・「短く」は0.95秒まで', !slow.length && !late.length, `${slow} / ${late}`);
+ok('演出の長さは、知らない値・壊れた設定なら「ふつう」', (() => { const r = ['x', undefined, 'short', 'none'].map((v) => { Y.BEAT_QUEST_FX_LEN.pick = () => v; return Y.beatQuestFxLen(); }); Y.BEAT_QUEST_FX_LEN.pick = () => { throw Error(); }; return r.join() === 'full,full,short,none' && Y.beatQuestFxLen() === 'full'; })());
+console.log(ng ? `★NG ${ng}件` : '全部OK'); process.exit(ng ? 1 : 0);
