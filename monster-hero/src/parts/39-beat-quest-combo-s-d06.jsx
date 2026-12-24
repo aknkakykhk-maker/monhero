@@ -1,0 +1,5 @@
+const BEAT_QUEST_SCENE_D06 = Object.freeze({ flow: [[0, 7000]], again: [0, 7000], key: [0, 1000], hits: [99999], se: [],
+  stage: { tex: ['gW'], rigs: { Golem: BEAT_QUEST_RIG_GOLEM, Suezo: BEAT_QUEST_RIG_SUEZO }, team: [['im'], ['im']], foe: ['im'] },
+  draw: (K0, t) => { const K = beatQuestStageKit(K0), golem = beatQuestGolemKit(K), { suezo } = beatQuestSuezoKit(K), { cx, U, cap } = K, [su, go] = cap.map((q) => q.art); K.fill('#5a8296'); const S = (o) => () => suezo(su, 0, 60, 560, { hand: true, ...o });
+    const P = [{}, { L: [2.7, 0.25], holdL: S({}), head: [0.05, 0, 0] }, { L: [0.5, 0.9], R: [0.3, 0.4], legL: [0.35, -0.35], legR: [0.35, -0.35], head: [0, 0, 24], holdL: S({ lid: 0.6, tail: 0.3 }) }, { R: [1.5, 0.05], L: [0.5, 0.6], rot: 0.12, front: 'R' }, { R: [2.2, 1.6], L: [0.8, 0.3], rot: -0.15 }, { L: [1.57, 1.4], holdL: S({ look: [-1, 1], mouth: [200, 200, 110, 30] }) }][Math.floor(t / 100)];
+    if (P) golem(go, cx, U * 1.7, U * 0.95, P); suezo(su, cx, U * 0.5, U * 0.4, { lid: t / 500, look: [1, 0.5], mouth: t > 200 ? [300, -100, 110, 40] : null }); } });
