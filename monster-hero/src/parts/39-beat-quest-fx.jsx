@@ -50,7 +50,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
     leave() { close(); BEAT_QUEST_BOUT.free(); },
     // 敵の絵を、当たる前に面へ送っておく(当たった瞬間に初めて送ると、そこで止まる)。送れたら真
     warmFoe() {
-      const r = BATTLE_FX_BOOST.renderer, im = document.querySelector('[data-beat-quest-battle] .bqp-foe-art img');
+      const r = BATTLE_FX_BOOST.renderer, im = document.querySelector('[data-beat-quest-battle] .bqp-foe-art img.art');
       if (!r || r.dead || !im || !im.complete || !im.naturalWidth) return false;
       return !!r.actor('enemy', im, 384);
     },
