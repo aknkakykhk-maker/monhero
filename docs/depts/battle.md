@@ -24,6 +24,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/37-raid-jack-aura.jsx`
 - `monster-hero/src/parts/38-raid-jack-home-lines.jsx`
 - `monster-hero/src/parts/45-quick-loop-time.jsx`
+- `monster-hero/src/parts/45-expedition-*`
 - `monster-hero/src/parts/35-raid-xmas.jsx`
 - `monster-hero/src/parts/36-raid-xmas-api.jsx`
 - `monster-hero/src/parts/67-screen-pick.jsx`

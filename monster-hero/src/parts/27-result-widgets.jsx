@@ -120,8 +120,8 @@ const RewardSummaryCard = ({ summary, onPresentationComplete }) => {
       {summary.proQuickAward && summary.proQuickAward.loops > 0 && (
         <div data-pro-quick-award className="pt-2 border-t border-white/10">
           <div className="flex items-center justify-between text-[11px] mb-1">
-            <span className="text-cyan-300 font-black flex items-center gap-1"><span aria-hidden="true">⚔</span>クイック周回ぶん</span>
-            <span className="text-white font-mono font-bold">{summary.proQuickAward.loops.toLocaleString()}周</span>
+            <span className="text-cyan-300 font-black flex items-center gap-1"><span aria-hidden="true">⚔</span>{summary.proQuickAward.expedition ? '遠征' : 'クイック周回ぶん'}</span>
+            <span className="text-white font-mono font-bold">{summary.proQuickAward.loops.toLocaleString()}周{summary.proQuickAward.expedition ? 'ぶん' : ''}</span>
           </div>
           <p className="text-[9px] leading-relaxed text-slate-400">
             {[
