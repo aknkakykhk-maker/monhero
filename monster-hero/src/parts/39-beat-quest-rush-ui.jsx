@@ -8,7 +8,7 @@ const BEAT_QUEST_RUSH_LAST = { v: null }; // 終わった1曲 { run, got, song, 
 const BEAT_QUEST_RUSH_FACES = 6; // 出てくる手下の種族の数(絵を先に読んでおく分)
 // 話の札の「ビートラッシュ」から呼ぶ。クリアした話だけ
 const beatQuestRushBegin = async (no) => {
-  if (!beatQuestOpen() || typeof BEAT_QUEST_RUSH_GO.open !== 'function') return false;
+  if (!beatQuestOpen() || typeof BEAT_QUEST_RUSH_GO.open !== 'function' || !BEAT_QUEST_STORE.get().farmOk) return false; // 周回の記録が読めない間は始めない(遊んでも受け取れない)
   const p = await beatQuestStoryLoad().catch(() => null); if (!p || !p.cleared.includes(no) || !beatQuestStoryBossOf(no)) return false;
   BEAT_QUEST_RUSH_LAST.v = null; BEAT_QUEST_RUSH_GO.open(no); return true;
 };
@@ -21,7 +21,7 @@ const beatQuestRushBg = (no) => {
 // 演奏へ渡す形を作る。1手のダメージはここで出し切る(曲の前に1回・見込み0.2〜1秒)。作れない時は null
 const beatQuestRushConfig = (no, song, difficulty) => {
   const s = BEAT_QUEST_STORE.get(), boss = beatQuestStoryBossOf(no), chart = song && difficulty && song.difficulties && song.difficulties[difficulty.id];
-  if (!s || s.battle || !boss || !rhythmChartPlayable(song, difficulty.id)) return null;
+  if (!s || s.battle || !s.farmOk || !boss || !rhythmChartPlayable(song, difficulty.id)) return null;
   const party = beatQuestFieldParty(s.party, s.starter), equip = beatQuestEquipOf(s, true); if (!party.members.length) return null;
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, sec = (Number(song.playDurationMs) || Number(chart.durationMs) || 0) / 1000;
   const power = beatQuestRushPower({ no, party, equip, boss }); // 音符の数は totalNotes で見る(notes はまだ届いていない譜面を待つために投げる)

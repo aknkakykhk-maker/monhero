@@ -45,6 +45,9 @@ const beatQuestRankCondOk = (cond, battle) => {
 //   先に「これから書く中身」を印 mh_beat_quest_tx_v2(新しいキー)へ書き、全部書けたら印を消す。
 //   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
 //   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
+//   装備の袋も書く更新は、印に袋の行き先 bag も入れる(v:2。品と素材は長いので、見分ける短い印 mark だけ)。書く順は 印 → 袋 → ほかの記録 → 印を消す。戻す順は ほかの記録 → 袋。
+//   この順なので、袋が行き先と違う間は、ほかの記録もまだ書いていない(次に読む時は印だけ捨てる)。袋が行き先と同じなら最後まで書く
+//   ビートクエストの「減らして増やす」「1回だけ受け取る」は、全部ここを通す(見張り: tools/mode/beat-quest-commit-check.js)
 const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 装備の4つ(gear・loadout・codex・mats)はここに無い: 専用の袋 BEAT_QUEST_GEAR_BAG だけへ書く(前のキー mh_beat_quest_gear_v1 などへは書かない・12/17)
 const BEAT_QUEST_TRAIN_DAILY_KEY = 'mh_beat_quest_train_daily_v1';
@@ -70,38 +73,77 @@ const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQU
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 const beatQuestSaveStill = async (io, k, old) => { try { return io.unchanged ? !!(await io.unchanged(k, old)) : JSON.stringify(await io.get(k, null)) === JSON.stringify(old); } catch (_) { return false; } };
-// writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
-const beatQuestSaveKeys = async (writes, io) => {
-  if (!writes.length) return true;
-  if (writes.length === 1) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; if (!io.unchanged || !(await io.unchanged(writes[0][0], writes[0][2]))) await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
+// 袋の中身の形は、読む・書くのどちらも { gear:{ items, mats }, loadout, codex, bare, seal }(BEAT_QUEST_GEAR_BAG.apply に渡す形 + bare・seal)
+//   bare … 防具の段の控えが読めない間に読んだ(袋から段が見えない) / seal … 段の品を書くたびに変わる袋の印。読んだ時と書く時でこれが変わっていたら、段を消さないよう書かずに断る
+// 袋の品と素材を見分ける短い印 [ふつう, 段を外した形]。並びと項目の順は見ない
+//   bare の時は、ふつうの印を持たない。どちらかが bare なら、段を外した形どうしで比べる
+const beatQuestBagMark = (b) => {
+  const c = (v) => (Array.isArray(v) ? v.map(c) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => [k, c(v[k])])) : v);
+  const hash = (t) => { let x = 0xdeadbeef, y = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const n = t.charCodeAt(i); x = Math.imul(x ^ n, 2654435761); y = Math.imul(y ^ n, 1597334677); } return `${t.length.toString(36)}-${(x >>> 0).toString(36)}-${(y >>> 0).toString(36)}`; };
+  return [b.bare ? null : b.gear.items, b.gear.items.map(beatGearArmorShell)].map((l) => l && hash(JSON.stringify(c([l.slice().sort((p, q) => (p.uid < q.uid ? -1 : 1)), b.gear.mats]))));
+};
+// 行き先と前の目印。段を外すと同じになる変更(上限を超えた強化など)は、3つ目に袋の印を持ち、段が見えない時はそれで見分ける
+const beatQuestBagMarks = ({ prev, next }) => {
+  const a = beatQuestBagMark(prev), b = beatQuestBagMark(next); return a[0] !== b[0] && a[1] === b[1] ? { prev: [...a, { is: prev.seal }], next: [...b, { not: prev.seal }] } : { prev: a, next: b };
+};
+const beatQuestBagIs = (b, mark) => {
+  if (!b) return false; const m = beatQuestBagMark(b); if (m[0] && mark[0]) return m[0] === mark[0];
+  return m[1] === mark[1] && (!mark[2] || ('is' in mark[2] ? b.seal === mark[2].is : b.seal !== mark[2].not));
+};
+// writes … [[キー, 新しい値, 前の値]] / bag … 装備の袋も書く時の { prev, next }(袋の中身まるごと)。全部書けたら true。書けなければ前の値へ戻して false
+const beatQuestSaveKeys = async (writes, io, bag = null) => {
+  if (!writes.length && !bag) return true;
+  const mark = bag && beatQuestBagMarks(bag), still = !!mark && mark.prev[0] === mark.next[0] && mark.prev[1] === mark.next[1];
+  if (!writes.length && still) return !!(await io.bag.write(bag.next)); // 着け方・図鑑だけ: 減る物も増える物もない
+  if (writes.length === 1 && !bag) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; if (!io.unchanged || !(await io.unchanged(writes[0][0], writes[0][2]))) await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
   io.undo = null; // 前に残した控えは、新しい更新が始まったら使わない
-  const tx = { v: 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])) };
+  const tx = { v: bag ? 2 : 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])), ...(bag ? { bag: { mark: mark.next, loadout: bag.next.loadout, codex: bag.next.codex } } : {}) };
   // 「書けなかった」と返した分は、印が消せずに残っても、この起動の間は前の値へ戻す側で片づける(beatQuestSaveReplay)
-  const keep = () => { io.undo = { tx: JSON.stringify(tx), rows: writes.map(([k, , old]) => [k, old]) }; };
+  const keep = () => { io.undo = { tx: JSON.stringify(tx), rows: writes.map(([k, , old]) => [k, old]), bag: bag ? bag.prev : null, mark: mark && mark.prev }; };
   const drop = async () => { if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) keep(); return false; };
   if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, tx))) return drop();
+  if (bag && !(await io.bag.write(bag.next))) {
+    const now = await io.bag.read(); if (!now) { keep(); return false; } // 袋がどちらか分からない: 印を残し、次に読む時に決める
+    if (!beatQuestBagIs(now, mark.next) || still) return drop(); // 袋は前のまま
+    // 品と素材は書けている。着け方と図鑑も書く(段の控えが止まっている時は、控えの側が次に開いた時に書く)。書けなければ、印を残して戻す側へ
+    if (!(await io.bag.write(bag.next)) && BEAT_QUEST_GEAR_BAG.armorState() !== 'broken') { keep(); return false; }
+  }
   const done = [];
   for (const w of writes) {
     if (await beatQuestSaveOne(io, w[0], w[1])) { done.push(w); continue; }
     let back = true; for (const d of [...done, w]) back = ((await beatQuestSaveOne(io, d[0], d[2])) || (await beatQuestSaveStill(io, d[0], d[2]))) && back; // 書けなくても、中身が前の値のままなら戻っている
+    if (back && bag) back = !!(await io.bag.write(bag.prev)) || beatQuestBagIs(await io.bag.read(), mark.prev); // 袋は、ほかの記録が全部戻ってから
     if (back) return drop();
     keep(); return false; // 戻しきれない: 印と控えを残し、次に読む時に、この起動の間なら前の値へ・開き直した後なら新しい値へそろえる(どちらでも片方だけにはならない)
   }
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
 };
+// 使える印だけを返す(壊れた印・知らない版は null)
+const beatQuestTxOf = (tx) => {
+  const box = (v) => !!v && typeof v === 'object' && !Array.isArray(v); if (!box(tx) || !box(tx.set)) return null;
+  return tx.v === 1 || (tx.v === 2 && box(tx.bag) && Array.isArray(tx.bag.mark) && tx.bag.mark.length >= 2 && box(tx.bag.loadout) && box(tx.bag.codex)) ? tx : null;
+};
 // 書き切れていない印が残っているか(壊れた印・知らない版は読み直しでも使わないので、数えない)
-const beatQuestTxLeft = async (io) => { let tx = null; try { tx = io.strictGet ? await io.strictGet(BEAT_QUEST_TX_KEY) : await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return true; /* 読めない時は、残っているかもしれないので書かせない */ } return !!tx && typeof tx === 'object' && tx.v === 1 && !!tx.set && typeof tx.set === 'object' && !Array.isArray(tx.set); };
+const beatQuestTxLeft = async (io) => { let tx = null; try { tx = io.strictGet ? await io.strictGet(BEAT_QUEST_TX_KEY) : await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return true; /* 読めない時は、残っているかもしれないので書かせない */ } return !!beatQuestTxOf(tx); };
 // 読む前に: 印が残っていれば(前の更新の途中で落ちた)、その中身を書き切ってから印を消す。知らないキーは書かない
 const beatQuestSaveReplay = async (io) => {
-  let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; }
-  if (!tx || typeof tx !== 'object' || tx.v !== 1 || !tx.set || typeof tx.set !== 'object' || Array.isArray(tx.set)) return false;
+  let tx = null; try { tx = beatQuestTxOf(await io.get(BEAT_QUEST_TX_KEY, null)); } catch (_) { return false; }
+  if (!tx) return false;
+  const bag = tx.v === 2 ? tx.bag : null; let now = bag && io.bag ? await io.bag.read() : null; if (bag && !now) return false; // 袋が読めなければ印は残す
   // この起動で「書けなかった」と返した分なら、前の値へ戻してから印を消す(開き直した時は控えが無いので、下で書き切る)
   if (io.undo && io.undo.tx === JSON.stringify(tx)) {
     for (const [k, old] of io.undo.rows) if (!(await beatQuestSaveOne(io, k, old))) return false;
-    if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) return false;
-    io.undo = null; return true;
+    if (!bag || beatQuestBagIs(now, io.undo.mark) || (await io.bag.write(io.undo.bag))) {
+      if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) return false;
+      io.undo = null; return true;
+    }
+    now = await io.bag.read(); if (!now) return false; // 失敗した書き込みでも、品のキーが動いている事がある: 読み直してから決める
+    if (BEAT_QUEST_GEAR_BAG.armorState() !== 'broken' && !io.undo.bag.bare) return false; // 袋が書けない: 印を残して、次にもう一度
+    io.undo = null; // 段の控えが止まっていて袋を戻せない: 保存を止め続けないよう、今の袋に合う側へ下でそろえる
   }
+  if (bag && !beatQuestBagIs(now, bag.mark)) return beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null); // 袋を書く前に落ちた: 何も始まっていないので印だけ捨てる
+  if (bag && BEAT_QUEST_GEAR_BAG.armorState() !== 'broken' && !(await io.bag.write({ gear: now.gear, loadout: bag.loadout, codex: bag.codex, bare: false }))) return false; // 品と素材は入っている。着け方と図鑑の残りを書く(書けなければ印は残す。段の控えが読めない間は袋を書かず、控えの側に任せる)
   const allowed = new Set(Object.values(BEAT_QUEST_SAVE_KEYS));
   for (const [k, v] of Object.entries(tx.set)) if (allowed.has(k) && !(await beatQuestSaveOne(io, k, v))) return false; // 書けなければ印は残す
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
@@ -230,6 +272,8 @@ const BEAT_QUEST_STORE = (() => {
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v),
+    // 装備の袋をまるごと読む・書く。書けなければ null
+    bag: typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? { read: async () => { const c = await BEAT_QUEST_GEAR_BAG.ready(); return c ? { gear: { items: c.gear.items, mats: c.mats }, loadout: c.loadout, codex: c.codex, bare: BEAT_QUEST_GEAR_BAG.armorView().blind, seal: BEAT_QUEST_GEAR_BAG.armorView().seal } : null; }, write: (next) => BEAT_QUEST_GEAR_BAG.apply(() => (BEAT_QUEST_GEAR_BAG.armorView().blind === !!next.bare ? next : null)) } : null,
     // 初回が書けず現物に何も無ければ、null を書いて「まだ無い」記録を作らない。
     // 「無い」と「読めない」を分ける。文字そのものが取れない時だけ投げ、取れたのに中身が壊れている印は「無い」と読む(使えない印のために保存を止めない)
     strictGet: async (k) => { const raw = await beatQuestStoredRaw(k); if (raw === null || raw === undefined) return null; try { return JSON.parse(raw); } catch (_) { return null; } },
@@ -251,11 +295,21 @@ const BEAT_QUEST_STORE = (() => {
       throw err;
     }
   };
+  // ゲームを2つ開いた時: 最後に読み書きした中身と端末の中身がちがえば、よその窓が書いている。古い中身で上書きしないよう、更新の前に読み直す
+  //   いま読めないキー(undefined)と、消えているだけのキー(null)は、よそで進んだと数えない。前に読めなかったキーが読めるようになった時は読み直す
+  let seen = null;
+  const seenKeys = [...Object.values(BEAT_QUEST_SAVE_KEYS), ...(typeof BEAT_QUEST_GEAR_BAG_KEYS === 'object' ? Object.values(BEAT_QUEST_GEAR_BAG_KEYS) : [])];
+  const look = () => Promise.all(seenKeys.map((k) => beatQuestStoredRaw(k).then((v) => (v === undefined ? null : v), () => undefined)));
+  const otherAhead = async () => { if (!seen) return false; const now = await look(); return now.some((v, i) => v !== undefined && v !== null && v !== seen[i]); };
+  // これから書くキーが、今ちゃんと読めて、最後に読み書きした中身のままか。ちがえば書かずに断る(次の更新で読み直す)
+  const canWrite = async (keys) => (await Promise.all(keys.map((k) => beatQuestStoredRaw(k).then((v) => v === undefined || v === null || !seen || !seenKeys.includes(k) || v === seen[seenKeys.indexOf(k)], () => false)))).every(Boolean);
   const readAll = async () => {
     const tavernRecovered = await checkTavern();
     // 印を消せても、編成と名簿を読み直せるまでは既定の隊を画面に出さない。
     if (tavernRecovered && !state.tavernPending) { state = { ...state, tavernPending: true }; emit(); }
+    if (io.bag) await BEAT_QUEST_GEAR_BAG.ready(); // 防具の段の控えの書きかけを、先に落ち着かせる(まとめ書きの印は、その後の袋と比べる)
     await beatQuestSaveReplay(io);
+    seen = await look(); // 読む前に控える(読んでいる間によその窓が書いても、次の更新で気づく)
     let tavern=null,tavernBroken=false;
     try { tavern=beatQuestTavernParse(await (tavernRecovered ? beatQuestTavernStorage.get(BEAT_QUEST_TAVERN_KEY) : beatGearArmorStrictGet(BEAT_QUEST_TAVERN_KEY))); }
     catch (err) { if (tavernRecovered) throw err; tavernBroken=true; }
@@ -282,7 +336,9 @@ const BEAT_QUEST_STORE = (() => {
     let armReadOk = true, comboReadOk = true;
     const [armsRaw, armWieldRaw, comboRaw] = await Promise.all([beatGearArmorStrictGet(BEAT_QUEST_ARMS_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_ARM_WIELD_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_COMBO_KEY).catch(() => { comboReadOk = false; return null; })]);
     const ast = beatQuestArmState(armsRaw, armWieldRaw, comboRaw, armReadOk, comboReadOk);
-    let farmReadOk = true; const fst = beatQuestFarmState(await beatGearArmorStrictGet(BEAT_QUEST_FARM_KEY).catch(() => { farmReadOk = false; return null; }), farmReadOk);
+    ast.armWield = beatQuestArmWieldFit(ast.armWield, ast.arms, beatQuestNormalizeParty(party).members); // 使えなくなった組は枠から外れて持ち物へ戻る(武器は消えない・ここでは書かない)
+    let farmReadOk = true, farmBroken = false; const farmRaw = await beatGearArmorStrictGet(BEAT_QUEST_FARM_KEY).catch(async () => { farmReadOk = false; farmBroken = typeof (await beatQuestStoredRaw(BEAT_QUEST_FARM_KEY).catch(() => undefined)) === 'string'; return null; }); // 字は取れるのに読めない = 壊れている
+    const fst = beatQuestFarmState(farmRaw, farmReadOk, farmBroken);
     const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
@@ -328,7 +384,7 @@ const BEAT_QUEST_STORE = (() => {
       chain = chain.then(async () => {
         // 読めていない時は読み直す(読めなければ列の catch で false・「読めた」にしない)。読めた後も酒場の入れ替えの途中の印があれば読み直す
         const wasLoaded = loaded;
-        if (!loaded) { state = await readAll(); loaded = true; } else if (await checkTavern()) await refresh();
+        if (!loaded) { state = await readAll(); loaded = true; } else if (await checkTavern() || await otherAhead()) await refresh();
         // 前のまとめ書きの印が残ったまま次を書くと、開き直した時に古い印の中身で上書きされる。先に片づけて読み直し、片づかなければ書かない
         if (await beatQuestTxLeft(io)) { await refresh(); if (await beatQuestTxLeft(io)) return false; }
         if (!wasLoaded) emit();
@@ -345,7 +401,7 @@ const BEAT_QUEST_STORE = (() => {
         // 新しい武器と持ち方は armOk の時だけ・合体技の覚え書きは読めた時(locked でない)だけ書く
         if (!state.farmOk && 'farm' in patch) { emit(); return false; } // 周回の記録も、読めた時だけ書く
         if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
-        // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
+        // まとめた形: 装備の4つは袋へ、残りは今のキーへ。どちらも beatQuestSaveKeys が1つの印でまとめて書く
         if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
         const gcBefore = common;
@@ -359,25 +415,28 @@ const BEAT_QUEST_STORE = (() => {
             if (!story.ok || removed.some((it) => Object.values(story.record.members).some((row) => row.armor === it.uid || row.acc.includes(it.uid)))) { emit(); return false; }
           }
         }
-        let gcPrev = null, gcAfter = null;
+        let bagMove = null;
         if (gcPatch && Object.keys(gcPatch).length) {
-          gcPrev = BEAT_QUEST_GEAR_BAG.get();
-          gcAfter = await BEAT_QUEST_GEAR_BAG.apply((cur) => beatGearQuestApply(cur, gcBefore, gcPatch));
-          if (!gcAfter) { emit(); return false; }
+          const prev = await io.bag.read(), next = prev && beatGearQuestApply(BEAT_QUEST_GEAR_BAG.get(), gcBefore, gcPatch); // 書く直前に読み直す
+          if (!next) { emit(); return false; }
+          bagMove = { prev, next: { ...next, bare: prev.bare } };
         }
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
         const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f], patch.arms || before.arms), saveVal(f, before[f])]);
+        if (!tavern && !(await canWrite(writes.map(([k]) => k)))) { emit(); return false; }
         if (tavern) {
           const outcome = await beatQuestTavernSave(beatQuestTavernStorage,writes,raw);
           if (outcome !== 'saved') {
             if (outcome === 'pending') state = { ...state, tavernPending: true };
             emit(); return false;
           }
-        } else if (!(await beatQuestSaveKeys(writes, io))) { if (gcPrev) await BEAT_QUEST_GEAR_BAG.restore(gcPrev, gcAfter); emit(); return false; }
+        } else if (!(await beatQuestSaveKeys(writes, io, bagMove))) { emit(); return false; }
         state = { ...state, ...patch };
         if ('armWield' in patch) state = { ...state, armWieldRaw: saveVal('armWield', patch.armWield, state.arms) };
+        if ('party' in patch) state = { ...state, armWield: beatQuestArmWieldFit(state.armWield, state.arms, state.party.members) }; // 酒場で入った隊員も、使えない組は枠から外す(読み込みの時と同じ・ここでは書かない)
         if (gcPatch && Object.keys(gcPatch).length && BEAT_QUEST_GEAR_BAG.get()) { const v = beatGearQuestView(BEAT_QUEST_GEAR_BAG.get()); common = v; state = { ...state, ...v }; }
+        seen = await look();
         emit();
         return true;
       }).catch(() => false);
@@ -417,7 +476,8 @@ const beatQuestEquipOf = (s, adventure = false) => {
   const layout = adventure ? beatQuestStoryEquipRead(s.storyEquipRaw, c) : null;
   // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
   const arms = adventure && beatQuestArmsOn(s);
-  return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
+  return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
+    ...(arms && ((typeof beatQuestAiOn === 'function' && beatQuestAiOn()) || (typeof beatQuestUqOn === 'function' && beatQuestUqOn()) || (typeof beatQuestPerkOn === 'function' && beatQuestPerkOn())) ? { talent: { perks: typeof beatQuestPerkOn === 'function' && beatQuestPerkOn() ? beatQuestPerksOf(s.farm) : {} } } : {}), // 武器の刻印・専用武器・節目の能力は、これを渡した時だけ戦いに効く(39-beat-quest-talent.jsx)
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
@@ -449,6 +509,8 @@ const beatQuestTurnRest = async () => {
 };
 // 新しい武器を持たせる・外す(uid が null)。書けたら true
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
+  const m = s.party.members.find((x) => beatQuestMemberKey(x) === key); if (uid !== null && m && !beatQuestArmCanUse(m.sp, s.arms.items.find((w) => w.uid === uid))) return null; // 使えない武器は持たせない(39-beat-quest-arm-can.jsx)
+  if (typeof beatQuestUqClash === 'function' && beatQuestUqClash(s.armWield, s.arms, key, slot, uid)) return null; // 専用武器は1体に1本(39-beat-quest-unique.jsx)
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
 // 新しい武器を育てる(39-beat-quest-farm.jsx)。開く話を過ぎて、武器の記録が読めた時だけ。結果は forge(保存しない・画面の演出用)に置く
@@ -1932,7 +1994,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
     if (!p || !size.step) return;
     const seen = BEAT_QUEST_ROAD_SEEN.cleared, now = cleared.filter((x) => road.some((r) => base + r.ep === x)); BEAT_QUEST_ROAD_SEEN.cleared = cleared.slice();
     const fresh = seen ? now.filter((x) => !seen.includes(x)) : [];
-    if (fresh.length === 1 && !play) { const i = road.findIndex((r) => base + r.ep === fresh[0]); at.current = i; hold.current = true; first.current = false; setSel({ ep: fresh[0] }); setPlay({ no: fresh[0], phase: 'wait' }); setView(i); requestAnimationFrame(() => { hold.current = false; move(i, 0); });
+    if (fresh.length === 1 && !play) { const i = road.findIndex((r) => base + r.ep === fresh[0]); at.current = i; hold.current = true; first.current = false; setSel({ ep: fresh[0] }, true); setPlay({ no: fresh[0], phase: 'wait' }); setView(i); requestAnimationFrame(() => { hold.current = false; move(i, 0); });
       // 色つきの絵を焼き終えてから、輪を広げる
       const r = road[i]; void Promise.all([true, false].map((g) => beatQuestRoadBake(r.pic, r.y, size.w, size.h, size.over, g, r.flip, ch.chapter))).then(() => setPlay((v) => (v && v.phase === 'wait' ? { ...v, phase: 'back' } : v))); }
   }, [p, size.step]);
@@ -1941,7 +2003,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
     const i = road.findIndex((r) => base + r.ep === play.no), nx = road[i + 1];
     if (play.phase === 'wait') { const t = setTimeout(() => setPlay({ ...play, phase: 'back' }), 1200); return () => clearTimeout(t); } // 焼けない端末でも止まらない
     if (play.phase === 'back') { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile('audio/se-ms-fanfare.mp3'); const t = setTimeout(() => setPlay({ ...play, phase: 'go' }), 1500); return () => clearTimeout(t); }
-    const next = nx && beatQuestStoryOpenNo(p, base + nx.ep) ? base + nx.ep : 0; setPlay(null); if (next) setSel({ ep: next }); return undefined;
+    const next = nx && beatQuestStoryOpenNo(p, base + nx.ep) ? base + nx.ep : 0; setPlay(null); if (next) setSel({ ep: next }, true); return undefined;
   }, [play]);
   React.useEffect(() => { if (!size.step || !p || play || hold.current) return; move(idx, first.current ? 0 : 1300); first.current = false; }, [idx, size.step, size.vw, play, !!p]);
   React.useEffect(() => () => stop(), []);
@@ -2045,7 +2107,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
         ) : null}
       </div>
       {adventureTechOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={beatQuestFieldParty(party, starter)} equip={adventureEquip} onClose={() => setAdventureTechOpen(false)} /> : null}
-      {BEAT_QUEST_ROADS[ch.chapter] ? <BeatQuestRoadMap key={ch.chapter} road={BEAT_QUEST_ROADS[ch.chapter]} base={base} ch={ch} p={p} cur={cur} setSel={(x) => { setSel(x); if (lapOn && x && x.ep && p && p.cleared.includes(x.ep)) onLap(x.ep); }} starter={starter} party={party}
+      {BEAT_QUEST_ROADS[ch.chapter] ? <BeatQuestRoadMap key={ch.chapter} road={BEAT_QUEST_ROADS[ch.chapter]} base={base} ch={ch} p={p} cur={cur} setSel={(x, auto = false) => { setSel(x); /* auto … クリアの後に地図が自分で選ぶ時。周回の入口は、人が押した時だけ開く */ if (!auto && lapOn && x && x.ep && p && p.cleared.includes(x.ep)) onLap(x.ep); }} starter={starter} party={party}
         onNextChapter={chList.some((c) => c.chapter === ch.chapter + 1) ? () => { setChPick(ch.chapter + 1); setSel(null); } : null} /> : <div className="mhbq-map-area" data-beat-quest-map-area>
         <img className="bg" src={map.terrain || (typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic)} alt="" draggable={false} />
         <BeatQuestMapRoad map={map} wide={false} harbor={ch.chapter === 2} />
@@ -2086,7 +2148,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             <div className="txt">
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b>{epOpen ? ep.title : '？？？'}</b>
-              <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span>{lvNote(epNo)}</i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
             {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
@@ -2198,6 +2260,7 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-card .txt{display:flex;flex-direction:column;min-width:0}
 .mhbq-map-card .txt small{font-size:11px;font-weight:700;color:#fde047;line-height:1.4}
 .mhbq-map-card .txt b{font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbq-map-card .txt .boss{display:flex;flex-wrap:wrap;gap:0 8px;font-style:normal}
 .mhbq-map-card .txt span{font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .mhbq-map-card .lv{font-style:normal;white-space:nowrap}.mhbq-map-card .lv.low{color:#f87171}
 .mhbq-map-card .foes{display:flex;align-items:center;gap:8px}
@@ -2471,6 +2534,16 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-wide.mhbq-map .mhbq-map-toolbar{grid-column:1;grid-row:2;margin-right:0}
 .mhbq-wide.mhbq-map .mhbq-map-area{grid-column:1;grid-row:3}
 .mhbq-wide.mhbq-map .mhbq-map-card{grid-column:2;grid-row:2 / 4;max-height:calc(100% - 16px);overflow:auto}
+/* 横の幅が700まで(縦のまま回した時は高さが700まで): 札の右の列は字が1字ずつになるほど狭い。「落ちる物」を次の段へ下ろし、「出発」まで送らずに見せる */
+@media (orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-height:700px){
+ .mhbq-wide.mhbq-map .mhbq-map-card{gap:8px;padding:8px 12px}
+ .mhbq-wide.mhbq-map .mhbq-map-cont{margin:0;padding:2px 8px}.mhbq-wide.mhbq-map .mhbq-map-cont small{display:none}.mhbq-wide.mhbq-map .mhbq-map-cont b{font-size:13px;letter-spacing:0}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row{flex-wrap:wrap;gap:4px 8px}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>.face{width:44px;height:44px}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>.txt{flex:1 1 0;min-width:calc(100% - 52px)}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>.txt b{font-size:13px}
+ .mhbq-wide.mhbq-map .mhbq-map-card .row>button{flex:1 0 100%;justify-content:center;text-align:center}
+}
 .mhbq-home .mhbq-boss{border-radius:0;border:0;background:#455044 var(--旅野) center 55% / cover}
 .mhbq-home .mhbq-boss .tag{padding:6px 9px;background:#302c24df}
 .mhbq-home .mhbq-boss .what li{border:0;border-radius:0;border-left:2px solid #be9a72;background:#332e25eb}
@@ -3587,10 +3660,20 @@ const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
   engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
 });
-const beatQuestChapterResultCoach = (battle, noGear) => {
+// 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ
+const BEAT_QUEST_CH1_GROW_COACH = Object.freeze({
+  3: ['強化', 'forge', 'かけらで|武器を強くできます。'],
+  5: ['作る', 'forge', '集めた素材で|好きな武器を|作れます。'],
+  7: ['重ねる', 'forge', '同じ武器を重ねて|もっと|強くできます。'],
+  9: ['刻印', 'engraving', '刻印を|ほかの装備から|移せます。'],
+  10: ['伝説を作る', 'forge', '伝説の武器を|作れます。']
+});
+const beatQuestGrowNow = (st) => (beatQuestArmsOn(st) ? { insc: beatQuestAiOn() || beatQuestGcOn() } : null);
+const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   const run = battle?.run;
   if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || (run.drop?.length && !run.dropTaken)) return null;
   if (run.story === 1 && !run.got?.length) return null;
+  if (grow && run.story !== 1) return run.story === 9 && !grow.insc ? null : BEAT_QUEST_CH1_GROW_COACH[run.story] || null;
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
 const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
@@ -3680,9 +3763,9 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       takeInFlight.current = false; setDropBusy(false);
     }
   };
-  const [closedCoach, setClosedCoach] = React.useState('');
+  const [closedCoach, setClosedCoach] = React.useState(''), coachPlace = beatQuestArmsOn(st) ? '育てる' : '鍛冶場';
   const coachKey = String(run.story) + ':' + String(run.seed);
-  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear()) : null;
+  const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear(), beatQuestGrowNow(st)) : null;
   React.useLayoutEffect(() => {
     const root = resultRef.current;
     if (!root) return undefined;
@@ -3742,7 +3825,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         <div className="col r">
         <div className="show" data-beat-quest-result-show>
           <BeatQuestCountCell label={kind === 'boss' ? 'ボスへのダメージ' : 'ダメージ'} to={Math.max(0, Math.round(last.dealt || run.bossDealt || 0))} delay={200} />
-          <BeatQuestCountCell label={run.story || run.train ? `経験値（敵 Lv.${beatQuestAdventureRewardLv(run)}）` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
+          <BeatQuestCountCell label={run.story || run.train ? `経験値 敵Lv.${beatQuestAdventureRewardLv(run)}` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
           <BeatQuestCountCell label="倒した敵" to={count.down} delay={600} unit={`/${count.total}`} />
         </div>
         {won && run.story === 120 && b.foe.phase === 2 ? <p className="stamp">きき「みんな、いっしょに！」</p> : null}
@@ -3785,7 +3868,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
-      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `鍛冶場の「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : '鍛冶場 解放'}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coachPlace}
     picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} adventureLootGuide={adventureLootGuide} onClose={closeDrop} onTake={takeDrop} /> : null}
@@ -3818,7 +3901,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .show{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;padding:7px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;background:#e1cda1}
 .mhbq-result .show div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0 3px;text-align:center}
 .mhbq-result .show div+div{border-left:1px solid #aa8c61}
-.mhbq-result .show small{color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.mhbq-result .show small{white-space:nowrap;letter-spacing:-.02em;color:var(--bqr-muted);font-size:11px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .mhbq-result .show b{display:block;color:var(--bqr-ink);font:900 clamp(18px,6.3vw,28px)/1.15 var(--bqr-serif);font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
 .mhbq-result .stamp{order:3;align-self:center;width:fit-content;margin:0 auto;padding:1px 8px;color:#fff1c5;border-bottom:1px solid #c6a76d;font-size:12px;line-height:1.2;font-weight:900;animation:mhbqrStamp .4s ease-out 1.1s both}
 /* 初めての経験値の案内は、成績やボタンに重ねず経験値の札の上に置く。 */
@@ -3907,7 +3990,7 @@ const BEAT_QUEST_RESULT_CSS = `
 /* 568×320 と縦横ボタンで同じ大きさになった時も、経験値の最後の行まで初めから見える。 */
 .mhbq-wide.mhbq-result .mhbq-body{container:bqr-result-main / inline-size}
 @container bqr-result-main (max-width:610px){
-  .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
+  .mhbq-wide.mhbq-result .drops{--bqr-drop-art:44px} /* 低い横: 絵を小さくして、名前と効果を下で切らない */
   .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
   /* 短い横画面でも、案内を読んだまま経験値の3行目まで見えるようにする。 */
   .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)){gap:3px}
@@ -3918,6 +4001,8 @@ const BEAT_QUEST_RESULT_CSS = `
 
 /* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
 .mhbq-result .cards .flip.taken{order:1}
+/* 選ぶ物が残っている間は、受け取り済みの欄(BeatQuestFarmGot)を3枚の札の下へ。上に置くと、札が下のボタンに隠れる。 */
+.mhbq-result .mhbq-body:has(.flip:not(.taken)) .bqf-got{order:6}
 @media(max-height:620px){
   .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
 }
@@ -4092,7 +4177,10 @@ const beatQuestTutorialTarget = (sel, stepId) => {
     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el)) continue;
     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
     const mapSeat = beatQuestCoachMapSeat(stepId, el);
-    const shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
+    let shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
+    // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
+    const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? pane.getBoundingClientRect() : null;
+    if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
     return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, mapSeat, dlg: !!el.closest('[role="dialog"]') };
   }
   return null;
@@ -4221,12 +4309,14 @@ const BeatQuestCoach = () => {
   const bw = Math.min(300, vw - 32), left = Math.max(16, Math.min(vw - 16 - bw, r.left + r.width / 2 - bw / 2));
   const pad = 4;
   const seat = r.mapSeat;
-  const bubble = seat ? { left: seat.left, width: seat.width, top: seat.top, ...(seat.compact ? { padding: '3px 6px', gap: 0 } : {}) } : { left, width: bw, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) };
+  // 低い横の結果の戦利品: 上にも下にも空きが無いので、囲みの左(絵の上)へ置く。札と「受け取らない」にかぶせない
+  const side = step.id === 'drops' && !seat && r.left > 200 && vh - r.bottom < 140 ? { left: 12, width: Math.min(bw, r.left - 28), bottom: Math.max(8, vh - r.bottom) } : null;
+  const bubble = side || (seat ? { left: seat.left, width: seat.width, top: seat.top, ...(seat.compact ? { padding: '3px 6px', gap: 0 } : {}) } : { left, width: bw, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) });
   const node = (
     <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
       {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
       <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />
-      <div className={`mhbq-coach-bubble${!seat && below ? ' below' : ''}`} style={bubble}>
+      <div className={`mhbq-coach-bubble${!seat && !side && below ? ' below' : ''}`} style={bubble}>
         <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{line}</b>
       </div>
     </div>

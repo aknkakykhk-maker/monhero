@@ -160,6 +160,33 @@ async function gameSide() {
     check('試しの段は、決めた1曲だけ置き場から読む', (await read(page, small[0])).sha === null && far.length === 0 && (await read(page, TRIAL)).sha !== null && far.length === 1);
     await c3.close();
 
+    // 演奏が始まったあとに、置き場が止まる・「止める」の返事が来る。鳴っている曲はそのまま進み、どこへも取りに行かない
+    const c8 = await browser.newContext();
+    page = await open(c8, { mode: 'trial' });
+    const begun = await page.evaluate(async (id) => { const a = window.__song = await Audio_.startRhythmTrack(id, 0, { autoStart: false }); if (!a) return false; await a.start(); return true; }, song);
+    await page.waitForTimeout(1200);
+    const readFrom = far.length; near.length = 0; far.length = 0; farMode = 'hang'; reportReply = 'false';
+    const went = await page.evaluate(async ([p, k]) => {
+      const at = () => [performance.now(), window.__song.songTimeMs()], a = at();
+      await MH_ASSET_NET.fetchBytes(p, k); // ほかの所の読み込みで「止める」の返事を受け取る
+      await new Promise((r) => setTimeout(r, 2500));
+      const b = at(); const gone = b[0] - a[0], song = b[1] - a[1]; window.__song.stop(); return { gone, song };
+    }, [TRIAL, manifest.files[TRIAL].v]);
+    check('演奏の途中で置き場が止まっても、曲は時計どおりに進み、読み先を替えない', begun && readFrom === 1 && far.length + near.filter((x) => x === TRIAL).length === 0 && went.gone > 2000 && Math.abs(went.gone - went.song) < 80, `実時間 ${Math.round(went.gone)}ms・曲 ${Math.round(went.song)}ms・取りに行った数 ${far.length}`);
+    farMode = 'ok'; reportReply = 'true';
+    await c8.close();
+
+    // 端末の置き場が返事をしない端末。決めた長さで今までの道へ回り、固まらない
+    const c9 = await browser.newContext();
+    page = await open(c9, { mode: 'trial', cacheMs: 300 });
+    const late = await page.evaluate(async ([p, k]) => {
+      const org = caches.open; Object.defineProperty(window.caches, 'open', { configurable: true, value: () => new Promise(() => {}) });
+      const t = performance.now(), b = await Promise.race([MH_ASSET_NET.fetchBytes(p, k), new Promise((r) => setTimeout(() => r('stuck'), 5000))]), ms = performance.now() - t;
+      Object.defineProperty(window.caches, 'open', { configurable: true, value: org }); return { b: b === null ? null : String(b), ms };
+    }, [TRIAL, manifest.files[TRIAL].v]);
+    check('端末の置き場が返事をしなくても、決めた長さで今までの道へ回る', late.b === null && late.ms < 1500 && far.length === 0, `${Math.round(late.ms)}ms`);
+    await c9.close();
+
     // だめなとき。1つの端末で、たまっていない曲を順に使う
     const tracks = await (async () => { const c = await browser.newContext(); const p = await open(c); const list = await p.evaluate(() => BGM_TRACKS.filter((t) => /^audio\/bgm-/.test(t.src)).map((t) => [t.id, t.src])); await c.close(); return list; })();
     const c4 = await browser.newContext();

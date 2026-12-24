@@ -221,6 +221,7 @@ const beatGearMakeBag = (keys, own) => {
   const armorKey = keys.armor || '';
   let armorBroken = false; // いまの読みで控えが合わなかった(この間は段の品を変えない)
   let armorStuck = false; // 書き込みの途中で戻せたと確かめられなかった(このページでは段の品を変えない・読み直しで直る)
+  let armorView = { blind: false, seal: '' }; // 最後に読んだ時: 控えそのものが読めず段が見えなかったか・袋の印
   let nonce = 0;
   const armorNonce = () => `${Date.now().toString(36)}-${(++nonce).toString(36)}-${Math.floor(Math.random() * (2 ** 40)).toString(36)}`;
   const readCommon = async () => {
@@ -239,6 +240,7 @@ const beatGearMakeBag = (keys, own) => {
         saved = null; raw = g; loadout = l; codex = k; // 段の控えを使わず、保存の形のまま読む(段の品は段なしで見える)
       }
       armorBroken = armorStuck || !saved;
+      armorView = { blind: !saved, seal: (g && typeof g === 'object' && typeof g.armorSeal === 'string' && g.armorSeal) || '' };
     }
     const gear = beatGearNormalize(raw);
     const state = { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(loadout, gear), codex: beatGearNormalizeCodex(codex, gear) };
@@ -264,6 +266,7 @@ const beatGearMakeBag = (keys, own) => {
     get: () => c,
     // 防具の段の控え: 'none'(控えを持たない袋) / 'ok' / 'broken'(読めない・合わない・書いて戻せなかった。段の品は変えない)
     armorState: () => (!armorKey ? 'none' : armorBroken || armorStuck ? 'broken' : 'ok'),
+    armorView: () => armorView,
     // fn(共通の持ち物) → 新しい { gear:{items,mats}, loadout, codex } か null。書けたら新しい共通の持ち物を返す(書けなければ null・元へ戻す)
     apply(fn) {
       const p = chain.then(async () => {

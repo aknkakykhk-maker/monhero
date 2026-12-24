@@ -20,23 +20,36 @@ const BEAT_QUEST_FARM_FROM = Object.freeze({ R: 4, L: 7 }); // エピックは�
 //   読めない・この版より新しい時は farmOk が偽。使わず、書かない。知らない項目(raw)は書く時に戻す
 const BEAT_QUEST_FARM_KEY = 'mh_beat_quest_farm_v1';
 const BEAT_QUEST_FARM_OWED_MAX = 60;
-const beatQuestFarmState = (raw, readOk = true) => {
+//   farmWhy … 使えない理由。read = 開き直せば読めるかもしれない(いま読めない・新しい版の記録) / broken = 中身が壊れていて、開き直しても読めない
+const beatQuestFarmState = (raw, readOk = true, broken = false) => {
   const none = raw === null || raw === undefined, farmOk = readOk === true && (none || (beatQuestArmBox(raw) && raw.v === 1)), r = farmOk && !none ? raw : {};
-  return { farmOk, farm: { shard: beatQuestMatNum(r.shard), owed: Array.isArray(r.owed) ? r.owed : [], ...beatQuestLapState(r), raw: r } };
+  const farmWhy = farmOk ? '' : broken || (readOk === true && !(beatQuestArmBox(raw) && raw.v > 1)) ? 'broken' : 'read';
+  return { farmOk, farmWhy, farm: { shard: beatQuestMatNum(r.shard), owed: Array.isArray(r.owed) ? r.owed : [], ...beatQuestLapState(r), raw: r } };
 };
 // 周回で足した項目(素材・チケット・連勝など)は、中身がある時か、前から書いてあった時だけ書く
 const beatQuestFarmForSave = (farm) => {
   const lap = beatQuestLapState(farm), none = beatQuestLapState(null), same = (k) => JSON.stringify(lap[k]) === JSON.stringify(none[k]);
   return { ...farm.raw, v: 1, shard: beatQuestMatNum(farm.shard), owed: farm.owed, ...Object.fromEntries(BEAT_QUEST_LAP_KEYS.filter((k) => !same(k) || (farm.raw && k in farm.raw)).map((k) => [k, lap[k]])) };
 };
-// かけらの合計で見せる・使う。減った分は周回の分から、足りない分だけ装備の袋から
-const beatQuestShardTotal = (s) => beatQuestMatNum(s.mats && s.mats.shard) + (s.farmOk ? s.farm.shard : 0);
-const beatQuestShardView = (s) => (s.farmOk && s.farm.shard ? { ...s, mats: { ...s.mats, shard: beatQuestShardTotal(s) } } : s);
+// ── かけらの合計と支払い ── 払う所(作る・強化・能力の選び直し・刻印)は、どれも beatQuestShardPay を通す
+//   合計 = 装備の袋 + 周回で拾った分(shard) − 袋から使った分(bagUsed)。払う時は袋を書かず、周回の記録だけを変える。
+//   武器や能力と同じ1回のまとめ書きに入るので、途中で落ちても、払っただけ・もらっただけにはならない
+const beatQuestShardTotal = (s) => beatQuestMatNum(beatQuestMatNum(s.mats && s.mats.shard) + (s.farmOk ? s.farm.shard - (s.farm.bagUsed || 0) : 0));
+const beatQuestShardView = (s) => (s.farmOk && (s.farm.shard || s.farm.bagUsed) ? { ...s, mats: { ...s.mats, shard: beatQuestShardTotal(s) } } : s);
+// cost を払った後の周回の記録。足りない・記録が読めない時は null
+const beatQuestShardPay = (s, cost, farm = s.farm) => {
+  if (!s.farmOk || !Number.isFinite(cost) || cost < 0 || beatQuestShardTotal(s) < cost) return null;
+  const left = farm.shard - (farm.bagUsed || 0) - cost; return { ...farm, shard: Math.max(0, left), bagUsed: Math.max(0, -left) };
+};
+// 合計で計算した変更(patch.mats)を、袋の分と周回の分に分ける。装備(gear)は袋と同じ書き込みなので、その時だけ袋から先に払う
 const beatQuestShardSplit = (s, patch) => {
-  if (!patch || !patch.mats || !s.farmOk || !s.farm.shard) return patch;
-  const diff = patch.mats.shard - beatQuestShardTotal(s), use = Math.min(s.farm.shard, Math.max(0, -diff)), { mats, ...rest } = patch, bag = beatQuestMatNum(s.mats.shard + diff + use);
-  const same = bag === s.mats.shard && ['stone', 'soul', 'keeper'].every((k) => mats[k] === s.mats[k]); // 袋が変わらなければ袋へは書かない(1回の書き込みで済む)
-  return { ...rest, ...(same ? {} : { mats: { ...mats, shard: bag } }), ...(use ? { farm: { ...s.farm, shard: s.farm.shard - use } } : {}) };
+  if (!patch || !patch.mats) return patch;
+  if (!s.farmOk) return patch.mats.shard < beatQuestMatNum(s.mats.shard) ? null : patch; // 周回の記録が読めない間は、使った数が分からないので払わない(もらう分は袋へ入る)
+  const diff = patch.mats.shard - beatQuestShardTotal(s), have = beatQuestMatNum(s.mats.shard), { mats, ...rest } = patch;
+  const fromBag = diff < 0 && patch.gear ? Math.min(have, -diff) : 0, cost = diff < 0 ? -diff - fromBag : 0, farm = cost ? beatQuestShardPay({ ...s, mats: { ...s.mats, shard: have - fromBag } }, cost, patch.farm || s.farm) : null;
+  if (cost && !farm) return null;
+  const bag = beatQuestMatNum(have + Math.max(0, diff) - fromBag), same = bag === s.mats.shard && ['stone', 'soul', 'keeper'].every((k) => mats[k] === s.mats[k]); // 袋が変わらなければ袋へは書かない
+  return { ...rest, ...(same ? {} : { mats: { ...mats, shard: bag } }), ...(farm ? { farm } : {}) };
 };
 const beatQuestFarmRow = (kind) => (kind === 'train' || kind === 'minion' ? BEAT_QUEST_FARM_DROP[kind] : BEAT_QUEST_FARM_DROP.boss); // エリートとミミックは山場と同じ
 // 出るレア度の割合(合計1)。画面の表と抽選で、同じこれを使う
@@ -47,27 +60,31 @@ const beatQuestFarmRarity = (kind, no) => {
 const beatQuestFarmPick = (w, rnd) => { let r = rnd(); for (const k of ['N', 'U', 'R', 'L']) { r -= w[k]; if (r < 0) return k; } return w.L ? 'L' : w.R ? 'R' : 'U'; };
 // その場所で出る種類。spot … 修行の場の id / no … 話の番号
 const beatQuestFarmForms = (spot, no) => { const k = spot ? BEAT_QUEST_FARM_SPOTS[spot] : BEAT_QUEST_FARM_EPS[no]; return k ? BEAT_QUEST_FARM_SETS[k] : Object.values(BEAT_QUEST_FARM_SETS).flat(); };
-// 落ちる武器1本ぶんのくじ(種類・レア度・装備ランク)
-const beatQuestFarmArm = ({ kind, spot = '', no = 1, chapter = 1, owned = [] }, rnd = Math.random) => {
-  const forms = beatQuestFarmForms(spot, no), have = new Set(owned), fresh = forms.filter((f) => !have.has(f)), pool = fresh.length && rnd() < 0.5 ? fresh : forms, form = pool[Math.floor(rnd() * pool.length) % pool.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
+// 落ちる武器1本ぶんのくじ(種類・レア度・装備ランク)。usable … 隊のだれかが使える種類。10回に7回は、その中から選ぶ(r1223-449)
+const beatQuestFarmArm = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null }, rnd = Math.random) => {
+  const all = beatQuestFarmForms(spot, no), fit = usable ? all.filter((f) => usable.includes(f)) : all, forms = fit.length && fit.length < all.length && rnd() < BEAT_QUEST_ARM_USABLE_RATE ? fit : all, have = new Set(owned), fresh = forms.filter((f) => !have.has(f)), pool = fresh.length && rnd() < 0.5 ? fresh : forms, form = pool[Math.floor(rnd() * pool.length) % pool.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
   return { form, rarity, tier: beatQuestArmRank(form, rarity, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion' }, rnd)) };
 };
 // 1戦ぶんの抽選。owned … 今持っている種類(候補の半分は、まだ持っていない種類から選ぶ)
-const beatQuestFarmRoll = ({ kind, spot = '', no = 1, chapter = 1, owned = [] }, rnd = Math.random) => {
+const beatQuestFarmRoll = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null }, rnd = Math.random) => {
   const D = beatQuestFarmRow(kind), have = owned.slice(), out = [];
   for (let i = 0; i < D.n; i++) {
     if (D.rate < 1 && rnd() >= D.rate) continue;
-    const w = beatQuestFarmArm({ kind, spot, no, chapter, owned: have }, rnd); have.push(w.form); out.push(w);
+    const w = beatQuestFarmArm({ kind, spot, no, chapter, owned: have, usable }, rnd); have.push(w.form); out.push(w);
   }
   return { arms: out, shard: D.shard };
 };
+// 拾った・作った武器に、運で刻印を付ける(39-beat-quest-arm-insc.jsx。印が切の間は、そのまま)
+const beatQuestArmDress = (w) => (typeof beatQuestAiDress === 'function' ? beatQuestAiDress(w) : w);
+// 防具とアクセの分(39-beat-quest-gear-craft.jsx)。武器のくじとは別に引くので、武器の出方は変わらない
+const beatQuestGearGive = (s, farm, kinds, at) => (typeof beatQuestGcGive === 'function' ? beatQuestGcGive(s, farm, kinds, at) : { got: [], melt: 0, farm });
 // 落ちた武器を持ち物へ。いっぱいの時、伝説は箱のうしろ(keep)に残し、ほかはかけら(melt)に替える。武器の記録が読めない時は控え(owed)へ
 //   { got: 見せる並び, arms: 書く中身か null, owed, melt }。前に渡せなかった武器があれば、先に入れる
 const beatQuestFarmPut = (s, farm, drops, uidOf = (i) => `a${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}${i}`) => {
   const got = [], items = s.arms.items.slice(), keep = s.arms.keep.slice(), owed = farm.owed.slice(); let melt = 0;
   if (s.armOk && s.farmOk) while (owed.length && items.length < BEAT_QUEST_WEAPON_BAG_MAX) { const w = beatQuestNormalizeArm(owed.shift()); if (w && !items.some((x) => x.uid === w.uid)) items.push(w); }
   for (const x of drops) {
-    const w = { uid: uidOf(got.length), ...x, plus: 0, dup: 0, ...(x.rarity === 'L' ? { lock: true } : {}), isNew: true };
+    const w = beatQuestArmDress({ uid: uidOf(got.length), ...x, plus: 0, dup: 0, ...(x.rarity === 'L' ? { lock: true } : {}), isNew: true });
     if (!s.armOk) { if (s.farmOk && owed.length < BEAT_QUEST_FARM_OWED_MAX) { owed.push(w); got.push({ ...w, later: true }); } } else if (items.length < BEAT_QUEST_WEAPON_BAG_MAX) { items.push(w); got.push(w); } else if (x.rarity === 'L') { keep.push(w); got.push({ ...w, later: true }); } else { melt += BEAT_QUEST_ARM_SHARDS[x.rarity]; got.push({ ...w, melt: BEAT_QUEST_ARM_SHARDS[x.rarity] }); }
   }
   return { got, owed, melt, arms: s.armOk && (items.length > s.arms.items.length || keep.length > s.arms.keep.length) ? { ...s.arms, items, keep } : null };
@@ -78,20 +95,21 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
   if (!run || !(b.armed || !s.armOk) || b.over !== 'win' || run.nextPhase || run.settled !== run.step || run.farmStep === run.step || !(run.story || run.train)) return patch;
   if (typeof beatQuestNoGear === 'function' && beatQuestNoGear()) return patch;
   const no = beatQuestAdventureRewardLv(run) || 1, chapter = Math.min(run.ch || 1, Math.ceil(no / 10)), rnd = beatQuestRng(((run.seed || 1) ^ (run.step + 23) * 2654435761) >>> 0);
-  const kinds = run.train ? ['train'] : run.replayPlan ? run.replayPlan.map((f) => f.kind) : [b.foe.kind], owned = s.arms.items.map((w) => w.form);
+  const kinds = run.train ? ['train'] : run.replayPlan ? run.replayPlan.map((f) => f.kind) : [b.foe.kind], owned = s.arms.items.map((w) => w.form), usable = beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members);
   let shard = 0; const drops = [];
-  for (const kind of kinds) { const r = beatQuestFarmRoll({ kind, spot: run.train || '', no, chapter, owned: [...owned, ...drops.map((x) => x.form)] }, rnd); shard += r.shard; drops.push(...r.arms); }
+  for (const kind of kinds) { const r = beatQuestFarmRoll({ kind, spot: run.train || '', no, chapter, owned: [...owned, ...drops.map((x) => x.form)], usable }, rnd); shard += r.shard; drops.push(...r.arms); }
   const put = beatQuestFarmPut(s, s.farm, drops, uidOf); shard += put.melt;
   // 素材。武器のくじの後に引く(武器の出方は変えない)
   let mats = {}; for (const kind of kinds) mats = beatQuestMatsAdd(mats, run.train ? beatQuestMatsRoll(run.train, no, BEAT_QUEST_TRAIN_MATS.mat, BEAT_QUEST_TRAIN_MATS.loot, rnd) : beatQuestMatsRoll('', no, kind === 'boss' ? 0 : BEAT_QUEST_LAP_DROP.minion.mat, kind === 'boss' ? 1 : 0, rnd));
   const shared = run.train && s.farmOk && patch.last ? beatQuestSharedOf(patch.last.exp) : 0; // 修行の場でも、1体分と同じ量が共通経験値にたまる(r1223-406)
-  return { ...patch, battle: { ...b, run: { ...run, ...(shared ? { farmExp: shared } : {}), farmStep: run.step, farmGot: [...(run.farmGot || []), ...put.got], farmShard: (run.farmShard || 0) + (s.farmOk ? shard : 0), ...(s.farmOk ? { farmMats: beatQuestMatsAdd(run.farmMats, mats) } : { farmBad: true }) } },
-    ...(s.farmOk ? { farm: { ...s.farm, shard: beatQuestMatNum(s.farm.shard + shard), owed: put.owed, mats: beatQuestMatsAdd(s.farm.mats, mats), exp: beatQuestLapNum(s.farm.exp + shared) } } : {}), ...(put.arms ? { arms: put.arms } : {}) };
+  const gc = beatQuestGearGive(patch.gear ? { ...s, gear: patch.gear } : s, s.farm, kinds, { spot: run.train || '', no, chapter, seed: run.seed, step: run.step, rateOf: beatQuestFarmRow });
+  return { ...patch, ...(gc.gear ? { gear: gc.gear } : {}), battle: { ...b, run: { ...run, ...(shared ? { farmExp: shared } : {}), farmStep: run.step, farmGot: [...(run.farmGot || []), ...put.got, ...gc.got], farmShard: (run.farmShard || 0) + (s.farmOk ? shard + gc.melt : 0), ...(s.farmOk ? { farmMats: beatQuestMatsAdd(run.farmMats, mats) } : { farmBad: true }) } },
+    ...(s.farmOk ? { farm: { ...gc.farm, shard: beatQuestMatNum(gc.farm.shard + shard), owed: put.owed, mats: beatQuestMatsAdd(s.farm.mats, mats), exp: beatQuestLapNum(s.farm.exp + shared) } } : {}), ...(put.arms ? { arms: put.arms } : {}) };
 };
 
 // ── 育てる ──
-// 開く話(終えたら使える)。重ねるは第7話、強化は第3話
-const BEAT_QUEST_FARM_OPEN = Object.freeze({ plus: 3, dup: 7 });
+// 開く話(終えたら使える)。強化は第3話、重ねるは第7話、刻印を移すのは第9話
+const BEAT_QUEST_FARM_OPEN = Object.freeze({ plus: 3, dup: 7, insc: 9 });
 const beatQuestFarmOpen = (story, id) => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_FARM_OPEN[id]));
 const beatQuestArmPlusMax = (w) => beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w));
 // 強化を1回。{ arms, mats, result } か、できない時 null(上限・かけら不足・無い武器)。失敗はかけらだけ失う
@@ -101,8 +119,8 @@ const beatQuestArmEnhance = (arms, mats, uid, rnd = Math.random) => {
   const ok = rnd() < beatQuestWeaponForgeRate(w.plus);
   return { arms: ok ? { ...arms, items: arms.items.map((x) => (x === w ? { ...w, plus: w.plus + 1 } : x)) } : arms, mats: { ...mats, shard: have - cost }, result: ok ? 'ok' : 'fail' };
 };
-// 重ねる材料になる武器: 同じ種類で、だれも持っていない・鍵なし。育てていない・レア度の低い物が先
+// 重ねる材料になる武器: 同じ種類で、だれも持っていない・鍵なし・専用武器ではない。育てていない・レア度の低い物が先
 const beatQuestArmFodder = (arms, wield, w) => {
   const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity);
-  return w ? arms.items.filter((x) => x !== w && x.form === w.form && beatQuestArmFree(x, wield)).sort((a, b) => a.dup - b.dup || a.plus - b.plus || order.indexOf(a.rarity) - order.indexOf(b.rarity)) : [];
+  return w ? arms.items.filter((x) => x !== w && x.form === w.form && !x.uniq && beatQuestArmFree(x, wield)).sort((a, b) => a.dup - b.dup || a.plus - b.plus || order.indexOf(a.rarity) - order.indexOf(b.rarity)) : [];
 };
