@@ -64,6 +64,10 @@ const beatQuestGcItemFx = (it, dup = 0) => {
   if (out.healer) { delete out.healer; out.healUp = BEAT_QUEST_GC.healUp; } // 癒しの花の「攻撃できない」は、武器1本 = 技1つの決まりとぶつかる
   return out;
 };
+// 1品だけを見せる時の効き目(刻印こみ。1体に合わせた上限は掛けない)
+const beatQuestGcShowFx = (it, farm) => {
+  const fx = beatQuestGcItemFx(it, beatQuestGcDup(farm, it.uid)); for (const x of Array.isArray(it.insc) ? it.insc : []) { const d = BEAT_QUEST_INSC_BY_ID[x.id], v = beatQuestGcInscPct(x, it); if (d && v) fx[d.fx] = Math.round(((fx[d.fx] || 0) + v / 100) * 1000) / 1000; } return fx;
+};
 // 隊員1体の効き目。品の数 → 組 → 刻印(1体に合わせた上限つき)
 const beatQuestGcEquipFx = (c, record, key, noWeapon, farm) => {
   const fx = beatQuestStoryEquipFx(c, record, key, noWeapon, (it) => (beatQuestGcKind(it) && it.from === 'quest' ? beatQuestGcItemFx(it, beatQuestGcDup(farm, it.uid)) : beatGearBattleFx(it)));

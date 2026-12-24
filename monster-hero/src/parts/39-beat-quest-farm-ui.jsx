@@ -53,7 +53,7 @@ const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false }) => {
     </ModalSheet> : null}</>);
 };
 // 武器を育てる: 上に選んだ武器、まん中に「強化」「重ねる」の2つ、下に持っている武器
-const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, onTab = null, backLabel = '装備へ' }) => {
+const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, onTab = null, onKind = null, backLabel = '装備へ' }) => {
   const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity), held = new Set(Object.values(st.armWield).flat().filter(Boolean));
   const list = st.arms.items.slice().sort((a, b) => held.has(b.uid) - held.has(a.uid) || order.indexOf(b.rarity) - order.indexOf(a.rarity) || b.dup - a.dup || b.plus - a.plus || (a.uid < b.uid ? -1 : 1));
   const [uid, setUid] = React.useState(first), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), [sure, setSure] = React.useState(''), [from] = React.useState((st.forge && st.forge.n) || 0);
@@ -67,7 +67,7 @@ const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, o
   return (
     <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQF_WIDE_CSS : '')}</style>
       <div className="mhqg-hd"><ScreenHead title="育てる" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
-      <div className="bqf-stage" data-beat-quest-farm-stage={w.uid}>
+      <div className="bqf-stage" data-beat-quest-farm-stage={w.uid}><BeatQuestGcKinds kind="weapon" onKind={onKind} />
         <img key={res ? res.n : 0} className={res && res.result !== 'fail' ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />
         <div><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p>{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmName(w)}</p><p className="st">{'★'.repeat(beatQuestArmStar(w))}</p><p>攻撃</p><p className="at num">+{up(1, beatQuestArmAtkUp(w))}%</p></div>
         {res ? <i className={`bqf-res${res.result === 'fail' ? ' fail' : ''}`} data-beat-quest-farm-result={res.result}>{{ ok: '成功', fail: '失敗', dup: '重ねた' }[res.result]}</i> : null}
