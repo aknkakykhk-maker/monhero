@@ -80,7 +80,9 @@ for(const [notice,wide,fresh] of [[false,false,false],[false,true,false],[true,t
       const hit=(x,y)=>Math.min(x.r,y.r)-Math.max(x.l,y.l)>1&&Math.min(x.b,y.b)-Math.max(x.t,y.t)>0.5;
       const over=[];vis('[data-rhythm-difficulty-row] > button').forEach(b=>{const D=down(B(b));if(hit(D,A))over.push(`${b.getAttribute('data-rhythm-difficulty')}(${Math.round(D.b-A.t)}px)`);
         // 札が細いときは自己ベストの段を畳む(2026-11-29 AT-2611E-007)。畳んだ段は大きさ0で、回した座標では「札の外」に見えるので測らない
-        const best=b.querySelector('[data-rhythm-difficulty-best]');if(best&&best.getClientRects().length){const E=down(B(best));if(E.b>D.b+0.5)over.push(`${b.getAttribute('data-rhythm-difficulty')}の数字が札の外`);}});
+        const best=b.querySelector('[data-rhythm-difficulty-best]');if(best&&best.getClientRects().length){const E=down(B(best));
+          // 鍵の段(記録の無い人)は、鍵の下の見えない余白が1px出る。鍵の絵は札の中なので1.5pxまで。記録の数字は0.5pxのまま
+          if(E.b>D.b+(/^🔒/.test(best.innerText.trim())?1.5:0.5))over.push(`${b.getAttribute('data-rhythm-difficulty')}の数字が札の外`);}});
       // 「決定」が、欄の中にも画面の中にも全部入っていること
       const out=A.b>S.b+1||A.t<S.t-1||a.bottom>innerHeight+1||a.top<-1||a.right>innerWidth+1||a.left<-1;
       // 曲の長さと BPM は全部の向きで見えていること(社長 2026-11-29「曲時間、BPMは絶対必要」)。畳まれていない・欄の外へ出ていない・字が切れていない
