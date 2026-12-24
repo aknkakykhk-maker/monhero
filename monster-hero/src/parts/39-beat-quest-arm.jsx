@@ -258,7 +258,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
   const f = st.foe; f.quirks = beatQuestQuirksOf(st.bossId, f.kind); f.acts = 0; f.cheer = 0; f.ad = {}; f.stag = 0;
   const no = /^bq_story_(\d+)$/.exec(String(st.bossId || '')), F = no && f.kind === 'boss' && BEAT_QUEST_ARM_FOE[no[1]];
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
-  if (equip.talent) beatQuestTalentBegin(st, party, equip); // まだどこからも渡していない
+  if (equip.talent) beatQuestTalentBegin(st, party, equip); // 渡すのは公開の印が入の時だけ(beatQuestEquipOf)
 };
 
 // ── 保存の形 ──

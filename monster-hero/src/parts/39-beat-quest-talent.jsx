@@ -1,6 +1,6 @@
 // ── ビートクエスト: 節目の能力・ボス専用武器・武器の刻印(社長 12/24・台帳 r1223-399〜402。設計 docs/progress/beat-quest-talent-2026-12-24/) ──
 // 数字はこのファイルの表だけから読む。ここは計算と保存の形だけ(画面・読み書きは持たない)。
-//   戦い(39-beat-quest-arm.jsx・ex.jsx・turn.jsx)は、equip.talent を渡した時だけここを呼ぶ。今はどこからも渡していないので、遊びは変わらない。
+//   戦い(39-beat-quest-arm.jsx・ex.jsx・turn.jsx)は、equip.talent を渡した時だけここを呼ぶ。渡すのは武器の刻印の印(BEAT_QUEST_AI_ON)が入の時だけ。切の間、遊びは変わらない。
 //   equip.talent = { perks: beatQuestPerksOf(farm) }。刻印(insc)と専用武器(uniq)は、装備している武器の1本ずつから読む
 // 状態: 隊員 m.tl { fx 部品の並び・main メイン武器の技・uq 専用武器・数えている物 }/ 戦い st.tl { next 次に動く仲間へ・last 直前の武器の技・run 続けた数・roots・all・veil }
 //
