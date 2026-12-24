@@ -37,7 +37,7 @@ const beatQuestD16Coat = (X, o) => {
   return out.foe || null;
 };
 const BEAT_QUEST_SCENE_D16 = Object.freeze({
-  flow: [0, 1, 2, 3, 4, 'N', [0, 5700]], again: [0, 5700], key: [1950, 3500], hits: [2150, 2450],
+  flow: [0, 1, 2, 3, 4, 'N', [0, 5700]], again: [420, 5700], key: [1950, 3500], hits: [2150, 2450],
   stage: {
     tex: ['fxPanO', 'fxPanY', 'streak'].concat('rope', 'peak', 'dab', 'drop', 'tare', 'tareB', 'tareD', 'splatT', 'splatC', 'pudT', 'pudC'), team: [['im', 'hot16', 'day16'], ['im', 'hot16', 'day16']], foe: ['im', 'day16'],
     lit: { hot16: ['#ffeadc', '#ffe08c', 11, -5], day16: ['#fff0e0', '#fff2b8', -9, -7] },
@@ -87,8 +87,8 @@ const BEAT_QUEST_SCENE_D16 = Object.freeze({
       const line = (s) => (u) => [cx + s * (N * (wide ? 0.95 : 0.62) * (1 - u) ** 1.4 + fh * 0.1), mix(-H * 0.12, top + fh * 0.04, u ** 0.86), N * mix(0.2, 0.27, u)];
       if (h2) sticky(cx, fy, fh, { sx: 1 + 0.16 * k2 - 0.0 * sag, sy: 1 - 0.13 * k2 + 0.012 * Math.sin(T / 260), rot: 0.02 * Math.sin(T / 400), k: back(seg(t, 2450, 2750)), drip: seg(t, 2700, 2900) }); else if (!noFoe) limp(foe, cx, fy, fh, { white: h1 && t < 2190 ? 1 : 0, sx: 1 + 0.1 * k1, sy: 1 - 0.1 * k1, bend: 0.06 * k1 });
       if (h1 && !h2) { pic('splatT', cx - fh * 0.1, top + fh * 0.16, fh * 0.75 * back(seg(t, 2150, 2230)), 0, { rot: 0.4 }); pic('pudT', cx - fh * 0.1, fy + fh * 0.03, fh * 0.7 * out(seg(t, 2200, 2440)), 0); }
-      const flow = (s, a0, key) => { const q = inn(seg(t, a0 - 110, a0)); if (q > 0 && pour > 0) { tower(line(s), { n: 22, from: 1 - pour, to: q, key, turn: -t * 0.9, tip: key === 'rope' && q < 1 ? 1 : 0, under: key === 'tare' ? '#c8740e' : '#d9c6a2' }); if (key === 'tare' && q < 1) { const [x, y, w] = line(s)(q); pic('tareB', x, y, w * 1.25, 0, {}); } } }; flow(1, 2450, 'rope'); flow(-1, 2150, 'tare');
-      if (h2 && t < 2760) { const q = back(seg(t, 2450, 2530)) * (1 - inn(seg(t, 2600, 2760))); pic('splatC', cx + fh * 0.13, top + fh * 0.08, fh * 0.62 * q, 0, { rot: 0.2 }); pic('splatT', cx - fh * 0.14, top + fh * 0.1, fh * 0.56 * q, 0, { rot: 1.4 }); }
+      const flow = (s, a0, key) => { const q = inn(seg(t, a0 - 110, a0)); if (q > 0 && pour > 0) { const thin = (u) => { const [x, y, w] = line(s)(u); return [x, y, pour < 1 ? w * Math.max(0.02, Math.sqrt(cl((u - (1 - pour)) / 0.3))) : w]; }; /* 切れた後ろの端は、丸く細らせる */ tower(thin, { n: 22, from: 1 - pour, to: q, key, turn: -t * 0.9, tip: key === 'rope' && q < 1 ? 1 : 0, under: key === 'tare' ? '#c8740e' : '#d9c6a2' }); if (key === 'tare' && q < 1) { const [x, y, w] = line(s)(q); pic('tareB', x, y, w * 1.25, 0, {}); } } }; flow(1, 2450, 'rope'); flow(-1, 2150, 'tare');
+      if (h2 && t < 2920) { const q = back(seg(t, 2450, 2530)) * (1 - inn(seg(t, 2740, 2920))); pic('splatC', cx + fh * 0.13, top + fh * 0.08, fh * 0.62 * q, 0, { rot: 0.2 }); pic('splatT', cx - fh * 0.14, top + fh * 0.1, fh * 0.56 * q, 0, { rot: 1.4 }); }
       fling(cx, top + fh * 0.1, 10, N * 0.7, seg(t, 2150, 2800), 3); fling(cx, top + fh * 0.1, 18, N * 0.85, seg(t, 2450, 3300), 40); g.restore(); if (t >= 2450 && t < 2500) K.fill('#ffffff', 0.35); return; }
 
     if (t < 4350) { // D 1しずく: 上はミタラシの口へクリーム、下はメルホイップの口へたれ
