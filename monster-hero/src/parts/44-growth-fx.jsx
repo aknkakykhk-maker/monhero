@@ -621,17 +621,21 @@ const growthFxChipSnapshot = (cache) => {
   const snap = [];
   for (const el of document.querySelectorAll(GROWTH_FX_CHIP_BUSY_SEL)) {
     const e = el.getBoundingClientRect();
-    if (!e.width || !e.height) { snap.push({ el, e, shown: false, textRects: [] }); continue; }
-    const cs = getComputedStyle(el);
-    const shown = !(cs.visibility === 'hidden' || Number(cs.opacity) === 0);
-    const isPic = /^(IMG|SVG)$/i.test(el.tagName) || el.hasAttribute('data-alf-face');
-    const isAct = el.matches('button,a,input,[role="tab"],[role="button"],[data-assistant-bubble]');
-    const textRects = [];
-    if (shown) for (const n of el.childNodes) { if (n.nodeType !== 3 || !n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); textRects.push(...rg.getClientRects()); }
-    snap.push({ el, e, shown, isPic, isAct, textRects });
+    if (e.width && e.height) snap.push({ el, e, shown: null });
   }
   if (cache) cache.snap = snap;
   return snap;
+};
+// 控えの1つについて、見えているか・字の範囲を測る。札の四角にかかった物だけ、初めての時に1度(2026-12-24。前は画面の全部を先に測っていた)
+const growthFxChipDetail = (it) => {
+  if (it.shown !== null) return it;
+  const { el } = it, cs = getComputedStyle(el);
+  it.shown = !(cs.visibility === 'hidden' || Number(cs.opacity) === 0);
+  it.isPic = /^(IMG|SVG)$/i.test(el.tagName) || el.hasAttribute('data-alf-face');
+  it.isAct = el.matches('button,a,input,[role="tab"],[role="button"],[data-assistant-bubble]');
+  it.textRects = [];
+  if (it.shown) for (const n of el.childNodes) { if (n.nodeType !== 3 || !n.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(n); it.textRects.push(...rg.getClientRects()); }
+  return it;
 };
 const growthFxChipPointStack = (cache, x, y) => {
   if (!cache) return document.elementsFromPoint(x, y);
@@ -641,27 +645,36 @@ const growthFxChipPointStack = (cache, x, y) => {
   if (!v) { v = document.elementsFromPoint(x, y); pts.set(k, v); }
   return v;
 };
-// 札の四角にかかる物の重さ(0 なら空き)。押せるもの・字は重く(3・2)、絵は軽く(1)数える。first が真なら1つ見つけたところで返す
-//   cache(省略できる)… 1回の置き直し(place)のあいだだけ使い回す控え。置き場所の候補は何十通りもあり、画面の要素の四角・字の範囲・見えているか・点の下にある物は
-//   札の位置が変わっても変わらない(札の中は数えない)ので、候補ごとに測り直さず1度だけ測る(2026-11-11 M/B管理の長いタスク。測り方・数え方は変えない)
-const growthFxChipSpotScore = (box, first = false, cache = null) => {
-  if (typeof document === 'undefined' || !document.elementsFromPoint) return 0;
+const growthFxChipRange = (box) => {
   // 札は動き(出てくるときのずれ)で入れ物より上にはみ出して描かれ、置いた直後より最後に上へ上がって止まるので、入れ物と札の両方を含む範囲に上12px・下4pxを足して測る(2026-11-08 ナカヨシ8: 10px 上の字を見落とした)
   const r = [...box.querySelectorAll('.mh-gfx-chip')].reduce((a, c) => { const q = c.getBoundingClientRect(); if (!q.width || !q.height) return a; /* 1枚にまとめたとき隠れた札(大きさ0)は数えない */ return { left: Math.min(a.left, q.left), top: Math.min(a.top, q.top - 12), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom + 4) }; }, (() => { const b = box.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; })());
   r.width = r.right - r.left; r.height = r.bottom - r.top;
+  return r;
+};
+// 並べ方(小さく・横1列・左寄せ)を決めた後の、高さごとの札の範囲(2026-12-24)。札を動かすと、測るたびに画面の配置の計算がやり直しになる。
+//   高さを変えても札は同じ形のまま平行に動くだけなので、2つの高さで1度ずつ測り、残りは計算で出す。🔄横は横へ動くので、動く向きも測った2つから取る。
+//   2つの形が違った時は null を返し、今までどおり1つずつ動かして測る
+const growthFxChipTopAt = (box, t) => { box.style.top = `calc(env(safe-area-inset-top, 0px) + ${t}px)`; };
+const growthFxChipRanges = (box) => {
+  const a0 = 8, a1 = 108;
+  growthFxChipTopAt(box, a0); const p = growthFxChipRange(box);
+  growthFxChipTopAt(box, a1); const q = growthFxChipRange(box);
+  const dx = (q.left - p.left) / (a1 - a0), dy = (q.top - p.top) / (a1 - a0);
+  if (Math.abs(q.width - p.width) > 0.05 || Math.abs(q.height - p.height) > 0.05 || Math.abs(Math.abs(dx) + Math.abs(dy) - 1) > 0.01) return null;
+  return (t) => { const x = dx * (t - a0), y = dy * (t - a0); return { left: p.left + x, right: p.right + x, top: p.top + y, bottom: p.bottom + y, width: p.width, height: p.height }; };
+};
+// 札の四角にかかる物の重さ(0 なら空き)。押せるもの・字は重く(3・2)、絵は軽く(1)数える。first が真なら1つ見つけたところで返す
+//   cache(省略できる)… 1回の置き直し(place)のあいだだけ使い回す控え。置き場所の候補は何十通りもあり、画面の要素の四角・字の範囲・見えているか・点の下にある物は
+//   札の位置が変わっても変わらない(札の中は数えない)ので、候補ごとに測り直さず1度だけ測る(2026-11-11 M/B管理の長いタスク。測り方・数え方は変えない)
+const growthFxChipSpotScore = (box, first = false, cache = null, rect = null, limit = Infinity) => {
+  const stop = first ? 1 : limit; // 重さがここに届いたら、残りは数えずに返す(重さは増えるだけなので、いまの一番より軽くなることは無い)
+  if (typeof document === 'undefined' || !document.elementsFromPoint) return 0;
+  const r = rect || growthFxChipRange(box);
   let score = 0;
-  for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.25, 0.75]) {
-    const x = r.left + r.width * fx, y = r.top + r.height * fy;
-    const under = growthFxChipPointStack(cache, x, y).find(el => !box.contains(el) && !el.contains(box));
-    if (!under) continue;
-    if (under.closest('button,a,input,[role="tab"],[role="button"],[data-assistant-bubble]')) { score += 3; if (first) return score; }
-    // 字は、その点に字そのものがあるときだけ(横幅いっぱいの題の空いた所を「字」と数えない)
-    else if ([...under.childNodes].some(n => { if (n.nodeType !== 3 || !n.textContent.trim()) return false; const rg = document.createRange(); rg.selectNodeContents(n); return [...rg.getClientRects()].some(q => x >= q.left - 2 && x <= q.right + 2 && y >= q.top - 2 && y <= q.bottom + 2); })) { score += 2; if (first) return score; }
-  }
   const vw = window.innerWidth, vh = window.innerHeight;
   // 画面の外にはみ出す置き場所は選ばない(見えない札になる)。札は出てくる動きの途中で測ることがあるので、端から4px内側までを使う
   //   (🔄横では回した画面の下が端末の左になるので、上下左右どれも見る。上は札が上へずれる分の12pxを足してある)
-  if (r.left < 4 || r.top < -8 || r.right > vw - 4 || r.bottom > vh - 4) { score += 5; if (first) return score; }
+  if (r.left < 4 || r.top < -8 || r.right > vw - 4 || r.bottom > vh - 4) { score += 5; if (score >= stop) return score; }
   const hit = (e) => Math.min(r.right, e.right) - Math.max(r.left, e.left) > 1 && Math.min(r.bottom, e.bottom) - Math.max(r.top, e.top) > 1;
   // 手前に別のものが重なって見えていない要素は数えない(角と真ん中の2点で見る。角だけだと、角に顔の丸が乗った地図の札を見落とした)
   const seen = (el, e) => { const x0 = Math.max(r.left, e.left), y0 = Math.max(r.top, e.top), x1 = Math.min(r.right, e.right), y1 = Math.min(r.bottom, e.bottom);
@@ -673,20 +686,20 @@ const growthFxChipSpotScore = (box, first = false, cache = null) => {
     const e = sh.getBoundingClientRect();
     if (!e.width || !e.height || !hit(e)) continue;
     const cs = getComputedStyle(sh); if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-    score += 3; if (first) return score;
+    score += 3; if (score >= stop) return score;
   }
   for (const it of growthFxChipSnapshot(cache)) {
     const el = it.el;
     if (box.contains(el)) continue;
     const e = it.e;
-    if (!e.width || !e.height || !hit(e)) continue;
-    if (!it.shown) continue;
+    if (!hit(e)) continue;
+    if (!growthFxChipDetail(it).shown) continue;
     const { isPic, isAct } = it;
     // 字は、要素の四角ではなく字そのものの範囲で見る(幅いっぱいの見出しも拾う。2026-11-08 ナカヨシ8 ビートP交換所の題)
     if (it.textRects.length) {
       let on = null;
       for (const q of it.textRects) if (hit(q)) { on = q; break; }
-      if (on && seen(el, on)) { score += isAct ? 3 : 2; if (first) return score; continue; }
+      if (on && seen(el, on)) { score += isAct ? 3 : 2; if (score >= stop) return score; continue; }
       if (!isAct) continue;
     }
     // 押せるもの・絵は四角で見る(画面いっぱいの入れ物は数えない)
@@ -694,11 +707,20 @@ const growthFxChipSpotScore = (box, first = false, cache = null) => {
     if (e.width > vw * 0.9 || e.height > vh * 0.5) continue;
     if (!seen(el, e)) continue;
     score += isAct ? 3 : 1;
-    if (first) return score;
+    if (score >= stop) return score;
+  }
+  // 点の下にある物を聞くのは重いので、四角の重なりを見た後にする(足し算の順だけで、重さは変わらない)
+  for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.25, 0.75]) {
+    const x = r.left + r.width * fx, y = r.top + r.height * fy;
+    const under = growthFxChipPointStack(cache, x, y).find(el => !box.contains(el) && !el.contains(box));
+    if (!under) continue;
+    if (under.closest('button,a,input,[role="tab"],[role="button"],[data-assistant-bubble]')) { score += 3; if (score >= stop) return score; }
+    // 字は、その点に字そのものがあるときだけ(横幅いっぱいの題の空いた所を「字」と数えない)
+    else if ([...under.childNodes].some(n => { if (n.nodeType !== 3 || !n.textContent.trim()) return false; const rg = document.createRange(); rg.selectNodeContents(n); return [...rg.getClientRects()].some(q => x >= q.left - 2 && x <= q.right + 2 && y >= q.top - 2 && y <= q.bottom + 2); })) { score += 2; if (score >= stop) return score; }
   }
   return score;
 };
-const growthFxChipSpotBusy = (box, cache = null) => growthFxChipSpotScore(box, true, cache) > 0;
+const growthFxChipSpotBusy = (box, cache = null, rect = null) => growthFxChipSpotScore(box, true, cache, rect) > 0;
 //   どの高さも下に文字・ボタンがあるとき(マーケットなど詰まった画面)は、名前とゲージを省いた小さな札(印と +数 だけ)にして、もう一度探す。
 //   画面は少しあとで組み替わる(吹き出しが出るなど)ので、出してから 0.5秒・1.5秒でも探し直す
 const GrowthFxChipsBox = ({ level, count, children }) => {
@@ -727,14 +749,16 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
         box.classList.toggle('mini', mini); box.classList.toggle('row', row); box.classList.toggle('one', one);
         for (const left of [false, true]) {
           box.classList.toggle('left', left);
-          for (const t of tops) { box.style.top = `calc(env(safe-area-inset-top, 0px) + ${t}px)`; if (!growthFxChipSpotBusy(box, spotCache)) { box.dataset.growthFxChipsTop = `${mini ? 'mini-' : ''}${row ? 'row-' : ''}${one ? 'one-' : ''}${left ? 'left-' : ''}${t}`; return; } }
+          const at = growthFxChipRanges(box);
+          for (const t of tops) { if (!at) growthFxChipTopAt(box, t); if (!growthFxChipSpotBusy(box, spotCache, at && at(t))) { growthFxChipTopAt(box, t); box.dataset.growthFxChipsTop = `${mini ? 'mini-' : ''}${row ? 'row-' : ''}${one ? 'one-' : ''}${left ? 'left-' : ''}${t}`; return; } }
         }
       }
       // どこにも空きが無いときは、かかる物がいちばん軽い所へ(ボタンや字より絵の上。右上の時計・止めるに重ねない。2026-11-08 ナカヨシ8 助手ライフ)
       let best = null;
       for (const [row, one] of [[false, false], [true, false], ...(more ? [[false, true]] : [])]) for (const left of [false, true]) {
         box.classList.toggle('row', row); box.classList.toggle('one', one); box.classList.toggle('left', left);
-        for (const t of tops) { box.style.top = `calc(env(safe-area-inset-top, 0px) + ${t}px)`; const sc = growthFxChipSpotScore(box, false, spotCache); if (!best || sc < best.sc) best = { sc, left, t, row, one }; }
+        const at = growthFxChipRanges(box);
+        for (const t of tops) { if (!at) growthFxChipTopAt(box, t); const sc = growthFxChipSpotScore(box, false, spotCache, at && at(t), best ? best.sc : Infinity); if (!best || sc < best.sc) best = { sc, left, t, row, one }; }
       }
       box.classList.toggle('row', !!(best && best.row)); box.classList.toggle('one', !!(best && best.one)); box.classList.toggle('left', !!(best && best.left));
       box.style.top = `calc(env(safe-area-inset-top, 0px) + ${best ? best.t : GROWTH_FX_CHIP_TOPS[1]}px)`; box.dataset.growthFxChipsTop = `mini-busy${best ? `-${best.left ? 'left-' : ''}${best.t}` : ''}`;
