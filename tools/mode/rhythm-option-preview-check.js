@@ -73,11 +73,21 @@ const seed = () => {
       const shot = async (name) => { if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `${tag}-${name}.png`) }); } };
       check(`[${tag}] ① オプションの上に「▶ 見てみる」がある`, await page.evaluate(() => { const b = document.querySelector('[data-rhythm-option-preview-open]'); return !!b && !!b.offsetParent; }));
       await shot('1-options');
-      // 表示タブでコンボ数を OFF にする(保存しない)
-      await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-options-tab]')].find(b => /表示/.test(b.innerText))?.click()); await page.waitForTimeout(400);
+      // コンボ数を OFF にする(保存しない)。2026-12-24 の新しい画面では「詳しい設定」→ 棚「判定とコンボ」→「コンボ数」の行を開いた中にある。
+      // 「見てみる」(大きく見る)は最初の画面にだけあるので、変えたら「戻る」で最初の画面へ戻る
+      const openCombo = async () => {
+        await page.locator('[data-rbto-more]').click({ timeout: 8000 }); await page.locator('[data-rbto-shelf="judge"]').click({ timeout: 8000 });
+        const row = page.locator('[data-rbto-row="コンボ数"]'); await row.waitFor({ timeout: 8000 });
+        // OFF の間は置き場所の選びが消え、行そのものがランプになる。その時に行を押すと ON に戻ってしまうので、ランプが見えていれば開かない
+        if (!(await page.locator('[data-rhythm-option-onoff="comboDisplay"]').count())) await row.locator('button.rbto-name').click({ timeout: 8000 });
+        await page.locator('[data-rhythm-option-onoff="comboDisplay"]').waitFor({ timeout: 8000 });
+      };
+      const toTop = async () => { for (let i = 0; i < 3 && !(await page.locator('[data-rhythm-option-preview-open]').count()); i++) { await page.locator('button.rbto-back').click({ timeout: 8000 }); await page.waitForTimeout(300); } };
+      await openCombo();
       // 2026-12-06 入/切はランプの札になった(灯っていれば入)。コンボ数の「出す」の札が灯っていれば押して消す
-      const comboOff = await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); if (!lamp) return false; if (lamp.getAttribute('aria-pressed') === 'true') lamp.click(); return true; });
+      const comboOff = await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); if (!lamp) return false; if (lamp.getAttribute('aria-checked') === 'true') lamp.click(); return true; });
       await page.waitForTimeout(300);
+      await toTop();
       const savedBefore = await page.evaluate(() => localStorage.getItem('mh_rhythm_settings_v1'));
       const bestBefore = await page.evaluate(() => localStorage.getItem('mh_rhythm_best_v1'));
       await page.evaluate(() => document.querySelector('[data-rhythm-option-preview-open]').click());
@@ -90,13 +100,13 @@ const seed = () => {
       await page.evaluate(() => document.querySelector('[data-rhythm-option-preview-back]')?.click()); await page.waitForTimeout(1500);
       const back = await page.evaluate(() => ({ options: !!document.querySelector('[data-rhythm-options]'), saved: localStorage.getItem('mh_rhythm_settings_v1') }));
       check(`[${tag}] ④ 「設定へ戻る」でオプションへ戻り、保存はされていない`, back.options && back.saved === savedBefore, JSON.stringify({ options: back.options, same: back.saved === savedBefore }));
-      await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-options-tab]')].find(b => /表示/.test(b.innerText))?.click()); await page.waitForTimeout(300);
-      const stillOff = await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); return lamp ? (lamp.getAttribute('aria-pressed') === 'true' ? 'ON' : 'OFF') : null; });
+      await openCombo();
+      const stillOff = await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); return lamp ? (lamp.getAttribute('aria-checked') === 'true' ? 'ON' : 'OFF') : null; });
       check(`[${tag}] ④ 戻ったあとも下書き(コンボ数 OFF)が残っている`, /OFF/.test(String(stillOff)), String(stillOff));
       await shot('3-back');
       // ③ の裏返し: 下書きでコンボ数を ON に戻して見本を出すと、コンボ数が出る(目印の取り違えで ③ が通っていないこと)
-      await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); if (lamp && lamp.getAttribute('aria-pressed') !== 'true') lamp.click(); });
-      await page.waitForTimeout(300);
+      await page.evaluate(() => { const lamp = document.querySelector('[data-rhythm-option-onoff="comboDisplay"]'); if (lamp && lamp.getAttribute('aria-checked') !== 'true') lamp.click(); });
+      await page.waitForTimeout(300); await toTop();
       await page.evaluate(() => document.querySelector('[data-rhythm-option-preview-open]').click());
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 20000 }).catch(() => {});
       await page.waitForTimeout(9000);

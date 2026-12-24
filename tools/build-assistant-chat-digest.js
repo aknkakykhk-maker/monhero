@@ -139,7 +139,8 @@ const loadXmasBonus = () => {
   vm.runInContext(fs.readFileSync(path.join(DATA, 'rhythm-event.js'), 'utf8'), ctx, { filename: 'rhythm-event.js' });
   const raid = fs.readFileSync(path.join(PARTS, '35-raid-xmas.jsx'), 'utf8');
   const card = fs.readFileSync(path.join(PARTS, '82-card-event-bonus.jsx'), 'utf8');
-  const code = [pickConst(raid, 'RAID_XMAS_EVENT'), pickConst(raid, 'XMAS_BATTLE_BONUS_RATE'),
+  const release = fs.readFileSync(path.join(PARTS, '17-release-changelog-login-missions.jsx'), 'utf8'); // 遠征の公開の印(言葉が変わる)
+  const code = [pickConst(release, 'EXPEDITION_RELEASE'), pickConst(raid, 'RAID_XMAS_EVENT'), pickConst(raid, 'XMAS_BATTLE_BONUS_RATE'),
     ...['CARD_EVENT_BONUS', 'EVENT_BONUS_WEEK', 'eventBonusTimeLabel', 'eventBonusPeriodLabel', 'xmasEventBonusHelpRows'].map(n => pickConst(card, n))].join('\n');
   vm.runInContext(`${code}\n;globalThis.__x = { rows: xmasEventBonusHelpRows(), title: RAID_XMAS_EVENT.title };`, ctx, { filename: 'xmas-bonus' });
   xmasBonus = ctx.__x;

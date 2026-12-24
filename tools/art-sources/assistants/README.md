@@ -77,10 +77,10 @@ tools/art-sources/assistants/
    (`imageDir:'images/assistant'` / `imagePrefix:'dra'`)。イベントの会話だけで使うなら
    `ASSISTANTS` へは足さず、パスを直接指すのではなく置き場所を1か所にまとめてから参照する
 3. 吹き出し用の顔アイコンを作る
-   `node tools/make-assistant-faces.js` → `node tools/assistant-face-check.js`
-   ドラは**顔だけの絵**で、みゅあ・ききの全身絵とは構図が違う。ももすけ(512x512のバストアップ)と
-   同じ事情なので、`make-assistant-faces.js` の `PER_ASSISTANT` へ `dra` の
-   `headRatio` / `headTopSkip` を足して、占有が他とそろうように合わせること
+   切る場所(左上 x・y と一辺 side)を `tools/assistant/face-icons-crops.json` に1枚ずつ書き、
+   `python3 tools/assistant/face-icons-cut.py --write` → `node tools/image/make-small-art.js` →
+   `node tools/assistant/face-icons-cut-check.js` と `node tools/assistant-face-check.js`
+   (2026-12-24 r1223-432 から。前の `make-assistant-faces.js` で作ると、前の切り方に戻って検査で落ちる)
 4. 写したあとは原本をここから消す(親の README の「同じ中身を2か所で持たない」)。
    `dra-expressions-sheet.png` は切り出し前の原本なので残してよい
 
@@ -90,7 +90,7 @@ tools/art-sources/assistants/
 
 社長が用意した、MFバトルカードでみゅあの MASTER に勝つと買えるようになる服の原本(1086×1448・背景透け)。
 配信用は `monster-hero/images/assistant/card-master/`(立ち絵 768×1024・減色PNG)と、その `face/`
-(`node tools/make-assistant-faces.js monster-hero/images/assistant/card-master` で作る。切り出し方は同ツールの `COSTUME_DIR_TUNE`)。
+(`python3 tools/assistant/face-icons-cut.py --write` で作る。切る場所は `tools/assistant/face-icons-crops.json`)。
 
 | 原本 | しぐさ | 表情の名前 |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ tools/art-sources/assistants/
   (通常衣装だけ `--pockets`。石油王の白い頭布は背景とほぼ同じ色なので、囲まれた所まで抜くと頭布が消える)
 - **2026-11-05 仕上げ直し(社長「透過の雑さが目立つ」)**: いまの16枚は `python3 tools/assistant/refine-assistant-cutout.py <シート> <出力> erubin normal,happy,surprise,troubled,crying,excited,angry,wink`
   で作ったもの(石油王は最後に `--cloth` を付ける。外側の輪郭が布と輪だけなので、縁を形からなめらかにし、輪にくっついた細い線を消す)。くせ毛のすき間と髪のまわりの白いふち取りを抜き、毛先は半透明のまま背景の色かぶりを引き、白い頭布の縁はなめらかに、肩はマスの端でなじませる。
-  配信へ写すときは 256色・ディザあり(`compress-images.js` と同じ `sharp` の `palette:true, colors:256, dither:1.0`)にし、`node tools/make-assistant-faces.js`(石油王は `… monster-hero/images/assistant/sekiyuou`)で顔アイコンを作り直す
+  配信へ写すときは 256色・ディザあり(`compress-images.js` と同じ `sharp` の `palette:true, colors:256, dither:1.0`)にし、`python3 tools/assistant/face-icons-cut.py --write`(切る場所は `tools/assistant/face-icons-crops.json`)で顔アイコンを作り直す
 - ただし `erubin_normal.PNG`(通常・石油王。お話の大きい立ち絵)の2枚は、ツナグの `tools/assistant/rematte-assistant-art.py` の版(縁をなめらかに・毛先は半透明・頭布の輪郭線は残す)(2026-11-05 社長「透過の雑さが目立つ」。石油王は `--cloth`)。
   配信用はディザ付き256色(imagequant)
 - 表情の当て方・お話の骨組み: [`docs/progress/tempo-2026-11-05/erubin-prep.md`](../../../docs/progress/tempo-2026-11-05/erubin-prep.md)
