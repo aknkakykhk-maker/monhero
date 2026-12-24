@@ -39,6 +39,18 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { // 遠征(社長「通ったら公開する」r1223-535)
+    date: "2026-12-25 00:11", type:'content', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'新しい遊び「遠征」ができました',
+    items:[
+      'ゲームを開いているあいだ、AUTO設定のモンスターたちが旅に出て、クイックの「◯周ぶん」のごほうびがたまります。モンヒロビートの演奏中もたまります。',
+      'ホームの「遠征」から受け取れます。育成・プシュケー・ダイヤのどれに寄せるかと、絆経験値を分けるモンスターを選べます。',
+      'はじめに「力だめし」で3周戦うと、旅の速さが決まります。強くなったら測り直せます。',
+      '裏で回っていたクイックの周回は、遠征に替わりました。クイックの∞は、戦いの画面を見ているあいだだけ回ります。ほかの画面へ移ると終わり、そこまでのごほうびが入ります。',
+      '曲・バトルカード・プロモード・ジャックの「◯周ぶん」は、同じ量のまま遠征にたまります。',
+    ],
+    image:'images/events/expedition-release.webp?v=f3eb11cdd72b',
+    assistantNotice:{ id:'update_notice_expedition_v1', type:'content' },
+  },
   {
     date: "2026-12-24 22:47", type:'fix', group:'rhythm', status:'new', title:'一時停止の「HELL に変えてやり直す」が押せるようになりました',
     items:[

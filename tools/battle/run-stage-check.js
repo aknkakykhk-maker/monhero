@@ -75,10 +75,11 @@ check('演奏中(RHYTHM_PLAY)は裏回しの対象に入れていない',
 // 本体は1回の描画ぶんの式なので、「その画面・その段階のときにどうなるか」を見るには
 // 画面と段階を与えて評価し直す(Reactが再描画で計算し直すのと同じ)。
 // 数式を検査へ書き写さないため、read() は本体が作った値をそのまま返す。
-const evaluateWith = (initialGameState, { runStage: initialRunStage = null, autoRepeat = true, quick = true, cardMarketEntry = false, assistantLifeOpen = false, anywhere = false, anywhereRelease = true } = {}) => {
+const evaluateWith = (initialGameState, { runStage: initialRunStage = null, autoRepeat = true, quick = true, cardMarketEntry = false, assistantLifeOpen = false, anywhere = false, anywhereRelease = true, expedition = false } = {}) => {
   // useRef は「初期値を持つただの入れ物」。runStageRef には段階を、
   // runBackgroundAllowedRef には本体が描画のたびに入れ直す値がそのまま入る
-  const sandbox = { console, useRef: (init) => ({ current: init === undefined ? initialRunStage : init }) };
+  // 遠征(expeditionOn)が入の時は、離れると止まるので裏では進めない(2026-12-24)。ふだんは切で見る
+  const sandbox = { console, expeditionOn: () => expedition, useRef: (init) => ({ current: init === undefined ? initialRunStage : init }) };
   vm.createContext(sandbox);
   vm.runInContext(`let gameState=${JSON.stringify(initialGameState)}; const setGameStateRaw=(v)=>{gameState=v;}; const QUICK_RUN_ANYWHERE_RELEASE=${anywhereRelease};
 ${screenEntry}
@@ -147,6 +148,9 @@ const ANYWHERE_REST = ['MB_MANAGEMENT', 'MONSTER_LIST_MENU', 'OWNED_MONSTERS', '
   'TEMPLE', 'MASU_FUSION', 'MASU_REGENERATION', 'MASU_TRANSCENDENCE', 'TRAINING_SELECT', 'TRAINING_BOARD', 'BATTLE_MENU', 'BATTLE_SYSTEM_SELECT', 'RAID_JACK_PREP', 'DEBUG_SETTINGS', 'SOME_NEW_SCREEN'];
 check('どこでも回す: 回す画面(HOME・プロフィール・ミッション・マーケットなど)ではクイック∞周回が続く',
   ANYWHERE_RUN.every(screen => { const r = withRunOn(screen, { anywhere: true }).read(); return r.allowed === true && r.anywhereRun === true; }), ANYWHERE_RUN.join(','));
+check('遠征が入の時は、戦いの画面を離れたらどこでも進めない。段階だけが勝手に画面を変えることもない(r1223-499・500)',
+  [...ANYWHERE_RUN, 'RHYTHM_DEMO_HOME', 'CARD_TOP'].every(screen => { const r = withRunOn(screen, { anywhere: true, expedition: true }).read(); return r.allowed === false && r.anywhereRun === false && r.backgroundRun === false && r.cardBackgroundRun === false && r.backgroundAllowed === true; })
+  && evaluateWith('BATTLE', { runStage: 'BATTLE', anywhere: true, expedition: true }).read().allowed === true);
 check('どこでも回す: M/B管理・神殿・トレーニング・バトルの入口・これから足す画面では休む(進めない)',
   ANYWHERE_REST.every(screen => withRunOn(screen, { anywhere: true }).read().allowed === false),
   ANYWHERE_REST.filter(screen => withRunOn(screen, { anywhere: true }).read().allowed !== false).join(','));

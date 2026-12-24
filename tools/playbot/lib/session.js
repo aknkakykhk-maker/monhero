@@ -245,14 +245,14 @@ async function openSession({ playwright, pageUrl, port, out, rand, persona, repo
   s.boot = async ({ toHome = true } = {}) => {
     const t0 = Date.now();
     await page.goto(pageUrl, { waitUntil: 'load', timeout: 60000 });
-    await page.waitForFunction(() => document.getElementById('root') && document.getElementById('root').children.length > 0, { timeout: 60000 });
-    await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
+    await page.waitForFunction(() => document.getElementById('root') && document.getElementById('root').children.length > 0, null, { timeout: 60000 }); // 2つめは中へ渡す値。ここに待つ時間を書くと効かず、初期値の30秒で切れる(重い台の CI だけで落ちた・2026-12-24)
+    await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), null, { timeout: 40000 }).catch(() => {});
     const loadMs = Date.now() - t0;
     await s.tapLabel(/TAP TO START/, 2200);
     if (!toHome) return { loadMs };
     await passTitle(page); await s.wait(2200);
     await s.dismissOverlays();
-    await page.waitForFunction(() => !!document.querySelector('.mh-home-scene'), { timeout: 20000 });
+    await page.waitForFunction(() => !!document.querySelector('.mh-home-scene'), null, { timeout: 60000 });
     return { loadMs, homeMs: Date.now() - t0 };
   };
 

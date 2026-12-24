@@ -4505,7 +4505,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
       </div>
     </div>}
     {runFailed&&<div data-rhythm-result-hero-gains-run-failed className="rounded-xl border border-rose-400/50 bg-rose-950/60 px-2 py-1.5">
-      <div className="flex items-baseline justify-between gap-1"><span className="text-[9px] font-black text-rose-200">クイック∞周回</span><b className="text-[15px] font-black leading-none text-rose-200">+0周</b></div>
+      <div className="flex items-baseline justify-between gap-1"><span className="text-[9px] font-black text-rose-200">{quickRunAward.expedition?'遠征':'クイック∞周回'}</span><b className="text-[15px] font-black leading-none text-rose-200">+0周</b></div>
       <p className="mt-0.5 text-[9px] font-bold leading-snug text-rose-100">ライフが0になったので周回クリアになりません（クリアなら +{Number(quickRunAward.baseLoops||0)}周）</p>
     </div>}
     {beat&&<div data-rhythm-result-hero-gains-beat className="flex items-baseline justify-between gap-1 rounded-xl border border-violet-400/50 bg-violet-950/60 px-2 py-1.5"><span className="whitespace-nowrap text-[9px] font-black text-violet-200">{rfb?<MarketCoin c="beatPoint" size={13}/>:'🎟️'} ビートP{beat.target?' ×1.5':''}{beat.lengthBonusPercent>0&&<span data-rhythm-result-hero-gains-beat-length className="block text-sky-200">長さ+{beat.lengthBonusPercent}%</span>}{beat.multiScale>1&&<span className="block text-cyan-200">👥 対戦 ×{beat.multiScale}</span>}</span><b className="text-[15px] font-black leading-none text-white">+{beat.amount.toLocaleString()}P</b></div>}
@@ -4633,11 +4633,11 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     ★裏で周回していない人にはそもそも出ない(quickRunAwardがnullのまま) */}
 {quickRunAward&&quickRunAward.loops===0&&quickRunAward.cleared===false&&<div data-rhythm-result-quick-run-failed className="my-3 rounded-2xl border border-rose-400/50 bg-rose-950/30 p-3 text-left [@container(min-width:680px)]:hidden">
   <div className="flex items-baseline justify-between gap-2">
-    <span className="text-[10px] font-black tracking-wider text-rose-200">クイック∞周回</span>
+    <span className="text-[10px] font-black tracking-wider text-rose-200">{quickRunAward.expedition?'遠征':'クイック∞周回'}</span>
     <b className="text-lg font-black leading-none text-rose-200">+0周</b>
   </div>
-  <p className="mt-1 text-[10px] font-bold leading-relaxed text-rose-100">ライフが0になったので、周回クリアにはなりません（クリアしていれば +{Number(quickRunAward.baseLoops||0)}周でした）。経験値・ダイヤ・絆・虹のプシュケーも入りません。</p>
-  <p className="mt-1 text-[9px] font-bold leading-relaxed text-slate-400">裏の周回は止まっていたぶんを取り戻しながら、そのまま続きます。</p>
+  <p className="mt-1 text-[10px] font-bold leading-relaxed text-rose-100">{quickRunAward.expedition?<>ライフが0になったので、遠征には入りません（クリアしていれば +{Number(quickRunAward.baseLoops||0)}周ぶんでした）。</>:<>ライフが0になったので、周回クリアにはなりません（クリアしていれば +{Number(quickRunAward.baseLoops||0)}周でした）。経験値・ダイヤ・絆・虹のプシュケーも入りません。</>}</p>
+  {!quickRunAward.expedition&&<p className="mt-1 text-[9px] font-bold leading-relaxed text-slate-400">裏の周回は止まっていたぶんを取り戻しながら、そのまま続きます。</p>}
 </div>}
 {quickRunAward&&quickRunAward.loops>0&&<div data-rhythm-result-quick-run className="my-3 rounded-2xl border border-fuchsia-400/40 bg-fuchsia-950/30 p-3 text-left [@container(min-width:680px)]:hidden">
   <div className="flex items-baseline justify-between gap-2">

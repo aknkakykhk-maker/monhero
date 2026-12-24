@@ -3,6 +3,7 @@
 //   node tools/run/expedition-screen-check.js            はじめての人・受け取りの流れ・分け方・はみ出し(縦2つ・横1つ)
 //   node tools/run/expedition-screen-check.js --trial    力だめし(3周)も通す(約1分半)
 //   SHOT_DIR=… で止め絵も撮る
+//   ★高いブリーダーLvだと、ホームで「レジェンドブリーダーへの招待状」のお話が始まる事があり、その間は札が隠れる(設計どおり)。検査では見た印(mh_beat_shop_vip_letter_seen_v1)を付けておく。付けない時は、たまにだけ落ちた(2026-12-24)
 'use strict';
 process.env.PORT = process.env.PORT || '8943';
 const fs = require('fs'), path = require('path'), Module = require('module');
@@ -12,7 +13,7 @@ let src = fs.readFileSync(file, 'utf8').replace(/^#!.*\n/, ''); src = src.slice(
 const load = (code) => { const m = new Module(file); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file)); m._compile(`${code}\nmodule.exports={serve,boot};`, file); return m.exports; };
 const MONS = [['Mocchi', 'もちまる', 90000], ['Suezo', 'スエ', 52000], ['Golem', 'ガンタ', 41000], ['Tiger', 'シロ', 30000], ['Ham', 'ハムキチ', 20000], ['Pixie', 'ルル', 16000], ['Monol', 'モノ', 12000], ['Oboro', 'オボロ', 8000], ['Undine', 'しずく', 2000]]
   .map(([baseId, name, bondXp], i) => ({ id: `q${i}`, baseId, name, bondXp, rebirthCount: 40, levelCap: 400, createdAt: 1, statPoints: { hp: 1e6, atk: 1e5, def: 1e5, guts: 200 } }));
-const base = `put('mh_gold', 1000); window.__mhExpeditionPreview = true; put('mh_masu_mons',${JSON.stringify(MONS)}); put('mh_masu_migrated',true); put('mh_breeder_xp',50000000); put('mh_monster_roster',${JSON.stringify(MONS.slice(0, 8).map((m) => `masu:${m.id}`))});`;
+const base = `put('mh_gold', 1000); window.__mhExpeditionPreview = true; put('mh_masu_mons',${JSON.stringify(MONS)}); put('mh_masu_migrated',true); put('mh_breeder_xp',50000000); put('mh_beat_shop_vip_letter_seen_v1',true); put('mh_monster_roster',${JSON.stringify(MONS.slice(0, 8).map((m) => `masu:${m.id}`))});`;
 const HOURS = 3600000, full = { v: 1, started: true, pace: { Normal: 72000 }, pool: { Normal: { laps: 246.2, units: 276 }, Hell: { laps: 186, units: 276 } }, total: { trips: 11, laps: 2100, ms: 28 * HOURS }, prefs: { policy: 'growth', difficulty: 'Normal' },
   since: { ms: 3 * HOURS, songs: 24, songLaps: 96, kinds: { beat: 1.5 * HOURS, success: 52 * 60000, battle: 24 * 60000, other: 14 * 60000 }, best: { name: 'Monster Hero', score: 983210 } } };
 const seeded = (extra) => load(src.replace("put('mh_gold', 1000);", base + extra).replace("heroRosterEntry: 'Suezo'", "heroRosterEntry: 'masu:q0'").replace("allies: [{ rosterEntry: null, slot: null }, { rosterEntry: null, slot: null }, { rosterEntry: null, slot: null }]", "allies: [{ rosterEntry: 'masu:q1', slot: null }, { rosterEntry: 'masu:q2', slot: null }, { rosterEntry: 'masu:q3', slot: null }]"));
