@@ -126,13 +126,16 @@ const AluTopBar = ({ title, onBack, now, backProps = null }) => {
 };
 
 // tabs … 並びを替えるときだけ渡す(段12 まで5つ目は「📖 紹介」・2026-11-21 社長 r1119-075 ①)
-const AluTabBar = ({ tab, onTab, tabs = ALU_TABS }) => (
+const AluTabBar = ({ tab, onTab, tabs = ALU_TABS }) => {
+  const fresh = typeof useAssistantLifeFriendNew === 'function' ? useAssistantLifeFriendNew(false) : false; // eslint-disable-line react-hooks/rules-of-hooks
+  return (
   <div className="alu-tabs" role="tablist" data-alu-tabs data-assistant-life-icons>
     {tabs.map(t => (
-      <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} data-alu-tab={t.key} data-assistant-life-icon={t.key} onClick={() => onTab && onTab(t.key)}>
-        {t.label}
+      <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} data-alu-tab={t.key} data-assistant-life-icon={t.key} style={t.key === 'visit' ? { position: 'relative' } : undefined} onClick={() => onTab && onTab(t.key)}>
+        {t.label}{t.key === 'visit' && fresh ? <AlfNew style={{ position: 'absolute', right: -2, top: -7, zIndex: 1 }}/> : null}
       </button>))}
   </div>);
+};
 
 // 画面の型。head = いちばん上の1枚(家なら「次のごほうびまで」)。scene = 場面の絵(家・部屋・町の地図・関係図)
 //   縦: head → 場面の絵 → 中身。場面の絵は画面の高さの3割まで(小さい画面でも主なボタンが最初から見える)
