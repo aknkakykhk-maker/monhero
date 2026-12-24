@@ -290,7 +290,7 @@ function MonsterAttackPreviewScreen({ dexMonsterId, dexAttackPreview, unlockedMo
         <ScreenHead title={mon.name} accent="text-amber-100" note="攻撃アクション"
           onBack={backToDetail} backLabel="図鑑の詳細へ戻る" compact wrapTitle/>
         {games.length>1&&<div className="dxm-seg"><SegSwitch items={games} value={gameNow} aria-label="遊びの切り替え" onChange={(v)=>{if(v===gameNow)return;Audio_.se.tap();onStopPreview();setGame(v);}}/></div>}
-        {gameNow==='success'?<DexMonsucTechs mon={mon} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)} still={!idleMotion}/>:<>
+        {gameNow==='success'?<DexMonsucTechs mon={mon} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)}/>:<>
         <div ref={stageRef} data-attack-preview-stage data-dex-detached-flower={detachedFlower?'':undefined}>
           {/* 飛び道具・全身を一緒に収める。共通部品へは従来どおりの距離を渡す。 */}
           <div data-attack-preview-art>

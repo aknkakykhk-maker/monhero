@@ -72,7 +72,7 @@ function DexMonsucDoor({ mon, onOpen }) {
     <span className="dxm-door"><span>モンヒロサクセスの技<small>{n ? `${n}技・` : ''}動きも見られる</small></span>{big.map((t) => <span key={t.id} className="dxm-pic" style={{ '--kc': dexMonsucKind(t)[1] }}><MsxSkillArt t={t} uid="dexd"/></span>)}</span></TapCard>;
 }
 
-function DexMonsucTechs({ mon, colors, still }) {
+function DexMonsucTechs({ mon, colors }) {
   const sp = mon.id;
   const [techs, setTechs] = useState(() => (sp === 'Floriel' ? [] : dexMonsucRaw(sp)));
   useEffect(() => {
@@ -80,16 +80,16 @@ function DexMonsucTechs({ mon, colors, still }) {
     msxLoad().then((x) => { if (on) setTechs((x && x.SUC && x.SUC.techsOf(sp)) || dexMonsucRaw(sp)); }).catch(() => { if (on) setTechs(dexMonsucRaw(sp)); });
     return () => { on = false; };
   }, [sp]);
-  return techs.length ? <DexMonsucTechsBody key={sp} mon={mon} colors={colors} still={still} techs={techs}/> : <div data-attack-preview-stage className="dxm-stage" aria-busy="true"/>;
+  return techs.length ? <DexMonsucTechsBody key={sp} mon={mon} colors={colors} techs={techs}/> : <div data-attack-preview-stage className="dxm-stage" aria-busy="true"/>;
 }
 
-function DexMonsucTechsBody({ mon, colors, still, techs }) {
+function DexMonsucTechsBody({ mon, colors, techs }) {
   const sp = mon.id, rows = useMemo(() => [0, 1, 2, 3].map((d) => techs.filter((t) => dexMonsucDistOf(t) === d).sort((a, b) => (Number(a.rank) || 1) - (Number(b.rank) || 1))), [techs]);
   const [pick, setPick] = useState(() => (rows.find((r) => r.length) || [])[0]);
   const dist = dexMonsucDistOf(pick);
   // 舞台へ渡す記録。技を選ぶたびに、(間合いが変わる時は)歩く行 → 技の行 → 立つ行 を足していく
   const base = (d) => ({ r: 1, d, ga: 50, gb: 50 });
-  const [run, setRun] = useState(() => ({ pos: 0, log: [{ ...base(dist), ev: 'start', aHp: [1000], bHp: [1000], aMoves: [techs], bMoves: [[]] }] }));
+  const [run, setRun] = useState(() => ({ pos: 0, log: [{ ...base(dist), ev: 'stand', aHp: [1000], bHp: [1000], aMoves: [techs], bMoves: [[]] }] }));
   const [live, setLive] = useState(null);
   const box = useRef(null), timer = useRef(0), tilesRef = useRef(null); const [size, setSize] = useState([0, 0]);
   React.useLayoutEffect(() => {
@@ -123,12 +123,12 @@ function DexMonsucTechsBody({ mon, colors, still, techs }) {
     });
   };
   const goDist = (d) => { if (d === dist || !rows[d].length) return; Audio_.se.tap(); play(rows[d][0]); if (tilesRef.current) tilesRef.current.scrollLeft = 0; };
-  const opt = still ? null : msxFxStageOpt(), stageOn = !!opt && msxBoutOn() && live !== false;
+  const opt = msxFxStageOpt(), stageOn = !!opt && msxBoutOn() && live !== false;
   const [kindName, kc] = dexMonsucKind(pick), moved = msxTechMoveTxt(pick).replace(/\u200b/g, '');
   const g = (k) => { const v = msaTechGrade(k, pick[k]); return <b className={`g${v === '−' ? 'x' : v}`}><MsaGradeTxt k={k} v={pick[k]}/></b>; };
   return <>
     <div ref={box} data-attack-preview-stage className="dxm-stage" data-dex-monsuc-stage={live === true ? 'live' : stageOn ? 'wait' : 'still'}>
-      {stageOn && <div className="dxm-view" style={{ top: -Math.round(crop * 0.72), height: size[1] + crop }}><MsxBoutStage venue="stadium" log={run.log} frames={frames} pos={run.pos} teams={teams} e={now.e} fx={now.fx} hitMs={now.hitMs} total={now.total} tier={now.tier} w={size[0]} h={size[1] + crop} light={opt.light} shake={opt.shake} onLive={setLive}/></div>}
+      {stageOn && <div className="dxm-view" style={{ top: -Math.round(crop * 0.72), height: size[1] + crop }}><MsxBoutStage venue="stadium" log={run.log} frames={frames} pos={run.pos} teams={teams} e={now.e} fx={now.fx} hitMs={now.hitMs} total={now.total} tier={now.tier} w={size[0]} h={size[1] + crop} light={opt.light} shake={opt.shake} sound crowd={false} view onLive={setLive}/></div>}
       {live !== true && <div className="dxm-still">{mon.imgUrl ? dexMonsterArtImage(mon, mon.name, false, colors, null, false) : <DexMonsterArt mon={mon} alt={mon.name}/>}</div>}
     </div>
     <div className="dxm-line" role="group" aria-label="間合い">
