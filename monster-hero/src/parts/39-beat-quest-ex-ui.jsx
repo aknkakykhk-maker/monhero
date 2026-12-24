@@ -30,6 +30,7 @@ button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23
 .bqx-p .one .pic{align-self:end;flex:none;width:58px;height:72px;overflow:hidden}.bqx-p .one .pic img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .bqx-p .one div{min-width:0}.bqx-p .one small{display:block;font-size:11px;color:#e2cda5}.bqx-p .one b{display:block;font-size:14px;line-height:1.25;color:#fff6dc;overflow-wrap:anywhere;word-break:auto-phrase}.bqx-p .one i{font-style:normal;font-size:11px;font-weight:900;color:#ffb03a}
 .bqx-p .row.n3 .one{flex-direction:column;align-items:stretch;padding:0 6px 5px;gap:0;text-align:center}.bqx-p .row.n3 .pic{align-self:center;height:46px}.bqx-p .row.n3 b{font-size:12px}
+.bqx-p .aid{margin:0 0 8px;text-align:center;font-size:14px;line-height:22px;font-weight:900;color:#fff}.bqx-p .aid b{display:inline-block;margin-right:8px;padding:0 10px;background:#205b45}
 .bqx-p .say{margin:4px 0 6px;min-height:20px;text-align:center;font-size:14px;line-height:1.4;font-weight:900;color:#ffe08a;word-break:auto-phrase}
 .bqx-p .say.hot{animation:bqxPulse .7s ease-in-out infinite alternate}.bqx-p .say.why{color:#ffb8a6}
 .bqx-p .spark{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;z-index:2;pointer-events:none;background:url('images/ui/beat-quest-fx/crit-rainbow-star.webp') center/contain no-repeat;animation:bqxSpin .5s steps(4) infinite}
@@ -89,7 +90,7 @@ const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, onPick
 };
 // 撃つ板: 選んだ子と EX → まだ編み出していない組なら合図・編み出した組なら名前 → 撃つ
 const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
-  const hit = beatQuestComboFind(list.map((i) => b.members[i].sp)), known = hit && book && beatQuestComboFound(book, hit.c.id) ? hit.c : null, n = list.length;
+  const hit = beatQuestComboFind(list.map((i) => b.members[i].sp)), known = hit && book && beatQuestComboFound(book, hit.c.id) ? hit.c : null, n = list.length, aid = !!hit && hit.c.kind === 'aid'; // サポートは、まだ編み出していなくても先に知らせる
   return (
     <div className="bqx-p" data-beat-quest-ex-panel={spark ? 'spark' : known ? 'combo' : 'ex'}>
       <div className="head bqv-noted-head"><div><h3>EXを撃つ</h3></div><small style={{ display: 'block' }}>撃っても、このターンの技は使える</small></div>
@@ -98,6 +99,8 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
         {spark ? <i className="spark" aria-hidden="true" /> : null}
       </div>
       {why ? <p className="say why" role="alert">{why}</p> : <p className={`say${spark ? ' hot' : ''}`}>{spark ? `${hit.c.sps.length}体の力が、ひびき合っている…` : known ? `合体技「${known.name}」` : n === 1 ? beatQuestExOf(b.members[list[0]].sp).say : ''}</p>}
+      {aid && !why ? <p className="aid" data-beat-quest-ex-aid><b>サポート</b>ダメージなし・味方を助ける</p> : null}
+      {!aid && !why && (known || spark) && beatQuestExMood(b) > 1 ? <p className="aid" data-beat-quest-ex-mood><b>勢い</b>合体の一撃 +{Math.round((beatQuestExMood(b) - 1) * 100)}%</p> : null}
       <div className="go"><ChipButton data-beat-quest-ex-cancel onClick={onCancel}>やめる</ChipButton><button type="button" className={`fire${spark ? ' hot' : ''}`} data-beat-quest-ex-fire onClick={onFire}>{n > 1 ? `${n}体で撃つ` : '撃つ'}</button></div>
     </div>
   );
@@ -105,9 +108,10 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
 
 // ── 合体技の一覧。まだの技は、その組の子が EX を撃つほど見えてくる(beatQuestComboStep) ──
 const BQC_CSS = `
+.bqk{display:inline-block;align-self:flex-start;padding:2px 9px;color:#fff;font:900 12px/17px inherit;font-style:normal}.bqk.atk{background:#a8281c}.bqk.mix{background:#7a4a1c}.bqk.aid{background:#205b45}
 .bqc{position:absolute;inset:0;display:flex;flex-direction:column;background:#cda777 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;color:#2c1a0c;overflow:hidden}
 .bqc .tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px 0;background:#3a2517}.bqc .tabs button{min-height:44px;border:0;background:#28180e;color:#c9b68c;font-size:16px;font-weight:900}.bqc .tabs button[aria-pressed=true]{background:#ecd7ac;color:#2c1a0c;border-top:4px solid #f5cf3f}.bqc .tabs small{font-size:13px;margin-left:8px}
-.bqc .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(16px + var(--mh-sa-bottom,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-content:start}
+.bqc .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(16px + var(--mh-sa-bottom,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-content:start;grid-auto-rows:max-content}
 .bqc article{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:96px;background:#dcc79c;border:1px solid #a78250;position:relative}
 .bqc article.on{background:#fff5dd}.bqc article.new{outline:3px solid #f5cf3f;outline-offset:-2px}.bqc article.s0{background:#b7a077;opacity:.8}
 .bqc .pic{position:relative;overflow:hidden;background:#8a7650;display:flex;justify-content:center;align-items:flex-end;padding:0;border:0}.bqc .on .pic,.bqc .s5 .pic{background:url('images/ui/beat-quest-battle/battle-bg.png') center 70%/cover}
@@ -116,6 +120,8 @@ const BQC_CSS = `
 .bqc .tx{min-width:0;display:flex;flex-direction:column;padding:8px 10px}.bqc .tx b{font-size:16px;line-height:1.3;overflow-wrap:anywhere;word-break:auto-phrase}.bqc .tx p{margin:3px 0 6px;font-size:13px;line-height:1.4;font-weight:700;word-break:auto-phrase}
 .bqc .tx .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:6px;font-size:11px;font-weight:700;color:#6b4d2a}.bqc .dia{flex:none;font-size:14px;letter-spacing:-1px;color:#c98a1d}.bqc .on .dia{color:#c22a1d}
 .bqc .none{padding:24px 16px;font-size:15px;font-weight:700;text-align:center}`;
+// 種類の印(攻め・合わせ・サポート)。色だけに頼らず、字でも分かる形
+const BeatQuestComboKind = ({ c }) => <em className={`bqk ${c.kind}`} data-beat-quest-combo-kind={c.kind}>{BEAT_QUEST_COMBO_KINDS[c.kind]}</em>;
 const BeatQuestComboList = ({ st, onBack }) => {
   const [size, setSize] = React.useState(2), [play, setPlay] = React.useState(null), book = st.combo, first = React.useRef(book.seen).current; // 開いた時の「見た段」を覚えておき、見ている間は印を残す
   React.useEffect(() => { void beatQuestComboSeen(); }, []);
@@ -134,7 +140,7 @@ const BeatQuestComboList = ({ st, onBack }) => {
               <article key={c.id} className={`s${s}${on ? ' on' : ''}${fresh ? ' new' : ''}`} data-beat-quest-combo={c.id} data-step={s}>
                 {on ? <button type="button" className="pic" aria-label={`${c.name}を見る`} onClick={() => see(c)}>{show.map((sp) => <img key={sp} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />)}<span className="see">▶ 見る</span></button>
                   : <div className="pic" aria-hidden="true">{show.length ? show.map((sp) => <img key={sp} className={s >= 5 ? '' : 'dark'} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />) : <span className="q">?</span>}{fresh ? <span className="badge">見えてきた</span> : null}</div>}
-                <div className="tx"><b>{s >= 4 ? c.name : '? ? ?'}</b><p>{s >= 5 ? beatQuestComboSay(c) : s >= 1 ? c.hint : ''}</p><div className="ft"><span>{on ? names : s === 5 ? `${c.sps.length}体で撃てば、編み出せる` : ''}</span><span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span></div></div>
+                <div className="tx"><b>{s >= 4 ? c.name : '? ? ?'}</b>{s >= 5 ? <BeatQuestComboKind c={c} /> : null}<p>{s >= 5 ? beatQuestComboSay(c) : s >= 1 ? c.hint : ''}</p><div className="ft"><span>{on ? names : s === 5 ? `${c.sps.length}体で撃てば、編み出せる` : ''}</span><span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span></div></div>
               </article>
             ); })}
         </div>}

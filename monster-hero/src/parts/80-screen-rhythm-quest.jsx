@@ -66,28 +66,32 @@ const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
   return { day: rec && rec.day > today ? rec.day : today, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1 };
 };
 const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_tavern_v2';
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY });
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY, farm: BEAT_QUEST_FARM_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
+const beatQuestSaveStill = async (io, k, old) => { try { return io.unchanged ? !!(await io.unchanged(k, old)) : JSON.stringify(await io.get(k, null)) === JSON.stringify(old); } catch (_) { return false; } };
 // writes … [[キー, 新しい値, 前の値]]。全部書けたら true。書けなければ前の値へ戻して false
 const beatQuestSaveKeys = async (writes, io) => {
   if (!writes.length) return true;
   if (writes.length === 1) { if (await beatQuestSaveOne(io, writes[0][0], writes[0][1])) return true; if (!io.unchanged || !(await io.unchanged(writes[0][0], writes[0][2]))) await beatQuestSaveOne(io, writes[0][0], writes[0][2]); return false; }
+  io.undo = null; // 前に残した控えは、新しい更新が始まったら使わない
   const tx = { v: 1, set: Object.fromEntries(writes.map(([k, v]) => [k, v])) };
   // 「書けなかった」と返した分は、印が消せずに残っても、この起動の間は前の値へ戻す側で片づける(beatQuestSaveReplay)
-  const drop = async () => { if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) io.undo = { tx: JSON.stringify(tx), rows: writes.map(([k, , old]) => [k, old]) }; return false; };
+  const keep = () => { io.undo = { tx: JSON.stringify(tx), rows: writes.map(([k, , old]) => [k, old]) }; };
+  const drop = async () => { if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null))) keep(); return false; };
   if (!(await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, tx))) return drop();
   const done = [];
   for (const w of writes) {
     if (await beatQuestSaveOne(io, w[0], w[1])) { done.push(w); continue; }
-    for (const d of [...done, w]) await beatQuestSaveOne(io, d[0], d[2]); // 戻す(戻せなかった時は印が残り、次に読む時に新しい値で書き切る。どちらでも片方だけにはならない)
-    return drop();
+    let back = true; for (const d of [...done, w]) back = ((await beatQuestSaveOne(io, d[0], d[2])) || (await beatQuestSaveStill(io, d[0], d[2]))) && back; // 書けなくても、中身が前の値のままなら戻っている
+    if (back) return drop();
+    keep(); return false; // 戻しきれない: 印と控えを残し、次に読む時に、この起動の間なら前の値へ・開き直した後なら新しい値へそろえる(どちらでも片方だけにはならない)
   }
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
 };
 // 書き切れていない印が残っているか(壊れた印・知らない版は読み直しでも使わないので、数えない)
-const beatQuestTxLeft = async (io) => { let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; } return !!tx && typeof tx === 'object' && tx.v === 1 && !!tx.set && typeof tx.set === 'object' && !Array.isArray(tx.set); };
+const beatQuestTxLeft = async (io) => { let tx = null; try { tx = io.strictGet ? await io.strictGet(BEAT_QUEST_TX_KEY) : await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return true; /* 読めない時は、残っているかもしれないので書かせない */ } return !!tx && typeof tx === 'object' && tx.v === 1 && !!tx.set && typeof tx.set === 'object' && !Array.isArray(tx.set); };
 // 読む前に: 印が残っていれば(前の更新の途中で落ちた)、その中身を書き切ってから印を消す。知らないキーは書かない
 const beatQuestSaveReplay = async (io) => {
   let tx = null; try { tx = await io.get(BEAT_QUEST_TX_KEY, null); } catch (_) { return false; }
@@ -220,13 +224,15 @@ const beatQuestReadStoryEquipRaw = async (key) => {
   } catch (_) { return undefined; }
 };
 const BEAT_QUEST_STORE = (() => {
-  let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null), ...beatQuestArmState(null, null, null) };
+  let state = { storyEquipRaw: undefined, entryRead: 'reading', trainDaily: null, tavern: null, tavernBroken: false, tavernPending: false, starter: null, party: beatQuestNormalizeParty(null), best: beatQuestNormalizeBest(null), rank: beatQuestNormalizeRank(null), gear: { items: [] }, loadout: {}, ui: beatQuestNormalizeUi(null), codex: beatQuestNormalizeCodex(null), mats: beatQuestNormalizeMats(null), weekly: null, forge: null, last: null, battle: null, ...beatQuestWeaponState(null, null, null, null), ...beatQuestArmState(null, null, null), ...beatQuestFarmState(null) };
   let loaded = false, tavernReload = false;
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const io = { get: (k, d) => storeGet(k, d), set: (k, v) => storeSet(k, v),
     // 初回が書けず現物に何も無ければ、null を書いて「まだ無い」記録を作らない。
+    // 「無い」と「読めない」を分ける。文字そのものが取れない時だけ投げ、取れたのに中身が壊れている印は「無い」と読む(使えない印のために保存を止めない)
+    strictGet: async (k) => { const raw = await beatQuestStoredRaw(k); if (raw === null || raw === undefined) return null; try { return JSON.parse(raw); } catch (_) { return null; } },
     unchanged: async (k, old) => k === BEAT_QUEST_STORY_EQUIP_KEY && old === null && (await beatQuestReadStoryEquipRaw(k)) === null };
   let common = null; // まとめた形のときの、装備の見え方(書き戻しの元)。null なら今のキーのまま
   const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
@@ -276,10 +282,11 @@ const BEAT_QUEST_STORE = (() => {
     let armReadOk = true, comboReadOk = true;
     const [armsRaw, armWieldRaw, comboRaw] = await Promise.all([beatGearArmorStrictGet(BEAT_QUEST_ARMS_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_ARM_WIELD_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_COMBO_KEY).catch(() => { comboReadOk = false; return null; })]);
     const ast = beatQuestArmState(armsRaw, armWieldRaw, comboRaw, armReadOk, comboReadOk);
+    let farmReadOk = true; const fst = beatQuestFarmState(await beatGearArmorStrictGet(BEAT_QUEST_FARM_KEY).catch(() => { farmReadOk = false; return null; }), farmReadOk);
     const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
-    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { storyEquipRaw, entryRead: 'ready', trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), tavern, tavernBroken, tavernPending: false, starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast }; }
+    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { storyEquipRaw, entryRead: 'ready', trainDaily: trainRaw && trainRaw.unreadable === true ? trainRaw : beatQuestTrainDailyOf(trainRaw), tavern, tavernBroken, tavernPending: false, starter, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast, ...fst }; }
     // 専用の袋が読めない時は「読めた」ことにしない(前のキーの装備へ戻らない・既定値で上書きしない)
     throw new Error('beat quest bag unreadable');
   };
@@ -336,6 +343,7 @@ const BEAT_QUEST_STORE = (() => {
         // 武器の3つは、読めた時だけ書く(wok)。袋を書く前に見る(先に袋を書いてから断ると、袋だけ変わる)
         if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
         // 新しい武器と持ち方は armOk の時だけ・合体技の覚え書きは読めた時(locked でない)だけ書く
+        if (!state.farmOk && 'farm' in patch) { emit(); return false; } // 周回の記録も、読めた時だけ書く
         if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
         // まとめた形: 装備の4つは共通のキーへ(先に書き、残りが書けなければ元へ戻す)。残りは今のキーへ
         if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
@@ -358,7 +366,7 @@ const BEAT_QUEST_STORE = (() => {
           if (!gcAfter) { emit(); return false; }
         }
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
-        const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
+        const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f], patch.arms || before.arms), saveVal(f, before[f])]);
         if (tavern) {
           const outcome = await beatQuestTavernSave(beatQuestTavernStorage,writes,raw);
@@ -443,6 +451,19 @@ const beatQuestTurnRest = async () => {
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
+// 新しい武器を育てる(39-beat-quest-farm.jsx)。開く話を過ぎて、武器の記録が読めた時だけ。結果は forge(保存しない・画面の演出用)に置く
+const beatQuestArmGrow = async (id, fn) => (beatQuestFarmOpen(await beatQuestStoryLoad(), id) ? BEAT_QUEST_STORE.update((s) => (s.armOk && !(s.battle && !s.battle.over) ? beatQuestShardSplit(s, fn(beatQuestShardView(s))) : null)) : false);
+const beatQuestArmPlus = (uid) => beatQuestArmGrow('plus', (s) => {
+  const r = beatQuestArmEnhance(s.arms, s.mats, uid); return r ? { ...(r.result === 'ok' ? { arms: r.arms } : {}), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: r.result, n: ((s.forge && s.forge.n) || 0) + 1 } } : null;
+});
+const beatQuestArmFuse = (uid, matUid) => beatQuestArmGrow('dup', (s) => {
+  const r = beatQuestArmMerge(s.arms, s.armWield, uid, matUid); return r.ok ? { arms: r.arms, forge: { uid, result: 'dup', n: ((s.forge && s.forge.n) || 0) + 1 } } : null;
+});
+// 分解と鍵は、強化と同じ話から
+const beatQuestArmMelt = (uid) => beatQuestArmGrow('plus', (s) => {
+  const r = beatQuestArmBreak(s.arms, s.armWield, uid); return r.ok && s.farmOk ? { arms: r.arms, farm: { ...s.farm, shard: beatQuestMatNum(s.farm.shard + r.shards) } } : null;
+});
+const beatQuestArmLock = (uid) => beatQuestArmGrow('plus', (s) => (s.arms.items.some((w) => w.uid === uid) ? { arms: { ...s.arms, items: s.arms.items.map((w) => { if (w.uid !== uid) return w; const { lock, ...x } = w; return lock ? x : { ...w, lock: true }; }) } } : null));
 // 合体技の一覧を見た印
 const beatQuestComboSeen = () => BEAT_QUEST_STORE.update((s) => { const combo = beatQuestComboSee(s.combo); return combo === s.combo ? null : { combo }; });
 // EX を撃つ(list … 戦いの隊員の番号)。撃った回数と、編み出した合体技も同じ1回で覚える。覚え書きが読めない時は、撃てるが覚えない
@@ -572,7 +593,8 @@ const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update((s) => 
 // 第1章の鍛冶場。画面と素材を使う入口で同じ条件を見る。既存の物語のクリア記録だけを使う。
 const BEAT_QUEST_CH1_FORGE_EP = Object.freeze({ plus: 4, star: 5, limit: 6, inherit: 7, reroll: 8 });
 const beatQuestChapterForgeOpen = (story, mode) => !!(Array.isArray(story?.cleared) && Number.isInteger(BEAT_QUEST_CH1_FORGE_EP[mode]) && story.cleared.includes(BEAT_QUEST_CH1_FORGE_EP[mode]));
-const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update(apply) : false;
+//   かけらは、装備の袋の分と周回で拾った分(farm)の合計で数え、使う時は周回の分から減らす
+const beatQuestForgeApply = async (mode, apply) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) ? BEAT_QUEST_STORE.update((s) => beatQuestShardSplit(s, apply(beatQuestShardView(s)))) : false;
 // 鍛える(1回)。結果は forge(保存しない・画面の演出用)に置く: { uid, result: 'ok'|'fail', n: 通し番号 }
 const beatQuestEnhanceGear = (uid) => beatQuestForgeApply('plus', (s) => {
   const r = beatQuestEnhance(s.gear, s.mats, uid); if (!r) return null;
@@ -672,7 +694,9 @@ const beatQuestTurnDone = async (result, quest) => {
   beatQuestTurnAfter();
 };
 // 1手を打ったあとの決着(技・ためるの共通)。遠征が終わっていなければ戦いの状態だけ、終わったら経験値・今週の記録を返す
-const beatQuestTurnResolve = (s, battle) => {
+// 戦いの後の更新。勝った物語・修行では、新しい武器とかけらも同じ更新に足す(39-beat-quest-farm.jsx)
+const beatQuestTurnResolve = (s, battle) => beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle));
+const beatQuestTurnResolveBase = (s, battle) => {
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
     const won = battle.over === 'win';
@@ -1079,32 +1103,27 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue|gift)$/.exec(String(id || ''));
-  if (m?.[3] === 'prologue' && (typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'undefined' || id !== BEAT_QUEST_STORY_PROLOGUE_ID)) return null;
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue|gift|mid|plaza)$/.exec(String(id || ''));
+  if (m?.[3] === 'prologue' && (typeof beatQuestPrologueNo !== 'function' || !beatQuestPrologueNo(id))) return null;
+  if (m?.[3] === 'plaza' && id !== 'bq_ch1_ep2_plaza') return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
   const no = at.base + Number(m[2]), ep = beatQuestStoryEpisode(no); if (!ep || ep.no !== Number(m[2])) return null;
   m.splice(1, 1); // 下は [全体, 話, 場面] の並びで読む
   // 行の並びと場面の曲は data/assistants.js の beatQuestStoryLines(回想と同じ並び・r1213-005 で曲を付けた)
+  if (m[2] === 'prologue' || m[2] === 'plaza') return { id, title: m[2] === 'plaza' ? 'ビートクエスト ～広場のひと休み～' : 'ビートクエスト 第0章 ～朝の鐘が鳴ったら～', script: m[2] === 'plaza' ? [...BEAT_QUEST_STORY_PLAZA] : beatQuestPrologueRows(Number(m[1])), noEnding: true };
   // pre / post … 始まりを、相棒を選ぶ行(pickHere)の前と後に分けた物(第1話・最初の相棒 12/14)。後ろ半分の頭には、そこまでの背景と曲を付ける
-  const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' ? 'end' : 'start') : [];
+  const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' || m[2] === 'mid' ? m[2] : 'start') : [];
   const cut = full.findIndex((l) => l && l.pickHere);
   let script = full;
   // 武器を受け取る場面(山場の前)。始まりの終わりの背景と曲のまま流す。勝った後に受け取る話(第3話)は、受け取った時だけ終わりの頭に足す
   if (m[2] === 'gift') {
-    const last = (k) => full.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), rows = beatQuestArmGiftScript(no);
-    if (!rows.length) return null; script = [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)];
+    const boss = Array.isArray(ep.mid) && !beatQuestSceneSeen.has(`${no}-boss`) ? beatQuestStoryLines(no, 'boss') : [], before = boss.length ? boss : full;
+    const last = (k) => before.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), s = BEAT_QUEST_STORE.get(), rows = s.armOk && beatQuestArmGiftLeft(s.arms, no, 'before').length ? beatQuestArmGiftScript(no) : [];
+    script = boss.length ? [...boss, ...rows] : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
   }
   if (m[2] === 'end' && beatQuestArmGiftFresh.has(no)) { const rows = beatQuestArmGiftScript(no, 'after'); if (rows.length) script = [{ ...rows[0], ...(full[0] && full[0].bg ? { bg: full[0].bg } : {}), ...(full[0] && full[0].bgm ? { bgm: full[0].bgm } : {}) }, ...rows.slice(1), ...full]; }
-  if (m[2] === 'pre' || m[2] === 'prologue') {
+  if (m[2] === 'pre') {
     script = cut < 0 ? full : full.slice(0, cut + 1);
-    if (m[2] === 'prologue') {
-      const card = script.findIndex((l) => l && l.bandBig && l.frame === 'game');
-      if (card < 0 || !BEAT_QUEST_STORY_PROLOGUE.length) return null;
-      script = [
-        ...script.slice(0, card), ...BEAT_QUEST_STORY_PROLOGUE,
-        { ...script[card], bgm: BEAT_QUEST_STORY_BGM.title }, ...script.slice(card + 1),
-      ];
-    }
   }
   else if (m[2] === 'post') {
     script = cut < 0 ? [] : full.slice(cut + 1);
@@ -1154,19 +1173,6 @@ const beatQuestStoryMark = async (field, no) => {
 };
 // 物語の遠征を始める(3戦目がその話の山場の敵)。始まりのお話を初めてのときだけ流してから
 //   進み具合を読めなかったときは始めずに false(一覧の窓がやり直しを出す)
-// 試遊版の保存は引き継がないが、当時すでに第1話を進めていた人を初参加にはしない。
-const beatQuestPrologueFirstVisit = async (p, starter, replay) => {
-  if (!p || starter || replay || p.started.length || p.cleared.length) return false;
-  if (typeof window === 'undefined') return false;
-  try {
-    const none = {};
-    const raw = await storeGet(BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY, none, false, true);
-    if (raw === none) return true;
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.started) || !Array.isArray(raw.cleared)) return false;
-    // 途中で壊れた話番号も、遊んだ形跡。正規化で捨てて初参加と誤らない。
-    return raw.started.length === 0 && raw.cleared.length === 0;
-  } catch (_) { return false; } // 読めないときは既存の入口へ。保存は何も書かない
-};
 const beatQuestStoryCanSkip = (p, no, starter) => !!(p && p.cleared.includes(no) && starter && !beatQuestStarterJoinFor(starter, no).length);
 // 進行の印は結果を開くより先に付く。出発時の初回フラグで、終幕を再戦が追い越さないようにする(この戦闘だけの値)。
 const beatQuestStoryEndingFirst = (b) => !!(b?.over === 'win' && b.run?.story && b.run.firstClear === true && !b.run.replayPlan);
@@ -1210,8 +1216,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
   if (no === 1 && !starter) {
-    // 第0章を初めての冒険にだけ差し込む。回想・記録・クリア済みの話は従来どおり。
-    const pre = typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'string' && await beatQuestPrologueFirstVisit(p, starter, replayStory) ? BEAT_QUEST_STORY_PROLOGUE_ID : beatQuestStoryIdOf(1, 'pre');
+    const pre = beatQuestStoryIdOf(1, 'pre'); // 第0章は、第1・6・9話を初めて終えた後の回想で見せる
     const pick = (sp) => {
       void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください'); return; }
@@ -1289,87 +1294,87 @@ const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-fl
 //   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 旧3連戦の基準。現在の主の強さは選んだ Lv で決まる(beatQuestTrainLord)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
-    Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原の主', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
-    Object.freeze({ id: 'c1_windmill', lo: 4, hi: 11, name: '風車の丘', lord: '丘の主', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.jpg', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c1_wheat', lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路の主', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
-    Object.freeze({ id: 'c1_cave', lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつの主', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
+    Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
+    Object.freeze({ id: 'c1_windmill', lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.jpg', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c1_wheat', lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
+    Object.freeze({ id: 'c1_cave', lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
   ]),
   // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。絵はチャッピー作の港町の絵(原本 tools/art-sources/beat-quest-ch2/received/)の小さい版
   2: Object.freeze([
-    Object.freeze({ id: 'c2_breakwater', lo: 12, hi: 20, name: '霧の防波堤', lord: '防波堤の主', after: 11, lv: 13, pic: 'images/story-bg/bq2_spot_breakwater.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
-    Object.freeze({ id: 'c2_pier', lo: 14, hi: 22, name: '桟橋の裏', lord: '桟橋の主', after: 14, lv: 15, pic: 'images/story-bg/bq2_spot_pier_back.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
-    Object.freeze({ id: 'c2_reef', lo: 16, hi: 24, name: '夜の岩場', lord: '岩場の主', after: 15, lv: 17, lordAtk: 0.88, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
-    Object.freeze({ id: 'c2_undersea', lo: 18, hi: 26, name: '海底のほら穴', lord: 'ほら穴の主', after: 17, lv: 19, pic: 'images/story-bg/bq2_spot_undersea_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
+    Object.freeze({ id: 'c2_breakwater', lo: 12, hi: 20, name: '霧の防波堤', lord: '防波堤のボス', after: 11, lv: 13, pic: 'images/story-bg/bq2_spot_breakwater.jpg', foes: Object.freeze(['Undine', 'Oboro', 'Ark']) }),
+    Object.freeze({ id: 'c2_pier', lo: 14, hi: 22, name: '桟橋の裏', lord: '桟橋のボス', after: 14, lv: 15, pic: 'images/story-bg/bq2_spot_pier_back.jpg', foes: Object.freeze(['Oboro', 'Tiger', 'MelWhip']) }),
+    Object.freeze({ id: 'c2_reef', lo: 16, hi: 24, name: '夜の岩場', lord: '岩場のボス', after: 15, lv: 17, lordAtk: 0.88, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
+    Object.freeze({ id: 'c2_undersea', lo: 18, hi: 26, name: '海底のほら穴', lord: 'ほら穴のボス', after: 17, lv: 19, pic: 'images/story-bg/bq2_spot_undersea_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
   ]),
   // 宝箱の島。最後の1体が現在の1戦の主。地図の小窓は島の場面絵を使う。
   3: Object.freeze([
-    Object.freeze({ id: 'c3_beach', lo: 22, hi: 30, name: '貝殻の砂浜', lord: '砂浜の主', after: 21, lv: 23, pic: 'images/story-bg/bq3_bg_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
-    Object.freeze({ id: 'c3_grove', lo: 24, hi: 32, name: '浜の林の奥', lord: '林の主', after: 22, lv: 25, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
-    Object.freeze({ id: 'c3_hill', lo: 26, hi: 34, name: '薬草畑の坂', lord: '坂の主', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
-    Object.freeze({ id: 'c3_quay', lo: 28, hi: 36, name: '荷揚げ場の桟橋', lord: '桟橋の主', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
+    Object.freeze({ id: 'c3_beach', lo: 22, hi: 30, name: '貝殻の砂浜', lord: '砂浜のボス', after: 21, lv: 23, pic: 'images/story-bg/bq3_bg_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
+    Object.freeze({ id: 'c3_grove', lo: 24, hi: 32, name: '浜の林の奥', lord: '林のボス', after: 22, lv: 25, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
+    Object.freeze({ id: 'c3_hill', lo: 26, hi: 34, name: '薬草畑の坂', lord: '坂のボス', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
+    Object.freeze({ id: 'c3_quay', lo: 28, hi: 36, name: '荷揚げ場の桟橋', lord: '桟橋のボス', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
   ]),
   // 炎の山 ベルカント城。絵は場面の仮置きと同じ既存素材。
   4: Object.freeze([
-    Object.freeze({ id: 'c4_gate', lo: 32, hi: 40, name: '城門の訓練庭', lord: '訓練庭の主', after: 31, lv: 33, pic: 'images/story-bg/bq4_bg_yard.webp', foes: Object.freeze(['Mitarashi', 'Ham', 'Tiger']) }),
-    Object.freeze({ id: 'c4_stairs', lo: 34, hi: 42, name: '灰の石段', lord: '石段の主', after: 33, lv: 35, pic: 'images/story-bg/bq4_bg_stairs.webp', foes: Object.freeze(['Monol', 'Mitarashi', 'Eiki']) }),
-    Object.freeze({ id: 'c4_flue', lo: 36, hi: 44, name: '排煙樋のわき道', lord: '煙道の主', after: 35, lv: 37, pic: 'images/story-bg/bq4_bg_flue.webp', foes: Object.freeze(['Eiki', 'Ghost', 'Spooky']) }),
-    Object.freeze({ id: 'c4_gallery', lo: 38, hi: 46, name: '鐘楼の回廊', lord: '回廊の主', after: 38, lv: 39, pic: 'images/story-bg/bq4_bg_gallery.webp', foes: Object.freeze(['Dreamy', 'Kuromy', 'BqTrumpet']) }),
+    Object.freeze({ id: 'c4_gate', lo: 32, hi: 40, name: '城門の訓練庭', lord: '訓練庭のボス', after: 31, lv: 33, pic: 'images/story-bg/bq4_bg_yard.webp', foes: Object.freeze(['Mitarashi', 'Ham', 'Tiger']) }),
+    Object.freeze({ id: 'c4_stairs', lo: 34, hi: 42, name: '灰の石段', lord: '石段のボス', after: 33, lv: 35, pic: 'images/story-bg/bq4_bg_stairs.webp', foes: Object.freeze(['Monol', 'Mitarashi', 'Eiki']) }),
+    Object.freeze({ id: 'c4_flue', lo: 36, hi: 44, name: '排煙樋のわき道', lord: '煙道のボス', after: 35, lv: 37, pic: 'images/story-bg/bq4_bg_flue.webp', foes: Object.freeze(['Eiki', 'Ghost', 'Spooky']) }),
+    Object.freeze({ id: 'c4_gallery', lo: 38, hi: 46, name: '鐘楼の回廊', lord: '回廊のボス', after: 38, lv: 39, pic: 'images/story-bg/bq4_bg_gallery.webp', foes: Object.freeze(['Dreamy', 'Kuromy', 'BqTrumpet']) }),
   ]),
   // 迷いの森。木立の縁から根穴まで、台本に沿って寄り道を開く。
   5: Object.freeze([
-    Object.freeze({ id: 'c5_canopy', lo: 42, hi: 50, name: '木立の縁', lord: '木立の主', after: 41, lv: 43, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c5_roots', lo: 44, hi: 52, name: '木の根の広場', lord: '広場の主', after: 43, lv: 45, pic: 'images/story-bg/forest_deep.jpg', foes: Object.freeze(['Mocchi', 'Pixie', 'Plant']) }),
-    Object.freeze({ id: 'c5_brook', lo: 46, hi: 54, name: '小川の飛び石', lord: '小川の主', after: 45, lv: 47, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Oboro', 'Ham', 'Undine']) }),
-    Object.freeze({ id: 'c5_hollow', lo: 48, hi: 56, name: '切り株の根穴', lord: '根穴の主', after: 47, lv: 49, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil']) }),
+    Object.freeze({ id: 'c5_canopy', lo: 42, hi: 50, name: '木立の縁', lord: '木立のボス', after: 41, lv: 43, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c5_roots', lo: 44, hi: 52, name: '木の根の広場', lord: '広場のボス', after: 43, lv: 45, pic: 'images/story-bg/forest_deep.jpg', foes: Object.freeze(['Mocchi', 'Pixie', 'Plant']) }),
+    Object.freeze({ id: 'c5_brook', lo: 46, hi: 54, name: '小川の飛び石', lord: '小川のボス', after: 45, lv: 47, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Oboro', 'Ham', 'Undine']) }),
+    Object.freeze({ id: 'c5_hollow', lo: 48, hi: 56, name: '切り株の根穴', lord: '根穴のボス', after: 47, lv: 49, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil']) }),
   ]),
   // 雷の峠。第1・3・5・7話を終えると順に開く。
   7: Object.freeze([
-    Object.freeze({ id: 'c7_turn', lo: 62, hi: 70, name: 'つづら折り', lord: '岩棚の主', after: 61, lv: 63, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Kuromy', 'Zan', 'Monol']) }),
-    Object.freeze({ id: 'c7_stones', lo: 64, hi: 72, name: '道直し場の石段', lord: '石段の主', after: 63, lv: 65, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Golem', 'Monol', 'KenshiMocchi']) }),
-    Object.freeze({ id: 'c7_gorge', lo: 66, hi: 74, name: '稲妻沢の淵', lord: '沢の主', after: 65, lv: 67, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Undine', 'Pixie', 'Mitarashi']) }),
-    Object.freeze({ id: 'c7_ridge', lo: 68, hi: 76, name: '黒旗の尾根', lord: '尾根の主', after: 67, lv: 69, pic: 'images/story-bg/bq_op_04_rock.jpg', foes: Object.freeze(['Zan', 'Kuromy', 'Golem']) }),
+    Object.freeze({ id: 'c7_turn', lo: 62, hi: 70, name: 'つづら折り', lord: '岩棚のボス', after: 61, lv: 63, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Kuromy', 'Zan', 'Monol']) }),
+    Object.freeze({ id: 'c7_stones', lo: 64, hi: 72, name: '道直し場の石段', lord: '石段のボス', after: 63, lv: 65, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Golem', 'Monol', 'KenshiMocchi']) }),
+    Object.freeze({ id: 'c7_gorge', lo: 66, hi: 74, name: '稲妻沢の淵', lord: '沢のボス', after: 65, lv: 67, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Undine', 'Pixie', 'Mitarashi']) }),
+    Object.freeze({ id: 'c7_ridge', lo: 68, hi: 76, name: '黒旗の尾根', lord: '尾根のボス', after: 67, lv: 69, pic: 'images/story-bg/bq_op_04_rock.jpg', foes: Object.freeze(['Zan', 'Kuromy', 'Golem']) }),
   ]),
   // からくりの町。第1・3・5・7話を終えると順に開く。
   8: Object.freeze([
-    Object.freeze({ id: 'c8_bridge', lo: 72, hi: 80, name: '導線橋の下', lord: '導線の主', after: 71, lv: 73, pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg', foes: Object.freeze(['Ark', 'Spooky', 'MelWhip']) }),
-    Object.freeze({ id: 'c8_bench', lo: 74, hi: 82, name: '工房の作業台', lord: '作業台の主', after: 73, lv: 75, pic: 'images/story-bg/bq_town_shop.jpg', foes: Object.freeze(['Monol', 'Suezo', 'Ark']) }),
-    Object.freeze({ id: 'c8_cog', lo: 76, hi: 84, name: '歯車の置き場', lord: '歯車の主', after: 75, lv: 77, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['KenshiMocchi', 'Golem', 'Monol']) }),
-    Object.freeze({ id: 'c8_dial', lo: 78, hi: 86, name: '文字盤の足場', lord: '足場の主', after: 77, lv: 79, pic: 'images/story-bg/bq0_bell_tower.jpg', foes: Object.freeze(['Pixie', 'MelWhip', 'Suezo']) }),
+    Object.freeze({ id: 'c8_bridge', lo: 72, hi: 80, name: '導線橋の下', lord: '導線のボス', after: 71, lv: 73, pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg', foes: Object.freeze(['Ark', 'Spooky', 'MelWhip']) }),
+    Object.freeze({ id: 'c8_bench', lo: 74, hi: 82, name: '工房の作業台', lord: '作業台のボス', after: 73, lv: 75, pic: 'images/story-bg/bq_town_shop.jpg', foes: Object.freeze(['Monol', 'Suezo', 'Ark']) }),
+    Object.freeze({ id: 'c8_cog', lo: 76, hi: 84, name: '歯車の置き場', lord: '歯車のボス', after: 75, lv: 77, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['KenshiMocchi', 'Golem', 'Monol']) }),
+    Object.freeze({ id: 'c8_dial', lo: 78, hi: 86, name: '文字盤の足場', lord: '足場のボス', after: 77, lv: 79, pic: 'images/story-bg/bq0_bell_tower.jpg', foes: Object.freeze(['Pixie', 'MelWhip', 'Suezo']) }),
   ]),
   // 砂の楽市。第51・53・55・57話のあと、横丁、日陰、岩場、風穴の順で修行が開く。
   6: Object.freeze([
-    Object.freeze({ id: 'c6_awning', lo: 52, hi: 60, name: '布屋根の横丁', lord: '横丁の主', after: 51, lv: 53, pic: 'images/story-bg/bq_town_shop.jpg', foes: Object.freeze(['Suezo', 'Ham', 'Melody']) }),
-    Object.freeze({ id: 'c6_shade', lo: 54, hi: 62, name: '水差しの休み場', lord: '日陰の主', after: 53, lv: 55, pic: 'images/story-bg/bq_inn_room.jpg', foes: Object.freeze(['Pixie', 'Undine', 'Suezo']) }),
-    Object.freeze({ id: 'c6_ridge', lo: 56, hi: 64, name: '砂見台の岩場', lord: '岩場の主', after: 55, lv: 57, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Monol', 'Ark', 'Golem']) }),
-    Object.freeze({ id: 'c6_tunnel', lo: 58, hi: 66, name: '荷道の風穴', lord: '風穴の主', after: 57, lv: 59, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Golem', 'Ghost', 'Spooky']) }),
+    Object.freeze({ id: 'c6_awning', lo: 52, hi: 60, name: '布屋根の横丁', lord: '横丁のボス', after: 51, lv: 53, pic: 'images/story-bg/bq_town_shop.jpg', foes: Object.freeze(['Suezo', 'Ham', 'Melody']) }),
+    Object.freeze({ id: 'c6_shade', lo: 54, hi: 62, name: '水差しの休み場', lord: '日陰のボス', after: 53, lv: 55, pic: 'images/story-bg/bq_inn_room.jpg', foes: Object.freeze(['Pixie', 'Undine', 'Suezo']) }),
+    Object.freeze({ id: 'c6_ridge', lo: 56, hi: 64, name: '砂見台の岩場', lord: '岩場のボス', after: 55, lv: 57, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Monol', 'Ark', 'Golem']) }),
+    Object.freeze({ id: 'c6_tunnel', lo: 58, hi: 66, name: '荷道の風穴', lord: '風穴のボス', after: 57, lv: 59, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Golem', 'Ghost', 'Spooky']) }),
   ]),
   // 霧の墓所。第81・83・85・87話のあと、霧門、池、花の小道、石穴で修行できる。
   9: Object.freeze([
-    Object.freeze({ id: 'c9_mist', lo: 82, hi: 90, name: '霧門の脇道', lord: '霧門の主', after: 81, lv: 83, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Pixie', 'Monol', 'Spooky']) }),
-    Object.freeze({ id: 'c9_pond', lo: 84, hi: 92, name: '露の池のほとり', lord: '水鏡の主', after: 83, lv: 85, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Undine', 'Melody', 'Orihime']) }),
-    Object.freeze({ id: 'c9_flower', lo: 86, hi: 94, name: '白い花の小道', lord: '小道の主', after: 85, lv: 87, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Kyubi', 'Suezo', 'MelWhip']) }),
-    Object.freeze({ id: 'c9_echo', lo: 88, hi: 96, name: '石穴の響き道', lord: 'こだまの主', after: 87, lv: 89, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Monol', 'Ark', 'Ghost']) }),
+    Object.freeze({ id: 'c9_mist', lo: 82, hi: 90, name: '霧門の脇道', lord: '霧門のボス', after: 81, lv: 83, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Pixie', 'Monol', 'Spooky']) }),
+    Object.freeze({ id: 'c9_pond', lo: 84, hi: 92, name: '露の池のほとり', lord: '水鏡のボス', after: 83, lv: 85, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Undine', 'Melody', 'Orihime']) }),
+    Object.freeze({ id: 'c9_flower', lo: 86, hi: 94, name: '白い花の小道', lord: '小道のボス', after: 85, lv: 87, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Kyubi', 'Suezo', 'MelWhip']) }),
+    Object.freeze({ id: 'c9_echo', lo: 88, hi: 96, name: '石穴の響き道', lord: 'こだまのボス', after: 87, lv: 89, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Monol', 'Ark', 'Ghost']) }),
   ]),
   // 夜の城。第91・93・95・97話のあと、石庭、厩、荷置き場、高窓で修行できる。
   10: Object.freeze([
-    Object.freeze({ id: 'c10_garden', lo: 92, hi: 100, name: '石庭の小径', lord: '石庭の主', after: 91, lv: 93, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Ghost', 'Monol', 'Spooky']) }),
-    Object.freeze({ id: 'c10_stable', lo: 94, hi: 102, name: '厩の裏庭', lord: '厩の主', after: 93, lv: 95, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Ham', 'Zan', 'Suezo']) }),
-    Object.freeze({ id: 'c10_load', lo: 96, hi: 104, name: '夜番の荷置き場', lord: '荷置き場の主', after: 95, lv: 97, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['KenshiMocchi', 'Golem', 'MelWhip']) }),
-    Object.freeze({ id: 'c10_window', lo: 98, hi: 106, name: '高窓の渡り廊下', lord: '高窓の主', after: 97, lv: 99, pic: 'images/story-bg/bq2_bg_lighthouse_night.jpg', foes: Object.freeze(['Pixie', 'Spooky', 'Ghost']) }),
+    Object.freeze({ id: 'c10_garden', lo: 92, hi: 100, name: '石庭の小径', lord: '石庭のボス', after: 91, lv: 93, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Ghost', 'Monol', 'Spooky']) }),
+    Object.freeze({ id: 'c10_stable', lo: 94, hi: 102, name: '厩の裏庭', lord: '厩のボス', after: 93, lv: 95, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Ham', 'Zan', 'Suezo']) }),
+    Object.freeze({ id: 'c10_load', lo: 96, hi: 104, name: '夜番の荷置き場', lord: '荷置き場のボス', after: 95, lv: 97, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['KenshiMocchi', 'Golem', 'MelWhip']) }),
+    Object.freeze({ id: 'c10_window', lo: 98, hi: 106, name: '高窓の渡り廊下', lord: '高窓のボス', after: 97, lv: 99, pic: 'images/story-bg/bq2_bg_lighthouse_night.jpg', foes: Object.freeze(['Pixie', 'Spooky', 'Ghost']) }),
   ]),
   // 黒い楽団の本拠。塔の外梯子、宿、倉庫、送風室で修行が開く。
   11: Object.freeze([
-    Object.freeze({ id: 'c11_ladder', lo: 102, hi: 110, name: '外梯子の踊り場', lord: '梯子の主', after: 101, lv: 103, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Monol', 'Spooky', 'KenshiMocchi']) }),
-    Object.freeze({ id: 'c11_inn', lo: 104, hi: 112, name: '宿の連絡棚', lord: '連絡棚の主', after: 103, lv: 105, pic: 'images/story-bg/bq2_bg_harbor_inn.jpg', foes: Object.freeze(['Pixie', 'Suezo', 'Orihime']) }),
-    Object.freeze({ id: 'c11_store', lo: 106, hi: 114, name: '歌箱の倉庫', lord: '歌箱の主', after: 105, lv: 107, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Golem', 'KenshiMocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c11_wind', lo: 108, hi: 116, name: '送風室の通路', lord: '風穴の主', after: 107, lv: 109, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['Ghost', 'MelWhip', 'Suezo']) }),
+    Object.freeze({ id: 'c11_ladder', lo: 102, hi: 110, name: '外梯子の踊り場', lord: '梯子のボス', after: 101, lv: 103, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Monol', 'Spooky', 'KenshiMocchi']) }),
+    Object.freeze({ id: 'c11_inn', lo: 104, hi: 112, name: '宿の連絡棚', lord: '連絡棚のボス', after: 103, lv: 105, pic: 'images/story-bg/bq2_bg_harbor_inn.jpg', foes: Object.freeze(['Pixie', 'Suezo', 'Orihime']) }),
+    Object.freeze({ id: 'c11_store', lo: 106, hi: 114, name: '歌箱の倉庫', lord: '歌箱のボス', after: 105, lv: 107, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Golem', 'KenshiMocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c11_wind', lo: 108, hi: 116, name: '送風室の通路', lord: '風穴のボス', after: 107, lv: 109, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['Ghost', 'MelWhip', 'Suezo']) }),
   ]),
   // 天空の舞台。前庭、橋、石庭、舞台袖の順で修行が開く。
   12: Object.freeze([
-    Object.freeze({ id: 'c12_stair', lo: 112, hi: 120, name: '風の踊り場', lord: '風の主', after: 111, lv: 113, pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg', foes: Object.freeze(['Orihime', 'Illumine', 'Pixie']) }),
-    Object.freeze({ id: 'c12_span', lo: 114, hi: 122, name: '足音の橋の下', lord: '合図の主', after: 113, lv: 115, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Monol', 'Spooky', 'MelWhip']) }),
-    Object.freeze({ id: 'c12_wall', lo: 116, hi: 124, name: '音返しの石庭', lord: '石庭の主', after: 115, lv: 117, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Golem', 'Pixie', 'Ghost']) }),
-    Object.freeze({ id: 'c12_wings', lo: 118, hi: 126, name: '舞台袖の通路', lord: '幕の主', after: 117, lv: 119, pic: 'images/story-bg/bq_castle_hall.jpg', foes: Object.freeze(['Melody', 'KenshiMocchi', 'Suezo']) }),
+    Object.freeze({ id: 'c12_stair', lo: 112, hi: 120, name: '風の踊り場', lord: '風のボス', after: 111, lv: 113, pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg', foes: Object.freeze(['Orihime', 'Illumine', 'Pixie']) }),
+    Object.freeze({ id: 'c12_span', lo: 114, hi: 122, name: '足音の橋の下', lord: '合図のボス', after: 113, lv: 115, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Monol', 'Spooky', 'MelWhip']) }),
+    Object.freeze({ id: 'c12_wall', lo: 116, hi: 124, name: '音返しの石庭', lord: '石庭のボス', after: 115, lv: 117, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Golem', 'Pixie', 'Ghost']) }),
+    Object.freeze({ id: 'c12_wings', lo: 118, hi: 126, name: '舞台袖の通路', lord: '幕のボス', after: 117, lv: 119, pic: 'images/story-bg/bq_castle_hall.jpg', foes: Object.freeze(['Melody', 'KenshiMocchi', 'Suezo']) }),
   ]),
 });
 const beatQuestTrainSpot = (id) => Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find((x) => x.id === id) || null;
@@ -1435,6 +1440,8 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
     if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
     const ch = beatQuestTrainChapter(spot);
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+    // 武器か周回の記録が読めない時は、落ちた物を渡せないので出発しない(1日の回数も減らさない)
+    if (!s.armOk || !s.farmOk) return null;
     const trainDaily = beatQuestTrainDailySpend(s.trainDaily);
     if (!trainDaily) return null;
     const foes = [beatQuestTrainLord(spot, lv)];
@@ -1774,7 +1781,7 @@ const BeatQuestTrainIntro = () => {
     }).catch(() => {});
     return () => { alive = false; };
   }, []);
-  const lines = [<><span className="mhbq-unlock-nowrap">主と1戦。</span><span className="mhbq-unlock-nowrap">経験値を獲得。</span><span className="mhbq-unlock-nowrap">1日5回まで。</span></>, beatQuestUnlockText('隊より高い推奨Lvは|赤く表示されます。'),
+  const lines = [<><span className="mhbq-unlock-nowrap">ボスと1戦。</span><span className="mhbq-unlock-nowrap">経験値を獲得。</span><span className="mhbq-unlock-nowrap">1日5回まで。</span></>, beatQuestUnlockText('隊より高い推奨Lvは|赤く表示されます。'),
     beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '狙う戦利品を選んで|「修行に出る」を|押しましょう。')];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
@@ -2077,6 +2084,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
+            {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
           </div>
           {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
             <div className="mhbq-story-actions">
@@ -2092,6 +2100,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <b>{spot.name}</b>
               <span>{spotOpen ? <>{spot.lord}と1戦・残り{trainLeft}/5回</> : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
+            {spotOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds spot={spot.id} no={trainLv} /> : null}
           </div>
           {spotOpen ? <div className="mhbq-train-options" data-beat-quest-train-options>
             <div className="mhbq-train-level" role="group" aria-label="修行の推奨レベル">
@@ -2100,7 +2109,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
             <p data-beat-quest-train-song>曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'}</p>
-            {beatQuestNoGear() ? null : compactTrain ? (
+            {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? null : compactTrain ? (
               <label>戦利品の狙い
                 <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
                   {Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <option key={key} value={key}>{cfg.label}</option>)}
@@ -3691,8 +3700,10 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
 
   const close = (after) => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
+    // 初めて終えた時だけ、終わりのお話の後に続ける: 第0章の回想(第1・6・9話)・広場のひと休み(第2話)
+    const extra = story && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), null); if (after) after(); });
+    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), extra ? () => beatQuestPlayStory(extra, null) : null); if (after) after(); });
   };
   const retrying = React.useRef(false);
   const [retryFail, setRetryFail] = React.useState(false);
@@ -3749,6 +3760,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
             {joined ? <p className="joined" data-beat-quest-result-joined>{beatQuestMonName(joined)}が仲間に入った</p> : null}
           </div>
         ) : null}
+        <BeatQuestFarmGot run={run} />
         {swap ? (
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
             onDone={m=>{setJoined(m.sp);setSwap(null);}}/>

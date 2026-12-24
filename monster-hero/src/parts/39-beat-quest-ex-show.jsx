@@ -51,6 +51,7 @@ const BQE_CSS = `
 .bqe .got{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + var(--mh-sa-bottom,0px));background:#2a1c12;border-top:3px solid #d8a24a;animation:bqeUp .22s ease-out;text-align:center}
 .bqe .got .who{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:900}.bqe .got .who u{display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}.bqe .got .who.n3{flex-wrap:nowrap;font-size:12px}.bqe .got .who.n3 u{flex-direction:column;gap:2px}.bqe .got .who i{font-style:normal;color:#d8a24a}
 .bqe .got p{margin:10px 0 12px;font-size:16px;line-height:1.55;font-weight:900;word-break:auto-phrase}
+.bqe .got .bqk{vertical-align:2px;padding:2px 9px;color:#fff;font:900 12px/17px inherit;font-style:normal}.bqe .got .bqk.atk{background:#a8281c}.bqe .got .bqk.mix{background:#7a4a1c}.bqe .got .bqk.aid{background:#205b45}
 .bqe .got small{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#ffd970}
 @keyframes bqeIn{from{transform:translateY(8px);opacity:0}}@keyframes bqeUp{from{transform:translateY(100%)}}
 .bqe.wide .talk{left:14%;right:14%;min-height:70px;padding:8px 16px 10px;bottom:calc(10px + var(--mh-sa-bottom,0px))}.bqe.wide .talk p{font-size:17px}
@@ -195,7 +196,7 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
     <div className={`bqe${wide ? ' wide' : ''}`} data-beat-quest-ex-show={ph ? ph[0] : 'load'} role="dialog" aria-label={P.c ? P.c.name : 'EX'} style={beatQuestStoryBattleBgStyle(b)} onClick={tap}>
       <style>{BQE_CSS}</style><canvas ref={cv} aria-hidden="true" />
       {row ? <div key={k} className={`talk${who ? '' : ' act'}`} style={sp ? { '--c': beatQuestExElOf(sp)[1] } : undefined}>{who ? <b>{who}</b> : null}<p>{row[1].replace('{名}', P.c.name)}</p></div> : null}
-      {ph && ph[0] === 'found' ? <div className="got"><div className={`who n${P.c.sps.length}`}>{P.c.sps.map((s, i) => { const m = b.members.find((x, j) => x.sp === s && log.team.includes(j)) || { sp: s }; return <React.Fragment key={s}>{i ? <i>×</i> : null}<u><BeatQuestFace m={m} size={30} /><span>{nameOf(m)}</span></u></React.Fragment>; })}</div><p>{beatQuestComboSay(P.c)}</p><small><span>合体技の一覧に載った</span><span>▼</span></small></div> : null}
+      {ph && ph[0] === 'found' ? <div className="got"><div className={`who n${P.c.sps.length}`}>{P.c.sps.map((s, i) => { const m = b.members.find((x, j) => x.sp === s && log.team.includes(j)) || { sp: s }; return <React.Fragment key={s}>{i ? <i>×</i> : null}<u><BeatQuestFace m={m} size={30} /><span>{nameOf(m)}</span></u></React.Fragment>; })}</div><p><BeatQuestComboKind c={P.c} /> {beatQuestComboSay(P.c)}</p><small><span>合体技の一覧に載った</span><span>▼</span></small></div> : null}
       {fresh && ph && ph[0] !== 'found' ? <button type="button" className="skip" data-beat-quest-ex-skip onClick={(e) => { e.stopPropagation(); finish(); }}>飛ばす</button> : null}
     </div>
   );
