@@ -131,11 +131,90 @@ const DYE_V2_REGION_DYE = {
 // 新しい部位で「引き継がずに元の絵の色のまま」を選んだ印。引き継ぎの計算のあとで「色なし」に読み替える
 const MASU_COLOR_KEEP = 'keep';
 const _colorOrNone = (c) => (c === MASU_COLOR_KEEP ? null : c);
+// ここから下の3つは、裏の作業(15-dye-and-art.jsx の _dyeRecolorWorkerGet)へも文字のまま渡す。渡した物(_exactDyeMaskRegion)のほかは、外の名前を使わない
+// 使い終わった大きな入れ物を、片づけの順番を待たずにその場で手放す(待つと、次の入れ物と重なってメモリの山が高くなる)。できない端末では何もしない
+const _letGoPixels = (...list) => { for (const x of list) { try { if (x && x.buffer && typeof x.buffer.transfer === 'function') x.buffer.transfer(0); } catch (_) { /* 片づけを待つだけ */ } } };
+// マスクの全画素を、部位の番号(どこでもなければ -1)にする。画素は64行ずつ読む(元の大きさの画素を丸ごと持たない)
+const _smoothMaskLabels = (context, W, H, count) => {
+  const L = new Int8Array(W * H).fill(-1);
+  for (let y0 = 0; y0 < H; y0 += 64) {
+    const rows = Math.min(64, H - y0), px = context.getImageData(0, y0, W, rows).data;
+    for (let i = 0, at = y0 * W; i < W * rows; i++) { const r = _exactDyeMaskRegion(px, i * 4); L[at + i] = r < count ? r : -1; }
+    _letGoPixels(px);
+  }
+  return L;
+};
+// ink … 縮めた絵の透明度(w×h)
+const _smoothMaskParts = async (L, W, H, w, h, count, ink, put, from) => {
+  // 元の1画素を、縮めた先の近い2画素ずつへ、近さに応じて分ける(重みは縦横それぞれ合わせて16)
+  const axis = (from, to) => {
+    const at = new Int16Array(from), near = new Uint8Array(from), sum = new Float32Array(to);
+    for (let i = 0; i < from; i++) {
+      const f = Math.max(0, Math.min(to - 1, (i + 0.5) * to / from - 0.5)), a = Math.min(to - 1, Math.floor(f));
+      at[i] = a; near[i] = a + 1 < to ? 16 - Math.round((f - a) * 16) : 16;
+      sum[a] += near[i]; if (a + 1 < to) sum[a + 1] += 16 - near[i];
+    }
+    return { at, near, sum };
+  };
+  const ax = axis(W, w), ay = axis(H, h), alpha = new Uint8ClampedArray(w * h);
+  // 1つの升に入る数の上限が 65535 に収まる縮め方なら、2バイトで数える(メモリが半分)。敷く部位が無い子では、敷く分の入れ物を作らない
+  const Box = 256 * (Math.ceil(W / w) + 2) * (Math.ceil(H / h) + 2) < 65536 ? Uint16Array : Uint32Array, split = Object.keys(from).length > 0;
+  const covered = new Box(w * h), acc = new Box(w * h), lower = new Box(w * h), laid = split ? new Box(w * h) : null, below = split ? new Box(w * h) : null;
+  // 部位ごとに画素の番号を並べておき、その部位の画素だけをなぞる(部位の数だけマスク全体をなぞると、最初の1回が部位3つの子の2倍かかった・2026-12-23)
+  const start = new Uint32Array(count + 1);
+  for (let i = 0; i < L.length; i++) if (L[i] >= 0) start[L[i] + 1]++;
+  for (let r = 0; r < count; r++) start[r + 1] += start[r];
+  const order = new Uint32Array(start[count]), fill = start.slice();
+  for (let i = 0; i < L.length; i++) if (L[i] >= 0) order[fill[L[i]]++] = i;
+  _letGoPixels(L);
+  const splat = (r, out) => {
+    for (let j = start[r], end = start[r + 1]; j < end; j++) {
+      const i = order[j], y = (i / W) | 0, x = i - y * W;
+      const o = ay.at[y] * w + ax.at[x], wy = ay.near[y], wx = ax.near[x];
+      out[o] += wx * wy;
+      if (wx < 16) out[o + 1] += (16 - wx) * wy;
+      if (wy < 16) { out[o + w] += wx * (16 - wy); if (wx < 16) out[o + w + 1] += (16 - wx) * (16 - wy); }
+    }
+  };
+  for (let r = 0; r < count; r++) splat(r, covered);
+  for (let k = 0; k < count; k++) {
+    if (k) for (let i = 0; i < lower.length; i++) lower[i] += acc[i]; // 先に塗った部位の割合の合計
+    acc.fill(0);
+    splat(k, acc);
+    const root = (r) => (from[r] === undefined ? r : from[r]);
+    const kin = Array.from({ length: count }, (_, r) => r > k && root(r) === root(k));
+    const under = kin.some(Boolean);
+    if (under) { laid.set(acc); kin.forEach((on, r) => { if (on) splat(r, laid); }); }
+    if (below) below.fill(0);
+    for (let r = 0; r < k; r++) if (root(r) === root(k)) splat(r, below);
+    alpha.fill(0);
+    // 画素の番号は上の行から並ぶので、この部位のある行だけを見る(となりの1行ぶん広げる)
+    const none = start[k] === start[k + 1];
+    const from0 = none ? 0 : Math.max(0, ay.at[(order[start[k]] / W) | 0] - 1) * w, to0 = none ? 0 : Math.min(h, ay.at[(order[start[k + 1] - 1] / W) | 0] + 3) * w;
+    for (let i = from0; i < to0; i++) {
+      // 下へ敷くのは、自分の画素のとなり1つ先まで(絵を引き伸ばして描いたときにも、すき間が出ないように)
+      if (!(acc[i] || (under && (acc[i - 1] || acc[i + 1] || acc[i - w] || acc[i + w]))) || ink[i] < 20) continue;
+      // 絵の外との境は、絵の透明度のほうでなめらかになっているので、染まる部位だけで割合を出す
+      const all = ink[i] < 250 ? covered[i] : ax.sum[i % w] * ay.sum[(i / w) | 0];
+      const s = Math.min(1, (under ? laid[i] : acc[i]) / Math.max(1, all));
+      if (!acc[i] && s < 0.95) continue; // となりの画素へ敷くのは、分かれた部位だけで埋まっている所だけ(ほかの部位へはみ出さない)
+      // 重ねて描くので、割合のままだと境目に元の絵の色が残る。となりの割合ぶん濃くして、残りを薄める。
+      //   下に同じ部位から分かれた部位が敷いてある分(kin)は、元の絵の色が見えないので濃くしない
+      //   先に塗った部位(low)との境目は半分だけ、あとで塗る部位(high)との境目は多めに濃くする。どちらも同じだけ濃くすると、あとの部位が太って見えた
+      const kin1 = (below ? below[i] : 0) / Math.max(1, all), low = Math.max(0, lower[i] / Math.max(1, all) - kin1);
+      const high = Math.max(0, covered[i] / Math.max(1, all) - s - kin1 - low);
+      const other = Math.max(0, 1 - s - kin1);
+      alpha[i] = Math.round(255 * Math.min(1, s + s * (other - low * 0.5) + s * high * (1 - s)));
+    }
+    await put(k, alpha);
+  }
+  _letGoPixels(order, covered, acc, lower, laid, below, alpha);
+};
 // マスクを元の細かさで読み、w×h の1画素ごとに、部位の割合(0〜255)を部位の数だけ返す。
 //   put(部位, Uint8ClampedArray) を部位ごとに呼ぶ(入れ物は使い回す。全部位ぶんを同時に持たない)。読めなければ false
 //   from … 引き継ぎの表(DYE_V2_FALLBACK の1体ぶん)。同じ部位から分かれた部位どうしの境目では、先に塗る(番号が小さい)ほうを下まで敷く。
 //   敷かないと、同じ色で染めたときに、分けた所へ元の絵の色の細い線が見えた(モッチーの首・2026-12-22)
-const _smoothExactMaskAlphas = async (url, w, h, count, src, put, from = {}) => {
+const _smoothExactMaskAlphas = async (url, w, h, count, ink, put, from = {}) => {
   try {
     const image = await new Promise((res, rej) => { const im = new window.Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
     const W = image.naturalWidth || image.width, H = image.naturalHeight || image.height;
@@ -143,71 +222,11 @@ const _smoothExactMaskAlphas = async (url, w, h, count, src, put, from = {}) => 
     const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context || !(W > 0) || !(H > 0)) return false;
     context.drawImage(image, 0, 0);
-    const L = new Int8Array(W * H).fill(-1);
-    // 画素は64行ずつ読む(元の大きさの画素を丸ごと持たない)
-    for (let y0 = 0; y0 < H; y0 += 64) {
-      const rows = Math.min(64, H - y0), px = context.getImageData(0, y0, W, rows).data;
-      for (let i = 0, at = y0 * W; i < W * rows; i++) { const r = _exactDyeMaskRegion(px, i * 4); L[at + i] = r < count ? r : -1; }
-    }
+    const L = _smoothMaskLabels(context, W, H, count);
     canvas.width = canvas.height = 0;
-    // 元の1画素を、縮めた先の近い2画素ずつへ、近さに応じて分ける(重みは縦横それぞれ合わせて16)
-    const axis = (from, to) => {
-      const at = new Int16Array(from), near = new Uint8Array(from), sum = new Float32Array(to);
-      for (let i = 0; i < from; i++) {
-        const f = Math.max(0, Math.min(to - 1, (i + 0.5) * to / from - 0.5)), a = Math.min(to - 1, Math.floor(f));
-        at[i] = a; near[i] = a + 1 < to ? 16 - Math.round((f - a) * 16) : 16;
-        sum[a] += near[i]; if (a + 1 < to) sum[a + 1] += 16 - near[i];
-      }
-      return { at, near, sum };
-    };
-    const ax = axis(W, w), ay = axis(H, h), covered = new Uint32Array(w * h), acc = new Uint32Array(w * h), laid = new Uint32Array(w * h), below = new Uint32Array(w * h), lower = new Uint32Array(w * h), alpha = new Uint8ClampedArray(w * h);
-    // 部位ごとに画素の番号を並べておき、その部位の画素だけをなぞる(部位の数だけマスク全体をなぞると、最初の1回が部位3つの子の2倍かかった・2026-12-23)
-    const start = new Uint32Array(count + 1);
-    for (let i = 0; i < L.length; i++) if (L[i] >= 0) start[L[i] + 1]++;
-    for (let r = 0; r < count; r++) start[r + 1] += start[r];
-    const order = new Uint32Array(start[count]), fill = start.slice();
-    for (let i = 0; i < L.length; i++) if (L[i] >= 0) order[fill[L[i]]++] = i;
-    const splat = (r, out) => {
-      for (let j = start[r], end = start[r + 1]; j < end; j++) {
-        const i = order[j], y = (i / W) | 0, x = i - y * W;
-        const o = ay.at[y] * w + ax.at[x], wy = ay.near[y], wx = ax.near[x];
-        out[o] += wx * wy;
-        if (wx < 16) out[o + 1] += (16 - wx) * wy;
-        if (wy < 16) { out[o + w] += wx * (16 - wy); if (wx < 16) out[o + w + 1] += (16 - wx) * (16 - wy); }
-      }
-    };
-    for (let r = 0; r < count; r++) splat(r, covered);
-    for (let k = 0; k < count; k++) {
-      if (k) for (let i = 0; i < lower.length; i++) lower[i] += acc[i]; // 先に塗った部位の割合の合計
-      acc.fill(0);
-      splat(k, acc);
-      const root = (r) => (from[r] === undefined ? r : from[r]);
-      const kin = Array.from({ length: count }, (_, r) => r > k && root(r) === root(k));
-      const under = kin.some(Boolean);
-      if (under) { laid.set(acc); kin.forEach((on, r) => { if (on) splat(r, laid); }); }
-      below.fill(0);
-      for (let r = 0; r < k; r++) if (root(r) === root(k)) splat(r, below);
-      alpha.fill(0);
-      // 画素の番号は上の行から並ぶので、この部位のある行だけを見る(となりの1行ぶん広げる)
-      const none = start[k] === start[k + 1];
-      const from0 = none ? 0 : Math.max(0, ay.at[(order[start[k]] / W) | 0] - 1) * w, to0 = none ? 0 : Math.min(h, ay.at[(order[start[k + 1] - 1] / W) | 0] + 3) * w;
-      for (let i = from0; i < to0; i++) {
-        // 下へ敷くのは、自分の画素のとなり1つ先まで(絵を引き伸ばして描いたときにも、すき間が出ないように)
-        if (!(acc[i] || (under && (acc[i - 1] || acc[i + 1] || acc[i - w] || acc[i + w]))) || src[i * 4 + 3] < 20) continue;
-        // 絵の外との境は、絵の透明度のほうでなめらかになっているので、染まる部位だけで割合を出す
-        const all = src[i * 4 + 3] < 250 ? covered[i] : ax.sum[i % w] * ay.sum[(i / w) | 0];
-        const s = Math.min(1, (under ? laid[i] : acc[i]) / Math.max(1, all));
-        if (!acc[i] && s < 0.95) continue; // となりの画素へ敷くのは、分かれた部位だけで埋まっている所だけ(ほかの部位へはみ出さない)
-        // 重ねて描くので、割合のままだと境目に元の絵の色が残る。となりの割合ぶん濃くして、残りを薄める。
-        //   下に同じ部位から分かれた部位が敷いてある分(kin)は、元の絵の色が見えないので濃くしない
-        //   先に塗った部位(low)との境目は半分だけ、あとで塗る部位(high)との境目は多めに濃くする。どちらも同じだけ濃くすると、あとの部位が太って見えた
-        const kin1 = below[i] / Math.max(1, all), low = Math.max(0, lower[i] / Math.max(1, all) - kin1);
-        const high = Math.max(0, covered[i] / Math.max(1, all) - s - kin1 - low);
-        const other = Math.max(0, 1 - s - kin1);
-        alpha[i] = Math.round(255 * Math.min(1, s + s * (other - low * 0.5) + s * high * (1 - s)));
-      }
-      put(k, alpha);
-    }
+    await _smoothMaskParts(L, W, H, w, h, count, ink, put, from);
     return true;
   } catch (_) { return false; }
 };
+// 画素の並びから、透明度だけを抜き出す
+const _inkOf = (src) => { const ink = new Uint8Array(src.length >> 2); for (let i = 0; i < ink.length; i++) ink[i] = src[i * 4 + 3]; return ink; };
