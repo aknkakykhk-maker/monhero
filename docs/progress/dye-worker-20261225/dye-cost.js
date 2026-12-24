@@ -1,0 +1,19 @@
+// 部位の絵を、前の計算・今の画面側・裏の作業の3通りで作り、1画素ずつ比べる。通信はこの中で返す
+const R=process.env.MH_ROOT,fs=require('fs'),path=require('path'),kind=process.argv[2]||'chromium';
+const pw=require(process.env.PW||'playwright');
+const M={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.webp':'image/webp','.png':'image/png','.PNG':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg'};
+const o=fs.readFileSync(__dirname+'/dye-old.jsx','utf8'),a=o.indexOf('const _smoothExactMaskAlphas = async'),old=o.slice(a,o.indexOf('  } catch (_) { return false; }\n};',a)+35).replace('_smoothExactMaskAlphas','__oldSmooth');
+(async()=>{const b=await pw[kind].launch(kind==='chromium'?{executablePath:'/opt/pw-browsers/chromium'}:{});const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
+if(!process.env.MH_NONET||await fetch('https://example.com',{signal:AbortSignal.timeout(3000)}).then(()=>1,()=>0)){console.log('外の網があるので止める');process.exit(1);}
+await new Promise((s)=>require('http').createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(R)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'content-type':M[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f));}).listen(8972,'127.0.0.1',s));
+const p=await c.newPage(),err=[];p.on('pageerror',(e)=>err.push(String(e).slice(0,200)));await p.goto('http://127.0.0.1:8972/monster-hero/index.html',{waitUntil:'domcontentloaded',timeout:120000});
+await p.waitForFunction(()=>typeof getDyeRegionMasks==='function'&&typeof ALL_PLAYER_MONSTERS==='object',null,{timeout:120000});
+
+const os=require('child_process');const mem=()=>{let s=0;const L=os.execSync('ps -eo pid=,args=').toString().split('\n').filter((l)=>/chromium|chrome|WebKit|MiniBrowser|headless_shell/i.test(l)&&!/node |ps -eo/.test(l));for(const l of L){const id=l.trim().split(' ')[0];try{s+=+(/^Pss:\s+(\d+)/m.exec(fs.readFileSync('/proc/'+id+'/smaps_rollup','utf8'))||[0,0])[1]/1024;}catch{}}return s;};
+const N=+(process.argv[3]||0);await p.waitForTimeout(3000);const m0=mem();let mx=m0,on=true;const loop=(async()=>{while(on){mx=Math.max(mx,mem());await new Promise((r)=>setTimeout(r,60));}})();
+const r=await p.evaluate(async(N)=>{const L=[];try{new PerformanceObserver((l)=>{for(const e of l.getEntries())L.push(e.duration);}).observe({entryTypes:['longtask']});}catch(_){}
+let gap=0,sum=0,last=performance.now(),run=true;const tick=()=>{const t=performance.now(),g=t-last;last=t;if(g>50){sum+=g;gap=Math.max(gap,g);}if(run)setTimeout(tick,0);};tick();
+const col=['#ff5a7a','#5ad1ff','#ffe066','#8cff8c','#c08cff','#ffa04a','#4affd0','#ff9ad5'];const ids=(N===1?['Pandora']:N===2?['Pandora','Tiger']:Object.keys(DYE_V2_SMOOTH_IDS)).map((id)=>[id,ALL_PLAYER_MONSTERS[id]||Object.values(ALL_PLAYER_MONSTERS).find((m)=>(m.baseId||m.id)===id)]).filter((x)=>x[1]).slice(0,N||99);
+const t0=performance.now(),T=[],TM=[];await Promise.all(ids.map(async([id,m])=>{const u=m.imageUrl||m.image||m.img||m.imgUrl||Object.values(m).find((v)=>typeof v==='string'&&/\.(webp|png)/i.test(v));const n=MASU_COLOR_REGION_HUES[id].length;const a=getDyeRegionMasks(id,u).then((x)=>{TM.push(performance.now()-t0);return x;});const b=Array.from({length:n},(_,k)=>getRecoloredImage(u,col[k%8],id,k));await Promise.all([a,...b]);T.push(performance.now()-t0);}));await new Promise((s)=>setTimeout(s,60));run=false;T.sort((a,b)=>a-b);return{n:ids.length,最初の子:Math.round(T[0]),全員:Math.round(T[T.length-1]),部位の絵の全員:Math.round(Math.max(...TM)),止まりの合計:Math.round(sum),最長:Math.round(gap)};},N);
+await p.waitForTimeout(300);on=false;await loop;await p.waitForTimeout(3000);console.log(JSON.stringify(r),'メモリ はじめ',Math.round(m0),'山 +'+Math.round(mx-m0),'絶対',Math.round(mx),'3秒後 +'+Math.round(mem()-m0));
+await b.close();process.exit(0);})().catch((e)=>{console.log('失敗',String(e).slice(0,500));process.exit(1);});
