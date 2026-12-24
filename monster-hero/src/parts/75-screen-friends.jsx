@@ -18,6 +18,38 @@ const FriendPresenceTag = ({ info, className = '' }) => (info ? (
     <span className="truncate">{info.text}</span>
   </small>
 ) : null);
+// ==== いましていること(絵つき・2026-12-25 r1223-594・604)。言葉と場所の絵は 34 の friendsNowView ====
+//   一覧 … 名前・していること・中身の3行と絵1つ / プロフィール … 上の絵が「いま」に変わる。場所の絵が無い時は今までの形
+const FRIEND_NOW_CSS = `
+html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
+.fn-bg{position:absolute;z-index:-1;inset:0;border-radius:10px;background-size:cover}.fn-bg::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0b1512f2 0 46%,#0b151299 62%,#0b151226 80%)}
+.fn-t{min-width:0;flex:1;padding-left:2px}.fn-t>*{display:block}
+.fn-t>b{overflow:hidden;color:#fff6dc;font-size:15px;font-weight:900;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}.fn-t>b.long{font-size:13px}
+.fn-t>em{color:#7fe0a0;font-size:11px;font-style:normal;font-weight:800;line-height:1.45;white-space:nowrap}.fn-t>em>i{margin-left:10px;font-style:normal}
+.fn-t>strong{color:#fff6dc;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.fn-t>strong.long{font-size:11px}
+.fn-t>small{overflow:hidden;color:#fde68a;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.fn-art{position:relative;display:flex;flex:none;width:84px;height:64px;align-items:flex-end;justify-content:center}
+.fn-art .mon{width:64px;max-width:none;height:64px;object-fit:contain;object-position:50% 100%;--mh-art-py:100%;filter:drop-shadow(0 3px 2px #000a)}
+.fn-art.many .mon{width:40px;height:44px;margin:0 -6px}.fn-art.many .mon:first-child{z-index:1;order:2;width:56px;height:60px}.fn-art.many .mon:nth-child(n+3){order:3}
+.fn-art .stand{width:auto;max-width:none;height:70px;margin-bottom:-3px}
+.fn-jk{position:relative;width:60px;height:60px;border-radius:8px;box-shadow:0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c,0 5px 6px 2px #000a}.fn-jk>img{width:100%;height:100%;border-radius:8px;object-fit:cover}
+.fn-jk>i{position:absolute;right:-7px;bottom:-5px;padding:1px 6px;border-radius:6px;color:#fff;font-size:10px;font-style:normal;font-weight:900;line-height:1.5;box-shadow:0 0 0 1.5px #0a0d0c;white-space:nowrap}.fn-jk>i.long{padding-inline:4px;letter-spacing:-.05em}
+.fn-stage>.bg{height:100%;-webkit-mask:none;mask:none;border-radius:9px}.fn-stage .rfb-me-stage{height:172px}.fn-stage .rfb-me-face{width:112px;height:112px}
+.fn-stage .fn-art{width:100%;height:100%;padding-bottom:14px}.fn-stage .fn-art .mon{width:136px;height:136px}.fn-stage .fn-art .stand{height:158px;margin-bottom:-8px}
+.fn-stage .fn-art.many .mon{width:54px;height:70px;margin:0 -13px}.fn-stage .fn-art.many .mon:first-child{width:96px;height:112px}
+.fn-stage .fn-jk{width:116px;height:116px}.fn-stage .fn-jk>i{right:-10px;padding:1px 8px;font-size:13px}
+.fn-now{display:flex;min-height:44px;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 12px;border-radius:0 0 9px 9px;background:#0b1512e0}
+.fn-now>em{flex:none;color:#7fe0a0;font-size:13px;font-style:normal;font-weight:900}.fn-now>b{min-width:0;color:#fff6dc;font-size:16px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}.fn-now>small{flex:none;margin-left:auto;color:#cdbf9b;font-size:11px;font-weight:700}
+@media(max-width:359px){.fn-t>em>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
+@media(orientation:landscape) and (max-height:600px){.fn-stage .rfb-me-stage{height:140px}.fn-stage .rfb-me-face{width:96px;height:96px}.fn-stage .fn-art .mon{width:116px;height:116px}.fn-stage .fn-art .stand{height:128px}.fn-stage .fn-jk{width:104px;height:104px}}
+`;
+// 絵1つ。曲=ジャケットと難易度 / モンスター(遠征は顔ぶれ) / 助手の部屋=その助手。中身が無い時は、その人の好きなモンスター
+function FriendNowArt({ view, favorite = null, big = false }) {
+  if (view.song) return <span className="fn-art"><span className="fn-jk"><img src={big ? rhythmSongArtSrc(view.song) || rhythmSongArtThumbSrc(view.song) : rhythmSongArtThumbSrc(view.song)} alt="" draggable={false}/><i className={view.diff.id.length > 7 ? 'long' : undefined} style={{ background: (RFB_DIFF[view.diff.id] || [])[1] || '#444' }}>{view.diff.id}</i></span></span>;
+  if (view.assistant) return <span className="fn-art"><img className="stand" src={assistantFullBodyImageOf(view.assistant, '')} alt="" draggable={false}/></span>;
+  const mons = (view.mons.length ? view.mons : [favorite]).map((id) => (id ? ALL_PLAYER_MONSTERS[id] : null)).filter(Boolean).slice(0, big ? 4 : 3);
+  return <span className={`fn-art${mons.length > 1 ? ' many' : ''}`}>{mons.map((mon, i) => <RfbArt key={`${mon.id}-${i}`} src={big ? mon.imgUrl || mon.iconUrl : monsterSmallIconUrl(mon)} maxHeight={big ? 136 : 64} className="mon"/>)}</span>;
+}
 // 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。34 の FRIEND_PRESENCE_SHOW_KEY に保存し、次の知らせから反映する
 function FriendPresenceShowSetting() {
   const [on, setOn] = React.useState(true);
@@ -28,7 +60,7 @@ function FriendPresenceShowSetting() {
         <span>いまの状態をフレンドに見せる</span>
         <input type="checkbox" checked={on} onChange={(e) => { const v = e.target.checked; setOn(v); try { storeSet(FRIEND_PRESENCE_SHOW_KEY, v, false); } catch {} }}/>
       </label>
-      <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('「⚡ オート周回中」「🎵 モンヒロビートで演奏中」などが、フレンドの一覧に出ます。切にすると「ログイン中」とだけ出ます。')}</p>
+      <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('遊んでいる曲や、育てているモンスターも見えます。')}<br/>{jaWrap('切にすると、「ログイン中」とだけ出ます。')}</p>
     </div>);
 }
 const FRIENDS_RESULT_TEXT = Object.freeze({
@@ -350,9 +382,14 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               <div className="min-w-0"><dt className="text-[9px] font-bold text-slate-400">{label}</dt>
                 <dd className={`truncate text-sm font-black ${color}`}>{value}</dd>
                 {sub ? <dd className="truncate text-[9px] font-bold text-slate-500">{sub}</dd> : null}</div>);
-            const buddy = homeRefreshOn();
+            const buddy = homeRefreshOn(), view = buddy ? friendsNowView(sum ? sum.place : null, sum ? sum.records : null, seen) : null;
             return (<>
-              {buddy && <section className="rfb-me-card rfb-buddy">
+              {view && <section data-friend-now className="rfb-me-card rfb-buddy fn-stage"><style>{FRIEND_NOW_CSS}</style>
+                <img className="bg" src={view.bg} alt="" draggable={false} style={{ objectPosition: view.pos }}/>
+                <div className="rfb-me-stage"><span className="rfb-me-face">{avatar(selected.otherId, 'h-full w-full', 'text-4xl')}</span><FriendNowArt view={view} favorite={fav ? fav.monsterId : null} big/></div>
+                <div className="fn-now"><em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined}>● {view.what}</em>{view.long ? <b style={JA_WRAP_STYLE}>{jaWrap(view.long)}</b> : null}{view.extra ? <small>{view.extra}</small> : null}</div>
+              </section>}
+              {buddy && !view && <section className="rfb-me-card rfb-buddy">
                 <img className="bg" src="images/home-refresh/home/profile-stage.webp" alt="" draggable={false}/>
                 <div className="rfb-me-stage"><span className="rfb-me-face">{avatar(selected.otherId, 'h-full w-full', 'text-4xl')}</span>
                   <span className={`rfb-me-mon${favBase ? '' : ' none'}`}>{favBase ? <RfbArt src={favBase.imgUrl || favBase.iconUrl} maxHeight={120} className="mon"/> : <GameMark id="paw" size={54}/>}
@@ -361,8 +398,8 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               <div className={`${SCREEN_PANEL_CLASS} flex flex-col items-center gap-2 text-center ${buddy ? 'rfb-buddy-name' : 'py-5'}`}>
                 {!buddy && avatar(selected.otherId, 'h-20 w-20', 'text-4xl')}
                 <b className="max-w-full truncate text-lg font-black text-white">{look.userName}</b>
-                <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`text-[11px] font-black ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{(seen.long || seen.text)}</span>
-                {seen.sub ? <span data-friend-presence-sub className="text-[10px] font-bold text-slate-400">{seen.sub}</span> : null}
+                {!view && <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`text-[11px] font-black ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{(seen.long || seen.text)}</span>}
+                {!view && seen.sub ? <span data-friend-presence-sub className="text-[10px] font-bold text-slate-400">{seen.sub}</span> : null}
                 {sum && sum.message ? <p data-friend-message className="max-w-full break-words rounded-xl bg-black/30 px-3 py-1.5 text-[12px] font-bold leading-snug text-pink-100">「{sum.message}」</p> : null}
                 {noteEdit && noteEdit.id === selected.otherId ? (
                   <div data-friend-note-form className="flex w-full max-w-[280px] gap-1">
@@ -526,6 +563,19 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     if (homeRefreshOn()) {
       const sum = summaries[view.otherId], seen = friendsPresenceText(sum ? sum.place : null, Math.max(sum ? sum.updatedAt : 0, look.lastSeenAt || 0), now, sum ? sum.records : null);
       const mon = extra && sum && sum.favorite ? ALL_PLAYER_MONSTERS[sum.favorite.monsterId] : null;
+      const scene = extra ? friendsNowView(sum ? sum.place : null, sum ? sum.records : null, seen) : null;
+      if (scene) return (
+        <div key={view.otherId} {...extra} className="rfb-person fn-row flex cursor-pointer items-center">
+          <span className="fn-bg" aria-hidden="true" style={{ backgroundImage: `url(${scene.bg})`, backgroundPosition: scene.pos }}/>
+          <span className="rfb-face on">{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
+          <div className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}>{look.userName}</b>
+            <em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined}>● {scene.what}{scene.extra ? <i>{scene.extra}</i> : null}</em>
+            {scene.main ? <strong className={scene.main.length > 18 ? 'long' : undefined} style={JA_WRAP_STYLE}>{jaWrap(scene.main)}</strong> : null}
+            {notes[view.otherId] ? <small data-friend-note-label>{notes[view.otherId]}</small> : null}</div>
+          <FriendNowArt view={scene} favorite={mon ? sum.favorite.monsterId : null}/>
+          {right}
+        </div>
+      );
       return (
         <div key={view.otherId} {...(extra || {})} className={`rfb-person flex items-center${extra ? ' cursor-pointer' : ''}`}>
           <span className={`rfb-face${seen.online ? ' on' : ''}`}>{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
@@ -558,6 +608,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   };
   return (
     <div data-mh-screen data-rfb={homeRefreshOn() ? 'friends' : undefined} data-friends-phase="ready" className={SCREEN_SHELL_CLASS}>
+      {homeRefreshOn() && <style>{FRIEND_NOW_CSS}</style>}
       <ScreenHead title="フレンド" accent="text-pink-300" onBack={onBack} backLabel="プロフィールへ戻る"/>
       <div className="mb-2 shrink-0"><AssistantBubble scene="friends" compact/></div>
       <ScreenTabs items={tabs} value={tab} onChange={(id) => { setTab(id); setNotice(null); }}/>

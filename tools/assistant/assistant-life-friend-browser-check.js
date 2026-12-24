@@ -332,12 +332,12 @@ const badgeProblems = (page) => page.evaluate(() => {
       await page.locator('[data-friend-row="mio-0001"]').waitFor({ timeout: 15000 });
       await page.waitForFunction(() => document.querySelectorAll('[data-friend-presence-auto]').length >= 2, null, { timeout: 8000 }).catch(() => {});
       { const t = await page.locator('[data-friend-row]').allInnerTexts();
-        check(`⑮ フレンドの一覧に「⚡ オート周回中」+下の行(周回中・開いたまま25分)と「🎵 演奏中」(${v.id})`, t.some(x => /あおい/.test(x) && /オート周回中/.test(x)) && t.some(x => /みお/.test(x) && /ホームを開いたまま 25分 操作なし/.test(x)) && t.some(x => /ゆうと/.test(x) && /演奏中/.test(x)), t.join(' | ').slice(0, 200)); }
+        check(`⑮ フレンドの一覧に「オート周回中」「遠征中」(開いたまま25分)「演奏中」が、場所の絵つきで(${v.id})`, t.some(x => /あおい/.test(x) && /オート周回中/.test(x)) && t.some(x => /みお/.test(x) && /遠征中/.test(x)) && (await page.locator('[data-friend-row] .fn-bg').count()) >= 3 && t.some(x => /ゆうと/.test(x) && /演奏中/.test(x)), t.join(' | ').slice(0, 200)); }
       await shot(page, `${v.id}-11-presence-list`);
       await page.locator('[data-friend-row="mio-0001"]').click();
-      await page.waitForFunction(() => document.querySelector('[data-friend-presence-sub]'), null, { timeout: 8000 }).catch(() => {});
-      // 遠征の公開(2026-12-25)から、開いたまま操作なしの人は「⚡ オート周回中」ではなく「🥾 遠征中」と出る(34-friends-api.jsx の FRIEND_EXPEDITION_TEXT)
-      check(`⑮ プロフィールの名前の下にも「🥾 遠征中」+「ホームを開いたまま 25分 操作なし」(${v.id})`, /🥾 遠征中/.test(await page.locator('[data-friend-presence]').first().innerText().catch(() => '')) && /ホームを開いたまま 25分 操作なし/.test(await page.locator('[data-friend-presence-sub]').first().innerText().catch(() => '')));
+      await page.waitForFunction(() => document.querySelector('[data-friend-now]'), null, { timeout: 8000 }).catch(() => {});
+      // 遠征の公開(2026-12-25)から、開いたまま操作なしの人は「⚡ オート周回中」ではなく「🥾 遠征中」と出る。絵つきの形(r1223-604)では、プロフィールの上の絵が場面に変わり、「操作なし」の行は出さない
+      check(`⑮ プロフィールの上の絵が「遠征中」の場面になり、「操作なし」の行は出ない(${v.id})`, /遠征中/.test(await page.locator('[data-friend-now] [data-friend-presence]').innerText().catch(() => '')) && (await page.locator('[data-friends-profile] [data-friend-presence-sub]').count()) === 0);
       await shot(page, `${v.id}-11b-presence-profile`);
       await page.locator('[data-alf-profile-visit]').waitFor({ timeout: 10000 });
       await page.waitForFunction(() => document.querySelector('[data-alf-profile-visit-why]') && !/読み込んで/.test(document.querySelector('[data-alf-profile-visit-why]').innerText), null, { timeout: 8000 }).catch(() => {});
@@ -413,12 +413,12 @@ const badgeProblems = (page) => page.evaluate(() => {
       await page.locator('[data-friend-row="mio-0001"]').waitFor({ timeout: 15000 });
       await page.waitForFunction(() => /みゅあの部屋/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => {});
       { const t = await page.locator('[data-friend-row]').allInnerTexts();
-        check(`⑰ フレンドの一覧に短い形「🏡 みゅあの部屋」「🏘 フレンドの家へ」「🗺 助手の町」(${v.id})`, t.some(x => /あおい/.test(x) && /🏡 みゅあの部屋/.test(x)) && t.some(x => /ゆうと/.test(x) && /🏘 フレンドの家へ/.test(x)) && t.some(x => /みお/.test(x) && /🗺 助手の町/.test(x)), t.join(' | ').slice(0, 200));
+        check(`⑰ フレンドの一覧に短い形「みゅあの部屋」「フレンドの家へ」「助手の町」(${v.id})`, t.some(x => /あおい/.test(x) && /みゅあの部屋/.test(x)) && t.some(x => /ゆうと/.test(x) && /フレンドの家へ/.test(x)) && t.some(x => /みお/.test(x) && /助手の町/.test(x)), t.join(' | ').slice(0, 200));
         const ng = await textProblems(page, '[data-friend-row]'); check(`⑰ 一覧の字がはみ出さない(${v.id})`, ng.length === 0, [...new Set(ng)].join(' / ')); }
       await shot(page, `${v.id}-17-life-list`);
       await page.locator('[data-friend-row="aoi-0001"]').click();
       await page.waitForFunction(() => /のぞいている/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
-      check(`⑰ プロフィールは文の形「🏡 みゅあの部屋をのぞいている」(${v.id})`, /🏡 みゅあの部屋をのぞいている/.test(await page.locator('[data-friend-presence]').first().innerText().catch(() => '')));
+      check(`⑰ プロフィールは文の形「みゅあの部屋をのぞいている」(${v.id})`, /みゅあの部屋をのぞいている/.test(await page.locator('[data-friend-now]').first().innerText().catch(() => '')));
       await shot(page, `${v.id}-17b-life-profile`);
       // 「家へ行く」の札は、プロフィールを開いて相手の家の様子を読み終えてから出る。重いときは数えるのが早すぎて
       // 1回だけ NG になった(2026-11-11 ミハリの見回り)。決まった時間ではなく、札が出るまで待ってから数える

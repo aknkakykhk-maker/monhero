@@ -40,6 +40,16 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 07:30", type:'update', group:'other', title:'フレンドが何をしているか、絵つきで見えます', status:'new', releaseFlag:'friends', helpId:'friends',
+    assistantNotice:{ id:'update_notice_friend_now_v1', type:'content' },
+    items:[
+      'フレンドの一覧とプロフィールに、いましていることの絵が出ます。',
+      '演奏中は曲名・ジャケット・難易度、モンヒロサクセスで育成中はモンスターと年月が見えます。',
+      'バトル中はモードとWAVE、遠征中は出ているモンスターが見えます。',
+      'あなたの分も、フレンドに同じように見えます。見せたくないときは、フレンドの「追加」にある「いまの状態をフレンドに見せる」を切にしてください。',
+    ],
+  },
+  {
     date: "2026-12-25 05:59", type:'update', group:'success', status:'new', minor:true, title:'染めたモンスターがいる試合の、始まりの引っかかりを減らしました',
     items:[
       'モンヒロサクセスで、染めたモンスターが出る試合の始まりに、画面が引っかかりにくくしました。色や絵は変わりません。',

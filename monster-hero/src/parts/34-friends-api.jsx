@@ -549,13 +549,15 @@ const FRIEND_PLACE_TEXT = Object.freeze({
   roomPrivate: '🔑 プライベート中',
   // クリスマスの事件簿・イベントページ(台帳 r1126-072 追記2)。裏クイックが回っていれば「⚡ オート周回中」の下の行に出る
   xmasNovel: '事件簿を読んでいる', xmasEvent: 'イベントページを見ている',
+  // モンヒロサクセス(ホームの上に開く画面・2026-12-25 r1223-594)。前は「ホームにいます」と出ていた
+  success: 'モンヒロサクセスで遊び中',
 });
 // オート周回中・長く操作なし(10分)のときの文。place は今いる画面のまま、records.au(周回中)・records.im(操作なしの分)で足す(バトル部ジンとすり合わせ)
 const FRIEND_AUTO_TEXT = '⚡ オート周回中';
 const FRIEND_EXPEDITION_TEXT = '🥾 遠征中'; // 遠征が入の時の、開いたまま操作なし(裏では周回しないので「オート周回中」と言わない)
 const FRIEND_IDLE_AUTO_MIN = 10;
 // 長く操作がないときに「◯◯を開いたまま」と書く場所。演奏中・対戦中は変えない
-const FRIEND_IDLE_OPEN_TEXT = Object.freeze({ xmasNovel: '事件簿', xmasEvent: 'イベントページ', home: 'ホーム', rhythm: 'モンヒロビート', multi: 'モンヒロビート', room: '部屋', roomPrivate: '合言葉の部屋', card: 'MFバトルカード', masu: 'マスモンの画面', market: 'マーケット', life: '助手ライフ', battle: 'バトル', other: 'ゲーム' });
+const FRIEND_IDLE_OPEN_TEXT = Object.freeze({ xmasNovel: '事件簿', xmasEvent: 'イベントページ', success: 'モンヒロサクセス', home: 'ホーム', rhythm: 'モンヒロビート', multi: 'モンヒロビート', room: '部屋', roomPrivate: '合言葉の部屋', card: 'MFバトルカード', masu: 'マスモンの画面', market: 'マーケット', life: '助手ライフ', battle: 'バトル', other: 'ゲーム' });
 // 最後に画面へ触れた時刻(端末の中だけ。送るのは「何分たったか」の数だけ)
 let _friendsLastInputAt = Date.now();
 if (typeof window !== 'undefined' && window.addEventListener) {
@@ -565,7 +567,7 @@ const friendsIdleMinutes = (now = Date.now()) => Math.max(0, Math.floor((now - _
 // 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。切なら place は 'other'(ログイン中)だけを送る
 const FRIEND_PRESENCE_SHOW_KEY = 'mh_friend_presence_show_v1';
 // 表(friend_profiles.place)の決まり(check)に無い場所。表へは 'other' で送り、records.pl に本当の場所を載せる
-const FRIEND_SUB_PLACES = Object.freeze(['card', 'cardBattle', 'room', 'rhythmPlay', 'life', 'roomPrivate', 'xmasNovel', 'xmasEvent']);
+const FRIEND_SUB_PLACES = Object.freeze(['card', 'cardBattle', 'room', 'rhythmPlay', 'life', 'roomPrivate', 'xmasNovel', 'xmasEvent', 'success']);
 // クリスマスのイベントページ(画面は RAID_JACK)・その上に重ねて開く事件簿にいるか('event' | 'novel' | '')。App が画面の出入りで知らせる(r1126-072 追記2)
 let _friendsXmasSpot = '';
 const friendsSetXmasSpot = (spot) => {
@@ -573,6 +575,18 @@ const friendsSetXmasSpot = (spot) => {
   if (next === _friendsXmasSpot) return;
   _friendsXmasSpot = next;
   try { if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-friend-spot')); } catch (error) { /* 2分ごとの知らせで届く */ }
+};
+// モンヒロサクセスを開いているか(60-app)・育成しているモンスターの種類とターン(MonheroSuccessScreen)。2026-12-25 r1223-594
+//   開いた・閉じた・育成に入った時だけ知らせ直す。月が進んだだけでは送らない(2分ごとの知らせに載る)。付けた名前は自由に書ける字なので持たない
+let _friendsSuccessOpen = false;
+let _friendsSuccessRun = null;
+const friendsSuccessChanged = () => { try { if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-friend-spot')); } catch (error) { /* 2分ごとの知らせで届く */ } };
+const friendsSetSuccessOpen = (on) => { if (!!on === _friendsSuccessOpen) return; _friendsSuccessOpen = !!on; friendsSuccessChanged(); };
+const friendsSetSuccessRun = (species, turn) => {
+  const next = typeof species === 'string' && species ? { m: species, t: Math.max(1, Math.floor(Number(turn)) || 1) } : null;
+  const same = (next && next.m) === (_friendsSuccessRun && _friendsSuccessRun.m);
+  _friendsSuccessRun = next;
+  if (!same) friendsSuccessChanged();
 };
 // マルチの部屋で相手を待っているあいだ真(モンヒロビート・MFバトルカードの部屋が立てる)。次にフレンドへ知らせるとき、場所を「部屋で待ち中」にする
 let _friendsRoomWaiting = false;
@@ -624,13 +638,15 @@ const FRIEND_PUBLISH_MIN_MS = 15 * 1000;     // 場所や中身が変わって�
 const FRIEND_PUBLISH_BEFORE_SONG_MS = 300;
 const FRIEND_PUBLISH_AFTER_SONG_MS = 1500;
 const friendsSongPlaying = () => { try { return typeof window !== 'undefined' && !!window.__mhSongPlaying; } catch (e) { return false; } };
-// 画面(gameState)から、見せる場所の大分類へ。細かい画面名や曲名は見せない
+// 画面(gameState)から、見せる場所の大分類へ。曲名などの中身は friendsBuildNow(records.nw)が持つ
 const friendsPlaceOfScreen = (gameState) => {
   const name = typeof gameState === 'string' ? gameState : '';
   if (_friendsRoomPrivate && name !== 'RHYTHM_PLAY') return 'roomPrivate';
   if (_friendsRoomWaiting) return 'room';
   // プロフィールから「🏘 家へ遊びに行く」で訪ねているあいだも、助手ライフにいることにする
   if (_friendsLifeVisit > 0 && name !== 'RHYTHM_PLAY' && name !== 'CARD_BATTLE') return 'life';
+  // モンヒロサクセスは HOME と助手ライフの上に開く
+  if (name === 'HOME' && _friendsSuccessOpen) return 'success';
   // 助手ライフは HOME の上に開く器(56-assistant-life の data-assistant-life-screen)
   if (name === 'HOME' && typeof document !== 'undefined' && document.querySelector && document.querySelector('[data-assistant-life-screen]')) return 'life';
   if (name === 'HOME') return 'home';
@@ -642,9 +658,93 @@ const friendsPlaceOfScreen = (gameState) => {
   if (name === 'RHYTHM_PLAY') return 'rhythmPlay';
   if (name.startsWith('RHYTHM')) return 'rhythm';
   if (name === 'BREEDER_MARKET') return 'market';
+  if (name === 'BATTLE_SCORE_RANKING') return 'other'; // 順位を見ているだけ
   if (/^(MASU_|MB_MANAGEMENT|PASTURE_|MONSTER_|OWNED_MONSTERS)/.test(name)) return 'masu';
   if (/^(BATTLE|PICK_|QUICK_|SKIP_|WAVE_|UPGRADE_|REWARD_|CHAMPION|DEFEAT|RETIRE|TRAINING|TEACHING|AUTO_)/.test(name)) return 'battle';
   return 'other';
+};
+// ---- していることの中身(records.nw・2026-12-25 r1223-594) ----
+//   ['s', 曲, 難易度] / ['g', 育成中の種類, ターン] / ['b', モード, WAVE, 勇者モン] / ['x', 遠征の顔ぶれ(4体まで)]
+//   番号だけを短い並びで載せる(100字くらい)。表・SQL は増やさない。古い版は知らない項目を読み飛ばす。「見せる」が切なら送らない
+const FRIEND_NOW_ID_RE = /^[A-Za-z0-9_-]{1,60}$/;
+const FRIEND_NOW_SONG_FROM = Object.freeze(['demo', 'multi', 'raid', 'dungeon']); // 練習・調整・試作・鑑賞の曲は載せない
+const FRIEND_NOW_TEAM_MAX = 4;
+const friendsNowMon = (id) => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(ALL_PLAYER_MONSTERS, id) ? id : '');
+// 公開中の曲だけ(公開前の曲の名前を、送る側でも受け取る側でも出さない)
+const friendsNowSong = (id) => { try { return typeof id === 'string' && typeof RHYTHM_SONGS !== 'undefined' ? rhythmDemoSongs(RHYTHM_SONGS).find((song) => song && song.songId === id) || null : null; } catch (error) { return null; } };
+const friendsNowDifficulty = (id) => [...(typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : []), ...RHYTHM_DIFFICULTIES].find((d) => d && d.id === id) || null;
+const friendsNowMode = (id) => { const mode = typeof id === 'string' && id && typeof battleModeInfo === 'function' ? battleModeInfo(id) : null; return mode && mode.id === id ? mode : null; };
+// 送る側。place=friendsPlaceOfScreen の値 / play={song,difficulty,from} / battle={mode,wave,hero} / team=遠征の顔ぶれ(遠征が切なら空) / auto=周回中
+const friendsBuildNow = ({ place, play = null, battle = null, team = [], auto = false, idle = 0 }) => {
+  if (place === 'rhythmPlay') {
+    const song = play && FRIEND_NOW_SONG_FROM.includes(play.from) ? friendsNowSong(play.song && play.song.songId) : null;
+    const diff = song && play.difficulty ? friendsNowDifficulty(play.difficulty.id) : null;
+    return song && diff ? ['s', song.songId, diff.id] : null;
+  }
+  if (place === 'cardBattle') return null;
+  const fight = () => (battle && friendsNowMode(battle.mode) ? ['b', battle.mode, Math.min(9999, friendsInt(battle.wave)), friendsNowMon(battle.hero)] : null);
+  if (auto) return fight();
+  if (idle >= FRIEND_IDLE_AUTO_MIN) {
+    const mons = (Array.isArray(team) ? team : []).map(friendsNowMon).filter(Boolean).slice(0, FRIEND_NOW_TEAM_MAX);
+    return mons.length ? ['x', ...mons] : null;
+  }
+  if (place === 'success') return _friendsSuccessRun && friendsNowMon(_friendsSuccessRun.m) ? ['g', _friendsSuccessRun.m, Math.min(9999, _friendsSuccessRun.t)] : null;
+  return place === 'battle' ? fight() : null;
+};
+// 受け取る側。知らない曲・モード・モンスターは捨てて null(今までの文へ戻る)
+const friendsNormalizeNow = (raw) => {
+  if (!Array.isArray(raw) || raw.length > 6) return null;
+  const [k, a, b, c] = raw;
+  if (k === 's') return FRIEND_NOW_ID_RE.test(a) && friendsNowSong(a) && friendsNowDifficulty(b) ? { k, song: a, diff: b } : null;
+  if (k === 'g') return friendsNowMon(a) ? { k, mon: a, turn: Math.max(1, Math.min(9999, friendsInt(b))) } : null;
+  if (k === 'b') return friendsNowMode(a) ? { k, mode: a, wave: Math.min(9999, friendsInt(b)), mon: friendsNowMon(c) } : null;
+  if (k === 'x') { const mons = raw.slice(1).map(friendsNowMon).filter(Boolean).slice(0, FRIEND_NOW_TEAM_MAX); return mons.length ? { k, mons } : null; }
+  return null;
+};
+const friendsMonName = (id) => (friendsNowMon(id) ? ALL_PLAYER_MONSTERS[id].name || '' : '');
+// 中身の言葉。what=していること / main=曲名・モンスター・モード / extra=年月・WAVE(出せない時は空)
+const friendsNowWords = (nw) => {
+  if (!nw) return null;
+  if (nw.k === 's') { const song = friendsNowSong(nw.song); return { what: '演奏中', main: typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName || '', extra: '' }; }
+  if (nw.k === 'g') { const cal = typeof msxCalendar === 'function' ? msxCalendar(nw.turn) : null; return { what: '育成中', main: friendsMonName(nw.mon), extra: cal ? `${cal.year}年目 ${cal.month}月` : '' }; }
+  if (nw.k === 'b') return { what: 'バトル中', main: friendsNowMode(nw.mode).label || '', extra: nw.wave > 0 ? `WAVE ${nw.wave}` : '' };
+  return { what: '遠征中', main: `${friendsMonName(nw.mons[0])}${nw.mons.length > 1 ? 'たち' : ''}`, extra: '' };
+};
+// 場所の絵(どれもほかの画面で使っている絵)。無い場所(ホーム・部屋で待ち中など)は今までの石の札のまま
+const FRIEND_SCENES = Object.freeze({
+  beat: ['images/home-refresh/scenes/beat.webp', '100% 60%'], success: ['images/home-refresh/scenes/success.webp', '60% 62%'],
+  battle: ['images/home-refresh/home/arena.webp', '60% 70%'], trip: ['images/story-bg/bq_op_01_field.jpg', '50% 66%'],
+  card: ['images/home-refresh/scenes/card.webp', '50% 40%'], masu: ['images/home-refresh/scenes/management.webp', '70% 55%'],
+  market: ['images/home-refresh/scenes/market.webp', '20% 45%'], town: ['images/story-bg/monhero_plaza.jpg', '50% 60%'],
+});
+const FRIEND_ROOM_ART = Object.freeze(['atsu', 'dra', 'erubin', 'kiki', 'kyuko', 'momosuke', 'mua', 'sorashido']);
+// 中身が無い時(古い版の人・曲えらび中など)の言葉と場所の絵
+const FRIEND_PLACE_VIEW = Object.freeze({
+  rhythmPlay: ['beat', '演奏中', 'モンヒロビート'], rhythm: ['beat', '遊び中', 'モンヒロビート'], multi: ['beat', 'みんなで遊び中', 'モンヒロビート'],
+  battle: ['battle', '遊び中', 'バトル'], card: ['card', '遊び中', 'MFバトルカード'], cardBattle: ['card', '対戦中', 'MFバトルカード'],
+  success: ['success', '遊び中', 'モンヒロサクセス'], masu: ['masu', 'お世話中', 'マスモン'], market: ['market', '買い物中', 'マーケット'],
+});
+// 一覧とプロフィールの絵つきの形。ログイン中で場所の絵がある時だけ返す(null なら今までの形)
+//   { what, main, long(プロフィールの文の形), extra, bg, pos, song, diff, mons, assistant }
+const friendsNowView = (place, records, seen) => {
+  if (!seen || !seen.online) return null;
+  const nw = records && records.nw ? records.nw : null, words = friendsNowWords(nw);
+  const cut = (text) => text.replace(/^[^\s]+\s/, ''); // 頭の絵文字を外す
+  const make = (scene, w, art = {}) => ({ what: w.what, main: w.main || '', long: w.long || w.main || '', extra: w.extra || '', bg: scene[0], pos: scene[1], song: null, diff: null, mons: [], assistant: '', ...art });
+  if (seen.auto) {
+    if (nw && nw.k === 'x') return make(FRIEND_SCENES.trip, words, { mons: nw.mons });
+    if (seen.trip) return make(FRIEND_SCENES.trip, { what: '遠征中' });
+    return make(FRIEND_SCENES.battle, { what: 'オート周回中', main: nw && nw.k === 'b' ? words.main : (FRIEND_PLACE_VIEW[place] || [])[2] || '' }, { mons: nw && nw.k === 'b' && nw.mon ? [nw.mon] : [] });
+  }
+  if (nw && nw.k === 's' && place === 'rhythmPlay') return make(FRIEND_SCENES.beat, words, { song: friendsNowSong(nw.song), diff: friendsNowDifficulty(nw.diff) });
+  if (nw && nw.k === 'g' && place === 'success') return make(FRIEND_SCENES.success, words, { mons: [nw.mon] });
+  if (nw && nw.k === 'b' && place === 'battle') return make(FRIEND_SCENES.battle, words, { mons: nw.mon ? [nw.mon] : [] });
+  if (place === 'life') {
+    const spot = friendsLifeSpotText(records), room = records && records.lv === 'h' && FRIEND_ROOM_ART.includes(records.la) ? records.la : '';
+    return make(room ? [`images/life-room/${room}-yoko-day.webp`, '60% 40%'] : FRIEND_SCENES.town, { what: '助手ライフ', main: spot ? cut(spot[0]) : '', long: spot ? cut(spot[1]).replace(/^助手ライフで/, '') : '' }, { assistant: room });
+  }
+  const plain = FRIEND_PLACE_VIEW[place];
+  return plain ? make(FRIEND_SCENES[plain[0]], { what: plain[1], main: plain[2] }) : null;
 };
 // 「いまの場所」または「◯分前」の文。online は5分以内に知らせが来ているか
 // records … 受け取った records(au=オート周回中・im=操作なしの分)。オート周回中・10分以上操作なしなら「⚡ オート周回中」、下の行 sub に今の場所/開いたまま
@@ -652,10 +752,15 @@ const friendsPresenceText = (place, updatedAtMs, nowMs, records = null) => {
   const online = Number.isFinite(updatedAtMs) && updatedAtMs > 0 && nowMs - updatedAtMs < FRIENDS_ONLINE_MS;
   const playing = place === 'rhythmPlay' || place === 'cardBattle';
   if (online && records && !playing && (records.au || records.im >= FRIEND_IDLE_AUTO_MIN)) {
+    const trip = !records.au && typeof expeditionOn === 'function' && expeditionOn(), going = trip && records.nw && records.nw.k === 'x' ? friendsNowWords(records.nw) : null;
+    if (going) return { online: true, auto: true, trip: true, text: `${FRIEND_EXPEDITION_TEXT} ${going.main}`, sub: '' };
     const where = FRIEND_IDLE_OPEN_TEXT[place] || FRIEND_IDLE_OPEN_TEXT.other;
-    return { online: true, auto: true, text: !records.au && typeof expeditionOn === 'function' && expeditionOn() ? FRIEND_EXPEDITION_TEXT : FRIEND_AUTO_TEXT, sub: records.au ? (place && place !== 'other' && place !== 'home' ? FRIEND_PLACE_TEXT[place] : '') : `${where}を開いたまま ${records.im}分 操作なし` };
+    return { online: true, auto: true, ...(trip ? { trip: true } : {}), text: trip ? FRIEND_EXPEDITION_TEXT : FRIEND_AUTO_TEXT, sub: records.au ? (place && place !== 'other' && place !== 'home' ? FRIEND_PLACE_TEXT[place] : '') : `${where}を開いたまま ${records.im}分 操作なし` };
   }
   if (online && place === 'life') { const sp = friendsLifeSpotText(records); if (sp) return { online: true, text: sp[0], long: sp[1] }; }
+  // 中身がある時は短く「演奏中 曲名」「育成中 ライガー」(招待の行・訪ねた家の見出しにも出る)
+  const now = online && records && records.nw && { s: 'rhythmPlay', g: 'success', b: 'battle' }[records.nw.k] === place ? friendsNowWords(records.nw) : null;
+  if (now) return { online: true, text: `${now.what} ${now.main}` };
   if (online) return { online: true, text: FRIEND_PLACE_TEXT[place] || FRIEND_PLACE_TEXT.other };
   return { online: false, text: friendsLastSeenText(updatedAtMs, nowMs) };
 };
@@ -816,6 +921,7 @@ const friendsNormalizeRecords = (raw) => {
   return {
     pl: FRIEND_SUB_PLACES.includes(raw.pl) ? raw.pl : null,
     au: raw.au === 1 ? 1 : 0, im: Math.min(1440, friendsInt(raw.im)),
+    nw: friendsNormalizeNow(raw.nw),
     lv: FRIEND_LIFE_SPOTS.includes(raw.lv) ? raw.lv : '', la: typeof raw.la === 'string' && /^[a-z0-9_]{1,16}$/i.test(raw.la) ? raw.la : '',
     battle,
     rhythm: { played: friendsInt(raw.rhythm && raw.rhythm.played), songs, ach: friendsNormalizeAchievements(raw.rhythm && raw.rhythm.ach) },
@@ -826,7 +932,7 @@ const friendsNormalizeRecords = (raw) => {
 // 端末の持ち物から、フレンドに見せる情報を作る(書く内容はここで決まる)
 //  masuMons … 手持ちのマスモン / favoriteMasuId … 「好きなモンスター」に選んだ個体のid / playtime … normalizePlaytime の形
 // auto … オート周回(クイックの∞周回)が回っているか(60-app の quickRunProgressRef・ジン)/show … 「いまの状態をフレンドに見せる」
-const friendsBuildSummary = ({ place, masuMons, favoriteMasuId, playtime, message = '', records = null, auto = false, show = true }) => {
+const friendsBuildSummary = ({ place, masuMons, favoriteMasuId, playtime, message = '', records = null, auto = false, show = true, now = null }) => {
   let bestBond = 0, bestBondMon = '', bestPower = 0, bestPowerMon = '', favorite = null;
   (Array.isArray(masuMons) ? masuMons : []).forEach((masu) => {
     try {
@@ -845,12 +951,15 @@ const friendsBuildSummary = ({ place, masuMons, favoriteMasuId, playtime, messag
     } catch (error) { /* 壊れた1体のために、ほかの情報まで送れなくならないようにする */ }
   });
   const span = playtime && typeof playtime === 'object' ? playtime : {};
+  const idle = show && place !== 'rhythmPlay' && place !== 'cardBattle' ? Math.min(1440, friendsIdleMinutes()) : 0;
+  let nw = null;
+  try { nw = show ? friendsBuildNow({ ...(now || {}), place, auto: !!auto, idle }) : null; } catch (error) { nw = null; }
   const totalMs = Number(span.totalMs);
   return {
     place: show && Object.prototype.hasOwnProperty.call(FRIEND_PLACE_TEXT, place) ? place : 'other',
     au: show && auto ? 1 : 0,
     spot: show && place === 'life' ? friendsLifeSpotNow() : null,
-    im: show && place !== 'rhythmPlay' && place !== 'cardBattle' ? Math.min(1440, friendsIdleMinutes()) : 0,
+    im: idle, nw,
     startedOn: (typeof span.since === 'string' && FRIEND_DAY_RE.test(span.since)) ? span.since : null,
     playSeconds: Number.isFinite(totalMs) && totalMs >= 0 ? Math.floor(totalMs / 1000) : null,
     bestBond: bestBond > 0 ? bestBond : null, bestBondMon: bestBondMon || null,
@@ -877,7 +986,7 @@ const sbUpsertFriendProfile = async (breederIdRaw, summary) => {
     if (_friendProfileExtraUnavailable) await send(base);
     else {
       // MFバトルカードの場所は records.pl に載せる(records が無いときも、場所だけは載せる)
-      const now = { ...(sub ? { pl: sub } : {}), ...(summary.au ? { au: 1 } : {}), ...(summary.im ? { im: summary.im } : {}),
+      const now = { ...(sub ? { pl: sub } : {}), ...(summary.au ? { au: 1 } : {}), ...(summary.im ? { im: summary.im } : {}), ...(summary.nw ? { nw: summary.nw } : {}),
         ...(summary.spot && summary.spot.lv ? { lv: summary.spot.lv, ...(summary.spot.la ? { la: summary.spot.la } : {}) } : {}) };
       const records = Object.keys(now).length ? { ...(summary.records || {}), ...now } : summary.records;
       try { await send({ ...base, message: summary.message, records }); }

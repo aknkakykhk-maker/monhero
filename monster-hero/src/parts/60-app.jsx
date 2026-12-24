@@ -3199,10 +3199,13 @@ function MonsterHeroGame() {
     // 休む画面(M/B管理・神殿など)では進んでいないので、オート周回中にしない(r1126-072 追記2「止まっている画面で残らない」)
     try { const q = quickRunProgressRef.current; const gs = gameStateNowRef.current; auto = !!(q && !q.finished) && !(isQuickAnywhereScreen(gs) && !isQuickAnywhereRunScreen(gs)); } catch (error) { auto = false; }
     try { show = (await storeGet(FRIEND_PRESENCE_SHOW_KEY, true)) !== false; } catch (error) { show = true; }
+    // していることの中身(曲・WAVE・遠征の顔ぶれ)。r1223-594
+    let now = null;
+    try { now = latest.nowOf(); } catch (error) { now = null; }
     await sbUpsertFriendProfile(id, friendsBuildSummary({
       place: friendsPlaceOfScreen(latest.gameState), masuMons: latest.masuMons,
       favoriteMasuId: latest.favoriteMasuId, playtime: playtimeRef.current,
-      message: latest.profileMessage, records, auto, show,
+      message: latest.profileMessage, records, auto, show, now,
     }));
     // 端末ごとのプレイ時間(2台で遊ぶ人の合計を出すため)。表がまだ無ければ何もしない
     await sbUpsertFriendPlaytimeDevice(id, playtimeDeviceRef.current);
@@ -3219,7 +3222,7 @@ function MonsterHeroGame() {
     })();
     return () => { cancelled = true; };
   }, [gameState, friendsActive]);
-  // 助手ライフの中で場所が変わった(34-friends-api の friendsSetLifeSpot・2026-11-08 案A)ときも送り直す
+  // 助手ライフ・モンヒロサクセスの中で場所が変わった(34-friends-api の friendsSetLifeSpot・2026-11-08 案A)ときも送り直す
   const [friendSpotTick, setFriendSpotTick] = useState(0);
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -7366,6 +7369,7 @@ function MonsterHeroGame() {
   // モンヒロサクセスを開いているあいだは、曲はモンサクの鳴らす口(14-success-sound.jsx の SuccessSound)が決める。
   // 下の BGM の effect はそのあいだ曲を替えない(大会の試合の画面の「バトルの曲」も含む)。閉じたら SuccessSound が入る前の曲へ戻し、ここも鳴らし直す
   const [successScreenOpen, setSuccessScreenOpen] = useState(false);
+  useEffect(() => { friendsSetSuccessOpen(successScreenOpen); }, [successScreenOpen]);
   expeditionKindRef.current = expeditionKindOf(gameState, assistantLifeOpenNow, successScreenOpen); // 遠征の旅の記録(どこで遊んだか)
   const bgmKeyForState = (state, currentWave, enemyId, wavesDone, isGameOver, allowKeep = true) => {
     // 会話イベント中は画面(HOME/PROFILE)より優先してイベントBGMを鳴らす。
@@ -12460,12 +12464,18 @@ function MonsterHeroGame() {
     if (!expeditionTrial || (runStage && isRunStage(gameState))) return;
     closeExpeditionTrial(expeditionTrial); // 回していた周を締めるのは、下の「離れたら締める」
   }, [expeditionTrial, runStage, gameState]);
+  // 遠征の顔ぶれ(勇者モン・供モン)。遠征の画面と、フレンドに見せる「遠征中」で同じ物を使う
+  const expeditionTeamNow = () => {
+    const hero = resolveRosterEntryToMon(autoSettings?.quickRun?.heroRosterEntry);
+    const allies = (Array.isArray(autoSettings?.allies) ? autoSettings.allies : []).map(ally => resolveRosterEntryToMon(ally?.rosterEntry)).filter(Boolean);
+    const same = (a, b) => (a.masuId != null || b.masuId != null ? String(a.masuId) === String(b.masuId) : a.id === b.id), first = hero || (monsterRosterIds || []).map(resolveRosterEntryToMon).find(Boolean);
+    return { hero, allies, team: [first, ...allies].filter(Boolean).filter((mon, i, list) => list.findIndex(other => same(mon, other)) === i).slice(0, 4) };
+  };
+  friendLatestRef.current.nowOf = () => ({ play: rhythmPlay, battle: runStage ? { mode: runMode, wave, hero: mainHero?.id } : null, team: expeditionOn() ? expeditionTeamNow().team.map(mon => mon.id) : [] });
   const expeditionApi = {
     load: async () => {
-      const state = await flushExpeditionTime(), all = masuMonsRef.current || masuMons, hero = resolveRosterEntryToMon(autoSettings?.quickRun?.heroRosterEntry);
-      const allies = (Array.isArray(autoSettings?.allies) ? autoSettings.allies : []).map(ally => resolveRosterEntryToMon(ally?.rosterEntry)).filter(Boolean);
-      const same = (a, b) => (a.masuId != null || b.masuId != null ? String(a.masuId) === String(b.masuId) : a.id === b.id), first = hero || (monsterRosterIds || []).map(resolveRosterEntryToMon).find(Boolean);
-      const team = [first, ...allies].filter(Boolean).filter((mon, i, list) => list.findIndex(other => same(mon, other)) === i).slice(0, 4), inRoster = new Set((monsterRosterIds || []).map(String));
+      const state = await flushExpeditionTime(), all = masuMonsRef.current || masuMons, { hero, allies, team } = expeditionTeamNow();
+      const inRoster = new Set((monsterRosterIds || []).map(String));
       const slotOf = (id) => (hero && String(hero.masuId) === id ? '勇者' : allies.some(mon => String(mon.masuId) === id) ? '供' : inRoster.has(`masu:${id}`) ? '控え' : '編成外');
       return { state, ids: expeditionIdsRef.current, first: expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, autoSettings?.quickRun?.difficulty), team, ready: !!hero && autoQuickRunConfigured(autoSettings), cap: levelInfo(breederXpRef.current).level,
         masus: all.filter(m => m && m.id != null && Object.prototype.hasOwnProperty.call(m, 'bondXp')).map(m => { const mon = mergeMasuIntoMon(m), slot = slotOf(String(m.id)); return { masu: m, mon, name: m.name || mon?.name || '', slot, inRoster: slot !== '編成外' }; }).filter(row => row.mon) };
