@@ -130,6 +130,10 @@ const tourIn = [{ spot: null }, { spot: 'battle', t: 'a' }, { spot: 'battle', t:
 const tourOut = tctx.f(tourIn, 'kiki');
 check('村の案内: 建物「バトル」の最後のページのすぐあとに1ページ足す', tourOut.length === 5 && tourOut[3].autoQuick === true && tourOut[3].spot === 'battle' && tourOut[4].spot === 'market' && tourOut[2].t === 'b');
 check('村の案内: 台詞の無い助手はみゅあの文', tourOut[3].t === (L.kiki['tour.autoQuick'] || L.mua['tour.autoQuick']).t);
+tctx.expeditionOn = () => true;
+check('村の案内: 遠征が入の時は、8人とも裏で周回する話をしない文(.ex)で出す', ASSISTANT_IDS.every((id) => { const p = tctx.f(tourIn, id)[3]; return p.t === L[id]['tour.autoQuick.ex'].t && !/裏/.test(p.t); }) && tctx.f(tourIn, 'nobody')[3].t === L.mua['tour.autoQuick.ex'].t);
+delete tctx.expeditionOn;
+check('クイックを選んだ画面の台詞に「裏で回る」が残っていない', (assistantsSrc.match(/battleQuick: (\{[\s\S]*?\n    \],|\[[\s\S]*?\n    \],)/g) || []).length >= 12 && !(assistantsSrc.match(/battleQuick: (\{[\s\S]*?\n    \],|\[[\s\S]*?\n    \],)/g) || []).some((b) => /裏で/.test(b)));
 check('れんしゅうの終わり: 「いつでも選べる」を直した', !assistantsSrc.includes('いつでも選べるからね♪') && assistantsSrc.includes('チャレンジでクリアした難易度から、クイックでも遊べるようになるよ♪'));
 check('ヘルプに「クイックのAUTO設定と∞周回」と見返すボタン', /id: 'quick-auto-guide'[^\n]*launch: 'quickGuides'/.test(help) && /topic\.launch==='quickGuides'/.test(app) && /setQuickGuideReplay\(id\)/.test(app) && /data-quick-guide-replay=\{id\}/.test(app));
 // 裏クイックをどこでも回すいまは、モードえらびの左上は「←」で、戻っても周回は続く(下の実画面の g3c の見張りと同じ。2026-12-22 総点検191番)
