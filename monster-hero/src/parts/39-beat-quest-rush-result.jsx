@@ -67,7 +67,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
     <div className="bqrr-low">
       {g && g.exp > 0 ? <div className="bqrr-ex">{last.team.slice(0, 3).map((m, i) => <BeatQuestRushExp key={i} m={m} exp={g.exp} go={ready} />)}{fade < 1 ? <p>隊のLvが、この話より高いので 経験値 −{Math.round((1 - fade) * 100)}%</p> : null}</div> : null}
       <div className="bqrr-dr">
-        {busy ? <p className="bqrr-msg">受け取っています…</p> : blind ? <p className="bqrr-msg" role="alert" data-beat-quest-farm-bad>{beatQuestFarmBadSay(last.state === 'failed' ? 'まだ受け取れません' : '続けて遊べません')}</p> : last.state === 'failed' ? <p className="bqrr-msg">保存できませんでした。<br />もう一度受け取ってください</p> : null}
+        {busy ? <p className="bqrr-msg">受け取っています…</p> : blind ? <p className="bqrr-msg" role="alert" data-beat-quest-farm-bad>{beatQuestFarmBadSay('')}<br />{last.state === 'failed' ? 'まだ受け取れません' : '続けて遊べません'}</p> : last.state === 'failed' ? <p className="bqrr-msg">保存できませんでした。<br />もう一度受け取ってください</p> : null}
         {g ? <>{(g.got || []).map((w) => <div key={w.uid} className={`bqrr-d w bqf-${w.rarity}`}><img src={bqgWeaponArt(w)} alt="" draggable={false} /><span><b>{beatQuestArmItemName(w)}</b><small>{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</small></span></div>)}
           {mats.map(([k, n]) => <div key={k} className="bqrr-d"><img src={BEAT_QUEST_MAT_ART[k]} alt="" draggable={false} /><span>{BEAT_QUEST_RUSH_MAT_NAMES[k] || '素材'}<u>×{n}</u></span></div>)}
           {g.shard > 0 ? <div className="bqrr-d"><img src={BEAT_QUEST_MAT_ART.shard} alt="" draggable={false} /><span>かけら<u>×{g.shard}</u></span></div> : null}
