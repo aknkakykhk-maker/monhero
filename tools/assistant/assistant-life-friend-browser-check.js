@@ -134,14 +134,16 @@ const badgeProblems = (page) => page.evaluate(() => {
       const { page, errors, posted, calls } = await open(v);
       await waitFaces(page);
       await page.locator('[data-alf-badge]').waitFor({ timeout: 8000 }).catch(() => {});
-      { const ng = await badgeProblems(page); check(`① HOME の「🏘 n」がボタンの左上にあり、字・顔バッジ・ほかのボタンに重ならない(${v.w}×${v.h})`, ng.length === 0, ng.join(' / ')); }
+      { const ng = await badgeProblems(page); check(`① HOME の赤い点が、字・顔バッジ・ほかのボタンに重ならない(${v.w}×${v.h})`, ng.length === 0, ng.join(' / ')); }
       { await page.evaluate(() => { const s = ALF_STORE.state; ALF_STORE.set({ st: { ...s.st, seen: [] }, visits: s.visits.map(x => x) }); });
         const ng = await page.evaluate(async () => { for (let i = 0; i < 30 && !document.querySelector('[data-alf-toast]'); i++) await new Promise(r => setTimeout(r, 100)); const t = document.querySelector('[data-alf-toast]'); if (!t) return ['帯が出ない(この場では出なくてもよい)']; const r = t.getBoundingClientRect(); const hit = (a, c) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1; const out = []; if (r.left < 0 || r.right > window.innerWidth || r.top < 0) out.push('帯が画面の外'); for (const o of document.querySelectorAll('[data-home-fac],[data-home-monhero-success],.mh-home-assistant,.mh-home-side-btn,.mh-home-event-banner,.mh-home-tour-banner,.mh-home-player,[data-assistant-life-home-faces]')) if (o.offsetParent && hit(r, o.getBoundingClientRect())) out.push(`帯が重なる(${(o.className || '').toString().split(' ')[0] || 'faces'})`); return out; });
         check(`① HOME の帯はドックの上に出て、吹き出し・ボタン・顔バッジに重ならない(${v.w}×${v.h})`, ng.length === 0 || /出ない/.test(ng[0]), ng.join(' / ')); }
       { const ng = await homeFacesProblems(page); check(`① 顔バッジも今のまま崩れない(${v.w}×${v.h})`, ng.length === 0, ng.join(' / ')); }
-      check(`① 印は見ていない置き手紙の数(2)`, /🏘 2/.test(await page.locator('[data-alf-badge]').innerText().catch(() => '')));
+      check(`① 印は数字の無い赤い点(${v.id})`, (await page.locator('[data-alf-dot]').count()) === 1 && (await page.locator('[data-alf-dot]').innerText()) === '');
       await shot(page, `${v.id}-1-home`);
       await openHouse(page);
+      { const d = await page.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); const s = ALF_STORE.state; return { on: assistantLifeFriendDotOn(s), unseen: assistantLifeFriendUnseen(s), saved: JSON.parse(localStorage.getItem('mh_assistant_life_friend_dot_v1') || '[]').length, tab: document.querySelectorAll('[data-assistant-life-icon="visit"] [data-alf-new]').length }; });
+        check(`② 助手ライフを開くと赤い点は消え、「見た」は変えずに、フレンドのタブに NEW が付く(${v.id})`, !d.on && d.unseen > 0 && d.saved > 0 && d.tab === 1, JSON.stringify(d)); }
       check(`② アイコンの列に5つ目「🏘 フレンド」(${v.id})`, (await page.locator('[data-assistant-life-icon]').count()) === 5 && (await page.locator('[data-assistant-life-icon="visit"]').count()) === 1);
       { const ng = await textProblems(page, '[data-assistant-life-icons]'); check(`② アイコン5つの字が切れない(${v.id})`, ng.length === 0, ng.join(' / ')); }
       // 助手がフレンドの家へ行っている状態にして部屋の札を見る

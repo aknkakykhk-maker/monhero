@@ -70,6 +70,7 @@
 | `mh_assistant_peer_gift_v1` | object | その日に差し入れ・友情のしるしを渡したペア(2026-11-07)。`{ day, gift, token }`(どちらも全体で1日1回)。品物そのものは `mh_owned_items` の `peer_gift`・`peer_token` |
 | `mh_assistant_peer_play_v1` | object | 遊びに連れていくペア。`{ pair }`(null でだれも連れていない) |
 | `mh_assistant_peer_quarrel_v1` | object | 助手どうしのけんか→仲直り(2026-11-07)。`{ pending: { id, pair, at } \| null, done: [けんかid] }`。pending は言い合いを見て、まだ仲直りを見ていないもの(次に HOME を開いたとき仲直りが流れる)。done は見たけんか(同じけんかは2度出ない) |
+| `mh_assistant_peer_home_wait_v1` | object[] / `[]` | HOME で印を押すまで待っている会話(2026-12-24)。`[{ talk(会話の中身), special, reaction, paid(「自動で進める」が入の時に、見る前に点を付けた印。ある時だけ) }]`。遊びのあとのひとこと1つ+会話6つまで。見終わるか、返事を選ぶと外れる。1日の回数・仲良し度は今までのキーのまま |
 | `mh_assistant_peer_special2_seen_v1` | array | 仲良し度 Lv10 の「2人の特別なお話・その2」を見たペア。`[ペア]`。Lv5 の記録(`mh_assistant_peer_special_seen_v1`)とは別に持つ |
 | `mh_assistant_market_perk_v1` | object / 無し | 助手がマーケットにいるときの「今日のおすすめ品1割引き」を使ったか(2026-11-11)。`{ day:'YYYY-MM-DD'(朝4時区切りの日), used:true }`。買えたときだけ書き、日が変われば古い日付は無視される。読むときは `normalizeAssistantMarketPerk` を通す(壊れていれば未使用)。既存のキーは触らない |
 | `mh_assistant_life_ui_v2` | boolean / 無いときは新UI(2026-11-11 から。それまでは `false`) | 助手ライフの画面の切替(設定の「助手ライフの画面」)。`true` で新UI、`false` で前の画面。押したときだけ書く(例外: 下の移行の1回)・消さない。助手の進行・報酬・親密度には影響しない |
@@ -122,6 +123,7 @@
 | `mh_assistant_life_friend_settings_v1` | object | 行き来の設定 `{ open(行き来する), show(家の様子を見せる), come(来てもらう), muted(来ないようにした家・100軒まで), noteShow(置き手紙の自由文を見る), noteOff(自由文を見ない人・100人まで), act(最近の遊びを見せる), ms(助手のマスモンのくわしい中身を見せる) }`。無い項目は「入」・空で補う(2026-11-08 noteShow・noteOff・act を足した。2026-11-12 ms を足した) |
 | `mh_assistant_life_friend_known_v1` | object | 顔なじみの回数 `{ '自分の助手|フレンドのID|相手の助手': 回数 }`(300組まで)。数字は増えるだけで、ほかの値は変えない |
 | `mh_assistant_life_friend_intro_v1` | boolean | 「🏘 フレンド」のはじめての案内を見たか |
+| `mh_assistant_life_friend_dot_v1` | string[] / `[]` | HOME の「助手ライフ」の赤い点を消した知らせ(2026-12-24)。助手ライフを開いた時にあった物の名前を300まで。迎えた・読んだの記録(`mh_assistant_life_friend_v1`)は変えない |
 | `mh_assistant_life_friend_activity_v1` | object[] / `[]` | フレンドに見せる「最近」のうち、モンヒロビートで遊んだ曲名(2026-11-08)。`[{ k:'beat', x:曲名(30字), at }]` を新しい順に6つまで。公開中の曲だけ・スコアなどは残さない。設定 `act` が切なら送らない(端末の中には残る) |
 | `mh_assistant_life_friend_bond_v1` | object | フレンドごとの友情とスタンプ(2026-11-11) `{ day(朝4時区切り), houses(今日スタンプをもらった軒数), f: { フレンドのID: { st(スタンプの数・増えるだけ), t:{talk,find,note}(今日した3つ), done(今日のスタンプ), liked(今日送ったすてきの場所・3つまで), in(来てくれた日・12日ぶん), snap(前に来たときの家具・マスモン・最近の控え) } } }`(100人まで)。日が変わると今日の分だけ戻す |
 | `mh_assistant_life_friend_fav_v1` | object | お気に入りの棚(2026-11-11) `{ on(フレンドに見せる), a(好きな助手), m:{aid,mo}(自慢のマスモン), s(好きな曲・30字), fn(集めた家具の数を見せる) }` |
