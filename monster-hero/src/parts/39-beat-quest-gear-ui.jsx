@@ -489,6 +489,9 @@ const BEAT_QUEST_GEAR_TALL_CSS = `
  .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{padding-block:4px 6px;row-gap:2px}
  .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots .mhqg-tile{width:44px;height:44px;min-height:0;aspect-ratio:auto}
  .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare) .mhqg-slots :is(p,.pv){display:none}
+ /* 絵の下にボタンが並ぶ時は、顔が隠れないよう高さを足し、ボタンの段の上に立たせる */
+ .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short):has(>.grow){flex:0 0 172px}
+ .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short):has(>.grow) .mon{height:108px;bottom:58px}
 }
 /* 背の高い画面では、装備を選んでいる間もマスモンを大きいまま見せる(前は 64px まで縮んだ) */
 @media(orientation:portrait) and (min-height:700px){
