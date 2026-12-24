@@ -1,0 +1,105 @@
+// ── ビートクエスト: 装備の画面の「EX の帯・武器4本・武器を選ぶ窓」(社長 12/24・台帳 r1223-229〜241・315「この形で作る」) ──
+// 出るのは、物語・修行の装備の画面で、新しい武器(mh_beat_quest_weapons_v3)を1本でも持っている時だけ(beatQuestArmsOn)。無ければ今までの画面のまま。
+// 計算は 39-beat-quest-arm.jsx・39-beat-quest-ex.jsx、保存は beatQuestArmSet(80-screen-rhythm-quest.jsx)。枠と窓の形は 39-beat-quest-gear-ui.jsx の .mhqg-* を使う
+const beatQuestArmsOn = (st) => !!(st && st.armOk && st.arms && st.arms.items.length);
+// 着いている話(終えた話の次)。枠が開くかを決める
+const beatQuestArmReach = (story) => Math.max(1, ...((story && story.cleared) || []).filter(Number.isFinite).map((n) => n + 1));
+// 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
+const BQA_SHORT = Object.freeze({ sword: '強化を延ばす', dagger: '弱体で強く', stick: '全員のガッツ', bell: '毎回 回復', staff: '有利を強く', bow: '防御を無視', gauntlet: '仲間をかばう', spear: '1手目に強い', flute: '回復と復活', axe: '守りを崩す', fan: '全員を守る', whip: '敵の攻撃ダウン', baton: '全員の攻撃', claw: 'クリティカル', hammer: 'ひるませる', katana: '強化を使う', chakram: '弱体を延ばす', greatsword: '崩れに特大', tome: '次を軽く', scythe: '弱体を使う' });
+const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
+const beatQuestArmKindName = (w) => (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器';
+const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w.form);
+const beatQuestArmName = (w) => (w ? BEAT_QUEST_ARM_TECH_NAMES[w.form] : 'なし');
+
+const BQA_CSS = `
+.mhqg .bqa-ex{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;min-height:76px;padding:8px 10px;background:#2a1c12;border:1px solid #8a6a35;box-shadow:0 3px 0 #120b06;color:#fff4d8;margin-bottom:6px}
+.mhqg .bqa-ex .tag{font-size:20px;font-weight:900;font-style:italic;text-align:center;color:#d8b56a;white-space:nowrap}
+.mhqg .bqa-ex b{display:block;font-size:16px;font-weight:900;line-height:21px;overflow-wrap:anywhere}
+.mhqg .bqa-ex p{margin:0;height:auto;font-size:11px;line-height:1.5;text-align:left;white-space:normal;overflow:visible;color:inherit;word-break:auto-phrase}
+.mhqg .bqa-ex .need{color:#d8b56a}
+.mhqg .bqa-ex.best{background:#f3e3bd;border:2px solid #f5b942;color:#2c1a0c}
+.mhqg .bqa-ex.best .tag{color:#b3261e}
+.mhqg .bqa-ex.best .up{color:#b3261e;font-weight:900}
+.mhqg .mhqg-tile .bqa-fav{position:absolute;left:0;top:0;z-index:2;font-size:10px;line-height:15px;padding:0 4px;font-style:normal;font-weight:900;color:#fff;background:#b3261e;border-radius:0 0 8px 0}
+.mhqg .mhqg-tile .bqa-star{position:absolute;left:2px;bottom:2px;z-index:2;font-size:10px;line-height:14px;padding:0 3px;font-style:normal;letter-spacing:-1px;color:#fcd34d;background:#0d0905d9;border-radius:8px}
+.mhqg figure.bqa-shut .mhqg-tile{opacity:.6}
+.mhqg figure.bqa-shut p{color:#c9b68c}
+.mhqg:has(>.mhqg-compare) .mhqg-slots .bqa-ex{display:none}
+.mhqg .bqa-list button{position:relative}
+.mhqg .bqa-list .who{display:block;font-size:11px;color:#f0d9a8}
+.mhqg .bqa-list .fav{display:inline-block;font-size:10px;line-height:15px;padding:0 4px;margin-left:4px;color:#fff;background:#b3261e;font-style:normal;border-radius:8px}
+.mhqg .bqa-role{margin:0;padding:6px 8px;background:#f4deb4;font-size:13px;line-height:1.45;word-break:auto-phrase}
+.mhqg .bqa-role b{font-weight:900}
+@media(max-width:340px){.mhqg .bqa-ex{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:6px 8px;min-height:68px}.mhqg .bqa-ex b{font-size:13px;line-height:18px}}`;
+
+const BeatQuestArmTile = ({ w, sp, on = false, onClick, ...rest }) => (
+  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}`} aria-pressed={on} aria-label={`${beatQuestArmKindName(w)}「${beatQuestArmName(w)}」`} onClick={onClick}>
+    <BeatQuestWeaponArt w={w} />
+    {beatQuestArmBest(sp, w) ? <i className="bqa-fav">得意</i> : null}
+    {w.plus ? <i className="pl num">+{w.plus}</i> : null}
+    {beatQuestArmStar(w) > 1 ? <i className="bqa-star">{'★'.repeat(beatQuestArmStar(w))}</i> : null}
+    {w.lock ? BQG_LOCK : null}
+  </button>
+);
+// 装備の枠の中に並べる: EX の帯(全幅)+ 武器の4枠
+const BeatQuestArmSlots = ({ st, m, reach, pick, onPick }) => {
+  const key = beatQuestMemberKey(m), open = beatQuestArmSlotsAt(reach), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], X = beatQuestExOf(m.sp);
+  const best = beatQuestArmsOf(st.armWield, st.arms, key, open).some((w) => beatQuestArmBest(m.sp, w));
+  return (<>
+    <style>{BQA_CSS}</style>
+    {X ? <div className={`bqa-ex${best ? ' best' : ''}`} data-beat-quest-ex-band={best ? 'best' : 'base'}>
+      <span className="tag">{best ? '真EX' : 'EX'}</span>
+      <div><b>{X.name}</b><p>{X.say}</p>
+        {best ? <p className="up">＋ {X.up}</p> : <p className="need">{beatQuestWeaponFormsOf(m.sp).map((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f].name).join('・')}のどれかで 真EX</p>}</div>
+    </div> : null}
+    {BQA_NAMES.map((name, i) => {
+      const w = row[i] ? st.arms.items.find((x) => x.uid === row[i]) : null, shut = i >= open;
+      return (
+        <figure key={name} className={`${w ? `wpn r${w.rarity}` : ''}${shut ? ' bqa-shut' : ''}`} data-beat-quest-arm-slot={i}>
+          <figcaption>{name}</figcaption>
+          {shut ? <span className="mhqg-tile empty shut" aria-label={`${name}は第${BEAT_QUEST_ARM_SLOT_AT[i]}話で開く`}>{BQG_LOCK}</span>
+            : w ? <BeatQuestArmTile w={w} sp={m.sp} on={pick === `arm${i}`} onClick={() => onPick(`arm${i}`)} />
+              : <button type="button" className="mhqg-tile empty" aria-pressed={pick === `arm${i}`} aria-label={`${name}を選ぶ`} onClick={() => onPick(`arm${i}`)} />}
+          <p style={w && !shut ? bqgNameFit(beatQuestArmName(w)) : undefined}>{shut ? `第${BEAT_QUEST_ARM_SLOT_AT[i]}話` : beatQuestArmName(w)}</p>
+          <b className="pv">{shut ? 'で開く' : w ? BQA_SHORT[w.form] : '自分の技'}</b>
+        </figure>
+      );
+    })}
+  </>);
+};
+// 武器を選ぶ窓: 候補 → 今と候補の見比べ → 持たせる。ほかの仲間が持つ武器は、だれが持っているかを出し、移すと書く
+const BeatQuestArmWindow = ({ st, m, at, onClose, onDone }) => {
+  const [cand, setCand] = React.useState(undefined), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false); // cand … undefined 選ぶ前 / null 外す / uid
+  const key = beatQuestMemberKey(m), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], find = (u) => (u ? st.arms.items.find((w) => w.uid === u) || null : null);
+  const cur = find(row[at]), next = cand === undefined ? null : find(cand), diff = cand !== undefined && cand !== (cur ? cur.uid : null), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity);
+  const holder = (w) => { const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(w.uid)); if (!k) return ''; if (k === key) return BQA_NAMES[st.armWield[k].indexOf(w.uid)]; const x = st.party.members.find((y) => beatQuestMemberKey(y) === k); return x ? x.name || beatQuestMonName(x.sp) : 'ほかの仲間'; };
+  const list = st.arms.items.slice().sort((a, b) => beatQuestArmBest(m.sp, b) - beatQuestArmBest(m.sp, a) || order.indexOf(b.rarity) - order.indexOf(a.rarity) || b.dup - a.dup || b.plus - a.plus);
+  const T = (w) => (w ? beatQuestArmTech(w) : null), a = T(cur), b = T(next), rows = [['威力', 'power', 1], ['ガッツ', 'guts', -1], ['難しさ', 'rank', 0]];
+  const full = (w) => (w ? `${beatQuestArmName(w)}${w.plus ? ` +${w.plus}` : ''}` : 'なし'), from = next ? holder(next) : '', move = !!from;
+  const go = async () => { if (busy) return; setBusy(true); setBad(false); const ok = await beatQuestArmSet(key, at, cand); setBusy(false); if (ok) { setCand(undefined); if (onDone) onDone(); } else setBad(true); };
+  return (
+    <section className="mhqg-pick mhqg-compare mhqg-wwin" data-beat-quest-arm-window={at} aria-label="武器を見比べる">
+      <div className="tools"><b>{BQA_NAMES[at]}の武器</b><ChipButton onClick={onClose}>閉じる</ChipButton></div>
+      <div className="mhqg-compare-scroll">
+        <div className="mhqg-story-choices bqa-list" aria-label="武器の候補">
+          {list.map((w) => <button key={w.uid} type="button" className={'r' + w.rarity} data-beat-quest-arm-candidate={w.uid} aria-pressed={(cand === undefined ? cur && cur.uid : cand) === w.uid} onClick={() => { setBad(false); setCand(cur && w.uid === cur.uid ? undefined : w.uid); }}>
+            <span className="art"><BeatQuestWeaponArt w={w} /></span>
+            <span className="label"><b>{full(w)}</b><small>{beatQuestArmKindName(w)}{'★'.repeat(beatQuestArmStar(w))}{beatQuestArmBest(m.sp, w) ? <i className="fav">得意</i> : null}</small><small className="who">{holder(w) || BQA_SHORT[w.form]}</small></span>
+          </button>)}
+        </div>
+        {diff ? <table className="mhqg-compare-table" aria-label="武器による技の変化">
+          <colgroup><col /><col /><col /><col /></colgroup>
+          <thead><tr><th scope="col">技</th><th scope="col"><small>今</small><strong>{full(cur)}</strong></th><th scope="col"><small>候補</small><strong>{next ? full(next) : '外す'}</strong></th><th scope="col">差</th></tr></thead>
+          <tbody>{rows.map(([label, k, good]) => { const d = a && b ? Math.round((b[k] - a[k]) * 10) / 10 : 0; return <tr key={k}><th scope="row">{label}</th><td>{a ? a[k] : '—'}</td><td>{b ? b[k] : '—'}</td><td className={!d || !good ? 'same' : d * good > 0 ? 'gain' : 'loss'}>{d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : '—'}</td></tr>; })}</tbody>
+        </table> : null}
+        {(diff ? [['今', a], ['候補', b]] : [['', a]]).map(([label, t]) => <p key={label || 'one'} className="bqa-role">{label ? `${label}: ` : ''}<b>{t ? t.say : '自分の技で戦う'}</b></p>)}
+        {diff && move ? <p className="mhqg-compare-guide" data-beat-quest-arm-move>今は「{from}」が持っている。ここへ移す</p> : null}
+        {bad ? <p className="mhqg-compare-guide" role="alert">保存できませんでした。もう一度お試しください</p> : null}
+      </div>
+      <div className="mhqg-compare-actions">
+        {diff ? <><ChipButton onClick={() => setCand(undefined)}>選び直す</ChipButton><PlateButton data-beat-quest-arm-go disabled={busy} onClick={() => void go()}>{next ? '持たせる' : '武器を外す'}</PlateButton></>
+          : cur ? <ChipButton data-beat-quest-arm-off onClick={() => setCand(null)}>外す</ChipButton> : null}
+      </div>
+    </section>
+  );
+};
