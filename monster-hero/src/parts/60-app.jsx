@@ -704,6 +704,10 @@ function MonsterHeroGame() {
   // refも併用し、pointerdown直後のclickが同じ操作でトップ遷移を始めないよう同期的に判定する。
   const [bootSoundUnlocked, setBootSoundUnlocked] = useState(false);
   const bootSoundUnlockedRef = useRef(false);
+  // 円盤石の扉の段: 'tap'(1回目を待つ)→ 'sound'(押した直後)→ 'start'(「TAP TO START」を待つ)。音を切っている人は鳴らす曲が無いので、初めから 'start'(下の doorStep)
+  const [doorTap, setDoorTap] = useState('tap');
+  const doorTapRef = useRef('tap');
+  const doorBgmFadeRef = useRef(null); // 扉から入った画面の曲へ、なめらかに替えている間だけ、その曲
   // 虹★は起動完了を待たせず裏で読み込み、表示前に可能ならデコードまで済ませる。
   useEffect(() => {
     const image = new Image();
@@ -3414,6 +3418,7 @@ function MonsterHeroGame() {
   const changeSeVolume = (v) => { const nv = Math.max(0, Math.min(100, v)); setSeVolumeRaw(nv); noteUltraAudioManualChange(); setQuickMuted(false); if (!audioUnlocked) setAudioUnlocked(true); Audio_.unlock(true); };
   const changeBgmVolume = (v) => { const nv = Math.max(0, Math.min(100, v)); setBgmVolumeRaw(nv); noteUltraAudioManualChange(); setQuickMuted(false); if (!audioUnlocked) setAudioUnlocked(true); Audio_.unlock(true); };
   const audioMuted = !audioOn;
+  const doorStep = audioMuted && doorTap === 'tap' ? 'start' : doorTap;
   // 「音が出ないとき」(音量設定の中)。開いているあいだだけ音の出口を見張る
   const [showAudioDiag, setShowAudioDiag] = useState(false);
   const [audioDiag, setAudioDiag] = useState(null);
@@ -7484,8 +7489,8 @@ function MonsterHeroGame() {
     }
     lastSpecialAudioRef.current = null;
     let key = bootPhase === 'GAME' ? bgmKeyForState(gameState, wave, enemy?.id, (waveHistory||[]).length > 0, hp <= 0 || gaveUp) : (bootPhase === 'TITLE' || bootPhase === 'ENTERING_GAME' ? bgmArrangement.title : null);
-    // 円盤石の扉の形で「タイトルへ戻る」と、扉の画面(ENTRY_READY)でタイトルの曲を流す。起動の直後は、まだ音を鳴らせないので流さない
-    if (bootPhase === 'ENTRY_READY' && bootDoorOn() && bootSoundUnlockedRef.current) key = bgmArrangement.title;
+    // 円盤石の扉の画面(ENTRY_READY)では、1回目を押したあとと「タイトルへ戻る」のあとに、タイトルの曲を流す。1回目の前は、まだ音を鳴らせないので流さない
+    if (bootPhase === 'ENTRY_READY' && bootDoorOn() && doorStep !== 'tap') key = bgmArrangement.title;
     // ★モンビーを開いているあいだ、バトルのBGMは止まっている(この画面はキーを持たない)。
     //   戻ってきた最初の1回で「直前のBGMを維持」を選ぶと、維持すべき曲が無いので
     //   無音のままになる。そこだけは維持せず鳴らし直す
@@ -7517,9 +7522,15 @@ function MonsterHeroGame() {
     beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
     if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
+    // 扉から入った直後は、タイトルの曲を流したまま次の曲の用意を待ち、できたらなめらかに替える(読み込みの間を無音にしない)
+    else if (key && bootPhase === 'GAME' && doorBgmFadeRef.current) {
+      if (doorBgmFadeRef.current === key) return;
+      doorBgmFadeRef.current = key;
+      Audio_.prepareBGM(key, 6000).then(() => { if (doorBgmFadeRef.current !== key) return; doorBgmFadeRef.current = null; Audio_.fadeToBGM(key, 700); });
+    }
     else if (key) Audio_.playBGM(key);
-    else Audio_.stopBGM();
-  }, [bootPhase, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
+    else { doorBgmFadeRef.current = null; Audio_.stopBGM(); }
+  }, [bootPhase, doorStep, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -7633,6 +7644,8 @@ function MonsterHeroGame() {
       // 即終わりで、ゲージが「BGM待ちで止まってから一気に飛ぶ」動きになっていた。
       const say = (label) => { if (!cancelled) setBootProgress(bootProgressNow(label)); };
       say('タイトル画面を準備中'); bootDoorStep('data');
+      // 円盤石の扉では、曲と効果音を絵と同時に取り始める(順番に待つと、曲の大きさのぶん起動が延びる)
+      const early = bootDoorOn() ? { bgm: Audio_.prepareBGM(bgmArrangement.title, 5000).catch(() => false), se: Audio_.prepareSE(5000).catch(() => false) } : null;
       await new Promise((resolve, reject) => {
         const image = new Image(); let settled = false;
         const finish = () => { if (!settled) { settled = true; resolve(); } };
@@ -7641,11 +7654,11 @@ function MonsterHeroGame() {
         if (image.complete) image.onload();
       });
       say('タイトルBGMを準備中'); bootDoorStep('art');
-      // 円盤石の扉はタイトルの曲を流さずに HOME へ進むので、先に取るのは HOME の曲
-      const firstBgm = bootDoorOn() ? ((k) => (k && !String(k).startsWith('__') ? k : bgmArrangement.title))(bgmKeyForState(onboarded ? 'HOME' : assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT', 0, null, false, false)) : bgmArrangement.title;
-      if (!await (bootDoorOn() ? Audio_.prepareBGM(firstBgm, 5000) : Audio_.prepareBGM(bgmArrangement.title, 5000)).catch(() => false)) throw new Error('title BGM unavailable');
+      // 扉では、絵と効果音がそろったら曲は少ししか待たない。取り終える前に1回目を押されても、音はその押しで解けているので、届きしだい流れる
+      const bgmReady = early ? Promise.race([early.bgm, early.se.then(() => new Promise(r => setTimeout(() => r(true), 250)))]) : Audio_.prepareBGM(bgmArrangement.title, 5000);
+      if (!await bgmReady.catch(() => false)) throw new Error('title BGM unavailable');
       bootLoadDone('audio/bgm-title-theme.mp3'); bootDoorStep('bgm');
-      await Audio_.prepareSE(5000).catch(() => false); bootDoorStep('se');
+      await (early ? early.se : Audio_.prepareSE(5000)).catch(() => false); bootDoorStep('se');
       say('冒険の準備をととのえています');
       await Promise.resolve(ALL_PLAYER_MONSTERS.Mocchi);
       // 最後は必ずゲージの右端(100%)まで伸ばし、伸びきったのが見えてから次の画面へ移る。
@@ -7724,27 +7737,47 @@ function MonsterHeroGame() {
   };
 
   useEffect(() => {
-    if (bootPhase !== 'TITLE') return;
+    if (bootPhase !== 'TITLE' && !(bootPhase === 'ENTRY_READY' && bootDoorOn() && doorTap !== 'tap')) return;
     const retryTimers = [0, 300, 1000].map(delay => setTimeout(() => {
       try { Audio_.ensurePlaying(bgmArrangement.title); } catch {}
     }, delay));
     return () => retryTimers.forEach(clearTimeout);
-  }, [bootPhase, bgmArrangement.title]);
+  }, [bootPhase, doorTap, bgmArrangement.title]);
 
-  // 円盤石の扉: 1回押したら、音の解除と HOME の支度を同時に始める(タイトル・入場の段は通らない)。写しの扉が上で回るあいだに HOME を組み立てる
+  // 扉から入る先の画面と、その画面の曲
+  const doorNextState = !onboarded && !assistantChosen ? 'ASSISTANT_SELECT' : (onboarded ? 'HOME' : 'PROFILE');
+  // 1回目を待つ間はタイトルの曲の頭を、2回目を待つ間は入る先の曲を、裏で用意しておく(押したらすぐ鳴らす)
+  useEffect(() => {
+    if (bootPhase !== 'ENTRY_READY' || !bootDoorOn()) return;
+    const key = bgmKeyForState(doorNextState, 0, null, false, false);
+    const next = key && !String(key).startsWith('__') ? key : null;
+    if (audioMuted) { if (next) Audio_.preloadBGM(next); return; }
+    if (doorTap === 'tap') Promise.resolve(Audio_.primeBGM(bgmArrangement.title)).catch(() => {}).then(() => { if (next) Audio_.preloadBGM(next); });
+    else if (doorTap === 'start' && next && next !== bgmArrangement.title) Promise.resolve(Audio_.primeBGM(next)).catch(() => {});
+  }, [bootPhase, doorNextState, doorTap, audioMuted]);
+  // iOS は押した処理の中で始めた音だけを許すので、解除は押した処理の中で始める
+  const unlockDoorSound = () => {
+    Audio_.setEnabled(true);
+    try { Promise.resolve(Audio_.unlock(true)).catch(() => false).then(() => { if (Audio_.isContextRunning()) { bootSoundUnlockedRef.current = true; setBootSoundUnlocked(true); } }); } catch {}
+  };
+  // 円盤石の扉の1回目: 画面のどこを押しても、音を解いてタイトルの曲を流す。音の成否によらず、少しおいて「TAP TO START」を出す
+  const tapDoor = () => {
+    if (doorTapRef.current !== 'tap' || bootPhase !== 'ENTRY_READY') return;
+    doorTapRef.current = audioMuted ? 'start' : 'sound'; setDoorTap(doorTapRef.current);
+    if (audioMuted) return;
+    unlockDoorSound();
+    try { Promise.resolve(Audio_.playBGM(bgmArrangement.title)).catch(() => false); } catch {}
+    setTimeout(() => { doorTapRef.current = 'start'; setDoorTap('start'); }, BOOT_DOOR_TAP_GAP_MS);
+  };
+  // 円盤石の扉の2回目: 「TAP TO START」を押したら、HOME の支度を始める(タイトル・入場の段は通らない)。写しの扉が上で回るあいだに HOME を組み立てる
   const bootDoorRef = useRef(null);
   const startFromDoor = () => {
-    if (entryAnimatingRef.current || bootPhase !== 'ENTRY_READY' || titleModal) return;
+    if (entryAnimatingRef.current || bootPhase !== 'ENTRY_READY' || doorStep !== 'start' || titleModal) return;
     if (performance.now() - changelogClosedAtRef.current < 500) return; // お知らせを閉じた指の続きで、下の「TAP TO START」まで押さない(r1223-178)
     entryAnimatingRef.current = true; setEntryAnimating(true);
-    // iOS は押した処理の中で始めた音だけを許すので、ここで解除と HOME の曲を始める
-    if (!audioMuted) {
-      Audio_.setEnabled(true);
-      try { Promise.resolve(Audio_.unlock(true)).catch(() => false).then(() => { if (Audio_.isContextRunning()) { bootSoundUnlockedRef.current = true; setBootSoundUnlocked(true); } }); } catch {}
-    }
-    const needsAssistantChoice = !onboarded && !assistantChosen;
-    const next = needsAssistantChoice ? 'ASSISTANT_SELECT' : (onboarded ? 'HOME' : 'PROFILE');
-    if (!audioMuted) { try { const key = bgmKeyForState(next, 0, null, false, false); if (key && !String(key).startsWith('__')) Promise.resolve(Audio_.playBGM(key)).catch(() => false); } catch {} }
+    // 1回目で音が解けなかった端末のために、ここでも解除を始める。曲は、着いた画面の曲へ BGM の effect がなめらかに替える
+    if (!audioMuted) { doorBgmFadeRef.current = 'door'; unlockDoorSound(); }
+    const next = doorNextState, needsAssistantChoice = next === 'ASSISTANT_SELECT';
     const door = bootDoorPlay(bootCalm); bootDoorRef.current = door;
     const slow = setTimeout(() => door.wait('世界を構築しています…'), 1200);
     const ready = Promise.race([Promise.resolve().then(prepareGameEntry).catch(() => {}), new Promise(r => setTimeout(r, 1900))]);
@@ -14449,6 +14482,7 @@ function MonsterHeroGame() {
     entryAnimatingRef.current = false; setEntryAnimating(false);
     setEnteringSlow(false);
     setTitleFromBoot(false);
+    doorBgmFadeRef.current = null; doorTapRef.current = 'start'; setDoorTap('start'); // 音はもう解けているので、「TAP TO START」から
     setBootPhase(bootDoorOn() ? 'ENTRY_READY' : 'TITLE');
   };
 
@@ -21691,7 +21725,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 静的な画面は、こちらの背景の絵が出てから消す(bootArtShown)。同じ形が下にできてから上を外すので、切り替わりで跳ねない
   if ((bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') && bootDoorOn()) return (
     <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={resolveTitleArt(titleArt)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
-      artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} onStart={startFromDoor}
+      artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} step={doorStep} onTap={tapDoor} onStart={startFromDoor}
       unread={hasUnreadChangelog?changelogUnreadCount:0} onNews={openChangelog} onSettings={()=>setShowTitleSettings(true)} playerId={titlePlayerId} modal={bootPhase==='ENTRY_READY'?titleModal:null}/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>
   );

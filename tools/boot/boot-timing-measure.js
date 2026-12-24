@@ -72,7 +72,7 @@ const probe = () => {
       const a = st.querySelector('.mhb-art.is-on'); if (a) mark('art');
     }
     if (rb) { mark('react'); const w = rb.querySelector('.mhb-walk[style]'), fr = rb.querySelector('.mhb-front'); if (w || imgOk(fr)) { mark('rwalk'); mocchi = true; } }
-    const ready = [...document.querySelectorAll('button')].some((b) => /TAP TO START/.test(b.textContent || ''));
+    const ready = [...document.querySelectorAll('button')].some((b) => /画面をタップ|TAP TO START/.test(b.textContent || ''));
     if (ready && R.marks.ready == null) {
       mark('ready');
       for (const e of performance.getEntriesByType('resource')) {

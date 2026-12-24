@@ -1,4 +1,5 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
+require('../boot/first-tap').byHand(); // 1回目のタップで鳴ることを見るので、自分で押す
 const { waitTitle } = require('../boot/pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // タイトルBGMが「最初のタップだけで」鳴るかを確認する。
@@ -142,8 +143,10 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   };
 
   await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
-  await page.waitForFunction(() => !!document.body && document.body.innerText.includes('TAP TO START'), { timeout: 40000 });
-  check('事前ロードが終わり「TAP TO START」が出る', true);
+  await page.waitForFunction(() => !!document.body && /画面をタップ|TAP TO START/.test(document.body.innerText), { timeout: 40000 });
+  const door = await page.evaluate(() => window.__mhBootDoor === true);
+  const firstWord = door ? '画面をタップ' : 'TAP TO START';
+  check(`事前ロードが終わり「${firstWord}」が出る`, (await bodyText()).includes(firstWord));
   check('タップ前は鳴っていない', (await playing()).length === 0);
 
   // 起動画面のタップが、その下のトップ画面まで届いていないか調べるための記録。
@@ -156,36 +159,37 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
       const btn = e.target && e.target.closest && e.target.closest('button');
       // 起動画面は押してから動き(約0.76秒)のあとに閉じるので、指を離したときの click は「TAP TO START」自身に届く。
       // これはトップ画面へ届いたのではないので数えない(見たいのは、その下のトップ画面のボタンが押されないこと。2026-12-09 夜の全検査)
-      if (btn && btn.classList.contains('mhb-start')) return;
+      if (btn && (btn.classList.contains('mhb-start') || btn.classList.contains('bd-tap'))) return;
       // 円盤石の扉の形では、開いている間は扉の写しが全部を覆っていて、指を離した合図はそこで止まる
       if (e.target && e.target.closest && e.target.closest('[data-boot-door-opening]')) return;
+      // 1回目の「画面をタップ」は扉の画面そのものを押す物。扉の絵や板に届いた分は数えない(扉のほかのボタンを押したら数える)
+      if (!btn && e.target && e.target.closest && e.target.closest('.mh-boot-screen.is-door')) return;
       window.__leaked.push(btn ? (btn.innerText || '').replace(/\s+/g, ' ').slice(0, 20) : '(ボタン以外)');
     });
   });
 
   // 実際のタップ(信頼できるイベント)で開始する
-  await tapText('TAP TO START');
+  await tapText(firstWord);
 
   // タイトルBGMが鳴り出すまで待つ(最大6秒)
   const titleSrc = await expectedSrc('title');
-  // 円盤石の扉(21-boot-door.jsx)の形では、1回押すとタイトル画面を挟まずゲームに入る。鳴るのもタイトルでなく、着いた画面の曲
-  const door = await page.evaluate(() => window.__mhBootDoor === true);
   let titleOk = false;
   for (let i = 0; i < 12; i++) {
     await page.waitForTimeout(500);
     const now = await playing();
-    if (now.length && (door || (!titleSrc || now.some(s => s === titleSrc)))) { titleOk = true; break; }
+    if (now.length && (!titleSrc || now.some(s => s === titleSrc))) { titleOk = true; break; }
   }
   const state = await page.evaluate(() => window.__audio);
   if (process.env.DEBUG_BGM) {
     console.log('  resume() 呼び出し:', JSON.stringify(state.calls));
     console.log('  音の状態:', JSON.stringify(await page.evaluate(() => { try { return window.__mhAudioDebug && window.__mhAudioDebug(); } catch (e) { return null; } })));
   }
-  check(door ? 'タップだけで、着いた画面のBGMが鳴る' : 'タップだけでタイトルBGMが鳴る(他ページへ移動しなくてよい)', titleOk,
+  check('タップだけでタイトルBGMが鳴る(他ページへ移動しなくてよい)', titleOk,
     `${titleSrc ? '既定は ' + titleSrc + ' / ' : ''}効かなかった再開 ${state.rejected}回`);
   // ★タイトル画面かどうかは、そこにしか無い表示(PLAYER ID)で見る。
   //   「Monster Hero」は aria-label と画像のaltにしか無いので innerText には出てこない。
   //   BGMは画面の描き替えより先に鳴り出すので、ここで描き上がりを待つ
+  if (door) { check('1回目では始まらず、扉の画面のまま「TAP TO START」が出る', await page.locator('.mh-boot-screen.is-door .bd-start').waitFor({ timeout: 5000 }).then(() => true, () => false)); await tapText('TAP TO START'); }
   const place = await waitTitle(page, { timeout: 20000 }).catch(() => '');
   if (door) check('扉が開いて、ゲームの最初の画面が出る', place === 'game');
   else check('タイトル画面が表示されている', (await bodyText()).includes('PLAYER ID'));

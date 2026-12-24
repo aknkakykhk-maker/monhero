@@ -45,7 +45,7 @@ const probe = () => {
       if (m) { if (!R._w || R._w._u !== m[1]) { R._w = new Image(); R._w._u = m[1]; R._w.src = m[1]; } if (R._w.complete && R._w.naturalWidth > 0) mark('walkShown'); }
     }
     if (document.querySelector('.mh-boot-screen')) mark('react');
-    if (R.marks.ready == null && [...document.querySelectorAll('button')].some((b) => /TAP TO START/.test(b.textContent || ''))) mark('ready');
+    if (R.marks.ready == null && [...document.querySelectorAll('button')].some((b) => /画面をタップ|TAP TO START/.test(b.textContent || ''))) mark('ready');
     if (R.marks.ready == null) setTimeout(tick, 16);
   };
   tick();
