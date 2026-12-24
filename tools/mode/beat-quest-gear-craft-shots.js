@@ -2,6 +2,7 @@
 // 防具とアクセの「作る・強くする・刻印」を、本物の画面で押して確かめて撮る(r1223-433)。
 //   node tools/mode/beat-quest-gear-craft-shots.js --out <フォルダ> [--size 390x844]   … 大きさごとに分けて並べて回せる
 //   --arm … 武器の刻印の画面だけを撮る(39-beat-quest-arm-insc-ui.jsx)。公開の印 BEAT_QUEST_AI_ON も配る JS の中だけで入。武器の読み書きがまだ insc を通さない間は、配る JS の中だけで通す
+//   --four … --uniq の戦いで、3枠目と4枠目にも武器を持たせる
 //   --uniq … ボス専用武器を作って持たせる所だけを撮る(39-beat-quest-unique.jsx)。公開の印 BEAT_QUEST_UQ_ON も配る JS の中だけで入
 // 保存データは撮るブラウザの中だけ。通信は止める。公開の印 BEAT_QUEST_GC_ON は、撮る時に配る JS の中だけで入にする(ファイルは書き換えない)
 'use strict';
@@ -53,6 +54,7 @@ const MORE = (arm) => {
       await click('[data-beat-quest-grow-tab=grow]'); await wait('[data-beat-quest-farm-arm]'); await click(`[data-beat-quest-farm-arm=${h}]`); await page.waitForTimeout(200); await shot('u3-grow');
       await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear] .mhqg-hd button')][0].click()); await wait('[data-beat-quest-arm-slot]'); const open = async (n, uid) => { await click(`[data-beat-quest-arm-slot="${n}"] button`); await wait('[data-beat-quest-arm-window]'); await click(`[data-beat-quest-arm-candidate=${uid}]`); await wait('[data-beat-quest-arm-go]'); await page.waitForTimeout(200); };
       await open(0, h); await shot('u4-window', false); await click('[data-beat-quest-arm-go]'); await page.waitForFunction((u) => Object.values(JSON.parse(localStorage.getItem('mh_beat_quest_arm_wield_v1') || localStorage.getItem('mh_beat_quest_wield_v3') || '{}')).flat(2).some((x) => x === u || (x && x.includes && x.includes(u))), h, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(400); await shot('u5-worn', false);
+      for (const [n, u] of [[2, 'a1'], [3, 'a2']]) if (args.includes('--four')) { await open(n, u); await click('[data-beat-quest-arm-go]'); await page.waitForTimeout(500); }
       await open(1, b); must((await text('[data-beat-quest-arm-go]')) === '専用は1本まで' && (await page.evaluate(() => document.querySelector('[data-beat-quest-arm-go]').disabled)), '同じ子に2本目は持たせられない'); await shot('u6-twin', false);
       // そのままクエストバトルへ。大槌の札に、今の数が出る
       await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-arm-window] .tools button')].pop().click()); await wait('[data-beat-quest-farm-open]'); await click('[data-beat-quest-farm-open]'); await wait('[data-beat-quest-gear=arms]'); await click('[data-beat-quest-grow-tab=craft]'); await wait('[data-beat-quest-craft-rarity=Q]'); await click('[data-beat-quest-craft-rarity=Q]'); await wait('[data-beat-quest-craft-uniq=u_hammer]'); await click('[data-beat-quest-craft-uniq=u_hammer]'); await page.waitForTimeout(150); await click('[data-beat-quest-craft-go=rock]'); await wait('[data-beat-quest-lap]'); await click('[data-beat-quest-lap-go]');

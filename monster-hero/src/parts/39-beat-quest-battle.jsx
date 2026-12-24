@@ -1100,6 +1100,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-mast > *{min-height:44px;margin:0;padding-top:0;padding-bottom:0;background:none;border:0;box-shadow:none}
 .bqv-camp .bqv-mast h1,.bqv-camp .bqv-mast h2{font-family:var(--bq-serif);font-size:clamp(17px,4.9cqw,23px);color:var(--bq-light);letter-spacing:.07em;text-shadow:none}
 .bqv-camp .bqv-mast button{min-height:44px;min-width:44px;padding:0 6px;border:0;background:transparent;color:var(--bq-light);box-shadow:none}
+.bqv-camp .bqv-mast [data-rhythm-orientation-toggle]{border:1px solid transparent;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/9px stretch;border-radius:0}
 .bqv-camp .bqv-main{position:relative;min-width:0;min-height:0;gap:0;padding:0;background:#708364 url('images/ui/beat-quest-battle/battle-bg.png') center top/100% 72% no-repeat}
 .bqv-camp .bqv-main[data-bq-ch2-battle-bg]{background:#586577 var(--bq-ch2-battle-bg) center top/max(100%,min(62cqh,118cqw)) auto no-repeat}
 @container bqcamp (max-height:640px){.bqv-camp .bqv-main[data-bq-ch2-battle-bg]{background-position:center -62px;background-size:100% auto}}
@@ -2740,6 +2741,8 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-wide .bqp-mem{padding-block:3px}
 .bqv-camp .bqp-main .bqv-turn-cue{z-index:6}
 .bqp-nums,.bqp-nums>span{white-space:nowrap}
+.bqp-wide .bqp-nums{gap:4px}.bqp-wide .bqp-nums strong{margin-left:2px}
+@container bqcamp (max-width:900px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:3px;font-size:10px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:15px}}
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){
  .bqv-camp .bqp-wide{grid-template-columns:minmax(0,1fr) calc(42% + var(--mh-sa-right,0px))}
  .bqv-camp .bqp-wide .bqv-techs{grid-template-columns:minmax(0,1fr)}
@@ -2749,6 +2752,16 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){grid-template-columns:auto minmax(0,1fr);padding-inline:8px}.bqv-camp .bqp-wide .bqv-tech.rest b{font-size:12px;letter-spacing:-.03em;white-space:nowrap}.bqv-camp .bqp-wide .bqv-tech.rest b em{overflow:visible}.bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:10px;letter-spacing:-.03em;text-align:right;white-space:nowrap}
  /* 次の敵の攻撃の札が控えの2匹に重ならないように、控えを札の上へ */
  .bqp-wide .bqp-field .p1,.bqp-wide .bqp-field .p2{bottom:19cqh}
+}
+/* 低い横(高さ320〜375): 技の札を2列にし、武器が4本でも「ガッツをためる」まで全部見せる。名前は1行 */
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-wide .bqv-techs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .bqv-camp .bqp-wide .bqv-tech,.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){grid-template-columns:minmax(0,1fr);align-content:center;gap:1px;min-height:46px;padding:2px 7px}
+ .bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){grid-template-columns:auto minmax(0,1fr);align-items:center}
+ .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
+ .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
+ .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:7px;top:7px}.bqv-camp .bqp-wide .bqv-tech{position:relative}
+ .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
 .bqx-shade{position:absolute;inset:-30px;background:#07060f;opacity:0;pointer-events:none;will-change:opacity}
