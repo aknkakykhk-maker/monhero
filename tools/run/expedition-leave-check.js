@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), SHOT = process.env.SHOT_DIR ||
 let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 let src = fs.readFileSync(file, 'utf8').replace(/^#!.*\n/, ''); src = src.slice(0, src.indexOf('(async () => {\n  let playwright')).replace('browser.newPage({ viewport })', 'browser.newPage({ viewport, deviceScaleFactor: 2 })');
 const mon = { id: 'q0', baseId: 'Mocchi', name: 'もちまる', bondXp: 90000, rebirthCount: 40, levelCap: 400, createdAt: 1, statPoints: { hp: 1e6, atk: 1e6, def: 1e6, guts: 200 } };
-src = src.replace("put('mh_gold', 1000);", `put('mh_gold', 1000); window.__mhExpeditionPreview = true; put('mh_masu_mons',${JSON.stringify([mon])}); put('mh_masu_migrated',true); put('mh_breeder_xp',50000000); put('mh_battle_speed',4); put('mh_monster_roster',['masu:q0','Suezo','Golem','Tiger','Ham','Pixie','Monol','Oboro']);`)
+src = src.replace("put('mh_gold', 1000);", `put('mh_gold', 1000); window.__mhExpeditionPreview = true; put('mh_masu_mons',${JSON.stringify([mon])}); put('mh_masu_migrated',true); put('mh_breeder_xp',50000000); put('mh_beat_shop_vip_letter_seen_v1',true); put('mh_battle_speed',4); put('mh_monster_roster',['masu:q0','Suezo','Golem','Tiger','Ham','Pixie','Monol','Oboro']);`)
   .replace("if (sessionStorage.getItem('__qaSeeded')) return;", "window.__mhExpeditionPreview = true; if (sessionStorage.getItem('__qaSeeded')) return;").replace("heroRosterEntry: 'Suezo'", "heroRosterEntry: 'masu:q0'");
 const m = new Module(file); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file)); m._compile(`${src}\nmodule.exports={serve,boot};`, file);
 const { serve, boot } = m.exports;
