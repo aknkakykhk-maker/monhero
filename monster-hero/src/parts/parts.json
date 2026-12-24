@@ -540,6 +540,10 @@
       "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
     },
     {
+      "file": "39-beat-quest-combo-s-d05.jsx",
+      "role": "ビートクエストの合体技の場面 d05「稲妻ひとにらみ」(ライガー + スエゾー)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d06.jsx",
       "role": "ビートクエストの合体技の場面 d06(スエゾー + ゴーレム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
