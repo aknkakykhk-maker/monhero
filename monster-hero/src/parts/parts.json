@@ -406,6 +406,14 @@
       "role": "ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ(技 → 動きの型・成績の段・とどめ・面を持つ/手放す)。見た目だけ"
     },
     {
+      "file": "39-beat-quest-aura.jsx",
+      "role": "ビートクエストの武器の技の「効果の見え方」(強化・弱体・回復・ひるませる)。サクセスの舞台の opt.layer へ渡して、技の振り付けの後ろと手前に重ねる。見た目と音の表だけ。計算・保存には触れない"
+    },
+    {
+      "file": "39-beat-quest-aura-more.jsx",
+      "role": "効果の見え方の続き(守りの強化・毎ラウンド回復・復活・延びる・使い切る・攻撃ダウン・属性の弱み・刈り取る・かばう・守りの幕・ガッツ)。39-beat-quest-aura.jsx の表へ足す。見た目と音の表だけ"
+    },
+    {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
@@ -442,8 +450,13 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-auto.jsx",
+      "role": "ビートクエストの周回の計算(r1223-341〜395): クエストバトルの連勝とボスまでの進み・オートの技の選び方・素材・作る・修行チケット・共通経験値・ビートラッシュの受け取り。数字は BEAT_QUEST_LAP などの表だけから読む。保存は mh_beat_quest_farm_v1 に足す項目の形だけ",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-rush.jsx",
-      "role": "ビートクエストのビートラッシュ(1曲でまとめて戦う・r1223-343・344)の計算だけ: 敵の硬さの表 BEAT_QUEST_RUSH・曲の前に1手のダメージを出す beatQuestRushPower・演奏中の足し引き beatQuestRushTap・曲の終わりに渡す形 beatQuestRushEnd。落ちる物は 39-beat-quest-farm.jsx。画面へはまだつないでいない",
+      "role": "ビートクエストのビートラッシュ(1曲でまとめて戦う・r1223-343・344)の計算だけ: 敵の硬さの表 BEAT_QUEST_RUSH・曲の前に1手のダメージを出す beatQuestRushPower・演奏中の足し引き beatQuestRushTap・曲の終わりに渡す形 beatQuestRushEnd。落ちる物は 39-beat-quest-auto.jsx の beatQuestRushLoot",
       "pure": true
     },
     {
@@ -461,6 +474,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-arm-moves.jsx",
+      "role": "ビートクエストの武器の技の名前の表(31体 × 武器20種・装備ランクⅤから上の名前)。その子が今持っている技の名前だけ。引くのは beatQuestArmMoveName"
+    },
+    {
       "file": "39-beat-quest-arm-ui.jsx",
       "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
     },
@@ -469,8 +486,12 @@
       "role": "ビートクエストの「武器を育てる」画面 BeatQuestArmGrowScreen・落ちる物の確率 BeatQuestFarmOdds・結果の画面の手に入れた物 BeatQuestFarmGot(r1223-367)。計算は 39-beat-quest-farm.jsx・保存は 80-screen-rhythm-quest.jsx"
     },
     {
+      "file": "39-beat-quest-auto-ui.jsx",
+      "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
+    },
+    {
       "file": "39-beat-quest-rush-ui.jsx",
-      "role": "ビートクエストのビートラッシュの演奏中の画面(r1223-390 案B 一騎打ち)と、始める beatQuestRushBegin・演奏へ渡す形 beatQuestRushConfig・曲の終わり beatQuestRushDone。計算は 39-beat-quest-rush.jsx・曲えらびは 60-app.jsx(レイドと同じ借り方)・落ちる物は 39-beat-quest-farm.jsx"
+      "role": "ビートクエストのビートラッシュの演奏中の画面(r1223-390 案B 一騎打ち)と、始める beatQuestRushBegin・演奏へ渡す形 beatQuestRushConfig・曲の終わり beatQuestRushDone。計算は 39-beat-quest-rush.jsx・曲えらびは 60-app.jsx(レイドと同じ借り方)・受け取りは 39-beat-quest-auto-ui.jsx の beatQuestRushSettle(終わりの2行でつなぐ)"
     },
     {
       "file": "39-beat-quest-rush-result.jsx",
@@ -481,12 +502,28 @@
       "role": "ビートクエストの合体技の台詞の表(r1223-282〜321)。tools/mode/beat-quest-combo-lines-build.js が資料から作る生成物。直さない"
     },
     {
+      "file": "39-beat-quest-combo-stage.jsx",
+      "role": "ビートクエストの合体技の舞台道具(r1223-381・382)。場面の前に1度だけ焼く世界の絵(夜・雲・月・稲妻・煙・割れる空)と、手足に切り分けて動く体・しなる敵・光の柱・爆発"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d01.jsx",
+      "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-scene.jsx",
+      "role": "ビートクエストの合体技の作り込んだ場面(r1223-326〜339)。組ごとの時間割・当たる時刻・音・絵の描き方と、のびる体・二刀・斬撃・カメラの道具。流すのは 39-beat-quest-ex-show.jsx。ここに無い組は今までの6種の動き"
+    },
+    {
       "file": "39-beat-quest-ex-show.jsx",
       "role": "ビートクエストの EX と合体技の場面 BeatQuestExShow(名乗り・掛け合い・編み出した・技・当たり。1枚の canvas に描く)。見た目と音だけ。記録(k:'ex')を読むだけ"
     },
     {
       "file": "39-beat-quest-ex-ui.jsx",
       "role": "ビートクエストの戦いの札の EX のゲージ BeatQuestExGauge・撃つ板 BeatQuestExPanel・合体技の一覧 BeatQuestComboList。計算は 39-beat-quest-ex.jsx と 39-beat-quest-combo.jsx"
+    },
+    {
+      "file": "39-beat-quest-story-stand.jsx",
+      "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },
     {
       "file": "39-beat-quest-starter.jsx",

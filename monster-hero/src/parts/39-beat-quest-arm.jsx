@@ -30,13 +30,13 @@ const BEAT_QUEST_ARM_ROLES = Object.freeze({
   fan: Object.freeze({ power: 12, rank: 1, guts: 18, defUp: 0.35, turns: 3, say: '味方全員の受けるダメージ −35%' }),
   whip: Object.freeze({ power: 16, rank: 2, guts: 18, atkDown: 0.35, turns: 3, say: '敵の攻撃 −35%' }),
   baton: Object.freeze({ power: 8, rank: 2, guts: 28, atkUp: 0.18, turns: 3, say: '味方全員の与えるダメージ +18%' }),
-  claw: Object.freeze({ power: 22, rank: 2, guts: 24, crit: 30, say: 'クリティカル率 +30' }),
+  claw: Object.freeze({ power: 25, rank: 2, guts: 24, crit: 30, say: 'クリティカル率 +30' }),
   hammer: Object.freeze({ power: 22, rank: 2, guts: 24, stagger: 0.6, say: '敵の次の技を −60%' }),
   katana: Object.freeze({ power: 28, rank: 3, guts: 40, spendBuff: 0.4, say: '自分の強化を使い切る・1つ +40%' }),
   chakram: Object.freeze({ power: 22, rank: 2, guts: 20, longWeak: 1, say: '敵の弱体を1ラウンド延ばす' }),
-  greatsword: Object.freeze({ power: 48, rank: 4, guts: 62, vsDefDown: 0.5, say: '敵が防御ダウン中なら +50%' }),
+  greatsword: Object.freeze({ power: 54, rank: 4, guts: 60, vsDefDown: 0.5, say: '敵が防御ダウン中なら +50%' }),
   tome: Object.freeze({ power: 14, rank: 1, guts: 16, wall: 0.7, say: '味方全員が次に受ける攻撃を −70%' }),
-  scythe: Object.freeze({ power: 24, rank: 3, guts: 34, spendWeak: 0.5, drain: 0.25, say: '敵の弱体を使い切る・1つ +50%' }),
+  scythe: Object.freeze({ power: 27, rank: 3, guts: 34, spendWeak: 0.5, drain: 0.25, say: '敵の弱体を使い切る・1つ +50%' }),
 });
 // ふつうの技の名前(画面に出す)。今の武器の形の技の名前をそのまま使う
 const BEAT_QUEST_ARM_TECH_NAMES = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.f.name])));
@@ -47,6 +47,7 @@ const BEAT_QUEST_ARM_BUFFS = Object.freeze(['atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_ARM_WEAKS = Object.freeze(['defDown', 'atkDown', 'elWeak']);
 const BEAT_QUEST_ARM_RULE = Object.freeze({
   gutsStart: 60, gutsRound: 25,
+  ownPower: 0.6, ownLift: 0.1, // 空いた枠を埋める自分の技: 威力に掛ける数と、小さい一撃を補う分の上限(前は 1 と 0.5。武器を持たない方が早かった・r1223-404)
   // 効果の大きさは成績で変わる(0 にはしない)。long … この成績から続く効果が1ラウンド長い
   grades: Object.freeze([Object.freeze([0.95, 1.25]), Object.freeze([0.8, 1]), Object.freeze([0.6, 0.8]), Object.freeze([0, 0.5])]), long: 0.95,
   mulMax: 4,        // 組み合わせで伸びる倍率の上限
@@ -57,7 +58,7 @@ const BEAT_QUEST_ARM_RULE = Object.freeze({
 // 1つの効果の上限(成績・レア度・重ねで伸びても、ここで止める。無敵になるのを防ぐ)
 const BEAT_QUEST_ARM_CAPS = Object.freeze({ wall: 0.85, stagger: 0.85, cover: 0.8, defUp: 0.55, atkDown: 0.55, defDown: 0.4, atkUp: 0.4, elWeak: 0.6, regen: 0.2, heal: 0.6, revive: 0.8, teamGuts: 40 });
 // 武器の育ち: 攻撃の上乗せ(レア度・強化+1・装備ランク1つ・重ね1本)。効果はレア度と重ねだけで伸びる
-const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.06, R: 0.12, L: 0.2 }), plus: 0.02, tier: 0.06, dup: 0.04, dupLv: 5, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
+const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.02, tier: 0.06, dup: 0.04, dupLv: 5, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
 const BEAT_QUEST_ARM_SHARDS = Object.freeze({ N: 4, U: 8, R: 16, L: 30 }); // 分解で出るかけら
 
 const beatQuestArmRoleOf = (form) => (Object.hasOwn(BEAT_QUEST_ARM_ROLES, form) ? BEAT_QUEST_ARM_ROLES[form] : null);
@@ -66,10 +67,10 @@ const beatQuestArmDupLv = (w) => Math.min(BEAT_QUEST_ARM_GROW.dupLv, Math.max(0,
 const beatQuestArmStar = (w) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => (Number(w && w.dup) || 0) >= n).length;
 const beatQuestArmFxUp = (w) => 1 + (BEAT_QUEST_ARM_GROW.rarity[w && w.rarity] || 0) + BEAT_QUEST_ARM_GROW.dup * beatQuestArmDupLv(w);
 const beatQuestArmAtkUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.plus * (Number(w && w.plus) || 0) + BEAT_QUEST_ARM_GROW.tier * (Math.max(1, Number(w && w.tier) || 1) - 1);
-// 武器1本 = 技1つ。fxUp … 効果の伸び
-const beatQuestArmTech = (w) => {
+// 武器1本 = 技1つ。fxUp … 効果の伸び。sp を渡すと、技の名前はその子の技(39-beat-quest-arm-moves.jsx)になる
+const beatQuestArmTech = (w, sp = '') => {
   const R = beatQuestArmRoleOf(w && w.form); if (!R) return null;
-  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, name: BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: Math.round(R.power * beatQuestArmAtkUp(w) * 10) / 10, rank: R.rank, guts: R.guts, fxUp: beatQuestArmFxUp(w), say: R.say };
+  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, name: (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: Math.round(R.power * beatQuestArmAtkUp(w) * 10) / 10, rank: R.rank, guts: R.guts, fxUp: beatQuestArmFxUp(w), say: R.say };
 };
 
 // ── 戦いの中の計算 ──
@@ -116,7 +117,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
     if (R.heal) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * fx('heal')));
   }
   for (const id of [...BEAT_QUEST_ARM_BUFFS, 'longBuff', 'teamGuts', 'heal']) if (R[id]) out.push(id);
-  if (R.revive) { const down = st.members.find((x) => !(x.hp > 0)); if (down) { down.hp = Math.max(1, Math.round(down.hpMax * fx('revive'))); down.ab = {}; down.ac = null; out.push('revive'); } }
+  if (R.revive) { const down = st.members.find((x) => !(x.hp > 0)); if (down) { down.hp = Math.max(1, Math.round(down.hpMax * fx('revive'))); down.ab = {}; down.ac = null; st.rv = st.members.indexOf(down); out.push('revive'); } }
   if (R.cover && m.hp > 0) { m.ac = { v: fx('cover'), t: turns }; out.push('cover'); }
   if (R.taunt) beatQuestHateAdd(st, i, R.taunt); if (R.calm) beatQuestHateAdd(st, i, -R.calm);
   if (R.wall) { st.aw = Math.max(Number(st.aw) || 0, fx('wall')); out.push('wall'); }
@@ -162,7 +163,7 @@ const beatQuestArmCarry = (m) => { const l = m && m.hp > 0 ? BEAT_QUEST_ARM_BUFF
 const BEAT_QUEST_QUIRKS = Object.freeze({
   munch: Object.freeze({ name: 'もぐもぐ', up: 1.3, text: '奇数ラウンドは食べていて動かない。食べた次は攻撃が強い' }),
   swell: Object.freeze({ name: 'ふくらむ', up: 0.6, text: '体力が減るほど攻撃が上がる' }),
-  shell: Object.freeze({ name: '固い守り', taken: 0.6, text: '受けるダメージが減る。防御ダウンの間だけ崩れる' }),
+  shell: Object.freeze({ name: '固い守り', taken: 0.75, text: '受けるダメージが減る。防御ダウンの間だけ崩れる' }),
   twice: Object.freeze({ name: '追い風', at: 0.5, text: '体力が半分を切ると、1ラウンドに2回動く' }),
   aimWeak: Object.freeze({ name: 'にらむ', up: 1.6, text: '1番弱った相手を狙い、強く攻撃する' }),
   steal: Object.freeze({ name: '盗む', every: 2, heal: 0.1, text: '2回に1回、味方の強化を1種類取って元気になる' }),
@@ -221,16 +222,16 @@ const beatQuestQuirkNotice = (st) => (st && st.armed && Array.isArray(st.foe.qui
 const BEAT_QUEST_ARM_LV_UP = 0.02; // 1Lv の攻撃とライフの伸び(今の 1.2% と物語用の伸びをまとめた1つの式)。Lv だけで押し切れないよう小さめ(r1223-374)
 // 物語の山場の敵の数字(新しい武器で戦う時)。hp … 体力そのもの(人数で下げた後の数)・atk … 今の攻撃に掛ける数。tools/mode/beat-quest-arm-balance.js --tune で合わせた後、第1章は易しめ(強化なしで、成績60%の人がほぼ全勝・80%で第10話が約13番)に合わせ直した(r1223-385・docs/progress/beat-quest-farm-2026-12-24/NUMBERS.md)
 const BEAT_QUEST_ARM_FOE = Object.freeze({
-  1: Object.freeze({ hp: 1215, atk: 1.8 }),
-  2: Object.freeze({ hp: 1270, atk: 1.98 }),
-  3: Object.freeze({ hp: 1255, atk: 1.1 }),
-  4: Object.freeze({ hp: 2180, atk: 1.6 }),
-  5: Object.freeze({ hp: 2270, atk: 1.45 }),
-  6: Object.freeze({ hp: 2395, atk: 0.75 }),
-  7: Object.freeze({ hp: 3130, atk: 0.95 }),
-  8: Object.freeze({ hp: 3355, atk: 1.6 }),
-  9: Object.freeze({ hp: 3985, atk: 1.15 }),
-  10: Object.freeze({ hp: 2780, atk: 0.95 }),
+  1: Object.freeze({ hp: 1080, atk: 1.45 }),
+  2: Object.freeze({ hp: 1100, atk: 1.2 }),
+  3: Object.freeze({ hp: 1240, atk: 0.95 }),
+  4: Object.freeze({ hp: 1960, atk: 1.2 }),
+  5: Object.freeze({ hp: 2050, atk: 0.95 }),
+  6: Object.freeze({ hp: 2340, atk: 0.64 }),
+  7: Object.freeze({ hp: 3130, atk: 0.8 }),
+  8: Object.freeze({ hp: 3355, atk: 1.2 }),
+  9: Object.freeze({ hp: 3800, atk: 0.78 }),
+  10: Object.freeze({ hp: 3200, atk: 0.75 }),
 });
 // 新しい武器の時の、Lv による攻撃とライフの伸び(今の伸びからの倍率)。装備の画面の数字もこれを通す
 const beatQuestArmLvUp = (lv) => (1 + BEAT_QUEST_ARM_LV_UP * (lv - 1)) / (1 + BEAT_QUEST_LV_GROW * (lv - 1));
@@ -244,7 +245,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
     m.guts = BEAT_QUEST_ARM_RULE.gutsStart; m.ab = (c && c.ab) || {}; m.ac = null;
     // だれでもどの武器も持てるので、武器の技は「ちから」「かしこさ」の高い方で撃つ
     const kind = (Number(m.wise) || 0) > (Number(m.pow) || 0) ? 'wise' : 'pow';
-    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).map(beatQuestArmTech).filter(Boolean).map((t) => ({ ...t, kind }));
+    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).map((w) => beatQuestArmTech(w, m.sp)).filter(Boolean).map((t) => ({ ...t, kind }));
     m.wt = Object.fromEntries(wt.map((t) => [t.id, t]));
     // 空いた枠は、その子の自分の技で埋まる(武器0本でも遊べる)
     m.techs = [...wt.map((t) => t.id), ...m.techs.filter((id) => !/^w[qa]:/.test(id)).slice(0, 2)].slice(0, BEAT_QUEST_ARM_SLOTS);

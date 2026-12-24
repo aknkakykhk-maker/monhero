@@ -2,7 +2,7 @@
 // 計算は 39-beat-quest-rush.jsx。曲えらびは、レイドと同じく「ふつうの曲えらび」を借りる(60-app.jsx の BEAT_QUEST_RUSH_GO)。
 // 演奏の部品へは dungeon.quest = { turn: true, rush: R } で渡す。turn の道を通るので、自己ベスト・ランキング・ビートランク・ミッションには入らない。
 // 重さ: will-change は付けない(動いていない物まで層になり、描く側が1コマ約0.5ms重くなった)。演奏中は React を描き直さない。絵・玉・数字は始めに全部置いておき、transform と opacity だけを動かす。保存と通信はしない。
-// open … 曲えらびを開く(60-app.jsx が入れる) / settle … 落ちる物を渡す beatQuestRushSettle(周回の担当が 39-beat-quest-farm.jsx の側から入れる。無い間は何も渡さない)
+// open … 曲えらびを開く(60-app.jsx が入れる) / settle … 落ちる物を渡す beatQuestRushSettle(39-beat-quest-auto-ui.jsx。このファイルの終わりでつなぐ)
 const BEAT_QUEST_RUSH_GO = { open: null, settle: null };
 const BEAT_QUEST_RUSH_LAST = { v: null }; // 終わった1曲 { run, got, song, difficulty }。結果の画面が読む。端末には残さない
 const BEAT_QUEST_RUSH_FACES = 6; // 出てくる手下の種族の数(絵を先に読んでおく分)
@@ -146,3 +146,6 @@ const BeatQuestRushFront = ({ quest }) => {
     {Array.from({ length: 6 }, (_, i) => <i key={`o${i}`} className="o" />)}{[0, 1].map((i) => <b key={`n${i}`} className="n" />)}
   </div>);
 };
+// 周回とのつなぎ(39-beat-quest-auto-ui.jsx より後ろに置く)。loot は難易度の倍率まで掛け終えた数がそのまま渡る
+BEAT_QUEST_RUSH_GO.settle = beatQuestRushSettle;
+BEAT_QUEST_RUSH_ENTRY.begin = beatQuestRushBegin;
