@@ -1,6 +1,12 @@
 #!/usr/bin/env node
-// ポーズの3ボタン(再開・リスタート・中断して戻る)が、iPhone Safari と同じ
-// 「touchend が先に来て、そのあと click が来る」順番でも必ず働くかを確かめる。
+// ポーズの画面の全部のボタンが、指で押した時に1回ずつ働くかを確かめる。
+//
+// 指で触る端末では、演奏エリアの指の処理が既定の動きを止めるので、ポーズの画面のボタンには click が来ない(touchend だけ)。
+// 端末によっては touchend のあとに click も来る。どちらの順番でも、1回だけ働くのが正しい。
+//
+// 調べるボタンは、本体(30-rhythm-play.jsx)のポーズの画面から拾う。ボタンを足しても、この検査に足し忘れることがない
+// (2026-12-24 r1223-551: 「HELL に変えてやり直す」と、ダンジョンの「縦画面・横画面」を足した時、橋渡しの見分けに足し忘れて、
+//  押しても何も起きなくなっていた。本物の画面での通しは rhythm-pause-touch-check.js)
 //
 // なぜ実際に動かすのか:
 //   data/rhythm-result-replay-remount.js は以前ボタンの「文言」でどのボタンかを
@@ -17,6 +23,8 @@ const ROOT=path.resolve(__dirname,'..','..'),SITE=path.join(ROOT,'monster-hero')
 const {chromium}=require(path.join(ROOT,'tools','node_modules','playwright-core'));
 
 const TYPES={'.js':'text/javascript','.html':'text/html; charset=utf-8'};
+const SRC=fs.readFileSync(path.join(SITE,'src/parts/30-rhythm-play.jsx'),'utf8'),MENU=SRC.slice(SRC.indexOf('<div data-rhythm-pause-actions'));
+const BUTTONS=[...new Set([...MENU.matchAll(/<button (data-rhythm-pause-[a-z-]+)/g)].map(m=>m[1])),...(MENU.includes('<RhythmOrientationButton')?['data-rhythm-orientation-toggle']:[])];
 const page=`<!doctype html><meta charset="utf-8"><div id="root"></div>
 <script src="/vendor/react.production.min.js"></script>
 <script src="/vendor/react-dom.production.min.js"></script>
@@ -32,19 +40,18 @@ function RhythmTapTest(){
   React.useEffect(()=>{window.__mounts=(window.__mounts||0)+1;},[]);
   return e('div',{'data-rhythm-play-area':''},
     e('div',{'data-rhythm-pause-menu':''},
-      e('button',{'data-rhythm-pause-resume':'',onClick:()=>window.__calls.push('resume')},'つづける'),
-      e('button',{'data-rhythm-pause-restart':'',onClick:()=>window.__calls.push('restart')},'やりなおす'),
-      e('button',{'data-rhythm-pause-exit':'',onClick:()=>window.__calls.push('exit')},'ぬける'),
-      // 見分けの対象ではないボタン。押したら必ず onClick が呼ばれること(=無反応にならない)
-      e('button',{'data-test-other':'',onClick:()=>window.__calls.push('other')},'なにか別のもの')));
+      ...${JSON.stringify(BUTTONS)}.map((name,i)=>e('button',{key:name,[name]:'',onClick:()=>window.__calls.push(name)},'ボタン'+i)),
+      // 本体にまだ無いボタン。これから足しても、押したら必ず onClick が呼ばれること(=無反応にならない)
+      e('button',{'data-test-other':'',onClick:()=>window.__calls.push('data-test-other')},'なにか別のもの')),
+    // ポーズの画面の外のボタン(帰還の確かめの窓など)。ここは click が来るので、橋渡ししない(すると2回働く)
+    e('button',{'data-test-outside':'',onClick:()=>window.__calls.push('data-test-outside')},'外のもの'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(e(RhythmTapTest,null));
-// iPhone Safari と同じ順番(touchend → click)で押す
-window.__tap=(selector)=>{
+// 押す。how … 'touch'=touchend だけ(click が来ない。演奏中の端末の本当の姿)/ 'both'=touchend のあとに click も来る / 'click'=マウス
+window.__tap=(selector,how)=>{
   const el=document.querySelector(selector);
-  const t=new TouchEvent('touchend',{bubbles:true,cancelable:true});
-  el.dispatchEvent(t);
-  el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+  if(how!=='click')el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true}));
+  if(how!=='touch')el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
 };
 </script>`;
 
@@ -72,25 +79,22 @@ const check=(name,ok,detail='')=>{console.log(`${ok?'✓':'✗'} ${name}${detail
 
   check('橋渡しが読み込めて画面が出ている',errors.length===0,errors.join(' / ')||'エラーなし');
 
-  const tap=async sel=>{await p.evaluate(s=>window.__tap(s),sel);await p.waitForTimeout(30);};
-  const calls=async()=>p.evaluate(()=>window.__calls.slice());
-
-  await tap('[data-rhythm-pause-resume]');
-  check('再開: touchend→click でも onClick が1回だけ呼ばれる',JSON.stringify(await calls())===JSON.stringify(['resume']),JSON.stringify(await calls()));
-
-  await p.evaluate(()=>{window.__calls.length=0;});
-  const mountsBefore=await p.evaluate(()=>window.__mounts);
-  await tap('[data-rhythm-pause-restart]');
-  const mountsAfter=await p.evaluate(()=>window.__mounts);
-  check('リスタート: 旧runを捨てて作り直す',mountsAfter===mountsBefore+1&&(await p.evaluate(()=>window.__cleared))>0,`再マウント ${mountsBefore}→${mountsAfter}`);
-
-  await p.evaluate(()=>{window.__calls.length=0;});
-  await tap('[data-rhythm-pause-exit]');
-  check('中断して戻る: 文言を変えても onClick が1回だけ呼ばれる',JSON.stringify(await calls())===JSON.stringify(['exit']),JSON.stringify(await calls()));
-
-  await p.evaluate(()=>{window.__calls.length=0;});
-  await tap('[data-test-other]');
-  check('見分けの対象でないボタンも無反応にならない',JSON.stringify(await calls())===JSON.stringify(['other']),JSON.stringify(await calls()));
+  check('本体のポーズの画面から、ボタンを全部拾えている',BUTTONS.length>=5&&['resume','restart','hell','exit'].every(k=>BUTTONS.includes(`data-rhythm-pause-${k}`)),BUTTONS.join(' / '));
+  const press=async(name,how)=>{
+    const before=await p.evaluate(()=>{window.__calls.length=0;window.__cleared=0;return window.__mounts;});
+    // 前の押し方の「橋渡しした直後の click は2回目」の見張り(0.8秒)が、次の回に掛からないようにする
+    await p.waitForTimeout(850);
+    await p.evaluate(([s,h])=>window.__tap(s,h),[`[${name}]`,how]);await p.waitForTimeout(60);
+    return p.evaluate(b=>({calls:window.__calls.slice(),mounts:window.__mounts-b,cleared:window.__cleared||0}),before);
+  };
+  const HOW={touch:'指(click が来ない)',both:'指(あとから click も来る)',click:'マウス'};
+  for(const name of [...BUTTONS,'data-test-other'])for(const how of Object.keys(HOW)){
+    const r=await press(name,how);
+    // 「リスタート」だけは、onClick ではなく、旧runを捨てて作り直す
+    if(name==='data-rhythm-pause-restart')check(`${name}: ${HOW[how]}で、旧runを捨てて1回だけ作り直す`,r.mounts===1&&r.cleared===1&&!r.calls.length,JSON.stringify(r));
+    else check(`${name}: ${HOW[how]}で、onClick が1回だけ呼ばれる`,r.calls.length===1&&r.calls[0]===name&&r.mounts===0,JSON.stringify(r));
+  }
+  for(const how of ['both','click']){const r=await press('data-test-outside',how);check(`ポーズの画面の外のボタン: ${HOW[how]}で、1回だけ呼ばれる(橋渡しと二重に働かない)`,r.calls.length===1&&r.calls[0]==='data-test-outside',JSON.stringify(r));}
 
   await browser.close();
   server.close();

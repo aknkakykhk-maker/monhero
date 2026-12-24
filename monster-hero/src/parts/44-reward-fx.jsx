@@ -195,7 +195,7 @@ R .rwf.special{--s:min(290px,calc(var(--mh-vh)*.56));display:grid;grid-template-
 @media(orientation:portrait) and (max-height:640px){.rwf.special.two{--s:calc(var(--mh-vh)*.26)}.rwf.special.two .head{margin-top:16px;padding-block:4px}.rwf.special.two .open{margin-top:9px;padding-block:4px}.rwf.special.two .mhg-plate.mhg-plate{margin-top:12px}}
 /* 初クリアの演出が全部を覆っている間は、下の結果画面(紙ふぶき・王冠・数字)を描かない。閉じれば出る */
 ${RF_X}:has([data-reward-first-clear]) [data-champion-screen]{visibility:hidden}
-@media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:21px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
+@media(max-width:359px){.rwf-row{gap:6px;padding:6px}.rwf-rows.few .rwf-row{gap:10px;padding:8px 10px}.rwf-row .pic{width:26px}.rwf-row b.long{font-size:14px}.rwf.special .head b{font-size:21px}.rwf.special .head{margin-top:20px}.rwf.special .open{margin-top:12px}}
 /* バトルの合間の結果(41-screen-ui.jsx の トレーニング・供モンの加入・アシストカード・固有技)。選ぶ画面の枠には当てない */
 ${RF_P}.mh-ph-bg.mh-ph-bg{background:radial-gradient(90% 50% at 50% 34%,#2c5145b8,#0a1512cc 88%),var(--rf-st,none) 0 0/300px,#14271f!important}
 /* 円盤石は、置き場所も円盤と同じ大きさで取る(小さく取ると、上の題と下の名前に円盤がかぶる) */
@@ -324,11 +324,11 @@ const RewardFxCardView = ({ card }) => {
   return (
     <div className={`rwf small${bye ? ' bye' : ''}${rewardFxStill() ? ' done' : ''}`} data-reward-fx="small">
       <div className="rwf-slab" role="status" onClick={() => setBye(true)}>
-        <h3>{card.title}</h3>
+        <h3 style={JA_LABEL_STYLE}>{jaWrap(card.title)}</h3>
         <div className={`rwf-rows${rows.length <= 4 ? ' few' : ''}`} data-n={rows.length}>{rows.map((r, i) => (
           <div key={i} className="rwf-row" data-reward-fx-row style={{ '--i': i }}>
             <span className={`pic${r.pic ? ' item' : ''}`} aria-hidden="true">{r.pic || <RewardFxSeal row={r} big={rows.length <= 4}/>}</span>
-            <span className="txt"><small style={JA_WRAP_STYLE}>{rewardFxName(r.name)}</small>{r.amount && <b className={String(r.amount).length > 9 ? 'long' : ''}>{r.amount}</b>}</span>
+            <span className="txt"><small style={{ ...JA_WRAP_STYLE, overflowWrap: 'break-word' }}>{rewardFxName(r.name)}</small>{r.amount && <b className={String(r.amount).length > 9 ? 'long' : ''}>{r.amount}</b>}</span>
           </div>))}</div>
       </div>
     </div>

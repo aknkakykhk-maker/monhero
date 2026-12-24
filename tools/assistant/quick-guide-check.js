@@ -82,10 +82,15 @@ check('誘導の保存が壊れていても0回から', E.normalizeQuickNudge('x
 check('見た印の保存: 知らないid・壊れた値ははぶく', E.normalizeQuickGuideSeen({ seen: ['g1a', 'zz', 3] }).join() === 'g1a' && E.normalizeQuickGuideSeen('x').length === 0
   && JSON.stringify(E.quickGuideSeenAfter(['g1a'], 'g2')) === JSON.stringify({ v: 1, seen: ['g1a', 'g2'] }));
 check('ヘルプから見返すまとまりは3つ(g1・g2・g3)', Object.keys(E.QUICK_GUIDE_REPLAYS).join() === 'g1,g2,g3' && E.quickGuideReplayPages('g3').length === 6);
+// 遠征が入の時: 裏周回の案内(g3)は出さず、AUTO設定の3番のページと、裏周回の話をしている文を替える(2026-12-24)
+ctx.expeditionOn = () => true;
+check('遠征が入の時: ∞・曲えらび・モードえらびで裏周回の案内を出さない(AUTO設定の案内は出る)', pick({ gameState: 'BATTLE', quickRun: true, autoRepeat: true, seen: ['auto'] }) === null && pick({ gameState: 'RHYTHM_DEMO_HOME', backgroundRun: true }) === null && pick({ gameState: 'RHYTHM_MODE_SELECT', backgroundRun: true }) === null && pick({ gameState: 'AUTO_SETTINGS' }) === 'g2');
+check('遠征が入の時: 案内のどのページの文にも、裏で周回する話が残っていない(8人)', Object.keys(E.ASSISTANT_QUICK_GUIDE_LINES).every((a) => [...['g1', 'g2'].flatMap((g) => E.quickGuideReplayPages(g).map((x) => x.id)), 'tour.autoQuick', 'nudge.home', 'nudge.battle', 'auto.first'].every((id) => { const l = E.quickGuideLine(a, id); return l && !/裏|自動で始める/.test(l.t) && id !== 'g2.4'; })));
+delete ctx.expeditionOn;
 
 // ---- ③ 台詞 ----
 const L = E.ASSISTANT_QUICK_GUIDE_LINES;
-const pageIds = [...new Set([...Object.values(E.QUICK_GUIDE_PAGES).flat().map((p) => p.id), 'tour.autoQuick', 'card.auto'])];
+const pageIds = [...new Set([...Object.values(E.QUICK_GUIDE_PAGES).flat().map((p) => p.id), 'tour.autoQuick', 'card.auto', 'g2.6', 'tour.autoQuick.ex', 'nudge.home.ex'])];
 const ASSISTANT_IDS = ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'];
 check('台詞の助手は8人(mua kiki momosuke dra atsu kyuko sorashido erubin)', ASSISTANT_IDS.every((id) => L[id] && typeof L[id] === 'object') && Object.keys(L).length === 8, Object.keys(L).join(' '));
 const muaMissing = pageIds.filter((id) => !(L.mua[id] && L.mua[id].t));
@@ -126,7 +131,7 @@ const tourOut = tctx.f(tourIn, 'kiki');
 check('村の案内: 建物「バトル」の最後のページのすぐあとに1ページ足す', tourOut.length === 5 && tourOut[3].autoQuick === true && tourOut[3].spot === 'battle' && tourOut[4].spot === 'market' && tourOut[2].t === 'b');
 check('村の案内: 台詞の無い助手はみゅあの文', tourOut[3].t === (L.kiki['tour.autoQuick'] || L.mua['tour.autoQuick']).t);
 check('れんしゅうの終わり: 「いつでも選べる」を直した', !assistantsSrc.includes('いつでも選べるからね♪') && assistantsSrc.includes('チャレンジでクリアした難易度から、クイックでも遊べるようになるよ♪'));
-check('ヘルプに「クイックのAUTO設定と裏周回」と見返すボタン', /id: 'quick-auto-guide'[^\n]*launch: 'quickGuides'/.test(help) && /topic\.launch==='quickGuides'/.test(app) && /setQuickGuideReplay\(id\)/.test(app) && /data-quick-guide-replay=\{id\}/.test(app));
+check('ヘルプに「クイックのAUTO設定と∞周回」と見返すボタン', /id: 'quick-auto-guide'[^\n]*launch: 'quickGuides'/.test(help) && /topic\.launch==='quickGuides'/.test(app) && /setQuickGuideReplay\(id\)/.test(app) && /data-quick-guide-replay=\{id\}/.test(app));
 // 裏クイックをどこでも回すいまは、モードえらびの左上は「←」で、戻っても周回は続く(下の実画面の g3c の見張りと同じ。2026-12-22 総点検191番)
 check('ヘルプの、裏の周回の止め方がいまの画面と同じ(「⏹ 終了」ではなく「←」。止めるのは周回の帯)', !help.includes('左上の「⏹ 終了」') && help.includes('モード選び(モンヒロビートの入口)の左上の「←」で HOME へ戻っても、周回はそのまま続きます'));
 check('案内は画面を切り替えない(setGameState を使わない。AUTO設定へは押したときだけ)', !/setGameState|openAutoSettings\(/.test(guideSrc) && /onClick=\{\(\) => \{ onDone\(true\); onGoAutoSettings\(\); \}\}/.test(guideSrc));
@@ -144,7 +149,7 @@ check('文で言う中身(must)を、光らせる所のあるページに決め�
 check('案内は document.body へ出す(技の名前の札など body へ出る物より上に重ねる)。「🔄 横」で回しているときは回した器へ出し、器の中の座標で測る', /ReactDOM\.createPortal\(overlay, target\)/.test(guideSrc) && /const quickGuidePortalTarget = \(\) => \(typeof rotationAwarePortalTarget === 'function' \? rotationAwarePortalTarget\(\)/.test(guideSrc) && /const rotationAwarePortalTarget[\s\S]{0,400}data-mh-view-rotation="true"[\s\S]{0,40}document\.body/.test(read('monster-hero/src/parts/41-screen-ui.jsx')) && /const quickGuideRectOf[^\n]*RHYTHM_VIEW_ROTATION\.rectOf/.test(guideSrc) && /z-\[100050\]/.test(guideSrc)
   && (() => { const b = read('monster-hero/src/parts/71-screen-battle.jsx'); const m = b.match(/slotSkill&&ReactDOM\.createPortal[\s\S]{0,400}?zIndex:(\d+)/); return !!m && Number(m[1]) < 100050; })());
 check('窓を上下どちらに置いても光らせる所が細い線しか残らない横長の所では、窓を片側へ寄せる(🔄横の曲えらびの帯の中で枠が 12px になった)', /const squeeze = [^\n]*\n[^\n]*Math\.max\(keepIfTop, keepIfBottom\) < 40/.test(guideSrc) && /: squeeze \? 'left' : null/.test(guideSrc));
-check('光らせる目印が画面にある', ['data-auto-settings-section="policy"', 'data-auto-settings-section="ally"', 'data-auto-settings-section="quickRun"', 'data-auto-settings-section="breakthrough"', 'data-quick-reward-policy', 'data-battle-system-card={sys.id}', 'data-difficulty-carousel', 'aria-label="周回を続けたままモンヒロビートへ"'].every((m) => app.includes(m))
+check('光らせる目印が画面にある', ['data-auto-settings-section="policy"', 'data-auto-settings-section="ally"', 'data-auto-settings-section="quickRun"', 'data-auto-settings-section="breakthrough"', 'data-quick-reward-policy', 'data-battle-system-card={sys.id}', 'data-difficulty-carousel', 'aria-label={`周回を${quickBackgroundOff?\'終えて\':\'続けたまま\'}モンヒロビートへ`}'].every((m) => app.includes(m))
   && read('monster-hero/src/parts/71-screen-battle.jsx').includes('data-battle-auto-button') && read('monster-hero/src/parts/58-screen-rhythm.jsx').includes('data-quick-run-band') && read('monster-hero/src/parts/77-screen-rhythm-multi.jsx').includes('data-rhythm-back'));
 
 // ---- ⑤ 実ブラウザ ----
@@ -176,6 +181,7 @@ const browser = async () => {
     await page.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'GET' ? 200 : 201, contentType: 'application/json', body: r.request().method() === 'GET' ? '[]' : '' }));
     const down = (sel) => page.evaluate((s) => { const el = s.aria ? document.querySelector(`button[aria-label="${s.aria}"]`) : [...document.querySelectorAll('button')].find((x) => x.textContent.includes(s.text)); if (el) el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return !!el; }, sel);
     const boot = async () => {
+      await page.addInitScript(require('../boot/quiet-boot-seed').expeditionOffSeed()); // 遠征が入る前の、裏で回る作りを見る
       await page.goto('http://localhost:8899/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body.innerText.includes('TAP TO START'), { timeout: 40000 }).catch(() => {});
       await down({ text: 'TAP TO START' });
@@ -381,7 +387,7 @@ const browser = async () => {
       await click('button[aria-label="モンヒロバトル"]'); await page.waitForTimeout(1200);
       await click('[data-battle-system-help]'); await page.waitForTimeout(1000);
       await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /バトルの仕組み/.test(x.innerText || '') && /距離/.test(x.innerText || ''))?.click()); await page.waitForTimeout(800);
-      await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /クイックのAUTO設定と裏周回/.test(x.innerText || ''))?.click()); await page.waitForTimeout(800);
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /クイックのAUTO設定と∞周回/.test(x.innerText || ''))?.click()); await page.waitForTimeout(800);
       await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(RHYTHM_VIEW_ROTATION.preferredAngle())); await page.waitForTimeout(800);
       await click('[data-quick-guide-replay="g3"]'); await page.waitForTimeout(1000);
       const rot = await page.evaluate(() => {

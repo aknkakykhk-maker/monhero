@@ -84,6 +84,7 @@ const HOME_WINDOWS = Object.freeze({
   XmasSpecialHomeGuide: { seed: 'XMAS_SPECIAL_HOME_NOTICE' },
   HomeUpdateGuideOverlay: { why: '更新履歴の告知。updateNoticeSeed が既読にする(告知を見る検査が eventStorySeed を使うので混ぜない)' },
   HomeScreen: { why: 'HOME そのもの(窓ではない)' },
+  QuickAnywhereFloat: { why: 'いつも右上に出ている遠征の札(窓ではない。ほかのボタンにかかる時は、札のほうが隠れる)' },
   AssistantLifeHomeFaces: { why: 'HOME に立つ顔(窓ではない)' },
   AssistantLifeItemIntro: { why: '差し入れを持っている人だけ。案内そのものを確かめる検査が印を自分で出し入れする' },
   CardBattleTeaser: { why: '札を押したときだけ開く(自動では出ない)' },

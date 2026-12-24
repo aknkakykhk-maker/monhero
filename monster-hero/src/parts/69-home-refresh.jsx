@@ -25,6 +25,7 @@ const HOME_REFRESH_CSS = `
 .mh-home-refresh .mh-hr-tool{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-width:44px;min-height:52px;padding:0;background:none;border:0;color:var(--hr-ink);font-size:10px;font-weight:800;line-height:1;white-space:nowrap}
 .mh-home-refresh .mh-hr-tool:active,.mh-home-refresh .mh-hr-header .mh-home-player:active,.mh-home-refresh button.mh-hr-money:active{transform:translateY(2px);filter:brightness(.85)}
 .mh-home-refresh .mh-hr-tool em{position:absolute;top:0;left:27px;min-width:18px;border:1.5px solid #fff5d4;border-radius:10px;background:#c8372a;color:#fff;padding:0 3px;font:900 11px/15px sans-serif;text-align:center}
+.mh-home-refresh .mh-hr-tool em[data-over]{left:auto!important;right:-3px}
 .mh-home-refresh .mh-hr-header button:focus-visible{outline:2px solid #ffe8ac;outline-offset:-2px}
 /* ---- 帯の下: 左にイベント、右に時計(帯からぶら下がる板)と周回の置き場 ---- */
 .mh-home-refresh .mh-hr-upper{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) 98px;column-gap:8px;align-items:start;padding:0 var(--hr-side) 0;pointer-events:none}
@@ -404,7 +405,7 @@ function HomeScreenRefresh({
             <HomeRefreshWallet gold={gold} breederPoints={breederPoints}/>
             <button type="button" onClick={onOpenSettings} className={`mh-hr-tool mh-home-settings${spotClass('settings')}`} aria-label="設定"><Settings size={22}/>設定</button>
             <button type="button" onClick={openChangelog} className="mh-hr-tool mh-home-update" aria-label="お知らせ"><HomeNewsMark/>お知らせ
-              {hasUnreadChangelog&&(homeChangelogCount>0?<em data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>:<em aria-label="未読あり">!</em>)}
+              {hasUnreadChangelog&&(homeChangelogCount>0?<em data-changelog-entry-count={homeChangelogCount} data-over={homeChangelogCount>99?"":undefined} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>:<em aria-label="未読あり">!</em>)}
             </button>
           </header>
         <div className="mh-hr-upper">

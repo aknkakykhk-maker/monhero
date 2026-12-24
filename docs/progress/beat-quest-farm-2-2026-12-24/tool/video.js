@@ -1,0 +1,8 @@
+const ROOT='/home/user/monhero',{chromium}=require(ROOT+'/tools/node_modules/playwright'),O='/tmp/claude-0/s/961908433211/scratchpad/out/',fs=require('fs');
+const lib=require('./lib');(async()=>{const {c,page,click}=await lib.open('map');const cdp=await c.newCDPSession(page);let n=0,t0=0;const L=[];fs.mkdirSync(O+'v',{recursive:true});
+await page.evaluate(()=>window.__bq.store().update(s=>({farm:{...s.farm,aura:{7:9},streak:{no:7,n:3}}})));
+cdp.on('Page.screencastFrame',async f=>{const p=`${O}v/${String(n++).padStart(5,'0')}.jpg`;fs.writeFileSync(p,Buffer.from(f.data,'base64'));L.push([p,f.metadata.timestamp]);await cdp.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{})});
+await cdp.send('Page.startScreencast',{format:'jpeg',quality:80,maxWidth:780,maxHeight:1688});
+const W=ms=>page.waitForTimeout(ms);await W(500);await click('[data-beat-quest-story-ep="7"]');await W(1800);await click('[data-beat-quest-lap-go]');await page.waitForSelector('[data-beat-quest-loop]',{timeout:15000});await W(1500);await click('[data-beat-quest-fx-mode]');await W(500);await click('[data-beat-quest-fx-mode]');await W(600);await click('[data-beat-quest-loop]');
+const t=Date.now();while(Date.now()-t<50000){if(await page.locator('[data-beat-quest-boss-auto]').count())break;await W(200)}await W(1800);if(await page.locator('[data-beat-quest-boss-auto]').count())await click('[data-beat-quest-boss-auto]');await W(4000);await cdp.send('Page.stopScreencast');
+let s='';L.forEach(([p,ts],i)=>{const d=i+1<L.length?Math.max(.01,L[i+1][1]-ts):.5;s+=`file '${p}'\nduration ${d.toFixed(3)}\n`});fs.writeFileSync(O+'v/list.txt',s);console.log('frames',n);await c.close();process.exit()})().catch(e=>{console.log(String(e).slice(0,300));process.exit(1)})

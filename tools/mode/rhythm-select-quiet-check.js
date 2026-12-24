@@ -42,6 +42,7 @@ const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset
     });
     const wait = (ms) => page.waitForTimeout(ms), has = (q) => page.evaluate((s) => !!document.querySelector(s), q), until = async (q, ms = 40000) => { const t = Date.now(); while (!(await has(q))) { if (Date.now() - t > ms) throw new Error('出ない ' + q); await wait(200); } };
     const press = (re) => page.evaluate((s) => { const x = [...document.querySelectorAll('button,[role=button]')].filter((e) => e.getClientRects().length && !e.disabled).find((e) => new RegExp(s).test((e.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, re), close = async (n = 12) => { for (let i = 0; i < n; i++) { if (!(await press('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる|わかった)$'))) break; await wait(300); } };
+    await page.addInitScript(require('../boot/quiet-boot-seed').expeditionOffSeed()); // 遠征が入る前の、裏で回る作りを見る
     await page.goto(BASE + '/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 }); await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), null, { timeout: 90000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true }); await passTitle(page, { timeout: 60000 });
     await until('[data-home-fac="rhythm"]', 60000); await wait(2000); await close(); await until('[data-quick-anywhere]', 40000);
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click()); await until('[data-rhythm-mode-solo]'); await wait(1200); await close();
