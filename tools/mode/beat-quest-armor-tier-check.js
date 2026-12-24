@@ -45,7 +45,7 @@ const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false } =
   const quest=part(dir,'80-screen-rhythm-quest');
   const dungeon=part(dir,'80-screen-rhythm-dungeon');
   const sources=[src(dir,'data/assistant-masmon-techs.js'), q, cut(part(dir,'39-beat-quest-starter'),'const BEAT_QUEST_STARTER_KEY','// ── 相棒を選ぶ画面'),
-    part(dir,'39-rhythm-dungeon'), turn, part(dir,'39-beat-quest-weapon'), ...(old ? [] : ['39-beat-quest-arm','39-beat-quest-farm', '39-beat-quest-auto', '39-beat-quest-ex','39-beat-quest-combo'].map((n) => part(dir,n))), part(dir,'39-beat-gear-common'),
+    part(dir,'39-rhythm-dungeon'), turn, part(dir,'39-beat-quest-weapon'), ...(old ? [] : ['39-beat-quest-arm','39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-ex','39-beat-quest-combo'].map((n) => part(dir,n))), part(dir,'39-beat-gear-common'),
     cut(dungeon,'const BEAT_GEAR_NONE','// 保存の窓口。読み書きは1本'),
     ...(old ? [] : [cut(dungeon,'const RHYTHM_DUNGEON_STORE','\n})();')+'\n})();']),
     quest.slice(0,quest.indexOf('const useBeatQuestStore')),
@@ -273,16 +273,18 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     assert.equal(stateItem(reload.BEAT_QUEST_GEAR_BAG.get(),item.uid).armorTier,6);
     // 片方の書込みとその巻戻しが連続で落ちても、同じ戦いの再クリックで2個目を受け取らない。
     let failing = true;
-    const interrupted=box(ROOT,{enable:true,fail:(_key,n)=>failing && (n===3 || n===4)});
+    const interrupted=box(ROOT,{enable:true,fail:(_key,n)=>failing && (n===4 || n===5)}); // 1つ目の書き込みは、まとめ書きの印
     await interrupted.BEAT_QUEST_STORE.load();
     await interrupted.BEAT_QUEST_STORE.update(()=>({battle:preset}));
-    assert.equal(await interrupted.beatQuestTakeDrop('leather_vest'),false);
+    // 袋には入っていて戻せない: 「受け取れた」と答え、受け取った印も付ける(答えと端末の中身が合う)
+    assert.equal(await interrupted.beatQuestTakeDrop('leather_vest'),true);
     assert.equal(interrupted.BEAT_QUEST_GEAR_BAG.armorState(),'broken');
-    assert.equal(interrupted.BEAT_QUEST_STORE.get().battle.run.dropTaken,'');
+    assert.equal(interrupted.BEAT_QUEST_STORE.get().battle.run.dropTaken,'leather_vest');
+    assert.equal(interrupted.BEAT_QUEST_STORE.get().gear.items.filter((it)=>it.base==='leather_vest').length,1);
     failing=false;
     assert.equal(await interrupted.beatQuestTakeDrop('leather_vest'),false);
     assert(await interrupted.BEAT_QUEST_GEAR_BAG.ready()); assert.equal(interrupted.BEAT_QUEST_GEAR_BAG.armorState(),'broken');
-    assert.equal(interrupted.writes.length,4);
+    assert.equal(interrupted.writes.length,6); // 印 → 控え → 袋 → 着け方(失敗) → 戻す(失敗) → 印を消す。後の再クリックでは書かない
     const resumed=box(ROOT,{enable:true,disk:clone(interrupted.disk)}); await resumed.BEAT_QUEST_STORE.load();
     assert.equal(resumed.BEAT_QUEST_STORE.get().gear.items.filter((it)=>it.base==='leather_vest').length,1);
     assert.equal(resumed.BEAT_QUEST_STORE.get().codex.got.leather_vest,1);

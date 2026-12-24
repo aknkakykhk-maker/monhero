@@ -70,7 +70,7 @@ const SCREEN = () => {
   const q = (s) => { const e = document.querySelector(s); return !!(e && (e.offsetParent || e.getClientRects().length)); };
   const L = [['[data-rhythm-play-area]', '演奏'], ['[data-beat-quest-opening]', 'オープニング'], ['[data-event-story]', 'お話'], ['[data-beat-quest-starter]', '相棒選び'], ['[data-beat-quest-look]', '名前・染め'], ['[data-dye-sheet]', '染め'],
     ['[data-beat-quest-story-equip-apply],[data-beat-quest-story-candidate]', '物語の装備'], ['[data-beat-quest-train-intro]', '修行の案内'], ['[data-beat-quest-map]', '地図'], ['[data-beat-quest-train-options]', '修行'], ['[data-beat-quest-gear]', '装備'], ['[data-beat-quest-drops]', '戦利品'],
-    ['[data-beat-quest-run-result]', '話の結果'], ['[data-beat-quest-result]', '結果'], ['[data-beat-quest-over]', '結果2'], ['[data-beat-quest-battle]', '戦い'], ['[data-beat-quest-map]', '地図'], ['[data-beat-quest]', 'クエスト'], ['[data-rhythm-hub-stage]', '入口'], ['[data-rhythm-hub]', '入口まとめ'], ['[data-rhythm-mode-hub]', 'モード選び'], ['main.mh-home-scene', 'HOME']];
+    ['[data-beat-quest-run-result]', '話の結果'], ['[data-beat-quest-result]', '結果'], ['[data-beat-quest-over]', '結果2'], ['[data-beat-quest-battle]', '戦い'], ['[data-beat-quest-map]', '地図'], ['[data-beat-quest-lap]', '周回の入口'], ['[data-beat-quest]', 'クエスト'], ['[data-rhythm-hub-stage]', '入口'], ['[data-rhythm-hub]', '入口まとめ'], ['[data-rhythm-mode-hub]', 'モード選び'], ['main.mh-home-scene', 'HOME']];
   for (const [s, n] of L) if (q(s)) return n;
   return '?';
 };
@@ -292,6 +292,8 @@ const OVERFLOW = () => {
       if (await clickSel('[data-beat-quest-story-open]')) { await page.waitForTimeout(1500); continue; }
       if (await clickSel('[data-rhythm-hub-quest]')) { await page.waitForTimeout(1500); continue; }
     }
+    // 話を終えたら地図へ戻るはず。周回の入口が自分で開いたら控えて、地図へ戻る(この道具は、クリアした話を押さない)
+    if (scr === '周回の入口') { say(`  ★押していないのに周回の入口が開いた(クリア済み ${cleared.length})`); report.stuck.push(`周回の入口 ${cleared.length}`); await shot(`lap-after${cleared.length}`); await clickText('^← ?地図へ|^地図へ'); await page.waitForTimeout(1200); continue; }
     if (scr === 'HOME') { await ev(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForTimeout(2000); continue; }
     if (scr === '?' && (await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).count())) { await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(1500); continue; }
     if (scr === 'モード選び') { await clickSel('[data-rhythm-mode-hub]'); await page.waitForTimeout(1500); continue; }

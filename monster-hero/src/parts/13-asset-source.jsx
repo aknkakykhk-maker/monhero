@@ -18,11 +18,12 @@ const MH_ASSET_KINDS = Object.freeze([
   Object.freeze({ re: /^audio\/[^/]+\.mp3$/, ext: 'mp3', type: 'audio/mpeg' }),
 ]);
 const MH_ASSET_SOURCE = Object.freeze({
-  mode: 'pages',
+  mode: 'trial',
   trial: Object.freeze(['audio/bgm-monster-hero-theme.mp3']),
   host: 'aknkakykhk-maker.github.io',
   base: 'https://zrzevudkbgtxlbvmuziy.supabase.co/storage/v1/object/public/game-assets/v1/',
   report: 'https://zrzevudkbgtxlbvmuziy.supabase.co/rest/v1/rpc/game_asset_report',
+  cacheMs: 2000,    // 端末にためた物を探す長さ。過ぎたら今までの道へ(sw.js も同じ置き場を見るので、ためてあれば取り直さない)
   headMs: 4000,     // 返事が来るまで待つ長さ
   stallMs: 6000,    // 途中で中身が届かなくなってから待つ長さ
   restMs: 600000,   // つながらなかったあと、Supabase を試さずに休む長さ
@@ -114,10 +115,16 @@ const MH_ASSET_NET = (() => {
 
   const load = async (cfg, path, key) => {
     const kind = kindOf(path), name = `${key}.${kind.ext}`;
-    const cache = await localCache();
-    if (cache) {
-      try { const hit = await cache.match(localKey(path, key)); if (hit) { const bytes = await hit.arrayBuffer(); stats.cached++; stats.last = 'cache'; return bytes; } } catch (e) {}
-    }
+    // 端末の置き場が返事をしない端末がある。そこで固まらないように、待つ長さを決めておく
+    let cache = null, waiting = null;
+    const look = (async () => {
+      cache = await localCache();
+      try { const hit = cache && await cache.match(localKey(path, key)); return hit ? await hit.arrayBuffer() : null; } catch (e) { return null; }
+    })();
+    const kept = await Promise.race([look, new Promise((r) => { waiting = setTimeout(() => r('late'), cfg.cacheMs); })]);
+    clearTimeout(waiting);
+    if (kept === 'late') { stats.last = 'cache-late'; return null; }
+    if (kept) { stats.cached++; stats.last = 'cache'; return kept; }
     if (serverOff || badKeys.has(key) || Date.now() < restUntil) return null;
     try {
       const bytes = await download(cfg, name, key);

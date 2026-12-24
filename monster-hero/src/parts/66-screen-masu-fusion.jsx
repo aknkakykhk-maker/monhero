@@ -390,7 +390,7 @@ function MasuFusionScreen({
               const result = await executeMasuFusion(true);
               if (!result) return;
               setFusionResultData(result); setFusionStep('anim'); if (!homeRefreshOn()) Audio_.se.fusion();
-            }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mhg-plate wide w-full min-h-[52px] py-2 leading-tight"><span>限界突破 ×{breakthroughPlan.count} して合体<span className="block text-[10px] font-bold opacity-80">{totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
+            }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mhg-plate wide w-full min-h-[52px] py-2 leading-tight"><span>限界突破 ×{breakthroughPlan.count} して合体<span className="mt-1 block text-[10px] font-bold opacity-80">{totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
             <button onClick={async()=>{
               if (!canAfford) return;
               const result = await executeMasuFusion(false);
@@ -398,7 +398,7 @@ function MasuFusionScreen({
               setFusionResultData(result);
               setFusionStep('anim');
               if (!homeRefreshOn()) Audio_.se.fusion(); // 新しい演出は、自分で音を重ねる(43-rite-fx.jsx の RITE_SOUNDS)
-            }} disabled={!canAfford||fusionProcessingRef.current} className={`mhg-plate wide${breakthroughPlan.count>0?' thin':''} w-full min-h-[52px] py-2 leading-tight`}><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="block text-[10px] font-bold opacity-80">{normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
+            }} disabled={!canAfford||fusionProcessingRef.current} className={`mhg-plate wide${breakthroughPlan.count>0?' thin':''} w-full min-h-[52px] py-2 leading-tight`}><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="mt-1 block text-[10px] font-bold opacity-80">{normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
             </div>
           </div>
         );

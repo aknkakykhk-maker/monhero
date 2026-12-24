@@ -50,8 +50,10 @@ const check = (name, ok, detail) => { if (!ok) bad++; console.log(`  ${ok ? 'OK'
       const loop = await page.evaluate(async ([key]) => {
         const dur = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await (await fetch(BGM_TRACK_BY_ID[key].src)).arrayBuffer())).duration;
         window.__mhTestLongBgmFromSec = dur - 6; Audio_.stopBGM(); await new Promise((r) => setTimeout(r, 200)); window.__starts.length = 0; Audio_.playBGM(key);
-        for (let i = 0; i < 120 && window.__starts.length < 2; i++) await new Promise((r) => setTimeout(r, 100));
-        const [a, b] = window.__starts; const gap = b && b.when - a.when; await new Promise((r) => setTimeout(r, 7000)); // 戻ったあとも続いているか
+        // 6秒前がちょうど区切りの境目の前だと、次の区切りの音が先に来る。頭へ戻る音は、鳴らし始めから4秒より後の予約
+        const back = () => window.__starts.find((x) => window.__starts[0] && x.when - window.__starts[0].when > 4);
+        for (let i = 0; i < 120 && !back(); i++) await new Promise((r) => setTimeout(r, 100));
+        const a = window.__starts[0], b = back(); const gap = b && b.when - a.when; await new Promise((r) => setTimeout(r, 7000)); // 戻ったあとも続いているか
         const still = ((window.__mhAudioDebug() || {}).playing || []).length; delete window.__mhTestLongBgmFromSec; return { dur, gap, back: b && b.offset, still };
       }, [id]);
       check(`${id}: 2周目も、曲の終わりから飛ばした所へ、すき間なく戻って鳴り続ける`, Math.abs(loop.back - sec) < 0.001 && Math.abs(loop.gap - 6) < 0.2 && loop.still === 1, loop);

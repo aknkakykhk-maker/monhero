@@ -2083,7 +2083,8 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
   const lo = noWeapon && equip.loadout && equip.loadout[key] ? { ...equip.loadout, [key]: { ...equip.loadout[key], weapon: '' } } : equip && equip.loadout;
   // まとめた形(共通の5枠・equip.common)のときは、武器・腕・胸・お守り・楽器の5枠から数える(ダンジョン生まれの物は戦いの顔で効く)
   const fx = equip?.storyEquip && equip.common && typeof beatQuestStoryEquipFx === 'function'
-    ? beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, noWeapon)
+    ? equip.arms && typeof beatQuestGcOn === 'function' && beatQuestGcOn() ? beatQuestGcEquipFx(equip.common, equip.storyEquip, key, noWeapon, equip.farm) // 新しい武器の時は、防具とアクセも新しい育ち方で数える
+    : beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, noWeapon)
     : equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, noWeapon) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
   if (wpn) for (const [k, v] of Object.entries(beatQuestWeaponFx(wpn))) if (Number.isFinite(v) && v) fx[k] = (fx[k] || 0) + v;
   // 形の傾き(メインだけ・r1216-001 Q14-2)
@@ -2243,7 +2244,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
     const m = st.members[now.i]; const g0 = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
     m.guts = Math.min(BEAT_QUEST_GUTS_MAX, g0 + BEAT_QUEST_GUTS_REST);
-    st.log.push({ k: 'rest', i: now.i, v: m.guts - g0 });
+    st.log.push({ k: 'rest', i: now.i, v: m.guts - g0 }); if (st.tl) beatQuestTalentRest(st, now.i);
   } else if (now.who === 'ally') {
     const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId, m); const fx = m.fx || {};
     const adventure = !!(st.run && (st.run.story || st.run.train));
@@ -2269,7 +2270,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       // 貫通や相性を先に計算し、共通の割合を最後に掛ける。技同士の強さの順はこれで変わらない。
       return exposure === 1 ? hit : Math.round(hit * exposure);
     };
-    if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - beatQuestTechCost(t));
+    if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - (st.tl ? beatQuestTalentCost(st, now.i, t) : beatQuestTechCost(t)));
     // 装備: 連打の手甲(同技が続くと足す)・賭けの指輪(成績による得と引き換え)。数字は BEAT_QUEST_GEAR_CAP
     //   攻撃の数字(m.atk に入っている)と同じ系統として足し、最後に上限をかける。m.atk に入っている分は割って戻す
     const GC = BEAT_QUEST_GEAR_CAP;
@@ -2334,7 +2335,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
-    if (st.armed && t) { beatQuestExGain(m, 'own', raw); beatQuestExAfterTech(st, now.i, st.dealt - dealt0); }
+    if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); }
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
     // 攻撃ダウン・麻痺(追加の効果)で敵の技が弱まる。前の弱体の型(×0.75)の代わり。この番が終わると1つ減る
@@ -2357,7 +2358,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (at && st.armed && beatQuestArmGuardTech(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
         const fxs = beatQuestArmApply(st, act.i, at, p); pre = 'sup';
-        st.log.push({ k: 'heal', sup: 'arm', i: act.i, tech: at.name, id: at.id, rate: Math.round(raw * 100), v: 0, fx: fxs }); beatQuestExAfterTech(st, act.i, 0);
+        st.log.push({ k: 'heal', sup: 'arm', i: act.i, tech: at.name, id: at.id, rate: Math.round(raw * 100), v: 0, fx: fxs }); beatQuestExAfterTech(st, act.i, 0); if (st.tl) beatQuestTalentAid(st, act.i, at, raw, st.tl.last);
       } else if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
         beatQuestSupportApply(st, act.i, at, p); pre = 'sup';
@@ -2387,7 +2388,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtAt(aim); hit(aim, hurt); }
     st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 物語は演奏中と同じ、敵の技を反映した防御の効き目。ほかは従来の記録 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
-    if (st.armed) { const ev = beatQuestQuirkAfter(st, lesson.hpFloor); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) st.log[st.log.length - 1].quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
+    if (st.armed) { const ev = beatQuestQuirkAfter(st, lesson.hpFloor); if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) st.log[st.log.length - 1].quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
   if (st.armed) beatQuestExFlush(st);
   st.queue.shift();
@@ -2709,7 +2710,7 @@ const BEAT_QUEST_ARMOR_TIER_MAX = 14;
 // 新しく拾う段あり品だけ、旧版も保持する識別子の接頭辞を付ける。既存品の識別子は変えない。
 const beatQuestArmorUidOk = (uid) => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
 const beatQuestArmorUidOf = (seedUid) => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
-const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false; // 保存互換の確認が終わるまで新しい段の品を実際の端末に渡さない。
+const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false; // 保存互換の確認が終わるまで新しい段の品を実際の端末に渡さない。作る方は別の印 BEAT_QUEST_GC_ON で、保存を別に確かめた
 const beatQuestArmorTierOf = (it) => (it && it.from !== 'dungeon' && BEAT_QUEST_ARMOR_BASE_IDS.includes(it.base) && Number.isInteger(it.armorTier) && it.armorTier >= 1 && it.armorTier <= BEAT_QUEST_ARMOR_TIER_MAX ? it.armorTier : 0);
 const beatQuestArmorRarityOf = (it) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
