@@ -230,7 +230,7 @@
 | deployed-check-race-1224 | シクミくん2 | claude/deployed-check-race-1224 | 792175ade55dfb9c9ac23b8e9ef14875bfd59890 | 2026-12-24 19:55 | 2026-12-24 20:22 | 保留 | [#10743](https://github.com/aknkakykhk-maker/monhero/pull/10743) | マージ係の束(先端 5cd9bfd4)に入った。束のマージ待ち |
 | beat-quest-fx-board-20261224 | ビークエくん42 | claude/beat-quest-fx-board-20261224 | 5bdd5923958218e251c11661851ed48aef314530 | 2026-12-24 20:10 | 2026-12-24 22:21 | 取下げ | [#10754](https://github.com/aknkakykhk-maker/monhero/pull/10754) | 効果の板・三色だんご・始めの大写し(印は切)【2026-12-24 22:21 マージ係: #10757 にまとめた(先端 5bdd5923 が 3abe5e83 に含まれる事を確認・窓口の指示)。#10757 で入れる】 |
 | beat-quest-d02-t15-20261224 | ビークエくん17 | claude/beat-quest-d02-t15-20261224 | 120d1ff2db55c65b01b6412cf59b0cd25dc9b251 | 2026-12-24 19:46 | 2026-12-24 22:32 | 保留 | 未作成 | 表を待たず ci-turn push で送る(窓口・マージ係の指示)。#10757 を土台にした版 |
-| ochinai4-se-clip | オチナイくん4 | claude/enemy-special-sound-clip-20261224 | 77484dbf0d2d57ca0c88c5413146809bcaf952a8 | 2026-12-24 20:26 | 2026-12-25 00:30 | 準備済み | [#10763](https://github.com/aknkakykhk-maker/monhero/pull/10763) | #10763 検査は全部OK・ぶつかり無し・マージ待ち |
+| ochinai4-se-clip | オチナイくん4 | claude/enemy-special-sound-clip-20261224 | 77484dbf0d2d57ca0c88c5413146809bcaf952a8 | 2026-12-24 20:26 | 2026-12-25 00:30 | マージ済み | [#10763](https://github.com/aknkakykhk-maker/monhero/pull/10763) | #10763 検査は全部OK・ぶつかり無し・マージ待ち【自動: 先端が main に入っている】 |
 | no-prod-all-browsers-1224 | シクミくん2 | claude/no-prod-all-browsers-1224 | 6d79e4e5ade2403928e95f80f5e2a470abe3e117 | 2026-12-24 20:58 | 2026-12-24 20:58 | 保留 | [#10753](https://github.com/aknkakykhk-maker/monhero/pull/10753) | CI 全部成功。#10743 の後に束で入れるのを待つ(列をふさがないため保留) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
