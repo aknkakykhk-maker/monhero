@@ -7199,7 +7199,7 @@ function MonsterHeroGame() {
     return { music, amb, cues: rows[bq0Step]?.bq0Se || null };
   })();
   // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): 第1・2章の話の行に bq0Se があれば、第0章の音の合図だけを鳴らす(環境音・曲はその話のまま・新しい音は足さない)
-  const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
+  const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|pre|post|gift)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
   const bq0MemoryCues = bq0MemoryRoute ? (beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null) : null;
   const bq0Amb = bq0Sound?.amb || 'none', bq0Cues = bq0Sound?.cues || bq0MemoryCues;
   useEffect(() => {
@@ -27067,7 +27067,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(event&&RHYTHM_EVENT_STORY_IDS.includes(event.id)&&!eventReplay.debug) void markRhythmEventStorySeen(event.id);
           // ビートクエストの物語(r1212-002): 話の終わりを見たら回想を開く id(replayId)に見た印。閉じたことを遊びの側へ知らせる(次へ進む)
           if(event&&event.replayId&&eventReplay.live&&!eventReplay.debug) void markRhythmEventStorySeen(event.replayId);
-          if(event&&typeof beatQuestStoryClosed==='function'&&(bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
+          if(event&&typeof beatQuestStoryClosed==='function'&&(bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post|gift)$/.test(event.id))) beatQuestStoryClosed(event.id);
           // 順番は 第1部 → 第1.5部(ふくれあがる影) → レイドの遊び方。本編で見終えたら、次を続けて流す
           // (公開前・見たあと・回想からのときは流さない)
           if(event&&event.id===RAID_JACK_HOWTO_AFTER_STORY_ID&&eventReplay.live&&!eventReplay.debug&&RELEASE_FLAGS.raidJack===true
@@ -27107,7 +27107,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const skip=()=>{
           if(eventReplay.live&&!eventReplay.debug&&event&&RHYTHM_EVENT_STORY_IDS.includes(event.id)) void markRhythmEventStorySeen(event.id);
           if(eventReplay.live&&!eventReplay.debug&&event&&event.replayId) void markRhythmEventStorySeen(event.replayId);
-          if(event&&typeof beatQuestStoryClosed==='function'&&(bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post)$/.test(event.id))) beatQuestStoryClosed(event.id);
+          if(event&&typeof beatQuestStoryClosed==='function'&&(bq0Route || /^bq_ch\d+_ep\d+_(start|end|pre|post|gift)$/.test(event.id))) beatQuestStoryClosed(event.id);
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id==='tactics_intro') markTacticsIntroSeen();
           // モンヒロサクセス 第2話を本編で飛ばした人には、あとで HOME でみゅあが1回だけ知らせる(mh_monsuc_story_skip_seen_v1)
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===MONSUC_BETA_EP2_STORY_ID) markMonsucStorySkip('skippedAt');

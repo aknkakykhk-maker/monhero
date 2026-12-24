@@ -1071,7 +1071,7 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue|gift)$/.exec(String(id || ''));
   if (m?.[3] === 'prologue' && (typeof BEAT_QUEST_STORY_PROLOGUE_ID === 'undefined' || id !== BEAT_QUEST_STORY_PROLOGUE_ID)) return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
   const no = at.base + Number(m[2]), ep = beatQuestStoryEpisode(no); if (!ep || ep.no !== Number(m[2])) return null;
@@ -1081,6 +1081,12 @@ const beatQuestLiveStoryOf = (id) => {
   const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' ? 'end' : 'start') : [];
   const cut = full.findIndex((l) => l && l.pickHere);
   let script = full;
+  // 武器を受け取る場面(山場の前)。始まりの終わりの背景と曲のまま流す。勝った後に受け取る話(第3話)は、受け取った時だけ終わりの頭に足す
+  if (m[2] === 'gift') {
+    const last = (k) => full.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), rows = beatQuestArmGiftScript(no);
+    if (!rows.length) return null; script = [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)];
+  }
+  if (m[2] === 'end' && beatQuestArmGiftFresh.has(no)) { const rows = beatQuestArmGiftScript(no, 'after'); if (rows.length) script = [{ ...rows[0], ...(full[0] && full[0].bg ? { bg: full[0].bg } : {}), ...(full[0] && full[0].bgm ? { bgm: full[0].bgm } : {}) }, ...rows.slice(1), ...full]; }
   if (m[2] === 'pre' || m[2] === 'prologue') {
     script = cut < 0 ? full : full.slice(0, cut + 1);
     if (m[2] === 'prologue') {
@@ -1166,6 +1172,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
   const p = await beatQuestStoryLoad();
   if (!p) return false;
+  if (!previous && !BEAT_QUEST_STORE.get().battle) await beatQuestArmGiftLate(p).catch(() => false); // 読めなくて渡せなかった武器を、出発の前に
   const starter = BEAT_QUEST_STORE.get().starter;
   const go = (direct = false) => BEAT_QUEST_STORE.update((s) => {
     if (previous) {
@@ -1233,7 +1240,7 @@ const beatQuestStoryFinish = (no, won, play = true, result = null) => {
   if (!won) return;
   // 読めない・書けないときは1回だけ読み直して再試行する。再試行に失敗してもお話は流す。
   const mark = () => beatQuestStoryMark('cleared', no).catch(() => null);
-  void mark().then((saved) => saved || mark()).then((saved) => {
+  void mark().then((saved) => saved || mark()).then(async (saved) => { if (saved) await beatQuestArmGiftLate(saved, no).catch(() => false); return saved; }).then((saved) => {
     // 結果と地図にだけ残す。次の戦いが始まっていれば古い通知を出さない。
     if (result) void BEAT_QUEST_STORE.update((s) => s.last === result
       ? { last: { ...result, storySaving: false, storySaveFailed: !saved } } : null);
