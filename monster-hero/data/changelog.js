@@ -52,6 +52,13 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_expedition_v1', type:'content' },
   },
   {
+    date: "2026-12-24 22:47", type:'fix', group:'rhythm', status:'new', title:'一時停止の「HELL に変えてやり直す」が押せるようになりました',
+    items:[
+      'SINGULARITY の一時停止にある「HELL に変えてやり直す」が、スマホで押しても何も起きなかったのを直しました。押すと、同じ曲の HELL で頭から始まります。',
+      'ダンジョンの一時停止にある、画面の向きを替えるボタンも、同じ理由で押せなかったのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-24 20:36", type:'update', group:'ui', status:'new', title:'縦画面のフレンド・図鑑・ランキングにも下のメニュー',
     items:[
       '縦画面のフレンド・モンスター図鑑・ランキングからも、戻らずに M/B管理・マーケット・ホーム・神殿・助手ライフへ移れるようになりました。',
