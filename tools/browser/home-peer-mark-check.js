@@ -120,7 +120,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
           if (document.querySelector('[data-assistant-peer-close]')) { document.querySelector('[data-assistant-peer-close]').click(); await wait(300); }
           assistantPeerHomeWaitSave([{ talk: t, special: false, reaction: false }]);
           const b0 = bond(); await wait(4200); const off = bond() === b0;
-          await assistantPeerAutoSet(true); await wait(4200);
+          ASSISTANT_PEER_AUTO_STORE.setOn(true); await wait(4200);
           const b1 = bond(), x = (S.state.homeWait || [])[0], on = b1 !== b0 && !!x && x.paid === true && !document.querySelector('[data-assistant-peer-talk]');
           S.set({ homeOpenAt: Date.now() }); await wait(300); const el = document.querySelector('[data-assistant-peer-close]'); if (el) el.click(); await wait(400);
           return { off, on, read: !!el, once: bond() === b1, gone: !(S.state.homeWait || []).length };

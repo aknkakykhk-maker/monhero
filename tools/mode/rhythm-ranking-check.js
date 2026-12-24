@@ -270,7 +270,7 @@ check('体験版ホームに全国ランキングへの入口がある',game.inc
 // 「画面のボタンが本体へ頼む」→「本体が読み込んでから画面を移す」の2段で見る
 check('入口はloadRhythmRankingを呼んでから専用画面(RHYTHM_RANKING)へ進む',
   /data-rhythm-demo-ranking[\s\S]{0,160}onOpenRanking\(song\)/.test(game)
-  && /onOpenRanking=\{\(song\)=>\{loadRhythmRanking\(song\);setGameState\('RHYTHM_RANKING'\);\}\}/.test(game));
+  && /onOpenRanking=\{\(song\)=>\{RHYTHM_RANK_ALL\.back=false;setRhythmRankingTab\('song'\);loadRhythmRanking\(song\);setGameState\('RHYTHM_RANKING'\);\}\}/.test(game));
 check('一覧画面がある',game.includes("gameState==='RHYTHM_RANKING'")&&game.includes('data-rhythm-ranking'));
 check('読み込み中・失敗・0件のときの案内をそれぞれ持つ',
   game.includes('data-rhythm-ranking-loading')&&game.includes('data-rhythm-ranking-error')&&game.includes('data-rhythm-ranking-empty'));
