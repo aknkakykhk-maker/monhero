@@ -3,7 +3,7 @@
 //   素材・強化の費用・レア度と重ねの伸びは、武器と同じ表(39-beat-quest-auto.jsx・39-beat-quest-weapon.jsx・39-beat-quest-arm.jsx)から読む。ここだけの数字は下の表だけ
 // 保存: 品は今の専用の袋のまま。重ねた数だけ、周回の記録 mh_beat_quest_farm_v1 に項目 gearDup { 品の uid: 本数 } を足す
 //   (袋の1品に足すと、前の版が控えを書き直した時に消えるため。周回の記録は、知らない項目を残して書き戻す)
-//   重ねる時は、重ねた数と「使った材料の印」gearGone [品の uid] を1回で書き、その後に袋から外して印を消す。途中で落ちても、材料の無くなり損も、二重に使うのも起きない
+//   重ねる時は、重ねた数と「使った材料の印」gearGone [品の uid] を1回で書き、その後に袋から外して印を消す。この順を変えない(検査が見張る)
 const BEAT_QUEST_GC_ON = false; // 公開の印。保存の確かめが済むまで切。切の間は、作る・強くする・移すを受け付けず、戦いの数字も前のまま
 const beatQuestGcOn = () => BEAT_QUEST_GC_ON === true;
 const BEAT_QUEST_GC = Object.freeze({

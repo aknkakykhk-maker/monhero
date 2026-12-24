@@ -61,7 +61,7 @@ const tests = {
     const lost = await start({ ...rows(items), [STORY]: { v: 9 } }); assert(!(await lost.beatQuestGcFuseGo('g1', 'g4')), '着け方が読めない時は重ねない'); eq(lost.val(BAG).items.length, 5);
     const kiki = await start(rows([it('k1', 'kiki_ribbon_n'), it('k2', 'kiki_ribbon_u', { rarity: 'U' })])); assert(await kiki.beatQuestGcFuseGo('k1', 'k2')); eq(kiki.val(FARM).gearDup, { k1: 2 }, 'レア度が上の材料は1つ多い');
   },
-  async '重ねる途中のどこで落ちても・どこから書けなくなっても、材料の無くなり損も二重に使うのも起きない'() {
+  async '重ねる: 書き込みの全部の位置で、数が合う'() {
     const tier = await start(rows([it('g1', 'heavy_shield')])); for (let i = 0; i < 1; i++) assert(await tier.beatQuestGcCraftGo('heavy_shield', 'R')); const made = tier.S().gear.items.find((x) => x.uid !== 'g1').uid;
     for (const [disk0, mat] of [[rows([it('g1', 'heavy_shield'), it('g4', 'heavy_shield')]), 'g4'], [tier.disk, made]]) for (const how of ['落ちる', '書けない', '1回だけ書けない']) { let steps = 0, both = 0;
       for (let at = 0; at < 14; at++) {
@@ -72,7 +72,7 @@ const tests = {
     const w = await start({ ...rows([it('g1', 'heavy_shield'), it('g4', 'heavy_shield')], { gearDup: { g1: 1 }, gearGone: ['g4'] }), [STORY]: worn({ armor: 'g4' }) }); await w.beatQuestGcSweepGo(); eq([w.val(BAG).items.length, 'gearGone' in w.val(FARM)], [2, false], '着けてしまった品は外さない');
     const h = await start(rows([it('g1', 'heavy_shield'), it('g4', 'heavy_shield')], { gearGone: ['g4'] })); eq(await h.BEAT_QUEST_STORE.update((s) => ({ gear: { items: s.gear.items.slice(0, 1) } })), false, '片づけが残る間は、ほかの所から持ち物を書かせない'); eq((await h.BEAT_QUEST_STORE.equipStory('Mocchi', 'armor', 'g4')).ok, false); assert(await h.beatQuestGcPlusGo('g1')); eq(h.val(BAG).items.map((x) => [x.uid, x.plus || 0]), [['g1', 1]]);
   },
-  async '作る・強化・移すの途中で止まっても、品も素材も損をしない'() {
+  async '作る・強化・移す: 書き込みの全部の位置で、数が合う'() {
     const base = rows([it('to', 'wood_shield'), it('a', 'leather_vest', { insc: [{ id: 'atk', v: 12 }] })]), sum = (z) => ({ n: z.val(BAG).items.length, plus: z.val(BAG).items[0].plus || 0, insc: z.val(BAG).items.reduce((k, x) => k + (x.insc || []).filter((y) => y.id === 'atk').length, 0), shard: z.val(FARM).shard });
     for (const [name, go] of [['作る', (z) => z.beatQuestGcCraftGo('plain_charm', 'N')], ['強化', (z) => z.beatQuestGcPlusGo('to')], ['移す', (z) => z.beatQuestGcMoveGo('a', 'atk', 'to')]]) for (let at = 0; at < 14; at++) { let n = 0, snap = null, armed = false; const z = await start(base, { fail: () => { if (armed && n++ === at) snap = { ...z0.disk }; return false; } }), z0 = z, before = sum(z); armed = true; await go(z); armed = false; if (n <= at) break; const y = await start(snap), v = sum(y); assert(v.insc === 1 && v.n >= before.n && (v.shard === before.shard || v.n > before.n || v.plus > before.plus || name === '移す'), `${name} ${at} ${JSON.stringify(v)}`); }
   },

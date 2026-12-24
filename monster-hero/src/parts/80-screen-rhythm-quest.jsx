@@ -394,7 +394,7 @@ const useBeatQuestStore = (verifyEntry = false) => {
     let alive = true;
     const off = BEAT_QUEST_STORE.subscribe(setS);
     const read = BEAT_QUEST_STORE.load();
-    void read.then(() => { if (typeof beatQuestGcSweepGo === 'function') void beatQuestGcSweepGo(); }); // 重ねる途中で落ちた時の、材料の片づけ
+    void read.then(() => { if (typeof beatQuestGcSweepGo === 'function') void beatQuestGcSweepGo(); }); // 重ねた材料の片づけ
     // 開き直した画面は、前の画面の「読めた」や、順番待ちの他の読込の通知では開けない。
     if (verifyEntry) void read.then(() => {
       if (!alive) return;
