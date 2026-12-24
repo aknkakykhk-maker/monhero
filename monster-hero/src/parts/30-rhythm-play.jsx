@@ -534,6 +534,16 @@ const RHYTHM_SONG_INTRO_DIFFICULTY_COLORS=Object.freeze({EASY:'#059669',NORMAL:'
 const rhythmDifficultyChip=id=>id==='HELL'?'bg-red-900/90 text-red-200 ring-1 ring-red-500/70':id==='SINGULARITY'?'bg-black/90 text-amber-100 ring-1 ring-amber-200/80':'bg-fuchsia-700/85';
 const rhythmSongIntroVisible=settings=>!!settings&&!settings.lightweightMode&&settings.effectAmount!=='MINIMAL';
 // 作曲者の行。composer を持つ曲はそれを、よその作品の曲(credit)はその紹介文を出す。どちらも無ければ出さない
+// 曲の前の画面の曲名の、字の大きさ(px)と行数。em は字の幅(英数字はおよそ0.6字ぶん・かな漢字は1字ぶん)の合計
+//   縦 … 2行まで。24〜16px。折り返しで行の終わりが空くぶん、2行の9割で見積もる(320幅で「short ver.」が「sh…」で切れていた・2026-10-27)
+//   横 … 20〜13px・1行。「円盤石の輪」(21-ring-load.jsx)の時だけ2行まで: 右に助手・左に吹き出しが居るので、低い横では
+//        その間に収める。その幅は切り欠きの余白で変わるので、字の大きさは index.html の .rl-hero が --rl-em から決める
+//        (前は幅の88%まで伸びて助手に重なり、いちばん長い曲名は「…」で切れていた・2026-12-24)
+const rhythmIntroTitleFit=(title,isLandscape,ring,w=typeof window!=='undefined'?window.innerWidth:390)=>{
+  const em=Math.max(1,[...String(title||'')].reduce((n,ch)=>n+(/[\x20-\x7e]/.test(ch)?.6:1),0));
+  return isLandscape?{em,lines:ring?2:1,size:Math.max(13,Math.min(20,Math.floor((Math.min(w*.72,560)-16)/em)))}
+    :{em,lines:2,size:Math.max(16,Math.min(24,Math.floor(Math.min(w-40,400)*2*.9/em)))};
+};
 const rhythmSongIntroCredit=song=>{if(!song)return '';if(typeof song.composer==='string'&&song.composer.trim())return `作曲: ${song.composer.trim()}`;return song.credit&&typeof song.credit.text==='string'?song.credit.text:'';};
 // 曲の位置を「1:05」の形にする。ポーズ画面の「いまどのあたりか」に使う
 const rhythmClockLabel=ms=>{const total=Math.max(0,Math.floor((Number(ms)||0)/1000));return `${Math.floor(total/60)}:${String(total%60).padStart(2,'0')}`;};
@@ -4721,10 +4731,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     動きは index.html の [data-rhythm-song-intro] が持つ。出る動きは長さによらず同じで、閉じるときだけ data-intro-closing で消す
     (準備を待って延びても、途中で消えかけない)。タップで飛ばせる(マルチは飛ばせない) */}
 {songIntro&&(()=>{const introTitle=rhythmSongFullName(song),
-  // 横持ちの曲名の字の大きさ。文字の幅(英数字はおよそ0.6字ぶん・かな漢字は1字ぶん)と、置ける幅から決める(20px〜13px)
-  introTitleFont=(()=>{const avail=Math.min((typeof window!=='undefined'?window.innerWidth:844)*.72,560)-16,em=[...String(introTitle)].reduce((n,ch)=>n+(/[\x20-\x7e]/.test(ch)?.6:1),0);return Math.max(13,Math.min(20,Math.floor(avail/Math.max(1,em))));})(),
-  // 縦持ちの曲名は2行まで。2行に入らない長い曲名だけ、字を小さくする(24px〜16px)。折り返しで行の終わりが空くぶん、2行の9割で見積もる(320幅で「short ver.」が「sh…」で切れていた・2026-10-27)
-  introTitlePortraitFont=(()=>{const avail=Math.min((typeof window!=='undefined'?window.innerWidth:390)-40,400),em=[...String(introTitle)].reduce((n,ch)=>n+(/[\x20-\x7e]/.test(ch)?.6:1),0);return Math.max(16,Math.min(24,Math.floor(avail*2*.9/Math.max(1,em))));})(),
+  introTitleFit=rhythmIntroTitleFit(introTitle,isLandscape,introRing),
   introLook=hudLook&&!introRing,introHint=songIntro.skipped?'まもなく はじまります':songIntro.skippable&&!songIntro.short?'タップでとばす':'',introCredit=rhythmSongIntroCredit(song),introLevel=Number(chart?.level),introColor=RHYTHM_SONG_INTRO_DIFFICULTY_COLORS[difficulty.id]||'#64748b';if(introLook)return <RhythmHudLookIntro key={songIntro.key} intro={songIntro} song={song} difficulty={difficulty} level={introLevel} art={hudArtSrc} color={RHYTHM_HUD_LOOK_DIFF_HEX[difficulty.id]||introColor} credit={introCredit} isLandscape={isLandscape} onSkip={skipSongIntro} closeMs={RHYTHM_SONG_INTRO_CLOSE_MS}/>;const introInner=<>
   {/* ジャケットの大きさ(2026-10-11 社長「ジャケット画像が小さかった」)。縦持ちは画面の幅の68%、横持ちは高さの54%を目安に、上限320px。
       ★高さで決めて幅は aspect-ratio で合わせ、縮んでよい(flexShrink:1)ことにする。曲名が長い・紹介文があるなどで下の文字が増えて
@@ -4734,12 +4741,12 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
         Safari のバーで高さが低い横持ち(667×320 など)では曲ごとに大きさが変わっていた。ジャケットは縮めず(flex 0 0)全曲同じ大きさにし、
         収まらない分は文字の側で吸収する(曲名は2行まで・紹介文は1行で省略・横持ちは「タップでとばす」を難易度と同じ行へ)。
         横持ちは高さの54%(2026-10-11 社長が「前の大きさに戻して文字を詰める」を選んだ)。横持ちの曲名は1行で、長い曲名は字を小さくして収める
-        (introTitleFont。省略の「…」は最後の手段)。全40曲を 844×390・390×844・640×360・932×430・844×330・667×320 で測り、全曲同じ大きさ・はみ出し0を確かめた */}
+        (rhythmIntroTitleFit。省略の「…」は最後の手段)。全40曲を 844×390・390×844・640×360・932×430・844×330・667×320 で測り、全曲同じ大きさ・はみ出し0を確かめた */}
   {hudArtSrc&&<div data-rhythm-song-intro-art style={{position:'relative',flex:'0 0 auto',height:isLandscape?'min(54vh,40vw,320px)':'min(68vw,42vh,320px)',aspectRatio:'1 / 1',borderRadius:'14px',overflow:'hidden'}}><img src={hudArtSrc} alt="" draggable={false} decoding="async" style={{display:'block',width:'100%',height:'100%',objectFit:'cover'}}/><i data-rhythm-song-intro-shine aria-hidden="true"/></div>}
-  <div data-rhythm-song-intro-text style={{flex:'0 0 auto',minWidth:0,maxWidth:isLandscape?'min(72vw,560px)':'88vw',textAlign:'center'}}>
+  <div data-rhythm-song-intro-text data-intro-title-long={introTitleFit.em>21?'1':undefined} style={{flex:'0 0 auto',minWidth:0,maxWidth:isLandscape?'min(72vw,560px)':'88vw',textAlign:'center'}}>
     <small style={{display:'block',fontSize:'11px',fontWeight:900,letterSpacing:'.32em',color:'#a5f3fc',textShadow:'0 1px 6px rgba(2,6,23,.95)'}}>♪ LIVE START</small>
     {/* 曲名は2行まで。切り詰める箱の内側に余白を取り、文字の影が四角く切れないようにする */}
-    <b data-rhythm-song-intro-title style={{...(isLandscape?{display:'block',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',fontSize:`${introTitleFont}px`}:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',overflowWrap:'anywhere',fontSize:`${introTitlePortraitFont}px`}),padding:'0 8px 3px',margin:isLandscape?'1px -8px 0':'4px -8px 0',fontWeight:900,lineHeight:1.25,color:'#fff',textShadow:'0 0 8px rgba(103,232,249,.5),0 2px 4px rgba(2,6,23,.95)'}}><RhythmSongName song={song}/></b>
+    <b data-rhythm-song-intro-title style={{...(introTitleFit.lines===1?{display:'block',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}:{display:'-webkit-box',WebkitLineClamp:2,WebkitBoxOrient:'vertical',overflow:'hidden',overflowWrap:'anywhere'}),fontSize:`${introTitleFit.size}px`,'--rl-em':introTitleFit.em.toFixed(1),padding:'0 8px 3px',margin:isLandscape?'1px -8px 0':'4px -8px 0',fontWeight:900,lineHeight:1.25,color:'#fff',textShadow:'0 0 8px rgba(103,232,249,.5),0 2px 4px rgba(2,6,23,.95)'}}><RhythmSongName song={song}/></b>
     {introCredit&&<p data-rhythm-song-intro-credit style={{display:'-webkit-box',WebkitLineClamp:isLandscape?1:2,WebkitBoxOrient:'vertical',overflow:'hidden',margin:isLandscape?'1px 0 0':'3px 0 0',fontSize:'12px',fontWeight:700,lineHeight:1.4,color:'#cbd5e1'}}>{introCredit}</p>}
     <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',marginTop:isLandscape?'5px':'10px'}}><span data-rhythm-song-intro-difficulty style={{borderRadius:'999px',padding:'3px 12px',fontSize:'13px',fontWeight:900,letterSpacing:'.08em',color:'#fff',background:introColor,boxShadow:`0 0 12px ${introColor}`}}>{difficulty.id}</span>{Number.isFinite(introLevel)&&introLevel>0&&<b data-rhythm-song-intro-level style={{fontSize:'16px',fontWeight:900,color:'#fff',fontVariantNumeric:'tabular-nums'}}>Lv.{introLevel}</b>}
       {/* 横持ちは縦の場所が少ないので、案内を難易度と同じ行へ置く */}

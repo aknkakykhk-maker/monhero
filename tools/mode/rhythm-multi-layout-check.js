@@ -30,6 +30,16 @@ const check = (name, ok, detail = '') => {
   if (!ok) failed++;
 };
 
+// 席の札の下の字(選曲では曲名・難易度選びでは難易度)が、見えている形で自分の札の外へ出た量と、「…」で切れているか(ページの中で動かす)。
+//   「…」で切る欄(overflow が hidden)は、切った後の幅で見る
+const SEAT_SUBS = () => [...document.querySelectorAll('[data-rhythm-multi-member]')].map((li) => {
+  const el = li.querySelector('[data-rhythm-multi-member-sub]'); if (!el) return null;
+  const range = document.createRange(); range.selectNodeContents(el);
+  const b = range.getBoundingClientRect(), v = el.getBoundingClientRect(), c = li.getBoundingClientRect(), clip = getComputedStyle(el).overflowX !== 'visible';
+  const q = clip ? { l: Math.max(b.left, v.left), r: Math.min(b.right, v.right), t: Math.max(b.top, v.top), b: Math.min(b.bottom, v.bottom) } : { l: b.left, r: b.right, t: b.top, b: b.bottom };
+  return { text: el.textContent, over: Math.round(Math.max(c.left - q.l, q.r - c.right, c.top - q.t, q.b - c.bottom, 0) * 10) / 10, cut: clip && el.scrollWidth > el.clientWidth + 1 };
+}).filter(Boolean);
+
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
@@ -429,6 +439,18 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       check(`選曲(${label}): 制限時間の札が切れず、残りの秒(⏱)と重ならない`, m.timeBad === 0, JSON.stringify(m));
       if (!rotated && h >= 667 && w < 481) check(`選曲(${label}): 曲の一覧が見える高さ(80px以上)`, m.listH >= 80, `${m.listH}px`);
     }
+    // 席の札の曲名(2026-12-24): 字の数だけで「…」にするかを決めていて、長い曲名が切られず、隣の席へ 20〜90px 重なっていた。
+    //   いちばん長い曲名の曲を選んだ形で見る(選ぶのは1人だけ。2人とも選ぶと次の画面へ進む。選曲は30秒までなので、ここで見る)
+    const longest = await C.evaluate(() => { const x = rhythmDemoSongs(RHYTHM_SONGS).map((song) => [song.songId, rhythmSongFullName(song)]).sort((a, b) => b[1].length - a[1].length)[0]; RHYTHM_MULTI.pick(x[0]); return x[1]; });
+    await C.waitForFunction((name) => [...document.querySelectorAll('[data-rhythm-multi-member-sub]')].some((el) => el.textContent === name), longest, { timeout: 8000 }).catch(() => {});
+    for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [320, 568, false, '幅320'], [390, 844, true, '回転(横)'], [844, 390, false, '横画面']]) {
+      await C.setViewportSize({ width: w, height: h });
+      await C.evaluate((on) => RHYTHM_VIEW_ROTATION.set(on ? 90 : 0), !!rotated);
+      await C.waitForTimeout(rotated ? 900 : 500);
+      if (process.env.MH_SHOT_DIR) await C.screenshot({ path: path.join(process.env.MH_SHOT_DIR, `pick-${label}.png`) });
+      const subs = (await C.evaluate(SEAT_SUBS)).filter((x) => x.text === longest);
+      check(`選曲(${label}): いちばん長い曲名が、自分の席の札からはみ出さない(隣の席に重ならない)`, subs.length === 1 && subs[0].over <= 1, JSON.stringify(subs));
+    }
     await C.evaluate(() => RHYTHM_VIEW_ROTATION.set(0));
     await C.setViewportSize({ width: 844, height: 390 });
       // チャット欄(2026-10-08・ユーザー報告「定型文でチャットログが見づらい・定型文のゾーンが動かせず、下の自由入力が出せない」)。
@@ -579,6 +601,21 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
     await A.waitForSelector('[data-rhythm-multi-ready]', { timeout: 20000 });
     await B.waitForSelector('[data-rhythm-multi-ready]', { timeout: 20000 });
     check('難易度えらびの画面に、全国ランキングのボタンがある', await A.evaluate(() => !!document.querySelector('[data-rhythm-multi-ranking]')));
+    // 席の札の難易度の名前: いちばん長い SINGULARITY も、「…」で切らず、札からはみ出さない(2026-12-24)
+    {
+      const before = []; for (const p of [A, B]) before.push(await p.evaluate(() => { const v = RHYTHM_MULTI.view(), me = v.members.find((x) => x.id === v.selfId); const d = me && me.diff; RHYTHM_MULTI.setDiff('SINGULARITY'); return d || ''; }));
+      await A.waitForFunction(() => [...document.querySelectorAll('[data-rhythm-multi-member-sub]')].filter((el) => el.textContent === 'SINGULARITY').length === 2, null, { timeout: 8000 }).catch(() => {});
+      for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [320, 568, false, '幅320'], [390, 844, true, '回転(横)'], [844, 390, false, '横画面']]) {
+        await A.setViewportSize({ width: w, height: h });
+        await A.evaluate((on) => RHYTHM_VIEW_ROTATION.set(on ? 90 : 0), !!rotated);
+        await A.waitForTimeout(rotated ? 900 : 500);
+        if (process.env.MH_SHOT_DIR) await A.screenshot({ path: path.join(process.env.MH_SHOT_DIR, `ready-${label}.png`) });
+        const subs = (await A.evaluate(SEAT_SUBS)).filter((x) => x.text === 'SINGULARITY');
+        check(`難易度選び(${label}): いちばん長い難易度の名前が、席の札で切れず、はみ出さない`, subs.length === 2 && subs.every((x) => x.over <= 1 && !x.cut), JSON.stringify(subs));
+      }
+      await A.evaluate(() => RHYTHM_VIEW_ROTATION.set(0)); await A.setViewportSize({ width: 844, height: 390 }); await A.waitForTimeout(400);
+      for (const [i, p] of [A, B].entries()) if (before[i]) await p.evaluate((d) => RHYTHM_MULTI.setDiff(d), before[i]);
+    }
     await A.locator('[data-rhythm-multi-ready]').click();
     await B.locator('[data-rhythm-multi-ready]').click();
     await A.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });

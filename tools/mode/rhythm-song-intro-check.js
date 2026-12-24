@@ -11,6 +11,8 @@
 // ③ 長さ: 最短(RHYTHM_SONG_INTRO_MS)より早く閉じない。閉じてからカウントダウンが始まる
 // ④ 準備の待ち(rhythmSongIntroHold): 渡した Promise が済むまで閉じない。タップで飛ばしても、済むまでは閉じない。
 //    最長(RHYTHM_SONG_INTRO_MAX_MS)に達したら、済んでいなくても閉じる
+// ⑤ 円盤石の輪(21-ring-load.jsx)の中: 全曲 × 3つの難易度で、字が助手の絵(見えている画素)・吹き出し・下の板に重ならず、曲名が「…」で切れない
+//    2026-12-24: 縦は上げた手が「Lv.」「タップでとばす」に、横は長い曲名が助手に重なっていた(1曲だけ見て気づけなかったので、全曲で測る)
 const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs');
@@ -26,6 +28,29 @@ ok('index.html にジャケットの出る動きがある',/\[data-rhythm-song-i
 
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css',
   '.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ico':'image/x-icon'};
+// ⑤ 幕は数秒で閉じるので、輪の画面を写して置き、曲名・作者・難易度を入れ替えながら測る(ページの中で動かす)。戻り値は {件名:{n,max,例}}
+const RING_MEASURE=async([sides,bottom,top])=>{
+  let c=document.getElementById('ring-copy');
+  if(!c){const ring=document.querySelector('[data-intro-ring]');if(!ring)return null;c=ring.cloneNode(true);c.id='ring-copy';c.style.zIndex='999';ring.parentElement.appendChild(c);
+    const st=document.createElement('style');st.textContent='#ring-copy,#ring-copy *{animation:none!important;transition:none!important}';document.head.appendChild(st);
+    const who=c.querySelector('.rl-who');await who.decode();const cv=document.createElement('canvas');cv.width=who.naturalWidth;cv.height=who.naturalHeight;const g=cv.getContext('2d');g.drawImage(who,0,0);
+    const names=document.createElement('div');names.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(names);const songs=rhythmDemoSongs(RHYTHM_SONGS);
+    ReactDOM.createRoot(names).render(songs.map(song=>React.createElement('p',{key:song.songId},React.createElement(RhythmSongName,{song}))));
+    for(let i=0;i<100&&names.childElementCount<songs.length;i++)await new Promise(r=>setTimeout(r,20));
+    window.__ring={alpha:g.getImageData(0,0,cv.width,cv.height).data,w:cv.width,h:cv.height,songs:songs.map((song,i)=>({name:rhythmSongFullName(song),html:names.children[i].innerHTML,credit:rhythmSongIntroCredit(song)}))};}
+  for(const [k,v] of [['left',sides],['right',sides],['bottom',bottom],['top',top]])c.style.setProperty('--mh-sa-'+k,v+'px');
+  const M=window.__ring,q=s=>c.querySelector(s),R=e=>e.getBoundingClientRect(),who=q('.rl-who'),b=R(who),pos=getComputedStyle(who).objectPosition.split(' ').map(parseFloat),k=Math.min(b.width/M.w,b.height/M.h),
+    ox=b.left+(b.width-M.w*k)*pos[0]/100,oy=b.top+(b.height-M.h*k)*pos[1]/100,solid=(x,y)=>{const u=Math.round((x-ox)/k),v=Math.round((y-oy)/k);return u>=0&&v>=0&&u<M.w&&v<M.h&&M.alpha[(v*M.w+u)*4+3]>60;};
+  const T=q('[data-rhythm-song-intro-title]'),C=q('[data-rhythm-song-intro-credit]'),D=q('[data-rhythm-song-intro-difficulty]'),L=q('[data-rhythm-song-intro-level]'),box=q('[data-rhythm-song-intro-text]'),hint=box.querySelector('small:last-of-type:not(:first-child)')||[...box.querySelectorAll('small')].pop(),say=q('.rl-say'),out={};
+  const lines=e=>{const g=document.createRange();g.selectNodeContents(e);return [...g.getClientRects()];},add=(what,n,ex)=>{const o=out[what]||(out[what]={n:0,max:0,ex:''});o.n++;if(n>o.max){o.max=Math.round(n);o.ex=ex;}};
+  for(const song of M.songs){const fit=rhythmIntroTitleFit(song.name,c.dataset.introLayout==='landscape',true);T.innerHTML=song.html;T.style.fontSize=fit.size+'px';T.style.setProperty('--rl-em',fit.em.toFixed(1));fit.em>21?box.setAttribute('data-intro-title-long','1'):box.removeAttribute('data-intro-title-long');C.textContent=song.credit;C.style.display=song.credit?'-webkit-box':'none';
+    for(const [d,lv] of [['EASY',7],['EXPERT',34],['SINGULARITY',65]]){D.textContent=d;L.textContent='Lv.'+lv;const ex=`${song.name} ${d}`,texts=[['曲名',T],['作者',C],['難易度',D],['Lv.',L],['タップでとばす',hint]].filter(([,e])=>e&&getComputedStyle(e).display!=='none'&&e.textContent);
+      for(const [name,e] of texts){let hit=0,all=0;for(const r of lines(e))for(let x=r.left;x<r.right;x+=2)for(let y=r.top;y<r.bottom;y+=2){all++;if(solid(x,y))hit++;}if(hit>6)add(`${name}が助手に重なる(%)`,hit/all*100,ex);
+        const s=R(say);if(name!=='難易度')for(const r of lines(e)){const w=Math.min(r.right,s.right)-Math.max(r.left,s.left),h=Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top);if(w>1&&h>1){add(`${name}が吹き出しに重なる(px)`,w,ex);break;}}}
+      if(T.scrollWidth-T.clientWidth>1||T.scrollHeight-T.clientHeight>2)add('曲名が「…」で切れる',1,ex);
+      const low=Math.max(...texts.map(([,e])=>R(e).bottom))-R(q('.rl-slab')).top,high=R(c).top-R(q('[data-rhythm-song-intro-art]')).top;if(low>.5)add('字が下の板に入る(px)',low,ex);if(high>.5)add('ジャケットが上へはみ出す(px)',high,ex);}}
+  return {songs:M.songs.length,out};
+};
 const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
   const rel=decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/,''),f=path.join(ROOT,rel);
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);res.end();return;}
@@ -41,7 +66,8 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
   try{
     browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required']});
     // 曲えらびまで進めて「決定」を押す。押した時刻を返す
-    const openPlay=async(vp)=>{
+    //   withCredit … 作者の行がある曲を選んでから押す(⑤で、作者の行も入れ替えて測るため)
+    const openPlay=async(vp,withCredit=false)=>{
       const page=await browser.newPage({viewport:vp});
       await page.addInitScript(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
         put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
@@ -69,6 +95,7 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       await page.waitForSelector('[data-rhythm-mode-solo]',{timeout:30000}).catch(()=>{});
       await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
       await page.waitForTimeout(1500);
+      if(withCredit){await page.evaluate(()=>{const row=rhythmDemoSongs(RHYTHM_SONGS).filter(x=>rhythmSongIntroCredit(x)).map(x=>document.querySelector(`[data-rhythm-song-row="${x.songId}"]`)).find(Boolean);if(row)row.click();});await page.waitForTimeout(700);}
       await clickText('^(決定|はじめる|プレイ|▶)$');
       await page.waitForSelector('[data-rhythm-song-intro]',{timeout:20000});
       return page;
@@ -147,6 +174,18 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       ok('準備が失敗しても閉じる',ms>0);
       await page.close();
     }
+    // ⑤ 輪の画面: 幅・高さと、切り欠きの余白(左右・下・上)
+    await eachPage([['縦',{width:390,height:844},[[390,844,0,34,47],[375,812,0,34,47],[390,664,0,0,0],[320,568,0,0,0],[320,454,0,0,0]]],['横',{width:844,height:390},[[844,390,47,21,0],[844,340,0,0,0],[667,375,0,0,0],[667,325,0,0,0],[568,320,0,0,0],[1024,768,0,0,0]]]], async ([name,vp,sizes])=>{
+      const page=await openPlay(vp,true);
+      if(!(await page.evaluate(()=>!!document.querySelector('[data-intro-ring] [data-rhythm-song-intro-credit]')))){ok(`${name}: 円盤石の輪が、作者の行つきで出る`,false);await page.close();return;}
+      for(const [w,h,sides,bottom,top] of sizes){
+        await page.setViewportSize({width:w,height:h});await page.waitForTimeout(150);
+        const r=await page.evaluate(RING_MEASURE,[sides,bottom,top]);
+        if(process.env.MH_SHOT_DIR)await page.screenshot({path:path.join(process.env.MH_SHOT_DIR,`ring-${w}x${h}.png`)});
+        ok(`輪の画面 ${name}${w}×${h}: 全${r.songs}曲で、字が助手・吹き出し・下の板に重ならず、曲名が切れない`,Object.keys(r.out).length===0,Object.entries(r.out).map(([k,v])=>`${k} ${v.n}組・最大${v.max}(${v.ex})`).join(' / '));
+      }
+      await page.close();
+    });
   }catch(e){console.log('NG: 実行できませんでした —',e.message);failed++;}
   finally{if(browser)await browser.close();server.close();}
   console.log(failed?`\n${failed}件 NG`:'\nすべてOK');
