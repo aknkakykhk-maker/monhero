@@ -58,6 +58,8 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   d09: BEAT_QUEST_SCENE_D09,
   // 剣士モッチー + ミタラシ: 39-beat-quest-combo-s-d15.jsx
   d15: BEAT_QUEST_SCENE_D15,
+  // ミタラシ + メルホイップ: 39-beat-quest-combo-s-d16.jsx
+  d16: BEAT_QUEST_SCENE_D16,
   d04: BEAT_QUEST_SCENE_D04,
   // モッチー + スエゾー: 39-beat-quest-combo-s-d02.jsx
   d02: BEAT_QUEST_SCENE_D02,
