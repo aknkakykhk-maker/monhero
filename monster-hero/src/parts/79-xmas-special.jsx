@@ -1,8 +1,8 @@
 // 光の輪に花が咲くまで。タイトル・台本・絵は入口を押すまで読み込まない。
 const XMAS_SPECIAL_OPEN = true;
 const xmasSpecialKey = 'mh_xmas_special_2026_v1';
-// 特別編の音量を、事件簿と同じ「ゲームの音量とは別枠」にするか(r1223-578・社長の返事待ち)。ここ1か所で入・切。切の間は、ゲームの音量に従い、「音量」のボタンも出ない。
-const XMAS_SPECIAL_OWN_VOLUME = false;
+// 特別編の音量は、事件簿と同じ「ゲームの音量とは別枠」(r1223-592 社長「付ける」)。ここ1か所で入・切。切にすると、ゲームの音量に従い、「音量」のボタンも出ない。
+const XMAS_SPECIAL_OWN_VOLUME = true;
 // 別枠の音量 { v:1, bgm, se, amb }(0〜100)。つまみを動かした人だけ保存する。目盛りの聞こえ方は事件簿と同じ(100 = ゲームの音量 100)。
 const xmasSpecialVolumeKey = 'mh_xmas_special_volume_v1';
 const xmasSpecialVolumeKinds = [
@@ -10,12 +10,10 @@ const xmasSpecialVolumeKinds = [
   {k:'se',label:'効果音',icon:'🔔',gradient:'from-cyan-500 to-indigo-500',ring:'border-indigo-400'},
   {k:'amb',label:'環境音',icon:'🌬️',gradient:'from-emerald-500 to-teal-500',ring:'border-emerald-400'},
 ];
-// はじめは小さめから: ゲームの音量が 30〜50 の人(初期値は 30)は 50。それより大きい人はその大きさのまま。自分で 30 より下げている人は、その小ささを守る。
-const xmasSpecialVolumeStart = pct => !Number.isFinite(pct) ? 50 : pct<30 || pct>50 ? pct : 50;
-function xmasSpecialVolumeOf(raw,game) {
-  const at=(n,d)=>Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):d;
-  const bgm=xmasSpecialVolumeStart(game?.bgm),se=xmasSpecialVolumeStart(game?.se);
-  return {v:1,bgm:at(raw?.bgm,bgm),se:at(raw?.se,se),amb:at(raw?.amb,se)};
+// 無い・壊れている値は 50(社長「始めは50」r1223-592)。ゲームの音量が 0(消音)の時は、ここの値に関わらず鳴らさない。
+function xmasSpecialVolumeOf(raw) {
+  const at=k=>Number.isFinite(raw?.[k])?Math.max(0,Math.min(100,Math.round(raw[k]))):50;
+  return {v:1,bgm:at('bgm'),se:at('se'),amb:at('amb')};
 }
 function useXmasSpecialVolume() {
   const [vol,setVol]=useState(null);
@@ -23,7 +21,7 @@ function useXmasSpecialVolume() {
   useEffect(()=>{
     if (!XMAS_SPECIAL_OWN_VOLUME) return undefined;
     let alive=true;
-    const start=raw=>{ if (alive) setVol(xmasSpecialVolumeOf(raw,Audio_.novelOutLevels().gamePct)); };
+    const start=raw=>{ if (alive) setVol(xmasSpecialVolumeOf(raw)); };
     storeGet(xmasSpecialVolumeKey,null,false).then(start,()=>start(null));
     return ()=>{ alive=false; Audio_.setNovelVolume(null); };
   },[]);
