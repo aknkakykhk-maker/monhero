@@ -193,6 +193,11 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   const kind = new Map([['x/self-heavy-check.js', 'self']]);
   const out = rc.nightlyOnly(Object.keys(t), kind, t);
   ck('重い検査は夜だけ(60 秒超・残す物でない)', out.length === 1 && out[0] === 'x/heavy-browser-check.js', out.join(' / '));
+  // 2026-12-24 r1223-278 社長「直した画面の分は回す」
+  const H = 'x/heavy-browser-check.js', V = 'browser/visual-compare-check.js', at = (c, k, specific) => rc.nightlyOnly([c], new Map([[c, k]]), { [c]: 300 }, new Set(), specific).length;
+  ck('重くても、変えた行の名前を見ている検査・その画面を名指しした決まりの検査は PR で回す', !at(H, 'ident') && !at(H, 'identFile') && !at(H, 'force', new Set([H])));
+  ck('重くて、語が当たっただけ・広い決まりだけの検査は夜のまま', at(H, 'token') === 1 && at(H, 'force') === 1 && at(H, 'named') === 1);
+  ck('撮り比べは全画面のまま PR に残さない(画面を絞って戻す)。道具そのものを直したときは全画面', at(V, 'force', new Set([V])) === 1 && at(V, 'self') === 0);
   ck('必須・保存/ランキング・直したその検査・時間の分からない検査は外さない', rc.nightlyOnly(['check-syntax.js', 'ranking/x-save-browser-check.js', 'x/self-heavy-check.js', 'x/unknown-check.js'], kind, t).length === 0);
 }
 

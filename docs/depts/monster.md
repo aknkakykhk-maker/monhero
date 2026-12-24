@@ -34,11 +34,11 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/build.js のあと node tools/image-asset-check.js(絵を足した・差し替えたとき)
 - node tools/run-checks.js --changed(tools/monster・tools/image から選ばれる)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 新しい味方モンスターは monster-add スキルを開く(数字は聞いてから決める)
 - 受け取った画像はそのまま入れない(軽くする)。絵はパスだけ書く
 - 顔アイコンは1案で決めず、A〜D の案を1枚にして窓口へ
