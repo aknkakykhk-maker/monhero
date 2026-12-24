@@ -12,7 +12,7 @@
 // ④ 準備の待ち(rhythmSongIntroHold): 渡した Promise が済むまで閉じない。タップで飛ばしても、済むまでは閉じない。
 //    最長(RHYTHM_SONG_INTRO_MAX_MS)に達したら、済んでいなくても閉じる
 // ⑤ 円盤石の輪(21-ring-load.jsx)の中: 全曲 × 3つの難易度で、字が助手の絵(見えている画素)・吹き出し・下の板に重ならず、曲名が「…」で切れない
-//    2026-12-24: 縦は上げた手が「Lv.」「タップでとばす」に、横は長い曲名が助手に重なっていた(1曲だけ見て気づけなかったので、全曲で測る)
+//    2026-12-24: 縦は上げた手が「Lv.」「タップでとばす」に、横は長い曲名が助手に重なっていた(1曲だけ見て気づけなかったので、全曲で測る)。左上の「モンヒロビート」もジャケットに隠れない
 const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs');
@@ -48,7 +48,8 @@ const RING_MEASURE=async([sides,bottom,top])=>{
       for(const [name,e] of texts){let hit=0,all=0;for(const r of lines(e))for(let x=r.left;x<r.right;x+=2)for(let y=r.top;y<r.bottom;y+=2){all++;if(solid(x,y))hit++;}if(hit>6)add(`${name}が助手に重なる(%)`,hit/all*100,ex);
         const s=R(say);if(name!=='難易度')for(const r of lines(e)){const w=Math.min(r.right,s.right)-Math.max(r.left,s.left),h=Math.min(r.bottom,s.bottom)-Math.max(r.top,s.top);if(w>1&&h>1){add(`${name}が吹き出しに重なる(px)`,w,ex);break;}}}
       if(T.scrollWidth-T.clientWidth>1||T.scrollHeight-T.clientHeight>2)add('曲名が「…」で切れる',1,ex);
-      const low=Math.max(...texts.map(([,e])=>R(e).bottom))-R(q('.rl-slab')).top,high=R(c).top-R(q('[data-rhythm-song-intro-art]')).top;if(low>.5)add('字が下の板に入る(px)',low,ex);if(high>.5)add('ジャケットが上へはみ出す(px)',high,ex);}}
+      const art=R(q('[data-rhythm-song-intro-art]')),mode=lines(q('.rl-mode'))[0],under=Math.min(mode.right,art.right)-Math.max(mode.left,art.left)>1?mode.bottom+2-art.top:0;if(under>.5)add('左上の「モンヒロビート」がジャケットに隠れる(px)',under,ex);
+      const low=Math.max(...texts.map(([,e])=>R(e).bottom))-R(q('.rl-slab')).top,high=R(c).top-art.top;if(low>.5)add('字が下の板に入る(px)',low,ex);if(high>.5)add('ジャケットが上へはみ出す(px)',high,ex);}}
   return {songs:M.songs.length,out};
 };
 const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
