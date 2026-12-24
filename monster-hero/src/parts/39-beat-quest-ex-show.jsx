@@ -175,7 +175,7 @@ const beatQuestExDraw = (g, A, ph, t, T) => {
     // 出た瞬間に大きく見せる時も、左右の端で切らない: はみ出す分だけ、ふくらみをおさえて内側へ寄せる
     if (k) { g.font = `900 ${nz}px ${nf}`; const w = Math.min(W * 0.94, g.measureText(ns).width) + nz * 0.25; nk = Math.min(nk, Math.max(1, (W - 8) / w)); const m = g.getTransform ? g.getTransform() : null, off = m && m.a ? m.e / m.a : 0 /* 画面のゆれの分 */, e = Math.min(W / 2, w * nk / 2 + 4); nx = Math.max(e, Math.min(W - e, nx + off)) - off; if (ny < H) ny = Math.min(ny, H - 4 - nz * nk * 0.56 - w * nk * 0.025 - (m && m.a ? m.f / m.a : 0)); }
     // 横画面で右上に出る数字は、「飛ばす」のボタン(右10・上8・64×44)の下まで下げる。縦は変えない
-    if (wide && k) { g.font = `900 ${nz}px ${nf}`; const w = g.measureText(ns).width; if (W * at[0] + w / 2 > W - 84) ny = Math.max(ny, 58 + nz * 0.46 + w * 0.025); }
+    if (wide && k && ny > 0 /* 場面が隠した数字(縦 -2)は、引きもどさない */) { g.font = `900 ${nz}px ${nf}`; const w = g.measureText(ns).width; if (W * at[0] + w / 2 > W - 84) ny = Math.max(ny, 58 + nz * 0.46 + w * 0.025); }
     if (k && A.v > 0 && !A.demo && !(big && since > 1500)) text(ns, nx, ny, nz, { c: '#ffe04d', edge: '#4a160b', k: 0.2, font: nf, z: nk, rot: -0.05, a: 1 - cl((since - (big ? 1250 : 420)) / 250) });
     if (A.short && ts - ph[3] < 1500) nameAt(H * (wide ? 0.14 : 0.1), Math.min(W * 0.12, wide ? H * 0.14 : 48), (ts - ph[3]) * 2.6, 1 - cl((ts - ph[3] - 1250) / 250));
     if (big && since > 300 && A.note && !A.board) text(A.note, cx, wide ? H * 0.95 : H * 0.9, wide ? 14 : 16, { edge: L.deep, k: 0.32, a: cl((since - 300) / 160) * (ph[2] >= 0 ? 0 : 1) }); /* 効果の板を後に出す時は、A.board を true にすると、この小さい字は出ない */
