@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+// 第1章10話を、新しい武器・Lv・敵の数字で回す。node balance.js [--tune]
+'use strict';
+const T = require('./balance-table'), { best } = require('./role-sim'); const P = (s) => s.split('|').map((x) => x.split(','));
+const TEAM = { 標準: P('spear,baton,sword,hammer|bell,stick,fan,tome|axe,greatsword,katana,scythe'), 火力寄り: P('spear,katana,greatsword,staff|bow,axe,claw,katana|axe,greatsword,scythe,claw'), 守り寄り: P('gauntlet,hammer,fan,spear|bell,flute,tome,whip|bow,axe,claw,sword'), 回復なし: P('spear,baton,sword,hammer|whip,stick,fan,tome|axe,greatsword,katana,scythe'), 弱い子だけ: P('spear,baton,sword,hammer|bell,stick,fan,tome|axe,greatsword,katana,scythe') };
+const team = (n, e, slots) => TEAM[n].slice(0, Math.min(3, e + 1)).map((w) => [...w.slice(0, slots), 'own1', 'own2'].slice(0, Math.max(4, slots)));
+const at = (n, e, r, o = {}) => { const [lv, plus, slots, , atk] = T.ep[e], L = o.lv || lv, w = T.rarity[o.rarity || 'N'] + T.plus * (o.plus ?? plus) + T.rank * ((o.rank || 1) - 1) + T.dup * (o.dup || 0), weak = n === '弱い子だけ' ? 0.8 : 1;
+  const op = { quirks: T.quirks[e], hp: o.hp || T.hp[e], atk: atk / (1 + T.lvHp * (L - 1)) / (weak < 1 ? 0.88 : 1), pow: (1 + T.lvUp * (L - 1)) * (1 + w) * weak }, p = team(n, e, o.slots ?? slots); const v = Array.from({ length: 31 }, () => best(p, r, 90, op)); const w2 = v.filter((y) => y.win); return { x: { turns: w2.length ? +(w2.reduce((a, y) => a + y.turns, 0) / w2.length).toFixed(1) : 99 }, win: w2.length / 31 }; };
+const show = (z) => (z.win < 0.5 ? '**負け**' : `${z.x.turns}番${z.win < 0.95 ? '△' : ''}`);
+if (process.argv.includes('--tune')) { const hp = T.ep.map((x, e) => { let lo = 20, hi = 1500; for (let i = 0; i < 11; i++) { const m = (lo + hi) / 2, z = at('標準', e, 0.8, { hp: m }); if (z.win < 0.5 || z.x.turns >= x[3]) hi = m; else lo = m; } return Math.round(hi); }); console.log('hp:', JSON.stringify(hp)); process.exit(0); }
+console.log('| 話 | 敵の体力 | ' + Object.keys(TEAM).flatMap((n) => (n === '標準' ? [60, 80, 95] : [80]).map((r) => `${n} ${r}%`)).join(' | ') + ' | 標準60% 強化+2・Lv+2 |\n|---|---|' + '---|'.repeat(8));
+T.ep.forEach((x, e) => console.log(`| ${e + 1} | ${T.hp[e]} | ` + [['標準', 0.6], ['標準', 0.8], ['標準', 0.95], ['火力寄り', 0.8], ['守り寄り', 0.8], ['回復なし', 0.8], ['弱い子だけ', 0.8]].map(([n, r]) => show(at(n, e, r))).join(' | ') + ` | ${show(at('標準', e, 0.6, { plus: x[1] + 2, lv: x[0] + 2 }))} |`));
+console.log('\n第10話・標準の隊・成績80%で、1つだけ変えた時: ' + [['標準(Lv10・+5・ふつう)', {}], ['Lv5', { lv: 5 }], ['Lv15', { lv: 15 }], ['+0', { plus: 0 }], ['+10', { plus: 10 }], ['レア', { rarity: 'U' }], ['伝説', { rarity: 'L' }], ['装備ランクⅢ', { rank: 3 }], ['重ね5本', { dup: 5 }], ['武器なし(自分の技だけ)', { slots: 0, plus: 0 }]].map(([n, o]) => `${n} ${show(at('標準', 9, 0.8, o))}`).join(' / '));
+console.log('全話・全部の隊で、成績70%: ' + Object.keys(TEAM).map((n) => `${n} ${T.ep.map((_, e) => (at(n, e, 0.7).win >= 0.5 ? '○' : '×')).join('')}`).join(' / '));

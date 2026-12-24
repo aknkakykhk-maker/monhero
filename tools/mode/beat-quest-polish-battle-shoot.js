@@ -26,7 +26,7 @@ const INIT = (o) => {
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_starter_v2', { v: 1, pick: 'Pixie', joined: ['Tiger', 'Suezo'] });
   put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
-  window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode;
+  window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode; window.__mhBattleFxBoostPreview = !!o.boost; if (o.trial) localStorage.setItem('mh_battle_fx_boost_trial_v1', 'new');
 };
 (async () => {
   const srv = http.createServer((q, r) => { const u0 = decodeURIComponent(q.url.split('?')[0]), f = path.join(FX && u0.startsWith('/tools/battle/fx-boost/') ? FXDIR : ROOT, u0); if (!(f.startsWith(ROOT) || (FXDIR && f.startsWith(FXDIR))) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
@@ -37,7 +37,7 @@ const INIT = (o) => {
     page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: b.endsWith('webp') ? 'image/webp' : 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい背景を、本体に入れずに仮にはめる
-    await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE });
+    await page.addInitScript(INIT, { mode: OLD ? 'off' : MODE, boost: A.includes('--boost'), trial: A.includes('--trial') });
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
@@ -104,6 +104,9 @@ const INIT = (o) => {
       }
       fs.writeFileSync(path.join(OUT, `gallery-${sz}.txt`), bad.join('\n')); console.log(sz, all.length, '種'); await ctx.close(); return;
     }
+    const TR = opt('--trace', ''); if (TR) await br.startTracing(page, { path: path.resolve(TR), categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'cc'] });
+    let prof = null; if (opt('--prof', '')) { prof = await ctx.newCDPSession(page); await prof.send('Profiler.enable'); await prof.send('Profiler.setSamplingInterval', { interval: 200 }); await prof.send('Profiler.start'); }
+    if (opt('--hook', '')) await page.addScriptTag({ path: path.resolve(opt('--hook', '')) }); // 測る道具だけが足す中身
     // --perf … CPU 4倍の重さで、結果の場面のあいだのコマの間隔を測る(止め絵は撮らない)
     if (A.includes('--perf')) { const c = await ctx.newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await page.evaluate(() => { window.__d = []; window.__w = []; let p = null; const f = (t) => { const sc = !!document.querySelector('[data-beat-quest-scene]'); if (p && p.sc === sc) (sc ? window.__d : window.__w).push(t - p.t); p = { t, sc }; requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
     const turn = (rate, crit) => page.evaluate(async ([rt, c]) => {
@@ -119,7 +122,7 @@ const INIT = (o) => {
       if (A.includes('--effect') && w === 'ally' && !doneAlly) { await page.waitForTimeout(1200); await page.evaluate(() => document.querySelector('[data-bq-battle-effect]')?.click()); await page.waitForTimeout(400); await page.screenshot({ path: path.join(OUT, `8-effect-${sz}-${TAG}.png`) }); await page.evaluate(() => document.querySelector('[data-bq-notes-sheet] [data-mh-back]')?.click()); }
       if (VIDEO) await page.waitForTimeout(1300); else if (w === 'foe' ? !doneFoe : !doneAlly) await page.waitForTimeout(1150).then(() => shot(w === 'foe' ? '4-foe-pick' : '1-pick'));
       if (SHOW && k === 3) await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 420 } } })));
-      const t0 = Date.now(); who.push(await turn(SHOW ? [0.8, 0.86, 0.97, 1][k] : VIDEO ? [0.9, 0.99, 0.8, 0.95][k % 4] : RATE, true));
+      const t0 = Date.now(); who.push(await turn(opt('--rates', '') ? Number(opt('--rates', '').split(',')[k]) : SHOW ? [0.8, 0.86, 0.97, 1][k] : VIDEO ? [0.9, 0.99, 0.8, 0.95][k % 4] : RATE, true));
       const at = async (n, ms) => { if (VIDEO) return; await page.waitForTimeout(Math.max(0, ms - (Date.now() - t0))); await shot(n); };
       if (w === 'ally' && !doneAlly) { await at('2-hit', OLD ? 1450 : 1120); if (!A.includes('--ko')) await at('3-total', OLD ? 3000 : 1750); doneAlly = true; }
       if (w === 'foe' && !doneFoe) { await at('5-foe-hit', OLD ? 1700 : 1350); doneFoe = true; }
@@ -128,9 +131,16 @@ const INIT = (o) => {
       if (A.includes('--ko') && w === 'ally') { await at('6-ko', OLD ? 3000 : 1950); }
       who.push(`${Date.now() - t0}ms`); await page.waitForTimeout(250);
     }
+    if (A.includes('--trial')) { // 端末で前と新を比べる札: 押して、8回くり返して、数が出るまで
+      const t0 = Date.now(), log0 = await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().battle)); await shot('8-trial-before'); await page.click('[data-bq-fx-loop]'); await page.waitForTimeout(500); await page.waitForSelector('[data-bq-fx-trial]', { timeout: 60000 }); await page.waitForTimeout(300); await shot('8-trial-after');
+      console.log('比べ', Date.now() - t0, 'ms', await page.evaluate(() => document.querySelector('[data-bq-fx-trial]').innerText.replace(/\n/g, ' / ')), '戦いの中身は同じ', log0 === await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().battle)));
+    }
     if (A.includes('--after')) { await page.waitForTimeout(VIDEO ? 3600 : 1500); if (!VIDEO) for (let k = 0; k < 4; k++) { await page.screenshot({ path: path.join(OUT, `7-after${k}-${sz}-${TAG}.png`) }); await page.waitForTimeout(500); } }
     if (FX) console.log('用意(ms)', JSON.stringify(await page.evaluate(() => window.__bqPrep)));
     if (VIDEO && !A.includes('--perf')) { await page.waitForTimeout(900); await stopRec(); }
+    if (TR) await br.stopTracing();
+    if (prof) fs.writeFileSync(path.resolve(opt('--prof', '')), JSON.stringify((await prof.send('Profiler.stop')).profile));
+    if (opt('--hook', '')) console.log(JSON.stringify(await page.evaluate(() => window.__t)));
     if (A.includes('--perf')) console.log(sz, TAG, ...(await page.evaluate(() => ['__d', '__w'].map((k) => { const d = window[k].slice().sort((a, b) => a - b), n = d.length; return `${k === '__d' ? '結果の場面' : '選ぶ画面'} コマ${n} 平均${(d.reduce((a, b) => a + b, 0) / n).toFixed(1)}ms 95%点${d[Math.floor(n * 0.95)].toFixed(1)} 34ms超${d.filter((x) => x > 34).length} 最大${d[n - 1].toFixed(0)}`; }))));
     console.log(sz, TAG, JSON.stringify(who), errs.length ? errs : 'エラー0'); await ctx.close();
   }));

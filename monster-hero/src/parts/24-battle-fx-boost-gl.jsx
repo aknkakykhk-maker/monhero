@@ -340,10 +340,10 @@ const BATTLE_FX_BOOST = (() => {
     },
     // 戦いの画面を出る: WAVE の替わり目はすぐ戻ってくるので、12秒だけ預かる(毎回 捨てて作り直すと、替わり目のたびに 0.1秒以上止まる)。戻らなければ手放す
     //   敵の絵は次の WAVE で変わるので、ここで手放す(預かるたびに増えないように)
-    leave(drop) {
+    leave(drop, atOnce = false) { // atOnce = 待たずに手放す(ビートクエスト。演奏へ面を持ち越さない)
       if (canvas) canvas.remove();
       if (r && !r.dead) r.dropFoes();
-      clearTimeout(parked); dropNow = () => { dropNow = null; if (drop) drop(); api.close(); }; parked = setTimeout(dropNow, 12000);
+      clearTimeout(parked); dropNow = () => { dropNow = null; if (drop) drop(); api.close(); }; if (atOnce) dropNow(); else parked = setTimeout(dropNow, 12000);
     },
     // 映像を流す間は、当たりに使わない組の絵を手放す(手札が配られた時に読み直す)
     slimmed: false, // 手放した後、まだ読み直していない
