@@ -3990,7 +3990,7 @@ const BEAT_QUEST_RESULT_CSS = `
 /* 568×320 と縦横ボタンで同じ大きさになった時も、経験値の最後の行まで初めから見える。 */
 .mhbq-wide.mhbq-result .mhbq-body{container:bqr-result-main / inline-size}
 @container bqr-result-main (max-width:610px){
-  .mhbq-wide.mhbq-result .drops{--bqr-drop-art:64px}
+  .mhbq-wide.mhbq-result .drops{--bqr-drop-art:44px} /* 低い横: 絵を小さくして、名前と効果を下で切らない */
   .mhbq-wide.mhbq-result .stage{flex-basis:112px;min-height:112px}
   /* 短い横画面でも、案内を読んだまま経験値の3行目まで見えるようにする。 */
   .mhbq-wide.mhbq-result .col.l:has(.bqr-exp-coach:not(:empty)){gap:3px}
