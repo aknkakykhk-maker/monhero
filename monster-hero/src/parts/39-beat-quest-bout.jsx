@@ -89,7 +89,7 @@ const BEAT_QUEST_BOUT = (() => {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [];
       const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
       all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { beatQuestBoutLoad(v); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
-      msxFxLoadFile('beat-quest-foes').then(() => beatQuestFoeOwnSeLoad(names)); MonsucBoutSe.open(names);
+      msxFxLoadFile('beat-quest-foes').then(() => beatQuestFoeOwnSeLoad(names)); MonsucBoutSe.open(names, true); // 鳴らすのは技の音だけ
     },
     // 舞台を作り始める。host の大きさで1回だけ
     open(b, W, H) {

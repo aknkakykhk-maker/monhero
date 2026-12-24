@@ -3047,7 +3047,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const fxOn = beatQuestPolishOn() && !!beatQuestFxKit(); // 公開の印が切の人では、いつも偽。技の演出に関わる見た目は、全部これに結ぶ
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
   React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
-  React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
+  React.useEffect(() => () => { BEAT_QUEST_FX_STAGE.leave(); beatQuestSeLeave(); }, []);
   React.useEffect(() => { if (fxOn) { beatQuestFxSeLoad(b); BEAT_QUEST_BOUT.warm(b); } }, [fxOn, b.foe && b.foe.name]);
   React.useEffect(() => {
     const sprite = new Image();

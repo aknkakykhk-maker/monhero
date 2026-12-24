@@ -120,17 +120,20 @@ const MonsucBoutSe = (() => {
   };
   // names の技に要る音の名前(重なりなし)。どの試合でも使う物も含む。名前は「種類/技」でもよい。
   //   解いた音の置き場は上限があり、先に読んだ物から手放すので、めったに鳴らない物(決着など)を先・技と観客を後に並べる
-  const needOf = (names) => {
+  //   tech … 技の音だけでよい時(ビートクエスト)。足音・観客・会心・決着などは入れない
+  const needOf = (names, tech = false) => {
     const out = new Set(), add = (n) => { const k = n.includes('{m}') ? ['1', '2', '3'] : n.includes('{n}') ? ['1', '2'] : ['']; k.forEach((v) => out.add(n.replace(/\{[nm]\}/, v))); };
     const rows = (l) => l.forEach((r) => add(r[1]));
-    Object.values(table.etc).forEach((e) => add(e[0]));
-    ['guard', 'evade', 'crit', 'big'].forEach((k) => rows(table[k]));
-    rows(table.fin.any); rows(table.fin.down.rock); rows(table.fin.down.soft); if (names.some((n) => table.fin.mochiTechs.includes(n.split('/').pop()))) rows(table.fin.mochi);
+    if (!tech) {
+      Object.values(table.etc).forEach((e) => add(e[0]));
+      ['guard', 'evade', 'crit', 'big'].forEach((k) => rows(table[k]));
+      rows(table.fin.any); rows(table.fin.down.rock); rows(table.fin.down.soft); if (names.some((n) => table.fin.mochiTechs.includes(n.split('/').pop()))) rows(table.fin.mochi);
+      out.add('crowd-bed');
+    }
     names.forEach((n) => (n.includes('/') ? [table.tech[n] ? n : n.split('/').pop()] : [n, ...Object.keys(table.tech).filter((k) => k.endsWith(`/${n}`))]).forEach((k) => { const r = rowOf(k); if (r) { rows(r.go); rows(r.land); } }));
-    out.add('crowd-bed');
     return [...out];
   };
-  const open = async (names) => { if (!on()) return false; const t = await load(); if (!t) return false; if (typeof SuccessSound !== 'undefined' && SuccessSound && SuccessSound.preloadFiles) SuccessSound.preloadFiles(needOf(Array.isArray(names) ? names : []).map(src)); return true; };
+  const open = async (names, tech = false) => { if (!on()) return false; const t = await load(); if (!t) return false; if (typeof SuccessSound !== 'undefined' && SuccessSound && SuccessSound.preloadFiles) SuccessSound.preloadFiles(needOf(Array.isArray(names) ? names : [], tech).map(src)); return true; };
   const close = () => { bedOn = false; bed = null; [...live].forEach((x) => x.stop(0.12)); live.clear(); turn.clear(); voices = []; turnH = null; turnPos = -1; };
   return { on, open, move, row, takes, etc, crowd, close, needOf, src, live: () => live.size, voices: () => voices.length };
 })();
