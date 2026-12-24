@@ -523,7 +523,7 @@ ${M} [data-combo-pos="LEFT"] [data-hl-ink="combo"]{right:auto;left:-6px;transfor
 ${M} [data-hl-ink="judge"]{max-width:none}
 ${M} :is([data-rhythm-judgment-display],[data-rhythm-sky-judgment-display]){left:0${X};width:100%${X};scale:1${X};bottom:var(--hl-gb,calc(var(--mh-judgment-line-bottom,12%) + 38px))${X}}${M} [data-rhythm-sky-judgment-display]{bottom:var(--hl-sb)${X}}
 /* ずれメーター: 字の下(FAST/SLOW の下)。背の低い画面では、空中の字との間 */
-${M} [data-rhythm-timing-meter]{top:auto;bottom:calc(var(--hl-jk)*-9px)${X};margin:0${X};scale:var(--hl-jk)}${M}[data-hl-tight] [data-rhythm-timing-meter]{bottom:calc(var(--hl-jk)*62px)${X}}${M}[data-hl-low="2"] [data-rhythm-timing-meter]{bottom:calc(var(--hl-jk)*8px)${X}}
+${M} [data-rhythm-timing-meter]{top:auto;bottom:calc(var(--hl-jk)*-9px)${X};margin:0${X};scale:var(--hl-jk)}${M}[data-hl-tight] [data-rhythm-timing-meter]{bottom:calc(var(--hl-jk)*62px)${X}}${M}[data-hl-low="2"] [data-rhythm-timing-meter]{bottom:calc(var(--hl-jk)*8px)${X}}${M}[data-hl-low] [data-rhythm-effect-cap-notice]{left:3%;transform:none;translate:none;padding:2px 8px;font-size:10px}${M}[data-hl-low] [data-rhythm-effect-cap-why]{display:none}
 ${M} [data-hl-digits]{position:relative;display:block;height:46px}
 ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]){top:var(--hl-ct)${X};right:var(--hl-r)${X}}
 ${tall} :is([data-combo-pos="AUTO"],[data-combo-pos="RIGHT"],[data-combo-pos="HUD"]) [data-rhythm-combo]{font-size:calc(min(46px,11.8cqw)*var(--mh-combo-size,1))${X}}
