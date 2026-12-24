@@ -1,0 +1,13 @@
+// 図鑑の技の画面を開け閉めして、WebKit の頁の役のメモリを見る: offline.sh node dexwk.js <作業場所> [--rounds 6] [--only Mocchi --repeat 31]
+const {serve}=require('./site-log'),wk=require('./wk.js'),{openGame}=require('./wk-game-st'),fs=require('fs');const DIR=process.argv[2],o=(n,d)=>{const i=process.argv.indexOf('--'+n);return i>0?process.argv[i+1]:d;},ROUNDS=+o('rounds',6),REP=+o('repeat',1),only=o('only',''),WAIT=+o('wait',250);
+(async()=>{const s=await serve({dir:DIR,head:'',insets:{top:47,bottom:34},shiftHours:-6});wk.startUrl=s.base+'/monster-hero/version.json';
+ const proc=()=>{const out={};for(const d of fs.readdirSync('/proc')){if(!/^\d+$/.test(d))continue;try{const c=fs.readFileSync('/proc/'+d+'/comm','utf8').trim();if(!/^WebKit(Web|GPU|Net)/.test(c))continue;const st=fs.readFileSync('/proc/'+d+'/status','utf8'),g=k=>+((st.match(new RegExp(k+':\\s+(\\d+)'))||[])[1]||0)/1024;out[/GPU/.test(c)?'描く役':/Net/.test(c)?'通信の役':'頁の役']=Math.round(g('RssAnon')+g('RssShmem'));}catch(e){}}return out;};
+ const g=await openGame({stage:async()=>{},base:s.base,w:390,h:844,seed:{}});const c=g.b.c;
+ let last=null;await c.send('Memory.enable').catch(()=>{});await c.send('Memory.startTracking').catch(()=>{});
+ const measure=async()=>{await c.send('Heap.enable').catch(()=>{});await c.send('Heap.gc').catch(()=>{});await g.sleep(1500);const ev=c.events.filter(e=>e.method==='Memory.trackingUpdate').pop();const cat=ev?Object.fromEntries(ev.params.event.categories.map(x=>[x.type,Math.round(x.size/1048576)])):{};c.events.length=0;return {...proc(),内訳:cat,部品:await g.ev(()=>document.getElementsByTagName('*').length)};};
+ try{await g.wait(()=>typeof MonsterAttackPreviewScreen==='function');await g.sleep(2000);
+  await g.ev(()=>{document.querySelector('#root').style.display='none';const h=document.createElement('div');h.id='walk';h.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0b1020';document.body.append(h);window.__rt=ReactDOM.createRoot(h);});
+  let ids=await g.ev(()=>dexMonsterList().map(m=>m.id));if(only)ids=ids.filter(x=>only.split(',').includes(x));console.log('体',ids.length,'はじめ',JSON.stringify(await measure()));let n=0;
+  for(let r=1;r<=ROUNDS;r++){for(const id of ids)for(let k=0;k<REP;k++){n++;await g.ev(id=>{const f=()=>{};ReactDOM.flushSync(()=>window.__rt.render(React.createElement(MonsterAttackPreviewScreen,{key:id+Math.random(),dexMonsterId:id,dexAttackPreview:null,unlockedMonsterIds:[id],masuMons:[],onMissing:f,onBackToDetail:f,onStopPreview:f,onPlayPreview:f})));},id);await g.sleep(WAIT);await g.ev(()=>ReactDOM.flushSync(()=>window.__rt.render(null)));}
+   console.log(`${r}周(${n}回)`,JSON.stringify(await measure()));}
+ }catch(e){console.log('止まった',String(e.message||e).slice(0,200));}process.exit(0);})();
