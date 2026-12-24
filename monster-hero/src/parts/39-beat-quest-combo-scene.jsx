@@ -43,6 +43,8 @@ const beatQuestSceneKit = (K, A) => {
 const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   // モッチー + ライガー: 39-beat-quest-combo-s-d01.jsx
   d01: BEAT_QUEST_SCENE_D01,
+  // アーク + イブリース: 39-beat-quest-combo-s-d22.jsx
+  d22: BEAT_QUEST_SCENE_D22,
   // アーク + フロリエル: 39-beat-quest-combo-s-d23.jsx
   d23: BEAT_QUEST_SCENE_D23,
 });
