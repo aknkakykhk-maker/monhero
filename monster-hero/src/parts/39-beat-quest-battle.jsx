@@ -9,6 +9,9 @@
 
 // 物語の通し番号で、戦闘・技の演出・結果を同じ場所にそろえる。修行と今週のボスには使わない。
 const BEAT_QUEST_STORY_BATTLE_BG = Object.freeze({
+  // 第1章: お話と地図で見ている場所で戦う(第2話の草原は、元からの草原の絵 battle-bg.png のまま)
+  1: 'bq_castle_cellar', 3: 'bq_village_day', 4: 'bq_windmill_hill', 5: 'bq_wheat_maze', 6: 'bq_village_day',
+  7: 'bq_whisper_cave', 8: 'bq_watchtower', 9: 'bq_village_night', 10: 'bq_great_rock',
   11: 'bq2_fog_bridge', 12: 'bq2_lighthouse_day', 13: 'bq2_harbor_inn',
   14: 'bq2_pier', 15: 'bq2_pier', 16: 'bq2_lighthouse_day', 17: 'bq2_lighthouse_night',
   18: 'bq2_breakwater_dawn', 19: 'bq2_undersea_passage', 20: 'bq2_undersea_hall',
@@ -18,6 +21,9 @@ const BEAT_QUEST_STORY_BATTLE_BG = Object.freeze({
 });
 // 山場で移動する話だけ。第18話は防波堤から海底へ、第28話は倉庫から荷揚げ場へ。
 const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({ 18: 'bq2_undersea_passage', 28: 'bq3_island_quay' });
+// 日の光が届かない場所。戦場に重ねる夕日(39-beat-quest-foe-look.jsx の .bqfl-sun)を、小さい灯りに替える
+const BEAT_QUEST_STORY_DIM_BG = new Set(['bq_castle_cellar', 'bq_whisper_cave', 'bq_village_night', 'bq2_harbor_inn', 'bq2_lighthouse_night', 'bq2_undersea_passage', 'bq2_undersea_hall', 'bq3_storehouse']);
+const BEAT_QUEST_STORY_DIM_LIGHT = 'radial-gradient(34% 30% at 57% 40%,#ffb45c3d,transparent 78%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c)';
 const beatQuestStoryBattleBgStyle = (b) => {
   const run = b?.run;
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
@@ -25,7 +31,7 @@ const beatQuestStoryBattleBgStyle = (b) => {
   const place = run.story >= 31 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
   const key = place ? (BEAT_QUEST_STORY_BG[place] || place) : (b.foe?.kind === 'boss' && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
   const src = key && STORY_SCENE_IMAGES[key];
-  return src ? { '--bq-ch2-battle-bg': `url("${src}")` } : undefined;
+  return src ? { '--bq-ch2-battle-bg': `url("${src}")`, ...(BEAT_QUEST_STORY_DIM_BG.has(key) ? { '--bqfl-sun': BEAT_QUEST_STORY_DIM_LIGHT } : {}) } : undefined;
 };
 
 const BEAT_QUEST_BATTLE_CSS = `
@@ -643,7 +649,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         let hushed = false; const held = [], alive = () => active && !doneRef.current;
         for (const [at, src, db] of fx.se.pre) timers.current.push(setTimeout(() => { if (alive()) Promise.resolve(Audio_.fgPlaySeFile(src, { db, now: true, wanted: () => alive() && !hushed })).then((h) => { if (!h) return; if (hushed) h.stop(0.03); else held.push(h); }).catch(() => {}); }, at));
         if (fx.se.hush > 0) timers.current.push(setTimeout(() => { hushed = true; held.splice(0).forEach((h) => { try { h.stop(0.03); } catch (e) {} }); }, fx.se.hush));
-        for (const [at, src, db] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db, now: true }); }, at));
+        for (const [at, src, db, rate] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db, now: true, ...(rate && rate !== 1 ? { rate } : {}) }); }, at));
       }
       else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
         if (!se.local) Audio_.fgPlaySeFile(se.src);
@@ -3139,7 +3145,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay }) => {
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}
       {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
       {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
-      {scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
+      {scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} /> : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
       {gearOpen ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>

@@ -5745,10 +5745,10 @@ function MonsterHeroGame() {
   // (2026-09-07・ユーザー報告「1周が終わらないと加算されない／本来は1ウェーブごと」)。
   // WAVEを1つ進めるたびに、そこまでのぶんを足して見せる。
   // 計算は報酬を配るときと同じ関数・同じ倍率を通すので、表示と実際がずれない
-  const quickRunPendingRewards = () => {
+  const quickRunPendingRewards = (waveDown = false) => {
     const current = quickRunProgressRef.current;
     if (!current || current.finished || runStage === null) return { xp:0, gold:0 };
-    const cleared = Math.max(0, (Number(wave) || 1) - 1);
+    const cleared = Math.max(0, (Number(wave) || 1) - (waveDown === true ? 0 : 1)); // waveDown … いまのWAVEをもう倒している
     if (cleared <= 0) return { xp:0, gold:0 };
     const { xpMult: xpMultBase, goldMult: goldMultBase } = runRewardMultipliers();
     // クリスマスの期間中はモンヒロバトルのごほうび1.5倍(配るときの awardRunRewards と同じ倍率)
@@ -7151,10 +7151,10 @@ function MonsterHeroGame() {
   // MFバトルカードに渡す、裏の周回のようす(docs/spec/CARD_BATTLE.md 5-3「知らせの出し方」)。周回を一度もしていなければ null。
   // info はモンヒロビートのモードえらびの帯(RhythmQuickRunPill)に渡すものと同じ形。
   // ★描くときに呼ぶ関数にする(見込み報酬の quickRunPendingRewards は、この行より下で定義されている。renderQuickRunBattleBand と同じ理由)
-  const cardQuickRunView = () => {
+  const cardQuickRunView = (waveDown = false) => {
     if (!quickRunProgress) return null;
     const finished = !!quickRunProgress.finished;
-    const pending = finished ? { xp: 0, gold: 0 } : quickRunPendingRewards();
+    const pending = finished ? { xp: 0, gold: 0 } : quickRunPendingRewards(waveDown);
     return {
       live: cardBackgroundRun,
       loops: quickRunProgress.loops,
@@ -7282,6 +7282,7 @@ function MonsterHeroGame() {
     }); };
     for (const cue of bq0Cues) {
       if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'munch') { file('se-bq-k-teeth-1', -17); later(430, () => file('se-bq-k-teeth-2', -18)); } // もぐもぐ食べる音(戦いの音から)
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
       if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
       if (cue === 'bellFar') later(400, () => file('se-xmas-bell-toll-omen', -21)); // 回想の遠い鐘(同じ鐘を小さく)
@@ -14457,7 +14458,7 @@ function MonsterHeroGame() {
   //   リザルトが描かれ、そのあと returnToHome() が中身を片付けるので
   //   「Cannot read properties of null (reading 'hp')」で画面が落ちる。
   //   ★報酬の付与とランキング送信はそのまま通す(やめ方は「あきらめる」と同じ)。
-  const handleGiveUp = useCallback(async ({ silent = false } = {}) => {
+  const handleGiveUp = useCallback(async ({ silent = false, waveDown = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
     // 帯に「途中でやめた」と出せるよう、理由を渡す(2026-09-07)
     stopAllAuto('retire');
     if (debugBattleRef.current) {
@@ -14479,7 +14480,7 @@ function MonsterHeroGame() {
     runEndWaveRef.current = wave;
     runClearTurnsRef.current = null;
     runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (Number(turnCount)||0);
-    try { await awardRunRewards(Math.max(0, wave - 1)); } catch {}
+    try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1)); } catch {}
     setShowQuitConfirm(false);
     if (!silent) setGaveUp(true);
     await submitRunScoreOnce();
@@ -14665,20 +14666,23 @@ function MonsterHeroGame() {
   const [quickAnywhereSettling, setQuickAnywhereSettling] = useState(false);
   const [quickLeaveNotice, setQuickLeaveNotice] = useState(null); // 離れて∞が終わった知らせ { text }
   useEffect(() => { if (!quickLeaveNotice) return undefined; const timer = setTimeout(() => setQuickLeaveNotice(null), 4500); return () => clearTimeout(timer); }, [quickLeaveNotice]);
+  const QUICK_WAVE_DOWN_STAGES = ['WAVE_RESULT', 'QUICK_GROWTH', 'PICK_ALLY', 'QUICK_JOIN'];
   const settleQuickAnywhereRun = async () => {
     if (quickAnywhereEndingRef.current || !runStageRef.current) return;
     quickAnywhereEndingRef.current = true;
     setQuickAnywhereSettling(true);
     try {
       const running = isQuickMode(runMode) && !runResultFinishedRef.current;
-      let before = running ? cardQuickRunView() : null;
+      // 遠征が入の時は、倒したWAVEのぶんまで入れる(社長 r1223-536)。倒した後、次のWAVEが始まるまで、番号は倒したWAVEのまま
+      const waveDown = quickBackgroundOff && running && (QUICK_WAVE_DOWN_STAGES.includes(runStage) || (runStage === 'BATTLE' && enemyDefeatResolvedRef.current && !!enemy && enemy.hp <= 0));
+      let before = running ? cardQuickRunView(waveDown) : null;
       if (before && quickBackgroundOff) {
         // 遠征が入の時は「終わった周」の数で言う(途中の周は、倒したWAVEのごほうびだけが数に入る)。配り終えた周(CHAMPION)は、見込みを二重に足さない
         const paid = runFinalizingRef.current, row = quickRunProgressRef.current || {};
         before = { loops: (Number(before.loops) || 0) - (paid ? 0 : 1), gold: paid ? row.gold : before.gold, xp: paid ? row.xp : before.xp };
         if (!(before.gold > 0 || before.xp > 0)) before = null;
       }
-      if (running) await handleGiveUp({ silent: true });
+      if (running) await handleGiveUp({ silent: true, waveDown });
       // ホームの札は、ホームへ着いた時にだけ出る。ほかの画面へ離れた時は、着いた画面の上で「終えました」と知らせる
       const landed = gameStateNowRef.current, tellHere = quickBackgroundOff && !expeditionAfterRunRef.current && landed !== 'HOME' && !isRunStage(landed) && !isXmasQuietScreen(landed);
       if (tellHere) setQuickLeaveNotice({ text: before ? `${before.loops > 0 ? `${before.loops}周` : '途中まで'}・ダイヤ+${Math.floor(Number(before.gold) || 0).toLocaleString()}・経験値+${Math.floor(Number(before.xp) || 0).toLocaleString()}` : '' });
@@ -14702,13 +14706,14 @@ function MonsterHeroGame() {
   //   ∞は、戦いの画面を見ている間だけ回る。ほかの画面へ移ったら、そこまでのごほうびを入れて終わる(終わった周の分は、周の終わりごとに配り終えている)。
   //   ★失わないための待ち: ①ごほうびを配っている最中は、配り終わってから片づける ②最後のWAVEを倒した直後なら、その周をクリアとして配ってから片づける
   useEffect(() => {
-    if (!quickBackgroundOff || !quickAnywhereRunRef.current || !runStageRef.current || quickAnywhereEndingRef.current) return undefined;
-    if (isRunStage(gameState)) return undefined;
+    if (!quickBackgroundOff || quickAnywhereEndingRef.current) return undefined;
+    if (!quickAnywhereRunRef.current || !runStageRef.current || isRunStage(gameState)) { setQuickAnywhereSettling(false); return undefined; }
     // 始めた直後(startQuickRunFromRhythm の後、戦いの画面へ移る前)は、もう移った後の画面で見る
     if (isRunStage(gameStateNowRef.current)) return undefined;
+    setQuickAnywhereSettling(true); // 待っている間も、ほかの戦いを始められないように幕を出す(締め終わりで下ろす)
     if (runFinalizingRef.current && resultProcessing) return undefined; // 配っている最中。終わったらもう一度ここへ来る
-    if (wave === 10 && !runResultFinishedRef.current && !runFinalizingRef.current) {
-      if (runStage === 'WAVE_RESULT') { void handleNextWave(); return undefined; } // 配り終わったらもう一度ここへ来る
+    if (!runResultFinishedRef.current && !runFinalizingRef.current) {
+      if (wave === 10 && runStage === 'WAVE_RESULT') { void handleNextWave(); return undefined; } // 配り終わったらもう一度ここへ来る
       if (runStage === 'BATTLE' && enemy && enemy.hp <= 0) { // 倒した演出の間。結果へ進むのを待つ
         const timer = setTimeout(() => { void settleQuickAnywhereRun(); }, 4000);
         return () => clearTimeout(timer);
@@ -24888,7 +24893,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         )}
 
         {/* PROFILE */}
-        {gameState==='CASE_RECORDS'&&(<CasebookScreen onClose={()=>setGameState('HOME')} onHomeRefreshNavigate={onHomeRefreshNavigate} onReadPrologue={(id)=>openXmasStoryChapter(XMAS_STORY_CHAPTERS.find((c)=>c.scriptId===id))}/>)}
+        {gameState==='CASE_RECORDS'&&(<CasebookScreen onSpecialBgm={selectXmasSpecialBgm} onClose={()=>setGameState('HOME')} onHomeRefreshNavigate={onHomeRefreshNavigate} onReadPrologue={(id)=>openXmasStoryChapter(XMAS_STORY_CHAPTERS.find((c)=>c.scriptId===id))}/>)}
         {gameState==='PROFILE'&&(
           <ProfileScreen
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('profile');setGameState('CARD_TOP');}}
@@ -27444,6 +27449,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               })}
             </div>
           )}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>

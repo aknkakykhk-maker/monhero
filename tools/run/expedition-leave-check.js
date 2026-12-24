@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 遠征が入の時、クイックの∞は戦いの画面を見ている間だけ回る(社長 2026-12-24 r1223-499・500)。離れた時に、ごほうびを失わず、戦いへ引き戻されないかを本物のゲームで見る。
 //   node tools/run/expedition-leave-check.js     (約1分。SHOT_DIR=… で止め絵も撮る)
-// 見る場面: ①周の始まり(カードを選んだ直後の約0.5秒) ②周の途中 ③最後のWAVEを倒した直後(その周はクリアとして入る) ④2周めの途中 ⑤戦いの画面にいれば次の周へ進む
+// 見る場面: ①周の始まり(カードを選んだ直後の約0.5秒) ②周の途中 ③最後のWAVEを倒した直後(その周はクリアとして入る) ④2周めの途中 ⑤戦いの画面にいれば次の周へ進む ⑥WAVE5 を倒した後の3つの場面
 'use strict';
 process.env.PORT = process.env.PORT || '8944';
 const fs = require('fs'), path = require('path'), Module = require('module');
@@ -44,6 +44,11 @@ const { serve, boot } = m.exports;
       const champ = await leaveWhen(page, "s.loops===2&&s.wave===3&&s.stage==='BATTLE'", 'HOME'), g = await gone(page, 'HOME', 2500);
       check('見ている間は次の周へ進み、2周めの途中で離れると、終わった1周ぶんはクリアとして残る', !!champ && g.ok && g.s.clears === base.clears + 1 && g.s.saved > base.saved, JSON.stringify([champ, g.s]));
       await start(page); const back = await now(page); check('離れた後も、もう一度∞を始められる', !!back.stage && back.infinite, JSON.stringify(back)); check('エラーが出ない(3)', fatal.length === 0, fatal.join(' / ')); await page.close();
+    })(), (async () => {
+      // 倒したWAVEのぶんまで入る(社長 r1223-536): WAVE5 を倒した後と、WAVE6 の始めは、同じごほうび
+      const { page, fatal } = await boot(browser, false); await page.waitForTimeout(2500); const got = [];
+      for (const cond of ["s.wave===5&&s.stage==='BATTLE'&&s.hp!==null&&s.hp<=0", "s.wave===5&&(s.stage==='WAVE_RESULT'||s.stage==='QUICK_GROWTH')", "s.wave===6&&s.stage==='BATTLE'&&s.hp>0"]) { const b = await now(page); await start(page); const at = await leaveWhen(page, cond, 'HOME'), g = await gone(page, 'HOME', 1200); got.push([at && `${at.stage} ${at.wave}`, g.s.saved - b.saved, g.s.xp - b.xp, g.ok]); }
+      check('WAVE5 を倒した演出の間・結果の画面・WAVE6 の始めの、どこで離れても同じごほうび', got.every((x) => x[0] && x[3] && x[1] > 0 && x[1] === got[2][1] && x[2] === got[2][2]), JSON.stringify(got)); check('エラーが出ない(4)', fatal.length === 0, fatal.join(' / ')); await page.close();
     })()]);
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed}件のNGがあります` : 'すべてOK'); process.exit(failed ? 1 : 0);
