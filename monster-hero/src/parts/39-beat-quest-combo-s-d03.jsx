@@ -33,7 +33,7 @@ const beatQuestD03Art = (Q) => { const { make, lin, cloud, puff, glow, star, hs,
   ...beatQuestGolemArt(Q, 1, ['im', 'dusk', 'high', 'warm']),
 }; };
 const BEAT_QUEST_SCENE_D03 = Object.freeze({
-  flow: [0, [0, 700, 1], 2, 3, 4, 'N', [700, 7900]], again: [1700, 7700], key: [4700, 6500], hits: [2550, 5420, 5720],
+  flow: [0, [0, 700, 1], 2, 3, 4, 'N', [700, 7900]], again: [2060, 7620], key: [4700, 6500], hits: [2550, 5420, 5720],
   stage: { make: beatQuestD03Art, lit: { dusk: ['#8295c2', '#ffd27a', -10, -5], high: ['#7083b4', '#ffd27a', 0, -7, 1], warm: ['#b06a6c', '#ff6a2a', 4, -15], under: ['#b8a8de', '#ffd27a', 0, 13], mochi: ['#b2a2da', '#ffd98a', -10, -6], mochiHigh: ['#a896d2', '#ffd27a', 0, -7, 1], mochiWarm: ['#ff9a86', '#ffb060', 4, -13] },
     tex: ['d3-bg', 'd3-sky', 'd3-gR', 'd3-c0', 'd3-c1', 'd3-rift', 'd3-sea', 'd3-smoke0', 'd3-smoke1', 'd3-fire0', 'd3-fire1', 'd3-wave', 'd3-usuB', 'd3-usuF', 'd3-slab', 'gP', 'gW', 'gY', 'streak', 'wave', 'rose0', 'rose1', 'fire0', 'fire1', 'dust0', 'crack', 'stone0', 'stone1', 'stone2', 'golem-im', 'golem-dusk', 'golem-high', 'golem-warm', 'd3-mts', 'd3-pine', 'd3-drift', 'd3-rock', 'd3-gr'], team: [['im', 'mochi', 'mochiHigh', 'mochiWarm', 'under'], []], foe: ['im', 'dusk'] },
   num: (t, wide) => (wide ? (t < 3000 ? [0.8, 0.26, 0.8] : [0.78, 0.22]) : [0.5, t < 3000 ? 0.84 : 0.85]),
