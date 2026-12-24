@@ -170,9 +170,12 @@ const beatQuestAwakeNum = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.
 const beatQuestAwakeMul = (aw) => 1 + BEAT_QUEST_AWAKE.up * beatQuestAwakeNum(aw);
 // 経験値の共通表(12/18 12:07決定)。Lv51からは従来どおり、1Lvごとに +4% ずつ必要量を重くする(r1213-003)。
 const BEAT_QUEST_EXP_HEAVY = Object.freeze({ from: 50, step: 0.04 });
+const BEAT_QUEST_EXP_EASY = Object.freeze({ to: 10, join: 10 });
 const beatQuestAdventureBaseExp = (enemyLv) => 29 * (enemyLv + 1);
 const beatQuestExpToNext = (lv) => {
-  const L = Math.max(1, Math.floor(Number(lv) || 1)), b = Math.round(beatQuestAdventureBaseExp(L) * (1 + Math.pow(L - 1, 0.75)));
+  // Lv10 までは、同じ強さの話を1回終えると1つ上がる。Lv11〜20 で元の重さへなめらかに戻し、Lv20 からは前と同じ(12/24 r1223-373・374)。
+  //   前より多く要る Lv は無いので、貯めた経験値の Lv が下がる人はいない
+  const L = Math.max(1, Math.floor(Number(lv) || 1)), b = Math.round(beatQuestAdventureBaseExp(L) * (1 + Math.pow(L - 1, 0.75) * Math.max(0, Math.min(1, (L - BEAT_QUEST_EXP_EASY.to) / BEAT_QUEST_EXP_EASY.join))));
   return L > BEAT_QUEST_EXP_HEAVY.from ? Math.round(b * (1 + BEAT_QUEST_EXP_HEAVY.step * (L - BEAT_QUEST_EXP_HEAVY.from))) : b;
 };
 // 経験値 → Lv(上限なし)。aw は前の形の呼び方に合わせて受け取るだけ(Lv には効かない)。into … 今の Lv で貯まった分 / need … 次までに要る分
