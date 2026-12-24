@@ -2102,6 +2102,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span>{epOpen && foe ? <>山場 {foe.name}・{lvNote(epNo)}</> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
+            {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
           </div>
           {epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
             <div className="mhbq-story-actions">
@@ -2117,6 +2118,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <b>{spot.name}</b>
               <span>{spotOpen ? <>{spot.lord}と1戦・残り{trainLeft}/5回</> : `第${(beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
+            {spotOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds spot={spot.id} no={trainLv} /> : null}
           </div>
           {spotOpen ? <div className="mhbq-train-options" data-beat-quest-train-options>
             <div className="mhbq-train-level" role="group" aria-label="修行の推奨レベル">
@@ -2125,7 +2127,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
             <p data-beat-quest-train-song>曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'}</p>
-            {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds spot={spot.id} no={trainLv} /> : compactTrain ? (
+            {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? null : compactTrain ? (
               <label>戦利品の狙い
                 <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
                   {Object.entries(BEAT_QUEST_TRAIN_FOCUS).map(([key, cfg]) => <option key={key} value={key}>{cfg.label}</option>)}

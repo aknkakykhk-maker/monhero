@@ -40,7 +40,7 @@ const BeatQuestFarmGot = ({ run }) => {
 const BeatQuestFarmOdds = ({ spot = '', no = 1 }) => {
   const [open, setOpen] = React.useState(false), forms = beatQuestFarmForms(spot, no), kinds = spot ? [['train', '修行']] : [['minion', '手下'], ['boss', 'ボス']];
   const cols = kinds.map(([id, name]) => [name, beatQuestFarmRow(id), beatQuestFarmRarity(id, no)]);
-  return (<><PlateButton thin data-beat-quest-farm-odds onClick={() => setOpen(true)}>落ちる物</PlateButton>
+  return (<><ChipButton data-beat-quest-farm-odds onClick={() => setOpen(true)}>落ちる物</ChipButton>
     {open ? <ModalSheet title="落ちる物" onClose={() => setOpen(false)} dataProps={{ 'data-beat-quest-farm-odds-sheet': '' }} footer={<ModalSheetButton back onClick={() => setOpen(false)}>閉じる</ModalSheetButton>}>
       <style>{BQF_CSS}</style>
       <div className="bqf-forms">{forms.map((form) => <div key={form} className="bqf-it"><img src={bqgWeaponArt({ form, rarity: 'N', tier: 1 })} alt="" draggable={false} /><span>{beatQuestArmKindName({ form })}</span></div>)}</div>

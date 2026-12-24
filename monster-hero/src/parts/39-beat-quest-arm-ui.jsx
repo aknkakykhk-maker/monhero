@@ -4,7 +4,7 @@
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
 const BQA_SHORT = Object.freeze({ sword: '強化を延ばす', dagger: '弱体で強く', stick: '全員のガッツ', bell: '毎ターン回復', staff: '有利を強く', bow: '防御を無視', gauntlet: '仲間をかばう', spear: '1手目に強い', flute: '回復と復活', axe: '守りを崩す', fan: '全員を守る', whip: '敵の攻撃ダウン', baton: '全員の攻撃', claw: 'クリティカル', hammer: 'ひるませる', katana: '強化を使う', chakram: '弱体を延ばす', greatsword: '崩れに特大', tome: '次を軽く', scythe: '弱体を使う' });
 const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
-const beatQuestArmKindName = (w) => (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器';
+const beatQuestArmKindName = (w) => (w.form === 'baton' ? '指揮棒' : (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器'); // 仲間の「タクト」とまぎれないように(r1223-257)
 const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w.form);
 const beatQuestArmName = (w) => (w ? BEAT_QUEST_ARM_TECH_NAMES[w.form] : 'なし');
 
@@ -28,7 +28,8 @@ const BQA_CSS = `
 .mhqg figure.bqa-shut p{color:#c9b68c}
 .mhqg:has(>.mhqg-compare) .mhqg-slots .bqa-ex{display:none}
 .mhqg .mhqg-hero .grow{position:absolute;right:8px;bottom:60px;z-index:3}
-@media(max-height:699px){.mhqg .mhqg-hero .grow{right:64px;bottom:8px}.mhqg .mhqg-hero .grow span{display:none}}
+@media(max-height:699px){.mhqg .mhqg-hero .grow{right:64px;bottom:8px}.mhqg .mhqg-hero .grow em{display:none}}
+.mhqg .mhqg-hero .grow em{font-style:normal}
 .mhqg .bqa-list button{position:relative}
 .mhqg .bqa-list .who{display:block;font-size:11px;color:#f0d9a8}
 .mhqg .bqa-list .fav{display:inline-block;font-size:10px;line-height:15px;padding:0 4px;margin-left:4px;color:#fff;background:#b3261e;font-style:normal;border-radius:8px}
