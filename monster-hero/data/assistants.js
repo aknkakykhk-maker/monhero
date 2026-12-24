@@ -14146,6 +14146,8 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
   { band:true, fxText:'あとになって、城から町へ知らせが届いた。「ムーという者が、世界から音を奪った」', bq0Amb:"none", figOut:true },
   { bg:'bq_room', band:true, fxText:'時が流れた。ある朝、背の伸びたみゅあが、{name}の家の戸をたたく' },
 ]);
+// 前の試遊版の進み具合のキー。中身は端末に残したまま、今は読みも書きもしない。名前を使い回さないために残す(錠: tools/boot/saved-value-lock.json)
+const BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY = 'mh_beat_quest_story_v1';
 // 第0章は3つに分け、話を初めて終えた後に「回想」で見せる(社長 r1223-256・資料 OPENING.md)。話の番号 → 何行目から何行目の前まで
 const BEAT_QUEST_STORY_PROLOGUE_AT = Object.freeze({ 1: Object.freeze([0, 15]), 6: Object.freeze([15, 45]), 9: Object.freeze([45, 80]) });
 const beatQuestPrologueNo = (id) => { const m = /^bq_ch1_ep(\d+)_prologue$/.exec(String(id || '')); return m && Object.hasOwn(BEAT_QUEST_STORY_PROLOGUE_AT, m[1]) ? Number(m[1]) : 0; };
