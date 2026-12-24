@@ -568,8 +568,11 @@
       [data-eclipse-singular] :is([data-rhythm-judgment-band],[data-rhythm-lane-press-layer]){will-change:transform}
       /* 引いた時に、判定線のまわりの光が左右で縦に切れて見えないように */
       [data-eclipse-singular] [data-rhythm-judgment-band]{-webkit-mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%);mask-image:linear-gradient(90deg,transparent 1%,#000 13%,#000 87%,transparent 99%)}
-      /* 上下の幕と星は、色を塗り替えた絵に焼いてある */
-      [data-eclipse-singular] [data-eclipse-veil]{display:none}
+      /* 上下の幕と星は、色を塗り替えた絵に焼いてある。ここでは、空の明るい曲でも上の表示(曲名・残り時間)が読めるように、上の3割へ暗い帯だけを敷く(2026-12-24 r1223-214 社長の選択)。
+         絵に焼かずに画面へ止めておくのは、空が回っても上の表示の後ろから外れないため。箱は帯の高さだけにする(画面いっぱいにすると、iPhone で面が約10MB 増える。帯だけなら約3MB) */
+      [data-eclipse-singular] [data-eclipse-veil]{inset:0 0 71%}
+      [data-eclipse-singular] [data-eclipse-veil]::before{display:none}
+      [data-eclipse-singular] [data-eclipse-veil]::after{background:linear-gradient(#0b0726d9,#0b0726a6 31%,#0b072659 59%,#0b072600)}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]{background:transparent!important;box-shadow:none!important;animation:none!important}
       [data-rhythm-eclipse] [data-rhythm-judgment-line]::before{
         position:absolute;inset:0;content:"";height:100%;filter:none;transform:var(--mh-eclipse-bank,none);
@@ -674,8 +677,10 @@
       box.dataset.eclipseExtended='';
       svg.setAttribute('viewBox',[-pad*1000,0,width*1000,end*1000].join(' '));
       // SINGULARITY は引いた時・回った時に手前の端が見えるので、道の手前も闇へ消していく
-      const near=area.hasAttribute('data-eclipse-singular')?',#000 70%,#0008 84%,transparent 97%':'';
-      const fade='linear-gradient(transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%'+near+')';
+      const singular=area.hasAttribute('data-eclipse-singular'),near=singular?',#000 70%,#0008 84%,transparent 97%':'';
+      // 奥は、SINGULARITY だけ消し切らずに暗いまま残す。空の明るい曲で、出てきたノーツと道のふちが空に溶けて見えなかった(2026-12-24 r1223-214 社長の選択)
+      const far=singular?'#000c,#000e 5%,#000 10%':'transparent,#0007 '+(13/end)+'%,#000 '+(28/end)+'%';
+      const fade='linear-gradient('+far+near+')';
       Object.assign(box.style,{left:(-100*pad)+'%',width:(100*width)+'%',height:(100*end)+'%',
         transformOrigin:(100*pad/width)+'% 0'});
       Object.assign(svg.style,{maskImage:fade,webkitMaskImage:fade});

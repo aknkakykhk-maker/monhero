@@ -176,6 +176,10 @@
       "role": "強化したEXスキルのカットインを出す部品(染めた立ち絵の用意・時計・音・手放す。出せない時は今までのカットイン)"
     },
     {
+      "file": "24-battle-fx-boost-impact.jsx",
+      "role": "当たりの部品(技の種類 × 属性 × 強さ)・全体攻撃の波・体が砕ける絵・見せ場の背景。ビートクエストとモンサクの両方から呼ぶ"
+    },
+    {
       "file": "24-battle-fx-boost-stage.jsx",
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },
@@ -390,6 +394,18 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-fx-se.jsx",
+      "role": "ビートクエストの戦いの音の表と、1手ぶんの音の並び(当たり・重み・飛び散る物・会心・全体攻撃・撃破・ボスの登場)。先読みは、出る技の分だけ"
+    },
+    {
+      "file": "39-beat-quest-fx.jsx",
+      "role": "ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ(技 → 動きの型・成績の段・とどめ・面を持つ/手放す)。見た目だけ"
+    },
+    {
+      "file": "39-beat-quest-bout.jsx",
+      "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
+    },
+    {
       "file": "39-beat-quest-battle.jsx",
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },
@@ -405,6 +421,11 @@
     {
       "file": "39-beat-quest-weapon.jsx",
       "role": "ビートクエストの血統の専用武器(r1213-001 追記1〜4)の計算と形だけ。20の形・30種の通常9段と固有9段から作る武器の技・レア度の型・熟練と進化・前の段を選ぶ・新しいキー mh_beat_quest_weapons_v1・mh_beat_quest_wield_v1 の正規化(読み書きは段3)",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm.jsx",
+      "role": "ビートクエストの武器と技の作り直しの土台(r1223-229〜241)の計算と保存の形だけ。武器20種の役割の表・技のつながりの倍率・効果をかける/使い切る・敵の番とラウンドの終わり・新しいキー mh_beat_quest_weapons_v3・mh_beat_quest_wield_v3 の正規化・1体4枠・重ねる・分解。戦いと画面へはまだつないでいない",
       "pure": true
     },
     {
