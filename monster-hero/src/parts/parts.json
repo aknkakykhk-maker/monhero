@@ -439,6 +439,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-arm-ui.jsx",
+      "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
     },
