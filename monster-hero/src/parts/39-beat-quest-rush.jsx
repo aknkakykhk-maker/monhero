@@ -3,8 +3,9 @@
 //   曲の前に beatQuestRushPower で「成績ごとの1手のダメージ」を本体の戦いの計算から出しておき、演奏中は足し算と引き算だけにする(重さ)。
 //   落ちる物は 39-beat-quest-farm.jsx。曲を最後まで終えた時に1回だけ渡す。途中でやめたら何も渡さない(窓口 12/24)
 // first … 1体目の体力(手下の何倍か) / up … 1体倒すごとに増える分 / bossEvery … 何体ごとにボスか / bossHp … ボスの体力
+// loot … 1体から落ちる物と経験値の量(クエストバトルの何倍か。渡す側の beatQuestRushSettle が読む)
 // turnSec … 戦いの1手にあたる秒 / keep … 敵の番と守りの分を引いた残り / hitSec … 味方が攻撃する間 / cells … 攻撃までの目盛り
-const BEAT_QUEST_RUSH = Object.freeze({ first: 0.28, up: 0.13, bossEvery: 6, bossHp: 2, turnSec: 8, keep: 0.75, hitSec: 4, cells: 8 });
+const BEAT_QUEST_RUSH = Object.freeze({ first: 0.25, up: 0.14, bossEvery: 6, bossHp: 2, turnSec: 8, keep: 0.75, hitSec: 4, cells: 8, loot: 0.5 });
 const BEAT_QUEST_RUSH_RATES = Object.freeze([0, 0.4, 0.6, 0.7, 0.8, 0.9, 1]);
 const beatQuestRushIsBoss = (k) => (k + 1) % BEAT_QUEST_RUSH.bossEvery === 0; // k … それまでに倒した数
 const beatQuestRushHp = (base, k) => Math.max(1, Math.round(base * BEAT_QUEST_RUSH.first * (1 + BEAT_QUEST_RUSH.up * k) * (beatQuestRushIsBoss(k) ? BEAT_QUEST_RUSH.bossHp : 1)));
@@ -14,7 +15,7 @@ const beatQuestRushPick = (st, m, rnd) => {
   const can = (m.techs || []).map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && beatQuestTechCost(x.t) <= m.guts); if (!can.length) return null;
   const care = can.filter((x) => BEAT_QUEST_RUSH_CARE.includes(x.t.form));
   if (care.length && st.members.some((x) => x.hp > 0 && x.hp / x.hpMax < 0.55) && rnd() < 0.75) return care[Math.floor(rnd() * care.length)];
-  const hit = can.filter((x) => !care.includes(x) || rnd() < 0.3), l = hit.length ? hit : can; l.sort((x, y) => (y.t.pow || 0) - (x.t.pow || 0));
+  const hit = can.filter((x) => !care.includes(x) || rnd() < 0.3), l = hit.length ? hit : can; l.sort((x, y) => (y.t.power || 0) - (x.t.power || 0));
   return l[Math.floor(rnd() * rnd() * l.length)];
 };
 const BEAT_QUEST_RUSH_HARD = Object.freeze([0, 0, 0.02, 0.06, 0.1, 0.12]); // 難しい技ほど成績が下がる分(80%の人で)
