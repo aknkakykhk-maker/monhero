@@ -34,11 +34,11 @@ node tools/ctx.js brief               いまの状態
 - node tools/assistant/assistant-chat-check.js --unit(中継役を触ったとき)
 - node tools/assistant/edge-serve-check.js(serve.js を触ったとき)
 - node tools/run-checks.js --changed
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 助手の一人称と性格のくせは消さない(台帳「中身の決めごと」)
 - 会話の本文はログに書かない。API キーは Secrets だけ(チャット・リポジトリに貼らない)
 - 中継役(core.js・serve.js)を変えて main に入れたら、窓口へ「assistant-chat の配り直し」を頼む

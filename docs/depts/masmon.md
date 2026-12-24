@@ -39,11 +39,11 @@ node tools/ctx.js brief               いまの状態
 
 - node tools/run-checks.js --changed(tools/assistant から選ばれる)
 - node tools/assistant/assistant-chat-check.js --unit(中継役の masmon_names・masmon_suggest を触ったとき)
-- 公開の前: `node tools/ctx.js gate`(`run-checks.js --changed` の最後にも出る。広い検査はCI)
+- 公開の前: `node tools/ctx.js gate`
 
 ## 関係する決まり
 
-- 画面を作る・直す前に `ui-rules` スキル(見た目の決まり)
+- 画面を作る・直す前に `ui-rules` スキル。見た目を変えるPRは撮り比べの控えが要る(BUILD_CHECKS)
 - 名前付け・提案は中継役(assistant-chat)を通る。core.js を変えて main に入れたら、窓口へ配り直しを頼む
 - プレイヤーが選んだ色は季節で上書きしない・前に戻せること(台帳 2026-11-08)
 - 1日の回数の上限は台帳の値(社長の決定)。変えるときは先に窓口へ
