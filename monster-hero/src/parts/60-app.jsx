@@ -14534,19 +14534,23 @@ function MonsterHeroGame() {
     if (!homeRefreshEnabled || homeRefreshRoutingRef.current || xmasNovelOpen || (runStageRef.current != null && !quickAnywhereKeepsRun())) return;
     if (!['manage', 'market', 'home', 'temple', 'life'].includes(id)) return;
     const from = gameStateNowRef.current;
-    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX', 'RAID_JACK'].includes(from)) return;
+    if (!['HOME', 'CASE_RECORDS', 'CARD_TOP', 'RHYTHM_MODE_SELECT', 'BATTLE_SYSTEM_SELECT', 'MB_MANAGEMENT', 'BREEDER_MARKET', 'TEMPLE', 'SETTINGS', 'PROFILE', 'MISSIONS', 'GIFT_BOX', 'RAID_JACK', 'FRIENDS', 'MONSTER_DEX', 'MONSTER_DEX_DETAIL', 'BATTLE_SCORE_RANKING', 'RHYTHM_RANKING'].includes(from)) return;
     if ((from === 'CARD_TOP' && (cardOrigin !== 'home' || cardRaidChallenge))
         || (from === 'BREEDER_MARKET' && (cardMarketEntryRef.current || lifeShopEntry))
-        || (from === 'BATTLE_SYSTEM_SELECT' && (battleTutorial || systemRankTab || debugBattle))
-        || (from === 'RHYTHM_MODE_SELECT' && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))
+        || ((from === 'BATTLE_SYSTEM_SELECT' || from === 'BATTLE_SCORE_RANKING') && (battleTutorial || debugBattle))
+        || ((from === 'RHYTHM_MODE_SELECT' || from === 'RHYTHM_RANKING') && (!RHYTHM_MODE_PUBLIC_RELEASE || rhythmExitingRunRef.current))
         || (from === 'RAID_JACK' && (raidEvRef.current !== 'xmas' || raidJackDebugForce || eventReplay))) return;
     if (id === 'life' && (typeof assistantLifeEnabled !== 'function' || !assistantLifeEnabled())) return;
     homeRefreshRoutingRef.current = true;
     try {
       if (id !== 'life' && assistantLifeOpenRef.current && typeof assistantLifeCloseScreen === 'function') assistantLifeCloseScreen();
       if (from === 'CARD_TOP') await exitCardBattle();
-      else if (from === 'RHYTHM_MODE_SELECT') await exitRhythmSongSelect();
-      else if (from === 'BATTLE_SYSTEM_SELECT') returnToHome();
+      else if (from === 'RHYTHM_MODE_SELECT' || from === 'RHYTHM_RANKING') { setRhythmRankingDetail(null); await exitRhythmSongSelect(); }
+      else if (from === 'BATTLE_SYSTEM_SELECT' || from === 'BATTLE_SCORE_RANKING') { setSystemRankTab(null); returnToHome(); }
+      else if (from === 'FRIENDS') setFriendsTarget(null);
+      else if (from === 'MONSTER_DEX' || from === 'MONSTER_DEX_DETAIL') { // 「戻る」で出た時と同じく、試した色と一覧の送った位置を次へ持ち越さない
+        stopDexAttackPreview(); setDexTryDyeDraft(null); setCustomColorPicker(null); dexListScrollMemo.top = 0;
+      }
       else if (from === 'RAID_JACK') raidJackReturnTierRef.current = 0; // 「戻る」と同じく、選んでいた段階を持ち越さない
       if (id === 'manage') openHomeManagement();
       else if (id === 'market') await openHomeMarket();
@@ -22297,6 +22301,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           />
         )}
 
+        {(gameState==='MONSTER_DEX'||gameState==='MONSTER_DEX_DETAIL')&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
+
         {gameState==='AUTO_SETTINGS'&&(()=>{
           const strategies = [
             ['random','ランダム','候補からランダムに選ぶ'],
@@ -22893,7 +22899,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {typeof AssistantLifeBattleHall==='function'&&!battleTutorial&&<AssistantLifeBattleHall metIds={assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag).map(who=>who.id)}/>}
               </div>
             </div>}
-            {refreshBattleEntrance&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
+            {(refreshBattleEntrance||(systemRankTab&&!battleTutorial&&!systemDebug))&&<HomeRefreshNav className={systemRankTab?'is-portrait-only':''} onNavigate={onHomeRefreshNavigate}/>}
           </div>);
         })()}
 
@@ -23276,6 +23282,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           </div>);
         })()}
+
+        {gameState==='BATTLE_SCORE_RANKING'&&!battleTutorial&&!debugBattle&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {gameState==='MONSTER_LIST_MENU'&&(
           <div data-mh-screen className={SCREEN_SHELL_CLASS}><ScreenHead title="モンスター一覧" accent="text-cyan-400" onBack={returnToHome}/><div className="w-full max-w-md mx-auto space-y-4 mt-[clamp(3.5rem,14vh,8rem)]"><button onClick={()=>setGameState('OWNED_MONSTERS')} className="w-full min-h-[72px] bg-cyan-950/50 border border-cyan-500/40 px-4 py-5 rounded-2xl font-black shadow-lg active:scale-[.98]">ベースモン</button><button onClick={()=>setGameState('MASU_MONS')} className="w-full min-h-[72px] bg-pink-950/50 border border-pink-500/40 px-4 py-5 rounded-2xl font-black shadow-lg active:scale-[.98]">マスモン</button></div></div>
@@ -24219,6 +24227,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           />
         )}
 
+        {gameState==='RHYTHM_RANKING'&&RHYTHM_MODE_PUBLIC_RELEASE&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
+
         {gameState==='RHYTHM_DEBUG_SELECT'&&(
           // デバッグの全解放の曲えらび(2026-10-11 社長の依頼)。デバッグ設定からしか来られない(プレイヤーには見えない)。
           // 2026-10-26 社長室「デバッグの曲えらびを本物と同じ画面に」: 本物の曲えらび(RhythmSongSelectScreen)を debugAll で使う。
@@ -24938,6 +24948,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('friends');setGameState('CARD_TOP');}}
           />
         )}
+
+        {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {/* BREEDER MARKET */}
         {gameState==='BREEDER_MARKET'&&(
@@ -25862,7 +25874,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // 丸い見本の絵: 本番の染色で変身前を染めているときは変身前の絵。ほかは今までどおり iconUrl(それが変身前の絵の子は変身後の絵)
           const pickerSrc = !base ? '' : (mode==='production' && dyeTargetForm==='before' && monsterHasBeforeForm(masu.baseId)) ? monsterBeforeArtUrl(masu.baseId)
             : isMonsterBeforeArt(masu.baseId, base.iconUrl) ? (monsterAfterArtUrl(masu.baseId)||base.imgUrl||base.iconUrl) : base.iconUrl;
-          return (
+          const pickerWindow = (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:32000}}>
               <div data-rfc-dyepick={refreshCWindow()} className="bg-slate-900 border-2 border-fuchsia-500 rounded-3xl p-5 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-3 shadow-2xl">
                 <div className="flex items-center justify-between shrink-0">
@@ -25881,6 +25893,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>
             </div>
           );
+          return mode==='dex'?shellWindow(pickerWindow):pickerWindow; // 図鑑の「染めてみる」は画面の箱の外へ出しているので、その上に出るこの窓も同じ所へ
         })()}
 
         {showMasuRenameModal&&masuMonDetail&&(

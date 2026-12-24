@@ -1630,7 +1630,7 @@ function RhythmRankingScreen({
       );
       const eventRow=(entry,rank,mine)=>eventSongId?eventSongRow(entry,rank,mine):eventTotalRow(entry,rank,mine);
       return (
-      <main data-rhythm-ranking data-rhythm-song-board-skin={songTab?true:undefined} className="flex h-full flex-1 flex-col bg-slate-950 text-white">
+      <main data-rhythm-ranking data-rhythm-song-board-skin={songTab?true:undefined} className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
         {songTab&&!rfb&&<style data-rhythm-song-board-theme>{RHYTHM_SONG_BOARD_CSS}</style>}
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-amber-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
           <button aria-label="戻る" onClick={goBack} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button>
