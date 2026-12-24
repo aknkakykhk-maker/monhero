@@ -280,6 +280,17 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
     ck('回し直し: 古い成功が置かれていても、新しい失敗で赤になる(緑に化けない)', !back.green && back.bad === 1, JSON.stringify(back));
     ck('回し直し: 新しい回の結果が無ければ、古い成功があっても赤', !run('c', 'OK', [art(901, 1, T.a1)], [job(1, T.s2)]).green);
     ck('回し直し: GitHub から読めなければ赤(古い成功で通さない)', !run('d', 'OK', two(901, 101), [job(1, T.s2)], '2', true).green);
+    ck('回し直し: 一覧が空なら、置いてある古い成功を使わず赤', !run('f', 'OK', [], [job(1, T.s2)]).green);
+    ck('回し直し: その台だけ一覧から抜けていれば赤', !run('g', 'OK', [art(5, 2, T.a2)], [job(1, T.s2), job(2, T.s2)]).green);
+    ck('回し直し: 配信物の照合表だけが残った台も、一覧に無ければ使わない', newestShards([], [], ['3']).drop.map(d => d.index).join() === '3');
+    // 道具を丸ごと動かす: 確かめられない時は、終わり方が赤なだけでなく、控えにも「そろった」と書かない(夜の修正依頼が古い結果を信じるため)
+    {
+      const dir = path.join(tmp, 'whole'), bin = path.join(tmp, 'bin'), out = path.join(tmp, 'out.json'); fs.mkdirSync(dir); fs.mkdirSync(bin);
+      fs.writeFileSync(path.join(dir, 'wide-checks-shard-1.json'), body('OK')); fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+      const go = attempt => { const r = spawnSync(process.execPath, [path.join(__dirname, 'wide-checks-merge.js'), dir, out, '1'], { encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_RUN_ATTEMPT: attempt, GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '1' } }); return [r.status, JSON.parse(fs.readFileSync(out, 'utf8')).complete]; };
+      ck('丸ごと: 1回目は緑で「そろった」', same(go('1'), [0, true]));
+      ck('丸ごと: 回し直して読めない時は赤で、控えも「そろっていない」', same(go('2'), [1, false]), JSON.stringify(go('2')));
+    }
     const first = run('e', 'OK', [], [], '1');
     ck('1回目は今までどおり(問い合わせもしない)', first.green && first.calls === 0);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

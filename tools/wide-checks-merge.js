@@ -242,8 +242,9 @@ function missingAlways(merged, strict) {
 // 番号は時刻の順に並ばないので、古い回の結果を使うことがあった(2026-12-25 #10782: 全部の台が成功したのに、まとめだけ1回目の失敗を読んで赤)。
 // 順番が逆なら、古い成功を読んで落ちた物が緑に化ける。それで2回目からは、できた時刻のいちばん新しい物に取り直す。
 //   その台がいちばん新しく始まった時刻より前の結果しか無い = 回し直しが結果を残さずに止まった。古い結果は使わず「無い」にする(まとめは落ちる)
+//   have … 集めた場所にある台の番号。一覧に1つも載っていない台は、新旧を確かめられないので使わない(ミハリくん19の指摘)
 //   artifacts … この実行の成果物 / jobs … いまの回の仕事(filter=latest)。回し直していない仕事は、前の回の始まった時刻のまま載る
-function newestShards(artifacts, jobs) {
+function newestShards(artifacts, jobs, have = []) {
   const by = new Map();
   for (const a of artifacts) if (/^(wide|nightly)-checks-shard-\d+$/.test(a.name) && !a.expired) by.set(a.name, [...(by.get(a.name) || []), a]);
   const use = [], drop = [];
@@ -253,6 +254,8 @@ function newestShards(artifacts, jobs) {
     if (!job || !(Date.parse(last.created_at) >= Date.parse(job.started_at))) drop.push({ name, index, why: job ? 'いちばん新しい回の結果が無い(前の回の結果は使わない)' : 'この台の仕事が見つからない' });
     else if (list.length > 1) use.push({ name, index, id: last.id, at: last.created_at });
   }
+  const listed = new Set([...by.keys()].map(n => n.replace(/^.*-/, '')));
+  for (const index of have) if (!listed.has(String(index))) drop.push({ index: String(index), why: '結果の一覧に載っていない(新しい回の物か確かめられない)' });
   return { use, drop };
 }
 // 集めた場所(dir)の中身を、上で選んだ物に入れ替える。確かめられない時は問題として返し、緑にしない
@@ -262,11 +265,12 @@ function refreshShards(dir, env = process.env, call = null) {
   const gh = call || (p => { const r = spawnSync('gh', ['api', p], { maxBuffer: 1 << 28, timeout: 120000 }); if (r.status !== 0) throw Error(String(r.stderr || r.error || '').trim().slice(0, 200)); return r.stdout; });
   const run = `repos/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
   const read = p => { for (let i = 0; ; i++) try { return gh(p); } catch (e) { if (i >= 2) throw e; } };
+  const have = [...new Set((fs.existsSync(dir) ? fs.readdirSync(dir) : []).map(f => (/^(?:wide-checks-shard-(\d+)\.json|site-(\d+)\.site)$/.exec(f) || []).slice(1).find(Boolean)).filter(Boolean))];
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mh-newest-'));
   try {
     const list = JSON.parse(read(`${run}/artifacts?per_page=100`)), jobs = JSON.parse(read(`${run}/jobs?filter=latest&per_page=100`));
     if (list.total_count > list.artifacts.length || jobs.total_count > jobs.jobs.length) throw Error('一覧が1回で読み切れない');
-    const { use, drop } = newestShards(list.artifacts, jobs.jobs);
+    const { use, drop } = newestShards(list.artifacts, jobs.jobs, have);
     const clear = index => { for (const f of [`wide-checks-shard-${index}.json`, `site-${index}.site`]) fs.rmSync(path.join(dir, f), { force: true }); };
     for (const u of use) {
       const zip = path.join(tmp, `${u.index}.zip`);
@@ -308,6 +312,8 @@ function main() {
   for (const r of cls.flaky) r.flaky = true;
   merged.passed = passedOf(merged.results);
   merged.repeat = repeats(merged.passed, history, Date.now());
+  // 結果の控えは夜の修正依頼(main-failures.js)なども読む。欠けがある時・新しい回の物と確かめられない時は「そろった」と書かない
+  if (problems.length) merged.complete = false;
   fs.writeFileSync(out, JSON.stringify(merged, null, 2));
   const c = s => merged.results.filter(r => r.status === s).length;
   console.log(`広い検査(${merged.shards}台に分けて回した): 選んだ ${merged.planned} 本 / 結果 ${merged.results.length} 本 / OK ${c('OK')} / NG ${c('NG')} / TIMEOUT ${c('TIMEOUT')} / SKIP ${c('SKIP')} / MISSING ${c('MISSING')} / 台ごとの秒 ${merged.shardSec.join(' ')}`);
