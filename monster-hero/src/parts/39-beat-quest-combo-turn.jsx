@@ -22,13 +22,15 @@ const beatQuestTurn = (X, o, sp, skin, name, defs) => {
 };
 
 // ── ライガーの横向き(d08・d10 で共通) ──
-// beatQuestTigerFace(X, o, 光, 'side' 閉じた口 | 'growl' 小さくほえる | 'roar' 大きくほえる)… 焼く(stage の warm に書く)
+// beatQuestTigerFace(X, o, 光, 'side' 閉じた口 | 'growl' 小さくほえる | 'sulk' 目をとじてすます | 'roar' 大きくほえる)… 焼く(stage の warm に書く)
 // beatQuestTigerKit(K).cat(o, x, 足もと, 高さ, { look, skin, flip, side, pose, … }) … 描く。flip: true で右を向く。look: null で正面 / side 0〜1 … 4つ足を横向きに開く分。pose の回す向きは、左を向いた絵で考える(前足を前へ = 正)
 const beatQuestTigerFace = (X, o, skin, k) => {
   const poly = (x, c, L) => { x.fillStyle = c; x.beginPath(); for (let n = 0; n < L.length; n += 2) x.lineTo(L[n], L[n + 1]); x.closePath(); x.fill(); };
   // 口: 元の口の線の色と、牙。m … 開き
   const snarl = (m) => (x, c) => { const dark = c(503, 358), fur = c(500, 374), line = c(456, 395), w = c(500, 330), b = 402 + 28 * m; x.filter = 'blur(2px)'; poly(x, fur, [440, 384, 503, 378, 566, 384, 562, 404, 503, 402, 446, 404]); x.filter = 'none'; poly(x, line, [440, 392, 470, 381, 503, 378, 536, 381, 566, 392, 552, b, 503, b + 8, 454, b]); poly(x, dark, [449, 393, 473, 386, 503, 383, 533, 386, 557, 393, 546, b - 4, 503, b + 3, 460, b - 4]); for (const u of [468, 538]) poly(x, w, [u - 8, 388, u + 8, 386, u, 388 + 21 * m]); for (const u of [483, 523]) poly(x, w, [u - 6, b + 1, u + 6, b + 1, u, b - 13 * m]); };
-  return beatQuestTurn(X, o, 'Tiger', skin, k, { head: { paint: { roar: snarl(1.1), growl: snarl(0.55) }[k], spots: [[505, 330, 245, 185, -100, 4], [408, 372, 135, 85, -30, 3]] }, body: { spots: [[505, 520, 215, 160, -80]] } });
+  // 目をとじて、すました顔(「……ふん」)。目の所を毛の色でうめ、まゆの色で、とじた目の線を1本
+  const sulk = (x, c) => { const fur = c(466, 336), line = c(430, 297); for (const s of [0, 1]) { x.save(); if (s) { x.translate(1005, 0); x.scale(-1, 1); } poly(x, fur, [416, 303, 456, 312, 453, 331, 421, 331]); x.fillStyle = line; x.beginPath(); x.moveTo(414, 314); x.quadraticCurveTo(433, 333, 455, 323); x.quadraticCurveTo(434, 324, 416, 311); x.fill(); x.restore(); } };
+  return beatQuestTurn(X, o, 'Tiger', skin, k, { head: { paint: { sulk, roar: snarl(1.1), growl: snarl(0.55) }[k], spots: [[505, 330, 245, 185, -100, 4], [408, 372, 135, 85, -30, 3]] }, body: { spots: [[505, 520, 215, 160, -80]] } });
 };
 const beatQuestTigerKit = (K) => ({ cat: (o, x, y, h, { look = 'side', skin = 'im', flip = true, side = 1, pose = {}, ...q } = {}) => {
   const add = (p = [], v) => [p[0] || 0, (p[1] || 0) + v[0] * side, (p[2] || 0) + (v[1] || 0) * side, (p[3] || 1) * (1 + (v[2] || 0) * side), p[4] || 1];
