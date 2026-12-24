@@ -53,5 +53,19 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
   check('時刻どおりの時は、1つも飛ばさない', r.plain.errs === 0 && r.plain.asked > 60 && r.plain.asked === r.plain.rung, JSON.stringify(r.plain));
   check('遅れても、途中で止まっても、エラーが出ない', !Object.keys(r.errs).length, Object.entries(r.errs).slice(0, 12).map(([k, v]) => `${k}: ${v[0]}`).join(' / '));
   check('鳴らした部品は、どれも最後に片付く', r.used > 200 && r.left === 0, `使った ${r.used}・残り ${r.left}`);
+  // 今すぐ鳴らす音(now)の大きさ(db)が、鳴り始めから効いているか。Tone の先読みのぶん 0.1秒遅れて効くと、頭だけ元の大きさで出て割れる(2026-12-24)
+  const loud = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((f) => setTimeout(f, ms)), c = Tone.getContext().rawContext, file = 'audio/se-mb-crit-boom.mp3', out = {};
+    Audio_.setSeVolume(100); await wait(300);
+    const buf = await c.decodeAudioData(await (await fetch(file)).arrayBuffer()), whole = buf.getChannelData(0).reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+    const an = c.createAnalyser(); an.fftSize = 32768; Tone.connect(Tone.getDestination(), an);
+    for (const [name, now] of [['now', true], ['plain', false]]) {
+      let top = 0; const t = performance.now(), a = new Float32Array(32768); await Audio_.fgPlaySeFile(file, { db: -12, now });
+      while (performance.now() - t < 1500) { an.getFloatTimeDomainData(a); top = a.reduce((m, x) => Math.max(m, Math.abs(x)), top); await wait(60); }
+      out[name] = +(top / whole).toFixed(3); await wait(900);
+    }
+    return out;
+  });
+  check('大きさの指定(-12dB = 0.251倍)が、今すぐ鳴らす音の鳴り始めから効いている', [loud.now, loud.plain].every((v) => Math.abs(v - 0.251) < 0.03), JSON.stringify(loud));
   await b.close(); console.log(failed ? `NG: ${failed}件` : 'OK: 全部'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
