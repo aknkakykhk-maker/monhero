@@ -3,7 +3,7 @@
 // 1 開き → 2 横から走る(線路の先に、小さく敵)→ 3 正面からせまる → 4 急ブレーキ → 5 飛ぶ(音も止まる)→ 6 おなかがへこんで、ぽよーん → 7 背中へもどって、しっぽがゆれる
 // 役: ライガー = 走る・止まる / モッチー = 飛んで、おなかで当たる
 const BEAT_QUEST_SCENE_D01 = Object.freeze({
-  flow: [0, 1, 2, 3, 'N', [0, 5900], [5900, 6900, 4, 1900]], again: [650, 5900], key: [3350, 5400], hits: [4480],
+  flow: [0, 1, 2, 3, 'N', [0, 5900], [5900, 6900, 4, 1900]], again: [650, 5900], key: [3400, 5400], hits: [4480],
   stage: {
     sheets: ['fire'], tex: beatQuestCutTex(['V', 'M']).filter((k) => !/^(fx(Claw|Swirl|Ball)[VM]|bgD|wave|gL|gC)$/.test(k)).concat('sky', 'hills', 'plain', 'cloudS0', 'cloudS1', 'gV', 'gY', 'bolt0', 'bolt1', 'bolt2', 'bolt3', 'dust0'),
     team: [['im', 'night', 'warm'], ['im', 'night', 'cool']], foe: ['im', 'mid', 'hitM'],
