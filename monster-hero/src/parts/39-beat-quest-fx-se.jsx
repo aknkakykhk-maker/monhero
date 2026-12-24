@@ -35,7 +35,7 @@ const beatQuestFxSeLoad = (b) => {
   const need = new Set(['rise', 'low-1', 'low-2', 'low-3', 'crit-ring', 'ko-shatter']), old = (m, foe, t) => typeof msxFxEngine !== 'function' || !ALL_PLAYER_MONSTERS[b.members[0].sp] || !beatQuestBoutMoveOf(m.sp, t.name, foe, m.look); // old … サクセスの舞台で描けず、前の場面で出る技か
   if (b.foe.kind === 'boss') { need.add('boss-rise'); need.add('boss-slam'); }
   const one = (m, foe) => (m.techs || []).forEach((id) => {
-    const t = beatQuestTechById(m.sp, id, m); if (!t || !old(m, foe, t)) return; ['w-2', 'w-3', 'mb-bt2-crit', 'ko-shake', ...(foe ? ['foe-wave', 'foe-hit-1', 'foe-hit-2', 'foe-hit-3'] : [])].forEach((n) => need.add(n)); const a = beatQuestFxActOf(m.sp, t.name, foe && !(beatQuestTechsOf(m.sp) || []).some((x) => x.name === t.name) ? 'bq-story-' : id, beatQuestElOf(m.sp)); if (!a) return;
+    const t = beatQuestShownTech(b, m, id); if (!t || !old(m, foe, t)) return; ['w-2', 'w-3', 'mb-bt2-crit', 'ko-shake', ...(foe ? ['foe-wave', 'foe-hit-1', 'foe-hit-2', 'foe-hit-3'] : [])].forEach((n) => need.add(n)); const a = beatQuestFxActOf(m.sp, t.name, foe && !(beatQuestTechsOf(m.sp) || []).some((x) => x.name === t.name) ? 'bq-story-' : id, beatQuestElOf(m.sp)); if (!a) return;
     const w = beatQuestFxWhat(a.act, t.name); for (const lv of [1, 2]) for (const n of [1, 2]) beatQuestSeHit(w, lv, n).forEach(([name]) => need.add(name));
     const bit = (w.bits || []).map((x) => BEAT_QUEST_SE.bits[x]).find(Boolean); if (bit) need.add(`bit-${bit}`);
   });
