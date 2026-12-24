@@ -1313,7 +1313,7 @@ const HELP_DATA_TITLES = {
   tacticsHateGains: '🔥(ヘイト)の増え方',
   tacticsHateTypes: 'タイプ別の🔥',
   tacticsHateOdds: '狙われやすさの目安',
-  proQuickLoops: 'プロモードで入るクイック周回数',
+  proQuickLoops: 'プロモードで入る周の数',
   extremeDifficulties: '極限チャレンジの難易度',
   rhythmEventPlayBonus: 'イベントの回数ボーナス（1回あたり）',
   rhythmWeeklyRewards: '週間ランキングの順位報酬',
