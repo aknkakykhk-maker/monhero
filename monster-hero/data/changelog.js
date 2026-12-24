@@ -48,6 +48,7 @@ const CHANGELOG = [
       '裏で回っていたクイックの周回は、遠征に替わりました。クイックの∞は、戦いの画面を見ているあいだだけ回ります。ほかの画面へ移ると終わり、そこまでのごほうびが入ります。',
       '曲・バトルカード・プロモード・ジャックの「◯周ぶん」は、同じ量のまま遠征にたまります。',
     ],
+    image:'images/events/expedition-release.webp?v=f3eb11cdd72b',
     assistantNotice:{ id:'update_notice_expedition_v1', type:'content' },
   },
   {
