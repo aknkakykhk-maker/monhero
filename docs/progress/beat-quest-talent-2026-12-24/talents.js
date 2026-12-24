@@ -11,7 +11,7 @@
 'use strict';
 const row = (id, name, say, fx, way) => ({ id, name, say, fx, way });
 // 刻印・アクセ・節目の能力・専用武器を、ぜんぶ合わせた上限(1体)
-const CAPS = { up: 0.5, gain: 0.4, start: 24, tough: 0.15, heal: 0.4, guts: 8, crit: 60 };
+const CAPS = { up: 0.5, gain: 0.35, start: 18, tough: 0.15, heal: 0.4, guts: 8, crit: 60 };
 const COMMON = [
   row('sub_stage', '二番手の見せ場', 'サブ武器の技のダメージ +10%', [['up', 'sub', 0.1]], 'サブ'),
   row('swap_beat', '持ちかえの拍子', '前の番と違う武器の技なら、ダメージ +10%', [['up', 'swap', 0.1]], 'サブ'),

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 節目の能力・刻印・専用武器を、本体の戦いの計算に外から足して測る(TALENTS.md・UNIQUES.md・INSCRIPTIONS.md の表)。保存・通信なし。
 //   node talent-sim.js <tools/mode の場所> --set common|own|uniq|insc|pairs|build [--rate 80] [--part 0/4] [--n 40] [--tries 90] [--more 40]
+//   本体に第1章のやさしい敵とゲージの分が入った後は、--boost 0 --hp 1 を付ける(二重に足さない)
 //   同じ隊・同じ手順から始めて「無し」と「有り」を同じ回数だけ探し直し、差を見る。能力は3体ともに持たせる(1体ぶんは、だいたい1/3)
 //   入れていない物: クリティカルは平均の伸びで代用・属性と個性の相性は見ない
 'use strict';
@@ -11,7 +12,7 @@ vm.runInNewContext = (code, ...r) => run0(code.replace('({ BEAT_QUEST_COMBOS,', 
 const B = require(path.resolve(process.argv[2], 'beat-quest-arm-balance.js')), { Q } = B; vm.runInNewContext = run0;
 const T = require('./talents.js'), U = require('./uniques.js'), C = T.CAPS;
 const SET = arg('--set', 'common'), RATE = Number(arg('--rate', 80)) / 100, N = Number(arg('--n', 40)), TRIES = Number(arg('--tries', 90)), MORE = Number(arg('--more', 40)), HP = Number(arg('--hp', 1.35)), ATK = Number(arg('--atk', 1)), [PK] = arg('--part', '0/1').split('/').map(Number);
-const HARD = [0, 0, 0.02, 0.06, 0.1, 0.12], LEFT = 30, BOOST = 0.25;
+const HARD = [0, 0, 0.02, 0.06, 0.1, 0.12], LEFT = 30, BOOST = Number(arg('--boost', 0.25)); // 本体に「次の合体技 +25%」が入った枝では --boost 0
 let s = 11 + PK * 977; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 const comboIn = (st, r) => { if (r.length === 3 && Q.beatQuestComboFind(r.map((i) => st.members[i].sp))) return r; for (let a = 0; a < r.length; a++) for (let b = a + 1; b < r.length; b++) if (Q.beatQuestComboFind([st.members[r[a]].sp, st.members[r[b]].sp])) return [r[a], r[b]]; return null; };
 const SUPPORT = ['stick', 'bell', 'flute', 'fan', 'baton', 'tome', 'whip', 'staff', 'axe', 'hammer', 'sword', 'gauntlet'], WEAK = ['whip', 'staff', 'axe'], BUFF = ['fan', 'baton', 'bell'], HEAL = ['bell', 'flute'];
