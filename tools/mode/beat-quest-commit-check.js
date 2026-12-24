@@ -41,7 +41,7 @@ const CALLS = {
 
 // ── 後半: 本物の窓口で、止まる位置を全部試す ──
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), ally = read('data/ally-monsters.js'), imgs = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-const NAMES = [...Object.keys(CALLS).filter((k) => !CALLS[k].startsWith('-')), 'BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_SAVE_KEYS', 'BEAT_QUEST_TX_KEY', 'beatQuestTurnResolve', 'beatQuestTurnWeeklyBoss', 'beatQuestWeekKey', 'beatQuestMemberKey', 'beatQuestLapStart', 'beatQuestFieldParty', 'beatQuestEquipOf', 'beatQuestArmGiftLeft', 'beatQuestWeaponPlusMax', 'BEAT_QUEST_FORGE', 'beatQuestShardTotal', 'beatQuestBagSame', 'beatQuestPerkPick', 'BEAT_QUEST_PERK_STEPS', 'beatQuestPerkOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestFuseSlots'];
+const NAMES = [...Object.keys(CALLS).filter((k) => !CALLS[k].startsWith('-')), 'BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_SAVE_KEYS', 'BEAT_QUEST_TX_KEY', 'beatQuestTurnResolve', 'beatQuestTurnWeeklyBoss', 'beatQuestWeekKey', 'beatQuestMemberKey', 'beatQuestLapStart', 'beatQuestFieldParty', 'beatQuestEquipOf', 'beatQuestArmGiftLeft', 'beatQuestWeaponPlusMax', 'BEAT_QUEST_FORGE', 'beatQuestShardTotal', 'beatQuestPerkPick', 'BEAT_QUEST_PERK_STEPS', 'beatQuestPerkOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestFuseSlots'];
 const prog = new vm.Script([
   imgs.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('data/assistant-masmon-techs.js'), cut(read('data/assistants.js'), 'const BEAT_QUEST_ARM_GIFT_LINES', '// <beat-quest-story-ch1>'),
   part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
@@ -51,16 +51,17 @@ const prog = new vm.Script([
   cut(quest, 'const BEAT_QUEST_TRAIN_SPOTS', '\nconst useBeatQuestTrainDailyLeft'), cut(part('39-beat-quest-auto-ui'), '// クエストバトルを始める。', '// ── 見た目 ──'),
   `const beatQuestStoryLoad = async () => ({ cleared: [1,2,3,4,5,6,7,8,9,10], started: [] }), beatQuestStoryAt = (no) => ({ ch: { chapter: 1 }, ep: { no } }), beatQuestStoryBossOf = (no) => ({ kind: 'boss', id: 'b', sp: 'Golem', name: 'ボス', songId: 'x', hp: 900, atk: 1, speed: 50, lv: no }), beatQuestRankOn = () => false, beatQuestTurnAfter = () => {}, beatQuestAutoStop = () => {};`,
   `this.Q = { ${NAMES.map((n) => `${n}: typeof ${n} === 'undefined' ? null : ${n}`).join(', ')} };`].join('\n;\n'));
-const NOW = Date.UTC(2026, 11, 24, 3), boot = (disk, fail = () => false) => {
-  const sets = [], ls = { get length() { return Object.keys(disk).length; }, key: (i) => Object.keys(disk)[i] || null, getItem: (k) => (Object.hasOwn(disk, k) ? disk[k] : null), setItem: (k, v) => { disk[k] = String(v); }, removeItem: (k) => { delete disk[k]; } };
+const NOW = Date.UTC(2026, 11, 24, 3), boot = (disk, fail = () => false, blind = () => false) => { // fail … 書けない / blind … 読めない
+  const sets = [], ls = { get length() { return Object.keys(disk).length; }, key: (i) => Object.keys(disk)[i] || null, getItem: (k) => { if (blind(k)) throw new Error('読めない'); return Object.hasOwn(disk, k) ? disk[k] : null; }, setItem: (k, v) => { disk[k] = String(v); }, removeItem: (k) => { delete disk[k]; } };
   const ctx = vm.createContext({ console, NOW, _memStore: {}, isStorageWriteBlocked: () => false, parseStoredOrStash: (_k, r) => JSON.parse(r), window: { localStorage: ls, dispatchEvent() {}, setTimeout, clearTimeout }, localStorage: ls, rhythmBuddyDayKey: (t) => new Date(t + 5 * 3600000).toISOString().slice(0, 10),
-    storeGet: async (k, d) => { try { return Object.hasOwn(disk, k) ? JSON.parse(disk[k]) ?? d : d; } catch (_) { return d; } }, storeSet: async (k, v) => { sets.push(k); if (fail(k)) return false; disk[k] = JSON.stringify(v); return true; } });
+    storeGet: async (k, d) => { try { return JSON.parse(ls.getItem(k)) ?? d; } catch (_) { return d; } }, storeSet: async (k, v) => { sets.push(k); if (fail(k)) return false; disk[k] = JSON.stringify(v); return true; } });
   // 時刻とくじを固定する(同じ事をすれば、いつも同じ中身になる)
   vm.runInContext('{ let r = 7; Math.random = () => { r = (r * 16807) % 2147483647; return (r % 1e6) / 1e6; }; Date.now = () => NOW; }', ctx); prog.runInContext(ctx); return { ...ctx.Q, disk, sets, S: () => ctx.Q.BEAT_QUEST_STORE.get() };
 };
 const sort = (v) => (Array.isArray(v) ? v.map(sort) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])])) : v);
 // 開き直した時に見える中身の全部(まとめ書きの印と、袋の書き直しの印は比べない)
-const look = async (disk) => { const z = boot({ ...disk }); await z.BEAT_QUEST_STORE.load(); const s = z.S(); assert.equal(s.entryRead, 'ready'); assert.equal(await z.BEAT_QUEST_STORE.update((x) => ({ ui: x.ui })), true, '開き直した後に書ける'); assert.equal(JSON.parse(z.disk[z.BEAT_QUEST_TX_KEY] || 'null'), null, '印が残らない');
+const LOOKED = new Map(), look = (disk) => { const k = JSON.stringify(sort(disk)); if (!LOOKED.has(k)) LOOKED.set(k, look1(disk)); return LOOKED.get(k); }; // 同じ中身は1回だけ開く
+const look1 = async (disk) => { const z = boot({ ...disk }); await z.BEAT_QUEST_STORE.load(); const s = z.S(); assert.equal(s.entryRead, 'ready'); assert.equal(await z.BEAT_QUEST_STORE.update((x) => ({ ui: x.ui })), true, '開き直した後に書ける'); assert.equal(JSON.parse(z.disk[z.BEAT_QUEST_TX_KEY] || 'null'), null, '印が残らない');
   const again = boot({ ...z.disk }); await again.BEAT_QUEST_STORE.load(); const see = (q) => JSON.stringify(sort(json({ bag: q.BEAT_QUEST_GEAR_BAG.get(), ...Object.fromEntries(Object.keys(q.BEAT_QUEST_SAVE_KEYS).filter((k) => k !== 'ui').map((k) => [k, q.S()[k] ?? null])) }))); assert.equal(see(again), see(z), '2回目に開いても同じ'); return see(z); };
 
 const it = (uid, base, rarity, o = {}) => ({ uid, base, from: 'quest', rarity, ...o }), arm = (uid, form, o = {}) => ({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...o });
@@ -99,7 +100,7 @@ const tierUid = (z) => z.S().gear.items.find((x) => x.armorTier).uid, UP = async
 Object.assign(jobs, { '段のある防具を受け取る': [TIER], '段のある防具の強化': [(z) => z.beatQuestEnhanceGear(tierUid(z)), PAY, null, TIER], '段のある防具の分解': [(z) => z.beatQuestSalvageGear([tierUid(z)]), 0, null, TIER], '段のある防具の進化': [(z) => z.beatQuestEvolveGear(tierUid(z)), 0, null, UP] });
 const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 0 }, only = process.argv[2];
 (async () => {
-  const need = new Set(Object.values(CALLS).filter((v) => !v.startsWith('-'))); ok('表の「する事」には、どれも止まる位置の試しがある', [...need].filter((k) => !jobs[k])); let runs = 0;
+  const need = new Set(Object.values(CALLS).filter((v) => !v.startsWith('-'))); ok('表の「する事」には、どれも止まる位置の試しがある', [...need].filter((k) => !jobs[k])); let runs = 0, twice = 0, later = 0, row = 0;
   for (const [name, [go, pay, more, prep]] of Object.entries(jobs)) {
     if (only && only !== name) continue; const ng = [], seen = { before: 0, after: 0 }; let places = 0;
     if (!pay) await one(prep === UP ? 99999 : 500, 500); else { // 値段を測ってから、合わせてちょうど足りる分け方でも回す
@@ -116,6 +117,14 @@ const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 
         // そのまま続けて使っても、二重に受け取らない・失わない: もう一度書けるようになった後の1回で、必ず「する前」か「した後」から始まる
         if (how === '1回だけ書けない') { assert.equal(await z.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })), true); if (!fine.has(await look(disk))) ng.push(`${where}: 続けて書くと崩れる`); }
       }
+      // 戻している途中でもう一度落ちる: at 回目が書けず、その後の1〜4回目の書き込みの所で落ちる
+      for (let at = 0; at < total; at++) for (let more2 = 1; more2 <= 4; more2++) { let n = 0, on = false, snap = null; const disk = { ...disk0 }, z = await start(disk, () => { if (!on) return false; const k = n++; if (k === at + more2) snap = { ...disk }; return k === at; }); on = true; await go(z).catch(() => false); on = false; if (!snap) break; twice++; if (!fine.has(await look(snap))) ng.push(`戻す途中・${at + 1}回目が書けず${more2}つ後で落ちる(袋 ${bagN}・周回 ${lapN}): 片方だけ書けている`); }
+      // 2〜4回続けて書けず、そのまま使い続ける: 答えたとおりの中身になる(できないと答えたら、前のまま。段のある防具だけは、控えが止まると戻せないので「した後」にそろう事もある)
+      if (bagN === lapN || lapN === 1) for (let at = 0; at < total; at++) for (let len = 2; len <= 4; len++) { let n = 0, on = false; const disk = { ...disk0 }, z = await start(disk, () => { if (!on) return false; const k = n++; return k >= at && k < at + len; }); on = true; const answer = !!(await go(z).catch(() => false)); on = false; row++; if (!(await z.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })))) ng.push(`続けて書けない・${at + 1}回目から${len}回(袋 ${bagN}・周回 ${lapN}): その後も保存できない`); const got = await look(disk); if (!fine.has(got) || (stops.length < 2 && !(prep && !answer) && got !== (answer ? after : before))) ng.push(`続けて書けない・${at + 1}回目から${len}回(袋 ${bagN}・周回 ${lapN}): 答え ${answer} と中身が合わない`); }
+      // 落ちた後: 前から開いていた別の窓が先に書く / 開き直した時に、袋か印が一時的に読めない → 読めるようになったらそろう
+      if (bagN === lapN || lapN === 1) for (let at = 1; at < total; at++) { let n = 0, on = false, snap = null; const disk = { ...disk0 }, z = await start(disk, () => { if (on && n++ === at) snap = { ...disk }; return false; }); on = true; await go(z); if (!snap) break;
+        const shared = { ...disk0 }, peer = await start(shared); Object.assign(shared, snap); later++; assert.equal(await peer.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })), true); if (!fine.has(await look(shared))) ng.push(`別の窓が先に書く(${at + 1}回目で落ちた後): 片方だけ`);
+        for (const key of ['mh_beat_quest_bag_v2', 'mh_beat_quest_tx_v2']) { let dark = true; const d = { ...snap }, y = boot(d, undefined, (k) => dark && k === key); await y.BEAT_QUEST_STORE.load(); const no = await y.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })); later++; if (no) ng.push(`${key} が読めないのに書いた(${at + 1}回目で落ちた後)`); dark = false; assert.equal(await y.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })), true, '読めるようになったら書ける'); if (!fine.has(await look(d))) ng.push(`${key} が後で読めた時(${at + 1}回目で落ちた後): 片方だけ`); } }
     }
     if (!seen.before) ng.push('書けなかった回を1つも見ていない'); ok(`${name}(書き込み ${places}か所・前 ${seen.before}・後 ${seen.after})`, ng);
   }
@@ -124,9 +133,10 @@ const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 
     const tiered = base(500, 500); await TIER(await start(tiered)); const key = (z) => z.beatQuestMemberKey(z.S().party.members[0]);
     for (let at = 0; at < 6; at++) { let n = 0, on = false, snap = null; const disk = { ...tiered }, z = await start(disk, () => { if (on && n++ === at) snap = { ...disk }; return false; }); on = true; await z.beatQuestAwakenMember(key(z)); if (!snap) break;
       snap[META] = '{'; const y = await start(snap), s = y.S(), aw = (s.party.awake || {})[key(y)] || 0; eq(s.mats.soul, aw ? 17 : 20, `控えが壊れた端末 ${at}`); eq(await y.BEAT_QUEST_STORE.update((x) => ({ ui: x.ui })), true, `控えが壊れた端末でも、ほかの記録は書ける ${at}`); }
-    for (const tx of ['x', [], { v: 2 }, { v: 2, set: {} }, { v: 2, set: {}, bag: { gear: { items: 1 } } }, { v: 3, set: { mh_beat_quest_party_v2: {} } }]) { const disk = { ...base(500, 500), [TX]: JSON.stringify(tx) }, was = await look(base(500, 500)), z = await start(disk); eq(await z.BEAT_QUEST_STORE.update((x) => ({ ui: x.ui })), true, '使えない印で止まらない'); disk[TX] = 'null'; eq(await look(disk), was, '使えない印は、何も変えない'); }
+    for (const tx of ['x', [], { v: 2 }, { v: 2, set: {} }, { v: 2, set: {}, bag: { mark: 1, loadout: {}, codex: {} } }, { v: 3, set: { mh_beat_quest_party_v2: {} } }]) { const disk = { ...base(500, 500), [TX]: JSON.stringify(tx) }, was = await look(base(500, 500)), z = await start(disk); eq(await z.BEAT_QUEST_STORE.update((x) => ({ ui: x.ui })), true, '使えない印で止まらない'); disk[TX] = 'null'; eq(await look(disk), was, '使えない印は、何も変えない'); }
+    { const disk = { ...base(500, 500), [TX]: JSON.stringify({ v: 1, set: { mh_beat_quest_farm_v1: { v: 1, shard: 7, owed: [] } } }) }, z = await start(disk); eq([z.S().farm.shard, JSON.parse(disk[TX])], [7, null], '前の版の印(v:1)は、今までどおり書き切る'); }
     const disk = base(500, 500), one = await start(disk), two = await start(disk); eq(await one.beatQuestAwakenMember(key(one)), true, '1つ目の窓で覚醒'); eq(await two.beatQuestAwakenMember(key(two)), true, '2つ目の窓でもう1段'); eq([two.S().mats.soul, (two.S().party.awake || {})[key(two)]], [11, 2], '2つ目の窓は、1つ目が払った後から数える'); eq(JSON.parse(disk[TX] || 'null'), null, '印が残らない');
     ok('残った印の読み方(控えが壊れた端末・形のおかしい印・窓が2つ)', ng);
   }
-  console.log(`止めた回数 ${runs}(${Object.entries(HOW).map(([k, v]) => `${k} ${v}`).join('・')})`); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0);
+  console.log(`止めた回数 ${runs + twice + row}(戻す途中 ${twice}・続けて書けない ${row}・落ちた後の別の窓と読めない時 ${later}・${Object.entries(HOW).map(([k, v]) => `${k} ${v}`).join('・')})`); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0);
 })();
