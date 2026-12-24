@@ -1141,11 +1141,12 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
             {rows.length ? rows.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">+{bqgPct(now[k])}%{max ? null : <em className="up"> ▶ +{bqgPct(next[k])}%</em>}</b></div>)
               : bqgFlatRows(now, next).length ? null : <div><span>伸びる数字</span><b>なし</b></div>}
           </div>
-          {armorLocked ? null : !can ? <p className="mhqg-warn">この装備は、強化で伸びる数字を持っていない</p> : max ? null : ( /* 防具の記録が読めない時は上の知らせだけ(12/17 社長) */
+          {/* 周回の記録が読めない間は強化できないので、成功率と費用は出さない(上の知らせだけ) */}
+          {armorLocked ? null : !can ? <p className="mhqg-warn">この装備は、強化で伸びる数字を持っていない</p> : max || !st.farmOk ? null : ( /* 防具の記録が読めない時は上の知らせだけ(12/17 社長) */
             <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
           )}
-          {can && !max ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div> : null}
-          {can && !max && lack ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
+          {can && !max && st.farmOk ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div> : null}
+          {can && !max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
         </> : mode === 'star' ? <>
           <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{!can ? null : starMax ? <span className="to">これ以上は進化しない</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
           <div className="mhqg-rows">
@@ -1263,9 +1264,9 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
             <div><span>攻撃</span><b className="num">+{atk(w)}%{max ? null : <em className="up"> ▶ +{atk({ ...w, plus: plus + 1 })}%</em>}</b></div>
             <div><span>強化の上限</span><b className="num">+{top}</b></div>
           </div>
-          {max ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
-          {max ? <p className="mhqg-note">上の段の武器ほど、上限が高い</p> : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
-          {!max && lack ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
+          {max || !st.farmOk ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
+          {max ? <p className="mhqg-note">上の段の武器ほど、上限が高い</p> : !st.farmOk ? null : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
+          {!max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
         </> : <>
           <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{starMax ? <span className="to">これ以上は進化しない</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
           <div className="mhqg-rows">
