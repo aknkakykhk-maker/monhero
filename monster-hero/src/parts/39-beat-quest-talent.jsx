@@ -126,10 +126,14 @@ const beatQuestPerkList = (perks, key, sp, lv) => {
 };
 // まだ選んでいない節目(下から)
 const beatQuestPerkLeft = (perks, key, sp, lv) => { const done = beatQuestPerkList(perks, key, sp, lv).map((x) => x.step); return Object.keys(BEAT_QUEST_PERK_STEPS).map(Number).filter((k) => k <= lv && !done.includes(k)); };
+// この子の能力の記録が読めるか。偽なら、画面は「この子の能力の記録が読めないため、選べません」と出す(黙って押せなくしない)
+const beatQuestPerkReadable = (farm, key) => { const p = farm && farm.raw && farm.raw.perks; return p === undefined || (beatQuestPerkBox(p) && (!Object.hasOwn(p, key) || beatQuestPerkBox(p[key]))); };
 // 選ぶ・選び直す。chapter … 遊んでいる章(第1章の間は、選び直しも無料)。返すのは保存の1回分 { farm, mats? } か、できない時 null
+//   BEAT_QUEST_STORE.update の中で、そのままの状態(beatQuestShardView を通さない物)を渡し、返った物をそのまま書く。かけらの分け方はこの中で済んでいるので、もう一度 beatQuestShardSplit を通さない(通すと、選んだ能力が捨てられる)
+//   値段は画面から受け取らず、ここで今の状態から決める。同じ物をもう一度選んだ時と、戦いの途中は、何も起きない
 const beatQuestPerkPick = (s, { key, sp, lv, step, id, chapter = 1 }) => {
   const raw = s.farm && s.farm.raw, ids = Object.hasOwn(BEAT_QUEST_PERK_STEPS, step) ? BEAT_QUEST_PERK_STEPS[step] : [];
-  if (!s.farmOk || !raw || typeof key !== 'string' || !key || key.length > 70 || !(step <= lv) || !ids.includes(id) || !beatQuestPerkOf(sp, id)) return null;
+  if (!s.farmOk || !raw || (s.battle && !s.battle.over) || typeof key !== 'string' || !key || key.length > 70 || !(step <= lv) || !ids.includes(id) || !beatQuestPerkOf(sp, id)) return null;
   if (raw.perks !== undefined && !beatQuestPerkBox(raw.perks)) return null;
   const all = raw.perks || {}, row = Object.hasOwn(all, key) ? all[key] : {}; if (!beatQuestPerkBox(row) || row[step] === id) return null;
   const cost = Object.hasOwn(row, step) && chapter > BEAT_QUEST_PERK_RULE.freeChapter ? BEAT_QUEST_PERK_RULE.redo : 0, have = beatQuestShardTotal(s); if (have < cost) return null;

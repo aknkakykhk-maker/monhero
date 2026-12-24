@@ -107,6 +107,10 @@ const hitOf = (st, i, k) => Q.beatQuestTalentHit(st, i, st.members[i].wt[st.memb
   ok('選び直しは、第1章の間は無料・第2章からはかけら20。能力とかけらが同じ1回に入る', redo.farm.shard === 30 && paid.farm.shard === 10 && !paid.mats && paid.farm.raw.perks.Golem[5] === 'heartbeat' && paid.farm.raw.perks.Golem[10] === 'new_one');
   const poor = { ...st, farm: { ...st.farm, shard: 10 } }, bag = { ...st, farm: { ...st.farm, shard: 0 }, mats: { ...st.mats, shard: 25 } }, o = { key: 'Golem', sp: 'Golem', lv: 12, step: 5, id: 'heartbeat', chapter: 2 }, viaBag = Q.beatQuestPerkPick(bag, o);
   ok('かけらが足りなければ何も起きない・袋の分だけでも払える', Q.beatQuestPerkPick(poor, o) === null && viaBag.mats.shard === 5 && viaBag.farm.shard === 0 && viaBag.farm.raw.perks.Golem[5] === 'heartbeat');
+  const mix = { ...st, farm: { ...st.farm, shard: 12 }, mats: { ...st.mats, shard: 15 } }, both = Q.beatQuestPerkPick(mix, o);
+  ok('周回の分と袋の分を合わせて払う時も、能力とかけらの両方が変わる', both.farm.shard === 0 && both.mats.shard === 7 && both.farm.raw.perks.Golem[5] === 'heartbeat');
+  ok('戦いの途中は選べない・終わった戦いなら選べる', Q.beatQuestPerkPick({ ...st, battle: { over: null } }, o) === null && !!Q.beatQuestPerkPick({ ...st, battle: { over: 'win' } }, o));
+  ok('読めない行・読めない全体は、読めないと分かる', !Q.beatQuestPerkReadable(st.farm, 'Tiger') && Q.beatQuestPerkReadable(st.farm, 'Golem') && Q.beatQuestPerkReadable(st.farm, 'Mocchi') && !Q.beatQuestPerkReadable({ raw: { perks: 'x' } }, 'Golem') && Q.beatQuestPerkReadable({ raw: {} }, 'Golem'));
   ok('選べない物: 並ばない能力・Lv が足りない・同じ物・壊れた行・読めない記録', [pick({ step: 5, id: 'solo' }), pick({ step: 15, id: 'solo' }), pick({ step: 5, id: 'cloak' }), pick({ key: 'Tiger', sp: 'Tiger', step: 5, id: 'cloak' }), pick({ step: 'toString', id: 'own' }), Q.beatQuestPerkPick({ ...st, farmOk: false }, o), Q.beatQuestPerkPick({ ...st, farm: { ...st.farm, raw: { perks: [] } } }, o)].every((x) => x === null));
   ok('選んでも、元の状態を書き替えない', same(st.farm.raw, box));
 }
