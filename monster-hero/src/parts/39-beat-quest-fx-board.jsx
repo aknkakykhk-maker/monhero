@@ -53,6 +53,7 @@ const BQFB_CSS = `
 .bqfb li.foe{background:#7d2323;clip-path:polygon(0 10px,100% 0,100% calc(100% - 10px),0 100%)}
 .bqfb li.on{visibility:visible;animation:bqfbL .26s cubic-bezier(.2,1.3,.4,1)}.bqfb li.foe.on{animation-name:bqfbR}
 .bqfb .to{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:108px}.bqfb .to div{display:flex}.bqfb .to div>*+*{margin-left:-16px}
+.bqfb .fc{display:block;flex:0 0 auto;width:46px;height:46px;overflow:hidden;border:2px solid #2c1a0c;border-radius:999px;background:#fff4d8}.bqfb .fc.n1{width:64px;height:64px}.bqfb .fc.n2{width:56px;height:56px}.bqfb .fc>*{display:block;width:100%!important;height:100%!important;max-width:none;object-fit:contain}
 .bqfb .to b{font-size:13px;line-height:1.2;font-weight:900;white-space:nowrap}
 .bqfb .fx{min-width:0}.bqfb .fx p{margin:0;font-size:16px;line-height:1.3;font-weight:900;word-break:auto-phrase}
 .bqfb .fx strong{display:flex;align-items:center;gap:6px;font-size:34px;line-height:1.15;font-weight:900;color:#ffe04d;white-space:nowrap}.bqfb li.foe .fx strong{color:#ffd2bd}.bqfb .fx svg{width:26px;height:26px;flex:0 0 26px;fill:currentColor}
@@ -74,7 +75,7 @@ const BeatQuestFxBoard = ({ b, log, rows, quick = false, wide = false, onDone })
       <style>{BQFB_CSS}</style><h3>{name}</h3>
       <ol>{rows.map((r, i) => { const foe = r.who === 'foe', who = foe ? '敵' : r.who === 'weak' ? '弱った仲間' : r.to.length >= live && live > 1 ? '味方全員' : r.to.length === 1 ? (b.members[r.to[0]].name || beatQuestMonName(b.members[r.to[0]].sp)) : `${r.to.length}体`; return (
         <li key={i} className={`${foe ? 'foe' : 'ally'}${i < n ? ' on' : ''}`} aria-hidden={i >= n}>
-          <div className="to"><div>{foe ? <BeatQuestFace m={{ sp: b.foe.look || b.foe.sp }} size={64} /> : r.to.map((k) => <BeatQuestFace key={k} m={b.members[k]} size={r.to.length > 2 ? 46 : r.to.length === 2 ? 56 : 64} />)}</div><b>{who}</b></div>
+          <div className="to"><div>{(foe ? [{ sp: b.foe.look || b.foe.sp }] : r.to.map((k) => b.members[k])).map((m, k) => <span key={k} className={`fc n${foe ? 1 : r.to.length}`}><BeatQuestFace m={m} size={64} /></span>)}</div><b>{who}</b></div>
           <div className="fx"><p>{r.what}</p><strong><svg viewBox="0 0 24 24" aria-hidden="true"><path fillRule="evenodd" d={BEAT_QUEST_FXB_ICON[r.ic]} /></svg>{r.v}{r.unit ? <small>{r.unit}</small> : null}</strong></div>
           {r.t > 0 ? <div className="tn"><b>{r.t}</b>ラウンド</div> : null}
         </li>); })}</ol>
