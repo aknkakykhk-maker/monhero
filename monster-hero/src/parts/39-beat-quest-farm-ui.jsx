@@ -29,11 +29,13 @@ const BQF_WIDE_CSS = `
 .bqf .bqf-rows{grid-column:2;overflow-y:auto;padding-top:6px}.bqf :is(.bqf-list,.bqf-foot){grid-column:2}.bqf .bqf-row{min-height:68px}`;
 const bqfPct = (v) => { const n = v * 100; return `${n >= 10 || Math.abs(n - Math.round(n)) < 0.05 ? Math.round(n) : n.toFixed(1)}%`; };
 
+// 持ち物へ入らなかった物の行き先
+const beatQuestLootFate = (w) => (w.melt ? `→かけら${w.melt}` : w.later ? '(あとで入る)' : '');
 // 結果の画面: 落ちた新しい武器とかけら。戦いごとに受け取り済み
 const BeatQuestFarmGot = ({ run }) => {
   const got = (run && run.farmGot) || [], shard = (run && run.farmShard) || 0, bad = !!(run && run.farmBad), mats = Object.entries((run && run.farmMats) || {}).filter(([id]) => BEAT_QUEST_MATS[id]); if (!got.length && !shard && !bad && !mats.length) return null;
   return (<div className="bqf-got" data-beat-quest-farm-got><style>{BQF_CSS}</style><p className="h">手に入れた物</p>{bad ? <p role="alert">周回の記録を読み込めず、かけらを受け取れませんでした</p> : null}
-    <ul>{got.map((w) => <li key={w.uid} className={`bqf-it bqf-${w.rarity}`}><img src={beatQuestLootArt(w)} alt="" draggable={false} /><b>{beatQuestLootName(w)}</b><span>{beatQuestLootKind(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{w.melt ? `→かけら${w.melt}` : w.later ? '(あとで入る)' : ''}</span></li>)}
+    <ul>{got.map((w) => <li key={w.uid} className={`bqf-it bqf-${w.rarity}`}><img src={beatQuestLootArt(w)} alt="" draggable={false} /><b>{beatQuestLootName(w)}</b><span>{beatQuestLootKind(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{beatQuestLootFate(w)}</span></li>)}
       {shard ? <li className="bqf-it">{BQG_SHARD}<b>かけら</b><span>+{shard}</span></li> : null}{mats.map(([id, n]) => <li key={id} className="bqf-it"><img src={BEAT_QUEST_MAT_ART[id]} alt="" draggable={false} /><b>{BEAT_QUEST_MATS[id]}</b><span>+{n}</span></li>)}</ul></div>);
 };
 // 落ちる物の確率。押すと、出る武器の種類・落ちる割合・レア度の割合が出る。抽選と同じ表から作る

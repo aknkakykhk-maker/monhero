@@ -301,6 +301,8 @@ const BEAT_QUEST_STORE = (() => {
   const seenKeys = [...Object.values(BEAT_QUEST_SAVE_KEYS), ...(typeof BEAT_QUEST_GEAR_BAG_KEYS === 'object' ? Object.values(BEAT_QUEST_GEAR_BAG_KEYS) : [])];
   const look = () => Promise.all(seenKeys.map((k) => beatQuestStoredRaw(k).then((v) => (v === undefined ? null : v), () => undefined)));
   const otherAhead = async () => { if (!seen) return false; const now = await look(); return now.some((v, i) => v !== undefined && v !== null && v !== seen[i]); };
+  // これから書くキーが、今ちゃんと読めて、最後に読み書きした中身のままか。ちがえば書かずに断る(次の更新で読み直す)
+  const canWrite = async (keys) => (await Promise.all(keys.map((k) => beatQuestStoredRaw(k).then((v) => v === undefined || v === null || !seen || !seenKeys.includes(k) || v === seen[seenKeys.indexOf(k)], () => false)))).every(Boolean);
   const readAll = async () => {
     const tavernRecovered = await checkTavern();
     // 印を消せても、編成と名簿を読み直せるまでは既定の隊を画面に出さない。
@@ -422,6 +424,7 @@ const BEAT_QUEST_STORE = (() => {
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
         const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f], patch.arms || before.arms), saveVal(f, before[f])]);
+        if (!tavern && !(await canWrite(writes.map(([k]) => k)))) { emit(); return false; }
         if (tavern) {
           const outcome = await beatQuestTavernSave(beatQuestTavernStorage,writes,raw);
           if (outcome !== 'saved') {
