@@ -649,6 +649,8 @@ const growthFxChipRange = (box) => {
   // 札は動き(出てくるときのずれ)で入れ物より上にはみ出して描かれ、置いた直後より最後に上へ上がって止まるので、入れ物と札の両方を含む範囲に上12px・下4pxを足して測る(2026-11-08 ナカヨシ8: 10px 上の字を見落とした)
   const r = [...box.querySelectorAll('.mh-gfx-chip')].reduce((a, c) => { const q = c.getBoundingClientRect(); if (!q.width || !q.height) return a; /* 1枚にまとめたとき隠れた札(大きさ0)は数えない */ return { left: Math.min(a.left, q.left), top: Math.min(a.top, q.top - 12), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom + 4) }; }, (() => { const b = box.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; })());
   r.width = r.right - r.left; r.height = r.bottom - r.top;
+  // core … 余白を足さない、札そのものの四角
+  r.core = [...box.querySelectorAll('.mh-gfx-chip')].reduce((a, c) => { const q = c.getBoundingClientRect(); return !q.width || !q.height ? a : { left: Math.min(a.left, q.left), top: Math.min(a.top, q.top), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom) }; }, { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
   return r;
 };
 // 並べ方(小さく・横1列・左寄せ)を決めた後の、高さごとの札の範囲(2026-12-24)。札を動かすと、測るたびに画面の配置の計算がやり直しになる。
@@ -661,7 +663,7 @@ const growthFxChipRanges = (box) => {
   growthFxChipTopAt(box, a1); const q = growthFxChipRange(box);
   const dx = (q.left - p.left) / (a1 - a0), dy = (q.top - p.top) / (a1 - a0);
   if (Math.abs(q.width - p.width) > 0.05 || Math.abs(q.height - p.height) > 0.05 || Math.abs(Math.abs(dx) + Math.abs(dy) - 1) > 0.01) return null;
-  return (t) => { const x = dx * (t - a0), y = dy * (t - a0); return { left: p.left + x, right: p.right + x, top: p.top + y, bottom: p.bottom + y, width: p.width, height: p.height }; };
+  return (t) => { const x = dx * (t - a0), y = dy * (t - a0), c = p.core; return { left: p.left + x, right: p.right + x, top: p.top + y, bottom: p.bottom + y, width: p.width, height: p.height, core: { left: c.left + x, right: c.right + x, top: c.top + y, bottom: c.bottom + y } }; };
 };
 // 札の四角にかかる物の重さ(0 なら空き)。押せるもの・字は重く(3・2)、絵は軽く(1)数える。first が真なら1つ見つけたところで返す
 //   cache(省略できる)… 1回の置き直し(place)のあいだだけ使い回す控え。置き場所の候補は何十通りもあり、画面の要素の四角・字の範囲・見えているか・点の下にある物は
@@ -720,6 +722,21 @@ const growthFxChipSpotScore = (box, first = false, cache = null, rect = null, li
   }
   return score;
 };
+// 札そのもの(余白は足さない)が、見えている字・押せる物の上に乗るか、画面の外へ出るか(2026-12-24)
+const growthFxChipCovers = (box, r, cache) => {
+  const c = r.core;
+  if (c.left < 0 || c.top < 0 || c.right > window.innerWidth || c.bottom > window.innerHeight) return true;
+  const on = (el, e) => { const x0 = Math.max(c.left, e.left), y0 = Math.max(c.top, e.top), x1 = Math.min(c.right, e.right), y1 = Math.min(c.bottom, e.bottom);
+    if (x1 - x0 <= 1 || y1 - y0 <= 1) return false;
+    const top = growthFxChipPointStack(cache, (x0 + x1) / 2, (y0 + y1) / 2).find(x => !box.contains(x) && !x.contains(box)); return !top || top === el || el.contains(top) || top.contains(el); };
+  for (const it of growthFxChipSnapshot(cache)) {
+    if (box.contains(it.el) || (Math.min(r.right, it.e.right) - Math.max(r.left, it.e.left) <= 1 || Math.min(r.bottom, it.e.bottom) - Math.max(r.top, it.e.top) <= 1)) continue;
+    if (!growthFxChipDetail(it).shown) continue;
+    if (it.textRects.some(q => on(it.el, q))) return true;
+    if (it.isAct && it.e.width <= window.innerWidth * 0.9 && it.e.height <= window.innerHeight * 0.5 && on(it.el, it.e)) return true;
+  }
+  return false;
+};
 const growthFxChipSpotBusy = (box, cache = null, rect = null) => growthFxChipSpotScore(box, true, cache, rect) > 0;
 //   どの高さも下に文字・ボタンがあるとき(マーケットなど詰まった画面)は、名前とゲージを省いた小さな札(印と +数 だけ)にして、もう一度探す。
 //   画面は少しあとで組み替わる(吹き出しが出るなど)ので、出してから 0.5秒・1.5秒でも探し直す
@@ -754,12 +771,25 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
         }
       }
       // どこにも空きが無いときは、かかる物がいちばん軽い所へ(ボタンや字より絵の上。右上の時計・止めるに重ねない。2026-11-08 ナカヨシ8 助手ライフ)
-      let best = null;
-      for (const [row, one] of [[false, false], [true, false], ...(more ? [[false, true]] : [])]) for (const left of [false, true]) {
-        box.classList.toggle('row', row); box.classList.toggle('one', one); box.classList.toggle('left', left);
-        const at = growthFxChipRanges(box);
-        for (const t of tops) { if (!at) growthFxChipTopAt(box, t); const sc = growthFxChipSpotScore(box, false, spotCache, at && at(t), best ? best.sc : Infinity); if (!best || sc < best.sc) best = { sc, left, t, row, one }; }
-      }
+      //   余白が触れるだけの所と、字の上に本当に乗る所が、同じくらいの重さになることがある(横のビートP交換所で「所持ビートP」に乗った)。
+      //   選んだ所で札そのものが字・押せる物に乗る時だけ、乗らない所の中から軽い所を選び直す(1つも無ければ、選んだ所のまま)
+      const lightest = (clear) => {
+        let best = null;
+        for (const [row, one] of [[false, false], [true, false], ...(more ? [[false, true]] : [])]) for (const left of [false, true]) {
+          box.classList.toggle('row', row); box.classList.toggle('one', one); box.classList.toggle('left', left);
+          const at = growthFxChipRanges(box);
+          for (const t of tops) {
+            if (!at) growthFxChipTopAt(box, t);
+            const r = at ? at(t) : growthFxChipRange(box);
+            if (clear && growthFxChipCovers(box, r, spotCache)) continue;
+            const sc = growthFxChipSpotScore(box, false, spotCache, r, best ? best.sc : Infinity);
+            if (!best || sc < best.sc) best = { sc, left, t, row, one, r };
+          }
+        }
+        return best;
+      };
+      let best = lightest(false);
+      if (best && growthFxChipCovers(box, best.r, spotCache)) best = lightest(true) || best;
       box.classList.toggle('row', !!(best && best.row)); box.classList.toggle('one', !!(best && best.one)); box.classList.toggle('left', !!(best && best.left));
       box.style.top = `calc(env(safe-area-inset-top, 0px) + ${best ? best.t : GROWTH_FX_CHIP_TOPS[1]}px)`; box.dataset.growthFxChipsTop = `mini-busy${best ? `-${best.left ? 'left-' : ''}${best.t}` : ''}`;
     };
