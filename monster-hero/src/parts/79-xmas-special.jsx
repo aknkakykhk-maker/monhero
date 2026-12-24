@@ -6,9 +6,9 @@ const XMAS_SPECIAL_OWN_VOLUME = true;
 // 別枠の音量 { v:1, bgm, se, amb }(0〜100)。つまみを動かした人だけ保存する。目盛りの聞こえ方は事件簿と同じ(100 = ゲームの音量 100)。
 const xmasSpecialVolumeKey = 'mh_xmas_special_volume_v1';
 const xmasSpecialVolumeKinds = [
-  {k:'bgm',label:'曲',icon:'🎵',gradient:'from-fuchsia-500 to-pink-500',ring:'border-fuchsia-400'},
-  {k:'se',label:'効果音',icon:'🔔',gradient:'from-cyan-500 to-indigo-500',ring:'border-indigo-400'},
-  {k:'amb',label:'環境音',icon:'🌬️',gradient:'from-emerald-500 to-teal-500',ring:'border-emerald-400'},
+  {k:'bgm',label:'曲',gradient:'from-fuchsia-500 to-pink-500',ring:'border-fuchsia-400'},
+  {k:'se',label:'効果音',gradient:'from-cyan-500 to-indigo-500',ring:'border-indigo-400'},
+  {k:'amb',label:'環境音',gradient:'from-emerald-500 to-teal-500',ring:'border-emerald-400'},
 ];
 // 無い・壊れている値は 50(社長「始めは50」r1223-592)。ゲームの音量が 0(消音)の時は、ここの値に関わらず鳴らさない。
 function xmasSpecialVolumeOf(raw) {
@@ -347,8 +347,8 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
     </header>}
     {volOpen && vol && <ModalSheet title="音量" onClose={()=>setVolOpen(false)}>
       <p className="mb-3 text-center text-[11px] font-bold">{Object.values(Audio_.novelOutLevels().gamePct).includes(0)?'ゲームの音量が 0 の音は、ここを上げても鳴りません':'この特別編の中だけの音量です'}</p>
-      <div className="space-y-3">{xmasSpecialVolumeKinds.map(({k,label,icon,gradient,ring})=>
-        <VolumeSlider key={k} label={label} icon={icon} value={vol[k]} onChange={x=>changeVol(k,x)} gradient={gradient} thumbRing={ring}/>)}</div>
+      <div className="space-y-3">{xmasSpecialVolumeKinds.map(({k,label,gradient,ring})=>
+        <VolumeSlider key={k} label={label} value={vol[k]} onChange={x=>changeVol(k,x)} gradient={gradient} thumbRing={ring}/>)}</div>
     </ModalSheet>}
     {!reading ? index ?
       <div style={{display:'grid',gap:9,overflowY:'auto',padding:'16px 5%'}}>
