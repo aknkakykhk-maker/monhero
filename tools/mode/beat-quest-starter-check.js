@@ -71,7 +71,10 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
     && Z.beatQuestStarterLineOk({ need: 'pickPixie' }, has) && !Z.beatQuestStarterLineOk({ need: 'notPickPixie' }, has) && Z.beatQuestStarterLineOk({}, no));
   ok('{pick}・{j1}・{j2}・{rest} を名前に置く({name} は残す)', Z.beatQuestStarterFill('{name}と{pick}、{j1}・{j2}・{rest}', has) === '{name}とピクシー、ライガー・スエゾー・ライガーとスエゾーとモッチー'); }
 { const src = read('monster-hero/data/assistants.js');
-  const lines = src.split('\n').filter((l) => /\{(pick|j1|j2|rest)\}/.test(l) && !/^\s*\/\//.test(l));
+  // 武器を受け取る場面の表(行が配列)は need を持たない。相棒がいない時でも名前の代わりの言葉が入る事を、ここで別に見る
+  const gift = src.slice(src.indexOf('const BEAT_QUEST_ARM_GIFT_LINES'), src.indexOf('// <beat-quest-story-ch1>')), none = { has: false, pickSp: '', pick: '相棒', j1: '仲間', j2: '仲間', rest: '' };
+  ok('武器を受け取る場面は、相棒を選ぶ前でも {pick}・{j1} が残らない', gift.length > 1000 && /\{pick\}/.test(gift) && !/\{(pick|j1|j2|rest)\}/.test(Z.beatQuestStarterFill(gift, none)) && /pick: '相棒', j1: '仲間'/.test(read('monster-hero/src/parts/39-beat-quest-starter.jsx')));
+  const lines = src.replace(gift, '').split('\n').filter((l) => /\{(pick|j1|j2|rest)\}/.test(l) && !/^\s*\/\//.test(l));
   ok('{pick} などは相棒を選んだ後だけの行(need:"pick" か "pickPixie")にしか無い', lines.length >= 8 && lines.every((l) => /need:"(pick|pickPixie)"/.test(l)), lines.length);
   ok('第1話に選ぶ行(pickHere)が1つ', (src.match(/pickHere:true/g) || []).length === 1);
   ok('台本の組み立てが出し分けを通す', /beatQuestStarterApply\(out\)/.test(src)); }
