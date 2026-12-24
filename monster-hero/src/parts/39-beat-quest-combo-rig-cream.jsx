@@ -1,6 +1,9 @@
 // ── クリームとたれの絵と、曲がる帯(合体技の場面で共通) ── 使う組: d34・d16
 // どちらも、立体の形から影とつやをつけて1度だけ焼く(メルホイップの立ち絵の、ケーキのクリームと同じ質感)
 // 使い方: stage.make の中で const { relief, roll, rope, peak, dab, drop } = beatQuestCreamForm(Q) / draw の中で const tower = beatQuestCreamTower(K)
+// たれの1画素: しょうゆだれのあめ色。うすい所ほど明るくすけ、厚い所ほどこい。q 厚み 0〜1・nx ny 面の向き → [赤, 緑, 青, 濃さ 0〜1]
+const beatQuestTarePixel = (q, nx, ny) => { const n = Math.hypot(nx, ny, 1), k = q ** 0.75, lit = 0.86 + 0.26 * Math.max(0, (-0.5 * nx - 0.62 * ny + 0.5) / n), thru = 0.3 * Math.max(0, (0.5 * nx + 0.7 * ny) / n), hi = Math.min(1, Math.max(0, (-0.42 * nx - 0.5 * ny + 0.76) / n) ** 90 + 0.75 * Math.max(0, (-0.2 * nx - 0.26 * ny + 0.945) / n) ** 420); // 急な面と、ゆるい面の、2つのつや
+  return [[250, 176], [164, 84], [52, 8]].map(([a, b], i) => (a + (b - a) * k) * lit + [150, 84, 20][i] * thru + 235 * hi).concat(Math.min(1, 0.5 + 0.46 * Math.min(1, k * 1.5) + hi)); };
 const beatQuestCreamForm = ({ make }) => {
   // 立体の形 z(x, y) → [高さ, くぼみの影 0〜1] か null。高さの差から面の向きを出し、左上の光と、下からの照り返し back(ふだんは草の緑)で塗る
   const relief = (w, h, fn, [dark, mid, lite], gloss = 0, back = [0.2, 1, 0.6]) => make(w, h, (c, W, H) => {
@@ -16,7 +19,9 @@ const beatQuestCreamForm = ({ make }) => {
   const cl2 = (v) => Math.max(0, Math.min(1, v));
   const dab = () => relief(200, 200, (x, y) => { const a = (x - 100) / 92, b = (y - 100) / 92, an = Math.atan2(b, a), r = Math.hypot(a, b), rim = 0.9 + 0.08 * Math.cos(an * 7 + r * 5); if (r >= rim) return null; const rg = Math.abs(Math.sin(an * 3.5 + r * 5.5)) ** 0.7; return [92 * Math.sqrt(1 - (r / rim) ** 2) + 14 * rg * r, 0.3 * (1 - rg) * r]; }, CREAM);
   const drop = () => relief(90, 110, (x, y) => { const v = y / 110, R = 40 * Math.sin(cl2(v * 1.02) ** 1.7 * 3.1416) ** 0.7, u = (x - 45) / (R || 1); return R > 1 && Math.abs(u) < 1 ? [Math.sqrt(1 - u * u) * R, 0] : null; }, CREAM, 0.8);
-  return { relief, CREAM, frac, cl2, roll, rope, peak, dab, drop };
+  // たれ: relief と同じ形の書き方。thick … いちばん厚い所の高さ
+  const glaze = (w, h, fn, thick) => make(w, h, (c, W, H) => { const Z = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = fn(x, y); Z[y * W + x] = v ? Math.max(0.01, v[0]) : 0; } const im = c.createImageData(W, H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!Z[i]) continue; const p = beatQuestTarePixel(Math.min(1, Z[i] / thick), (Z[i - 1] - Z[i + 1]) / 2, (Z[i - W] - Z[i + W]) / 2), rim = !Z[i - 1] + !Z[i + 1] + !Z[i - W] + !Z[i + W]; for (let j = 0; j < 3; j++) im.data[i * 4 + j] = p[j]; im.data[i * 4 + 3] = p[3] * (rim ? 130 : 255); } c.putImageData(im, 0, 0); });
+  return { relief, glaze, CREAM, frac, cl2, roll, rope, peak, dab, drop };
 };
 // 曲がる軸にそって、帯の絵を貼る。axis(u 0〜1) → [横, 縦, 太さ]。from・to … 描く所 / key … 帯の絵(縦につながる物)/ tip … 先の形(0 で無し)/ turn … 流れ / dark(u) … 暗くする所 / under … 帯の下に敷く色
 const beatQuestCreamTower = (K) => { const { g, U, cl, mix, X } = K;
@@ -28,3 +33,8 @@ const beatQuestCreamTower = (K) => { const { g, U, cl, mix, X } = K;
     if (tip) { const [x, y, w] = P[n], [xa, ya] = P[n - 1], an = Math.atan2(y - ya, x - xa) + Math.PI / 2, pk = X.tex('peak'), h = w * 1.02 * pk.height / pk.width * tip * 0.8; g.save(); g.translate(x, y); g.rotate(an); g.drawImage(pk, -w * 0.52, -h + w * 0.16, w * 1.04, h); g.restore(); return [x + Math.sin(an) * h * 0.8, y - Math.cos(an) * h * 0.8, an]; } return P[n]; };
   return tower;
 };
+// たれの帯: axis(u) → [横, 縦, 太さ] にそって、すけた色を重ねて塗る。まん中ほど厚くてこい。左上に、細いつや
+const beatQuestTareFlow = (K) => { const { g, mix } = K; return (axis, { n = 40, from = 0, to = 1 } = {}) => { if (to - from < 0.01) return; const P = [], F = []; for (let i = 0; i <= n; i++) { const u = mix(from, to, i / n), [x, y, w] = axis(u); P.push([x, y, w * Math.sqrt(Math.max(0.0004, 1 - Math.max(0, 1 - (to - u) / 0.07) ** 2))]); } // 先は丸く
+  for (let i = 0; i <= n; i++) { const p = P[Math.max(0, i - 1)], q = P[Math.min(n, i + 1)], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; F.push([-(q[1] - p[1]) / l, (q[0] - p[0]) / l]); }
+  const side = F[n >> 1][0] * -0.6 + F[n >> 1][1] * -0.8 > 0 ? 1 : -1, strip = (a, b, c, k = () => 1) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(P[i][0] + F[i][0] * P[i][2] * mix((a + b) / 2, a, k(i / n)), P[i][1] + F[i][1] * P[i][2] * mix((a + b) / 2, a, k(i / n))); for (let i = n; i >= 0; i--) g.lineTo(P[i][0] + F[i][0] * P[i][2] * mix((a + b) / 2, b, k(i / n)), P[i][1] + F[i][1] * P[i][2] * mix((a + b) / 2, b, k(i / n))); g.closePath(); g.fill(); };
+  for (const [w, c] of [[0.5, 'rgba(244,160,50,.55)'], [0.45, 'rgba(232,138,34,.5)'], [0.38, 'rgba(210,112,20,.5)'], [0.29, 'rgba(186,90,12,.45)'], [0.18, 'rgba(166,76,8,.4)']]) strip(-w, w, c); strip(-side * 0.42, -side * 0.3, 'rgba(255,190,96,.55)'); strip(side * 0.2, side * 0.3, 'rgba(255,252,240,.85)', (u) => Math.max(0, Math.sin(u * 19 + 0.6)) ** 0.5); }; };
