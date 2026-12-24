@@ -646,7 +646,8 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     // 助手ライフ・助手どうしの掛け合いは、時間帯が変わる時刻などに自分で mh_assistant_* を書く(日記・生活のリズム・掛け合いの記録)。カードの保存とは関係ないので数えない(2026-11-11 部長ソランド)
     const OWN_WRITERS = /^mh_assistant_/;
     //   mh_alf_masmon_share_sent_v1 … 助手ライフ(56-assistant-life-friend-masmon-share.jsx の ALF_MS_SENT_KEY)が、フレンドへ見せる中身を前に送った時刻の印を自分で書く。カードの対戦が書いた物ではない(2026-12-23 窓口の決め)
-    const OTHER_OK = new Set(['mh_screen_trail_v1', 'mh_alf_masmon_share_sent_v1']);
+    //   mh_expedition_v1 … 遠征(45-expedition-core.jsx)。画面が見えている間、どの画面にいても1分ごとに時間をためて自分で書く。カードの対戦が書いた物ではない(2026-12-24 遠征の公開)
+    const OTHER_OK = new Set(['mh_screen_trail_v1', 'mh_alf_masmon_share_sent_v1', 'mh_expedition_v1']);
     const changed = Object.keys(before).filter((k) => !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k) && before[k] !== after.all[k]);
     check('⑧ カードバトル以外の保存キーを書き換えていない(ビートPの残高を除く)', changed.length === 0, changed.join(', '));
     const added = Object.keys(after.all).filter((k) => !(k in before) && !k.startsWith('mh_card_') && k !== BEAT_KEY && !OTHER_OK.has(k) && !OWN_WRITERS.test(k) && !volatile.test(k));
