@@ -2,7 +2,7 @@
 //   node --require tools/ci/no-production.js tools/<検査>.js
 // run-checks.js が検査を起動するときに必ず付ける。検査の側に書くことは無い。
 //
-// ・ブラウザ(playwright)と node の通信のうち、本番の Supabase 宛てだけを「つながらない」にする。
+// ・ブラウザ(playwright の Chromium・WebKit・Firefox と、直接起こした Chromium)と node の通信のうち、本番の Supabase 宛てだけを「つながらない」にする。
 //   検査が自分で返事を決めている通信(page.route の fulfill)は、外へ出ないので今までどおり動く。
 // ・CI では、これに加えて機械そのものの名前の表(/etc/hosts)でも止める(compiled-check.yml)。ここを通らない起動も外へ出られない。
 // ・本番とのつながりをわざと確かめる検査は、下の ALLOW に名前と理由を書く。
@@ -46,8 +46,51 @@ function watch(context) {
   if (process.env.MH_PRODUCTION_LOG || process.env.MH_PRODUCTION_SAY === '1') context.on('requestfailed', r => { if (new URL(r.url()).host === HOST && /REFUSED|UNSAFE_PORT/.test(r.failure()?.errorText || '')) note(`${r.method()} ${new URL(r.url()).pathname}`); });
   return context;
 }
+// WebKit と Firefox には、名前の引き先を変える起動の設定が無い。画面(context)ごとに、本番宛てだけを断る(2026-12-24 この2つは素通りだった)。
+// 検査が後から決めた見本の返事(page.route の fulfill)の方が先に効く。「そのまま通す」(continue・fetch)だけは、本番宛てなら断る
+const at = (url, host) => { try { return new URL(url).host === host; } catch { return false; } };
+function noPassing(target, host) {
+  if (!target || target.__mhNoPassing) return;
+  Object.defineProperty(target, '__mhNoPassing', { value: true });
+  const route = target.route.bind(target), unroute = target.unroute.bind(target), wrapped = new WeakMap();
+  target.route = (match, handler, ...rest) => {
+    if (!wrapped.has(handler)) wrapped.set(handler, (r, request) => {
+      if (at(r.request().url(), host)) {
+        const refuse = () => { note(`${r.request().method()} ${new URL(r.request().url()).pathname}`); return r.abort('connectionrefused'); };
+        r.continue = refuse;
+        r.fetch = async () => { note(`${r.request().method()} ${new URL(r.request().url()).pathname}`); throw Error('本番の Supabase への通信を止めました'); };
+      }
+      return handler(r, request);
+    });
+    return route(match, wrapped.get(handler), ...rest);
+  };
+  target.unroute = (match, handler) => unroute(match, handler && (wrapped.get(handler) || handler));
+}
+async function fence(context, host = HOST) {
+  await context.route((url) => url.host === host, (r) => { note(`${r.request().method()} ${new URL(r.request().url()).pathname}`); return r.abort('connectionrefused'); });
+  if (context.routeWebSocket) await context.routeWebSocket((url) => url.host === host, (ws) => { note('WebSocket'); ws.close(); });
+  noPassing(context, host);
+  const newPage = context.newPage.bind(context);
+  context.newPage = async (...a) => { const page = await newPage(...a); noPassing(page, host); return page; };
+  context.on('page', (page) => noPassing(page, host));
+  for (const page of context.pages()) noPassing(page, host);
+  return context;
+}
+function guardOther(type) {
+  if (!type || done.has(type)) return;
+  done.add(type);
+  const launch = type.launch.bind(type), persistent = type.launchPersistentContext.bind(type);
+  type.launch = async options => {
+    const browser = await launch(options);
+    const make = browser.newContext.bind(browser);
+    browser.newContext = async (...a) => fence(await make(...a));
+    return browser;
+  };
+  type.launchPersistentContext = async (...a) => fence(await persistent(...a));
+}
 const done = new WeakSet();
 function guard(playwright) {
+  if (playwright) { guardOther(playwright.webkit); guardOther(playwright.firefox); }
   const type = playwright && playwright.chromium;
   if (!type || done.has(type)) return playwright;
   done.add(type);
@@ -68,6 +111,12 @@ function install() {
     const out = load.call(this, request, ...rest);
     return /(^|[\\/])playwright(-core)?([\\/](index(\.js)?)?)?$/.test(request) ? guard(out) : out;
   };
+  // playwright を通さず、Chromium を自分で起こす道具(docs/progress の測りの道具など)
+  const child = require('child_process'), start = child.spawn;
+  child.spawn = function (file, args, ...rest) {
+    if (/(^|[\\/])(chromium|chrome|google-chrome|headless_shell|chrome-headless-shell)[\w.-]*$/i.test(String(file)) && Array.isArray(args) && !args.some(a => String(a).includes(HOST))) args = launchOptions({ args }).args;
+    return start.call(this, file, args, ...rest);
+  };
   // node から直接出す通信
   const stop = url => { note(`node ${url.pathname}`); return Object.assign(Error(`本番の Supabase への通信を止めました: ${url.pathname}`), { code: 'ECONNREFUSED' }); };
   const target = input => { try { const u = new URL(typeof input === 'string' || input instanceof URL ? input : input.url); return u.host === HOST ? u : null; } catch { return null; } };
@@ -84,4 +133,4 @@ function install() {
   }
 }
 if (!ALLOW[command]) install();
-module.exports = { HOST, ALLOW, launchOptions };
+module.exports = { HOST, ALLOW, launchOptions, fence };

@@ -31,7 +31,11 @@ const asSrc = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js')
 const block = (asSrc.match(/\/\/ <beat-quest-story-ch1>[\s\S]*?\nconst beatQuestStoryScript[^\n]*\n/) || [])[0];
 if (!block) { console.log('NG: data/assistants.js に BEAT_QUEST_STORY_CH1 と beatQuestStoryScript が無い'); process.exit(1); }
 const CHN = Number(process.env.BQ_CH) || 1;
-const box = {}; vm.runInNewContext(`${block}\nthis.CH=BEAT_QUEST_STORY_CH${CHN}; this.base=(beatQuestStoryChapters().slice(0, ${CHN - 1}).reduce((a, c) => a + c.episodes.length, 0)); this.scriptAll=beatQuestStoryScript;`, box);
+// 読み返しには、武器を受け取る場面もつながる(39-beat-quest-arm-gift.jsx)。行の数を合わせるため、同じ表から同じ順に足す
+const giftLines = (asSrc.match(/const BEAT_QUEST_ARM_GIFT_LINES = [\s\S]*?\n\}\);\n/) || [])[0];
+if (!giftLines) { console.log('NG: data/assistants.js に BEAT_QUEST_ARM_GIFT_LINES が無い'); process.exit(1); }
+const giftFn = "const beatQuestArmGiftScript = (no, when) => (BEAT_QUEST_ARM_GIFT_LINES[when === 'after' ? `${no}after` : no] || []).map(([who, e, t, fx]) => (who ? { who, e, t, fxText: fx } : { band: true, fxText: fx, gift: true }));\n";
+const box = {}; vm.runInNewContext(`${giftLines}${giftFn}${block}\nthis.CH=BEAT_QUEST_STORY_CH${CHN}; this.base=(beatQuestStoryChapters().slice(0, ${CHN - 1}).reduce((a, c) => a + c.episodes.length, 0)); this.scriptAll=beatQuestStoryScript;`, box);
 const CH = box.CH;
 box.scriptOf = (no) => box.scriptAll(box.base + no); // 章の中の話の番号 → 通し番号
 const EPS = CH.episodes.map((e) => e.no);
@@ -62,6 +66,8 @@ const SHOTS = CHN > 1 ? [
   [10, s10.length - CH.outEnd.length - 1, 'ep10-end'],
   [10, s10.length - CH.outEnd.length, 'outend-first'],
   [10, s10.length - 1, 'outend-last'],
+  ...[1, 2, 3].map((n) => [n, box.scriptOf(n).findIndex((l) => l.gift), `ep${n}-gift`]),
+  [3, box.scriptOf(3).findLastIndex((l) => l.gift), 'ep3-gift-after'],
 ];
 (async () => {
   let chromium;
@@ -70,7 +76,7 @@ const SHOTS = CHN > 1 ? [
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   if (SHOT_DIR) fs.mkdirSync(SHOT_DIR, { recursive: true });
   try {
-    const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 600, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: W < 600, deviceScaleFactor: Number(process.env.SHOT_DPR) || 1 });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
