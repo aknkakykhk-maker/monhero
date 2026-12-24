@@ -3,11 +3,11 @@
 //   曲の前に beatQuestRushPower で「成績ごとの1手のダメージ」を本体の戦いの計算から出しておき、演奏中は足し算と引き算だけにする(重さ)。
 //   落ちる物は 39-beat-quest-farm.jsx。曲を最後まで終えた時に1回だけ渡す。途中でやめたら何も渡さない(窓口 12/24)
 // first … 1体目の体力(手下の何倍か) / up … 1体倒すごとに増える分 / bossEvery … 何体ごとにボスか / bossHp … ボスの体力
-// loot … 1体から落ちる物と経験値の量(クエストバトルの何倍か。渡す側の beatQuestRushSettle が読む)
+// loot … HARD の曲で1体から落ちる物と経験値の量(クエストバトルの何倍か)。HARD・演奏80%の1時間が、クエストバトルの80%と同じくらいになる数
 // turnSec … 戦いの1手にあたる秒 / keep … 敵の番と守りの分を引いた残り / hitSec … 味方が攻撃する間 / cells … 攻撃までの目盛り
-const BEAT_QUEST_RUSH = Object.freeze({ first: 0.22, up: 0.15, bossEvery: 6, bossHp: 2, turnSec: 8, keep: 0.75, hitSec: 4, cells: 8, loot: 0.5 });
-// 難しい曲ほど、1体から落ちる物と経験値の数が増える(社長 r1223-429)。倒す数と、武器のレア度の割合は変えない。loot にさらに掛ける
-const BEAT_QUEST_RUSH_DIFF = Object.freeze({ EASY: 1, NORMAL: 1.15, HARD: 1.3, EXPERT: 1.5, MASTER: 1.75, HELL: 2, SINGULARITY: 2 });
+const BEAT_QUEST_RUSH = Object.freeze({ first: 0.22, up: 0.15, bossEvery: 6, bossHp: 2, turnSec: 8, keep: 0.75, hitSec: 4, cells: 8, loot: 0.31 });
+// 難しい曲ほど、1体から落ちる物と経験値の数が増える(社長 r1223-429)。倒す数と、武器のレア度の割合は変えない。loot にさらに掛ける。HARD が基準の1倍(r1223-461)・SINGULARITY は HELL より上(r1223-460)
+const BEAT_QUEST_RUSH_DIFF = Object.freeze({ EASY: 0.6, NORMAL: 0.8, HARD: 1, EXPERT: 1.2, MASTER: 1.4, HELL: 1.6, SINGULARITY: 1.8 });
 const beatQuestRushDiffMul = (id) => (Object.hasOwn(BEAT_QUEST_RUSH_DIFF, id) ? BEAT_QUEST_RUSH_DIFF[id] : 1);
 const beatQuestRushMulText = (id) => `落ちる物 ×${beatQuestRushDiffMul(id).toFixed(2).replace(/0$/, '')}`; // 「×1.0」「×1.35」
 const BEAT_QUEST_RUSH_RATES = Object.freeze([0, 0.4, 0.6, 0.7, 0.8, 0.9, 1]);
@@ -54,7 +54,7 @@ const beatQuestRushHitOf = (power, rate) => {
   return power.hits[i - 1] + (power.hits[i] - power.hits[i - 1]) * (r - R[i - 1]) / (R[i] - R[i - 1]);
 };
 // 始める。notes … 叩く数の合計 / sec … 曲の長さ / allies … 攻撃する子の数。looks … 出てくる手下の並び(画面が使う)
-const beatQuestRushStart = ({ no, diff = 'EASY', seed, power, notes, sec, allies = 3, looks = [] }) => {
+const beatQuestRushStart = ({ no, diff = 'HARD', seed, power, notes, sec, allies = 3, looks = [] }) => {
   const n = Math.max(1, Math.floor(Number(notes) || 0)), s = Math.max(1, Number(sec) || 0), hits = Math.max(1, Math.min(n, Math.round(s / BEAT_QUEST_RUSH.hitSec)));
   const hp = beatQuestRushHp(power.hp, 0);
   return { no, diff, seed: seed >>> 0, power, notes: n, hits, allies: Math.max(1, allies), looks, per: (s / BEAT_QUEST_RUSH.turnSec) * BEAT_QUEST_RUSH.keep / hits,

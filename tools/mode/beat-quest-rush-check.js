@@ -33,7 +33,7 @@ const flat = { hp: 100, hits: Q.BEAT_QUEST_RUSH_RATES.map((r) => r * 100) };
 { const { R, end } = song(1, flat, 60, 0.8); assert.equal(Q.beatQuestRushEnd(R), null); const n = R.kills.length; end.kills.push('boss'); assert.equal(R.kills.length, n); eq(Object.keys(end).sort(), ['diff', 'kills', 'loot', 'no', 'rate', 'seed']); }
 // 難しい曲ほど落ちる量だけ増え、倒す数は変わらない。知らない難易度は1倍
 { const by = (diff) => { const R = Q.beatQuestRushStart({ no: 1, diff, seed: 1, power: flat, notes: 600, sec: 120 }); for (let i = 0; i < 600; i++) Q.beatQuestRushTap(R, i % 5 ? 1 : 0); return Q.beatQuestRushEnd(R); }, ids = ['EASY', 'NORMAL', 'HARD', 'EXPERT', 'MASTER', 'HELL', 'SINGULARITY'], l = ids.map(by);
-  l.forEach((x, i) => { assert.equal(x.kills.length, l[0].kills.length); if (i) assert(x.loot >= l[i - 1].loot, ids[i]); }); assert(l[5].loot > l[0].loot); assert.equal(l[0].loot, T.loot); assert.equal(by('x').loot, T.loot); assert.equal(by('constructor').loot, T.loot); }
+  l.forEach((x, i) => { assert.equal(x.kills.length, l[0].kills.length); if (i) assert(x.loot > l[i - 1].loot, ids[i]); }); assert.equal(l[2].loot, T.loot, 'HARD が1倍'); assert.equal(by('x').loot, T.loot); assert.equal(by('constructor').loot, T.loot); }
 // 変な値・叩く数が多すぎる/足りない時も止まらない
 { const R = Q.beatQuestRushStart({ no: 1, seed: -1, power: flat, notes: 3, sec: 0 }); for (const w of [NaN, 9, -5, undefined, 1, 1]) Q.beatQuestRushTap(R, w); const e = Q.beatQuestRushEnd(R); assert(Number.isFinite(e.rate) && e.rate <= 1 && R.n === 3); assert(Q.beatQuestRushEnd(Q.beatQuestRushStart({ no: 1, seed: 1, power: flat, notes: 0, sec: 60 }))); assert.equal(Q.beatQuestRushEnd(null), null); }
 // 目盛りは0から増えて、攻撃で0へ戻る

@@ -43,7 +43,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
       {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}
       {pile.boss ? <div style={at([0, 0.12, 1.7])}><img src={beatQuestMonImg(last.bossLook)} alt="" draggable={false} style={{ transform: 'rotate(82deg)' }} /></div> : null}
       {pile.foes.map(({ sp, at: p }, i) => <div key={`f${i}`} style={at(p.slice(0, 2))}><img src={beatQuestMonImg(sp)} alt="" draggable={false} style={{ transform: `rotate(${p[2]}deg)` }} /></div>)}
-      <div className="bqrr-t" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 0, marginLeft: 0 }}><small>第{last.run.no}話・{last.song.displayName}・{last.difficulty.id}</small><b style={{ width: 'auto' }}>{last.run.kills.length}</b><span>体 撃破</span>{beatQuestRushDiffMul(last.run.diff) > 1 ? <em data-bqrr-mul>{beatQuestRushMulText(last.run.diff)}</em> : null}</div>
+      <div className="bqrr-t" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 0, marginLeft: 0 }}><small>第{last.run.no}話・{last.song.displayName}・{last.difficulty.id}</small><b style={{ width: 'auto' }}>{last.run.kills.length}</b><span>体 撃破</span>{beatQuestRushDiffMul(last.run.diff) !== 1 ? <em data-bqrr-mul>{beatQuestRushMulText(last.run.diff)}</em> : null}</div>
       {g && g.best ? <div className="bqrr-new" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 'auto' }}>最高記録</div> : null}
     </div>
     <div className="bqrr-low">
@@ -54,7 +54,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
           {mats.map(([k, n]) => <div key={k} className="bqrr-d"><img src={BEAT_QUEST_MAT_ART[k]} alt="" draggable={false} /><span>{BEAT_QUEST_RUSH_MAT_NAMES[k] || '素材'}<u>×{n}</u></span></div>)}
           {g.shard > 0 ? <div className="bqrr-d"><img src={BEAT_QUEST_MAT_ART.shard} alt="" draggable={false} /><span>かけら<u>×{g.shard}</u></span></div> : null}
           {g.ticket > 0 ? <div className="bqrr-d"><img src={BEAT_QUEST_MAT_ART.ticket} alt="" draggable={false} /><span>修行チケット<u>×{g.ticket}</u></span></div> : null}
-          {g.common > 0 ? <div className="bqrr-d c"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#2f7a4a" stroke="#d9f5c8" strokeWidth="3" /><path d="M24 11l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="#fff3b0" /></svg><span>共通経験値<u>+{g.common.toLocaleString()}</u></span><small>好きな子に振れる</small></div> : null}
+          {g.common > 0 ? <div className="bqrr-d c"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#2f7a4a" stroke="#d9f5c8" strokeWidth="3" /><path d="M24 11l4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="#fff3b0" /></svg><span>共通経験値<u>+{g.common.toLocaleString()}</u></span><small>好きな1体に使える</small></div> : null}
           {!last.run.kills.length ? <p className="bqrr-msg">1体も倒せませんでした。<br />やさしい難易度から試してみましょう</p> : null}</> : null}
       </div>
       <div className="bqrr-ft"><button type="button" disabled={busy} onClick={onBack}>← 話へ戻る</button><button type="button" disabled={busy} onClick={onPick}>曲を選ぶ</button>{last.state === 'failed' ? <button type="button" className="go" onClick={() => beatQuestRushSave(last)}>受け取り直す</button> : <button type="button" className="go" disabled={busy} onClick={onAgain}>もう一回 ▶︎</button>}</div>
