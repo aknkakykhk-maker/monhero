@@ -3137,7 +3137,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
-        <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+        <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}
