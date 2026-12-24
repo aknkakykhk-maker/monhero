@@ -26,7 +26,11 @@ const BQF_CSS = `
 @media(prefers-reduced-motion:reduce){.bqf .bqf-stage>img.pop{animation:none}}`;
 const BQF_WIDE_CSS = `
 .bqf{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto 1fr auto auto}.bqf>.mhqg-hd{grid-column:1/-1}.bqf .bqf-stage{grid-column:1;grid-row:2/5;min-height:0}
-.bqf .bqf-rows{grid-column:2;overflow-y:auto;padding-top:6px}.bqf :is(.bqf-list,.bqf-foot){grid-column:2}.bqf .bqf-row{min-height:68px}`;
+.bqf .bqf-rows{grid-column:2;overflow-y:auto;padding-top:6px}.bqf :is(.bqf-list,.bqf-foot){grid-column:2}.bqf .bqf-row{min-height:68px}
+/* 低い横(高さ320。縦横ボタンで回した時も同じ)でも、強化と重ねるの2段が見えるように詰める */
+@media(max-width:340px),(max-height:340px){.mhqg.bqf>.mhqg-hd{padding-top:0}.bqf .bqf-stage{gap:8px;padding:4px 6px 4px 58px}.bqf .bqf-stage>img{max-width:40%}.bqf .bqf-stage h3{font-size:15px;word-break:auto-phrase}.bqf .bqf-stage p{font-size:11px;word-break:auto-phrase}.bqf .bqf-stage .at{font-size:20px}
+ .bqf .bqf-rows{padding-top:0}.mhqg.bqf .bqq-tb{padding:0 10px 2px}.bqf .bqf-row{grid-template-columns:32px minmax(0,1fr) 88px;gap:6px;min-height:50px;padding:1px 8px;margin-bottom:2px;font-size:11px;line-height:1.3}.bqf .bqf-row>:is(img,svg){width:32px;height:32px}.bqf .bqf-row b{font-size:13px}.mhqg.bqf .bqf-row .mhg-plate{height:44px;min-height:44px;padding:0 4px;font-size:12px}
+ .bqf .bqf-list{padding:2px 10px}.bqf .bqf-list button{flex-basis:44px;height:44px}.bqf .bqf-foot{padding:2px 10px 5px}.bqf .bqf-foot .mhg-plate{min-height:44px;padding-block:2px}}`;
 const bqfPct = (v) => { const n = v * 100; return `${n >= 10 || Math.abs(n - Math.round(n)) < 0.05 ? Math.round(n) : n.toFixed(1)}%`; };
 
 // 持ち物へ入らなかった物の行き先
