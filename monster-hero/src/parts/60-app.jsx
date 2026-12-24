@@ -21939,7 +21939,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           );
           const faceImg = (id) => <img src={`images/monster-icons/face/${id}.png`} alt="" draggable={false}/>;
           // 新しい見た目(印が入の時だけ): 板の絵を、自分のマスモンと編成の子にする。印は彫った印(絵文字は使わない)
-          const refresh = homeRefreshOn(), seal = refresh?{paw:<RefreshMbSeal id="paw"/>,look:<RefreshMbSeal id="look"/>,note:<RefreshMbSeal id="note"/>,grow:<RefreshMbSeal id="grow"/>}:{}, mark = refresh?{friend:<GameMark id="friend" size={22}/>,home:<GameMark id="home" size={22}/>,turn:<GameMark id="turn" size={22}/>}:{};
+          const refresh = homeRefreshOn(), seal = refresh?{paw:<RefreshMbArt seal id="solo_monplush"/>,look:<RefreshMbArt seal id="furn_bookshelf"/>,note:<RefreshMbArt seal id="beatPoint"/>,grow:<RefreshMbArt seal id="buddy_trait_seed"/>}:{}, mark = refresh?{friend:<RefreshMbArt id="cardPackTicket"/>,home:<RefreshMbArt id="mb_pasture"/>,turn:<RefreshMbArt id="mb_auto"/>}:{};
           const trio = refresh ? (masuMons.length?masuMons.slice(0,3).map(x=>({key:x.id,base:ALL_PLAYER_MONSTERS[x.baseId],masu:x})).filter(x=>x.base):refreshRosterMons(monsterRosterIds,masuMons,3)) : null;
           const showBeat = RELEASE_FLAGS.rhythmMulti===true;
           const showMonsucBox = typeof msxOpenBox==='function'&&typeof msxReleased==='function'&&msxReleased();
