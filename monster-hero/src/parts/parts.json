@@ -472,8 +472,12 @@
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-golem.jsx",
+      "role": "ビートクエストの合体技で共通の、ゴーレムの切り分け(肩・肘・こぶし・胴・頭・足)。焼く beatQuestGolemArt と、描く beatQuestGolemKit(焼けるこぶし・持つ物・こぶしの場所)"
+    },
+    {
       "file": "39-beat-quest-combo-s-d03.jsx",
-      "role": "ビートクエストの合体技の場面 d03(モッチー + ゴーレム)。ゴーレムの切り分け(肩・肘・こぶし)と夕焼け・石臼の絵も、この場面だけの物としてここに置く"
+      "role": "ビートクエストの合体技の場面 d03(モッチー + ゴーレム)。夕焼け・石臼の絵も、この場面だけの物としてここに置く"
     },
     {
       "file": "39-beat-quest-combo-scene.jsx",
