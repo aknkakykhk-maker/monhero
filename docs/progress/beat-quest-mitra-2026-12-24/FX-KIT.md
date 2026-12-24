@@ -69,7 +69,7 @@ d10・d20 は、使っている所が今の版の流れの中で見つからな�
 
 ## 技の絵の共通の部品(`39-beat-quest-combo-fx.jsx`)
 
-stage に `sheets: ['fire']`・make に `...beatQuestFxArt(Q)`・描く時は `beatQuestFxKit(K)`。
+stage に `sheets: ['fire']`・make に `...beatQuestComboFxArt(Q)`・描く時は `beatQuestComboFxKit(K)`。
 
 | 描く物 | 何 |
 |---|---|

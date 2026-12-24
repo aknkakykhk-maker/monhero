@@ -485,7 +485,7 @@
     },
     {
       "file": "39-beat-quest-combo-fx.jsx",
-      "role": "ビートクエストの合体技で共通の、技の絵(3本爪・拳の衝撃・2色のうず・炎や輪の青と橙・集中線の地)。焼く beatQuestFxArt と、描く beatQuestFxKit"
+      "role": "ビートクエストの合体技で共通の、技の絵(3本爪・拳の衝撃・2色のうず・炎や輪の青と橙・集中線の地)。焼く beatQuestComboFxArt と、描く beatQuestComboFxKit"
     },
     {
       "file": "39-beat-quest-combo-turn.jsx",
