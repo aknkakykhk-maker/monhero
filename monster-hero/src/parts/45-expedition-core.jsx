@@ -177,7 +177,8 @@ const updateExpedition = (change) => expeditionTurn(async () => {
 const EXPEDITION_LEAD_KEY = '__mh_expedition_lead__';
 const expeditionWatchTime = (onTime) => {
   if (typeof document === 'undefined') return () => {};
-  const me = `${Math.random()}`, locks = typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks : null;
+  // 画面ごとの番号。Math.random は使わない(撮り比べは乱数の順番を固定しているので、1回引くだけで助手の居場所などが全部ずれて見える)
+  const me = `${Date.now()}-${quickLoopNow()}-${typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : ''}`, locks = typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks : null;
   let stopped = false, lead = false, last = 0, release = null, waiting = null;
   const visible = () => document.visibilityState === 'visible';
   const count = () => {
