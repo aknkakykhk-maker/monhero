@@ -231,7 +231,7 @@
 | beat-quest-fx-board-20261224 | ビークエくん42 | claude/beat-quest-fx-board-20261224 | 5bdd5923958218e251c11661851ed48aef314530 | 2026-12-24 20:10 | 2026-12-24 20:55 | 処理中 | [#10754](https://github.com/aknkakykhk-maker/monhero/pull/10754) | 効果の板・三色だんご・始めの大写し(印は切) |
 | beat-quest-d02-t15-20261224 | ビークエくん17 | claude/beat-quest-d02-t15-20261224 | e704607a5e6e59ad0e70bc634395765769287fcd | 2026-12-24 19:46 | 2026-12-24 20:17 | 準備済み | 未作成 | 部品の差し替えと検査が済み。送る |
 | ochinai4-se-clip | オチナイくん4 | claude/enemy-special-sound-clip-20261224 | a1c150ba2fbdf40d838a4924a9817381125fbc00 | 2026-12-24 20:26 | 2026-12-24 20:26 | 準備済み | 未作成 | 敵の必殺技の音の割れ・claude/enemy-special-sound-clip-20261224・手元471本OK・見た目は変わらない |
-| no-prod-all-browsers-1224 | シクミくん2 | claude/no-prod-all-browsers-1224 | 6d79e4e5ade2403928e95f80f5e2a470abe3e117 | 2026-12-24 20:58 | 2026-12-24 20:58 | 準備済み | [#10753](https://github.com/aknkakykhk-maker/monhero/pull/10753) | 本番へ出ない仕組みを WebKit などにも。#10743 の後。CI 全部成功 |
+| no-prod-all-browsers-1224 | シクミくん2 | claude/no-prod-all-browsers-1224 | 6d79e4e5ade2403928e95f80f5e2a470abe3e117 | 2026-12-24 20:58 | 2026-12-24 20:58 | 保留 | [#10753](https://github.com/aknkakykhk-maker/monhero/pull/10753) | CI 全部成功。#10743 の後に束で入れるのを待つ(列をふさがないため保留) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
