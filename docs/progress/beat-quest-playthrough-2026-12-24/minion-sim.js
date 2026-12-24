@@ -1,0 +1,9 @@
+// 道中の敵: いま(全種族から抽選)と、案(話ごとに2〜3種)で、手ごたえが変わるかを本体の式で数える
+const fs=require('fs'),path=require('path'),R=path.resolve(__dirname,'../../../tools/mode')+'/';
+let src=fs.readFileSync(R+'beat-quest-measure.js','utf8').replace("part('39-beat-quest-turn')","part('39-beat-quest-turn').replace('const pickSp = ','if (Array.isArray(boss.minions)) { const own = boss.minions.filter((sp) => !mine.has(sp)); if (own.length) pool = own.concat(own); }\\n  const pickSp = ').replace(\"kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate\",\"!boss.minions && kind === 'minion' && rnd() < BEAT_QUEST_RARE_MINION.rate\").replace('const foes = [mk(\\'minion\\'), mk(beatQuestRunSecondKind(rnd()))','const foes = [mk(\\'minion\\'), mk(boss.mimic ? \\'mimic\\' : beatQuestRunSecondKind(rnd()))')");
+const f=R+'.minion-sim-tmp.js';fs.writeFileSync(f,src);let M;try{M=require(f)}finally{fs.unlinkSync(f)}
+const {Q,fight,prepare,recommended,fieldOf}=M;
+const PLAN={1:['BqNoise'],2:['Mocchi','Plant','Ham'],3:['Plant','Ham','Mocchi'],4:['Suezo','Ghost','Plant'],5:['Ham','Plant','Mocchi'],6:['Ghost','Mocchi','Plant'],7:['Ghost','BqNoise','Monol'],8:['BqBandMember','BqNoise'],9:['Ham','Golem','KenshiMocchi'],10:['Monol','Plant','Mocchi']};
+const N=200;console.log('話 | 今: 手下までの番/残り体力/勝ち | 案 | 手下ごとの(番/減る体力)');
+for(let no=1;no<=10;no++){const set=prepare({lv:Math.max(1,no),...recommended(no),field:M.fieldOf?M.fieldOf(no):undefined});const run=(patch)=>{let t=0,l=0,w=0;for(let s=1;s<=N;s++){const boss={...Q.beatQuestStoryBossOf(no),...patch};const r=fight(set,{boss,seed:s,mean:.7,story:no});t+=r.per.slice(0,2).reduce((a,b)=>a+b,0);l+=r.left;w+=r.win}return [(t/N).toFixed(1),(l/N*100).toFixed(0)+'%',(w/N*100).toFixed(0)+'%'].join('/')};
+console.log(no,'|',run({}),'|',run({minions:PLAN[no],mimic:no===8}),'|',PLAN[no].map(sp=>sp+' '+run({minions:[sp]})).join('  '));}

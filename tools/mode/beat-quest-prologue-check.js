@@ -43,6 +43,12 @@ const L = (w) => plain(check(`beatQuestStoryLines(1,"${w}")`)), mid = L('mid'), 
 assert.ok(L('start').length <= 23, `1戦目までの行 ${L('start').length}`); assert.equal(mid.length, 21); // 相棒を選んだ後だけの1行(噴水のふち)は、ここでは出ない
  assert.equal(boss.length, 2); assert.ok(mid[0].bg && mid[0].bgm && boss[0].bg);
 assert.ok(!L('start').some(l=>[...mid,...boss].some(x=>x.t&&x.t===l.t))); assert.deepEqual(L('all'), [...L('start'), ...mid, ...boss, ...L('end')]);
+// 読み返しだけ、ボスの前の後(第3話の大剣は終わりの頭)に、武器を受け取る場面がつながる。遊んでいる時の並びは変わらない
+vm.runInContext('var beatQuestArmGiftScript = (no, when, read) => (no === 3 || when === "before" ? [{ gift: when, read }] : []);', scope);
+{ const of = (n, w) => plain(check(`beatQuestStoryLines(${n},"${w}")`)), at = (l, k) => l.findIndex((x) => x.gift === k), a1 = of(1, 'all'), a3 = of(3, 'all');
+  assert.equal(at(a1, 'before'), a1.length - of(1, 'end').length - 1); assert.equal(a1.at(at(a1, 'before')).read, true); assert.equal(at(a3, 'after'), a3.length - of(3, 'end').length - 1); assert.ok(at(a3, 'before') < at(a3, 'after'));
+  assert.equal(a3[at(a3, 'after')].bgm, of(3, 'end')[0].bgm, '終わりの曲は、大剣の場面の頭から'); for (const w of ['start', 'mid', 'boss', 'end']) for (const n of [1, 3]) assert.ok(!of(n, w).some((x) => x.gift)); }
+vm.runInContext('beatQuestArmGiftScript = undefined;', scope);
 assert.equal(plain(check('beatQuestLiveStoryOf("bq_ch1_ep1_mid").script')).length, 21);
 assert.equal(plain(check('beatQuestLiveStoryOf("bq_ch1_ep2_plaza").script')).length, 5); assert.ok(!check('beatQuestLiveStoryOf("bq_ch1_ep3_plaza")'));
 assert.ok(!check('beatQuestLiveStoryOf("bq_ch2_ep1_prologue")'));
