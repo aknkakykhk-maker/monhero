@@ -1367,6 +1367,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   //   この部品はゲームの起動時から置かれていて、閉じているあいだは何も描かない。開くたびに決める(起動時に1回だけ決めていたので、
   //   開いたときには演出が終わっていて出なかった・2026-11-08 オクリモノ3が見つけた assistant-life-browser-check ⑩)
   const openNow = !!(st.open && st.loaded);
+  const friendNew = typeof useAssistantLifeFriendNew === 'function' ? useAssistantLifeFriendNew(openNow) : false; // 開いたらホームの赤い点を消す
   // 扉の音だけは、開く前に読んでおく(開いてから読むと、その日の最初の扉に間に合わず音なしになる)。ゲームを開いて落ち着いてから1回
   React.useEffect(() => { if (!rfLifeSeOn()) return undefined; const t = setTimeout(() => SeKit.load(['lf-door', 'lf-door-s']), 5000); return () => clearTimeout(t); }, []);
   React.useEffect(() => {
@@ -1637,7 +1638,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   const icons = (
     <div className="mhl-icons" role="tablist" data-assistant-life-icons>
       {(uiV2 ? assistantLifeUiV2Tabs() : [['house', '🏡', '家'], ['where', '📋', '居場所'], ['friends', '🤝', '友情'], ['items', '🎒', '道具'], ...(typeof alfEnabled === 'function' && alfEnabled() ? [['visit', '🏘', 'フレンド']] : [])]).map(([k, ic, label]) => (
-        <button key={k} type="button" role="tab" aria-selected={tab === k} data-assistant-life-icon={k} data-long={label.length >= 4 ? '1' : undefined} className={tab === k ? 'on' : ''} onClick={() => { if (uiV2) { setMapFocusPlace(null); setMapFocusAssistantId(null); setGiftOpen(false); } setTab(k); setRoomId(null); }}><i>{ic}</i>{label}</button>))}
+        <button key={k} type="button" role="tab" aria-selected={tab === k} data-assistant-life-icon={k} data-long={label.length >= 4 ? '1' : undefined} className={tab === k ? 'on' : ''} onClick={() => { if (uiV2) { setMapFocusPlace(null); setMapFocusAssistantId(null); setGiftOpen(false); } setTab(k); setRoomId(null); }} style={k === 'visit' ? { position: 'relative' } : undefined}><i>{ic}</i>{label}{k === 'visit' && friendNew ? <AlfNew style={{ position: 'absolute', right: 0, top: 0 }}/> : null}</button>))}
     </div>);
   const header = (
     <div className="mhl-hdr" style={{ paddingTop: land ? 6 : 'calc(8px + env(safe-area-inset-top))' }}>
