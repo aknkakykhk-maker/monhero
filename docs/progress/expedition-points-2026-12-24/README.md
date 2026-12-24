@@ -117,4 +117,4 @@
 ## 続き
 
 - たまる速さを強さで決める案: `SPEED.md`
-- 受け取りの演出の動画: `遠征-受け取りの演出-縦.mp4`・`-横.mp4`(作り直し: `node docs/progress/expedition-points-2026-12-24/return-fx.js`)
+- 受け取りの演出(豪華版・音つき)・旅の記録・出てくる子: `JOURNEY.md`
