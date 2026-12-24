@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { // フロリエルの試合の技18個の専用の演出(社長 r1223-305)。演出だけなので、まとめて出す時まで書きためる(§0)
+    date: "2026-12-24 13:05", type:'update', group:'success', status:'new', releaseFlag:'fxBundle', title:'フロリエルの試合の技に、専用の演出',
+    items:[
+      'モンヒロサクセスの大会で、フロリエルの18個の技が、名前に合った動き・光・音になりました。',
+      '技の強さと、勝ち負けの決まり方は変わりません。',
+    ],
+  },
   { // r1223-181・r1223-187(社長「右のコンボ数とかとレーンがかぶって見えなくなる」→「両方入れる」)・r1223-214(社長の選択「3つとも直す」)
     date: "2026-12-24 11:28", seenAliases:['update-1df4mzz'], type:'update', group:'rhythm', status:'new', helpId:'rhythm-singularity', title:'SINGULARITY と横の画面で、ノーツが見やすくなりました',
     items:[
