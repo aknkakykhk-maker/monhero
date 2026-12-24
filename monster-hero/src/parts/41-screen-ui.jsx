@@ -281,6 +281,15 @@ const ensureModalSheetCss = () => {
 const ModalSheetButton = ({ kind = '', back = false, className = '', children, ...rest }) => (
   <button type="button" className={`mh-msheet-btn ${kind} ${className}`} {...(back ? { 'data-mh-back': '' } : {})} {...rest}>{children}</button>
 );
+// 画面の中に手書きした窓を、下のタブ・上の帯より上へ出す(2026-12-24 r1223-290)。
+//   画面の箱の中の fixed は、z-index をいくつにしても箱の重なり順に閉じこめられ、あとから描かれる下のタブ(HomeRefreshNav)が上に乗る。
+//   窓の根をこれで包み、z-index は MODAL_Z の段から選ぶ。
+//   .mh-screen-shell の外へ出るので、共通の画面から開く窓は根に `mh-ontop${refreshWindowClass()}` を付ける(新しい見た目の色が同じに当たる)。検査: tools/ui/tabbed-window-tap-check.js
+//   出し先は body でなく、画面全体の根(.mh-app)の直下。body へ出すと画面テーマ(data-mh-theme)の色が外れ、「🔄横」でも窓だけ回らない
+const windowOnTop = (node) => {
+  const target = typeof document === 'undefined' ? null : document.querySelector('.mh-app[data-mh-view-rotation]') || document.body;
+  return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
+};
 const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
