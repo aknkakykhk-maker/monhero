@@ -1,6 +1,41 @@
 // 光の輪に花が咲くまで。タイトル・台本・絵は入口を押すまで読み込まない。
 const XMAS_SPECIAL_OPEN = true;
 const xmasSpecialKey = 'mh_xmas_special_2026_v1';
+// 特別編の音量を、事件簿と同じ「ゲームの音量とは別枠」にするか(r1223-578・社長の返事待ち)。ここ1か所で入・切。切の間は、ゲームの音量に従い、「音量」のボタンも出ない。
+const XMAS_SPECIAL_OWN_VOLUME = false;
+// 別枠の音量 { v:1, bgm, se, amb }(0〜100)。つまみを動かした人だけ保存する。目盛りの聞こえ方は事件簿と同じ(100 = ゲームの音量 100)。
+const xmasSpecialVolumeKey = 'mh_xmas_special_volume_v1';
+const xmasSpecialVolumeKinds = [
+  {k:'bgm',label:'曲',icon:'🎵',gradient:'from-fuchsia-500 to-pink-500',ring:'border-fuchsia-400'},
+  {k:'se',label:'効果音',icon:'🔔',gradient:'from-cyan-500 to-indigo-500',ring:'border-indigo-400'},
+  {k:'amb',label:'環境音',icon:'🌬️',gradient:'from-emerald-500 to-teal-500',ring:'border-emerald-400'},
+];
+// はじめは小さめから: ゲームの音量が 30〜50 の人(初期値は 30)は 50。それより大きい人はその大きさのまま。自分で 30 より下げている人は、その小ささを守る。
+const xmasSpecialVolumeStart = pct => !Number.isFinite(pct) ? 50 : pct<30 || pct>50 ? pct : 50;
+function xmasSpecialVolumeOf(raw,game) {
+  const at=(n,d)=>Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):d;
+  const bgm=xmasSpecialVolumeStart(game?.bgm),se=xmasSpecialVolumeStart(game?.se);
+  return {v:1,bgm:at(raw?.bgm,bgm),se:at(raw?.se,se),amb:at(raw?.amb,se)};
+}
+function useXmasSpecialVolume() {
+  const [vol,setVol]=useState(null);
+  const timer=useRef(null);
+  useEffect(()=>{
+    if (!XMAS_SPECIAL_OWN_VOLUME) return undefined;
+    let alive=true;
+    const start=raw=>{ if (alive) setVol(xmasSpecialVolumeOf(raw,Audio_.novelOutLevels().gamePct)); };
+    storeGet(xmasSpecialVolumeKey,null,false).then(start,()=>start(null));
+    return ()=>{ alive=false; Audio_.setNovelVolume(null); };
+  },[]);
+  useEffect(()=>{ if (vol) Audio_.setNovelVolume({bgm:Math.pow(vol.bgm/100,4),se:Math.pow(vol.se/100,3),amb:Math.pow(vol.amb/100,3),clock:0}); },[vol]);
+  const change=(k,n)=>{
+    const next={...vol,[k]:Math.max(0,Math.min(100,Math.round(Number(n)||0)))};
+    setVol(next);
+    clearTimeout(timer.current);
+    timer.current=setTimeout(()=>{ storeSet(xmasSpecialVolumeKey,next,false).catch(()=>{}); },300);
+  };
+  return [vol,change];
+}
 const xmasArtFiles = {
   armed: 'images/xmas-special-2026/armed.webp',
   bare: 'images/xmas-special-2026/bare.webp',
@@ -152,6 +187,8 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
   const [unsaved,setUnsaved] = useState(false);
   const [hide,setHide] = useState(false);
   const [index,setIndex] = useState(false);
+  const [vol,changeVol] = useXmasSpecialVolume();
+  const [volOpen,setVolOpen] = useState(false);
   const latestWrite = useRef(null);
   const insertImage=useRef(null);
   const [readyFile,setReadyFile]=useState(null);
@@ -301,11 +338,20 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
     {(!hide || (!cg && !showInsert)) && <header aria-hidden={hide||undefined} style={hide?{visibility:'hidden'}:undefined}>
       <button onClick={()=>reading ? setReading(false) : index ? setIndex(false) : onClose()}>← {reading||index?'表紙':backTo}へ</button>
       {reading ? <>
-        <span>{book[chapter][0].split('「')[0]}</span>
+        <span style={vol?{margin:'0 auto'}:undefined}>{book[chapter][0].split('「')[0]}</span>
         {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}
+        {vol && <button data-xmas-special-volume onClick={()=>setVolOpen(true)}>音量</button>}
         <button onClick={()=>setHide(true)}>絵を見る</button>
-      </> : <span>クリスマス特別編</span>}
+      </> : <>
+        <span>クリスマス特別編</span>
+        {vol && <button data-xmas-special-volume onClick={()=>setVolOpen(true)}>音量</button>}
+      </>}
     </header>}
+    {volOpen && vol && <ModalSheet title="音量" onClose={()=>setVolOpen(false)}>
+      <p className="mb-3 text-center text-[11px] font-bold">{Object.values(Audio_.novelOutLevels().gamePct).includes(0)?'ゲームの音量が 0 の音は、ここを上げても鳴りません':'この特別編の中だけの音量です'}</p>
+      <div className="space-y-3">{xmasSpecialVolumeKinds.map(({k,label,icon,gradient,ring})=>
+        <VolumeSlider key={k} label={label} icon={icon} value={vol[k]} onChange={x=>changeVol(k,x)} gradient={gradient} thumbRing={ring}/>)}</div>
+    </ModalSheet>}
     {!reading ? index ?
       <div style={{display:'grid',gap:9,overflowY:'auto',padding:'16px 5%'}}>
         {book.slice(0,last+1).map(([title],ch)=><button className="mhg-plate thin" key={title} onClick={()=>open(ch)}>{title}</button>)}
