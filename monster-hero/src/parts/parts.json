@@ -543,8 +543,44 @@
       "role": "ビートクエストの合体技の舞台道具(r1223-381・382)。場面の前に1度だけ焼く世界の絵(夜・雲・月・稲妻・煙・割れる空)と、手足に切り分けて動く体・しなる敵・光の柱・爆発"
     },
     {
+      "file": "39-beat-quest-combo-fx.jsx",
+      "role": "ビートクエストの合体技で共通の、技の絵(3本爪・拳の衝撃・2色のうず・炎や輪の青と橙・集中線の地)。焼く beatQuestComboFxArt と、描く beatQuestComboFxKit"
+    },
+    {
+      "file": "39-beat-quest-combo-cuts.jsx",
+      "role": "ビートクエストの合体技の場面の型(d10 の5場面: 開き・走り・1発・とどめ・結び)。組で変えるのは、色・技の形・体の動きだけ。焼く beatQuestCutArt と、描く beatQuestCutKit"
+    },
+    {
+      "file": "39-beat-quest-combo-turn.jsx",
+      "role": "ビートクエストの合体技で共通の、正面だけの立ち絵を斜め横向きに焼き直す道具(beatQuestTurn)。目・鼻・口・胸の毛を向く側へ寄せ、輪郭は動かさない"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-run.jsx",
+      "role": "ビートクエストの合体技で共通の、四つ足の子の全力の走り(beatQuestRunKit)。横を向いた胴と、ひじ・ひざ・足首で曲がる4本の足を、立ち絵の絵と色から組む"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-yggdrasil.jsx",
+      "role": "ビートクエストの合体技の場面で使う、ユグドラシルの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-mel-whip.jsx",
+      "role": "ビートクエストの合体技の場面で使う、メルホイップの切り分け(動かす部品の形)。使う場面より前に置く"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d34.jsx",
+      "role": "ビートクエストの合体技の場面 d34(ユグドラシル + メルホイップ)。クリームの塔・森の絵もこの中。2体の切り分けは 39-beat-quest-rig-*.jsx。表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d08.jsx",
+      "role": "ビートクエストの合体技の場面 d08(ゴーレム + ライガー)。型は 39-beat-quest-combo-cuts.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d01.jsx",
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-golem.jsx",
+      "role": "ビートクエストの合体技で共通の、ゴーレムの切り分け(肩・肘・こぶし・胴・頭・足)。焼く beatQuestGolemArt と、描く beatQuestGolemKit(焼けるこぶし・持つ物・こぶしの場所)"
     },
     {
       "file": "39-beat-quest-combo-rig-float.jsx",
@@ -565,6 +601,10 @@
     {
       "file": "39-beat-quest-combo-r-suezo.jsx",
       "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d06.jsx",
+      "role": "ビートクエストの合体技の場面 d06(スエゾー + ゴーレム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-r-mia-dreamy.jsx",
