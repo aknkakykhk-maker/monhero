@@ -221,3 +221,53 @@ for (const args of [
   [...sample, '--force']
 ]) assert.throws(() => parse(args));
 console.log('書き込みは明示した時だけ。保留・PR指定・未知の引数・記録漏れを含め14通り確認');
+
+// もう待っていない行を外す(merge-sweep.js)。GitHub の代わりに、枝の含む・含まないを表で渡す。
+const { sweep, reader, run } = require('./merge-sweep');
+{
+  const S = c => c.repeat(40), slug = info.slug;
+  const line = (id, sha, state, number, note = '記録') => `| ${id} | 担当 | work/${id} | ${sha} | 2026-12-20 00:02 | 2026-12-20 00:03 | ${state} | ${number ? `[#${number}](https://github.com/${slug}/pull/${number})` : '未作成'} | ${note} |\n`;
+  const P = (number, ref, sha, state, merged_at = null) => ({ number, state, merged_at, head: { ref, sha, repo }, base: { ref: 'main', repo } });
+  // contains: 'a...b' の組は a が b を含む
+  const fake = (pulls, contains, broken = false) => p => {
+    if (broken) throw Error('GitHub が読めない');
+    let m;
+    if ((m = /compare\/(\w+)\.\.\.(\w+)\?/.exec(p))) return { ahead_by: contains.includes(`${m[1]}...${m[2]}`) ? 0 : 1 };
+    if ((m = /pulls\/(\d+)$/.exec(p))) { const x = pulls.find(a => a.number === Number(m[1])); if (!x) throw Error('無い PR'); return x; }
+    if ((m = /pulls\?state=all.*head=(.*)$/.exec(p))) return pulls.filter(a => decodeURIComponent(m[1]) === 'aknkakykhk-maker:' + a.head.ref);
+    if (/pulls\?state=open/.test(p)) return pulls.filter(a => a.state === 'open');
+    throw Error('読み取り先が不正 ' + p);
+  };
+  const states = t => Object.fromEntries(t.split('\n').filter(l => l.startsWith('| ')).slice(2).map(l => l.split(' | ')).map(c => [c[0].slice(2), c[6]]));
+  const go = (t, pulls, contains, broken) => sweep(t, reader(fake(pulls, contains, broken), slug), now);
+  const bundle = P(50, 'claude/merge-batch-1', S('9'), 'open');
+  const pulls = [bundle, P(1, 'work/closed', S('1'), 'closed'), P(2, 'work/merged', S('2'), 'closed', '2026-12-20T10:00:00Z'), P(3, 'work/live', S('3'), 'open'),
+    P(6, 'work/later', S('6'), 'closed', '2026-12-20T10:00:00Z'), P(8, 'work/byref', S('8'), 'closed')];
+  const table = header + line('closed', S('1'), '準備済み', 1) + line('merged', S('2'), '処理中', 2) + line('inmain', S('4'), '準備済み') + line('inbundle', S('5'), '準備済み')
+    + line('later', S('7'), '準備済み', 6) + line('byref', S('8'), '準備済み') + line('hand', S('5'), '保留') + line('live', S('3'), '準備済み', 3);
+  const contains = [`main...${S('4')}`, `${S('9')}...${S('5')}`], r = go(table, pulls, contains);
+  assert.deepEqual(states(r.text), { closed: '保留', merged: 'マージ済み', inmain: 'マージ済み', inbundle: '保留', later: '準備済み', byref: '保留', hand: '保留', live: '準備済み' });
+  assert(r.text.includes('2026-12-20 19:00 | マージ済み | [#2]') && r.text.includes('00:03 | マージ済み | 未作成'), 'マージの時刻は GitHub の物。分からなければ元のまま');
+  assert(r.text.includes(line('live', S('3'), '準備済み', 3)) && r.text.includes(line('hand', S('5'), '保留')), '動かさない行は1字も変えない');
+  assert.equal(go(r.text, pulls, contains).moved.length, 0, '2回通しても増えない');
+  // 列をふさいでいた行が外れ、後ろの人が取れる
+  const blocked = header + line('closed', S('1'), '準備済み', 1) + row('a');
+  assert.throws(() => apply(blocked));
+  assert(apply(go(blocked, pulls, []).text).includes('担当a | work/a'));
+  // 束のその後
+  const inB = go(header + line('inbundle', S('5'), '準備済み'), pulls, contains).text;
+  assert.equal(states(go(inB, [{ ...bundle, state: 'closed' }], []).text).inbundle, '準備済み', '束が入らずに閉じたら列に戻す');
+  assert.equal(states(go(inB, [{ ...bundle, state: 'closed', merged_at: '2026-12-20T10:00:00Z' }], [`main...${S('5')}`]).text).inbundle, 'マージ済み');
+  // 送っている途中の行・読めない時は動かさない
+  assert.equal(go(header + line('busy', S('5'), '処理中'), pulls, [...contains, `main...${S('5')}`]).moved.length, 0);
+  assert.equal(go(table, pulls, contains, true).moved.length, 0);
+  // 開き直した PR があれば、前に閉じた物では外さない
+  assert.equal(go(header + line('byref', S('8'), '準備済み'), [P(8, 'work/byref', S('8'), 'closed'), P(9, 'work/byref', S('8'), 'open')], []).moved.length, 0);
+  // 書き込み: 見るだけの時は書かない。ぶつかったら読み直す
+  let puts = 0;
+  const store = { get: () => ({ sha: 'x', text: table }), put: () => { if (++puts === 1) throw Error('先にほかの人が更新しました'); } };
+  const opt = { store, gh: fake(pulls, contains), slug, log: () => {}, now: () => now };
+  run({ ...opt, write: false }); assert.equal(puts, 0);
+  run({ ...opt, write: true }); assert.equal(puts, 2);
+  console.log('閉じた・main に入った・束に入った行だけを外し、束が閉じたら戻す。途中の行・読めない時・開き直した PR は動かさない');
+}
