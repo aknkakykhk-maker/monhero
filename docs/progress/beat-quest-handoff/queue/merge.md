@@ -221,7 +221,7 @@
 | r1223-192 | シラセくん5 | claude/door-no-slab-20261224 | 810256c177ef9ed80bf386485f09c86de5f17ce0 | 2026-12-24 07:40 | 2026-12-24 07:57 | マージ済み | [#10684](https://github.com/aknkakykhk-maker/monhero/pull/10684) | スタート画面の板なし。写真・文・WebKit OK 済み【急ぎ・窓口の許可で先に進める】【07:57 マージ係8: #10684 で main へ】 |
 | r1223-189 | ヘヤくん4 | claude/home-talk-mark-1224 | 4d340364605eb05d8a658ece64e7ee77b736a485 | 2026-12-24 07:47 | 2026-12-24 07:47 | 保留 | [#10685](https://github.com/aknkakykhk-maker/monhero/pull/10685) | ミハリの確認と写真のOK待ち |
 | r1223-194 | ジュンイ | claude/beat-rank-all-20261224 | eb8fb713e873a6092e3073027b4de3e9fbd1e203 | 2026-12-24 08:46 | 2026-12-24 09:20 | 処理中 | [#10689](https://github.com/aknkakykhk-maker/monhero/pull/10689) | 送信前。現在のPRの先端 0de486a44beb6fc0a3c58170282fda7330d5515d。CIで落ちた320・375幅を直した。社長の写真OK r1223-209・ミハリOK・SQL適用済み |
-| r1223-209 | エンセイ | claude/quick-loop-time | fd64d38c7cc18a87fc94f6f878bed046121ff9c1 | 2026-12-24 09:26 | 2026-12-24 09:26 | 準備済み | 未作成 | 1周の時間の記録。検査済み・ミハリ待ち |
+| r1223-209 | エンセイ | claude/quick-loop-time | 07461aa6f7feb71ade8373c37e168542d267bccb | 2026-12-24 09:26 | 2026-12-24 09:40 | 準備済み | 未作成 | ミハリ10のOKあり。#10689 と並べてPRを作る許可(窓口) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
