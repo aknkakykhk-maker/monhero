@@ -7,8 +7,8 @@ const G = path.join(__dirname, '..', '..', 'monster-hero'), read = (f) => fs.rea
 const ctx = { console }; vm.createContext(ctx);
 const show = read('39-beat-quest-ex-show.jsx'), pure = show.slice(0, show.indexOf('const BQE_CSS')) + show.slice(show.indexOf('// 場面の節目の音'), show.indexOf('// 場面。log は'));
 const se = read('39-beat-quest-fx-se.jsx'), ex = read('39-beat-quest-ex.jsx');
-vm.runInContext(`const beatQuestElOf = () => 'fire';\n${ex}\n${read('39-beat-quest-combo.jsx')}\n${read('39-beat-quest-combo-lines.jsx')}\n${read('24-battle-fx-boost-sheets.jsx')}\n${se.slice(0, se.indexOf('// 当たりの音 ['))}\n${pure}
-this.Z = { BEAT_QUEST_EX, BEAT_QUEST_COMBOS, BEAT_QUEST_COMBO_LINES, BEAT_QUEST_COMBO_LOOK, BEAT_QUEST_EX_LOOK_OF, BEAT_QUEST_EX_LOOKS, BEAT_QUEST_EX_EL, BATTLE_FX_BOOST_SHEETS, beatQuestExPlan, beatQuestExBeats, beatQuestExSe };`, ctx);
+vm.runInContext(`const beatQuestElOf = () => 'fire';\n${ex}\n${read('39-beat-quest-combo.jsx')}\n${read('39-beat-quest-combo-lines.jsx')}\n${read('39-beat-quest-combo-stage.jsx')}\n${read('39-beat-quest-combo-s-d01.jsx')}\n${read('39-beat-quest-combo-r-suezo.jsx')}\n${read('39-beat-quest-combo-s-d05.jsx')}\n${read('39-beat-quest-combo-scene.jsx')}\n${read('24-battle-fx-boost-sheets.jsx')}\n${se.slice(0, se.indexOf('// 当たりの音 ['))}\n${pure}
+this.Z = { BEAT_QUEST_COMBO_SCENES, BEAT_QUEST_EX, BEAT_QUEST_COMBOS, BEAT_QUEST_COMBO_LINES, BEAT_QUEST_COMBO_LOOK, BEAT_QUEST_EX_LOOK_OF, BEAT_QUEST_EX_LOOKS, BEAT_QUEST_EX_EL, BATTLE_FX_BOOST_SHEETS, beatQuestExPlan, beatQuestExBeats, beatQuestExSe };`, ctx);
 const Z = ctx.Z; let bad = 0; const ok = (v, t, more = '') => { if (!v) bad++; console.log(`${v ? 'OK' : 'NG'} ${t}${v ? '' : ` ${more}`}`); };
 const MOVES = ['ride', 'dash', 'slam', 'beam', 'rain', 'aura'], acts = Z.BATTLE_FX_BOOST_SHEETS.acts.sprites, lookOk = (l) => !!l && !!Z.BEAT_QUEST_EX_LOOKS[l.el] && MOVES.includes(l.move) && !!acts[`x-${l.bit}`];
 const miss = (list, f) => list.filter((x) => !f(x)).map((x) => x.id || x);
@@ -21,9 +21,14 @@ for (const [k, l] of Object.entries(Z.BEAT_QUEST_EX_LOOKS)) ok(['burst', 'orb', 
 const st = (c) => ({ members: c.sps.map((sp) => ({ sp })) }), files = new Set(), bads = [];
 for (const c of Z.BEAT_QUEST_COMBOS) for (const fresh of [true, false]) {
   const team = c.sps.map((_, i) => i), hit = c.parts.some((p) => p[0] === 'hit'), log = { k: 'ex', list: team.map((i) => ({ i, name: 'x', v: 0 })), combo: c.id, team, v: hit ? 500 : 0 }, P = Z.beatQuestExPlan(log, fresh), names = P.phases.map((p) => p[0]), look = Z.BEAT_QUEST_COMBO_LOOK[c.id];
-  if (names.includes('found') !== fresh || names[names.length - 1] !== (hit ? 'hit' : 'boon') || P.phases.some((p) => !(p[1] > 0) && p[0] !== 'found') || (!fresh && P.phases.reduce((n, p) => n + p[1], 0) > 9000)) bads.push(`${c.id}${fresh ? '' : '短'}`);
-  const A = { look: Z.BEAT_QUEST_EX_LOOKS[look.el], team, name: c.name, move: look.move, beats: Z.beatQuestExBeats(log, c, st(c)), kill: true }; for (const p of P.phases) for (const [at, src, db] of Z.beatQuestExSe(p, A)) { files.add(src); if (!(at >= 0) || !Number.isFinite(db)) bads.push(`${c.id} 音`); }
+  if (names.includes('found') !== fresh || names[names.length - 1] !== (P.sc ? 'scene' : hit ? 'hit' : 'boon') || P.phases.some((p) => !(p[1] > 0) && p[0] !== 'found') || (!fresh && P.phases.reduce((n, p) => n + p[1], 0) > 9000)) bads.push(`${c.id}${fresh ? '' : '短'}`);
+  const A = { look: Z.BEAT_QUEST_EX_LOOKS[look.el], team, name: c.name, move: look.move, scene: P.sc, beats: Z.beatQuestExBeats(log, c, st(c)), kill: true }; for (const p of P.phases) for (const [at, src, db] of Z.beatQuestExSe(p, A)) { files.add(src); if (!(at >= 0) || !Number.isFinite(db)) bads.push(`${c.id} 音`); }
 }
 ok(!bads.length, '場面の並び: 初めては「編み出した」まで・2回目からは短い(9秒まで)', [...new Set(bads)].join());
+{ const ng = []; for (const [id, x] of Object.entries(Z.BEAT_QUEST_COMBO_SCENES)) { const c = Z.BEAT_QUEST_COMBOS.find((y) => y.id === id), rows = c ? Z.BEAT_QUEST_COMBO_LINES[id][0].length : 0, used = x.flow.flatMap((f) => (Array.isArray(f) ? (f[2] === undefined ? [] : [f[2]]) : f === 'N' ? [] : [f])), segs = x.flow.filter(Array.isArray), end = Math.max(...segs.map((f) => f[1]));
+  if (!c || used.join() !== Array.from({ length: rows }, (_, i) => i).join()) ng.push(`${id} 掛け合いが順に全部出ない`); if (x.flow.filter((f) => f === 'N').length !== 1) ng.push(`${id} 名前が1回でない`);
+  if (segs[0][0] !== 0 || segs.some((f, i) => i && f[0] !== segs[i - 1][1])) ng.push(`${id} 場面がとぎれる`); const last = x.hits[x.hits.length - 1]; if (!x.hits.length || x.hits.some((h, i) => i && h <= x.hits[i - 1]) || last >= end) ng.push(`${id} 当たる時刻`);
+  for (const [k, lim] of [['again', 6000], ['key', 2000]]) if (!(x[k][0] >= 0 && x[k][1] <= end && x[k][1] - x[k][0] <= lim && x[k][0] < last && last < x[k][1])) ng.push(`${id} ${k}`); if (x.se.some(([at]) => !(at >= 0 && at <= end))) ng.push(`${id} 音の時刻`); }
+ok(Object.keys(Z.BEAT_QUEST_COMBO_SCENES).length >= 1 && !ng.length, `作り込んだ場面(${Object.keys(Z.BEAT_QUEST_COMBO_SCENES).length}組): 掛け合いが順に全部出る・つながる・2回目用と決まる瞬間の区切りに最後の当たりが入る`, ng.join(' / ')); }
 const none = [...files].filter((f) => !fs.existsSync(path.join(G, f))); ok(files.size > 10 && !none.length, `使う音のファイルが全部ある(${files.size}本)`, none.join());
 console.log(bad ? `\nNG ${bad} 件` : '\n全部 OK'); process.exit(bad ? 1 : 0);

@@ -14160,7 +14160,7 @@ const beatQuestPrologueRows = (no) => {
 };
 // 第2話の後の、画面の外の広場のやりとり(前は届いたソフトの中にあった文のまま・資料 OPENING.md「広場の幕間」)
 const BEAT_QUEST_STORY_PLAZA = Object.freeze([
-  { band:true, bg:"monhero_plaza_evening", bgm:"melo_seasons_of_a_little_plaza", frame:"none", fxText:"画面に、登場人物の紹介が流れる", holdMs:1500 },
+  { band:true, bg:"monhero_plaza_evening", bgm:"melo_seasons_of_a_little_plaza", frame:"none", roll:[["mua","勇者の幼なじみ"],["atsu","宿屋のお手伝い（エプロン姿）"],["kiki","旅の記録所の係"],["dra","自称・伝説の勇者"]], fxText:"画面に、登場人物の紹介が流れる", holdMs:1500 },
   { who:"mua", e:"surprise", t:"……え、待って待って。この子、あたしぢゃん！？ｗ" },
   { who:"atsu", e:"happy", t:"俺もいる笑 エプロンしてるし笑" },
   { who:"momosuke", e:"troubled", t:"……もも、いなくない！？ w" },
@@ -14270,9 +14270,9 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
     { no: 1, title: "旅立ちの朝",
       // 2026-12-24 書き直し(社長 r1223-252「これでいい」・全文は OPENING-SCRIPT.md)。mid … 1戦目と2戦目の間・boss … 2戦目と3戦目の間に流す
       start: [
-        { bg:"<harmonia_room・仮>", who:"mua", e:"excited", fxText:"朝。みゅあが戸をたたく。足もとで相棒のもちまるも、まねをする。窓の外で朝の鐘が音もなく揺れている", holdMs:2500, t:"{name}、起きてー！ 今日、王様に呼ばれてる日だよ〜！" },
+        { bg:"<harmonia_room・仮>", who:"mua", e:"excited", bq0Se:["knock"], fxText:"朝。みゅあが戸をたたく。足もとで相棒のもちまるも、まねをする。窓の外で朝の鐘が音もなく揺れている", holdMs:2500, t:"{name}、起きてー！ 今日、王様に呼ばれてる日だよ〜！" },
         { who:"mua", e:"troubled", t:"……あ、鐘鳴ってないから寝坊しちゃったのか。てか、どこもかしこも音しないんだもん💦" },
-        { bg:"castle_hall", who:"npc_king", e:"normal", fxText:"ハーモニア城、王様の間。玉座の王様が、ゆっくりと口を開いた", holdMs:2500, t:"よくぞ来た、{name}よ。そなたを呼んだのは、ほかでもない" },
+        { bg:"castle_hall", stand:["mua","npc_king"], cut:"slide", who:"npc_king", e:"normal", fxText:"ハーモニア城、王様の間。玉座の王様が、ゆっくりと口を開いた", holdMs:2500, t:"よくぞ来た、{name}よ。そなたを呼んだのは、ほかでもない" },
         { who:"npc_king", e:"normal", t:"あれは、わしがまだ若く、ひげも生えそろっておらなんだころ……" },
         { who:"mua", e:"surprise", t:"ちょ、そこから！？ 王様、そっからの話なの！？ｗ" },
         { band:true, bgm:"__silence_bgm__", shake:true, holdMs:2000, fxText:"王様の話の途中。足もとが、ぐらりと揺れた。シャンデリアが大きく振れたのに、音はひとつもしない" },
@@ -14281,16 +14281,16 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"ごあいさつは後ほど！ 食べつくされたら、もう取りもどせません！" },
         { who:"npc_king", e:"normal", fxText:"王様は目を閉じたまま、気持ちよさそうに続けている", holdMs:2000, t:"……それでな、わしのひげが……" },
         { who:"mua", e:"surprise", t:"王様、まだしゃべってるしｗ {name}、行っちゃお！" },
-        { who:"takt", e:"normal", fxText:"城の中庭。噴水のまわりで、モンスターたちが鳴らない鐘を見上げている", holdMs:2000, t:"地下へは、わたくしたちだけでは心もとないです。中庭のみなさんに、力を借りましょう！" },
+        { stand:[], who:"takt", e:"normal", fxText:"城の中庭。噴水のまわりで、モンスターたちが鳴らない鐘を見上げている", holdMs:2000, t:"地下へは、わたくしたちだけでは心もとないです。中庭のみなさんに、力を借りましょう！" },
         { who:"mua", e:"excited", t:"いっぱいいるー！ ねぇ{name}、好きなの1体、連れてっちゃおうよ♪" },
         { pickHere:true, who:"takt", e:"normal", t:"いっしょに行く1体を、選んでください！" },
         { need:"pick", who:"mua", e:"happy", fxText:"{pick}は、迷わず{name}のとなりへ走ってきた", holdMs:2000, t:"よろしくね、{pick}！" },
         { need:"pick", bg:"bq_castle_cellar", who:"takt", e:"normal", fxText:"地下の暗がりで、こぼれた音符に小さな影がむらがっている", holdMs:2000, t:"曲に合わせて叩いてください。うまく叩けた分だけ、{pick}さんの技が強くなります！" },
       ],
       mid: [
-        { bg:"bq_castle_cellar", bgm:"melo_seasons_of_a_little_plaza", who:"npc_king", e:"normal", fxText:"1匹追いはらって、階段を上がる。上から、王様の声が聞こえてきた", holdMs:2000, t:"そうそう、昔この城の鐘守りがな、それはそれは良い声で歌う男で……おほん、なんでもない。それでな、わしのひげが……" },
-        { bg:"castle_hall", who:"npc_king", e:"normal", fxText:"玉座の間。王様は、誰もいない広間へ向かって話しつづけていた", holdMs:2000, t:"……というわけで、昨日のスープは少ししょっぱかった" },
-        { who:"mua", e:"surprise", t:"まだ話してた！？ あたしら、いま一戦してきたんだけど！？ｗ" },
+        { bg:"bq_castle_cellar", bgm:"melo_seasons_of_a_little_plaza", who:"npc_king", e:"normal", bq0Se:["steps"], fxText:"1匹追いはらって、階段を上がる。上から、王様の声が聞こえてきた", holdMs:2000, t:"そうそう、昔この城の鐘守りがな、それはそれは良い声で歌う男で……おほん、なんでもない。それでな、わしのひげが……" },
+        { bg:"castle_hall", stand:["npc_king"], cut:"slide", who:"npc_king", e:"normal", fxText:"玉座の間。王様は、誰もいない広間へ向かって話しつづけていた", holdMs:2000, t:"……というわけで、昨日のスープは少ししょっぱかった" },
+        { stand:["mua","npc_king"], who:"mua", e:"surprise", t:"まだ話してた！？ あたしら、いま一戦してきたんだけど！？ｗ" },
         { who:"npc_king", e:"normal", t:"おほん。本題じゃ。いま、世界じゅうの歌が、ひとつずつ消えておる" },
         { bgm:"<静かな曲・仮>", who:"npc_king", e:"normal", fxText:"城の窓の外で、鳴るはずの昼の鐘が、音もなく揺れている", holdMs:3000, t:"鐘は鳴らず、祭りの太鼓も黙りこんだ。このままでは、この国から音が無くなってしまう" },
         { who:"mua", e:"normal", fxText:"みゅあは、窓の外の鐘楼を、少しだけ長く見ていた", holdMs:2000, t:"鐘が鳴らない朝って、なんか……苦手なんだよね" },
@@ -14302,17 +14302,17 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"npc_king", e:"normal", fxText:"王様は満足そうにうなずき、小さな袋を差し出した", holdMs:2000, t:"うむ。では、旅の支度金と、さっきからよくしゃべる、この木のタクトを授けよう" },
         { who:"mua", e:"troubled", fxText:"袋の中には、パン2個ぶんほどのお金が入っていた", holdMs:2000, t:"……王様、これ、おこづかいぢゃんｗ" },
         { who:"npc_king", e:"normal", t:"国の財政もな、歌と一緒に、だいぶ静かになっておってな" },
-        { who:"dra", e:"excited", fxText:"その時、玉座の間の扉が勢いよく開いた", holdMs:1500, t:"待たせたな！ 伝説の勇者のおでが来たからには、もう安心だからな！" },
+        { bq0Se:["window"], who:"dra", e:"excited", fxText:"その時、玉座の間の扉が勢いよく開いた", holdMs:1500, t:"待たせたな！ 伝説の勇者のおでが来たからには、もう安心だからな！" },
         { who:"npc_king", e:"normal", t:"……そなたは、呼んでおらんが" },
-        { who:"dra", e:"troubled", fxText:"ドラは、来た道をそのまま走って帰っていった", holdMs:2000, t:"……お、おう。出直してくる！" },
+        { bq0Se:["steps"], who:"dra", e:"troubled", fxText:"ドラは、来た道をそのまま走って帰っていった", holdMs:2000, t:"……お、おう。出直してくる！" },
         { who:"takt", e:"normal", t:"あらためまして。わたくし、このタクトに住んでおります。タクトとお呼びください" },
         { who:"takt", e:"normal", t:"王様のお話が終わるまで、黙っているつもりだったんです。……終わらなかったので" },
         { who:"mua", e:"happy", t:"わかるー！ タクト、話わかるやつぢゃん♪" },
         { who:"takt", e:"normal", fxText:"タクトの光が、もう一度、地下への階段を指した", holdMs:2000, t:"では、つづきを。地下の奥に、もう少し大きいのが残っています" },
-        { need:"pick", who:"mua", e:"troubled", fxText:"噴水のふちで、{rest}が、じっと一行を見送っていた", holdMs:2500, t:"……うっ、あの目、ちょっと胸にくるんだけどｗ" },
+        { stand:["mua"], need:"pick", who:"mua", e:"troubled", fxText:"噴水のふちで、{rest}が、じっと一行を見送っていた", holdMs:2500, t:"……うっ、あの目、ちょっと胸にくるんだけどｗ" },
       ],
       boss: [
-        { who:"takt", e:"normal", fxText:"暗がりで、まるまるとしたハムが、こぼれた音符をもぐもぐ食べている", holdMs:2500, t:"旅のはじまりの戦いが、城の地下のねずみ退治……いえ、ハム退治。お約束ですね" },
+        { bq0Se:["munch"], who:"takt", e:"normal", fxText:"暗がりで、まるまるとしたハムが、こぼれた音符をもぐもぐ食べている", holdMs:2500, t:"旅のはじまりの戦いが、城の地下のねずみ退治……いえ、ハム退治。お約束ですね" },
         { who:"mua", e:"excited", t:"お約束でも全力でいこ！ {name}、練習のつもりでね♪" },
       ],
       end: [
@@ -19140,6 +19140,7 @@ const BEAT_QUEST_STORY_BG_STANDIN = Object.freeze([...Object.keys(BEAT_QUEST_STO
 // 台本に背景の行が無いが、場所が替わる所(第1話のボスの前 = 城の地下)
 //   第2章: 台本に背景の行が無いが場所が替わる所(宿屋・寄り道・仲間の話・ボスの前)。前の場面の背景を引き継がないよう、替わる所はみな書く
 const BEAT_QUEST_STORY_PART_BG = Object.freeze({ 1: Object.freeze({ boss: 'bq_castle_cellar' }),
+  3: Object.freeze({ boss: 'bq_village_day' }), // 宿屋の夜の次に、村はずれへ出る
   13: Object.freeze({ inn: 'bq2_inn_room_night', side: 'bq2_harbor_inn', boss: 'bq2_harbor_inn' }),
   14: Object.freeze({ side: 'bq2_library', boss: 'bq2_library' }),
   15: Object.freeze({ side: 'bq2_lighthouse_day', boss: 'bq2_pier' }),
@@ -19221,10 +19222,18 @@ const beatQuestStoryLines = (no, which) => {
     }
     ['chest', 'inn', 'side', 'companion', 'mid', 'boss'].filter((k) => !(split && which === 'start' && (k === 'mid' || k === 'boss'))).forEach((k) => seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null, k));
   }
+  // クリア後の読み返しには、武器を受け取る場面もつなぐ(読むだけ。武器は渡さない・39-beat-quest-arm-gift.jsx)。勝った後に受け取る話は、終わりの頭に
+  const gift = (when) => (which === 'all' && typeof beatQuestArmGiftScript === 'function' ? beatQuestArmGiftScript(no, when, true) : []);
+  seg(gift('before'), null);
   if (which === 'end' || which === 'all') {
     // 第120話の回想は戦闘を挟まないため、ここでだけ2回の復活と台詞を補う。
     if (which === 'all' && ep.battle) seg(ep.battle, 'boss');
-    seg(pick('end'), mEnd);
+    const from = out.length, after = gift('after'); seg(after, mEnd, 'after'); seg(pick('end'), after.length ? null : mEnd);
+    // 勝った後のお話は別に流すので、頭に背景が無い話は、始まり〜ボスの前の終わりの場所を引き継ぐ(無いと暗い幕だけで流れる)
+    if (which === 'end' && out[from] && !out[from].bg) {
+      const place = [...beatQuestStoryLines(no, 'start'), ...(split ? [...beatQuestStoryLines(no, 'mid'), ...beatQuestStoryLines(no, 'boss')] : [])].reduce((x, l) => (l && l.bg && l.bg !== 'none' ? l.bg : x), '');
+      if (place) out[from] = { ...out[from], bg: place };
+    }
     if (inNo === ch.episodes.length) seg(ch.outEnd, null);
   }
   // 最初の相棒(12/14)の行の出し分けと {pick}・{j1}・{j2}・{rest}(39-beat-quest-starter.jsx)。読めない所では相棒を選ぶ前の形

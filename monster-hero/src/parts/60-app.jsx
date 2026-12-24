@@ -3704,6 +3704,11 @@ function MonsterHeroGame() {
     const unread = Object.fromEntries(Object.keys(unreadIds).map(type => [type, unreadIds[type].length>0]));
     return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogMinorUnreadIds: minorUnread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
   }, [changelogSeen, showChangelog]);
+  // 本文(16-late-text.jsx の LATE_TEXT)は、窓を開いた時に読む。読めたらこの部品ごと描き直す
+  useLateText('changelog');
+  useEffect(() => { if (showChangelog) LATE_TEXT.load('changelog'); }, [showChangelog]);
+  useEffect(() => { if (showHelp) LATE_TEXT.load('help'); }, [showHelp]);
+  useEffect(() => { if (bootPhase !== 'GAME' || gameState !== 'HOME') return undefined; const id = setTimeout(LATE_TEXT.warm, 15000); return () => clearTimeout(id); }, [bootPhase, gameState]);
   const hasUnreadChangelog = changelogUnread.update || changelogUnread.issue || changelogUnread.event;
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
   const changelogUnreadCount = (changelogUnreadIds.update||[]).length + (changelogUnreadIds.issue||[]).length + (changelogUnreadIds.event||[]).length;
@@ -7221,6 +7226,7 @@ function MonsterHeroGame() {
     }); };
     for (const cue of bq0Cues) {
       if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'munch') { file('se-bq-k-teeth-1', -17); later(430, () => file('se-bq-k-teeth-2', -18)); } // もぐもぐ食べる音(戦いの音から)
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
       if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
       if (cue === 'bellFar') later(400, () => file('se-xmas-bell-toll-omen', -21)); // 回想の遠い鐘(同じ鐘を小さく)
@@ -21279,7 +21285,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <figcaption style={{fontWeight:900,fontSize:12,color:'#ffedd5',margin:'0 0 4px'}}>▶ 予告動画</figcaption>
                   <ChangelogVideo src={c.video} poster={typeof c.videoPoster==='string'?c.videoPoster:undefined}/>
                 </figure>}
-                {(c.items||[]).map((x,j)=><p key={j} style={{fontSize:12,color:'#fed7aa',margin:'3px 0'}}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
+                {!changelogItemsOf(c)&&<LateTextNote kind="changelog"/>}{(changelogItemsOf(c)||[]).map((x,j)=><p key={j} style={{fontSize:12,color:'#fed7aa',margin:'3px 0'}}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
                 </div>
               </details>);}),
             ...rows.map(row=>{
@@ -21327,7 +21333,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <figcaption style={{fontWeight:900,margin:'0 0 4px'}}>▶ 予告動画</figcaption>
                         <ChangelogVideo src={c.video} poster={typeof c.videoPoster==='string'?c.videoPoster:undefined}/>
                       </figure>}
-                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{/* 「■」で始まる行は、まとめた項目の中の見出し(元の項目の題)。・を付けず太字で出す(2026-12-06 r1206-024) */}{(c.items||[]).map((x,j)=>changelogItemHeading(x)?<p key={j} data-changelog-subhead style={{fontWeight:900,fontSize:'0.92em',color:'#fcd34d',margin:j?'10px 0 2px':'2px 0 2px'}}>{changelogItemHeading(x)}</p>:<p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
+                      {/* 本文は文節の切れ目だけで折る(2026-11-27 r1126-078・社長「文字の崩れ」) */}{/* 「■」で始まる行は、まとめた項目の中の見出し(元の項目の題)。・を付けず太字で出す(2026-12-06 r1206-024) */}{!changelogItemsOf(c)&&<LateTextNote kind="changelog"/>}{(changelogItemsOf(c)||[]).map((x,j)=>changelogItemHeading(x)?<p key={j} data-changelog-subhead style={{fontWeight:900,fontSize:'0.92em',color:'#fcd34d',margin:j?'10px 0 2px':'2px 0 2px'}}>{changelogItemHeading(x)}</p>:<p key={j}>・{typeof x==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={x}/>:x}</p>)}
                       {/* 本文の下に並べる見本の絵(2026-09-28・ユーザー提案「こんな感じに染色イメージを出したりしたらどう？」)。
                           gallery:[{ caption, image }] と書いたときだけ、見出しと絵を順に出す。
                           読めなかった絵は黙って消す(上の image と同じ)。助手の告知には出さない(告知は image の1枚だけ) */}
@@ -24628,7 +24634,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         )}
 
         {/* PROFILE */}
-        {gameState==='CASE_RECORDS'&&(<CasebookScreen onClose={()=>setGameState('HOME')} onHomeRefreshNavigate={onHomeRefreshNavigate} onReadPrologue={(id)=>openXmasStoryChapter(XMAS_STORY_CHAPTERS.find((c)=>c.scriptId===id))}/>)}
+        {gameState==='CASE_RECORDS'&&(<CasebookScreen onSpecialBgm={selectXmasSpecialBgm} onClose={()=>setGameState('HOME')} onHomeRefreshNavigate={onHomeRefreshNavigate} onReadPrologue={(id)=>openXmasStoryChapter(XMAS_STORY_CHAPTERS.find((c)=>c.scriptId===id))}/>)}
         {gameState==='PROFILE'&&(
           <ProfileScreen
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('profile');setGameState('CARD_TOP');}}
@@ -26833,7 +26839,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const storyZones=script.length>0;
         const storySub=storyZones?Math.max(0,Math.floor(Number(eventReplay.sub)||0)):0;
         // 下の窓に小さい顔の列を残すか(21-assistant.jsx の STORY_BOTTOM_KEEP_ROW。読めないときは残す=いまの形)
-        const storyKeepRow=typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW;
+        // ビートクエストのお話は、下の窓を木の板・紙・金の板の見た目にする(社長 r1223-482・483。色と形は 70-bootstrap.jsx の [data-event-story^="bq_"])。
+        //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
+        const storyBq=/^bq_/.test(String(eventReplay.id||''));
+        const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
         //   2026-11-03 社長「全てのイベントを変えてほしい」: イベント回想に並ぶお話すべてに出す(続きものは次のお話の題名も。単発は「おわり」だけ)
@@ -26969,13 +26978,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const storyLand=typeof window!=='undefined'&&window.innerWidth>window.innerHeight&&window.innerHeight<=500;
         // 札を寄せる幅(70-bootstrap.jsx の --story-fig-side-w と同じ式。窓の高さは測った値 --story-sheet-h を外側の箱から読む・4px は余らせる)
         const storyFigSideW=(()=>{if(!storyFigSide||storyLand||typeof window==='undefined')return 0;const rootEl=document.querySelector('[data-event-story]');const sh=parseFloat(rootEl?rootEl.style.getPropertyValue('--story-sheet-h'):'')||window.innerHeight*0.5;return Math.max(0,Math.min(window.innerWidth*0.3,150,(window.innerHeight-sh-44)*0.339))+12;})();
-        const storyBoxW=typeof window!=='undefined'?Math.min(window.innerWidth,448):390;
+        // ビートクエストの横画面は板を広げる。立ち絵が左右に立つお話・第0章は、絵に重ならないよう元の幅のまま
+        const storyWide=storyBq&&storyLand&&!bq0Route&&!script.some(l=>l&&l.stand);
+        const storyBoxW=typeof window!=='undefined'?Math.min(window.innerWidth,storyWide?640:448):390;
+        // 台詞の字の大きさ・顔の大きさ・顔の列の幅(ビートクエストは大きめ。第0章は地の文の帯と並ぶので字は今までどおり)
+        const storyFs=storyBq&&!bq0Route?15:13,storyFace=storyBq?100:92,storyFaceW=storyBq?(storyLand?104:108):storyLand?62:100;
         // 下部ゾーンは台詞の欄の左に話している助手の顔(縦 92px・横の低い画面は 0.6倍)があるので、そのぶん狭い
-        const storyCplBottom=Math.max(8,Math.floor((storyBoxW-64-(storyZones?(storyLand?62:100):0))/13)-(storyZones?4:2));
+        const storyCplBottom=Math.max(8,Math.floor((storyBoxW-64-(storyZones?storyFaceW:0))/storyFs)-(storyZones?4:2));
         // 吹き出しは幅が狭く、言葉の切れ目で折ると行の終わりが空きやすいので、さらに控えめに見込む(縦の 390 幅で1行12字)
         const storyCplBubble=Math.max(6,storyLand?Math.floor((storyBoxW-118)/12)-3:Math.floor((storyBoxW-156)/14)-4);
         // 折り方を決める1行の字数は、ページ分けの控えめな見込みではなく、実際の欄の幅から出す(欄の内側の幅÷字の大きさ。端の1字ぶんは余らせる)
-        const storyCapBottom=Math.floor((storyBoxW-64-(storyLand?62:100))/13-0.2);
+        const storyCapBottom=Math.floor((storyBoxW-64-storyFaceW)/storyFs-0.2);
         // 下の欄の顔は、全身の絵をまん中に出す話し手(storyFigure)にも置く(r1126-090 追記2 社長「ハムとかさんたの顔アイコンがない」)。1行の字数はほかの話し手と同じ
         const storyCapBottomOf=()=>storyCapBottom;
         const storyCapBubble=Math.floor((storyLand?(storyBoxW-118)/12:(storyBoxW-156)/14)-0.2);
@@ -27011,7 +27024,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const l=script[i];
           const w=l?assistantById(l.who):null;
           const text=l&&w&&!l.band?speakText(l,w):'';
-          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,3):[text];
+          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,storyFs===15&&storyBoxW>=360&&!storyLand&&!isGuestWho(l&&l.who)?4:3):[text];
           storyPageCache[i]=pages;
           return pages;
         };
@@ -27131,7 +27144,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
@@ -27184,6 +27197,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               })}
             </div>
           )}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>
@@ -27247,7 +27261,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {!(bq0Prose&&!line.who)&&<div data-story-speaker-row={storyZones?'':undefined} className={storyZones?'flex items-start gap-2':undefined}>
             {/* 話している助手の顔(上部ゾーンのゲストと同じ大きさ・名前の札は顔の下)。ゲストが話しているあいだは、直前の助手を暗く残す */}
             {storyZones&&bottomLine&&<div key={`face-${bottomSpeaker.id}`} data-story-speaker={bottomSpeaker.id} className="shrink-0 text-center">
-              <span style={{display:'block',opacity:dimBottom?.55:1,filter:dimBottom?'brightness(.7)':`drop-shadow(0 0 10px ${bottomSpeaker.accent})`,transition:'opacity .2s, filter .2s'}}><AssistantFace who={bottomSpeaker} size={92} accent={bottomSpeaker.accent} expression={!dimBottom&&bottomLine===line?line.e:'normal'}/></span>
+              <span style={{display:'block',opacity:dimBottom?.55:1,filter:dimBottom?'brightness(.7)':`drop-shadow(0 0 10px ${bottomSpeaker.accent})`,transition:'opacity .2s, filter .2s'}}><AssistantFace who={bottomSpeaker} size={storyFace} accent={bottomSpeaker.accent} expression={!dimBottom&&bottomLine===line?line.e:'normal'}/></span>
               <span className="mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-black" style={{color:dimBottom?bottomSpeaker.accent:'#0f172a',background:dimBottom?'rgba(15,23,42,.8)':bottomSpeaker.accent}}>{bottomLine.name||bottomSpeaker.name}</span>
             </div>}
             {bottomLine?<div key={dimBottom?'keep':`x${step}-${storyCurSub}`} data-story-pop={dimBottom?undefined:'1'} className={`rounded-2xl border-2 bg-slate-900 px-3 py-3${storyZones?' min-w-0 flex-1':''}`} data-story-line-box data-story-idle={dimBottom?'':undefined} style={{borderColor:dimBottom?`${bottomSpeaker.accent}55`:bottomSpeaker.accent,opacity:1,boxShadow:dimBottom?'none':`0 0 16px ${bottomSpeaker.accent}55`,transition:'opacity .18s',animation:dimBottom?undefined:'storyPop .28s ease-out both'}}>
@@ -27257,7 +27271,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   ここを素の {line.t} で出していたため、画面に {name} がそのまま出ていた
                   (2026-09-11・ユーザー指摘「名前呼びのとこが変換されてない」)。
                   呼び方も絆Lvも助手ごとに違うので、選んでいる助手ではなく「話している助手」から引く */}
-              <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</span>
+              <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...(storyFs===13?{}:{fontSize:storyFs}),...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</span>
             </div>:<div data-story-line-box className={`flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones?' min-w-0 flex-1':''}`}>{bq0Route?'':'▲ 上のことばを読んでね'}</div>}
             </div>}
             <p className="mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300">
@@ -27266,12 +27280,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </p>
             </div>
             {bqOffer ? <div data-story-buttons className="relative mt-3 grid shrink-0 grid-cols-2 gap-2" style={{pointerEvents:'auto',zIndex:2}}>
-              <button type="button" data-bq-reply="yes" onClick={e=>{e.stopPropagation();bqReply(true);}} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]">はい</button>
-              <button type="button" data-bq-reply="no" onClick={e=>{e.stopPropagation();bqReply(false);}} className="min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]">いいえ</button>
+              <button type="button" data-bq-reply="yes" onClick={e=>{e.stopPropagation();bqReply(true);}} className="bqst-stone">はい</button>
+              <button type="button" data-bq-reply="no" onClick={e=>{e.stopPropagation();bqReply(false);}} className="mhg-plate">いいえ</button>
             </div> :
             <div data-story-buttons className={`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2}}>
-              {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]">スキップ</button>}
-              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className="min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]">{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
+              {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
+              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
             </div>}
           </div>
           {/* お話の締め(終わりの札)。題字のように「第◯話 ～副題～ おわり」を出し、音はゆっくり小さくする。

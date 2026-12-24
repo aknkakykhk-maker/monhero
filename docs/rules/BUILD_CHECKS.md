@@ -284,5 +284,8 @@ node tools/browser/visual-compare-check.js --self     両方とも今の枝で�
 - 会話で直接打った node … 会話の始まりのフック [`tools/hooks/no-production-env.js`](../../tools/hooks/no-production-env.js) が付ける。止めた時は「【本番の Supabase への通信を止めました】」と出る(検査の失敗ではない)。効くのは、これが入った後に始めた・開き直した会話から
 - CI … 検査の前に機械ごと止める([`tools/ci/block-production.sh`](../../tools/ci/block-production.sh))。検査を回す仕事を増やしたら、この段も入れる(`repo/no-production-check.js` が見張る)
 
+止まるのは Chromium・WebKit・Firefox(playwright)・自分で起こした Chromium・node の通信(2026-12-24 に WebKit と Firefox を足した。それまでは素通りで、WebKit の検査が本番の表へ書いた)。
+画面は node の `require('playwright')` で起こす。`import` や Python では仕組みを通らない。`NODE_OPTIONS` で読み込ませる道具は、頭で `require('../ci/no-production')` する(どちらも `repo/no-production-check.js` が見張る)
+
 **わざとつなぐ時**: 命令の頭に `MH_PRODUCTION_OK=1` を付ける(例 `MH_PRODUCTION_OK=1 node tools/xxx.js`)。いつもつなぐ道具は `no-production.js` の `ALLOW` に、名前と理由を書く。
 **止めたら落ちた検査**は、本番の返事に頼っている。検査に見本の返事を持たせて直す(外して通さない)。

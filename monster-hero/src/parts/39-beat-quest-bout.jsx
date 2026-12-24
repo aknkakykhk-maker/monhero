@@ -30,9 +30,14 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
   かみつき: ['Suezo', 'かみつき'], べろべろ舌: ['Suezo', 'なめる'], 金貨の雨: ['Ghost', '運命のコイン'], 大口ばくり: ['Suezo', '食う'], 宝の山なだれ: ['Ghost', '大きなおとしもの'],
   ひそひそノイズ: ['Kuromy', 'ドクロ音符ショット'], 音かじり: ['Suezo', 'かみつき'], 静寂の霧: ['Undine', 'ブラッドミスト'], 音符のみこみ: ['Kuromy', '黒音符バースト'], 無音の闇: ['Kuromy', 'ダークオーロラ'],
 });
+// その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
+const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打']);
+const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]);
+// 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
+const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : last.rate >= 60 ? 1 : 0);
 // 技 → 舞台の振り付け [種族, 技の名前, 借り物か]。無ければ null
-const beatQuestBoutMoveOf = (sp, tech, foe) => {
-  const f = MSX_FX_FAMILY[sp], t = String(tech || ''); if (!f) { const L = Object.hasOwn(BEAT_QUEST_BOUT_LEND, t) ? BEAT_QUEST_BOUT_LEND[t] : null; return L && foe ? [L[0], L[1], true] : null; }
+const beatQuestBoutMoveOf = (sp, tech, foe, look) => {
+  const f = MSX_FX_FAMILY[sp], t = String(tech || ''); if (foe && BEAT_QUEST_FOE_OWN.has(`${look || sp}/${t}`)) return [sp, `bq:${t}`, false]; if (!f) { const L = Object.hasOwn(BEAT_QUEST_BOUT_LEND, t) ? BEAT_QUEST_BOUT_LEND[t] : null; return L && foe ? [L[0], L[1], true] : null; }
   const N = BEAT_QUEST_BOUT_NEAR[f] || {}, n = t; if (Object.hasOwn(N, n)) return [sp, N[n], false];
   if (f === 'mocchi' && /モッチ砲/.test(n)) return [sp, /^(大モッチ砲|モッチ砲)$/.exec(n) ? n : /大モッチ砲$/.test(n) ? '大モッチ砲' : /超|身勝手/.test(n) ? '超モッチ砲' : 'モッチ砲', false];
   if ((beatQuestTechsOf(sp) || []).some((x) => x.name === t)) return [sp, n, false]; const base = foe ? beatQuestFxBaseTech(sp, t) : ''; return base ? [sp, base, false] : [sp, n, false];
@@ -42,8 +47,10 @@ const beatQuestBoutOf = (b, last) => {
   if (!b || !b.foe || !last || (last.k !== 'ally' && last.k !== 'foe') || typeof msxFxEngine !== 'function') return null;
   const o = beatQuestFxOf(b, last), ally = last.k === 'ally', every = !ally && last.target === 'all', up = b.members.map((m, i) => i).filter((i) => b.members[i].hp > 0 && ALL_PLAYER_MONSTERS[b.members[i].sp]);
   const front = every ? (up.includes(1) ? 1 : up[0] || 0) : ally ? last.i : Math.max(0, last.aim | 0), me = b.members[front]; if (!me || !ALL_PLAYER_MONSTERS[me.sp]) return null;
-  const mv = beatQuestBoutMoveOf(o.sp, o.tech, !ally); if (!mv) return null;
-  return { ...o, ally, me, sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), mates: every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
+  const mv = beatQuestBoutMoveOf(o.sp, o.tech, !ally, b.foe.look); if (!mv) return null;
+  // 新しい武器の技は、効果の見え方(39-beat-quest-aura.jsx)を重ねる。とどめは「撃破!」を見せる場面なので重ねない
+  const aura = ally && /^wa:/.test(String(last.id || '')) && !beatQuestSceneKo(b, last) ? beatQuestAuraPick((last.fx || []).filter((k) => k !== 'longBuff' || b.members.some((m) => m.hp > 0 && Object.keys(m.ab || {}).length))) : null, /* 延ばす強化が1つも無い時は「延びた」と出さない */ rise = aura && aura.ids.includes('revive') ? Number(b.rv) : -1, rest = aura && aura.team ? up.filter((i) => i !== front).slice(0, 2) : [], side = rest.map((i) => b.members[i]);
+  return { ...o, ally, me, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), guard: ally ? null : beatQuestFoeGuardLv(last), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [] };
 };
 // 絵のまわりの空きと、並べた時の大きさ。小さな数だけを覚える(絵は持たない)
 const BEAT_QUEST_BOUT_GEO = new Map();
@@ -53,9 +60,10 @@ const beatQuestBoutGeo = (sp, colors, src) => {
   v.job = (async () => { const im = src ? await msxFxLoadImg(src) : await msxFxDyedImg(sp, msaStandSrc(sp), colors), t = msxFxTrim(im, 64); if (!t) { BEAT_QUEST_BOUT_GEO.delete(key); return v; } t.im.width = t.im.height = 1; const z = monsterStageFit(sp, 60, 63); Object.assign(v, { w: t.w, h: t.h, box: t.box, src: im.src || v.src, tall: (z ? z.h : 60) * t.ratio, ok: true }); return v; })();
   BEAT_QUEST_BOUT_GEO.set(key, v); return v;
 };
-const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };
+const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, team: !!(x.aura && x.aura.team), ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };
 // 立ち位置: 左に味方・右に敵。敵は体の差を縮めつつ、少し大きく。横幅に収める
 const beatQuestBoutPlace = (W, H, g, far, boss) => {
+  if (g.team) return beatQuestAuraPlace(W, H, g, boss);
   if (g.M && g.M.length) return beatQuestBoutPlaceAll(W, H, g, boss);
   const land = W > H, G = Math.round(H * (land ? 0.9 : 0.72)), T = land ? H * 0.5 : Math.min(H * 0.32, W * 0.68), m = Math.sqrt(g.A.tall * g.B.tall), wide = (k, h) => h * g[k].w / g[k].h;
   let hA = T * Math.pow(g.A.tall / m, 0.4), hB = T * Math.pow(g.B.tall / m, 0.4) * (boss ? 1.28 : 1.1); const gap = W * (land ? 0.14 : far ? 0.08 : -0.03), z = Math.min(1, (W * (land ? 0.8 : 0.99) - gap) / (wide('A', hA) + wide('B', hB)), H * (land ? 0.66 : 0.43) / Math.max(hA, hB)); hA *= z; hB *= z;
@@ -80,36 +88,36 @@ const BEAT_QUEST_BOUT = (() => {
     warm(b) {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [];
       const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
-      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe); if (v) { msxFxLoadMoves(v[0]); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
-      MonsucBoutSe.open(names);
+      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { beatQuestBoutLoad(v); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
+      msxFxLoadFile('beat-quest-foes').then(() => beatQuestFoeOwnSeLoad(names)); MonsucBoutSe.open(names);
     },
     // 舞台を作り始める。host の大きさで1回だけ
     open(b, W, H) {
       const key = keyOf(b); if (L && L.key === key) return; free(); const x = this.of(b); if (!x) return;
       const l = L = { key, canvas: document.createElement('canvas'), ready: false, dead: false, eng: null, bad: false };
       (async () => {
-        const g = beatQuestBoutGeos(x); await Promise.all([g.job, msxFxLoadMoves(x.sp)]); if (l.dead) return; if (!g.A.ok || !g.B.ok || (!msxFxMoveOf(x.sp, x.name) && !msxFxRowOf(x.name))) { l.bad = true; return; }
+        const g = beatQuestBoutGeos(x); await Promise.all([g.job, beatQuestBoutLoad([x.sp, x.name]), x.ally ? null : msxFxLoadFile('beat-quest-foes')]); if (l.dead) return; if (!g.A.ok || !g.B.ok || (!msxFxMoveOf(x.sp, x.name) && !msxFxRowOf(x.name))) { l.bad = true; return; }
         const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), side = x.ally ? 'A' : 'B', P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), x.foe.kind === 'boss');
-        const o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m) => ({ species: m.sp, colors: m.colors }), move = [[{ name: x.name, kind: 'power' }]];
-        const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, place: P, num: false, venue: '', frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map(pal)), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, plain: x.plain || (x.ally && !MSX_FX_FAMILY[x.foe.sp]) }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
+        const art = x.ally ? null : (beatQuestFoeStageOf(x.foe) || {}).art, o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m) => ({ species: m.sp, colors: m.colors }), layer = x.aura ? beatQuestAuraOf(x.aura.ids, beatQuestFxLen() === 'short', x.risen) : null, move = [[{ name: x.name, kind: 'power' }]];
+        const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, place: P, guard: x.guard == null ? null : { k: 'bq', lv: x.guard }, num: false, venue: '', layer, frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map(pal)), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, glow: art && art.glow, cuts: x.ally ? null : row.cut, plain: x.plain || (x.ally && !MSX_FX_FAMILY[x.foe.sp]) }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
           field: async () => { const im = await msxFxLoadImg(beatQuestBoutBg(b)); if (!im) return null; const w = Math.round(W * 1.16), h = Math.round(H * 1.08), z = Math.max(w / im.naturalWidth, h / im.naturalHeight), q = Math.min(1.5, 1100 / Math.max(w, h)); return msxFxCanvas(Math.round(w * q), Math.round(h * q), (c) => { c.imageSmoothingQuality = 'high'; c.scale(q, q); c.drawImage(im, (w - im.naturalWidth * z) / 2, (h - im.naturalHeight * z) / 2, im.naturalWidth * z, im.naturalHeight * z); }); } });
-        const ok = await eng.load(); if (l.dead) return; Object.assign(l, { ready: ok, bad: !ok, x, row, side, P });
+        const ok = await eng.load(); if (l.dead) return; Object.assign(l, { ready: ok, bad: !ok, x, row, side, P, layer });
       })().catch(() => { l.bad = true; });
     },
     state: (b) => (L && L.key === keyOf(b) ? (L.ready ? 'ready' : L.bad ? 'bad' : 'wait') : 'none'),
     // 1手を動かす。使えない時は null
     start({ root, rate, ko, crit }) {
       const l = L, host = root.querySelector('.bqx-host'); if (!l || !l.ready || !host || !l.eng.ok()) return null;
-      const { x, row, side, eng } = l, tier = x.ally ? beatQuestFxTier(rate, x.big, ko) : rate > 0.9 ? 1 : 2, K = row.k ? Math.min(1000, -msxFxKeys(row.k)[0].t) : 760, hit = BEAT_QUEST_BOUT_LEAD + K, after = Math.max(1050, Math.min(1700, row.beam ? (row.beam.h || 0) + 650 : (row.len || 1050) + Math.min(200, row.after || 0))), end = hit + (ko ? Math.max(2000, after) : after + 60), t0 = performance.now();
-      const e = { ev: 'tech', side, name: x.name, kind: 'power', hit: true, dmg: 0, guarded: false, crit: x.ally && !!crit };
+      const { x, row, side, eng, layer } = l, tier = x.ally ? beatQuestFxTier(rate, x.big, ko) : x.guard ? 1 : 2, brief = beatQuestFxLen() === 'short', K = Math.min(brief ? (x.ally ? BEAT_QUEST_AURA_SHORT.wind : 380) : layer ? BEAT_QUEST_AURA_WIND : 1000, row.k ? -msxFxKeys(row.k)[0].t : 760), hit = BEAT_QUEST_BOUT_LEAD + K, after = layer ? layer.end - 60 : brief ? (x.ally ? 520 : 640) : Math.max(1050, Math.min(1700, row.beam ? (row.beam.h || 0) + 650 : (row.len || 1050) + Math.min(200, row.after || 0))), end = hit + (ko ? Math.max(brief ? 1500 : 2000, after) : after + 60), t0 = performance.now();
+      const e = { ev: 'tech', side, name: x.name, kind: 'power', hit: true, dmg: 0, guarded: !!x.guard, crit: x.ally && !!crit };
       eng.row({ log: [e], frames: [{ d: 1, hp: { A: [1], B: [1] }, g: { A: 40, B: 40 } }], pos: 0, e, fx: { cut: BEAT_QUEST_BOUT_LEAD - 20, rank: [1, 2, 3, 4][tier], big: false, fin: !!ko, stop: [40, 60, 90, 110][tier] }, hitMs: hit, total: end, tier: [1, 2, 3, 3][tier], ended: false, win: null, at: t0 });
       host.appendChild(l.canvas); root.classList.add('bqx', 'bqbout'); eng.draw(t0); const q = eng.times(); if (!q) { root.classList.remove('bqbout'); free(); return null; }
       let id = 0; const step = (t) => { id = 0; if (l.dead) return; try { if (eng.ok()) eng.draw(t); } catch (err) { return; } id = requestAnimationFrame(step); }; id = requestAnimationFrame(step);
-      const snd = beatQuestBoutSe(q, tier, { ko, crit: e.crit, key: `${x.sp}/${x.name}` }), own = [], move = (n, f, o) => { if (n) { const a = n.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); } }, anims = root.getAnimations({ subtree: true });
+      const snd = beatQuestBoutSe(q, tier, { ko, guard: x.ally ? null : x.guard, own: x.name.startsWith('bq:') ? row.se : null, crit: e.crit, key: `${x.sp}/${x.name}` }), own = [], list = layer ? [...snd.list, ...layer.se.map(([t, f, db]) => [Math.max(0, hit + t), f, db])] : snd.list, move = (n, f, o) => { if (n) { const a = n.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); } }, anims = root.getAnimations({ subtree: true });
       if (ko) move(root.querySelector('.ko-stamp'), [{ opacity: 0, transform: 'translate(-50%,-50%) scale(3.2) rotate(-14deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.9) rotate(-6deg)', offset: 0.42, easing: 'ease-out' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.12) rotate(-8deg)', offset: 0.68 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)' }], { duration: 380, delay: hit + 1080, easing: 'cubic-bezier(.5,0,.8,.6)' });
       move(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: end - 170, easing: 'ease-in' });
       const pop = (num) => { const z = x.ally ? [1.5, 1.7, 1.9, 2.1][tier] : 1.35; move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.4, easing: 'ease-out' }, { opacity: 1, scale: '1.1', offset: 0.65 }, { opacity: 1, scale: '1' }], { duration: 300, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(root.querySelector('.critlbl'), [{ opacity: 0, scale: '1.8' }, { opacity: 1, scale: '.92', offset: 0.5 }, { opacity: 1, scale: '1' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
-      return { pop, hit, end, tier, anims, se: { pre: [], hush: 0, list: snd.list }, stop() { if (id) cancelAnimationFrame(id); snd.stop(); own.forEach((a) => { try { a.cancel(); } catch (err) {} }); free(); } };
+      return { pop, hit, end, tier, anims, se: { pre: [], hush: 0, list }, stop() { if (id) cancelAnimationFrame(id); snd.stop(); own.forEach((a) => { try { a.cancel(); } catch (err) {} }); free(); } };
     },
   };
 })();
