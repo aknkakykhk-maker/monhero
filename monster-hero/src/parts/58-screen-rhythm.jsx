@@ -837,6 +837,30 @@ function RhythmSongSelectScreen({
       );
 }
 
+// ===== 裏の周回が1手進むたびに、曲えらびを作り直さない(2026-12-24 r1223-166) =====
+// 周回を裏で回していると、戦いの1手ごとに App 全体が作り直しになり、曲えらび(部品が約3,000個)も毎回まるごと作り直していた
+// (ふだんで1秒に約9回・曲から戻って追いつく間は約31回)。そのうち、この画面へ渡す値が本当に変わるのは WAVE・段階・周回数だけ。
+// そこで、値が同じなら前の絵のままにする。周回の進み方・報酬・保存には触れない。
+//   ・関数は App が毎回新しく作るので比べない。代わりに「いつも最新の関数を呼ぶ、同じ1つの関数」に包んで渡す(古い値のまま動くことは無い)
+//   ・描く時に App の中身を読む関数(quickRunPendingRewards・repeatTemplateForNewRun)があるので、周回の詳しい窓を開いている間と、
+//     周回していない・終わった時は、これまでどおり毎回作り直す。案内で光らせる場所(spotClass)は、値(tutorialSpot)で比べる
+//   ・配列・その場で作る物(レイドの帯など)は、中の並びが同じかだけを見る。分からない物は「変わった」として作り直す
+// 見張り: node tools/mode/rhythm-select-quiet-check.js
+const rhythmSongSelectSame=(a,b)=>{
+  const run=b.quickRunProgress;
+  if(!run||run.finished||b.quickRunDetailOpen||b.debugAll)return false;
+  const keys=Object.keys(b);
+  if(keys.length!==Object.keys(a).length)return false;
+  return keys.every(k=>{const x=a[k],y=b[k];return x===y||(Array.isArray(x)&&Array.isArray(y)&&x.length===y.length&&x.every((v,i)=>v===y[i]));});
+};
+const RhythmSongSelectKept=React.memo(RhythmSongSelectScreen,rhythmSongSelectSame);
+function RhythmSongSelectQuiet({monsterSlots,...props}){   // monsterSlots は曲えらびでは使っていない(毎回新しい配列なので、渡すと必ず作り直しになる)
+  const now=useRef(props),fixed=useRef({});now.current=props;
+  const out={};
+  for(const k of Object.keys(props))out[k]=typeof props[k]==='function'?(fixed.current[k]||(fixed.current[k]=(...args)=>{const fn=now.current[k];return typeof fn==='function'?fn(...args):undefined;})):props[k];
+  return <RhythmSongSelectKept {...out}/>;
+}
+
 // ノーツ図鑑(2026-10-21)の説明。ヘルプの表(topic の kv)から、見出しが entry.help[1] で始まる行を引く(書き写さない)。
 //   label … 表の見出し(色や形の手がかりが入っている)・text … 説明。見つからなければ空
 const rhythmNoteDexHelpRow=(entry)=>{

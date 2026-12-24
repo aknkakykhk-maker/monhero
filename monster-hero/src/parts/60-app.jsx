@@ -4392,9 +4392,9 @@ function MonsterHeroGame() {
   // 曲えらびで選んだ曲を、事前ダウンロード(入のときだけ)が前もって落とす
   useEffect(()=>{if(String(gameState).startsWith('RHYTHM'))ASSET_CACHE.noteSong(rhythmSelectedSongId);},[rhythmSelectedSongId,gameState]);
   const rhythmPreviewSongId=gameState==='RHYTHM_MULTI'&&rhythmMultiPreviewSongId?rhythmMultiPreviewSongId:rhythmSelectedSongId;
-  // 試聴しない画面では、再描画ごとの全曲の照合を省く。
-  const rhythmPreviewSong=RHYTHM_PREVIEW_SCREENS.includes(gameState)
-    ? rhythmDemoSongs(RHYTHM_SONGS).find(song=>song.songId===rhythmPreviewSongId)||null
+  // 試聴しない画面では、再描画ごとの全曲の照合を省く。試聴する画面でも、並べた全曲を作らず、選んだ1曲だけを見る(rhythmDemoSongs から探すのと同じ答え)
+  const rhythmPreviewSong=RHYTHM_PREVIEW_SCREENS.includes(gameState)&&RHYTHM_DEMO_SONG_IDS.includes(rhythmPreviewSongId)&&rhythmSongReleased(rhythmPreviewSongId)
+    ? RHYTHM_SONGS.find(song=>song&&song.songId===rhythmPreviewSongId)||null
     : null;
   // 観戦の画面が観戦している曲を流しているあいだは、試聴も待機の曲も止める(r1115-190。やめたら false に戻り、元の曲を流し直す)
   const rhythmWatchAudioOn=useRhythmWatchAudioOn();
@@ -23810,7 +23810,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ・オプション / マスモン設定 / 全国ランキングはヘッダーの3つのボタンから
             ・左の「ジャンルタブ」は曲が増えてから足す(2026-09-05・ユーザー指示で今回は置かない) */}
         {gameState==='RHYTHM_DEMO_HOME'&&(
-          <RhythmSongSelectScreen
+          <RhythmSongSelectQuiet
+            tutorialSpot={tutorialSpot}
             monsterSlots={rhythmMonsterSlots}
             rhythmSettings={rhythmSettings}
             onToggleRhythmSetting={async key=>{const saved=await saveRhythmSettings({...rhythmSettings,[key]:!rhythmSettings[key]});setRhythmSettings(saved);}}
