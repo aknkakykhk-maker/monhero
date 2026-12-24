@@ -1,0 +1,1 @@
+(()=>{for(const C of [window.AudioContext,window.webkitAudioContext,window.BaseAudioContext]){if(!C)continue;const P=C.prototype;if(!P||!Object.prototype.hasOwnProperty.call(P,'decodeAudioData'))continue;P.decodeAudioData=function(d,ok){const b=this.createBuffer(1,Math.max(1,Math.round(this.sampleRate*.5)),this.sampleRate);if(ok)ok(b);return Promise.resolve(b);};}})();
