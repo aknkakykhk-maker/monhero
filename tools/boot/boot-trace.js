@@ -29,7 +29,7 @@ const server = http.createServer((q, r) => { const rel = decodeURIComponent(q.ur
     if (last) { cdp.on('Tracing.dataCollected', (d) => events.push(...d.value)); await cdp.send('Tracing.start', { categories: 'devtools.timeline,v8,disabled-by-default-devtools.timeline', transferMode: 'ReportEvents' }); }
     const t0 = Date.now();
     await page.goto(url, { waitUntil: 'commit' });
-    await page.getByRole('button', { name: 'TAP TO START' }).waitFor({ timeout: 240000 }).catch(() => {});
+    await page.getByRole('button', { name: /画面をタップ|TAP TO START/ }).waitFor({ timeout: 240000 }).catch(() => {});
     const total = Date.now() - t0;
     if (last) {
       const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r)); await cdp.send('Tracing.end'); await done;

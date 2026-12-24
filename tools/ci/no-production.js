@@ -133,4 +133,6 @@ function install() {
   }
 }
 if (!ALLOW[command]) install();
+// 起動の扉の1回目「画面をタップ」も、検査の共通の入口であるここで付ける(一部だけを取り寄せた置き場には無いことがある)
+if (fs.existsSync(path.resolve(__dirname, '../boot/first-tap.js'))) require('../boot/first-tap');
 module.exports = { HOST, ALLOW, launchOptions, fence };
