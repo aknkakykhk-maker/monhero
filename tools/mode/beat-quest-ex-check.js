@@ -27,7 +27,7 @@ ok('31体の全部に EX が1つずつある', ids.length === 31 && same([...ids
   run.members[0].x = 77; run.members[0].xq = 0.9; run.over = 'win'; const next = Q.beatQuestRunNext(run, set.party, set.equip); ok('同じ話の次の戦いへ、ゲージと成績を持ち越す', next.members[0].x === 77 && next.members[0].xq === 0.9 && next.members[1].x === 0); }
 
 // 3. 撃つ
-{ const st = mk('Mocchi'), was = JSON.stringify(st), a = Q.beatQuestExFire(st, [0, 1, 0]); ok('満タンの1体だけが撃ち、番は進まず、元の状態は変わらない', last(a).k === 'ex' && last(a).list.length === 1 && a.members[0].x === 0 && a.members[0].xc === 1 && same(a.queue, st.queue) && JSON.stringify(st) === was);
+{ const st = mk('Mocchi'), was = JSON.stringify(st), a = Q.beatQuestExFire(st, [0, 1, 0]); ok('満タンの1体だけが撃ち、番は進まず、元の状態は変わらない', last(a).k === 'ex' && last(a).list.length === 1 && a.members[0].x === 30 && a.members[0].xc === 1 && same(a.queue, st.queue) && JSON.stringify(st) === was);
   st.members.forEach((m) => { m.x = 100; }); ok('3体そろえば、同時に撃てる', last(Q.beatQuestExFire(st, [2, 0, 1])).list.map((r) => r.i).join('') === '201');
   ok('だれも満タンでない・敵の番・おかしな指定では、何も起きない', [Q.beatQuestExFire(a, [0]) === a, Q.beatQuestExFire(st, null) === st, Q.beatQuestExFire(st, [9, -1, 'x']) === st, (() => { const f = toFoe(st); return Q.beatQuestExFire(f, [0]) === f; })()].every(Boolean)); }
 { const st = mk('Golem'); st.foe.hp = 5; const a = Q.beatQuestExFire(st, [0]); ok('EX で倒しきれば勝ち', a.over === 'win' && a.foe.hp === 0); }
@@ -52,6 +52,15 @@ const fire = (sp, best, prep) => { const st = mk(sp, best); if (prep) prep(st); 
 
 // 5. 真EX・前の決まり・かばって返す分
 { const st = start(10, setup(10)), want = st.members.map((m) => Object.values(m.wt).some((t) => Q.beatQuestWeaponFormsOf(m.sp).includes(t.form))); ok('得意な武器を1本でも持つと真EX', same(st.members.map((m) => m.xt), want)); }
+{ // 単発は30残り、合体技は0。単発を撃つたびに次の合体技の一撃が +25%(3回まで)で、撃つと戻る。サポートには効かないが、数は戻る
+  const hitC = Q.BEAT_QUEST_COMBOS.find((c) => c.sps.length === 2 && c.kind !== 'aid' && c.parts.some((x) => x[0] === 'hit') && c.parts.every((x) => x[0] !== 'cost')), aidC = Q.BEAT_QUEST_COMBOS.find((c) => c.sps.length === 2 && c.kind === 'aid');
+  const st = (c, mood) => { const m = mk([...c.sps, ['Mocchi', 'Plant', 'Mia', 'Zan'].find((x) => !c.sps.includes(x))]); m.foe.hp = m.foe.hpMax = 1e7; m.members.forEach((x) => { x.x = 100; }); if (mood) m.xMood = mood; return m; }, cv = (mood) => last(Q.beatQuestExFire(st(hitC, mood), [0, 1])).cv, base = cv(0);
+  ok('単発を撃つたびに、次の合体技の一撃が 25% ずつ大きくなる(3回まで)', base > 0 && [[1, 1.25], [2, 1.5], [3, 1.75], [9, 1.75]].every(([n, k]) => Math.abs(cv(n) / base - k) < 0.02));
+  const a = Q.beatQuestExFire(st(hitC, 2), [0, 1]), b = Q.beatQuestExFire(st(aidC, 2), [0, 1]), c = Q.beatQuestExFire(st(hitC, 1), [0]);
+  ok('合体技を撃つと、撃った子のゲージも上乗せの数も0に戻る', [a, b].every((x) => x.xMood === 0 && x.members[0].x === 0 && x.members[1].x === 0));
+  ok('単発は、撃った子に30残り、上乗せの数が1つ増える', c.xMood === 2 && c.members[0].x === 30);
+  ok('サポートの合体技は、上乗せがあってもダメージ0', !(last(b).cv > 0));
+}
 { const s10 = setup(10), { arms, armWield, armSlots, ...old } = s10.equip, p = start(10, { ...s10, equip: old }), a = turn(p, p.members[p.queue[0].i]?.techs[0] || null); ok('新しい武器を渡さない戦いには、ゲージも EX も無い', p.members.every((m) => m.x === undefined && m.xb === undefined) && !Q.beatQuestExReady(p).length && !JSON.stringify(a).includes('"xb"')); }
 { const st = mk('Mocchi'); let s = toFoe(st); s.members.forEach((m, i) => { m.ac = i === 1 ? { v: 0.6, t: 2 } : null; }); s.foe.hp = 10; const d0 = s.dealt, a = turn(s, null, 0.1), c = last(a).cover || 0; ok('かばって返した分は、本当に減った分だけ数える', a.foe.hp >= 1 && a.dealt - d0 === 10 - a.foe.hp && (c === 0 || a.foe.hp === Math.max(1, 10 - Math.round(c * 0.2))), `${a.dealt - d0} ${a.foe.hp}`);
   s.foe.hp = 0; s.killed = true; const z = turn(s, null, 0.1); ok('敵のライフが0なら、返して1に戻さない', z.foe.hp === 0 && z.dealt === d0); }

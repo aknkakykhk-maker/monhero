@@ -410,6 +410,10 @@
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
     {
+      "file": "39-beat-quest-foe-look.jsx",
+      "role": "ビートクエストの山場の敵の見せ方 BeatQuestFoeStage(大きさ・逆光・影・目とひびの光・土けむり・体力が減った時の姿)と、敵ごとの表 BEAT_QUEST_FOE_STAGE。見た目だけ"
+    },
+    {
       "file": "39-beat-quest-battle.jsx",
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },

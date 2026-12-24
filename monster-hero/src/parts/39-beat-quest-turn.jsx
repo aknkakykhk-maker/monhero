@@ -2044,6 +2044,12 @@ const beatQuestAdventureRewardLv = (run) => {
   const lv = run?.train ? Number(run.trainLv) : Number(run?.story);
   return Number.isInteger(lv) && lv > 0 ? lv : 0;
 };
+// 新しい武器の隊で、話より強すぎる時は経験値が減る(r1223-373)。隊の平均の Lv が2つ上までは減らず、そこから1つごとに2割ずつ・5% で止まる。初めてのクリアは減らさない
+const BEAT_QUEST_EXP_FADE = Object.freeze({ free: 2, per: 0.2, floor: 0.05 });
+const beatQuestExpFade = (st, rewardLv) => {
+  const l = st && st.armed && rewardLv > 0 && !(st.run && st.run.firstClear === true) ? (st.members || []).map((m) => Number(m.lv)).filter(Number.isFinite) : [];
+  return l.length ? Math.max(BEAT_QUEST_EXP_FADE.floor, Math.min(1, 1 - BEAT_QUEST_EXP_FADE.per * (l.reduce((a, b) => a + b, 0) / l.length - rewardLv - BEAT_QUEST_EXP_FADE.free))) : 1;
+};
 const beatQuestFightExp = (st, kinds) => {
   if (!st || st.over !== 'win') return 0;
   const W = BEAT_QUEST_EXP.weight, w = (k) => W[k] || W.boss;
@@ -2057,7 +2063,7 @@ const beatQuestFightExp = (st, kinds) => {
   const rate = Math.max(BEAT_QUEST_EXP.rateMin, Math.min(BEAT_QUEST_EXP.rateMax, avg));
   const rewardLv = beatQuestAdventureRewardLv(st.run);
   const base = rewardLv > 0 ? beatQuestAdventureBaseExp(rewardLv) : BEAT_QUEST_EXP.otherModeBase;
-  const scale = (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)];
+  const scale = beatQuestExpFade(st, rewardLv) * (rate / BEAT_QUEST_EXP.rateRef) * BEAT_QUEST_TIER_POWER.exp[beatQuestTierOf(st.tier)];
   const step = st.run?.step;
   if (rewardLv > 0 && st.run?.story && !st.run.train && Number.isInteger(step) && list[step] === st.foe.kind) {
     // 区切りごとの差で配る。同じ成績なら敵の組み合わせにかかわらず遠征全体で表の値になる。
