@@ -135,6 +135,8 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
     // HOME の作り直し(r1126-073)から、設定はメニュー☰の中の行。閉じたメニューの行は押せないので、先にメニューを開く
     if (!(await page.locator('.mh-home-menu.is-open').count())) { await page.locator('[data-home-menu-btn]').first().click({ timeout: 10000 }).catch(() => {}); await page.waitForTimeout(400); }
     await page.locator('.mh-home-menu.is-open .mh-home-settings, .mh-home-settings').first().click({ timeout: 8000 }); await page.waitForTimeout(700);
+    // 2026-12-24 の新しい見た目では、設定の「助手の表示」の札を押した先の画面にある
+    await page.locator('[data-open-assistant-settings]').click({ timeout: 8000 }); await page.waitForTimeout(500);
     const row = page.locator('[data-assistant-life-ui-setting]');
     await row.scrollIntoViewIfNeeded().catch(() => {});
     const before = await page.evaluate(() => ({ newOn: (document.querySelector('[data-assistant-life-ui-setting-pick="new"]') || { getAttribute: () => null }).getAttribute('aria-pressed'), saved: localStorage.getItem('mh_assistant_life_ui_v2'),
@@ -143,6 +145,7 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
     if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${v.id}-5-setting.png`) });
     await page.locator('[data-assistant-life-ui-setting-pick="old"]').click(); await page.waitForTimeout(300);
     const saved = await page.evaluate(() => localStorage.getItem('mh_assistant_life_ui_v2'));
+    await page.locator('[data-settings-page] button[aria-label="設定へ戻る"]').click({ timeout: 8000 }); await page.waitForTimeout(500);
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /HOMEへ戻る/.test(x.getAttribute('aria-label') || x.innerText || '')); if (b) b.click(); }); await page.waitForTimeout(700);
     await page.locator('[data-home-assistant-life]').click({ timeout: 20000 }); await page.waitForTimeout(1500);
     const oldUi = await page.locator('[data-assistant-life-icon="items"]').count() > 0;
