@@ -31,6 +31,6 @@ const beatQuestMeshBody = (K, spec) => {
     if (half && tails && !only) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(X.fanBuf, 0, 0, G.width, G.height); g.restore(); }
     const drop = () => { if (!prop || !c.prop) return; const [dx, dy, r, s = 1] = prop, [px, py] = spec.prop.at; g.save(); g.translate(px + dx, py + dy); g.rotate(r); g.scale(s, s); g.translate(-px, -py); g.drawImage(c.prop.cv, ...c.prop.b); g.restore(); };
     if (only) { /* 持ち物だけ */ } else if (warp) mesh(c.body, warp, nx, ny); else g.drawImage(c.body.cv, ...c.body.b); if (front) front(g); drop(); g.restore();
-    const q = g.getTransform().inverse(); return tips.map(([m, n]) => { const p = q.transformPoint(new DOMPoint(m, n)); return [p.x, p.y]; });
+    const q = g.getTransform().inverse(); return tips.map(([m, n]) => [q.a * m + q.c * n + q.e, q.b * m + q.d * n + q.f]);
   };
 };

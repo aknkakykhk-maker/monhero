@@ -39,7 +39,7 @@ const BEAT_QUEST_SCENE_D32 = Object.freeze({
       }; },
     lit: { ama: ['#8398c4', '#ffe0b0', 8, -6], lamp: ['#e8a488', '#fff4c0', 0, -9, 1], dim: ['#a08496', '#ffe9a0', 0, -10, 1], back: ['#b7a4c8', '#fff0d8', 0, -7, 1], hot: ['#ffb27a', '#fff6d6', 0, -9] },
     tex: ['bgNight', 'ama', 'water', 'shore', 'susuki', 'cloth', 'flame0', 'flame1', 'flame2', 'flame3', 'fire0', 'fire1', 'smoke0', 'smoke1', 'gP', 'gV', 'gY', 'gR', 'gW', 'wave', 'streak', 'stone0', 'stone1', 'stone2', 'dust0', 'splash', 'leaf'], team: [['im', 'ama', 'lamp', 'dim'], ['im', 'ama', 'back']], foe: ['im', 'ama', 'hot'] },
-  num: (t, wide) => (wide ? [0.2, 0.3, 0.8] : [0.5, 0.88]),
+  num: (t, wide) => (wide ? [0.2, 0.3, 0.8] : [0.5, t < 5650 ? 0.88 : 0.82]),
   se: [[0, 'foe-wave', -6], [80, 'k-gust-2', -8], [520, 'crit-ring', -9], [960, 'k-gust-1', -4], [1040, 'bt2-h-fire', -9], [1180, 'bt2-h-fire', -8], [1320, 'bt2-h-fire', -7], [1480, 'bt2-h-fire', -6], [1860, 'k-gust-1', -2], [2010, 'rise', -5], [2120, 'bt2-h-fire', -6], [2420, 'bt2-h-fire', -8], [2700, 'k-foot-1', -9], [3000, 'crit-ring', -7], [3500, 'crit-ring', -5], [4010, 'k-gust-2', -4], [4240, 'k-body-1', -3], [4330, 'k-splat-1', -5], [4710, 'rise', -3], [4900, 'k-gust-2', -5],
     [5150, 'k-gust-1', 0], [5270, 'bt2-h-fire', -1], [5370, 'k-cut-2', -4], [5470, 'bt2-h-fire', -1], [5560, 'low-1', -3], [5650, 'bt2-b-fire', 1], [5652, 'low-3', 0], [5750, 'k-quake-1', 0], [5760, 'k-blast-1', 1], [6180, 'k-splat-1', -4], [6400, 'k-foot-1', -7], [6700, 'crit-ring', -8], [7250, 'crit-ring', -12]],
   draw: (K0, t) => {
