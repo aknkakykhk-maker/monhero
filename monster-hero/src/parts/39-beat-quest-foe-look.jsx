@@ -173,7 +173,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
 const BEAT_QUEST_FOE_MET = new Set();
 // 戦いの画面と技の場面で使う敵の絵。山場の姿があればそれを、無ければ今までの絵を返す(場面が変わっても同じ姿に見えるように)
 const beatQuestFoeImg = (foe) => { const z = beatQuestFoeStageOf(foe); return z ? z.art.body : beatQuestMonImg(foe.look || foe.sp); };
-const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxMode() }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)。設定は 39-beat-quest-auto-ui.jsx
+const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)。味方の技と同じ段を読む(39-beat-quest-aura.jsx)
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
