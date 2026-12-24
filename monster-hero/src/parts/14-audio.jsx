@@ -2413,8 +2413,9 @@ const Audio_ = (() => {
       const charge = new Tone.Synth({ oscillator: { type: 'sawtooth' }, envelope: { attack: 0.25, decay: 0.05, sustain: 0.4, release: 0.1 }, volume: -8 }).connect(seBus);
       charge.triggerAttackRelease('A2', '4n', t); try { charge.frequency.rampTo('A1', 0.4, t); } catch (e) {}
       // ② 大炸裂: 超低音ドゥーン + 金属的インパクト + ホワイトノイズ爆発
+      //   ドゥーンは -2dB(2026-12-24)。2dB だと効果音の音量100で波の山が 1.6 になり、上限の 1.0 で切れて割れていた。500Hz から上の大きさは変わらない
       const bt = t + 0.42;
-      const boom = new Tone.MembraneSynth({ pitchDecay: 0.08, octaves: 8, envelope: { attack: 0.001, decay: 0.6, sustain: 0 }, volume: 2 }).connect(seBus);
+      const boom = new Tone.MembraneSynth({ pitchDecay: 0.08, octaves: 8, envelope: { attack: 0.001, decay: 0.6, sustain: 0 }, volume: -2 }).connect(seBus);
       boom.triggerAttackRelease('C1', '2n', bt);
       const metal = new Tone.MetalSynth({ frequency: 120, envelope: { attack: 0.001, decay: 0.5, release: 0.2 }, harmonicity: 3.5, modulationIndex: 32, resonance: 3000, octaves: 1.5, volume: -10 }).connect(seBus);
       metal.triggerAttackRelease('16n', bt);
