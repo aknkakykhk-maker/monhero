@@ -153,7 +153,7 @@ check('ジャックとの戦いは Monster(全編)、レイド画面・段階え
   && /RAID_JACK_BATTLE_BGM_TRACK = 'melo_monster';/.test(defs35) && /id:'melo_monster'/.test(read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx')));
 check('HOMEの曲は、イベント中かつ曲を選んでいないときだけぱんぷきん(開催中は見るたびに数え直す)',
   /raidJackWindowAt\(Date\.now\(\)\) === 'open'\) \|\| raidJackDebugForce \|\| halloweenNightOpen\)\s*&& bgmArrangement\.home === DEFAULT_BGM_ARRANGEMENT\.home\) \? RAID_JACK_BGM_TRACK(?:\s*(?:\/\/[^\n]*\n\s*)*: \(xmasEventBgmOpenAt\(Date\.now\(\)\) && bgmArrangement\.home === DEFAULT_BGM_ARRANGEMENT\.home\) \? XMAS_HOME_BGM_TRACK)? : bgmArrangement\.home;/.test(app)
-  && /state === 'HOME' \|\| state === 'PROFILE' \|\| state === 'ITEM_INVENTORY'(?: \|\| state === 'EXPEDITION')?\) return homeBgm;/.test(app));
+  && /state === 'HOME' \|\| state === 'PROFILE' \|\| state === 'ITEM_INVENTORY'\) return homeBgm;/.test(app));
 check('ハロウィン・ナイトの期間中も(曲を選んでいなければ)HOMEの曲がぱんぷきんになる。期間は見るたびに数え直す',
   /const halloweenNightOpen = Date\.now\(\) >= Date\.parse\(HALLOWEEN_NIGHT_START_AT\) && Date\.now\(\) < Date\.parse\(HALLOWEEN_NIGHT_END_AT\);/.test(app));
 

@@ -85,7 +85,7 @@ check('ヘルプから見返すまとまりは3つ(g1・g2・g3)', Object.keys(E
 
 // ---- ③ 台詞 ----
 const L = E.ASSISTANT_QUICK_GUIDE_LINES;
-const pageIds = [...new Set([...Object.values(E.QUICK_GUIDE_PAGES).flat().map((p) => p.id), 'tour.autoQuick', 'card.auto'])];
+const pageIds = [...new Set([...Object.values(E.QUICK_GUIDE_PAGES).flat().map((p) => p.id), 'tour.autoQuick', 'card.auto', 'g2.6', 'tour.autoQuick.ex', 'nudge.home.ex'])];
 const ASSISTANT_IDS = ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'];
 check('台詞の助手は8人(mua kiki momosuke dra atsu kyuko sorashido erubin)', ASSISTANT_IDS.every((id) => L[id] && typeof L[id] === 'object') && Object.keys(L).length === 8, Object.keys(L).join(' '));
 const muaMissing = pageIds.filter((id) => !(L.mua[id] && L.mua[id].t));
@@ -144,7 +144,7 @@ check('文で言う中身(must)を、光らせる所のあるページに決め�
 check('案内は document.body へ出す(技の名前の札など body へ出る物より上に重ねる)。「🔄 横」で回しているときは回した器へ出し、器の中の座標で測る', /ReactDOM\.createPortal\(overlay, target\)/.test(guideSrc) && /const quickGuidePortalTarget = \(\) => \(typeof rotationAwarePortalTarget === 'function' \? rotationAwarePortalTarget\(\)/.test(guideSrc) && /const rotationAwarePortalTarget[\s\S]{0,400}data-mh-view-rotation="true"[\s\S]{0,40}document\.body/.test(read('monster-hero/src/parts/41-screen-ui.jsx')) && /const quickGuideRectOf[^\n]*RHYTHM_VIEW_ROTATION\.rectOf/.test(guideSrc) && /z-\[100050\]/.test(guideSrc)
   && (() => { const b = read('monster-hero/src/parts/71-screen-battle.jsx'); const m = b.match(/slotSkill&&ReactDOM\.createPortal[\s\S]{0,400}?zIndex:(\d+)/); return !!m && Number(m[1]) < 100050; })());
 check('窓を上下どちらに置いても光らせる所が細い線しか残らない横長の所では、窓を片側へ寄せる(🔄横の曲えらびの帯の中で枠が 12px になった)', /const squeeze = [^\n]*\n[^\n]*Math\.max\(keepIfTop, keepIfBottom\) < 40/.test(guideSrc) && /: squeeze \? 'left' : null/.test(guideSrc));
-check('光らせる目印が画面にある', ['data-auto-settings-section="policy"', 'data-auto-settings-section="ally"', 'data-auto-settings-section="quickRun"', 'data-auto-settings-section="breakthrough"', 'data-quick-reward-policy', 'data-battle-system-card={sys.id}', 'data-difficulty-carousel', 'aria-label="周回を続けたままモンヒロビートへ"'].every((m) => app.includes(m))
+check('光らせる目印が画面にある', ['data-auto-settings-section="policy"', 'data-auto-settings-section="ally"', 'data-auto-settings-section="quickRun"', 'data-auto-settings-section="breakthrough"', 'data-quick-reward-policy', 'data-battle-system-card={sys.id}', 'data-difficulty-carousel', 'aria-label={`周回を${quickBackgroundOff?\'終えて\':\'続けたまま\'}モンヒロビートへ`}'].every((m) => app.includes(m))
   && read('monster-hero/src/parts/71-screen-battle.jsx').includes('data-battle-auto-button') && read('monster-hero/src/parts/58-screen-rhythm.jsx').includes('data-quick-run-band') && read('monster-hero/src/parts/77-screen-rhythm-multi.jsx').includes('data-rhythm-back'));
 
 // ---- ⑤ 実ブラウザ ----
