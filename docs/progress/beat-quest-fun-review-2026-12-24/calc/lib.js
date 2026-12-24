@@ -1,0 +1,3 @@
+const fs=require('fs'),Module=require('module');const f='/home/user/monhero/tools/mode/beat-quest-measure.js';
+let s=fs.readFileSync(f,'utf8').replace("'({ BEAT_QUEST_DEFAULT_PARTY,","'({ BEAT_QUEST_WEAPON_FORMS,BEAT_QUEST_WEAPON_FORMS_OF,BEAT_QUEST_WEAPON_TYPE_NAME,beatQuestTechEffects,beatQuestTechsOf,beatQuestTechMul,beatQuestStarsOf,beatQuestSpeciesOf,beatQuestItemFx,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_INSCS,beatQuestInscBattlePct,beatQuestArmorNewDropsOn,beatQuestMemberEquipFx,beatQuestAtkValue,beatQuestAwakeMul,BEAT_QUEST_TECH_FX,beatQuestStoryBossBaseOf,beatQuestCritChance,BEAT_QUEST_BGM,BEAT_QUEST_DEFAULT_PARTY,");
+const m=new Module(f,module);m.filename=f;m.paths=Module._nodeModulePaths('/home/user/monhero/tools/mode');m._compile(s,f);module.exports=m.exports;
