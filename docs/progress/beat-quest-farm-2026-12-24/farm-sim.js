@@ -17,7 +17,7 @@ const T = {
   exp: { minion: 1, boss: 10, unit: 13, farm: 0.25, free: 3, perLv: 0.12, floor: 0.2 },
   rush: { first: 0.8, up: 0.18, bossEvery: 6, bossHp: 2, phrase: 8, defend: 0.25 },
   train: { perDay: 5, weapon: 3, shard: 25, mat: 3, bossLoot: 2, exp: 0.5 },
-  bossHp: 1.35,
+  bossHp: 1.4, bossAtk: 1.9,                          // 第10話の山場を「強いまま」にする案(GAUGE.md)。第10話より前は、攻撃は今のまま
 };
 let s = 5; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 const HARD = [0, 0, 0.02, 0.06, 0.1, 0.12];
@@ -37,7 +37,7 @@ const pick = (st, m) => {
 const fight = (set, foe, no, rate, auto, seed, hp = 0) => {
   let st = Q.beatQuestTurnStart({ party: set.party, boss: foe, tier: 2, equip: set.equip, progression: true }), n = 0, own = 0, start;
   st.run = { story: no, step: foe.kind === 'boss' ? 2 : 0, foes: [], seed };
-  if (hp || foe.kind === 'boss') st.foe.hp = st.foe.hpMax = hp || Math.round(st.foe.hpMax * T.bossHp); start = st.foe.hp;
+  if (hp || foe.kind === 'boss') st.foe.hp = st.foe.hpMax = hp || Math.round(st.foe.hpMax * T.bossHp); if (foe.kind === 'boss' && no === 10) for (const k of ['atk', 'pow', 'wise']) st.foe[k] *= T.bossAtk; start = st.foe.hp;
   while (!st.over && n < (hp ? 24 : 90)) {
     const now = Q.beatQuestTurnNow(st); n++;
     if (now.who === 'foe') { st = Q.beatQuestTurnApply(st, B.perfOf(auto ? 0 : rate), null); st.log = st.log.slice(-2); continue; }
