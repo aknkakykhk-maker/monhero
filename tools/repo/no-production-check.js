@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '../..');
-const { HOST, ALLOW, fence } = require('../ci/no-production');
+const { HOST, ALLOW, fence, workers, guardOther } = require('../ci/no-production');
 const { checkEnv } = require('../run-checks');
 
 // ① 検査と同じ起動のしかたで、親からも、親が起動した子からも出られない。見本の返事はそのまま届く
@@ -102,6 +102,19 @@ console.log('OK: 止める道具をすり抜けて画面を起こす道具は無
     assert.equal(withFence.reached, 0, `偽の本番へ届いた: ${hits.join(' ')}`);
     assert.deepEqual(withFence.out, ['断', '断', '断', '断', '断', '見本', '断']);
   } finally { await browser.close(); fake.close(); site.close(); }
+  // Service Worker は画面ごとの差し替えを通らないので、指定が無ければ使わせない。使う時は、機械ごと止めてある時だけ起動する
+  const given = [], page = { route() {}, unroute() {}, on() {} }, fakeContext = o => { given.push(o); return { ...page, newPage: async () => page, pages: () => [] }; };
+  const type = { launch: async () => ({ newContext: async o => fakeContext(o) }), launchPersistentContext: async (d, o) => fakeContext(o), launchServer: async () => given.push('server') };
+  guardOther(type);
+  const other = await type.launch();
+  await other.newContext(); await other.newContext({ locale: 'ja' }); await type.launchPersistentContext('x', { viewport: null });
+  assert.deepEqual(given, [{ serviceWorkers: 'block' }, { locale: 'ja', serviceWorkers: 'block' }, { viewport: null, serviceWorkers: 'block' }]);
+  await assert.rejects(type.launchServer(), /launchServer/);
+  const allow = { serviceWorkers: 'allow' }, to = (...list) => async () => list.map(address => ({ address }));
+  assert.equal(await workers(allow, null, to('127.0.0.1', '::1'), {}), allow);
+  for (const [proxy, lookup, env] of [[null, to('203.0.113.1'), {}], [null, to('127.0.0.1', '203.0.113.1'), {}], [null, async () => { throw Error('引けない'); }, {}], [null, to('127.0.0.1'), { HTTPS_PROXY: 'http://x' }], [{ server: 'x' }, to('127.0.0.1'), {}]])
+    await assert.rejects(workers(allow, proxy, lookup, env), /機械ごと止めてから/);
+  console.log('OK: WebKit・Firefox は Service Worker を使わせない。使う道具は、機械ごと止めてある時だけ起動する');
   // playwright の3つのブラウザ全部に付いているか(WebKit・Firefox の本体は無くてよい)
   const wrapped = spawnSync(process.execPath, ['-e', `const p = require(${JSON.stringify(path.join(ROOT, 'tools/node_modules/playwright'))}); console.log(['chromium', 'webkit', 'firefox'].map(n => Object.hasOwn(p[n], 'launch') && Object.hasOwn(p[n], 'launchPersistentContext')).join())`], { cwd: ROOT, encoding: 'utf8', env: checkEnv({ ...process.env, NODE_OPTIONS: '' }) });
   assert.equal(wrapped.stdout.trim(), 'true,true,true', `止める仕組みの付いていないブラウザがある: ${wrapped.stdout}${wrapped.stderr}`);
