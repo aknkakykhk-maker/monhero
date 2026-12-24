@@ -5557,7 +5557,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   // 全国のほうは曲ごとの順位なので、見る曲は部屋の中のときと同じ決め方
   const openRankHub = (tab) => {
     const song = songById(rankingSongId);
-    if (rankingSupport && song) rankingSupport.open(song);
+    if (rankingSupport && song) rankingSupport.open(song, { hub: true }); // モード選びから開いた時は、最初のタブ「みんな」から
     setRankHubTab(tab === 'buddy' ? 'buddy' : 'national');
     setRankHubOpen(true);
   };
