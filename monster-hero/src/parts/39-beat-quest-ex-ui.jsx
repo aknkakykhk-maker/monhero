@@ -100,6 +100,7 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
       </div>
       {why ? <p className="say why" role="alert">{why}</p> : <p className={`say${spark ? ' hot' : ''}`}>{spark ? `${hit.c.sps.length}体の力が、ひびき合っている…` : known ? `合体技「${known.name}」` : n === 1 ? beatQuestExOf(b.members[list[0]].sp).say : ''}</p>}
       {aid && !why ? <p className="aid" data-beat-quest-ex-aid><b>サポート</b>ダメージなし・味方を助ける</p> : null}
+      {!aid && !why && (known || spark) && beatQuestExMood(b) > 1 ? <p className="aid" data-beat-quest-ex-mood><b>勢い</b>合体の一撃 +{Math.round((beatQuestExMood(b) - 1) * 100)}%</p> : null}
       <div className="go"><ChipButton data-beat-quest-ex-cancel onClick={onCancel}>やめる</ChipButton><button type="button" className={`fire${spark ? ' hot' : ''}`} data-beat-quest-ex-fire onClick={onFire}>{n > 1 ? `${n}体で撃つ` : '撃つ'}</button></div>
     </div>
   );

@@ -108,7 +108,7 @@ const SEED = ({ sps, book }) => {
       if (has('--film')) fs.writeFileSync(path.join(OUT, `${tag}-se.json`), JSON.stringify((await page.evaluate(() => window.__bqSe)).map(([t, src, db]) => [Math.max(0, Math.round(t - film0)), src, db])));
       console.log(`  場面 ${kinds.join(' → ')}・${(ms / 1000).toFixed(1)}秒・${n}コマ`); must(kinds.length >= 2 && ms < 45000, '場面が終わる');
       await page.clock.runFor(1200); await shot(`${tag}-99-after`); const st = await page.evaluate(() => { const s = window.__bq.store().get(); return { x: s.battle.members.map((m) => m.x), book: JSON.parse(localStorage.getItem('mh_beat_quest_combo_v1')) }; });
-      must(st.x[0] === 0, 'ゲージが空になる'); must(st.book && st.book.ex[sps[0]] === 1 && (!combo || st.book.found.join() === combo.id), '覚え書きに入る'); must(await page.evaluate(() => !!document.querySelector('[data-beat-quest-techs]')), '続けて技を選べる');
+      must(st.x[0] === (combo ? 0 : 30), combo ? 'ゲージが空になる' : 'ゲージが30残る'); must(st.book && st.book.ex[sps[0]] === 1 && (!combo || st.book.found.join() === combo.id), '覚え書きに入る'); must(await page.evaluate(() => !!document.querySelector('[data-beat-quest-techs]')), '続けて技を選べる');
     }
   } finally { await browser.close(); server.close(); }
   console.log(bad ? `NG ${bad} 件` : 'OK'); process.exit(bad ? 1 : 0);
