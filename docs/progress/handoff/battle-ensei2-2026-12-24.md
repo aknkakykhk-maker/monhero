@@ -27,7 +27,7 @@
 - 写真・動画・表・下書き: 枝 `claude/expedition-points-mock` の `docs/progress/expedition-points-2026-12-24/`(`body/`・`PACE.md`・`NEWS-DRAFT.md`)
 
 ### いまの状態
-- 本体の PR: 検査の順番待ち(`ci-turn push` を 19:28 に打った。19:47 で3番目)。PR が無ければ打ち直す。手元の先端は d9ad49f65(4895064e5 + 曲の1行。送られていなければ、その1行 `state === 'EXPEDITION'` を `homeBgm` の行に足し直す)
+- 本体の PR: まだ無い。19:56 に `ci-turn push` を打ち直して順番待ち(1回めは、待つ間に1行足したため断られた。待つ間は手元の版を変えない)。PR が無ければ打ち直す。先端 d9ad49f65 は送ってある。題と本文は docs/progress/expedition-points-2026-12-24/PR-BODY.md
 - ミハリくん13: 4895064e5 まで OK(印は切のまま・CI の全部成功が条件)。印を入れる PR の時は、もう一度見てもらう
 - 手元の検査: `--changed` 469本が全部 OK(19:47)
 
