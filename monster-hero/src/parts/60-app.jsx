@@ -27021,7 +27021,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const l=script[i];
           const w=l?assistantById(l.who):null;
           const text=l&&w&&!l.band?speakText(l,w):'';
-          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,storyFs===15&&!storyLand&&!isGuestWho(l&&l.who)?4:3):[text];
+          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,storyFs===15&&storyBoxW>=360&&!storyLand&&!isGuestWho(l&&l.who)?4:3):[text];
           storyPageCache[i]=pages;
           return pages;
         };

@@ -3538,8 +3538,8 @@ const createAnimationStyle = () => {
     [data-event-story^="bq_"] [data-story-speaker-row] [data-story-line-box] > span:first-child { display: none; } /* 名前は顔の下の札だけ */
     [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-banner]:not([data-story-banner-big]) { background: rgba(38,26,15,.88) !important; border-color: #a98549 !important; border-radius: 8px !important; color: #fff2d3 !important; }
     /* 地の文だけの行は、空の紙を出さずに板をたたんで、絵を広く見せる */
-    [data-event-story^="bq_"]:has([data-story-speaker-row] [data-story-idle]) [data-story-speaker-row] { display: none; }
-    [data-event-story^="bq_"][data-story-zones]:has([data-story-speaker-row] [data-story-idle]) [data-story-sheet][data-story-sheet] { height: auto !important; }
+    [data-event-story^="bq_"]:has([data-story-speaker-row] [data-story-idle]) [data-story-speaker-row], [data-event-story^="bq_"]:not(:has([data-story-speaker])) [data-story-speaker-row] { display: none; }
+    [data-event-story^="bq_"][data-story-zones]:has([data-story-speaker-row] [data-story-idle]) [data-story-sheet][data-story-sheet], [data-event-story^="bq_"][data-story-zones]:not([data-bq0-active]):not(:has([data-story-speaker])) [data-story-sheet][data-story-sheet] { height: auto !important; }
     [data-event-story^="bq_"] [data-story-body] > p:last-child { margin-top: 6px; color: #d8c08a; }
     [data-event-story^="bq_"] [data-story-buttons][data-story-buttons] { margin-top: 8px; gap: 12px; }
     [data-event-story^="bq_"] [data-story-buttons] .mhg-plate { width: 100%; }
@@ -3559,6 +3559,7 @@ const createAnimationStyle = () => {
     }
     [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-sheet][data-story-sheet][data-story-sheet] { height: auto !important; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) !important; }
     [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker][data-story-speaker] { zoom: .92; }
+    [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-title-line] { display: none; }
     [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker-row] [data-story-line-box][data-story-line-box] { height: 126px; }
     /* 第0章の表示の分け方(社長 12/18 16:54): 地の文は名前と顔なしの紙の帯・短い音の字だけ絵の中 */
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
