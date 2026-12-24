@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), P = 'monster-hero/src/parts/',
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note !== '' && !cond ? ` (${note})` : ''}`); };
 const src = read(P + '39-beat-quest-arm.jsx'), names = [...src.matchAll(/^const (\w+) =/gm)].map((m) => m[1]);
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext(`${read(P + '39-beat-quest-weapon.jsx')}\n${src}\nthis.Z = { BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_BAG_MAX, ${names.join(', ')} };`, ctx);
+vm.runInContext(`const beatQuestHateAdd = () => {};\n${read(P + '39-beat-quest-weapon.jsx')}\n${src}\nthis.Z = { BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_BAG_MAX, ${names.join(', ')} };`, ctx);
 const Z = ctx.Z, near = (a, b) => Math.abs(a - b) < 1e-9, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const roles = Z.BEAT_QUEST_ARM_ROLES, forms = Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.id);
 
@@ -65,5 +65,28 @@ ok('枠は 第1・4・6・8話で開く', same([1, 3, 4, 5, 6, 7, 8, 120].map(Z.
   ok('重ねる: 種類がちがう・鍵つき・だれかが持っている・自分自身 は断り、何も変えない', [Z.beatQuestArmMerge(arms, {}, 'c', 'a'), Z.beatQuestArmMerge(arms, {}, 'c', 'e'), Z.beatQuestArmMerge(arms, { p: ['d', null, null, null] }, 'c', 'd'), Z.beatQuestArmMerge(arms, {}, 'c', 'c')].every((x) => !x.ok && x.arms === arms));
   const b = Z.beatQuestArmBreak(arms, {}, 'd'); ok('分解: かけらになる。鍵つき・持っている武器は断る', b.ok && b.shards === 16 && b.arms.items.length === 4 && !Z.beatQuestArmBreak(arms, {}, 'e').ok && !Z.beatQuestArmBreak(arms, { p: [null, 'a', null, null] }, 'a').ok); }
 ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_ARMS_KEY.endsWith('_v3') && Z.BEAT_QUEST_ARM_WIELD_KEY.endsWith('_v3') && !/mh_\w+_v[12]\b|BEAT_QUEST_(WEAPONS|WIELD|WIELD_SUB)_KEY/.test(src));
+
+// 4. 本体の戦いへのつなぎ込み(equip.arms を渡した時だけ)
+{
+  const { Q, setup, start, perfOf } = require('./beat-quest-arm-balance'), turn = (st, id, r = 0.8, act) => Q.beatQuestTurnApply(st, perfOf(r), id, act), who = (st) => st.queue.map((q) => (q.who === 'foe' ? 'F' : q.i)).join('');
+  const s10 = setup(10), { arms, armWield, armSlots, ...old } = s10.equip, plain = start(10, { ...s10, equip: old });
+  ok('新しい武器を渡さない戦いは、前の決まりのまま', !plain.armed && !plain.foe.quirks && plain.members.every((m) => m.guts === 100 && m.ab === undefined) && !JSON.stringify(turn(plain, plain.members[plain.queue[0].i]?.techs[0])).includes('armActed'));
+  const st = start(10, s10); ok('始まり: ガッツ60・1体に武器の技4つ・敵に癖', st.armed && st.members.every((m) => m.guts === 60 && m.techs.length === 4 && m.techs.every((id) => id.startsWith('wa:'))) && same(st.foe.quirks, ['shell', 'charge']));
+  const s1 = start(1, setup(1)); ok('武器1本なら、残りは自分の技', s1.members[0].techs.length === 3 && s1.members[0].techs[0].startsWith('wa:') && !s1.members[0].techs[1].startsWith('w'));
+  ok('もぐもぐ: 1ラウンド目は敵の番が無い・2ラウンド目はある', who(s1) === '0' && who(turn(s1, Q.BEAT_QUEST_REST_ID)).includes('F'));
+  let s4 = start(4, setup(4)); s4.foe.hp = Math.floor(s4.foe.hpMax * 0.4); while (s4.round === 1 && !s4.over) s4 = turn(s4, Q.BEAT_QUEST_REST_ID, 1); ok('追い風: 半分を切ると、次のラウンドの最後にもう1回動く', who(s4).split('F').length === 3 && who(s4).endsWith('F'), who(s4));
+  const g = start(10, s10); let gi = g; while (Q.beatQuestTurnNow(gi).who !== 'foe') gi = turn(gi, Q.BEAT_QUEST_REST_ID);
+  const acts = Q.beatQuestGuardActs(gi).filter((a) => a.t.from === 'arm'); ok('防ぐ番に使える武器の技は、鈴・笛・扇・魔導書だけ', acts.length > 0 && acts.every((a) => ['bell', 'flute', 'fan', 'tome'].includes(a.t.form)));
+  const a0 = acts[0], after = turn(gi, null, 0.9, { i: a0.i, techId: a0.t.id }); ok('防ぐ番の技はガッツを払い、効果がかかる', after.members[a0.i].guts === Math.min(100, gi.members[a0.i].guts - a0.t.guts + (after.round > gi.round ? 25 : 0)) && after.log.some((l) => l.k === 'heal' && l.id === a0.t.id && l.fx.length), JSON.stringify([gi.members[a0.i].guts, a0.t.guts, after.members[a0.i].guts, gi.round, after.round, after.log.slice(-2)]));
+  // くじの手で全話を回す: 数が壊れない・必ず終わる
+  let seed = 3; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, bad = [], seen = new Set(), okNum = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;
+  for (let no = 1; no <= 10; no++) for (let k = 0; k < 6; k++) {
+    let x = start(no, setup(no)), n = 0;
+    while (!x.over && n++ < 400) { const q = Q.beatQuestTurnNow(x), m = q.who === 'ally' && x.members[q.i], ids = m ? m.techs.filter((id) => Q.beatQuestTechCost(Q.beatQuestTechById(m.sp, id, m)) <= m.guts) : []; x = turn(x, m ? ids[Math.floor(rnd() * ids.length)] || Q.BEAT_QUEST_REST_ID : null, 0.3 + rnd() * 0.7); x.log.slice(-1).forEach((l) => (l.quirk || []).forEach((y) => seen.add(y)));
+      if (!okNum(x.foe.hp, x.foe.hpMax) || x.members.some((y) => !okNum(y.hp, y.hpMax) || !okNum(y.guts, 100))) { bad.push(`${no}話 ${n}手`); break; } if (no === 1 && x.members[0].hp < 1) bad.push('第1話で倒れた'); }
+    if (!x.over) bad.push(`${no}話が終わらない`); x.log = []; if (Q.beatQuestQuirkNotice(x).length !== Q.BEAT_QUEST_STORY_QUIRKS[no].length) bad.push(`${no}話の札`);
+  }
+  ok('全10話をくじの手で60戦: 数が壊れず、必ず終わる・第1話は倒れない', !bad.length, bad.slice(0, 4).join(' / ')); ok('癖の出来事が記録に残る(食べた後・にらむ・盗む・こだま・ためる)', ['munch', 'aimWeak', 'steal', 'echo', 'charge'].every((y) => seen.has(y)), [...seen].join());
+}
 
 console.log(ng ? `\nNG ${ng} 件` : '\n全部 OK'); process.exit(ng ? 1 : 0);
