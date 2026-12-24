@@ -519,14 +519,14 @@ const ERUBIN_MARKET_ICONS = MYUA_ICON_EXPRESSIONS.map(([key, label]) => ({
 // こちらは id を atsu_* に分けているので、既存の保存データには影響しない。
 // (使われていない画像の検査が見つけられるよう、パスは1枚ずつ文字で書いておく)
 const ATSU_EXPRESSION_ICONS = {
-  normal:   "images/breeder-icons/atsu_normal.png?v=3e216cf20fc9",
-  happy:    "images/breeder-icons/atsu_happy.png?v=bfab878ba678",
-  wink:     "images/breeder-icons/atsu_wink.png?v=e190268eada5",
-  excited:  "images/breeder-icons/atsu_excited.png?v=f4e05d5a329c",
-  surprise: "images/breeder-icons/atsu_surprise.png?v=ef003c313974",
-  troubled: "images/breeder-icons/atsu_troubled.png?v=0bb7c57de091",
-  angry:    "images/breeder-icons/atsu_angry.png?v=42fba8a363c7",
-  crying:   "images/breeder-icons/atsu_crying.png?v=87e88c0168bd",
+  normal:   "images/breeder-icons/atsu_normal.png?v=719a5833b949",
+  happy:    "images/breeder-icons/atsu_happy.png?v=ddce212ac94c",
+  wink:     "images/breeder-icons/atsu_wink.png?v=22a69a9e01c2",
+  excited:  "images/breeder-icons/atsu_excited.png?v=a55506f343ee",
+  surprise: "images/breeder-icons/atsu_surprise.png?v=b61e75af4d60",
+  troubled: "images/breeder-icons/atsu_troubled.png?v=1b02c0164c0a",
+  angry:    "images/breeder-icons/atsu_angry.png?v=9cdfb1eec8c1",
+  crying:   "images/breeder-icons/atsu_crying.png?v=1c6e6332303d",
 };
 const ATSU_MARKET_ICONS = MYUA_ICON_EXPRESSIONS.map(([key, label]) => ({
   id: `atsu_${key}`,

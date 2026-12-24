@@ -9,6 +9,7 @@
 ## 作り方
 
 - 切り出し: `python3 tools/assistant/face-icons-cut.py --write`。切る場所は `tools/assistant/face-icons-crops.json`(1枚ずつ)。絵は描き直さず、切る・縮めるだけ。背景は透明のまま
+- あつは、マーケットの顔アイコン `images/breeder-icons/atsu_<表情>.png` も同じ絵にそろえる(`atsu-check.js`)
 - 地の色: `tools/site-source.html` の「助手の顔アイコンの地」1か所。絵の道で選ぶので、どの画面で出しても付く。ももすけだけ、淡い髪が沈まないよう濃い紫
 - 枠: `21-assistant.jsx` の `AssistantFace`(枠の色は渡された差し色)。お知らせの丸は `51-news-board.jsx`
 - 焼き込まなかった理由: 影で隠す話し手(`who.secret`)が四角く塗りつぶされ、丸く切る場所で枠が欠けるため

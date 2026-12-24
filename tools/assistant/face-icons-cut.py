@@ -42,6 +42,8 @@ def main():
                 print('NG', name, err)
             elif write:
                 im.save(path, optimize=True)
+                if name.startswith('face/atsu_') and 'sleep' not in name:  # マーケットのあつのアイコンは、助手の顔と同じ絵(atsu-check.js)
+                    im.save(os.path.join(ROOT, '..', 'breeder-icons', os.path.basename(name)[:-4] + '.png'), optimize=True)
             elif not os.path.exists(path) or Image.open(path).convert('RGBA').tobytes() != im.tobytes():
                 bad += 1
                 print('NG', name, '表のとおりの絵ではない')
