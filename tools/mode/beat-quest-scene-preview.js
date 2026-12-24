@@ -8,8 +8,8 @@ const a=process.argv.slice(2),opt=(k,d)=>a.includes(k)?a[a.indexOf(k)+1]:d,id=a[
 const OUT=path.resolve(opt('--out',id+'.jpg')),TMP=OUT+'.tmp.png';
 const strip=(f)=>{let s=fs.readFileSync(P+f,'utf8');return s;};
 let show=strip('39-beat-quest-ex-show.jsx');show=show.slice(0,show.indexOf('// 場面。log は'));let combo=strip('39-beat-quest-combo.jsx');combo=combo.slice(0,combo.indexOf('// ── 編み出した合体技と'));
-const SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx','39-beat-quest-combo-stage.jsx','39-beat-quest-combo-s-d01.jsx','39-beat-quest-combo-scene.jsx'];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
-const IMG={Mocchi:'mocchi.png',Tiger:'tiger.PNG',Suezo:'suezo.png',Golem:'golem.png',Mitarashi:'mitarashi.png',KenshiMocchi:'kenshi-mocchi.png'};
+const SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx','39-beat-quest-combo-stage.jsx','39-beat-quest-combo-s-d01.jsx','39-beat-quest-combo-s-d34.jsx','39-beat-quest-combo-scene.jsx'];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
+const IMG={Mocchi:'mocchi.png',Tiger:'tiger.PNG',Suezo:'suezo.png',Golem:'golem.png',Mitarashi:'mitarashi.png',KenshiMocchi:'kenshi-mocchi.png',Yggdrasil:'yggdrasil.png',MelWhip:'mel-whip.png'};
 const html=`<body style="margin:0;background:#222"><script>const beatQuestElOf=()=>'fire';const BEAT_QUEST_SE={master:0},beatQuestSeFile=x=>x;${code}
 window.go=async(id,times,W,H,kill,film)=>{const c=BEAT_QUEST_COMBOS.find(x=>x.id===id),IMG=${JSON.stringify(IMG)};window.fetch;
 const load=beatQuestExArt.load;const fitOf=async(src)=>{window.__src=src;return (await beatQuestExArt.foe({look:src}));};
