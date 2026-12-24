@@ -1369,7 +1369,8 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
 };
 
 // 装備の画面(付け替え ⇄ 持ち物)
-const BeatQuestGearScreen = ({ st, story, onBack }) => {
+const BeatQuestGearScreen = ({ st: stRaw, story, onBack }) => {
+  const st = beatQuestShardView(stRaw); // かけらは、周回で拾った分も合わせて見せる
   const [equipMode, setEquipMode] = React.useState('adventure');
   const [candidate, setCandidate] = React.useState(undefined); // undefinedは未選択、nullは外す
   const [notice, setNotice] = React.useState('');
@@ -1409,6 +1410,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
   const [forge, setForge] = React.useState(''); // 鍛冶場で見ている物の uid
   const [weaponTechOpen, setWeaponTechOpen] = React.useState(false);
   const [wforge, setWforge] = React.useState(null); // 武器の鍛冶場: { uid, from: 'inv' | 'loadout' }
+  const [growArm, setGrowArm] = React.useState(''); // 武器を育てる画面で最初に選ぶ武器の uid
   const [salv, setSalv] = React.useState(null); // まとめて分解で選んだ uid の Set(null = 選ぶ形でない)
   const [salvSure, setSalvSure] = React.useState(false);
   const [diff, setDiff] = React.useState(null); // 付け替えた直後の数字の差
@@ -1498,6 +1500,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
       onWield={wforge.from === 'inv' && at >= 0 ? () => { void beatQuestUiPatch({ seen: st.gear.items.map((it) => it.uid) }); setSlot(at); setDiff(null); setPick('weapon'); setView('loadout'); } : null} />;
   }
   if (forgeOpen && view === 'forge' && byUid.get(forge)) return <BeatQuestGearForge st={st} story={story} it={byUid.get(forge)} onBack={() => setView('inv')} />;
+  if (view === 'arms' && beatQuestArmsOn(st)) return <BeatQuestArmGrowScreen st={st} story={story} first={growArm} wide={wide} onBack={() => setView('loadout')} />;
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex st={st} onBack={() => setView('inv')} />;
   if (view === 'combo') return <BeatQuestComboList st={st} onBack={() => setView('loadout')} />;
@@ -1723,6 +1726,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
           <ChipButton data-beat-quest-gear-look="name" onClick={() => { setDiff(null); beatQuestLookAsk({ key, steps: ['name'] }); }}>名前</ChipButton>
           <ChipButton data-beat-quest-gear-look="dye" onClick={() => { setDiff(null); beatQuestLookAsk({ key, steps: ['dye'] }); }}>染める</ChipButton>
         </div>}
+        {!pick && armsOn && beatQuestFarmOpen(story, 'plus') ? <ChipButton className="grow" data-beat-quest-farm-open onClick={() => { setDiff(null); setGrowArm(((st.armWield[key] || [])[0]) || ''); setView('arms'); }} aria-label="武器を育てる"><em>武器を</em>育てる</ChipButton> : null}
       </div>
       {/* 「防ぎ +%」は出さない(台帳 r1214-001・段③で防御の数値に替える) */}
       <div className="mhqg-stats" data-beat-quest-gear-stats>
@@ -1759,7 +1763,7 @@ const BeatQuestGearScreen = ({ st, story, onBack }) => {
       {setsOn.length ? <div className="mhqg-set" data-beat-quest-gear-set>{setsOn.map((x) => <span key={x.id} className={x.n >= 2 ? 'on' : ''}>{x.name} <b className="num">{x.n}/{x.max}</b></span>)}</div> : null}
       </div>
       {subsAside ? subsNode : null}
-      {storyCompare || (armAt >= 0 ? <BeatQuestArmWindow key={`${key}-${armAt}`} boxRef={compareRef} wide={wide} st={st} m={m} at={armAt} onClose={clearPick} /> : subIdx >= 0 ? (
+      {storyCompare || (armAt >= 0 ? <BeatQuestArmWindow key={`${key}-${armAt}`} boxRef={compareRef} wide={wide} st={st} m={m} at={armAt} onClose={clearPick} onGrow={beatQuestFarmOpen(story, 'plus') ? (uid) => { clearPick(); setGrowArm(uid || ''); setView('arms'); } : null} /> : subIdx >= 0 ? (
         <div className="mhqg-pick" data-beat-quest-gear-pick={pick}>
           <div className="tools"><b>サブ{subIdx + 1}を選ぶ</b>
             {subCur ? <ChipButton data-beat-quest-gear-sub-off onClick={() => subTo(null, 'n')}>外す</ChipButton> : null}
