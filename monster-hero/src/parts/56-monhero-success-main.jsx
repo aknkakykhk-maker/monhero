@@ -410,6 +410,10 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null;
   if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = lookAid;
   useEffect(() => () => { if (typeof msxAidLookCur !== 'undefined') msxAidLookCur = null; }, []);
+  // フレンドに見せる「育成中」(種類とターンだけ・34-friends-api)。デバッグの育成は出さない
+  const nowMon = view === 'play' && !debug && run && run.s ? run.s.species : null, nowTurn = nowMon ? run.s.turn : 0;
+  useEffect(() => { if (typeof friendsSetSuccessRun === 'function') friendsSetSuccessRun(nowMon, nowTurn); }, [nowMon, nowTurn]);
+  useEffect(() => () => { if (typeof friendsSetSuccessRun === 'function') friendsSetSuccessRun(null); }, []);
   useEffect(() => { if (typeof msxKitWarm === 'function') msxKitWarm(); }, []);
   useEffect(() => { if (view === 'play' && typeof msxKitWarm === 'function') msxKitWarm(true); }, [view]);
   const [tutTurn, setTutTurn] = useState(null); // メインで説明の窓を1つ見たターン(1ターンに1つまで。保存しない)
