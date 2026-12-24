@@ -35,8 +35,8 @@ const run = async (br, on) => {
     const members = ['Pixie', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(12), seed: 11 }), at = plan.length - 1, b = beatQuestTurnStart({ party: { members }, boss: plan[at], tier: 2, equip: null, progression: true });
     b.run = { step: at, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: 12, ch: 2 }; await BEAT_QUEST_STORE.update(() => ({ battle: b }));
   });
-  await page.waitForSelector('[data-beat-quest-boss-intro]', { timeout: 15000 });
-  const intro = await page.evaluate(() => { const e = document.querySelector('[data-beat-quest-boss-intro]'); return [getComputedStyle(e).animationName, getComputedStyle(e.querySelector('img')).animationName, getComputedStyle(e, '::before').content].join('|'); });
+  // 登場は2秒ほどで消える。見つけてから別に読むと、混んでいる検査機では読む前に消えるので、見つけたその場で読む
+  const intro = await (await page.waitForFunction(() => { const e = document.querySelector('[data-beat-quest-boss-intro]'), im = e && e.querySelector('img'); return im ? [getComputedStyle(e).animationName, getComputedStyle(im).animationName, getComputedStyle(e, '::before').content].join('|') : null; }, null, { timeout: 15000 })).jsonValue();
   await page.waitForTimeout(1700);
   // 絵の用意を待つ(混んでいる検査機では、決まった秒数だと間に合わず、今までの場面に戻って出る)
   if (on) await page.waitForFunction(() => !document.querySelector('.bqx-box'), null, { timeout: 30000 }); // 絵を読み終えて、面を手放すまで
