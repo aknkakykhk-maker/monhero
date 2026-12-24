@@ -179,12 +179,15 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     await eachPage([['縦',{width:390,height:844},[[390,844,0,34,47],[375,812,0,34,47],[390,664,0,0,0],[320,568,0,0,0],[320,454,0,0,0]]],['横',{width:844,height:390},[[844,390,47,21,0],[844,340,0,0,0],[667,375,0,0,0],[667,325,0,0,0],[568,320,0,0,0],[1024,768,0,0,0]]]], async ([name,vp,sizes])=>{
       const page=await openPlay(vp,true);
       if(!(await page.evaluate(()=>!!document.querySelector('[data-intro-ring] [data-rhythm-song-intro-credit]')))){ok(`${name}: 円盤石の輪が、作者の行つきで出る`,false);await page.close();return;}
+      // 字の形(行の高さ・幅)は端末ごとに違う。別の字でも測って、ぎりぎりで触れない形を作らない(2026-12-24: 手元では通り、CI の字では1px触れていた)
+      for(const font of ['','"DejaVu Sans",sans-serif']){
+      if(font)await page.addStyleTag({content:`#ring-copy *{font-family:${font}!important}`});
       for(const [w,h,sides,bottom,top] of sizes){
         await page.setViewportSize({width:w,height:h});await page.waitForTimeout(150);
         const r=await page.evaluate(RING_MEASURE,[sides,bottom,top]);
-        if(process.env.MH_SHOT_DIR)await page.screenshot({path:path.join(process.env.MH_SHOT_DIR,`ring-${w}x${h}.png`)});
-        ok(`輪の画面 ${name}${w}×${h}: 全${r.songs}曲で、字が助手・吹き出し・下の板に重ならず、曲名が切れない`,Object.keys(r.out).length===0,Object.entries(r.out).map(([k,v])=>`${k} ${v.n}組・最大${v.max}(${v.ex})`).join(' / '));
-      }
+        if(process.env.MH_SHOT_DIR)await page.screenshot({path:path.join(process.env.MH_SHOT_DIR,`ring-${w}x${h}${font?'-font2':''}.png`)});
+        ok(`輪の画面 ${name}${w}×${h}${font?'(別の字)':''}: 全${r.songs}曲で、字が助手・吹き出し・下の板に重ならず、曲名が切れない`,Object.keys(r.out).length===0,Object.entries(r.out).map(([k,v])=>`${k} ${v.n}組・最大${v.max}(${v.ex})`).join(' / '));
+      }}
       await page.close();
     });
   }catch(e){console.log('NG: 実行できませんでした —',e.message);failed++;}
