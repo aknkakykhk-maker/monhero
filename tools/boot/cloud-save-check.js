@@ -96,7 +96,7 @@ const makeDevice = (initial) => {
     mhApplyBackupRestore: (data, keys) => { applied.push(keys.slice()); keys.forEach(k => ls.setItem(k, data[k])); return { veteran: true }; },
   };
   vm.createContext(ctx);
-  vm.runInContext(authSrc + '\n' + saveSrc + '\nthis.api={mhCloudAutoBackup,mhCloudSetAuto,mhCloudBackupNow,mhCloudRestore,mhCloudKeepLocal,mhCloudForget,mhCloudReadSlots,cloudReadState,cloudEncode,cloudDecode,cloudCollectLocal};', ctx);
+  vm.runInContext(authSrc + '\n' + saveSrc + '\nthis.api={mhCloudAutoBackup,mhCloudSetAuto,mhCloudBackupNow,mhCloudRestore,mhCloudKeepLocal,mhCloudForget,mhCloudReadSlots,cloudReadState,cloudEncode,cloudDecode,cloudCollectLocal,cloudAheadSide,cloudSummaryOf};', ctx);
   ls.setItem('mhcloud_auth_v1', JSON.stringify({ v: 1, access_token: 'AT', refresh_token: 'RT', expires_at: 9e9, user_id: UID, providers: ['google'] }));
   return { api: ctx.api, store, applied, pendingTimers, ls };
 };
@@ -124,6 +124,7 @@ const ownRevision = async (check) => {
     return r;
   };
   const start = async (value = '1') => { reset(); const d = makeDevice({ mh_gold: value, mh_masu_mons: '[]' }); await d.api.mhCloudBackupNow(); return d; };
+  const o0 = makeDevice({ mh_gold: '1' });
   const age = (d, patch = {}) => d.store.set('mh_cloud_backup_v1', JSON.stringify({ ...st(d), lastAt: 0, ...patch }));
 
   // ① 書けた直後にアプリが止まる → 進めて開き直す
@@ -201,6 +202,12 @@ const ownRevision = async (check) => {
   const r13 = await n2.api.mhCloudKeepLocal();
   const kept = await n.api.cloudDecode(server.objects.get(server.rows.not_chosen.object_path));
   check('守る⑫: 「この端末」を2回選んでも、選ばなかった方の控えは別の端末のデータのまま', r13.ok && kept.data.mh_gold === '70' && await gold(n2) === '6' && !st(n2).conflictRev);
+  // 進み具合: 時刻では決めない。値どうしが食い違う・同じ・古い要約で値が無いときは決めつけない
+  const side = o0.api.cloudAheadSide;
+  check('進み具合: 端末の方が進んでいるときに「クラウドが進んでいる」と言わない', side({ lv: 5, xp: 400, play: 100 }, { lv: 5, xp: 450, play: 200 }) === 'local' && side({ lv: 6 }, { lv: 5, xp: 450, play: 200 }) === 'cloud'
+    && side({ lv: 6, play: 100 }, { lv: 5, play: 200 }) === '' && side({ lv: 5 }, { lv: 5, xp: 450, play: 200 }) === '' && side(null, { lv: 5 }) === '' && side({ lv: '9' }, { lv: 5 }) === '');
+  const sum = o0.api.cloudSummaryOf({ mh_playtime_v1: '{"totalMs":5000}', mh_breeder_xp: '120' });
+  check('進み具合: 要約に遊んだ時間と経験値が入る(無ければ null)', sum.play === 5000 && sum.xp === 120 && o0.api.cloudSummaryOf({}).play === null && o0.api.cloudSummaryOf({}).xp === null);
   // ⑬ 控えの形が壊れていても落ちない・使わない
   const o = await start(); o.store.set('mh_gold', '2'); age(o, { pending: [null, 5, { path: 'x' }, { path: server.rows.latest.object_path }] });
   check('守る⑬: 形の壊れた控えは無い物として読む', !o.api.cloudReadState().pending.length && (await o.api.mhCloudBackupNow()).ok);

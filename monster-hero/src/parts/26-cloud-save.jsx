@@ -130,6 +130,7 @@ const cloudSummaryOf = (data) => {
   const xp = Number(read('mh_breeder_xp'));
   const mons = read('mh_masu_mons');
   const gold = Number(read('mh_gold'));
+  const play = Number((read('mh_playtime_v1') || {}).totalMs);
   let lv = null;
   try { if (Number.isFinite(xp) && typeof levelInfo === 'function') lv = levelInfo(xp).level; } catch (_) { lv = null; }
   return {
@@ -138,7 +139,19 @@ const cloudSummaryOf = (data) => {
     mons: Array.isArray(mons) ? mons.length : null,
     gold: Number.isFinite(gold) ? Math.floor(gold) : null,
     keys: data ? Object.keys(data).length : 0,
+    // どちらが進んでいるかを見る値(2026-12-24)。前に預けた要約には無いので、比べるときは両方にある値だけを使う
+    xp: Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : null,
+    play: Number.isFinite(play) && play > 0 ? Math.floor(play) : null,
   };
+};
+// 進んでいるのは 'cloud' / 'local' / ''(同じ・分からない・値どうしが食い違う)。遊んだ時間・経験値・ブリーダーLv のうち、両方にある値で見る。
+// 保存した時刻では決めない(先に保存しただけで、進んでいるとは限らない)
+const cloudAheadSide = (cloud, local) => {
+  const num = (s, k) => (s && typeof s[k] === 'number' && Number.isFinite(s[k]) ? s[k] : null);
+  const signs = ['play', 'xp', 'lv'].map(k => { const c = num(cloud, k), l = num(local, k); return c === null || l === null ? 0 : Math.sign(c - l); });
+  if (signs.includes(1) && !signs.includes(-1)) return 'cloud';
+  if (signs.includes(-1) && !signs.includes(1)) return 'local';
+  return '';
 };
 
 const cloudSha256Hex = async (text) => {

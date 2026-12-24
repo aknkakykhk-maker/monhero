@@ -19,7 +19,7 @@ const CloudSummaryCard = ({ title, sub, summary, fresh = false, data }) => (
         <div className="text-[16px] font-black leading-tight truncate">{title}</div>
         <div className="text-[11px] font-bold text-[var(--mh-muted)] truncate">{sub}</div>
       </div>
-      {fresh && <span className="shrink-0 rounded-lg bg-[#fde047] px-2 text-[11px] font-black leading-5 text-[#3b2f00]">新しい</span>}
+      {fresh && <span className="shrink-0 rounded-lg bg-[#fde047] px-2 text-[11px] font-black leading-5 text-[#3b2f00]">進んでいる</span>}
     </div>
     <div className="mt-2 grid grid-cols-3 gap-1.5">
       {[['ブリーダーLv', cloudFmtNum(summary && summary.lv)], ['マスモン', summary && summary.mons !== null && summary.mons !== undefined ? `${cloudFmtNum(summary.mons)}体` : '—'], ['ダイヤ', cloudFmtNum(summary && summary.gold)]].map(([k, v]) => (
@@ -149,22 +149,23 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
   } else if (view === 'conflict') {
     title = 'どちらのデータで遊びますか';
     const cloud = conflict && conflict.cloud;
-    // この端末の名前で保存された版なら「別の端末」「新しい」と言わず、どちらのボタンもすすめない(どちらが新しいかは決めつけられない)
+    // この端末の名前で保存された版なら「別の端末」と言わない。印と主のボタンは、保存した時刻でなく進み具合で決める(同じ・分からないなら、どちらにも付けない)
     const sameDevice = !!(cloud && cloud.device_id && cloud.device_id === cloudDeviceId());
+    const ahead = cloudAheadSide(cloud && cloud.summary, local);
     body = (
       <>
         <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">{sameDevice ? '前に保存したデータと、いまのデータがちがいます。' : '別の端末で保存したデータが、クラウドにあります。'}</p>
-        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh={!sameDevice}/>
-        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'local' }} title="この端末" sub="いま遊んでいるデータ" summary={local}/>
-        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">選ばなかった方も控えに残るので、あとから「控えから復元」で戻せます。</p>
+        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'cloud' }} title="クラウド" sub={`最後に保存 ${cloudFmtTime(cloud && cloud.saved_at)}`} summary={cloud && cloud.summary} fresh={ahead === 'cloud'}/>
+        <CloudSummaryCard data={{ 'data-cloud-conflict-card': 'local' }} title="この端末" sub="いま遊んでいるデータ" summary={local} fresh={ahead === 'local'}/>
+        <p style={JA_LABEL_STYLE} className="text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">選んだ方で続きを遊びます。選ばなかった方は控えに残ります。</p>
         <CloudReplaceWarning slot="not_chosen" row={slots && slots.not_chosen}/>
         {msg}
       </>
     );
     footer = (
       <div className="flex gap-2 w-full">
-        <PlateButton thin className="flex-1" data-cloud-keep="local" disabled={disabled} onClick={keepLocal}>この端末</PlateButton>
-        <PlateButton thin={sameDevice} className="flex-1" data-cloud-keep="cloud" disabled={disabled} onClick={() => restore('latest', 'not_chosen')}>クラウド ▶</PlateButton>
+        <PlateButton thin={ahead !== 'local'} className="flex-1" data-cloud-keep="local" disabled={disabled} onClick={keepLocal}>この端末 ▶</PlateButton>
+        <PlateButton thin={ahead !== 'cloud'} className="flex-1" data-cloud-keep="cloud" disabled={disabled} onClick={() => restore('latest', 'not_chosen')}>クラウド ▶</PlateButton>
       </div>
     );
   } else if (view === 'restore') {
