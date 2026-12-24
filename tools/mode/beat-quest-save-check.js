@@ -53,7 +53,7 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
   // 12/18 酒場(#10160): 酒場の名簿は「壊れていたら投げる」読み方、最初の相棒と隊は「取れなければ再読込」の読み方で読む(既定値で上書きしない)
   { const R = S.slice(S.indexOf('const readAll'), S.indexOf('return {'));
     ok('保存の窓口: 酒場の名簿は beatGearArmorStrictGet・最初の相棒と隊は beatQuestEntryGet で読む(読めない時に空の名簿・相棒選びからにしない)', /beatGearArmorStrictGet\(BEAT_QUEST_TAVERN_KEY\)/.test(R) && /beatQuestEntryGet\(BEAT_QUEST_STARTER_KEY\)/.test(R) && /beatQuestEntryGet\(BEAT_QUEST_PARTY_KEY\)/.test(R) && /catch \(err\) \{ if \(tavernRecovered\) throw err; tavernBroken=true; \}/.test(R)); }
-  ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io\)\)\) \{ (?:if \(gcPrev\) await BEAT_(?:GEAR_COMMON|QUEST_GEAR_BAG)\.restore\(gcPrev(?:, gcAfter)?\); )?emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
+  ok('保存の窓口: 更新は確定の部品を通し、書けなければ状態を変えない', /if \(!\(await beatQuestSaveKeys\(writes, io, bagMove\)\)\) \{ emit\(\); return false; \}\s*state = \{ \.\.\.state, \.\.\.patch \}/.test(S) && !/await storeSet\(/.test(S));
   ok('保存の窓口: 1つの失敗で列を止めない(update・load の列に catch がある)', (S.match(/\}\)\.catch\(\(\) => (false|\{\})\)/g) || []).length >= 2);
   ok('保存の窓口: 読めていない時は「読めた」にしない(既定のままの状態を保存へ書かない)', /try \{ state = await readAll\(\); loaded = true; \} catch/.test(S) && /if \(!loaded\) \{ state = await readAll\(\); loaded = true; \}/.test(S) && /await beatQuestSaveReplay\(io\);/.test(S));
   // 強さの物差し(並べ替えの「強さ」と「おすすめで付ける」は同じ beatQuestItemScore)

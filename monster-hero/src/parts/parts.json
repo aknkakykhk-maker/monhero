@@ -450,6 +450,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-arm-can.jsx",
+      "role": "ビートクエストの、だれがどの武器を使えるかの表(31体に8〜12種ずつ・r1223-449)と計算だけ。使えるかを答える beatQuestArmCanUse(種族, 武器)・使えない組を枠から外す beatQuestArmWieldFit・隊のだれかが使える種類 beatQuestArmUsable。直すのはこの表の1か所",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-auto.jsx",
       "role": "ビートクエストの周回の計算(r1223-341〜395): クエストバトルの連勝とボスまでの進み・オートの技の選び方・素材・作る・修行チケット・共通経験値・ビートラッシュの受け取り。数字は BEAT_QUEST_LAP などの表だけから読む。保存は mh_beat_quest_farm_v1 に足す項目の形だけ",
       "pure": true
@@ -460,12 +465,32 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-gear-craft.jsx",
+      "role": "ビートクエストの防具とアクセの、作る・強化・重ねる・刻印を移す・落ちる品・戦いの効き目(r1223-433)の計算だけ。場所ごとの品の表 BEAT_QUEST_GC_SETS と数字の表 BEAT_QUEST_GC。素材と伸びは武器の表を読む。重ねた数は mh_beat_quest_farm_v1 の項目 gearDup。公開の印 BEAT_QUEST_GC_ON(切)",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
     },
     {
       "file": "39-beat-quest-ex.jsx",
       "role": "ビートクエストの EX(r1223-258〜273)の表と計算だけ。31体の EX と真EX の一押し・1体1本のゲージ(演奏でたまる・次の戦いへ持ち越す)・1〜3体を選んで同時に撃つ・効果の部品(合体技も同じ部品を使う)。新しい武器で戦う時だけ動く。画面と保存へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-talent.jsx",
+      "role": "ビートクエストの節目の能力47種・ボス専用武器10本・武器の刻印8種(r1223-399〜402)の表と計算と、mh_beat_quest_farm_v1 の perks の読み書きの形。戦いは equip.talent を渡した時だけここを呼ぶ。画面へも戦いの入口へもまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm-insc.jsx",
+      "role": "ビートクエストの武器の刻印の、付くくじ beatQuestAiDress と移す計算 beatQuestAiMove(r1223-359・401)だけ。8種の表と戦いの効き目は 39-beat-quest-talent.jsx、付く数とかけらの払い方は 39-beat-quest-gear-craft.jsx。公開の印 BEAT_QUEST_AI_ON(切)",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-unique.jsx",
+      "role": "ビートクエストのボス専用武器を作る計算 beatQuestUqCraft・絵のある物の一覧 beatQuestUqList・1体に1本の決まり beatQuestUqClash(r1223-360・400)だけ。10本の表と戦いの効き目は 39-beat-quest-talent.jsx、画面と保存の窓口へ渡す所 beatQuestUqGo は 39-beat-quest-auto-ui.jsx。公開の印 BEAT_QUEST_UQ_ON(切)",
       "pure": true
     },
     {
@@ -496,6 +521,18 @@
     {
       "file": "39-beat-quest-rush-result.jsx",
       "role": "ビートクエストのビートラッシュの結果の画面 BeatQuestRushResult(r1223-391・406・407): 倒した敵の山と隊・経験値の棒・落ちた物。中身は 39-beat-quest-rush-ui.jsx の BEAT_QUEST_RUSH_LAST から読むだけ"
+    },
+    {
+      "file": "39-beat-quest-gear-craft-ui.jsx",
+      "role": "ビートクエストの防具とアクセの、作る・強くする・刻印の画面と、保存の窓口へ渡す所(r1223-433)。計算は 39-beat-quest-gear-craft.jsx"
+    },
+    {
+      "file": "39-beat-quest-arm-insc-ui.jsx",
+      "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
+    },
+    {
+      "file": "39-beat-quest-perk-ui.jsx",
+      "role": "ビートクエストの節目の能力を選ぶ・見直す画面 BeatQuestPerkScreen と、保存の窓口へ渡す所 beatQuestPerkGo(r1223-376・399・402)。表と計算は 39-beat-quest-talent.jsx。公開の印 BEAT_QUEST_PERK_ON(切)"
     },
     {
       "file": "39-beat-quest-combo-lines.jsx",
