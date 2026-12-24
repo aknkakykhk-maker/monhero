@@ -282,6 +282,7 @@ const BEAT_QUEST_STORE = (() => {
     let armReadOk = true, comboReadOk = true;
     const [armsRaw, armWieldRaw, comboRaw] = await Promise.all([beatGearArmorStrictGet(BEAT_QUEST_ARMS_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_ARM_WIELD_KEY).catch(() => { armReadOk = false; return null; }), beatGearArmorStrictGet(BEAT_QUEST_COMBO_KEY).catch(() => { comboReadOk = false; return null; })]);
     const ast = beatQuestArmState(armsRaw, armWieldRaw, comboRaw, armReadOk, comboReadOk);
+    ast.armWield = beatQuestArmWieldFit(ast.armWield, ast.arms, beatQuestNormalizeParty(party).members); // 使えなくなった組は枠から外れて持ち物へ戻る(武器は消えない・ここでは書かない)
     let farmReadOk = true; const fst = beatQuestFarmState(await beatGearArmorStrictGet(BEAT_QUEST_FARM_KEY).catch(() => { farmReadOk = false; return null; }), farmReadOk);
     const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
@@ -449,6 +450,7 @@ const beatQuestTurnRest = async () => {
 };
 // 新しい武器を持たせる・外す(uid が null)。書けたら true
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
+  const m = s.party.members.find((x) => beatQuestMemberKey(x) === key); if (uid !== null && m && !beatQuestArmCanUse(m.sp, s.arms.items.find((w) => w.uid === uid))) return null; // 使えない武器は持たせない(39-beat-quest-arm-can.jsx)
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
 // 新しい武器を育てる(39-beat-quest-farm.jsx)。開く話を過ぎて、武器の記録が読めた時だけ。結果は forge(保存しない・画面の演出用)に置く

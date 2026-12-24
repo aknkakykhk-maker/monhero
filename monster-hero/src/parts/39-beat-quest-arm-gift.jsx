@@ -23,7 +23,7 @@ const beatQuestArmGiftGive = (s, list, reach) => {
     if (arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX) continue;
     arms = { ...arms, items: [...arms.items, { uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, isNew: true }], gifts: [...arms.gifts, id] }; done = true;
     const sp = who === 'pick' ? s.starter && s.starter.pick : who === 'j1' ? mates[0] : '', free = (m) => { const row = Object.hasOwn(wield, beatQuestMemberKey(m)) ? wield[beatQuestMemberKey(m)] : []; for (let k = 0; k < slots; k++) if (!row[k]) return k; return -1; };
-    const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
+    const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0 && beatQuestArmCanUse(m.sp, { uid, form })).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
     if (to) wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(to), free(to), uid);
   }
   return done ? { arms, ...(wield !== s.armWield ? { armWield: wield } : {}) } : null;
