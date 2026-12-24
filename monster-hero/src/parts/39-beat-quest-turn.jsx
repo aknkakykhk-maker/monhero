@@ -2693,7 +2693,7 @@ const BEAT_QUEST_ARMOR_TIER_MAX = 14;
 // 新しく拾う段あり品だけ、旧版も保持する識別子の接頭辞を付ける。既存品の識別子は変えない。
 const beatQuestArmorUidOk = (uid) => typeof uid === 'string' && /^bqa-[a-z0-9-]{1,36}$/.test(uid);
 const beatQuestArmorUidOf = (seedUid) => beatQuestArmorUidOk(`bqa-${seedUid}`) ? `bqa-${seedUid}` : null;
-const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false; // 保存互換の確認が終わるまで新しい段の品を実際の端末に渡さない。
+const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false; // 保存互換の確認が終わるまで新しい段の品を実際の端末に渡さない。作る方は別の印 BEAT_QUEST_GC_ON で、保存を別に確かめた
 const beatQuestArmorTierOf = (it) => (it && it.from !== 'dungeon' && BEAT_QUEST_ARMOR_BASE_IDS.includes(it.base) && Number.isInteger(it.armorTier) && it.armorTier >= 1 && it.armorTier <= BEAT_QUEST_ARMOR_TIER_MAX ? it.armorTier : 0);
 const beatQuestArmorRarityOf = (it) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];

@@ -4,10 +4,14 @@ const beatQuestGcReady = () => beatQuestGcOn() && typeof BEAT_QUEST_GEAR_BAG !==
 // 物語の着け方。読めない時は null(着けている品を材料にしてしまわないよう、重ねるは止める)
 const beatQuestGcRecord = (s) => { const r = beatQuestStoryEquipRead(s.storyEquipRaw, BEAT_QUEST_GEAR_BAG.get()); return r.ok ? r.record : null; };
 // fn(状態) → { patch, 返す物 }。書けた時だけ、返す物を返す
+// 印が残っている材料を片づける。印が無ければ何もしない
+const beatQuestGcSweepGo = async () => { if (!beatQuestGcReady() || !beatQuestGcGone(BEAT_QUEST_STORE.get().farm).length) return; await BEAT_QUEST_STORE.update((s) => beatQuestGcSweep(s, beatQuestGcRecord(s))); };
 const beatQuestGcDo = async (fn) => {
-  if (!beatQuestGcReady()) return null; let out = null;
+  if (!beatQuestGcReady()) return null; await beatQuestGcSweepGo(); let out = null;
   const ok = await BEAT_QUEST_STORE.update((s) => { if ((s.battle && !s.battle.over) || !beatQuestGcReady()) return null; const r = fn(s); if (!r) return null; const { made, result, ...patch } = r; out = { made, result }; return patch; });
-  return ok ? out : null;
+  if (ok) { await beatQuestGcSweepGo(); return out; }
+  if (out) await BEAT_QUEST_STORE.load(); // 書けなかった後は読み直し、本当に残っている物を見せる
+  return null;
 };
 const beatQuestGcCraftGo = async (item, rarity) => {
   const story = await beatQuestStoryLoad(); if (!beatQuestCraftOpen(story, rarity)) return null;
@@ -61,8 +65,9 @@ const beatQuestGcArt = (it) => bqgArmorArt(it.base, bqgRank(it));
 const BeatQuestGcScreen = ({ story, kind, tab, wide = false, onBack, onTab, onKind, onGo = null, onWear = null, backLabel = '装備へ' }) => {
   const st = useBeatQuestStore(), [item, setItem] = React.useState(() => beatQuestGcList(kind)[0]), [rarity, setRarity] = React.useState('N'), [uid, setUid] = React.useState(''), [made, setMade] = React.useState(null), [slot, setSlot] = React.useState(null), [take, setTake] = React.useState(''), [flash, setFlash] = React.useState({ n: 0, r: '' }), [sure, setSure] = React.useState(false), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), list = React.useRef(null);
   const ready = beatQuestGcReady() && st.farmOk, shards = beatQuestShardTotal(st), dupOf = (x) => beatQuestGcDup(st.farm, x.uid), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity), record = beatQuestGcRecord(st), worn = beatQuestGcWorn(st, record);
-  const mine = st.gear.items.filter((x) => beatQuestGcKind(x) === kind).sort((a, b) => worn.has(b.uid) - worn.has(a.uid) || order.indexOf(beatQuestGcRarity(b)) - order.indexOf(beatQuestGcRarity(a)) || (b.plus || 0) - (a.plus || 0) || (a.uid < b.uid ? -1 : 1)), it = mine.find((x) => x.uid === uid) || mine[0] || null;
+  const mine = beatQuestGcItems(st).filter((x) => beatQuestGcKind(x) === kind).sort((a, b) => worn.has(b.uid) - worn.has(a.uid) || order.indexOf(beatQuestGcRarity(b)) - order.indexOf(beatQuestGcRarity(a)) || (b.plus || 0) - (a.plus || 0) || (a.uid < b.uid ? -1 : 1)), it = mine.find((x) => x.uid === uid) || mine[0] || null;
   React.useEffect(() => { setItem(beatQuestGcList(kind)[0]); setUid(''); setMade(null); setSlot(null); setFlash({ n: 0, r: '' }); setBad(false); }, [kind]);
+  React.useEffect(() => { void beatQuestGcSweepGo(); }, []);
   React.useEffect(() => { setMade(null); setSlot(null); setFlash({ n: 0, r: '' }); setBad(false); }, [tab]);
   React.useEffect(() => { const x = list.current && list.current.querySelector('[aria-pressed=true]'); if (x) list.current.scrollLeft = x.offsetLeft - list.current.clientWidth / 2; }, [item, wide, tab, made]);
   const act = async (fn, r) => { if (busy) return null; setBusy(true); setBad(false); const out = await fn().catch(() => null); setBusy(false); setSure(false); setBad(!out); if (out) setFlash((f) => ({ n: f.n + 1, r: out.result || r })); return out; };

@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '../..'), read = (n) => fs.readFileSync(pat
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); assert(i >= 0 && j > i, a); return s.slice(i, j); }, json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
 const BAG = 'mh_beat_quest_bag_v2', META = 'mh_beat_quest_bag_armor_v2', FARM = 'mh_beat_quest_farm_v1', STORY = 'mh_beat_quest_story_equip_v1', NAMES = ['BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_GC', 'BEAT_QUEST_GC_SETS', 'BEAT_QUEST_GC_INSC_OF', 'BEAT_QUEST_CRAFT_COST', 'BEAT_QUEST_FARM_SETS', 'BEAT_QUEST_ARMOR_SERIES', 'BEAT_QUEST_ARM_GROW', 'BEAT_QUEST_INSC_BY_ID',
   'beatQuestGcList', 'beatQuestGcCost', 'beatQuestGcBase', 'beatQuestGcKind', 'beatQuestGcItemFx', 'beatQuestGcEquipFx', 'beatQuestGcInscCap', 'beatQuestGcMake', 'beatQuestGcMoves', 'beatQuestGcFodder', 'beatQuestGcRoll', 'beatQuestGcDup', 'beatQuestGcTech', 'beatQuestItemName', 'beatQuestItemFx', 'beatQuestStoryEquipFx', 'beatQuestStoryEquipRead', 'beatQuestMemberEquipFx', 'beatQuestEquipOf', 'beatQuestRng', 'beatQuestArmorArtOf',
-  'beatQuestGcCraftGo', 'beatQuestGcPlusGo', 'beatQuestGcFuseGo', 'beatQuestGcLootGo', 'beatQuestGcMoveGo'];
+  'beatQuestGcCraftGo', 'beatQuestGcPlusGo', 'beatQuestGcFuseGo', 'beatQuestGcLootGo', 'beatQuestGcMoveGo', 'beatQuestGcSweepGo', 'beatQuestGcItems', 'beatQuestGcGone'];
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon');
 const build = (on) => new vm.Script([read('data/assistant-masmon-techs.js'), part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
   ...['39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-auto'].map(part), part('39-beat-quest-gear-craft').replace('const BEAT_QUEST_GC_ON = false;', `const BEAT_QUEST_GC_ON = ${on};`), ...['39-beat-quest-ex', '39-beat-quest-combo', '39-beat-gear-common'].map(part),
@@ -26,6 +26,7 @@ const it = (uid, base, o = {}) => ({ uid, base, from: 'quest', rarity: { heavy_s
 const RICH = { grass: 99, note: 99, straw: 99, vane: 99, stone: 99, skin: 99, rock: 9 }, farm = (o = {}) => ({ v: 1, shard: 500, owed: [], mats: RICH, future: { keep: 1 }, ...o }), rows = (items = [], f = {}, shard = 0) => ({ [BAG]: bag(items, shard), [FARM]: farm(f) });
 const start = async (...a) => { const z = boot(...a); await z.BEAT_QUEST_STORE.load(); return z; };
 const worn = (m) => ({ v: 1, importedFrom: 'bag_loadout_v2', members: { Mocchi: { armor: null, acc: [null, null, null], ...m } } });
+const beatHas = (q, uid) => q.beatQuestGcItems(q.S()).some((x) => x.uid === uid);
 const tests = {
   async '表: 場所の分け方と素材の数'() {
     const z = boot(), S = z.BEAT_QUEST_GC_SETS; eq(Object.keys(S), Object.keys(z.BEAT_QUEST_FARM_SETS)); const armor = z.beatQuestGcList('armor'), acc = z.beatQuestGcList('acc'); eq([armor.length, acc.length, new Set([...armor, ...acc]).size], [6, 16, 22]);
@@ -56,9 +57,24 @@ const tests = {
     const items = [it('g1', 'heavy_shield'), it('g2', 'heavy_shield', { lock: true }), it('g3', 'heavy_shield'), it('g4', 'heavy_shield', { plus: 4 }), it('g5', 'wood_shield')], z = await start({ ...rows(items, { gearDup: { g4: 1, other: 3 } }), [STORY]: worn({ armor: 'g3' }) });
     const rec = z.beatQuestStoryEquipRead(z.S().storyEquipRaw, z.BEAT_QUEST_GEAR_BAG.get()).record; eq(z.beatQuestGcFodder(z.S(), rec, 'g1').map((x) => x.uid), ['g4']); for (const u of ['g2', 'g3', 'g5', 'g1', 'none']) assert(!(await z.beatQuestGcFuseGo('g1', u)), u);
     assert(await z.beatQuestGcFuseGo('g1', 'g4')); eq([z.val(BAG).items.map((x) => x.uid), z.val(FARM).gearDup, z.val(FARM).future], [['g1', 'g2', 'g3', 'g5'], { g1: 2, other: 3 }, { keep: 1 }], '材料の分も引きつぐ'); const y = await start(z.disk); eq(y.beatQuestGcDup(y.S().farm, 'g1'), 2);
-    let bad = true; const w = await start(rows(items), { fail: (k) => bad && k === FARM }); assert(!(await w.beatQuestGcFuseGo('g1', 'g4'))); eq([w.val(BAG).items.length, w.val(FARM).gearDup], [5, undefined], '書けなければ材料も戻る'); bad = false;
+    let bad = true; const w = await start(rows(items), { fail: (k) => bad && k === FARM }); assert(!(await w.beatQuestGcFuseGo('g1', 'g4'))); eq([w.val(BAG).items.length, w.val(FARM).gearDup], [5, undefined], '書けなければ材料も残る'); bad = false; assert(await w.beatQuestGcFuseGo('g1', 'g4')); assert(!('gearGone' in w.val(FARM)), '片づけた後に印は残らない');
     const lost = await start({ ...rows(items), [STORY]: { v: 9 } }); assert(!(await lost.beatQuestGcFuseGo('g1', 'g4')), '着け方が読めない時は重ねない'); eq(lost.val(BAG).items.length, 5);
     const kiki = await start(rows([it('k1', 'kiki_ribbon_n'), it('k2', 'kiki_ribbon_u', { rarity: 'U' })])); assert(await kiki.beatQuestGcFuseGo('k1', 'k2')); eq(kiki.val(FARM).gearDup, { k1: 2 }, 'レア度が上の材料は1つ多い');
+  },
+  async '重ねる途中のどこで落ちても・どこから書けなくなっても、材料の無くなり損も二重に使うのも起きない'() {
+    const tier = await start(rows([it('g1', 'heavy_shield')])); for (let i = 0; i < 1; i++) assert(await tier.beatQuestGcCraftGo('heavy_shield', 'R')); const made = tier.S().gear.items.find((x) => x.uid !== 'g1').uid;
+    for (const [disk0, mat] of [[rows([it('g1', 'heavy_shield'), it('g4', 'heavy_shield')]), 'g4'], [tier.disk, made]]) for (const how of ['落ちる', '書けない', '1回だけ書けない']) { let steps = 0, both = 0;
+      for (let at = 0; at < 14; at++) {
+        let n = 0, snap = null, armed = false; const z = await start(disk0, { fail: () => { if (!armed) return false; const k = n++; if (how === '落ちる') { if (k === at) snap = { ...z0.disk }; return false; } return how === '書けない' ? k >= at : k === at; } }); const z0 = z; armed = true; const ok = !!(await z.beatQuestGcFuseGo('g1', mat)); armed = false; if (n <= at) break; steps++;
+        const y = await start(how === '落ちる' ? snap : z.disk); const look = (q) => [beatHas(q, mat), q.beatQuestGcDup(q.S().farm, 'g1')]; const first = look(y); await y.beatQuestGcSweepGo(); const last = look(y);
+        for (const v of [first, last]) assert.deepEqual(v[1], v[0] ? 0 : 1, `${how} ${at}: ${JSON.stringify(v)}`); assert.deepEqual(last, first); eq([y.beatQuestGcGone(y.S().farm).length, y.S().gear.items.some((x) => x.uid === mat)], [0, last[0]], '開き直した後に片づく'); if (how !== '落ちる') assert.equal(ok, !look(z)[0], '返事と中身が合う'); both |= last[0] ? 1 : 2;
+      } assert(steps >= 3 && both === 3, `${how}: ${steps}か所・両方の結果を見た`); }
+    const w = await start({ ...rows([it('g1', 'heavy_shield'), it('g4', 'heavy_shield')], { gearDup: { g1: 1 }, gearGone: ['g4'] }), [STORY]: worn({ armor: 'g4' }) }); await w.beatQuestGcSweepGo(); eq([w.val(BAG).items.length, 'gearGone' in w.val(FARM)], [2, false], '着けてしまった品は外さない');
+    const h = await start(rows([it('g1', 'heavy_shield'), it('g4', 'heavy_shield')], { gearGone: ['g4'] })); eq(await h.BEAT_QUEST_STORE.update((s) => ({ gear: { items: s.gear.items.slice(0, 1) } })), false, '片づけが残る間は、ほかの所から持ち物を書かせない'); eq((await h.BEAT_QUEST_STORE.equipStory('Mocchi', 'armor', 'g4')).ok, false); assert(await h.beatQuestGcPlusGo('g1')); eq(h.val(BAG).items.map((x) => [x.uid, x.plus || 0]), [['g1', 1]]);
+  },
+  async '作る・強化・移すの途中で止まっても、品も素材も損をしない'() {
+    const base = rows([it('to', 'wood_shield'), it('a', 'leather_vest', { insc: [{ id: 'atk', v: 12 }] })]), sum = (z) => ({ n: z.val(BAG).items.length, plus: z.val(BAG).items[0].plus || 0, insc: z.val(BAG).items.reduce((k, x) => k + (x.insc || []).filter((y) => y.id === 'atk').length, 0), shard: z.val(FARM).shard });
+    for (const [name, go] of [['作る', (z) => z.beatQuestGcCraftGo('plain_charm', 'N')], ['強化', (z) => z.beatQuestGcPlusGo('to')], ['移す', (z) => z.beatQuestGcMoveGo('a', 'atk', 'to')]]) for (let at = 0; at < 14; at++) { let n = 0, snap = null, armed = false; const z = await start(base, { fail: () => { if (armed && n++ === at) snap = { ...z0.disk }; return false; } }), z0 = z, before = sum(z); armed = true; await go(z); armed = false; if (n <= at) break; const y = await start(snap), v = sum(y); assert(v.insc === 1 && v.n >= before.n && (v.shard === before.shard || v.n > before.n || v.plus > before.plus || name === '移す'), `${name} ${at} ${JSON.stringify(v)}`); }
   },
   async '素材で重ねる: ボスの素材3つ・6つで止まる'() {
     const z = await start(rows([it('g1', 'heavy_shield'), it('g2', 'reef_shield', { rarity: 'R' })])); for (let i = 0; i < 6; i++) assert(await z.beatQuestGcLootGo('g1')); assert(!(await z.beatQuestGcLootGo('g1'))); eq([z.val(FARM).gearDup.g1, z.val(FARM).mats.skin], [6, 81]); assert(!(await z.beatQuestGcLootGo('g2')), '場所の無い品は、素材では重ねられない');

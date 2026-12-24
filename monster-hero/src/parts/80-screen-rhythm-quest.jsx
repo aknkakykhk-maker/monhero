@@ -340,6 +340,7 @@ const BEAT_QUEST_STORE = (() => {
         if (!patch) return false;
         if (tavern && Object.keys(patch).some(f => !BEAT_QUEST_TAVERN_TX_FIELDS.includes(f))) return false;
         if ('storyEquipRaw' in patch && (!readStoryEquip || !beatQuestStoryEquipRead(before.storyEquipRaw, bag).ok || !beatQuestStoryEquipShapeOk(patch.storyEquipRaw))) return false;
+        if (typeof beatQuestGcHold === 'function' && beatQuestGcHold(state, patch)) { emit(); return false; } // 重ねた材料の片づけが残っている間は、持ち物を書かない
         // 武器の3つは、読めた時だけ書く(wok)。袋を書く前に見る(先に袋を書いてから断ると、袋だけ変わる)
         if (!state.wok && ['weapons', 'wield', 'wsub'].some((f) => f in patch)) { emit(); return false; }
         // 新しい武器と持ち方は armOk の時だけ・合体技の覚え書きは読めた時(locked でない)だけ書く
@@ -393,6 +394,7 @@ const useBeatQuestStore = (verifyEntry = false) => {
     let alive = true;
     const off = BEAT_QUEST_STORE.subscribe(setS);
     const read = BEAT_QUEST_STORE.load();
+    void read.then(() => { if (typeof beatQuestGcSweepGo === 'function') void beatQuestGcSweepGo(); }); // 重ねる途中で落ちた時の、材料の片づけ
     // 開き直した画面は、前の画面の「読めた」や、順番待ちの他の読込の通知では開けない。
     if (verifyEntry) void read.then(() => {
       if (!alive) return;
