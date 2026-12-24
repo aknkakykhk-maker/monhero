@@ -101,7 +101,7 @@ const beatQuestStageArt = (A) => {
       for (let i = 0; i < 34; i++) { const [u, v] = P(rnd(i * 3) * 6.283, 90 + 270 * rnd(i * 5 + 1)), z = 2 + 4.5 * rnd(i * 7); x.fillStyle = '#4a2f1e'; x.beginPath(); x.ellipse(u + 1, v + z * 0.5, z, z * 0.55, 0, 0, 7); x.fill(); x.fillStyle = i % 3 ? '#b98a56' : '#dcbf8e'; x.beginPath(); x.ellipse(u, v, z * 0.9, z * 0.6, 0, 0, 7); x.fill(); } }),
     crack: () => (ext.ground ? dye(tex('crack0'), ...ext.ground) : tex('crack0')), crackN: () => dye(tex('crack0'), '#1f1a38', 0.56),
   };
-  if (ext.make) Object.assign(MAKE, ext.make({ make, lin, lump, cloud, puff, glow, bolt, star, hs, tex: (k) => tex(k), bg: A.bg, team: A.team, skin: (o, k) => skin(o, k) }));
+  if (ext.make) Object.assign(MAKE, ext.make({ make, lin, lump, cloud, puff, glow, bolt, star, hs, tex: (k) => tex(k), bg: A.bg, sheet: (k) => A.sheets[k], team: A.team, skin: (o, k) => skin(o, k) }));
   const tex = (k) => { if (!box.has(k)) { let c = null; try { c = MAKE[k] ? MAKE[k]() : typeof msxFxTex === 'function' ? msxFxTex(k) : null; } catch (_) { c = null; } box.set(k, c); } return box.get(k); };
   // 夜の光の中の体: 影の色を掛け、片側のふちに光を入れる
   const LIT = { im: null, night: ['#7f86d8', '#b9a8ff', 9, -5], back: ['#a898dc', '#fff3cf', 0, -7, 1], rose: ['#ffb9d6', '#fff4e6', -7, -9], zap: ['#8a6cf0', '#ffffff', 10, 6], dusk: ['#ffb8a0', '#ffe9a8', 8, -6], sun: ['#c888a0', '#fff0b0', 0, -7, 1], ink: ['#8a93d0', '#aef4ff', 9, -5], fire: ['#ffa888', '#fff3b0', -6, 8], ...(ext.lit || {}) };

@@ -3,6 +3,7 @@
 //   pose … { 部品: [回す, 横, 縦, 横のび, 縦のび] }。部品 = head 頭(耳も一緒)/ el er 耳 / body 胴 / hl hr もも(下の足も一緒)/ fl fr 足
 //   armL・armR(画面の左・右の腕)… { a: 上げる角度(0 立ち絵のまま・0.7 で横・1.8 まで。それより上は顔に隠れる), curl: 先のしなり(+ で上へ), z: 大きさ, long: のび, front: true で胴の手前 }
 //   face … null 立ち絵のまま / 'round' 目をまるく / 'shut' ぎゅっとつぶる / 'closed' おだやかに閉じる / 'spin' 目がまわる
+//   punch(o, 肩x, 肩y, 手x, 手y, 肩の太さ, 手の太さ) … 手前へのびる本物の腕(遠近付き)
 //   paw(o, x, y, r, 指定) … こちらへつき出したこぶし(正面)/ reach(o, x0, y0, r0, x1, y1, r1) … 肩からこぶしへ、こちらへ太くなる腕
 // 色はすべて立ち絵の画素から取る(染めた子でも合う)
 const BEAT_QUEST_HAM_RIG = Object.freeze({ box: [248, 54, 528, 915], parts: [
@@ -16,7 +17,7 @@ const BEAT_QUEST_HAM_RIG = Object.freeze({ box: [248, 54, 528, 915], parts: [
   ['head', [480, 289, 500, 282, 516, 284, 512, 264, 521, 264, 541, 280, 548, 283, 562, 293, 566, 310, 569, 324, 586, 340, 609, 350, 624, 380, 632, 410, 631, 433, 643, 437, 636, 451, 642, 456, 630, 472, 600, 487, 574, 499, 524, 502, 472, 498, 440, 487, 413, 463, 412, 453, 419, 450, 412, 437, 426, 433, 424, 410, 430, 380, 446, 351, 460, 341, 474, 317, 458, 306], [524, 486]],
   ['face', [522, 452, 524, 452, 524, 454], [524, 486], 'head'], ['front', [512, 700, 514, 700, 514, 702], [512, 700]]] });
 const beatQuestHamKit = (K) => {
-  const { g, A, X, T, body } = K, keep = A.hamArt || (A.hamArt = new Map());
+  const { g, A, X, T, body, mix } = K, keep = A.hamArt || (A.hamArt = new Map());
   const css = (c, k = 1) => `rgb(${c.map((v) => Math.max(0, Math.min(255, Math.round(v * k)))).join()})`;
   // 立ち絵の色と、肩から手までをまっすぐに焼き直した腕(隠れた肩の丸みを補う)
   const art = (o, skin) => { const id = `${skin}:${A.team.findIndex((q) => q.art === o)}`; if (keep.has(id)) return keep.get(id); const list = X.rig(o, 'Ham', skin), part = (n) => list.find((q) => q.n === n), at = (n, x, y, c) => { const p = part(n); try { const d = p.cv.getContext('2d').getImageData(Math.round((x - p.b[0]) * p.cv.width / p.b[2]), Math.round((y - p.b[1]) * p.cv.height / p.b[3]), 1, 1).data; return d[3] > 200 ? [d[0], d[1], d[2]] : c; } catch (_) { return c; } };
@@ -43,5 +44,7 @@ const beatQuestHamKit = (K) => {
     g.fillStyle = css(c.fur); g.strokeStyle = css(c.claw, 0.9); g.lineWidth = 0.09; g.stroke(shape); g.fill(shape); g.save(); g.clip(shape); oval(0.1, 0.98, 1.15, 0.62, css(c.arm)); oval(0.05, 0.72, 0.95, 0.36, css(c.low)); g.globalAlpha *= 0.55; oval(-0.42, -0.52, 0.3, 0.16, css(c.fur, 1.22), -0.35); oval(0.1, -0.62, 0.22, 0.12, css(c.fur, 1.22)); oval(0.62, -0.5, 0.18, 0.12, css(c.fur, 1.22), 0.4); g.restore();
     g.strokeStyle = css(c.claw); g.lineWidth = 0.075; for (const p of ['M-0.36 -0.72C-0.44 -0.42 -0.42 -0.14 -0.34 0.04', 'M0.2 -0.76C0.24 -0.44 0.22 -0.14 0.16 0.06', 'M0.66 -0.6C0.74 -0.32 0.72 -0.1 0.62 0.08']) g.stroke(new Path2D(p)); g.fillStyle = css(c.fur, 0.95); const th = new Path2D('M-0.9 0.16C-0.6 0.02 -0.1 0.1 0.2 0.24C0.4 0.34 0.36 0.58 0.14 0.6C-0.2 0.64 -0.6 0.62 -0.84 0.44Z'); g.fill(th); g.stroke(th); g.restore(); };
   const reach = (o, x0, y0, r0, x1, y1, r1, { skin = 'im' } = {}) => { if (!o) return; const c = art(o, skin).c, an = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0); g.save(); g.translate(x0, y0); g.rotate(an); const p = () => { g.beginPath(); g.moveTo(0, -r0); g.quadraticCurveTo(l * 0.5, -(r0 + r1) * 0.56, l, -r1); g.lineTo(l, r1); g.quadraticCurveTo(l * 0.5, (r0 + r1) * 0.56, 0, r0); g.arc(0, 0, r0, Math.PI / 2, -Math.PI / 2); g.closePath(); }, q = g.createLinearGradient(0, 0, l, 0); q.addColorStop(0, css(c.arm)); q.addColorStop(0.75, css(c.fur)); p(); g.strokeStyle = css(c.arm, 0.5); g.lineWidth = r1 * 0.09; g.stroke(); g.fillStyle = q; g.fill(); g.restore(); };
-  return { ham, paw, reach, hamTone: (o, skin = 'im') => art(o, skin).c };
+  // 手前へのびる腕: 立ち絵の腕を、肩から手へだんだん大きくして曲げずに置く。(x0,y0) 肩・(x1,y1) 手・s0 と s1 … 肩と手の太さ(腕の絵の幅の、画面での長さ)
+  const punch = (o, x0, y0, x1, y1, s0, s1, { skin = 'im', side = 1, a = 1 } = {}) => { if (!o || a <= 0) return; const m = art(o, skin)[side > 0 ? 'armL' : 'armR'][0], n = 90, l = Math.hypot(x1 - x0, y1 - y0), from = m.top * 0.35, src = m.len - from; g.save(); g.globalAlpha *= a; g.translate(x0, y0); g.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2); let y = -s0 * 0.12; const W = Array.from({ length: n }, (_, i) => mix(s0, s1, ((i + 0.5) / n) ** 1.7)), sum = W.reduce((p, q) => p + q, 0), full = l + s1 * 0.42; for (let i = 0; i < n; i++) { const h = full * W[i] / sum; g.drawImage(m.cv, 0, (from + src * i / n) * m.z, m.cv.width, src / n * m.z, -W[i] / 2, y, W[i], h + 0.8); y += h; } g.restore(); };
+  return { ham, paw, reach, punch, hamTone: (o, skin = 'im') => art(o, skin).c };
 };
