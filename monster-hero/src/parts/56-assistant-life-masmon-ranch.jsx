@@ -290,7 +290,7 @@ function AssistantMasmonRanchSheet({ assistantId, onClose, shell = false }) {
         {res ? <div className={foot} style={footPad}><button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} w-full bg-slate-700`}>閉じる</button></div>
           : <div className={`${foot} grid-cols-2`} style={footPad}>
             <button type="button" onClick={onClose} data-mhl-sheet-close className={`${btn} bg-slate-700`}>キャンセル</button>
-            <button type="button" disabled={!!block} onClick={use} data-ui-se={rfLifeSeOwn()} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} 残り {have} → {Math.max(0, have - 1)}枚</small></button>
+            <button type="button" disabled={!!block} onClick={use} data-ui-se={rfLifeSeOwn()} data-amgr-use className={`${btn} ${block ? 'bg-slate-700 text-slate-400' : kind === 'heavy' ? 'bg-orange-700' : 'bg-emerald-700'}`}>この1枚を使う<small className="block text-[10px] font-bold">{AMGR_TICKET_NAME[kind]} <span className="inline-block whitespace-nowrap">残り {have} → {Math.max(0, have - 1)}枚</span></small></button>
           </div>}
       </div>
     </div>);
