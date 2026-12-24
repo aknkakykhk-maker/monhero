@@ -22,7 +22,7 @@ const prog = new vm.Script([
    const storeSet=async(k,v)=>{try{window.localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
    const parseStoredOrStash=(_k,raw)=>JSON.parse(raw),beatGearArmorError=()=>new Error('読めない'),beatQuestTurnResolve=(s,battle)=>({battle}),beatQuestTurnAfter=()=>{};
    let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
-   this.z={log,go:beatQuestRunGo,due:beatQuestArmGiftDue,give:beatQuestArmGiftTake,late:beatQuestArmGiftLate,fresh:beatQuestArmGiftFresh,script:beatQuestArmGiftScript,gifts:BEAT_QUEST_ARM_GIFTS,bag:BEAT_QUEST_WEAPON_BAG_MAX,store:BEAT_QUEST_STORE,set:beatQuestArmSet,use:beatQuestExUse,merge:beatQuestArmMerge,stateOf:beatQuestArmState,start:beatQuestTurnStart,party:beatQuestNormalizeParty,plusMax:beatQuestWeaponPlusMax};`].join('\n'));
+   this.z={log,runNext:beatQuestRunNext,runStart:beatQuestRunStart,field:beatQuestFieldParty,slots:beatQuestArmSlotsAt,go:beatQuestRunGo,due:beatQuestArmGiftDue,give:beatQuestArmGiftTake,late:beatQuestArmGiftLate,fresh:beatQuestArmGiftFresh,script:beatQuestArmGiftScript,gifts:BEAT_QUEST_ARM_GIFTS,bag:BEAT_QUEST_WEAPON_BAG_MAX,store:BEAT_QUEST_STORE,set:beatQuestArmSet,use:beatQuestExUse,merge:beatQuestArmMerge,stateOf:beatQuestArmState,start:beatQuestTurnStart,party:beatQuestNormalizeParty,plusMax:beatQuestWeaponPlusMax};`].join('\n'));
 const boot = (rows = {}, fault = () => false) => {
   const disk = new Map(Object.entries(rows).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), sets = [];
   const ctx = vm.createContext({ console, window: { localStorage: { getItem: (k) => { if (fault('get', k)) throw Error('読めない'); return disk.get(k) ?? null; }, setItem: (k, v) => { if (fault('set', k)) throw Error('書けない'); sets.push(k); disk.set(k, v); } } } });
@@ -61,6 +61,13 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
     const one = boot(base); await one.store.load(); await one.late({ cleared: [1, 2] }); assert(Object.values(one.val(W)).every((l) => l.slice(1).every((x) => !x)), '枠が1つの間は1本だけ');
     for (let no = 1; no <= 10; no++) { const l = z.script(no); assert(l.length >= 4 && l.at(-1).band && l.every((x) => !/\{(pick|j1|j2)\}/.test((x.t || '') + (x.fxText || ''))), `第${no}話の台詞`); }
     eq(z.script(3, 'after').length, 3); eq(z.script(6).at(-1).weaponArt, ['sword', 'katana'], '札に出す武器の絵'); eq(z.script(3, 'after').at(-1).weaponArt, ['greatsword']);
+  }
+  { // 受け取った武器は、その道のりの次の戦い(山場)からすぐ使う。始めた時の決まりのままにはしない(お話が「これで戦おう」と渡すため)。ライフは持ち越し、ゲージは山場だけを遊ぶ時と同じ40から
+    const z = boot(base); await z.store.load(); const party = z.field(S(z).party, S(z).starter), none = { gear: { items: [] }, loadout: {} }, foe = (hp) => ({ sp: 'Ham', name: '敵', kind: 'boss', hp });
+    const b = z.runStart({ party, boss: foe(1000), tier: 2, seed: 7, equip: none, progression: true }); assert(!b.armed, '受け取る前は今までの決まり'); b.run = { ...b.run, story: 1, step: b.run.foes.length - 2 }; b.over = 'win'; b.members.forEach((m) => { m.hp = Math.round(m.hpMax * 0.5); });
+    await z.give(1, 'before'); const n = z.runNext(b, party, { ...none, arms: S(z).arms, armWield: S(z).armWield, armSlots: z.slots(1) });
+    assert(n.armed && n.run.step === n.run.foes.length - 1 && !n.over, '山場から新しい決まり'); assert(n.members.every((m) => m.hp > 0 && m.hp <= m.hpMax && m.x === 40 && Number.isFinite(m.guts)), 'ライフ・ゲージ・ガッツがそろう'); assert(Object.values(n.members[0].wt || {}).some((t) => t.from === 'arm' && t.form === 'spear'), '槍の技がある');
+    const same = z.runNext(b, party, none); assert(!same.armed, '書けなかった時は今までの決まりのまま');
   }
   { const z = boot({ ...base, mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] } }); await z.store.load(); await z.late({ cleared: [1, 2, 3] }); eq(z.val('mh_beat_quest_weapons_v2'), { items: [{ uid: 'o1', zz: 1 }] }, '前の武器に触れない'); }
   { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 3 && at.every((l) => l.includes('gift')), 'お話の画面が、受け取る場面を閉じた合図を返す'); }
