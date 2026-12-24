@@ -4557,7 +4557,7 @@ const openXmasNovel = (opts = {}) => {
   el.setAttribute('data-xmas-novel-host', '');
   document.body.appendChild(el);
   const root = ReactDOM.createRoot(el);
-  const touch = (e) => { if (e && e.isTrusted) xmasNovelPresence.touchedAt = Date.now(); };
+  const touch = (e) => { if (e && e.isTrusted && !e.repeat) xmasNovelPresence.touchedAt = Date.now(); };
   const TOUCH_EVENTS = ['pointerdown', 'keydown', 'wheel'];
   TOUCH_EVENTS.forEach((t) => { try { document.addEventListener(t, touch, { capture: true, passive: true }); } catch (e) { /* 数えられなくても読める */ } });
   xmasNovelHost = { el, root };

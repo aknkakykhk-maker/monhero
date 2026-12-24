@@ -45,7 +45,7 @@ const T0 = 1e12, MIN = 60000, book = (openedAt, touchedAt, open = true) => ({ op
 check('3倍: 触れて3分たつまで。境目は秒の分だけ', R(book(T0, T0), T0 + MIN) === 15000 && R(book(T0, T0), T0 + 3 * MIN) === 15000 && R(book(T0, T0), T0 + 3 * MIN + 5000) === 10000 && R(book(T0, T0), T0 + 3 * MIN + 15000) === 0 && R(book(T0, T0), T0 + 600 * MIN) === 0 && R(book(T0, T0 + 10 * MIN), T0 + 11 * MIN) === 15000);
 check('3倍: 開く前の時間・閉じた後・先の時刻の印は数えない', R(book(T0, T0), T0 + 4000) === 4000 && R(book(T0, T0, false), T0 + MIN) === 0 && R(book(T0, T0 + HOUR), T0 + MIN) === 0 && X.expeditionReadMs([undefined, null], 15000, T0) === 0);
 check('3倍: 2つ開いていても重ねない', X.expeditionReadMs([book(T0, T0), book(T0, T0)], 15000, T0 + MIN) === 15000);
-{ const p = book(0, 0, false), stop = X.expeditionReadStart(p), opened = p.open && p.touchedAt > 0; p.touchedAt = 1; doc.on.pointerdown({ isTrusted: false }); const auto = p.touchedAt === 1; doc.on.pointerdown({ isTrusted: true }); const hand = p.touchedAt > 1; stop();
+{ const p = book(0, 0, false), stop = X.expeditionReadStart(p), opened = p.open && p.touchedAt > 0; p.touchedAt = 1; doc.on.pointerdown({ isTrusted: false }); doc.on.keydown({ isTrusted: true, repeat: true }); const auto = p.touchedAt === 1; doc.on.pointerdown({ isTrusted: true }); const hand = p.touchedAt > 1; stop();
   check('3倍: 触れたと数えるのは人の操作だけ・閉じたら片づける', opened && auto && hand && !p.open && !doc.on.pointerdown && !doc.on.keydown && !doc.on.wheel); }
 
 const spent = X.expeditionSpend(s, 'Normal', 17);

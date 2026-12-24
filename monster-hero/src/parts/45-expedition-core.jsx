@@ -183,7 +183,7 @@ const updateExpedition = (change) => expeditionTurn(async () => {
 const xmasSpecialPresence = { open: false, openedAt: 0, touchedAt: 0 };
 // 特別編を開いているあいだ、印を置く。触れた = 人の操作だけ(事件簿と同じ)。戻り値で片づける
 const expeditionReadStart = (presence) => {
-  const touch = (e) => { if (e && e.isTrusted) presence.touchedAt = Date.now(); }, kinds = ['pointerdown', 'keydown', 'wheel'];
+  const touch = (e) => { if (e && e.isTrusted && !e.repeat) presence.touchedAt = Date.now(); }, kinds = ['pointerdown', 'keydown', 'wheel'];
   kinds.forEach((k) => document.addEventListener(k, touch, { capture: true, passive: true }));
   presence.open = true; presence.openedAt = presence.touchedAt = Date.now();
   return () => { presence.open = false; kinds.forEach((k) => document.removeEventListener(k, touch, { capture: true })); };
