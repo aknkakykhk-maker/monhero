@@ -189,7 +189,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   // ★タイトル画面かどうかは、そこにしか無い表示(PLAYER ID)で見る。
   //   「Monster Hero」は aria-label と画像のaltにしか無いので innerText には出てこない。
   //   BGMは画面の描き替えより先に鳴り出すので、ここで描き上がりを待つ
-  if (door) { check('1回目では始まらず、扉の画面のまま「TAP TO START」が出る', await page.locator('.mh-boot-screen.is-door .bd-start').count() === 1); await tapText('TAP TO START'); }
+  if (door) { check('1回目では始まらず、扉の画面のまま「TAP TO START」が出る', await page.locator('.mh-boot-screen.is-door .bd-start').waitFor({ timeout: 5000 }).then(() => true, () => false)); await tapText('TAP TO START'); }
   const place = await waitTitle(page, { timeout: 20000 }).catch(() => '');
   if (door) check('扉が開いて、ゲームの最初の画面が出る', place === 'game');
   else check('タイトル画面が表示されている', (await bodyText()).includes('PLAYER ID'));
