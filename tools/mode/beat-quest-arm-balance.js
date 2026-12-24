@@ -5,6 +5,7 @@
 //   武器はその話までに受け取る物だけ(QUIRKS.md)。「無し」は、その話で受け取る武器だけを外した隊。Lv は話の番号と同じ
 //   --ex … EX を撃つ形でも回す(「EX なし → あり」を並べる・敵の体力は --hp 倍)。--ex-table … 31体を1体ずつ先頭に入れて、その子の EX だけの効き目を比べる(4つに分けて並べて回すなら --part 0-3)
 //   --combo-table … 合体技78組を、その組で「別々に撃つ → 同時に撃つ」で比べる(--part 0-3 で4つに分ける)
+//   --combo-gain … 合体技78組の得を、同じ手順の並びで「別々に撃つ」と比べる(与えたダメージ・12番の間のライフの平均。--reps 500 くらい・4つに分けて約30秒)。--combo-table よりぶれが小さい
 //   --tune … 敵の体力(成績80%での番の目標)と攻撃(成績60%での残りライフの目標)を探して、BEAT_QUEST_ARM_FOE の形で出す
 'use strict';
 const { Q, fieldOf } = require('./beat-quest-measure');
@@ -67,6 +68,18 @@ if (require.main !== module) { /* 検査から部品だけを使う */ } else if
   Q.BEAT_QUEST_COMBOS.forEach((c, k) => { if (k0 >= 0 && k % 4 !== k0) return; const n = c.sps.length, set = setup(no, false, n === 3 ? c.sps : [...c.sps, ['Mocchi', 'Plant', 'Mia', 'Zan', 'Tiger'].find((s) => !c.sps.includes(s))]), st = start(no, set), team = c.sps.map((_, i) => i); st.foe.hp = st.foe.hpMax = Math.round(st.foe.hpMax * mulHp); st.members.forEach((m) => { m.x = m.sp && c.sps.includes(m.sp) ? 40 : 0; });
     const [a, b] = [true, false].map((apart) => { const l = Array.from({ length: REPS }, () => best(st, rates[0], team, apart)); return { n: l.reduce((s, x) => s + x.n, 0) / REPS, left: l.reduce((s, x) => s + x.left, 0) / REPS, win: l.filter((x) => x.win).length }; });
     console.log(`${(b.n - a.n).toFixed(1)}番 | ${c.id} ${c.name} | ${a.n.toFixed(1)}番 残${Math.round(a.left * 100)}% → ${b.n.toFixed(1)}番 残${Math.round(b.left * 100)}%${a.win + b.win < REPS * 2 ? ` 勝${a.win}/${b.win}` : ''}`); });
+} else if (args.includes('--combo-gain')) {
+  // 傷つき(ライフ50%)・ガッツ40の隊が、攻撃を --atk 倍(初めは2)にした敵に、初めの番に撃つ。その後 --turns 番(初めは12)を、同じくじの手順で続ける。1番 = 別々に撃った時の1番ぶんのダメージ
+  const k0 = Number(arg('--part', -1)), no = eps[eps.length - 1], T = Number(arg('--turns', 12));
+  Q.BEAT_QUEST_COMBOS.forEach((c, k) => { if (k0 >= 0 && k % 4 !== k0) return; const n = c.sps.length, set = setup(no, false, n === 3 ? c.sps : [...c.sps, ['Mocchi', 'Plant', 'Mia', 'Zan', 'Tiger'].find((s) => !c.sps.includes(s))]), st0 = start(no, set), team = c.sps.map((_, i) => i);
+    st0.foe.hp = st0.foe.hpMax = 9e6; for (const q of ['atk', 'pow', 'wise']) if (st0.foe[q]) st0.foe[q] = Math.round(st0.foe[q] * Number(arg('--atk', 2))); st0.members.forEach((m) => { m.x = 0; m.guts = 40; m.hp = Math.round(m.hpMax * 0.5); }); team.forEach((i) => { st0.members[i].x = 100; st0.members[i].xq = rates[0]; });
+    const sum = [[0, 0, 0], [0, 0, 0]];
+    for (let r = 0; r < REPS; r++) { const plan = Array.from({ length: T }, () => rnd()); [true, false].forEach((apart, z) => {
+      let st = JSON.parse(JSON.stringify(st0)), own = 0, life = 0; for (let i = 0; i < 200 && !st.over && own < T; i++) { const now = Q.beatQuestTurnNow(st); if (now.who === 'foe') { st = Q.beatQuestTurnApply(st, perfOf(rates[0]), null); continue; }
+        if (!own) for (const l of apart ? team.map((x) => [x]) : [team]) st = Q.beatQuestExFire(st, l);
+        const m = st.members[now.i], can = m.techs.filter((id) => { const t = Q.beatQuestTechById(m.sp, id, m); return t && Q.beatQuestTechCost(t) <= m.guts; }), id = can[Math.floor(plan[own++] * can.length)]; st = Q.beatQuestTurnApply(st, id ? perfOf(rates[0]) : 0, id || Q.BEAT_QUEST_REST_ID); life += st.members.reduce((a, x) => a + Math.max(0, x.hp) / x.hpMax, 0) / 3 / T; }
+      sum[z][0] += st.foe.hpMax - st.foe.hp; sum[z][1] += life; if (st.over) sum[z][2] += 1; }); }
+    const one = sum[0][0] / T; console.log(`${c.id} | ${c.kind || ''} | ${((sum[1][0] - sum[0][0]) / one).toFixed(1)} | ${Math.round((sum[1][1] - sum[0][1]) / REPS * 100)} | 残${sum.map((x) => Math.round(x[1] / REPS * 100)).join('→')} 負${sum.map((x) => x[2]).join('→')}`); });
 } else if (args.includes('--ex')) {
   const mulHp = Number(arg('--hp', 1.3)), all = [0, 1, 2];
   for (const no of eps) console.log(`| ${no} | ${rates.map((r) => { const hp = Math.round(start(no, setup(no)).foe.hpMax * mulHp), a = cell(no, r), b = cell(no, r, { foe: { hp }, ex: all }); return `${show(a)} → ${show(b)} 撃${b.fired.toFixed(1)}`; }).join(' | ')} |`);

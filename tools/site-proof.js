@@ -14,10 +14,13 @@ const outputs = [
   'src/game-system.jsx', 'game-system.compiled.js', 'tailwind.css', 'version.json',
   'index.html', 'asset-manifest.json', 'data/assistant-chat-digest.json'
 ];
+const lateFiles = ['data/changelog-list.js','data/changelog-body.js','data/help-list.js','data/help-body.js'];
 function fixedFor(dir) {
   const extra = fs.existsSync(path.join(dir,'tools/mode/song-files/build.js'))
     ? ['data/rhythm-mode.js','data/rhythm-list.js'] : [];
-  return [...outputs,...extra].map(f=>game+f);
+  // 更新履歴とヘルプを分けた物(2026-12-24 から)
+  const late = fs.existsSync(path.join(dir,'tools/split-late-text.js')) ? lateFiles : [];
+  return [...outputs,...extra,...late].map(f=>game+f);
 }
 const fixed = fixedFor(root);
 const generated = name => chunks.test(name) || fixed.includes(name);

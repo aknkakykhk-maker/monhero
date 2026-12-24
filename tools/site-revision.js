@@ -178,9 +178,10 @@ function revision(ref) {
     if (tracked.has(f)) return git(['show',sha+':'+f]);
     return false;
   };
-  const split = clock.tracked(sha,'tools/mode/song-files/build.js');
+  const split = clock.tracked(sha,'tools/mode/song-files/build.js'), late = clock.tracked(sha,'tools/split-late-text.js');
   for (const f of fixed) {
     if (!split && f==='monster-hero/data/rhythm-list.js') continue;
+    if (!late && /\/(?:changelog|help)-(?:list|body)\.js$/.test(f)) continue;
     assert.ok(has(f),'基点に配信ファイルがありません '+f+' '+sha);
   }
   const html = get('monster-hero/index.html').toString();
