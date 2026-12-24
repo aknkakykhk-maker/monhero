@@ -21,22 +21,24 @@ const W = {
   tome: { n: '魔導書', p: 14, k: 1, g: 16, wall: 0.7 }, scythe: { n: '鎌', p: 24, k: 3, g: 34, spendDebuff: 0.5, drain: 0.25 },
 };
 const IDS = Object.keys(W);
+W.own1 = { n: '自分の技(強)', p: 17, k: 1, g: 26 }; W.own2 = { n: '自分の技(軽)', p: 10, k: 1, g: 8 }; // くじの隊には入れない
 const ATK = opt('--atk', 0.75), HP = opt('--hp', 460), OLD = args.includes('--old'), CAP = 2.5;
 const EFF = (r) => (r < 0.6 ? 0.5 : r < 0.8 ? 0.8 : r < 0.95 ? 1 : 1.25); // 効果の大きさは成績で変わる(0 にはしない)
 const guard = (r) => 1 - 0.75 * Math.pow(Math.max(0, Math.min(1, (r - 0.2) / 0.78)), 1.1);
 // 1つの手順を通す。plan[手番] = 武器の番号(ガッツが足りなければ、払えるいちばん安い技か「ためる」)
 // 技が難しいほど成績が下がる分(ランク1〜4)。上手い人ほど下がりは小さい
 const drop = (r, k) => Math.max(0, r - [0, 0, 0.02, 0.06, 0.1][k] * (1 - r) / 0.2);
-const run = (party, plan, r, log) => {
-  const M = party.map((ws, i) => ({ i, ws, hp: 1, g: 60, b: {}, cover: 0, regen: 0 })), F = { hp: HP, d: {}, stag: 0 }; let wall = 0, n = 0, foeTurn = 0;
+// o … { hp 敵の体力, atk 敵の攻撃, pow 味方の攻撃の倍率, own: true なら空き枠に自分の技 }(balance.js が使う)
+const run = (party, plan, r, log, o = {}) => {
+  const M = party.map((ws, i) => ({ i, ws, hp: 1, g: 60, b: {}, cover: 0, regen: 0 })), HP0 = o.hp || HP, F = { hp: HP0, d: {}, stag: 0 }; let wall = 0, n = 0, foeTurn = 0;
   const eff = (OLD ? 1 : EFF(r)), scale = OLD ? 0.4 : 1, half = OLD ? 0.5 : 1, long = r >= 0.95 ? 1 : 0;
-  const foe = () => { foeTurn += 1; let v = ATK * guard(r) * (1 - (F.d.atkDown ? F.d.atkDown.v : 0)) * (1 - F.stag); F.stag = 0; if (wall) { v *= 1 - wall; wall = 0; }
+  const foe = () => { foeTurn += 1; let v = (o.atk || ATK) * guard(r) * (1 - (F.d.atkDown ? F.d.atkDown.v : 0)) * (1 - F.stag); F.stag = 0; if (wall) { v *= 1 - wall; wall = 0; }
     const up = M.filter((m) => m.hp > 0), all = foeTurn % 3 === 0; if (!up.length) return;
     const hit = (m, x) => { x *= 1 - (m.b.defUp ? m.b.defUp.v : 0); const c = up.find((y) => y !== m && y.cover > 0); if (c) { c.hp -= x * 0.6 * 0.6; x *= 0.4; } m.hp -= x; };
     if (all) up.forEach((m) => hit(m, v * 0.45)); else hit(up.find((m) => m.cover > 0) || up[foeTurn % up.length], v); };
   for (let round = 1; round <= 15; round++) {
     for (const m of M) {
-      if (m.hp <= 0) { if (m.i === 1) foe(); continue; } const at = n++; if (!plan.length) return null;
+      if (m.hp <= 0) { if (m.i === Math.min(1, M.length - 1)) foe(); continue; } const at = n++; if (!plan.length) return null;
       let w = W[m.ws[plan[at % plan.length] % 5]] || null;
       if (w && w.g > m.g) w = null;
       if (log) log.push(`${round}R ${m.i + 1}体目 ${w ? w.n : 'ためる'}`);
@@ -48,8 +50,8 @@ const run = (party, plan, r, log) => {
         if (w.spendBuff && buffs.length) { k *= 1 + w.spendBuff * scale * buffs.length; m.b = {}; }
         if (w.spendDebuff && debs.length) { k *= 1 + w.spendDebuff * scale * debs.length; F.d = {}; }
         const c = Math.min(1, crit(drop(r, w.k)) + (w.crit || 0) * scale); k = Math.min(CAP * 1.6, k) * (1 + 0.3 * c);
-        const d = w.p * mul(drop(r, w.k), w.k) * k; F.hp -= d; if (w.drain) m.hp = Math.min(1, m.hp + w.drain * d / 150);
-        if (F.hp <= 0) return { round, turns: n + foeTurn, left: M.reduce((a, x) => a + Math.max(0, x.hp), 0) / 3, win: true };
+        const d = (o.pow || 1) * w.p * mul(drop(r, w.k), w.k) * k; F.hp -= d; if (w.drain) m.hp = Math.min(1, m.hp + w.drain * d / 150);
+        if (F.hp <= 0) return { round, turns: n + foeTurn, left: M.reduce((a, x) => a + Math.max(0, x.hp), 0) / M.length, win: true };
         const put = (o, id, v, half2 = 1) => { const T = Math.max(1, (OLD ? 2 : w.t) + long - (half2 < 1 ? 1 : 0)); const x = v * eff * scale * half2; if (!o[id] || o[id].v * o[id].t <= x * T) o[id] = { v: x, t: T }; };
         for (const id of ['defDown', 'elWeak', 'atkDown']) if (w[id]) put(F.d, id, w[id], half);
         const up = M.filter((x) => x.hp > 0);
@@ -59,7 +61,7 @@ const run = (party, plan, r, log) => {
         if (w.heal) { up.forEach((x) => { x.hp = Math.min(1, x.hp + w.heal * eff); }); const dead = M.find((x) => x.hp <= 0); if (dead) { dead.hp = w.revive * eff; dead.b = {}; } }
         if (w.cover) m.cover = w.t; if (w.stagger) F.stag = Math.max(F.stag, w.stagger * eff * scale); if (w.wall) wall = Math.max(wall, w.wall * eff * scale);
       }
-      if (m.i === 1 || (F.hp < HP / 2 && m.i === 2)) foe(); // 体力が半分を切ると、敵は1ラウンドに2回動く
+      if (m.i === Math.min(1, M.length - 1)) foe(); if (F.hp < HP0 / 2 && m.i === 2) foe(); // 体力が半分を切ると、敵は1ラウンドに2回動く
       if (M.every((x) => x.hp <= 0)) return { round, turns: n + foeTurn, left: 0, win: false };
     }
     for (const x of M) { if (x.hp > 0 && x.b.regen) x.hp = Math.min(1, x.hp + x.b.regen.v); x.g = Math.min(100, x.g + 25); if (x.cover) x.cover -= 1; for (const k of Object.keys(x.b)) if (x.b[k] && --x.b[k].t <= 0) delete x.b[k]; }
@@ -70,9 +72,9 @@ const run = (party, plan, r, log) => {
 let seed = opt('--seed', 5); const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const score = (x) => (x.win ? x.turns - x.left * 1.5 : 100);
 // 手順の山登り。隊ごとに同じ回数
-const best = (party, r, tries = 260) => { let p = Array.from({ length: 36 }, () => Math.floor(rnd() * 5)), s = run(party, p, r), v = score(s);
-  for (let i = 0; i < tries; i++) { if (i === 90 || i === 180) { const q = Array.from({ length: 36 }, () => Math.floor(rnd() * 5)), t = run(party, q, r); if (score(t) < v) { p = q; s = t; v = score(t); } continue; }
-    const q = p.slice(); for (let k = 0; k < 1 + (i % 3); k++) q[Math.floor(rnd() * 18)] = Math.floor(rnd() * 5); const t = run(party, q, r); if (score(t) <= v) { p = q; s = t; v = score(t); } } return { ...s, score: v, plan: p }; };
+const best = (party, r, tries = 260, o = {}) => { let p = Array.from({ length: 36 }, () => Math.floor(rnd() * 5)), s = run(party, p, r, null, o), v = score(s);
+  for (let i = 0; i < tries; i++) { if (i === 90 || i === 180) { const q = Array.from({ length: 36 }, () => Math.floor(rnd() * 5)), t = run(party, q, r, null, o); if (score(t) < v) { p = q; s = t; v = score(t); } continue; }
+    const q = p.slice(); for (let k = 0; k < 1 + (i % 3); k++) q[Math.floor(rnd() * 18)] = Math.floor(rnd() * 5); const t = run(party, q, r, null, o); if (score(t) <= v) { p = q; s = t; v = score(t); } } return { ...s, score: v, plan: p }; };
 const pick4 = () => { const o = new Set(); while (o.size < 4) o.add(IDS[Math.floor(rnd() * IDS.length)]); return [...o]; };
 module.exports = { W, IDS, run, best, pick4 };
 if (require.main === module) {
