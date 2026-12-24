@@ -6,6 +6,7 @@
 // ④ まとめる道具が、漏れ・重複・台の欠け・失敗を NG にし、全部揃って通ったら通す
 // ⑤ compiled-check.yml の広い検査が --shard を使い、まとめの仕事(wide-checks)を持つ・on: の条件は変えていない
 // ⑥ 変更と関係のない失敗を分ける(r1207-012 追記3): 夜の全検査で同じ落ち方 → 元から / ほかの PR 3 本以上 → 不安定 / それ以外は新しく落ちた
+// ⑧ 落ちた台だけを回し直した時、いちばん新しい回の結果だけを使う(古い失敗で赤のままにしない・古い成功で緑に化けさせない)
 // ⑦ build で always の全件を一度ずつ分担する。単独実行が必要なら従来の直列に戻す
 const fs = require('fs');
 const path = require('path');
@@ -247,6 +248,41 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   ck('compiled-check.yml: 広い検査が --shard で台に分かれる', /run-checks\.js --changed --full --fresh[^\n]*--shard/.test(y) && /matrix:/.test(y));
   ck('compiled-check.yml: まとめの仕事 wide-checks が wide-checks-merge.js を回す', /wide-checks:[\s\S]*wide-checks-merge\.js/.test(y));
   ck('compiled-check.yml: まとめの仕事が夜の全検査・ほかの PR の結果と照らし合わせる(r1207-012 追記3)', /wide-checks-history\.js history\.json[\s\S]*wide-checks-merge\.js shard-results wide-checks\.json 4 --history history\.json/.test(y) && /actions: read/.test(y));
+}
+// ⑧ 回し直した時の結果の選び方。成果物の番号は時刻の順に並ばない(2026-12-25 #10782)
+{
+  const os = require('os'), { spawnSync } = require('child_process');
+  const { newestShards, refreshShards } = require('./wide-checks-merge');
+  const art = (id, n, at) => ({ id, name: `wide-checks-shard-${n}`, created_at: at, expired: false }), job = (n, at) => ({ name: `wide-checks-shard (${n})`, started_at: at });
+  const T = { s1: '2026-12-24T22:19:28Z', a1: '2026-12-24T22:40:05Z', s2: '2026-12-24T22:45:06Z', a2: '2026-12-24T23:01:57Z' };
+  const real = newestShards([art(281747, 3, T.a1), art(24757, 3, T.a2), art(850985, 1, '2026-12-24T22:37:22Z')], [job(3, T.s2), job(1, T.s1)]);
+  ck('回し直し: 番号が小さくても、新しくできた結果を使う。1つしか無い台には触らない', same(real.use.map(u => [u.index, u.id]), [['3', 24757]]) && !real.drop.length, JSON.stringify(real));
+  ck('回し直し: 回し直しが結果を残さず止まったら、前の回の結果を使わない', same(newestShards([art(9, 3, T.a1)], [job(3, T.s2)]).drop.map(d => d.index), ['3']));
+  ck('回し直し: 仕事の一覧に無い台・ほかの名前の成果物を使わない', newestShards([art(9, 3, T.a2)], []).drop.length === 1 && !newestShards([{ id: 1, name: 'wide-checks', created_at: T.a2 }], []).drop.length);
+  // 集めた場所を入れ替えて、まとめの合否まで見る。old/new は 1台目の回ごとの結果
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-rerun-'));
+  try {
+    const body = status => JSON.stringify({ shard: { index: 1, total: 1, planned: ['x.js'], assigned: ['x.js'] }, results: [{ command: 'x.js', status, failLines: status === 'NG' ? ['NG: x'] : [] }], totalSec: 1 });
+    const zipOf = (name, status) => { const d = path.join(tmp, name); fs.mkdirSync(d); fs.writeFileSync(path.join(d, 'wide-checks-shard-1.json'), body(status));
+      const z = path.join(tmp, `${name}.zip`), r = spawnSync('python3', ['-c', 'import sys,zipfile; zipfile.ZipFile(sys.argv[1],"w").write(sys.argv[2],"wide-checks-shard-1.json")', z, path.join(d, 'wide-checks-shard-1.json')]); if (r.status !== 0) throw Error('zip を作れない'); return fs.readFileSync(z); };
+    const zips = { 900: zipOf('old-ng', 'NG'), 100: zipOf('new-ok', 'OK'), 901: zipOf('old-ok', 'OK'), 101: zipOf('new-ng', 'NG') };
+    const run = (name, picked, arts, jobs, attempt = '2', broken = false) => {
+      const dir = path.join(tmp, 'dir-' + name); fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'wide-checks-shard-1.json'), body(picked)); // 集める部品が置いた物
+      let calls = 0;
+      const call = p => { calls++; if (broken) throw Error('読めない'); if (/\/jobs\?/.test(p)) return JSON.stringify({ total_count: jobs.length, jobs }); if (/\/zip$/.test(p)) return zips[/artifacts\/(\d+)\/zip/.exec(p)[1]]; return JSON.stringify({ total_count: arts.length, artifacts: arts }); };
+      const said = console.log; console.log = () => {}; let stale; try { stale = refreshShards(dir, { GITHUB_RUN_ATTEMPT: attempt, GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '1' }, call); } finally { console.log = said; }
+      const m = merge(fs.readdirSync(dir).map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))), 1), problems = [...m.problems, ...stale];
+      return { green: !problems.length && !m.bad.length, bad: m.bad.length, calls };
+    };
+    const two = (a, b) => [art(a, 1, T.a1), art(b, 1, T.a2)];
+    ck('回し直し: 古い失敗が置かれていても、新しい成功で緑になる', run('a', 'NG', two(900, 100), [job(1, T.s2)]).green);
+    const back = run('b', 'OK', two(901, 101), [job(1, T.s2)]);
+    ck('回し直し: 古い成功が置かれていても、新しい失敗で赤になる(緑に化けない)', !back.green && back.bad === 1, JSON.stringify(back));
+    ck('回し直し: 新しい回の結果が無ければ、古い成功があっても赤', !run('c', 'OK', [art(901, 1, T.a1)], [job(1, T.s2)]).green);
+    ck('回し直し: GitHub から読めなければ赤(古い成功で通さない)', !run('d', 'OK', two(901, 101), [job(1, T.s2)], '2', true).green);
+    const first = run('e', 'OK', [], [], '1');
+    ck('1回目は今までどおり(問い合わせもしない)', first.green && first.calls === 0);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 console.log(failed ? `\nNG ${failed} 件` : '\nOK');
 process.exit(failed ? 1 : 0);

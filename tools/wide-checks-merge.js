@@ -238,6 +238,49 @@ function missingAlways(merged, strict) {
   return [...strict].filter(c => !ran.has(c)).map(c => `漏れ: いつも回す検査 ${c} が回っていない`);
 }
 
+// 落ちた台だけを回し直すと、同じ名前の結果(wide-checks-shard-3 など)が、回ごとに1つずつ残る。集める部品(download-artifact)は番号の大きい方を取るが、
+// 番号は時刻の順に並ばないので、古い回の結果を使うことがあった(2026-12-25 #10782: 全部の台が成功したのに、まとめだけ1回目の失敗を読んで赤)。
+// 順番が逆なら、古い成功を読んで落ちた物が緑に化ける。それで2回目からは、できた時刻のいちばん新しい物に取り直す。
+//   その台がいちばん新しく始まった時刻より前の結果しか無い = 回し直しが結果を残さずに止まった。古い結果は使わず「無い」にする(まとめは落ちる)
+//   artifacts … この実行の成果物 / jobs … いまの回の仕事(filter=latest)。回し直していない仕事は、前の回の始まった時刻のまま載る
+function newestShards(artifacts, jobs) {
+  const by = new Map();
+  for (const a of artifacts) if (/^(wide|nightly)-checks-shard-\d+$/.test(a.name) && !a.expired) by.set(a.name, [...(by.get(a.name) || []), a]);
+  const use = [], drop = [];
+  for (const [name, list] of by) {
+    const [, kind, index] = /^(.*)-(\d+)$/.exec(name), last = list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
+    const job = jobs.filter(j => j.name === `${kind} (${index})`).sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))[0];
+    if (!job || !(Date.parse(last.created_at) >= Date.parse(job.started_at))) drop.push({ name, index, why: job ? 'いちばん新しい回の結果が無い(前の回の結果は使わない)' : 'この台の仕事が見つからない' });
+    else if (list.length > 1) use.push({ name, index, id: last.id, at: last.created_at });
+  }
+  return { use, drop };
+}
+// 集めた場所(dir)の中身を、上で選んだ物に入れ替える。確かめられない時は問題として返し、緑にしない
+function refreshShards(dir, env = process.env, call = null) {
+  if (!(Number(env.GITHUB_RUN_ATTEMPT) > 1)) return [];
+  const { spawnSync } = require('child_process');
+  const gh = call || (p => { const r = spawnSync('gh', ['api', p], { maxBuffer: 1 << 28, timeout: 120000 }); if (r.status !== 0) throw Error(String(r.stderr || r.error || '').trim().slice(0, 200)); return r.stdout; });
+  const run = `repos/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
+  const read = p => { for (let i = 0; ; i++) try { return gh(p); } catch (e) { if (i >= 2) throw e; } };
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mh-newest-'));
+  try {
+    const list = JSON.parse(read(`${run}/artifacts?per_page=100`)), jobs = JSON.parse(read(`${run}/jobs?filter=latest&per_page=100`));
+    if (list.total_count > list.artifacts.length || jobs.total_count > jobs.jobs.length) throw Error('一覧が1回で読み切れない');
+    const { use, drop } = newestShards(list.artifacts, jobs.jobs);
+    const clear = index => { for (const f of [`wide-checks-shard-${index}.json`, `site-${index}.site`]) fs.rmSync(path.join(dir, f), { force: true }); };
+    for (const u of use) {
+      const zip = path.join(tmp, `${u.index}.zip`);
+      fs.writeFileSync(zip, read(`repos/${env.GITHUB_REPOSITORY}/actions/artifacts/${u.id}/zip`));
+      clear(u.index); fs.mkdirSync(dir, { recursive: true });
+      const z = spawnSync('unzip', ['-qo', zip, '-d', dir], { encoding: 'utf8' });
+      if (z.status !== 0) throw Error(`${u.name} を開けない`);
+      console.log(`${u.index} 台目: 回し直しで結果が2つ以上ある。いちばん新しい物(${u.at}・${u.id})を使う`);
+    }
+    for (const d of drop) clear(d.index);
+    return drop.map(d => `${d.index} 台目: ${d.why}`);
+  } catch (e) { return [`回し直した回の、新しい結果を確かめられない(${e.message})。全部の台を回し直してください`]; } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
 function main() {
   const argv = process.argv.slice(2);
   if (argv[0] === '--judge') { judgeMain(argv[1]); return; }
@@ -247,10 +290,11 @@ function main() {
   if (always) argv.splice(ai, 1);
   const [dir, out, totalArg] = argv;
   if (!dir || !out) { console.error('使い方: node tools/wide-checks-merge.js <台ごとの結果の場所> <出力先> [台数]'); process.exit(2); }
+  const stale = refreshShards(dir);
   const shards = fs.existsSync(dir) ? findJsons(dir).map(f => JSON.parse(fs.readFileSync(f, 'utf8'))) : [];
   const { ran, total, problems: idleProblems } = splitIdle(shards, Number(totalArg) || 0);
   const { merged, problems, bad: allBad } = merge(ran, total);
-  problems.push(...idleProblems);
+  problems.push(...idleProblems, ...stale);
   let history = null;
   if (historyFile) { try { history = JSON.parse(fs.readFileSync(historyFile, 'utf8')); } catch (e) { console.log(`(夜の全検査・ほかの PR の結果を読めなかった: ${e.message}。今までどおり分けずに数える)`); } }
   let strict = new Set();
@@ -279,5 +323,5 @@ function main() {
   console.log(`結果を書き出した: ${out}`);
   process.exit(problems.length || bad.length ? 1 : 0);
 }
-module.exports = { judgeShard, repeats, passedOf, splitIdle, missingAlways, merge, classify, sameAsNightly };
+module.exports = { newestShards, refreshShards, judgeShard, repeats, passedOf, splitIdle, missingAlways, merge, classify, sameAsNightly };
 if (require.main === module) main();
