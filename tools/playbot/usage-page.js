@@ -126,7 +126,7 @@ function build(data) {
   const fmtWhen = (t) => { const d = new Date(t); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${U.DOW[d.getUTCDay()]}) ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
   const untilReset = S.resetNext != null && lastT != null ? (() => { const h = Math.max(0, (S.resetNext - lastT) / 3600000); return h >= 24 ? `${Math.floor(h / 24)}日${Math.round(h % 24)}時間` : `${Math.round(h)}時間`; })() : '—';
   const hero = `<div class="hero">
-      <div class="hero-main"><span>今週の残り(目安)</span><b>${lastPt && S.cal ? `約${Math.round(lastPt.remain)}<small>%</small>` : '<em>割り出し中</em>'}</b></div>
+      <div class="hero-main"><span>今週の残り(目安)</span><b>${lastPt && S.cal ? `約${Math.round(lastPt.remain)}<small>%</small>` : (data.unknown ? '<em>分からない</em>' : '<em>割り出し中</em>')}</b></div>
       <dl class="hero-meta">
         <div><dt>リセットまで</dt><dd>${esc(untilReset)}${S.resetNext != null ? `<small>${esc(fmtWhen(S.resetNext))}</small>` : ''}</dd></div>
         <div><dt>週末の残り(このペース)</dt><dd>${S.forecast && S.cal ? `約${Math.max(0, Math.round(100 - S.forecast.end))}%` : '—'}</dd></div>
@@ -149,6 +149,8 @@ function build(data) {
     : `「1%あたりの量」は割り出し中です(社長の使用量画面の値が同じ週に2回そろうと出ます。いまは ${S.calibrations} 回)。それまでは%ではなくドル(目安の費用)で出しています`;
   const startNote = data.recordStart ? `%の計算は ${esc(data.recordStart)} から数えています` : '';
   const updatedAt = new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  const unknownNote = data.unknown ? `<p class="notice"><b>${esc(data.unknown.from)} 〜 ${esc(data.unknown.to)} は分かりません。</b>${esc(data.unknown.note)}</p>` : '';
 
   return `<title>Claude 使用率</title>
 <style>
@@ -221,6 +223,7 @@ svg .reset{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
     <p class="lead">${esc(updatedAt)} 更新 / まとめ: 統括部長モンヒロくん</p>
   </header>
   <p class="notice"><b>目安です。</b>各部署の会話の使用量(費用の記録)を毎晩足し、${calNote}。${esc(resetNote)}。${startNote ? startNote + '。' : ''}5時間ごとの制限は数字が取れないので出していません(週の制限だけ)。</p>
+  ${unknownNote}
   ${hero}
   ${lineSection}
   <section>
