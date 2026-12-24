@@ -406,6 +406,14 @@
       "role": "ビートクエストの結果の場面で、技の演出(24-battle-fx-boost-*)を動かすつなぎ(技 → 動きの型・成績の段・とどめ・面を持つ/手放す)。見た目だけ"
     },
     {
+      "file": "39-beat-quest-aura.jsx",
+      "role": "ビートクエストの武器の技の「効果の見え方」(強化・弱体・回復・ひるませる)。サクセスの舞台の opt.layer へ渡して、技の振り付けの後ろと手前に重ねる。見た目と音の表だけ。計算・保存には触れない"
+    },
+    {
+      "file": "39-beat-quest-aura-more.jsx",
+      "role": "効果の見え方の続き(守りの強化・毎ラウンド回復・復活・延びる・使い切る・攻撃ダウン・属性の弱み・刈り取る・かばう・守りの幕・ガッツ)。39-beat-quest-aura.jsx の表へ足す。見た目と音の表だけ"
+    },
+    {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
@@ -454,6 +462,10 @@
       "file": "39-beat-quest-combo.jsx",
       "role": "ビートクエストの合体技(r1223-270〜298)の表と計算だけ。2体62・3体16の組と名前とヒント(仮。直すのはこの表の1か所)・表を読んで起きる合体技を探す・効果の説明文・見えてくる段・覚え書きの新しいキー mh_beat_quest_combo_v1 の正規化。撃つ計算は 39-beat-quest-ex.jsx・読み書きは 80-screen-rhythm-quest.jsx。画面へはまだつないでいない",
       "pure": true
+    },
+    {
+      "file": "39-beat-quest-arm-moves.jsx",
+      "role": "ビートクエストの武器の技の名前の表(31体 × 武器20種・装備ランクⅤから上の名前)。その子が今持っている技の名前だけ。引くのは beatQuestArmMoveName"
     },
     {
       "file": "39-beat-quest-arm-ui.jsx",
