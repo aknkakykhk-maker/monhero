@@ -67,12 +67,12 @@ const BEAT_QUEST_SCENE_D32 = Object.freeze({
 
     // 決着: オリヒメが天ノ河を布のように振りおろし、灯りが5つの流れ星になって落ちる
     const gy = H * 0.75, fx = cx + U * 0.06, fh = U * 0.56; sky(-H * 0.02, 1.15); light('gR', cx, H * 0.3, U * 0.9, 0.4); pic('shore', cx, gy - H * 0.05, Math.max(W * 1.4, H * 0.8), H * 0.13); pic('water', cx, (gy + H) / 2, W * 1.15, H - gy + H * 0.05); K.fill('#03202a', 0.5); light('gP', fx, gy, D * 0.34, 0.8, 0.45);
-    const Q = Array.from({ length: 37 }, (_, i) => { const u = i / 36, a = mix(-3.6, 1.5, u), r = U * mix(0.58, 0.34, u), d = cl((u - 0.7) / 0.3); return [mix(cx + Math.cos(a) * r, fx, d * d), H * 0.33 + Math.sin(a) * r * 0.75 + d * d * H * 0.2, U * mix(0.12, 0.3, Math.sin(u * Math.PI)) * (1 + 0.12 * Math.sin(i * 0.9 - T / 90))]; }), cloth = X.tex('cloth');
-    light('gR', cx, H * 0.33, U * 0.7, 0.45); beatQuestRibbon(g, cloth, Q, 0, 0.5); orihime(or, cx - U * 0.02, H * 0.56, U * 0.98, { skin: 'back', rot: 0.18, warp: flow(3), prop: [-20, 60, 0.5, 1], fan: (i, an, sc) => [an - 0.1, 0.4 * Math.sin(T / 200 + i) - 0.3, sc] }); beatQuestRibbon(g, cloth, Q, 0.5, 1);
+    const Q = Array.from({ length: 37 }, (_, i) => { const u = i / 36, a = mix(-3.6, 1.5, u), r = U * mix(0.6, 0.56, u), d = cl((u - 0.7) / 0.3); return [mix(cx + Math.cos(a) * r, fx, d * d), H * 0.33 + Math.sin(a) * r * 0.75 + d * d * H * 0.2, U * mix(0.12, 0.3, Math.sin(u * Math.PI)) * (1 + 0.12 * Math.sin(i * 0.9 - T / 90))]; }), cloth = X.tex('cloth');
+    light('gR', cx, H * 0.33, U * 0.7, 0.45); beatQuestRibbon(g, cloth, Q, 0, 0.66); orihime(or, cx - U * 0.02, H * 0.56, U * 0.98, { skin: 'back', rot: 0.18, warp: flow(3), prop: [-20, 60, 0.5, 1], fan: (i, an, sc) => [an - 0.1, 0.4 * Math.sin(T / 200 + i) - 0.3, sc] }); beatQuestRibbon(g, cloth, Q, 0.66, 1);
     blast(fx, gy - fh * 0.1, U * 0.42, 0.3, { up: 0.2, rock: 0, n: 7, seed: 4, glow: false });
     const wob = 1 + 0.05 * Math.sin(T / 60); pic('splash', fx, gy - U * 0.22 * wob, U * 1.25, U * 0.62 * wob, { a: 0.85 });
     light('gP', fx, gy - fh * 0.5, U * 0.55, 1); light('gW', fx + U * 0.02, gy - fh * 0.8, U * 0.3, 1);
-    g.save(); g.beginPath(); g.rect(-9, -9, W + 18, gy + U * 0.05 + 9); g.clip(); limp(foe, fx, gy + fh * 0.12, fh, { skin: 'hot', bend: 0.36, rot: 0.16, sy: 0.84, sx: 1.12 }); g.restore();
-    pic('splash', fx, gy - U * 0.02, U * 1.0, U * 0.26 * wob, { a: 0.95, flip: true });
+    g.save(); g.beginPath(); g.rect(-9, -9, W + 18, gy + U * 0.05 + 9); g.clip(); limp(foe, fx, gy + fh * 0.06, fh, { skin: 'hot', bend: 0.36, rot: 0.16, sy: 0.84, sx: 1.12 }); g.restore();
+    pic('splash', fx, gy - U * 0.06, U * 0.9, U * 0.3 * wob, { a: 1, flip: true }); pic('splash', fx - U * 0.06, gy, U * 0.62, U * 0.2 * wob, { a: 1 });
     for (let i = 0; i < 5; i++) { const q = -1.05, d = U * [0.12, 0.42, 0.7, 0.5, 0.95][i], x = fx + (i - 2) * U * 0.17 + Math.cos(q) * d, y = gy - fh * 0.25 + Math.sin(q) * d, z = U * (0.09 + 0.03 * (i % 2)); needle(x, y, q, 0, U * 0.75, z, 1); light('gP', x, y, z * 1.9, 0.9); light('gW', x, y, z * 0.7, 1); }
   } });
