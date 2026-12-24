@@ -472,6 +472,18 @@
       "role": "ビートクエストの合体技の場面 d01「もちのり雷特急」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-plant.jsx",
+      "role": "ビートクエストの合体技の場面で使う、プラントの切り分けと、花の体(花・葉・根・くき)を動かす道具 beatQuestBloomKit"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-oboro.jsx",
+      "role": "ビートクエストの合体技の場面で使う、オボロゲソウの切り分け。動かす道具は 39-beat-quest-combo-rig-plant.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d30.jsx",
+      "role": "ビートクエストの合体技の場面 d30「根っこの恩返し」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-scene.jsx",
       "role": "ビートクエストの合体技の作り込んだ場面(r1223-326〜339)。組ごとの時間割・当たる時刻・音・絵の描き方と、のびる体・二刀・斬撃・カメラの道具。流すのは 39-beat-quest-ex-show.jsx。ここに無い組は今までの6種の動き"
     },
