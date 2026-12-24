@@ -23890,7 +23890,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             handleGiveUp={handleGiveUp}
             mainHero={mainHero}
             exitingQuickRun={rhythmExitingRun}
-            raidChallenge={raidRhythm?raidRhythmBannerOf(raidRhythmAdapterOf(raidRhythm.eventKey),raidRhythm.tierIndex):beatRush?{text:`第${beatRush.no}話のビートラッシュ。好きな曲を選んでください`}:null}
+            raidChallenge={raidRhythm?raidRhythmBannerOf(raidRhythmAdapterOf(raidRhythm.eventKey),raidRhythm.tierIndex):beatRush?{text:`第${beatRush.no}話のビートラッシュ`,mark:beatQuestRushMulText(rhythmSelectedDifficultyId)}:null}
             onExit={raidRhythm?cancelRaidJackRhythm:beatRush?()=>{setBeatRush(null);BEAT_QUEST_OPEN_AT.v='map';setGameState('RHYTHM_QUEST');}:()=>{if(RHYTHM_RANK_ALL.back){RHYTHM_RANK_ALL.back=false;setRhythmRankingTab('all');setGameState('RHYTHM_RANKING');}else setGameState('RHYTHM_MODE_SELECT');}}
             onOpenEventRanking={()=>{
               // 曲えらびの案内から開く。期間限定を開催中ならそちらのタブ、なければ週間のタブ

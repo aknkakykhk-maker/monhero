@@ -27,7 +27,7 @@ const beatQuestRushConfig = (no, song, difficulty) => {
   const power = beatQuestRushPower({ no, party, equip, boss }); // 音符の数は totalNotes で見る(notes はまだ届いていない譜面を待つために投げる)
   const looks = []; for (let k = 0; looks.length < BEAT_QUEST_RUSH_FACES && k < 24; k++) { const sp = beatQuestRunPlan({ party, boss, seed: (seed + k * 7919) >>> 0 })[0].sp; if (!looks.includes(sp)) looks.push(sp); }
   const allies = party.members.map((m) => ({ ...m, arm: equip.arms ? beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots)[0] || null : null }));
-  const rush = beatQuestRushStart({ no, seed, power, notes: chart.totalNotes, sec, allies: allies.length, looks });
+  const rush = beatQuestRushStart({ no, diff: difficulty.id, seed, power, notes: chart.totalNotes, sec, allies: allies.length, looks });
   return { damageScale: 1, quest: { turn: true, rush, ep: 0, label: '', team: allies, bossLook: boss.look || boss.sp, bossName: boss.name, bg: beatQuestRushBg(no), song, difficulty } };
 };
 // 演奏の1打(beatQuestTurnOnJudge から)。画面は BEAT_QUEST_RUSH_VIEW.on へ知らせるだけ
