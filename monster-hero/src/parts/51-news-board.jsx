@@ -204,13 +204,14 @@ const NewsBoardArt = () => (
 
 const NewsDetail = ({ entry, onZoom, onHelp, onFold }) => {
   const help = helpLocateTopic(entry.helpId);
-  const link = changelogSafeLink(entry.link);
+  const link = changelogSafeLink(entry.link), items = changelogItemsOf(entry);
   return (
     <div className="mhn-detail" data-changelog-detail>
       <time>{entry.date}</time>
       {typeof entry.image === 'string' && entry.image && <img data-changelog-image src={entry.image} alt={`${entry.title}のお知らせ`} onError={newsHideBroken} onClick={() => onZoom(entry.image)} loading="lazy" decoding="async"/>}
       {typeof entry.video === 'string' && entry.video && <figure data-changelog-video><figcaption>予告動画</figcaption><ChangelogVideo src={entry.video} poster={typeof entry.videoPoster === 'string' ? entry.videoPoster : undefined}/></figure>}
-      {(entry.items || []).map((x, i) => (changelogItemHeading(x)
+      {!items && <LateTextNote kind="changelog"/>}
+      {(items || []).map((x, i) => (changelogItemHeading(x)
         ? <p key={i} className="is-sub" data-changelog-subhead>{newsText(changelogItemHeading(x))}</p>
         : <p key={i}>・{newsText(x)}</p>))}
       {(Array.isArray(entry.gallery) ? entry.gallery : []).filter(g => g && typeof g.image === 'string' && g.image).map((g, i) => (

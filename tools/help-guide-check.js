@@ -33,7 +33,13 @@ const topics = categories.flatMap(c => c.topics.map(t => ({ ...t, catId: c.id })
 
 // キャッシュキー付きで読み込んでいること。読み込み完了をローディングのゲージへ伝える
 // onload などの属性が付くことがあるので、タグの中身までは決め打ちしない
-check('index.htmlがdata/help.jsを読み込んでいる', /<script src="data\/help\.js\?v=[0-9a-f]{12}"[^>]*><\/script>/.test(indexHtml));
+// 起動で読むのは一覧(help-list.js)、頁の本文(help-body.js)は開いた時に読む(2026-12-24 r1223-389・tools/split-late-text.js)。
+// 本文の版も中身の指紋で、一覧の側に書いてある。中身が元の help.js と同じかは late-text-check.js が見る
+check('index.htmlがヘルプの一覧を読み込んでいる', /<script src="data\/help-list\.js\?v=[0-9a-f]{12}"[^>]*><\/script>/.test(indexHtml));
+check('ヘルプの本文の版が、中身と合っている', (() => {
+  const v = (fs.readFileSync(path.join(root, 'monster-hero/data/help-list.js'), 'utf8').match(/HELP_BODY_FILE = 'data\/help-body\.js\?v=([0-9a-f]{12})'/) || [])[1];
+  return !!v && v === require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, 'monster-hero/data/help-body.js'))).digest('hex').slice(0, 12);
+})());
 check('カテゴリが複数ある', categories.length >= 4, `${categories.length}カテゴリ / ${topics.length}項目`);
 check('カテゴリのidが重複していない', new Set(categories.map(c => c.id)).size === categories.length);
 check('カテゴリに必要な項目がそろっている',

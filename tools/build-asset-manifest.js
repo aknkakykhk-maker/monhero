@@ -89,6 +89,8 @@ function coreFiles() {
   // SINGULARITY の視点(選んだ時にだけ読む)。index.html には出てこないので、ここで足す。版は読む側(song-files/build.js の mhSingularityVersion)と同じ、中身のハッシュ
   const view = path.join(GAME_DIR, 'data', 'rhythm-singularity.js');
   if (fs.existsSync(view)) add('data/rhythm-singularity.js', crypto.createHash('sha256').update(fs.readFileSync(view)).digest('hex').slice(0, 12));
+  // 更新履歴とヘルプの本文(開いた時にだけ読む・tools/split-late-text.js)。圏外でも開けるように載せる。版は一覧の側に書いてある物と同じ、中身の指紋
+  for (const late of ['data/changelog-body.js', 'data/help-body.js']) if (fs.existsSync(path.join(GAME_DIR, late))) add(late, hashOf(path.join(GAME_DIR, late)));
   // 本体の切れ端(GAME_CHUNKS・tools/game-chunks.js)。[ファイル, 版, 大きさ](2026-12-11 r1211-031)
   const chunks = index.match(/^var GAME_CHUNKS = (.*);$/m);
   if (chunks) { try { for (const [rel, v] of JSON.parse(chunks[1])) add(rel, v); } catch (e) { /* 読めなければ載せない(SW は素通し) */ } }

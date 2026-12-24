@@ -279,7 +279,8 @@ const helpWrap = (x, max) => {
     : parts.map((t, i) => (i % 2 === 1 ? <span key={i} data-help-nowrap style={{ whiteSpace:'nowrap' }}>{t}</span> : <React.Fragment key={i}>{t ? wrapOne(t) : null}</React.Fragment>))}</span>;
 };
 // 字の段(束2・r1206-004・ui-rules §5): 本文 13px・札の見出し 13px・表の見出し 11px(12px・10px の字間つきはやめた)
-const renderHelpBlocks = (blocks, accent) => (blocks || []).map((b, i) => {
+// 本文をまだ読んでいない頁(blocks が無い)では、読み込みの印を出す(16-late-text.jsx の LateTextNote)
+const renderHelpBlocks = (blocks, accent) => !blocks && typeof LateTextNote === 'function' ? <LateTextNote kind="help"/> : (blocks || []).map((b, i) => {
   // その端末で条件を満たした人だけの本文(playerFlag)は、満たしていなければ見出しごと出さない
   if(b&&b.playerFlag&&!(typeof helpPlayerFlagOn==='function'&&helpPlayerFlagOn(b.playerFlag))) return null;
   // 動画(2026-10-13・HELL のプレイ映像)。video は data/rhythm-mode.js の RHYTHM_HELL_GUIDE_VIDEOS の名前。読めないときは見出しだけ残る
