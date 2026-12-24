@@ -290,6 +290,8 @@ const windowOnTop = (node) => {
   const target = typeof document === 'undefined' ? null : document.querySelector('.mh-app[data-mh-view-rotation]') || document.body;
   return target && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, target) : node;
 };
+// すでに手書きしてある窓を、中身を変えずに箱の外へ出す(包みは場所を取らない)。画面の箱の中にいた時と同じ色が当たる
+const shellWindow = (node) => windowOnTop(<div className={`mh-ontop${refreshWindowClass()}`} style={{ display: 'contents' }}>{node}</div>);
 const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
