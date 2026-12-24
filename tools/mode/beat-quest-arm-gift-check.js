@@ -69,6 +69,17 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
     assert(n.armed && n.run.step === n.run.foes.length - 1 && !n.over, '山場から新しい決まり'); assert(n.members.every((m) => m.hp > 0 && m.hp <= m.hpMax && m.x === 40 && Number.isFinite(m.guts)), 'ライフ・ゲージ・ガッツがそろう'); assert(Object.values(n.members[0].wt || {}).some((t) => t.from === 'arm' && t.form === 'spear'), '槍の技がある');
     const same = z.runNext(b, party, none); assert(!same.armed, '書けなかった時は今までの決まりのまま');
   }
+  { // 枠が埋まっている時: 第1・2話は呼んだ相手の1つ目と入れ替え、外した物は持ち物に残す。ほかの話は持ち物に入るだけで、知らせも「手に入れた」だけ。あとで渡す分は、組んだ持ち方を変えない
+    const own = (n) => ({ uid: `own${n}`, form: 'sword', rarity: 'R', tier: 2, plus: 5, dup: 1, lock: true }), k = boot(base); await k.store.load(); await k.give(1, 'before'); await k.give(2, 'before'); await k.give(3, 'before');
+    const keys = ['gift-1-spear', 'gift-2-bell', 'gift-3-axe'].map((u) => Object.keys(k.val(W)).find((x) => k.val(W)[x].includes(u))), full = { ...base, [A]: { v: 3, items: [own(0), own(1), own(2)] }, [W]: Object.fromEntries(keys.map((x, i) => [x, [`own${i}`, null, null, null]])) };
+    const z = boot(full); await z.store.load(); assert(/技が1つ増えた！$/.test(z.script(1).at(-1).fxText)); eq(await z.give(1, 'before'), true); eq(await z.give(2, 'before'), true);
+    eq(z.val(W)[keys[0]][0], 'gift-1-spear', '呼んだ相棒が持つ'); eq(z.val(W)[keys[1]][0], 'gift-2-bell', '呼んだ仲間が持つ'); eq(z.val(A).items.filter((x) => /^own/.test(x.uid)), [own(0), own(1), own(2)], '外した武器は、育ちも鍵もそのまま持ち物に残る');
+    eq(z.script(3).at(-1).fxText, '斧を手に入れた。', '枠が無ければ、手に入れただけ'); const held = z.raw(W); eq(await z.give(3, 'before'), true); eq(z.raw(W), held, '持ち方は変わらない'); assert(z.val(A).items.some((x) => x.uid === 'gift-3-axe'), '持ち物に入る');
+    eq(z.script(3, 'before', true).at(-1).fxText, '斧を手に入れた。技が1つ増えた！', '読み返しは元の文');
+    const six = boot(base); await six.store.load(); await six.late({ cleared: [1, 2, 3, 4, 5] }); eq(six.script(6).at(-1).fxText, '剣と刀を手に入れた。技が2つ増えた！ サブ武器の枠が1つ開いた');
+    const l = boot(full); await l.store.load(); eq(await l.late({ cleared: [1, 2] }), true); eq(l.val(W), full[W], 'あとで渡す分は、持ち方を変えない'); eq(l.val(A).items.length, 5);
+    const r = boot(base); await r.store.load(); const n = r.sets.length; for (let no = 1; no <= 10; no++) r.script(no, 'before', true); r.script(3, 'after', true); eq([r.sets.length, S(r).arms.items.length], [n, 0], '読み返しでは何も書かない・増えない');
+  }
   { const z = boot({ ...base, mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] } }); await z.store.load(); await z.late({ cleared: [1, 2, 3] }); eq(z.val('mh_beat_quest_weapons_v2'), { items: [{ uid: 'o1', zz: 1 }] }, '前の武器に触れない'); }
   { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 3 && at.every((l) => l.includes('gift')), 'お話の画面が、受け取る場面を閉じた合図を返す'); }
   console.log('OK お話で受け取る武器: 印と武器がいっしょに入る・2回渡さない・読めない時は書かずにあとで渡す・山場の前だけ場面が出る');

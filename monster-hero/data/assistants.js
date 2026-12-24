@@ -19221,10 +19221,13 @@ const beatQuestStoryLines = (no, which) => {
     }
     ['chest', 'inn', 'side', 'companion', 'mid', 'boss'].filter((k) => !(split && which === 'start' && (k === 'mid' || k === 'boss'))).forEach((k) => seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null, k));
   }
+  // クリア後の読み返しには、武器を受け取る場面もつなぐ(読むだけ。武器は渡さない・39-beat-quest-arm-gift.jsx)。勝った後に受け取る話は、終わりの頭に
+  const gift = (when) => (which === 'all' && typeof beatQuestArmGiftScript === 'function' ? beatQuestArmGiftScript(no, when, true) : []);
+  seg(gift('before'), null);
   if (which === 'end' || which === 'all') {
     // 第120話の回想は戦闘を挟まないため、ここでだけ2回の復活と台詞を補う。
     if (which === 'all' && ep.battle) seg(ep.battle, 'boss');
-    seg(pick('end'), mEnd);
+    const after = gift('after'); seg(after, mEnd, 'after'); seg(pick('end'), after.length ? null : mEnd);
     if (inNo === ch.episodes.length) seg(ch.outEnd, null);
   }
   // 最初の相棒(12/14)の行の出し分けと {pick}・{j1}・{j2}・{rest}(39-beat-quest-starter.jsx)。読めない所では相棒を選ぶ前の形
