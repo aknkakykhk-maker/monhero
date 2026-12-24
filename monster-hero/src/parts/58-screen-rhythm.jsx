@@ -913,6 +913,8 @@ main:is([data-rhythm-demo-help],[data-rhythm-note-dex]) button:focus-visible{
 }`;
 // ノーツ図鑑の画面。ノーツを選ぶと、本物の演奏画面でそのノーツだけが流れてきて試し打ちできる(記録には残らない)
 function RhythmNoteDexScreen({onBack,onPlay}){
+  // 説明はヘルプの表から引くので、ヘルプの本文を読む(16-late-text.jsx の LATE_TEXT)
+  const lateHelp=useLateText('help');useEffect(()=>{if(lateHelp==='idle')LATE_TEXT.load('help');},[lateHelp]);
   return (
     <main data-rhythm-note-dex className="flex h-full min-h-0 flex-1 flex-col bg-slate-950 text-white">
         <style data-rhythm-practice-theme>{RHYTHM_PRACTICE_GUIDE_CSS}</style>
@@ -925,6 +927,7 @@ function RhythmNoteDexScreen({onBack,onPlay}){
       </header>
       <div data-rhythm-note-dex-scroll className="flex-1 min-h-0 overflow-y-auto mh-scroll px-3 pb-6 pt-3" style={{paddingBottom:'calc(1.5rem + var(--mh-sa-bottom))'}}>
         <p className="text-[11px] leading-relaxed text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('ノーツを選ぶと、実際のプレイ画面でそのノーツが流れてきます。叩いて、判定がどう出るか試せます。記録やランキング・ビートP・ミッションには数えません。')}</p>
+        {lateHelp!=='ready'&&<LateTextNote kind="help"/>}
         <div data-rhythm-note-dex-list className="mt-3 grid gap-2" style={{gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,300px),1fr))'}}>
           {RHYTHM_NOTE_DEX.map(entry=>{const row=rhythmNoteDexHelpRow(entry);return (
             <div key={entry.id} data-rhythm-note-dex-item={entry.id} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-3">

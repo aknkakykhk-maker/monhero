@@ -485,7 +485,8 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const logEntries = logChanged ? FIT.changedEntries(String(site.revision(base).get(FIT.FILE) || 'const CHANGELOG=[];'), fs.readFileSync(path.join(ROOT, FIT.FILE), 'utf8')) : [];
   const logRemoved = logChanged ? FIT.removedEntries(String(site.revision(base).get(FIT.FILE) || 'const CHANGELOG=[];'), fs.readFileSync(path.join(ROOT, FIT.FILE), 'utf8')) : [];
   const newArt = FIT.imagesOf(logEntries).filter((f) => !site.revision(base).has(f) && fs.existsSync(path.join(ROOT, f)));
-  process.env.SHOT_SAME_FILES = logChanged ? [FIT.FILE, ...newArt].join(',') : '';
+  // 分けて作った写し(tools/split-late-text.js・2026-12-24)を読む版には、写しも枝のものを配る
+  process.env.SHOT_SAME_FILES = logChanged ? [FIT.FILE, ...['list', 'body'].map((k) => `monster-hero/data/changelog-${k}.js`), ...newArt].join(',') : '';
 
   // 配るファイルに差が無ければ、撮らずに 0 件
   if (!files.length && !self && !headOnly) {

@@ -140,6 +140,7 @@ node tools/build.js --check
 | `node compiled-runtime-check.js` | 配信用コードが `jsxDEV` / automatic JSX runtime など、`index.html` が用意していないランタイムを参照していないことと、React / ReactDOM の読込順を確認する。 |
 | `node boot-flow-check.js` | 音声失敗時のTITLE遷移、全画面タイトルタップ、同期的な多重実行防止、GAME準備と演出の並列化を静的に確認する。 |
 | `node update-notice-check.js` | 新バージョンの定期検知、常時表示、キャッシュ回避付き更新を静的に確認する。 |
+| `node split-late-text.js` | data/changelog.js・help.js を、起動で読む一覧(…-list.js)と、開いた時に読む本文(…-body.js)に分ける。build.js が毎回呼ぶので手では打たない |
 | `node stamp-version.js` | BUILD_DATE(index.html の `window.__mhBuildDate`。本体の中には書かない)と version.json を現在の日本時間に揃える(data/*.js・tailwind.css・画像のキーは中身のハッシュ)。手で書くと未来の時刻が入るので必ずこれを使う。 |
 | `node stamp-game-build.js [--check]` | 本体JSのキャッシュキー(index.html の `GAME_BUILD`)を、`game-system.compiled.js` の中身のハッシュ(12桁)に合わせる(2026-10-27 速さ部。それまではビルドの時刻)。build.js が本体を書き出した直後に呼び、`build.js --check` と `boot/data-cache-key-check.js` が一致を見張る。版が同じなら中身も同じになるので、事前ダウンロードに本体をためる土台になる(docs/progress/speed/download-plan.md)。 |
 | `node game-chunks.js [--check]` / `node game-chunks-check.js` | 本体(`game-system.compiled.js`)を部品の境目で切れ端(`monster-hero/game/*.js`)に分け、index.html の `GAME_CHUNKS`(ファイル・版・大きさ)を打つ(2026-12-11 r1211-031)。公開で変わった切れ端だけを遊ぶ人が取り直す。build.js が本体を書き出した直後に呼び、`--check` は切れ端をつなぐと本体と1バイトも違わないかを見る。実ブラウザの確かめは `boot/game-chunks-browser-check.js` |
@@ -615,6 +616,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 | `node help-guide-check.js` | ヘルプ(攻略情報局)を確認する。data/help.js のデータの形、全項目に助手のひとことがあること、カテゴリ→項目→本文の3階層で描かれていること、本文の数値が実際の計算と一致することを見る。 |
 | `node help-render-check.js` | ヘルプ画面のJSXを切り出してReactで実際に描画し、カテゴリ一覧・項目一覧・全項目の本文が最後まで描けることを確認する(未定義の変数を参照していれば失敗する)。 |
 | `node help-live-flags-check.js` | 公開中の機能のヘルプの頁・節と更新履歴が、読み込みの途中で印を読めずに一覧から抜けていないか(2026-12-22 総点検22番) |
+| `node late-text-check.js` | 更新履歴とヘルプの本文を、窓を開いた時に読む形が元と同じに動くか(2026-12-24 r1223-389)。既読の印・並び・分類・助手の告知・全部の本文を元のデータと比べ、読めない時のやり直しもブラウザで見る |
 | `node help-bubble-fold-check.js` | ヘルプの上の助手の吹き出しを「たためる」ことを実際の画面(横844×390)で確認する。はじめはひらいている・「▴」でたたむと何も出ず `mh_bubble_collapsed_v1` に `help` が入る・読み込み直してもたたんだまま・上の助手の顔でひらける・壊れた値でも落ちない。配信は `tools/serve.py` を :8899 で |
 
 ### 見た目・レイアウト
