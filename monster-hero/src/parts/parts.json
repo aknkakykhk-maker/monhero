@@ -450,6 +450,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-auto.jsx",
+      "role": "ビートクエストの周回の計算(r1223-341〜395): クエストバトルの連勝とボスまでの進み・オートの技の選び方・素材・作る・修行チケット・共通経験値・ビートラッシュの受け取り。数字は BEAT_QUEST_LAP などの表だけから読む。保存は mh_beat_quest_farm_v1 に足す項目の形だけ",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
     },
@@ -474,6 +479,10 @@
     {
       "file": "39-beat-quest-farm-ui.jsx",
       "role": "ビートクエストの「武器を育てる」画面 BeatQuestArmGrowScreen・落ちる物の確率 BeatQuestFarmOdds・結果の画面の手に入れた物 BeatQuestFarmGot(r1223-367)。計算は 39-beat-quest-farm.jsx・保存は 80-screen-rhythm-quest.jsx"
+    },
+    {
+      "file": "39-beat-quest-auto-ui.jsx",
+      "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
     },
     {
       "file": "39-beat-quest-combo-lines.jsx",

@@ -2575,6 +2575,7 @@ const beatQuestRunDropDone = (run, taken) => {
 // 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足す。
 const beatQuestRunSettle = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  if (st.run.lap) return beatQuestLapSettle(st); // 周回の戦いは1戦ずつ受け取る(39-beat-quest-auto.jsx)
   const plan = st.run.replayPlan;
   // 復活を挟んでも山場は一つ。報酬の抽選も経験値の精算も最後の勝利だけ。
   if (st.run.story === 120 && st.over === 'win' && Number.isInteger(st.foe.phase)
