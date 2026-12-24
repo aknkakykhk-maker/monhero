@@ -108,17 +108,20 @@ const BQQ_CSS = `
 // 横の戦いの画面: 見出し・技の名前を切らない。「この技のダメージ」を、苦手の札と味方の絵から離す
 const BQQ_BATTLE_CSS = `
 .bqv-camp .bqv-wide .bqv-panel .head h3{white-space:nowrap}.bqv-camp .bqv-wide .bqq-kn{gap:2px}.bqv-camp .bqv-wide .head:has(.bqq-kn) h3{font-size:12px!important;letter-spacing:-.3px;overflow:visible}.bqv-wide .bqq-note{width:64%}
-@container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-tech b,.bqv-camp .bqp-wide .bqv-tech b:has(svg){display:flex;flex-wrap:wrap;font-size:13px}.bqv-camp .bqp-wide .bqv-tech b em{flex:1 1 0;overflow:visible;white-space:nowrap}.bqv-camp .bqp-wide .bqv-tech:not(.rest) b i{flex:0 0 100%;text-align:right;margin-top:-1px}.bqp-wide .bqp-pred{left:auto;right:1cqw;top:auto;bottom:20cqh;text-align:right}}`;
+@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqv-panel .head.bqv-noted-head:has(.bqq-kn){grid-template-columns:minmax(0,1fr);justify-items:end}.bqv-camp .head:has(.bqq-kn)>div:first-child:not(.bqq-kn){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bqv-camp .bqv-options.bqq-3{gap:3px}.bqv-camp .bqq-3 .bqq-auto{min-width:46px;padding:3px 4px;font-size:12px}.bqv-camp .bqq-3 .bqb{padding:0 6px;font-size:14px}.bqv-camp .bqq-3 .bqb .md{display:none}}
+@container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqv-panel .bqv-noted-head:has(.bqq-kn) h3{font-size:12px!important;letter-spacing:-.4px;white-space:nowrap!important;overflow:visible!important}.bqv-camp .bqq-kn{gap:2px}.bqv-camp .bqq-kn .bqv-notes-btn{min-width:46px;padding-inline:4px}.bqv-camp .bqp-wide .bqv-tech b,.bqv-camp .bqp-wide .bqv-tech b:has(svg){display:flex;flex-wrap:wrap;font-size:13px}.bqv-camp .bqp-wide .bqv-tech b em{flex:1 1 0;overflow:visible;white-space:nowrap}.bqv-camp .bqp-wide .bqv-tech:not(.rest) b i{flex:0 0 100%;text-align:right;margin-top:-1px}.bqp-wide .bqp-pred{left:auto;right:1cqw;top:auto;bottom:20cqh;text-align:right}}`;
 const BQQ_WIDE_CSS = `
 .bqq{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.bqq>.mhqg-hd{grid-area:1/1/2/-1}.bqq>.sc{grid-area:2/1;min-height:0}.bqq>.rt{grid-area:2/2;overflow:hidden}.bqq .rt .bd{margin-top:auto}
-.bqq .wp{display:flex;overflow-x:auto;margin-right:-12px;scrollbar-width:none}.bqq .wp button{flex:0 0 42px}.bqq.crf .bd{padding:4px 12px 8px;gap:5px}.bqq .need{min-height:40px;padding-block:1px}.bqq .need>:is(img,svg){width:34px;height:34px}.mhqg.crf .bqq-tb{padding:2px 10px}.mhqg.crf .bqq-tb button{min-height:40px}.bqq.crf .mhg-plate{min-height:44px}.bqq .d :is(img,svg){width:36px;height:36px}`;
+.bqq .wp{display:flex;overflow-x:auto;margin-right:-12px;scrollbar-width:none}.bqq .wp button{flex:0 0 42px}.bqq.crf .bd{padding:4px 12px 8px;gap:5px}.bqq .need{min-height:40px;padding-block:1px}.bqq .need>:is(img,svg){width:34px;height:34px}.mhqg.crf .bqq-tb{padding:2px 10px}.mhqg.crf .bqq-tb button{min-height:40px}.bqq.crf .mhg-plate{min-height:44px}.bqq .d :is(img,svg){width:36px;height:36px}
+@media(max-width:340px),(max-height:340px){.bqq>.mhqg-hd{padding-top:0}.bqq .rt .bd{padding:3px 10px 6px;gap:3px}.bqq .hh{height:28px}.bqq .d{padding:1px 0;font-size:10px;line-height:13px}.bqq .d :is(img,svg){width:26px;height:26px}.bqq .dr{gap:3px}.bqq-pr{padding:4px 10px}.bqq-pr>b{font-size:13px}.bqq .bd>.mhg-plate,.bqq .bd>div>.mhg-plate{min-height:44px;padding-block:2px}
+ .bqq .cl{padding:4px 10px;gap:3px}.bqq .fc button{line-height:13px;padding:1px 0}.bqq .fc button[aria-pressed=true]{padding:0}.bqq .fc button :is(img,span,canvas){max-height:36px}.bqq.crf .bd{padding:2px 10px 4px;gap:2px}.bqq .need{min-height:36px}.bqq.crf .bd .wp button{flex-basis:36px}}`;
 const bqqMatImg = (id) => (id === 'shard' ? BQG_SHARD : <img src={BEAT_QUEST_MAT_ART[id]} alt="" draggable={false} />);
 const bqqPct = (v) => `+${Math.round(v * 100)}%`;
 
 // 「ボスまで あと◯勝」と連勝の帯
 const BeatQuestLapBar = ({ farm, no, auto = false, boss = false }) => {
   const n = beatQuestLapStreak(farm, no), left = beatQuestLapLeft(farm, no, auto), up = beatQuestLapMul(n) - 1;
-  return (<div className="bqq-pr" data-beat-quest-lap-bar={left}><b>{boss || !left ? 'ボス戦' : `ボスまで あと${left}勝`}</b><span className="seg" style={{ '--p': `${boss ? 100 : Math.round(beatQuestLapAura(farm, no) / BEAT_QUEST_LAP.need * 100)}%` }} /><span>{n}連勝<em>{bqqPct(up)}</em></span></div>);
+  return (<div className="bqq-pr" data-beat-quest-lap-bar={left}><b>{boss ? 'ボス戦' : !left ? '次はボス' : `ボスまで あと${left}勝`}</b><span className="seg" style={{ '--p': `${boss ? 100 : Math.round(beatQuestLapAura(farm, no) / BEAT_QUEST_LAP.need * 100)}%` }} /><span>{n}連勝<em>{bqqPct(up)}</em></span></div>);
 };
 // 演出「短く」「なし」の時の、1手の結果の札。戦場の上に、技の名前と数字だけを出す
 const BeatQuestQuickNote = ({ b, log, ms, onDone }) => {
@@ -194,7 +197,7 @@ const BEAT_QUEST_ARM_BAD_NOTE = '武器の記録を読み込めません。手�
 // 隊のだれが持てるか(顔の印)。全員が持てる時は出さない
 const BeatQuestArmUsers = ({ st, form }) => {
   const field = beatQuestFieldParty(st.party, st.starter).members, can = field.filter((m) => beatQuestArmCan(m.sp, form)); if (can.length === field.length) return null;
-  return <p className="users" data-beat-quest-arm-users={can.length}>{can.length ? <>{can.map((m) => <BeatQuestFace key={beatQuestMemberKey(m)} m={m} size={24} />)}が持てる</> : '今の隊には持てる子がいない'}</p>;
+  return <p className="users" data-beat-quest-arm-users={can.length}>{can.length ? <>{can.map((m) => <BeatQuestFace key={beatQuestMemberKey(m)} m={m} size={24} />)}が持てる</> : '今の隊では持てない'}</p>;
 };
 // ── 作る(育てる画面の2枚目) ──
 const BEAT_QUEST_MAT_FROM = Object.freeze({ grass: '第1〜3話の手下', note: '第1〜3話のボス', straw: '第4〜6話の手下', vane: '第4〜6話のボス', stone: '第7〜10話の手下', skin: '第7〜9話のボス', rock: '第10話のボス', shard: 'どの戦いでも' });
@@ -227,10 +230,10 @@ const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack }) => {
     <div className="sc xs"><div className="m"><BeatQuestBody m={m} size={320} /></div><div className="big">{name}<b>{can ? `Lv.${p.lv} → ${lv}` : `Lv.${p.lv}`}</b>{can ? <em>ライフと攻撃 +{Math.round((lv - p.lv) * BEAT_QUEST_ARM_LV_UP * 100)}%</em> : null}</div></div>
     <div className="rt"><div className="cl"><div className="r"><span>共通経験値</span><b data-beat-quest-share-have>{st.farm.exp.toLocaleString()}</b></div>
       <div className="st"><PlateButton thin aria-label="下げる" disabled={!can || lv <= p.lv + 1} onClick={() => setTo(lv - 1)}>−</PlateButton><b>Lv.{lv}</b><PlateButton thin aria-label="上げる" data-beat-quest-share-up disabled={!can || lv >= p.max} onClick={() => setTo(lv + 1)}>＋</PlateButton><PlateButton thin disabled={!can || lv >= p.max} onClick={() => setTo(p.max)}>最大</PlateButton></div>
-      <div className="r"><small>隊でいちばん高い Lv.{p.top} まで</small><small>使った後 {(st.farm.exp - (can ? cost : 0)).toLocaleString()}</small></div></div>
+      <div className="r"><small>隊で1番高い Lv.{p.top} まで</small><small>使った後 {(st.farm.exp - (can ? cost : 0)).toLocaleString()}</small></div></div>
       <div className="bd"><div className="fc" aria-label="分ける相手">{field.map((x) => { const k = beatQuestMemberKey(x); return <button key={k} type="button" data-beat-quest-share-to={k} aria-pressed={k === id} aria-label={x.name || beatQuestMonName(x.sp)} onClick={() => { setKey(k); setTo(0); setBad(false); }}><BeatQuestFace m={x} size={40} />Lv.{beatQuestLevelOf(x.exp).lv}</button>; })}</div>
         {bad ? <p className="mhqg-warn" role="alert">分けられませんでした。もう一度お試しください</p> : null}
-        <PlateButton data-beat-quest-share-go disabled={!can || busy || !st.farmOk} onClick={() => setSure(true)}>{can ? `${cost.toLocaleString()} を分ける` : p.lv >= p.top ? 'いちばん高い Lv' : 'まだ足りない'}</PlateButton></div></div>
+        <PlateButton data-beat-quest-share-go disabled={!can || busy || !st.farmOk} onClick={() => setSure(true)}>{can ? `${cost.toLocaleString()} を分ける` : p.lv >= p.top ? '1番高い Lv' : 'まだ足りない'}</PlateButton></div></div>
     {sure ? <ModalSheet title="経験値を分ける？" onClose={() => setSure(false)} dataProps={{ 'data-beat-quest-share-sure': '' }} footer={<><ModalSheetButton back disabled={busy} onClick={() => setSure(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-share-yes disabled={busy} onClick={() => void go()}>分ける</ModalSheetButton></>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>共通経験値 {cost.toLocaleString()} で、{name}が Lv.{lv} になります。分けた経験値は戻せません。</p></ModalSheet> : null}
   </div>);
 };
