@@ -21,8 +21,8 @@
 ## 途中でやめた・落ちた時
 何も落ちない(案)。渡すのは曲が終わった時の1回だけで、演奏中は保存も通信もしない。
 
-## 9の土台へのつなぎ口(案)
-`beatQuestFarmLoot` は1戦に1回・勝った時だけの形なので、ラッシュ用の入口を1つ足してもらう。
-- 渡す物: `{ id, no, minions, bosses, rate }`(id … 始めた時に作る番号 / no … 話 / rate … 演奏の成績 0〜1)
-- 返す物: 今の `beatQuestFarmLoot` と同じ、保存する分をまとめた patch と、結果の画面に出す `{ arms, shard, mats, ticket, exp }`
-- 同じ `id` は2回目から何も渡さない。`id` は落ちた物と同じ1回の書き込みで残す。自己最高 `rushBest` も同じ書き込み
+## 9の土台へのつなぎ口(9の案に合わせた・12/24)
+- 曲を最後まで終えた時に1回だけ `beatQuestRushSettle({ no, kills: ['minion',…,'boss'], rate, seed })`(9が2本目の PR で作る)。武器・かけら・素材・チケット・経験値・`rushBest` を1回の更新で書く
+- 返す物 `{ got, shard, mats, exp }`。`ticket` と `best`(自己最高を更新したか)を足してもらうよう頼んだ(返事待ち)
+- `seed` は曲の始めに1つ作る。同じ `seed` は2回目を受け取らない。途中でやめた時は呼ばない
+- 話の札のボタンから呼ぶ関数は `beatQuestRushBegin(no)`(13が作る)。置き場所は9の2本目。ラッシュの部品は `39-beat-quest-rush.jsx`
