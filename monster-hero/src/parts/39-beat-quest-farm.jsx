@@ -29,14 +29,24 @@ const beatQuestFarmForSave = (farm) => {
   const lap = beatQuestLapState(farm), none = beatQuestLapState(null), same = (k) => JSON.stringify(lap[k]) === JSON.stringify(none[k]);
   return { ...farm.raw, v: 1, shard: beatQuestMatNum(farm.shard), owed: farm.owed, ...Object.fromEntries(BEAT_QUEST_LAP_KEYS.filter((k) => !same(k) || (farm.raw && k in farm.raw)).map((k) => [k, lap[k]])) };
 };
-// かけらの合計で見せる・使う。減った分は周回の分から、足りない分だけ装備の袋から
-const beatQuestShardTotal = (s) => beatQuestMatNum(s.mats && s.mats.shard) + (s.farmOk ? s.farm.shard : 0);
-const beatQuestShardView = (s) => (s.farmOk && s.farm.shard ? { ...s, mats: { ...s.mats, shard: beatQuestShardTotal(s) } } : s);
+// ── かけらの合計と支払い ── 払う所(作る・強化・能力の選び直し・刻印)は、どれも beatQuestShardPay を通す
+//   合計 = 装備の袋 + 周回で拾った分(shard) − 袋から使った分(bagUsed)。払う時は袋を書かず、周回の記録だけを変える。
+//   武器や能力と同じ1回のまとめ書きに入るので、途中で落ちても、払っただけ・もらっただけにはならない
+const beatQuestShardTotal = (s) => beatQuestMatNum(beatQuestMatNum(s.mats && s.mats.shard) + (s.farmOk ? s.farm.shard - (s.farm.bagUsed || 0) : 0));
+const beatQuestShardView = (s) => (s.farmOk && (s.farm.shard || s.farm.bagUsed) ? { ...s, mats: { ...s.mats, shard: beatQuestShardTotal(s) } } : s);
+// cost を払った後の周回の記録。足りない・記録が読めない時は null
+const beatQuestShardPay = (s, cost, farm = s.farm) => {
+  if (!s.farmOk || !Number.isFinite(cost) || cost < 0 || beatQuestShardTotal(s) < cost) return null;
+  const left = farm.shard - (farm.bagUsed || 0) - cost; return { ...farm, shard: Math.max(0, left), bagUsed: Math.max(0, -left) };
+};
+// 合計で計算した変更(patch.mats)を、袋の分と周回の分に分ける。装備(gear)は袋と同じ書き込みなので、その時だけ袋から先に払う
 const beatQuestShardSplit = (s, patch) => {
-  if (!patch || !patch.mats || !s.farmOk || !s.farm.shard) return patch;
-  const diff = patch.mats.shard - beatQuestShardTotal(s), use = Math.min(s.farm.shard, Math.max(0, -diff)), { mats, ...rest } = patch, bag = beatQuestMatNum(s.mats.shard + diff + use);
-  const same = bag === s.mats.shard && ['stone', 'soul', 'keeper'].every((k) => mats[k] === s.mats[k]); // 袋が変わらなければ袋へは書かない(1回の書き込みで済む)
-  return { ...rest, ...(same ? {} : { mats: { ...mats, shard: bag } }), ...(use ? { farm: { ...s.farm, shard: s.farm.shard - use } } : {}) };
+  if (!patch || !patch.mats || !s.farmOk) return patch;
+  const diff = patch.mats.shard - beatQuestShardTotal(s), have = beatQuestMatNum(s.mats.shard), { mats, ...rest } = patch;
+  const fromBag = diff < 0 && patch.gear ? Math.min(have, -diff) : 0, cost = diff < 0 ? -diff - fromBag : 0, farm = cost ? beatQuestShardPay({ ...s, mats: { ...s.mats, shard: have - fromBag } }, cost, patch.farm || s.farm) : null;
+  if (cost && !farm) return null;
+  const bag = beatQuestMatNum(have + Math.max(0, diff) - fromBag), same = bag === s.mats.shard && ['stone', 'soul', 'keeper'].every((k) => mats[k] === s.mats[k]); // 袋が変わらなければ袋へは書かない
+  return { ...rest, ...(same ? {} : { mats: { ...mats, shard: bag } }), ...(farm ? { farm } : {}) };
 };
 const beatQuestFarmRow = (kind) => (kind === 'train' || kind === 'minion' ? BEAT_QUEST_FARM_DROP[kind] : BEAT_QUEST_FARM_DROP.boss); // エリートとミミックは山場と同じ
 // 出るレア度の割合(合計1)。画面の表と抽選で、同じこれを使う

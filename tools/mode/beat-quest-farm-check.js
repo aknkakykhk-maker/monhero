@@ -17,15 +17,15 @@ const prog = new vm.Script([
   slice(src, 'const BEAT_QUEST_RANK_KEY =', 'const useBeatQuestStore ='), slice(src, 'const beatQuestArmSet =', '// 防ぐ番の「何もしない」'), slice(src, '// 戦いの後の更新。勝った物語', '// 番人の石(無限回廊'),
   slice(part('80-screen-rhythm-dungeon'), 'const BEAT_GEAR_NONE', 'const beatGearStrictIo'), slice(part('80-screen-rhythm-dungeon'), 'const beatGearArmorStrictGet', '\n};') + '\n};',
   `const _memStore={},isStorageWriteBlocked=()=>false;
-   const beatGearQuestView=()=>({gear:{items:[]},loadout:{},codex:{},mats:{shard:0,stone:0,soul:0,keeper:0}});
+   const beatGearQuestView=()=>({gear:{items:[]},loadout:{},codex:{},mats:{shard:BAG,stone:0,soul:0,keeper:0}});
    const storeGet=async(k,d)=>{try{const r=window.localStorage.getItem(k);return r===null?d:JSON.parse(r);}catch(_){return d;}};
    const storeSet=async(k,v)=>{try{window.localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
    const parseStoredOrStash=(_k,raw)=>JSON.parse(raw),beatGearArmorError=()=>new Error('読めない'),beatQuestTurnAfter=()=>{},beatQuestNoGear=()=>false,beatQuestStoryLoad=async()=>({cleared:[1,2,3,4,5,6,7]});
    let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[],rhythmBuddyDayKey=(t)=>new Date(t+5*3600000).toISOString().slice(0,10);
    this.z={store:BEAT_QUEST_STORE,resolve:beatQuestTurnResolve,start:beatQuestTurnStart,party:beatQuestNormalizeParty,roll:beatQuestFarmRoll,rarity:beatQuestFarmRarity,forms:beatQuestFarmForms,sets:BEAT_QUEST_FARM_SETS,drop:BEAT_QUEST_FARM_DROP,rng:beatQuestRng,plus:beatQuestArmPlus,fuse:beatQuestArmFuse,melt:beatQuestArmMelt,lock:beatQuestArmLock,split:beatQuestShardSplit,total:beatQuestShardTotal,state:beatQuestFarmState,forSave:beatQuestFarmForSave,save:beatQuestSaveKeys,replay:beatQuestSaveReplay,forms20:BEAT_QUEST_WEAPON_FORMS.map((x)=>x.id),roles:BEAT_QUEST_ARM_ROLES,L:{boss:(no)=>({kind:'boss',id:'b',sp:'Golem',name:'ボス',songId:'x',hp:900,atk:1,speed:50,lv:no}),start:beatQuestLapStart,next:beatQuestLapNext,settle:beatQuestRunSettle,step:beatQuestLapStep,rank:beatQuestArmRank,mul:beatQuestLapMul,roll:beatQuestLapRoll,rate:BEAT_QUEST_LAP_DROP,exp:beatQuestLapExp,base:beatQuestAdventureBaseExp,gift:beatQuestTicketGift,pay:beatQuestTrainPay,craft:beatQuestCraft,cost:BEAT_QUEST_CRAFT_COST,loot:beatQuestFuseByLoot,plan:beatQuestSharedPlan,give:beatQuestSharedGive,lvOf:(e)=>beatQuestLevelOf(e).lv,at:beatQuestExpAtLv,auto:beatQuestAutoTurn,now:beatQuestTurnNow,rush:beatQuestRushLoot,equip:(s)=>({gear:{items:[]},loadout:{},arms:s.arms,armWield:s.armWield,armSlots:4}),field:beatQuestFieldParty,mats:BEAT_QUEST_MAT_SETS,names:BEAT_QUEST_MATS,put:beatQuestMatsAdd}};`].join('\n'));
-const boot = (rows = {}, fault = () => false) => {
+const boot = (rows = {}, fault = () => false, bag = 0) => { // bag … 装備の袋のかけら
   const disk = new Map(Object.entries(rows).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), sets = [];
-  const ctx = vm.createContext({ console, window: { localStorage: { getItem: (k) => { if (fault('get', k)) throw Error('読めない'); return disk.get(k) ?? null; }, setItem: (k, v) => { if (fault('set', k)) throw Error('書けない'); sets.push(k); disk.set(k, v); } } } });
+  const ctx = vm.createContext({ console, BAG: bag, window: { localStorage: { getItem: (k) => { if (fault('get', k)) throw Error('読めない'); return disk.get(k) ?? null; }, setItem: (k, v) => { if (fault('set', k)) throw Error('書けない'); sets.push(k); disk.set(k, v); } } } });
   prog.runInContext(ctx); return { ...ctx.z, sets, raw: (k) => (disk.has(k) ? disk.get(k) : null), val: (k) => (disk.has(k) ? JSON.parse(disk.get(k)) : null), disk };
 };
 const F = 'mh_beat_quest_farm_v1', base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] } }, S = (z) => z.store.get();
@@ -55,8 +55,22 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     eq(await z.plus('a1'), true); eq([z.val(A).items[0].plus, z.val(F).shard], [1, 3]); eq(await z.plus('a1'), false, '4つ要るのに3つ'); eq(z.val(F).shard, 3);
     eq(await z.fuse('a1', 'a3'), false, '鍵つき'); eq(await z.fuse('a1', 'a4'), false, '種類ちがい'); eq(await z.fuse('a1', 'a2'), true); eq([z.val(A).items.map((x) => x.uid), z.val(A).items[0].dup, z.val(A).items[0].plus], [['a1', 'a3', 'a4'], 1, 1]);
     eq(await z.melt('a3'), false); eq(await z.lock('a3'), true); eq(await z.melt('a3'), true); eq([z.val(A).items.length, z.val(F).shard], [2, 7]); eq(await z.melt('a4'), true); eq(z.val(F).shard, 23);
-    const s = (bag, farm) => ({ farmOk: true, farm: { shard: farm, owed: [], raw: {} }, mats: { shard: bag, stone: 0, soul: 0, keeper: 0 } }), use = (bag, farm, n) => { const p = z.split(s(bag, farm), { mats: { shard: bag + farm - n, stone: 0, soul: 0, keeper: 0 } }); return [p.mats ? p.mats.shard : bag, p.farm ? p.farm.shard : farm]; };
-    eq([use(10, 5, 3), use(10, 5, 5), use(10, 5, 8), use(10, 0, 4)], [[10, 2], [10, 0], [7, 0], [6, 0]], '周回の分から先に減り、足りない分だけ袋から');
+    const s = (bag, farm) => ({ farmOk: true, farm: { shard: farm, owed: [], raw: {} }, mats: { shard: bag, stone: 0, soul: 0, keeper: 0 } }), use = (bag, farm, n) => { const p = z.split(s(bag, farm), { mats: { shard: bag + farm - n, stone: 0, soul: 0, keeper: 0 } }); return [!!p.mats, p.farm.shard, p.farm.bagUsed, z.total({ ...s(bag, farm), farm: p.farm })]; };
+    eq([use(10, 5, 3), use(10, 5, 5), use(10, 5, 8), use(10, 0, 4)], [[false, 2, 0, 12], [false, 0, 0, 10], [false, 0, 3, 7], [false, 0, 4, 6]], '周回の分から先に減り、足りない分は「袋から使った数」に積む。袋は書かない');
+    const u = { ...s(10, 0), farm: { shard: 0, bagUsed: 4, owed: [], raw: {} } }, gain = z.split(u, { mats: { shard: 6 + 9, stone: 0, soul: 0, keeper: 0 } }); eq([z.total(u), gain.mats.shard, !!gain.farm, z.total({ ...u, mats: gain.mats })], [6, 19, false, 15], '分解でもらった分は袋へ');
+    const g = z.split(u, { gear: { items: [] }, mats: { shard: 6 - 5, stone: 0, soul: 0, keeper: 0 } }); eq([g.mats.shard, !!g.farm], [5, false], '装備の強化は、装備と同じ書き込みの袋から払う'); eq(z.split(u, { mats: { shard: 6 - 7, stone: 0, soul: 0, keeper: 0 } }), null, '足りなければ何もしない');
+  }
+  { // 袋のかけらも使う支払い: どこで落ちても・書けなくなっても、開き直すと「作れて払った」か「何も起きていない」のどちらか
+    const rows = { ...base, [A]: arms(arm('a1')), [F]: { v: 1, shard: 60, owed: [], mats: Object.fromEntries(['grass', 'note', 'straw', 'vane', 'stone', 'skin', 'rock'].map((k) => [k, 99])) } };
+    const jobs = { 作る: [(z) => z.store.update((s) => z.L.craft(s, 'hammer', 'L', 'new1')), (z) => S(z).arms.items.length === 2, 200], 強化: [(z) => z.plus('a1'), (z) => S(z).arms.items[0].plus === 13, null] };
+    rows[A].items[0] = arm('a1', 'spear', { rarity: 'L', plus: 12 }); let cuts = 0, done = 0;
+    for (const [name, [run, made, price]] of Object.entries(jobs)) for (const mode of ['落ちる', '1回だけ書けない', '2回書けない']) for (let k = 0; k < 14; k++) {
+      let n = 0, on = true; const z = boot(rows, (op) => on && op === 'set' && (n++, mode === '落ちる' ? n > k : n > k && n <= k + (mode === '2回書けない' ? 2 : 1)), 150); on = false; await z.store.load(); eq(z.total(S(z)), 210); on = true; n = 0; const pays = z.plus && await run(z); on = false;
+      const re = boot(Object.fromEntries(z.disk), () => false, 150); await re.store.load(); const left = re.total(S(re)), ok = made(re); cuts++; if (ok) done++;
+      const paid = price === null ? left < 210 : left === 210 - price; assert(ok ? paid : left === 210 || (name === '強化' && paid), `${name}・${mode}・${k}回目: 武器 ${ok} かけら ${left}`); assert(!pays || ok || name === '強化', '書けたと答えたなら入っている');
+    }
+    assert(cuts === 84 && done > 10 && done < 84, `${done}/${cuts}`);
+    const two = boot(rows, () => false, 150); await two.store.load(); eq(await two.store.update((s) => two.L.craft(s, 'hammer', 'L', 'n1')), true); eq([two.val(F).shard, two.val(F).bagUsed, two.total(S(two))], [0, 140, 10]); eq(await two.store.update((s) => two.L.craft(s, 'hammer', 'L', 'n2')), false, '使った分をもう一度は使えない');
   }
   { // 保存の窓口: 前の失敗の控えを次へ持ち越さない・戻し切れない時は印を残し、次に片づく
     const z = boot(), mem = new Map([['a', 1], ['b', 1]]); let stop = {}; const io = { unchanged: async () => false, get: async (k, d) => (mem.has(k) ? mem.get(k) : d), set: async (k, v) => { if (stop[k]) return false; if (v === null) mem.delete(k); else mem.set(k, json(v)); return true; } }, rows = (n) => [['a', n, mem.get('a')], ['b', n, mem.get('b')]];

@@ -37,9 +37,9 @@ const beatQuestLapState = (raw) => {
   const nums = (x, max) => Object.fromEntries(Object.entries(box(x)).filter(([k, v]) => /^[\w-]{1,24}$/.test(k) && beatQuestLapNum(v, max)).map(([k, v]) => [k, beatQuestLapNum(v, max)]));
   const ep = beatQuestLapNum(box(r.streak).no, 999), n = beatQuestLapNum(box(r.streak).n, 9999);
   return { mats: nums(r.mats), ticket: beatQuestLapNum(r.ticket, BEAT_QUEST_TICKET_MAX), ticketGot: Array.isArray(r.ticketGot) ? [...new Set(r.ticketGot.filter((x) => Number.isInteger(x) && x > 0 && x < 1000))] : [],
-    streak: ep && n ? { no: ep, n } : { no: 0, n: 0 }, exp: beatQuestLapNum(r.exp), rushBest: nums(r.rushBest, 9999), rushLast: Number.isSafeInteger(r.rushLast) && r.rushLast > 0 ? r.rushLast : 0 };
+    streak: ep && n ? { no: ep, n } : { no: 0, n: 0 }, exp: beatQuestLapNum(r.exp), rushBest: nums(r.rushBest, 9999), rushLast: Number.isSafeInteger(r.rushLast) && r.rushLast > 0 ? r.rushLast : 0, bagUsed: beatQuestLapNum(r.bagUsed) }; // bagUsed … 装備の袋のかけらから、武器などに使った数(袋は減らさず、合計から引く)
 };
-const BEAT_QUEST_LAP_KEYS = Object.freeze(['mats', 'ticket', 'ticketGot', 'streak', 'exp', 'rushBest', 'rushLast']);
+const BEAT_QUEST_LAP_KEYS = Object.freeze(['mats', 'ticket', 'ticketGot', 'streak', 'exp', 'rushBest', 'rushLast', 'bagUsed']);
 
 // ── 連勝 ── 次の回へ引き継ぐ。別の話へ行くと1から
 const beatQuestLapStreak = (farm, no) => (farm && farm.streak && farm.streak.no === no ? farm.streak.n : 0);
@@ -89,13 +89,13 @@ const beatQuestCraftNeeds = (s, form, rarity) => {
   const c = BEAT_QUEST_CRAFT_COST[rarity], ids = BEAT_QUEST_MAT_SETS[beatQuestFormSet(form)]; if (!c || !ids) return null;
   return [[ids[0], c.mat], [ids[1], c.loot], ['rock', c.rock], ['shard', c.shard]].filter(([, n]) => n > 0).map(([id, need]) => ({ id, need, have: id === 'shard' ? beatQuestShardTotal(s) : s.farm.mats[id] || 0 }));
 };
-// 1本作る。{ arms, farm, mats } か、できない時 null(素材が足りない・持ち物がいっぱい・記録が読めない)
+// 1本作る。{ arms, farm } か、できない時 null(素材が足りない・持ち物がいっぱい・記録が読めない)
 const beatQuestCraft = (s, form, rarity, uid) => {
   if (!s.armOk || !s.farmOk || s.arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX) return null;
   const needs = beatQuestCraftNeeds(s, form, rarity); if (!needs || needs.some((n) => n.have < n.need)) return null;
-  const left = beatQuestMatsAdd(s.farm.mats, Object.fromEntries(needs.filter((n) => n.id !== 'shard').map((n) => [n.id, n.need])), -1), cost = BEAT_QUEST_CRAFT_COST[rarity].shard, use = Math.min(s.farm.shard, cost);
+  const left = beatQuestMatsAdd(s.farm.mats, Object.fromEntries(needs.filter((n) => n.id !== 'shard').map((n) => [n.id, n.need])), -1), farm = beatQuestShardPay(s, BEAT_QUEST_CRAFT_COST[rarity].shard, { ...s.farm, mats: left }); if (!farm) return null;
   const w = { uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true };
-  return { arms: { ...s.arms, items: [...s.arms.items, w] }, farm: { ...s.farm, mats: left, shard: s.farm.shard - use }, ...(cost > use ? { mats: { ...s.mats, shard: s.mats.shard - (cost - use) } } : {}) };
+  return { arms: { ...s.arms, items: [...s.arms.items, w] }, farm };
 };
 // 素材で重ねる(同じ種類の武器が無い時)。{ arms, farm } か null
 const beatQuestFuseByLoot = (s, uid) => {
