@@ -247,7 +247,11 @@ const OVERFLOW = () => {
         if (!(await clickText('^もう一度戦う', '[data-beat-quest-run-result]'))) { await clickText('^受け取らない', '[data-beat-quest-run-result]'); await page.waitForTimeout(800); await clickText('^もう一度戦う', '[data-beat-quest-run-result]'); }
         await page.waitForTimeout(1500); continue;
       }
-      if (!(await clickText('^(地図へ|次へ|閉じる|クエストへ)', '[data-beat-quest-run-result]'))) await clickText('^(地図へ|次へ|閉じる|クエストへ)');
+      if (await clickText('^(地図へ|次へ|閉じる|クエストへ)', '[data-beat-quest-run-result]')) { await page.waitForTimeout(1200); continue; }
+      // 戦利品をまだ選んでいない時は、選ぶまで地図へ戻れない。1つ目を選んで受け取る(できなければ受け取らない)
+      if (await clickSel('[data-beat-quest-result-drop]:not([disabled])')) { await page.waitForTimeout(600); if (await clickSel('[data-beat-quest-drop-confirm]')) { await page.waitForTimeout(1200); continue; } }
+      if (!(await clickText('^受け取らない', '[data-beat-quest-run-result]'))) await clickText('^(地図へ|次へ|閉じる|クエストへ)');
+      if (sameCount > 40) { say(`★話の結果から戻れない: ${JSON.stringify(await buttons())}`); report.stuck.push('話の結果'); await shot('result-stuck'); break; }
       await page.waitForTimeout(1200); continue;
     }
     if (scr === '結果' || scr === '結果2') {

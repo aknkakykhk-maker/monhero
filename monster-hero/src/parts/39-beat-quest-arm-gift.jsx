@@ -11,25 +11,31 @@ const BEAT_QUEST_ARM_GIFTS = Object.freeze({
 const beatQuestArmGiftId = (no, form) => `${no}:${form}`;
 const beatQuestArmGiftsOf = (no, when = '') => (Object.hasOwn(BEAT_QUEST_ARM_GIFTS, no) ? BEAT_QUEST_ARM_GIFTS[no] : []).filter((g) => !when || g[2] === when);
 const beatQuestArmGiftLeft = (arms, no, when = '') => beatQuestArmGiftsOf(no, when).filter(([form]) => !arms.gifts.includes(beatQuestArmGiftId(no, form)));
+// お話で名前を呼んで渡す相手(第1話 相棒・第2話 1体目の仲間)。ほかの話は空
+const beatQuestArmGiftSpOf = (starter, who) => (!starter ? '' : who === 'pick' ? starter.pick : who === 'j1' ? beatQuestStarterMatesOf(starter.pick)[0] || '' : '');
 // 渡した後の { arms, armWield }。渡す物が無い・書けない・入らない時は null。reach … 着いている話(開いている枠の数)
-const beatQuestArmGiftGive = (s, list, reach) => {
+//   named … 場面で名前を呼んだ相手へ必ず持たせる(枠が埋まっていれば1つ目と入れ替え、外した物は持ち物へ戻る)。あとで渡す分では、組んだ持ち方を変えない
+const beatQuestArmGiftGive = (s, list, reach, named = false) => {
   if (!s || !s.armOk || !list.length) return null;
   let arms = s.arms, wield = s.armWield, done = false;
-  const team = beatQuestFieldParty(s.party, s.starter).members, mates = s.starter ? beatQuestStarterMatesOf(s.starter.pick) : [], slots = beatQuestArmSlotsAt(reach);
+  const team = beatQuestFieldParty(s.party, s.starter).members, slots = beatQuestArmSlotsAt(reach);
   for (const [no, [form, who]] of list) {
     const id = beatQuestArmGiftId(no, form), uid = `gift-${no}-${form}`; if (arms.gifts.includes(id)) continue;
     // 印だけが読めなくなっていても、同じ1本を2回は渡さない
     if (arms.items.some((w) => w.uid === uid) || arms.keep.some((w) => w.uid === uid)) { arms = { ...arms, gifts: [...arms.gifts, id] }; done = true; continue; }
     if (arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX) continue;
     arms = { ...arms, items: [...arms.items, { uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, isNew: true }], gifts: [...arms.gifts, id] }; done = true;
-    const sp = who === 'pick' ? s.starter && s.starter.pick : who === 'j1' ? mates[0] : '', free = (m) => { const row = Object.hasOwn(wield, beatQuestMemberKey(m)) ? wield[beatQuestMemberKey(m)] : []; for (let k = 0; k < slots; k++) if (!row[k]) return k; return -1; };
+    const sp = beatQuestArmGiftSpOf(s.starter, who), call = named && sp ? team.find((m) => m.sp === sp) : null, free = (m) => { const row = Object.hasOwn(wield, beatQuestMemberKey(m)) ? wield[beatQuestMemberKey(m)] : []; for (let k = 0; k < slots; k++) if (!row[k]) return k; return -1; };
+    if (call) { wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(call), Math.max(0, free(call)), uid); continue; }
     const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
     if (to) wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(to), free(to), uid);
   }
   return done ? { arms, ...(wield !== s.armWield ? { armWield: wield } : {}) } : null;
 };
+// 話 no の武器を渡した後の形(まだ書かない)。場面の文と、実際に渡す中身を同じ計算にする
+const beatQuestArmGiftPlan = (s, no, when) => beatQuestArmGiftGive(s, beatQuestArmGiftLeft(s.arms, no, when).map((g) => [no, g]), Math.max(no, beatQuestArmReachNow), true);
 // 話 no の武器を渡す。書けたら true
-const beatQuestArmGiftTake = (no, when) => BEAT_QUEST_STORE.update((s) => beatQuestArmGiftGive(s, beatQuestArmGiftLeft(s.arms, no, when).map((g) => [no, g]), Math.max(no, beatQuestArmReachNow)));
+const beatQuestArmGiftTake = (no, when) => BEAT_QUEST_STORE.update((s) => beatQuestArmGiftPlan(s, no, when));
 // あとで渡す分: 終えた話のうち、まだ渡していない武器をまとめて。戦いの途中では渡さない(戦いの中の技が変わらないように)
 //   now … 今勝った話。勝った後に渡す武器が入ったら、終わりのお話の頭に場面を足す(beatQuestLiveStoryOf)
 const beatQuestArmGiftFresh = new Set();
@@ -64,9 +70,16 @@ const beatQuestRunGo = () => {
 };
 
 // 台詞は data/assistants.js の BEAT_QUEST_ARM_GIFT_LINES(お話の台本の置き場)
-const beatQuestArmGiftScript = (no, when = 'before') => {
+//   read … クリア後の読み返し(武器は渡さない・記録も見ない)。遊んでいる時の知らせは、実際に技が増える分だけ書く(枠が空いていなければ「手に入れた」だけ)
+const beatQuestArmGiftNote = (text, no, when) => {
+  const s = BEAT_QUEST_STORE.get(), plan = beatQuestArmGiftPlan(s, no, when), wield = plan && plan.armWield; if (!plan) return text;
+  const team = beatQuestFieldParty(s.party, s.starter).members;
+  const n = beatQuestArmGiftsOf(no, when).filter(([form, who]) => { const uid = `gift-${no}-${form}`, sp = beatQuestArmGiftSpOf(s.starter, who), to = team.find((m) => ((wield || s.armWield)[beatQuestMemberKey(m)] || []).includes(uid)); return to && (!sp || to.sp === sp); }).length;
+  return text.replace(/(?:\{\w+\}の)?技が\d+つ増えた！/, (x) => (n ? x.replace(/\d+/, n) : ''));
+};
+const beatQuestArmGiftScript = (no, when = 'before', read = false) => {
   const key = when === 'after' ? `${no}after` : no, rows = Object.hasOwn(BEAT_QUEST_ARM_GIFT_LINES, key) ? BEAT_QUEST_ARM_GIFT_LINES[key] : [], forms = beatQuestArmGiftsOf(no, when).map(([form]) => form);
-  return beatQuestStarterApply(rows.map(([who, e, t, fx]) => (who ? { who, e, t, ...(fx ? { fxText: fx, holdMs: 2000 } : {}) } : { band: true, fxText: fx, weaponArt: forms, holdMs: 2000 })));
+  return beatQuestStarterApply(rows.map(([who, e, t, fx]) => (who ? { who, e, t, ...(fx ? { fxText: fx, holdMs: 2000 } : {}) } : { band: true, fxText: read ? fx : beatQuestArmGiftNote(fx, no, when), weaponArt: forms, holdMs: 2000 })));
 };
 // 「槍を手に入れた」の札の上に、受け取った武器を光らせて大きく出す(社長 r1223-340)。低い横画面では札の左横に出す
 const BQGIFT_CSS = `

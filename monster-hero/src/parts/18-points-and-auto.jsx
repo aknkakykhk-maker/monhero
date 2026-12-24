@@ -214,6 +214,7 @@ const autoQuickRunConfigured = (settings) => {
 // ★3つとも決まっていることが前提。決まっていなければ、スイッチがONでも始めない
 //   (始めようがないため。設定画面のスイッチも、そろうまでは押せないようにしてある)
 const autoQuickRunAutoStartEnabled = (settings) => {
+  if (typeof expeditionOn === 'function' && expeditionOn()) return false; // 遠征が代わり(45-expedition-core.jsx)
   if (!autoQuickRunConfigured(settings)) return false;
   return settings.quickRun.autoStart === true;
 };
