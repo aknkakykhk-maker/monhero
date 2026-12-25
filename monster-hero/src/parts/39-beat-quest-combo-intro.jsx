@@ -64,7 +64,7 @@ const beatQuestIntroDraw = (K0, S, ph, t) => {
 
   // 編み出した!: 初めての1回だけのお祝い。字と紙ふぶきが弾け、あとは静かに(下の効果の板を読む時間)
   // 横の画面: 左に大きく2〜3体・右に「編み出した!」と名前(縦に積むと、体が小さくなり、名前が口にかかる)
-  const bx = wide ? W * 0.265 : cx, hx = wide ? W * 0.74 : cx, low = Math.min(H * 0.5, A.low || H * 0.28), lift = wide ? standY - (H - low - H * 0.03) : H * (nameRows.length > 1 ? 0.13 : 0.05), headY = wide ? (H - low) * 0.3 : H * 0.085, headS = Math.min(W * 0.145, wide ? H * 0.16 : 60), room = wide ? H - low - H * 0.07 : standY - lift - headY - headS * 0.85, fit = Math.min(wide ? 1 : A.pile && nameRows.length > 1 ? 0.84 : 1, room / (standH * tall)), by = standY - lift, bm = by - standH * fit * 0.45, k = 1 - cl(t / 520);
+  const bx = wide ? W * 0.265 : cx, hx = wide ? W * 0.74 : cx, low = Math.min(H * 0.5, A.low || H * 0.28), lift = wide ? standY - (H - low - H * 0.03) : H * (nameRows.length > 1 ? 0.13 : 0.05), headY = wide ? (H - low) * 0.3 : H * 0.085, headS = Math.min(W * 0.145, wide ? H * 0.16 : 60), room = wide ? H - low - H * 0.07 : standY - lift - headY - headS * 0.85, fit = Math.min(wide ? (G > 2 && !A.pile && !(A.scene && A.scene.pose) ? 0.8 : 1) /* 3体が横に並ぶ組は、左右が切れない大きさ */ : A.pile && nameRows.length > 1 ? 0.84 : 1, room / (standH * tall)), by = standY - lift, bm = by - standH * fit * 0.45, k = 1 - cl(t / 520);
   K.shake(M * 0.07 * (1 - cl(t / 280))); sun(bm, 0.97); if (t < 320) pic(shock, bx, bm, M * (0.6 + 1.9 * out(t / 320)), 0, { a: (1 - t / 320) ** 0.7, op: 'lighter' });
   if (t < 700) fall(bx, by, t, 1.1); stack(bx, by - Math.sin(T / 260) * 3, standH * fit * (1 + 0.07 * (1 - out(t / 260)))); land(bx, by, t, 1.2);
   if (!A.calm) { const w = t % 1700; if (t > 1100 && w < 260) arcs(bx, bm, standH * fit * 0.9, 0.7 * Math.sin(w / 260 * Math.PI), 2); } // 静かになった後も、ときどき小さく走る
