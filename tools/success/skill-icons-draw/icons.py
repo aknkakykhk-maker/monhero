@@ -117,4 +117,7 @@ def uramicho():  # 恨み帳メテオ: ドクロの帳面が、火をひいて�
     for x,y,r in((14,74,3.4),(24,82,2.4),(11,60,2.2)): A.shape([(x-r,y,1),(x-r*.2,y-r,1),(x+r,y-r*.3,1),(x+r*.4,y+r,1)],'mid',w=1.5)
     A.dash(12,30,26,18,2);A.dash(9,44,17,35,1.7)
     return A
-I={'kenshimocchi_o01':edge,'kenshimocchi_o18':starburst,'eiki_o05':oubgetsu,'pandora_o08':eclipse,'melody_o01':zousan,'kuromy_o13':uramicho}
+I={'kenshimocchi_o01':edge,'eiki_o05':oubgetsu,'pandora_o08':eclipse,'melody_o01':zousan,'kuromy_o13':uramicho}
+import importlib,os
+for m in('kenshi','eiki','pandora','melody','kuromy'):   # 残りは、1体1ファイル(同じ id があれば、そちらが新しい絵)
+    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),m+'.py')): I.update(importlib.import_module(m).I)
