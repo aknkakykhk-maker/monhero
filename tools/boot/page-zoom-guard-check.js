@@ -105,6 +105,9 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
       const opened=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));if(!b)return false;b.click();return true;});
       if(opened){
         // 新しいお知らせの画面(51-news-board.jsx)は、article でなく大きい札(data-news-big)と行(data-news-row)で並ぶ
+        // NEW がある人は「NEW」のタブから開く(2026-12-26 r1223-864)。下で一覧を送るので、件数の多い「更新情報」へ移る
+        await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-id]',{timeout:10000});
+        await page.evaluate(()=>{const b=[...document.querySelectorAll('.mh-changelog-tabs button')].find(x=>x.innerText.includes('更新情報'));b&&b.click();});
         await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-big],[data-changelog-list] [data-news-row]',{timeout:10000});
         await pinch(195,420);s=await vv();
         ok('③ お知らせ(更新情報)の窓で広げても拡大されない',same(s),show(s));
