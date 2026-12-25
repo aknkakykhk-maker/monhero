@@ -891,6 +891,7 @@
     if (q < -580) return stand(msxPr(q, -700, 118)); const [x, y, r] = at(q); if (q >= 1060 /* ちょうど1回転が終わる時刻 */) { msxPic(c, 'shad', x, S.G + 3, S.ah * 0.30, 0.5); return bmCurl(c, S, x, y, 1, 1, 1 - msxPr(q, 1075, 100), { roll: 1 }); } /* 空でほどけて、足で着地する */
     const k = 0.055 * Math.sin(r * TAU * 2), L = Math.hypot(x - at(q - 40)[0], y - at(q - 40)[1]); if (L > z * 0.12) for (const [i, a] of [[3, 0.16], [2, 0.24], [1, 0.34]]) { const v = at(q - i * 15); bmBall(c, S, v[0], v[1], 1 + k, 1 - k, { turn: v[2], a, tint: '#ffb3d2' }); } bmBall(c, S, x, y, 1 + k, 1 - k, { turn: r }); } };
 
+  Object.defineProperty(M, 'maru', { value: { on: bmOn, prep: bmPrep, ball: bmBall, curl: bmCurl, at: BM_AT, R: BMR } }); // 「親分ローリンモッチ」(beat-quest-foe-shiage.js)でも使う
   // ---- 大きなモッチー「草原もっちゃん」「大あばれもっさま」「花冠もっさまん」: 横は、のしかかる時に体が画面の上に出ないように引く。当たる時刻は元のまま ----
   const over9 = (L) => ({ bqNum: [0.89, 0.74], numV: [0.58, 0.90], pull: (S) => L.map(([t, k]) => [t, S.ah * k]) });
   lend('草原もっちゃん', 'mocchi', 'もっちゃん', { hide: bmOn, add: [bmGo(BM_CHAN, [-520, 1141], [-440, -290, 700, 860], [[-300, -210], [-130, 20]])], over: { ...over9([[-640, 0], [-440, 1.75], [560, 1.75], [700, 2.05], [860, 1.9], [1180, 0]]), prep: bmPrep } });
