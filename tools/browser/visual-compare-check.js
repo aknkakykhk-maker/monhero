@@ -85,6 +85,13 @@ const fingerprint = (base, files) => {
   return h.digest('hex').slice(0, 16);
 };
 const readResult = () => { try { return JSON.parse(fs.readFileSync(RESULT, 'utf8')); } catch (e) { return null; } };
+// 大きさごとに分けて回した結果(--part)を1つにまとめる。全部の大きさがそろい、同じ中身を、画面を絞らずに撮った時(whole)だけ使う
+const readParts = () => {
+  const all = SIZES.map((z) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'out', `visual-compare-${z.tag}`, 'result-partial.json'), 'utf8')); } catch (e) { return null; } });
+  if (all.some((r) => !r || !r.whole || r.fingerprint !== (all[0] || {}).fingerprint)) return null;
+  const join = (k) => all.flatMap((r) => r[k] || []);
+  return { ...all[0], parts: true, diffs: join('diffs'), missed: join('missed'), safeNew: join('safeNew'), skipped: all.every((r) => r.skipped), changelog: { issues: all.flatMap((r) => (r.changelog || {}).issues || []) } };
+};
 const statusLine = (r, fresh) => {
   if (!r) return '撮り比べ: まだ撮っていない → node tools/browser/visual-compare-check.js';
   if (!fresh) return '撮り比べ: 前に撮ったあとで画面のファイルが変わった(撮り直す) → node tools/browser/visual-compare-check.js';
@@ -93,13 +100,14 @@ const statusLine = (r, fresh) => {
   const sn = (r.safeNew || []).length;
   const log = ((r.changelog || {}).issues || []).length;
   return `撮り比べ: ${log ? `更新履歴の崩れ ${log} 件・` : ''}違い ${r.diffs.length} 画面${r.diffs.length ? `(うち意図した違い ${r.diffs.length - open})` : ''}${miss ? `・撮れなかった ${miss}` : ''}${sn ? `・切り欠きに新しく入った押す物 ${sn}` : ''}${r.skipped ? '(画面のファイルに差なし)' : ''}`
-    + (open ? ` → 止め絵 ${rel(path.join(OUT, 'diff'))}/ を見る` : '');
+    + (open ? ` → 止め絵 ${r.parts ? 'tools/out/visual-compare-*/diff' : rel(path.join(OUT, 'diff'))}/ を見る` : '');
 };
 const isFresh = (r) => { if (!r) return false; const base = baseRev(); return r.fingerprint === fingerprint(base, servedDiff(base)); };
 
 if (has('--status')) {
   if (!servedDiff(baseRev()).length) { console.log('撮り比べ: 違い 0 画面(画面に出るファイルが main と同じ)'); process.exit(0); }
-  const r = readResult(); console.log(statusLine(r, isFresh(r))); process.exit(0);
+  const one = readResult(), parts = isFresh(one) ? null : readParts(), r = isFresh(parts) ? parts : one;
+  console.log(statusLine(r, isFresh(r))); process.exit(0);
 }
 
 if (has('--intended')) {
@@ -599,7 +607,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const safeOld = headOnly ? safeAll : safeAll.filter((h) => baseKeys.has(keyOf(h)));
   const headKeys = new Set(safeHits.head.map(keyOf));
   const safeFixed = headOnly ? [] : uniq(safeHits.base).filter((h) => !headKeys.has(keyOf(h))); // main にあって枝で消えた(直った)物
-  const result = { at: new Date().toISOString(), base: gitText(['rev-parse', '--short', base]), fingerprint: fp, partial, self, seconds, shots, recheck, diffs, missed: missedUniq, safeNew, safeOld, safeFixed, changelog: { same: logChanged, entries: logEntries.length, removed: logRemoved.length, ...fit } };
+  const result = { at: new Date().toISOString(), base: gitText(['rev-parse', '--short', base]), fingerprint: fp, partial, whole: !!PART && !only.length && !self && !headOnly && !has('--sizes'), self, seconds, shots, recheck, diffs, missed: missedUniq, safeNew, safeOld, safeFixed, changelog: { same: logChanged, entries: logEntries.length, removed: logRemoved.length, ...fit } };
   if (!partial) fs.writeFileSync(RESULT, JSON.stringify(result, null, 1));
   else fs.writeFileSync(path.join(OUT, 'result-partial.json'), JSON.stringify(result, null, 1));
 
