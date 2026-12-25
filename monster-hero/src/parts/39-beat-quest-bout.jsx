@@ -170,6 +170,8 @@ const beatQuestKoTimes = (q, row) => { if (!row.ko || !q.marks) return q; const 
 const beatQuestBoutTally = (row, len, guard) => { if (!row.tally) return null; const L = row.tally.map(([m, v]) => [beatQuestBoutRealMs(row, m, len, guard), v]); return { steps: L, last: L[L.length - 1][0], end: L[L.length - 1][0] + 60, at: (ms) => { let a = L[0][1], out = a; for (const [t, v] of L) { if (ms < t) break; out = a + (v - a) * Math.min(1, (ms - t) / 60); a = v; } return out; } }; };
 // 当たってから場面を閉じるまで(ms)
 const beatQuestBoutAfter = (x, row, layer) => (layer ? layer.end - 60 : beatQuestFxLen() === 'short' ? (x.ally ? 520 : 640) : Math.max(1050, Math.min(1700, row.beam ? (row.beam.h || 0) + 650 : (row.len || 1050) + Math.min(200, row.after || 0))));
+// 技を押してから戦いの画面へ戻るまで、先に焼く手を止める(演奏の画面が開くのを遅らせない・演奏中に動かさない)。焼く側は、1つ焼くごとに p を待つ
+const BEAT_QUEST_BAKE_HOLD = { p: null, ok: null, on() { if (!this.p) this.p = new Promise((ok) => { this.ok = ok; }); }, off() { const f = this.ok; this.p = this.ok = null; if (f) f(); } };
 const BEAT_QUEST_BOUT = (() => {
   let L = null; // いま持っている舞台 { eng, canvas, key, ready }
   const free = () => { if (L) { const l = L; L = null; l.dead = true; if (l.eng) try { l.eng.free(); } catch (e) {} l.canvas.remove(); } };
@@ -179,9 +181,10 @@ const BEAT_QUEST_BOUT = (() => {
     of: (b) => (BEAT_QUEST_FX_TRIAL.pick === 'old' ? null : beatQuestBoutOf(b, b && b.log && b.log[b.log.length - 1])),
     // 戦いを開いた時: 立ち絵の大きさと、出る技の振り付け(文字だけのファイル)と音を先に読む。面は作らない
     warm(b) {
-      if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [], own = [];
+      BEAT_QUEST_BAKE_HOLD.off();
+      if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [], own = [], maru = b.members.filter((m) => (BEAT_QUEST_BOUT_OWN[m.sp] || [])[0] === BEAT_QUEST_BOUT_OWN.Mocchi[0]).length < 2; // 丸い絵は1体分しか持てない。モッチーとミタラシが同じ組の時は、入れ替わって無駄になるので、技を出す時に焼く
       const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
-      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { const w = beatQuestBoutLoad(v).then(() => { const row = m === b.foe ? null : msxFxMoveOf(v[0], v[1]); if (row && row.run) beatQuestRunPics(m, row.poses, beatQuestBoutArm({ techId: id, ally: true, name: v[1] }, m, true, row)); else if (row && row.prep) row.prep(m); }); /* 体の絵は、ここで1枚ずつ先に焼いておく(技を出す時に焼くと、遅い端末で場面が間に合わない) */ if (beatQuestBoutOwnFile(v)) own.push(w); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
+      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { const w = beatQuestBoutLoad(v).then(() => { const r9 = m === b.foe ? null : maru ? beatQuestBoutMaru(v, m, id) : v, row = r9 && msxFxMoveOf(r9[0], r9[1]); if (row && row.run) beatQuestRunPics(m, row.poses, beatQuestBoutArm({ techId: id, ally: true, name: v[1] }, m, true, row)); else if (row && row.prep) row.prep(m); /* 丸くなる技は、丸い版の用意(丸い絵を焼く)まで */ }); /* 体の絵は、ここで1枚ずつ先に焼いておく(技を出す時に焼くと、遅い端末で場面が間に合わない) */ if (beatQuestBoutOwnFile(v)) own.push(w); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
       b.members.forEach((m) => Object.keys(m.wt || {}).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, false, m.look); if (v) beatQuestBoutLoad(v).then(() => { const row = msxFxMoveOf(v[0], v[1]); if (row && row.run) beatQuestRunPics(m, row.poses, beatQuestBoutArm({ techId: id, ally: true, name: v[1] }, m, true, row)); }); })); // 武器の技も、体を焼く物(炎撃など)は先に
       beatQuestFoeHitLoad(); Promise.all([msxFxLoadFile('beat-quest-foes'), ...own]).then(() => { beatQuestFoeOwnSeLoad(names); MonsucBoutSe.open(names.map(beatQuestBoutSeName), true); }); MonsucBoutSe.open(names, true); // 鳴らすのは技と守りの音だけ
     },
@@ -193,6 +196,7 @@ const BEAT_QUEST_BOUT = (() => {
     seBase: () => [...MonsucBoutSe.needOf([], true).map(MonsucBoutSe.src), ...Object.values(BEAT_QUEST_FOE_GUARD_SE).flat().map((x) => `audio/se-${x[0]}.mp3`)],
     // 舞台を作り始める。host の大きさで1回だけ
     open(b, W, H) {
+      BEAT_QUEST_BAKE_HOLD.off();
       const key = keyOf(b); if (L && L.key === key) return; free(); const x = this.of(b); if (!x) return;
       const l = L = { key, canvas: document.createElement('canvas'), ready: false, dead: false, eng: null, bad: false };
       (async () => {
