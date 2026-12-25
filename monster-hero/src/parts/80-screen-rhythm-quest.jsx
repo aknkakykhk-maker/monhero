@@ -1269,10 +1269,10 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     if (direct) {
       const replayPlan = beatQuestRunPlan({ party, boss, seed });
       const foe = replayPlan[replayPlan.length - 1];
-      battle = beatQuestTurnStart({ party, boss: foe, tier, equip, progression: true });
+      battle = beatQuestTurnStart({ party, boss: foe, tier, equip, progression: true, ch: at ? at.ch.chapter : 1 });
       battle.run = { step: 0, foes: [foe], exp: 0, bossDealt: 0, ended: false, gained: 0, seed, replayPlan };
     } else {
-      battle = beatQuestRunStart({ party, boss, tier, seed, equip, progression: true });
+      battle = beatQuestRunStart({ party, boss, tier, seed, equip, progression: true, ch: at ? at.ch.chapter : 1 });
     }
     battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1, firstClear: !p.cleared.includes(no) };
     return { battle, last: null };
@@ -1514,7 +1514,7 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
     const pay = beatQuestTrainPay(s.trainDaily, s.farm); // 1日の回数が先。無くなったら修行チケット
     if (!pay) return null;
     const foes = [beatQuestTrainLord(spot, lv)];
-    const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s, true), progression: true });
+    const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s, true), progression: true, ch });
     battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, trainLv: lv, trainFocus: focus, train: spot.id, ch };
     return { battle, last: null, ...pay };
   });

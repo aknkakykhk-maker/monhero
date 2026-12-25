@@ -8,29 +8,25 @@
 //   長押しとスライドの間はその側に置かない・同じ側で地上⇔空中は 160ms 以上(なるべく 250ms)
 
 // ── 段 D(0〜6・0.5きざみ)。味方も敵も同じ決まり(r1223-857) ──
-// 物語・修行(社長 r1223-894「1でエキスパート2でマスターみたいな上がり方」「あとは敵の強さかこっちの強さの差」): 難易度は選ばない。わざのランクで1段ずつ + 隊と推奨 Lv の差
+// 物語・修行(社長 r1223-894「1でエキスパート2でマスターみたいな上がり方」「あとは敵の強さかこっちの強さの差」): 難易度は選ばない。わざのランクで1段ずつ + 隊の総合力と推奨の差
 //   D1 EXPERT 並み / D2 MASTER 並み / D3 HELL 並み / D4 HELL の上(止まる等が出る) / D5 さらに上。D0 は HARD 並み
 // 今週のボスなど難易度を選ぶ遊び方は前のまま: 選んだ難易度 +(わざのランク − 3)× 0.5
-// 章ごとの頭打ち(第1章から順に。並びより先の章は、最後の数字)。第1章は HELL 並みまで = 止まる等は出ない(r1223-385「第1章はそこそこ簡単に勝てるバランスでもいい」)
-const BEAT_QUEST_DAN_CAP = Object.freeze([3, 4, 4.5, 5, 5.5, 6]);
-// 隊の平均 Lv − 推奨 Lv が、この数より上なら何段動かすか(上から見て、初めに当てはまる行)。決めた理由は docs/progress/beat-quest-dan-894-2026-12-26/README.md
-const BEAT_QUEST_DAN_LV = Object.freeze([[10, -1], [5, -0.5], [-2.9, 0], [-Infinity, 0.5]].map(Object.freeze));
-const beatQuestDanLvShift = (gap) => { const g = Number(gap); return Number.isFinite(g) ? BEAT_QUEST_DAN_LV.find(([from]) => g >= from)[1] : 0; };
-const beatQuestDanCap = (ch) => BEAT_QUEST_DAN_CAP[Math.max(1, Math.min(BEAT_QUEST_DAN_CAP.length, Math.round(Number(ch)) || BEAT_QUEST_DAN_CAP.length)) - 1];
-// 戦いから、物語・修行の段の決め手 { gap: 隊の平均 Lv − 推奨 Lv, ch: 章 } を出す。推奨 Lv は、物語は話の番号・修行は選んだ Lv(画面に出ている数字)。物語・修行でなければ null
-const beatQuestDanStory = (b) => {
-  const run = b && b.run, want = run ? Number(run.trainLv) || Number(run.story) || 0 : 0; if (!run || !(run.story || run.train)) return null;
-  const lv = (Array.isArray(b.members) ? b.members : []).map((m) => Number(m && m.lv)).filter((v) => v > 0);
-  return { gap: want && lv.length ? lv.reduce((x, y) => x + y, 0) / lv.length - want : 0, ch: Number(run.ch) || 1 };
-};
-// story … 物語・修行なら上の { gap, ch }(true なら Lv の差なし・頭打ちなし)。今週のボスなどは偽
-const beatQuestTechDan = (t, tier = 2, story = null) => {
-  const rank = beatQuestTechRank(t); if (!story) return Math.max(1, Math.min(5, Math.round(Number(tier)) || 2)) + (rank - 3) * 0.5;
-  // 先に頭打ちにしてから Lv の差で動かす(強いわざでも、育てた分はやさしくなる)。動かした後も頭打ちは越えない
-  const cap = beatQuestDanCap(story.ch); return Math.max(0, Math.min(cap, Math.min(cap, rank) + beatQuestDanLvShift(story.gap)));
+// 章ごとの、段の頭打ち(社長 r1223-898・901)。ally … 味方のわざ / foe … 敵のわざ / foeBest … ボスの決め技(best の話・修行の Lv から・r1223-907)。D3 = HELL 並みまでなら、止まる等は出ない
+//   第2章から先は未決(その章を作る時に社長に聞く)。行が無い章は、頭打ちなし
+const BEAT_QUEST_DAN_CAP = Object.freeze({ 1: Object.freeze({ ally: 3, foe: 2, foeBest: 3, best: 7 }) });
+// 隊の総合力 ÷ 推奨の総合力が、この数以上なら何段動かすか(上から見て、初めに当てはまる行・社長 r1223-895)。決めた理由は docs/progress/beat-quest-dan-894-2026-12-26/README.md
+const BEAT_QUEST_DAN_FORCE = Object.freeze([[1.6, -1], [1.3, -0.5], [0.85, 0], [0, 0.5]].map(Object.freeze));
+const beatQuestDanShift = (ratio) => { const r = Number(ratio); return Number.isFinite(r) && r > 0 ? BEAT_QUEST_DAN_FORCE.find(([from]) => r >= from)[1] : 0; };
+const beatQuestDanCap = (story, foe, best) => { const c = BEAT_QUEST_DAN_CAP[story.ch]; return !c ? Infinity : !foe ? c.ally : best && (Number(story.no) || 0) >= c.best ? c.foeBest : c.foe; };
+// story … 物語・修行なら beatQuestDanStory の { ratio, ch, no }(39-beat-quest-force.jsx。no は話の番号か、修行の Lv。true なら強さの差なし・頭打ちなし)。今週のボスなどは偽。foe … 敵のわざ
+const beatQuestTechDan = (t, tier = 2, story = null, foe = false) => {
+  if (!story) return Math.max(1, Math.min(5, Math.round(Number(tier)) || 2)) + (Math.min(5, beatQuestTechRank(t)) - 3) * 0.5;
+  // 先に頭打ちにしてから強さの差で動かす(強いわざでも、育てた分はやさしくなる)。動かした後も頭打ちは越えない
+  const cap = beatQuestDanCap(story, foe, !!(t && t.best)), D = Math.min(cap, BEAT_QUEST_RANK_DAN[beatQuestTechRank(t) - 1]);
+  return Math.max(0, Math.min(cap, D + beatQuestDanShift(story.ratio)));
 };
 // 防ぐ譜面の長さ(攻める譜面の何倍か)。ランク1〜5でなめらかに
-const beatQuestFoeLen = (t) => 0.5 + 0.1 * beatQuestTechRank(t);
+const beatQuestFoeLen = (t) => Math.min(1, 0.5 + 0.1 * beatQuestTechRank(t));
 
 // ── 段ごとの目標(D = 0〜6)。モンヒロビートの配信中の譜面の「いちばん忙しい4.9秒」に合わせた(社長 r1223-874・測る道具 tools/mode/beat-quest-dan-compare.js) ──
 //   D0 HARD 並み / D1 EXPERT 並み / D2 MASTER 並み / D3 HELL 並み / D4 HELL 並み + 止まる等 / D5 その上・止まる等を多め。今週のボスは、ランク3の技で NORMAL = D1 〜 HELL = D5
@@ -245,14 +241,14 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
 };
 
 // ── 技の譜面 ──
-// foe … 防ぐ譜面(長さがランクで変わる・締めは両手)。plain … 物語・修行なら beatQuestDanStory の { gap, ch }(段はわざのランクと Lv の差・止まる等は段 D が4以上だけ)。今週のボスは偽(段も演出も前のまま)
+// foe … 防ぐ譜面(長さがランクで変わる・締めは両手)。plain … 物語・修行なら beatQuestDanStory の { ratio, ch, no }(段はわざのランクと総合力の差・止まる等は段 D が4以上だけ)。今週のボスは偽(段も演出も前のまま)
 // take … どこをどう作るか { k: 曲の何番目の所, seed: くじの種, len: 長さの倍率の上限 }。無ければ技の id から決める(検査・デバッグ用に、いつも同じ物)
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false, take = null) => {
   const own = beatQuestHash(`${tech.chartId || tech.id}|${songId}`), S = beatQuestSongSteps(songId, take ? take.k : own); if (!S) return null;
-  const D = beatQuestTechDan(tech, tier, plain), kind = beatQuestChartKindOf(tech), style = (!foe && BEAT_QUEST_CHART_STYLE[kind]) || BEAT_QUEST_CHART_STYLE[tech.habit] || BEAT_QUEST_CHART_STYLE.eco;
+  const D = beatQuestTechDan(tech, tier, plain, foe), kind = beatQuestChartKindOf(tech), style = (!foe && BEAT_QUEST_CHART_STYLE[kind]) || BEAT_QUEST_CHART_STYLE[tech.habit] || BEAT_QUEST_CHART_STYLE.eco;
   const seed = beatQuestHash(`${take ? take.seed : own}|${tech.id}|${D}|${foe ? 'f' : 'a'}`), lenMs = BEAT_QUEST_CHART_MS * Math.min(foe ? beatQuestFoeLen(tech) : 1, take && take.len > 0 ? take.len : 1);
   let best = null; for (let i = 0; i < 5; i++) { const c = beatQuestChartOnce(S, D, style, foe, lenMs, (seed + i * 7919) >>> 0); if (!best || c.far < best.far) best = c; if (best.far < 1.5) break; }
   const beatMs = S.g * 4, section = { startMs: S.t0 - BEAT_QUEST_CHART_LEAD_MS, endMs: S.t0 + lenMs + BEAT_QUEST_CHART_TAIL_MS, beatMs, t0: S.t0, k: S.at };
-  const fx = beatQuestTechFx(tech, section, beatQuestTechFxLevel(tech, tier, plain));
+  const fx = beatQuestTechFx(tech, section, beatQuestTechFxLevel(tech, tier, plain, foe));
   return { notes: Object.freeze(best.notes.map((n) => Object.freeze(n))), totalNotes: best.notes.length, durationMs: Math.round(section.endMs), laneCount: 6, level: Math.round(23 + 7 * D), section, fx };
 };

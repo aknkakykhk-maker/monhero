@@ -17,8 +17,8 @@ const rows = {}; // tier -> { n, fx, minN, maxN }
 let foeRank1 = 0, foeRank1Fx = 0, upper = 0, upperFx = 0;
 // 実戦用の譜面(beatQuestTechSong の chart)。node の中には曲の表(RHYTHM_SONGS)が無く song が null になることがあるので、そのときは作り手の譜面を使う(演出の有無は同じ)
 // 物語の戦いなので plain(技ランク1を素直に)を真で渡す(今週のボスは偽のまま・12/19 窓口)
-// at … 段の決め手(章と Lv の差・r1223-894)。第1話の戦いは第1章・差なし
-const CH1 = { gap: 0, ch: 1 }, FAR = { gap: 0, ch: 99 };
+// at … 段の決め手(章と総合力の差・r1223-894・895)。第1話の戦いは第1章・差なし
+const CH1 = { ratio: 1, ch: 1, no: 1 }, FAR = { ratio: 1, ch: 99 };
 // 第1話の技にランク4は無いので、演出が付く方は、武器の技のランクだけ4にして見る
 const chartOf = (t, scene, tier, foe, at = CH1) => { const song = Q.beatQuestTechSong(t, scene, tier, foe, 'NORMAL', false, at); return song ? song.chart : Q.beatQuestTechChart(t, scene.songId, tier, foe, at); };
 const add = (tier, chart) => {
