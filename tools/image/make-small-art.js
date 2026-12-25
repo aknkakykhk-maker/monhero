@@ -39,9 +39,9 @@ const LIST = [
   ...['market-scene', 'temple-scene', 'management-scene', 'temple-altar']
     .map((n) => ({ src: `images/home/${n}.webp`, max: 1200, where: 'マーケット・神殿・M/B管理の上の場面の絵(幅 354〜448px で出す)' })),
   // ビートクエストの物語の地図(2026-12-13 r1213-005)。地図の地は幅 288〜520px ほどで暗く敷くだけなので 720px。修行の場の札の絵は 40〜88px なので 240px
-  { src: 'images/story-bg/bq_field_gate.jpg', max: 720, where: 'ビートクエストの物語の地図の地・地図の札・修行の場「城門の外の草原」' },
-  ...['bq_windmill_hill', 'bq_wheat_maze', 'bq_whisper_cave']
-    .map((n) => ({ src: `images/story-bg/${n}.jpg`, max: 240, where: 'ビートクエストの地図の修行の場(40〜56px で出す)' })),
+  { src: 'images/story-bg/bq_field_gate.webp', max: 720, where: 'ビートクエストの物語の地図の地・地図の札・修行の場「城門の外の草原」' },
+  ...['bq_windmill_hill.webp', 'bq_wheat_maze.webp', 'bq_whisper_cave.webp']
+    .map((n) => ({ src: `images/story-bg/${n}`, max: 240, where: 'ビートクエストの地図の修行の場(40〜56px で出す)' })),
   // 第2章「港町ミナトーン」の地図と修行の場(2026-12-13・チャッピー作)。大きさは第1章と同じ
   { src: 'images/story-bg/bq2_map_harbor.jpg', max: 720, where: 'ビートクエスト第2章の物語の地図の地・クエストの画面の物語の札' },
   ...['bq2_spot_breakwater', 'bq2_spot_pier_back', 'bq2_spot_night_reef', 'bq2_spot_undersea_cave']

@@ -141,6 +141,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
+  { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
   { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/[a-z]+_[a-z]+\.PNG|[a-z]+_[a-z]+\.webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
@@ -221,6 +223,10 @@ const FORCE_CHECKS = [
   // モンヒロビートのオプションで「戻る」・タブ・保存がいつでも押せるか(2026-11-23 r1119-147 社長「戻れなくなった。何回目だよ」)
   { re: /^monster-hero\/(src\/parts\/(10-core|29-rhythm-screens)\.jsx|data\/rhythm-mode\.js|index\.html)$|^tools\/ui\/rhythm-options-reach-check\.js$/, checks: ['ui/rhythm-options-reach-check.js'], why: 'モンヒロビートのオプションで戻る・タブ・保存の上に何も重ならず、ずれても戻るか(全タブ×縦横🔄×機種×判定ライン端)' },
   { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|77-screen-rhythm-multi|80-screen-rhythm-buddy)\.jsx$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-multi-select-fit-check\.js$/, checks: ['ui/rhythm-multi-select-fit-check.js'], why: 'マルチの曲えらびの吹き出し・決定の帯が切れず重ならないか' },
+  // 変更の多い束では上限(60本)からあふれて回らず、曲名の切れ・曲の詳細の欠け・マルチの並びの崩れが夜の検査まで見つからなかった(2026-12-14〜24 の夜)。その画面を触ったら必ず回す(2026-12-26 窓口の許可)
+  { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-song-title-fit-check\.js$/, checks: ['mode/rhythm-song-title-fit-check.js'], why: '曲えらびの曲名と版の札が「…」にならずに収まるか' },
+  { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-song-detail-landscape-fit-check\.js$/, checks: ['mode/rhythm-song-detail-landscape-fit-check.js'], why: '横の曲の詳細で、難易度の札・曲の長さ・決定の段が重ならず見えるか' },
+  { re: /^monster-hero\/src\/parts\/(42-refresh-f|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-layout-check\.js$/, checks: ['mode/rhythm-multi-layout-check.js'], why: 'マルチのモード選び・部屋の並びが崩れず、ボタンが重ならないか' },
   // 本体を読み込む検査が、用を終えたら抜けるか(2026-11-07・#4832 の見張りで harness を使う検査が600秒止まった)。本体や harness を触ったら確かめる
   { re: /^monster-hero\/src\/parts\/.+\.jsx$|^tools\/harness\.js$/, checks: ['boot/harness-exit-check.js'], why: '本体を読み込む検査が、終わったら抜けるか(止まらないタイマーが無いか)' },
   // 保存キー(mh_*)は docs/spec/SAVE_DATA.md の一覧に載せる決まり。本体・データを触ったら必ず確かめる
@@ -1099,6 +1105,15 @@ const portsOf = (src) => {
   }
   return [...ports];
 };
+// ほかの検査を読み込んで動くだけの入口(〜-classic-browser-check.js など)は、自分の中にポートが書いていない。読む先の検査のポートも数える(2026-12-26)。
+// 見落とすと、入口と本体が同じ台で同時に回り、EADDRINUSE で落ちる(夜の検査の sorashido-copy-predict・8997)
+const portsOfCheck = (file, src) => {
+  const ports = new Set(portsOf(src));
+  for (const m of src.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]*-check(?:\.js)?)['"]\s*\)/g)) {
+    try { for (const p of portsOf(fs.readFileSync(path.resolve(path.dirname(file), m[1].replace(/(\.js)?$/, '.js')), 'utf8'))) ports.add(p); } catch { /* 無い検査は、その検査自身が落ちて知らせる */ }
+  }
+  return [...ports];
+};
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
 const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker)/i; // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
 // PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
@@ -1134,7 +1149,7 @@ function planLanes(commands, n, times = readTimes(), prShards = false, separateM
     const ownsShared = meta.ownServer && (/\b8899\b/.test(src) || /serve\.py['"]\s*\)\s*\]/.test(src));
     const browser = meta.needsPlaywright || meta.needsServer || meta.ownServer;
     const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 30 : 2);
-    const resources = portsOf(src);
+    const resources = portsOfCheck(file, src);
     // 同じマシンで起動直後の拡大操作と「戻る」が競い、操作の取りこぼしが起きる。
     // 別のマシンなら同時に回せる。ほかの組や、失敗したときの単独再検査は止めない。
     if (!separateMachines && (c === 'boot/page-zoom-guard-check.js' || c === 'boot/browser-gesture-guard-check.js')) {
@@ -1187,9 +1202,9 @@ function buildShardTimes(commands, times = readTimes(), build = process.env.GITH
   };
 }
 const smallParts = (commands) => require('./ci/parts').expand(commands, new Set(Object.keys(readKnownFail())));
-// 撮り比べは分けない(分けると結果の置き場が替わり、gate の「撮り比べ」の行と --intended が前の結果を見つけられない)。
+// 撮り比べを分けるのは、全部の検査を回す時だけ(1本では上限の1200秒を超える・2026-12-26)。分けた結果では --intended(意図した違いの控え)が使えないので、--changed や名指しの時は1本のまま。
 // 秒数の表を作り直す回も分けない(表は検査1本ごとの秒数で、重い検査を選ぶのにも使う)
-const localParts = (commands, opts = {}) => (opts.saveTimes ? commands : commands.flatMap(c => (c.startsWith(VISUAL_COMPARE) ? [c] : smallParts([c]))));
+const localParts = (commands, opts = {}) => (opts.saveTimes ? commands : commands.flatMap(c => (c.startsWith(VISUAL_COMPARE) && !(opts.areas || []).includes('all') ? [c] : smallParts([c]))));
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
 function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {
@@ -1370,7 +1385,7 @@ async function main() {
     if (opts.prTimes && sceneNote) for (const c of planned) if (c.startsWith(VISUAL_COMPARE)) opts.prTimes[c] = visualCompareSec(c);
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
     const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
-    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
+    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked, dropped: dropped || 0, limit: opts.limit }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     if (sceneNote) console.log(`  ※ ${sceneNote}`);
     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超・夜の一覧 run-checks-night.json)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);
@@ -1524,5 +1539,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

@@ -378,7 +378,7 @@ const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
 });
 const BEAT_QUEST_LOOK_CSS = `
 .mhbql,.mhbql-dye,[data-beat-quest-look-custom]{--bql-paper:#f6ecd5}
-.mhbql,.mhbql-dye{--bql-way:#595a40 url(images/story-bg/bq_field_gate.jpg) center/cover}
+.mhbql,.mhbql-dye{--bql-way:#595a40 url(images/story-bg/bq_field_gate.webp) center/cover}
 .mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:var(--bql-way);color:#342b1d}
 .mhbql .box{width:min(372px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 15px;border:1px solid #674b2a;border-left:4px solid #86633b;background:var(--bql-paper);box-shadow:0 2px 0 #553c2d55,0 9px 22px #2a302830}
 .mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:6px}.mhbql .hd img{width:44px;height:44px;object-fit:contain;flex:none}.mhbql .hd p{margin:0;font-size:13px;font-weight:700;line-height:1.4}.mhbql .hd i{display:block;font:700 10px/1.4 sans-serif;color:#6a4b23}

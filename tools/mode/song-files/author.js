@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const {readSongs, assemble, sourceFile, run} = require('./build');
+const {readSongs, assemble, sourceFile, run, withSway, singularity} = require('./build');
 const {extend, toName} = require('./additions');
 const game = path.resolve(__dirname, '../../../monster-hero');
 const read = file => fs.readFileSync(file,'utf8');
@@ -39,14 +39,17 @@ function collect(id, source, songs) {
   if ('HELL' in meta.levels) levels.HELL=data.hell;
   const next = {...meta,levels,climax:data.climax};
   additions.set(id,next);
-  if (source !== render({parts,additions})) throw Error('対象曲以外の変更、または曲の定義に戻せない差分があります');
+  // 本番の全曲版には、ビルドが SINGULARITY の揺れの表を差し込んである(差し込む前の形のままの物も受け取る)
+  const full = render({parts,additions});
+  if (source !== full && source !== withSway(full,singularity().sway)) throw Error('対象曲以外の変更、または曲の定義に戻せない差分があります');
   return format(id,next,parts);
 }
 
 // 判定(スライドの間隔)と相棒の上手さは、表示の Lv. とは別の控え judgeLevels で動く。無ければいまの Lv. を控えにする。
 // 公開したあとは変えない(点が変わる)。公開前に譜面を作り直して Lv. が変わったら、曲ファイルの judgeLevels を消してから collect し直す
 function withJudgeLevels(id,text) {
-  const songs=readSongs({[id+'.js']:text}), meta=songs.additions.get(id);
+  // 同じ曲の古いファイルがもうあるので、それは読まずに新しい中身だけを読む
+  const songs=readSongs({[id+'.js']:text},file=>file!==id+'.js'), meta=songs.additions.get(id);
   return meta.judgeLevels ? text : format(id,{...meta,judgeLevels:{...meta.levels}},songs.parts);
 }
 
@@ -63,7 +66,11 @@ function main([op,id,metadata]) {
     if (!meta || read(file)!==format(id,meta,songs.parts)) throw Error('自動で戻せる新曲の形式ではありません '+id);
     const full=read(path.join(game,'data/rhythm-mode.js'));
     const text=withJudgeLevels(id,collect(id,full,songs));
-    if (text!==read(file)) fs.writeFileSync(file,text);
+    if (text!==read(file)) {
+      fs.writeFileSync(file,text);
+      // 控え judgeLevels が足りずに書き足したぶんを全曲版にも入れる(ほかの曲に変更が無いことは collect が確かめ済み)
+      fs.writeFileSync(path.join(game,'data/rhythm-mode.js'),withSway(render(readSongs()),singularity().sway));
+    }
   } else throw Error('使い方: new <曲ID> <曲情報のJSON> または collect <曲ID>');
   run();
   console.log('曲別の正本と全曲版が一致しました '+id);

@@ -167,7 +167,8 @@ const render = (state) => ReactDOMServer.renderToStaticMarkup(React.createElemen
   activeAssistant: (typeof moduleScope.exports.assistantById === 'function' ? moduleScope.exports.assistantById() : null) || defaultAssistant,
   ...state,
 }));
-const text = (html) => html.replace(/<[^>]*>/g, '');
+// 描いた文字の「'」「"」「<」「>」「&」は HTML では記号の書き方に変わるので、画面に見える字へ戻してから比べる(2026-12-26 曲名 HEROES' HORIZON)
+const text = (html) => html.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 // --- ① カテゴリ一覧 ---
 const hub = render({});
